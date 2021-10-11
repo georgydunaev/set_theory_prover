@@ -38,7 +38,7 @@ Inductive Term : Typ -> Set :=
 | var {t:Typ}:Var t -> Term t
 | ap {a b:Typ} : Term (a ⇒ b) -> Term a -> Term b
 | ab {a b:Typ} : Var a -> Term b -> Term (a ⇒ b)
-| subst {a b:Typ} : Term a -> Var b -> Term b -> Term a
+(*| subst {a b:Typ} : Term a -> Var b -> Term b -> Term a*)
 | Bot : Fm
 | Impl : Fm -> Fm -> Fm
 | E : Term (set ⇒ prop) -> Term set
@@ -57,19 +57,19 @@ Definition Neg (A:Fm):Fm :=  A → ⊥.
 Notation " '¬' x "   := (Neg x) (at level 80).
 Definition Top:Fm := ¬ ⊥.
 Notation " '⊤' "   :=(Top).
-Notation " f '@' x "   := (ap f x) (at level 80).
+(*Notation " f '@' x "   := (ap f x) (at level 80).*)
 
 Fixpoint isParam {t1 t2:Typ} (xi : Var t1) (f : Term t2) {struct f} : bool :=
    match f with
      | Bot => false
      | var rr => Var_eqb xi rr
-     | Impl A B | eps A B | collect A B | A @ B
+     | Impl A B | eps A B | collect A B | ap A B
 => andb (isParam xi A) (isParam xi B)
      | E A => (isParam xi A)
      (*| Exis A => (isParam xi A)*)
      | ab w t => (implb (Var_eqb xi w) (isParam xi t))
      | emp => false
-     | subst ta vb tb => implb (isParam vb ta) (isParam xi ta)
+(*     | subst ta vb tb => implb (isParam vb ta) (isParam xi ta)*)
 end.
 
 
@@ -136,6 +136,51 @@ Proof.
   admit.
 Admitted.
 
+(* Now let's define a model: *)
+Inductive Ens : Type :=
+    sup : forall A : Type, (A -> Ens) -> Ens.
+
+(* Extensional equality of sets *)
+Fixpoint EQ (E1 E2: Ens) {struct E2}: Prop :=
+  match E1, E2 with
+  | sup A f, sup B g =>
+           (forall x : A, exists y : B, EQ (f x) (g y)) /\
+           (forall y : B, exists x : A, EQ (f x) (g y))
+  end.
+
+(* Membership on sets *)
+Definition IN (E1 E2 : Ens) : Prop :=
+  match E2 with
+  | sup A f => exists y : A, EQ E1 (f y)
+  end.
+
+(* INCLUSION *)
+Definition INC : Ens -> Ens -> Prop
+ := (fun E1 E2 : Ens =>
+      forall E : Ens, IN E E1 -> IN E E2
+    ).
+
+(* Soundness theorem *)
+Fixpoint Translation (A:Fm) : Prop.
+induction A.
+exact
+(*
+| var {t:Typ}:Var t -> Term t
+| ap {a b:Typ} : Term (a ⇒ b) -> Term a -> Term b
+| ab {a b:Typ} : Var a -> Term b -> Term (a ⇒ b)
+(*| subst {a b:Typ} : Term a -> Var b -> Term b -> Term a*)
+| Bot : Fm
+| Impl : Fm -> Fm -> Fm
+| E : Term (set ⇒ prop) -> Term set
+(*| Exis : Term (set ⇒ prop) -> Fm*)
+| eps : Term set -> Term set -> Fm
+| emp : Term set
+| collect : Term set -> Term (set ⇒ prop) -> Term set
+*)
+
+Theorem Prf_sound (A:Fm): Prf A -> Translation A.
+Proof.
+Qed.
 (*
 Definition reduct {t:Typ}: Term t -> Term t :=.
 Theorem Prf_sound : Prf(f) <-> Prf (reduct f).

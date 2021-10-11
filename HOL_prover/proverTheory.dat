@@ -1,0 +1,7 @@
+(theory
+ (("prover" "1633094266" "148836") ("misc" "1615819576" "637791")
+  ("lprefix_lub" "1615819503" "942442"))
+ (core-data (tables (string-table) (id-table) (type-table) (term-table))
+  exports (nil) (nil) nil)
+ (incorporate (incorporate-types) incorporate-consts)
+ (thm-classes nil nil nil) (loadable-thydata))
