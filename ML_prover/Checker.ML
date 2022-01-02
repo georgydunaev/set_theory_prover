@@ -13,32 +13,24 @@ polyc Checker.ML && (./a.out | xargs echo -e)
 *)
 
 (*
-https://stackoverflow.com/questions/5947742/how-to-change-the-output-color-of-echo-in-linux
-https://askubuntu.com/questions/1190003/convert-string-to-utf-8-with-terminal-only
-Example:
-echo "\\\\033[31m RED \\\\033[0m NORMAL \\\\n" | xargs echo -e
-*)
-
-(*
-print "\027[33;1m\u@\h: \027[31m\W\e[0m\$ ";
-print "\n"
-print "\027[38;5;004m";
-print "\n"
-*)
-(*
-print "\027[0;33;42mI am a Banana.\027[0m\n";
-print '\\u2200';
-*)
-(*
 type Var = string
 val Var_toString = Int.toString
 *)
 datatype Var = 
   var of string
 
+(*
+datatype FuncSymb =
+  CFS of (Var * (Var list))(*name of functional symbol and names of variables*)
+
+datatype PredSymb =
+  CPS of (Var * (Var list))
+*)
 datatype Term = 
   CV of Var
-and Fm =
+(*| CFS of (Var * (Term list))*)
+and (*!*)
+Fm =
   CIn of (Term * Term)
 | CBot
 | CNeg of Fm
@@ -46,6 +38,7 @@ and Fm =
 | CFora of (Var * Fm)
 | CExis of (Var * Fm)
 | CCF of Var (*closed formulas*)
+(*| CPS of (Var * (Term list))*)
 
 val Bot = CBot;
 val Neg = CNeg;
@@ -62,7 +55,27 @@ datatype Thm =
   PROVED of Fm
 | ERROR of string
 
+(**** EXTENSION BY DEFINITIONS ****)
+(** definitions of terms **)
+(*
+fun define_term (t:NewTerm) (u:Term) =
+PROVED (Fora x (In x t <--> In x u))
+*)
+(** definitions of formulas **)
+
 (**** PRETTY PRINTERS ****)
+(*
+https://stackoverflow.com/questions/5947742/how-to-change-the-output-color-of-echo-in-linux
+https://askubuntu.com/questions/1190003/convert-string-to-utf-8-with-terminal-only
+Example:
+echo "\\\\033[31m RED \\\\033[0m NORMAL \\\\n" | xargs echo -e
+print "\027[33;1m\u@\h: \027[31m\W\e[0m\$ ";
+print "\n"
+print "\027[38;5;004m";
+print "\n"
+print "\027[0;33;42mI am a Banana.\027[0m\n";
+print '\\u2200';
+*)
 (** common functions **)
 
 val USUAL=ref ""
@@ -114,12 +127,12 @@ fun FmVar_toString (v:Var) : string =
 
 (* https://unicode-table.com/en/2200/ *)
 
-val sIn = "\226\136\136"
-val sBot = "\226\138\165"
+val sIn = "\226\136\136 "(*the space is intentional*)
+val sBot = "\226\138\165 "(*the space is intentional*)
 val sNot = "\194\172"
 val sForall = "\226\136\128"
 val sExists = "\226\136\131"
-val sImpl = "\226\134\146 "(*the space is needed*)
+val sImpl = "\226\134\146 "(*the space is intentional*)
 val sSub1 = "\226\130\129"
 
 fun uppTerm (x:Term) =
@@ -154,6 +167,9 @@ fun config () =
   ();
 
 (**** AXIOMS ****)
+
+fun A0 (x:Var) : Thm =
+  PROVED (Exis x (Bot-->Bot));
 
 fun A1 (A:Fm)(B:Fm) : Thm =
   PROVED (A-->(B-->A));
@@ -264,10 +280,10 @@ fun nan2e (x:Var)(P:Fm): Thm
 (*
 
 *)
+fun DP_fm (x:Var) (y:Var) (D:Term) =
+  Exis x ((In (CV x) D) --> (Fora y (In (CV y) D)))
 
-
-
-
+fun showf (f:Fm) = print_endl (!ppFm f)
 fun show te = print_endl (ppThm te)
 
 (*
@@ -283,6 +299,8 @@ fun main() = (
   config();
   let
     val x = var "x"
+    val y = var "y"
+    val m = var "m"
     val A = var "A"
     val B = var "B"
     val C = var "C"
@@ -291,6 +309,7 @@ fun main() = (
     val BB = (CF B)
     val CC = (CF C)
   in
+    show (A0 x);
     show (A1 AA BB);
     show (A2 AA BB CC);
     (*let
@@ -299,6 +318,7 @@ fun main() = (
       (print (s^"\n"))
     end*)
     show te;
-    show (nan2e x (CF A))
+    show (nan2e x (CF A));
+    showf (DP_fm x y (CV m))
   end);
 
