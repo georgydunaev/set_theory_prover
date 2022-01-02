@@ -12,28 +12,26 @@ echo "\\\\033[31m RED \\\\033[0m NORMAL \\\\n" | xargs echo -e
 val USUAL=ref ""
 val SETVAR=ref ""
 val FMVAR=ref ""
-val ENDL=ref "\\\\n"
+val ENDL=ref "\n"
 
-val NORMAL="\\\\033[0m"
-val RED="\\\\033[31m"
+val NORMAL="\027[0m"
+val RED="\027[31m"
 val GREEN="\\033[0;32m"
-val LGREEN="\\\\033[1;32m"
-val BLUE="\\\\033[0;34m"
-val LBLUE="\\\\033[1;34m"
-val YELLOW="\\\\033[0;33m"
+val LGREEN="\027[1;32m"
+val BLUE="\027[0;34m"
+val LBLUE="\027[1;34m"
+val YELLOW="\027[0;33m"
 
-val ColoredOutput = false;
+
+val ColoredOutput = true;
 (*if ColoredOutput then*)
 
-fun configgg () =
-  (*ENDL:="\n";
+fun config () =
+  ENDL:="\n";
   USUAL:=NORMAL;
   SETVAR:=RED;
-  FMVAR:=LBLUE;*)
+  FMVAR:=LBLUE;
   ();
-
-(*else
-  ()*)
 
 (*
 print "\e[33;1m\u@\h: \e[31m\W\e[0m\$ ";
@@ -41,15 +39,10 @@ print "\n"
 print "\033[38;5;004m";
 print "\n"
 *)
-(*print "\\033[0;33;42mI am a Banana.\\033[0m\n";
-print "ertyuio\n";
-print "\033[31m RED \033[0m NORMAL \n";
-print "\\e[31m RED \\e[0m NORMAL \n";
-print "wew\n";
+(*
+print "\\033[0;33;42mI am a Banana.\\033[0m\n";
 print '\\u2200';
 *)
-
-
 (*
 type Var = string
 val Var_toString = Int.toString
@@ -89,7 +82,8 @@ fun appFm (x:Fm) =
   | CImpl (f1, f2) => "("^(appFm f1)^"-->"^(appFm f2)^")"
   | CFora (v, f) => "(forall "^(Var_toString v)^". "^(appFm f)^")"
   | CExis (v, f) => "(exists "^(Var_toString v)^". "^(appFm f)^")"
-  | CCF v => (Var_toString v)
+  | CCF v => (Var_toString v);
+
 (*
 val ppFm = ref appFm;
 *)
@@ -249,20 +243,22 @@ fun nan2e (x:Var)(P:Fm): Thm
 
 *)
 
-fun print_endl s = print (s^"\\\\n")
+
+fun print_endl s = print (s^"\n")
 
 fun show te = print_endl (ppThm te)
+
 (*
 case AtoB of
  PROVED (Impl A (Impl B A))
 *)
 (* https://github.com/polyml/polyml/blob/master/basis/TextIO.sml *)
+
 open IO
 open TextIO
 (*open TextStreamIO*)
-
-fun main () =
-  configgg();
+fun main() = (
+  config();
   let
     val x = var "x"
     val A = var "A"
@@ -273,20 +269,14 @@ fun main () =
     val BB = (CF B)
     val CC = (CF C)
   in
-    (*print_endl (PolyML.makestring te);*)
-    (*print "\\\\033[31m RED \\\\033[0m NORMAL \\\\n";*)
     show (A1 AA BB);
+    show (A2 AA BB CC);
     (let
       val s = input stdIn
     in
-      (print (s^"\\\\n"))
+      (print (s^"\n"))
     end);
-    show (A2 AA BB CC);
     show te;
     show (nan2e x (CF A))
-  end;
+  end);
 
-(*
-print "\033[0m";
-
-*)
