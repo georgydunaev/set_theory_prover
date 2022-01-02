@@ -2,6 +2,16 @@
 polyc Checker.ML & ./a.out
 polyc Checker.ML && (./a.out | xargs echo -e)
 *)
+(*ToDo:
+1) ( _ /\ _ /\ _ ... _ /\ _ )
+2) ommit outer parethesis
+3) right associativity of --> and \/, /\
+4) closed formula -- yellow
+   any formula -- blue
+   formula with fixed parameters A(x1, ... , xn)
+5) AXIOM: A→ (B→ A)
+*)
+
 (*
 https://stackoverflow.com/questions/5947742/how-to-change-the-output-color-of-echo-in-linux
 https://askubuntu.com/questions/1190003/convert-string-to-utf-8-with-terminal-only
@@ -9,38 +19,14 @@ Example:
 echo "\\\\033[31m RED \\\\033[0m NORMAL \\\\n" | xargs echo -e
 *)
 
-val USUAL=ref ""
-val SETVAR=ref ""
-val FMVAR=ref ""
-val ENDL=ref "\n"
-
-val NORMAL="\027[0m"
-val RED="\027[31m"
-val GREEN="\\033[0;32m"
-val LGREEN="\027[1;32m"
-val BLUE="\027[0;34m"
-val LBLUE="\027[1;34m"
-val YELLOW="\027[0;33m"
-
-
-val ColoredOutput = true;
-(*if ColoredOutput then*)
-
-fun config () =
-  ENDL:="\n";
-  USUAL:=NORMAL;
-  SETVAR:=RED;
-  FMVAR:=LBLUE;
-  ();
-
 (*
-print "\e[33;1m\u@\h: \e[31m\W\e[0m\$ ";
+print "\027[33;1m\u@\h: \027[31m\W\e[0m\$ ";
 print "\n"
-print "\033[38;5;004m";
+print "\027[38;5;004m";
 print "\n"
 *)
 (*
-print "\\033[0;33;42mI am a Banana.\\033[0m\n";
+print "\027[0;33;42mI am a Banana.\027[0m\n";
 print '\\u2200';
 *)
 (*
@@ -49,18 +35,6 @@ val Var_toString = Int.toString
 *)
 datatype Var = 
   var of string
-
-fun Var_toString (v:Var) : string =
-  case v of
-  var s => s
-
-fun SetVar_toString (v:Var) : string =
-  case v of
-  var s => (!SETVAR)^s^(!USUAL)
-
-fun FmVar_toString (v:Var) : string =
-  case v of
-  var s => (!FMVAR)^s^(!USUAL)
 
 datatype Term = 
   CV of Var
@@ -73,45 +47,6 @@ and Fm =
 | CExis of (Var * Fm)
 | CCF of Var (*closed formulas*)
 
-(* ansi pretty printing*)
-fun appFm (x:Fm) =
-  case x of
-    CIn (t1,t2) => "."^" in "^"."
-  | CBot => "Bot"
-  | CNeg f => "(not "^(appFm f)^")"
-  | CImpl (f1, f2) => "("^(appFm f1)^"-->"^(appFm f2)^")"
-  | CFora (v, f) => "(forall "^(Var_toString v)^". "^(appFm f)^")"
-  | CExis (v, f) => "(exists "^(Var_toString v)^". "^(appFm f)^")"
-  | CCF v => (Var_toString v);
-
-(*
-val ppFm = ref appFm;
-*)
-(* unicode pretty printing (UTF-8)
-https://unicode-table.com/en/2200/
-*)
-
-val sBot = "\226\138\165"
-val sNot = "\194\172"
-val sForall = "\226\136\128"
-val sExists = "\226\136\131"
-val sImpl = "\226\134\146 "(*the space is needed*)
-val sSub1 = "\226\130\129"
-(*
-"\226\138\165 \194\172 \226\136\128 \226\136\131 \226\134\146 \226\130\129";
-*)
-fun uppFm (x:Fm) =
-  case x of
-    CIn (t1,t2) => "."^" in "^"."
-  | CBot => sBot
-  | CNeg f => ""^sNot^" "^(uppFm f)^""
-  | CImpl (f1, f2) => "("^(uppFm f1)^sImpl^(uppFm f2)^")"
-  | CFora (v, f) => ""^sForall^" "^(SetVar_toString v)^" "^(uppFm f)^""
-  | CExis (v, f) => ""^sExists^" "^(SetVar_toString v)^" "^(uppFm f)^""
-  | CCF v => (FmVar_toString v)
-
-val ppFm = ref uppFm;
-
 val Bot = CBot;
 val Neg = CNeg;
 fun In t1 t2 = CIn (t1, t2)
@@ -119,14 +54,106 @@ fun Impl t1 t2 = CImpl (t1, t2)
 fun Fora v t = CFora (v, t)
 fun Exis v t = CExis (v, t)
 val CF = CCF;
+infix -->
+val op --> = CImpl
 
 datatype Thm =
+(*  AXIOM of Fm *)
   PROVED of Fm
 | ERROR of string
 
+(**** PRETTY PRINTERS ****)
+(** common functions **)
 
-infix -->
-val op --> = CImpl
+val USUAL=ref ""
+val SETVAR=ref ""
+val FMVAR=ref ""
+val ENDL=ref "\n"
+
+fun print_endl s = print (s^(!ENDL))
+
+fun paren s = "("^s^")" 
+fun parenf s flag = if flag then paren s else s
+
+fun Var_toString (v:Var) : string =
+  case v of
+  var s => s
+
+(** ansi pretty printer **)
+fun appTerm (x:Term) =
+  case x of
+  CV v => (Var_toString v)
+
+fun appFm (x:Fm) =
+  case x of
+    CIn (t1,t2) => paren((appTerm t1)^" in "^(appTerm t2))
+  | CBot => "Bot"
+  | CNeg f => paren("not "^(appFm f))
+  | CImpl (f1, f2) => paren((appFm f1)^"-->"^(appFm f2))
+  | CFora (v, f) => paren("forall "^(Var_toString v)^". "^(appFm f))
+  | CExis (v, f) => paren("exists "^(Var_toString v)^". "^(appFm f))
+  | CCF v => (Var_toString v);
+
+(** unicode pretty printer (UTF-8) **)
+
+val NORMAL="\027[0m"
+val RED="\027[31m"
+val GREEN="\027[0;32m"
+val LGREEN="\027[1;32m"
+val BLUE="\027[0;34m"
+val LBLUE="\027[1;34m"
+val YELLOW="\027[0;33m"
+
+fun SetVar_toString (v:Var) : string =
+  case v of
+  var s => (!SETVAR)^s^(!USUAL)
+
+fun FmVar_toString (v:Var) : string =
+  case v of
+  var s => (!FMVAR)^s^(!USUAL)
+
+(* https://unicode-table.com/en/2200/ *)
+
+val sIn = "\226\136\136"
+val sBot = "\226\138\165"
+val sNot = "\194\172"
+val sForall = "\226\136\128"
+val sExists = "\226\136\131"
+val sImpl = "\226\134\146 "(*the space is needed*)
+val sSub1 = "\226\130\129"
+
+fun uppTerm (x:Term) =
+  case x of
+  CV v => (SetVar_toString v)
+
+fun uppFm_hlp (x:Fm) (flag:bool)=
+  case x of
+    CIn (t1,t2) => (uppTerm t1)^sIn^(uppTerm t2)
+  | CBot => sBot
+  | CNeg f => ""^sNot^" "^(uppFm_hlp f true)^""
+  | CImpl (f1, f2) => parenf ((uppFm_hlp f1 true)^sImpl^(uppFm_hlp f2 true)) flag
+  | CFora (v, f) => ""^sForall^" "^(SetVar_toString v)^" "^(uppFm_hlp f true)^""
+  | CExis (v, f) => ""^sExists^" "^(SetVar_toString v)^" "^(uppFm_hlp f true)^""
+  | CCF v => (FmVar_toString v)
+
+fun uppFm (x:Fm) = uppFm_hlp (x:Fm) false
+
+(** standard pretty printer **)
+val ColoredOutput = true;
+(*if ColoredOutput then*)
+val ppFm = ref uppFm;
+(*
+val ppFm = ref appFm;
+*)
+
+fun config () =
+  ENDL:="\n";
+  USUAL:=NORMAL;
+  SETVAR:=RED;
+  FMVAR:=LBLUE;
+  ();
+
+(**** AXIOMS ****)
 
 fun A1 (A:Fm)(B:Fm) : Thm =
   PROVED (A-->(B-->A));
@@ -225,11 +252,6 @@ fun MP (A:Thm)(AtoB:Thm) : Thm =
   | _ => ERROR "MP1"
 *)
 
-(*ToDo:
-1) ( _ /\ _ /\ _ ... _ /\ _ )
-2) ommit outer parethesis
-3) right associativity of -->
-*)
 
 fun AtoA (A:Fm): Thm = MP (A1 A A) (MP (A1 A (A-->A)) (A2 A (A-->A) A))
 
@@ -244,7 +266,7 @@ fun nan2e (x:Var)(P:Fm): Thm
 *)
 
 
-fun print_endl s = print (s^"\n")
+
 
 fun show te = print_endl (ppThm te)
 
@@ -271,11 +293,11 @@ fun main() = (
   in
     show (A1 AA BB);
     show (A2 AA BB CC);
-    (let
+    (*let
       val s = input stdIn
     in
       (print (s^"\n"))
-    end);
+    end*)
     show te;
     show (nan2e x (CF A))
   end);
