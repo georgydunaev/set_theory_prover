@@ -16,6 +16,12 @@ polyc Checker.ML && (./a.out | xargs echo -e)
 type Var = string
 val Var_toString = Int.toString
 *)
+type AnsiName = string
+type UtfName = string
+
+datatype Name =
+  AU of AnsiName * UtfName (**)
+
 datatype Var = 
   var of string
 
@@ -39,6 +45,7 @@ Fm =
 | CExis of (Var * Fm)
 | CCF of Var (*closed formulas*)
 (*| CPS of (Var * (Term list))*)
+(*| CFRef of (Name * Fm ref)*)
 
 val Bot = CBot;
 val Neg = CNeg;
@@ -46,7 +53,9 @@ fun In t1 t2 = CIn (t1, t2)
 fun Impl t1 t2 = CImpl (t1, t2)
 fun Fora v t = CFora (v, t)
 fun Exis v t = CExis (v, t)
-val CF = CCF;
+val CF = CCF
+(*fun FRef n r = CFRef (n, r)*)
+
 infix -->
 val op --> = CImpl
 
@@ -319,6 +328,7 @@ fun main() = (
     end*)
     show te;
     show (nan2e x (CF A));
-    showf (DP_fm x y (CV m))
+    showf (DP_fm x y (CV m));
+    ()
   end);
 
