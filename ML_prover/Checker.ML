@@ -10,6 +10,13 @@ polyc Checker.ML && (./a.out | xargs echo -e)
    any formula -- blue
    formula with fixed parameters A(x1, ... , xn)
 5) AXIOM: A→ (B→ A)
+6) !!! Implement equality of Formulas "UP TO POINTERS"
+7) ! How to rename substituted definitions?
+   P(x,y,z) ---> P(x, t(a,b,c), z)
+   only if substitution is successful
+   listfv = get_free_vars(Definition)
+   nl = map substT listfv
+   P(nl_0, ... ,nl_k)
 *)
 
 (*
@@ -43,6 +50,7 @@ datatype PredSymb =
 datatype Term = 
   CV of Var
 (*| CFS of (Var * (Term list))*)
+| CTRef of (Name * Term ref)
 and (*!*)
 Fm =
   CIn of (Term * Term)
@@ -95,10 +103,12 @@ print "\027[0;33;42mI am a Banana.\027[0m\n";
 print '\\u2200';
 *)
 (** common functions **)
-(**)
+(* ANSI-UTF function *)
 val USE_UTF=ref false
 
-(*coloring constants*)
+fun AU_GetName() = if (!USE_UTF) then UtfName else AnsiName
+
+(* coloring constants *)
 val USUAL=ref ""
 val SETVAR=ref ""
 val FMVAR=ref ""
@@ -116,7 +126,8 @@ fun Var_toString (v:Var) : string =
 (** ansi pretty printer **)
 fun appTerm (x:Term) =
   case x of
-  CV v => (Var_toString v)
+    CV v => (Var_toString v)
+  | CTRef (n,r) => (AU_GetName() n)
 
 fun appFm (x:Fm) =
   case x of
@@ -158,10 +169,13 @@ val sForall = "\226\136\128"
 val sExists = "\226\136\131"
 val sImpl = "\226\134\146 "(*the space is intentional*)
 val sSub1 = "\226\130\129"
+val sDefEqv = "\226\137\161 "(*the space is intentional*)
+val sDefEq = "\226\137\148 "(*the space is intentional*)
 
 fun uppTerm (x:Term) =
   case x of
-  CV v => (SetVar_toString v)
+    CV v => (SetVar_toString v)
+  | CTRef (n,r) => (AU_GetName() n)
 
 fun uppFm_hlp (x:Fm) (flag:bool)=
   case x of
@@ -180,6 +194,7 @@ fun uppFm (x:Fm) = uppFm_hlp (x:Fm) false
 (** standard pretty printer **)
 val ColoredOutput = true;
 (*if ColoredOutput then*)
+val ppTerm = ref uppTerm;
 val ppFm = ref uppFm;
 (*
 val ppFm = ref appFm;
@@ -194,6 +209,30 @@ fun use_color () =
   SETVAR:=RED;
   FMVAR:=LBLUE;
   ();
+
+(** functions depending on pretty printer **)
+fun AU_DefEqv() = if (!USE_UTF) then sDefEqv else "<===>"
+fun AU_DefEq() = if (!USE_UTF) then sDefEq else ":="
+
+fun ppThm (*ppFm:Fm->string*)(A:Thm) : string =
+  case A of
+    ERROR s => "ERROR: " ^ s
+  | PROVED F => "PROVED: " ^ (!ppFm F)
+
+fun showf (f:Fm) = print_endl (!ppFm f)
+fun show te = print_endl (ppThm te)
+
+fun showdt (t:Term) =
+  print_endl ("DEFINITION: "^
+  (case t of
+   CTRef (n, r) => ((AU_GetName() n)^(AU_DefEq())^((!ppTerm) (!r)))
+  | _ => "ERROR: Not a definition."))
+fun showdf (f:Fm) =
+  print_endl ("DEFINITION: "^
+  (case f of
+   CFRef (n, r) => ((AU_GetName() n)^(AU_DefEqv())^((!ppFm) (!r)))
+  | _ => "ERROR: Not a definition."))
+
 
 (**** AXIOMS & BASIC DEFINITIONS ****)
 
@@ -214,6 +253,7 @@ fun Gen (x:Var) (phi:Fm) : Thm
 fun FreeInTerm (x:Var)(t:Term): bool =
   case t of
     CV v => (x=v)
+  | CTRef (n, r) => (FreeInTerm x (!r))
 
 fun FreeInFm (x:Var)(A:Fm): bool =
   case A of
@@ -240,9 +280,24 @@ fun B2(x:Var)(A:Fm)(B:Fm):Thm =
   else
     PROVED ((A-->B)-->((Exis x A)-->B))
 
+fun term_eq (t1:Term) (t2:Term) = (t1=t2)
+
 fun substT (t:Term) (x:Var) (A:Term) : Term =
   case A of
     CV v => if (v=x) then t else (CV v)
+  | CTRef (n, r) =>
+    (let
+      val st = (!r)
+      val nt = substT t x st
+    in
+      if (term_eq nt st) then
+        CTRef (n,r)
+      else
+        CTRef (
+        AU ((AnsiName n)^"["^(Var_toString x)^"/"^"."^"]")
+           ( (UtfName n)^"["^(Var_toString x)^"/"^"."^"]")
+        ,ref nt)
+    end);
 
 fun substF (t:Term) (x:Var) (A:Fm) : Fm =
   case A of
@@ -280,10 +335,6 @@ fun t2f (A : Thm) (f:Fm -> Thm) : Thm =
     ERROR s => ERROR s
   | PROVED FA => (f FA)
 
-fun ppThm (*ppFm:Fm->string*)(A:Thm) : string =
-  case A of
-    ERROR s => "ERROR: " ^ s
-  | PROVED F => "PROVED: " ^ (!ppFm F)
 
 fun MP (A:Thm)(AtoB:Thm) : Thm =
   t2f A    (fn FA1 =>
@@ -320,20 +371,9 @@ fun nan2e (x:Var)(P:Fm): Thm
 (* Drinker paradox *)
 (* Exis x (In x D --> Fora y (In y D)) *)
 (*
-
 *)
 fun DP_fm (x:Var) (y:Var) (D:Term) =
   Exis x ((In (CV x) D) --> (Fora y (In (CV y) D)))
-
-fun GetName() = if (!USE_UTF) then UtfName else AnsiName
-
-fun showf (f:Fm) = print_endl (!ppFm f)
-fun show te = print_endl (ppThm te)
-fun showd (f:Fm) =
-  print_endl ("DEFINITION: "^
-  (case f of
-   CFRef (n, r) => ((GetName() n)^"="^((!ppFm) (!r)))
-  | _ => "ERROR: Not a definition."))
 
 
 (*
@@ -360,7 +400,7 @@ fun main() = (
     val BB = (CF B)
     val CC = (CF C)
   in
-    showd Top;
+    showdf Top;
     show (A0 x);
     show (A1 AA BB);
     show (A2 AA BB CC);
