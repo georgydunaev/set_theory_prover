@@ -20,7 +20,15 @@ type AnsiName = string
 type UtfName = string
 
 datatype Name =
-  AU of AnsiName * UtfName (**)
+  CAU of AnsiName * UtfName (**)
+
+fun AnsiName x =
+  case x of
+  CAU (a,u) => a
+
+fun UtfName x =
+  case x of
+  CAU (a,u) => u
 
 datatype Var = 
   var of string
@@ -45,7 +53,7 @@ Fm =
 | CExis of (Var * Fm)
 | CCF of Var (*closed formulas*)
 (*| CPS of (Var * (Term list))*)
-(*| CFRef of (Name * Fm ref)*)
+| CFRef of (Name * Fm ref)
 
 val Bot = CBot;
 val Neg = CNeg;
@@ -54,7 +62,8 @@ fun Impl t1 t2 = CImpl (t1, t2)
 fun Fora v t = CFora (v, t)
 fun Exis v t = CExis (v, t)
 val CF = CCF
-(*fun FRef n r = CFRef (n, r)*)
+fun FRef n r = CFRef (n, r)
+fun AU s1 s2 = CAU (s1, s2)
 
 infix -->
 val op --> = CImpl
@@ -86,7 +95,10 @@ print "\027[0;33;42mI am a Banana.\027[0m\n";
 print '\\u2200';
 *)
 (** common functions **)
+(**)
+val USE_UTF=ref false
 
+(*coloring constants*)
 val USUAL=ref ""
 val SETVAR=ref ""
 val FMVAR=ref ""
@@ -114,7 +126,9 @@ fun appFm (x:Fm) =
   | CImpl (f1, f2) => paren((appFm f1)^"-->"^(appFm f2))
   | CFora (v, f) => paren("forall "^(Var_toString v)^". "^(appFm f))
   | CExis (v, f) => paren("exists "^(Var_toString v)^". "^(appFm f))
-  | CCF v => (Var_toString v);
+  | CCF v => (Var_toString v)
+  | CFRef (n,r) => (AnsiName n)
+;
 
 (** unicode pretty printer (UTF-8) **)
 
@@ -138,6 +152,7 @@ fun FmVar_toString (v:Var) : string =
 
 val sIn = "\226\136\136 "(*the space is intentional*)
 val sBot = "\226\138\165 "(*the space is intentional*)
+val sTop = "\226\138\164 "(*the space is intentional*)
 val sNot = "\194\172"
 val sForall = "\226\136\128"
 val sExists = "\226\136\131"
@@ -154,9 +169,11 @@ fun uppFm_hlp (x:Fm) (flag:bool)=
   | CBot => sBot
   | CNeg f => ""^sNot^" "^(uppFm_hlp f true)^""
   | CImpl (f1, f2) => parenf ((uppFm_hlp f1 true)^sImpl^(uppFm_hlp f2 true)) flag
-  | CFora (v, f) => ""^sForall^" "^(SetVar_toString v)^" "^(uppFm_hlp f true)^""
-  | CExis (v, f) => ""^sExists^" "^(SetVar_toString v)^" "^(uppFm_hlp f true)^""
+  | CFora (v, f) => sForall^" "^(SetVar_toString v)^" "^(uppFm_hlp f true)
+  | CExis (v, f) => sExists^" "^(SetVar_toString v)^" "^(uppFm_hlp f true)
   | CCF v => (FmVar_toString v)
+  | CFRef (n,r) => (UtfName n)
+;
 
 fun uppFm (x:Fm) = uppFm_hlp (x:Fm) false
 
@@ -167,18 +184,23 @@ val ppFm = ref uppFm;
 (*
 val ppFm = ref appFm;
 *)
-
-fun config () =
+fun use_utf () =
+  USE_UTF:=true;
   ENDL:="\n";
+  ();
+
+fun use_color () =
   USUAL:=NORMAL;
   SETVAR:=RED;
   FMVAR:=LBLUE;
   ();
 
-(**** AXIOMS ****)
+(**** AXIOMS & BASIC DEFINITIONS ****)
+
+val Top = FRef (AU "Top" sTop) (ref (Bot-->Bot))
 
 fun A0 (x:Var) : Thm =
-  PROVED (Exis x (Bot-->Bot));
+  PROVED (Exis x Top);
 
 fun A1 (A:Fm)(B:Fm) : Thm =
   PROVED (A-->(B-->A));
@@ -202,6 +224,9 @@ fun FreeInFm (x:Var)(A:Fm): bool =
   | CFora (v, f) => (not(x=v) orelse (FreeInFm x f))
   | CExis (v, f) => (not(x=v) orelse (FreeInFm x f))
   | CCF f => false
+  | CFRef (n,r) => (FreeInFm x (!r))
+;
+
 
 fun B1(x:Var)(A:Fm)(B:Fm):Thm =
   if (FreeInFm x A) then
@@ -228,6 +253,14 @@ fun substF (t:Term) (x:Var) (A:Fm) : Fm =
   | CFora (v, f) => Fora v (if (x=v) then f else (substF t x f))
   | CExis (v, f) => Exis v (if (x=v) then f else (substF t x f))
   | CCF f => CF f
+  | CFRef (n,r) =>
+    (let
+      val sf = (!r)
+      val nf = substF t x sf
+    in
+      if nf=sf then CFRef (n,r) else CFRef (n,ref nf)
+    end)
+;
 
 fun A12 (x:Var)(t:Term)(A:Fm):Thm = 
     PROVED ((Fora x A)-->(substF t x A))
@@ -292,8 +325,16 @@ fun nan2e (x:Var)(P:Fm): Thm
 fun DP_fm (x:Var) (y:Var) (D:Term) =
   Exis x ((In (CV x) D) --> (Fora y (In (CV y) D)))
 
+fun GetName() = if (!USE_UTF) then UtfName else AnsiName
+
 fun showf (f:Fm) = print_endl (!ppFm f)
 fun show te = print_endl (ppThm te)
+fun showd (f:Fm) =
+  print_endl ("DEFINITION: "^
+  (case f of
+   CFRef (n, r) => ((GetName() n)^"="^((!ppFm) (!r)))
+  | _ => "ERROR: Not a definition."))
+
 
 (*
 case AtoB of
@@ -305,7 +346,8 @@ open IO
 open TextIO
 (*open TextStreamIO*)
 fun main() = (
-  config();
+  use_color();
+  use_utf();
   let
     val x = var "x"
     val y = var "y"
@@ -318,6 +360,7 @@ fun main() = (
     val BB = (CF B)
     val CC = (CF C)
   in
+    showd Top;
     show (A0 x);
     show (A1 AA BB);
     show (A2 AA BB CC);
