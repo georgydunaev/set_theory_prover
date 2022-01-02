@@ -1,13 +1,73 @@
-(* polyc Checker.ML & ./a.out  *)
+(*
+polyc Checker.ML & ./a.out
+polyc Checker.ML && (./a.out | xargs echo -e)
+*)
+(*
+https://stackoverflow.com/questions/5947742/how-to-change-the-output-color-of-echo-in-linux
+https://askubuntu.com/questions/1190003/convert-string-to-utf-8-with-terminal-only
+Example:
+echo "\\\\033[31m RED \\\\033[0m NORMAL \\\\n" | xargs echo -e
+*)
+
+val USUAL=ref ""
+val SETVAR=ref ""
+val FMVAR=ref ""
+val ENDL=ref "\\\\n"
+
+val NORMAL="\\\\033[0m"
+val RED="\\\\033[31m"
+val GREEN="\\033[0;32m"
+val LGREEN="\\\\033[1;32m"
+val BLUE="\\\\033[0;34m"
+val LBLUE="\\\\033[1;34m"
+val YELLOW="\\\\033[0;33m"
+
+val ColoredOutput = false;
+(*if ColoredOutput then*)
+
+fun configgg () =
+  (*ENDL:="\n";
+  USUAL:=NORMAL;
+  SETVAR:=RED;
+  FMVAR:=LBLUE;*)
+  ();
+
+(*else
+  ()*)
+
+(*
+print "\e[33;1m\u@\h: \e[31m\W\e[0m\$ ";
+print "\n"
+print "\033[38;5;004m";
+print "\n"
+*)
+(*print "\\033[0;33;42mI am a Banana.\\033[0m\n";
+print "ertyuio\n";
+print "\033[31m RED \033[0m NORMAL \n";
+print "\\e[31m RED \\e[0m NORMAL \n";
+print "wew\n";
+print '\\u2200';
+*)
+
+
 (*
 type Var = string
 val Var_toString = Int.toString
 *)
 datatype Var = 
   var of string
-fun Var_toString (v:Var) : string = 
+
+fun Var_toString (v:Var) : string =
   case v of
   var s => s
+
+fun SetVar_toString (v:Var) : string =
+  case v of
+  var s => (!SETVAR)^s^(!USUAL)
+
+fun FmVar_toString (v:Var) : string =
+  case v of
+  var s => (!FMVAR)^s^(!USUAL)
 
 datatype Term = 
   CV of Var
@@ -21,7 +81,7 @@ and Fm =
 | CCF of Var (*closed formulas*)
 
 (* ansi pretty printing*)
-fun appFm (x:Fm) = 
+fun appFm (x:Fm) =
   case x of
     CIn (t1,t2) => "."^" in "^"."
   | CBot => "Bot"
@@ -41,18 +101,20 @@ val sBot = "\226\138\165"
 val sNot = "\194\172"
 val sForall = "\226\136\128"
 val sExists = "\226\136\131"
-val sImpl = "\226\134\146 "
+val sImpl = "\226\134\146 "(*the space is needed*)
 val sSub1 = "\226\130\129"
-
-fun uppFm (x:Fm) = 
+(*
+"\226\138\165 \194\172 \226\136\128 \226\136\131 \226\134\146 \226\130\129";
+*)
+fun uppFm (x:Fm) =
   case x of
     CIn (t1,t2) => "."^" in "^"."
   | CBot => sBot
   | CNeg f => ""^sNot^" "^(uppFm f)^""
   | CImpl (f1, f2) => "("^(uppFm f1)^sImpl^(uppFm f2)^")"
-  | CFora (v, f) => ""^sForall^" "^(Var_toString v)^" "^(uppFm f)^""
-  | CExis (v, f) => ""^sExists^" "^(Var_toString v)^" "^(uppFm f)^""
-  | CCF v => (Var_toString v)
+  | CFora (v, f) => ""^sForall^" "^(SetVar_toString v)^" "^(uppFm f)^""
+  | CExis (v, f) => ""^sExists^" "^(SetVar_toString v)^" "^(uppFm f)^""
+  | CCF v => (FmVar_toString v)
 
 val ppFm = ref uppFm;
 
@@ -78,7 +140,7 @@ fun A1 (A:Fm)(B:Fm) : Thm =
 fun A2 (A:Fm)(B:Fm)(C:Fm) : Thm =
   PROVED ((A-->(B-->C))-->((A-->B)-->(A-->C)));
 
-fun Gen (x:Var) (phi:Fm) : Thm 
+fun Gen (x:Var) (phi:Fm) : Thm
   = (PROVED (Fora x phi));
 
 fun FreeInTerm (x:Var)(t:Term): bool =
@@ -149,7 +211,7 @@ fun MP (A:Thm)(AtoB:Thm) : Thm =
   t2f AtoB (fn FAtoB =>
   case FAtoB of
     CImpl (FA2,B) =>
-  if (FA1 = FA2) then PROVED B else ERROR "MP2" 
+  if (FA1 = FA2) then PROVED B else ERROR "MP2"
   | _ => ERROR "MP1"
   ))
 
@@ -169,6 +231,12 @@ fun MP (A:Thm)(AtoB:Thm) : Thm =
   | _ => ERROR "MP1"
 *)
 
+(*ToDo:
+1) ( _ /\ _ /\ _ ... _ /\ _ )
+2) ommit outer parethesis
+3) right associativity of -->
+*)
+
 fun AtoA (A:Fm): Thm = MP (A1 A A) (MP (A1 A (A-->A)) (A2 A (A-->A) A))
 
 
@@ -181,21 +249,44 @@ fun nan2e (x:Var)(P:Fm): Thm
 
 *)
 
-fun print_endl s = print (s^"\n")
+fun print_endl s = print (s^"\\\\n")
 
 fun show te = print_endl (ppThm te)
 (*
 case AtoB of
  PROVED (Impl A (Impl B A))
 *)
+(* https://github.com/polyml/polyml/blob/master/basis/TextIO.sml *)
+open IO
+open TextIO
+(*open TextStreamIO*)
 
 fun main () =
+  configgg();
   let
     val x = var "x"
     val A = var "A"
+    val B = var "B"
+    val C = var "C"
     val te = (AtoA (CF A))
+    val AA = (CF A)
+    val BB = (CF B)
+    val CC = (CF C)
   in
-  (*print_endl (PolyML.makestring te);*)
+    (*print_endl (PolyML.makestring te);*)
+    (*print "\\\\033[31m RED \\\\033[0m NORMAL \\\\n";*)
+    show (A1 AA BB);
+    (let
+      val s = input stdIn
+    in
+      (print (s^"\\\\n"))
+    end);
+    show (A2 AA BB CC);
     show te;
     show (nan2e x (CF A))
   end;
+
+(*
+print "\033[0m";
+
+*)
