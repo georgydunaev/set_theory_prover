@@ -57,6 +57,8 @@ Fm =
 | CBot
 | CNeg of Fm
 | CImpl of (Fm * Fm)
+| CAnd of (Fm * Fm)
+| COr of (Fm * Fm)
 | CFora of (Var * Fm)
 | CExis of (Var * Fm)
 | CCF of Var (*closed formulas*)
@@ -67,6 +69,8 @@ val Bot = CBot;
 val Neg = CNeg;
 fun In t1 t2 = CIn (t1, t2)
 fun Impl t1 t2 = CImpl (t1, t2)
+fun And t1 t2 = CAnd (t1, t2)
+fun Or t1 t2 = COr (t1, t2)
 fun Fora v t = CFora (v, t)
 fun Exis v t = CExis (v, t)
 val CF = CCF
@@ -76,10 +80,18 @@ fun AU s1 s2 = CAU (s1, s2)
 infix -->
 val op --> = CImpl
 
+infix /\
+val op /\ = CAnd
+
+infix \/
+val op \/ = COr
+
+type Context = Fm list
+
 datatype Thm =
 (*  AXIOM of Fm *)
-  PROVED of Fm
-| ERROR of string
+  CPROVED of Context * Fm
+| CERROR of string
 
 (**** EXTENSION BY DEFINITIONS ****)
 (** definitions of terms **)
@@ -135,14 +147,16 @@ fun appFm (x:Fm) =
   | CBot => "Bot"
   | CNeg f => paren("not "^(appFm f))
   | CImpl (f1, f2) => paren((appFm f1)^"-->"^(appFm f2))
-  | CFora (v, f) => paren("forall "^(Var_toString v)^". "^(appFm f))
-  | CExis (v, f) => paren("exists "^(Var_toString v)^". "^(appFm f))
+  | CAnd (f1, f2) => paren((appFm f1)^"/\\"^(appFm f2))
+  | COr (f1, f2) => paren((appFm f1)^"\\/"^(appFm f2))
+  | CFora (v, f) => paren("forall "^(Var_toString v)^", "^(appFm f))
+  | CExis (v, f) => paren("exists "^(Var_toString v)^", "^(appFm f))
   | CCF v => (Var_toString v)
   | CFRef (n,r) => (AnsiName n)
 ;
 
-(** unicode pretty printer (UTF-8) **)
 
+(** terminal codes **)
 val NORMAL="\027[0m"
 val RED="\027[31m"
 val GREEN="\027[0;32m"
@@ -151,6 +165,31 @@ val BLUE="\027[0;34m"
 val LBLUE="\027[1;34m"
 val YELLOW="\027[0;33m"
 
+val s48="\027(0\106\027(B"
+val s24="\027(0\107\027(B"
+val s68="\027(0\108\027(B"
+val s26="\027(0\109\027(B"
+val s2468="\027(0\110\027(B"
+val s46="\027(0\113\027(B"
+val s268="\027(0\116\027(B"
+val s248="\027(0\117\027(B"
+val s468="\027(0\118\027(B"
+val s246="\027(0\119\027(B"
+val s28="\027(0\120\027(B"
+
+(* (* https://en.wikipedia.org/wiki/Box-drawing_character#Unix,_CP/M,_BBS *)
+    print_endl s48;
+    print_endl s24;
+    print_endl s68;
+    print_endl s26;
+    print_endl s2468;
+    print_endl s46;
+    print_endl s268;
+    print_endl s248;
+    print_endl s468;
+    print_endl s246;
+    print_endl s28;
+*)
 fun SetVar_toString (v:Var) : string =
   case v of
   var s => (!SETVAR)^s^(!USUAL)
@@ -159,6 +198,7 @@ fun FmVar_toString (v:Var) : string =
   case v of
   var s => (!FMVAR)^s^(!USUAL)
 
+(** unicode pretty printer (UTF-8) **)
 (* https://unicode-table.com/en/2200/ *)
 
 val sIn = "\226\136\136 "(*the space is intentional*)
@@ -168,9 +208,13 @@ val sNot = "\194\172"
 val sForall = "\226\136\128"
 val sExists = "\226\136\131"
 val sImpl = "\226\134\146 "(*the space is intentional*)
+val sAnd = "\226\136\167 "(*the space is intentional*)
+val sOr = "\226\136\168 "(*the space is intentional*)
 val sSub1 = "\226\130\129"
 val sDefEqv = "\226\137\161 "(*the space is intentional*)
 val sDefEq = "\226\137\148 "(*the space is intentional*)
+val sEmptySet = "\226\136\133"
+
 
 fun uppTerm (x:Term) =
   case x of
@@ -183,8 +227,10 @@ fun uppFm_hlp (x:Fm) (flag:bool)=
   | CBot => sBot
   | CNeg f => ""^sNot^" "^(uppFm_hlp f true)^""
   | CImpl (f1, f2) => parenf ((uppFm_hlp f1 true)^sImpl^(uppFm_hlp f2 true)) flag
-  | CFora (v, f) => sForall^" "^(SetVar_toString v)^" "^(uppFm_hlp f true)
-  | CExis (v, f) => sExists^" "^(SetVar_toString v)^" "^(uppFm_hlp f true)
+  | CAnd (f1, f2) => parenf ((uppFm_hlp f1 true)^sAnd^(uppFm_hlp f2 true)) flag
+  | COr (f1, f2) => parenf ((uppFm_hlp f1 true)^sOr^(uppFm_hlp f2 true)) flag
+  | CFora (v, f) => sForall^" "^(SetVar_toString v)^", "^(uppFm_hlp f true)
+  | CExis (v, f) => sExists^" "^(SetVar_toString v)^", "^(uppFm_hlp f true)
   | CCF v => (FmVar_toString v)
   | CFRef (n,r) => (UtfName n)
 ;
@@ -216,8 +262,11 @@ fun AU_DefEq() = if (!USE_UTF) then sDefEq else ":="
 
 fun ppThm (*ppFm:Fm->string*)(A:Thm) : string =
   case A of
-    ERROR s => "ERROR: " ^ s
-  | PROVED F => "PROVED: " ^ (!ppFm F)
+    CERROR s => "ERROR: " ^ s
+  | CPROVED (C,F) => "PROVED: " ^ (!ppFm F)
+
+val ERROR = CERROR
+fun PROVED C F = CPROVED (C, F)
 
 fun showf (f:Fm) = print_endl (!ppFm f)
 fun show te = print_endl (ppThm te)
@@ -238,17 +287,17 @@ fun showdf (f:Fm) =
 
 val Top = FRef (AU "Top" sTop) (ref (Bot-->Bot))
 
-fun A0 (x:Var) : Thm =
-  PROVED (Exis x Top);
+fun A0 (l:Context)(x:Var) : Thm =
+  PROVED l (Exis x Top);
 
-fun A1 (A:Fm)(B:Fm) : Thm =
-  PROVED (A-->(B-->A));
+fun A1 (l:Context)(A:Fm)(B:Fm) : Thm =
+  PROVED l (A-->(B-->A));
 
-fun A2 (A:Fm)(B:Fm)(C:Fm) : Thm =
-  PROVED ((A-->(B-->C))-->((A-->B)-->(A-->C)));
+fun A2 (l:Context)(A:Fm)(B:Fm)(C:Fm) : Thm =
+  PROVED l ((A-->(B-->C))-->((A-->B)-->(A-->C)));
 
-fun Gen (x:Var) (phi:Fm) : Thm
-  = (PROVED (Fora x phi));
+fun Gen (l:Context)(x:Var) (phi:Fm) : Thm
+  = (PROVED l (Fora x phi));
 
 fun FreeInTerm (x:Var)(t:Term): bool =
   case t of
@@ -261,6 +310,8 @@ fun FreeInFm (x:Var)(A:Fm): bool =
   | CBot => false
   | CNeg f => (FreeInFm x f)
   | CImpl (f1, f2) => ((FreeInFm x f1) orelse (FreeInFm x f2))
+  | CAnd (f1, f2) => ((FreeInFm x f1) orelse (FreeInFm x f2))
+  | COr (f1, f2) => ((FreeInFm x f1) orelse (FreeInFm x f2))
   | CFora (v, f) => (not(x=v) orelse (FreeInFm x f))
   | CExis (v, f) => (not(x=v) orelse (FreeInFm x f))
   | CCF f => false
@@ -272,13 +323,13 @@ fun B1(x:Var)(A:Fm)(B:Fm):Thm =
   if (FreeInFm x A) then
     ERROR ("Bernay's rule 1: "^(Var_toString x)^" is a free variable in A:="^(!ppFm A))
   else
-    PROVED ((A-->B)-->(A-->(Fora x B)))
+    PROVED [] ((A-->B)-->(A-->(Fora x B)))
 
 fun B2(x:Var)(A:Fm)(B:Fm):Thm =
   if (FreeInFm x B) then
     ERROR ("Bernay's rule 2: "^(Var_toString x)^" is a free variable in B:="^(!ppFm B))
   else
-    PROVED ((A-->B)-->((Exis x A)-->B))
+    PROVED [] ((A-->B)-->((Exis x A)-->B))
 
 fun term_eq (t1:Term) (t2:Term) = (t1=t2)
 
@@ -305,6 +356,8 @@ fun substF (t:Term) (x:Var) (A:Fm) : Fm =
   | CBot => Bot
   | CNeg f => Neg (substF t x f)  
   | CImpl (f1, f2) => Impl (substF t x f1) (substF t x f2)
+  | CAnd (f1, f2) => And (substF t x f1) (substF t x f2)
+  | COr (f1, f2) => Or (substF t x f1) (substF t x f2)
   | CFora (v, f) => Fora v (if (x=v) then f else (substF t x f))
   | CExis (v, f) => Exis v (if (x=v) then f else (substF t x f))
   | CCF f => CF f
@@ -317,11 +370,11 @@ fun substF (t:Term) (x:Var) (A:Fm) : Fm =
     end)
 ;
 
-fun A12 (x:Var)(t:Term)(A:Fm):Thm = 
-    PROVED ((Fora x A)-->(substF t x A))
+fun A12 (l:Context)(x:Var)(t:Term)(A:Fm):Thm = 
+    PROVED l ((Fora x A)-->(substF t x A))
 
-fun A13 (x:Var)(t:Term)(A:Fm):Thm = 
-    PROVED ((substF t x A)-->(Exis x A))
+fun A13 (l:Context)(x:Var)(t:Term)(A:Fm):Thm = 
+    PROVED l ((substF t x A)-->(Exis x A))
 (*
 fun A1 (A:Fm)(B:Fm) : Thm =
   PROVED (Impl A (Impl B A));
@@ -330,43 +383,43 @@ fun A2 (A:Fm)(B:Fm)(C:Fm) : Thm =
   PROVED (Impl (Impl A (Impl B C)) );
 *)
 (* thm to fm *)
+(*
 fun t2f (A : Thm) (f:Fm -> Thm) : Thm =
   case A of
     ERROR s => ERROR s
-  | PROVED FA => (f FA)
+  | PROVED l FA => (f FA)
 
 
-fun MP (A:Thm)(AtoB:Thm) : Thm =
+fun MP (l:Context)(A:Thm)(AtoB:Thm) : Thm =
   t2f A    (fn FA1 =>
   t2f AtoB (fn FAtoB =>
   case FAtoB of
     CImpl (FA2,B) =>
-  if (FA1 = FA2) then PROVED B else ERROR "MP2"
+  if (FA1 = FA2) then PROVED l B else ERROR "MP2"
   | _ => ERROR "MP1"
   ))
-
-
-
-(* instead of
+*)
+(* instead of*)
 fun MP (A:Thm)(AtoB:Thm) : Thm =
   case A of
-    ERROR s => ERROR s
-  | PROVED FA1 =>
+    CERROR s => ERROR s
+  | CPROVED (l1, FA1) =>
   case AtoB of
-    ERROR s => ERROR s
-  | PROVED FAtoB =>
+    CERROR s => ERROR s
+  | CPROVED (l2, FAtoB) =>
   case FAtoB of
     CImpl (FA2,B) =>
-  if (FA1 = FA2) then PROVED B else ERROR "MP2" 
+  if (FA1 = FA2) andalso (l1 = l2) then PROVED l1 B else ERROR "MP2" 
   | _ => ERROR "MP1"
-*)
 
 
-fun AtoA (A:Fm): Thm = MP (A1 A A) (MP (A1 A (A-->A)) (A2 A (A-->A) A))
+
+fun AtoA (l:Context)(A:Fm): Thm
+  = MP (A1 l A A) (MP (A1 l A (A-->A)) (A2 l A (A-->A) A))
 
 
-fun nan2e (x:Var)(P:Fm): Thm 
-  = PROVED ((Neg (Fora x (Neg P))) --> Exis x P)
+fun nan2e (l:Context)(x:Var)(P:Fm): Thm 
+  = PROVED l ((Neg (Fora x (Neg P))) --> Exis x P)
 
 (* Drinker paradox *)
 (* Exis x (In x D --> Fora y (In y D)) *)
@@ -375,7 +428,17 @@ fun nan2e (x:Var)(P:Fm): Thm
 fun DP_fm (x:Var) (y:Var) (D:Term) =
   Exis x ((In (CV x) D) --> (Fora y (In (CV y) D)))
 
+fun a001 (x:Var) (y:Var) (D:Term) =
+  Neg (Fora x(Neg ((In (CV x) D) --> (Fora y (In (CV y) D)))))
 
+fun a002 (x:Var) (y:Var) (D:Term) =
+  Fora x(Neg ((In (CV x) D) --> (Fora y (In (CV y) D))))
+
+fun a003 (x:Var) (y:Var) (D:Term) =
+  (Neg ((In (CV x) D) --> (Fora y (In (CV y) D))))
+
+fun a004 (x:Var) (y:Var) (D:Term) =
+  ((In (CV x) D) /\ Neg (Fora y (In (CV y) D)))
 (*
 case AtoB of
  PROVED (Impl A (Impl B A))
@@ -395,23 +458,32 @@ fun main() = (
     val A = var "A"
     val B = var "B"
     val C = var "C"
-    val te = (AtoA (CF A))
+    val te = (AtoA [] (CF A))
     val AA = (CF A)
     val BB = (CF B)
     val CC = (CF C)
   in
     showdf Top;
-    show (A0 x);
-    show (A1 AA BB);
-    show (A2 AA BB CC);
+    show (A0 [] x);
+    show (A1 [] AA BB);
+    show (A2 [] AA BB CC);
     (*let
       val s = input stdIn
     in
       (print (s^"\n"))
     end*)
     show te;
-    show (nan2e x (CF A));
+    show (nan2e [] x (CF A));
     showf (DP_fm x y (CV m));
+    showf (a001 x y (CV m));
+    showf (a002 x y (CV m));
+    showf (a003 x y (CV m));
+    showf (a004 x y (CV m));(*
+    print_endl "\124 \120  "; (*\x1b(0\x$i\x1b(B*)
+    print_endl "\124 \120";
+    print_endl "\226\143\144";
+    print_endl "\226\143\144";*)
+
     ()
   end);
 
