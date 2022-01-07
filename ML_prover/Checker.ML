@@ -93,6 +93,12 @@ datatype Thm =
   CPROVED of Context * Fm
 | CERROR of string
 
+(** Tactics **)
+(* https://github.com/HOL-Theorem-Prover/HOL/blob/develop/src/1/Abbrev.sml *)
+type goal         = Fm list * Fm
+type validation   = Thm list -> Thm
+type tactic       = goal -> goal list * validation
+
 (**** EXTENSION BY DEFINITIONS ****)
 (** definitions of terms **)
 (*
@@ -201,20 +207,21 @@ fun FmVar_toString (v:Var) : string =
 (** unicode pretty printer (UTF-8) **)
 (* https://unicode-table.com/en/2200/ *)
 
-val sIn = "\226\136\136 "(*the space is intentional*)
-val sBot = "\226\138\165 "(*the space is intentional*)
-val sTop = "\226\138\164 "(*the space is intentional*)
+(*the space bars below are intentional*)
+val sIn = "\226\136\136 "
+val sBot = "\226\138\165 "
+val sTop = "\226\138\164 "
 val sNot = "\194\172"
 val sForall = "\226\136\128"
 val sExists = "\226\136\131"
-val sImpl = "\226\134\146 "(*the space is intentional*)
-val sAnd = "\226\136\167 "(*the space is intentional*)
-val sOr = "\226\136\168 "(*the space is intentional*)
+val sImpl = "\226\134\146 "
+val sAnd = "\226\136\167 "
+val sOr = "\226\136\168 "
 val sSub1 = "\226\130\129"
-val sDefEqv = "\226\137\161 "(*the space is intentional*)
-val sDefEq = "\226\137\148 "(*the space is intentional*)
+val sDefEqv = "\226\137\161 "
+val sDefEq = "\226\137\148 "
 val sEmptySet = "\226\136\133"
-
+val sDerives = "\226\138\162 "
 
 fun uppTerm (x:Term) =
   case x of
@@ -229,19 +236,37 @@ fun uppFm_hlp (x:Fm) (flag:bool)=
   | CImpl (f1, f2) => parenf ((uppFm_hlp f1 true)^sImpl^(uppFm_hlp f2 true)) flag
   | CAnd (f1, f2) => parenf ((uppFm_hlp f1 true)^sAnd^(uppFm_hlp f2 true)) flag
   | COr (f1, f2) => parenf ((uppFm_hlp f1 true)^sOr^(uppFm_hlp f2 true)) flag
-  | CFora (v, f) => sForall^" "^(SetVar_toString v)^", "^(uppFm_hlp f true)
-  | CExis (v, f) => sExists^" "^(SetVar_toString v)^", "^(uppFm_hlp f true)
+  | CFora (v, f) => sForall^" "^(SetVar_toString v)^" "^(uppFm_hlp f true)
+  | CExis (v, f) => sExists^" "^(SetVar_toString v)^" "^(uppFm_hlp f true)
   | CCF v => (FmVar_toString v)
   | CFRef (n,r) => (UtfName n)
 ;
 
 fun uppFm (x:Fm) = uppFm_hlp (x:Fm) false
 
+(*
+fun ppThm (*ppFm:Fm->string*)(A:Thm) : string =
+  case A of
+    CERROR s => "ERROR: " ^ s
+  | CPROVED (C,F) => "PROVED: " ^ (!ppFm F)
+*)
+
+fun appThm (A:Thm) : string =
+  case A of
+    CERROR s => "ERROR: " ^ s
+  | CPROVED (C,F) => (String.concatWith ";" (map (appFm) C) ) ^ "|-" ^ (appFm F)
+
+fun uppThm (A:Thm) : string =
+  case A of
+    CERROR s => "ERROR: " ^ s
+  | CPROVED (C,F) => (String.concatWith ";" (map (uppFm) C) ) ^ sDerives ^ (uppFm F)
+
 (** standard pretty printer **)
 val ColoredOutput = true;
 (*if ColoredOutput then*)
 val ppTerm = ref uppTerm;
 val ppFm = ref uppFm;
+val ppThm = ref uppThm;
 (*
 val ppFm = ref appFm;
 *)
@@ -260,16 +285,14 @@ fun use_color () =
 fun AU_DefEqv() = if (!USE_UTF) then sDefEqv else "<===>"
 fun AU_DefEq() = if (!USE_UTF) then sDefEq else ":="
 
-fun ppThm (*ppFm:Fm->string*)(A:Thm) : string =
-  case A of
-    CERROR s => "ERROR: " ^ s
-  | CPROVED (C,F) => "PROVED: " ^ (!ppFm F)
 
 val ERROR = CERROR
 fun PROVED C F = CPROVED (C, F)
 
 fun showf (f:Fm) = print_endl (!ppFm f)
-fun show te = print_endl (ppThm te)
+fun show te = print_endl (!ppThm te)
+(*fun apply (F:Fm) (T:Thm) = *)
+
 
 fun showdt (t:Term) =
   print_endl ("DEFINITION: "^
@@ -295,6 +318,20 @@ fun A1 (l:Context)(A:Fm)(B:Fm) : Thm =
 
 fun A2 (l:Context)(A:Fm)(B:Fm)(C:Fm) : Thm =
   PROVED l ((A-->(B-->C))-->((A-->B)-->(A-->C)));
+
+fun ANegE (l:Context)(A:Fm) : Thm =
+  PROVED l ((Neg A)-->(A-->Bot));
+
+fun ANegI (l:Context)(A:Fm) : Thm =
+  PROVED l ((A-->Bot)-->(Neg A));
+
+fun NegI (l:Context)(d:Thm) : Thm =
+  case d of
+    CERROR s => ERROR s
+  | CPROVED (l,(CImpl (A, Bot))) =>
+    PROVED l ((Neg A))
+  | _ => ERROR "Not an imp to bot."
+;
 
 fun Gen (l:Context)(x:Var) (phi:Fm) : Thm
   = (PROVED l (Fora x phi));
@@ -323,13 +360,13 @@ fun B1(x:Var)(A:Fm)(B:Fm):Thm =
   if (FreeInFm x A) then
     ERROR ("Bernay's rule 1: "^(Var_toString x)^" is a free variable in A:="^(!ppFm A))
   else
-    PROVED [] ((A-->B)-->(A-->(Fora x B)))
+    PROVED [] ((A-->B)-->(A-->(Fora x B))) (*!*)
 
 fun B2(x:Var)(A:Fm)(B:Fm):Thm =
   if (FreeInFm x B) then
     ERROR ("Bernay's rule 2: "^(Var_toString x)^" is a free variable in B:="^(!ppFm B))
   else
-    PROVED [] ((A-->B)-->((Exis x A)-->B))
+    PROVED [] ((A-->B)-->((Exis x A)-->B)) (*!*)
 
 fun term_eq (t1:Term) (t2:Term) = (t1=t2)
 
@@ -399,6 +436,29 @@ fun MP (l:Context)(A:Thm)(AtoB:Thm) : Thm =
   | _ => ERROR "MP1"
   ))
 *)
+
+(* ToDo:  NOOO! it is already available by just "f1=f2"*)
+(* almost useless
+fun Term_eq (t1:Term)(t2:Term) = 
+  case (t1, t2) of
+    (_, _) => false
+
+fun Fm_eq (f1:Fm)(f2:Fm) = 
+  case (f1, f2) of
+    (CIn (t1,t2),CIn (t1',t2')) => (Term_eq t1 t1') andalso (Term_eq t1 t1')
+  | (CBot,CBot) => true
+  | (CNeg f,CNeg f') => (Fm_eq f f')
+  | (CImpl (f1, f2), CImpl (f1', f2')) => (Fm_eq f1 f1') andalso (Fm_eq f2 f2')
+  | CAnd (f1, f2) => (Fm_eq f1 f1') andalso (Fm_eq f2 f2')
+  | COr (f1, f2) => (Fm_eq f1 f1') andalso (Fm_eq f2 f2')
+  | CFora (v, f) => (not(x=v) orelse (FreeInFm x f))
+  | CExis (v, f) => (not(x=v) orelse (FreeInFm x f))
+  | (CCF f,CCF f') => f=f'
+  | CFRef (n,r) => (FreeInFm x (!r))
+  |  (_, _) => false
+*)
+
+
 (* instead of*)
 fun MP (A:Thm)(AtoB:Thm) : Thm =
   case A of
@@ -413,6 +473,17 @@ fun MP (A:Thm)(AtoB:Thm) : Thm =
   | _ => ERROR "MP1"
 
 
+fun Ded (T:Thm): Thm =
+  case T of
+    CERROR s => ERROR s
+  | CPROVED (l, FT) =>
+  case l of
+    [] => ERROR "There are no assumptions in the context."
+  | h :: t => PROVED t (Impl h FT)
+
+fun CHEAT1 (w:Var)(x:Var)(y:Var)(P:Term)(m:Var) =
+  PROVED [Exis w (In (CV w) P)] 
+    (Exis x (And (In (CV x) P) ((In (CV x) P) --> (Fora y (In (CV y) P)))))
 
 fun AtoA (l:Context)(A:Fm): Thm
   = MP (A1 l A A) (MP (A1 l A (A-->A)) (A2 l A (A-->A) A))
@@ -425,11 +496,11 @@ fun nan2e (l:Context)(x:Var)(P:Fm): Thm
 (* Exis x (In x D --> Fora y (In y D)) *)
 (*
 *)
-fun DP_fm (x:Var) (y:Var) (D:Term) =
-  Exis x ((In (CV x) D) --> (Fora y (In (CV y) D)))
+fun DP_fm (x:Var) (y:Var) (P:Term) =
+  Exis x ((In (CV x) P) --> (Fora y (In (CV y) P)))
 
-fun a001 (x:Var) (y:Var) (D:Term) =
-  Neg (Fora x(Neg ((In (CV x) D) --> (Fora y (In (CV y) D)))))
+fun a001 (x:Var) (y:Var) (P:Term) =
+  Neg (Fora x(Neg ((In (CV x) P) --> (Fora y (In (CV y) P)))))
 
 fun a002 (x:Var) (y:Var) (D:Term) =
   Fora x(Neg ((In (CV x) D) --> (Fora y (In (CV y) D))))
@@ -448,16 +519,44 @@ case AtoB of
 open IO
 open TextIO
 (*open TextStreamIO*)
-fun main() = (
-  use_color();
-  use_utf();
-  let
     val x = var "x"
     val y = var "y"
+    val v = var "v"
+    val w = var "w"
     val m = var "m"
     val A = var "A"
     val B = var "B"
     val C = var "C"
+    val P = var "P"
+    val tP = CV P
+
+fun drinker() = (
+  let
+    val ctx1 = [Exis w (In (CV w) tP)]
+    val longprop = (And (In (CV x) tP) ((In (CV x) tP) --> (Fora y (In (CV y) tP))))
+    val s03 = PROVED [Exis w (In (CV w) tP)] 
+    (Impl (Fora x (Neg longprop)) Bot)
+    (*val s02' = PROVED [Exis w (In (CV w) tP)] 
+    (Neg (Fora x (Neg longprop)))*)
+    val s02 = NegI ctx1 s03
+    (* val s01' = (CHEAT1 w x y tP m) *)
+    val imp = nan2e ctx1 x longprop
+    val s01 = MP s02 imp
+    val s00 = Ded s01
+  in
+    show s00;
+    show s01;
+    show imp;
+    show s02;
+    show s03;
+    ()
+  end
+)
+
+fun main() = (
+  use_color();
+  use_utf();
+  let
     val te = (AtoA [] (CF A))
     val AA = (CF A)
     val BB = (CF B)
@@ -473,12 +572,15 @@ fun main() = (
       (print (s^"\n"))
     end*)
     show te;
-    show (nan2e [] x (CF A));
+(*    show (nan2e [] x (CF A));
     showf (DP_fm x y (CV m));
     showf (a001 x y (CV m));
     showf (a002 x y (CV m));
     showf (a003 x y (CV m));
-    showf (a004 x y (CV m));(*
+    showf (a004 x y (CV m));*)
+    (*show (CHEAT1 w x y (CV P) m);*)
+    drinker();
+    (*
     print_endl "\124 \120  "; (*\x1b(0\x$i\x1b(B*)
     print_endl "\124 \120";
     print_endl "\226\143\144";
