@@ -100,14 +100,47 @@ type Goal = Stmt
 
 datatype Thm =
 (*  AXIOM of Fm *)
-  CPROVED of Stmt (*Ctx * Fm*)
+(*  CCHEATED
+|*) CPROVED of Stmt * Prf (*Ctx * Fm*)
 | CERROR of string
+and Prf =
+  Ccheat_prf
+| CA0_prf of Ctx
+| CA1_prf of Ctx * Fm * Fm
+| CA2_prf of Ctx * Fm * Fm * Fm
+| CMP_prf of Prf * Prf
 
+(*val CHEATED = CCHEATED*)
+val cheat_prf = Ccheat_prf
+
+exception NoProof
+
+(* getter *)
+fun proof (t:Thm): Prf =
+  case t of
+  (*  CCHEATED => Ccheat_prf
+  | *) CPROVED (S, P) => P
+  | _ => raise NoProof
+
+fun A0_prf l = CA0_prf l
+fun A1_prf l a b = CA1_prf (l,a,b)
+fun A2_prf l a b c = CA2_prf (l,a,b,c)
+fun MP_prf a b = CMP_prf (a,b)
+
+
+(*
+Write a proof
+*)
 (** Tactics **)
 (* https://github.com/HOL-Theorem-Prover/HOL/blob/develop/src/1/Abbrev.sml *)
 type Goal         = Stmt (*Fm list * Fm*)
 type Validation   = Thm list -> Thm
 type Tactic       = Goal -> Goal list * Validation
+
+(* 
+e : Tactic -> Proof
+*)
+
 (**
 (A |- B) : Goal
 [|- A->B] : Goal list
@@ -291,12 +324,12 @@ fun uppStmt (A:Stmt) : string =
 fun appThm (A:Thm) : string =
   case A of
     CERROR s => "ERROR: " ^ s
-  | CPROVED S => appStmt S
+  | CPROVED (S,_) => appStmt S
 
 fun uppThm (A:Thm) : string =
   case A of
     CERROR s => "ERROR: " ^ s
-  | CPROVED S => uppStmt S
+  | CPROVED (S,_) => uppStmt S
 
 (** standard pretty printer **)
 (*if ColoredOutput then*)
@@ -326,7 +359,7 @@ fun AU_DefEq() = if (!USE_UTF) then sDefEq else ":="
 
 
 val ERROR = CERROR
-fun PROVED C F = CPROVED (C, F)
+fun PROVED C F p = CPROVED ((C, F),p)
 
 (* show term *)
 fun showTerm (f:Term) = print_endl (!ppTerm f)
@@ -357,30 +390,30 @@ fun showDefFm (f:Fm) =
 val Top = FRef (AU "Top" sTop) (ref (Bot-->Bot))
 
 fun A0 (l:Ctx)(x:Var) : Thm =
-  PROVED l (Exis x Top);
+  PROVED l (Exis x Top) (A0_prf l);
 
 fun A1 (l:Ctx)(A:Fm)(B:Fm) : Thm =
-  PROVED l (A-->(B-->A));
+  PROVED l (A-->(B-->A)) (A1_prf l A B);
 
 fun A2 (l:Ctx)(A:Fm)(B:Fm)(C:Fm) : Thm =
-  PROVED l ((A-->(B-->C))-->((A-->B)-->(A-->C)));
+  PROVED l ((A-->(B-->C))-->((A-->B)-->(A-->C))) (A2_prf l A B C);
 
 fun ANegE (l:Ctx)(A:Fm) : Thm =
-  PROVED l ((Neg A)-->(A-->Bot));
+  PROVED l ((Neg A)-->(A-->Bot)) cheat_prf;
 
 fun ANegI (l:Ctx)(A:Fm) : Thm =
-  PROVED l ((A-->Bot)-->(Neg A));
+  PROVED l ((A-->Bot)-->(Neg A)) cheat_prf;
 
 fun NegI (l:Ctx)(d:Thm) : Thm =
   case d of
     CERROR s => ERROR s
-  | CPROVED (l,(CImpl (A, Bot))) =>
-    PROVED l ((Neg A))
+  | CPROVED ((l,(CImpl (A, Bot))),p) =>
+    PROVED l (Neg A) cheat_prf
   | _ => ERROR "Not an imp to bot."
 ;
 
 fun Gen (l:Ctx)(x:Var) (phi:Fm) : Thm
-  = (PROVED l (Fora x phi));
+  = PROVED l (Fora x phi) cheat_prf;
 
 fun FreeInTerm (x:Var)(t:Term): bool =
   case t of
@@ -411,13 +444,13 @@ fun B1(l:Ctx)(x:Var)(A:Fm)(B:Fm):Thm =
   if (FreeInFm x A) andalso (conj_list (map (FreeInFm x) l)) then
     ERROR ("Bernay's rule 1: "^(Var_toString x)^" is a free variable in A:="^(!ppFm A))
   else
-    PROVED l ((A-->B)-->(A-->(Fora x B)))
+    PROVED l ((A-->B)-->(A-->(Fora x B))) cheat_prf
 
 fun B2(l:Ctx)(x:Var)(A:Fm)(B:Fm):Thm =
   if (FreeInFm x B) andalso (conj_list (map (FreeInFm x) l)) then
     ERROR ("Bernay's rule 2: "^(Var_toString x)^" is a free variable in B:="^(!ppFm B))
   else
-    PROVED l ((A-->B)-->((Exis x A)-->B))
+    PROVED l ((A-->B)-->((Exis x A)-->B)) cheat_prf
 
 fun term_eq (t1:Term) (t2:Term) = (t1=t2)
 
@@ -461,10 +494,10 @@ fun substF (t:Term) (x:Var) (A:Fm) : Fm =
 ;
 
 fun A12 (l:Ctx)(x:Var)(t:Term)(A:Fm):Thm = 
-    PROVED l ((Fora x A)-->(substF t x A))
+    PROVED l ((Fora x A)-->(substF t x A)) cheat_prf
 
 fun A13 (l:Ctx)(x:Var)(t:Term)(A:Fm):Thm = 
-    PROVED l ((substF t x A)-->(Exis x A))
+    PROVED l ((substF t x A)-->(Exis x A)) cheat_prf
 (*
 fun A1 (A:Fm)(B:Fm) : Thm =
   PROVED (Impl A (Impl B A));
@@ -520,16 +553,19 @@ fun merge_contexts (l1:Ctx) (l2:Ctx) : Ctx * bool =
 fun MP (A:Thm)(AtoB:Thm) : Thm =
   case A of
     CERROR s => ERROR s
-  | CPROVED (l1, FA1) =>
+  | CPROVED ((l1, FA1), p1) =>
   case AtoB of
     CERROR s => ERROR s
-  | CPROVED (l2, FAtoB) =>
+  | CPROVED ((l2, FAtoB), p2) =>
   case FAtoB of
     CImpl (FA2,B) =>
     let
       val (l, flag) = merge_contexts l1 l2
     in 
-      if (Fm_eq FA1 FA2) andalso flag then PROVED l B else ERROR "MP2"
+      if (Fm_eq FA1 FA2) andalso flag then
+        PROVED l B (MP_prf (proof A) (proof AtoB))
+      else
+        ERROR "MP2"
     end
   | _ => ERROR "MP1"
 
@@ -537,21 +573,34 @@ fun MP (A:Thm)(AtoB:Thm) : Thm =
 fun Ded (T:Thm): Thm =
   case T of
     CERROR s => ERROR s
-  | CPROVED (l, FT) =>
+  | CPROVED ((l, FT), p) =>
   case l of
     [] => ERROR "There are no assumptions in the Ctx."
-  | h :: t => PROVED t (Impl h FT)
+  | h :: t => PROVED t (Impl h FT) cheat_prf
 
 fun CHEAT1 (w:Var)(x:Var)(y:Var)(P:Term)(m:Var) =
   PROVED [Exis w (In (CV w) P)] 
-    (Exis x (And (In (CV x) P) ((In (CV x) P) --> (Fora y (In (CV y) P)))))
+    (Exis x (And (In (CV x) P) ((In (CV x) P) --> (Fora y (In (CV y) P))))) cheat_prf
+
+exception WIP
+fun check (p:Prf) : Thm =
+  case p of
+    Ccheat_prf => raise WIP
+  | CA0_prf l => raise WIP
+  | CA1_prf (c,f1,f2) => A1 c f1 f2 (* Ctx * Fm * Fm*)
+  | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* Ctx * Fm * Fm * Fm*)
+  | CMP_prf (t1,t2) => MP (check t1) (check t2)(*Thm * Thm*)
 
 fun AtoA (l:Ctx)(A:Fm): Thm
   = MP (A1 l A A) (MP (A1 l A (A-->A)) (A2 l A (A-->A) A))
 
+fun AtoA_prf (l:Ctx)(A:Fm):Prf
+  = MP_prf (A1_prf l A A) (MP_prf (A1_prf l A (A-->A)) (A2_prf l A (A-->A) A))
+
+
 
 fun nan2e (l:Ctx)(x:Var)(P:Fm): Thm 
-  = PROVED l ((Neg (Fora x (Neg P))) --> Exis x P)
+  = PROVED l ((Neg (Fora x (Neg P))) --> Exis x P) cheat_prf
 
 (* Drinker paradox *)
 (* Exis x (In x D --> Fora y (In y D)) *)
@@ -610,7 +659,7 @@ fun drinker() = (
 
 
     val s03 = PROVED [Exis w (In (CV w) tP)] 
-    (Impl (Fora x (Neg longprop)) Bot)
+    (Impl (Fora x (Neg longprop)) Bot) cheat_prf
     (*val s02' = PROVED [Exis w (In (CV w) tP)] 
     (Neg (Fora x (Neg longprop)))*)
     val s02 = NegI ctx1 s03
