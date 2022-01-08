@@ -61,8 +61,10 @@ Fm =
 | COr of (Fm * Fm)
 | CFora of (Var * Fm)
 | CExis of (Var * Fm)
-| CCF of Var (*closed formulas*)
-(*| CPS of (Var * (Term list))*)
+| CCF of Var (*closed formulas*) (*deprecated*)
+| CPS of (Var * (Term list)) (*Predicate Symbols for
+ formulas with fixed finite amount of variables*)
+(*| CAF of Var (* "any formulas" - for formulas with any variables *)*)
 | CFRef of (Name * Fm ref)
 
 val Bot = CBot;
@@ -74,7 +76,10 @@ fun Or t1 t2 = COr (t1, t2)
 fun Fora v t = CFora (v, t)
 fun Exis v t = CExis (v, t)
 val CF = CCF
+fun PS s1 s2 = CPS (s1, s2)
+(*val AF = CAF *)
 fun FRef n r = CFRef (n, r)
+
 fun AU s1 s2 = CAU (s1, s2)
 
 infix -->
@@ -95,10 +100,22 @@ datatype Thm =
 
 (** Tactics **)
 (* https://github.com/HOL-Theorem-Prover/HOL/blob/develop/src/1/Abbrev.sml *)
-type goal         = Fm list * Fm
-type validation   = Thm list -> Thm
-type tactic       = goal -> goal list * validation
+type Goal         = Fm list * Fm
+type Validation   = Thm list -> Thm
+type Tactic       = Goal -> Goal list * Validation
+(**
+(A |- B) : Goal
+[|- A->B] : Goal list
 
+(|- A->B) : Goal
+[ A |- B] : Goal list
+
+(fun va (x:Thm list) : Thm =
+case x of
+  [t0] => Ded t0
+| _ => ERROR "validation error"
+) : Validation === (Thm list -> Thm)
+**)
 (**** EXTENSION BY DEFINITIONS ****)
 (** definitions of terms **)
 (*
@@ -158,6 +175,9 @@ fun appFm (x:Fm) =
   | CFora (v, f) => paren("forall "^(Var_toString v)^", "^(appFm f))
   | CExis (v, f) => paren("exists "^(Var_toString v)^", "^(appFm f))
   | CCF v => (Var_toString v)
+  | CPS (v, l) => (Var_toString v)^
+  (case l of [] => "" | _ => "("^(String.concatWith "," (map appTerm l))^")")
+  (*| CAF v => (Var_toString v)*)
   | CFRef (n,r) => (AnsiName n)
 ;
 
@@ -239,6 +259,9 @@ fun uppFm_hlp (x:Fm) (flag:bool)=
   | CFora (v, f) => sForall^" "^(SetVar_toString v)^" "^(uppFm_hlp f true)
   | CExis (v, f) => sExists^" "^(SetVar_toString v)^" "^(uppFm_hlp f true)
   | CCF v => (FmVar_toString v)
+  | CPS (v, l) => (FmVar_toString v)^
+  (case l of [] => "" | _ => "("^(String.concatWith "," (map uppTerm l))^")")
+  (*| CAF v => (FmVar_toString v)*)
   | CFRef (n,r) => (UtfName n)
 ;
 
@@ -352,6 +375,8 @@ fun FreeInFm (x:Var)(A:Fm): bool =
   | CFora (v, f) => (not(x=v) orelse (FreeInFm x f))
   | CExis (v, f) => (not(x=v) orelse (FreeInFm x f))
   | CCF f => false
+  | CPS (v, l) => foldr (fn (x,y) => x andalso y) true (map (FreeInTerm x) l)
+  (*| CAF v => true*)
   | CFRef (n,r) => (FreeInFm x (!r))
 ;
 
@@ -398,6 +423,8 @@ fun substF (t:Term) (x:Var) (A:Fm) : Fm =
   | CFora (v, f) => Fora v (if (x=v) then f else (substF t x f))
   | CExis (v, f) => Exis v (if (x=v) then f else (substF t x f))
   | CCF f => CF f
+  | CPS (v, l) => PS v (map (substT t x) l)
+ (* | CAF v => CAF v ???*)
   | CFRef (n,r) =>
     (let
       val sf = (!r)
