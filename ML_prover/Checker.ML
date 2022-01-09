@@ -20,6 +20,10 @@ polyc Checker.ML && (./a.out | xargs echo -e)
 8) Printing:
    P instead of P(). Done.
    P(tA/x, y, tB/z) instead of P(tA/x, y/y, tB/z)
+9) ToDo:
+https://de.wikipedia.org/wiki/Systeme_nat%C3%BCrlichen_Schlie%C3%9Fens
+10) "Theorems-as-trees" approach gives more flexibility:
+no constant moving to Ctx and backward
 *)
 
 (*
@@ -690,8 +694,9 @@ fun main() = (
     val AA = (CF A)
     val BB = (CF B)
     val CC = (CF C)
+    val te_prf = (AtoA_prf [] AA)
     val te = (AtoA [] AA) (* closed formula just for being able to print
-    the statement of AtoA *)
+    the statement of AtoA . Also (check te_prf) = te . *)
   in
     showDefFm Top;
     print "Axiom A0 (for any variable x): ";
@@ -705,7 +710,7 @@ fun main() = (
     in
       (print (s^"\n"))
     end*)
-    print "Theorem 1 (for any formula A): "; showThm te; (* AtoA *)
+    print "Theorem 1 (for any formula A): "; showThm (check te_prf); (* AtoA *)
 (*    show (nan2e [] x (CF A));
     showFm (DP_fm x y (CV m));
     showFm (a001 x y (CV m));
