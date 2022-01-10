@@ -26,6 +26,9 @@ https://de.wikipedia.org/wiki/Systeme_nat%C3%BCrlichen_Schlie%C3%9Fens
 no constant moving to Ctx and backward
 *)
 
+exception WIP
+exception NoProof
+
 (*
 type Var = string
 val Var_toString = Int.toString
@@ -118,8 +121,6 @@ and Prf =
 
 (*val CHEATED = CCHEATED*)
 val cheat_prf = Ccheat_prf
-
-exception NoProof
 
 (* getter *)
 fun proof (t:Thm): Prf =
@@ -439,25 +440,51 @@ fun Term_subst (t:Term) (x:Var) (A:Term) : Term =
         ,ref nt)
     end);
 
-fun Fm_subst (t:Term) (x:Var) (A:Fm) : Fm =
+fun Fm_subst (t:Term) (x:Var) (A:Fm) : Fm option =
   case A of
-    CIn (t1,t2) => (In (Term_subst t x t1) (Term_subst t x t1))
-  | CBot => Bot
-  | CNeg f => Neg (Fm_subst t x f)  
-  | CImpl (f1, f2) => Impl (Fm_subst t x f1) (Fm_subst t x f2)
-  | CAnd (f1, f2) => And (Fm_subst t x f1) (Fm_subst t x f2)
-  | COr (f1, f2) => Or (Fm_subst t x f1) (Fm_subst t x f2)
-  | CFora (v, f) => Fora v (if (Var_eq x v) then f else (Fm_subst t x f))
-  | CExis (v, f) => Exis v (if (Var_eq x v) then f else (Fm_subst t x f))
-  | CCF f => CF f
-  | CPS (v, l) => PS v (map (Term_subst t x) l)
+    CIn (t1,t2) => SOME (In (Term_subst t x t1) (Term_subst t x t1))
+  | CBot => SOME Bot
+  | CNeg f =>
+    (case (Fm_subst t x f) of
+      SOME g => SOME (Neg g)
+    | _ => NONE)
+  | CImpl (f1, f2) =>
+    (case ((Fm_subst t x f1), (Fm_subst t x f2)) of
+      (SOME g1,SOME g2) => SOME (Impl g1 g2)
+    | _ => NONE)
+  | CAnd (f1, f2) =>
+    (case ((Fm_subst t x f1), (Fm_subst t x f2)) of
+      (SOME g1,SOME g2) => SOME (And g1 g2)
+    | _ => NONE)
+  | COr (f1, f2) =>
+    (case ((Fm_subst t x f1), (Fm_subst t x f2)) of
+      (SOME g1,SOME g2) => SOME (Or g1 g2)
+    | _ => NONE)
+  | CFora (v, f) =>
+    (if (Var_eq x v) then
+      SOME (Fora v f)
+    else
+      case (Fm_subst t x f) of
+        SOME g => SOME (Fora v g)
+      | _ => NONE)
+  | CExis (v, f) =>
+    (if (Var_eq x v) then
+      SOME (Exis v f)
+    else
+      case (Fm_subst t x f) of
+        SOME g => SOME (Exis v g)
+      | _ => NONE)
+  | CCF f => SOME (CF f)
+  | CPS (v, l) => SOME (PS v (map (Term_subst t x) l))
  (* | CAF v => CAF v ???*)
   | CFRef (n,r) =>
     (let
       val sf = (!r)
-      val nf = Fm_subst t x sf
+      val nfo = Fm_subst t x sf
     in
-      if nf=sf then CFRef (n,r) else CFRef (n,ref nf)
+      case nfo of
+        SOME nf => SOME (if nf=sf then CFRef (n,r) else CFRef (n,ref nf))
+      | _ => NONE
     end)
 ;
 
@@ -476,6 +503,8 @@ fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
     CERROR s => ERROR s
   | CPROVED ((l,f),p) =>
   case Fm_subst A t x of
+  NONE => throw wip
+  SOME f =>
   let
     val nl = map (fun f => if Fm_eq f  ) l (*no!*)
   in
@@ -532,11 +561,16 @@ fun B2(l:Ctx)(x:Var)(A:Fm)(B:Fm):Thm =
     PROVED l ((A-->B)-->((Exis x A)-->B)) cheat_prf
 
 
-fun A12 (l:Ctx)(x:Var)(t:Term)(A:Fm):Thm = 
-    PROVED l ((Fora x A)-->(Fm_subst t x A)) cheat_prf
+fun A12 (l:Ctx)(x:Var)(t:Term)(A:Fm):Thm =
+  case (Fm_subst t x A) of
+   SOME A' => PROVED l ((Fora x A)-->A') cheat_prf
+  | NONE => ERROR "Variables in term are bounded by quantifier."
 
 fun A13 (l:Ctx)(x:Var)(t:Term)(A:Fm):Thm = 
-    PROVED l ((Fm_subst t x A)-->(Exis x A)) cheat_prf
+  case (Fm_subst t x A) of
+   SOME A' => PROVED l (A'-->(Exis x A)) cheat_prf
+  | NONE => ERROR "Variables in term are bounded by quantifier."
+
 (*
 fun A1 (A:Fm)(B:Fm) : Thm =
   PROVED (Impl A (Impl B A));
@@ -618,7 +652,7 @@ fun CHEAT1 (w:Var)(x:Var)(y:Var)(P:Term)(m:Var) =
   PROVED [Exis w (In (CV w) P)] 
     (Exis x (And (In (CV x) P) ((In (CV x) P) --> (Fora y (In (CV y) P))))) cheat_prf
 
-exception WIP
+
 fun check (p:Prf) : Thm =
   case p of
     Ccheat_prf => raise WIP
