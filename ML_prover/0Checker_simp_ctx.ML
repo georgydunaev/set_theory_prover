@@ -25,10 +25,16 @@ https://de.wikipedia.org/wiki/Systeme_nat%C3%BCrlichen_Schlie%C3%9Fens
 10) "Theorems-as-trees" approach gives more flexibility:
 no constant moving to Ctx and backward
 *)
+open IO
+open TextIO
+(*open TextStreamIO*)
 
 exception WIP
 exception NoProof
 
+(** Error strings **)
+val eTermSubst = "Variables in the term are bounded by a quantifier."
+(** Datatypes **)
 (*
 type Var = string
 val Var_toString = Int.toString
@@ -118,6 +124,8 @@ and Prf =
 | CA1_prf of Ctx * Fm * Fm
 | CA2_prf of Ctx * Fm * Fm * Fm
 | CMP_prf of Prf * Prf
+| I_prf of Fm
+| ImplR_prf of Prf
 
 (*val CHEATED = CCHEATED*)
 val cheat_prf = Ccheat_prf
@@ -144,23 +152,6 @@ type Goal         = Stmt (*Fm list * Fm*)
 type Validation   = Thm list -> Thm
 type Tactic       = Goal -> Goal list * Validation
 
-(* 
-e : Tactic -> Proof
-*)
-
-(**
-(A |- B) : Goal
-[|- A->B] : Goal list
-
-(|- A->B) : Goal
-[ A |- B] : Goal list
-
-(fun va (x:Thm list) : Thm =
-case x of
-  [t0] => Ded t0
-| _ => ERROR "validation error"
-) : Validation === (Thm list -> Thm)
-**)
 (**** EXTENSION BY DEFINITIONS ****)
 (** definitions of terms **)
 (*
@@ -203,6 +194,23 @@ fun Var_toString (v:Var) : string =
   case v of
   var s => s
 
+(** Default variables **)  
+    val x = var "x"
+    val y = var "y"
+    val v = var "v"
+    val w = var "w"
+    val m = var "m"
+    val A = var "A"
+    val B = var "B"
+    val C = var "C"
+    val P = var "P"
+    val AA = (CF A)
+    val BB = (CF B)
+    val CC = (CF C)
+
+    val tP = CV P
+
+
 (** ansi pretty printer **)
 fun Term_app (x:Term) =
   case x of
@@ -233,7 +241,7 @@ val RED="\027[31m"
 val GREEN="\027[0;32m"
 val LGREEN="\027[1;32m"
 val BLUE="\027[0;34m"
-val LBLUE="\027[1;34m"
+val LBLUE="\027[1;34m" (*! something wrong with coloring! *)
 val YELLOW="\027[0;33m"
 
 val s48="\027(0\106\027(B"
@@ -354,11 +362,14 @@ fun use_utf () =
   ();
 
 val ColoredOutput = ref true;
+
 fun use_color () =
   USUAL:=NORMAL;
   SETVAR:=RED;
   FMVAR:=LBLUE;
   ();
+
+use_color ();
 
 (** functions depending on pretty printer **)
 fun AU_DefEqv() = if (!USE_UTF) then sDefEqv else "<===>"
@@ -373,7 +384,8 @@ fun Term_show (f:Term) = print_endl (!Term_pp f)
 (* show formula *)
 fun Fm_show (f:Fm) = print_endl (!Fm_pp f)
 (* show statement *)
-fun Stmt_show (st:Stmt) = print_endl (!Stmt_pp st)
+fun Stmt_show (st:Stmt) = print_endl (!Stmt_pp st);
+val Goal_show = Stmt_show;
 (* show theorem *)
 fun Thm_show (te:Thm) = print_endl (!Thm_pp te)
 (*fun apply (F:Fm) (T:Thm) = *)
@@ -496,16 +508,171 @@ the consequents of length 1 is used.
 https://en.wikipedia.org/wiki/Sequent_calculus
 **)
 
-(**Forall Left**)
-(*
+(*** Direct rules: ***)
+
+(** Forall Left **)
+(* todo: rewrite with accumulator and helper*)
+fun replaceFirst (A:Fm)(B:Fm)(c:Ctx) : Ctx =
+  case c of
+    [] => []
+  | F::t =>
+     (if (Fm_eq A F) then (B::t) else (F::(replaceFirst A B t)))
+
 fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
   case d of
     CERROR s => ERROR s
   | CPROVED ((l,f),p) =>
-  case Fm_subst A t x of
-  NONE => throw wip
-  SOME f =>
+    (case Fm_subst t x A of
+      NONE => ERROR eTermSubst
+    | SOME Atx =>
+      (PROVED (replaceFirst Atx (Fora x A) l) f cheat_prf)
+    )
+
+fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
+  case d of
+    CERROR s => ERROR s
+  | CPROVED ((l,f),p) =>
+    (case Fm_subst t x A of
+      NONE => ERROR eTermSubst
+    | SOME Atx =>
+      (PROVED l (if (Fm_eq f Atx) then (Fora x A) else f) cheat_prf)
+    )
+
+fun I (A:Fm):Thm =
+  PROVED [A] A (I_prf A)
+
+fun ImplR (T:Thm): Thm =
+  case T of
+    CERROR s => ERROR s
+  | CPROVED ((l, FT), p) =>
+  case l of
+    [] => ERROR "There are no assumptions in the Ctx."
+  | h :: t => PROVED t (Impl h FT) (ImplR_prf p)
+
+val Ded = ImplR
+
+(** Backward rules (aka Tactics) **)
+
+(*
+type Goal         = Stmt (*Fm list * Fm*)
+type Validation   = Thm list -> Thm
+type Tactic       = Goal -> Goal list * Validation
+*)
+(*
+e : Tactic -> Proof
+
+*)
+val fst = (fn (x,_)=>x)
+val snd = (fn (_,y)=>y)
+
+fun err_tac_result (s:string) : Goal list * Validation =
+  ([], fn x => ERROR s)
+
+val cheat : Tactic = (fn (g:Goal) => ([], fn x => PROVED (fst g) (snd g) cheat_prf))
+
+fun I_tac (g:Goal) : Goal list * Validation =
+  if Fm_eq (snd g) (hd (fst g)) then
+ ([],
+ (fn (l:Thm list) =>
+  case l of
+    [] => (I (snd g))
+  | _ => (ERROR "validation error"))
+ ) else
+ (err_tac_result "I_tac: Goal !")
+
+val g1:Goal = ([AA], AA)
+val fin1 = (I_tac g1);
+val q1:Thm = (snd fin1) [];
+Thm_show q1;
+(*
+fun I_tac_va (x:Thm list) : Thm =
+  case x of
+    [] => ImplR t0
+  | _ => ERROR "validation error"
+*)
+
+(*
+fun tac1 THEN tac2 = tac1 THEN_LT ALLGOALS tac2 ;
+val op >> = op THEN
+*)
+(*
+fun bundle (vl:Validation list) : (Thm list(*union, big list*)) -> Thm
+
+fun THEN (t1:Tactic)(t2:Tactic) :Tactic =
+(fn g:Goal =>
   let
+    val (gl, va) = (t1 g)
+    val retgl =
+    val retva =
+  in
+    (retgl, retva)
+  end
+)
+*)
+val ImplR_tac_val = (
+      fn (l:Thm list) =>
+   (case l of
+     [t0] => ImplR t0
+   | _ => (ERROR "validation error"))
+  );
+
+fun ImplR_tac (g:Goal) : Goal list * Validation = (
+  case g of
+    (Ant, Kon) => (
+    case Kon of
+      CImpl (X,Y) => ([(X::Ant,Y)], ImplR_tac_val)
+    | _ => (err_tac_result "ImplR_tac: Formula is not an implication!")
+  )
+);
+
+print_endl "(((---------";
+
+val B_g1:Goal = ([], AA --> AA);
+
+print "Step1:"; Goal_show B_g1;
+
+val B_tac1_res = (ImplR_tac B_g1);
+
+val B_g2 = (hd (fst B_tac1_res));
+
+print "Step2:"; Goal_show B_g2;
+
+val B_tac2_res = (I_tac B_g2);
+
+val q2:Thm = (snd B_tac2_res) [];
+Thm_show q2;
+print_endl "---------)))";
+(**)
+(*
+val fin2 = (I_tac (hd step2_1));
+val q2:Thm = (snd fin2) [];
+Thm_show q2;
+*)
+
+fun ImplR_tac_va (x:Thm list) : Thm =
+  case x of
+    [t0] => ImplR t0
+  | _ => ERROR "validation error"
+
+val aim : Thm = ImplR (I (AA));
+
+Thm_show aim;
+
+(**
+(A |- B) : Goal
+[|- A->B] : Goal list
+
+(|- A->B) : Goal
+[ A |- B] : Goal list
+
+(fun va (x:Thm list) : Thm =
+case x of
+  [t0] => Ded t0
+| _ => ERROR "validation error"
+) : Validation === (Thm list -> Thm)
+**)
+
+(*  let
     val nl = map (fun f => if Fm_eq f  ) l (*no!*)
   in
 *)
@@ -564,12 +731,12 @@ fun B2(l:Ctx)(x:Var)(A:Fm)(B:Fm):Thm =
 fun A12 (l:Ctx)(x:Var)(t:Term)(A:Fm):Thm =
   case (Fm_subst t x A) of
    SOME A' => PROVED l ((Fora x A)-->A') cheat_prf
-  | NONE => ERROR "Variables in term are bounded by quantifier."
+  | NONE => ERROR eTermSubst
 
 fun A13 (l:Ctx)(x:Var)(t:Term)(A:Fm):Thm = 
   case (Fm_subst t x A) of
    SOME A' => PROVED l (A'-->(Exis x A)) cheat_prf
-  | NONE => ERROR "Variables in term are bounded by quantifier."
+  | NONE => ERROR eTermSubst
 
 (*
 fun A1 (A:Fm)(B:Fm) : Thm =
@@ -640,13 +807,6 @@ fun MP (A:Thm)(AtoB:Thm) : Thm =
   | _ => ERROR "MP1"
 
 
-fun Ded (T:Thm): Thm =
-  case T of
-    CERROR s => ERROR s
-  | CPROVED ((l, FT), p) =>
-  case l of
-    [] => ERROR "There are no assumptions in the Ctx."
-  | h :: t => PROVED t (Impl h FT) cheat_prf
 
 fun CHEAT1 (w:Var)(x:Var)(y:Var)(P:Term)(m:Var) =
   PROVED [Exis w (In (CV w) P)] 
@@ -660,6 +820,8 @@ fun check (p:Prf) : Thm =
   | CA1_prf (c,f1,f2) => A1 c f1 f2 (* Ctx * Fm * Fm*)
   | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* Ctx * Fm * Fm * Fm*)
   | CMP_prf (t1,t2) => MP (check t1) (check t2)(*Thm * Thm*)
+  | I_prf a => I a
+  | ImplR_prf p => ImplR (check p)
 
 fun AtoA (l:Ctx)(A:Fm): Thm
   = MP (A1 l A A) (MP (A1 l A (A-->A)) (A2 l A (A-->A) A))
@@ -696,19 +858,6 @@ case AtoB of
 *)
 (* https://github.com/polyml/polyml/blob/master/basis/TextIO.sml *)
 
-open IO
-open TextIO
-(*open TextStreamIO*)
-    val x = var "x"
-    val y = var "y"
-    val v = var "v"
-    val w = var "w"
-    val m = var "m"
-    val A = var "A"
-    val B = var "B"
-    val C = var "C"
-    val P = var "P"
-    val tP = CV P
 
 (*
 fun B2i (TAtoB:Thm) : Thm =
@@ -757,9 +906,6 @@ fun main() = (
   use_color();
   use_utf();
   let
-    val AA = (CF A)
-    val BB = (CF B)
-    val CC = (CF C)
     val te_prf = (AtoA_prf [] AA)
     val te = (AtoA [] AA) (* closed formula just for being able to print
     the statement of AtoA . Also (check te_prf) = te . *)
