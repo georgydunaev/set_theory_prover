@@ -99,7 +99,13 @@ infix \/
 val op \/ = COr
 
 type Ctx = Fm list (* Context *)
+(*
 type Stmt = Ctx * Fm (* Statement *)
+*)
+datatype Stmnt
+  CEmpty of Fm
+| CVdash of Fm * 
+
 type Goal = Stmt
 
 datatype Thm =

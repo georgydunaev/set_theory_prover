@@ -15,7 +15,7 @@ polyc Checker.ML && (./a.out | xargs echo -e)
    P(x,y,z) ---> P(x, t(a,b,c), z)
    only if substitution is successful
    listfv = get_free_vars(Definition)
-   nl = map substT listfv
+   nl = map Term_subst listfv
    P(nl_0, ... ,nl_k)
 8) Printing:
    P instead of P(). Done.
@@ -101,6 +101,8 @@ val op \/ = COr
 type Ctx = Fm list (* Context *)
 type Stmt = Ctx * Fm (* Statement *)
 type Goal = Stmt
+
+val ctx_map = List.map (*Vector.map*)
 
 datatype Thm =
 (*  AXIOM of Fm *)
@@ -201,24 +203,24 @@ fun Var_toString (v:Var) : string =
   var s => s
 
 (** ansi pretty printer **)
-fun appTerm (x:Term) =
+fun Term_app (x:Term) =
   case x of
     CV v => (Var_toString v)
   | CTRef (n,r) => (AU_GetName() n)
 
-fun appFm (x:Fm) =
+fun Fm_app (x:Fm) =
   case x of
-    CIn (t1,t2) => paren((appTerm t1)^" in "^(appTerm t2))
+    CIn (t1,t2) => paren((Term_app t1)^" in "^(Term_app t2))
   | CBot => "Bot"
-  | CNeg f => paren("not "^(appFm f))
-  | CImpl (f1, f2) => paren((appFm f1)^"-->"^(appFm f2))
-  | CAnd (f1, f2) => paren((appFm f1)^"/\\"^(appFm f2))
-  | COr (f1, f2) => paren((appFm f1)^"\\/"^(appFm f2))
-  | CFora (v, f) => paren("forall "^(Var_toString v)^", "^(appFm f))
-  | CExis (v, f) => paren("exists "^(Var_toString v)^", "^(appFm f))
+  | CNeg f => paren("not "^(Fm_app f))
+  | CImpl (f1, f2) => paren((Fm_app f1)^"-->"^(Fm_app f2))
+  | CAnd (f1, f2) => paren((Fm_app f1)^"/\\"^(Fm_app f2))
+  | COr (f1, f2) => paren((Fm_app f1)^"\\/"^(Fm_app f2))
+  | CFora (v, f) => paren("forall "^(Var_toString v)^", "^(Fm_app f))
+  | CExis (v, f) => paren("exists "^(Var_toString v)^", "^(Fm_app f))
   | CCF v => (Var_toString v)
   | CPS (v, l) => (Var_toString v)^
-  (case l of [] => "" | _ => "("^(String.concatWith "," (map appTerm l))^")")
+  (case l of [] => "" | _ => "("^(String.concatWith "," (map Term_app l))^")")
   (*| CAF v => (Var_toString v)*)
   | CFRef (n,r) => (AnsiName n)
 ;
@@ -285,64 +287,64 @@ val sDefEq = "\226\137\148 "
 val sEmptySet = "\226\136\133"
 val sDerives = "\226\138\162 "
 
-fun uppTerm (x:Term) =
+fun Term_upp (x:Term) =
   case x of
     CV v => (SetVar_toString v)
   | CTRef (n,r) => (AU_GetName() n)
 
-fun uppFm_hlp (x:Fm) (flag:bool)=
+fun Fm_upp_hlp (x:Fm) (flag:bool)=
   case x of
-    CIn (t1,t2) => (uppTerm t1)^sIn^(uppTerm t2)
+    CIn (t1,t2) => (Term_upp t1)^sIn^(Term_upp t2)
   | CBot => sBot
-  | CNeg f => ""^sNot^" "^(uppFm_hlp f true)^""
-  | CImpl (f1, f2) => parenf ((uppFm_hlp f1 true)^sImpl^(uppFm_hlp f2 true)) flag
-  | CAnd (f1, f2) => parenf ((uppFm_hlp f1 true)^sAnd^(uppFm_hlp f2 true)) flag
-  | COr (f1, f2) => parenf ((uppFm_hlp f1 true)^sOr^(uppFm_hlp f2 true)) flag
-  | CFora (v, f) => sForall^" "^(SetVar_toString v)^" "^(uppFm_hlp f true)
-  | CExis (v, f) => sExists^" "^(SetVar_toString v)^" "^(uppFm_hlp f true)
+  | CNeg f => ""^sNot^" "^(Fm_upp_hlp f true)^""
+  | CImpl (f1, f2) => parenf ((Fm_upp_hlp f1 true)^sImpl^(Fm_upp_hlp f2 true)) flag
+  | CAnd (f1, f2) => parenf ((Fm_upp_hlp f1 true)^sAnd^(Fm_upp_hlp f2 true)) flag
+  | COr (f1, f2) => parenf ((Fm_upp_hlp f1 true)^sOr^(Fm_upp_hlp f2 true)) flag
+  | CFora (v, f) => sForall^" "^(SetVar_toString v)^" "^(Fm_upp_hlp f true)
+  | CExis (v, f) => sExists^" "^(SetVar_toString v)^" "^(Fm_upp_hlp f true)
   | CCF v => (FmVar_toString v)
   | CPS (v, l) => (FmVar_toString v)^
-  (case l of [] => "" | _ => "("^(String.concatWith "," (map uppTerm l))^")")
+  (case l of [] => "" | _ => "("^(String.concatWith "," (map Term_upp l))^")")
   (*| CAF v => (FmVar_toString v)*)
   | CFRef (n,r) => (UtfName n)
 ;
 
-fun uppFm (x:Fm) = uppFm_hlp (x:Fm) false
+fun Fm_upp (x:Fm) = Fm_upp_hlp (x:Fm) false
 
 (*
-fun ppThm (*ppFm:Fm->string*)(A:Thm) : string =
+fun Thm_pp (*Fm_pp:Fm->string*)(A:Thm) : string =
   case A of
     CERROR s => "ERROR: " ^ s
-  | CPROVED (C,F) => "PROVED: " ^ (!ppFm F)
+  | CPROVED (C,F) => "PROVED: " ^ (!Fm_pp F)
 *)
 
-fun appStmt (A:Stmt) : string =
+fun Stmt_app (A:Stmt) : string =
   case A of
-    (C,F) => (String.concatWith ";" (map (appFm) C) ) ^ "|-" ^ (appFm F)
+    (C,F) => (String.concatWith ";" (ctx_map (Fm_app) C) ) ^ "|-" ^ (Fm_app F)
 
-fun uppStmt (A:Stmt) : string =
+fun Stmt_upp (A:Stmt) : string =
   case A of
-    (C,F) => (String.concatWith ";" (map (uppFm) C) ) ^ sDerives ^ (uppFm F)
+    (C,F) => (String.concatWith ";" (ctx_map (Fm_upp) C) ) ^ sDerives ^ (Fm_upp F)
 
 
-fun appThm (A:Thm) : string =
-  case A of
-    CERROR s => "ERROR: " ^ s
-  | CPROVED (S,_) => appStmt S
-
-fun uppThm (A:Thm) : string =
+fun Thm_app (A:Thm) : string =
   case A of
     CERROR s => "ERROR: " ^ s
-  | CPROVED (S,_) => uppStmt S
+  | CPROVED (S,_) => Stmt_app S
+
+fun Thm_upp (A:Thm) : string =
+  case A of
+    CERROR s => "ERROR: " ^ s
+  | CPROVED (S,_) => Stmt_upp S
 
 (** standard pretty printer **)
 (*if ColoredOutput then*)
-val ppTerm = ref uppTerm;
-val ppFm = ref uppFm;
-val ppThm = ref uppThm;
-val ppStmt = ref uppStmt;
+val Term_pp = ref Term_upp;
+val Fm_pp = ref Fm_upp;
+val Thm_pp = ref Thm_upp;
+val Stmt_pp = ref Stmt_upp;
 (*
-val ppFm = ref appFm;
+val Fm_pp = ref Fm_app;
 *)
 val UnicodeOutput = ref true;
 fun use_utf () =
@@ -366,31 +368,129 @@ val ERROR = CERROR
 fun PROVED C F p = CPROVED ((C, F),p)
 
 (* show term *)
-fun showTerm (f:Term) = print_endl (!ppTerm f)
+fun Term_show (f:Term) = print_endl (!Term_pp f)
 (* show formula *)
-fun showFm (f:Fm) = print_endl (!ppFm f)
+fun Fm_show (f:Fm) = print_endl (!Fm_pp f)
 (* show statement *)
-fun showStmt (st:Stmt) = print_endl (!ppStmt st)
+fun Stmt_show (st:Stmt) = print_endl (!Stmt_pp st)
 (* show theorem *)
-fun showThm (te:Thm) = print_endl (!ppThm te)
+fun Thm_show (te:Thm) = print_endl (!Thm_pp te)
 (*fun apply (F:Fm) (T:Thm) = *)
 
 
-fun showDefTerm (t:Term) =
+fun Term_showDef (t:Term) =
   print_endl ("DEFINITION: "^
   (case t of
-   CTRef (n, r) => ((AU_GetName() n)^(AU_DefEq())^((!ppTerm) (!r)))
+   CTRef (n, r) => ((AU_GetName() n)^(AU_DefEq())^((!Term_pp) (!r)))
   | _ => "ERROR: Not a definition."))
 
-fun showDefFm (f:Fm) =
+fun Fm_showDef (f:Fm) =
   print_endl ("DEFINITION: "^
   (case f of
-   CFRef (n, r) => ((AU_GetName() n)^(AU_DefEqv())^((!ppFm) (!r)))
+   CFRef (n, r) => ((AU_GetName() n)^(AU_DefEqv())^((!Fm_pp) (!r)))
   | _ => "ERROR: Not a definition."))
 
+(**** Parafernalia ****)
+fun Var_eq (v1:Var) (v2:Var) = (v1=v2)
+fun Term_eq (t1:Term) (t2:Term) = (t1=t2)
+fun Fm_eq (F1:Fm) (F2:Fm) : bool = (F1 = F2) 
+
+fun Term_isFree (x:Var)(t:Term): bool =
+  case t of
+    CV v => (Var_eq x v)
+  | CTRef (n, r) => (Term_isFree x (!r))
+
+val conj_list : bool list -> bool =
+ foldr (fn (x,y) => x andalso y) true
+
+fun Fm_isFree (x:Var)(A:Fm): bool =
+  case A of
+    CIn (t1,t2) => ((Term_isFree x t1) orelse (Term_isFree x t2))
+  | CBot => false
+  | CNeg f => (Fm_isFree x f)
+  | CImpl (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
+  | CAnd (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
+  | COr (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
+  | CFora (v, f) => (not(Var_eq x v) orelse (Fm_isFree x f))
+  | CExis (v, f) => (not(Var_eq x v) orelse (Fm_isFree x f))
+  | CCF f => false
+  | CPS (v, l) => conj_list (map (Term_isFree x) l)
+  (*| CAF v => true*)
+  | CFRef (n,r) => (Fm_isFree x (!r))
+;
+
+fun merge_contexts (l1:Ctx) (l2:Ctx) : Ctx * bool =
+  if (l1 = l2) then (l1, true) else ([], false)
+  
+fun Term_subst (t:Term) (x:Var) (A:Term) : Term =
+  case A of
+    CV v => if (Var_eq v x) then t else (CV v)
+  | CTRef (n, r) =>
+    (let
+      val st = (!r)
+      val nt = Term_subst t x st
+    in
+      if (Term_eq nt st) then
+        CTRef (n,r)
+      else
+        CTRef (
+        AU ((AnsiName n)^"["^(Var_toString x)^"/"^"."^"]")
+           ( (UtfName n)^"["^(Var_toString x)^"/"^"."^"]")
+        ,ref nt)
+    end);
+
+fun Fm_subst (t:Term) (x:Var) (A:Fm) : Fm =
+  case A of
+    CIn (t1,t2) => (In (Term_subst t x t1) (Term_subst t x t1))
+  | CBot => Bot
+  | CNeg f => Neg (Fm_subst t x f)  
+  | CImpl (f1, f2) => Impl (Fm_subst t x f1) (Fm_subst t x f2)
+  | CAnd (f1, f2) => And (Fm_subst t x f1) (Fm_subst t x f2)
+  | COr (f1, f2) => Or (Fm_subst t x f1) (Fm_subst t x f2)
+  | CFora (v, f) => Fora v (if (Var_eq x v) then f else (Fm_subst t x f))
+  | CExis (v, f) => Exis v (if (Var_eq x v) then f else (Fm_subst t x f))
+  | CCF f => CF f
+  | CPS (v, l) => PS v (map (Term_subst t x) l)
+ (* | CAF v => CAF v ???*)
+  | CFRef (n,r) =>
+    (let
+      val sf = (!r)
+      val nf = Fm_subst t x sf
+    in
+      if nf=sf then CFRef (n,r) else CFRef (n,ref nf)
+    end)
+;
 
 (**** AXIOMS & BASIC DEFINITIONS ****)
 
+(**
+Here Sequent calculus system LK restricted to
+the consequents of length 1 is used.
+https://en.wikipedia.org/wiki/Sequent_calculus
+**)
+
+(**Forall Left**)
+(*
+fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
+  case d of
+    CERROR s => ERROR s
+  | CPROVED ((l,f),p) =>
+  case Fm_subst A t x of
+  let
+    val nl = map (fun f => if Fm_eq f  ) l (*no!*)
+  in
+*)
+(*  let
+    val f =  (List.nth l i)
+    val v = Vector.from_list l
+    val nv = Vector.mapi (fn (n,y) => if (n=i) then y else y);
+  in
+
+    PROVED 
+  end *)
+(**
+Other rules
+**)
 val Top = FRef (AU "Top" sTop) (ref (Bot-->Bot))
 
 fun A0 (l:Ctx)(x:Var) : Thm =
@@ -419,89 +519,24 @@ fun NegI (l:Ctx)(d:Thm) : Thm =
 fun Gen (l:Ctx)(x:Var) (phi:Fm) : Thm
   = PROVED l (Fora x phi) cheat_prf;
 
-fun FreeInTerm (x:Var)(t:Term): bool =
-  case t of
-    CV v => (x=v)
-  | CTRef (n, r) => (FreeInTerm x (!r))
-
-val conj_list : bool list -> bool =
- foldr (fn (x,y) => x andalso y) true
-
-fun FreeInFm (x:Var)(A:Fm): bool =
-  case A of
-    CIn (t1,t2) => ((FreeInTerm x t1) orelse (FreeInTerm x t2))
-  | CBot => false
-  | CNeg f => (FreeInFm x f)
-  | CImpl (f1, f2) => ((FreeInFm x f1) orelse (FreeInFm x f2))
-  | CAnd (f1, f2) => ((FreeInFm x f1) orelse (FreeInFm x f2))
-  | COr (f1, f2) => ((FreeInFm x f1) orelse (FreeInFm x f2))
-  | CFora (v, f) => (not(x=v) orelse (FreeInFm x f))
-  | CExis (v, f) => (not(x=v) orelse (FreeInFm x f))
-  | CCF f => false
-  | CPS (v, l) => conj_list (map (FreeInTerm x) l)
-  (*| CAF v => true*)
-  | CFRef (n,r) => (FreeInFm x (!r))
-;
-
-
 fun B1(l:Ctx)(x:Var)(A:Fm)(B:Fm):Thm =
-  if (FreeInFm x A) andalso (conj_list (map (FreeInFm x) l)) then
-    ERROR ("Bernay's rule 1: "^(Var_toString x)^" is a free variable in A:="^(!ppFm A))
+  if (Fm_isFree x A) andalso (conj_list (map (Fm_isFree x) l)) then
+    ERROR ("Bernay's rule 1: "^(Var_toString x)^" is a free variable in A:="^(!Fm_pp A))
   else
     PROVED l ((A-->B)-->(A-->(Fora x B))) cheat_prf
 
 fun B2(l:Ctx)(x:Var)(A:Fm)(B:Fm):Thm =
-  if (FreeInFm x B) andalso (conj_list (map (FreeInFm x) l)) then
-    ERROR ("Bernay's rule 2: "^(Var_toString x)^" is a free variable in B:="^(!ppFm B))
+  if (Fm_isFree x B) andalso (conj_list (map (Fm_isFree x) l)) then
+    ERROR ("Bernay's rule 2: "^(Var_toString x)^" is a free variable in B:="^(!Fm_pp B))
   else
     PROVED l ((A-->B)-->((Exis x A)-->B)) cheat_prf
 
-fun term_eq (t1:Term) (t2:Term) = (t1=t2)
-
-fun substT (t:Term) (x:Var) (A:Term) : Term =
-  case A of
-    CV v => if (v=x) then t else (CV v)
-  | CTRef (n, r) =>
-    (let
-      val st = (!r)
-      val nt = substT t x st
-    in
-      if (term_eq nt st) then
-        CTRef (n,r)
-      else
-        CTRef (
-        AU ((AnsiName n)^"["^(Var_toString x)^"/"^"."^"]")
-           ( (UtfName n)^"["^(Var_toString x)^"/"^"."^"]")
-        ,ref nt)
-    end);
-
-fun substF (t:Term) (x:Var) (A:Fm) : Fm =
-  case A of
-    CIn (t1,t2) => (In (substT t x t1) (substT t x t1))
-  | CBot => Bot
-  | CNeg f => Neg (substF t x f)  
-  | CImpl (f1, f2) => Impl (substF t x f1) (substF t x f2)
-  | CAnd (f1, f2) => And (substF t x f1) (substF t x f2)
-  | COr (f1, f2) => Or (substF t x f1) (substF t x f2)
-  | CFora (v, f) => Fora v (if (x=v) then f else (substF t x f))
-  | CExis (v, f) => Exis v (if (x=v) then f else (substF t x f))
-  | CCF f => CF f
-  | CPS (v, l) => PS v (map (substT t x) l)
- (* | CAF v => CAF v ???*)
-  | CFRef (n,r) =>
-    (let
-      val sf = (!r)
-      val nf = substF t x sf
-    in
-      if nf=sf then CFRef (n,r) else CFRef (n,ref nf)
-    end)
-;
 
 fun A12 (l:Ctx)(x:Var)(t:Term)(A:Fm):Thm = 
-    PROVED l ((Fora x A)-->(substF t x A)) cheat_prf
+    PROVED l ((Fora x A)-->(Fm_subst t x A)) cheat_prf
 
 fun A13 (l:Ctx)(x:Var)(t:Term)(A:Fm):Thm = 
-    PROVED l ((substF t x A)-->(Exis x A)) cheat_prf
+    PROVED l ((Fm_subst t x A)-->(Exis x A)) cheat_prf
 (*
 fun A1 (A:Fm)(B:Fm) : Thm =
   PROVED (Impl A (Impl B A));
@@ -541,17 +576,14 @@ fun Fm_eq (f1:Fm)(f2:Fm) =
   | (CImpl (f1, f2), CImpl (f1', f2')) => (Fm_eq f1 f1') andalso (Fm_eq f2 f2')
   | CAnd (f1, f2) => (Fm_eq f1 f1') andalso (Fm_eq f2 f2')
   | COr (f1, f2) => (Fm_eq f1 f1') andalso (Fm_eq f2 f2')
-  | CFora (v, f) => (not(x=v) orelse (FreeInFm x f))
-  | CExis (v, f) => (not(x=v) orelse (FreeInFm x f))
+  | CFora (v, f) => (not(x=v) orelse (Fm_isFree x f))
+  | CExis (v, f) => (not(x=v) orelse (Fm_isFree x f))
   | (CCF f,CCF f') => f=f'
-  | CFRef (n,r) => (FreeInFm x (!r))
+  | CFRef (n,r) => (Fm_isFree x (!r))
   |  (_, _) => false
 *)
 
-fun Fm_eq (F1:Fm) (F2:Fm) : bool = (F1 = F2) 
 
-fun merge_contexts (l1:Ctx) (l2:Ctx) : Ctx * bool =
-  if (l1 = l2) then (l1, true) else ([], false)
 
 (* instead of*)
 fun MP (A:Thm)(AtoB:Thm) : Thm =
@@ -674,18 +706,18 @@ fun drinker() = (
     val goal00 = ([], Impl (Exis w (In (CV w) tP)) (Exis x longprop))
   in
     (* Forward reasoning *)
-    showThm s00;
-    showThm s01;
-    showThm imp;
-    showThm s02;
-    showThm s03; (*cheat*)
+    Thm_show s00;
+    Thm_show s01;
+    Thm_show imp;
+    Thm_show s02;
+    Thm_show s03; (*cheat*)
     (* Backward reasoning *)
-    print "Goal00: "; showStmt goal00;
+    print "Goal00: "; Stmt_show goal00;
     ()
   end
 )
 
-fun applyTac (tac:Tactic) (goal:Goal) : Goal list = []
+fun Tac_apply (tac:Tactic) (goal:Goal) : Goal list = []
 
 fun main() = (
   use_color();
@@ -698,26 +730,26 @@ fun main() = (
     val te = (AtoA [] AA) (* closed formula just for being able to print
     the statement of AtoA . Also (check te_prf) = te . *)
   in
-    showDefFm Top;
+    Fm_showDef Top;
     print "Axiom A0 (for any variable x): ";
-    showThm (A0 [] x);
+    Thm_show (A0 [] x);
     print "Axiom scheme A1 (for any formulas A, B): ";
-    showThm (A1 [] AA BB);
+    Thm_show (A1 [] AA BB);
     print "Axiom scheme A2 (for any formulas A, B, C): ";
-    showThm (A2 [] AA BB CC);
+    Thm_show (A2 [] AA BB CC);
     (*let
       val s = input stdIn
     in
       (print (s^"\n"))
     end*)
-    print "Theorem 1 (for any formula A): "; showThm (check te_prf); (* AtoA *)
+    print "Theorem 1 (for any formula A): "; Thm_show (check te_prf); (* AtoA *)
 (*    show (nan2e [] x (CF A));
-    showFm (DP_fm x y (CV m));
-    showFm (a001 x y (CV m));
-    showFm (a002 x y (CV m));
-    showFm (a003 x y (CV m));
-    showFm (a004 x y (CV m));*)
-    (*showThm (CHEAT1 w x y (CV P) m);*)
+    Fm_show (DP_fm x y (CV m));
+    Fm_show (a001 x y (CV m));
+    Fm_show (a002 x y (CV m));
+    Fm_show (a003 x y (CV m));
+    Fm_show (a004 x y (CV m));*)
+    (*Thm_show (CHEAT1 w x y (CV P) m);*)
     print "Drinker paradox: "; drinker();
     (*
     print_endl "\124 \120  "; (*\x1b(0\x$i\x1b(B*)
