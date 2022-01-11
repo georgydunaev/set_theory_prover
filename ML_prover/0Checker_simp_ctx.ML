@@ -124,8 +124,8 @@ and Prf =
 | CA1_prf of Ctx * Fm * Fm
 | CA2_prf of Ctx * Fm * Fm * Fm
 | CMP_prf of Prf * Prf
-| I_prf of Fm
-| ImplR_prf of Prf
+| CIdent_prf of Fm
+| CImplR_prf of Prf
 
 (*val CHEATED = CCHEATED*)
 val cheat_prf = Ccheat_prf
@@ -141,8 +141,8 @@ fun A0_prf l = CA0_prf l
 fun A1_prf l a b = CA1_prf (l,a,b)
 fun A2_prf l a b c = CA2_prf (l,a,b,c)
 fun MP_prf a b = CMP_prf (a,b)
-
-
+fun Ident_prf f = CIdent_prf f
+fun ImplR_prf p = CImplR_prf p
 (*
 Write a proof
 *)
@@ -413,8 +413,11 @@ fun Term_isFree (x:Var)(t:Term): bool =
     CV v => (Var_eq x v)
   | CTRef (n, r) => (Term_isFree x (!r))
 
-val conj_list : bool list -> bool =
- foldr (fn (x,y) => x andalso y) true
+(*val conj_list : bool list -> bool =
+ foldr (fn (x,y) => x andalso y) true*)
+
+val disj_list : bool list -> bool =
+ foldr (fn (x,y) => x orelse y) false
 
 fun Fm_isFree (x:Var)(A:Fm): bool =
   case A of
@@ -427,7 +430,7 @@ fun Fm_isFree (x:Var)(A:Fm): bool =
   | CFora (v, f) => (not(Var_eq x v) orelse (Fm_isFree x f))
   | CExis (v, f) => (not(Var_eq x v) orelse (Fm_isFree x f))
   | CCF f => false
-  | CPS (v, l) => conj_list (map (Term_isFree x) l)
+  | CPS (v, l) => disj_list (map (Term_isFree x) l)
   (*| CAF v => true*)
   | CFRef (n,r) => (Fm_isFree x (!r))
 ;
@@ -535,11 +538,33 @@ fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
     (case Fm_subst t x A of
       NONE => ERROR eTermSubst
     | SOME Atx =>
-      (PROVED l (if (Fm_eq f Atx) then (Fora x A) else f) cheat_prf)
+      (PROVED l (if (Fm_eq f Atx) then (Exis x A) else f) cheat_prf)
     )
 
-fun I (A:Fm):Thm =
-  PROVED [A] A (I_prf A)
+
+fun ForaR (d:Thm) (A:Fm) (y:Var) (x:Var) : Thm =
+  case d of
+    CERROR s => ERROR s
+  | CPROVED ((l,f),p) =>
+  (if (Fm_isFree y (Fora x A)) orelse (disj_list (map (Fm_isFree x) l)) then
+    ERROR ("Bernay's rule 1: "^(Var_toString x)^" is a free variable in A:="^(!Fm_pp A))
+  else     
+    (case Fm_subst (CV y) x A of
+      NONE => ERROR eTermSubst
+    | SOME Atx =>
+      (PROVED l (if (Fm_eq f Atx) then (Fora x A) else f) cheat_prf)
+    )
+  )
+(*
+fun B1(l:Ctx)(x:Var)(A:Fm)(B:Fm):Thm =
+  if (Fm_isFree x A) orelse (disj_list (map (Fm_isFree x) l)) then
+    ERROR ("Bernay's rule 1: "^(Var_toString x)^" is a free variable in A:="^(!Fm_pp A))
+  else
+    PROVED l ((A-->B)-->(A-->(Fora x B))) cheat_prf
+*)
+
+fun Ident (A:Fm):Thm =
+  PROVED [A] A (Ident_prf A)
 
 fun ImplR (T:Thm): Thm =
   case T of
@@ -570,22 +595,22 @@ fun err_tac_result (s:string) : Goal list * Validation =
 
 val cheat : Tactic = (fn (g:Goal) => ([], fn x => PROVED (fst g) (snd g) cheat_prf))
 
-fun I_tac (g:Goal) : Goal list * Validation =
+fun Ident_tac (g:Goal) : Goal list * Validation =
   if Fm_eq (snd g) (hd (fst g)) then
  ([],
  (fn (l:Thm list) =>
   case l of
-    [] => (I (snd g))
+    [] => (Ident (snd g))
   | _ => (ERROR "validation error"))
  ) else
- (err_tac_result "I_tac: Goal !")
+ (err_tac_result "Ident_tac: Goal !")
 
 val g1:Goal = ([AA], AA)
-val fin1 = (I_tac g1);
+val fin1 = (Ident_tac g1);
 val q1:Thm = (snd fin1) [];
 Thm_show q1;
 (*
-fun I_tac_va (x:Thm list) : Thm =
+fun Ident_tac_va (x:Thm list) : Thm =
   case x of
     [] => ImplR t0
   | _ => ERROR "validation error"
@@ -597,13 +622,33 @@ val op >> = op THEN
 *)
 (*
 fun bundle (vl:Validation list) : (Thm list(*union, big list*)) -> Thm
+*)
+(* [[9,8,7],[6,5],[4],[]] *)
+fun flatten l = foldr (op @) [];
+
+(*
+fun construct_validation_hlp accum gls vs : Validation = (* Thm list -> Thm*) 
+  case (gls,vs) of
+    ([],[]) => 
+  | (h::t, v::r) =>
+     let val newthm = (m (take (length h) gls)) in
+       construct_validation_hlp (newthm::accum) (drop (length h) gls) r
+     end
+  | _ => throw WIP
+
+fun construct_validation gls vs = construct_validation_hlp [] gls vs
 
 fun THEN (t1:Tactic)(t2:Tactic) :Tactic =
 (fn g:Goal =>
   let
     val (gl, va) = (t1 g)
-    val retgl =
-    val retva =
+    val resl = map t2 gl
+    val gls = map fst resl
+    val vs = map snd resl
+    val retgl = flatten gls
+    val retva = (fn l =>
+      
+    )
   in
     (retgl, retva)
   end
@@ -637,14 +682,14 @@ val B_g2 = (hd (fst B_tac1_res));
 
 print "Step2:"; Goal_show B_g2;
 
-val B_tac2_res = (I_tac B_g2);
+val B_tac2_res = (Ident_tac B_g2);
 
 val q2:Thm = (snd B_tac2_res) [];
 Thm_show q2;
 print_endl "---------)))";
 (**)
 (*
-val fin2 = (I_tac (hd step2_1));
+val fin2 = (Ident_tac (hd step2_1));
 val q2:Thm = (snd fin2) [];
 Thm_show q2;
 *)
@@ -654,7 +699,7 @@ fun ImplR_tac_va (x:Thm list) : Thm =
     [t0] => ImplR t0
   | _ => ERROR "validation error"
 
-val aim : Thm = ImplR (I (AA));
+val aim : Thm = ImplR (Ident (AA));
 
 Thm_show aim;
 
@@ -716,13 +761,13 @@ fun Gen (l:Ctx)(x:Var) (phi:Fm) : Thm
   = PROVED l (Fora x phi) cheat_prf;
 
 fun B1(l:Ctx)(x:Var)(A:Fm)(B:Fm):Thm =
-  if (Fm_isFree x A) andalso (conj_list (map (Fm_isFree x) l)) then
+  if (Fm_isFree x A) orelse (disj_list (map (Fm_isFree x) l)) then
     ERROR ("Bernay's rule 1: "^(Var_toString x)^" is a free variable in A:="^(!Fm_pp A))
   else
     PROVED l ((A-->B)-->(A-->(Fora x B))) cheat_prf
 
 fun B2(l:Ctx)(x:Var)(A:Fm)(B:Fm):Thm =
-  if (Fm_isFree x B) andalso (conj_list (map (Fm_isFree x) l)) then
+  if (Fm_isFree x B) orelse (disj_list (map (Fm_isFree x) l)) then
     ERROR ("Bernay's rule 2: "^(Var_toString x)^" is a free variable in B:="^(!Fm_pp B))
   else
     PROVED l ((A-->B)-->((Exis x A)-->B)) cheat_prf
@@ -820,8 +865,8 @@ fun check (p:Prf) : Thm =
   | CA1_prf (c,f1,f2) => A1 c f1 f2 (* Ctx * Fm * Fm*)
   | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* Ctx * Fm * Fm * Fm*)
   | CMP_prf (t1,t2) => MP (check t1) (check t2)(*Thm * Thm*)
-  | I_prf a => I a
-  | ImplR_prf p => ImplR (check p)
+  | CIdent_prf a => Ident a
+  | CImplR_prf p => ImplR (check p)
 
 fun AtoA (l:Ctx)(A:Fm): Thm
   = MP (A1 l A A) (MP (A1 l A (A-->A)) (A2 l A (A-->A) A))
