@@ -1,5 +1,7 @@
 (*
 polyc Checker.ML & ./a.out
+rlwrap poly --use 0Checker_simp_ctx.ML
+
 polyc Checker.ML && (./a.out | xargs echo -e)
 *)
 (*ToDo:
@@ -24,13 +26,16 @@ polyc Checker.ML && (./a.out | xargs echo -e)
 https://de.wikipedia.org/wiki/Systeme_nat%C3%BCrlichen_Schlie%C3%9Fens
 10) "Theorems-as-trees" approach gives more flexibility:
 no constant moving to Ctx and backward
+11) e : Tactic -> Proof
 *)
+
 open IO
 open TextIO
 (*open TextStreamIO*)
 
 exception WIP
 exception NoProof
+exception excTac of string
 
 (** Error strings **)
 val eTermSubst = "Variables in the term are bounded by a quantifier."
@@ -126,6 +131,11 @@ and Prf =
 | CMP_prf of Prf * Prf
 | CIdent_prf of Fm
 | CImplR_prf of Prf
+| CForaL_prf of Prf * Fm * Term * Var
+| CExisR_prf of Prf * Fm * Term * Var
+| CForaR_prf of Prf * Fm * Var * Var
+| CExisL_prf of Prf * Fm * Var * Var
+
 
 (*val CHEATED = CCHEATED*)
 val cheat_prf = Ccheat_prf
@@ -143,6 +153,10 @@ fun A2_prf l a b c = CA2_prf (l,a,b,c)
 fun MP_prf a b = CMP_prf (a,b)
 fun Ident_prf f = CIdent_prf f
 fun ImplR_prf p = CImplR_prf p
+fun ForaL_prf p A t x = CForaL_prf (p,A,t,x)
+fun ExisR_prf p A t x = CExisR_prf (p,A,t,x)
+fun ForaR_prf p A y x = CForaR_prf (p,A,y,x)
+fun ExisL_prf p A y x = CExisL_prf (p,A,y,x)
 (*
 Write a proof
 *)
@@ -427,8 +441,8 @@ fun Fm_isFree (x:Var)(A:Fm): bool =
   | CImpl (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | CAnd (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | COr (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
-  | CFora (v, f) => (not(Var_eq x v) orelse (Fm_isFree x f))
-  | CExis (v, f) => (not(Var_eq x v) orelse (Fm_isFree x f))
+  | CFora (v, f) => (not(Var_eq x v) andalso (Fm_isFree x f))
+  | CExis (v, f) => (not(Var_eq x v) andalso (Fm_isFree x f))
   | CCF f => false
   | CPS (v, l) => disj_list (map (Term_isFree x) l)
   (*| CAF v => true*)
@@ -457,7 +471,7 @@ fun Term_subst (t:Term) (x:Var) (A:Term) : Term =
 
 fun Fm_subst (t:Term) (x:Var) (A:Fm) : Fm option =
   case A of
-    CIn (t1,t2) => SOME (In (Term_subst t x t1) (Term_subst t x t1))
+    CIn (t1,t2) => SOME (In (Term_subst t x t1) (Term_subst t x t2))
   | CBot => SOME Bot
   | CNeg f =>
     (case (Fm_subst t x f) of
@@ -528,7 +542,7 @@ fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
     (case Fm_subst t x A of
       NONE => ERROR eTermSubst
     | SOME Atx =>
-      (PROVED (replaceFirst Atx (Fora x A) l) f cheat_prf)
+      (PROVED (replaceFirst Atx (Fora x A) l) f (ForaL_prf p A t x))
     )
 
 fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
@@ -538,23 +552,38 @@ fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
     (case Fm_subst t x A of
       NONE => ERROR eTermSubst
     | SOME Atx =>
-      (PROVED l (if (Fm_eq f Atx) then (Exis x A) else f) cheat_prf)
+      (PROVED l (if (Fm_eq f Atx) then (Exis x A) else f) (ExisR_prf p A t x))
     )
 
-
+(* "^(Var_toString y)^" in A:="^(!Fm_pp A)" *)
 fun ForaR (d:Thm) (A:Fm) (y:Var) (x:Var) : Thm =
   case d of
     CERROR s => ERROR s
   | CPROVED ((l,f),p) =>
-  (if (Fm_isFree y (Fora x A)) orelse (disj_list (map (Fm_isFree x) l)) then
-    ERROR ("Bernay's rule 1: "^(Var_toString x)^" is a free variable in A:="^(!Fm_pp A))
-  else     
+  (if (Fm_isFree y (Fora x A)) orelse (disj_list (map (Fm_isFree y) l)) then
+    ERROR ("ForaR: a free variable chosen.")
+  else
     (case Fm_subst (CV y) x A of
-      NONE => ERROR eTermSubst
+      NONE => ERROR eTermSubst (*eVarSubst*)
     | SOME Atx =>
-      (PROVED l (if (Fm_eq f Atx) then (Fora x A) else f) cheat_prf)
+      (PROVED l (if (Fm_eq f Atx) then (Fora x A) else f) (ForaR_prf p A y x))
     )
   )
+
+fun ExisL (d:Thm) (A:Fm) (y:Var) (x:Var) : Thm =
+  case d of
+    CERROR s => ERROR s
+  | CPROVED ((l,f),p) =>
+  (if (Fm_isFree y (Exis x A)) orelse (disj_list (map (Fm_isFree y) l)) then
+    ERROR ("ExisL: a free variable chosen.")
+  else
+    (case Fm_subst (CV y) x A of
+      NONE => ERROR eTermSubst (*eVarSubst*)
+    | SOME Atx =>
+      (PROVED (replaceFirst Atx (Exis x A) l) f (ExisL_prf p A y x))
+    )
+  )
+
 (*
 fun B1(l:Ctx)(x:Var)(A:Fm)(B:Fm):Thm =
   if (Fm_isFree x A) orelse (disj_list (map (Fm_isFree x) l)) then
@@ -576,24 +605,44 @@ fun ImplR (T:Thm): Thm =
 
 val Ded = ImplR
 
-(** Backward rules (aka Tactics) **)
-
+(*** Backward rules (aka Tactics) ***)
+(** Basic tactics **)
 (*
 type Goal         = Stmt (*Fm list * Fm*)
 type Validation   = Thm list -> Thm
 type Tactic       = Goal -> Goal list * Validation
 *)
-(*
-e : Tactic -> Proof
-
-*)
+(* e : Tactic -> Proof *)
 val fst = (fn (x,_)=>x)
 val snd = (fn (_,y)=>y)
 
 fun err_tac_result (s:string) : Goal list * Validation =
   ([], fn x => ERROR s)
 
+(** Cheat_tac **)
 val cheat : Tactic = (fn (g:Goal) => ([], fn x => PROVED (fst g) (snd g) cheat_prf))
+
+(** Exact_tac **)
+fun exact (th:Thm)(g:Goal) : Goal list * Validation = (
+  case th of
+    CPROVED (stmt,prf) => ([], (fn tl => th) )
+  | CERROR s => (raise (excTac "Erroneous theorem cannot be applied."))
+);
+
+(*  case g of
+    (Ant, Kon) => (
+    case Kon of
+      CImpl (X,Y) => ([(X::Ant,Y)], ImplR_tac_val)
+    | _ => (err_tac_result "ImplR_tac: Formula is not an implication!") 
+  )*)
+
+(** Ident_tac **)
+(*
+fun Ident_tac_va (x:Thm list) : Thm =
+  case x of
+    [] => ImplR t0
+  | _ => ERROR "validation error"
+*)
 
 fun Ident_tac (g:Goal) : Goal list * Validation =
   if Fm_eq (snd g) (hd (fst g)) then
@@ -603,58 +652,10 @@ fun Ident_tac (g:Goal) : Goal list * Validation =
     [] => (Ident (snd g))
   | _ => (ERROR "validation error"))
  ) else
- (err_tac_result "Ident_tac: Goal !")
+   (err_tac_result "Ident_tac: Goal !")
 
-val g1:Goal = ([AA], AA)
-val fin1 = (Ident_tac g1);
-val q1:Thm = (snd fin1) [];
-Thm_show q1;
-(*
-fun Ident_tac_va (x:Thm list) : Thm =
-  case x of
-    [] => ImplR t0
-  | _ => ERROR "validation error"
-*)
-
-(*
-fun tac1 THEN tac2 = tac1 THEN_LT ALLGOALS tac2 ;
-val op >> = op THEN
-*)
-(*
-fun bundle (vl:Validation list) : (Thm list(*union, big list*)) -> Thm
-*)
-(* [[9,8,7],[6,5],[4],[]] *)
-fun flatten l = foldr (op @) [];
-
-(*
-fun construct_validation_hlp accum gls vs : Validation = (* Thm list -> Thm*) 
-  case (gls,vs) of
-    ([],[]) => 
-  | (h::t, v::r) =>
-     let val newthm = (m (take (length h) gls)) in
-       construct_validation_hlp (newthm::accum) (drop (length h) gls) r
-     end
-  | _ => throw WIP
-
-fun construct_validation gls vs = construct_validation_hlp [] gls vs
-
-fun THEN (t1:Tactic)(t2:Tactic) :Tactic =
-(fn g:Goal =>
-  let
-    val (gl, va) = (t1 g)
-    val resl = map t2 gl
-    val gls = map fst resl
-    val vs = map snd resl
-    val retgl = flatten gls
-    val retva = (fn l =>
-      
-    )
-  in
-    (retgl, retva)
-  end
-)
-*)
-val ImplR_tac_val = (
+(** ImplR_tac **)
+val ImplR_tac_val : Validation = (
       fn (l:Thm list) =>
    (case l of
      [t0] => ImplR t0
@@ -669,6 +670,158 @@ fun ImplR_tac (g:Goal) : Goal list * Validation = (
     | _ => (err_tac_result "ImplR_tac: Formula is not an implication!")
   )
 );
+
+(** ForaR_tac **)
+(* "intro y." *)
+(*fun ForaR (d:Thm) (A:Fm) (y:Var) (x:Var) : Thm =
+  case d of
+    CERROR s => ERROR s
+  | CPROVED ((l,f),p) =>
+  (if (Fm_isFree y (Fora x A)) orelse (disj_list (map (Fm_isFree y) l)) then
+    ERROR ("ForaR: a free variable chosen.")
+  else
+    (case Fm_subst (CV y) x A of
+      NONE => ERROR eTermSubst (*eVarSubst*)
+    | SOME Atx =>
+      (PROVED l (if (Fm_eq f Atx) then (Fora x A) else f) (ForaR_prf p A y x))
+    )
+  )*)
+fun ForaR_tac_val (A:Fm)(y:Var)(x:Var) : Validation = (
+      fn (l:Thm list) =>
+   (case l of
+     [t0] => ForaR t0 A y x
+   | _ => (ERROR "validation error"))
+  );
+
+fun ForaR_tac (y:Var)(g:Goal) : Goal list * Validation = (
+  case g of
+    (Ant, Kon) => (
+    case Kon of
+      CFora (x,A) => (
+      case (Fm_subst (CV y) x A) of
+        NONE => (raise (excTac "ForaR_tac: variable is free!"))
+      | SOME Atx => ([(Ant, Atx)], (ForaR_tac_val A y x))
+      )
+    | _ => (raise (excTac "ForaR_tac: Formula is not a quantification!"))
+  )
+); 
+
+(** ExisL_tac **)
+(*
+fun ExisL (d:Thm) (A:Fm) (y:Var) (x:Var) : Thm =
+  case d of
+    CERROR s => ERROR s
+  | CPROVED ((l,f),p) =>
+  (if (Fm_isFree y (Exis x A)) orelse (disj_list (map (Fm_isFree y) l)) then
+    ERROR ("ExisL: a free variable chosen.")
+  else
+    (case Fm_subst (CV y) x A of
+      NONE => ERROR eTermSubst (*eVarSubst*)
+    | SOME Atx =>
+      (PROVED (replaceFirst Atx (Exis x A) l) f (ExisL_prf p A y x))
+    )
+  )
+*)
+fun findFirstExis (c:Ctx) : (Var * Fm) option =
+  case c of
+    [] => NONE
+  | (CExis Y)::t => SOME Y
+  | F::t =>
+     (findFirstExis t);
+
+
+fun ExisL_tac_val (A:Fm)(y:Var)(x:Var) : Validation = (
+      fn (l:Thm list) =>
+   (case l of
+     [t0] => ExisL t0 A y x
+   | _ => (ERROR "validation error"))
+  );
+
+fun ExisL_tac (y:Var)(g:Goal) : Goal list * Validation = (
+  case g of
+    (Ant, Kon) => (
+  case (findFirstExis Ant) of
+    NONE => raise WIP
+  | SOME (x,A) => 
+(   
+
+  if (disj_list (map (Fm_isFree y) ((Exis x A)::Ant))) then
+    raise (excTac "ExisL: a free variable chosen.")
+  else
+      case (Fm_subst (CV y) x A) of
+        NONE => (raise (excTac "ExisL_tac: variable is free!"))
+      | SOME Atx => ([((replaceFirst (Exis x A) Atx Ant), Kon)], (ExisL_tac_val A y x))
+)
+  )
+); 
+
+
+
+(*err_tac_result exception excTac string*)
+(*** Tacticals ***)
+
+(**
+fun tac1 THEN tac2 = tac1 THEN_LT ALLGOALS tac2 ;
+val op >> = op THEN
+**)
+(*
+fun bundle (vl:Validation list) : (Thm list(*union, big list*)) -> Thm
+*)
+(* [[9,8,7],[6,5],[4],[]] *)
+fun flatten l = foldr (op @) [] l;
+
+       (*val leadArgs = (take (length h) gls)
+       val restArgs = (drop (length h) gls)*)
+
+fun construct_validation_hlp 
+(w: Validation)
+(accum : Thm list)
+(gls : Goal list list)
+(vs : Validation list) 
+: Validation = (* Thm list -> Thm*) 
+  (fn l:Thm list => 
+  case (gls,vs) of
+    ([],[]) => w (List.rev accum)
+  | (h::t, v::r) =>
+     (let
+       val le = (length h)
+       val leadThmList = (List.take (l, le))
+       val restThmList = (List.drop (l, le))
+       val newthm = (v leadThmList) 
+     in
+       construct_validation_hlp w (newthm::accum) t r restThmList
+     end)
+  | (_,_) => raise WIP
+);
+
+fun construct_validation w gls vs = construct_validation_hlp w [] gls vs;
+
+
+fun THEN (t1:Tactic)(t2:Tactic) : Tactic =
+(fn g:Goal =>(
+  let
+    val (gl, va) : Goal list * Validation = (t1 g)
+    val resl : (Goal list * Validation) list = map t2 gl
+    val gls : Goal list list = map fst resl
+    val vs : Validation list = map snd resl
+    val retgl : Goal list = flatten gls
+    val retva : Validation = construct_validation va gls vs
+  in
+    (retgl, retva) (* Goal list * (Thm list -> Thm)*)
+  end
+));
+(**)
+
+fun prove (t:Tactic) (g:Goal) : Thm = (snd (t g)) [];
+fun ps (t:Tactic) (g:Goal) : unit = (Thm_show (prove t g));
+
+(** Examples **)
+
+
+val g1:Goal = ([AA], AA)
+val fin1 = (Ident_tac g1);
+val q1:Thm = (snd fin1) [];
+Thm_show q1;
 
 print_endl "(((---------";
 
@@ -687,6 +840,9 @@ val B_tac2_res = (Ident_tac B_g2);
 val q2:Thm = (snd B_tac2_res) [];
 Thm_show q2;
 print_endl "---------)))";
+
+
+
 (**)
 (*
 val fin2 = (Ident_tac (hd step2_1));
@@ -702,6 +858,7 @@ fun ImplR_tac_va (x:Thm list) : Thm =
 val aim : Thm = ImplR (Ident (AA));
 
 Thm_show aim;
+
 
 (**
 (A |- B) : Goal
@@ -867,6 +1024,11 @@ fun check (p:Prf) : Thm =
   | CMP_prf (t1,t2) => MP (check t1) (check t2)(*Thm * Thm*)
   | CIdent_prf a => Ident a
   | CImplR_prf p => ImplR (check p)
+  | CForaL_prf (p,A,t,x) => ForaL (check p) A t x
+  | CExisR_prf (p,A,t,x) => ExisR (check p) A t x
+  | CForaR_prf (p,A,y,x) => ForaR (check p) A y x
+  | CExisL_prf (p,A,y,x) => ExisL (check p) A y x
+
 
 fun AtoA (l:Ctx)(A:Fm): Thm
   = MP (A1 l A A) (MP (A1 l A (A-->A)) (A2 l A (A-->A) A))
@@ -916,10 +1078,18 @@ case FAtoB of
   MP 
 *)
 
+val longprop = (And (In (CV x) tP) ((In (CV x) tP) --> (Fora y (In (CV y) tP))));
+val drinker_goal : Goal = ([], Impl (Exis w (In (CV w) tP)) (Exis x longprop));
+val Goal_show = Stmt_show;
+val Goals_show = map Goal_show;
+
+val step1 = hd (fst (ImplR_tac drinker_goal)); val _ = Goal_show step1;
+val step2 = hd (fst (ExisL_tac y step1)); val _ = Goal_show step2;
+
 fun drinker() = (
   let
     val ctx1 = [Exis w (In (CV w) tP)]
-    val longprop = (And (In (CV x) tP) ((In (CV x) tP) --> (Fora y (In (CV y) tP))))
+
 
 
     val s03 = PROVED [Exis w (In (CV w) tP)] 
@@ -947,13 +1117,32 @@ fun drinker() = (
 
 fun Tac_apply (tac:Tactic) (goal:Goal) : Goal list = []
 
+val op >> = (fn (x,y)=>THEN x y);
+infix >>
+(** Examples **)
+(* to put them in one structure is better *)
+
+(* We use closed formula AA just for being able to print 
+the statement of AtoA . Also (check te_prf) = te . *)
+
+val p_AtoA_thm_old : Thm = (AtoA [] AA);
+val p_AtoA_prf : Prf = (AtoA_prf [] AA);
+val p_AtoA_thm : Thm = (check p_AtoA_prf);
+val p_AtoA_goal : Goal = ([], AA --> AA);
+fun p_exact_test () : unit = ps (exact p_AtoA_thm) p_AtoA_goal;
+
+(*fun p_THEN_test () : unit = ps (THEN ImplR_tac Ident_tac) p_AtoA_goal;*)
+fun p_THEN_test () : unit = ps (ImplR_tac >> Ident_tac) p_AtoA_goal;
+
+val p_qqq1_goal : Goal = ([], Fora x (AA --> AA));
+fun p_qqq1_test () : unit = ps ((ForaR_tac x) >> (ImplR_tac >> Ident_tac)) p_qqq1_goal;
+val _ = p_qqq1_test ();
+
 fun main() = (
   use_color();
   use_utf();
   let
-    val te_prf = (AtoA_prf [] AA)
-    val te = (AtoA [] AA) (* closed formula just for being able to print
-    the statement of AtoA . Also (check te_prf) = te . *)
+    val u = ()
   in
     Fm_showDef Top;
     print "Axiom A0 (for any variable x): ";
@@ -967,7 +1156,8 @@ fun main() = (
     in
       (print (s^"\n"))
     end*)
-    print "Theorem 1 (for any formula A): "; Thm_show (check te_prf); (* AtoA *)
+    print "Theorem 1 (for any formula A): "; 
+    Thm_show p_AtoA_thm; (* AtoA *)
 (*    show (nan2e [] x (CF A));
     Fm_show (DP_fm x y (CV m));
     Fm_show (a001 x y (CV m));
