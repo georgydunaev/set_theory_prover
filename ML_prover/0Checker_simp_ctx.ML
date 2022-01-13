@@ -34,7 +34,7 @@ no constant moving to Ctx and backward
 Each of them has a list of delayed substitutions.
 And list of variables, which should not be free in it.
 16) Verified tactics
-
+17) Prove A|-A B|-B ==> A,B|-(A/\B) using THENL
 *)
 
 open IO
@@ -987,22 +987,17 @@ fun AndR_tac (g:Goal) : Goal list * Validation = (
 fun tac1 THEN tac2 = tac1 THEN_LT ALLGOALS tac2 ;
 val op >> = op THEN
 **)
-(*
-fun bundle (vl:Validation list) : (Thm list(*union, big list*)) -> Thm
-*)
-(* [[9,8,7],[6,5],[4],[]] *)
+
 fun flatten l = foldr (op @) [] l;
 
-       (*val leadArgs = (take (length h) gls)
-       val restArgs = (drop (length h) gls)*)
-
-fun construct_validation_hlp 
+(** THENL **)
+fun THENL_construct_validation_hlp
 (w: Validation)
 (accum : Thm list)
 (gls : Goal list list)
-(vs : Validation list) 
-: Validation = (* Thm list -> Thm*) 
-  (fn l:Thm list => 
+(vs : Validation list)
+: Validation = (* Thm list -> Thm*)
+  (fn l:Thm list =>
   case (gls,vs) of
     ([],[]) => w (List.rev accum)
   | (h::t, v::r) =>
@@ -1010,33 +1005,49 @@ fun construct_validation_hlp
        val le = (length h)
        val leadThmList = (List.take (l, le))
        val restThmList = (List.drop (l, le))
-       val newthm = (v leadThmList) 
+       val newthm = (v leadThmList)
      in
-       construct_validation_hlp w (newthm::accum) t r restThmList
+       THENL_construct_validation_hlp w (newthm::accum) t r restThmList
      end)
   | (_,_) => raise WIP
 );
 
-fun construct_validation w gls vs = construct_validation_hlp w [] gls vs;
+fun THENL_construct_validation w gls vs =
+  THENL_construct_validation_hlp w [] gls vs;
 
 
-fun THEN (t1:Tactic)(t2:Tactic) : Tactic =
+fun THENL (t1:Tactic)(tali:Tactic list) : Tactic =
 (fn g:Goal =>(
   let
     val (gl, va) : Goal list * Validation = (t1 g)
-    val resl : (Goal list * Validation) list = map t2 gl
+    val resl : (Goal list * Validation) list =
+      map (fn (x,y)=> (x y)) (ListPair.zipEq (tali,gl))
     val gls : Goal list list = map fst resl
     val vs : Validation list = map snd resl
     val retgl : Goal list = flatten gls
-    val retva : Validation = construct_validation va gls vs
+    val retva : Validation = THENL_construct_validation va gls vs
   in
     (retgl, retva) (* Goal list * (Thm list -> Thm)*)
   end
 ));
 
+fun THEN (t1:Tactic)(t2:Tactic) : Tactic =
+(fn g:Goal =>(
+  let
+    val (gl, va) : Goal list * Validation = (t1 g)
+    val tali = List.tabulate ((length gl), fn _ => t2)
+  in
+    (THENL t1 tali) g
+  end
+));
+
+val op >| = (fn (x,y)=>THENL x y);
+infix >|
+
 val op >> = (fn (x,y)=>THEN x y);
 infix >>
-(** THENL **)
+
+
 
 (** Other tacticals **)
 fun Tac_apply (tac:Tactic) (goal:Goal) : Goal list = []
@@ -1360,6 +1371,17 @@ val step1 = hd (fst (
  ForaL_tac (CV x)
 ) shen_goal
 )); val _ = Goal_show step1; (* Also good! *)
+
+val and_goal:Goal = ([], AA --> (AA /\ AA));
+fun and_test () : unit = ps (
+ ImplR_tac >>
+ AndR_tac >|
+ [
+   Ident_tac,
+   Ident_tac
+ ]
+) and_goal;
+val _ = and_test ();
 
 val nf2en_goal :Goal = ([], Neg (Fora x AA)--> Exis x (Neg AA));
 val ne2fn_goal :Goal = ([], Neg (Exis x AA)--> Fora x (Neg AA));
