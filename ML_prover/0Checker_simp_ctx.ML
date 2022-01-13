@@ -472,8 +472,8 @@ fun Term_isFree (x:Var)(t:Term): bool =
     CV v => (Var_eq x v)
   | CTRef (n, r) => (Term_isFree x (!r))
 
-(*val conj_list : bool list -> bool =
- foldr (fn (x,y) => x andalso y) true*)
+val conj_list : bool list -> bool =
+ foldr (fn (x,y) => x andalso y) true
 
 val disj_list : bool list -> bool =
  foldr (fn (x,y) => x orelse y) false
@@ -610,7 +610,7 @@ fun ImplL (T1:Thm) (T2:Thm) : Thm =
     CERROR s2 => ERROR s2
   | CPROVED ((l2, C), p2) =>
   (case l2 of
-    [] => ERROR "There are no assumptions in the Ctx of T2."
+    [] => ERROR "ImplL: There are no assumptions in the Ctx of T2."
   | B :: C2 =>
     PROVED ((Impl A B)::(C1 @ C2)) C (ImplL_prf p1 p2)
   )))
@@ -622,10 +622,79 @@ fun ImplR (T:Thm): Thm =
     CERROR s => ERROR s
   | CPROVED ((l, FT), p) =>
   case l of
-    [] => ERROR "There are no assumptions in the Ctx."
+    [] => ERROR "ImplR: There are no assumptions in the Ctx."
   | h :: t => PROVED t (Impl h FT) (ImplR_prf p)
 
 val Ded = ImplR
+
+(** Or Right **)
+fun Or1R (T:Thm)(B:Fm): Thm =
+  case T of
+    CERROR s => ERROR s
+  | CPROVED ((Ant, Kon), p) =>
+    PROVED Ant (Or Kon B) (Or1R_prf p B)
+
+fun Or2R (T:Thm)(A:Fm): Thm =
+  case T of
+    CERROR s => ERROR s
+  | CPROVED ((Ant, Kon), p) =>
+    PROVED Ant (Or A Kon) (Or2R_prf p A)
+
+(** Or Left **)
+fun OrL (T1:Thm)(T2:Thm): Thm =
+  (case T1 of
+    CERROR s1 => ERROR s1
+  | CPROVED ((Ant1, Kon1), p1) =>
+  (case T2 of
+    CERROR s2 => ERROR s2
+  | CPROVED ((Ant2, Kon2), p2) =>
+  (case Ant1 of
+    [] => ERROR "OrL: There are no assumptions in the Ctx."
+  | h1 :: t1 =>
+  (case Ant2 of
+    [] => ERROR "OrL: There are no assumptions in the Ctx."
+  | h2 :: t2 =>
+  (if not(Fm_eq Kon1 Kon2) then
+    ERROR "OrL: Different consequents! "
+  else
+    PROVED ((Or h1 h2)::(Ant1 @ Ant2)) Kon1 (OrL_prf p1 p2)
+  )))))
+
+(** And Left **)
+fun And1L (T:Thm)(B:Fm): Thm =
+  (case T of
+    CERROR s => ERROR s
+  | CPROVED ((Ant, Kon), p) =>
+  (case Ant of
+    [] => ERROR "And1L: There are no assumptions in the Ctx."
+  | h :: t =>
+    PROVED ((And h B)::Ant) Kon (And1L_prf p B)
+  ))
+
+fun And2L (T:Thm)(A:Fm): Thm =
+  (case T of
+    CERROR s => ERROR s
+  | CPROVED ((Ant, Kon), p) =>
+  (case Ant of
+    [] => ERROR "And2L: There are no assumptions in the Ctx."
+  | h :: t =>
+    PROVED ((And A h)::Ant) Kon (And2L_prf p A)
+  ))
+
+(** And Right **)
+fun AndR (T1:Thm)(T2:Thm): Thm =
+  (case T1 of
+    CERROR s1 => ERROR s1
+  | CPROVED ((Ant1, Kon1), p1) =>
+  (case T2 of
+    CERROR s2 => ERROR s2
+  | CPROVED ((Ant2, Kon2), p2) =>
+  (if not(conj_list (map (fn (x,y) => Fm_eq x y) (ListPair.zip (Ant1, Ant2)))) then
+    ERROR "AndR: contexts are different."
+  else
+    PROVED Ant1 (And Kon1 Kon2) (AndR_prf p1 p2)
+  )))
+(*    PROVED (Ant1 @ Ant2) (And Kon1 Kon2) (AndR_prf p1 p2) *)
 
 (** Forall Left **)
 fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
@@ -892,6 +961,24 @@ fun ExisR_tac (t:Term)(g:Goal) : Goal list * Validation = (
   )
 );
 
+(** AndR_tac **)
+val AndR_tac_val : Validation = (
+  fn (l:Thm list) =>
+   (case l of
+     [t1, t2] => AndR t1 t2
+   | _ => (ERROR "validation error"))
+  );
+
+fun AndR_tac (g:Goal) : Goal list * Validation = (
+  case g of
+    (Ant, Kon) => (
+    case Kon of
+      CAnd (A,B) => (
+([(Ant, A),(Ant, B)], (AndR_tac_val))
+      )
+    | _ => (raise (excTac "AndR_tac: Formula is not a conjunction!"))
+  )
+);
 
 (*err_tac_result exception excTac string*)
 (*** Tacticals ***)
