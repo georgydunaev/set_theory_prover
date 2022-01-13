@@ -27,6 +27,14 @@ https://de.wikipedia.org/wiki/Systeme_nat%C3%BCrlichen_Schlie%C3%9Fens
 10) "Theorems-as-trees" approach gives more flexibility:
 no constant moving to Ctx and backward
 11) e : Tactic -> Proof
+12) Add all inference rules
+13) Add all corresponding basic tactics
+14) Neg (Fora x( Neg A))--> Exis x A
+15) Add formulas with arbitrary variables.
+Each of them has a list of delayed substitutions.
+And list of variables, which should not be free in it.
+16) Verified tactics
+
 *)
 
 open IO
@@ -130,7 +138,22 @@ and Prf =
 | CA2_prf of Ctx * Fm * Fm * Fm
 | CMP_prf of Prf * Prf
 | CIdent_prf of Fm
+| CCut_prf of Prf * Prf
+
+| CAnd1L_prf of Prf * Fm
+| CAnd2L_prf of Prf * Fm
+| CAndR_prf of Prf * Prf
+
+| COr1R_prf of Prf * Fm
+| COr2R_prf of Prf * Fm
+| COrL_prf of Prf * Prf
+
+| CImplL_prf of Prf * Prf
 | CImplR_prf of Prf
+
+| CNegL_prf of Prf * Fm
+| CNegR_prf of Prf
+
 | CForaL_prf of Prf * Fm * Term * Var
 | CExisR_prf of Prf * Fm * Term * Var
 | CForaR_prf of Prf * Fm * Var * Var
@@ -147,16 +170,30 @@ fun proof (t:Thm): Prf =
   | *) CPROVED (S, P) => P
   | _ => raise NoProof
 
-fun A0_prf l = CA0_prf l
-fun A1_prf l a b = CA1_prf (l,a,b)
-fun A2_prf l a b c = CA2_prf (l,a,b,c)
-fun MP_prf a b = CMP_prf (a,b)
-fun Ident_prf f = CIdent_prf f
-fun ImplR_prf p = CImplR_prf p
-fun ForaL_prf p A t x = CForaL_prf (p,A,t,x)
-fun ExisR_prf p A t x = CExisR_prf (p,A,t,x)
-fun ForaR_prf p A y x = CForaR_prf (p,A,y,x)
-fun ExisL_prf p A y x = CExisL_prf (p,A,y,x)
+fun A0_prf l = CA0_prf l;
+fun A1_prf l a b = CA1_prf (l,a,b);
+fun A2_prf l a b c = CA2_prf (l,a,b,c);
+fun MP_prf a b = CMP_prf (a,b);
+fun Ident_prf f = CIdent_prf f;
+fun Cut_prf p1 p2 = CCut_prf (p1, p2);
+fun ImplL_prf p1 p2 = CImplL_prf (p1, p2);
+fun ImplR_prf p = CImplR_prf p;
+
+fun And1L_prf p f = CAnd1L_prf (p,f);
+fun And2L_prf p f = CAnd2L_prf (p,f);
+fun AndR_prf p1 p2 = CAndR_prf (p1,p2);
+
+fun Or1R_prf p f = COr1R_prf (p,f);
+fun Or2R_prf p f = COr2R_prf (p,f);
+fun OrL_prf p1 p2 = COrL_prf (p1,p2);
+
+fun NegR_prf p = CNegR_prf p; (*Delta = Bot*)
+fun NegL_prf p f = CNegL_prf (p,f); (*Delta = (Any Fm)*)
+
+fun ForaL_prf p A t x = CForaL_prf (p,A,t,x);
+fun ExisR_prf p A t x = CExisR_prf (p,A,t,x);
+fun ForaR_prf p A y x = CForaR_prf (p,A,y,x);
+fun ExisL_prf p A y x = CExisL_prf (p,A,y,x);
 (*
 Write a proof
 *)
@@ -209,20 +246,28 @@ fun Var_toString (v:Var) : string =
   var s => s
 
 (** Default variables **)  
-    val x = var "x"
-    val y = var "y"
-    val v = var "v"
-    val w = var "w"
-    val m = var "m"
-    val A = var "A"
-    val B = var "B"
-    val C = var "C"
-    val P = var "P"
-    val AA = (CF A)
-    val BB = (CF B)
-    val CC = (CF C)
+val a = var "a"
+val b = var "b"
+val c = var "c"
+val d = var "d"
+val e = var "e"
+val f = var "f"
+(*val  = var ""
+val  = var ""*)
+val x = var "x"
+val y = var "y"
+val v = var "v"
+val w = var "w"
+val m = var "m"
+val A = var "A"
+val B = var "B"
+val C = var "C"
+val P = var "P"
+val AA = (CF A)
+val BB = (CF B)
+val CC = (CF C)
 
-    val tP = CV P
+val tP = CV P
 
 
 (** ansi pretty printer **)
@@ -441,8 +486,8 @@ fun Fm_isFree (x:Var)(A:Fm): bool =
   | CImpl (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | CAnd (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | COr (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
-  | CFora (v, f) => (not(Var_eq x v) andalso (Fm_isFree x f))
-  | CExis (v, f) => (not(Var_eq x v) andalso (Fm_isFree x f))
+  | CFora (v, f) => (if (Var_eq x v) then false else (Fm_isFree x f)) (*not .. andalso *)
+  | CExis (v, f) => (if (Var_eq x v) then false else (Fm_isFree x f))
   | CCF f => false
   | CPS (v, l) => disj_list (map (Term_isFree x) l)
   (*| CAF v => true*)
@@ -525,9 +570,6 @@ the consequents of length 1 is used.
 https://en.wikipedia.org/wiki/Sequent_calculus
 **)
 
-(*** Direct rules: ***)
-
-(** Forall Left **)
 (* todo: rewrite with accumulator and helper*)
 fun replaceFirst (A:Fm)(B:Fm)(c:Ctx) : Ctx =
   case c of
@@ -535,6 +577,57 @@ fun replaceFirst (A:Fm)(B:Fm)(c:Ctx) : Ctx =
   | F::t =>
      (if (Fm_eq A F) then (B::t) else (F::(replaceFirst A B t)))
 
+(*** Direct rules: ***)
+
+
+(** Identity A|-A **)
+fun Ident (A:Fm):Thm =
+  PROVED [A] A (Ident_prf A)
+
+(** Cut Rule T1:(C1|-A) & T2:(A,C2|-B) ==> (Cut T1 T2):(C1,C2|-B) **)
+fun Cut (T1:Thm) (T2:Thm) : Thm =
+  (case T1 of
+    CERROR s1 => ERROR s1
+  | CPROVED ((C1, A), p1) =>
+  (case T2 of
+    CERROR s2 => ERROR s2
+  | CPROVED ((l2, B), p2) =>
+  (case l2 of
+    [] => ERROR "There are no assumptions in the Ctx of T2."
+  | A' :: C2 =>
+  (if not(Fm_eq A A') then
+    ERROR "Formulas A and A' are different."
+  else
+    PROVED (C1 @ C2) B (Cut_prf p1 p2)
+  ))))
+
+(** Implication Left T1:(C1|-A) & T2:(B,C2|-C) ==> (ImplL T1 T2):(A-->B,C1,C2|-C) **)
+fun ImplL (T1:Thm) (T2:Thm) : Thm =
+  (case T1 of
+    CERROR s1 => ERROR s1
+  | CPROVED ((C1, A), p1) =>
+  (case T2 of
+    CERROR s2 => ERROR s2
+  | CPROVED ((l2, C), p2) =>
+  (case l2 of
+    [] => ERROR "There are no assumptions in the Ctx of T2."
+  | B :: C2 =>
+    PROVED ((Impl A B)::(C1 @ C2)) C (ImplL_prf p1 p2)
+  )))
+
+
+(** Implication Right:  A|-B ==> |-(A->B) **)
+fun ImplR (T:Thm): Thm =
+  case T of
+    CERROR s => ERROR s
+  | CPROVED ((l, FT), p) =>
+  case l of
+    [] => ERROR "There are no assumptions in the Ctx."
+  | h :: t => PROVED t (Impl h FT) (ImplR_prf p)
+
+val Ded = ImplR
+
+(** Forall Left **)
 fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
   case d of
     CERROR s => ERROR s
@@ -545,6 +638,7 @@ fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
       (PROVED (replaceFirst Atx (Fora x A) l) f (ForaL_prf p A t x))
     )
 
+(** Exists Right **)
 fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
   case d of
     CERROR s => ERROR s
@@ -555,6 +649,7 @@ fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
       (PROVED l (if (Fm_eq f Atx) then (Exis x A) else f) (ExisR_prf p A t x))
     )
 
+(** Forall Right **)
 (* "^(Var_toString y)^" in A:="^(!Fm_pp A)" *)
 fun ForaR (d:Thm) (A:Fm) (y:Var) (x:Var) : Thm =
   case d of
@@ -570,20 +665,22 @@ fun ForaR (d:Thm) (A:Fm) (y:Var) (x:Var) : Thm =
     )
   )
 
+(** Exists Left **)
 fun ExisL (d:Thm) (A:Fm) (y:Var) (x:Var) : Thm =
   case d of
     CERROR s => ERROR s
   | CPROVED ((l,f),p) =>
-  (if (Fm_isFree y (Exis x A)) orelse (disj_list (map (Fm_isFree y) l)) then
-    ERROR ("ExisL: a free variable chosen.")
-  else
-    (case Fm_subst (CV y) x A of
+      (case Fm_subst (CV y) x A of
       NONE => ERROR eTermSubst (*eVarSubst*)
     | SOME Atx =>
-      (PROVED (replaceFirst Atx (Exis x A) l) f (ExisL_prf p A y x))
+(let val newctx = (replaceFirst Atx (Exis x A) l) in
+  (if (Fm_isFree y (Exis x A)) orelse (disj_list (map (Fm_isFree y) newctx)) then
+    ERROR ("ExisL: a free variable chosen.")
+  else
+      (PROVED newctx f (ExisL_prf p A y x))
     )
-  )
-
+end)
+)
 (*
 fun B1(l:Ctx)(x:Var)(A:Fm)(B:Fm):Thm =
   if (Fm_isFree x A) orelse (disj_list (map (Fm_isFree x) l)) then
@@ -591,19 +688,6 @@ fun B1(l:Ctx)(x:Var)(A:Fm)(B:Fm):Thm =
   else
     PROVED l ((A-->B)-->(A-->(Fora x B))) cheat_prf
 *)
-
-fun Ident (A:Fm):Thm =
-  PROVED [A] A (Ident_prf A)
-
-fun ImplR (T:Thm): Thm =
-  case T of
-    CERROR s => ERROR s
-  | CPROVED ((l, FT), p) =>
-  case l of
-    [] => ERROR "There are no assumptions in the Ctx."
-  | h :: t => PROVED t (Impl h FT) (ImplR_prf p)
-
-val Ded = ImplR
 
 (*** Backward rules (aka Tactics) ***)
 (** Basic tactics **)
@@ -699,7 +783,7 @@ fun ForaR_tac (y:Var)(g:Goal) : Goal list * Validation = (
     case Kon of
       CFora (x,A) => (
       case (Fm_subst (CV y) x A) of
-        NONE => (raise (excTac "ForaR_tac: variable is free!"))
+        NONE => (raise (excTac "ForaR_tac: such substitution is not possible!"))
       | SOME Atx => ([(Ant, Atx)], (ForaR_tac_val A y x))
       )
     | _ => (raise (excTac "ForaR_tac: Formula is not a quantification!"))
@@ -722,6 +806,7 @@ fun ExisL (d:Thm) (A:Fm) (y:Var) (x:Var) : Thm =
     )
   )
 *)
+
 fun findFirstExis (c:Ctx) : (Var * Fm) option =
   case c of
     [] => NONE
@@ -749,12 +834,63 @@ fun ExisL_tac (y:Var)(g:Goal) : Goal list * Validation = (
     raise (excTac "ExisL: a free variable chosen.")
   else
       case (Fm_subst (CV y) x A) of
-        NONE => (raise (excTac "ExisL_tac: variable is free!"))
+        NONE => (raise (excTac "ExisL_tac: such substitution is not possible!"))
       | SOME Atx => ([((replaceFirst (Exis x A) Atx Ant), Kon)], (ExisL_tac_val A y x))
 )
   )
 ); 
+(** ForaL_tac **)
 
+fun findFirstFora (c:Ctx) : (Var * Fm) option =
+  case c of
+    [] => NONE
+  | (CFora Y)::t => SOME Y
+  | F::t =>
+     (findFirstFora t);
+
+
+fun ForaL_tac_val (A:Fm)(t:Term)(x:Var) : Validation = (
+  fn (l:Thm list) =>
+   (case l of
+     [t0] => ForaL t0 A t x
+   | _ => (ERROR "validation error"))
+  );
+
+fun ForaL_tac (t:Term)(g:Goal) : Goal list * Validation = (
+  case g of
+    (Ant, Kon) => (
+  case (findFirstFora Ant) of
+    NONE => raise WIP
+  | SOME (x,A) =>
+(
+      case (Fm_subst t x A) of
+        NONE => (raise (excTac "ForaL_tac: such substitution is not possible!"))
+      | SOME Atx => ([((replaceFirst (Fora x A) Atx Ant), Kon)], (ForaL_tac_val A t x))
+)
+  )
+);
+
+
+(** ExisR_tac **)
+fun ExisR_tac_val (A:Fm)(t:Term)(x:Var) : Validation = (
+      fn (l:Thm list) =>
+   (case l of
+     [t0] => ExisR t0 A t x
+   | _ => (ERROR "validation error"))
+  );
+
+fun ExisR_tac (t:Term)(g:Goal) : Goal list * Validation = (
+  case g of
+    (Ant, Kon) => (
+    case Kon of
+      CExis (x,A) => (
+      case (Fm_subst t x A) of
+        NONE => (raise (excTac "ForaR_tac: such substitution is not possible!"))
+      | SOME Atx => ([(Ant, Atx)], (ExisR_tac_val A t x))
+      )
+    | _ => (raise (excTac "ExisR_tac: Formula is not a quantification!"))
+  )
+);
 
 
 (*err_tac_result exception excTac string*)
@@ -810,7 +946,14 @@ fun THEN (t1:Tactic)(t2:Tactic) : Tactic =
     (retgl, retva) (* Goal list * (Thm list -> Thm)*)
   end
 ));
-(**)
+
+val op >> = (fn (x,y)=>THEN x y);
+infix >>
+(** THENL **)
+
+(** Other tacticals **)
+fun Tac_apply (tac:Tactic) (goal:Goal) : Goal list = []
+
 
 fun prove (t:Tactic) (g:Goal) : Thm = (snd (t g)) [];
 fun ps (t:Tactic) (g:Goal) : unit = (Thm_show (prove t g));
@@ -1023,7 +1166,21 @@ fun check (p:Prf) : Thm =
   | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* Ctx * Fm * Fm * Fm*)
   | CMP_prf (t1,t2) => MP (check t1) (check t2)(*Thm * Thm*)
   | CIdent_prf a => Ident a
+  | CCut_prf (p1, p2) => Cut (check p1) (check p2)
+  | CImplL_prf (p1, p2) => ImplL (check p1) (check p2)
   | CImplR_prf p => ImplR (check p)
+
+  | CAnd1L_prf (p,f) => raise WIP
+  | CAnd2L_prf (p,f) => raise WIP
+  | CAndR_prf (p1,p2) => raise WIP
+
+  | COr1R_prf (p,f) => raise WIP
+  | COr2R_prf (p,f) => raise WIP
+  | COrL_prf (p1,p2) => raise WIP
+
+  | CNegR_prf p => raise WIP
+  | CNegL_prf (p,f) => raise WIP
+
   | CForaL_prf (p,A,t,x) => ForaL (check p) A t x
   | CExisR_prf (p,A,t,x) => ExisR (check p) A t x
   | CForaR_prf (p,A,y,x) => ForaR (check p) A y x
@@ -1086,6 +1243,45 @@ val Goals_show = map Goal_show;
 val step1 = hd (fst (ImplR_tac drinker_goal)); val _ = Goal_show step1;
 val step2 = hd (fst (ExisL_tac y step1)); val _ = Goal_show step2;
 
+val InXY = In (CV x) (CV y);
+val shen_goal:Goal = ([], (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY))) );
+fun shen_test () : unit = ps (
+ ImplR_tac >>
+ ForaR_tac x >>
+ ExisL_tac y >>
+ ExisR_tac (CV y) >>
+ ForaL_tac (CV x) >>
+ Ident_tac
+) shen_goal;
+val _ = shen_test ();
+
+val step1 = hd (fst (
+(ImplR_tac >>
+ ForaR_tac a >>
+ ExisL_tac b >>
+ ExisR_tac (CV b) >>
+ ForaL_tac (CV a) (*>>
+ Ident_tac*)
+) shen_goal
+)); val _ = Goal_show step1; (*Good!*)
+
+val step1 = hd (fst (
+(ImplR_tac >>
+ ForaR_tac x >>
+ ExisL_tac y >>
+ ExisR_tac (CV y) >>
+ ForaL_tac (CV x)
+) shen_goal
+)); val _ = Goal_show step1; (* Also good! *)
+
+val nf2en_goal :Goal = ([], Neg (Fora x AA)--> Exis x (Neg AA));
+val ne2fn_goal :Goal = ([], Neg (Exis x AA)--> Fora x (Neg AA));
+val en2nf_goal :Goal = ([], Exis x (Neg AA)--> Neg (Fora x AA));
+val fn2ne_goal :Goal = ([], Fora x (Neg AA)--> Neg (Exis x AA));
+
+val nfn2e_goal :Goal = ([], Neg (Fora x( Neg AA))--> Exis x AA);
+val nen2f_goal :Goal = ([], Neg (Exis x( Neg AA))--> Fora x AA);
+
 fun drinker() = (
   let
     val ctx1 = [Exis w (In (CV w) tP)]
@@ -1115,10 +1311,6 @@ fun drinker() = (
   end
 )
 
-fun Tac_apply (tac:Tactic) (goal:Goal) : Goal list = []
-
-val op >> = (fn (x,y)=>THEN x y);
-infix >>
 (** Examples **)
 (* to put them in one structure is better *)
 
