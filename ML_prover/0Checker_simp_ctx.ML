@@ -43,6 +43,7 @@ open TextIO
 
 exception WIP
 exception NoProof
+exception excErr of string
 exception excTac of string
 
 (** Error strings **)
@@ -159,9 +160,12 @@ and Prf =
 | CForaR_prf of Prf * Fm * Var * Var
 | CExisL_prf of Prf * Fm * Var * Var
 
+| CWSelect_prf of Prf * Fm
+| CDouble_prf of Prf
+;
 
 (*val CHEATED = CCHEATED*)
-val cheat_prf = Ccheat_prf
+val cheat_prf = Ccheat_prf;
 
 (* getter *)
 fun proof (t:Thm): Prf =
@@ -194,6 +198,9 @@ fun ForaL_prf p A t x = CForaL_prf (p,A,t,x);
 fun ExisR_prf p A t x = CExisR_prf (p,A,t,x);
 fun ForaR_prf p A y x = CForaR_prf (p,A,y,x);
 fun ExisL_prf p A y x = CExisL_prf (p,A,y,x);
+
+fun WSelect_prf p f = CWSelect_prf (p,f);
+fun Double_prf p = CDouble_prf p;
 (*
 Write a proof
 *)
@@ -623,9 +630,9 @@ fun ImplR (T:Thm): Thm =
   | CPROVED ((l, FT), p) =>
   case l of
     [] => ERROR "ImplR: There are no assumptions in the Ctx."
-  | h :: t => PROVED t (Impl h FT) (ImplR_prf p)
+  | h :: t => PROVED t (Impl h FT) (ImplR_prf p);
 
-val Ded = ImplR
+val Ded = ImplR;
 
 (** Or Right **)
 fun Or1R (T:Thm)(B:Fm): Thm =
@@ -658,7 +665,7 @@ fun OrL (T1:Thm)(T2:Thm): Thm =
     ERROR "OrL: Different consequents! "
   else
     PROVED ((Or h1 h2)::(Ant1 @ Ant2)) Kon1 (OrL_prf p1 p2)
-  )))))
+  )))));
 
 (** And Left **)
 fun And1L (T:Thm)(B:Fm): Thm =
@@ -679,7 +686,7 @@ fun And2L (T:Thm)(A:Fm): Thm =
     [] => ERROR "And2L: There are no assumptions in the Ctx."
   | h :: t =>
     PROVED ((And A h)::Ant) Kon (And2L_prf p A)
-  ))
+  ));
 
 (** And Right **)
 fun AndR (T1:Thm)(T2:Thm): Thm =
@@ -693,8 +700,31 @@ fun AndR (T1:Thm)(T2:Thm): Thm =
     ERROR "AndR: contexts are different."
   else
     PROVED Ant1 (And Kon1 Kon2) (AndR_prf p1 p2)
-  )))
+  )));
 (*    PROVED (Ant1 @ Ant2) (And Kon1 Kon2) (AndR_prf p1 p2) *)
+
+(** Neg Left **)
+
+fun NegR (T:Thm)(f:Fm): Thm =
+  (case T of
+    CERROR s => ERROR s
+  | CPROVED ((Ant, A), p) =>
+    PROVED ((Neg A)::Ant) f (NegL_prf p f)
+  );
+
+(** Neg Right **)
+
+fun NegR (T:Thm): Thm =
+  (case T of
+    CERROR s => ERROR s
+  | CPROVED ((Ant, Kon), p) =>
+  (case Ant of
+    [] => ERROR "NegR: empty context!"
+  | A::t =>
+  (case Kon of
+    Bot => PROVED t (Neg A) (NegR_prf p)
+  | _ => ERROR "NegR: not a contradiction!"
+  )));
 
 (** Forall Left **)
 fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
@@ -705,7 +735,7 @@ fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
       NONE => ERROR eTermSubst
     | SOME Atx =>
       (PROVED (replaceFirst Atx (Fora x A) l) f (ForaL_prf p A t x))
-    )
+    );
 
 (** Exists Right **)
 fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
@@ -716,7 +746,7 @@ fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
       NONE => ERROR eTermSubst
     | SOME Atx =>
       (PROVED l (if (Fm_eq f Atx) then (Exis x A) else f) (ExisR_prf p A t x))
-    )
+    );
 
 (** Forall Right **)
 (* "^(Var_toString y)^" in A:="^(!Fm_pp A)" *)
@@ -732,7 +762,7 @@ fun ForaR (d:Thm) (A:Fm) (y:Var) (x:Var) : Thm =
     | SOME Atx =>
       (PROVED l (if (Fm_eq f Atx) then (Fora x A) else f) (ForaR_prf p A y x))
     )
-  )
+  );
 
 (** Exists Left **)
 fun ExisL (d:Thm) (A:Fm) (y:Var) (x:Var) : Thm =
@@ -749,7 +779,66 @@ fun ExisL (d:Thm) (A:Fm) (y:Var) (x:Var) : Thm =
       (PROVED newctx f (ExisL_prf p A y x))
     )
 end)
-)
+);
+
+(** WSelect **)
+(* works both as a selector & weakening if a formula A is not found in antecedent *)
+
+fun removeFirstOcc (A:Fm) (c:Ctx) : Ctx =
+  case c of
+    [] => []
+  | h::t =>
+  (if Fm_eq h A then
+    t
+  else
+    h::(removeFirstOcc A t));
+
+fun CTX_WSelect (A:Fm) (c:Ctx) : Ctx = 
+  A::(removeFirstOcc A c);
+
+fun WSelect (A:Fm) (th:Thm) : Thm = 
+  case th of
+    CERROR s => ERROR s
+  | CPROVED ((Ant, Kon), p) =>
+    PROVED (CTX_WSelect A Ant) Kon (WSelect_prf p A)
+
+(** Double **)
+(* doubles the first position*)
+fun doubleFirstPos (c:Ctx) : Ctx =
+  case c of
+    [] => raise (excErr "There is nothing to double!")
+  | h::t => h::h::t
+
+(*fun Goal_Double (g:Goal) : Goal =
+((doubleFirstPos Ant), Kon)*)
+
+fun Double (c:Thm) : Thm =
+  case c of
+    CERROR s => ERROR s
+  | CPROVED ((Ant, Kon), p) =>
+    PROVED (doubleFirstPos Ant) Kon (Double_prf p)
+
+
+fun Double_val (l : Thm list) : Thm = raise WIP
+
+(* double rule is useful for direct proofs
+double tac is not very useful*)
+fun Double_tac (g:Goal) : (Goal list) * Validation =
+  (case  g of
+    (Ant, Kon) =>
+  (case  Ant of
+    h1::h2::l =>
+  (if Fm_eq h1 h2 then
+    ([(h2::l, Kon)], Double_val)
+  else
+    raise (excErr "Double_tac: First two formulas are not equal!")
+  )
+  | _ => raise (excErr "Double_tac: Ctx must contain two formulas!")
+))
+
+(* reduct rule is not very useful
+reduct tac is useful for backwards proofs *)
+
 (*
 fun B1(l:Ctx)(x:Var)(A:Fm)(B:Fm):Thm =
   if (Fm_isFree x A) orelse (disj_list (map (Fm_isFree x) l)) then
