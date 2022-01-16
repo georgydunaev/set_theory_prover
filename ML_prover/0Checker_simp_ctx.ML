@@ -67,7 +67,7 @@ fun UtfName x =
   case x of
   CAU (a,u) => u
 
-datatype Var = 
+datatype Var =
   var of string
 
 (*
@@ -77,7 +77,7 @@ datatype FuncSymb =
 datatype PredSymb =
   CPS of (Var * (Var list))
 *)
-datatype Term = 
+datatype Term =
   CV of Var
 (*| CFS of (Var * (Term list))*)
 | CTRef of (Name * Term ref)
@@ -162,6 +162,7 @@ and Prf =
 
 | CWSelect_prf of Prf * Fm
 | CDouble_prf of Prf
+| CReduct_prf of Prf
 ;
 
 (*val CHEATED = CCHEATED*)
@@ -201,6 +202,7 @@ fun ExisL_prf p A y x = CExisL_prf (p,A,y,x);
 
 fun WSelect_prf p f = CWSelect_prf (p,f);
 fun Double_prf p = CDouble_prf p;
+fun Reduct_prf p = CReduct_prf p;
 (*
 Write a proof
 *)
@@ -245,14 +247,14 @@ val ENDL=ref "\n"
 
 fun print_endl s = print (s^(!ENDL))
 
-fun paren s = "("^s^")" 
+fun paren s = "("^s^")"
 fun parenf s flag = if flag then paren s else s
 
 fun Var_toString (v:Var) : string =
   case v of
   var s => s
 
-(** Default variables **)  
+(** Default variables **)
 val a = var "a"
 val b = var "b"
 val c = var "c"
@@ -472,7 +474,7 @@ fun Fm_showDef (f:Fm) =
 (**** Parafernalia ****)
 fun Var_eq (v1:Var) (v2:Var) = (v1=v2)
 fun Term_eq (t1:Term) (t2:Term) = (t1=t2)
-fun Fm_eq (F1:Fm) (F2:Fm) : bool = (F1 = F2) 
+fun Fm_eq (F1:Fm) (F2:Fm) : bool = (F1 = F2)
 
 fun Term_isFree (x:Var)(t:Term): bool =
   case t of
@@ -503,7 +505,7 @@ fun Fm_isFree (x:Var)(A:Fm): bool =
 
 fun merge_contexts (l1:Ctx) (l2:Ctx) : Ctx * bool =
   if (l1 = l2) then (l1, true) else ([], false)
-  
+
 fun Term_subst (t:Term) (x:Var) (A:Term) : Term =
   case A of
     CV v => if (Var_eq v x) then t else (CV v)
@@ -705,7 +707,7 @@ fun AndR (T1:Thm)(T2:Thm): Thm =
 
 (** Neg Left **)
 
-fun NegR (T:Thm)(f:Fm): Thm =
+fun NegL (T:Thm)(f:Fm): Thm =
   (case T of
     CERROR s => ERROR s
   | CPROVED ((Ant, A), p) =>
@@ -722,7 +724,7 @@ fun NegR (T:Thm): Thm =
     [] => ERROR "NegR: empty context!"
   | A::t =>
   (case Kon of
-    Bot => PROVED t (Neg A) (NegR_prf p)
+    CBot => PROVED t (Neg A) (NegR_prf p)
   | _ => ERROR "NegR: not a contradiction!"
   )));
 
@@ -793,17 +795,17 @@ fun removeFirstOcc (A:Fm) (c:Ctx) : Ctx =
   else
     h::(removeFirstOcc A t));
 
-fun CTX_WSelect (A:Fm) (c:Ctx) : Ctx = 
+fun CTX_WSelect (A:Fm) (c:Ctx) : Ctx =
   A::(removeFirstOcc A c);
 
-fun WSelect (A:Fm) (th:Thm) : Thm = 
+fun WSelect (A:Fm) (th:Thm) : Thm =
   case th of
     CERROR s => ERROR s
   | CPROVED ((Ant, Kon), p) =>
     PROVED (CTX_WSelect A Ant) Kon (WSelect_prf p A)
 
 (** Double **)
-(* doubles the first position*)
+(* doubles the first position *)
 fun doubleFirstPos (c:Ctx) : Ctx =
   case c of
     [] => raise (excErr "There is nothing to double!")
@@ -819,14 +821,18 @@ fun Double (c:Thm) : Thm =
     PROVED (doubleFirstPos Ant) Kon (Double_prf p)
 
 
-fun Double_val (l : Thm list) : Thm = raise WIP
+fun Double_val (l : Thm list) : Thm =
+    (case l of
+      [t0] => (Double t0)
+    | _ => (ERROR "Reduct_tac: validation error")
+    );
 
 (* double rule is useful for direct proofs
 double tac is not very useful*)
 fun Double_tac (g:Goal) : (Goal list) * Validation =
   (case  g of
     (Ant, Kon) =>
-  (case  Ant of
+  (case Ant of
     h1::h2::l =>
   (if Fm_eq h1 h2 then
     ([(h2::l, Kon)], Double_val)
@@ -838,6 +844,35 @@ fun Double_tac (g:Goal) : (Goal list) * Validation =
 
 (* reduct rule is not very useful
 reduct tac is useful for backwards proofs *)
+
+fun Reduct (th:Thm) : Thm =
+  (case th of
+    CERROR s => ERROR s
+  | CPROVED ((Ant, Kon), p) =>
+  (case Ant of
+    h1::h2::l =>
+  (if Fm_eq h1 h2 then
+    PROVED (h2::l) Kon (Reduct_prf p)
+  else
+    ERROR "Reduct: First two formulas are not equal!"
+  )
+  | _ => ERROR "Reduct: Ctx must have two formulas!"
+  )
+  );
+
+fun Reduct_tac_val (l:Thm list):Thm =
+    (case l of
+      [t0] => (Reduct t0)
+    | _ => (ERROR "Reduct_tac: validation error")
+    );
+
+fun Reduct_tac (g:Goal) : (Goal list) * Validation =
+  (case g of
+    (Ant, Kon) =>
+  (case Ant of
+    h::l => ([(h::h::l, Kon)], Reduct_tac_val)
+  | [] => raise (excErr "Reduct_tac: Context is empty!")
+  ));
 
 (*
 fun B1(l:Ctx)(x:Var)(A:Fm)(B:Fm):Thm =
@@ -875,7 +910,7 @@ fun exact (th:Thm)(g:Goal) : Goal list * Validation = (
     (Ant, Kon) => (
     case Kon of
       CImpl (X,Y) => ([(X::Ant,Y)], ImplR_tac_val)
-    | _ => (err_tac_result "ImplR_tac: Formula is not an implication!") 
+    | _ => (err_tac_result "ImplR_tac: Formula is not an implication!")
   )*)
 
 (** Ident_tac **)
@@ -896,9 +931,23 @@ fun Ident_tac (g:Goal) : Goal list * Validation =
  ) else
    (err_tac_result "Ident_tac: Goal !")
 
+(** Cut_tac A n**)
+val Cut_tac_val : Validation = (
+  fn (l:Thm list) =>
+   (case l of
+     [t1,t2] => Cut t1 t2
+   | _ => (ERROR "validation error"))
+  );
+
+fun Cut_tac (A:Fm) (n:int) (g:Goal) : Goal list * Validation = (
+  case g of
+    (Ant, Kon) => (
+ ([(List.take (Ant,n),A),(List.drop (Ant,n), Kon)], Cut_tac_val)
+  ));
+
 (** ImplR_tac **)
 val ImplR_tac_val : Validation = (
-      fn (l:Thm list) =>
+  fn (l:Thm list) =>
    (case l of
      [t0] => ImplR t0
    | _ => (ERROR "validation error"))
@@ -909,7 +958,43 @@ fun ImplR_tac (g:Goal) : Goal list * Validation = (
     (Ant, Kon) => (
     case Kon of
       CImpl (X,Y) => ([(X::Ant,Y)], ImplR_tac_val)
-    | _ => (err_tac_result "ImplR_tac: Formula is not an implication!")
+    | _ => raise (excTac "ImplR_tac: Formula is not an implication!")
+  )
+);
+(** NegL_tac **)
+fun NegL_tac_val (Kon:Fm): Validation = (
+  fn (l:Thm list) =>
+   (case l of
+     [t0] => NegL t0 Kon
+   | _ => (ERROR "validation error"))
+  );
+
+fun NegL_tac (g:Goal) : Goal list * Validation = (
+  case g of
+    (Ant, Kon) =>
+  (case Ant of
+    [] => raise (excTac "NegL_tac: Ctx is empty!")
+  | h::t =>
+  (case h of
+      CNeg (X) => ([(t,X)], NegL_tac_val Kon)
+    | _ => raise (excTac "NegL_tac: Formula is not a negation!")
+  ))
+);
+
+(** NegR_tac **)
+val NegR_tac_val : Validation = (
+  fn (l:Thm list) =>
+   (case l of
+     [t0] => NegR t0
+   | _ => (ERROR "validation error"))
+  );
+
+fun NegR_tac (g:Goal) : Goal list * Validation = (
+  case g of
+    (Ant, Kon) => (
+    case Kon of
+      CNeg (X) => ([(X::Ant,Bot)], NegR_tac_val)
+    | _ => raise (excTac "NegR_tac: Formula is not a negation!")
   )
 );
 
@@ -946,7 +1031,7 @@ fun ForaR_tac (y:Var)(g:Goal) : Goal list * Validation = (
       )
     | _ => (raise (excTac "ForaR_tac: Formula is not a quantification!"))
   )
-); 
+);
 
 (** ExisL_tac **)
 (*
@@ -985,8 +1070,8 @@ fun ExisL_tac (y:Var)(g:Goal) : Goal list * Validation = (
     (Ant, Kon) => (
   case (findFirstExis Ant) of
     NONE => raise WIP
-  | SOME (x,A) => 
-(   
+  | SOME (x,A) =>
+(
 
   if (disj_list (map (Fm_isFree y) ((Exis x A)::Ant))) then
     raise (excTac "ExisL: a free variable chosen.")
@@ -996,7 +1081,7 @@ fun ExisL_tac (y:Var)(g:Goal) : Goal list * Validation = (
       | SOME Atx => ([((replaceFirst (Exis x A) Atx Ant), Kon)], (ExisL_tac_val A y x))
 )
   )
-); 
+);
 (** ForaL_tac **)
 
 fun findFirstFora (c:Ctx) : (Var * Fm) option =
@@ -1214,7 +1299,7 @@ case x of
     val nv = Vector.mapi (fn (n,y) => if (n=i) then y else y);
   in
 
-    PROVED 
+    PROVED
   end *)
 (**
 Other rules
@@ -1265,7 +1350,7 @@ fun A12 (l:Ctx)(x:Var)(t:Term)(A:Fm):Thm =
    SOME A' => PROVED l ((Fora x A)-->A') cheat_prf
   | NONE => ERROR eTermSubst
 
-fun A13 (l:Ctx)(x:Var)(t:Term)(A:Fm):Thm = 
+fun A13 (l:Ctx)(x:Var)(t:Term)(A:Fm):Thm =
   case (Fm_subst t x A) of
    SOME A' => PROVED l (A'-->(Exis x A)) cheat_prf
   | NONE => ERROR eTermSubst
@@ -1297,11 +1382,11 @@ fun MP (l:Ctx)(A:Thm)(AtoB:Thm) : Thm =
 
 (* ToDo:  NOOO! it is already available by just "f1=f2"*)
 (* almost useless
-fun Term_eq (t1:Term)(t2:Term) = 
+fun Term_eq (t1:Term)(t2:Term) =
   case (t1, t2) of
     (_, _) => false
 
-fun Fm_eq (f1:Fm)(f2:Fm) = 
+fun Fm_eq (f1:Fm)(f2:Fm) =
   case (f1, f2) of
     (CIn (t1,t2),CIn (t1',t2')) => (Term_eq t1 t1') andalso (Term_eq t1 t1')
   | (CBot,CBot) => true
@@ -1330,7 +1415,7 @@ fun MP (A:Thm)(AtoB:Thm) : Thm =
     CImpl (FA2,B) =>
     let
       val (l, flag) = merge_contexts l1 l2
-    in 
+    in
       if (Fm_eq FA1 FA2) andalso flag then
         PROVED l B (MP_prf (proof A) (proof AtoB))
       else
@@ -1341,7 +1426,7 @@ fun MP (A:Thm)(AtoB:Thm) : Thm =
 
 
 fun CHEAT1 (w:Var)(x:Var)(y:Var)(P:Term)(m:Var) =
-  PROVED [Exis w (In (CV w) P)] 
+  PROVED [Exis w (In (CV w) P)]
     (Exis x (And (In (CV x) P) ((In (CV x) P) --> (Fora y (In (CV y) P))))) cheat_prf
 
 
@@ -1382,7 +1467,7 @@ fun AtoA_prf (l:Ctx)(A:Fm):Prf
 
 
 
-fun nan2e (l:Ctx)(x:Var)(P:Fm): Thm 
+fun nan2e (l:Ctx)(x:Var)(P:Fm): Thm
   = PROVED l ((Neg (Fora x (Neg P))) --> Exis x P) cheat_prf
 
 (* Drinker paradox *)
@@ -1419,7 +1504,7 @@ case SAtoB of
   (l, FAtoB) =>
 case FAtoB of
 | CImpl (A, B) =>
-  MP 
+  MP
 *)
 
 val longprop = (And (In (CV x) tP) ((In (CV x) tP) --> (Fora y (In (CV y) tP))));
@@ -1477,18 +1562,19 @@ val ne2fn_goal :Goal = ([], Neg (Exis x AA)--> Fora x (Neg AA));
 val en2nf_goal :Goal = ([], Exis x (Neg AA)--> Neg (Fora x AA));
 val fn2ne_goal :Goal = ([], Fora x (Neg AA)--> Neg (Exis x AA));
 
-val nfn2e_goal :Goal = ([], Neg (Fora x( Neg AA))--> Exis x AA);
-val nen2f_goal :Goal = ([], Neg (Exis x( Neg AA))--> Fora x AA);
-
+val nfn2e_goal :Goal = ([], Neg (Fora x(Neg AA)) --> Exis x AA);
+val nen2f_goal :Goal = ([], Neg (Exis x(Neg AA)) --> Fora x AA);
+val e2nfn_goal :Goal = ([], (Exis x AA) --> (Neg (Fora x(Neg AA))));
+val f2nen_goal :Goal = ([], (Fora x AA) --> (Neg (Exis x(Neg AA))));
 fun drinker() = (
   let
     val ctx1 = [Exis w (In (CV w) tP)]
 
 
 
-    val s03 = PROVED [Exis w (In (CV w) tP)] 
+    val s03 = PROVED [Exis w (In (CV w) tP)]
     (Impl (Fora x (Neg longprop)) Bot) cheat_prf
-    (*val s02' = PROVED [Exis w (In (CV w) tP)] 
+    (*val s02' = PROVED [Exis w (In (CV w) tP)]
     (Neg (Fora x (Neg longprop)))*)
     val s02 = NegI ctx1 s03
     (* val s01' = (CHEAT1 w x y tP m) *)
@@ -1512,7 +1598,7 @@ fun drinker() = (
 (** Examples **)
 (* to put them in one structure is better *)
 
-(* We use closed formula AA just for being able to print 
+(* We use closed formula AA just for being able to print
 the statement of AtoA . Also (check te_prf) = te . *)
 
 val p_AtoA_thm_old : Thm = (AtoA [] AA);
@@ -1527,6 +1613,118 @@ fun p_THEN_test () : unit = ps (ImplR_tac >> Ident_tac) p_AtoA_goal;
 val p_qqq1_goal : Goal = ([], Fora x (AA --> AA));
 fun p_qqq1_test () : unit = ps ((ForaR_tac x) >> (ImplR_tac >> Ident_tac)) p_qqq1_goal;
 val _ = p_qqq1_test ();
+
+
+datatype GoalTree =
+  CLeaf of Goal (* open goal *)
+| CBranch of Goal * Tactic * ((GoalTree ref) list); (*includes closed goals *)
+
+val goal_tree:GoalTree ref = ref (CLeaf p_AtoA_goal);
+
+
+(*case  of
+NONE => NONE
+| SOME q =>
+
+fun fu (ar:((GoalTree ref) option)*((GoalTree ref) option)) : (GoalTree ref) option =
+(case ar of
+(prev, cur) =>
+(
+
+)
+)
+;
+
+foldr fu NONE gtrl*)
+
+fun firstSome (aol :('a option) list): 'a option =
+(case aol of
+  [] => NONE
+| h::t =>
+(case h of
+  NONE => firstSome t
+| SOME a => SOME a
+)
+)
+
+
+
+fun top_goalTree (t:GoalTree ref) : (GoalTree ref) option =
+ case !t of
+   CLeaf g => SOME t
+ | CBranch (g, ta, gtrl) => firstSome (map top_goalTree gtrl)
+;
+
+
+fun get_tactic (gt:GoalTree ref) : Tactic =
+  case !gt of
+    CLeaf g => (raise (excErr "Proof is not ready!"))
+  | CBranch (g, ta, gtrl) =>
+(ta >| (map get_tactic gtrl));
+
+fun get_goal (gt:GoalTree) : Goal =
+(case gt of
+  CLeaf g => g
+| CBranch (g, ta, gtrl) => g
+);
+
+fun get_thm () = prove (get_tactic goal_tree) (get_goal (!goal_tree));
+
+fun ss () =
+  (case (top_goalTree goal_tree) of
+    SOME gt =>
+    (case (!gt) of
+       CLeaf g => (Goal_show g)
+     | _ => (raise (excErr "Anomaly!"))
+    )
+  | NONE => (print_endl "Proof is ready!"; Thm_show (get_thm ()))
+  )
+
+fun set_goal (g:Goal) =
+  (goal_tree:= (CLeaf g);
+  ss());
+
+
+fun ee (ta:Tactic) : unit =
+  case (top_goalTree goal_tree) of
+    NONE => (raise (excErr "No goal to apply!"))
+  | SOME gt =>
+    (case (!gt) of
+       CLeaf g =>
+       (case (ta g) of
+         (goli, va) =>
+         (gt:= (CBranch (g, ta, (map (ref o CLeaf) goli)
+         ));
+         ss())
+       )
+     | _ => (raise (excErr "Anomaly!"))
+    )
+
+
+
+
+(*
+fun prove (t:Tactic) (g:Goal) : Thm = (snd (t g)) [];
+fun ps (t:Tactic) (g:Goal) : unit = (Thm_show (prove t g));
+*)
+
+
+
+
+
+(*   case gtl of
+     [] =>  NONE
+   | h::t => top_goalTree(h)*)
+
+
+(*THENL*)
+
+(* Proof manager *)
+val current_goal : Goal ref = ref p_AtoA_goal;
+
+(*val stack : Goal list = ref [];*)
+
+(*fun e()*)
 
 fun main() = (
   use_color();
@@ -1546,7 +1744,7 @@ fun main() = (
     in
       (print (s^"\n"))
     end*)
-    print "Theorem 1 (for any formula A): "; 
+    print "Theorem 1 (for any formula A): ";
     Thm_show p_AtoA_thm; (* AtoA *)
 (*    show (nan2e [] x (CF A));
     Fm_show (DP_fm x y (CV m));
