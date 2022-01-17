@@ -77,11 +77,22 @@ datatype FuncSymb =
 datatype PredSymb =
   CPS of (Var * (Var list))
 *)
+(* Restrictions *)
+
+
+
 datatype Term =
   CV of Var
+ | Cc  (*just arbitrary constant -- may serve as f(c/x) = f#x = "x is not FV of f"*)
 (*| CFS of (Var * (Term list))*)
 | CTRef of (Name * Term ref)
 and (*!*)
+(*Restr = ((Var * Term) list) * (Var list)
+and*)
+Restr =
+  (*CNotIn of Var
+|*) CSubst of Var * Term
+and
 Fm =
   CIn of (Term * Term)
 | CBot
@@ -93,8 +104,12 @@ Fm =
 | CExis of (Var * Fm)
 | CCF of Var (*closed formulas*) (*deprecated*)
 | CPS of (Var * (Term list)) (*Predicate Symbols for
- formulas with fixed finite amount of variables*)
+ formulas with fixed finite amount of variables*) (*ALSO DEPRECATED!*)
 (*| CAF of Var (* "any formulas" - for formulas with any variables *)*)
+| CRF of Var * (Restr list)
+(*Var *
+  (Var * Term) list * Var list  (*Restrictions*)
+*)
 | CFRef of (Name * Fm ref)
 
 val Bot = CBot;
@@ -108,7 +123,10 @@ fun Exis v t = CExis (v, t)
 val CF = CCF
 fun PS s1 s2 = CPS (s1, s2)
 (*val AF = CAF *)
+(*fun RF v l1 l2 = CRF (v,l1,l2)*)
+fun RF v l = CRF (v,l)
 fun FRef n r = CFRef (n, r)
+
 
 fun AU s1 s2 = CAU (s1, s2)
 
@@ -234,6 +252,9 @@ print "\027[0;33;42mI am a Banana.\027[0m\n";
 print '\\u2200';
 *)
 (** common functions **)
+val fst = (fn (x,_)=>x)
+val snd = (fn (_,y)=>y)
+
 (* ANSI-UTF function *)
 val USE_UTF=ref false
 
@@ -280,12 +301,19 @@ val tP = CV P
 
 
 (** ansi pretty printer **)
-fun Term_app (x:Term) =
+fun Term_app (x:Term) : string =
   case x of
     CV v => (Var_toString v)
+  | Cc => ("Cc") (*! don't make variables named "Cc"*)
   | CTRef (n,r) => (AU_GetName() n)
 
-fun Fm_app (x:Fm) =
+fun Restr_app (x:Restr) : string =
+  case x of
+    (*CNotIn v => "#"^(Var_toString v)
+  |*) CSubst (v,t) => "("^(Term_app t)^"/"^(Var_toString v)^")"
+;
+
+fun Fm_app (x:Fm) : string =
   case x of
     CIn (t1,t2) => paren((Term_app t1)^" in "^(Term_app t2))
   | CBot => "Bot"
@@ -298,6 +326,15 @@ fun Fm_app (x:Fm) =
   | CCF v => (Var_toString v)
   | CPS (v, l) => (Var_toString v)^
   (case l of [] => "" | _ => "("^(String.concatWith "," (map Term_app l))^")")
+  | CRF (v,l) =>(Var_toString v)^(String.concat (map Restr_app l))
+(*  | CRF (v,l1,l2) =>
+  (Var_toString v)^"("^
+  (String.concatWith "," (map (Term_app o snd) l1))
+  ^"/"^
+  (String.concatWith "," (map (Term_app o CV o fst) l1))
+  ^";"^
+  (String.concatWith "," (map (Term_app o CV) l2))
+  ^")"  *)
   (*| CAF v => (Var_toString v)*)
   | CFRef (n,r) => (AnsiName n)
 ;
@@ -367,7 +404,14 @@ val sDerives = "\226\138\162 "
 fun Term_upp (x:Term) =
   case x of
     CV v => (SetVar_toString v)
+  | Cc => ("c") (* white letter means constant *)
   | CTRef (n,r) => (AU_GetName() n)
+
+fun Restr_upp (x:Restr) : string =
+  case x of
+    (*CNotIn v => "#"^(SetVar_toString v)
+  |*) CSubst (v,t) => "("^(Term_upp t)^"/"^(SetVar_toString v)^")"
+;
 
 fun Fm_upp_hlp (x:Fm) (flag:bool)=
   case x of
@@ -383,6 +427,14 @@ fun Fm_upp_hlp (x:Fm) (flag:bool)=
   | CPS (v, l) => (FmVar_toString v)^
   (case l of [] => "" | _ => "("^(String.concatWith "," (map Term_upp l))^")")
   (*| CAF v => (FmVar_toString v)*)
+  | CRF (v,l) =>(FmVar_toString v)^(String.concat (map Restr_upp l))
+(*  | CRF (v,l1,l2) => (Var_toString v)^"("^
+  (String.concatWith "," (map (Term_upp o snd) l1))
+  ^"/"^
+  (String.concatWith "," (map (Term_upp o CV o fst) l1))
+  ^";"^
+  (String.concatWith "," (map (Term_upp o CV) l2))
+  ^")"*)
   | CFRef (n,r) => (UtfName n)
 ;
 
@@ -472,6 +524,12 @@ fun Fm_showDef (f:Fm) =
   | _ => "ERROR: Not a definition."))
 
 (**** Parafernalia ****)
+val conj_list : bool list -> bool =
+ foldr (fn (x,y) => x andalso y) true
+
+val disj_list : bool list -> bool =
+ foldr (fn (x,y) => x orelse y) false
+
 fun Var_eq (v1:Var) (v2:Var) = (v1=v2)
 fun Term_eq (t1:Term) (t2:Term) = (t1=t2)
 fun Fm_eq (F1:Fm) (F2:Fm) : bool = (F1 = F2)
@@ -479,13 +537,29 @@ fun Fm_eq (F1:Fm) (F2:Fm) : bool = (F1 = F2)
 fun Term_isFree (x:Var)(t:Term): bool =
   case t of
     CV v => (Var_eq x v)
+  | Cc => false
   | CTRef (n, r) => (Term_isFree x (!r))
 
-val conj_list : bool list -> bool =
- foldr (fn (x,y) => x andalso y) true
+(*fun R_isFree (x:Var)(r:Restr) : bool =
+case r of
+  CNotIn v => false
+| CSubst (v,t) => *)
 
-val disj_list : bool list -> bool =
- foldr (fn (x,y) => x orelse y) false
+fun RL_isFree (x:Var)(rl:Restr list):bool =
+case rl of
+  [] => true
+(*| (CNotIn v)::ta => *)
+| (CSubst (v,t))::ta => (
+let
+  val A = not (Var_eq x v)
+  val B = Term_isFree x t
+in
+  (if (A andalso B) then (RL_isFree v ta) else false)
+  orelse
+  (if (A orelse  B) then (RL_isFree x ta) else false)
+end)
+
+(*(fn x => if x>0 then (x-1))*)
 
 fun Fm_isFree (x:Var)(A:Fm): bool =
   case A of
@@ -500,6 +574,19 @@ fun Fm_isFree (x:Var)(A:Fm): bool =
   | CCF f => false
   | CPS (v, l) => disj_list (map (Term_isFree x) l)
   (*| CAF v => true*)
+  | CRF (v,l) => RL_isFree x l
+
+(*  | CRF (v,l1,l2) =>
+    (disj_list (map ((Term_isFree x) o snd) l1))
+  andalso (not(disj_list (map (Var_eq x) l2))) (* this check will be unnecessary *)
+*)
+(*  (Var_toString v)^"("^
+  (String.concatWith "," (map (Term_upp o snd) l1))
+  ^"/"^
+  (String.concatWith "," (map (Term_upp o CV o fst) l1))
+  ^";"^
+  (String.concatWith "," (map (Term_upp o CV) l2))
+  ^")"*)
   | CFRef (n,r) => (Fm_isFree x (!r))
 ;
 
@@ -509,6 +596,7 @@ fun merge_contexts (l1:Ctx) (l2:Ctx) : Ctx * bool =
 fun Term_subst (t:Term) (x:Var) (A:Term) : Term =
   case A of
     CV v => if (Var_eq v x) then t else (CV v)
+  | Cc => Cc
   | CTRef (n, r) =>
     (let
       val st = (!r)
@@ -560,6 +648,16 @@ fun Fm_subst (t:Term) (x:Var) (A:Fm) : Fm option =
   | CCF f => SOME (CF f)
   | CPS (v, l) => SOME (PS v (map (Term_subst t x) l))
  (* | CAF v => CAF v ???*)
+  | CRF (v, l) => SOME (
+CRF (v, (CSubst (x,t))::l)  (* simplest variant. ToDo: add checks of substs*)
+)
+(*  | CRF (v, l1, l2) =>
+  (if disj_list (map (Var_eq x) l2) then CRF (v, l1, l2) else
+RF v (
+
+) (
+
+) )*)
   | CFRef (n,r) =>
     (let
       val sf = (!r)
@@ -890,8 +988,6 @@ type Validation   = Thm list -> Thm
 type Tactic       = Goal -> Goal list * Validation
 *)
 (* e : Tactic -> Proof *)
-val fst = (fn (x,_)=>x)
-val snd = (fn (_,y)=>y)
 
 fun err_tac_result (s:string) : Goal list * Validation =
   ([], fn x => ERROR s)
