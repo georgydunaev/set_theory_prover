@@ -106,21 +106,21 @@ Fm =
 | CPS of (Var * (Term list)) (*Predicate Symbols for
  formulas with fixed finite amount of variables*) (*ALSO DEPRECATED!*)
 (*| CAF of Var (* "any formulas" - for formulas with any variables *)*)
-| CRF of Var * (Restr list)
+| CRF of Var * (Restr list) (* restricted by substitutions formulas *)
 (*Var *
   (Var * Term) list * Var list  (*Restrictions*)
 *)
 | CFRef of (Name * Fm ref)
 
 val Bot = CBot;
-val Neg = CNeg;
+fun Neg f = CNeg f;
 fun In t1 t2 = CIn (t1, t2)
 fun Impl t1 t2 = CImpl (t1, t2)
 fun And t1 t2 = CAnd (t1, t2)
 fun Or t1 t2 = COr (t1, t2)
 fun Fora v t = CFora (v, t)
 fun Exis v t = CExis (v, t)
-val CF = CCF
+fun CF v = CCF v
 fun PS s1 s2 = CPS (s1, s2)
 (*val AF = CAF *)
 (*fun RF v l1 l2 = CRF (v,l1,l2)*)
@@ -292,12 +292,15 @@ val m = var "m"
 val A = var "A"
 val B = var "B"
 val C = var "C"
+val D = var "D"
 val P = var "P"
-val AA = (CF A)
-val BB = (CF B)
-val CC = (CF C)
 
-val tP = CV P
+val AA : Fm = (RF A [])
+val BB : Fm = (RF B [])
+val CC : Fm = (RF C [])
+val DD : Fm = (RF D [])
+
+val tP : Term = CV P
 
 
 (** ansi pretty printer **)
@@ -611,46 +614,53 @@ fun Term_subst (t:Term) (x:Var) (A:Term) : Term =
         ,ref nt)
     end);
 
-fun Fm_subst (t:Term) (x:Var) (A:Fm) : Fm option =
+fun Fm_subst_hlp (t:Term) (x:Var) (A:Fm) : Fm option =
   case A of
     CIn (t1,t2) => SOME (In (Term_subst t x t1) (Term_subst t x t2))
   | CBot => SOME Bot
   | CNeg f =>
-    (case (Fm_subst t x f) of
+    (case (Fm_subst_hlp t x f) of
       SOME g => SOME (Neg g)
     | _ => NONE)
   | CImpl (f1, f2) =>
-    (case ((Fm_subst t x f1), (Fm_subst t x f2)) of
+    (case ((Fm_subst_hlp t x f1), (Fm_subst_hlp t x f2)) of
       (SOME g1,SOME g2) => SOME (Impl g1 g2)
     | _ => NONE)
   | CAnd (f1, f2) =>
-    (case ((Fm_subst t x f1), (Fm_subst t x f2)) of
+    (case ((Fm_subst_hlp t x f1), (Fm_subst_hlp t x f2)) of
       (SOME g1,SOME g2) => SOME (And g1 g2)
     | _ => NONE)
   | COr (f1, f2) =>
-    (case ((Fm_subst t x f1), (Fm_subst t x f2)) of
+    (case ((Fm_subst_hlp t x f1), (Fm_subst_hlp t x f2)) of
       (SOME g1,SOME g2) => SOME (Or g1 g2)
     | _ => NONE)
   | CFora (v, f) =>
     (if (Var_eq x v) then
       SOME (Fora v f)
     else
-      case (Fm_subst t x f) of
+      (if Term_isFree v t then NONE else
+      case (Fm_subst_hlp t x f) of
         SOME g => SOME (Fora v g)
-      | _ => NONE)
+      | _ => NONE
+      )
+    )
   | CExis (v, f) =>
     (if (Var_eq x v) then
       SOME (Exis v f)
     else
-      case (Fm_subst t x f) of
+      (if Term_isFree v t then NONE else
+      case (Fm_subst_hlp t x f) of
         SOME g => SOME (Exis v g)
-      | _ => NONE)
+      | _ => NONE
+      )
+    )
   | CCF f => SOME (CF f)
   | CPS (v, l) => SOME (PS v (map (Term_subst t x) l))
  (* | CAF v => CAF v ???*)
   | CRF (v, l) => SOME (
 CRF (v, (CSubst (x,t))::l)  (* simplest variant. ToDo: add checks of substs*)
 )
+
 (*  | CRF (v, l1, l2) =>
   (if disj_list (map (Var_eq x) l2) then CRF (v, l1, l2) else
 RF v (
@@ -661,13 +671,16 @@ RF v (
   | CFRef (n,r) =>
     (let
       val sf = (!r)
-      val nfo = Fm_subst t x sf
+      val nfo = Fm_subst_hlp t x sf
     in
       case nfo of
         SOME nf => SOME (if nf=sf then CFRef (n,r) else CFRef (n,ref nf))
       | _ => NONE
     end)
 ;
+
+fun Fm_subst (t:Term) (x:Var) (A:Fm) : Fm option =
+  if (Term_eq t (CV x)) then SOME A else Fm_subst_hlp t x A
 
 (**** AXIOMS & BASIC DEFINITIONS ****)
 
@@ -1121,6 +1134,9 @@ fun ForaR_tac (y:Var)(g:Goal) : Goal list * Validation = (
     (Ant, Kon) => (
     case Kon of
       CFora (x,A) => (
+  if (disj_list (map (Fm_isFree y) ((Fora x A)(*is it necessary?*)::Ant))) then
+    raise (excTac "ForaR_tac: a free variable chosen.")
+  else
       case (Fm_subst (CV y) x A) of
         NONE => (raise (excTac "ForaR_tac: such substitution is not possible!"))
       | SOME Atx => ([(Ant, Atx)], (ForaR_tac_val A y x))
@@ -1168,9 +1184,8 @@ fun ExisL_tac (y:Var)(g:Goal) : Goal list * Validation = (
     NONE => raise WIP
   | SOME (x,A) =>
 (
-
   if (disj_list (map (Fm_isFree y) ((Exis x A)::Ant))) then
-    raise (excTac "ExisL: a free variable chosen.")
+    raise (excTac "ExisL_tac: a free variable chosen.")
   else
       case (Fm_subst (CV y) x A) of
         NONE => (raise (excTac "ExisL_tac: such substitution is not possible!"))
@@ -1481,7 +1496,7 @@ fun MP (l:Ctx)(A:Thm)(AtoB:Thm) : Thm =
 fun Term_eq (t1:Term)(t2:Term) =
   case (t1, t2) of
     (_, _) => false
-
+comment
 fun Fm_eq (f1:Fm)(f2:Fm) =
   case (f1, f2) of
     (CIn (t1,t2),CIn (t1',t2')) => (Term_eq t1 t1') andalso (Term_eq t1 t1')
@@ -1612,6 +1627,17 @@ val step1 = hd (fst (ImplR_tac drinker_goal)); val _ = Goal_show step1;
 val step2 = hd (fst (ExisL_tac y step1)); val _ = Goal_show step2;
 
 val InXY = In (CV x) (CV y);
+
+val new_shen_goal:Goal = ([], (Exis y (Fora x (AA)))-->(Fora x (Exis y (AA))) );
+fun new_shen_test () : unit = ps (
+ ImplR_tac >>
+ ForaR_tac x >>
+ ExisL_tac y >>
+ ExisR_tac (CV y) >>
+ ForaL_tac (CV x) >>
+ Ident_tac
+) new_shen_goal;
+
 val shen_goal:Goal = ([], (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY))) );
 fun shen_test () : unit = ps (
  ImplR_tac >>
