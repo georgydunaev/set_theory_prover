@@ -5,6 +5,13 @@ rlwrap poly --use 0Checker_simp_ctx.ML
 polyc Checker.ML && (./a.out | xargs echo -e)
 *)
 (*ToDo:
+самое важное:
+оставить только юникод, чтобы быстрее было
+реализовать определения
+остальное убрать 
+F1 & F2 => \exists 
+
+
 1) ( _ /\ _ /\ _ ... _ /\ _ )
 2) ommit outer parethesis
 3) right associativity of --> and \/, /\
@@ -36,7 +43,27 @@ And list of variables, which should not be free in it.
 16) Verified tactics
 17) Prove A|-A B|-B ==> A,B|-(A/\B) using THENL
 *)
+(*
+Why I have to restrict myself with the 1st order logic?
+In order to escape definition of simple typed lambda calculus.
+But types there are cool.
+Exists : ('a -> bool) -> bool.
+Why escape it?
+Afraid of ??? .
+Exists : (set -> bool) -> bool.
+(Forall W, (A -> B -> W) -> W) <-> (A/\B)
+(Forall W, (A -> W) -> (B -> W) -> W) <-> (A\/B)
+->
+(notA)\/B
 
+((A->Bot)->B) <-> (A\/B)
+чтобы точно знать какие типы исполььзуются, не иметь подстановок и т.д.
+
+Тогда придётся вручную добавлять
+
+<-> (A/\B)
+Forall f. f a = 
+*)
 open IO
 open TextIO
 (*open TextStreamIO*)
@@ -109,7 +136,7 @@ Fm =
 | CRF of Var * (Restr list) (* restricted by substitutions formulas *)
 (*Var *
   (Var * Term) list * Var list  (*Restrictions*)
-*)
+*) (* ToDo: get rid of it. *)
 | CFRef of (Name * Fm ref)
 
 val Bot = CBot;
