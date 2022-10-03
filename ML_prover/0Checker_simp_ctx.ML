@@ -149,9 +149,9 @@ Fm =
 | CImpl of (Fm * Fm)
 | CAnd of (Fm * Fm)
 | COr of (Fm * Fm)
-| CFora of (Var * Fm) (* idea: rename to COFora , and
+| COFora of (Var * Fm) (* idea: rename to COFora , and
  define CFora with binding of variables. So it will always be really Free or Bound *)
-| CExis of (Var * Fm)
+| COExis of (Var * Fm)
 | CCF of Var (*closed formulas*) (*deprecated*)
 | CPS of (Var * (Term list)) (*Predicate Symbols for
  formulas with fixed finite amount of variables*) (*ALSO DEPRECATED!*)
@@ -186,11 +186,11 @@ fun Fm_mk_var (octy:Occurence) (w:Var) (f:Fm) : Fm =
     CIn (t1, t2) => In (Term_mk_var octy w t1) (Term_mk_var octy w t2)
   | CBot => Bot
   | CNeg f => Neg f
-  | CImpl (f1,f2) => Impl f1 f2
-  | CAnd (f1,f2) => And f1 f2
-  | COr (f1,f2) => Or f1 f2
-  | CFora (v, f) => if (Var_eq v w) then CFora (v, f) else CFora (v, f) (*todo!*)
-  | CExis (v, f) => if (Var_eq v w) then CExis (v, f) else CExis (v, f)
+  | CImpl (f1,f2) => Impl (Fm_mk_var octy w f1) (Fm_mk_var octy w f2)
+  | CAnd (f1,f2) => And (Fm_mk_var octy w f1) (Fm_mk_var octy w f2)
+  | COr (f1,f2) => Or (Fm_mk_var octy w f1) (Fm_mk_var octy w f2)
+  | COFora (v, f) => if (Var_eq v w) then COFora (v, f) else COFora (v, (Fm_mk_var octy w f))
+  | COExis (v, f) => if (Var_eq v w) then COExis (v, f) else COExis (v, (Fm_mk_var octy w f))
 
   | CCF v => CCF v
   | CPS (v,teli) => CPS (v,teli)
@@ -199,8 +199,9 @@ fun Fm_mk_var (octy:Occurence) (w:Var) (f:Fm) : Fm =
  )
 
 
-fun Fora v t = CFora (v, t)
-fun Exis v t = CExis (v, t)
+fun Fora v t = COFora (v, Fm_mk_var CBound v t)
+fun Exis v t = COExis (v, Fm_mk_var CBound v t)
+
 fun CF v = CCF v
 fun PS s1 s2 = CPS (s1, s2)
 (*val AF = CAF *)
@@ -413,8 +414,8 @@ fun Fm_app (x:Fm) : string =
   | CImpl (f1, f2) => paren((Fm_app f1)^"-->"^(Fm_app f2))
   | CAnd (f1, f2) => paren((Fm_app f1)^"/\\"^(Fm_app f2))
   | COr (f1, f2) => paren((Fm_app f1)^"\\/"^(Fm_app f2))
-  | CFora (v, f) => paren("forall "^(Var_toString v)^", "^(Fm_app f))
-  | CExis (v, f) => paren("exists "^(Var_toString v)^", "^(Fm_app f))
+  | COFora (v, f) => paren("forall "^(Var_toString v)^", "^(Fm_app f))
+  | COExis (v, f) => paren("exists "^(Var_toString v)^", "^(Fm_app f))
   | CCF v => (Var_toString v)
   | CPS (v, l) => (Var_toString v)^
   (case l of [] => "" | _ => "("^(String.concatWith "," (map Term_app l))^")")
@@ -495,7 +496,7 @@ val sDerives = "\226\138\162 "
 
 fun Term_upp (x:Term) =
   case x of
-    CVO (v,oc) => (SetVar_toString v)
+    CVO (v,oc) => (SetVar_toString v)^(case oc of CFree => "" | CBound => "$")
   | Cc => ("c") (* white letter means constant *)
   | CTRef (n,r) => (AU_GetName() n)
 
@@ -513,8 +514,8 @@ fun Fm_upp_hlp (x:Fm) (flag:bool)=
   | CImpl (f1, f2) => parenf ((Fm_upp_hlp f1 true)^sImpl^(Fm_upp_hlp f2 true)) flag
   | CAnd (f1, f2) => parenf ((Fm_upp_hlp f1 true)^sAnd^(Fm_upp_hlp f2 true)) flag
   | COr (f1, f2) => parenf ((Fm_upp_hlp f1 true)^sOr^(Fm_upp_hlp f2 true)) flag
-  | CFora (v, f) => sForall^" "^(SetVar_toString v)^" "^(Fm_upp_hlp f true)
-  | CExis (v, f) => sExists^" "^(SetVar_toString v)^" "^(Fm_upp_hlp f true)
+  | COFora (v, f) => sForall^" "^(SetVar_toString v)^" "^(Fm_upp_hlp f true)
+  | COExis (v, f) => sExists^" "^(SetVar_toString v)^" "^(Fm_upp_hlp f true)
   | CCF v => (FmVar_toString v)
   | CPS (v, l) => (FmVar_toString v)^
   (case l of [] => "" | _ => "("^(String.concatWith "," (map Term_upp l))^")")
@@ -660,8 +661,8 @@ fun Fm_isFree (x:Var)(A:Fm): bool =
   | CImpl (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | CAnd (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | COr (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
-  | CFora (v, f) => (if (Var_eq x v) then false else (Fm_isFree x f)) (*not .. andalso *)
-  | CExis (v, f) => (if (Var_eq x v) then false else (Fm_isFree x f))
+  | COFora (v, f) => (if (Var_eq x v) then false else (Fm_isFree x f)) (*not .. andalso *)
+  | COExis (v, f) => (if (Var_eq x v) then false else (Fm_isFree x f))
   | CCF f => false
   | CPS (v, l) => disj_list (map (Term_isFree x) l)
   (*| CAF v => true*)
@@ -728,7 +729,7 @@ fun Fm_subst_hlp (t:Term) (x:Var) (A:Fm) : Fm option =
     (case ((Fm_subst_hlp t x f1), (Fm_subst_hlp t x f2)) of
       (SOME g1,SOME g2) => SOME (Or g1 g2)
     | _ => NONE)
-  | CFora (v, f) =>
+  | COFora (v, f) =>
     (if (Var_eq x v) then
       SOME (Fora v f)
     else
@@ -738,7 +739,7 @@ fun Fm_subst_hlp (t:Term) (x:Var) (A:Fm) : Fm option =
       | _ => NONE
       )
     )
-  | CExis (v, f) =>
+  | COExis (v, f) =>
     (if (Var_eq x v) then
       SOME (Exis v f)
     else
@@ -1342,7 +1343,7 @@ fun ForaR_tac (y:Var)(g:Goal) : Goal list * Validation = (
   case g of
     (Ant, Kon) => (
     case Kon of
-      CFora (x,A) => (
+      COFora (x,A) => (
   if (disj_list (map (Fm_isFree y) ((Fora x A)(*is it necessary?*)::Ant))) then
     raise (excTac "ForaR_tac: a free variable chosen.")
   else
@@ -1374,7 +1375,7 @@ fun ExisL (d:Thm) (A:Fm) (y:Var) (x:Var) : Thm =
 fun findFirstExis (c:Ctx) : (Var * Fm) option =
   case c of
     [] => NONE
-  | (CExis Y)::t => SOME Y
+  | (COExis Y)::t => SOME Y
   | F::t =>
      (findFirstExis t);
 
@@ -1407,7 +1408,7 @@ fun ExisL_tac (y:Var)(g:Goal) : Goal list * Validation = (
 fun findFirstFora (c:Ctx) : (Var * Fm) option =
   case c of
     [] => NONE
-  | (CFora Y)::t => SOME Y
+  | (COFora Y)::t => SOME Y
   | F::t =>
      (findFirstFora t);
 
@@ -1446,7 +1447,7 @@ fun ExisR_tac (t:Term)(g:Goal) : Goal list * Validation = (
   case g of
     (Ant, Kon) => (
     case Kon of
-      CExis (x,A) => (
+      COExis (x,A) => (
       case (Fm_subst t x A) of
         NONE => (raise (excTac "ForaR_tac: such substitution is not possible!"))
       | SOME Atx => ([(Ant, Atx)], (ExisR_tac_val A t x))
@@ -1836,7 +1837,6 @@ val step1 = hd (fst (ImplR_tac drinker_goal)); val _ = Goal_show step1;
 val step2 = hd (fst (ExisL_tac y step1)); val _ = Goal_show step2;
 
 val InXY = In (CV x) (CV y);
-
 val new_shen_goal:Goal = ([], (Exis y (Fora x (AA)))-->(Fora x (Exis y (AA))) );
 fun new_shen_test () : unit = ps (
  ImplR_tac >>
@@ -1846,6 +1846,7 @@ fun new_shen_test () : unit = ps (
  ForaL_tac (CV x) >>
  Ident_tac
 ) new_shen_goal;
+print "??? start\n";
 
 val shen_goal:Goal = ([], (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY))) );
 fun shen_test () : unit = ps (
@@ -1857,7 +1858,7 @@ fun shen_test () : unit = ps (
  Ident_tac
 ) shen_goal;
 val _ = shen_test ();
-
+print "??? end\n";
 val step1 = hd (fst (
 (ImplR_tac >>
  ForaR_tac a >>
