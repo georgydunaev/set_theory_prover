@@ -1,7 +1,8 @@
-(*
+(* Use first:
+polyc 0Checker_simp_ctx.ML && ./a.out
+
 polyc Checker.ML & ./a.out
 rlwrap poly --use 0Checker_simp_ctx.ML
-
 polyc Checker.ML && (./a.out | xargs echo -e)
 *)
 (*ToDo:
@@ -125,11 +126,12 @@ datatype PredSymb =
   CPS of (Var * (Var list))
 *)
 (* Restrictions *)
-
+datatype Occurence =
+ CFree | CBound
 
 
 datatype Term =
-  CV of Var
+  CVO of (Var * Occurence)
  | Cc  (*just arbitrary constant -- may serve as f(c/x) = f#x = "x is not FV of f"*)
 (*| CFS of (Var * (Term list))*)
 | CTRef of (Name * Term ref)
@@ -147,8 +149,9 @@ Fm =
 | CImpl of (Fm * Fm)
 | CAnd of (Fm * Fm)
 | COr of (Fm * Fm)
-| CFora of (BVar * Fm)
-| CExis of (BVar * Fm)
+| CFora of (Var * Fm) (* idea: rename to COFora , and
+ define CFora with binding of variables. So it will always be really Free or Bound *)
+| CExis of (Var * Fm)
 | CCF of Var (*closed formulas*) (*deprecated*)
 | CPS of (Var * (Term list)) (*Predicate Symbols for
  formulas with fixed finite amount of variables*) (*ALSO DEPRECATED!*)
@@ -158,6 +161,8 @@ Fm =
   (Var * Term) list * Var list  (*Restrictions*)
 *) (* ToDo: get rid of it. *)
 | CFRef of (Name * Fm ref)
+
+fun CV v = CVO (v,CFree);
 
 val Bot = CBot;
 fun Neg f = CNeg f;
@@ -325,6 +330,10 @@ fun parenf s flag = if flag then paren s else s
 fun Var_toString (v:Var) : string =
   case v of
   var s => s
+  
+(*fun Var_toOccurence (v:Var) : Occurence =
+  case v of
+  var (s,oc) => occ  BAD*)
 
 (** Default variables **)
 val a = var "a"
@@ -357,7 +366,7 @@ val tP : Term = CV P
 (** ansi pretty printer **)
 fun Term_app (x:Term) : string =
   case x of
-    CV v => (Var_toString v)
+    CVO (v,oc) => (Var_toString v)
   | Cc => ("Cc") (*! don't make variables named "Cc"*)
   | CTRef (n,r) => (AU_GetName() n)
 
@@ -457,7 +466,7 @@ val sDerives = "\226\138\162 "
 
 fun Term_upp (x:Term) =
   case x of
-    CV v => (SetVar_toString v)
+    CVO (v,oc) => (SetVar_toString v)
   | Cc => ("c") (* white letter means constant *)
   | CTRef (n,r) => (AU_GetName() n)
 
@@ -590,7 +599,9 @@ fun Fm_eq (F1:Fm) (F2:Fm) : bool = (F1 = F2)
 
 fun Term_isFree (x:Var)(t:Term): bool =
   case t of
-    CV v => (Var_eq x v)
+    CVO (v,oc) => (case oc of
+                    CFree => (Var_eq x v)
+                  | CBound => false)
   | Cc => false
   | CTRef (n, r) => (Term_isFree x (!r))
 
@@ -647,9 +658,15 @@ fun Fm_isFree (x:Var)(A:Fm): bool =
 fun merge_contexts (l1:Ctx) (l2:Ctx) : Ctx * bool =
   if (l1 = l2) then (l1, true) else ([], false)
 
+
+(*    if (Var_eq v x) then t else (CV v)*)
 fun Term_subst (t:Term) (x:Var) (A:Term) : Term =
   case A of
-    CV v => if (Var_eq v x) then t else (CV v)
+    CVO (v,oc) =>
+    (case (oc, (Var_eq v x)) of 
+       (CFree, true) => t
+     | _ =>(CVO (v,oc)) 
+    )
   | Cc => Cc
   | CTRef (n, r) =>
     (let
@@ -730,6 +747,8 @@ RF v (
     end)
 ;
 
+(* маленькая оптимизация: излишняя!
+если переменная меняется на себя(только терм), то не надо ничего делать.*)
 fun Fm_subst (t:Term) (x:Var) (A:Fm) : Fm option =
   if (Term_eq t (CV x)) then SOME A else Fm_subst_hlp t x A
 
@@ -848,10 +867,21 @@ C(x, x)  -- это по сути C(x/y, x/z), краткая запись.
 Или в дальнейшем добавить метку в тип Var "не для подстановки".
 Далее определить функцию, которая в терме определяет
  для всех переменных выставляет либо убирает эту метку.
+Причём неважнопо какой переменной был/не был квантор, можно заменять всё не разбирая.
 Пример: t[u1/x1, u2/x2]
 Сначала запретили постановку в терме u1, подставили вместо x1.
 запретили постановку в терме u2, подставили вместо x2.
 В полученном терме разрешили подстановку.
+
+Добавление метки "не для подстановки" потребует 
+осознать как изменить Var_eq. А также код подстановки.
+Фактически, связывание переменной квантором -- одно и то же, что выставление
+"не для подстановки" для всех вхождений данной переменной в терме.
+Но это не улучшит процедуру подстановки, т.к. она не идёт дальше квантора с соответствующей переменной.
+
+Идея: вставлять метку не в переменную, а в конструктор терма, который назвать Occurence.
+(типа свободное или связанное вхождение)
+
 ""
 *)
 
@@ -1021,7 +1051,7 @@ fun ForaR (d:Thm) (A:Fm) (y:Var) (x:Var) : Thm =
   (if (Fm_isFree y (Fora x A)) orelse (disj_list (map (Fm_isFree y) l)) then
     ERROR ("ForaR: a free variable chosen.")
   else
-    (case Fm_subst (CV y) x A of
+    (case Fm_subst (CV y) x A of  (* по сути проверка, что все вхождения х свободны от y *)
       NONE => ERROR eTermSubst (*eVarSubst*)
     | SOME Atx =>
       (PROVED l (if (Fm_eq f Atx) then (Fora x A) else f) (ForaR_prf p A y x))
