@@ -134,7 +134,7 @@ datatype Term =
   CVO of (Var * Occurence)
  | Cc  (*just arbitrary constant -- may serve as f(c/x) = f#x = "x is not FV of f"*)
 (*| CFS of (Var * (Term list))*)
-| CTRef of (Name * Term ref)
+| CTRef of (Name * Term ref)  (* deprecated: delete it! *)
 and (*!*)
 (*Restr = ((Var * Term) list) * (Var list)
 and*)
@@ -162,14 +162,43 @@ Fm =
 *) (* ToDo: get rid of it. *)
 | CFRef of (Name * Fm ref)
 
+fun Var_eq (v1:Var) (v2:Var) : bool = (v1=v2)
+fun Term_eq (t1:Term) (t2:Term) : bool = (t1=t2)
+fun Fm_eq (F1:Fm) (F2:Fm) : bool = (F1 = F2)
+
 fun CV v = CVO (v,CFree);
 
+fun Term_mk_var (octy:Occurence) (w:Var) (t:Term) : Term =
+ (case t of
+    CVO (v,oc) => if (Var_eq w v) then CVO (w,octy) else CVO (v,oc)
+  | Cc => Cc
+  | CTRef (p1,p2) => CTRef (p1,p2)
+ )
 val Bot = CBot;
 fun Neg f = CNeg f;
 fun In t1 t2 = CIn (t1, t2)
 fun Impl t1 t2 = CImpl (t1, t2)
 fun And t1 t2 = CAnd (t1, t2)
 fun Or t1 t2 = COr (t1, t2)
+
+fun Fm_mk_var (octy:Occurence) (w:Var) (f:Fm) : Fm =
+ (case f of
+    CIn (t1, t2) => In (Term_mk_var octy w t1) (Term_mk_var octy w t2)
+  | CBot => Bot
+  | CNeg f => Neg f
+  | CImpl (f1,f2) => Impl f1 f2
+  | CAnd (f1,f2) => And f1 f2
+  | COr (f1,f2) => Or f1 f2
+  | CFora (v, f) => if (Var_eq v w) then CFora (v, f) else CFora (v, f) (*todo!*)
+  | CExis (v, f) => if (Var_eq v w) then CExis (v, f) else CExis (v, f)
+
+  | CCF v => CCF v
+  | CPS (v,teli) => CPS (v,teli)
+  | CRF (v,reli) => CRF (v,reli)
+  | CFRef (na,fre) => CFRef (na,fre)
+ )
+
+
 fun Fora v t = CFora (v, t)
 fun Exis v t = CExis (v, t)
 fun CF v = CCF v
@@ -593,9 +622,6 @@ val conj_list : bool list -> bool =
 val disj_list : bool list -> bool =
  foldr (fn (x,y) => x orelse y) false
 
-fun Var_eq (v1:Var) (v2:Var) = (v1=v2)
-fun Term_eq (t1:Term) (t2:Term) = (t1=t2)
-fun Fm_eq (F1:Fm) (F2:Fm) : bool = (F1 = F2)
 
 fun Term_isFree (x:Var)(t:Term): bool =
   case t of
