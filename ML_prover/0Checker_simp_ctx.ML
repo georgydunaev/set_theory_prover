@@ -77,6 +77,7 @@ exception excTac of string
 
 (** Error strings **)
 val eTermSubst = "Variables in the term are bounded by a quantifier."
+val eFmNotFound = "Formula not found in ctx."
 (** Datatypes **)
 (*
 type Var = string
@@ -800,6 +801,21 @@ fun replaceFirst (A:Fm)(B:Fm)(c:Ctx) : Ctx =
   | F::t =>
      (if (Fm_eq A F) then (B::t) else (F::(replaceFirst A B t)))
 
+(*new fucntion:*)
+fun replaceOne (A:Fm)(B:Fm)(c:Ctx) : Ctx option =
+  case c of
+    [] => NONE
+  | F::t =>
+    (
+      if (Fm_eq A F) then
+        SOME (B::t)
+      else
+        (
+        case (replaceOne A B t) of
+          NONE => NONE
+        | SOME res => SOME (F::res)
+        )
+    )
 (*** Direct rules: ***)
 
 
@@ -1060,6 +1076,9 @@ fun NegR (T:Thm): Thm =
   | _ => ERROR "NegR: not a contradiction!"
   )));
 
+(* todo: make these 4 rules process the boundness *)
+(* also error: ForaL using replaceFirst doesn't give an error if there is no
+such quantified formula in the context. replaceFirst needs an option monad. *)
 (** Forall Left **)
 fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
   case d of
@@ -1068,7 +1087,12 @@ fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
     (case Fm_subst t x A of
       NONE => ERROR eTermSubst
     | SOME Atx =>
-      (PROVED (replaceFirst Atx (Fora x A) l) f (ForaL_prf p A t x))
+      (
+        case (replaceOne Atx (Fora x A) l) of
+          NONE => ERROR eFmNotFound
+        | SOME res =>
+          (PROVED res f (ForaL_prf p A t x))
+      )
     );
 
 (** Exists Right **)
@@ -1106,13 +1130,17 @@ fun ExisL (d:Thm) (A:Fm) (y:Var) (x:Var) : Thm =
       (case Fm_subst (CV y) x A of
       NONE => ERROR eTermSubst (*eVarSubst*)
     | SOME Atx =>
-(let val newctx = (replaceFirst Atx (Exis x A) l) in
+(*(let val newctx = (replaceFirst Atx (Exis x A) l) in*)
+      (
+        case (replaceOne Atx (Exis x A) l) of
+          NONE => ERROR eFmNotFound
+        | SOME newctx =>
   (if (Fm_isFree y (Exis x A)) orelse (disj_list (map (Fm_isFree y) newctx)) then
     ERROR ("ExisL: a free variable chosen.")
   else
       (PROVED newctx f (ExisL_prf p A y x))
     )
-end)
+(*end*))
 );
 (**********
 (** WSelect **)
@@ -1412,7 +1440,13 @@ fun ExisL_tac (y:Var)(g:Goal) : Goal list * Validation = (
   else
       case (Fm_subst (CV y) x A) of
         NONE => (raise (excTac "ExisL_tac: such substitution is not possible!"))
-      | SOME Atx => ([((replaceFirst (Exis x A) Atx Ant), Kon)], (ExisL_tac_val A y x))
+      | SOME Atx =>
+      (
+        case (replaceOne (Exis x A) Atx Ant) of
+          NONE => raise WIP (*ERROR eFmNotFound*) (*this will never be raised*)
+        | SOME newctx =>
+      ([(newctx, Kon)], (ExisL_tac_val A y x))
+      )
 )
   )
 );
