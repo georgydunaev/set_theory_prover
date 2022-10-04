@@ -139,7 +139,7 @@ datatype Term =
 and (*!*)
 (*Restr = ((Var * Term) list) * (Var list)
 and*)
-Restr =
+Restr = (*todo rename to TSubst*)
   (*CNotIn of Var
 |*) CSubst of Var * Term
 and
@@ -154,7 +154,7 @@ Fm =
  define CFora with binding of variables. So it will always be really Free or Bound *)
 | COExis of (Var * Fm)
 | CCF of Var (*closed formulas*) (*deprecated*)
-| CPS of (Var * (Term list)) (*Predicate Symbols for
+| CPS of (Var * (Restr list)) (*Predicate Symbols for
  formulas with fixed finite amount of variables*) (*ALSO DEPRECATED!*)
 (*| CAF of Var (* "any formulas" - for formulas with any variables *)*)
 | CRF of Var * (Restr list) (* restricted by substitutions formulas *)
@@ -168,6 +168,8 @@ fun Term_eq (t1:Term) (t2:Term) : bool = (t1=t2)
 fun Fm_eq (F1:Fm) (F2:Fm) : bool = (F1 = F2)
 
 fun CV v = CVO (v,CFree);
+
+fun Restr_toTerm r = case r of CSubst (v,t) => t;
 
 fun Term_mk_var (octy:Occurence) (w:Var) (t:Term) : Term =
  (case t of
@@ -419,7 +421,7 @@ fun Fm_app (x:Fm) : string =
   | COExis (v, f) => paren("exists "^(Var_toString v)^", "^(Fm_app f))
   | CCF v => (Var_toString v)
   | CPS (v, l) => (Var_toString v)^
-  (case l of [] => "" | _ => "("^(String.concatWith "," (map Term_app l))^")")
+  (case l of [] => "" | _ => "("^(String.concatWith "," (map (Term_app o Restr_toTerm) l))^")")
   | CRF (v,l) =>(Var_toString v)^(String.concat (map Restr_app l))
 (*  | CRF (v,l1,l2) =>
   (Var_toString v)^"("^
@@ -523,7 +525,7 @@ fun Fm_upp_hlp (x:Fm) (flag:bool)=
   | COExis (v, f) => sExists^" "^(SetVarOc_toString (v,CBound))^" "^(Fm_upp_hlp f true)
   | CCF v => (FmVar_toString v)
   | CPS (v, l) => (FmVar_toString v)^
-  (case l of [] => "" | _ => "("^(String.concatWith "," (map Term_upp l))^")")
+  (case l of [] => "" | _ => "("^(String.concatWith "," (map (Term_upp o Restr_toTerm) l))^")")
   (*| CAF v => (FmVar_toString v)*)
   | CRF (v,l) =>(FmVar_toString v)^(String.concat (map Restr_upp l))
 (*  | CRF (v,l1,l2) => (Var_toString v)^"("^
@@ -669,7 +671,7 @@ fun Fm_isFree (x:Var)(A:Fm): bool =
   | COFora (v, f) => (if (Var_eq x v) then false else (Fm_isFree x f)) (*not .. andalso *)
   | COExis (v, f) => (if (Var_eq x v) then false else (Fm_isFree x f))
   | CCF f => false
-  | CPS (v, l) => disj_list (map (Term_isFree x) l)
+  | CPS (v, l) => disj_list (map ((Term_isFree x)o Restr_toTerm) l)
   (*| CAF v => true*)
   | CRF (v,l) => RL_isFree x l
 
@@ -716,6 +718,10 @@ fun Term_subst (t:Term) (x:Var) (A:Term) : Term =
 *)
 ;
 
+fun Restr_subst (t:Term) (x:Var) (r:Restr) : Restr =
+  case r of
+    CSubst (v, u) => CSubst (v, Term_subst t x u)
+
 fun Fm_subst_hlp (t:Term) (x:Var) (A:Fm) : Fm option =
   case A of
     CIn (t1,t2) => SOME (In (Term_subst t x t1) (Term_subst t x t2))
@@ -757,7 +763,7 @@ fun Fm_subst_hlp (t:Term) (x:Var) (A:Fm) : Fm option =
       )
     )
   | CCF f => SOME (CF f)
-  | CPS (v, l) => SOME (PS v (map (Term_subst t x) l))
+  | CPS (v, l) => SOME (PS v (map (Restr_subst t x) l))
  (* | CAF v => CAF v ???*)
   | CRF (v, l) => SOME (
 CRF (v, (CSubst (x,t))::l)  (* simplest variant. ToDo: add checks of substs*)
