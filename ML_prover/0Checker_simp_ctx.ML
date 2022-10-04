@@ -9,9 +9,9 @@ polyc Checker.ML && (./a.out | xargs echo -e)
 самое важное:
 оставить только юникод, чтобы быстрее было
 реализовать определения
-остальное убрать 
+остальное убрать
 подстановки в синтаксис не вводить
-F1 & F2 => \exists 
+F1 & F2 => \exists
 
 
 1) ( _ /\ _ /\ _ ... _ /\ _ )
@@ -64,7 +64,7 @@ Exists : (set -> bool) -> bool.
 Тогда придётся вручную добавлять
 
 <-> (A/\B)
-Forall f. f a = 
+Forall f. f a =
 *)
 open IO
 open TextIO
@@ -185,7 +185,7 @@ fun Fm_mk_var (octy:Occurence) (w:Var) (f:Fm) : Fm =
  (case f of
     CIn (t1, t2) => In (Term_mk_var octy w t1) (Term_mk_var octy w t2)
   | CBot => Bot
-  | CNeg f => Neg f
+  | CNeg f => Neg (Fm_mk_var octy w f)
   | CImpl (f1,f2) => Impl (Fm_mk_var octy w f1) (Fm_mk_var octy w f2)
   | CAnd (f1,f2) => And (Fm_mk_var octy w f1) (Fm_mk_var octy w f2)
   | COr (f1,f2) => Or (Fm_mk_var octy w f1) (Fm_mk_var octy w f2)
@@ -360,7 +360,7 @@ fun parenf s flag = if flag then paren s else s
 fun Var_toString (v:Var) : string =
   case v of
   var s => s
-  
+
 (*fun Var_toOccurence (v:Var) : Occurence =
   case v of
   var (s,oc) => occ  BAD*)
@@ -494,9 +494,13 @@ val sDefEq = "\226\137\148 "
 val sEmptySet = "\226\136\133"
 val sDerives = "\226\138\162 "
 
+val SetVarOc_toString =
+  fn (v, oc) => (SetVar_toString v)^(case oc of CFree => "" | CBound => "$")
+
 fun Term_upp (x:Term) =
   case x of
-    CVO (v,oc) => (SetVar_toString v)^(case oc of CFree => "" | CBound => "$")
+    CVO voc => SetVarOc_toString voc
+(*    CVO (v,oc) => (SetVar_toString v)^(case oc of CFree => "" | CBound => "$")*)
   | Cc => ("c") (* white letter means constant *)
 (*  | CTRef (n,r) => (AU_GetName() n)*)
 
@@ -514,8 +518,8 @@ fun Fm_upp_hlp (x:Fm) (flag:bool)=
   | CImpl (f1, f2) => parenf ((Fm_upp_hlp f1 true)^sImpl^(Fm_upp_hlp f2 true)) flag
   | CAnd (f1, f2) => parenf ((Fm_upp_hlp f1 true)^sAnd^(Fm_upp_hlp f2 true)) flag
   | COr (f1, f2) => parenf ((Fm_upp_hlp f1 true)^sOr^(Fm_upp_hlp f2 true)) flag
-  | COFora (v, f) => sForall^" "^(SetVar_toString v)^" "^(Fm_upp_hlp f true)
-  | COExis (v, f) => sExists^" "^(SetVar_toString v)^" "^(Fm_upp_hlp f true)
+  | COFora (v, f) => sForall^" "^(SetVarOc_toString (v,CBound))^" "^(Fm_upp_hlp f true)
+  | COExis (v, f) => sExists^" "^(SetVarOc_toString (v,CBound))^" "^(Fm_upp_hlp f true)
   | CCF v => (FmVar_toString v)
   | CPS (v, l) => (FmVar_toString v)^
   (case l of [] => "" | _ => "("^(String.concatWith "," (map Term_upp l))^")")
@@ -690,9 +694,9 @@ fun merge_contexts (l1:Ctx) (l2:Ctx) : Ctx * bool =
 fun Term_subst (t:Term) (x:Var) (A:Term) : Term =
   case A of
     CVO (v,oc) =>
-    (case (oc, (Var_eq v x)) of 
+    (case (oc, (Var_eq v x)) of
        (CFree, true) => t
-     | _ =>(CVO (v,oc)) 
+     | _ =>(CVO (v,oc))
     )
   | Cc => Cc
 (*  | CTRef (n, r) =>
@@ -708,7 +712,7 @@ fun Term_subst (t:Term) (x:Var) (A:Term) : Term =
            ( (UtfName n)^"["^(Var_toString x)^"/"^"."^"]")
         ,ref nt)
     end)
-*)    
+*)
 ;
 
 fun Fm_subst_hlp (t:Term) (x:Var) (A:Fm) : Fm option =
@@ -822,7 +826,7 @@ Definition:
 Что же делать? Варианты:
 
 1) тупо и брутально запретить подстановку определение таких термов в такие определения.
-Т.е. по сути нельзя будет использовать эту переменную в том терме, который 
+Т.е. по сути нельзя будет использовать эту переменную в том терме, который
 подставляется вместо A.
 Тогда терм будет озависеть от формулы и переменной, т.е. не нужно
 Опасаюсь того, что тогда надо будет много доказывать эквивалентностей у формул.
@@ -831,8 +835,8 @@ Definition:
 2) Разделить переменные на связанные и несвязанные.
 Хорошо, допустим имплементировал я связанные и несвязанные переменные.
 Тогда можно просто подставлять формулы с несвязанными переменными.
-Тогда надо отделять цветом связанные (красные, значение true, решётка в конце) 
-и несвязанные (зелёные, значение false, доллар в конце). 
+Тогда надо отделять цветом связанные (красные, значение true, решётка в конце)
+и несвязанные (зелёные, значение false, доллар в конце).
 
 Терм может зависеть от формулы и фиксированной переменной.
 Например, {x \in Nat: x**3 < 100}.
@@ -889,7 +893,7 @@ https://en.wikipedia.org/wiki/Extension_by_definitions
 Решение1:  Pr: (Var*Term) list -> Fm
 1) Свободные переменные предикатного символа это объединение свободных переменных термов.
 2)
-3) (\forall x. y\in z)    C(y,z)    
+3) (\forall x. y\in z)    C(y,z)
 C(x, x)  -- это по сути C(x/y, x/z), краткая запись.
 
 Одновременная подстановка? Тогда надо добавять спецсимвол в начало переменной.
@@ -902,7 +906,7 @@ C(x, x)  -- это по сути C(x/y, x/z), краткая запись.
 запретили постановку в терме u2, подставили вместо x2.
 В полученном терме разрешили подстановку.
 
-Добавление метки "не для подстановки" потребует 
+Добавление метки "не для подстановки" потребует
 осознать как изменить Var_eq. А также код подстановки.
 Фактически, связывание переменной квантором -- одно и то же, что выставление
 "не для подстановки" для всех вхождений данной переменной в терме.
@@ -911,7 +915,7 @@ C(x, x)  -- это по сути C(x/y, x/z), краткая запись.
 Идея: вставлять метку не в переменную, а в конструктор терма, который назвать Occurence.
 (типа свободное или связанное вхождение). Done.
 
-Идея: тащить замены переменных списком. И лишь дойдя до переменной прроверять 1 раз
+Идея: тащить замены переменных списком. И лишь дойдя до переменной проверять 1 раз
 на который терм надо заменить переменную.
 Тогда действительно пригождаются связанные кванторами переменные, т.к. неизвестно
 которая из нескольких переменных будет заменена.
@@ -1201,7 +1205,7 @@ fun Reduct_tac (g:Goal) : (Goal list) * Validation =
     h::l => ([(h::h::l, Kon)], Reduct_tac_val)
   | [] => raise (excErr "Reduct_tac: Context is empty!")
   ));
-  
+
 *********)
 
 (*
