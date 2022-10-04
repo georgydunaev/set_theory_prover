@@ -134,7 +134,7 @@ datatype Term =
   CVO of (Var * Occurence)
  | Cc  (*just arbitrary constant -- may serve as f(c/x) = f#x = "x is not FV of f"*)
 (*| CFS of (Var * (Term list))*)
-| CTRef of (Name * Term ref)  (* deprecated: delete it! *)
+(*| CTRef of (Name * Term ref)  (* deprecated: delete it! *)*)
 and (*!*)
 (*Restr = ((Var * Term) list) * (Var list)
 and*)
@@ -172,7 +172,7 @@ fun Term_mk_var (octy:Occurence) (w:Var) (t:Term) : Term =
  (case t of
     CVO (v,oc) => if (Var_eq w v) then CVO (w,octy) else CVO (v,oc)
   | Cc => Cc
-  | CTRef (p1,p2) => CTRef (p1,p2)
+(*  | CTRef (p1,p2) => CTRef (p1,p2)*)
  )
 val Bot = CBot;
 fun Neg f = CNeg f;
@@ -398,7 +398,7 @@ fun Term_app (x:Term) : string =
   case x of
     CVO (v,oc) => (Var_toString v)
   | Cc => ("Cc") (*! don't make variables named "Cc"*)
-  | CTRef (n,r) => (AU_GetName() n)
+(*  | CTRef (n,r) => (AU_GetName() n)*)
 
 fun Restr_app (x:Restr) : string =
   case x of
@@ -498,7 +498,7 @@ fun Term_upp (x:Term) =
   case x of
     CVO (v,oc) => (SetVar_toString v)^(case oc of CFree => "" | CBound => "$")
   | Cc => ("c") (* white letter means constant *)
-  | CTRef (n,r) => (AU_GetName() n)
+(*  | CTRef (n,r) => (AU_GetName() n)*)
 
 fun Restr_upp (x:Restr) : string =
   case x of
@@ -607,8 +607,8 @@ fun Thm_show (te:Thm) = print_endl (!Thm_pp te)
 fun Term_showDef (t:Term) =
   print_endl ("DEFINITION: "^
   (case t of
-   CTRef (n, r) => ((AU_GetName() n)^(AU_DefEq())^((!Term_pp) (!r)))
-  | _ => "ERROR: Not a definition."))
+(*   CTRef (n, r) => ((AU_GetName() n)^(AU_DefEq())^((!Term_pp) (!r)))
+  |*) _ => "ERROR: Not a definition."))
 
 fun Fm_showDef (f:Fm) =
   print_endl ("DEFINITION: "^
@@ -630,7 +630,7 @@ fun Term_isFree (x:Var)(t:Term): bool =
                     CFree => (Var_eq x v)
                   | CBound => false)
   | Cc => false
-  | CTRef (n, r) => (Term_isFree x (!r))
+(*  | CTRef (n, r) => (Term_isFree x (!r))*)
 
 (*fun R_isFree (x:Var)(r:Restr) : bool =
 case r of
@@ -695,7 +695,7 @@ fun Term_subst (t:Term) (x:Var) (A:Term) : Term =
      | _ =>(CVO (v,oc)) 
     )
   | Cc => Cc
-  | CTRef (n, r) =>
+(*  | CTRef (n, r) =>
     (let
       val st = (!r)
       val nt = Term_subst t x st
@@ -707,7 +707,9 @@ fun Term_subst (t:Term) (x:Var) (A:Term) : Term =
         AU ((AnsiName n)^"["^(Var_toString x)^"/"^"."^"]")
            ( (UtfName n)^"["^(Var_toString x)^"/"^"."^"]")
         ,ref nt)
-    end);
+    end)
+*)    
+;
 
 fun Fm_subst_hlp (t:Term) (x:Var) (A:Fm) : Fm option =
   case A of
@@ -907,7 +909,14 @@ C(x, x)  -- это по сути C(x/y, x/z), краткая запись.
 Но это не улучшит процедуру подстановки, т.к. она не идёт дальше квантора с соответствующей переменной.
 
 Идея: вставлять метку не в переменную, а в конструктор терма, который назвать Occurence.
-(типа свободное или связанное вхождение)
+(типа свободное или связанное вхождение). Done.
+
+Идея: тащить замены переменных списком. И лишь дойдя до переменной прроверять 1 раз
+на который терм надо заменить переменную.
+Тогда действительно пригождаются связанные кванторами переменные, т.к. неизвестно
+которая из нескольких переменных будет заменена.
+При этом одинарная замена -- это просто одновременная замена листа из подстановок,
+длинной в 1 элемент.
 
 ""
 *)
