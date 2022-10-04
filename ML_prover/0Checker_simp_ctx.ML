@@ -721,6 +721,7 @@ fun Term_subst (t:Term) (x:Var) (A:Term) : Term =
 fun Restr_subst (t:Term) (x:Var) (r:Restr) : Restr =
   case r of
     CSubst (v, u) => CSubst (v, Term_subst t x u)
+ 
 
 fun Fm_subst_hlp (t:Term) (x:Var) (A:Fm) : Fm option =
   case A of
@@ -792,6 +793,101 @@ RF v (
 fun Fm_subst (t:Term) (x:Var) (A:Fm) : Fm option =
   if (Term_eq t (CV x)) then SOME A else Fm_subst_hlp t x A
 
+(** simultaneous substitution **)
+
+(* не нужно.
+fun Var_restr (h:Restr) (x:Var) : Term =
+  case h of
+    (v,t) => if (Var_eq v x) then t else x
+*)
+
+fun Var_simsubst (rl:Restr list) (x:Var) : Term =
+  case rl of
+    [] => CVO (x, CFree) (* если бы не был CFree, тогда бы не заменяли *)
+  | he::ta =>
+    (
+      case he of
+        CSubst (v,t) =>
+        (
+          if (Var_eq v x) then t else (Var_simsubst ta x)
+        )
+    )
+;
+
+
+fun Term_simsubst (rl:Restr list) (u:Term) : Term =
+  case u of
+    CVO (v,oc) =>
+    (
+      if oc = CFree then
+        (Var_simsubst rl v)
+      else
+        (CVO (v,oc))
+    )
+  | Cc => Cc
+;
+
+fun Restr_isFree (v:Var) (r:Restr) : bool =
+  case r of
+    CSubst (w,t) => Term_isFree v t
+;
+
+fun RestrList_isFree (v:Var) (rl:Restr list) : bool =
+  case rl of
+    [] => true
+  | he::ta => (if (Restr_isFree v he) then (RestrList_isFree v ta) else false)
+;
+
+fun Restr_simsubst (rl:Restr list) (r:Restr) : Restr =
+  case r of
+    CSubst (v, u) => CSubst (v, Term_simsubst rl u)
+
+(* todo: have an accumulator of variables bound by previous quanifiers!
+it will allow much more legal substitutions.
+*)
+fun Fm_simsubst_hlp (rl:Restr list) (A:Fm) : Fm option =
+  case A of
+    CIn (t1,t2) => SOME (In (Term_simsubst rl t1) (Term_simsubst rl t2))
+  | CBot => SOME Bot
+  | CNeg f =>
+    (case (Fm_simsubst_hlp rl f) of
+      SOME g => SOME (Neg g)
+    | _ => NONE)
+  | CImpl (f1, f2) =>
+    (case ((Fm_simsubst_hlp rl f1), (Fm_simsubst_hlp rl f2)) of
+      (SOME g1,SOME g2) => SOME (Impl g1 g2)
+    | _ => NONE)
+  | CAnd (f1, f2) =>
+    (case ((Fm_simsubst_hlp rl f1), (Fm_simsubst_hlp rl f2)) of
+      (SOME g1,SOME g2) => SOME (And g1 g2)
+    | _ => NONE)
+  | COr (f1, f2) =>
+    (case ((Fm_simsubst_hlp rl f1), (Fm_simsubst_hlp rl f2)) of
+      (SOME g1,SOME g2) => SOME (Or g1 g2)
+    | _ => NONE)
+  | COFora (v, f) =>
+      (if RestrList_isFree v rl then NONE else
+      case (Fm_simsubst_hlp rl f) of
+        SOME g => SOME (Fora v g)
+      | _ => NONE
+      )
+  | COExis (v, f) =>
+      (if RestrList_isFree v rl then NONE else
+      case (Fm_simsubst_hlp rl f) of
+        SOME g => SOME (Exis v g)
+      | _ => NONE
+      )
+  | CCF f => SOME (CF f)
+  | CPS (v, l) => SOME (PS v (map (Restr_simsubst rl) l))
+ (* | CAF v => CAF v ???*)
+  | CRF (v, l) => SOME (CRF (v, l)) (*delete it later! *)
+  (*SOME (
+  CRF (v, (CSubst (x,t))::l)  (* simplest variant. ToDo: add checks of substs*)
+  )*)
+
+fun Fm_simsubst (rl:Restr list) (A:Fm) : Fm option =
+  Fm_simsubst_hlp rl A
+  
 (**** AXIOMS & BASIC DEFINITIONS ****)
 
 (**
