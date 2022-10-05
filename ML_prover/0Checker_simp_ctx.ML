@@ -388,6 +388,7 @@ val B = var "B"
 val C = var "C"
 val D = var "D"
 val P = var "P"
+val R = var "R"
 
 val AA : Fm = (RF A [])
 val BB : Fm = (RF B [])
@@ -1235,7 +1236,7 @@ fun NegR (T:Thm): Thm =
 such quantified formula in the context. replaceFirst needs an option monad. *)
 (** Forall Left **)
 fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
-  let val A' = (Fm_mk_var CFree x A) in
+  let val A = (Fm_mk_var CFree x A) in
   case d of
     CERROR s => ERROR s
   | CPROVED ((l,f),p) =>
@@ -1254,7 +1255,7 @@ fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
 
 (** Exists Right **)
 fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
-  let val A' = (Fm_mk_var CFree x A) in
+  let val A = (Fm_mk_var CFree x A) in
   case d of
     CERROR s => ERROR s
   | CPROVED ((l,f),p) =>
@@ -1271,7 +1272,7 @@ fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
 (* y *)
 (* "^(Var_toString y)^" in A:="^(!Fm_pp A)" *)
 fun ForaR (d:Thm) (A:Fm) (y:Var) (x:Var) : Thm =
-  let val A' = (Fm_mk_var CFree x A) in
+  let val A = (Fm_mk_var CFree x A) in
   case d of
     CERROR s => ERROR s
   | CPROVED ((l,f),p) =>
@@ -1283,6 +1284,7 @@ fun ForaR (d:Thm) (A:Fm) (y:Var) (x:Var) : Thm =
       NONE => ERROR ("ForaR: " ^ eTermSubst) (*eVarSubst*)
     | SOME Atx =>
       (PROVED l (if (Fm_eq f Atx) then rhs else f) (ForaR_prf p A y x))
+      (*(PROVED l (if (Fm_eq f Atx) then rhs else f) (ForaR_prf p A y x))*)
     ) (* if .. then .. else is dangerous! *)
   )
   end
@@ -1291,7 +1293,7 @@ fun ForaR (d:Thm) (A:Fm) (y:Var) (x:Var) : Thm =
 
 (** Exists Left **)
 fun ExisL (d:Thm) (A:Fm) (y:Var) (x:Var) : Thm =
-  let val A' = (Fm_mk_var CFree x A) in
+  let val A = (Fm_mk_var CFree x A) in
   case d of
     CERROR s => ERROR s
   | CPROVED ((l,f),p) =>
@@ -2084,7 +2086,6 @@ fun new_shen_test () : unit = ps (
  Ident_tac
 ) new_shen_goal;
 print "??? start\n";
-
 val shen_goal:Goal = ([], (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY))) );
 fun shen_test () : unit = ps (
  ImplR_tac >>
@@ -2096,6 +2097,20 @@ fun shen_test () : unit = ps (
 ) shen_goal;
 val _ = shen_test ();
 print "??? end\n";
+print "??? start\n";
+val someR = PS R [(CSubst (x,CV x)), (CSubst (y,CV y))] (*CV x) (CV y*);
+val shen_goal2:Goal = ([], (Exis y (Fora x (someR)))-->(Fora x (Exis y (someR))) );
+fun shen_test2 () : unit = ps (
+ ImplR_tac >>
+ ForaR_tac x >>
+ ExisL_tac y >>
+ ExisR_tac (CV y) >>
+ ForaL_tac (CV x) >>
+ Ident_tac
+) shen_goal2;
+val _ = shen_test2 ();
+print "??? end\n";
+
 val step1 = hd (fst (
 (ImplR_tac >>
  ForaR_tac a >>
