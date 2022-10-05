@@ -131,7 +131,6 @@ datatype PredSymb =
 datatype Occurence =
  CFree | CBound
 
-
 datatype Term =
   CVO of (Var * Occurence)
  | Cc  (*just arbitrary constant -- may serve as f(c/x) = f#x = "x is not FV of f"*)
@@ -346,14 +345,15 @@ val fst = (fn (x,_)=>x)
 val snd = (fn (_,y)=>y)
 
 (* ANSI-UTF function *)
-val USE_UTF=ref false
+val USE_UTF = ref false
 
 fun AU_GetName() = if (!USE_UTF) then UtfName else AnsiName
 
 (* coloring constants *)
-val USUAL=ref ""
-val SETVAR=ref ""
-val FMVAR=ref ""
+val USUAL_COLOR = ref ""
+val BOUND_OBJ_VAR_COLOR = ref ""
+val FREE_OBJ_VAR_COLOR = ref ""
+val FM_VAR_COLOR = ref ""
 val ENDL=ref "\n"
 
 fun print_endl s = print (s^(!ENDL))
@@ -438,6 +438,8 @@ fun Fm_app (x:Fm) : string =
 
 
 (** terminal codes **)
+(* https://github.com/torch/sys/blob/master/colors.lua *)
+
 val NORMAL="\027[0m"
 val RED="\027[31m"
 val GREEN="\027[0;32m"
@@ -445,6 +447,10 @@ val LGREEN="\027[1;32m"
 val BLUE="\027[0;34m"
 val LBLUE="\027[1;34m" (*! something wrong with coloring! *)
 val YELLOW="\027[0;33m"
+(*val GRAY=? *)
+
+val BACKwhite = "\027[47m"
+
 
 val s48="\027(0\106\027(B"
 val s24="\027(0\107\027(B"
@@ -471,13 +477,12 @@ val s28="\027(0\120\027(B"
     print_endl s246;
     print_endl s28;
 *)
-fun SetVar_toString (v:Var) : string =
-  case v of
-  var s => (!SETVAR)^s^(!USUAL)
 
-fun FmVar_toString (v:Var) : string =
+fun Var_toColoredString (v:Var) (COLOR:string ref): string =
   case v of
-  var s => (!FMVAR)^s^(!USUAL)
+  var s => (!COLOR)^s^(!USUAL_COLOR)
+
+fun FmVar_toString (v:Var) : string = Var_toColoredString v FM_VAR_COLOR
 
 (** unicode pretty printer (UTF-8) **)
 (* https://unicode-table.com/en/2200/ *)
@@ -499,19 +504,23 @@ val sEmptySet = "\226\136\133"
 val sDerives = "\226\138\162 "
 
 val SetVarOc_toString =
-  fn (v, oc) => (SetVar_toString v)^(case oc of CFree => "" | CBound => "$")
+  fn (v, oc) =>
+  (
+    Var_toColoredString v
+     (case oc of CFree => FREE_OBJ_VAR_COLOR | CBound => BOUND_OBJ_VAR_COLOR)
+    (*^(case oc of CFree => "" | CBound => "$")*)
+  )
 
 fun Term_upp (x:Term) =
   case x of
     CVO voc => SetVarOc_toString voc
-(*    CVO (v,oc) => (SetVar_toString v)^(case oc of CFree => "" | CBound => "$")*)
   | Cc => ("c") (* white letter means constant *)
 (*  | CTRef (n,r) => (AU_GetName() n)*)
 
 fun Restr_upp (x:Restr) : string =
   case x of
     (*CNotIn v => "#"^(SetVar_toString v)
-  |*) CSubst (v,t) => "("^(Term_upp t)^"/"^(SetVar_toString v)^")"
+  |*) CSubst (v,t) => "("^(Term_upp t)^"/"^(Term_upp (CVO (v,CFree)))^")"
 ;
 
 fun Fm_upp_hlp (x:Fm) (flag:bool)=
@@ -522,8 +531,8 @@ fun Fm_upp_hlp (x:Fm) (flag:bool)=
   | CImpl (f1, f2) => parenf ((Fm_upp_hlp f1 true)^sImpl^(Fm_upp_hlp f2 true)) flag
   | CAnd (f1, f2) => parenf ((Fm_upp_hlp f1 true)^sAnd^(Fm_upp_hlp f2 true)) flag
   | COr (f1, f2) => parenf ((Fm_upp_hlp f1 true)^sOr^(Fm_upp_hlp f2 true)) flag
-  | COFora (v, f) => sForall^" "^(SetVarOc_toString (v,CBound))^" "^(Fm_upp_hlp f true)
-  | COExis (v, f) => sExists^" "^(SetVarOc_toString (v,CBound))^" "^(Fm_upp_hlp f true)
+  | COFora (v, f) => sForall^" "^(Term_upp (CVO (v,CBound)))^" "^(Fm_upp_hlp f true)
+  | COExis (v, f) => sExists^" "^(Term_upp (CVO (v,CBound)))^" "^(Fm_upp_hlp f true)
   | CCF v => (FmVar_toString v)
   | CPS (v, l) => (FmVar_toString v)^
   (case l of [] => "" | _ => "("^(String.concatWith "," (map (Term_upp o Restr_toTerm) l))^")")
@@ -585,9 +594,10 @@ fun use_utf () =
 val ColoredOutput = ref true;
 
 fun use_color () =
-  USUAL:=NORMAL;
-  SETVAR:=RED;
-  FMVAR:=LBLUE;
+  USUAL_COLOR:=NORMAL;
+  BOUND_OBJ_VAR_COLOR:=YELLOW;
+  FREE_OBJ_VAR_COLOR:=RED;
+  FM_VAR_COLOR:=LBLUE;
   ();
 
 use_color ();
@@ -693,6 +703,8 @@ fun Fm_isFree (x:Var)(A:Fm): bool =
 fun merge_contexts (l1:Ctx) (l2:Ctx) : Ctx * bool =
   if (l1 = l2) then (l1, true) else ([], false)
 
+(*
+fun Term_subst (t:Term) (x:Var) (A:Term) : Term =
 
 (*    if (Var_eq v x) then t else (CV v)*)
 fun Term_subst (t:Term) (x:Var) (A:Term) : Term =
@@ -794,6 +806,7 @@ RF v (
 fun Fm_subst (t:Term) (x:Var) (A:Fm) : Fm option =
   if (Term_eq t (CV x)) then SOME A else Fm_subst_hlp t x A
 
+*)
 (** simultaneous substitution **)
 
 (* не нужно:
@@ -872,6 +885,7 @@ fun RestrList_isFree (v:Var) (rl:Restr list) : bool =
 fun Restr_simsubst (acc : Var list) (rl:Restr list) (r:Restr) : Restr =
   case r of
     CSubst (v, u) => CSubst (v, Term_simsubst acc rl u)
+;
 
 (* todo: have an accumulator of variables bound by previous quanifiers!
 it will allow much more legal substitutions.
@@ -915,9 +929,14 @@ fun Fm_simsubst_hlp (acc : Var list) (rl:Restr list) (A:Fm) : Fm option =
   (*SOME (
   CRF (v, (CSubst (x,t))::l)  (* simplest variant. ToDo: add checks of substs*)
   )*)
+  | CFRef (n,r) => SOME (CFRef (n,r))
+;
 
 fun Fm_simsubst (rl:Restr list) (A:Fm) : Fm option =
   Fm_simsubst_hlp [] rl A
+
+fun Fm_subst (t:Term) (x:Var) (A:Fm) : Fm option =
+  Fm_simsubst [CSubst (x,t)] A
 
 (**** AXIOMS & BASIC DEFINITIONS ****)
 
@@ -928,11 +947,13 @@ https://en.wikipedia.org/wiki/Sequent_calculus
 **)
 
 (* todo: rewrite with accumulator and helper*)
+(*
 fun replaceFirst (A:Fm)(B:Fm)(c:Ctx) : Ctx =
   case c of
     [] => []
   | F::t =>
      (if (Fm_eq A F) then (B::t) else (F::(replaceFirst A B t)))
+*)
 
 (*new fucntion:*)
 fun replaceOne (A:Fm)(B:Fm)(c:Ctx) : Ctx option =
@@ -1609,7 +1630,13 @@ fun ForaL_tac (t:Term)(g:Goal) : Goal list * Validation = (
 (
       case (Fm_subst t x A) of
         NONE => (raise (excTac "ForaL_tac: such substitution is not possible!"))
-      | SOME Atx => ([((replaceFirst (Fora x A) Atx Ant), Kon)], (ForaL_tac_val A t x))
+      | SOME Atx =>
+      (
+        case (replaceOne (Fora x A) Atx Ant) of
+          NONE => raise WIP (*ERROR eFmNotFound*) (*this will never be raised*)
+        | SOME newctx =>
+          ([(newctx, Kon)], (ForaL_tac_val A t x))
+      )
 )
   )
 );
