@@ -1235,6 +1235,7 @@ fun NegR (T:Thm): Thm =
 such quantified formula in the context. replaceFirst needs an option monad. *)
 (** Forall Left **)
 fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
+  let val A' = (Fm_mk_var CFree x A) in
   case d of
     CERROR s => ERROR s
   | CPROVED ((l,f),p) =>
@@ -1243,59 +1244,74 @@ fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
     | SOME Atx =>
       (
         case (replaceOne Atx (Fora x A) l) of
-          NONE => ERROR eFmNotFound
+          NONE => ERROR ("ForaL: " ^ eFmNotFound)
         | SOME res =>
           (PROVED res f (ForaL_prf p A t x))
       )
-    );
+    )
+  end
+;
 
 (** Exists Right **)
 fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
+  let val A' = (Fm_mk_var CFree x A) in
   case d of
     CERROR s => ERROR s
   | CPROVED ((l,f),p) =>
     (case Fm_subst t x A of
-      NONE => ERROR eTermSubst
+      NONE => ERROR ("ExisR: " ^ eTermSubst)
     | SOME Atx =>
       (PROVED l (if (Fm_eq f Atx) then (Exis x A) else f) (ExisR_prf p A t x))
-    );
+    )
+  end
+;
 
 (** Forall Right **)
+(* constructor *)
+(* y *)
 (* "^(Var_toString y)^" in A:="^(!Fm_pp A)" *)
 fun ForaR (d:Thm) (A:Fm) (y:Var) (x:Var) : Thm =
+  let val A' = (Fm_mk_var CFree x A) in
   case d of
     CERROR s => ERROR s
   | CPROVED ((l,f),p) =>
-  (if (Fm_isFree y (Fora x A)) orelse (disj_list (map (Fm_isFree y) l)) then
-    ERROR ("ForaR: a free variable chosen.")
+  let val rhs = (Fora x A) in
+  (if (Fm_isFree y rhs) orelse (disj_list (map (Fm_isFree y) l)) then
+    ERROR ("ForaR: " ^ "a free variable chosen.")
   else
     (case Fm_subst (CV y) x A of  (* по сути проверка, что все вхождения х свободны от y *)
-      NONE => ERROR eTermSubst (*eVarSubst*)
+      NONE => ERROR ("ForaR: " ^ eTermSubst) (*eVarSubst*)
     | SOME Atx =>
-      (PROVED l (if (Fm_eq f Atx) then (Fora x A) else f) (ForaR_prf p A y x))
-    )
-  );
+      (PROVED l (if (Fm_eq f Atx) then rhs else f) (ForaR_prf p A y x))
+    ) (* if .. then .. else is dangerous! *)
+  )
+  end
+  end
+;
 
 (** Exists Left **)
 fun ExisL (d:Thm) (A:Fm) (y:Var) (x:Var) : Thm =
+  let val A' = (Fm_mk_var CFree x A) in
   case d of
     CERROR s => ERROR s
   | CPROVED ((l,f),p) =>
       (case Fm_subst (CV y) x A of
-      NONE => ERROR eTermSubst (*eVarSubst*)
+      NONE => ERROR ("ExisL: " ^ eTermSubst) (*eVarSubst*)
     | SOME Atx =>
 (*(let val newctx = (replaceFirst Atx (Exis x A) l) in*)
       (
         case (replaceOne Atx (Exis x A) l) of
-          NONE => ERROR eFmNotFound
+          NONE => ERROR ("ExisL: " ^ eFmNotFound)
         | SOME newctx =>
   (if (Fm_isFree y (Exis x A)) orelse (disj_list (map (Fm_isFree y) newctx)) then
-    ERROR ("ExisL: a free variable chosen.")
+    ERROR ("ExisL: " ^ "a free variable chosen.")
   else
       (PROVED newctx f (ExisL_prf p A y x))
     )
 (*end*))
-);
+)
+  end
+;
 (**********
 (** WSelect **)
 (* works both as a selector & weakening if a formula A is not found in antecedent *)
@@ -1534,17 +1550,25 @@ fun ForaR_tac_val (A:Fm)(y:Var)(x:Var) : Validation = (
    | _ => (ERROR "validation error"))
   );
 
+(*
+Ant |- Kon
+Kon = Fora (x, A)
+
+*)
+
 fun ForaR_tac (y:Var)(g:Goal) : Goal list * Validation = (
   case g of
     (Ant, Kon) => (
     case Kon of
       COFora (x,A) => (
-  if (disj_list (map (Fm_isFree y) ((Fora x A)(*is it necessary?*)::Ant))) then
+  let val A = (Fm_mk_var CFree x A) in
+  if (disj_list (map (Fm_isFree y) ((Fora x A)(*is it necessary?yes*)::Ant))) then
     raise (excTac "ForaR_tac: a free variable chosen.")
   else
       case (Fm_subst (CV y) x A) of
         NONE => (raise (excTac "ForaR_tac: such substitution is not possible!"))
       | SOME Atx => ([(Ant, Atx)], (ForaR_tac_val A y x))
+  end
       )
     | _ => (raise (excTac "ForaR_tac: Formula is not a quantification!"))
   )
@@ -1589,6 +1613,7 @@ fun ExisL_tac (y:Var)(g:Goal) : Goal list * Validation = (
     NONE => raise WIP
   | SOME (x,A) =>
 (
+  let val A = (Fm_mk_var CFree x A) in
   if (disj_list (map (Fm_isFree y) ((Exis x A)::Ant))) then
     raise (excTac "ExisL_tac: a free variable chosen.")
   else
@@ -1601,6 +1626,7 @@ fun ExisL_tac (y:Var)(g:Goal) : Goal list * Validation = (
         | SOME newctx =>
       ([(newctx, Kon)], (ExisL_tac_val A y x))
       )
+  end
 )
   )
 );
@@ -1628,6 +1654,7 @@ fun ForaL_tac (t:Term)(g:Goal) : Goal list * Validation = (
     NONE => raise WIP
   | SOME (x,A) =>
 (
+  let val A = (Fm_mk_var CFree x A) in
       case (Fm_subst t x A) of
         NONE => (raise (excTac "ForaL_tac: such substitution is not possible!"))
       | SOME Atx =>
@@ -1637,6 +1664,7 @@ fun ForaL_tac (t:Term)(g:Goal) : Goal list * Validation = (
         | SOME newctx =>
           ([(newctx, Kon)], (ForaL_tac_val A t x))
       )
+  end
 )
   )
 );
@@ -1655,9 +1683,11 @@ fun ExisR_tac (t:Term)(g:Goal) : Goal list * Validation = (
     (Ant, Kon) => (
     case Kon of
       COExis (x,A) => (
+  let val A = (Fm_mk_var CFree x A) in
       case (Fm_subst t x A) of
         NONE => (raise (excTac "ForaR_tac: such substitution is not possible!"))
       | SOME Atx => ([(Ant, Atx)], (ExisR_tac_val A t x))
+  end
       )
     | _ => (raise (excTac "ExisR_tac: Formula is not a quantification!"))
   )
