@@ -521,7 +521,12 @@ fun Term_upp (x:Term) =
 fun Restr_upp (x:Restr) : string =
   case x of
     (*CNotIn v => "#"^(SetVar_toString v)
-  |*) CSubst (v,t) => "("^(Term_upp t)^"/"^(Term_upp (CVO (v,CFree)))^")"
+  |*) CSubst (v,t) => 
+  let val ts = (Term_upp t) in
+  let val vs = (Term_upp (CVO (v,CFree))) in
+  if ts=vs then ts else ts^"/"^vs
+  end
+  end
 ;
 
 fun Fm_upp_hlp (x:Fm) (flag:bool)=
@@ -536,7 +541,7 @@ fun Fm_upp_hlp (x:Fm) (flag:bool)=
   | COExis (v, f) => sExists^" "^(Term_upp (CVO (v,CBound)))^" "^(Fm_upp_hlp f true)
   | CCF v => (FmVar_toString v)
   | CPS (v, l) => (FmVar_toString v)^
-  (case l of [] => "" | _ => "("^(String.concatWith "," (map (Term_upp o Restr_toTerm) l))^")")
+  (case l of [] => "" | _ => paren (String.concatWith "," (map Restr_upp l)))
   (*| CAF v => (FmVar_toString v)*)
   | CRF (v,l) =>(FmVar_toString v)^(String.concat (map Restr_upp l))
 (*  | CRF (v,l1,l2) => (Var_toString v)^"("^
@@ -1984,12 +1989,6 @@ fun MP (A:Thm)(AtoB:Thm) : Thm =
   | _ => ERROR "MP1"
 
 
-
-fun CHEAT1 (w:Var)(x:Var)(y:Var)(P:Term)(m:Var) =
-  PROVED [Exis w (In (CV w) P)]
-    (Exis x (And (In (CV x) P) ((In (CV x) P) --> (Fora y (In (CV y) P))))) cheat_prf
-
-
 fun check (p:Prf) : Thm =
   case p of
     Ccheat_prf => raise WIP
@@ -2018,208 +2017,18 @@ fun check (p:Prf) : Thm =
   | CForaR_prf (p,A,y,x) => ForaR (check p) A y x
   | CExisL_prf (p,A,y,x) => ExisL (check p) A y x
 
-
-fun AtoA (l:Ctx)(A:Fm): Thm
-  = MP (A1 l A A) (MP (A1 l A (A-->A)) (A2 l A (A-->A) A))
-
-fun AtoA_prf (l:Ctx)(A:Fm):Prf
-  = MP_prf (A1_prf l A A) (MP_prf (A1_prf l A (A-->A)) (A2_prf l A (A-->A) A))
-
-
-
-fun nan2e (l:Ctx)(x:Var)(P:Fm): Thm
-  = PROVED l ((Neg (Fora x (Neg P))) --> Exis x P) cheat_prf
-
-(* Drinker paradox *)
-(* Exis x (In x D --> Fora y (In y D)) *)
-(*
-*)
-fun DP_fm (x:Var) (y:Var) (P:Term) =
-  Exis x ((In (CV x) P) --> (Fora y (In (CV y) P)))
-
-fun a001 (x:Var) (y:Var) (P:Term) =
-  Neg (Fora x(Neg ((In (CV x) P) --> (Fora y (In (CV y) P)))))
-
-fun a002 (x:Var) (y:Var) (D:Term) =
-  Fora x(Neg ((In (CV x) D) --> (Fora y (In (CV y) D))))
-
-fun a003 (x:Var) (y:Var) (D:Term) =
-  (Neg ((In (CV x) D) --> (Fora y (In (CV y) D))))
-
-fun a004 (x:Var) (y:Var) (D:Term) =
-  ((In (CV x) D) /\ Neg (Fora y (In (CV y) D)))
-(*
-case AtoB of
- PROVED (Impl A (Impl B A))
-*)
-(* https://github.com/polyml/polyml/blob/master/basis/TextIO.sml *)
-
-
-(*
-fun B2i (TAtoB:Thm) : Thm =
-case TAtoB of
-  CERROR s => CERROR s
-| CPROVED SAtoB =>
-case SAtoB of
-  (l, FAtoB) =>
-case FAtoB of
-| CImpl (A, B) =>
-  MP
-*)
-
-val longprop = (And (In (CV x) tP) ((In (CV x) tP) --> (Fora y (In (CV y) tP))));
-val drinker_goal : Goal = ([], Impl (Exis w (In (CV w) tP)) (Exis x longprop));
-val Goal_show = Stmt_show;
-val Goals_show = map Goal_show;
-
-val step1 = hd (fst (ImplR_tac drinker_goal)); val _ = Goal_show step1;
-val step2 = hd (fst (ExisL_tac y step1)); val _ = Goal_show step2;
-
-val InXY = In (CV x) (CV y);
-val new_shen_goal:Goal = ([], (Exis y (Fora x (AA)))-->(Fora x (Exis y (AA))) );
-fun new_shen_test () : unit = ps (
- ImplR_tac >>
- ForaR_tac x >>
- ExisL_tac y >>
- ExisR_tac (CV y) >>
- ForaL_tac (CV x) >>
- Ident_tac
-) new_shen_goal;
-print "??? start\n";
-val shen_goal:Goal = ([], (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY))) );
-fun shen_test () : unit = ps (
- ImplR_tac >>
- ForaR_tac x >>
- ExisL_tac y >>
- ExisR_tac (CV y) >>
- ForaL_tac (CV x) >>
- Ident_tac
-) shen_goal;
-val _ = shen_test ();
-print "??? end\n";
-print "??? start\n";
-val someR = PS R [(CSubst (x,CV x)), (CSubst (y,CV y))] (*CV x) (CV y*);
-val shen_goal2:Goal = ([], (Exis y (Fora x (someR)))-->(Fora x (Exis y (someR))) );
-fun shen_test2 () : unit = ps (
- ImplR_tac >>
- ForaR_tac x >>
- ExisL_tac y >>
- ExisR_tac (CV y) >>
- ForaL_tac (CV x) >>
- Ident_tac
-) shen_goal2;
-val _ = shen_test2 ();
-print "??? end\n";
-
-val step1 = hd (fst (
-(ImplR_tac >>
- ForaR_tac a >>
- ExisL_tac b >>
- ExisR_tac (CV b) >>
- ForaL_tac (CV a) (*>>
- Ident_tac*)
-) shen_goal
-)); val _ = Goal_show step1; (*Good!*)
-
-val step1 = hd (fst (
-(ImplR_tac >>
- ForaR_tac x >>
- ExisL_tac y >>
- ExisR_tac (CV y) >>
- ForaL_tac (CV x)
-) shen_goal
-)); val _ = Goal_show step1; (* Also good! *)
-
-val and_goal:Goal = ([], AA --> (AA /\ AA));
-fun and_test () : unit = ps (
- ImplR_tac >>
- AndR_tac >|
- [
-   Ident_tac,
-   Ident_tac
- ]
-) and_goal;
-val _ = and_test ();
-
-val nf2en_goal :Goal = ([], Neg (Fora x AA)--> Exis x (Neg AA));
-val ne2fn_goal :Goal = ([], Neg (Exis x AA)--> Fora x (Neg AA));
-val en2nf_goal :Goal = ([], Exis x (Neg AA)--> Neg (Fora x AA));
-val fn2ne_goal :Goal = ([], Fora x (Neg AA)--> Neg (Exis x AA));
-
-val nfn2e_goal :Goal = ([], Neg (Fora x(Neg AA)) --> Exis x AA);
-val nen2f_goal :Goal = ([], Neg (Exis x(Neg AA)) --> Fora x AA);
-val e2nfn_goal :Goal = ([], (Exis x AA) --> (Neg (Fora x(Neg AA))));
-val f2nen_goal :Goal = ([], (Fora x AA) --> (Neg (Exis x(Neg AA))));
-fun drinker() = (
-  let
-    val ctx1 = [Exis w (In (CV w) tP)]
-
-
-
-    val s03 = PROVED [Exis w (In (CV w) tP)]
-    (Impl (Fora x (Neg longprop)) Bot) cheat_prf
-    (*val s02' = PROVED [Exis w (In (CV w) tP)]
-    (Neg (Fora x (Neg longprop)))*)
-    val s02 = NegI ctx1 s03
-    (* val s01' = (CHEAT1 w x y tP m) *)
-    val imp = nan2e ctx1 x longprop
-    val s01 = MP s02 imp
-    val s00 = Ded s01
-    val goal00 = ([], Impl (Exis w (In (CV w) tP)) (Exis x longprop))
-  in
-    (* Forward reasoning *)
-    Thm_show s00;
-    Thm_show s01;
-    Thm_show imp;
-    Thm_show s02;
-    Thm_show s03; (*cheat*)
-    (* Backward reasoning *)
-    print "Goal00: "; Stmt_show goal00;
-    ()
-  end
-)
-
-(** Examples **)
-(* to put them in one structure is better *)
-
-(* We use closed formula AA just for being able to print
-the statement of AtoA . Also (check te_prf) = te . *)
-
-val p_AtoA_thm_old : Thm = (AtoA [] AA);
-val p_AtoA_prf : Prf = (AtoA_prf [] AA);
-val p_AtoA_thm : Thm = (check p_AtoA_prf);
-val p_AtoA_goal : Goal = ([], AA --> AA);
-fun p_exact_test () : unit = ps (exact p_AtoA_thm) p_AtoA_goal;
-
-(*fun p_THEN_test () : unit = ps (THEN ImplR_tac Ident_tac) p_AtoA_goal;*)
-fun p_THEN_test () : unit = ps (ImplR_tac >> Ident_tac) p_AtoA_goal;
-
-val p_qqq1_goal : Goal = ([], Fora x (AA --> AA));
-fun p_qqq1_test () : unit = ps ((ForaR_tac x) >> (ImplR_tac >> Ident_tac)) p_qqq1_goal;
-val _ = p_qqq1_test ();
-
-
+(* цвет переменных R(x,y) -- неверный! *)
+(* Proof manager *)
 datatype GoalTree =
   CLeaf of Goal (* open goal *)
 | CBranch of Goal * Tactic * ((GoalTree ref) list); (*includes closed goals *)
 
+val p_AtoA_goal : Goal = ([], AA --> AA);
+val current_goal : Goal ref = ref p_AtoA_goal;
 val goal_tree:GoalTree ref = ref (CLeaf p_AtoA_goal);
 
-
-(*case  of
-NONE => NONE
-| SOME q =>
-
-fun fu (ar:((GoalTree ref) option)*((GoalTree ref) option)) : (GoalTree ref) option =
-(case ar of
-(prev, cur) =>
-(
-
-)
-)
-;
-
-foldr fu NONE gtrl*)
+val Goal_show = Stmt_show;
+val Goals_show = map Goal_show;
 
 fun firstSome (aol :('a option) list): 'a option =
 (case aol of
@@ -2286,29 +2095,209 @@ fun ee (ta:Tactic) : unit =
 
 
 
+(* different examples *)
+
+fun CHEAT1 (w:Var)(x:Var)(y:Var)(P:Term)(m:Var) =
+  PROVED [Exis w (In (CV w) P)]
+    (Exis x (And (In (CV x) P) ((In (CV x) P) --> (Fora y (In (CV y) P))))) cheat_prf
+
+
+fun AtoA (l:Ctx)(A:Fm): Thm
+  = MP (A1 l A A) (MP (A1 l A (A-->A)) (A2 l A (A-->A) A))
+
+fun AtoA_prf (l:Ctx)(A:Fm):Prf
+  = MP_prf (A1_prf l A A) (MP_prf (A1_prf l A (A-->A)) (A2_prf l A (A-->A) A))
+
+
+
+fun nan2e (l:Ctx)(x:Var)(P:Fm): Thm
+  = PROVED l ((Neg (Fora x (Neg P))) --> Exis x P) cheat_prf
+
+(* Drinker paradox *)
+(* Exis x (In x D --> Fora y (In y D)) *)
+(*
+*)
+fun DP_fm (x:Var) (y:Var) (P:Term) =
+  Exis x ((In (CV x) P) --> (Fora y (In (CV y) P)))
+
+fun a001 (x:Var) (y:Var) (P:Term) =
+  Neg (Fora x(Neg ((In (CV x) P) --> (Fora y (In (CV y) P)))))
+
+fun a002 (x:Var) (y:Var) (D:Term) =
+  Fora x(Neg ((In (CV x) D) --> (Fora y (In (CV y) D))))
+
+fun a003 (x:Var) (y:Var) (D:Term) =
+  (Neg ((In (CV x) D) --> (Fora y (In (CV y) D))))
+
+fun a004 (x:Var) (y:Var) (D:Term) =
+  ((In (CV x) D) /\ Neg (Fora y (In (CV y) D)))
+(*
+case AtoB of
+ PROVED (Impl A (Impl B A))
+*)
+(* https://github.com/polyml/polyml/blob/master/basis/TextIO.sml *)
+
 
 (*
-fun prove (t:Tactic) (g:Goal) : Thm = (snd (t g)) [];
-fun ps (t:Tactic) (g:Goal) : unit = (Thm_show (prove t g));
+fun B2i (TAtoB:Thm) : Thm =
+case TAtoB of
+  CERROR s => CERROR s
+| CPROVED SAtoB =>
+case SAtoB of
+  (l, FAtoB) =>
+case FAtoB of
+| CImpl (A, B) =>
+  MP
 *)
 
+val longprop = (And (In (CV x) tP) ((In (CV x) tP) --> (Fora y (In (CV y) tP))));
+val drinker_goal : Goal = ([], Impl (Exis w (In (CV w) tP)) (Exis x longprop));
+
+val step1 = hd (fst (ImplR_tac drinker_goal)); val _ = Goal_show step1;
+val step2 = hd (fst (ExisL_tac y step1)); val _ = Goal_show step2;
+
+val InXY = In (CV x) (CV y);
+val new_shen_goal:Goal = ([], (Exis y (Fora x (AA)))-->(Fora x (Exis y (AA))) );
+fun new_shen_test () : unit = ps (
+ ImplR_tac >>
+ ForaR_tac x >>
+ ExisL_tac y >>
+ ExisR_tac (CV y) >>
+ ForaL_tac (CV x) >>
+ Ident_tac
+) new_shen_goal;
+print "??? start\n";
+val shen_goal:Goal = ([], (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY))) );
+fun shen_test () : unit = ps (
+ ImplR_tac >>
+ ForaR_tac x >>
+ ExisL_tac y >>
+ ExisR_tac (CV y) >>
+ ForaL_tac (CV x) >>
+ Ident_tac
+) shen_goal;
+val _ = shen_test ();
+print "??? end\n";
+print "??? start\n";
+val someR = PS R [(CSubst (x,CV x)), (CSubst (y,CV y))] (*CV x) (CV y*);
+val shen_goal2:Goal = ([], (Exis y (Fora x (someR)))-->(Fora x (Exis y (someR))) );
+fun shen_test2 () : unit = ps (
+ ImplR_tac >>
+ ForaR_tac x >>
+ ExisL_tac y >>
+ ExisR_tac (CV y) >>
+ ForaL_tac (CV x) >>
+ Ident_tac
+) shen_goal2;
+val _ = shen_test2 ();
+print "??? end\n";
+
+val step1 = hd (fst (
+(ImplR_tac >>
+ ForaR_tac a >>
+ ExisL_tac b >>
+ ExisR_tac (CV b) (*>>
+ ForaL_tac (CV a) >>
+ Ident_tac*)
+) shen_goal2
+)); val _ = Goal_show step1; (*Good!*)
+
+val step1 = hd (fst (
+(ImplR_tac >>
+ ForaR_tac x >>
+ ExisL_tac y >>
+ ExisR_tac (CV y) >>
+ ForaL_tac (CV x)
+) shen_goal2
+)); val _ = Goal_show step1; (* Also good! *)
+
+val and_goal:Goal = ([], AA --> (AA /\ AA));
+fun and_test () : unit = ps (
+ ImplR_tac >>
+ AndR_tac >|
+ [
+   Ident_tac,
+   Ident_tac
+ ]
+) and_goal;
+val _ = and_test ();
+
+val nf2en_goal :Goal = ([], Neg (Fora x AA)--> Exis x (Neg AA));
+val ne2fn_goal :Goal = ([], Neg (Exis x AA)--> Fora x (Neg AA));
+val en2nf_goal :Goal = ([], Exis x (Neg AA)--> Neg (Fora x AA));
+val fn2ne_goal :Goal = ([], Fora x (Neg AA)--> Neg (Exis x AA));
+
+val nfn2e_goal :Goal = ([], Neg (Fora x(Neg AA)) --> Exis x AA);
+val nen2f_goal :Goal = ([], Neg (Exis x(Neg AA)) --> Fora x AA);
+val e2nfn_goal :Goal = ([], (Exis x AA) --> (Neg (Fora x(Neg AA))));
+val f2nen_goal :Goal = ([], (Fora x AA) --> (Neg (Exis x(Neg AA))));
+fun drinker() = (
+  let
+    val ctx1 = [Exis w (In (CV w) tP)]
+
+
+
+    val s03 = PROVED [Exis w (In (CV w) tP)]
+    (Impl (Fora x (Neg longprop)) Bot) cheat_prf
+    (*val s02' = PROVED [Exis w (In (CV w) tP)]
+    (Neg (Fora x (Neg longprop)))*)
+    val s02 = NegI ctx1 s03
+    (* val s01' = (CHEAT1 w x y tP m) *)
+    val imp = nan2e ctx1 x longprop
+    val s01 = MP s02 imp
+    val s00 = Ded s01
+    val goal00 = ([], Impl (Exis w (In (CV w) tP)) (Exis x longprop))
+  in
+    (* Forward reasoning *)
+    Thm_show s00;
+    Thm_show s01;
+    Thm_show imp;
+    Thm_show s02;
+    Thm_show s03; (*cheat*)
+    (* Backward reasoning *)
+    print "Goal00: "; Stmt_show goal00;
+    ()
+  end
+)
+
+(** Examples **)
+(* to put them in one structure is better *)
+
+(* We use closed formula AA just for being able to print
+the statement of AtoA . Also (check te_prf) = te . *)
+
+val p_AtoA_thm_old : Thm = (AtoA [] AA);
+val p_AtoA_prf : Prf = (AtoA_prf [] AA);
+val p_AtoA_thm : Thm = (check p_AtoA_prf);
+
+fun p_exact_test () : unit = ps (exact p_AtoA_thm) p_AtoA_goal;
+
+(*fun p_THEN_test () : unit = ps (THEN ImplR_tac Ident_tac) p_AtoA_goal;*)
+fun p_THEN_test () : unit = ps (ImplR_tac >> Ident_tac) p_AtoA_goal;
+
+val p_qqq1_goal : Goal = ([], Fora x (AA --> AA));
+fun p_qqq1_test () : unit = ps ((ForaR_tac x) >> (ImplR_tac >> Ident_tac)) p_qqq1_goal;
+val _ = p_qqq1_test ();
 
 
 
 
-(*   case gtl of
-     [] =>  NONE
-   | h::t => top_goalTree(h)*)
+(*case  of
+NONE => NONE
+| SOME q =>
+
+fun fu (ar:((GoalTree ref) option)*((GoalTree ref) option)) : (GoalTree ref) option =
+(case ar of
+(prev, cur) =>
+(
+
+)
+)
+;
+
+foldr fu NONE gtrl*)
 
 
-(*THENL*)
-
-(* Proof manager *)
-val current_goal : Goal ref = ref p_AtoA_goal;
-
-(*val stack : Goal list = ref [];*)
-
-(*fun e()*)
 
 fun main() = (
   use_color();
@@ -2345,4 +2334,29 @@ fun main() = (
     print_endl "\226\143\144";*)
     ()
   end);
+
+
+(*
+fun prove (t:Tactic) (g:Goal) : Thm = (snd (t g)) [];
+fun ps (t:Tactic) (g:Goal) : unit = (Thm_show (prove t g));
+*)
+
+
+
+
+
+(*   case gtl of
+     [] =>  NONE
+   | h::t => top_goalTree(h)*)
+
+
+(*THENL*)
+
+(* Proof manager *)
+
+
+(*val stack : Goal list = ref [];*)
+
+(*fun e()*)
+
 
