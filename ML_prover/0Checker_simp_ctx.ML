@@ -201,7 +201,7 @@ fun Fm_mk_var (octy:Occurence) (w:Var) (f:Fm) : Fm =
 
   | CCF v => CCF v
   | CPS (v,teli) => CPS (v, map (Restr_mk_var octy w) teli)
-  
+
   | CRF (v,reli) => CRF (v,reli)
   | CFRef (na,fre) => CFRef (na,fre)
  )
@@ -537,7 +537,7 @@ fun opt_lift (f:'a->'b->bool) (a:'a option) (b:'b option) : bool =
 fun Restr_upp (x:Restr) : string =
   case x of
     (*CNotIn v => "#"^(SetVar_toString v)
-  |*) CSubst (v,t) => 
+  |*) CSubst (v,t) =>
   let val ts = (Term_upp t) in
   let val vs = (Term_upp (CVO (v,CFree))) in
   if opt_lift Var_eq (Term_to_Var t) (SOME v) then ts else ts^"/"^vs
@@ -545,6 +545,7 @@ fun Restr_upp (x:Restr) : string =
   end
 ; (*(Term_to_Var t)=(SOME v)*)
 
+(*todo: распечатка доказательства *)
 fun Fm_upp_hlp (x:Fm) (flag:bool)=
   case x of
     CIn (t1,t2) => (Term_upp t1)^sIn^(Term_upp t2)
@@ -2032,6 +2033,78 @@ fun check (p:Prf) : Thm =
   | CExisR_prf (p,A,t,x) => ExisR (check p) A t x
   | CForaR_prf (p,A,y,x) => ForaR (check p) A y x
   | CExisL_prf (p,A,y,x) => ExisL (check p) A y x
+;
+
+
+fun checkPlus (acc:int) (p:Prf): Thm * ((int * Thm) list) =
+  case p of
+    Ccheat_prf => raise WIP
+(*  | CA0_prf l => raise WIP
+  | CA1_prf (c,f1,f2) => A1 c f1 f2 (* Ctx * Fm * Fm*)
+  | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* Ctx * Fm * Fm * Fm*)
+  | CMP_prf (t1,t2) => MP (checkPlus (acc+1) t1) (checkPlus (acc+1) t2)(*Thm * Thm*)
+*)
+  | CIdent_prf a => (Ident a, [])
+(*
+  | CCut_prf (p1, p2) => Cut (checkPlus (acc+1) p1) (checkPlus (acc+1) p2)
+  | CImplL_prf (p1, p2) => ImplL (checkPlus (acc+1) p1) (checkPlus (acc+1) p2)
+*)
+  | CImplR_prf p =>
+    let
+      val (oldthm, h) = (checkPlus acc p)
+      val newthm = ImplR oldthm
+    in (newthm, (acc,oldthm)::h) end
+  | CAnd1L_prf (p,f) => raise WIP
+  | CAnd2L_prf (p,f) => raise WIP
+  | CAndR_prf (p1,p2) => raise WIP
+
+  | COr1R_prf (p,f) => raise WIP
+  | COr2R_prf (p,f) => raise WIP
+  | COrL_prf (p1,p2) => raise WIP
+
+  | CNegR_prf p => raise WIP
+  | CNegL_prf (p,f) => raise WIP
+
+  | CForaL_prf (p,A,t,x) =>
+    let
+      val (oldthm, h) = (checkPlus acc p)
+      val newthm = (ForaL oldthm A t x)
+    in (newthm, (acc,oldthm)::h) end
+  | CExisR_prf (p,A,t,x) =>
+    let
+      val (oldthm, h) = (checkPlus acc p)
+      val newthm = (ExisR oldthm A t x)
+    in (newthm, (acc,oldthm)::h) end
+  | CForaR_prf (p,A,y,x) =>
+    let
+      val (oldthm, h) = (checkPlus acc p)
+      val newthm = (ForaR oldthm A y x)
+    in (newthm, (acc,oldthm)::h) end
+  | CExisL_prf (p,A,y,x) =>
+    let
+      val (oldthm, h) = (checkPlus acc p)
+      val newthm = (ExisL oldthm A y x)
+    in (newthm, (acc,oldthm)::h) end
+  | _ => raise WIP
+;
+
+(* CPROVED of Stmt * Prf *)
+(* for printing purposes *)
+datatype PrePrint =
+  CStage of int * Stmt (* уровень сложенности и выражение*)
+
+
+
+
+(*
+fun Prf_toString_hlp (p:Prf) : string =
+
+;
+
+fun Prf_toString (p:Prf) : string =
+  Prf_toString_hlp [] p
+;
+*)
 
 (* цвет переменных R(x,y) -- неверный! *)
 (* Proof manager *)
@@ -2184,16 +2257,49 @@ fun new_shen_test () : unit = ps (
 ) new_shen_goal;
 print "??? start\n";
 val shen_goal:Goal = ([], (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY))) );
-fun shen_test () : unit = ps (
+val shen_tac:Tactic = (
  ImplR_tac >>
  ForaR_tac x >>
  ExisL_tac y >>
  ExisR_tac (CV y) >>
  ForaL_tac (CV x) >>
  Ident_tac
-) shen_goal;
+);
+
+val shen_test_thm = (prove shen_tac shen_goal);
+
+
+fun Thm_toPrf (thm:Thm) : Prf =
+  case thm of
+    CERROR s => raise WIP
+  | CPROVED (st,pr) => pr
+;
+
+val shen_prf:Prf = (Thm_toPrf shen_test_thm);
+
+val (tmp_th, li) = (checkPlus 0 shen_prf);
+val li = (0,tmp_th)::li; (* List.concat [li , [(0,tmp_th)]];*)
+val li = List.rev li;
+print_endl "11111";
+fun shen_test () : unit =
+  let
+    val m = (map (fn (i,t) => Thm_show t) li) in
+  ()
+  end
+;
+
+
+(*old:
+fun shen_test () : unit = ps shen_tac shen_goal;
+*)
 val _ = shen_test ();
 print "??? end\n";
+
+(* fun ps (t:Tactic) (g:Goal) : unit = (Thm_show (prove t g)); *)
+
+
+
+
 print "??? start\n";
 val someR = PS R [(CSubst (x,CV x)), (CSubst (y,CV y))] (*CV x) (CV y*);
 val shen_goal2:Goal = ([], (Exis y (Fora x (someR)))-->(Fora x (Exis y (someR))) );
