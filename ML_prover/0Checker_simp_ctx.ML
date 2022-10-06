@@ -184,6 +184,10 @@ fun Impl t1 t2 = CImpl (t1, t2)
 fun And t1 t2 = CAnd (t1, t2)
 fun Or t1 t2 = COr (t1, t2)
 
+fun Restr_mk_var (octy:Occurence) (w:Var) (r:Restr) : Restr =
+  case r of
+    CSubst (v, t) => CSubst (v, Term_mk_var octy w t)
+
 fun Fm_mk_var (octy:Occurence) (w:Var) (f:Fm) : Fm =
  (case f of
     CIn (t1, t2) => In (Term_mk_var octy w t1) (Term_mk_var octy w t2)
@@ -196,7 +200,8 @@ fun Fm_mk_var (octy:Occurence) (w:Var) (f:Fm) : Fm =
   | COExis (v, f) => if (Var_eq v w) then COExis (v, f) else COExis (v, (Fm_mk_var octy w f))
 
   | CCF v => CCF v
-  | CPS (v,teli) => CPS (v,teli)
+  | CPS (v,teli) => CPS (v, map (Restr_mk_var octy w) teli)
+  
   | CRF (v,reli) => CRF (v,reli)
   | CFRef (na,fre) => CFRef (na,fre)
  )
@@ -408,7 +413,7 @@ fun Term_app (x:Term) : string =
 fun Restr_app (x:Restr) : string =
   case x of
     (*CNotIn v => "#"^(Var_toString v)
-  |*) CSubst (v,t) => "("^(Term_app t)^"/"^(Var_toString v)^")"
+  |*) CSubst (v,t) => paren ((Term_app t)^"/"^(Var_toString v))
 ;
 
 fun Fm_app (x:Fm) : string =
@@ -423,7 +428,7 @@ fun Fm_app (x:Fm) : string =
   | COExis (v, f) => paren("exists "^(Var_toString v)^", "^(Fm_app f))
   | CCF v => (Var_toString v)
   | CPS (v, l) => (Var_toString v)^
-  (case l of [] => "" | _ => "("^(String.concatWith "," (map (Term_app o Restr_toTerm) l))^")")
+  (case l of [] => "" | _ => "("^(String.concatWith "," (map Restr_app l))^")")
   | CRF (v,l) =>(Var_toString v)^(String.concat (map Restr_app l))
 (*  | CRF (v,l1,l2) =>
   (Var_toString v)^"("^
@@ -518,16 +523,27 @@ fun Term_upp (x:Term) =
   | Cc => ("c") (* white letter means constant *)
 (*  | CTRef (n,r) => (AU_GetName() n)*)
 
+fun Term_to_Var (t:Term) : Var option =
+  case t of
+    CVO (v,oc) => SOME v
+  | _ => NONE
+
+fun opt_lift (f:'a->'b->bool) (a:'a option) (b:'b option) : bool =
+  case (a,b) of
+    (SOME a, SOME b) => f a b
+  | _ => false
+
+
 fun Restr_upp (x:Restr) : string =
   case x of
     (*CNotIn v => "#"^(SetVar_toString v)
   |*) CSubst (v,t) => 
   let val ts = (Term_upp t) in
   let val vs = (Term_upp (CVO (v,CFree))) in
-  if ts=vs then ts else ts^"/"^vs
+  if opt_lift Var_eq (Term_to_Var t) (SOME v) then ts else ts^"/"^vs
   end
   end
-;
+; (*(Term_to_Var t)=(SOME v)*)
 
 fun Fm_upp_hlp (x:Fm) (flag:bool)=
   case x of
