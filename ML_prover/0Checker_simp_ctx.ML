@@ -2036,7 +2036,7 @@ fun check (p:Prf) : Thm =
 ;
 
 
-fun checkPlus (acc:int) (p:Prf): Thm * ((int * Thm) list) =
+fun checkPlus (acc:int) (p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
   case p of
     Ccheat_prf => raise WIP
 (*  | CA0_prf l => raise WIP
@@ -2051,9 +2051,10 @@ fun checkPlus (acc:int) (p:Prf): Thm * ((int * Thm) list) =
 *)
   | CImplR_prf p =>
     let
-      val (oldthm, h) = (checkPlus acc p)
+      val (oldthm, h) = (checkPlus acc p ln)
+      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
       val newthm = ImplR oldthm
-    in (newthm, (acc,oldthm)::h) end
+    in (newthm, (acc,oldthm, oldln+ln+1)::h) end
   | CAnd1L_prf (p,f) => raise WIP
   | CAnd2L_prf (p,f) => raise WIP
   | CAndR_prf (p1,p2) => raise WIP
@@ -2067,27 +2068,34 @@ fun checkPlus (acc:int) (p:Prf): Thm * ((int * Thm) list) =
 
   | CForaL_prf (p,A,t,x) =>
     let
-      val (oldthm, h) = (checkPlus acc p)
+      val (oldthm, h) = (checkPlus acc p ln)
+      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
       val newthm = (ForaL oldthm A t x)
-    in (newthm, (acc,oldthm)::h) end
+    in (newthm, (acc,oldthm,oldln+ln+1)::h) end
   | CExisR_prf (p,A,t,x) =>
     let
-      val (oldthm, h) = (checkPlus acc p)
+      val (oldthm, h) = (checkPlus acc p ln)
+      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
       val newthm = (ExisR oldthm A t x)
-    in (newthm, (acc,oldthm)::h) end
+    in (newthm, (acc,oldthm,oldln+ln+1)::h) end
   | CForaR_prf (p,A,y,x) =>
     let
-      val (oldthm, h) = (checkPlus acc p)
+      val (oldthm, h) = (checkPlus acc p ln)
+      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
       val newthm = (ForaR oldthm A y x)
-    in (newthm, (acc,oldthm)::h) end
+    in (newthm, (acc,oldthm,oldln+ln+1)::h) end
   | CExisL_prf (p,A,y,x) =>
     let
-      val (oldthm, h) = (checkPlus acc p)
+      val (oldthm, h) = (checkPlus acc p ln)
+      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
+      (*List.hd (List.concat [h, [(0,oldthm,0)]])*)
       val newthm = (ExisL oldthm A y x)
-    in (newthm, (acc,oldthm)::h) end
+    in (newthm, (acc,oldthm,oldln+ln+1)::h) end
   | _ => raise WIP
 ;
 
+(*List.last ((0,oldthm,0)::h)*)
+      (*List.hd (List.concat [h, [(0,oldthm,0)]])*)
 (* CPROVED of Stmt * Prf *)
 (* for printing purposes *)
 datatype PrePrint =
@@ -2246,6 +2254,7 @@ val step1 = hd (fst (ImplR_tac drinker_goal)); val _ = Goal_show step1;
 val step2 = hd (fst (ExisL_tac y step1)); val _ = Goal_show step2;
 
 val InXY = In (CV x) (CV y);
+(*
 val new_shen_goal:Goal = ([], (Exis y (Fora x (AA)))-->(Fora x (Exis y (AA))) );
 fun new_shen_test () : unit = ps (
  ImplR_tac >>
@@ -2255,9 +2264,10 @@ fun new_shen_test () : unit = ps (
  ForaL_tac (CV x) >>
  Ident_tac
 ) new_shen_goal;
+*)
 print "??? start\n";
 val shen_goal:Goal = ([], (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY))) );
-val shen_tac:Tactic = (
+val shen_tac_variant1:Tactic = (
  ImplR_tac >>
  ForaR_tac x >>
  ExisL_tac y >>
@@ -2266,8 +2276,47 @@ val shen_tac:Tactic = (
  Ident_tac
 );
 
-val shen_test_thm = (prove shen_tac shen_goal);
+val shen_tac_variant2:Tactic = (
+ ImplR_tac >>
+ ExisL_tac y >>
+ ForaR_tac x >>
+ ExisR_tac (CV y) >>
+ ForaL_tac (CV x) >>
+ Ident_tac
+);
 
+val shen_tac_variant3:Tactic = (
+ ImplR_tac >>
+ ExisL_tac y >>
+ ForaR_tac x >>
+ ForaL_tac (CV x) >>
+ ExisR_tac (CV y) >>
+ Ident_tac
+);
+
+val shen_tac_variant4:Tactic = (
+ ImplR_tac >>
+ ForaR_tac x >>
+ ExisL_tac y >>
+ ForaL_tac (CV x) >>
+ ExisR_tac (CV y) >>
+ Ident_tac
+);
+
+val shen_tac = shen_tac_variant4;
+
+val shen_test_thm = (prove shen_tac shen_goal);
+(*
+fun repeat f 0 = (fun x => x)
+  | repeat f 1 = f
+  | repeat f n = f o (repeat f (n-1))
+;
+*)
+fun repeat f n x =
+  case n of
+    0 => x
+  | n => repeat f (n-1) (f x)
+;
 
 fun Thm_toPrf (thm:Thm) : Prf =
   case thm of
@@ -2277,17 +2326,22 @@ fun Thm_toPrf (thm:Thm) : Prf =
 
 val shen_prf:Prf = (Thm_toPrf shen_test_thm);
 
-val (tmp_th, li) = (checkPlus 0 shen_prf);
-val li = (0,tmp_th)::li; (* List.concat [li , [(0,tmp_th)]];*)
+val (tmp_th, li) = (checkPlus 0 shen_prf 0);
+val li = (0,tmp_th, (length li)+1)::li; (* List.concat [li , [(0,tmp_th)]];*)
 val li = List.rev li;
 print_endl "11111";
 fun shen_test () : unit =
   let
-    val m = (map (fn (i,t) => Thm_show t) li) in
+    val m = (map (fn (i,t,ln) =>
+    let val _ = print ((Int.toString ln)^(repeat (fn y => y^"|") (i+1) "\t"))
+    in
+    Thm_show t
+    end
+  ) li) in
   ()
   end
 ;
-
+(*мигает "\027[33;6m" *)
 
 (*old:
 fun shen_test () : unit = ps shen_tac shen_goal;
