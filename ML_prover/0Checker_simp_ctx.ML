@@ -660,9 +660,11 @@ fun Thm_show (te:Thm) = print_endl (!Thm_pp te)
 
 
 (*val types:Universal.universal *)
+val tag_Var : Var Universal.tag = Universal.tag ();
 val tag_Term : Term Universal.tag = Universal.tag ();
 val tag_Fm : Fm Universal.tag = Universal.tag ();
 
+val tvar = Universal.tagInject tag_Var;
 val term = Universal.tagInject tag_Term;
 val fm = Universal.tagInject tag_Fm;
 
@@ -676,7 +678,38 @@ fun show f t =
   end
 ;
 *)
-fun proce ((Term_f:Term->'b),(Fm_f:Fm->'b)) (f:'a->Universal.universal) (t:'a) : 'b option =
+
+(* fun fif bo x y = (if bo then x else y); (doesn't work properly) *)
+(* fun hko (x:'a) (f:'a->'b) = (f x) *)
+
+fun locf (ta:'a Universal.tag) (Ta_f:'a->'b) (u:Universal.universal) (els: 'b option): 'b option =
+(*  fif (Universal.tagIs ta u) (SOME (Ta_f (Universal.tagProject ta u))) els *)
+  if (Universal.tagIs ta u) then (SOME (Ta_f (Universal.tagProject ta u))) else els
+;
+
+fun proce
+  (
+    (Var_f:Var->'b),
+    (Term_f:Term->'b),
+    (Fm_f:Fm->'b)
+  )
+(f:'a->Universal.universal) (t:'a) : 'b option =
+  let
+    val u:Universal.universal = f t
+  in
+    (
+      (locf tag_Var Var_f u) o
+      (locf tag_Term Term_f u) o
+      (locf tag_Fm Fm_f u) o
+      (* (locf tag_Stmt Stmt_f u) o *)
+      (fn x => x)
+    )
+    NONE
+    (*raise WIP*)
+  end
+;
+
+fun proce2 ((Term_f:Term->'b),(Fm_f:Fm->'b)) (f:'a->Universal.universal) (t:'a) : 'b option =
   let val u:Universal.universal = f t in
   if Universal.tagIs tag_Term u then SOME (Term_f (Universal.tagProject tag_Term u)) else
   if Universal.tagIs tag_Fm u then SOME (Fm_f (Universal.tagProject tag_Fm u)) else
@@ -685,9 +718,10 @@ fun proce ((Term_f:Term->'b),(Fm_f:Fm->'b)) (f:'a->Universal.universal) (t:'a) :
 ;
 
 fun show (f:'a->Universal.universal) (t:'a) : unit option =
-  proce (Term_show,Fm_show) f t
+  proce (Term_show o CV,Term_show,Fm_show) f t
 ;
 
+val _ = show tvar x;
 val _ = show term (CV x);
 val _ = show fm (In (CV a) (CV b));
 
