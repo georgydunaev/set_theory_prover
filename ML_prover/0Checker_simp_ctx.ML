@@ -172,25 +172,18 @@ fun CV v = CVO (v,CFree);
 
 fun Restr_toTerm r = case r of CSubst (v,t) => t;
 
-(*
-fun Restr_mk_var (octy:Occurence) (w:Var) (r:Restr) : Restr;
-*)
 
-fun Term_mk_var_hlp f_Restr_mk_var (octy:Occurence) (w:Var) (t:Term) : Term =
+fun Term_mk_var (octy:Occurence) (w:Var) (t:Term) : Term =
  (case t of
     CVO (v,oc) => if (Var_eq w v) then CVO (w,octy) else CVO (v,oc)
   | Cc => Cc
-  | CFS (v,teli) => CFS (v, map (f_Restr_mk_var octy w) teli)
+  | CFS (v,teli) => CFS (v, map (Restr_mk_var octy w) teli)
 (*  | CTRef (p1,p2) => CTRef (p1,p2)*)
  )
-;
-
-fun Restr_mk_var (octy:Occurence) (w:Var) (r:Restr) : Restr =
+and Restr_mk_var (octy:Occurence) (w:Var) (r:Restr) : Restr =
   case r of
-    CSubst (v, t) => CSubst (v, Term_mk_var_hlp Restr_mk_var octy w t)
+    CSubst (v, t) => CSubst (v, Term_mk_var octy w t)
 ;
-
-val Term_mk_var = Term_mk_var_hlp Restr_mk_var;
 
 
 val Bot = CBot;
@@ -2008,8 +2001,6 @@ fun Fm_eq (f1:Fm)(f2:Fm) =
   |  (_, _) => false
 *)
 
-
-
 (* instead of*)
 fun MP (A:Thm)(AtoB:Thm) : Thm =
   case A of
@@ -2060,6 +2051,8 @@ fun check (p:Prf) : Thm =
   | CExisL_prf (p,A,y,x) => ExisL (check p) A y x
 ;
 
+
+(** Everything connected with various printings of Theorems & Proofs **)
 
 fun checkPlus (acc:int) (p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
   case p of
@@ -2127,6 +2120,41 @@ datatype PrePrint =
   CStage of int * Stmt (* уровень сложенности и выражение*)
 
 
+fun repeat f n x =
+  case n of
+    0 => x
+  | n => repeat f (n-1) (f x)
+;
+
+fun Thm_toPrf (thm:Thm) : Prf =
+  case thm of
+    CERROR s => raise WIP
+  | CPROVED (st,pr) => pr
+;
+
+
+fun show_proof shen_test_thm : unit =
+  let
+    val shen_prf:Prf = (Thm_toPrf shen_test_thm);
+    val (tmp_th, li) = (checkPlus 0 shen_prf 0);
+    val li = (0,tmp_th, (length li)+1)::li; (* List.concat [li , [(0,tmp_th)]];*)
+    val li = List.rev li;
+    val m = (map (fn (i,t,ln) =>
+      let
+        val _ = print ((Int.toString ln)^(repeat (fn y => y^"|") (i+1) "\t"))
+      in
+        Thm_show t
+      end
+    ) li) in
+  ()
+  end
+;
+(*мигает "\027[33;6m" *)
+
+(*old:
+fun show_proof () : unit = ps shen_tac shen_goal;
+*)
+(* fun ps (t:Tactic) (g:Goal) : unit = (Thm_show (prove t g)); *)
 
 
 (*
@@ -2139,8 +2167,7 @@ fun Prf_toString (p:Prf) : string =
 ;
 *)
 
-(* цвет переменных R(x,y) -- неверный! *)
-(* Proof manager *)
+(** Proof manager **)
 datatype GoalTree =
   CLeaf of Goal (* open goal *)
 | CBranch of Goal * Tactic * ((GoalTree ref) list); (*includes closed goals *)
@@ -2281,7 +2308,7 @@ val step2 = hd (fst (ExisL_tac y step1)); val _ = Goal_show step2;
 val InXY = In (CV x) (CV y);
 (*
 val new_shen_goal:Goal = ([], (Exis y (Fora x (AA)))-->(Fora x (Exis y (AA))) );
-fun new_shen_test () : unit = ps (
+fun new_show_proof () : unit = ps (
  ImplR_tac >>
  ForaR_tac x >>
  ExisL_tac y >>
@@ -2331,56 +2358,10 @@ val shen_tac_variant4:Tactic = (
 val shen_tac = shen_tac_variant4;
 
 val shen_test_thm = (prove shen_tac shen_goal);
-(*
-fun repeat f 0 = (fun x => x)
-  | repeat f 1 = f
-  | repeat f n = f o (repeat f (n-1))
-;
-*)
-fun repeat f n x =
-  case n of
-    0 => x
-  | n => repeat f (n-1) (f x)
-;
 
-fun Thm_toPrf (thm:Thm) : Prf =
-  case thm of
-    CERROR s => raise WIP
-  | CPROVED (st,pr) => pr
-;
-(*
-val shen_prf:Prf = (Thm_toPrf shen_test_thm);
-val (tmp_th, li) = (checkPlus 0 shen_prf 0);
-val li = (0,tmp_th, (length li)+1)::li; (* List.concat [li , [(0,tmp_th)]];*)
-val li = List.rev li;
-*)
-
-
-fun shen_test shen_test_thm : unit =
-  let
-    val shen_prf:Prf = (Thm_toPrf shen_test_thm);
-    val (tmp_th, li) = (checkPlus 0 shen_prf 0);
-    val li = (0,tmp_th, (length li)+1)::li; (* List.concat [li , [(0,tmp_th)]];*)
-    val li = List.rev li;
-    val m = (map (fn (i,t,ln) =>
-      let
-        val _ = print ((Int.toString ln)^(repeat (fn y => y^"|") (i+1) "\t"))
-      in
-        Thm_show t
-      end
-    ) li) in
-  ()
-  end
-;
-(*мигает "\027[33;6m" *)
-
-(*old:
-fun shen_test () : unit = ps shen_tac shen_goal;
-*)
-val _ = shen_test shen_test_thm;
+val _ = show_proof shen_test_thm;
 print "??? end\n";
 
-(* fun ps (t:Tactic) (g:Goal) : unit = (Thm_show (prove t g)); *)
 
 fun smf1 t1 = FS f [(CSubst (a,t1))];
 
@@ -2416,7 +2397,9 @@ val gelly_tac2 =
 ;
 
 val gelly_thm2 = (prove gelly_tac2 gelly_goal2);
-val _ = shen_test gelly_thm2;
+val _ = show_proof gelly_thm2;
+
+print "??? end\n";
 
 (*
 val _ = Goal_show gelly_goal2;
@@ -2433,7 +2416,7 @@ val step1 = hd (fst (
 
 val _ = Goal_show step1; (*Good!*)
 *)
-print "??? end\n";
+
 
 
 print "??? start\n";
