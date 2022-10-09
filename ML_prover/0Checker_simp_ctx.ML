@@ -683,7 +683,6 @@ fun show f t =
 (* fun hko (x:'a) (f:'a->'b) = (f x) *)
 
 fun locf (ta:'a Universal.tag) (Ta_f:'a->'b) (u:Universal.universal) (els: 'b option): 'b option =
-(*  fif (Universal.tagIs ta u) (SOME (Ta_f (Universal.tagProject ta u))) els *)
   if (Universal.tagIs ta u) then (SOME (Ta_f (Universal.tagProject ta u))) else els
 ;
 
@@ -702,18 +701,12 @@ fun proce
       (locf tag_Term Term_f u) o
       (locf tag_Fm Fm_f u) o
       (* (locf tag_Stmt Stmt_f u) o *)
+      (* (locf tag_Thm Thm_f u) o *)
+      (* (locf tag_Prf Prf_f u) o *)
       (fn x => x)
     )
     NONE
     (*raise WIP*)
-  end
-;
-
-fun proce2 ((Term_f:Term->'b),(Fm_f:Fm->'b)) (f:'a->Universal.universal) (t:'a) : 'b option =
-  let val u:Universal.universal = f t in
-  if Universal.tagIs tag_Term u then SOME (Term_f (Universal.tagProject tag_Term u)) else
-  if Universal.tagIs tag_Fm u then SOME (Fm_f (Universal.tagProject tag_Fm u)) else
-  NONE (*raise WIP*)
   end
 ;
 
@@ -998,43 +991,39 @@ and Restr_simsubst (acc : Var list) (rl:Restr list) (r:Restr) : Restr =
   case r of
     CSubst (v, u) => CSubst (v, Term_simsubst acc rl u)
 ;
+(*
+fun fap f l =
+  case l of
+    [] => f
+  | he::ta => (fap (f he) ta)
+;
+
+fun fap Neg_f l =
+ (case (Fm_simsubst_hlp acc rl f) of
+      SOME g => SOME (Neg g)
+    | _ => NONE)
+*)
+fun ap x f = f x;
 
 (* todo: have an accumulator of variables bound by previous quanifiers!
 it will allow much more legal substitutions.
 *)
-fun Fm_simsubst_hlp (acc : Var list) (rl:Restr list) (A:Fm) : Fm option =
+fun va1 Neg_f acc rl f = Option.map Neg_f (Fm_simsubst_hlp acc rl f)
+and va2 Impl_f acc rl f1 f2 =
+    (case ((Fm_simsubst_hlp acc rl f1), (Fm_simsubst_hlp acc rl f2)) of
+      (SOME g1,SOME g2) => SOME (Impl_f g1 g2)
+    | _ => NONE)
+and Fm_simsubst_hlp (acc : Var list) (rl:Restr list) (A:Fm) : Fm option =
   case A of
     CIn (t1,t2) => SOME (In (Term_simsubst acc rl t1) (Term_simsubst acc rl t2))
   | CEq (t1,t2) => SOME (Eq (Term_simsubst acc rl t1) (Term_simsubst acc rl t2))
   | CBot => SOME Bot
-  | CNeg f =>
-    (case (Fm_simsubst_hlp acc rl f) of
-      SOME g => SOME (Neg g)
-    | _ => NONE)
-  | CImpl (f1, f2) =>
-    (case ((Fm_simsubst_hlp acc rl f1), (Fm_simsubst_hlp acc rl f2)) of
-      (SOME g1,SOME g2) => SOME (Impl g1 g2)
-    | _ => NONE)
-  | CAnd (f1, f2) =>
-    (case ((Fm_simsubst_hlp acc rl f1), (Fm_simsubst_hlp acc rl f2)) of
-      (SOME g1,SOME g2) => SOME (And g1 g2)
-    | _ => NONE)
-  | COr (f1, f2) =>
-    (case ((Fm_simsubst_hlp acc rl f1), (Fm_simsubst_hlp acc rl f2)) of
-      (SOME g1,SOME g2) => SOME (Or g1 g2)
-    | _ => NONE)
-  | COFora (v, f) =>
-      (
-      case (Fm_simsubst_hlp (v::acc) rl f) of
-        SOME g => SOME (Fora v g)
-      | _ => NONE
-      )
-  | COExis (v, f) =>
-      (
-      case (Fm_simsubst_hlp (v::acc) rl f) of
-        SOME g => SOME (Exis v g)
-      | _ => NONE
-      )
+  | CNeg f => va1 Neg acc rl f
+  | CImpl (f1, f2) => va2 Impl acc rl f1 f2
+  | CAnd (f1, f2) => va2 And acc rl f1 f2
+  | COr (f1, f2) => va2 Or acc rl f1 f2
+  | COFora (v, f) => va1 (Fora v) (v::acc) rl f
+  | COExis (v, f) => va1 (Exis v) (v::acc) rl f
   | CCF f => SOME (CF f)
   | CPS (v, l) => SOME (PS v (map (Restr_simsubst acc rl) l))
  (* | CAF v => CAF v ???*)
