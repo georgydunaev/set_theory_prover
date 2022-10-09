@@ -541,7 +541,7 @@ val SetVarOc_toString =
     (*^(case oc of CFree => "" | CBound => "$")*)
   )
 
-fun Term_upp (x:Term) =
+fun Term_upp (x:Term) : string =
   case x of
     CVO voc => SetVarOc_toString voc
   | Cc => ("c") (* white letter means constant *)
@@ -560,7 +560,7 @@ and (*  | CTRef (n,r) => (AU_GetName() n)*)
 ; (*(Term_to_Var t)=(SOME v)*)
 
 (*todo: распечатка доказательства *)
-fun Fm_upp_hlp (x:Fm) (flag:bool)=
+fun Fm_upp_hlp (x:Fm) (flag:bool) : string =
   case x of
     CIn (t1,t2) => (Term_upp t1)^sIn^(Term_upp t2)
   | CEq (t1,t2) => (Term_upp t1)^"="^(Term_upp t2)
@@ -657,20 +657,58 @@ fun Stmt_show (st:Stmt) = print_endl (!Stmt_pp st);
 val Goal_show = Stmt_show;
 (* show theorem *)
 fun Thm_show (te:Thm) = print_endl (!Thm_pp te)
+
+
+(*val types:Universal.universal *)
+val tag_Term : Term Universal.tag = Universal.tag ();
+val tag_Fm : Fm Universal.tag = Universal.tag ();
+
+val term = Universal.tagInject tag_Term;
+val fm = Universal.tagInject tag_Fm;
+
+(*t:Universal.tag*)
+(*
+fun show f t =
+  let val u:Universal.universal = f t in
+  if Universal.tagIs tag_Term u then Term_show (Universal.tagProject tag_Term u) else
+  if Universal.tagIs tag_Fm u then Fm_show (Universal.tagProject tag_Fm u) else
+  ()
+  end
+;
+*)
+fun proce ((Term_f:Term->'b),(Fm_f:Fm->'b)) (f:'a->Universal.universal) (t:'a) : 'b option =
+  let val u:Universal.universal = f t in
+  if Universal.tagIs tag_Term u then SOME (Term_f (Universal.tagProject tag_Term u)) else
+  if Universal.tagIs tag_Fm u then SOME (Fm_f (Universal.tagProject tag_Fm u)) else
+  NONE (*raise WIP*)
+  end
+;
+
+fun show (f:'a->Universal.universal) (t:'a) : unit option =
+  proce (Term_show,Fm_show) f t
+;
+
+val _ = show term (CV x);
+val _ = show fm (In (CV a) (CV b));
+
+
 (*fun apply (F:Fm) (T:Thm) = *)
 
 
 fun Term_showDef (t:Term) =
-  print_endl ("DEFINITION: "^
-  (case t of
-(*   CTRef (n, r) => ((AU_GetName() n)^(AU_DefEq())^((!Term_pp) (!r)))
-  |*) _ => "ERROR: Not a definition."))
+  print_endl ("DEFINITION: "^ (
+    case t of
+    (*CTRef (n, r) => ((AU_GetName() n)^(AU_DefEq())^((!Term_pp) (!r)))
+    |*)_ => "ERROR: Not a definition.")
+  )
 
 fun Fm_showDef (f:Fm) =
-  print_endl ("DEFINITION: "^
-  (case f of
-   CFRef (n, r) => ((AU_GetName() n)^(AU_DefEqv())^((!Fm_pp) (!r)))
-  | _ => "ERROR: Not a definition."))
+  print_endl ("DEFINITION: "^ (
+    case f of
+      CFRef (n, r) => ((AU_GetName() n)^(AU_DefEqv())^((!Fm_pp) (!r)))
+    | _ => "ERROR: Not a definition."
+  )
+);
 
 (**** Parafernalia ****)
 val conj_list : bool list -> bool =
@@ -695,32 +733,33 @@ case r of
 | CSubst (v,t) => *)
 
 fun RL_isFree (x:Var)(rl:Restr list):bool =
-case rl of
-  [] => true
-(*| (CNotIn v)::ta => *)
-| (CSubst (v,t))::ta => (
-let
-  val A = not (Var_eq x v)
-  val B = Term_isFree x t
-in
-  (if (A andalso B) then (RL_isFree v ta) else false)
-  orelse
-  (if (A orelse  B) then (RL_isFree x ta) else false)
-end)
+  case rl of
+    [] => true
+  (*| (CNotIn v)::ta => *)
+  | (CSubst (v,t))::ta => (
+    let
+      val A = not (Var_eq x v)
+      val B = Term_isFree x t
+    in
+        (if (A andalso B) then (RL_isFree v ta) else false)
+      orelse
+        (if (A orelse  B) then (RL_isFree x ta) else false)
+    end
+  )
 
 (*(fn x => if x>0 then (x-1))*)
 
 fun Fm_isFree (x:Var)(A:Fm): bool =
   case A of
-    CIn (t1,t2) => ((Term_isFree x t1) orelse (Term_isFree x t2))
-  | CEq (t1,t2) => ((Term_isFree x t1) orelse (Term_isFree x t2))
+    CIn (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
+  | CEq (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
   | CBot => false
-  | CNeg f => (Fm_isFree x f)
+  | CNeg f => Fm_isFree x f
   | CImpl (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | CAnd (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | COr (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
-  | COFora (v, f) => (if (Var_eq x v) then false else (Fm_isFree x f)) (*not .. andalso *)
-  | COExis (v, f) => (if (Var_eq x v) then false else (Fm_isFree x f))
+  | COFora (v, f) => (not (Var_eq x v)) andalso (Fm_isFree x f)
+  | COExis (v, f) => (not (Var_eq x v)) andalso (Fm_isFree x f)
   | CCF f => false
   | CPS (v, l) => disj_list (map ((Term_isFree x)o Restr_toTerm) l)
   (*| CAF v => true*)
@@ -1558,7 +1597,7 @@ val NegR_tac_val : Validation = (
    (case l of
      [t0] => NegR t0
    | _ => (ERROR "validation error"))
-  );
+);
 
 fun NegR_tac (g:Goal) : Goal list * Validation = (
   case g of
@@ -1585,11 +1624,12 @@ fun NegR_tac (g:Goal) : Goal list * Validation = (
     )
   )*)
 fun ForaR_tac_val (A:Fm)(y:Var)(x:Var) : Validation = (
-      fn (l:Thm list) =>
-   (case l of
-     [t0] => ForaR t0 A y x
-   | _ => (ERROR "validation error"))
-  );
+  fn (l:Thm list) => (
+    case l of
+      [t0] => ForaR t0 A y x
+    | _ => (ERROR "validation error")
+  )
+);
 
 (*
 Ant |- Kon
@@ -1602,13 +1642,14 @@ fun ForaR_tac (y:Var)(g:Goal) : Goal list * Validation = (
     (Ant, Kon) => (
     case Kon of
       COFora (x,A) => (
-  let val A = (Fm_mk_var CFree x A) in
+  let
+    val A = (Fm_mk_var CFree x A) in
   if (disj_list (map (Fm_isFree y) ((Fora x A)(*is it necessary?yes*)::Ant))) then
     raise (excTac "ForaR_tac: a free variable chosen.")
   else
-      case (Fm_subst (CV y) x A) of
-        NONE => (raise (excTac "ForaR_tac: such substitution is not possible!"))
-      | SOME Atx => ([(Ant, Atx)], (ForaR_tac_val A y x))
+    case (Fm_subst (CV y) x A) of
+      NONE => (raise (excTac "ForaR_tac: such substitution is not possible!"))
+    | SOME Atx => ([(Ant, Atx)], (ForaR_tac_val A y x))
   end
       )
     | _ => (raise (excTac "ForaR_tac: Formula is not a quantification!"))
