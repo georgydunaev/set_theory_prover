@@ -1765,11 +1765,12 @@ fun ForaL_tac (t:Term)(g:Goal) : Goal list * Validation = (
 
 (** ExisR_tac **)
 fun ExisR_tac_val (A:Fm)(t:Term)(x:Var) : Validation = (
-      fn (l:Thm list) =>
-   (case l of
-     [t0] => ExisR t0 A t x
-   | _ => (ERROR "validation error"))
-  );
+  fn (l:Thm list) => (
+    case l of
+      [t0] => ExisR t0 A t x
+    | _ => (ERROR "validation error")
+  )
+);
 
 fun ExisR_tac (t:Term)(g:Goal) : Goal list * Validation = (
   case g of
@@ -1788,18 +1789,19 @@ fun ExisR_tac (t:Term)(g:Goal) : Goal list * Validation = (
 
 (** AndR_tac **)
 val AndR_tac_val : Validation = (
-  fn (l:Thm list) =>
-   (case l of
-     [t1, t2] => AndR t1 t2
-   | _ => (ERROR "validation error"))
-  );
+  fn (l:Thm list) => (
+    case l of
+      [t1, t2] => AndR t1 t2
+    | _ => (ERROR "validation error")
+  )
+);
 
 fun AndR_tac (g:Goal) : Goal list * Validation = (
   case g of
     (Ant, Kon) => (
     case Kon of
       CAnd (A,B) => (
-([(Ant, A),(Ant, B)], (AndR_tac_val))
+        ([(Ant, A),(Ant, B)], (AndR_tac_val))
       )
     | _ => (raise (excTac "AndR_tac: Formula is not a conjunction!"))
   )
@@ -1817,11 +1819,11 @@ fun flatten l = foldr (op @) [] l;
 
 (** THENL **)
 fun THENL_construct_validation_hlp
-(w: Validation)
-(accum : Thm list)
-(gls : Goal list list)
-(vs : Validation list)
-: Validation = (* Thm list -> Thm*)
+  (w: Validation)
+  (accum : Thm list)
+  (gls : Goal list list)
+  (vs : Validation list)
+  : Validation = (* Thm list -> Thm*)
   (fn l:Thm list =>
   case (gls,vs) of
     ([],[]) => w (List.rev accum)
@@ -1841,8 +1843,8 @@ fun THENL_construct_validation w gls vs =
   THENL_construct_validation_hlp w [] gls vs;
 
 
-fun THENL (t1:Tactic)(tali:Tactic list) : Tactic =
-(fn g:Goal =>(
+fun THENL (t1:Tactic)(tali:Tactic list) : Tactic = (
+  fn g:Goal =>
   let
     val (gl, va) : Goal list * Validation = (t1 g)
     val resl : (Goal list * Validation) list =
@@ -1854,28 +1856,28 @@ fun THENL (t1:Tactic)(tali:Tactic list) : Tactic =
   in
     (retgl, retva) (* Goal list * (Thm list -> Thm)*)
   end
-));
+);
 
-fun THEN (t1:Tactic)(t2:Tactic) : Tactic =
-(fn g:Goal =>(
+fun THEN (t1:Tactic)(t2:Tactic) : Tactic = (
+  fn g:Goal =>
   let
     val (gl, va) : Goal list * Validation = (t1 g)
     val tali = List.tabulate ((length gl), fn _ => t2)
   in
     (THENL t1 tali) g
   end
-));
+);
 
-val op >| = (fn (x,y)=>THENL x y);
+val op >| = (fn (x,y) => THENL x y);
 infix >|
 
-val op >> = (fn (x,y)=>THEN x y);
+val op >> = (fn (x,y) => THEN x y);
 infix >>
 
 
 
 (** Other tacticals **)
-fun Tac_apply (tac:Tactic) (goal:Goal) : Goal list = []
+fun Tac_apply (tac:Tactic) (goal:Goal) : Goal list = [];
 
 
 fun prove (t:Tactic) (g:Goal) : Thm = (snd (t g)) [];
@@ -1884,7 +1886,7 @@ fun ps (t:Tactic) (g:Goal) : unit = (Thm_show (prove t g));
 (** Examples **)
 
 
-val g1:Goal = ([AA], AA)
+val g1:Goal = ([AA], AA);
 val fin1 = (Ident_tac g1);
 val q1:Thm = (snd fin1) [];
 Thm_show q1;
@@ -1920,6 +1922,7 @@ fun ImplR_tac_va (x:Thm list) : Thm =
   case x of
     [t0] => ImplR t0
   | _ => ERROR "validation error"
+;
 
 val aim : Thm = ImplR (Ident (AA));
 
@@ -1981,30 +1984,34 @@ fun NegI (l:Ctx)(d:Thm) : Thm =
 ;
 
 fun Gen (l:Ctx)(x:Var) (phi:Fm) : Thm
-  = PROVED l (Fora x phi) cheat_prf;
+  = PROVED l (Fora x phi) cheat_prf
+;
 
 fun B1(l:Ctx)(x:Var)(A:Fm)(B:Fm):Thm =
   if (Fm_isFree x A) orelse (disj_list (map (Fm_isFree x) l)) then
     ERROR ("Bernay's rule 1: "^(Var_toString x)^" is a free variable in A:="^(!Fm_pp A))
   else
     PROVED l ((A-->B)-->(A-->(Fora x B))) cheat_prf
+;
 
 fun B2(l:Ctx)(x:Var)(A:Fm)(B:Fm):Thm =
   if (Fm_isFree x B) orelse (disj_list (map (Fm_isFree x) l)) then
     ERROR ("Bernay's rule 2: "^(Var_toString x)^" is a free variable in B:="^(!Fm_pp B))
   else
     PROVED l ((A-->B)-->((Exis x A)-->B)) cheat_prf
-
+;
 
 fun A12 (l:Ctx)(x:Var)(t:Term)(A:Fm):Thm =
   case (Fm_subst t x A) of
-   SOME A' => PROVED l ((Fora x A)-->A') cheat_prf
+    SOME A' => PROVED l ((Fora x A)-->A') cheat_prf
   | NONE => ERROR eTermSubst
+;
 
 fun A13 (l:Ctx)(x:Var)(t:Term)(A:Fm):Thm =
   case (Fm_subst t x A) of
    SOME A' => PROVED l (A'-->(Exis x A)) cheat_prf
   | NONE => ERROR eTermSubst
+;
 
 (*
 fun A1 (A:Fm)(B:Fm) : Thm =
@@ -2071,7 +2078,7 @@ fun MP (A:Thm)(AtoB:Thm) : Thm =
         ERROR "MP2"
     end
   | _ => ERROR "MP1"
-
+;
 
 fun check (p:Prf) : Thm =
   case p of
@@ -2162,7 +2169,7 @@ and checkPlus (acc:int) (p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
 (* for printing purposes *)
 datatype PrePrint =
   CStage of int * Stmt (* уровень сложенности и выражение*)
-
+;
 
 fun repeat f n x =
   case n of
@@ -2214,7 +2221,8 @@ fun Prf_toString (p:Prf) : string =
 (** Proof manager **)
 datatype GoalTree =
   CLeaf of Goal (* open goal *)
-| CBranch of Goal * Tactic * ((GoalTree ref) list); (*includes closed goals *)
+| CBranch of Goal * Tactic * ((GoalTree ref) list)
+; (*includes closed goals *)
 
 val p_AtoA_goal : Goal = ([], AA --> AA);
 val current_goal : Goal ref = ref p_AtoA_goal;
@@ -2223,22 +2231,22 @@ val goal_tree:GoalTree ref = ref (CLeaf p_AtoA_goal);
 val Goal_show = Stmt_show;
 val Goals_show = map Goal_show;
 
-fun firstSome (aol :('a option) list): 'a option =
-(case aol of
-  [] => NONE
-| h::t =>
-(case h of
-  NONE => firstSome t
-| SOME a => SOME a
-)
-)
+fun firstSome (aol :('a option) list): 'a option = (
+  case aol of
+    [] => NONE
+  | h::t => (
+    case h of
+      NONE => firstSome t
+    | SOME a => SOME a
+  )
+);
 
 
 
 fun top_goalTree (t:GoalTree ref) : (GoalTree ref) option =
- case !t of
-   CLeaf g => SOME t
- | CBranch (g, ta, gtrl) => firstSome (map top_goalTree gtrl)
+  case !t of
+    CLeaf g => SOME t
+  | CBranch (g, ta, gtrl) => firstSome (map top_goalTree gtrl)
 ;
 
 
@@ -2246,13 +2254,14 @@ fun get_tactic (gt:GoalTree ref) : Tactic =
   case !gt of
     CLeaf g => (raise (excErr "Proof is not ready!"))
   | CBranch (g, ta, gtrl) =>
-(ta >| (map get_tactic gtrl));
+    (ta >| (map get_tactic gtrl))
+;
 
 fun get_goal (gt:GoalTree) : Goal =
-(case gt of
-  CLeaf g => g
-| CBranch (g, ta, gtrl) => g
-);
+  case gt of
+    CLeaf g => g
+  | CBranch (g, ta, gtrl) => g
+;
 
 fun get_thm () = prove (get_tactic goal_tree) (get_goal (!goal_tree));
 
@@ -2265,10 +2274,12 @@ fun ss () =
     )
   | NONE => (print_endl "Proof is ready!"; Thm_show (get_thm ()))
   )
+;
 
-fun set_goal (g:Goal) =
-  (goal_tree:= (CLeaf g);
-  ss());
+fun set_goal (g:Goal) = (
+  goal_tree := (CLeaf g);
+  ss()
+);
 
 
 fun ee (ta:Tactic) : unit =
@@ -2285,7 +2296,7 @@ fun ee (ta:Tactic) : unit =
        )
      | _ => (raise (excErr "Anomaly!"))
     )
-
+;
 
 
 (* different examples *)
@@ -2293,18 +2304,20 @@ fun ee (ta:Tactic) : unit =
 fun CHEAT1 (w:Var)(x:Var)(y:Var)(P:Term)(m:Var) =
   PROVED [Exis w (In (CV w) P)]
     (Exis x (And (In (CV x) P) ((In (CV x) P) --> (Fora y (In (CV y) P))))) cheat_prf
-
+;
 
 fun AtoA (l:Ctx)(A:Fm): Thm
   = MP (A1 l A A) (MP (A1 l A (A-->A)) (A2 l A (A-->A) A))
+;
 
 fun AtoA_prf (l:Ctx)(A:Fm):Prf
   = MP_prf (A1_prf l A A) (MP_prf (A1_prf l A (A-->A)) (A2_prf l A (A-->A) A))
-
+;
 
 
 fun nan2e (l:Ctx)(x:Var)(P:Fm): Thm
   = PROVED l ((Neg (Fora x (Neg P))) --> Exis x P) cheat_prf
+;
 
 (* Drinker paradox *)
 (* Exis x (In x D --> Fora y (In y D)) *)
@@ -2312,18 +2325,24 @@ fun nan2e (l:Ctx)(x:Var)(P:Fm): Thm
 *)
 fun DP_fm (x:Var) (y:Var) (P:Term) =
   Exis x ((In (CV x) P) --> (Fora y (In (CV y) P)))
+;
 
 fun a001 (x:Var) (y:Var) (P:Term) =
   Neg (Fora x(Neg ((In (CV x) P) --> (Fora y (In (CV y) P)))))
+;
 
 fun a002 (x:Var) (y:Var) (D:Term) =
   Fora x(Neg ((In (CV x) D) --> (Fora y (In (CV y) D))))
+;
 
 fun a003 (x:Var) (y:Var) (D:Term) =
   (Neg ((In (CV x) D) --> (Fora y (In (CV y) D))))
+;
 
 fun a004 (x:Var) (y:Var) (D:Term) =
   ((In (CV x) D) /\ Neg (Fora y (In (CV y) D)))
+;
+
 (*
 case AtoB of
  PROVED (Impl A (Impl B A))
@@ -2364,39 +2383,39 @@ fun new_show_proof () : unit = ps (
 print "??? start\n";
 val shen_goal:Goal = ([], (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY))) );
 val shen_tac_variant1:Tactic = (
- ImplR_tac >>
- ForaR_tac x >>
- ExisL_tac y >>
- ExisR_tac (CV y) >>
- ForaL_tac (CV x) >>
- Ident_tac
+  ImplR_tac >>
+  ForaR_tac x >>
+  ExisL_tac y >>
+  ExisR_tac (CV y) >>
+  ForaL_tac (CV x) >>
+  Ident_tac
 );
 
 val shen_tac_variant2:Tactic = (
- ImplR_tac >>
- ExisL_tac y >>
- ForaR_tac x >>
- ExisR_tac (CV y) >>
- ForaL_tac (CV x) >>
- Ident_tac
+  ImplR_tac >>
+  ExisL_tac y >>
+  ForaR_tac x >>
+  ExisR_tac (CV y) >>
+  ForaL_tac (CV x) >>
+  Ident_tac
 );
 
 val shen_tac_variant3:Tactic = (
- ImplR_tac >>
- ExisL_tac y >>
- ForaR_tac x >>
- ForaL_tac (CV x) >>
- ExisR_tac (CV y) >>
- Ident_tac
+  ImplR_tac >>
+  ExisL_tac y >>
+  ForaR_tac x >>
+  ForaL_tac (CV x) >>
+  ExisR_tac (CV y) >>
+  Ident_tac
 );
 
 val shen_tac_variant4:Tactic = (
- ImplR_tac >>
- ForaR_tac x >>
- ExisL_tac y >>
- ForaL_tac (CV x) >>
- ExisR_tac (CV y) >>
- Ident_tac
+  ImplR_tac >>
+  ForaR_tac x >>
+  ExisL_tac y >>
+  ForaL_tac (CV x) >>
+  ExisR_tac (CV y) >>
+  Ident_tac
 );
 
 val shen_tac = shen_tac_variant4;
@@ -2415,9 +2434,9 @@ val somef = FS f [(CSubst (a,CV a)), (CSubst (b,CV b))];
 val somef1 = FS f [(CSubst (a,CV w)), (CSubst (b,CV w))];
 
 val assosF = (Fora x (Fora y (Fora z (
-Eq
-(smf (smf (CV x) (CV y)) (CV z))
-(smf (CV x)(smf (CV y) (CV z))
+  Eq
+    (smf (smf (CV x) (CV y)) (CV z))
+    (smf (CV x)(smf (CV y) (CV z))
 )))));
 
 val H1 = (Fora x (Exis y (Eq (smf (smf (CV x) (CV y)) (CV x)) (CV x))))
@@ -2426,23 +2445,21 @@ val gelly_goal:Goal = ([assosF, H1], (Exis w ( Eq (somef1) (CV w))) );
 val _ = Goal_show gelly_goal;
 
 val gelly_goal2:Goal = (
-[(Fora y (Fora x( Eq (smf1 (CV x)) (smf1 (CV y)))) )  ],
-(Exis y (Fora x( Eq (smf1 (CV x)) (CV y))) )
+ [(Fora y (Fora x( Eq (smf1 (CV x)) (smf1 (CV y)))) )  ],
+ (Exis y (Fora x( Eq (smf1 (CV x)) (CV y))) )
 );
 
 print "??? start\n";
-
 val gelly_tac2 =
- ForaL_tac (CV c) >>
- ExisR_tac (smf1 (CV c)) >>
- ForaR_tac d >>
- ForaL_tac (CV d) >>
- Ident_tac
+  ForaL_tac (CV c) >>
+  ExisR_tac (smf1 (CV c)) >>
+  ForaR_tac d >>
+  ForaL_tac (CV d) >>
+  Ident_tac
 ;
 
 val gelly_thm2 = (prove gelly_tac2 gelly_goal2);
 val _ = show_proof gelly_thm2;
-
 print "??? end\n";
 
 (*
@@ -2462,39 +2479,43 @@ val _ = Goal_show step1; (*Good!*)
 *)
 
 
-
 print "??? start\n";
 val someR = PS R [(CSubst (x,CV x)), (CSubst (y,CV y))] (*CV x) (CV y*);
 val shen_goal2:Goal = ([], (Exis y (Fora x (someR)))-->(Fora x (Exis y (someR))) );
 fun shen_test2 () : unit = ps (
- ImplR_tac >>
- ForaR_tac x >>
- ExisL_tac y >>
- ExisR_tac (CV y) >>
- ForaL_tac (CV x) >>
- Ident_tac
+  ImplR_tac >>
+  ForaR_tac x >>
+  ExisL_tac y >>
+  ExisR_tac (CV y) >>
+  ForaL_tac (CV x) >>
+  Ident_tac
 ) shen_goal2;
 val _ = shen_test2 ();
 print "??? end\n";
 
 val step1 = hd (fst (
-(ImplR_tac >>
- ForaR_tac a >>
- ExisL_tac b >>
- ExisR_tac (CV b) (*>>
- ForaL_tac (CV a) >>
- Ident_tac*)
-) shen_goal2
-)); val _ = Goal_show step1; (*Good!*)
+  (
+    ImplR_tac >>
+    ForaR_tac a >>
+    ExisL_tac b >>
+    ExisR_tac (CV b) (*>>
+    ForaL_tac (CV a) >>
+    Ident_tac*)
+  ) shen_goal2
+));
+
+val _ = Goal_show step1; (*Good!*)
 
 val step1 = hd (fst (
-(ImplR_tac >>
- ForaR_tac x >>
- ExisL_tac y >>
- ExisR_tac (CV y) >>
- ForaL_tac (CV x)
-) shen_goal2
-)); val _ = Goal_show step1; (* Also good! *)
+  (
+    ImplR_tac >>
+    ForaR_tac x >>
+    ExisL_tac y >>
+    ExisR_tac (CV y) >>
+    ForaL_tac (CV x)
+  ) shen_goal2
+));
+val _ = Goal_show step1; (* Also good! *)
 
 val and_goal:Goal = ([], AA --> (AA /\ AA));
 fun and_test () : unit = ps (
@@ -2519,7 +2540,6 @@ val f2nen_goal :Goal = ([], (Fora x AA) --> (Neg (Exis x(Neg AA))));
 fun drinker() = (
   let
     val ctx1 = [Exis w (In (CV w) tP)]
-
 
 
     val s03 = PROVED [Exis w (In (CV w) tP)]
@@ -2618,7 +2638,8 @@ fun main() = (
     print_endl "\226\143\144";
     print_endl "\226\143\144";*)
     ()
-  end);
+  end
+);
 
 
 (*
