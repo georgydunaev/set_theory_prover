@@ -528,10 +528,30 @@ fun Term_to_Var (t:Term) : Var option =
     CVO (v,oc) => SOME v
   | _ => NONE
 
+fun Option_map2 (f:'a->'b->'c) (a:'a option) (b:'b option) : 'c option =
+  case (a,b) of
+    (SOME a, SOME b) => SOME (f a b)
+  | _ => NONE
+;
+
+fun opt_lift (f:'a->'b->bool) (a:'a option) (b:'b option) : bool =
+  let
+    val q = (Option_map2 f a b)
+  in
+    (isSome q) andalso (valOf q)
+  end
+;
+
+fun curry f x y = f (x, y);
+
+val www = opt_lift (curry (<)) (SOME 0) (SOME 0);
+val _ = print_endl (Bool.toString www)
+(*
 fun opt_lift (f:'a->'b->bool) (a:'a option) (b:'b option) : bool =
   case (a,b) of
     (SOME a, SOME b) => f a b
   | _ => false
+*)
 
 val SetVarOc_toString =
   fn (v, oc) =>
@@ -659,7 +679,25 @@ val Goal_show = Stmt_show;
 fun Thm_show (te:Thm) = print_endl (!Thm_pp te)
 
 
-(*val types:Universal.universal *)
+(*fun apply (F:Fm) (T:Thm) = *)
+
+fun Term_showDef (t:Term) =
+  print_endl ("DEFINITION: "^ (
+    case t of
+    (*CTRef (n, r) => ((AU_GetName() n)^(AU_DefEq())^((!Term_pp) (!r)))
+    |*)_ => "ERROR: Not a definition.")
+  )
+
+fun Fm_showDef (f:Fm) =
+  print_endl ("DEFINITION: "^ (
+    case f of
+      CFRef (n, r) => ((AU_GetName() n)^(AU_DefEqv())^((!Fm_pp) (!r)))
+    | _ => "ERROR: Not a definition."
+  )
+);
+
+
+(** Definitions with tags for common functions **)
 val tag_Var : Var Universal.tag = Universal.tag ();
 val tag_Term : Term Universal.tag = Universal.tag ();
 val tag_Fm : Fm Universal.tag = Universal.tag ();
@@ -667,20 +705,6 @@ val tag_Fm : Fm Universal.tag = Universal.tag ();
 val tvar = Universal.tagInject tag_Var;
 val term = Universal.tagInject tag_Term;
 val fm = Universal.tagInject tag_Fm;
-
-(*t:Universal.tag*)
-(*
-fun show f t =
-  let val u:Universal.universal = f t in
-  if Universal.tagIs tag_Term u then Term_show (Universal.tagProject tag_Term u) else
-  if Universal.tagIs tag_Fm u then Fm_show (Universal.tagProject tag_Fm u) else
-  ()
-  end
-;
-*)
-
-(* fun fif bo x y = (if bo then x else y); (doesn't work properly) *)
-(* fun hko (x:'a) (f:'a->'b) = (f x) *)
 
 fun locf (ta:'a Universal.tag) (Ta_f:'a->'b) (u:Universal.universal) (els: 'b option): 'b option =
   if (Universal.tagIs ta u) then (SOME (Ta_f (Universal.tagProject ta u))) else els
@@ -703,10 +727,10 @@ fun proce
       (* (locf tag_Stmt Stmt_f u) o *)
       (* (locf tag_Thm Thm_f u) o *)
       (* (locf tag_Prf Prf_f u) o *)
+      (* (locf tag_Theory Theory_f u) o *)
       (fn x => x)
     )
     NONE
-    (*raise WIP*)
   end
 ;
 
@@ -719,23 +743,6 @@ val _ = show term (CV x);
 val _ = show fm (In (CV a) (CV b));
 
 
-(*fun apply (F:Fm) (T:Thm) = *)
-
-
-fun Term_showDef (t:Term) =
-  print_endl ("DEFINITION: "^ (
-    case t of
-    (*CTRef (n, r) => ((AU_GetName() n)^(AU_DefEq())^((!Term_pp) (!r)))
-    |*)_ => "ERROR: Not a definition.")
-  )
-
-fun Fm_showDef (f:Fm) =
-  print_endl ("DEFINITION: "^ (
-    case f of
-      CFRef (n, r) => ((AU_GetName() n)^(AU_DefEqv())^((!Fm_pp) (!r)))
-    | _ => "ERROR: Not a definition."
-  )
-);
 
 (**** Parafernalia ****)
 val conj_list : bool list -> bool =
@@ -744,11 +751,12 @@ val conj_list : bool list -> bool =
 val disj_list : bool list -> bool =
  foldr (fn (x,y) => x orelse y) false
 
+fun Var_isFree (x:Var)(v:Var):bool = (Var_eq x v)
 
-fun Term_isFree (x:Var)(t:Term): bool =
+fun Term_isFree (x:Var)(t:Term):bool =
   case t of
     CVO (v,oc) => (case oc of
-                    CFree => (Var_eq x v)
+                    CFree => Var_isFree x v
                   | CBound => false)
   | Cc => false
   | CFS (v, l) => disj_list (map ((Term_isFree x)o Restr_toTerm) l)
@@ -991,28 +999,11 @@ and Restr_simsubst (acc : Var list) (rl:Restr list) (r:Restr) : Restr =
   case r of
     CSubst (v, u) => CSubst (v, Term_simsubst acc rl u)
 ;
-(*
-fun fap f l =
-  case l of
-    [] => f
-  | he::ta => (fap (f he) ta)
-;
 
-fun fap Neg_f l =
- (case (Fm_simsubst_hlp acc rl f) of
-      SOME g => SOME (Neg g)
-    | _ => NONE)
-*)
-fun ap x f = f x;
-
-(* todo: have an accumulator of variables bound by previous quanifiers!
-it will allow much more legal substitutions.
-*)
-fun va1 Neg_f acc rl f = Option.map Neg_f (Fm_simsubst_hlp acc rl f)
-and va2 Impl_f acc rl f1 f2 =
-    (case ((Fm_simsubst_hlp acc rl f1), (Fm_simsubst_hlp acc rl f2)) of
-      (SOME g1,SOME g2) => SOME (Impl_f g1 g2)
-    | _ => NONE)
+fun va1 unary_f acc rl f =
+  Option.map unary_f (Fm_simsubst_hlp acc rl f)
+and va2 binary_f acc rl f1 f2 =
+  Option_map2 binary_f (Fm_simsubst_hlp acc rl f1) (Fm_simsubst_hlp acc rl f2)
 and Fm_simsubst_hlp (acc : Var list) (rl:Restr list) (A:Fm) : Fm option =
   case A of
     CIn (t1,t2) => SOME (In (Term_simsubst acc rl t1) (Term_simsubst acc rl t2))
@@ -1066,11 +1057,7 @@ fun replaceOne (A:Fm)(B:Fm)(c:Ctx) : Ctx option =
       if (Fm_eq A F) then
         SOME (B::t)
       else
-        (
-        case (replaceOne A B t) of
-          NONE => NONE
-        | SOME res => SOME (F::res)
-        )
+        (Option.map (fn l => F::l) (replaceOne A B t))
     )
 (*** Direct rules: ***)
 
@@ -2118,7 +2105,21 @@ fun check (p:Prf) : Thm =
 
 (** Everything connected with various printings of Theorems & Proofs **)
 
-fun checkPlus (acc:int) (p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
+fun calcPlusT (acc:int) (p:Prf) (ln:int)
+  (ForaL_f:Thm -> Fm -> Term -> Var -> Thm) A (t:Term) x =
+    let
+      val (oldthm, h) = (checkPlus acc p ln)
+      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
+      val newthm = (ForaL_f oldthm A t x)
+    in (newthm, (acc,oldthm,oldln+ln+1)::h) end
+and calcPlusV (acc:int) (p:Prf) (ln:int)
+  (ForaL_f:Thm -> Fm -> Var -> Var -> Thm) A (t:Var) x =
+    let
+      val (oldthm, h) = (checkPlus acc p ln)
+      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
+      val newthm = (ForaL_f oldthm A t x)
+    in (newthm, (acc,oldthm,oldln+ln+1)::h) end
+and checkPlus (acc:int) (p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
   case p of
     Ccheat_prf => raise WIP
 (*  | CA0_prf l => raise WIP
@@ -2148,31 +2149,10 @@ fun checkPlus (acc:int) (p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
   | CNegR_prf p => raise WIP
   | CNegL_prf (p,f) => raise WIP
 
-  | CForaL_prf (p,A,t,x) =>
-    let
-      val (oldthm, h) = (checkPlus acc p ln)
-      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
-      val newthm = (ForaL oldthm A t x)
-    in (newthm, (acc,oldthm,oldln+ln+1)::h) end
-  | CExisR_prf (p,A,t,x) =>
-    let
-      val (oldthm, h) = (checkPlus acc p ln)
-      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
-      val newthm = (ExisR oldthm A t x)
-    in (newthm, (acc,oldthm,oldln+ln+1)::h) end
-  | CForaR_prf (p,A,y,x) =>
-    let
-      val (oldthm, h) = (checkPlus acc p ln)
-      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
-      val newthm = (ForaR oldthm A y x)
-    in (newthm, (acc,oldthm,oldln+ln+1)::h) end
-  | CExisL_prf (p,A,y,x) =>
-    let
-      val (oldthm, h) = (checkPlus acc p ln)
-      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
-      (*List.hd (List.concat [h, [(0,oldthm,0)]])*)
-      val newthm = (ExisL oldthm A y x)
-    in (newthm, (acc,oldthm,oldln+ln+1)::h) end
+  | CForaL_prf (p,A,t,x) => (calcPlusT acc p ln ForaL A t x)
+  | CExisR_prf (p,A,t,x) => (calcPlusT acc p ln ExisR A t x)
+  | CForaR_prf (p,A,y,x) => (calcPlusV acc p ln ForaR A y x)
+  | CExisL_prf (p,A,y,x) => (calcPlusV acc p ln ExisL A y x)
   | _ => raise WIP
 ;
 
