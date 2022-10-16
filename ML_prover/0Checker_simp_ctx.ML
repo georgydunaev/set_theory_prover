@@ -292,7 +292,7 @@ fun Fm_mk_name (octy:Occurence) (w:Name) (f:Fm) : Fm =
   | CPS (v,oc,teli) =>
   let
     val (v',oc') = if (Name_eq w v) then 
-      (if teli=[] then (w,octy) else raise WIP) (*dont know yet how to substitute formulas *)
+      (if teli=[] then (w,octy) else raise (excErr "dont know yet how to substitute formulas")) (**)
     else (v,oc)
   in 
     PS v' oc' (map (Restr_mk_name octy w) teli)
@@ -1108,7 +1108,7 @@ fun Term_simsubst (acc : Name list) (rl:Restr list) (u:Term) : Term =
   | Cc => Cc
   |*) CFS (v, oc, l) =>
   let
-    val CFS (v',oc', _) =
+    val CFS (v',oc', l') =
     (
       if oc = CFree then
         (Name_simsubst acc rl v)
@@ -1116,7 +1116,7 @@ fun Term_simsubst (acc : Name list) (rl:Restr list) (u:Term) : Term =
         (CVO (v,oc))
     )
   in
-    (FS v' oc' (map (Restr_simsubst acc rl) l))
+    (FS v' oc' (map (Restr_simsubst acc rl) l'))
   end
 and Restr_simsubst (acc : Name list) (rl:Restr list) (r:Restr) : Restr =
   case r of
@@ -1910,7 +1910,7 @@ fun ForaL_tac (t:Term)(g:Goal) : Goal list * Validation = (
   case g of
     (Ant, Kon) => (
   case (findFirstFora Ant) of
-    NONE => raise WIP
+    NONE => raise (excErr "ForaL_tac: NONE1")
   | SOME (x,A) =>
 (
   let val A = (Fm_mk_name CFree x A) in
@@ -1919,7 +1919,7 @@ fun ForaL_tac (t:Term)(g:Goal) : Goal list * Validation = (
       | SOME Atx =>
       (
         case (replaceOne (Fora x A) Atx Ant) of
-          NONE => raise WIP (*ERROR eFmNotFound*) (*this will never be raised*)
+          NONE => raise (excErr "ForaL_tac: NONE3") (*ERROR eFmNotFound*) (*this will never be raised*)
         | SOME newctx =>
           ([(newctx, Kon)], (ForaL_tac_val A t x))
       )
@@ -1938,15 +1938,24 @@ fun ExisR_tac_val (A:Fm)(t:Term)(x:Name) : Validation = (
   )
 );
 
+(* TODO: reduce the amount of calls! debug *)
 fun ExisR_tac (t:Term)(g:Goal) : Goal list * Validation = (
   case g of
     (Ant, Kon) => (
     case Kon of
       COExis (x,A) => (
-  let val A = (Fm_mk_name CFree x A) in
-      case (Fm_subst t x A) of
+  let
+    val A = (Fm_mk_name CFree x A)
+    val A' =  (Fm_subst t x A)
+    (*val _ = print_endl ("debug1: "^ (Fm_upp A))*)
+    (*val _ =*)
+  in
+      case A' of
         NONE => (raise (excTac "ForaR_tac: such substitution is not possible!"))
-      | SOME Atx => ([(Ant, Atx)], (ExisR_tac_val A t x))
+      | SOME Atx => 
+        (*let val _ = print_endl ("debug2: "^ (Fm_upp Atx)) in*)
+        ([(Ant, Atx)], (ExisR_tac_val A t x))
+        (*end*)
   end
       )
     | _ => (raise (excTac "ExisR_tac: Formula is not a quantification!"))
@@ -2002,7 +2011,7 @@ fun THENL_construct_validation_hlp
      in
        THENL_construct_validation_hlp w (newthm::accum) t r restThmList
      end)
-  | (_,_) => raise WIP
+  | (_,_) => raise (excErr "THENL_construct_validation_hlp")
 );
 
 fun THENL_construct_validation w gls vs =
@@ -2248,8 +2257,8 @@ fun MP (A:Thm)(AtoB:Thm) : Thm =
 
 fun check (p:Prf) : Thm =
   case p of
-    Ccheat_prf => raise WIP
-  | CA0_prf l => raise WIP
+    Ccheat_prf => raise (excErr "Ccheat_prf")
+  | CA0_prf l => raise (excErr "CA0_prf")
   | CA1_prf (c,f1,f2) => A1 c f1 f2 (* Ctx * Fm * Fm*)
   | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* Ctx * Fm * Fm * Fm*)
   | CMP_prf (t1,t2) => MP (check t1) (check t2)(*Thm * Thm*)
@@ -2258,16 +2267,16 @@ fun check (p:Prf) : Thm =
   | CImplL_prf (p1, p2) => ImplL (check p1) (check p2)
   | CImplR_prf p => ImplR (check p)
 
-  | CAnd1L_prf (p,f) => raise WIP
-  | CAnd2L_prf (p,f) => raise WIP
-  | CAndR_prf (p1,p2) => raise WIP
+  | CAnd1L_prf (p,f) => raise (excErr "CAnd1L_prf")
+  | CAnd2L_prf (p,f) => raise (excErr "CAnd2L_prf")
+  | CAndR_prf (p1,p2) => raise (excErr "CAndR_prf")
 
-  | COr1R_prf (p,f) => raise WIP
-  | COr2R_prf (p,f) => raise WIP
-  | COrL_prf (p1,p2) => raise WIP
+  | COr1R_prf (p,f) => raise (excErr "COr1R_prf")
+  | COr2R_prf (p,f) => raise (excErr "COr2R_prf")
+  | COrL_prf (p1,p2) => raise (excErr "COrL_prf")
 
-  | CNegR_prf p => raise WIP
-  | CNegL_prf (p,f) => raise WIP
+  | CNegR_prf p => raise (excErr "CNegR_prf")
+  | CNegL_prf (p,f) => raise (excErr "CNegL_prf")
 
   | CForaL_prf (p,A,t,x) => ForaL (check p) A t x
   | CExisR_prf (p,A,t,x) => ExisR (check p) A t x
@@ -2294,8 +2303,8 @@ and calcPlusV (acc:int) (p:Prf) (ln:int)
     in (newthm, (acc,oldthm,oldln+ln+1)::h) end
 and checkPlus (acc:int) (p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
   case p of
-    Ccheat_prf => raise WIP
-(*  | CA0_prf l => raise WIP
+    Ccheat_prf => raise (excErr "checkPlus: ")
+(*  | CA0_prf l => raise (excErr "checkPlus: ")
   | CA1_prf (c,f1,f2) => A1 c f1 f2 (* Ctx * Fm * Fm*)
   | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* Ctx * Fm * Fm * Fm*)
   | CMP_prf (t1,t2) => MP (checkPlus (acc+1) t1) (checkPlus (acc+1) t2)(*Thm * Thm*)
@@ -2311,22 +2320,22 @@ and checkPlus (acc:int) (p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
       val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
       val newthm = ImplR oldthm
     in (newthm, (acc,oldthm, oldln+ln+1)::h) end
-  | CAnd1L_prf (p,f) => raise WIP
-  | CAnd2L_prf (p,f) => raise WIP
-  | CAndR_prf (p1,p2) => raise WIP
+  | CAnd1L_prf (p,f) => raise (excErr "checkPlus: ")
+  | CAnd2L_prf (p,f) => raise (excErr "checkPlus: ")
+  | CAndR_prf (p1,p2) => raise (excErr "checkPlus: ")
 
-  | COr1R_prf (p,f) => raise WIP
-  | COr2R_prf (p,f) => raise WIP
-  | COrL_prf (p1,p2) => raise WIP
+  | COr1R_prf (p,f) => raise (excErr "checkPlus: ")
+  | COr2R_prf (p,f) => raise (excErr "checkPlus: ")
+  | COrL_prf (p1,p2) => raise (excErr "checkPlus: ")
 
-  | CNegR_prf p => raise WIP
-  | CNegL_prf (p,f) => raise WIP
+  | CNegR_prf p => raise (excErr "checkPlus: ")
+  | CNegL_prf (p,f) => raise (excErr "checkPlus: ")
 
   | CForaL_prf (p,A,t,x) => (calcPlusT acc p ln ForaL A t x)
   | CExisR_prf (p,A,t,x) => (calcPlusT acc p ln ExisR A t x)
   | CForaR_prf (p,A,y,x) => (calcPlusV acc p ln ForaR A y x)
   | CExisL_prf (p,A,y,x) => (calcPlusV acc p ln ExisL A y x)
-  | _ => raise WIP
+  | _ => raise (excErr "checkPlus _")
 ;
 
 (*List.last ((0,oldthm,0)::h)*)
@@ -2345,7 +2354,7 @@ fun repeat f n x =
 
 fun Thm_toPrf (thm:Thm) : Prf =
   case thm of
-    CERROR s => raise WIP
+    CERROR s => raise (excErr ("Thm_toPrf: "^s))
   | CPROVED (st,pr) => pr
 ;
 
@@ -2635,9 +2644,23 @@ val gelly_tac2 =
   ForaL_tac (CV d) >>
   Ident_tac
 ;
+(**!!!**)
+val step1 = hd (fst (
+  (
+  ForaL_tac (CV c) >>
+  ExisR_tac (smf1 (CV c)) (*>>
+  ForaR_tac d >>
+  ForaL_tac (CV d) >>
+  Ident_tac
+  *)
+  ) gelly_goal2
+));
+
+val _ = Goal_show step1; (*Good!*)
 
 val gelly_thm2 = (prove gelly_tac2 gelly_goal2);
 val _ = show_proof gelly_thm2;
+(**)
 print "??? end\n";
 
 (*
@@ -2658,7 +2681,7 @@ val _ = Goal_show step1; (*Good!*)
 
 
 print "??? start\n";
-val someR = PS R [(CSubst (x,CV x)), (CSubst (y,CV y))] (*CV x) (CV y*);
+val someR = PS R CFree [(CSubst (x,CV x)), (CSubst (y,CV y))] (*CV x) (CV y*);
 val shen_goal2:Goal = ([], (Exis y (Fora x (someR)))-->(Fora x (Exis y (someR))) );
 fun shen_test2 () : unit = ps (
   ImplR_tac >>
