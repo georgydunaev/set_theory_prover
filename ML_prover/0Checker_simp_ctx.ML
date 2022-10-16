@@ -97,9 +97,27 @@ fun AnsiName x =
 fun UtfName x =
   case x of
   CAU (a,u) => u
+  
+(*** FORMATION ***)
+(*
+datatype Name = 
+  name of string
+*)
+
+(*type Name = string*)
+
+
 
 datatype Var =
   var of string (*any variable*)
+
+(*maybe also add a valence to Var type:
+
+datatype Var =
+  var of string * int
+  
+*)
+
 
 (*
 datatype BVar =
@@ -131,9 +149,20 @@ datatype PredSymb =
 datatype Occurence =
  CFree | CBound
 
+(*
+variable for a functional symbol also can be either
+
+переменные -- это функциональные символы нулевой валентности
+замкнутые формулы -- это предикатные символы нулевой валентности
+
+и те и те могут быть в подстановке
+подстановка это терм и имя
+*)
+
 datatype Term =
   CVO of (Var * Occurence)
- | Cc  (*just arbitrary constant -- may serve as f(c/x) = f#x = "x is not FV of f"*)
+ | Cc  (*just arbitrary constant from the signature
+ -- may serve as f(c/x) = f#x = "x is not FV of f"*)
  | CFS of (Var * (Restr list))
 (*| CTRef of (Name * Term ref)  (* deprecated: delete it! *)*)
 and (*!*)
@@ -141,7 +170,21 @@ and (*!*)
 and*)
 Restr = (*todo rename to TSubst*)
   (*CNotIn of Var
-|*) CSubst of Var * Term
+|*) CSubst of Var * Term (* here there is no need for VALENCE of Var,
+since it should always be 0 
+
+Maybe implement like this:
+
+
+datatype Valence = 
+  val of int
+
+Then
+CSubst of Name * Term
+
+а что если подстановку вместо ФУНКЦИОНАЛЬНОГО СИМВОЛА реализовывать?
+
+*)
 and
 Fm =
   CIn of (Term * Term)
@@ -154,7 +197,7 @@ Fm =
 | COFora of (Var * Fm) (* idea: rename to COFora , and
  define CFora with binding of variables. So it will always be really Free or Bound *)
 | COExis of (Var * Fm)
-| CCF of Var (*closed formulas*) (*deprecated*)
+| CCF of Var (*closed formulas*) (*deprecated, since CCF v === CPS v [] *)
 | CPS of (Var * (Restr list)) (*Predicate Symbols for
  formulas with fixed finite amount of variables*) (*ALSO DEPRECATED!*)
 (*| CAF of Var (* "any formulas" - for formulas with any variables *)*)
@@ -238,6 +281,24 @@ val op /\ = CAnd
 
 infix \/
 val op \/ = COr
+
+(** Substitution of symbols **)
+(* Non-logical symbol are of two kinds:
+1) substitutable ("free from signature"): f, g, h, ... , P1, P2, P3, ...
+2) non-substitutable ("bound by signature"): +, *, =, \in,\mathbb{P}, \bigcup, ...
+(all with fixed precise meaning)
+*)
+
+datatype RestrType = 
+ Infinite of (Var -> Term) 
+| Finite of Restr list
+
+(* idea: Restr*)
+(*
+fun Term_fs_subst () (:Term) =
+*)
+
+(*** DERIVATION ***)
 
 type Ctx = Fm list (* Context *)
 type Stmt = Ctx * Fm (* Statement *)
