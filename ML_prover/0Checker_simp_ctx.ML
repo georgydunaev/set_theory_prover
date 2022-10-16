@@ -73,7 +73,6 @@ open TextIO
 exception WIP
 exception NoProof
 exception excErr of string
-exception excTac of string
 
 (** Error strings **)
 val eTermSubst = "Variables in the term are bounded by a quantifier."
@@ -104,6 +103,18 @@ fun UtfName x =
 
 datatype Name = 
   name of string
+
+fun Name_eq (v1:Name) (v2:Name) : bool = (v1=v2)
+
+datatype Valence = 
+  valence of int
+
+datatype Type =
+  CTerm 
+| CFormula
+
+datatype Vari = 
+  vari of Name * Valence * Type
 
 (*
 type Name = string
@@ -228,7 +239,6 @@ fun PS v oc li = CPS (v, oc, li);
 fun RF v l = CRF (v,l)
 fun FRef n r = CFRef (n, r)
 
-fun Name_eq (v1:Name) (v2:Name) : bool = (v1=v2)
 
 fun Term_eq (t1:Term) (t2:Term) : bool = (t1=t2)
 fun Fm_eq (F1:Fm) (F2:Fm) : bool = (F1 = F2)
@@ -379,7 +389,7 @@ fun proof (t:Thm): Prf =
   case t of
   (*  CCHEATED => Ccheat_prf
   | *) CPROVED (S, P) => P
-  | _ => raise NoProof
+  | _ => raise (excErr "proof: No Proof!")
 
 fun A0_prf l = CA0_prf l;
 fun A1_prf l a b = CA1_prf (l,a,b);
@@ -1065,9 +1075,9 @@ instead of COFora.
 если пересекаются листы, то подстановка невозможна.
 *)
 
-fun Name_simsubst (acc : Name list) (rl:Restr list) (x:Name) : Term =
+fun Name_simsubst (acc : Name list) (rl:Restr list) (x:Name)(oc:Occurence)(lr:Restr list) : Term =
   case rl of
-    [] => CVO (x, CFree)(*var x*)
+    [] => FS x oc lr (*CVO (x, oc)*)(*var x*)(*(x, CFree)*)
     (*CVO (x, CFree) (* если бы не был CFree, тогда бы не заменяли *)*)
   | he::ta =>
     (
@@ -1080,7 +1090,7 @@ fun Name_simsubst (acc : Name list) (rl:Restr list) (x:Name) : Term =
             else
               t
           else
-            (Name_simsubst acc ta x)
+            (Name_simsubst acc ta x oc lr)
         )
     )
 ;
@@ -1111,9 +1121,9 @@ fun Term_simsubst (acc : Name list) (rl:Restr list) (u:Term) : Term =
     val CFS (v',oc', l') =
     (
       if oc = CFree then
-        (Name_simsubst acc rl v)
+        (Name_simsubst acc rl v oc l)
       else
-        (CVO (v,oc))
+        (FS v oc l)
     )
   in
     (FS v' oc' (map (Restr_simsubst acc rl) l'))
@@ -1680,7 +1690,7 @@ val cheat : Tactic = (fn (g:Goal) => ([], fn x => PROVED (fst g) (snd g) cheat_p
 fun exact (th:Thm)(g:Goal) : Goal list * Validation = (
   case th of
     CPROVED (stmt,prf) => ([], (fn tl => th) )
-  | CERROR s => (raise (excTac "Erroneous theorem cannot be applied."))
+  | CERROR s => (raise (excErr "Exact_tac: Erroneous theorem cannot be applied."))
 );
 
 (*  case g of
@@ -1741,7 +1751,7 @@ fun ImplR_tac (g:Goal) : Goal list * Validation = (
     (Ant, Kon) => (
     case Kon of
       CImpl (X,Y) => ([(X::Ant,Y)], ImplR_tac_val)
-    | _ => raise (excTac "ImplR_tac: Formula is not an implication!")
+    | _ => raise (excErr "ImplR_tac: Formula is not an implication!")
   )
 );
 (** NegL_tac **)
@@ -1757,11 +1767,11 @@ fun NegL_tac (g:Goal) : Goal list * Validation = (
   case g of
     (Ant, Kon) => (
     case Ant of
-      []   => raise (excTac "NegL_tac: Ctx is empty!")
+      []   => raise (excErr "NegL_tac: Ctx is empty!")
     | h::t => (
       case h of
         CNeg (X) => ([(t,X)], NegL_tac_val Kon)
-      | _        => raise (excTac "NegL_tac: Formula is not a negation!")
+      | _        => raise (excErr "NegL_tac: Formula is not a negation!")
     )
   )
 );
@@ -1780,7 +1790,7 @@ fun NegR_tac (g:Goal) : Goal list * Validation = (
     (Ant, Kon) => (
     case Kon of
       CNeg (X) => ([(X::Ant,Bot)], NegR_tac_val)
-    | _ => raise (excTac "NegR_tac: Formula is not a negation!")
+    | _ => raise (excErr "NegR_tac: Formula is not a negation!")
   )
 );
 
@@ -1821,14 +1831,14 @@ fun ForaR_tac (y:Name)(g:Goal) : Goal list * Validation = (
   let
     val A = (Fm_mk_name CFree x A) in
   if (disj_list (map (Fm_isFree y) ((Fora x A)(*is it necessary?yes*)::Ant))) then
-    raise (excTac "ForaR_tac: a free variable chosen.")
+    raise (excErr "ForaR_tac: a free variable chosen.")
   else
     case (Fm_subst (CV y) x A) of
-      NONE => (raise (excTac "ForaR_tac: such substitution is not possible!"))
+      NONE => (raise (excErr "ForaR_tac: such substitution is not possible!"))
     | SOME Atx => ([(Ant, Atx)], (ForaR_tac_val A y x))
   end
       )
-    | _ => (raise (excTac "ForaR_tac: Formula is not a quantification!"))
+    | _ => (raise (excErr "ForaR_tac: Formula is not a quantification!"))
   )
 );
 
@@ -1869,19 +1879,19 @@ fun ExisL_tac (y:Name)(g:Goal) : Goal list * Validation = (
   case g of
     (Ant, Kon) => (
   case (findFirstExis Ant) of
-    NONE => raise (excTac "ExisL_tac: quantifier not found")
+    NONE => raise (excErr "ExisL_tac: quantifier not found")
   | SOME (x,A) =>
 (
   let val A = (Fm_mk_name CFree x A) in
   if (disj_list (map (Fm_isFree y) ((Exis x A)::Ant))) then
-    raise (excTac "ExisL_tac: a free variable chosen.")
+    raise (excErr "ExisL_tac: a free variable chosen.")
   else
       case (Fm_subst (CV y) x A) of
-        NONE => (raise (excTac "ExisL_tac: such substitution is not possible!"))
+        NONE => (raise (excErr "ExisL_tac: such substitution is not possible!"))
       | SOME Atx =>
       (
         case (replaceOne (Exis x A) Atx Ant) of
-          NONE => raise (excTac "ExisL_tac: Formula not found")
+          NONE => raise (excErr "ExisL_tac: Formula not found")
           (*WIP*) (*ERROR eFmNotFound*) (*this will never be raised*)
         | SOME newctx =>
       ([(newctx, Kon)], (ExisL_tac_val A y x))
@@ -1913,9 +1923,12 @@ fun ForaL_tac (t:Term)(g:Goal) : Goal list * Validation = (
     NONE => raise (excErr "ForaL_tac: NONE1")
   | SOME (x,A) =>
 (
-  let val A = (Fm_mk_name CFree x A) in
-      case (Fm_subst t x A) of
-        NONE => (raise (excTac "ForaL_tac: such substitution is not possible!"))
+  let
+    val A = (Fm_mk_name CFree x A)
+    val Atx_opt = (Fm_subst t x A)
+  in
+      case Atx_opt of
+        NONE => (raise (excErr "ForaL_tac: such substitution is not possible!"))
       | SOME Atx =>
       (
         case (replaceOne (Fora x A) Atx Ant) of
@@ -1946,19 +1959,18 @@ fun ExisR_tac (t:Term)(g:Goal) : Goal list * Validation = (
       COExis (x,A) => (
   let
     val A = (Fm_mk_name CFree x A)
-    val A' =  (Fm_subst t x A)
+    val Atx_opt =  (Fm_subst t x A)
     (*val _ = print_endl ("debug1: "^ (Fm_upp A))*)
-    (*val _ =*)
   in
-      case A' of
-        NONE => (raise (excTac "ForaR_tac: such substitution is not possible!"))
+      case Atx_opt of
+        NONE => (raise (excErr "ForaR_tac: such substitution is not possible!"))
       | SOME Atx => 
         (*let val _ = print_endl ("debug2: "^ (Fm_upp Atx)) in*)
         ([(Ant, Atx)], (ExisR_tac_val A t x))
         (*end*)
   end
       )
-    | _ => (raise (excTac "ExisR_tac: Formula is not a quantification!"))
+    | _ => (raise (excErr "ExisR_tac: Formula is not a quantification!"))
   )
 );
 
@@ -1978,11 +1990,11 @@ fun AndR_tac (g:Goal) : Goal list * Validation = (
       CAnd (A,B) => (
         ([(Ant, A),(Ant, B)], (AndR_tac_val))
       )
-    | _ => (raise (excTac "AndR_tac: Formula is not a conjunction!"))
+    | _ => (raise (excErr "AndR_tac: Formula is not a conjunction!"))
   )
 );
 
-(*err_tac_result exception excTac string*)
+(*err_tac_result exception excErr string*)
 (*** Tacticals ***)
 
 (**
