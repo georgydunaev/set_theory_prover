@@ -202,12 +202,50 @@ Fm =
 | COExis of (Var * Fm)
 | CCF of Var (*closed formulas*) (*deprecated, since CCF v === CPS v [] *)
 | CPS of (Var * Occurence * (TermRestr list)) (*Predicate Symbols for
- formulas with fixed finite amount of variables*) (*ALSO DEPRECATED!*)
+ formulas with fixed finite amount of variables*)
+ (*ALSO DEPRECATED! not really...*)
 (*| CAF of Var (* "any formulas" - for formulas with any variables *)*)
-| CRF of Var * (TermRestr list) (* restricted by substitutions formulas *)
+| CRF of Var * (TermRestr list) (* restricted by substitutions formulas *) (** это нужно только для аксиом.
+И то, аксиомы заменены на дедуктивные правила вывода.
+Для обычной математики не требуются утверждения с произвольным колическвом переменных.
+Все сущности, которые будут требовать необычные требования -- будут определены специальным образом, как термы.
+Квантификация по формулам будет недоступна.
+{x in X :  phi(x,y,z, ...)}
+Спецификация не требует никаких проверок формулы, т.к. задана в виде терма, а не получена консервативным расширением теории.
+Консервативное расширение позволяет вводить новый функциональный символ, который является связанным.
+Это отдельный механизм, который будет разработан (после?).
+
+С одной стороны, не хочется увеличивать количество конструкторв. Но это проще.
+С другой, написать достаточно гибкую систему введения новых аксиом -- сложно. И непонятно, как проверять... Как проверить?
+
+Если вводить аксиомы теории множеств, то система теряет гибкость.
+Перечислим какие требования бывают в аксиомах:
+Только одно: не быть свободной переменной формулы для регулярности и сепарации.
+Intro and elim of separation:
+t \in {x in X :  phi(x,y,z, ...)} <=> x[t/x] in X  /\ (phi[t/x] )
+Что если такая подстановка терма t вместо x внутри phi невозможна? (для фиксированной формулы phi и фиксированного терма t)
+
+Можно написать функцию, которая показывает по формуле и переменной, те переменные, которые нельзя свободно использовать в терме, чтобы получилась подстановка.
+Идеально было бы заменять связанные переменные в phi: имена изменяются на такие, которые не встречались ни в t, ни в остальной части формулы.
+Но тогда доказательство становится специфичным для конкретного метода замены переменных! (труднее хранить и использовать!)
+
+1)Что если вместе с подстановкой явно требовать список пар-переименований?
+2)Что если подставлять терм со СВОБОДНЫМИ переменными? (Может быть это путь к безошибочной подстановке?)
+Во-первых то не предполагалось.
+exists y : x noteq y
+Пометим связанные переменные апосстрофом, для очевидности:
+exists x' : x' noteq y
+Пусть успешно произошла подстановка [x/y]:
+exists x' : x' noteq x
+
+Тогда при
+
+3)Одновременная подстановка (simsubst) не используется в правилах! (там используется isFree и subst, оба устарели)
+
+**)
 (*Var *
   (Var * Term) list * Var list  (*Restrictions*)
-*) (* ToDo: get rid of it. *)
+*) (* ToDo: get rid of it. Or add Occurence? *)
 | CFRef of (Name * Fm ref)
 
 fun Var_eq (v1:Var) (v2:Var) : bool = (v1=v2)
@@ -899,6 +937,18 @@ and
   | CFRef (n,r) => (Fm_isFree x (!r))
 ;
 
+fun TermRestr_isFree (v:Var) (r:TermRestr) : bool =
+  case r of
+    CTermSubst (w,t) => Term_isFree v t
+;
+
+fun TermRestrList_isFree (v:Var) (rl:TermRestr list) : bool =
+  case rl of
+    [] => true
+  | he::ta => (if (TermRestr_isFree v he) then (TermRestrList_isFree v ta) else false)
+;
+
+
 fun merge_contexts (l1:Ctx) (l2:Ctx) : Ctx * bool =
   if (l1 = l2) then (l1, true) else ([], false)
 
@@ -1006,7 +1056,7 @@ fun Fm_subst (t:Term) (x:Var) (A:Fm) : Fm option =
   if (Term_eq t (CV x)) then SOME A else Fm_subst_hlp t x A
 
 *)
-(** simultaneous substitution of variables with terms **)
+
 
 (* не нужно:
 fun Var_TermRestr (h:TermRestr) (x:Var) : Term =
@@ -1022,6 +1072,7 @@ fun List_in (x:Var) (l : Var list) : bool =
 
 fun without e = (List.filter (fn x => Var_eq x e))
 
+(** acc_check (for simsubst)**)
 (*fun Vars_of_term (t:Term) : Var list.*)
 (* checks that term has free vars only from acc
 false by default
@@ -1057,7 +1108,7 @@ and Fm_acc_check (acc : Var list) (f : Fm) : bool =
   | CCF f => true
   | CPS (v, oc, l) => conj_list (map ((Term_acc_check acc) o TermRestr_toTerm) l)
   (*| CAF v => true*)
-  | CRF (v,l) => false (*todo!!! RL_acc_check acc l*)
+  | CRF (v,l) => false (*todo!!! or depricated? RL_acc_check acc l*)
 
 (*  | CRF (v,l1,l2) =>
     (disj_list (map ((Term_acc_check acc) o snd) l1))
@@ -1066,10 +1117,13 @@ and Fm_acc_check (acc : Var list) (f : Fm) : bool =
   | CFRef (n,r) => Fm_acc_check acc (!r)
 ;
 
+
+(** simultaneous substitution of variables with terms **)
 (*
 у терма много переменных, у аккумулятора тоже
 если пересекаются листы, то подстановка невозможна.
 *)
+
 
 fun Var_simsubst (acc : Var list) (rl:TermRestr list) (x:Var) : Term =
   case rl of
@@ -1090,16 +1144,6 @@ fun Var_simsubst (acc : Var list) (rl:TermRestr list) (x:Var) : Term =
     )
 ;
 
-fun TermRestr_isFree (v:Var) (r:TermRestr) : bool =
-  case r of
-    CTermSubst (w,t) => Term_isFree v t
-;
-
-fun TermRestrList_isFree (v:Var) (rl:TermRestr list) : bool =
-  case rl of
-    [] => true
-  | he::ta => (if (TermRestr_isFree v he) then (TermRestrList_isFree v ta) else false)
-;
 
 fun Term_simsubst (acc : Var list) (rl:TermRestr list) (u:Term) : Term =
   case u of
@@ -1108,9 +1152,10 @@ fun Term_simsubst (acc : Var list) (rl:TermRestr list) (u:Term) : Term =
       if oc = CFree then
         (Var_simsubst acc rl v)
       else
-        (CVO (v,oc))
+        u
     )
   | Cc => Cc
+  | CIota fr => CIota fr (*!!!! TODO!!! *)
   | CFS (v, oc, l) => (FS v oc (map (TermRestr_simsubst acc rl) l))
 and TermRestr_simsubst (acc : Var list) (rl:TermRestr list) (r:TermRestr) : TermRestr =
   case r of
@@ -1147,6 +1192,7 @@ fun Fm_simsubst (rl:TermRestr list) (A:Fm) : Fm option =
 
 fun Fm_subst (t:Term) (x:Var) (A:Fm) : Fm option =
   Fm_simsubst [CTermSubst (x,t)] A
+
 
 (** non-simultaneous substitution of non-logical symbols with terms **)
 
@@ -1518,7 +1564,8 @@ fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
 
 (** Exists Right **)
 (*
-todo: fix "if-then"
+fixed "if-then"
+"(if (Fm_eq f Atx) then (Exis x A) else f)"
 *)
 fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
   let
@@ -1530,7 +1577,10 @@ fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Var) : Thm =
       case Fm_subst t x A of
         NONE => ERROR ("ExisR: " ^ eTermSubst)
       | SOME Atx =>
-        (PROVED l (if (Fm_eq f Atx) then (Exis x A) else f) (ExisR_prf p A t x))
+        if (Fm_eq f Atx) then
+          (PROVED l (Exis x A) (ExisR_prf p A t x))
+        else
+          ERROR "ExisR: Formula is different!"
     )
   end
 ;
@@ -2824,7 +2874,10 @@ fun main() = (
   use_utf();
   let
     val u = ()
+    val IA0 = Bot --> (In (CV y) (CIota (CFmSubst (x,AA))))
   in
+    print "Indefinite description's axioms: ";
+    Fm_show (IA0);
     Fm_showDef Top;
     print "Axiom A0 (for any variable x): ";
     Thm_show (A0 [] x);
