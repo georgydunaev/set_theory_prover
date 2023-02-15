@@ -837,15 +837,28 @@ fun Term_isFree (x:Var)(t:Term):bool =
                     CFree => Var_isFree x v
                   | CBound => false)
   | Cc => false
-  | CFS (v, oc, l) => disj_list (map ((Term_isFree x)o TermRestr_toTerm) l)
+  | CIota fr => FmRestr_isFree x fr
+  | CFS (v, oc, l) => disj_list (map ((Term_isFree x) o TermRestr_toTerm) l)
 (*  | CTRef (n, r) => (Term_isFree x (!r))*)
 
-(*fun R_isFree (x:Var)(r:TermRestr) : bool =
+(*fun TermRestr_isFree (x:Var)(r:TermRestr) : bool =
 case r of
   CNotIn v => false
-| CTermSubst (v,t) => *)
-
-fun RL_isFree (x:Var)(rl:TermRestr list):bool =
+| CTermSubst (v,t) => (
+    let
+      val A = not (Var_eq x v)
+      val B = Term_isFree x t
+    in
+        (if (A andalso B) then (RL_isFree v ta) else false)
+      orelse
+        (if (A orelse  B) then (RL_isFree x ta) else false)
+    end
+  )*)
+and FmRestr_isFree (x:Var)(fr:FmRestr):bool =
+  case fr of
+    CFmSubst (v,f) => if Var_eq x v then false else Fm_isFree x f
+and
+ RL_isFree (x:Var)(rl:TermRestr list):bool = (*todo! make it simpler with TermRestr_isFree. It doesn't look like simultaneous! later substitutions depend on previous!*)
   case rl of
     [] => true
   (*| (CNotIn v)::ta => *)
@@ -862,7 +875,8 @@ fun RL_isFree (x:Var)(rl:TermRestr list):bool =
 
 (*(fn x => if x>0 then (x-1))*)
 
-fun Fm_isFree (x:Var)(A:Fm): bool =
+and
+ Fm_isFree (x:Var)(A:Fm): bool =
   case A of
     CIn (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
   | CEq (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
