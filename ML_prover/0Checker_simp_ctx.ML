@@ -822,7 +822,7 @@ val _ = show fm (In (CV a) (CV b));
 
 
 
-(**** Parafernalia ****)
+(**** Parafernalia ****)  (** TODO: control the use of isFree **)
 val conj_list : bool list -> bool =
  foldr (fn (x,y) => x andalso y) true
 
@@ -896,13 +896,6 @@ and
     (disj_list (map ((Term_isFree x) o snd) l1))
   andalso (not(disj_list (map (Var_eq x) l2))) (* this check will be unnecessary *)
 *)
-(*  (Var_toString v)^"("^
-  (String.concatWith "," (map (Term_upp o snd) l1))
-  ^"/"^
-  (String.concatWith "," (map (Term_upp o CV o fst) l1))
-  ^";"^
-  (String.concatWith "," (map (Term_upp o CV) l2))
-  ^")"*)
   | CFRef (n,r) => (Fm_isFree x (!r))
 ;
 
@@ -1027,8 +1020,12 @@ fun List_in (x:Var) (l : Var list) : bool =
   | he::ta => if (Var_eq he x) then true else (List_in x ta)
 ;
 
+fun without e = (List.filter (fn x => Var_eq x e))
+
 (*fun Vars_of_term (t:Term) : Var list.*)
-(* checks that term has free vars only from acc *)
+(* checks that term has free vars only from acc
+false by default
+*)
 fun Term_acc_check (acc : Var list) (t : Term) : bool =
   case t of
     CVO (v, oc) => (if oc = CFree then (List_in v acc) else false)
@@ -1039,8 +1036,36 @@ it is easy to put wrongly bound variables inside. The same argument is ihe reaso
 instead of COFora.
 *)
   | Cc => false
-  | CFS (v, oc, l) => (disj_list (map ((Term_acc_check acc)o TermRestr_toTerm) l))
+  | CIota fr => FmRestr_acc_check acc fr
+  | CFS (v, oc, l) => (disj_list (map ((Term_acc_check acc) o TermRestr_toTerm) l))
+and FmRestr_acc_check (acc : Var list) (fr : FmRestr) : bool =
+  case fr of
+    CFmSubst (v, f) => Fm_acc_check (without v acc) f
+and Fm_acc_check (acc : Var list) (f : Fm) : bool =
+  case f of
+    CIn (t1,t2) => (Term_acc_check acc t1) andalso (Term_acc_check acc t2)
+  | CEq (t1,t2) => (Term_acc_check acc t1) andalso (Term_acc_check acc t2)
+  | CBot => false
+  | CNeg f => Fm_acc_check acc f
+  | CImpl (f1, f2) => ((Fm_acc_check acc f1) andalso (Fm_acc_check acc f2))
+  | CAnd (f1, f2) => ((Fm_acc_check acc f1) andalso (Fm_acc_check acc f2))
+  | COr (f1, f2) => ((Fm_acc_check acc f1) andalso (Fm_acc_check acc f2))
+
+  | COFora (v, f) => (Fm_acc_check (without v acc) f)
+  | COExis (v, f) => (Fm_acc_check (without v acc) f)
+
+  | CCF f => true
+  | CPS (v, oc, l) => conj_list (map ((Term_acc_check acc) o TermRestr_toTerm) l)
+  (*| CAF v => true*)
+  | CRF (v,l) => false (*todo!!! RL_acc_check acc l*)
+
+(*  | CRF (v,l1,l2) =>
+    (disj_list (map ((Term_acc_check acc) o snd) l1))
+  andalso (not(disj_list (map (Var_eq x) l2))) (* this check will be unnecessary *)
+*)
+  | CFRef (n,r) => Fm_acc_check acc (!r)
 ;
+
 (*
 у терма много переменных, у аккумулятора тоже
 если пересекаются листы, то подстановка невозможна.
