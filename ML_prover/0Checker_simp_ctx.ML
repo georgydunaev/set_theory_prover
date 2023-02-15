@@ -162,7 +162,7 @@ datatype Term =
   CVO of (Var * Occurence)
  | Cc  (*just arbitrary constant from the signature
  -- may serve as f(c/x) = f#x = "x is not FV of f"*)
-(* | CIota of FmRestr *)
+ | CIota of FmRestr
  | CFS of (Var * Occurence * (TermRestr list))
  (* here "Occurence" mean whether a function symbol is free or bounded. (arbitrary or fixed) *)
 (*| CTRef of (Name * Term ref)  (* deprecated: delete it! *)*)
@@ -187,7 +187,7 @@ CTermSubst of Name * Term
 
 *)
 and
-FmRestr = CFSubst of Var * Fm (* насколько такого рода обобщения обоснованы? *)
+FmRestr = CFmSubst of Var * Fm (* насколько такого рода обобщения обоснованы? *)
 and
 Fm =
   CIn of (Term * Term)
@@ -217,20 +217,7 @@ fun Fm_eq (F1:Fm) (F2:Fm) : bool = (F1 = F2)
 fun CV v = CVO (v,CFree);
 
 fun TermRestr_toTerm r = case r of CTermSubst (v,t) => t;
-
-
-fun Term_mk_var (octy:Occurence) (w:Var) (t:Term) : Term =
- (case t of
-    CVO (v,oc) => if (Var_eq w v) then CVO (w,octy) else CVO (v,oc)
-  | Cc => Cc
-  | CFS (v, oc, teli) => CFS (v,oc, map (TermRestr_mk_var octy w) teli)
-(*  | CTRef (p1,p2) => CTRef (p1,p2)*)
- )
-and TermRestr_mk_var (octy:Occurence) (w:Var) (r:TermRestr) : TermRestr =
-  case r of
-    CTermSubst (v, t) => CTermSubst (v, Term_mk_var octy w t)
-;
-
+fun   FmRestr_toFm   r = case r of   CFmSubst (v,f) => f;
 
 val Bot = CBot;
 fun Neg f = CNeg f;
@@ -240,9 +227,29 @@ fun Impl t1 t2 = CImpl (t1, t2)
 fun And t1 t2 = CAnd (t1, t2)
 fun Or t1 t2 = COr (t1, t2)
 
-
-
-fun Fm_mk_var (octy:Occurence) (w:Var) (f:Fm) : Fm =
+(*
+Обрабатывает терм, заменяя связанность переменных на требуемую.
+ FmSubst должен связывать переменную автоматически!
+*)
+fun Term_mk_var (octy:Occurence) (w:Var) (t:Term) : Term =
+ (case t of
+    CVO (v,oc) => if (Var_eq w v) then CVO (w,octy) else CVO (v,oc)
+  | Cc => Cc
+  | CIota fmre => CIota (FmRestr_mk_var octy w fmre) 
+  | CFS (v, oc, teli) => CFS (v,oc, map (TermRestr_mk_var octy w) teli)
+(*  | CTRef (p1,p2) => CTRef (p1,p2)*)
+ )
+and TermRestr_mk_var (octy:Occurence) (w:Var) (r:TermRestr) : TermRestr =
+  case r of
+    CTermSubst (v, t) => CTermSubst (v, Term_mk_var octy w t)
+and FmRestr_mk_var (octy:Occurence) (w:Var) (r:FmRestr) : FmRestr =
+  case r of
+    CFmSubst (v, f) => 
+    if (Var_eq w v) then
+      r (* nothing is changed, since Iota binds variable *)
+    else
+      CFmSubst (v, Fm_mk_var octy w f)
+and Fm_mk_var (octy:Occurence) (w:Var) (f:Fm) : Fm =
  (case f of
     CEq (t1, t2) => Eq (Term_mk_var octy w t1) (Term_mk_var octy w t2)
   | CIn (t1, t2) => In (Term_mk_var octy w t1) (Term_mk_var octy w t2)
@@ -483,17 +490,20 @@ fun Term_app (x:Term) : string =
   case x of
     CVO (v,oc) => (Var_toString v)
   | Cc => ("Cc") (*! don't make variables named "Cc"*)
+  | CIota fr=> paren ("I"^(FmRestr_app fr))
   | CFS (v, oc, l) => (Var_toString v)^
-  (case l of [] => "" | _ => "("^(String.concatWith "," (map TermRestr_app l))^")")
+  (case l of [] => "" | _ => paren (String.concatWith "," (map TermRestr_app l)))
 (*  | CTRef (n,r) => (AU_GetName() n)*)
 and
  TermRestr_app (x:TermRestr) : string =
   case x of
     (*CNotIn v => "#"^(Var_toString v)
   |*) CTermSubst (v,t) => paren ((Term_app t)^"/"^(Var_toString v))
-;
-
-fun Fm_app (x:Fm) : string =
+and
+ FmRestr_app (x:FmRestr) : string =
+  case x of
+    CFmSubst (v,f) => ((Var_toString v)^":"^(Fm_app f))
+and Fm_app (x:Fm) : string =
   case x of
     CIn (t1,t2) => paren((Term_app t1)^" in "^(Term_app t2))
   | CEq (t1,t2) => paren((Term_app t1)^"="^(Term_app t2))
@@ -630,6 +640,7 @@ fun Term_upp (x:Term) : string =
   case x of
     CVO voc => SetVarOc_toString voc
   | Cc => ("c") (* white letter means constant *)
+  | CIota fr=> paren ("I"^(FmRestr_upp fr))
   | CFS (v, oc, l) => (FmVar_toString v)^
   (case l of [] => "" | _ => paren (String.concatWith "," (map TermRestr_upp l)))
 and (*  | CTRef (n,r) => (AU_GetName() n)*)
@@ -642,10 +653,13 @@ and (*  | CTRef (n,r) => (AU_GetName() n)*)
   if opt_lift Var_eq (Term_to_Var t) (SOME v) then ts else ts^"/"^vs
   end
   end
-; (*(Term_to_Var t)=(SOME v)*)
-
+(*(Term_to_Var t)=(SOME v)*)
 (*todo: распечатка доказательства *)
-fun Fm_upp_hlp (x:Fm) (flag:bool) : string =
+and
+ FmRestr_upp (x:FmRestr) : string =
+  case x of
+    CFmSubst (v,f) => ((Var_toString v)^":"^(Fm_upp f))
+and Fm_upp_hlp (x:Fm) (flag:bool) : string =
   case x of
     CIn (t1,t2) => (Term_upp t1)^sIn^(Term_upp t2)
   | CEq (t1,t2) => (Term_upp t1)^"="^(Term_upp t2)
@@ -669,9 +683,8 @@ fun Fm_upp_hlp (x:Fm) (flag:bool) : string =
   (String.concatWith "," (map (Term_upp o CV) l2))
   ^")"*)
   | CFRef (n,r) => (UtfName n)
-;
-
-fun Fm_upp (x:Fm) = Fm_upp_hlp (x:Fm) false
+and
+ Fm_upp (x:Fm) = Fm_upp_hlp (x:Fm) false
 
 (*
 fun Thm_pp (*Fm_pp:Fm->string*)(A:Thm) : string =
