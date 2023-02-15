@@ -171,7 +171,7 @@ and (*!*)
 and*)
 TermRestr = (*todo rename to TSubst*)
   (*CNotIn of Var
-|*) CSubst of Var * Term (* here there is no need for VALENCE of Var,
+|*) CTermSubst of Var * Term (* here there is no need for VALENCE of Var,
 since it should always be 0 
 
 Maybe implement like this:
@@ -181,7 +181,7 @@ datatype Valence =
   val of int
 
 Then
-CSubst of Name * Term
+CTermSubst of Name * Term
 
 а что если подстановку вместо ФУНКЦИОНАЛЬНОГО СИМВОЛА реализовывать?
 
@@ -216,7 +216,7 @@ fun Fm_eq (F1:Fm) (F2:Fm) : bool = (F1 = F2)
 
 fun CV v = CVO (v,CFree);
 
-fun TermRestr_toTerm r = case r of CSubst (v,t) => t;
+fun TermRestr_toTerm r = case r of CTermSubst (v,t) => t;
 
 
 fun Term_mk_var (octy:Occurence) (w:Var) (t:Term) : Term =
@@ -228,7 +228,7 @@ fun Term_mk_var (octy:Occurence) (w:Var) (t:Term) : Term =
  )
 and TermRestr_mk_var (octy:Occurence) (w:Var) (r:TermRestr) : TermRestr =
   case r of
-    CSubst (v, t) => CSubst (v, Term_mk_var octy w t)
+    CTermSubst (v, t) => CTermSubst (v, Term_mk_var octy w t)
 ;
 
 
@@ -490,7 +490,7 @@ and
  TermRestr_app (x:TermRestr) : string =
   case x of
     (*CNotIn v => "#"^(Var_toString v)
-  |*) CSubst (v,t) => paren ((Term_app t)^"/"^(Var_toString v))
+  |*) CTermSubst (v,t) => paren ((Term_app t)^"/"^(Var_toString v))
 ;
 
 fun Fm_app (x:Fm) : string =
@@ -636,7 +636,7 @@ and (*  | CTRef (n,r) => (AU_GetName() n)*)
  TermRestr_upp (x:TermRestr) : string =
   case x of
     (*CNotIn v => "#"^(SetVar_toString v)
-  |*) CSubst (v,t) =>
+  |*) CTermSubst (v,t) =>
   let val ts = (Term_upp t) in
   let val vs = (Term_upp (CVO (v,CFree))) in
   if opt_lift Var_eq (Term_to_Var t) (SOME v) then ts else ts^"/"^vs
@@ -830,13 +830,13 @@ fun Term_isFree (x:Var)(t:Term):bool =
 (*fun R_isFree (x:Var)(r:TermRestr) : bool =
 case r of
   CNotIn v => false
-| CSubst (v,t) => *)
+| CTermSubst (v,t) => *)
 
 fun RL_isFree (x:Var)(rl:TermRestr list):bool =
   case rl of
     [] => true
   (*| (CNotIn v)::ta => *)
-  | (CSubst (v,t))::ta => (
+  | (CTermSubst (v,t))::ta => (
     let
       val A = not (Var_eq x v)
       val B = Term_isFree x t
@@ -912,7 +912,7 @@ fun Term_subst (t:Term) (x:Var) (A:Term) : Term =
 
 fun TermRestr_subst (t:Term) (x:Var) (r:TermRestr) : TermRestr =
   case r of
-    CSubst (v, u) => CSubst (v, Term_subst t x u)
+    CTermSubst (v, u) => CTermSubst (v, Term_subst t x u)
 
 
 fun Fm_subst_hlp (t:Term) (x:Var) (A:Fm) : Fm option =
@@ -959,7 +959,7 @@ fun Fm_subst_hlp (t:Term) (x:Var) (A:Fm) : Fm option =
   | CPS (v, oc, l) => SOME (PS v (map (TermRestr_subst t x) l))
  (* | CAF v => CAF v ???*)
   | CRF (v, l) => SOME (
-CRF (v, (CSubst (x,t))::l)  (* simplest variant. ToDo: add checks of substs*)
+CRF (v, (CTermSubst (x,t))::l)  (* simplest variant. ToDo: add checks of substs*)
 )
 
 (*  | CRF (v, l1, l2) =>
@@ -1025,7 +1025,7 @@ fun Var_simsubst (acc : Var list) (rl:TermRestr list) (x:Var) : Term =
   | he::ta =>
     (
       case he of
-        CSubst (v,t) =>
+        CTermSubst (v,t) =>
         (
           if (Var_eq v x) then
             if (Term_acc_check acc t) then
@@ -1040,7 +1040,7 @@ fun Var_simsubst (acc : Var list) (rl:TermRestr list) (x:Var) : Term =
 
 fun TermRestr_isFree (v:Var) (r:TermRestr) : bool =
   case r of
-    CSubst (w,t) => Term_isFree v t
+    CTermSubst (w,t) => Term_isFree v t
 ;
 
 fun TermRestrList_isFree (v:Var) (rl:TermRestr list) : bool =
@@ -1062,7 +1062,7 @@ fun Term_simsubst (acc : Var list) (rl:TermRestr list) (u:Term) : Term =
   | CFS (v, oc, l) => (FS v oc (map (TermRestr_simsubst acc rl) l))
 and TermRestr_simsubst (acc : Var list) (rl:TermRestr list) (r:TermRestr) : TermRestr =
   case r of
-    CSubst (v, u) => CSubst (v, Term_simsubst acc rl u)
+    CTermSubst (v, u) => CTermSubst (v, Term_simsubst acc rl u)
 ;
 
 fun va1 unary_f acc rl f =
@@ -1085,7 +1085,7 @@ and Fm_simsubst_hlp (acc : Var list) (rl:TermRestr list) (A:Fm) : Fm option =
  (* | CAF v => CAF v ???*)
   | CRF (v, l) => SOME (CRF (v, l)) (*delete it later! *)
   (*SOME (
-  CRF (v, (CSubst (x,t))::l)  (* simplest variant. ToDo: add checks of substs*)
+  CRF (v, (CTermSubst (x,t))::l)  (* simplest variant. ToDo: add checks of substs*)
   )*)
   | CFRef (n,r) => SOME (CFRef (n,r))
 ;
@@ -1094,7 +1094,7 @@ fun Fm_simsubst (rl:TermRestr list) (A:Fm) : Fm option =
   Fm_simsubst_hlp [] rl A
 
 fun Fm_subst (t:Term) (x:Var) (A:Fm) : Fm option =
-  Fm_simsubst [CSubst (x,t)] A
+  Fm_simsubst [CTermSubst (x,t)] A
 
 (** non-simultaneous substitution of non-logical symbols with terms **)
 
@@ -1136,7 +1136,7 @@ fun Term_symb_subst (x:Var (*FuncSymb*)) (t:Term) (u:Term) : Term =
 and
 TermRestr_symb_subst (acc : Var list) (rl:TermRestr list) (r:TermRestr) : TermRestr =
   case r of
-    CSubst (v, u) => CSubst (v, Term_symb_subst acc rl u)
+    CTermSubst (v, u) => CTermSubst (v, Term_symb_subst acc rl u)
 ;
 **)
 
@@ -2589,12 +2589,12 @@ val _ = show_proof shen_test_thm;
 print "??? end\n";
 
 
-fun smf1 t1 = FS f CFree [(CSubst (a,t1))];
+fun smf1 t1 = FS f CFree [(CTermSubst (a,t1))];
 
-fun smf t1 t2 = FS f CFree [(CSubst (a,t1)), (CSubst (b,t2))];
+fun smf t1 t2 = FS f CFree [(CTermSubst (a,t1)), (CTermSubst (b,t2))];
 
-val somef = FS f CFree [(CSubst (a,CV a)), (CSubst (b,CV b))];
-val somef1 = FS f CFree [(CSubst (a,CV w)), (CSubst (b,CV w))];
+val somef = FS f CFree [(CTermSubst (a,CV a)), (CTermSubst (b,CV b))];
+val somef1 = FS f CFree [(CTermSubst (a,CV w)), (CTermSubst (b,CV w))];
 
 val assosF = (Fora x (Fora y (Fora z (
   Eq
@@ -2643,7 +2643,7 @@ val _ = Goal_show step1; (*Good!*)
 
 
 print "??? start\n";
-val someR = PS R CFree [(CSubst (x,CV x)), (CSubst (y,CV y))] (*CV x) (CV y*);
+val someR = PS R CFree [(CTermSubst (x,CV x)), (CTermSubst (y,CV y))] (*CV x) (CV y*);
 val shen_goal2:Goal = ([], (Exis y (Fora x (someR)))-->(Fora x (Exis y (someR))) );
 fun shen_test2 () : unit = ps (
   ImplR_tac >>
