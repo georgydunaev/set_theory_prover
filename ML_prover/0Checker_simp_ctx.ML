@@ -162,12 +162,14 @@ datatype Term =
   CVO of (Var * Occurence)
  | Cc  (*just arbitrary constant from the signature
  -- may serve as f(c/x) = f#x = "x is not FV of f"*)
- | CFS of (Var * Occurence * (Restr list))
+(* | CIota of FmRestr *)
+ | CFS of (Var * Occurence * (TermRestr list))
+ (* here "Occurence" mean whether a function symbol is free or bounded. (arbitrary or fixed) *)
 (*| CTRef of (Name * Term ref)  (* deprecated: delete it! *)*)
 and (*!*)
-(*Restr = ((Var * Term) list) * (Var list)
+(*TermRestr = ((Var * Term) list) * (Var list)
 and*)
-Restr = (*todo rename to TSubst*)
+TermRestr = (*todo rename to TSubst*)
   (*CNotIn of Var
 |*) CSubst of Var * Term (* here there is no need for VALENCE of Var,
 since it should always be 0 
@@ -185,6 +187,8 @@ CSubst of Name * Term
 
 *)
 and
+FmRestr = CFSubst of Var * Fm (* насколько такого рода обобщения обоснованы? *)
+and
 Fm =
   CIn of (Term * Term)
 | CEq of (Term * Term)
@@ -197,10 +201,10 @@ Fm =
  define CFora with binding of variables. So it will always be really Free or Bound *)
 | COExis of (Var * Fm)
 | CCF of Var (*closed formulas*) (*deprecated, since CCF v === CPS v [] *)
-| CPS of (Var * Occurence * (Restr list)) (*Predicate Symbols for
+| CPS of (Var * Occurence * (TermRestr list)) (*Predicate Symbols for
  formulas with fixed finite amount of variables*) (*ALSO DEPRECATED!*)
 (*| CAF of Var (* "any formulas" - for formulas with any variables *)*)
-| CRF of Var * (Restr list) (* restricted by substitutions formulas *)
+| CRF of Var * (TermRestr list) (* restricted by substitutions formulas *)
 (*Var *
   (Var * Term) list * Var list  (*Restrictions*)
 *) (* ToDo: get rid of it. *)
@@ -212,17 +216,17 @@ fun Fm_eq (F1:Fm) (F2:Fm) : bool = (F1 = F2)
 
 fun CV v = CVO (v,CFree);
 
-fun Restr_toTerm r = case r of CSubst (v,t) => t;
+fun TermRestr_toTerm r = case r of CSubst (v,t) => t;
 
 
 fun Term_mk_var (octy:Occurence) (w:Var) (t:Term) : Term =
  (case t of
     CVO (v,oc) => if (Var_eq w v) then CVO (w,octy) else CVO (v,oc)
   | Cc => Cc
-  | CFS (v, oc, teli) => CFS (v,oc, map (Restr_mk_var octy w) teli)
+  | CFS (v, oc, teli) => CFS (v,oc, map (TermRestr_mk_var octy w) teli)
 (*  | CTRef (p1,p2) => CTRef (p1,p2)*)
  )
-and Restr_mk_var (octy:Occurence) (w:Var) (r:Restr) : Restr =
+and TermRestr_mk_var (octy:Occurence) (w:Var) (r:TermRestr) : TermRestr =
   case r of
     CSubst (v, t) => CSubst (v, Term_mk_var octy w t)
 ;
@@ -251,7 +255,7 @@ fun Fm_mk_var (octy:Occurence) (w:Var) (f:Fm) : Fm =
   | COExis (v, f) => if (Var_eq v w) then COExis (v, f) else COExis (v, (Fm_mk_var octy w f))
 
   | CCF v => CCF v
-  | CPS (v,oc,teli) => CPS (v,oc, map (Restr_mk_var octy w) teli)
+  | CPS (v,oc,teli) => CPS (v,oc, map (TermRestr_mk_var octy w) teli)
 
   | CRF (v,reli) => CRF (v,reli)
   | CFRef (na,fre) => CFRef (na,fre)
@@ -288,11 +292,11 @@ val op \/ = COr
 (all with fixed precise meaning)
 *)
 
-datatype RestrType = 
+datatype TermRestrType = 
  Infinite of (Var -> Term) 
-| Finite of Restr list
+| Finite of TermRestr list
 
-(* idea: Restr*)
+(* idea: TermRestr*)
 (*
 fun Term_fs_subst () (:Term) =
 *)
@@ -480,10 +484,10 @@ fun Term_app (x:Term) : string =
     CVO (v,oc) => (Var_toString v)
   | Cc => ("Cc") (*! don't make variables named "Cc"*)
   | CFS (v, oc, l) => (Var_toString v)^
-  (case l of [] => "" | _ => "("^(String.concatWith "," (map Restr_app l))^")")
+  (case l of [] => "" | _ => "("^(String.concatWith "," (map TermRestr_app l))^")")
 (*  | CTRef (n,r) => (AU_GetName() n)*)
 and
- Restr_app (x:Restr) : string =
+ TermRestr_app (x:TermRestr) : string =
   case x of
     (*CNotIn v => "#"^(Var_toString v)
   |*) CSubst (v,t) => paren ((Term_app t)^"/"^(Var_toString v))
@@ -502,8 +506,8 @@ fun Fm_app (x:Fm) : string =
   | COExis (v, f) => paren("exists "^(Var_toString v)^", "^(Fm_app f))
   | CCF v => (Var_toString v)
   | CPS (v, oc, l) => (Var_toString v)^
-  (case l of [] => "" | _ => "("^(String.concatWith "," (map Restr_app l))^")")
-  | CRF (v,l) =>(Var_toString v)^(String.concat (map Restr_app l))
+  (case l of [] => "" | _ => "("^(String.concatWith "," (map TermRestr_app l))^")")
+  | CRF (v,l) =>(Var_toString v)^(String.concat (map TermRestr_app l))
 (*  | CRF (v,l1,l2) =>
   (Var_toString v)^"("^
   (String.concatWith "," (map (Term_app o snd) l1))
@@ -603,9 +607,10 @@ fun opt_lift (f:'a->'b->bool) (a:'a option) (b:'b option) : bool =
 ;
 
 fun curry f x y = f (x, y);
-
+(* ???
 val www = opt_lift (curry (<)) (SOME 0) (SOME 0);
 val _ = print_endl (Bool.toString www)
+*)
 (*
 fun opt_lift (f:'a->'b->bool) (a:'a option) (b:'b option) : bool =
   case (a,b) of
@@ -626,9 +631,9 @@ fun Term_upp (x:Term) : string =
     CVO voc => SetVarOc_toString voc
   | Cc => ("c") (* white letter means constant *)
   | CFS (v, oc, l) => (FmVar_toString v)^
-  (case l of [] => "" | _ => paren (String.concatWith "," (map Restr_upp l)))
+  (case l of [] => "" | _ => paren (String.concatWith "," (map TermRestr_upp l)))
 and (*  | CTRef (n,r) => (AU_GetName() n)*)
- Restr_upp (x:Restr) : string =
+ TermRestr_upp (x:TermRestr) : string =
   case x of
     (*CNotIn v => "#"^(SetVar_toString v)
   |*) CSubst (v,t) =>
@@ -653,9 +658,9 @@ fun Fm_upp_hlp (x:Fm) (flag:bool) : string =
   | COExis (v, f) => sExists^""^(Term_upp (CVO (v,CBound)))^""^(Fm_upp_hlp f true)
   | CCF v => (FmVar_toString v)
   | CPS (v, oc, l) => (FmVar_toString v)^
-  (case l of [] => "" | _ => paren (String.concatWith "," (map Restr_upp l)))
+  (case l of [] => "" | _ => paren (String.concatWith "," (map TermRestr_upp l)))
   (*| CAF v => (FmVar_toString v)*)
-  | CRF (v,l) =>(FmVar_toString v)^(String.concat (map Restr_upp l))
+  | CRF (v,l) =>(FmVar_toString v)^(String.concat (map TermRestr_upp l))
 (*  | CRF (v,l1,l2) => (Var_toString v)^"("^
   (String.concatWith "," (map (Term_upp o snd) l1))
   ^"/"^
@@ -819,15 +824,15 @@ fun Term_isFree (x:Var)(t:Term):bool =
                     CFree => Var_isFree x v
                   | CBound => false)
   | Cc => false
-  | CFS (v, oc, l) => disj_list (map ((Term_isFree x)o Restr_toTerm) l)
+  | CFS (v, oc, l) => disj_list (map ((Term_isFree x)o TermRestr_toTerm) l)
 (*  | CTRef (n, r) => (Term_isFree x (!r))*)
 
-(*fun R_isFree (x:Var)(r:Restr) : bool =
+(*fun R_isFree (x:Var)(r:TermRestr) : bool =
 case r of
   CNotIn v => false
 | CSubst (v,t) => *)
 
-fun RL_isFree (x:Var)(rl:Restr list):bool =
+fun RL_isFree (x:Var)(rl:TermRestr list):bool =
   case rl of
     [] => true
   (*| (CNotIn v)::ta => *)
@@ -856,7 +861,7 @@ fun Fm_isFree (x:Var)(A:Fm): bool =
   | COFora (v, f) => (not (Var_eq x v)) andalso (Fm_isFree x f)
   | COExis (v, f) => (not (Var_eq x v)) andalso (Fm_isFree x f)
   | CCF f => false
-  | CPS (v, oc, l) => disj_list (map ((Term_isFree x)o Restr_toTerm) l)
+  | CPS (v, oc, l) => disj_list (map ((Term_isFree x)o TermRestr_toTerm) l)
   (*| CAF v => true*)
   | CRF (v,l) => RL_isFree x l
 
@@ -905,7 +910,7 @@ fun Term_subst (t:Term) (x:Var) (A:Term) : Term =
 *)
 ;
 
-fun Restr_subst (t:Term) (x:Var) (r:Restr) : Restr =
+fun TermRestr_subst (t:Term) (x:Var) (r:TermRestr) : TermRestr =
   case r of
     CSubst (v, u) => CSubst (v, Term_subst t x u)
 
@@ -951,7 +956,7 @@ fun Fm_subst_hlp (t:Term) (x:Var) (A:Fm) : Fm option =
       )
     )
   | CCF f => SOME (CF f)
-  | CPS (v, oc, l) => SOME (PS v (map (Restr_subst t x) l))
+  | CPS (v, oc, l) => SOME (PS v (map (TermRestr_subst t x) l))
  (* | CAF v => CAF v ???*)
   | CRF (v, l) => SOME (
 CRF (v, (CSubst (x,t))::l)  (* simplest variant. ToDo: add checks of substs*)
@@ -984,7 +989,7 @@ fun Fm_subst (t:Term) (x:Var) (A:Fm) : Fm option =
 (** simultaneous substitution of variables with terms **)
 
 (* не нужно:
-fun Var_restr (h:Restr) (x:Var) : Term =
+fun Var_TermRestr (h:TermRestr) (x:Var) : Term =
   case h of
     (v,t) => if (Var_eq v x) then t else x
 *)
@@ -996,7 +1001,7 @@ fun List_in (x:Var) (l : Var list) : bool =
 ;
 
 (*fun Vars_of_term (t:Term) : Var list.*)
-
+(* checks that term has free vars only from acc *)
 fun Term_acc_check (acc : Var list) (t : Term) : bool =
   case t of
     CVO (v, oc) => (if oc = CFree then (List_in v acc) else false)
@@ -1007,14 +1012,14 @@ it is easy to put wrongly bound variables inside. The same argument is ihe reaso
 instead of COFora.
 *)
   | Cc => false
-  | CFS (v, oc, l) => (disj_list (map ((Term_acc_check acc)o Restr_toTerm) l))
+  | CFS (v, oc, l) => (disj_list (map ((Term_acc_check acc)o TermRestr_toTerm) l))
 ;
 (*
 у терма много переменных, у аккумулятора тоже
 если пересекаются листы, то подстановка невозможна.
 *)
 
-fun Var_simsubst (acc : Var list) (rl:Restr list) (x:Var) : Term =
+fun Var_simsubst (acc : Var list) (rl:TermRestr list) (x:Var) : Term =
   case rl of
     [] => CVO (x, CFree) (* если бы не был CFree, тогда бы не заменяли *)
   | he::ta =>
@@ -1028,23 +1033,23 @@ fun Var_simsubst (acc : Var list) (rl:Restr list) (x:Var) : Term =
             else
               t
           else
-            (Var_simsubst acc ta x)
+            (Var_simsubst acc ta x)  (* TODO: this kind of recursive call is not good if we will use epsilon/iota operator!!  there should be rl2 probably *)
         )
     )
 ;
 
-fun Restr_isFree (v:Var) (r:Restr) : bool =
+fun TermRestr_isFree (v:Var) (r:TermRestr) : bool =
   case r of
     CSubst (w,t) => Term_isFree v t
 ;
 
-fun RestrList_isFree (v:Var) (rl:Restr list) : bool =
+fun TermRestrList_isFree (v:Var) (rl:TermRestr list) : bool =
   case rl of
     [] => true
-  | he::ta => (if (Restr_isFree v he) then (RestrList_isFree v ta) else false)
+  | he::ta => (if (TermRestr_isFree v he) then (TermRestrList_isFree v ta) else false)
 ;
 
-fun Term_simsubst (acc : Var list) (rl:Restr list) (u:Term) : Term =
+fun Term_simsubst (acc : Var list) (rl:TermRestr list) (u:Term) : Term =
   case u of
     CVO (v,oc) =>
     (
@@ -1054,8 +1059,8 @@ fun Term_simsubst (acc : Var list) (rl:Restr list) (u:Term) : Term =
         (CVO (v,oc))
     )
   | Cc => Cc
-  | CFS (v, oc, l) => (FS v oc (map (Restr_simsubst acc rl) l))
-and Restr_simsubst (acc : Var list) (rl:Restr list) (r:Restr) : Restr =
+  | CFS (v, oc, l) => (FS v oc (map (TermRestr_simsubst acc rl) l))
+and TermRestr_simsubst (acc : Var list) (rl:TermRestr list) (r:TermRestr) : TermRestr =
   case r of
     CSubst (v, u) => CSubst (v, Term_simsubst acc rl u)
 ;
@@ -1064,7 +1069,7 @@ fun va1 unary_f acc rl f =
   Option.map unary_f (Fm_simsubst_hlp acc rl f)
 and va2 binary_f acc rl f1 f2 =
   Option_map2 binary_f (Fm_simsubst_hlp acc rl f1) (Fm_simsubst_hlp acc rl f2)
-and Fm_simsubst_hlp (acc : Var list) (rl:Restr list) (A:Fm) : Fm option =
+and Fm_simsubst_hlp (acc : Var list) (rl:TermRestr list) (A:Fm) : Fm option =
   case A of
     CIn (t1,t2) => SOME (In (Term_simsubst acc rl t1) (Term_simsubst acc rl t2))
   | CEq (t1,t2) => SOME (Eq (Term_simsubst acc rl t1) (Term_simsubst acc rl t2))
@@ -1076,7 +1081,7 @@ and Fm_simsubst_hlp (acc : Var list) (rl:Restr list) (A:Fm) : Fm option =
   | COFora (v, f) => va1 (Fora v) (v::acc) rl f
   | COExis (v, f) => va1 (Exis v) (v::acc) rl f
   | CCF f => SOME (CF f)
-  | CPS (v, oc, l) => SOME (PS v oc (map (Restr_simsubst acc rl) l))
+  | CPS (v, oc, l) => SOME (PS v oc (map (TermRestr_simsubst acc rl) l))
  (* | CAF v => CAF v ???*)
   | CRF (v, l) => SOME (CRF (v, l)) (*delete it later! *)
   (*SOME (
@@ -1085,7 +1090,7 @@ and Fm_simsubst_hlp (acc : Var list) (rl:Restr list) (A:Fm) : Fm option =
   | CFRef (n,r) => SOME (CFRef (n,r))
 ;
 
-fun Fm_simsubst (rl:Restr list) (A:Fm) : Fm option =
+fun Fm_simsubst (rl:TermRestr list) (A:Fm) : Fm option =
   Fm_simsubst_hlp [] rl A
 
 fun Fm_subst (t:Term) (x:Var) (A:Fm) : Fm option =
@@ -1093,24 +1098,47 @@ fun Fm_subst (t:Term) (x:Var) (A:Fm) : Fm option =
 
 (** non-simultaneous substitution of non-logical symbols with terms **)
 
-fun Term_symb_subst (acc : Var list) (rl:Restr list) (u:Term) : Term =
+(* Term_acc_check: *)
+(*fun check_free_vars acc (t:Term) : bool =
+  case u of
+    CVO (v,oc) => C
+  | Cc => 
+  | CFS (v, oc, l) =>*)
+
+(**
+ВИДИМО, ПОДСТАНОВКА ФУНКЦИОНАЛЬНЫХ СИМВОЛОВ.
+ДОДЕЛАТЬ МОЖНО ПОЗДНЕЕ, КОГДА АДАПТАЦИЯ К ЧАСТИЧНЫМ ФУНКЦИЯМ БУДЕТ ГОТОВА.
+1) восстановить работу
+2) имлементировать йота функцию
+3) эпсилон функция тоже может пригодиться
+
+Что делать с тем, что 
+Необходимо имплментирвать частичные функции
+f(x) = I y : <x, y> in f
+
+**)
+
+(** SYMBOL SUBSTITUTION: TODO
+fun Term_symb_subst (x:Var (*FuncSymb*)) (t:Term) (u:Term) : Term =
   case u of
     CVO (v,oc) => CVO (v,oc)
-    (*
-      if oc = CFree then
-        (Var_simsubst acc rl v)
-      else
-        (CVO (v,oc))
-    *)
   | Cc => Cc
   | CFS (v, oc, l) =>
-    (FS v oc (map (Restr_symb_subst acc rl) l))
+    (
+      if (oc = CFree) andalso (Var_eq x v) then
+        if (Term_acc_check acc t u) then
+          raise (excErr "") 
+        (FS ??? oc (map (TermRestr_symb_subst acc rl) l))
+      else
+        (CFS (v, oc, l))
+    )
+  
 and
-Restr_symb_subst (acc : Var list) (rl:Restr list) (r:Restr) : Restr =
+TermRestr_symb_subst (acc : Var list) (rl:TermRestr list) (r:TermRestr) : TermRestr =
   case r of
     CSubst (v, u) => CSubst (v, Term_symb_subst acc rl u)
 ;
-
+**)
 
 (**** AXIOMS & BASIC DEFINITIONS ****)
 
