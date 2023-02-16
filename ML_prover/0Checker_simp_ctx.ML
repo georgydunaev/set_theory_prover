@@ -287,16 +287,6 @@ fun Term_mk_var (octy:Occurence) (w:Var) (t:Term) : Term =
   | CFS (v, oc, teli) => CFS (v,oc, map (TermRestr_mk_var octy w) teli)
 (*  | CTRef (p1,p2) => CTRef (p1,p2)*)
  )
-and TermRestr_mk_var (octy:Occurence) (w:Var) (r:TermRestr) : TermRestr =
-  case r of
-    CTermSubst (v, t) => CTermSubst (v, Term_mk_var octy w t)
-and FmRestr_mk_var (octy:Occurence) (w:Var) (r:FmRestr) : FmRestr =
-  case r of
-    CFmSubst (v, f) => 
-    if (Var_eq w v) then
-      r (* nothing is changed, since Iota binds variable *)
-    else
-      CFmSubst (v, Fm_mk_var octy w f)
 and Fm_mk_var (octy:Occurence) (w:Var) (f:Fm) : Fm =
  (case f of
     CEq (t1, t2) => Eq (Term_mk_var octy w t1) (Term_mk_var octy w t2)
@@ -315,7 +305,16 @@ and Fm_mk_var (octy:Occurence) (w:Var) (f:Fm) : Fm =
   | CRF (v,reli) => CRF (v,reli)
   | CFRef (na,fre) => CFRef (na,fre)
  )
-
+and TermRestr_mk_var (octy:Occurence) (w:Var) (r:TermRestr) : TermRestr =
+  case r of
+    CTermSubst (v, t) => CTermSubst (v, Term_mk_var octy w t)
+and FmRestr_mk_var (octy:Occurence) (w:Var) (r:FmRestr) : FmRestr =
+  case r of
+    CFmSubst (v, f) => 
+    if (Var_eq w v) then
+      r (* nothing is changed, since Iota binds variable *)
+    else
+      CFmSubst (v, Fm_mk_var octy w f)
 
 fun Fora v t = COFora (v, Fm_mk_var CBound v t)
 fun Exis v t = COExis (v, Fm_mk_var CBound v t)
@@ -1611,8 +1610,8 @@ fun ForaR (d:Thm) (A:Fm) (y:Var) (x:Var) : Thm =
   else
     (case Fm_subst (CV y) x A of  (* по сути проверка, что все вхождения х свободны от y *)
       NONE => ERROR ("ForaR: " ^ eTermSubst) (*eVarSubst*)
-    | SOME Atx =>
-      (PROVED l (if (Fm_eq f Atx) then rhs else f) (ForaR_prf p A y x))
+    | SOME Ayx =>
+      (PROVED l (if (Fm_eq f Ayx) then rhs else f) (ForaR_prf p A y x))
       (*(PROVED l (if (Fm_eq f Atx) then rhs else f) (ForaR_prf p A y x))*)
     ) (* if .. then .. else is dangerous! *)
   )
@@ -2042,7 +2041,7 @@ fun ExisR_tac (t:Term)(g:Goal) : Goal list * Validation = (
       COExis (x,A) => (
   let val A = (Fm_mk_var CFree x A) in
       case (Fm_subst t x A) of
-        NONE => (raise (excErr "ForaR_tac: such substitution is not possible!"))
+        NONE => (raise (excErr "ExisR_tac: such substitution is not possible!"))
       | SOME Atx => ([(Ant, Atx)], (ExisR_tac_val A t x))
   end
       )
