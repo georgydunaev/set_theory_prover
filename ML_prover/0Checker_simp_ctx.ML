@@ -1,4 +1,5 @@
 (* Use first:
+polyc 0Checker_simp_ctx.ML
 polyc 0Checker_simp_ctx.ML && ./a.out
 sed -i 's/[[:blank:]]*$//' 0Checker_simp_ctx.ML
 
@@ -85,7 +86,7 @@ type Var = string
 val Var_toString = Int.toString
 *)
 type AnsiName = string
-type UtfName = string
+type  UtfName = string
 
 datatype RName = (*representation of names*)
   CAU of AnsiName * UtfName (**)
@@ -181,6 +182,10 @@ datatype Term =
  -- may serve as f(c/x) = f#x = "x is not FV of f"*)
  | *)CFS of (Name * Occurence * (Restr list))
 | CEps of (Name * Fm)
+| CNone
+| CAny
+(*| CIota of (Name * Fm)*)
+(*| CLam of (Name * Term)*)
 (*| CTRef of (Name * Term ref)  (* deprecated: delete it! *)*)
 and (*!*)
 (*Restr = ((Var * Term) list) * (Var list)
@@ -247,13 +252,16 @@ fun Term_eq (t1:Term) (t2:Term) : bool = (t1=t2)
 fun Fm_eq (F1:Fm) (F2:Fm) : bool = (F1 = F2)
 fun Restr_toTerm r = case r of CSubst (v,t) => t;
 
+val None = CNone;
+val Any  = CAny ;
+
 val Bot = CBot;
 fun Neg f = CNeg f;
-fun In t1 t2 = CIn (t1, t2)
-fun Eq t1 t2 = CEq (t1, t2)
-fun Impl t1 t2 = CImpl (t1, t2)
-fun And t1 t2 = CAnd (t1, t2)
-fun Or t1 t2 = COr (t1, t2)
+fun In t1 t2 = CIn (t1, t2);
+fun Eq t1 t2 = CEq (t1, t2);
+fun Impl t1 t2 = CImpl (t1, t2);
+fun And t1 t2 = CAnd (t1, t2);
+fun Or t1 t2 = COr (t1, t2);
 
 infix -->
 val op --> = CImpl
@@ -289,6 +297,8 @@ fun Term_mk_name (octy:Occurence) (w:Name) (t:Term) : Term =
     else
       Eps v (Fm_mk_name octy w f)
     )
+  | CNone => None
+  | CAny  => Any
 (*  | CTRef (p1,p2) => CTRef (p1,p2)*)
  )
 and Restr_mk_name (octy:Occurence) (w:Name) (r:Restr) : Restr =
@@ -324,12 +334,9 @@ and Fm_mk_name (octy:Occurence) (w:Name) (f:Fm) : Fm =
  )
 
 
-fun Fora v t = COFora (v, Fm_mk_name CBound v t)
-fun Exis v t = COExis (v, Fm_mk_name CBound v t)
-
-fun Eps v phi  = CEps (v, phi)
-
-(* | CEps of (Name * Fm) *)
+fun Fora v f = COFora (v, Fm_mk_name CBound v f)
+fun Exis v f = COExis (v, Fm_mk_name CBound v f)
+fun Eps  v f = CEps   (v, Fm_mk_name CBound v f)
 
 (** Substitution of symbols **)
 (* Non-logical symbol are of two kinds:
@@ -339,8 +346,8 @@ fun Eps v phi  = CEps (v, phi)
 *)
 
 datatype RestrType =
- Infinite of (Name -> Term)
-| Finite of Restr list
+  Infinite of (Name -> Term)
+|   Finite of Restr list
 
 (* idea: Restr*)
 (*
@@ -349,7 +356,7 @@ fun Term_fs_subst () (:Term) =
 
 (*** DERIVATION ***)
 
-type Ctx = Fm list (* Context *)
+type Ctx  = Fm list (* Context *)
 type Stmt = Ctx * Fm (* Statement *)
 type Goal = Stmt
 
@@ -533,6 +540,8 @@ fun Term_app (x:Term) : string =
   (case l of [] => "" | _ => "("^(String.concatWith "," (map Restr_app l))^")")
 (*  | CTRef (n,r) => (AU_GetName() n)*)
   | CEps (v,f) => paren("Eps "^(Name_toString v)^":"^(Fm_app f))
+  | CNone => "None"
+  | CAny  => "Any"
 and
  Restr_app (x:Restr) : string =
   case x of
@@ -622,7 +631,7 @@ fun FmName_toString (v:Name) : string = Name_toColoredString v FM_VAR_COLOR
 val sIn = "\226\136\136 "
 val sBot = "\226\138\165 "
 val sTop = "\226\138\164 "
-val sNot = "\194\172"
+val sNeg = "\194\172"
 val sForall = "\226\136\128"
 val sExists = "\226\136\131"
 val sImpl = "\226\134\146 "
@@ -634,8 +643,8 @@ val sDefEq = "\226\137\148 "
 val sEmptySet = "\226\136\133"
 val sDerives = "\226\138\162 "
 
-val sEps = "\201\155 " (*small epsilon: https://symbl.cc/en/025B/ *)
-val sDefined = "\226\134\147 " (*downward arrow: https://symbl.cc/en/2193/ *)
+val sEps = "\201\155" (*small epsilon: https://symbl.cc/en/025B/ *)
+val sDefined = "\226\134\147" (*downward arrow: https://symbl.cc/en/2193/ *)
 (*
 fun Term_to_Name (t:Term) : Name option =
   case t of
@@ -691,7 +700,9 @@ fun Term_upp (x:Term) : string =
   |*) CFS (v,oc, l) =>
     (SetVarOc_toString (v,oc))^(*(FmVar_toString v)^*)
     (case l of [] => "" | _ => paren (String.concatWith "," (map Restr_upp l)))
-  | CEps (v,f) => paren(sEps^(Term_upp (CVO (v,CBound)))^":"^(Fm_app f))
+  | CEps (v,f) => paren(sEps^(Term_upp (CVO (v,CBound)))^":"^(Fm_upp f))
+  | CNone => "None"
+  | CAny  => "Any"
 and (*  | CTRef (n,r) => (AU_GetName() n)*)
  Restr_upp (x:Restr) : string =
   case x of
@@ -710,12 +721,12 @@ and (*; (Term_to_Name t)=(SOME v)*)
     CIn (t1,t2) => (Term_upp t1)^sIn^(Term_upp t2)
   | CEq (t1,t2) => (Term_upp t1)^"="^(Term_upp t2)
   | CBot => sBot
-  | CNeg f => ""^sNot^" "^(Fm_upp_hlp f true)^""
+  | CNeg f => ""^sNeg^""^(Fm_upp_hlp f true)^""
   | CImpl (f1, f2) => parenf ((Fm_upp_hlp f1 true)^sImpl^(Fm_upp_hlp f2 true)) flag
   | CAnd (f1, f2) => parenf ((Fm_upp_hlp f1 true)^sAnd^(Fm_upp_hlp f2 true)) flag
   | COr (f1, f2) => parenf ((Fm_upp_hlp f1 true)^sOr^(Fm_upp_hlp f2 true)) flag
-  | COFora (v, f) => sForall^""^(Term_upp (CVO (v,CBound)))^""^(Fm_upp_hlp f true)
-  | COExis (v, f) => sExists^""^(Term_upp (CVO (v,CBound)))^""^(Fm_upp_hlp f true)
+  | COFora (v, f) => sForall^""^(Term_upp (CVO (v,CBound)))^":"^(Fm_upp_hlp f true)
+  | COExis (v, f) => sExists^""^(Term_upp (CVO (v,CBound)))^":"^(Fm_upp_hlp f true)
   | CCF v => (FmName_toString v)
   | CPS (v,oc, l) => (FmName_toString v)^
   (case l of [] => "" | _ => paren (String.concatWith "," (map Restr_upp l)))
@@ -729,7 +740,7 @@ and (*; (Term_to_Name t)=(SOME v)*)
   (String.concatWith "," (map (Term_upp o CV) l2))
   ^")"*)
   | CFRef (n,r) => (UtfName n)
-  | CDefined t => paren(Term_app t)^sDefined
+  | CDefined t => paren(Term_upp t)^sDefined
 and (*; fun*)
  Fm_upp (x:Fm) = Fm_upp_hlp (x:Fm) false
 ;
@@ -898,6 +909,9 @@ fun Term_isFree (x:Name)(t:Term):bool =
     nmfree orelse (disj_list (map ((Term_isFree x) o Restr_toTerm) l))
   end
   | CEps (v, f) => if Name_eq x v then false else (Fm_isFree x f)
+  | CNone => false
+  | CAny  => false
+
 (*;*)
 
 (*  | CTRef (n, r) => (Term_isFree x (!r))*)
@@ -1104,6 +1118,8 @@ instead of COFora.
     (if oc = CFree then (List_in v acc) else false) orelse
     (disj_list (map ((Term_acc_check acc) o Restr_toTerm) l))
   | CEps (v, f) => false (* todo: "Fm_acc_check filter acc"*)
+  | CNone => false
+  | CAny  => false
 
 (*
 у терма много переменных, у аккумулятора тоже
@@ -1154,8 +1170,12 @@ and
         (FS v' oc' (map (Restr_simsubst acc rl) l'))
     | CEps (vv,ff) =>
         (Eps vv (valOf (Fm_simsubst_hlp acc rl ff))) (*todo: option instead of raise/valOf*)
+    | CNone => None
+    | CAny  => Any
   end)
   | CEps (v,f) => CEps (v,f) (* wrong, todo later *)
+  | CNone => None
+  | CAny  => Any
 and Restr_simsubst (acc : Name list) (rl:Restr list) (r:Restr) : Restr =
   case r of
     CSubst (v, u) => CSubst (v, Term_simsubst acc rl u)
@@ -2779,6 +2799,13 @@ val nfn2e_goal :Goal = ([], Neg (Fora x(Neg AA)) --> Exis x AA);
 val nen2f_goal :Goal = ([], Neg (Exis x(Neg AA)) --> Fora x AA);
 val e2nfn_goal :Goal = ([], (Exis x AA) --> (Neg (Fora x(Neg AA))));
 val f2nen_goal :Goal = ([], (Fora x AA) --> (Neg (Exis x(Neg AA))));
+
+(* just showing syntax: *)
+val epsilon_goal :Goal = ([], PS A CFree [(CSubst (x,Eps x AA))] --> Exis x AA);
+val defined_goal :Goal = ([], CDefined (Eps x (Fora y (Neg (In (CV y) (CV x))))) );
+Stmt_show epsilon_goal;
+Stmt_show defined_goal;
+
 fun drinker() = (
   let
     val ctx1 = [Exis w (In (CV w) tP)]
