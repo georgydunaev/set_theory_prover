@@ -177,10 +177,12 @@ variable for a functional symbol also can be either
 *)
 
 datatype Term =
-  (*CVO of (Var * Occurence)
- | Cc  (*just arbitrary constant from the signature
+(* Istead of CVO here CFS with empty list and free name is used. What if name is free, but arguments are nonempty? 
+It seemed to work well, but better be careful.
+  CVO of (Name * Occurence)
+| Cc  (*just arbitrary constant from the signature
  -- may serve as f(c/x) = f#x = "x is not FV of f"*)
- | *)CFS of (Name * Occurence * (Restr list))
+|*) CFS of (Name * Occurence * (Restr list))
 | CEps of (Name * Fm)
 | CNone
 | CAny
@@ -280,7 +282,7 @@ todo:
 
 fun Term_mk_name (octy:Occurence) (w:Name) (t:Term) : Term =
  (case t of
-    (*CVO (v,oc) => if (Name_eq w v) then CVO (w,octy) else CVO (v,oc)
+   (*  CVO (v,oc) => if (Name_eq w v) then CVO (w,octy) else CVO (v,oc)
   | Cc => Cc
   |*) CFS (v, oc, teli) =>
     (
@@ -1611,7 +1613,7 @@ fun ExisL (d:Thm) (A:Fm) (y:Name) (x:Name) : Thm =
     )
   end
 ;
-
+(**** TACTICS TEMPORALLY NOT SUPPORTED:
 (**********
 (** WSelect **)
 (* works both as a selector & weakening if a formula A is not found in antecedent *)
@@ -2910,4 +2912,11 @@ fun main() = (
   end
 );
 
+TACTICS TEMPORALLY NOT SUPPORTED *)
+
+fun main() = (
+  use_color();
+  use_utf();
+  ()
+);
 
