@@ -108,14 +108,30 @@ datatype Occurence =
 | CBound
 
 datatype Term =
-(*
-  CVO of (Name * Occurence)
+(*  CVO of (Name * Occurence)
 | Cc  (*just arbitrary constant from the signature
  -- may serve as f(c/x) = f#x = "x is not FV of f"*)
 |*) CFS of (Name * Occurence * (Restr list))
-| CEps of (Name * Fm)
+(*
+"bound functional symbol" means ...
+a)interpretation on the symbol is fixed
+b)example: "\in" relation, empty set, etc...
+"free functional symbol" means ...
+In a sense, every functional symbol is free...
+
+Как избежать того, что при одновременной замене, заменятся и функциональные символы?
+t=f(x1,...,xn)
+t[u/f]
+
+Наверное надо сделать две независимые замены переменных.
+Иначе в кучу сваливаются разные процессы.
+Если бы язык был высоких порядков, тогда ещё может быть, но тут надо аккуратнее.
+*)
+
 | CNone
 | CAny
+| CClass of (Name * Fm)
+| CEps of (Name * Fm)
 (*| CIota of (Name * Fm  )*)
 (*| CLam  of (Name * Term)*)
 and
@@ -130,9 +146,9 @@ Fm =
 | CImpl  of (Fm * Fm)
 | CAnd   of (Fm * Fm)
 | COr    of (Fm * Fm)
-| COFora of (Name * Fm) (* idea: rename to COFora , and
+| CFora of (Name * Fm) (* idea: rename to CFora , and
  define CFora with binding of variables. So it will always be really Free or Bound *)
-| COExis of (Name * Fm)
+| CExis of (Name * Fm)
 | CPS    of (Name * Occurence * (Restr list)) (*Predicate Symbols for
  formulas with fixed finite amount of variables*)
 | CRF of Name * (Restr list) (* restricted by substitutions formulas *)
@@ -151,8 +167,10 @@ fun CV na = CVO (na, CFree)
 fun PS v oc li = CPS (v, oc, li);
 
 fun RF v l = CRF (v,l)
+(* TEMPORARY DEFS BEGIN *)
 fun Eps v f = CEps (v,f)
-
+fun Class v f = CClass (v,f)
+(* TEMPORARY DEFS END *)
 fun Term_eq (t1:Term) (t2:Term) : bool = (t1=t2)
 fun Fm_eq (F1:Fm) (F2:Fm) : bool = (F1 = F2)
 fun Restr_toTerm r = case r of CSubst (v,t) => t;
@@ -177,6 +195,9 @@ val op /\ = CAnd
 infix \/
 val op \/ = COr
 
+(*"""
+It makes variable free inside of term or formula.
+"""*)
 fun Term_mk_name (octy:Occurence) (w:Name) (t:Term) : Term =
  (case t of
  (* CVO (v,oc) => if (Name_eq w v) then CVO (w,octy) else CVO (v,oc)
@@ -189,7 +210,7 @@ fun Term_mk_name (octy:Occurence) (w:Name) (t:Term) : Term =
       FS v' oc' (map (Restr_mk_name octy w) teli)
     end
     )
-  | CEps (v,f) => (*todo:check sanity*)
+  | CEps (v,f) =>
     (
     if (Name_eq v w) then
       Eps v f
@@ -198,6 +219,14 @@ fun Term_mk_name (octy:Occurence) (w:Name) (t:Term) : Term =
     )
   | CNone => None
   | CAny  => Any
+  | CClass (v,f) =>
+    (
+    if (Name_eq v w) then
+      Class v f
+    else
+      Class v (Fm_mk_name octy w f)
+    )
+
  )
 and Restr_mk_name (octy:Occurence) (w:Name) (r:Restr) : Restr =
  (case r of
@@ -212,8 +241,8 @@ and Fm_mk_name (octy:Occurence) (w:Name) (f:Fm) : Fm =
   | CImpl (f1,f2) => Impl (Fm_mk_name octy w f1) (Fm_mk_name octy w f2)
   | CAnd (f1,f2) => And (Fm_mk_name octy w f1) (Fm_mk_name octy w f2)
   | COr (f1,f2) => Or (Fm_mk_name octy w f1) (Fm_mk_name octy w f2)
-  | COFora (v, f) => if (Name_eq v w) then COFora (v, f) else COFora (v, (Fm_mk_name octy w f))
-  | COExis (v, f) => if (Name_eq v w) then COExis (v, f) else COExis (v, (Fm_mk_name octy w f))
+  | CFora (v, f) => if (Name_eq v w) then CFora (v, f) else CFora (v, (Fm_mk_name octy w f))
+  | CExis (v, f) => if (Name_eq v w) then CExis (v, f) else CExis (v, (Fm_mk_name octy w f))
   | CPS (v,oc,teli) =>
   let
     val (v',oc') = if (Name_eq w v) then
@@ -227,9 +256,10 @@ and Fm_mk_name (octy:Occurence) (w:Name) (f:Fm) : Fm =
   | CUnique t => CUnique (Term_mk_name octy w t)
  )
 
-fun Fora v f = COFora (v, Fm_mk_name CBound v f)
-fun Exis v f = COExis (v, Fm_mk_name CBound v f)
-fun Eps  v f = CEps   (v, Fm_mk_name CBound v f)
+fun Fora  v f = CFora  (v, Fm_mk_name CBound v f)
+fun Exis  v f = CExis  (v, Fm_mk_name CBound v f)
+fun Eps   v f = CEps   (v, Fm_mk_name CBound v f)
+fun Class v f = CClass (v, Fm_mk_name CBound v f)
 
 (** Substitution of symbols **)
 (* Non-logical symbol are of two kinds:
@@ -542,6 +572,7 @@ fun Term_upp (x:Term) : string =
   | CEps (v,f) => paren(sEps^(Term_upp (CVO (v,CBound)))^":"^(Fm_upp f))
   | CNone => "None"
   | CAny  => "Any"
+  | CClass (v,f) => "{"^(Term_upp (CVO (v,CBound)))^"|"^(Fm_upp f)^"}"
 and (*  | CTRef (n,r) => (AU_GetName() n)*)
  Restr_upp (x:Restr) : string =
   case x of
@@ -564,14 +595,14 @@ and (*; (Term_to_Name t)=(SOME v)*)
   | CImpl (f1, f2) => parenf ((Fm_upp_hlp f1 true)^sImpl^(Fm_upp_hlp f2 true)) flag
   | CAnd (f1, f2) => parenf ((Fm_upp_hlp f1 true)^sAnd^(Fm_upp_hlp f2 true)) flag
   | COr (f1, f2) => parenf ((Fm_upp_hlp f1 true)^sOr^(Fm_upp_hlp f2 true)) flag
-  | COFora (v, f) => sForall^""^(Term_upp (CVO (v,CBound)))^":"^(Fm_upp_hlp f true)
-  | COExis (v, f) => sExists^""^(Term_upp (CVO (v,CBound)))^":"^(Fm_upp_hlp f true)
+  | CFora (v, f) => sForall^""^(Term_upp (CVO (v,CBound)))^":"^(Fm_upp_hlp f true)
+  | CExis (v, f) => sExists^""^(Term_upp (CVO (v,CBound)))^":"^(Fm_upp_hlp f true)
   | CPS (v,oc, l) => (FmName_toString v)^
   (case l of [] => "" | _ => paren (String.concatWith "," (map Restr_upp l)))
   (*| CAF v => (FmName_toString v)*)
   | CRF (v,l) =>(FmName_toString v)^(String.concat (map Restr_upp l))
   | CExists t => paren(Term_upp t)^sExists
-  | CUnique t => paren(Term_upp t)^sUnique  
+  | CUnique t => paren(Term_upp t)^sUnique
 and
  Fm_upp (x:Fm) = Fm_upp_hlp (x:Fm) false
 ;
@@ -681,6 +712,7 @@ fun Term_isFree (x:Name)(t:Term):bool =
     nmfree orelse (disj_list (map ((Term_isFree x) o Restr_toTerm) l))
   end
   | CEps (v, f) => if Name_eq x v then false else (Fm_isFree x f)
+  | CClass (v, f) => if Name_eq x v then false else (Fm_isFree x f)
   | CNone => false
   | CAny  => false
 and RL_isFree (x:Name)(rl:Restr list):bool =
@@ -706,8 +738,8 @@ and Fm_isFree (x:Name)(A:Fm): bool =
   | CImpl (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | CAnd (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | COr (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
-  | COFora (v, f) => (not (Name_eq x v)) andalso (Fm_isFree x f)
-  | COExis (v, f) => (not (Name_eq x v)) andalso (Fm_isFree x f)
+  | CFora (v, f) => (not (Name_eq x v)) andalso (Fm_isFree x f)
+  | CExis (v, f) => (not (Name_eq x v)) andalso (Fm_isFree x f)
   | CPS (v,oc, l) => disj_list (map ((Term_isFree x)o Restr_toTerm) l)
   | CRF (v,l) => RL_isFree x l
   | CExists t => (Term_isFree x t)
@@ -744,6 +776,7 @@ fun Term_acc_check (acc : Name list) (t : Term) : bool =
     (if oc = CFree then (List_in v acc) else false) orelse
     (disj_list (map ((Term_acc_check acc) o Restr_toTerm) l))
   | CEps (v, f) => false (* todo: "Fm_acc_check filter acc"*)
+  | CClass (v, f) => false (* todo *)
   | CNone => false
   | CAny  => false
 
@@ -795,10 +828,13 @@ and
         (FS v' oc' (map (Restr_simsubst acc rl) l'))
     | CEps (vv,ff) =>
         (Eps vv (valOf (Fm_simsubst_hlp acc rl ff))) (*todo: option instead of raise/valOf*)
+    | CClass (vv,ff) =>
+        (Class vv (valOf (Fm_simsubst_hlp acc rl ff)))
     | CNone => None
     | CAny  => Any
   end)
   | CEps (v,f) => CEps (v,f) (* wrong, todo later *)
+  | CClass (v,f) => CClass (v,f) (* wrong, todo later *)
   | CNone => None
   | CAny  => Any
 and Restr_simsubst (acc : Name list) (rl:Restr list) (r:Restr) : Restr =
@@ -820,8 +856,8 @@ and
   | CImpl (f1, f2) => va2 Impl acc rl f1 f2
   | CAnd (f1, f2) => va2 And acc rl f1 f2
   | COr (f1, f2) => va2 Or acc rl f1 f2
-  | COFora (v, f) => va1 (Fora v) (v::acc) rl f
-  | COExis (v, f) => va1 (Exis v) (v::acc) rl f
+  | CFora (v, f) => va1 (Fora v) (v::acc) rl f
+  | CExis (v, f) => va1 (Exis v) (v::acc) rl f
   | CPS (v, oc, l) => (* TODO! *)
       SOME (PS v oc (map (Restr_simsubst acc rl) l))
   | CRF (v, l) => SOME (CRF (v, l))
@@ -1358,7 +1394,7 @@ fun ForaR_tac (y:Name)(g:Goal) : Goal list * Validation = (
   case g of
     (Ant, Kon) => (
     case Kon of
-      COFora (x,A) => (
+      CFora (x,A) => (
   let
     val A = (Fm_mk_name CFree x A) in
   if (disj_list (map (Fm_isFree y) ((Fora x A)(*is it necessary?yes*)::Ant))) then
@@ -1393,7 +1429,7 @@ fun ExisL (d:Thm) (A:Fm) (y:Name) (x:Name) : Thm =
 fun findFirstExis (c:Ctx) : (Name * Fm) option =
   case c of
     [] => NONE
-  | (COExis Y)::t => SOME Y
+  | (CExis Y)::t => SOME Y
   | F::t =>
      (findFirstExis t)
 ;
@@ -1436,7 +1472,7 @@ fun ExisL_tac (y:Name)(g:Goal) : Goal list * Validation = (
 fun findFirstFora (c:Ctx) : (Name * Fm) option =
   case c of
     [] => NONE
-  | (COFora Y)::t => SOME Y
+  | (CFora Y)::t => SOME Y
   | F::t =>
      (findFirstFora t);
 
@@ -1487,7 +1523,7 @@ fun ExisR_tac (t:Term)(g:Goal) : Goal list * Validation = (
   case g of
     (Ant, Kon) => (
     case Kon of
-      COExis (x,A) => (
+      CExis (x,A) => (
   let
     val A = (Fm_mk_name CFree x A)
     val Atx_opt =  (Fm_subst t x A)
@@ -2396,6 +2432,7 @@ TACTICS TEMPORALLY NOT SUPPORTED *)
 
 fun main() = (
   use_color();
+  show term (Class a (In (CV a) (CV b)));
   (*
   val _ = show tvar x;
   val _ = show term (CV x);
