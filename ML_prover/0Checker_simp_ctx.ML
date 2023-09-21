@@ -108,10 +108,12 @@ datatype Occurence =
 | CBound
 
 datatype Term =
-(*  CVO of (Name * Occurence)
+  CVO of (Name * Occurence)
 | Cc  (*just arbitrary constant from the signature
- -- may serve as f(c/x) = f#x = "x is not FV of f"*)
-|*) CFS of (Name * Occurence * (Restr list))
+ -- may serve as f(c/x) = f#x = "x is not FV of f"
+ -- may also be a choice function.
+ *)
+| CFS of (Name * Occurence * (Restr list))
 (*
 "bound functional symbol" means ...
 a)interpretation on the symbol is fixed
@@ -127,13 +129,12 @@ t[u/f]
 Иначе в кучу сваливаются разные процессы.
 Если бы язык был высоких порядков, тогда ещё может быть, но тут надо аккуратнее.
 *)
-
-| CNone
-| CAny
 | CClass of (Name * Fm)
-| CEps of (Name * Fm)
+(* It will be defined later via definitions mechanism.
+(*| CEps of (Name * Fm)*)
 (*| CIota of (Name * Fm  )*)
 (*| CLam  of (Name * Term)*)
+*)
 and
 Restr =
   CSubst of Name * Term
@@ -168,15 +169,15 @@ fun PS v oc li = CPS (v, oc, li);
 
 fun RF v l = CRF (v,l)
 (* TEMPORARY DEFS BEGIN *)
-fun Eps v f = CEps (v,f)
+(* fun Eps v f = CEps (v,f) *)
 fun Class v f = CClass (v,f)
 (* TEMPORARY DEFS END *)
 fun Term_eq (t1:Term) (t2:Term) : bool = (t1=t2)
 fun Fm_eq (F1:Fm) (F2:Fm) : bool = (F1 = F2)
 fun Restr_toTerm r = case r of CSubst (v,t) => t;
 
-val None = CNone;
-val Any  = CAny ;
+(*val None = CNone;*)
+(*val Any  = CAny ;*)
 
 val Bot = CBot;
 fun Neg f = CNeg f;
@@ -210,6 +211,7 @@ fun Term_mk_name (octy:Occurence) (w:Name) (t:Term) : Term =
       FS v' oc' (map (Restr_mk_name octy w) teli)
     end
     )
+(*
   | CEps (v,f) =>
     (
     if (Name_eq v w) then
@@ -219,6 +221,7 @@ fun Term_mk_name (octy:Occurence) (w:Name) (t:Term) : Term =
     )
   | CNone => None
   | CAny  => Any
+*)
   | CClass (v,f) =>
     (
     if (Name_eq v w) then
@@ -258,7 +261,7 @@ and Fm_mk_name (octy:Occurence) (w:Name) (f:Fm) : Fm =
 
 fun Fora  v f = CFora  (v, Fm_mk_name CBound v f)
 fun Exis  v f = CExis  (v, Fm_mk_name CBound v f)
-fun Eps   v f = CEps   (v, Fm_mk_name CBound v f)
+(*fun Eps   v f = CEps   (v, Fm_mk_name CBound v f)*)
 fun Class v f = CClass (v, Fm_mk_name CBound v f)
 
 (** Substitution of symbols **)
@@ -569,9 +572,11 @@ fun Term_upp (x:Term) : string =
   |*) CFS (v,oc, l) =>
     (SetVarOc_toString (v,oc))^(*(FmVar_toString v)^*)
     (case l of [] => "" | _ => paren (String.concatWith "," (map Restr_upp l)))
+(*
   | CEps (v,f) => paren(sEps^(Term_upp (CVO (v,CBound)))^":"^(Fm_upp f))
   | CNone => "None"
   | CAny  => "Any"
+*)
   | CClass (v,f) => "{"^(Term_upp (CVO (v,CBound)))^"|"^(Fm_upp f)^"}"
 and (*  | CTRef (n,r) => (AU_GetName() n)*)
  Restr_upp (x:Restr) : string =
@@ -711,7 +716,7 @@ fun Term_isFree (x:Name)(t:Term):bool =
   in
     nmfree orelse (disj_list (map ((Term_isFree x) o Restr_toTerm) l))
   end
-  | CEps (v, f) => if Name_eq x v then false else (Fm_isFree x f)
+(*  | CEps (v, f) => if Name_eq x v then false else (Fm_isFree x f) *)
   | CClass (v, f) => if Name_eq x v then false else (Fm_isFree x f)
   | CNone => false
   | CAny  => false
@@ -775,11 +780,12 @@ fun Term_acc_check (acc : Name list) (t : Term) : bool =
   |*) CFS (v, oc, l) =>
     (if oc = CFree then (List_in v acc) else false) orelse
     (disj_list (map ((Term_acc_check acc) o Restr_toTerm) l))
-  | CEps (v, f) => false (* todo: "Fm_acc_check filter acc"*)
   | CClass (v, f) => false (* todo *)
+(*
+  | CEps (v, f) => false (* todo: "Fm_acc_check filter acc"*)
   | CNone => false
   | CAny  => false
-
+*)
 (*
 у терма много переменных, у аккумулятора тоже.
 если пересекаются листы, то подстановка невозможна.
@@ -826,17 +832,18 @@ and
     case t' of
       CFS (v',oc', l') =>
         (FS v' oc' (map (Restr_simsubst acc rl) l'))
-    | CEps (vv,ff) =>
-        (Eps vv (valOf (Fm_simsubst_hlp acc rl ff))) (*todo: option instead of raise/valOf*)
     | CClass (vv,ff) =>
         (Class vv (valOf (Fm_simsubst_hlp acc rl ff)))
+(*  | CEps (vv,ff) =>
+        (Eps vv (valOf (Fm_simsubst_hlp acc rl ff))) (*todo: option instead of raise/valOf*)
     | CNone => None
     | CAny  => Any
+*)
   end)
-  | CEps (v,f) => CEps (v,f) (* wrong, todo later *)
   | CClass (v,f) => CClass (v,f) (* wrong, todo later *)
-  | CNone => None
-  | CAny  => Any
+(*  | CEps (v,f) => CEps (v,f) (* wrong, todo later *)*)
+(*  | CNone => None*)
+(*  | CAny  => Any*)
 and Restr_simsubst (acc : Name list) (rl:Restr list) (r:Restr) : Restr =
   case r of
     CSubst (v, u) => CSubst (v, Term_simsubst acc rl u)
