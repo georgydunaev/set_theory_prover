@@ -91,16 +91,6 @@ datatype Variable =
 
 fun Variable_eq (v1:Variable) (v2:Variable) : bool = (v1=v2)
 
-datatype Valence =
-  valence of int
-
-datatype Type =
-  CTerm
-| CFormula
-
-datatype Vari =
-  vari of Variable * Valence * Type
-
 datatype Occurence =
   CFree
 | CBound
@@ -724,8 +714,10 @@ fun Term_isFree (x:Variable)(t:Term):bool =
   end
 (*  | CEps (v, f) => if Variable_eq x v then false else (Fm_isFree x f) *)
   | CClass (v, f) => if Variable_eq x v then false else (Fm_isFree x f)
+(*
   | CNone => false
   | CAny  => false
+*)
 and RL_isFree (x:Variable)(rl:Restr list):bool =
   case rl of
     [] => true
