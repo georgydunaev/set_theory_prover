@@ -1,11 +1,11 @@
 (* Use first:
-polyc 0Checker_simp_ctx.ML
-polyc 0Checker_simp_ctx.ML && ./a.out
-sed -i 's/[[:blank:]]*$//' 0Checker_simp_ctx.ML
+polyc checker.ML
+polyc checker.ML && ./a.out
+sed -i 's/[[:blank:]]*$//' checker.ML
 
-polyc Checker.ML & ./a.out
-rlwrap poly --use 0Checker_simp_ctx.ML
-polyc Checker.ML && (./a.out | xargs echo -e)
+polyc checker.ML & ./a.out
+rlwrap poly --use checker.ML
+polyc checker.ML && (./a.out | xargs echo -e)
 *)
 (*ToDo:
 самое важное:
