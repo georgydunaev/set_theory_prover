@@ -1,3 +1,6 @@
+(***
+This is an implementation of Morse-Kelley set theory.
+***)
 (* Use first:
 polyc checker.ML
 polyc checker.ML && ./a.out
@@ -81,17 +84,12 @@ val eTermSubst = "Variables in the term are bounded by a quantifier."
 val eFmNotFound = "Formula not found in ctx."
 val eBadSimSubst = "Bad simultaneous substitution."
 (** Datatypes **)
-(*
-type Var = string
-val Var_toString = Int.toString
-*)
-type  UtfName = string
 
 (*** FORMATION ***)
-datatype Name =
+datatype Variable =
   name of string
 
-fun Name_eq (v1:Name) (v2:Name) : bool = (v1=v2)
+fun Variable_eq (v1:Variable) (v2:Variable) : bool = (v1=v2)
 
 datatype Valence =
   valence of int
@@ -101,19 +99,19 @@ datatype Type =
 | CFormula
 
 datatype Vari =
-  vari of Name * Valence * Type
+  vari of Variable * Valence * Type
 
 datatype Occurence =
   CFree
 | CBound
 
 datatype Term =
-  CVO of (Name * Occurence)
+  CVO of (Variable * Occurence)
 | Cc  (*just arbitrary constant from the signature
  -- may serve as f(c/x) = f#x = "x is not FV of f"
  -- may also be a choice function.
  *)
-| CFS of (Name * Occurence * (Restr list))
+| CFS of (Variable * Occurence * (Restr list))
 (*
 "bound functional symbol" means ...
 a)interpretation on the symbol is fixed
@@ -129,15 +127,15 @@ t[u/f]
 Иначе в кучу сваливаются разные процессы.
 Если бы язык был высоких порядков, тогда ещё может быть, но тут надо аккуратнее.
 *)
-| CClass of (Name * Fm)
+| CClass of (Variable * Fm)
 (* It will be defined later via definitions mechanism.
-(*| CEps of (Name * Fm)*)
-(*| CIota of (Name * Fm  )*)
-(*| CLam  of (Name * Term)*)
+(*| CEps of (Variable * Fm)*)
+(*| CIota of (Variable * Fm  )*)
+(*| CLam  of (Variable * Term)*)
 *)
 and
 Restr =
-  CSubst of Name * Term
+  CSubst of Variable * Term
 and
 Fm =
   CIn    of (Term * Term)
@@ -147,12 +145,12 @@ Fm =
 | CImpl  of (Fm * Fm)
 | CAnd   of (Fm * Fm)
 | COr    of (Fm * Fm)
-| CFora of (Name * Fm) (* idea: rename to CFora , and
+| CFora of (Variable * Fm) (* idea: rename to CFora , and
  define CFora with binding of variables. So it will always be really Free or Bound *)
-| CExis of (Name * Fm)
-| CPS    of (Name * Occurence * (Restr list)) (*Predicate Symbols for
+| CExis of (Variable * Fm)
+| CPS    of (Variable * Occurence * (Restr list)) (*Predicate Symbols for
  formulas with fixed finite amount of variables*)
-| CRF of Name * (Restr list) (* restricted by substitutions formulas *)
+| CRF of Variable * (Restr list) (* restricted by substitutions formulas *)
 | CExists of Term
 | CUnique of Term
 ;
@@ -198,15 +196,23 @@ val op \/ = COr
 
 (*"""
 It makes variable free inside of term or formula.
+WHERE USED:
+WHAT USES:
+WHAT FOR:
+Currently, variables in formula are either free or bound.
+Problem:
+It creates some kind of ambiguity...
+Q:Can I stay with only one kind of variables?
+A:
 """*)
-fun Term_mk_name (octy:Occurence) (w:Name) (t:Term) : Term =
+fun Term_mk_name (octy:Occurence) (w:Variable) (t:Term) : Term =
  (case t of
- (* CVO (v,oc) => if (Name_eq w v) then CVO (w,octy) else CVO (v,oc)
+ (* CVO (v,oc) => if (Variable_eq w v) then CVO (w,octy) else CVO (v,oc)
   | Cc => Cc
   |*) CFS (v, oc, teli) =>
     (
     let
-      val (v',oc') = if (Name_eq w v) then (w,octy) else (v,oc)
+      val (v',oc') = if (Variable_eq w v) then (w,octy) else (v,oc)
     in
       FS v' oc' (map (Restr_mk_name octy w) teli)
     end
@@ -214,7 +220,7 @@ fun Term_mk_name (octy:Occurence) (w:Name) (t:Term) : Term =
 (*
   | CEps (v,f) =>
     (
-    if (Name_eq v w) then
+    if (Variable_eq v w) then
       Eps v f
     else
       Eps v (Fm_mk_name octy w f)
@@ -224,18 +230,18 @@ fun Term_mk_name (octy:Occurence) (w:Name) (t:Term) : Term =
 *)
   | CClass (v,f) =>
     (
-    if (Name_eq v w) then
+    if (Variable_eq v w) then
       Class v f
     else
       Class v (Fm_mk_name octy w f)
     )
 
  )
-and Restr_mk_name (octy:Occurence) (w:Name) (r:Restr) : Restr =
+and Restr_mk_name (octy:Occurence) (w:Variable) (r:Restr) : Restr =
  (case r of
     CSubst (v, t) => CSubst (v, Term_mk_name octy w t)
  )
-and Fm_mk_name (octy:Occurence) (w:Name) (f:Fm) : Fm =
+and Fm_mk_name (octy:Occurence) (w:Variable) (f:Fm) : Fm =
  (case f of
     CEq (t1, t2) => Eq (Term_mk_name octy w t1) (Term_mk_name octy w t2)
   | CIn (t1, t2) => In (Term_mk_name octy w t1) (Term_mk_name octy w t2)
@@ -244,11 +250,11 @@ and Fm_mk_name (octy:Occurence) (w:Name) (f:Fm) : Fm =
   | CImpl (f1,f2) => Impl (Fm_mk_name octy w f1) (Fm_mk_name octy w f2)
   | CAnd (f1,f2) => And (Fm_mk_name octy w f1) (Fm_mk_name octy w f2)
   | COr (f1,f2) => Or (Fm_mk_name octy w f1) (Fm_mk_name octy w f2)
-  | CFora (v, f) => if (Name_eq v w) then CFora (v, f) else CFora (v, (Fm_mk_name octy w f))
-  | CExis (v, f) => if (Name_eq v w) then CExis (v, f) else CExis (v, (Fm_mk_name octy w f))
+  | CFora (v, f) => if (Variable_eq v w) then CFora (v, f) else CFora (v, (Fm_mk_name octy w f))
+  | CExis (v, f) => if (Variable_eq v w) then CExis (v, f) else CExis (v, (Fm_mk_name octy w f))
   | CPS (v,oc,teli) =>
   let
-    val (v',oc') = if (Name_eq w v) then
+    val (v',oc') = if (Variable_eq w v) then
       (if teli=[] then (w,octy) else raise (excErr "dont know yet how to substitute formulas")) (**)
     else (v,oc)
   in
@@ -272,7 +278,7 @@ fun Class v f = CClass (v, Fm_mk_name CBound v f)
 *)
 
 datatype RestrType =
-  Infinite of (Name -> Term)
+  Infinite of (Variable -> Term)
 |   Finite of Restr list
 
 (* idea: Restr*)
@@ -316,10 +322,10 @@ and Prf =
 | CNegL_prf of Prf * Fm
 | CNegR_prf of Prf
 
-| CForaL_prf of Prf * Fm * Term * Name
-| CExisR_prf of Prf * Fm * Term * Name
-| CForaR_prf of Prf * Fm * Name * Name
-| CExisL_prf of Prf * Fm * Name * Name
+| CForaL_prf of Prf * Fm * Term * Variable
+| CExisR_prf of Prf * Fm * Term * Variable
+| CForaR_prf of Prf * Fm * Variable * Variable
+| CExisL_prf of Prf * Fm * Variable * Variable
 (*
 | CWSelect_prf of Prf * Fm
 | CDouble_prf of Prf
@@ -411,11 +417,11 @@ fun print_endl s = print (s^(!ENDL))
 fun paren s = "("^s^")"
 fun parenf s flag = if flag then paren s else s
 
-fun Name_toString (v:Name) : string =
+fun Variable_toString (v:Variable) : string =
   case v of
     name s => s
 
-(*fun Name_toOccurence (v:Name) : Occurence =
+(*fun Variable_toOccurence (v:Variable) : Occurence =
   case v of
   var (s,oc) => occ  BAD*)
 
@@ -488,11 +494,11 @@ val s28="\027(0\120\027(B"
     print_endl s28;
 *)
 
-fun Name_toColoredString (v:Name) (COLOR:string ref): string =
+fun Variable_toColoredString (v:Variable) (COLOR:string ref): string =
   case v of
     name s => (!COLOR)^s^(!USUAL_COLOR)
 
-fun FmName_toString (v:Name) : string = Name_toColoredString v FM_VAR_COLOR
+fun FmVariable_toString (v:Variable) : string = Variable_toColoredString v FM_VAR_COLOR
 
 (** unicode pretty printer (UTF-8) **)
 (* https://unicode-table.com/en/2200/ *)
@@ -518,13 +524,13 @@ val sExists = " exists"
 val sUnique = " unique"
 val sDefined = "\226\134\147" (*downward arrow: https://symbl.cc/en/2193/ *)
 (*
-fun Term_to_Name (t:Term) : Name option =
+fun Term_to_Variable (t:Term) : Variable option =
   case t of
     CVO (v,oc) => SOME v
   | _ => NONE
 *)
 (* todo: get rid of option *)
-fun Term_to_Name (t:Term) : Name option =
+fun Term_to_Variable (t:Term) : Variable option =
   case t of
     CFS (v,oc,li) => SOME v
     | _ => NONE (*todo:check*)
@@ -560,7 +566,7 @@ fun opt_lift (f:'a->'b->bool) (a:'a option) (b:'b option) : bool =
 val SetVarOc_toString =
   fn (v, oc) =>
   (
-    Name_toColoredString v
+    Variable_toColoredString v
      (case oc of CFree => FREE_OBJ_VAR_COLOR | CBound => BOUND_OBJ_VAR_COLOR)
     (*^(case oc of CFree => "" | CBound => "$")*)
   )
@@ -578,17 +584,17 @@ fun Term_upp (x:Term) : string =
   | CAny  => "Any"
 *)
   | CClass (v,f) => "{"^(Term_upp (CVO (v,CBound)))^"|"^(Fm_upp f)^"}"
-and (*  | CTRef (n,r) => (AU_GetName() n)*)
+and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
  Restr_upp (x:Restr) : string =
   case x of
     (*CNotIn v => "#"^(SetVar_toString v)
   |*) CSubst (v,t) =>
   let val ts = (Term_upp t) in
   let val vs = (Term_upp (CFS (v,CFree,[]))) in
-  if opt_lift Name_eq (Term_to_Name t) (SOME v) then ts else ts^"/"^vs
+  if opt_lift Variable_eq (Term_to_Variable t) (SOME v) then ts else ts^"/"^vs
   end
   end
-and (*; (Term_to_Name t)=(SOME v)*)
+and (*; (Term_to_Variable t)=(SOME v)*)
 (*todo: распечатка доказательства *)
 (*fun*)
  Fm_upp_hlp (x:Fm) (flag:bool) : string =
@@ -602,10 +608,10 @@ and (*; (Term_to_Name t)=(SOME v)*)
   | COr (f1, f2) => parenf ((Fm_upp_hlp f1 true)^sOr^(Fm_upp_hlp f2 true)) flag
   | CFora (v, f) => sForall^""^(Term_upp (CVO (v,CBound)))^":"^(Fm_upp_hlp f true)
   | CExis (v, f) => sExists^""^(Term_upp (CVO (v,CBound)))^":"^(Fm_upp_hlp f true)
-  | CPS (v,oc, l) => (FmName_toString v)^
+  | CPS (v,oc, l) => (FmVariable_toString v)^
   (case l of [] => "" | _ => paren (String.concatWith "," (map Restr_upp l)))
-  (*| CAF v => (FmName_toString v)*)
-  | CRF (v,l) =>(FmName_toString v)^(String.concat (map Restr_upp l))
+  (*| CAF v => (FmVariable_toString v)*)
+  | CRF (v,l) =>(FmVariable_toString v)^(String.concat (map Restr_upp l))
   | CExists t => paren(Term_upp t)^sExists
   | CUnique t => paren(Term_upp t)^sUnique
 and
@@ -651,11 +657,11 @@ val Goal_show = Stmt_show;
 fun Thm_show (te:Thm) = print_endl (!Thm_pp te)
 
 (** Definitions with tags for common functions **)
-val tag_Name : Name Universal.tag = Universal.tag ();
+val tag_Variable : Variable Universal.tag = Universal.tag ();
 val tag_Term : Term Universal.tag = Universal.tag ();
 val tag_Fm : Fm Universal.tag = Universal.tag ();
 
-val tvar = Universal.tagInject tag_Name;
+val tvar = Universal.tagInject tag_Variable;
 val term = Universal.tagInject tag_Term;
 val fm = Universal.tagInject tag_Fm;
 
@@ -665,7 +671,7 @@ fun locf (ta:'a Universal.tag) (Ta_f:'a->'b) (u:Universal.universal) (els: 'b op
 
 fun proce
   (
-    (Name_f:Name->'b),
+    (Variable_f:Variable->'b),
     (Term_f:Term->'b),
     (Fm_f:Fm->'b)
   )
@@ -674,7 +680,7 @@ fun proce
     val u:Universal.universal = f t
   in
     (
-      (locf tag_Name Name_f u) o
+      (locf tag_Variable Variable_f u) o
       (locf tag_Term Term_f u) o
       (locf tag_Fm Fm_f u) o
       (* (locf tag_Stmt Stmt_f u) o *)
@@ -701,7 +707,7 @@ val disj_list : bool list -> bool =
  foldr (fn (x,y) => x orelse y) false
 ;
 
-fun Term_isFree (x:Name)(t:Term):bool =
+fun Term_isFree (x:Variable)(t:Term):bool =
   case t of
 (*
     CVO (v,oc) => (case oc of
@@ -711,22 +717,22 @@ fun Term_isFree (x:Name)(t:Term):bool =
   |*) CFS (v, oc, l) =>
   let
     val nmfree = (case oc of
-                    CFree => Name_eq x v (*Var_isFree x v*)
+                    CFree => Variable_eq x v (*Var_isFree x v*)
                   | CBound => false)
   in
     nmfree orelse (disj_list (map ((Term_isFree x) o Restr_toTerm) l))
   end
-(*  | CEps (v, f) => if Name_eq x v then false else (Fm_isFree x f) *)
-  | CClass (v, f) => if Name_eq x v then false else (Fm_isFree x f)
+(*  | CEps (v, f) => if Variable_eq x v then false else (Fm_isFree x f) *)
+  | CClass (v, f) => if Variable_eq x v then false else (Fm_isFree x f)
   | CNone => false
   | CAny  => false
-and RL_isFree (x:Name)(rl:Restr list):bool =
+and RL_isFree (x:Variable)(rl:Restr list):bool =
   case rl of
     [] => true
   (*| (CNotIn v)::ta => *)
   | (CSubst (v,t))::ta => (
     let
-      val A = not (Name_eq x v)
+      val A = not (Variable_eq x v)
       val B = Term_isFree x t
     in
         (if (A andalso B) then (RL_isFree v ta) else false)
@@ -734,7 +740,7 @@ and RL_isFree (x:Name)(rl:Restr list):bool =
         (if (A orelse  B) then (RL_isFree x ta) else false)
     end
   )
-and Fm_isFree (x:Name)(A:Fm): bool =
+and Fm_isFree (x:Variable)(A:Fm): bool =
   case A of
     CIn (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
   | CEq (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
@@ -743,8 +749,8 @@ and Fm_isFree (x:Name)(A:Fm): bool =
   | CImpl (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | CAnd (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | COr (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
-  | CFora (v, f) => (not (Name_eq x v)) andalso (Fm_isFree x f)
-  | CExis (v, f) => (not (Name_eq x v)) andalso (Fm_isFree x f)
+  | CFora (v, f) => (not (Variable_eq x v)) andalso (Fm_isFree x f)
+  | CExis (v, f) => (not (Variable_eq x v)) andalso (Fm_isFree x f)
   | CPS (v,oc, l) => disj_list (map ((Term_isFree x)o Restr_toTerm) l)
   | CRF (v,l) => RL_isFree x l
   | CExists t => (Term_isFree x t)
@@ -756,24 +762,24 @@ fun merge_contexts (l1:Ctx) (l2:Ctx) : Ctx * bool =
 
 (** simultaneous substitution **)
 
-fun List_in (x:Name) (l : Name list) : bool =
+fun List_in (x:Variable) (l : Variable list) : bool =
   case l of
     [] => false
-  | he::ta => if (Name_eq he x) then true else (List_in x ta)
+  | he::ta => if (Variable_eq he x) then true else (List_in x ta)
 ;
 
-fun Restr_isFree (v:Name) (r:Restr) : bool =
+fun Restr_isFree (v:Variable) (r:Restr) : bool =
   case r of
     CSubst (w,t) => Term_isFree v t
 ;
 
-fun RestrList_isFree (v:Name) (rl:Restr list) : bool =
+fun RestrList_isFree (v:Variable) (rl:Restr list) : bool =
   case rl of
     [] => true
   | he::ta => (if (Restr_isFree v he) then (RestrList_isFree v ta) else false)
 ;
 
-fun Term_acc_check (acc : Name list) (t : Term) : bool =
+fun Term_acc_check (acc : Variable list) (t : Term) : bool =
   case t of
     (*CVO (v, oc) => (if oc = CFree then (List_in v acc) else false)
   | Cc => false
@@ -790,7 +796,7 @@ fun Term_acc_check (acc : Name list) (t : Term) : bool =
 у терма много переменных, у аккумулятора тоже.
 если пересекаются листы, то подстановка невозможна.
 *)
-and Name_simsubst (acc : Name list) (rl:Restr list) (x:Name)(oc:Occurence)(lr:Restr list) : Term =
+and Variable_simsubst (acc : Variable list) (rl:Restr list) (x:Variable)(oc:Occurence)(lr:Restr list) : Term =
   case rl of
     [] => FS x oc lr (*CVO (x, oc)*)(*var x*)(*(x, CFree)*)
     (*CVO (x, CFree) (* если бы не был CFree, тогда бы не заменяли *)*)
@@ -799,22 +805,22 @@ and Name_simsubst (acc : Name list) (rl:Restr list) (x:Name)(oc:Occurence)(lr:Re
       case he of
         CSubst (v,t) =>
         (
-          if (Name_eq v x) then
+          if (Variable_eq v x) then
             if (Term_acc_check acc t) then
               (raise (excErr eBadSimSubst))
             else
               t
           else
-            (Name_simsubst acc ta x oc lr)
+            (Variable_simsubst acc ta x oc lr)
         )
     )
 and
-  Term_simsubst (acc : Name list) (rl:Restr list) (u:Term) : Term (*Todo: option*) =
+  Term_simsubst (acc : Variable list) (rl:Restr list) (u:Term) : Term (*Todo: option*) =
   case u of (*
     CVO (v,oc) =>
     (
       if oc = CFree then
-        (Name_simsubst acc rl v)
+        (Variable_simsubst acc rl v)
       else
         (CVO (v,oc))
     )
@@ -824,7 +830,7 @@ and
     val t' =
     (
       if oc = CFree then
-        (Name_simsubst acc rl v oc l)
+        (Variable_simsubst acc rl v oc l)
       else
         (FS v oc l)
     )
@@ -844,7 +850,7 @@ and
 (*  | CEps (v,f) => CEps (v,f) (* wrong, todo later *)*)
 (*  | CNone => None*)
 (*  | CAny  => Any*)
-and Restr_simsubst (acc : Name list) (rl:Restr list) (r:Restr) : Restr =
+and Restr_simsubst (acc : Variable list) (rl:Restr list) (r:Restr) : Restr =
   case r of
     CSubst (v, u) => CSubst (v, Term_simsubst acc rl u)
 and
@@ -854,7 +860,7 @@ and
   va2 binary_f acc rl f1 f2 =
     Option_map2 binary_f (Fm_simsubst_hlp acc rl f1) (Fm_simsubst_hlp acc rl f2)
 and
-  Fm_simsubst_hlp (acc : Name list) (rl:Restr list) (A:Fm) : Fm option =
+  Fm_simsubst_hlp (acc : Variable list) (rl:Restr list) (A:Fm) : Fm option =
   case A of
     CIn (t1,t2) => SOME (In (Term_simsubst acc rl t1) (Term_simsubst acc rl t2))
   | CEq (t1,t2) => SOME (Eq (Term_simsubst acc rl t1) (Term_simsubst acc rl t2))
@@ -874,7 +880,7 @@ and
  Fm_simsubst (rl:Restr list) (A:Fm) : Fm option =
   Fm_simsubst_hlp [] rl A
 and
- Fm_subst (t:Term) (x:Name) (A:Fm) : Fm option =
+ Fm_subst (t:Term) (x:Variable) (A:Fm) : Fm option =
   Fm_simsubst [CSubst (x,t)] A
 
 (**** AXIOMS & BASIC DEFINITIONS ****)
@@ -1049,7 +1055,7 @@ fun NegR (T:Thm): Thm =
 (* also error: ForaL using replaceFirst doesn't give an error if there is no
 such quantified formula in the context. replaceFirst needs an option monad. *)
 (** Forall Left **)
-fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Name) : Thm =
+fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
   let val A = (Fm_mk_name CFree x A) in
   case d of
     CERROR s => ERROR s
@@ -1071,7 +1077,7 @@ fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Name) : Thm =
 (*
 todo: fix "if-then"
 *)
-fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Name) : Thm =
+fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
   let
     val A = (Fm_mk_name CFree x A)
   in
@@ -1087,7 +1093,7 @@ fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Name) : Thm =
 ;
 
 (** Forall Right **)
-fun ForaR (d:Thm) (A:Fm) (y:Name) (x:Name) : Thm =
+fun ForaR (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
   let val A = (Fm_mk_name CFree x A) in
   case d of
     CERROR s => ERROR s
@@ -1108,7 +1114,7 @@ fun ForaR (d:Thm) (A:Fm) (y:Name) (x:Name) : Thm =
 ;
 
 (** Exists Left **)
-fun ExisL (d:Thm) (A:Fm) (y:Name) (x:Name) : Thm =
+fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
   let
     val A = (Fm_mk_name CFree x A)
   in
@@ -1238,9 +1244,9 @@ fun Reduct_tac (g:Goal) : (Goal list) * Validation = (
 *********)
 
 (*
-fun B1(l:Ctx)(x:Name)(A:Fm)(B:Fm):Thm =
+fun B1(l:Ctx)(x:Variable)(A:Fm)(B:Fm):Thm =
   if (Fm_isFree x A) orelse (disj_list (map (Fm_isFree x) l)) then
-    ERROR ("Bernay's rule 1: "^(Name_toString x)^" is a free variable in A:="^(!Fm_pp A))
+    ERROR ("Bernay's rule 1: "^(Variable_toString x)^" is a free variable in A:="^(!Fm_pp A))
   else
     PROVED l ((A-->B)-->(A-->(Fora x B))) cheat_prf
 *)
@@ -1370,7 +1376,7 @@ fun NegR_tac (g:Goal) : Goal list * Validation = (
 
 (** ForaR_tac **)
 (* "intro y." *)
-(*fun ForaR (d:Thm) (A:Fm) (y:Name) (x:Name) : Thm =
+(*fun ForaR (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
   case d of
     CERROR s => ERROR s
   | CPROVED ((l,f),p) =>
@@ -1378,12 +1384,12 @@ fun NegR_tac (g:Goal) : Goal list * Validation = (
     ERROR ("ForaR: a free variable chosen.")
   else
     (case Fm_subst (CV y) x A of
-      NONE => ERROR eTermSubst (*eNameSubst*)
+      NONE => ERROR eTermSubst (*eVariableSubst*)
     | SOME Atx =>
       (PROVED l (if (Fm_eq f Atx) then (Fora x A) else f) (ForaR_prf p A y x))
     )
   )*)
-fun ForaR_tac_val (A:Fm)(y:Name)(x:Name) : Validation = (
+fun ForaR_tac_val (A:Fm)(y:Variable)(x:Variable) : Validation = (
   fn (l:Thm list) => (
     case l of
       [t0] => ForaR t0 A y x
@@ -1397,7 +1403,7 @@ Kon = Fora (x, A)
 
 *)
 
-fun ForaR_tac (y:Name)(g:Goal) : Goal list * Validation = (
+fun ForaR_tac (y:Variable)(g:Goal) : Goal list * Validation = (
   case g of
     (Ant, Kon) => (
     case Kon of
@@ -1418,7 +1424,7 @@ fun ForaR_tac (y:Name)(g:Goal) : Goal list * Validation = (
 
 (** ExisL_tac **)
 (*
-fun ExisL (d:Thm) (A:Fm) (y:Name) (x:Name) : Thm =
+fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
   case d of
     CERROR s => ERROR s
   | CPROVED ((l,f),p) =>
@@ -1426,14 +1432,14 @@ fun ExisL (d:Thm) (A:Fm) (y:Name) (x:Name) : Thm =
     ERROR ("ExisL: a free variable chosen.")
   else
     (case Fm_subst (CV y) x A of
-      NONE => ERROR eTermSubst (*eNameSubst*)
+      NONE => ERROR eTermSubst (*eVariableSubst*)
     | SOME Atx =>
       (PROVED (replaceFirst Atx (Exis x A) l) f (ExisL_prf p A y x))
     )
   )
 *)
 
-fun findFirstExis (c:Ctx) : (Name * Fm) option =
+fun findFirstExis (c:Ctx) : (Variable * Fm) option =
   case c of
     [] => NONE
   | (CExis Y)::t => SOME Y
@@ -1442,14 +1448,14 @@ fun findFirstExis (c:Ctx) : (Name * Fm) option =
 ;
 
 
-fun ExisL_tac_val (A:Fm)(y:Name)(x:Name) : Validation = (
+fun ExisL_tac_val (A:Fm)(y:Variable)(x:Variable) : Validation = (
       fn (l:Thm list) =>
    (case l of
      [t0] => ExisL t0 A y x
    | _ => (ERROR "validation error"))
 );
 
-fun ExisL_tac (y:Name)(g:Goal) : Goal list * Validation = (
+fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation = (
   case g of
     (Ant, Kon) => (
   case (findFirstExis Ant) of
@@ -1476,14 +1482,14 @@ fun ExisL_tac (y:Name)(g:Goal) : Goal list * Validation = (
 );
 
 (** ForaL_tac **)
-fun findFirstFora (c:Ctx) : (Name * Fm) option =
+fun findFirstFora (c:Ctx) : (Variable * Fm) option =
   case c of
     [] => NONE
   | (CFora Y)::t => SOME Y
   | F::t =>
      (findFirstFora t);
 
-fun ForaL_tac_val (A:Fm)(t:Term)(x:Name) : Validation = (
+fun ForaL_tac_val (A:Fm)(t:Term)(x:Variable) : Validation = (
   fn (l:Thm list) =>
    (case l of
      [t0] => ForaL t0 A t x
@@ -1517,7 +1523,7 @@ fun ForaL_tac (t:Term)(g:Goal) : Goal list * Validation = (
 
 
 (** ExisR_tac **)
-fun ExisR_tac_val (A:Fm)(t:Term)(x:Name) : Validation = (
+fun ExisR_tac_val (A:Fm)(t:Term)(x:Variable) : Validation = (
   fn (l:Thm list) => (
     case l of
       [t0] => ExisR t0 A t x
@@ -1721,7 +1727,7 @@ Other rules
 **)
 val Top = FRef (AU "Top" sTop) (ref (Bot-->Bot))
 
-fun A0 (l:Ctx)(x:Name) : Thm =
+fun A0 (l:Ctx)(x:Variable) : Thm =
   PROVED l (Exis x Top) (A0_prf l);
 
 fun A1 (l:Ctx)(A:Fm)(B:Fm) : Thm =
@@ -1744,31 +1750,31 @@ fun NegI (l:Ctx)(d:Thm) : Thm =
   | _ => ERROR "Not an imp to bot."
 ;
 
-fun Gen (l:Ctx)(x:Name) (phi:Fm) : Thm
+fun Gen (l:Ctx)(x:Variable) (phi:Fm) : Thm
   = PROVED l (Fora x phi) cheat_prf
 ;
 
-fun B1(l:Ctx)(x:Name)(A:Fm)(B:Fm):Thm =
+fun B1(l:Ctx)(x:Variable)(A:Fm)(B:Fm):Thm =
   if (Fm_isFree x A) orelse (disj_list (map (Fm_isFree x) l)) then
-    ERROR ("Bernay's rule 1: "^(Name_toString x)^" is a free variable in A:="^(!Fm_pp A))
+    ERROR ("Bernay's rule 1: "^(Variable_toString x)^" is a free variable in A:="^(!Fm_pp A))
   else
     PROVED l ((A-->B)-->(A-->(Fora x B))) cheat_prf
 ;
 
-fun B2(l:Ctx)(x:Name)(A:Fm)(B:Fm):Thm =
+fun B2(l:Ctx)(x:Variable)(A:Fm)(B:Fm):Thm =
   if (Fm_isFree x B) orelse (disj_list (map (Fm_isFree x) l)) then
-    ERROR ("Bernay's rule 2: "^(Name_toString x)^" is a free variable in B:="^(!Fm_pp B))
+    ERROR ("Bernay's rule 2: "^(Variable_toString x)^" is a free variable in B:="^(!Fm_pp B))
   else
     PROVED l ((A-->B)-->((Exis x A)-->B)) cheat_prf
 ;
 
-fun A12 (l:Ctx)(x:Name)(t:Term)(A:Fm):Thm =
+fun A12 (l:Ctx)(x:Variable)(t:Term)(A:Fm):Thm =
   case (Fm_subst t x A) of
     SOME A' => PROVED l ((Fora x A)-->A') cheat_prf
   | NONE => ERROR eTermSubst
 ;
 
-fun A13 (l:Ctx)(x:Name)(t:Term)(A:Fm):Thm =
+fun A13 (l:Ctx)(x:Variable)(t:Term)(A:Fm):Thm =
   case (Fm_subst t x A) of
    SOME A' => PROVED l (A'-->(Exis x A)) cheat_prf
   | NONE => ERROR eTermSubst
@@ -1874,14 +1880,14 @@ fun check (p:Prf) : Thm =
 (** Everything connected with various printings of Theorems & Proofs **)
 
 fun calcPlusT (acc:int) (p:Prf) (ln:int)
-  (ForaL_f:Thm -> Fm -> Term -> Name -> Thm) A (t:Term) x =
+  (ForaL_f:Thm -> Fm -> Term -> Variable -> Thm) A (t:Term) x =
     let
       val (oldthm, h) = (checkPlus acc p ln)
       val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
       val newthm = (ForaL_f oldthm A t x)
     in (newthm, (acc,oldthm,oldln+ln+1)::h) end
 and calcPlusV (acc:int) (p:Prf) (ln:int)
-  (ForaL_f:Thm -> Fm -> Name -> Name -> Thm) A (t:Name) x =
+  (ForaL_f:Thm -> Fm -> Variable -> Variable -> Thm) A (t:Variable) x =
     let
       val (oldthm, h) = (checkPlus acc p ln)
       val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
@@ -2075,7 +2081,7 @@ fun ps (t:Tactic) (g:Goal) : unit = (Thm_show (prove t g));
 
 (** different examples **)
 
-fun CHEAT1 (w:Name)(x:Name)(y:Name)(P:Term)(m:Name) =
+fun CHEAT1 (w:Variable)(x:Variable)(y:Variable)(P:Term)(m:Variable) =
   PROVED [Exis w (In (CV w) P)]
     (Exis x (And (In (CV x) P) ((In (CV x) P) --> (Fora y (In (CV y) P))))) cheat_prf
 ;
@@ -2089,30 +2095,30 @@ fun AtoA_prf (l:Ctx)(A:Fm):Prf
 ;
 
 
-fun nan2e (l:Ctx)(x:Name)(P:Fm): Thm
+fun nan2e (l:Ctx)(x:Variable)(P:Fm): Thm
   = PROVED l ((Neg (Fora x (Neg P))) --> Exis x P) cheat_prf
 ;
 
 (** Drinker paradox **)
 (* Exis x (In x D --> Fora y (In y D)) *)
 
-fun DP_fm (x:Name) (y:Name) (P:Term) =
+fun DP_fm (x:Variable) (y:Variable) (P:Term) =
   Exis x ((In (CV x) P) --> (Fora y (In (CV y) P)))
 ;
 
-fun a001 (x:Name) (y:Name) (P:Term) =
+fun a001 (x:Variable) (y:Variable) (P:Term) =
   Neg (Fora x(Neg ((In (CV x) P) --> (Fora y (In (CV y) P)))))
 ;
 
-fun a002 (x:Name) (y:Name) (D:Term) =
+fun a002 (x:Variable) (y:Variable) (D:Term) =
   Fora x(Neg ((In (CV x) D) --> (Fora y (In (CV y) D))))
 ;
 
-fun a003 (x:Name) (y:Name) (D:Term) =
+fun a003 (x:Variable) (y:Variable) (D:Term) =
   (Neg ((In (CV x) D) --> (Fora y (In (CV y) D))))
 ;
 
-fun a004 (x:Name) (y:Name) (D:Term) =
+fun a004 (x:Variable) (y:Variable) (D:Term) =
   ((In (CV x) D) /\ Neg (Fora y (In (CV y) D)))
 ;
 
