@@ -393,8 +393,8 @@ val sIn = "\226\136\136 "
 val sBot = "\226\138\165 "
 val sTop = "\226\138\164 "
 val sNeg = "\194\172"
-val sForall = "\226\136\128"
-val sExists = "\226\136\131"
+val sFora = "\226\136\128"
+val sExis = "\226\136\131"
 val sImpl = "\226\134\146 "
 val sAnd = "\226\136\167 "
 val sOr = "\226\136\168 "
@@ -476,7 +476,7 @@ fun Term_upp (bound:Variable list) (x:Term) : string =
   | CNone => "None"
   | CAny  => "Any"
 *)
-  | CClass (v,f) => "{"^(Term_upp [v] (CV v))^"|"^(Fm_upp bound f)^"}"
+  | CClass (v,f) => "{"^(Term_upp [v] (CV v))^"|"^(Fm_upp (v::bound) f)^"}"
 and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
  Restr_upp (bound:Variable list) (x:Restr) : string =
   case x of
@@ -504,8 +504,8 @@ and (*; (Term_to_Variable t)=(SOME v)*)
   | CImpl (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sImpl^(Fm_uppb_hlp f2 true)) flag
   | CAnd (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sAnd^(Fm_uppb_hlp f2 true)) flag
   | COr (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sOr^(Fm_uppb_hlp f2 true)) flag
-  | CFora (v, f) => sForall^""^(Term_upp [v] (CV v))^":"^(Fm_uppb_hlp f true)
-  | CExis (v, f) => sExists^""^(Term_upp [v] (CV v))^":"^(Fm_uppb_hlp f true)
+  | CFora (v, f) => sFora^""^(Term_upp [v] (CV v))^":"^(Fm_upp_hlp (v::bound) f true)
+  | CExis (v, f) => sExis^""^(Term_upp [v] (CV v))^":"^(Fm_upp_hlp (v::bound) f true)
   | CPS (v, l) => (FmVariable_toString v)^
   (case l of [] => "" | _ => paren (String.concatWith "," (map Restr_uppb l)))
   (*| CAF v => (FmVariable_toString v)*)
@@ -516,10 +516,10 @@ and (*; (Term_to_Variable t)=(SOME v)*)
 and
  Fm_upp (bound:Variable list) (x:Fm) = Fm_upp_hlp bound (x:Fm) false
 ;
-(****
+
 fun Stmt_upp (A:Stmt) : string =
   case A of
-    (C,F) => (String.concatWith ";" (ctx_map (Fm_upp) C) ) ^ sDerives ^ (Fm_upp F)
+    (C,F) => (String.concatWith ";" (ctx_map (Fm_upp []) C) ) ^ sDerives ^ (Fm_upp [] F)
 
 fun Thm_upp (A:Thm) : string =
   case A of
@@ -528,8 +528,8 @@ fun Thm_upp (A:Thm) : string =
 
 (** standard pretty printer **)
 
-val Term_pp = ref Term_upp;
-val   Fm_pp = ref   Fm_upp;
+val Term_pp = ref (Term_upp []);
+val   Fm_pp = ref (Fm_upp []);
 val  Thm_pp = ref  Thm_upp;
 val Stmt_pp = ref Stmt_upp;
 
@@ -608,19 +608,10 @@ val disj_list : bool list -> bool =
 
 fun Term_isFree (x:Variable)(t:Term):bool =
   case t of
-(*
-    CVO (v,oc) => (case oc of
-                    CFree => Var_isFree x v
-                  | CBound => false)
+    CV v => (Variable_eq x v)
   | Cc => false
-  |*) CFS (v, oc, l) =>
-  let
-    val nmfree = (case oc of
-                    CFree => Variable_eq x v (*Var_isFree x v*)
-                  | CBound => false)
-  in
-    nmfree orelse (disj_list (map ((Term_isFree x) o Restr_toTerm) l))
-  end
+  | CFS (v, l) =>
+(disj_list (map ((Term_isFree x) o Restr_toTerm) l))
 (*  | CEps (v, f) => if Variable_eq x v then false else (Fm_isFree x f) *)
   | CClass (v, f) => if Variable_eq x v then false else (Fm_isFree x f)
 (*
@@ -652,7 +643,7 @@ and Fm_isFree (x:Variable)(A:Fm): bool =
   | COr (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | CFora (v, f) => (not (Variable_eq x v)) andalso (Fm_isFree x f)
   | CExis (v, f) => (not (Variable_eq x v)) andalso (Fm_isFree x f)
-  | CPS (v,oc, l) => disj_list (map ((Term_isFree x)o Restr_toTerm) l)
+  | CPS (v, l) => disj_list (map ((Term_isFree x) o Restr_toTerm) l)
   | CRF (v,l) => RL_isFree x l
   | CExists t => (Term_isFree x t)
   | CUnique t => (Term_isFree x t)
@@ -677,10 +668,9 @@ fun RestrList_isFree (v:Variable) (rl:Restr list) : bool =
 
 fun Term_acc_check (acc : Variable list) (t : Term) : bool =
   case t of
-    (*CVO (v, oc) => (if oc = CFree then (List_in v acc) else false)
+    CV v => (List_in v acc)
   | Cc => false
-  |*) CFS (v, oc, l) =>
-    (if oc = CFree then (List_in v acc) else false) orelse
+  | CFS (v, l) =>
     (disj_list (map ((Term_acc_check acc) o Restr_toTerm) l))
   | CClass (v, f) => false (* todo *)
 (*
@@ -692,9 +682,12 @@ fun Term_acc_check (acc : Variable list) (t : Term) : bool =
 у терма много переменных, у аккумулятора тоже.
 если пересекаются листы, то подстановка невозможна.
 *)
-and Variable_simsubst (acc : Variable list) (rl:Restr list) (x:Variable)(oc:Occurence)(lr:Restr list) : Term =
+(**
+
+**)
+and Variable_simsubst (acc : Variable list) (rl:Restr list) (x:Variable)(lr:Restr list) : Term =
   case rl of
-    [] => FS x oc lr (*CVO (x, oc)*)(*var x*)(*(x, CFree)*)
+    [] => FS x lr (*CVO (x, oc)*)(*var x*)(*(x, CFree)*)
     (*CVO (x, CFree) (* если бы не был CFree, тогда бы не заменяли *)*)
   | he::ta =>
     (
@@ -707,45 +700,24 @@ and Variable_simsubst (acc : Variable list) (rl:Restr list) (x:Variable)(oc:Occu
             else
               t
           else
-            (Variable_simsubst acc ta x oc lr)
+            (Variable_simsubst acc ta x lr)
         )
     )
 and
   Term_simsubst (acc : Variable list) (rl:Restr list) (u:Term) : Term (*Todo: option*) =
-  case u of (*
-    CVO (v,oc) =>
-    (
-      if oc = CFree then
-        (Variable_simsubst acc rl v)
-      else
-        (CVO (v,oc))
-    )
+  case u of
+    CV v =>
+        (Variable_simsubst acc rl v [])
   | Cc => Cc
-  |*) CFS (v, oc, l) =>
-  (let
-    val t' =
-    (
-      if oc = CFree then
-        (Variable_simsubst acc rl v oc l)
-      else
-        (FS v oc l)
-    )
-  in
-    case t' of
-      CFS (v',oc', l') =>
-        (FS v' oc' (map (Restr_simsubst acc rl) l'))
-    | CClass (vv,ff) =>
+  | CFS (v', l') =>
+      (FS v' (map (Restr_simsubst acc rl) l'))
+  | CClass (vv,ff) =>
         (Class vv (valOf (Fm_simsubst_hlp acc rl ff)))
 (*  | CEps (vv,ff) =>
         (Eps vv (valOf (Fm_simsubst_hlp acc rl ff))) (*todo: option instead of raise/valOf*)
     | CNone => None
     | CAny  => Any
 *)
-  end)
-  | CClass (v,f) => CClass (v,f) (* wrong, todo later *)
-(*  | CEps (v,f) => CEps (v,f) (* wrong, todo later *)*)
-(*  | CNone => None*)
-(*  | CAny  => Any*)
 and Restr_simsubst (acc : Variable list) (rl:Restr list) (r:Restr) : Restr =
   case r of
     CSubst (v, u) => CSubst (v, Term_simsubst acc rl u)
@@ -767,8 +739,8 @@ and
   | COr (f1, f2) => va2 Or acc rl f1 f2
   | CFora (v, f) => va1 (Fora v) (v::acc) rl f
   | CExis (v, f) => va1 (Exis v) (v::acc) rl f
-  | CPS (v, oc, l) => (* TODO! *)
-      SOME (PS v oc (map (Restr_simsubst acc rl) l))
+  | CPS (v, l) => (* TODO! *)
+      SOME (PS v (map (Restr_simsubst acc rl) l))
   | CRF (v, l) => SOME (CRF (v, l))
   | CExists t => SOME (CExists (Term_simsubst acc rl t))
   | CUnique t => SOME (CUnique (Term_simsubst acc rl t))
@@ -952,7 +924,6 @@ fun NegR (T:Thm): Thm =
 such quantified formula in the context. replaceFirst needs an option monad. *)
 (** Forall Left **)
 fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
-  let val A = (Fm_mk_name CFree x A) in
   case d of
     CERROR s => ERROR s
   | CPROVED ((l,f),p) =>
@@ -966,7 +937,6 @@ fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
           (PROVED res f (ForaL_prf p A t x))
       )
     )
-  end
 ;
 
 (** Exists Right **)
@@ -974,9 +944,6 @@ fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
 todo: fix "if-then"
 *)
 fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
-  let
-    val A = (Fm_mk_name CFree x A)
-  in
     case d of
       CERROR s => ERROR s
     | CPROVED ((l,f),p) => (
@@ -985,12 +952,10 @@ fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
       | SOME Atx =>
         (PROVED l (if (Fm_eq f Atx) then (Exis x A) else f) (ExisR_prf p A t x))
     )
-  end
 ;
 
 (** Forall Right **)
 fun ForaR (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
-  let val A = (Fm_mk_name CFree x A) in
   case d of
     CERROR s => ERROR s
   | CPROVED ((l,f),p) =>
@@ -1006,14 +971,10 @@ fun ForaR (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
     ) (* if .. then .. else is dangerous! *)
   )
   end
-  end
 ;
 
 (** Exists Left **)
 fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
-  let
-    val A = (Fm_mk_name CFree x A)
-  in
     case d of
       CERROR s => ERROR s
     | CPROVED ((l,f),p) => (
@@ -1036,8 +997,8 @@ fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
         (*end*)
       )
     )
-  end
 ;
+
 (**** TACTICS TEMPORALLY NOT SUPPORTED:
 (**********
 (** WSelect **)
@@ -2337,14 +2298,14 @@ fun main() = (
   end
 );
 
-TACTICS TEMPORALLY NOT SUPPORTED *)
-****)
+(* TACTICS TEMPORALLY NOT SUPPORTED *)
+*)
 
 fun main() = (
-(*
+
   use_color();
   show term (Class a (In (CV a) (CV b)));
-*)
+  show fm (Neg (Exis b (In (CV b) (Class a (In (CV a) (CV b))))));
   (*
   val _ = show tvar x;
   val _ = show term (CV x);
