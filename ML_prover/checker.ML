@@ -1,6 +1,9 @@
 (***
 This is an implementation of Morse-Kelley set theory.
 ***)
+(* Note: consider other languages mentioned in
+https://notes.eatonphil.com/standard-ml-in-2020.html
+*)
 (* Use first:
 polyc checker.ML
 polyc checker.ML && ./a.out
@@ -122,8 +125,10 @@ Fm =
 | CPS    of (Variable * (Restr list)) (*Predicate Symbols for
  formulas with fixed finite amount of variables*)
 | CRF of Variable * (Restr list) (* restricted by substitutions formulas *)
+(*
 | CExists of Term
 | CUnique of Term
+*)
 ;
 
 fun FS v li = CFS (v, li);
@@ -405,21 +410,24 @@ val sEmptySet = "\226\136\133"
 val sDerives = "\226\138\162 "
 
 val sEps = "\201\155" (*small epsilon: https://symbl.cc/en/025B/ *)
+(* For non-standar syntax & semantics
 val sExists = " exists"
 val sUnique = " unique"
+*)
 val sDefined = "\226\134\147" (*downward arrow: https://symbl.cc/en/2193/ *)
-(*
+
 fun Term_to_Variable (t:Term) : Variable option =
   case t of
-    CVO (v,oc) => SOME v
-  | _ => NONE
-*)
+    CV v => SOME v
+  | _    => NONE
+
+(*
 (* todo: get rid of option *)
 fun Term_to_Variable (t:Term) : Variable option =
   case t of
     CFS (v,li) => SOME v
     | _ => NONE (*todo:check*)
-
+*)
 
 fun Option_map2 (f:'a->'b->'c) (a:'a option) (b:'b option) : 'c option =
   case (a,b) of
@@ -467,10 +475,16 @@ fun SetVarOc_toString (bound:Variable list)=
 fun Term_upp (bound:Variable list) (x:Term) : string =
   case x of
     CV v => SetVarOc_toString bound v
-  | Cc => ("c") (* white letter means constant *)
+  | Cc   => ("c") (* letter of default color(white) means constant *)
   | CFS (v, l) =>
     (Variable_toString v)^(*(FmVar_toString v)^*)
-    (case l of [] => "" | _ => paren (String.concatWith "," (map (Restr_upp bound) l)))
+    (
+      case l of
+        [] => ""
+      | _  => paren (
+        String.concatWith "," (map (Restr_upp bound) l)
+      )
+    )
 (*
   | CEps (v,f) => paren(sEps^(Term_upp (CVO (v,CBound)))^":"^(Fm_upp f))
   | CNone => "None"
@@ -510,8 +524,10 @@ and (*; (Term_to_Variable t)=(SOME v)*)
   (case l of [] => "" | _ => paren (String.concatWith "," (map Restr_uppb l)))
   (*| CAF v => (FmVariable_toString v)*)
   | CRF (v, l) =>(FmVariable_toString v)^(String.concat (map Restr_uppb l))
+(*
   | CExists t => paren(Term_uppb t)^sExists
   | CUnique t => paren(Term_uppb t)^sUnique
+*)
   end
 and
  Fm_upp (bound:Variable list) (x:Fm) = Fm_upp_hlp bound (x:Fm) false
@@ -645,8 +661,10 @@ and Fm_isFree (x:Variable)(A:Fm): bool =
   | CExis (v, f) => (not (Variable_eq x v)) andalso (Fm_isFree x f)
   | CPS (v, l) => disj_list (map ((Term_isFree x) o Restr_toTerm) l)
   | CRF (v,l) => RL_isFree x l
+(*
   | CExists t => (Term_isFree x t)
   | CUnique t => (Term_isFree x t)
+*)
 ;
 
 fun merge_contexts (l1:Ctx) (l2:Ctx) : Ctx * bool =
@@ -742,8 +760,10 @@ and
   | CPS (v, l) => (* TODO! *)
       SOME (PS v (map (Restr_simsubst acc rl) l))
   | CRF (v, l) => SOME (CRF (v, l))
+(*
   | CExists t => SOME (CExists (Term_simsubst acc rl t))
   | CUnique t => SOME (CUnique (Term_simsubst acc rl t))
+*)
 and
  Fm_simsubst (rl:Restr list) (A:Fm) : Fm option =
   Fm_simsubst_hlp [] rl A
@@ -2300,12 +2320,20 @@ fun main() = (
 
 (* TACTICS TEMPORALLY NOT SUPPORTED *)
 *)
-
+(* --- main --- *)
 fun main() = (
-
   use_color();
   show term (Class a (In (CV a) (CV b)));
   show fm (Neg (Exis b (In (CV b) (Class a (In (CV a) (CV b))))));
+  (* REPL, but I think it would be better and handy just to use this file as a library for PolyML.
+  Technically, for debug putrpose, we can just write code outside the main, instead of compiling and running 
+  let
+    val a = TextIO.inputLine TextIO.stdIn;
+    val s = case a of SOME s => s | NONE => "!"
+  in
+    print s
+  end;
+  *)
   (*
   val _ = show tvar x;
   val _ = show term (CV x);
