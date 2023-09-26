@@ -1,5 +1,6 @@
 (***
 This is an implementation of Morse-Kelley set theory.
+Author: Georgy Dunaev
 ***)
 (* Note: consider other languages mentioned in
 https://notes.eatonphil.com/standard-ml-in-2020.html
@@ -29,7 +30,7 @@ F1 & F2 => \exists
    any formula -- blue
    formula with fixed parameters A(x1, ... , xn)
 5) AXIOM: A→ (B→ A)
-6) !!! Implement equality of Formulas "UP TO POINTERS"
+6) !!! Implement equality of Formulas "UP TO POINTERS" ()
 7) ! How to rename substituted definitions?
    P(x,y,z) ---> P(x, t(a,b,c), z)
    only if substitution is successful
@@ -53,27 +54,7 @@ And list of variables, which should not be free in it.
 16) Verified tactics
 17) Prove A|-A B|-B ==> A,B|-(A/\B) using THENL
 *)
-(*
-Why I have to restrict myself with the 1st order logic?
-In order to escape definition of simple typed lambda calculus.
-But types there are cool.
-Exists : ('a -> bool) -> bool.
-Why escape it?
-Afraid of ??? .
-Exists : (set -> bool) -> bool.
-(Forall W, (A -> B -> W) -> W) <-> (A/\B)
-(Forall W, (A -> W) -> (B -> W) -> W) <-> (A\/B)
-->
-(notA)\/B
 
-((A->Bot)->B) <-> (A\/B)
-чтобы точно знать какие типы исполььзуются, не иметь подстановок и т.д.
-
-Тогда придётся вручную добавлять
-
-<-> (A/\B)
-Forall f. f a =
-*)
 open IO
 open TextIO
 (*open TextStreamIO*)
@@ -176,6 +157,25 @@ fun Class v f = CClass (v, f)
 
 List of non-substitutable symbols is stored in memory.
 *)
+
+(** DEFINITIONS BEGIN **)
+(*
+Type Thm already has all derivable statements, but it requires the checking functions to receive Thm and to return Thm.
+This is strange, and potentially duplicates something.
+
+Also it contains options which is just nasty to deal with.
+
+The other point of different variants of definitions is to have a storage.
+
+As usual, one theorem can have several proofs.
+
+It is strange, that here also different theorems can have identical proofs. (Polymorphism is good, but not everywhere.)
+
+*)
+
+(** DEFINITIONS END **)
+
+
 (*** DERIVATION ***)
 
 type Ctx  = Fm list (* Context *)
@@ -194,6 +194,7 @@ and Prf =
 | CA0_prf of Ctx
 | CA1_prf of Ctx * Fm * Fm
 | CA2_prf of Ctx * Fm * Fm * Fm
+
 | CMP_prf of Prf * Prf
 | CIdent_prf of Fm
 | CCut_prf of Prf * Prf
@@ -2321,12 +2322,46 @@ fun main() = (
 (* TACTICS TEMPORALLY NOT SUPPORTED *)
 *)
 (* --- main --- *)
+(*
+exception Badfact;
+fun badfact 0 = raise Badfact
+  | badfact n = n * badfact(n-1);
+*)
+exception myex of string
+exception myex2 of string
+
+fun badd2() = (
+  ()
+);
+
+fun badd() = (
+    (raise (myex "yyyyy"))
+);
+
 fun main() = (
-  use_color();
+  print_endl "start";
+(* debugging exceptions?
+   PolyML.exception_trace(fn () => map badfact [1,2,3]);
+*)
+(*  badd ();*)
+(*  PolyML.exception_trace( badd ); *)
+  
+  (* handling exceptions *)
+  (
+    (raise (myex2 "qq"))
+  handle
+      myex s => print_endl s
+    | q => print_endl (PolyML.makestring q)
+  (*end;*)
+  );
+  use_color(); (**)
   show term (Class a (In (CV a) (CV b)));
   show fm (Neg (Exis b (In (CV b) (Class a (In (CV a) (CV b))))));
   (* REPL, but I think it would be better and handy just to use this file as a library for PolyML.
-  Technically, for debug putrpose, we can just write code outside the main, instead of compiling and running 
+  In absence of "theorems as types" approach, this opens ability to write a code that proves false statements. Therefore writing the run-time part is inevitable for safety.
+  
+  Technically, for debug purposes, I can just write code outside the main, instead of compiling and running.(Not with REPL.)
+  
   let
     val a = TextIO.inputLine TextIO.stdIn;
     val s = case a of SOME s => s | NONE => "!"
