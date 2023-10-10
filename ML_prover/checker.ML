@@ -7,7 +7,7 @@ https://notes.eatonphil.com/standard-ml-in-2020.html
 *)
 (* Use first:
 polyc checker.ML
-polyc checker.ML && ./a.out
+polyc checker.ML ; ./a.out
 sed -i 's/[[:blank:]]*$//' checker.ML
 
 polyc checker.ML & ./a.out
@@ -174,12 +174,103 @@ It is strange, that here also different theorems can have identical proofs. (Pol
 *)
 
 (** DEFINITIONS END **)
+type Name = string
+type Premises = Fm list
+type Conclusion = Fm
+type Statement = Premises * Conclusion
+
+type Facts = Fm list
+(* substitution of variable with term *)
+type Subst = (string * Term) list
+(**
+При использовании теоремы, подставляются
+1) свободные переменные
+2) ????функциональные символы, если они не фиксированы теорией
+3) 
+**)
+
+type FactSubst = Fm * Subst
+
+datatype Step =
+  ByAssumption of Fm
+| ByTheorem of Name * (FactSubst list)
+;
+
+datatype Theorem =
+  theorem of Name * Premises * Conclusion * (Step list)  
+;
+type Theory = Theorem list;
+
+type Theory = {theorems:Theorem list}
 
 
-(*** DERIVATION ***)
+type state = {facts:Fm list, goal:Fm};
 
+(*
+val theory = ref {theorems = []};
+*)
+
+(** current: **)
+
+val facts : Fm list ref = ref [];
+
+val theorems : Theorem list ref = ref [];
+
+
+(* Concentrate: *)
+(*1) on theorem. Flushes current facts.*)
+fun concentrate_on (statement:Statement) = (facts := [])
+
+(*2) on theory. Flushes current theorems and current facts.*)
+
+
+fun main() = (
+);
+
+
+(*type Theorem = {name:string, premises:Fm list, conclusion: Fm, steps: Step list}
+;*)
+
+(*
+val :
+
+datatype Proof = WW
+and Theorem = EE
+;
+*)
+
+
+(* state of the theorem (proving) *)
+
+(*
 type Ctx  = Fm list (* Context *)
 type Stmt = Ctx * Fm (* Statement *)
+*)
+(*structure State = struct end;*)
+(* state of the theory (filling)*)
+
+
+fun Fm_in (x:Fm) (l:Fm list) : bool =
+  case l of
+    [] => false
+  | he::ta => if (Fm_eq he x) then true else (Fm_in x ta)
+;
+
+(*datatype Proof =*)
+
+
+(*
+type WW = <|
+a:string;
+|>;
+*)
+(*datatype Theorem =*)
+
+
+
+(**
+(*** DERIVATION ***)
+
 type Goal = Stmt
 
 val ctx_map = List.map (*Vector.map*)
@@ -188,7 +279,6 @@ datatype Thm =
 (*  AXIOM of Fm *)
 (*  CCHEATED
 |*) CPROVED of Stmt * Prf (*Ctx * Fm*)
-| CERROR of string
 and Prf =
   Ccheat_prf
 | CA0_prf of Ctx
@@ -225,11 +315,13 @@ and Prf =
 ;
 val cheat_prf = Ccheat_prf;
 
+fun ERROR s = (raise (excErr s));
+
 (* getter *)
 fun proof (t:Thm): Prf =
   case t of
     CPROVED (S, P) => P
-  | _ => raise (excErr "proof: No Proof!")
+(*  | _ => raise (excErr "proof: No Proof!") *)
 
 fun A0_prf l = CA0_prf l;
 fun A1_prf l a b = CA1_prf (l,a,b);
@@ -540,8 +632,7 @@ fun Stmt_upp (A:Stmt) : string =
 
 fun Thm_upp (A:Thm) : string =
   case A of
-    CERROR s => "ERROR: " ^ s
-  | CPROVED (S,_) => Stmt_upp S
+    CPROVED (S,_) => Stmt_upp S
 
 (** standard pretty printer **)
 
@@ -559,7 +650,6 @@ fun use_color () =
 
 use_color ();
 
-val ERROR = CERROR
 fun PROVED C F p = CPROVED ((C, F),p)
 
 (* show term *)
@@ -799,11 +889,9 @@ fun Ident (A:Fm):Thm =
 (** Cut Rule T1:(C1|-A) & T2:(A,C2|-B) ==> (Cut T1 T2):(C1,C2|-B) **)
 fun Cut (T1:Thm) (T2:Thm) : Thm =
   (case T1 of
-    CERROR s1 => ERROR s1
-  | CPROVED ((C1, A), p1) =>
+     CPROVED ((C1, A), p1) =>
   (case T2 of
-    CERROR s2 => ERROR s2
-  | CPROVED ((l2, B), p2) =>
+     CPROVED ((l2, B), p2) =>
   (case l2 of
     [] => ERROR "There are no assumptions in the Ctx of T2."
   | A' :: C2 =>
@@ -817,11 +905,9 @@ fun Cut (T1:Thm) (T2:Thm) : Thm =
 (** Implication Left T1:(C1|-A) & T2:(B,C2|-C) ==> (ImplL T1 T2):(A-->B,C1,C2|-C) **)
 fun ImplL (T1:Thm) (T2:Thm) : Thm =
   (case T1 of
-    CERROR s1 => ERROR s1
-  | CPROVED ((C1, A), p1) =>
+    CPROVED ((C1, A), p1) =>
   (case T2 of
-    CERROR s2 => ERROR s2
-  | CPROVED ((l2, C), p2) =>
+    CPROVED ((l2, C), p2) =>
   (case l2 of
     [] => ERROR "ImplL: There are no assumptions in the Ctx of T2."
   | B :: C2 =>
@@ -834,8 +920,7 @@ Input: proved statement of form A|-B
 Output: proved statement of form |-(A->B) **)
 fun ImplR (T:Thm): Thm =
   case T of
-    CERROR s => ERROR s
-  | CPROVED ((l, FT), p) =>
+    CPROVED ((l, FT), p) =>
   case l of
     [] => ERROR "ImplR: There are no assumptions in the Ctx."
   | h :: t => PROVED t (Impl h FT) (ImplR_prf p)
@@ -846,26 +931,22 @@ val Ded = ImplR;
 (** Or Right **)
 fun Or1R (T:Thm)(B:Fm): Thm =
   case T of
-    CERROR s => ERROR s
-  | CPROVED ((Ant, Kon), p) =>
+    CPROVED ((Ant, Kon), p) =>
     PROVED Ant (Or Kon B) (Or1R_prf p B)
 ;
 
 fun Or2R (T:Thm)(A:Fm): Thm =
   case T of
-    CERROR s => ERROR s
-  | CPROVED ((Ant, Kon), p) =>
+    CPROVED ((Ant, Kon), p) =>
     PROVED Ant (Or A Kon) (Or2R_prf p A)
 ;
 
 (** Or Left **)
 fun OrL (T1:Thm)(T2:Thm): Thm =
   (case T1 of
-    CERROR s1 => ERROR s1
-  | CPROVED ((Ant1, Kon1), p1) =>
+    CPROVED ((Ant1, Kon1), p1) =>
   (case T2 of
-    CERROR s2 => ERROR s2
-  | CPROVED ((Ant2, Kon2), p2) =>
+    CPROVED ((Ant2, Kon2), p2) =>
   (case Ant1 of
     [] => ERROR "OrL: There are no assumptions in the Ctx."
   | h1 :: t1 =>
@@ -873,7 +954,7 @@ fun OrL (T1:Thm)(T2:Thm): Thm =
     [] => ERROR "OrL: There are no assumptions in the Ctx."
   | h2 :: t2 =>
   (if not(Fm_eq Kon1 Kon2) then
-    ERROR "OrL: Different consequents! "
+    ERROR "OrL: Different consequents!"
   else
     PROVED ((Or h1 h2)::(Ant1 @ Ant2)) Kon1 (OrL_prf p1 p2)
   )))))
@@ -882,8 +963,7 @@ fun OrL (T1:Thm)(T2:Thm): Thm =
 (** And Left **)
 fun And1L (T:Thm)(B:Fm): Thm =
   (case T of
-    CERROR s => ERROR s
-  | CPROVED ((Ant, Kon), p) =>
+    CPROVED ((Ant, Kon), p) =>
   (case Ant of
     [] => ERROR "And1L: There are no assumptions in the Ctx."
   | h :: t =>
@@ -893,8 +973,7 @@ fun And1L (T:Thm)(B:Fm): Thm =
 
 fun And2L (T:Thm)(A:Fm): Thm =
   (case T of
-    CERROR s => ERROR s
-  | CPROVED ((Ant, Kon), p) =>
+    CPROVED ((Ant, Kon), p) =>
   (case Ant of
     [] => ERROR "And2L: There are no assumptions in the Ctx."
   | h :: t =>
@@ -905,11 +984,9 @@ fun And2L (T:Thm)(A:Fm): Thm =
 (** And Right **)
 fun AndR (T1:Thm)(T2:Thm): Thm =
   (case T1 of
-    CERROR s1 => ERROR s1
-  | CPROVED ((Ant1, Kon1), p1) =>
+    CPROVED ((Ant1, Kon1), p1) =>
   (case T2 of
-    CERROR s2 => ERROR s2
-  | CPROVED ((Ant2, Kon2), p2) =>
+    CPROVED ((Ant2, Kon2), p2) =>
   (if not(conj_list (map (fn (x,y) => Fm_eq x y) (ListPair.zip (Ant1, Ant2)))) then
     ERROR "AndR: contexts are different."
   else
@@ -922,16 +999,14 @@ fun AndR (T1:Thm)(T2:Thm): Thm =
 
 fun NegL (T:Thm)(f:Fm): Thm = (
   case T of
-    CERROR s => ERROR s
-  | CPROVED ((Ant, A), p) =>
+    CPROVED ((Ant, A), p) =>
       PROVED ((Neg A)::Ant) f (NegL_prf p f)
 );
 
 (** Neg Right **)
 fun NegR (T:Thm): Thm =
   (case T of
-    CERROR s => ERROR s
-  | CPROVED ((Ant, Kon), p) =>
+    CPROVED ((Ant, Kon), p) =>
   (case Ant of
     [] => ERROR "NegR: empty context!"
   | A::t =>
@@ -946,8 +1021,7 @@ such quantified formula in the context. replaceFirst needs an option monad. *)
 (** Forall Left **)
 fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
   case d of
-    CERROR s => ERROR s
-  | CPROVED ((l,f),p) =>
+    CPROVED ((l,f),p) =>
     (case Fm_subst t x A of
       NONE => ERROR eTermSubst
     | SOME Atx =>
@@ -966,8 +1040,7 @@ todo: fix "if-then"
 *)
 fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
     case d of
-      CERROR s => ERROR s
-    | CPROVED ((l,f),p) => (
+      CPROVED ((l,f),p) => (
       case Fm_subst t x A of
         NONE => ERROR ("ExisR: " ^ eTermSubst)
       | SOME Atx =>
@@ -978,8 +1051,7 @@ fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
 (** Forall Right **)
 fun ForaR (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
   case d of
-    CERROR s => ERROR s
-  | CPROVED ((l,f),p) =>
+    CPROVED ((l,f),p) =>
   let val rhs = (Fora x A) in
   (if (Fm_isFree y rhs) orelse (disj_list (map (Fm_isFree y) l)) then
     ERROR ("ForaR: " ^ "a free variable chosen.")
@@ -997,8 +1069,7 @@ fun ForaR (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
 (** Exists Left **)
 fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
     case d of
-      CERROR s => ERROR s
-    | CPROVED ((l,f),p) => (
+      CPROVED ((l,f),p) => (
       case Fm_subst (CV y) x A of
         NONE => ERROR ("ExisL: " ^ eTermSubst) (*eVarSubst*)
       | SOME Atx => (
@@ -1041,8 +1112,7 @@ fun CTX_WSelect (A:Fm) (c:Ctx) : Ctx =
 
 fun WSelect (A:Fm) (th:Thm) : Thm =
   case th of
-    CERROR s => ERROR s
-  | CPROVED ((Ant, Kon), p) =>
+    CPROVED ((Ant, Kon), p) =>
     PROVED (CTX_WSelect A Ant) Kon (WSelect_prf p A)
 ;
 
@@ -1059,8 +1129,7 @@ fun doubleFirstPos (c:Ctx) : Ctx =
 
 fun Double (c:Thm) : Thm =
   case c of
-    CERROR s => ERROR s
-  | CPROVED ((Ant, Kon), p) =>
+    CPROVED ((Ant, Kon), p) =>
     PROVED (doubleFirstPos Ant) Kon (Double_prf p)
 ;
 
@@ -1091,8 +1160,7 @@ reduct tac is useful for backwards proofs *)
 
 fun Reduct (th:Thm) : Thm = (
   case th of
-    CERROR s => ERROR s
-  | CPROVED ((Ant, Kon), p) => (
+    CPROVED ((Ant, Kon), p) => (
     case Ant of
       h1::h2::l => (
       if (Fm_eq h1 h2) then
@@ -1148,7 +1216,7 @@ val cheat : Tactic = (fn (g:Goal) => ([], fn x => PROVED (fst g) (snd g) cheat_p
 fun exact (th:Thm)(g:Goal) : Goal list * Validation = (
   case th of
     CPROVED (stmt,prf) => ([], (fn tl => th) )
-  | CERROR s => (raise (excErr "Exact_tac: Erroneous theorem cannot be applied."))
+(*  | CERROR s => (raise (excErr "Exact_tac: Erroneous theorem cannot be applied.")) *)
 );
 
 (*  case g of
@@ -2322,38 +2390,9 @@ fun main() = (
 (* TACTICS TEMPORALLY NOT SUPPORTED *)
 *)
 (* --- main --- *)
-(*
-exception Badfact;
-fun badfact 0 = raise Badfact
-  | badfact n = n * badfact(n-1);
-*)
-exception myex of string
-exception myex2 of string
 
-fun badd2() = (
-  ()
-);
-
-fun badd() = (
-    (raise (myex "yyyyy"))
-);
 
 fun main() = (
-  print_endl "start";
-(* debugging exceptions?
-   PolyML.exception_trace(fn () => map badfact [1,2,3]);
-*)
-(*  badd ();*)
-(*  PolyML.exception_trace( badd ); *)
-  
-  (* handling exceptions *)
-  (
-    (raise (myex2 "qq"))
-  handle
-      myex s => print_endl s
-    | q => print_endl (PolyML.makestring q)
-  (*end;*)
-  );
   use_color(); (**)
   show term (Class a (In (CV a) (CV b)));
   show fm (Neg (Exis b (In (CV b) (Class a (In (CV a) (CV b))))));
@@ -2376,4 +2415,6 @@ fun main() = (
   *)
   ()
 );
+
+**)
 
