@@ -206,9 +206,9 @@ type Theory = {theorems:Theorem list}
 
 type state = {facts:Fm list, goal:Fm};
 
-(*
-val theory = ref {theorems = []};
-*)
+
+val theory : Theory ref = ref {theorems = []};
+
 
 (** current: **)
 
