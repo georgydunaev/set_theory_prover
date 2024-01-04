@@ -52,7 +52,7 @@ datatype Variable =
 fun Variable_eq (v1:Variable) (v2:Variable) : bool = (v1=v2)
 
 datatype FuncSymb =
-  fsnmvl of string * num
+  fsnmvl of string * int
 
 
 datatype Term =
@@ -68,14 +68,16 @@ datatype Term =
 
 | CClass of (Variable * Fm)
 (* It will be defined later via definitions mechanism.
-(*| CEps of (Variable * Fm)*)
+(*| CEps  of (Variable * Fm)*)
 (*| CIota of (Variable * Fm  )*)
 (*| CLam  of (Variable * Term)*)
 *)
 (* Goedel numbers of Variables, Terms, Formulas (they are not calculated)*)
-| CGVar of Variable
+(*
+| CGVar  of Variable
 | CGTerm of Term
-| CGFm of Fm
+| CGFm   of Fm
+*)
 and
 Restr =
   CSubst of Variable * Term
@@ -90,31 +92,33 @@ Fm =
 | COr    of (Fm * Fm)
 | CFora  of (Variable * Fm)
 | CExis  of (Variable * Fm)
-| CFFV    of (Fm * (Variable list)) (* free variables of formula *)
-| CFSS    of (Fm * (Restr list)) (* simultaneous substitution *)
+| CFFV   of (Fm * (Variable list)) (* free variables of formula *)
+| CFSS   of (Fm * (Restr list)) (* simultaneous substitution *)
 (*
 | CPS    of (Variable * (Restr list)) (*Predicate Symbols for
  formulas with fixed finite amount of variables*)
 | CRF of Variable * (Restr list) (* restricted by substitutions formulas *)
 *)
-(*
+(* Good:
 | CExists of Term
 | CUnique of Term
 *)
-
+| CFFI  of (Term * Variable * Fm)
+| CTSSOK  of (Term * (Restr list))
+| CFSSOK  of (Fm * (Restr list))
 ;
 
 fun FS v li = CFS (v, li);
 fun var (sna:string) : Term = FS (name sna) [];
 
-fun PS v li = CPS (v, li);
-fun RF v l = CRF (v,l)
+(** fun PS v li = CPS (v, li); 
+fun RF v l = CRF (v,l); **)
 (* TEMPORARY DEFS BEGIN *)
 (* fun Eps v f = CEps (v,f) *)
-fun Class v f = CClass (v,f)
+fun Class v f = CClass (v,f);
 (* TEMPORARY DEFS END *)
-fun Term_eq (t1:Term) (t2:Term) : bool = (t1=t2)
-fun Fm_eq (F1:Fm) (F2:Fm) : bool = (F1 = F2)
+fun Term_eq (t1:Term) (t2:Term) : bool = (t1=t2);
+fun Fm_eq (F1:Fm) (F2:Fm) : bool = (F1 = F2);
 fun Restr_toTerm r = case r of CSubst (v,t) => t;
 
 (*val None = CNone;*)
@@ -142,6 +146,113 @@ fun Exis  v f = CExis  (v, f)
 fun Class v f = CClass (v, f)
 
 
+
+type Ctx  = Fm list (* Context *)
+type Stmt = Ctx * Fm (* Statement *)
+
+(* it will be more Hilbert style *)
+(* also proof-irrelevant *)
+
+(* these are minimalistic instructions what to do with stack of statements *)
+datatype Step =
+  Ccheat_stp of Fm(*P*) (*: P*)
+  CASSUME_stp of Fm(*P*) (*  [it stacks P to the context]*) 
+  CTAKE_stp of Fm(*P*) (*  (P in C) ==> (C |- P) *) 
+  
+| CA0_stp of (*: \exists x: T *)
+(*
+| CA1_stp of Fm(*A*) * Fm(*B*) (*: (A \to (B\to A)) *)
+| CA2_stp of Fm(*A*) * Fm(*B*) * Fm(*C*) (*: (A \to (B \to C)) \to ((A \to B) \to (A \to C)) *)
+*)
+| CMP_stp of Fm(*A*) * Fm(*B*)  (* A -> B ,  A |- B *)
+(*
+| CIdent_stp of Fm
+| CCut_stp of Prf * Prf
+*)
+| CAndE1_stp of Fm(*A*) * Fm(*B*)  (* A /\ B |- A *)
+| CAndE2_stp of Fm(*A*) * Fm(*B*)  (* A /\ B |- B *)
+| CAndI_stp of Fm(*A*) * Fm(*B*)  (*A, B |- A /\ B*)
+
+| COrI1_stp of Fm(*A*) * Fm(*B*)  (*A |- A \/ B*)
+| COrIR_stp of Fm(*A*) * Fm(*B*)  (*B |- A \/ B*)
+| COrE_stp of Fm(*A*) * Fm(*B*) * Fm(*C*) 
+ (*(A -> C), (B -> C), (A\/B) |- C *)
+(*
+| CImplE_stp of Prf * Prf (*MP*)
+| CImplI_stp of Fm(*A*) * Fm(*B*)  (* may cause error, like "no A in ctx" *)
+*)
+| CEFQ_stp of (* Bot |- (anything) *)
+| CNegE_stp of Fm(*A*) (* (\neg A), A |- Bot *)
+| CNegI_stp of Fm(*A*) (* A |- Bot ==> |- \neg A*)
+
+| CForaI_stp of Variable * Fm
+(* (no x free in C), (C |- A) ==> C |- \forall x : A *)
+| CForaE_stp of Fm * Term * Variable
+(*(t free for x in A), (\forall x : A) |- A[t/x]  *)
+
+(*old: (t free for x in A), (C |- (\forall x : A) ) ==> C |- A[t/x]  *)
+(*"(#(\forall x : [A]) in C) )" is a case of "C |-(\forall x : [A])"*)
+
+| CExisI_stp of Fm * Term * Variable
+(*(t free for x in [A]), A[t/x] |- (\exists x : [A]) *)
+(*old:() |- (t free for x in [A]), C |- A[t/x] ==> (C |- (\exists x : [A]) )  *)
+(*old: (t free for x in [A]), C |- A[t/x] ==> (C |- (\exists x : [A]) )  *)
+| CExisE_stp of Variable * Fm
+(* (no x free in C), (\exists x : A), (A -> B)  |-  B *)
+
+(*old: (no x free in C), (C |- \exists x : A), (C, A |- B)  ==> (C |- B) *)
+
+(*
+| CForaL_stp of Prf * Fm * Term * Variable
+| CExisR_stp of Prf * Fm * Term * Variable
+| CForaR_stp of Prf * Fm * Variable * Variable
+| CExisL_stp of Prf * Fm * Variable * Variable
+*)
+;
+
+
+(* older variant for "LCF-style"
+datatype Thm =
+  CPROVED of Stmt * Prf (*Ctx * Fm*)
+and Prf =
+  Ccheat_prf of Fm(*P*) (*: P*)
+  CASSUME_prf of Fm(*P*) (*: P   [stack P to the context]*) 
+| CA0_prf of (*: \exists x: T *)
+| CA1_prf of Fm(*A*) * Fm(*B*) (*: (A \to (B\to A)) *)
+| CA2_prf of Fm(*A*) * Fm(*B*) * Fm(*C*) (*: (A \to (B \to C)) \to ((A \to B) \to (A \to C)) *)
+
+| CMP_prf of Prf(*: A -> B *) * Prf(*: A *)  (*: B*)
+(*
+| CIdent_prf of Fm
+| CCut_prf of Prf * Prf
+*)
+| CAndE1_prf of Prf(*: A /\ B*) (*: A *)
+| CAndE2_prf of Prf(*: A /\ B*) (*: B *)
+| CAndI_prf of Prf(*:A*) * Prf(*:B*) (*: A /\ B*)
+
+| COrI1_prf of Prf(*: A*) * Fm(*B*)    (*: A \/ B*)
+| COrIR_prf of Fm(*A*)    * Prf(*: B*) (*: A \/ B*)
+| COrE_prf of Prf(*:(A \to C)*) * Prf(*:(B \to C)*)  (*:( A\/B \to C )*)
+
+| CImplL_prf of Prf * Prf
+| CImplR_prf of Prf
+
+| CNegL_prf of Prf * Fm
+| CNegR_prf of Prf
+
+| CForaL_prf of Prf * Fm * Term * Variable
+| CExisR_prf of Prf * Fm * Term * Variable
+| CForaR_prf of Prf * Fm * Variable * Variable
+| CExisL_prf of Prf * Fm * Variable * Variable
+;
+*)
+(* theorem is the type of the proof *)
+(*
+fun infere : Prf -> Thm := .
+*)
+fun main () = 
+  ();
+  
 (*********************************************************************
 
 (** Substitution of symbols **)
