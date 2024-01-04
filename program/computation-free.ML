@@ -68,9 +68,10 @@ datatype Term =
 
 | CClass of (Variable * Fm)
 (* It will be defined later via definitions mechanism.
+No. It will be independent syntatic sugar. (because then will need to give up iota operator for proper classes, for example)
 (*| CEps  of (Variable * Fm)*)
 (*| CIota of (Variable * Fm  )*)
-(*| CLam  of (Variable * Term)*)
+(*| CLam  of (Variable * Term)*)   (* legal term, since classes are considered *)
 *)
 (* Goedel numbers of Variables, Terms, Formulas (they are not calculated)*)
 (*
@@ -154,17 +155,35 @@ type Stmt = Ctx * Fm (* Statement *)
 (* also proof-irrelevant *)
 
 (* these are minimalistic instructions what to do with stack of statements *)
+(* GIVEN |- OBTAINED *)
+(* Obtained thinga are added to given *)
 datatype Step =
   Ccheat_stp of Fm(*P*) (*: P*)
-  CASSUME_stp of Fm(*P*) (*  [it stacks P to the context]*) 
-  CTAKE_stp of Fm(*P*) (*  (P in C) ==> (C |- P) *) 
-  
-| CA0_stp of (*: \exists x: T *)
+
+| CASSUME_stp of Fm(*P*) (*  [it creates a local context(not a "copy of"!), and stacks one more P to the new context] *) 
+(*  CTAKE_stp of Fm(*P*) (*  (P in C) ==> (C |- P) *)  useless, since we fill context with P already *)
+(**  CDEDUCT_stp of Fm(*P*) (*  [it takes one ??? Need to take all of consequences with it...] 
+[it recalls state Cold before assumtion... and if the last proven fact is B, then Cold |- (P -> B) ]
+*)**)
+| CCLOSE_stp of Fm list(*l*) (* It closes the last assumption, retrieving to the previous layer only those which are listed in l (with prefix (P->...), where P is the last assumption). 
+Note: assumptions may have the same formula!
+Maybe contexts should be closed LILO? 
+(*It looks right, but may not be necessary: lets consider new variant:
+  Then there is no way to avoid storing whole context.
+  And it provokes bad proving technics, non-canonical.
+  And it forces to distinguish different assumtion, make a label.
+*) So LILO. It will save space, by the link [asm1(facts), asm2(facts), asm3(facts)]
+OKKKKK
+It can retrieve P from the list of assumptions. (list of assumptions and lists of facts; antecedents and consequents)
+It can add (P->...) to every consequent. But usually we need only one, the last one.
+*)
+(*START FROM HERE*)
+| CA0_stp of Variable (*: \exists x: T *)
 (*
 | CA1_stp of Fm(*A*) * Fm(*B*) (*: (A \to (B\to A)) *)
 | CA2_stp of Fm(*A*) * Fm(*B*) * Fm(*C*) (*: (A \to (B \to C)) \to ((A \to B) \to (A \to C)) *)
 *)
-| CMP_stp of Fm(*A*) * Fm(*B*)  (* A -> B ,  A |- B *)
+| CMP_stp of Fm(*A*) * Fm(*B*)  (* { A -> B ,  A } |- B *)
 (*
 | CIdent_stp of Fm
 | CCut_stp of Prf * Prf
@@ -181,11 +200,16 @@ datatype Step =
 | CImplE_stp of Prf * Prf (*MP*)
 | CImplI_stp of Fm(*A*) * Fm(*B*)  (* may cause error, like "no A in ctx" *)
 *)
-| CEFQ_stp of (* Bot |- (anything) *)
+| Cexfalso_stp  of Fm(*A*) (* Bot |- A *)
 | CNegE_stp of Fm(*A*) (* (\neg A), A |- Bot *)
-| CNegI_stp of Fm(*A*) (* A |- Bot ==> |- \neg A*)
+| CNegI_stp of Fm(*A*) (* (A -> Bot) |- \neg A*)
+(*old: A |- Bot ==> |- \neg A*)
 
 | CForaI_stp of Variable * Fm
+(*??? (no x free in C),  A ==> \forall x : A *)
+(*problem: assume A:=Bot. Then it is easy to show (no x free in C) by exfalso.
+Then "\forall x : Bot" is proven, but it is okey, since Bot was already there. 
+*)
 (* (no x free in C), (C |- A) ==> C |- \forall x : A *)
 | CForaE_stp of Fm * Term * Variable
 (*(t free for x in A), (\forall x : A) |- A[t/x]  *)
