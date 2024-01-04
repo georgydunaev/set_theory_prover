@@ -1,10 +1,26 @@
+(**
+Новая цель -- записывать формулировки теорем.
+**)
 (***
 This is an implementation of Morse-Kelley set theory.
 Author: Georgy Dunaev
 ***)
-(* Note: consider other languages mentioned in
+(* Notes:
+2. smlnj 2019 -- the newest one in /usr/local/sml
+1. consider other languages mentioned in
 https://notes.eatonphil.com/standard-ml-in-2020.html
 *)
+(* PolyML Installation:
+# too old, not 
+sudo apt install polyml
+sudo apt install libpolyml-dev
+
+#
+./configure --prefix=/usr
+make
+sudo make install
+*)
+
 (* Use first:
 polyc checker.ML
 polyc checker.ML ; ./a.out
@@ -13,6 +29,8 @@ sed -i 's/[[:blank:]]*$//' checker.ML
 polyc checker.ML & ./a.out
 rlwrap poly --use checker.ML
 polyc checker.ML && (./a.out | xargs echo -e)
+
+https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1007974
 *)
 (*ToDo:
 самое важное:
@@ -225,6 +243,7 @@ fun concentrate_on (statement:Statement) = (facts := [])
 
 
 fun main() = (
+  print "hi"
 );
 
 
@@ -265,7 +284,7 @@ a:string;
 |>;
 *)
 (*datatype Theorem =*)
-
+(*print "qwertyuiop";*)
 
 
 (**
