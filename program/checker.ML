@@ -1075,7 +1075,7 @@ fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
 *)
 (**
 (A[t/x], l |- B)
--------------------- [(t free for x in A)]
+-------------------- [(t is free for x in A)]
 ((Fora x A), l |- B)
 **)
 fun ForaL (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
@@ -1090,7 +1090,7 @@ fun ForaL (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
   if not(Fm_eq Atx Atx') then
     ERROR "ForaL: Such substitution does not give the first formula in the context."
   else
-    (PROVED (Atx::l) B (ForaL_prf p A t x))
+    (PROVED ((Fora x A)::l) B (ForaL_prf p A t x))
   )
   )
 ;
@@ -1614,7 +1614,7 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation =
   (case ExA of
     CExis (x,A) =>
   (
-  if (disj_list (map (Fm_isFree y) (B::ExA::Ant))) then
+  if (disj_list (map (Fm_isFree y) (B::ExA::l))) then
     raise (excErr "ExisL_tac: a free variable chosen!")
   else
       case (Fm_subst (CV y) x A) of
@@ -1805,6 +1805,7 @@ fun THENL (t1:Tactic)(tali:Tactic list) : Tactic = (
   end
 );
 
+(* IT HAS BUG
 fun THEN (t1:Tactic)(t2:Tactic) : Tactic = (
   fn g:Goal =>
   let
@@ -1814,13 +1815,14 @@ fun THEN (t1:Tactic)(t2:Tactic) : Tactic = (
     (THENL t1 tali) g
   end
 );
-
+*)
 val op >| = (fn (x,y) => THENL x y);
 infix >|
 
-val op >> = (fn (x,y) => THEN x y);
+(*val op >> = (fn (x,y) => THEN x y);*)
+val op >> = (fn (x,y) => THENL x [y]);
 infix >>
-
+(*wsx*)
 
 
 (** Other tacticals **)
@@ -2395,10 +2397,10 @@ val shen_tac_variant3:Tactic = (
 *)
 val shen_tac_variant4:Tactic = (
   ImplR_tac >>
-  ForaR_tac vx >>
-  ExisL_tac vy >>
-  ForaL_tac tx >>
-  ExisR_tac ty >>
+  ForaR_tac va >>
+  ExisL_tac vb >>
+  ForaL_tac ta >>
+  ExisR_tac tb >>
   Ident_tac
 );
 (*
@@ -2417,15 +2419,18 @@ val shen_tac_variant4:Tactic = (
 *)
 
 val shen_tac = shen_tac_variant4;
-val shen_goal0= ([InXY], (Exis vy InXY) );
+val shen_goal0= ([(Fora vx InXY)], (Exis vy InXY) );
 (*([], (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY))) );*)
 val shen_tac0 = (
+(*  ExisL_tac vy >>*)
+  ForaL_tac tx >>
   ExisR_tac ty >>
   Ident_tac
 );
 val shen_test_thm0 = (prove shen_tac0 shen_goal0);
-val _ = show_proof shen_test_thm0;
 print "!!! middle\n";
+val _ = show_proof shen_test_thm0;
+print "!!! middle2\n";
 
 
 val shen_test_thm = (prove shen_tac shen_goal);
