@@ -100,7 +100,9 @@ datatype Term =
     just arbitrary constant from the signature
     It may be a choice function.
   *)
+(*
 | CFS of (Variable * (Restr list))
+*)
 | CClass of (Variable * Fm)
 (* It will be defined later via definitions mechanism.
 (*| CEps of (Variable * Fm)*)
@@ -115,6 +117,7 @@ Fm =
   CIn    of (Term * Term)
 | CEq    of (Term * Term)
 | CBot
+| CTop
 | CNeg   of (Fm)
 | CImpl  of (Fm * Fm)
 | CAnd   of (Fm * Fm)
@@ -132,8 +135,10 @@ Fm =
 *)
 ;
 
+(*
 fun FS v li = CFS (v, li);
 fun var (sna:string) : Term = FS (name sna) [];
+*)
 
 (* TEMPORARY DEFS BEGIN *)
 (* fun Eps v f = CEps (v,f) *)
@@ -147,6 +152,7 @@ fun Restr_toTerm r = case r of CSubst (v,t) => t;
 (*val Any  = CAny ;*)
 
 val Bot = CBot;
+val Top = CTop;
 fun Neg f = CNeg f;
 fun In t1 t2 = CIn (t1, t2);
 fun Eq t1 t2 = CEq (t1, t2);
@@ -315,28 +321,28 @@ fun Variable_toString (v:Variable) : string =
   var (s,oc) => occ  BAD*)
 
 (** Default names **)
-val a = name "a"
-val b = name "b"
-val c = name "c"
-val d = name "d"
-val e = name "e"
-val f = name "f"
+val va = name "a"
+val vb = name "b"
+val vc = name "c"
+val vd = name "d"
+val ve = name "e"
+val vf = name "f"
 
-val x = name "x"
-val y = name "y"
-val z = name "z"
-val v = name "v"
-val w = name "w"
-val m = name "m"
-val A = name "A"
-val B = name "B"
-val C = name "C"
-val D = name "D"
-val P = name "P"
-val R = name "R"
+val vx = name "x"
+val vy = name "y"
+val vz = name "z"
+val vv = name "v"
+val vw = name "w"
+val vm = name "m"
+val vA = name "A"
+val vB = name "B"
+val vC = name "C"
+val vD = name "D"
+val vP = name "P"
+val vR = name "R"
 
 
-val tP : Term = CV P
+val tP : Term = CV vP
 
 (** terminal codes **)
 (* https://github.com/torch/sys/blob/master/colors.lua *)
@@ -471,6 +477,7 @@ fun Term_upp (bound:Variable list) (x:Term) : string =
   case x of
     CV v => SetVarOc_toString bound v
   | Cc   => ("c") (* letter of default color(white) means constant *)
+(*
   | CFS (v, l) =>
     (Variable_toString v)^(*(FmVar_toString v)^*)
     (
@@ -480,6 +487,7 @@ fun Term_upp (bound:Variable list) (x:Term) : string =
         String.concatWith "," (map (Restr_upp bound) l)
       )
     )
+*)
 (*
   | CEps (v,f) => paren(sEps^(Term_upp (CVO (v,CBound)))^":"^(Fm_upp f))
   | CNone => "None"
@@ -506,9 +514,10 @@ and (*; (Term_to_Variable t)=(SOME v)*)
     val Fm_uppb_hlp = Fm_upp_hlp bound;
   in
   case x of
-    CIn (t1,t2) => (Term_uppb t1)^sIn^(Term_uppb t2)
-  | CEq (t1,t2) => (Term_uppb t1)^"="^(Term_uppb t2)
+    CIn (t1,t2) => (Term_upp bound t1)^sIn^(Term_upp bound t2)
+  | CEq (t1,t2) => (Term_upp bound t1)^"="^(Term_upp bound t2)
   | CBot => sBot
+  | CTop => sTop
   | CNeg f => ""^sNeg^""^(Fm_uppb_hlp f true)^""
   | CImpl (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sImpl^(Fm_uppb_hlp f2 true)) flag
   | CAnd (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sAnd^(Fm_uppb_hlp f2 true)) flag
@@ -621,8 +630,10 @@ fun Term_isFree (x:Variable)(t:Term):bool =
   case t of
     CV v => (Variable_eq x v)
   | Cc => false
+(*
   | CFS (v, l) =>
 (disj_list (map ((Term_isFree x) o Restr_toTerm) l))
+*)
 (*  | CEps (v, f) => if Variable_eq x v then false else (Fm_isFree x f) *)
   | CClass (v, f) => if Variable_eq x v then false else (Fm_isFree x f)
 (*
@@ -648,6 +659,7 @@ and Fm_isFree (x:Variable)(A:Fm): bool =
     CIn (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
   | CEq (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
   | CBot => false
+  | CTop => false
   | CNeg f => Fm_isFree x f
   | CImpl (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | CAnd (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
@@ -685,8 +697,10 @@ fun Term_acc_check (acc : Variable list) (t : Term) : bool =
   case t of
     CV v => (List_in v acc)
   | Cc => false
+(*
   | CFS (v, l) =>
     (disj_list (map ((Term_acc_check acc) o Restr_toTerm) l))
+*)
   | CClass (v, f) => false (* todo *)
 (*
   | CEps (v, f) => false (* todo: "Fm_acc_check filter acc"*)
@@ -698,11 +712,12 @@ fun Term_acc_check (acc : Variable list) (t : Term) : bool =
 если пересекаются листы, то подстановка невозможна.
 *)
 (**
-
+!!!!
 **)
 and Variable_simsubst (acc : Variable list) (rl:Restr list) (x:Variable)(lr:Restr list) : Term =
   case rl of
-    [] => FS x lr (*CVO (x, oc)*)(*var x*)(*(x, CFree)*)
+    [] => (CV x)
+    (*FS x lr*) (*CVO (x, oc)*)(*var x*)(*(x, CFree)*)
     (*CVO (x, CFree) (* если бы не был CFree, тогда бы не заменяли *)*)
   | he::ta =>
     (
@@ -724,8 +739,10 @@ and
     CV v =>
         (Variable_simsubst acc rl v [])
   | Cc => Cc
+(*
   | CFS (v', l') =>
       (FS v' (map (Restr_simsubst acc rl) l'))
+*)
   | CClass (vv,ff) =>
         (Class vv (valOf (Fm_simsubst_hlp acc rl ff)))
 (*  | CEps (vv,ff) =>
@@ -748,6 +765,7 @@ and
     CIn (t1,t2) => SOME (In (Term_simsubst acc rl t1) (Term_simsubst acc rl t2))
   | CEq (t1,t2) => SOME (Eq (Term_simsubst acc rl t1) (Term_simsubst acc rl t2))
   | CBot => SOME Bot
+  | CTop => SOME Top
   | CNeg f => va1 Neg acc rl f
   | CImpl (f1, f2) => va2 Impl acc rl f1 f2
   | CAnd (f1, f2) => va2 And acc rl f1 f2
@@ -1197,7 +1215,7 @@ fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
        NONE      => ERROR ("ExisL: " ^ eTermSubst) (*eVarSubst*)
      | SOME Ayx' => 
     (case Fm_eq Ayx Ayx' of
-       false => ERROR "ExisL: Such substitution does not give the first formula in the context."
+       false => ERROR (Fm_show Ayx;Fm_show Ayx';"ExisL: Such substitution does not give the first formula in the context.")
      | true  =>
           if
             (disj_list (map (Fm_isFree y) (B::(Exis x A)::l)))
@@ -1471,23 +1489,28 @@ Ant |- Kon
 Kon = Fora (x, A)
 
 *)
-
+(*
+   todo: make smarter tactic, where A may be given. 
+   todo: check code
+*)
 fun ForaR_tac (y:Variable)(g:Goal) : Goal list * Validation = (
   case g of
-    (Ant, Kon) => (
-    case Kon of
-      CFora (x,A) => (
-  let
-    val A = (Fm_mk_name CFree x A) in
+    (Ant, Kon) =>
+  (case Kon of
+    CFora (x,A) =>
+  (
   if (disj_list (map (Fm_isFree y) ((Fora x A)(*is it necessary?yes*)::Ant))) then
     raise (excErr "ForaR_tac: a free variable chosen.")
   else
     case (Fm_subst (CV y) x A) of
       NONE => (raise (excErr "ForaR_tac: such substitution is not possible!"))
-    | SOME Atx => ([(Ant, Atx)], (ForaR_tac_val A y x))
-  end
-      )
-    | _ => (raise (excErr "ForaR_tac: Formula is not a quantification!"))
+    | SOME Ayx =>
+      let val newgoal = (Ant, Ayx) in (
+      Stmt_show newgoal;
+      ([newgoal], (ForaR_tac_val A y x))
+      ) end
+  )
+  | _ => (raise (excErr "ForaR_tac: Formula is not a quantification!"))
   )
 );
 
@@ -1508,14 +1531,7 @@ fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
   )
 *)
 
-fun findFirstExis (c:Ctx) : (Variable * Fm) option =
-  case c of
-    [] => NONE
-  | (CExis Y)::t => SOME Y
-  | F::t =>
-     (findFirstExis t)
-;
-
+(*TODO!!!*)
 
 fun ExisL_tac_val (A:Fm)(y:Variable)(x:Variable) : Validation = (
       fn (l:Thm list) =>
@@ -1524,6 +1540,15 @@ fun ExisL_tac_val (A:Fm)(y:Variable)(x:Variable) : Validation = (
    | _ => (ERROR "validation error"))
 );
 
+(*old:
+fun findFirstExis (c:Ctx) : (Variable * Fm) option =
+  case c of
+    [] => NONE
+  | (CExis Y)::t => SOME Y
+  | F::t =>
+     (findFirstExis t)
+;
+
 fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation = (
   case g of
     (Ant, Kon) => (
@@ -1531,8 +1556,8 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation = (
     NONE => raise (excErr "ExisL_tac: quantifier not found")
   | SOME (x,A) =>
 (
-  let val A = (Fm_mk_name CFree x A) in
-  if (disj_list (map (Fm_isFree y) ((Exis x A)::Ant))) then
+  let val Ayx = A in
+  if (disj_list (map (Fm_isFree y) (Kon::(Exis x A)::Ant))) then
     raise (excErr "ExisL_tac: a free variable chosen.")
   else
       case (Fm_subst (CV y) x A) of
@@ -1549,21 +1574,78 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation = (
 )
   )
 );
+*)
+(*****RECALL:
+(**
+(A[y/x], l |- B)
+-------------------- [(y is free for x in A) & (y is not free neither in B,(Exis x A),l)]
+((Exis x A), l |- B)
+**)
+fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
+    case d of
+      CPROVED ((Ayxl,B),p) =>
+    (case Ayxl of
+       []     => ERROR ("ExisL: not enough formulas in the context.")
+     | Ayx::l =>
+    (case Fm_subst (CV y) x A of
+       NONE      => ERROR ("ExisL: " ^ eTermSubst) (*eVarSubst*)
+     | SOME Ayx' => 
+    (case Fm_eq Ayx Ayx' of
+       false => ERROR (Fm_show Ayx;Fm_show Ayx';"ExisL: Such substitution does not give the first formula in the context.")
+     | true  =>
+          if
+            (disj_list (map (Fm_isFree y) (B::(Exis x A)::l)))
+          then
+            ERROR ("ExisL: " ^ "a free variable chosen.")
+          else
+            PROVED ((Exis x A)::l) B (ExisL_prf p A y x)
+    )
+    )
+    )
+;
+****)
+
+fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation =
+  (case g of
+    (Ant, B) =>
+  (case Ant of
+    [] => raise (excErr "ExisL_tac: quantifier not found")
+  | ExA::l =>
+  (case ExA of
+    CExis (x,A) =>
+  (
+  if (disj_list (map (Fm_isFree y) (B::ExA::Ant))) then
+    raise (excErr "ExisL_tac: a free variable chosen!")
+  else
+      case (Fm_subst (CV y) x A) of
+        NONE => (raise (excErr "ExisL_tac: such substitution is not possible!"))
+      | SOME Ayx => (
+      let val newgoal = (Ayx::l, B) in (
+      Stmt_show newgoal;
+      ([newgoal], (ExisL_tac_val A y x))
+      ) end
+  ))
+  | _ => (raise (excErr "ExisL_tac: formula in the context does not start with exists"))
+  )
+  )
+  );
+
 
 (** ForaL_tac **)
-fun findFirstFora (c:Ctx) : (Variable * Fm) option =
-  case c of
-    [] => NONE
-  | (CFora Y)::t => SOME Y
-  | F::t =>
-     (findFirstFora t);
-
 fun ForaL_tac_val (A:Fm)(t:Term)(x:Variable) : Validation = (
   fn (l:Thm list) =>
    (case l of
      [t0] => ForaL t0 A t x
    | _ => (ERROR "validation error"))
   );
+
+(* old:
+fun findFirstFora (c:Ctx) : (Variable * Fm) option =
+  case c of
+    [] => NONE
+  | (CFora Y)::t => SOME Y
+  | F::t =>
+     (findFirstFora t);
 
 fun ForaL_tac (t:Term)(g:Goal) : Goal list * Validation = (
   case g of
@@ -1573,7 +1655,7 @@ fun ForaL_tac (t:Term)(g:Goal) : Goal list * Validation = (
   | SOME (x,A) =>
 (
   let
-    val A = (Fm_mk_name CFree x A)
+(*    val A = (Fm_mk_name CFree x A)*)
     val Atx_opt = (Fm_subst t x A)
   in
       case Atx_opt of
@@ -1589,6 +1671,34 @@ fun ForaL_tac (t:Term)(g:Goal) : Goal list * Validation = (
 )
   )
 );
+*)
+fun ForaL_tac (t:Term)(g:Goal) : Goal list * Validation =
+  (case g of
+    (Ant, Kon) =>
+  (case Ant of
+    []     => (raise (excErr "ForaL_tac: the context is empty."))
+  | FxA::l =>  
+  (case FxA of  
+     CFora (x,A) =>
+(
+  let
+    val Atx_opt = (Fm_subst t x A)
+  in
+      case Atx_opt of
+        NONE => (raise (excErr "ForaL_tac: such substitution is not possible!"))
+      | SOME Atx =>
+      let val newgoal = (Atx::l, Kon) in (
+      Stmt_show newgoal;
+      ([newgoal], (ForaL_tac_val A t x))
+      ) end
+  end
+)
+  | _ => (raise (excErr "ForaL_tac: formula in the context does not start with forall"))
+  )
+  )
+  )
+;
+
 
 
 (** ExisR_tac **)
@@ -1601,22 +1711,23 @@ fun ExisR_tac_val (A:Fm)(t:Term)(x:Variable) : Validation = (
 );
 
 (* TODO: reduce the amount of calls! debug *)
-fun ExisR_tac (t:Term)(g:Goal) : Goal list * Validation = (
-  case g of
-    (Ant, Kon) => (
-    case Kon of
+fun ExisR_tac (t:Term)(g:Goal) : Goal list * Validation =
+  (case g of
+    (Ant, Kon) =>
+  (case Kon of
       CExis (x,A) => (
   let
-    val A = (Fm_mk_name CFree x A)
     val Atx_opt =  (Fm_subst t x A)
     (*val _ = print_endl ("debug1: "^ (Fm_upp A))*)
   in
       case Atx_opt of
-        NONE => (raise (excErr "ForaR_tac: such substitution is not possible!"))
+        NONE => (raise (excErr "ExisR_tac: such substitution is not possible!"))
       | SOME Atx =>
         (*let val _ = print_endl ("debug2: "^ (Fm_upp Atx)) in*)
-        ([(Ant, Atx)], (ExisR_tac_val A t x))
-        (*end*)
+      let val newgoal = (Ant, Atx) in (
+      Stmt_show newgoal;
+      ([newgoal], (ExisR_tac_val A t x))
+      ) end
   end
       )
     | _ => (raise (excErr "ExisR_tac: Formula is not a quantification!"))
@@ -1721,6 +1832,22 @@ fun ps (t:Tactic) (g:Goal) : unit = (Thm_show (prove t g));
 
 (** Examples **)
 
+val ta = CV va;
+val tb = CV vb;
+
+val tv = CV vv;
+val tw = CV vw;
+val tx = CV vx;
+val ty = CV vy;
+val tz = CV vz;
+
+val tA = CV vA;
+val tB = CV vB;
+val tC = CV vC;
+
+val AA = (In tx tA);
+val BB = (In tx tB);
+val CC = (In tx tC);
 
 val g1:Goal = ([AA], AA);
 val fin1 = (Ident_tac g1);
@@ -1794,7 +1921,11 @@ case x of
 (**
 Other rules
 **)
+
+val Top = CTop;
+(*
 val Top = FRef (AU "Top" sTop) (ref (Bot-->Bot))
+*)
 
 fun A0 (l:Ctx)(x:Variable) : Thm =
   PROVED l (Exis x Top) (A0_prf l);
@@ -1813,8 +1944,8 @@ fun ANegI (l:Ctx)(A:Fm) : Thm =
 
 fun NegI (l:Ctx)(d:Thm) : Thm =
   case d of
-    CERROR s => ERROR s
-  | CPROVED ((l,(CImpl (A, Bot))),p) =>
+(*    CERROR s => ERROR s |*) 
+  CPROVED ((l,(CImpl (A, Bot))),p) =>
     PROVED l (Neg A) cheat_prf
   | _ => ERROR "Not an imp to bot."
 ;
@@ -1898,11 +2029,11 @@ fun Fm_eq (f1:Fm)(f2:Fm) =
 (* instead of*)
 fun MP (A:Thm)(AtoB:Thm) : Thm =
   case A of
-    CERROR s => ERROR (*"MP:"*)s
-  | CPROVED ((l1, FA1), p1) =>
+  (* CERROR s => ERROR (*"MP:"*)s*)
+    CPROVED ((l1, FA1), p1) =>
   case AtoB of
-    CERROR s => ERROR s
-  | CPROVED ((l2, FAtoB), p2) =>
+  (*  CERROR s => ERROR s*)
+    CPROVED ((l2, FAtoB), p2) =>
   case FAtoB of
     CImpl (FA2,B) =>
     let
@@ -2015,8 +2146,8 @@ fun repeat f n x =
 
 fun Thm_toPrf (thm:Thm) : Prf =
   case thm of
-    CERROR s => raise (excErr ("Thm_toPrf: "^s))
-  | CPROVED (st,pr) => pr
+    (*CERROR s => raise (excErr ("Thm_toPrf: "^s))*)
+  CPROVED (st,pr) => pr
 ;
 
 
@@ -2210,13 +2341,17 @@ case FAtoB of
   MP
 *)
 
-val longprop = (And (In (CV x) tP) ((In (CV x) tP) --> (Fora y (In (CV y) tP))));
-val drinker_goal : Goal = ([], Impl (Exis w (In (CV w) tP)) (Exis x longprop));
+
+(* interesting, even works
+
+val longprop = (And (In tx tP) ((In tx tP) --> (Fora vy (In ty tP))));
+val drinker_goal : Goal = ([], Impl (Exis vw (In tw tP)) (Exis vx longprop));
 
 val step1 = hd (fst (ImplR_tac drinker_goal)); val _ = Goal_show step1;
 val step2 = hd (fst (ExisL_tac y step1)); val _ = Goal_show step2;
 
-val InXY = In (CV x) (CV y);
+*)
+val InXY = In tx ty;
 (*
 val new_shen_goal:Goal = ([], (Exis y (Fora x (AA)))-->(Fora x (Exis y (AA))) );
 fun new_show_proof () : unit = ps (
@@ -2229,7 +2364,8 @@ fun new_show_proof () : unit = ps (
 ) new_shen_goal;
 *)
 print "??? start\n";
-val shen_goal:Goal = ([], (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY))) );
+val shen_goal:Goal = ([], (Exis vy (Fora vx (InXY)))-->(Fora vx (Exis vy (InXY))) );
+(*
 val shen_tac_variant1:Tactic = (
   ImplR_tac >>
   ForaR_tac x >>
@@ -2256,24 +2392,48 @@ val shen_tac_variant3:Tactic = (
   ExisR_tac (CV y) >>
   Ident_tac
 );
-
+*)
 val shen_tac_variant4:Tactic = (
   ImplR_tac >>
-  ForaR_tac x >>
-  ExisL_tac y >>
-  ForaL_tac (CV x) >>
-  ExisR_tac (CV y) >>
+  ForaR_tac vx >>
+  ExisL_tac vy >>
+  ForaL_tac tx >>
+  ExisR_tac ty >>
   Ident_tac
 );
+(*
+----------------------------------------------------
+(InXY) |- (InXY)
+----------------------------------------------------
+(InXY) |- (Exis y (InXY))
+----------------------------------------------------
+(Fora x (InXY)) |- (Exis y (InXY))
+----------------------------------------------------
+(Exis y (Fora x (InXY))) |- (Exis y (InXY))
+----------------------------------------------------
+(Exis y (Fora x (InXY))) |- (Fora x (Exis y (InXY)))
+----------------------------------------------------
+(Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY)))
+*)
 
 val shen_tac = shen_tac_variant4;
+val shen_goal0= ([InXY], (Exis vy InXY) );
+(*([], (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY))) );*)
+val shen_tac0 = (
+  ExisR_tac ty >>
+  Ident_tac
+);
+val shen_test_thm0 = (prove shen_tac0 shen_goal0);
+val _ = show_proof shen_test_thm0;
+print "!!! middle\n";
+
 
 val shen_test_thm = (prove shen_tac shen_goal);
 
 val _ = show_proof shen_test_thm;
 print "??? end\n";
 
-
+(*
 fun smf1 t1 = FS f CFree [(CSubst (a,t1))];
 
 fun smf t1 t2 = FS f CFree [(CSubst (a,t1)), (CSubst (b,t2))];
@@ -2405,7 +2565,7 @@ val epsilon_goal :Goal = ([], PS A CFree [(CSubst (x,Eps x AA))] --> Exis x AA);
 val defined_goal :Goal = ([], CDefined (Eps x (Fora y (Neg (In (CV y) (CV x))))) );
 Stmt_show epsilon_goal;
 Stmt_show defined_goal;
-
+*)
 fun drinker() = (
   let
     val ctx1 = [Exis w (In (CV w) tP)]
@@ -2475,11 +2635,11 @@ foldr fu NONE gtrl*)
 
 fun main() = (
   use_color();
-  use_utf();
+  (*use_utf();*)
   let
     val u = ()
   in
-    Fm_showDef Top;
+    (*Fm_showDef Top;*)
     print "Axiom A0 (for any variable x): ";
     Thm_show (A0 [] x);
     print "Axiom scheme A1 (for any formulas A, B): ";
@@ -2511,7 +2671,7 @@ fun main() = (
 );
 
 (* TACTICS TEMPORALLY NOT SUPPORTED *)
-*)
+
 (* --- main --- *)
 
 
