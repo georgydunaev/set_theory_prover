@@ -788,6 +788,17 @@ fun replaceOne (A:Fm)(B:Fm)(c:Ctx) : Ctx option =
       else
         (Option.map (fn l => F::l) (replaceOne A B t))
     )
+;
+
+(* variant1 *)
+fun Ctx_eq (c1:Ctx) (c2:Ctx) : bool = (c1=c2)
+;
+
+(* variant2 *)
+fun Ctx_eq (c1:Ctx) (c2:Ctx) : bool =
+  conj_list (map (fn (x,y) => Fm_eq x y) (ListPair.zip (c1, c2)))
+;
+  
 (*** Direct rules: ***)
 
 (** Identity A|-A **)
@@ -810,7 +821,9 @@ fun Cut (T1:Thm) (T2:Thm) : Thm =
   ))))
 ;
 
-(** Implication Left T1:(C1|-A) & T2:(B,C2|-C) ==> (ImplL T1 T2):(A-->B,C1,C2|-C) **)
+(** Implication Left **)
+(* OLD
+(* T1:(C1|-A) & T2:(B,C2|-D) ==> (ImplL T1 T2):(A-->B,C1,C2|-D)  *)
 fun ImplL (T1:Thm) (T2:Thm) : Thm =
   (case T1 of
     CPROVED ((C1, A), p1) =>
@@ -822,53 +835,75 @@ fun ImplL (T1:Thm) (T2:Thm) : Thm =
     PROVED ((Impl A B)::(C1 @ C2)) C (ImplL_prf p1 p2)
   )))
 ;
+*)
+
+(**
+(l |- A) & (B, l |- C)
+----------------------
+((A -> B), l |- C)
+**)
+fun ImplL (T1:Thm) (T2:Thm) : Thm =
+  (case T1 of
+    CPROVED ((Ant1, A), p1) =>
+  (case T2 of
+    CPROVED ((Ant2, C), p2) =>
+  (case Ant2 of
+    [] => ERROR "ImplL: There are no assumptions in the Ctx of T2."
+  | B :: l =>
+    if (Ctx_eq Ant1 l) then
+      ERROR "ImplL: contexts do not coincide."
+    else
+      PROVED ((Impl A B)::l) C (ImplL_prf p1 p2)
+  )))
+;
 
 (** Implication Right:**)
 (**
-Input: proved statement of form A, C |-B
-Output: proved statement of form C |-(A->B)
+(A, l |- B)
+---------------
+(l |- (A -> B))
 **)
 fun ImplR (T:Thm): Thm =
   case T of
-    CPROVED ((l, FT), p) =>
-  case l of
+    CPROVED ((Al, B), p) =>
+  case Al of
     [] => ERROR "ImplR: There are no assumptions in the Ctx."
-  | h :: t => PROVED t (Impl h FT) (ImplR_prf p)
+  | A :: l => PROVED l (Impl A B) (ImplR_prf p)
 ;
 
 val Ded = ImplR;
 
 (** Or Right:**)
 (**
-Ant |- Kon
+(l |- A)
 ---------------
-Ant |- Kon \/ B
+(l |- A \/ B)
 **)
 
 fun Or1R (T:Thm)(B:Fm): Thm =
   case T of
-    CPROVED ((Ant, Kon), p) =>
-    PROVED Ant (Or Kon B) (Or1R_prf p B)
+    CPROVED ((l, A), p) =>
+      PROVED l (Or A B) (Or1R_prf p B)
 ;
 
 (**
-Ant |- Kon
----------------
-Ant |- A \/ Kon
+(l |- B)
+-------------
+(l |- A \/ B)
 **)
-
 fun Or2R (T:Thm)(A:Fm): Thm =
   case T of
-    CPROVED ((Ant, Kon), p) =>
-    PROVED Ant (Or A Kon) (Or2R_prf p A)
+    CPROVED ((l, B), p) =>
+      PROVED l (Or A B) (Or2R_prf p A)
 ;
 
 (** Or Left **)
 
+(** OLD one, more general, but creates too many contexts
 (**
 (Ant1, C1 |- Kon) & ((Ant2, C2 |- Kon))
 ---------------
-(Ant1 \/ Ant2), C1, C2 |- Kon
+((Ant1 \/ Ant2), C1, C2 |- Kon)
 **)
 fun OrL (T1:Thm)(T2:Thm): Thm =
   (case T1 of
@@ -887,94 +922,124 @@ fun OrL (T1:Thm)(T2:Thm): Thm =
     PROVED ((Or h1 h2)::(t1 @ t2)) Kon1 (OrL_prf p1 p2)
   )))))
 ;
-
-(*Todo:
+**)
 
 (**
-(Ant1, C |- Kon) & ((Ant2, C |- Kon))
----------------
-(Ant1 \/ Ant2), C1, C2 |- Kon
+(A, l |- C) & (B, l |- C)
+-------------------------------
+((A \/ B), l |- C)
 **)
 fun OrL (T1:Thm)(T2:Thm): Thm =
   (case T1 of
-    CPROVED ((Ant1, Kon1), p1) =>
+    CPROVED ((Ant1, C), p1) =>
   (case T2 of
-    CPROVED ((Ant2, Kon2), p2) =>
+    CPROVED ((Ant2, C'), p2) =>
   (case Ant1 of
     [] => ERROR "OrL: There are no assumptions in the Ctx."
-  | h1 :: t1 =>
+  | A :: l =>
   (case Ant2 of
     [] => ERROR "OrL: There are no assumptions in the Ctx."
-  | h2 :: t2 =>
-  (if not(Fm_eq Kon1 Kon2) and (t1=t2) then
+  | B :: l' =>
+  (if not((Fm_eq C C') andalso (Ctx_eq l l')) then
     ERROR "OrL: Different consequents!"
   else
-    PROVED ((Or h1 h2)::(t1 @ t2)) Kon1 (OrL_prf p1 p2)
+    PROVED ((Or A B)::l) C (OrL_prf p1 p2)
   )))))
 ;
 
-*)
-
 
 (** And Left **)
+(**
+(A, l |- B)
+------------------
+((A /\ B), l |- B)
+**)
 fun And1L (T:Thm)(B:Fm): Thm =
   (case T of
-    CPROVED ((Ant, Kon), p) =>
+    CPROVED ((Ant, B), p) =>
   (case Ant of
     [] => ERROR "And1L: There are no assumptions in the Ctx."
-  | h :: t =>
-    PROVED ((And h B)::Ant) Kon (And1L_prf p B)
+  | A :: l =>
+    PROVED ((And A B)::l) B (And1L_prf p B)
   ))
 ;
 
+(**
+(B, l |- C)
+------------------
+((A /\ B), l |- C)
+**)
 fun And2L (T:Thm)(A:Fm): Thm =
   (case T of
-    CPROVED ((Ant, Kon), p) =>
+    CPROVED ((Ant, C), p) =>
   (case Ant of
     [] => ERROR "And2L: There are no assumptions in the Ctx."
-  | h :: t =>
-    PROVED ((And A h)::Ant) Kon (And2L_prf p A)
+  | B :: l =>
+    PROVED ((And A B)::l) C (And2L_prf p A)
   ))
 ;
 
 (** And Right **)
+(**
+(l |- A) & (l |- B)
+-------------------------------
+(l |- (A /\ B))
+**)
 fun AndR (T1:Thm)(T2:Thm): Thm =
   (case T1 of
-    CPROVED ((Ant1, Kon1), p1) =>
+    CPROVED ((l, A), p1) =>
   (case T2 of
-    CPROVED ((Ant2, Kon2), p2) =>
-  (if not(conj_list (map (fn (x,y) => Fm_eq x y) (ListPair.zip (Ant1, Ant2)))) then
+    CPROVED ((l', B), p2) =>
+  (if not(Ctx_eq l l') then
     ERROR "AndR: contexts are different."
   else
-    PROVED Ant1 (And Kon1 Kon2) (AndR_prf p1 p2)
+    PROVED l (And A B) (AndR_prf p1 p2)
   )))
 ;
 (*    PROVED (Ant1 @ Ant2) (And Kon1 Kon2) (AndR_prf p1 p2) *)
 
 (** Neg Left **)
-
+(**
+(l |- A)
+------------------
+((Neg A), l |- B)
+**)
 fun NegL (T:Thm)(f:Fm): Thm = (
   case T of
-    CPROVED ((Ant, A), p) =>
-      PROVED ((Neg A)::Ant) f (NegL_prf p f)
+    CPROVED ((l, A), p) =>
+      PROVED ((Neg A)::l) f (NegL_prf p f)
 );
 
 (** Neg Right **)
+(**
+(A, l |- Bot)
+--------------
+(l |- (Neg A))
+**)
 fun NegR (T:Thm): Thm =
   (case T of
     CPROVED ((Ant, Kon), p) =>
-  (case Ant of
-    [] => ERROR "NegR: empty context!"
-  | A::t =>
   (case Kon of
-    CBot => PROVED t (Neg A) (NegR_prf p)
+    CBot =>
+    (case Ant of
+      [] => ERROR "NegR: empty context!"
+    | A::l =>
+      PROVED l (Neg A) (NegR_prf p)
+    )
   | _ => ERROR "NegR: not a contradiction!"
-  )));
+  )
+  );
 
-(* todo: make these 4 rules process the boundness *)
+(* todo: make these 4 rules process the boundness ??*)
+(** Forall Left **)
+(* OLD:
+(**
+??(A[t/x], t |- f)
+--------------
+??((Forall x A), t|- f)
+**)
 (* also error: ForaL using replaceFirst doesn't give an error if there is no
 such quantified formula in the context. replaceFirst needs an option monad. *)
-(** Forall Left **)
 fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
   case d of
     CPROVED ((l,f),p) =>
@@ -989,8 +1054,31 @@ fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
       )
     )
 ;
+*)
+(**
+(A[t/x], l |- B)
+-------------------- [(t free for x in A)]
+((Fora x A), l |- B)
+**)
+fun ForaL (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
+  case d of
+    CPROVED ((l,B),p) =>
+  (case l of
+    [] => ERROR "ForaL: empty context!"
+  | Atx::l =>
+  (case Fm_subst t x A of
+    NONE => ERROR eTermSubst
+  | SOME Atx' =>
+  if not(Fm_eq Atx Atx') then
+    ERROR "ForaL: Such substitution does not give the first formula in the context."
+  else
+    (PROVED (Atx::l) B (ForaL_prf p A t x))
+  )
+  )
+;
 
 (** Exists Right **)
+(*OLD
 (*
 todo: fix "if-then"
 *)
@@ -1003,8 +1091,34 @@ fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
         (PROVED l (if (Fm_eq f Atx) then (Exis x A) else f) (ExisR_prf p A t x))
     )
 ;
+*)
+(**
+(l |- A[t/x])
+------------------- [(t free for x in A)]
+(l |- (Exis x A))
+**)
+
+fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
+  case d of
+    CPROVED ((l,Atx),p) =>
+  (case Fm_subst t x A of
+    NONE => ERROR ("ExisR: " ^ eTermSubst)
+  | SOME Atx' =>
+  if not(Fm_eq Atx Atx') then
+    ERROR "ExisR: Such substitution does not give the derived formula."
+  else
+    (PROVED l (Exis x A) (ExisR_prf p A t x))
+  )
+;
 
 (** Forall Right **)
+(**
+(l |- A[y/x])
+------------------- [(y is free for x in A) & (y is not free in (Fora x A),l)]
+(l |- (Fora x A))
+**)
+
+(*old:
 fun ForaR (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
   case d of
     CPROVED ((l,f),p) =>
@@ -1021,8 +1135,29 @@ fun ForaR (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
   )
   end
 ;
+*)
+fun ForaR (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
+  case d of
+    CPROVED ((l,Ayx),p) =>
+  let val rhs = (Fora x A) in
+  (if (Fm_isFree y rhs) orelse (disj_list (map (Fm_isFree y) l)) then
+    ERROR ("ForaR: " ^ "a free variable chosen.")
+  else
+    (case Fm_subst (CV y) x A of  (* по сути проверка, что все вхождения х свободны от y *)
+      NONE => ERROR ("ForaR: " ^ eTermSubst) (*eVarSubst*)
+    | SOME Ayx' => (
+      if (Fm_eq Ayx Ayx') then
+        (PROVED l rhs (ForaR_prf p A y x))
+      else
+        ERROR "ForaR: Such substitution does not give the derived formula."
+      )
+    )
+  )
+  end
+;
 
 (** Exists Left **)
+(* old
 fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
     case d of
       CPROVED ((l,f),p) => (
@@ -1046,6 +1181,35 @@ fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
       )
     )
 ;
+*)
+(**
+(A[y/x], l |- B)
+-------------------- [(y is free for x in A) & (y is not free neither in B,(Exis x A),l)]
+((Exis x A), l |- B)
+**)
+fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
+    case d of
+      CPROVED ((Ayxl,B),p) =>
+    (case Ayxl of
+       []     => ERROR ("ExisL: not enough formulas in the context.")
+     | Ayx::l =>
+    (case Fm_subst (CV y) x A of
+       NONE      => ERROR ("ExisL: " ^ eTermSubst) (*eVarSubst*)
+     | SOME Ayx' => 
+    (case Fm_eq Ayx Ayx' of
+       false => ERROR "ExisL: Such substitution does not give the first formula in the context."
+     | true  =>
+          if
+            (disj_list (map (Fm_isFree y) (B::(Exis x A)::l)))
+          then
+            ERROR ("ExisL: " ^ "a free variable chosen.")
+          else
+            PROVED ((Exis x A)::l) B (ExisL_prf p A y x)
+    )
+    )
+    )
+;
+
 
 (**** TACTICS TEMPORALLY NOT SUPPORTED: (****)
 
