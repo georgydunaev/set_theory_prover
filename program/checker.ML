@@ -2344,15 +2344,15 @@ case FAtoB of
 *)
 
 
-(* interesting, even works
+(* interesting, even works *)
 
 val longprop = (And (In tx tP) ((In tx tP) --> (Fora vy (In ty tP))));
 val drinker_goal : Goal = ([], Impl (Exis vw (In tw tP)) (Exis vx longprop));
 
 val step1 = hd (fst (ImplR_tac drinker_goal)); val _ = Goal_show step1;
-val step2 = hd (fst (ExisL_tac y step1)); val _ = Goal_show step2;
+val step2 = hd (fst (ExisL_tac vy step1)); val _ = Goal_show step2;
 
-*)
+
 val InXY = In tx ty;
 (*
 val new_shen_goal:Goal = ([], (Exis y (Fora x (AA)))-->(Fora x (Exis y (AA))) );
@@ -2573,19 +2573,18 @@ Stmt_show defined_goal;
 *)
 fun drinker() = (
   let
-    val ctx1 = [Exis w (In (CV w) tP)]
+    val ctx1 = [Exis vw (In tw tP)]
 
-
-    val s03 = PROVED [Exis w (In (CV w) tP)]
-    (Impl (Fora x (Neg longprop)) Bot) cheat_prf
+    val s03 = PROVED [Exis vw (In tw tP)]
+    (Impl (Fora vx (Neg longprop)) Bot) cheat_prf
     (*val s02' = PROVED [Exis w (In (CV w) tP)]
     (Neg (Fora x (Neg longprop)))*)
     val s02 = NegI ctx1 s03
     (* val s01' = (CHEAT1 w x y tP m) *)
-    val imp = nan2e ctx1 x longprop
+    val imp = nan2e ctx1 vx longprop
     val s01 = MP s02 imp
     val s00 = Ded s01
-    val goal00 = ([], Impl (Exis w (In (CV w) tP)) (Exis x longprop))
+    val goal00 = ([], Impl (Exis vw (In tw tP)) (Exis vx longprop))
   in
     (* Forward reasoning *)
     Thm_show s00;
@@ -2614,8 +2613,8 @@ fun p_exact_test () : unit = ps (exact p_AtoA_thm) p_AtoA_goal;
 (*fun p_THEN_test () : unit = ps (THEN ImplR_tac Ident_tac) p_AtoA_goal;*)
 fun p_THEN_test () : unit = ps (ImplR_tac >> Ident_tac) p_AtoA_goal;
 
-val p_qqq1_goal : Goal = ([], Fora x (AA --> AA));
-fun p_qqq1_test () : unit = ps ((ForaR_tac x) >> (ImplR_tac >> Ident_tac)) p_qqq1_goal;
+val p_qqq1_goal : Goal = ([], Fora vx (AA --> AA));
+fun p_qqq1_test () : unit = ps ((ForaR_tac vx) >> (ImplR_tac >> Ident_tac)) p_qqq1_goal;
 val _ = p_qqq1_test ();
 
 
@@ -2646,7 +2645,7 @@ fun main() = (
   in
     (*Fm_showDef Top;*)
     print "Axiom A0 (for any variable x): ";
-    Thm_show (A0 [] x);
+    Thm_show (A0 [] vx);
     print "Axiom scheme A1 (for any formulas A, B): ";
     Thm_show (A1 [] AA BB);
     print "Axiom scheme A2 (for any formulas A, B, C): ";
@@ -2682,8 +2681,8 @@ fun main() = (
 
 fun main() = (
   use_color(); (**)
-  show term (Class a (In (CV a) (CV b)));
-  show fm (Neg (Exis b (In (CV b) (Class a (In (CV a) (CV b))))));
+  show term (Class va (In ta tb));
+  show fm (Neg (Exis vb (In tb (Class va (In ta tb)))));
   (* REPL, but I think it would be better and handy just to use this file as a library for PolyML.
   In absence of "theorems as types" approach, this opens ability to write a code that proves false statements. Therefore writing the run-time part is inevitable for safety.
   
