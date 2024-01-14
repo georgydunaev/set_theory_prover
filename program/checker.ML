@@ -1211,7 +1211,7 @@ fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
 ;
 
 
-(**** TACTICS TEMPORALLY NOT SUPPORTED: (****)
+(**** TACTICS TEMPORALLY NOT SUPPORTED: ****)
 
 val qwertyuiop : int = 1;
 
