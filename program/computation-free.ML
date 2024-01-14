@@ -1,5 +1,10 @@
+(** оказалось: метатеория не нужна!
+метатеоретиеские утверждения доказываются либо в моделе, либо для мока
+ **)
 (**
-Supernew goal: no computations at all, only symbols.
+Supernew goal:
+1) no computations at all, only symbols.  WRONG GOAL!!
+2) metatheoretic statements are part of object theory. WRONG GOAL!!!
 **)
 (**
 Новая цель -- записывать формулировки теорем.
@@ -8,6 +13,8 @@ Supernew goal: no computations at all, only symbols.
 This is an implementation of Morse-Kelley set theory.
 Author: Georgy Dunaev
 ***)
+fun print_endl s = print (s^"\n");
+
 (* PolyML Installation:
 # too old, do not 
 sudo apt install polyml
@@ -35,10 +42,12 @@ open IO
 open TextIO
 (*open TextStreamIO*)
 
+exception exc of string
+(*
 exception WIP
 exception NoProof
 exception excErr of string
-
+*)
 (** Error strings **)
 val eTermSubst = "Variables in the term are bounded by a quantifier."
 val eFmNotFound = "Formula not found in ctx."
@@ -63,8 +72,8 @@ datatype Term =
     It may be a choice function.
   *)
 | CFS of (Variable * (Restr list))
-| CTFV of (Term * (Variable list))
-| CTSS of (Term * (Restr list))
+| CTFV of (Term * (Variable list)) (*term with free variables, non-essential*) 
+| CTSS of (Term * (Restr list)) (*term with simultaneous substitution, non-essential*)
 
 | CClass of (Variable * Fm)
 (* It will be defined later via definitions mechanism.
@@ -73,12 +82,10 @@ No. It will be independent syntatic sugar. (because then will need to give up io
 (*| CIota of (Variable * Fm  )*)
 (*| CLam  of (Variable * Term)*)   (* legal term, since classes are considered *)
 *)
-(* Goedel numbers of Variables, Terms, Formulas (they are not calculated)*)
-(*
-| CGVar  of Variable
-| CGTerm of Term
-| CGFm   of Fm
-*)
+(* Goedel numbers(#) of Variables, Terms, Formulas (they are not calculated)*)
+| CGV of Variable
+| CGT of Term
+| CGF of Fm
 and
 Restr =
   CSubst of Variable * Term
@@ -87,14 +94,17 @@ Fm =
   CIn    of (Term * Term)
 | CEq    of (Term * Term)
 | CBot
+| CTop
 | CNeg   of (Fm)
 | CImpl  of (Fm * Fm)
 | CAnd   of (Fm * Fm)
 | COr    of (Fm * Fm)
 | CFora  of (Variable * Fm)
 | CExis  of (Variable * Fm)
-| CFFV   of (Fm * (Variable list)) (* free variables of formula *)
-| CFSS   of (Fm * (Restr list)) (* simultaneous substitution *)
+(* DON'T DO IT, MAKE A SIMPLE THEORY
+| CFFV   of (Fm * (Variable list)) (* free variables of formula are indeed free *)
+| CFSS   of (Fm * (Restr list)) (* simultaneous substitution is possible *)
+*)
 (*
 | CPS    of (Variable * (Restr list)) (*Predicate Symbols for
  formulas with fixed finite amount of variables*)
@@ -104,9 +114,11 @@ Fm =
 | CExists of Term
 | CUnique of Term
 *)
+(* DON'T DO IT, MAKE A SIMPLE THEORY
 | CFFI  of (Term * Variable * Fm)
 | CTSSOK  of (Term * (Restr list))
 | CFSSOK  of (Fm * (Restr list))
+*)
 ;
 
 fun FS v li = CFS (v, li);
@@ -126,6 +138,7 @@ fun Restr_toTerm r = case r of CSubst (v,t) => t;
 (*val Any  = CAny ;*)
 
 val Bot = CBot;
+val Top = CTop;
 fun Neg f = CNeg f;
 fun In t1 t2 = CIn (t1, t2);
 fun Eq t1 t2 = CEq (t1, t2);
@@ -157,14 +170,16 @@ type Stmt = Ctx * Fm (* Statement *)
 (* these are minimalistic instructions what to do with stack of statements *)
 (* GIVEN |- OBTAINED *)
 (* Obtained thinga are added to given *)
+(* Forward proof with minimal given information *)
 datatype Step =
-  Ccheat_stp of Fm(*P*) (*: P*)
+  CCheat_stp of Fm(*P*) (*: P*)
 
-| CASSUME_stp of Fm(*P*) (*  [it creates a local context(not a "copy of"!), and stacks one more P to the new context] *) 
+| CAssume_stp of Fm(*P*) (*  [it creates a local context(not a "copy of"!), and stacks one more P to the new context] *) 
 (*  CTAKE_stp of Fm(*P*) (*  (P in C) ==> (C |- P) *)  useless, since we fill context with P already *)
 (**  CDEDUCT_stp of Fm(*P*) (*  [it takes one ??? Need to take all of consequences with it...] 
 [it recalls state Cold before assumtion... and if the last proven fact is B, then Cold |- (P -> B) ]
 *)**)
+(**
 | CCLOSE_stp of Fm list(*l*) (* It closes the last assumption, retrieving to the previous layer only those which are listed in l (with prefix (P->...), where P is the last assumption). 
 Note: assumptions may have the same formula!
 Maybe contexts should be closed LILO? 
@@ -177,7 +192,10 @@ OKKKKK
 It can retrieve P from the list of assumptions. (list of assumptions and lists of facts; antecedents and consequents)
 It can add (P->...) to every consequent. But usually we need only one, the last one.
 *)
+**)
+| CDed_stp
 (*START FROM HERE*)
+| CTop_stp (* T *)
 | CA0_stp of Variable (*: \exists x: T *)
 (*
 | CA1_stp of Fm(*A*) * Fm(*B*) (*: (A \to (B\to A)) *)
@@ -200,19 +218,42 @@ It can add (P->...) to every consequent. But usually we need only one, the last 
 | CImplE_stp of Prf * Prf (*MP*)
 | CImplI_stp of Fm(*A*) * Fm(*B*)  (* may cause error, like "no A in ctx" *)
 *)
-| Cexfalso_stp  of Fm(*A*) (* Bot |- A *)
+| CExfalso_stp  of Fm(*A*) (* Bot |- A *)
 | CNegE_stp of Fm(*A*) (* (\neg A), A |- Bot *)
 | CNegI_stp of Fm(*A*) (* (A -> Bot) |- \neg A*)
 (*old: A |- Bot ==> |- \neg A*)
 
 | CForaI_stp of Variable * Fm
-(*??? (no x free in C),  A ==> \forall x : A *)
+(*??? (no x free in C),  A ==> \forall x : A 
+настоящая проблема в том, что все формулы контекста окажутся отправлены на пропозициональную проверку
+А что если пытаться чекать все, а отправлять только те, которые не чекаются?
+Тогда результат зависит от версии пруфассистанта.
+и/или от подключённых оракулов.
+М.б. не надо все факты чекать, а только ассампшены?
+Не, в случае формулы существования чего-то слева, тогда будут наслаиваться новые свойства на ту же переменную.
+Буду тогда исходить из предположения, что метатеоретические формулы редки.
+
+Если предикат(например, "свободна для подстановки", "свободна в" ) не может быть посчитан на формуле, то сохраняются не подзадачи, а вся исходная формула.
+
+Поэтому формульные переменные -- крайне редко используй(только для метатеорем типа Гёделя), а используй в основном множественные.
+Без нужды не вводи и не используй предикатные и формульные переменные.
+Можно ли без них совсем?
+То есть, допустим, если доказывается теорема Гёделя, то пусть в ней определяют, что такое формула и т.д.
+Тогда боковые условия -- вычислимы.
+
+!!!!
+
+Отсутсвие переменных по формулам, функциональным символам убивает ли возможность доказывать что-то про аксиомы?
+Вроде нет, так как основные объекты -- это классы!!!
+(см мой pdf)
+
+*)
 (*problem: assume A:=Bot. Then it is easy to show (no x free in C) by exfalso.
 Then "\forall x : Bot" is proven, but it is okey, since Bot was already there. 
 *)
 (* (no x free in C), (C |- A) ==> C |- \forall x : A *)
 | CForaE_stp of Fm * Term * Variable
-(*(t free for x in A), (\forall x : A) |- A[t/x]  *)
+(*(T#t free for V#x in #A), (\forall x : A) |- A[t/x]  *)
 
 (*old: (t free for x in A), (C |- (\forall x : A) ) ==> C |- A[t/x]  *)
 (*"(#(\forall x : [A]) in C) )" is a case of "C |-(\forall x : [A])"*)
@@ -221,8 +262,8 @@ Then "\forall x : Bot" is proven, but it is okey, since Bot was already there.
 (*(t free for x in [A]), A[t/x] |- (\exists x : [A]) *)
 (*old:() |- (t free for x in [A]), C |- A[t/x] ==> (C |- (\exists x : [A]) )  *)
 (*old: (t free for x in [A]), C |- A[t/x] ==> (C |- (\exists x : [A]) )  *)
-| CExisE_stp of Variable * Fm
-(* (no x free in C), (\exists x : A), (A -> B)  |-  B *)
+| CExisE_stp of Variable * Fm 
+(* (no x' free in C), (x' free for x in A), (\exists x : A)  |-  A[x'/x] *)
 
 (*old: (no x free in C), (C |- \exists x : A), (C, A |- B)  ==> (C |- B) *)
 
@@ -233,6 +274,125 @@ Then "\forall x : Bot" is proven, but it is okey, since Bot was already there.
 | CExisL_stp of Prf * Fm * Variable * Variable
 *)
 ;
+
+datatype MarkedFm = 
+  Premise of Fm
+| Assumed of Fm
+| Derived of Fm
+| Cheated of Fm
+
+(** Now, let's implement functions which correspond to constructors of the Step type **)
+(*functions for new formula production: *)
+fun Cheat_exe (f:Fm) = Cheated f;
+fun Assume_exe (f:Fm) = Assumed f;
+val Ded_exe = Derived Top; (* here we just need to produce any formula *)
+(* For the rest it should be "Derived ..." *)
+val CTop_exe = Derived Top;
+fun A0_exe (v:Variable) = Derived (Exis v Top);
+fun MP_exe (A:Fm) (B:Fm) = Derived B;
+
+fun CAndE1_exe (A:Fm) (B:Fm) = Derived A;  (* A /\ B |- A *)
+fun CAndE2_exe (A:Fm) (B:Fm) = Derived B;  (* A /\ B |- B *)
+fun CAndI_exe (A:Fm) (B:Fm) = Derived (And A B);  (*A, B |- A /\ B*)
+
+fun COrI1_exe (A:Fm) (B:Fm) = Derived (Or A B); (*A |- A \/ B*)
+fun COrIR_exe (A:Fm) (B:Fm) = Derived (Or A B);  (*B |- A \/ B*)
+fun COrE_exe (A:Fm) (B:Fm) (C:Fm) = Derived C; 
+ (*(A -> C), (B -> C), (A\/B) |- C *)
+fun CExfalso_exe (A:Fm) = Derived A; (* Bot |- A *)
+fun CNegE_exe (A:Fm) = Derived Bot; (* (\neg A), A |- Bot *)
+fun CNegI_exe (A:Fm) = Derived (Neg A); (* (A -> Bot) |- \neg A*)
+fun CForaI_exe (v:Variable) (A:Fm) = Derived (Fora v A);
+(* (no x free in C), (C |- A) ==> C |- \forall x : A *)
+fun CForaE_exe (A:Fm) (t:Term) (v:Variable) = Derived (CFSS (A,[CSubst (v,t)])); 
+(*(t free for x in A), (\forall x : A) |- A[t/x]  *)
+fun CExisI_exe (A:Fm) (t:Term) (v:Variable) = Derived (Exis v A);
+(*(t free for x in [A]), A[t/x] |- (\exists x : [A]) *)
+fun CExisE_exe (v:Variable) (A:Fm) = Derived A; (*TODO*)
+(* (no x free in C), (\exists x : A)  |-  A *)
+
+(*... *)
+
+(*
+For each new assumption, the amount of derived formulas is extended.
+So we need to be able previous formulas.
+But as soon as assumption is closed, it is substituted with just one formula, that was obtained.
+*)
+
+(* So either somehow like this:
+
+datatype ProofState = 
+| Step of ProofStep * ProofState
+
+or just deleting previous steps until meet the assumtion step! (good!)
+*)
+
+
+
+fun unmark (mf:MarkedFm) : Fm =
+case mf of
+  Premise f => f
+| Assumed f => f
+| Derived f => f
+| Cheated f => f
+
+type Story = MarkedFm list
+
+fun execute (s:Step) : MarkedFm =
+  case s of
+    CCheat_stp  f => Cheat_exe f
+  | CAssume_stp f => Assume_exe f
+  | CDed_stp      => Ded_exe
+  | _             => Derived Top
+
+(* delete until you meet assumption *)
+fun delete_until_assumption (c:Story) : Fm * Story =
+case c of
+  [] => raise(exc "bad proof1")
+| he::ta =>
+(case he of
+  Assumed f => (f,ta)
+| _ => (delete_until_assumption ta)
+)
+
+fun rem_n_del (s:Story) : Fm*(Fm*Story) =
+case s of
+  []     => (raise(exc "bad proof2"))
+| he::ta => ((unmark he),delete_until_assumption s)
+
+ 
+fun check(s:Story)(sl:Step list):Story =
+ case sl of
+   [] => s
+ | st::ta =>
+   let 
+     val s'  = ((execute st)::s);
+     val s'' = (case st of
+       CDed_stp =>
+       (case (rem_n_del s) of
+         (res,(asm,newc)) => (Derived (Impl asm res))::newc (*TODO: "cheated" variant *)
+       )       
+       | _ => s')
+   in
+     check s'' ta
+   end
+;
+
+
+fun show x = print_endl (PolyML.makestring x);
+
+fun apply_story_to_thm (premises:Fm list) (steps:Step list) : Story = (check (map (fn x => (Premise x)) premises) steps);
+
+(* TODO:
+show(apply_story_to_thm [] []);
+show(34:int);
+*)
+
+fun check_thm (premises:Fm list) (conclusion:Fm) (steps:Step list) : bool =
+  conclusion = (unmark (hd (apply_story_to_thm premises steps)))
+;
+
+print_endl (PolyML.makestring (check_thm [] Top [CTop_stp]));
 
 
 (* older variant for "LCF-style"
@@ -274,236 +434,9 @@ and Prf =
 (*
 fun infere : Prf -> Thm := .
 *)
-fun main () = 
-  ();
-  
-(*********************************************************************
-
-(** Substitution of symbols **)
-(* Non-logical symbol are of two kinds:
-1) substitutable ("free from signature"): f, g, h, ... , P1, P2, P3, ...
-2) non-substitutable ("bound by signature"): +, *, =, \in,\mathbb{P}, \bigcup, ...
-(all with fixed precise meaning)
-
-List of non-substitutable symbols is stored in memory.
-*)
-
-(** DEFINITIONS BEGIN **)
-(*
-Type Thm already has all derivable statements, but it requires the checking functions to receive Thm and to return Thm.
-This is strange, and potentially duplicates something.
-
-Also it contains options which is just nasty to deal with.
-
-The other point of different variants of definitions is to have a storage.
-
-As usual, one theorem can have several proofs.
-
-It is strange, that here also different theorems can have identical proofs. (Polymorphism is good, but not everywhere.)
-
-*)
-
-(** DEFINITIONS END **)
-
-type Name = string
-type Premises = Fm list
-type Conclusion = Fm
-type Statement = Premises * Conclusion
-
-type Facts = Fm list
-(* substitution of variable with term *)
-type Subst = (string * Term) list
-(**
-При использовании теоремы, подставляются
-1) свободные переменные
-2) ????функциональные символы, если они не фиксированы теорией
-3) 
-**)
-
-type FactSubst = Fm * Subst
-
-datatype Step =
-  ByAssumption of Fm
-| ByTheorem of Name * (FactSubst list)
-;
-
-datatype Theorem =
-  theorem of Name * Premises * Conclusion * (Step list)  
-;
-type Theory = Theorem list;
-
-type Theory = {theorems:Theorem list}
 
 
-type state = {facts:Fm list, goal:Fm};
-
-
-val theory : Theory ref = ref {theorems = []};
-
-
-(** current: **)
-
-val facts : Fm list ref = ref [];
-
-val theorems : Theorem list ref = ref [];
-
-
-(* Concentrate: *)
-(*1) on theorem. Flushes current facts.*)
-fun concentrate_on (statement:Statement) = (facts := [])
-
-(*2) on theory. Flushes current theorems and current facts.*)
-
-
-fun main() = (
-  print "hi"
-);
-
-
-(*type Theorem = {name:string, premises:Fm list, conclusion: Fm, steps: Step list}
-;*)
-
-(*
-val :
-
-datatype Proof = WW
-and Theorem = EE
-;
-*)
-
-
-(* state of the theorem (proving) *)
-
-(*
-type Ctx  = Fm list (* Context *)
-type Stmt = Ctx * Fm (* Statement *)
-*)
-(*structure State = struct end;*)
-(* state of the theory (filling)*)
-
-
-fun Fm_in (x:Fm) (l:Fm list) : bool =
-  case l of
-    [] => false
-  | he::ta => if (Fm_eq he x) then true else (Fm_in x ta)
-;
-
-(*datatype Proof =*)
-
-
-(*
-type WW = <|
-a:string;
-|>;
-*)
-(*datatype Theorem =*)
-(*print "qwertyuiop";*)
-
-
-(**
-(*** DERIVATION ***)
-
-type Goal = Stmt
-
-val ctx_map = List.map (*Vector.map*)
-
-datatype Thm =
-(*  AXIOM of Fm *)
-(*  CCHEATED
-|*) CPROVED of Stmt * Prf (*Ctx * Fm*)
-and Prf =
-  Ccheat_prf
-| CA0_prf of Ctx
-| CA1_prf of Ctx * Fm * Fm
-| CA2_prf of Ctx * Fm * Fm * Fm
-
-| CMP_prf of Prf * Prf
-| CIdent_prf of Fm
-| CCut_prf of Prf * Prf
-
-| CAnd1L_prf of Prf * Fm
-| CAnd2L_prf of Prf * Fm
-| CAndR_prf of Prf * Prf
-
-| COr1R_prf of Prf * Fm
-| COr2R_prf of Prf * Fm
-| COrL_prf of Prf * Prf
-
-| CImplL_prf of Prf * Prf
-| CImplR_prf of Prf
-
-| CNegL_prf of Prf * Fm
-| CNegR_prf of Prf
-
-| CForaL_prf of Prf * Fm * Term * Variable
-| CExisR_prf of Prf * Fm * Term * Variable
-| CForaR_prf of Prf * Fm * Variable * Variable
-| CExisL_prf of Prf * Fm * Variable * Variable
-(*
-| CWSelect_prf of Prf * Fm
-| CDouble_prf of Prf
-| CReduct_prf of Prf
-*)
-;
-val cheat_prf = Ccheat_prf;
-
-fun ERROR s = (raise (excErr s));
-
-(* getter *)
-fun proof (t:Thm): Prf =
-  case t of
-    CPROVED (S, P) => P
-(*  | _ => raise (excErr "proof: No Proof!") *)
-
-fun A0_prf l = CA0_prf l;
-fun A1_prf l a b = CA1_prf (l,a,b);
-fun A2_prf l a b c = CA2_prf (l,a,b,c);
-fun MP_prf a b = CMP_prf (a,b);
-fun Ident_prf f = CIdent_prf f;
-fun Cut_prf p1 p2 = CCut_prf (p1, p2);
-fun ImplL_prf p1 p2 = CImplL_prf (p1, p2);
-fun ImplR_prf p = CImplR_prf p;
-
-fun And1L_prf p f = CAnd1L_prf (p,f);
-fun And2L_prf p f = CAnd2L_prf (p,f);
-fun AndR_prf p1 p2 = CAndR_prf (p1,p2);
-
-fun Or1R_prf p f = COr1R_prf (p,f);
-fun Or2R_prf p f = COr2R_prf (p,f);
-fun OrL_prf p1 p2 = COrL_prf (p1,p2);
-
-fun NegR_prf p = CNegR_prf p; (*Delta = Bot*)
-fun NegL_prf p f = CNegL_prf (p,f); (*Delta = (Any Fm)*)
-
-fun ForaL_prf p A t x = CForaL_prf (p,A,t,x);
-fun ExisR_prf p A t x = CExisR_prf (p,A,t,x);
-fun ForaR_prf p A y x = CForaR_prf (p,A,y,x);
-fun ExisL_prf p A y x = CExisL_prf (p,A,y,x);
-
-(*
-fun WSelect_prf p f = CWSelect_prf (p,f);
-fun Double_prf p = CDouble_prf p;
-fun Reduct_prf p = CReduct_prf p;
-*)
-
-(*
-Write a proof
-*)
-(** Tactics **)
-(* https://github.com/HOL-Theorem-Prover/HOL/blob/develop/src/1/Abbrev.sml *)
-type Goal         = Stmt (*Fm list * Fm*)
-type Validation   = Thm list -> Thm
-type Tactic       = Goal -> Goal list * Validation
-
-(**** EXTENSION BY DEFINITIONS ****)
-(** definitions of terms **)
-(*
-fun define_term (t:NewTerm) (u:Term) =
-PROVED (Fora x (In x t <--> In x u))
-*)
-(** definitions of formulas **)
-
-(**** PRETTY PRINTERS ****)
+(**** PRETTY PRINTERS START ****)
 (*
 https://stackoverflow.com/questions/5947742/how-to-change-the-output-color-of-echo-in-linux
 https://askubuntu.com/questions/1190003/convert-string-to-utf-8-with-terminal-only
@@ -560,11 +493,6 @@ val C = name "C"
 val D = name "D"
 val P = name "P"
 val R = name "R"
-
-val AA : Fm = (RF A [])
-val BB : Fm = (RF B [])
-val CC : Fm = (RF C [])
-val DD : Fm = (RF D [])
 
 val tP : Term = CV P
 
@@ -739,16 +667,19 @@ and (*; (Term_to_Variable t)=(SOME v)*)
     CIn (t1,t2) => (Term_uppb t1)^sIn^(Term_uppb t2)
   | CEq (t1,t2) => (Term_uppb t1)^"="^(Term_uppb t2)
   | CBot => sBot
+  | CTop => sTop  
   | CNeg f => ""^sNeg^""^(Fm_uppb_hlp f true)^""
   | CImpl (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sImpl^(Fm_uppb_hlp f2 true)) flag
   | CAnd (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sAnd^(Fm_uppb_hlp f2 true)) flag
   | COr (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sOr^(Fm_uppb_hlp f2 true)) flag
   | CFora (v, f) => sFora^""^(Term_upp [v] (CV v))^":"^(Fm_upp_hlp (v::bound) f true)
   | CExis (v, f) => sExis^""^(Term_upp [v] (CV v))^":"^(Fm_upp_hlp (v::bound) f true)
-  | CPS (v, l) => (FmVariable_toString v)^
+(*  | CPS (v, l) => (FmVariable_toString v)^
   (case l of [] => "" | _ => paren (String.concatWith "," (map Restr_uppb l)))
+*)
   (*| CAF v => (FmVariable_toString v)*)
-  | CRF (v, l) =>(FmVariable_toString v)^(String.concat (map Restr_uppb l))
+(*  | CRF (v, l) =>(FmVariable_toString v)^(String.concat (map Restr_uppb l))
+*)
 (*
   | CExists t => paren(Term_uppb t)^sExists
   | CUnique t => paren(Term_uppb t)^sUnique
@@ -758,19 +689,23 @@ and
  Fm_upp (bound:Variable list) (x:Fm) = Fm_upp_hlp bound (x:Fm) false
 ;
 
+val ctx_map = List.map (*Vector.map*)
+
 fun Stmt_upp (A:Stmt) : string =
   case A of
     (C,F) => (String.concatWith ";" (ctx_map (Fm_upp []) C) ) ^ sDerives ^ (Fm_upp [] F)
 
+(*
 fun Thm_upp (A:Thm) : string =
   case A of
     CPROVED (S,_) => Stmt_upp S
+*)
 
 (** standard pretty printer **)
 
 val Term_pp = ref (Term_upp []);
 val   Fm_pp = ref (Fm_upp []);
-val  Thm_pp = ref  Thm_upp;
+(*val  Thm_pp = ref  Thm_upp;*)
 val Stmt_pp = ref Stmt_upp;
 
 fun use_color () =
@@ -781,9 +716,9 @@ fun use_color () =
   ();
 
 use_color ();
-
+(*
 fun PROVED C F p = CPROVED ((C, F),p)
-
+*)
 (* show term *)
 fun Term_show (f:Term) = print_endl (!Term_pp f)
 (* show formula *)
@@ -792,7 +727,9 @@ fun Fm_show (f:Fm) = print_endl (!Fm_pp f)
 fun Stmt_show (st:Stmt) = print_endl (!Stmt_pp st);
 val Goal_show = Stmt_show;
 (* show theorem *)
+(*
 fun Thm_show (te:Thm) = print_endl (!Thm_pp te)
+*)
 
 (** Definitions with tags for common functions **)
 val tag_Variable : Variable Universal.tag = Universal.tag ();
@@ -835,6 +772,237 @@ fun show (f:'a->Universal.universal) (t:'a) : unit option =
   proce (Term_show o CV,Term_show,Fm_show) f t
 ;
 
+(**** PRETTY PRINTERS END ****)
+
+
+Fm_show CBot;
+
+fun main () = 
+  ();
+  
+(*********************************************************************
+
+(** Substitution of symbols **)
+(* Non-logical symbol are of two kinds:
+1) substitutable ("free from signature"): f, g, h, ... , P1, P2, P3, ...
+2) non-substitutable ("bound by signature"): +, *, =, \in,\mathbb{P}, \bigcup, ...
+(all with fixed precise meaning)
+
+List of non-substitutable symbols is stored in memory.
+*)
+
+(** DEFINITIONS BEGIN **)
+(*
+Type Thm already has all derivable statements, but it requires the checking functions to receive Thm and to return Thm.
+This is strange, and potentially duplicates something.
+
+Also it contains options which is just nasty to deal with.
+
+The other point of different variants of definitions is to have a storage.
+
+As usual, one theorem can have several proofs.
+
+It is strange, that here also different theorems can have identical proofs. (Polymorphism is good, but not everywhere.)
+
+*)
+
+(** DEFINITIONS END **)
+
+type Name = string
+type Premises = Fm list
+type Conclusion = Fm
+type Statement = Premises * Conclusion
+
+type Facts = Fm list
+(* substitution of variable with term *)
+type Subst = (string * Term) list
+(**
+При использовании теоремы, подставляются
+1) свободные переменные
+2) ????функциональные символы, если они не фиксированы теорией
+3) 
+**)
+
+type FactSubst = Fm * Subst
+
+datatype Step =
+  ByAssumption of Fm
+| ByTheorem of Name * (FactSubst list)
+;
+
+datatype Theorem =
+  theorem of Name * Premises * Conclusion * (Step list)  
+;
+type Theory = Theorem list;
+
+type Theory = {theorems:Theorem list}
+
+
+type state = {facts:Fm list, goal:Fm};
+
+
+val theory : Theory ref = ref {theorems = []};
+
+
+(** current: **)
+
+val facts : Fm list ref = ref [];
+
+val theorems : Theorem list ref = ref [];
+
+
+(* Concentrate: *)
+(*1) on theorem. Flushes current facts.*)
+fun concentrate_on (statement:Statement) = (facts := [])
+
+(*2) on theory. Flushes current theorems and current facts.*)
+
+
+fun main() = (
+  print "hi"
+);
+
+
+(*type Theorem = {name:string, premises:Fm list, conclusion: Fm, steps: Step list}
+;*)
+
+(*
+val :
+
+datatype Proof = WW
+and Theorem = EE
+;
+*)
+
+
+(* state of the theorem (proving) *)
+
+(*
+type Ctx  = Fm list (* Context *)
+type Stmt = Ctx * Fm (* Statement *)
+*)
+(*structure State = struct end;*)
+(* state of the theory (filling)*)
+
+
+fun Fm_in (x:Fm) (l:Fm list) : bool =
+  case l of
+    [] => false
+  | he::ta => if (Fm_eq he x) then true else (Fm_in x ta)
+;
+
+(*datatype Proof =*)
+
+
+(*
+type WW = <|
+a:string;
+|>;
+*)
+(*datatype Theorem =*)
+(*print "qwertyuiop";*)
+
+
+(**
+(*** DERIVATION ***)
+
+type Goal = Stmt
+
+datatype Thm =
+(*  AXIOM of Fm *)
+(*  CCHEATED
+|*) CPROVED of Stmt * Prf (*Ctx * Fm*)
+and Prf =
+  Ccheat_prf
+| CA0_prf of Ctx
+| CA1_prf of Ctx * Fm * Fm
+| CA2_prf of Ctx * Fm * Fm * Fm
+
+| CMP_prf of Prf * Prf
+| CIdent_prf of Fm
+| CCut_prf of Prf * Prf
+
+| CAnd1L_prf of Prf * Fm
+| CAnd2L_prf of Prf * Fm
+| CAndR_prf of Prf * Prf
+
+| COr1R_prf of Prf * Fm
+| COr2R_prf of Prf * Fm
+| COrL_prf of Prf * Prf
+
+| CImplL_prf of Prf * Prf
+| CImplR_prf of Prf
+
+| CNegL_prf of Prf * Fm
+| CNegR_prf of Prf
+
+| CForaL_prf of Prf * Fm * Term * Variable
+| CExisR_prf of Prf * Fm * Term * Variable
+| CForaR_prf of Prf * Fm * Variable * Variable
+| CExisL_prf of Prf * Fm * Variable * Variable
+(*
+| CWSelect_prf of Prf * Fm
+| CDouble_prf of Prf
+| CReduct_prf of Prf
+*)
+;
+val cheat_prf = Ccheat_prf;
+
+fun ERROR s = (raise (excErr s));
+
+(* getter *)
+fun proof (t:Thm): Prf =
+  case t of
+    CPROVED (S, P) => P
+(*  | _ => raise (excErr "proof: No Proof!") *)
+
+fun A0_prf l = CA0_prf l;
+fun A1_prf l a b = CA1_prf (l,a,b);
+fun A2_prf l a b c = CA2_prf (l,a,b,c);
+fun MP_prf a b = CMP_prf (a,b);
+fun Ident_prf f = CIdent_prf f;
+fun Cut_prf p1 p2 = CCut_prf (p1, p2);
+fun ImplL_prf p1 p2 = CImplL_prf (p1, p2);
+fun ImplR_prf p = CImplR_prf p;
+
+fun And1L_prf p f = CAnd1L_prf (p,f);
+fun And2L_prf p f = CAnd2L_prf (p,f);
+fun AndR_prf p1 p2 = CAndR_prf (p1,p2);
+
+fun Or1R_prf p f = COr1R_prf (p,f);
+fun Or2R_prf p f = COr2R_prf (p,f);
+fun OrL_prf p1 p2 = COrL_prf (p1,p2);
+
+fun NegR_prf p = CNegR_prf p; (*Delta = Bot*)
+fun NegL_prf p f = CNegL_prf (p,f); (*Delta = (Any Fm)*)
+
+fun ForaL_prf p A t x = CForaL_prf (p,A,t,x);
+fun ExisR_prf p A t x = CExisR_prf (p,A,t,x);
+fun ForaR_prf p A y x = CForaR_prf (p,A,y,x);
+fun ExisL_prf p A y x = CExisL_prf (p,A,y,x);
+
+(*
+fun WSelect_prf p f = CWSelect_prf (p,f);
+fun Double_prf p = CDouble_prf p;
+fun Reduct_prf p = CReduct_prf p;
+*)
+
+(*
+Write a proof
+*)
+(** Tactics **)
+(* https://github.com/HOL-Theorem-Prover/HOL/blob/develop/src/1/Abbrev.sml *)
+type Goal         = Stmt (*Fm list * Fm*)
+type Validation   = Thm list -> Thm
+type Tactic       = Goal -> Goal list * Validation
+
+(**** EXTENSION BY DEFINITIONS ****)
+(** definitions of terms **)
+(*
+fun define_term (t:NewTerm) (u:Term) =
+PROVED (Fora x (In x t <--> In x u))
+*)
+(** definitions of formulas **)
 
 (**** Parafernalia ****)
 val conj_list : bool list -> bool =

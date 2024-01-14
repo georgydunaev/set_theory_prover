@@ -121,9 +121,11 @@ Fm =
 | COr    of (Fm * Fm)
 | CFora  of (Variable * Fm)
 | CExis  of (Variable * Fm)
+(*
 | CPS    of (Variable * (Restr list)) (*Predicate Symbols for
  formulas with fixed finite amount of variables*)
 | CRF of Variable * (Restr list) (* restricted by substitutions formulas *)
+*)
 (*
 | CExists of Term
 | CUnique of Term
@@ -133,8 +135,6 @@ Fm =
 fun FS v li = CFS (v, li);
 fun var (sna:string) : Term = FS (name sna) [];
 
-fun PS v li = CPS (v, li);
-fun RF v l = CRF (v,l)
 (* TEMPORARY DEFS BEGIN *)
 (* fun Eps v f = CEps (v,f) *)
 fun Class v f = CClass (v,f)
@@ -167,128 +167,15 @@ fun Fora  v f = CFora  (v, f)
 fun Exis  v f = CExis  (v, f)
 fun Class v f = CClass (v, f)
 
-(** Substitution of symbols **)
-(* Non-logical symbol are of two kinds:
-1) substitutable ("free from signature"): f, g, h, ... , P1, P2, P3, ...
-2) non-substitutable ("bound by signature"): +, *, =, \in,\mathbb{P}, \bigcup, ...
-(all with fixed precise meaning)
-
-List of non-substitutable symbols is stored in memory.
-*)
-
-(** DEFINITIONS BEGIN **)
-(*
-Type Thm already has all derivable statements, but it requires the checking functions to receive Thm and to return Thm.
-This is strange, and potentially duplicates something.
-
-Also it contains options which is just nasty to deal with.
-
-The other point of different variants of definitions is to have a storage.
-
-As usual, one theorem can have several proofs.
-
-It is strange, that here also different theorems can have identical proofs. (Polymorphism is good, but not everywhere.)
-
-*)
-
-(** DEFINITIONS END **)
-type Name = string
-type Premises = Fm list
-type Conclusion = Fm
-type Statement = Premises * Conclusion
-
-type Facts = Fm list
-(* substitution of variable with term *)
-type Subst = (string * Term) list
-(**
-При использовании теоремы, подставляются
-1) свободные переменные
-2) ????функциональные символы, если они не фиксированы теорией
-3) 
-**)
-
-type FactSubst = Fm * Subst
-
-datatype Step =
-  ByAssumption of Fm
-| ByTheorem of Name * (FactSubst list)
-;
-
-datatype Theorem =
-  theorem of Name * Premises * Conclusion * (Step list)  
-;
-type Theory = Theorem list;
-
-type Theory = {theorems:Theorem list}
-
-
-type state = {facts:Fm list, goal:Fm};
-
-
-val theory : Theory ref = ref {theorems = []};
-
-
-(** current: **)
-
-val facts : Fm list ref = ref [];
-
-val theorems : Theorem list ref = ref [];
-
-
-(* Concentrate: *)
-(*1) on theorem. Flushes current facts.*)
-fun concentrate_on (statement:Statement) = (facts := [])
-
-(*2) on theory. Flushes current theorems and current facts.*)
-
-
-fun main() = (
-  print "hi"
-);
-
-
-(*type Theorem = {name:string, premises:Fm list, conclusion: Fm, steps: Step list}
-;*)
-
-(*
-val :
-
-datatype Proof = WW
-and Theorem = EE
-;
-*)
-
-
-(* state of the theorem (proving) *)
-
-(*
+(*** DERIVATION ***)
 type Ctx  = Fm list (* Context *)
 type Stmt = Ctx * Fm (* Statement *)
-*)
-(*structure State = struct end;*)
-(* state of the theory (filling)*)
-
 
 fun Fm_in (x:Fm) (l:Fm list) : bool =
   case l of
     [] => false
   | he::ta => if (Fm_eq he x) then true else (Fm_in x ta)
 ;
-
-(*datatype Proof =*)
-
-
-(*
-type WW = <|
-a:string;
-|>;
-*)
-(*datatype Theorem =*)
-(*print "qwertyuiop";*)
-
-
-(**
-(*** DERIVATION ***)
 
 type Goal = Stmt
 
@@ -448,10 +335,6 @@ val D = name "D"
 val P = name "P"
 val R = name "R"
 
-val AA : Fm = (RF A [])
-val BB : Fm = (RF B [])
-val CC : Fm = (RF C [])
-val DD : Fm = (RF D [])
 
 val tP : Term = CV P
 
@@ -632,10 +515,12 @@ and (*; (Term_to_Variable t)=(SOME v)*)
   | COr (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sOr^(Fm_uppb_hlp f2 true)) flag
   | CFora (v, f) => sFora^""^(Term_upp [v] (CV v))^":"^(Fm_upp_hlp (v::bound) f true)
   | CExis (v, f) => sExis^""^(Term_upp [v] (CV v))^":"^(Fm_upp_hlp (v::bound) f true)
+(*DON'T!
   | CPS (v, l) => (FmVariable_toString v)^
   (case l of [] => "" | _ => paren (String.concatWith "," (map Restr_uppb l)))
   (*| CAF v => (FmVariable_toString v)*)
   | CRF (v, l) =>(FmVariable_toString v)^(String.concat (map Restr_uppb l))
+*)
 (*
   | CExists t => paren(Term_uppb t)^sExists
   | CUnique t => paren(Term_uppb t)^sUnique
@@ -769,8 +654,10 @@ and Fm_isFree (x:Variable)(A:Fm): bool =
   | COr (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | CFora (v, f) => (not (Variable_eq x v)) andalso (Fm_isFree x f)
   | CExis (v, f) => (not (Variable_eq x v)) andalso (Fm_isFree x f)
+(*DON'T!  
   | CPS (v, l) => disj_list (map ((Term_isFree x) o Restr_toTerm) l)
   | CRF (v,l) => RL_isFree x l
+*)
 (*
   | CExists t => (Term_isFree x t)
   | CUnique t => (Term_isFree x t)
@@ -867,9 +754,11 @@ and
   | COr (f1, f2) => va2 Or acc rl f1 f2
   | CFora (v, f) => va1 (Fora v) (v::acc) rl f
   | CExis (v, f) => va1 (Exis v) (v::acc) rl f
+(*DON'T!
   | CPS (v, l) => (* TODO! *)
       SOME (PS v (map (Restr_simsubst acc rl) l))
   | CRF (v, l) => SOME (CRF (v, l))
+*)
 (*
   | CExists t => SOME (CExists (Term_simsubst acc rl t))
   | CUnique t => SOME (CUnique (Term_simsubst acc rl t))
@@ -934,9 +823,11 @@ fun ImplL (T1:Thm) (T2:Thm) : Thm =
   )))
 ;
 
-(** Implication Right:
-Input: proved statement of form A|-B
-Output: proved statement of form |-(A->B) **)
+(** Implication Right:**)
+(**
+Input: proved statement of form A, C |-B
+Output: proved statement of form C |-(A->B)
+**)
 fun ImplR (T:Thm): Thm =
   case T of
     CPROVED ((l, FT), p) =>
@@ -947,12 +838,24 @@ fun ImplR (T:Thm): Thm =
 
 val Ded = ImplR;
 
-(** Or Right **)
+(** Or Right:**)
+(**
+Ant |- Kon
+---------------
+Ant |- Kon \/ B
+**)
+
 fun Or1R (T:Thm)(B:Fm): Thm =
   case T of
     CPROVED ((Ant, Kon), p) =>
     PROVED Ant (Or Kon B) (Or1R_prf p B)
 ;
+
+(**
+Ant |- Kon
+---------------
+Ant |- A \/ Kon
+**)
 
 fun Or2R (T:Thm)(A:Fm): Thm =
   case T of
@@ -961,6 +864,12 @@ fun Or2R (T:Thm)(A:Fm): Thm =
 ;
 
 (** Or Left **)
+
+(**
+(Ant1, C1 |- Kon) & ((Ant2, C2 |- Kon))
+---------------
+(Ant1 \/ Ant2), C1, C2 |- Kon
+**)
 fun OrL (T1:Thm)(T2:Thm): Thm =
   (case T1 of
     CPROVED ((Ant1, Kon1), p1) =>
@@ -975,9 +884,37 @@ fun OrL (T1:Thm)(T2:Thm): Thm =
   (if not(Fm_eq Kon1 Kon2) then
     ERROR "OrL: Different consequents!"
   else
-    PROVED ((Or h1 h2)::(Ant1 @ Ant2)) Kon1 (OrL_prf p1 p2)
+    PROVED ((Or h1 h2)::(t1 @ t2)) Kon1 (OrL_prf p1 p2)
   )))))
 ;
+
+(*Todo:
+
+(**
+(Ant1, C |- Kon) & ((Ant2, C |- Kon))
+---------------
+(Ant1 \/ Ant2), C1, C2 |- Kon
+**)
+fun OrL (T1:Thm)(T2:Thm): Thm =
+  (case T1 of
+    CPROVED ((Ant1, Kon1), p1) =>
+  (case T2 of
+    CPROVED ((Ant2, Kon2), p2) =>
+  (case Ant1 of
+    [] => ERROR "OrL: There are no assumptions in the Ctx."
+  | h1 :: t1 =>
+  (case Ant2 of
+    [] => ERROR "OrL: There are no assumptions in the Ctx."
+  | h2 :: t2 =>
+  (if not(Fm_eq Kon1 Kon2) and (t1=t2) then
+    ERROR "OrL: Different consequents!"
+  else
+    PROVED ((Or h1 h2)::(t1 @ t2)) Kon1 (OrL_prf p1 p2)
+  )))))
+;
+
+*)
+
 
 (** And Left **)
 fun And1L (T:Thm)(B:Fm): Thm =
@@ -1110,7 +1047,10 @@ fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
     )
 ;
 
-(**** TACTICS TEMPORALLY NOT SUPPORTED:
+(**** TACTICS TEMPORALLY NOT SUPPORTED: (****)
+
+val qwertyuiop : int = 1;
+
 (**********
 (** WSelect **)
 (* works both as a selector & weakening if a formula A is not found in antecedent *)
@@ -2435,5 +2375,4 @@ fun main() = (
   ()
 );
 
-**)
 
