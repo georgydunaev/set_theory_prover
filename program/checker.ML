@@ -9,13 +9,6 @@ https://en.wikipedia.org/wiki/Sequent_calculus
 https://en.wikipedia.org/wiki/Morse%E2%80%93Kelley_set_theory
 In order to prove metamathematical statements, the model of the formal system is needed(e.g. Goedel encoding).
 ***)
-(* Notes:
-
-
-2. smlnj 2019 -- the newest one in /usr/local/sml
-1. consider other languages mentioned in
-https://notes.eatonphil.com/standard-ml-in-2020.html
-*)
 (* PolyML Installation:
 # too old, not 
 sudo apt install polyml
@@ -38,13 +31,12 @@ polyc checker.ML && (./a.out | xargs echo -e)
 
 https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1007974
 *)
-(*ToDo:
+(*
 самое важное:
-оставить только юникод, чтобы быстрее было
+оставить только юникод.
 реализовать определения
 остальное убрать
 подстановки в синтаксис не вводить
-F1 & F2 => \exists
 
 
 1) ( _ /\ _ /\ _ ... _ /\ _ )
@@ -54,20 +46,6 @@ F1 & F2 => \exists
    any formula -- blue
    formula with fixed parameters A(x1, ... , xn)
 5) AXIOM: A→ (B→ A)
-6) !!! Implement equality of Formulas "UP TO POINTERS" ()
-7) ! How to rename substituted definitions?
-   P(x,y,z) ---> P(x, t(a,b,c), z)
-   only if substitution is successful
-   listfv = get_free_vars(Definition)
-   nl = map Term_subst listfv
-   P(nl_0, ... ,nl_k)
-8) Printing:
-   P instead of P(). Done.
-   P(tA/x, y, tB/z) instead of P(tA/x, y/y, tB/z)
-9) ToDo:
-https://de.wikipedia.org/wiki/Systeme_nat%C3%BCrlichen_Schlie%C3%9Fens
-10) "Theorems-as-trees" approach gives more flexibility:
-no constant moving to Ctx and backward
 11) e : Tactic -> Proof
 12) Add all inference rules
 13) Add all corresponding basic tactics
@@ -84,7 +62,6 @@ open TextIO
 (*open TextStreamIO*)
 
 exception WIP
-exception NoProof
 exception excErr of string
 
 (** Error strings **)
@@ -106,9 +83,6 @@ datatype Term =
     just arbitrary constant from the signature
     It may be a choice function.
   *)
-(*
-| CFS of (Variable * (Restr list))
-*)
 | CClass of (Variable * Fm)
 (* It will be defined later via definitions mechanism.
 (*| CEps of (Variable * Fm)*)
@@ -131,22 +105,12 @@ Fm =
 | CFora  of (Variable * Fm)
 | CExis  of (Variable * Fm)
 (*
-| CPS    of (Variable * (Restr list)) (*Predicate Symbols for
- formulas with fixed finite amount of variables*)
-| CRF of Variable * (Restr list) (* restricted by substitutions formulas *)
-*)
-(*
 | CExists of Term
 | CUnique of Term
 *)
 (** Set-theoretic part (at first it is built-in) **)
 | CSub of (Term * Term)
 ;
-
-(*
-fun FS v li = CFS (v, li);
-fun var (sna:string) : Term = FS (name sna) [];
-*)
 
 (* TEMPORARY DEFS BEGIN *)
 (* fun Eps v f = CEps (v,f) *)
@@ -194,7 +158,7 @@ fun Fm_in (x:Fm) (l:Fm list) : bool =
 
 type Goal = Stmt
 
-val ctx_map = List.map (*Vector.map*)
+val ctx_map = List.map
 
 datatype Thm =
 (*  AXIOM of Fm *)
@@ -328,10 +292,6 @@ fun parenf s flag = if flag then paren s else s
 fun Variable_toString (v:Variable) : string =
   case v of
     name s => s
-
-(*fun Variable_toOccurence (v:Variable) : Occurence =
-  case v of
-  var (s,oc) => occ  BAD*)
 
 (** Default names **)
 val va = name "a"
@@ -549,16 +509,7 @@ fun opt_lift (f:'a->'b->bool) (a:'a option) (b:'b option) : bool =
 ;
 
 fun curry f x y = f (x, y);
-(*
-val www = opt_lift (curry (<)) (SOME 0) (SOME 0);
-val _ = print_endl (Bool.toString www)
-*)
-(*
-fun opt_lift (f:'a->'b->bool) (a:'a option) (b:'b option) : bool =
-  case (a,b) of
-    (SOME a, SOME b) => f a b
-  | _ => false
-*)
+
 
 fun List_in (x:Variable) (l : Variable list) : bool =
   case l of
@@ -582,17 +533,6 @@ fun Term_upp (bound:Variable list) (x:Term) : string =
     CV v => SetVarOc_toString bound v
   | Cc   => ("c") (* letter of default color(white) means constant *)
 (*
-  | CFS (v, l) =>
-    (Variable_toString v)^(*(FmVar_toString v)^*)
-    (
-      case l of
-        [] => ""
-      | _  => paren (
-        String.concatWith "," (map (Restr_upp bound) l)
-      )
-    )
-*)
-(*
   | CEps (v,f) => paren(sEps^(Term_upp (CVO (v,CBound)))^":"^(Fm_upp f))
   | CNone => "None"
   | CAny  => "Any"
@@ -608,9 +548,7 @@ and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
   if opt_lift Variable_eq (Term_to_Variable t) (SOME v) then ts else ts^"/"^vs
   end
   end
-and (*; (Term_to_Variable t)=(SOME v)*)
-(*todo: распечатка доказательства *)
-(*fun*)
+and
  Fm_upp_hlp (bound:Variable list) (x:Fm) (flag:bool) : string =
   let 
     val Term_uppb = Term_upp bound;
@@ -628,12 +566,6 @@ and (*; (Term_to_Variable t)=(SOME v)*)
   | COr (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sOr^(Fm_uppb_hlp f2 true)) flag
   | CFora (v, f) => sFora^""^(Term_upp [v] (CV v))^":"^(Fm_upp_hlp (v::bound) f true)
   | CExis (v, f) => sExis^""^(Term_upp [v] (CV v))^":"^(Fm_upp_hlp (v::bound) f true)
-(*DON'T!
-  | CPS (v, l) => (FmVariable_toString v)^
-  (case l of [] => "" | _ => paren (String.concatWith "," (map Restr_uppb l)))
-  (*| CAF v => (FmVariable_toString v)*)
-  | CRF (v, l) =>(FmVariable_toString v)^(String.concat (map Restr_uppb l))
-*)
 (*
   | CExists t => paren(Term_uppb t)^sExists
   | CUnique t => paren(Term_uppb t)^sUnique
@@ -735,10 +667,6 @@ fun Term_isFree (x:Variable)(t:Term):bool =
   case t of
     CV v => (Variable_eq x v)
   | Cc => false
-(*
-  | CFS (v, l) =>
-(disj_list (map ((Term_isFree x) o Restr_toTerm) l))
-*)
 (*  | CEps (v, f) => if Variable_eq x v then false else (Fm_isFree x f) *)
   | CClass (v, f) => if Variable_eq x v then false else (Fm_isFree x f)
 (*
@@ -771,10 +699,6 @@ and Fm_isFree (x:Variable)(A:Fm): bool =
   | COr (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | CFora (v, f) => (not (Variable_eq x v)) andalso (Fm_isFree x f)
   | CExis (v, f) => (not (Variable_eq x v)) andalso (Fm_isFree x f)
-(*DON'T!  
-  | CPS (v, l) => disj_list (map ((Term_isFree x) o Restr_toTerm) l)
-  | CRF (v,l) => RL_isFree x l
-*)
 (*
   | CExists t => (Term_isFree x t)
   | CUnique t => (Term_isFree x t)
@@ -803,10 +727,6 @@ fun Term_acc_check (acc : Variable list) (t : Term) : bool =
   case t of
     CV v => (List_in v acc)
   | Cc => false
-(*
-  | CFS (v, l) =>
-    (disj_list (map ((Term_acc_check acc) o Restr_toTerm) l))
-*)
   | CClass (v, f) => false (* todo *)
 (*
   | CEps (v, f) => false (* todo: "Fm_acc_check filter acc"*)
@@ -845,10 +765,6 @@ and
     CV v =>
         (Variable_simsubst acc rl v [])
   | Cc => Cc
-(*
-  | CFS (v', l') =>
-      (FS v' (map (Restr_simsubst acc rl) l'))
-*)
   | CClass (vv,ff) =>
         (Class vv (valOf (Fm_simsubst_hlp acc rl ff)))
 (*  | CEps (vv,ff) =>
@@ -879,11 +795,6 @@ and
   | COr (f1, f2) => va2 Or acc rl f1 f2
   | CFora (v, f) => va1 (Fora v) (v::acc) rl f
   | CExis (v, f) => va1 (Exis v) (v::acc) rl f
-(*DON'T!
-  | CPS (v, l) => (* TODO! *)
-      SOME (PS v (map (Restr_simsubst acc rl) l))
-  | CRF (v, l) => SOME (CRF (v, l))
-*)
 (*
   | CExists t => SOME (CExists (Term_simsubst acc rl t))
   | CUnique t => SOME (CUnique (Term_simsubst acc rl t))
@@ -902,18 +813,6 @@ Here Sequent calculus system LK restricted to
 the consequents of length 1 is used.
 https://en.wikipedia.org/wiki/Sequent_calculus
 **)
-
-fun replaceOne (A:Fm)(B:Fm)(c:Ctx) : Ctx option =
-  case c of
-    [] => NONE
-  | F::t =>
-    (
-      if (Fm_eq A F) then
-        SOME (B::t)
-      else
-        (Option.map (fn l => F::l) (replaceOne A B t))
-    )
-;
 
 (* variant1 *)
 fun Ctx_eq (c1:Ctx) (c2:Ctx) : bool = (c1=c2)
@@ -947,21 +846,6 @@ fun Cut (T1:Thm) (T2:Thm) : Thm =
 ;
 
 (** Implication Left **)
-(* OLD
-(* T1:(C1|-A) & T2:(B,C2|-D) ==> (ImplL T1 T2):(A-->B,C1,C2|-D)  *)
-fun ImplL (T1:Thm) (T2:Thm) : Thm =
-  (case T1 of
-    CPROVED ((C1, A), p1) =>
-  (case T2 of
-    CPROVED ((l2, C), p2) =>
-  (case l2 of
-    [] => ERROR "ImplL: There are no assumptions in the Ctx of T2."
-  | B :: C2 =>
-    PROVED ((Impl A B)::(C1 @ C2)) C (ImplL_prf p1 p2)
-  )))
-;
-*)
-
 (**
 (l |- A) & (B, l |- C)
 ----------------------
@@ -1023,32 +907,6 @@ fun Or2R (T:Thm)(A:Fm): Thm =
 ;
 
 (** Or Left **)
-
-(** OLD one, more general, but creates too many contexts
-(**
-(Ant1, C1 |- Kon) & ((Ant2, C2 |- Kon))
----------------
-((Ant1 \/ Ant2), C1, C2 |- Kon)
-**)
-fun OrL (T1:Thm)(T2:Thm): Thm =
-  (case T1 of
-    CPROVED ((Ant1, Kon1), p1) =>
-  (case T2 of
-    CPROVED ((Ant2, Kon2), p2) =>
-  (case Ant1 of
-    [] => ERROR "OrL: There are no assumptions in the Ctx."
-  | h1 :: t1 =>
-  (case Ant2 of
-    [] => ERROR "OrL: There are no assumptions in the Ctx."
-  | h2 :: t2 =>
-  (if not(Fm_eq Kon1 Kon2) then
-    ERROR "OrL: Different consequents!"
-  else
-    PROVED ((Or h1 h2)::(t1 @ t2)) Kon1 (OrL_prf p1 p2)
-  )))))
-;
-**)
-
 (**
 (A, l |- C) & (B, l |- C)
 -------------------------------
@@ -1157,29 +1015,6 @@ fun NegR (T:Thm): Thm =
 
 (* todo: make these 4 rules process the boundness ??*)
 (** Forall Left **)
-(* OLD:
-(**
-??(A[t/x], t |- f)
---------------
-??((Forall x A), t|- f)
-**)
-(* also error: ForaL using replaceFirst doesn't give an error if there is no
-such quantified formula in the context. replaceFirst needs an option monad. *)
-fun ForaL (*i:int*) (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
-  case d of
-    CPROVED ((l,f),p) =>
-    (case Fm_subst t x A of
-      NONE => ERROR eTermSubst
-    | SOME Atx =>
-      (
-        case (replaceOne Atx (Fora x A) l) of
-          NONE => ERROR ("ForaL: " ^ eFmNotFound)
-        | SOME res =>
-          (PROVED res f (ForaL_prf p A t x))
-      )
-    )
-;
-*)
 (**
 (A[t/x], l |- B)
 -------------------- [(t is free for x in A)]
@@ -1203,20 +1038,7 @@ fun ForaL (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
 ;
 
 (** Exists Right **)
-(*OLD
-(*
-todo: fix "if-then"
-*)
-fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
-    case d of
-      CPROVED ((l,f),p) => (
-      case Fm_subst t x A of
-        NONE => ERROR ("ExisR: " ^ eTermSubst)
-      | SOME Atx =>
-        (PROVED l (if (Fm_eq f Atx) then (Exis x A) else f) (ExisR_prf p A t x))
-    )
-;
-*)
+
 (**
 (l |- A[t/x])
 ------------------- [(t free for x in A)]
@@ -1242,25 +1064,6 @@ fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
 ------------------- [(y is free for x in A) & (y is not free in (Fora x A),l)]
 (l |- (Fora x A))
 **)
-
-(*old:
-fun ForaR (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
-  case d of
-    CPROVED ((l,f),p) =>
-  let val rhs = (Fora x A) in
-  (if (Fm_isFree y rhs) orelse (disj_list (map (Fm_isFree y) l)) then
-    ERROR ("ForaR: " ^ "a free variable chosen.")
-  else
-    (case Fm_subst (CV y) x A of  (* по сути проверка, что все вхождения х свободны от y *)
-      NONE => ERROR ("ForaR: " ^ eTermSubst) (*eVarSubst*)
-    | SOME Atx =>
-      (PROVED l (if (Fm_eq f Atx) then rhs else f) (ForaR_prf p A y x))
-      (*(PROVED l (if (Fm_eq f Atx) then rhs else f) (ForaR_prf p A y x))*)
-    ) (* if .. then .. else is dangerous! *)
-  )
-  end
-;
-*)
 fun ForaR (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
   case d of
     CPROVED ((l,Ayx),p) =>
@@ -1282,31 +1085,7 @@ fun ForaR (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
 ;
 
 (** Exists Left **)
-(* old
-fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
-    case d of
-      CPROVED ((l,f),p) => (
-      case Fm_subst (CV y) x A of
-        NONE => ERROR ("ExisL: " ^ eTermSubst) (*eVarSubst*)
-      | SOME Atx => (
-        (*let val newctx = (replaceFirst Atx (Exis x A) l) in*)
-        case (replaceOne Atx (Exis x A) l) of
-          NONE => ERROR ("ExisL: " ^ eFmNotFound)
-        | SOME newctx => (
-          if
-            (Fm_isFree y (Exis x A))
-              orelse
-            (disj_list (map (Fm_isFree y) newctx))
-          then
-            ERROR ("ExisL: " ^ "a free variable chosen.")
-          else
-            PROVED newctx f (ExisL_prf p A y x)
-        )
-        (*end*)
-      )
-    )
-;
-*)
+
 (**
 (A[y/x], l |- B)
 -------------------- [(y is free for x in A) & (y is not free neither in B,(Exis x A),l)]
@@ -1334,11 +1113,6 @@ fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
     )
     )
 ;
-
-
-(**** TACTICS TEMPORALLY NOT SUPPORTED: ****)
-
-val qwertyuiop : int = 1;
 
 (**********
 (** WSelect **)
@@ -1436,14 +1210,6 @@ fun Reduct_tac (g:Goal) : (Goal list) * Validation = (
 );
 
 *********)
-
-(*
-fun B1(l:Ctx)(x:Variable)(A:Fm)(B:Fm):Thm =
-  if (Fm_isFree x A) orelse (disj_list (map (Fm_isFree x) l)) then
-    ERROR ("Bernay's rule 1: "^(Variable_toString x)^" is a free variable in A:="^(!Fm_pp A))
-  else
-    PROVED l ((A-->B)-->(A-->(Fora x B))) cheat_prf
-*)
 
 (*** Backward rules (aka Tactics) ***)
 (** Basic tactics **)
@@ -2012,44 +1778,6 @@ fun A1 (A:Fm)(B:Fm) : Thm =
 fun A2 (A:Fm)(B:Fm)(C:Fm) : Thm =
   PROVED (Impl (Impl A (Impl B C)) );
 *)
-(* thm to fm *)
-(*
-fun t2f (A : Thm) (f:Fm -> Thm) : Thm =
-  case A of
-    ERROR s => ERROR s
-  | PROVED l FA => (f FA)
-
-
-fun MP (l:Ctx)(A:Thm)(AtoB:Thm) : Thm =
-  t2f A    (fn FA1 =>
-  t2f AtoB (fn FAtoB =>
-  case FAtoB of
-    CImpl (FA2,B) =>
-  if (FA1 = FA2) then PROVED l B else ERROR "MP2"
-  | _ => ERROR "MP1"
-  ))
-*)
-
-(* ToDo:  NOOO! it is already available by just "f1=f2"*)
-(* almost useless
-fun Term_eq (t1:Term)(t2:Term) =
-  case (t1, t2) of
-    (_, _) => false
-comment
-fun Fm_eq (f1:Fm)(f2:Fm) =
-  case (f1, f2) of
-    (CIn (t1,t2),CIn (t1',t2')) => (Term_eq t1 t1') andalso (Term_eq t1 t1')
-  | (CBot,CBot) => true
-  | (CNeg f,CNeg f') => (Fm_eq f f')
-  | (CImpl (f1, f2), CImpl (f1', f2')) => (Fm_eq f1 f1') andalso (Fm_eq f2 f2')
-  | CAnd (f1, f2) => (Fm_eq f1 f1') andalso (Fm_eq f2 f2')
-  | COr (f1, f2) => (Fm_eq f1 f1') andalso (Fm_eq f2 f2')
-  | CFora (v, f) => (not(x=v) orelse (Fm_isFree x f))
-  | CExis (v, f) => (not(x=v) orelse (Fm_isFree x f))
-  | (CCF f,CCF f') => f=f'
-  | CFRef (n,r) => (Fm_isFree x (!r))
-  |  (_, _) => false
-*)
 
 (* instead of*)
 fun MP (A:Thm)(AtoB:Thm) : Thm =
@@ -2194,23 +1922,6 @@ fun show_proof shen_test_thm : unit =
   ()
   end
 ;
-(*мигает "\027[33;6m" *)
-
-(*old:
-fun show_proof () : unit = ps shen_tac shen_goal;
-*)
-(* fun ps (t:Tactic) (g:Goal) : unit = (Thm_show (prove t g)); *)
-
-
-(*
-fun Prf_toString_hlp (p:Prf) : string =
-
-;
-
-fun Prf_toString (p:Prf) : string =
-  Prf_toString_hlp [] p
-;
-*)
 
 val InXY = In tx ty;
 
