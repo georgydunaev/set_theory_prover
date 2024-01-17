@@ -94,22 +94,26 @@ Restr =
   CSubst of Variable * Term
 and
 Fm =
-  CIn    of (Term * Term)
-| CEq    of (Term * Term)
-| CBot
+(**Pure 1st order predicate logic**)
+  CBot
 | CTop
 | CNeg   of (Fm)
 | CImpl  of (Fm * Fm)
+| CIff   of (Fm * Fm)
 | CAnd   of (Fm * Fm)
 | COr    of (Fm * Fm)
 | CFora  of (Variable * Fm)
 | CExis  of (Variable * Fm)
+(** Equality **)
+| CEq    of (Term * Term)
 (*
+(** Logic of definedness **)
 | CExists of Term
 | CUnique of Term
 *)
 (** Set-theoretic part (at first it is built-in) **)
-| CSub of (Term * Term)
+| CIn    of (Term * Term)
+| CSub   of (Term * Term)
 ;
 
 (* TEMPORARY DEFS BEGIN *)
@@ -130,6 +134,7 @@ fun In t1 t2 = CIn (t1, t2);
 fun Sub t1 t2 = CSub (t1, t2);
 fun Eq t1 t2 = CEq (t1, t2);
 fun Impl t1 t2 = CImpl (t1, t2);
+fun Iff t1 t2 = CIff (t1, t2);
 fun And t1 t2 = CAnd (t1, t2);
 fun Or t1 t2 = COr (t1, t2);
 
@@ -199,6 +204,8 @@ and Prf =
 | CDouble_prf of Prf
 | CReduct_prf of Prf
 *)
+(* forall A: forall B: (A ⊆ B <-> forall x: x in A -> x in B) *)
+| CSubDef_prf of Variable * Variable * Variable
 ;
 val cheat_prf = Ccheat_prf;
 
@@ -242,6 +249,8 @@ fun WSelect_prf p f = CWSelect_prf (p,f);
 fun Double_prf p = CDouble_prf p;
 fun Reduct_prf p = CReduct_prf p;
 *)
+
+fun SubDef_prf A B x = CSubDef_prf (A,B,x);
 
 (*
 Write a proof
@@ -464,6 +473,7 @@ val sNeg = "\194\172"
 val sFora = "\226\136\128"
 val sExis = "\226\136\131"
 val sImpl = "\226\134\146 "
+val sIff = "\226\159\183"
 val sAnd = "\226\136\167 "
 val sOr = "\226\136\168 "
 val sSub1 = "\226\130\129"
@@ -556,20 +566,21 @@ and
     val Fm_uppb_hlp = Fm_upp_hlp bound;
   in
   case x of
-    CIn (t1,t2) => (Term_uppb t1)^sIn^(Term_uppb t2)
-  | CEq (t1,t2) => (Term_uppb t1)^"="^(Term_uppb t2)
-  | CBot => sBot
+    CBot => sBot
   | CTop => sTop
   | CNeg f => ""^sNeg^""^(Fm_uppb_hlp f true)^""
   | CImpl (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sImpl^(Fm_uppb_hlp f2 true)) flag
+  | CIff (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sIff^(Fm_uppb_hlp f2 true)) flag  
   | CAnd (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sAnd^(Fm_uppb_hlp f2 true)) flag
   | COr (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sOr^(Fm_uppb_hlp f2 true)) flag
   | CFora (v, f) => sFora^""^(Term_upp [v] (CV v))^":"^(Fm_upp_hlp (v::bound) f true)
   | CExis (v, f) => sExis^""^(Term_upp [v] (CV v))^":"^(Fm_upp_hlp (v::bound) f true)
+  | CEq (t1,t2) => (Term_uppb t1)^"="^(Term_uppb t2)
 (*
   | CExists t => paren(Term_uppb t)^sExists
   | CUnique t => paren(Term_uppb t)^sUnique
 *)
+  | CIn  (t1,t2) => (Term_uppb t1)^sIn ^(Term_uppb t2)
   | CSub (t1,t2) => (Term_uppb t1)^sSub^(Term_uppb t2)
   end
 and
@@ -689,20 +700,21 @@ and RL_isFree (x:Variable)(rl:Restr list):bool =
   )
 and Fm_isFree (x:Variable)(A:Fm): bool =
   case A of
-    CIn (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
-  | CEq (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
-  | CBot => false
+    CBot => false
   | CTop => false
   | CNeg f => Fm_isFree x f
   | CImpl (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
+  | CIff (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | CAnd (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | COr (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | CFora (v, f) => (not (Variable_eq x v)) andalso (Fm_isFree x f)
   | CExis (v, f) => (not (Variable_eq x v)) andalso (Fm_isFree x f)
+  | CEq (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
 (*
   | CExists t => (Term_isFree x t)
   | CUnique t => (Term_isFree x t)
 *)
+  | CIn (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
   | CSub (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
 ;
 
@@ -784,13 +796,11 @@ and
 and
   Fm_simsubst_hlp (acc : Variable list) (rl:Restr list) (A:Fm) : Fm option =
   case A of
-    CIn (t1,t2) => SOME (In (Term_simsubst acc rl t1) (Term_simsubst acc rl t2))
-  | CEq (t1,t2) => SOME (Eq (Term_simsubst acc rl t1) (Term_simsubst acc rl t2))
-  | CSub (t1,t2) => SOME (Sub (Term_simsubst acc rl t1) (Term_simsubst acc rl t2))
-  | CBot => SOME Bot
+    CBot => SOME Bot
   | CTop => SOME Top
   | CNeg f => va1 Neg acc rl f
   | CImpl (f1, f2) => va2 Impl acc rl f1 f2
+  | CIff (f1, f2) => va2 Iff acc rl f1 f2  
   | CAnd (f1, f2) => va2 And acc rl f1 f2
   | COr (f1, f2) => va2 Or acc rl f1 f2
   | CFora (v, f) => va1 (Fora v) (v::acc) rl f
@@ -799,6 +809,9 @@ and
   | CExists t => SOME (CExists (Term_simsubst acc rl t))
   | CUnique t => SOME (CUnique (Term_simsubst acc rl t))
 *)
+  | CEq (t1,t2) => SOME (Eq (Term_simsubst acc rl t1) (Term_simsubst acc rl t2))
+  | CIn (t1,t2) => SOME (In (Term_simsubst acc rl t1) (Term_simsubst acc rl t2))
+  | CSub (t1,t2) => SOME (Sub (Term_simsubst acc rl t1) (Term_simsubst acc rl t2))
 and
  Fm_simsubst (rl:Restr list) (A:Fm) : Fm option =
   Fm_simsubst_hlp [] rl A
@@ -1113,6 +1126,20 @@ fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
     )
     )
 ;
+
+fun SubDef (A':Variable)(B':Variable)(x':Variable): Thm = (
+  if (x'=A') orelse (x'=B') then
+      ERROR ("SubDef: " ^ "this bound variable can't be used.")
+  else
+      let
+        val x = (CV x')      
+        val A = (CV A')
+        val B = (CV B')
+      in
+        PROVED [] (Iff (Sub A B) (Fora x' (Impl (In x A) (In x B)))) (SubDef_prf A' B' x')
+      end
+);
+
 
 (**********
 (** WSelect **)
@@ -1800,6 +1827,8 @@ fun MP (A:Thm)(AtoB:Thm) : Thm =
   | _ => ERROR "MP1"
 ;
 
+
+
 fun check (p:Prf) : Thm =
   case p of
     Ccheat_prf => raise (excErr "Ccheat_prf")
@@ -1829,6 +1858,8 @@ fun check (p:Prf) : Thm =
   | CExisR_prf (p,A,t,x) => ExisR (check p) A t x
   | CForaR_prf (p,A,y,x) => ForaR (check p) A y x
   | CExisL_prf (p,A,y,x) => ExisL (check p) A y x
+  
+  | CSubDef_prf (A,B,x) => SubDef A B x 
 ;
 
 
