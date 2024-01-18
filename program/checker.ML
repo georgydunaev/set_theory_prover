@@ -1917,22 +1917,22 @@ fun check (p:Prf) : Thm =
   | CA1_prf (c,f1,f2) => A1 c f1 f2 (* Ctx * Fm * Fm*)
   | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* Ctx * Fm * Fm * Fm*)
 *)
-  | CMP_prf (t1,t2) => MP (check t1) (check t2)(*Thm * Thm*)
+  | CMP_prf (p1,p2) => MP (check p1) (check p2)
   | CIdent_prf a => Ident a
   | CCut_prf (p1, p2) => Cut (check p1) (check p2)
   | CImplL_prf (p1, p2) => ImplL (check p1) (check p2)
   | CImplR_prf p => ImplR (check p)
 
-  | CAnd1L_prf (p,f) => raise (excErr "CAnd1L_prf")
-  | CAnd2L_prf (p,f) => raise (excErr "CAnd2L_prf")
-  | CAndR_prf (p1,p2) => raise (excErr "CAndR_prf")
+  | CAnd1L_prf (p,f) => And1L (check p) f
+  | CAnd2L_prf (p,f) => And2L (check p) f
+  | CAndR_prf (p1,p2) => AndR (check p1) (check p2)
 
-  | COr1R_prf (p,f)   => raise (excErr "COr1R_prf")
-  | COr2R_prf (p,f)   => raise (excErr "COr2R_prf")
-  | COrL_prf  (p1,p2) => raise (excErr "COrL_prf")
+  | COr1R_prf (p,f)   => Or1R (check p) f
+  | COr2R_prf (p,f)   => Or2R (check p) f
+  | COrL_prf  (p1,p2) => OrL  (check p1) (check p2)
 
-  | CNegR_prf  p    => raise (excErr "CNegR_prf")
-  | CNegL_prf (p,f) => raise (excErr "CNegL_prf")
+  | CNegR_prf  p    => NegR (check p)
+  | CNegL_prf (p,f) => NegL (check p) f
 
   | CForaL_prf (p,A,t,x) => ForaL (check p) A t x
   | CExisR_prf (p,A,t,x) => ExisR (check p) A t x
