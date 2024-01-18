@@ -113,6 +113,7 @@ Fm =
 *)
 (** Set-theoretic part (at first it is built-in) **)
 | CIn    of (Term * Term)
+| CSet   of (Term)
 | CSub   of (Term * Term)
 ;
 
@@ -130,13 +131,16 @@ fun Restr_toTerm r = case r of CSubst (v,t) => t;
 val Bot = CBot;
 val Top = CTop;
 fun Neg f = CNeg f;
-fun In t1 t2 = CIn (t1, t2);
-fun Sub t1 t2 = CSub (t1, t2);
 fun Eq t1 t2 = CEq (t1, t2);
 fun Impl t1 t2 = CImpl (t1, t2);
 fun Iff t1 t2 = CIff (t1, t2);
 fun And t1 t2 = CAnd (t1, t2);
 fun Or t1 t2 = COr (t1, t2);
+
+fun In t1 t2 = CIn (t1, t2);
+fun Sub t1 t2 = CSub (t1, t2);
+fun Set t = CSet t;
+
 
 infix -->
 val op --> = CImpl
@@ -206,6 +210,8 @@ and Prf =
 *)
 (* forall A: forall B: (A ⊆ B <-> forall x: x in A -> x in B) *)
 | CSubDef_prf of Variable * Variable * Variable
+(* forall B: ( (B set) <-> exists x: x in B) *)
+| CSetDef_prf of Variable * Variable
 ;
 val cheat_prf = Ccheat_prf;
 
@@ -251,6 +257,7 @@ fun Reduct_prf p = CReduct_prf p;
 *)
 
 fun SubDef_prf A B x = CSubDef_prf (A,B,x);
+fun SetDef_prf B x = CSetDef_prf (B,x);
 
 (*
 Write a proof
@@ -303,59 +310,59 @@ fun Variable_toString (v:Variable) : string =
     name s => s
 
 (** Default names **)
-val va = name "a"
-val vb = name "b"
-val vc = name "c"
-val vd = name "d"
-val ve = name "e"
-val vf = name "f"
-val vg = name "g"
-val vh = name "h"
-val vi = name "i"
-val vj = name "j"
-val vk = name "k"
-val vl = name "l"
-val vm = name "m"
-val vn = name "n"
-val vo = name "o"
-val vp = name "p"
-val vq = name "q"
-val vr = name "r"
-val vs = name "s"
-val vt = name "t"
-val vu = name "u"
-val vv = name "v"
-val vw = name "w"
-val vx = name "x"
-val vy = name "y"
-val vz = name "z"
+val va = name "a";
+val vb = name "b";
+val vc = name "c";
+val vd = name "d";
+val ve = name "e";
+val vf = name "f";
+val vg = name "g";
+val vh = name "h";
+val vi = name "i";
+val vj = name "j";
+val vk = name "k";
+val vl = name "l";
+val vm = name "m";
+val vn = name "n";
+val vo = name "o";
+val vp = name "p";
+val vq = name "q";
+val vr = name "r";
+val vs = name "s";
+val vt = name "t";
+val vu = name "u";
+val vv = name "v";
+val vw = name "w";
+val vx = name "x";
+val vy = name "y";
+val vz = name "z";
 
-val vA = name "A"
-val vB = name "B"
-val vC = name "C"
-val vD = name "D"
-val vE = name "E"
-val vF = name "F"
-val vG = name "G"
-val vH = name "H"
-val vI = name "I"
-val vJ = name "J"
-val vK = name "K"
-val vL = name "L"
-val vM = name "M"
-val vN = name "N"
-val vO = name "O"
-val vP = name "P"
-val vQ = name "Q"
-val vR = name "R"
-val vS = name "S"
-val vT = name "T"
-val vU = name "U"
-val vV = name "V"
-val vW = name "W"
-val vX = name "X"
-val vY = name "Y"
-val vZ = name "Z"
+val vA = name "A";
+val vB = name "B";
+val vC = name "C";
+val vD = name "D";
+val vE = name "E";
+val vF = name "F";
+val vG = name "G";
+val vH = name "H";
+val vI = name "I";
+val vJ = name "J";
+val vK = name "K";
+val vL = name "L";
+val vM = name "M";
+val vN = name "N";
+val vO = name "O";
+val vP = name "P";
+val vQ = name "Q";
+val vR = name "R";
+val vS = name "S";
+val vT = name "T";
+val vU = name "U";
+val vV = name "V";
+val vW = name "W";
+val vX = name "X";
+val vY = name "Y";
+val vZ = name "Z";
 
 (** Default terms **)
 val ta = CV va;
@@ -472,8 +479,8 @@ val sTop = "\226\138\164 "
 val sNeg = "\194\172"
 val sFora = "\226\136\128"
 val sExis = "\226\136\131"
-val sImpl = "\226\134\146 "
-val sIff = "\226\159\183"
+val sImpl = "\226\134\146 " (*→*)
+val sIff = "\226\159\183  " (*⟷*)
 val sAnd = "\226\136\167 "
 val sOr = "\226\136\168 "
 val sSub1 = "\226\130\129"
@@ -581,7 +588,9 @@ and
   | CUnique t => paren(Term_uppb t)^sUnique
 *)
   | CIn  (t1,t2) => (Term_uppb t1)^sIn ^(Term_uppb t2)
+  | CSet t => parenf ((Term_uppb t)^" set") true
   | CSub (t1,t2) => (Term_uppb t1)^sSub^(Term_uppb t2)
+  
   end
 and
  Fm_upp (bound:Variable list) (x:Fm) = Fm_upp_hlp bound (x:Fm) true(*false*)
@@ -715,7 +724,8 @@ and Fm_isFree (x:Variable)(A:Fm): bool =
   | CUnique t => (Term_isFree x t)
 *)
   | CIn (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
-  | CSub (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
+  | CSet t => (Term_isFree x t)
+  | CSub (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)  
 ;
 
 fun merge_contexts (l1:Ctx) (l2:Ctx) : Ctx * bool =
@@ -734,7 +744,7 @@ fun RestrList_isFree (v:Variable) (rl:Restr list) : bool =
     [] => true
   | he::ta => (if (Restr_isFree v he) then (RestrList_isFree v ta) else false)
 ;
-
+(**OLD AND STRANGE
 fun Term_acc_check (acc : Variable list) (t : Term) : bool =
   case t of
     CV v => (List_in v acc)
@@ -745,37 +755,55 @@ fun Term_acc_check (acc : Variable list) (t : Term) : bool =
   | CNone => false
   | CAny  => false
 *)
+*)
+
+(*
+
+*)
+fun Term_acc_isFree (t : Term) (acc : Variable list) : bool =
+  case acc of
+    [] => false
+  | v::rest => (List_in v acc) orelse (Term_acc_isFree t rest)
+(* no need:
+fun simsubst_clean (rl:Restr list) : Restr list = 
+  List.filter (fn p => case p of CSubst (v,t) => (t = (CV v))) rl
+;
+*)
 (*
 у терма много переменных, у аккумулятора тоже.
 если пересекаются листы, то подстановка невозможна.
 *)
 (**
 !!!!
+todo: simultaneous substitution may not be successful for terms!!!
+Remark: consider situation with several substitution of the same variable!!! (might be forbidden)
 **)
-and Variable_simsubst (acc : Variable list) (rl:Restr list) (x:Variable)(lr:Restr list) : Term =
+(**
+"acc" is a list of previously bounded variables.
+We cannot have terms containing them be inserted in formula.
+**)
+and Variable_simsubst (acc : Variable list) (rl:Restr list) (x:Variable): Term =
   case rl of
     [] => (CV x)
-    (*FS x lr*) (*CVO (x, oc)*)(*var x*)(*(x, CFree)*)
-    (*CVO (x, CFree) (* если бы не был CFree, тогда бы не заменяли *)*)
   | he::ta =>
     (
       case he of
         CSubst (v,t) =>
         (
           if (Variable_eq v x) then
-            if (Term_acc_check acc t) then
+            if (not (t = (CV v))) andalso (Term_acc_isFree t acc) then
               (raise (excErr eBadSimSubst))
             else
               t
           else
-            (Variable_simsubst acc ta x lr)
+            (Variable_simsubst acc ta x)
         )
     )
 and
   Term_simsubst (acc : Variable list) (rl:Restr list) (u:Term) : Term (*Todo: option*) =
   case u of
     CV v =>
-        (Variable_simsubst acc rl v [])
+        (Variable_simsubst acc rl v)
   | Cc => Cc
   | CClass (vv,ff) =>
         (Class vv (valOf (Fm_simsubst_hlp acc rl ff)))
@@ -811,6 +839,7 @@ and
 *)
   | CEq (t1,t2) => SOME (Eq (Term_simsubst acc rl t1) (Term_simsubst acc rl t2))
   | CIn (t1,t2) => SOME (In (Term_simsubst acc rl t1) (Term_simsubst acc rl t2))
+  | CSet t      => SOME (Set (Term_simsubst acc rl t))
   | CSub (t1,t2) => SOME (Sub (Term_simsubst acc rl t1) (Term_simsubst acc rl t2))
 and
  Fm_simsubst (rl:Restr list) (A:Fm) : Fm option =
@@ -838,10 +867,15 @@ fun Ctx_eq (c1:Ctx) (c2:Ctx) : bool =
   
 (*** Direct rules: ***)
 
-(** Identity A|-A **)
+(** Identity rule **)
+(**
+----- Ident 
+A|-A 
+**)
 fun Ident (A:Fm):Thm =
   PROVED [A] A (Ident_prf A)
 
+(* The rule is too general, but we will tolerate it: *)
 (** Cut Rule T1:(C1|-A) & T2:(A,C2|-B) ==> (Cut T1 T2):(C1,C2|-B) **)
 fun Cut (T1:Thm) (T2:Thm) : Thm =
   (case T1 of
@@ -1030,7 +1064,7 @@ fun NegR (T:Thm): Thm =
 (** Forall Left **)
 (**
 (A[t/x], l |- B)
--------------------- [(t is free for x in A)]
+-------------------- ForaL [(t is free for x in A)]
 ((Fora x A), l |- B)
 **)
 fun ForaL (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
@@ -1136,7 +1170,20 @@ fun SubDef (A':Variable)(B':Variable)(x':Variable): Thm = (
         val A = (CV A')
         val B = (CV B')
       in
-        PROVED [] (Iff (Sub A B) (Fora x' (Impl (In x A) (In x B)))) (SubDef_prf A' B' x')
+        PROVED [] (Fora A' (Fora B' (Iff (Sub A B) (Fora x' (Impl (In x A) (In x B)))))) (SubDef_prf A' B' x')
+      end
+);
+
+
+fun SetDef (B':Variable)(x':Variable): Thm = (
+  if (x'=B') then
+      ERROR ("SetDef: " ^ "this bound variable can't be used.")
+  else
+      let
+        val x = (CV x')      
+        val B = (CV B')
+      in
+        PROVED [] (Fora B' (Iff (Set B) (Exis x' (In x B)))) (SetDef_prf B' x')
       end
 );
 
@@ -1828,6 +1875,39 @@ fun MP (A:Thm)(AtoB:Thm) : Thm =
 ;
 
 
+(** Definition of equivalence:
+|-(((A-->B)/\(B-->A))-->(A<->B))/\((A<->B)-->((A-->B)/\(B-->A)))
+**)
+
+
+(**
+|-(A-->B)      |-(B-->A)
+------------------------IffI(inference rule is to be implemented)
+|-(A<->B)
+**)
+
+(*
+fun IffI (AtoB:Thm)(BtoA:Thm) : Thm =
+  case AtoB of
+    CPROVED ((l1, FAtoB), p1) =>
+  case FAtoB of
+    CImpl (FA2,B) =>
+
+  case AtoB of
+    CPROVED ((l2, FBtoA), p2) =>
+  case FAtoB of
+    CImpl (FA2,B) =>
+    let
+      val (l, flag) = merge_contexts l1 l2
+    in
+      if (Fm_eq FA1 FA2) andalso flag then
+        PROVED l B (MP_prf (proof A) (proof AtoB))
+      else
+        ERROR "MP2"
+    end
+  | _ => ERROR "MP1"
+;
+*)
 
 fun check (p:Prf) : Thm =
   case p of
@@ -1847,19 +1927,23 @@ fun check (p:Prf) : Thm =
   | CAnd2L_prf (p,f) => raise (excErr "CAnd2L_prf")
   | CAndR_prf (p1,p2) => raise (excErr "CAndR_prf")
 
-  | COr1R_prf (p,f) => raise (excErr "COr1R_prf")
-  | COr2R_prf (p,f) => raise (excErr "COr2R_prf")
-  | COrL_prf (p1,p2) => raise (excErr "COrL_prf")
+  | COr1R_prf (p,f)   => raise (excErr "COr1R_prf")
+  | COr2R_prf (p,f)   => raise (excErr "COr2R_prf")
+  | COrL_prf  (p1,p2) => raise (excErr "COrL_prf")
 
-  | CNegR_prf p => raise (excErr "CNegR_prf")
+  | CNegR_prf  p    => raise (excErr "CNegR_prf")
   | CNegL_prf (p,f) => raise (excErr "CNegL_prf")
 
   | CForaL_prf (p,A,t,x) => ForaL (check p) A t x
   | CExisR_prf (p,A,t,x) => ExisR (check p) A t x
   | CForaR_prf (p,A,y,x) => ForaR (check p) A y x
   | CExisL_prf (p,A,y,x) => ExisL (check p) A y x
-  
-  | CSubDef_prf (A,B,x) => SubDef A B x 
+
+(*  | CIffI_prf  (p1,p2) => IffI   B x  *)
+
+  | CSetDef_prf   (B,x) => SetDef   B x 
+  | CSubDef_prf (A,B,x) => SubDef A B x
+(* forall B: ( (B set) <-> exists x: x in B) *)
 ;
 
 
@@ -2119,15 +2203,77 @@ fun shen_test () : unit = (
 (** Examples **)
 
 (* --- main --- *)
+(* 
+Theorem:
+ |- \forall x: B
+ --------------- (t free for x in B)
+ |- B[t/x]
+Proof:
+
+ Claim1: 
+  "
+  ------------ (t free for x in B)
+  \forall x: B |- B[t/x]
+  "
+ Proof of Claim1:
+  ------------------------ Ident
+  B[t/x] |- B[t/x]
+  ------------------------ ForaL  (ForaL (d:Thm) (A:Fm) (t:Term) (x:Variable))
+  \forall x: B |- B[t/x]
+ Done
+
+  ------------------------ Claim1      ------------------------ Given
+  \forall x: B |- B[t/x]                |- (\forall x: B)
+  ------------------------------------------------------------- Cut
+  B[t/x]
+QED.
+
+(A[t/x], l |- B)
+-------------------- ForaL [(t is free for x in A)]
+((Fora x A), l |- B)
+
+*)
 
 
+
+fun instance (B:Fm)(t:Term)(x:Variable) : Thm =
+  (*try catch exception*)
+  let
+    val Btx_opt = (Fm_subst t x B)
+  in
+    case Btx_opt of
+      NONE     => ERROR "instance: such substitution is not possible" 
+    | SOME Btx => (ForaL (Ident Btx) B t x)
+  end
+ 
 fun main() = (
   use_color(); (**)
+  (*
   show term (Class va (In ta tb));
   show fm (Neg (Exis vb (In tb (Class va (In ta tb)))));
   shen_test ();
-  
-  
+  *)
+  (* explicit forward proof *)
+  let
+    val thm_3_3_goal:Goal = ([], (In tB tA)-->(Set tB) );
+    val _ = Stmt_show thm_3_3_goal;
+    val thm1 = SetDef vB vx;
+    val _ = Thm_show (thm1);
+    val f = (Iff (Set tB) (Exis vx (In tx tB)));
+    val thm2 = instance (f) tB vB;
+    val _ = Thm_show (thm2);
+    val thm3 = Cut thm1 thm2;
+    val _ = Thm_show (thm3);
+  in
+
+    (* forward proof
+         ⊢ (B set)
+      
+      B∈A ⊢ (B set)
+         ⊢ (B∈A→ (B set))
+    *)
+    ()
+  end;
   (* REPL, but I think it would be better and handy just to use this file as a library for PolyML.
   In absence of "theorems as types" approach, this opens ability to write a code that proves false statements. Therefore writing the run-time part is inevitable for safety.
   
@@ -2147,5 +2293,9 @@ fun main() = (
   *)
   ()
 );
+
+(* delete it when the project is done: *)
+main ();
+
 
 
