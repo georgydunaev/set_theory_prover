@@ -9,6 +9,34 @@ https://en.wikipedia.org/wiki/Sequent_calculus
 https://en.wikipedia.org/wiki/Morse%E2%80%93Kelley_set_theory
 In order to prove metamathematical statements, the model of the formal system is needed(e.g. Goedel encoding).
 ***)
+(**
+**)
+(**
+l - это аксиомы теории множеств + все текущие предпосылки.
+"Assume (q in {w})"
+
+MK, (q in {w})::l |- (q=w)
+---------------------------- ImplR(direct rule) , Assume(backward tactic)
+MK, l |- (q in {w}) -> (q=w)
+
+Assume_tac = ImplR_tac
+
+1)|- ((ACB)/\(BCA))-->(A=B)
+
+2)(ACB),(BCA)|-(A=B)
+
+3)|-(ACB)    |-(BCA)
+---------------------
+  |-(A=B)
+  
+4) l|-(ACB)   l|-(BCA)
+---------------------
+  l|-(A=B)
+
+5) l1|-(ACB)   l2|-(BCA)
+---------------------
+  (l1 @ l2) |-(A=B)
+**)
 (* PolyML Installation:
 # too old, not 
 sudo apt install polyml
@@ -151,6 +179,10 @@ val op /\ = CAnd
 infix \/
 val op \/ = COr
 
+infix <->
+val op <-> = CIff
+
+
 fun Fora  v f = CFora  (v, f)
 fun Exis  v f = CExis  (v, f)
 fun Class v f = CClass (v, f)
@@ -174,8 +206,9 @@ datatype Thm =
 (*  CCHEATED
 |*) CPROVED of Stmt * Prf (*Ctx * Fm*)
 and Prf =
-  Ccheat_prf 
-| CA0_prf of Ctx
+  Ccheat_prf of Ctx * Fm
+| CWeakening_prf of Prf * Fm
+| CA0_prf of Variable (*of Ctx*)
 (*
 | CA1_prf of Ctx * Fm * Fm
 | CA2_prf of Ctx * Fm * Fm * Fm
@@ -208,12 +241,13 @@ and Prf =
 | CDouble_prf of Prf
 | CReduct_prf of Prf
 *)
+| CIffDef_prf of Fm * Fm
 (* forall A: forall B: (A ⊆ B <-> forall x: x in A -> x in B) *)
 | CSubDef_prf of Variable * Variable * Variable
 (* forall B: ( (B set) <-> exists x: x in B) *)
 | CSetDef_prf of Variable * Variable
 ;
-val cheat_prf = Ccheat_prf;
+(*val cheat_prf = Ccheat_prf;*)
 
 fun ERROR s = (raise (excErr s));
 
@@ -223,7 +257,10 @@ fun proof (t:Thm): Prf =
     CPROVED (S, P) => P
 (*  | _ => raise (excErr "proof: No Proof!") *)
 
-fun A0_prf l = CA0_prf l;
+fun cheat_prf l A = Ccheat_prf (l, A);
+(*val A0_prf = CA0_prf; *)
+fun Weakening_prf p A = CWeakening_prf (p,A);
+fun A0_prf v = CA0_prf v;
 (*
 fun A1_prf l a b = CA1_prf (l,a,b);
 fun A2_prf l a b c = CA2_prf (l,a,b,c);
@@ -255,7 +292,7 @@ fun WSelect_prf p f = CWSelect_prf (p,f);
 fun Double_prf p = CDouble_prf p;
 fun Reduct_prf p = CReduct_prf p;
 *)
-
+fun IffDef_prf A B = CIffDef_prf (A,B);
 fun SubDef_prf A B x = CSubDef_prf (A,B,x);
 fun SetDef_prf B x = CSetDef_prf (B,x);
 
@@ -867,6 +904,30 @@ fun Ctx_eq (c1:Ctx) (c2:Ctx) : bool =
   
 (*** Direct rules: ***)
 
+(** There are some experiments here: **)
+
+(**
+  L|-B
+------ Weakening
+A,L|-B
+**)
+
+
+(**
+A in L
+----- FromCtx
+L|-A 
+**)
+
+(** End of experiments. **)
+
+(** Weakening **)
+fun Weakening (T1:Thm) (A:Fm) : Thm =
+  (case T1 of
+     CPROVED ((C1, B), p1) => PROVED (A::C1) B (Weakening_prf p1 A)
+  )
+;
+
 (** Identity rule **)
 (**
 ----- Ident 
@@ -875,7 +936,7 @@ A|-A
 fun Ident (A:Fm):Thm =
   PROVED [A] A (Ident_prf A)
 
-(* The rule is too general, but we will tolerate it: *)
+(* The rule is too general, but should we tolerate it? *)
 (** Cut Rule T1:(C1|-A) & T2:(A,C2|-B) ==> (Cut T1 T2):(C1,C2|-B) **)
 fun Cut (T1:Thm) (T2:Thm) : Thm =
   (case T1 of
@@ -892,7 +953,7 @@ fun Cut (T1:Thm) (T2:Thm) : Thm =
   ))))
 ;
 
-(** Implication Left **)
+(** Implication Left **) (* kinda transitivity of implication *)
 (**
 (l |- A) & (B, l |- C)
 ----------------------
@@ -906,8 +967,11 @@ fun ImplL (T1:Thm) (T2:Thm) : Thm =
   (case Ant2 of
     [] => ERROR "ImplL: There are no assumptions in the Ctx of T2."
   | B :: l =>
-    if (Ctx_eq Ant1 l) then
+    if (Ctx_eq Ant1 l) then (
+      Thm_show T1;
+      Thm_show T2;
       ERROR "ImplL: contexts do not coincide."
+    )
     else
       PROVED ((Impl A B)::l) C (ImplL_prf p1 p2)
   )))
@@ -1297,8 +1361,11 @@ type Tactic       = Goal -> Goal list * Validation
 fun err_tac_result (s:string) : Goal list * Validation =
   ([], fn x => ERROR s)
 
+fun cheat l A = PROVED l A (cheat_prf l A);
+
+(*PROVED (fst g) (snd g) (cheat_prf (fst g) (snd g)*)
 (** Cheat_tac **)
-val cheat : Tactic = (fn (g:Goal) => ([], fn x => PROVED (fst g) (snd g) cheat_prf))
+val cheat_tac : Tactic = (fn (g:Goal) => ([], fn x => cheat (fst g) (snd g) ))
 
 (** Exact_tac **)
 fun exact (th:Thm)(g:Goal) : Goal list * Validation = (
@@ -1791,8 +1858,8 @@ val Top = CTop;
 val Top = FRef (AU "Top" sTop) (ref (Bot-->Bot))
 *)
 
-fun A0 (l:Ctx)(x:Variable) : Thm =
-  PROVED l (Exis x Top) (A0_prf l);
+fun A0 (x:Variable) : Thm =
+  PROVED [] (Exis x Top) (A0_prf x);
 
 (****  used to work
 fun A1 (l:Ctx)(A:Fm)(B:Fm) : Thm =
@@ -1853,31 +1920,42 @@ fun A2 (A:Fm)(B:Fm)(C:Fm) : Thm =
   PROVED (Impl (Impl A (Impl B C)) );
 *)
 
-(* instead of*)
 fun MP (A:Thm)(AtoB:Thm) : Thm =
   case A of
-  (* CERROR s => ERROR (*"MP:"*)s*)
     CPROVED ((l1, FA1), p1) =>
   case AtoB of
-  (*  CERROR s => ERROR s*)
     CPROVED ((l2, FAtoB), p2) =>
   case FAtoB of
     CImpl (FA2,B) =>
     let
-      val (l, flag) = merge_contexts l1 l2
+      val (l, are_equal) = merge_contexts l1 l2 (*it just checks that they are equal*)
     in
-      if (Fm_eq FA1 FA2) andalso flag then
-        PROVED l B (MP_prf (proof A) (proof AtoB))
-      else
-        ERROR "MP2"
+      if are_equal then
+        if (Fm_eq FA1 FA2) then
+          PROVED l B (MP_prf (proof A) (proof AtoB))
+        else (
+          print_endl "qqqqq"; 
+          Fm_show FA1;(*(!Fm_pp FA1)*)
+          print_endl "wwwww"; 
+          Fm_show FA2;
+          ERROR ("MP: antecedental formula"^" is different from "^".")
+        )
+      else (
+        Thm_show A;
+        Thm_show AtoB;
+        ERROR "MP: contexts do not coincide."
+      )
     end
-  | _ => ERROR "MP1"
+  | _ => ERROR "MP: not even an implication."
 ;
 
 
 (** Definition of equivalence:
 |-(((A-->B)/\(B-->A))-->(A<->B))/\((A<->B)-->((A-->B)/\(B-->A)))
 **)
+fun IffDef (A:Fm)(B:Fm) : Thm = 
+  PROVED [] ((((A-->B)/\(B-->A))-->(A<->B))/\((A<->B)-->((A-->B)/\(B-->A)))) (IffDef_prf A B)
+
 
 
 (**
@@ -1911,8 +1989,9 @@ fun IffI (AtoB:Thm)(BtoA:Thm) : Thm =
 
 fun check (p:Prf) : Thm =
   case p of
-    Ccheat_prf => raise (excErr "Ccheat_prf")
-  | CA0_prf l => raise (excErr "CA0_prf")
+    Ccheat_prf (l,A) => (print_endl "cheater"; cheat l A) (*raise (excErr "Ccheat_prf")*)
+  | CWeakening_prf (p1,A) => Weakening (check p1) A
+  | CA0_prf v => A0 v
 (*  
   | CA1_prf (c,f1,f2) => A1 c f1 f2 (* Ctx * Fm * Fm*)
   | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* Ctx * Fm * Fm * Fm*)
@@ -1939,7 +2018,7 @@ fun check (p:Prf) : Thm =
   | CForaR_prf (p,A,y,x) => ForaR (check p) A y x
   | CExisL_prf (p,A,y,x) => ExisL (check p) A y x
 
-(*  | CIffI_prf  (p1,p2) => IffI   B x  *)
+  | CIffDef_prf  (A,B) => IffDef A B 
 
   | CSetDef_prf   (B,x) => SetDef   B x 
   | CSubDef_prf (A,B,x) => SubDef A B x
@@ -1965,7 +2044,7 @@ and calcPlusV (acc:int) (p:Prf) (ln:int)
     in (newthm, (acc,oldthm,oldln+ln+1)::h) end
 and checkPlus (acc:int) (p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
   case p of
-    Ccheat_prf => raise (excErr "checkPlus: ")
+    Ccheat_prf (l, A)  => raise (excErr "checkPlus: ")
   | CA0_prf l => raise (excErr "checkPlus: ")
 (*  | CA1_prf (c,f1,f2) => A1 c f1 f2 (* Ctx * Fm * Fm*)
   | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* Ctx * Fm * Fm * Fm*)
@@ -2203,6 +2282,9 @@ fun shen_test () : unit = (
 (** Examples **)
 
 (* --- main --- *)
+
+
+
 (* 
 Theorem:
  |- \forall x: B
@@ -2234,6 +2316,129 @@ QED.
 
 *)
 
+(** Meta inference rules **)
+
+val AinB = (In tA tB);
+val XinY = (In tX tY);
+
+
+(**
+l |- (phi --> psi)
+
+===> (impl_to_infer)
+
+(
+l |- phi
+--------
+l |- psi
+)
+**)
+fun impl_to_infer (AtoB:Thm) : Thm -> Thm = (fn th => MP th AtoB);
+let
+  val _ = print_endl "TEST: impl_to_infer ";
+  val thmAtoB = cheat [XinY] (Impl (Top\/Bot) Top);
+  val _ = Thm_show thmAtoB;  
+  val inference = (impl_to_infer thmAtoB);
+  val arg = cheat [XinY] (Top\/Bot);
+  val _ = print_endl "(((((((((";
+  val _ = Thm_show arg;
+  val _ = print_endl "---------";
+  val res = inference arg;
+  val _ = Thm_show res;
+  val _ = print_endl ")))))))))";
+in
+  ()
+end
+;
+(*
+l |- A/\B
+---------
+l |- A
+*)
+fun and_elim1_I (A:Fm) (B:Fm): Thm -> Thm
+  = impl_to_infer (Weakening (ImplR (And2L (Ident A) B )) (A/\B));
+Thm_show ((and_elim1_I CTop CTop) (Ident (Top/\Top)));
+print_endl "it was an and_elim1_I test";
+
+(*Proof:
+                ----- ident
+                A|-A
+------given   --------- AndL
+l |- A/\B     A/\B |- A
+--------------------- Cut
+l |- A
+QED
+*)
+
+(* Proof2: GOOD
+A |-  A
+--------------AndL
+A/\B |-  A
+--------------ImplR
+|- A/\B -> A
+--------------
+l |- A/\B -> A
+--------------------- impl_to_infer
+(
+l |- A/\B
+---------
+l |- A 
+)
+QED
+*)
+
+(**
+|- (phi <-> psi) --> ((phi --> psi)/\(psi --> phi))
+**)
+fun iff_elim (phi:Fm)(psi:Fm) : Thm = and_elim1_I phi psi (IffDef phi psi);
+
+
+Thm_show (iff_elim AinB XinY);
+
+
+(**
+l |- (phi <-> psi) --> (phi --> psi)
+**)
+
+(*fun iff_elim_right (phi:Fm)(psi:Fm) : Thm = (fn th => MP th AtoB);
+*)
+(**
+l |- (phi <-> psi)
+------------------ (iff_elim_right_I)
+l |- (phi --> psi)
+**)
+
+(*fun iff_elim_right_I (AeqvB:Thm) : Thm -> Thm = (fn th => MP th AtoB);
+*)
+(**
+l |- (phi <-> psi)
+------------------ (iff_elim_left_I)
+l |- (psi --> phi)
+**)
+
+(**
+l |- (phi <-> psi)
+
+===> (def_to_intro)
+
+(
+l |- psi
+--------
+l |- phi
+)
+**)
+
+(**
+l |- (phi <-> psi)
+
+===> (def_to_elim)
+
+(
+l |- phi
+--------
+l |- psi
+)
+**)
 
 
 fun instance (B:Fm)(t:Term)(x:Variable) : Thm =
