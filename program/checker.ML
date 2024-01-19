@@ -143,6 +143,8 @@ Fm =
 | CIn    of (Term * Term)
 | CSet   of (Term)
 | CSub   of (Term * Term)
+(** Temporary, for debug: closed formmulas **)
+| CCF    of string;
 ;
 
 (* TEMPORARY DEFS BEGIN *)
@@ -168,6 +170,8 @@ fun Or t1 t2 = COr (t1, t2);
 fun In t1 t2 = CIn (t1, t2);
 fun Sub t1 t2 = CSub (t1, t2);
 fun Set t = CSet t;
+
+fun CF n = CCF n;
 
 
 infix -->
@@ -208,6 +212,7 @@ datatype Thm =
 and Prf =
   Ccheat_prf of Ctx * Fm
 | CWeakening_prf of Prf * Fm
+| CWeak_prf of Prf * Ctx
 | CA0_prf of Variable (*of Ctx*)
 (*
 | CA1_prf of Ctx * Fm * Fm
@@ -260,6 +265,7 @@ fun proof (t:Thm): Prf =
 fun cheat_prf l A = Ccheat_prf (l, A);
 (*val A0_prf = CA0_prf; *)
 fun Weakening_prf p A = CWeakening_prf (p,A);
+fun Weak_prf p l = CWeak_prf (p,l);
 fun A0_prf v = CA0_prf v;
 (*
 fun A1_prf l a b = CA1_prf (l,a,b);
@@ -456,8 +462,33 @@ val tX = CV vX;
 val tY = CV vY;
 val tZ = CV vZ;
 
+(** CLOSED FORMULAS (temporarily) **)
 
-val tP : Term = CV vP
+val AA = (CF "AA");
+val BB = (CF "BB");
+val CC = (CF "CC");
+val DD = (CF "DD");
+val EE = (CF "EE");
+val FF = (CF "FF");
+val GG = (CF "GG");
+val HH = (CF "HH");
+val II = (CF "II");
+val JJ = (CF "JJ");
+val KK = (CF "KK");
+val LL = (CF "LL");
+val MM = (CF "MM");
+val NN = (CF "NN");
+val OO = (CF "OO");
+val PP = (CF "PP");
+val RR = (CF "RR");
+val SS = (CF "SS");
+val TT = (CF "TT");
+val UU = (CF "UU");
+val VV = (CF "VV");
+val WW = (CF "WW");
+val XX = (CF "XX");
+val YY = (CF "YY");
+val ZZ = (CF "ZZ");
 
 (** terminal codes **)
 (* https://github.com/torch/sys/blob/master/colors.lua *)
@@ -518,7 +549,7 @@ val sFora = "\226\136\128"
 val sExis = "\226\136\131"
 val sImpl = "\226\134\146 " (*→*)
 val sIff = "\226\159\183  " (*⟷*)
-val sAnd = "\226\136\167 "
+val sAnd = " \226\136\167 "
 val sOr = "\226\136\168 "
 val sSub1 = "\226\130\129"
 val sDefEqv = "\226\137\161 "
@@ -627,7 +658,7 @@ and
   | CIn  (t1,t2) => (Term_uppb t1)^sIn ^(Term_uppb t2)
   | CSet t => parenf ((Term_uppb t)^" set") true
   | CSub (t1,t2) => (Term_uppb t1)^sSub^(Term_uppb t2)
-  
+  | CCF n => n
   end
 and
  Fm_upp (bound:Variable list) (x:Fm) = Fm_upp_hlp bound (x:Fm) true(*false*)
@@ -763,6 +794,8 @@ and Fm_isFree (x:Variable)(A:Fm): bool =
   | CIn (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
   | CSet t => (Term_isFree x t)
   | CSub (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)  
+  
+  | CCF n => false
 ;
 
 fun merge_contexts (l1:Ctx) (l2:Ctx) : Ctx * bool =
@@ -878,6 +911,8 @@ and
   | CIn (t1,t2) => SOME (In (Term_simsubst acc rl t1) (Term_simsubst acc rl t2))
   | CSet t      => SOME (Set (Term_simsubst acc rl t))
   | CSub (t1,t2) => SOME (Sub (Term_simsubst acc rl t1) (Term_simsubst acc rl t2))
+  
+  | CCF n => SOME (CCF n)
 and
  Fm_simsubst (rl:Restr list) (A:Fm) : Fm option =
   Fm_simsubst_hlp [] rl A
@@ -927,6 +962,14 @@ fun Weakening (T1:Thm) (A:Fm) : Thm =
      CPROVED ((C1, B), p1) => PROVED (A::C1) B (Weakening_prf p1 A)
   )
 ;
+
+(** Weak **)
+fun Weak (T1:Thm) (l:Ctx) : Thm =
+  (case T1 of
+     CPROVED ((C1, B), p1) => PROVED (l @ C1) B (Weak_prf p1 l)
+  )
+;
+
 
 (** Identity rule **)
 (**
@@ -1044,18 +1087,20 @@ fun OrL (T1:Thm)(T2:Thm): Thm =
 
 (** And Left **)
 (**
-(A, l |- B)
-------------------
-((A /\ B), l |- B)
+(A, l |- C)
+------------------ (And1L B)
+((A /\ B), l |- C)
 **)
 fun And1L (T:Thm)(B:Fm): Thm =
   (case T of
-    CPROVED ((Ant, B), p) =>
-  (case Ant of
-    [] => ERROR "And1L: There are no assumptions in the Ctx."
-  | A :: l =>
-    PROVED ((And A B)::l) B (And1L_prf p B)
-  ))
+    CPROVED ((Ant, Kon), p) =>
+    (case Ant of
+      [] =>
+        ERROR "And1L: There are no assumptions in the Ctx."
+      | A :: l =>
+        PROVED ((And A B)::l) Kon (And1L_prf p B)
+    )
+  )
 ;
 
 (**
@@ -1075,8 +1120,8 @@ fun And2L (T:Thm)(A:Fm): Thm =
 
 (** And Right **)
 (**
-(l |- A) & (l |- B)
--------------------------------
+(l |- A)           (l |- B)
+---------------------------
 (l |- (A /\ B))
 **)
 fun AndR (T1:Thm)(T2:Thm): Thm =
@@ -1991,6 +2036,7 @@ fun check (p:Prf) : Thm =
   case p of
     Ccheat_prf (l,A) => (print_endl "cheater"; cheat l A) (*raise (excErr "Ccheat_prf")*)
   | CWeakening_prf (p1,A) => Weakening (check p1) A
+  | CWeak_prf      (p1,l) => Weak      (check p1) l
   | CA0_prf v => A0 v
 (*  
   | CA1_prf (c,f1,f2) => A1 c f1 f2 (* Ctx * Fm * Fm*)
@@ -2334,6 +2380,8 @@ l |- psi
 )
 **)
 fun impl_to_infer (AtoB:Thm) : Thm -> Thm = (fn th => MP th AtoB);
+
+(* TEST: *)
 let
   val _ = print_endl "TEST: impl_to_infer ";
   val thmAtoB = cheat [XinY] (Impl (Top\/Bot) Top);
@@ -2348,17 +2396,76 @@ let
   val _ = print_endl ")))))))))";
 in
   ()
-end
+end;
+
+fun ctx_of (t:Thm) : Ctx =
+  case t of
+    CPROVED ((l, _),_) => l
 ;
 (*
+fun add_ctx (l:Ctx) (t:Thm) : Thm =
+  case l of
+    []     => t
+  | he::ta => add ctx (Weakening t he)  !!!! reversed order
+*)
+
+
+(** and_elim1_I **)
+
+(**
+l |- A/\B
+---------  and_elim1_I A B l
+l |- A
+**)
+
+(* Proof2: GOOD
+A |-  A
+--------------And2L
+A/\B |-  A
+--------------ImplR
+|- A/\B -> A
+-------------- Weak 
+l |- A/\B -> A
+--------------------- impl_to_infer
+(
 l |- A/\B
 ---------
-l |- A
+l |- A 
+)
+QED
 *)
-fun and_elim1_I (A:Fm) (B:Fm): Thm -> Thm
-  = impl_to_infer (Weakening (ImplR (And2L (Ident A) B )) (A/\B));
-Thm_show ((and_elim1_I CTop CTop) (Ident (Top/\Top)));
-print_endl "it was an and_elim1_I test";
+
+(* number in a rule means the place in conjugation where the original formula stays *)
+Thm_show (And1L (Ident AA) BB);
+
+fun and_elim1_I (th:Thm) : Thm =
+  case th of
+    CPROVED ((l,(CAnd (A,B))),p) => 
+      impl_to_infer (Weak (ImplR (And1L (Ident A) B )) (ctx_of th)) th
+  | _ => raise (excErr "alert")
+;
+
+(*  = impl_to_infer (Weakening (ImplR (And2L (Ident A) B )) (A/\B) ); *)
+(* TEST: *)
+let
+  val _ = print_endl "";
+  val _ = print_endl "TEST: and_elim1_I ";
+  val _ = Thm_show (ImplR (And1L (Ident AA) BB ));
+  
+  val inference = (and_elim1_I);
+  val arg = cheat [LL] (AA/\BB); (*Ident (AA/\BB)*)
+  val _ = print_endl "(((((((((";
+  val _ = Thm_show arg;
+  val _ = print_endl "---------";
+  val res = (inference arg);
+  val _ = Thm_show res;
+  val _ = print_endl ")))))))))";
+in
+  ()
+end;
+(*Thm_show ((and_elim1_I CTop (Eq tX tX)) (Ident ((Eq tX tX)/\Top)));
+print_endl "it was an and_elim1_I test";*)
+
 
 (*Proof:
                 ----- ident
@@ -2370,30 +2477,14 @@ l |- A
 QED
 *)
 
-(* Proof2: GOOD
-A |-  A
---------------AndL
-A/\B |-  A
---------------ImplR
-|- A/\B -> A
---------------
-l |- A/\B -> A
---------------------- impl_to_infer
-(
-l |- A/\B
----------
-l |- A 
-)
-QED
-*)
 
 (**
 |- (phi <-> psi) --> ((phi --> psi)/\(psi --> phi))
 **)
-fun iff_elim (phi:Fm)(psi:Fm) : Thm = and_elim1_I phi psi (IffDef phi psi);
 
+fun iff_elim (phi:Fm)(psi:Fm) : Thm = and_elim1_I (IffDef phi psi);
 
-Thm_show (iff_elim AinB XinY);
+Thm_show (iff_elim XX YY);
 
 
 (**
