@@ -105,18 +105,23 @@ datatype Variable =
 fun Variable_eq (v1:Variable) (v2:Variable) : bool = (v1=v2)
 
 datatype Term =
-  CV of Variable
+  CV of (Variable)
 | Cc
   (*
     just arbitrary constant from the signature
     It may be a choice function.
   *)
+
 | CClass of (Variable * Fm)
 (* It will be defined later via definitions mechanism.
 (*| CEps of (Variable * Fm)*)
 (*| CIota of (Variable * Fm  )*)
 (*| CLam  of (Variable * Term)*)
 *)
+(** Term constructors useful for formulating axioms, built-in **)
+| CEmptySet
+| CPower of (Term)
+| CSets (* class of all sets *)
 and
 Restr =
   CSubst of Variable * Term
@@ -139,20 +144,30 @@ Fm =
 | CExists of Term
 | CUnique of Term
 *)
-(** Set-theoretic part (at first it is built-in) **)
+(** Set-theoretic part (All necessary propositional symbols of class theory, built-in) **)
 | CIn    of (Term * Term)
 | CSet   of (Term)
 | CSub   of (Term * Term)
+
+| CIsEmpty of (Term)
 (** Temporary, for debug: closed formmulas **)
 | CCF    of string;
 ;
 
-(* TEMPORARY DEFS BEGIN *)
-(* fun Eps v f = CEps (v,f) *)
-fun Class v f = CClass (v,f)
-(* TEMPORARY DEFS END *)
-fun Term_eq (t1:Term) (t2:Term) : bool = (t1=t2)
-fun Fm_eq (F1:Fm) (F2:Fm) : bool = (F1 = F2)
+(** Curried constructors for terms **)
+(*
+fun Eps   v f = CEps   (v,f);
+*)
+fun Class v f = CClass (v,f);
+val EmptySet  = CEmptySet   ;
+fun Power t   = CPower t    ;
+val Sets      = CSets       ;
+
+
+
+fun Term_eq (t1:Term) (t2:Term) : bool = (t1 = t2)
+fun   Fm_eq (f1:Fm  ) (f2:Fm  ) : bool = (f1 = f2)
+
 fun Restr_toTerm r = case r of CSubst (v,t) => t;
 
 (*val None = CNone;*)
@@ -171,6 +186,11 @@ fun In t1 t2 = CIn (t1, t2);
 fun Sub t1 t2 = CSub (t1, t2);
 fun Set t = CSet t;
 
+val EmptySet = CEmptySet;
+fun Power t  = CPower t ;
+val Sets     = CSets    ;
+
+
 fun CF n = CCF n;
 
 
@@ -186,6 +206,10 @@ val op \/ = COr
 infix <->
 val op <-> = CIff
 
+(* Unfortunately, Unicode is not supported:
+infix ⊆
+val op ⊆ = CSub
+*)
 
 fun Fora  v f = CFora  (v, f)
 fun Exis  v f = CExis  (v, f)
@@ -210,38 +234,38 @@ datatype Thm =
 (*  CCHEATED
 |*) CPROVED of Stmt * Prf (* Ctx * Fm *)
 and Prf =
-  Ccheat_prf of Ctx * Fm
-| CWeakening_prf of Fm * Prf
-| CWeak_prf of Ctx * Prf 
-| CInCtx_prf of Ctx * Prf 
-| CA0_prf of Variable (* of Ctx *)
+      Ccheat_prf of Ctx * Fm
+| CWeakening_prf of  Fm * Prf
+|      CWeak_prf of Ctx * Prf 
+|     CInCtx_prf of Ctx * Prf 
+|        CA0_prf of Variable (* of Ctx *)
 (*
-| CA1_prf of Ctx * Fm * Fm
-| CA2_prf of Ctx * Fm * Fm * Fm
+|        CA1_prf of Ctx * Fm * Fm
+|        CA2_prf of Ctx * Fm * Fm * Fm
 *)
 
-| CMP_prf of Prf * Prf
-| CIdent_prf of Fm
-| CCut_prf of Prf * Prf
+|        CMP_prf of Prf * Prf
+|     CIdent_prf of Fm
+|       CCut_prf of Prf * Prf
 
-| CAnd1L_prf of Fm * Prf
-| CAnd2L_prf of Fm * Prf
-| CAndR_prf of Prf * Prf
+|     CAnd1L_prf of  Fm * Prf
+|     CAnd2L_prf of  Fm * Prf
+|      CAndR_prf of Prf * Prf
 
-| COr1R_prf of Fm * Prf
-| COr2R_prf of Fm * Prf
-| COrL_prf of Prf * Prf
+|      COr1R_prf of  Fm * Prf
+|      COr2R_prf of  Fm * Prf
+|       COrL_prf of Prf * Prf
 
-| CImplL_prf of Prf * Prf
-| CImplR_prf of Prf
+|     CImplL_prf of Prf * Prf
+|     CImplR_prf of Prf
 
-| CNegL_prf of Fm * Prf
-| CNegR_prf of Prf
+|      CNegL_prf of  Fm * Prf
+|      CNegR_prf of Prf
 
-| CForaL_prf of Fm * Term * Variable * Prf
-| CExisR_prf of Fm * Term * Variable * Prf
-| CForaR_prf of Fm * Variable * Variable * Prf
-| CExisL_prf of Fm * Variable * Variable * Prf
+|     CForaL_prf of  Fm * Term     * Variable * Prf
+|     CExisR_prf of  Fm * Term     * Variable * Prf
+|     CForaR_prf of  Fm * Variable * Variable * Prf
+|     CExisL_prf of  Fm * Variable * Variable * Prf
 (*
 | CWSelect_prf of Prf * Fm
 | CDouble_prf of Prf
@@ -249,17 +273,18 @@ and Prf =
 *)
 (** Axioms: **)
 (* forall Y : (Y in {x|phi[x/W]} <-> ((Y set)/\(phi[Y/W])) ) *)
-| CComprAx_prf of Variable(*Y*) * Variable(*x*) * Variable(*W*)
-
+|   CComprAx_prf of Fm(*phi*) * Variable(*Y*) * Variable(*x*) * Variable(*W*)
+(* (PK C K) --> (V C K) *)
+|  CEpsIndAx_prf of Term(*K*) (* it is ok to use Term here, since no side conditions required. *)
 (** Definitions **)
 (* forall A: forall B: (A=B <-> ((A ⊆ B)/\(A ⊆ B)) ) *)
-| CEqDef_prf of Variable * Variable
+|     CEqDef_prf of Variable * Variable
 
-| CIffDef_prf of Fm * Fm
+|    CIffDef_prf of       Fm * Fm
 (* forall A: forall B: (A ⊆ B <-> forall x: x in A -> x in B) *)
-| CSubDef_prf of Variable * Variable * Variable
+|    CSubDef_prf of Variable * Variable * Variable
 (* forall B: ( (B set) <-> exists x: x in B) *)
-| CSetDef_prf of Variable * Variable
+|    CSetDef_prf of Variable * Variable
 
 
 ;
@@ -267,38 +292,40 @@ and Prf =
 
 fun ERROR s = (raise (excErr s));
 
-(* getter *)
+(** Getters **)
 fun proof (t:Thm): Prf =
   case t of
     CPROVED (S, P) => P
 (*  | _ => raise (excErr "proof: No Proof!") *)
 
-fun cheat_prf l A = Ccheat_prf (l, A);
-(*val A0_prf = CA0_prf; *)
+
+(** Carried versions of proof constructers **)
+fun     cheat_prf l A = Ccheat_prf (l, A);
+(*val          A0_prf =    CA0_prf       ; *)
 fun Weakening_prf A p = CWeakening_prf (A,p);
-fun Weak_prf      l p = CWeak_prf      (l,p);
-fun InCtx_prf     l p = CInCtx_prf     (l,p);
-fun A0_prf v = CA0_prf v;
+fun      Weak_prf l p =      CWeak_prf (l,p);
+fun     InCtx_prf l p =     CInCtx_prf (l,p);
+fun        A0_prf v   =        CA0_prf (v);
 (*
-fun A1_prf l a b = CA1_prf (l,a,b);
-fun A2_prf l a b c = CA2_prf (l,a,b,c);
+fun      A1_prf l a b = CA1_prf (l,a,b);
+fun    A2_prf l a b c = CA2_prf (l,a,b,c);
 *)
-fun MP_prf a b = CMP_prf (a,b);
-fun Ident_prf f = CIdent_prf f;
-fun Cut_prf p1 p2 = CCut_prf (p1, p2);
-fun ImplL_prf p1 p2 = CImplL_prf (p1, p2);
-fun ImplR_prf p = CImplR_prf p;
+fun        MP_prf a b =    CMP_prf (a,b);
+fun     Ident_prf f   = CIdent_prf f;
+fun     Cut_prf p1 p2 =   CCut_prf (p1, p2);
+fun   ImplL_prf p1 p2 = CImplL_prf (p1, p2);
+fun   ImplR_prf     p = CImplR_prf p;
 
-fun And1L_prf f p = CAnd1L_prf (f,p);
-fun And2L_prf f p = CAnd2L_prf (f,p);
-fun AndR_prf p1 p2 = CAndR_prf (p1,p2);
+fun     And1L_prf f p = CAnd1L_prf (f,p);
+fun     And2L_prf f p = CAnd2L_prf (f,p);
+fun    AndR_prf p1 p2 =  CAndR_prf (p1,p2);
 
-fun Or1R_prf f p = COr1R_prf (f,p);
-fun Or2R_prf f p = COr2R_prf (f,p);
-fun OrL_prf p1 p2 = COrL_prf (p1,p2);
+fun    Or1R_prf f p   =  COr1R_prf (f,p);
+fun    Or2R_prf f p   =  COr2R_prf (f,p);
+fun     OrL_prf p1 p2 =   COrL_prf (p1,p2);
 
-fun NegR_prf p = CNegR_prf p; (*Delta = Bot*)
-fun NegL_prf f p = CNegL_prf (f,p); (*Delta = (Any Fm)*)
+fun    NegR_prf p     =  CNegR_prf p; (*Delta = Bot*)
+fun    NegL_prf f p   =  CNegL_prf (f,p); (*Delta = (Any Fm)*)
 
 fun ForaL_prf A t x p = CForaL_prf (A,t,x,p);
 fun ExisR_prf A t x p = CExisR_prf (A,t,x,p);
@@ -306,13 +333,17 @@ fun ForaR_prf A y x p = CForaR_prf (A,y,x,p);
 fun ExisL_prf A y x p = CExisL_prf (A,y,x,p);
 
 (*
-fun WSelect_prf p f = CWSelect_prf (p,f);
-fun Double_prf p = CDouble_prf p;
-fun Reduct_prf p = CReduct_prf p;
+fun WSelect_prf p f   = CWSelect_prf (p,f);
+fun  Double_prf p     =  CDouble_prf p;
+fun  Reduct_prf p     =  CReduct_prf p;
 *)
+
+(** Axioms **)
+fun  ComprAx_prf phi Y' x' W' =  CComprAx_prf (phi,Y',x',W');
+fun EpsIndAx_prf K            = CEpsIndAx_prf (K)           ;
+
+(** Definitions **)
 fun EqDef_prf x y = CEqDef_prf (x,y);
-
-
 fun IffDef_prf A B = CIffDef_prf (A,B);
 fun SubDef_prf A B x = CSubDef_prf (A,B,x);
 fun SetDef_prf B x = CSetDef_prf (B,x);
@@ -352,11 +383,11 @@ val fst = (fn (x,_)=>x)
 val snd = (fn (_,y)=>y)
 
 (* coloring constants *)
-val USUAL_COLOR = ref ""
+val         USUAL_COLOR = ref ""
 val BOUND_OBJ_VAR_COLOR = ref ""
-val FREE_OBJ_VAR_COLOR = ref ""
-val FM_VAR_COLOR = ref ""
-val ENDL=ref "\n"
+val  FREE_OBJ_VAR_COLOR = ref ""
+val        FM_VAR_COLOR = ref ""
+val                ENDL = ref "\n"
 
 fun print_endl s = print (s^(!ENDL))
 
@@ -638,6 +669,9 @@ fun Term_upp (bound:Variable list) (x:Term) : string =
   | CAny  => "Any"
 *)
   | CClass (v,f) => "{"^(Term_upp [v] (CV v))^"|"^(Fm_upp (v::bound) f)^"}"
+  | CEmptySet    => sEmptySet
+  | CSets        => "Sets"
+  | CPower t     => "Pow("^(Term_upp bound t)^")"
 and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
  Restr_upp (bound:Variable list) (x:Restr) : string =
   case x of
@@ -721,8 +755,8 @@ val tag_Term : Term Universal.tag = Universal.tag ();
 val tag_Fm : Fm Universal.tag = Universal.tag ();
 
 val tvar = Universal.tagInject tag_Variable;
-val term = Universal.tagInject tag_Term;
-val fm = Universal.tagInject tag_Fm;
+val term = Universal.tagInject tag_Term    ;
+val fm   = Universal.tagInject tag_Fm      ;
 
 fun locf (ta:'a Universal.tag) (Ta_f:'a->'b) (u:Universal.universal) (els: 'b option): 'b option =
   if (Universal.tagIs ta u) then (SOME (Ta_f (Universal.tagProject ta u))) else els
@@ -841,11 +875,6 @@ fun Term_acc_check (acc : Variable list) (t : Term) : bool =
   | CAny  => false
 *)
 *)
-
-(*
-
-*)
-
 
 
 fun Term_acc_isFree (t : Term) (acc : Variable list) : bool =
@@ -2088,6 +2117,26 @@ fun EqDef (A':Variable) (B':Variable) : Thm = (
   end
 );
 
+
+(* forall Y : (Y in {x|phi[x/W]} <-> ((Y set)/\(phi[Y/W])) ) *)
+fun ComprAx (phi:Fm)(Y':Variable)(x':Variable)(W':Variable) : Thm =
+  let
+    val Y = CV Y';
+    val x = CV x';
+    val W = CV W';
+    val phixW_opt = Fm_subst x W' phi
+    val phiYW_opt = Fm_subst Y W' phi
+    val phixW = case phixW_opt of SOME f => f | NONE => (raise (excErr "CComprAx: subst1"))
+    val phiYW = case phiYW_opt of SOME f => f | NONE => (raise (excErr "CComprAx: subst2"))
+    val f = (Fora Y' (Iff (In Y (Class x' phixW)) (And (Set Y) phiYW)))
+  in
+    PROVED [] f (ComprAx_prf phi Y' x' W')
+  end
+;
+
+fun EpsIndAx (K:Term) : Thm =
+  PROVED [] (Impl (Sub (Power K) K) (Sub Sets K)) (EpsIndAx_prf K)
+  
 fun check (p:Prf) : Thm =
   case p of
     Ccheat_prf (l,A) => (print_endl "cheater"; cheat l A) (*raise (excErr "Ccheat_prf")*)
@@ -2120,10 +2169,12 @@ fun check (p:Prf) : Thm =
   | CExisR_prf (A,t,x,p) => ExisR A t x (check p)
   | CForaR_prf (A,y,x,p) => ForaR A y x (check p)
   | CExisL_prf (A,y,x,p) => ExisL A y x (check p)
+  (* Axioms *)
+  | CComprAx_prf (phi,Y,x,W) => ComprAx phi Y x W
 
+  (* Definitions *)
   | CEqDef_prf   (x,y) => EqDef x y
   | CIffDef_prf  (A,B) => IffDef A B 
-
   | CSetDef_prf   (B,x) => SetDef   B x 
   | CSubDef_prf (A,B,x) => SubDef A B x
 (* forall B: ( (B set) <-> exists x: x in B) *)
@@ -2136,6 +2187,7 @@ fun prev_proofs (p:Prf) : Prf list =
   | CWeakening_prf (A, p1) => [p1]
   | CWeak_prf      (l, p1) => [p1]
   | CInCtx_prf     (l, p1) => [p1]
+  
   | CA0_prf v => []
   | CMP_prf (p1,p2) => [p1, p2]
   | CIdent_prf a => []
@@ -2490,11 +2542,57 @@ QED.
 
 *)
 
-(** Meta inference rules **)
-
 val AinB = (In tA tB);
 val XinY = (In tX tY);
 
+(** Meta inference rules **)
+
+(***
+This is how implication, entailment and inference are connected.
+
+for any l:{
+
+1) 
+A,l |- B
+===> ImplR
+l |- A --> B
+Proof
+It is exactly the inference rule ImplR of sequent calculus.
+It corresponds to metatheoretical (for predicate calculus without contexts) statement of the deduction theorem .
+QED
+2)
+l |- A --> B
+===> (ImplRE) (Weak; Ident, InCtx, MP ...)
+A,l |- B
+*)
+
+fun ImplRE (t:Thm) : Thm =
+  case t of
+    CPROVED ((l,CImpl (A,B)),p) => (
+  let
+    val maj = (Weak [A] t)         (* A, l |- A --> B *)
+    val min = (InCtx l (Ident A))  (* A, l |- A       *)
+  in
+    MP maj min                     (* A, l |- B       *)
+  end)
+  | _ => raise (excErr ("The formula is not an implication.")) 
+;
+  
+(**
+3)
+l |- A --> B
+===> impl_to_infer
+(
+l |- A
+--------
+l |- B
+)
+Proof
+l |- A --> B          l |- A
+---------------------------- (MP)
+l |- B
+QED
+**)
 
 (**
 l |- (phi --> psi)
@@ -2512,10 +2610,11 @@ fun impl_to_infer (AtoB:Thm) : Thm -> Thm = (fn th => MP th AtoB);
 (* TEST: *)
 let
   val _ = print_endl "TEST: impl_to_infer ";
-  val thmAtoB = cheat [XinY] (Impl (Top\/Bot) Top);
+  (*val thmAtoB = cheat [XinY] (Impl (Top\/Bot) Top);*)
+  val thmAtoB = cheat [LL] (Impl AA BB);
   val _ = Thm_show thmAtoB;  
   val inference = (impl_to_infer thmAtoB);
-  val arg = cheat [XinY] (Top\/Bot);
+  val arg = cheat [LL] (AA);
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -2525,6 +2624,40 @@ let
 in
   ()
 end;
+
+(**
+4) But also
+
+"for j:=A::l{" or "for all j{" 
+(
+j |- A
+---------
+j |- B
+)
+"}"
+
+===> (see proof below)
+
+l |- A --> B
+
+Proof:
+---------(assumption(with j := A::l))
+A, l |- A
+---------(Ident)
+A, l |- B
+------------(ImplR)
+l |- A --> B
+QED
+
+}
+***)
+
+
+
+
+
+
+
 
 fun ctx_of (t:Thm) : Ctx =
   case t of
@@ -2856,72 +2989,4 @@ fun main() = (
 main ();
 *)
 
-(***
-This is how implication, entailment and inference are connected.
-
-for any l:{
-
-1)
-A,l |- B
-===> ImplR
-l |- A --> B
-
-2)
-l |- A --> B
-===> ( Ident, weaken, MP ...)
-A,l |- B
-*)
-
-fun ImplRE (t:Thm) : Thm =
-  case t of
-    CPROVED ((l,CImpl (A,B)),p) => (
-  let
-    val maj = (Weak [A] t)         (* A, l |- A --> B *)
-    val min = (InCtx l (Ident A))  (* A, l |- A       *)
-  in
-    MP maj min                     (* A, l |- B       *)
-  end)
-  | _ => raise (excErr ("The formula is not an implication.")) 
-;
-  
-(**
-3)
-l |- A --> B
-===> impl_to_infer
-(
-l |- A
---------
-l |- B
-)
-Proof
-l |- A --> B          l |- A
----------------------------- (MP)
-l |- B
-QED
-
-4) But also
-
-"for j:=A::l{" or "for all j{" 
-(
-j |- A
----------
-j |- B
-)
-"}"
-
-===> (see proof below)
-
-l |- A --> B
-
-Proof:
----------(assumption(with j := A::l))
-A, l |- A
----------(Ident)
-A, l |- B
-------------(ImplR)
-l |- A --> B
-QED
-
-}
-***)
 
