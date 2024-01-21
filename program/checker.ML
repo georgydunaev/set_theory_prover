@@ -238,10 +238,10 @@ and Prf =
 | CNegL_prf of Fm * Prf
 | CNegR_prf of Prf
 
-| CForaL_prf of Prf * Fm * Term * Variable
-| CExisR_prf of Prf * Fm * Term * Variable
-| CForaR_prf of Prf * Fm * Variable * Variable
-| CExisL_prf of Prf * Fm * Variable * Variable
+| CForaL_prf of Fm * Term * Variable * Prf
+| CExisR_prf of Fm * Term * Variable * Prf
+| CForaR_prf of Fm * Variable * Variable * Prf
+| CExisL_prf of Fm * Variable * Variable * Prf
 (*
 | CWSelect_prf of Prf * Fm
 | CDouble_prf of Prf
@@ -300,10 +300,10 @@ fun OrL_prf p1 p2 = COrL_prf (p1,p2);
 fun NegR_prf p = CNegR_prf p; (*Delta = Bot*)
 fun NegL_prf f p = CNegL_prf (f,p); (*Delta = (Any Fm)*)
 
-fun ForaL_prf p A t x = CForaL_prf (p,A,t,x);
-fun ExisR_prf p A t x = CExisR_prf (p,A,t,x);
-fun ForaR_prf p A y x = CForaR_prf (p,A,y,x);
-fun ExisL_prf p A y x = CExisL_prf (p,A,y,x);
+fun ForaL_prf A t x p = CForaL_prf (A,t,x,p);
+fun ExisR_prf A t x p = CExisR_prf (A,t,x,p);
+fun ForaR_prf A y x p = CForaR_prf (A,y,x,p);
+fun ExisL_prf A y x p = CExisL_prf (A,y,x,p);
 
 (*
 fun WSelect_prf p f = CWSelect_prf (p,f);
@@ -1222,7 +1222,7 @@ fun NegR (T:Thm): Thm =
 -------------------- ForaL [(t is free for x in A)]
 ((Fora x A), l |- B)
 **)
-fun ForaL (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
+fun ForaL (A:Fm)(t:Term)(x:Variable)(d:Thm) : Thm =
   case d of
     CPROVED ((Atxl,B),p) =>
   (case Atxl of
@@ -1234,7 +1234,7 @@ fun ForaL (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
   if not(Fm_eq Atx Atx') then
     ERROR "ForaL: Such substitution does not give the first formula in the context."
   else
-    (PROVED ((Fora x A)::l) B (ForaL_prf p A t x))
+    (PROVED ((Fora x A)::l) B (ForaL_prf A t x p))
   )
   )
 ;
@@ -1247,7 +1247,7 @@ fun ForaL (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
 (l |- (Exis x A))
 **)
 
-fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
+fun ExisR (A:Fm)(t:Term)(x:Variable)(d:Thm) : Thm =
   case d of
     CPROVED ((l,Atx),p) =>
   (case Fm_subst t x A of
@@ -1256,7 +1256,7 @@ fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
   if not(Fm_eq Atx Atx') then
     ERROR "ExisR: Such substitution does not give the derived formula."
   else
-    (PROVED l (Exis x A) (ExisR_prf p A t x))
+    (PROVED l (Exis x A) (ExisR_prf A t x p))
   )
 ;
 
@@ -1266,7 +1266,7 @@ fun ExisR (d:Thm) (A:Fm) (t:Term) (x:Variable) : Thm =
 ------------------- [(y is free for x in A) & (y is not free in (Fora x A),l)]
 (l |- (Fora x A))
 **)
-fun ForaR (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
+fun ForaR (A:Fm)(y:Variable)(x:Variable)(d:Thm) : Thm =
   case d of
     CPROVED ((l,Ayx),p) =>
   let val rhs = (Fora x A) in
@@ -1277,7 +1277,7 @@ fun ForaR (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
       NONE => ERROR ("ForaR: " ^ eTermSubst) (*eVarSubst*)
     | SOME Ayx' => (
       if (Fm_eq Ayx Ayx') then
-        (PROVED l rhs (ForaR_prf p A y x))
+        (PROVED l rhs (ForaR_prf A y x p))
       else
         ERROR "ForaR: Such substitution does not give the derived formula."
       )
@@ -1293,7 +1293,7 @@ fun ForaR (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
 -------------------- [(y is free for x in A) & (y is not free neither in B,(Exis x A),l)]
 ((Exis x A), l |- B)
 **)
-fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
+fun ExisL (A:Fm)(y:Variable)(x:Variable)(d:Thm) : Thm =
     case d of
       CPROVED ((Ayxl,B),p) =>
     (case Ayxl of
@@ -1310,7 +1310,7 @@ fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
           then
             ERROR ("ExisL: " ^ "a free variable chosen.")
           else
-            PROVED ((Exis x A)::l) B (ExisL_prf p A y x)
+            PROVED ((Exis x A)::l) B (ExisL_prf A y x p)
     )
     )
     )
@@ -1584,7 +1584,7 @@ fun NegR_tac (g:Goal) : Goal list * Validation = (
 fun ForaR_tac_val (A:Fm)(y:Variable)(x:Variable) : Validation = (
   fn (l:Thm list) => (
     case l of
-      [t0] => ForaR t0 A y x
+      [th] => ForaR A y x th
     | _ => (ERROR "validation error")
   )
 );
@@ -1641,7 +1641,7 @@ fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
 fun ExisL_tac_val (A:Fm)(y:Variable)(x:Variable) : Validation = (
       fn (l:Thm list) =>
    (case l of
-     [t0] => ExisL t0 A y x
+     [th] => ExisL A y x th
    | _ => (ERROR "validation error"))
 );
 
@@ -1740,7 +1740,7 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation =
 fun ForaL_tac_val (A:Fm)(t:Term)(x:Variable) : Validation = (
   fn (l:Thm list) =>
    (case l of
-     [t0] => ForaL t0 A t x
+     [th] => ForaL A t x th
    | _ => (ERROR "validation error"))
   );
 
@@ -1810,7 +1810,7 @@ fun ForaL_tac (t:Term)(g:Goal) : Goal list * Validation =
 fun ExisR_tac_val (A:Fm)(t:Term)(x:Variable) : Validation = (
   fn (l:Thm list) => (
     case l of
-      [t0] => ExisR t0 A t x
+      [th] => ExisR A t x th
     | _ => (ERROR "validation error")
   )
 );
@@ -2116,10 +2116,10 @@ fun check (p:Prf) : Thm =
   | CNegR_prf  p    => NegR (check p)
   | CNegL_prf (f,p) => NegL f (check p)
 
-  | CForaL_prf (p,A,t,x) => ForaL (check p) A t x
-  | CExisR_prf (p,A,t,x) => ExisR (check p) A t x
-  | CForaR_prf (p,A,y,x) => ForaR (check p) A y x
-  | CExisL_prf (p,A,y,x) => ExisL (check p) A y x
+  | CForaL_prf (A,t,x,p) => ForaL A t x (check p)
+  | CExisR_prf (A,t,x,p) => ExisR A t x (check p)
+  | CForaR_prf (A,y,x,p) => ForaR A y x (check p)
+  | CExisL_prf (A,y,x,p) => ExisL A y x (check p)
 
   | CEqDef_prf   (x,y) => EqDef x y
   | CIffDef_prf  (A,B) => IffDef A B 
@@ -2154,10 +2154,10 @@ fun prev_proofs (p:Prf) : Prf list =
   | CNegR_prf  p    => [p]
   | CNegL_prf (f,p) => [p]
 
-  | CForaL_prf (p,A,t,x) => [p]
-  | CExisR_prf (p,A,t,x) => [p]
-  | CForaR_prf (p,A,y,x) => [p]
-  | CExisL_prf (p,A,y,x) => [p]
+  | CForaL_prf (A,t,x,p) => [p]
+  | CExisR_prf (A,t,x,p) => [p]
+  | CForaR_prf (A,y,x,p) => [p]
+  | CExisL_prf (A,y,x,p) => [p]
 
   | CIffDef_prf  (A,B) => []
 
@@ -2208,18 +2208,18 @@ fun prf_show (t:Thm) = (
 (** Everything connected with various printings of Theorems & Proofs **)
 
 fun calcPlusT (acc:int) (p:Prf) (ln:int)
-  (ForaL_f:Thm -> Fm -> Term -> Variable -> Thm) A (t:Term) x =
+  (ForaL_f: Fm -> Term -> Variable -> Thm -> Thm) A (t:Term) x =
     let
       val (oldthm, h) = (checkPlus acc p ln)
       val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
-      val newthm = (ForaL_f oldthm A t x)
+      val newthm = (ForaL_f A t x oldthm)
     in (newthm, (acc,oldthm,oldln+ln+1)::h) end
 and calcPlusV (acc:int) (p:Prf) (ln:int)
-  (ForaL_f:Thm -> Fm -> Variable -> Variable -> Thm) A (t:Variable) x =
+  (ForaL_f: Fm -> Variable -> Variable -> Thm -> Thm) A (t:Variable) x =
     let
       val (oldthm, h) = (checkPlus acc p ln)
       val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
-      val newthm = (ForaL_f oldthm A t x)
+      val newthm = (ForaL_f A t x oldthm)
     in (newthm, (acc,oldthm,oldln+ln+1)::h) end
 and checkPlus (acc:int) (p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
   case p of
@@ -2251,10 +2251,10 @@ and checkPlus (acc:int) (p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
   | CNegR_prf p => raise (excErr "checkPlus: ")
   | CNegL_prf (f,p) => raise (excErr "checkPlus: ")
 
-  | CForaL_prf (p,A,t,x) => (calcPlusT acc p ln ForaL A t x)
-  | CExisR_prf (p,A,t,x) => (calcPlusT acc p ln ExisR A t x)
-  | CForaR_prf (p,A,y,x) => (calcPlusV acc p ln ForaR A y x)
-  | CExisL_prf (p,A,y,x) => (calcPlusV acc p ln ExisL A y x)
+  | CForaL_prf (A,t,x,p) => (calcPlusT acc p ln ForaL A t x)
+  | CExisR_prf (A,t,x,p) => (calcPlusT acc p ln ExisR A t x)
+  | CForaR_prf (A,y,x,p) => (calcPlusV acc p ln ForaR A y x)
+  | CExisL_prf (A,y,x,p) => (calcPlusV acc p ln ExisL A y x)
   | _ => raise (excErr "checkPlus _")
 ;
 
@@ -2474,7 +2474,7 @@ Proof:
  Proof of Claim1:
   ------------------------ Ident
   B[t/x] |- B[t/x]
-  ------------------------ ForaL  (ForaL (d:Thm) (A:Fm) (t:Term) (x:Variable))
+  ------------------------ ForaL  (ForaL (A:Fm) (t:Term) (x:Variable) (d:Thm))
   \forall x: B |- B[t/x]
  Done
 
@@ -2712,7 +2712,7 @@ fun instance (B:Fm)(t:Term)(x:Variable) : Thm =
   in
     case Btx_opt of
       NONE     => ERROR "instance: such substitution is not possible" 
-    | SOME Btx => (ForaL (Ident Btx) B t x)
+    | SOME Btx => (ForaL B t x (Ident Btx))
   end
 
 fun inst (t:Term)(th:Thm): Thm =
@@ -2724,7 +2724,7 @@ fun inst (t:Term)(th:Thm): Thm =
   in
     case Btx_opt of
       NONE     => ERROR "instance: such substitution is not possible" 
-    | SOME Btx => (impl_to_infer (Weak l (ImplR (ForaL (Ident Btx) B t x))) th)
+    | SOME Btx => (impl_to_infer (Weak l (ImplR (ForaL B t x (Ident Btx)))) th)
   end)
   | _ => (raise (excErr "inst: alert"))
   )
@@ -2801,7 +2801,7 @@ fun main() = (
     val thm3 = Cut thm1 thm2;
     val _ = Thm_show (thm3);
   *)
-    val th5 = ExisR (Ident (In tB tx)) (In tB tx) tx vx;
+    val th5 = ExisR (In tB tx) tx vx (Ident (In tB tx));
 
   val th1 = Weak [(In tB tx)] (SetDef vB vx);
   val _ = Thm_show th1;
