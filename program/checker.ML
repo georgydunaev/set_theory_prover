@@ -235,7 +235,7 @@ and Prf =
 | CImplL_prf of Prf * Prf
 | CImplR_prf of Prf
 
-| CNegL_prf of Prf * Fm
+| CNegL_prf of Fm * Prf
 | CNegR_prf of Prf
 
 | CForaL_prf of Prf * Fm * Term * Variable
@@ -298,7 +298,7 @@ fun Or2R_prf p f = COr2R_prf (p,f);
 fun OrL_prf p1 p2 = COrL_prf (p1,p2);
 
 fun NegR_prf p = CNegR_prf p; (*Delta = Bot*)
-fun NegL_prf p f = CNegL_prf (p,f); (*Delta = (Any Fm)*)
+fun NegL_prf f p = CNegL_prf (f,p); (*Delta = (Any Fm)*)
 
 fun ForaL_prf p A t x = CForaL_prf (p,A,t,x);
 fun ExisR_prf p A t x = CExisR_prf (p,A,t,x);
@@ -1189,10 +1189,10 @@ fun AndR (T1:Thm)(T2:Thm): Thm =
 ------------------
 ((Neg A), l |- B)
 **)
-fun NegL (T:Thm)(f:Fm): Thm = (
+fun NegL (f:Fm)(T:Thm): Thm = (
   case T of
     CPROVED ((l, A), p) =>
-      PROVED ((Neg A)::l) f (NegL_prf p f)
+      PROVED ((Neg A)::l) f (NegL_prf f p)
 );
 
 (** Neg Right **)
@@ -1530,7 +1530,7 @@ fun ImplR_tac (g:Goal) : Goal list * Validation = (
 fun NegL_tac_val (Kon:Fm): Validation = (
   fn (l:Thm list) => (
     case l of
-      [t0] => NegL t0 Kon
+      [t0] => NegL Kon t0
     | _    => (ERROR "validation error")
   )
 );
@@ -2114,7 +2114,7 @@ fun check (p:Prf) : Thm =
   | COrL_prf  (p1,p2) => OrL  (check p1) (check p2)
 
   | CNegR_prf  p    => NegR (check p)
-  | CNegL_prf (p,f) => NegL (check p) f
+  | CNegL_prf (f,p) => NegL f (check p)
 
   | CForaL_prf (p,A,t,x) => ForaL (check p) A t x
   | CExisR_prf (p,A,t,x) => ExisR (check p) A t x
@@ -2152,7 +2152,7 @@ fun prev_proofs (p:Prf) : Prf list =
   | COrL_prf  (p1,p2) => [p1, p2]
 
   | CNegR_prf  p    => [p]
-  | CNegL_prf (p,f) => [p]
+  | CNegL_prf (f,p) => [p]
 
   | CForaL_prf (p,A,t,x) => [p]
   | CExisR_prf (p,A,t,x) => [p]
@@ -2249,7 +2249,7 @@ and checkPlus (acc:int) (p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
   | COrL_prf (p1,p2) => raise (excErr "checkPlus: ")
 
   | CNegR_prf p => raise (excErr "checkPlus: ")
-  | CNegL_prf (p,f) => raise (excErr "checkPlus: ")
+  | CNegL_prf (f,p) => raise (excErr "checkPlus: ")
 
   | CForaL_prf (p,A,t,x) => (calcPlusT acc p ln ForaL A t x)
   | CExisR_prf (p,A,t,x) => (calcPlusT acc p ln ExisR A t x)
