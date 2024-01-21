@@ -224,12 +224,12 @@ and Prf =
 | CIdent_prf of Fm
 | CCut_prf of Prf * Prf
 
-| CAnd1L_prf of Prf * Fm
-| CAnd2L_prf of Prf * Fm
+| CAnd1L_prf of Fm * Prf
+| CAnd2L_prf of Fm * Prf
 | CAndR_prf of Prf * Prf
 
-| COr1R_prf of Prf * Fm
-| COr2R_prf of Prf * Fm
+| COr1R_prf of Fm * Prf
+| COr2R_prf of Fm * Prf
 | COrL_prf of Prf * Prf
 
 | CImplL_prf of Prf * Prf
@@ -289,12 +289,12 @@ fun Cut_prf p1 p2 = CCut_prf (p1, p2);
 fun ImplL_prf p1 p2 = CImplL_prf (p1, p2);
 fun ImplR_prf p = CImplR_prf p;
 
-fun And1L_prf p f = CAnd1L_prf (p,f);
-fun And2L_prf p f = CAnd2L_prf (p,f);
+fun And1L_prf f p = CAnd1L_prf (f,p);
+fun And2L_prf f p = CAnd2L_prf (f,p);
 fun AndR_prf p1 p2 = CAndR_prf (p1,p2);
 
-fun Or1R_prf p f = COr1R_prf (p,f);
-fun Or2R_prf p f = COr2R_prf (p,f);
+fun Or1R_prf f p = COr1R_prf (f,p);
+fun Or2R_prf f p = COr2R_prf (f,p);
 fun OrL_prf p1 p2 = COrL_prf (p1,p2);
 
 fun NegR_prf p = CNegR_prf p; (*Delta = Bot*)
@@ -1089,10 +1089,10 @@ val Ded = ImplR;
 (l |- A \/ B)
 **)
 
-fun Or1R (T:Thm)(B:Fm): Thm =
+fun Or1R (B:Fm)(T:Thm): Thm =
   case T of
     CPROVED ((l, A), p) =>
-      PROVED l (Or A B) (Or1R_prf p B)
+      PROVED l (Or A B) (Or1R_prf B p)
 ;
 
 (**
@@ -1100,10 +1100,10 @@ fun Or1R (T:Thm)(B:Fm): Thm =
 -------------
 (l |- A \/ B)
 **)
-fun Or2R (T:Thm)(A:Fm): Thm =
+fun Or2R (A:Fm)(T:Thm): Thm =
   case T of
     CPROVED ((l, B), p) =>
-      PROVED l (Or A B) (Or2R_prf p A)
+      PROVED l (Or A B) (Or2R_prf A p)
 ;
 
 (** Or Left **)
@@ -1137,14 +1137,14 @@ fun OrL (T1:Thm)(T2:Thm): Thm =
 ------------------ (And1L B)
 ((A /\ B), l |- C)
 **)
-fun And1L (T:Thm)(B:Fm): Thm =
+fun And1L (B:Fm)(T:Thm): Thm =
   (case T of
     CPROVED ((Ant, Kon), p) =>
     (case Ant of
       [] =>
         ERROR "And1L: There are no assumptions in the Ctx."
       | A :: l =>
-        PROVED ((And A B)::l) Kon (And1L_prf p B)
+        PROVED ((And A B)::l) Kon (And1L_prf B p)
     )
   )
 ;
@@ -1154,13 +1154,13 @@ fun And1L (T:Thm)(B:Fm): Thm =
 ------------------
 ((A /\ B), l |- C)
 **)
-fun And2L (T:Thm)(A:Fm): Thm =
+fun And2L (A:Fm)(T:Thm): Thm =
   (case T of
     CPROVED ((Ant, C), p) =>
   (case Ant of
     [] => ERROR "And2L: There are no assumptions in the Ctx."
   | B :: l =>
-    PROVED ((And A B)::l) C (And2L_prf p A)
+    PROVED ((And A B)::l) C (And2L_prf A p)
   ))
 ;
 
@@ -2105,12 +2105,12 @@ fun check (p:Prf) : Thm =
   | CImplL_prf (p1, p2) => ImplL (check p1) (check p2)
   | CImplR_prf p => ImplR (check p)
 
-  | CAnd1L_prf (p,f) => And1L (check p) f
-  | CAnd2L_prf (p,f) => And2L (check p) f
+  | CAnd1L_prf (f,p) => And1L f (check p)
+  | CAnd2L_prf (f,p) => And2L f (check p)
   | CAndR_prf (p1,p2) => AndR (check p1) (check p2)
 
-  | COr1R_prf (p,f)   => Or1R (check p) f
-  | COr2R_prf (p,f)   => Or2R (check p) f
+  | COr1R_prf (f,p)   => Or1R f (check p)
+  | COr2R_prf (f,p)   => Or2R f (check p)
   | COrL_prf  (p1,p2) => OrL  (check p1) (check p2)
 
   | CNegR_prf  p    => NegR (check p)
@@ -2143,12 +2143,12 @@ fun prev_proofs (p:Prf) : Prf list =
   | CImplL_prf (p1, p2) => [p1, p2]
   | CImplR_prf p => [p]
 
-  | CAnd1L_prf (p,f) => [p]
-  | CAnd2L_prf (p,f) => [p]
+  | CAnd1L_prf (f,p) => [p]
+  | CAnd2L_prf (f,p) => [p]
   | CAndR_prf (p1,p2) => [p1, p2]
 
-  | COr1R_prf (p,f)   => [p]
-  | COr2R_prf (p,f)   => [p]
+  | COr1R_prf (f,p)   => [p]
+  | COr2R_prf (f,p)   => [p]
   | COrL_prf  (p1,p2) => [p1, p2]
 
   | CNegR_prf  p    => [p]
@@ -2240,12 +2240,12 @@ and checkPlus (acc:int) (p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
       val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
       val newthm = ImplR oldthm
     in (newthm, (acc,oldthm, oldln+ln+1)::h) end
-  | CAnd1L_prf (p,f) => raise (excErr "checkPlus: ")
-  | CAnd2L_prf (p,f) => raise (excErr "checkPlus: ")
+  | CAnd1L_prf (f,p) => raise (excErr "checkPlus: ")
+  | CAnd2L_prf (f,p) => raise (excErr "checkPlus: ")
   | CAndR_prf (p1,p2) => raise (excErr "checkPlus: ")
 
-  | COr1R_prf (p,f) => raise (excErr "checkPlus: ")
-  | COr2R_prf (p,f) => raise (excErr "checkPlus: ")
+  | COr1R_prf (f,p) => raise (excErr "checkPlus: ")
+  | COr2R_prf (f,p) => raise (excErr "checkPlus: ")
   | COrL_prf (p1,p2) => raise (excErr "checkPlus: ")
 
   | CNegR_prf p => raise (excErr "checkPlus: ")
@@ -2564,12 +2564,12 @@ QED
 *)
 
 (* number in a rule means the place in conjugation where the original formula stays *)
-Thm_show (And1L (Ident AA) BB);
+Thm_show (And1L BB (Ident AA));
 
 fun and_elim1_I (th:Thm) : Thm =
   case th of
     CPROVED ((l,(CAnd (A,B))),p) => 
-      impl_to_infer (InCtx (ctx_of th) (ImplR (And1L (Ident A) B )) ) th
+      impl_to_infer (InCtx (ctx_of th) (ImplR (And1L B (Ident A))) ) th
   | _ => raise (excErr "alert")
 ;
 
@@ -2578,7 +2578,7 @@ fun and_elim1_I (th:Thm) : Thm =
 let
   val _ = print_endl "";
   val _ = print_endl "TEST: and_elim1_I ";
-  val _ = Thm_show (ImplR (And1L (Ident AA) BB ));
+  val _ = Thm_show (ImplR (And1L BB (Ident AA)));
   
   val inference = (and_elim1_I);
   val arg = cheat [LL] (AA/\BB); (*Ident (AA/\BB)*)
@@ -2595,7 +2595,7 @@ end;
 fun and_elim2_I (th:Thm) : Thm =
   case th of
     CPROVED ((l,(CAnd (A,B))),p) => 
-      impl_to_infer (InCtx l (ImplR (And2L (Ident B) A ))) th
+      impl_to_infer (InCtx l (ImplR (And2L A (Ident B)))) th
   | _ => raise (excErr "alert")
 ;
 
@@ -2603,7 +2603,7 @@ fun and_elim2_I (th:Thm) : Thm =
 let
   val _ = print_endl "";
   val _ = print_endl "TEST: and_elim2_I ";
-  val _ = Thm_show (ImplR (And2L (Ident BB) AA ));
+  val _ = Thm_show (ImplR (And2L AA (Ident BB)));
   
   val inference = (and_elim2_I);
   val arg = cheat [LL] (AA/\BB); (*Ident (AA/\BB)*)
