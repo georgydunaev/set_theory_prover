@@ -126,6 +126,9 @@ and
 Restr =
   CSubst of Variable * Term
 and
+BoundFm =
+  CBind of Variable * Fm
+and
 Fm =
 (**Pure 1st order predicate logic**)
   CBot
@@ -260,35 +263,83 @@ and Prf =
 |     CImplR_prf of Prf
 
 |      CNegL_prf of  Fm * Prf
-|      CNegR_prf of Prf
+|      CNegR_prf of       Prf
 
 |     CForaL_prf of  Fm * Term     * Variable * Prf
 |     CExisR_prf of  Fm * Term     * Variable * Prf
 |     CForaR_prf of  Fm * Variable * Variable * Prf
 |     CExisL_prf of  Fm * Variable * Variable * Prf
 (*
-| CWSelect_prf of Prf * Fm
-| CDouble_prf of Prf
-| CReduct_prf of Prf
+|   CWSelect_prf of Prf * Fm
+|    CDouble_prf of Prf
+|    CReduct_prf of Prf
 *)
-(** Axioms: **)
+(** Built-in Axioms: **)
 (* forall Y : (Y in {x|phi[x/W]} <-> ((Y set)/\(phi[Y/W])) ) *)
 |   CComprAx_prf of Fm(*phi*) * Variable(*Y*) * Variable(*x*) * Variable(*W*)
 (* (PK C K) --> (V C K) *)
 |  CEpsIndAx_prf of Term(*K*) (* it is ok to use Term here, since no side conditions required. *)
-(** Definitions **)
+(** Built-in Definitions: **)
 (* forall A: forall B: (A=B <-> ((A ⊆ B)/\(A ⊆ B)) ) *)
 |     CEqDef_prf of Variable * Variable
-
 |    CIffDef_prf of       Fm * Fm
 (* forall A: forall B: (A ⊆ B <-> forall x: x in A -> x in B) *)
 |    CSubDef_prf of Variable * Variable * Variable
 (* forall B: ( (B set) <-> exists x: x in B) *)
 |    CSetDef_prf of Variable * Variable
 
+(* Pow K = Class v (Sub v K) *)
+|    CPowDef_prf of Variable(*v*) * Term(*K*)
+(** User definitions: **)
+(** 
+1) all bound variables are required to be different from all other variables?
+2) distinct variables groups?
+3) all variables are distinct?
+Pro: easier to implement
+Cons:
+Sometimes not necessary. When?
+only for example: X=Y /\ Y=Z -> X=Z
 
+I need to restrict somehow check of distinctness.
+Because I don't want 
+Here proofs are good only if conditions.
+
+Distinctness is weird.
+We don't need to keep it with us.
+If theorem is proven, then no questions about distinctness can be asked.
+Distinctness of variables is only required for schemes of statements.
+Our definitions are not schemes.
+Only axioms are scchematic.
+That's why they are build-in.
+But what if I want to define some quantifier-like entity? HERE IS THE PROBLEM.
+
+
+Pair : Term * Term -> Term
+{x,y} := {b | (b=x)\/(b=y) }
+
+Variable b is fixed in the proof-term.
+(Class b (Or (Eq b x) (Eq b y)))
+Class b
+
+(lam x: t) := {(x,t)| Top }
+lam : (Variable * Term) -> Term
+
+
+Since there are no variables, the is no
+
+**)
 ;
+
+(**
+fun all_variables (f:Fm) : Variable list
+  = ...
+
+f
+**)
 (*val cheat_prf = Ccheat_prf;*)
+
+
+
 
 fun ERROR s = (raise (excErr s));
 
@@ -907,7 +958,7 @@ Remark: consider situation with several substitution of the same variable!!! (mi
 **)
 (**
 "acc" is a list of previously bounded variables.
-We cannot have terms containing them be inserted in formula.
+I cannot have terms containing them be inserted in formula.
 **)
 (*
            if (not (t = (CV v))) andalso (Term_acc_isFree t acc) then
@@ -916,7 +967,24 @@ We cannot have terms containing them be inserted in formula.
               t
  
 *)
-fun Variable_simsubst (acc : Variable list) (rl:Restr list) (x:Variable): Term =
+(*
+for a binder, let's define a function that gets rid of substitutions of binded variables
+*)
+fun clean_rl (w:Variable) : Restr list -> Restr list
+  = List.filter (fn r => (case r of CSubst (v,u) => not (Variable_eq v w)))
+;
+
+fun 
+  va1_term (unary_f:Fm->Term) (acc : Variable list) (rl:Restr list) (f:Fm) : Term option=
+    Option.map unary_f (Fm_simsubst_hlp acc rl f)
+and
+  va1 (unary_f:Fm->Fm) (acc : Variable list) (rl:Restr list) (f:Fm) : Fm option=
+    Option.map unary_f (Fm_simsubst_hlp acc rl f)
+and
+  va2 binary_f acc rl f1 f2 =
+    Option_map2 binary_f (Fm_simsubst_hlp acc rl f1) (Fm_simsubst_hlp acc rl f2)
+and
+Variable_simsubst (acc : Variable list) (rl:Restr list) (x:Variable): Term =
   case rl of
     [] => (CV x)
   | he::ta =>
@@ -944,7 +1012,19 @@ and
         (Variable_simsubst acc rl v)
   | Cc => Cc
   | CClass (vv,ff) =>
-        (Class vv (valOf (Fm_simsubst_hlp acc rl ff)))
+        (* (Class vv (valOf (Fm_simsubst_hlp acc rl ff))) *)        
+        (valOf (va1_term (Class vv) (vv::acc) (clean_rl vv rl) ff))
+(* Two cases:
+Case1: x=w
+  {w|phi}[t/x] 
+= {w|phi}[t/w]
+= {w|phi} (nothing changed since w is not free in term {w|phi})
+Case2:
+what if w is free in t? This will work only if w is not free in phi, otherwise it will give error message.
+{w|phi}[t/x] =  {w|phi[t/x]}
+
+
+*)
 (*  | CEps (vv,ff) =>
         (Eps vv (valOf (Fm_simsubst_hlp acc rl ff))) (*todo: option instead of raise/valOf*)
     | CNone => None
@@ -953,12 +1033,6 @@ and
 and Restr_simsubst (acc : Variable list) (rl:Restr list) (r:Restr) : Restr =
   case r of
     CSubst (v, u) => CSubst (v, Term_simsubst acc rl u)
-and
-  va1 unary_f acc rl f =
-    Option.map unary_f (Fm_simsubst_hlp acc rl f)
-and
-  va2 binary_f acc rl f1 f2 =
-    Option_map2 binary_f (Fm_simsubst_hlp acc rl f1) (Fm_simsubst_hlp acc rl f2)
 and
   Fm_simsubst_hlp (acc : Variable list) (rl:Restr list) (A:Fm) : Fm option =
   case A of
@@ -969,8 +1043,8 @@ and
   | CIff (f1, f2) => va2 Iff acc rl f1 f2  
   | CAnd (f1, f2) => va2 And acc rl f1 f2
   | COr (f1, f2) => va2 Or acc rl f1 f2
-  | CFora (v, f) => va1 (Fora v) (v::acc) rl f
-  | CExis (v, f) => va1 (Exis v) (v::acc) rl f
+  | CFora (v, f) => va1 (Fora v) (v::acc) (clean_rl v rl) f
+  | CExis (v, f) => va1 (Exis v) (v::acc) (clean_rl v rl) f
 (*
   | CExists t => SOME (CExists (Term_simsubst acc rl t))
   | CUnique t => SOME (CUnique (Term_simsubst acc rl t))
@@ -1054,7 +1128,7 @@ A|-A
 fun Ident (A:Fm):Thm =
   PROVED [A] A (Ident_prf A)
 
-(* The rule is too general, but should we tolerate it? *)
+(* The rule is too general, but should I tolerate it? *)
 (** Cut Rule T1:(C1|-A) & T2:(A,C2|-B) ==> (Cut T1 T2):(C1,C2|-B) **)
 fun Cut (T1:Thm) (T2:Thm) : Thm =
   (case T1 of
@@ -2117,8 +2191,50 @@ fun EqDef (A':Variable) (B':Variable) : Thm = (
   end
 );
 
+(*
 
-(* forall Y : (Y in {x|phi[x/W]} <-> ((Y set)/\(phi[Y/W])) ) *)
+3)  (W in {W|phi}) -> phi
+    (W set)/\(phi) -> (W in {W|phi})
+
+{W|phi}[x/W] := ? {W|phi}. Good.
+
+2) {x|phi[x/W]} = {W|phi} (if x is not free in phi)
+
+{x|phi}[x/W]
+Class (Bind W phi)
+Class: BindedFm -> Fm
+Forall: BindedFm -> Fm
+
+(Bind W phi)[x/W] = (Bind W phi)[]
+(Bind W phi)[x/Q] = (Bind W phi[x/Q])
+
+1) ( (W in {W|phi}) <-> ((W set)/\(phi)) )
+
+
+{x|phi[x/W]}={y|phi[y/W]} (if both x and y are not free in phi)
+            ={W|phi[W/W]}
+            ={W|phi}
+
+((W in {x|phi[x/W]}) <-> ((W set)/\(phi)) )
+
+*)
+(* for pair:
+phi ==  (W=A)\/(W=B)
+(x=A)\/(x=B)
+(Y=A)\/(Y=B)
+
+(A=A)\/(A=B)
+What prevents Y to be A???
+*)
+(*|-forall W: P 
+ -------------
+ |- P[Y/W]
+*)
+
+(* forall Y: P[Y/W] *)
+
+(* forall Y : (((W in {x|phi[x/W]}) <-> ((W set)/\(phi)) )[Y/W]) *)
+(* forall Y : ((W in {x|phi[x/W]}) <-> ((Y set)/\(phi[Y/W])) ) *)
 fun ComprAx (phi:Fm)(Y':Variable)(x':Variable)(W':Variable) : Thm =
   let
     val Y = CV Y';
@@ -2128,6 +2244,8 @@ fun ComprAx (phi:Fm)(Y':Variable)(x':Variable)(W':Variable) : Thm =
     val phiYW_opt = Fm_subst Y W' phi
     val phixW = case phixW_opt of SOME f => f | NONE => (raise (excErr "CComprAx: subst1"))
     val phiYW = case phiYW_opt of SOME f => f | NONE => (raise (excErr "CComprAx: subst2"))
+    val _ = if (isFree Y' phi) then raise (excErr ("'Y' should not be free in 'phi'")) else ()
+    val _ = if (isFree Y' phixW) then raise (excErr ("'Y' should not be free in 'phi[x/W]'")) else ()
     val f = (Fora Y' (Iff (In Y (Class x' phixW)) (And (Set Y) phiYW)))
   in
     PROVED [] f (ComprAx_prf phi Y' x' W')
