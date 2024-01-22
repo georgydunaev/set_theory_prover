@@ -112,7 +112,7 @@ datatype Term =
     It may be a choice function.
   *)
 
-| CClass of (Variable * Fm)
+| CClass of (BoundFm)
 (* It will be defined later via definitions mechanism.
 (*| CEps of (Variable * Fm)*)
 (*| CIota of (Variable * Fm  )*)
@@ -138,8 +138,8 @@ Fm =
 | CIff   of (Fm * Fm)
 | CAnd   of (Fm * Fm)
 | COr    of (Fm * Fm)
-| CFora  of (Variable * Fm)
-| CExis  of (Variable * Fm)
+| CFora  of (BoundFm)(*Variable * Fm*)
+| CExis  of (BoundFm)(*Variable * Fm*)
 (** Equality **)
 | CEq    of (Term * Term)
 (*
@@ -152,16 +152,27 @@ Fm =
 | CSet   of (Term)
 | CSub   of (Term * Term)
 
-| CIsEmpty of (Term)
+(*| CIsEmpty of (Term)*)
 (** Temporary, for debug: closed formmulas **)
 | CCF    of string;
 ;
 
 (** Curried constructors for terms **)
+fun Bind  v f =  CBind (v, f);
+fun Fora  v f =  CFora (Bind v f);
+fun Exis  v f =  CExis (Bind v f);
+fun Class v f = CClass (Bind v f);
+
+(*
+fun Fora  v f = CFora  (v, f)
+fun Exis  v f = CExis  (v, f)
+fun Class v f = CClass (v, f)
+*)
+
 (*
 fun Eps   v f = CEps   (v,f);
 *)
-fun Class v f = CClass (v,f);
+
 val EmptySet  = CEmptySet   ;
 fun Power t   = CPower t    ;
 val Sets      = CSets       ;
@@ -213,11 +224,6 @@ val op <-> = CIff
 infix ⊆
 val op ⊆ = CSub
 *)
-
-fun Fora  v f = CFora  (v, f)
-fun Exis  v f = CExis  (v, f)
-fun Class v f = CClass (v, f)
-
 (*** DERIVATION ***)
 type Ctx  = Fm list (* Context *)
 type Stmt = Ctx * Fm (* Statement *)
@@ -276,7 +282,7 @@ and Prf =
 *)
 (** Built-in Axioms: **)
 (* forall Y : (Y in {x|phi[x/W]} <-> ((Y set)/\(phi[Y/W])) ) *)
-|   CComprAx_prf of Fm(*phi*) * Variable(*Y*) * Variable(*x*) * Variable(*W*)
+|   CComprAx_prf of Variable(*W*) * Fm(*phi*)
 (* (PK C K) --> (V C K) *)
 |  CEpsIndAx_prf of Term(*K*) (* it is ok to use Term here, since no side conditions required. *)
 (** Built-in Definitions: **)
@@ -390,15 +396,16 @@ fun  Reduct_prf p     =  CReduct_prf p;
 *)
 
 (** Axioms **)
-fun  ComprAx_prf phi Y' x' W' =  CComprAx_prf (phi,Y',x',W');
-fun EpsIndAx_prf K            = CEpsIndAx_prf (K)           ;
+fun  ComprAx_prf W' phi =  CComprAx_prf (W',phi);
+fun EpsIndAx_prf K      = CEpsIndAx_prf (K)     ;
 
 (** Definitions **)
-fun EqDef_prf x y = CEqDef_prf (x,y);
-fun IffDef_prf A B = CIffDef_prf (A,B);
+fun  EqDef_prf x y   =  CEqDef_prf (x,y);
+fun IffDef_prf A B   = CIffDef_prf (A,B);
 fun SubDef_prf A B x = CSubDef_prf (A,B,x);
-fun SetDef_prf B x = CSetDef_prf (B,x);
+fun SetDef_prf B x   = CSetDef_prf (B,x);
 
+fun PowDef_prf x B   = CPowDef_prf (x,B);
 (*
 Write a proof
 *)
@@ -719,7 +726,7 @@ fun Term_upp (bound:Variable list) (x:Term) : string =
   | CNone => "None"
   | CAny  => "Any"
 *)
-  | CClass (v,f) => "{"^(Term_upp [v] (CV v))^"|"^(Fm_upp (v::bound) f)^"}"
+  | CClass (CBind (v,f)) => "{"^(Term_upp [v] (CV v))^"|"^(Fm_upp (v::bound) f)^"}"
   | CEmptySet    => sEmptySet
   | CSets        => "Sets"
   | CPower t     => "Pow("^(Term_upp bound t)^")"
@@ -748,8 +755,8 @@ and
   | CIff (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sIff^(Fm_uppb_hlp f2 true)) flag  
   | CAnd (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sAnd^(Fm_uppb_hlp f2 true)) flag
   | COr (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sOr^(Fm_uppb_hlp f2 true)) flag
-  | CFora (v, f) => sFora^""^(Term_upp [v] (CV v))^":"^(Fm_upp_hlp (v::bound) f true)
-  | CExis (v, f) => sExis^""^(Term_upp [v] (CV v))^":"^(Fm_upp_hlp (v::bound) f true)
+  | CFora (CBind (v, f)) => sFora^""^(Term_upp [v] (CV v))^":"^(Fm_upp_hlp (v::bound) f true)
+  | CExis (CBind (v, f)) => sExis^""^(Term_upp [v] (CV v))^":"^(Fm_upp_hlp (v::bound) f true)
   | CEq (t1,t2) => (Term_uppb t1)^"="^(Term_uppb t2)
 (*
   | CExists t => paren(Term_uppb t)^sExists
@@ -758,6 +765,7 @@ and
   | CIn  (t1,t2) => (Term_uppb t1)^sIn ^(Term_uppb t2)
   | CSet t => parenf ((Term_uppb t)^" set") true
   | CSub (t1,t2) => (Term_uppb t1)^sSub^(Term_uppb t2)
+
   | CCF n => n
   end
 and
@@ -851,16 +859,23 @@ val disj_list : bool list -> bool =
  foldr (fn (x,y) => x orelse y) false
 ;
 
-fun Term_isFree (x:Variable)(t:Term):bool =
+fun BoundFm_isFree (x:Variable)(B:BoundFm):bool = (
+  case B of
+    CBind (v,f) => (if Variable_eq x v then false else (Fm_isFree x f))
+)
+and Term_isFree (x:Variable)(t:Term):bool =
   case t of
     CV v => (Variable_eq x v)
   | Cc => false
 (*  | CEps (v, f) => if Variable_eq x v then false else (Fm_isFree x f) *)
-  | CClass (v, f) => if Variable_eq x v then false else (Fm_isFree x f)
+  | CClass B => BoundFm_isFree x B 
 (*
   | CNone => false
   | CAny  => false
 *)
+  | CEmptySet => false
+  | CPower t => Term_isFree x t 
+  | CSets => false
 and RL_isFree (x:Variable)(rl:Restr list):bool =
   case rl of
     [] => true
@@ -884,8 +899,8 @@ and Fm_isFree (x:Variable)(A:Fm): bool =
   | CIff (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | CAnd (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | COr (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
-  | CFora (v, f) => (not (Variable_eq x v)) andalso (Fm_isFree x f)
-  | CExis (v, f) => (not (Variable_eq x v)) andalso (Fm_isFree x f)
+  | CFora B => BoundFm_isFree x B
+  | CExis B => BoundFm_isFree x B
   | CEq (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
 (*
   | CExists t => (Term_isFree x t)
@@ -975,6 +990,9 @@ fun clean_rl (w:Variable) : Restr list -> Restr list
 ;
 
 fun 
+(*  BoundFm_va1 (unary_f:Fm->BoundFm) (acc : Variable list) (rl:Restr list) (f:Fm) : BoundFm option=
+    Option.map unary_f (Fm_simsubst_hlp acc rl f)
+and*)
   va1_term (unary_f:Fm->Term) (acc : Variable list) (rl:Restr list) (f:Fm) : Term option=
     Option.map unary_f (Fm_simsubst_hlp acc rl f)
 and
@@ -984,9 +1002,14 @@ and
   va2 binary_f acc rl f1 f2 =
     Option_map2 binary_f (Fm_simsubst_hlp acc rl f1) (Fm_simsubst_hlp acc rl f2)
 and
-Variable_simsubst (acc : Variable list) (rl:Restr list) (x:Variable): Term =
+BoundFm_simsubst (acc : Variable list) (rl:Restr list) (B:BoundFm): BoundFm option =
+  case B of
+    CBind (vv,ff) =>
+        (Option.map (Bind vv) (Fm_simsubst_hlp (vv::acc) (clean_rl vv rl) ff))
+and
+Variable_simsubst (acc : Variable list) (rl:Restr list) (x:Variable): Term option =
   case rl of
-    [] => (CV x)
+    [] => SOME (CV x)
   | he::ta =>
     (
       case he of
@@ -994,26 +1017,30 @@ Variable_simsubst (acc : Variable list) (rl:Restr list) (x:Variable): Term =
         (
           if (Variable_eq v x) then
             (if (t = (CV v)) then
-              t
+              SOME t
             else 
               (if (Term_acc_isFree t acc) then
-                (raise (excErr eBadSimSubst))
+                (*(raise (excErr eBadSimSubst));*)
+                NONE
               else
-                t) 
+                SOME t) 
             )           
           else
             (Variable_simsubst acc ta x)
         )
     )
 and
-  Term_simsubst (acc : Variable list) (rl:Restr list) (u:Term) : Term (*Todo: option*) =
+  Term_simsubst (acc : Variable list) (rl:Restr list) (u:Term) : Term option =
   case u of
     CV v =>
         (Variable_simsubst acc rl v)
-  | Cc => Cc
-  | CClass (vv,ff) =>
+  | Cc => SOME Cc
+  | CClass B => Option.map CClass (BoundFm_simsubst acc rl B)
+  (**
+  (vv,ff) =>
         (* (Class vv (valOf (Fm_simsubst_hlp acc rl ff))) *)        
         (valOf (va1_term (Class vv) (vv::acc) (clean_rl vv rl) ff))
+**)
 (* Two cases:
 Case1: x=w
   {w|phi}[t/x] 
@@ -1030,9 +1057,15 @@ what if w is free in t? This will work only if w is not free in phi, otherwise i
     | CNone => None
     | CAny  => Any
 *)
+(* it works, but it is not used
 and Restr_simsubst (acc : Variable list) (rl:Restr list) (r:Restr) : Restr =
   case r of
     CSubst (v, u) => CSubst (v, Term_simsubst acc rl u)
+*)
+  | CEmptySet => SOME EmptySet
+  | CPower t => Option.map Power (Term_simsubst acc rl t) 
+  | CSets => SOME Sets
+
 and
   Fm_simsubst_hlp (acc : Variable list) (rl:Restr list) (A:Fm) : Fm option =
   case A of
@@ -1043,16 +1076,20 @@ and
   | CIff (f1, f2) => va2 Iff acc rl f1 f2  
   | CAnd (f1, f2) => va2 And acc rl f1 f2
   | COr (f1, f2) => va2 Or acc rl f1 f2
+  | CFora B => Option.map CFora (BoundFm_simsubst acc rl B)
+  | CExis B => Option.map CExis (BoundFm_simsubst acc rl B)
+(*
   | CFora (v, f) => va1 (Fora v) (v::acc) (clean_rl v rl) f
   | CExis (v, f) => va1 (Exis v) (v::acc) (clean_rl v rl) f
+*)
 (*
   | CExists t => SOME (CExists (Term_simsubst acc rl t))
   | CUnique t => SOME (CUnique (Term_simsubst acc rl t))
 *)
-  | CEq (t1,t2) => SOME (Eq (Term_simsubst acc rl t1) (Term_simsubst acc rl t2))
-  | CIn (t1,t2) => SOME (In (Term_simsubst acc rl t1) (Term_simsubst acc rl t2))
-  | CSet t      => SOME (Set (Term_simsubst acc rl t))
-  | CSub (t1,t2) => SOME (Sub (Term_simsubst acc rl t1) (Term_simsubst acc rl t2))
+  | CEq (t1,t2) => Option_map2 Eq (Term_simsubst acc rl t1) (Term_simsubst acc rl t2)
+  | CIn (t1,t2) => Option_map2 In (Term_simsubst acc rl t1) (Term_simsubst acc rl t2)
+  | CSet t      => Option.map  Set (Term_simsubst acc rl t)
+  | CSub (t1,t2) => Option_map2 Sub (Term_simsubst acc rl t1) (Term_simsubst acc rl t2)
   
   | CCF n => SOME (CCF n)
 and
@@ -1705,9 +1742,9 @@ fun ForaR_tac (y:Variable)(g:Goal) : Goal list * Validation = (
   case g of
     (Ant, Kon) =>
   (case Kon of
-    CFora (x,A) =>
+    CFora (CBind (x,A)) =>
   (
-  if (disj_list (map (Fm_isFree y) ((Fora x A)(*is it necessary?yes*)::Ant))) then
+  if (disj_list (map (Fm_isFree y) ((Fora x A)(*is it necessary?yes!*)::Ant))) then
     raise (excErr "ForaR_tac: a free variable chosen.")
   else
     case (Fm_subst (CV y) x A) of
@@ -1820,7 +1857,7 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation =
     [] => raise (excErr "ExisL_tac: quantifier not found")
   | ExA::l =>
   (case ExA of
-    CExis (x,A) =>
+    CExis (CBind (x,A)) =>
   (
   if (disj_list (map (Fm_isFree y) (B::ExA::l))) then
     raise (excErr "ExisL_tac: a free variable chosen!")
@@ -1887,7 +1924,7 @@ fun ForaL_tac (t:Term)(g:Goal) : Goal list * Validation =
     []     => (raise (excErr "ForaL_tac: the context is empty."))
   | FxA::l =>  
   (case FxA of  
-     CFora (x,A) =>
+     CFora (CBind (x,A)) =>
 (
   let
     val Atx_opt = (Fm_subst t x A)
@@ -1923,7 +1960,7 @@ fun ExisR_tac (t:Term)(g:Goal) : Goal list * Validation =
   (case g of
     (Ant, Kon) =>
   (case Kon of
-      CExis (x,A) => (
+      CExis (CBind (x,A)) => (
   let
     val Atx_opt =  (Fm_subst t x A)
     (*val _ = print_endl ("debug1: "^ (Fm_upp A))*)
@@ -2235,6 +2272,7 @@ What prevents Y to be A???
 
 (* forall Y : (((W in {x|phi[x/W]}) <-> ((W set)/\(phi)) )[Y/W]) *)
 (* forall Y : ((W in {x|phi[x/W]}) <-> ((Y set)/\(phi[Y/W])) ) *)
+(*
 fun ComprAx (phi:Fm)(Y':Variable)(x':Variable)(W':Variable) : Thm =
   let
     val Y = CV Y';
@@ -2251,10 +2289,25 @@ fun ComprAx (phi:Fm)(Y':Variable)(x':Variable)(W':Variable) : Thm =
     PROVED [] f (ComprAx_prf phi Y' x' W')
   end
 ;
+*)
+
+(** (W in {W|phi}) <-> ((W set)/\(phi)) **)
+fun ComprAx (W':Variable)(phi:Fm) : Thm =
+  let
+    val W = CV W';
+    val f = (Iff (In W (Class W' phi)) (And (Set W) phi))
+  in
+    PROVED [] f (ComprAx_prf W' phi)
+  end
+;
 
 fun EpsIndAx (K:Term) : Thm =
   PROVED [] (Impl (Sub (Power K) K) (Sub Sets K)) (EpsIndAx_prf K)
-  
+;
+fun PowDef (v:Variable)(K:Term) : Thm =
+  PROVED [] (Eq (Power K) (Class v (Sub (CV v) K))) (PowDef_prf v K)
+;
+
 fun check (p:Prf) : Thm =
   case p of
     Ccheat_prf (l,A) => (print_endl "cheater"; cheat l A) (*raise (excErr "Ccheat_prf")*)
@@ -2287,15 +2340,17 @@ fun check (p:Prf) : Thm =
   | CExisR_prf (A,t,x,p) => ExisR A t x (check p)
   | CForaR_prf (A,y,x,p) => ForaR A y x (check p)
   | CExisL_prf (A,y,x,p) => ExisL A y x (check p)
-  (* Axioms *)
-  | CComprAx_prf (phi,Y,x,W) => ComprAx phi Y x W
+  (** Axioms **)
+  |  CComprAx_prf (W',phi) => ComprAx W' phi
+  | CEpsIndAx_prf K        => EpsIndAx K
 
-  (* Definitions *)
+  (** Definitions **)
   | CEqDef_prf   (x,y) => EqDef x y
   | CIffDef_prf  (A,B) => IffDef A B 
-  | CSetDef_prf   (B,x) => SetDef   B x 
+  | CSetDef_prf   (B,x) => SetDef   B x  (* forall B: ( (B set) <-> exists x: x in B) *) 
   | CSubDef_prf (A,B,x) => SubDef A B x
-(* forall B: ( (B set) <-> exists x: x in B) *)
+  | CPowDef_prf (v,K) => PowDef v K  (* Pow K = Class v (Sub v K) *)
+
 ;
 
 
@@ -2328,12 +2383,17 @@ fun prev_proofs (p:Prf) : Prf list =
   | CExisR_prf (A,t,x,p) => [p]
   | CForaR_prf (A,y,x,p) => [p]
   | CExisL_prf (A,y,x,p) => [p]
+  (** Axioms **)
+  |  CComprAx_prf (W',phi) => []
+  | CEpsIndAx_prf K        => []
 
-  | CIffDef_prf  (A,B) => []
-
+  (** Definitions **)
+  | CEqDef_prf    (s,t) => []
+  | CIffDef_prf   (A,B) => []
   | CSetDef_prf   (B,x) => []
   | CSubDef_prf (A,B,x) => []
-
+  | CPowDef_prf   (v,K) => []
+;
 
 fun Thm_toPrf (thm:Thm) : Prf =
   case thm of
@@ -2969,7 +3029,7 @@ fun instance (B:Fm)(t:Term)(x:Variable) : Thm =
 fun inst (t:Term)(th:Thm): Thm =
   (*try catch exception*)
   (case th of
-    CPROVED ((l,(CFora (x,B))),p) => ( 
+    CPROVED ((l,(CFora (CBind (x,B)))),p) => ( 
   let
     val Btx_opt = (Fm_subst t x B)
   in
