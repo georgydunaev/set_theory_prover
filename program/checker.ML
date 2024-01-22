@@ -121,6 +121,7 @@ datatype Term =
 (** Term constructors useful for formulating axioms, built-in **)
 | CEmptySet
 | CPower of (Term)
+| CImage of (Term * Term)
 | CSets (* class of all sets *)
 and
 Restr =
@@ -150,6 +151,7 @@ Fm =
 (** Set-theoretic part (All necessary propositional symbols of class theory, built-in) **)
 | CIn    of (Term * Term)
 | CSet   of (Term)
+| CFunc  of (Term)
 | CSub   of (Term * Term)
 
 (*| CIsEmpty of (Term)*)
@@ -169,6 +171,7 @@ fun Eps   v f = CEps   (Bind v f);
 
 val EmptySet  = CEmptySet   ;
 fun Power t   = CPower t    ;
+fun Image t1 t2 = CImage (t1, t2);
 val Sets      = CSets       ;
 
 
@@ -192,7 +195,9 @@ fun Or t1 t2 = COr (t1, t2);
 
 fun In t1 t2 = CIn (t1, t2);
 fun Sub t1 t2 = CSub (t1, t2);
+
 fun Set t = CSet t;
+fun Func t = CFunc t;
 
 val EmptySet = CEmptySet;
 fun Power t  = CPower t ;
@@ -295,6 +300,7 @@ Therefore,
 |   CComprAx_prf of Variable(*W*) * Fm(*phi*)
 (* (PK C K) --> (V C K) *)
 |  CEpsIndAx_prf of Term(*K*) (* it is ok to use Term here, since no side conditions required. *)
+|  CPowSetAx_prf of Term (* (A set) -> (Pow(A))*)
 (** Built-in Definitions: **)
 (* forall A: forall B: (A=B <-> ((A ⊆ B)/\(A ⊆ B)) ) *)
 |     CEqDef_prf of Variable * Variable
@@ -408,6 +414,7 @@ fun  Reduct_prf p     =  CReduct_prf p;
 (** Axioms **)
 fun  ComprAx_prf W' phi =  CComprAx_prf (W',phi);
 fun EpsIndAx_prf K      = CEpsIndAx_prf (K)     ;
+fun PowSetAx_prf K      = CPowSetAx_prf (K)     ;
 
 (** Definitions **)
 fun  EqDef_prf x y   =  CEqDef_prf (x,y);
@@ -672,8 +679,12 @@ val sEmptySet = "\226\136\133"
 val sDerives = "\226\138\162 "
 
 val sEps = "\201\155" (*small epsilon: https://symbl.cc/en/025B/ *)
-val sSub = "\226\138\134"
+val sSub = "\226\138\134 "
+val sPow="\240\157\146\171 "; (*https://symbl.cc/en/1D4AB/*)
 
+val sPhi = "\240\157\155\151";
+val phi = (CF sPhi);
+print_endl sPhi; 
 (* For non-standar syntax & semantics
 val sExists = " exists"
 val sUnique = " unique"
@@ -739,7 +750,8 @@ fun Term_upp (bound:Variable list) (x:Term) : string =
   | CClass (CBind (v,f)) => "{"^(Term_upp [v] (CV v))^"|"^(Fm_upp (v::bound) f)^"}"
   | CEmptySet    => sEmptySet
   | CSets        => "Sets"
-  | CPower t     => "Pow("^(Term_upp bound t)^")"
+  | CPower t     => sPow^"("^(Term_upp bound t)^")"
+  | CImage (t1,t2) => (Term_upp bound t1)^"["^(Term_upp bound t2)^"]"
 and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
  Restr_upp (bound:Variable list) (x:Restr) : string =
   case x of
@@ -772,10 +784,11 @@ and
   | CExists t => paren(Term_uppb t)^sExists
   | CUnique t => paren(Term_uppb t)^sUnique
 *)
-  | CIn  (t1,t2) => (Term_uppb t1)^sIn ^(Term_uppb t2)
+  | CIn  (t1,t2) => parenf ((Term_uppb t1)^sIn ^(Term_uppb t2)) true
   | CSet t => parenf ((Term_uppb t)^" set") true
-  | CSub (t1,t2) => (Term_uppb t1)^sSub^(Term_uppb t2)
-
+  | CFunc t => parenf ((Term_uppb t)^" function") true  
+  | CSub (t1,t2) => parenf ((Term_uppb t1)^sSub^(Term_uppb t2)) true
+ 
   | CCF n => n
   end
 and
@@ -2315,6 +2328,11 @@ fun EpsIndAx (K:Term) : Thm =
   PROVED [] (Impl (Sub (Power K) K) (Sub Sets K)) (EpsIndAx_prf K)
 ;
 
+fun PowSetAx (A:Term) : Thm =
+  PROVED [] (Impl (Set A) (Set (Power A))) (PowSetAx_prf A)
+;
+(*|  CPowSetAx_prf of Term (* (A set) -> (Pow(A))*)*)
+
 fun PowDef (v:Variable)(K:Term) : Thm =
   PROVED [] (Eq (Power K) (Class v (Sub (CV v) K))) (PowDef_prf v K)
 ;
@@ -2354,6 +2372,7 @@ fun check (p:Prf) : Thm =
   (** Axioms **)
   |  CComprAx_prf (W',phi) => ComprAx W' phi
   | CEpsIndAx_prf K        => EpsIndAx K
+  | CPowSetAx_prf A        => PowSetAx A
 
   (** Definitions **)
   | CEqDef_prf   (x,y) => EqDef x y
@@ -2397,6 +2416,7 @@ fun prev_proofs (p:Prf) : Prf list =
   (** Axioms **)
   |  CComprAx_prf (W',phi) => []
   | CEpsIndAx_prf K        => []
+  | CPowSetAx_prf A        => []
 
   (** Definitions **)
   | CEqDef_prf    (s,t) => []
@@ -3102,7 +3122,33 @@ l |- phi
 l |- psi
 )
 **)
- 
+(*good: https://symbl.cc/en/1D6D7/*)
+print_endl "";
+print_endl "";
+
+print_endl "Definitions:";
+print_endl "...";
+
+print_endl "";
+print_endl "";
+
+
+print_endl "Axioms:";
+print_endl "1. Class comprehension axiom schema";
+Thm_show (check (ComprAx_prf vX phi));
+print_endl "2. Heredity axiom";
+Stmt_show ([], Impl (And (Set tA) (Sub tB tA)) (Set tB));
+print_endl "3. Powerset axiom";
+Thm_show (check (PowSetAx_prf tA));
+print_endl "4. Epsilon induction axiom";
+Thm_show (check (EpsIndAx_prf tK));
+
+print_endl "5. Limitation of size axiom";
+Stmt_show ([], Iff (Neg (Set tX)) (Exis vT (And (Func tT) (Sub Sets (Image tT tX)))));
+
+print_endl "";
+print_endl "";
+
 fun main() = (
   use_color(); (**)
   (*
