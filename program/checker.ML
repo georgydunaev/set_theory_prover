@@ -138,8 +138,8 @@ Fm =
 | CIff   of (Fm * Fm)
 | CAnd   of (Fm * Fm)
 | COr    of (Fm * Fm)
-| CFora  of (BoundFm)(*Variable * Fm*)
-| CExis  of (BoundFm)(*Variable * Fm*)
+| CFora  of (BoundFm)
+| CExis  of (BoundFm)
 (** Equality **)
 | CEq    of (Term * Term)
 (*
@@ -164,13 +164,7 @@ fun Exis  v f =  CExis (Bind v f);
 fun Class v f = CClass (Bind v f);
 
 (*
-fun Fora  v f = CFora  (v, f)
-fun Exis  v f = CExis  (v, f)
-fun Class v f = CClass (v, f)
-*)
-
-(*
-fun Eps   v f = CEps   (v,f);
+fun Eps   v f = CEps   (Bind v f);
 *)
 
 val EmptySet  = CEmptySet   ;
@@ -241,9 +235,9 @@ val ctx_map = List.map
 datatype Thm =
 (*  AXIOM of Fm *)
 (*  CCHEATED
-|*) CPROVED of Stmt * Prf (* Ctx * Fm *)
+|*) CPROVED of Stmt * Prf
 and Prf =
-      Ccheat_prf of Ctx * Fm
+      Ccheat_prf of Stmt
 | CWeakening_prf of  Fm * Prf
 |      CWeak_prf of Ctx * Prf 
 |     CInCtx_prf of Ctx * Prf 
@@ -281,7 +275,23 @@ and Prf =
 |    CReduct_prf of Prf
 *)
 (** Built-in Axioms: **)
-(* forall Y : (Y in {x|phi[x/W]} <-> ((Y set)/\(phi[Y/W])) ) *)
+(*OLD: forall Y : (Y in {x|phi[x/W]} <-> ((Y set)/\(phi[Y/W])) ) *)
+
+(* 
+Assume that (x is free for W in phi), and that (x is not free in phi).
+Then the following is defined and equal.
+(Bind x phi[x/W]) == (Bind W phi).
+Therefore, 
+       {x|phi[x/W]}  =  {W|phi}.
+(Exists x:phi[x/W]) <-> (Exists W:phi)
+(Forall x:phi[x/W]) <-> (Forall W:phi)
+      (!x:phi[x/W]) <-> (!W:phi)
+   (eps x:phi[x/W])  =  (eps W:phi).
+   (lam x:phi[x/W])  =  (lam W:phi).
+   (iot x:phi[x/W])  =  (iot W:phi).
+*)
+
+(* (W in {W|phi} <-> ((W set)/\(phi)) ) *)
 |   CComprAx_prf of Variable(*W*) * Fm(*phi*)
 (* (PK C K) --> (V C K) *)
 |  CEpsIndAx_prf of Term(*K*) (* it is ok to use Term here, since no side conditions required. *)
@@ -2239,8 +2249,8 @@ fun EqDef (A':Variable) (B':Variable) : Thm = (
 
 {x|phi}[x/W]
 Class (Bind W phi)
-Class: BindedFm -> Fm
-Forall: BindedFm -> Fm
+Class: BoundFm -> Fm
+Forall: BoundFm -> Fm
 
 (Bind W phi)[x/W] = (Bind W phi)[]
 (Bind W phi)[x/Q] = (Bind W phi[x/Q])
@@ -2304,6 +2314,7 @@ fun ComprAx (W':Variable)(phi:Fm) : Thm =
 fun EpsIndAx (K:Term) : Thm =
   PROVED [] (Impl (Sub (Power K) K) (Sub Sets K)) (EpsIndAx_prf K)
 ;
+
 fun PowDef (v:Variable)(K:Term) : Thm =
   PROVED [] (Eq (Power K) (Class v (Sub (CV v) K))) (PowDef_prf v K)
 ;
