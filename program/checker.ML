@@ -3264,38 +3264,58 @@ print_endl "(U tight) <--> (forall (z subclass of U): (z smaller than U) <--> (z
 print_endl "Axiom of limitation of size:";
 print_endl "(Sets tight)";
 
-(** 
+(**  Class-Theoretic Foundations:
+Morse-Kelley class theory + Tarski's axiom
 
-Class-theoretic Foundations
+Syntax:
+a,b,c,...,x,y,z denote variables; phi,psi,... denote formulas
+phi[a/x] denote the substitution. (only for cases  when a is free for in phi)
+-[-/-]: Var*Term*Fm->Fm (*order: x,t,phi)
+Technical axioms for substitutions of binders are ommited: e.g. {x|Phi}={w|phi[w/x]}.
 
-Definitions:
-  Sets = {w|True}
- {x,y} = {w|(w=x)\/(w=y)}
-   {x} = {x,x}
- (x,y) = {{x},{x,y}}
-dom(f) = {x|exists y: (x,y) in f}
-ran(f) = {y|exists x: (x,y) in f}
-(A C B) <-> (forall x: x in A -> x in B)
-(f func) <-> (forall x: !y: (x,y) in f)
-(f from z) <-> (dom(f) = z)
-(f surj to U) <-> (U = ran(f))
-(z smaller than U) <-> (exists f surj func from z to U)
-(U transitive) <-> (forall (B in U): (B C U))
-(U hereditary) <-> (forall (B in U): forall (X C B): (X in U))
-(U powerful) <-> (forall (B in U): ((Pow B) in U))
-(U tight) <-> (forall (z subclass of U): (z smaller than U) <-> (z in U))
-(U universe) <-> (U  transitive, hereditary, powerful, tight)
+Constructors of terms and formulas:
+ _ : Var -> Term 
+(- <-> -), (- & -), (- \/ -), (- -> -) :   Fm * Fm -> Fm
+forall, exists : Var * Fm -> Fm
+: Term * Term -> Fm
+{-|-} : Var * Fm -> Fm
+Sets : Term
+{-,-}, (-,-): Term * Term -> Term
+{-}, Pow(-), dom(-), ran(-) : Term -> Term
+(- in -), (- = -), (- C -),(- from -),(- surj to -),(- smaller than -) : Term * Term -> Fm
+(- transitive),(- hereditary),(- powerful),(- tight),(- universe) : Term -> Fm
+(!-:-): Var*Fm->Fm
 
-Axioms:
- {W|phi} C Sets                          
- (W in {W|phi}) -> phi                   
- phi & (W in Sets) -> (W in {W|phi})     
- Sets universe                                           
- x in Sets -> exists (U universe): (x in U) & (U in Sets)
+Definitions: (constructors of type Prf)
+  Sets = {w|True}           (* :Var->Prf *)
+ {x,y} = {w|(w=x)\/(w=y)}   (* :Var*Term*Term->Prf *)
+   {x} = {x,x}              (* :Term->Prf *)
+ (x,y) = {{x},{x,y}}  (* :Term*Term->Fm *)
+dom(f) = {x|exists y: (x,y) in f}  (* :Var*Var*Term->Prf *) (*order: x,y,f*)
+ran(f) = {y|exists x: (x,y) in f}  (* :Var*Var*Term->Prf *) (*order: x,y,f*)
+(A C B) <-> (forall x: x in A -> x in B)  (* :Var*Term*Term->Prf *) 
+(**"A C B" means "A is a subclass of B"**)
+Pow(B) = {A|(A C B)}  (* :Var*Term->Term *)
+(!x:phi) <-> (forall a: forall b: phi[a/x] & phi[b/x] -> (a = b))
+  (* :Var*Var*Var*Fm->(Prf option)*) (*order: a,b,x,phi. Just "True" if subst not possible.*)
+(f func) <-> (forall x: !y: (x,y) in f) (* :Var*Var*Term->Prf *)
+(f from z) <-> (dom(f) = z)   (* :Term*Term->Prf *)
+(f surj to U) <-> (U = ran(f))  (* :Term*Term->Prf *)
+(z smaller than U) <-> (exists f: (f func from z) & (f surj to U))  (* :Var*Term*Term->Prf *)
+(U transitive) <-> (forall (B in U): (B C U))  (* :Var*Term->Prf *)
+(U hereditary) <-> (forall (B in U): forall (X C B): (X in U))  (* :Var*Var*Term->Prf *)
+(U powerful) <-> (forall (B in U): ((Pow(B)) in U))  (* :Var*Term->Prf *)
+(U tight) <-> (forall (z C U): ((z smaller than U) <-> (z in U)))  (* :Var*Term->Prf *)
+(U universe) <-> (U  transitive, hereditary, powerful, tight)  (* :Term->Prf *)
 
-End of foundations.
+Axioms: (constructors of type Prf)
+ {W|phi} C Sets                          (*:Var*Fm->Prf*)
+ (W in {W|phi}) -> phi                   (*:Var*Fm->Prf*)
+ phi & (W in Sets) -> (W in {W|phi})     (*:Var*Fm->Prf*)
+ Sets universe                           (*:Prf*)        
+ forall x: x in Sets -> exists (U universe): (x in U) & (U in Sets)  (*:Var*Var->Prf*)
 
-**)
+End of foundations. **)
 
 Stmt_show ([], Impl (Neg (Set tX)) (Exis vT (And (Func tT) (Sub Sets (Image tT tX)))));
 
