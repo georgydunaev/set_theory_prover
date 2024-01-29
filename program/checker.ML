@@ -281,21 +281,95 @@ and Prf =
 *)
 (** Built-in Axioms: **)
 (*OLD: forall Y : (Y in {x|phi[x/W]} <-> ((Y set)/\(phi[Y/W])) ) *)
+(*
+Modeling:
 
-(* 
+Internal construction:
+(F(x) defined) := (F(x) set)
+
+(Uniq v P) <-> (Fora v1 : Fora v2 : P[v1/v] /\ P[v2/v] --> v1 = v2)
+(uniq v P) <-> (fora v1 : fora v2 : P[v1/v] /\ P[v2/v] --> v1 = v2)
+
+External construction:
+
+((iota (y set):phi) defined) <-->  (ExisUniq (y set) : phi)
+
+fora v P :<=> Fora v ((v set) -> P)
+exis v P :<=> Exis v ((v set) /\ P)
+uniq v P :<=> Uniq v ((v set) /\ P)
+
+(F(x) defined) --> (<x,F(x)> in F)
+
+
+
+(F(x) defined) --> ((F(x)=y) --> (<x,y> in F))
+
+Better formulation:
+(F(x) defined) --> ((F(x)=y) <--> (<x,y> in F))
+
+*)
+
+(*
+May be Bind 
+
 Assume that (x is free for W in phi), and that (x is not free in phi).
-Then the following is defined and equal.
-(Bind x phi[x/W]) == (Bind W phi).
-Therefore, 
+Then the following is defined and equal/equivalent.
+
        {x|phi[x/W]}  =  {W|phi}.
 (Exists x:phi[x/W]) <-> (Exists W:phi)
 (Forall x:phi[x/W]) <-> (Forall W:phi)
       (!x:phi[x/W]) <-> (!W:phi)
    (eps x:phi[x/W])  =  (eps W:phi).
-   (lam x:phi[x/W])  =  (lam W:phi).
+   (plam x:phi[x/W]) = (plam W:phi).      (*Predicate-lambda,  kinda ": Term -> Bool"*)
    (iot x:phi[x/W])  =  (iot W:phi).
-*)
+   (lam x:t[x/W])  =  (lam W:t).            (*Function-lambda,  kinda ": Term -> Term"*)
+={(x,t[x/W])|T}                  
+={q|exists x: q=(x,t[x/W])}
 
+(plam W:phi)(x)=1  <-> (x \in {W|phi})
+(lam W:t)(x)=y  <-> ((x,y) \in {(W,t)|fix W})
+
+ {(W,t)|fix W} = {q|Exis W: q=(W,t)}
+ {s|fix W} := {q|Exis W: q=s}
+
+{(W,t)|T}=
+={q|exists W: q=(W,t)}
+={x|(exists W: q=(W,t))[x/q]}
+={x|(exists W: (q=(W,t))[x/q])}
+={x|(exists W: (q=(W,t))[x/q])}
+
+(exists W: q=(W,t)) <-> 
+<-> exists x: (q=(W,t)) 
+
+
+(* Fm_Bind *)
+
+Compr : 
+
+(Bind x phi[x/W]) == (Bind W phi)
+
+"Equality of BoundFm "
+Inductive BFmEq =
+  CBEq of BFm * BFm
+
+fun BEq (bf1:BFm) (bf2:BFm) = CBEq (bf1,bf2);
+
+
+fun BEqI x W phi : BFmEq option =
+  if 
+    (x is free for W in phi) andalso
+    (x is not free in phi)
+  then
+    SOME (BEq (Bind x phi[x/W]) (Bind W phi))
+  else
+    NONE
+;
+
+ 
+*)
+(*
+
+*)
 (* (W in {W|phi} <-> ((W set)/\(phi)) ) *)
 |   CComprAx_prf of Variable(*W*) * Fm(*phi*)
 (* (PK C K) --> (V C K) *)
@@ -3145,7 +3219,82 @@ Thm_show (check (EpsIndAx_prf tK));
 
 print_endl "5. Limitation of size axiom";
 Stmt_show ([], Iff (Neg (Set tX)) (Exis vT (And (Func tT) (Sub Sets (Image tT tX)))));
+(*
+(X in V) <--> forall (f function) exists (a set) forall (x in X) : (f(x) =/= y)
+*)
+print_endl "6. Tarski's axiom";
+print_endl "Fora (X set) (Exis (U set) ((X in U) /\\ (U universe))";
+print_endl "";
+print_endl "";
+print_endl "Definitions: ";
 
+print_endl "(U universe) <-> (U  transitive, hereditary, powerful, tight)";
+print_endl "(A  transitive) <-> (forall (B in A): (B C A))";
+
+print_endl "(A  hereditary) <-> (forall (B in A): forall (X C B): (X in A))";
+print_endl "(U  powerful) <-> (forall (B in U): ((Pow B) in U))";
+(*
+print_endl "(U tight) <-> (forall(z subclass U):";
+print_endl "  (forall (f function): exists(y in U): forall(x in X):(f(x) =/= y)) ";
+(* not(exists f surj func from z to U) *)
+print_endl "  --> (z in U)";
+print_endl ")";
+*)
+(* GOOD DEFINITIONS:*)
+print_endl "(z smaller than U) <--> (exists f surj func from z to U)";
+print_endl "(z large for U) <--> (not (z smaller than U))";
+print_endl "(U tight) <--> (forall (z subclass of U): (z smaller than U) --> (z in U))";
+print_endl "Axiom of limitation of size:";
+print_endl "(Sets tight)";
+
+(* OR "not (z small in U)"
+(z large in U)
+<-->
+not(exists f surj func from z to U)
+*)
+(*
+(U tight)
+<-->
+(forall (z subclass of U): 
+  not(exists f surj func from z to U)
+)
+*)
+(* BAD DEFINITION
+(U tight)
+<-->
+{z in Pow U | not(exists f surj func from z to U)} is subclass of U
+*)
+(* BAD THEOREM(TRIVIAL)
+(Here V = Sets.)
+Thm: (V universe). (trivial in this formulation
+1,2,3) obvious
+4) obvious:
+Since
+((Pow V) = V)
+and the following is the subclass of (Pow V)
+{z in Pow V | not(exists f surj func from z to V)}
+we obtain
+{z in Pow V | not(exists f surj func from z to V)} is subclass of V.
+Therefore (V is tight).
+So (V is a universe).
+QED
+*)
+(* 
+
+
+Large sets of the universe U:
+LargeSets(U) := {z | (z subset U) and (not(exists f surj func from z to U))}.
+-- doesn't help with V, since z are sets. (empty set for V) 
+
+Small sets of the universe U:
+SmallSets(U) := U.
+
+*)
+(* bad
+print_endl "";
+print_endl "5': Limitation of size axiom";
+print_endl "(X set) <-> (forall (f function): exists(y set): forall(x in X):(f(x) =/= y)  )";
+*)
 print_endl "";
 print_endl "";
 
@@ -3223,5 +3372,24 @@ fun main() = (
 (*
 main ();
 *)
+
+(** Theorems:
+(P proper class) /\ (M set) --> ((P minus M) proper class)
+
+Global choice axiom for classes: (works even for proper classes)
+
+c - constructor
+
+For all term A:
+|-  (A non-empty) --> (c(A) in A)
+
+Or maybe c is term?.. (No! then it is not a class!!! rather conglomerate.)
+
+ax1: (A non-empty) --> (c(A) in A)
+nice property: (c(A) in A) --> (c(A) defined)
+thm: (A non-empty) --> (c(A) defined)
+
+
+**)
 
 
