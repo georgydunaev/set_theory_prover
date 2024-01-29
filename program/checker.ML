@@ -2397,6 +2397,21 @@ fun ComprAx (W':Variable)(phi:Fm) : Thm =
     PROVED [] f (ComprAx_prf W' phi)
   end
 ;
+(** ((phi) -> ((W set) ->(W in {W|phi})) **)
+
+
+(** ({W|phi} subset V) **)
+(** ((W in {W|phi}) -> phi) **)
+(** (phi -> (V subset {W|phi}) **)
+(*fun ComprAx' (W':Variable)(phi:Fm) : Thm =
+  let
+    val W = CV W';
+    val f = (Iff (In W (Class W' phi)) (And (Set W) phi))
+  in
+    PROVED [] f (ComprAx_prf W' phi)
+  end
+;*)
+
 
 fun EpsIndAx (K:Term) : Thm =
   PROVED [] (Impl (Sub (Power K) K) (Sub Sets K)) (EpsIndAx_prf K)
@@ -3243,9 +3258,51 @@ print_endl ")";
 (* GOOD DEFINITIONS:*)
 print_endl "(z smaller than U) <--> (exists f surj func from z to U)";
 print_endl "(z large for U) <--> (not (z smaller than U))";
-print_endl "(U tight) <--> (forall (z subclass of U): (z smaller than U) --> (z in U))";
+print_endl "(U tight) <--> (forall (z subclass of U): (z smaller than U) <--> (z in U))";
+
+
 print_endl "Axiom of limitation of size:";
 print_endl "(Sets tight)";
+
+(** 
+
+Class-theoretic Foundations
+
+Definitions:
+  Sets = {w|True}
+ {x,y} = {w|(w=x)\/(w=y)}
+   {x} = {x,x}
+ (x,y) = {{x},{x,y}}
+dom(f) = {x|exists y: (x,y) in f}
+ran(f) = {y|exists x: (x,y) in f}
+(A C B) <-> (forall x: x in A -> x in B)
+(f func) <-> (forall x: !y: (x,y) in f)
+(f from z) <-> (dom(f) = z)
+(f surj to U) <-> (U = ran(f))
+(z smaller than U) <-> (exists f surj func from z to U)
+(U transitive) <-> (forall (B in U): (B C U))
+(U hereditary) <-> (forall (B in U): forall (X C B): (X in U))
+(U powerful) <-> (forall (B in U): ((Pow B) in U))
+(U tight) <-> (forall (z subclass of U): (z smaller than U) <-> (z in U))
+(U universe) <-> (U  transitive, hereditary, powerful, tight)
+
+Axioms:
+ {W|phi} C Sets                          
+ (W in {W|phi}) -> phi                   
+ phi & (W in Sets) -> (W in {W|phi})     
+ Sets universe                                           
+ x in Sets -> exists (U universe): (x in U) & (U in Sets)
+
+End of foundations.
+
+**)
+
+Stmt_show ([], Impl (Neg (Set tX)) (Exis vT (And (Func tT) (Sub Sets (Image tT tX)))));
+
+
+print_endl "(Sets universe)";
+
+Stmt_show ([], 
 
 (* OR "not (z small in U)"
 (z large in U)
