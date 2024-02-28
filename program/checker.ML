@@ -264,11 +264,12 @@ type Goal = Stmt
 
 val ctx_map = List.map
 
-datatype Thm =
+(*datatype Thm =
 (*  AXIOM of Fm *)
 (*  CCHEATED
-|*) CPROVED of Stmt * Prf
-and Prf =
+|*) (*CPROVED*) of Stmt * Prf
+and *)
+datatype Prf =
       Ccheat_prf of Stmt
 | CWeakening_prf of  Fm * Prf
 |      CWeak_prf of Ctx * Prf 
@@ -301,6 +302,9 @@ and Prf =
 |     CExisR_prf of  Fm * Term     * Variable * Prf
 |     CForaR_prf of  Fm * Variable * Variable * Prf
 |     CExisL_prf of  Fm * Variable * Variable * Prf
+
+(*|     CSaved_prf of Thm *)
+
 
 (*
 |   CWSelect_prf of Prf * Fm
@@ -462,7 +466,7 @@ f
 **)
 (*val cheat_prf = Ccheat_prf;*)
 
-
+type Thm = Stmt * Prf
 
 
 fun ERROR s = (raise (excErr s));
@@ -470,7 +474,7 @@ fun ERROR s = (raise (excErr s));
 (** Getters **)
 fun proof (t:Thm): Prf =
   case t of
-    CPROVED (S, P) => P
+    (S, P) => P
 (*  | _ => raise (excErr "proof: No Proof!") *)
 
 
@@ -905,7 +909,7 @@ fun Stmt_upp (A:Stmt) : string =
 
 fun Thm_upp (A:Thm) : string =
   case A of
-    CPROVED (S,_) => Stmt_upp S
+    (S,_) => Stmt_upp S
 
 (** standard pretty printer **)
 
@@ -923,17 +927,18 @@ fun use_color () =
 
 use_color ();
 
-fun PROVED C F p = CPROVED ((C, F),p)
+(*fun CPROVED x = x;*)
+fun PROVED C F p = (*CPROVED*) ((C, F),p);
 
 (* show term *)
-fun Term_show (f:Term) = print_endl (!Term_pp f)
+fun Term_show (f:Term) = print_endl (!Term_pp f);
 (* show formula *)
-fun Fm_show (f:Fm) = print_endl (!Fm_pp f)
+fun Fm_show (f:Fm) = print_endl (!Fm_pp f);
 (* show statement *)
 fun Stmt_show (st:Stmt) = print_endl (!Stmt_pp st);
 val Goal_show = Stmt_show;
 (* show theorem *)
-fun Thm_show (te:Thm) = print_endl (!Thm_pp te)
+fun Thm_show (te:Thm) = print_endl (!Thm_pp te);
 
 (** Definitions with tags for common functions **)
 val tag_Variable : Variable Universal.tag = Universal.tag ();
@@ -1251,6 +1256,13 @@ fun Ctx_eq (c1:Ctx) (c2:Ctx) : bool =
   
 (*** Direct rules: ***)
 
+(** Auxillary functions for pairing proofs and statements **)
+(** for parameters: **)
+fun par (fs,fp) a = ((fs a),(fp a));
+(** for applications: **)
+fun app (fs,fp) ((s,p):Thm) = ((fs s),(fp p));
+
+
 (** There are some experiments here: **)
 
 (**
@@ -1269,25 +1281,67 @@ L|-A
 (** End of experiments. **)
 
 (** Weakening **)
-fun Weakening (A:Fm) (T1:Thm) : Thm =
-  (case T1 of
-     CPROVED ((C1, B), p1) => PROVED (A::C1) B (Weakening_prf A p1)
-  )
-;
+fun Weakening_stmt (A:Fm) ((C1, B):Stmt) : Stmt = ((A::C1), B);
+val Weakening : Fm->Thm->Thm = app o par (Weakening_stmt,Weakening_prf);
 
 (** Weak **)
 fun Weak (l:Ctx) (T1:Thm) : Thm =
   (case T1 of
-     CPROVED ((C1, B), p1) => PROVED (l @ C1) B (Weak_prf l p1)
+     ((C1, B), p1) => PROVED (l @ C1) B (Weak_prf l p1)
   )
 ;
 
 (** InCtx **)
 fun InCtx (l:Ctx) (T1:Thm) : Thm =
   (case T1 of
-     CPROVED ((C1, B), p1) => PROVED (C1 @ l) B (InCtx_prf l p1)
+     ((C1, B), p1) => PROVED (C1 @ l) B (InCtx_prf l p1)
   )
 ;
+(*
+fun derive (p:Prf) : Stmt =
+  case p of
+    Ccheat_prf (l,A) => (print_endl "cheater"; cheat l A) (*raise (excErr "Ccheat_prf")*)
+  | CWeakening_prf (A,p1) => Weakening A (derive p1)
+  | CWeak_prf      (l,p1) => Weak      l (derive p1)
+  | CInCtx_prf     (l,p1) => InCtx     l (derive p1)
+  | CA0_prf v => A0 v
+(*  
+  | CA1_prf (c,f1,f2) => A1 c f1 f2 (* Ctx * Fm * Fm*)
+  | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* Ctx * Fm * Fm * Fm*)
+*)
+  | CMP_prf (p1,p2) => MP (derive p1) (derive p2)
+  | CIdent_prf a => Ident a
+  | CCut_prf (p1, p2) => Cut (derive p1) (derive p2)
+  | CImplL_prf (p1, p2) => ImplL (derive p1) (derive p2)
+  | CImplR_prf p => ImplR (derive p)
+
+  | CAnd1L_prf (f,p) => And1L f (derive p)
+  | CAnd2L_prf (f,p) => And2L f (derive p)
+  | CAndR_prf (p1,p2) => AndR (derive p1) (derive p2)
+
+  | COr1R_prf (f,p)   => Or1R f (derive p)
+  | COr2R_prf (f,p)   => Or2R f (derive p)
+  | COrL_prf  (p1,p2) => OrL  (derive p1) (derive p2)
+
+  | CNegR_prf  p    => NegR (derive p)
+  | CNegL_prf (f,p) => NegL f (derive p)
+
+  | CForaL_prf (A,t,x,p) => ForaL A t x (derive p)
+  | CExisR_prf (A,t,x,p) => ExisR A t x (derive p)
+  | CForaR_prf (A,y,x,p) => ForaR A y x (derive p)
+  | CExisL_prf (A,y,x,p) => ExisL A y x (derive p)
+  (** Axioms **)
+  |  CComprAx_prf (W',phi) => ComprAx W' phi
+  | CEpsIndAx_prf K        => EpsIndAx K
+  | CPowSetAx_prf A        => PowSetAx A
+
+  (** Definitions **)
+  | CEqDef_prf   (x,y) => EqDef x y
+  | CIffDef_prf  (A,B) => IffDef A B 
+  | CSetDef_prf   (B,x) => SetDef   B x  (* forall B: ( (B set) <-> exists x: x in B) *) 
+  | CSubDef_prf (A,B,x) => SubDef A B x
+  | CPowDef_prf (v,K) => PowDef v K  (* Pow K = Class v (Sub v K) *)
+;*)
 
 
 (** Identity rule **)
@@ -1295,25 +1349,36 @@ fun InCtx (l:Ctx) (T1:Thm) : Thm =
 ----- Ident 
 A|-A 
 **)
+
+fun Ident_stmt (A:Fm):Stmt = ([A],A);
+val Ident = par (Ident_stmt,Ident_prf); 
+
+(*
 fun Ident (A:Fm):Thm =
   PROVED [A] A (Ident_prf A)
-
+*)
 (* The rule is too general, but should I tolerate it? *)
 (** Cut Rule T1:(C1|-A) & T2:(A,C2|-B) ==> (Cut T1 T2):(C1,C2|-B) **)
-fun Cut (T1:Thm) (T2:Thm) : Thm =
-  (case T1 of
-     CPROVED ((C1, A), p1) =>
-  (case T2 of
-     CPROVED ((l2, B), p2) =>
+
+fun Cut_stmt ((C1, A):Stmt) ((l2, B):Stmt) : Stmt =
   (case l2 of
     [] => ERROR "There are no assumptions in the Ctx of T2."
   | A' :: C2 =>
   (if not(Fm_eq A A') then
     ERROR "Formulas A and A' are different."
   else
-    PROVED (C1 @ C2) B (Cut_prf p1 p2)
-  ))))
+    ((C1 @ C2), B)
+  ))
 ;
+(*
+fun Cut (CPROVED (s1, p1):Thm) (CPROVED (s2, p2):Thm) : Thm =
+  (*CPROVED*) ((Cut_stmt s1 s2),(Cut_prf p1 p2))
+*)
+val Cut : Thm->Thm->Thm = app o app (Cut_stmt,Cut_prf);
+
+(**)
+
+
 
 (** Implication Left **) (* kinda transitivity of implication *)
 (**
@@ -1323,9 +1388,9 @@ fun Cut (T1:Thm) (T2:Thm) : Thm =
 **)
 fun ImplL (T1:Thm) (T2:Thm) : Thm =
   (case T1 of
-    CPROVED ((Ant1, A), p1) =>
+    (*CPROVED*) ((Ant1, A), p1) =>
   (case T2 of
-    CPROVED ((Ant2, C), p2) =>
+    (*CPROVED*) ((Ant2, C), p2) =>
   (case Ant2 of
     [] => ERROR "ImplL: There are no assumptions in the Ctx of T2."
   | B :: l =>
@@ -1345,13 +1410,13 @@ fun ImplL (T1:Thm) (T2:Thm) : Thm =
 ---------------
 (l |- (A -> B))
 **)
-fun ImplR (T:Thm): Thm =
-  case T of
-    CPROVED ((Al, B), p) =>
+fun ImplR_stmt ((Al, B):Stmt):Stmt =
   case Al of
     [] => ERROR "ImplR: There are no assumptions in the Ctx."
-  | A :: l => PROVED l (Impl A B) (ImplR_prf p)
+  | A :: l => (l,(Impl A B))
 ;
+
+val ImplR : Thm->Thm = app (ImplR_stmt,ImplR_prf);
 
 val Ded = ImplR;
 
@@ -1364,7 +1429,7 @@ val Ded = ImplR;
 
 fun Or1R (B:Fm)(T:Thm): Thm =
   case T of
-    CPROVED ((l, A), p) =>
+    (*CPROVED*) ((l, A), p) =>
       PROVED l (Or A B) (Or1R_prf B p)
 ;
 
@@ -1375,7 +1440,7 @@ fun Or1R (B:Fm)(T:Thm): Thm =
 **)
 fun Or2R (A:Fm)(T:Thm): Thm =
   case T of
-    CPROVED ((l, B), p) =>
+    (*CPROVED*) ((l, B), p) =>
       PROVED l (Or A B) (Or2R_prf A p)
 ;
 
@@ -1387,9 +1452,9 @@ fun Or2R (A:Fm)(T:Thm): Thm =
 **)
 fun OrL (T1:Thm)(T2:Thm): Thm =
   (case T1 of
-    CPROVED ((Ant1, C), p1) =>
+    (*CPROVED*) ((Ant1, C), p1) =>
   (case T2 of
-    CPROVED ((Ant2, C'), p2) =>
+    (*CPROVED*) ((Ant2, C'), p2) =>
   (case Ant1 of
     [] => ERROR "OrL: There are no assumptions in the Ctx."
   | A :: l =>
@@ -1412,7 +1477,7 @@ fun OrL (T1:Thm)(T2:Thm): Thm =
 **)
 fun And1L (B:Fm)(T:Thm): Thm =
   (case T of
-    CPROVED ((Ant, Kon), p) =>
+    (*CPROVED*) ((Ant, Kon), p) =>
     (case Ant of
       [] =>
         ERROR "And1L: There are no assumptions in the Ctx."
@@ -1429,7 +1494,7 @@ fun And1L (B:Fm)(T:Thm): Thm =
 **)
 fun And2L (A:Fm)(T:Thm): Thm =
   (case T of
-    CPROVED ((Ant, C), p) =>
+    (*CPROVED*) ((Ant, C), p) =>
   (case Ant of
     [] => ERROR "And2L: There are no assumptions in the Ctx."
   | B :: l =>
@@ -1445,9 +1510,9 @@ fun And2L (A:Fm)(T:Thm): Thm =
 **)
 fun AndR (T1:Thm)(T2:Thm): Thm =
   (case T1 of
-    CPROVED ((l, A), p1) =>
+    (*CPROVED*) ((l, A), p1) =>
   (case T2 of
-    CPROVED ((l', B), p2) =>
+    (*CPROVED*) ((l', B), p2) =>
   (if not(Ctx_eq l l') then
     ERROR "AndR: contexts are different."
   else
@@ -1464,7 +1529,7 @@ fun AndR (T1:Thm)(T2:Thm): Thm =
 **)
 fun NegL (f:Fm)(T:Thm): Thm = (
   case T of
-    CPROVED ((l, A), p) =>
+    (*CPROVED*) ((l, A), p) =>
       PROVED ((Neg A)::l) f (NegL_prf f p)
 );
 
@@ -1476,7 +1541,7 @@ fun NegL (f:Fm)(T:Thm): Thm = (
 **)
 fun NegR (T:Thm): Thm =
   (case T of
-    CPROVED ((Ant, Kon), p) =>
+    (*CPROVED*) ((Ant, Kon), p) =>
   (case Kon of
     CBot =>
     (case Ant of
@@ -1497,7 +1562,7 @@ fun NegR (T:Thm): Thm =
 **)
 fun ForaL (A:Fm)(t:Term)(x:Variable)(d:Thm) : Thm =
   case d of
-    CPROVED ((Atxl,B),p) =>
+    (*CPROVED*) ((Atxl,B),p) =>
   (case Atxl of
     [] => ERROR "ForaL: empty context!"
   | Atx::l =>
@@ -1522,7 +1587,7 @@ fun ForaL (A:Fm)(t:Term)(x:Variable)(d:Thm) : Thm =
 
 fun ExisR (A:Fm)(t:Term)(x:Variable)(d:Thm) : Thm =
   case d of
-    CPROVED ((l,Atx),p) =>
+    (*CPROVED*) ((l,Atx),p) =>
   (case Fm_subst t x A of
     NONE => ERROR ("ExisR: " ^ eTermSubst)
   | SOME Atx' =>
@@ -1541,7 +1606,7 @@ fun ExisR (A:Fm)(t:Term)(x:Variable)(d:Thm) : Thm =
 **)
 fun ForaR (A:Fm)(y:Variable)(x:Variable)(d:Thm) : Thm =
   case d of
-    CPROVED ((l,Ayx),p) =>
+    (*CPROVED*) ((l,Ayx),p) =>
   let val rhs = (Fora x A) in
   (if (Fm_isFree y rhs) orelse (disj_list (map (Fm_isFree y) l)) then
     ERROR ("ForaR: " ^ "a free variable chosen.")
@@ -1568,7 +1633,7 @@ fun ForaR (A:Fm)(y:Variable)(x:Variable)(d:Thm) : Thm =
 **)
 fun ExisL (A:Fm)(y:Variable)(x:Variable)(d:Thm) : Thm =
     case d of
-      CPROVED ((Ayxl,B),p) =>
+      (*CPROVED*) ((Ayxl,B),p) =>
     (case Ayxl of
        []     => ERROR ("ExisL: not enough formulas in the context.")
      | Ayx::l =>
@@ -1636,7 +1701,7 @@ fun CTX_WSelect (A:Fm) (c:Ctx) : Ctx =
 
 fun WSelect (A:Fm) (th:Thm) : Thm =
   case th of
-    CPROVED ((Ant, Kon), p) =>
+    (*CPROVED*) ((Ant, Kon), p) =>
     PROVED (CTX_WSelect A Ant) Kon (WSelect_prf p A)
 ;
 
@@ -1653,7 +1718,7 @@ fun doubleFirstPos (c:Ctx) : Ctx =
 
 fun Double (c:Thm) : Thm =
   case c of
-    CPROVED ((Ant, Kon), p) =>
+    (*CPROVED*) ((Ant, Kon), p) =>
     PROVED (doubleFirstPos Ant) Kon (Double_prf p)
 ;
 
@@ -1684,7 +1749,7 @@ reduct tac is useful for backwards proofs *)
 
 fun Reduct (th:Thm) : Thm = (
   case th of
-    CPROVED ((Ant, Kon), p) => (
+    (*CPROVED*) ((Ant, Kon), p) => (
     case Ant of
       h1::h2::l => (
       if (Fm_eq h1 h2) then
@@ -1734,7 +1799,7 @@ val cheat_tac : Tactic = (fn (g:Goal) => ([], fn x => cheat (fst g) (snd g) ))
 (** Exact_tac **)
 fun exact (th:Thm)(g:Goal) : Goal list * Validation = (
   case th of
-    CPROVED (stmt,prf) => ([], (fn tl => th) )
+    (*CPROVED*) (stmt,prf) => ([], (fn tl => th) )
 (*  | CERROR s => (raise (excErr "Exact_tac: Erroneous theorem cannot be applied.")) *)
 );
 
@@ -1844,7 +1909,7 @@ fun NegR_tac (g:Goal) : Goal list * Validation = (
 (*fun ForaR (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
   case d of
     CERROR s => ERROR s
-  | CPROVED ((l,f),p) =>
+  | (*CPROVED*) ((l,f),p) =>
   (if (Fm_isFree y (Fora x A)) orelse (disj_list (map (Fm_isFree y) l)) then
     ERROR ("ForaR: a free variable chosen.")
   else
@@ -1897,7 +1962,7 @@ fun ForaR_tac (y:Variable)(g:Goal) : Goal list * Validation = (
 fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
   case d of
     CERROR s => ERROR s
-  | CPROVED ((l,f),p) =>
+  | (*CPROVED*) ((l,f),p) =>
   (if (Fm_isFree y (Exis x A)) orelse (disj_list (map (Fm_isFree y) l)) then
     ERROR ("ExisL: a free variable chosen.")
   else
@@ -1961,7 +2026,7 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation = (
 **)
 fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
     case d of
-      CPROVED ((Ayxl,B),p) =>
+      (*CPROVED*) ((Ayxl,B),p) =>
     (case Ayxl of
        []     => ERROR ("ExisL: not enough formulas in the context.")
      | Ayx::l =>
@@ -2241,7 +2306,7 @@ fun ANegI (l:Ctx)(A:Fm) : Thm =
 fun NegI (l:Ctx)(d:Thm) : Thm =
   case d of
 (*    CERROR s => ERROR s |*) 
-  CPROVED ((l,(CImpl (A, Bot))),p) =>
+  (*CPROVED*) ((l,(CImpl (A, Bot))),p) =>
     PROVED l (Neg A) cheat_prf
   | _ => ERROR "Not an imp to bot."
 ;
@@ -2286,9 +2351,9 @@ fun A2 (A:Fm)(B:Fm)(C:Fm) : Thm =
 
 fun MP (A:Thm)(AtoB:Thm) : Thm =
   case A of
-    CPROVED ((l1, FA1), p1) =>
+    (*CPROVED*) ((l1, FA1), p1) =>
   case AtoB of
-    CPROVED ((l2, FAtoB), p2) =>
+    (*CPROVED*) ((l2, FAtoB), p2) =>
   case FAtoB of
     CImpl (FA2,B) =>
     let
@@ -2331,12 +2396,12 @@ fun IffDef (A:Fm)(B:Fm) : Thm = (
 (*
 fun IffI (AtoB:Thm)(BtoA:Thm) : Thm =
   case AtoB of
-    CPROVED ((l1, FAtoB), p1) =>
+    (*CPROVED*) ((l1, FAtoB), p1) =>
   case FAtoB of
     CImpl (FA2,B) =>
 
   case AtoB of
-    CPROVED ((l2, FBtoA), p2) =>
+    (*CPROVED*) ((l2, FBtoA), p2) =>
   case FAtoB of
     CImpl (FA2,B) =>
     let
@@ -2554,7 +2619,7 @@ fun prev_proofs (p:Prf) : Prf list =
 fun Thm_toPrf (thm:Thm) : Prf =
   case thm of
     (*CERROR s => raise (excErr ("Thm_toPrf: "^s))*)
-  CPROVED (st,pr) => pr
+  (*CPROVED*) (st,pr) => pr
 ;
 
 (*val li : Prf ref;*)
@@ -2646,7 +2711,7 @@ and checkPlus (acc:int) (p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
 
 (*List.last ((0,oldthm,0)::h)*)
       (*List.hd (List.concat [h, [(0,oldthm,0)]])*)
-(* CPROVED of Stmt * Prf *)
+(* (*CPROVED*) of Stmt * Prf *)
 (* for printing purposes *)
 datatype PrePrint =
   CStage of int * Stmt (* уровень сложенности и выражение*)
@@ -2902,7 +2967,7 @@ A,l |- B
 
 fun ImplRE (t:Thm) : Thm =
   case t of
-    CPROVED ((l,CImpl (A,B)),p) => (
+    (*CPROVED*) ((l,CImpl (A,B)),p) => (
   let
     val maj = (Weak [A] t)         (* A, l |- A --> B *)
     val min = (InCtx l (Ident A))  (* A, l |- A       *)
@@ -2993,7 +3058,7 @@ QED
 
 fun ctx_of (t:Thm) : Ctx =
   case t of
-    CPROVED ((l, _),_) => l
+    (*CPROVED*) ((l, _),_) => l
 ;
 (*
 fun add_ctx (l:Ctx) (t:Thm) : Thm =
@@ -3035,7 +3100,7 @@ in () end else ();
 
 fun and_elim1_I (th:Thm) : Thm =
   case th of
-    CPROVED ((l,(CAnd (A,B))),p) => 
+    (*CPROVED*) ((l,(CAnd (A,B))),p) => 
       impl_to_infer (InCtx (ctx_of th) (ImplR (And1L B (Ident A))) ) th
   | _ => raise (excErr "alert")
 ;
@@ -3059,7 +3124,7 @@ in () end else ();
 
 fun and_elim2_I (th:Thm) : Thm =
   case th of
-    CPROVED ((l,(CAnd (A,B))),p) => 
+    (*CPROVED*) ((l,(CAnd (A,B))),p) => 
       impl_to_infer (InCtx l (ImplR (And2L A (Ident B)))) th
   | _ => raise (excErr "alert")
 ;
@@ -3121,7 +3186,7 @@ l |- (phi --> psi)
 
 fun iff_elim_right_I (th:Thm) : Thm = 
   case th of
-    CPROVED ((l,(CIff (A,B))),p) => 
+    (*CPROVED*) ((l,(CIff (A,B))),p) => 
       (and_elim1_I (impl_to_infer (Weak l (iff_elim2 A B)) th))
   | _ => raise (excErr "alert")
 ;
@@ -3151,7 +3216,7 @@ l |- (psi --> phi)
 (* later *)
 fun iff_elim_left_I (th:Thm) : Thm = 
   case th of
-    CPROVED ((l,(CIff (A,B))),p) => 
+    (*CPROVED*) ((l,(CIff (A,B))),p) => 
       (and_elim2_I (impl_to_infer (Weak l (iff_elim2 A B)) th))
   | _ => raise (excErr "alert")
 ;
@@ -3186,7 +3251,7 @@ fun instance (B:Fm)(t:Term)(x:Variable) : Thm =
 fun inst (t:Term)(th:Thm): Thm =
   (*try catch exception*)
   (case th of
-    CPROVED ((l,(CFora (CBind (x,B)))),p) => ( 
+    (*CPROVED*) ((l,(CFora (CBind (x,B)))),p) => ( 
   let
     val Btx_opt = (Fm_subst t x B)
   in
@@ -3421,6 +3486,21 @@ print_endl "";
 
 ****)
 
+(** FUNCTION "SAVE THEOREM" **)
+(**
+saves the proven statemnt to the axioms 
+It will allow to avoid hidden variables in proofs.
+It will allow to shorten the proofs.
+
+**)
+(*
+fun save_thm (t:Thm) = ... .
+
+save_thm : Thm -> new state of additonal axioms.
+*)
+  
+
+
 fun main() = (
   use_color(); (**)
   (*
@@ -3514,5 +3594,9 @@ thm: (A non-empty) --> (c(A) defined)
 
 
 **)
+
+
+
+
 
 
