@@ -37,6 +37,9 @@ Assume_tac = ImplR_tac
 ---------------------
   (l1 @ l2) |-(A=B)
 **)
+
+val show_tests = false;
+
 (* PolyML Installation:
 # too old, not 
 sudo apt install polyml
@@ -104,6 +107,28 @@ datatype Variable =
 
 fun Variable_eq (v1:Variable) (v2:Variable) : bool = (v1=v2)
 
+(*datatype state*)
+signature TermDef_sig =
+  sig
+    type Term
+    val save : string*Term -> unit
+    val retrieve : string -> Term 
+  end
+;
+
+(*
+structure TermDef:
+  sig
+    type Term
+    val save : string*Term -> unit
+    val retrieve : string -> Term 
+  end
+= struct
+
+end*)
+;
+(*val func_symb_defs : func_symb list = *)
+
 datatype Term =
   CV of (Variable)
 | Cc
@@ -123,6 +148,8 @@ datatype Term =
 | CPower of (Term)
 | CImage of (Term * Term)
 | CSets (* class of all sets *)
+(** Extension by definitions: functional symbols **)
+
 and
 Restr =
   CSubst of Variable * Term
@@ -274,6 +301,7 @@ and Prf =
 |     CExisR_prf of  Fm * Term     * Variable * Prf
 |     CForaR_prf of  Fm * Variable * Variable * Prf
 |     CExisL_prf of  Fm * Variable * Variable * Prf
+
 (*
 |   CWSelect_prf of Prf * Fm
 |    CDouble_prf of Prf
@@ -758,7 +786,9 @@ val sPow="\240\157\146\171 "; (*https://symbl.cc/en/1D4AB/*)
 
 val sPhi = "\240\157\155\151";
 val phi = (CF sPhi);
-print_endl sPhi; 
+
+(* print_endl sPhi; *)
+
 (* For non-standar syntax & semantics
 val sExists = " exists"
 val sUnique = " unique"
@@ -971,8 +1001,9 @@ and Term_isFree (x:Variable)(t:Term):bool =
   | CAny  => false
 *)
   | CEmptySet => false
-  | CPower t => Term_isFree x t 
   | CSets => false
+  | CPower t => Term_isFree x t 
+  | CImage (t1,t2) => ((Term_isFree x t1) orelse (Term_isFree x t1))   
 and RL_isFree (x:Variable)(rl:Restr list):bool =
   case rl of
     [] => true
@@ -1005,8 +1036,9 @@ and Fm_isFree (x:Variable)(A:Fm): bool =
 *)
   | CIn (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
   | CSet t => (Term_isFree x t)
-  | CSub (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)  
-  
+  | CFunc t =>  (Term_isFree x t)
+  | CSub (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)     
+
   | CCF n => false
 ;
 
@@ -1133,6 +1165,7 @@ and
         (Variable_simsubst acc rl v)
   | Cc => SOME Cc
   | CClass B => Option.map CClass (BoundFm_simsubst acc rl B)
+
   (**
   (vv,ff) =>
         (* (Class vv (valOf (Fm_simsubst_hlp acc rl ff))) *)        
@@ -1160,8 +1193,10 @@ and Restr_simsubst (acc : Variable list) (rl:Restr list) (r:Restr) : Restr =
     CSubst (v, u) => CSubst (v, Term_simsubst acc rl u)
 *)
   | CEmptySet => SOME EmptySet
-  | CPower t => Option.map Power (Term_simsubst acc rl t) 
   | CSets => SOME Sets
+  | CPower t => Option.map Power (Term_simsubst acc rl t) 
+  | CImage (t1,t2) => (raise (excErr "work is in progress"))
+  (*Option_map2 Image ((Term_simsubst acc rl t1),(Term_simsubst acc rl t2))*)
 
 and
   Fm_simsubst_hlp (acc : Variable list) (rl:Restr list) (A:Fm) : Fm option =
@@ -1186,6 +1221,7 @@ and
   | CEq (t1,t2) => Option_map2 Eq (Term_simsubst acc rl t1) (Term_simsubst acc rl t2)
   | CIn (t1,t2) => Option_map2 In (Term_simsubst acc rl t1) (Term_simsubst acc rl t2)
   | CSet t      => Option.map  Set (Term_simsubst acc rl t)
+  | CFunc t      => Option.map  Func (Term_simsubst acc rl t)
   | CSub (t1,t2) => Option_map2 Sub (Term_simsubst acc rl t1) (Term_simsubst acc rl t2)
   
   | CCF n => SOME (CCF n)
@@ -2906,7 +2942,7 @@ l |- psi
 fun impl_to_infer (AtoB:Thm) : Thm -> Thm = (fn th => MP th AtoB);
 
 (* TEST: *)
-let
+if show_tests then let
   val _ = print_endl "TEST: impl_to_infer ";
   (*val thmAtoB = cheat [XinY] (Impl (Top\/Bot) Top);*)
   val thmAtoB = cheat [LL] (Impl AA BB);
@@ -2919,9 +2955,7 @@ let
   val res = inference arg;
   val _ = Thm_show res;
   val _ = print_endl ")))))))))";
-in
-  ()
-end;
+in () end else ();
 
 (**
 4) But also
@@ -2995,7 +3029,9 @@ QED
 *)
 
 (* number in a rule means the place in conjugation where the original formula stays *)
-Thm_show (And1L BB (Ident AA));
+if show_tests then let
+  val _ = Thm_show (And1L BB (Ident AA));
+in () end else ();
 
 fun and_elim1_I (th:Thm) : Thm =
   case th of
@@ -3005,8 +3041,8 @@ fun and_elim1_I (th:Thm) : Thm =
 ;
 
 (*  = impl_to_infer (Weakening (ImplR (And2L (Ident A) B )) (A/\B) ); *)
-(* TEST of and_elim1_I: *)
-let
+(** TEST of and_elim1_I: **)
+if show_tests then let
   val _ = print_endl "";
   val _ = print_endl "TEST: and_elim1_I ";
   val _ = Thm_show (ImplR (And1L BB (Ident AA)));
@@ -3019,9 +3055,7 @@ let
   val res = (inference arg);
   val _ = Thm_show res;
   val _ = print_endl ")))))))))";
-in
-  ()
-end;
+in () end else ();
 
 fun and_elim2_I (th:Thm) : Thm =
   case th of
@@ -3030,12 +3064,12 @@ fun and_elim2_I (th:Thm) : Thm =
   | _ => raise (excErr "alert")
 ;
 
-(* TEST of and_elim2_I: *)
-let
+(** TEST of and_elim2_I: **)
+
+if show_tests then let
   val _ = print_endl "";
   val _ = print_endl "TEST: and_elim2_I ";
   val _ = Thm_show (ImplR (And2L AA (Ident BB)));
-  
   val inference = (and_elim2_I);
   val arg = cheat [LL] (AA/\BB); (*Ident (AA/\BB)*)
   val _ = print_endl "(((((((((";
@@ -3044,9 +3078,7 @@ let
   val res = (inference arg);
   val _ = Thm_show res;
   val _ = print_endl ")))))))))";
-in
-  ()
-end;
+in () end else ();
 
 (**
 later
@@ -3054,18 +3086,25 @@ later
 **)
 fun iff_elim1 (phi:Fm)(psi:Fm) : Thm = and_elim1_I (IffDef phi psi);
 (*TEST*)
-print_endl "iff_elim1";
-Thm_show (iff_elim1 XX YY);
+if show_tests then let
+  val _ = print_endl "iff_elim1";
+  val _ = Thm_show (iff_elim1 XX YY);
+in () end else ();
 
 
 (**
 |- (phi <-> psi) --> ((phi --> psi)/\(psi --> phi))
 **)
+(*
+*)
 
 fun iff_elim2 (phi:Fm)(psi:Fm) : Thm = and_elim2_I (IffDef phi psi);
 (*TEST*)
-print_endl "iff_elim2";
-Thm_show (iff_elim2 XX YY);
+if show_tests then let
+  val _ = print_endl "iff_elim2";
+  val _ = Thm_show (iff_elim2 XX YY);
+in () end else ();
+
 
 
 (**
@@ -3089,7 +3128,7 @@ fun iff_elim_right_I (th:Thm) : Thm =
 
 (*val iff_elim_right_I = and_elim1_I (impl_to_infer (iff_elim2 phi psi));*)
 
-let
+if show_tests then let
   val _ = print_endl "";
   val _ = print_endl "TEST: iff_elim_right_I";
   
@@ -3101,9 +3140,7 @@ let
   val res = (inference arg);
   val _ = Thm_show res;
   val _ = print_endl ")))))))))";
-in
-  ()
-end;
+in () end else ();
 
 
 (**
@@ -3178,9 +3215,7 @@ fun def_to_intro (th:Thm) : Thm -> Thm =
 ;
 
 
-
-
-let
+if show_tests then let
   val _ = print_endl "";
   val _ = print_endl "TEST: def_to_intro";
   val th1 = (SetDef vB vx);
@@ -3195,10 +3230,7 @@ let
   val res = (inference arg);
   val _ = Thm_show res;
   val _ = print_endl ")))))))))";
-in
-  ()
-end;
-
+in () end else ();
 
 (**
 l |- (phi <-> psi)
@@ -3212,57 +3244,63 @@ l |- psi
 )
 **)
 (*good: https://symbl.cc/en/1D6D7/*)
-print_endl "";
-print_endl "";
 
-print_endl "Definitions:";
-print_endl "...";
+fun print_axioms () = (
+  print_endl "";
+  print_endl "";
 
-print_endl "";
-print_endl "";
+  print_endl "Definitions:";
+  print_endl "...";
+
+  print_endl "";
+  print_endl "";
 
 
-print_endl "Axioms:";
-print_endl "1. Class comprehension axiom schema";
-Thm_show (check (ComprAx_prf vX phi));
-print_endl "2. Heredity axiom";
-Stmt_show ([], Impl (And (Set tA) (Sub tB tA)) (Set tB));
-print_endl "3. Powerset axiom";
-Thm_show (check (PowSetAx_prf tA));
-print_endl "4. Epsilon induction axiom";
-Thm_show (check (EpsIndAx_prf tK));
+  print_endl "Axioms:";
+  print_endl "1. Class comprehension axiom schema";
+  Thm_show (check (ComprAx_prf vX phi));
+  print_endl "2. Heredity axiom";
+  Stmt_show ([], Impl (And (Set tA) (Sub tB tA)) (Set tB));
+  print_endl "3. Powerset axiom";
+  Thm_show (check (PowSetAx_prf tA));
+  print_endl "4. Epsilon induction axiom";
+  Thm_show (check (EpsIndAx_prf tK));
 
-print_endl "5. Limitation of size axiom";
-Stmt_show ([], Iff (Neg (Set tX)) (Exis vT (And (Func tT) (Sub Sets (Image tT tX)))));
+  print_endl "5. Limitation of size axiom";
+  Stmt_show ([], Iff (Neg (Set tX)) (Exis vT (And (Func tT) (Sub Sets (Image tT tX)))));
 (*
 (X in V) <--> forall (f function) exists (a set) forall (x in X) : (f(x) =/= y)
 *)
-print_endl "6. Tarski's axiom";
-print_endl "Fora (X set) (Exis (U set) ((X in U) /\\ (U universe))";
-print_endl "";
-print_endl "";
-print_endl "Definitions: ";
+  print_endl "6. Tarski's axiom";
+  print_endl "Fora (X set) (Exis (U set) ((X in U) /\\ (U universe))";
+  print_endl "";
+  print_endl "";
+  print_endl "Definitions: ";
 
-print_endl "(U universe) <-> (U  transitive, hereditary, powerful, tight)";
-print_endl "(A  transitive) <-> (forall (B in A): (B C A))";
+  print_endl "(U universe) <-> (U  transitive, hereditary, powerful, tight)";
+  print_endl "(A  transitive) <-> (forall (B in A): (B C A))";
 
-print_endl "(A  hereditary) <-> (forall (B in A): forall (X C B): (X in A))";
-print_endl "(U  powerful) <-> (forall (B in U): ((Pow B) in U))";
+  print_endl "(A  hereditary) <-> (forall (B in A): forall (X C B): (X in A))";
+  print_endl "(U  powerful) <-> (forall (B in U): ((Pow B) in U))";
 (*
-print_endl "(U tight) <-> (forall(z subclass U):";
-print_endl "  (forall (f function): exists(y in U): forall(x in X):(f(x) =/= y)) ";
+  print_endl "(U tight) <-> (forall(z subclass U):";
+  print_endl "  (forall (f function): exists(y in U): forall(x in X):(f(x) =/= y)) ";
 (* not(exists f surj func from z to U) *)
-print_endl "  --> (z in U)";
-print_endl ")";
+  print_endl "  --> (z in U)";
+  print_endl ")";
 *)
 (* GOOD DEFINITIONS:*)
-print_endl "(z smaller than U) <--> (exists f surj func from z to U)";
-print_endl "(z large for U) <--> (not (z smaller than U))";
-print_endl "(U tight) <--> (forall (z subclass of U): (z smaller than U) <--> (z in U))";
+  print_endl "(z smaller than U) <--> (exists f surj func from z to U)";
+  print_endl "(z large for U) <--> (not (z smaller than U))";
+  print_endl "(U tight) <--> (forall (z subclass of U): (z smaller than U) <--> (z in U))";
 
+  print_endl "Axiom of limitation of size:";
+  print_endl "(Sets tight)";
+  Stmt_show ([], Impl (Neg (Set tX)) (Exis vT (And (Func tT) (Sub Sets (Image tT tX)))));
+  print_endl "(Sets universe)";
 
-print_endl "Axiom of limitation of size:";
-print_endl "(Sets tight)";
+  ()
+);
 
 (**  Complete Presentation of underlying theory of Class-Theoretic Foundations:
 Morse-Kelley class theory + Tarski's axiom
@@ -3270,40 +3308,40 @@ Morse-Kelley class theory + Tarski's axiom
 Syntax:
 a,b,c,...,x,y,z denote variables and terms; phi,psi,... denote formulas
 phi[a/x] denote the substitution. (only for cases when a is free for x in phi("ffi a x phi"))
--[-/-]: Var*Term*Fm->Fm (*order: x,t,phi)
 Technical axioms for substitutions of binders are ommited: e.g. {x|phi}={w|phi[w/x]} (ffi w x phi).
 
 Constructors of terms and formulas:
  _ : Var -> Term 
-(- <-> -), (- & -), (- \/ -), (- -> -) :   Fm * Fm -> Fm
+-[-/-] : Var * Term * Fm -> Fm (*order: x,t,phi for phi[t/x]; raises exception if subst isn't possible)*)
+(- <-> -), (- & -), (- \/ -), (- -> -) : Fm * Fm -> Fm
 forall, exists : Var * Fm -> Fm
 {-|-} : Var * Fm -> Fm
 Sets : Term
 {-,-}, (-,-): Term * Term -> Term
-{-}, Pow(-), dom(-), ran(-) : Term -> Term
+{-}, Pow(-), dom(-), ran(-), union(-) : Term -> Term
 (- in -), (- = -), (- C -),(- from -),(- surj to -),(- smaller than -) : Term * Term -> Fm
 (- transitive),(- hereditary),(- powerful),(- tight),(- universe) : Term -> Fm
-(!-:-): Var*Fm->Fm
+(!-:-): Var * Fm -> Fm
 
 Definitions: (constructors of type Prf; rules of the 1st order logic are ommited)
   Sets = {w|True}           (* :Var->Prf *)
  {x,y} = {w|(w=x)\/(w=y)}   (* :Var*Term*Term->Prf *)
    {x} = {x,x}              (* :Term->Prf *)
  (x,y) = {{x},{x,y}}        (* :Term*Term->Prf *)
-dom(f) = {x|exists y: (x,y) in f}  (* :Var*Var*Term->Prf *) (*order: x,y,f*)
-ran(f) = {y|exists x: (x,y) in f}  (* :Var*Var*Term->Prf *) (*order: x,y,f*)
+(dom f) = {x|exists y: (x,y) in f}  (* :Var*Var*Term->Prf *) (*order: x,y,f*)
+(ran f) = {y|exists x: (x,y) in f}  (* :Var*Var*Term->Prf *) (*order: x,y,f*)
 (A C B) <-> (forall x: x in A -> x in B)  (* :Var*Term*Term->Prf *) 
-(**"A C B" means "A is a subclass of B"**)
-Pow(B) = {A|(A C B)}        (* :Var*Term->Prf *)
+(**s"A C B" means "A is a subclass of B"**)
+(pow B) = {A|(A C B)}       (* :Var*Term->Prf *)
 (!x:phi) <-> (forall a: forall b: phi[a/x] & phi[b/x] -> (a = b))
-  (* :Var*Var*Var*Fm->Prf*) (*order: a,b,x,phi. (raises exception if any subst is not possible).*)
+  (* :Var*Var*Var*Fm->Prf; order: a,b,x,phi *)
 (f func) <-> (forall x: !y: (x,y) in f) (* :Var*Var*Term->Prf *)
 (f from z) <-> (dom(f) = z)   (* :Term*Term->Prf *)
 (f surj to U) <-> (U = ran(f))  (* :Term*Term->Prf *)
 (z smaller than U) <-> (exists f: (f func from z) & (f surj to U))  (* :Var*Term*Term->Prf *)
 (U transitive) <-> (forall (B in U): (B C U))  (* :Var*Term->Prf *)
 (U hereditary) <-> (forall (B in U): forall (X C B): (X in U))  (* :Var*Var*Term->Prf *)
-(U powerful) <-> (forall (B in U): ((Pow(B)) in U))  (* :Var*Term->Prf *)
+(U powerful) <-> (forall (B in U): ((Pow B) in U))  (* :Var*Term->Prf *)
 (U tight) <-> (forall (z C U): ((z smaller than U) <-> (z in U)))  (* :Var*Term->Prf *)
 (U universe) <-> (U  transitive, hereditary, powerful, tight)  (* :Term->Prf *)
 SetUniverses = {U|U universe}   (* :Var->Prf *)
@@ -3311,23 +3349,23 @@ SetUniverses = {U|U universe}   (* :Var->Prf *)
 
 Axioms: (constructors of type Prf)
  (phi & (W in Sets)) <-> (W in {W|phi})  (*:Var*Fm->Prf*)
- (Pow(K) C K) -> (Sets C K)              (*:Term->Prf*)  
- Sets universe                           (*:Prf*)        
+ ((pow K) C K) -> (Sets C K)             (*:Term->Prf*)  
+ (Sets universe)                           (*:Prf*)        
  Sets C (union SetUniverses)             (*:Prf*)        
 End of foundations. **)
-
+(*
  {W|phi} C Sets                          (*:Var*Fm->Prf*)
  (W in {W|phi}) -> phi                   (*:Var*Fm->Prf*)
 
  forall x: x in Sets -> exists (U universe): (x in U) & (U in Sets)  (*:Var*Var->Prf*)
+*)
 
-Stmt_show ([], Impl (Neg (Set tX)) (Exis vT (And (Func tT) (Sub Sets (Image tT tX)))));
+if show_tests then let
+in () end else ();
 
-
-print_endl "(Sets universe)";
-
+(*
 Stmt_show ([], 
-
+*)
 (* OR "not (z small in U)"
 (z large in U)
 <-->
@@ -3376,8 +3414,12 @@ print_endl "";
 print_endl "5': Limitation of size axiom";
 print_endl "(X set) <-> (forall (f function): exists(y set): forall(x in X):(f(x) =/= y)  )";
 *)
+(****
+
 print_endl "";
 print_endl "";
+
+****)
 
 fun main() = (
   use_color(); (**)
