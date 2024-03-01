@@ -302,9 +302,10 @@ datatype Prf =
 |     CExisR_prf of  Fm * Term     * Variable * Prf
 |     CForaR_prf of  Fm * Variable * Variable * Prf
 |     CExisL_prf of  Fm * Variable * Variable * Prf
-
-(*|     CSaved_prf of Thm *)
-
+(*
+|     CSaved_prf of string 
+|     CSaved_prf of Prf ref 
+*)
 
 (*
 |   CWSelect_prf of Prf * Fm
@@ -312,97 +313,6 @@ datatype Prf =
 |    CReduct_prf of Prf
 *)
 (** Built-in Axioms: **)
-(*OLD: forall Y : (Y in {x|phi[x/W]} <-> ((Y set)/\(phi[Y/W])) ) *)
-(*
-Modeling:
-
-Internal construction:
-(F(x) defined) := (F(x) set)
-
-(Uniq v P) <-> (Fora v1 : Fora v2 : P[v1/v] /\ P[v2/v] --> v1 = v2)
-(uniq v P) <-> (fora v1 : fora v2 : P[v1/v] /\ P[v2/v] --> v1 = v2)
-
-External construction:
-
-((iota (y set):phi) defined) <-->  (ExisUniq (y set) : phi)
-
-fora v P :<=> Fora v ((v set) -> P)
-exis v P :<=> Exis v ((v set) /\ P)
-uniq v P :<=> Uniq v ((v set) /\ P)
-
-(F(x) defined) --> (<x,F(x)> in F)
-
-
-
-(F(x) defined) --> ((F(x)=y) --> (<x,y> in F))
-
-Better formulation:
-(F(x) defined) --> ((F(x)=y) <--> (<x,y> in F))
-
-*)
-
-(*
-May be Bind 
-
-Assume that (x is free for W in phi), and that (x is not free in phi).
-Then the following is defined and equal/equivalent.
-
-       {x|phi[x/W]}  =  {W|phi}.
-(Exists x:phi[x/W]) <-> (Exists W:phi)
-(Forall x:phi[x/W]) <-> (Forall W:phi)
-      (!x:phi[x/W]) <-> (!W:phi)
-   (eps x:phi[x/W])  =  (eps W:phi).
-   (plam x:phi[x/W]) = (plam W:phi).      (*Predicate-lambda,  kinda ": Term -> Bool"*)
-   (iot x:phi[x/W])  =  (iot W:phi).
-   (lam x:t[x/W])  =  (lam W:t).            (*Function-lambda,  kinda ": Term -> Term"*)
-={(x,t[x/W])|T}                  
-={q|exists x: q=(x,t[x/W])}
-
-(plam W:phi)(x)=1  <-> (x \in {W|phi})
-(lam W:t)(x)=y  <-> ((x,y) \in {(W,t)|fix W})
-
- {(W,t)|fix W} = {q|Exis W: q=(W,t)}
- {s|fix W} := {q|Exis W: q=s}
-
-{(W,t)|T}=
-={q|exists W: q=(W,t)}
-={x|(exists W: q=(W,t))[x/q]}
-={x|(exists W: (q=(W,t))[x/q])}
-={x|(exists W: (q=(W,t))[x/q])}
-
-(exists W: q=(W,t)) <-> 
-<-> exists x: (q=(W,t)) 
-
-
-(* Fm_Bind *)
-
-Compr : 
-
-(Bind x phi[x/W]) == (Bind W phi)
-
-"Equality of BoundFm "
-Inductive BFmEq =
-  CBEq of BFm * BFm
-
-fun BEq (bf1:BFm) (bf2:BFm) = CBEq (bf1,bf2);
-
-
-fun BEqI x W phi : BFmEq option =
-  if 
-    (x is free for W in phi) andalso
-    (x is not free in phi)
-  then
-    SOME (BEq (Bind x phi[x/W]) (Bind W phi))
-  else
-    NONE
-;
-
- 
-*)
-(*
-
-*)
-(* (W in {W|phi} <-> ((W set)/\(phi)) ) *)
 |   CComprAx_prf of Variable(*W*) * Fm(*phi*)
 (* (PK C K) --> (V C K) *)
 |  CEpsIndAx_prf of Term(*K*) (* it is ok to use Term here, since no side conditions required. *)
@@ -465,6 +375,7 @@ fun all_variables (f:Fm) : Variable list
 f
 **)
 (*val cheat_prf = Ccheat_prf;*)
+
 
 type Thm = Stmt * Prf
 
@@ -1257,13 +1168,16 @@ fun Ctx_eq (c1:Ctx) (c2:Ctx) : bool =
   
 (*** Direct rules: ***)
 
+(** Rule: cheat **)
+fun cheat_stmt l A = STMT l A;
+fun cheat l A : Thm = (cheat_stmt l A, cheat_prf l A);
+
+
 (** Auxillary functions for pairing proofs and statements **)
 (** for parameters: **)
 fun par (fs,fp) a = ((fs a),(fp a));
 fun par2 (fs,fp) a1 a2 = ((fs a1 a2),(fp a1 a2));
 fun par3 (fs,fp) a1 a2 a3 = ((fs a1 a2 a3),(fp a1 a2 a3));
-
-
 (** for applications: **)
 fun app (fs,fp) ((s,p):Thm) = ((fs s),(fp p));
 (*fun app4 (fs,fp) ((s,p):Thm) = ((fs a1 a2 a3 s),(fp p)); NO, IDEA IS FUTILE*)
@@ -1285,19 +1199,19 @@ L|-A
 
 (** End of experiments. **)
 
-(** Weakening **)
+(** Rule: Weakening **)
 fun Weakening_stmt (A:Fm) ((C1, B):Stmt) : Stmt = ((A::C1), B);
 val Weakening = app o par (Weakening_stmt,Weakening_prf);
 
-(** Weak **)
+(** Rule: Weak **)
 fun Weak_stmt (l:Ctx) ((C1, B):Stmt) : Stmt = ((l @ C1), B);
 val Weak = app o par (Weak_stmt,Weak_prf);
 
-(** InCtx **)
+(** Rule: InCtx **)
 fun InCtx_stmt (l:Ctx) ((C1, B):Stmt) : Stmt = ((C1 @ l), B);
 val InCtx = app o par (InCtx_stmt,InCtx_prf);
 
-(** Identity rule **)
+(** Rule: Identity **)
 (**
 ----- Ident 
 A|-A 
@@ -1307,7 +1221,15 @@ fun Ident_stmt (A:Fm):Stmt = ([A],A);
 val Ident = par (Ident_stmt,Ident_prf); 
 
 (* The following rule is too general, but should I tolerate it? *)
-(** Cut Rule T1:(C1|-A) & T2:(A,C2|-B) ==> (Cut T1 T2):(C1,C2|-B) **)
+(** Rule: Cut  **)
+(**
+ T1:(C1|-A) & T2:(A,C2|-B) ==> (Cut T1 T2):(C1,C2|-B) 
+**)
+(**
+ (C1|-A)       (A,C2|-B)
+ ----------------------- Cut
+      (C1,C2|-B) 
+**)
 
 fun Cut_stmt ((C1, A):Stmt) ((l2, B):Stmt) : Stmt =
   (case l2 of
@@ -1321,10 +1243,10 @@ fun Cut_stmt ((C1, A):Stmt) ((l2, B):Stmt) : Stmt =
 ;
 val Cut = app o app (Cut_stmt,Cut_prf);
 
-(** Implication Left **) (* kinda transitivity of implication *)
+(** Rule: Implication Left **) (* kinda transitivity of implication *)
 (**
-(l |- A) & (B, l |- C)
-----------------------
+(l |- A)      (B, l |- C)
+------------------------- ImplL
 ((A -> B), l |- C)
 **)
 fun ImplL_stmt ((Ant1, A):Stmt) ((Ant2, C):Stmt) : Stmt =
@@ -1339,10 +1261,10 @@ fun ImplL_stmt ((Ant1, A):Stmt) ((Ant2, C):Stmt) : Stmt =
       (((Impl A B)::l),C) 
   );
 val ImplL = app o app (ImplL_stmt,ImplL_prf);
-(** Implication Right:**)
+(** Rule: Implication Right:**)
 (**
 (A, l |- B)
----------------
+--------------- ImprR/Ded
 (l |- (A -> B))
 **)
 fun ImplR_stmt ((Al, B):Stmt):Stmt =
@@ -1353,10 +1275,10 @@ fun ImplR_stmt ((Al, B):Stmt):Stmt =
 val ImplR : Thm->Thm = app (ImplR_stmt,ImplR_prf);
 val Ded = ImplR;
 
-(** Or Right:**)
+(** Rule: Or Right:**)
 (**
 (l |- A)
----------------
+--------------- OrR
 (l |- A \/ B)
 **)
 
@@ -1374,8 +1296,8 @@ val Or2R = app o par (Or2R_stmt,Or2R_prf);
 
 (** Or Left **)
 (**
-(A, l |- C) & (B, l |- C)
--------------------------------
+(A, l |- C)         (B, l |- C)
+------------------------------- OrL
 ((A \/ B), l |- C)
 **)
 fun OrL_stmt (s1:Stmt)(s2:Stmt): Stmt =
@@ -1754,30 +1676,19 @@ type Tactic       = Goal -> Goal list * Validation
 fun err_tac_result (s:string) : Goal list * Validation =
   ([], fn x => ERROR s)
 
-(** cheat rule **)
+(* reminder:
+(** Rule: cheat **)
 fun cheat_stmt l A = STMT l A;
 fun cheat l A : Thm = (cheat_stmt l A, cheat_prf l A);
+*)
 
-
-(*PROVED (fst g) (snd g) (cheat_prf (fst g) (snd g)*)
 (** Cheat_tac **)
 fun cheat_val (g:Goal) : Validation = (fn x => cheat (fst g) (snd g));
-val cheat_tac : Tactic = (fn (g:Goal) => ([], fn x => cheat (fst g) (snd g) ));
+val cheat_tac : Tactic = (fn (g:Goal) => ([], cheat_val g));
 
 (** Exact_tac **)
 fun exact_val (th:Thm) : Validation = (fn tl => th);
-fun exact_tac (th:Thm)(g:Goal) : Goal list * Validation = (
-  case th of
-    (stmt,prf) => ([], (fn tl => th) )
-(*  | CERROR s => (raise (excErr "Exact_tac: Erroneous theorem cannot be applied.")) *)
-);
-
-(*  case g of
-    (Ant, Kon) => (
-    case Kon of
-      CImpl (X,Y) => ([(X::Ant,Y)], ImplR_tac_val)
-    | _ => (err_tac_result "ImplR_tac: Formula is not an implication!")
-  )*)
+fun exact_tac (th:Thm) (g:Goal) : Goal list * Validation = ([], exact_val th);
 
 (** Ident_tac **)
 (*
@@ -2347,7 +2258,9 @@ fun MP_stmt (A:Stmt)(AtoB:Stmt) : Stmt =
     end
   | _ => ERROR "MP: not even an implication."
 ;
-fun MP ((s1,p1):Thm) ((s2,p2):Thm) : Thm = (MP_stmt s1 s2, MP_prf p1 p2);
+
+val MP = app o app (MP_stmt,MP_prf);
+(* fun MP ((s1,p1):Thm) ((s2,p2):Thm) : Thm = (MP_stmt s1 s2, MP_prf p1 p2); *)
 
 (** Definition of equivalence:
 |-(((A-->B)/\(B-->A))-->(A<->B))/\((A<->B)-->((A-->B)/\(B-->A)))

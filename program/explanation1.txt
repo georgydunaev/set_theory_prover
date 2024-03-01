@@ -1,0 +1,92 @@
+(*OLD: forall Y : (Y in {x|phi[x/W]} <-> ((Y set)/\(phi[Y/W])) ) *)
+(*
+Modeling:
+
+Internal construction:
+(F(x) defined) := (F(x) set)
+
+(Uniq v P) <-> (Fora v1 : Fora v2 : P[v1/v] /\ P[v2/v] --> v1 = v2)
+(uniq v P) <-> (fora v1 : fora v2 : P[v1/v] /\ P[v2/v] --> v1 = v2)
+
+External construction:
+
+((iota (y set):phi) defined) <-->  (ExisUniq (y set) : phi)
+
+fora v P :<=> Fora v ((v set) -> P)
+exis v P :<=> Exis v ((v set) /\ P)
+uniq v P :<=> Uniq v ((v set) /\ P)
+
+(F(x) defined) --> (<x,F(x)> in F)
+
+
+
+(F(x) defined) --> ((F(x)=y) --> (<x,y> in F))
+
+Better formulation:
+(F(x) defined) --> ((F(x)=y) <--> (<x,y> in F))
+
+*)
+
+(*
+May be Bind 
+
+Assume that (x is free for W in phi), and that (x is not free in phi).
+Then the following is defined and equal/equivalent.
+
+       {x|phi[x/W]}  =  {W|phi}.
+(Exists x:phi[x/W]) <-> (Exists W:phi)
+(Forall x:phi[x/W]) <-> (Forall W:phi)
+      (!x:phi[x/W]) <-> (!W:phi)
+   (eps x:phi[x/W])  =  (eps W:phi).
+   (plam x:phi[x/W]) = (plam W:phi).      (*Predicate-lambda,  kinda ": Term -> Bool"*)
+   (iot x:phi[x/W])  =  (iot W:phi).
+   (lam x:t[x/W])  =  (lam W:t).            (*Function-lambda,  kinda ": Term -> Term"*)
+={(x,t[x/W])|T}                  
+={q|exists x: q=(x,t[x/W])}
+
+(plam W:phi)(x)=1  <-> (x \in {W|phi})
+(lam W:t)(x)=y  <-> ((x,y) \in {(W,t)|fix W})
+
+ {(W,t)|fix W} = {q|Exis W: q=(W,t)}
+ {s|fix W} := {q|Exis W: q=s}
+
+{(W,t)|T}=
+={q|exists W: q=(W,t)}
+={x|(exists W: q=(W,t))[x/q]}
+={x|(exists W: (q=(W,t))[x/q])}
+={x|(exists W: (q=(W,t))[x/q])}
+
+(exists W: q=(W,t)) <-> 
+<-> exists x: (q=(W,t)) 
+
+
+(* Fm_Bind *)
+
+Compr : 
+
+(Bind x phi[x/W]) == (Bind W phi)
+
+"Equality of BoundFm "
+Inductive BFmEq =
+  CBEq of BFm * BFm
+
+fun BEq (bf1:BFm) (bf2:BFm) = CBEq (bf1,bf2);
+
+
+fun BEqI x W phi : BFmEq option =
+  if 
+    (x is free for W in phi) andalso
+    (x is not free in phi)
+  then
+    SOME (BEq (Bind x phi[x/W]) (Bind W phi))
+  else
+    NONE
+;
+
+ 
+*)
+(*
+
+*)
+(* (W in {W|phi} <-> ((W set)/\(phi)) ) *)
+
