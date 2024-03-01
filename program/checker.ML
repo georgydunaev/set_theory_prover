@@ -1882,11 +1882,10 @@ fun PowDef_stmt (v:Variable)(K:Term) : Stmt =
 
 (*** Structure Thm ***)
 
-signature Thm =
+signature ThmWithoutPrf =
 sig
   type Thm  
   val stmt : Thm -> Stmt
-  val prf : Thm -> Prf
 
   (* Inference rules' signatures: *)
   val cheat : Fm list -> Fm -> Thm
@@ -1920,17 +1919,95 @@ sig
   val EpsIndAx : Term -> Thm
   val PowSetAx : Term -> Thm
   val PowDef : Variable -> Term -> Thm
+  
+  val show_proof : Thm -> unit;
+  val prf_show : Thm -> unit;  
+end;
+
+signature ThmWithPrf =
+sig
+  include ThmWithoutPrf
+  val prf : Thm -> Prf
   val derive : Prf -> Stmt
   val check : Prf -> Thm
+  val slow_check : Prf -> Thm  
 end;
 
 (* ":>" is needed here to avoid the fatal direct access to the type "Thm" *)
+(*
+signature THMS =
+sig
+  structure ThmWithoutPrf:ThmWithoutPrf
+  structure ThmWithPrf:ThmWithPrf
+end
+  (*
+  val q:Thm = (([],Top), Ccheat_prf ([],Bot));
+  *)
 
-structure Thm:>Thm =
+structure THMS:>THMS = 
 struct
-  type Thm = Stmt * Prf
+...
+end
+; (*THMS*)
+open THMS;
+
+*)  
+structure ThmWithoutPrf:>ThmWithoutPrf =
+struct
+  type Thm = Stmt
   
   (** Getters **)  
+  fun stmt (t:Thm): Stmt = t;
+  
+  (** Inference rules **)
+  
+  val cheat = cheat_stmt;
+  val Weakening = Weakening_stmt;
+  val Weak = Weak_stmt;
+  val InCtx = InCtx_stmt;
+  val Ident = Ident_stmt;
+  val Cut = Cut_stmt;
+  val ImplL = ImplL_stmt;
+  val ImplR : Thm->Thm = ImplR_stmt;
+  val Or1R = Or1R_stmt;
+  val Or2R = Or2R_stmt;
+  val OrL = OrL_stmt;
+  val And1L = And1L_stmt;
+  val And2L = And2L_stmt;
+  val AndR = AndR_stmt;
+  val NegL = NegL_stmt;
+  val NegR = NegR_stmt;
+  (*val ForaL = ForaL_stmt;*)
+  (*val ForaL = ForaL_stmt; *)
+  val ForaL = ForaL_stmt;
+  val ExisR = ExisR_stmt;
+  val ForaR = ForaR_stmt;
+  val ExisL = ExisL_stmt;
+  val SubDef = SubDef_stmt;
+  val SetDef = SetDef_stmt;
+
+  val A0 = A0_stmt;
+  val MP = MP_stmt;
+  (* val MP = MP_stmt; *)
+  val IffDef = IffDef_stmt;
+  val EqDef = EqDef_stmt;
+  val ComprAx = ComprAx_stmt;
+  val EpsIndAx = EpsIndAx_stmt;
+  val PowSetAx = PowSetAx_stmt;
+  val PowDef = PowDef_stmt;
+  
+  fun show_proof (th:Thm) = (print_endl "(proof is not stored in memory)"; Stmt_show th);
+  fun prf_show (th:Thm) = (print_endl "(proof is not stored in memory)"; Stmt_show th);  
+end
+;  
+
+structure ThmWithPrf:>ThmWithPrf =
+struct   
+  (*local open ThmWithoutPrf in *)
+  (*datatype Thm = datatype ThmWithoutPrf.Thm*)
+  (*type Thm = ThmWithoutPrf.Thm;*)
+  type Thm = Stmt * Prf
+  
   fun stmt (t:Thm): Stmt =
     case t of
       (S, P) => S
@@ -1941,10 +2018,9 @@ struct
   (*|    _   => raise (excErr "proof: No Proof!") *)
   ;
   
-  (** Inference rules **)
-  (*
-  val q:Thm = (([],Top), Ccheat_prf ([],Bot));
-  *)
+  fun Thm_show th = Stmt_show (stmt th);
+  
+    (** Inference rules **)
   
   (** Auxillary functions for pairing proofs and statements **)
   (** for parameters: **)
@@ -1990,9 +2066,12 @@ struct
   fun PowSetAx (A:Term) : Thm = (PowSetAx_stmt A, PowSetAx_prf A);
   (*|  CPowSetAx_prf of Term (* (A set) -> (Pow(A))*)*)
   fun PowDef (v:Variable) (K:Term) : Thm = (PowDef_stmt v K, PowDef_prf v K);
+
   
-  (* derivation *)
+  
+  
   (** Derivation of the statement using only proof term. **)
+  (* derivation *)
   fun derive (p:Prf) : Stmt =
     case p of
       Ccheat_prf (l,A) => (print_endl "cheater"; cheat_stmt l A) (*raise (excErr "Ccheat_prf")*)
@@ -2042,8 +2121,7 @@ struct
   fun check (p:Prf) : Thm = (derive p, p);
   
   (** OLD DEFINITION OF "check": **)
-  (*
-  fun check (p:Prf) : Thm =
+  fun slow_check (p:Prf) : Thm =
     case p of
       Ccheat_prf (l,A) => (print_endl "cheater"; cheat l A) (*raise (excErr "Ccheat_prf")*)
     | CWeakening_prf (A,p1) => Weakening A (check p1)
@@ -2087,21 +2165,8 @@ struct
     | CSubDef_prf (A,B,x) => SubDef A B x
     | CPowDef_prf (v,K) => PowDef v K  (* Pow K = Class v (Sub v K) *)
   ;
-  *)  
-end;
-
-open Thm;
-(* some additional pretty printing, because it was not possible to define beforehand *)
-fun Thm_upp (A:Thm) : string =
-  Stmt_upp (Thm.stmt A)
-;
-val  Thm_pp = ref  Thm_upp;
-(* show theorem *)
-fun Thm_show (te:Thm) = print_endl (!Thm_pp te);
-
-val Ded = ImplR;
-
-
+  
+  
 fun prev_proofs (p:Prf) : Prf list =
   case p of
     Ccheat_prf (l,A) => []
@@ -2174,11 +2239,11 @@ fun print_line_of_proof (n:int) (p:Prf) : unit = (
   ()
 );
 
-fun prf_show (t:Thm) = (
+fun prf_show (th:Thm) = (
  (*li := [];*)
  (*prf_show' t*)
  let
-   val li = (linearize 0 (Thm.prf t));
+   val li = (linearize 0 (prf th));
  in
    map (fn (n,p) => print_line_of_proof n p) (List.rev li)
  end;
@@ -2257,7 +2322,7 @@ fun repeat f n x =
 
 fun show_proof shen_test_thm : unit =
   let
-    val shen_prf:Prf = (Thm.prf shen_test_thm);
+    val shen_prf:Prf = (prf shen_test_thm);
     val (tmp_th, li) = (checkPlus 0 shen_prf 0);
     val li = (0,tmp_th, (length li)+1)::li; (* List.concat [li , [(0,tmp_th)]];*)
     val li = List.rev li;
@@ -2271,6 +2336,27 @@ fun show_proof shen_test_thm : unit =
   ()
   end
 ;
+  
+end
+;
+
+structure Thm = struct
+  open ThmWithoutPrf;
+end;
+
+open Thm;
+
+(* some additional pretty printing, because it was not possible to define beforehand *)
+fun Thm_upp (A:Thm) : string =
+  Stmt_upp (Thm.stmt A)
+;
+val  Thm_pp = ref  Thm_upp;
+(* show theorem *)
+fun Thm_show (te:Thm) = print_endl (!Thm_pp te);
+
+val Ded = ImplR;
+
+
 
 val InXY = In tx ty;
 
@@ -3363,6 +3449,9 @@ fun print_axioms () = (
 
 
   print_endl "Axioms:";
+  
+  
+(* TODO:  check for without prf?
   print_endl "1. Class comprehension axiom schema";
   Thm_show (check (ComprAx_prf vX phi));
   print_endl "2. Heredity axiom";
@@ -3371,7 +3460,7 @@ fun print_axioms () = (
   Thm_show (check (PowSetAx_prf tA));
   print_endl "4. Epsilon induction axiom";
   Thm_show (check (EpsIndAx_prf tK));
-
+*)
   print_endl "5. Limitation of size axiom";
   Stmt_show ([], Iff (Neg (Set tX)) (Exis vT (And (Func tT) (Sub Sets (Image tT tX)))));
 (*
