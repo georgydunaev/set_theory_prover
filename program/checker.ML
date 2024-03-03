@@ -1920,8 +1920,8 @@ sig
   val PowSetAx : Term -> Thm
   val PowDef : Variable -> Term -> Thm
   
-  val show_proof : Thm -> unit;
-  val prf_show : Thm -> unit;  
+  val show_proof : Thm -> unit; (* it shows IF it can *)
+  val prf_show : Thm -> unit; (* it shows IF it can *)
 end;
 
 signature ThmWithPrf =
@@ -2341,7 +2341,7 @@ end
 ;
 
 structure Thm = struct
-  open ThmWithoutPrf;
+  open ThmWithPrf;
 end;
 
 open Thm;
