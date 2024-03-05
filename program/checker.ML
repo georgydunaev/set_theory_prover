@@ -790,8 +790,8 @@ and
   | CIff (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sIff^(Fm_uppb_hlp f2 true)) flag
   | CAnd (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sAnd^(Fm_uppb_hlp f2 true)) flag
   | COr (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sOr^(Fm_uppb_hlp f2 true)) flag
-  | CFora (CBind (v, f)) => sFora^""^(Term_upp [v] (CV v))^":"^(Fm_upp_hlp (v::bound) f true)
-  | CExis (CBind (v, f)) => sExis^""^(Term_upp [v] (CV v))^":"^(Fm_upp_hlp (v::bound) f true)
+  | CFora (CBind (v, f)) => parenf (sFora^""^(Term_upp [v] (CV v))^":"^(Fm_upp_hlp (v::bound) f true)) flag
+  | CExis (CBind (v, f)) => parenf (sExis^""^(Term_upp [v] (CV v))^":"^(Fm_upp_hlp (v::bound) f true)) flag
   | CEq (t1,t2) => (Term_uppb t1)^"="^(Term_uppb t2)
 (*
   | CExists t => paren(Term_uppb t)^sExists
@@ -3401,6 +3401,227 @@ l |- psi
 l |- phi
 )
 **)
+(* For higher-order logic:
+datatype Typ =
+  i 
+| o
+| imp of Typ * Typ
+;
+*)
+datatype Typ =
+  var
+| term
+| fm
+| thm
+| imp of Typ * Typ
+(*| lst of Typ*) 
+;
+
+
+type TVar = string * Typ;
+
+datatype Exp =
+  Con of string
+| Var of TVar
+| Abs of TVar * Exp
+| App of Exp * Exp
+;
+
+(* todo: make an "TVar list" as a structure *)
+infix ==>
+val op ==> = imp
+
+(** remark: these functions are intended to raise exceptions when sth is wrong **)
+val consts : (string * Typ) list = 
+[
+("Ident", fm ==> thm )
+(*"ExisR", fm ==>  *)
+];
+
+fun lookupin (nam:string) (l:(string * Typ) list) : Typ =
+  case l of
+    [] => ERROR "There are no such combinator"
+  | (na,ty)::ta => (if (na = nam) then ty else (lookupin nam ta))
+;
+
+fun lookup x = lookupin x consts;
+
+(* exp2typ raises exception if e is not well-defined *)
+fun exp2typ (asg:TVar list)(e:Exp) : Typ =
+  case e of
+    Con na => lookup na  
+  | Var (x,ty) => ty 
+  | Abs ((x,ty), e) => imp (ty, exp2typ ((x,ty)::asg) e)
+  | App (e1,e2) => (case (exp2typ asg e1) of
+    imp (ty1,ty2) => if (ty1 = (exp2typ asg e2)) then ty2 else ERROR "argument type mismatch"
+    | _ => ERROR "not a function type")
+;
+
+(** Example: **)
+(** val th5 = ExisR (In tB tx) tx vx (Ident (In tB tx));   **)
+(** th5 : (B∈ x)⊢ (∃x:(B∈ x))                           **)
+
+val th5_prf = App ((Con "ExisR"), (Con "tx")) ;
+
+(** lexer&parser for a string is needed 
+"ExisR (In tB tx) tx vx (Ident (In tB tx))"
+to
+["ExisR",["In","tB","tx"],"tx","vx",["Ident",["In","tB","tx"]]
+**)
+
+PolyML.print_depth 1000;
+
+val prf_str:string = "ExisR (In tB tx) tx vx (Ident (In tB tx))";
+val pr_cl:char list = explode prf_str;
+
+datatype Token =
+  NAME of string
+| OPEN
+| CLOSE
+;
+
+(*val to1 = String.tokens (fn x => (x = #"(")) "qwertyu";*)
+
+fun add_name (tokens:Token list) (acc:char list) : Token list =
+  case acc of
+    [] => tokens
+  | _  => (NAME (implode(rev acc)))::tokens
+;
+
+fun tokenise_hlp (tokens:Token list) (acc:char list) (l:char list) : Token list =
+  case l of
+    []     => tokens
+  | he::ta => (
+      case he of
+        #"(" => tokenise_hlp (OPEN::tokens) [] ta
+      | #")" => tokenise_hlp (CLOSE::(add_name tokens acc)) [] ta
+      | #" " => tokenise_hlp (add_name tokens acc) [] ta
+      |   x  => tokenise_hlp tokens (x::acc) ta
+    )
+;
+
+fun tokenise (s:string) : Token list =
+  rev (tokenise_hlp [] [] (explode s))
+;
+
+datatype RawExp =
+  Leaf of string 
+| INode of (RawExp list)
+;
+
+fun parse (l:Token list) (acc:RawExp list): RawExp * (Token list) =
+  case l of
+    []     => (INode (rev acc), [])
+  | he::ta => (
+      case he of
+        NAME s => parse ta ((Leaf s)::acc)
+      | OPEN => let val (re, toli) = parse ta [] in parse toli (re::acc) end 
+      | CLOSE => (INode (rev acc), ta)
+  )
+;
+
+val toks = tokenise prf_str;
+val (rawexp,_) = parse toks [];
+
+PolyML.print toks;
+PolyML.print rawexp;
+
+
+datatype RawExp2 =
+  Obj of string
+| Appl of RawExp2 * (RawExp2 list)
+;
+
+fun re2e (re:RawExp) : RawExp2 =
+case re of
+  Leaf s => Obj s
+| INode l => (
+    case l of
+      [] => ERROR "empty expression"
+    | he::ta => Appl (re2e he,map re2e ta)
+  )
+;
+
+val exp = re2e rawexp;
+
+datatype Val =
+  
+
+fun compute (e:Exp) : Val =
+case e of
+
+
+
+(**
+
+To see the output of lists fully, use "PolyML.print_depth 1000;".
+
+
+https://stackoverflow.com/questions/37517526/inspect-values-in-a-structure-in-poly-ml
+
+(#allStruct PolyML.globalNameSpace) ();
+
+https://www.polyml.org/documentation/Reference/PolyMLNameSpace.html#nameSpace
+
+val uuu = Option.valOf ((#lookupStruct PolyML.globalNameSpace) "List");
+
+
+PolyML.NameSpace.Structures.content uuu;
+
+PolyML.NameSpace.Structures.name uuu;
+val it = "List": string
+PolyML.NameSpace.Structures.code uuu;
+val it = ?: PolyML.CodeTree.codetree
+PolyML.CodeTree.pretty (PolyML.NameSpace.Structures.code uuu);
+val it = PrettyString "LIT <long word data>": PolyML.pretty
+
+???
+PolyML.prettyPrint (output, width) (PolyML.CodeTree.pretty (PolyML.NameSpace.Structures.code uuu));
+
+**)
+
+(**
+fun  : string -> Exp =
+*)
+
+(*
+val uuu = Option.valOf ((#lookupStruct PolyML.globalNameSpace) "List");
+val uuu = ?: PolyML.NameSpace.Structures.structureVal
+PolyML.NameSpace.Structures.contents uuu;
+val it =
+   {allFix = fn, allFunct = fn, allSig = fn, allStruct = fn, allType = fn,
+    allVal = fn, enterFix = fn, enterFunct = fn, enterSig = fn, enterStruct =
+    fn, enterType = fn, enterVal = fn, lookupFix = fn, lookupFunct = fn,
+    lookupSig = fn, lookupStruct = fn, lookupType = fn, lookupVal = fn}:
+   PolyML.NameSpace.nameSpace
+(#allVal (PolyML.NameSpace.Structures.contents uuu)) ();
+val it =
+   [("map", ?), ("drop", ?), ("tl", ?), ("collate", ?), ("Empty", ?),
+    ("null", ?), ("::", ?), ("@", ?), ("foldr", ?), ("all", ?), ("foldl", ?),
+    ("length", ?), ("nil", ?), ("getItem", ?), ("nth", ?), ("filter", ?),
+    ("revAppend", ?), ("concat", ?), ("exists", ?), ("last", ?), ("app", ?),
+    ("partition", ?), ("find", ?), ("hd", ?), ("rev", ?), ("tabulate", ?),
+    ("take", ?), ("mapPartial", ?)]:
+   (string * PolyML.NameSpace.Values.value) list
+*)
+(*
+val uuu = Option.valOf ((#lookupStruct PolyML.globalNameSpace) "String");
+val uuu = ?: PolyML.NameSpace.Structures.structureVal
+(#allVal (PolyML.NameSpace.Structures.contents uuu)) ();
+val it =
+   [("isSubstring", ?), ("compare", ?), ("map", ?), ("toString", ?),
+    ("fromCString", ?), ("substring", ?), ("str", ?), ("size", ?),
+    ("explode", ?), ("translate", ?), ("isSuffix", ?), ("collate", ?),
+    (">", ?), ("<", ?), ("toCString", ?), ("sub", ?), ("fields", ?),
+    ("concatWith", ?), ("^", ?), ("concat", ?), ("tokens", ?),
+    ("isPrefix", ?), (">=", ?), ("scan", ?), ("<=", ?), ("fromString", ?),
+    ("maxSize", ?), ("extract", ?), ("implode", ?)]:
+   (string * PolyML.NameSpace.Values.value) list
+*)
+
+
+
+
 
 fun def_to_intro (th:Thm) : Thm -> Thm =
   impl_to_infer (iff_elim_left_I th)
@@ -3651,25 +3872,40 @@ fun main() = (
     val thm3 = Cut thm1 thm2;
     val _ = Thm_show (thm3);
   *)
-    val th5 = ExisR (In tB tx) tx vx (Ident (In tB tx));
+  
+  val th5 = ExisR (In tB tx) tx vx (Ident (In tB tx));
+  val _ = print "th5 : ";
+  val _ = Thm_show th5;
 
   val th1 = Weak [(In tB tx)] (SetDef vB vx);
+  val _ = print "th1 : ";
   val _ = Thm_show th1;
   val th2 = inst tB th1;
+  val _ = print "th2 : ";
   val _ = Thm_show th2;
+
   val inference = (def_to_intro th2);
   val arg = th5;
   val _ = print_endl "(((((((((";
+  val _ = print "th5 : ";
   val _ = Thm_show arg;
-  val _ = print_endl "---------";
+  val _ = print_endl "-------------------------  (def_to_intro th2)";
   val res = (inference arg);
+  val _ = print "res : ";
   val _ = Thm_show res;
   val _ = print_endl ")))))))))";
-  val res2 = ImplR res;
-  val _ = Thm_show res2;
 
+  val res2 = ImplR res;
+  val _ = print "res2 : ";
+  val _ = Thm_show res2;
+    (** GOOD:
+    val _ = print_endl "Using: shen_test ();";
     val _ = shen_test ();
+    **)
+    (** VERY GOOD:*)
+    val _ = print_endl "Using: prf_show res2;";
     val _ = prf_show res2;
+    (**)
   (*val _ = show_proof res2;*)
   in
 
