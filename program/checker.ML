@@ -39,6 +39,7 @@ Assume_tac = ImplR_tac
 **)
 
 val show_tests = false;
+PolyML.print_depth 1000;
 
 (* PolyML Installation:
 # too old, not
@@ -1338,12 +1339,6 @@ fun AndR_stmt (s1:Stmt)(s2:Stmt): Stmt =
   (case s1 of
     (l, A) =>
   (case s2 of
-    (l', B) =>
-  (if not(Ctx_eq l l') then
-    ERROR "AndR: contexts are different."
-  else
-    STMT l (And A B)
-  )))
 ;
 (*    STMT (Ant1 @ Ant2) (And Kon1 Kon2) *)
 
@@ -3408,6 +3403,9 @@ datatype Typ =
 | imp of Typ * Typ
 ;
 *)
+
+(*********************** NOT NECESSARY. WILL USE THIS FILE AS A LIBRARY.
+
 datatype Typ =
   var
 | term
@@ -3418,14 +3416,17 @@ datatype Typ =
 ;
 
 
-type TVar = string * Typ;
+type 't pVar = string * 't;
 
-datatype Exp =
+datatype 't pExp =
   Con of string
-| Var of TVar
-| Abs of TVar * Exp
-| App of Exp * Exp
+| Var of ('t pVar)
+| Abs of ('t pVar) * ('t pExp)
+| App of ('t pExp) * ('t pExp)
 ;
+
+type TVar = Typ pVar;
+type Exp = Typ pExp;
 
 (* todo: make an "TVar list" as a structure *)
 infix ==>
@@ -3434,9 +3435,17 @@ val op ==> = imp
 (** remark: these functions are intended to raise exceptions when sth is wrong **)
 val consts : (string * Typ) list = 
 [
-("Ident", fm ==> thm )
+("In", fm ==> (fm ==> fm)),
+("Ident", fm ==> thm)
 (*"ExisR", fm ==>  *)
 ];
+(*
+val defs : (string * Exp) list = 
+[
+("Ident", fm ==> thm)
+(*"ExisR", fm ==>  *)
+];
+*)
 
 fun lookupin (nam:string) (l:(string * Typ) list) : Typ =
   case l of
@@ -3469,7 +3478,7 @@ to
 ["ExisR",["In","tB","tx"],"tx","vx",["Ident",["In","tB","tx"]]
 **)
 
-PolyML.print_depth 1000;
+
 
 val prf_str:string = "ExisR (In tB tx) tx vx (Ident (In tB tx))";
 val pr_cl:char list = explode prf_str;
@@ -3532,25 +3541,268 @@ datatype RawExp2 =
 | Appl of RawExp2 * (RawExp2 list)
 ;
 
-fun re2e (re:RawExp) : RawExp2 =
+fun tore2 (re:RawExp) : RawExp2 =
 case re of
   Leaf s => Obj s
 | INode l => (
     case l of
       [] => ERROR "empty expression"
-    | he::ta => Appl (re2e he,map re2e ta)
+    | he::ta => Appl (tore2 he,map tore2 ta)
   )
 ;
 
-val exp = re2e rawexp;
-
+val rawexp2 = tore2 rawexp;
+(*
+datatype Typ =
+  var
+| term
+| fm
+| thm
+| imp of Typ * Typ
+*)
 datatype Val =
-  
+  var_val of string
+| term_val of Term
+| fm_val of Fm
+| thm_val of Thm (*?*)
+| imp_val of (Val -> Val) (* function that can raise exception *)
+;
+(* * Universal.universal*)
+fun retrieve s = List.find (fn ((x,_):string * Typ) => x=s);
 
-fun compute (e:Exp) : Val =
+fun unf (e:'t pExp) (l:'t pExp list) =
+  case l of
+    [] => e
+  | he::ta => unf (App (e,he)) ta
+;
+
+fun calc (re2:RawExp2) : (TVar option) pExp =
+case re2 of
+  Obj s => (
+    case (retrieve s consts) of
+      NONE => Var (s,NONE) (*Var NONE*) (*ERROR ""*) (*Var (s,?)*)
+    | SOME t => (Con s)
+  )
+| Appl (e,l) => (unf (calc e) (map calc l))
+;
+
+
+
+(*
+fun calc (re2:RawExp2) : Val =
+case re2 of
+  Obj s => (retrieve s)
+| Appl e le => (retrieve e)
+;
+*)
+(** Plan:
+1. find object in the list of tuples
+2. retrieve its type from the tuple
+3. retrieve its reference to the the term of the Universal type from the tuple
+4. access universal type by tag.
+
+tag = ?
+
+
+val tag_Variable : Variable Universal.tag = Universal.tag ();
+val tvar = Universal.tagInject tag_Variable;
+  if (Universal.tagIs ta u) then (SOME (Ta_f (Universal.tagProject ta u))) else els
+**)
+
+fun save x = (Universal.tagInject (Universal.tag ()) x);
+
+fun nsave (x : 'a) : (('a tag) * universal)  = let val q : 'a tag = tag () in (q, Universal.tagInject q x) end;
+
+
+val j = ("Ident", fm ==> thm, (save Ident));
+
+
+(**futile!**) 
+(*
+fun reconstruct (q:Typ) : 'a Universal.tag= 
+case q of
+  var => tag_Fm
+| _  => tag_Term
+;
+*)
+
+
+(** ToDo:
+fun type_of (e:Exp) : Typ =
 case e of
+*)
+
+  
+(** ToDo: **)
+fun compute (e:Exp) : Val =
+  case e of
+    Con na => lookup na  
+  | Var (x,ty) => ty 
+  | Abs ((x,ty), e) => imp (ty, exp2typ ((x,ty)::asg) e)
+  | App (e1,e2) => (case (exp2typ asg e1) of
+
+***************************************************************************************)
+
+(***** signature is wrong in https://polyml.org/documentation/Reference/Universal.xml
+
+structure myUniversal:
+sig
+    type myuniversal 
+    type 'a mytag
+    val mytag: unit -> 'a mytag
+(*    val mytagInject: 'a mytag -> 'a -> myuniversal
+    val mytagIs: 'a mytag -> myuniversal -> bool
+    val mytagProject: 'a mytag -> myuniversal -> 'a
+    *)
+end =
+struct
+    type 'atag;
+    type myuniversal = unit;
+    
+    val k : 'a option = NONE;
+    
+    fun mytag () = NONE;
+(*    fun mytagInject = ;*)
+end;
+(*myUniversal.mytag (); MONOTYPE*)
+(**
+    val k : 'a ref option ref = ref NONE;
+    fun mytagInject (ta:'a mytag) (y:myuniversal) (x:'a) : myuniversal 
+      = (k := SOME x; ());
+
+*)
+
+myUniversal.mytag () : string myUniversal.mytag;
+*****)
+(*
+
+*)
+
+(** UNTYPED LAMBDA CALCULUS **)
+
+datatype nat =
+  zero
+| succ of nat
+;
+
+datatype pos =
+  one
+| suc of pos
+;
+(*| FV  of string*) (*free variable?*)
+
+datatype 'v rExp =
+  Var of ('v)
+| Lam of ('v rExp)
+| App of (('v rExp) * ('v rExp))
+;
+
+type Exp = pos rExp;
+
+(*
+datatype Exp =
+  Var of pos
+| Lam of Exp
+| App of Exp * Exp
+;
+*)
+
+fun i2n (x:int) : nat =
+  case x of
+    0   => zero
+  | x => if (0 < x) then (i2n (x-1)) else (ERROR "negative number")
+;
+
+fun i2p (x:int) : pos =
+  if (x = 1) then one
+  else if (1 < x) then (suc (i2p (x-1)))
+  else (ERROR "non-positive number")
+;
+
+fun p2i (p:pos) : int =
+  case p of
+    one   => 1
+  | suc x => (1+(p2i x))
+;
+
+(**
+Substitution 
+
+The substitution in De Bruijn lambda term is simply changing free variable with some lambda expressions...
+
+**)
+(* *)
+
+val abc = ["x","y","z","a","b","c","d","e","f","g","h","i","j"];
+
+fun i2s pos i = List.nth (abc,pos-i);
+
+fun p2s pos p = i2s pos (p2i p);
+
+fun Exp2s (pos:int) (e:Exp) : string =
+  case e of
+    Var v => (p2s pos v)
+  | Lam w => "(L "^(i2s pos 0)^"."^(Exp2s (pos+1) w)^")"
+  | App (e1,e2) => "("^(Exp2s pos e1) ^ " " ^ (Exp2s pos e2)^")"
+;
+
+val a1 = (App ((Var (i2p 3)),(Var (i2p 1))));
+val a2 = (App ((Var (i2p 2)),(Var (i2p 1))));
+
+val combS : Exp = Lam (Lam (Lam (App (a1, a2)) ));
+
+val sS = Exp2s 0 combS;
+
+print_endl sS;
+
+(**
+
+(L M) N
+**)
+ 
+fun beta (M:Exp) (N:Exp) = M
+;
+ 
 
 
+(*
+structure LambdaExp :
+signature
+end
+=
+struct
+datatype Exp =
+  Var of string
+| Lam of (string * Exp)
+| App of (Exp * Exp)
+;
+end
+*)
+(*datatype Exp =
+  Var of string
+| Lam of (string * Exp)
+| App of (Exp * Exp)
+;*)
+(*
+(*fun combI (x:Exp) : Exp = x; *)
+(** Ix = x **)
+val combI = Lam ("x",(Var "x"));
+(** Kxy = x **)
+val combK = Lam ("x",Lam ("y",(Var "x")));
+(** Sxyz = ((xz)(yz)) **)
+val combS = Lam ("x",Lam ("y",Lam ("z",App ((App ((Var "x"),(Var "z")), (App ((Var "y"),(Var "z"))))))));
+*)
+(*
+fun substitute (v:string) (M:Exp) (N:Exp) =
+  case N of
+    Var s => if s=v then N
+  | Lam (s,e) => if s=v then (s,e) else (if )  
+
+https://en.wikipedia.org/wiki/De_Bruijn_index
+https://en.wikipedia.org/wiki/De_Bruijn_notation
+
+https://en.wikipedia.org/wiki/Let_expression
+*)
 
 (**
 
@@ -3727,48 +3979,92 @@ phi[a/x] denote the substitution. (only for cases when a is free for x in phi("f
 Technical axioms for substitutions of binders are ommited: e.g. {x|phi}={w|phi[w/x]} (ffi w x phi).
 
 Constructors of terms and formulas:
+Sets : Term
+c : Term -> Term (* "super global choice" *)
  _ : Var -> Term
 -[-/-] : Var * Term * Fm -> Fm (*order: x,t,phi for phi[t/x]; raises exception if subst isn't possible)*)
+Bot : Fm (* falsehood *)
 (- <-> -), (- & -), (- \/ -), (- -> -) : Fm * Fm -> Fm
 forall, exists : Var * Fm -> Fm
-{-|-} : Var * Fm -> Fm
+{-|-} : Var * Fm -> Term
 Sets : Term
 {-,-}, (-,-): Term * Term -> Term
-{-}, Pow(-), dom(-), ran(-), union(-) : Term -> Term
-(- in -), (- = -), (- C -),(- from -),(- surj to -),(- smaller than -) : Term * Term -> Fm
-(- transitive),(- hereditary),(- powerful),(- tight),(- universe) : Term -> Fm
+{-}, pow(-), dom(-), ran(-), union(-), inter(-) : Term -> Term
+(- in -),(- = -), (- C -),(- from -),(- onto -),(- smaller than -) : Term * Term -> Fm
+(- func),(- transitive),(- hereditary),(- powerful),(- tight),(- universe) : Term -> Fm
 (!-:-): Var * Fm -> Fm
 
 Definitions: (constructors of type Prf; rules of the 1st order logic are ommited)
-  Sets = {w|True}           (* :Var->Prf *)
+    {} = {x|Bot}
  {x,y} = {w|(w=x)\/(w=y)}   (* :Var*Term*Term->Prf *)
+ {x,y} = (THE q : forall w in q: (w=x \/ w=y))
    {x} = {x,x}              (* :Term->Prf *)
  (x,y) = {{x},{x,y}}        (* :Term*Term->Prf *)
-(dom f) = {x|exists y: (x,y) in f}  (* :Var*Var*Term->Prf *) (*order: x,y,f*)
-(ran f) = {y|exists x: (x,y) in f}  (* :Var*Var*Term->Prf *) (*order: x,y,f*)
+(dom F) = {x|exists y: (x,y) in F}  (* :Var*Var*Term->Prf *) (*order: x,y,f*)
+(ran F) = {y|exists x: (x,y) in F}  (* :Var*Var*Term->Prf *) (*order: x,y,f*)
 (A C B) <-> (forall x: x in A -> x in B)  (* :Var*Term*Term->Prf *)
 (**s"A C B" means "A is a subclass of B"**)
 (pow B) = {A|(A C B)}       (* :Var*Term->Prf *)
 (!x:phi) <-> (forall a: forall b: phi[a/x] & phi[b/x] -> (a = b))
   (* :Var*Var*Var*Fm->Prf; order: a,b,x,phi *)
-(f func) <-> (forall x: !y: (x,y) in f) (* :Var*Var*Term->Prf *)
-(f from z) <-> (dom(f) = z)   (* :Term*Term->Prf *)
-(f surj to U) <-> (U = ran(f))  (* :Term*Term->Prf *)
-(z smaller than U) <-> (exists f: (f func from z) & (f surj to U))  (* :Var*Term*Term->Prf *)
+(F func) <-> (forall x: !y: (x,y) in F) (* :Var*Var*Term->Prf *)
+(F from A) <-> (dom(F) = A)   (* :Term*Term->Prf *)
+(F onto B) <-> (ran(F) = B)  (* :Term*Term->Prf *)
+(not phi) <-> (phi -> Bot) (* negation *)
+(z smaller than U) <-> (not (exists f: (f func) & (f from z) & (f onto U)))  (* :Var*Term*Term->Prf *)
 (U transitive) <-> (forall (B in U): (B C U))  (* :Var*Term->Prf *)
 (U hereditary) <-> (forall (B in U): forall (X C B): (X in U))  (* :Var*Var*Term->Prf *)
-(U powerful) <-> (forall (B in U): ((Pow B) in U))  (* :Var*Term->Prf *)
+(U powerful) <-> (forall (B in U): ((pow B) in U))  (* :Var*Term->Prf *)
 (U tight) <-> (forall (z C U): ((z smaller than U) <-> (z in U)))  (* :Var*Term->Prf *)
 (U universe) <-> (U  transitive, hereditary, powerful, tight)  (* :Term->Prf *)
 SetUniverses = {U|U universe}   (* :Var->Prf *)
 (union X) = {z|exists (y in X): z in y}  (*:Var*Var*Term -> Prf*) (*order: z,y,X*)
-
+ 
 Axioms: (constructors of type Prf)
+ ((X = {}) \/ ((c X) in X))
+ (A C B) & (B C A) -> (A = B)
+ (A = B) -> (phi[A/v] -> phi[B/v])
  (phi & (W in Sets)) <-> (W in {W|phi})  (*:Var*Fm->Prf*)
  ((pow K) C K) -> (Sets C K)             (*:Term->Prf*)
- (Sets universe)                           (*:Prf*)
+ (Sets universe)                         (*:Prf*)
  Sets C (union SetUniverses)             (*:Prf*)
 End of foundations. **)
+(*
+even super global choice doesn't help in specifying the proper class. Therefore epsilon operator is primary.
+BUT there is a problem: it cannot be interpreted if phi <-> Bot.
+(ε x : phi)
+
+strange: "epsop : Fm -> Term option", and wrong
+
+BUT, it can have special standard model: 1+V, but it opens gates for changng the logic from existence logic to definedness logic. 
+The solution is to make sure through axioms that it can never be used in wrong context. Is it possible?
+
+(ε x : Bot)
+
+Может быть можно определить дескрипторы аксиомами так, чтобы снаружи невозможно было понять, что речь идёт о V, но это невозможно было бы доказать.
+
+(eps x: phi) exists <-> \exist (x set): phi
+
+
+
+(iota x: phi) defined <-> \exist (x set): 
+
+*)
+(* 
+ANY x:phi := (c {x|phi})
+THE x:phi := (c {x|phi /\ (!x:phi)})     or  inter {x|phi /\ (!x:phi)}
+optional:  (c {}) = Sets, or any other proper class. But it is useless, except for equality of definitions in the previous line.
+(ε x : phi) := (c {x|phi})
+phi[(c {x|phi})/x] is provable only if {x|phi} is nonempty and (c {x|phi}) is a set
+*)
+(**
+(A C A) therefore from axiom (A C B) & (B C A) -> (A = B) , we have  (A C A) & (A C A) -> (A = A), and, finally, (A = A).
+phi:=(v=A), so (A=B)-> ((A=A)->(B=A))  , so we have symmetry.
+therefore for each fixed phi,  (A = B) -> (phi[A/v] <-> phi[B/v]) is provable.
+this (A = B) -> (A C B) & (B C A)   follows from phi := (x in v) for theorem  (A = B) -> (phi[A/v] <-> phi[B/v]) . Indeed, (A = B) -> ((x in A) <-> (x in B)) is obtained.
+   (A = B) -> (forall M: A in M <-> B in M)  it can't imply second axiom for formulas about A and B, for the case when A anb B are proper classes
+  Sets = {w|True}           (* :Var->Prf *) (* note: use ax class constr instead *)
+**)
 (*
  {W|phi} C Sets                          (*:Var*Fm->Prf*)
  (W in {W|phi}) -> phi                   (*:Var*Fm->Prf*)
@@ -3852,7 +4148,7 @@ save_thm : Thm -> new state of additonal axioms.
 
 
 
-fun main() = (
+fun main_DEMO() = (
   use_color(); (**)
   (*
   show term (Class va (In ta tb));
@@ -3962,7 +4258,10 @@ thm: (A non-empty) --> (c(A) defined)
 **)
 
 
-
-
+fun main() = (
+  use_color();
+  
+  ()
+);
 
 
