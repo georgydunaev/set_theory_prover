@@ -3995,18 +3995,21 @@ forall, exists : Var * Fm -> Fm
 
 Definitions: (constructors of type Prf; rules of the 1st order logic are ommited)
     {} = {x|Bot}
- {x,y} = {w|(w=x)\/(w=y)}   (* :Var*Term*Term->Prf *)
- {x,y} = (THE q : (x in q) /\ (y in q) /\ (forall w in q: (w=x)\/(w=y)))
+ (* BEGIN ! TODO: define separately for classes and for sets *)
+ f(x) := (union {y|(x,y) in f}) (* works good for a relation *)
+ F(x) := (union {s|(x,s) in F}) (* works good for a protected family (def is the same)*)
+ {x,y} = {w|(w=x)\/(w=y)}   (* :Var*Term*Term->Prf *) (* BAD: good for sets, but is inadequate for classes *)
    {x} = {x,x}              (* :Term->Prf *)
- (x,y) = {{x},{x,y}}        (* :Term*Term->Prf *)
- (x,y) = (ANY q: 
- 
+ (* END *)
 (dom F) = {x|exists y: (x,y) in F}  (* :Var*Var*Term->Prf *) (*order: x,y,f*)
 (ran F) = {y|exists x: (x,y) in F}  (* :Var*Var*Term->Prf *) (*order: x,y,f*)
 (A C B) <-> (forall x: x in A -> x in B)  (* :Var*Term*Term->Prf *) (**s"A C B" means "A is a subclass of B"**)
 (pow B) = {A|(A C B)}       (* :Var*Term->Prf *)
 (!x:phi) <-> (forall a: forall b: phi[a/x] & phi[b/x] -> (a = b)) (* :Var*Var*Var*Fm->Prf; order: a,b,x,phi *)
-(F func) <-> (forall x: !y: (x,y) in F) (* :Var*Var*Term->Prf *)
+(!x:phi) <-> (phi[a/x] & phi[b/x] -> (a = b)) (* smaller *)
+(f func) <-> (forall x: !y: (x,y) in f) (* :Var*Var*Term->Prf *)
+(f func) <-> (!y: (x,y) in F) (* smaller *)
+
 (F from A) <-> (dom(F) = A)   (* :Term*Term->Prf *)
 (F onto B) <-> (ran(F) = B)  (* :Term*Term->Prf *)
 (not phi) <-> (phi -> Bot) (* negation *)
@@ -4019,20 +4022,110 @@ Definitions: (constructors of type Prf; rules of the 1st order logic are ommited
 SetUniverses = {U|U universe}   (* :Var->Prf *)
 (union X) = {z|exists (y in X): z in y}  (*:Var*Var*Term -> Prf*) (*order: z,y,X*)
  
-Axioms: (constructors of type Prf)
- (*{x,y} set,!, x set, y set -> {x,y} set, but wen families are considered, axiom may be different*)
- forall (a1, b1, a2, b2 sets): (((a1, b1) = (a2, b2)) <-> ((a1=a2)/\(b1=b2)))
- forall (a1, b1, a2, b2): (((a1, b1) = (a2, b2)) <-> ((a1=a2)/\(b1=b2)))
- ((a,b) set) <-> ((a set) /\ (b set))
- ((X = {}) \/ ((c X) in X))
+Axioms: (constructors of type Prf) (* first 4 are given axiomatically, but they can be defined *)
  (A C B) & (B C A) -> (A = B)
  (A = B) -> (phi[A/v] -> phi[B/v])
  (phi & (W in Sets)) <-> (W in {W|phi})  (*:Var*Fm->Prf*)
  ((pow K) C K) -> (Sets C K)             (*:Term->Prf*)
  (Sets universe)                         (*:Prf*)
  Sets C (union SetUniverses)             (*:Prf*)
+
+Axioms for constructions:
+Sometimes objects can be defined by explicit term, but often they are working only in certain conditions, and we don't want the details, and keep focus on important properties.
+The main idea is that you cannot say anything about term, if it is unspecified.
+# Singleton (3 equivalent variants.)
+(
+(A set) -> (A in {A})
+(A set) -> ((B in {A}) -> (B = A))
+,
+(A set) -> ((B in {A}) -> (B = A))
+(A set) -> ((B = A) -> (B in {A}))
+,
+(A set) -> ((B in {A}) <-> (B = A))
+)
+
+(A set) -> ({A} set)
+Projection class-functions:
+fst := {z|exists x,y: z = ((x,y),x)}
+snd := {z|exists x,y: z = ((x,y),y)}
+Composition
+
+# Ordered pair of sets.
+  forall (a1, b1, a2, b2 sets): (((a1, b1) = (a2, b2)) <-> ((a1 = a2) /\ (b1 = b2)))
+  forall (a, b sets): ((a, b) set)
+
+  ([a, b] sets) -> ((a, b) set)
+# Identity:
+  Function: id = {(x,x) | x any}
+  Family:   Id = {(x,s) | (s C x)/\ (s ss)}
+  Id := (x |-> x). (*GOOD for family! *)
+# Product of classes
+# Product of functions
+  For usual functions:
+  (f1 times f2) := {(x,(y1,y2)) | ((x,y1) in f1) /\ ((x,y2) in f2)}
+  For families(WIP):
+  (F1 times F2) := {(x,[y1,y2]) | (F1(x)=y1) /\ ((F2(x)=y2))}
+  (F1 times F2) := {(x,s) | (x in dom(F1)) /\ dom(F1)=dom(F2) /\ (s ss) /\ (s C [y1,y2]) /\ (F1(x)=y1) /\ ((F2(x)=y2))}
+
+# union of two classes
+  A u B := {x|(x in A) \/ (x in B) }
+# Lists of classes(!).
+  ([a,b,c] are sets) -> 
+  [] := nil
+  [a,b,c] := a::[b,c]
+  "(h :: t) increases first elements of pairs in t by one(1+alpha), and adds {(0,{q})|q in t}."
+  
+  Semantics:
+       nil := emptyclass
+  (h :: t) := {(0,{q})|q in t} u ((1+_) times id)[t]
+# Descriptors
+(exists X: phi) -> phi[(eps X: phi)/X]
+(exists_unique X: phi) -> phi[(iota X: phi)/X]
+(basically the extension by definitions embedded in the system)
+(if (not (exists X: phi)) then (eps X: phi) is not specified.)
+
+# Dependent classes
+  E = {(x,y)| x ϵ y}
+ ΣP = {(x,y)| y ϵ P(x)}
+
+# Value of a function
+f(x) := (iota y: )
+
 End of foundations. **)
+
+(*note: Family can represent a "CONSTRUCTION", i.e. it has some arguments...*)
+
+(** old ordered pair definition
+ (x,y) = {{x},{x,y}}        (* :Term*Term->Prf *) (* Kuratowski is good for sets, but is inadequate for classes *)
+**)
+
+(** old, but okey definition. It is not necessary anymore, since epsilon operator is more general.
+ (THE x : phi) = (union { x | phi /\ !x:phi }) (* If necessary, f(x) can be defined as (THE y : (x,y) in f), but it doesn't work for F(x). So don't multiply entities. *)
+
+ {x,y} = (THE q : (x in q) /\ (y in q) /\ (forall w in q: (w=x)\/(w=y))) (*GOOD definition is good for both sets and proper classes, but will give V if x or y is a proper class*)
+note: this is also not good, we decided, that it should be unspecified, rather than V.
+it should always be obvious when something is speccified or not.
+**)
+
+(** Old choice axiom:
+ (* ... *)
+ ((X = {}) \/ ((c X) in X))
+ (c {}) = {} (* since c is a funtional symbol, it need to be defined. It is defined this way({} not V), to coincide with choice function.*)
+
+**)
+
+
+(** {t(x1,...,xn)|phi} = {z|exists x1, ..., xn: (z = t(x1,...xn)) /\ phi }, z is not free in t, z is not free in phi. Note: (z set). **)
+(** maybe for classes, but too complex 
+ ({a1, b1} = {a2, b2}) <-> (((a1=a2)/\(b1=b2))\/((a1=b2)/\(b1=a2)))
+ ({a,b} set) <-> ((a set)/\(b set))
+ ((a1, b1) = (a2, b2)) <-> ((a1=a2)/\(b1=b2))
+ ((a,b) set) <-> ((a set)/\(b set))
+**)
+
 (*
+ (*{x,y} set,!, x set, y set -> {x,y} set, but wen families are considered, axiom may be different*)
+ (*forall (a1, b1, a2, b2 sets): (((a1, b1) = (a2, b2)) <-> ((a1=a2)/\(b1=b2)))*)
 can ordered pairs be used for proper classes?
 forall (a1, b1, a2, b2): (((a1, b1) = (a2, b2)) <-> ((a1=a2)/\(b1=b2)))
 it doesn't include anythyng about memberships, but does such class REALLY exist?
@@ -4054,7 +4147,7 @@ Definition: "Family of classes" (indexed by a set? not necessary!)
 (F family) <=> (F relation) /\ (F injective NOT NECESSARY!: some classes have the same elements) /\ ...
 union of a family of classes:
 (x in U F) <-> (exists i: (i,x) in F)
-U F = union (ran F)
+U F := union (ran F)
 F_i := F[{i}]
 Delta(X) := {(x,x)|x in X}
 To which family (for the union of a family) corresponds the union of a set X?
@@ -4068,19 +4161,20 @@ ouside of the domain of the discourse it looks like "q:Relations -> Families".
 "F:Family" may mean something like (F family).
 But if we can code in this way Families, then maybe we also can also code an element of the collection?
 
-"P IN F" <-> (exists (i set): F[{i}]=P)  (maybe i in dom(F))
+"P IN F" <-> (exists (i set): union(F[{i}])=P)  (maybe i in dom(F))
 So even if A and B are proper classes, we still can define "{A,B}" as a family F={(x,y)|((x=0)/\(y in A))\/((x=1)/\(y in B))}. (And even (A,B), in the same coding, but being treated differently)
 in this encoding it is also true, that (A set /\ B set -> {A,B} set), as with a pair of sets definition via "THE ...".
 
 Obviously, a generalization of a powerset of a family should not be possible, but i'll try anyway.
 
-F:={(x,y)|x any, y in x}  . (it is E^(-1),  so F[{i}] = E^(-1)[{i}]=union({i})=i )
+F:={(x,{y})|x any, y in x} \cup {({},{})}  . (it is E^(-1),  so F[{i}] = E^(-1)[{i}]=union({i})=i )
 then (Q IN F) <-> (Q set) .
 proof:
-1) Q IN F. <=> exists (i set): F[{i}]=Q.
-if i not in dom F then F[{i}] = {}, so Q={}, obviously a set.
-if i in dom F. then  F[{i}] = E^(-1)[{i}]=union({i})=i. i is in dom F, so i is a set. Therefore F[{i}] is a set. We have F[{i}]=Q, so Q is a set. 
-2) Q set. i:=Q. So (i set). So {Q} is defined.(via simple definition of {-}).
+1) Q IN F. <=> exists (i set): union(F[{i}])=Q.
+if i not in dom F then union(F[{i}]) = {}, so Q={}, obviously a set.
+if i in dom F. then  union(F[{i}]) = E^(-1)[{i}]=union({i})=i. i is in dom F, so i is a set. Therefore F[{i}] is a set. We have F[{i}]=Q, so Q is a set. 
+2) Q set. i:=Q. So (i set). So {i} is defined and {i} is a set. (via simple definition of {-}). So (i in {i}). Also (i,{i}) is a set. So (i,{i}) is in {(x,y)|x any, y in x} via x:={i}, y:=i.
+QED
 
 Is it possible to define a family of all classes? (NO, but i need to prove that)
 Task: define F, such that for all P, P IN F <-> T.
@@ -4088,7 +4182,7 @@ to show T<-> (exists (i set): F[{i}]=P).
 to show i:=?
 F:={()}
 Assume 
-
+(*For classes {a,b}_C := (a,b) \cup (b,a)  NO*)
 
 Maybe it will require coding of "families of families".
 Maybe then every object in the discussion should have a semantics of a pair: (level, object). It will allow to speak about families(and even more?).
