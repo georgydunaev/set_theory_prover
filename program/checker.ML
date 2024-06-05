@@ -920,16 +920,30 @@ val disj_list : bool list -> bool =
  foldr (fn (x,y) => x orelse y) false
 ;
 
+(* Polymorphic function: *)
+fun Bound_isFree 
+(A_isFree : Variable -> 'a -> bool)
+(x:Variable)(B:'a Bound):bool = (
+  case B of
+    CBind (v,f) => (if Variable_eq x v then false else (A_isFree x f))
+)
+
+(*
 fun BoundFm_isFree (x:Variable)(B:Fm Bound):bool = (
   case B of
     CBind (v,f) => (if Variable_eq x v then false else (Fm_isFree x f))
 )
-and Term_isFree (x:Variable)(t:Term):bool =
+and
+*)
+
+fun Term_isFree (x:Variable)(t:Term):bool =
   case t of
     CV v => (Variable_eq x v)
   | Cc => false
 (*  | CEps (v, f) => if Variable_eq x v then false else (Fm_isFree x f) *)
-  | CClass B => BoundFm_isFree x B
+(*  | CClass B => BoundFm_isFree x B *)
+  | CClass B => Bound_isFree Fm_isFree x B
+  | CLam t   => Bound_isFree Term_isFree x t 
 (*
   | CNone => false
   | CAny  => false
@@ -961,8 +975,8 @@ and Fm_isFree (x:Variable)(A:Fm): bool =
   | CIff (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | CAnd (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | COr (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
-  | CFora B => BoundFm_isFree x B
-  | CExis B => BoundFm_isFree x B
+  | CFora B => Bound_isFree Fm_isFree x B
+  | CExis B => Bound_isFree Fm_isFree x B
   | CEq (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
 (*
   | CExists t => (Term_isFree x t)
@@ -1055,34 +1069,34 @@ fun clean_rl (w:Variable) : Restr list -> Restr list
 (* polymorphic function *)
 fun
 Bound_simsubst 
-(A_simsubst_hlp : (Variable list) -> (Restr list) -> 'a -> 'a option)
+(A_simsubst : (Variable list) -> (Restr list) -> 'a -> 'a option)
 (acc : Variable list) (rl:Restr list) (B:'a Bound): ('a Bound) option =
   case B of
     CBind (vv,ff) =>
-        (Option.map (Bind vv) (A_simsubst_hlp (vv::acc) (clean_rl vv rl) ff))
+        (Option.map (Bind vv) (A_simsubst (vv::acc) (clean_rl vv rl) ff))
 ;
 
 fun
 (*  BoundFm_va1 (unary_f:Fm->BoundFm) (acc : Variable list) (rl:Restr list) (f:Fm) : BoundFm option=
-    Option.map unary_f (Fm_simsubst_hlp acc rl f)
+    Option.map unary_f (Fm_simsubst acc rl f)
 and*)
   va1_term (unary_f:Fm->Term) (acc : Variable list) (rl:Restr list) (f:Fm) : Term option=
-    Option.map unary_f (Fm_simsubst_hlp acc rl f)
+    Option.map unary_f (Fm_simsubst acc rl f)
 and
   va1 (unary_f:Fm->Fm) (acc : Variable list) (rl:Restr list) (f:Fm) : Fm option=
-    Option.map unary_f (Fm_simsubst_hlp acc rl f)
+    Option.map unary_f (Fm_simsubst acc rl f)
 and
   va2 binary_f acc rl f1 f2 =
-    Option_map2 binary_f (Fm_simsubst_hlp acc rl f1) (Fm_simsubst_hlp acc rl f2)
+    Option_map2 binary_f (Fm_simsubst acc rl f1) (Fm_simsubst acc rl f2)
 and
 (*
-BoundFm_simsubst : (Variable list) -> (Restr list) -> Fm -> Fm option = (Bound_simsubst Fm_simsubst_hlp)
+BoundFm_simsubst : (Variable list) -> (Restr list) -> Fm -> Fm option = (Bound_simsubst Fm_simsubst)
 *)
 (*
 BoundFm_simsubst (acc : Variable list) (rl:Restr list) (B:Fm Bound): (Fm Bound) option =
   case B of
     CBind (vv,ff) =>
-        (Option.map (Bind vv) (Fm_simsubst_hlp (vv::acc) (clean_rl vv rl) ff))
+        (Option.map (Bind vv) (Fm_simsubst (vv::acc) (clean_rl vv rl) ff))
 
 and
 *)
@@ -1114,11 +1128,11 @@ and
     CV v =>
         (Variable_simsubst acc rl v)
   | Cc => SOME Cc
-  | CClass B => Option.map CClass ((Bound_simsubst Fm_simsubst_hlp) acc rl B)
+  | CClass B => Option.map CClass ((Bound_simsubst Fm_simsubst) acc rl B)
   | CLam t => Option.map CLam ((Bound_simsubst Term_simsubst) acc rl t)
   (**
   (vv,ff) =>
-        (* (Class vv (valOf (Fm_simsubst_hlp acc rl ff))) *)
+        (* (Class vv (valOf (Fm_simsubst acc rl ff))) *)
         (valOf (va1_term (Class vv) (vv::acc) (clean_rl vv rl) ff))
 **)
 (* Two cases:
@@ -1133,7 +1147,7 @@ what if w is free in t? This will work only if w is not free in phi, otherwise i
 
 *)
 (*  | CEps (vv,ff) =>
-        (Eps vv (valOf (Fm_simsubst_hlp acc rl ff))) (*todo: option instead of raise/valOf*)
+        (Eps vv (valOf (Fm_simsubst acc rl ff))) (*todo: option instead of raise/valOf*)
     | CNone => None
     | CAny  => Any
 *)
@@ -1149,7 +1163,7 @@ and Restr_simsubst (acc : Variable list) (rl:Restr list) (r:Restr) : Restr =
   (*Option_map2 Image ((Term_simsubst acc rl t1),(Term_simsubst acc rl t2))*)
 
 and
-  Fm_simsubst_hlp (acc : Variable list) (rl:Restr list) (A:Fm) : Fm option =
+  Fm_simsubst (acc : Variable list) (rl:Restr list) (A:Fm) : Fm option =
   case A of
     CBot => SOME Bot
   | CTop => SOME Top
@@ -1158,8 +1172,8 @@ and
   | CIff (f1, f2) => va2 Iff acc rl f1 f2
   | CAnd (f1, f2) => va2 And acc rl f1 f2
   | COr (f1, f2) => va2 Or acc rl f1 f2
-  | CFora B => Option.map CFora ((Bound_simsubst Fm_simsubst_hlp) acc rl B)
-  | CExis B => Option.map CExis ((Bound_simsubst Fm_simsubst_hlp) acc rl B)
+  | CFora B => Option.map CFora ((Bound_simsubst Fm_simsubst) acc rl B)
+  | CExis B => Option.map CExis ((Bound_simsubst Fm_simsubst) acc rl B)
 (*
   | CFora (v, f) => va1 (Fora v) (v::acc) (clean_rl v rl) f
   | CExis (v, f) => va1 (Exis v) (v::acc) (clean_rl v rl) f
@@ -1176,13 +1190,13 @@ and
 
   | CCF n => SOME (CCF n)
 and
-(*
- Fm_simsubst (rl:Restr list) (A:Fm) : Fm option =
-  Fm_simsubst_hlp [] rl A
+(* old 
+ "Fm_simsubst (rl:Restr list) (A:Fm) : Fm option =
+  Fm_simsubst_hlp [] rl A"
 and
 *)
  Fm_subst (t:Term) (x:Variable) (A:Fm) : Fm option =
-  Fm_simsubst_hlp [] [CSubst (x,t)] A
+  Fm_simsubst [] [CSubst (x,t)] A
 ;
 (**** AXIOMS & BASIC DEFINITIONS ****)
 
