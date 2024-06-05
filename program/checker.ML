@@ -111,6 +111,23 @@ type Thm
 also tactics can be "polymorphed" for two types: Thm and Stmt.
 **)
 
+(**
+small experiment START
+**)
+(*datatype basic_types =*)
+(*
+If (t:Term) then ((bind x t) : Term -> Term) as a function,
+but it is also a ((bind x t):Var*Term) as a syntactic object.
+
+(app (bind x t) s) === t[s/x]
+
+
+*)
+
+(**
+small experiment END
+**)
+
 (*** FORMATION ***)
 datatype Variable =
   name of string
@@ -139,6 +156,9 @@ end*)
 ;
 (*val func_symb_defs : func_symb list = *)
 
+datatype 'a Bound  =   
+  CBind of Variable * 'a
+
 datatype Term =
   CV of (Variable)
 | Cc
@@ -147,8 +167,17 @@ datatype Term =
     It may be a choice function.
   *)
 
-| CClass of (BoundFm)
+| CClass of (Fm Bound)
 (* It will be defined later via definitions mechanism.
+(* the best:
+| CEps of Fm Bound
+| CIota of Fm Bound
+////
+ (The Bound term is not (yet) defined. Also CLam can be defined via CClass.) 
+*)
+*)
+| CLam of Term Bound    
+(*
 (*| CEps of (Variable * Fm)*)
 (*| CIota of (Variable * Fm  )*)
 (*| CLam  of (Variable * Term)*)
@@ -164,10 +193,12 @@ and
 Restr =
   CSubst of Variable * Term
 and
+(*
 BoundFm =   
   CBind of Variable * Fm
 (* NOTE: variable can be bound also in a term! Several variables can be bound. Lambda claculus is neccessary then. *)
 and
+*)
 Fm =
 (**Pure 1st order predicate logic**)
   CBot
@@ -177,8 +208,8 @@ Fm =
 | CIff   of (Fm * Fm)
 | CAnd   of (Fm * Fm)
 | COr    of (Fm * Fm)
-| CFora  of (BoundFm)
-| CExis  of (BoundFm)
+| CFora  of (Fm Bound)
+| CExis  of (Fm Bound)
 (** Equality **)
 | CEq    of (Term * Term)
 (*
@@ -889,7 +920,7 @@ val disj_list : bool list -> bool =
  foldr (fn (x,y) => x orelse y) false
 ;
 
-fun BoundFm_isFree (x:Variable)(B:BoundFm):bool = (
+fun BoundFm_isFree (x:Variable)(B:Fm Bound):bool = (
   case B of
     CBind (v,f) => (if Variable_eq x v then false else (Fm_isFree x f))
 )
@@ -1021,6 +1052,16 @@ fun clean_rl (w:Variable) : Restr list -> Restr list
   = List.filter (fn r => (case r of CSubst (v,u) => not (Variable_eq v w)))
 ;
 
+(* polymorphic function *)
+fun
+Bound_simsubst 
+(A_simsubst_hlp : (Variable list) -> (Restr list) -> 'a -> 'a option)
+(acc : Variable list) (rl:Restr list) (B:'a Bound): ('a Bound) option =
+  case B of
+    CBind (vv,ff) =>
+        (Option.map (Bind vv) (A_simsubst_hlp (vv::acc) (clean_rl vv rl) ff))
+;
+
 fun
 (*  BoundFm_va1 (unary_f:Fm->BoundFm) (acc : Variable list) (rl:Restr list) (f:Fm) : BoundFm option=
     Option.map unary_f (Fm_simsubst_hlp acc rl f)
@@ -1034,11 +1075,17 @@ and
   va2 binary_f acc rl f1 f2 =
     Option_map2 binary_f (Fm_simsubst_hlp acc rl f1) (Fm_simsubst_hlp acc rl f2)
 and
-BoundFm_simsubst (acc : Variable list) (rl:Restr list) (B:BoundFm): BoundFm option =
+(*
+BoundFm_simsubst : (Variable list) -> (Restr list) -> Fm -> Fm option = (Bound_simsubst Fm_simsubst_hlp)
+*)
+(*
+BoundFm_simsubst (acc : Variable list) (rl:Restr list) (B:Fm Bound): (Fm Bound) option =
   case B of
     CBind (vv,ff) =>
         (Option.map (Bind vv) (Fm_simsubst_hlp (vv::acc) (clean_rl vv rl) ff))
+
 and
+*)
 Variable_simsubst (acc : Variable list) (rl:Restr list) (x:Variable): Term option =
   case rl of
     [] => SOME (CV x)
@@ -1067,8 +1114,8 @@ and
     CV v =>
         (Variable_simsubst acc rl v)
   | Cc => SOME Cc
-  | CClass B => Option.map CClass (BoundFm_simsubst acc rl B)
-
+  | CClass B => Option.map CClass ((Bound_simsubst Fm_simsubst_hlp) acc rl B)
+  | CLam t => Option.map CLam ((Bound_simsubst Term_simsubst) acc rl t)
   (**
   (vv,ff) =>
         (* (Class vv (valOf (Fm_simsubst_hlp acc rl ff))) *)
@@ -1111,8 +1158,8 @@ and
   | CIff (f1, f2) => va2 Iff acc rl f1 f2
   | CAnd (f1, f2) => va2 And acc rl f1 f2
   | COr (f1, f2) => va2 Or acc rl f1 f2
-  | CFora B => Option.map CFora (BoundFm_simsubst acc rl B)
-  | CExis B => Option.map CExis (BoundFm_simsubst acc rl B)
+  | CFora B => Option.map CFora ((Bound_simsubst Fm_simsubst_hlp) acc rl B)
+  | CExis B => Option.map CExis ((Bound_simsubst Fm_simsubst_hlp) acc rl B)
 (*
   | CFora (v, f) => va1 (Fora v) (v::acc) (clean_rl v rl) f
   | CExis (v, f) => va1 (Exis v) (v::acc) (clean_rl v rl) f
@@ -1129,12 +1176,14 @@ and
 
   | CCF n => SOME (CCF n)
 and
+(*
  Fm_simsubst (rl:Restr list) (A:Fm) : Fm option =
   Fm_simsubst_hlp [] rl A
 and
+*)
  Fm_subst (t:Term) (x:Variable) (A:Fm) : Fm option =
-  Fm_simsubst [CSubst (x,t)] A
-
+  Fm_simsubst_hlp [] [CSubst (x,t)] A
+;
 (**** AXIOMS & BASIC DEFINITIONS ****)
 
 (**
