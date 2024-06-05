@@ -10,8 +10,6 @@ https://en.wikipedia.org/wiki/Morse%E2%80%93Kelley_set_theory
 In order to prove metamathematical statements, the model of the formal system is needed(e.g. Goedel encoding).
 ***)
 (**
-**)
-(**
 l - это аксиомы теории множеств + все текущие предпосылки.
 "Assume (q in {w})"
 
@@ -105,10 +103,7 @@ val eBadSimSubst = "Bad simultaneous substitution."
 (**
 How to avoid false "proofs".
 I should make the structure "Kernel"(or "Thm"?) such type Thm is not availabe from the outside.
-
 type Thm
-
-
 **)
 
 
@@ -169,8 +164,9 @@ and
 Restr =
   CSubst of Variable * Term
 and
-BoundFm =
+BoundFm =   
   CBind of Variable * Fm
+(* NOTE: variable can be bound also in a term! Several variables can be bound. Lambda claculus is neccessary then. *)
 and
 Fm =
 (**Pure 1st order predicate logic**)
@@ -1335,13 +1331,21 @@ fun And2L_stmt (A:Fm)(s:Stmt): Stmt =
 ---------------------------
 (l |- (A /\ B))
 **)
+
+(*** UNFINISHED!!! ***)
 fun AndR_stmt (s1:Stmt)(s2:Stmt): Stmt =
   (case s1 of
     (l, A) =>
   (case s2 of
+    (l', B) =>
+  (
+    if (l=l') then (STMT l (And A B)) else (ERROR "AndR: different contexts!")
+  )
+  )
+  )
 ;
 (*    STMT (Ant1 @ Ant2) (And Kon1 Kon2) *)
-
+(***)
 
 (** Neg Left **)
 (**
@@ -1947,6 +1951,8 @@ end
 open THMS;
 
 *)
+
+(**** TODO! WIP, UNCOMMENT
 structure ThmWithoutPrf:>ThmWithoutPrf =
 struct
   type Thm = Stmt
@@ -1969,7 +1975,8 @@ struct
   val OrL = OrL_stmt;
   val And1L = And1L_stmt;
   val And2L = And2L_stmt;
-  val AndR = AndR_stmt;
+  val AndR = raise (exc "wiwiwi")(*AndR_stmt*); (** WIP UNFINISHED **)
+
   val NegL = NegL_stmt;
   val NegR = NegR_stmt;
   (*val ForaL = ForaL_stmt;*)
@@ -1995,7 +2002,7 @@ struct
   fun prf_show (th:Thm) = (print_endl "(proof is not stored in memory)"; Stmt_show th);
 end
 ;
-
+****)
 structure ThmWithPrf:>ThmWithPrf =
 struct
   (*local open ThmWithoutPrf in *)
@@ -4030,6 +4037,9 @@ Axioms: (constructors of type Prf) (* first 4 are given axiomatically, but they 
  (Sets universe)                         (*:Prf*)
  Sets C (union SetUniverses)             (*:Prf*)
 
+Def. ("s is a semi-singleton subset of x")
+ (s sss x) <-> (s C x) /\ (s ss)
+
 Axioms for constructions:
 Sometimes objects can be defined by explicit term, but often they are working only in certain conditions, and we don't want the details, and keep focus on important properties.
 The main idea is that you cannot say anything about term, if it is unspecified.
@@ -4048,48 +4058,93 @@ The main idea is that you cannot say anything about term, if it is unspecified.
 Projection class-functions:
 fst := {z|exists x,y: z = ((x,y),x)}
 snd := {z|exists x,y: z = ((x,y),y)}
-Composition
+# Composition ?
+# union of two classes
+  A u B := {x|(x in A) \/ (x in B) }
 
 # Ordered pair of sets.
   forall (a1, b1, a2, b2 sets): (((a1, b1) = (a2, b2)) <-> ((a1 = a2) /\ (b1 = b2)))
   forall (a, b sets): ((a, b) set)
 
   ([a, b] sets) -> ((a, b) set)
+# Family constructor (big lambda)
+  (x |-> t) := {(x,s) | (s C t) /\ (s ss)}  := {(x,s)|(s sss t)}  
+  (both x and s are bound by class comprehension on r.h.s., variable s is not free in t)
 # Identity:
   Function: id = {(x,x) | x any}
-  Family:   Id = {(x,s) | (s C x)/\ (s ss)}
-  Id := (x |-> x). (*GOOD for family! *)
-# Product of classes
-# Product of functions
+  Family:   (note: here Id = {(x,s) | (s C x) /\ (s ss)})  ("sic! preimage of the inverse of sss relation class")
+            Id := (x |-> x). (*GOOD for family! "(Lambda x x)" *)
+# (Binary) Product of families of classes: 
+  Classes:  A x B := {(a,b)|(a in A)/\(b in B)}
+  Families: F x G := ...
+  it implies that there is an ordered pair of proper classes. E.g. [F(a), G(a)]. ... sth is shady
+  
+# Binary product of functions
   For usual functions:
   (f1 times f2) := {(x,(y1,y2)) | ((x,y1) in f1) /\ ((x,y2) in f2)}
   For families(WIP):
   (F1 times F2) := {(x,[y1,y2]) | (F1(x)=y1) /\ ((F2(x)=y2))}
-  (F1 times F2) := {(x,s) | (x in dom(F1)) /\ dom(F1)=dom(F2) /\ (s ss) /\ (s C [y1,y2]) /\ (F1(x)=y1) /\ ((F2(x)=y2))}
-
-# union of two classes
-  A u B := {x|(x in A) \/ (x in B) }
+  (F1 times F2) := {(x,s) | (x in dom(F1)) /\ (dom(F1)=dom(F2)) /\ (s ss) /\ (s C [y1,y2]) /\ (F1(x)=y1) /\ (F2(x)=y2)}
+  (F times G) := (x |-> [F(x),G(x)])
+  For any classes A and B,
+  [A, B] := {(1,s)|(s sss A)}u{(0,s)|(s sss B)} (*Note the reversed order! It is correct.*)
+          = (x |-> A)|`{1} u (x |-> B)|`{0}
 # Lists of classes(!).
-  ([a,b,c] are sets) -> 
-  [] := nil
+  Intended use:
+   "([a,b,c] are sets) -> ..."
+  Constructors: (nil:Term), (cons:Term->Term)
+  Notation:
+       :: := cons    (infix op)
+       [] := nil
+      [c] := c::nil
+    [b,c] := b::[c]
   [a,b,c] := a::[b,c]
   "(h :: t) increases first elements of pairs in t by one(1+alpha), and adds {(0,{q})|q in t}."
   
   Semantics:
        nil := emptyclass
-  (h :: t) := {(0,{q})|q in t} u ((1+_) times id)[t]
+  (h :: t) := {(0,{q})|q in h} u ((1+_) times Id)[t]
+  (h :: t) := {(0,{q})|q in h} u {(1+n,x)|(n,x) in t}
+(*" 'n+1':= n u {n} "
+    '1+n':=? 
+  By Transfinite recursion:
+    1+0 := 1
+    1+(q+1) = (1+q)+1
+    (1+α) := sup {1+m| m < α}. (if n is a limit ordinal)
+           = if (α non-zero limit ordinal) then α else (α+1).
+           note: Ord is a limit ordinal proper class.
+# Transfinite recursion (yet for functions only, which is enough for the previous application)
+    
+    G:V^On -> V   ?
+    K={f\in V^On| \forall x in (dom f): f(x)=G(f|`x)}
+    F:=(union K)
+    1) (F mapping), (dom(F) = On)
+    2) forall (α ordinal): F(α) = G(F|`α)
+    3) Mapping with properties (1) and (2) is unique.
+
+Ординал α называется предельным, если не существует ординала β такого, что α = β + 1.
+семантика супремум ординалов в ординальных множествах — объединение.)
+*)
+  ([x1,x2,...] are sets) :<-> forall (j in (dom [x1,x2,...])): ([x1,x2,...](j) is set)
+
 # Descriptors
-(exists X: phi) -> phi[(eps X: phi)/X]
-(exists_unique X: phi) -> phi[(iota X: phi)/X]
-(basically the extension by definitions embedded in the system)
-(if (not (exists X: phi)) then (eps X: phi) is not specified.)
+  (exists X: phi) -> phi[(eps X: phi)/X]
+  (exists_unique X: phi) -> phi[(iota X: phi)/X]
+  (basically the extension by definitions embedded in the system)
+  (if (not (exists X: phi)) then (eps X: phi) is not specified.)
 
 # Dependent classes
-  E = {(x,y)| x ϵ y}
- ΣP = {(x,y)| y ϵ P(x)}
+  E = {(x,y)| x ϵ y}  (*A relation, it can not be a family, since it is not functional. *)
+ ΣP = {(x,y)| y ϵ P(x)} (* good for both cases: function P and family P *)
 
-# Value of a function
-f(x) := (iota y: )
+# image of a function
+
+(* Every class can be enumerated by an ordinal class.
+   Therefore, it is possible to define family of classes as an image of some family.
+   Basically, it is a restriction of original family to any class.
+*)
+# Value of a function 
+  (x in (dom f)) -> f(x) := (U(f[{x}]))
 
 End of foundations. **)
 
@@ -4303,7 +4358,7 @@ fun save_thm (t:Thm) = ... .
 
 save_thm : Thm -> new state of additonal axioms.
 *)
-
+*)
 
 
 fun main_DEMO() = (
@@ -4422,4 +4477,4 @@ fun main() = (
   ()
 );
 
-
+(* (begin of comment was line 4181) *)
