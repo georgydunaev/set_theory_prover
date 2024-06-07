@@ -355,7 +355,8 @@ datatype Prf =
 |    CReduct_prf of Prf
 *)
 (** Built-in Axioms: **)
-|   CComprAx_prf of Variable(*W*) * Fm(*phi*)
+(*|   CComprAx_prf of Variable(*W*) * Fm(*phi*)*)
+|   CComprAx_prf of Fm Bound (*W.phi*)
 (* (PK C K) --> (V C K) *)
 |  CEpsIndAx_prf of Term(*K*) (* it is ok to use Term here, since no side conditions required. *)
 |  CPowSetAx_prf of Term (* (A set) -> (Pow(A))*)
@@ -464,7 +465,8 @@ fun  Reduct_prf p     =  CReduct_prf p;
 *)
 
 (** Axioms **)
-fun  ComprAx_prf W' phi =  CComprAx_prf (W',phi);
+(*fun  ComprAx_prf W' phi =  CComprAx_prf (W',phi);*)
+fun  ComprAx_prf bphi =  CComprAx_prf bphi;
 fun EpsIndAx_prf K      = CEpsIndAx_prf (K)     ;
 fun PowSetAx_prf K      = CPowSetAx_prf (K)     ;
 
@@ -1900,10 +1902,13 @@ fun ComprAx (phi:Fm)(Y':Variable)(x':Variable)(W':Variable) : Thm =
 *)
 
 (** (W in {W|phi}) <-> ((W set)/\(phi)) **)
-fun ComprAx_stmt (W':Variable)(phi:Fm) : Stmt =
+(*fun ComprAx_stmt (W':Variable)(phi:Fm) : Stmt =*)
+fun ComprAx_stmt (bphi:Fm Bound) : Stmt =
+  case bphi of
+    CBind (W', phi) => 
   let
     val W = CV W';
-    val f = (Iff (In W (Class W' phi)) (And (Set W) phi))
+    val f = (Iff (In W (CClass bphi)) (And (Set W) phi))
   in
     STMT [] f
   end
@@ -1977,7 +1982,7 @@ sig
   val MP : Thm -> Thm -> Thm
   val IffDef : Fm -> Fm -> Thm
   val EqDef : Variable -> Variable -> Thm
-  val ComprAx : Variable -> Fm -> Thm
+  val ComprAx : (Fm Bound) -> Thm
   val EpsIndAx : Term -> Thm
   val PowSetAx : Term -> Thm
   val PowDef : Variable -> Term -> Thm
@@ -2126,7 +2131,8 @@ struct
   (* fun MP ((s1,p1):Thm) ((s2,p2):Thm) : Thm = (MP_stmt s1 s2, MP_prf p1 p2); *)
   fun IffDef (A:Fm)(B:Fm) : Thm = (IffDef_stmt A B, IffDef_prf A B)
   fun EqDef (A':Variable) (B':Variable) : Thm = (EqDef_stmt A' B', EqDef_prf A' B')
-  fun ComprAx (W':Variable)(phi:Fm) : Thm = (ComprAx_stmt W' phi, ComprAx_prf W' phi)
+(*  fun ComprAx (W':Variable)(phi:Fm) : Thm = (ComprAx_stmt W' phi, ComprAx_prf W' phi) *)
+  fun ComprAx (bphi:Fm Bound) : Thm = (ComprAx_stmt bphi, ComprAx_prf bphi)
   fun EpsIndAx (K:Term) : Thm = (EpsIndAx_stmt K, EpsIndAx_prf K);
   fun PowSetAx (A:Term) : Thm = (PowSetAx_stmt A, PowSetAx_prf A);
   (*|  CPowSetAx_prf of Term (* (A set) -> (Pow(A))*)*)
@@ -2170,7 +2176,8 @@ struct
     | CForaR_prf (A,y,x,p) => ForaR_stmt A y x (derive p)
     | CExisL_prf (A,y,x,p) => ExisL_stmt A y x (derive p)
     (** Axioms **)
-    |  CComprAx_prf (W',phi) => ComprAx_stmt W' phi
+    (*|  CComprAx_prf (W',phi) => ComprAx_stmt W' phi*)
+    |  CComprAx_prf bphi => ComprAx_stmt bphi
     | CEpsIndAx_prf K        => EpsIndAx_stmt K
     | CPowSetAx_prf A        => PowSetAx_stmt A
 
@@ -2219,7 +2226,8 @@ struct
     | CForaR_prf (A,y,x,p) => ForaR A y x (check p)
     | CExisL_prf (A,y,x,p) => ExisL A y x (check p)
     (** Axioms **)
-    |  CComprAx_prf (W',phi) => ComprAx W' phi
+    (*|  CComprAx_prf (W',phi) => ComprAx W' phi*)
+    |  CComprAx_prf bphi => ComprAx bphi
     | CEpsIndAx_prf K        => EpsIndAx K
     | CPowSetAx_prf A        => PowSetAx A
 
@@ -2262,7 +2270,8 @@ fun prev_proofs (p:Prf) : Prf list =
   | CForaR_prf (A,y,x,p) => [p]
   | CExisL_prf (A,y,x,p) => [p]
   (** Axioms **)
-  |  CComprAx_prf (W',phi) => []
+  (*|  CComprAx_prf (W',phi) => []*)
+  |  CComprAx_prf bphi => []
   | CEpsIndAx_prf K        => []
   | CPowSetAx_prf A        => []
 
@@ -4063,22 +4072,102 @@ forall, exists : Var * Fm -> Fm
 (- func),(- transitive),(- hereditary),(- powerful),(- tight),(- universe) : Term -> Fm
 (!-:-): Var * Fm -> Fm
 
+Todo: measure the complexity of the definition in depth of amount of constructors/connectives
+or in... ?
 Definitions: (constructors of type Prf; rules of the 1st order logic are ommited)
-    {} = {x|Bot}
- (* BEGIN ! TODO: define separately for classes and for sets *)
- f(x) := (union {y|(x,y) in f}) (* works good for a relation *)
- F(x) := (union {s|(x,s) in F}) (* works good for a protected family (def is the same)*)
- {x,y} = {w|(w=x)\/(w=y)}   (* :Var*Term*Term->Prf *) (* BAD: good for sets, but is inadequate for classes *)
-   {x} = {x,x}              (* :Term->Prf *)
- (* END *)
-(dom F) = {x|exists y: (x,y) in F}  (* :Var*Var*Term->Prf *) (*order: x,y,f*)
-(ran F) = {y|exists x: (x,y) in F}  (* :Var*Var*Term->Prf *) (*order: x,y,f*)
+{t|phi, x bound} := {z| exists x : t = z /\ phi }  (* z is not free neither in t not in phi *)
+Compr : Bound Fm -> Term
+
+   { } = {x|Bot} (* compl. = 2 *)
+    V  = {x|Top}
+(A x B) := {(a,b)| (a in A) /\ (b in B)} (* compl. = 4 *)
+(F relation) :<-> (F C (V x V))  (* compl. = 2 *)
 (A C B) <-> (forall x: x in A -> x in B)  (* :Var*Term*Term->Prf *) (**s"A C B" means "A is a subclass of B"**)
-(pow B) = {A|(A C B)}       (* :Var*Term->Prf *)
-(!x:phi) <-> (forall a: forall b: phi[a/x] & phi[b/x] -> (a = b)) (* :Var*Var*Var*Fm->Prf; order: a,b,x,phi *)
-(!x:phi) <-> (phi[a/x] & phi[b/x] -> (a = b)) (* smaller *)
-(f func) <-> (forall x: !y: (x,y) in f) (* :Var*Var*Term->Prf *)
-(f func) <-> (!y: (x,y) in F) (* smaller *)
+
+(if (X empty) then V else union X)
+(unite x.t) := {(union t)| (x any) /\ (t inhabited)} (*x is a bound variable for both sides*)
+             = {z| exists x: (z=(union t))/\(t inhabited) }
+             = {z| exists x': (z=(union t[x'/x]))/\(t inhabited) }
+             = {z| exists x': (z=(union (x.t)(x') ))/\(t inhabited) }
+W = {w|(w inhabited)}
+"x.t" is surely a bounded term
+
+
+(Lam x t) = {(x,s)|(s sss t)}
+
+F(x) := (union {s|(x,s) in F})
+
+(pow B) := {A|(A C B)}       (* :Var*Term->Prf *)  (* compl. = 2 *)
+(dom R) := {x|exists s: (x,s) in R}  (* compl. = 3 *)
+(ran R) := {y|exists x: (x,y) in R}  (* compl. = 3 *)
+(Dom F) := dom(F)
+(Ran F) := { F(x) | (x in Dom(F)) }
+         = Repl (x |-> F(x)) Dom(F)
+         = F[Dom F]
+         = (unite {s|(x,s) in F} for x)
+ ?        
+F|A = F n fst^{-1}[A]
+
+
+  F|A := {(a,s) in F | a in A}
+
+ F[A] := Ran F|A
+dom F := fst[F]
+
+union : Term -> Term
+
+ [-]: Term -> ((Term -> Term) -> Term)
+-[Q]: (Term -> Term) -> Term
+
+U:Term -> Term
+"U[Q]":= {union m| m in Q}
+
+up : Term -> (Term -> Term)
+  (up F) := (fn x => F(x))
+
+down : (Term -> Term) -> Term
+(down S) := { (x, S(x)) | x any }
+
+up_opt : Term -> (Term -> Prf -> (Term option))
+  (up F) := (fn x => if (x in (dom F)) then SOME F(x) else NONE)
+
+down_opt : (Term -> (Term option)) -> Term
+(down S) := { (x,z) | (x any) /\ (case S(x) of SOME y => z=y ; NONE => Bot) }
+
+"-[-]" : (Term -> Term) -> Term -> Term
+
+"(F |--> (x |--> F(x))" : Term -> (Term -> Term)
+
+
+F|A = F n (A x V)
+F[A] = (Ran (F|A))
+Ran F|(A n dom(F))
+
+   F/A/ := {F(a) | (a in A)}
+(Ran F) := F/dom(F)/
+   F[A] := Ran F|A
+
+   F[A] := {F(a) | (a in A)/\(a in dom(F))}
+   F[A] := {F(a) | (a in (A n dom(F)))}
+   F[A] := {F(a) | (a in A)/\(a in dom(F))}
+
+(Ran F) := { F(x) | (x in dom(F)) } 
+(Ran F) := F[V]
+(Ran F) := F[dom(F)]
+
+(Ran F) := {y|exists (x in dom(F)): F(x) = y}    (* compl. = 4 *)
+(Ran F) := {y|exists x: (exists s: (x,s) in F)/\ F(x) = y}    (* compl. = 4 *)
+
+(Ran F) := {y|exists x: (exists s: (x,s) in F) /\ (union {s|(x,s) in F} = y)}    (* compl. = 4 *)
+(Ran F) := {(union m)|exists x: (exists s: (x,s) in F) /\ ({s|(x,s) in F} = m)}
+(Ran F) := {(union m)|exists x: (m inhabited) /\ ({s|(x,s) in F} = m)}
+(Ran F) := {(union {s|(x,s) in F})| (x any) /\ ({s|(x,s) in F} inhabited)}
+(qqq t) := {(union t)| (x any) /\ (t inhabited)}
+
+
+(m inhabited) <-> (exists q: q in m)  (* compl. = 2 *)
+F[A] = {s| exists (a in A): (a,s) in F}
+F[{x}] = {s|(x,s) in F}
 
 (F from A) <-> (dom(F) = A)   (* :Term*Term->Prf *)
 (F onto B) <-> (ran(F) = B)  (* :Term*Term->Prf *)
@@ -4108,8 +4197,8 @@ Sometimes objects can be defined by explicit term, but often they are working on
 The main idea is that you cannot say anything about term, if it is unspecified.
 # Singleton (3 equivalent variants.)
 (
-(A set) -> (A in {A})
-(A set) -> ((B in {A}) -> (B = A))
+intro: (A set) -> (A in {A})
+elim: (A set) -> ((B in {A}) -> (B = A))
 ,
 (A set) -> ((B in {A}) -> (B = A))
 (A set) -> ((B = A) -> (B in {A}))
@@ -4119,8 +4208,8 @@ The main idea is that you cannot say anything about term, if it is unspecified.
 
 (A set) -> ({A} set)
 Projection class-functions:
-fst := {z|exists x,y: z = ((x,y),x)}
-snd := {z|exists x,y: z = ((x,y),y)}
+  fst := {z|exists x,y: z = ((x,y),x)}
+  snd := {z|exists x,y: z = ((x,y),y)}
 # Composition ?
 # union of two classes
   A u B := {x|(x in A) \/ (x in B) }
@@ -4211,6 +4300,16 @@ snd := {z|exists x,y: z = ((x,y),y)}
 
 End of foundations. **)
 
+(*
+ (* BEGIN ! TODO: define separately for classes and for sets *)
+ (x in (dom f)) -> f(x) := (union {y|(x,y) in f}) (* works good for a relation *)
+
+*)
+
+(*
+ {x,y} = {w|(w=x)\/(w=y)}   (* :Var*Term*Term->Prf *) (* BAD: good for sets, but is inadequate for classes *)
+(* OLD:   {x} = {x,x}              (* :Term->Prf *) *)
+*)
 (*note: Family can represent a "CONSTRUCTION", i.e. it has some arguments...*)
 
 (** old ordered pair definition
@@ -4240,6 +4339,58 @@ it should always be obvious when something is speccified or not.
  ((a1, b1) = (a2, b2)) <-> ((a1=a2)/\(b1=b2))
  ((a,b) set) <-> ((a set)/\(b set))
 **)
+
+(* stop overcomplicating. Just don't consider "unatural" cases as interesting.
+
+(F family) :<-> (F relation) (*?*)
+
+(!x:phi) <-> (forall a: forall b: phi[a/x] & phi[b/x] -> (a = b)) (* :Var*Var*Var*Fm->Prf; order: a,b,x,phi *)
+(f univocal relation) <->  (f relation) /\ (forall x: !y: (x,y) in f) (* :Var*Var*Term->Prf *) (* not in line *)
+(f function) :<-> (f univocal relation)
+
+(*
+(F family) <-> 
+(*
+
+(Dom F) "is defined"
+(forall x in (Dom F): F(x) "is defined"
+
+(F dfn) <-> ((Dom F) dfn) /\ (forall (x in (Dom F)): (F(x) dfn))
+
+\exists! y: y=z.
+
+\exists! y: y=(Dom F). -- trviallly true
+
+eval := {(F,(a,b)) | (F family) /\ (b sss F(a)) } BAD
+BUT FAMILY MAY NOT BE A SET!
+
+*)
+1) (F in (Dom Dom)) BUT FAMILY MAY NOT BE A SET!
+2) forall x in (Dom F): ?
+Dom не определеён, так что не знаем, что это V.
+(eval F x) = F(x)
+F in 
+
+(forall x in (Dom F): exists! 
+\forall x in 
+
+*)
+
+(F family) -> (x in (dom F)) -> F(x) := (union {s|(x,s) in F})
+
+(R relation) -> (dom R) := {x|exists y: (x,y) in R}  (* :Var*Var*Term->Prf *) (*order: x,y,f*)
+(R relation) -> (ran R) := {y|exists x: (x,y) in R}  (* :Var*Var*Term->Prf *) (*order: x,y,f*)
+
+(F family) -> (Dom F) := {x|exists s: (x,s) in F}
+(F family) -> (Ran F) := {y|exists (x in Dom(F)): F(x)=y}
+(* Q: What can go wrong with: (ran F) := {y|exists x: F(x)=y} ?
+   A: Easy: F(x) is not specified when x not in (dom F). Therefore the default value will bin in range, that is unacceptable.
+   Previous definition works only for univocal relations.
+   Note: We need to restrict a definition being unspecified for non-relations.
+*)
+
+
+*)
 
 (*
  (*{x,y} set,!, x set, y set -> {x,y} set, but wen families are considered, axiom may be different*)
