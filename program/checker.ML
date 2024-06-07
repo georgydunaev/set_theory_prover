@@ -475,7 +475,7 @@ fun  EqDef_prf x y   =  CEqDef_prf (x,y);
 fun IffDef_prf A B   = CIffDef_prf (A,B);
 fun SubDef_prf A B x = CSubDef_prf (A,B,x);
 fun SetDef_prf B x   = CSetDef_prf (B,x);
-
+(* x.B should be a "constant function from Term to Term" *)
 fun PowDef_prf x B   = CPowDef_prf (x,B);
 (*
 Write a proof
@@ -1581,6 +1581,7 @@ fun SubDef_stmt (A':Variable)(B':Variable)(x':Variable): Stmt = (
 fun SetDef_stmt (B':Variable)(x':Variable): Stmt = (
   if (x'=B') then
       ERROR ("SetDef: " ^ "this bound variable can't be used.")
+      (* can be "x' should be not free in term B" *)
   else
       let
         val x = (CV x')
@@ -2131,7 +2132,6 @@ struct
   (* fun MP ((s1,p1):Thm) ((s2,p2):Thm) : Thm = (MP_stmt s1 s2, MP_prf p1 p2); *)
   fun IffDef (A:Fm)(B:Fm) : Thm = (IffDef_stmt A B, IffDef_prf A B)
   fun EqDef (A':Variable) (B':Variable) : Thm = (EqDef_stmt A' B', EqDef_prf A' B')
-(*  fun ComprAx (W':Variable)(phi:Fm) : Thm = (ComprAx_stmt W' phi, ComprAx_prf W' phi) *)
   fun ComprAx (bphi:Fm Bound) : Thm = (ComprAx_stmt bphi, ComprAx_prf bphi)
   fun EpsIndAx (K:Term) : Thm = (EpsIndAx_stmt K, EpsIndAx_prf K);
   fun PowSetAx (A:Term) : Thm = (PowSetAx_stmt A, PowSetAx_prf A);
@@ -2176,7 +2176,6 @@ struct
     | CForaR_prf (A,y,x,p) => ForaR_stmt A y x (derive p)
     | CExisL_prf (A,y,x,p) => ExisL_stmt A y x (derive p)
     (** Axioms **)
-    (*|  CComprAx_prf (W',phi) => ComprAx_stmt W' phi*)
     |  CComprAx_prf bphi => ComprAx_stmt bphi
     | CEpsIndAx_prf K        => EpsIndAx_stmt K
     | CPowSetAx_prf A        => PowSetAx_stmt A
@@ -2185,6 +2184,7 @@ struct
     | CEqDef_prf   (x,y) => EqDef_stmt x y
     | CIffDef_prf  (A,B) => IffDef_stmt A B
     | CSetDef_prf  (B,x) => SetDef_stmt B x  (* forall B: ( (B set) <-> exists x: x in B) *)
+    (* only if x is not free in B !!! *)
     | CSubDef_prf (A,B,x) => SubDef_stmt A B x
     | CPowDef_prf (v,K) => PowDef_stmt v K  (* Pow K = Class v (Sub v K) *)
   ;
@@ -2226,7 +2226,6 @@ struct
     | CForaR_prf (A,y,x,p) => ForaR A y x (check p)
     | CExisL_prf (A,y,x,p) => ExisL A y x (check p)
     (** Axioms **)
-    (*|  CComprAx_prf (W',phi) => ComprAx W' phi*)
     |  CComprAx_prf bphi => ComprAx bphi
     | CEpsIndAx_prf K        => EpsIndAx K
     | CPowSetAx_prf A        => PowSetAx A
@@ -2270,7 +2269,6 @@ fun prev_proofs (p:Prf) : Prf list =
   | CForaR_prf (A,y,x,p) => [p]
   | CExisL_prf (A,y,x,p) => [p]
   (** Axioms **)
-  (*|  CComprAx_prf (W',phi) => []*)
   |  CComprAx_prf bphi => []
   | CEpsIndAx_prf K        => []
   | CPowSetAx_prf A        => []
@@ -4076,6 +4074,7 @@ Todo: measure the complexity of the definition in depth of amount of constructor
 or in... ?
 Definitions: (constructors of type Prf; rules of the 1st order logic are ommited)
 {t|phi, x bound} := {z| exists x : t = z /\ phi }  (* z is not free neither in t not in phi *)
+                  = Class (z. (exists x : t = z /\ phi))
 Compr : Bound Fm -> Term
 
    { } = {x|Bot} (* compl. = 2 *)
@@ -4085,6 +4084,8 @@ Compr : Bound Fm -> Term
 (A C B) <-> (forall x: x in A -> x in B)  (* :Var*Term*Term->Prf *) (**s"A C B" means "A is a subclass of B"**)
 
 (if (X empty) then V else union X)
+{t|phi, }
+
 (unite x.t) := {(union t)| (x any) /\ (t inhabited)} (*x is a bound variable for both sides*)
              = {z| exists x: (z=(union t))/\(t inhabited) }
              = {z| exists x': (z=(union t[x'/x]))/\(t inhabited) }
@@ -4092,6 +4093,7 @@ Compr : Bound Fm -> Term
 W = {w|(w inhabited)}
 "x.t" is surely a bounded term
 
+(* s.phi := x. x=s /\ phi[s/x] ? *)
 
 (Lam x t) = {(x,s)|(s sss t)}
 
@@ -4163,6 +4165,7 @@ Ran F|(A n dom(F))
 (Ran F) := {(union m)|exists x: (m inhabited) /\ ({s|(x,s) in F} = m)}
 (Ran F) := {(union {s|(x,s) in F})| (x any) /\ ({s|(x,s) in F} inhabited)}
 (qqq t) := {(union t)| (x any) /\ (t inhabited)}
+(Ran F) := unite_inhabited ( x.{s|(x,s) in F} )
 
 
 (m inhabited) <-> (exists q: q in m)  (* compl. = 2 *)
