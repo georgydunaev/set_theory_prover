@@ -38,6 +38,7 @@ Assume_tac = ImplR_tac
 
 val show_tests = false;
 PolyML.print_depth 1000;
+fun print_endl s = print (s^"\n")
 
 (* PolyML Installation:
 # too old, not
@@ -93,6 +94,7 @@ open TextIO
 
 exception WIP
 exception excErr of string
+fun ERROR s = (raise (excErr s));
 
 (** Error strings **)
 val eTermSubst = "Variables in the term are bounded by a quantifier."
@@ -254,6 +256,10 @@ datatype 'a Var =
   ctvar of string * 'a
 ;
 
+datatype 'a Const = 
+  ctconst of string * 'a
+;
+
 signature STLC =
 sig
   type Obj
@@ -266,12 +272,12 @@ sig
   val add_type : string -> Type;
   val add_obj  : string -> Type -> Obj;
   
-  (*Type constructors:*)
+  (*Type constructors: *)
   val cimp  : Type * Type -> Type;
 
-
-  (**)
+  (* Object constructors: *)
   val cbound : (Type Var) * Obj -> Obj;
+  val capp : Obj * Obj -> Obj;
   (*
   infix |->
   val op |-> = cbound
@@ -285,33 +291,28 @@ struct
 (*
 https://en.wikipedia.org/wiki/Simply_typed_lambda_calculus#Typing_rules
 *)
-datatype Obj =
-    covar  of (Type Var)  (* Object variable *)
-  | cbound of (Type Var) * Obj (* lambda-abstraction for objects *)
-  | capp   of Obj * Obj (* lambda-application for objects *)
-(*
-  | cfm    of Fm    (*temporary, for clarity*)(*later may be substituted with lots of consts*)
-  | ctm    of Term  (*temporary, for clarity*)
-*)  
-(*and TVar = (* variable of some type *)
-  ctvar of string * Type *)
-and TConst = 
-  ctname of string * Type
-and Type = 
-    cmvar of string (* metavariable *)
+datatype Type = 
+    cmconst of string (* constrctor cnsts. Also, this constructor should not be visible from outside *)
+  | cmvar of string (* metavariable *)
   | cimp  of Type * Type
 (*
   | cprop (*temporary, for clarity*)
   | cform (*temporary, for clarity*)
   | cterm (*temporary, for clarity*)
 *)
-(*  | ctyco of 'tyco *)
-(*  | ctyco of string list ref *)
+and Obj =
+    coconst of (Obj Const)  (* Object constants *)
+  | covar   of (Obj Var)  (* Object variable *)
+  | cbound  of (Type Var) * Obj (* lambda-abstraction for objects *)
+  | capp    of Obj * Obj (* lambda-application for objects *)
+(*
+  | cfm    of Fm    (*temporary, for clarity*)(*later may be substituted with lots of consts*)
+  | ctm    of Term  (*temporary, for clarity*)
+*)  
+and TConst = 
+  ctname of string * Type
 (*and Theory =*)
 ;
-val xxx = "22";
-fun lam x t = cbound (x,t);
-fun imp A B = cimp (A,B);
 
 (* saved type constants *)
 val type_consts : string list ref = ref []; (*ref ["term","form"];*)
@@ -319,7 +320,7 @@ val type_consts : string list ref = ref []; (*ref ["term","form"];*)
 (* add new type *)
 fun add_type (s:string) : Type = (
   type_consts := (s :: (!type_consts));
-  (cmvar s)
+  (cmconst s)
 );
 
 (* saved object constants *)
@@ -328,8 +329,11 @@ val obj_consts : (string * Type) list ref  = ref [];
 
 (* add new type *)
 fun add_obj (s:string) (t:Type) : Obj = (
-  obj_consts := ((s,t) :: (!obj_consts));
-  (covar (ctvar (s,t)))
+  if List.exists (fn (d,_)=> s=d ) (!obj_consts) then
+    ERROR "object with such name already exists" 
+  else
+    obj_consts := ((s,t) :: (!obj_consts));
+    (coconst (ctvar (s,t)))
 );
 
 
@@ -343,10 +347,11 @@ end (*struct*)
 ;
 
 open STLC;
+  fun lam x t = cbound (x,t);
+  fun imp A B = cimp (A,B);
   infix ==>;
   val op ==> = cimp;
-
-
+(*
 (* metalogic *)
 val prop = (add_type "prop");
 val valid = (add_obj "valid" prop);
@@ -360,11 +365,47 @@ val bot  = (add_obj "bot" form); (*it should give an error *)
 val term = (add_type "term");
 
 val isvalid = (add_obj "true" (form ==> prop));  (*(cimp (form,prop))*)
+*)
+
+
+(* metalogic *)
+val prop = (add_type "prop");
+val valid = (add_obj "valid" prop);
+val invalid = (add_obj "invalid" prop);
+(* logic *)
+val form = (add_type "form");
+val bot  = (add_obj "bot" form);
+val impli  = (add_obj "impli" (form==>form==>form));
+
+
+(*val impl = *)
+val itop = capp (capp (impli,bot),bot);
+
+val top  = (add_obj "top" form); (*it should give an error *)
+
+val term = (add_type "term");
+
+val isvalid = (add_obj "true" (form ==> prop));  (*(cimp (form,prop))*)
 
 fun main() = (
-  (*print xxx;*)
+  print_endl "main_begin";
+  (let
+  in
+    ()
+  end) handle
+    excErr msg => print ("Caught exception: " ^ msg ^ "\n");
+  print_endl "main_end";
   ()
 );
+(* how to catch runtime exceptions in PolyML???
+PolyML.exception_trace(fn () => 
+let
+
+in
+
+  ()
+end
+);*)
 
 
 (************************** TILL THE END
@@ -544,7 +585,7 @@ f
 
 
 
-fun ERROR s = (raise (excErr s));
+
 
 
 
