@@ -130,6 +130,8 @@ but it is also a ((bind x t):Var*Term) as a syntactic object.
 small experiment END
 **)
 
+
+(***************************************************************************************
 (*** FORMATION ***)
 datatype Variable =
   name of string
@@ -245,39 +247,40 @@ val EmptySet    = CEmptySet   ;
 fun Power t     = CPower t    ;
 fun Image t1 t2 = CImage (t1, t2);
 val Sets        = CSets       ;
+***************************************************************************************)
 
 (** potential future implementation **)
-(*
-signature :=
-structure := *)
 
 (** Typed variable **)
+(*
 datatype 'a Var = 
-  ctvar of string * 'a
+  tvar of string * 'a
 ;
 
 datatype 'a Const = 
-  ctconst of string * 'a
+  tcst of string * 'a
 ;
+*)
+
+datatype 'a Name = 
+  name of string * 'a       (* name(bot,form) means (bot:form) *)
+;
+
 
 signature STLC =
 sig
   type Obj
   type Type
-(*  
-  datatype TVar = (* variable of some type *)
-    ctvar of string * Type
-  ;
-*)   
+
   val add_type : string -> Type;
   val add_obj  : string -> Type -> Obj;
   
-  (*Type constructors: *)
-  val cimp  : Type * Type -> Type;
+  (* Type constructors: *)
+  val mimp  : Type * Type -> Type;
 
   (* Object constructors: *)
-  val cbound : (Type Var) * Obj -> Obj;
-  val capp : Obj * Obj -> Obj;
+  val olam : (Type Name) * Obj -> Obj;
+  val oapp : Obj * Obj -> Obj;
   (*
   infix |->
   val op |-> = cbound
@@ -292,25 +295,23 @@ struct
 https://en.wikipedia.org/wiki/Simply_typed_lambda_calculus#Typing_rules
 *)
 datatype Type = 
-    cmconst of string (* constrctor cnsts. Also, this constructor should not be visible from outside *)
-  | cmvar of string (* metavariable *)
-  | cimp  of Type * Type
+    mcst of string (* Type constants; not visible from the outside *)
+  | mvar of string (* Type variables: 'a, 'b, 'c, ... *)
+  | mimp of Type * Type
 (*
-  | cprop (*temporary, for clarity*)
-  | cform (*temporary, for clarity*)
-  | cterm (*temporary, for clarity*)
+  | prop (*temporary, for clarity*)
+  | form (*temporary, for clarity*)
+  | term (*temporary, for clarity*)
 *)
 and Obj =
-    coconst of (Obj Const)  (* Object constants *)
-  | covar   of (Obj Var)  (* Object variable *)
-  | cbound  of (Type Var) * Obj (* lambda-abstraction for objects *)
-  | capp    of Obj * Obj (* lambda-application for objects *)
+    ocst of (Type Name)         (* Object constants; not visible from the outside *)
+  | ovar of (Type Name)         (* Object variables: x, y, z, ...*)
+  | olam of ((Type Name) * Obj) (* Lambda-abstraction of object *)
+  | oapp of (Obj * Obj)         (* Application of objects *)
 (*
   | cfm    of Fm    (*temporary, for clarity*)(*later may be substituted with lots of consts*)
   | ctm    of Term  (*temporary, for clarity*)
 *)  
-and TConst = 
-  ctname of string * Type
 (*and Theory =*)
 ;
 
@@ -320,12 +321,11 @@ val type_consts : string list ref = ref []; (*ref ["term","form"];*)
 (* add new type *)
 fun add_type (s:string) : Type = (
   type_consts := (s :: (!type_consts));
-  (cmconst s)
+  (mcst s)
 );
 
 (* saved object constants *)
 val obj_consts : (string * Type) list ref  = ref [];
-(*[("true","o=>prop")]; (* not final variant, just meaning*)*)
 
 (* add new type *)
 fun add_obj (s:string) (t:Type) : Obj = (
@@ -333,9 +333,8 @@ fun add_obj (s:string) (t:Type) : Obj = (
     ERROR "object with such name already exists" 
   else
     obj_consts := ((s,t) :: (!obj_consts));
-    (coconst (ctvar (s,t)))
+    (ocst (name (s,t)))
 );
-
 
 (*
 Set of BASE TYPES
@@ -347,26 +346,10 @@ end (*struct*)
 ;
 
 open STLC;
-  fun lam x t = cbound (x,t);
-  fun imp A B = cimp (A,B);
+  fun lam x t = olam (x,t);
+  fun imp A B = mimp (A,B);
   infix ==>;
-  val op ==> = cimp;
-(*
-(* metalogic *)
-val prop = (add_type "prop");
-val valid = (add_obj "valid" prop);
-val invalid = (add_obj "invalid" prop);
-
-(* logic *)
-val form = (add_type "form");
-val bot  = (add_obj "bot" form);
-val bot  = (add_obj "bot" form); (*it should give an error *)
-
-val term = (add_type "term");
-
-val isvalid = (add_obj "true" (form ==> prop));  (*(cimp (form,prop))*)
-*)
-
+  val op ==> = mimp;
 
 (* metalogic *)
 val prop = (add_type "prop");
@@ -375,16 +358,11 @@ val invalid = (add_obj "invalid" prop);
 (* logic *)
 val form = (add_type "form");
 val bot  = (add_obj "bot" form);
+(* val bot  = (add_obj "bot" form); (*it should give an error *) *)
 val impli  = (add_obj "impli" (form==>form==>form));
-
-
-(*val impl = *)
-val itop = capp (capp (impli,bot),bot);
-
+val itop = oapp (oapp (impli,bot),bot);
 val top  = (add_obj "top" form); (*it should give an error *)
-
 val term = (add_type "term");
-
 val isvalid = (add_obj "true" (form ==> prop));  (*(cimp (form,prop))*)
 
 fun main() = (
@@ -397,16 +375,6 @@ fun main() = (
   print_endl "main_end";
   ()
 );
-(* how to catch runtime exceptions in PolyML???
-PolyML.exception_trace(fn () => 
-let
-
-in
-
-  ()
-end
-);*)
-
 
 (************************** TILL THE END
 fun Term_eq (t1:Term) (t2:Term) : bool = (t1 = t2)
