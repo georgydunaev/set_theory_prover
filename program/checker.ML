@@ -156,36 +156,44 @@ end*)
 ;
 (*val func_symb_defs : func_symb list = *)
 
+
+
+
+
+
+(*| ctconst of string *)
+  
+(*
+
+
+datatype 'a TermBound  =   
+  CTermBind of TermVariable * 'a
+
+datatype typ =
+  i
+| o
+
+datatype TVariable =
+  tname of string * typ
+  
+datatype 'a TBound = 
+  CTBind of TVariable * 'a
+*)
+
 datatype 'a Bound  =   
   CBind of Variable * 'a
 
 datatype Term =
-  CV of (Variable)
+  CV of Variable
 | Cc
-  (*
-    just arbitrary constant from the signature
-    It may be a choice function.
-  *)
-
-| CClass of (Fm Bound)
-(* It will be defined later via definitions mechanism.
-(* the best:
-| CEps of Fm Bound
-| CIota of Fm Bound
-////
- (The Bound term is not (yet) defined. Also CLam can be defined via CClass.) 
-*)
-*)
-| CLam of Term Bound    
-(*
-(*| CEps of (Variable * Fm)*)
-(*| CIota of (Variable * Fm  )*)
-(*| CLam  of (Variable * Term)*)
-*)
+| CClass of   Fm Bound
+| CLam   of Term Bound
+| CEps   of   Fm Bound
+| CIota  of   Fm Bound
 (** Term constructors useful for formulating axioms, built-in **)
 | CEmptySet
 | CPower of (Term)
-| CImage of (Term * Term)
+| CImage of (Term * Term) (*can be defined*)
 | CSets (* class of all sets *)
 (** Extension by definitions: functional symbols **)
 
@@ -193,12 +201,6 @@ and
 Restr =
   CSubst of Variable * Term
 and
-(*
-BoundFm =   
-  CBind of Variable * Fm
-(* NOTE: variable can be bound also in a term! Several variables can be bound. Lambda claculus is neccessary then. *)
-and
-*)
 Fm =
 (**Pure 1st order predicate logic**)
   CBot
@@ -212,7 +214,7 @@ Fm =
 | CExis  of (Fm Bound)
 (** Equality **)
 | CEq    of (Term * Term)
-(*
+(* not for the current implementation
 (** Logic of definedness **)
 | CExists of Term
 | CUnique of Term
@@ -223,28 +225,149 @@ Fm =
 | CFunc  of (Term)
 | CSub   of (Term * Term)
 
-(*| CIsEmpty of (Term)*)
 (** Temporary, for debug: closed formmulas **)
 | CCF    of string;
 ;
 
 (** Curried constructors for terms **)
 fun Bind  v f =  CBind (v, f);
+
 fun Fora  v f =  CFora (Bind v f);
 fun Exis  v f =  CExis (Bind v f);
 fun Class v f = CClass (Bind v f);
 
+fun Eps   v f =   CEps (Bind v f);
+fun Iota  v f =  CIota (Bind v f);
+
+val EmptySet    = CEmptySet   ;
+fun Power t     = CPower t    ;
+fun Image t1 t2 = CImage (t1, t2);
+val Sets        = CSets       ;
+
+(** potential future implementation **)
 (*
-fun Eps   v f = CEps   (Bind v f);
+signature :=
+structure := *)
+
+(** Typed variable **)
+datatype 'a Var = 
+  ctvar of string * 'a
+;
+
+signature STLC =
+sig
+  type Obj
+  type Type
+(*  
+  datatype TVar = (* variable of some type *)
+    ctvar of string * Type
+  ;
+*)   
+  val add_type : string -> Type;
+  val add_obj  : string -> Type -> Obj;
+  
+  (*Type constructors:*)
+  val cimp  : Type * Type -> Type;
+
+
+  (**)
+  val cbound : (Type Var) * Obj -> Obj;
+  (*
+  infix |->
+  val op |-> = cbound
+  *)
+  (*val stmt : Thm -> Stmt*)
+end; (*signature*)
+
+(* this structure is necessary for keeping track of added constants. *)
+structure STLC:>STLC = (* simply typed lambda calculus *)
+struct
+(*
+https://en.wikipedia.org/wiki/Simply_typed_lambda_calculus#Typing_rules
+*)
+datatype Obj =
+    covar  of (Type Var)  (* Object variable *)
+  | cbound of (Type Var) * Obj (* lambda-abstraction for objects *)
+  | capp   of Obj * Obj (* lambda-application for objects *)
+(*
+  | cfm    of Fm    (*temporary, for clarity*)(*later may be substituted with lots of consts*)
+  | ctm    of Term  (*temporary, for clarity*)
+*)  
+(*and TVar = (* variable of some type *)
+  ctvar of string * Type *)
+and TConst = 
+  ctname of string * Type
+and Type = 
+    cmvar of string (* metavariable *)
+  | cimp  of Type * Type
+(*
+  | cprop (*temporary, for clarity*)
+  | cform (*temporary, for clarity*)
+  | cterm (*temporary, for clarity*)
+*)
+(*  | ctyco of 'tyco *)
+(*  | ctyco of string list ref *)
+(*and Theory =*)
+;
+val xxx = "22";
+fun lam x t = cbound (x,t);
+fun imp A B = cimp (A,B);
+
+(* saved type constants *)
+val type_consts : string list ref = ref []; (*ref ["term","form"];*)
+
+(* add new type *)
+fun add_type (s:string) : Type = (
+  type_consts := (s :: (!type_consts));
+  (cmvar s)
+);
+
+(* saved object constants *)
+val obj_consts : (string * Type) list ref  = ref [];
+(*[("true","o=>prop")]; (* not final variant, just meaning*)*)
+
+(* add new type *)
+fun add_obj (s:string) (t:Type) : Obj = (
+  obj_consts := ((s,t) :: (!obj_consts));
+  (covar (ctvar (s,t)))
+);
+
+
+(*
+Set of BASE TYPES
+To define the types, a set of base types, B, must first be defined.
+A set of term constants is also fixed for the base types. 
 *)
 
-val EmptySet  = CEmptySet   ;
-fun Power t   = CPower t    ;
-fun Image t1 t2 = CImage (t1, t2);
-val Sets      = CSets       ;
+end (*struct*)
+;
+
+open STLC;
+  infix ==>;
+  val op ==> = cimp;
 
 
+(* metalogic *)
+val prop = (add_type "prop");
+val valid = (add_obj "valid" prop);
+val invalid = (add_obj "invalid" prop);
 
+(* logic *)
+val form = (add_type "form");
+val bot  = (add_obj "bot" form);
+val bot  = (add_obj "bot" form); (*it should give an error *)
+
+val term = (add_type "term");
+
+val isvalid = (add_obj "true" (form ==> prop));  (*(cimp (form,prop))*)
+
+fun main() = (
+  (*print xxx;*)
+  ()
+);
+
+
+(************************** TILL THE END
 fun Term_eq (t1:Term) (t2:Term) : bool = (t1 = t2)
 fun   Fm_eq (f1:Fm  ) (f2:Fm  ) : bool = (f1 = f2)
 
@@ -369,7 +492,7 @@ datatype Prf =
 (* forall B: ( (B set) <-> exists x: x in B) *)
 |    CSetDef_prf of Variable * Variable
 
-(* Pow K = Class v (Sub v K) *)
+(* Pow K = Class v (Sub v K) *) (* if v is not free in K *)
 |    CPowDef_prf of Variable(*v*) * Term(*K*)
 (** User definitions: **)
 (**
@@ -1061,14 +1184,21 @@ I cannot have terms containing them be inserted in formula.
               t
 
 *)
-(*
-for a binder, let's define a function that gets rid of substitutions of binded variables
-*)
+(** Necessary, not just an optimistion:
+When we dive into a scope of a bound variable need to use
+a function cleans substitutions list from a substitution of a particular variable
+because it should not be done inside of the scope of a variable. 
+(because of it has different meaning, since it is bound)
+**)
 fun clean_rl (w:Variable) : Restr list -> Restr list
   = List.filter (fn r => (case r of CSubst (v,u) => not (Variable_eq v w)))
 ;
 
-(* polymorphic function *)
+(**
+ polymorphic function 
+IMPUT:
+A_simsubst a function of substitution of for a type 'a.
+**)
 fun
 Bound_simsubst 
 (A_simsubst : (Variable list) -> (Restr list) -> 'a -> 'a option)
@@ -1102,20 +1232,26 @@ BoundFm_simsubst (acc : Variable list) (rl:Restr list) (B:Fm Bound): (Fm Bound) 
 
 and
 *)
+(** INPUT: 
+(acc : Variable list)  -- 
+(rl:Restr list) -- the list of substitutions, which are applied simultaneously.
+(x:Variable) -- the variable to be substituted
+If, accidently, rl has 2 substitutions of the same variable, then only the 1st one is working.
+**)
 Variable_simsubst (acc : Variable list) (rl:Restr list) (x:Variable): Term option =
   case rl of
-    [] => SOME (CV x)
+    [] => SOME (CV x)  (*default result if none of the substitutions happened *)
   | he::ta =>
     (
       case he of
         CSubst (v,t) =>
         (
-          if (Variable_eq v x) then
+          if (Variable_eq v x) then 
             (if (t = (CV v)) then
-              SOME t
+              SOME t  (*just an optimisation *)
             else
               (if (Term_acc_isFree t acc) then
-                (*(raise (excErr eBadSimSubst));*)
+                (** previously "(raise (excErr eBadSimSubst));" **)
                 NONE
               else
                 SOME t)
@@ -1124,16 +1260,18 @@ Variable_simsubst (acc : Variable list) (rl:Restr list) (x:Variable): Term optio
             (Variable_simsubst acc ta x)
         )
     )
+    (* potential optimisation: (may not be useful)
+    find independently & replace without such tail recursion
+    *)
 and
   Term_simsubst (acc : Variable list) (rl:Restr list) (u:Term) : Term option =
   case u of
-    CV v =>
-        (Variable_simsubst acc rl v)
-  | Cc => SOME Cc
-  | CClass B => Option.map CClass ((Bound_simsubst Fm_simsubst) acc rl B)
-  | CLam t => Option.map CLam ((Bound_simsubst Term_simsubst) acc rl t)
+    CV v     => (Variable_simsubst acc rl v)
+  | Cc       => SOME Cc
+  | CClass B => Option.map CClass ((Bound_simsubst   Fm_simsubst) acc rl B)
+  | CLam   b => Option.map CLam   ((Bound_simsubst Term_simsubst) acc rl b) (* b - bound term*)
   (**
-  (vv,ff) =>
+ CClass (vv,ff) =>
         (* (Class vv (valOf (Fm_simsubst acc rl ff))) *)
         (valOf (va1_term (Class vv) (vv::acc) (clean_rl vv rl) ff))
 **)
@@ -1159,8 +1297,8 @@ and Restr_simsubst (acc : Variable list) (rl:Restr list) (r:Restr) : Restr =
     CSubst (v, u) => CSubst (v, Term_simsubst acc rl u)
 *)
   | CEmptySet => SOME EmptySet
-  | CSets => SOME Sets
-  | CPower t => Option.map Power (Term_simsubst acc rl t)
+  | CSets     => SOME Sets
+  | CPower t  => Option.map Power (Term_simsubst acc rl t)
   | CImage (t1,t2) => (raise (excErr "work is in progress"))
   (*Option_map2 Image ((Term_simsubst acc rl t1),(Term_simsubst acc rl t2))*)
 
@@ -1169,11 +1307,11 @@ and
   case A of
     CBot => SOME Bot
   | CTop => SOME Top
-  | CNeg f => va1 Neg acc rl f
+  | CNeg         f => va1 Neg  acc rl f
   | CImpl (f1, f2) => va2 Impl acc rl f1 f2
-  | CIff (f1, f2) => va2 Iff acc rl f1 f2
-  | CAnd (f1, f2) => va2 And acc rl f1 f2
-  | COr (f1, f2) => va2 Or acc rl f1 f2
+  | CIff  (f1, f2) => va2 Iff  acc rl f1 f2
+  | CAnd  (f1, f2) => va2 And  acc rl f1 f2
+  | COr   (f1, f2) => va2 Or   acc rl f1 f2
   | CFora B => Option.map CFora ((Bound_simsubst Fm_simsubst) acc rl B)
   | CExis B => Option.map CExis ((Bound_simsubst Fm_simsubst) acc rl B)
 (*
@@ -1184,11 +1322,11 @@ and
   | CExists t => SOME (CExists (Term_simsubst acc rl t))
   | CUnique t => SOME (CUnique (Term_simsubst acc rl t))
 *)
-  | CEq (t1,t2) => Option_map2 Eq (Term_simsubst acc rl t1) (Term_simsubst acc rl t2)
-  | CIn (t1,t2) => Option_map2 In (Term_simsubst acc rl t1) (Term_simsubst acc rl t2)
-  | CSet t      => Option.map  Set (Term_simsubst acc rl t)
-  | CFunc t      => Option.map  Func (Term_simsubst acc rl t)
-  | CSub (t1,t2) => Option_map2 Sub (Term_simsubst acc rl t1) (Term_simsubst acc rl t2)
+  | CEq  (t1,t2) => Option_map2 Eq   (Term_simsubst acc rl t1) (Term_simsubst acc rl t2)
+  | CIn  (t1,t2) => Option_map2 In   (Term_simsubst acc rl t1) (Term_simsubst acc rl t2)
+  | CSet  t      => Option.map  Set  (Term_simsubst acc rl t )
+  | CFunc t      => Option.map  Func (Term_simsubst acc rl t )
+  | CSub (t1,t2) => Option_map2 Sub  (Term_simsubst acc rl t1) (Term_simsubst acc rl t2)
 
   | CCF n => SOME (CCF n)
 and
@@ -1942,8 +2080,21 @@ fun PowSetAx_stmt (A:Term) : Stmt =
 
 (** Rule: PowDef **)
 fun PowDef_stmt (v:Variable)(K:Term) : Stmt =
-  STMT [] (Eq (Power K) (Class v (Sub (CV v) K)))
+(*   (Term_isFree v K)  ->  ((v.K) constant expression) 
+sic! it may be enough, but is not computabely or even , since 
+((v.K) constant) <-> exists (z.(forall v.(z=K))) ?? 
+ forall v : (K unique).
+
+ We have lots of unspecified terms, just because (t exists) <-> T, by construction.
+ 
+
+*) 
+  if (Term_isFree v K) then
+    ERROR "PowDef: variable should be fresh"
+  else 
+    STMT [] (Eq (Power K) (Class v (Sub (CV v) K)))
 ;
+
 
 (*** END OF RULES ***)
 
@@ -4086,17 +4237,22 @@ Compr : Bound Fm -> Term
 (if (X empty) then V else union X)
 {t|phi, }
 
+{z|phi} = Class (z.phi)
+
 (unite x.t) := {(union t)| (x any) /\ (t inhabited)} (*x is a bound variable for both sides*)
              = {z| exists x: (z=(union t))/\(t inhabited) }
              = {z| exists x': (z=(union t[x'/x]))/\(t inhabited) }
              = {z| exists x': (z=(union (x.t)(x') ))/\(t inhabited) }
+
 W = {w|(w inhabited)}
 "x.t" is surely a bounded term
 
 (* s.phi := x. x=s /\ phi[s/x] ? *)
 
 (Lam x t) = {(x,s)|(s sss t)}
-
+(Lam x.t) = {(x,s)|(s sss t)}
+          = {z| exists x: ((z=(x,s)) /\ (s sss t))}
+          = Class z.(exists x.((z=(x,s)) /\ (s sss t)) )
 F(x) := (union {s|(x,s) in F})
 
 (pow B) := {A|(A C B)}       (* :Var*Term->Prf *)  (* compl. = 2 *)
@@ -4176,7 +4332,7 @@ F[{x}] = {s|(x,s) in F}
 (F onto B) <-> (ran(F) = B)  (* :Term*Term->Prf *)
 (not phi) <-> (phi -> Bot) (* negation *)
 (z smaller than U) <-> (not (exists f: (f func) & (f from z) & (f onto U)))  (* :Var*Term*Term->Prf *)
-(U transitive) <-> (forall (B in U): (B C U))  (* :Var*Term->Prf *)
+(U transitive) <-> (forall (B in U): (B C U))  (* :Var*Term->Prf *) (*B not free in U*)
 (U hereditary) <-> (forall (B in U): forall (X C B): (X in U))  (* :Var*Var*Term->Prf *)
 (U powerful) <-> (forall (B in U): ((pow B) in U))  (* :Var*Term->Prf *)
 (U tight) <-> (forall (z C U): ((z smaller than U) <-> (z in U)))  (* :Var*Term->Prf *)
@@ -4695,3 +4851,4 @@ fun main() = (
 );
 
 (* (begin of comment was line 4181) *)
+**********)
