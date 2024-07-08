@@ -269,23 +269,40 @@ datatype 'a Name =
 
 signature STLC =
 sig
-  type Obj
   type Type
-
+  type Obj
+(*
+  type Prf
+*)
+  (** Functions changing the state: **)
   val add_type : string -> Type;
   val add_obj  : string -> Type -> Obj;
-  
-  (* Type constructors: *)
+(*
+  val add_prf  : string -> Type -> Prf;
+*)  
+  (** (LEVEL 0) Type constructors: **)
   val mimp  : Type * Type -> Type;
+(*
+  val : Type -> Type;
+*)
 
-  (* Object constructors: *)
+  (** (LEVEL 1) Object constructors: **)
   val olam : (Type Name) * Obj -> Obj;
   val oapp : Obj * Obj -> Obj;
+
   (*
   infix |->
   val op |-> = cbound
   *)
-  (*val stmt : Thm -> Stmt*)
+
+  (** (LEVEL 2) Proof constructors: **)
+  
+  (*
+  val pImpI : ... ;
+  *)
+  (** Pre-defined objects: **)
+  val prop : Type;
+  
 end; (*signature*)
 
 (* this structure is necessary for keeping track of added constants. *)
@@ -311,9 +328,47 @@ and Obj =
 (*
   | cfm    of Fm    (*temporary, for clarity*)(*later may be substituted with lots of consts*)
   | ctm    of Term  (*temporary, for clarity*)
-*)  
-(*and Theory =*)
+*)
+  (** Two special countable families of symbols: **)
+  (** 1) for each type sigma there exist a symbol **)
+  | FORALL of Type (** /\_sigma :: ((sigma -> prop) -> prop) **)
+(*| EQ     of Type (** ≡_sigma :: (sigma -> (sigma -> prop)) **)*)
+(** Semantics of /\_sigma:
+1) constructive
+ It takes a _computable_ function f from sigma to prop, and runs f on every possible input
+ checks that for everytime it is true. If yes, then it checks the next, if no, then returns "other".
+ Note: that is why types should be enumerable. They are at most countable.
+2) non-constructive ...
+**)
+(** idea:
+datatype prop =
+  valid
+| unknown
 ;
+**)
+
+
+(** Idea: implement sunch functions!
+
+**)
+(* S
+and Theory =
+*)
+;
+
+val geta : 'a Name -> 'a = (fn (name (n,a)) => a);
+
+fun type_of (x:Obj) : Type = (
+  case x of
+    ocst c => geta c
+  | ovar v => geta v
+  | olam (v, t) => mimp ((geta v), type_of t)
+  | oapp (f, t) => (
+       case (type_of f) of
+         mimp (A,B) => B
+       | _ => (ERROR "non-functional type")
+     )
+);
 
 (* saved type constants *)
 val type_consts : string list ref = ref []; (*ref ["term","form"];*)
@@ -342,6 +397,33 @@ To define the types, a set of base types, B, must first be defined.
 A set of term constants is also fixed for the base types. 
 *)
 
+infix ==>;
+val op ==> = mimp;
+
+(** Metalogic **)
+val term : Type = (add_type "term"); (* ? *)
+val prop : Type = (add_type "prop");
+
+
+
+val form : Type = (add_type "form");
+val trueprop : Obj = (add_obj "trueprop" (form ==> prop));
+(* is prove to be  "valid"; (cimp (form,prop)) *)
+
+val valid : Obj = (add_obj "valid" prop);
+val invalid : Obj = (add_obj "invalid" prop);
+
+(** First-order logic **)
+
+val bot : Obj = (add_obj "bot" form);
+(* val bot  = (add_obj "bot" form); (*it should give an error *) *)
+val impli : Obj = (add_obj "impli" (form ==> form ==> form));
+val itop : Obj = oapp (oapp (impli,bot),bot); (** "(impli bot bot) : o" / "(F --> F) : form" **)
+val top : Obj = (add_obj "top" form); (*it should give an error *)
+
+
+
+
 end (*struct*)
 ;
 
@@ -351,19 +433,10 @@ open STLC;
   infix ==>;
   val op ==> = mimp;
 
-(* metalogic *)
-val prop = (add_type "prop");
-val valid = (add_obj "valid" prop);
-val invalid = (add_obj "invalid" prop);
-(* logic *)
-val form = (add_type "form");
-val bot  = (add_obj "bot" form);
-(* val bot  = (add_obj "bot" form); (*it should give an error *) *)
-val impli  = (add_obj "impli" (form==>form==>form));
-val itop = oapp (oapp (impli,bot),bot);
-val top  = (add_obj "top" form); (*it should give an error *)
-val term = (add_type "term");
-val isvalid = (add_obj "true" (form ==> prop));  (*(cimp (form,prop))*)
+
+(*
+ToDo: implement simsubsts for it.
+*)
 
 fun main() = (
   print_endl "main_begin";
