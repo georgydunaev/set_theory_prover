@@ -9,26 +9,19 @@ exception Exc;
 exception Err of string;
 exception Info of string;
 
+(** AKA bool, 
+datatype Prop =
+  valid      (*true*)
+| unknown    (*false*)
+;
+**)
+
 type prop = bool;
 (* meaning:
 val valid = true;
 val other = false;
 *)
 
-(*
-datatype 'a finite =
- AllEl of 'a list
-; 
-
-datatype 'a infinite = 
-  Start of 'a
-| Next of 'a -> 'a
-
-
-datatype 'a Type =
-  Finite of 'a finite
-| Infinite of 'a infinite
-*)
 datatype num = 
   Zero 
 | Succ of num
@@ -41,33 +34,20 @@ datatype 'a Type =
 
 
 fun default() = raise Exc;
+
+(**
+It takes an element of certain type and returns "the whole type".
+**)
 fun toType (d:'a) : 'a Type = raise (Info "This function probably needs compiler's alteration.");
+
+
 fun get_type x = toType (default x);
-
-(*
-fun get_type() = raise (Info "This function probably needs compiler's alteration.");
-*)
-
-
 
 fun en (x:num) = raise Exc;
 
 (** for each type 'a, it is assumed that
 1)  (en x = en y) <=> (x = y)
 2)  for each a:'a, exists n, such that ((en n) = a)
-**)
-
-(*
-fun en (x:int) = raise EXC;
-*)
-
-(*val en : num -> 'a = raise EXC;*)
-
-(** AKA bool, 
-datatype Prop =
-  valid      (*true*)
-| unknown    (*false*)
-;
 **)
 
 fun FORALL_list (f:'a->prop) (l:'a list) : prop =
@@ -112,6 +92,7 @@ datatype Fm =
   Bot
 | Top
 | In of Term * Term
+(*...*)
 ;
 
 
@@ -126,19 +107,10 @@ fun Fm_interp (a:assignment) (f:Fm) : bool = (
     Bot => false
   | Top => true
   | In (x,y) => IN (Term_interp a x) (Term_interp a y)
+  (* ... *)
 );
  
 fun trueprop (f:Fm) : prop = FORALL (fn a => Fm_interp a f);
-
-
-
-
-
-(*( if FORALL (fn a => interp a f) then true else false  ) *)
-
-(*
-fun refl = 
-*)
 
 
 fun main() = (
