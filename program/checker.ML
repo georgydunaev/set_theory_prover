@@ -9,6 +9,106 @@ https://en.wikipedia.org/wiki/Sequent_calculus
 https://en.wikipedia.org/wiki/Morse%E2%80%93Kelley_set_theory
 In order to prove metamathematical statements, the model of the formal system is needed(e.g. Goedel encoding).
 ***)
+
+(** Here we define the most abstract derivation possible **)
+
+datatype nat =
+  zero
+| succ of nat
+;
+
+type variable = string
+
+datatype exp = 
+  var of variable
+| uni of nat
+| apl of exp * exp
+| abs of variable * exp * exp
+| all of variable * exp * exp
+(*and *)
+
+type tvar = variable * exp
+
+type context = tvar list
+
+(***
+
+U : L -> exp
+
+(:): exp -> exp -> form
+
+|- : ctx -> form -> prop
+
+ok : ctx -> form
+
+DEQ : exp -> exp -> form  (* definitional equality *)
+
+istype : exp -> form
+
+uni_num_eqv : levels -> levels -> prop
+
+reduct_eqv : exp -> exp -> form
+
+***)
+
+(************************
+datatype ('a,'g) exc =
+  Success of 'a
+| Failure of 'g
+
+type ('a,'g, 's) mnd = ('s -> ('a,'g) exc)
+
+
+
+datatype Variable =
+  name of string
+
+
+datatype 'e Derivation =
+  Der of ('e list) * 'e
+
+
+(*
+unification of expressions 
+
+1) unification of two expressions
+2) lists must be the same length
+
+*)
+
+datatype Constr = CC1 | CC2 | CC3
+  
+datatype ('v,'c) Expr =
+  apply of 'c * ((('v,'c) Expr) list)
+| abstract of 'v
+
+datatype 'e Derivation2 =
+  Der2 of ('e list) * 'e
+
+
+(* 'e := Stmt  in some sense *)
+
+val q1 = (Der (["phi"],"forall x . phi"))
+
+val q2 = (Der (["G |- phi"],"G |- forall x . phi"))
+*******************)
+
+(*
+There are some axioms: i.e. just list of derivations.
+Side conditions ()
+*)
+(*
+datatype 'e Proof = 
+  Pro of 
+*)
+fun main() = (
+  
+  ()
+);
+
+
+(******************** TO THE END!
+
 (**
 l - это аксиомы теории множеств + все текущие предпосылки.
 "Assume (q in {w})"
@@ -122,7 +222,6 @@ If (t:Term) then ((bind x t) : Term -> Term) as a function,
 but it is also a ((bind x t):Var*Term) as a syntactic object.
 
 (app (bind x t) s) === t[s/x]
-
 
 *)
 
@@ -4925,6 +5024,8 @@ thm: (A non-empty) --> (c(A) defined)
 
 **)
 
+(* (begin of comment was line 4181) *)
+**********)
 
 fun main() = (
   use_color();
@@ -4932,5 +5033,7 @@ fun main() = (
   ()
 );
 
-(* (begin of comment was line 4181) *)
 **********)
+
+
+
