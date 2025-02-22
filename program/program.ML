@@ -293,7 +293,16 @@ signature MonadExtended =
 sig
   include Monad
   val map : ('a -> 'b) -> ('a t -> 'b t)
-  val mu  : ('b t) t -> 'b t
+  val join  : ('b t) t -> 'b t  (* mu *)
+  (*
+  
+  map1 : ('a t -> 'b) -> ('a t t -> 'b t)
+  map2 : ('a -> 'b t) -> ('a t -> 'b t t)
+  bind at f := mu (map2 f at)
+  
+  
+  return a :=
+  *)
 end
 ;
 
@@ -301,7 +310,7 @@ functor Extend (M : Monad) : MonadExtended =
 struct
   open M
   fun map f at = (bind at (return o f));
-  fun mu btt   = (bind btt (fn bt => bt));
+  fun join btt = (bind btt (fn bt => bt)); (* true? *)
 end;
 
 
