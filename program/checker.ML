@@ -10,28 +10,151 @@ https://en.wikipedia.org/wiki/Morse%E2%80%93Kelley_set_theory
 In order to prove metamathematical statements, the model of the formal system is needed(e.g. Goedel encoding).
 ***)
 
+(** Here will be a structure, that "will allow new constructors".
+Basically, all programming should be moved to user's files.
+And the tax of this file is just deriving types.
+(types are also introduced in file)
+Types may be arbitrary, even those which cause contradiction, but it is not our responsibility here.
+So dependent types will be possible.
+**)
+
+(**
+F : A -> Sets
+
+
+forall : ('a -> Prop) -> Prop
+pi : ('a -> Type) -> Type
+
+
+f : Pi(x:A).F(x)
+
+f(x1) : F(x1)
+f(x2) : F(x2)
+
+
+(fn x => x) : 'a -> 'a
+
+fn (A:Type) => (fn x => x) : forall A. A -> A
+
+**)
+
+val q = ref (fn x => x);
+
+fun polyRec x = if x = 0 then [] else polyRec (x - 1);  (* Invalid due to type mismatch in recursive calls *)
+
+signature Theory_sig =
+  sig
+(*
+There are Kinds: Terms, Types, etc.
+They have constructors.
+
+Pi: forall (A:Type). forall (F:A->Type). Type
+->:Type->Type->Type
+
+Odd:Nat->Prop
+Even:Nat->Prop
+
+ 
+
+c1 : forall (x:Nat). Odd(x) -> Even(x+1)
+*)
+
+(*
+there are (potentionally) some simplification operations, they are stored and performed on demand.
+*)
+
+  
+(*
+    type Term
+    val save : string*Term -> unit
+    val retrieve : string -> Term
+*)
+
+  end
+;
+
+
+structure Theory:Theory_sig 
+  (*sig
+    type Term
+    val save : string*Term -> unit
+    val retrieve : string -> Term
+  end *)
+= struct
+
+end
+;
+
+
+
 (** Here we define the most abstract derivation possible **)
 
+type level = string
+
 datatype nat =
-  zero
+  lvar of level
+| zero
 | succ of nat
+| max of nat * nat
+| imax of nat * nat
 ;
 
 type variable = string
+
+(*
+(*helper:*)
+datatype 't exp_h = 
+  var of variable
+| uni of nat
+| apl of ('t exp_h) * ('t exp_h)
+| abs of 't * ('t exp_h)
+| all of 't * ('t exp_h)
+
+
+type exp = tvar exph
+and 
+type tvar = variable * exp
+;
+*)
+
+type 'a tv = variable * 'a
 
 datatype exp = 
   var of variable
 | uni of nat
 | apl of exp * exp
-| abs of variable * exp * exp
-| all of variable * exp * exp
+| abs of tvar * exp
+| all of tvar * exp
+and
+tvar = co of variable * exp
+and
+tvar2 = variable * exp
+; (** (:) **)
+
+
+(*
+type tvar = variable * exp
+*)
 (*and *)
 
-type tvar = variable * exp
+
 
 type context = tvar list
 
-(***
+(*** In the article:
+
+abs : tvar -> exp -> exp
+
+isfunc : exp -> form
+
+(it is just an unnecessary nicety for
+G |- a : forall (x:A).B
+-----------------------
+G |- isfunc a
+)
+
+
+----
 
 U : L -> exp
 
@@ -4280,8 +4403,20 @@ val it =
    (string * PolyML.NameSpace.Values.value) list
 *)
 
+(*
+val li = Option.valOf ((#lookupStruct PolyML.globalNameSpace) "List");
 
+val pp = PolyML.NameSpace.Structures.print (li,40,NONE);
+PolyML.prettyPrint (print, 40) pp;
 
+ALMOST!
+
+val LI = (Option.valOf ((#lookupSig PolyML.globalNameSpace) "LIST"));
+val PP = PolyML.NameSpace.Signatures.print (LI,40,NONE);
+PolyML.prettyPrint (print, 40) PP;
+
+(#allSig PolyML.globalNameSpace) ();
+*)
 
 
 fun def_to_intro (th:Thm) : Thm -> Thm =

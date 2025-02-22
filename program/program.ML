@@ -8,6 +8,7 @@ sed -i 's/[[:blank:]]*$//' program.ML
 
 polyc program.ML & ./a.out
 rlwrap poly --use program.ML
+
 *)
 
 PolyML.print_depth 1000;
@@ -27,6 +28,7 @@ datatype Fm =
   CAtom of string
 | CImpl of (Fm * Fm)
 ;
+
 fun Atom s     = CAtom s;
 fun Impl f1 f2 = CImpl (f1, f2);
 
@@ -37,21 +39,29 @@ val op --> = CImpl
 
 val A = Atom "A";
 val B = Atom "B";
-
+val C = Atom "C";
 (A --> B);
 
 
 signature ThmWithoutPrf =
 sig
   type Thm
+
   val A1 : Fm -> Fm -> Thm
   val A2 : Fm -> Fm -> Fm -> Thm
   val MP : Thm -> Thm -> Thm
+  
+  val axioms : (Fm list) ref (* Reference to the list of used axioms *)
+  val add_axiom : Fm -> Thm (* adds an axiom regardless whether it's alreaddy added *)
+
+  val toString : Thm -> string  (* For debugging purposes *)
 end;
 
 fun paren s = "("^s^")"
 (*fun parenf s flag = if flag then paren s else s*)
 val sImpl = "\226\134\146 " (*→*)
+val sDerives = "\226\138\162 "
+
 fun Fm2str (f:Fm) : string =
   case f of
     CAtom s => s
@@ -78,26 +88,212 @@ fun MP_fm (FA1:Fm)(FAtoB:Fm) : Fm =
         if (Fm_eq FA1 FA2) then
           FB (*(MP_prf (proof A) (proof AtoB))*)
         else (
-          (*print_endl "qqqqq";
+          print "FA1 := ";
           Fm_show FA1;
-          print_endl "wwwww";
-          Fm_show FA2;*)
-          ERROR ("MP: antecedental formula "^Fm2str(FA1)^" is different from "^Fm2str(FA2)^".")
+          print "FA2 := ";
+          Fm_show FA2;
+          ERROR ("MP: antecedental formula FA1 is different from FA2.")
+          (*ERROR ("MP: antecedental formula "^Fm2str(FA1)^" is different from "^Fm2str(FA2)^".")*)
         )
   | _ => ERROR "MP: not even an implication."
 ;
 
 
+fun ThmWithoutPrf_toString (f:Fm) = (
+"..."
+^sDerives^(Fm2str f)
+);
+
 structure ThmWithoutPrf:>ThmWithoutPrf =
 struct
   type Thm = Fm
+
   val A1 = A1_fm
   val A2 = A2_fm
   val MP = MP_fm
+  
+  val axioms = ref [];
+  val add_axiom = (fn (f:Fm) => (axioms:= f::(!axioms); f) )
+
+  val toString = Fm2str
 end
 ;
 
+(**
+PolyML.PrettyString: string -> PolyML.pretty
+PolyML.addPrettyPrinter: (int -> 'a -> 'b -> PolyML.pretty) -> unit
+**)
+
+fun prettyThmWithoutPrf _ _ v = PolyML.PrettyString(ThmWithoutPrf.toString v);
+val () = PolyML.addPrettyPrinter prettyThmWithoutPrf;
+
+
+open ThmWithoutPrf;
+
+(** Demonstration: **)
+val step1 = (A1 C C);
+val step2 = (A2 C (C-->C) C);
+val step3 = (A1 C (C-->C));
+val step4 = (MP step3 step2);
+val step5 = (MP step1 step4);
+
+fun CtoC (C:Fm) = (
+let
+  val step1 = (A1 C C);
+  val step2 = (A2 C (C-->C) C);
+  val step3 = (A1 C (C-->C));
+  val step4 = (MP step3 step2);
+  val step5 = (MP step1 step4);
+in 
+  step5
+end
+);
+
+CtoC C;
+
 print_endl "Compilation was successful.";
+(*
+module type Monad = sig
+  type 'a t
+  val return : 'a -> 'a t
+  val ( >>= ) : 'a t -> ('a -> 'b t) -> 'b t
+end
+*)
+(** FOR DEBUG: **)
+(** https://artemis.polyml.org/documentation/Reference/PolyMLNameSpace.html **)
+fun mysigprint s = ( 
+let
+ val LI = (Option.valOf ((#lookupSig PolyML.globalNameSpace) s));
+ val PP = PolyML.NameSpace.Signatures.print (LI,40,NONE);
+in
+ PolyML.prettyPrint (print, 40) PP
+end
+);
+
+
+fun mystructprint s = ( 
+let
+ val li = (Option.valOf ((#lookupStruct PolyML.globalNameSpace) s));
+ val pp = PolyML.NameSpace.Structures.print (li,40,NONE);
+in
+ PolyML.prettyPrint (print, 40) pp
+end
+);
+
+(* mystructprint "PolyML"; *)
+
+
+(** example of use:
+mysigprint  "LIST"
+
+(#allSig PolyML.globalNameSpace) ();
+(#allType PolyML.globalNameSpace) ();
+(#allFix PolyML.globalNameSpace) ();
+
+
+I need any different Namespace other than global... 
+(For example NameSpace that is called "PolyML.NameSpace"... I can Open it...)
+Do I need to update it somehow?
+
+PolyML.make "program.ML";
+
+PolyML.Compiler.typeNames ();
+
+https://github.com/polyml/polyml/blob/cebe545d2304d583f107d391fab41c270bd88d07/basis/FinalPolyML.sml#L1220
+
+"
+  structure Structures:
+          sig
+            val code = fn: structureVal -> CodeTree.codetree
+            val contents = fn: structureVal -> nameSpace
+           
+"
+
+contents
+
+val PolyML_struct = (Option.valOf ((#lookupStruct PolyML.globalNameSpace) "PolyML"));
+val PolyML_namespace = PolyML.NameSpace.Structures.contents PolyML_struct;
+
+
+(#allStruct PolyML_namespace) ();
+
+#1(ListPair.unzip ((#allStruct PolyML_namespace) ()));
+
+    val foldl:
+       ('a * 'b -> 'b) ->
+         'b -> 'a list -> 'b
+
+foldl (fn (a,b)=> (print_endl a; ()))
+**)
+
+
+fun myfor (f:'a->'b) (l:'a list) : unit = foldl (fn (a,b)=> (f a; ())) () l
+
+fun showALL (prefix:string) (ns: PolyML.NameSpace.nameSpace) = (
+let
+  val lt = #1(ListPair.unzip ((#allType ns) ()));
+  val l = #1(ListPair.unzip ((#allStruct ns) ())); (* mandatory *)
+in
+  myfor (
+  fn a => (print_endl (prefix^a);
+  (showALL (prefix^a^".") (PolyML.NameSpace.Structures.contents (Option.valOf ((#lookupStruct ns) a))  )); (* the recursive call*)
+  
+  ()
+  )
+  ) l
+  (*PolyML.NameSpace.Structures.contents*)
+end
+);
+
+
+(*
+fun showALL (prefix:string) (ns: PolyML.NameSpace.nameSpace) = (
+let
+  val l = #1(ListPair.unzip ((#allStruct ns) ()));
+in
+  foldl (fn (a,b)=> (print_endl (prefix^a); ())) () l
+  (*PolyML.NameSpace.Structures.contents*)
+end
+);
+GOOD*)
+
+showALL "|" (PolyML.globalNameSpace);
+
+
+
+(**  TASK: PRINT ALL CONTENT OF POLYML
+
+
+(#allStruct PolyML.globalNameSpace) ();
+("PolyML", ?),
+
+mysigprint "PolyML";
+
+**)
+
+signature Monad =
+sig
+  type 'a t
+  val return : 'a -> 'a t
+  val bind : 'a t -> ('a -> 'b t) -> 'b t
+end
+;
+
+val optionreturn = SOME;
+val optionbind = (fn v => fn f => case v of NONE => NONE | SOME x => f x);
+
+val tt : bool option = SOME true;
+
+structure optionMonad : Monad =
+struct
+  type 'a t = 'a option
+  val return = optionreturn
+  val bind = optionbind
+end
+;
+
+val w = optionMonad.return 0;
+
 
 fun main() = (
   print_endl "main_begin";
