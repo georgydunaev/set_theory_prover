@@ -234,6 +234,8 @@ let
   val lt = #1(ListPair.unzip ((#allType ns) ()));
   val l = #1(ListPair.unzip ((#allStruct ns) ())); (* mandatory *)
 in
+(*  print_endl (PolyML.makestring ns);*)
+  print_endl (PolyML.makestring lt);
   myfor (
   fn a => (print_endl (prefix^a);
   (showALL (prefix^a^".") (PolyML.NameSpace.Structures.contents (Option.valOf ((#lookupStruct ns) a))  )); (* the recursive call*)
@@ -274,23 +276,66 @@ mysigprint "PolyML";
 signature Monad =
 sig
   type 'a t
-  val return : 'a -> 'a t
+  val return : 'a -> 'a t  (* eta *)
   val bind : 'a t -> ('a -> 'b t) -> 'b t
+  (*
+    id  ===  (fn x => (bind x return))
+    
+    
+    'a := ('b t)
+    bind : ('b t) t -> (('b t) -> 'b t) -> 'b t
+    mu x = bind x id
+  *)
 end
 ;
+
+signature MonadExtended =
+sig
+  include Monad
+  val map : ('a -> 'b) -> ('a t -> 'b t)
+  val mu  : ('b t) t -> 'b t
+end
+;
+
+functor Extend (M : Monad) : MonadExtended =
+struct
+  open M
+  fun map f at = (bind at (return o f));
+  fun mu btt   = (bind btt (fn bt => bt));
+end;
+
 
 val optionreturn = SOME;
 val optionbind = (fn v => fn f => case v of NONE => NONE | SOME x => f x);
 
-val tt : bool option = SOME true;
+(*val tt : bool option = SOME true;*)
 
 structure optionMonad : Monad =
 struct
   type 'a t = 'a option
   val return = optionreturn
   val bind = optionbind
-end
-;
+end;
+
+structure optionME = Extend(optionMonad);
+
+(*structure optionME = Extend(structure M = optionMonad);
+
+structure Combinator = COMBINATOR(structure L = List);
+*)
+
+
+val trueoo = (optionME.return (optionME.return true));
+
+val test1 = optionME.mu trueoo;
+
+(**
+
+val listreturn : 'a -> 'a list = (fn a => [a]);
+val listbind : 'a list -> ('a -> 'b list) -> 'b list
+ = (fn v => fn f => case v of NONE => NONE | SOME x => f x);
+
+**)
 
 val w = optionMonad.return 0;
 
