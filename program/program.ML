@@ -1,5 +1,7 @@
 (*
 Here the mechanism of theories will be implemented.
+
+https://github.com/polyml/polyml/tree/master/basis
 *)
 
 (*
@@ -70,9 +72,9 @@ signature ThmWithoutPrf =
 sig
   type Thm
 
-  val A1 : Fm -> Fm -> Thm
-  val A2 : Fm -> Fm -> Fm -> Thm
-  val MP : Thm -> Thm -> Thm
+  val A1 : Fm * Fm -> Thm
+  val A2 : Fm * Fm * Fm -> Thm
+  val MP : Thm * Thm -> Thm
 
 (* good  
   val axioms : (Fm list) ref (* Reference to the list of used axioms *)
@@ -99,17 +101,17 @@ fun Fm2str (f:Fm) : string =
 fun Fm_show (f:Fm) = print_endl (Fm2str f)
 ;
 
-fun A1_fm (A:Fm)(B:Fm) : Fm = (
+fun A1_fm ((A:Fm),(B:Fm)) : Fm = (
  A-->(B-->A)
 );
-fun A2_fm (A:Fm)(B:Fm)(C:Fm) : Fm = (
+fun A2_fm ((A:Fm),(B:Fm),(C:Fm)) : Fm = (
  (A-->(B-->C))-->((A-->B)-->(A-->C))
 );
 (*fun MP_fm (A:Fm)(B:Fm)(B:Fm) : Fm = (
  (A-->(B-->C))-->((A-->B)-->(A-->C))
 );*)
 
-fun MP_fm (FA1:Fm)(FAtoB:Fm) : Fm =
+fun MP_fm ((FA1:Fm),(FAtoB:Fm)) : Fm =
   case FAtoB of
     CImpl (FA2,FB) =>
         if (Fm_eq FA1 FA2) then
@@ -148,7 +150,8 @@ struct
   val use_axiom = (fn (f:Fm) => (axioms:= f::(!axioms); f) )
 *)
 
-  val axioms = ref (Set.empty :Fm Set.t);
+
+  val axioms = ref (Set.empty : Fm Set.t);
   val use_axiom = (fn (f:Fm) => (axioms:= Set.insert ((!axioms), f); f) )
 
   (*val toString = ThmWithoutPrf_toString (*Fm2str*)*)
@@ -179,11 +182,46 @@ sig
 end;
 
 (*
+For the deduction theorem I need a proof object.
+*)
+
+datatype Prf = 
+  A1_prf of Fm * Fm
+| A2_prf of Fm * Fm * Fm
+| MP_prf of Prf * Prf
+| use_axiom_prf of Fm
+
+
+fun times (f:'a->'b) (g:'x->'y) : ('a * 'x) -> ('b * 'y) = (fn (a,x) => (f(a),g(x))); 
+fun delta x = (x,x);
+fun swap ((a,b),(c,d)) = ((a,c),(b,d));
+
+
+functor Product (structure M1 : ThmWithoutPrf structure M2 : ThmWithoutPrf) : ThmWithoutPrf =
+struct
+  type Thm = M1.Thm * M2.Thm
+
+  val A1 = ((times M1.A1 M2.A1) o delta)
+  val A2 = ((times M1.A2 M2.A2) o delta)
+  val MP =  (times M1.MP M2.MP) o swap
+  
+  val axioms = ref (Set.empty : Fm Set.t);
+(*  val use_axiom = (fn (f:Fm) => (axioms:= Set.insert ((!axioms), f); f) ) *)
+  val use_axiom = ((times M1.use_axiom M2.use_axiom ) o delta)
+  
+  val toString = ( (op ^) o (times M1.toString M2.toString) )
+end;
+
+
+(*
 structure ThmWithPrf:>ThmWithPrf =
 struct
-  type Thm = Stmt * Prf
+  type Thm = Fm * Prf
+
+(*
   ...
   fun deduction : Thm -> Thm  = ...
+*)
 end;
 *)
 
@@ -193,19 +231,19 @@ open ThmWithoutPrf;
 
 (** Demonstration: **)
 (*val step1 = (A1 C C);*)
-val step1 = use_axiom (A1_fm C C);
-val step2 = (A2 C (C-->C) C);
-val step3 = (A1 C (C-->C));
-val step4 = (MP step3 step2);
-val step5 = (MP step1 step4);
+val step1 = use_axiom (A1_fm (C,C));
+val step2 = (A2 (C,(C-->C),C));
+val step3 = (A1 (C,(C-->C)));
+val step4 = (MP (step3,step2));
+val step5 = (MP (step1,step4));
 
 fun CtoC (C:Fm) = (
 let
-  val step1 = (A1 C C);
-  val step2 = (A2 C (C-->C) C);
-  val step3 = (A1 C (C-->C));
-  val step4 = (MP step3 step2);
-  val step5 = (MP step1 step4);
+  val step1 = (A1 (C,C));
+  val step2 = (A2 (C,(C-->C),C));
+  val step3 = (A1 (C,(C-->C)));
+  val step4 = (MP (step3,step2));
+  val step5 = (MP (step1,step4));
 in 
   step5
 end
