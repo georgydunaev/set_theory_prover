@@ -20,6 +20,29 @@ val eTermSubst = "Variables in the term are bounded by a quantifier."
 val eFmNotFound = "Formula not found in ctx."
 val eBadSimSubst = "Bad simultaneous substitution."
 
+signature SET =
+sig
+  eqtype 'a t
+  val empty: ('a t)
+  val contains: (''a t) * ''a -> bool
+  val insert: (''a t) * ''a -> (''a t)
+  val isEmpty: ('a t) -> bool
+  val toList: ('a t) -> 'a list 
+end;
+
+structure Set :> SET =
+struct
+  (* Explicitly require 'a to be an equality type *)
+  type 'a t = 'a list 
+  val empty = ([] : 'a t)
+  fun contains(s:''a t, n:''a) = List.exists (fn (elem:''a) => elem = n) s
+  fun insert(s:''a t, n:''a) = if contains (s,n) then s else (n :: s)
+  fun isEmpty(s) = List.null s
+  fun toList(s) = s
+end;
+
+Set.empty;
+
 (* Just a simple implicational part of propositional formulas.
 I'm trying to make contexts derivable. And then add them in a "complexity-free" way. 
 Also it is for development of theories mechanism.
@@ -50,8 +73,12 @@ sig
   val A1 : Fm -> Fm -> Thm
   val A2 : Fm -> Fm -> Fm -> Thm
   val MP : Thm -> Thm -> Thm
-  
+
+(* good  
   val axioms : (Fm list) ref (* Reference to the list of used axioms *)
+*)
+
+  val axioms : (Fm Set.t) ref (* Reference to the list of used axioms *)
   val add_axiom : Fm -> Thm (* adds an axiom regardless whether it's alreaddy added *)
 
   val toString : Thm -> string  (* For debugging purposes *)
@@ -98,12 +125,12 @@ fun MP_fm (FA1:Fm)(FAtoB:Fm) : Fm =
   | _ => ERROR "MP: not even an implication."
 ;
 
-
+(*
 fun ThmWithoutPrf_toString (f:Fm) = (
-"..."
+"["^(List.map Fm2str ) ^"]"
 ^sDerives^(Fm2str f)
 );
-
+*)
 structure ThmWithoutPrf:>ThmWithoutPrf =
 struct
   type Thm = Fm
@@ -112,10 +139,17 @@ struct
   val A2 = A2_fm
   val MP = MP_fm
   
+(* GOOD 
   val axioms = ref [];
   val add_axiom = (fn (f:Fm) => (axioms:= f::(!axioms); f) )
+*)
 
-  val toString = Fm2str
+  val axioms = ref (Set.empty :Fm Set.t);
+  val add_axiom = (fn (f:Fm) => (axioms:= Set.insert ((!axioms), f); f) )
+
+  (*val toString = ThmWithoutPrf_toString (*Fm2str*)*)
+  fun toString (f:Fm) = 
+  ( "["^(String.concatWith "," (List.map Fm2str (Set.toList (!axioms)))) ^"]"^sDerives^(Fm2str f))
 end
 ;
 
@@ -259,8 +293,9 @@ end
 );
 GOOD*)
 
+(** GOOD!
 showALL "|" (PolyML.globalNameSpace);
-
+**)
 
 
 (**  TASK: PRINT ALL CONTENT OF POLYML
@@ -301,7 +336,7 @@ sig
   bind at f := mu (map2 f at)
   
   
-  return a :=
+  return a := ...
   *)
 end
 ;
@@ -336,7 +371,7 @@ structure Combinator = COMBINATOR(structure L = List);
 
 val trueoo = (optionME.return (optionME.return true));
 
-val test1 = optionME.mu trueoo;
+val test1 = optionME.join trueoo;
 
 (**
 
