@@ -79,7 +79,7 @@ sig
 *)
 
   val axioms : (Fm Set.t) ref (* Reference to the list of used axioms *)
-  val add_axiom : Fm -> Thm (* adds an axiom regardless whether it's alreaddy added *)
+  val use_axiom : Fm -> Thm (* adds an axiom regardless whether it's alreaddy added *)
 
   val toString : Thm -> string  (* For debugging purposes *)
 end;
@@ -131,6 +131,10 @@ fun ThmWithoutPrf_toString (f:Fm) = (
 ^sDerives^(Fm2str f)
 );
 *)
+
+
+
+
 structure ThmWithoutPrf:>ThmWithoutPrf =
 struct
   type Thm = Fm
@@ -141,11 +145,11 @@ struct
   
 (* GOOD 
   val axioms = ref [];
-  val add_axiom = (fn (f:Fm) => (axioms:= f::(!axioms); f) )
+  val use_axiom = (fn (f:Fm) => (axioms:= f::(!axioms); f) )
 *)
 
   val axioms = ref (Set.empty :Fm Set.t);
-  val add_axiom = (fn (f:Fm) => (axioms:= Set.insert ((!axioms), f); f) )
+  val use_axiom = (fn (f:Fm) => (axioms:= Set.insert ((!axioms), f); f) )
 
   (*val toString = ThmWithoutPrf_toString (*Fm2str*)*)
   fun toString (f:Fm) = 
@@ -162,10 +166,34 @@ fun prettyThmWithoutPrf _ _ v = PolyML.PrettyString(ThmWithoutPrf.toString v);
 val () = PolyML.addPrettyPrinter prettyThmWithoutPrf;
 
 
+
+signature ThmWithPrf =
+sig
+  include ThmWithoutPrf
+(*
+  val prf : Thm -> Prf
+  val derive : Prf -> Stmt
+  val check : Prf -> Thm
+  val slow_check : Prf -> Thm
+*)
+end;
+
+(*
+structure ThmWithPrf:>ThmWithPrf =
+struct
+  type Thm = Stmt * Prf
+  ...
+  fun deduction : Thm -> Thm  = ...
+end;
+*)
+
+
+
 open ThmWithoutPrf;
 
 (** Demonstration: **)
-val step1 = (A1 C C);
+(*val step1 = (A1 C C);*)
+val step1 = use_axiom (A1_fm C C);
 val step2 = (A2 C (C-->C) C);
 val step3 = (A1 C (C-->C));
 val step4 = (MP step3 step2);
@@ -382,6 +410,8 @@ val listbind : 'a list -> ('a -> 'b list) -> 'b list
 **)
 
 val w = optionMonad.return 0;
+
+(**)
 
 
 fun main() = (
