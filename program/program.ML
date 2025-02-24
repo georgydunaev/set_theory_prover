@@ -67,9 +67,24 @@ val B = Atom "B";
 val C = Atom "C";
 (A --> B);
 
-
+(** PLAN: make functor without type of the output, which will "forget" the type, but preserve fields *)
+(*
+  datatype w = 
+    A1 of Fm * Fm
+  | A2 of Fm * Fm * Fm
+  | MP of w * w
+  | use_axiom of Fm
+*)
 signature DERIVATION =
 sig
+(*  datatype t = 
+    A1 of Fm * Fm
+  | A2 of Fm * Fm * Fm
+  | MP of t * t
+  | use_axiom of Fm
+
+  type t = w*)
+(** original, works:**)
   type t
 
   val A1 : Fm * Fm -> t
@@ -77,6 +92,7 @@ sig
   val MP : t * t -> t
 
   val use_axiom : Fm -> t (* adds an axiom regardless whether it's alreaddy added *)  
+(**)
   val toString : t -> string  (* For debugging purposes *)
   
   (*val make_pp : unit -> unit*)
