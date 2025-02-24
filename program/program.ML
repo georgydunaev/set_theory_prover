@@ -272,19 +272,37 @@ end;
 For the deduction theorem I need a proof object.
 *)
 
-datatype Prf = 
-  A1_prf of Fm * Fm
-| A2_prf of Fm * Fm * Fm
-| MP_prf of Prf * Prf
-| use_axiom_prf of Fm
 
+structure Proof:ThmBase =
+struct
+  datatype Prf = 
+    A1_prf of Fm * Fm
+  | A2_prf of Fm * Fm * Fm
+  | MP_prf of Prf * Prf
+  | use_axiom_prf of Fm
+
+  type t = Prf
+  
+  val A1 = A1_prf
+  val A2 = A2_prf
+  val MP = MP_prf
+  val use_axiom = use_axiom_prf
+  fun toString p = (case p of
+    A1_prf (f1,f2) => "A1("^(Fm2str f1)^","^(Fm2str f2)^")"
+  | A2_prf (f1,f2,f3) => "A2("^(Fm2str f1)^","^(Fm2str f2)^","^(Fm2str f3)^")"
+  | MP_prf (p1,p2) => "MP("^(toString p1)^","^(toString p2)^")"
+  | use_axiom_prf f => "AX("^(Fm2str f)^")"
+  );
+end;
 
 fun times (f:'a->'b) (g:'x->'y) : ('a * 'x) -> ('b * 'y) = (fn (a,x) => (f(a),g(x))); 
 fun delta x = (x,x);
 fun swap ((a,b),(c,d)) = ((a,c),(b,d));
 
+(*functor Product (structure M1 : ThmBase structure M2 : ThmBase) : ThmBase =*)
 
-functor Product (structure M1 : ThmBase structure M2 : ThmBase) : ThmBase =
+functor Product (structure M1 : ThmBase structure M2 : ThmBase) :> ThmBase =
+(*functor Product (structure M1 structure M2 ) =*)
 struct
   type t = M1.t * M2.t
 
@@ -292,12 +310,14 @@ struct
   val A2 = ((times M1.A2 M2.A2) o delta)
   val MP =  (times M1.MP M2.MP) o swap
   
-  val axioms = ref (Set.empty : Fm Set.t); (*= M1.axioms = M2.axioms , it's the same in both structures, since it doesn't depend on Thm *)
-  
 (*  val use_axiom = (fn (f:Fm) => (axioms:= Set.insert ((!axioms), f); f) ) *)
   val use_axiom = ((times M1.use_axiom M2.use_axiom ) o delta)
+
+
+  val axioms = ref (Set.empty : Fm Set.t); (*= M1.axioms = M2.axioms , it's the same in both structures, since it doesn't depend on Thm *)
   
-  val toString = ( (op ^) o (times M1.toString M2.toString) )
+  
+  val toString = ( (fn (s1,s2) => (s1^":"^s2)) o (times M1.toString M2.toString) ) (*(op ^)*)
   
   (*val make_pp = M1.make_pp*)
 end;
@@ -324,6 +344,8 @@ structure S = struct end;
 
 structure S = ThmBase;
 structure S = ThmAxms;
+
+structure S = Product(structure M1 = Proof structure M2 = ThmAxms);
 
 (** Demonstration: **)
 (*val step1 = (A1 C C);*)
