@@ -273,8 +273,23 @@ For the deduction theorem I need a proof object.
 *)
 
 
-structure Proof:ThmBase =
+structure Prf:ThmBase =
 struct
+  datatype t = 
+    A1 of Fm * Fm
+  | A2 of Fm * Fm * Fm
+  | MP of t * t
+  | use_axiom of Fm
+
+  (*type t = Prf*)
+  
+  fun toString p = (case p of
+    A1 (f1,f2) => "A1("^(Fm2str f1)^","^(Fm2str f2)^")"
+  | A2 (f1,f2,f3) => "A2("^(Fm2str f1)^","^(Fm2str f2)^","^(Fm2str f3)^")"
+  | MP (p1,p2) => "MP("^(toString p1)^","^(toString p2)^")"
+  | use_axiom f => "AX("^(Fm2str f)^")"
+  );
+(* also good!
   datatype Prf = 
     A1_prf of Fm * Fm
   | A2_prf of Fm * Fm * Fm
@@ -293,6 +308,7 @@ struct
   | MP_prf (p1,p2) => "MP("^(toString p1)^","^(toString p2)^")"
   | use_axiom_prf f => "AX("^(Fm2str f)^")"
   );
+*)
 end;
 
 fun times (f:'a->'b) (g:'x->'y) : ('a * 'x) -> ('b * 'y) = (fn (a,x) => (f(a),g(x))); 
@@ -345,7 +361,7 @@ structure S = struct end;
 structure S = ThmBase;
 structure S = ThmAxms;
 
-structure S = Product(structure M1 = Proof structure M2 = ThmAxms);
+structure S = Product(structure M1 = Prf structure M2 = ThmAxms);
 
 (** Demonstration: **)
 (*val step1 = (A1 C C);*)
