@@ -68,7 +68,7 @@ val C = Atom "C";
 (A --> B);
 
 
-signature ThmBase =
+signature DERIVATION =
 sig
   type t
 
@@ -124,7 +124,7 @@ fun MP_fm ((FA1:Fm),(FAtoB:Fm)) : Fm =
 ;
 
 (*
-fun ThmBase_toString (f:Fm) = (
+fun FmBase_toString (f:Fm) = (
 "["^(List.map Fm2str ) ^"]"
 ^sDerives^(Fm2str f)
 );
@@ -139,7 +139,7 @@ in
 end;
 **)
 
-structure ThmBase:>ThmBase =
+structure FmBase:>DERIVATION =
 struct
   type t = Fm
 
@@ -147,7 +147,7 @@ struct
   val A2 = A2_fm
   val MP = MP_fm
   
-  (*val toString = ThmBase_toString (*Fm2str*)*)
+  (*val toString = FmBase_toString (*Fm2str*)*)
   (*
   fun toString (f:Fm) = 
   ( "["^(String.concatWith "," (List.map Fm2str (Set.toList (!axioms)))) ^"]"^sDerives^(Fm2str f))
@@ -169,8 +169,8 @@ end;
 end
 ;
 
-(*val () = make_pp ThmBase.toString;*)
-(*ThmBase.make_pp ();*)
+(*val () = make_pp FmBase.toString;*)
+(*FmBase.make_pp ();*)
 
 (**
 PolyML.PrettyString: string -> PolyML.pretty
@@ -178,25 +178,25 @@ PolyML.addPrettyPrinter: (int -> 'a -> 'b -> PolyML.pretty) -> unit
 **)
 
 (* good
-fun prettyThmBase _ _ v = PolyML.PrettyString(ThmBase.toString v);
-val () = PolyML.addPrettyPrinter prettyThmBase;
+fun prettyFmBase _ _ v = PolyML.PrettyString(FmBase.toString v);
+val () = PolyML.addPrettyPrinter prettyFmBase;
 *)
 
 (*
 val () =
 let 
-  fun prettyThmBase _ _ v = PolyML.PrettyString(ThmBase.toString v);
+  fun prettyFmBase _ _ v = PolyML.PrettyString(FmBase.toString v);
 in 
- PolyML.addPrettyPrinter prettyThmBase
+ PolyML.addPrettyPrinter prettyFmBase
 end;
 *)
 
-PolyML.addPrettyPrinter (fn _ => fn _ => fn v => PolyML.PrettyString(ThmBase.toString v));
+PolyML.addPrettyPrinter (fn _ => fn _ => fn v => PolyML.PrettyString(FmBase.toString v));
 
 (* It should be a functor which bookshelves axioms, or, losely speaking, adds setoid "context"*)
-signature ThmAxms =
+signature Stmt =  (*Axms?*)
 sig
-  include ThmBase
+  include DERIVATION
 
   
 (* good  
@@ -212,7 +212,7 @@ end;
 val fst = (fn (x,_)=>x)
 val snd = (fn (_,y)=>y)
 
-functor Axms (M : ThmBase) : ThmAxms =
+functor Axms (M : DERIVATION) : Stmt =
 struct
   open M
 (*  type Thm = M.Thm * unit *)
@@ -230,7 +230,7 @@ struct
 
 end;
 
-structure ThmAxms = Axms(ThmBase);
+structure Stmt = Axms(FmBase);
 
 
 
@@ -246,7 +246,7 @@ end;
 
 
 
-(*functor MakePP (M : ThmBase) : ThmAxms =*)
+(*functor MakePP (M : FmBase) : Stmt =*)
 
 (* it works
 structure ThmAxms_pp =
@@ -256,7 +256,7 @@ end;
 
 ThmAxms_pp.pp ();
 *)
-
+(*** noneed
 signature ThmAxmsPrf =
 sig
   include ThmAxms
@@ -267,13 +267,14 @@ sig
   val slow_check : Prf -> Thm
 *)
 end;
+**)
 
 (*
 For the deduction theorem I need a proof object.
 *)
 
 
-structure Prf:ThmBase =
+structure Prf:DERIVATION =
 struct
   datatype t = 
     A1 of Fm * Fm
@@ -315,9 +316,9 @@ fun times (f:'a->'b) (g:'x->'y) : ('a * 'x) -> ('b * 'y) = (fn (a,x) => (f(a),g(
 fun delta x = (x,x);
 fun swap ((a,b),(c,d)) = ((a,c),(b,d));
 
-(*functor Product (structure M1 : ThmBase structure M2 : ThmBase) : ThmBase =*)
+(*functor Product (structure M1 : DERIVATION structure M2 : DERIVATION) : DERIVATION =*)
 
-functor Product (structure M1 : ThmBase structure M2 : ThmBase) :> ThmBase =
+functor Product (structure M1 : DERIVATION structure M2 : DERIVATION) :> DERIVATION =
 (*functor Product (structure M1 structure M2 ) =*)
 struct
   type t = M1.t * M2.t
@@ -358,10 +359,10 @@ end;
 
 structure S = struct end;
 
-structure S = ThmBase;
-structure S = ThmAxms;
+structure S = FmBase;
+structure S = Stmt; (*axioms are "Shelve"d*)
 
-structure S = Product(structure M1 = Prf structure M2 = ThmAxms);
+structure S = Product(structure M1 = Prf structure M2 = Stmt);
 
 (** Demonstration: **)
 (*val step1 = (A1 C C);*)
