@@ -70,14 +70,14 @@ val C = Atom "C";
 
 signature ThmBase =
 sig
-  type Thm
+  type t
 
-  val A1 : Fm * Fm -> Thm
-  val A2 : Fm * Fm * Fm -> Thm
-  val MP : Thm * Thm -> Thm
+  val A1 : Fm * Fm -> t
+  val A2 : Fm * Fm * Fm -> t
+  val MP : t * t -> t
 
-  val use_axiom : Fm -> Thm (* adds an axiom regardless whether it's alreaddy added *)  
-  val toString : Thm -> string  (* For debugging purposes *)
+  val use_axiom : Fm -> t (* adds an axiom regardless whether it's alreaddy added *)  
+  val toString : t -> string  (* For debugging purposes *)
   
   (*val make_pp : unit -> unit*)
 end;
@@ -141,7 +141,7 @@ end;
 
 structure ThmBase:>ThmBase =
 struct
-  type Thm = Fm
+  type t = Fm
 
   val A1 = A1_fm
   val A2 = A2_fm
@@ -153,9 +153,9 @@ struct
   ( "["^(String.concatWith "," (List.map Fm2str (Set.toList (!axioms)))) ^"]"^sDerives^(Fm2str f))
   *)
   
-  fun use_axiom (f:Fm) : Thm = f
+  fun use_axiom (f:Fm) : t = f
   
-  fun toString (f:Thm) : string  = (Fm2str f)
+  fun toString (f:t) : string  = (Fm2str f)
 
 (*
 fun make_pp () =
@@ -225,7 +225,7 @@ struct
   val axioms = ref (Set.empty : Fm Set.t);
   val use_axiom = (fn (f:Fm) => (axioms:= Set.insert ((!axioms), f); M.use_axiom f) );
 
-  val toString = (fn (f:Thm) => 
+  val toString = (fn (f:t) => 
   ( "["^(String.concatWith "," (List.map Fm2str (Set.toList (!axioms)))) ^"]"^sDerives^(M.toString f)));
 
 end;
@@ -239,7 +239,12 @@ structure ThmAxms = Axms(ThmBase);
 (*signature
 toString*)
 
-functor MakePP (M : sig type t; val toString: t -> string end) : sig end = struct end 
+functor MakePP (M : sig type t; val toString: t -> string end) : sig val pp:unit->unit end = 
+struct
+  fun pp () = PolyML.addPrettyPrinter (fn _ => fn _ => fn v => PolyML.PrettyString(M.toString v));
+end;
+
+
 
 (*functor MakePP (M : ThmBase) : ThmAxms =*)
 
@@ -281,7 +286,7 @@ fun swap ((a,b),(c,d)) = ((a,c),(b,d));
 
 functor Product (structure M1 : ThmBase structure M2 : ThmBase) : ThmBase =
 struct
-  type Thm = M1.Thm * M2.Thm
+  type t = M1.t * M2.t
 
   val A1 = ((times M1.A1 M2.A1) o delta)
   val A2 = ((times M1.A2 M2.A2) o delta)
@@ -301,7 +306,7 @@ end;
 (*
 structure ThmWithPrf:>ThmWithPrf =
 struct
-  type Thm = Fm * Prf
+  type t = Fm * Prf
 
 (*
   ...
@@ -314,13 +319,16 @@ end;
 (*open ThmBase;*)
 (*open ThmAxms;*)
 
-structure S = ThmAxms;
+
 structure S = struct end;
 
 structure S = ThmBase;
+structure S = ThmAxms;
 
 (** Demonstration: **)
 (*val step1 = (A1 C C);*)
+
+structure RRR = MakePP(S); RRR.pp ();
 
 val step1 = S.use_axiom (A1_fm (C,C));
 val step2 = (S.A2 (C,(C-->C),C));
