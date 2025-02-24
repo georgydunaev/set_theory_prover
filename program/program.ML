@@ -84,16 +84,9 @@ fun Fm2str (f:Fm) : string =
 
 (*the correctly written*)
 (** IMPORTANT: The criterium that the signature "DERIVATION" has not too much fields is that 
-the (opaque) structure "Prf" with datatype of proofs "t" satisfies it. But the signature may not have enough of them! Maybe functor may check it? **)
+the (opaque) structure "Prf" with datatype of proofs "t" satisfies it. But the signature may not have enough of them! This problem is solved later with metaprogramming aand functors. **)
 signature DERIVATION =
 sig
-(*  datatype t = 
-    A1 of Fm * Fm
-  | A2 of Fm * Fm * Fm
-  | MP of t * t
-  | use_axiom of Fm
-
-  type t = w*)
 (** original, works:**)
   eqtype t
 
@@ -102,14 +95,16 @@ sig
   val MP : t * t -> t
 
   val use_axiom : Fm -> t (* adds an axiom regardless whether it's alreaddy added *)  
-(**)
+
   val toString : t -> string  (* For debugging purposes *)
   
   (*val make_pp : unit -> unit*)
 end;
 
-signature DERIVATION2 =
-sig
+
+
+structure Tempo =
+struct
   datatype t = 
     A1 of Fm * Fm
   | A2 of Fm * Fm * Fm
@@ -118,19 +113,15 @@ sig
 end;
 
 
-(*
-signature FIC =
+signature DERIVATION2 =
 sig
+  datatype t = datatype Tempo.t
+end
 
-include DERIVATION;
-include DERIVATION2;
 
 
-end;
-*)
 functor FUNK1(I : DERIVATION2) : DERIVATION =
 struct
-(*  type t = I.t*)
   open I
   fun toString p = (case p of
     A1 (f1,f2) => "A1("^(Fm2str f1)^","^(Fm2str f2)^")"
@@ -197,18 +188,22 @@ end;*)
 	print_endl "hwwwwwi START";
 	
 	
-(
-
-(*functor FUNK2(I : DERIVATION2) : DERIVATION2 where type t = I.t =
+(**** The file "funk.ML" contains just the following:
+"
+functor FUNK2(I : DERIVATION2) : DERIVATION2 where type t = I.t =
 struct
   structure S: DERIVATION where type t = I.t = FUNK1(I)
 
   open S
-end;*)
+end;
+"
+****)
 
+
+(** Futile attempt of compiling the file: **)
+(
 (PolyML.use "/home/user/000/GITHUB/set_theory_prover/program/funk.ML");
 ()
-
 ) handle
   e => print ("I caught an exception: " ^(PolyML.makestring e) ^"\n")
 ;	
@@ -272,29 +267,7 @@ Provide an output stream for output from the compiler. It is also used for print
 **)
 
 
-(*
-(** idea: extend (ficticious) signature to require existence of a function from D.t to D2.t *)
-(*, for_datatype : DERIVATION2)*)(*where type t = I.t *)
-functor IntN(I : DERIVATION) : DERIVATION2 =
-struct
-(*open I*)
-(*include DERIVATION2*)
 
-(*
-  type t = I.t;
-  val A1 = I.A1;
-  val A2 = I.A2;
-  val MP = I.MP;
-  
-  val use_axiom = I.use_axiom;
-*)
-(*  datatype t = 
-    A1 of Fm * Fm
-  | A2 of Fm * Fm * Fm
-  | MP of t * t
-  | use_axiom of Fm*)
-end;
-*)
 
 (**
 A proof object (i.e. an object of typee Prf.t) is also needed for the proof transformation used by deduction theorem.
