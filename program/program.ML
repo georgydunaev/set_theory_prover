@@ -68,7 +68,7 @@ val C = Atom "C";
 (A --> B);
 
 
-signature ThmWithoutPrf =
+signature ThmBase =
 sig
   type Thm
 
@@ -76,14 +76,10 @@ sig
   val A2 : Fm * Fm * Fm -> Thm
   val MP : Thm * Thm -> Thm
 
-(* good  
-  val axioms : (Fm list) ref (* Reference to the list of used axioms *)
-*)
-
-  val axioms : (Fm Set.t) ref (* Reference to the list of used axioms *)
-  val use_axiom : Fm -> Thm (* adds an axiom regardless whether it's alreaddy added *)
-
+  val use_axiom : Fm -> Thm (* adds an axiom regardless whether it's alreaddy added *)  
   val toString : Thm -> string  (* For debugging purposes *)
+  
+  (*val make_pp : unit -> unit*)
 end;
 
 fun paren s = "("^s^")"
@@ -128,16 +124,22 @@ fun MP_fm ((FA1:Fm),(FAtoB:Fm)) : Fm =
 ;
 
 (*
-fun ThmWithoutPrf_toString (f:Fm) = (
+fun ThmBase_toString (f:Fm) = (
 "["^(List.map Fm2str ) ^"]"
 ^sDerives^(Fm2str f)
 );
 *)
 
+(** cannot be used.
+fun make_pp toStr =
+let 
+  fun prettyStruct _ _ v = PolyML.PrettyString(toStr v);
+in 
+ PolyML.addPrettyPrinter prettyStruct
+end;
+**)
 
-
-
-structure ThmWithoutPrf:>ThmWithoutPrf =
+structure ThmBase:>ThmBase =
 struct
   type Thm = Fm
 
@@ -145,34 +147,114 @@ struct
   val A2 = A2_fm
   val MP = MP_fm
   
-(* GOOD 
-  val axioms = ref [];
-  val use_axiom = (fn (f:Fm) => (axioms:= f::(!axioms); f) )
-*)
-
-
-  val axioms = ref (Set.empty : Fm Set.t);
-  val use_axiom = (fn (f:Fm) => (axioms:= Set.insert ((!axioms), f); f) )
-
-  (*val toString = ThmWithoutPrf_toString (*Fm2str*)*)
+  (*val toString = ThmBase_toString (*Fm2str*)*)
+  (*
   fun toString (f:Fm) = 
   ( "["^(String.concatWith "," (List.map Fm2str (Set.toList (!axioms)))) ^"]"^sDerives^(Fm2str f))
+  *)
+  
+  fun use_axiom (f:Fm) : Thm = f
+  
+  fun toString (f:Thm) : string  = (Fm2str f)
+
+(*
+fun make_pp () =
+let 
+  fun prettyStruct _ _ v = PolyML.PrettyString(toString v);
+in 
+ PolyML.addPrettyPrinter prettyStruct
+end;
+*)
+
 end
 ;
+
+(*val () = make_pp ThmBase.toString;*)
+(*ThmBase.make_pp ();*)
 
 (**
 PolyML.PrettyString: string -> PolyML.pretty
 PolyML.addPrettyPrinter: (int -> 'a -> 'b -> PolyML.pretty) -> unit
 **)
 
-fun prettyThmWithoutPrf _ _ v = PolyML.PrettyString(ThmWithoutPrf.toString v);
-val () = PolyML.addPrettyPrinter prettyThmWithoutPrf;
+(* good
+fun prettyThmBase _ _ v = PolyML.PrettyString(ThmBase.toString v);
+val () = PolyML.addPrettyPrinter prettyThmBase;
+*)
 
+(*
+val () =
+let 
+  fun prettyThmBase _ _ v = PolyML.PrettyString(ThmBase.toString v);
+in 
+ PolyML.addPrettyPrinter prettyThmBase
+end;
+*)
 
+PolyML.addPrettyPrinter (fn _ => fn _ => fn v => PolyML.PrettyString(ThmBase.toString v));
 
-signature ThmWithPrf =
+(* It should be a functor which bookshelves axioms, or, losely speaking, adds setoid "context"*)
+signature ThmAxms =
 sig
-  include ThmWithoutPrf
+  include ThmBase
+
+  
+(* good  
+  val axioms : (Fm list) ref (* Reference to the list of used axioms *)
+*)
+
+  val axioms : (Fm Set.t) ref (* Reference to the list of used axioms *)
+  
+end;
+
+
+(** common functions **)
+val fst = (fn (x,_)=>x)
+val snd = (fn (_,y)=>y)
+
+functor Axms (M : ThmBase) : ThmAxms =
+struct
+  open M
+(*  type Thm = M.Thm * unit *)
+
+(* GOOD 
+  val axioms = ref [];
+  val use_axiom = (fn (f:Fm) => (axioms:= f::(!axioms); f) )
+*)
+
+  val axioms = ref (Set.empty : Fm Set.t);
+  val use_axiom = (fn (f:Fm) => (axioms:= Set.insert ((!axioms), f); M.use_axiom f) );
+
+  val toString = (fn (f:Thm) => 
+  ( "["^(String.concatWith "," (List.map Fm2str (Set.toList (!axioms)))) ^"]"^sDerives^(M.toString f)));
+
+end;
+
+structure ThmAxms = Axms(ThmBase);
+
+
+
+(** Idea: to do a structure that creates a pretty printer function for every structure with contains at least field toString **)
+
+(*signature
+toString*)
+
+functor MakePP (M : sig type t; val toString: t -> string end) : sig end = struct end 
+
+(*functor MakePP (M : ThmBase) : ThmAxms =*)
+
+(* it works
+structure ThmAxms_pp =
+struct
+  fun pp () = PolyML.addPrettyPrinter (fn _ => fn _ => fn v => PolyML.PrettyString(ThmAxms.toString v));
+end;
+
+ThmAxms_pp.pp ();
+*)
+
+signature ThmAxmsPrf =
+sig
+  include ThmAxms
 (*
   val prf : Thm -> Prf
   val derive : Prf -> Stmt
@@ -197,7 +279,7 @@ fun delta x = (x,x);
 fun swap ((a,b),(c,d)) = ((a,c),(b,d));
 
 
-functor Product (structure M1 : ThmWithoutPrf structure M2 : ThmWithoutPrf) : ThmWithoutPrf =
+functor Product (structure M1 : ThmBase structure M2 : ThmBase) : ThmBase =
 struct
   type Thm = M1.Thm * M2.Thm
 
@@ -205,11 +287,14 @@ struct
   val A2 = ((times M1.A2 M2.A2) o delta)
   val MP =  (times M1.MP M2.MP) o swap
   
-  val axioms = ref (Set.empty : Fm Set.t);
+  val axioms = ref (Set.empty : Fm Set.t); (*= M1.axioms = M2.axioms , it's the same in both structures, since it doesn't depend on Thm *)
+  
 (*  val use_axiom = (fn (f:Fm) => (axioms:= Set.insert ((!axioms), f); f) ) *)
   val use_axiom = ((times M1.use_axiom M2.use_axiom ) o delta)
   
   val toString = ( (op ^) o (times M1.toString M2.toString) )
+  
+  (*val make_pp = M1.make_pp*)
 end;
 
 
@@ -226,24 +311,30 @@ end;
 *)
 
 
+(*open ThmBase;*)
+(*open ThmAxms;*)
 
-open ThmWithoutPrf;
+structure S = ThmAxms;
+structure S = struct end;
+
+structure S = ThmBase;
 
 (** Demonstration: **)
 (*val step1 = (A1 C C);*)
-val step1 = use_axiom (A1_fm (C,C));
-val step2 = (A2 (C,(C-->C),C));
-val step3 = (A1 (C,(C-->C)));
-val step4 = (MP (step3,step2));
-val step5 = (MP (step1,step4));
+
+val step1 = S.use_axiom (A1_fm (C,C));
+val step2 = (S.A2 (C,(C-->C),C));
+val step3 = (S.A1 (C,(C-->C)));
+val step4 = (S.MP (step3,step2));
+val step5 = (S.MP (step1,step4));
 
 fun CtoC (C:Fm) = (
 let
-  val step1 = (A1 (C,C));
-  val step2 = (A2 (C,(C-->C),C));
-  val step3 = (A1 (C,(C-->C)));
-  val step4 = (MP (step3,step2));
-  val step5 = (MP (step1,step4));
+  val step1 = (S.A1 (C,C));
+  val step2 = (S.A2 (C,(C-->C),C));
+  val step3 = (S.A1 (C,(C-->C)));
+  val step4 = (S.MP (step3,step2));
+  val step5 = (S.MP (step1,step4));
 in 
   step5
 end
@@ -464,7 +555,7 @@ fun main() = (
 );
 
 (*
-signature ThmWithoutPrf =
+signature ThmBase =
 sig
   type Thm
   val stmt : Thm -> Stmt
@@ -508,7 +599,7 @@ end;
 
 signature ThmWithPrf =
 sig
-  include ThmWithoutPrf
+  include ThmBase
   val prf : Thm -> Prf
   val derive : Prf -> Stmt
   val check : Prf -> Thm
@@ -518,7 +609,7 @@ end;
 
 signature THMS =
 sig
-  structure ThmWithoutPrf:ThmWithoutPrf
+  structure ThmBase:ThmBase
   structure ThmWithPrf:ThmWithPrf
 end
   (*
