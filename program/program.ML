@@ -87,33 +87,38 @@ infix -->
 val op --> = CImpl
 
 
-
-
-
-
-
 (*the correctly written*)
 (** IMPORTANT: The criterium that the signature "DERIVATION" has not too much fields is that 
 the (opaque) structure "Prf" with datatype of proofs "t" satisfies it. But the signature may not have enough of them! This problem is solved later with metaprogramming aand functors. **)
-signature DERIVATION =
+signature DERIVATION = (*PRF_OPAQUE*)
 sig
-(** original, works:**)
   eqtype t
 
   val A1 : Fm * Fm -> t
   val A2 : Fm * Fm * Fm -> t
   val MP : t * t -> t
+  val use_axiom : Fm -> t
 
-  val use_axiom : Fm -> t (* adds an axiom regardless whether it's alreaddy added *)  
+(** ONLY CONSTRUCTORS OF THE TYPE t!
+  NO: val toString : t -> string  (* For debugging purposes: it prints everything *)
+  
+  NO: (*val make_pp : unit -> unit*)
+**)
+end;
 
-  val toString : t -> string  (* For debugging purposes *)
+signature PRINTABLE_DERIVATION =
+sig
+  include DERIVATION
+  val toString : t -> string  (* For debugging purposes: it prints everything *)
   
   (*val make_pp : unit -> unit*)
 end;
 
 
-(** this structure with no elements except datypes is used to avoid namespace errors **)
-structure PrfType =
+(** this _structure_ with no elements except datypes is used to avoid namespace errors **)
+(** It is important _NOT TO WRITE ANY SIGNATURE HERE_
+(neither with ":" nor with ":>"), because its type will be used explicitlty for the pattern matching in general, and for printing or for the deduction theorem in particular. **)
+structure PrfDataType (** DON'T WRITE ": DERIVATION" ! **) = 
 struct
   datatype t = 
     A1 of Fm * Fm
@@ -123,17 +128,43 @@ struct
 end;
 
 
-(** and this is similar signature **)
-signature DERIVATION2 =
+(** and this is similar _signature_ **)
+signature TRANSPARENT_PRF = 
 sig
-  datatype t = datatype PrfType.t
-end
+  datatype t = datatype PrfDataType.t
+end;
 
+(**
+The following code TESTS that PrfDataType.t has a constructors for each field of DERIVATION...
+But it can done esier via using a signature
+**)
 
+structure PrfOpaqueType : DERIVATION = PrfDataType;
 
-functor FUNK1(I : DERIVATION2) : DERIVATION =
+(*   
+structure Test001 =
 struct
-  open I
+  structure PrfDataType_has_not_less_amount_of_constructors_than_amount_of_fields_in_DERIVATION 
+   : DERIVATION = PrfDataType;
+end;
+*)
+
+(*so no need anymore!
+functor FUNK1(I : TRANSPARENT_PRF) : DERIVATION =
+struct
+  open I  
+  (*fun toString p = (case p of
+    A1 (f1,f2) => "A1("^(Fm_toString f1)^","^(Fm_toString f2)^")"
+  | A2 (f1,f2,f3) => "A2("^(Fm_toString f1)^","^(Fm_toString f2)^","^(Fm_toString f3)^")"
+  | MP (p1,p2) => "MP("^(toString p1)^","^(toString p2)^")"
+  | use_axiom f => "AX("^(Fm_toString f)^")"
+  );*) 
+end;
+*)
+
+functor FUNK1(I : TRANSPARENT_PRF) : PRINTABLE_DERIVATION =
+struct
+  open I  
   fun toString p = (case p of
     A1 (f1,f2) => "A1("^(Fm_toString f1)^","^(Fm_toString f2)^")"
   | A2 (f1,f2,f3) => "A2("^(Fm_toString f1)^","^(Fm_toString f2)^","^(Fm_toString f3)^")"
@@ -142,11 +173,22 @@ struct
   ); 
 end;
 
+(*
+functor FUNK2(I : TRANSPARENT_PRF) : TRANSPARENT_PRF where type t = I.t =
+struct
+  structure S: DERIVATION where type t = I.t = FUNK1(I);
+  open S;
+end;
+*)
+
+
+
+
 (** Q: How to check that the signature has enough fields?
     A: It is possible to do it by running this intentionally erroneous code:
 
 ""
-functor FUNK2(I : DERIVATION2) : DERIVATION2 where type t = I.t =
+functor FUNK2(I : TRANSPARENT_PRF) : TRANSPARENT_PRF where type t = I.t =
 struct
   structure S: DERIVATION where type t = I.t = FUNK1(I)
 
@@ -163,7 +205,7 @@ Potentially, it can be done via Exceptions! Only if meta-compiled
 (
 
 (***************
-functor FUNK2(I : DERIVATION2) : DERIVATION2 where type t = I.t =
+functor FUNK2(I : TRANSPARENT_PRF) : TRANSPARENT_PRF where type t = I.t =
 struct
   structure S: DERIVATION where type t = I.t = FUNK1(I)
 
@@ -197,7 +239,7 @@ end;
 	
 (**** The file "funk.ML" contains just the following:
 "
-functor FUNK2(I : DERIVATION2) : DERIVATION2 where type t = I.t =
+functor FUNK2(I : TRANSPARENT_PRF) : TRANSPARENT_PRF where type t = I.t =
 struct
   structure S: DERIVATION where type t = I.t = FUNK1(I)
 
@@ -244,7 +286,7 @@ val search_string = "Not present";
 
 
 if file_contains_string filename search_string then
-    (print ("BAD: Found the string \"Not present\" in the file \"myoutstream.txt\"\n"); raise (excErr "Not enough fields in the signature DERIVATION! Cf. signature Prf.")) (** bad outcome **)
+    (print ("BAD: Found the string \"Not present\" in the file \"myoutstream.txt\"\n"); raise (excErr "Not enough fields in the signature DERIVATION! Cf. signature PrfDataType.")) (** bad outcome **)
 else
     print ("GOOD: It seems to be enough fields in the signature DERIVATION.\n"); (** good outcome **)
 
@@ -260,8 +302,8 @@ A proof object (i.e. an object of typee Prf.t) is also needed for the proof tran
 (* (* it is replaced with one line *)
 structure Prf : DERIVATION = (** both ":" and ":>" are okay **)
 struct
-  (*datatype t = datatype PrfType.t*)
-  open PrfType
+  (*datatype t = datatype PrfDataType.t*)
+  open PrfDataType
   
   fun toString p = (case p of
     A1 (f1,f2) => "A1("^(Fm_toString f1)^","^(Fm_toString f2)^")"
@@ -272,7 +314,7 @@ struct
 end;
 *)
 
-structure Prf = FUNK1(PrfType);
+structure Prf = FUNK1(PrfDataType);
 
 
 
@@ -322,7 +364,7 @@ end;
 **)
 
 (** Structure for basic calculus without shelving axioms, without proof object etc **)
-structure FmDer:>DERIVATION =
+structure FmDer:>PRINTABLE_DERIVATION =
 struct
   type t = Fm
 
@@ -379,7 +421,7 @@ type Stmt = Ctx * Fm;
 
 (*signature DERCTX =
 sig
-  include DERIVATION
+  include PRINTABLE_DERIVATION
 end*)
 
 (*
@@ -398,7 +440,7 @@ structure DerCtx = make_Ctx(FmDer);
 (** It should be a functor which bookshelves axioms, as a set. **)
 signature SHELF =
 sig
-  include DERIVATION
+  include PRINTABLE_DERIVATION
   val axioms : (Fm Set.t) ref (* Reference to the list of used axioms *)
 end;
 
@@ -407,7 +449,7 @@ end;
 val fst = (fn (x,_)=>x)
 val snd = (fn (_,y)=>y)
 
-functor make_SHELF (M : DERIVATION) : SHELF =
+functor make_SHELF (M : PRINTABLE_DERIVATION) : SHELF =
 struct
   open M
 (*  type Thm = M.Thm * unit *)
@@ -471,9 +513,9 @@ fun times (f:'a->'b) (g:'x->'y) : ('a * 'x) -> ('b * 'y) = (fn (a,x) => (f(a),g(
 fun delta x = (x,x);
 fun swap ((a,b),(c,d)) = ((a,c),(b,d));
 
-(*functor Product (structure M1 : DERIVATION structure M2 : DERIVATION) : DERIVATION =*)
+(*functor Product (structure M1 : PRINTABLE_DERIVATION structure M2 : PRINTABLE_DERIVATION) : PRINTABLE_DERIVATION =*)
 
-functor Product (structure M1 : DERIVATION structure M2 : DERIVATION) :> DERIVATION =
+functor Product (structure M1 : PRINTABLE_DERIVATION structure M2 : PRINTABLE_DERIVATION) :> PRINTABLE_DERIVATION =
 (*functor Product (structure M1 structure M2 ) =*)
 struct
   type t = M1.t * M2.t
