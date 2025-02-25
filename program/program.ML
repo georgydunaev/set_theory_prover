@@ -45,10 +45,20 @@ end;
 
 Set.empty;
 
+
+fun paren s = "("^s^")"
+(*fun parenf s flag = if flag then paren s else s*)
+val sImpl = "\226\134\146 " (*→*)
+val sDerives = "\226\138\162 "
+
+
 (* Just a simple implicational part of propositional formulas.
 I'm trying to make contexts derivable. And then add them in a "complexity-free" way. 
 Also it is for development of theories mechanism.
 *)
+
+structure Fm =
+struct
 datatype Fm =
   CAtom of string
 | CImpl of (Fm * Fm)
@@ -59,27 +69,27 @@ fun Impl f1 f2 = CImpl (f1, f2);
 
 fun   Fm_eq (f1:Fm  ) (f2:Fm  ) : bool = (f1 = f2)
 
-infix -->
-val op --> = CImpl
 
 val A = Atom "A";
 val B = Atom "B";
 val C = Atom "C";
 
-
-
-
-
-fun paren s = "("^s^")"
-(*fun parenf s flag = if flag then paren s else s*)
-val sImpl = "\226\134\146 " (*→*)
-val sDerives = "\226\138\162 "
-
-fun Fm2str (f:Fm) : string =
+fun Fm_toString (f:Fm) : string =
   case f of
     CAtom s => s
-  | CImpl (f1, f2) => paren ((Fm2str f1)^sImpl^(Fm2str f2))
+  | CImpl (f1, f2) => paren ((Fm_toString f1)^sImpl^(Fm_toString f2))
 ;
+
+end;
+
+open Fm
+infix -->
+val op --> = CImpl
+
+
+
+
+
 
 
 (*the correctly written*)
@@ -103,7 +113,7 @@ end;
 
 
 (** this structure with no elements except datypes is used to avoid namespace errors **)
-structure PrfBase =
+structure PrfType =
 struct
   datatype t = 
     A1 of Fm * Fm
@@ -116,7 +126,7 @@ end;
 (** and this is similar signature **)
 signature DERIVATION2 =
 sig
-  datatype t = datatype PrfBase.t
+  datatype t = datatype PrfType.t
 end
 
 
@@ -125,10 +135,10 @@ functor FUNK1(I : DERIVATION2) : DERIVATION =
 struct
   open I
   fun toString p = (case p of
-    A1 (f1,f2) => "A1("^(Fm2str f1)^","^(Fm2str f2)^")"
-  | A2 (f1,f2,f3) => "A2("^(Fm2str f1)^","^(Fm2str f2)^","^(Fm2str f3)^")"
+    A1 (f1,f2) => "A1("^(Fm_toString f1)^","^(Fm_toString f2)^")"
+  | A2 (f1,f2,f3) => "A2("^(Fm_toString f1)^","^(Fm_toString f2)^","^(Fm_toString f3)^")"
   | MP (p1,p2) => "MP("^(toString p1)^","^(toString p2)^")"
-  | use_axiom f => "AX("^(Fm2str f)^")"
+  | use_axiom f => "AX("^(Fm_toString f)^")"
   ); 
 end;
 
@@ -247,23 +257,26 @@ else
 (**
 A proof object (i.e. an object of typee Prf.t) is also needed for the proof transformation used by deduction theorem.
 **)
+(* (* it is replaced with one line *)
 structure Prf : DERIVATION = (** both ":" and ":>" are okay **)
 struct
-  (*datatype t = datatype PrfBase.t*)
-  open PrfBase
+  (*datatype t = datatype PrfType.t*)
+  open PrfType
   
   fun toString p = (case p of
-    A1 (f1,f2) => "A1("^(Fm2str f1)^","^(Fm2str f2)^")"
-  | A2 (f1,f2,f3) => "A2("^(Fm2str f1)^","^(Fm2str f2)^","^(Fm2str f3)^")"
+    A1 (f1,f2) => "A1("^(Fm_toString f1)^","^(Fm_toString f2)^")"
+  | A2 (f1,f2,f3) => "A2("^(Fm_toString f1)^","^(Fm_toString f2)^","^(Fm_toString f3)^")"
   | MP (p1,p2) => "MP("^(toString p1)^","^(toString p2)^")"
-  | use_axiom f => "AX("^(Fm2str f)^")"
+  | use_axiom f => "AX("^(Fm_toString f)^")"
   );
 end;
+*)
+
+structure Prf = FUNK1(PrfType);
 
 
 
-
-fun Fm_show (f:Fm) = print_endl (Fm2str f)
+fun Fm_show (f:Fm) = print_endl (Fm_toString f)
 ;
 
 fun A1_fm ((A:Fm),(B:Fm)) : Fm = (
@@ -287,15 +300,15 @@ fun MP_fm ((FA1:Fm),(FAtoB:Fm)) : Fm =
           print "FA2 := ";
           Fm_show FA2;
           ERROR ("MP: antecedental formula FA1 is different from FA2.")
-          (*ERROR ("MP: antecedental formula "^Fm2str(FA1)^" is different from "^Fm2str(FA2)^".")*)
+          (*ERROR ("MP: antecedental formula "^Fm_toString(FA1)^" is different from "^Fm_toString(FA2)^".")*)
         )
   | _ => ERROR "MP: not even an implication."
 ;
 
 (*
-fun FmBase_toString (f:Fm) = (
-"["^(List.map Fm2str ) ^"]"
-^sDerives^(Fm2str f)
+fun FmDer_toString (f:Fm) = (
+"["^(List.map Fm_toString ) ^"]"
+^sDerives^(Fm_toString f)
 );
 *)
 
@@ -309,7 +322,7 @@ end;
 **)
 
 (** Structure for basic calculus without shelving axioms, without proof object etc **)
-structure FmBase:>DERIVATION =
+structure FmDer:>DERIVATION =
 struct
   type t = Fm
 
@@ -317,15 +330,10 @@ struct
   val A2 = A2_fm
   val MP = MP_fm
   
-  (*val toString = FmBase_toString (*Fm2str*)*)
-  (*
-  fun toString (f:Fm) = 
-  ( "["^(String.concatWith "," (List.map Fm2str (Set.toList (!axioms)))) ^"]"^sDerives^(Fm2str f))
-  *)
-  
+
   fun use_axiom (f:Fm) : t = f
   
-  fun toString (f:t) : string  = (Fm2str f)
+  fun toString (f:t) : string  = (Fm_toString f)
 
 (*
 fun make_pp () =
@@ -339,8 +347,8 @@ end;
 end
 ;
 
-(*val () = make_pp FmBase.toString;*)
-(*FmBase.make_pp ();*)
+(*val () = make_pp FmDer.toString;*)
+(*FmDer.make_pp ();*)
 
 (**
 PolyML.PrettyString: string -> PolyML.pretty
@@ -348,33 +356,50 @@ PolyML.addPrettyPrinter: (int -> 'a -> 'b -> PolyML.pretty) -> unit
 **)
 
 (* good
-fun prettyFmBase _ _ v = PolyML.PrettyString(FmBase.toString v);
-val () = PolyML.addPrettyPrinter prettyFmBase;
+fun prettyFmDer _ _ v = PolyML.PrettyString(FmDer.toString v);
+val () = PolyML.addPrettyPrinter prettyFmDer;
 *)
 
 (*
 val () =
 let 
-  fun prettyFmBase _ _ v = PolyML.PrettyString(FmBase.toString v);
+  fun prettyFmDer _ _ v = PolyML.PrettyString(FmDer.toString v);
 in 
- PolyML.addPrettyPrinter prettyFmBase
+ PolyML.addPrettyPrinter prettyFmDer
 end;
 *)
 
-PolyML.addPrettyPrinter (fn _ => fn _ => fn v => PolyML.PrettyString(FmBase.toString v));
+PolyML.addPrettyPrinter (fn _ => fn _ => fn v => PolyML.PrettyString(FmDer.toString v));
 
-(* It should be a functor which bookshelves axioms, or, losely speaking, adds setoid "context"*)
-signature Shelf =  (*Axms?*)
+
+
+(****** CONTEXT *******)
+type Ctx = Fm list;
+type Stmt = Ctx * Fm;
+
+(*signature DERCTX =
 sig
   include DERIVATION
+end*)
 
+(*
+structure DerCtx =
+struct
   
-(* good  
-  val axioms : (Fm list) ref (* Reference to the list of used axioms *)
+  type t = Stmt
+end;
+
+
+structure DerCtx = make_Ctx(FmDer);
 *)
+(******** Shelf ***********)
 
+
+(** It should be a functor which bookshelves axioms, as a set. **)
+signature SHELF =
+sig
+  include DERIVATION
   val axioms : (Fm Set.t) ref (* Reference to the list of used axioms *)
-  
 end;
 
 
@@ -382,7 +407,7 @@ end;
 val fst = (fn (x,_)=>x)
 val snd = (fn (_,y)=>y)
 
-functor Axms (M : DERIVATION) : Shelf =
+functor make_SHELF (M : DERIVATION) : SHELF =
 struct
   open M
 (*  type Thm = M.Thm * unit *)
@@ -396,11 +421,13 @@ struct
   val use_axiom = (fn (f:Fm) => (axioms:= Set.insert ((!axioms), f); M.use_axiom f) );
 
   val toString = (fn (f:t) => 
-  ( "{"^(String.concatWith "," (List.map Fm2str (Set.toList (!axioms)))) ^"}"^sDerives^(M.toString f)));
+  ( "{"^(String.concatWith "," (List.map Fm_toString (Set.toList (!axioms)))) ^"}"^sDerives^(M.toString f)));
 
 end;
 
-structure Shelf = Axms(FmBase);
+structure Shelf = make_SHELF(FmDer);
+
+
 
 
 
@@ -409,14 +436,14 @@ structure Shelf = Axms(FmBase);
 (*signature
 toString*)
 
-functor MakePP (M : sig type t; val toString: t -> string end) : sig val pp:unit->unit end = 
+functor make_PP (M : sig type t; val toString: t -> string end) : sig val pp:unit->unit end = 
 struct
   fun pp () = PolyML.addPrettyPrinter (fn _ => fn _ => fn v => PolyML.PrettyString(M.toString v));
 end;
 
 
 
-(*functor MakePP (M : FmBase) : Shelf =*)
+(*functor make_PP (M : FmDer) : SHELF =*)
 
 (* it works
 structure ThmAxms_pp =
@@ -487,15 +514,17 @@ end;
 
 structure Thm = struct end;
 
-structure Thm = FmBase;
+structure Thm = FmDer;
 structure Thm = Shelf; (*axioms are "Shelve"d*)
+
+structure NewShelf = Product(structure M1 = Prf structure M2 = Shelf);
 
 structure Thm = Product(structure M1 = Prf structure M2 = Shelf);
 
 (** Demonstration: **)
 (*val step1 = (A1 C C);*)
 
-structure RRR = MakePP(Thm); RRR.pp ();
+structure RRR = make_PP(Thm); RRR.pp ();
 
 (*val step1 = Thm.use_axiom (A1_fm (C,C));*)
 val step1 = (Thm.A1 (C,C));
