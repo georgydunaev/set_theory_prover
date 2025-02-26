@@ -133,6 +133,7 @@ end;
 val A = Fm.Atom "A";
 val B = Fm.Atom "B";
 val C = Fm.Atom "C";
+val D = Fm.Atom "D";
 
 Fm.A2(A,B,C);
 structure Tmp = make_PP(Fm);
@@ -149,6 +150,7 @@ sig
   val A2 : Fm.t * Fm.t * Fm.t -> t
   val MP : t * t -> t
   val use_axiom : Fm.t -> t
+(*  val assume : Fm.t -> t*)
 (** this signature must contain only types of constructors of the type PrfDataType: no more, no less **)
 end;
 
@@ -165,6 +167,7 @@ struct
   | A2 of Fm * Fm * Fm
   | MP of t * t
   | use_axiom of Fm
+(*  | assume of Fm *)
   end
 end;
 
@@ -294,6 +297,10 @@ in
 end;
 **)
 
+(****** CONTEXT *******)
+type Ctx = Fm.t list;
+type Stmt = Ctx * Fm.t;
+
 (** Structure for basic calculus without shelving axioms, without proof object etc **)
 structure DerFm:PRINTABLE_DERIVATION =
 struct
@@ -346,9 +353,7 @@ PolyML.addPrettyPrinter (fn _ => fn _ => fn v => PolyML.PrettyString(DerFm.toStr
 
 
 
-(****** CONTEXT *******)
-type Ctx = Fm.t list;
-type Stmt = Ctx * Fm.t;
+
 
 (*signature DERCTX =
 sig
@@ -524,7 +529,7 @@ structure Thm = Product(structure M1 = Prf structure M2 = Shelf);
 
 structure RRR = make_PP(Thm); RRR.pp ();
 
-
+(* Thm_
 fun CtoC (C:Fm.t) = (
 let
   val step1 = (Thm.A1 (C,C));
@@ -535,7 +540,7 @@ let
 in 
   step5
 end);
-
+*)
 
 local 
   (*val C = Fm.C*)
@@ -564,16 +569,32 @@ fun transform (p:X.t) : Y.t =
 end;
 
 structure checker = make_transform(structure X = PrfDataType structure Y = DerFm);
+structure checker2 = make_transform(structure X = PrfDataType structure Y = Thm);
+structure checker3 = make_transform(structure X = PrfDataType structure Y = Shelf);
 
 print_endl "\n=================================\n";
-local 
+(*local *)
   open PrfDataType
-in
+(* in *)
+fun CtoC (C:Fm.t) :PrfDataType.t = (
+let
+  val step1 = (A1 (C,C));
+  val step2 = (A2 (C,(C-->C),C));
+  val step3 = (A1 (C,(C-->C)));
+  val step4 = (MP (step3,step2));
+  val step5 = (MP (step1,step4));
+in 
+  step5
+end);
+
+
+val _ = print_endl "\nOK1!\n";
   val step1 = use_axiom (Fm.A1 (C,C));
   val step2 = (A2 (C,(C-->C),C));
   val step3 = (A1 (C,(C-->C)));
   val step4 = (MP (step3,step2));
   val step5 = (MP (step1,step4));
+val _ = print_endl "\nOK2!\n";
 (*
 fun Prf_to_Fm (p:PrfDataType.t) : DerFm.t = (* todo: generalise *)
   case p of
@@ -583,28 +604,53 @@ fun Prf_to_Fm (p:PrfDataType.t) : DerFm.t = (* todo: generalise *)
   | use_axiom f => DerFm.use_axiom f
 ;*)
 (*DerFm:PRINTABLE_DERIVATION*)
-val f:Fm.t = checker.transform step5;
+val f_thm = checker2.transform step5;
 
-(** TODO
-fun helper (p:PrfDataType.t) = 
+
+(** TODO **)
+fun helper (ax:Fm.t) (p:PrfDataType.t) : PrfDataType.t = 
   let
-    val AAA =
-    val BBB =
+    val AAA = (checker.transform p)
+    val BBB = ax
   in
-    MP (A1 (AAA,BBB), p)
+    MP (p, A1 (AAA,BBB))
   end;
-**)
+val Q= PrfDataType.A1 (A,B);
+val Q_thm = checker.transform Q;
+val test0 = helper D (PrfDataType.A1 (A,B));
+val test0_thm = checker2.transform test0;
+val _ = print_endl "\nOK3!\n";
 
-fun ded (f:Fm.t) (p:PrfDataType.t) : PrfDataType.t =
+fun MP_dep (dp1,dp2) : PrfDataType.t = 
+  let
+    (** dp1 proves  (phi--> psi) **)    
+    (** dp2 proves  (phi--> (psi-->chi)) **)
+    val dp2_fm = checker.transform dp2;
+    val (Fm.CImpl (phi, Fm.CImpl (psi, chi))) = dp2_fm;
+    (*val phi =
+    val psi = 
+    val chi =*)    
+    val st3 = MP (dp2, A2 (phi,psi,chi))  (** proves ((psi-->phi) --> (psi-->chi)) **)
+    val st4 = MP (dp1, st3)               (** proves (psi-->chi) **)
+  in
+    st4
+  end;
+val _ = print_endl "\nOK4!\n";
+val test1 = MP_dep (CtoC B, PrfDataType.A1 (B,B));
+val test1_fm = checker.transform test1;
+val _ = print_endl "\nOK5!\n";
+
+fun ded (ax:Fm.t) (p:PrfDataType.t) : PrfDataType.t =
   case p of
-    A1 (f1,f2) => A1 (f1,f2)
-  | A2 (f1,f2,f3) => A2 (f1,f2,f3)
-  | MP (p1,p2) => MP (p1,p2)
-  | use_axiom f => use_axiom f
+    A1 (f1,f2) => helper ax (A1 (f1,f2))
+  | A2 (f1,f2,f3) => helper ax (A2 (f1,f2,f3))
+  | MP (p1,p2) => MP_dep (ded ax p1, ded ax p2)
+  | use_axiom f => if f = ax then (CtoC f) else (helper ax (use_axiom f))
 ;
 
-val result = ded (Fm.A1 (C,C)) step5
-end;
+val result = ded (Fm.A1 (C,C)) step5;
+val result_thm = checker2.transform result;
+(* end; *)
 print_endl "\n=================================\n";
 
 
