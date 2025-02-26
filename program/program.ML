@@ -56,7 +56,10 @@ val sDerives = "\226\138\162 "
 I'm trying to make contexts derivable. And then add them in a "complexity-free" way. 
 Also it is for development of theories mechanism.
 *)
-
+(*bad signature FM =
+sig
+  infix -->
+end*)
 structure Fm =
 struct
 datatype Fm =
@@ -80,12 +83,61 @@ fun Fm_toString (f:Fm) : string =
   | CImpl (f1, f2) => paren ((Fm_toString f1)^sImpl^(Fm_toString f2))
 ;
 
-end;
+fun Fm_show (f:Fm) = print_endl (Fm_toString f);
 
-open Fm
 infix -->
 val op --> = CImpl
 
+
+fun A1_fm ((A:Fm),(B:Fm)) : Fm = (
+ A-->(B-->A)
+);
+fun A2_fm ((A:Fm),(B:Fm),(C:Fm)) : Fm = (
+ (A-->(B-->C))-->((A-->B)-->(A-->C))
+);
+
+fun MP_fm ((FA1:Fm),(FAtoB:Fm)) : Fm =
+  case FAtoB of
+    CImpl (FA2,FB) =>
+        if (Fm_eq FA1 FA2) then
+          FB (*(MP_prf (proof A) (proof AtoB))*)
+        else (
+          print "FA1 := ";
+          Fm_show FA1;
+          print "FA2 := ";
+          Fm_show FA2;
+          ERROR ("MP: antecedental formula FA1 is different from FA2.")
+          (*ERROR ("MP: antecedental formula "^Fm_toString(FA1)^" is different from "^Fm_toString(FA2)^".")*)
+        )
+  | _ => ERROR "MP: not even an implication."
+;
+end;
+
+open Fm
+infix -->; (** fixities are not importer automatically **)
+
+(**
+Now the pretty printer for formulas will be added, because the code
+" A-->(B-->A);" 
+gives te output
+"val it = CImpl (CAtom "A", CImpl (CAtom "B", CAtom "A")): Fm".
+**)
+
+(** Idea: to do a structure that creates a pretty printer function for every structure with contains at least field toString **)
+
+
+functor make_PP (M : sig type t; val toString: t -> string end) : sig val pp:unit->unit end = 
+struct
+  fun pp () = PolyML.addPrettyPrinter (fn _ => fn _ => fn v => PolyML.PrettyString(M.toString v));
+end;
+
+
+
+(*val op --> = CImpl*)
+
+fun A1_fmggg ((A:Fm),(B:Fm)) : Fm = (
+ A-->(B-->A)
+);
 
 (** IMPORTANT: The criterium that the signature "DERIVATION" has not too much fields is that 
 the (opaque) structure "Prf" with datatype of proofs "t" satisfies it. But the signature may not have enough of them! This problem is solved later with metaprogramming aand functors. **)
@@ -104,15 +156,6 @@ sig
   NO: (*val make_pp : unit -> unit*)
 **)
 end;
-
-signature PRINTABLE_DERIVATION =
-sig
-  include DERIVATION
-  val toString : t -> string  (* For debugging purposes: it prints everything *)
-  
-  (*val make_pp : unit -> unit*)
-end;
-
 
 (** this _structure_ with no elements except datypes is used to avoid namespace errors **)
 (** It is important _NOT TO WRITE ANY SIGNATURE HERE_
@@ -139,17 +182,7 @@ The following structure is used later, but its mere presence also TESTS that Prf
 structure PrfOpaqueType : DERIVATION = PrfDataType;
 
 
-functor make_PRINTABLE(I : TRANSPARENT_PRF) : PRINTABLE_DERIVATION =
-(** it must be ":", otherwise(":>") it will "forget" its own important fields and the result will not be transparent anymore **)
-struct
-  open I  
-  fun toString p = (case p of
-    A1 (f1,f2) => "A1("^(Fm_toString f1)^","^(Fm_toString f2)^")"
-  | A2 (f1,f2,f3) => "A2("^(Fm_toString f1)^","^(Fm_toString f2)^","^(Fm_toString f3)^")"
-  | MP (p1,p2) => "MP("^(toString p1)^","^(toString p2)^")"
-  | use_axiom f => "AX("^(Fm_toString f)^")"
-  ); 
-end;
+
 
 
 (** Q: How to check that the signature has enough fields?
@@ -177,7 +210,7 @@ val outstreamfilename = "myoutstream.txt";
 (PolyML.use "funk.ML");
 ()
 ) handle
-  e => print ("I caught an exception: " ^(PolyML.makestring e) ^"\n")
+  e => print ("The exception is successfully caught: " ^(PolyML.makestring e) ^"\n")
 ;	
 	
 
@@ -215,63 +248,43 @@ else
 
 
 
+
 (**
-A proof object (i.e. an object of typee Prf.t) is also needed for the proof transformation used by deduction theorem.
+
+For the previous check of signatures it was better to keep methods separately.
+The following functors are adding functionality.
+
 **)
-(* (* it is replaced with one line *)
-structure Prf : DERIVATION = (** both ":" and ":>" are okay **)
+
+functor make_PRINTABLE (I : TRANSPARENT_PRF) =
 struct
-  (*datatype t = datatype PrfDataType.t*)
-  open PrfDataType
-  
+  open I 
   fun toString p = (case p of
     A1 (f1,f2) => "A1("^(Fm_toString f1)^","^(Fm_toString f2)^")"
   | A2 (f1,f2,f3) => "A2("^(Fm_toString f1)^","^(Fm_toString f2)^","^(Fm_toString f3)^")"
   | MP (p1,p2) => "MP("^(toString p1)^","^(toString p2)^")"
   | use_axiom f => "AX("^(Fm_toString f)^")"
-  );
+  ); 
 end;
-*)
 
+signature PRINTABLE_DERIVATION =
+sig
+  include DERIVATION
+  val toString : t -> string  (* For debugging purposes: it prints everything *)
+  
+  (*val make_pp : unit -> unit*)
+end;
+
+(**
+A proof object (i.e. an object of typee Prf.t) is also needed for the proof transformation used by deduction theorem.
+**)
 structure Prf = make_PRINTABLE(PrfDataType);
 
 
 
-fun Fm_show (f:Fm) = print_endl (Fm_toString f)
-;
 
-fun A1_fm ((A:Fm),(B:Fm)) : Fm = (
- A-->(B-->A)
-);
-fun A2_fm ((A:Fm),(B:Fm),(C:Fm)) : Fm = (
- (A-->(B-->C))-->((A-->B)-->(A-->C))
-);
-(*fun MP_fm (A:Fm)(B:Fm)(B:Fm) : Fm = (
- (A-->(B-->C))-->((A-->B)-->(A-->C))
-);*)
 
-fun MP_fm ((FA1:Fm),(FAtoB:Fm)) : Fm =
-  case FAtoB of
-    CImpl (FA2,FB) =>
-        if (Fm_eq FA1 FA2) then
-          FB (*(MP_prf (proof A) (proof AtoB))*)
-        else (
-          print "FA1 := ";
-          Fm_show FA1;
-          print "FA2 := ";
-          Fm_show FA2;
-          ERROR ("MP: antecedental formula FA1 is different from FA2.")
-          (*ERROR ("MP: antecedental formula "^Fm_toString(FA1)^" is different from "^Fm_toString(FA2)^".")*)
-        )
-  | _ => ERROR "MP: not even an implication."
-;
 
-(*
-fun FmDer_toString (f:Fm) = (
-"["^(List.map Fm_toString ) ^"]"
-^sDerives^(Fm_toString f)
-);
-*)
 
 (** cannot be used.
 fun make_pp toStr =
@@ -392,15 +405,6 @@ structure Shelf = make_SHELF(FmDer);
 
 
 
-(** Idea: to do a structure that creates a pretty printer function for every structure with contains at least field toString **)
-
-(*signature
-toString*)
-
-functor make_PP (M : sig type t; val toString: t -> string end) : sig val pp:unit->unit end = 
-struct
-  fun pp () = PolyML.addPrettyPrinter (fn _ => fn _ => fn v => PolyML.PrettyString(M.toString v));
-end;
 
 
 
@@ -426,6 +430,36 @@ sig
 *)
 end;
 **)
+
+signature CONTAINER =
+sig
+    type elem
+    type collection
+end
+
+signature ITERABLE =
+sig
+    include CONTAINER
+    val next : collection -> (elem * collection) option
+end
+
+signature FOLD =
+sig
+    include CONTAINER
+    val fold : (elem * 'b -> 'b) -> 'b -> collection -> 'b
+end
+
+functor FoldFunctor(Iter : ITERABLE) :> FOLD =
+struct
+    type elem = Iter.elem
+    type collection = Iter.collection
+
+    fun fold f e xs =
+        case Iter.next xs of
+            NONE => e
+          | SOME (x, xs') => fold f (f (x, e)) xs'
+end
+
 
 
 fun times (f:'a->'b) (g:'x->'y) : ('a * 'x) -> ('b * 'y) = (fn (a,x) => (f(a),g(x))); 
