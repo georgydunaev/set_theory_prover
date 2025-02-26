@@ -62,59 +62,61 @@ sig
 end*)
 structure Fm =
 struct
-datatype Fm =
+datatype t =
   CAtom of string
-| CImpl of (Fm * Fm)
+| CImpl of (t * t)
 ;
 
 fun Atom s     = CAtom s;
 fun Impl f1 f2 = CImpl (f1, f2);
 
-fun   Fm_eq (f1:Fm  ) (f2:Fm  ) : bool = (f1 = f2)
+fun   eq (f1:t  ) (f2:t  ) : bool = (f1 = f2)
 
 
 val A = Atom "A";
 val B = Atom "B";
 val C = Atom "C";
 
-fun Fm_toString (f:Fm) : string =
+fun toString (f:t) : string =
   case f of
     CAtom s => s
-  | CImpl (f1, f2) => paren ((Fm_toString f1)^sImpl^(Fm_toString f2))
+  | CImpl (f1, f2) => paren ((toString f1)^sImpl^(toString f2))
 ;
 
-fun Fm_show (f:Fm) = print_endl (Fm_toString f);
+fun show (f:t) = print_endl (toString f);
 
 infix -->
 val op --> = CImpl
 
 
-fun A1_fm ((A:Fm),(B:Fm)) : Fm = (
+fun A1 ((A:t),(B:t)) : t = (
  A-->(B-->A)
 );
-fun A2_fm ((A:Fm),(B:Fm),(C:Fm)) : Fm = (
+
+fun A2 ((A:t),(B:t),(C:t)) : t = (
  (A-->(B-->C))-->((A-->B)-->(A-->C))
 );
 
-fun MP_fm ((FA1:Fm),(FAtoB:Fm)) : Fm =
+fun MP ((FA1:t),(FAtoB:t)) : t =
   case FAtoB of
     CImpl (FA2,FB) =>
-        if (Fm_eq FA1 FA2) then
+        if ((*Fm.*)eq FA1 FA2) then
           FB (*(MP_prf (proof A) (proof AtoB))*)
         else (
           print "FA1 := ";
-          Fm_show FA1;
+          show FA1;
           print "FA2 := ";
-          Fm_show FA2;
+          show FA2;
           ERROR ("MP: antecedental formula FA1 is different from FA2.")
-          (*ERROR ("MP: antecedental formula "^Fm_toString(FA1)^" is different from "^Fm_toString(FA2)^".")*)
+          (*ERROR ("MP: antecedental formula "^Fm.toString(FA1)^" is different from "^Fm.toString(FA2)^".")*)
         )
   | _ => ERROR "MP: not even an implication."
 ;
 end;
 
-open Fm
+(*open Fm*)
 infix -->; (** fixities are not importer automatically **)
+val op --> = Fm.CImpl
 
 (**
 Now the pretty printer for formulas will be added, because the code
@@ -133,23 +135,21 @@ end;
 
 
 
-(*val op --> = CImpl*)
 
-fun A1_fmggg ((A:Fm),(B:Fm)) : Fm = (
+
+fun A1_fmggg ((A:Fm.t),(B:Fm.t)) : Fm.t = (
  A-->(B-->A)
 );
 
 (** IMPORTANT: The criterium that the signature "DERIVATION" has not too much fields is that 
 the (opaque) structure "Prf" with datatype of proofs "t" satisfies it. But the signature may not have enough of them! This problem is solved later with metaprogramming aand functors. **)
-signature DERIVATION = (*PRF_OPAQUE*)
+signature DERIVATION (*where local type Fm = Fm.t*) = (*PRF_OPAQUE*)
 sig
   eqtype t
-
-  val A1 : Fm * Fm -> t
-  val A2 : Fm * Fm * Fm -> t
+  val A1 : Fm.t * Fm.t -> t
+  val A2 : Fm.t * Fm.t * Fm.t -> t
   val MP : t * t -> t
-  val use_axiom : Fm -> t
-
+  val use_axiom : Fm.t -> t
 (** ONLY CONSTRUCTORS OF THE TYPE t!
   NO: val toString : t -> string  (* For debugging purposes: it prints everything *)
   
@@ -162,11 +162,15 @@ end;
 (neither with ":" nor with ":>"), because its type will be used explicitlty for the pattern matching in general, and for printing or for the deduction theorem in particular. **)
 structure PrfDataType (** DON'T WRITE ": DERIVATION" ! **) = 
 struct
+  local
+    type Fm = Fm.t
+  in 
   datatype t = 
     A1 of Fm * Fm
   | A2 of Fm * Fm * Fm
   | MP of t * t
   | use_axiom of Fm
+  end
 end;
 
 
@@ -260,10 +264,10 @@ functor make_PRINTABLE (I : TRANSPARENT_PRF) =
 struct
   open I 
   fun toString p = (case p of
-    A1 (f1,f2) => "A1("^(Fm_toString f1)^","^(Fm_toString f2)^")"
-  | A2 (f1,f2,f3) => "A2("^(Fm_toString f1)^","^(Fm_toString f2)^","^(Fm_toString f3)^")"
+    A1 (f1,f2) => "A1("^(Fm.toString f1)^","^(Fm.toString f2)^")"
+  | A2 (f1,f2,f3) => "A2("^(Fm.toString f1)^","^(Fm.toString f2)^","^(Fm.toString f3)^")"
   | MP (p1,p2) => "MP("^(toString p1)^","^(toString p2)^")"
-  | use_axiom f => "AX("^(Fm_toString f)^")"
+  | use_axiom f => "AX("^(Fm.toString f)^")"
   ); 
 end;
 
@@ -298,16 +302,16 @@ end;
 (** Structure for basic calculus without shelving axioms, without proof object etc **)
 structure FmDer:>PRINTABLE_DERIVATION =
 struct
-  type t = Fm
+  type t = Fm.t
 
-  val A1 = A1_fm
-  val A2 = A2_fm
-  val MP = MP_fm
+  val A1 = Fm.A1
+  val A2 = Fm.A2
+  val MP = Fm.MP
   
 
-  fun use_axiom (f:Fm) : t = f
+  fun use_axiom (f:Fm.t) : t = f
   
-  fun toString (f:t) : string  = (Fm_toString f)
+  fun toString (f:t) : string  = (Fm.toString f)
 
 (*
 fun make_pp () =
@@ -348,8 +352,8 @@ PolyML.addPrettyPrinter (fn _ => fn _ => fn v => PolyML.PrettyString(FmDer.toStr
 
 
 (****** CONTEXT *******)
-type Ctx = Fm list;
-type Stmt = Ctx * Fm;
+type Ctx = Fm.t list;
+type Stmt = Ctx * Fm.t;
 
 (*signature DERCTX =
 sig
@@ -373,7 +377,7 @@ structure DerCtx = make_Ctx(FmDer);
 signature SHELF =
 sig
   include PRINTABLE_DERIVATION
-  val axioms : (Fm Set.t) ref (* Reference to the list of used axioms *)
+  val axioms : (Fm.t Set.t) ref (* Reference to the list of used axioms *)
 end;
 
 
@@ -391,11 +395,11 @@ struct
   val use_axiom = (fn (f:Fm) => (axioms:= f::(!axioms); f) )
 *)
 
-  val axioms = ref (Set.empty : Fm Set.t);
-  val use_axiom = (fn (f:Fm) => (axioms:= Set.insert ((!axioms), f); M.use_axiom f) );
+  val axioms = ref (Set.empty : Fm.t Set.t);
+  val use_axiom = (fn (f:Fm.t) => (axioms:= Set.insert ((!axioms), f); M.use_axiom f) );
 
   val toString = (fn (f:t) => 
-  ( "{"^(String.concatWith "," (List.map Fm_toString (Set.toList (!axioms)))) ^"}"^sDerives^(M.toString f)));
+  ( "{"^(String.concatWith "," (List.map Fm.toString (Set.toList (!axioms)))) ^"}"^sDerives^(M.toString f)));
 
 end;
 
@@ -481,7 +485,7 @@ struct
   val use_axiom = ((times M1.use_axiom M2.use_axiom ) o delta)
 
 
-  val axioms = ref (Set.empty : Fm Set.t); (*= M1.axioms = M2.axioms , it's the same in both structures, since it doesn't depend on Thm *)
+  val axioms = ref (Set.empty : Fm.t Set.t); (*= M1.axioms = M2.axioms , it's the same in both structures, since it doesn't depend on Thm *)
   
   
   val toString = ( (fn (s1,s2) => (s1^":"^s2)) o (times M1.toString M2.toString) ) (*(op ^)*)
@@ -522,13 +526,7 @@ structure Thm = Product(structure M1 = Prf structure M2 = Shelf);
 structure RRR = make_PP(Thm); RRR.pp ();
 
 (*val step1 = Thm.use_axiom (A1_fm (C,C));*)
-val step1 = (Thm.A1 (C,C));
-val step2 = (Thm.A2 (C,(C-->C),C));
-val step3 = (Thm.A1 (C,(C-->C)));
-val step4 = (Thm.MP (step3,step2));
-val step5 = (Thm.MP (step1,step4));
-
-fun CtoC (C:Fm) = (
+fun CtoC (C:Fm.t) = (
 let
   val step1 = (Thm.A1 (C,C));
   val step2 = (Thm.A2 (C,(C-->C),C));
@@ -537,10 +535,20 @@ let
   val step5 = (Thm.MP (step1,step4));
 in 
   step5
-end
-);
+end);
 
-CtoC C;
+
+local 
+  val C = Fm.C
+in
+  val step1 = (Thm.A1 (C,C));
+  val step2 = (Thm.A2 (C,(C-->C),C));
+  val step3 = (Thm.A1 (C,(C-->C)));
+  val step4 = (Thm.MP (step3,step2));
+  val step5 = (Thm.MP (step1,step4));
+
+  val _ = CtoC C;
+end;
 
 print_endl "Compilation was successful.";
 (*
