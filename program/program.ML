@@ -52,16 +52,16 @@ val sImpl = "\226\134\146 " (*→*)
 val sDerives = "\226\138\162 "
 
 
-(* Just a simple implicational part of propositional formulas.
-I'm trying to make contexts derivable. And then add them in a "complexity-free" way. 
-Also it is for development of theories mechanism.
-*)
-(*bad signature FM =
-sig
-  infix -->
-end*)
+
+
 structure Fm =
 struct
+
+(**
+Just a simple implicational part of propositional formulas.
+I'm trying to make contexts derivable. And then add them in a "complexity-free" way. 
+Also it is for development of theories mechanism.
+**)
 datatype t =
   CAtom of string
 | CImpl of (t * t)
@@ -72,10 +72,6 @@ fun Impl f1 f2 = CImpl (f1, f2);
 
 fun   eq (f1:t  ) (f2:t  ) : bool = (f1 = f2)
 
-
-val A = Atom "A";
-val B = Atom "B";
-val C = Atom "C";
 
 fun toString (f:t) : string =
   case f of
@@ -134,12 +130,15 @@ struct
 end;
 
 
+val A = Fm.Atom "A";
+val B = Fm.Atom "B";
+val C = Fm.Atom "C";
 
+Fm.A2(A,B,C);
+structure Tmp = make_PP(Fm);
+Tmp.pp ();
+Fm.A2(A,B,C);
 
-
-fun A1_fmggg ((A:Fm.t),(B:Fm.t)) : Fm.t = (
- A-->(B-->A)
-);
 
 (** IMPORTANT: The criterium that the signature "DERIVATION" has not too much fields is that 
 the (opaque) structure "Prf" with datatype of proofs "t" satisfies it. But the signature may not have enough of them! This problem is solved later with metaprogramming aand functors. **)
@@ -150,11 +149,7 @@ sig
   val A2 : Fm.t * Fm.t * Fm.t -> t
   val MP : t * t -> t
   val use_axiom : Fm.t -> t
-(** ONLY CONSTRUCTORS OF THE TYPE t!
-  NO: val toString : t -> string  (* For debugging purposes: it prints everything *)
-  
-  NO: (*val make_pp : unit -> unit*)
-**)
+(** this signature must contain only types of constructors of the type PrfDataType: no more, no less **)
 end;
 
 (** this _structure_ with no elements except datypes is used to avoid namespace errors **)
@@ -300,7 +295,7 @@ end;
 **)
 
 (** Structure for basic calculus without shelving axioms, without proof object etc **)
-structure FmDer:>PRINTABLE_DERIVATION =
+structure DerFm:PRINTABLE_DERIVATION =
 struct
   type t = Fm.t
 
@@ -325,8 +320,8 @@ end;
 end
 ;
 
-(*val () = make_pp FmDer.toString;*)
-(*FmDer.make_pp ();*)
+(*val () = make_pp DerFm.toString;*)
+(*DerFm.make_pp ();*)
 
 (**
 PolyML.PrettyString: string -> PolyML.pretty
@@ -334,20 +329,20 @@ PolyML.addPrettyPrinter: (int -> 'a -> 'b -> PolyML.pretty) -> unit
 **)
 
 (* good
-fun prettyFmDer _ _ v = PolyML.PrettyString(FmDer.toString v);
-val () = PolyML.addPrettyPrinter prettyFmDer;
+fun prettyDerFm _ _ v = PolyML.PrettyString(DerFm.toString v);
+val () = PolyML.addPrettyPrinter prettyDerFm;
 *)
 
 (*
 val () =
 let 
-  fun prettyFmDer _ _ v = PolyML.PrettyString(FmDer.toString v);
+  fun prettyDerFm _ _ v = PolyML.PrettyString(DerFm.toString v);
 in 
- PolyML.addPrettyPrinter prettyFmDer
+ PolyML.addPrettyPrinter prettyDerFm
 end;
 *)
 
-PolyML.addPrettyPrinter (fn _ => fn _ => fn v => PolyML.PrettyString(FmDer.toString v));
+PolyML.addPrettyPrinter (fn _ => fn _ => fn v => PolyML.PrettyString(DerFm.toString v));
 
 
 
@@ -368,7 +363,7 @@ struct
 end;
 
 
-structure DerCtx = make_Ctx(FmDer);
+structure DerCtx = make_Ctx(DerFm);
 *)
 (******** Shelf ***********)
 
@@ -403,7 +398,7 @@ struct
 
 end;
 
-structure Shelf = make_SHELF(FmDer);
+structure Shelf = make_SHELF(DerFm);
 
 
 
@@ -412,7 +407,7 @@ structure Shelf = make_SHELF(FmDer);
 
 
 
-(*functor make_PP (M : FmDer) : SHELF =*)
+(*functor make_PP (M : DerFm) : SHELF =*)
 
 (* it works
 structure ThmAxms_pp =
@@ -470,6 +465,10 @@ fun times (f:'a->'b) (g:'x->'y) : ('a * 'x) -> ('b * 'y) = (fn (a,x) => (f(a),g(
 fun delta x = (x,x);
 fun swap ((a,b),(c,d)) = ((a,c),(b,d));
 
+
+
+
+
 (*functor Product (structure M1 : PRINTABLE_DERIVATION structure M2 : PRINTABLE_DERIVATION) : PRINTABLE_DERIVATION =*)
 
 functor Product (structure M1 : PRINTABLE_DERIVATION structure M2 : PRINTABLE_DERIVATION) :> PRINTABLE_DERIVATION =
@@ -510,13 +509,13 @@ end;
 (*open ThmBase;*)
 (*open ThmAxms;*)
 
-
+(** ignore it:
 structure Thm = struct end;
-
-structure Thm = FmDer;
+structure Thm = DerFm;
 structure Thm = Shelf; (*axioms are "Shelve"d*)
 
-structure NewShelf = Product(structure M1 = Prf structure M2 = Shelf);
+(*experimental*)structure NewShelf = Product(structure M1 = Prf structure M2 = Shelf);
+*)
 
 structure Thm = Product(structure M1 = Prf structure M2 = Shelf);
 
@@ -525,7 +524,7 @@ structure Thm = Product(structure M1 = Prf structure M2 = Shelf);
 
 structure RRR = make_PP(Thm); RRR.pp ();
 
-(*val step1 = Thm.use_axiom (A1_fm (C,C));*)
+
 fun CtoC (C:Fm.t) = (
 let
   val step1 = (Thm.A1 (C,C));
@@ -539,16 +538,76 @@ end);
 
 
 local 
-  val C = Fm.C
+  (*val C = Fm.C*)
 in
+  (*val _ = CtoC C;*)
+end;
+(*
   val step1 = (Thm.A1 (C,C));
+  val step1 = Thm.use_axiom (Fm.A1 (C,C));
   val step2 = (Thm.A2 (C,(C-->C),C));
   val step3 = (Thm.A1 (C,(C-->C)));
   val step4 = (Thm.MP (step3,step2));
   val step5 = (Thm.MP (step1,step4));
+*)
 
-  val _ = CtoC C;
+
+functor make_transform (structure X : TRANSPARENT_PRF structure Y : DERIVATION) =
+struct
+fun transform (p:X.t) : Y.t =
+  case p of
+    X.A1 (f1,f2) => Y.A1 (f1,f2)
+  | X.A2 (f1,f2,f3) => Y.A2 (f1,f2,f3)
+  | X.MP (p1,p2) => Y.MP (transform(p1),transform(p2))
+  | X.use_axiom f => Y.use_axiom f
+;
 end;
+
+structure checker = make_transform(structure X = PrfDataType structure Y = DerFm);
+
+print_endl "\n=================================\n";
+local 
+  open PrfDataType
+in
+  val step1 = use_axiom (Fm.A1 (C,C));
+  val step2 = (A2 (C,(C-->C),C));
+  val step3 = (A1 (C,(C-->C)));
+  val step4 = (MP (step3,step2));
+  val step5 = (MP (step1,step4));
+(*
+fun Prf_to_Fm (p:PrfDataType.t) : DerFm.t = (* todo: generalise *)
+  case p of
+    A1 (f1,f2) => DerFm.A1 (f1,f2)
+  | A2 (f1,f2,f3) => DerFm.A2 (f1,f2,f3)
+  | MP (p1,p2) => DerFm.MP (Prf_to_Fm(p1),Prf_to_Fm(p2))
+  | use_axiom f => DerFm.use_axiom f
+;*)
+(*DerFm:PRINTABLE_DERIVATION*)
+val f:Fm.t = checker.transform step5;
+
+(** TODO
+fun helper (p:PrfDataType.t) = 
+  let
+    val AAA =
+    val BBB =
+  in
+    MP (A1 (AAA,BBB), p)
+  end;
+**)
+
+fun ded (f:Fm.t) (p:PrfDataType.t) : PrfDataType.t =
+  case p of
+    A1 (f1,f2) => A1 (f1,f2)
+  | A2 (f1,f2,f3) => A2 (f1,f2,f3)
+  | MP (p1,p2) => MP (p1,p2)
+  | use_axiom f => use_axiom f
+;
+
+val result = ded (Fm.A1 (C,C)) step5
+end;
+print_endl "\n=================================\n";
+
+
 
 print_endl "Compilation was successful.";
 (*
