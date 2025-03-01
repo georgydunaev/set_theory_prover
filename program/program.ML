@@ -158,7 +158,8 @@ Do I need functor?
 
 *)
 
-structure Value =
+(*
+structure Expr =
 struct
   datatype t =
     var of string
@@ -166,6 +167,7 @@ struct
   | abs of string * t
   | app of t * t
 end
+*)
 (*
 wrapping of application
 
@@ -175,15 +177,107 @@ case f of
   abs w s => substitute w x s
 | _ => error
 )
+*)
+(*
+(** untyped **)
+datatype 'a Expr =
+  var of string
+| con of 'a
+| abs of string * 'a Expr
+| app of 'a Expr * 'a Expr
+;
 
-fun substitute w x s =
-case s of 
+fun substitute w x u = ( 
+  case u of 
     var s => var (if w=s then x else s)
   | con s => con s
   | abs (s,e) => if w=s then abs(s,e) else abs(s,substitute w x e)
   | app (e1,e2) => app (substitute w x e1,substitute w x e2)
+);
+*)
+
+datatype nat =
+  ze
+| su of nat
+;
+
+
+(*
+datatype Expr = (* de Brujin (to avoid alpha-conversion) *)
+  nom of nat * Type
+| con of Value
+| abs of nat * Expr
+| app of Expr * Expr
+*)
+
+datatype Expr =
+  var of (string * Type)
+| con of Value
+| abs of (string * Type) * Expr
+| app of Expr * Expr
+(*
+and Fam =
+| FAM of Type * nat (* universe number n *)
+*)
+and Type =
+  UNIT
+| BOOL
+| STRING
+| IMP of Type * Type
+(*
+| VALUE
+| TYPE
+*)
+| PI of Expr
+| U of nat
+and Value =
+  Unit
+| Bool of bool
+| String of string
+| Fun of Expr
+| Type of Type
+(*
+| Value of Value
+*)
+;
+
+fun typeoftype (ty:Type) : Type =
+  case ty of
+    UNIT => U ze
+  | BOOL => U ze
+  | STRING => U ze
+  | IMP (A,B) => U ze
+  | _ => U ze
+and typeofvalue (v:Value) : Type =
+  case v of
+    Unit => UNIT
+  | Bool _ => BOOL
+  | String _ => STRING
+  | Fun e => typeofexpr e
+  | Type ty => typeoftype ty 
+  | _ => U ze
+and typeofexpr (e:Expr) : Type =
+case e of
+  var (st,ty) => ty
+| con va => typeofvalue va
+| abs ((st,ty),w) => IMP (ty, typeofexpr w)
+| app (e1, e2) => (case typeofexpr(e1) of
+      IMP (X,Y) => if typeofexpr(e2)=X then Y else raise (excErr "Illegal function argument!")
+    | _ => raise (excErr "Expression is not a function!")
+    )
+;
+
+(*
+fun compute : Value 
+*)
+(*
+P: A -> U;
+
 
 *)
+
+
+
 
 structure Eq :> EQ =
 struct
