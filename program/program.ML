@@ -248,6 +248,19 @@ fun lookupConst name =
         SOME (_, v) => v
       | NONE => raise (excErr "There are no such constant!")
 
+fun max_hlp (n1:nat) (n2:nat) : bool = (
+ case n1 of 
+   ze => false
+ | su x1 => (
+   case n2 of
+     ze => true
+   | su x2 => max_hlp x1 x2
+ )
+);
+fun max (n1:nat) (n2:nat) : nat = (if (max_hlp n1 n2) then n1 else n2);
+
+val test32 = max (su(su(su ze))) (su(su ze));
+val test12 = max (su ze) (su(su ze));
 
 fun typeoftype (ty:Type) : Type =
   case ty of
@@ -255,6 +268,7 @@ fun typeoftype (ty:Type) : Type =
   | BOOL => U ze
   | STRING => U ze
   | IMP (A,B) => U ze
+  | PI r => U ze (*todo: type of domain of r (minimal universe)*)
   | _ => U ze
 and typeofvalue (v:Value) : Type =
   case v of
@@ -282,7 +296,7 @@ and typeofexpr (e:Expr) : Type =
   case e of
     var (st,ty) => ty
   | con va => typeofvalue va
-  | abs ((st,ty),w) => IMP (ty, typeofexpr w)
+  | abs ((st,ty),w) => PI (abs ((st,ty), con (Type (typeofexpr w)))) 
   (** For non-dependent case: IMP (ty, typeofexpr w) **)
   | app (e1, e2) => typeofapp (e1, e2)
 and eval (e:Expr) : Value =
@@ -313,6 +327,16 @@ and substitute (w,ty) x u = (
   | abs ((s,ty'),e) => if (w=s) andalso (ty=ty') then abs((s,ty),e) else abs((s,ty),substitute (w,ty) x e)  (* todo: raise exception if variables of different type have the same name *)
   | app (e1,e2) => app (substitute (w,ty) x e1,substitute (w,ty) x e2)
 );
+
+
+val idX = abs (("x",STRING), var ("x",STRING));
+val idX_type = typeofexpr idX; (* "X->X" , or sth like "Pi (x:X) X" *)
+val res = eval (app (idX,(con (String "test"))));
+
+val idF = abs (("y",idX_type), var ("y",idX_type));
+
+val res = eval (app ((app (idF,idX)),(con (String "test"))));
+
 
 (*
 fun compute : Value 
