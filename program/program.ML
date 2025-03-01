@@ -241,6 +241,14 @@ and Value =
 *)
 ;
 
+val consts : (string * Value) list = [];
+
+fun lookupConst name =
+    case List.find (fn (n, _) => n = name) consts of
+        SOME (_, v) => v
+      | NONE => raise (excErr "There are no such constant!")
+
+
 fun typeoftype (ty:Type) : Type =
   case ty of
     UNIT => U ze
@@ -256,16 +264,55 @@ and typeofvalue (v:Value) : Type =
   | Fun e => typeofexpr e
   | Type ty => typeoftype ty 
   | _ => U ze
-and typeofexpr (e:Expr) : Type =
-case e of
-  var (st,ty) => ty
-| con va => typeofvalue va
-| abs ((st,ty),w) => IMP (ty, typeofexpr w)
-| app (e1, e2) => (case typeofexpr(e1) of
-      IMP (X,Y) => if typeofexpr(e2)=X then Y else raise (excErr "Illegal function argument!")
-    | _ => raise (excErr "Expression is not a function!")
+and typeofapp (e1, e2) : Type =
+  let 
+    val tye1 = typeofexpr(e1)
+    val tye2 = typeofexpr(e2)
+  in
+    case tye1 of
+      IMP (X,Y) => if tye2=X then Y else raise (excErr "Illegal function argument!")
+    | PI r => (*if domain(r) = typeofexpr(e2) then*)(** TODO: add a check that a type is obtained **) (case (eval (app (r,e1))) of
+       Type ty => ty
+     | _ => raise (excErr "Value of a family is not a type!")
     )
-;
+    (*else raise (excErr "Illegal function argument (PI)!")*)
+    | _ => raise (excErr "Expression is not a function!")
+  end
+and typeofexpr (e:Expr) : Type =
+  case e of
+    var (st,ty) => ty
+  | con va => typeofvalue va
+  | abs ((st,ty),w) => IMP (ty, typeofexpr w)
+  (** For non-dependent case: IMP (ty, typeofexpr w) **)
+  | app (e1, e2) => typeofapp (e1, e2)
+and eval (e:Expr) : Value =
+  case (compute e) of
+    var (st,ty) => raise (excErr "That value is just a variable!")
+  | con va => va  (* retrieving value. ??? cheking its type??? todo *)
+  | abs ((st,ty),w) => (Fun (abs ((st,ty),w)))
+  | app (e1, e2) => (Fun (app (e1, e2)))  (* ? rename constructor Fun to Exp maybe *)
+and compute (e:Expr) : Expr =
+  case e of
+    var (st,ty) => var (st,ty)
+  | con va => con va
+  | abs ((st,ty),w) => (* todo: try eta-reduction here *) 
+          (abs ((st,ty), compute w)) (* going "in depth" will be more efficient *)
+  | app (e1, e2) => 
+     let
+       val e1' = compute e1
+       val e2' = compute e2
+     in
+       case e1' of
+         abs ((st,ty),w) => substitute (st,ty) e2' w
+       |  _ => raise (excErr "terra incognito")
+     end
+and substitute (w,ty) x u = (
+  case u of 
+    var (s,ty') => if (w=s) andalso (ty=ty') then x else var (s,ty')
+  | con va => con va
+  | abs ((s,ty'),e) => if (w=s) andalso (ty=ty') then abs((s,ty),e) else abs((s,ty),substitute (w,ty) x e)  (* todo: raise exception if variables of different type have the same name *)
+  | app (e1,e2) => app (substitute (w,ty) x e1,substitute (w,ty) x e2)
+);
 
 (*
 fun compute : Value 
