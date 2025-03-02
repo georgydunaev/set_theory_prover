@@ -50,8 +50,12 @@ fun paren s = "("^s^")"
 (*fun parenf s flag = if flag then paren s else s*)
 val sImpl = "\226\134\146 " (*→*)
 val sDerives = "\226\138\162 "
-val sPi = "\226\136\143" (*∏*)
+val sPi = "\226\136\143\226\136\145\226\136\144" (*∏*)
+val sCoPi = "\226\136\144" (*the symbol ∐ has non-standard view, and it is drawn poorly in terminal *)
+val sSi = "\226\136\145" (*∑*)
 val sMaps = "\226\134\166 " (*↦*)
+
+(*226 136 144*)
 (*structure FmAtom =
 struct
 datatype 'a t =
@@ -527,7 +531,9 @@ val res = eval (APP (APP idF idX) (String "test"));
 val idF_type = typeof idF;
 val idF_type_type = typeof idF_type;
 val idF_type_type_type = typeof idF_type_type;
-
+val _ = print_endl "======================";
+print_endl "Demonstaration a of dependednt function.";
+(*val f = *)
 
 (*
 fun compute : Value 
