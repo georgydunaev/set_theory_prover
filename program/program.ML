@@ -223,7 +223,7 @@ and Type =
   UNIT
 | BOOL
 | STRING
-| IMP of Type * Type
+(**| IMP of Type * Type **)
 (*
 | VALUE
 | TYPE
@@ -262,14 +262,76 @@ fun max (n1:nat) (n2:nat) : nat = (if (max_hlp n1 n2) then n1 else n2);
 val test32 = max (su(su(su ze))) (su(su ze));
 val test12 = max (su ze) (su(su ze));
 
-fun typeoftype (ty:Type) : Type =
+fun get_expr (v:Value) : Expr =
+  case v of
+    Fun e => e 
+  | _ => raise (excErr "This value is not a function!")
+;
+fun get_type (v:Value) : Type =
+  case v of
+    Type ty => ty 
+  | _ => raise (excErr "This value is not a type!")
+;
+
+fun get_abs (e:Expr) =
+case e of
+  abs ((st,ty),w) => ((st,ty),w)
+| _ => raise (excErr "This expression is not an abstraction!")
+;
+
+
+fun max_universe (u1:Type) (u2:Type) : Type =
+  case (u1,u2) of
+    (U n1, U n2) => U (max n1 n2)
+  | _ => raise (excErr "Both args must be universes.")
+;
+
+fun inc_universe (u:Type) : Type =
+  case u of
+    U n => U (su n)
+  | _ => raise (excErr "The arg must be a universe.")
+;
+  
+fun get_nondepfuntype (r:Expr) : Type * Type =
+  let
+    val  ((st,ty1),w) = get_abs r
+    (*val famtype = typeofexpr r *)
+    val _ = if isFree (st,ty1) w then raise (excErr "Family of types must not be dependent function!") else ()
+    val ty2 = typeofexpr w;
+  in
+    (ty1,ty2)
+  end
+and isFree ((x',ty'))(e:Expr):bool =
+  case e of
+    var (x,ty) => ((x'=x) andalso (ty'=ty))
+  | con va => (
+    case va of
+      Fun enew => (isFree (x',ty') enew) 
+      | _ => false
+    )
+  | abs ((x,ty),w) => if (x=x') andalso (ty=ty') then false else (isFree (x',ty') w)
+  | app (e1, e2) => ((isFree (x',ty') e1) orelse (isFree (x',ty') e2))
+and domain (e:Expr) : Type =
+  case (compute e) of
+    var (st,ty) => raise (excErr "Only functions have domain! (not variables)")
+  | con va => domain (get_expr va) (** retrieving a value. It can raise an exc. **)
+  | abs ((st,ty),w) => ty
+  | app (e1, e2) => raise (excErr "The domain of the expression is not computed.")
+and typeoftype (ty:Type) : Type =
   case ty of
     UNIT => U ze
   | BOOL => U ze
   | STRING => U ze
-  | IMP (A,B) => U ze
-  | PI r => U ze (*todo: type of domain of r (minimal universe)*)
-  | _ => U ze
+(**  | IMP (A,B) => U ze **)
+  | PI r => (* the type of r must not be depended *)
+  let
+    val (ty1,ty2) = get_nondepfuntype r
+    val _ = (case ty2 of U _ => () | _ => raise (excErr "The range of a family of types must be a universe."))
+  in 
+    max_universe (typeoftype (domain r)) (ty2) (* todo: type of domain of r (minimal universe) *)
+  end
+  | U n => U (su n)
+(**?  | _ => U ze **)
 and typeofvalue (v:Value) : Type =
   case v of
     Unit => UNIT
@@ -277,19 +339,19 @@ and typeofvalue (v:Value) : Type =
   | String _ => STRING
   | Fun e => typeofexpr e
   | Type ty => typeoftype ty 
-  | _ => U ze
+(**?  | _ => U ze **)
 and typeofapp (e1, e2) : Type =
   let 
     val tye1 = typeofexpr(e1)
     val tye2 = typeofexpr(e2)
   in
     case tye1 of
-      IMP (X,Y) => if tye2=X then Y else raise (excErr "Illegal function argument!")
-    | PI r => (*if domain(r) = typeofexpr(e2) then*)(** TODO: add a check that a type is obtained **) (case (eval (app (r,e1))) of
+ PI r => (*if domain(r) = typeofexpr(e2) then*)(** TODO: add a check that a type is obtained **) (case (evalexpr (app (r,e1))) of
        Type ty => ty
      | _ => raise (excErr "Value of a family is not a type!")
     )
     (*else raise (excErr "Illegal function argument (PI)!")*)
+ (**| IMP (X,Y) => if tye2=X then Y else raise (excErr "Illegal function argument!")**)
     | _ => raise (excErr "Expression is not a function!")
   end
 and typeofexpr (e:Expr) : Type =
@@ -299,9 +361,9 @@ and typeofexpr (e:Expr) : Type =
   | abs ((st,ty),w) => PI (abs ((st,ty), con (Type (typeofexpr w)))) 
   (** For non-dependent case: IMP (ty, typeofexpr w) **)
   | app (e1, e2) => typeofapp (e1, e2)
-and eval (e:Expr) : Value =
+and evalexpr (e:Expr) : Value =
   case (compute e) of
-    var (st,ty) => raise (excErr "That value is just a variable!")
+    var (st,ty) => raise (excErr "That value is just a variable!") (** ? **)
   | con va => va  (* retrieving value. ??? cheking its type??? todo *)
   | abs ((st,ty),w) => (Fun (abs ((st,ty),w)))
   | app (e1, e2) => (Fun (app (e1, e2)))  (* ? rename constructor Fun to Exp maybe *)
@@ -318,6 +380,7 @@ and compute (e:Expr) : Expr =
      in
        case e1' of
          abs ((st,ty),w) => substitute (st,ty) e2' w
+       | con va => get_expr va (**!**)
        |  _ => raise (excErr "terra incognito")
      end
 and substitute (w,ty) x u = (
@@ -328,14 +391,64 @@ and substitute (w,ty) x u = (
   | app (e1,e2) => app (substitute (w,ty) x e1,substitute (w,ty) x e2)
 );
 
-
+(**)
 val idX = abs (("x",STRING), var ("x",STRING));
 val idX_type = typeofexpr idX; (* "X->X" , or sth like "Pi (x:X) X" *)
-val res = eval (app (idX,(con (String "test"))));
+val res = evalexpr (app (idX,(con (String "test"))));
 
 val idF = abs (("y",idX_type), var ("y",idX_type));
 
-val res = eval (app ((app (idF,idX)),(con (String "test"))));
+val res = evalexpr (app ((app (idF,idX)),(con (String "test"))));
+
+val idF_type = typeofexpr idF;
+val idF_type_type = typeoftype idF_type;
+val idF_type_type_type = typeoftype idF_type_type;
+(**)
+
+fun computetype (ty:Type) : Type =
+  case ty of
+    UNIT => UNIT
+  | BOOL => BOOL
+  | STRING => STRING
+(*| IMP (A,B) => IMP (A,B) *)
+  | PI r => PI (compute r)
+  | U n => U n
+;
+
+(**
+The type "Value" is the main type. Every entity is in it.
+**)
+fun typeof (v:Value) : Value = Type (typeofvalue v);
+fun eval (v:Value) : Value =
+  case v of
+    Unit => Unit
+  | Bool x => Bool x
+  | String s => String s
+  | Fun e => evalexpr e
+  | Type ty => Type (computetype ty)
+;
+
+fun APP (f:Value) (x:Value) : Value =
+  case f of
+    Fun fe => Fun (app (fe,(con x)))
+  | _ => raise (excErr "error: application to non-function attempt")
+; 
+
+val idX = Fun (abs (("x",STRING), var ("x",STRING)));
+val idX_type = typeof idX;
+val res = eval (APP idX (String "test"));
+
+val vy = ("y",get_type (idX_type));
+val idF = Fun (abs (vy, var vy));
+
+val res0 = (APP idF idX)
+val res1 = eval (APP idF idX)
+
+val res = eval (APP (APP idF idX) (String "test"));
+
+val idF_type = typeof idF;
+val idF_type_type = typeof idF_type;
+val idF_type_type_type = typeof idF_type_type;
 
 
 (*
