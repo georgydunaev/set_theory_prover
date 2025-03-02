@@ -50,7 +50,8 @@ fun paren s = "("^s^")"
 (*fun parenf s flag = if flag then paren s else s*)
 val sImpl = "\226\134\146 " (*→*)
 val sDerives = "\226\138\162 "
-
+val sPi = "\226\136\143" (*∏*)
+val sMaps = "\226\134\166 " (*↦*)
 (*structure FmAtom =
 struct
 datatype 'a t =
@@ -291,8 +292,17 @@ fun inc_universe (u:Type) : Type =
     U n => U (su n)
   | _ => raise (excErr "The arg must be a universe.")
 ;
-  
-fun get_nondepfuntype (r:Expr) : Type * Type =
+(*get_nondepfuntype*)
+ 
+fun get_nondepfuntype_opt (r:Expr) : (Type * Type) option =
+  let
+    val  ((st,ty1),w) = get_abs r (** todo: it may be better **)
+    (*val famtype = typeofexpr r *)
+    val ty2 = typeofexpr w;
+  in
+    if isFree (st,ty1) w then NONE else SOME (ty1,ty2)
+  end
+and get_nondepfuntype (r:Expr) : Type * Type =
   let
     val  ((st,ty1),w) = get_abs r
     (*val famtype = typeofexpr r *)
@@ -391,20 +401,6 @@ and substitute (w,ty) x u = (
   | app (e1,e2) => app (substitute (w,ty) x e1,substitute (w,ty) x e2)
 );
 
-(**)
-val idX = abs (("x",STRING), var ("x",STRING));
-val idX_type = typeofexpr idX; (* "X->X" , or sth like "Pi (x:X) X" *)
-val res = evalexpr (app (idX,(con (String "test"))));
-
-val idF = abs (("y",idX_type), var ("y",idX_type));
-
-val res = evalexpr (app ((app (idF,idX)),(con (String "test"))));
-
-val idF_type = typeofexpr idF;
-val idF_type_type = typeoftype idF_type;
-val idF_type_type_type = typeoftype idF_type_type;
-(**)
-
 fun computetype (ty:Type) : Type =
   case ty of
     UNIT => UNIT
@@ -434,6 +430,71 @@ fun APP (f:Value) (x:Value) : Value =
   | _ => raise (excErr "error: application to non-function attempt")
 ; 
 
+
+fun nat_toInt_acc (acc:int) (n : nat): int = 
+case n of
+  ze => acc
+| su x => nat_toInt_acc (acc+1) x 
+;
+
+val nat_toInt = nat_toInt_acc 0;
+val arrows_enabled: bool ref = ref true;
+
+fun Expr_toString (e:Expr) : string =
+  case e of
+    var (st,ty) => st(**)
+  | con va => Value_toString va
+  | abs ((st,ty),w) => paren(paren(st^":"^(Type_toString ty))^sMaps^(Expr_toString w)) 
+  | app (e1, e2) => paren((Expr_toString e1)^" "^(Expr_toString e2))
+
+and Type_toString (ty:Type) : string =
+  case ty of
+    UNIT => "UNIT"
+  | BOOL => "BOOL"
+  | STRING => "STRING"
+(*| IMP (A,B) => IMP (A,B) *)
+  | PI r => 
+  let 
+    val opa = get_nondepfuntype_opt r
+  in
+    if (!arrows_enabled) andalso (isSome opa) then
+      case opa of
+        NONE => raise (excErr "Impossible exception.")
+      | SOME (ty1,ty2) => paren((Type_toString ty1)^sImpl^(Type_toString ty1))
+    else
+      sPi^(Expr_toString r) (*compute r*)
+  end
+  | U n => "U"^(Int.toString (nat_toInt n))
+and Value_toString (v:Value) : string = (
+case v of
+  Unit => "()"
+| Bool b => (if b then "true" else "false")
+| String s => "\"s\""
+| Fun e => Expr_toString e
+| Type ty => Type_toString ty
+);
+
+fun TypedValue_toString(v:Value) : string = (
+  (Value_toString v)^":"^(Value_toString (typeof v))
+);
+PolyML.addPrettyPrinter (fn _ => fn _ => fn v => PolyML.PrettyString(TypedValue_toString v));
+fun enable_arrows () = (arrows_enabled:=true; print_endl "The arrow printing is now enabled.");
+fun disable_arrows () = (arrows_enabled:=false; print_endl  "The arrow printing is now disabled.");
+(**)
+val idX = abs (("x",STRING), var ("x",STRING));
+val idX_type = typeofexpr idX; (* "X->X" , or sth like "Pi (x:X) X" *)
+val res = evalexpr (app (idX,(con (String "test"))));
+
+val idF = abs (("y",idX_type), var ("y",idX_type));
+
+val res = evalexpr (app ((app (idF,idX)),(con (String "test"))));
+
+val idF_type = typeofexpr idF;
+val idF_type_type = typeoftype idF_type;
+val idF_type_type_type = typeoftype idF_type_type;
+(**)
+
+
 val idX = Fun (abs (("x",STRING), var ("x",STRING)));
 val idX_type = typeof idX;
 val res = eval (APP idX (String "test"));
@@ -441,11 +502,28 @@ val res = eval (APP idX (String "test"));
 val vy = ("y",get_type (idX_type));
 val idF = Fun (abs (vy, var vy));
 
-val res0 = (APP idF idX)
-val res1 = eval (APP idF idX)
+val res0 = (APP idF idX);
+val res1 = eval (APP idF idX);
+
+
+val _ = print_endl "======================";
+val _ = enable_arrows ();
+val idX = idX;
+val idX_type = typeof idX;
+val res = eval (APP idX (String "test"));
 
 val res = eval (APP (APP idF idX) (String "test"));
+val idF_type = typeof idF;
+val idF_type_type = typeof idF_type;
+val idF_type_type_type = typeof idF_type_type;
 
+val _ = print_endl "======================";
+val () = disable_arrows ();
+val idX = idX;
+val idX_type = typeof idX;
+val res = eval (APP idX (String "test"));
+
+val res = eval (APP (APP idF idX) (String "test"));
 val idF_type = typeof idF;
 val idF_type_type = typeof idF_type;
 val idF_type_type_type = typeof idF_type_type;

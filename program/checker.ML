@@ -1145,6 +1145,8 @@ val sDefEqv = "\226\137\161 "
 val sDefEq = "\226\137\148 "
 val sEmptySet = "\226\136\133"
 val sDerives = "\226\138\162 "
+val sPi = "\226\136\143" (*∏*)
+val sMaps = "\226\134\166 " (*↦*)
 
 val sEps = "\201\155" (*small epsilon: https://symbl.cc/en/025B/ *)
 val sSub = "\226\138\134 "
