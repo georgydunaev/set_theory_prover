@@ -50,9 +50,10 @@ fun paren s = "("^s^")"
 (*fun parenf s flag = if flag then paren s else s*)
 val sImpl = "\226\134\146 " (*→*)
 val sDerives = "\226\138\162 "
-val sPi = "\226\136\143\226\136\145\226\136\144" (*∏*)
+val sPi = "\226\136\143" (*∏*)
 val sCoPi = "\226\136\144" (*the symbol ∐ has non-standard view, and it is drawn poorly in terminal *)
 val sSi = "\226\136\145" (*∑*)
+val sSigma = sSi;
 val sMaps = "\226\134\166 " (*↦*)
 
 (*226 136 144*)
@@ -215,6 +216,9 @@ datatype Expr = (* de Brujin (to avoid alpha-conversion) *)
 | app of Expr * Expr
 *)
 
+
+
+
 datatype Expr =
   var of (string * Type)
 | con of Value
@@ -225,26 +229,65 @@ and Fam =
 | FAM of Type * nat (* universe number n *)
 *)
 and Type =
+(** 1) usual data **)
   UNIT
 | BOOL
 | STRING
-(**| IMP of Type * Type **)
-(*
-| VALUE
-| TYPE
-*)
+(** 2) higher-order functions **)
+(*| IMP of Type * Type (* too simple non-dependent variant *) *)
 | PI of Expr
+(** 3) types are also data **)
+(*| TYPE  (* leads to contradictions, use universes instead *) *)
 | U of nat
+(** 4) user-defined constants? **)
+(*| VALUE (* no need for such container of itself yet *) *)
+(** 5) uncalculated lambda expression **)
+| RAW of Expr (* types are also depend on global and local context of other named types and values *)
 and Value =
+(** 1) usual data **)
   Unit
 | Bool of bool
 | String of string
+(** 2) higher-order functions **)
 | Fun of Expr
+(* | DepPair of ... (deliberately not included) *)
+(** 3) types are also data **)
 | Type of Type
+(** 4) user-defined constants? **)
+| User of (string * Type)
+(*
+first approach: 
+a) let global variables be user-defined constants 
+b) try to store computational rules somehow if it is possible
+second approach:
+if it doesn't work, maybe parametrise Expr or Value somehow
+*)
 (*
 | Value of Value
 *)
 ;
+
+
+
+
+(** User-defined constants: **)
+val user_consts : (string * Type) list ref = ref [];
+
+(** Sigma **)
+(* con (Type (U ze)) *)
+
+val s1 : Type = PI (abs (("F", (RAW (var ("A", U ze)))), con (Type (U ze)) )); (* a bit strange but ok*)
+val s2 : Type = PI (abs (("G", s1), con (Type (U ze)) ));
+val s3 : Type = PI (abs (("A", U ze), con (Type s2)));
+(*val Sigma : string ="Sigma"*)
+val res = (sSigma, s3);
+user_consts := res :: (!user_consts);
+val Sigma : Value = User res;
+
+
+
+(*val idX = abs (("x",STRING), var ("x",STRING));*)
+
 
 val consts : (string * Value) list = [];
 
@@ -275,6 +318,7 @@ fun get_expr (v:Value) : Expr =
 fun get_type (v:Value) : Type =
   case v of
     Type ty => ty 
+  | User (st, ty) => ty
   | _ => raise (excErr "This value is not a type!")
 ;
 
@@ -320,7 +364,8 @@ and isFree ((x',ty'))(e:Expr):bool =
     var (x,ty) => ((x'=x) andalso (ty'=ty))
   | con va => (
     case va of
-      Fun enew => (isFree (x',ty') enew) 
+        Fun enew => (isFree (x',ty') enew) 
+      (*| User (nm, ty) => (isFree (x',ty') ty???) *) 
       | _ => false
     )
   | abs ((x,ty),w) => if (x=x') andalso (ty=ty') then false else (isFree (x',ty') w)
@@ -337,14 +382,15 @@ and typeoftype (ty:Type) : Type =
   | BOOL => U ze
   | STRING => U ze
 (**  | IMP (A,B) => U ze **)
-  | PI r => (* the type of r must not be depended *)
+  | PI r => (* the type of r must not be depended *) (
   let
     val (ty1,ty2) = get_nondepfuntype r
     val _ = (case ty2 of U _ => () | _ => raise (excErr "The range of a family of types must be a universe."))
   in 
     max_universe (typeoftype (domain r)) (ty2) (* todo: type of domain of r (minimal universe) *)
-  end
+  end)
   | U n => U (su n)
+  | RAW e => typeoftype(computetype(RAW e))(*evalexpr*)   
 (**?  | _ => U ze **)
 and typeofvalue (v:Value) : Type =
   case v of
@@ -353,6 +399,7 @@ and typeofvalue (v:Value) : Type =
   | String _ => STRING
   | Fun e => typeofexpr e
   | Type ty => typeoftype ty 
+  | User (st,ty) => ty 
 (**?  | _ => U ze **)
 and typeofapp (e1, e2) : Type =
   let 
@@ -377,7 +424,13 @@ and typeofexpr (e:Expr) : Type =
   | app (e1, e2) => typeofapp (e1, e2)
 and evalexpr (e:Expr) : Value =
   case (compute e) of
-    var (st,ty) => raise (excErr "That value is just a variable!") (** ? **)
+    var (st,ty) =>
+     (** TODO: lookup in the global context "user_consts" first to checjk if it is there **)
+     (*user_consts*)
+     (*
+     raise (excErr "That value is just a variable!") (** ? **)
+     *)
+     User (st, ty)
   | con va => va  (* retrieving value. ??? cheking its type??? todo *)
   | abs ((st,ty),w) => (Fun (abs ((st,ty),w)))
   | app (e1, e2) => (Fun (app (e1, e2)))  (* ? rename constructor Fun to Exp maybe *)
@@ -403,9 +456,8 @@ and substitute (w,ty) x u = (
   | con va => con va
   | abs ((s,ty'),e) => if (w=s) andalso (ty=ty') then abs((s,ty),e) else abs((s,ty),substitute (w,ty) x e)  (* todo: raise exception if variables of different type have the same name *)
   | app (e1,e2) => app (substitute (w,ty) x e1,substitute (w,ty) x e2)
-);
-
-fun computetype (ty:Type) : Type =
+)
+and computetype (ty:Type) : Type =
   case ty of
     UNIT => UNIT
   | BOOL => BOOL
@@ -413,6 +465,7 @@ fun computetype (ty:Type) : Type =
 (*| IMP (A,B) => IMP (A,B) *)
   | PI r => PI (compute r)
   | U n => U n
+  | RAW e => get_type (evalexpr e)
 ;
 
 (**
@@ -426,6 +479,7 @@ fun eval (v:Value) : Value =
   | String s => String s
   | Fun e => evalexpr e
   | Type ty => Type (computetype ty)
+  | User (st,ty) => User (st,ty) (** todo: add somewhere a lookup for a computation **)
 ;
 
 fun APP (f:Value) (x:Value) : Value =
@@ -469,6 +523,7 @@ and Type_toString (ty:Type) : string =
       sPi^(Expr_toString r) (*compute r*)
   end
   | U n => "U"^(Int.toString (nat_toInt n))
+  | RAW e => Expr_toString e(*evalexpr*)
 and Value_toString (v:Value) : string = (
 case v of
   Unit => "()"
@@ -476,6 +531,7 @@ case v of
 | String s => "\"s\""
 | Fun e => Expr_toString e
 | Type ty => Type_toString ty
+| User (st,ty) => st (** todo: add later a notation **)
 );
 
 fun TypedValue_toString(v:Value) : string = (
@@ -511,6 +567,18 @@ val res1 = eval (APP idF idX);
 
 
 val _ = print_endl "======================";
+val () = disable_arrows ();
+val idX = idX;
+val idX_type = typeof idX;
+val res = eval (APP idX (String "test"));
+
+val res = eval (APP (APP idF idX) (String "test"));
+val idF_type = typeof idF;
+val idF_type_type = typeof idF_type;
+val idF_type_type_type = typeof idF_type_type;
+
+val qqq = Sigma;
+val _ = print_endl "======================";
 val _ = enable_arrows ();
 val idX = idX;
 val idX_type = typeof idX;
@@ -521,18 +589,11 @@ val idF_type = typeof idF;
 val idF_type_type = typeof idF_type;
 val idF_type_type_type = typeof idF_type_type;
 
-val _ = print_endl "======================";
-val () = disable_arrows ();
-val idX = idX;
-val idX_type = typeof idX;
-val res = eval (APP idX (String "test"));
 
-val res = eval (APP (APP idF idX) (String "test"));
-val idF_type = typeof idF;
-val idF_type_type = typeof idF_type;
-val idF_type_type_type = typeof idF_type_type;
 val _ = print_endl "======================";
-print_endl "Demonstaration a of dependednt function.";
+val _ = print_endl "Demonstaration of a dependent function.";
+val qqq = Sigma;
+
 (*val f = *)
 
 (*
