@@ -375,21 +375,21 @@ and isFreeType (x',ty')(ty:Type):bool = (* Is the variable free in this type ?*)
   | STRING =>false
   | PI r => (isFree (x',ty') r) (** orelse (isFreeType (x',ty') (typeofexpr r)) **)
   | U n => false
-  | RAW e => isFreeType (x',ty') (computetype(RAW e))
+  | RAW e => (isFree (x',ty') e)
+  (*isFreeType (x',ty') (computetype(RAW e)) it had error!*)
+and isFreeVar (x',ty') (x,ty):bool =
+    ((x'=x) andalso (ty'=ty)) 
+    orelse
+    (isFreeType (x',ty') (ty))
 and isFree (x',ty')(e:Expr):bool =
   case e of
-    var (x,ty) => 
-    (
-      ((x'=x) andalso (ty'=ty))
-    ) 
-    orelse
-    (isFreeType (x',ty') (ty)) 
+    var (x,ty) => isFreeVar (x',ty') (x,ty)
   | con va => (isFreeValue (x',ty') va)
   | abs ((x,ty),w) => if (x=x') andalso (ty=ty') then false else
   (
-   (isFree (x',ty') w)
+   (isFree (x',ty') w)  (** TODO: ! **)
    orelse
-   (isFree (x',ty') (con (Type (ty))))    
+   (isFreeType (x',ty') ty)  
   )
   | app (e1, e2) => ((isFree (x',ty') e1) orelse (isFree (x',ty') e2))
 and domain (e:Expr) : Type =
@@ -487,7 +487,8 @@ and computetype (ty:Type) : Type =
 (*| IMP (A,B) => IMP (A,B) *)
   | PI r => PI (compute r)
   | U n => U n
-  | RAW e => get_type (evalexpr e)
+  | RAW e => get_type (evalexpr e)  (** check for errors! **)
+  (* *)
 ;
 
 (**
