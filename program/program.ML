@@ -346,7 +346,8 @@ fun get_nondepfuntype_opt (r:Expr) : (Type * Type) option =
   let
     val  ((st,ty1),w) = get_abs r (** todo: it may be better **)
     (*val famtype = typeofexpr r *)
-    val ty2 = typeofexpr w;
+    (*val ty2 = typeofexpr w; (*WRONG?*)*)
+    val ty2 = RAW w;
   in
     if isFree (st,ty1) w then NONE else SOME (ty1,ty2)
   end
@@ -511,19 +512,20 @@ and Type_toString (ty:Type) : string =
   | BOOL => "BOOL"
   | STRING => "STRING"
 (*| IMP (A,B) => IMP (A,B) *)
+  | RAW e => (Expr_toString e)
   | PI r => 
-  let 
+  (let 
     val opa = get_nondepfuntype_opt r
   in
     if (!arrows_enabled) andalso (isSome opa) then
       case opa of
         NONE => raise (excErr "Impossible exception.")
-      | SOME (ty1,ty2) => paren((Type_toString ty1)^sImpl^(Type_toString ty1))
+      | SOME (ty1,ty2) => paren((Type_toString ty1)^sImpl^(Type_toString ty2))
     else
       sPi^(Expr_toString r) (*compute r*)
-  end
+  end)
   | U n => "U"^(Int.toString (nat_toInt n))
-  | RAW e => Expr_toString e(*evalexpr*)
+
 and Value_toString (v:Value) : string = (
 case v of
   Unit => "()"
@@ -577,7 +579,7 @@ val idF_type = typeof idF;
 val idF_type_type = typeof idF_type;
 val idF_type_type_type = typeof idF_type_type;
 
-val qqq = Sigma;
+val sigma_form = Sigma;
 val _ = print_endl "======================";
 val _ = enable_arrows ();
 val idX = idX;
@@ -592,7 +594,7 @@ val idF_type_type_type = typeof idF_type_type;
 
 val _ = print_endl "======================";
 val _ = print_endl "Demonstaration of a dependent function.";
-val qqq = Sigma;
+val sigma_form = Sigma;
 
 (*val f = *)
 
