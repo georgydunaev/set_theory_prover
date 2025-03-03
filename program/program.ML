@@ -360,16 +360,37 @@ and get_nondepfuntype (r:Expr) : Type * Type =
   in
     (ty1,ty2)
   end
-and isFree ((x',ty'))(e:Expr):bool =
+and isFreeValue (x',ty')(v:Value):bool =
+  case v of
+    Unit => false
+  | Bool _ => false (*const, but later a reflection will be developed *)
+  | String _ => false
+  | Fun e => isFree (x',ty') e
+  | Type ty => (isFreeType (x',ty') ty) 
+  | User (st,ty) => (isFreeType (x',ty') ty)
+and isFreeType (x',ty')(ty:Type):bool = (* Is the variable free in this type ?*)
+  case ty of
+    UNIT => false
+  | BOOL => false
+  | STRING =>false
+  | PI r => (isFree (x',ty') r) (** orelse (isFreeType (x',ty') (typeofexpr r)) **)
+  | U n => false
+  | RAW e => isFreeType (x',ty') (computetype(RAW e))
+and isFree (x',ty')(e:Expr):bool =
   case e of
-    var (x,ty) => ((x'=x) andalso (ty'=ty))
-  | con va => (
-    case va of
-        Fun enew => (isFree (x',ty') enew) 
-      (*| User (nm, ty) => (isFree (x',ty') ty???) *) 
-      | _ => false
-    )
-  | abs ((x,ty),w) => if (x=x') andalso (ty=ty') then false else (isFree (x',ty') w)
+    var (x,ty) => 
+    (
+      ((x'=x) andalso (ty'=ty))
+    ) 
+    orelse
+    (isFreeType (x',ty') (ty)) 
+  | con va => (isFreeValue (x',ty') va)
+  | abs ((x,ty),w) => if (x=x') andalso (ty=ty') then false else
+  (
+   (isFree (x',ty') w)
+   orelse
+   (isFree (x',ty') (con (Type (ty))))    
+  )
   | app (e1, e2) => ((isFree (x',ty') e1) orelse (isFree (x',ty') e2))
 and domain (e:Expr) : Type =
   case (compute e) of
@@ -431,7 +452,7 @@ and evalexpr (e:Expr) : Value =
      (*
      raise (excErr "That value is just a variable!") (** ? **)
      *)
-     User (st, ty)
+     User (st, ty) (** need fix?! **)
   | con va => va  (* retrieving value. ??? cheking its type??? todo *)
   | abs ((st,ty),w) => (Fun (abs ((st,ty),w)))
   | app (e1, e2) => (Fun (app (e1, e2)))  (* ? rename constructor Fun to Exp maybe *)
@@ -593,7 +614,7 @@ val idF_type_type_type = typeof idF_type_type;
 
 
 val _ = print_endl "======================";
-val _ = print_endl "Demonstaration of a dependent function.";
+val _ = print_endl "Demonstration of a dependent type.";
 val sigma_form = Sigma;
 
 (*val f = *)
