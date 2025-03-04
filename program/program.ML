@@ -13,22 +13,13 @@ rlwrap poly --use program.ML
 
 *)
 
-PolyML.print_depth 1000;
-fun print_endl s = print (s^"\n")
-exception excErr of string
-fun ERROR s = (raise (excErr s));
+PolyML.use "errorhandling";
+PolyML.use "set";
+PolyML.use "unicodedefs";
 
 
 
-
-
-
-
-
-
-
-
-(*********************************
+(*********************************)
 
 structure Fm =
 struct

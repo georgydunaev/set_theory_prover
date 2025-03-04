@@ -1,62 +1,21 @@
-(*
-Here the mechanism of theories will be implemented.
+PolyML.use "errorhandling";
 
-https://github.com/polyml/polyml/tree/master/basis
-*)
-
-(*
-polyc program.ML ; ./a.out
-sed -i 's/[[:blank:]]*$//' program.ML
-
-polyc program.ML & ./a.out
-rlwrap poly --use program.ML
-
-*)
-
-PolyML.print_depth 1000;
-fun print_endl s = print (s^"\n")
-exception excErr of string
-fun ERROR s = (raise (excErr s));
 (** Error strings **)
 val eTermSubst = "Variables in the term are bounded by a quantifier."
 val eFmNotFound = "Formula not found in ctx."
-val eBadSimSubst = "Bad simultaneous substitution."
+val eBadSimSubst = "Bad simultaneous substitution.";
 
-signature SET =
-sig
-  eqtype 'a t
-  val empty: ('a t)
-  val contains: (''a t) * ''a -> bool
-  val insert: (''a t) * ''a -> (''a t)
-  val isEmpty: ('a t) -> bool
-  val toList: ('a t) -> 'a list 
-end;
+(*PolyML.cd "../examples";*)
+PolyML.use "set";
 
-structure Set :> SET =
-struct
-  (* Explicitly require 'a to be an equality type *)
-  type 'a t = 'a list 
-  val empty = ([] : 'a t)
-  fun contains(s:''a t, n:''a) = List.exists (fn (elem:''a) => elem = n) s
-  fun insert(s:''a t, n:''a) = if contains (s,n) then s else (n :: s)
-  fun isEmpty(s) = List.null s
-  fun toList(s) = s
-end;
+(*
+This will attempt to read the file myfile. If myfile does not exist, it will read myfile.ML instead (and if that doesn't exist, it will try myfile.sml). Included files may also contain nested calls to use. File names are interpreted with respect to the current working directory. Initially, the current working directory is the same as the Unix directory in which the Poly/ML session was started. The current working directory may be changed using PolyML.cd, for example:
+*)
 
-Set.empty;
+PolyML.use "unicodedefs";
 
 
-fun paren s = "("^s^")"
-(*fun parenf s flag = if flag then paren s else s*)
-val sImpl = "\226\134\146 " (*→*)
-val sDerives = "\226\138\162 "
-val sPi = "\226\136\143" (*∏*)
-val sCoPi = "\226\136\144" (*the symbol ∐ has non-standard view, and it is drawn poorly in terminal *)
-val sSi = "\226\136\145" (*∑*)
-val sSigma = sSi;
-val sMaps = "\226\134\166 " (*↦*)
 
-(*226 136 144*)
 (*structure FmAtom =
 struct
 datatype 'a t =
@@ -70,99 +29,6 @@ end;*)
 
 
 
-(** Functional extensivity **)
-
-val errEqObj = excErr "Objects are not equal."
-val errPaths = excErr "Equality error: the paths being used don't have a common endpoint."
-
-(**
-Idea: store function as an expression.
-Computing a type of a lambda expression is obtaining a function.
-But then the type of actual function will be depending on data, this is not possible here.
-**)
-signature lol = sig end;
-
-signature EQ =
-sig
-  type 'a t
-  val refl : 'a -> 'a t;
-  val sym  : 'a t -> 'a t;
-  val trans  : 'a t -> 'a t -> 'a t; 
-  structure EqFn: lol;
-(*
-  val r : 'a -> 'a;
-  val l : 'a -> 'a;
-( (x=y) ) handle e => false
-*)
-end;
-
-fun f1 x:bool = x;
-fun f2 x:bool = x;
-
-(*val w = (f1 = f2);*)
-
-datatype ''a myref = myref of ''a ref;
-
-(*
-Idea:
-instead of objects "'a" use ": unit -> 'a"
-so every type will be a function type.
-
-don't try to dynamically distinguish between function and object types, it seems to be impossible
-*)
-
-(**
- function overloading is not supported
-**)
-fun isEq (x:'a->'b) (y:'a->'b) : bool = (
-  false
- );
-fun isEq (x:unit ->''b) (y:unit ->''b) : bool = (
-  ((x ())=(y ()))
-);
-
-(*
-I want some reasonable computable definition of equality of functions.
-
-
-
-lam v t
-ap t s
-
-e: v -> ?
-
-(fn (x,y)=> x) (a,a) = (fn (x,y)=> y) (a,a)
-
-a=a /\ a=a ==> (a,a) = (a,a)
-
-fst(a,a) = a
-
-snd(a,a) = a
-
-a=a
-
-
-swp(swp(x,y))=(x,y)
-
-swp(x,y) = (y,x)
-
-swp(swp(x,y)) = swp(y,x) = (x,y)
-
-(x,y) = (x,y)
-
-APP SWP (APP SWP (PAIR "X" "Y"))
-
-1) case analysis by datatypes
-2) computation via syntactic rules
-3) providing a function from opaque type structure to syntactic datatype gives syntactic presentation of a computed object. (so not evrything need to be implemented)
-
-instead of 'a, i need 'a Value.t, which has presentation in syntax.
-
-What is inside ('x -> 'y) Value.t ?
-
-Do I need functor?
-
-*)
 
 (*
 structure Expr =

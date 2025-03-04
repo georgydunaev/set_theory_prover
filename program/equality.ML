@@ -1,3 +1,97 @@
+PolyML.use "set";
+(** Functional extensivity **)
+
+val errEqObj = excErr "Objects are not equal."
+val errPaths = excErr "Equality error: the paths being used don't have a common endpoint."
+
+(**
+Idea: store function as an expression.
+Computing a type of a lambda expression is obtaining a function.
+But then the type of actual function will be depending on data, this is not possible here.
+**)
+signature lol = sig end;
+
+signature EQ =
+sig
+  type 'a t
+  val refl : 'a -> 'a t;
+  val sym  : 'a t -> 'a t;
+  val trans  : 'a t -> 'a t -> 'a t; 
+  structure EqFn: lol;
+(*
+  val r : 'a -> 'a;
+  val l : 'a -> 'a;
+( (x=y) ) handle e => false
+*)
+end;
+
+fun f1 x:bool = x;
+fun f2 x:bool = x;
+
+(*val w = (f1 = f2);*)
+
+datatype ''a myref = myref of ''a ref;
+
+(*
+Idea:
+instead of objects "'a" use ": unit -> 'a"
+so every type will be a function type.
+
+don't try to dynamically distinguish between function and object types, it seems to be impossible
+*)
+
+(**
+ function overloading is not supported
+**)
+fun isEq (x:'a->'b) (y:'a->'b) : bool = (
+  false
+ );
+fun isEq (x:unit ->''b) (y:unit ->''b) : bool = (
+  ((x ())=(y ()))
+);
+
+(*
+I want some reasonable computable definition of equality of functions.
+
+
+
+lam v t
+ap t s
+
+e: v -> ?
+
+(fn (x,y)=> x) (a,a) = (fn (x,y)=> y) (a,a)
+
+a=a /\ a=a ==> (a,a) = (a,a)
+
+fst(a,a) = a
+
+snd(a,a) = a
+
+a=a
+
+
+swp(swp(x,y))=(x,y)
+
+swp(x,y) = (y,x)
+
+swp(swp(x,y)) = swp(y,x) = (x,y)
+
+(x,y) = (x,y)
+
+APP SWP (APP SWP (PAIR "X" "Y"))
+
+1) case analysis by datatypes
+2) computation via syntactic rules
+3) providing a function from opaque type structure to syntactic datatype gives syntactic presentation of a computed object. (so not evrything need to be implemented)
+
+instead of 'a, i need 'a Value.t, which has presentation in syntax.
+
+What is inside ('x -> 'y) Value.t ?
+
+Do I need functor?
+
+*)
 
 structure Eq :> EQ =
 struct
@@ -46,6 +140,7 @@ struct
   end;
   
 end;
+
 
 
 structure EqFn =
