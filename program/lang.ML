@@ -110,7 +110,7 @@ type Expr = (Term, Term) GExpr;
 
 datatype Term =
 (** 0) variable **)
-  VAR of string
+  VAR of string * Term
   
 (** 1) usual data types **)
 | UNIT
@@ -186,7 +186,7 @@ fun GExpr_toString (GValue_toString: 'value -> string)
 (GType_toString: 'type -> string) 
 (e:('value, 'type) GExpr) : string =
   case e of
-    var (st,ty) => st(**)
+    var (st,ty) => st^":"^(GType_toString ty) (*!*)
   | con va => GValue_toString va
   | abs ((st,ty),w) => paren(paren(st^":"^(GType_toString ty))^sMaps^(GExpr_toString GValue_toString GType_toString w)) 
   | app (e1, e2) => paren((GExpr_toString GValue_toString GType_toString e1)^" "^(GExpr_toString GValue_toString GType_toString e2))
@@ -207,7 +207,7 @@ fun Expr_toString e = GExpr_toString Term_toString Term_toString e
 and Term_toString (t:Type) : string = (
   case t of
   (** Unknown: **)
-    VAR s => s
+    VAR (st,ty) => st
   | RAW e => "<"^(Expr_toString e)^">"
   | User (st,ty) => st (** todo: add later a notation **)
   (** Types: **)
@@ -353,7 +353,7 @@ fun get_nondepfuntype_opt (r:Expr) : (Type * Type) option =
 and isFreeTerm (x',ty')(v:Value) : bool =
   case v of
   (** Unknown **)
-    VAR s => (x'= s) (**!!! it is not that simple! **)
+    VAR (st,ty) => (x'= st) (**!!! it is not that simple! **)
   | RAW e => (isFree (x',ty') e)
   | User (st,ty) => false (**! (isFreeType (x',ty') ty) **)
   (** Values **)
@@ -495,7 +495,7 @@ and typeofexpr (e:Expr) : Type =
   | app (e1, e2) => typeofapp (e1, e2)
 and evalexpr (e:Expr) : Value = (** it is assumed that the output is a value **)
   case (compute e) of
-    var (st,ty) => VAR st(**Var st (*(st,ty)*)**)
+    var (st,ty) => VAR (st,ty)(**Var st (*(st,ty)*)**)
   | con va => va  (* retrieving value. ??? cheking its type??? todo *)
   | abs ((st,ty),w) => (Fun (abs ((st,ty),w)))
   | app (e1, e2) => (Fun (app (e1, e2)))  (* ? rename constructor Fun to Exp maybe *)
@@ -567,10 +567,10 @@ let
 (*
   val s3 : Type = PI (abs (("F", (VAR ("A", U ze))), con (Type (U ze)) )); (* a bit strange but ok*)
 *)
-(**
+
   val s4 = (VAR ("A", U ze));
-**)
-  val s4 = (VAR "A");  
+
+  (*val s4 = (VAR "A");*)
   computetype s4;
   print_endl "qwwe";
   val s3 = PI' "F" s4 (U ze);
