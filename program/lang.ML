@@ -206,8 +206,11 @@ fun Expr_toString e = GExpr_toString Term_toString Term_toString e
 
 and Term_toString (t:Type) : string = (
   case t of
+  (** Unknown: **)
     VAR s => s
-(**Types:**)
+  | RAW e => "<"^(Expr_toString e)^">"
+  | User (st,ty) => st (** todo: add later a notation **)
+  (** Types: **)
   | UNIT => "UNIT"
   | BOOL => "BOOL"
   | STRING => "STRING"
@@ -223,12 +226,12 @@ and Term_toString (t:Type) : string = (
       sPi^(Expr_toString r)
   end)
   | U n => "U"^(Int.toString (nat_toInt n))
-(** Values: **)
+  (** Values: **)
   | Unit => "()"
   | Bool b => (if b then "true" else "false")
   | String s => "\"s\""
   | Fun e => Expr_toString e
-  | User (st,ty) => st (** todo: add later a notation **)
+
 );
 
 fun TypedValue_toString(v:Value) : string = (
@@ -285,8 +288,8 @@ case e of
   abs ((st,ty),w) => ((st,ty),w)
 | _ => raise (excErr "This expression is not an abstraction!")
 ;
-
-fun get_abs (e:Term) = get_abs e;
+(**???*)
+fun get_abs (e:Expr) = get_absG e;
 
 
 
@@ -341,32 +344,32 @@ fun get_nondepfuntype_opt (r:Expr) : (Type * Type) option =
   let
     val  ((st,ty1),w) = get_abs r (** todo: it may be better **)
     (*val famtype = typeofexpr r *)
-    (*val ty2 = typeofexpr w; (*WRONG?*)*)
-    val ty2 = typeofexpr (RAW w);
+    val ty2 = typeofexpr w; (*WRONG?*)
+    (*val ty2 = typeofexpr (RAW w);*)
   in
     if isFree (st,ty1) w then NONE else SOME (ty1,ty2)
   end
 
-fun isFreeTerm (x',ty')(v:Value) : bool =
+and isFreeTerm (x',ty')(v:Value) : bool =
   case v of
   (** Unknown **)
-    Var s => (x'= s) (**!!! it is not htat simple! **)
-  (** Known **)
+    VAR s => (x'= s) (**!!! it is not that simple! **)
+  | RAW e => (isFree (x',ty') e)
+  | User (st,ty) => false (**! (isFreeType (x',ty') ty) **)
+  (** Values **)
   | Unit => false
   | Bool _ => false (*const, but later a reflection will be developed *)
   | String _ => false
   | Fun e => isFree (x',ty') e
-  | FUN te => false (* maybe not , later *)
-  | User (st,ty) => false (**! (isFreeType (x',ty') ty) **)
-
-
+  (*| FUN te => false (* maybe not , later *)*)
+  (** Types **)
   | UNIT => false
   | BOOL => false
   | STRING =>false
-  | Pi r => (isFree (x',ty') r) (**! false **) (** orelse (isFreeType (x',ty') (typeofexpr r)) **)
-  | PI tr => false
+  | PI r => (isFree (x',ty') r) (**! false **) (** orelse (isFreeType (x',ty') (typeofexpr r)) **)
+  (*| PI tr => false*)
   | U n => false
-  | RAW e => (isFree (x',ty') e)
+
   (*isFreeType (x',ty') (computetype(RAW e)) it had error!*)
 (** MOVED:
 and
@@ -389,7 +392,7 @@ and isFree (x',ty')(e: ('value, 'type) GExpr):bool =
   | app (e1, e2) => ((isFree (x',ty') e1) orelse (isFree (x',ty') e2))
   
 **)
-and isFree x : (Value, Type) GExpr -> bool = isFreeG (isFreeTerm) (isFreeTerm) x
+and isFree x : (Value, Type) GExpr -> bool = (isFreeG (isFreeTerm) (isFreeTerm) x)
 
 (**
 and 
@@ -404,50 +407,57 @@ and typeofterm (t:Term) : Type =
   case t of
   (** Unknown **)
     VAR s => raise (excErr "todo: add type to VAR")
-  | RAW e => typeoftype(computetype(RAW e))(*evalexpr*)
+  | RAW e => (typeofterm(evalexpr e)) (*typeofterm(computetype(RAW e))(*evalexpr*)*)
   | User (st,ty) => ty 
   (** Types **)
   | UNIT => U ze
   | BOOL => U ze
   | STRING => U ze
   | PI r => (* the type of r must not be depended *)
-  let
-    val (ty1,ty2) = get_nondepfuntypeT r
-    val _ = (case ty2 of U _ => () | _ => raise (excErr "The range of a family of types must be a universe."))
-  in 
-    max_universe (typeoftype (domain r)) (ty2) (* todo: type of domain of r (minimal universe) *)
-  end
+  
+    (case !get_nondepfuntype_opt_ref r of
+      NONE => raise (excErr "Family of types must not be dependent.")
+    | SOME (ty1,ty2) =>
+    let
+      val _ = (
+        case ty2 of U _ => ()
+        | _ => raise (excErr "The range of a family of types must be a universe.")
+      )
+    in 
+      max_universe (typeofterm (domain r)) (ty2)
+      (* todo: type of domain of r (minimal universe) *)
+    end)
   | U n => U (su n)
   (** Values **)
   | Unit => UNIT
   | Bool _ => BOOL
   | String _ => STRING
-  | Fun e => typeofexpr e
+  | Fun e => (typeofexpr e)
 and isuniv (t:Term) : bool option =
   case t of
   (** Unknown: **)
-    Var s => NONE (*raise (excErr "isuniv: It is variable!")*)
+    VAR s => NONE (*raise (excErr "isuniv: It is variable!")*)
   | User (st,ty) => NONE
   | RAW e => isuniv (evalexpr e)
   (** Known: **)
   | U n => SOME true
   | _ => SOME false
-and istype (t:Term) : bool option=
+and istype (t:Term) : bool option =
   case t of 
   (** Unknown: **)
-    Var s => NONE(*raise (excErr "istype: It is variable!") *)
+    VAR s => NONE(*raise (excErr "istype: It is variable!") *)
   | User (st,ty) => NONE
   | RAW e => istype (evalexpr e)
   (** Known: **)
   | UNIT => SOME true
-  | BOOL _ => SOME true
-  | STRING _ => SOME true
+  | BOOL => SOME true
+  | STRING => SOME true
   | PI e => SOME true
   | _ => SOME false
-and isval (t:Term) : bool option=
+and isval (t:Term) : bool option =
   case t of
   (** Unknown: **)
-    Var s => NONE(*raise (excErr "isval: It is variable!") *)
+    VAR s => NONE(*raise (excErr "isval: It is variable!") *)
   | User (st,ty) => NONE
   | RAW e => isval (evalexpr e)
   (** Known: **)
@@ -456,17 +466,22 @@ and isval (t:Term) : bool option=
   | String _ => SOME true
   | Fun e => SOME true
   | _ => SOME false
-and typeofapp (e1, e2) : Type =
+and typeofapp ((e1, e2)) : Type =
   let 
     val tye1 = typeofexpr(e1)
     val tye2 = typeofexpr(e2)
   in
-    case (evalexpr tye1) of (****!!Attention!!****)
-      Pi r => (*if domain(r) = typeofexpr(e2) then*) 
+    case tye1 of (****!!Attention!! (evalexpr tye1)****)
+    (** Unknown: **)
+    (** Known: **)
+      PI r => (*if domain(r) = typeofexpr(e2) then*) 
  (let
    val ty = (evalexpr (app (r,e1)))
  in 
-   (if istype ty then ty else raise (excErr "Value of a family is not a type!"))
+   case (istype ty) of
+     NONE => (raise (excErr "WIP: variable as an expression..."))
+   | SOME false => (raise (excErr "Value of a family is not a type!"))
+   | SOME true => ty
  end) 
     
      | _ => raise (excErr "Expression is not a function!")
@@ -474,8 +489,8 @@ and typeofapp (e1, e2) : Type =
 and typeofexpr (e:Expr) : Type =
   case e of
     var (st,ty) => ty
-  | con va => typeofvalue va
-  | abs ((st,ty),w) => Pi (abs ((st,ty), con (typeofexpr w))) 
+  | con va => typeofterm va
+  | abs ((st,ty),w) => PI (abs ((st,ty), con (typeofexpr w))) 
   (** For non-dependent case: IMP (ty, typeofexpr w) **)
   | app (e1, e2) => typeofapp (e1, e2)
 and evalexpr (e:Expr) : Value = (** it is assumed that the output is a value **)
@@ -484,82 +499,27 @@ and evalexpr (e:Expr) : Value = (** it is assumed that the output is a value **)
   | con va => va  (* retrieving value. ??? cheking its type??? todo *)
   | abs ((st,ty),w) => (Fun (abs ((st,ty),w)))
   | app (e1, e2) => (Fun (app (e1, e2)))  (* ? rename constructor Fun to Exp maybe *)
-(** It is the same in normal cases.
-and evaltexpr (e:TExpr) : Type = (** it is assumed that the output is a type **)
-  case (compute e) of
-    var (st,ty) => VAR st (*(st,ty)*)
-  | con va => va
-  | abs ((st,ty),w) => 
-      (raise (excErr "Can type be a lambda abstraction?.. not yet "))
-  | app (e1, e2) => 
-      (raise (excErr "The type was not computed."))
-**)
-
-(**
-and 
-compute (e:Expr) : Expr =
-  case e of
-    var (st,ty) => var (st,ty)
-  | con va => con va
-  | abs ((st,ty),w) => (* todo: try eta-reduction here *) 
-          (abs ((st,ty), compute w)) (* going "in depth" will be more efficient *)
-  | app (e1, e2) => 
-     let
-       val e1' = compute e1
-       val e2' = compute e2
-     in
-       case e1' of
-         abs ((st,ty),w) => substitute (st,ty) e2' w
-       | con va => get_expr va (**!**)
-       |  _ => raise (excErr "terra incognito")
-     end
-and substitute (w,ty) x u = (
-  case u of 
-    var (s,ty') => if (w=s) andalso (ty=ty') then x else var (s,ty')
-  | con va => con va
-  | abs ((s,ty'),e) => if (w=s) andalso (ty=ty') then abs((s,ty),e) else abs((s,ty),substitute (w,ty) x e)  (* todo: raise exception if variables of different type have the same name *)
-  | app (e1,e2) => app (substitute (w,ty) x e1,substitute (w,ty) x e2)
-)
-**)
-
-and computetype (ty:Type) : Type = (** it tries to simplify the type **)
+and computeterm (ty:Term) : Term = (** it tries to simplify the type **)
   case ty of
   (** Unknown **)
     VAR s => VAR s
+  | RAW e => (evalexpr e)
   (** Types **)
   | UNIT => UNIT
   | BOOL => BOOL
   | STRING => STRING
   | PI r => PI (compute r)
   | U n => U n
-  | RAWE e => (evalexpr e)
   (** Values **)
-
-(* 
-  | RAWE e => (evalexpr e)
-  | RAWT e => (evaltexpr e)  (** check for errors! The result should not be "RAW" **)
-*)
-;
-(*
-val _ = (get_nondepfuntype_opt_ref := get_nondepfuntype_opt);
-val _ = (get_nondepfuntypeT_opt_ref := get_nondepfuntypeT_opt);
-*)
-
-(**
-The type "Value" is the main type. Every entity is in it.
-**)
-fun typeof (v:Value) : Value = (*Type*) (typeofvalue v);
-val _ = (typeof_ref := typeof);
-
-fun eval (v:Value) : Value =
-  case v of
-    Var s => Var s
   | Unit => Unit
   | Bool x => Bool x
   | String s => String s
   | Fun e => evalexpr e
   | User (st,ty) => User (st,ty) (** todo: add somewhere a lookup for a computation **)
 ;
+
+val _ = get_nondepfuntype_opt_ref := get_nondepfuntype_opt;
+val _ = typeof_ref := typeofterm;
 
 fun APP (f:Value) (x:Value) : Value =
   case f of
@@ -579,8 +539,12 @@ Problem: not everything is of type "value". It must be uniform...
 **)
 
 (*fun IMP (A:Type) (B:Type) : Type = PI (abs (("_", A), con (Type B) ));*)
+val Pi = PI;
+val computetype = computeterm;
+val typeoftype = typeofterm;
 
-fun Pi' (x:string) (A:Type) (Bx:Type) : Type = Pi (abs ((x, A), con (Type Bx)));
+
+fun Pi' (x:string) (A:Type) (Bx:Type) : Type = Pi (abs ((x, A), con (Bx)));
 fun PI' (a:string) (u:Type) (Ba:Type) : Type = PI (abs ((a, u), con (Ba)));
 
 fun Imp (A:Type) (B:Type) : Type = Pi' "_" A B;
@@ -610,7 +574,7 @@ let
   computetype s4;
   print_endl "qwwe";
   val s3 = PI' "F" s4 (U ze);
-  val s2 : Type = Pi (abs (("G", s3), con (Type (U ze)) ));
+  val s2 : Type = Pi (abs (("G", s3), con (U ze) ));
   val s1 : Type = PI (abs (("A", U ze), con ( s2)));
   (*val Sigma : string ="Sigma"*)
   val res = (sSigma, s1);
