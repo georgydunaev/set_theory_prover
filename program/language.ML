@@ -72,6 +72,13 @@ datatype nat =
   ze
 | su of nat
 ;
+fun nat_toInt_acc (acc:int) (n : nat): int = 
+case n of
+  ze => acc
+| su x => nat_toInt_acc (acc+1) x 
+;
+
+val nat_toInt = nat_toInt_acc 0;
 
 
 (*
@@ -110,6 +117,8 @@ and Fam =
 | FAM of Type * nat (* universe number n *)
 *)
 and Type =
+(** 0) variable **)
+  VAR of string
 (** 1) usual data **)
   UNIT
 | BOOL
@@ -127,8 +136,10 @@ The type of any universe is also some another universe.
 (** 5) uncalculated lambda expression **)
 | RAW of Expr (* types are also depend on global and local context of other named types and values *)
 and Value =
+(** **)
+  Var of string
 (** 1) usual data **)
-  Unit
+| Unit
 | Bool of bool
 | String of string
 (** 2) higher-order functions **)
@@ -149,6 +160,63 @@ if it doesn't work, maybe parametrise Expr or Value somehow
 | Value of Value
 *)
 ;
+(** End of type definition **)
+
+fun get_nondepfuntype_opt_dummy (r:Expr) : (Type * Type) option = NONE;
+fun typeof_dummy (v:Value) : Value  = Unit;
+
+
+
+val arrows_enabled: bool ref = ref true;
+val get_nondepfuntype_opt_ref = ref get_nondepfuntype_opt_dummy;
+val typeof_ref = ref typeof_dummy;
+
+fun Expr_toString (e:Expr) : string =
+  case e of
+    var (st,ty) => st(**)
+  | con va => Value_toString va
+  | abs ((st,ty),w) => paren(paren(st^":"^(Type_toString ty))^sMaps^(Expr_toString w)) 
+  | app (e1, e2) => paren((Expr_toString e1)^" "^(Expr_toString e2))
+
+and Type_toString (ty:Type) : string =
+  case ty of
+    UNIT => "UNIT"
+  | BOOL => "BOOL"
+  | STRING => "STRING"
+(*| IMP (A,B) => IMP (A,B) *)
+  | RAW e => (Expr_toString e)
+  | PI r => 
+  (let 
+    val opa = !get_nondepfuntype_opt_ref r
+  in
+    if (!arrows_enabled) andalso (isSome opa) then
+      case opa of
+        NONE => raise (excErr "Impossible exception.")
+      | SOME (ty1,ty2) => paren((Type_toString ty1)^sImpl^(Type_toString ty2))
+    else
+      sPi^(Expr_toString r) (*compute r*)
+  end)
+  | U n => "U"^(Int.toString (nat_toInt n))
+
+and Value_toString (v:Value) : string = (
+case v of
+  Unit => "()"
+| Bool b => (if b then "true" else "false")
+| String s => "\"s\""
+| Fun e => Expr_toString e
+| Type ty => Type_toString ty
+| User (st,ty) => st (** todo: add later a notation **)
+);
+
+fun TypedValue_toString(v:Value) : string = (
+  (Value_toString v)^":"^(Value_toString (!typeof_ref v))
+);
+PolyML.addPrettyPrinter (fn _ => fn _ => fn v => PolyML.PrettyString(TypedValue_toString v));
+fun enable_arrows () = (arrows_enabled:=true; print_endl "The arrow printing is now enabled.");
+fun disable_arrows () = (arrows_enabled:=false; print_endl  "The arrow printing is now disabled.");
+(**)
+
+
 
 
 
@@ -182,17 +250,29 @@ fun max (n1:nat) (n2:nat) : nat = (if (max_hlp n1 n2) then n1 else n2);
 val test32 = max (su(su(su ze))) (su(su ze));
 val test12 = max (su ze) (su(su ze));
 
+(**TODO!**)
 fun get_expr (v:Value) : Expr =
   case v of
     Fun e => e 
-  | _ => raise (excErr "This value is not a function!")
+  | _ => (print_endl ("PROBLEM: "^(Value_toString v)); raise (excErr "This value is not a function!"))
 ;
+
+fun value_to_type (v:Value) : Type =
+  case v of
+    Type ty => ty 
+  | _ => (
+    print_endl ("PROBLEM: "^(Value_toString v)); 
+    raise (excErr "This value is not a type!")
+  )
+;
+(** WRONG:!
 fun get_type (v:Value) : Type =
   case v of
     Type ty => ty 
   | User (st, ty) => ty
   | _ => raise (excErr "This value is not a type!")
 ;
+*)
 
 fun get_abs (e:Expr) =
 case e of
@@ -351,7 +431,7 @@ and substitute (w,ty) x u = (
   | abs ((s,ty'),e) => if (w=s) andalso (ty=ty') then abs((s,ty),e) else abs((s,ty),substitute (w,ty) x e)  (* todo: raise exception if variables of different type have the same name *)
   | app (e1,e2) => app (substitute (w,ty) x e1,substitute (w,ty) x e2)
 )
-and computetype (ty:Type) : Type =
+and computetype (ty:Type) : Type = (** it tries to simplify the type **)
   case ty of
     UNIT => UNIT
   | BOOL => BOOL
@@ -359,14 +439,20 @@ and computetype (ty:Type) : Type =
 (*| IMP (A,B) => IMP (A,B) *)
   | PI r => PI (compute r)
   | U n => U n
-  | RAW e => get_type (evalexpr e)  (** check for errors! **)
+  | RAW e => value_to_type (evalexpr e)  (** check for errors! The result should not be "RAW" **)
   (* *)
 ;
+
+val _ = (get_nondepfuntype_opt_ref := get_nondepfuntype_opt);
+
+
 
 (**
 The type "Value" is the main type. Every entity is in it.
 **)
 fun typeof (v:Value) : Value = Type (typeofvalue v);
+val _ = (typeof_ref := typeof);
+
 fun eval (v:Value) : Value =
   case v of
     Unit => Unit
@@ -384,59 +470,7 @@ fun APP (f:Value) (x:Value) : Value =
 ; 
 
 
-fun nat_toInt_acc (acc:int) (n : nat): int = 
-case n of
-  ze => acc
-| su x => nat_toInt_acc (acc+1) x 
-;
 
-val nat_toInt = nat_toInt_acc 0;
-val arrows_enabled: bool ref = ref true;
-
-fun Expr_toString (e:Expr) : string =
-  case e of
-    var (st,ty) => st(**)
-  | con va => Value_toString va
-  | abs ((st,ty),w) => paren(paren(st^":"^(Type_toString ty))^sMaps^(Expr_toString w)) 
-  | app (e1, e2) => paren((Expr_toString e1)^" "^(Expr_toString e2))
-
-and Type_toString (ty:Type) : string =
-  case ty of
-    UNIT => "UNIT"
-  | BOOL => "BOOL"
-  | STRING => "STRING"
-(*| IMP (A,B) => IMP (A,B) *)
-  | RAW e => (Expr_toString e)
-  | PI r => 
-  (let 
-    val opa = get_nondepfuntype_opt r
-  in
-    if (!arrows_enabled) andalso (isSome opa) then
-      case opa of
-        NONE => raise (excErr "Impossible exception.")
-      | SOME (ty1,ty2) => paren((Type_toString ty1)^sImpl^(Type_toString ty2))
-    else
-      sPi^(Expr_toString r) (*compute r*)
-  end)
-  | U n => "U"^(Int.toString (nat_toInt n))
-
-and Value_toString (v:Value) : string = (
-case v of
-  Unit => "()"
-| Bool b => (if b then "true" else "false")
-| String s => "\"s\""
-| Fun e => Expr_toString e
-| Type ty => Type_toString ty
-| User (st,ty) => st (** todo: add later a notation **)
-);
-
-fun TypedValue_toString(v:Value) : string = (
-  (Value_toString v)^":"^(Value_toString (typeof v))
-);
-PolyML.addPrettyPrinter (fn _ => fn _ => fn v => PolyML.PrettyString(TypedValue_toString v));
-fun enable_arrows () = (arrows_enabled:=true; print_endl "The arrow printing is now enabled.");
-fun disable_arrows () = (arrows_enabled:=false; print_endl  "The arrow printing is now disabled.");
-(**)
 
 
 
@@ -452,6 +486,7 @@ fun PI' (x:string) (A:Type) (Bx:Type) : Type = PI (abs ((x, A), con (Type Bx)));
 fun IMP (A:Type) (B:Type) : Type = PI' "_" A B;
 
 
+fun PI'' (x:string) (A:Type) (Bx:Expr) : Type = PI (abs ((x, A), Bx));
 
 (** Sigma **)
 (* con (Type (U ze)) *)
@@ -459,17 +494,25 @@ fun IMP (A:Type) (B:Type) : Type = PI' "_" A B;
 
 
 (** Formation **)
+(*
 val res =
-let 
-  val s1 : Type = PI (abs (("F", (RAW (var ("A", U ze)))), con (Type (U ze)) )); (* a bit strange but ok*)
-  val s2 : Type = PI (abs (("G", s1), con (Type (U ze)) ));
-  val s3 : Type = PI (abs (("A", U ze), con (Type s2)))
+let
+*) 
+  val s3 : Type = PI (abs (("F", (RAW (var ("A", U ze)))), con (Type (U ze)) )); (* a bit strange but ok*)
+  val s4 = (RAW (var ("A", U ze)));
+  val s3 = PI' "F" s4 (U ze);
+  val s2 : Type = PI (abs (("G", s3), con (Type (U ze)) ));
+  val s1 : Type = PI (abs (("A", U ze), con (Type s2)))
   (*val Sigma : string ="Sigma"*)
-  val res = (sSigma, s3);
+  val res = (sSigma, s1);
+(*
 in
+*)
   user_consts := res :: (!user_consts);
   res
+(*
 end;
+*)
 
 val Sigma : Value = User res;
 
