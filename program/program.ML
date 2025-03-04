@@ -273,17 +273,6 @@ if it doesn't work, maybe parametrise Expr or Value somehow
 (** User-defined constants: **)
 val user_consts : (string * Type) list ref = ref [];
 
-(** Sigma **)
-(* con (Type (U ze)) *)
-
-val s1 : Type = PI (abs (("F", (RAW (var ("A", U ze)))), con (Type (U ze)) )); (* a bit strange but ok*)
-val s2 : Type = PI (abs (("G", s1), con (Type (U ze)) ));
-val s3 : Type = PI (abs (("A", U ze), con (Type s2)));
-(*val Sigma : string ="Sigma"*)
-val res = (sSigma, s3);
-user_consts := res :: (!user_consts);
-val Sigma : Value = User res;
-
 
 
 (*val idX = abs (("x",STRING), var ("x",STRING));*)
@@ -565,6 +554,66 @@ PolyML.addPrettyPrinter (fn _ => fn _ => fn v => PolyML.PrettyString(TypedValue_
 fun enable_arrows () = (arrows_enabled:=true; print_endl "The arrow printing is now enabled.");
 fun disable_arrows () = (arrows_enabled:=false; print_endl  "The arrow printing is now disabled.");
 (**)
+
+
+
+
+(**
+Problem: not everything is of type "value". It must be uniform...
+
+**)
+
+(*fun IMP (A:Type) (B:Type) : Type = PI (abs (("_", A), con (Type B) ));*)
+
+fun PI' (x:string) (A:Type) (Bx:Type) : Type = PI (abs ((x, A), con (Type Bx)));
+fun IMP (A:Type) (B:Type) : Type = PI' "_" A B;
+
+
+
+(** Sigma **)
+(* con (Type (U ze)) *)
+
+
+
+(** Formation **)
+val res =
+let 
+  val s1 : Type = PI (abs (("F", (RAW (var ("A", U ze)))), con (Type (U ze)) )); (* a bit strange but ok*)
+  val s2 : Type = PI (abs (("G", s1), con (Type (U ze)) ));
+  val s3 : Type = PI (abs (("A", U ze), con (Type s2)))
+  (*val Sigma : string ="Sigma"*)
+  val res = (sSigma, s3);
+in
+  user_consts := res :: (!user_consts);
+  res
+end;
+
+val Sigma : Value = User res;
+
+
+(**
+fun SIGMA (A:Type) (B:Expr): Value = APP (APP Sigma (Fun (con (Type A)))) (Fun (abs (("x", A), B) ) );
+
+(** Introduction **)
+let
+
+  val s : Type = PI (abs (("B", (RAW (var ("A", U ze)))), con (Type (U ze)) ));
+  val s : Type = PI (abs (("A", U ze), con (Type s)));
+in
+ ()
+end;
+
+val s4 = IMP (APP (var ("B", U ze)) (var ("x", U ze)))  ()
+val s3 = PI' "x" (var ("A", U ze)) (s4)
+val s2 = PI' "B" (IMP (var ("A", U ze)) (U ze)) (s3) 
+val s1 = PI' "A" (U ze) (s2)
+
+**)
+
+
+
+
+
 val idX = abs (("x",STRING), var ("x",STRING));
 val idX_type = typeofexpr idX; (* "X->X" , or sth like "Pi (x:X) X" *)
 val res = evalexpr (app (idX,(con (String "test"))));
