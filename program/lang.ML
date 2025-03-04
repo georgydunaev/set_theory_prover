@@ -403,18 +403,30 @@ domain (e:Expr) : Type =
   | abs ((st,ty),w) => ty
   | app (e1, e2) => raise (excErr "The domain of the expression is not computed.")
 **)
+and obtain_univ (t:Term) : Type =
+  (case (isuniv t) of
+     NONE => (typeofterm t)
+   | SOME false => (typeofterm t)
+   | SOME true => t
+  )
 and typeofterm (t:Term) : Type =
   case t of
   (** Unknown **)
-    VAR s => raise (excErr "todo: add type to VAR")
-  | RAW e => (typeofterm(evalexpr e)) (*typeofterm(computetype(RAW e))(*evalexpr*)*)
+    VAR (st,ty) => ty
+  | RAW e => (typeofterm(evalexpr e))
   | User (st,ty) => ty 
   (** Types **)
   | UNIT => U ze
   | BOOL => U ze
   | STRING => U ze
   | PI r => (* the type of r must not be depended *)
-  
+    let 
+      val ((st,ty1),w) = get_abs r;
+      val ty2 = w; (*typeofexpr w;*)
+    in
+      max_universe (obtain_univ (ty1)) (obtain_univ (evalexpr ty2))
+    end
+    (**
     (case !get_nondepfuntype_opt_ref r of
       NONE => raise (excErr "Family of types must not be dependent.")
     | SOME (ty1,ty2) =>
@@ -426,7 +438,7 @@ and typeofterm (t:Term) : Type =
     in 
       max_universe (typeofterm (domain r)) (ty2)
       (* todo: type of domain of r (minimal universe) *)
-    end)
+    end)**)
   | U n => U (su n)
   (** Values **)
   | Unit => UNIT
@@ -486,7 +498,7 @@ and typeofapp ((e1, e2)) : Type =
     
      | _ => raise (excErr "Expression is not a function!")
   end
-and typeofexpr (e:Expr) : Type =
+and typeofexpr (*(l:(string * Expr) list)*) (e:Expr) : Type =
   case e of
     var (st,ty) => ty
   | con va => typeofterm va
@@ -542,6 +554,9 @@ Problem: not everything is of type "value". It must be uniform...
 val Pi = PI;
 val computetype = computeterm;
 val typeoftype = typeofterm;
+val typeof = typeofterm;
+val eval = computeterm (*evalexpr*);
+fun value_to_type a = a;
 
 
 fun Pi' (x:string) (A:Type) (Bx:Type) : Type = Pi (abs ((x, A), con (Bx)));
