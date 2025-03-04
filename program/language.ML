@@ -83,10 +83,25 @@ datatype Expr = (* de Brujin (to avoid alpha-conversion) *)
 *)
 
 
+(*
+(** todo later**)
+type Name = string;
+type 'type Var = Name  * 'type;
+
+datatype ('value,'type) Expr =
+  var of 'type Var
+| con of 'value
+| abs of ('type Var) * ('value,'type) Expr
+| app of (('value,'type) Expr) * (('value,'type) Expr)
+;
+...
+
+type TVar = Type Var;
+*)
 
 
 datatype Expr =
-  var of (string * Type)
+  var of (string * Type)  
 | con of Value
 | abs of (string * Type) * Expr
 | app of Expr * Expr
@@ -102,7 +117,9 @@ and Type =
 (** 2) higher-order functions **)
 (*| IMP of Type * Type (* too simple non-dependent variant *) *)
 | PI of Expr
-(** 3) types are also data **)
+(** 3) the types are also values, and the universes are types of types.
+The type of any universe is also some another universe. 
+**)
 (*| TYPE  (* leads to contradictions, use universes instead *) *)
 | U of nat
 (** 4) user-defined constants? **)
