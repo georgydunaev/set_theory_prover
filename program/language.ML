@@ -413,14 +413,14 @@ fun inc_universe (u:Type) : Type =
 ;
 (*get_nondepfuntype*)
  
-(*
-
+(**)
+(***** TODOO *)
 fun get_nondepfuntype_opt (r:Expr) : (Type * Type) option =
   let
     val  ((st,ty1),w) = get_absE r (** todo: it may be better **)
     (*val famtype = typeofexpr r *)
     (*val ty2 = typeofexpr w; (*WRONG?*)*)
-    val ty2 = RAWE w;
+    val ty2 = typeofexpr (*RAWE w*);
   in
     if isFree (st,ty1) w then NONE else SOME (ty1,ty2)
   end
