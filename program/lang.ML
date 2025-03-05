@@ -321,6 +321,12 @@ fun domainG (e:(''value, ''type) GExpr) : ''type =
 
 fun domain (e:Expr) : Type = domainG e;
 
+type 'a ctx = (string * 'a) list;
+
+fun lookupVariable (context: 'a ctx) (name:string) =
+    case List.find (fn (n, _) => n = name) context of
+        SOME (_, v) => v
+      | NONE => raise (excErr "Error: There is no such variable: "^name^".");
 
 
 fun isFreeG (isFreeValueY) (isFreeTypeY)
@@ -420,6 +426,7 @@ and isuniv (t:Term) : bool option =
   case t of
   (** Unknown: **)
     VAR (st,ty) => NONE (*raise (excErr "isuniv: It is variable!")*)
+  (**TODO: VAR (nm, (ty, un)), TVAR (ty, un),  **)
   | User (st,ty) => NONE
   | RAW e => isuniv (evalexpr e)
   (** Known: **)
@@ -486,6 +493,7 @@ and computeterm (ty:Term) : Term = (** it tries to simplify the type **)
   (** Unknown **)
     VAR s => VAR s
   | RAW e => (evalexpr e)
+  | User (st,ty) => User (st,ty) (** todo: add somewhere a lookup for a computation **)
   (** Types **)
   | UNIT => UNIT
   | BOOL => BOOL
@@ -497,7 +505,8 @@ and computeterm (ty:Term) : Term = (** it tries to simplify the type **)
   | Bool x => Bool x
   | String s => String s
   | Fun e => Fun (compute e) (*evalexpr e??*)
-  | User (st,ty) => User (st,ty) (** todo: add somewhere a lookup for a computation **)
+
+
 ;
 
 val _ = get_nondepfuntype_opt_ref := get_nondepfuntype_opt;
