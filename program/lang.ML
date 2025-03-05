@@ -162,12 +162,28 @@ if it doesn't work, maybe parametrise Expr or Value somehow
 | Value of Value
 *)
 ;
+
+(*type CTX = ((string * Expr) list);*)
+
+(*val employee : {name : string, salary : int} *)
+
+
 (** End of type definition **)
 
-type Type = Term;
 type Value = Term;
+type Type  = Term;
+type Univ  = Term;
+
 type Expr = (Term, Term) GExpr;
 type TExpr = Expr;
+
+
+type CTX = {
+  vvar : ((string * Type) list),
+  tvar : ((string * Univ) list),
+  uvar : string list
+};
+
 
 fun get_nondepfuntype_opt_dummy (r: Expr) : (Term * Term) option = NONE;
 
@@ -308,14 +324,14 @@ fun domain (e:Expr) : Type = domainG e;
 
 
 fun isFreeG (isFreeValueY) (isFreeTypeY)
-(x',ty')(e: (''value, ''type) GExpr):bool =
+  (x',ty') (e: (''value, ''type) GExpr) : bool =
   case e of
     var (x,ty) => ((x'=x) andalso (ty'=ty))
   | con va => (isFreeValueY (x',ty') va)
   | abs ((x,ty),w) => if (x=x') andalso (ty=ty') then false else
   (
    (isFreeG (isFreeValueY) (isFreeTypeY) (x',ty') w)  (** TODO: ! **)
-   orelse
+     orelse
    (isFreeTypeY (x',ty') ty)  
   )
   | app (e1, e2) =>
@@ -361,48 +377,15 @@ and isFreeTerm (x',ty')(v:Value) : bool =
   | Bool _ => false (*const, but later a reflection will be developed *)
   | String _ => false
   | Fun e => isFree (x',ty') e
-  (*| FUN te => false (* maybe not , later *)*)
   (** Types **)
   | UNIT => false
   | BOOL => false
   | STRING =>false
   | PI r => (isFree (x',ty') r) (**! false **) (** orelse (isFreeType (x',ty') (typeofexpr r)) **)
-  (*| PI tr => false*)
   | U n => false
 
-  (*isFreeType (x',ty') (computetype(RAW e)) it had error!*)
-(** MOVED:
-and
- isFreeVar (x',ty') (x,ty):bool =
-    ((x'=x) andalso (ty'=ty)) 
-(**!    orelse
-    (isFreeType (x',ty') (ty))
-**)
-
-and isFree (x',ty')(e: ('value, 'type) GExpr):bool =
-  case e of
-    var (x,ty) => isFreeVar (x',ty') (x,ty)
-  | con va => (isFreeValue (x',ty') va)
-  | abs ((x,ty),w) => if (x=x') andalso (ty=ty') then false else
-  (
-   (isFree (x',ty') w)  (** TODO: ! **)
-   orelse
-   (isFreeType (x',ty') ty)  
-  )
-  | app (e1, e2) => ((isFree (x',ty') e1) orelse (isFree (x',ty') e2))
-  
-**)
 and isFree x : (Value, Type) GExpr -> bool = (isFreeG (isFreeTerm) (isFreeTerm) x)
 
-(**
-and 
-domain (e:Expr) : Type =
-  case (compute e) of
-    var (st,ty) => raise (excErr "Only functions have domain! (not variables)")
-  | con va => domain (get_expr va) (** retrieving a value. It can raise an exc. **)
-  | abs ((st,ty),w) => ty
-  | app (e1, e2) => raise (excErr "The domain of the expression is not computed.")
-**)
 and obtain_univ (t:Term) : Type =
   (case (isuniv t) of
      NONE => (typeofterm t)
@@ -421,24 +404,12 @@ and typeofterm (t:Term) : Type =
   | STRING => U ze
   | PI r => (* the type of r must not be depended *)
     let 
-      val ((st,ty1),w) = get_abs r;
+      val ((st,ty1), w) = get_abs r;
       val ty2 = w; (*typeofexpr w;*)
     in
+      print_endl ("POI: "^(PolyML.makestring ty1)^"  "^(PolyML.makestring ty2));
       max_universe (obtain_univ (ty1)) (obtain_univ (evalexpr ty2))
     end
-    (**
-    (case !get_nondepfuntype_opt_ref r of
-      NONE => raise (excErr "Family of types must not be dependent.")
-    | SOME (ty1,ty2) =>
-    let
-      val _ = (
-        case ty2 of U _ => ()
-        | _ => raise (excErr "The range of a family of types must be a universe.")
-      )
-    in 
-      max_universe (typeofterm (domain r)) (ty2)
-      (* todo: type of domain of r (minimal universe) *)
-    end)**)
   | U n => U (su n)
   (** Values **)
   | Unit => UNIT
@@ -448,7 +419,7 @@ and typeofterm (t:Term) : Type =
 and isuniv (t:Term) : bool option =
   case t of
   (** Unknown: **)
-    VAR s => NONE (*raise (excErr "isuniv: It is variable!")*)
+    VAR (st,ty) => NONE (*raise (excErr "isuniv: It is variable!")*)
   | User (st,ty) => NONE
   | RAW e => isuniv (evalexpr e)
   (** Known: **)
@@ -503,14 +474,13 @@ and typeofexpr (*(l:(string * Expr) list)*) (e:Expr) : Type =
     var (st,ty) => ty
   | con va => typeofterm va
   | abs ((st,ty),w) => PI (abs ((st,ty), con (typeofexpr w))) 
-  (** For non-dependent case: IMP (ty, typeofexpr w) **)
   | app (e1, e2) => typeofapp (e1, e2)
-and evalexpr (e:Expr) : Value = (** it is assumed that the output is a value **)
+and evalexpr (e:Expr) : Value =  
   case (compute e) of
-    var (st,ty) => VAR (st,ty)(**Var st (*(st,ty)*)**)
-  | con va => va  (* retrieving value. ??? cheking its type??? todo *)
+    var (st,ty) => VAR (st,ty)
+  | con va      => va
   | abs ((st,ty),w) => (Fun (abs ((st,ty),w)))
-  | app (e1, e2) => (Fun (app (e1, e2)))  (* ? rename constructor Fun to Exp maybe *)
+  | app (e1, e2) => (RAW (app (e1, e2)))  (* ? rename constructor Fun to Exp maybe *)
 and computeterm (ty:Term) : Term = (** it tries to simplify the type **)
   case ty of
   (** Unknown **)
@@ -526,7 +496,7 @@ and computeterm (ty:Term) : Term = (** it tries to simplify the type **)
   | Unit => Unit
   | Bool x => Bool x
   | String s => String s
-  | Fun e => evalexpr e
+  | Fun e => Fun (compute e) (*evalexpr e??*)
   | User (st,ty) => User (st,ty) (** todo: add somewhere a lookup for a computation **)
 ;
 
@@ -559,48 +529,35 @@ val eval = computeterm (*evalexpr*);
 fun value_to_type a = a;
 
 
+(*
 fun Pi' (x:string) (A:Type) (Bx:Type) : Type = Pi (abs ((x, A), con (Bx)));
+*)
 fun PI' (a:string) (u:Type) (Ba:Type) : Type = PI (abs ((a, u), con (Ba)));
 
+(*
 fun Imp (A:Type) (B:Type) : Type = Pi' "_" A B;
+*)
 fun IMP (u:Type) (B:Type) : Type = PI' "_" u B;
 
-
+(*
 fun Pi'' (x:string) (A:Type) (Bx:Expr) : Type = Pi (abs ((x, A), Bx));
+*)
 fun PI'' (a:string) (u:Type) (Ba:TExpr) : Type = PI (abs ((a, u), Ba));
 
 (** Sigma **)
-(* con (Type (U ze)) *)
-
 
 
 (** Formation **)
-(*
-val res =
-let
-*) 
-(*
-  val s3 : Type = PI (abs (("F", (VAR ("A", U ze))), con (Type (U ze)) )); (* a bit strange but ok*)
-*)
 
   val s4 = (VAR ("A", U ze));
-
-  (*val s4 = (VAR "A");*)
   computetype s4;
-  print_endl "qwwe";
   val s3 = PI' "F" s4 (U ze);
   val s2 : Type = Pi (abs (("G", s3), con (U ze) ));
   val s1 : Type = PI (abs (("A", U ze), con ( s2)));
   (*val Sigma : string ="Sigma"*)
   val res = (sSigma, s1);
-(*
-in
-*)
   user_consts := res :: (!user_consts);
   res;
-(*
-end;
-*)
 
 val Sigma : Value = User res;
 
