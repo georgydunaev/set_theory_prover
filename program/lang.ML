@@ -326,7 +326,7 @@ type 'a ctx = (string * 'a) list;
 fun lookupVariable (context: 'a ctx) (name:string) =
     case List.find (fn (n, _) => n = name) context of
         SOME (_, v) => v
-      | NONE => raise (excErr "Error: There is no such variable: "^name^".");
+      | NONE => raise (excErr ("Error: There is no such variable: "^name^"."));
 
 
 fun isFreeG (isFreeValueY) (isFreeTypeY)
