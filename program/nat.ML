@@ -11,3 +11,4 @@ case n of
 
 val nat_toInt = nat_toInt_acc 0;
 
+fun nat_toString q = Int.toString (nat_toInt q);

@@ -49,6 +49,41 @@ struct
   fun isFree (x1:''a t) (x2:''a t) = (x1=x2);
 end;
 
+(*
+
+  type ''a t = (string * (unit -> ''a));
+
+Maybe delayed computation of the type 
+
+ : unit -> ''a
+
+U n : U (n+1)
+
+fun U (n:nat) : Atom = ("U_"^(nat_toString n), (fn () => (fn m => U (su m)) ); 
+
+(string * (unit -> ''a))
+*)
+
+
+datatype re = 
+  rc of (string * (unit -> re))
+;
+
+
+fun U (n:nat) : re = 
+  rc ("U_"^(nat_toString n), (fn () => U (su n) ))
+; 
+
+U ze;
+
+fun typeof (r:re) : re = case r of rc (_,f) => (f ());
+
+val U0 = U ze;
+
+val U1 = typeof U0;
+val U2 = typeof U1;
+
+
 
 structure Expr =
 struct
