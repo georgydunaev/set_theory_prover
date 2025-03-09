@@ -1,3 +1,4 @@
+PolyML.use "fun";
 PolyML.use "errorhandling";
 PolyML.use "unicodedefs";
 PolyML.use "nat";
@@ -33,9 +34,6 @@ struct
   val isFreeCon = eq
 end;
 *)
-
-fun fst (x,_) = x;
-fun snd (_,y) = y;
 
 (**********
 signature ATOM = 
@@ -119,16 +117,24 @@ end
 signature LAZY =
 sig
   eqtype 'a t
-  val eq : (('a t)*('a t))->bool
   val eager : 'a -> ('a t)
   val lazy : (unit -> 'a) -> ('a t)  
   val force : 'a t -> 'a
   val force2 : 'a t * 'a t -> 'a * 'a
+  val effequal : ((''a t)*(''a t)) -> bool
+(*
+  val eq : ((''a t)*(''a t)) -> bool
+  val EQ : ((''a t)*(''a t)) -> bool
+  val EQUAL : ((''a t)*(''a t)) -> bool
+*)
 end
 
 structure Lazy :> LAZY =
 struct
-    datatype 'a lazy_val = Unevaluated of (unit -> 'a) | Evaluated of 'a
+    (** Having parameter is better than having another "type a", because there is no need to choose between type and eqtype **)
+    datatype 'a lazy_val =
+      Unevaluated of (unit -> 'a)
+    | Evaluated   of 'a
     
     type 'a t = 'a lazy_val ref
     
@@ -152,10 +158,21 @@ struct
     
     fun force2 (r1,r2) = ((force r1),(force r2));
       
-    (* Effective equality.  *)
-    
+    (* Effective equality. Unfortunately it does not overrides primitive comparison. *)
+    fun effequal p = (op =) (force2 p)
+(*
+    val eq = equal
+    val EQ = equal
+    val EQUAL = equal
+*)
+end;
 
-end
+print_endl "TEST EFF";
+(Lazy.eager 0) = (Lazy.lazy (fn _ => 0));
+
+curry Lazy.effequal (Lazy.eager 0) (Lazy.lazy (fn _ => 0));
+
+ 
 (* good but thereis better
 signature LAZY =
 sig
@@ -188,7 +205,7 @@ end;
 (*888888*)
 signature ATOM =
 sig
-  type Atom
+  eqtype Atom
   (*
   val intro: string * 'Expr -> 'Expr t;  
   val destr: 'Expr t -> string * 'Expr
@@ -197,6 +214,7 @@ sig
   val nameofa: 'Expr Atom -> string; 
   val typeofa: 'Expr Atom -> 'Expr;
   *)
+  val Atom_toString : bool -> Atom -> string;
 end;
 (*
 structure Atom:>ATOM =
@@ -206,13 +224,27 @@ end;
 signature EXPR =
 sig
   include ATOM
-  type Expr
+  eqtype Expr
+  eqtype BExpr
   val typeof : Expr -> Expr;
+  
+  (** All expressions **)
+  val var : Atom -> Expr
+  val con : Atom -> Expr 
+  val abs : BExpr -> Expr
+  val app : Expr * Expr -> Expr
+  (** Types **)
+  val pi : BExpr -> Expr
+  (** Universes **)
+  val un : nat -> Expr; 
   val U : nat -> Expr;
+  (** Pretty-printing **)
+  val Expr_toString : bool -> Expr -> string;
+  val BExpr_toString : bool -> BExpr -> string;
 end;
 
 
-structure Expr:>EXPR =
+structure Expr :> EXPR =
 struct
   datatype Atom =
     latom of string * (Expr Lazy.t)
@@ -226,17 +258,54 @@ struct
   and BExpr = 
     bind of Atom * Expr
   ;
-
-(*
+  
+  (*
   type Atom = Expr Atom.t;
   fun nameofa (a:Atom) : string = fst (Atom.destr a); 
   fun typeofa (a:Atom) : Expr   = snd (Atom.destr a);
-*)
+  *)
   fun atom (s,ty) = (latom (s, Lazy.eager ty));
-
   fun  nameof_Atom (latom p:Atom)       : string = fst p; 
   fun  typeof_Atom (latom p:Atom)       : Expr   = Lazy.force (snd p);
-  fun compute_Atom (latom (na,lty):Atom) : Atom   = (Lazy.force lty; latom (na, lty));
+  (**!!! fix it **)fun compute_Atom (latom (na,lty):Atom) : Atom   = (Lazy.force lty; latom (na, lty));
+
+(*  fun toString (f:Expr) : string =
+    case f of
+      var of Atom (*Expr Atom.t*)
+    | con of Atom (*Expr Atom.t*)
+    | abs of BExpr
+    | app of Expr * Expr
+    | pi of BExpr
+    | un of nat*)
+  
+  fun prpa s1 s2 = paren (s1^" "^s2);
+  
+  
+  (** "itiste" is true for term, and false for type **)
+  (* fun prn (itiste:bool) 
+  
+  and *)
+  fun Atom_toString (itiste:bool) (a:Atom) : string =
+    case a of
+      latom (s,le) => (
+        if itiste then
+          (paren (s^":"^(Expr_toString false (Lazy.force le))))
+        else
+          s
+      )
+  and Expr_toString (itiste:bool) (e:Expr) : string =
+    case e of
+      var a  => if itiste then prpa "var" (Atom_toString itiste a) else (Atom_toString itiste a)
+    | con a  => if itiste then prpa "con" (Atom_toString itiste a) else (Atom_toString itiste a)
+    | abs be =>  prpa sLam (BExpr_toString itiste be)
+    | app (e1, e2) => paren((Expr_toString itiste e1)^" "^(Expr_toString itiste e2))
+    (** Types **)
+    | pi be =>  sPi ^ (paren(BExpr_toString itiste be))
+    | un n =>   Atom_toString itiste (atom ("U"^(Nat.toString n), un (su n)))
+  and BExpr_toString (itiste:bool) (be:BExpr) : string =
+    case be of
+      bind (a, e) => paren((Atom_toString true a)^sMaps^(Expr_toString false e))
+  ;
 
   
   fun typeof  (e:Expr) : Expr = (
@@ -246,7 +315,9 @@ struct
     | abs be => raise (excErr "TODO!")
     | app (e1, e2) => raise (excErr "TODO!")
     | pi be => (un ze) (*TODO!*)
+    | un n => un (su n)
   );
+  (* con (latom ("U_"^(nat_toString n), Lazy.lazy (fn () => U (su n) )))*)
 
 
 
@@ -297,13 +368,13 @@ struct
 
   (** lazy evaluation are needed to avoid infinite descend
   fun U (n:nat) : Expr = 
-    con (Atom.intro ("U_"^(nat_toString n), U (su n) ))
+    con (Atom.intro ("U_"^(Nat.toString n), U (su n) ))
   ;
   *)
 
   (** Universes **)
   fun U (n:nat) : Expr = 
-    con (latom ("U_"^(nat_toString n), Lazy.lazy (fn () => U (su n) )))
+    con (latom ("U_"^(Nat.toString n), Lazy.lazy (fn () => U (su n) )))
   ;
 
   (*fun isFree_Atom (a:Atom) (e:Atom)  : bool = (
@@ -333,18 +404,22 @@ end;
 
 open Expr;
 
+
+PolyML.addPrettyPrinter (fn _ => fn _ => fn v => PolyML.PrettyString(Expr_toString true v));
+
 (**
 This code must fail here despite being ok, because it must not possible to define lazy constructions outside of structure of expressions.
   fun U (n:nat) : Expr = 
     con (latom ("U_"^(nat_toString n), Lazy.lazy (fn () => U (su n) )))
   ;
 **)
-
-val U0 = U ze;
+(*val U0 = U ze;*)
+val U0 = un ze;
 val U1 = typeof U0;
 val U2 = typeof U1;
 
 
+val idX = abs (("x",STRING), var ("x",STRING));
 
 
 

@@ -3,12 +3,22 @@ datatype nat =
 | su of nat
 ;
 
-fun nat_toInt_acc (acc:int) (n : nat): int = 
-case n of
-  ze => acc
-| su x => nat_toInt_acc (acc+1) x 
-;
+signature NAT =
+sig
+  eqtype t
+  (*...*)
+end
 
-val nat_toInt = nat_toInt_acc 0;
+structure Nat =
+struct
+  type t = nat
 
-fun nat_toString q = Int.toString (nat_toInt q);
+  fun toInt_acc (acc:int) (n : nat) : int =
+  case n of
+    ze => acc
+  | su x => toInt_acc (acc+1) x;
+
+  val toInt = toInt_acc 0;
+
+  fun toString q = Int.toString (toInt q)
+end;
