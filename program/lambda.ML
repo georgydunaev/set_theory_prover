@@ -437,8 +437,8 @@ struct
     | UNIT => (UN ze)
     | BOOL => (UN ze)
     | STRING => (UN ze)
-    (** Universes **)
     | PI be => (UN ze) (**TODO!**)
+    (** Universes **)
     | UN n => UN (su n)
   );
   (* con (latom ("U_"^(nat_toString n), Lazy.lazy (fn () => U (su n) )))*)
@@ -466,6 +466,7 @@ struct
   )
   and compute (e: Expr) : Expr =
     case e of
+    (** General **)
       var a => var (compute_Atom a)
     | con a => con (compute_Atom a)
     | abs be => abs (compute_BExpr be)
@@ -479,6 +480,17 @@ struct
          | con va => app (e1', e2') (*get_expr va (**!**)*)
          |  _ => raise (excErr "terra incognito")
        end
+    (** Terms **)
+    | Unit => Unit
+    | Bool b => Bool b
+    | String s => String s
+    (** Types **)
+    | UNIT => UNIT
+    | BOOL => BOOL
+    | STRING => STRING
+    | PI be => PI (compute_BExpr be)
+    (** Universes **)
+    | UN n => UN n
   and compute_BExpr (be:BExpr) : BExpr = (
     case be of 
       bind (a',e) => (* todo: try eta-reduction here *)         
@@ -507,7 +519,7 @@ struct
     (case e of atom (nm, ty) => (isFreeExpr a (f ())))
   )
   and*)
-  
+   (*** REPEATED CODE
   fun isFree (a:Atom) (e:Expr) : bool =
     case e of
       var a' => (eq_Atom a a') orelse (isFree a (typeof_Atom a')) (**sic!**)
@@ -523,6 +535,7 @@ struct
     case be of 
      bind (a',e) => (if eq_Atom a a' then false else isFree a e)
   )
+  ****)
 
 end;
 
