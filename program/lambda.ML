@@ -114,27 +114,47 @@ sig
   *)
 end
 
+**)
 
 signature LAZY =
 sig
+  eqtype 'a t
+  val eq : (('a t)*('a t))->bool
+  val eager : 'a -> ('a t)
+  val lazy : (unit -> 'a) -> ('a t)  
+  val force : 'a t -> 'a
+  val force2 : 'a t * 'a t -> 'a * 'a
 end
-**)
-structure Lazy = struct
+
+structure Lazy :> LAZY =
+struct
     datatype 'a lazy_val = Unevaluated of (unit -> 'a) | Evaluated of 'a
+    
     type 'a t = 'a lazy_val ref
+    
+    (* Creates an eager value from a value *)
+    fun eager v = ref (Evaluated v);
 
     (* Creates a lazy value from a function *)
-    fun lazy f = ref (Unevaluated f)
+    fun lazy f = ref (Unevaluated f);
 
     (* Forces evaluation of the lazy value *)
     fun force r =
-        case !r of
-            Evaluated v => v
-          | Unevaluated f =>
-                let val v = f () 
-                in
-                    r := Evaluated v; v
-                end
+      case !r of
+        Evaluated v => v
+      | Unevaluated f =>
+          let
+            val v = f () 
+          in
+            r := Evaluated v;
+            v
+          end;
+    
+    fun force2 (r1,r2) = ((force r1),(force r2));
+      
+    (* Effective equality.  *)
+    
+
 end
 (* good but thereis better
 signature LAZY =
@@ -195,13 +215,14 @@ end;
 structure Expr:>EXPR =
 struct
   datatype Atom =
-    atom of string * (Expr Lazy.t)
+    latom of string * (Expr Lazy.t)
   and Expr =
     var of Atom (*Expr Atom.t*)
   | con of Atom (*Expr Atom.t*)
   | abs of BExpr
   | app of Expr * Expr
   | pi of BExpr
+  | un of nat
   and BExpr = 
     bind of Atom * Expr
   ;
@@ -211,9 +232,11 @@ struct
   fun nameofa (a:Atom) : string = fst (Atom.destr a); 
   fun typeofa (a:Atom) : Expr   = snd (Atom.destr a);
 *)
-  fun  nameof_Atom (atom p:Atom)       : string = fst p; 
-  fun  typeof_Atom (atom p:Atom)       : Expr   = Lazy.force (snd p);
-  fun compute_Atom (atom (na,ty):Atom) : Atom   = (Lazy.force ty; atom (na, ty));
+  fun atom (s,ty) = (latom (s, Lazy.eager ty));
+
+  fun  nameof_Atom (latom p:Atom)       : string = fst p; 
+  fun  typeof_Atom (latom p:Atom)       : Expr   = Lazy.force (snd p);
+  fun compute_Atom (latom (na,lty):Atom) : Atom   = (Lazy.force lty; latom (na, lty));
 
   
   fun typeof  (e:Expr) : Expr = (
@@ -222,6 +245,7 @@ struct
     | con a' => typeof_Atom a'
     | abs be => raise (excErr "TODO!")
     | app (e1, e2) => raise (excErr "TODO!")
+    | pi be => (un ze) (*TODO!*)
   );
 
 
@@ -268,7 +292,7 @@ struct
   and eq_Expr (e1:Expr) (e2:Expr) = ((compute e1) = (compute e2))
   
   and eq_Atom (x1:Atom) (x2:Atom) =
-    ((nameof_Atom x1)=(nameof_Atom x2)) andalso (eq_Expr (typeof_Atom x1) (typeof_Atom x2));
+    ((nameof_Atom x1) = (nameof_Atom x2)) andalso (eq_Expr (typeof_Atom x1) (typeof_Atom x2));
 
 
   (** lazy evaluation are needed to avoid infinite descend
@@ -279,7 +303,7 @@ struct
 
   (** Universes **)
   fun U (n:nat) : Expr = 
-    con (atom ("U_"^(nat_toString n), Lazy.lazy (fn () => U (su n) )))
+    con (latom ("U_"^(nat_toString n), Lazy.lazy (fn () => U (su n) )))
   ;
 
   (*fun isFree_Atom (a:Atom) (e:Atom)  : bool = (
@@ -308,6 +332,14 @@ struct
 end;
 
 open Expr;
+
+(**
+This code must fail here despite being ok, because it must not possible to define lazy constructions outside of structure of expressions.
+  fun U (n:nat) : Expr = 
+    con (latom ("U_"^(nat_toString n), Lazy.lazy (fn () => U (su n) )))
+  ;
+**)
+
 val U0 = U ze;
 val U1 = typeof U0;
 val U2 = typeof U1;

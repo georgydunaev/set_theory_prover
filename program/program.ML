@@ -13,6 +13,7 @@ rlwrap poly --use program.ML
 
 *)
 
+PolyML.use "fun";
 PolyML.use "errorhandling";
 PolyML.use "set";
 PolyML.use "unicodedefs";
@@ -385,9 +386,7 @@ sig
 end;
 
 
-(** common functions **)
-val fst = (fn (x,_)=>x)
-val snd = (fn (_,y)=>y)
+
 
 functor make_SHELF (M : PRINTABLE_DERIVATION) : SHELF =
 struct
@@ -438,42 +437,6 @@ sig
 *)
 end;
 **)
-
-signature CONTAINER =
-sig
-    type elem
-    type collection
-end
-
-signature ITERABLE =
-sig
-    include CONTAINER
-    val next : collection -> (elem * collection) option
-end
-
-signature FOLD =
-sig
-    include CONTAINER
-    val fold : (elem * 'b -> 'b) -> 'b -> collection -> 'b
-end
-
-functor FoldFunctor(Iter : ITERABLE) :> FOLD =
-struct
-    type elem = Iter.elem
-    type collection = Iter.collection
-
-    fun fold f e xs =
-        case Iter.next xs of
-            NONE => e
-          | SOME (x, xs') => fold f (f (x, e)) xs'
-end
-
-
-
-fun times (f:'a->'b) (g:'x->'y) : ('a * 'x) -> ('b * 'y) = (fn (a,x) => (f(a),g(x))); 
-fun delta x = (x,x);
-fun swap ((a,b),(c,d)) = ((a,c),(b,d));
-
 
 
 
