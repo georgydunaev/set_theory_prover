@@ -34,22 +34,43 @@ struct
 end;
 *)
 
+fun fst (x,_) = x;
+fun snd (_,y) = y;
 
+(**********
 signature ATOM = 
 sig
   type ''a t
   val eq : ''a t -> ''a t -> bool
-  val isFree : ''a t -> ''a t -> bool
+  (*val isFree : ''a t -> ''a t -> bool*)
+  (*val isFree : ''y t -> ''y t -> (''y t -> ''y -> bool ) -> bool*)
+  val typeof : 'a t -> 'a;
 end;
+
 
 structure Atom : ATOM =
 struct
-  type ''a t = (string * (''a option));
-  fun eq (x1:''a t) (x2:''a t) = (x1=x2);
-  fun isFree (x1:''a t) (x2:''a t) = (x1=x2);
-end;
+  type ''y t = (string * (unit -> ''y));
+  fun typeof (a:''y t) : ''y = (case a of (nm, f) => (f ()))
+  fun eq (x1:''y t) (x2:''y t) =
+    ((fst x1)=(fst x2)) andalso (eq (typeof x1) (typeof x2));
+  
 
-(*
+
+(*  
+  (** todo: functor **)
+  fun isFree (isFreeExpr:''y t -> ''y -> bool ) (a:''y t) (e:''y t)  : bool = (
+    (eq a e)
+      orelse
+    (case e of (nm, f) => (isFreeExpr a (f ())))
+  );
+*)
+  
+  
+  (*(a:Atom.t) (e:Expr) : bool =*)
+end;
+***********)
+(*((fst a)=(fst e))val eq = equ;
 
   type ''a t = (string * (unit -> ''a));
 
@@ -60,11 +81,11 @@ Maybe delayed computation of the type
 U n : U (n+1)
 
 fun U (n:nat) : Atom = ("U_"^(nat_toString n), (fn () => (fn m => U (su m)) ); 
-
+(* old: type ''a t = (string * (''a option));*)
 (string * (unit -> ''a))
 *)
 
-
+(**
 datatype re = 
   rc of (string * (unit -> re))
 ;
@@ -74,37 +95,277 @@ fun U (n:nat) : re =
   rc ("U_"^(nat_toString n), (fn () => U (su n) ))
 ; 
 
-U ze;
-
 fun typeof (r:re) : re = case r of rc (_,f) => (f ());
 
 val U0 = U ze;
+val U1 = typeof U0;
+val U2 = typeof U1;
+**)
 
+(**NO NEED
+signature ATOM =
+sig
+  type 'Expr t
+  val intro: string * 'Expr -> 'Expr t;  
+  val destr: 'Expr t -> string * 'Expr
+  (*  
+  val nameofa: 'Expr Atom -> string; 
+  val typeofa: 'Expr Atom -> 'Expr;
+  *)
+end
+
+
+signature LAZY =
+sig
+end
+**)
+structure Lazy = struct
+    datatype 'a lazy_val = Unevaluated of (unit -> 'a) | Evaluated of 'a
+    type 'a t = 'a lazy_val ref
+
+    (* Creates a lazy value from a function *)
+    fun lazy f = ref (Unevaluated f)
+
+    (* Forces evaluation of the lazy value *)
+    fun force r =
+        case !r of
+            Evaluated v => v
+          | Unevaluated f =>
+                let val v = f () 
+                in
+                    r := Evaluated v; v
+                end
+end
+(* good but thereis better
+signature LAZY =
+sig
+  type 'ty t
+  val intro: 'ty -> 'ty t;  
+  val destr: 'ty t -> 'ty
+end
+
+structure Lazy:>LAZY =
+struct
+  type 'ty t = (unit -> 'ty)
+  fun intro (e:'ty  ) = (fn (_:unit) => e);
+  fun destr (f:'ty t) = (f ());
+end;
+*)
+  (** good, no need
+structure Atom:>ATOM =
+struct
+  (*type 'Expr Atom = Atom*)
+  datatype 'Expr t =
+    atom of string * (unit -> 'Expr)
+  fun intro (s,e) = atom (s, fn (_:unit) => e);
+  fun destr (a:'Expr t) = case a of atom (s,f) => (s,(f ()));
+  (*
+  fun nameofa (a:Atom) : string = case a of atom (s,_) => s;  
+  fun typeofa (a:Atom) : Expr = case a of atom (_,f) => (f ());
+  *)
+end;
+**)
+(*888888*)
+signature ATOM =
+sig
+  type Atom
+  (*
+  val intro: string * 'Expr -> 'Expr t;  
+  val destr: 'Expr t -> string * 'Expr
+  *)
+  (*
+  val nameofa: 'Expr Atom -> string; 
+  val typeofa: 'Expr Atom -> 'Expr;
+  *)
+end;
+(*
+structure Atom:>ATOM =
+struct
+end;
+*)
+signature EXPR =
+sig
+  include ATOM
+  type Expr
+  val typeof : Expr -> Expr;
+  val U : nat -> Expr;
+end;
+
+
+structure Expr:>EXPR =
+struct
+  datatype Atom =
+    atom of string * (Expr Lazy.t)
+  and Expr =
+    var of Atom (*Expr Atom.t*)
+  | con of Atom (*Expr Atom.t*)
+  | abs of BExpr
+  | app of Expr * Expr
+  | pi of BExpr
+  and BExpr = 
+    bind of Atom * Expr
+  ;
+
+(*
+  type Atom = Expr Atom.t;
+  fun nameofa (a:Atom) : string = fst (Atom.destr a); 
+  fun typeofa (a:Atom) : Expr   = snd (Atom.destr a);
+*)
+  fun  nameof_Atom (atom p:Atom)       : string = fst p; 
+  fun  typeof_Atom (atom p:Atom)       : Expr   = Lazy.force (snd p);
+  fun compute_Atom (atom (na,ty):Atom) : Atom   = (Lazy.force ty; atom (na, ty));
+
+  
+  fun typeof  (e:Expr) : Expr = (
+    case e of
+      var a' => typeof_Atom a'
+    | con a' => typeof_Atom a'
+    | abs be => raise (excErr "TODO!")
+    | app (e1, e2) => raise (excErr "TODO!")
+  );
+
+
+
+
+
+  (* l list of atoms "above" , i.e context! *)
+  fun substitute l a x u = (
+    case u of 
+      var a' => ( 
+        if eq_Atom a a' then 
+         (if "notbad l x"="" then x else raise (excErr "illegal subst"))
+        else
+         (var a')
+      )
+    | con va => con va
+    | abs be => abs (bsubstitute l a x be)
+    | app (e1,e2) => app (substitute l a x e1, substitute l a x e2)
+  )
+  and bsubstitute l a x be = (
+    case be of 
+      bind (a',e) => (bind (a', if eq_Atom a a' then e else (substitute (a'::l) a x e)))
+  )
+  and compute (e: Expr) : Expr =
+    case e of
+      var a => var (compute_Atom a)
+    | con a => con (compute_Atom a)
+    | abs be => abs (compute_BExpr be)
+    | app (e1, e2) => 
+       let
+         val e1' = compute e1
+         val e2' = compute e2
+       in
+         case e1' of
+           abs (bind (a',w)) => substitute [] a' e2' w
+         | con va => app (e1', e2') (*get_expr va (**!**)*)
+         |  _ => raise (excErr "terra incognito")
+       end
+  and compute_BExpr (be:BExpr) : BExpr = (
+    case be of 
+      bind (a',e) => (* todo: try eta-reduction here *)         
+        (bind (compute_Atom a', compute e)) (* going "in depth" may be more efficient *)
+  )
+  and eq_Expr (e1:Expr) (e2:Expr) = ((compute e1) = (compute e2))
+  
+  and eq_Atom (x1:Atom) (x2:Atom) =
+    ((nameof_Atom x1)=(nameof_Atom x2)) andalso (eq_Expr (typeof_Atom x1) (typeof_Atom x2));
+
+
+  (** lazy evaluation are needed to avoid infinite descend
+  fun U (n:nat) : Expr = 
+    con (Atom.intro ("U_"^(nat_toString n), U (su n) ))
+  ;
+  *)
+
+  (** Universes **)
+  fun U (n:nat) : Expr = 
+    con (atom ("U_"^(nat_toString n), Lazy.lazy (fn () => U (su n) )))
+  ;
+
+  (*fun isFree_Atom (a:Atom) (e:Atom)  : bool = (
+    (eq_Atom a e)
+      orelse
+    (case e of atom (nm, ty) => (isFreeExpr a (f ())))
+  )
+  and*)
+  
+  fun isFree (a:Atom) (e:Expr) : bool =
+    case e of
+      var a' => (eq_Atom a a') orelse (isFree a (typeof_Atom a')) (**sic!**)
+    | con va => isFree a (typeof_Atom va)
+    | abs be => bisFree a be
+    | app (e1, e2) =>
+    (
+      (isFree a e1)
+        orelse 
+      (isFree a e2)
+    )
+  and bisFree (a:Atom) (be:BExpr) : bool = (
+    case be of 
+     bind (a',e) => (if eq_Atom a a' then false else isFree a e)
+  )
+
+end;
+
+open Expr;
+val U0 = U ze;
 val U1 = typeof U0;
 val U2 = typeof U1;
 
 
 
+
+
+(*
+functor make_expr (structure Atom : ATOM) (*: ... *) =
+struct
+
 structure Expr =
 struct
-datatype 'a t =
-  var of 'a
-| con of 'a
-| abs of 'a b
-| app of ('a t) * ('a t)
-and 'a b = 
-  bind of 'a * ('a t)
+  datatype 'a t =
+    var of 'a
+  | con of 'a
+  | abs of 'a b
+  | app of ('a t) * ('a t)
+  and 'a b = 
+    bind of 'a * ('a t)
 
 end;
+
+
+fun isFree (a:Atom.t) (e:Expr.t) : bool =
+  case e of
+    var a' => (Atom.eq a a') orelse (isFree a (Atom.typeof a'))
+    (*Atom.isFree isFree a va (*Atom.eq a a'*)*)
+  | con a' => (isFree a (Atom.typeof a')) (*Atom.isFree isFree a va (**?**)*)
+  | abs be => bisFree a be
+  | app (e1, e2) =>
+  (
+    (isFree a e1)
+      orelse 
+    (isFree a e2)
+  )
+and bisFree (a:Atom.t) (be:BExpr) : bool = (
+  case be of 
+   bind (a',e) => if Atom.eq (a,a') then false else
+
+);
+
+end;
+*)
+
+
 
 (**
 Atom's type is an expression.
 Expression is made of atoms.
 **)
+(****
 datatype collect = 
   co of (collect Atom.t) Expr.t
 
 val UU = co (Expr.con ("U", NONE));
+****)
 
 (*********************
 
@@ -153,11 +414,7 @@ fun isFree (a:Atom.t) (e:Expr) : bool =
 and bisFree (a:Atom.t) (be:BExpr) : bool = (
   case be of 
    bind (a',e) => if Atom.eq (a,a') then false else
-  (
-   (isFree a e)
-     orelse
-   (isFreeTypeY (x',ty') ty)  
-  )
+
 );
 
 ;
@@ -245,6 +502,18 @@ fun computeG (*(get_expr : ''value -> (''value,''type) GExpr)*)
        |  _ => raise (excErr "terra incognito")
      end
 ; 
+
+
+  datatype Atom =
+    atom of string * (unit -> Expr)
+  and Expr =
+    var of Atom
+  | con of Atom
+  | abs of BExpr
+  | app of Expr * Expr
+  | pi of BExpr
+  and BExpr = 
+    bind of Atom * Expr
 
 *)
 **********************)
