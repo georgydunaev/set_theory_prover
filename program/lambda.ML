@@ -219,7 +219,7 @@ sig
   val atom : string * Expr -> Atom;
   val nameof_Atom : Atom -> string; 
   val typeof_Atom : Atom -> Expr;
-  
+  val equal_Atom : Atom->Atom -> bool
   
   val Atom_toString : bool -> Atom -> string;
 end;
@@ -230,6 +230,7 @@ end;
 *)
 signature EXPR =
 sig
+(*
   eqtype Atom
   eqtype Expr
   eqtype BExpr
@@ -240,8 +241,8 @@ sig
   
   
   val Atom_toString : bool -> Atom -> string;
-  
-  (*include ATOM*)
+*)  
+  include ATOM
 
   val typeof : Expr -> Expr;
   
@@ -305,6 +306,9 @@ struct
   fun atom (s,ty) = (latom (s, Lazy.eager ty));
   fun nameof_Atom (latom p:Atom)       : string = fst p; 
   fun typeof_Atom (latom p:Atom)       : Expr   = Lazy.force (snd p);
+  fun equal_Atom (latom (n1,lt1):Atom) (latom (n2,lt2):Atom) : bool =
+    ((n1=n2) andalso (Lazy.effequal (lt1,lt2)));
+
   (**!!! fix it **)fun compute_Atom (latom (na,lty):Atom) : Atom   = (Lazy.force lty; latom (na, lty));
 
 (*  fun toString (f:Expr) : string =
@@ -318,10 +322,41 @@ struct
   
   fun prpa s1 s2 = paren (s1^""^s2);
   
+  (* TODO
+  fun get_nondepfuntype_opt (r:Expr) : (Type * Type) option =
+    let
+      val  ((st,ty1),w) = get_absE r (** todo: it may be better **)
+      (*val famtype = typeofexpr r *)
+      (*val ty2 = typeofexpr w; (*WRONG?*)*)
+      val ty2 = typeofexpr (*RAWE w*);
+    in
+      if isFree (st,ty1) w then NONE else SOME (ty1,ty2)
+    end
+  **)
   
   (** "itiste" is true for term, and false for type **)
-
-  fun Judgment_toString ((e,ty):Judgment) : string = (paren 
+  fun isFreeB (a:Atom) (be:BExpr) : bool =
+    case be of
+      bind (a', e) => if (equal_Atom a a') then false else (isFree a e)    
+  and isFree (a:Atom) (v:Expr) : bool =
+    case v of
+    (** General **)
+      var a' => (equal_Atom a a')
+    | con a' => isFree a (typeof_Atom a')
+    | abs be => isFreeB a be
+    | app (e1, e2) => ((isFree a e1) orelse (isFree a e2))
+    (** Terms **)
+    | Unit => false
+    | Bool _ => false (*const, but later a reflection will be developed *)
+    | String _ => false
+    (** Types **)
+    | UNIT => false
+    | BOOL => false
+    | STRING =>false
+    | PI r => (isFreeB a r) (**!false**) (**orelse (isFreeType (x',ty') (typeofexpr r)) **)
+    (** Universes **)
+    | UN n => false
+  and Judgment_toString ((e,ty):Judgment) : string = (paren 
       (
         (Expr_toString false e)
       ^":"^
@@ -339,9 +374,9 @@ struct
   and Expr_toString (itiste:bool) (e:Expr) : string =
     case e of
     (** General **)
-      var a  => if itiste then prpa "var " (Atom_toString itiste a) else (Atom_toString itiste a)
-    | con a  => if itiste then prpa "con " (Atom_toString itiste a) else (Atom_toString itiste a)
-    | abs be =>  prpa sLam (BExpr_toString itiste be)
+      var a  => (if itiste then prpa "var " (Atom_toString itiste a) else (Atom_toString itiste a))
+    | con a  => (if itiste then prpa "con " (Atom_toString itiste a) else (Atom_toString itiste a))
+    | abs be => ((prpa sLam (BExpr_toString itiste be))^(if itiste then ":"^(Expr_toString false (typeof e)) else ""))
     | app (e1, e2) => paren((Expr_toString itiste e1)^" "^(Expr_toString itiste e2))
     (** Terms **)
     | Unit => "()"
@@ -357,10 +392,7 @@ struct
   and BExpr_toString (itiste:bool) (be:BExpr) : string =
     case be of
       bind (a, e) => paren((Atom_toString true a)^sMaps^(Expr_toString false e))
-  ;
-
-  
-  fun typeof  (e:Expr) : Expr = (
+  and typeof  (e:Expr) : Expr = (
     case e of
       var a' => typeof_Atom a'
     | con a' => typeof_Atom a'
