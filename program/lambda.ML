@@ -267,6 +267,7 @@ sig
   (** Pretty-printing **)
   val Expr_toString : bool -> Expr -> string;
   val BExpr_toString : bool -> BExpr -> string;
+  val compute : Expr -> Expr
 end;
 
 
@@ -395,7 +396,7 @@ struct
     (** Terms **)
     | Unit => "()"
     | Bool b => (if b then "true" else "false")
-    | String s => "\"s\""
+    | String s => "\""^s^"\""
     (** Types **)
     | UNIT => "UNIT"
     | BOOL => "BOOL"
@@ -437,7 +438,9 @@ struct
     | UNIT => (UN ze)
     | BOOL => (UN ze)
     | STRING => (UN ze)
-    | PI be => (UN ze) (**TODO!**)
+    | PI be => 
+    
+    (UN ze) (**TODO!**)
     (** Universes **)
     | UN n => UN (su n)
   );
@@ -447,14 +450,27 @@ struct
 
 
 
-  (* l list of atoms "above" , i.e context! *)
-  fun substitute l a x u = (
-    case u of 
+  (** l list of atoms "above" , i.e context! **)
+  fun substitute l a x e = (
+    case e of 
       var a' => ( 
-        if eq_Atom a a' then 
-         (if "notbad l x"="" then x else raise (excErr "illegal subst"))
+        if eq_Atom a a' then
+          (* only if x has no free occurences of any variable from l *)
+          if
+            (List.foldr (fn (ne,b) => (b orelse (isFree a x))) false l)
+          then
+            raise (excErr "illegal subst")
+          else
+            x
         else
-         (var a')
+          (
+            let
+              val (na,ty) = mota a'
+              val a'' = atom (na, substitute l a x ty)
+            in 
+              var a''
+            end
+          )
       )
     | con va => con va
     | abs be => abs (bsubstitute l a x be)
@@ -565,9 +581,52 @@ val s2 = var s1;
 val s3 = bind (s1,s2);
 val s4 = abs s3;
 
-(**
 val idX = abs (bind ((atom ("x",STRING)), var (atom ("x",STRING))));
+val idX_type = typeof idX; (* "X->X" , or sth like "Pi (x:X) X" *)
+
+
+
+(*!*)
+val res = compute (app (idX, (String "test")));
+val idF = abs (bind (atom ("y",idX_type), var (atom ("y",idX_type))));
+
+val idF_type = typeof idF;
+val idF_type_type = typeof idF_type;
+val idF_type_type_type = typeof idF_type_type;
+
+
+(** TESTS in older lang
+val idX = abs (bind ((atom ("x",STRING)), var (atom ("x",STRING))));
+
+val idX = abs (("x",STRING), var ("x",STRING));
+val idX_type = typeofexpr idX; (* "X->X" , or sth like "Pi (x:X) X" *)
+val res = evalexpr (app (idX,(con (String "test"))));
+
+val idF = abs (("y",idX_type), var ("y",idX_type));
+
+val res = evalexpr (app ((app (idF,idX)),(con (String "test"))));
+
+val idF_type = typeofexpr idF;
+val idF_type_type = typeoftype idF_type;
+val idF_type_type_type = typeoftype idF_type_type;
+(**)
+
+
+val idX = Fun (abs (("x",STRING), var ("x",STRING)));
+val idX_type = typeof idX;
+val res = eval (APP idX (String "test"));
+
+val vy = ("y",value_to_type (idX_type));
+val idF = Fun (abs (vy, var vy));
+
+val res0 = (APP idF idX);
+val res1 = eval (APP idF idX);
+
+
 *)
+
+
+
 
 
 (*
