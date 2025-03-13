@@ -66,6 +66,33 @@ Check Void_ind.
 Check Void_rec.
 Check Void_sind.
 
+Check bool_rect.
+Print Void_rect.
+Print W_rect.
+Print sup.
+Print unit_rect.
+Print bool_rect.
+
+(* It doesn't work.
+CoInductive M {A} (F:A->Type):= 
+inf : forall (a:A), (M F -> F a) -> M F.
+inf : forall (a:A), M F -> (M F -> F a).
+.
+*)
+
+Definition if_alt_P := fun (r:bool) => forall (A:Type), forall (B:Type), A -> B -> (ifindep _ A B r).
+Check bool_rect if_alt_P (fun _ _ a _ => a) (fun _ _ _ b => b).
+
+Theorem if_alt : forall (A:Type), forall (B:Type), A -> B -> forall r, (ifindep _ A B r).
+Proof.
+intros.
+exact ((bool_rect if_alt_P (fun _ _ a _ => a) (fun _ _ _ b => b)) r A B X X0).
+Defined.
+
+Print if_alt.
+
+Check nat_rect.
+
 Definition exfalso : forall A : Type, Void -> A := (fun A => Void_rect (fun _ => A)).
 
 Check exfalso.
