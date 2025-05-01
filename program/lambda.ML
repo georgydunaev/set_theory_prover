@@ -7,6 +7,88 @@ PolyML.use "devhelpers";
 
 (*** Completely new: **)
 
+(** Trying to make a "natural numbers" types, to make n-ary functional symbols **)
+
+(*
+datatype 'a ZE = ZE;
+datatype 'a SU = SU of 'a;
+*)
+(* same as list ...
+datatype 'a NAT =
+  ZE
+| SU of 'a;
+
+  datatype ZE = ZE;
+  datatype t SU = SU;
+
+*)
+
+
+(*
+struct NAT
+  datatype t = 
+    
+  datatype ZE = ZE;
+  datatype t SU = SU;
+end;*)
+
+
+(*
+struct PredSymb
+
+  datatype 'n t =
+    eZE of Term
+  | eSU of  
+  val eZE : ZE t -> Term
+  val eSU : Term * ('a SU) t -> 'a t 
+
+  val ZE : Term -> t
+
+  val SU : (Term -> X PredSymb.t) -> (X SU) PredSymb.t 
+  
+  datatype t = 
+  | fa of nat * (Term list -> Fm) 
+  
+  (*Term list val valency*)
+  
+  val ab : (Term -> X PredSymb.t) -> (X SU) PredSymb.t 
+  val ap : (S N) PredSymb.t * Term -> N PredSymb.t 
+
+  type q = Term list;
+  
+
+
+  type t  
+end;
+*)
+(*
+type PredSymb = nat * string
+how to do static matching?..
+datatype 'a SU = 
+SU of 'a  ;
+TOO COMPLICATED: it is easier to implement dependent types
+*)
+
+(*datatype ZE = ZE;
+datatype 'a SU = SU of 'a;
+*)
+
+(*
+ap : (S N) PredSymb * Term -> N PredSymb
+
+ap : 1 PredSymb * Term -> Term
+
+datatype ZE = construct of Term list -> Term. ?
+
+
+= 
+
+*)
+
+
+
+
+
 (* type as part of variiable name...? *)
 
 (*
