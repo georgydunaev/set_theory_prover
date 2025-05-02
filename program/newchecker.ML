@@ -25,7 +25,7 @@ datatype 'a Bound  =
   CBind of Variable * 'a;
 
 datatype Term =
-  CV of Variable
+  CV of Variable (* * Nat.t*)
 | Cc
 | CClass of   Fm Bound
 | CLam   of Term Bound
@@ -37,7 +37,10 @@ datatype Term =
 | CImage of (Term * Term) (*can be defined*)
 | CSets (* class of all sets *)
 (** Extension by definitions: functional symbols **)
-
+(** Embedding **)
+| CEncTerm of Term
+(*| CEncFm of Fm*)
+(** and so on **)
 and
 Restr =
   CSubst of Variable * Term
