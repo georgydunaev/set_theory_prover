@@ -15,16 +15,65 @@ PolyML.print_depth 1000;
 fun print_endl s = print (s^"\n")
 
 (**** new above ****)
+(*
+datatype ''ty Variable =
+  name of string
+;
+
+fun Variable_eq x y = (x=y);
+*)
 
 datatype ''ty Variable =
   name of string
 | meta of ''ty Variable  
 ;
-
 fun Variable_eq x y = (x=y);
+
+(*
+fun Variable_oldeq x y = (x=y);
+
+fun level (x : ''a Variable): int =
+  case x of 
+    name s => 0
+  | meta y => 1+(level y)  (*low priority ToDo: accumulator instead*)
+;
+
+
+fun varcompare (x : ''a Variable) (v : ''a Variable) = (
+     let
+       val vlev = (level v)
+       val xlev = (level x)
+     in
+       (
+       if vlev > xlev then
+         raise (excErr "Incorrect request: either metalevel of variable is too low, or not all metaaavariable are quoted in a term/formula")
+       else
+         if (vlev < xlev) then false else (Variable_oldeq x v)  
+       )
+     end
+     )
+    (** if MORE meta, then UNCERTAINTY, so RAISE EXC **)
+;
+
+fun Variable_eq x y = varcompare x y;
+*)
 
 datatype ('b,'a) Bound  =   
   CBind of ('b Variable) * 'a;
+
+(* maybe later!
+datatype Syntax =
+  CFm (* the Fm set *)   (** In ((CEncFm f), (CEmb CFm)) **)
+| CTheory (* the Fm set *)
+| CTerm (* the Term set *)
+| CCtx (* the set of contexts *)
+;
+datatype Values =
+| CEncTerm of Term 
+| CEncFm of Fm
+| CEncTheory of Theory   (* CEncTheory Fau *)
+| CEncCtx of (Fm list)   (* to do maybe later *)
+*)
 
 datatype Term =
   CV of Term Variable
@@ -38,28 +87,44 @@ datatype Term =
 | CPower of (Term)
 | CImage of (Term * Term) (*can be defined*)
 | CSets (* class of all sets *)
-(** Extension by definitions: functional symbols **)
-(** Embedding (?unnecessary, since constructors are made already taking not terms but types)**)
-| CFm (* the Fm set *)
+(** SYNTAX: Embedding types as constants **)
+| CFm (* the Fm set *)   (** CEncFm f \in CFm **)
+| CTheory (* the Theory set *)
 | CTerm (* the Term set itself *)
-| CQuoteTerm of Term
-(*| CEncTerm of Term  no need it's just a CQuoteTerm*)
+(* the general form is too abstract: | CEmb of Syntax*)
+(** ANTIQUOTATION: Meta **)
+| CMetaTerm of Term
+(** QUOTATION: Encoding the syntactic entities **)
+| CEncTerm of Term 
+(* returns the object inside theory, describing the term.
+ For example, V is not a set, but (CEncTerm V) is an element of Syntax set. 
+ (Syntax set is a disjoint union of Term,Fm,...)
+*)
 | CEncFm of Fm
-| CEncTheory of Theory
+(*
+| CEncTheory of Theory   (* CEncTheory Fau *)
+| CEncCtx of (Fm list)   (* to do maybe later *)
+*)
+(** Theories (as syntactic objects) **)
+| CEncTau
+| CEncFau (* CEncFau in CTheory *)
 (** and so on **)
 and
 Restr =
   CSubst of (Term Variable) * Term
+(* maybe later!
 and
-Theory =
-  ThVar of Theory Variable
-| Tau 
+Theory = (*syntactic sugar*)
+  Tau 
 | Fau
+*)
+(*| ThVar of Theory Variable NO*)
 and Fm =
-  FmVar of Fm Variable
+(*  FmVar of Fm Variable NO *)
 (**Pure 1st order predicate logic**)
-| CBot
+  CBot
 | CTop
+| CDot   of Term Variable (** Sic! **)
 | CNeg   of (Fm)
 | CImpl  of (Fm * Fm)
 | CIff   of (Fm * Fm)
@@ -67,8 +132,13 @@ and Fm =
 | COr    of (Fm * Fm)
 | CFora  of ((Term,Fm) Bound)
 | CExis  of ((Term,Fm) Bound)
-| CQuoteFm of Fm
+| CMetaFm of Fm (** ANTIQUOTATION: Meta **)
+| CDer   of (Term * Term * Term)  (* \vdash *)
+(*
 | CDer   of (Theory * (Fm list) * Fm)
+OR BETTER
+| CDer   of (Term * Term * Term)
+*)
 (** Equality **)
 | CEq    of (Term * Term)
 (* not for the current implementation
@@ -148,7 +218,21 @@ val op <-> = CIff
 infix ⊆
 val op ⊆ = CSub
 *)
-(*** DERIVATION ***)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(* Ловить исключения при исполнении для разрешения *)
 type Ctx  = Fm list (* Context *)
 type Stmt = Ctx * Fm (* Statement *)
 
@@ -161,6 +245,24 @@ fun Fm_in (x:Fm) (l:Fm list) : bool =
 type Goal = Stmt
 
 val ctx_map = List.map
+
+
+
+
+
+(*Ctx * Fm * Term Variable*)
+
+
+
+
+
+
+
+
+(****** OBSOLETE
+
+(*** DERIVATION ***)
+
 
 (*datatype Thm =
 (*  AXIOM of Fm *)
@@ -277,10 +379,6 @@ f
 
 
 
-
-
-
-
 (** Carried versions of proof constructers **)
 fun     cheat_prf l A = Ccheat_prf (l, A);
 (*val          A0_prf =    CA0_prf       ; *)
@@ -336,6 +434,10 @@ fun PowDef_prf x B   = CPowDef_prf (x,B);
 (*
 Write a proof
 *)
+OBSOLETE DERIVATION *******************)
+
+
+
 
 (**** PRETTY PRINTERS ****)
 (*
@@ -350,16 +452,18 @@ print "\n"
 print "\027[0;33;42mI am a Banana.\027[0m\n";
 print '\\u2200';
 *)
+
 (** common functions **)
-val fst = (fn (x,_)=>x)
-val snd = (fn (_,y)=>y)
+
+val fst = (fn (x,_)=>x);
+val snd = (fn (_,y)=>y);
 
 (* coloring constants *)
-val         USUAL_COLOR = ref ""
-val BOUND_OBJ_VAR_COLOR = ref ""
-val  FREE_OBJ_VAR_COLOR = ref ""
-val        FM_VAR_COLOR = ref ""
-val                ENDL = ref "\n"
+val         USUAL_COLOR = ref "";
+val BOUND_OBJ_VAR_COLOR = ref "";
+val  FREE_OBJ_VAR_COLOR = ref "";
+val        FM_VAR_COLOR = ref "";
+val                ENDL = ref "\n";
 
 fun print_endl s = print (s^(!ENDL))
 
@@ -797,10 +901,14 @@ fun BoundFm_isFree (x:Variable)(B:Fm Bound):bool = (
 )
 and
 *)
-
+(*
+| CMetaTerm of Term
+(** QUOTATION: Encoding **)
+| CEncTerm of Term 
+*)
 fun Term_isFree (x:Term Variable)(t:Term):bool =
   case t of
-    CV v => (Variable_eq x v)
+    CV v => Variable_eq x v (*varcompare x v*)
   | Cc => false
 (*  | CEps (v, f) => if Variable_eq x v then false else (Fm_isFree x f) *)
 (*  | CClass B => BoundFm_isFree x B *)
@@ -810,10 +918,19 @@ fun Term_isFree (x:Term Variable)(t:Term):bool =
   | CNone => false
   | CAny  => false
 *)
+  (*Bad: | CQuoteTerm t => Term_isFree (meta x) t*)
+  | CMetaTerm t => (
+      case x of
+        meta y => Term_isFree y t
+      | name s => raise (excErr "Unquoted meta in the term!")
+    )
+  | CEncTerm t => Term_isFree (meta x) t
+  | CEncFm f => Fm_isFree (meta x) f
   | CEmptySet => false
   | CSets => false
   | CPower t => Term_isFree x t
   | CImage (t1,t2) => ((Term_isFree x t1) orelse (Term_isFree x t1))
+(************* NO USE ANYMORE
 and RL_isFree (x:Term Variable)(rl:Restr list):bool =
   case rl of
     [] => true
@@ -828,8 +945,10 @@ and RL_isFree (x:Term Variable)(rl:Restr list):bool =
         (if (A orelse  B) then (RL_isFree x ta) else false)
     end
   )
+*****************************)
 and Fm_isFree (x:Term Variable)(A:Fm): bool =
   case A of
+  (*bad: | CDot v => varcompare x v *)
     CBot => false
   | CTop => false
   | CNeg f => Fm_isFree x f
@@ -844,6 +963,13 @@ and Fm_isFree (x:Term Variable)(A:Fm): bool =
   | CExists t => (Term_isFree x t)
   | CUnique t => (Term_isFree x t)
 *)
+(*  | CQuoteFm t => Fm_isFree (meta x) t*)
+  | CMetaFm f => (
+      case x of
+        meta y => Fm_isFree y f
+      | name s => raise (excErr "Unquoted meta in the formula!")
+    )
+  
   | CIn (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
   | CSet t => (Term_isFree x t)
   | CFunc t =>  (Term_isFree x t)
@@ -857,7 +983,7 @@ fun merge_contexts (l1:Ctx) (l2:Ctx) : Ctx * bool =
 
 (** simultaneous substitution **)
 
-
+(************* NO USE ANYMORE
 fun Restr_isFree (v:Term Variable) (r:Restr) : bool =
   case r of
     CSubst (w,t) => Term_isFree v t
@@ -868,6 +994,8 @@ fun RestrList_isFree (v:Term Variable) (rl:Restr list) : bool =
     [] => true
   | he::ta => (if (Restr_isFree v he) then (RestrList_isFree v ta) else false)
 ;
+******************************)
+
 (**OLD AND STRANGE
 fun Term_acc_check (acc : Variable list) (t : Term) : bool =
   case t of
@@ -1093,6 +1221,68 @@ fun Ctx_eq (c1:Ctx) (c2:Ctx) : bool =
 ;
 
 
+
+(*
+val Tau = CEncTau;
+val Fau = CEncFau;
+*)
+(**
+val EncTau = CEncTheory CTau;
+val EncFau = CEncTheory CFau;
+
+fun Der theoryarg ctxarg fmarg = CDer ((EncTheory theoryarg), (EncCtx ctxarg), (EncFm fmarg));
+
+(* no need, it will not be printed *)
+**)
+
+structure Prf =
+struct
+datatype t =
+  CA1 of Ctx * Fm * Fm
+| CA2 of Ctx * Fm * Fm * Fm
+| CGen of  t * (Term Variable)
+| CMP  of  t * t
+| CCredo of  t
+| COmnis of  t
+;
+end;
+
+
+fun main() = (
+  use_color();
+  (*main_DEMO ();*)
+  
+  
+  
+  
+  ()
+);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(******************************************DERIVATION OBSOLETE
 (*** Direct rules: ***)
 
 (** There are some experiments here: **)
@@ -4114,8 +4304,22 @@ thm: (A non-empty) --> (c(A) defined)
 (* (begin of comment was line 4181) *)
 (**********)
 
+
+(*
+val Tau = CEncTau;
+val Fau = CEncFau;
+*)
+
+
+
 fun main() = (
   use_color();
-  main_DEMO ();
+  (*main_DEMO ();*)
+  
   ()
 );
+
+*********************)
+
+
+
