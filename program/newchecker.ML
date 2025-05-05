@@ -79,7 +79,7 @@ datatype Term =
   CV of Term Variable
 | Cc
 | CClass of   (Term,Fm) Bound
-| CLam   of   (Term,Term) Bound
+| CLam   of   (Term,Term) Bound (* avoid using it, maybe delete it*)
 | CEps   of   (Term,Fm) Bound
 | CIota  of   (Term,Fm) Bound
 (** Term constructors useful for formulating axioms, built-in **)
@@ -102,10 +102,10 @@ datatype Term =
 *)
 | CEncFm of Fm
 (*
-| CEncTheory of Theory   (* CEncTheory Fau *)
-| CEncCtx of (Fm list)   (* to do maybe later *)
+| CEncTheory of Theory   (* CEncTheory Fau *) (* to do maybe later *)
 *)
-(** Theories (as syntactic objects) **)
+| CEncCtx of (Fm list)   
+(** Encoded Theories (as syntactic objects) **)
 | CEncTau
 | CEncFau (* CEncFau in CTheory *)
 (** and so on **)
@@ -182,6 +182,8 @@ fun Restr_toTerm r = case r of CSubst (v,t) => t;
 
 (*val None = CNone;*)
 (*val Any  = CAny ;*)
+
+fun Der t1 t2 t3 = CDer (t1, t2, t3);
 
 val Bot = CBot;
 val Top = CTop;
@@ -263,7 +265,7 @@ val ctx_map = List.map
 
 
 
-(****** OBSOLETE
+(****** NOT OBSOLETE *)
 
 (*** DERIVATION ***)
 
@@ -273,6 +275,19 @@ val ctx_map = List.map
 (*  CCHEATED
 |*) of Stmt * Prf
 and *)
+(*
+structure Prf =
+struct
+datatype t =
+  CA1 of Ctx * Fm * Fm
+| CA2 of Ctx * Fm * Fm * Fm
+| CGen of  t * (Term Variable)
+| CMP  of  t * t
+| CCredo of  t
+| COmnis of  t
+;
+end;
+*)
 datatype Prf =
       Ccheat_prf of Stmt
 | CWeakening_prf of  Fm * Prf
@@ -283,6 +298,9 @@ datatype Prf =
 |        CA1_prf of Ctx * Fm * Fm
 |        CA2_prf of Ctx * Fm * Fm * Fm
 *)
+| CCredo_prf of Prf
+| COmnis_prf of Prf
+
 
 |        CMP_prf of Prf * Prf
 |     CIdent_prf of Fm
@@ -390,6 +408,9 @@ fun Weakening_prf A p = CWeakening_prf (A,p);
 fun      Weak_prf l p =      CWeak_prf (l,p);
 fun     InCtx_prf l p =     CInCtx_prf (l,p);
 fun        A0_prf v   =        CA0_prf (v);
+
+fun        Credo_prf p   =     CCredo_prf (p);
+fun        Omnis_prf p   =     COmnis_prf (p);
 (*
 fun      A1_prf l a b = CA1_prf (l,a,b);
 fun    A2_prf l a b c = CA2_prf (l,a,b,c);
@@ -438,7 +459,7 @@ fun PowDef_prf x B   = CPowDef_prf (x,B);
 (*
 Write a proof
 *)
-OBSOLETE DERIVATION *******************)
+(* NOT OBSOLETE DERIVATION *******************)
 
 
 
@@ -660,6 +681,7 @@ val s28="\027(0\120\027(B"
 fun Variable_toColoredString (v:Term Variable) (COLOR:string ref): string =
   case v of
     name s => (!COLOR)^s^(!USUAL_COLOR)
+  | meta v => ((Variable_toColoredString v COLOR) ^ "'")
 ;
 (**
 fun FmVariable_toString (v:Fm Variable) : string = Variable_toColoredString v FM_VAR_COLOR;
@@ -747,6 +769,26 @@ fun SetVarOc_toString (bound:(Term Variable) list)=
     (*(case oc of CFree => FREE_OBJ_VAR_COLOR | CBound => BOUND_OBJ_VAR_COLOR) *)
     (*^(case oc of CFree => "" | CBound => "$")*)
   )
+(*
+(** SYNTAX: Embedding types as constants **)
+| CFm (* the Fm set *)   (** CEncFm f \in CFm **)
+| CTheory (* the Theory set *)
+| CTerm (* the Term set itself *)
+(* the general form is too abstract: | CEmb of Syntax*)
+(** ANTIQUOTATION: Meta **)
+| CMetaTerm of Term
+(** QUOTATION: Encoding the syntactic entities **)
+| CEncTerm of Term 
+(* returns the object inside theory, describing the term.
+ For example, V is not a set, but (CEncTerm V) is an element of Syntax set. 
+ (Syntax set is a disjoint union of Term,Fm,...)
+*)
+| CEncFm of Fm
+| CEncCtx of (Fm list)   
+(** Encoded Theories (as syntactic objects) **)
+| CEncTau
+| CEncFau (* CEncFau in CTheory *)
+*)
 
 fun Term_upp (bound:(Term Variable) list) (x:Term) : string =
   case x of
@@ -762,6 +804,18 @@ fun Term_upp (bound:(Term Variable) list) (x:Term) : string =
   | CSets        => "Sets"
   | CPower t     => sPow^"("^(Term_upp bound t)^")"
   | CImage (t1,t2) => (Term_upp bound t1)^"["^(Term_upp bound t2)^"]"
+
+  | CFm => "Fm"
+  | CTheory => "Theory"
+  | CTerm => "Term"
+
+  | CMetaTerm t => "antiquote("^(Term_upp bound t)^")"
+  | CEncTerm t => "\""^(Term_upp bound t)^"\""
+  | CEncFm f => (Fm_upp bound f)
+  | CEncCtx G => (Ctx_upp bound G)
+  | CEncFau => "Fau"
+  | CEncTau => "Tau"
+    
 and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
  Restr_upp (bound:(Term Variable) list) (x:Restr) : string =
   case x of
@@ -782,13 +836,17 @@ and
   case x of
     CBot => sBot
   | CTop => sTop
+  | CDer (eTh, eG, eF) => parenf (
+    ((Term_upp bound eTh)^",["^ (Term_upp bound eG)^"]"^ sDerives ^ (Term_upp bound eF))
+    ) flag
+  | CMetaFm eTh => Term_upp bound eTh
   | CNeg f => ""^sNeg^""^(Fm_uppb_hlp f true)^""
   | CImpl (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sImpl^(Fm_uppb_hlp f2 true)) flag
   | CIff (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sIff^(Fm_uppb_hlp f2 true)) flag
   | CAnd (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sAnd^(Fm_uppb_hlp f2 true)) flag
   | COr (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sOr^(Fm_uppb_hlp f2 true)) flag
-  | CFora (CBind (v, f)) => parenf (sFora^""^(Term_upp [v] (CV v))^":"^(Fm_upp_hlp (v::bound) f true)) flag
-  | CExis (CBind (v, f)) => parenf (sExis^""^(Term_upp [v] (CV v))^":"^(Fm_upp_hlp (v::bound) f true)) flag
+  | CFora (CBind (v, f)) => parenf (sFora^""^(Term_upp [v] (CV v))^","^(Fm_upp_hlp (v::bound) f true)) flag
+  | CExis (CBind (v, f)) => parenf (sExis^""^(Term_upp [v] (CV v))^","^(Fm_upp_hlp (v::bound) f true)) flag
   | CEq (t1,t2) => (Term_uppb t1)^"="^(Term_uppb t2)
 (*
   | CExists t => paren(Term_uppb t)^sExists
@@ -803,11 +861,15 @@ and
   end
 and
  Fm_upp (bound:(Term Variable) list) (x:Fm) = Fm_upp_hlp bound (x:Fm) true(*false*)
+and
+ Ctx_upp (bound:(Term Variable) list) (l:Fm list) =
+ (String.concatWith ";" (ctx_map (Fm_upp bound) l) )
 ;
 
+(*(String.concatWith ";" (ctx_map (Fm_upp []) C) )*)
 fun Stmt_upp (A:Stmt) : string =
   case A of
-    (C,F) => (String.concatWith ";" (ctx_map (Fm_upp []) C) ) ^ sDerives ^ (Fm_upp [] F)
+    (C,F) => (Ctx_upp [] C) ^ sDerives ^ (Fm_upp [] F)
 ;
 
 (** standard pretty printer **)
@@ -930,6 +992,11 @@ fun Term_isFree (x:Term Variable)(t:Term):bool =
     )
   | CEncTerm t => Term_isFree (meta x) t
   | CEncFm f => Fm_isFree (meta x) f
+  | CEncCtx g => Ctx_isFree (meta x) g
+  (*| CEncTheory th => false (* todo: Theory_isFree (meta x) th *)*)
+  | CEncTau => false
+  | CEncFau => false
+    
   | CEmptySet => false
   | CSets => false
   | CPower t => Term_isFree x t
@@ -980,7 +1047,11 @@ and Fm_isFree (x:Term Variable)(A:Fm): bool =
   | CSub (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
 
   | CCF n => false
+and
+ Ctx_isFree (x : Term Variable) (l:Ctx) =
+  (disj_list (ctx_map (Fm_isFree x) l) )
 ;
+
 
 fun merge_contexts (l1:Ctx) (l2:Ctx) : Ctx * bool =
   if (l1 = l2) then (l1, true) else ([], false)
@@ -1176,6 +1247,7 @@ and
   case A of
     CBot => SOME Bot
   | CTop => SOME Top
+  | CMetaFm t => Option.map CMetaFm (Term_simsubst acc rl t )
   | CNeg         f => va1 Neg  acc rl f
   | CImpl (f1, f2) => va2 Impl acc rl f1 f2
   | CIff  (f1, f2) => va2 Iff  acc rl f1 f2
@@ -1239,6 +1311,8 @@ fun Der theoryarg ctxarg fmarg = CDer ((EncTheory theoryarg), (EncCtx ctxarg), (
 (* no need, it will not be printed *)
 **)
 
+
+(*** NEW APPROACH
 structure Prf =
 struct
 datatype t =
@@ -1261,6 +1335,7 @@ fun main() = (
   
   ()
 );
+*)
 
 
 
@@ -1285,8 +1360,7 @@ fun main() = (
 
 
 
-
-(******************************************DERIVATION OBSOLETE
+(******************************************DERIVATION NOT OBSOLETE *)
 (*** Direct rules: ***)
 
 (** There are some experiments here: **)
@@ -1829,6 +1903,36 @@ fun A2 (A:Fm)(B:Fm)(C:Fm) : Thm =
   STMT (Impl (Impl A (Impl B C)) );
 *)
 
+fun decode_ctx (t:Term) : Ctx =
+  case t of
+    CEncCtx G => G
+  | _ => ERROR "The context cannot be decoded!"
+
+fun decode_fm (t:Term) : Fm =
+  case t of
+    CEncFm f => f
+  | _ => ERROR "The formula cannot be decoded!"
+
+
+(** Co-Necessitation holds in F **)
+fun Credo_stmt (GFPrA:Stmt) : Stmt =
+  case GFPrA of
+    (l, FPrA) => (
+  if (l = []) then
+    case FPrA of
+      CDer (CEncFau,EncG,EncA) => ((decode_ctx EncG), (decode_fm EncA))
+    | _ =>  ERROR "Credo: the rule is not applicable for this statement."
+  else
+    ERROR "Credo: the context is not empty."
+  )  
+;
+
+(** Necessitation **)
+fun Omnis_stmt (GA:Stmt) : Stmt =
+  case GA of
+    (G, A) => ([], CDer (CEncFau, CEncCtx G, CEncFm A))
+;
+
 fun MP_stmt (A:Stmt)(AtoB:Stmt) : Stmt =
   case A of
     (l1, FA1) =>
@@ -2042,6 +2146,10 @@ sig
   val Weakening : Fm -> Thm -> Thm
   val Weak : Ctx -> Thm -> Thm
   val InCtx : Ctx -> Thm -> Thm
+
+  val Omnis : Thm -> Thm
+  val Credo : Thm -> Thm
+    
   val Ident : Fm -> Thm
   val Cut : Thm -> Thm -> Thm
   val ImplL : Thm -> Thm -> Thm
@@ -2188,6 +2296,10 @@ struct
   val Weakening = app o par (Weakening_stmt,Weakening_prf);
   val Weak = app o par (Weak_stmt,Weak_prf);
   val InCtx = app o par (InCtx_stmt,InCtx_prf);
+  
+  val Credo : Thm -> Thm = app (Credo_stmt, Credo_prf);
+  val Omnis : Thm -> Thm = app (Omnis_stmt, Omnis_prf);
+      
   val Ident = par (Ident_stmt,Ident_prf);
   val Cut = app o app (Cut_stmt,Cut_prf);
   val ImplL = app o app (ImplL_stmt,ImplL_prf);
@@ -2236,6 +2348,9 @@ struct
     | CA1_prf (c,f1,f2) => A1_stmt c f1 f2 (* Ctx * Fm * Fm*)
     | CA2_prf (c,f1,f2,f3) => A2_stmt c f1 f2 f3 (* Ctx * Fm * Fm * Fm*)
   *)
+    | CCredo_prf     (p1) => Credo_stmt (derive p1)
+    | COmnis_prf     (p1) => Omnis_stmt (derive p1)
+
     | CMP_prf (p1,p2) => MP_stmt (derive p1) (derive p2)
     | CIdent_prf a => Ident_stmt a
     | CCut_prf (p1, p2) => Cut_stmt (derive p1) (derive p2)
@@ -2282,6 +2397,10 @@ struct
     | CWeak_prf      (l,p1) => Weak      l (check p1)
     | CInCtx_prf     (l,p1) => InCtx     l (check p1)
     | CA0_prf v => A0 v
+
+    | COmnis_prf p1 => Omnis (check p1)
+    | CCredo_prf p1 => Credo (check p1)
+    
   (*
     | CA1_prf (c,f1,f2) => A1 c f1 f2 (* Ctx * Fm * Fm*)
     | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* Ctx * Fm * Fm * Fm*)
@@ -2327,7 +2446,10 @@ fun prev_proofs (p:Prf) : Prf list =
   | CWeakening_prf (A, p1) => [p1]
   | CWeak_prf      (l, p1) => [p1]
   | CInCtx_prf     (l, p1) => [p1]
-
+  
+  | CCredo_prf     (p1) => [p1]
+  | COmnis_prf     (p1) => [p1]
+  
   | CA0_prf v => []
   | CMP_prf (p1,p2) => [p1, p2]
   | CIdent_prf a => []
@@ -4242,13 +4364,40 @@ fun main_DEMO() = (
   val res2 = ImplR res;
   val _ = print "res2 : ";
   val _ = Thm_show res2;
-    (** GOOD:
+  
+  val res2 = Omnis res2;
+  val res2 = Credo res2;
+  
+    (** GOOD: **)
     val _ = print_endl "Using: shen_test ();";
     val _ = shen_test ();
-    **)
+    (**)
     (** VERY GOOD:*)
     val _ = print_endl "Using: prf_show res2;";
     val _ = prf_show res2;
+
+
+  val res2 = Omnis res2;
+  val res2 = Credo res2;
+
+  val _ = print_endl "incompleteness-related:";
+  
+  val _ = print_endl "Loeb's theorem:";
+  val ectx = CEncCtx [];
+  val f001 = (Der CEncTau ectx (CEncFm (CMetaFm (CMetaTerm tf))));
+  val f002 = Impl f001 (CMetaFm tf);
+  val f003 = (Der CEncTau ectx (CEncFm f002));
+  val f004 = (Der CEncTau ectx (CEncFm (CMetaFm tf)));
+  val f005 = Impl f003 f004;
+  val f006 = (Der CEncTau ectx (CEncFm f005))  
+  val f007 = Fora vf (Impl (In tf CFm ) f006);
+        
+  val _ = Fm_show f007;
+  (*
+  val q = Fora vf (Der (Impl (In tf CFm )(CMetaFm tA));
+  val q = Fora vf (Impl (In tf CFm ) (CMetaFm A));
+  val _ = Fm_show q;
+  *)
     (**)
   (*val _ = show_proof res2;*)
   in
@@ -4323,7 +4472,7 @@ fun main() = (
   ()
 );
 
-*********************)
+(* *********************)
 
 
 
