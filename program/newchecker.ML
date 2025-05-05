@@ -124,7 +124,7 @@ and Fm =
 (**Pure 1st order predicate logic**)
   CBot
 | CTop
-| CDot   of Term Variable (** Sic! **)
+(*| CDot   of Term Variable (** Sic! **)  no need anymore, since there is CMetaFm *)
 | CNeg   of (Fm)
 | CImpl  of (Fm * Fm)
 | CIff   of (Fm * Fm)
@@ -132,7 +132,11 @@ and Fm =
 | COr    of (Fm * Fm)
 | CFora  of ((Term,Fm) Bound)
 | CExis  of ((Term,Fm) Bound)
-| CMetaFm of Fm (** ANTIQUOTATION: Meta **)
+| CMetaFm of Term (** ANTIQUOTATION: Meta **) (** Sic! Argument must be a term!
+It normally either encodes a formula, or a variable.
+
+CMetaFm (CEncFm \phi) === \phi
+ **) 
 | CDer   of (Term * Term * Term)  (* \vdash *)
 (*
 | CDer   of (Theory * (Fm list) * Fm)
@@ -964,9 +968,9 @@ and Fm_isFree (x:Term Variable)(A:Fm): bool =
   | CUnique t => (Term_isFree x t)
 *)
 (*  | CQuoteFm t => Fm_isFree (meta x) t*)
-  | CMetaFm f => (
+  | CMetaFm t => (
       case x of
-        meta y => Fm_isFree y f
+        meta y => Term_isFree y t
       | name s => raise (excErr "Unquoted meta in the formula!")
     )
   
