@@ -35,7 +35,13 @@ val sEps = "\201\155" (*small epsilon: https://symbl.cc/en/025B/ *)
 val sSub = "\226\138\134 "
 val sPow="\240\157\146\171 "; (*https://symbl.cc/en/1D4AB/*)
 
-val sPhi = "\240\157\155\151";
+val sPhi = "\240\157\155\151";(*todo*)
+val sphi = "\240\157\155\151";
+
+val soe = "\195\182" (*ö*)
+
+val Goedel = "G"^soe^"del"
+val Loeb = "L"^soe^"b"
 (*
 val sTau = "\240\157\155\181"
 val sFau = "\240\157\155\181"
