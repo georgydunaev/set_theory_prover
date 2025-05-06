@@ -161,6 +161,9 @@ OR BETTER
 
 (** Temporary, for debug: closed formmulas **)
 | CCF    of string
+
+(** closure operator (it just bounds all variables as universal quantifier)**)
+| CClosure of Fm
 and 
 (**
 Type Theory:
@@ -337,10 +340,12 @@ datatype Prf =
 | CWeakening_prf of  Fm * Prf
 |      CWeak_prf of Ctx * Prf
 |     CInCtx_prf of Ctx * Prf
-|        CA0_prf of Term Variable (* of Ctx *)
+|        CA0_prf of Term Variable (* of Ctx * (Term Var)*)
 (*
 |        CA1_prf of Ctx * Fm * Fm
 |        CA2_prf of Ctx * Fm * Fm * Fm
+
+Todo: just write all axioms from pdf.
 *)
 | CCredo_prf of Prf
 | COmnis_prf of Prf
@@ -1052,6 +1057,8 @@ and
   | CSub (t1,t2) => parenf ((Term_uppb t1)^sSub^(Term_uppb t2)) true
 
   | CCF n => n
+
+  | CClosure f => "Closure"^(Fm_uppb_hlp f true)^""
   end
 and
  Fm_upp (bound:(Term Variable) list) (x:Fm) = Fm_upp_hlp bound (x:Fm) true(*false*)
@@ -1276,6 +1283,8 @@ and Fm_isFree (x:Term Variable)(A:Fm): bool =
   | CSub (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
 
   | CCF n => false
+  
+  | CClosure _ => false (*closure of formula. CLosure of Term is also possible! *)
 and
  Ctx_isFree (x : Term Variable) (l:Ctx) =
   (disj_list (ctx_map (Fm_isFree x) l) )
@@ -1499,6 +1508,8 @@ and
   | CSub (t1,t2) => Option_map2 Sub  (Term_simsubst acc rl t1) (Term_simsubst acc rl t2)
 
   | CCF n => SOME (CCF n)
+  
+  | CClosure f => SOME (CClosure f)
 and
 (* old 
  "Fm_simsubst (rl:Restr list) (A:Fm) : Fm option =
@@ -1885,7 +1896,7 @@ fun ExisR_stmt (A:Fm)(t:Term)(x:Term Variable)(d:Stmt) : Stmt =
 **)
 fun ForaR_stmt (A:Fm)(y:Term Variable)(x:Term Variable)(d:Stmt) : Stmt =
   case d of
-    (Fau, l,Ayx) =>
+    (Fau, l, Ayx) =>
   let val rhs = (Fora x A) in
   (if (Fm_isFree y rhs) orelse (disj_list (map (Fm_isFree y) l)) then
     ERROR ("ForaR: " ^ "a free variable chosen.")
