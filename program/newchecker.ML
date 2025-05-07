@@ -23,6 +23,11 @@ datatype ''ty Variable =
 fun Variable_eq x y = (x=y);
 *)
 
+(*
+0 free variable
+n+1 bound by (n+1)th CBind
+*)
+
 datatype ''ty Variable =
   name of string
 | meta of ''ty Variable  
@@ -56,6 +61,10 @@ fun varcompare (x : ''a Variable) (v : ''a Variable) = (
 ;
 
 fun Variable_eq x y = varcompare x y;
+*)
+
+(*
+in De Brujin, "CBind" is just is "Lam"
 *)
 
 datatype ('b,'a) Bound  =   
@@ -115,15 +124,13 @@ datatype Term =
 and
 Restr =
   CSubst of (Term Variable) * Term
-(* maybe later! *)
 and
 Theory = (*syntactic sugar*)
   Tau 
 | Fau
 | Qau
-(*| ThVar of Theory Variable NO*)
 and Fm =
-(*  FmVar of Fm Variable NO *)
+
 (**Pure 1st order predicate logic**)
   CBot
 | CTop
@@ -136,23 +143,10 @@ and Fm =
 | CFora  of ((Term,Fm) Bound)
 | CExis  of ((Term,Fm) Bound)
 | CMetaFm of Term (** ANTIQUOTATION: Meta **) (** Sic! Argument must be a term!
-It normally either encodes a formula, or a variable.
-
-CMetaFm (CEncFm \phi) === \phi
- **) 
+It normally either encodes a formula, or a variable. **) 
 | CDer   of (Term * Term * Term)  (* \vdash *)
-(*
-| CDer   of (Theory * (Fm list) * Fm)
-OR BETTER
-| CDer   of (Term * Term * Term)
-*)
 (** Equality **)
 | CEq    of (Term * Term)
-(* not for the current implementation
-(** Logic of definedness **)
-| CExists of Term
-| CUnique of Term
-*)
 (** Set-theoretic part (All necessary propositional symbols of class theory, built-in) **)
 | CIn    of (Term * Term)
 | CSet   of (Term)
@@ -196,16 +190,16 @@ and (*datatype*) Val =
 | VTerm of Term
 | VCtx  of (Fm list) (** === Ctx **)
 | VTheory of Theory
+(* ------- *)
+| VTyp  of Typ
+;
 (* ToDo:
 | VStmt of (Theory * Ctx * Fm) (** === Stmt **)
 *)
 (*| VList of Typ * (Val list)   (* kinda heterogebeous list *)*)
 (*| VEncVar of Term  too much of work here *)
-(* ------- *)
-| VTyp  of Typ
-;
 
-;
+
 
 (** Curried constructors for terms **)
 fun Bind  v f =  CBind (v, f);

@@ -78,7 +78,9 @@ val e = Lam (App (Var zero) (Var zero));
 
 val ee = App e e;
 
-val w = normalize ee;
+
+val w = normalize ee; (* it will freeze the computations*)
+(**)
 
 (*  
       case e1' of
