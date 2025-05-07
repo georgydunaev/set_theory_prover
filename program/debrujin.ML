@@ -68,12 +68,18 @@ fun normalize (e:Exp) : Exp =
       val e1' = (normalize e1)
       val e2' = (normalize e2)
     in
-      (apply e1' e2')
+      (normalize (apply e1' e2'))
     end) 
 ;
 
-
 val w = normalize tst;
+
+val e = Lam (App (Var zero) (Var zero));
+
+val ee = App e e;
+
+val w = normalize ee;
+
 (*  
       case e1' of
         Var m => CApp (e1',e2')
