@@ -32,6 +32,9 @@ datatype ''ty Variable =
   name of string
 | meta of ''ty Variable  
 ;
+
+
+
 fun Variable_eq x y = (x=y);
 
 (*
@@ -69,6 +72,8 @@ in De Brujin, "CBind" is just is "Lam"
 
 datatype ('b,'a) Bound  =   
   CBind of ('b Variable) * 'a;
+  
+
 
 (* maybe later!
 datatype Syntax =
@@ -85,21 +90,21 @@ datatype Values =
 *)
 
 datatype Term =
-  CV of Term Variable
-| Cc
-| CClass of   (Term,Fm) Bound
-| CLam   of   (Term,Term) Bound (* avoid using it, maybe delete it*)
-| CEps   of   (Term,Fm) Bound
-| CIota  of   (Term,Fm) Bound
-(** Term constructors useful for formulating axioms, built-in **)
-| CEmptySet
-| CPower of (Term)
-| CImage of (Term * Term) (*can be defined*)
-| CSets (* class of all sets *)
-(** ANTIQUOTATION: Meta **)
-| CMetaTerm of Term   (* CDecTerm*)
-(** QUOTATION: Encoding the syntactic entities **)
-| CEnc of Val
+    CV of Term Variable
+  | Cc
+  | CClass of   (Term,Fm) Bound
+  | CLam   of   (Term,Term) Bound (* avoid using it, maybe delete it*)
+  | CEps   of   (Term,Fm) Bound
+  | CIota  of   (Term,Fm) Bound
+  (** Term constructors useful for formulating axioms, built-in **)
+  | CEmptySet
+  | CPower of (Term)
+  | CImage of (Term * Term) (*can be defined*)
+  | CSets (* class of all sets *)
+  (** ANTIQUOTATION: Meta **)
+  | CMetaTerm of Term   (* CDecTerm*)
+  (** QUOTATION: Encoding the syntactic entities **)
+  | CEnc of Val
 and
   Ctx =
     CCtx of (Fm list)
@@ -112,86 +117,195 @@ Stmt =
 _ of Theory
 and
 *)
-Restr =
-  CSubst of (Term Variable) * Term
+  Restr =
+    CSubst of (Term Variable) * Term
 and
-Theory = (*syntactic sugar*)
-  Tau 
-| Fau
-| Qau
-and Fm =
-
-(**Pure 1st order predicate logic**)
-  CBot
-| CTop
+  Theory = (*syntactic sugar*)
+    Tau 
+  | Fau
+  | Qau
+and
+  Fm = (**Pure 1st order predicate logic's language **)
+    CBot
+  | CTop
 (*| CDot   of Term Variable (** Sic! **)  no need anymore, since there is CMetaFm *)
-| CNeg   of (Fm)
-| CImpl  of (Fm * Fm)
-| CIff   of (Fm * Fm)
-| CAnd   of (Fm * Fm)
-| COr    of (Fm * Fm)
-| CFora  of ((Term,Fm) Bound)
-| CExis  of ((Term,Fm) Bound)
-| CMetaFm of Term (** ANTIQUOTATION: Meta **) (** Sic! Argument must be a term!
+  | CNeg   of (Fm)
+  | CImpl  of (Fm * Fm)
+  | CIff   of (Fm * Fm)
+  | CAnd   of (Fm * Fm)
+  | COr    of (Fm * Fm)
+  | CFora  of ((Term,Fm) Bound)
+  | CExis  of ((Term,Fm) Bound)
+  | CMetaFm of Term (** ANTIQUOTATION: Meta **) (** Sic! Argument must be a term!
 It normally either encodes a formula, or a variable. **) 
-| CDer   of (Term * Term * Term)  (* \vdash *)
-(** Equality **)
-| CEq    of (Term * Term)
-(** Set-theoretic part (All necessary propositional symbols of class theory, built-in) **)
-| CIn    of (Term * Term)
-| CSet   of (Term)
-| CFunc  of (Term)
-| CSub   of (Term * Term)
-(*comment below:*)
-(** Temporary, for debug: closed formmulas **)
-| CCF    of string
-
-(** closure operator (it just bounds all variables as universal quantifier)**)
-| CClosure of Fm
-
+  | CDer   of (Term * Term * Term)  (* \vdash *)
+  (** Equality **)
+  | CEq    of (Term * Term)
+  (** Set-theoretic part (All necessary propositional symbols of class theory, built-in) **)
+  | CIn    of (Term * Term)
+  | CSet   of (Term)
+  | CFunc  of (Term)
+  | CSub   of (Term * Term)
+  (*comment below:*)
+  (** Temporary, for debug: closed formmulas **)
+  | CCF    of string
+  (** closure operator (it just bounds all variables as universal quantifier)**)
+  | CClosure of Fm
 and 
-(**
-Type Theory:
-Keep it simple, small and mostly elementary.
-But also maybe later, the whole PolyML can be embedded inside of it? (Too much of work, and it doesn't even have a full polymorphism.
-
-Or embedding of the dependent lambda calculus!
-)
-**)
+  (**
+  Type Theory:
+  Keep it simple, small and mostly elementary.
+  But also maybe later, the whole PolyML can be embedded inside of it? (Too much of work, and it doesn't even have a full polymorphism.
+  Or embedding of the dependent lambda calculus!)
+  **)
 (* Types *)
 (*datatype*) Typ =
-  TFm
-| TTerm
-| TCtx
-| TTheory
-| TPrf
+    TFm
+  | TTerm
+  | TCtx
+  | TTheory
+  | TPrf
 (* optional:
-| KPrf
-| KRestr
-| KStmt
-| KThm
+  | KPrf
+  | KRestr
+  | KStmt
+  | KThm
 (* etc *)
 (*| TVar of Typ *)
 *)
 (* ------- *)
-| TTyp
+  | TTyp
 (* Enc, Code, Value*)
 (*and Ctx = (Fm list)*)
 and (*datatype*) Val =
-  VFm   of Fm
-| VTerm of Term
-| VCtx  of Ctx (*(Fm list) (** === Ctx **)*)
-| VTheory of Theory
-(*| VPrf of Prf*)
-(* ------- *)
-| VTyp  of Typ
-(*where Ctx  = Fm list *)
+    VFm   of Fm
+  | VTerm of Term
+  | VCtx  of Ctx (*(Fm list) (** === Ctx **)*)
+  | VTheory of Theory
+  | VPrf of Prf
+  (* ------- *)
+  | VTyp  of Typ
+  (*where Ctx  = Fm list *)
+
+  (* ToDo:
+  | VStmt of (Theory * Ctx * Fm) (** === Stmt **)
+  *)
+  (*| VList of Typ * (Val list)   (* kinda heterogebeous list *)*)
+  (*| VEncVar of Term  too much of work here *)
+  (*; datatype*)
+and
+  Prf = (*** DERIVATION ***)
+        Ccheat_prf of Stmt
+  | CWeakening_prf of  Fm * Prf
+  |      CWeak_prf of Ctx * Prf
+  |     CInCtx_prf of Ctx * Prf
+  |        CA0_prf of (Term Variable) (* of Ctx * (Term Var)*)
+  (*
+  |        CA1_prf of Ctx * Fm * Fm
+  |        CA2_prf of Ctx * Fm * Fm * Fm
+
+  Todo: just write all axioms from pdf.
+  *)
+  | CCredo_prf of Prf
+  | COmnis_prf of Prf
+
+  |        CMP_prf of Prf * Prf
+  |     CIdent_prf of Fm
+  |       CCut_prf of Prf * Prf
+
+  |     CAnd1L_prf of  Fm * Prf
+  |     CAnd2L_prf of  Fm * Prf
+  |      CAndR_prf of Prf * Prf
+
+  |      COr1R_prf of  Fm * Prf
+  |      COr2R_prf of  Fm * Prf
+  |       COrL_prf of Prf * Prf
+
+  |     CImplL_prf of Prf * Prf
+  |     CImplR_prf of Prf
+
+  |      CNegL_prf of  Fm * Prf
+  |      CNegR_prf of       Prf
+
+  |     CForaL_prf of  Fm * Term     * (Term Variable) * Prf
+  |     CExisR_prf of  Fm * Term     * (Term Variable) * Prf
+  |     CForaR_prf of  Fm * (Term Variable) * (Term Variable) * Prf
+  |     CExisL_prf of  Fm * (Term Variable) * (Term Variable) * Prf
+  (*
+  |     CSaved_prf of string
+  |     CSaved_prf of Prf ref
+  *)
+
+  (*
+  |   CWSelect_prf of Prf * Fm
+  |    CDouble_prf of Prf
+  |    CReduct_prf of Prf
+  *)
+  (** Built-in Axioms: **)
+  (*|   CComprAx_prf of Variable(*W*) * Fm(*phi*)*)
+  |   CComprAx_prf of (Term,Fm) Bound (*W.phi*)
+  (* (PK C K) --> (V C K) *)
+  |  CEpsIndAx_prf of Term(*K*) (* it is ok to use Term here, since no side conditions required. *)
+  |  CPowSetAx_prf of Term (* (A set) -> (Pow(A))*)
+  (** Built-in Definitions: **)
+  (* forall A: forall B: (A=B <-> ((A ⊆ B)/\(A ⊆ B)) ) *)
+  |     CEqDef_prf of (Term Variable) * (Term Variable)
+  |    CIffDef_prf of       Fm * Fm
+  (* forall A: forall B: (A ⊆ B <-> forall x: x in A -> x in B) *)
+  |    CSubDef_prf of (Term Variable) * (Term Variable) * (Term Variable)
+  (* forall B: ( (B set) <-> exists x: x in B) *)
+  |    CSetDef_prf of (Term Variable) * (Term Variable)
+
+  (* Pow K = Class v (Sub v K) *) (* if v is not free in K *)
+  |    CPowDef_prf of (Term Variable)(*v*) * Term(*K*)
+  (** User definitions: **)
+  (**
+1) all bound variables are required to be different from all other variables?
+2) distinct variables groups?
+3) all variables are distinct?
+Pro: easier to implement
+Cons:
+Sometimes not necessary. When?
+only for example: X=Y /\ Y=Z -> X=Z
+
+I need to restrict somehow check of distinctness.
+Because I don't want
+Here proofs are good only if conditions.
+
+Distinctness is weird.
+We don't need to keep it with us.
+If theorem is proven, then no questions about distinctness can be asked.
+Distinctness of variables is only required for schemes of statements.
+Our definitions are not schemes.
+Only axioms are scchematic.
+That's why they are build-in.
+But what if I want to define some quantifier-like entity? HERE IS THE PROBLEM.
+
+
+Pair : Term * Term -> Term
+{x,y} := {b | (b=x)\/(b=y) }
+
+Variable b is fixed in the proof-term.
+(Class b (Or (Eq b x) (Eq b y)))
+Class b
+
+(lam x: t) := {(x,t)| Top }
+lam : (Variable * Term) -> Term
+
+
+Since there are no variables, the is no
+
+**)
 ;
-(* ToDo:
-| VStmt of (Theory * Ctx * Fm) (** === Stmt **)
-*)
-(*| VList of Typ * (Val list)   (* kinda heterogebeous list *)*)
-(*| VEncVar of Term  too much of work here *)
+
+(**
+fun all_variables (f:Fm) : Variable list
+  = ...
+
+f
+**)
+(*val cheat_prf = Ccheat_prf;*)
+
 
 
 
@@ -260,19 +374,6 @@ infix ⊆
 val op ⊆ = CSub
 *)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 (* Ловить исключения при исполнении для разрешения *)
 (*
 type Ctx  = Fm list (* Context *)
@@ -288,24 +389,6 @@ fun Fm_in (x:Fm) (l:Fm list) : bool =
 type Goal = Stmt
 
 val ctx_map = List.map
-
-
-
-
-
-(*Ctx * Fm * Term Variable*)
-
-
-
-
-
-
-
-
-(****** NOT OBSOLETE *)
-
-(*** DERIVATION ***)
-
 
 (*datatype Thm =
 (*  AXIOM of Fm *)
@@ -325,122 +408,9 @@ datatype t =
 ;
 end;
 *)
-datatype Prf =
-      Ccheat_prf of Stmt
-| CWeakening_prf of  Fm * Prf
-|      CWeak_prf of Ctx * Prf
-|     CInCtx_prf of Ctx * Prf
-|        CA0_prf of Term Variable (* of Ctx * (Term Var)*)
-(*
-|        CA1_prf of Ctx * Fm * Fm
-|        CA2_prf of Ctx * Fm * Fm * Fm
-
-Todo: just write all axioms from pdf.
-*)
-| CCredo_prf of Prf
-| COmnis_prf of Prf
-
-
-|        CMP_prf of Prf * Prf
-|     CIdent_prf of Fm
-|       CCut_prf of Prf * Prf
-
-|     CAnd1L_prf of  Fm * Prf
-|     CAnd2L_prf of  Fm * Prf
-|      CAndR_prf of Prf * Prf
-
-|      COr1R_prf of  Fm * Prf
-|      COr2R_prf of  Fm * Prf
-|       COrL_prf of Prf * Prf
-
-|     CImplL_prf of Prf * Prf
-|     CImplR_prf of Prf
-
-|      CNegL_prf of  Fm * Prf
-|      CNegR_prf of       Prf
-
-|     CForaL_prf of  Fm * Term     * Term Variable * Prf
-|     CExisR_prf of  Fm * Term     * Term Variable * Prf
-|     CForaR_prf of  Fm * Term Variable * Term Variable * Prf
-|     CExisL_prf of  Fm * Term Variable * Term Variable * Prf
-(*
-|     CSaved_prf of string
-|     CSaved_prf of Prf ref
-*)
-
-(*
-|   CWSelect_prf of Prf * Fm
-|    CDouble_prf of Prf
-|    CReduct_prf of Prf
-*)
-(** Built-in Axioms: **)
-(*|   CComprAx_prf of Variable(*W*) * Fm(*phi*)*)
-|   CComprAx_prf of (Term,Fm) Bound (*W.phi*)
-(* (PK C K) --> (V C K) *)
-|  CEpsIndAx_prf of Term(*K*) (* it is ok to use Term here, since no side conditions required. *)
-|  CPowSetAx_prf of Term (* (A set) -> (Pow(A))*)
-(** Built-in Definitions: **)
-(* forall A: forall B: (A=B <-> ((A ⊆ B)/\(A ⊆ B)) ) *)
-|     CEqDef_prf of Term Variable * Term Variable
-|    CIffDef_prf of       Fm * Fm
-(* forall A: forall B: (A ⊆ B <-> forall x: x in A -> x in B) *)
-|    CSubDef_prf of Term Variable * Term Variable * Term Variable
-(* forall B: ( (B set) <-> exists x: x in B) *)
-|    CSetDef_prf of Term Variable * Term Variable
-
-(* Pow K = Class v (Sub v K) *) (* if v is not free in K *)
-|    CPowDef_prf of Term Variable(*v*) * Term(*K*)
-(** User definitions: **)
-(**
-1) all bound variables are required to be different from all other variables?
-2) distinct variables groups?
-3) all variables are distinct?
-Pro: easier to implement
-Cons:
-Sometimes not necessary. When?
-only for example: X=Y /\ Y=Z -> X=Z
-
-I need to restrict somehow check of distinctness.
-Because I don't want
-Here proofs are good only if conditions.
-
-Distinctness is weird.
-We don't need to keep it with us.
-If theorem is proven, then no questions about distinctness can be asked.
-Distinctness of variables is only required for schemes of statements.
-Our definitions are not schemes.
-Only axioms are scchematic.
-That's why they are build-in.
-But what if I want to define some quantifier-like entity? HERE IS THE PROBLEM.
-
-
-Pair : Term * Term -> Term
-{x,y} := {b | (b=x)\/(b=y) }
-
-Variable b is fixed in the proof-term.
-(Class b (Or (Eq b x) (Eq b y)))
-Class b
-
-(lam x: t) := {(x,t)| Top }
-lam : (Variable * Term) -> Term
-
-
-Since there are no variables, the is no
-
-**)
-;
-
-(**
-fun all_variables (f:Fm) : Variable list
-  = ...
-
-f
-**)
-(*val cheat_prf = Ccheat_prf;*)
-
-
 
 (** Carried versions of proof constructers **)
+
 fun     cheat_prf l A = Ccheat_prf (CStmt (Fau, l, A));
 (*val          A0_prf =    CA0_prf       ; *)
 fun Weakening_prf A p = CWeakening_prf (A,p);
