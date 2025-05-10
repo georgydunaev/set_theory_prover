@@ -165,26 +165,31 @@ and
   | TCtx
   | TTheory
   | TPrf
+  | TRestr
+  | TStmt
 (* optional:
-  | KPrf
-  | KRestr
-  | KStmt
-  | KThm
+  | KThm *)
 (* etc *)
 (*| TVar of Typ *)
-*)
 (* ------- *)
+  | TVal
   | TTyp
+(** too complicated   | TFun of Stmt (*(Typ list) * Typ*) **)
 (* Enc, Code, Value*)
 (*and Ctx = (Fm list)*)
-and (*datatype*) Val =
+and (*datatype*) Val =  (** Syntactic entities **)
     VFm   of Fm
   | VTerm of Term
   | VCtx  of Ctx (*(Fm list) (** === Ctx **)*)
   | VTheory of Theory
   | VPrf of Prf
+  | VRestr of Restr
+  | VStmt of Stmt
   (* ------- *)
+  | VVal of Val
   | VTyp  of Typ
+  (*| VList of Val list*)
+(** too complicated  | VFun of Prf (*Fm*) (*(Val list -> Val)*) **)
   (*where Ctx  = Fm list *)
 
   (* ToDo:
@@ -208,6 +213,7 @@ and
   *)
   | CCredo_prf of Prf
   | COmnis_prf of Prf
+  | CHenkin_prf of Prf (*(Term Variable) * Fm*)
 
   |        CMP_prf of Prf * Prf
   |     CIdent_prf of Fm
@@ -811,8 +817,17 @@ fun typeof (v:Val) : Typ =
   | VTerm t => TTerm
   | VCtx c => TCtx
   | VTheory th => TTheory
-(* ------- *)  
-  | VTyp ty => TTyp  (** if the type system is more complex, then raise an exception here! **)
+  | VPrf p => TPrf
+  | VRestr r => TRestr
+  | VStmt s => TStmt
+(* optional:
+  | KThm *)
+(* etc *)
+(*| TVar of Typ *)
+(* ------- *)
+  | VVal v => TVal
+  | VTyp ty => TTyp  (** if the type system is more complex, then raise an exception here! or no? **)
+(** too complicated | VFun p => (TFun (!check_fn p)) **)
 ;  
 
 val flag_print_code_decode : bool ref = ref false;
@@ -2591,6 +2606,7 @@ struct
     | CSubDef_prf (A,B,x) => SubDef_stmt A B x
     | CPowDef_prf (v,K) => PowDef_stmt v K  (* Pow K = Class v (Sub v K) *)
   ;
+  
 
   (** NEW DEFINITION OF "check": **)
   fun check (p:Prf) : Thm = (derive p, p);
