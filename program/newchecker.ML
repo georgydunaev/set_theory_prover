@@ -14,6 +14,7 @@ val show_tests = false;
 PolyML.print_depth 1000;
 fun print_endl s = print (s^"\n")
 
+
 (**** new above ****)
 (*
 datatype ''ty Variable =
@@ -101,16 +102,18 @@ datatype Term =
   | CPower of (Term)
   | CImage of (Term * Term) (*can be defined*)
   | CSets (* class of all sets *)
-  (** ANTIQUOTATION: Meta **)
-  | CMetaTerm of Term   (* CDecTerm*)
   (** QUOTATION: Encoding the syntactic entities **)
   | CEnc of Val
+  (** ANTIQUOTATION: Meta **)
+  | CMetaTerm of Term   (* CDecTerm*) (*something that may or may not reconstruct a term*)
 and
   Ctx =
     CCtx of (Fm list)
+  | CMetaCtx of Term
 and
   Stmt = 
     CStmt of Theory * Ctx * Fm (* Statement *)
+  | CMetaStmt of Term
 and
 (*
 Stmt =
@@ -119,11 +122,13 @@ and
 *)
   Restr =
     CSubst of (Term Variable) * Term
+  | CMetaRestr of Term
 and
   Theory = (*syntactic sugar*)
     Tau 
   | Fau
   | Qau
+  | CMetaTheory of Term
 and
   Fm = (**Pure 1st order predicate logic's language **)
     CBot
@@ -136,9 +141,8 @@ and
   | COr    of (Fm * Fm)
   | CFora  of ((Term,Fm) Bound)
   | CExis  of ((Term,Fm) Bound)
-  | CMetaFm of Term (** ANTIQUOTATION: Meta **) (** Sic! Argument must be a term!
-It normally either encodes a formula, or a variable. **) 
-  | CDer   of (Term * Term * Term)  (* \vdash *)
+  (*| CDer   of (Term * Term * Term)  (* \vdash *)*)
+  | CDer   of Stmt
   (** Equality **)
   | CEq    of (Term * Term)
   (** Set-theoretic part (All necessary propositional symbols of class theory, built-in) **)
@@ -150,7 +154,9 @@ It normally either encodes a formula, or a variable. **)
   (** Temporary, for debug: closed formmulas **)
   | CCF    of string
   (** closure operator (it just bounds all variables as universal quantifier)**)
-  | CClosure of Fm
+  | CClosure of Fm (* no need! *)
+  | CMetaFm of Term (** ANTIQUOTATION: Meta **) (** Sic! Argument must be a term!
+It normally either encodes a formula, or a variable. **) 
 and 
   (**
   Type Theory:
@@ -177,6 +183,7 @@ and
 (** too complicated   | TFun of Stmt (*(Typ list) * Typ*) **)
 (* Enc, Code, Value*)
 (*and Ctx = (Fm list)*)
+  | CMetaTyp of Term 
 and (*datatype*) Val =  (** Syntactic entities **)
     VFm   of Fm
   | VTerm of Term
@@ -198,8 +205,9 @@ and (*datatype*) Val =  (** Syntactic entities **)
   (*| VList of Typ * (Val list)   (* kinda heterogebeous list *)*)
   (*| VEncVar of Term  too much of work here *)
   (*; datatype*)
+  | CMetaVal of Term 
 and
-  Prf = (*** DERIVATION ***)
+  Prf = (*** DERIVATION in Fau (or maybe generic?) ***)
         Ccheat_prf of Stmt
   | CWeakening_prf of  Fm * Prf
   |      CWeak_prf of Ctx * Prf
@@ -213,7 +221,17 @@ and
   *)
   | CCredo_prf of Prf
   | COmnis_prf of Prf
-  | CHenkin_prf of Prf (*(Term Variable) * Fm*)
+  | CHenkin_prf of Prf (*(Term Variable) * Fm,    
+      Fau, Gamma |- exists x, phi
+      ---------------------------
+      Fau, Gamma |- phi[Witness("exists x, phi")/x]
+In general:
+(* BAD Witness(Wau, Gamma, f) := (\eps t\in Term, \exists p\in Prf, (p:(Wau, Gamma |- f)))*)
+In particular:
+Witness(Wau, Gamma, "exists x, phi") := HenkinConst("exists x, phi")
+But it already encodes proofs...
+  
+  *)
 
   |        CMP_prf of Prf * Prf
   |     CIdent_prf of Fm
@@ -264,6 +282,7 @@ and
 
   (* Pow K = Class v (Sub v K) *) (* if v is not free in K *)
   |    CPowDef_prf of (Term Variable)(*v*) * Term(*K*)
+  |    CMetaPrf of Term 
   (** User definitions: **)
   (**
 1) all bound variables are required to be different from all other variables?
@@ -312,7 +331,7 @@ f
 **)
 (*val cheat_prf = Ccheat_prf;*)
 
-
+fun Ctx_isEmpty ((CCtx l):Ctx) : bool = (List.null l);
 
 
 (** Curried constructors for terms **)
@@ -338,7 +357,8 @@ fun Restr_toTerm r = case r of CSubst (v,t) => t;
 (*val None = CNone;*)
 (*val Any  = CAny ;*)
 
-fun Der t1 t2 t3 = CDer (t1, t2, t3);
+(*fun Der t1 t2 t3 = CDer (t1, t2, t3);*)
+fun Der s = CDer s;
 
 val Bot = CBot;
 val Top = CTop;
@@ -810,27 +830,8 @@ fun SetVarOc_toString (bound:(Term Variable) list)=
 | CEncFau (* CEncFau in CTheory *)
 *)
 
-
-fun typeof (v:Val) : Typ =
-  case v of
-    VFm f => TFm
-  | VTerm t => TTerm
-  | VCtx c => TCtx
-  | VTheory th => TTheory
-  | VPrf p => TPrf
-  | VRestr r => TRestr
-  | VStmt s => TStmt
-(* ------- *)
-  | VVal v => TVal
-  | VTyp ty => TTyp  (** if the type system is more complex, then raise an exception here! or no? **)
-(** too complicated | VFun p => (TFun (!check_fn p)) **)
-;  
-
-val flag_print_code_decode : bool ref = ref false;
-
-(*
-flag_print_code_decode := true;
-*)
+val Term_upp_ref =
+  ref (fn  (bound:(Term Variable) list) => fn (t:Term) => "[CMetaTyp case is not yet defined]");
 
 fun Typ_upp (bound:(Term Variable) list)  (ty:Typ) : string =
   case ty of
@@ -844,7 +845,33 @@ fun Typ_upp (bound:(Term Variable) list)  (ty:Typ) : string =
 (* ------- *)
   | TVal => "Val"
   | TTyp => "Typ"
+  | CMetaTyp t => !Term_upp_ref bound t
 ;
+
+
+ 
+fun typeof (v:Val) : Typ =
+  case v of
+    VFm f => TFm
+  | VTerm t => TTerm
+  | VCtx c => TCtx
+  | VTheory th => TTheory
+  | VPrf p => TPrf
+  | VRestr r => TRestr
+  | VStmt s => TStmt
+(* ------- *)
+  | VVal v => TVal
+  | VTyp ty => TTyp  (** if the type system is more complex, then raise an exception here! or no? **)
+(** too complicated | VFun p => (TFun (!check_fn p)) **)
+  | CMetaVal t => raise (ERROR "typof: ???")
+;  
+
+val flag_print_code_decode : bool ref = ref false;
+
+(*
+flag_print_code_decode := true;
+*)
+
 
 
 (*fun value_to_string (v:Val) Later!*)
@@ -933,6 +960,30 @@ fun Term2CEnc bound (t:Term) : Val =   (*Term2CEnc*)
 ;
 
 
+fun CDerToStmt bound (eTh, eG, eF) : Stmt =
+    let
+      val th' = Val2VTheory bound (Term2CEnc bound eTh)
+      val  g' = Val2VCtx    bound (Term2CEnc bound eG )
+      val  f' = Val2VFm     bound (Term2CEnc bound eF )
+    in  
+      CStmt (th', g', f')
+    end
+;
+
+(* fun StmtToCDer (s:Stmt) : Fm = CMetaFm (CEnc (VStmt s)); (* type mismatch! *) *)
+
+(*
+fun StmtToCDer (CStmt (th', g', f')) : Fm =
+    let
+      val eTh = (CEnc (VTheory th'))
+      val eG  = (CEnc (VCtx g'))
+      val eF  = (CEnc (VFm f'))
+    in  
+      CDer (eTh, eG, eF)
+    end
+;
+
+*)
 (**
 
 (phi : Fm)
@@ -970,12 +1021,12 @@ fun Val_upp (bound:(Term Variable) list) (v:Val) : string = (
     VFm f   => (  Fm_upp bound f )
   | VTerm t => (Term_upp bound t )
   | VCtx c  => ( Ctx_upp bound c )
-  | VTheory th   => ( Theory_upp bound th )
-  | VPrf p => "(todo Prf_upp)"(* Prf_upp bound p *)
+  | VTheory th => ( Theory_upp bound th )
+  | VPrf   p => "(todo Prf_upp)"(* Prf_upp bound p *)
   | VRestr r => ( Restr_upp bound r )
-  | VStmt s => ( Stmt_upp bound s )
+  | VStmt  s => ( Stmt_upp bound s )
 (* ------- *)
-  | VVal v => ( Val_upp bound v )
+  | VVal v  => ( Val_upp bound v )
   | VTyp ty => ( Typ_upp bound ty )
   ) 
   ^ (optend "")
@@ -1050,18 +1101,22 @@ and
   case x of
     CBot => sBot
   | CTop => sTop
-  | CDer (eTh, eG, eF) => parenf (
-    Stmt_upp bound (CStmt (Val2VTheory bound (Term2CEnc bound eTh), Val2VCtx bound (Term2CEnc bound eG), Val2VFm bound (Term2CEnc bound eF)))
-(*
-    ((Term_upp bound eTh) ^ (
-     let 
-      val s = (Term_upp bound eG)
-     in
-      (if s = "[]" then "" else ("," ^ (Term_upp bound eG))) 
-     end
-    ) ^ sDerives ^ (Term_upp bound eF))
-*)
-    ) flag
+  | CDer s => (*(eTh, eG, eF)*)
+      (parenf (
+        Stmt_upp bound s (*(CDerToStmt bound (eTh, eG, eF))*)
+      ) flag)
+
+  (*
+    let
+      val th' = Val2VTheory bound (Term2CEnc bound eTh)
+      val  g' = Val2VCtx    bound (Term2CEnc bound eG )
+      val  f' = Val2VFm     bound (Term2CEnc bound eF )
+    in  
+    (parenf (
+      Stmt_upp bound (CStmt (th', g', f'))
+    ) flag)
+    end
+    *)
   | CMetaFm t =>
     (optbegin "FmCodeToFm") ^ (Term_upp bound t)  ^ (optend "")
 (*  ("FmCodeToFm("^(Term_upp bound t)^")") (*Fm_decode, FmCodeToFm *) *)
@@ -1089,19 +1144,21 @@ and
 and
  Fm_upp (bound:(Term Variable) list) (x:Fm) = Fm_upp_hlp bound (x:Fm) true(*false*)
 and
- Ctx_upp (bound:(Term Variable) list) (*l:Fm list*) (Gamma : Ctx) = 
-   case Gamma of CCtx l =>
-   ("["^ (String.concatWith ";" (ctx_map (Fm_upp bound) l) )^"]")
+ Ctx_upp (bound:(Term Variable) list) (Gamma : Ctx) = 
+   case Gamma of (CCtx l) =>
+     ("["^ (String.concatWith ";" (List.map (Fm_upp bound) l) )^"]")
 and
  Stmt_upp (bound:(Term Variable) list) (A:Stmt) : string = (
   case A of
    (CStmt (th, c, f)) => 
 (Theory_upp bound th) ^ (
+   (if (Ctx_isEmpty c) then "" else
      let 
       val s = (Ctx_upp bound c)
      in
-      (if s = "[]" then "" else ("," ^ s)) 
+       ("," ^ s)
      end
+   )
     ) ^ sDerives ^ (Fm_upp bound f)
  )
 ;
@@ -1112,6 +1169,9 @@ fun Stmt_upp (A:Stmt) : string =
     (C,F) => "F" ^ (Ctx_upp [] C) ^ sDerives ^ (Fm_upp [] F)
 ;
 *)
+
+val _ = (Term_upp_ref := Term_upp);
+
 (** standard pretty printer **)
 
 val Term_pp = ref (Term_upp []);
@@ -1193,8 +1253,10 @@ val disj_list : bool list -> bool =
 
 (* Polymorphic function: *)
 fun Bound_isFree 
-(A_isFree : Term Variable -> 'a -> bool)
-(x:Term Variable)(B:((Term,'a) Bound)):bool = (
+  (A_isFree : Term Variable -> 'a -> bool)
+  (x:Term Variable)(B:((Term,'a) Bound))
+  : bool 
+= (
   case B of
     CBind (v,f) => (if Variable_eq x v then false else (A_isFree x f))
 )
@@ -1212,22 +1274,44 @@ and
 (** QUOTATION: Encoding **)
 | CEncTerm of Term 
 *)
-fun Val_isFree (x:Term Variable) (v:Val) : bool =
-  case v of
-    VFm f => Fm_isFree x f
+(*
+      Fm_isFree x (StmtToCDer s)
+*)
+
+fun Stmt_isFree (x:Term Variable) (s:Stmt) : bool =
+  case s of
+    CStmt (th, c, f) =>
+    (
+      (Theory_isFree x th)
+        orelse
+      (Ctx_isFree x c)
+        orelse
+      (Fm_isFree x f)
+    )
+and Val_isFree (x:Term Variable) (v:Val) : bool =
+  case v of (* Value is a collection of all syntax and simultaneously a part of it. *)
+    VFm f   => Fm_isFree x f
   | VTerm t => Term_isFree x t
-  | VCtx c => Ctx_isFree x c
+  | VCtx c  => Ctx_isFree x c
   | VTheory th => Theory_isFree x th
-(* ------- *)  
-  | VTyp ty => Typ_isFree x ty
+  | VPrf   p => (raise (ERROR "(todo Prf_isFree)"))
+  | VRestr r => (Restr_isFree x r)
+  | VStmt  s => (Stmt_isFree x s)
+(* ------- *)
+  | VVal v  => ( Val_isFree x v )
+  | VTyp ty => ( Typ_isFree x ty )
 and Typ_isFree (x:Term Variable) (ty:Typ) : bool =
   case ty of
     TFm  => false
   | TTerm => false
   | TCtx => false
   | TTheory => false
+  | TPrf   => false
+  | TRestr => false
+  | TStmt  => false
 (* ------- *)
-  | TTyp => false  
+  | TVal => false
+  | TTyp => false
 and Theory_isFree (x:Term Variable) (th:Theory) : bool =
   case th of
     Tau => false
@@ -1245,12 +1329,6 @@ and Term_isFree (x:Term Variable) (t:Term) : bool =
   | CNone => false
   | CAny  => false
 *)
-  (*Bad: | CQuoteTerm t => Term_isFree (meta x) t*)
-  | CMetaTerm t => (
-      case x of
-        meta y => Term_isFree y t
-      | name s => raise (excErr "Unquoted meta in the term!")
-    )
   (* OLD
   | CEncTerm t => Term_isFree (meta x) t
   | CEncFm f => Fm_isFree (meta x) f
@@ -1261,9 +1339,20 @@ and Term_isFree (x:Term Variable) (t:Term) : bool =
   *)
     
   | CEmptySet => false
-  | CSets => false
   | CPower t => Term_isFree x t
   | CImage (t1,t2) => ((Term_isFree x t1) orelse (Term_isFree x t1))
+  | CSets => false
+
+  (** ANTIQUOTATION: Meta **)
+  | CMetaTerm t => (
+      case x of
+        meta y => Term_isFree y t
+      | name s => raise (excErr "Unquoted meta in the term!")
+    )
+
+  (** QUOTATION: Encoding the syntactic entities **)
+  | CEnc v => Val_isFree (meta x) v
+
 (************* NO USE ANYMORE
 and RL_isFree (x:Term Variable)(rl:Restr list):bool =
   case rl of
@@ -1287,9 +1376,9 @@ and Fm_isFree (x:Term Variable)(A:Fm): bool =
   | CTop => false
   | CNeg f => Fm_isFree x f
   | CImpl (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
-  | CIff (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
-  | CAnd (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
-  | COr (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
+  | CIff  (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
+  | CAnd  (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
+  | COr   (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | CFora B => Bound_isFree Fm_isFree x B
   | CExis B => Bound_isFree Fm_isFree x B
   | CEq (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
@@ -1298,6 +1387,16 @@ and Fm_isFree (x:Term Variable)(A:Fm): bool =
   | CUnique t => (Term_isFree x t)
 *)
 (*  | CQuoteFm t => Fm_isFree (meta x) t*)
+  | CDer s => Stmt_isFree x s
+    (*CDer (eTh, eG, eF) =>
+    (
+      (Term_isFree x eTh)
+        orelse
+      (Term_isFree x eG)
+        orelse
+      (Term_isFree x eF)
+    )*) 
+  (* Fm is a syntactic thing. CMetaFm is "antiquotation".*)
   | CMetaFm t => (
       case x of
         meta y => Term_isFree y t
@@ -1313,9 +1412,14 @@ and Fm_isFree (x:Term Variable)(A:Fm): bool =
   
   | CClosure _ => false (*closure of formula. CLosure of Term is also possible! *)
 and
- Ctx_isFree (x : Term Variable) (Gamma:Ctx) =
-  case Gamma of CCtx l =>
-  (disj_list (ctx_map (Fm_isFree x) l) )
+ Ctx_isFree (x : Term Variable) (Gamma:Ctx) : bool =
+   case Gamma of
+     CCtx l =>
+       (disj_list (List.map (Fm_isFree x) l) )
+and
+ Restr_isFree (v:Term Variable) (r:Restr) : bool = (** It is not used. **)
+   case r of
+     CSubst (w,t) => Term_isFree v t
 ;
 
 
@@ -1325,10 +1429,6 @@ fun merge_contexts ((CCtx l1):Ctx) ((CCtx l2):Ctx) : Ctx * bool =
 (** simultaneous substitution **)
 
 (************* NO USE ANYMORE
-fun Restr_isFree (v:Term Variable) (r:Restr) : bool =
-  case r of
-    CSubst (w,t) => Term_isFree v t
-;
 
 fun RestrList_isFree (v:Term Variable) (rl:Restr list) : bool =
   case rl of
@@ -2183,26 +2283,42 @@ fun decode_fm (t:Term) : Fm =
   | _ => ERROR "The formula cannot be decoded!"
 
 *)
+(*(eTh, eG, eF)
+      CDer (CEnc (VTheory Fau),CEnc valG,CEnc valA) => (CStmt (Fau, (Val2VCtx [] valG), (Val2VFm [] valA)))
+
+*)
+
+
 (** Co-Necessitation holds in F **)
 fun Credo_stmt (GFPrA:Stmt) : Stmt =
   case GFPrA of
-    (CStmt (Fau, (CCtx l), FPrA)) => (
-  if (l = []) then
-    case FPrA of
-      CDer (CEnc (VTheory Fau),CEnc valG,CEnc valA) => (CStmt (Fau, (Val2VCtx [] valG), (Val2VFm [] valA)))
-    | _ =>  ERROR "Credo: the rule is not applicable for this statement."
-  else
-    ERROR "Credo: the context is not empty."
-  )  
+    (CStmt (th, (CCtx l), FPrA)) =>
+      (
+      if (th = Fau) then
+        (
+        if (l = []) then
+          case FPrA of
+            CDer stm => stm
+          | _ =>  ERROR "Credo: the rule is not applicable for this formula."
+        else
+          ERROR "Credo: the context is not empty."
+        ) 
+      else
+        ERROR "Credo: the rule works only for a complete theory F."
+      )
+  | _ => ERROR "Credo: delayed proof is not yet implemented"
 ;
 
 (** Necessitation **)
-fun Omnis_stmt (GA:Stmt) : Stmt =
+fun Omnis_stmt (TGA:Stmt) : Stmt =
+      (CStmt (Fau, (CCtx []), CDer TGA))
+;
+(*
   case GA of
     (CStmt (Fau, G, A)) =>
       (CStmt (Fau, (CCtx []), CDer (CEnc (VTheory Fau), CEnc (VCtx G), CEnc (VFm A))))
 ;
-
+*)
 fun MP_stmt (A:Stmt)(AtoB:Stmt) : Stmt =
   case A of
     (CStmt (th, (CCtx l1), FA1)) =>
@@ -4595,6 +4711,7 @@ save_thm : Thm -> new state of additonal axioms.
 *)
 *)
 
+fun Stmt th ga fo = CStmt (th, ga, fo);
 
 fun main_DEMO() = (
   use_color(); (**)
@@ -4660,35 +4777,38 @@ fun main_DEMO() = (
 
   val _ = print_endl "incompleteness-related:";
 
+(*
   val CEncFm = CEnc o VFm;  
   val CEncCtx = CEnc o VCtx;
   val CEncTerm = CEnc o VTerm;
-
+*)
   val CFm = CEnc (VTyp TFm);  
-  
+(* 
   val CEncTau = CEnc (VTheory Tau);
   val CEncFau = CEnc (VTheory Fau);
   val CEncQau = CEnc (VTheory Qau);  
-
+*)
   
-  val ectx = (CEncCtx (CCtx []));
-  val f001 = (Der CEncTau ectx (CEncFm (CMetaFm (CMetaTerm tphi))));
+  val ectx = CCtx [];
+  val stm1 = Stmt Tau ectx (CMetaFm (CMetaTerm tphi));
+  val f001 = Der stm1;
   val f002 = Impl f001 (CMetaFm tphi);
-  val f003 = (Der CEncTau ectx (CEncFm f002));
-  val f004 = (Der CEncTau ectx (CEncFm (CMetaFm tphi)));
+  val f003 = Der (Stmt Tau ectx f002);
+  val f004 = Der (Stmt Tau ectx (CMetaFm tphi));
   val f005 = Impl f003 f004;
-  val f006 = (Der CEncQau ectx (CEncFm f005))  
+
+  val f006 = Der (Stmt Qau ectx f005);
   val f007 = Fora vphi (Impl (In tphi CFm ) f006);  
   val _ = print_endl (Loeb^"'s theorem:");
   val _ = Fm_show f007;
 
-  val ectx = (CEncCtx (CCtx []));
-  val f001 = (Der CEncTau ectx (CEncFm Bot));
+
+  val f001 = Der (CStmt (Tau, ectx, Bot));
   val f002 = Neg f001;
-  val f003 = (Der CEncTau ectx (CEncFm f002));
-  val f004 = (Der CEncTau ectx (CEncFm Bot));
+  val f003 = Der (Stmt Tau ectx f002);
+  val f004 = Der (Stmt Tau ectx Bot );
   val f005 = Impl (Neg f004) (Neg f003);
-  val f006 = (Der CEncQau ectx (CEncFm f005))  
+  val f006 = Der (Stmt Qau ectx f005);  
   val _ = print_endl (Goedel^"'s second incompleteness theorem:");        
   val _ = Fm_show f006;
 
