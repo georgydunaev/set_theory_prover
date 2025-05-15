@@ -66,3 +66,51 @@ val sLam = "\206\187" (*λ*)
 
 (*226 136 144*)
 
+(*
+https://en.wikipedia.org/wiki/Unicode_subscripts_and_superscripts
+https://symbl.cc/en/2080/
+*)
+
+val sSub0 = "\226\130\128";
+val sSub1 = "\226\130\129";
+val sSub2 = "\226\130\130";
+val sSub3 = "\226\130\131";
+val sSub4 = "\226\130\132";
+val sSub5 = "\226\130\133";
+val sSub6 = "\226\130\134";
+val sSub7 = "\226\130\135";
+val sSub8 = "\226\130\136";
+val sSub9 = "\226\130\137";
+
+
+fun substituteDigits subs n =
+  let
+    val str = Int.toString n
+    fun substChar #"0" = List.nth(subs, 0)
+      | substChar #"1" = List.nth(subs, 1)
+      | substChar #"2" = List.nth(subs, 2)
+      | substChar #"3" = List.nth(subs, 3)
+      | substChar #"4" = List.nth(subs, 4)
+      | substChar #"5" = List.nth(subs, 5)
+      | substChar #"6" = List.nth(subs, 6)
+      | substChar #"7" = List.nth(subs, 7)
+      | substChar #"8" = List.nth(subs, 8)
+      | substChar #"9" = List.nth(subs, 9)
+      | substChar c = Char.toString c  (* handle non-digit characters like '-' *)
+  in
+    String.concat (map substChar (String.explode str))
+  end;
+
+val subs = [sSub0, sSub1, sSub2, sSub3, sSub4, sSub5, sSub6, sSub7, sSub8, sSub9];
+
+
+(** Test: OK
+
+val q = substituteDigits subs 1209;
+
+val _ = (print_endl q);
+**) 
+
+
+
+

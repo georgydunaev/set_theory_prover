@@ -24,19 +24,21 @@ datatype ''ty Variable =
 fun Variable_eq x y = (x=y);
 *)
 
-(*
-0 free variable
+
+(* Meaning:
+0 free variable (or it's not yet normalised)
 n+1 bound by (n+1)th CBind
 *)
 
+
 datatype ''ty Variable =
-  name of string
+  name of string (* * nat *) 
 | meta of ''ty Variable  
 ;
 
 
 
-fun Variable_eq x y = (x=y);
+fun Variable_eq x y = (x = y);
 
 (*
 fun Variable_oldeq x y = (x=y);
@@ -44,7 +46,7 @@ fun Variable_oldeq x y = (x=y);
 fun level (x : ''a Variable): int =
   case x of 
     name s => 0
-  | meta y => 1+(level y)  (*low priority ToDo: accumulator instead*)
+  | meta y => 1 + (level y)  (*low priority ToDo: accumulator instead*)
 ;
 
 
@@ -154,7 +156,7 @@ and
   (** Temporary, for debug: closed formmulas **)
   | CCF    of string
   (** closure operator (it just bounds all variables as universal quantifier)**)
-  | CClosure of Fm (* no need! *)
+  | CClosure of Fm (* no need!  "F|-\phi" i*)
   | CMetaFm of Term (** ANTIQUOTATION: Meta **) (** Sic! Argument must be a term!
 It normally either encodes a formula, or a variable. **) 
 and 
@@ -559,7 +561,7 @@ val vt = name "t";
 val vu = name "u";
 val vv = name "v";
 val vw = name "w";
-val vx = name "x";
+val vx:''a Variable = name ("x");
 val vy = name "y";
 val vz = name "z";
 
@@ -1387,7 +1389,7 @@ and Fm_isFree (x:Term Variable)(A:Fm): bool =
   | CUnique t => (Term_isFree x t)
 *)
 (*  | CQuoteFm t => Fm_isFree (meta x) t*)
-  | CDer s => Stmt_isFree x s
+  | CDer s => Stmt_isFree (meta x) s
     (*CDer (eTh, eG, eF) =>
     (
       (Term_isFree x eTh)
