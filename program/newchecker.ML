@@ -16,269 +16,20 @@ fun print_endl s = print (s^"\n")
 
 
 (*
-(* Types *)
-datatype Typ =
-    TFm
-  | TTerm
-  | TCtx
-  | TTheory
-  | TPrf
-  | TRestr
-  | TStmt
-(* ------- *)
-  | TVal
-  | TTyp
-;
-(** too complicated   | TFun of Stmt (*(Typ list) * Typ*) **)
-(* Enc, Code, Value*)
-(*and Ctx = (Fm list)*)
-(*  | CMetaTyp of Term *)
-*)
-
-(**** new above ****)
-(*
-datatype ''ty Variable =
-  name of string
-;
-
-fun Variable_eq x y = (x=y);
-*)
-
-
-(* Meaning:
-0 free variable (or it's not yet normalised)
-n+1 bound by (n+1)th CBind
-*)
-
-(*
-It means that THE TYPE OF THE VARIABLE IS AN ELEMENT OF SML TYPE "''ty" . 
-Usually ''ty is either "Typ" or "'a Mono", like "Term Mono" or "Fm Mono"
-*)
-(*
-'Typ is for storing info
-''ty is for writing better code, so it is obvious, what is sent.
-*)
-(*ggoood*)
-datatype (''Typ, ''ty) Variable =
-  name of string * ''Typ (* * nat *) 
-| meta of  (''Typ, ''ty) Variable  
-;
-(* also ok!
-datatype ''ty Variable =
-  name of string * Typ (* * nat *) 
-| meta of  ''ty Variable  
-;
-*)
-(* this should be hidden via opaque sigmature *)
-
-signature SYNTAX =
-sig
-  eqtype Fm;
-  eqtype Term;
-  eqtype Ctx;
-  eqtype Theory;
-  eqtype Prf;
-  eqtype Restr;
-  eqtype Stmt;
-  eqtype Val;
-  eqtype Typ;
-end;
-
-(*
-structure SYNTAX =
-struct
-  type Fm;
-  type Term;
-  type Ctx;
-  type Theory;
-  type Prf;
-  type Restr;
-  type Stmt;
-  type Val;
-  type Typ;
-end;
-*)
-signature MONO = 
-sig
-  include SYNTAX;
-(*  type Fm;
-  type Term;
-  type Ctx;
-  type Theory;
-  type Prf;
-  type Restr;
-  type Stmt;
-  type Val;
-  type Typ;
-*)  
-(** no need
-  type  'ty t;
-  val MFm : Fm t;
-  val MTerm : Term t;
-  val MCtx : Ctx t;
-  val MTheory : Theory t;
-  val MPrf : Prf t;
-  val MRestr : Restr t;
-  val MStmt : Stmt t;
-  val MVal :  Val t; 
-  val MTyp : Typ t;   
-**)
-  val Fm : Fm;
-  val Term : Term;
-  val Ctx : Ctx;
-  val Theory : Theory;
-  val Prf : Prf;
-  val Restr : Restr;
-  val Stmt : Stmt;
-  val Val :  Val; 
-  val Typ : Typ;
-  
-  eqtype Unspecified; 
-  (** Basically it is "void *" type conversion from C, but it saves type. **)
-  
-  val unspecify : (''Typ, ''a) Variable -> ((''Typ, Unspecified) Variable); (* make unspecify_term etc later *)
-  val specify_hlp : ''Typ -> (''Typ, Unspecified) Variable -> (''Typ, Term) Variable;
-
-end;
-
-(*('Fm, 'Term, 'Ctx, 'Theory, 'Prf, 'Restr, 'Stmt, 'Val, 'Typ)*)
-
-(*
-structure RawMono 
-:> ('Fm, 'Term, 'Ctx, 'Theory, 'Prf, 'Restr, 'Stmt, 'Val, 'Typ) MONO
-= 
-*)
-(*('Fm, 'Term, 'Ctx, 'Theory, 'Prf, 'Restr, 'Stmt, 'Val, 'Typ)*)
-
-(*
-functor RawMono (s:SYNTAX): MONO = 
-struct
-
-  datatype  'ty t = 
-    create of 'Typ;
-
-  val MTerm : 'Term t = create TTerm;  
-end;
-*)
-
-(**
-Only names are needed! That's why "unit".
-Mono.Term
-**)
-structure Mono :> MONO = 
-struct
-  type Fm = unit;
-  type Term = unit;
-  type Ctx = unit;
-  type Theory = unit;
-  type Prf = unit;
-  type Restr = unit;
-  type Stmt = unit;
-  type Val = unit;
-  type Typ = unit;
-  
-  val Fm : Fm = ();
-  val Term : Term = ();
-  val Ctx : Ctx = ();
-  val Theory : Theory = ();
-  val Prf : Prf = ();
-  val Restr : Restr = ();
-  val Stmt : Stmt = ();
-  val Val :  Val = ();
-  val Typ : Typ = ();
-  
-  type Unspecified = unit;
-
-  fun unspecify (v:(''Typ, ''ty) Variable) : (''Typ, Unspecified) Variable = 
-    case v of 
-      name (s,typ) => name (s,typ)
-    | meta w => meta (unspecify w)
-  ;
-
-(* (name: string * (''b Variable) -> Unspecified Variable) (s,ty)*)
-  fun unspecify_term (mtv:(''Typ,Term) Variable) = unspecify mtv;
-
-  fun specify_hlp (chk:''Typ) (v:(''Typ, Unspecified) Variable) : (''Typ, ''montyp) Variable = 
-    case v of 
-      name (s,typ) => if typ = chk then name (s,typ) else raise (ERROR "type conversion!")
-    | meta w => meta (specify_hlp chk w)
-  ;
-
-
-end;
- 
-
- 
-val convert = Mono.unspecify;
-
-(*
-datatype Mono =
- mon of (Fm, Term, Ctx, Theory, Prf, Restr, Stmt, Val, Typ) RawMono.t
-*)
-
-
-
-
-
-  (****)
-
-(*
-fun convert (v : ''a Variable) : ''b Variable = 
-case v of 
-  name s => name s
-| meta w => meta (convert w)
-;
-*)
-
-(**
-fun Variable_eq x y = (x = y);
-**)
-
-
-fun Variable_eq vx vy =
-    case (vx,vy) of 
-      (name (xs,xtyp),name (ys,ytyp)) => (xs=ys) andalso (xtyp = ytyp)
-    | (meta wx,meta wy) => Variable_eq wx wy
-    | _ => false
-;
-
-(*
-fun Variable_oldeq x y = (x=y);
-
-fun level (x : ''a Variable): int =
-  case x of 
-    name s => 0
-  | meta y => 1 + (level y)  (*low priority ToDo: accumulator instead*)
-;
-
-
-fun varcompare (x : ''a Variable) (v : ''a Variable) = (
-     let
-       val vlev = (level v)
-       val xlev = (level x)
-     in
-       (
-       if vlev > xlev then
-         raise (excErr "Incorrect request: either metalevel of variable is too low, or not all metaaavariable are quoted in a term/formula")
-       else
-         if (vlev < xlev) then false else (Variable_oldeq x v)  
-       )
-     end
-     )
-    (** if MORE meta, then UNCERTAINTY, so RAISE EXC **)
-;
-
-fun Variable_eq x y = varcompare x y;
-*)
-
-(*
 in De Brujin, "CBind" is just is "Lam"
 *)
+(*****)
+datatype Variable =
+  name of string (* Typ, default type is Class  *) 
+;
 
-datatype ('c, 'b, 'a) Bound  =   
-  CBind of (('c,'b) Variable) * 'a;
-  
 
+datatype 'a Bound  =   
+  CBind of Variable * 'a;
+(*
+datatype ('b, 'a) Bound  =   
+  CBind of ('b Variable) * 'a;
+*)
 
 (* maybe later!
 datatype Syntax =
@@ -294,13 +45,19 @@ datatype Values =
 | CEncCtx of (Fm list)   (* to do maybe later *)
 *)
 
-datatype Term = (*later rename to "Class"*)
-    CV of (Typ,Mono.Term) Variable
+(*Vari = Typ Variable*)
+(*datatype Vari =
+    name of string * Typ
+  | meta of Typ Variable  
+and*)
+datatype Term = (*later rename to "ClassTerm"*)
+    CV of Variable
   | Cc
-  | CClass of   (Typ,Mono.Term,Fm) Bound
-  | CLam   of   (Typ,Mono.Term,Term) Bound (* avoid using it, maybe delete it*)
-  | CEps   of   (Typ,Mono.Term,Fm) Bound
-  | CIota  of   (Typ,Mono.Term,Fm) Bound
+  | CClass of   Fm Bound  (* in this case, it is automatically 
+  assumed that type of the bounding variable is TClass *)
+  | CLam   of   Term Bound (* avoid using it, maybe delete it*)
+  | CEps   of   Fm Bound (* TClass *)
+  | CIota  of   Fm Bound (* TClass *)
   (** Term constructors useful for formulating axioms, built-in **)
   | CEmptySet
   | CPower of (Term)
@@ -325,7 +82,7 @@ _ of Theory
 and
 *)
   Restr =
-    CSubst of ((Typ,Mono.Unspecified) Variable) * Term
+    CSubst of Variable * Val * nat  (*CSubst of Variable * Term*) (*  Variable * Typ * nat *)
   | CMetaRestr of Term
 and
   Theory = (*syntactic sugar*)
@@ -343,10 +100,10 @@ and
   | CIff   of (Fm * Fm)
   | CAnd   of (Fm * Fm)
   | COr    of (Fm * Fm)
-  | CFora  of ((Typ,Mono.Unspecified,Fm) Bound)
-  | CExis  of ((Typ,Mono.Unspecified,Fm) Bound)
+  | CFora  of Typ * (Fm Bound)  (*In this case a type of a variable need to be stated explicitly, since quantifiers *)
+  | CExis  of Typ * (Fm Bound)
   (*| CDer   of (Term * Term * Term)  (* \vdash *)*)
-  | CDer   of Stmt
+  | CDer   of Stmt  
   (** Equality **)
   | CEq    of (Term * Term)
   (** Set-theoretic part (All necessary propositional symbols of class theory, built-in) **)
@@ -369,7 +126,11 @@ It normally either encodes a formula, or a variable. **)
   **)
 (** todo: return Typ = here **)
 (* Types *)
-and Typ =
+and Typ = (* Avoid subtyping! *)
+  (* Syntactic types: (i.e. they consist of syntactic objects) 
+     Its purpose is to avoid annoying Encoding-Decoding procedures,
+     and state metatheoretical statements in a significantly simpler way. 
+  *)
     TFm
   | TTerm
   | TCtx
@@ -378,13 +139,15 @@ and Typ =
   | TRestr
   | TStmt
 (* ------- *)
-  | TVal
   | TTyp
+  | TVal
+  (* Semantic types: *)
+  | TClass (* it is the only non-syntactic type so far *)
 (** too complicated   | TFun of Stmt (*(Typ list) * Typ*) **)
 (* Enc, Code, Value*)
 (*and Ctx = (Fm list)*)
   | CMetaTyp of Term
-and (*datatype*) Val =  (** Syntactic entities **)
+and (*datatype*) Val =  (** Syntactic entities only. (No classes.) **)
     VFm   of Fm
   | VTerm of Term
   | VCtx  of Ctx (*(Fm list) (** === Ctx **)*)
@@ -412,16 +175,17 @@ and
   | CWeakening_prf of  Fm * Prf
   |      CWeak_prf of Ctx * Prf
   |     CInCtx_prf of Ctx * Prf
-  |        CA0_prf of ((Typ,Mono.Term) Variable) (* of Ctx * (Term Var)*)
+  |        CA0_prf of Variable (* of Ctx * (Term Var)*)
   (*
   |        CA1_prf of Ctx * Fm * Fm
   |        CA2_prf of Ctx * Fm * Fm * Fm
 
   Todo: just write all axioms from pdf.
   *)
+  | CS1 of Theory * Ctx * Fm * Val * Variable  (* during the checking it must confirm, that a value has a type(i.e. Typ) which is the same as a variable type(i.e. Typ) *)
   | CCredo_prf of Prf
   | COmnis_prf of Prf
-  | CHenkin_prf of Prf (*(Mono.Term Variable) * Fm,    
+  | CHenkin_prf of Prf (*(Variableable) * Fm,    
       Fau, Gamma |- exists x, phi
       ---------------------------
       Fau, Gamma |- phi[Witness("exists x, phi")/x]
@@ -451,10 +215,10 @@ But it already encodes proofs...
   |      CNegL_prf of  Fm * Prf
   |      CNegR_prf of       Prf
 
-  |     CForaL_prf of  Fm * Term     * ((Typ,Mono.Term) Variable) * Prf
-  |     CExisR_prf of  Fm * Term     * ((Typ,Mono.Term) Variable) * Prf
-  |     CForaR_prf of  Fm * ((Typ,Mono.Term) Variable) * ((Typ,Mono.Term) Variable) * Prf
-  |     CExisL_prf of  Fm * ((Typ,Mono.Term) Variable) * ((Typ,Mono.Term) Variable) * Prf
+  |     CForaL_prf of  Fm * Term     * Variable * Prf
+  |     CExisR_prf of  Fm * Term     * Variable * Prf
+  |     CForaR_prf of  Fm * Variable * Variable * Prf
+  |     CExisL_prf of  Fm * Variable * Variable * Prf
   (*
   |     CSaved_prf of string
   |     CSaved_prf of Prf ref
@@ -467,21 +231,21 @@ But it already encodes proofs...
   *)
   (** Built-in Axioms: **)
   (*|   CComprAx_prf of Variable(*W*) * Fm(*phi*)*)
-  |   CComprAx_prf of (Typ,Mono.Term,Fm) Bound (*W.phi*)
+  |   CComprAx_prf of Fm Bound (* (W:Class).phi *)
   (* (PK C K) --> (V C K) *)
   |  CEpsIndAx_prf of Term(*K*) (* it is ok to use Term here, since no side conditions required. *)
   |  CPowSetAx_prf of Term (* (A set) -> (Pow(A))*)
   (** Built-in Definitions: **)
   (* forall A: forall B: (A=B <-> ((A ⊆ B)/\(A ⊆ B)) ) *)
-  |     CEqDef_prf of ((Typ,Mono.Term) Variable) * ((Typ,Mono.Term) Variable)
+  |     CEqDef_prf of (Variable) * (Variable)
   |    CIffDef_prf of       Fm * Fm
-  (* forall A: forall B: (A ⊆ B <-> forall x: x in A -> x in B) *)
-  |    CSubDef_prf of ((Typ,Mono.Term) Variable) * ((Typ,Mono.Term) Variable) * ((Typ,Mono.Term) Variable)
-  (* forall B: ( (B set) <-> exists x: x in B) *)
-  |    CSetDef_prf of ((Typ,Mono.Term) Variable) * ((Typ,Mono.Term) Variable)
+  (* forall A: forall B: (A ⊆ B <-> forall x, x in A -> x in B) *)
+  |    CSubDef_prf of (Variable) * (Variable) * (Variable)
+  (* forall B: ( (B set) <-> exists x, x in B) *)
+  |    CSetDef_prf of (Variable) * (Variable)
 
   (* Pow K = Class v (Sub v K) *) (* if v is not free in K *)
-  |    CPowDef_prf of ((Typ,Mono.Term) Variable)(*v*) * Term(*K*)
+  |    CPowDef_prf of Variable(*(v:Class)*) * Term(*K*)
   |    CMetaPrf of Term 
   (** User definitions: **)
   (**
@@ -523,8 +287,10 @@ Since there are no variables, the is no
 **)
 ;
 
-type (''mty) Vari = (Typ, ''mty) Variable;
-type BOUND = (Mono.Unspecified Vari) list;
+(*type (''mty) Vari = (Typ, ''mty) Variable;*)
+
+type TVar = (Variable * Typ);
+type BOUND = (Variable * (Typ) * nat) list;
 
 (**
 fun all_variables (f:Fm) : Variable list
@@ -540,8 +306,8 @@ fun Ctx_isEmpty ((CCtx l):Ctx) : bool = (List.null l);
 (** Curried constructors for terms **)
 fun Bind  v f =  CBind (v, f);
 
-fun Fora  v f =  CFora (Bind v f);
-fun Exis  v f =  CExis (Bind v f);
+fun Fora  ((v,ty):TVar) f =  CFora (ty,(Bind v f));
+fun Exis  ((v,ty):TVar) f =  CExis (ty,(Bind v f));
 fun Class v f = CClass (Bind v f);
 
 fun Eps   v f =   CEps (Bind v f);
@@ -555,8 +321,9 @@ val Sets        = CSets       ;
 fun Term_eq (t1:Term) (t2:Term) : bool = (t1 = t2)
 fun   Fm_eq (f1:Fm  ) (f2:Fm  ) : bool = (f1 = f2)
 
+(* Rest_toVal is better
 fun Restr_toTerm r = case r of CSubst (v,t) => t;
-
+*)
 (*val None = CNone;*)
 (*val Any  = CAny ;*)
 
@@ -630,7 +397,7 @@ struct
 datatype t =
   CA1 of Ctx * Fm * Fm
 | CA2 of Ctx * Fm * Fm * Fm
-| CGen of  t * (Mono.Term Variable)
+| CGen of  t * (Variableable)
 | CMP  of  t * t
 | CCredo of  t
 | COmnis of  t
@@ -733,68 +500,150 @@ fun print_endl s = print (s^(!ENDL))
 fun paren s = "("^s^")"
 fun parenf s flag = if flag then paren s else s
 
-fun Variable_toString (v:(Typ,''a) Variable) : string =
+fun Variable_toString (v:Variable) : string =
   case v of
-    name (s,tyva) => s;
-
-fun term_name (s:string) : Mono.Term Vari = name(s, TTerm);
+    name s => s
+(*  | meta w => Variable_toString s *)
+;
+(*  
+fun term_name (s:string) : Variable = name(s, TTerm);
 fun fm_name (s:string) : (Typ,Mono.Fm) Variable = name(s, TFm);
+*)
+fun class_name (v:string) : TVar = ((name v),TClass);
+
+fun term_name (v:string) : TVar = ((name v),TTerm);
+fun fm_name (v:string) : TVar = ((name v),TFm);
 
 (** Default names **)
-val va = term_name "a";
-val vb = term_name "b";
-val vc = term_name "c";
-val vd = term_name "d";
-val ve = term_name "e";
-val vf = term_name "f";
-val vphi = fm_name sphi;
-val vg = term_name "g";
-val vh = term_name "h";
-val vi = term_name "i";
-val vj = term_name "j";
-val vk = term_name "k";
-val vl = term_name "l";
-val vm = term_name "m";
-val vn = term_name "n";
-val vo = term_name "o";
-val vp = term_name "p";
-val vq = term_name "q";
-val vr = term_name "r";
-val vs = term_name "s";
-val vt = term_name "t";
-val vu = term_name "u";
-val vv = term_name "v";
-val vw = term_name "w";
-val vx:Mono.Term Vari = term_name ("x");
-val vy = term_name "y";
-val vz = term_name "z";
+(** Untyped variables: **)
+(* Variables for TClass*)
+val va = name "a";
+val vb = name "b";
+val vc = name "c";
+val vd = name "d";
+val ve = name "e";
+val vf = name "f";
 
-val vA = term_name "A";
-val vB = term_name "B";
-val vC = term_name "C";
-val vD = term_name "D";
-val vE = term_name "E";
-val vF = term_name "F";
-val vG = term_name "G";
-val vH = term_name "H";
-val vI = term_name "I";
-val vJ = term_name "J";
-val vK = term_name "K";
-val vL = term_name "L";
-val vM = term_name "M";
-val vN = term_name "N";
-val vO = term_name "O";
-val vP = term_name "P";
-val vQ = term_name "Q";
-val vR = term_name "R";
-val vS = term_name "S";
-val vT = term_name "T";
-val vU = term_name "U";
-val vV = term_name "V";
-val vW = term_name "W";
-val vX = term_name "X";
-val vY = term_name "Y";
-val vZ = term_name "Z";
+(* Variables for TFm*)
+val vphi = fm_name sphi;
+
+val vg = name "g";
+val vh = name "h";
+val vi = name "i";
+val vj = name "j";
+val vk = name "k";
+val vl = name "l";
+val vm = name "m";
+val vn = name "n";
+val vo = name "o";
+val vp = name "p";
+val vq = name "q";
+
+(* Variables for TTerm *)
+val vr = name "r";
+val vs = name "s";
+val vt = name "t";
+val vu = name "u";
+
+(* Variables for classes again*)
+val vv = name "v";
+val vw = name "w";
+val vx:Variable = name ("x");
+val vy = name "y";
+val vz = name "z";
+
+val vA = name "A";
+val vB = name "B";
+val vC = name "C";
+val vD = name "D";
+val vE = name "E";
+val vF = name "F";
+val vG = name "G";
+val vH = name "H";
+val vI = name "I";
+val vJ = name "J";
+val vK = name "K";
+val vL = name "L";
+val vM = name "M";
+val vN = name "N";
+val vO = name "O";
+val vP = name "P";
+val vQ = name "Q";
+val vR = name "R";
+val vS = name "S";
+val vT = name "T";
+val vU = name "U";
+val vV = name "V";
+val vW = name "W";
+val vX = name "X";
+val vY = name "Y";
+val vZ = name "Z";
+(****************************************************************)
+(** Typed variables: **)
+(* Variables for TClass*)
+val cva = class_name "a";
+val cvb = class_name "b";
+val cvc = class_name "c";
+val cvd = class_name "d";
+val cve = class_name "e";
+val cvf = class_name "f";
+
+(* Variables for TFm*)
+val fvphi = fm_name sphi;
+
+val cvg = class_name "g";
+val cvh = class_name "h";
+val cvi = class_name "i";
+val cvj = class_name "j";
+val cvk = class_name "k";
+val cvl = class_name "l";
+val cvm = class_name "m";
+val cvn = class_name "n";
+val cvo = class_name "o";
+val cvp = class_name "p";
+val cvq = class_name "q";
+
+(* Variables for TTerm *)
+val evr = term_name "r";
+val evs = term_name "s";
+val evt = term_name "t";
+val evu = term_name "u";
+
+(* Variables for classes again*)
+val cvv = class_name "v";
+val cvw = class_name "w";
+val cvx:TVar = class_name ("x");
+val cvy = class_name "y";
+val cvz = class_name "z";
+
+val cvA = class_name "A";
+val cvB = class_name "B";
+val cvC = class_name "C";
+val cvD = class_name "D";
+val cvE = class_name "E";
+val cvF = class_name "F";
+val cvG = class_name "G";
+val cvH = class_name "H";
+val cvI = class_name "I";
+val cvJ = class_name "J";
+val cvK = class_name "K";
+val cvL = class_name "L";
+val cvM = class_name "M";
+val cvN = class_name "N";
+val cvO = class_name "O";
+val cvP = class_name "P";
+val cvQ = class_name "Q";
+val cvR = class_name "R";
+val cvS = class_name "S";
+val cvT = class_name "T";
+val cvU = class_name "U";
+val cvV = class_name "V";
+val cvW = class_name "W";
+val cvX = class_name "X";
+val cvY = class_name "Y";
+val cvZ = class_name "Z";
+
+(****************************************************************)
 
 (** Default terms **)
 val ta = CV va;
@@ -923,10 +772,10 @@ val s28="\027(0\120\027(B"
     print_endl s28;
 *)
 
-fun Variable_toColoredString (v:(Typ,''a) Variable) (COLOR:string ref): string =
+fun Variable_toColoredString (v:Variable) (COLOR:string ref): string =
   case v of
-    name (s,tyva) => (!COLOR)^s^(!USUAL_COLOR)
-  | meta v => ((Variable_toColoredString v COLOR) ^ "'")
+    name s => (!COLOR)^s^(!USUAL_COLOR)
+(*  | meta v => ((Variable_toColoredString v COLOR) ^ "'")*)
 ;
 (**
 fun FmVariable_toString (v:Fm Variable) : string = Variable_toColoredString v FM_VAR_COLOR;
@@ -971,7 +820,7 @@ val sUnique = " unique"
 *)
 val sDefined = "\226\134\147" (*downward arrow: https://symbl.cc/en/2193/ *)
 
-fun Term_to_Variable (t:Term) : (Mono.Term Vari) option =
+fun Term_to_Variable (t:Term) : (Variable) option =
   case t of
     CV v => SOME v
   | _    => NONE
@@ -1000,11 +849,13 @@ fun opt_lift (f:'a->'b->bool) (a:'a option) (b:'b option) : bool =
 
 fun curry f x y = f (x, y);
 
+fun Variable_eq x y = (x=y);
 
-fun List_in (x:''a Vari) (l : (''b Vari) list) : bool =
+fun List_in (x:Variable * Typ * nat) (l : BOUND) : bool =
+  case x of (v,ty,lvl) =>
   case l of
     [] => false
-  | he::ta => if (Variable_eq he x) then true else (List_in x ta)
+  | he::ta => if (he = x) then true else (List_in x ta)
 ;
 
 (*
@@ -1015,11 +866,12 @@ Do not confuse Mono.Val and Val !
 
 
 (* todo: rename to VarOc_toString *)
-fun SetVarOc_toString (bound:BOUND)=
-  fn (v:Mono.Term Vari) =>
+fun SetVarOc_toString (bound:BOUND) (w: Variable)=
+(*  fn (w:Variable * Typ * nat) =>
+  case w of (v,ty,lvl) =>*)
   (
-    Variable_toColoredString v
-    (if List_in (convert v) bound then BOUND_OBJ_VAR_COLOR else FREE_OBJ_VAR_COLOR)
+    Variable_toColoredString w
+    (if List_in (w,TClass,ze) bound then BOUND_OBJ_VAR_COLOR else FREE_OBJ_VAR_COLOR)
     (*(case oc of CFree => FREE_OBJ_VAR_COLOR | CBound => BOUND_OBJ_VAR_COLOR) *)
     (*^(case oc of CFree => "" | CBound => "$")*)
   )
@@ -1227,10 +1079,10 @@ fun optend (s:string) : string =
 (if !flag_print_code_decode then ((makestr bound v) ^ "(") else "")
   (if !flag_print_code_decode then ")" else "")
 *)
-
+(*
 val specify_term : (Typ, Mono.Unspecified) Variable -> (Typ, Mono.Term) Variable 
  = Mono.specify_hlp TTerm;
-
+*)
 fun Val_upp (bound:BOUND) (v:Val) : string = (
   (optbegin (makestr bound v)) ^ 
   (
@@ -1275,7 +1127,7 @@ and Term_upp (bound:BOUND) (x:Term) : string =
   | CNone => "None"
   | CAny  => "Any"
 *)
-  | CClass (CBind (v,f)) => "{"^(Term_upp [(convert v)] (CV v))^"|"^(Fm_upp ((convert v)::bound) f)^"}"
+  | CClass (CBind (v,f)) => "{"^(Term_upp [(v,TClass,ze)] (CV v))^"|"^(Fm_upp ((v,TClass,ze)::bound) f)^"}"
   | CEmptySet    => sEmptySet
   | CSets        => "Sets"
   | CPower t     => sPow^"("^(Term_upp bound t)^")"
@@ -1302,11 +1154,11 @@ and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
  Restr_upp (bound:BOUND) (x:Restr) : string =
   case x of
     (*CNotIn v => "#"^(SetVar_toString v)
-  |*) CSubst (v',t) =>
-  let val v = specify_term v' in
-  let val ts = (Term_upp bound t) in
-  let val vs = (Term_upp bound (CV v)) in
-  if opt_lift Variable_eq (Term_to_Variable t) (SOME v) then ts else ts^"/"^vs
+  |*) CSubst (v',t,lvl) =>
+  let val v = v' in
+  let val ts = (Val_upp bound t) in
+  let val vs = (Term_upp bound (CV v)) in  (* UNDER CONSTRUCTION *)
+  if opt_lift Variable_eq (Term_to_Variable t) (SOME v) then ts else ts^"/"^vs(*^(lvl times of "'")*)
   end
   end
   end
@@ -1344,8 +1196,8 @@ and
   | CIff (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sIff^(Fm_uppb_hlp f2 true)) flag
   | CAnd (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sAnd^(Fm_uppb_hlp f2 true)) flag
   | COr (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sOr^(Fm_uppb_hlp f2 true)) flag
- (*ERROR!*) | CFora (CBind (v, f)) => parenf (sFora^""^(Term_upp [v] (CV (specify_term v)))^","^(Fm_upp_hlp (v::bound) f true)) flag
- (*ERROR!*) | CExis (CBind (v, f)) => parenf (sExis^""^(Term_upp [v] (CV (specify_term v)))^","^(Fm_upp_hlp (v::bound) f true)) flag
+ (*ERROR!*) | CFora (ty, (CBind (v, f))) => parenf (sFora^""^(Term_upp [(v,ty,ze)] (CV v))^","^(Fm_upp_hlp ((v,ty,ze)::bound) f true)) flag
+ (*ERROR!*) | CExis (ty, (CBind (v, f))) => parenf (sExis^""^(Term_upp [(v,ty,ze)] (CV v))^","^(Fm_upp_hlp ((v,ty,ze)::bound) f true)) flag
   | CEq (t1,t2) => (Term_uppb t1)^"="^(Term_uppb t2)
 (*
   | CExists t => paren(Term_uppb t)^sExists
@@ -1420,7 +1272,7 @@ fun Stmt_show (st:Stmt) = print_endl (!Stmt_pp [] st);
 val Goal_show = Stmt_show;
 
 (** Definitions with tags for common functions **)
-val tag_Variable : Mono.Term Vari Universal.tag = Universal.tag ();
+val tag_Variable : Variable Universal.tag = Universal.tag ();
 val tag_Term : Term Universal.tag = Universal.tag ();
 val tag_Fm : Fm Universal.tag = Universal.tag ();
 
@@ -1434,7 +1286,7 @@ fun locf (ta:'a Universal.tag) (Ta_f:'a->'b) (u:Universal.universal) (els: 'b op
 
 fun proce
   (
-    (Variable_f:Mono.Term Vari->'b),
+    (Variable_f:Variable->'b),
     (Term_f:Term->'b),
     (Fm_f:Fm->'b)
   )
@@ -1471,14 +1323,16 @@ val disj_list : bool list -> bool =
 ;
 
 (* Polymorphic function: *)
-fun Bound_isFree 
-  (A_isFree : Mono.Unspecified Vari -> ''a -> bool)  
-  (x:Mono.Unspecified Vari)(B:((Typ, ''w,''a) Bound))
+fun Bound_isFree (et:Typ)(*expected type*)
+  (A_isFree : Variable * Typ * nat -> ''a -> bool)  
+  (x:Variable * Typ * nat)(B:(''a Bound))
   : bool 
 = (
+  case x of
+        (na, ty, lvl) => (
   case B of
-    CBind (v,f) => (if Variable_eq x v then false else (A_isFree x f))
-)
+    CBind (v,f) => (if ((Variable_eq na v) andalso (et = ty)) then false else (A_isFree x f))
+))
 ;
 
 (*
@@ -1497,7 +1351,9 @@ and
       Fm_isFree x (StmtToCDer s)
 *)
 
-fun Stmt_isFree (x:Mono.Unspecified Vari) (s:Stmt) : bool =
+fun meta ((q1,q2,q3) : Variable * Typ * nat) = (q1,q2,su q3);
+
+fun Stmt_isFree (x:Variable * Typ * nat) (s:Stmt) : bool =
   case s of
     CStmt (th, c, f) =>
     (
@@ -1507,7 +1363,7 @@ fun Stmt_isFree (x:Mono.Unspecified Vari) (s:Stmt) : bool =
         orelse
       (Fm_isFree x f)
     )
-and Val_isFree (x:Mono.Unspecified Vari) (v:Val) : bool =
+and Val_isFree (x:Variable * Typ * nat) (v:Val) : bool =
   case v of (* Value is a collection of all syntax and simultaneously a part of it. *)
     VFm f   => Fm_isFree x f
   | VTerm t => Term_isFree x t
@@ -1519,7 +1375,7 @@ and Val_isFree (x:Mono.Unspecified Vari) (v:Val) : bool =
 (* ------- *)
   | VVal v  => ( Val_isFree x v )
   | VTyp ty => ( Typ_isFree x ty )
-and Typ_isFree (x:Mono.Unspecified Vari) (ty:Typ) : bool =
+and Typ_isFree (x:Variable * Typ * nat) (ty:Typ) : bool =
   case ty of
     TFm  => false
   | TTerm => false
@@ -1531,19 +1387,26 @@ and Typ_isFree (x:Mono.Unspecified Vari) (ty:Typ) : bool =
 (* ------- *)
   | TVal => false
   | TTyp => false
-and Theory_isFree (x:Mono.Unspecified Vari) (th:Theory) : bool =
+and Theory_isFree (x:Variable * Typ * nat) (th:Theory) : bool =
   case th of
     Tau => false
   | Fau => false
   | Qau => false
-and Term_isFree (x:Mono.Unspecified Vari) (t:Term) : bool =
+and Term_isFree (x:Variable * Typ * nat) (t:Term) : bool =
+  case x of 
+    (q1,q2,q3) => (
   case t of
-    CV v => Variable_eq x v (*varcompare x v*)
+    CV v => 
+    ( case q2 of 
+        TClass => (if (q3 = ze) then (Variable_eq q1 v) else false)
+      | _ => false  
+    ) 
+    
   | Cc => false
 (*  | CEps (v, f) => if Variable_eq x v then false else (Fm_isFree x f) *)
 (*  | CClass B => BoundFm_isFree x B *)
-  | CClass B => Bound_isFree Fm_isFree x B
-  | CLam t   => Bound_isFree Term_isFree x t 
+  | CClass B => Bound_isFree TClass Fm_isFree x B
+  | CLam t   => Bound_isFree TClass Term_isFree x t  (* avoid *)
 (*
   | CNone => false
   | CAny  => false
@@ -1565,13 +1428,15 @@ and Term_isFree (x:Mono.Unspecified Vari) (t:Term) : bool =
   (** ANTIQUOTATION: Meta **)
   | CMetaTerm t => (
       case x of
-        meta y => Term_isFree y t
-      | name s => raise (excErr "Unquoted meta in the term!")
-    )
+        (na, ty, lvl) => (
+      case lvl of
+        su lv => Term_isFree (na, ty, lv) t  (* metalevel is decremented by 1 *)
+      | ze => raise (excErr "Unquoted meta in the term!")
+    ))
 
   (** QUOTATION: Encoding the syntactic entities **)
   | CEnc v => Val_isFree (meta x) v
-
+)
 (************* NO USE ANYMORE
 and RL_isFree (x:Typ Variable)(rl:Restr list):bool =
   case rl of
@@ -1588,7 +1453,9 @@ and RL_isFree (x:Typ Variable)(rl:Restr list):bool =
     end
   )
 *****************************)
-and Fm_isFree (x:Mono.Unspecified Vari)(A:Fm): bool =
+and Fm_isFree (x:Variable * Typ * nat)(A:Fm): bool =
+  case x of
+    (na, ty, lvl) => (
   case A of
   (*bad: | CDot v => varcompare x v *)
     CBot => false
@@ -1598,8 +1465,8 @@ and Fm_isFree (x:Mono.Unspecified Vari)(A:Fm): bool =
   | CIff  (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | CAnd  (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
   | COr   (f1, f2) => ((Fm_isFree x f1) orelse (Fm_isFree x f2))
-  | CFora B => Bound_isFree Fm_isFree x B
-  | CExis B => Bound_isFree Fm_isFree x B
+  | CFora (ty,B) => Bound_isFree ty Fm_isFree x B
+  | CExis (ty,B) => Bound_isFree ty Fm_isFree x B
   | CEq (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
 (*
   | CExists t => (Term_isFree x t)
@@ -1617,9 +1484,9 @@ and Fm_isFree (x:Mono.Unspecified Vari)(A:Fm): bool =
     )*) 
   (* Fm is a syntactic thing. CMetaFm is "antiquotation".*)
   | CMetaFm t => (
-      case x of
-        meta y => Term_isFree y t
-      | name s => raise (excErr "Unquoted meta in the formula!")
+      case lvl of
+        su lv => Term_isFree (na, ty, lv) t
+      | ze    => raise (excErr "Unquoted meta in the formula!")
     )
   
   | CIn (t1,t2) => (Term_isFree x t1) orelse (Term_isFree x t2)
@@ -1630,13 +1497,14 @@ and Fm_isFree (x:Mono.Unspecified Vari)(A:Fm): bool =
   | CCF n => false
   
   | CClosure _ => false (*closure of formula. CLosure of Term is also possible! *)
+  )
 and
- Ctx_isFree (x : Mono.Unspecified Vari) (Gamma:Ctx) : bool =
+ Ctx_isFree (x : Variable * Typ * nat) (Gamma:Ctx) : bool =
    case Gamma of
      CCtx l =>
        (disj_list (List.map (Fm_isFree x) l) )
 and
- Restr_isFree (v:Mono.Unspecified Vari) (r:Restr) : bool = (** It is not used. **)
+ Restr_isFree (v:Variable * Typ * nat) (r:Restr) : bool = (** It is not used. **)
    case r of
      CSubst (w,t) => Term_isFree v t
 ;
@@ -1649,7 +1517,7 @@ fun merge_contexts ((CCtx l1):Ctx) ((CCtx l2):Ctx) : Ctx * bool =
 
 (************* NO USE ANYMORE
 
-fun RestrList_isFree (v:Mono.Unspecified Vari) (rl:Restr list) : bool =
+fun RestrList_isFree (v:Variable) (rl:Restr list) : bool =
   case rl of
     [] => true
   | he::ta => (if (Restr_isFree v he) then (RestrList_isFree v ta) else false)
@@ -1670,7 +1538,7 @@ fun Term_acc_check (acc : Variable list) (t : Term) : bool =
 *)
 
 
-fun Term_acc_isFree (t : Term) (acc : (Mono.Unspecified Vari) list) : bool =
+fun Term_acc_isFree (t : Term) (acc : (Variable * Typ * nat) list) : bool =
   (disj_list (map (fn v => Term_isFree v t) acc))
 ;
 (*
@@ -1709,14 +1577,19 @@ I cannot have terms containing them be inserted in formula.
               t
 
 *)
+
+type MTVar = Variable * Typ * nat;
+
+fun MTVar_eq (a:MTVar) (b:MTVar) = (a=b);
+
 (** Necessary, not just an optimistion:
 When we dive into a scope of a bound variable need to use
 a function cleans substitutions list from a substitution of a particular variable
 because it should not be done inside of the scope of a variable. 
 (because of it has different meaning, since it is bound)
 **)
-fun clean_rl (w:Mono.Unspecified Vari) : Restr list -> Restr list
-  = List.filter (fn r => (case r of CSubst (v,u) => not (Variable_eq v w)))
+fun clean_rl (w:MTVar) : Restr list -> Restr list
+  = List.filter (fn r => (case r of CSubst (v,uval,lvl) => not (MTVar_eq (v,typeof uval,lvl) w)))
 ;
 
 (**
@@ -1726,8 +1599,8 @@ A_simsubst a function of substitution of for a type 'a.
 **)
 fun
 Bound_simsubst 
-(A_simsubst : (Mono.Unspecified Vari list) -> (Restr list) -> 'a -> 'a option)
-(acc : Mono.Unspecified Vari list) (rl:Restr list) (B:(Typ,Mono.Unspecified,'a) Bound): ((Typ,Mono.Unspecified,'a) Bound) option =
+(A_simsubst : (Variable list) -> (Restr list) -> 'a -> 'a option)
+(acc : (Variable * Typ * nat) list) (rl:Restr list) (B:'a Bound): ('a Bound) option =
   case B of
     CBind (vv,ff) =>
         (Option.map (Bind vv) (A_simsubst (vv::acc) (clean_rl vv rl) ff))
@@ -1737,10 +1610,10 @@ fun
 (*  BoundFm_va1 (unary_f:Fm->BoundFm) (acc : Variable list) (rl:Restr list) (f:Fm) : BoundFm option=
     Option.map unary_f (Fm_simsubst acc rl f)
 and*)
-  va1_term (unary_f:Fm->Term) (acc : Mono.Unspecified Vari list) (rl:Restr list) (f:Fm) : Term option=
+  va1_term (unary_f:Fm->Term) (acc : Variable list) (rl:Restr list) (f:Fm) : Term option=
     Option.map unary_f (Fm_simsubst acc rl f)
 and
-  va1 (unary_f:Fm->Fm) (acc : Mono.Unspecified Vari list) (rl:Restr list) (f:Fm) : Fm option=
+  va1 (unary_f:Fm->Fm) (acc : Variable list) (rl:Restr list) (f:Fm) : Fm option=
     Option.map unary_f (Fm_simsubst acc rl f)
 and
   va2 binary_f acc rl f1 f2 =
@@ -1763,7 +1636,7 @@ and
 (x:Variable) -- the variable to be substituted
 If, accidently, rl has 2 substitutions of the same variable, then only the 1st one is working.
 **)
-Variable_simsubst (acc : Mono.Unspecified Vari list) (rl:Restr list) (x:Mono.Unspecified Vari): Term option =
+Variable_simsubst (acc : Variable list) (rl:Restr list) (x:Variable): Term option =
   case rl of
     [] => SOME (CV (specify_term x))  (*default result if none of the substitutions happened *)
   | he::ta =>
@@ -1789,7 +1662,7 @@ Variable_simsubst (acc : Mono.Unspecified Vari list) (rl:Restr list) (x:Mono.Uns
     find independently & replace without such tail recursion
     *)
 and
-  Term_simsubst (acc : Mono.Unspecified Vari list) (rl:Restr list) (u:Term) : Term option =
+  Term_simsubst (acc : Variable list) (rl:Restr list) (u:Term) : Term option =
   case u of
     CV v     => (Variable_simsubst acc rl (Mono.unspecify v))
   | Cc       => SOME Cc
@@ -1828,7 +1701,7 @@ and Restr_simsubst (acc : Variable list) (rl:Restr list) (r:Restr) : Restr =
   (*Option_map2 Image ((Term_simsubst acc rl t1),(Term_simsubst acc rl t2))*)
 
 and
-  Fm_simsubst (acc : Mono.Unspecified Vari list) (rl:Restr list) (A:Fm) : Fm option =
+  Fm_simsubst (acc : Variable list) (rl:Restr list) (A:Fm) : Fm option =
   case A of
     CBot => SOME Bot
   | CTop => SOME Top
@@ -1863,7 +1736,7 @@ and
   Fm_simsubst_hlp [] rl A"
 and
 *)
- Fm_subst (t:Term) (x:Mono.Unspecified Vari) (A:Fm) : Fm option =
+ Fm_subst (t:Term) (x:Variable) (A:Fm) : Fm option =
   Fm_simsubst [] [CSubst (x,t)] A
 ;
 (**** AXIOMS & BASIC DEFINITIONS ****)
@@ -1905,7 +1778,7 @@ struct
 datatype t =
   CA1 of Ctx * Fm * Fm
 | CA2 of Ctx * Fm * Fm * Fm
-| CGen of  t * (Mono.Unspecified Vari)
+| CGen of  t * (Variable)
 | CMP  of  t * t
 | CCredo of  t
 | COmnis of  t
@@ -2183,7 +2056,7 @@ fun NegR_stmt (s:Stmt): Stmt =
 -------------------- ForaL [(t is free for x in A)]
 ((Fora x A), l |- B)
 **)
-fun ForaL_stmt (A:Fm)(t:Term)(x:Mono.Unspecified Vari)(d:Stmt) : Stmt =
+fun ForaL_stmt (A:Fm)(t:Term)(x:Variable)(d:Stmt) : Stmt =
   case d of
     (CStmt (Fau, (CCtx Atxl),B)) =>
   (case Atxl of
@@ -2221,7 +2094,7 @@ fun app (fs,fp) ((s,p):Thm) = ((fs s),(fp p));
 (l |- (Exis x A))
 **)
 
-fun ExisR_stmt (A:Fm)(t:Term)(x:Mono.Unspecified Vari)(d:Stmt) : Stmt =
+fun ExisR_stmt (A:Fm)(t:Term)(x:Variable)(d:Stmt) : Stmt =
   case d of
     (CStmt (Fau, (CCtx l), Atx)) =>
   (case Fm_subst t x A of
@@ -2241,7 +2114,7 @@ fun ExisR_stmt (A:Fm)(t:Term)(x:Mono.Unspecified Vari)(d:Stmt) : Stmt =
 ------------------- [(y is free for x in A) & (y is not free in (Fora x A),l)]
 (l |- (Fora x A))
 **)
-fun ForaR_stmt (A:Fm)(y:Mono.Unspecified Vari)(x:Mono.Unspecified Vari)(d:Stmt) : Stmt =
+fun ForaR_stmt (A:Fm)(y:Variable)(x:Variable)(d:Stmt) : Stmt =
   case d of
     (CStmt (Fau, (CCtx l), Ayx)) =>
   let val rhs = (Fora x A) in
@@ -2268,7 +2141,7 @@ fun ForaR_stmt (A:Fm)(y:Mono.Unspecified Vari)(x:Mono.Unspecified Vari)(d:Stmt) 
 -------------------- [(y is free for x in A) & (y is not free neither in B,(Exis x A),l)]
 ((Exis x A), l |- B)
 **)
-fun ExisL_stmt (A:Fm)(y:Mono.Unspecified Vari)(x:Mono.Unspecified Vari)(d:Stmt) : Stmt =
+fun ExisL_stmt (A:Fm)(y:Variable)(x:Variable)(d:Stmt) : Stmt =
     case d of
       (CStmt (Fau, (CCtx Ayxl),B)) =>
     (case Ayxl of
@@ -2293,7 +2166,7 @@ fun ExisL_stmt (A:Fm)(y:Mono.Unspecified Vari)(x:Mono.Unspecified Vari)(d:Stmt) 
 
 (** SubDef **)
 
-fun SubDef_stmt (A':Mono.Unspecified Vari)(B':Mono.Unspecified Vari)(x':Mono.Unspecified Vari): Stmt = (
+fun SubDef_stmt (A':Variable)(B':Variable)(x':Variable): Stmt = (
   if (x'=A') orelse (x'=B') then
       ERROR ("SubDef: " ^ "this bound variable can't be used.")
   else
