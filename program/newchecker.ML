@@ -148,7 +148,8 @@ and Typ = (* Avoid subtyping! *)
 (* Enc, Code, Value*)
 (*and Ctx = (Fm list)*)
   | CMetaTyp of Term
-and (*datatype*) Val =  (** Syntactic entities only. (No classes.) **)
+and (*datatype*) Val =
+  (** Syntactic entities: **)
     VFm   of Fm
   | VTerm of Term
   | VCtx  of Ctx (*(Fm list) (** === Ctx **)*)
@@ -169,7 +170,10 @@ and (*datatype*) Val =  (** Syntactic entities only. (No classes.) **)
   (*| VList of Typ * (Val list)   (* kinda heterogebeous list *)*)
   (*| VEncVar of Term  too much of work here *)
   (*; datatype*)
-  | CMetaVal of Term 
+  (** Semantic entities: **)
+  | VClass of Term
+  (** The rest **)
+  | CMetaVal of Term (* maybe delete it *)
 and
   Prf = (*** DERIVATION in Fau (or maybe generic?) ***)
         Ccheat_prf of Stmt
@@ -929,6 +933,7 @@ fun typeof (v:Val) : Typ =
 (* ------- *)
   | VVal v => TVal
   | VTyp ty => TTyp  (** if the type system is more complex, then raise an exception here! or no? **)
+  | VClass t => TClass
 (** too complicated | VFun p => (TFun (!check_fn p)) **)
   | CMetaVal t => raise (ERROR "typof: ???")
 ;  
@@ -1098,6 +1103,7 @@ fun Val_upp (bound:BOUND) (v:Val) : string = (
 (* ------- *)
   | VVal v  => ( Val_upp bound v )
   | VTyp ty => ( Typ_upp bound ty )
+  | VClass v  => (Term_upp bound v )
   ) 
   ^ (optend "")
 )
@@ -2140,7 +2146,7 @@ fun ForaR_stmt (A:Fm)(y:Variable)(x:Variable)(ty:Typ)(d:Stmt) : Stmt =
   (if (Fm_isFree (y,ty,ze) rhs) orelse (disj_list (map (Fm_isFree (y,ty,ze)) l)) then
     ERROR ("ForaR: " ^ "a free variable chosen.")
   else
-    (case Fm_subst (VTerm (CV y)) ze x A of  (* по сути проверка, что все вхождения х свободны от y *)
+    (case Fm_subst (VClass (CV y)) ze x A of  (* по сути проверка, что все вхождения х свободны от y *)
       NONE => ERROR ("ForaR: " ^ eTermSubst) (*eVarSubst*)
     | SOME Ayx' => (
       if (Fm_eq Ayx Ayx') then
@@ -2171,7 +2177,7 @@ fun ExisL_stmt (A:Fm)(y:Variable)(x:Variable)(ty:Typ)(d:Stmt) : Stmt =
     (case Ayxl of
        []     => ERROR ("ExisL: not enough formulas in the context.")
      | Ayx::l =>
-    (case Fm_subst (VTerm (CV y)) ze x A of  (** double check it! *)
+    (case Fm_subst (VClass (CV y)) ze x A of  (** double check it! *)
        NONE      => ERROR ("ExisL: " ^ eTermSubst) (*eVarSubst*)
      | SOME Ayx' =>
     (case Fm_eq Ayx Ayx' of
@@ -3329,7 +3335,7 @@ fun ForaR_tac (y:Variable)(*(ty:Typ)*)(g:Goal) : Goal list * Validation = (
   if (disj_list (map (Fm_isFree (y,ty,ze)) ((Fora (x,ty) A)(*is it necessary?yes!*)::Ant))) then
     raise (excErr "ForaR_tac: a free variable chosen.")
   else
-    case (Fm_subst (VTerm (CV y)) ze x A) of
+    case (Fm_subst (VClass (CV y)) ze x A) of
       NONE => (raise (excErr "ForaR_tac: such substitution is not possible!"))
     | SOME Ayx =>
       let val newgoal = (CStmt (th, (CCtx Ant), Ayx)) in (
@@ -3432,6 +3438,17 @@ fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
 ;
 ****)
 
+(**
+TODO LATER: 
+A function from Typ to a constructor of variables of the corresponding type.
+TTerm |-> VTerm o CV   
+TClass |-> VClass o CV
+
+Maybe to meta-something, like MetaFm?
+|-> 
+Maybe variables actually ARE MetaSomething?
+**)
+
 fun ExisL_tac (y: Variable)(g:Goal) : Goal list * Validation =
   (case g of
     (CStmt (th, (CCtx Ant), B)) =>
@@ -3444,7 +3461,7 @@ fun ExisL_tac (y: Variable)(g:Goal) : Goal list * Validation =
   if (disj_list (map (Fm_isFree (y,ty,ze)) (B::ExA::l))) then
     raise (excErr "ExisL_tac: a free variable chosen!")
   else
-      case (Fm_subst (VTerm (CV y)) ze x A) of
+      case (Fm_subst (VClass (CV y)) ze x A) of
         NONE => (raise (excErr "ExisL_tac: such substitution is not possible!"))
       | SOME Ayx => (
       let val newgoal = (CStmt (th, (CCtx (Ayx::l)), B)) in (
@@ -3782,8 +3799,8 @@ fun shen_test () : unit = (
     ImplR_tac >>
     ForaR_tac va >>
     ExisL_tac vb >>
-    ForaL_tac (VTerm ta) >>
-    ExisR_tac (VTerm tb) >>
+    ForaL_tac (VClass ta) >>
+    ExisR_tac (VClass tb) >>
     Ident_tac
   );
 (*
@@ -3806,8 +3823,8 @@ fun shen_test () : unit = (
   (*([], (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY))) );*)
   val shen_tac0 = (
   (*  ExisL_tac vy >>*)
-    ForaL_tac (VTerm tx) >>
-    ExisR_tac (VTerm ty) >>
+    ForaL_tac (VClass tx) >>
+    ExisR_tac (VClass ty) >>
     Ident_tac
   );
   val shen_test_thm0 = (prove shen_tac0 shen_goal0);
@@ -4159,14 +4176,14 @@ l |- \forall x : psi
 l |- psi[t/x]
 )
 *)
-fun instance (B:Fm)(t:Term)(x:Variable) : Thm =
+fun instance (B:Fm)(va:Val)(x:Variable) : Thm =
   (*try catch exception*)
   let
-    val Btx_opt = (Fm_subst (VTerm t) ze x B)
+    val Btx_opt = (Fm_subst va ze x B)
   in
     case Btx_opt of
       NONE     => ERROR "instance: such substitution is not possible"
-    | SOME Btx => (ForaL B (VTerm t) x (Ident Btx))
+    | SOME Btx => (ForaL B va x (Ident Btx))
   end
 
 fun inst (va:Val)(th:Thm): Thm =
@@ -4216,7 +4233,7 @@ if show_tests then let
   val _ = print_endl "TEST: def_to_intro";
   val th1 = (SetDef vB vx);
   val _ = Thm_show th1;
-  val th2 = inst (VTerm tB) th1;
+  val th2 = inst (VClass tB) th1;
   val _ = Thm_show th2;
   val inference = def_to_intro th2;
   val arg = cheat (CCtx []) (Exis (vx,TClass) (In tB tx));
@@ -4859,14 +4876,14 @@ fun main_DEMO() = (
     val _ = Thm_show (thm3);
   *)
   (* idea: use VClass instead of VTerm at least here*)
-  val th5 = ExisR (In tB tx) (VTerm tx) vx (Ident (In tB tx));
+  val th5 = ExisR (In tB tx) (VClass tx) vx (Ident (In tB tx));
   val _ = print "th5 : ";
   val _ = Thm_show th5;
 
   val th1 = Weak (CCtx [(In tB tx)]) (SetDef vB vx);
   val _ = print "th1 : ";
   val _ = Thm_show th1;
-  val th2 = inst (VTerm tB) th1;
+  val th2 = inst (VClass tB) th1;
   val _ = print "th2 : ";
   val _ = Thm_show th2;
 
