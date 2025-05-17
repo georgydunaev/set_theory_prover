@@ -526,7 +526,7 @@ val ve = name "e";
 val vf = name "f";
 
 (* Variables for TFm*)
-val vphi = fm_name sphi;
+val vphi = name sphi;
 
 val vg = name "g";
 val vh = name "h";
@@ -4159,26 +4159,27 @@ l |- \forall x : psi
 l |- psi[t/x]
 )
 *)
-fun instance (B:Fm)(t:Term)(x:Typ Variable) : Thm =
+fun instance (B:Fm)(t:Term)(x:Variable) : Thm =
   (*try catch exception*)
   let
-    val Btx_opt = (Fm_subst t x B)
+    val Btx_opt = (Fm_subst (VTerm t) ze x B)
   in
     case Btx_opt of
       NONE     => ERROR "instance: such substitution is not possible"
-    | SOME Btx => (ForaL B t x (Ident Btx))
+    | SOME Btx => (ForaL B (VTerm t) x (Ident Btx))
   end
 
-fun inst (t:Term)(th:Thm): Thm =
+fun inst (va:Val)(th:Thm): Thm =
   (*try catch exception*)
   (case (Thm.stmt th) of
-    (CStmt (theor, l, (CFora (CBind (x,B))))) => (
+    (CStmt (theor, l, (CFora (ty,(CBind (x,B)))))) => (
   let
-    val Btx_opt = (Fm_subst t x B)
+    val _ = if (ty = typeof va) then () else ERROR "inst: Wrong type!" 
+    val Btx_opt = (Fm_subst va ze x B)
   in
     case Btx_opt of
       NONE     => ERROR "instance: such substitution is not possible"
-    | SOME Btx => (impl_to_infer (Weak l (ImplR (ForaL B t x (Ident Btx)))) th)
+    | SOME Btx => (impl_to_infer (Weak l (ImplR (ForaL B va x (Ident Btx)))) th)
   end)
   | _ => (raise (excErr "inst: alert"))
   )
@@ -4215,10 +4216,10 @@ if show_tests then let
   val _ = print_endl "TEST: def_to_intro";
   val th1 = (SetDef vB vx);
   val _ = Thm_show th1;
-  val th2 = inst tB th1;
+  val th2 = inst (VTerm tB) th1;
   val _ = Thm_show th2;
   val inference = def_to_intro th2;
-  val arg = cheat (CCtx []) (Exis vx (In tB tx));
+  val arg = cheat (CCtx []) (Exis (vx,TClass) (In tB tx));
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -4265,7 +4266,7 @@ fun print_axioms () = (
   Thm_show (check (EpsIndAx_prf tK));
 *)
   print_endl "5. Limitation of size axiom";
-  Stmt_show (CStmt (Fau, (CCtx []), Iff (Neg (Set tX)) (Exis vT (And (Func tT) (Sub Sets (Image tT tX))))));
+  Stmt_show (CStmt (Fau, (CCtx []), Iff (Neg (Set tX)) (Exis (vT,TClass) (And (Func tT) (Sub Sets (Image tT tX))))));
 (*
 (X in V) <--> forall (f function) exists (a set) forall (x in X) : (f(x) =/= y)
 *)
@@ -4294,7 +4295,7 @@ fun print_axioms () = (
 
   print_endl "Axiom of limitation of size:";
   print_endl "(Sets tight)";
-  Stmt_show (CStmt (Fau, (CCtx []), Impl (Neg (Set tX)) (Exis vT (And (Func tT) (Sub Sets (Image tT tX))))));
+  Stmt_show (CStmt (Fau, (CCtx []), Impl (Neg (Set tX)) (Exis (vT,TClass) (And (Func tT) (Sub Sets (Image tT tX))))));
   print_endl "(Sets universe)";
 
   ()
@@ -4857,15 +4858,15 @@ fun main_DEMO() = (
     val thm3 = Cut thm1 thm2;
     val _ = Thm_show (thm3);
   *)
-  
-  val th5 = ExisR (In tB tx) tx vx (Ident (In tB tx));
+  (* idea: use VClass instead of VTerm at least here*)
+  val th5 = ExisR (In tB tx) (VTerm tx) vx (Ident (In tB tx));
   val _ = print "th5 : ";
   val _ = Thm_show th5;
 
   val th1 = Weak (CCtx [(In tB tx)]) (SetDef vB vx);
   val _ = print "th1 : ";
   val _ = Thm_show th1;
-  val th2 = inst tB th1;
+  val th2 = inst (VTerm tB) th1;
   val _ = print "th2 : ";
   val _ = Thm_show th2;
 
@@ -4912,6 +4913,7 @@ fun main_DEMO() = (
   val CEncFau = CEnc (VTheory Fau);
   val CEncQau = CEnc (VTheory Qau);  
 *)
+  val tphi = CV vphi;
   
   val ectx = CCtx [];
   val stm1 = Stmt Tau ectx (CMetaFm (CMetaTerm tphi));
@@ -4922,7 +4924,7 @@ fun main_DEMO() = (
   val f005 = Impl f003 f004;
 
   val f006 = Der (Stmt Qau ectx f005);
-  val f007 = Fora vphi (Impl (In tphi CFm ) f006);  
+  val f007 = Fora (vphi,TClass) (Impl (In tphi CFm ) f006);  
   val _ = print_endl (Loeb^"'s theorem:");
   val _ = Fm_show f007;
 
@@ -5018,5 +5020,5 @@ fun main() = (
 
 (* *********************)
 
-*)
+
 
