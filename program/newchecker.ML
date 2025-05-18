@@ -50,6 +50,31 @@ datatype Values =
     name of string * Typ
   | meta of Typ Variable  
 and*)
+(*
+fun semantics (va:Val) =
+case va of
+    VFm   f => EFm f
+  | VTerm t => ETerm t
+  | VCtx c => ECtx c
+  | VTheory th => ETheory th
+  | VPrf p => EPrf p
+  | VRestr r => ERestr t
+  | VStmt s => EStmt s
+  (* ------- *)
+  | VVal v => EVal v (** reflexivity of Val seems unnecessary and dangerous **)
+  | VTyp ty => ETyp ty
+  (** Semantic entities: **)
+  | VClass t => t
+;
+*)
+fun semantics (va:Val):Term =
+  case va of
+  | VClass t => t
+  | va => Enc va
+; (* Maybe it need to be better defined. *)
+
+  
+  
 datatype Term = (*later rename to "ClassTerm"*)
     CV of Variable
   | Cc
@@ -63,7 +88,12 @@ datatype Term = (*later rename to "ClassTerm"*)
   | CPower of (Term)
   | CImage of (Term * Term) (*can be defined*)
   | CSets (* class of all sets *)
-  (** QUOTATION: Encoding the syntactic entities **)
+  (** QUOTATION: Encoding the syntactic entities. 
+  No, it's just an embedding? 
+  
+  | CEmb of Val
+  
+  **)
   | CEnc of Val
   (** ANTIQUOTATION: Meta **)
   | CMetaTerm of Term   (* CDecTerm*) (*something that may or may not reconstruct a term*)
@@ -103,8 +133,8 @@ and
   | COr    of (Fm * Fm)
   | CFora  of Typ * (Fm Bound)  (*In this case a type of a variable need to be stated explicitly, since quantifiers *)
   | CExis  of Typ * (Fm Bound)
-  (*| CDer   of (Term * Term * Term)  (* \vdash *)*)
-  | CDer   of Stmt  
+  (*| CTruth   of (Term * Term * Term)  (* \vdash *)*)
+  | CTruth   of Stmt  (** increase meta , "Der", "True", etc**)
   (** Equality **)
   | CEq    of (Term * Term)
   (** Set-theoretic part (All necessary propositional symbols of class theory, built-in) **)
@@ -126,7 +156,10 @@ It normally either encodes a formula, or a variable. **)
   Or embedding of the dependent lambda calculus!)
   **)
 (** todo: return Typ = here **)
-(* Types *)
+(** Types:
+
+They are useful for resticting the quantifiers, to avoid ill-formed/ill-typed/senseless statements, which moreover might otherwise depend on the chosen encoding of syntactic entities(which is very counterproductive).
+ **)
 and Typ = (* Avoid subtyping! *)
   (* Syntactic types: (i.e. they consist of syntactic objects) 
      Its purpose is to avoid annoying Encoding-Decoding procedures,
@@ -147,8 +180,12 @@ and Typ = (* Avoid subtyping! *)
 (** too complicated   | TFun of Stmt (*(Typ list) * Typ*) **)
 (* Enc, Code, Value*)
 (*and Ctx = (Fm list)*)
-  | CMetaTyp of Term
+  (*| CMetaTyp of Term (* WIP *)*)
+and SyntVal = 
+
 and (*datatype*) Val =
+    Synt of SyntVal
+  | VClass of Term
   (** Syntactic entities: **)
     VFm   of Fm
   | VTerm of Term
@@ -158,7 +195,7 @@ and (*datatype*) Val =
   | VRestr of Restr
   | VStmt of Stmt
   (* ------- *)
-  | VVal of Val
+  | VVal of Val (** reflexivity of Val seems unnecessary and dangerous **)
   | VTyp  of Typ
   (*| VList of Val list*)
 (** too complicated  | VFun of Prf (*Fm*) (*(Val list -> Val)*) **)
@@ -171,9 +208,9 @@ and (*datatype*) Val =
   (*| VEncVar of Term  too much of work here *)
   (*; datatype*)
   (** Semantic entities: **)
-  | VClass of Term
+  | VClass of Term (* classes are stored syntactically, of course *)
   (** The rest **)
-  | CMetaVal of Term (* maybe delete it *)
+  | CMetaVal of Term (* maybe delete it , maybe it is VVal *)
 and
   Prf = (*** DERIVATION in Fau (or maybe generic?) ***)
         Ccheat_prf of Stmt
@@ -332,8 +369,8 @@ fun Restr_toTerm r = case r of CSubst (v,t) => t;
 (*val None = CNone;*)
 (*val Any  = CAny ;*)
 
-(*fun Der t1 t2 t3 = CDer (t1, t2, t3);*)
-fun Der s = CDer s;
+(*fun Truth t1 t2 t3 = CTruth (t1, t2, t3);*)
+fun Truth s = CTruth s;
 
 val Bot = CBot;
 val Top = CTop;
@@ -1032,7 +1069,7 @@ fun Term2CEnc bound (t:Term) : Val =   (*Term2CEnc*)
 ;
 
 
-fun CDerToStmt bound (eTh, eG, eF) : Stmt =
+fun CTruthToStmt bound (eTh, eG, eF) : Stmt =
     let
       val th' = Val2VTheory bound (Term2CEnc bound eTh)
       val  g' = Val2VCtx    bound (Term2CEnc bound eG )
@@ -1042,16 +1079,16 @@ fun CDerToStmt bound (eTh, eG, eF) : Stmt =
     end
 ;
 
-(* fun StmtToCDer (s:Stmt) : Fm = CMetaFm (CEnc (VStmt s)); (* type mismatch! *) *)
+(* fun StmtToCTruth (s:Stmt) : Fm = CMetaFm (CEnc (VStmt s)); (* type mismatch! *) *)
 
 (*
-fun StmtToCDer (CStmt (th', g', f')) : Fm =
+fun StmtToCTruth (CStmt (th', g', f')) : Fm =
     let
       val eTh = (CEnc (VTheory th'))
       val eG  = (CEnc (VCtx g'))
       val eF  = (CEnc (VFm f'))
     in  
-      CDer (eTh, eG, eF)
+      CTruth (eTh, eG, eF)
     end
 ;
 
@@ -1181,9 +1218,9 @@ and
   case x of
     CBot => sBot
   | CTop => sTop
-  | CDer s => (*(eTh, eG, eF)*)
+  | CTruth s => (*(eTh, eG, eF)*)
       (parenf (
-        Stmt_upp bound s (*(CDerToStmt bound (eTh, eG, eF))*)
+        Stmt_upp bound s (*(CTruthToStmt bound (eTh, eG, eF))*)
       ) flag)
 
   (*
@@ -1357,7 +1394,7 @@ and
 | CEncTerm of Term 
 *)
 (*
-      Fm_isFree x (StmtToCDer s)
+      Fm_isFree x (StmtToCTruth s)
 *)
 
 fun meta ((q1,q2,q3) : Variable * Typ * nat) = (q1,q2,su q3);
@@ -1401,12 +1438,22 @@ and Theory_isFree (x:Variable * Typ * nat) (th:Theory) : bool =
     Tau => false
   | Fau => false
   | Qau => false
-and Term_isFree (x:Variable * Typ * nat) (t:Term) : bool =
+and Term_isFree (x:Variable * Typ * nat) (declvl:nat) (t:Term) : bool =
   case x of 
     (q1,q2,q3) => (
   case t of
     CV v => 
-    ( case q2 of 
+    ( "(
+       if declvl > q3 then
+         raise (excErr "Unquoted meta in the term!")
+       if declvl < q3 then
+         false
+       if declvl = q3 then
+         case q2 of 
+         ...
+     )"
+    
+      case q2 of 
         TClass => (if (q3 = ze) then (Variable_eq q1 v) else false)
       | _ => false  
     ) 
@@ -1436,15 +1483,18 @@ and Term_isFree (x:Variable * Typ * nat) (t:Term) : bool =
 
   (** ANTIQUOTATION: Meta **)
   | CMetaTerm t => (
+    Term_isFree x (su declvl) t
+    (*
       case x of
         (na, ty, lvl) => (
       case lvl of
         su lv => Term_isFree (na, ty, lv) t  (* metalevel is decremented by 1 *)
       | ze => raise (excErr "Unquoted meta in the term!")
-    ))
+    )*)    
+    )
 
   (** QUOTATION: Encoding the syntactic entities **)
-  | CEnc v => Val_isFree (meta x) v
+  | CEnc v => Val_isFree (meta x) declvl v
 )
 (************* NO USE ANYMORE
 and RL_isFree (x:Typ Variable)(rl:Restr list):bool =
@@ -1482,8 +1532,8 @@ and Fm_isFree (x:Variable * Typ * nat)(A:Fm): bool =
   | CUnique t => (Term_isFree x t)
 *)
 (*  | CQuoteFm t => Fm_isFree (meta x) t*)
-  | CDer s => Stmt_isFree (meta x) s
-    (*CDer (eTh, eG, eF) =>
+  | CTruth s => Stmt_isFree (meta x) s
+    (*CTruth (eTh, eG, eF) =>
     (
       (Term_isFree x eTh)
         orelse
@@ -1791,7 +1841,7 @@ val Fau = CEncFau;
 val EncTau = CEncTheory CTau;
 val EncFau = CEncTheory CFau;
 
-fun Der theoryarg ctxarg fmarg = CDer ((EncTheory theoryarg), (EncCtx ctxarg), (EncFm fmarg));
+fun Truth theoryarg ctxarg fmarg = CTruth ((EncTheory theoryarg), (EncCtx ctxarg), (EncFm fmarg));
 
 (* no need, it will not be printed *)
 **)
@@ -2406,7 +2456,7 @@ fun decode_fm (t:Term) : Fm =
 
 *)
 (*(eTh, eG, eF)
-      CDer (CEnc (VTheory Fau),CEnc valG,CEnc valA) => (CStmt (Fau, (Val2VCtx [] valG), (Val2VFm [] valA)))
+      CTruth (CEnc (VTheory Fau),CEnc valG,CEnc valA) => (CStmt (Fau, (Val2VCtx [] valG), (Val2VFm [] valA)))
 
 *)
 
@@ -2420,7 +2470,7 @@ fun Credo_stmt (GFPrA:Stmt) : Stmt =
         (
         if (l = []) then
           case FPrA of
-            CDer stm => stm
+            CTruth stm => stm
           | _ =>  ERROR "Credo: the rule is not applicable for this formula."
         else
           ERROR "Credo: the context is not empty."
@@ -2433,12 +2483,12 @@ fun Credo_stmt (GFPrA:Stmt) : Stmt =
 
 (** Necessitation **)
 fun Omnis_stmt (TGA:Stmt) : Stmt =
-      (CStmt (Fau, (CCtx []), CDer TGA))
+      (CStmt (Fau, (CCtx []), CTruth TGA))
 ;
 (*
   case GA of
     (CStmt (Fau, G, A)) =>
-      (CStmt (Fau, (CCtx []), CDer (CEnc (VTheory Fau), CEnc (VCtx G), CEnc (VFm A))))
+      (CStmt (Fau, (CCtx []), CTruth (CEnc (VTheory Fau), CEnc (VCtx G), CEnc (VFm A))))
 ;
 *)
 fun MP_stmt (A:Stmt)(AtoB:Stmt) : Stmt =
@@ -3447,6 +3497,8 @@ TClass |-> VClass o CV
 Maybe to meta-something, like MetaFm?
 |-> 
 Maybe variables actually ARE MetaSomething?
+
+Moreover, they are proper subset of MetaSomething?
 **)
 
 fun ExisL_tac (y: Variable)(g:Goal) : Goal list * Validation =
@@ -4934,30 +4986,30 @@ fun main_DEMO() = (
   
   val ectx = CCtx [];
   val stm1 = Stmt Tau ectx (CMetaFm (CMetaTerm tphi));
-  val f001 = Der stm1;
+  val f001 = Truth stm1;
   val f002 = Impl f001 (CMetaFm tphi);
-  val f003 = Der (Stmt Tau ectx f002);
-  val f004 = Der (Stmt Tau ectx (CMetaFm tphi));
+  val f003 = Truth (Stmt Tau ectx f002);
+  val f004 = Truth (Stmt Tau ectx (CMetaFm tphi));
   val f005 = Impl f003 f004;
 
-  val f006 = Der (Stmt Qau ectx f005);
+  val f006 = Truth (Stmt Qau ectx f005);
   val f007 = Fora (vphi,TClass) (Impl (In tphi CFm ) f006);  
   val _ = print_endl (Loeb^"'s theorem:");
   val _ = Fm_show f007;
 
 
-  val f001 = Der (CStmt (Tau, ectx, Bot));
+  val f001 = Truth (CStmt (Tau, ectx, Bot));
   val f002 = Neg f001;
-  val f003 = Der (Stmt Tau ectx f002);
-  val f004 = Der (Stmt Tau ectx Bot );
+  val f003 = Truth (Stmt Tau ectx f002);
+  val f004 = Truth (Stmt Tau ectx Bot );
   val f005 = Impl (Neg f004) (Neg f003);
-  val f006 = Der (Stmt Qau ectx f005);  
+  val f006 = Truth (Stmt Qau ectx f005);  
   val _ = print_endl (Goedel^"'s second incompleteness theorem:");        
   val _ = Fm_show f006;
 
 
   (*
-  val q = Fora vf (Der (Impl (In tf CFm )(CMetaFm tA));
+  val q = Fora vf (Truth (Impl (In tf CFm )(CMetaFm tA));
   val q = Fora vf (Impl (In tf CFm ) (CMetaFm A));
   val _ = Fm_show q;
   *)
