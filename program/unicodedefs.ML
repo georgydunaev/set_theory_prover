@@ -36,7 +36,18 @@ val sSub = "\226\138\134 "
 val sPow="\240\157\146\171 "; (*https://symbl.cc/en/1D4AB/*)
 
 val sPhi = "\240\157\155\151";(*todo*)
-val sphi = "\240\157\155\151";
+
+(** Better Greek math alphabeth symbols: **)
+val sphi = "\240\157\155\151"; (* Mathematical Bold Small Phi *)
+val spsi = "\240\157\155\147";
+val schi = "\240\157\155\146";
+
+
+(* italic, phi is too similar to emptyset
+val sphi = "\240\157\156\153";(*https://symbl.cc/en/1D719/*) 
+val spsi = "\240\157\156\147";(*https://symbl.cc/en/1D713/*)
+val schi = "\240\157\156\146";(*https://symbl.cc/en/1D712/*)
+*)
 
 val soe = "\195\182" (*ö*)
 

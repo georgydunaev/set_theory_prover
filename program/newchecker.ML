@@ -71,7 +71,7 @@ case va of
   
   
 datatype Term = (*later rename to "ClassTerm"*)
-    CV of Variable
+    CV of Variable      (*this is a class variable*)
   | Cc
   | CClass of   Fm Bound  (* in this case, it is automatically 
   assumed that type of the bounding variable is TClass *)
@@ -119,7 +119,7 @@ and
   Fm = (**Pure 1st order predicate logic's language **)
     CBot
   | CTop
-  (*| CFmVar of Variable maybe*)
+  | CFmVar of Variable (*new*)
 (*| CDot   of Typ Variable (** Sic! **)  no need anymore, since there is CMetaFm *)
   | CNeg   of (Fm)
   | CImpl  of (Fm * Fm)
@@ -300,10 +300,10 @@ But it already encodes proofs...
   |  CEpsIndAx_prf of Term(*K*) (* it is ok to use Term here, since no side conditions required. *)
   |  CPowSetAx_prf of Term (* (A set) -> (Pow(A))*)
   (** Built-in Definitions: **)
-  (* forall A: forall B: (A=B <-> ((A ⊆ B)/\(A ⊆ B)) ) *)
+  (* forall A: forall B: ((A = B) <-> ((A ⊆ B)/\(A ⊆ B)) ) *)
   |     CEqDef_prf of (Variable) * (Variable)
   |    CIffDef_prf of       Fm * Fm
-  (* forall A: forall B: (A ⊆ B <-> forall x, x in A -> x in B) *)
+  (* forall A: forall B: ((A ⊆ B) <-> forall x, x in A -> x in B) *)
   |    CSubDef_prf of (Variable) * (Variable) * (Variable)
   (* forall B: ( (B set) <-> exists x, x in B) *)
   |    CSetDef_prf of (Variable) * (Variable)
@@ -587,7 +587,7 @@ fun class_name (v:string) : TVar = ((name v),TClass);
 *)
 val class_name = term_name;
 val TClass = TTerm;
-fun fm_name (v:string) : TVar = ((name v),TFm);
+fun fm_name (v:string) : TVar = ((name v),TFm); (* all 3 funs are unnecessary *)
 
 (** Default names **)
 (** Untyped variables: **)
@@ -601,6 +601,8 @@ val vf = name "f";
 
 (* Variables for TFm*)
 val vphi = name sphi;
+val vpsi = name spsi;
+val vchi = name schi;
 
 val vg = name "g";
 val vh = name "h";
@@ -778,7 +780,13 @@ val tX = CV vX;
 val tY = CV vY;
 val tZ = CV vZ;
 
+(** ANY FORMULAS **)
+val fphi = (CFmVar vphi);
+val fpsi = (CFmVar vpsi);
+val fchi = (CFmVar vchi);
+
 (** CLOSED FORMULAS (temporarily) **)
+
 
 val AA = (CF "AA");
 val BB = (CF "BB");
