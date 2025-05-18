@@ -1445,14 +1445,14 @@ and Term_meta (t:Term) : Term =
     CV v => (*тип известен, неизменен, а левел - нет инфы*)
     (
      let
-       val ideclvl = (Nat.toInt declvl)
+       val ideccnt = (Nat.toInt deccnt)
        val iq3     = (Nat.toInt q3)
      in
-       if (ideclvl > iq3) then
+       if (ideccnt > iq3) then
          raise (excErr "Unquoted meta in the term!")
-       else if (ideclvl < iq3) then
+       else if (ideccnt < iq3) then
          false
-       else (* i.e. if ideclvl = iq3 then finally: *)
+       else (* i.e. if ideccnt = iq3 then finally: *)
       (  
       case q2 of 
         TTerm (*TClass*) => (if (q3 = ze) then (Variable_eq q1 v) else false)
@@ -1511,52 +1511,52 @@ fun Bound_isFree (et:Typ)(*expected type*)
   (A_isFree : BOUND -> (Variable * Typ * nat) -> nat -> ''a -> bool)  
   (bovar : BOUND) 
   (x:Variable * Typ * nat)
-  (declvl:nat)
+  (deccnt:nat)
   (B:(''a Bound))
   : bool 
 = (
   case x of
         (na, ty, lvl) => (
   case B of
-    CBind (v,f) => (
+    CBind ((v,no),f) => (
       if ((Variable_eq na v) andalso (et = ty)) then
         false
       else
-        (A_isFree ((v,et,declvl)::bovar) x (declvl:nat) f)
+        (A_isFree ((v,et,no)::bovar) x (deccnt:nat) f) (*DOUBLE CHECK: no instead of deccnt*)
     )
 ))
 ;
 
 (*(bovar : (Variable * Typ * nat) list)*)
 
-fun Stmt_isFree (bovar : BOUND) (x:Variable * Typ * nat) (declvl:nat) (s:Stmt) : bool =
+fun Stmt_isFree (bovar : BOUND) (x:Variable * Typ * nat) (deccnt:nat) (s:Stmt) : bool =
   case s of
     CStmt (th, c, f) =>
     (
-      (Theory_isFree bovar x (declvl:nat) th)
+      (Theory_isFree bovar x (deccnt:nat) th)
         orelse
-      (Ctx_isFree bovar x (declvl:nat) c)
+      (Ctx_isFree bovar x (deccnt:nat) c)
         orelse
-      (Fm_isFree bovar x (declvl:nat) f)
+      (Fm_isFree bovar x (deccnt:nat) f)
     )
-and Val_isFree (bovar : BOUND) (x:Variable * Typ * nat) (declvl:nat) (v:Val) : bool =
+and Val_isFree (bovar : BOUND) (x:Variable * Typ * nat) (deccnt:nat) (v:Val) : bool =
   case v of (* Value is a collection of all syntax and simultaneously a part of it. *)
-    VFm f   => Fm_isFree bovar x (declvl:nat) f
-  | VTerm t => Term_isFree bovar x (declvl:nat) t
-  | VCtx c  => Ctx_isFree bovar x (declvl:nat) c
-  | VTheory th => Theory_isFree bovar x (declvl:nat) th
+    VFm f   => Fm_isFree bovar x (deccnt:nat) f
+  | VTerm t => Term_isFree bovar x (deccnt:nat) t
+  | VCtx c  => Ctx_isFree bovar x (deccnt:nat) c
+  | VTheory th => Theory_isFree bovar x (deccnt:nat) th
   | VPrf   p => (raise (ERROR "(todo Prf_isFree)"))
-  | VRestr r => (Restr_isFree bovar x (declvl:nat) r)
-  | VStmt  s => (Stmt_isFree bovar x (declvl:nat) s)
+  | VRestr r => (Restr_isFree bovar x (deccnt:nat) r)
+  | VStmt  s => (Stmt_isFree bovar x (deccnt:nat) s)
 (* ------- *)
-  | VVal v  => ( Val_isFree bovar x (declvl:nat) v )
-  | VTyp ty => ( Typ_isFree bovar x (declvl:nat) ty )
+  | VVal v  => ( Val_isFree bovar x (deccnt:nat) v )
+  | VTyp ty => ( Typ_isFree bovar x (deccnt:nat) ty )
 (* ======= *)
   (** ANTIQUOTATION: Meta **)
-  | VDec t => Term_isFree bovar x ((su declvl):nat) t    (*sic! 
-  It should increment declvl. *)
+  | VDec t => Term_isFree bovar x ((su deccnt):nat) t    (*sic! 
+  It should increment deccnt. *)
   (* double-check? No, it is really good.*) 
-and Typ_isFree (bovar : BOUND)  (x:Variable * Typ * nat) (declvl:nat) (ty:Typ) : bool =
+and Typ_isFree (bovar : BOUND)  (x:Variable * Typ * nat) (deccnt:nat) (ty:Typ) : bool =
   case ty of
     TFm  => false
   | TTerm => false
@@ -1568,26 +1568,26 @@ and Typ_isFree (bovar : BOUND)  (x:Variable * Typ * nat) (declvl:nat) (ty:Typ) :
 (* ------- *)
   | TVal => false
   | TTyp => false
-and Theory_isFree (bovar : BOUND)  (x:Variable * Typ * nat) (declvl:nat) (th:Theory) : bool =
+and Theory_isFree (bovar : BOUND)  (x:Variable * Typ * nat) (deccnt:nat) (th:Theory) : bool =
   case th of
     Tau => false
   | Fau => false
   | Qau => false
-and Term_isFree (bovar : BOUND)  (x:Variable * Typ * nat) (declvl:nat) (t:Term) : bool =
+and Term_isFree (bovar : BOUND)  (x:Variable * Typ * nat) (deccnt:nat) (t:Term) : bool =
   case x of 
     (q1,q2,q3) => (
   case t of
     CV v =>
     (
      let
-       val ideclvl = (Nat.toInt declvl)
+       val ideccnt = (Nat.toInt deccnt)
        val iq3     = (Nat.toInt q3)
      in
-       if (ideclvl > iq3) then
+       if (ideccnt > iq3) then
          raise (excErr "Unquoted meta in the term!")
-       else if (ideclvl < iq3) then
+       else if (ideccnt < iq3) then
          false
-       else (* i.e. if ideclvl = iq3 then finally: *)
+       else (* i.e. if ideccnt = iq3 then finally: *)
       (  
       case q2 of 
         TTerm (*TClass*) => (if (q3 = ze) then (Variable_eq q1 v) else false)
@@ -1598,8 +1598,8 @@ and Term_isFree (bovar : BOUND)  (x:Variable * Typ * nat) (declvl:nat) (t:Term) 
   | Cc => false
 (*  | CEps (v, f) => if Variable_eq x v then false else (Fm_isFree bovar x f) *)
 (*  | CClass B => BoundFm_isFree bovar x B *)
-  | CClass B => Bound_isFree TClass Fm_isFree bovar x declvl B
-  | CLam t   => Bound_isFree TClass Term_isFree bovar x declvl t  (* avoid *)
+  | CClass B => Bound_isFree TClass Fm_isFree bovar x deccnt B
+  | CLam t   => Bound_isFree TClass Term_isFree bovar x deccnt t  (* avoid *)
 (*
   | CNone => false
   | CAny  => false
@@ -1608,71 +1608,71 @@ and Term_isFree (bovar : BOUND)  (x:Variable * Typ * nat) (declvl:nat) (t:Term) 
   | CEncTerm t => Term_isFree (meta x) t
   | CEncFm f => Fm_isFree (meta x) f
   | CEncCtx g => Ctx_isFree (meta x) g
-  (*| CEncTheory th => false (* todo: Theory_isFree (meta x) (declvl:nat) th *)*)
+  (*| CEncTheory th => false (* todo: Theory_isFree (meta x) (deccnt:nat) th *)*)
   | CEncTau => false
   | CEncFau => false
   *)
     
   | CEmptySet => false
-  | CPower t => Term_isFree bovar x (declvl:nat) t
-  | CImage (t1,t2) => ((Term_isFree bovar x (declvl:nat) t1) orelse (Term_isFree bovar x (declvl:nat) t1))
+  | CPower t => Term_isFree bovar x (deccnt:nat) t
+  | CImage (t1,t2) => ((Term_isFree bovar x (deccnt:nat) t1) orelse (Term_isFree bovar x (deccnt:nat) t1))
   | CSets => false
   (** DELETE: (val CMetaTerm = CEnc o VTerm;) 
   ANTIQUOTATION: Meta 
   | CMetaTerm t => (
-    Term_isFree bovar x (su declvl) t
+    Term_isFree bovar x (su deccnt) t
     (*
       case x of
         (na, ty, lvl) => (
       case lvl of
-        su lv => Term_isFree (na, ty, lv) (declvl:nat) t  (* metalevel is decremented by 1 *)
+        su lv => Term_isFree (na, ty, lv) (deccnt:nat) t  (* metalevel is decremented by 1 *)
       | ze => raise (excErr "Unquoted meta in the term!")
     )*)    
     )
   *)
   (** QUOTATION: Encoding the syntactic entities **)
-  | CEnc v => Val_isFree (map meta bovar) (meta x) declvl v
+  | CEnc v => Val_isFree (map meta bovar) (meta x) deccnt v
   (* All bound variables become once more "meta". 
      The variable being checked also becomes once more meta.
   *)
 )
 (************* NO USE ANYMORE
-and RL_isFree (x:Typ Variable) (declvl:nat) (rl:Restr list):bool =
+and RL_isFree (x:Typ Variable) (deccnt:nat) (rl:Restr list):bool =
   case rl of
     [] => true
   (*| (CNotIn v)::ta => *)
   | (CSubst (v,t))::ta => (
     let
       val A = not (Variable_eq x v)
-      val B = Term_isFree bovar x (declvl:nat) t
+      val B = Term_isFree bovar x (deccnt:nat) t
     in
-        (if (A andalso B) then (RL_isFree bovar v (declvl:nat) ta) else false)
+        (if (A andalso B) then (RL_isFree bovar v (deccnt:nat) ta) else false)
       orelse
-        (if (A orelse  B) then (RL_isFree bovar x (declvl:nat) ta) else false)
+        (if (A orelse  B) then (RL_isFree bovar x (deccnt:nat) ta) else false)
     end
   )
 *****************************)
-and Fm_isFree (bovar:BOUND)(x:Variable * Typ * nat)(declvl:nat)(A:Fm): bool =
+and Fm_isFree (bovar:BOUND)(x:Variable * Typ * nat)(deccnt:nat)(A:Fm): bool =
   case x of
     (na, ty, lvl) => (
   case A of
   (*bad: | CDot v => varcompare x v *)
     CBot => false
   | CTop => false
-  | CNeg f => Fm_isFree bovar x (declvl:nat) f
-  | CImpl (f1, f2) => ((Fm_isFree bovar x (declvl:nat) f1) orelse (Fm_isFree bovar x (declvl:nat) f2))
-  | CIff  (f1, f2) => ((Fm_isFree bovar x (declvl:nat) f1) orelse (Fm_isFree bovar x (declvl:nat) f2))
-  | CAnd  (f1, f2) => ((Fm_isFree bovar x (declvl:nat) f1) orelse (Fm_isFree bovar x (declvl:nat) f2))
-  | COr   (f1, f2) => ((Fm_isFree bovar x (declvl:nat) f1) orelse (Fm_isFree bovar x (declvl:nat) f2))
-  | CFora (ty,B) => Bound_isFree ty Fm_isFree bovar x (declvl:nat) B
-  | CExis (ty,B) => Bound_isFree ty Fm_isFree bovar x (declvl:nat) B
-  | CEq (t1,t2) => (Term_isFree bovar x (declvl:nat) t1) orelse (Term_isFree bovar x (declvl:nat) t2)
+  | CNeg f => Fm_isFree bovar x (deccnt:nat) f
+  | CImpl (f1, f2) => ((Fm_isFree bovar x (deccnt:nat) f1) orelse (Fm_isFree bovar x (deccnt:nat) f2))
+  | CIff  (f1, f2) => ((Fm_isFree bovar x (deccnt:nat) f1) orelse (Fm_isFree bovar x (deccnt:nat) f2))
+  | CAnd  (f1, f2) => ((Fm_isFree bovar x (deccnt:nat) f1) orelse (Fm_isFree bovar x (deccnt:nat) f2))
+  | COr   (f1, f2) => ((Fm_isFree bovar x (deccnt:nat) f1) orelse (Fm_isFree bovar x (deccnt:nat) f2))
+  | CFora (ty,B) => Bound_isFree ty Fm_isFree bovar x (deccnt:nat) B
+  | CExis (ty,B) => Bound_isFree ty Fm_isFree bovar x (deccnt:nat) B
+  | CEq (t1,t2) => (Term_isFree bovar x (deccnt:nat) t1) orelse (Term_isFree bovar x (deccnt:nat) t2)
 (*
   | CExists t => (Term_isFree bovar x t)
   | CUnique t => (Term_isFree bovar x t)
 *)
 (*  | CQuoteFm t => Fm_isFree (meta x) t*)
-  | CTruth s => Stmt_isFree bovar x (declvl:nat) s   (* maybe add one meta? maybe better not *)
+  | CTruth s => Stmt_isFree bovar x (deccnt:nat) s   (* maybe add one meta? maybe better not *)
     (*CTruth (eTh, eG, eF) =>
     (
       (Term_isFree bovar x eTh)
@@ -1685,35 +1685,35 @@ and Fm_isFree (bovar:BOUND)(x:Variable * Typ * nat)(declvl:nat)(A:Fm): bool =
   (* DELETE also wrong
   | CMetaFm t => (
       case lvl of
-        su lv => Term_isFree (na, ty, lv) (declvl:nat) t
+        su lv => Term_isFree (na, ty, lv) (deccnt:nat) t
       | ze    => raise (excErr "Unquoted meta in the formula!")
     )
   *)
   
-  | CIn (t1,t2) => (Term_isFree bovar x (declvl:nat) t1) orelse (Term_isFree bovar x (declvl:nat) t2)
-  | CSet t => (Term_isFree bovar x (declvl:nat) t)
-  | CFunc t =>  (Term_isFree bovar x (declvl:nat) t)
-  | CSub (t1,t2) => (Term_isFree bovar x (declvl:nat) t1) orelse (Term_isFree bovar x (declvl:nat) t2)
+  | CIn (t1,t2) => (Term_isFree bovar x (deccnt:nat) t1) orelse (Term_isFree bovar x (deccnt:nat) t2)
+  | CSet t => (Term_isFree bovar x (deccnt:nat) t)
+  | CFunc t =>  (Term_isFree bovar x (deccnt:nat) t)
+  | CSub (t1,t2) => (Term_isFree bovar x (deccnt:nat) t1) orelse (Term_isFree bovar x (deccnt:nat) t2)
 
   | CCF n => false
   
   | CClosure _ => false (*closure of formula. CLosure of Term is also possible! *)
   )
 and
- Ctx_isFree (bovar:BOUND) (x : Variable * Typ * nat) (declvl:nat) (Gamma:Ctx) : bool =
+ Ctx_isFree (bovar:BOUND) (x : Variable * Typ * nat) (deccnt:nat) (Gamma:Ctx) : bool =
    case Gamma of
      CCtx l =>
-       (disj_list (List.map (Fm_isFree bovar x declvl) l) )
+       (disj_list (List.map (Fm_isFree bovar x deccnt) l) )
 and
 
 (*   case x of
     (*CNotIn v => "#"^(SetVar_toString v)
   |*) CSubst (v',(*t*)va,lvl) => *)
- Restr_isFree (bovar:BOUND) (v:Variable * Typ * nat) (declvl:nat) (r:Restr) : bool = (** It is not used. **)
+ Restr_isFree (bovar:BOUND) (v:Variable * Typ * nat) (deccnt:nat) (r:Restr) : bool = (** It is not used. **)
    case v of
      (na, ty, lvl) => (
    case r of
-     CSubst (w,va,lvl) => Val_isFree bovar v declvl va  (*DOUBLE CHECK IT! *)
+     CSubst (w,va,lvl) => Val_isFree bovar v deccnt va  (*DOUBLE CHECK IT! *)
    )
 ;
 
@@ -1728,12 +1728,12 @@ fun merge_contexts ((CCtx l1):Ctx) ((CCtx l2):Ctx) : Ctx * bool =
 fun RestrList_isFree (v:Variable) (rl:Restr list) : bool =
   case rl of
     [] => true
-  | he::ta => (if (Restr_isFree bovar v (declvl:nat) he) then (RestrList_isFree bovar v (declvl:nat) ta) else false)
+  | he::ta => (if (Restr_isFree bovar v (deccnt:nat) he) then (RestrList_isFree bovar v (deccnt:nat) ta) else false)
 ;
 ******************************)
 
 (**OLD AND STRANGE
-fun Term_acc_check (acc : Variable list) (declvl:nat) (t : Term) : bool =
+fun Term_acc_check (acc : Variable list) (deccnt:nat) (t : Term) : bool =
   case t of
     CV v => (List_in v acc)
   | Cc => false
@@ -1748,11 +1748,11 @@ fun Term_acc_check (acc : Variable list) (declvl:nat) (t : Term) : bool =
 (*
 It does a check for every variable separately, so it desperately needs an optimisation later.
 *)
-fun Term_bulk_isFree (bovar:BOUND) (bulk : (Variable * Typ * nat) list) (declvl:nat) (t : Term) : bool =
-  (disj_list (map (fn v => Term_isFree bovar v (declvl:nat) t) bulk))
+fun Term_bulk_isFree (bovar:BOUND) (bulk : (Variable * Typ * nat) list) (deccnt:nat) (t : Term) : bool =
+  (disj_list (map (fn v => Term_isFree bovar v (deccnt:nat) t) bulk))
 ;
 (*
-fun Term_bulk_isFree (acc : Variable list) (declvl:nat) (t:Term): bool =
+fun Term_bulk_isFree (acc : Variable list) (deccnt:nat) (t:Term): bool =
   case bulk of
     [] => false
   | v::rest =>
@@ -1781,7 +1781,7 @@ Remark: consider situation with several substitution of the same variable!!! (mi
 I cannot have terms containing them be inserted in formula.
 **)
 (*
-           if (not (t = (CV v))) andalso (Term_bulk_isFree acc (declvl:nat) t) then
+           if (not (t = (CV v))) andalso (Term_bulk_isFree acc (deccnt:nat) t) then
               (raise (excErr eBadSimSubst))
             else
               t
@@ -1815,11 +1815,11 @@ Argument acc stores previously bound variables.
 fun
 Bound_simsubst (et:Typ)
 (A_simsubst : ((Variable * Typ * nat) list) -> (Restr list) -> nat -> 'a -> 'a option)
-(acc : (Variable * Typ * nat) list) (rl:Restr list) (declvl:nat) (B:'a Bound): ('a Bound) option =
+(acc : (Variable * Typ * nat) list) (rl:Restr list) (deccnt:nat) (B:'a Bound): ('a Bound) option =
   case B of
     CBind (vv, ff) =>
   let val mtvv = (vv,et,ze) in
-        (Option.map (Bind vv) (A_simsubst (mtvv::acc) (clean_rl mtvv rl) (declvl:nat) ff))
+        (Option.map (Bind vv) (A_simsubst (mtvv::acc) (clean_rl mtvv rl) (deccnt:nat) ff))
   end
 ;
 
@@ -1827,14 +1827,14 @@ fun
 (*  BoundFm_va1 (unary_f:Fm->BoundFm) (acc : (Variable * Typ * nat) list) (rl:Restr list) (f:Fm) : BoundFm option=
     Option.map unary_f (Fm_simsubst acc rl f)
 and*)
-  va1_term (unary_f:Fm->Term) (acc : (Variable * Typ * nat) list) (rl:Restr list)  (declvl:nat) (f:Fm) : Term option =
-    Option.map unary_f (Fm_simsubst acc rl (declvl:nat) f)
+  va1_term (unary_f:Fm->Term) (acc : (Variable * Typ * nat) list) (rl:Restr list)  (deccnt:nat) (f:Fm) : Term option =
+    Option.map unary_f (Fm_simsubst acc rl (deccnt:nat) f)
 and
-  va1 (unary_f:Fm->Fm) (acc : (Variable * Typ * nat) list) (rl:Restr list) (declvl:nat) (f:Fm) : Fm option =
-    Option.map unary_f (Fm_simsubst acc rl (declvl:nat) f)
+  va1 (unary_f:Fm->Fm) (acc : (Variable * Typ * nat) list) (rl:Restr list) (deccnt:nat) (f:Fm) : Fm option =
+    Option.map unary_f (Fm_simsubst acc rl (deccnt:nat) f)
 and
-  va2 binary_f acc rl (declvl:nat) f1 f2 =
-    Option_map2 binary_f (Fm_simsubst acc rl (declvl:nat) f1) (Fm_simsubst acc rl (declvl:nat) f2)
+  va2 binary_f acc rl (deccnt:nat) f1 f2 =
+    Option_map2 binary_f (Fm_simsubst acc rl (deccnt:nat) f1) (Fm_simsubst acc rl (deccnt:nat) f2)
 and
 (*
 BoundFm_simsubst : ((Variable * Typ * nat) list) -> (Restr list) -> Fm -> Fm option = (Bound_simsubst Fm_simsubst)
@@ -1853,7 +1853,7 @@ and
 (x:(Variable * Typ * nat)) -- the variable to be substituted
 If, accidently, rl has 2 substitutions of the same variable, then only the 1st one is working.
 **)
-Variable_simsubst (acc : (Variable * Typ * nat) list) (rl:Restr list) (declvl:nat) (x:Variable): Term option =
+Variable_simsubst (acc : (Variable * Typ * nat) list) (rl:Restr list) (deccnt:nat) (x:Variable): Term option =
   case rl of
     [] => SOME (CV x)  (*default result if none of the substitutions happened *)
   | he::ta =>
@@ -1865,31 +1865,31 @@ Variable_simsubst (acc : (Variable * Typ * nat) list) (rl:Restr list) (declvl:na
             (if (t = (CV v)) then
               SOME t  (*just an optimisation *)
             else
-              (if (Term_bulk_isFree [] acc (declvl:nat) t) then
+              (if (Term_bulk_isFree [] acc (deccnt:nat) t) then
                 (** previously "(raise (excErr eBadSimSubst));" **)
                 NONE
               else
                 SOME t)
             )
           else
-            (Variable_simsubst acc ta (declvl:nat) x)
+            (Variable_simsubst acc ta (deccnt:nat) x)
         )
-     | _ => (Variable_simsubst acc ta (declvl:nat) x)
+     | _ => (Variable_simsubst acc ta (deccnt:nat) x)
     )
     (* potential optimisation: (may not be useful)
     find independently & replace without such tail recursion
     *)
 and
-  Term_simsubst (acc : (Variable * Typ * nat) list) (rl:Restr list) (declvl:nat) (u:Term) : Term option =
+  Term_simsubst (acc : (Variable * Typ * nat) list) (rl:Restr list) (deccnt:nat) (u:Term) : Term option =
   case u of
-    CV v     => (Variable_simsubst acc rl (declvl:nat) v)
+    CV v     => (Variable_simsubst acc rl (deccnt:nat) v)
   | Cc       => SOME Cc
-  | CClass B => Option.map CClass ((Bound_simsubst TTerm Fm_simsubst) acc rl (declvl:nat) B)
-  | CLam   b => Option.map CLam   ((Bound_simsubst TTerm Term_simsubst) acc rl (declvl:nat) b) (* b - bound term*)
+  | CClass B => Option.map CClass ((Bound_simsubst TTerm Fm_simsubst) acc rl (deccnt:nat) B)
+  | CLam   b => Option.map CLam   ((Bound_simsubst TTerm Term_simsubst) acc rl (deccnt:nat) b) (* b - bound term*)
   (**
  CClass (vv,ff) =>
-        (* (Class vv (valOf (Fm_simsubst acc rl (declvl:nat) ff))) *)
-        (valOf (va1_term (Class vv) (vv::acc) (clean_rl vv rl (declvl:nat)) ff))
+        (* (Class vv (valOf (Fm_simsubst acc rl (deccnt:nat) ff))) *)
+        (valOf (va1_term (Class vv) (vv::acc) (clean_rl vv rl (deccnt:nat)) ff))
 **)
 (* Two cases:
 Case1: x=w
@@ -1903,52 +1903,52 @@ what if w is free in t? This will work only if w is not free in phi, otherwise i
 
 *)
 (*  | CEps (vv,ff) =>
-        (Eps vv (valOf (Fm_simsubst acc rl (declvl:nat) ff))) (*todo: option instead of raise/valOf*)
+        (Eps vv (valOf (Fm_simsubst acc rl (deccnt:nat) ff))) (*todo: option instead of raise/valOf*)
     | CNone => None
     | CAny  => Any
 *)
 (* it works, but it is not used
-and Restr_simsubst (acc : (Variable * Typ * nat) list) (rl:Restr list) (declvl:nat) (r:Restr) : Restr =
+and Restr_simsubst (acc : (Variable * Typ * nat) list) (rl:Restr list) (deccnt:nat) (r:Restr) : Restr =
   case r of
-    CSubst (v, u) => CSubst (v, Term_simsubst acc rl (declvl:nat) u)
+    CSubst (v, u) => CSubst (v, Term_simsubst acc rl (deccnt:nat) u)
 *)
   | CEmptySet => SOME EmptySet
   | CSets     => SOME Sets
-  | CPower t  => Option.map Power (Term_simsubst acc rl (declvl:nat) t)
+  | CPower t  => Option.map Power (Term_simsubst acc rl (deccnt:nat) t)
   | CImage (t1,t2) => (raise (excErr "work is in progress"))
-  (*Option_map2 Image ((Term_simsubst acc rl t1),(Term_simsubst acc rl (declvl:nat) t2))*)
-  | CEnc t =>  Term_simsubst (map meta acc) (map Restr_meta rl) (declvl:nat) t
+  (*Option_map2 Image ((Term_simsubst acc rl t1),(Term_simsubst acc rl (deccnt:nat) t2))*)
+  | CEnc t =>  Term_simsubst (map meta acc) (map Restr_meta rl) (deccnt:nat) t
 and
-  Fm_simsubst (acc : (Variable * Typ * nat) list) (rl:Restr list) (declvl:nat) (A:Fm) : Fm option =
+  Fm_simsubst (acc : (Variable * Typ * nat) list) (rl:Restr list) (deccnt:nat) (A:Fm) : Fm option =
   case A of
     CBot => SOME Bot
   | CTop => SOME Top
   (* DEL
-  | CMetaFm t => Option.map CMetaFm (Term_simsubst acc rl (declvl:nat) t )
+  | CMetaFm t => Option.map CMetaFm (Term_simsubst acc rl (deccnt:nat) t )
   *)
-  | CNeg         f => va1 Neg  acc rl (declvl:nat) f
-  | CImpl (f1, f2) => va2 Impl acc rl (declvl:nat) f1 f2
-  | CIff  (f1, f2) => va2 Iff  acc rl (declvl:nat) f1 f2
-  | CAnd  (f1, f2) => va2 And  acc rl (declvl:nat) f1 f2
-  | COr   (f1, f2) => va2 Or   acc rl (declvl:nat) f1 f2
+  | CNeg         f => va1 Neg  acc rl (deccnt:nat) f
+  | CImpl (f1, f2) => va2 Impl acc rl (deccnt:nat) f1 f2
+  | CIff  (f1, f2) => va2 Iff  acc rl (deccnt:nat) f1 f2
+  | CAnd  (f1, f2) => va2 And  acc rl (deccnt:nat) f1 f2
+  | COr   (f1, f2) => va2 Or   acc rl (deccnt:nat) f1 f2
   | CFora (ty,B) =>
-      Option.map (fn q=>CFora (ty,q)) ((Bound_simsubst ty Fm_simsubst) acc rl (declvl:nat) B)
+      Option.map (fn q=>CFora (ty,q)) ((Bound_simsubst ty Fm_simsubst) acc rl (deccnt:nat) B)
   | CExis (ty,B) =>
-      Option.map (fn q=>CExis (ty,q)) ((Bound_simsubst ty Fm_simsubst) acc rl (declvl:nat) B)
+      Option.map (fn q=>CExis (ty,q)) ((Bound_simsubst ty Fm_simsubst) acc rl (deccnt:nat) B)
 (*
-  | CFora (v, f) => va1 (Fora v) (v::acc) (clean_rl v rl) (declvl:nat) f
-  | CExis (v, f) => va1 (Exis v) (v::acc) (clean_rl v rl) (declvl:nat) f
+  | CFora (v, f) => va1 (Fora v) (v::acc) (clean_rl v rl) (deccnt:nat) f
+  | CExis (v, f) => va1 (Exis v) (v::acc) (clean_rl v rl) (deccnt:nat) f
 *)
 (*
-  | CExists t => SOME (CExists (Term_simsubst acc rl (declvl:nat) t))
-  | CUnique t => SOME (CUnique (Term_simsubst acc rl (declvl:nat) t))
+  | CExists t => SOME (CExists (Term_simsubst acc rl (deccnt:nat) t))
+  | CUnique t => SOME (CUnique (Term_simsubst acc rl (deccnt:nat) t))
 *)
   | CEq  (t1,t2) =>
-      Option_map2 Eq   (Term_simsubst acc rl declvl t1) (Term_simsubst acc rl declvl t2)
-  | CIn  (t1,t2) => Option_map2 In   (Term_simsubst acc rl (declvl:nat) t1) (Term_simsubst acc rl (declvl:nat) t2)
-  | CSet  t      => Option.map  Set  (Term_simsubst acc rl (declvl:nat) t )
-  | CFunc t      => Option.map  Func (Term_simsubst acc rl (declvl:nat) t )
-  | CSub (t1,t2) => Option_map2 Sub  (Term_simsubst acc rl (declvl:nat) t1) (Term_simsubst acc rl (declvl:nat) t2)
+      Option_map2 Eq   (Term_simsubst acc rl deccnt t1) (Term_simsubst acc rl deccnt t2)
+  | CIn  (t1,t2) => Option_map2 In   (Term_simsubst acc rl (deccnt:nat) t1) (Term_simsubst acc rl (deccnt:nat) t2)
+  | CSet  t      => Option.map  Set  (Term_simsubst acc rl (deccnt:nat) t )
+  | CFunc t      => Option.map  Func (Term_simsubst acc rl (deccnt:nat) t )
+  | CSub (t1,t2) => Option_map2 Sub  (Term_simsubst acc rl (deccnt:nat) t1) (Term_simsubst acc rl (deccnt:nat) t2)
   (*del : *)
   | CCF n => SOME (CCF n)
   
@@ -1964,7 +1964,7 @@ and
   Fm_simsubst [] [CSubst (x,t)] A
 *)
  Fm_subst (va:Val) (lvl:nat) (x:Variable) (A:Fm) : Fm option =
-  Fm_simsubst [] [CSubst (x,va,lvl)] ze A  (* double check it , maybe  (declvl:nat) *)
+  Fm_simsubst [] [CSubst (x,va,lvl)] ze A  (* double check it , maybe  (deccnt:nat) *)
 ;
 (**** AXIOMS & BASIC DEFINITIONS ****)
 
