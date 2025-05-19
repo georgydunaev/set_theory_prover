@@ -6,6 +6,10 @@ PolyML.use "nat";
 PolyML.use "main";
 PolyML.use "devhelpers";
 
+PolyML.Compiler.reportUnreferencedIds := true;
+PolyML.Compiler.reportDiscardFunction := true;
+PolyML.Compiler.reportDiscardNonUnit := true;
+
 val eTermSubst = "Variables in the term are bounded by a quantifier."
 val eFmNotFound = "Formula not found in ctx."
 val eBadSimSubst = "Bad simultaneous substitution."
@@ -240,7 +244,7 @@ But it already encodes proofs...
   *)
 
   |        CMP_prf of Prf * Prf
-  |     CIdent_prf of Fm
+  |     CIdent_prf of Theory * Fm
   |       CCut_prf of Prf * Prf
 
   |     CAnd1L_prf of  Fm * Prf
@@ -469,7 +473,7 @@ fun      A1_prf l a b = CA1_prf (l,a,b);
 fun    A2_prf l a b c = CA2_prf (l,a,b,c);
 *)
 fun        MP_prf a b =    CMP_prf (a,b);
-fun     Ident_prf f   = CIdent_prf f;
+fun     Ident_prf th f   = CIdent_prf (th,f);
 fun     Cut_prf p1 p2 =   CCut_prf (p1, p2);
 fun   ImplL_prf p1 p2 = CImplL_prf (p1, p2);
 fun   ImplR_prf     p = CImplR_prf p;
@@ -2214,7 +2218,7 @@ fun InCtx_stmt ((CCtx l):Ctx) ((CStmt (th, (CCtx C1), B)):Stmt) : Stmt = (CStmt 
 A|-A
 **)
 
-fun Ident_stmt (A:Fm):Stmt = (CStmt (Fau, (CCtx [A]), A));
+fun Ident_stmt (th:Theory) (A:Fm):Stmt = (CStmt (th, (CCtx [A]), A));
 
 (* The following rule is too general, but should I tolerate it? *)
 (** Rule: Cut  **)
@@ -2999,7 +3003,7 @@ sig
   val Omnis : Thm -> Thm
   val Credo : Thm -> Thm
     
-  val Ident : Fm -> Thm
+  val Ident : Theory -> Fm -> Thm
   val Cut : Thm -> Thm -> Thm
   val ImplL : Thm -> Thm -> Thm
   val ImplR : Thm -> Thm
@@ -3149,7 +3153,7 @@ struct
   val Credo : Thm -> Thm = app (Credo_stmt, Credo_prf);
   val Omnis : Thm -> Thm = app (Omnis_stmt, Omnis_prf);
       
-  val Ident = par (Ident_stmt,Ident_prf);
+  val Ident = par2 (Ident_stmt , Ident_prf );
   val Cut = app o app (Cut_stmt,Cut_prf);
   val ImplL = app o app (ImplL_stmt,ImplL_prf);
   val ImplR : Thm->Thm = app (ImplR_stmt,ImplR_prf);
@@ -3201,7 +3205,7 @@ struct
     | COmnis_prf     (p1) => Omnis_stmt (derive p1)
 
     | CMP_prf (p1,p2) => MP_stmt (derive p1) (derive p2)
-    | CIdent_prf a => Ident_stmt a
+    | CIdent_prf (th,a) => Ident_stmt th a
     | CCut_prf (p1, p2) => Cut_stmt (derive p1) (derive p2)
     | CImplL_prf (p1, p2) => ImplL_stmt (derive p1) (derive p2)
     | CImplR_prf p => ImplR_stmt (derive p)
@@ -3256,7 +3260,7 @@ struct
     | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* Ctx * Fm * Fm * Fm*)
   *)
     | CMP_prf (p1,p2) => MP (check p1) (check p2)
-    | CIdent_prf a => Ident a
+    | CIdent_prf (th,a) => Ident th a
     | CCut_prf (p1, p2) => Cut (check p1) (check p2)
     | CImplL_prf (p1, p2) => ImplL (check p1) (check p2)
     | CImplR_prf p => ImplR (check p)
@@ -3401,7 +3405,7 @@ and checkPlus (acc:int) (p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
   | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* Ctx * Fm * Fm * Fm*)
   | CMP_prf (t1,t2) => MP (checkPlus (acc+1) t1) (checkPlus (acc+1) t2)(*Thm * Thm*)
 *)
-  | CIdent_prf a => (Ident a, [])
+  | CIdent_prf (th,a) => (Ident th a, [])
 (*
   | CCut_prf (p1, p2) => Cut (checkPlus (acc+1) p1) (checkPlus (acc+1) p2)
   | CImplL_prf (p1, p2) => ImplL (checkPlus (acc+1) p1) (checkPlus (acc+1) p2)
@@ -3510,7 +3514,7 @@ type Tactic       = Goal -> Goal list * Validation
 (* e : Tactic -> Proof *)
 
 fun err_tac_result (s:string) : Goal list * Validation =
-  ([], fn x => ERROR s)
+  ([], fn _ => ERROR s)
 
 (* reminder:
 (** Rule: cheat **)
@@ -3520,11 +3524,11 @@ fun cheat l A : Thm = (cheat_stmt l A, cheat_prf l A);
 
 (** Cheat_tac **)
 (*fun cheat_val (g:Goal) : Validation = (fn x => cheat (fst g) (snd g));*)
-fun cheat_val ((CStmt (th,l,f)):Goal) : Validation = (fn x => cheat l f);
+fun cheat_val ((CStmt (th,l,f)):Goal) : Validation = (fn _ => cheat l f);
 val cheat_tac : Tactic = (fn (g:Goal) => ([], cheat_val g));
 
 (** Exact_tac **)
-fun exact_val (th:Thm) : Validation = (fn tl => th);
+fun exact_val (th:Thm) : Validation = (fn _(*tl*) => th);
 fun exact_tac (th:Thm) (g:Goal) : Goal list * Validation = ([], exact_val th);
 
 (** Ident_tac **)
@@ -3541,7 +3545,7 @@ fun Ident_tac ((CStmt (th,(CCtx c),f)):Goal) : Goal list * Validation =
       (
         fn (l:Thm list) =>
           case l of
-            [] => (Ident f)
+            [] => (Ident th f)
           | _  => (ERROR "validation error")
       )
     )
@@ -4243,7 +4247,7 @@ fun ImplRE (t:Thm) : Thm =
     (CStmt (th, l,CImpl (A,B))) => (
   let
     val maj = (Weak (CCtx [A]) t)         (* A, l |- A --> B *)
-    val min = (InCtx l (Ident A))  (* A, l |- A       *)
+    val min = (InCtx l (Ident Fau A))  (* A, l |- A       *)
   in
     MP maj min                     (* A, l |- B       *)
   end)
@@ -4375,13 +4379,13 @@ QED
 if show_tests then 
 let
   open GlobVar;
-  val _ = Thm_show (And1L BB (Ident AA));
+  val _ = Thm_show (And1L BB (Ident Fau AA));
 in () end else ();
 
 fun and_elim1_I (th:Thm) : Thm =
   case (Thm.stmt th) of
     (CStmt (theo, l, (CAnd (A,B)))) =>
-      impl_to_infer (InCtx (ctx_of th) (ImplR (And1L B (Ident A))) ) th
+      impl_to_infer (InCtx (ctx_of th) (ImplR (And1L B (Ident theo A))) ) th
   | _ => raise (excErr "alert")
 ;
 
@@ -4392,7 +4396,7 @@ let
   open GlobVar;
   val _ = print_endl "";
   val _ = print_endl "TEST: and_elim1_I ";
-  val _ = Thm_show (ImplR (And1L BB (Ident AA)));
+  val _ = Thm_show (ImplR (And1L BB (Ident Fau AA)));
 
   val inference = (and_elim1_I);
   val arg = cheat (CCtx [LL]) (AA/\BB); (*Ident (AA/\BB)*)
@@ -4407,7 +4411,7 @@ in () end else ();
 fun and_elim2_I (th:Thm) : Thm =
   case (Thm.stmt th) of
     (CStmt (theor, l, (CAnd (A,B)))) =>
-      impl_to_infer (InCtx l (ImplR (And2L A (Ident B)))) th
+      impl_to_infer (InCtx l (ImplR (And2L A (Ident theor B)))) th
   | _ => raise (excErr "alert")
 ;
 
@@ -4418,7 +4422,7 @@ let
   open GlobVar;
   val _ = print_endl "";
   val _ = print_endl "TEST: and_elim2_I ";
-  val _ = Thm_show (ImplR (And2L AA (Ident BB)));
+  val _ = Thm_show (ImplR (And2L AA (Ident Fau BB)));
   val inference = (and_elim2_I);
   val arg = cheat (CCtx [LL]) (AA/\BB); (*Ident (AA/\BB)*)
   val _ = print_endl "(((((((((";
@@ -4532,7 +4536,7 @@ fun instance (B:Fm)(va:Val)(x:Variable) : Thm =
   in
     case Btx_opt of
       NONE     => ERROR "instance: such substitution is not possible"
-    | SOME Btx => (ForaL B va x (Ident Btx))
+    | SOME Btx => (ForaL B va x (Ident Fau Btx))
   end
 
 fun inst (va:Val)(th:Thm): Thm =
@@ -4545,7 +4549,7 @@ fun inst (va:Val)(th:Thm): Thm =
   in
     case Btx_opt of
       NONE     => ERROR "instance: such substitution is not possible"
-    | SOME Btx => (impl_to_infer (Weak l (ImplR (ForaL B va x (Ident Btx)))) th)
+    | SOME Btx => (impl_to_infer (Weak l (ImplR (ForaL B va x (Ident theor Btx)))) th)
   end)
   | _ => (raise (excErr "inst: alert"))
   )
@@ -5232,7 +5236,7 @@ fun main_DEMO() = (
     val _ = Thm_show (thm3);
   *)
   (* idea: use VTerm(*VClass*) instead of VTerm at least here*)
-  val th5 = ExisR (In tB tx) (VTerm(*VClass*) tx) vx (Ident (In tB tx));
+  val th5 = ExisR (In tB tx) (VTerm(*VClass*) tx) vx (Ident Fau (In tB tx));
   val _ = print "th5 : ";
   val _ = Thm_show th5;
 
