@@ -127,7 +127,9 @@ and
   Fm = (**Pure 1st order predicate logic's language **)
     CBot
   | CTop
+
   | CFmVar of Variable (*new*)
+
 (*| CDot   of Typ Variable (** Sic! **)  no need anymore, since there is CMetaFm *)
   | CNeg   of (Fm)
   | CImpl  of (Fm * Fm)
@@ -544,6 +546,8 @@ val snd = (fn (_,y)=>y);
 val         USUAL_COLOR = ref "";
 val BOUND_OBJ_VAR_COLOR = ref "";
 val  FREE_OBJ_VAR_COLOR = ref "";
+val  BOUND_FM_VAR_COLOR = ref "";
+val   FREE_FM_VAR_COLOR = ref "";
 val        FM_VAR_COLOR = ref "";
 val                ENDL = ref "\n";
 
@@ -804,6 +808,8 @@ val XX = (CF "XX");
 val YY = (CF "YY");
 val ZZ = (CF "ZZ");
 
+val oldphi = (CF sPhi);
+
 end; (*GlobVar*)
 
 
@@ -891,7 +897,7 @@ val sPow="\240\157\146\171 "; (*https://symbl.cc/en/1D4AB/*)
 val sPhi = "\240\157\155\151";
 
 *)
-val phi = (CF sPhi);
+
 
 (* print_endl sPhi; *)
 
@@ -972,6 +978,17 @@ fun SetVarOc_toString (bound:BOUND) (w: Variable)=
     (*(case oc of CFree => FREE_OBJ_VAR_COLOR | CBound => BOUND_OBJ_VAR_COLOR) *)
     (*^(case oc of CFree => "" | CBound => "$")*)
   )
+;
+
+fun FmVarOc_toString (bound:BOUND) (w: Variable) =
+  (
+    Variable_toColoredString w
+    (if List_in (w,TFm) bound then BOUND_FM_VAR_COLOR else FREE_FM_VAR_COLOR)
+    (*(case oc of CFree => FREE_OBJ_VAR_COLOR | CBound => BOUND_OBJ_VAR_COLOR) *)
+    (*^(case oc of CFree => "" | CBound => "$")*)
+  )
+
+
 (*
 (** SYNTAX: Embedding types as constants **)
 | CFm (* the Fm set *)   (** CEncFm f \in CFm **)
@@ -1026,7 +1043,10 @@ fun typeof (va:Val) : Typ =
   | VStmt s => TStmt
 (* ------- *)
   | VVal v => TVal
-  | VTyp ty => TTyp  (** if the type system is more complex, then raise an exception here! or no? **)
+  | VTyp ty => TTyp  (** if the type system is more complex, then raise an exception here! or no? 
+**)
+
+  | VDec t => (print_endl ("typeof: problem with "^(!Term_upp_ref  [] t)^"...");(ERROR "(typeof problem)"))
 (* del
   | VClass t => TClass
 *)
@@ -1276,6 +1296,7 @@ and
   case x of
     CBot => sBot
   | CTop => sTop
+  | CFmVar v => FmVarOc_toString bound v
   | CTruth s => (*(eTh, eG, eF)*)
       (parenf (
         Stmt_upp bound s (*(CTruthToStmt bound (eTh, eG, eF))*)
@@ -1355,8 +1376,13 @@ val Stmt_pp = ref Stmt_upp;
 
 fun use_color () =
   USUAL_COLOR:=NORMAL;
+
   BOUND_OBJ_VAR_COLOR:=YELLOW;
   FREE_OBJ_VAR_COLOR:=RED;
+
+  BOUND_FM_VAR_COLOR:=BLUE;
+  FREE_FM_VAR_COLOR:=LBLUE;
+
   FM_VAR_COLOR:=LBLUE;
   ();
 
@@ -5211,8 +5237,8 @@ save_thm : Thm -> new state of additonal axioms.
 
 fun Stmt th ga fo = CStmt (th, ga, fo);
 
-fun CMetaFm t = (Val2VFm [] (VDec t));
-fun CMetaTerm t = (Val2VTerm [] (VDec t));
+fun CMetaFm (t:Term) : Fm = (Val2VFm [] (VDec t));
+fun CMetaTerm (t:Term) : Term = (Val2VTerm [] (VDec t));
 
 fun main_DEMO() = (
   use_color(); (**)
@@ -5284,27 +5310,37 @@ fun main_DEMO() = (
   val CEncCtx = CEnc o VCtx;
   val CEncTerm = CEnc o VTerm;
 *)
-  val CFm = CEnc (VTyp TFm);  
+    val _ = print_endl ("01");
+  val CFm = CEnc (VTyp TFm);
+    val _ = print_endl ("02");
 (* 
   val CEncTau = CEnc (VTheory Tau);
   val CEncFau = CEnc (VTheory Fau);
   val CEncQau = CEnc (VTheory Qau);  
 *)
+(*(CMetaFm (CMetaTerm ))*)
   val tphi = CV vphi;
+  val fphi = (CFmVar vphi);
   
+      val _ = print_endl ("03a");
   val ectx = CCtx [];
-  val stm1 = Stmt Tau ectx (CMetaFm (CMetaTerm tphi));
+      val _ = print_endl ("03b");
+  (*val stm1 = Stmt Tau ectx (CMetaFm (CMetaTerm tphi));*)
+  val stm1 = Stmt Tau ectx fphi;
+  val _ = Stmt_upp [] stm1;
+    val _ = print_endl ("03");
   val f001 = Truth stm1;
-  val f002 = Impl f001 (CMetaFm tphi);
+      val _ = print_endl ("04");
+  val f002 = Impl f001 fphi;
   val f003 = Truth (Stmt Tau ectx f002);
-  val f004 = Truth (Stmt Tau ectx (CMetaFm tphi));
+  val f004 = Truth (Stmt Tau ectx fphi); (*(CMetaFm tphi)*)
   val f005 = Impl f003 f004;
-
+    val _ = print_endl ("05");
   val f006 = Truth (Stmt Qau ectx f005);
   val f007 = Fora (vphi,TClass) (Impl (In tphi CFm ) f006);  
   val _ = print_endl (Loeb^"'s theorem:");
   val _ = Fm_show f007;
-
+    val _ = print_endl ("06");
 
   val f001 = Truth (CStmt (Tau, ectx, Bot));
   val f002 = Neg f001;
