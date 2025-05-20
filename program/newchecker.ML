@@ -9,7 +9,7 @@ PolyML.use "devhelpers";
 
 PolyML.Compiler.reportUnreferencedIds := true;
 PolyML.Compiler.reportDiscardFunction := true;
-PolyML.Compiler.reportDiscardNonUnit := true;
+PolyML.Compiler.reportDiscardNonUnit  := true;
 
 val eTermSubst = "Variables in the term are bounded by a quantifier."
 val eFmNotFound = "Formula not found in ctx."
@@ -23,23 +23,28 @@ fun print_endl s = print (s^"\n")
 (*
 in De Brujin, "CBind" is just is "Lam"
 *)
+
 (**
-All comments with two stars ("**") from "TO PDF PART" are converted to LaTeX code between listings. Comments with "*" are ignored. Important to start and end comment on a separate line, otherwise it doesn't work.
+All comments with two stars ("**") from "TO PDF PART" are converted to LaTeX code between
+listings. Comments with "*" are ignored. Important to start and end comment on a separate line,
+ otherwise it doesn't work.
 **)
+
 (*How to avoid Enc (x:Theory) =?= Enc (x:Ctx) ?! *)
+(*it IS Fm, which is related via relation ":" with Typ.*)
 
 (*** TO PDF PART BEGIN ***)
 
 datatype Variable =
   namelvl of string * nat
 ;
+
 (**
 Variable is constructed out of a 
 The type of the variable is understood from its position in the formula.
 It is possible to have several variables with the same name, but different type.
 The color is used to understand variable's type easier.
 **) 
-
 
 datatype 'a Bound  =   
   CBind of Variable * 'a;
@@ -56,14 +61,9 @@ datatype Term = (*later rename to "ClassTerm"*)
   (** Term constructors useful for formulating axioms, built-in **)
   | CEmptySet
   | CPower of (Term)
-  | CImage of (Term * Term) (*can be defined*)
+  | CImage of (Term * Term) (* can be defined, etc *)
   | CSets (* class of all sets *)
-  (** QUOTATION: Encoding the syntactic entities. 
-  No, it's just an embedding? 
-  
-  | CEmb of Val
-  
-  **)
+  (** QUOTATION: Encoding the syntactic entities. **)
   | CEnc of Val
 (**
 Embedding of types.
@@ -76,7 +76,11 @@ The output of such function Enc is a term, which is a class-theoretic code of a 
   | CVal2Term of Val
 (**
 [Technical] A constructor CVal2Term simulates the getter function Val2Term.
-If the argument(a value) of Val2Term is a term of my theory, then it returns that term. Otherwise, it is an unspecified default Term, e.g. the empty class. It is implemented as a constructor, and not as a function, because Val has a constructor (VDec t), which makes it impossible to know the value, e.g. in case if a term t is just a class--variable. 
+If the argument(a value) of Val2Term is a term of my theory, then it returns that term.
+Otherwise, it is an unspecified default Term, e.g. the empty class.
+It is implemented as a constructor, and not as a function,
+because Val has a constructor of form (VDec t), which makes
+it impossible to know the value, e.g. in case if the term t is just a class--variable.
 **)
 and
   Ctx =
@@ -124,7 +128,11 @@ Some necessary propositional symbols of class theory, which are built--in for th
   | CClosure of Fm (* no need!  "F|-\phi" , todo: remove*)
   | CVal2Fm of Val 
 (**
-It is a name of a function which maps values of type "formula" to formula, if a value is of different type, then it maps value to some unspecified default formula(for example, \bot). Actually, MetaFm = CVal2Fm o VDec . Note that CVal2Fm and generated functions a a bit different. This is rather thechnical thing , just for the programmer's convenience: it allows having one constructor Dec instead of many: DecFm, DecTerm, DecCtx, etc. It is ommited in printing.
+It is a name of a function which maps values of type "formula" to formula, if a value is of
+different type, then it maps value to some unspecified default formula(for example, \bot).
+Actually, MetaFm = CVal2Fm o VDec . Note that CVal2Fm and generated functions a a bit different.
+This is rather thechnical thing , just for the programmer's convenience: it allows having one
+constructor Dec instead of many: DecFm, DecTerm, DecCtx, etc. It is ommited in printing. 
 **)
 (*DEL:
   | CMetaFm of Term (** ANTIQUOTATION: Meta **) 
@@ -134,7 +142,8 @@ It normally either encodes a formula, or a variable. **)
   (**
   Type Theory:
   Keep it simple, small and mostly elementary.
-  But also maybe later, the whole PolyML can be embedded inside of it? (Too much of work, and it doesn't even have a full polymorphism.
+  But also maybe later, the whole PolyML can be embedded inside of it?
+  (Too much of work, and it doesn't even have a full polymorphism.
   Or embedding of the dependent lambda calculus!)
   **)
 (** todo: return Typ = here **)
@@ -146,8 +155,9 @@ and Typ = (* Avoid subtyping! *)
   (* Syntactic types: (i.e. they consist of syntactic objects) 
      Its purpose is to avoid annoying Encoding-Decoding procedures,
      and state metatheoretical statements in a significantly simpler way. 
+     Prefix "T" is written only for better visual debug of the code.
   *)
-    TFm  (*"T" is written only for better visual debug of the code, it IS Fm, which is related via relation ":" with Typ *)
+    TFm
   | TTerm
   | TCtx
   | TTheory
@@ -157,9 +167,7 @@ and Typ = (* Avoid subtyping! *)
 (* ------- *)
   | TTyp (* Is Typ in Typ? No. Typing is just a relation between sets. *)
   | TVal
-(** too complicated   | TFun of Stmt (*(Typ list) * Typ*) **)
-(* Enc, Code, Value*)
-(*and Ctx = (Fm list)*)
+(** too complicated to do  | TFun of Stmt (*(Typ list) * Typ*) **)
 and  Val =
   (** Syntactic entities: **)
     VFm   of Fm
@@ -183,17 +191,21 @@ and  Val =
   (*| VEncVar of Term  too much of work here *)
   (*; datatype*)
   | VDec of Term * Typ
-   (** partial [almost-]impossible-to-implement function as a constructor 
-    it considers a term as code of a value, and decode it as an actual value (non-specified one).
-    It is very non-constructive: we just assume that there is such a function.
+(**
+partial [almost-]impossible-to-implement function as a constructor 
+it considers a term as code of a value, and decode it as an actual value (non-specified one).
+It is very non-constructive: we just assume that there is such a function.
     
-    What is guaranteed is that Dec(Enc(va)) === va
-    I simulate that this function is implimented.
-    The expressions "(Dec t)" for arbitrary term "t" should be understood and treated as if it is a value, which is obtained by one of the previously written constructors.
-    It is useful to convert it to an explicit value, when it is possible, and to leave it ambiguous, when it is not possible.
-  **)
+What is guaranteed is that Dec(Enc(va)) === va.
+I simulate that this function is implimented.
+The expressions "(Dec t)" for arbitrary term "t" should be understood
+ and treated as if it is a value, which is obtained by one of the
+ previously written constructors.
+It is useful to convert it to an explicit value, when it is possible,
+ and to leave it ambiguous, when it is not possible.
+**)
 and
-  Prf = (*** DERIVATION in Fau (or maybe generic?) ***)
+  Prf =
         Ccheat_prf of Stmt
   | CWeakening_prf of  Fm * Prf
   |      CWeak_prf of Ctx * Prf
@@ -202,10 +214,11 @@ and
   (*
   |        CA1_prf of Ctx * Fm * Fm
   |        CA2_prf of Ctx * Fm * Fm * Fm
-
-  Todo: just write all axioms from pdf.
+  Todo: just write all axioms from the PDF here.
   *)
-  | CS1 of Theory * Ctx * Fm * Val * Variable  (* during the checking it must confirm, that a value has a type(i.e. Typ) which is the same as a variable type(i.e. Typ) *)
+  | CS1 of Theory * Ctx * Fm * Val * Variable
+ (* during the checking it must confirm, that a value has a type(i.e. Typ),
+ which is the same as a variable type(i.e. Typ) *)
   | CCredo_prf of Prf
   | COmnis_prf of Prf
   | CHenkin_prf of Prf (*(Variableable) * Fm,    
@@ -213,12 +226,12 @@ and
       ---------------------------
       Fau, Gamma |- phi[Witness("exists x, phi")/x]
 In general:
-(* BAD Witness(Wau, Gamma, f) := (\eps t\in Term, \exists p\in Prf, (p:(Wau, Gamma |- f)))*)
+(* BAD Witness(Wau, Gamma, f) := 
+(\eps t\in Term, \exists p\in Prf, (p:(Wau, Gamma |- f)))*)
 In particular:
 Witness(Wau, Gamma, "exists x, phi") := HenkinConst("exists x, phi")
 But it already encodes proofs...
-  
-  *)
+    *)
 
   |        CMP_prf of Prf * Prf
   |     CIdent_prf of Theory * Fm
@@ -256,20 +269,19 @@ But it already encodes proofs...
   (*|   CComprAx_prf of Variable(*W*) * Fm(*phi*)*)
   |   CComprAx_prf of Fm Bound (* (W:Class).phi *)
   (* (PK C K) --> (V C K) *)
-  |  CEpsIndAx_prf of Term(*K*) (* it is ok to use Term here, since no side conditions required. *)
+  |  CEpsIndAx_prf of Term(*K*)
+  (* it is ok to use Term here, since no side conditions required. *)
   |  CPowSetAx_prf of Term (* (A set) -> (Pow(A))*)
   (** Built-in Definitions: **)
-  (* forall A: forall B: ((A = B) <-> ((A ⊆ B)/\(A ⊆ B)) ) *)
+  (* forall A: forall B: ((A = B) <-> ((A \subseteq B)/\(A \supseteq B)) ) *)
   |     CEqDef_prf of (Variable) * (Variable)
   |    CIffDef_prf of       Fm * Fm
-  (* forall A: forall B: ((A ⊆ B) <-> forall x, x in A -> x in B) *)
+  (* forall A: forall B: ((A \subseteq B) <-> forall x, x in A -> x in B) *)
   |    CSubDef_prf of (Variable) * (Variable) * (Variable)
   (* forall B: ( (B set) <-> exists x, x in B) *)
   |    CSetDef_prf of (Variable) * (Variable)
-
   (* Pow K = Class v (Sub v K) *) (* if v is not free in K *)
   |    CPowDef_prf of Variable(*(v:Class)*) * Term(*K*)
-
 ;
 
 type TVar = (Variable * Typ);
@@ -283,7 +295,7 @@ sig
   val stmt : Thm -> Stmt
 
   (* Inference rules' signatures: *)
-  val cheat : (*Fm list*) Ctx -> Fm -> Thm
+  val cheat : Ctx -> Fm -> Thm
   val Weakening : Fm -> Thm -> Thm
   val Weak : Ctx -> Thm -> Thm
   val InCtx : Ctx -> Thm -> Thm
@@ -5307,6 +5319,36 @@ save_thm : Thm -> new state of additonal axioms.
 
 fun Stmt th ga fo = CStmt (th, ga, fo);
 
+
+fun copyContentBetweenMarkers inputFileName =
+  let
+    val inFile = TextIO.openIn inputFileName
+    val outFile = TextIO.openOut "CONTENT.ML"
+
+    (* Helper to process lines *)
+    fun loop (inStream, foundStart) =
+      case TextIO.inputLine inStream of
+          NONE => ()  (* End of file *)
+        | SOME line =>
+            if String.isPrefix "(*** TO PDF PART END ***)" line then
+              (if foundStart then TextIO.output(outFile, line) else ();
+               ())  (* Stop after END *)
+            else if String.isPrefix "(*** TO PDF PART BEGIN ***)" line then
+              (TextIO.output(outFile, line); loop (inStream, true))
+            else if foundStart then
+              (TextIO.output(outFile, line); loop (inStream, true))
+            else
+              loop (inStream, false)
+
+  in
+    loop (inFile, false);
+    TextIO.closeIn inFile;
+    TextIO.closeOut outFile
+  end
+
+
+
+
 (********
 
 fun CMetaFm (t:Term) : Fm = (Val2VFm [] (VDec (t,TFm))); (* == (DecFm t)*)  (** probematic **)
@@ -5335,6 +5377,9 @@ val CDecTerm = CMetaTerm;
 
 fun main_DEMO() = (
   use_color(); (**)
+  
+  val inFile = "newchecker.ML";
+  val _ = copyContentBetweenMarkers inFile;
   (*
   show term (Class va (In ta tb));
   show fm (Neg (Exis vb (In tb (Class va (In ta tb)))));
@@ -5449,8 +5494,10 @@ fun main_DEMO() = (
   (*val f007 = Fora (vphicode,TClass) (Impl (In tphi CFm ) f006);*)
   val _ = print_endl ("Let "^(Theory_upp [] Qau)^" be Robison's arithmethic.");
   val _ = print_endl ("Let "^(Theory_upp [] Tau)^" be a recusively axiomatizable theory of classes.");
-  val _ = print_endl ("Let "^(Theory_upp [] Fau)^" be an extension(not recursively axiomatizable) of "^(Theory_upp [] Tau)^" in the extension of the language that has all Henkin constants which is complete, and admits the reflexion axiom.");
-  val _ = print_endl ("The introducing of the types allows to hide both "^sGoedel^"'s encoding and decoding, and to keep all variables on the same metalevel.");
+  val _ = print_endl ("Let "^(Theory_upp [] Fau)^" be an extension(not recursively axiomatizable) of "^(Theory_upp [] Tau)^" in the extension\n\
+\ of the language that has all Henkin constants which is complete,\n\
+\ and admits the reflexion axiom.");
+  val _ = print_endl ("The introducing of the types allows to hide both "^sGoedel^"'s encoding and decoding,\n and to keep all variables on the same metalevel.");
   (*"The types are even more simple than \"simple\" types of STLC: they don't even have functions. "*)
   val _ = print_endl (sLoeb ^ "'s theorem (partially unfolded version, for demonstration purposes):");
   val f007 = Fora (vphicode,TClass) (Impl (In tphi CFm ) (Loeb fphicode));  

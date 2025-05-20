@@ -128,5 +128,6 @@ val _ = (print_endl q);
 **) 
 
 
+  (* forall A: forall B: ((A = B) <-> ((A ⊆ B)/\(A ⊆ B)) ) *)
 
 
