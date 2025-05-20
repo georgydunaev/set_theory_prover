@@ -269,6 +269,83 @@ But it already encodes proofs...
 
   (* Pow K = Class v (Sub v K) *) (* if v is not free in K *)
   |    CPowDef_prf of Variable(*(v:Class)*) * Term(*K*)
+
+;
+
+type TVar = (Variable * Typ);
+type BOUND = (Variable * Typ) list;
+
+
+(*** Structure Thm ***)
+signature ThmWithoutPrf =
+sig
+  type Thm
+  val stmt : Thm -> Stmt
+
+  (* Inference rules' signatures: *)
+  val cheat : (*Fm list*) Ctx -> Fm -> Thm
+  val Weakening : Fm -> Thm -> Thm
+  val Weak : Ctx -> Thm -> Thm
+  val InCtx : Ctx -> Thm -> Thm
+
+  val Omnis : Thm -> Thm
+  val Credo : Thm -> Thm
+    
+  val Ident : Theory -> Fm -> Thm
+  val Cut : Thm -> Thm -> Thm
+  val ImplL : Thm -> Thm -> Thm
+  val ImplR : Thm -> Thm
+  val Or1R : Fm -> Thm -> Thm
+  val Or2R : Fm -> Thm -> Thm
+  val OrL : Thm -> Thm -> Thm
+  val And1L : Fm -> Thm -> Thm
+  val And2L : Fm -> Thm -> Thm
+  val AndR : Thm -> Thm -> Thm
+  val NegL : Fm -> Thm -> Thm
+  val NegR : Thm -> Thm
+  val ForaL : Fm -> Val -> Variable -> Thm -> Thm
+  val ExisR : Fm -> Val -> Variable -> Thm -> Thm
+  val ForaR : Fm -> Variable -> Variable -> Typ -> Thm -> Thm
+  val ExisL : Fm -> Variable -> Variable -> Typ -> Thm -> Thm
+  val SubDef : Variable -> Variable -> Variable -> Thm
+  val SetDef : Variable -> Variable -> Thm
+
+  val A0 : Variable -> Thm
+  val MP : Thm -> Thm -> Thm
+  val IffDef : Fm -> Fm -> Thm
+  val EqDef : Variable -> Variable -> Thm
+  val ComprAx : (Fm Bound) -> Thm
+  val EpsIndAx : Term -> Thm
+  val PowSetAx : Term -> Thm
+  val PowDef : Variable -> Term -> Thm
+
+  val show_proof : Thm -> unit; (* it shows IF it can *)
+  val prf_show : Thm -> unit; (* it shows IF it can *)
+end;
+
+signature ThmWithPrf =
+sig
+  include ThmWithoutPrf
+  val prf : Thm -> Prf
+  val derive : Prf -> Stmt
+  val check : Prf -> Thm
+  val slow_check : Prf -> Thm
+end;
+
+type Goal         = Stmt; (*Fm list * Fm*)
+
+(** 
+(** It is commented here, because the definition of type Thm
+requires definition of all inference rules, and also depend on
+whether kernel should or should not store proof objects, so Thm
+is defined separately. **)
+type Validation   = Thm list -> Thm;
+type Tactic       = Goal -> Goal list * Validation;
+**)
+
+(*** TO PDF PART END ***)
+
+
   (** User definitions: **)
   (**
 1) all bound variables are required to be different from all other variables?
@@ -307,8 +384,6 @@ lam : (Variable * Term) -> Term
 Since there are no variables, the is no
 
 **)
-;
-
 (*type (''mty) Vari = (Typ, ''mty) Variable;*)
 (**
 fun semantics (va:Val):Term =
@@ -318,8 +393,6 @@ fun semantics (va:Val):Term =
 ; (* Maybe it need to be better defined. *)
 **)
 
-type TVar = (Variable * Typ);
-type BOUND = (Variable * Typ) list;
 
 (**
 fun all_variables (f:Fm) : Variable list
@@ -411,7 +484,6 @@ fun Fm_in (x:Fm) (l:Fm list) : bool =
   | he::ta => if (Fm_eq he x) then true else (Fm_in x ta)
 ;
 
-type Goal = Stmt
 
 val ctx_map = List.map
 
@@ -3062,62 +3134,7 @@ sic! it may be enough, but is not computabely or even , since
 (*** END OF RULES ***)
 
 
-(*** Structure Thm ***)
 
-signature ThmWithoutPrf =
-sig
-  type Thm
-  val stmt : Thm -> Stmt
-
-  (* Inference rules' signatures: *)
-  val cheat : (*Fm list*) Ctx -> Fm -> Thm
-  val Weakening : Fm -> Thm -> Thm
-  val Weak : Ctx -> Thm -> Thm
-  val InCtx : Ctx -> Thm -> Thm
-
-  val Omnis : Thm -> Thm
-  val Credo : Thm -> Thm
-    
-  val Ident : Theory -> Fm -> Thm
-  val Cut : Thm -> Thm -> Thm
-  val ImplL : Thm -> Thm -> Thm
-  val ImplR : Thm -> Thm
-  val Or1R : Fm -> Thm -> Thm
-  val Or2R : Fm -> Thm -> Thm
-  val OrL : Thm -> Thm -> Thm
-  val And1L : Fm -> Thm -> Thm
-  val And2L : Fm -> Thm -> Thm
-  val AndR : Thm -> Thm -> Thm
-  val NegL : Fm -> Thm -> Thm
-  val NegR : Thm -> Thm
-  val ForaL : Fm -> Val -> Variable -> Thm -> Thm
-  val ExisR : Fm -> Val -> Variable -> Thm -> Thm
-  val ForaR : Fm -> Variable -> Variable -> Typ -> Thm -> Thm
-  val ExisL : Fm -> Variable -> Variable -> Typ -> Thm -> Thm
-  val SubDef : Variable -> Variable -> Variable -> Thm
-  val SetDef : Variable -> Variable -> Thm
-
-  val A0 : Variable -> Thm
-  val MP : Thm -> Thm -> Thm
-  val IffDef : Fm -> Fm -> Thm
-  val EqDef : Variable -> Variable -> Thm
-  val ComprAx : (Fm Bound) -> Thm
-  val EpsIndAx : Term -> Thm
-  val PowSetAx : Term -> Thm
-  val PowDef : Variable -> Term -> Thm
-
-  val show_proof : Thm -> unit; (* it shows IF it can *)
-  val prf_show : Thm -> unit; (* it shows IF it can *)
-end;
-
-signature ThmWithPrf =
-sig
-  include ThmWithoutPrf
-  val prf : Thm -> Prf
-  val derive : Prf -> Stmt
-  val check : Prf -> Thm
-  val slow_check : Prf -> Thm
-end;
 
 (* ":>" is needed here to avoid the fatal direct access to the type "Thm" *)
 (*
@@ -3566,10 +3583,11 @@ val Ded = ImplR;
 
 (*** Backward rules (aka Tactics) ***)
 (** Tactics **)
-(* https://github.com/HOL-Theorem-Prover/HOL/blob/develop/src/1/Abbrev.sml *)
 type Goal         = Stmt (*Fm list * Fm*)
 type Validation   = Thm list -> Thm
 type Tactic       = Goal -> Goal list * Validation
+
+(* https://github.com/HOL-Theorem-Prover/HOL/blob/develop/src/1/Abbrev.sml *)
 
 (**** EXTENSION BY DEFINITIONS ****)
 (** definitions of terms **)
@@ -4182,7 +4200,7 @@ fun ee (ta:Tactic) : unit =
 fun shen_test () : unit = (
   let
     open GlobVar;
-    val _ = print "??? start\n";
+   (* val _ = print "??? start\n";*)
     val shen_goal:Goal = (CStmt (Fau, (CCtx []), (Exis (vy,TClass) (Fora (vx,TClass) (InXY)))-->(Fora (vx,TClass) (Exis (vy,TClass) (InXY))) ));
   (*
   val shen_tac_variant1:Tactic = (
@@ -4244,15 +4262,18 @@ fun shen_test () : unit = (
     ExisR_tac (VTerm(*VClass*) ty) >>
     Ident_tac
   );
+  (*** Good, but no need:
   val shen_test_thm0 = (prove shen_tac0 shen_goal0);
   val _ = print "!!! middle\n";
   val _ = show_proof shen_test_thm0;
   val _ = print "!!! middle2\n";
-
+  ***)
+  val _ = print_endl "A simple theorem is being proven using tactics:\n";
   val shen_test_thm = (prove shen_tac shen_goal);
-
+  val _ = print_endl "Displaying the proof of the theorem:";
+  val _ = print "Proof.\n";
   val _ = show_proof shen_test_thm;
-  val _ = print "??? end\n";
+  val _ = print "Q.E.D.\n";
   in
     ()
   end
@@ -5334,6 +5355,7 @@ fun main_DEMO() = (
     val _ = Thm_show (thm3);
   *)
   (* idea: use VTerm(*VClass*) instead of VTerm at least here*)
+  val _ = print_endl "Some elementary theorems:";  
   val th5 = ExisR (In tB tx) (VTerm(*VClass*) tx) vx (Ident Fau (In tB tx));
   val _ = print "th5 : ";
   val _ = Thm_show th5;
@@ -5347,15 +5369,17 @@ fun main_DEMO() = (
 
   val inference = (def_to_intro th2);
   val arg = th5;
-  val _ = print_endl "(((((((((";
+  val _ = print_endl "\nAn inference rule:";
+  val _ = print_endl "\n(((((((((";
   val _ = print "th5 : ";
   val _ = Thm_show arg;
-  val _ = print_endl "-------------------------  (def_to_intro th2)";
+  val _ = print_endl "------------------------------------------  (def_to_intro th2)";
   val res = (inference arg);
   val _ = print "res : ";
   val _ = Thm_show res;
-  val _ = print_endl ")))))))))";
+  val _ = print_endl ")))))))))\n";
 
+  val _ = print_endl "\n An application of a deduction rule:";
   val res2 = ImplR res;
   val _ = print "res2 : ";
   val _ = Thm_show res2;
@@ -5364,19 +5388,21 @@ fun main_DEMO() = (
   val res2 = Credo res2;
   
     (** GOOD: **)
-    val _ = print_endl "Using: shen_test ();";
+    val _ = print_endl "\n Using: shen_test ();";
     val _ = shen_test ();
     (**)
+  (**
     (** VERY GOOD:*)
     val _ = print_endl "Using: prf_show res2;";
     val _ = prf_show res2;
-
+  **)
 
   val res2 = Omnis res2;
   val res2 = Credo res2;
 
-  val _ = print_endl "Incompleteness-related:";
-
+  val _ = print_endl ("");
+  val _ = print_endl "Incompleteness-related statements:";
+  val _ = print_endl ("");
 (*
   val CEncFm = CEnc o VFm;  
   val CEncCtx = CEnc o VCtx;
@@ -5408,7 +5434,7 @@ fun main_DEMO() = (
   val f003 = Truth (Stmt Tau ectx f002);
   (**
   Idea: 
-  type depens on metalevel
+  type depends on metalevel
   every type of every variable(?) becomes a term,
   **)
   val f004 = Truth (Stmt Tau ectx fphi); (*(CMetaFm tphi)*)
@@ -5429,6 +5455,7 @@ fun main_DEMO() = (
   val _ = print_endl (sLoeb ^ "'s theorem (partially unfolded version, for demonstration purposes):");
   val f007 = Fora (vphicode,TClass) (Impl (In tphi CFm ) (Loeb fphicode));  
   val _ = Fm_show f007;
+  val _ = print_endl ("");
   val _ = print_endl (sLoeb ^ "'s theorem (in the most laconic higher-order notation):");
   val f007 = Fora (vphi,TFm) (Loeb fphi);  
   val _ = Fm_show f007;
@@ -5438,6 +5465,7 @@ fun main_DEMO() = (
   val f004 = Truth (Stmt Tau ectx Bot );
   val f005 = Impl (Neg f004) (Neg f003);
   val f006 = Truth (Stmt Qau ectx f005);  
+  val _ = print_endl ("");
   val _ = print_endl (sGoedel^"'s second incompleteness theorem:");        
   val _ = Fm_show f006;
 

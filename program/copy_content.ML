@@ -24,10 +24,10 @@ fun copyContentBetweenMarkers inputFileName =
       case TextIO.inputLine inStream of
           NONE => ()  (* End of file *)
         | SOME line =>
-            if String.isPrefix "END" line then
+            if String.isPrefix "(*** TO PDF PART END ***)" line then
               (if foundStart then TextIO.output(outFile, line) else ();
                ())  (* Stop after END *)
-            else if String.isPrefix "START" line then
+            else if String.isPrefix "(*** TO PDF PART BEGIN ***)" line then
               (TextIO.output(outFile, line); loop (inStream, true))
             else if foundStart then
               (TextIO.output(outFile, line); loop (inStream, true))
@@ -40,3 +40,6 @@ fun copyContentBetweenMarkers inputFileName =
     TextIO.closeOut outFile
   end
 
+val inFile = "newchecker.ML";
+
+copyContentBetweenMarkers inFile;
