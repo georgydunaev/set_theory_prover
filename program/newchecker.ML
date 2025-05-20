@@ -26,8 +26,10 @@ in De Brujin, "CBind" is just is "Lam"
 (**
 All comments with two stars ("**") from "TO PDF PART" are converted to LaTeX code between listings. Comments with "*" are ignored. Important to start and end comment on a separate line, otherwise it doesn't work.
 **)
+(*How to avoid Enc (x:Theory) =?= Enc (x:Ctx) ?! *)
 
 (*** TO PDF PART BEGIN ***)
+
 datatype Variable =
   namelvl of string * nat
 ;
@@ -37,52 +39,10 @@ The type of the variable is understood from its position in the formula.
 It is possible to have several variables with the same name, but different type.
 The color is used to understand variable's type easier.
 **) 
-(*How to avoid Enc (x:Theory) =?= Enc (x:Ctx) ?! *)
+
 
 datatype 'a Bound  =   
   CBind of Variable * 'a;
-(*
-datatype ('b, 'a) Bound  =   
-  CBind of ('b Variable) * 'a;
-*)
-
-(* maybe later!
-datatype Syntax =
-  CFm (* the Fm set *)   (** In ((CEncFm f), (CEmb CFm)) **)
-| CTheory (* the Fm set *)
-| CTerm (* the Term set *)
-| CCtx (* the set of contexts *)
-;
-datatype Values =
-| CEncTerm of Term 
-| CEncFm of Fm
-| CEncTheory of Theory   (* CEncTheory Fau *)
-| CEncCtx of (Fm list)   (* to do maybe later *)
-*)
-
-(*Vari = Typ Variable*)
-(*datatype Vari =
-    name of string * Typ
-  | meta of Typ Variable  
-and*)
-(*
-fun semantics (va:Val) =
-case va of
-    VFm   f => EFm f
-  | VTerm t => ETerm t
-  | VCtx c => ECtx c
-  | VTheory th => ETheory th
-  | VPrf p => EPrf p
-  | VRestr r => ERestr t
-  | VStmt s => EStmt s
-  (* ------- *)
-  | VVal v => EVal v (** reflexivity of Val seems unnecessary and dangerous **)
-  | VTyp ty => ETyp ty
-  (** Semantic entities: **)
-  | VTerm(*VClass*) t => t
-;
-*)
-
   
   
 datatype Term = (*later rename to "ClassTerm"*)
@@ -105,6 +65,7 @@ datatype Term = (*later rename to "ClassTerm"*)
   
   **)
   | CEnc of Val
+  | CEmb of Typ
 (**
 A constructor CEnc simulates the encoding function Enc.
 The output of such function Enc is a term, which is a class-theoretic code of a syntactic entity.
@@ -1329,8 +1290,15 @@ and Term_upp (bound:BOUND) (x:Term) : string =
   | CEncTau => "TauCode"
 *)  
   | CEnc va => (String_toColoredString ("Enc"^(Typ_pp bound (typeof va))) (ref ICyan))
+  | CEmb ty => (String_toColoredString ("Emb") (ref Cyan)) ^ "(" ^
+  (*String_toColoredString (
+    (Typ_pp bound ty)
+    (ref Green)
+  )*)
+  (Typ_upp bound ty)
+  ^")"
   (*^(Typ_upp bound (typeof va))*)
-  ^"("^(Val_upp bound va)^")"
+  (*^"("^(Val_upp bound (TVal ty))^")"*)
   | CVal2Term va  => "Val2Term("^(Val_upp bound va)^")"
 and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
  Restr_upp (bound:BOUND) (x:Restr) : string =
@@ -1616,6 +1584,7 @@ and Term_meta (t:Term) : Term =
   | CImage (t1,t2) => (CImage ((Term_meta t1),(Term_meta t1)))
   | CSets => CSets
   | CEnc va => CEnc (Val_meta va)
+  | CEmb ty => CEmb (Typ_meta ty)
   | CVal2Term va  => CVal2Term (Val_meta va)   
 and Fm_meta (A:Fm): Fm =
   case A of
@@ -1790,6 +1759,7 @@ and Term_isFree (bovar : BOUND)  (x:Variable * Typ) (deccnt:nat) (t:Term) : bool
   *)
   (** QUOTATION: Encoding the syntactic entities **)
   | CEnc va => Val_isFree (map TVar_meta bovar) (TVar_meta x) deccnt va
+  | CEmb ty => Typ_isFree (map TVar_meta bovar) (TVar_meta x) deccnt ty (*doble check*)
   | CVal2Term va  => Val_isFree bovar x deccnt va
   (* All bound variables become once more "meta". 
      The variable being checked also becomes once more meta.
@@ -2133,6 +2103,7 @@ and Restr_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (deccnt:nat) (r:Restr) :
   | CImage (t1,t2) => (raise (excErr "work is in progress"))
   (*Option_map2 Image ((Term_simsubst acc rl t1),(Term_simsubst acc rl (deccnt:nat) t2))*)
   | CEnc va =>  Option.map CEnc (Val_simsubst (map TVar_meta acc) (map Restr_meta rl) (deccnt:nat) va)
+  | CEmb ty =>  Option.map CEmb (Typ_simsubst (map TVar_meta acc) (map Restr_meta rl) (deccnt:nat) ty)
   | CVal2Term va  => Option.map CVal2Term (Val_simsubst acc rl deccnt va)  
 and
   Fm_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (deccnt:nat) (A:Fm) : Fm option =
@@ -5409,7 +5380,8 @@ fun main_DEMO() = (
   val CEncCtx = CEnc o VCtx;
   val CEncTerm = CEnc o VTerm;
 *)
-  val CFm = CEnc (VTyp TFm);
+  (* val CFm = CEnc (VTyp TFm); *)
+  val CFm = CEmb TFm;
 (* 
   val CEncTau = CEnc (VTheory Tau);
   val CEncFau = CEnc (VTheory Fau);
