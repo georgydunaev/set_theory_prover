@@ -65,6 +65,9 @@ datatype Term = (*later rename to "ClassTerm"*)
   
   **)
   | CEnc of Val
+(**
+Embedding of types.
+In a fixed interpretation of variables, all encodings of terms a memebers of an embedding.  **)
   | CEmb of Typ
 (**
 A constructor CEnc simulates the encoding function Enc.
@@ -72,7 +75,7 @@ The output of such function Enc is a term, which is a class-theoretic code of a 
 **)
   | CVal2Term of Val
 (**
-A constructor CVal2Term simulates the getter function Val2Term.
+[Technical] A constructor CVal2Term simulates the getter function Val2Term.
 If the argument(a value) of Val2Term is a term of my theory, then it returns that term. Otherwise, it is an unspecified default Term, e.g. the empty class. It is implemented as a constructor, and not as a function, because Val has a constructor (VDec t), which makes it impossible to know the value, e.g. in case if a term t is just a class--variable. 
 **)
 and
@@ -82,11 +85,6 @@ and
   Stmt = 
     CStmt of Theory * Ctx * Fm (* Statement *)
 and
-(*
-Stmt =
-_ of Theory
-and
-*)
   Restr =
     CSubst of Variable * Val  (*CSubst of Variable * Term*) (*  Variable * Typ *)
 and
@@ -95,35 +93,39 @@ and
   | Fau
   | Qau
 and
-  Fm = (**Pure 1st order predicate logic's language **)
-    CBot
+  (** Formulas: **)
+  Fm =
+    CFmVar of Variable
+  | CBot
   | CTop
-
-  | CFmVar of Variable (*new*)
-
-(*| CDot   of Typ Variable (** Sic! **)  no need anymore, since there is CMetaFm *)
   | CNeg   of (Fm)
   | CImpl  of (Fm * Fm)
   | CIff   of (Fm * Fm)
   | CAnd   of (Fm * Fm)
   | COr    of (Fm * Fm)
-  | CFora  of Typ * (Fm Bound)  (*In this case a type of a variable need to be stated explicitly, since quantifiers *)
+  | CFora  of Typ * (Fm Bound)
   | CExis  of Typ * (Fm Bound)
-  (*| CTruth   of (Term * Term * Term)  (* \vdash *)*)
-  | CTruth   of Stmt  (** increase meta?, "Der", "True", etc**)
+  (* In this case a type of a variable need to be stated explicitly for quantifiers. *)
+(*| CTruth   of (Term * Term * Term)  (* a boring first-order version of \vdash *) *)
+  | CTruth   of Stmt  (** Other names: "Der", "True", etc **)
   (** Equality **)
   | CEq    of (Term * Term)
-  (** Set-theoretic part (All necessary propositional symbols of class theory, built-in) **)
+(**
+Set/Class--theoretic part of the definition: 
+Some necessary propositional symbols of class theory, which are built--in for the time being. 
+**)
   | CIn    of (Term * Term)
   | CSet   of (Term)
   | CFunc  of (Term)
   | CSub   of (Term * Term)
-  (*comment below:*)
-  (** Temporary, for debug: closed formmulas **)
+  (** Temporary, for debug: closed formulas **)
   | CCF    of string
-  (** closure operator (it just bounds all variables as universaДольше l quantifier)**)
-  | CClosure of Fm (* no need!  "F|-\phi" i*)
-  | CVal2Fm of Val (** it is a name of a function which maps values of type "formula" to formula, if a value is of different type, then it maps value to some unspecified default formula(for example, \bot). Actually, MetaFm = CVal2Fm o VDec . Note that CVal2Fm and generated functions a a bit different. This is rather thechnical thing , just for the programmer's convenience: it allows having one constructor Dec instead of many: DecFm, DecTerm, DecCtx, etc. It is ommited in printing. **)
+  (** closure operator (it just bounds all variables as universal quantifier)**)
+  | CClosure of Fm (* no need!  "F|-\phi" , todo: remove*)
+  | CVal2Fm of Val 
+(**
+It is a name of a function which maps values of type "formula" to formula, if a value is of different type, then it maps value to some unspecified default formula(for example, \bot). Actually, MetaFm = CVal2Fm o VDec . Note that CVal2Fm and generated functions a a bit different. This is rather thechnical thing , just for the programmer's convenience: it allows having one constructor Dec instead of many: DecFm, DecTerm, DecCtx, etc. It is ommited in printing.
+**)
 (*DEL:
   | CMetaFm of Term (** ANTIQUOTATION: Meta **) 
 *) 
@@ -5307,7 +5309,7 @@ fun CMetaTerm (t:Term) : Term = (Val2VTerm [] (VDec (t,TFm))); (** probematic **
 fun CMetaFm (t:Term) : Fm = CVal2Fm (VDec (t,TFm)); (* == (DecFm t)*)
 fun CMetaTerm (t:Term) : Term = CVal2Term (VDec (t,TTerm)); (* == (DecTerm t)*)
 
-val CDecFm = CMetaFm;
+val CDecFm   = CMetaFm;
 val CDecTerm = CMetaTerm;
 
 fun main_DEMO() = (
@@ -5419,12 +5421,15 @@ fun main_DEMO() = (
     f006
   end);
   (*val f007 = Fora (vphicode,TClass) (Impl (In tphi CFm ) f006);*)
+  val _ = print_endl ("Let "^(Theory_upp [] Qau)^" be Robison's arithmethic.");
+  val _ = print_endl ("Let "^(Theory_upp [] Tau)^" be a recusively axiomatizable theory of classes.");
+  val _ = print_endl ("Let "^(Theory_upp [] Fau)^" be an extension(not recursively axiomatizable) of "^(Theory_upp [] Tau)^" in the extension of the language that has all Henkin constants which is complete, and admits the reflexion axiom.");
   val _ = print_endl ("The introducing of the types allows to hide both "^sGoedel^"'s encoding and decoding, and to keep all variables on the same metalevel.");
   (*"The types are even more simple than \"simple\" types of STLC: they don't even have functions. "*)
-  val _ = print_endl (sLoeb ^ "'s theorem (partially unfolded version):");
+  val _ = print_endl (sLoeb ^ "'s theorem (partially unfolded version, for demonstration purposes):");
   val f007 = Fora (vphicode,TClass) (Impl (In tphi CFm ) (Loeb fphicode));  
   val _ = Fm_show f007;
-  val _ = print_endl (sLoeb ^ "'s theorem (higher-order version):");
+  val _ = print_endl (sLoeb ^ "'s theorem (in the most laconic higher-order notation):");
   val f007 = Fora (vphi,TFm) (Loeb fphi);  
   val _ = Fm_show f007;
   val f001 = Truth (CStmt (Tau, ectx, Bot));
