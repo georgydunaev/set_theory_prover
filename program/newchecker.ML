@@ -6,6 +6,7 @@ PolyML.use "nat";
 PolyML.use "main";
 PolyML.use "devhelpers";
 
+
 PolyML.Compiler.reportUnreferencedIds := true;
 PolyML.Compiler.reportDiscardFunction := true;
 PolyML.Compiler.reportDiscardNonUnit := true;
@@ -104,6 +105,15 @@ datatype Term = (*later rename to "ClassTerm"*)
   
   **)
   | CEnc of Val
+(**
+A constructor CEnc simulates the encoding function Enc.
+The output of such function Enc is a term, which is a class-theoretic code of a syntactic entity.
+**)
+  | CVal2Term of Val
+(**
+A constructor CVal2Term simulates the getter function Val2Term.
+If the argument(a value) of Val2Term is a term of my theory, then it returns that term. Otherwise, it is an unspecified default Term, e.g. the empty class. It is implemented as a constructor, and not as a function, because Val has a constructor (VDec t), which makes it impossible to know the value, e.g. in case if a term t is just a class--variable. 
+**)
 and
   Ctx =
     CCtx of (Fm list)
@@ -152,6 +162,7 @@ and
   | CCF    of string
   (** closure operator (it just bounds all variables as universaДольше l quantifier)**)
   | CClosure of Fm (* no need!  "F|-\phi" i*)
+  | CVal2Fm of Val (** it is a name of a function which maps values of type "formula" to formula, if a value is of different type, then it maps value to some unspecified default formula(for example, \bot). Actually, MetaFm = CVal2Fm o VDec . Note that CVal2Fm and generated functions a a bit different. This is rather thechnical thing , just for the programmer's convenience: it allows having one constructor Dec instead of many: DecFm, DecTerm, DecCtx, etc. It is ommited in printing. **)
 (*DEL:
   | CMetaFm of Term (** ANTIQUOTATION: Meta **) 
 *) 
@@ -208,7 +219,8 @@ and  Val =
   (*| VList of Typ * (Val list)   (* kinda heterogebeous list *)*)
   (*| VEncVar of Term  too much of work here *)
   (*; datatype*)
-  | VDec of Term (** partial [almost-]impossible-to-implement function as a constructor 
+  | VDec of Term * Typ
+   (** partial [almost-]impossible-to-implement function as a constructor 
     it considers a term as code of a value, and decode it as an actual value (non-specified one).
     It is very non-constructive: we just assume that there is such a function.
     
@@ -548,7 +560,8 @@ val BOUND_OBJ_VAR_COLOR = ref "";
 val  FREE_OBJ_VAR_COLOR = ref "";
 val  BOUND_FM_VAR_COLOR = ref "";
 val   FREE_FM_VAR_COLOR = ref "";
-val        FM_VAR_COLOR = ref "";
+   val        FM_VAR_COLOR = ref ""; (*?*)
+val  TYP_COLOR = ref "";
 val                ENDL = ref "\n";
 
 fun print_endl s = print (s^(!ENDL));
@@ -815,7 +828,7 @@ end; (*GlobVar*)
 
 (** terminal codes **)
 (* https://github.com/torch/sys/blob/master/colors.lua *)
-
+(*
 val NORMAL="\027[0m"
 val RED="\027[31m"
 val GREEN="\027[0;32m"
@@ -826,7 +839,7 @@ val YELLOW="\027[0;33m"
 (*val GRAY=? *)
 
 val BACKwhite = "\027[47m"
-
+*)
 
 val s48="\027(0\106\027(B"
 val s24="\027(0\107\027(B"
@@ -856,8 +869,13 @@ val s28="\027(0\120\027(B"
 (*
 todo: 
 *)
+
+fun String_toColoredString (s:string) (COLOR:string ref) : string =
+  (!COLOR) ^ (s) ^ (!USUAL_COLOR)
+
 fun Variable_toColoredString (v:Variable) (COLOR:string ref) : string =
-  (!COLOR) ^ (Variable_toString v) ^ (!USUAL_COLOR)
+  String_toColoredString (Variable_toString v) COLOR;
+
 (* Maybe later it will be better to make it independent from Variable_toString.
   case v of
     namelvl (s,l) => (!COLOR)^Variable_toString s^(!USUAL_COLOR)
@@ -1013,7 +1031,7 @@ fun FmVarOc_toString (bound:BOUND) (w: Variable) =
 val Term_upp_ref =
   ref (fn  (bound:BOUND) => fn (t:Term) => "[CMetaTyp case is not yet defined]");
 
-fun Typ_upp (bound:BOUND)  (ty:Typ) : string =
+fun Typ_pp (bound:BOUND) (ty:Typ) : string =
   case ty of
     TFm  => "Fm"
   | TTerm => "Term"
@@ -1028,9 +1046,14 @@ fun Typ_upp (bound:BOUND)  (ty:Typ) : string =
 (* del, use variable instead
   | CMetaTyp t => !Term_upp_ref bound t
 *)
+(* todo | CVal2Typ => *)
 ;
 
-
+fun Typ_upp (bound:BOUND) (ty:Typ) : string =
+  String_toColoredString (
+    Typ_pp bound ty
+  ) TYP_COLOR
+;
  
 fun typeof (va:Val) : Typ =
   case va of
@@ -1045,8 +1068,15 @@ fun typeof (va:Val) : Typ =
   | VVal v => TVal
   | VTyp ty => TTyp  (** if the type system is more complex, then raise an exception here! or no? 
 **)
+(*
+  | VDec (t,ty) => (print_endl ("typeof: problem with "^(!Term_upp_ref  [] t)^"...");(ERROR "(typeof problem)"))
+*)
+(** POTENTIAL SOLUTIONS:
+1)  | VDec t => TTypeOf (VDec t); (** sic! types depend on term... **)
+2)  
+**)
+  | VDec (t,ty) => ty; (*color as expected type *)
 
-  | VDec t => (print_endl ("typeof: problem with "^(!Term_upp_ref  [] t)^"...");(ERROR "(typeof problem)"))
 (* del
   | VClass t => TClass
 *)
@@ -1070,16 +1100,21 @@ fun make_err bound s v =
 ;
 
 (* USE METAPROGRAMMING HERE! *)
-
+(*("^prefix^ty2)^" f)*)
 (*(prefix^ty2) is actually a constructor name*)
 fun entry ty1 prefix ty2 = (
+let
+val functna = ty1^"2"^prefix^ty2
+val functargs = "bound (va:"^ty1^")"
+in
 "\
-\fun "^ty1^"2"^prefix^ty2^" bound (va:"^ty1^") : "^ty2^" =\n\
+\fun "^functna^" "^functargs^" : "^ty2^" =\n\
 \  case va of\n\
 \    "^(prefix^ty2)^" f => f\n\
+\  | "^prefix^"Dec ((CEnc va), T"^ty2^") => "^functna^" "^functargs^"\n\
 \  | _ => raise(excErr (make_err bound \""^ty2^"\" va) )\n\
 \;\n"
-);
+end);
 
 
 val types = ["Fm","Term","Ctx","Theory","Prf","Restr","Stmt","Val","Typ"]; 
@@ -1222,7 +1257,8 @@ fun Val_upp (bound:BOUND) (va:Val) : string = (
   | VVal v  => ( Val_upp bound v )
   | VTyp ty => ( Typ_upp bound ty )
   (* del| VClass v  => (Term_upp bound v ) *)
-  ) 
+  | VDec (t,ty) => ((String_toColoredString ("Dec"^(Typ_pp bound ty)) (ref ICyan))^"("^(Term_upp bound t)^")"
+  )) 
   ^ (optend "")
 )
 and Theory_upp (bound:BOUND) (th:Theory) : string = (
@@ -1242,6 +1278,27 @@ fun decode (c : 'a Code) : 'a =
 ;
 *)
 
+and display_bvar (v:Variable) (ty:Typ) : string =
+(
+"("^
+( case ty of
+    TFm  => Fm_upp [(v,TFm)] (CFmVar v)
+  | TTerm => Term_upp [(v,TClass)] (CV v)
+  (* todo: | TCtx =>
+  | TTheory =>
+  | TPrf   =>
+  | TRestr =>
+  | TStmt  =>
+  | TVal =>
+  | TTyp => *)
+  | _ => (case v of namelvl (na,_) => na)
+) ^ ":" ^ (
+  (Typ_upp [] ty)
+)
+^")"
+)
+
+(*Term_upp [(v,ty)] (CV v) *)
 (*fun *)
 and Term_upp (bound:BOUND) (x:Term) : string =
   case x of
@@ -1253,7 +1310,8 @@ and Term_upp (bound:BOUND) (x:Term) : string =
   | CAny  => "Any"
 *)
   (* Control of the levels ? *)
-  | CClass (CBind (v,f)) => "{"^(Term_upp [(v,TClass)] (CV v))^"|"^(Fm_upp ((v,TClass)::bound) f)^"}"
+  (*| CClass (CBind (v,f)) => "{"^(Term_upp [(v,TClass)] (CV v))^"|"^(Fm_upp ((v,TClass)::bound) f)^"}"*)
+  | CClass (CBind (v,f)) => "{"^(display_bvar v TTerm)^"|"^(Fm_upp ((v,TTerm)::bound) f)^"}"
   | CEmptySet    => sEmptySet
   | CSets        => "Sets"
   | CPower t     => sPow^"("^(Term_upp bound t)^")"
@@ -1270,8 +1328,10 @@ and Term_upp (bound:BOUND) (x:Term) : string =
   | CEncFau => "FauCode"
   | CEncTau => "TauCode"
 *)  
-  | CEnc v => Val_upp bound v
-    
+  | CEnc va => (String_toColoredString ("Enc"^(Typ_pp bound (typeof va))) (ref ICyan))
+  (*^(Typ_upp bound (typeof va))*)
+  ^"("^(Val_upp bound va)^")"
+  | CVal2Term va  => "Val2Term("^(Val_upp bound va)^")"
 and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
  Restr_upp (bound:BOUND) (x:Restr) : string =
   case x of
@@ -1320,8 +1380,9 @@ and
   | CAnd (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sAnd^(Fm_uppb_hlp f2 true)) flag
   | COr (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sOr^(Fm_uppb_hlp f2 true)) flag
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
- | CFora (ty, (CBind (v, f))) => parenf (sFora^""^(Term_upp [(v,ty)] (CV v))^","^(Fm_upp_hlp ((v,ty)::bound) f true)) flag
- | CExis (ty, (CBind (v, f))) => parenf (sExis^""^(Term_upp [(v,ty)] (CV v))^","^(Fm_upp_hlp ((v,ty)::bound) f true)) flag
+ (* (Term_upp [(v,ty)] (CV v)) *)
+ | CFora (ty, (CBind (v, f))) => parenf (sFora^""^(display_bvar v ty)^","^(Fm_upp_hlp ((v,ty)::bound) f true)) flag
+ | CExis (ty, (CBind (v, f))) => parenf (sExis^""^(display_bvar v ty)^","^(Fm_upp_hlp ((v,ty)::bound) f true)) flag
   | CEq (t1,t2) => (Term_uppb t1)^"="^(Term_uppb t2)
 (*
   | CExists t => paren(Term_uppb t)^sExists
@@ -1334,7 +1395,8 @@ and
 
   | CCF n => n
 
-  | CClosure f => "Closure"^(Fm_uppb_hlp f true)^""
+  | CClosure f => "Closure("^(Fm_uppb_hlp f true)^")"
+  | CVal2Fm va  => (*"Val2Fm("^*)(Val_upp bound va)(*^")"*) (* no need to print a technical thing *)
   end
 and
  Fm_upp (bound:BOUND) (x:Fm) = Fm_upp_hlp bound (x:Fm) true(*false*)
@@ -1375,15 +1437,17 @@ val   Fm_pp = ref (Fm_upp []);
 val Stmt_pp = ref Stmt_upp;
 
 fun use_color () =
-  USUAL_COLOR:=NORMAL;
+  USUAL_COLOR:=Color_Off(*NORMAL*);
 
-  BOUND_OBJ_VAR_COLOR:=YELLOW;
-  FREE_OBJ_VAR_COLOR:=RED;
+  BOUND_OBJ_VAR_COLOR:=IYellow(*YELLOW*);
+  FREE_OBJ_VAR_COLOR:=IRed(*RED*);
 
-  BOUND_FM_VAR_COLOR:=BLUE;
-  FREE_FM_VAR_COLOR:=LBLUE;
+  BOUND_FM_VAR_COLOR:=IBlue(*BLUE*);
+  FREE_FM_VAR_COLOR:=IPurple(*LBLUE*);
 
-  FM_VAR_COLOR:=LBLUE;
+  TYP_COLOR:=IGreen(*LBLUE*);
+  
+  FM_VAR_COLOR:=Cyan(*LBLUE*);
   ();
 
 use_color ();
@@ -1500,7 +1564,7 @@ and
   | VTyp ty => VTyp (Typ_meta ty)
 (* ======= *)
   (** ANTIQUOTATION: Meta **)
-  | VDec t => VDec (Term_meta t) (*sic!*)
+  | VDec (t,ty) => VDec ((Term_meta t),ty) (*sic! double-check the type *)
 and Typ_meta (ty:Typ) : Typ =
   case ty of
     TFm  => TFm
@@ -1551,7 +1615,8 @@ and Term_meta (t:Term) : Term =
   | CPower t => CPower (Term_meta t)
   | CImage (t1,t2) => (CImage ((Term_meta t1),(Term_meta t1)))
   | CSets => CSets
-  | CEnc v => CEnc (Val_meta v)
+  | CEnc va => CEnc (Val_meta va)
+  | CVal2Term va  => CVal2Term (Val_meta va)   
 and Fm_meta (A:Fm): Fm =
   case A of
     CBot => CBot
@@ -1572,6 +1637,7 @@ and Fm_meta (A:Fm): Fm =
 
   | CCF n => CCF n (*DEL*)  
   | CClosure f => CClosure f
+  | CVal2Fm va  => CVal2Fm (Val_meta va) (** DOUBLE CHECK THAT **)
 and
  Ctx_meta (Gamma:Ctx) : Ctx =
    case Gamma of
@@ -1636,7 +1702,9 @@ and Val_isFree (bovar : BOUND) (x:Variable * Typ) (deccnt:nat) (va:Val) : bool =
   | VTyp ty => ( Typ_isFree bovar x (deccnt:nat) ty )
 (* ======= *)
   (** ANTIQUOTATION: Meta **)
-  | VDec t => Term_isFree bovar x ((su deccnt):nat) t    (*sic! 
+  | VDec (t,ty) => (Term_isFree bovar x ((su deccnt):nat) t)
+  (** and (Typ_isFree bovar x ((su deccnt):nat) ty) **)
+  (*sic! 
   It should increment deccnt. *)
   (* double-check? No, it is really good.*) 
 and Typ_isFree (bovar : BOUND)  (x:Variable * Typ) (deccnt:nat) (ty:Typ) : bool =
@@ -1721,7 +1789,8 @@ and Term_isFree (bovar : BOUND)  (x:Variable * Typ) (deccnt:nat) (t:Term) : bool
     )
   *)
   (** QUOTATION: Encoding the syntactic entities **)
-  | CEnc v => Val_isFree (map TVar_meta bovar) (TVar_meta x) deccnt v
+  | CEnc va => Val_isFree (map TVar_meta bovar) (TVar_meta x) deccnt va
+  | CVal2Term va  => Val_isFree bovar x deccnt va
   (* All bound variables become once more "meta". 
      The variable being checked also becomes once more meta.
   *)
@@ -1790,6 +1859,7 @@ and Fm_isFree (bovar:BOUND)(x:Variable * Typ)(deccnt:nat)(A:Fm): bool =
   | CClosure _ => false (** Sic! closure of formula. CLosure of Term is also possible! 
   closure works only on the level, so it must be either fixed or deleted!
   **)
+  | CVal2Fm va  => Val_isFree bovar x deccnt va
 and
  Ctx_isFree (bovar:BOUND) (x : Variable * Typ) (deccnt:nat) (Gamma:Ctx) : bool =
    case Gamma of
@@ -1997,8 +2067,12 @@ and
   | VTyp ty => Option.map VTyp (Typ_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (deccnt:nat) ty)
 (* ======= *)
   (** ANTIQUOTATION: Meta **)
-  | VDec t => Option.map VDec (Term_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (deccnt:nat) t) (*sic!*)
-
+  | VDec (t,ty) =>
+    Option.map VDec (
+    Option_map2 (fn e1 => fn e2 => (e1,e2)) 
+     (Term_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (deccnt:nat) t) (*sic!*)
+     (Typ_simsubst   (acc : TYPEDVARLIST) (rl:Restr list) (deccnt:nat) ty) (*sic! just in case, types should not have free variables *)
+    )
 and Typ_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (deccnt:nat) (ty:Typ) : Typ option =
   (SOME (
   case ty of
@@ -2059,6 +2133,7 @@ and Restr_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (deccnt:nat) (r:Restr) :
   | CImage (t1,t2) => (raise (excErr "work is in progress"))
   (*Option_map2 Image ((Term_simsubst acc rl t1),(Term_simsubst acc rl (deccnt:nat) t2))*)
   | CEnc va =>  Option.map CEnc (Val_simsubst (map TVar_meta acc) (map Restr_meta rl) (deccnt:nat) va)
+  | CVal2Term va  => Option.map CVal2Term (Val_simsubst acc rl deccnt va)  
 and
   Fm_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (deccnt:nat) (A:Fm) : Fm option =
   case A of
@@ -2094,6 +2169,7 @@ and
   | CCF n => SOME (CCF n)
   
   | CClosure f => SOME (CClosure f)
+  | CVal2Fm va  => Option.map CVal2Fm (Val_simsubst acc rl deccnt va)
 and
 (* old 
  "Fm_simsubst (rl:Restr list) (A:Fm) : Fm option =
@@ -5237,8 +5313,31 @@ save_thm : Thm -> new state of additonal axioms.
 
 fun Stmt th ga fo = CStmt (th, ga, fo);
 
-fun CMetaFm (t:Term) : Fm = (Val2VFm [] (VDec t));
-fun CMetaTerm (t:Term) : Term = (Val2VTerm [] (VDec t));
+(********
+
+fun CMetaFm (t:Term) : Fm = (Val2VFm [] (VDec (t,TFm))); (* == (DecFm t)*)  (** probematic **)
+(**
+ToDo: add constructor DecFm.
+In case of argument, which is not a code of a formula, it returns one specific, but unspecified formula.
+(Let's say it is \bot, but it is not necessarily true.
+Even though the theory \Fau is complete, and "knows" whether it is true or false, I prefer not to make certain nether of this options, because encoding of formulas is not specified as well, therefore there is no a priory right answer.
+
+The encoding is not specified in order to avoid technicalities, and also it is a matter of a personal taste.
+
+So nothing useful can be said about "(CMetaFm \emptyset)", because it depends on encoding.
+)
+ 
+**)
+
+fun CMetaTerm (t:Term) : Term = (Val2VTerm [] (VDec (t,TFm))); (** probematic **)
+
+********)
+
+fun CMetaFm (t:Term) : Fm = CVal2Fm (VDec (t,TFm)); (* == (DecFm t)*)
+fun CMetaTerm (t:Term) : Term = CVal2Term (VDec (t,TTerm)); (* == (DecTerm t)*)
+
+val CDecFm = CMetaFm;
+val CDecTerm = CMetaTerm;
 
 fun main_DEMO() = (
   use_color(); (**)
@@ -5303,52 +5402,66 @@ fun main_DEMO() = (
   val res2 = Omnis res2;
   val res2 = Credo res2;
 
-  val _ = print_endl "incompleteness-related:";
+  val _ = print_endl "Incompleteness-related:";
 
 (*
   val CEncFm = CEnc o VFm;  
   val CEncCtx = CEnc o VCtx;
   val CEncTerm = CEnc o VTerm;
 *)
-    val _ = print_endl ("01");
   val CFm = CEnc (VTyp TFm);
-    val _ = print_endl ("02");
 (* 
   val CEncTau = CEnc (VTheory Tau);
   val CEncFau = CEnc (VTheory Fau);
   val CEncQau = CEnc (VTheory Qau);  
 *)
 (*(CMetaFm (CMetaTerm ))*)
-  val tphi = CV vphi;
+  val vphicode = namelvl (sphi^sCode, ze)
+(*  val vphicode = Variable_meta vphi;*)
+  val tphi = CV vphicode;
   val fphi = (CFmVar vphi);
-  
-      val _ = print_endl ("03a");
-  val ectx = CCtx [];
-      val _ = print_endl ("03b");
+  val fphicode = (CDecFm (CV vphicode));  
+  val ectx = CCtx [];  
+  fun Loeb (fphi:Fm) : Fm = (
+  let
   (*val stm1 = Stmt Tau ectx (CMetaFm (CMetaTerm tphi));*)
   val stm1 = Stmt Tau ectx fphi;
   val _ = Stmt_upp [] stm1;
-    val _ = print_endl ("03");
+  (*  val _ = print_endl ("03");*)
   val f001 = Truth stm1;
-      val _ = print_endl ("04");
+  (*    val _ = print_endl ("04");*)
   val f002 = Impl f001 fphi;
   val f003 = Truth (Stmt Tau ectx f002);
+  (**
+  Idea: 
+  type depens on metalevel
+  every type of every variable(?) becomes a term,
+  **)
   val f004 = Truth (Stmt Tau ectx fphi); (*(CMetaFm tphi)*)
+  (*
+(**EERRRORORRR**)  val f004 = Truth (Stmt Tau ectx (*fphi*)(Val2VFm [] (VDec tphi))); (*(CMetaFm tphi)*)
+  *)
   val f005 = Impl f003 f004;
-    val _ = print_endl ("05");
   val f006 = Truth (Stmt Qau ectx f005);
-  val f007 = Fora (vphi,TClass) (Impl (In tphi CFm ) f006);  
-  val _ = print_endl (Loeb^"'s theorem:");
+  in 
+    f006
+  end);
+  (*val f007 = Fora (vphicode,TClass) (Impl (In tphi CFm ) f006);*)
+  val _ = print_endl ("The introducing of the types allows to hide both "^sGoedel^"'s encoding and decoding, and to keep all variables on the same metalevel.");
+  (*"The types are even more simple than \"simple\" types of STLC: they don't even have functions. "*)
+  val _ = print_endl (sLoeb ^ "'s theorem (partially unfolded version):");
+  val f007 = Fora (vphicode,TClass) (Impl (In tphi CFm ) (Loeb fphicode));  
   val _ = Fm_show f007;
-    val _ = print_endl ("06");
-
+  val _ = print_endl (sLoeb ^ "'s theorem (higher-order version):");
+  val f007 = Fora (vphi,TFm) (Loeb fphi);  
+  val _ = Fm_show f007;
   val f001 = Truth (CStmt (Tau, ectx, Bot));
   val f002 = Neg f001;
   val f003 = Truth (Stmt Tau ectx f002);
   val f004 = Truth (Stmt Tau ectx Bot );
   val f005 = Impl (Neg f004) (Neg f003);
   val f006 = Truth (Stmt Qau ectx f005);  
-  val _ = print_endl (Goedel^"'s second incompleteness theorem:");        
+  val _ = print_endl (sGoedel^"'s second incompleteness theorem:");        
   val _ = Fm_show f006;
 
 

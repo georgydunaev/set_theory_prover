@@ -1,3 +1,5 @@
+PolyML.use "colors";
+
 fun paren s = "("^s^")"
 
 (** unicode pretty printer (UTF-8) **)
@@ -12,13 +14,15 @@ val sEn = "\226\128\130" (*1/2*)
 val sEmQuad = "\226\128\129" (*1/4*)
 val sEnQuad = "\226\128\128" (*1/8*)
 
+val sCode ="\225\182\156\225\181\146\225\181\136\225\181\137"
+
 (*the space bars below are intentional*)
 val sIn = "\226\136\136 "
 val sBot = "\226\138\165 "
 val sTop = "\226\138\164 "
 val sNeg = "\194\172"
-val sFora = "\226\136\128"^sEnQuad
-val sExis = "\226\136\131"^sEnQuad
+val sFora = "\226\136\128"(*^sEnQuad*)
+val sExis = "\226\136\131"(*^sEnQuad*)
 val sImpl = "\226\134\146 " (*→*)
 val sIff = "\226\159\183  " (*⟷*)
 val sAnd = " \226\136\167 "
@@ -51,18 +55,19 @@ val schi = "\240\157\156\146";(*https://symbl.cc/en/1D712/*)
 
 val soe = "\195\182" (*ö*)
 
-val Goedel = "G"^soe^"del"
-val Loeb = "L"^soe^"b"
+val sGoedel = "G"^soe^"del"
+val sLoeb = "L"^soe^"b"
 (*
 val sTau = "\240\157\155\181"
 val sFau = "\240\157\155\181"
 *)
 
 
+val TheoryColor = IPurple;
 
-val sFau = "\240\157\152\141"^sEnQuad;
-val sQau = "\240\157\152\152"^sEnQuad;
-val sTau = "\240\157\152\155"^sEnQuad;
+val sFau = TheoryColor^"\240\157\152\141"^sEnQuad^Color_Off;
+val sQau = TheoryColor^"\240\157\152\152"^sEnQuad^Color_Off;
+val sTau = TheoryColor^"\240\157\152\155"^sEnQuad^Color_Off;
 
 (*fun parenf s flag = if flag then paren s else s*)
 val sImpl = "\226\134\146 " (*→*)

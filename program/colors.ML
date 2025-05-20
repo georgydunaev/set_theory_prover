@@ -2,6 +2,7 @@
 https://stackoverflow.com/questions/5947742/how-to-change-the-output-color-of-echo-in-linux
 **)
 (**
+https://www.rapidtables.com/convert/number/octal-to-decimal.html
 \027 is \033, but in octal format
 **)
 
