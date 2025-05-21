@@ -5377,9 +5377,6 @@ val CDecTerm = CMetaTerm;
 
 fun main_DEMO() = (
   use_color(); (**)
-  
-  val inFile = "newchecker.ML";
-  val _ = copyContentBetweenMarkers inFile;
   (*
   show term (Class va (In ta tb));
   show fm (Neg (Exis vb (In tb (Class va (In ta tb)))));
@@ -5388,6 +5385,8 @@ fun main_DEMO() = (
   (* explicit forward proof *)
   let
     open GlobVar;
+  val inFile = "newchecker.ML";
+  val _ = copyContentBetweenMarkers inFile;
   (*
     val thm_3_3_goal:Goal = ([], (In tB tA)-->(Set tB) );
     val _ = Stmt_show thm_3_3_goal;
@@ -5492,7 +5491,7 @@ fun main_DEMO() = (
     f006
   end);
   (*val f007 = Fora (vphicode,TClass) (Impl (In tphi CFm ) f006);*)
-  val _ = print_endl ("Let "^(Theory_upp [] Qau)^" be Robison's arithmethic.");
+  val _ = print_endl ("Let "^(Theory_upp [] Qau)^" be Robinson's arithmethic.");
   val _ = print_endl ("Let "^(Theory_upp [] Tau)^" be a recusively axiomatizable theory of classes.");
   val _ = print_endl ("Let "^(Theory_upp [] Fau)^" be an extension(not recursively axiomatizable) of "^(Theory_upp [] Tau)^" in the extension\n\
 \ of the language that has all Henkin constants which is complete,\n\
