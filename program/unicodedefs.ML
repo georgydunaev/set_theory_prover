@@ -14,6 +14,18 @@ val sEn = "\226\128\130" (*1/2*)
 val sEmQuad = "\226\128\129" (*1/4*)
 val sEnQuad = "\226\128\128" (*1/8*)
 
+(* avoid, because can be confused with a single quote *)
+val sLQuote' = "\194\171" (*https://symbl.cc/en/00AB/*) (*«*)
+val sRQuote' = "\194\187" (*https://symbl.cc/en/00BB/*) (*»*)
+
+
+val sLQuote = "\226\159\166"  (*https://symbl.cc/en/27E6/  *) (* ⟦ *)
+
+(* Single quote for meta, just like in HTML *)
+val sLAntiquote = "\226\128\185" (*https://symbl.cc/en/2039/*) (*‹*)
+val sRAntiquote = "\226\128\186" (*https://symbl.cc/en/203A/*) (*›*)
+
+
 val sCode ="\225\182\156\225\181\146\225\181\136\225\181\137"
 
 (*the space bars below are intentional*)

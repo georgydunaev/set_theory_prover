@@ -6,6 +6,16 @@ PolyML.use "nat";
 PolyML.use "main";
 PolyML.use "devhelpers";
 
+signature VOID =
+sig
+  eqtype t
+end;
+ 
+structure Void :> VOID =
+struct
+  type t = unit;
+end;
+
 
 PolyML.Compiler.reportUnreferencedIds := true;
 PolyML.Compiler.reportDiscardFunction := true;
@@ -44,11 +54,17 @@ Variable is constructed out of a
 The type of the variable is understood from its position in the formula.
 It is possible to have several variables with the same name, but different type.
 The color is used to understand variable's type easier.
-**) 
+**)
 
-datatype 'a Bound  =   
-  CBind of Variable * 'a;
-  
+
+datatype 'a Shift  =   
+  Quote of 'a        (* Object-level shift / descent *)
+| Antiquote of 'a    (*   Meta-level shift /  ascent *)
+;
+
+datatype 'a Bound =
+  CBind of Variable * 'a
+;
   
 datatype Term = (*later rename to "ClassTerm"*)
     CV of Variable      (*this is a class variable*)
@@ -63,7 +79,9 @@ datatype Term = (*later rename to "ClassTerm"*)
   | CPower of (Term)
   | CImage of (Term * Term) (* can be defined, etc *)
   | CSets (* class of all sets *)
-  (** QUOTATION: Encoding the syntactic entities. **)
+  (** Quotation and antiquotation: **)
+  | CShiftTerm of Term Shift
+  (**  Encoding the syntactic entities. **)
   | CEnc of Val
 (**
 Embedding of types.
@@ -126,7 +144,18 @@ Some necessary propositional symbols of class theory, which are built--in for th
   | CCF    of string
   (** closure operator (it just bounds all variables as universal quantifier)**)
   | CClosure of Fm (* no need!  "F|-\phi" , todo: remove*)
-  | CVal2Fm of Val 
+  | CVal2Fm  of Val (** this is here because VDec is one of constructors of Val **)
+  (** If I get rid of Val, then i will need to Add DecFm here, DecTerm in Term, etc
+  But also I will get rid of CVal2Fm. Why Val may be useful? Since Enc and Dec are declared, but not computed anyway, I will have to try call a procedure which attempts a "normalisation"  whenever it is needed and hope that it will do the job. Since the task is futile, it can stay, because it creates a setting for developing a better type theory. (with functions, etc)
+  \phi with dot is just a notatio for Atiquote (FmVar \phi).
+  Antiquote is better than metalevel, becaues it allows to include bigger structures than just variable.
+  **)
+  (** Quotation and antiquotation: **)  
+  | CShiftFm of Fm Shift (** this is for expressive meta **)
+(** DEL
+  | QuoteFm     of Fm Quote
+  | AntiquoteFm of Fm
+**)
 (**
 It is a name of a function which maps values of type "formula" to formula, if a value is of
 different type, then it maps value to some unspecified default formula(for example, \bot).
@@ -165,10 +194,11 @@ and Typ = (* Avoid subtyping! *)
   | TRestr
   | TStmt
 (* ------- *)
-  | TTyp (* Is Typ in Typ? No. Typing is just a relation between sets. *)
+  | TTyp (* A label of the type Typ. *)
+  (* Q: Is Typ in Typ? A: No. The label TTyp is in Typ. *)
   | TVal
 (** too complicated to do  | TFun of Stmt (*(Typ list) * Typ*) **)
-and  Val =
+and  Val =  (* The type of the class theory's syntax, extended with VDec. *)
   (** Syntactic entities: **)
     VFm   of Fm
   | VTerm of Term
@@ -190,7 +220,7 @@ and  Val =
   (*| VList of Typ * (Val list)   (* kinda heterogebeous list *)*)
   (*| VEncVar of Term  too much of work here *)
   (*; datatype*)
-  | VDec of Term * Typ
+  | VDec of Term * Typ (** this is here because the implementing of decoding is too hard **)
 (**
 partial [almost-]impossible-to-implement function as a constructor 
 it considers a term as code of a value, and decode it as an actual value (non-specified one).
@@ -286,6 +316,12 @@ But it already encodes proofs...
 
 type TVar = (Variable * Typ);
 type BOUND = (Variable * Typ) list;
+
+fun QuoteTerm     t = Quote     (CShiftTerm t);
+fun AntiquoteTerm t = Antiquote (CShiftTerm t);
+
+fun QuoteFm       f = Quote     (CShiftFm   f);
+fun AntiquoteFm   f = Antiquote (CShiftFm   f);
 
 
 (*** Structure Thm ***)
