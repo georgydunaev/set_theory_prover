@@ -1127,10 +1127,10 @@ fun FmVarOc_toString (bound:BOUND) (w: Variable) =
 fun String_Quote     (s:string) : string =     sLQuote ^ s ^ sRQuote;
 fun String_Antiquote (s:string) : string = sLAntiquote ^ s ^ sRAntiquote;
 
-fun Shift_upp (pp:'a->string) (sh:'a Shift) : string = 
+fun Shift_upp (pp:BOUND -> int -> 'a->string) (bound:BOUND) (cnt:int) (sh:'a Shift) : string = 
   case sh of
-    Quote     a =>  String_Quote     (pp a)
-  | Antiquote a =>  String_Antiquote (pp a)
+    Quote     a =>  String_Quote     (pp bound (cnt+1) a)
+  | Antiquote a =>  String_Antiquote (pp bound (cnt-1) a)
 ;
 
 val Term_upp_ref =
@@ -1444,7 +1444,7 @@ and Term_upp (bound:BOUND) (cnt:int) (x:Term) : string =
   (*^(Typ_upp bound (typeof va))*)
   (*^"("^(Val_upp bound (TVal ty))^")"*)
   | CVal2Term va  => "Val2Term("^(Val_upp bound (cnt:int) va)^")"
-  | CShiftTerm ts => Shift_upp (Term_upp bound (cnt:int)) ts 
+  | CShiftTerm ts => Shift_upp (Term_upp) bound (cnt:int) ts 
 and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
  Restr_upp (bound:BOUND) (cnt:int) (x:Restr) : string =
   case x of
@@ -1510,7 +1510,7 @@ and
 
   | CClosure f => "Closure("^(Fm_uppb_hlp f true)^")"
   | CVal2Fm va  => (*"Val2Fm("^*)(Val_upp bound (cnt:int) va)(*^")"*) (* no need to print a technical thing *)
-  | CShiftFm fs => Shift_upp (Fm_upp bound (cnt:int)) fs 
+  | CShiftFm fs => Shift_upp (Fm_upp) bound (cnt:int) fs 
   end
 and
  Fm_upp (bound:BOUND) (cnt:int) (x:Fm) = Fm_upp_hlp bound  (cnt:int) (x:Fm) true(*false*)
