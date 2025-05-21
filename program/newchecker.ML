@@ -56,11 +56,14 @@ It is possible to have several variables with the same name, but different type.
 The color is used to understand variable's type easier.
 **)
 
-
+(*
+Shift of the metalevel.
+*)
 datatype 'a Shift  =   
   Quote of 'a        (* Object-level shift / descent *)
 | Antiquote of 'a    (*   Meta-level shift /  ascent *)
 ;
+
 
 datatype 'a Bound =
   CBind of Variable * 'a
@@ -316,12 +319,16 @@ But it already encodes proofs...
 
 type TVar = (Variable * Typ);
 type BOUND = (Variable * Typ) list;
-
+(* bad
 fun QuoteTerm     t = Quote     (CShiftTerm t);
 fun AntiquoteTerm t = Antiquote (CShiftTerm t);
+*)
 
-fun QuoteFm       f = Quote     (CShiftFm   f);
-fun AntiquoteFm   f = Antiquote (CShiftFm   f);
+fun QuoteTerm     t = (CShiftTerm (Quote     t));
+fun AntiquoteTerm t = (CShiftTerm (Antiquote t));
+
+fun     QuoteFm   f = (CShiftFm   (    Quote f));
+fun AntiquoteFm   f = (CShiftFm   (Antiquote f));
 
 
 (*** Structure Thm ***)
@@ -1070,12 +1077,18 @@ Do not confuse Mono.Val and Val !
 
 
 (* todo: rename to VarOc_toString *)
-fun SetVarOc_toString (bound:BOUND) (w: Variable)=
+fun SetVarOc_toString (bound:BOUND) (quotecnt:int) (w: Variable)=
 (*  fn (w:Variable * Typ) =>
   case w of (v,ty) =>*)
+  case w of (namelvl (na,lvl)) =>
   (
     Variable_toColoredString w
-    (if List_in (w,TClass) bound then BOUND_OBJ_VAR_COLOR else FREE_OBJ_VAR_COLOR)
+    
+    (if (Nat.toInt lvl) - (quotecnt) < 0 then
+      (ref BWhite)
+     else  
+      (if List_in (w,TClass) bound then BOUND_OBJ_VAR_COLOR else FREE_OBJ_VAR_COLOR)
+    )
     (*(case oc of CFree => FREE_OBJ_VAR_COLOR | CBound => BOUND_OBJ_VAR_COLOR) *)
     (*^(case oc of CFree => "" | CBound => "$")*)
   )
@@ -1111,10 +1124,19 @@ fun FmVarOc_toString (bound:BOUND) (w: Variable) =
 | CEncFau (* CEncFau in CTheory *)
 *)
 
-val Term_upp_ref =
-  ref (fn  (bound:BOUND) => fn (t:Term) => "[CMetaTyp case is not yet defined]");
+fun String_Quote     (s:string) : string =     sLQuote ^ s ^ sRQuote;
+fun String_Antiquote (s:string) : string = sLAntiquote ^ s ^ sRAntiquote;
 
-fun Typ_pp (bound:BOUND) (ty:Typ) : string =
+fun Shift_upp (pp:'a->string) (sh:'a Shift) : string = 
+  case sh of
+    Quote     a =>  String_Quote     (pp a)
+  | Antiquote a =>  String_Antiquote (pp a)
+;
+
+val Term_upp_ref =
+  ref (fn  (bound:BOUND) => fn (cnt:int) => fn (t:Term) => "[CMetaTyp case is not yet defined]");
+
+fun Typ_pp (bound:BOUND) (cnt:int) (ty:Typ) : string =
   case ty of
     TFm  => "Fm"
   | TTerm => "Term"
@@ -1132,9 +1154,9 @@ fun Typ_pp (bound:BOUND) (ty:Typ) : string =
 (* todo | CVal2Typ => *)
 ;
 
-fun Typ_upp (bound:BOUND) (ty:Typ) : string =
+fun Typ_upp (bound:BOUND) (cnt:int) (ty:Typ) : string =
   String_toColoredString (
-    Typ_pp bound ty
+    Typ_pp bound (cnt:int) ty
   ) TYP_COLOR
 ;
  
@@ -1179,7 +1201,7 @@ flag_print_code_decode := true;
 
 (*fun value_to_string (v:Val) Later!*)
 fun make_err bound s v =
-  ("The argument has type " ^ (Typ_upp bound (typeof v)) ^ ", while it is expected to be " ^ s)
+  ("The argument has type " ^ (Typ_upp bound 0 (typeof v)) ^ ", while it is expected to be " ^ s)
 ;
 
 (* USE METAPROGRAMMING HERE! *)
@@ -1302,7 +1324,7 @@ fun StmtToCTruth (CStmt (th', g', f')) : Fm =
 fun makestr (bound:BOUND) (v:Val) : string =
   let 
     val ty = (typeof v) (*get_Theory*)
-    val sty = Typ_upp bound ty
+    val sty = Typ_upp bound 0 ty
   in
     (sty ^ "To" ^ sty ^ "Code")
   end
@@ -1325,26 +1347,26 @@ fun optend (s:string) : string =
 val specify_term : (Typ, Mono.Unspecified) Variable -> (Typ, Mono.Term) Variable 
  = Mono.specify_hlp TTerm;
 *)
-fun Val_upp (bound:BOUND) (va:Val) : string = (
+fun Val_upp (bound:BOUND) (cnt:int) (va:Val) : string = (
   (optbegin (makestr bound va)) ^ 
   (
   case va of
-    VFm f   => (  Fm_upp bound f )
-  | VTerm t => (Term_upp bound t )
-  | VCtx c  => ( Ctx_upp bound c )
-  | VTheory th => ( Theory_upp bound th )
+    VFm f   => (  Fm_upp bound (cnt:int) f )
+  | VTerm t => (Term_upp bound (cnt:int) t )
+  | VCtx c  => ( Ctx_upp bound (cnt:int) c )
+  | VTheory th => ( Theory_upp bound (cnt:int) th )
   | VPrf   p => "(todo Prf_upp)"(* Prf_upp bound p *)
-  | VRestr r => ( Restr_upp bound r )
-  | VStmt  s => ( Stmt_upp bound s )
+  | VRestr r => ( Restr_upp bound (cnt:int) r )
+  | VStmt  s => ( Stmt_upp bound (cnt:int) s )
 (* ------- *)
-  | VVal v  => ( Val_upp bound v )
-  | VTyp ty => ( Typ_upp bound ty )
+  | VVal v  => ( Val_upp bound (cnt:int) v )
+  | VTyp ty => ( Typ_upp bound (cnt:int) ty )
   (* del| VClass v  => (Term_upp bound v ) *)
-  | VDec (t,ty) => ((String_toColoredString ("Dec"^(Typ_pp bound ty)) (ref ICyan))^"("^(Term_upp bound t)^")"
+  | VDec (t,ty) => ((String_toColoredString ("Dec"^(Typ_pp bound (cnt:int) ty)) (ref ICyan))^"("^(Term_upp bound (cnt:int) t)^")"
   )) 
   ^ (optend "")
 )
-and Theory_upp (bound:BOUND) (th:Theory) : string = (
+and Theory_upp (bound:BOUND) (cnt:int) (th:Theory) : string = (
   case th of
     Fau => sFau
   | Tau => sTau
@@ -1361,12 +1383,12 @@ fun decode (c : 'a Code) : 'a =
 ;
 *)
 
-and display_bvar (v:Variable) (ty:Typ) : string =
+and display_bvar (cnt:int) (v:Variable) (ty:Typ) : string =
 (
 "("^
 ( case ty of
-    TFm  => Fm_upp [(v,TFm)] (CFmVar v)
-  | TTerm => Term_upp [(v,TClass)] (CV v)
+    TFm  => Fm_upp [(v,TFm)] (cnt:int) (CFmVar v)
+  | TTerm => Term_upp [(v,TClass)] (cnt:int) (CV v)
   (* todo: | TCtx =>
   | TTheory =>
   | TPrf   =>
@@ -1376,16 +1398,16 @@ and display_bvar (v:Variable) (ty:Typ) : string =
   | TTyp => *)
   | _ => (case v of namelvl (na,_) => na)
 ) ^ ":" ^ (
-  (Typ_upp [] ty)
+  (Typ_upp [] (cnt:int) ty)
 )
 ^")"
 )
 
 (*Term_upp [(v,ty)] (CV v) *)
 (*fun *)
-and Term_upp (bound:BOUND) (x:Term) : string =
+and Term_upp (bound:BOUND) (cnt:int) (x:Term) : string =
   case x of
-    CV v => SetVarOc_toString bound v
+    CV v => SetVarOc_toString bound (cnt:int) v
   | Cc   => ("c") (* letter of default color(white) means constant *)
 (*
   | CEps (v,f) => paren(sEps^(Term_upp (CVO (v,CBound)))^":"^(Fm_upp f))
@@ -1394,11 +1416,11 @@ and Term_upp (bound:BOUND) (x:Term) : string =
 *)
   (* Control of the levels ? *)
   (*| CClass (CBind (v,f)) => "{"^(Term_upp [(v,TClass)] (CV v))^"|"^(Fm_upp ((v,TClass)::bound) f)^"}"*)
-  | CClass (CBind (v,f)) => "{"^(display_bvar v TTerm)^"|"^(Fm_upp ((v,TTerm)::bound) f)^"}"
+  | CClass (CBind (v,f)) => "{"^(display_bvar (cnt:int) v TTerm)^"|"^(Fm_upp ((v,TTerm)::bound) (cnt:int) f)^"}"
   | CEmptySet    => sEmptySet
   | CSets        => "Sets"
-  | CPower t     => sPow^"("^(Term_upp bound t)^")"
-  | CImage (t1,t2) => (Term_upp bound t1)^"["^(Term_upp bound t2)^"]"
+  | CPower t     => sPow^"("^(Term_upp bound (cnt:int) t)^")"
+  | CImage (t1,t2) => (Term_upp bound (cnt:int) t1)^"["^(Term_upp bound (cnt:int) t2)^"]"
 (*
   | CFm => "FmCode"
   | CTheory => "TheoryCode"
@@ -1411,25 +1433,26 @@ and Term_upp (bound:BOUND) (x:Term) : string =
   | CEncFau => "FauCode"
   | CEncTau => "TauCode"
 *)  
-  | CEnc va => (String_toColoredString ("Enc"^(Typ_pp bound (typeof va))) (ref ICyan))
+  | CEnc va => (String_toColoredString ("Enc"^(Typ_pp bound (cnt:int) (typeof va))) (ref ICyan))
   | CEmb ty => (String_toColoredString ("Emb") (ref Cyan)) ^ "(" ^
   (*String_toColoredString (
     (Typ_pp bound ty)
     (ref Green)
   )*)
-  (Typ_upp bound ty)
+  (Typ_upp bound (cnt:int) ty)
   ^")"
   (*^(Typ_upp bound (typeof va))*)
   (*^"("^(Val_upp bound (TVal ty))^")"*)
-  | CVal2Term va  => "Val2Term("^(Val_upp bound va)^")"
+  | CVal2Term va  => "Val2Term("^(Val_upp bound (cnt:int) va)^")"
+  | CShiftTerm ts => Shift_upp (Term_upp bound (cnt:int)) ts 
 and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
- Restr_upp (bound:BOUND) (x:Restr) : string =
+ Restr_upp (bound:BOUND) (cnt:int) (x:Restr) : string =
   case x of
     (*CNotIn v => "#"^(SetVar_toString v)
   |*) CSubst (v',(*t*)va) =>
   let val v = v' in
-  let val ts = (Val_upp bound va) in
-  let val vs = (Term_upp bound (CV v)) in  
+  let val ts = (Val_upp bound (cnt:int) va) in
+  let val vs = (Term_upp bound (cnt:int) (CV v)) in  
   (* (* UNDER CONSTRUCTION *)
   if opt_lift Variable_eq (Term_to_Variable (Val_to_Term va)) (SOME v) then ts else 
   *) ts^"/"^vs(*^(lvl times of "'")*)
@@ -1437,11 +1460,11 @@ and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
   end
   end
 and
- Fm_upp_hlp (bound:BOUND) (x:Fm) (flag:bool) : string =
+ Fm_upp_hlp (bound:BOUND) (cnt:int) (x:Fm) (flag:bool) : string =
   let
-    val Term_uppb = Term_upp bound;
-    val Restr_uppb = Restr_upp bound;
-    val Fm_uppb_hlp = Fm_upp_hlp bound;
+    val Term_uppb = Term_upp bound (cnt:int);
+    val Restr_uppb = Restr_upp bound (cnt:int);
+    val Fm_uppb_hlp = Fm_upp_hlp bound (cnt:int);
   in
   case x of
     CBot => sBot
@@ -1449,7 +1472,7 @@ and
   | CFmVar v => FmVarOc_toString bound v
   | CTruth s => (*(eTh, eG, eF)*)
       (parenf (
-        Stmt_upp bound s (*(CTruthToStmt bound (eTh, eG, eF))*)
+        Stmt_upp bound (cnt:int) s (*(CTruthToStmt bound (eTh, eG, eF))*)
       ) flag)
 
   (*
@@ -1471,8 +1494,8 @@ and
   | COr (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sOr^(Fm_uppb_hlp f2 true)) flag
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
  (* (Term_upp [(v,ty)] (CV v)) *)
- | CFora (ty, (CBind (v, f))) => parenf (sFora^""^(display_bvar v ty)^","^(Fm_upp_hlp ((v,ty)::bound) f true)) flag
- | CExis (ty, (CBind (v, f))) => parenf (sExis^""^(display_bvar v ty)^","^(Fm_upp_hlp ((v,ty)::bound) f true)) flag
+ | CFora (ty, (CBind (v, f))) => parenf (sFora^""^(display_bvar (cnt:int) v ty)^","^(Fm_upp_hlp ((v,ty)::bound) (cnt:int) f true)) flag
+ | CExis (ty, (CBind (v, f))) => parenf (sExis^""^(display_bvar (cnt:int) v ty)^","^(Fm_upp_hlp ((v,ty)::bound) (cnt:int) f true)) flag
   | CEq (t1,t2) => (Term_uppb t1)^"="^(Term_uppb t2)
 (*
   | CExists t => paren(Term_uppb t)^sExists
@@ -1486,27 +1509,28 @@ and
   | CCF n => n
 
   | CClosure f => "Closure("^(Fm_uppb_hlp f true)^")"
-  | CVal2Fm va  => (*"Val2Fm("^*)(Val_upp bound va)(*^")"*) (* no need to print a technical thing *)
+  | CVal2Fm va  => (*"Val2Fm("^*)(Val_upp bound (cnt:int) va)(*^")"*) (* no need to print a technical thing *)
+  | CShiftFm fs => Shift_upp (Fm_upp bound (cnt:int)) fs 
   end
 and
- Fm_upp (bound:BOUND) (x:Fm) = Fm_upp_hlp bound (x:Fm) true(*false*)
+ Fm_upp (bound:BOUND) (cnt:int) (x:Fm) = Fm_upp_hlp bound  (cnt:int) (x:Fm) true(*false*)
 and
- Ctx_upp (bound:BOUND) (Gamma : Ctx) = 
+ Ctx_upp (bound:BOUND) (cnt:int) (Gamma : Ctx) = 
    case Gamma of (CCtx l) =>
-     ("["^ (String.concatWith ";" (List.map (Fm_upp bound) l) )^"]")
+     ("["^ (String.concatWith ";" (List.map (Fm_upp bound (cnt:int)) l) )^"]")
 and
- Stmt_upp (bound:BOUND) (A:Stmt) : string = (
+ Stmt_upp (bound:BOUND) (cnt:int) (A:Stmt) : string = (
   case A of
    (CStmt (th, c, f)) => 
-(Theory_upp bound th) ^ (
+(Theory_upp bound (cnt:int) th) ^ (
    (if (Ctx_isEmpty c) then "" else
      let 
-      val s = (Ctx_upp bound c)
+      val s = (Ctx_upp bound (cnt:int) c)
      in
        ("," ^ s)
      end
    )
-    ) ^ sDerives ^ (Fm_upp bound f)
+    ) ^ sDerives ^ (Fm_upp bound (cnt:int) f)
  )
 ;
 (** old
@@ -1521,8 +1545,8 @@ val _ = (Term_upp_ref := Term_upp);
 
 (** standard pretty printer **)
 
-val Term_pp = ref (Term_upp []);
-val   Fm_pp = ref (Fm_upp []);
+val Term_pp = ref (Term_upp [] 0);
+val   Fm_pp = ref (Fm_upp [] 0);
 
 val Stmt_pp = ref Stmt_upp;
 
@@ -1551,7 +1575,7 @@ fun Term_show (f:Term) = print_endl (!Term_pp f);
 (* show formula *)
 fun Fm_show (f:Fm) = print_endl (!Fm_pp f);
 (* show statement *)
-fun Stmt_show (st:Stmt) = print_endl (!Stmt_pp [] st);
+fun Stmt_show (st:Stmt) = print_endl (!Stmt_pp [] 0 st);
 val Goal_show = Stmt_show;
 
 (** Definitions with tags for common functions **)
@@ -1605,6 +1629,129 @@ val disj_list : bool list -> bool =
  foldr (fn (x,y) => x orelse y) false
 ;
 
+(*********************************)
+(******** compaq function ********)
+(*********************************)
+
+(** DELAY
+
+fun Bound_compaq
+  (A_compaq : ''a -> ''a)  
+  (B:(''a Bound))
+  : (''a Bound)
+= (
+  case B of
+    CBind (v,f) => (
+        CBind (v,(A_compaq f))
+    )
+  )
+;
+
+fun Variable_compaq ((namelvl (na,lvl)) : Variable) : Variable =
+  namelvl (na,su lvl);
+
+(*fun meta ((q1,q2,q3) : Variable * Typ * nat) = (q1,q2,su q3);*)
+
+fun TVar_compaq ((q1,q2) : Variable * Typ) : TVar = 
+  (Variable_compaq q1, Typ_compaq q2)
+(** Sic! Types don't have variables yet. It is necessary to increase metalevel of a type too, and it makes sense. **)
+and
+ Stmt_compaq (s:Stmt) : Stmt =
+  case s of
+    CStmt (th, c, f) => CStmt
+    (
+      (Theory_compaq th),
+      (Ctx_compaq c),
+      (Fm_compaq f)
+    )
+and
+    Val_compaq (va:Val) : Val =
+  case va of
+    VFm f   => VFm (Fm_compaq f)
+  | VTerm t => VTerm (Term_compaq t)
+  | VCtx c  => VCtx (Ctx_compaq c)
+  | VTheory th => VTheory (Theory_compaq th)
+  | VPrf   p => (raise (ERROR "(todo Prf_compaq)"))
+  | VRestr r => VRestr (Restr_compaq r)
+  | VStmt  s => VStmt (Stmt_compaq s)
+(* ------- *)
+  | VVal v  => VVal (Val_compaq v)
+  | VTyp ty => VTyp (Typ_compaq ty)
+(* ======= *)
+  (** ANTIQUOTATION: Meta **)
+  | VDec (t,ty) => VDec ((Term_compaq t),ty) (*sic! double-check the type *)
+and Typ_compaq (ty:Typ) : Typ =
+  case ty of
+    TFm  => TFm
+  | TTerm => TTerm
+  | TCtx => TCtx
+  | TTheory => TTheory
+  | TPrf   => TPrf
+  | TRestr => TRestr
+  | TStmt  => TStmt
+(* ------- *)
+  | TVal => TVal
+  | TTyp => TTyp
+and Theory_compaq (th:Theory) : Theory =
+  case th of
+    Tau => Tau
+  | Fau => Fau
+  | Qau => Qau
+and Term_compaq (t:Term) : Term =
+  case t of
+    CV v =>
+    ( (*тип известен, неизменен, а левел - нет инфы*)
+  case v of
+    namelvl (vna, vlvl) => CV (namelvl (vna, su vlvl))
+  | Cc => Cc
+(*  | CEps (v, f) => if Variable_eq x v then false else (Fm_isFree bovar x f) *)
+  | CClass B => CClass (Bound_compaq Fm_compaq B)
+  | CLam t   => CLam (Bound_compaq Term_compaq t)  (* avoid *)
+    
+  | CEmptySet => CEmptySet
+  | CPower t => CPower (Term_compaq t)
+  | CImage (t1,t2) => (CImage ((Term_compaq t1),(Term_compaq t1)))
+  | CSets => CSets
+  | CEnc va => CEnc (Val_compaq va)
+  | CEmb ty => CEmb (Typ_compaq ty)
+  | CVal2Term va  => CVal2Term (Val_compaq va)   
+  | CShiftTerm ts => Shift_compaq ts Term_compaq
+and Fm_compaq (A:Fm): Fm =
+  case A of
+    CBot => CBot
+  | CTop => CTop
+  | CNeg f => CNeg (Fm_compaq f)
+  | CImpl (f1, f2) => CImpl((Fm_compaq f1),(Fm_compaq f2))
+  | CIff  (f1, f2) => CIff ((Fm_compaq f1),(Fm_compaq f2))
+  | CAnd  (f1, f2) => CAnd ((Fm_compaq f1),(Fm_compaq f2))
+  | COr   (f1, f2) => COr ((Fm_compaq f1),(Fm_compaq f2))
+  | CFora (ty,B) => CFora (ty,Bound_compaq Fm_compaq B)
+  | CExis (ty,B) => CExis (ty,Bound_compaq Fm_compaq B)
+  | CEq (t1,t2) => CEq ((Term_compaq t1),(Term_compaq t2))
+  | CTruth s => CTruth (Stmt_compaq s)
+  | CIn (t1,t2) => CIn ((Term_compaq t1),(Term_compaq t2))
+  | CSet t => CSet (Term_compaq t)
+  | CFunc t => CFunc (Term_compaq t)
+  | CSub (t1,t2) => CSub ((Term_compaq t1),(Term_compaq t2))
+
+  | CCF n => CCF n (*DEL*)  
+  | CClosure f => CClosure f
+  | CVal2Fm va  => CVal2Fm (Val_compaq va) (** DOUBLE CHECK THAT **)
+  
+  | CShiftFm ts => Shift_compaq ts Fm_compaq
+and
+ Ctx_compaq (Gamma:Ctx) : Ctx =
+   case Gamma of
+     CCtx l =>
+       (CCtx (List.map (Fm_compaq) l) )
+and
+  Restr_compaq (r : Restr) : Restr = 
+  case r of
+    CSubst (v,uval) => CSubst (Variable_compaq v, Val_compaq uval) 
+;
+fun compaq (q) = Fm_compaq q;
+*)
+fun compaq (q) = q;
 
 (*********************************)
 (******** meta function ********)
@@ -1621,6 +1768,18 @@ fun Bound_meta
     )
   )
 ;
+
+fun Shift_meta
+  (A_meta : ''a -> ''a)  
+  (S:(''a Shift))
+  : (''a Shift)
+= (
+  case S of
+    Quote     a =>     Quote (A_meta a) (** no optimisation here! it must be predictable **)
+  | Antiquote a => Antiquote (A_meta a) 
+  )
+;
+
 
 fun Variable_meta ((namelvl (na,lvl)) : Variable) : Variable =
   namelvl (na,su lvl);
@@ -1697,7 +1856,7 @@ and Term_meta (t:Term) : Term =
     *)
     )
   | Cc => Cc
-(*  | CEps (v, f) => if Variable_eq x v then false else (Fm_isFree bovar x f) *)
+(*  | CEps (v, f) => if Variable_eq x v then false else (Fm_meta bovar x f) *)
   | CClass B => CClass (Bound_meta Fm_meta B)
   | CLam t   => CLam (Bound_meta Term_meta t)  (* avoid *)
     
@@ -1707,7 +1866,8 @@ and Term_meta (t:Term) : Term =
   | CSets => CSets
   | CEnc va => CEnc (Val_meta va)
   | CEmb ty => CEmb (Typ_meta ty)
-  | CVal2Term va  => CVal2Term (Val_meta va)   
+  | CVal2Term va  => CVal2Term (Val_meta va)
+  | CShiftTerm ts => CShiftTerm (Shift_meta Term_meta ts)
 and Fm_meta (A:Fm): Fm =
   case A of
     CBot => CBot
@@ -1729,6 +1889,7 @@ and Fm_meta (A:Fm): Fm =
   | CCF n => CCF n (*DEL*)  
   | CClosure f => CClosure f
   | CVal2Fm va  => CVal2Fm (Val_meta va) (** DOUBLE CHECK THAT **)
+  | CShiftFm ts => CShiftFm (Shift_meta Fm_meta ts)
 and
  Ctx_meta (Gamma:Ctx) : Ctx =
    case Gamma of
@@ -1766,6 +1927,19 @@ fun Bound_isFree (et:Typ)(*expected type*)
     )
 ))
 ;
+
+fun Shift_isFree
+  (A_isFree : BOUND -> (Variable * Typ) -> nat -> ''a -> bool)  
+  (bovar : BOUND) 
+  (x:Variable * Typ)
+  (deccnt:nat)
+  (S:(''a Shift))
+  : bool =
+    case S of
+    Quote     a => A_isFree (map TVar_meta bovar) (TVar_meta x) (   deccnt) (a)
+  | Antiquote a => A_isFree (              bovar) (          x) (su deccnt) (a)
+;
+
 
 (*(bovar : (Variable * Typ) list)*)
 
@@ -1883,6 +2057,7 @@ and Term_isFree (bovar : BOUND)  (x:Variable * Typ) (deccnt:nat) (t:Term) : bool
   | CEnc va => Val_isFree (map TVar_meta bovar) (TVar_meta x) deccnt va
   | CEmb ty => Typ_isFree (map TVar_meta bovar) (TVar_meta x) deccnt ty (*doble check*)
   | CVal2Term va  => Val_isFree bovar x deccnt va
+  | CShiftTerm fs => Shift_isFree Term_isFree bovar x deccnt fs
   (* All bound variables become once more "meta". 
      The variable being checked also becomes once more meta.
   *)
@@ -1952,6 +2127,7 @@ and Fm_isFree (bovar:BOUND)(x:Variable * Typ)(deccnt:nat)(A:Fm): bool =
   closure works only on the level, so it must be either fixed or deleted!
   **)
   | CVal2Fm va  => Val_isFree bovar x deccnt va
+  | CShiftFm fs => Shift_isFree Fm_isFree bovar x deccnt fs
 and
  Ctx_isFree (bovar:BOUND) (x : Variable * Typ) (deccnt:nat) (Gamma:Ctx) : bool =
    case Gamma of
@@ -2067,10 +2243,26 @@ A_simsubst a function of substitution of for a type 'a.
 Argument acc stores previously bound variables.
 
 **)
+
+fun Shift_simsubst
+  (A_simsubst : (TYPEDVARLIST) -> (Restr list) -> nat -> ''a -> ''a option)
+  (acc : TYPEDVARLIST) (rl:Restr list) (deccnt:nat)
+  (S:(''a Shift))
+  : (''a Shift) option
+= (
+  case S of
+    Quote     a =>
+Option.map     Quote (A_simsubst (map TVar_meta acc) (map Restr_meta rl) (   deccnt) a)
+  | Antiquote a =>
+Option.map Antiquote (A_simsubst (              acc) (               rl) (su deccnt) a) 
+  )
+;
+
 fun
 Bound_simsubst (et:Typ)
 (A_simsubst : (TYPEDVARLIST) -> (Restr list) -> nat -> 'a -> 'a option)
-(acc : TYPEDVARLIST) (rl:Restr list) (deccnt:nat) (B:'a Bound): ('a Bound) option =
+(acc : TYPEDVARLIST) (rl:Restr list) (deccnt:nat)
+(B:'a Bound): ('a Bound) option =
   case B of
     CBind (vvm, ff) =>
   let val mtvv = (vvm,et) in
@@ -2226,7 +2418,8 @@ and Restr_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (deccnt:nat) (r:Restr) :
   (*Option_map2 Image ((Term_simsubst acc rl t1),(Term_simsubst acc rl (deccnt:nat) t2))*)
   | CEnc va =>  Option.map CEnc (Val_simsubst (map TVar_meta acc) (map Restr_meta rl) (deccnt:nat) va)
   | CEmb ty =>  Option.map CEmb (Typ_simsubst (map TVar_meta acc) (map Restr_meta rl) (deccnt:nat) ty)
-  | CVal2Term va  => Option.map CVal2Term (Val_simsubst acc rl deccnt va)  
+  | CVal2Term  va  => Option.map CVal2Term  (Val_simsubst   acc rl deccnt va)  
+  | CShiftTerm ts  => Option.map CShiftTerm (Shift_simsubst Term_simsubst  acc rl deccnt ts)  
 and
   Fm_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (deccnt:nat) (A:Fm) : Fm option =
   case A of
@@ -2262,7 +2455,9 @@ and
   | CCF n => SOME (CCF n)
   
   | CClosure f => SOME (CClosure f)
-  | CVal2Fm va  => Option.map CVal2Fm (Val_simsubst acc rl deccnt va)
+  | CVal2Fm  va  => Option.map  CVal2Fm (Val_simsubst   acc rl deccnt va)
+  | CShiftFm fs  => Option.map CShiftFm (Shift_simsubst Fm_simsubst  acc rl deccnt fs)
+(*  | CShiftTerm ts  => Option.map CShiftTerm (Term_simsubst  acc rl deccnt ts)  *)
 and
 (* old 
  "Fm_simsubst (rl:Restr list) (A:Fm) : Fm option =
@@ -3618,7 +3813,7 @@ open Thm;
 
 (* some additional pretty printing, because it was not possible to define beforehand *)
 fun Thm_upp (A:Thm) : string =
-  Stmt_upp [] (Thm.stmt A)
+  Stmt_upp [] 0 (Thm.stmt A)
 ;
 val  Thm_pp = ref  Thm_upp;
 (* show theorem *)
@@ -5411,6 +5606,8 @@ fun CMetaTerm (t:Term) : Term = CVal2Term (VDec (t,TTerm)); (* == (DecTerm t)*)
 val CDecFm   = CMetaFm;
 val CDecTerm = CMetaTerm;
 
+
+
 fun main_DEMO() = (
   use_color(); (**)
   (*
@@ -5506,7 +5703,7 @@ fun main_DEMO() = (
   let
   (*val stm1 = Stmt Tau ectx (CMetaFm (CMetaTerm tphi));*)
   val stm1 = Stmt Tau ectx fphi;
-  val _ = Stmt_upp [] stm1;
+  val _ = Stmt_upp [] 0 stm1;
   (*  val _ = print_endl ("03");*)
   val f001 = Truth stm1;
   (*    val _ = print_endl ("04");*)
@@ -5527,9 +5724,9 @@ fun main_DEMO() = (
     f006
   end);
   (*val f007 = Fora (vphicode,TClass) (Impl (In tphi CFm ) f006);*)
-  val _ = print_endl ("Let "^(Theory_upp [] Qau)^" be Robinson's arithmethic.");
-  val _ = print_endl ("Let "^(Theory_upp [] Tau)^" be a recusively axiomatizable theory of classes.");
-  val _ = print_endl ("Let "^(Theory_upp [] Fau)^" be an extension(not recursively axiomatizable) of "^(Theory_upp [] Tau)^" in the extension\n\
+  val _ = print_endl ("Let "^(Theory_upp [] 0 Qau)^" be Robinson's arithmethic.");
+  val _ = print_endl ("Let "^(Theory_upp [] 0 Tau)^" be a recusively axiomatizable theory of classes.");
+  val _ = print_endl ("Let "^(Theory_upp [] 0 Fau)^" be an extension(not recursively axiomatizable) of "^(Theory_upp [] 0 Tau)^" in the extension\n\
 \ of the language that has all Henkin constants which is complete,\n\
 \ and admits the reflexion axiom.");
   val _ = print_endl ("The introducing of the types allows to hide both "^sGoedel^"'s encoding and decoding,\n and to keep all variables on the same metalevel.");
@@ -5550,8 +5747,12 @@ fun main_DEMO() = (
   val _ = print_endl ("");
   val _ = print_endl (sGoedel^"'s second incompleteness theorem:");        
   val _ = Fm_show f006;
-
-
+  val _ = print_endl ("");
+  val _ = print_endl ("Functional symbols: (DecFm : Term -> Fm), (EncFm : Fm -> Term)");
+  val f  = (QuoteFm (In (AntiquoteTerm ta) tb));
+  val f2 =  (In ta (QuoteTerm tb));  
+  val _ = print_endl ("Computation of antiquotations: "^
+                            (!Fm_pp f)^"  "^ sRSquiggle ^"  "^(!Fm_pp (f2)));
   (*
   val q = Fora vf (Truth (Impl (In tf CFm )(CMetaFm tA));
   val q = Fora vf (Impl (In tf CFm ) (CMetaFm A));
