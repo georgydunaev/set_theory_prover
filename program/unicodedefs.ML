@@ -80,9 +80,9 @@ val sFau = "\240\157\155\181"
 
 val TheoryColor = IPurple;
 
-val sFau = TheoryColor^"\240\157\152\141"^sEnQuad^Color_Off;
-val sQau = TheoryColor^"\240\157\152\152"^sEnQuad^Color_Off;
-val sTau = TheoryColor^"\240\157\152\155"^sEnQuad^Color_Off;
+val sFau = TheoryColor^"\240\157\152\141"^Color_Off; (*^sEnQuad*)
+val sQau = TheoryColor^"\240\157\152\152"^Color_Off;
+val sTau = TheoryColor^"\240\157\152\155"^Color_Off;
 
 (*fun parenf s flag = if flag then paren s else s*)
 val sImpl = "\226\134\146 " (*→*)

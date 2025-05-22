@@ -149,10 +149,21 @@ Some necessary propositional symbols of class theory, which are built--in for th
   | CClosure of Fm (* no need!  "F|-\phi" , todo: remove*)
   | CVal2Fm  of Val (** this is here because VDec is one of constructors of Val **)
   (** If I get rid of Val, then i will need to Add DecFm here, DecTerm in Term, etc
-  But also I will get rid of CVal2Fm. Why Val may be useful? Since Enc and Dec are declared, but not computed anyway, I will have to try call a procedure which attempts a "normalisation"  whenever it is needed and hope that it will do the job. Since the task is futile, it can stay, because it creates a setting for developing a better type theory. (with functions, etc)
-  \phi with dot is just a notatio for Atiquote (FmVar \phi).
-  Antiquote is better than metalevel, becaues it allows to include bigger structures than just variable.
-  **)
+  But also I will get rid of CVal2Fm. Why Val may be useful? Since Enc and Dec are declared, 
+but not computed anyway, I will have to try call a procedure which attempts a "normalisation"
+whenever it is needed and hope that it will do the job. Since the task is futile, it can stay,
+because it creates a setting for developing a better type theory. (with functions, etc)
+  \phi with dot is just a notatio for Antiquote (FmVar \phi).
+Antiquote is more useful than just variables metalevel, becaues it allows to include
+bigger structures, than just variables.
+It it suseful for example, in the context of the Diagonal Lemma:
+$\ulcorner \varphi \urcorner$ is by definition $\overline{\alpha(\varphi)}$
+In standard mathematical notation "Quote" on the right side of the \vdash symbol ("|-")
+( https://en.wikipedia.org/wiki/Diagonal_lemma )
+ is not written. It is absolutely necessary for Quote to be present there: it is just invisible.
+The proof assistant notation is slightly different writes Quote if it is necessary.
+(low-priority todo: change it to the traditional one)
+**)
   (** Quotation and antiquotation: **)  
   | CShiftFm of Fm Shift (** this is for expressive meta **)
 (** DEL
@@ -181,7 +192,9 @@ It normally either encodes a formula, or a variable. **)
 (** todo: return Typ = here **)
 (** Types:
 
-They are useful for resticting the quantifiers, to avoid ill-formed/ill-typed/senseless statements, which moreover might otherwise depend on the chosen encoding of syntactic entities(which is very counterproductive).
+They are useful for resticting the quantifiers, to avoid ill-formed/ill-typed/senseless
+statements, which moreover might otherwise depend on the chosen encoding of syntactic
+entities(which is very counterproductive).
  **)
 and Typ = (* Avoid subtyping! *)
   (* Syntactic types: (i.e. they consist of syntactic objects) 
@@ -1523,7 +1536,7 @@ and
   case A of
    (CStmt (th, c, f)) => 
 (Theory_upp bound (cnt:int) th) ^ (
-   (if (Ctx_isEmpty c) then "" else
+   (if (Ctx_isEmpty c) then sEnQuad else  (*""*)
      let 
       val s = (Ctx_upp bound (cnt:int) c)
      in
@@ -4511,7 +4524,7 @@ fun shen_test () : unit = (
   val _ = show_proof shen_test_thm0;
   val _ = print "!!! middle2\n";
   ***)
-  val _ = print_endl "A simple theorem is being proven using tactics:\n";
+  val _ = print_endl (sectioncolor^"A simple theorem is being proven using tactics"^Color_Off^":");
   val shen_test_thm = (prove shen_tac shen_goal);
   val _ = print_endl "Displaying the proof of the theorem:";
   val _ = print "Proof.\n";
@@ -5632,7 +5645,7 @@ fun main_DEMO() = (
     val _ = Thm_show (thm3);
   *)
   (* idea: use VTerm(*VClass*) instead of VTerm at least here*)
-  val _ = print_endl "Some elementary theorems:";  
+  val _ = print_endl (sectioncolor^"Some elementary theorems"^Color_Off^":");  
   val th5 = ExisR (In tB tx) (VTerm(*VClass*) tx) vx (Ident Fau (In tB tx));
   val _ = print "th5 : ";
   val _ = Thm_show th5;
@@ -5646,17 +5659,17 @@ fun main_DEMO() = (
 
   val inference = (def_to_intro th2);
   val arg = th5;
-  val _ = print_endl "\nAn inference rule:";
-  val _ = print_endl "\n(((((((((";
+  val _ = print_endl (sectioncolor^"An inference rule"^Color_Off^":");
+  val _ = print_endl "(((((((((";
   val _ = print "th5 : ";
   val _ = Thm_show arg;
   val _ = print_endl "------------------------------------------  (def_to_intro th2)";
   val res = (inference arg);
   val _ = print "res : ";
   val _ = Thm_show res;
-  val _ = print_endl ")))))))))\n";
+  val _ = print_endl ")))))))))";
 
-  val _ = print_endl "\n An application of a deduction rule:";
+  val _ = print_endl (sectioncolor^"An application of a deduction rule"^Color_Off^":");
   val res2 = ImplR res;
   val _ = print "res2 : ";
   val _ = Thm_show res2;
@@ -5665,7 +5678,7 @@ fun main_DEMO() = (
   val res2 = Credo res2;
   
     (** GOOD: **)
-    val _ = print_endl "\n Using: shen_test ();";
+    val _ = print_endl "Using: shen_test ();";
     val _ = shen_test ();
     (**)
   (**
@@ -5677,9 +5690,9 @@ fun main_DEMO() = (
   val res2 = Omnis res2;
   val res2 = Credo res2;
 
-  val _ = print_endl ("");
-  val _ = print_endl "Incompleteness-related statements:";
-  val _ = print_endl ("");
+  (*val _ = print_endl ("");*)
+  val _ = print_endl (sectioncolor^"Incompleteness-related statements"^Color_Off^":"); (*UBlue*)
+  (*val _ = print_endl ("");*)
 (*
   val CEncFm = CEnc o VFm;  
   val CEncCtx = CEnc o VCtx;
@@ -5724,18 +5737,20 @@ fun main_DEMO() = (
     f006
   end);
   (*val f007 = Fora (vphicode,TClass) (Impl (In tphi CFm ) f006);*)
-  val _ = print_endl ("Let "^(Theory_upp [] 0 Qau)^" be Robinson's arithmethic.");
+  val _ = print_endl ("Let "^(Theory_upp [] 0 Qau)^" be Robinson's arithmetic.");
   val _ = print_endl ("Let "^(Theory_upp [] 0 Tau)^" be a recusively axiomatizable theory of classes.");
-  val _ = print_endl ("Let "^(Theory_upp [] 0 Fau)^" be an extension(not recursively axiomatizable) of "^(Theory_upp [] 0 Tau)^" in the extension\n\
-\ of the language that has all Henkin constants which is complete,\n\
+  val _ = print_endl ("Let "^(Theory_upp [] 0 Fau)^" be an extension(not recursively axiomatizable) of "^(Theory_upp [] 0 Tau)^" (in the extension\n\
+\ of the language that has all Henkin constants), which is complete,\n\
 \ and admits the reflexion axiom.");
   val _ = print_endl ("The introducing of the types allows to hide both "^sGoedel^"'s encoding and decoding,\n and to keep all variables on the same metalevel.");
   (*"The types are even more simple than \"simple\" types of STLC: they don't even have functions. "*)
-  val _ = print_endl (sLoeb ^ "'s theorem (partially unfolded version, for demonstration purposes):");
+  val _ = print_endl (subsectioncolor^sLoeb ^ "'s theorem"^Color_Off^":");
+  val _ = print_endl ("1) partially unfolded version, for demonstration purposes");
   val f007 = Fora (vphicode,TClass) (Impl (In tphi CFm ) (Loeb fphicode));  
   val _ = Fm_show f007;
-  val _ = print_endl ("");
-  val _ = print_endl (sLoeb ^ "'s theorem (in the most laconic higher-order notation):");
+  (*val _ = print_endl ("");*)
+  (*val _ = print_endl (subsectioncolor^sLoeb ^ "'s theorem"^Color_Off^" (in the most laconic higher-order notation):"^Color_Off);*)
+  val _ = print_endl ("2) in the most laconic higher-order notation");
   val f007 = Fora (vphi,TFm) (Loeb fphi);  
   val _ = Fm_show f007;
   val f001 = Truth (CStmt (Tau, ectx, Bot));
@@ -5744,14 +5759,14 @@ fun main_DEMO() = (
   val f004 = Truth (Stmt Tau ectx Bot );
   val f005 = Impl (Neg f004) (Neg f003);
   val f006 = Truth (Stmt Qau ectx f005);  
-  val _ = print_endl ("");
-  val _ = print_endl (sGoedel^"'s second incompleteness theorem:");        
+  (*val _ = print_endl ("");*)
+  val _ = print_endl (subsectioncolor^sGoedel^"'s second incompleteness theorem"^Color_Off^":"^Color_Off);        
   val _ = Fm_show f006;
-  val _ = print_endl ("");
+  (*val _ = print_endl ("");*)
   val _ = print_endl ("Functional symbols: (DecFm : Term -> Fm), (EncFm : Fm -> Term)");
   val f  = (QuoteFm (In (AntiquoteTerm ta) tb));
   val f2 =  (In ta (QuoteTerm tb));  
-  val _ = print_endl ("Computation of antiquotations: "^
+  val _ = print_endl ((sectioncolor^"Example of computation of antiquotations"^Color_Off^":\n")^
                             (!Fm_pp f)^"  "^ sRSquiggle ^"  "^(!Fm_pp (f2)));
   (*
   val q = Fora vf (Truth (Impl (In tf CFm )(CMetaFm tA));

@@ -79,3 +79,116 @@ val On_IPurple="\027[0;105m"  (*# Purple*)
 val On_ICyan="\027[0;106m"    (*# Cyan*)
 val On_IWhite="\027[0;107m"   (*# White*)
 
+(*
+
+fun makecolor (textcol:int) (bgcol:int) (textintense:bool) (bgintense:bool)
+ (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool) 
+: string = 
+(
+"\027["
+(* write code instead of this comment... *)
+^"m"
+)
+;
+*)
+
+
+fun makecolor (textcol:int) (bgcol:int) (textintense:bool) (bgintense:bool)
+              (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool) (has_bg:bool)
+              : string = 
+  let
+    fun opt b code = if b then [code] else []
+
+    val textbase = if textintense then 90 else 30
+    val bgbase   = if bgintense then 100 else 40
+(*
+    val textcode = if on then [] else [Int.toString (textbase + textcol)]
+    val bgcode   = if on then [Int.toString (bgbase + bgcol)] else []
+*)
+    val textcode = [Int.toString (textbase + textcol)]
+    val bgcode   = [Int.toString (bgbase + bgcol)]
+
+
+    val stylecodes = List.concat [
+      opt bold "1",
+      opt italic "3",
+      opt underline "4",
+      opt crossed "9",
+      opt on "5"
+    ]
+
+    val codes = String.concatWith ";" (stylecodes @ textcode @ (if has_bg then bgcode else []))
+  in
+    (Color_Off^"\027[" ^ codes ^ "m")
+  end
+;
+
+(* Color Numbers*)
+val BLACK=0;
+val RED=1;
+val GREEN=2;
+val YELLOW=3;
+val BLUE=4;
+val PURPLE=5;
+val CYAN=6;
+val WHITE=7;
+
+(*TEST OK
+val textcol:int = CYAN;
+val bgcol:int = BLUE;
+val textintense:bool = true;
+val bgintense:bool = true;
+val bold:bool = true;
+val italic:bool = true;
+val crossed:bool = false;
+val underline:bool = true;
+val on:bool = false;
+
+(*val redText = makecolor 1 0 false false true false false false false*)
+val text = makecolor (textcol:int) (bgcol:int) (textintense:bool) (bgintense:bool)
+              (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool);
+
+val _ = print (text ^ "This is a test text." ^ Color_Off ^ "\n")
+*)
+val sectioncolor = 
+let
+val textcol:int = CYAN;
+val bgcol:int = BLUE;
+val textintense:bool = true;
+val bgintense:bool = false;
+val bold:bool = true;
+val italic:bool = true;
+val crossed:bool = false;
+val underline:bool = true;
+val on:bool = false;
+val has_bg:bool = true;
+in
+makecolor (textcol:int) (bgcol:int) (textintense:bool) (bgintense:bool)
+              (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool) (has_bg:bool)
+end;
+
+val subsectioncolor = 
+let
+val textcol:int = CYAN;
+val bgcol:int = PURPLE;
+val textintense:bool = true;
+val bgintense:bool = false;
+val bold:bool = true;
+val italic:bool = true;
+val crossed:bool = false;
+val underline:bool = true;
+val on:bool = false;
+val has_bg:bool = false;
+in
+makecolor (textcol:int) (bgcol:int) (textintense:bool) (bgintense:bool)
+              (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool) (has_bg:bool)
+end;
+
+
+
+
+
+
+
+
+
