@@ -45,42 +45,43 @@ listings. Comments with "*" are ignored. Important to start and end comment on a
 
 (*** TO PDF PART BEGIN ***)
 
+(** Variable **)
 datatype Variable =
   namelvl of string * nat
 ;
 
 (**
-Variable is constructed out of a 
+Variable is constructed out of a string name and a metalevel.
 The type of the variable is understood from its position in the formula.
 It is possible to have several variables with the same name, but different type.
 The color is used to understand variable's type easier.
 **)
 
-(*
-Shift of the metalevel.
-*)
+(** Shift of the metalevel **)
 datatype 'a Shift  =   
-  Quote of 'a        (* Object-level shift / descent *)
-| Antiquote of 'a    (*   Meta-level shift /  ascent *)
+  Quote of 'a        (** Object-level shift / descent **)
+| Antiquote of 'a    (**   Meta-level shift /  ascent **)
 ;
 
-
+(** Binding **)
 datatype 'a Bound =
   CBind of Variable * 'a
 ;
-  
+
+(** Class term **)  
 datatype Term = (*later rename to "ClassTerm"*)
-    CV of Variable      (*this is a class variable*)
+    CV of Variable (** class variable **)
   | Cc
-  | CClass of   Fm Bound  (* in this case, it is automatically 
-  assumed that type of the bounding variable is TClass *)
+  | CClass of   Fm Bound  (** in this case, it is automatically 
+  assumed that type of the binding variable is TTerm **)
   | CLam   of   Term Bound (* avoid using it, maybe delete it*)
-  | CEps   of   Fm Bound (* TClass *)
-  | CIota  of   Fm Bound (* TClass *)
+  | CEps   of   Fm Bound
+  | CIota  of   Fm Bound
   (** Term constructors useful for formulating axioms, built-in **)
   | CEmptySet
   | CPower of (Term)
-  | CImage of (Term * Term) (* can be defined, etc *)
+  | CImage of (Term * Term) (* can be defined *)
+  (** etc **)
   | CSets (* class of all sets *)
   (** Quotation and antiquotation: **)
   | CShiftTerm of Term Shift
@@ -95,7 +96,7 @@ A constructor CEnc simulates the encoding function Enc.
 The output of such function Enc is a term, which is a class-theoretic code of a syntactic entity.
 **)
   | CVal2Term of Val
-(**
+(**\ \\
 [Technical] A constructor CVal2Term simulates the getter function Val2Term.
 If the argument(a value) of Val2Term is a term of my theory, then it returns that term.
 Otherwise, it is an unspecified default Term, e.g. the empty class.
@@ -107,13 +108,16 @@ and
   Ctx =
     CCtx of (Fm list)
 and
-  Stmt = 
-    CStmt of Theory * Ctx * Fm (* Statement *)
+  (** Statement **)
+  Stmt =
+    CStmt of Theory * Ctx * Fm
 and
+ (** Substitution **)
   Restr =
-    CSubst of Variable * Val  (*CSubst of Variable * Term*) (*  Variable * Typ *)
+    CSubst of Variable * Val
 and
-  Theory = (*syntactic sugar*)
+ (** Theory (syntactic sugar) **)
+  Theory = 
     Tau 
   | Fau
   | Qau
@@ -131,14 +135,14 @@ and
   | CFora  of Typ * (Fm Bound)
   | CExis  of Typ * (Fm Bound)
   (* In this case a type of a variable need to be stated explicitly for quantifiers. *)
-(*| CTruth   of (Term * Term * Term)  (* a boring first-order version of \vdash *) *)
+(*| CTruth   of (Term * Term * Term) *)  (**L(* a boring first-order version of $\vdash$ *)L**) 
   | CTruth   of Stmt  (** Other names: "Der", "True", etc **)
   (** Equality **)
   | CEq    of (Term * Term)
-(**
+(**L\ \\
 Set/Class--theoretic part of the definition: 
 Some necessary propositional symbols of class theory, which are built--in for the time being. 
-**)
+L**)
   | CIn    of (Term * Term)
   | CSet   of (Term)
   | CFunc  of (Term)
@@ -146,24 +150,25 @@ Some necessary propositional symbols of class theory, which are built--in for th
   (** Temporary, for debug: closed formulas **)
   | CCF    of string
   (** closure operator (it just bounds all variables as universal quantifier)**)
-  | CClosure of Fm (* no need!  "F|-\phi" , todo: remove*)
+  | CClosure of Fm (* no need!  "F|- $\phi$" , todo: remove*)
   | CVal2Fm  of Val (** this is here because VDec is one of constructors of Val **)
-  (** If I get rid of Val, then i will need to Add DecFm here, DecTerm in Term, etc
+(**L\ \\
+If I get rid of Val, then i will need to Add DecFm here, DecTerm in Term, etc
   But also I will get rid of CVal2Fm. Why Val may be useful? Since Enc and Dec are declared, 
 but not computed anyway, I will have to try call a procedure which attempts a "normalisation"
 whenever it is needed and hope that it will do the job. Since the task is futile, it can stay,
 because it creates a setting for developing a better type theory. (with functions, etc)
-  \phi with dot is just a notatio for Antiquote (FmVar \phi).
+  $\phi$ with dot is just a notation for Antiquote (FmVar $\phi$).
 Antiquote is more useful than just variables metalevel, becaues it allows to include
 bigger structures, than just variables.
 It it suseful for example, in the context of the Diagonal Lemma:
 $\ulcorner \varphi \urcorner$ is by definition $\overline{\alpha(\varphi)}$
-In standard mathematical notation "Quote" on the right side of the \vdash symbol ("|-")
-( https://en.wikipedia.org/wiki/Diagonal_lemma )
+In standard mathematical notation "Quote" on the right side of the $\vdash$ symbol ("|-")
+( \url{ https://en.wikipedia.org/wiki/Diagonal_lemma })
  is not written. It is absolutely necessary for Quote to be present there: it is just invisible.
 The proof assistant notation is slightly different writes Quote if it is necessary.
 (low-priority todo: change it to the traditional one)
-**)
+L**)
   (** Quotation and antiquotation: **)  
   | CShiftFm of Fm Shift (** this is for expressive meta **)
 (** DEL
@@ -172,13 +177,14 @@ The proof assistant notation is slightly different writes Quote if it is necessa
 **)
 (**
 It is a name of a function which maps values of type "formula" to formula, if a value is of
-different type, then it maps value to some unspecified default formula(for example, \bot).
+different type, then it maps value to some unspecified default formula(for example, $\bot$).
 Actually, MetaFm = CVal2Fm o VDec . Note that CVal2Fm and generated functions a a bit different.
 This is rather thechnical thing , just for the programmer's convenience: it allows having one
 constructor Dec instead of many: DecFm, DecTerm, DecCtx, etc. It is ommited in printing. 
 **)
+(** ANTIQUOTATION: Meta **) 
 (*DEL:
-  | CMetaFm of Term (** ANTIQUOTATION: Meta **) 
+  | CMetaFm of Term 
 *) 
   (** Sic! Argument must be a term!
 It normally either encodes a formula, or a variable. **) 
@@ -227,7 +233,7 @@ and  Val =  (* The type of the class theory's syntax, extended with VDec. *)
   | VVal of Val (** reflexivity of Val seems unnecessary and dangerous, but it's okay **)
   | VTyp  of Typ
   (*| VList of Val list*)
-(** too complicated  | VFun of Prf (*Fm*) (*(Val list -> Val)*) **)
+(** too complicated  | VFun of Prf **) (*Fm*) (*(Val list -> Val)*)
   (*where Ctx  = Fm list *)
 
   (* ToDo:
@@ -267,17 +273,24 @@ and
  which is the same as a variable type(i.e. Typ) *)
   | CCredo_prf of Prf
   | COmnis_prf of Prf
-  | CHenkin_prf of Prf (*(Variableable) * Fm,    
+  | CHenkin_prf of Prf (* (Variableable) * Fm *)
+(**    
       Fau, Gamma |- exists x, phi
       ---------------------------
       Fau, Gamma |- phi[Witness("exists x, phi")/x]
+**)
+(**L
+\ \\
 In general:
-(* BAD Witness(Wau, Gamma, f) := 
-(\eps t\in Term, \exists p\in Prf, (p:(Wau, Gamma |- f)))*)
-In particular:
-Witness(Wau, Gamma, "exists x, phi") := HenkinConst("exists x, phi")
+\[
+ \text{Witness}(\Wau, \Gamma, f) := (\varepsilon t: \Term, \exists p\in \Prf, (p:(\Wau, \Gamma \vdash f))))
+\]
+\noindent In particular:
+\[
+\text{Witness}(\Wau, \Gamma, \exists x, \phi) := \text{HenkinConst}(\exists x, \phi)
+\]
 But it already encodes proofs...
-    *)
+L**)
 
   |        CMP_prf of Prf * Prf
   |     CIdent_prf of Theory * Fm
@@ -314,15 +327,15 @@ But it already encodes proofs...
   (** Built-in Axioms: **)
   (*|   CComprAx_prf of Variable(*W*) * Fm(*phi*)*)
   |   CComprAx_prf of Fm Bound (* (W:Class).phi *)
-  (* (PK C K) --> (V C K) *)
+  (**L(* Epsilon induction: $((\power K \subseteq K) \implies (\V \subseteq K))$ *)L**)
   |  CEpsIndAx_prf of Term(*K*)
   (* it is ok to use Term here, since no side conditions required. *)
   |  CPowSetAx_prf of Term (* (A set) -> (Pow(A))*)
   (** Built-in Definitions: **)
-  (* forall A: forall B: ((A = B) <-> ((A \subseteq B)/\(A \supseteq B)) ) *)
+  (* forall A: forall B: ((A = B) <-> ((A $\subseteq$ B) $\land$ (A $\supseteq$ B)) ) *)
   |     CEqDef_prf of (Variable) * (Variable)
   |    CIffDef_prf of       Fm * Fm
-  (* forall A: forall B: ((A \subseteq B) <-> forall x, x in A -> x in B) *)
+  (* forall A: forall B: ((A $\subseteq$ B) <-> forall x, x in A -> x in B) *)
   |    CSubDef_prf of (Variable) * (Variable) * (Variable)
   (* forall B: ( (B set) <-> exists x, x in B) *)
   |    CSetDef_prf of (Variable) * (Variable)
@@ -422,7 +435,7 @@ type Tactic       = Goal -> Goal list * Validation;
 Pro: easier to implement
 Cons:
 Sometimes not necessary. When?
-only for example: X=Y /\ Y=Z -> X=Z
+only for example: X=Y and Y=Z -> X=Z
 
 I need to restrict somehow check of distinctness.
 Because I don't want
@@ -439,7 +452,7 @@ But what if I want to define some quantifier-like entity? HERE IS THE PROBLEM.
 
 
 Pair : Term * Term -> Term
-{x,y} := {b | (b=x)\/(b=y) }
+{x,y} := {b | (b=x) or (b=y) }
 
 Variable b is fixed in the proof-term.
 (Class b (Or (Eq b x) (Eq b y)))
@@ -1330,7 +1343,7 @@ fun StmtToCTruth (CStmt (th', g', f')) : Fm =
 (**
 
 (phi : Fm)
-((Encode (VFm \phi)) \in (Encode (VType \phi)) )
+((Encode (VFm $\phi$)) $\in$ (Encode (VType $\phi$)) )
 **)
 
 (* For encoding functions *)
