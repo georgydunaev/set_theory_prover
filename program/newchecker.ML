@@ -42,6 +42,38 @@ listings. Comments with "*" are ignored. Important to start and end comment on a
 
 (*How to avoid Enc (x:Theory) =?= Enc (x:Ctx) ?! *)
 (*it IS Fm, which is related via relation ":" with Typ.*)
+(** DEL
+  | QuoteFm     of Fm Quote
+  | AntiquoteFm of Fm
+**)
+(**
+It is a name of a function which maps values of type "formula" to formula, if a value is of
+different type, then it maps value to some unspecified default formula(for example, $\bot$).
+Actually, MetaFm = CVal2Fm o VDec . Note that CVal2Fm and generated functions a a bit different.
+This is rather thechnical thing , just for the programmer's convenience: it allows having one
+constructor Dec instead of many: DecFm, DecTerm, DecCtx, etc. It is ommited in printing. 
+**)
+(** ANTIQUOTATION: Meta **) 
+  (**
+  Type Theory:
+  Keep it simple, small and mostly elementary.
+  But also maybe later, the whole PolyML can be embedded inside of it?
+  (Too much of work, and it doesn't even have a full polymorphism.
+  Or embedding of the dependent lambda calculus!)
+  **)
+(** todo: return Typ = here **)
+(** Types:
+They are useful for restricting the quantifiers, to avoid ill-formed/ill-typed/senseless
+statements, which moreover might otherwise depend on the chosen encoding of syntactic
+entities(which is quite counterproductive).
+ **)
+
+(*DEL:
+  | CMetaFm of Term 
+*) 
+  (** Sic! Argument must be a term!
+It normally either encodes a formula, or a variable. **) 
+
 
 (*** TO PDF PART BEGIN ***)
 
@@ -68,33 +100,42 @@ datatype 'a Bound =
   CBind of Variable * 'a
 ;
 
-(** Class term **)  
+(** ClassTerm type **)  
 datatype Term = (*later rename to "ClassTerm"*)
-    CV of Variable (** class variable **)
+  (** Class variable: **)
+    CV of Variable 
+  (** An arbitrary constant: **)
   | Cc
+  (** Class construction: **)
   | CClass of   Fm Bound  (** in this case, it is automatically 
   assumed that type of the binding variable is TTerm **)
+  (** Lambda-abstraction **)
   | CLam   of   Term Bound (* avoid using it, maybe delete it*)
+  (** Indefinite description: **)
   | CEps   of   Fm Bound
+  (** Definite description: **)
   | CIota  of   Fm Bound
-  (** Term constructors useful for formulating axioms, built-in **)
+  (** Term constructors, which are useful for formulating axioms, built-in: **)
   | CEmptySet
+  (** Powerclass: **)
   | CPower of (Term)
-  | CImage of (Term * Term) (* can be defined *)
-  (** etc **)
-  | CSets (* class of all sets *)
-  (** Quotation and antiquotation: **)
+  (** Image of a functional class: **) (* It is of the first-order. *)
+  | CImage of (Term * Term) (* it can be defined *)
+  (* etc *)
+  (** The class of all sets: **)
+  | CSets
+  (** Quotation and antiquotation for classterms: **)
   | CShiftTerm of Term Shift
-  (**  Encoding the syntactic entities. **)
+  (** Encoding the syntactic entities: **)
+  (* A constructor CEnc simulates the encoding function Enc.
+  The output of such function Enc is a term, which is a class-theoretic code
+  of a syntactic entity. *)
   | CEnc of Val
-(**
-Embedding of types.
-In a fixed interpretation of variables, all encodings of terms a memebers of an embedding.  **)
+  (** Embedding of types: **)
+  (* In a fixed interpretation of variables, all encodings of terms 
+   are memebers of an embedding. *)
   | CEmb of Typ
-(**
-A constructor CEnc simulates the encoding function Enc.
-The output of such function Enc is a term, which is a class-theoretic code of a syntactic entity.
-**)
+  (* *)
   | CVal2Term of Val
 (**\ \\
 [Technical] A constructor CVal2Term simulates the getter function Val2Term.
@@ -105,24 +146,25 @@ because Val has a constructor of form (VDec t), which makes
 it impossible to know the value, e.g. in case if the term t is just a class--variable.
 **)
 and
+  (** Context type: **)
   Ctx =
     CCtx of (Fm list)
 and
-  (** Statement **)
+  (** Statement type: **)
   Stmt =
     CStmt of Theory * Ctx * Fm
 and
- (** Substitution **)
+ (** Substitution type: **)
   Restr =
     CSubst of Variable * Val
 and
- (** Theory (syntactic sugar) **)
+ (** Theory type: (syntactic sugar) **)
   Theory = 
-    Tau 
-  | Fau
-  | Qau
+    Tau (** consistent, recursively axiomatizable foundational theory **)
+  | Fau (** completion of a foundational theory, not recursively axiomatizable **)
+  | Qau (** Robinson's arithmetic theory **)
 and
-  (** Formulas: **)
+  (** Formula type: **)
   Fm =
     CFmVar of Variable
   | CBot
@@ -134,7 +176,7 @@ and
   | COr    of (Fm * Fm)
   | CFora  of Typ * (Fm Bound)
   | CExis  of Typ * (Fm Bound)
-  (* In this case a type of a variable need to be stated explicitly for quantifiers. *)
+(** For quantifiers, "a type of variable" must be stated explicitly for variable binding. **)
 (*| CTruth   of (Term * Term * Term) *)  (**L(* a boring first-order version of $\vdash$ *)L**) 
   | CTruth   of Stmt  (** Other names: "Der", "True", etc **)
   (** Equality **)
@@ -149,64 +191,37 @@ L**)
   | CSub   of (Term * Term)
   (** Temporary, for debug: closed formulas **)
   | CCF    of string
-  (** closure operator (it just bounds all variables as universal quantifier)**)
+  (** Closure operator (it just bounds all variables as universal quantifier)**)
   | CClosure of Fm (* no need!  "F|- $\phi$" , todo: remove*)
   | CVal2Fm  of Val (** this is here because VDec is one of constructors of Val **)
 (**L\ \\
-If I get rid of Val, then i will need to Add DecFm here, DecTerm in Term, etc
-  But also I will get rid of CVal2Fm. Why Val may be useful? Since Enc and Dec are declared, 
-but not computed anyway, I will have to try call a procedure which attempts a "normalisation"
-whenever it is needed and hope that it will do the job. Since the task is futile, it can stay,
-because it creates a setting for developing a better type theory. (with functions, etc)
+ If I get rid of Val, then I will need to add DecFm here, DecTerm in Term, etc.
+  But also I will be able to get rid of CVal2Fm.
+  Why Val may be useful? Since Enc and Dec are declared,
+ but not computed anyway, I will have to try to call a procedure which attempts a "normalisation"
+ whenever it is needed and hope that it will do the job. Since the task is futile, it can stay,
+ because it creates a setting for developing a better type theory. (with functions, etc)
   $\phi$ with dot is just a notation for Antiquote (FmVar $\phi$).
 Antiquote is more useful than just variables metalevel, becaues it allows to include
-bigger structures, than just variables.
-It it suseful for example, in the context of the Diagonal Lemma:
-$\ulcorner \varphi \urcorner$ is by definition $\overline{\alpha(\varphi)}$
-In standard mathematical notation "Quote" on the right side of the $\vdash$ symbol ("|-")
-( \url{ https://en.wikipedia.org/wiki/Diagonal_lemma })
- is not written. It is absolutely necessary for Quote to be present there: it is just invisible.
-The proof assistant notation is slightly different writes Quote if it is necessary.
-(low-priority todo: change it to the traditional one)
-L**)
-  (** Quotation and antiquotation: **)  
-  | CShiftFm of Fm Shift (** this is for expressive meta **)
-(** DEL
-  | QuoteFm     of Fm Quote
-  | AntiquoteFm of Fm
-**)
-(**
-It is a name of a function which maps values of type "formula" to formula, if a value is of
-different type, then it maps value to some unspecified default formula(for example, $\bot$).
-Actually, MetaFm = CVal2Fm o VDec . Note that CVal2Fm and generated functions a a bit different.
-This is rather thechnical thing , just for the programmer's convenience: it allows having one
-constructor Dec instead of many: DecFm, DecTerm, DecCtx, etc. It is ommited in printing. 
-**)
-(** ANTIQUOTATION: Meta **) 
-(*DEL:
-  | CMetaFm of Term 
-*) 
-  (** Sic! Argument must be a term!
-It normally either encodes a formula, or a variable. **) 
-  (**
-  Type Theory:
-  Keep it simple, small and mostly elementary.
-  But also maybe later, the whole PolyML can be embedded inside of it?
-  (Too much of work, and it doesn't even have a full polymorphism.
-  Or embedding of the dependent lambda calculus!)
-  **)
-(** todo: return Typ = here **)
-(** Types:
+bigger structures, than just variables.\\
 
-They are useful for resticting the quantifiers, to avoid ill-formed/ill-typed/senseless
-statements, which moreover might otherwise depend on the chosen encoding of syntactic
-entities(which is very counterproductive).
- **)
-and Typ = (* Avoid subtyping! *)
+ It it useful for example, in the context of the Diagonal Lemma:\\
+ $\ulcorner \varphi \urcorner$ is by definition $\overline{\alpha(\varphi)}$
+ A symbol of "Quote" on the right side of the $\vdash$ symbol ("|-")
+ is not usually written in the standard mathematical notation.
+ (see \url{ https://en.wikipedia.org/wiki/Diagonal_lemma })
+ Nevertheless, it is necessary for Quote to be present there: it is just invisible.
+ The proof assistant's notation is slightly different: it writes Quote if it is necessary.
+ (low-priority todo: change it to the traditional one)
+L**)
+  (** Quotation and antiquotation for formulas: **)  
+  | CShiftFm of Fm Shift (** this is for expressive meta **)
+and Typ = (* No subtyping. *)
   (* Syntactic types: (i.e. they consist of syntactic objects) 
      Its purpose is to avoid annoying Encoding-Decoding procedures,
      and state metatheoretical statements in a significantly simpler way. 
-     Prefix "T" is written only for better visual debug of the code.
+     Prefix "T" is written only for better visual distinction between,
+     for example, SML-type Fm and SML-term TFm of SML-type "Typ".
   *)
     TFm
   | TTerm
@@ -215,16 +230,21 @@ and Typ = (* Avoid subtyping! *)
   | TPrf
   | TRestr
   | TStmt
-(* ------- *)
-  | TTyp (* A label of the type Typ. *)
-  (* Q: Is Typ in Typ? A: No. The label TTyp is in Typ. *)
+  (* ------- *)
+  | TTyp (** It is a label of the type Typ. **)
+  (**
+      Q: Is Typ in Typ?
+      A: No. The label TTyp is in Typ. 
+  **)
   | TVal
-(** too complicated to do  | TFun of Stmt (*(Typ list) * Typ*) **)
-and  Val =  (* The type of the class theory's syntax, extended with VDec. *)
+  (** quite complicated to do, no need yet
+  | TFun of (Typ list) * Typ 
+  **)
+and  Val = (* The type of the class theory's syntax, extended with VDec. *)
   (** Syntactic entities: **)
     VFm   of Fm
   | VTerm of Term
-  | VCtx  of Ctx (*(Fm list) (** === Ctx **)*)
+  | VCtx  of Ctx
   | VTheory of Theory
   | VPrf of Prf
   | VRestr of Restr
@@ -232,16 +252,9 @@ and  Val =  (* The type of the class theory's syntax, extended with VDec. *)
   (* ------- *)
   | VVal of Val (** reflexivity of Val seems unnecessary and dangerous, but it's okay **)
   | VTyp  of Typ
-  (*| VList of Val list*)
-(** too complicated  | VFun of Prf **) (*Fm*) (*(Val list -> Val)*)
-  (*where Ctx  = Fm list *)
-
-  (* ToDo:
-  | VStmt of (Theory * Ctx * Fm) (** === Stmt **)
-  *)
-  (*| VList of Typ * (Val list)   (* kinda heterogebeous list *)*)
-  (*| VEncVar of Term  too much of work here *)
-  (*; datatype*)
+(*| VList of Val list*)
+(*| VFun of Prf **) (*Fm*) (*(Val list -> Val)*) (* too complicated*)
+(*| VList of Typ * (Val list)*)   (* heterogeneous list *)
   | VDec of Term * Typ (** this is here because the implementing of decoding is too hard **)
 (**
 partial [almost-]impossible-to-implement function as a constructor 
@@ -262,7 +275,7 @@ and
   | CWeakening_prf of  Fm * Prf
   |      CWeak_prf of Ctx * Prf
   |     CInCtx_prf of Ctx * Prf
-  |        CA0_prf of Variable (* of Ctx * (Term Var)*)
+  |        CA0_prf of (* Ctx * *) Variable  (** The variable here is intended for terms **)
   (*
   |        CA1_prf of Ctx * Fm * Fm
   |        CA2_prf of Ctx * Fm * Fm * Fm
@@ -271,8 +284,8 @@ and
   | CS1 of Theory * Ctx * Fm * Val * Variable
  (* during the checking it must confirm, that a value has a type(i.e. Typ),
  which is the same as a variable type(i.e. Typ) *)
-  | CCredo_prf of Prf
-  | COmnis_prf of Prf
+  | CCredo_prf  of Prf
+  | COmnis_prf  of Prf
   | CHenkin_prf of Prf (* (Variableable) * Fm *)
 (**    
       Fau, Gamma |- exists x, phi
@@ -283,7 +296,7 @@ and
 \ \\
 In general:
 \[
- \text{Witness}(\Wau, \Gamma, f) := (\varepsilon t: \Term, \exists p\in \Prf, (p:(\Wau, \Gamma \vdash f))))
+ \text{Witness}(\Wau, \Gamma, f) := (\varepsilon (t: \Term), \exists p\in \Prf, (p:(\Wau, \Gamma \vdash f))))
 \]
 \noindent In particular:
 \[
@@ -318,7 +331,6 @@ L**)
   |     CSaved_prf of string
   |     CSaved_prf of Prf ref
   *)
-
   (*
   |   CWSelect_prf of Prf * Fm
   |    CDouble_prf of Prf
@@ -363,7 +375,7 @@ sig
   type Thm
   val stmt : Thm -> Stmt
 
-  (* Inference rules' signatures: *)
+  (** Inference rules' signatures: **)
   val cheat : Ctx -> Fm -> Thm
   val Weakening : Fm -> Thm -> Thm
   val Weak : Ctx -> Thm -> Thm
@@ -401,7 +413,7 @@ sig
   val PowDef : Variable -> Term -> Thm
 
   val show_proof : Thm -> unit; (* it shows IF it can *)
-  val prf_show : Thm -> unit; (* it shows IF it can *)
+  val prf_show   : Thm -> unit; (* it shows IF it can, different presenttation *)
 end;
 
 signature ThmWithPrf =
@@ -413,13 +425,16 @@ sig
   val slow_check : Prf -> Thm
 end;
 
+(** Tactics **)
+(*
+The definition of Validation and Tactic are commented here, 
+because the definition of them requires type Thm, which requires
+definition of all inference rules, and also depend on
+whether kernel should or should not store proof objects, so all of that
+is defined later in code.
+*)
 type Goal         = Stmt; (*Fm list * Fm*)
-
-(** 
-(** It is commented here, because the definition of type Thm
-requires definition of all inference rules, and also depend on
-whether kernel should or should not store proof objects, so Thm
-is defined separately. **)
+(**
 type Validation   = Thm list -> Thm;
 type Tactic       = Goal -> Goal list * Validation;
 **)
