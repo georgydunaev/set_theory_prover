@@ -453,7 +453,7 @@ val TClass = TTerm; (* TODO: GET RID OF TClass completely *)
 
 fun fm_name (v:string) : TVar = ((zero_name v),TFm); (* all 3 funs are unnecessary *)
 
-structure GlobVarDemo =
+structure GlobalNames =
 struct
 (** Default names **)
 
@@ -497,14 +497,14 @@ val fpsi = (CFmVar vpsi);
 val fchi = (CFmVar vchi);
 (* ... *)
 
-end; (*GlobVar*)
+end; (*GlobalNames*)
 
 (*** TO PDF PART END ***)
 
 
 structure GlobVar =
 struct
-  open GlobVarDemo
+  open GlobalNames
 val vd = zero_name "d";
 val ve = zero_name "e";
 val vf = zero_name "f";
