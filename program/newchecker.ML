@@ -89,32 +89,30 @@ It is possible to have several variables with the same name, but different type.
 The color is used to understand variable's type easier.
 **)
 
-(** Shift of the metalevel **)
+(** Type of metalevel shifts: **)
 datatype 'a Shift  =   
   Quote of 'a        (** Object-level shift / descent **)
 | Antiquote of 'a    (**   Meta-level shift /  ascent **)
 ;
 
-(** Binding **)
+(** Type of bindings: **)
 datatype 'a Bound =
   CBind of Variable * 'a
 ;
 
-(** Class type **)  
+(** Type of definable classes: **)  
 datatype Class =
   (** Class variable: **)
     CV of Variable 
-  (** An arbitrary constant: **)
-  | Cc
   (** Class construction: **)
-  | CClass of   Fm Bound  (** in this case, it is automatically 
+  | CClass of Fm Bound  (** in this case, it is automatically 
   assumed that type of the binding variable is TClass **)
   (** Lambda-abstraction **)
-  | CLam   of   Class Bound (* avoid using it, maybe delete it*)
+  | CLam   of Class Bound (* avoid using it, maybe delete it*)
   (** Indefinite description: **)
-  | CEps   of   Fm Bound
+  | CEps   of Fm Bound
   (** Definite description: **)
-  | CIota  of   Fm Bound
+  | CIota  of Fm Bound
   (** Class constructors, which are useful for formulating axioms, built-in: **)
   | CEmptySet
   (** Powerclass: **)
@@ -132,10 +130,10 @@ datatype Class =
   of a syntactic entity. *)
   | CEnc of Val
   (** Embedding of types: **)
-  (* In a fixed interpretation of variables, all encodings of classs 
-   are memebers of an embedding. *)
+  (* For ever (fixed )interpretation of variables, all encodings of terms 
+   are memebers of the embedding class of the corresponding type. *)
   | CEmb of Typ
-  (* *)
+  (* Simulacrum of the function converting Val to Class *)
   | CVal2Class of Val
 (**\ \\
 [Technical] A constructor CVal2Class simulates the getter function Val2Class.
@@ -145,75 +143,77 @@ It is implemented as a constructor, and not as a function,
 because Val has a constructor of form (VDec t), which makes
 it impossible to know the value, e.g. in case if the class t is just a class--variable.
 **)
+  (** An arbitrary class constant(for demo): **)
+  | Cc
 and
-  (** Context type: **)
+  (** Type of contexts: **)
   Ctx =
     CCtx of (Fm list)
 and
-  (** Statement type: **)
+  (** Type of statements: **)
   Stmt =
     CStmt of Theory * Ctx * Fm
 and
- (** Substitution type: **)
+ (** Type of substitutions: **)
   Restr =
     CSubst of Variable * Val
 and
- (** Theory type: (syntactic sugar) **)
+ (** Type of theories: (syntactic sugar) **)
   Theory = 
     Tau (** consistent, recursively axiomatizable foundational theory **)
   | Fau (** completion of a foundational theory, not recursively axiomatizable **)
   | Qau (** Robinson's arithmetic theory **)
   | Wau (** arbitrary first order theory **)
 and
-  (** Formula type: **)
+  (** Type of formulas(i.e. definable propositions): **)
   Fm =
     CFmVar of Variable
   | CBot
   | CTop
-  | CNeg   of (Fm)
-  | CImpl  of (Fm * Fm)
-  | CIff   of (Fm * Fm)
-  | CAnd   of (Fm * Fm)
-  | COr    of (Fm * Fm)
+  | CNeg   of Fm
+  | CImpl  of Fm * Fm
+  | CIff   of Fm * Fm
+  | CAnd   of Fm * Fm
+  | COr    of Fm * Fm
   | CFora  of Typ * (Fm Bound)
   | CExis  of Typ * (Fm Bound)
 (** For quantifiers, "a type of variable" must be stated explicitly for variable binding. **)
 (*| CTruth   of (Class * Class * Class) *)  (**L(* a boring first-order version of $\vdash$ *)L**) 
-  | CTruth   of Stmt  (** Other names: "Der", "True", etc **)
+  | CTruth of Stmt  (** Other names: "Der", "True", etc **)
   (** Equality **)
-  | CEq    of (Class * Class)
+  | CEq    of Class * Class
 (**L\ \\
-Set/Class--theoretic part of the definition: 
+Set/Class--theoretic part of the definition:\\
 Some necessary propositional symbols of class theory, which are built--in for the time being. 
 L**)
-  | CIn    of (Class * Class)
-  | CSet   of (Class)
-  | CFunc  of (Class)
-  | CSub   of (Class * Class)
+  | CIn    of Class * Class
+  | CSet   of Class
+  | CFunc  of Class
+  | CSub   of Class * Class
   (** Temporary, for debug: closed formulas **)
   | CCF    of string
   (** Closure operator (it just bounds all variables as universal quantifier)**)
-  | CClosure of Fm (* no need, since "$\Wau \vdash \phi$" works, so todo: remove*)
+  | CClosure of Fm (* no need?, since "$\Wau \vdash \phi$" works, so todo: remove*)
   | CVal2Fm  of Val (** this is here because VDec is one of constructors of Val **)
 (**L\ \\
- If I get rid of Val, then I will need to add DecFm here, DecClass in Class, etc.
-  But also I will be able to get rid of CVal2Fm.
-  Why Val may be useful? Since Enc and Dec are declared,
- but not computed anyway, I will have to try to call a procedure which attempts a "normalisation"
- whenever it is needed and hope that it will do the job. Since the task is futile, it can stay,
- because it creates a setting for developing a better type theory. (with functions, etc)
-  $\phi$ with dot is just a notation for Antiquote (FmVar $\phi$).
-Antiquote is more useful than just variables metalevel, becaues it allows to include
+  If I get rid of Val, then I will need to add DecFm here, DecClass in Class, etc.
+\ But also I will be able to get rid of CVal2Fm.
+\ Why Val may be useful? Since Enc and Dec are declared,
+\ but not computed anyway, I will have to try to call a procedure which attempts a "normalisation"
+\ whenever it is needed and hope that it will do the job. Since the task is futile, it can stay,
+\ because it creates a setting for developing a better type theory. (with functions, etc)
+\ A Greek letter $\phi$ with a dot is just a notation for Antiquote (FmVar $\phi$).
+\ Antiquote is more useful than just variables metalevel, becaues it allows to include
 bigger structures, than just variables.\\
 
  It it useful for example, in the context of the Diagonal Lemma:\\
  $\ulcorner \varphi \urcorner$ is by definition $\overline{\alpha(\varphi)}$.
- A symbol of "Quote" on the right side of the "|-" symbol($\vdash$)
- is not usually written in the standard mathematical notation.
- (see \url{ https://en.wikipedia.org/wiki/Diagonal_lemma })
- Nevertheless, it is necessary for Quote to be present there: it is just invisible.
- The proof assistant's notation is slightly different: it writes Quote if it is necessary.
- (low-priority todo: change it to the traditional one)
+\ A symbol of "Quote" on the right side of the "|-" symbol($\vdash$)
+\ is not usually written in the standard mathematical notation
+(see \url{ https://en.wikipedia.org/wiki/Diagonal_lemma }).
+\ Nevertheless, it is necessary for Quote to be present there: it is just invisible.
+\ The proof assistant's notation is slightly different: it writes Quote if it is necessary.
+\ (low-priority todo: change it to the traditional one)
 L**)
   (** Quotation and antiquotation for formulas: **)  
   | CShiftFm of Fm Shift (** this is for expressive meta **)
