@@ -163,6 +163,7 @@ and
     Tau (** consistent, recursively axiomatizable foundational theory **)
   | Fau (** completion of a foundational theory, not recursively axiomatizable **)
   | Qau (** Robinson's arithmetic theory **)
+  | Wau (** arbitrary first order theory **)
 and
   (** Formula type: **)
   Fm =
@@ -192,7 +193,7 @@ L**)
   (** Temporary, for debug: closed formulas **)
   | CCF    of string
   (** Closure operator (it just bounds all variables as universal quantifier)**)
-  | CClosure of Fm (* no need!  "F|- $\phi$" , todo: remove*)
+  | CClosure of Fm (* no need, since "$\Wau \vdash \phi$" works, so todo: remove*)
   | CVal2Fm  of Val (** this is here because VDec is one of constructors of Val **)
 (**L\ \\
  If I get rid of Val, then I will need to add DecFm here, DecTerm in Term, etc.
@@ -206,8 +207,8 @@ Antiquote is more useful than just variables metalevel, becaues it allows to inc
 bigger structures, than just variables.\\
 
  It it useful for example, in the context of the Diagonal Lemma:\\
- $\ulcorner \varphi \urcorner$ is by definition $\overline{\alpha(\varphi)}$
- A symbol of "Quote" on the right side of the $\vdash$ symbol ("|-")
+ $\ulcorner \varphi \urcorner$ is by definition $\overline{\alpha(\varphi)}$.
+ A symbol of "Quote" on the right side of the "|-" symbol($\vdash$)
  is not usually written in the standard mathematical notation.
  (see \url{ https://en.wikipedia.org/wiki/Diagonal_lemma })
  Nevertheless, it is necessary for Quote to be present there: it is just invisible.
@@ -252,8 +253,8 @@ and  Val = (* The type of the class theory's syntax, extended with VDec. *)
   (* ------- *)
   | VVal of Val (** reflexivity of Val seems unnecessary and dangerous, but it's okay **)
   | VTyp  of Typ
-(*| VList of Val list*)
-(*| VFun of Prf **) (*Fm*) (*(Val list -> Val)*) (* too complicated*)
+(*| VList of Val list *)
+(*| VFun of Prf * *) (* Fm *) (* (Val list -> Val) *) (* too complicated *)
 (*| VList of Typ * (Val list)*)   (* heterogeneous list *)
   | VDec of Term * Typ (** this is here because the implementing of decoding is too hard **)
 (**
@@ -337,7 +338,6 @@ L**)
   |    CReduct_prf of Prf
   *)
   (** Built-in Axioms: **)
-  (*|   CComprAx_prf of Variable(*W*) * Fm(*phi*)*)
   |   CComprAx_prf of Fm Bound (* (W:Class).phi *)
   (**L(* Epsilon induction: $((\power K \subseteq K) \implies (\V \subseteq K))$ *)L**)
   |  CEpsIndAx_prf of Term(*K*)
@@ -439,8 +439,205 @@ type Validation   = Thm list -> Thm;
 type Tactic       = Goal -> Goal list * Validation;
 **)
 
+
+(** Variables **)
+fun zero_name (v:string) : Variable = (namelvl (v,ze));
+
+fun term_name (v:string) : TVar = ((zero_name v),TTerm);
+(* delete
+fun class_name (v:string) : TVar = ((zero_name v),TClass);
+*)
+val class_name = term_name;
+
+val TClass = TTerm; (* TODO: GET RID OF TClass completely *)
+
+fun fm_name (v:string) : TVar = ((zero_name v),TFm); (* all 3 funs are unnecessary *)
+
+structure GlobVarDemo =
+struct
+(** Default names **)
+
+(** (1) Untyped variables: **)
+
+(** Greek lower-case variables for formulas **)
+val vphi:Variable = zero_name sphi;
+val vpsi:Variable = zero_name spsi;
+val vchi:Variable = zero_name schi;
+(* ... *)
+
+(** Latin lower-case variables for sets **)
+val va:Variable = zero_name "a";
+val vb:Variable = zero_name "b";
+val vc:Variable = zero_name "c";
+(* ... *)
+
+(** Latin higher-case variables for classes **)
+val vA:Variable = zero_name "A";
+val vB:Variable = zero_name "B";
+val vC:Variable = zero_name "C";
+(* ... *)
+
+(** (2) Default terms: **)
+
+(** Sets **)
+val ta = CV va;
+val tb = CV vb;
+val tc = CV vc;
+(* ... *)
+
+(** Classes **)
+val tA = CV vA;
+val tB = CV vB;
+val tC = CV vC;
+(* ... *)
+
+(** Formulas **)
+val fphi = (CFmVar vphi);
+val fpsi = (CFmVar vpsi);
+val fchi = (CFmVar vchi);
+(* ... *)
+
+end; (*GlobVar*)
+
 (*** TO PDF PART END ***)
 
+
+structure GlobVar =
+struct
+  open GlobVarDemo
+val vd = zero_name "d";
+val ve = zero_name "e";
+val vf = zero_name "f";
+val vg = zero_name "g";
+val vh = zero_name "h";
+val vi = zero_name "i";
+val vj = zero_name "j";
+val vk = zero_name "k";
+val vl = zero_name "l";
+val vm = zero_name "m";
+val vn = zero_name "n";
+val vo = zero_name "o";
+val vp = zero_name "p";
+val vq = zero_name "q";
+val vr = zero_name "r";
+val vs = zero_name "s";
+val vt = zero_name "t";
+val vu = zero_name "u";
+val vv = zero_name "v";
+val vw = zero_name "w";
+val vx = zero_name ("x");
+val vy = zero_name "y";
+val vz = zero_name "z";
+
+val vD = zero_name "D";
+val vE = zero_name "E";
+val vF = zero_name "F";
+val vG = zero_name "G";
+val vH = zero_name "H";
+val vI = zero_name "I";
+val vJ = zero_name "J";
+val vK = zero_name "K";
+val vL = zero_name "L";
+val vM = zero_name "M";
+val vN = zero_name "N";
+val vO = zero_name "O";
+val vP = zero_name "P";
+val vQ = zero_name "Q";
+val vR = zero_name "R";
+val vS = zero_name "S";
+val vT = zero_name "T";
+val vU = zero_name "U";
+val vV = zero_name "V";
+val vW = zero_name "W";
+val vX = zero_name "X";
+val vY = zero_name "Y";
+val vZ = zero_name "Z";
+
+val td = CV vd;
+val te = CV ve;
+val tf = CV vf;
+val tg = CV vg;
+val th = CV vh;
+val ti = CV vi;
+val tj = CV vj;
+val tk = CV vk;
+val tl = CV vl;
+val tm = CV vm;
+val tn = CV vn;
+(*val to = CV vo;*)
+val tp = CV vp;
+val tq = CV vq;
+val tr = CV vr;
+val ts = CV vs;
+val tt = CV vt;
+val tu = CV vu;
+val tv = CV vv;
+val tw = CV vw;
+val tx = CV vx;
+val ty = CV vy;
+val tz = CV vz;
+
+val tD = CV vD;
+val tE = CV vE;
+val tF = CV vF;
+val tG = CV vG;
+val tH = CV vH;
+val tI = CV vI;
+val tJ = CV vJ;
+val tK = CV vK;
+val tL = CV vL;
+val tM = CV vM;
+val tN = CV vN;
+val tO = CV vO;
+val tP = CV vP;
+val tQ = CV vQ;
+val tR = CV vR;
+val tS = CV vS;
+val tT = CV vT;
+val tU = CV vU;
+val tV = CV vV;
+val tW = CV vW;
+val tX = CV vX;
+val tY = CV vY;
+val tZ = CV vZ;
+
+
+
+(** Mono
+val tphi = CV vphi;
+*)
+
+
+
+(** CLOSED FORMULAS (temporarily) **)
+
+fun CF n = CCF n;
+val AA = (CF "AA");
+val BB = (CF "BB");
+val CC = (CF "CC");
+val DD = (CF "DD");
+val EE = (CF "EE");
+val FF = (CF "FF");
+val GG = (CF "GG");
+val HH = (CF "HH");
+val II = (CF "II");
+val JJ = (CF "JJ");
+val KK = (CF "KK");
+val LL = (CF "LL");
+val MM = (CF "MM");
+val NN = (CF "NN");
+val OO = (CF "OO");
+val PP = (CF "PP");
+val RR = (CF "RR");
+val SS = (CF "SS");
+val TT = (CF "TT");
+val UU = (CF "UU");
+val VV = (CF "VV");
+val WW = (CF "WW");
+val XX = (CF "XX");
+val YY = (CF "YY");
+val ZZ = (CF "ZZ");
+end;
 
   (** User definitions: **)
   (**
@@ -548,7 +745,7 @@ fun Power t  = CPower t ;
 val Sets     = CSets    ;
 
 
-fun CF n = CCF n;
+
 
 
 infix -->
@@ -713,248 +910,7 @@ fun term_name (s:string) : Variable = name(s, TTerm);
 fun fm_name (s:string) : (Typ,Mono.Fm) Variable = name(s, TFm);
 *)
 
-fun zero_name (v:string) : Variable = (namelvl (v,ze));
 
-fun term_name (v:string) : TVar = ((zero_name v),TTerm);
-(* delete
-fun class_name (v:string) : TVar = ((zero_name v),TClass);
-*)
-val class_name = term_name;
-
-val TClass = TTerm; (* TODO: GET RID OF TClass completely *)
-
-fun fm_name (v:string) : TVar = ((zero_name v),TFm); (* all 3 funs are unnecessary *)
-
-structure GlobVar =
-struct
-(** Default names **)
-(** Untyped variables: **)
-(* Variables for TClass*)
-val va = zero_name "a";
-val vb = zero_name "b";
-val vc = zero_name "c";
-val vd = zero_name "d";
-val ve = zero_name "e";
-val vf = zero_name "f";
-
-(* Variables for TFm*)
-val vphi = zero_name sphi;
-val vpsi = zero_name spsi;
-val vchi = zero_name schi;
-
-val vg = zero_name "g";
-val vh = zero_name "h";
-val vi = zero_name "i";
-val vj = zero_name "j";
-val vk = zero_name "k";
-val vl = zero_name "l";
-val vm = zero_name "m";
-val vn = zero_name "n";
-val vo = zero_name "o";
-val vp = zero_name "p";
-val vq = zero_name "q";
-
-(* Variables for TTerm *)
-val vr = zero_name "r";
-val vs = zero_name "s";
-val vt = zero_name "t";
-val vu = zero_name "u";
-
-(* Variables for classes again*)
-val vv = zero_name "v";
-val vw = zero_name "w";
-val vx:Variable = zero_name ("x");
-val vy = zero_name "y";
-val vz = zero_name "z";
-
-val vA = zero_name "A";
-val vB = zero_name "B";
-val vC = zero_name "C";
-val vD = zero_name "D";
-val vE = zero_name "E";
-val vF = zero_name "F";
-val vG = zero_name "G";
-val vH = zero_name "H";
-val vI = zero_name "I";
-val vJ = zero_name "J";
-val vK = zero_name "K";
-val vL = zero_name "L";
-val vM = zero_name "M";
-val vN = zero_name "N";
-val vO = zero_name "O";
-val vP = zero_name "P";
-val vQ = zero_name "Q";
-val vR = zero_name "R";
-val vS = zero_name "S";
-val vT = zero_name "T";
-val vU = zero_name "U";
-val vV = zero_name "V";
-val vW = zero_name "W";
-val vX = zero_name "X";
-val vY = zero_name "Y";
-val vZ = zero_name "Z";
-(****************************************************************)
-(** Typed variables: **)
-(* Variables for TClass*)
-val cva = class_name "a";
-val cvb = class_name "b";
-val cvc = class_name "c";
-val cvd = class_name "d";
-val cve = class_name "e";
-val cvf = class_name "f";
-
-(* Variables for TFm*)
-val fvphi = fm_name sphi;
-
-val cvg = class_name "g";
-val cvh = class_name "h";
-val cvi = class_name "i";
-val cvj = class_name "j";
-val cvk = class_name "k";
-val cvl = class_name "l";
-val cvm = class_name "m";
-val cvn = class_name "n";
-val cvo = class_name "o";
-val cvp = class_name "p";
-val cvq = class_name "q";
-
-(* Variables for TTerm *)
-val evr = term_name "r";
-val evs = term_name "s";
-val evt = term_name "t";
-val evu = term_name "u";
-
-(* Variables for classes again*)
-val cvv = class_name "v";
-val cvw = class_name "w";
-val cvx:TVar = class_name ("x");
-val cvy = class_name "y";
-val cvz = class_name "z";
-
-val cvA = class_name "A";
-val cvB = class_name "B";
-val cvC = class_name "C";
-val cvD = class_name "D";
-val cvE = class_name "E";
-val cvF = class_name "F";
-val cvG = class_name "G";
-val cvH = class_name "H";
-val cvI = class_name "I";
-val cvJ = class_name "J";
-val cvK = class_name "K";
-val cvL = class_name "L";
-val cvM = class_name "M";
-val cvN = class_name "N";
-val cvO = class_name "O";
-val cvP = class_name "P";
-val cvQ = class_name "Q";
-val cvR = class_name "R";
-val cvS = class_name "S";
-val cvT = class_name "T";
-val cvU = class_name "U";
-val cvV = class_name "V";
-val cvW = class_name "W";
-val cvX = class_name "X";
-val cvY = class_name "Y";
-val cvZ = class_name "Z";
-
-(****************************************************************)
-
-(** Default terms **)
-val ta = CV va;
-val tb = CV vb;
-val tc = CV vc;
-val td = CV vd;
-val te = CV ve;
-val tf = CV vf;
-(** Mono
-val tphi = CV vphi;
-*)
-val tg = CV vg;
-val th = CV vh;
-val ti = CV vi;
-val tj = CV vj;
-val tk = CV vk;
-val tl = CV vl;
-val tm = CV vm;
-val tn = CV vn;
-(*val to = CV vo;*)
-val tp = CV vp;
-val tq = CV vq;
-val tr = CV vr;
-val ts = CV vs;
-val tt = CV vt;
-val tu = CV vu;
-val tv = CV vv;
-val tw = CV vw;
-val tx = CV vx;
-val ty = CV vy;
-val tz = CV vz;
-
-val tA = CV vA;
-val tB = CV vB;
-val tC = CV vC;
-val tD = CV vD;
-val tE = CV vE;
-val tF = CV vF;
-val tG = CV vG;
-val tH = CV vH;
-val tI = CV vI;
-val tJ = CV vJ;
-val tK = CV vK;
-val tL = CV vL;
-val tM = CV vM;
-val tN = CV vN;
-val tO = CV vO;
-val tP = CV vP;
-val tQ = CV vQ;
-val tR = CV vR;
-val tS = CV vS;
-val tT = CV vT;
-val tU = CV vU;
-val tV = CV vV;
-val tW = CV vW;
-val tX = CV vX;
-val tY = CV vY;
-val tZ = CV vZ;
-
-(** ANY FORMULAS **)
-val fphi = (CFmVar vphi);
-val fpsi = (CFmVar vpsi);
-val fchi = (CFmVar vchi);
-
-(** CLOSED FORMULAS (temporarily) **)
-
-
-val AA = (CF "AA");
-val BB = (CF "BB");
-val CC = (CF "CC");
-val DD = (CF "DD");
-val EE = (CF "EE");
-val FF = (CF "FF");
-val GG = (CF "GG");
-val HH = (CF "HH");
-val II = (CF "II");
-val JJ = (CF "JJ");
-val KK = (CF "KK");
-val LL = (CF "LL");
-val MM = (CF "MM");
-val NN = (CF "NN");
-val OO = (CF "OO");
-val PP = (CF "PP");
-val RR = (CF "RR");
-val SS = (CF "SS");
-val TT = (CF "TT");
-val UU = (CF "UU");
-val VV = (CF "VV");
-val WW = (CF "WW");
-val XX = (CF "XX");
-val YY = (CF "YY");
-val ZZ = (CF "ZZ");
-
-val oldphi = (CF sPhi);
-
-end; (*GlobVar*)
 
 
 (** terminal codes **)
