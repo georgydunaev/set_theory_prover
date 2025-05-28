@@ -76,8 +76,8 @@ It normally either encodes a formula, or a variable. **)
 
 
 (*** TO PDF PART BEGIN ***)
+type nat = Nat.t;
 
-(** Variable **)
 datatype Variable =
   namelvl of string * nat
 ;
@@ -149,12 +149,13 @@ and
   (** Type of contexts: **)
   Ctx =
     CCtx of (Fm list)
+(*| CVal2Ctx of Val *)
 and
   (** Type of statements: **)
   Stmt =
     CStmt of Theory * Ctx * Fm
 and
- (** Type of substitutions: **)
+  (** Type of substitutions: **)
   Restr =
     CSubst of Variable * Val
 and
@@ -439,19 +440,38 @@ type Validation   = Thm list -> Thm;
 type Tactic       = Goal -> Goal list * Validation;
 **)
 
+(** ==== Variables ===== **)
+fun zero_name  (v:string) : Variable = (namelvl (v, Nat.zero));
 
-(** Variables **)
-fun zero_name (v:string) : Variable = (namelvl (v,ze));
+(** Encoding **)
+val EncFm    = CEnc o VFm   ;
+val EncClass = CEnc o VClass;
+val EncCtx   = CEnc o VCtx  ;
+(* ... *)
 
-fun class_name (v:string) : TVar = ((zero_name v),TClass);
-(* delete
-fun class_name (v:string) : TVar = ((zero_name v),TClass);
+(** Decoding **)
+fun DecFm    x = CVal2Fm    (VDec (x,TFm   ));
+fun DecClass x = CVal2Class (VDec (x,TClass));
+(*
+fun DecCtx   x = CVal2Ctx   (VDec (x,TCtx  ));
+...
 *)
-val class_name = class_name;
 
-val TClass = TClass; (* TODO: GET RID OF TClass completely *)
+(** Bold notation **)
+val BoldFm    = EncFm    o QuoteFm   ;
+val BoldClass = EncClass o QuoteClass;
+(*
+val BoldCtx = CEncCtx o QuoteCtx;
+...
+*)
 
-fun fm_name (v:string) : TVar = ((zero_name v),TFm); (* all 3 funs are unnecessary *)
+(** Dot notation **)
+val DotFm    = AntiquoteFm    o DecFm   ;
+val DotClass = AntiquoteClass o DecClass;
+(*
+val DotCtx   = AntiquoteCtx   o DecCtx  ;
+...
+*)
 
 structure GlobalNames =
 struct
@@ -477,30 +497,61 @@ val vB:Variable = zero_name "B";
 val vC:Variable = zero_name "C";
 (* ... *)
 
-(** (2) Default classs: **)
+(** (2) Default classes: **)
 
 (** Sets **)
-val ta = CV va;
-val tb = CV vb;
-val tc = CV vc;
+val ta : Class = CV va;
+val tb : Class = CV vb;
+val tc : Class = CV vc;
 (* ... *)
 
 (** Classes **)
-val tA = CV vA;
-val tB = CV vB;
-val tC = CV vC;
+val tA : Class = CV vA;
+val tB : Class = CV vB;
+val tC : Class = CV vC;
 (* ... *)
 
 (** Formulas **)
-val fphi = (CFmVar vphi);
-val fpsi = (CFmVar vpsi);
-val fchi = (CFmVar vchi);
+val fphi : Fm = (CFmVar vphi);
+val fpsi : Fm = (CFmVar vpsi);
+val fchi : Fm = (CFmVar vchi);
 (* ... *)
 
+(** ==== Bold symbols ==== **)
+(* Due to "Bold = Encode o Quote", every type is Class here. *)
+(** Sets **)
+val ab : Class = BoldClass ta;
+val bb : Class = BoldClass tb;
+val cb : Class = BoldClass tc;
+(* ... *)
+
+(** Classes **)
+val Ab : Class = BoldClass tA;
+val Bb : Class = BoldClass tB;
+val Cb : Class = BoldClass tC;
+(* ... *)
+
+(** Formulas **)
+val phib : Class = BoldFm fphi;
+val psib : Class = BoldFm fpsi;
+val chib : Class = BoldFm fchi;
+(* ... *)
+
+(*
+val xb : Class = (EncClass (QuoteClass (CV (namelvl ("x",ze)))))
+val yb : Class = (EncClass (QuoteClass (CV (namelvl ("y",ze)))))
+
+val phib : Class = (EncFm (QuoteFm (CFmVar vphi)))
+val psib : Class = (EncFm (QuoteFm (CFmVar vpsi)))
+*)
 end; (*GlobalNames*)
 
 (*** TO PDF PART END ***)
 
+(*
+fun class_name (v:string) : TVar     = ((zero_name v),TClass);
+fun fm_name    (v:string) : TVar     = ((zero_name v),TFm); (* both funs are unnecessary *)
+*)
 
 structure GlobVar =
 struct
@@ -525,7 +576,7 @@ val vt = zero_name "t";
 val vu = zero_name "u";
 val vv = zero_name "v";
 val vw = zero_name "w";
-val vx = zero_name ("x");
+val vx = zero_name "x";
 val vy = zero_name "y";
 val vz = zero_name "z";
 
@@ -1645,9 +1696,9 @@ fun Bound_compaq
 ;
 
 fun Variable_compaq ((namelvl (na,lvl)) : Variable) : Variable =
-  namelvl (na,su lvl);
+  namelvl (na,Nat.succ lvl);
 
-(*fun meta ((q1,q2,q3) : Variable * Typ * nat) = (q1,q2,su q3);*)
+(*fun meta ((q1,q2,q3) : Variable * Typ * nat) = (q1,q2,Nat.succ q3);*)
 
 fun TVar_compaq ((q1,q2) : Variable * Typ) : TVar = 
   (Variable_compaq q1, Typ_compaq q2)
@@ -1699,7 +1750,7 @@ and Class_compaq (t:Class) : Class =
     CV v =>
     ( (*тип известен, неизменен, а левел - нет инфы*)
   case v of
-    namelvl (vna, vlvl) => CV (namelvl (vna, su vlvl))
+    namelvl (vna, vlvl) => CV (namelvl (vna, Nat.succ vlvl))
   | Cc => Cc
 (*  | CEps (v, f) => if Variable_eq x v then false else (Fm_isFree bovar x f) *)
   | CClass B => CClass (Bound_compaq Fm_compaq B)
@@ -1779,9 +1830,9 @@ fun Shift_meta
 
 
 fun Variable_meta ((namelvl (na,lvl)) : Variable) : Variable =
-  namelvl (na,su lvl);
+  namelvl (na,Nat.succ lvl);
 
-(*fun meta ((q1,q2,q3) : Variable * Typ * nat) = (q1,q2,su q3);*)
+(*fun meta ((q1,q2,q3) : Variable * Typ * nat) = (q1,q2,Nat.succ q3);*)
 
 fun TVar_meta ((q1,q2) : Variable * Typ) : TVar = 
   (Variable_meta q1, Typ_meta q2)
@@ -1833,7 +1884,7 @@ and Class_meta (t:Class) : Class =
     CV v =>
     ( (*тип известен, неизменен, а левел - нет инфы*)
   case v of
-    namelvl (vna, vlvl) => CV (namelvl (vna, su vlvl))
+    namelvl (vna, vlvl) => CV (namelvl (vna, Nat.succ vlvl))
     (*
      let
        val ideccnt = (Nat.toInt deccnt)
@@ -1846,7 +1897,7 @@ and Class_meta (t:Class) : Class =
        else (* i.e. if ideccnt = iq3 then finally: *)
       (  
       case q2 of 
-        TClass (*TClass*) => (if (q3 = ze) then (Variable_eq q1 v) else false)
+        TClass (*TClass*) => (if (q3 = Nat.zero) then (Variable_eq q1 v) else false)
       | _ => false
       )
      end
@@ -1934,7 +1985,7 @@ fun Shift_isFree
   : bool =
     case S of
     Quote     a => A_isFree (map TVar_meta bovar) (TVar_meta x) (   deccnt) (a)
-  | Antiquote a => A_isFree (              bovar) (          x) (su deccnt) (a)
+  | Antiquote a => A_isFree (              bovar) (          x) (Nat.succ deccnt) (a)
 ;
 
 
@@ -1964,8 +2015,8 @@ and Val_isFree (bovar : BOUND) (x:Variable * Typ) (deccnt:nat) (va:Val) : bool =
   | VTyp ty => ( Typ_isFree bovar x (deccnt:nat) ty )
 (* ======= *)
   (** ANTIQUOTATION: Meta **)
-  | VDec (t,ty) => (Class_isFree bovar x ((su deccnt):nat) t)
-  (** and (Typ_isFree bovar x ((su deccnt):nat) ty) **)
+  | VDec (t,ty) => (Class_isFree bovar x ((Nat.succ deccnt):nat) t)
+  (** and (Typ_isFree bovar x ((Nat.succ deccnt):nat) ty) **)
   (*sic! 
   It should increment deccnt. *)
   (* double-check? No, it is really good.*) 
@@ -2007,7 +2058,7 @@ and Class_isFree (bovar : BOUND)  (x:Variable * Typ) (deccnt:nat) (t:Class) : bo
         
         
         (** SIC? Double check:
-                           if (q3 = ze) then 
+                           if (q3 = Nat.zero) then 
                                (Variable_eq (namelvl (q1,q3)) v)
                             else
                                false) **)
@@ -2040,13 +2091,13 @@ and Class_isFree (bovar : BOUND)  (x:Variable * Typ) (deccnt:nat) (t:Class) : bo
   (** DELETE: (val CMetaClass = CEnc o VClass;) 
   ANTIQUOTATION: Meta 
   | CMetaClass t => (
-    Class_isFree bovar x (su deccnt) t
+    Class_isFree bovar x (Nat.succ deccnt) t
     (*
       case x of
         (na, ty, lvl) => (
       case lvl of
-        su lv => Class_isFree (na, ty, lv) (deccnt:nat) t  (* metalevel is decremented by 1 *)
-      | ze => raise (excErr "Unquoted meta in the class!")
+        Nat.succ lv => Class_isFree (na, ty, lv) (deccnt:nat) t  (* metalevel is decremented by 1 *)
+      | Nat.zero => raise (excErr "Unquoted meta in the class!")
     )*)    
     )
   *)
@@ -2108,8 +2159,8 @@ and Fm_isFree (bovar:BOUND)(x:Variable * Typ)(deccnt:nat)(A:Fm): bool =
   (* DELETE also wrong
   | CMetaFm t => (
       case lvl of
-        su lv => Class_isFree (na, ty, lv) (deccnt:nat) t
-      | ze    => raise (excErr "Unquoted meta in the formula!")
+        Nat.succ lv => Class_isFree (na, ty, lv) (deccnt:nat) t
+      | Nat.zero    => raise (excErr "Unquoted meta in the formula!")
     )
   *)
   
@@ -2249,9 +2300,9 @@ fun Shift_simsubst
 = (
   case S of
     Quote     a =>
-Option.map     Quote (A_simsubst (map TVar_meta acc) (map Restr_meta rl) (   deccnt) a)
+Option.map     Quote (A_simsubst (map TVar_meta acc) (map Restr_meta rl) (       deccnt) a)
   | Antiquote a =>
-Option.map Antiquote (A_simsubst (              acc) (               rl) (su deccnt) a) 
+Option.map Antiquote (A_simsubst (              acc) (               rl) (Nat.succ deccnt) a) 
   )
 ;
 
@@ -2305,7 +2356,7 @@ Variable_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (deccnt:nat) (x:Variable)
       case he of
         CSubst (v, VClass t) =>
         (
-          if ((Variable_eq v x)) then   (*andalso (lvl = ze) ? no... double check*)
+          if ((Variable_eq v x)) then   (*andalso (lvl = Nat.zero) ? no... double check*)
             (if (t = (CV v)) then
               SOME t  (*just an optimisation *)
             else
@@ -2466,7 +2517,7 @@ and
   Fm_simsubst [] [CSubst (x,t)] A
 *)
   Fm_subst (va:Val) (lvl:nat) (xm:Variable) (A:Fm) : Fm option =
-    Fm_simsubst [] [CSubst (xm,va)] ze A  (* double check it , maybe  (deccnt:nat) *)
+    Fm_simsubst [] [CSubst (xm,va)] Nat.zero A  (* double check it , maybe  (deccnt:nat) *)
 and
   Ctx_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (deccnt:nat) (Gamma:Ctx) : Ctx option = (
     case Gamma of
@@ -2809,7 +2860,7 @@ fun ForaL_stmt (A:Fm)(va:Val)(x:Variable)(d:Stmt) : Stmt =
   (case Atxl of
     [] => ERROR "ForaL: empty context!"
   | Atx::l =>
-  (case Fm_subst va ze x A of
+  (case Fm_subst va Nat.zero x A of
     NONE => ERROR eClassSubst
   | SOME Atx' =>
   if not(Fm_eq Atx Atx') then
@@ -2844,7 +2895,7 @@ fun app (fs,fp) ((s,p):Thm) = ((fs s),(fp p));
 fun ExisR_stmt (A:Fm)(va:Val)(x:Variable)(d:Stmt) : Stmt =
   case d of
     (CStmt (Fau, (CCtx l), Atx)) =>
-  (case Fm_subst va ze x A of
+  (case Fm_subst va Nat.zero x A of
     NONE => ERROR ("ExisR: " ^ eClassSubst)
   | SOME Atx' =>
   if not(Fm_eq Atx Atx') then
@@ -2865,10 +2916,10 @@ fun ForaR_stmt (A:Fm)(y:Variable)(x:Variable)(ty:Typ)(d:Stmt) : Stmt =
   case d of
     (CStmt (Fau, (CCtx l), Ayx)) =>
   let val rhs = (Fora (x,ty) A) in
-  (if (Fm_isFree [] (y,ty) ze rhs) orelse (disj_list (map (Fm_isFree [] (y,ty) ze) l)) then
+  (if (Fm_isFree [] (y,ty) Nat.zero rhs) orelse (disj_list (map (Fm_isFree [] (y,ty) Nat.zero) l)) then
     ERROR ("ForaR: " ^ "a free variable chosen.")
   else
-    (case Fm_subst (VClass (CV y)) ze x A of  (* по сути проверка, что все вхождения х свободны от y  ; used to be VClass*)
+    (case Fm_subst (VClass (CV y)) Nat.zero x A of  (* по сути проверка, что все вхождения х свободны от y  ; used to be VClass*)
       NONE => ERROR ("ForaR: " ^ eClassSubst) (*eVarSubst*)
     | SOME Ayx' => (
       if (Fm_eq Ayx Ayx') then
@@ -2899,14 +2950,14 @@ fun ExisL_stmt (A:Fm)(y:Variable)(x:Variable)(ty:Typ)(d:Stmt) : Stmt =
     (case Ayxl of
        []     => ERROR ("ExisL: not enough formulas in the context.")
      | Ayx::l =>
-    (case Fm_subst (VClass(*VClass*) (CV y)) ze x A of  (** double check it! *)
+    (case Fm_subst (VClass(*VClass*) (CV y)) Nat.zero x A of  (** double check it! *)
        NONE      => ERROR ("ExisL: " ^ eClassSubst) (*eVarSubst*)
      | SOME Ayx' =>
     (case Fm_eq Ayx Ayx' of
        false => ERROR (Fm_show Ayx;Fm_show Ayx';"ExisL: Such substitution does not give the first formula in the context.")
      | true  =>
           if
-            (disj_list (map (Fm_isFree [] (y,ty) ze) (B::(Exis (x,ty) A)::l)))
+            (disj_list (map (Fm_isFree [] (y,ty) Nat.zero) (B::(Exis (x,ty) A)::l)))
           then
             ERROR ("ExisL: " ^ "a free variable chosen.")
           else
@@ -3364,7 +3415,7 @@ sic! it may be enough, but is not computabely or even , since
  
 
 *) 
-  if (Class_isFree [] (v,TClass) ze K) then
+  if (Class_isFree [] (v,TClass) Nat.zero K) then
     ERROR "PowDef: variable should be fresh"
   else 
     STMT (CCtx []) (Eq (Power K) (Class v (Sub (CV v) K)))
@@ -3998,10 +4049,10 @@ fun ForaR_tac (y:Variable)(*(ty:Typ)*)(g:Goal) : Goal list * Validation = (
   (case Kon of
     CFora (ty,(CBind (x,A))) =>
   (
-  if (disj_list (map (Fm_isFree [] (y,ty) ze) ((Fora (x,ty) A)(*is it necessary?yes!*)::Ant))) then
+  if (disj_list (map (Fm_isFree [] (y,ty) Nat.zero) ((Fora (x,ty) A)(*is it necessary?yes!*)::Ant))) then
     raise (excErr "ForaR_tac: a free variable chosen.")
   else
-    case (Fm_subst (VClass(*VClass*) (CV y)) ze x A) of
+    case (Fm_subst (VClass(*VClass*) (CV y)) Nat.zero x A) of
       NONE => (raise (excErr "ForaR_tac: such substitution is not possible!"))
     | SOME Ayx =>
       let val newgoal = (CStmt (th, (CCtx Ant), Ayx)) in (
@@ -4019,7 +4070,7 @@ fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
   case d of
     CERROR s => ERROR s
   | ((l,f),p) =>
-  (if (Fm_isFree [] y ze (Exis x A)) orelse (disj_list (map (Fm_isFree [] y ze) l)) then
+  (if (Fm_isFree [] y Nat.zero (Exis x A)) orelse (disj_list (map (Fm_isFree [] y Nat.zero) l)) then
     ERROR ("ExisL: a free variable chosen.")
   else
     (case Fm_subst (CV y) x A of
@@ -4056,7 +4107,7 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation = (
   | SOME (x,A) =>
 (
   let val Ayx = A in
-  if (disj_list (map (Fm_isFree [] y ze) (Kon::(Exis x A)::Ant))) then
+  if (disj_list (map (Fm_isFree [] y Nat.zero) (Kon::(Exis x A)::Ant))) then
     raise (excErr "ExisL_tac: a free variable chosen.")
   else
       case (Fm_subst (CV y) x A) of
@@ -4093,7 +4144,7 @@ fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
        false => ERROR (Fm_show Ayx;Fm_show Ayx';"ExisL: Such substitution does not give the first formula in the context.")
      | true  =>
           if
-            (disj_list (map (Fm_isFree [] y ze) (B::(Exis x A)::l)))
+            (disj_list (map (Fm_isFree [] y Nat.zero) (B::(Exis x A)::l)))
           then
             ERROR ("ExisL: " ^ "a free variable chosen.")
           else
@@ -4126,10 +4177,10 @@ fun ExisL_tac (y: Variable)(g:Goal) : Goal list * Validation =
   (case ExA of
     CExis (ty,(CBind (x,A))) =>
   (
-  if (disj_list (map (Fm_isFree [] (y,ty) ze) (B::ExA::l))) then
+  if (disj_list (map (Fm_isFree [] (y,ty) Nat.zero) (B::ExA::l))) then
     raise (excErr "ExisL_tac: a free variable chosen!")
   else
-      case (Fm_subst (VClass(*VClass*) (CV y)) ze x A) of
+      case (Fm_subst (VClass(*VClass*) (CV y)) Nat.zero x A) of
         NONE => (raise (excErr "ExisL_tac: such substitution is not possible!"))
       | SOME Ayx => (
       let val newgoal = (CStmt (th, (CCtx (Ayx::l)), B)) in (
@@ -4194,7 +4245,7 @@ fun ForaL_tac (va:Val)(g:Goal) : Goal list * Validation =
      CFora (ty,(CBind (x,A))) =>
 (
   let
-    val Atx_opt = (Fm_subst va ze x A)
+    val Atx_opt = (Fm_subst va Nat.zero x A)
   in
       case Atx_opt of
         NONE => (raise (excErr "ForaL_tac: such substitution is not possible!"))
@@ -4229,7 +4280,7 @@ fun ExisR_tac (va:Val)(g:Goal) : Goal list * Validation =
   (case Kon of
       CExis (ty,(CBind (x,A))) => (
   let
-    val Atx_opt = (Fm_subst va ze x A)
+    val Atx_opt = (Fm_subst va Nat.zero x A)
     (*val _ = print_endl ("debug1: "^ (Fm_upp A))*)
   in
       case Atx_opt of
@@ -4868,7 +4919,7 @@ l |- psi[t/x]
 fun instance (B:Fm)(va:Val)(x:Variable) : Thm =
   (*try catch exception*)
   let
-    val Btx_opt = (Fm_subst va ze x B)
+    val Btx_opt = (Fm_subst va Nat.zero x B)
   in
     case Btx_opt of
       NONE     => ERROR "instance: such substitution is not possible"
@@ -4881,7 +4932,7 @@ fun inst (va:Val)(th:Thm): Thm =
     (CStmt (theor, l, (CFora (ty,(CBind (x,B)))))) => (
   let
     val _ = if (ty = typeof va) then () else ERROR "inst: Wrong type!" 
-    val Btx_opt = (Fm_subst va ze x B)
+    val Btx_opt = (Fm_subst va Nat.zero x B)
   in
     case Btx_opt of
       NONE     => ERROR "instance: such substitution is not possible"
@@ -5678,9 +5729,6 @@ fun main_DEMO() = (
   val _ = print_endl (sectioncolor^"Incompleteness-related statements"^Color_Off^":"); (*UBlue*)
   (*val _ = print_endl ("");*)
 (*
-  val CEncFm = CEnc o VFm;  
-  val CEncCtx = CEnc o VCtx;
-  val CEncClass = CEnc o VClass;
 *)
   (* val CFm = CEnc (VTyp TFm); *)
   val CFm = CEmb TFm;
@@ -5690,7 +5738,7 @@ fun main_DEMO() = (
   val CEncQau = CEnc (VTheory Qau);  
 *)
 (*(CMetaFm (CMetaClass ))*)
-  val vphicode = namelvl (sphi^sCode, ze)
+  val vphicode = namelvl (sphi^sCode, Nat.zero)
 (*  val vphicode = Variable_meta vphi;*)
   val tphi = CV vphicode;
   val fphi = (CFmVar vphi);
@@ -5722,7 +5770,7 @@ fun main_DEMO() = (
   end);
   (*val f007 = Fora (vphicode,TClass) (Impl (In tphi CFm ) f006);*)
   val _ = print_endl ("Let "^(Theory_upp [] 0 Qau)^" be Robinson's arithmetic.");
-  val _ = print_endl ("Let "^(Theory_upp [] 0 Tau)^" be a recusively axiomatizable theory of classes.");
+  val _ = print_endl ("Let "^(Theory_upp [] 0 Tau)^" be a recursively axiomatizable theory of classes.");
   val _ = print_endl ("Let "^(Theory_upp [] 0 Fau)^" be an extension(not recursively axiomatizable) of "^(Theory_upp [] 0 Tau)^" (in the extension\n\
 \ of the language that has all Henkin constants), which is complete,\n\
 \ and admits the reflexion axiom.");
