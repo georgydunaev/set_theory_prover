@@ -452,16 +452,25 @@ fun DecCtx   : Class -> Ctx   = (fn x => CVal2Ctx   (VDec (x,TCtx  )));
 ...*)
 
 (** Bold notation **)
-val BoldFm    :    Fm -> Class = EncFm    o QuoteFm   ;
-val BoldClass : Class -> Class = EncClass o QuoteClass;(*
-val BoldCtx   :   Ctx -> Class = CEncCtx o QuoteCtx;
-...*)
+val BoldFm    :    Fm -> Class = EncFm   ;
+val BoldClass : Class -> Class = EncClass;
+val BoldCtx   :   Ctx -> Class = EncCtx  ;
+(*...*)
 
 (** Dot notation **)
-val DotFm    : Class -> Fm    = AntiquoteFm    o DecFm   ;
-val DotClass : Class -> Class = AntiquoteClass o DecClass;(*
-val DotCtx   : Class -> Ctx   = AntiquoteCtx   o DecCtx  ;
+val Dot : Class -> Class = AntiquoteClass;
+
+(** Lower corner **)
+val LCornerFm    = DecFm    o QuoteClass;
+val LCornerClass = DecClass o QuoteClass;(*
+val LCornerCtx   = DecCtx   o QuoteClass;
 ...*)
+
+(** Upper corner **)
+val UCornerFm    = AntiquoteClass o EncFm   ;
+val UCornerClass = AntiquoteClass o EncClass;
+val UCornerCtx   = AntiquoteClass o EncCtx  ;
+(*...*)
 
 structure GlobalNames =
 struct
@@ -531,6 +540,15 @@ end; (*GlobalNames*)
 
 (*** TO PDF PART END ***)
 
+(* No need anymore:
+val BoldClass : Class -> Class = EncClass o QuoteClass;(*
+val BoldCtx   :   Ctx -> Class = CEncCtx o QuoteCtx;*)
+
+val DotFm    : Class -> Fm    = AntiquoteFm    o DecFm;
+val DotClass : Class -> Class = AntiquoteClass o DecClass;(*
+val DotCtx   : Class -> Ctx   = AntiquoteCtx   o DecCtx  ;
+...*)
+*)
 (*
 val xb : Class = (EncClass (QuoteClass (CV (namelvl ("x",ze)))))
 val yb : Class = (EncClass (QuoteClass (CV (namelvl ("y",ze)))))
