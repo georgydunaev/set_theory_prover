@@ -197,34 +197,25 @@ L**)
   | CClosure of Fm (* no need?, since "$\Wau \vdash \phi$" works, so todo: remove*)
   | CVal2Fm  of Val (** this is here because VDec is one of constructors of Val **)
 (**L\ \\
-  If I get rid of Val, then I will need to add DecFm here, DecClass in Class, etc.
+  If one gets rid of Val, then it will be necessary to add DecFm here, DecClass in Class, etc.
 \ But also I will be able to get rid of CVal2Fm.
 \ Why Val may be useful? Since Enc and Dec are declared,
 \ but not computed anyway, I will have to try to call a procedure which attempts a "normalisation"
 \ whenever it is needed and hope that it will do the job. Since the task is futile, it can stay,
 \ because it creates a setting for developing a better type theory. (with functions, etc)
 \ A Greek letter $\phi$ with a dot is just a notation for Antiquote (FmVar $\phi$).
-\ Antiquote is more useful than just variables metalevel, becaues it allows to include
-bigger structures, than just variables.\\
+\ Antiquote is more useful than just a variables metalevel, because it allows to include
+\ structures, bigger than just a variable.\\
 
  It it useful for example, in the context of the Diagonal Lemma:\\
- $\ulcorner \varphi \urcorner$ is by definition $\overline{\alpha(\varphi)}$.
-\ A symbol of "Quote" on the right side of the "|-" symbol($\vdash$)
-\ is not usually written in the standard mathematical notation
+ Upper corner brackets: "(AntiquoteFm o EncFm)" , so $\ulcorner \varphi \urcorner$ is by definition $\overline{\alpha(\varphi)}$.
+\ Lower corner brackets "(DecFm o QuoteFm)" are usually necessary in the proof assistant on the right side of the "|-" symbol($\vdash$), but they are
+\ not usually written in the standard mathematical notation
 (see \url{ https://en.wikipedia.org/wiki/Diagonal_lemma }).
-\ Nevertheless, it is necessary for Quote to be present there: it is just invisible.
-\ The proof assistant's notation is slightly different: it writes Quote if it is necessary.
-\ (low-priority todo: change it to the traditional one)
 L**)
   (** Quotation and antiquotation for formulas: **)  
   | CShiftFm of Fm Shift (** this is for expressive meta **)
-and Typ = (* No subtyping. *)
-  (* Syntactic types: (i.e. they consist of syntactic objects) 
-     Its purpose is to avoid annoying Encoding-Decoding procedures,
-     and state metatheoretical statements in a significantly simpler way. 
-     Prefix "T" is written only for better visual distinction between,
-     for example, SML-type Fm and SML-class TFm of SML-type "Typ".
-  *)
+and Typ =
     TFm
   | TClass
   | TCtx
@@ -541,6 +532,21 @@ end; (*GlobalNames*)
 (*** TO PDF PART END ***)
 
 (* No need anymore:
+\ Nevertheless, it is necessary for  to be present there: it is just invisible.
+\ The proof assistant's notation is slightly different: it writes Quote if it is necessary.
+\ (low-priority todo: change it to the traditional one)
+
+(* No subtyping. *)
+
+  (* Syntactic types: (i.e. they consist of syntactic objects) 
+  
+     Its purpose is to avoid annoying Encoding-Decoding procedures,
+     and state metatheoretical statements in a significantly simpler way. 
+     Prefix "T" is written only for better visual distinction between,
+     for example, SML-type Fm and SML-class TFm of SML-type "Typ".
+  *)
+
+
 val BoldClass : Class -> Class = EncClass o QuoteClass;(*
 val BoldCtx   :   Ctx -> Class = CEncCtx o QuoteCtx;*)
 
