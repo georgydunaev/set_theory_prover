@@ -215,7 +215,7 @@ L**)
 L**)
   (** Quotation and antiquotation for formulas: **)  
   | CShiftFm of Fm Shift (** this is for expressive meta **)
-and Typ =
+and Typ = 
     TFm
   | TClass
   | TCtx
@@ -243,8 +243,10 @@ and  Val = (* The type of the class theory's syntax, extended with VDec. *)
   | VRestr of Restr
   | VStmt of Stmt
   (* ------- *)
+(* it is commented to avoid paradoxes in the future:
   | VVal of Val (** reflexivity of Val seems unnecessary and dangerous, but it's okay **)
   | VTyp  of Typ
+*)
 (*| VList of Val list *)
 (*| VFun of Prf * *) (* Fm *) (* (Val list -> Val) *) (* too complicated *)
 (*| VList of Typ * (Val list)*)   (* heterogeneous list *)
@@ -1233,9 +1235,11 @@ fun typeof (va:Val) : Typ =
   | VRestr r => TRestr
   | VStmt s => TStmt
 (* ------- *)
+(* it is commented to avoid paradoxes in the future:
   | VVal v => TVal
   | VTyp ty => TTyp  (** if the type system is more complex, then raise an exception here! or no? 
 **)
+*)
 (*
   | VDec (t,ty) => (print_endl ("typeof: problem with "^(!Class_upp_ref  [] t)^"...");(ERROR "(typeof problem)"))
 *)
@@ -1285,7 +1289,7 @@ in
 end);
 
 
-val types = ["Fm","Class","Ctx","Theory","Prf","Restr","Stmt","Val","Typ"]; 
+val types = ["Fm","Class","Ctx","Theory","Prf","Restr","Stmt"(*,"Val","Typ"*)]; 
 
 
 val outstreamfilename = "generated_getters.ML";
@@ -1422,8 +1426,10 @@ fun Val_upp (bound:BOUND) (cnt:int) (va:Val) : string = (
   | VRestr r => ( Restr_upp bound (cnt:int) r )
   | VStmt  s => ( Stmt_upp bound (cnt:int) s )
 (* ------- *)
+(* it is commented to avoid paradoxes in the future:
   | VVal v  => ( Val_upp bound (cnt:int) v )
   | VTyp ty => ( Typ_upp bound (cnt:int) ty )
+*)
   (* del| VClass v  => (Class_upp bound v ) *)
   | VDec (t,ty) => ((String_toColoredString ("Dec"^(Typ_pp bound (cnt:int) ty)) (ref ICyan))^"("^(Class_upp bound (cnt:int) t)^")"
   )) 
@@ -1738,8 +1744,10 @@ and
   | VRestr r => VRestr (Restr_compaq r)
   | VStmt  s => VStmt (Stmt_compaq s)
 (* ------- *)
+(* it is commented to avoid paradoxes in the future:
   | VVal v  => VVal (Val_compaq v)
   | VTyp ty => VTyp (Typ_compaq ty)
+*)
 (* ======= *)
   (** ANTIQUOTATION: Meta **)
   | VDec (t,ty) => VDec ((Class_compaq t),ty) (*sic! double-check the type *)
@@ -1872,8 +1880,10 @@ and
   | VRestr r => VRestr (Restr_meta r)
   | VStmt  s => VStmt (Stmt_meta s)
 (* ------- *)
+(* it is commented to avoid paradoxes in the future:
   | VVal v  => VVal (Val_meta v)
   | VTyp ty => VTyp (Typ_meta ty)
+*)
 (* ======= *)
   (** ANTIQUOTATION: Meta **)
   | VDec (t,ty) => VDec ((Class_meta t),ty) (*sic! double-check the type *)
@@ -1887,8 +1897,10 @@ and Typ_meta (ty:Typ) : Typ =
   | TRestr => TRestr
   | TStmt  => TStmt
 (* ------- *)
+(* it is commented to avoid paradoxes in the future:
   | TVal => TVal
-  | TTyp => TTyp
+  | TTyp => TTyp (*this is dangerous*)
+*)
 and Theory_meta (th:Theory) : Theory =
   case th of
     Tau => Tau
@@ -2026,8 +2038,10 @@ and Val_isFree (bovar : BOUND) (x:Variable * Typ) (aqtcnt:nat) (va:Val) : bool =
   | VRestr r => (Restr_isFree bovar x (aqtcnt:nat) r)
   | VStmt  s => (Stmt_isFree bovar x (aqtcnt:nat) s)
 (* ------- *)
+(* it is commented to avoid paradoxes in the future:
   | VVal va2  => ( Val_isFree bovar x (aqtcnt:nat) va2 )
   | VTyp ty => ( Typ_isFree bovar x (aqtcnt:nat) ty )
+*)
 (* ======= *)
   (** ANTIQUOTATION: Meta **)
   | VDec (t,ty) => (Class_isFree bovar x ((Nat.succ aqtcnt):nat) t)
@@ -2410,8 +2424,10 @@ and
   | VRestr r => Option.map VRestr (Restr_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) r)
   | VStmt  s => Option.map VStmt (Stmt_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) s)
 (* ------- *)
+(* it is commented to avoid paradoxes in the future:
   | VVal v  => Option.map VVal (Val_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) v)
   | VTyp ty => Option.map VTyp (Typ_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) ty)
+*)
 (* ======= *)
   (** ANTIQUOTATION: Meta **)
   | VDec (t,ty) =>
