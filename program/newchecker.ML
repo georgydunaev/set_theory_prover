@@ -100,7 +100,7 @@ datatype 'a Bound =
   CBind of Variable * 'a
 ;
 
-(** Type of definable classes: **)  
+(** Type of definable classes: **)
 datatype Class =
   (** Class variable: **)
     CV of Variable 
@@ -216,36 +216,41 @@ L**)
   (** Quotation and antiquotation for formulas: **)  
   | CShiftFm of Fm Shift (** this is for expressive meta **)
 and Typ = 
-    TFm
+    TVariable
+  | TFm
   | TClass
   | TCtx
   | TTheory
   | TPrf
   | TRestr
   | TStmt
+  
   (* ------- *)
+  (* it is commented to avoid paradoxes in the future:
   | TTyp (** It is a label of the type Typ. **)
   (**
       Q: Is Typ in Typ?
       A: No. The label TTyp is in Typ. 
   **)
   | TVal
+  *)
   (** quite complicated to do, no need yet
   | TFun of (Typ list) * Typ 
   **)
 and  Val = (* The type of the class theory's syntax, extended with VDec. *)
-  (** Syntactic entities: **)
-    VFm   of Fm
-  | VClass of Class
-  | VCtx  of Ctx
-  | VTheory of Theory
-  | VPrf of Prf
-  | VRestr of Restr
-  | VStmt of Stmt
+  (** Syntactic entities: **) (** Note: VVal and VTyp must not be included. **)
+    VVariable of Variable
+  | VFm       of Fm
+  | VClass    of Class
+  | VCtx      of Ctx
+  | VTheory   of Theory
+  | VPrf      of Prf
+  | VRestr    of Restr
+  | VStmt     of Stmt
   (* ------- *)
 (* it is commented to avoid paradoxes in the future:
   | VVal of Val (** reflexivity of Val seems unnecessary and dangerous, but it's okay **)
-  | VTyp  of Typ
+  | VTyp of Typ
 *)
 (*| VList of Val list *)
 (*| VFun of Prf * *) (* Fm *) (* (Val list -> Val) *) (* too complicated *)
@@ -1227,16 +1232,17 @@ fun Typ_upp (bound:BOUND) (cnt:int) (ty:Typ) : string =
  
 fun typeof (va:Val) : Typ =
   case va of
-    VFm f => TFm
-  | VClass t => TClass
-  | VCtx c => TCtx
-  | VTheory th => TTheory
-  | VPrf p => TPrf
-  | VRestr r => TRestr
-  | VStmt s => TStmt
+    VVariable v => TVariable
+  | VFm       f => TFm
+  | VClass    t => TClass
+  | VCtx      c => TCtx
+  | VTheory  th => TTheory
+  | VPrf      p => TPrf
+  | VRestr    r => TRestr
+  | VStmt     s => TStmt
 (* ------- *)
 (* it is commented to avoid paradoxes in the future:
-  | VVal v => TVal
+  | VVal  v => TVal
   | VTyp ty => TTyp  (** if the type system is more complex, then raise an exception here! or no? 
 **)
 *)
@@ -1418,13 +1424,14 @@ fun Val_upp (bound:BOUND) (cnt:int) (va:Val) : string = (
   (optbegin (makestr bound va)) ^ 
   (
   case va of
-    VFm f   => (  Fm_upp bound (cnt:int) f )
-  | VClass t => (Class_upp bound (cnt:int) t )
-  | VCtx c  => ( Ctx_upp bound (cnt:int) c )
-  | VTheory th => ( Theory_upp bound (cnt:int) th )
-  | VPrf   p => "(todo Prf_upp)"(* Prf_upp bound p *)
-  | VRestr r => ( Restr_upp bound (cnt:int) r )
-  | VStmt  s => ( Stmt_upp bound (cnt:int) s )
+    VVariable v => "(todo Val_upp)"
+  | VFm       f => (    Fm_upp bound (cnt:int) f  )
+  | VClass    t => ( Class_upp bound (cnt:int) t  )
+  | VCtx      c => (   Ctx_upp bound (cnt:int) c  )
+  | VTheory  th => (Theory_upp bound (cnt:int) th )
+  | VPrf      p => "(todo Prf_upp)"(* Prf_upp bound p *)
+  | VRestr    r => ( Restr_upp bound (cnt:int) r  )
+  | VStmt     s => (  Stmt_upp bound (cnt:int) s  )
 (* ------- *)
 (* it is commented to avoid paradoxes in the future:
   | VVal v  => ( Val_upp bound (cnt:int) v )
@@ -1736,7 +1743,8 @@ and
 and
     Val_compaq (va:Val) : Val =
   case va of
-    VFm f   => VFm (Fm_compaq f)
+    VVariable v => ?
+  | VFm f   => VFm (Fm_compaq f)
   | VClass t => VClass (Class_compaq t)
   | VCtx c  => VCtx (Ctx_compaq c)
   | VTheory th => VTheory (Theory_compaq th)
@@ -1872,13 +1880,14 @@ and
 and
     Val_meta (va:Val) : Val =
   case va of
-    VFm f   => VFm (Fm_meta f)
-  | VClass t => VClass (Class_meta t)
-  | VCtx c  => VCtx (Ctx_meta c)
-  | VTheory th => VTheory (Theory_meta th)
-  | VPrf   p => (raise (ERROR "(todo Prf_meta)"))
-  | VRestr r => VRestr (Restr_meta r)
-  | VStmt  s => VStmt (Stmt_meta s)
+    VVariable v => VVariable (Variable_meta v )
+  | VFm       f => VFm       (      Fm_meta f )
+  | VClass    t => VClass    (   Class_meta t )
+  | VCtx      c => VCtx      (     Ctx_meta c )
+  | VTheory  th => VTheory   (  Theory_meta th)
+  | VPrf      p => (raise (ERROR "(todo Prf_meta)"))
+  | VRestr    r => VRestr    (Restr_meta    r )
+  | VStmt     s => VStmt     (Stmt_meta     s )
 (* ------- *)
 (* it is commented to avoid paradoxes in the future:
   | VVal v  => VVal (Val_meta v)
@@ -1931,7 +1940,8 @@ and Class_meta (t:Class) : Class =
     *)
     )
   | Cc => Cc
-(*  | CEps (v, f) => if Variable_eq x v then false else (Fm_meta bovar x f) *)
+(*??  | CEps (v, f) => if Variable_eq x v then false else (Fm_meta bovar x f) *)
+(* TODO: iota *) 
   | CClass B => CClass (Bound_meta Fm_meta B)
   | CLam t   => CLam (Bound_meta Class_meta t)  (* avoid *)
     
@@ -2377,6 +2387,7 @@ and
 (x:(Variable * Typ)) -- the variable to be substituted
 If, accidently, rl has 2 substitutions of the same variable, then only the 1st one is working.
 **)
+(** todo: rename to "ClassVariable_simsubst" **)
 Variable_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (x:Variable): Class option =
   case rl of
     [] => SOME (CV x)  (*default result if none of the substitutions happened *)
@@ -2416,13 +2427,14 @@ and
 and
     Val_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (va:Val) : Val option =
   case va of
-    VFm f   => Option.map VFm (Fm_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) f)
-  | VClass t => Option.map VClass (Class_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) t)
-  | VCtx c  => Option.map VCtx (Ctx_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) c)
-  | VTheory th => Option.map VTheory (Theory_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) th)
-  | VPrf   p => (raise (ERROR "(todo Prf_meta)"))
-  | VRestr r => Option.map VRestr (Restr_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) r)
-  | VStmt  s => Option.map VStmt (Stmt_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) s)
+    VVariable v => SOME (VVariable v) (* TODO! *)
+  | VFm       f => Option.map VFm (Fm_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) f)
+  | VClass    t => Option.map VClass (Class_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) t)
+  | VCtx      c => Option.map VCtx (Ctx_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) c)
+  | VTheory  th => Option.map VTheory (Theory_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) th)
+  | VPrf      p => (raise (ERROR "(todo Prf_meta)"))
+  | VRestr    r => Option.map VRestr (Restr_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) r)
+  | VStmt     s => Option.map VStmt (Stmt_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) s)
 (* ------- *)
 (* it is commented to avoid paradoxes in the future:
   | VVal v  => Option.map VVal (Val_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) v)
@@ -2439,16 +2451,18 @@ and
 and Typ_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (ty:Typ) : Typ option =
   (SOME (
   case ty of
-    TFm  => TFm
-  | TClass => TClass
-  | TCtx => TCtx
+    TFm     => TFm
+  | TClass  => TClass
+  | TCtx    => TCtx
   | TTheory => TTheory
-  | TPrf   => TPrf
-  | TRestr => TRestr
-  | TStmt  => TStmt
+  | TPrf    => TPrf
+  | TRestr  => TRestr
+  | TStmt   => TStmt
 (* ------- *)
+(* it is commented to avoid paradoxes in the future:
   | TVal => TVal
   | TTyp => TTyp
+*)
   ))
 and Theory_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (th:Theory) : Theory option =
   (SOME (
@@ -2490,15 +2504,15 @@ and Restr_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (r:Restr) :
   case r of
     CSubst (v, u) => CSubst (v, Class_simsubst acc rl (aqtcnt:nat) u)
 *)
-  | CEmptySet => SOME EmptySet
-  | CSets     => SOME Sets
-  | CPower t  => Option.map Power (Class_simsubst acc rl (aqtcnt:nat) t)
+  | CEmptySet      => SOME EmptySet
+  | CSets          => SOME Sets
+  | CPower       t => Option.map Power (Class_simsubst acc rl (aqtcnt:nat) t)
   | CImage (t1,t2) => (raise (excErr "work is in progress"))
   (*Option_map2 Image ((Class_simsubst acc rl t1),(Class_simsubst acc rl (aqtcnt:nat) t2))*)
-  | CEnc va =>  Option.map CEnc (Val_simsubst (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat) va)
-  | CEmb ty =>  Option.map CEmb (Typ_simsubst (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat) ty)
-  | CVal2Class  va  => Option.map CVal2Class  (Val_simsubst   acc rl aqtcnt va)  
-  | CShiftClass ts  => Option.map CShiftClass (Shift_simsubst Class_simsubst  acc rl aqtcnt ts)  
+  | CEnc        va => Option.map CEnc (Val_simsubst (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat) va)
+  | CEmb        ty => Option.map CEmb (Typ_simsubst (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat) ty)
+  | CVal2Class  va => Option.map CVal2Class  (Val_simsubst   acc rl aqtcnt va)  
+  | CShiftClass ts => Option.map CShiftClass (Shift_simsubst Class_simsubst  acc rl aqtcnt ts)  
 and
   Fm_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (A:Fm) : Fm option =
   case A of
@@ -2527,15 +2541,15 @@ and
   | CEq  (t1,t2) =>
       Option_map2 Eq   (Class_simsubst acc rl aqtcnt t1) (Class_simsubst acc rl aqtcnt t2)
   | CIn  (t1,t2) => Option_map2 In   (Class_simsubst acc rl (aqtcnt:nat) t1) (Class_simsubst acc rl (aqtcnt:nat) t2)
-  | CSet  t      => Option.map  Set  (Class_simsubst acc rl (aqtcnt:nat) t )
-  | CFunc t      => Option.map  Func (Class_simsubst acc rl (aqtcnt:nat) t )
+  | CSet       t => Option.map  Set  (Class_simsubst acc rl (aqtcnt:nat) t )
+  | CFunc      t => Option.map  Func (Class_simsubst acc rl (aqtcnt:nat) t )
   | CSub (t1,t2) => Option_map2 Sub  (Class_simsubst acc rl (aqtcnt:nat) t1) (Class_simsubst acc rl (aqtcnt:nat) t2)
   (*del : *)
-  | CCF n => SOME (CCF n)
+  | CCF        n => SOME (CCF n)
   
-  | CClosure f => SOME (CClosure f)
-  | CVal2Fm  va  => Option.map  CVal2Fm (Val_simsubst   acc rl aqtcnt va)
-  | CShiftFm fs  => Option.map CShiftFm (Shift_simsubst Fm_simsubst  acc rl aqtcnt fs)
+  | CClosure   f => SOME (CClosure f)
+  | CVal2Fm   va => Option.map  CVal2Fm (Val_simsubst   acc rl aqtcnt va)
+  | CShiftFm  fs => Option.map CShiftFm (Shift_simsubst Fm_simsubst  acc rl aqtcnt fs)
 (*  | CShiftClass ts  => Option.map CShiftClass (Class_simsubst  acc rl aqtcnt ts)  *)
 and
 (* old 
