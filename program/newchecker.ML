@@ -289,11 +289,11 @@ It is useful to convert it to an explicit value, when it is possible,
 **)
 and
   Prf =
-        Ccheat_prf of Stmt
+        PCheat_prf of Stmt
   | CWeakening_prf of  Fm * Prf
   |      CWeak_prf of Ctx * Prf
   |     CInCtx_prf of Ctx * Prf
-  |        CA0_prf of (* Ctx * *) Variable  (** The variable here is intended for classs **)
+  |        PA0_prf of (* Ctx * *) Variable  (** The variable here is intended for classs **)
   (*
   |        CA1_prf of Ctx * Fm * Fm
   |        CA2_prf of Ctx * Fm * Fm * Fm
@@ -323,17 +323,17 @@ In general:
 But it already encodes proofs...
 L**)
 
-  |        CMP_prf of Prf * Prf
-  |     CIdent_prf of Theory * Fm
+  |        PMP_prf of Prf * Prf
+  |     PIdent_prf of Theory * Fm
   |       CCut_prf of Prf * Prf
 
-  |     CAnd1L_prf of  Fm * Prf
-  |     CAnd2L_prf of  Fm * Prf
-  |      CAndR_prf of Prf * Prf
+  |     PAnd1L_prf of  Fm * Prf
+  |     PAnd2L_prf of  Fm * Prf
+  |      PAndR_prf of Prf * Prf
 
-  |      COr1R_prf of  Fm * Prf
-  |      COr2R_prf of  Fm * Prf
-  |       COrL_prf of Prf * Prf
+  |      POr1R_prf of  Fm * Prf
+  |      POr2R_prf of  Fm * Prf
+  |       POrL_prf of Prf * Prf
 
   |     PImplL_prf of Prf * Prf
   |     PImplR_prf of Prf
@@ -341,10 +341,10 @@ L**)
   |      PNegL_prf of  Fm * Prf
   |      PNegR_prf of       Prf
 
-  |     CForaL_prf of  Fm * Value     * Variable * Prf
-  |     CExisR_prf of  Fm * Value     * Variable * Prf
-  |     CForaR_prf of  Fm * Variable * Variable * Type * Prf
-  |     CExisL_prf of  Fm * Variable * Variable * Type * Prf
+  |     PForaL_prf of  Fm * Value     * Variable * Prf
+  |     PExisR_prf of  Fm * Value     * Variable * Prf
+  |     PForaR_prf of  Fm * Variable * Variable * Type * Prf
+  |     PExisL_prf of  Fm * Variable * Variable * Type * Prf
   (*
   |     CSaved_prf of string
   |     CSaved_prf of Prf ref
@@ -355,21 +355,21 @@ L**)
   |    CReduct_prf of Prf
   *)
   (** Built-in Axioms: **)
-  |   CComprAx_prf of Fm Bound (* (W:Class).phi *)
+  |   PComprAx_prf of Fm Bound (* (W:Class).phi *)
   (**L(* Epsilon induction: $((\power K \subseteq K) \implies (\V \subseteq K))$ *)L**)
-  |  CEpsIndAx_prf of Class(*K*)
+  |  PEpsIndAx_prf of Class(*K*)
   (* it is ok to use Class here, since no side conditions required. *)
-  |  CPowSetAx_prf of Class (* (A set) -> (Pow(A))*)
+  |  PPowSetAx_prf of Class (* (A set) -> (Pow(A))*)
   (** Built-in Definitions: **)
   (* forall A: forall B: ((A = B) <-> ((A $\subseteq$ B) $\land$ (A $\supseteq$ B)) ) *)
-  |     CEqDef_prf of (Variable) * (Variable)
-  |    CIffDef_prf of       Fm * Fm
+  |     PEqDef_prf of (Variable) * (Variable)
+  |    PIffDef_prf of       Fm * Fm
   (* forall A: forall B: ((A $\subseteq$ B) <-> forall x, x in A -> x in B) *)
-  |    CSubDef_prf of (Variable) * (Variable) * (Variable)
+  |    PSubDef_prf of (Variable) * (Variable) * (Variable)
   (* forall B: ( (B set) <-> exists x, x in B) *)
-  |    CSetDef_prf of (Variable) * (Variable)
+  |    PSetDef_prf of (Variable) * (Variable)
   (* Pow K = Class v (Sub v K) *) (* if v is not free in K *)
-  |    CPowDef_prf of Variable(*(v:Class)*) * Class(*K*)
+  |    PPowDef_prf of Variable(*(v:Class)*) * Class(*K*)
 ;
 
 
@@ -796,7 +796,7 @@ fun all_variables (f:Fm) : Variable list
 
 f
 **)
-(*val cheat_prf = Ccheat_prf;*)
+(*val cheat_prf = PCheat_prf;*)
 
 fun Ctx_isEmpty ((CCtx l):Ctx) : bool = (List.null l);
 
@@ -904,12 +904,12 @@ end;
 
 (** Carried versions of proof constructers **)
 
-fun     cheat_prf l A = Ccheat_prf (CStmt (Fau, l, A));
-(*val          A0_prf =    CA0_prf       ; *)
+fun     cheat_prf l A = PCheat_prf (CStmt (Fau, l, A));
+(*val          A0_prf =    PA0_prf       ; *)
 fun Weakening_prf A p = CWeakening_prf (A,p);
 fun      Weak_prf l p =      CWeak_prf (l,p);
 fun     InCtx_prf l p =     CInCtx_prf (l,p);
-fun        A0_prf v   =        CA0_prf (v);
+fun        A0_prf v   =        PA0_prf (v);
 
 fun        Credo_prf p   =     CCredo_prf (p);
 fun        Omnis_prf p   =     COmnis_prf (p);
@@ -917,27 +917,27 @@ fun        Omnis_prf p   =     COmnis_prf (p);
 fun      A1_prf l a b = CA1_prf (l,a,b);
 fun    A2_prf l a b c = CA2_prf (l,a,b,c);
 *)
-fun        MP_prf a b =    CMP_prf (a,b);
-fun     Ident_prf th f   = CIdent_prf (th,f);
+fun        MP_prf a b =    PMP_prf (a,b);
+fun     Ident_prf th f   = PIdent_prf (th,f);
 fun     Cut_prf p1 p2 =   CCut_prf (p1, p2);
 fun   ImplL_prf p1 p2 = PImplL_prf (p1, p2);
 fun   ImplR_prf     p = PImplR_prf p;
 
-fun     And1L_prf f p = CAnd1L_prf (f,p);
-fun     And2L_prf f p = CAnd2L_prf (f,p);
-fun    AndR_prf p1 p2 =  CAndR_prf (p1,p2);
+fun     And1L_prf f p = PAnd1L_prf (f,p);
+fun     And2L_prf f p = PAnd2L_prf (f,p);
+fun    AndR_prf p1 p2 =  PAndR_prf (p1,p2);
 
-fun    Or1R_prf f p   =  COr1R_prf (f,p);
-fun    Or2R_prf f p   =  COr2R_prf (f,p);
-fun     OrL_prf p1 p2 =   COrL_prf (p1,p2);
+fun    Or1R_prf f p   =  POr1R_prf (f,p);
+fun    Or2R_prf f p   =  POr2R_prf (f,p);
+fun     OrL_prf p1 p2 =   POrL_prf (p1,p2);
 
 fun    NegR_prf p     =  PNegR_prf p; (*Delta = Bot*)
 fun    NegL_prf f p   =  PNegL_prf (f,p); (*Delta = (Any Fm)*)
 
-fun ForaL_prf A va x p = CForaL_prf (A,va,x,p);
-fun ExisR_prf A va x p = CExisR_prf (A,va,x,p);
-fun ForaR_prf A y x ty p = CForaR_prf (A,y,x,ty,p);
-fun ExisL_prf A y x ty p = CExisL_prf (A,y,x,ty,p);
+fun ForaL_prf A va x p = PForaL_prf (A,va,x,p);
+fun ExisR_prf A va x p = PExisR_prf (A,va,x,p);
+fun ForaR_prf A y x ty p = PForaR_prf (A,y,x,ty,p);
+fun ExisL_prf A y x ty p = PExisL_prf (A,y,x,ty,p);
 
 (*
 fun WSelect_prf p f   = CWSelect_prf (p,f);
@@ -946,18 +946,18 @@ fun  Reduct_prf p     =  CReduct_prf p;
 *)
 
 (** Axioms **)
-(*fun  ComprAx_prf W' phi =  CComprAx_prf (W',phi);*)
-fun  ComprAx_prf bphi =  CComprAx_prf bphi;
-fun EpsIndAx_prf K      = CEpsIndAx_prf (K)     ;
-fun PowSetAx_prf K      = CPowSetAx_prf (K)     ;
+(*fun  ComprAx_prf W' phi =  PComprAx_prf (W',phi);*)
+fun  ComprAx_prf bphi =  PComprAx_prf bphi;
+fun EpsIndAx_prf K      = PEpsIndAx_prf (K)     ;
+fun PowSetAx_prf K      = PPowSetAx_prf (K)     ;
 
 (** Definitions **)
-fun  EqDef_prf x y   =  CEqDef_prf (x,y);
-fun IffDef_prf A B   = CIffDef_prf (A,B);
-fun SubDef_prf A B x = CSubDef_prf (A,B,x);
-fun SetDef_prf B x   = CSetDef_prf (B,x);
+fun  EqDef_prf x y   =  PEqDef_prf (x,y);
+fun IffDef_prf A B   = PIffDef_prf (A,B);
+fun SubDef_prf A B x = PSubDef_prf (A,B,x);
+fun SetDef_prf B x   = PSetDef_prf (B,x);
 (* x.B should be a "constant function from Class to Class" *)
-fun PowDef_prf x B   = CPowDef_prf (x,B);
+fun PowDef_prf x B   = PPowDef_prf (x,B);
 (*
 Write a proof
 *)
@@ -3557,7 +3557,7 @@ sig
   structure ThmWithPrf:ThmWithPrf
 end
   (*
-  val q:Thm = (([],Top), Ccheat_prf ([],Bot));
+  val q:Thm = (([],Top), PCheat_prf ([],Bot));
   *)
 
 structure THMS:>THMS =
@@ -3687,7 +3687,7 @@ struct
   fun ComprAx (bphi:Fm Bound) : Thm = (ComprAx_stmt bphi, ComprAx_prf bphi)
   fun EpsIndAx (K:Class) : Thm = (EpsIndAx_stmt K, EpsIndAx_prf K);
   fun PowSetAx (A:Class) : Thm = (PowSetAx_stmt A, PowSetAx_prf A);
-  (*|  CPowSetAx_prf of Class (* (A set) -> (Pow(A))*)*)
+  (*|  PPowSetAx_prf of Class (* (A set) -> (Pow(A))*)*)
   fun PowDef (v: Variable) (K:Class) : Thm = (PowDef_stmt v K, PowDef_prf v K);
 
 
@@ -3697,11 +3697,11 @@ struct
   (* derivation *)
   fun derive (p:Prf) : Stmt =
     case p of
-      Ccheat_prf (CStmt (Fau, l, A)) => (print_endl "cheater"; cheat_stmt l A) (*raise (excErr "Ccheat_prf")*)
+      PCheat_prf (CStmt (Fau, l, A)) => (print_endl "cheater"; cheat_stmt l A) (*raise (excErr "PCheat_prf")*)
     | CWeakening_prf (A,p1) => Weakening_stmt A (derive p1)
     | CWeak_prf      (l,p1) => Weak_stmt      l (derive p1)
     | CInCtx_prf     (l,p1) => InCtx_stmt     l (derive p1)
-    | CA0_prf v => A0_stmt v
+    | PA0_prf v => A0_stmt v
   (*
     | CA1_prf (c,f1,f2) => A1_stmt c f1 f2 (* Ctx * Fm * Fm*)
     | CA2_prf (c,f1,f2,f3) => A2_stmt c f1 f2 f3 (* Ctx * Fm * Fm * Fm*)
@@ -3709,39 +3709,39 @@ struct
     | CCredo_prf     (p1) => Credo_stmt (derive p1)
     | COmnis_prf     (p1) => Omnis_stmt (derive p1)
 
-    | CMP_prf (p1,p2) => MP_stmt (derive p1) (derive p2)
-    | CIdent_prf (th,a) => Ident_stmt th a
+    | PMP_prf (p1,p2) => MP_stmt (derive p1) (derive p2)
+    | PIdent_prf (th,a) => Ident_stmt th a
     | CCut_prf (p1, p2) => Cut_stmt (derive p1) (derive p2)
     | PImplL_prf (p1, p2) => ImplL_stmt (derive p1) (derive p2)
     | PImplR_prf p => ImplR_stmt (derive p)
 
-    | CAnd1L_prf (f,p) => And1L_stmt f (derive p)
-    | CAnd2L_prf (f,p) => And2L_stmt f (derive p)
-    | CAndR_prf (p1,p2) => AndR_stmt (derive p1) (derive p2)
+    | PAnd1L_prf (f,p) => And1L_stmt f (derive p)
+    | PAnd2L_prf (f,p) => And2L_stmt f (derive p)
+    | PAndR_prf (p1,p2) => AndR_stmt (derive p1) (derive p2)
 
-    | COr1R_prf (f,p)   => Or1R_stmt f (derive p)
-    | COr2R_prf (f,p)   => Or2R_stmt f (derive p)
-    | COrL_prf  (p1,p2) => OrL_stmt  (derive p1) (derive p2)
+    | POr1R_prf (f,p)   => Or1R_stmt f (derive p)
+    | POr2R_prf (f,p)   => Or2R_stmt f (derive p)
+    | POrL_prf  (p1,p2) => OrL_stmt  (derive p1) (derive p2)
 
     | PNegR_prf  p    => NegR_stmt (derive p)
     | PNegL_prf (f,p) => NegL_stmt f (derive p)
 
-    | CForaL_prf (A,va,x,p) => ForaL_stmt A va x (derive p)
-    | CExisR_prf (A,va,x,p) => ExisR_stmt A va x (derive p)
-    | CForaR_prf (A,y,x,ty,p) => ForaR_stmt A y x ty (derive p)
-    | CExisL_prf (A,y,x,ty,p) => ExisL_stmt A y x ty (derive p)
+    | PForaL_prf (A,va,x,p) => ForaL_stmt A va x (derive p)
+    | PExisR_prf (A,va,x,p) => ExisR_stmt A va x (derive p)
+    | PForaR_prf (A,y,x,ty,p) => ForaR_stmt A y x ty (derive p)
+    | PExisL_prf (A,y,x,ty,p) => ExisL_stmt A y x ty (derive p)
     (** Axioms **)
-    |  CComprAx_prf bphi => ComprAx_stmt bphi
-    | CEpsIndAx_prf K        => EpsIndAx_stmt K
-    | CPowSetAx_prf A        => PowSetAx_stmt A
+    |  PComprAx_prf bphi => ComprAx_stmt bphi
+    | PEpsIndAx_prf K        => EpsIndAx_stmt K
+    | PPowSetAx_prf A        => PowSetAx_stmt A
 
     (** Definitions **)
-    | CEqDef_prf   (x,y) => EqDef_stmt x y
-    | CIffDef_prf  (A,B) => IffDef_stmt A B
-    | CSetDef_prf  (B,x) => SetDef_stmt B x  (* forall B: ( (B set) <-> exists x: x in B) *)
+    | PEqDef_prf   (x,y) => EqDef_stmt x y
+    | PIffDef_prf  (A,B) => IffDef_stmt A B
+    | PSetDef_prf  (B,x) => SetDef_stmt B x  (* forall B: ( (B set) <-> exists x: x in B) *)
     (* only if x is not free in B !!! *)
-    | CSubDef_prf (A,B,x) => SubDef_stmt A B x
-    | CPowDef_prf (v,K) => PowDef_stmt v K  (* Pow K = Class v (Sub v K) *)
+    | PSubDef_prf (A,B,x) => SubDef_stmt A B x
+    | PPowDef_prf (v,K) => PowDef_stmt v K  (* Pow K = Class v (Sub v K) *)
   ;
   
 
@@ -3751,11 +3751,11 @@ struct
   (** OLD DEFINITION OF "check": **)
   fun slow_check (p:Prf) : Thm =
     case p of
-      Ccheat_prf (CStmt (Fau, l, A)) => (print_endl "cheater"; cheat l A) (*raise (excErr "Ccheat_prf")*)
+      PCheat_prf (CStmt (Fau, l, A)) => (print_endl "cheater"; cheat l A) (*raise (excErr "PCheat_prf")*)
     | CWeakening_prf (A,p1) => Weakening A (check p1)
     | CWeak_prf      (l,p1) => Weak      l (check p1)
     | CInCtx_prf     (l,p1) => InCtx     l (check p1)
-    | CA0_prf v => A0 v
+    | PA0_prf v => A0 v
 
     | COmnis_prf p1 => Omnis (check p1)
     | CCredo_prf p1 => Credo (check p1)
@@ -3764,44 +3764,44 @@ struct
     | CA1_prf (c,f1,f2) => A1 c f1 f2 (* Ctx * Fm * Fm*)
     | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* Ctx * Fm * Fm * Fm*)
   *)
-    | CMP_prf (p1,p2) => MP (check p1) (check p2)
-    | CIdent_prf (th,a) => Ident th a
+    | PMP_prf (p1,p2) => MP (check p1) (check p2)
+    | PIdent_prf (th,a) => Ident th a
     | CCut_prf (p1, p2) => Cut (check p1) (check p2)
     | PImplL_prf (p1, p2) => ImplL (check p1) (check p2)
     | PImplR_prf p => ImplR (check p)
 
-    | CAnd1L_prf (f,p) => And1L f (check p)
-    | CAnd2L_prf (f,p) => And2L f (check p)
-    | CAndR_prf (p1,p2) => AndR (check p1) (check p2)
+    | PAnd1L_prf (f,p) => And1L f (check p)
+    | PAnd2L_prf (f,p) => And2L f (check p)
+    | PAndR_prf (p1,p2) => AndR (check p1) (check p2)
 
-    | COr1R_prf (f,p)   => Or1R f (check p)
-    | COr2R_prf (f,p)   => Or2R f (check p)
-    | COrL_prf  (p1,p2) => OrL  (check p1) (check p2)
+    | POr1R_prf (f,p)   => Or1R f (check p)
+    | POr2R_prf (f,p)   => Or2R f (check p)
+    | POrL_prf  (p1,p2) => OrL  (check p1) (check p2)
 
     | PNegR_prf  p    => NegR (check p)
     | PNegL_prf (f,p) => NegL f (check p)
 
-    | CForaL_prf (A,va,x,p) => ForaL A va x (check p)
-    | CExisR_prf (A,va,x,p) => ExisR A va x (check p)
-    | CForaR_prf (A,y,x,ty,p) => ForaR A y x ty (check p)
-    | CExisL_prf (A,y,x,ty,p) => ExisL A y x ty (check p)
+    | PForaL_prf (A,va,x,p) => ForaL A va x (check p)
+    | PExisR_prf (A,va,x,p) => ExisR A va x (check p)
+    | PForaR_prf (A,y,x,ty,p) => ForaR A y x ty (check p)
+    | PExisL_prf (A,y,x,ty,p) => ExisL A y x ty (check p)
     (** Axioms **)
-    |  CComprAx_prf bphi => ComprAx bphi
-    | CEpsIndAx_prf K        => EpsIndAx K
-    | CPowSetAx_prf A        => PowSetAx A
+    |  PComprAx_prf bphi => ComprAx bphi
+    | PEpsIndAx_prf K        => EpsIndAx K
+    | PPowSetAx_prf A        => PowSetAx A
 
     (** Definitions **)
-    | CEqDef_prf   (x,y) => EqDef x y
-    | CIffDef_prf  (A,B) => IffDef A B
-    | CSetDef_prf   (B,x) => SetDef   B x  (* forall B: ( (B set) <-> exists x: x in B) *)
-    | CSubDef_prf (A,B,x) => SubDef A B x
-    | CPowDef_prf (v,K) => PowDef v K  (* Pow K = Class v (Sub v K) *)
+    | PEqDef_prf   (x,y) => EqDef x y
+    | PIffDef_prf  (A,B) => IffDef A B
+    | PSetDef_prf   (B,x) => SetDef   B x  (* forall B: ( (B set) <-> exists x: x in B) *)
+    | PSubDef_prf (A,B,x) => SubDef A B x
+    | PPowDef_prf (v,K) => PowDef v K  (* Pow K = Class v (Sub v K) *)
   ;
 
 
 fun prev_proofs (p:Prf) : Prf list =
   case p of
-    Ccheat_prf (CStmt (Fau, l,A)) => []
+    PCheat_prf (CStmt (Fau, l,A)) => []
   | CWeakening_prf (A, p1) => [p1]
   | CWeak_prf      (l, p1) => [p1]
   | CInCtx_prf     (l, p1) => [p1]
@@ -3809,39 +3809,39 @@ fun prev_proofs (p:Prf) : Prf list =
   | CCredo_prf     (p1) => [p1]
   | COmnis_prf     (p1) => [p1]
   
-  | CA0_prf v => []
-  | CMP_prf (p1,p2) => [p1, p2]
-  | CIdent_prf a => []
+  | PA0_prf v => []
+  | PMP_prf (p1,p2) => [p1, p2]
+  | PIdent_prf a => []
   | CCut_prf (p1, p2) => [p1, p2]
   | PImplL_prf (p1, p2) => [p1, p2]
   | PImplR_prf p => [p]
 
-  | CAnd1L_prf (f,p) => [p]
-  | CAnd2L_prf (f,p) => [p]
-  | CAndR_prf (p1,p2) => [p1, p2]
+  | PAnd1L_prf (f,p) => [p]
+  | PAnd2L_prf (f,p) => [p]
+  | PAndR_prf (p1,p2) => [p1, p2]
 
-  | COr1R_prf (f,p)   => [p]
-  | COr2R_prf (f,p)   => [p]
-  | COrL_prf  (p1,p2) => [p1, p2]
+  | POr1R_prf (f,p)   => [p]
+  | POr2R_prf (f,p)   => [p]
+  | POrL_prf  (p1,p2) => [p1, p2]
 
   | PNegR_prf  p    => [p]
   | PNegL_prf (f,p) => [p]
 
-  | CForaL_prf (A,va,x,p) => [p]
-  | CExisR_prf (A,va,x,p) => [p]
-  | CForaR_prf (A,y,x,ty,p) => [p]
-  | CExisL_prf (A,y,x,ty,p) => [p]
+  | PForaL_prf (A,va,x,p) => [p]
+  | PExisR_prf (A,va,x,p) => [p]
+  | PForaR_prf (A,y,x,ty,p) => [p]
+  | PExisL_prf (A,y,x,ty,p) => [p]
   (** Axioms **)
-  |  CComprAx_prf bphi => []
-  | CEpsIndAx_prf K        => []
-  | CPowSetAx_prf A        => []
+  |  PComprAx_prf bphi => []
+  | PEpsIndAx_prf K        => []
+  | PPowSetAx_prf A        => []
 
   (** Definitions **)
-  | CEqDef_prf    (s,t) => []
-  | CIffDef_prf   (A,B) => []
-  | CSetDef_prf   (B,x) => []
-  | CSubDef_prf (A,B,x) => []
-  | CPowDef_prf   (v,K) => []
+  | PEqDef_prf    (s,t) => []
+  | PIffDef_prf   (A,B) => []
+  | PSetDef_prf   (B,x) => []
+  | PSubDef_prf (A,B,x) => []
+  | PPowDef_prf   (v,K) => []
 ;
 
 (* old
@@ -3904,13 +3904,13 @@ and calcPlusV (acc:int) (p:Prf) (ln:int)
     in (newthm, (acc,oldthm,oldln+ln+1)::h) end
 and checkPlus (acc:int) (p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
   case p of
-    Ccheat_prf (CStmt (Fau, l, A))  => raise (excErr "checkPlus: ")
-  | CA0_prf l => raise (excErr "checkPlus: ")
+    PCheat_prf (CStmt (Fau, l, A))  => raise (excErr "checkPlus: ")
+  | PA0_prf l => raise (excErr "checkPlus: ")
 (*  | CA1_prf (c,f1,f2) => A1 c f1 f2 (* Ctx * Fm * Fm*)
   | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* Ctx * Fm * Fm * Fm*)
-  | CMP_prf (t1,t2) => MP (checkPlus (acc+1) t1) (checkPlus (acc+1) t2)(*Thm * Thm*)
+  | PMP_prf (t1,t2) => MP (checkPlus (acc+1) t1) (checkPlus (acc+1) t2)(*Thm * Thm*)
 *)
-  | CIdent_prf (th,a) => (Ident th a, [])
+  | PIdent_prf (th,a) => (Ident th a, [])
 (*
   | CCut_prf (p1, p2) => Cut (checkPlus (acc+1) p1) (checkPlus (acc+1) p2)
   | PImplL_prf (p1, p2) => ImplL (checkPlus (acc+1) p1) (checkPlus (acc+1) p2)
@@ -3921,21 +3921,21 @@ and checkPlus (acc:int) (p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
       val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
       val newthm = ImplR oldthm
     in (newthm, (acc,oldthm, oldln+ln+1)::h) end
-  | CAnd1L_prf (f,p) => raise (excErr "checkPlus: ")
-  | CAnd2L_prf (f,p) => raise (excErr "checkPlus: ")
-  | CAndR_prf (p1,p2) => raise (excErr "checkPlus: ")
+  | PAnd1L_prf (f,p) => raise (excErr "checkPlus: ")
+  | PAnd2L_prf (f,p) => raise (excErr "checkPlus: ")
+  | PAndR_prf (p1,p2) => raise (excErr "checkPlus: ")
 
-  | COr1R_prf (f,p) => raise (excErr "checkPlus: ")
-  | COr2R_prf (f,p) => raise (excErr "checkPlus: ")
-  | COrL_prf (p1,p2) => raise (excErr "checkPlus: ")
+  | POr1R_prf (f,p) => raise (excErr "checkPlus: ")
+  | POr2R_prf (f,p) => raise (excErr "checkPlus: ")
+  | POrL_prf (p1,p2) => raise (excErr "checkPlus: ")
 
   | PNegR_prf p => raise (excErr "checkPlus: ")
   | PNegL_prf (f,p) => raise (excErr "checkPlus: ")
 
-  | CForaL_prf (A,va,x,p) => (calcPlusT acc p ln ForaL A va x)
-  | CExisR_prf (A,va,x,p) => (calcPlusT acc p ln ExisR A va x)
-  | CForaR_prf (A,y,x,ty,p) => (calcPlusV acc p ln ForaR A y x ty)
-  | CExisL_prf (A,y,x,ty,p) => (calcPlusV acc p ln ExisL A y x ty)
+  | PForaL_prf (A,va,x,p) => (calcPlusT acc p ln ForaL A va x)
+  | PExisR_prf (A,va,x,p) => (calcPlusT acc p ln ExisR A va x)
+  | PForaR_prf (A,y,x,ty,p) => (calcPlusV acc p ln ForaR A y x ty)
+  | PExisL_prf (A,y,x,ty,p) => (calcPlusV acc p ln ExisL A y x ty)
   | _ => raise (excErr "checkPlus _")
 ;
 
