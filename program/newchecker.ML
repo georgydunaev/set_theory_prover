@@ -49,7 +49,7 @@ listings. Comments with "*" are ignored. Important to start and end comment on a
 (**
 It is a name of a function which maps values of type "formula" to formula, if a value is of
 different type, then it maps value to some unspecified default formula(for example, $\bot$).
-Actually, MetaFm = CVal2Fm o VDec . Note that CVal2Fm and generated functions a a bit different.
+Actually, MetaFm = FVal2Fm o VDec . Note that FVal2Fm and generated functions a a bit different.
 This is rather thechnical thing , just for the programmer's convenience: it allows having one
 constructor Dec instead of many: DecFm, DecClass, DecCtx, etc. It is ommited in printing. 
 **)
@@ -173,32 +173,32 @@ and
   | FmTop
   | FmNeg   of Fm
   | FImpl  of Fm * Fm
-  | CIff   of Fm * Fm
-  | CAnd   of Fm * Fm
-  | COr    of Fm * Fm
-  | CFora  of Type * (Fm Bound)
-  | CExis  of Type * (Fm Bound)
+  | FIff   of Fm * Fm
+  | FAnd   of Fm * Fm
+  | FOr    of Fm * Fm
+  | FFora  of Type * (Fm Bound)
+  | FExis  of Type * (Fm Bound)
 (** For quantifiers, "a type of variable" must be stated explicitly for variable binding. **)
-(*| CTruth   of (Class * Class * Class) *)  (**L(* a boring first-order version of $\vdash$ *)L**) 
-  | CTruth of Stmt  (** Other names: "Der", "True", etc **)
+(*| FTruth   of (Class * Class * Class) *)  (**L(* a boring first-order version of $\vdash$ *)L**) 
+  | FTruth of Stmt  (** Other names: "Der", "True", etc **)
   (** Equality **)
-  | CEq    of Class * Class
+  | FEq    of Class * Class
 (**L\ \\
 Set/Class--theoretic part of the definition:\\
 Some necessary propositional symbols of class theory, which are built--in for the time being. 
 L**)
-  | CIn    of Class * Class
-  | CSet   of Class
-  | CFunc  of Class
-  | CSub   of Class * Class
+  | FIn    of Class * Class
+  | FSet   of Class
+  | FFunc  of Class
+  | FSub   of Class * Class
   (** Temporary, for debug: closed formulas **)
-  | CCF    of string
+  | FCF    of string
   (** Closure operator (it just bounds all variables as universal quantifier)**)
-  | CClosure of Fm (* no need?, since "$\Wau \vdash \phi$" works, so todo: remove*)
-  | CVal2Fm  of Value (** this is here because VDec is one of constructors of Value **)
+  | FClosure of Fm (* no need?, since "$\Wau \vdash \phi$" works, so todo: remove*)
+  | FVal2Fm  of Value (** this is here because VDec is one of constructors of Value **)
 (**L\ \\
   If one gets rid of Val, then it will be necessary to add DecFm here, DecClass in Class, etc.
-\ But also I will be able to get rid of CVal2Fm.
+\ But also I will be able to get rid of FVal2Fm.
 \ Why Value may be useful? Since Enc and Dec are declared,
 \ but not computed anyway, I will have to try to call a procedure which attempts a "normalisation"
 \ whenever it is needed and hope that it will do the job. Since the task is futile, it can stay,
@@ -214,7 +214,7 @@ L**)
 (see \url{ https://en.wikipedia.org/wiki/Diagonal_lemma }).
 L**)
   (** Quotation and antiquotation for formulas: **)  
-  | CShiftFm of Fm Shift (** this is for expressive meta **)
+  | FShift of Fm Shift (** this is for expressive meta **)
 and Kind =
     KSmall    (** ((Set Fm):Small)   (Small:Kind), (Large:Kind) **)
   | KLarge
@@ -290,21 +290,21 @@ It is useful to convert it to an explicit value, when it is possible,
 and
   Prf =
         PCheat_prf of Stmt
-  | CWeakening_prf of  Fm * Prf
-  |      CWeak_prf of Ctx * Prf
-  |     CInCtx_prf of Ctx * Prf
+  | PWeakening_prf of  Fm * Prf
+  |      PWeak_prf of Ctx * Prf
+  |     PInCtx_prf of Ctx * Prf
   |        PA0_prf of (* Ctx * *) Variable  (** The variable here is intended for classs **)
   (*
   |        CA1_prf of Ctx * Fm * Fm
   |        CA2_prf of Ctx * Fm * Fm * Fm
   Todo: just write all axioms from the PDF here.
   *)
-  | CS1 of Theory * Ctx * Fm * Value * Variable
+  | PS1_prf of Theory * Ctx * Fm * Value * Variable
  (* during the checking it must confirm, that a value has a type(i.e. Type),
  which is the same as a variable type(i.e. Type) *)
-  | CCredo_prf  of Prf
-  | COmnis_prf  of Prf
-  | CHenkin_prf of Prf (* (Variableable) * Fm *)
+  | PCredo_prf  of Prf
+  | POmnis_prf  of Prf
+  | PHenkin_prf of Prf (* (Variableable) * Fm *)
 (**    
       Fau, Gamma |- exists x, phi
       ---------------------------
@@ -325,7 +325,7 @@ L**)
 
   |        PMP_prf of Prf * Prf
   |     PIdent_prf of Theory * Fm
-  |       CCut_prf of Prf * Prf
+  |       PCut_prf of Prf * Prf
 
   |     PAnd1L_prf of  Fm * Prf
   |     PAnd2L_prf of  Fm * Prf
@@ -346,13 +346,13 @@ L**)
   |     PForaR_prf of  Fm * Variable * Variable * Type * Prf
   |     PExisL_prf of  Fm * Variable * Variable * Type * Prf
   (*
-  |     CSaved_prf of string
-  |     CSaved_prf of Prf ref
+  |     PSaved_prf of string
+  |     PSaved_prf of Prf ref
   *)
   (*
-  |   CWSelect_prf of Prf * Fm
-  |    CDouble_prf of Prf
-  |    CReduct_prf of Prf
+  |   PWSelect_prf of Prf * Fm
+  |    PDouble_prf of Prf
+  |    PReduct_prf of Prf
   *)
   (** Built-in Axioms: **)
   |   PComprAx_prf of Fm Bound (* (W:Class).phi *)
@@ -373,7 +373,7 @@ L**)
 ;
 
 
-val TClass    = TLarge LClass; (* todo rename *)
+val TClass    = TLarge LClass;
 
 val TVariable = TSmall SVariable;
 val TFm       = TSmall SFm      ;
@@ -390,8 +390,8 @@ type BOUND = (Variable * Type) list;
 val     QuoteClass : Class -> Class = (fn t => (CShiftClass (Quote     t)));
 val AntiquoteClass : Class -> Class = (fn t => (CShiftClass (Antiquote t)));
 
-val     QuoteFm : Fm -> Fm = (fn f => (CShiftFm   (    Quote f)));
-val AntiquoteFm : Fm -> Fm = (fn f => (CShiftFm   (Antiquote f)));
+val     QuoteFm : Fm -> Fm = (fn f => (FShift   (    Quote f)));
+val AntiquoteFm : Fm -> Fm = (fn f => (FShift   (Antiquote f)));
 
 
 (*** Structure Thm ***)
@@ -474,7 +474,7 @@ val EncCtx   :   Ctx -> Class = CEnc o VCtx  ;
 (* ... *)
 
 (** Decoding **)
-val DecFm    : Class -> Fm    = (fn x => CVal2Fm    (VDec (x,TFm   )));
+val DecFm    : Class -> Fm    = (fn x => FVal2Fm    (VDec (x,TFm   )));
 val DecClass : Class -> Class = (fn x => CVal2Class (VDec (x,TClass)));(*
 fun DecCtx   : Class -> Ctx   = (fn x => CVal2Ctx   (VDec (x,TCtx  )));
 ...*)
@@ -714,7 +714,7 @@ val tphi = CV vphi;
 
 (** CLOSED FORMULAS (temporarily) **)
 
-fun CF n = CCF n;
+fun CF n = FCF n;
 val AA = (CF "AA");
 val BB = (CF "BB");
 val CC = (CF "CC");
@@ -804,8 +804,8 @@ fun Ctx_isEmpty ((CCtx l):Ctx) : bool = (List.null l);
 (** Curried constructors for classs **)
 fun Bind  v f =  CBind (v, f);
 
-fun Fora  ((v,ty):TVar) f =  CFora (ty,(Bind v f));
-fun Exis  ((v,ty):TVar) f =  CExis (ty,(Bind v f));
+fun Fora  ((v,ty):TVar) f =  FFora (ty,(Bind v f));
+fun Exis  ((v,ty):TVar) f =  FExis (ty,(Bind v f));
 fun Class v f = CClass (Bind v f);
 
 fun Eps   v f =   CEps (Bind v f);
@@ -825,23 +825,23 @@ fun Restr_toClass r = case r of CSubst (v,t) => t;
 (*val None = CNone;*)
 (*val Any  = CAny ;*)
 
-(*fun Truth t1 t2 t3 = CTruth (t1, t2, t3);*)
-fun Truth s = CTruth s;
+(*fun Truth t1 t2 t3 = FTruth (t1, t2, t3);*)
+fun Truth s = FTruth s;
 
 val Bot = FmBot;
 val Top = FmTop;
 fun Neg f = FmNeg f;
-fun Eq t1 t2 = CEq (t1, t2);
+fun Eq t1 t2 = FEq (t1, t2);
 fun Impl t1 t2 = FImpl (t1, t2);
-fun Iff t1 t2 = CIff (t1, t2);
-fun And t1 t2 = CAnd (t1, t2);
-fun Or t1 t2 = COr (t1, t2);
+fun Iff t1 t2 = FIff (t1, t2);
+fun And t1 t2 = FAnd (t1, t2);
+fun Or t1 t2 = FOr (t1, t2);
 
-fun In t1 t2 = CIn (t1, t2);
-fun Sub t1 t2 = CSub (t1, t2);
+fun In t1 t2 = FIn (t1, t2);
+fun Sub t1 t2 = FSub (t1, t2);
 
-fun Set t = CSet t;
-fun Func t = CFunc t;
+fun Set t = FSet t;
+fun Func t = FFunc t;
 
 val EmptySet = CEmptySet;
 fun Power t  = CPower t ;
@@ -855,13 +855,13 @@ infix -->
 val op --> = FImpl
 
 infix /\
-val op /\ = CAnd
+val op /\ = FAnd
 
 infix \/
-val op \/ = COr
+val op \/ = FOr
 
 infix <->
-val op <-> = CIff
+val op <-> = FIff
 
 (* Unfortunately, Unicode is not supported:
 infix ⊆
@@ -906,43 +906,43 @@ end;
 
 fun     cheat_prf l A = PCheat_prf (CStmt (Fau, l, A));
 (*val          A0_prf =    PA0_prf       ; *)
-fun Weakening_prf A p = CWeakening_prf (A,p);
-fun      Weak_prf l p =      CWeak_prf (l,p);
-fun     InCtx_prf l p =     CInCtx_prf (l,p);
+fun Weakening_prf A p = PWeakening_prf (A,p);
+fun      Weak_prf l p =      PWeak_prf (l,p);
+fun     InCtx_prf l p =     PInCtx_prf (l,p);
 fun        A0_prf v   =        PA0_prf (v);
 
-fun        Credo_prf p   =     CCredo_prf (p);
-fun        Omnis_prf p   =     COmnis_prf (p);
+fun        Credo_prf p   =     PCredo_prf (p);
+fun        Omnis_prf p   =     POmnis_prf (p);
 (*
 fun      A1_prf l a b = CA1_prf (l,a,b);
 fun    A2_prf l a b c = CA2_prf (l,a,b,c);
 *)
-fun        MP_prf a b =    PMP_prf (a,b);
-fun     Ident_prf th f   = PIdent_prf (th,f);
-fun     Cut_prf p1 p2 =   CCut_prf (p1, p2);
-fun   ImplL_prf p1 p2 = PImplL_prf (p1, p2);
-fun   ImplR_prf     p = PImplR_prf p;
+fun        MP_prf a b  =    PMP_prf (a,b);
+fun     Ident_prf th f = PIdent_prf (th,f);
+fun     Cut_prf p1 p2  =   PCut_prf (p1, p2);
+fun   ImplL_prf p1 p2  = PImplL_prf (p1, p2);
+fun   ImplR_prf     p  = PImplR_prf p;
 
-fun     And1L_prf f p = PAnd1L_prf (f,p);
-fun     And2L_prf f p = PAnd2L_prf (f,p);
-fun    AndR_prf p1 p2 =  PAndR_prf (p1,p2);
+fun     And1L_prf f p  = PAnd1L_prf (f,p);
+fun     And2L_prf f p  = PAnd2L_prf (f,p);
+fun    AndR_prf p1 p2  =  PAndR_prf (p1,p2);
 
-fun    Or1R_prf f p   =  POr1R_prf (f,p);
-fun    Or2R_prf f p   =  POr2R_prf (f,p);
-fun     OrL_prf p1 p2 =   POrL_prf (p1,p2);
+fun    Or1R_prf f p    =  POr1R_prf (f,p);
+fun    Or2R_prf f p    =  POr2R_prf (f,p);
+fun     OrL_prf p1 p2  =   POrL_prf (p1,p2);
 
-fun    NegR_prf p     =  PNegR_prf p; (*Delta = Bot*)
-fun    NegL_prf f p   =  PNegL_prf (f,p); (*Delta = (Any Fm)*)
+fun    NegR_prf p      =  PNegR_prf p; (*Delta = Bot*)
+fun    NegL_prf f p    =  PNegL_prf (f,p); (*Delta = (Any Fm)*)
 
-fun ForaL_prf A va x p = PForaL_prf (A,va,x,p);
-fun ExisR_prf A va x p = PExisR_prf (A,va,x,p);
+fun ForaL_prf A va x p   = PForaL_prf (A,va,x,p);
+fun ExisR_prf A va x p   = PExisR_prf (A,va,x,p);
 fun ForaR_prf A y x ty p = PForaR_prf (A,y,x,ty,p);
 fun ExisL_prf A y x ty p = PExisL_prf (A,y,x,ty,p);
 
 (*
-fun WSelect_prf p f   = CWSelect_prf (p,f);
-fun  Double_prf p     =  CDouble_prf p;
-fun  Reduct_prf p     =  CReduct_prf p;
+fun WSelect_prf p f   = PWSelect_prf (p,f);
+fun  Double_prf p     =  PDouble_prf p;
+fun  Reduct_prf p     =  PReduct_prf p;
 *)
 
 (** Axioms **)
@@ -1452,7 +1452,7 @@ fun Class2CEnc bound (t:Class) : Value =   (*Class2CEnc*)
 ;
 
 
-fun CTruthToStmt bound (eTh, eG, eF) : Stmt =
+fun FTruthToStmt bound (eTh, eG, eF) : Stmt =
     let
       val th' = Value2VTheory bound (Class2CEnc bound eTh)
       val  g' = Value2VCtx    bound (Class2CEnc bound eG )
@@ -1462,16 +1462,16 @@ fun CTruthToStmt bound (eTh, eG, eF) : Stmt =
     end
 ;
 
-(* fun StmtToCTruth (s:Stmt) : Fm = CMetaFm (CEnc (VStmt s)); (* type mismatch! *) *)
+(* fun StmtToFTruth (s:Stmt) : Fm = CMetaFm (CEnc (VStmt s)); (* type mismatch! *) *)
 
 (*
-fun StmtToCTruth (CStmt (th', g', f')) : Fm =
+fun StmtToFTruth (CStmt (th', g', f')) : Fm =
     let
       val eTh = (CEnc (VTheory th'))
       val eG  = (CEnc (VCtx g'))
       val eF  = (CEnc (VFm f'))
     in  
-      CTruth (eTh, eG, eF)
+      FTruth (eTh, eG, eF)
     end
 ;
 
@@ -1622,9 +1622,9 @@ and
     FmBot => sBot
   | FmTop => sTop
   | FmVar v => FmVarOc_toString bound (cnt:int) v
-  | CTruth s => (*(eTh, eG, eF)*)
+  | FTruth s => (*(eTh, eG, eF)*)
       (parenf (
-        Stmt_upp bound (cnt:int) s (*(CTruthToStmt bound (eTh, eG, eF))*)
+        Stmt_upp bound (cnt:int) s (*(FTruthToStmt bound (eTh, eG, eF))*)
       ) flag)
 
   (*
@@ -1641,28 +1641,28 @@ and
 (*  ("FmCodeToFm("^(Class_upp bound t)^")") (*Fm_decode, FmCodeToFm *) *)
   | FmNeg f => ""^sNeg^""^(Fm_uppb_hlp f true)^""
   | FImpl (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sImpl^(Fm_uppb_hlp f2 true)) flag
-  | CIff  (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sIff ^(Fm_uppb_hlp f2 true)) flag
-  | CAnd  (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sAnd ^(Fm_uppb_hlp f2 true)) flag
-  | COr   (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sOr  ^(Fm_uppb_hlp f2 true)) flag
+  | FIff  (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sIff ^(Fm_uppb_hlp f2 true)) flag
+  | FAnd  (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sAnd ^(Fm_uppb_hlp f2 true)) flag
+  | FOr   (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sOr  ^(Fm_uppb_hlp f2 true)) flag
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
  (* (Class_upp [(v,ty)] (CV v)) *)
- | CFora (ty, (CBind (v, f))) => parenf (sFora^""^(display_bvar (cnt:int) v ty)^","^(Fm_upp_hlp ((v,ty)::bound) (cnt:int) f true)) flag
- | CExis (ty, (CBind (v, f))) => parenf (sExis^""^(display_bvar (cnt:int) v ty)^","^(Fm_upp_hlp ((v,ty)::bound) (cnt:int) f true)) flag
-  | CEq (t1,t2) => (Class_uppb t1)^"="^(Class_uppb t2)
+ | FFora (ty, (CBind (v, f))) => parenf (sFora^""^(display_bvar (cnt:int) v ty)^","^(Fm_upp_hlp ((v,ty)::bound) (cnt:int) f true)) flag
+ | FExis (ty, (CBind (v, f))) => parenf (sExis^""^(display_bvar (cnt:int) v ty)^","^(Fm_upp_hlp ((v,ty)::bound) (cnt:int) f true)) flag
+  | FEq (t1,t2) => (Class_uppb t1)^"="^(Class_uppb t2)
 (*
-  | CExists t => paren(Class_uppb t)^sExists
+  | FExists t => paren(Class_uppb t)^sExists
   | CUnique t => paren(Class_uppb t)^sUnique
 *)
-  | CIn  (t1,t2) => parenf ((Class_uppb t1)^sIn ^(Class_uppb t2)) true
-  | CSet t => parenf ((Class_uppb t)^" set") true
-  | CFunc t => parenf ((Class_uppb t)^" function") true
-  | CSub (t1,t2) => parenf ((Class_uppb t1)^sSub^(Class_uppb t2)) true
+  | FIn  (t1,t2) => parenf ((Class_uppb t1)^sIn ^(Class_uppb t2)) true
+  | FSet t => parenf ((Class_uppb t)^" set") true
+  | FFunc t => parenf ((Class_uppb t)^" function") true
+  | FSub (t1,t2) => parenf ((Class_uppb t1)^sSub^(Class_uppb t2)) true
 
-  | CCF n => n
+  | FCF n => n
 
-  | CClosure f => "Closure("^(Fm_uppb_hlp f true)^")"
-  | CVal2Fm va  => (*"Val2Fm("^*)(Val_upp bound (cnt:int) va)(*^")"*) (* no need to print a technical thing *)
-  | CShiftFm fs => Shift_upp (Fm_upp) bound (cnt:int) fs 
+  | FClosure f => "Closure("^(Fm_uppb_hlp f true)^")"
+  | FVal2Fm va  => (*"Val2Fm("^*)(Val_upp bound (cnt:int) va)(*^")"*) (* no need to print a technical thing *)
+  | FShift fs => Shift_upp (Fm_upp) bound (cnt:int) fs 
   end
 and
  Fm_upp (bound:BOUND) (cnt:int) (x:Fm) = Fm_upp_hlp bound  (cnt:int) (x:Fm) true(*false*)
@@ -1878,23 +1878,23 @@ and Fm_compaq (A:Fm): Fm =
   | FmTop => FmTop
   | FmNeg f => FmNeg (Fm_compaq f)
   | FImpl (f1, f2) => FImpl((Fm_compaq f1),(Fm_compaq f2))
-  | CIff  (f1, f2) => CIff ((Fm_compaq f1),(Fm_compaq f2))
-  | CAnd  (f1, f2) => CAnd ((Fm_compaq f1),(Fm_compaq f2))
-  | COr   (f1, f2) => COr ((Fm_compaq f1),(Fm_compaq f2))
-  | CFora (ty,B) => CFora (ty,Bound_compaq Fm_compaq B)
-  | CExis (ty,B) => CExis (ty,Bound_compaq Fm_compaq B)
-  | CEq (t1,t2) => CEq ((Class_compaq t1),(Class_compaq t2))
-  | CTruth s => CTruth (Stmt_compaq s)
-  | CIn (t1,t2) => CIn ((Class_compaq t1),(Class_compaq t2))
-  | CSet t => CSet (Class_compaq t)
-  | CFunc t => CFunc (Class_compaq t)
-  | CSub (t1,t2) => CSub ((Class_compaq t1),(Class_compaq t2))
+  | FIff  (f1, f2) => FIff ((Fm_compaq f1),(Fm_compaq f2))
+  | FAnd  (f1, f2) => FAnd ((Fm_compaq f1),(Fm_compaq f2))
+  | FOr   (f1, f2) => FOr ((Fm_compaq f1),(Fm_compaq f2))
+  | FFora (ty,B) => FFora (ty,Bound_compaq Fm_compaq B)
+  | FExis (ty,B) => FExis (ty,Bound_compaq Fm_compaq B)
+  | FEq (t1,t2) => FEq ((Class_compaq t1),(Class_compaq t2))
+  | FTruth s => FTruth (Stmt_compaq s)
+  | FIn (t1,t2) => FIn ((Class_compaq t1),(Class_compaq t2))
+  | FSet t => FSet (Class_compaq t)
+  | FFunc t => FFunc (Class_compaq t)
+  | FSub (t1,t2) => FSub ((Class_compaq t1),(Class_compaq t2))
 
-  | CCF n => CCF n (*DEL*)  
-  | CClosure f => CClosure f
-  | CVal2Fm va  => CVal2Fm (Val_compaq va) (** DOUBLE CHECK THAT **)
+  | FCF n => FCF n (*DEL*)  
+  | FClosure f => FClosure f
+  | FVal2Fm va  => FVal2Fm (Val_compaq va) (** DOUBLE CHECK THAT **)
   
-  | CShiftFm ts => Shift_compaq ts Fm_compaq
+  | FShift ts => Shift_compaq ts Fm_compaq
 and
  Ctx_compaq (Gamma:Ctx) : Ctx =
    case Gamma of
@@ -2036,22 +2036,22 @@ and Fm_meta (A:Fm): Fm =
   | FmTop => FmTop
   | FmNeg f => FmNeg (Fm_meta f)
   | FImpl (f1, f2) => FImpl((Fm_meta f1),(Fm_meta f2))
-  | CIff  (f1, f2) => CIff ((Fm_meta f1),(Fm_meta f2))
-  | CAnd  (f1, f2) => CAnd ((Fm_meta f1),(Fm_meta f2))
-  | COr   (f1, f2) => COr ((Fm_meta f1),(Fm_meta f2))
-  | CFora (ty,B) => CFora (ty,Bound_meta Fm_meta B)
-  | CExis (ty,B) => CExis (ty,Bound_meta Fm_meta B)
-  | CEq (t1,t2) => CEq ((Class_meta t1),(Class_meta t2))
-  | CTruth s => CTruth (Stmt_meta s)
-  | CIn (t1,t2) => CIn ((Class_meta t1),(Class_meta t2))
-  | CSet t => CSet (Class_meta t)
-  | CFunc t => CFunc (Class_meta t)
-  | CSub (t1,t2) => CSub ((Class_meta t1),(Class_meta t2))
+  | FIff  (f1, f2) => FIff ((Fm_meta f1),(Fm_meta f2))
+  | FAnd  (f1, f2) => FAnd ((Fm_meta f1),(Fm_meta f2))
+  | FOr   (f1, f2) => FOr ((Fm_meta f1),(Fm_meta f2))
+  | FFora (ty,B) => FFora (ty,Bound_meta Fm_meta B)
+  | FExis (ty,B) => FExis (ty,Bound_meta Fm_meta B)
+  | FEq (t1,t2) => FEq ((Class_meta t1),(Class_meta t2))
+  | FTruth s => FTruth (Stmt_meta s)
+  | FIn (t1,t2) => FIn ((Class_meta t1),(Class_meta t2))
+  | FSet t => FSet (Class_meta t)
+  | FFunc t => FFunc (Class_meta t)
+  | FSub (t1,t2) => FSub ((Class_meta t1),(Class_meta t2))
 
-  | CCF n => CCF n (*DEL*)  
-  | CClosure f => CClosure f
-  | CVal2Fm va  => CVal2Fm (Val_meta va) (** DOUBLE CHECK THAT **)
-  | CShiftFm ts => CShiftFm (Shift_meta Fm_meta ts)
+  | FCF n => FCF n (*DEL*)  
+  | FClosure f => FClosure f
+  | FVal2Fm va  => FVal2Fm (Val_meta va) (** DOUBLE CHECK THAT **)
+  | FShift ts => FShift (Shift_meta Fm_meta ts)
 and
  Ctx_meta (Gamma:Ctx) : Ctx =
    case Gamma of
@@ -2251,19 +2251,19 @@ and Fm_isFree (bovar:BOUND)(x:Variable * Type)(aqtcnt:nat)(A:Fm): bool =
   | FmTop => false
   | FmNeg f => Fm_isFree bovar x (aqtcnt:nat) f
   | FImpl (f1, f2) => ((Fm_isFree bovar x (aqtcnt:nat) f1) orelse (Fm_isFree bovar x (aqtcnt:nat) f2))
-  | CIff  (f1, f2) => ((Fm_isFree bovar x (aqtcnt:nat) f1) orelse (Fm_isFree bovar x (aqtcnt:nat) f2))
-  | CAnd  (f1, f2) => ((Fm_isFree bovar x (aqtcnt:nat) f1) orelse (Fm_isFree bovar x (aqtcnt:nat) f2))
-  | COr   (f1, f2) => ((Fm_isFree bovar x (aqtcnt:nat) f1) orelse (Fm_isFree bovar x (aqtcnt:nat) f2))
-  | CFora (ty,B) => Bound_isFree ty Fm_isFree bovar x (aqtcnt:nat) B
-  | CExis (ty,B) => Bound_isFree ty Fm_isFree bovar x (aqtcnt:nat) B
-  | CEq (t1,t2) => (Class_isFree bovar x (aqtcnt:nat) t1) orelse (Class_isFree bovar x (aqtcnt:nat) t2)
+  | FIff  (f1, f2) => ((Fm_isFree bovar x (aqtcnt:nat) f1) orelse (Fm_isFree bovar x (aqtcnt:nat) f2))
+  | FAnd  (f1, f2) => ((Fm_isFree bovar x (aqtcnt:nat) f1) orelse (Fm_isFree bovar x (aqtcnt:nat) f2))
+  | FOr   (f1, f2) => ((Fm_isFree bovar x (aqtcnt:nat) f1) orelse (Fm_isFree bovar x (aqtcnt:nat) f2))
+  | FFora (ty,B) => Bound_isFree ty Fm_isFree bovar x (aqtcnt:nat) B
+  | FExis (ty,B) => Bound_isFree ty Fm_isFree bovar x (aqtcnt:nat) B
+  | FEq (t1,t2) => (Class_isFree bovar x (aqtcnt:nat) t1) orelse (Class_isFree bovar x (aqtcnt:nat) t2)
 (*
-  | CExists t => (Class_isFree bovar x t)
+  | FExists t => (Class_isFree bovar x t)
   | CUnique t => (Class_isFree bovar x t)
 *)
 (*  | CQuoteFm t => Fm_isFree (Variable_meta x) t*)
-  | CTruth s => Stmt_isFree bovar x (aqtcnt:nat) s   (* maybe add one meta? maybe better not *)
-    (*CTruth (eTh, eG, eF) =>
+  | FTruth s => Stmt_isFree bovar x (aqtcnt:nat) s   (* maybe add one meta? maybe better not *)
+    (*FTruth (eTh, eG, eF) =>
     (
       (Class_isFree bovar x eTh)
         orelse
@@ -2280,18 +2280,18 @@ and Fm_isFree (bovar:BOUND)(x:Variable * Type)(aqtcnt:nat)(A:Fm): bool =
     )
   *)
   
-  | CIn (t1,t2) => (Class_isFree bovar x (aqtcnt:nat) t1) orelse (Class_isFree bovar x (aqtcnt:nat) t2)
-  | CSet t => (Class_isFree bovar x (aqtcnt:nat) t)
-  | CFunc t =>  (Class_isFree bovar x (aqtcnt:nat) t)
-  | CSub (t1,t2) => (Class_isFree bovar x (aqtcnt:nat) t1) orelse (Class_isFree bovar x (aqtcnt:nat) t2)
+  | FIn (t1,t2) => (Class_isFree bovar x (aqtcnt:nat) t1) orelse (Class_isFree bovar x (aqtcnt:nat) t2)
+  | FSet t => (Class_isFree bovar x (aqtcnt:nat) t)
+  | FFunc t =>  (Class_isFree bovar x (aqtcnt:nat) t)
+  | FSub (t1,t2) => (Class_isFree bovar x (aqtcnt:nat) t1) orelse (Class_isFree bovar x (aqtcnt:nat) t2)
 
-  | CCF n => false
+  | FCF n => false
   
-  | CClosure _ => false (** Sic! closure of formula. CLosure of Class is also possible! 
+  | FClosure _ => false (** Sic! closure of formula. CLosure of Class is also possible! 
   closure works only on the level, so it must be either fixed or deleted!
   **)
-  | CVal2Fm va  => Val_isFree bovar x aqtcnt va
-  | CShiftFm fs => Shift_isFree Fm_isFree bovar x aqtcnt fs
+  | FVal2Fm va  => Val_isFree bovar x aqtcnt va
+  | FShift fs => Shift_isFree Fm_isFree bovar x aqtcnt fs
 and
  Ctx_isFree (bovar:BOUND) (x : Variable * Type) (aqtcnt:nat) (Gamma:Ctx) : bool =
    case Gamma of
@@ -2600,33 +2600,33 @@ and
   *)
   | FmNeg         f => va1 Neg  acc rl (aqtcnt:nat) f
   | FImpl (f1, f2) => va2 Impl acc rl (aqtcnt:nat) f1 f2
-  | CIff  (f1, f2) => va2 Iff  acc rl (aqtcnt:nat) f1 f2
-  | CAnd  (f1, f2) => va2 And  acc rl (aqtcnt:nat) f1 f2
-  | COr   (f1, f2) => va2 Or   acc rl (aqtcnt:nat) f1 f2
-  | CFora (ty,B) =>
-      Option.map (fn q=>CFora (ty,q)) ((Bound_simsubst ty Fm_simsubst) acc rl (aqtcnt:nat) B)
-  | CExis (ty,B) =>
-      Option.map (fn q=>CExis (ty,q)) ((Bound_simsubst ty Fm_simsubst) acc rl (aqtcnt:nat) B)
+  | FIff  (f1, f2) => va2 Iff  acc rl (aqtcnt:nat) f1 f2
+  | FAnd  (f1, f2) => va2 And  acc rl (aqtcnt:nat) f1 f2
+  | FOr   (f1, f2) => va2 Or   acc rl (aqtcnt:nat) f1 f2
+  | FFora (ty,B) =>
+      Option.map (fn q=>FFora (ty,q)) ((Bound_simsubst ty Fm_simsubst) acc rl (aqtcnt:nat) B)
+  | FExis (ty,B) =>
+      Option.map (fn q=>FExis (ty,q)) ((Bound_simsubst ty Fm_simsubst) acc rl (aqtcnt:nat) B)
 (*
-  | CFora (v, f) => va1 (Fora v) (v::acc) (clean_rl v rl) (aqtcnt:nat) f
-  | CExis (v, f) => va1 (Exis v) (v::acc) (clean_rl v rl) (aqtcnt:nat) f
+  | FFora (v, f) => va1 (Fora v) (v::acc) (clean_rl v rl) (aqtcnt:nat) f
+  | FExis (v, f) => va1 (Exis v) (v::acc) (clean_rl v rl) (aqtcnt:nat) f
 *)
 (*
-  | CExists t => SOME (CExists (Class_simsubst acc rl (aqtcnt:nat) t))
+  | FExists t => SOME (FExists (Class_simsubst acc rl (aqtcnt:nat) t))
   | CUnique t => SOME (CUnique (Class_simsubst acc rl (aqtcnt:nat) t))
 *)
-  | CEq  (t1,t2) =>
+  | FEq  (t1,t2) =>
       Option_map2 Eq   (Class_simsubst acc rl aqtcnt t1) (Class_simsubst acc rl aqtcnt t2)
-  | CIn  (t1,t2) => Option_map2 In   (Class_simsubst acc rl (aqtcnt:nat) t1) (Class_simsubst acc rl (aqtcnt:nat) t2)
-  | CSet       t => Option.map  Set  (Class_simsubst acc rl (aqtcnt:nat) t )
-  | CFunc      t => Option.map  Func (Class_simsubst acc rl (aqtcnt:nat) t )
-  | CSub (t1,t2) => Option_map2 Sub  (Class_simsubst acc rl (aqtcnt:nat) t1) (Class_simsubst acc rl (aqtcnt:nat) t2)
+  | FIn  (t1,t2) => Option_map2 In   (Class_simsubst acc rl (aqtcnt:nat) t1) (Class_simsubst acc rl (aqtcnt:nat) t2)
+  | FSet       t => Option.map  Set  (Class_simsubst acc rl (aqtcnt:nat) t )
+  | FFunc      t => Option.map  Func (Class_simsubst acc rl (aqtcnt:nat) t )
+  | FSub (t1,t2) => Option_map2 Sub  (Class_simsubst acc rl (aqtcnt:nat) t1) (Class_simsubst acc rl (aqtcnt:nat) t2)
   (*del : *)
-  | CCF        n => SOME (CCF n)
+  | FCF        n => SOME (FCF n)
   
-  | CClosure   f => SOME (CClosure f)
-  | CVal2Fm   va => Option.map  CVal2Fm (Val_simsubst   acc rl aqtcnt va)
-  | CShiftFm  fs => Option.map CShiftFm (Shift_simsubst Fm_simsubst  acc rl aqtcnt fs)
+  | FClosure   f => SOME (FClosure f)
+  | FVal2Fm   va => Option.map  FVal2Fm (Val_simsubst   acc rl aqtcnt va)
+  | FShift  fs => Option.map FShift (Shift_simsubst Fm_simsubst  acc rl aqtcnt fs)
 (*  | CShiftClass ts  => Option.map CShiftClass (Class_simsubst  acc rl aqtcnt ts)  *)
 and
 (* old 
@@ -2686,7 +2686,7 @@ val Fau = CEncFau;
 val EncTau = CEncTheory CTau;
 val EncFau = CEncTheory CFau;
 
-fun Truth theoryarg ctxarg fmarg = CTruth ((EncTheory theoryarg), (EncCtx ctxarg), (EncFm fmarg));
+fun Truth theoryarg ctxarg fmarg = FTruth ((EncTheory theoryarg), (EncCtx ctxarg), (EncFm fmarg));
 
 (* no need, it will not be printed *)
 **)
@@ -3301,7 +3301,7 @@ fun decode_fm (t:Class) : Fm =
 
 *)
 (*(eTh, eG, eF)
-      CTruth (CEnc (VTheory Fau),CEnc valG,CEnc valA) => (CStmt (Fau, (Val2VCtx [] valG), (Val2VFm [] valA)))
+      FTruth (CEnc (VTheory Fau),CEnc valG,CEnc valA) => (CStmt (Fau, (Val2VCtx [] valG), (Val2VFm [] valA)))
 
 *)
 
@@ -3315,7 +3315,7 @@ fun Credo_stmt (GFPrA:Stmt) : Stmt =
         (
         if (l = []) then
           case FPrA of
-            CTruth stm => stm
+            FTruth stm => stm
           | _ =>  ERROR "Credo: the rule is not applicable for this formula."
         else
           ERROR "Credo: the context is not empty."
@@ -3328,12 +3328,12 @@ fun Credo_stmt (GFPrA:Stmt) : Stmt =
 
 (** Necessitation **)
 fun Omnis_stmt (TGA:Stmt) : Stmt =
-      (CStmt (Fau, (CCtx []), CTruth TGA))
+      (CStmt (Fau, (CCtx []), FTruth TGA))
 ;
 (*
   case GA of
     (CStmt (Fau, G, A)) =>
-      (CStmt (Fau, (CCtx []), CTruth (CEnc (VTheory Fau), CEnc (VCtx G), CEnc (VFm A))))
+      (CStmt (Fau, (CCtx []), FTruth (CEnc (VTheory Fau), CEnc (VCtx G), CEnc (VFm A))))
 ;
 *)
 fun MP_stmt (A:Stmt)(AtoB:Stmt) : Stmt =
@@ -3698,20 +3698,20 @@ struct
   fun derive (p:Prf) : Stmt =
     case p of
       PCheat_prf (CStmt (Fau, l, A)) => (print_endl "cheater"; cheat_stmt l A) (*raise (excErr "PCheat_prf")*)
-    | CWeakening_prf (A,p1) => Weakening_stmt A (derive p1)
-    | CWeak_prf      (l,p1) => Weak_stmt      l (derive p1)
-    | CInCtx_prf     (l,p1) => InCtx_stmt     l (derive p1)
+    | PWeakening_prf (A,p1) => Weakening_stmt A (derive p1)
+    | PWeak_prf      (l,p1) => Weak_stmt      l (derive p1)
+    | PInCtx_prf     (l,p1) => InCtx_stmt     l (derive p1)
     | PA0_prf v => A0_stmt v
   (*
     | CA1_prf (c,f1,f2) => A1_stmt c f1 f2 (* Ctx * Fm * Fm*)
     | CA2_prf (c,f1,f2,f3) => A2_stmt c f1 f2 f3 (* Ctx * Fm * Fm * Fm*)
   *)
-    | CCredo_prf     (p1) => Credo_stmt (derive p1)
-    | COmnis_prf     (p1) => Omnis_stmt (derive p1)
+    | PCredo_prf     (p1) => Credo_stmt (derive p1)
+    | POmnis_prf     (p1) => Omnis_stmt (derive p1)
 
     | PMP_prf (p1,p2) => MP_stmt (derive p1) (derive p2)
     | PIdent_prf (th,a) => Ident_stmt th a
-    | CCut_prf (p1, p2) => Cut_stmt (derive p1) (derive p2)
+    | PCut_prf (p1, p2) => Cut_stmt (derive p1) (derive p2)
     | PImplL_prf (p1, p2) => ImplL_stmt (derive p1) (derive p2)
     | PImplR_prf p => ImplR_stmt (derive p)
 
@@ -3752,13 +3752,13 @@ struct
   fun slow_check (p:Prf) : Thm =
     case p of
       PCheat_prf (CStmt (Fau, l, A)) => (print_endl "cheater"; cheat l A) (*raise (excErr "PCheat_prf")*)
-    | CWeakening_prf (A,p1) => Weakening A (check p1)
-    | CWeak_prf      (l,p1) => Weak      l (check p1)
-    | CInCtx_prf     (l,p1) => InCtx     l (check p1)
+    | PWeakening_prf (A,p1) => Weakening A (check p1)
+    | PWeak_prf      (l,p1) => Weak      l (check p1)
+    | PInCtx_prf     (l,p1) => InCtx     l (check p1)
     | PA0_prf v => A0 v
 
-    | COmnis_prf p1 => Omnis (check p1)
-    | CCredo_prf p1 => Credo (check p1)
+    | POmnis_prf p1 => Omnis (check p1)
+    | PCredo_prf p1 => Credo (check p1)
     
   (*
     | CA1_prf (c,f1,f2) => A1 c f1 f2 (* Ctx * Fm * Fm*)
@@ -3766,7 +3766,7 @@ struct
   *)
     | PMP_prf (p1,p2) => MP (check p1) (check p2)
     | PIdent_prf (th,a) => Ident th a
-    | CCut_prf (p1, p2) => Cut (check p1) (check p2)
+    | PCut_prf (p1, p2) => Cut (check p1) (check p2)
     | PImplL_prf (p1, p2) => ImplL (check p1) (check p2)
     | PImplR_prf p => ImplR (check p)
 
@@ -3802,17 +3802,17 @@ struct
 fun prev_proofs (p:Prf) : Prf list =
   case p of
     PCheat_prf (CStmt (Fau, l,A)) => []
-  | CWeakening_prf (A, p1) => [p1]
-  | CWeak_prf      (l, p1) => [p1]
-  | CInCtx_prf     (l, p1) => [p1]
+  | PWeakening_prf (A, p1) => [p1]
+  | PWeak_prf      (l, p1) => [p1]
+  | PInCtx_prf     (l, p1) => [p1]
   
-  | CCredo_prf     (p1) => [p1]
-  | COmnis_prf     (p1) => [p1]
+  | PCredo_prf     (p1) => [p1]
+  | POmnis_prf     (p1) => [p1]
   
   | PA0_prf v => []
   | PMP_prf (p1,p2) => [p1, p2]
   | PIdent_prf a => []
-  | CCut_prf (p1, p2) => [p1, p2]
+  | PCut_prf (p1, p2) => [p1, p2]
   | PImplL_prf (p1, p2) => [p1, p2]
   | PImplR_prf p => [p]
 
@@ -3912,7 +3912,7 @@ and checkPlus (acc:int) (p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
 *)
   | PIdent_prf (th,a) => (Ident th a, [])
 (*
-  | CCut_prf (p1, p2) => Cut (checkPlus (acc+1) p1) (checkPlus (acc+1) p2)
+  | PCut_prf (p1, p2) => Cut (checkPlus (acc+1) p1) (checkPlus (acc+1) p2)
   | PImplL_prf (p1, p2) => ImplL (checkPlus (acc+1) p1) (checkPlus (acc+1) p2)
 *)
   | PImplR_prf p =>
@@ -4169,7 +4169,7 @@ fun ForaR_tac (y:Variable)(*(ty:Type)*)(g:Goal) : Goal list * Validation = (
   case g of
     (CStmt (th, (CCtx Ant), Kon)) =>
   (case Kon of
-    CFora (ty,(CBind (x,A))) =>
+    FFora (ty,(CBind (x,A))) =>
   (
   if (disj_list (map (Fm_isFree [] (y,ty) Nat.zero) ((Fora (x,ty) A)(*is it necessary?yes!*)::Ant))) then
     raise (excErr "ForaR_tac: a free variable chosen.")
@@ -4216,7 +4216,7 @@ fun ExisL_tac_val (A:Fm)(y:Variable)(x:Variable)(ty:Type) : Validation = (
 fun findFirstExis (c:Ctx) : (Variable * Fm) option =
   case c of
     [] => NONE
-  | (CExis Y)::t => SOME Y
+  | (FExis Y)::t => SOME Y
   | F::t =>
      (findFirstExis t)
 ;
@@ -4297,7 +4297,7 @@ fun ExisL_tac (y: Variable)(g:Goal) : Goal list * Validation =
     [] => raise (excErr "ExisL_tac: quantifier not found")
   | ExA::l =>
   (case ExA of
-    CExis (ty,(CBind (x,A))) =>
+    FExis (ty,(CBind (x,A))) =>
   (
   if (disj_list (map (Fm_isFree [] (y,ty) Nat.zero) (B::ExA::l))) then
     raise (excErr "ExisL_tac: a free variable chosen!")
@@ -4328,7 +4328,7 @@ fun ForaL_tac_val (A:Fm)(va:Value)(x:Variable) : Validation = (
 fun findFirstFora (c:Ctx) : (Variable * Fm) option =
   case c of
     [] => NONE
-  | (CFora Y)::t => SOME Y
+  | (FFora Y)::t => SOME Y
   | F::t =>
      (findFirstFora t);
 
@@ -4364,7 +4364,7 @@ fun ForaL_tac (va:Value)(g:Goal) : Goal list * Validation =
     []     => (raise (excErr "ForaL_tac: the context is empty."))
   | FxA::l =>
   (case FxA of
-     CFora (ty,(CBind (x,A))) =>
+     FFora (ty,(CBind (x,A))) =>
 (
   let
     val Atx_opt = (Fm_subst va Nat.zero x A)
@@ -4400,7 +4400,7 @@ fun ExisR_tac (va:Value)(g:Goal) : Goal list * Validation =
   (case g of
     (CStmt (th, (CCtx Ant), Kon)) =>
   (case Kon of
-      CExis (ty,(CBind (x,A))) => (
+      FExis (ty,(CBind (x,A))) => (
   let
     val Atx_opt = (Fm_subst va Nat.zero x A)
     (*val _ = print_endl ("debug1: "^ (Fm_upp A))*)
@@ -4432,7 +4432,7 @@ fun AndR_tac (g:Goal) : Goal list * Validation = (
   case g of
     (CStmt (th, (CCtx Ant), Kon)) => (
     case Kon of
-      CAnd (A,B) => (
+      FAnd (A,B) => (
         ([(CStmt (th, (CCtx Ant), A)),
           (CStmt (th, (CCtx Ant), B))]
           , (AndR_tac_val))
@@ -4893,7 +4893,7 @@ in () end else ();
 
 fun and_elim1_I (th:Thm) : Thm =
   case (Thm.stmt th) of
-    (CStmt (theo, l, (CAnd (A,B)))) =>
+    (CStmt (theo, l, (FAnd (A,B)))) =>
       impl_to_infer (InCtx (ctx_of th) (ImplR (And1L B (Ident theo A))) ) th
   | _ => raise (excErr "alert")
 ;
@@ -4919,7 +4919,7 @@ in () end else ();
 
 fun and_elim2_I (th:Thm) : Thm =
   case (Thm.stmt th) of
-    (CStmt (theor, l, (CAnd (A,B)))) =>
+    (CStmt (theor, l, (FAnd (A,B)))) =>
       impl_to_infer (InCtx l (ImplR (And2L A (Ident theor B)))) th
   | _ => raise (excErr "alert")
 ;
@@ -4985,7 +4985,7 @@ l |- (phi --> psi)
 
 fun iff_elim_right_I (th:Thm) : Thm =
   case (Thm.stmt th) of
-    (CStmt (theor, l, (CIff (A,B)))) =>
+    (CStmt (theor, l, (FIff (A,B)))) =>
       (and_elim1_I (impl_to_infer (Weak l (iff_elim2 A B)) th))
   | _ => raise (excErr "alert")
 ;
@@ -5016,7 +5016,7 @@ l |- (psi --> phi)
 (* later *)
 fun iff_elim_left_I (th:Thm) : Thm =
   case (Thm.stmt th) of
-    (CStmt (theor, l, (CIff (A,B)))) =>
+    (CStmt (theor, l, (FIff (A,B)))) =>
       (and_elim2_I (impl_to_infer (Weak l (iff_elim2 A B)) th))
   | _ => raise (excErr "alert")
 ;
@@ -5051,7 +5051,7 @@ fun instance (B:Fm)(va:Value)(x:Variable) : Thm =
 fun inst (va:Value)(th:Thm): Thm =
   (*try catch exception*)
   (case (Thm.stmt th) of
-    (CStmt (theor, l, (CFora (ty,(CBind (x,B)))))) => (
+    (CStmt (theor, l, (FFora (ty,(CBind (x,B)))))) => (
   let
     val _ = if (ty = typeof va) then () else ERROR "inst: Wrong type!" 
     val Btx_opt = (Fm_subst va Nat.zero x B)
@@ -5770,7 +5770,7 @@ fun CMetaClass (t:Class) : Class = (Val2VClass [] (VDec (t,TFm))); (** probemati
 
 ********)
 
-fun CMetaFm (t:Class) : Fm = CVal2Fm (VDec (t,TFm)); (* == (DecFm t)*)
+fun CMetaFm (t:Class) : Fm = FVal2Fm (VDec (t,TFm)); (* == (DecFm t)*)
 fun CMetaClass (t:Class) : Class = CVal2Class (VDec (t,TClass)); (* == (DecClass t)*)
 
 val CDecFm   = CMetaFm;
