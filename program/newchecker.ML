@@ -79,7 +79,7 @@ It normally either encodes a formula, or a variable. **)
 type nat = Nat.t;
 
 datatype Variable =
-  namelvl of string * nat
+    namelvl of string * nat
 ;
 
 (**
@@ -90,14 +90,14 @@ The color is used to understand variable's type easier.
 **)
 
 (** Type of metalevel shifts: **)
-datatype 'a Shift  =   
-  Quote     of 'a     (** Object-level shift / descent **)
-| Antiquote of 'a     (**   Meta-level shift /  ascent **)
+datatype 'a Shift  =
+    Quote     of 'a    (** Object-level shift / descent **)
+  | Antiquote of 'a    (**   Meta-level shift /  ascent **)
 ;
 
 (** Type of bindings: **)
 datatype 'a Bound =
-  CBind of Variable * 'a
+    CBind of Variable * 'a
 ;
 
 (** Type of definable classes: **) (** It must have no type. **)
@@ -148,12 +148,12 @@ it impossible to know the value, e.g. in case if the class t is just a class--va
 and
   (** Type of contexts: **)
   Ctx =
-    CCtx of (Fm list)
+    XCtx of (Fm list)
 (*| CVal2Ctx of Value *)
 and
   (** Type of statements: **)
   Stmt =
-    CStmt of Theory * Ctx * Fm
+    AStmt of Theory * Ctx * Fm
 and
   (** Type of substitutions: **)
   Restr =
@@ -168,7 +168,7 @@ and
 and
   (** Type of formulas(i.e. definable propositions): **)
   Fm =
-    FVar of Variable
+    FVar   of Variable
   | FBot
   | FTop
   | FNeg   of Fm
@@ -800,7 +800,7 @@ f
 **)
 (*val cheat_prf = PCheat_prf;*)
 
-fun Ctx_isEmpty ((CCtx l):Ctx) : bool = (List.null l);
+fun Ctx_isEmpty ((XCtx l):Ctx) : bool = (List.null l);
 
 
 (** Curried constructors for classs **)
@@ -906,7 +906,7 @@ end;
 
 (** Carried versions of proof constructers **)
 
-fun     cheat_prf l A = PCheat_prf (CStmt (Fau, l, A));
+fun     cheat_prf l A = PCheat_prf (AStmt (Fau, l, A));
 (*val          A0_prf =    PA0_prf       ; *)
 fun Weakening_prf A p = PWeakening_prf (A,p);
 fun      Weak_prf l p =      PWeak_prf (l,p);
@@ -1431,14 +1431,14 @@ fun FTruthToStmt bound (eTh, eG, eF) : Stmt =
       val  g' = Value2VCtx    bound (Class2CEnc bound eG )
       val  f' = Value2VFm     bound (Class2CEnc bound eF )
     in  
-      CStmt (th', g', f')
+      AStmt (th', g', f')
     end
 ;
 
 (* fun StmtToFTruth (s:Stmt) : Fm = CMetaFm (CEnc (VStmt s)); (* type mismatch! *) *)
 
 (*
-fun StmtToFTruth (CStmt (th', g', f')) : Fm =
+fun StmtToFTruth (AStmt (th', g', f')) : Fm =
     let
       val eTh = (CEnc (VTheory th'))
       val eG  = (CEnc (VCtx g'))
@@ -1607,7 +1607,7 @@ and
       val  f' = Val2VFm     bound (Class2CEnc bound eF )
     in  
     (parenf (
-      Stmt_upp bound (CStmt (th', g', f'))
+      Stmt_upp bound (AStmt (th', g', f'))
     ) flag)
     end
     *)
@@ -1641,12 +1641,12 @@ and
  Fm_upp (bound:BOUND) (cnt:int) (x:Fm) = Fm_upp_hlp bound  (cnt:int) (x:Fm) true(*false*)
 and
  Ctx_upp (bound:BOUND) (cnt:int) (Gamma : Ctx) = 
-   case Gamma of (CCtx l) =>
+   case Gamma of (XCtx l) =>
      ("["^ (String.concatWith ";" (List.map (Fm_upp bound (cnt:int)) l) )^"]")
 and
  Stmt_upp (bound:BOUND) (cnt:int) (A:Stmt) : string = (
   case A of
-   (CStmt (th, c, f)) => 
+   (AStmt (th, c, f)) => 
 (Theory_upp bound (cnt:int) th) ^ (
    (if (Ctx_isEmpty c) then sEnQuad else  (*""*)
      let 
@@ -1693,8 +1693,8 @@ fun use_color () =
 use_color ();
 
 (*fun CPROVED x = x;*)
-fun STMT C F = (CStmt (Fau, C, F));
-fun PROVED C F p = ((CStmt (Fau, C, F)),p);
+fun STMT   C F   =  (AStmt (Fau, C, F));
+fun PROVED C F p = ((AStmt (Fau, C, F)),p);
 
 (* show class *)
 fun Class_show (f:Class) = print_endl (!Class_pp f);
@@ -1784,7 +1784,7 @@ fun TVar_compaq ((q1,q2) : Variable * Type) : TVar =
 and
  Stmt_compaq (s:Stmt) : Stmt =
   case s of
-    CStmt (th, c, f) => CStmt
+    AStmt (th, c, f) => AStmt
     (
       (Theory_compaq th),
       (Ctx_compaq c),
@@ -1871,8 +1871,8 @@ and Fm_compaq (A:Fm): Fm =
 and
  Ctx_compaq (Gamma:Ctx) : Ctx =
    case Gamma of
-     CCtx l =>
-       (CCtx (List.map (Fm_compaq) l) )
+     XCtx l =>
+       (XCtx (List.map (Fm_compaq) l) )
 and
   Restr_compaq (r : Restr) : Restr = 
   case r of
@@ -1921,7 +1921,7 @@ fun TVar_meta ((q1,q2) : Variable * Type) : TVar =
 and
  Stmt_meta (s:Stmt) : Stmt =
   case s of
-    CStmt (th, c, f) => CStmt
+    AStmt (th, c, f) => AStmt
     (
       (Theory_meta th),
       (Ctx_meta c),
@@ -2028,8 +2028,8 @@ and Fm_meta (A:Fm): Fm =
 and
  Ctx_meta (Gamma:Ctx) : Ctx =
    case Gamma of
-     CCtx l =>
-       (CCtx (List.map (Fm_meta) l) )
+     XCtx l =>
+       (XCtx (List.map (Fm_meta) l) )
 and
   Restr_meta (r : Restr) : Restr = 
   case r of
@@ -2080,7 +2080,7 @@ fun Shift_isFree
 
 fun Stmt_isFree (bovar : BOUND) (x:Variable * Type) (aqtcnt:nat) (s:Stmt) : bool =
   case s of
-    CStmt (th, c, f) =>
+    AStmt (th, c, f) =>
     (
       (Theory_isFree bovar x (aqtcnt:nat) th)
         orelse
@@ -2268,7 +2268,7 @@ and Fm_isFree (bovar:BOUND)(x:Variable * Type)(aqtcnt:nat)(A:Fm): bool =
 and
  Ctx_isFree (bovar:BOUND) (x : Variable * Type) (aqtcnt:nat) (Gamma:Ctx) : bool =
    case Gamma of
-     CCtx l =>
+     XCtx l =>
        (disj_list (List.map (Fm_isFree bovar x aqtcnt) l) )
 and
 
@@ -2284,8 +2284,8 @@ and
 ;
 
 
-fun merge_contexts ((CCtx l1):Ctx) ((CCtx l2):Ctx) : Ctx * bool =
-  if (l1 = l2) then ((CCtx l1), true) else ((CCtx []), false)
+fun merge_contexts ((XCtx l1):Ctx) ((XCtx l2):Ctx) : Ctx * bool =
+  if (l1 = l2) then ((XCtx l1), true) else ((XCtx []), false)
 
 (** simultaneous substitution **)
 
@@ -2467,7 +2467,7 @@ Variable_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (x:Variable)
 and
  Stmt_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (s:Stmt) : Stmt option =
   case s of
-    CStmt (th, c, f) => Option.map CStmt
+    AStmt (th, c, f) => Option.map AStmt
     (
       Option_map3 (fn e1 => fn e2 => fn e3 => (e1,e2,e3))
       (Theory_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) th)
@@ -2616,8 +2616,8 @@ and
 and
   Ctx_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (Gamma:Ctx) : Ctx option = (
     case Gamma of
-      CCtx l =>
-        (Option.map CCtx 
+      XCtx l =>
+        (Option.map XCtx 
         (sequenceOptions (List.map (Fm_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat)) l)) 
         )
   )
@@ -2645,7 +2645,7 @@ fun Ctx_eq (c1:Ctx) (c2:Ctx) : bool = (c1=c2)
 ;
 
 (* variant2 *)
-fun Ctx_eq ((CCtx c1):Ctx) ((CCtx c2):Ctx) : bool =
+fun Ctx_eq ((XCtx c1):Ctx) ((XCtx c2):Ctx) : bool =
   conj_list (map (fn (x,y) => Fm_eq x y) (ListPair.zip (c1, c2)))
 ;
 
@@ -2737,13 +2737,13 @@ L|-A
 fun cheat_stmt l A = STMT l A;
 
 (** Rule: Weakening **)
-fun Weakening_stmt (A:Fm) ((CStmt (th, (CCtx C1), B)):Stmt) : Stmt = (CStmt (th, (CCtx (A::C1)), B));
+fun Weakening_stmt (A:Fm) ((AStmt (th, (XCtx C1), B)):Stmt) : Stmt = (AStmt (th, (XCtx (A::C1)), B));
 
 (** Rule: Weak **)
-fun Weak_stmt ((CCtx l):Ctx) ((CStmt (th, (CCtx C1), B)):Stmt) : Stmt = (CStmt (th, (CCtx (l @ C1)), B));
+fun Weak_stmt ((XCtx l):Ctx) ((AStmt (th, (XCtx C1), B)):Stmt) : Stmt = (AStmt (th, (XCtx (l @ C1)), B));
 
 (** Rule: InCtx **)
-fun InCtx_stmt ((CCtx l):Ctx) ((CStmt (th, (CCtx C1), B)):Stmt) : Stmt = (CStmt (th, (CCtx (C1 @ l)), B));
+fun InCtx_stmt ((XCtx l):Ctx) ((AStmt (th, (XCtx C1), B)):Stmt) : Stmt = (AStmt (th, (XCtx (C1 @ l)), B));
 
 (** Rule: Identity **)
 (**
@@ -2751,7 +2751,7 @@ fun InCtx_stmt ((CCtx l):Ctx) ((CStmt (th, (CCtx C1), B)):Stmt) : Stmt = (CStmt 
 A|-A
 **)
 
-fun Ident_stmt (th:Theory) (A:Fm):Stmt = (CStmt (th, (CCtx [A]), A));
+fun Ident_stmt (th:Theory) (A:Fm):Stmt = (AStmt (th, (XCtx [A]), A));
 
 (* The following rule is too general, but should I tolerate it? *)
 (** Rule: Cut  **)
@@ -2764,14 +2764,14 @@ fun Ident_stmt (th:Theory) (A:Fm):Stmt = (CStmt (th, (CCtx [A]), A));
       (C1,C2|-B)
 **)
 
-fun Cut_stmt ((CStmt (Fau, (CCtx C1), A)):Stmt) ((CStmt (Fau, (CCtx l2), B)):Stmt) : Stmt =
+fun Cut_stmt ((AStmt (Fau, (XCtx C1), A)):Stmt) ((AStmt (Fau, (XCtx l2), B)):Stmt) : Stmt =
   (case l2 of
     [] => ERROR "There are no assumptions in the Ctx of T2."
   | A' :: C2 =>
   (if not(Fm_eq A A') then
     ERROR "Formulas A and A' are different."
   else
-    (CStmt (Fau, (CCtx (C1 @ C2)), B))
+    (AStmt (Fau, (XCtx (C1 @ C2)), B))
   ))
 ;
 
@@ -2781,16 +2781,16 @@ fun Cut_stmt ((CStmt (Fau, (CCtx C1), A)):Stmt) ((CStmt (Fau, (CCtx l2), B)):Stm
 ------------------------- ImplL
 ((A -> B), l |- C)
 **)
-fun ImplL_stmt ((CStmt (Fau, (CCtx Ant1), A)):Stmt) ((CStmt (Fau, (CCtx Ant2), C)):Stmt) : Stmt =
+fun ImplL_stmt ((AStmt (Fau, (XCtx Ant1), A)):Stmt) ((AStmt (Fau, (XCtx Ant2), C)):Stmt) : Stmt =
   (case Ant2 of
     [] => ERROR "ImplL: There are no assumptions in the Ctx of T2."
   | B :: l =>
-    if (Ctx_eq (CCtx Ant1) (CCtx l)) then (
-      Stmt_show (CStmt (Fau, (CCtx Ant1), A));
-      Stmt_show (CStmt (Fau, (CCtx Ant2), C));
+    if (Ctx_eq (XCtx Ant1) (XCtx l)) then (
+      Stmt_show (AStmt (Fau, (XCtx Ant1), A));
+      Stmt_show (AStmt (Fau, (XCtx Ant2), C));
       ERROR "ImplL: contexts do not coincide."
     ) else
-      (CStmt (Fau, (CCtx ((Impl A B)::l)), C))
+      (AStmt (Fau, (XCtx ((Impl A B)::l)), C))
   );
 
 (** Rule: Implication Right:**)
@@ -2799,10 +2799,10 @@ fun ImplL_stmt ((CStmt (Fau, (CCtx Ant1), A)):Stmt) ((CStmt (Fau, (CCtx Ant2), C
 --------------- ImprR/Ded
 (l |- (A -> B))
 **)
-fun ImplR_stmt ((CStmt (Fau, (CCtx Al), B)):Stmt):Stmt =
+fun ImplR_stmt ((AStmt (Fau, (XCtx Al), B)):Stmt):Stmt =
   case Al of
     [] => ERROR "ImplR: There are no assumptions in the Ctx."
-  | A :: l => (CStmt (Fau, (CCtx l), (Impl A B)))
+  | A :: l => (AStmt (Fau, (XCtx l), (Impl A B)))
 ;
 
 (** Rule: Or Right:**)
@@ -2812,7 +2812,7 @@ fun ImplR_stmt ((CStmt (Fau, (CCtx Al), B)):Stmt):Stmt =
 (l |- A \/ B)
 **)
 
-fun Or1R_stmt (B:Fm)((CStmt (Fau, (CCtx l), A)):Stmt): Stmt = (CStmt (Fau, (CCtx l), (Or A B)))
+fun Or1R_stmt (B:Fm)((AStmt (Fau, (XCtx l), A)):Stmt): Stmt = (AStmt (Fau, (XCtx l), (Or A B)))
 
 
 (**
@@ -2821,7 +2821,7 @@ fun Or1R_stmt (B:Fm)((CStmt (Fau, (CCtx l), A)):Stmt): Stmt = (CStmt (Fau, (CCtx
 (l |- A \/ B)
 **)
 
-fun Or2R_stmt (A:Fm)((CStmt (Fau, (CCtx l),B)):Stmt): Stmt = (CStmt (Fau, (CCtx l),(Or A B)))
+fun Or2R_stmt (A:Fm)((AStmt (Fau, (XCtx l),B)):Stmt): Stmt = (AStmt (Fau, (XCtx l),(Or A B)))
 ;
 (** Or Left **)
 (**
@@ -2831,19 +2831,19 @@ fun Or2R_stmt (A:Fm)((CStmt (Fau, (CCtx l),B)):Stmt): Stmt = (CStmt (Fau, (CCtx 
 **)
 fun OrL_stmt (s1:Stmt)(s2:Stmt): Stmt =
   (case s1 of
-    (CStmt (Fau, (CCtx Ant1), C)) =>
+    (AStmt (Fau, (XCtx Ant1), C)) =>
   (case s2 of
-    (CStmt (Fau, (CCtx Ant2), C')) =>
+    (AStmt (Fau, (XCtx Ant2), C')) =>
   (case Ant1 of
     [] => ERROR "OrL: There are no assumptions in the Ctx."
   | A :: l =>
   (case Ant2 of
     [] => ERROR "OrL: There are no assumptions in the Ctx."
   | B :: l' =>
-  (if not((Fm_eq C C') andalso (Ctx_eq (CCtx l) (CCtx l'))) then
+  (if not((Fm_eq C C') andalso (Ctx_eq (XCtx l) (XCtx l'))) then
     ERROR "OrL: Different consequents!"
   else
-    STMT (CCtx ((Or A B)::l)) C
+    STMT (XCtx ((Or A B)::l)) C
   )))))
 ;
 
@@ -2860,12 +2860,12 @@ val  = app o app (_stmt,_prf);
 **)
 fun And1L_stmt (B:Fm)(s:Stmt): Stmt =
   (case s of
-    (CStmt (Fau, (CCtx Ant), Kon)) =>
+    (AStmt (Fau, (XCtx Ant), Kon)) =>
     (case Ant of
       [] =>
         ERROR "And1L: There are no assumptions in the Ctx."
       | A :: l =>
-        STMT (CCtx ((And A B)::l)) Kon
+        STMT (XCtx ((And A B)::l)) Kon
     )
   )
 ;
@@ -2877,11 +2877,11 @@ fun And1L_stmt (B:Fm)(s:Stmt): Stmt =
 **)
 fun And2L_stmt (A:Fm)(s:Stmt): Stmt =
   (case s of
-    (CStmt (Fau, (CCtx Ant), C)) =>
+    (AStmt (Fau, (XCtx Ant), C)) =>
   (case Ant of
     [] => ERROR "And2L: There are no assumptions in the Ctx."
   | B :: l =>
-    STMT (CCtx ((And A B)::l)) C
+    STMT (XCtx ((And A B)::l)) C
   ))
 ;
 
@@ -2896,11 +2896,11 @@ fun And2L_stmt (A:Fm)(s:Stmt): Stmt =
 (*** UNFINISHED!!! ***)
 fun AndR_stmt (s1:Stmt)(s2:Stmt): Stmt =
   (case s1 of
-    (CStmt (Fau, (CCtx l), A)) =>
+    (AStmt (Fau, (XCtx l), A)) =>
   (case s2 of
-    (CStmt (Fau, (CCtx l'), B)) =>
+    (AStmt (Fau, (XCtx l'), B)) =>
   (
-    if (l=l') then (STMT (CCtx l) (And A B)) else (ERROR "AndR: different contexts!")
+    if (l=l') then (STMT (XCtx l) (And A B)) else (ERROR "AndR: different contexts!")
   )
   )
   )
@@ -2916,8 +2916,8 @@ fun AndR_stmt (s1:Stmt)(s2:Stmt): Stmt =
 **)
 fun NegL_stmt (f:Fm)(s:Stmt): Stmt = (
   case s of
-    (CStmt (Fau, (CCtx l), A)) =>
-      STMT (CCtx ((Neg A)::l)) f
+    (AStmt (Fau, (XCtx l), A)) =>
+      STMT (XCtx ((Neg A)::l)) f
 );
 
 
@@ -2929,13 +2929,13 @@ fun NegL_stmt (f:Fm)(s:Stmt): Stmt = (
 **)
 fun NegR_stmt (s:Stmt): Stmt =
   (case s of
-    (CStmt (Fau, (CCtx Ant), Kon)) =>
+    (AStmt (Fau, (XCtx Ant), Kon)) =>
   (case Kon of
     FBot =>
     (case Ant of
       [] => ERROR "NegR: empty context!"
     | A::l =>
-      STMT (CCtx l) (Neg A)
+      STMT (XCtx l) (Neg A)
     )
   | _ => ERROR "NegR: not a contradiction!"
   )
@@ -2951,7 +2951,7 @@ fun NegR_stmt (s:Stmt): Stmt =
 **)
 fun ForaL_stmt (A:Fm)(va:Value)(x:Variable)(d:Stmt) : Stmt =
   case d of
-    (CStmt (Fau, (CCtx Atxl),B)) =>
+    (AStmt (Fau, (XCtx Atxl),B)) =>
   (case Atxl of
     [] => ERROR "ForaL: empty context!"
   | Atx::l =>
@@ -2961,7 +2961,7 @@ fun ForaL_stmt (A:Fm)(va:Value)(x:Variable)(d:Stmt) : Stmt =
   if not(Fm_eq Atx Atx') then
     ERROR "ForaL: Such substitution does not give the first formula in the context."
   else
-    (STMT (CCtx ((Fora (x,typeof va) A)::l)) B (*ForaL_prf A t x p*))
+    (STMT (XCtx ((Fora (x,typeof va) A)::l)) B (*ForaL_prf A t x p*))
   )
   )
 ;
@@ -2989,14 +2989,14 @@ fun app (fs,fp) ((s,p):Thm) = ((fs s),(fp p));
 
 fun ExisR_stmt (A:Fm)(va:Value)(x:Variable)(d:Stmt) : Stmt =
   case d of
-    (CStmt (Fau, (CCtx l), Atx)) =>
+    (AStmt (Fau, (XCtx l), Atx)) =>
   (case Fm_subst va Nat.zero x A of
     NONE => ERROR ("ExisR: " ^ eClassSubst)
   | SOME Atx' =>
   if not(Fm_eq Atx Atx') then
     ERROR "ExisR: Such substitution does not give the derived formula."
   else
-    STMT (CCtx l) (Exis (x,typeof va) A)
+    STMT (XCtx l) (Exis (x,typeof va) A)
   )
 ;
 
@@ -3009,7 +3009,7 @@ fun ExisR_stmt (A:Fm)(va:Value)(x:Variable)(d:Stmt) : Stmt =
 **)
 fun ForaR_stmt (A:Fm)(y:Variable)(x:Variable)(ty:Type)(d:Stmt) : Stmt =
   case d of
-    (CStmt (Fau, (CCtx l), Ayx)) =>
+    (AStmt (Fau, (XCtx l), Ayx)) =>
   let val rhs = (Fora (x,ty) A) in
   (if (Fm_isFree [] (y,ty) Nat.zero rhs) orelse (disj_list (map (Fm_isFree [] (y,ty) Nat.zero) l)) then
     ERROR ("ForaR: " ^ "a free variable chosen.")
@@ -3018,7 +3018,7 @@ fun ForaR_stmt (A:Fm)(y:Variable)(x:Variable)(ty:Type)(d:Stmt) : Stmt =
       NONE => ERROR ("ForaR: " ^ eClassSubst) (*eVarSubst*)
     | SOME Ayx' => (
       if (Fm_eq Ayx Ayx') then
-        STMT (CCtx l) rhs
+        STMT (XCtx l) rhs
       else
         ERROR "ForaR: Such substitution does not give the derived formula."
       )
@@ -3041,7 +3041,7 @@ case ty of
 
 fun ExisL_stmt (A:Fm)(y:Variable)(x:Variable)(ty:Type)(d:Stmt) : Stmt =
     case d of
-      (CStmt (Fau, (CCtx Ayxl),B)) =>
+      (AStmt (Fau, (XCtx Ayxl),B)) =>
     (case Ayxl of
        []     => ERROR ("ExisL: not enough formulas in the context.")
      | Ayx::l =>
@@ -3056,7 +3056,7 @@ fun ExisL_stmt (A:Fm)(y:Variable)(x:Variable)(ty:Type)(d:Stmt) : Stmt =
           then
             ERROR ("ExisL: " ^ "a free variable chosen.")
           else
-            STMT (CCtx ((Exis (x,ty) A)::l)) B
+            STMT (XCtx ((Exis (x,ty) A)::l)) B
     )
     )
     )
@@ -3073,7 +3073,7 @@ fun SubDef_stmt (A':Variable)(B':Variable)(x':Variable): Stmt = (
         val A = (CVar A')
         val B = (CVar B')
       in
-        STMT (CCtx []) (Fora (A',TClass) (Fora (B',TClass) (Iff (Sub A B) (Fora (x',TClass) (Impl (In x A) (In x B))))))
+        STMT (XCtx []) (Fora (A',TClass) (Fora (B',TClass) (Iff (Sub A B) (Fora (x',TClass) (Impl (In x A) (In x B))))))
       end
 );
 
@@ -3088,7 +3088,7 @@ fun SetDef_stmt (B':Variable)(x':Variable): Stmt = (
         val x = (CVar x')
         val B = (CVar B')
       in
-        STMT (CCtx []) (Fora (B',TClass) (Iff (Set B) (Exis (x',TClass) (In B x))))
+        STMT (XCtx []) (Fora (B',TClass) (Iff (Set B) (Exis (x',TClass) (In B x))))
       end
 );
 
@@ -3096,14 +3096,14 @@ fun SetDef_stmt (B':Variable)(x':Variable): Stmt = (
 (** WSelect **)
 (* works both as a selector & weakening if a formula A is not found in antecedent *)
 
-fun removeFirstOcc (A:Fm) ((CCtx c):Ctx) : Ctx =
+fun removeFirstOcc (A:Fm) ((XCtx c):Ctx) : Ctx =
   case c of
     [] => []
   | h::t =>
   (if Fm_eq h A then
-    (CCtx t)
+    (XCtx t)
   else
-    (CCtx (h::(removeFirstOcc A t))))
+    (XCtx (h::(removeFirstOcc A t))))
 ;
 
 fun CTX_WSelect (A:Fm) (c:Ctx) : Ctx =
@@ -3200,7 +3200,7 @@ val Top = FTop;
 val Top = FRef (AU "Top" sTop) (ref (Bot-->Bot))
 *)
 (** Rule: A0 **)
-fun A0_stmt (x:Variable) : Stmt = STMT (CCtx []) (Exis (x,TClass) Top);
+fun A0_stmt (x:Variable) : Stmt = STMT (XCtx []) (Exis (x,TClass) Top);
 
 (****  used to work
 fun A1 (Gamma:Ctx)(A:Fm)(B:Fm) : Thm =
@@ -3274,7 +3274,7 @@ fun decode_fm (t:Class) : Fm =
 
 *)
 (*(eTh, eG, eF)
-      FTruth (CEnc (VTheory Fau),CEnc valG,CEnc valA) => (CStmt (Fau, (Val2VCtx [] valG), (Val2VFm [] valA)))
+      FTruth (CEnc (VTheory Fau),CEnc valG,CEnc valA) => (AStmt (Fau, (Val2VCtx [] valG), (Val2VFm [] valA)))
 
 *)
 
@@ -3282,7 +3282,7 @@ fun decode_fm (t:Class) : Fm =
 (** Co-Necessitation holds in F **)
 fun Credo_stmt (GFPrA:Stmt) : Stmt =
   case GFPrA of
-    (CStmt (th, (CCtx l), FPrA)) =>
+    (AStmt (th, (XCtx l), FPrA)) =>
       (
       if (th = Fau) then
         (
@@ -3301,28 +3301,28 @@ fun Credo_stmt (GFPrA:Stmt) : Stmt =
 
 (** Necessitation **)
 fun Omnis_stmt (TGA:Stmt) : Stmt =
-      (CStmt (Fau, (CCtx []), FTruth TGA))
+      (AStmt (Fau, (XCtx []), FTruth TGA))
 ;
 (*
   case GA of
-    (CStmt (Fau, G, A)) =>
-      (CStmt (Fau, (CCtx []), FTruth (CEnc (VTheory Fau), CEnc (VCtx G), CEnc (VFm A))))
+    (AStmt (Fau, G, A)) =>
+      (AStmt (Fau, (XCtx []), FTruth (CEnc (VTheory Fau), CEnc (VCtx G), CEnc (VFm A))))
 ;
 *)
 fun MP_stmt (A:Stmt)(AtoB:Stmt) : Stmt =
   case A of
-    (CStmt (th, (CCtx l1), FA1)) =>
+    (AStmt (th, (XCtx l1), FA1)) =>
   case AtoB of
-    (CStmt (th1, (CCtx l2), FAtoB)) =>
+    (AStmt (th1, (XCtx l2), FAtoB)) =>
   if th = th1 then 
   case FAtoB of
     FImpl (FA2,B) =>
     let
-      val ((CCtx l), are_equal) = merge_contexts (CCtx l1) (CCtx l2) (*it just checks that they are equal*)
+      val ((XCtx l), are_equal) = merge_contexts (XCtx l1) (XCtx l2) (*it just checks that they are equal*)
     in
       if are_equal then
         if (Fm_eq FA1 FA2) then
-          STMT (CCtx l) B (*(MP_prf (proof A) (proof AtoB))*)
+          STMT (XCtx l) B (*(MP_prf (proof A) (proof AtoB))*)
         else (
           print_endl "qqqqq";
           Fm_show FA1;(*(!Fm_pp FA1)*)
@@ -3345,7 +3345,7 @@ fun MP_stmt (A:Stmt)(AtoB:Stmt) : Stmt =
 **)
 
 fun IffDef_stmt (A:Fm)(B:Fm) : Stmt = (
-  STMT (CCtx []) ((((A-->B)/\(B-->A))-->(A<->B))/\((A<->B)-->((A-->B)/\(B-->A))))
+  STMT (XCtx []) ((((A-->B)/\(B-->A))-->(A<->B))/\((A<->B)-->((A-->B)/\(B-->A))))
 );
 
 
@@ -3384,7 +3384,7 @@ fun EqDef_stmt (A':Variable) (B': Variable) : Stmt = (
     val A = CVar A'
     val B = CVar B'
   in
-    STMT (CCtx []) (Fora (A',TClass) (Fora (B',TClass) (Eq A B <-> ((Sub A B)/\(Sub B A)) )))
+    STMT (XCtx []) (Fora (A',TClass) (Fora (B',TClass) (Eq A B <-> ((Sub A B)/\(Sub B A)) )))
   end
 );
 
@@ -3470,7 +3470,7 @@ fun ComprAx_stmt (bphi:Fm Bound) : Stmt =
     val W = CVar W';
     val f = (Iff (In W (CClass bphi)) (And (Set W) phi))
   in
-    STMT (CCtx []) f
+    STMT (XCtx []) f
   end
 ;
 
@@ -3485,18 +3485,18 @@ fun ComprAx_stmt (bphi:Fm Bound) : Stmt =
     val W = CVar W';
     val f = (Iff (In W (Class W' phi)) (And (Set W) phi))
   in
-    STMT (CCtx []) f (ComprAx_prf W' phi)
+    STMT (XCtx []) f (ComprAx_prf W' phi)
   end
 ;*)
 
 (** Rule: EpsIndAx **)
 fun EpsIndAx_stmt (K:Class) : Stmt =
-  STMT (CCtx []) (Impl (Sub (Power K) K) (Sub Sets K))
+  STMT (XCtx []) (Impl (Sub (Power K) K) (Sub Sets K))
 ;
 
 (** Rule: PowSetAx **)
 fun PowSetAx_stmt (A:Class) : Stmt =
-  STMT (CCtx []) (Impl (Set A) (Set (Power A)))
+  STMT (XCtx []) (Impl (Set A) (Set (Power A)))
 ;
 
 (** Rule: PowDef **)
@@ -3513,7 +3513,7 @@ sic! it may be enough, but is not computabely or even , since
   if (Class_isFree [] (v,TClass) Nat.zero K) then
     ERROR "PowDef: variable should be fresh"
   else 
-    STMT (CCtx []) (Eq (Power K) (Class v (Sub (CVar v) K)))
+    STMT (XCtx []) (Eq (Power K) (Class v (Sub (CVar v) K)))
 ;
 
 
@@ -3670,7 +3670,7 @@ struct
   (* derivation *)
   fun derive (p:Prf) : Stmt =
     case p of
-      PCheat_prf (CStmt (Fau, l, A)) => (print_endl "cheater"; cheat_stmt l A) (*raise (excErr "PCheat_prf")*)
+      PCheat_prf (AStmt (Fau, l, A)) => (print_endl "cheater"; cheat_stmt l A) (*raise (excErr "PCheat_prf")*)
     | PWeakening_prf (A,p1) => Weakening_stmt A (derive p1)
     | PWeak_prf      (l,p1) => Weak_stmt      l (derive p1)
     | PInCtx_prf     (l,p1) => InCtx_stmt     l (derive p1)
@@ -3724,7 +3724,7 @@ struct
   (** OLD DEFINITION OF "check": **)
   fun slow_check (p:Prf) : Thm =
     case p of
-      PCheat_prf (CStmt (Fau, l, A)) => (print_endl "cheater"; cheat l A) (*raise (excErr "PCheat_prf")*)
+      PCheat_prf (AStmt (Fau, l, A)) => (print_endl "cheater"; cheat l A) (*raise (excErr "PCheat_prf")*)
     | PWeakening_prf (A,p1) => Weakening A (check p1)
     | PWeak_prf      (l,p1) => Weak      l (check p1)
     | PInCtx_prf     (l,p1) => InCtx     l (check p1)
@@ -3774,7 +3774,7 @@ struct
 
 fun prev_proofs (p:Prf) : Prf list =
   case p of
-    PCheat_prf (CStmt (Fau, l,A)) => []
+    PCheat_prf (AStmt (Fau, l,A)) => []
   | PWeakening_prf (A, p1) => [p1]
   | PWeak_prf      (l, p1) => [p1]
   | PInCtx_prf     (l, p1) => [p1]
@@ -3877,7 +3877,7 @@ and calcPlusV (acc:int) (p:Prf) (ln:int)
     in (newthm, (acc,oldthm,oldln+ln+1)::h) end
 and checkPlus (acc:int) (p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
   case p of
-    PCheat_prf (CStmt (Fau, l, A))  => raise (excErr "checkPlus: ")
+    PCheat_prf (AStmt (Fau, l, A))  => raise (excErr "checkPlus: ")
   | PA0_prf l => raise (excErr "checkPlus: ")
 (*  | CA1_prf (c,f1,f2) => A1 c f1 f2 (* Ctx * Fm * Fm*)
   | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* Ctx * Fm * Fm * Fm*)
@@ -4003,7 +4003,7 @@ fun cheat l A : Thm = (cheat_stmt l A, cheat_prf l A);
 
 (** Cheat_tac **)
 (*fun cheat_val (g:Goal) : Validation = (fn x => cheat (fst g) (snd g));*)
-fun cheat_val ((CStmt (th,l,f)):Goal) : Validation = (fn _ => cheat l f);
+fun cheat_val ((AStmt (th,l,f)):Goal) : Validation = (fn _ => cheat l f);
 val cheat_tac : Tactic = (fn (g:Goal) => ([], cheat_val g));
 
 (** Exact_tac **)
@@ -4018,7 +4018,7 @@ fun Ident_tac_va (x:Thm list) : Thm =
   | _ => ERROR "validation error"
 *)
 
-fun Ident_tac ((CStmt (th,(CCtx c),f)):Goal) : Goal list * Validation =
+fun Ident_tac ((AStmt (th,(XCtx c),f)):Goal) : Goal list * Validation =
   if Fm_eq f (hd c) then
     ([],
       (
@@ -4042,9 +4042,9 @@ val Cut_tac_val : Validation = (
 
 fun Cut_tac (A:Fm) (n:int) (g:Goal) : Goal list * Validation = (
   case g of
-    (CStmt (th, (CCtx Ant), Kon)) => (
-    ([(CStmt (th, (CCtx (List.take (Ant,n))),A)),
-      (CStmt (th, (CCtx (List.drop (Ant,n))), Kon))]
+    (AStmt (th, (XCtx Ant), Kon)) => (
+    ([(AStmt (th, (XCtx (List.take (Ant,n))),A)),
+      (AStmt (th, (XCtx (List.drop (Ant,n))), Kon))]
       , Cut_tac_val)
   )
 );
@@ -4060,9 +4060,9 @@ val ImplR_tac_val : Validation = (
 
 fun ImplR_tac (g:Goal) : Goal list * Validation = (
   case g of
-    (CStmt (th, (CCtx Ant), Kon)) => (
+    (AStmt (th, (XCtx Ant), Kon)) => (
     case Kon of
-      FImpl (X,Y) => ([(CStmt (th,(CCtx (X::Ant)), Y))], ImplR_tac_val)
+      FImpl (X,Y) => ([(AStmt (th,(XCtx (X::Ant)), Y))], ImplR_tac_val)
     | _ => raise (excErr "ImplR_tac: Formula is not an implication!")
   )
 );
@@ -4077,12 +4077,12 @@ fun NegL_tac_val (Kon:Fm): Validation = (
 
 fun NegL_tac (g:Goal) : Goal list * Validation = (
   case g of
-    (CStmt (th, (CCtx Ant), Kon)) => (
+    (AStmt (th, (XCtx Ant), Kon)) => (
     case Ant of
       []   => raise (excErr "NegL_tac: Ctx is empty!")
     | h::t => (
       case h of
-        FNeg (X) => ([(CStmt (th, (CCtx t),X))], NegL_tac_val Kon)
+        FNeg (X) => ([(AStmt (th, (XCtx t),X))], NegL_tac_val Kon)
       | _        => raise (excErr "NegL_tac: Formula is not a negation!")
     )
   )
@@ -4099,9 +4099,9 @@ val NegR_tac_val : Validation = (
 
 fun NegR_tac (g:Goal) : Goal list * Validation = (
   case g of
-    (CStmt (th, (CCtx Ant), Kon)) => (
+    (AStmt (th, (XCtx Ant), Kon)) => (
     case Kon of
-      FNeg (X) => ([(CStmt (th, (CCtx (X::Ant)), Bot))], NegR_tac_val)
+      FNeg (X) => ([(AStmt (th, (XCtx (X::Ant)), Bot))], NegR_tac_val)
     | _ => raise (excErr "NegR_tac: Formula is not a negation!")
   )
 );
@@ -4140,7 +4140,7 @@ Kon = Fora (x, A)
 *)
 fun ForaR_tac (y:Variable)(*(ty:Type)*)(g:Goal) : Goal list * Validation = (
   case g of
-    (CStmt (th, (CCtx Ant), Kon)) =>
+    (AStmt (th, (XCtx Ant), Kon)) =>
   (case Kon of
     FFora (ty,(CBind (x,A))) =>
   (
@@ -4150,7 +4150,7 @@ fun ForaR_tac (y:Variable)(*(ty:Type)*)(g:Goal) : Goal list * Validation = (
     case (Fm_subst (VClass(*VClass*) (CVar y)) Nat.zero x A) of
       NONE => (raise (excErr "ForaR_tac: such substitution is not possible!"))
     | SOME Ayx =>
-      let val newgoal = (CStmt (th, (CCtx Ant), Ayx)) in (
+      let val newgoal = (AStmt (th, (XCtx Ant), Ayx)) in (
       Stmt_show newgoal;
       ([newgoal], (ForaR_tac_val A y x ty))
       ) end
@@ -4265,7 +4265,7 @@ Moreover, they are proper subset of MetaSomething?
 
 fun ExisL_tac (y: Variable)(g:Goal) : Goal list * Validation =
   (case g of
-    (CStmt (th, (CCtx Ant), B)) =>
+    (AStmt (th, (XCtx Ant), B)) =>
   (case Ant of
     [] => raise (excErr "ExisL_tac: quantifier not found")
   | ExA::l =>
@@ -4278,7 +4278,7 @@ fun ExisL_tac (y: Variable)(g:Goal) : Goal list * Validation =
       case (Fm_subst (VClass(*VClass*) (CVar y)) Nat.zero x A) of
         NONE => (raise (excErr "ExisL_tac: such substitution is not possible!"))
       | SOME Ayx => (
-      let val newgoal = (CStmt (th, (CCtx (Ayx::l)), B)) in (
+      let val newgoal = (AStmt (th, (XCtx (Ayx::l)), B)) in (
       Stmt_show newgoal;
       ([newgoal], (ExisL_tac_val A y x ty))
       ) end
@@ -4332,7 +4332,7 @@ fun ForaL_tac (t:Class)(g:Goal) : Goal list * Validation = (
 *)
 fun ForaL_tac (va:Value)(g:Goal) : Goal list * Validation =
   (case g of
-    (CStmt (th, (CCtx Ant), Kon)) =>
+    (AStmt (th, (XCtx Ant), Kon)) =>
   (case Ant of
     []     => (raise (excErr "ForaL_tac: the context is empty."))
   | FxA::l =>
@@ -4345,7 +4345,7 @@ fun ForaL_tac (va:Value)(g:Goal) : Goal list * Validation =
       case Atx_opt of
         NONE => (raise (excErr "ForaL_tac: such substitution is not possible!"))
       | SOME Atx =>
-      let val newgoal = (CStmt (th, (CCtx (Atx::l)), Kon)) in (
+      let val newgoal = (AStmt (th, (XCtx (Atx::l)), Kon)) in (
       Stmt_show newgoal;
       ([newgoal], (ForaL_tac_val A va x))
       ) end
@@ -4371,7 +4371,7 @@ fun ExisR_tac_val (A:Fm)(va:Value)(x:Variable) : Validation = (
 (* TODO: reduce the amount of calls! debug *)
 fun ExisR_tac (va:Value)(g:Goal) : Goal list * Validation =
   (case g of
-    (CStmt (th, (CCtx Ant), Kon)) =>
+    (AStmt (th, (XCtx Ant), Kon)) =>
   (case Kon of
       FExis (ty,(CBind (x,A))) => (
   let
@@ -4382,7 +4382,7 @@ fun ExisR_tac (va:Value)(g:Goal) : Goal list * Validation =
         NONE => (raise (excErr "ExisR_tac: such substitution is not possible!"))
       | SOME Atx =>
         (*let val _ = print_endl ("debug2: "^ (Fm_upp Atx)) in*)
-      let val newgoal = (CStmt (th, (CCtx Ant), Atx)) in (
+      let val newgoal = (AStmt (th, (XCtx Ant), Atx)) in (
       Stmt_show newgoal;
       ([newgoal], (ExisR_tac_val A va x))
       ) end
@@ -4403,11 +4403,11 @@ val AndR_tac_val : Validation = (
 
 fun AndR_tac (g:Goal) : Goal list * Validation = (
   case g of
-    (CStmt (th, (CCtx Ant), Kon)) => (
+    (AStmt (th, (XCtx Ant), Kon)) => (
     case Kon of
       FAnd (A,B) => (
-        ([(CStmt (th, (CCtx Ant), A)),
-          (CStmt (th, (CCtx Ant), B))]
+        ([(AStmt (th, (XCtx Ant), A)),
+          (AStmt (th, (XCtx Ant), B))]
           , (AndR_tac_val))
       )
     | _ => (raise (excErr "AndR_tac: Formula is not a conjunction!"))
@@ -4505,7 +4505,7 @@ datatype GoalTree =
 
 
 val InXY = In GlobVar.tx GlobVar.ty;
-val p_AtoA_goal : Goal = (CStmt (Fau, (CCtx []), InXY --> InXY));
+val p_AtoA_goal : Goal = (AStmt (Fau, (XCtx []), InXY --> InXY));
 
 
 val current_goal : Goal ref = ref p_AtoA_goal;
@@ -4587,7 +4587,7 @@ fun shen_test () : unit = (
   let
     open GlobVar;
    (* val _ = print "??? start\n";*)
-    val shen_goal:Goal = (CStmt (Fau, (CCtx []), (Exis (vy,TClass) (Fora (vx,TClass) (InXY)))-->(Fora (vx,TClass) (Exis (vy,TClass) (InXY))) ));
+    val shen_goal:Goal = (AStmt (Fau, (XCtx []), (Exis (vy,TClass) (Fora (vx,TClass) (InXY)))-->(Fora (vx,TClass) (Exis (vy,TClass) (InXY))) ));
   (*
   val shen_tac_variant1:Tactic = (
     ImplR_tac >>
@@ -4640,7 +4640,7 @@ fun shen_test () : unit = (
 *)
 
   val shen_tac = shen_tac_variant4;
-  val shen_goal0= (CStmt (Fau, (CCtx [(Fora (vx,TClass) InXY)]), (Exis (vy,TClass) InXY) ));
+  val shen_goal0= (AStmt (Fau, (XCtx [(Fora (vx,TClass) InXY)]), (Exis (vy,TClass) InXY) ));
   (*([], (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY))) );*)
   val shen_tac0 = (
   (*  ExisL_tac vy >>*)
@@ -4726,9 +4726,9 @@ A,l |- B
 
 fun ImplRE (t:Thm) : Thm =
   case (Thm.stmt t) of
-    (CStmt (th, l, FImpl (A,B))) => (
+    (AStmt (th, l, FImpl (A,B))) => (
   let
-    val maj = (Weak (CCtx [A]) t)         (* A, l |- A --> B *)
+    val maj = (Weak (XCtx [A]) t)         (* A, l |- A --> B *)
     val min = (InCtx l (Ident Fau A))  (* A, l |- A       *)
   in
     MP maj min                     (* A, l |- B       *)
@@ -4773,10 +4773,10 @@ val AinB = (In tA tB);
 val XinY = (In tX tY);
   val _ = print_endl "TEST: impl_to_infer ";
   (*val thmAtoB = cheat [XinY] (Impl (Top\/Bot) Top);*)
-  val thmAtoB = cheat (CCtx [LL]) (Impl AA BB);
+  val thmAtoB = cheat (XCtx [LL]) (Impl AA BB);
   val _ = Thm_show thmAtoB;
   val inference = (impl_to_infer thmAtoB);
-  val arg = cheat (CCtx [LL]) (AA);
+  val arg = cheat (XCtx [LL]) (AA);
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -4821,7 +4821,7 @@ QED
 
 fun ctx_of (t:Thm) : Ctx =
   case (Thm.stmt t) of
-    (CStmt (th, l, _)) => l
+    (AStmt (th, l, _)) => l
 ;
 
 (*
@@ -4866,7 +4866,7 @@ in () end else ();
 
 fun and_elim1_I (th:Thm) : Thm =
   case (Thm.stmt th) of
-    (CStmt (theo, l, (FAnd (A,B)))) =>
+    (AStmt (theo, l, (FAnd (A,B)))) =>
       impl_to_infer (InCtx (ctx_of th) (ImplR (And1L B (Ident theo A))) ) th
   | _ => raise (excErr "alert")
 ;
@@ -4881,7 +4881,7 @@ let
   val _ = Thm_show (ImplR (And1L BB (Ident Fau AA)));
 
   val inference = (and_elim1_I);
-  val arg = cheat (CCtx [LL]) (AA/\BB); (*Ident (AA/\BB)*)
+  val arg = cheat (XCtx [LL]) (AA/\BB); (*Ident (AA/\BB)*)
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -4892,7 +4892,7 @@ in () end else ();
 
 fun and_elim2_I (th:Thm) : Thm =
   case (Thm.stmt th) of
-    (CStmt (theor, l, (FAnd (A,B)))) =>
+    (AStmt (theor, l, (FAnd (A,B)))) =>
       impl_to_infer (InCtx l (ImplR (And2L A (Ident theor B)))) th
   | _ => raise (excErr "alert")
 ;
@@ -4906,7 +4906,7 @@ let
   val _ = print_endl "TEST: and_elim2_I ";
   val _ = Thm_show (ImplR (And2L AA (Ident Fau BB)));
   val inference = (and_elim2_I);
-  val arg = cheat (CCtx [LL]) (AA/\BB); (*Ident (AA/\BB)*)
+  val arg = cheat (XCtx [LL]) (AA/\BB); (*Ident (AA/\BB)*)
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -4958,7 +4958,7 @@ l |- (phi --> psi)
 
 fun iff_elim_right_I (th:Thm) : Thm =
   case (Thm.stmt th) of
-    (CStmt (theor, l, (FIff (A,B)))) =>
+    (AStmt (theor, l, (FIff (A,B)))) =>
       (and_elim1_I (impl_to_infer (Weak l (iff_elim2 A B)) th))
   | _ => raise (excErr "alert")
 ;
@@ -4971,7 +4971,7 @@ if show_tests then let
   val _ = print_endl "TEST: iff_elim_right_I";
 
   val inference = (iff_elim_right_I);
-  val arg = cheat (CCtx [LL]) (AA <-> BB);
+  val arg = cheat (XCtx [LL]) (AA <-> BB);
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -4989,7 +4989,7 @@ l |- (psi --> phi)
 (* later *)
 fun iff_elim_left_I (th:Thm) : Thm =
   case (Thm.stmt th) of
-    (CStmt (theor, l, (FIff (A,B)))) =>
+    (AStmt (theor, l, (FIff (A,B)))) =>
       (and_elim2_I (impl_to_infer (Weak l (iff_elim2 A B)) th))
   | _ => raise (excErr "alert")
 ;
@@ -5024,7 +5024,7 @@ fun instance (B:Fm)(va:Value)(x:Variable) : Thm =
 fun inst (va:Value)(th:Thm): Thm =
   (*try catch exception*)
   (case (Thm.stmt th) of
-    (CStmt (theor, l, (FFora (ty,(CBind (x,B)))))) => (
+    (AStmt (theor, l, (FFora (ty,(CBind (x,B)))))) => (
   let
     val _ = if (ty = typeof va) then () else ERROR "inst: Wrong type!" 
     val Btx_opt = (Fm_subst va Nat.zero x B)
@@ -5072,7 +5072,7 @@ if show_tests then let
   val th2 = inst (VClass(*VClass*) tB) th1; (* error here *)
   val _ = Thm_show th2;
   val inference = def_to_intro th2;
-  val arg = cheat (CCtx []) (Exis (vx,TClass) (In tB tx));
+  val arg = cheat (XCtx []) (Exis (vx,TClass) (In tB tx));
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -5120,7 +5120,7 @@ let open GlobVar in
   Thm_show (check (EpsIndAx_prf tK));
 *)
   print_endl "5. Limitation of size axiom";
-  Stmt_show (CStmt (Fau, (CCtx []), Iff (Neg (Set tX)) (Exis (vT,TClass) (And (Func tT) (Sub Sets (Image tT tX))))));
+  Stmt_show (AStmt (Fau, (XCtx []), Iff (Neg (Set tX)) (Exis (vT,TClass) (And (Func tT) (Sub Sets (Image tT tX))))));
 (*
 (X in V) <--> forall (f function) exists (a set) forall (x in X) : (f(x) =/= y)
 *)
@@ -5149,7 +5149,7 @@ let open GlobVar in
 
   print_endl "Axiom of limitation of size:";
   print_endl "(Sets tight)";
-  Stmt_show (CStmt (Fau, (CCtx []), Impl (Neg (Set tX)) (Exis (vT,TClass) (And (Func tT) (Sub Sets (Image tT tX))))));
+  Stmt_show (AStmt (Fau, (XCtx []), Impl (Neg (Set tX)) (Exis (vT,TClass) (And (Func tT) (Sub Sets (Image tT tX))))));
   print_endl "(Sets universe)";
 
   ()
@@ -5691,7 +5691,7 @@ save_thm : Thm -> new state of additonal axioms.
 *)
 *)
 
-fun Stmt th ga fo = CStmt (th, ga, fo);
+fun Stmt th ga fo = AStmt (th, ga, fo);
 
 
 fun copyContentBetweenMarkers inputFileName =
@@ -5780,7 +5780,7 @@ fun main_DEMO() = (
   val _ = print "th5 : ";
   val _ = Thm_show th5;
 
-  val th1 = Weak (CCtx [(In tB tx)]) (SetDef vB vx);
+  val th1 = Weak (XCtx [(In tB tx)]) (SetDef vB vx);
   val _ = print "th1 : ";
   val _ = Thm_show th1;
   val th2 = inst (VClass(*VClass*) tB) th1;
@@ -5838,7 +5838,7 @@ fun main_DEMO() = (
   val tphi = CVar vphicode;
   val fphi = (FVar vphi);
   val fphicode = (CDecFm (CVar vphicode));  
-  val ectx = CCtx [];  
+  val ectx = XCtx [];  
   fun Loeb (fphi:Fm) : Fm = (
   let
   (*val stm1 = Stmt Tau ectx (CMetaFm (CMetaClass tphi));*)
@@ -5880,7 +5880,7 @@ fun main_DEMO() = (
   val _ = print_endl ("2) in the most laconic higher-order notation");
   val f007 = Fora (vphi,TFm) (Loeb fphi);  
   val _ = Fm_show f007;
-  val f001 = Truth (CStmt (Tau, ectx, Bot));
+  val f001 = Truth (AStmt (Tau, ectx, Bot));
   val f002 = Neg f001;
   val f003 = Truth (Stmt Tau ectx f002);
   val f004 = Truth (Stmt Tau ectx Bot );
