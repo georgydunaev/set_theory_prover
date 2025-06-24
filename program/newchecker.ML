@@ -21,13 +21,13 @@ PolyML.Compiler.reportUnreferencedIds := true;
 PolyML.Compiler.reportDiscardFunction := true;
 PolyML.Compiler.reportDiscardNonUnit  := true;
 
-val eClassSubst = "Variables in the class are bounded by a quantifier."
-val eFmNotFound = "Formula not found in ctx."
-val eBadSimSubst = "Bad simultaneous substitution."
+val eClassSubst  = "Variables in the class are bounded by a quantifier.";
+val eFmNotFound  = "Formula not found in ctx.";
+val eBadSimSubst = "Bad simultaneous substitution.";
 
 val show_tests = false;
 PolyML.print_depth 1000;
-fun print_endl s = print (s^"\n")
+fun print_endl s = print (s^"\n");
 
 
 (*
@@ -148,12 +148,12 @@ it impossible to know the value, e.g. in case if the class t is just a class--va
 and
   (** Type of contexts: **)
   Ctx =
-    XCtx of (Fm list)
+    XCtx   of (Fm list)
 (*| CVal2Ctx of Value *)
 and
   (** Type of statements: **)
   Stmt =
-    AStmt of Theory * Ctx * Fm
+    AStmt  of Theory * Ctx * Fm
 and
   (** Type of substitutions: **)
   Restr =
@@ -219,7 +219,9 @@ and Kind =
     KSmall    (** ((Set Fm):Small)   (Small:Kind), (Large:Kind) **)
   | KLarge    (** Kind "Small" contains only types which are sets in interpretation. 
                   Kind "Large" contains a type of Classes. *)
+(** Basic types, which are in the lowest universe: **)
 and SmallType = (** its role is to be a "subtype"(in context of SML types) of Type **)
+  (**** Theory-related types: ****)
     SVariable
   | SFm
   | SCtx
@@ -229,6 +231,15 @@ and SmallType = (** its role is to be a "subtype"(in context of SML types) of Ty
   | SStmt
   (* etc... *)
   (* ------- *)
+  (**** Basic types: ****)
+  | VOID (** It is implemented via structures. **)
+  | UNIT
+  | BOOL
+  | STRING
+  | PI of SmallType Bound
+    (** It is here instead of "Expr Bound", since range must be a small type, not a function. **) 
+  (**** Universes: (Assuming Tarski's axiom.) ****)
+  | UN of nat (** A simple variant of implementation. ToDo: index type for universes. **)
   (* it is commented to avoid paradoxes in the future:
   | TType ( ** It is a label of the type Type. ** )
   ( **
@@ -240,8 +251,8 @@ and SmallType = (** its role is to be a "subtype"(in context of SML types) of Ty
   (** quite complicated to do, no need yet
   | TFun of (Type list) * Type 
   **)
-and LargeType =
-    LClass  (* LargeType is a subtype of the SML-type Type. *)
+and LargeType = (** This code is redundant. It is here for explanation purposes. **)
+    LClass  (** LargeType is a subtype of the SML-type Type. **)
 and Type =
   (** Prefix "K" means "Kind"; "Type" contains both kinds of types: small types & large types. **)
   (** Kinds do not depend on anything, so Girard's paradox is avoided. **)
@@ -251,22 +262,28 @@ and Type =
   SML-Types have no prefix.
   Simple enumerations may not have prefix. (e.g. labels of types in a theory).
   **)
-    TSmall of SmallType  (*YSet  *)
-  | TLarge of LargeType  (*YClass*)
+    TSmall of SmallType  (* only sets               *)
+  | TLarge of LargeType  (* sets and proper classes *)
 and Value = (** The SML-type of the class theory's syntax, extended with VDec. **)
   (** Syntactic entities: **) (** Note: VValue and VType must not be included. **)
   (** i.e. it is an sml type of arbitrary "terms" *)
   (** **)
   (**** Arbitrary, potentially large objects: ****)
-    VClass    of Class
+    VClass     of Class
   (**** Small objects: ****)
-  | VVariable of Variable
-  | VFm       of Fm
-  | VCtx      of Ctx
-  | VTheory   of Theory
-  | VPrf      of Prf
-  | VRestr    of Restr
-  | VStmt     of Stmt
+  | VVariable  of Variable
+  | VFm        of Fm
+  | VCtx       of Ctx
+  | VTheory    of Theory
+  | VPrf       of Prf
+  | VRestr     of Restr
+  | VStmt      of Stmt
+  (** (inheritance of some standard SML types as small objects...) **)
+  | VUnit
+  | VBool      of bool
+  | VString    of string
+  (**** All small types are also values. ****)
+  | VSmallType of SmallType
   (* ------- *)
 (* it is commented to avoid paradoxes in the future:
   | VValue of Value (** reflexivity of Value seems unnecessary and dangerous, but it's okay **)
@@ -289,6 +306,13 @@ The expressions "(Dec t)" for arbitrary class "t" should be understood
 It is useful to convert it to an explicit value, when it is possible,
  and to leave it ambiguous, when it is not possible.
 **)
+and Expr = (** to be developed... **)
+  (**** Lambda-calculus: ****)
+  (** General **)
+    var of Variable     (** variables   **)  
+  | con of Value        (** constants   **)
+  | abs of SmallType * (Expr Bound)   (** abstraction **)
+  | app of Expr * Expr  (** application **)
 and
   Prf =
         PCheat_prf of Stmt

@@ -365,7 +365,7 @@ struct
   | app of Expr * Expr
   (** Terms **)
   | Unit
-  | Bool of bool
+  | Bool   of bool
   | String of string
   (** Types **)
   | UNIT
