@@ -220,9 +220,12 @@ and Kind =
   | KLarge    (** Kind "Small" contains only types which are sets in interpretation. 
                   Kind "Large" contains a type of Classes. *)
 (** Basic types, which are in the lowest universe: **)
-and SmallType = (** its role is to be a "subtype"(in context of SML types) of Type **)
+and SmallType = (**  Its role is to be a "subtype"(in context of SML types) of Type. **)
+    SVar of Variable (** Variables for small types. **)
+  (** Q: Must they be (lazy-)typed?                                   A: Not here.   **)
+  (** Q: "Cumulative hierarchy" OR "Universes don't share variables"? A: The second. **)
   (**** Theory-related types: ****)
-    SVariable
+  | SVariable (** The small type of variables. **)
   | SFm
   | SCtx
   | STheory
@@ -231,7 +234,7 @@ and SmallType = (** its role is to be a "subtype"(in context of SML types) of Ty
   | SStmt
   (* etc... *)
   (* ------- *)
-  (**** Basic types: ****)
+  (**** Some basic programming-related types: ****)
   | VOID (** It is implemented via structures. **)
   | UNIT
   | BOOL
