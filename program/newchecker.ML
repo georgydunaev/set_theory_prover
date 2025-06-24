@@ -215,16 +215,15 @@ L**)
 L**)
   (** Quotation and antiquotation for formulas: **)  
   | CShiftFm of Fm Shift (** this is for expressive meta **)
-and Typ = 
-    TVariable
-  | TFm
-  | TClass (*it will not be a a type anymore*)
-  | TCtx
-  | TTheory
-  | TPrf
-  | TRestr
-  | TStmt
-  
+and SmallType = 
+    SVariable
+  | SFm
+(*  | TClass (*it will not be a a type anymore*)*)
+  | SCtx
+  | STheory
+  | SPrf
+  | SRestr
+  | SStmt
   (* ------- *)
   (* it is commented to avoid paradoxes in the future:
   | TTyp (** It is a label of the type Typ. **)
@@ -237,6 +236,11 @@ and Typ =
   (** quite complicated to do, no need yet
   | TFun of (Typ list) * Typ 
   **)
+and Typ = (** "K" means "Kind"; Typ contains both kinds of types: small types and large types. **)
+  (** Kinds do not depend on anything, so Girard's paradox is avoided. **)
+  (** Kinds are protected -- do not add or change it: it has the only purpose -- to provide paradox-free large quantification(of class variables). **)
+    KSet   of SmallType
+  | KClass
 and  Val = (* The type of the class theory's syntax, extended with VDec. *)
   (** Syntactic entities: **) (** Note: VVal and VTyp must not be included. **)
     VVariable of Variable
@@ -354,7 +358,18 @@ L**)
   |    CPowDef_prf of Variable(*(v:Class)*) * Class(*K*)
 ;
 
-type TVar = (Variable * Typ);
+val TClass    = KClass; (* todo rename *)
+
+val TVariable = KSet SVariable;
+val TFm       = KSet SFm      ;
+val TCtx      = KSet SCtx     ;
+val TTheory   = KSet STheory  ;
+val TPrf      = KSet SPrf     ;
+val TRestr    = KSet SRestr   ;
+val TStmt     = KSet SStmt    ;
+
+
+type TVar  = (Variable * Typ)     ;
 type BOUND = (Variable * Typ) list;
 
 val     QuoteClass : Class -> Class = (fn t => (CShiftClass (Quote     t)));
@@ -961,8 +976,12 @@ val BOUND_OBJ_VAR_COLOR = ref "";
 val  FREE_OBJ_VAR_COLOR = ref "";
 val  BOUND_FM_VAR_COLOR = ref "";
 val   FREE_FM_VAR_COLOR = ref "";
-   val        FM_VAR_COLOR = ref ""; (*?*)
-val  TYP_COLOR = ref "";
+
+val        FM_VAR_COLOR = ref ""; (*?*)
+
+val  SMALL_TYPE_COLOR = ref "";
+val        TYPE_COLOR = ref "";
+
 val                ENDL = ref "\n";
 
 fun print_endl s = print (s^(!ENDL));
@@ -1143,9 +1162,61 @@ fun List_in (x:Variable * Typ) (l : BOUND) : bool =
 Do not confuse Mono.Val and Val !
 *)
 
+fun SmallType_color_freevar (smty:SmallType) =
+  case smty of 
+    SFm     => FREE_FM_VAR_COLOR
+  | SCtx    => FREE_OBJ_VAR_COLOR (*todo*)
+  | STheory => FREE_OBJ_VAR_COLOR
+  | SPrf    => FREE_OBJ_VAR_COLOR
+  | SRestr  => FREE_OBJ_VAR_COLOR
+  | SStmt   => FREE_OBJ_VAR_COLOR
+  | _       => FREE_OBJ_VAR_COLOR
+;
 
+fun Typ_color_freevar (ty:Typ) =
+  case ty of
+    KSet smty => SmallType_color_freevar smty
+  | KClass    => FREE_OBJ_VAR_COLOR
+;
 
+fun SmallType_color_boundvar (smty:SmallType) =
+  case smty of 
+    SFm     =>  BOUND_FM_VAR_COLOR
+  | SCtx    => BOUND_OBJ_VAR_COLOR (*todo*)
+  | STheory => BOUND_OBJ_VAR_COLOR
+  | SPrf    => BOUND_OBJ_VAR_COLOR
+  | SRestr  => BOUND_OBJ_VAR_COLOR
+  | SStmt   => BOUND_OBJ_VAR_COLOR
+  | _       => BOUND_OBJ_VAR_COLOR
+;
 
+fun Typ_color_boundvar (ty:Typ) =
+  case ty of
+    KSet smty => SmallType_color_boundvar smty
+  | KClass    => BOUND_OBJ_VAR_COLOR
+;
+
+fun VarOc_toString (ty:Typ) (bound:BOUND) (quotecnt:int) (w: Variable) =
+(*  fn (w:Variable * Typ) =>
+  case w of (v,ty) =>*)
+  case w of (namelvl (na,lvl)) =>
+  (
+    Variable_toColoredString w
+    
+    (if (Nat.toInt lvl) - (quotecnt) < 0 then
+      (ref BWhite)
+     else  
+      (if List_in (w,ty) bound then Typ_color_boundvar ty else Typ_color_freevar ty)
+    )
+    (*(case oc of CFree => FREE_OBJ_VAR_COLOR | CBound => BOUND_OBJ_VAR_COLOR) *)
+    (*^(case oc of CFree => "" | CBound => "$")*)
+  )
+;
+
+val SetVarOc_toString = VarOc_toString TClass;
+val  FmVarOc_toString = VarOc_toString TFm   ;
+
+(**** DEL:
 (* todo: rename to VarOc_toString *)
 fun SetVarOc_toString (bound:BOUND) (quotecnt:int) (w: Variable)=
 (*  fn (w:Variable * Typ) =>
@@ -1172,6 +1243,7 @@ fun FmVarOc_toString (bound:BOUND) (w: Variable) =
     (*^(case oc of CFree => "" | CBound => "$")*)
   )
 
+****)
 
 (*
 (** SYNTAX: Embedding types as constants **)
@@ -1206,15 +1278,16 @@ fun Shift_upp (pp:BOUND -> int -> 'a->string) (bound:BOUND) (cnt:int) (sh:'a Shi
 val Class_upp_ref =
   ref (fn  (bound:BOUND) => fn (cnt:int) => fn (t:Class) => "[CMetaTyp case is not yet defined]");
 
-fun Typ_pp (bound:BOUND) (cnt:int) (ty:Typ) : string =
-  case ty of
-    TFm  => "Fm"
-  | TClass => "Class"
-  | TCtx => "Ctx"
-  | TTheory => "Theory"
-  | TPrf => "Prf"
-  | TRestr => "Restr"
-  | TStmt => "Stmt"  
+fun SmallType_pp (bound:BOUND) (cnt:int) (smty:SmallType) : string =
+  case smty of
+    SFm     => "Fm"
+  | SCtx    => "Ctx"
+  | STheory => "Theory"
+  | SPrf    => "Prf"
+  | SRestr  => "Restr"
+  | SStmt   => "Stmt"
+  | _       => "?"
+(*
 (* ------- *)
   | TVal => "Val"
   | TTyp => "Typ"
@@ -1222,19 +1295,29 @@ fun Typ_pp (bound:BOUND) (cnt:int) (ty:Typ) : string =
   | CMetaTyp t => !Class_upp_ref bound t
 *)
 (* todo | CVal2Typ => *)
+*)
+;
+
+(* TODO: check that everything is okay with encoding-decoding of large types *)
+fun Typ_pp (bound:BOUND) (cnt:int) (ty:Typ) : string =
+  case ty of
+    KSet smty => (SmallType_pp bound cnt smty)
+  | KClass    => ("Class"                    )
 ;
 
 fun Typ_upp (bound:BOUND) (cnt:int) (ty:Typ) : string =
-  String_toColoredString (
-    Typ_pp bound (cnt:int) ty
-  ) TYP_COLOR
+  case ty of
+    KSet smty => String_toColoredString (SmallType_pp bound cnt smty) SMALL_TYPE_COLOR
+  | KClass    => String_toColoredString ("Class"                    )       TYPE_COLOR
 ;
- 
+
 fun typeof (va:Val) : Typ =
   case va of
-    VVariable v => TVariable
+  (* Large types: *)
+    VClass    t => TClass
+  (* Small types: *)    
+  | VVariable v => TVariable
   | VFm       f => TFm
-  | VClass    t => TClass
   | VCtx      c => TCtx
   | VTheory  th => TTheory
   | VPrf      p => TPrf
@@ -1253,15 +1336,7 @@ fun typeof (va:Val) : Typ =
 1)  | VDec t => TTypeOf (VDec t); (** sic! types depend on class... **)
 2)  
 **)
-  | VDec (t,ty) => ty; (*color as expected type *)
-
-(* del
-  | VClass t => TClass
-*)
-(* del, use variable instead
-(** too complicated | VFun p => (TFun (!check_fn p)) **)
-  | CMetaVal t => raise (ERROR "typof: ???")
-*)
+  | VDec (t,ty) => ty; (* is colored as an expected type *)
 ;  
 
 val flag_print_code_decode : bool ref = ref false;
@@ -1269,7 +1344,6 @@ val flag_print_code_decode : bool ref = ref false;
 (*
 flag_print_code_decode := true;
 *)
-
 
 
 (*fun value_to_string (v:Val) Later!*)
@@ -1459,12 +1533,14 @@ fun decode (c : 'a Code) : 'a =
 ;
 *)
 
-and display_bvar (cnt:int) (v:Variable) (ty:Typ) : string =
+and display_bvar (cnt:int) (v:Variable) (ty:Typ) : string = (
 (
 "("^
+  VarOc_toString ty [(v,ty)] (cnt:int) v
+(*
 ( case ty of
-    TFm  => Fm_upp [(v,TFm)] (cnt:int) (CFmVar v)
-  | TClass => Class_upp [(v,TClass)] (cnt:int) (CV v)
+    TFm    =>    Fm_upp [(v,TFm   )] (cnt:int) (CFmVar v)
+  | TClass => Class_upp [(v,TClass)] (cnt:int) (CV     v)
   (* todo: | TCtx =>
   | TTheory =>
   | TPrf   =>
@@ -1473,14 +1549,12 @@ and display_bvar (cnt:int) (v:Variable) (ty:Typ) : string =
   | TVal =>
   | TTyp => *)
   | _ => (case v of namelvl (na,_) => na)
+*)
 ) ^ ":" ^ (
   (Typ_upp [] (cnt:int) ty)
 )
 ^")"
 )
-
-(*Class_upp [(v,ty)] (CV v) *)
-(*fun *)
 and Class_upp (bound:BOUND) (cnt:int) (x:Class) : string =
   case x of
     CV v => SetVarOc_toString bound (cnt:int) v
@@ -1538,14 +1612,14 @@ and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
 and
  Fm_upp_hlp (bound:BOUND) (cnt:int) (x:Fm) (flag:bool) : string =
   let
-    val Class_uppb = Class_upp bound (cnt:int);
-    val Restr_uppb = Restr_upp bound (cnt:int);
-    val Fm_uppb_hlp = Fm_upp_hlp bound (cnt:int);
+    val Class_uppb     = Class_upp     bound (cnt:int);
+    val Restr_uppb     = Restr_upp     bound (cnt:int);
+    val    Fm_uppb_hlp =    Fm_upp_hlp bound (cnt:int);
   in
   case x of
     CBot => sBot
   | CTop => sTop
-  | CFmVar v => FmVarOc_toString bound v
+  | CFmVar v => FmVarOc_toString bound (cnt:int) v
   | CTruth s => (*(eTh, eG, eF)*)
       (parenf (
         Stmt_upp bound (cnt:int) s (*(CTruthToStmt bound (eTh, eG, eF))*)
@@ -1565,9 +1639,9 @@ and
 (*  ("FmCodeToFm("^(Class_upp bound t)^")") (*Fm_decode, FmCodeToFm *) *)
   | CNeg f => ""^sNeg^""^(Fm_uppb_hlp f true)^""
   | CImpl (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sImpl^(Fm_uppb_hlp f2 true)) flag
-  | CIff (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sIff^(Fm_uppb_hlp f2 true)) flag
-  | CAnd (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sAnd^(Fm_uppb_hlp f2 true)) flag
-  | COr (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sOr^(Fm_uppb_hlp f2 true)) flag
+  | CIff  (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sIff ^(Fm_uppb_hlp f2 true)) flag
+  | CAnd  (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sAnd ^(Fm_uppb_hlp f2 true)) flag
+  | COr   (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sOr  ^(Fm_uppb_hlp f2 true)) flag
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
  (* (Class_upp [(v,ty)] (CV v)) *)
  | CFora (ty, (CBind (v, f))) => parenf (sFora^""^(display_bvar (cnt:int) v ty)^","^(Fm_upp_hlp ((v,ty)::bound) (cnt:int) f true)) flag
@@ -1635,7 +1709,8 @@ fun use_color () =
   BOUND_FM_VAR_COLOR:=IBlue(*BLUE*);
   FREE_FM_VAR_COLOR:=IPurple(*LBLUE*);
 
-  TYP_COLOR:=IGreen(*LBLUE*);
+  SMALL_TYPE_COLOR := IGreen ;
+        TYPE_COLOR := Green  ;  
   
   FM_VAR_COLOR:=Cyan(*LBLUE*);
   ();
