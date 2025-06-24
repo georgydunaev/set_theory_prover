@@ -100,7 +100,7 @@ datatype 'a Bound =
   CBind of Variable * 'a
 ;
 
-(** Type of definable classes: **)
+(** Type of definable classes: **) (** It must have no type. **)
 datatype Class =
   (** Class variable: **)
     CV of Variable 
@@ -218,7 +218,7 @@ L**)
 and Typ = 
     TVariable
   | TFm
-  | TClass
+  | TClass (*it will not be a a type anymore*)
   | TCtx
   | TTheory
   | TPrf
