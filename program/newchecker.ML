@@ -168,11 +168,11 @@ and
 and
   (** Type of formulas(i.e. definable propositions): **)
   Fm =
-    CFmVar of Variable
-  | CBot
-  | CTop
-  | CNeg   of Fm
-  | CImpl  of Fm * Fm
+    FmVar of Variable
+  | FmBot
+  | FmTop
+  | FmNeg   of Fm
+  | FImpl  of Fm * Fm
   | CIff   of Fm * Fm
   | CAnd   of Fm * Fm
   | COr    of Fm * Fm
@@ -335,11 +335,11 @@ L**)
   |      COr2R_prf of  Fm * Prf
   |       COrL_prf of Prf * Prf
 
-  |     CImplL_prf of Prf * Prf
-  |     CImplR_prf of Prf
+  |     PImplL_prf of Prf * Prf
+  |     PImplR_prf of Prf
 
-  |      CNegL_prf of  Fm * Prf
-  |      CNegR_prf of       Prf
+  |      PNegL_prf of  Fm * Prf
+  |      PNegR_prf of       Prf
 
   |     CForaL_prf of  Fm * Value     * Variable * Prf
   |     CExisR_prf of  Fm * Value     * Variable * Prf
@@ -539,9 +539,9 @@ val tC : Class = CV vC;
 (* ... *)
 
 (** Formulas **)
-val fphi : Fm = (CFmVar vphi);
-val fpsi : Fm = (CFmVar vpsi);
-val fchi : Fm = (CFmVar vchi);
+val fphi : Fm = (FmVar vphi);
+val fpsi : Fm = (FmVar vpsi);
+val fchi : Fm = (FmVar vchi);
 (* ... *)
 
 (** ==== Bold symbols ==== **)
@@ -596,8 +596,8 @@ val DotCtx   : Class -> Ctx   = AntiquoteCtx   o DecCtx  ;
 val xb : Class = (EncClass (QuoteClass (CV (namelvl ("x",ze)))))
 val yb : Class = (EncClass (QuoteClass (CV (namelvl ("y",ze)))))
 
-val phib : Class = (EncFm (QuoteFm (CFmVar vphi)))
-val psib : Class = (EncFm (QuoteFm (CFmVar vpsi)))
+val phib : Class = (EncFm (QuoteFm (FmVar vphi)))
+val psib : Class = (EncFm (QuoteFm (FmVar vpsi)))
 *)
 
 (*
@@ -828,11 +828,11 @@ fun Restr_toClass r = case r of CSubst (v,t) => t;
 (*fun Truth t1 t2 t3 = CTruth (t1, t2, t3);*)
 fun Truth s = CTruth s;
 
-val Bot = CBot;
-val Top = CTop;
-fun Neg f = CNeg f;
+val Bot = FmBot;
+val Top = FmTop;
+fun Neg f = FmNeg f;
 fun Eq t1 t2 = CEq (t1, t2);
-fun Impl t1 t2 = CImpl (t1, t2);
+fun Impl t1 t2 = FImpl (t1, t2);
 fun Iff t1 t2 = CIff (t1, t2);
 fun And t1 t2 = CAnd (t1, t2);
 fun Or t1 t2 = COr (t1, t2);
@@ -852,7 +852,7 @@ val Sets     = CSets    ;
 
 
 infix -->
-val op --> = CImpl
+val op --> = FImpl
 
 infix /\
 val op /\ = CAnd
@@ -920,8 +920,8 @@ fun    A2_prf l a b c = CA2_prf (l,a,b,c);
 fun        MP_prf a b =    CMP_prf (a,b);
 fun     Ident_prf th f   = CIdent_prf (th,f);
 fun     Cut_prf p1 p2 =   CCut_prf (p1, p2);
-fun   ImplL_prf p1 p2 = CImplL_prf (p1, p2);
-fun   ImplR_prf     p = CImplR_prf p;
+fun   ImplL_prf p1 p2 = PImplL_prf (p1, p2);
+fun   ImplR_prf     p = PImplR_prf p;
 
 fun     And1L_prf f p = CAnd1L_prf (f,p);
 fun     And2L_prf f p = CAnd2L_prf (f,p);
@@ -931,8 +931,8 @@ fun    Or1R_prf f p   =  COr1R_prf (f,p);
 fun    Or2R_prf f p   =  COr2R_prf (f,p);
 fun     OrL_prf p1 p2 =   COrL_prf (p1,p2);
 
-fun    NegR_prf p     =  CNegR_prf p; (*Delta = Bot*)
-fun    NegL_prf f p   =  CNegL_prf (f,p); (*Delta = (Any Fm)*)
+fun    NegR_prf p     =  PNegR_prf p; (*Delta = Bot*)
+fun    NegL_prf f p   =  PNegL_prf (f,p); (*Delta = (Any Fm)*)
 
 fun ForaL_prf A va x p = CForaL_prf (A,va,x,p);
 fun ExisR_prf A va x p = CExisR_prf (A,va,x,p);
@@ -1619,9 +1619,9 @@ and
     val    Fm_uppb_hlp =    Fm_upp_hlp bound (cnt:int);
   in
   case x of
-    CBot => sBot
-  | CTop => sTop
-  | CFmVar v => FmVarOc_toString bound (cnt:int) v
+    FmBot => sBot
+  | FmTop => sTop
+  | FmVar v => FmVarOc_toString bound (cnt:int) v
   | CTruth s => (*(eTh, eG, eF)*)
       (parenf (
         Stmt_upp bound (cnt:int) s (*(CTruthToStmt bound (eTh, eG, eF))*)
@@ -1639,8 +1639,8 @@ and
     end
     *)
 (*  ("FmCodeToFm("^(Class_upp bound t)^")") (*Fm_decode, FmCodeToFm *) *)
-  | CNeg f => ""^sNeg^""^(Fm_uppb_hlp f true)^""
-  | CImpl (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sImpl^(Fm_uppb_hlp f2 true)) flag
+  | FmNeg f => ""^sNeg^""^(Fm_uppb_hlp f true)^""
+  | FImpl (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sImpl^(Fm_uppb_hlp f2 true)) flag
   | CIff  (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sIff ^(Fm_uppb_hlp f2 true)) flag
   | CAnd  (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sAnd ^(Fm_uppb_hlp f2 true)) flag
   | COr   (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sOr  ^(Fm_uppb_hlp f2 true)) flag
@@ -1874,10 +1874,10 @@ and Class_compaq (t:Class) : Class =
   | CShiftClass ts => Shift_compaq ts Class_compaq
 and Fm_compaq (A:Fm): Fm =
   case A of
-    CBot => CBot
-  | CTop => CTop
-  | CNeg f => CNeg (Fm_compaq f)
-  | CImpl (f1, f2) => CImpl((Fm_compaq f1),(Fm_compaq f2))
+    FmBot => FmBot
+  | FmTop => FmTop
+  | FmNeg f => FmNeg (Fm_compaq f)
+  | FImpl (f1, f2) => FImpl((Fm_compaq f1),(Fm_compaq f2))
   | CIff  (f1, f2) => CIff ((Fm_compaq f1),(Fm_compaq f2))
   | CAnd  (f1, f2) => CAnd ((Fm_compaq f1),(Fm_compaq f2))
   | COr   (f1, f2) => COr ((Fm_compaq f1),(Fm_compaq f2))
@@ -2032,10 +2032,10 @@ and Class_meta (t:Class) : Class =
   | CShiftClass ts => CShiftClass (Shift_meta Class_meta ts)
 and Fm_meta (A:Fm): Fm =
   case A of
-    CBot => CBot
-  | CTop => CTop
-  | CNeg f => CNeg (Fm_meta f)
-  | CImpl (f1, f2) => CImpl((Fm_meta f1),(Fm_meta f2))
+    FmBot => FmBot
+  | FmTop => FmTop
+  | FmNeg f => FmNeg (Fm_meta f)
+  | FImpl (f1, f2) => FImpl((Fm_meta f1),(Fm_meta f2))
   | CIff  (f1, f2) => CIff ((Fm_meta f1),(Fm_meta f2))
   | CAnd  (f1, f2) => CAnd ((Fm_meta f1),(Fm_meta f2))
   | COr   (f1, f2) => COr ((Fm_meta f1),(Fm_meta f2))
@@ -2247,10 +2247,10 @@ and Fm_isFree (bovar:BOUND)(x:Variable * Type)(aqtcnt:nat)(A:Fm): bool =
     (na, ty, lvl) => ( *)
   case A of
   (*bad: | CDot v => varcompare x v *)
-    CBot => false
-  | CTop => false
-  | CNeg f => Fm_isFree bovar x (aqtcnt:nat) f
-  | CImpl (f1, f2) => ((Fm_isFree bovar x (aqtcnt:nat) f1) orelse (Fm_isFree bovar x (aqtcnt:nat) f2))
+    FmBot => false
+  | FmTop => false
+  | FmNeg f => Fm_isFree bovar x (aqtcnt:nat) f
+  | FImpl (f1, f2) => ((Fm_isFree bovar x (aqtcnt:nat) f1) orelse (Fm_isFree bovar x (aqtcnt:nat) f2))
   | CIff  (f1, f2) => ((Fm_isFree bovar x (aqtcnt:nat) f1) orelse (Fm_isFree bovar x (aqtcnt:nat) f2))
   | CAnd  (f1, f2) => ((Fm_isFree bovar x (aqtcnt:nat) f1) orelse (Fm_isFree bovar x (aqtcnt:nat) f2))
   | COr   (f1, f2) => ((Fm_isFree bovar x (aqtcnt:nat) f1) orelse (Fm_isFree bovar x (aqtcnt:nat) f2))
@@ -2593,13 +2593,13 @@ and Restr_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (r:Restr) :
 and
   Fm_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (A:Fm) : Fm option =
   case A of
-    CBot => SOME Bot
-  | CTop => SOME Top
+    FmBot => SOME Bot
+  | FmTop => SOME Top
   (* DEL
   | CMetaFm t => Option.map CMetaFm (Class_simsubst acc rl (aqtcnt:nat) t )
   *)
-  | CNeg         f => va1 Neg  acc rl (aqtcnt:nat) f
-  | CImpl (f1, f2) => va2 Impl acc rl (aqtcnt:nat) f1 f2
+  | FmNeg         f => va1 Neg  acc rl (aqtcnt:nat) f
+  | FImpl (f1, f2) => va2 Impl acc rl (aqtcnt:nat) f1 f2
   | CIff  (f1, f2) => va2 Iff  acc rl (aqtcnt:nat) f1 f2
   | CAnd  (f1, f2) => va2 And  acc rl (aqtcnt:nat) f1 f2
   | COr   (f1, f2) => va2 Or   acc rl (aqtcnt:nat) f1 f2
@@ -2958,7 +2958,7 @@ fun NegR_stmt (s:Stmt): Stmt =
   (case s of
     (CStmt (Fau, (CCtx Ant), Kon)) =>
   (case Kon of
-    CBot =>
+    FmBot =>
     (case Ant of
       [] => ERROR "NegR: empty context!"
     | A::l =>
@@ -3222,7 +3222,7 @@ fun Reduct_tac (g:Goal) : (Goal list) * Validation = (
 Other rules
 **)
 
-val Top = CTop;
+val Top = FmTop;
 (*
 val Top = FRef (AU "Top" sTop) (ref (Bot-->Bot))
 *)
@@ -3245,7 +3245,7 @@ fun ANegI (l:Ctx)(A:Fm) : Thm =
 fun NegI (l:Ctx)(d:Thm) : Thm =
   case d of
 (*    CERROR s => ERROR s |*)
-  ((l,(CImpl (A, Bot))),p) =>
+  ((l,(FImpl (A, Bot))),p) =>
     STMT l (Neg A) cheat_prf
   | _ => ERROR "Not an imp to bot."
 ;
@@ -3343,7 +3343,7 @@ fun MP_stmt (A:Stmt)(AtoB:Stmt) : Stmt =
     (CStmt (th1, (CCtx l2), FAtoB)) =>
   if th = th1 then 
   case FAtoB of
-    CImpl (FA2,B) =>
+    FImpl (FA2,B) =>
     let
       val ((CCtx l), are_equal) = merge_contexts (CCtx l1) (CCtx l2) (*it just checks that they are equal*)
     in
@@ -3387,12 +3387,12 @@ fun IffI (AtoB:Thm)(BtoA:Thm) : Thm =
   case AtoB of
     ((l1, FAtoB), p1) =>
   case FAtoB of
-    CImpl (FA2,B) =>
+    FImpl (FA2,B) =>
 
   case AtoB of
     ((l2, FBtoA), p2) =>
   case FAtoB of
-    CImpl (FA2,B) =>
+    FImpl (FA2,B) =>
     let
       val (l, flag) = merge_contexts l1 l2
     in
@@ -3712,8 +3712,8 @@ struct
     | CMP_prf (p1,p2) => MP_stmt (derive p1) (derive p2)
     | CIdent_prf (th,a) => Ident_stmt th a
     | CCut_prf (p1, p2) => Cut_stmt (derive p1) (derive p2)
-    | CImplL_prf (p1, p2) => ImplL_stmt (derive p1) (derive p2)
-    | CImplR_prf p => ImplR_stmt (derive p)
+    | PImplL_prf (p1, p2) => ImplL_stmt (derive p1) (derive p2)
+    | PImplR_prf p => ImplR_stmt (derive p)
 
     | CAnd1L_prf (f,p) => And1L_stmt f (derive p)
     | CAnd2L_prf (f,p) => And2L_stmt f (derive p)
@@ -3723,8 +3723,8 @@ struct
     | COr2R_prf (f,p)   => Or2R_stmt f (derive p)
     | COrL_prf  (p1,p2) => OrL_stmt  (derive p1) (derive p2)
 
-    | CNegR_prf  p    => NegR_stmt (derive p)
-    | CNegL_prf (f,p) => NegL_stmt f (derive p)
+    | PNegR_prf  p    => NegR_stmt (derive p)
+    | PNegL_prf (f,p) => NegL_stmt f (derive p)
 
     | CForaL_prf (A,va,x,p) => ForaL_stmt A va x (derive p)
     | CExisR_prf (A,va,x,p) => ExisR_stmt A va x (derive p)
@@ -3767,8 +3767,8 @@ struct
     | CMP_prf (p1,p2) => MP (check p1) (check p2)
     | CIdent_prf (th,a) => Ident th a
     | CCut_prf (p1, p2) => Cut (check p1) (check p2)
-    | CImplL_prf (p1, p2) => ImplL (check p1) (check p2)
-    | CImplR_prf p => ImplR (check p)
+    | PImplL_prf (p1, p2) => ImplL (check p1) (check p2)
+    | PImplR_prf p => ImplR (check p)
 
     | CAnd1L_prf (f,p) => And1L f (check p)
     | CAnd2L_prf (f,p) => And2L f (check p)
@@ -3778,8 +3778,8 @@ struct
     | COr2R_prf (f,p)   => Or2R f (check p)
     | COrL_prf  (p1,p2) => OrL  (check p1) (check p2)
 
-    | CNegR_prf  p    => NegR (check p)
-    | CNegL_prf (f,p) => NegL f (check p)
+    | PNegR_prf  p    => NegR (check p)
+    | PNegL_prf (f,p) => NegL f (check p)
 
     | CForaL_prf (A,va,x,p) => ForaL A va x (check p)
     | CExisR_prf (A,va,x,p) => ExisR A va x (check p)
@@ -3813,8 +3813,8 @@ fun prev_proofs (p:Prf) : Prf list =
   | CMP_prf (p1,p2) => [p1, p2]
   | CIdent_prf a => []
   | CCut_prf (p1, p2) => [p1, p2]
-  | CImplL_prf (p1, p2) => [p1, p2]
-  | CImplR_prf p => [p]
+  | PImplL_prf (p1, p2) => [p1, p2]
+  | PImplR_prf p => [p]
 
   | CAnd1L_prf (f,p) => [p]
   | CAnd2L_prf (f,p) => [p]
@@ -3824,8 +3824,8 @@ fun prev_proofs (p:Prf) : Prf list =
   | COr2R_prf (f,p)   => [p]
   | COrL_prf  (p1,p2) => [p1, p2]
 
-  | CNegR_prf  p    => [p]
-  | CNegL_prf (f,p) => [p]
+  | PNegR_prf  p    => [p]
+  | PNegL_prf (f,p) => [p]
 
   | CForaL_prf (A,va,x,p) => [p]
   | CExisR_prf (A,va,x,p) => [p]
@@ -3913,9 +3913,9 @@ and checkPlus (acc:int) (p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
   | CIdent_prf (th,a) => (Ident th a, [])
 (*
   | CCut_prf (p1, p2) => Cut (checkPlus (acc+1) p1) (checkPlus (acc+1) p2)
-  | CImplL_prf (p1, p2) => ImplL (checkPlus (acc+1) p1) (checkPlus (acc+1) p2)
+  | PImplL_prf (p1, p2) => ImplL (checkPlus (acc+1) p1) (checkPlus (acc+1) p2)
 *)
-  | CImplR_prf p =>
+  | PImplR_prf p =>
     let
       val (oldthm, h) = (checkPlus acc p ln)
       val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
@@ -3929,8 +3929,8 @@ and checkPlus (acc:int) (p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
   | COr2R_prf (f,p) => raise (excErr "checkPlus: ")
   | COrL_prf (p1,p2) => raise (excErr "checkPlus: ")
 
-  | CNegR_prf p => raise (excErr "checkPlus: ")
-  | CNegL_prf (f,p) => raise (excErr "checkPlus: ")
+  | PNegR_prf p => raise (excErr "checkPlus: ")
+  | PNegL_prf (f,p) => raise (excErr "checkPlus: ")
 
   | CForaL_prf (A,va,x,p) => (calcPlusT acc p ln ForaL A va x)
   | CExisR_prf (A,va,x,p) => (calcPlusT acc p ln ExisR A va x)
@@ -4089,7 +4089,7 @@ fun ImplR_tac (g:Goal) : Goal list * Validation = (
   case g of
     (CStmt (th, (CCtx Ant), Kon)) => (
     case Kon of
-      CImpl (X,Y) => ([(CStmt (th,(CCtx (X::Ant)), Y))], ImplR_tac_val)
+      FImpl (X,Y) => ([(CStmt (th,(CCtx (X::Ant)), Y))], ImplR_tac_val)
     | _ => raise (excErr "ImplR_tac: Formula is not an implication!")
   )
 );
@@ -4109,7 +4109,7 @@ fun NegL_tac (g:Goal) : Goal list * Validation = (
       []   => raise (excErr "NegL_tac: Ctx is empty!")
     | h::t => (
       case h of
-        CNeg (X) => ([(CStmt (th, (CCtx t),X))], NegL_tac_val Kon)
+        FmNeg (X) => ([(CStmt (th, (CCtx t),X))], NegL_tac_val Kon)
       | _        => raise (excErr "NegL_tac: Formula is not a negation!")
     )
   )
@@ -4128,7 +4128,7 @@ fun NegR_tac (g:Goal) : Goal list * Validation = (
   case g of
     (CStmt (th, (CCtx Ant), Kon)) => (
     case Kon of
-      CNeg (X) => ([(CStmt (th, (CCtx (X::Ant)), Bot))], NegR_tac_val)
+      FmNeg (X) => ([(CStmt (th, (CCtx (X::Ant)), Bot))], NegR_tac_val)
     | _ => raise (excErr "NegR_tac: Formula is not a negation!")
   )
 );
@@ -4753,7 +4753,7 @@ A,l |- B
 
 fun ImplRE (t:Thm) : Thm =
   case (Thm.stmt t) of
-    (CStmt (th, l,CImpl (A,B))) => (
+    (CStmt (th, l, FImpl (A,B))) => (
   let
     val maj = (Weak (CCtx [A]) t)         (* A, l |- A --> B *)
     val min = (InCtx l (Ident Fau A))  (* A, l |- A       *)
@@ -5863,7 +5863,7 @@ fun main_DEMO() = (
   val vphicode = namelvl (sphi^sCode, Nat.zero)
 (*  val vphicode = Variable_meta vphi;*)
   val tphi = CV vphicode;
-  val fphi = (CFmVar vphi);
+  val fphi = (FmVar vphi);
   val fphicode = (CDecFm (CV vphicode));  
   val ectx = CCtx [];  
   fun Loeb (fphi:Fm) : Fm = (
