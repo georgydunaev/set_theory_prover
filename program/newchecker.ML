@@ -215,7 +215,10 @@ L**)
 L**)
   (** Quotation and antiquotation for formulas: **)  
   | CShiftFm of Fm Shift (** this is for expressive meta **)
-and SmallTypes = (*it's in plural because its role is to be a "subtype"(in context of SML types) of Type *)
+and Kind =
+    KSmall    (** ((Set Fm):Small)   (Small:Kind), (Large:Kind) **)
+  | KLarge
+and SmallTypes = (** it's in plural because its role is to be a "subtype"(in context of SML types) of Type **)
     SVariable
   | SFm
   | SCtx
@@ -236,18 +239,22 @@ and SmallTypes = (*it's in plural because its role is to be a "subtype"(in conte
   (** quite complicated to do, no need yet
   | TFun of (Type list) * Type 
   **)
-and Type = (** "K" means "Kind"; Type contains both kinds of types: small types and large types. **)
-  (** Kinds do not depend on anything, so Girard's paradox is avoided. **)
-  (** Kinds are protected -- do not add or change it: it has the only purpose -- to provide paradox-free large quantification(of class variables). **)
-    YSet   of SmallTypes
-  | YClass of LargeTypes
 and LargeTypes =
     LClass  (* It needs prefix, because it's declared in a subtype. *)
-and Kind =
-    Small    (** ((Set Fm):Small)   (Small:Kind), (Large:Kind) **)
-  | Large
+and Type =
+  (** Prefix "K" means "Kind"; Type contains both kinds of types: small types & large types. **)
+  (** Kinds do not depend on anything, so Girard's paradox is avoided. **)
+  (** Kinds are protected -- do not add or change it: it has the only purpose -- to provide paradox-free large quantification(of class variables). **)
+  (**
+  Prefix of the construstor indicates the sml type of the expression which it returns. 
+  SML-Types have no prefix.
+  Simple enumerations may not have prefix. (e.g. labels of types in a theory).
+  **)
+    TSmall of SmallTypes  (*YSet  *)
+  | TLarge of LargeTypes  (*YClass*)
 and Value = (* The type of the class theory's syntax, extended with VDec. *)
   (** Syntactic entities: **) (** Note: VValue and VType must not be included. **)
+  (** i.e. it is an sml type of arbitrary "terms" *)
   (** Arbitrary, potentially large objects: **)
     VClass    of Class
   (** Small objects: **)
@@ -366,15 +373,15 @@ L**)
 ;
 
 
-val TClass    = YClass LClass; (* todo rename *)
+val TClass    = TLarge LClass; (* todo rename *)
 
-val TVariable = YSet SVariable;
-val TFm       = YSet SFm      ;
-val TCtx      = YSet SCtx     ;
-val TTheory   = YSet STheory  ;
-val TPrf      = YSet SPrf     ;
-val TRestr    = YSet SRestr   ;
-val TStmt     = YSet SStmt    ;
+val TVariable = TSmall SVariable;
+val TFm       = TSmall SFm      ;
+val TCtx      = TSmall SCtx     ;
+val TTheory   = TSmall STheory  ;
+val TPrf      = TSmall SPrf     ;
+val TRestr    = TSmall SRestr   ;
+val TStmt     = TSmall SStmt    ;
 
 
 type TVar  = (Variable * Type)     ;
@@ -1183,8 +1190,8 @@ fun SmallTypes_color_freevar (smty:SmallTypes) =
 
 fun Type_color_freevar (ty:Type) =
   case ty of
-    YSet   smty => SmallTypes_color_freevar smty
-  | YClass lrty => FREE_OBJ_VAR_COLOR
+    TSmall   smty => SmallTypes_color_freevar smty
+  | TLarge lrty => FREE_OBJ_VAR_COLOR
 ;
 
 fun SmallTypes_color_boundvar (smty:SmallTypes) =
@@ -1200,8 +1207,8 @@ fun SmallTypes_color_boundvar (smty:SmallTypes) =
 
 fun Type_color_boundvar (ty:Type) =
   case ty of
-    YSet smty => SmallTypes_color_boundvar smty
-  | YClass ty => BOUND_OBJ_VAR_COLOR
+    TSmall smty => SmallTypes_color_boundvar smty
+  | TLarge ty => BOUND_OBJ_VAR_COLOR
 ;
 
 fun VarOc_toString (ty:Type) (bound:BOUND) (quotecnt:int) (w: Variable) =
@@ -1309,14 +1316,14 @@ fun SmallTypes_pp (bound:BOUND) (cnt:int) (smty:SmallTypes) : string =
 (* TODO: check that everything is okay with encoding-decoding of large types *)
 fun Type_pp (bound:BOUND) (cnt:int) (ty:Type) : string =
   case ty of
-    YSet   smty => (SmallTypes_pp bound cnt smty)
-  | YClass lrty => ("Class"                    )
+    TSmall   smty => (SmallTypes_pp bound cnt smty)
+  | TLarge lrty => ("Class"                    )
 ;
 
 fun Type_upp (bound:BOUND) (cnt:int) (ty:Type) : string =
   case ty of
-    YSet smty => String_toColoredString (SmallTypes_pp bound cnt smty) SMALL_TYPE_COLOR
-  | YClass  _ => String_toColoredString ("Class"                    )       TYPE_COLOR
+    TSmall smty => String_toColoredString (SmallTypes_pp bound cnt smty) SMALL_TYPE_COLOR
+  | TLarge  _ => String_toColoredString ("Class"                    )       TYPE_COLOR
 ;
 
 fun typeof (va:Value) : Type =
