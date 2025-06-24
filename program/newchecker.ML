@@ -215,15 +215,15 @@ L**)
 L**)
   (** Quotation and antiquotation for formulas: **)  
   | CShiftFm of Fm Shift (** this is for expressive meta **)
-and SmallType = 
+and SmallTypes = 
     SVariable
   | SFm
-(*  | TClass (*it will not be a a type anymore*)*)
   | SCtx
   | STheory
   | SPrf
   | SRestr
   | SStmt
+  (* etc... *)
   (* ------- *)
   (* it is commented to avoid paradoxes in the future:
   | TTyp (** It is a label of the type Typ. **)
@@ -239,8 +239,13 @@ and SmallType =
 and Typ = (** "K" means "Kind"; Typ contains both kinds of types: small types and large types. **)
   (** Kinds do not depend on anything, so Girard's paradox is avoided. **)
   (** Kinds are protected -- do not add or change it: it has the only purpose -- to provide paradox-free large quantification(of class variables). **)
-    KSet   of SmallType
-  | KClass
+    YSet   of SmallTypes
+  | YClass of LargeTypes
+and LargeTypes =
+    LClass
+and Kind =
+    Small    (** ((Set Fm):Small)   (Small:Kind), (Large:Kind) **)
+  | Large
 and  Val = (* The type of the class theory's syntax, extended with VDec. *)
   (** Syntactic entities: **) (** Note: VVal and VTyp must not be included. **)
     VVariable of Variable
@@ -358,15 +363,15 @@ L**)
   |    CPowDef_prf of Variable(*(v:Class)*) * Class(*K*)
 ;
 
-val TClass    = KClass; (* todo rename *)
+val TClass    = YClass LClass; (* todo rename *)
 
-val TVariable = KSet SVariable;
-val TFm       = KSet SFm      ;
-val TCtx      = KSet SCtx     ;
-val TTheory   = KSet STheory  ;
-val TPrf      = KSet SPrf     ;
-val TRestr    = KSet SRestr   ;
-val TStmt     = KSet SStmt    ;
+val TVariable = YSet SVariable;
+val TFm       = YSet SFm      ;
+val TCtx      = YSet SCtx     ;
+val TTheory   = YSet STheory  ;
+val TPrf      = YSet SPrf     ;
+val TRestr    = YSet SRestr   ;
+val TStmt     = YSet SStmt    ;
 
 
 type TVar  = (Variable * Typ)     ;
@@ -1162,7 +1167,7 @@ fun List_in (x:Variable * Typ) (l : BOUND) : bool =
 Do not confuse Mono.Val and Val !
 *)
 
-fun SmallType_color_freevar (smty:SmallType) =
+fun SmallTypes_color_freevar (smty:SmallTypes) =
   case smty of 
     SFm     => FREE_FM_VAR_COLOR
   | SCtx    => FREE_OBJ_VAR_COLOR (*todo*)
@@ -1175,11 +1180,11 @@ fun SmallType_color_freevar (smty:SmallType) =
 
 fun Typ_color_freevar (ty:Typ) =
   case ty of
-    KSet smty => SmallType_color_freevar smty
-  | KClass    => FREE_OBJ_VAR_COLOR
+    YSet   smty => SmallTypes_color_freevar smty
+  | YClass lrty => FREE_OBJ_VAR_COLOR
 ;
 
-fun SmallType_color_boundvar (smty:SmallType) =
+fun SmallTypes_color_boundvar (smty:SmallTypes) =
   case smty of 
     SFm     =>  BOUND_FM_VAR_COLOR
   | SCtx    => BOUND_OBJ_VAR_COLOR (*todo*)
@@ -1192,8 +1197,8 @@ fun SmallType_color_boundvar (smty:SmallType) =
 
 fun Typ_color_boundvar (ty:Typ) =
   case ty of
-    KSet smty => SmallType_color_boundvar smty
-  | KClass    => BOUND_OBJ_VAR_COLOR
+    YSet smty => SmallTypes_color_boundvar smty
+  | YClass ty => BOUND_OBJ_VAR_COLOR
 ;
 
 fun VarOc_toString (ty:Typ) (bound:BOUND) (quotecnt:int) (w: Variable) =
@@ -1278,7 +1283,7 @@ fun Shift_upp (pp:BOUND -> int -> 'a->string) (bound:BOUND) (cnt:int) (sh:'a Shi
 val Class_upp_ref =
   ref (fn  (bound:BOUND) => fn (cnt:int) => fn (t:Class) => "[CMetaTyp case is not yet defined]");
 
-fun SmallType_pp (bound:BOUND) (cnt:int) (smty:SmallType) : string =
+fun SmallTypes_pp (bound:BOUND) (cnt:int) (smty:SmallTypes) : string =
   case smty of
     SFm     => "Fm"
   | SCtx    => "Ctx"
@@ -1301,14 +1306,14 @@ fun SmallType_pp (bound:BOUND) (cnt:int) (smty:SmallType) : string =
 (* TODO: check that everything is okay with encoding-decoding of large types *)
 fun Typ_pp (bound:BOUND) (cnt:int) (ty:Typ) : string =
   case ty of
-    KSet smty => (SmallType_pp bound cnt smty)
-  | KClass    => ("Class"                    )
+    YSet   smty => (SmallTypes_pp bound cnt smty)
+  | YClass lrty => ("Class"                    )
 ;
 
 fun Typ_upp (bound:BOUND) (cnt:int) (ty:Typ) : string =
   case ty of
-    KSet smty => String_toColoredString (SmallType_pp bound cnt smty) SMALL_TYPE_COLOR
-  | KClass    => String_toColoredString ("Class"                    )       TYPE_COLOR
+    YSet smty => String_toColoredString (SmallTypes_pp bound cnt smty) SMALL_TYPE_COLOR
+  | YClass  _ => String_toColoredString ("Class"                    )       TYPE_COLOR
 ;
 
 fun typeof (va:Val) : Typ =
@@ -1537,19 +1542,6 @@ and display_bvar (cnt:int) (v:Variable) (ty:Typ) : string = (
 (
 "("^
   VarOc_toString ty [(v,ty)] (cnt:int) v
-(*
-( case ty of
-    TFm    =>    Fm_upp [(v,TFm   )] (cnt:int) (CFmVar v)
-  | TClass => Class_upp [(v,TClass)] (cnt:int) (CV     v)
-  (* todo: | TCtx =>
-  | TTheory =>
-  | TPrf   =>
-  | TRestr =>
-  | TStmt  =>
-  | TVal =>
-  | TTyp => *)
-  | _ => (case v of namelvl (na,_) => na)
-*)
 ) ^ ":" ^ (
   (Typ_upp [] (cnt:int) ty)
 )
