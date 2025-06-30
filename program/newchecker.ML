@@ -125,18 +125,27 @@ datatype Class =
   (** Quotation and antiquotation for class: **)
   | CShiftClass of Class Shift
   (** Encoding the syntactic entities: **)
-  (* A constructor CEnc simulates the encoding function Enc.
-  The output of such function Enc is a class, which is a class-theoretic code
-  of a syntactic entity. *)
+  (**
+  A constructor "CEnc" simulates the encoding function "Enc".
+  The output of such function Enc is a class,
+  which is a class-theoretic model of syntactic entity's code. 
+  **)
   | CEnc of Value
   (** Embedding of types: **)
-  (* For ever (fixed )interpretation of variables, all encodings of terms 
-   are memebers of the embedding class of the corresponding type. *)
+  (**
+   For ever (fixed )interpretation of variables, all encodings of terms 
+   are memebers of the embedding class of the corresponding type. TODO
+  **)
   | CEmb of Type
-  (* Simulacrum of the function converting Value to Class *)
+  (**
+     Simulacrum of the function which converts any Value to Class.
+     It helps to abstract from particular implementation of a value.
+  **)
   | CVal2Class of Value
 (**\ \\
 [Technical] A constructor CVal2Class simulates the getter function Val2Class.
+     Everything is a class in the class theory.
+     If CVal2Class is given a class as an argument, then it simply returns the same class.
 If the argument(a value) of Val2Class is a class of my theory, then it returns that class.
 Otherwise, it is an unspecified default Class, e.g. the empty class.
 It is implemented as a constructor, and not as a function,
@@ -216,10 +225,11 @@ L**)
   (** Quotation and antiquotation for formulas: **)  
   | FShift of Fm Shift (** this is for expressive meta **)
 and Kind =
-    KSmall    (** ((Set Fm):Small)   (Small:Kind), (Large:Kind) **)
+    KSmall    (** ((Set Fm):U0) ((Set Fm)::Small)   "(Small:Kind)", "(Large:Kind)" **)
   | KLarge    (** Kind "Small" contains only types which are sets in interpretation. 
                   Kind "Large" contains a type of Classes. *)
 (** Basic types, which are in the lowest universe: **)
+(* The embedding of the next type is a callof all sets: Emb(SmallType) = V. *)
 and SmallType = (**  Its role is to be a "subtype"(in context of SML types) of Type. **)
     SVar of Variable (** Variables for small types. **)
   (** Q: Must they be (lazy-)typed?                                   A: Not here.   **)
@@ -235,14 +245,14 @@ and SmallType = (**  Its role is to be a "subtype"(in context of SML types) of T
   (* etc... *)
   (* ------- *)
   (**** Some basic programming-related types: ****)
-  | VOID (** It is implemented via structures. **)
-  | UNIT
-  | BOOL
-  | STRING
-  | PI of SmallType Bound
+  | SVoid (** It is implemented via structures. **)
+  | SUnit
+  | SBool
+  | SString
+  | SPi of SmallType Bound
     (** It is here instead of "Expr Bound", since range must be a small type, not a function. **) 
   (**** Universes: (Assuming Tarski's axiom.) ****)
-  | UN of nat (** A simple variant of implementation. ToDo: index type for universes. **)
+  | SUn of nat (** A simple variant of implementation. ToDo: index type for universes. **)
   (* it is commented to avoid paradoxes in the future:
   | TType ( ** It is a label of the type Type. ** )
   ( **
@@ -251,11 +261,30 @@ and SmallType = (**  Its role is to be a "subtype"(in context of SML types) of T
   ** )
   | TValue
   *)
-  (** quite complicated to do, no need yet
+  (**
+  quite complicated to do, no need yet
   | TFun of (Type list) * Type 
   **)
-and LargeType = (** This code is redundant. It is here for explanation purposes. **)
-    LClass  (** LargeType is a subtype of the SML-type Type. **)
+and MediumType =
+      MV (* just as an example: medium types are interpreted as proper classes, e.g. V *)
+    (** If MPi takes a family as an argument, it makes a dependent product type out of it: **)
+    | MPi    of Class (* Family or (Type * (Class Bound)) *)
+    (** If MSigma takes a family as an argument, it makes a dependent sum out of it: **)
+    | MSigma of Class (* Family *)
+    (** If MW takes a family as an argument, it makes a well-found type out of it: **)
+    | MW     of Class (* Family *)
+  (*| MM     of Class*)
+(**
+Example of a use case: a term that has a medium type may be interpreted as a class-function.
+Even though it's not a set, it still have a type in a different meaning than for small types.
+**)
+and TinyType = YT (* todo later *)
+and LargeType =
+      LClass (** large type of classes      **)
+    | LTerm  (** large type of terms        **)
+    | LType  (** large type of medium types, a subtype of LTerm (sic!?) **)
+  (*| LFamily *)
+    (** LargeType contains names of some of the SML-types. **)
 and Type =
   (** Prefix "K" means "Kind"; "Type" contains both kinds of types: small types & large types. **)
   (** Kinds do not depend on anything, so Girard's paradox is avoided. **)
@@ -265,15 +294,17 @@ and Type =
   SML-Types have no prefix.
   Simple enumerations may not have prefix. (e.g. labels of types in a theory).
   **)
-    TSmall of SmallType  (* only sets               *)
-  | TLarge of LargeType  (* sets and proper classes *)
+    TTiny   of   TinyType  (* types which are sets themselves (interpreted as sets) *)
+  | TSmall  of  SmallType  (* types which contain only sets (interpreted as classes)*)
+  | TMedium of MediumType  (* contain sets and proper classes (interpreted as properties)*)
+  | TLarge  of  LargeType  (* types that would be conglomerates(not interpreted, just checked)*)
 and Value = (** The SML-type of the class theory's syntax, extended with VDec. **)
   (** Syntactic entities: **) (** Note: VValue and VType must not be included. **)
   (** i.e. it is an sml type of arbitrary "terms" *)
   (** **)
   (**** Arbitrary, potentially large objects: ****)
     VClass     of Class
-  (**** Small objects: ****)
+  (**** Tiny objects: ****)
   | VVariable  of Variable
   | VFm        of Fm
   | VCtx       of Ctx
@@ -285,13 +316,17 @@ and Value = (** The SML-type of the class theory's syntax, extended with VDec. *
   | VUnit
   | VBool      of bool
   | VString    of string
-  (**** All small types are also values. ****)
+  (**** All types up to medium are also values. ****)
+  | VTinyType  of TinyType
   | VSmallType of SmallType
+  (**** All terms up to medium are also values. ****)
+  (*todo...*)
   (* ------- *)
 (* it is commented to avoid paradoxes in the future:
-  | VValue of Value (** reflexivity of Value seems unnecessary and dangerous, but it's okay **)
+  | VValue of Value ( ** reflexivity of Value seems unnecessary and dangerous, but it's okay ** )
   | VType of Typ
 *)
+
 (*| VList of Value list *)
 (*| VFun of Prf * *) (* Fm *) (* (Value list -> Value) *) (* too complicated *)
 (*| VList of Type * (Value list)*)   (* heterogeneous list *)
