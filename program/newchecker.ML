@@ -164,8 +164,10 @@ datatype Class =
   **)
   | CVal of Value (* semantic *)
 (**
-[Technical] A constructor CVal simulates the getter function Val2Class.
-     Everything is a class in the class theory.
+[Technical] A constructor CVal simulates the interpretation function from Value to Class.
+Let's call this finction "Val2Class".
+It is not implemented but it should exist. (And it does exist.)
+     Everything is a class in the class theory, so CVal simulates building of a class.
      If CVal is given a class as an argument, then it simply returns the same class.
 If the argument(a value) of Val2Class is a class of my theory, then it returns that class.
 Otherwise, it is an unspecified default Class, e.g. the empty class.
@@ -2506,6 +2508,46 @@ Bound_simsubst (et:Type)
 ;
 
 fun
+(** INPUT: 
+(acc : TYPEDVARLIST)  -- 
+(rl:Restr list) -- the list of substitutions, which are applied simultaneously.
+(x:(Variable * Type)) -- the variable to be substituted
+If, accidently, rl has 2 substitutions of the same variable, then only the 1st one is working.
+**)
+(** todo: rename to "ClassVariable_simsubst" **)
+(* the last argument is a constructor of *)
+Variable_simsubst (ko:Variable->Class) (acc : TYPEDVARLIST) (rl:Restr list)
+(aqtcnt:nat) (x:Variable) : Class option =
+  case rl of
+    [] => SOME (ko x)  (*default result if none of the substitutions happened *)
+  | he::ta =>
+    (
+      case he of
+        CSubst (v, VClass t) => (* change "VClass t" into "va" *)
+        (
+          if ((Variable_eq v x)) then   (*andalso (lvl = Nat.zero) ? no... double check*)
+            (if (t = (CVar v)) then
+              SOME t  (*just an optimisation *)
+            else
+              (if (Class_bulk_isFree [] acc (aqtcnt:nat) t) then
+                (** previously "(raise (excErr eBadSimSubst));" **)
+                NONE
+              else
+                SOME t)
+            )
+          else
+            (Variable_simsubst ko acc ta (aqtcnt:nat) x)
+        )
+     | _ => (Variable_simsubst ko acc ta (aqtcnt:nat) x)
+    )
+    (* potential optimisation: (may not be useful)
+    find independently & replace without such tail recursion
+    *)
+;
+
+val ClassVariable_simsubst =  Variable_simsubst (CVar);
+
+fun
 (*  BoundFm_va1 (unary_f:Fm->BoundFm) (acc : TYPEDVARLIST) (rl:Restr list) (f:Fm) : BoundFm option=
     Option.map unary_f (Fm_simsubst acc rl f)
 and*)
@@ -2529,40 +2571,7 @@ BoundFm_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (B:Fm Bound): (Fm Bound) o
 
 and
 *)
-(** INPUT: 
-(acc : TYPEDVARLIST)  -- 
-(rl:Restr list) -- the list of substitutions, which are applied simultaneously.
-(x:(Variable * Type)) -- the variable to be substituted
-If, accidently, rl has 2 substitutions of the same variable, then only the 1st one is working.
-**)
-(** todo: rename to "ClassVariable_simsubst" **)
-Variable_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (x:Variable): Class option =
-  case rl of
-    [] => SOME (CVar x)  (*default result if none of the substitutions happened *)
-  | he::ta =>
-    (
-      case he of
-        CSubst (v, VClass t) =>
-        (
-          if ((Variable_eq v x)) then   (*andalso (lvl = Nat.zero) ? no... double check*)
-            (if (t = (CVar v)) then
-              SOME t  (*just an optimisation *)
-            else
-              (if (Class_bulk_isFree [] acc (aqtcnt:nat) t) then
-                (** previously "(raise (excErr eBadSimSubst));" **)
-                NONE
-              else
-                SOME t)
-            )
-          else
-            (Variable_simsubst acc ta (aqtcnt:nat) x)
-        )
-     | _ => (Variable_simsubst acc ta (aqtcnt:nat) x)
-    )
-    (* potential optimisation: (may not be useful)
-    find independently & replace without such tail recursion
-    *)
-and
+
  Stmt_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (s:Stmt) : Stmt option =
   case s of
     AStmt (th, c, f) => Option.map AStmt
@@ -2622,7 +2631,7 @@ and Theory_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (th:Theor
 and
   Class_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (u:Class) : Class option =
   case u of
-    CVar v     => (Variable_simsubst acc rl (aqtcnt:nat) v)
+    CVar v     => (ClassVariable_simsubst acc rl (aqtcnt:nat) v)
   | Cc       => SOME Cc
   | CClass B => Option.map CClass ((Bound_simsubst TClass Fm_simsubst) acc rl (aqtcnt:nat) B)
   | CLam   b => Option.map CLam   ((Bound_simsubst TClass Class_simsubst) acc rl (aqtcnt:nat) b) (* b - bound class*)
@@ -2725,7 +2734,7 @@ and
     CSubst (v,uval) => (Option.map (fn e => CSubst e)) (
     Option_map2 (fn e1 => fn e2 => (e1,e2))
     (SOME v)
-    (* (Variable_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) v) *)
+    (* (ClassVariable_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) v) *)
     (Val_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) uval)
     )
 ;
