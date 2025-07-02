@@ -2524,20 +2524,23 @@ If, accidently, rl has 2 substitutions of the same variable, then only the 1st o
 (** todo: rename to "ClassVariable_simsubst" **)
 (* the last argument is a constructor of *)
 (*A_bulk_isFree Class_isFree*)
-Variable_simsubst A_isFree (conve:Value->Class) (ko:Variable->Class) (acc : TYPEDVARLIST) (rl:Restr list)
-(aqtcnt:nat) (x:Variable) : Class option =
+Variable_simsubst A_isFree (conve:Value->''Class) (ko:Variable->''Class) (acc : TYPEDVARLIST) (rl:Restr list)
+(aqtcnt:nat) (x:Variable) : ''Class option =
   case rl of
     [] => SOME (ko x)  (*default result if none of the substitutions happened *)
   | he::ta =>
     (
       case he of
-        CSubst (v, VClass t) => (* change "VClass t" into "va" *)
+        CSubst (v, va) => (* change "VClass t" into "va" *)
+      let
+        val t = (conve va)
+      in
         (
           if ((Variable_eq v x)) then   (*andalso (lvl = Nat.zero) ? no... double check*)
             (if (t = (ko v)) then
-              SOME (conve (VClass t))  (*just an optimisation *)
+              SOME t  (*just an optimisation *)
             else
-              (if (A_bulk_isFree A_isFree [] acc (aqtcnt:nat) (conve (VClass t))) then
+              (if (A_bulk_isFree A_isFree [] acc (aqtcnt:nat) t) then
                 (** previously "(raise (excErr eBadSimSubst));" **)
                 (* note: this is why the type of values maybe should not have variables itself *)
                 NONE
@@ -2547,7 +2550,8 @@ Variable_simsubst A_isFree (conve:Value->Class) (ko:Variable->Class) (acc : TYPE
           else
             (Variable_simsubst A_isFree conve ko acc ta (aqtcnt:nat) x)
         )
-     | _ => (Variable_simsubst A_isFree conve ko acc ta (aqtcnt:nat) x)
+      end   
+      | _ => (Variable_simsubst A_isFree conve ko acc ta (aqtcnt:nat) x)
     )
     (* potential optimisation: (may not be useful)
     find independently & replace without such tail recursion
@@ -2555,6 +2559,7 @@ Variable_simsubst A_isFree (conve:Value->Class) (ko:Variable->Class) (acc : TYPE
 ;
 
 val ClassVariable_simsubst =  Variable_simsubst Class_isFree (Value2VClass []) (CVar);
+val FmVariable_simsubst =  Variable_simsubst Fm_isFree (Value2VFm []) (FVar);
 
 fun
 (*  BoundFm_va1 (unary_f:Fm->BoundFm) (acc : TYPEDVARLIST) (rl:Restr list) (f:Fm) : BoundFm option=
