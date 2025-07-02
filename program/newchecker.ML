@@ -2416,9 +2416,16 @@ It does a check for every variable separately, so it desperately needs an optimi
 *)
 type TYPEDVARLIST = BOUND;
 
+fun A_bulk_isFree A_isFree (bovar:BOUND) (bulk : TYPEDVARLIST) (aqtcnt:nat) (t : 'a) : bool =
+  (disj_list (map (fn v => A_isFree bovar v (aqtcnt:nat) t) bulk))
+;
+(* good but it was already generalised:
 fun Class_bulk_isFree (bovar:BOUND) (bulk : TYPEDVARLIST) (aqtcnt:nat) (t : Class) : bool =
   (disj_list (map (fn v => Class_isFree bovar v (aqtcnt:nat) t) bulk))
 ;
+*)
+val Class_bulk_isFree = A_bulk_isFree Class_isFree; 
+
 (*
 fun Class_bulk_isFree (acc : Variable list) (aqtcnt:nat) (t:Class): bool =
   case bulk of
@@ -2516,7 +2523,7 @@ If, accidently, rl has 2 substitutions of the same variable, then only the 1st o
 **)
 (** todo: rename to "ClassVariable_simsubst" **)
 (* the last argument is a constructor of *)
-Variable_simsubst (ko:Variable->Class) (acc : TYPEDVARLIST) (rl:Restr list)
+Variable_simsubst (conve:Value->Class) (ko:Variable->Class) (acc : TYPEDVARLIST) (rl:Restr list)
 (aqtcnt:nat) (x:Variable) : Class option =
   case rl of
     [] => SOME (ko x)  (*default result if none of the substitutions happened *)
@@ -2526,26 +2533,27 @@ Variable_simsubst (ko:Variable->Class) (acc : TYPEDVARLIST) (rl:Restr list)
         CSubst (v, VClass t) => (* change "VClass t" into "va" *)
         (
           if ((Variable_eq v x)) then   (*andalso (lvl = Nat.zero) ? no... double check*)
-            (if (t = (CVar v)) then
-              SOME t  (*just an optimisation *)
+            (if (t = (ko v)) then
+              SOME (conve (VClass t))  (*just an optimisation *)
             else
-              (if (Class_bulk_isFree [] acc (aqtcnt:nat) t) then
+              (if (Class_bulk_isFree [] acc (aqtcnt:nat) (conve (VClass t))) then
                 (** previously "(raise (excErr eBadSimSubst));" **)
+                (* note: this is why the type of values maybe should not have variables itself *)
                 NONE
               else
                 SOME t)
             )
           else
-            (Variable_simsubst ko acc ta (aqtcnt:nat) x)
+            (Variable_simsubst conve ko acc ta (aqtcnt:nat) x)
         )
-     | _ => (Variable_simsubst ko acc ta (aqtcnt:nat) x)
+     | _ => (Variable_simsubst conve ko acc ta (aqtcnt:nat) x)
     )
     (* potential optimisation: (may not be useful)
     find independently & replace without such tail recursion
     *)
 ;
 
-val ClassVariable_simsubst =  Variable_simsubst (CVar);
+val ClassVariable_simsubst =  Variable_simsubst (Value2VClass []) (CVar);
 
 fun
 (*  BoundFm_va1 (unary_f:Fm->BoundFm) (acc : TYPEDVARLIST) (rl:Restr list) (f:Fm) : BoundFm option=
