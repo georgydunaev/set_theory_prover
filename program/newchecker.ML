@@ -49,7 +49,7 @@ listings. Comments with "*" are ignored. Important to start and end comment on a
 (**
 It is a name of a function which maps values of type "formula" to formula, if a value is of
 different type, then it maps value to some unspecified default formula(for example, $\bot$).
-Actually, MetaFm = FVal2Fm o VDec . Note that FVal2Fm and generated functions a a bit different.
+Actually, MetaFm = FVal o VDec . Note that FVal and generated functions a a bit different.
 This is rather thechnical thing , just for the programmer's convenience: it allows having one
 constructor Dec instead of many: DecFm, DecClass, DecCtx, etc. It is ommited in printing. 
 **)
@@ -78,8 +78,17 @@ It normally either encodes a formula, or a variable. **)
 (*** TO PDF PART BEGIN ***)
 type nat = Nat.t;
 
+(** Type of metalevel shifts: **)
+datatype 'a Shift  =
+    Quote     of 'a    (** Object-level shift / descent **)
+  | Antiquote of 'a    (**   Meta-level shift /  ascent **)
+;
+
+
 datatype Variable =
-    namelvl of string * nat
+   namelvl of string * nat
+(*| VVal2Fm  of Value*)
+(*| VfromVal of Value*)
 ;
 
 (**
@@ -89,16 +98,24 @@ It is possible to have several variables with the same name, but different type.
 The color is used to understand variable's type easier.
 **)
 
-(** Type of metalevel shifts: **)
-datatype 'a Shift  =
-    Quote     of 'a    (** Object-level shift / descent **)
-  | Antiquote of 'a    (**   Meta-level shift /  ascent **)
+
+
+(** Type of typed bindings: **)
+(*
+datatype ('ty,'e) Bound =
+    CBind of Variable * 'ty * 'e
 ;
 
+The only use case are quantifiers,
+in the rest of the cases it is known what type is expected.
+*)
+
 (** Type of bindings: **)
+
 datatype 'a Bound =
     CBind of Variable * 'a
 ;
+
 
 (** Type of definable classes: **) (** It must have no type. **)
 datatype Class =
@@ -123,29 +140,33 @@ datatype Class =
   (** The class of all sets: **)
   | CSets
   (** Quotation and antiquotation for class: **)
-  | CShiftClass of Class Shift
+  | CShift of Class Shift
   (** Encoding the syntactic entities: **)
   (**
   A constructor "CEnc" simulates the encoding function "Enc".
   The output of such function Enc is a class,
-  which is a class-theoretic model of syntactic entity's code. 
+  which is a class-theoretic model of syntactic entity's code.
+  
   **)
-  | CEnc of Value
+  | CEnc of Value (*syntactic*)
   (** Embedding of types: **)
   (**
    For ever (fixed )interpretation of variables, all encodings of terms 
-   are memebers of the embedding class of the corresponding type. TODO
+   are memebers of the embedding class of the corresponding type.
   **)
-  | CEmb of Type
+  | CEmb of Type (* a tiny set of syntactic things/expressions/terms *)
   (**
+     "CVal2Class"
      Simulacrum of the function which converts any Value to Class.
      It helps to abstract from particular implementation of a value.
+     Since it is implemented in SML, then there is such class, 
+     because SML has a model. No need to redo its construction. 
   **)
-  | CVal2Class of Value
-(**\ \\
-[Technical] A constructor CVal2Class simulates the getter function Val2Class.
+  | CVal of Value (* semantic *)
+(**
+[Technical] A constructor CVal simulates the getter function Val2Class.
      Everything is a class in the class theory.
-     If CVal2Class is given a class as an argument, then it simply returns the same class.
+     If CVal is given a class as an argument, then it simply returns the same class.
 If the argument(a value) of Val2Class is a class of my theory, then it returns that class.
 Otherwise, it is an unspecified default Class, e.g. the empty class.
 It is implemented as a constructor, and not as a function,
@@ -204,7 +225,7 @@ L**)
   | FCF    of string
   (** Closure operator (it just bounds all variables as universal quantifier)**)
   | FClosure of Fm (* no need?, since "$\Wau \vdash \phi$" works, so todo: remove*)
-  | FVal2Fm  of Value (** this is here because VDec is one of constructors of Value **)
+  | FVal  of Value (** this is here because VDec is one of constructors of Value **)
 (**L\ \\
   If one gets rid of Val, then it will be necessary to add DecFm here, DecClass in Class, etc.
 \ But also I will be able to get rid of FVal2Fm.
@@ -228,8 +249,15 @@ and Kind =
     KSmall    (** ((Set Fm):U0) ((Set Fm)::Small)   "(Small:Kind)", "(Large:Kind)" **)
   | KLarge    (** Kind "Small" contains only types which are sets in interpretation. 
                   Kind "Large" contains a type of Classes. *)
-(** Basic types, which are in the lowest universe: **)
-(* The embedding of the next type is a callof all sets: Emb(SmallType) = V. *)
+(** "TinyType" is a SML-type of the most basic types of the theory F.
+    All such types are interpreted as sets contained in the lowest universe. 
+    The embedding of "TinyType" is a class of all sets: Emb(TinyType) = V.
+**)
+and TinyType = YT (* todo later *)
+(**
+   "SmallType" is a SML-type of those types of the theory F,
+    which may or may not be interpreted as proper classes.
+**)
 and SmallType = (**  Its role is to be a "subtype"(in context of SML types) of Type. **)
     SVar of Variable (** Variables for small types. **)
   (** Q: Must they be (lazy-)typed?                                   A: Not here.   **)
@@ -265,6 +293,11 @@ and SmallType = (**  Its role is to be a "subtype"(in context of SML types) of T
   quite complicated to do, no need yet
   | TFun of (Type list) * Type 
   **)
+(**
+   "MediumType" is a SML-type of those types of the theory F,
+    which are "interpreted" as properties of proper classes.
+    Its terms can be interpreted as proper classes.
+**)
 and MediumType =
       MV (* just as an example: medium types are interpreted as proper classes, e.g. V *)
     (** If MPi takes a family as an argument, it makes a dependent product type out of it: **)
@@ -278,7 +311,10 @@ and MediumType =
 Example of a use case: a term that has a medium type may be interpreted as a class-function.
 Even though it's not a set, it still have a type in a different meaning than for small types.
 **)
-and TinyType = YT (* todo later *)
+(**
+"LargeType" is something completely different:
+(a syntactic thing)
+**)
 and LargeType =
       LClass (** large type of classes      **)
     | LTerm  (** large type of terms        **)
@@ -405,8 +441,8 @@ L**)
   |      PNegL_prf of  Fm * Prf
   |      PNegR_prf of       Prf
 
-  |     PForaL_prf of  Fm * Value     * Variable * Prf
-  |     PExisR_prf of  Fm * Value     * Variable * Prf
+  |     PForaL_prf of  Fm * Value    * Variable * Prf
+  |     PExisR_prf of  Fm * Value    * Variable * Prf
   |     PForaR_prf of  Fm * Variable * Variable * Type * Prf
   |     PExisL_prf of  Fm * Variable * Variable * Type * Prf
   (*
@@ -423,7 +459,7 @@ L**)
   (**L(* Epsilon induction: $((\power K \subseteq K) \implies (\V \subseteq K))$ *)L**)
   |  PEpsIndAx_prf of Class(*K*)
   (* it is ok to use Class here, since no side conditions required. *)
-  |  PPowSetAx_prf of Class (* (A set) -> (Pow(A))*)
+  |  PPowSetAx_prf of Class (* (A set) -> (Pow(A) set) *)
   (** Built-in Definitions: **)
   (* forall A: forall B: ((A = B) <-> ((A $\subseteq$ B) $\land$ (A $\supseteq$ B)) ) *)
   |     PEqDef_prf of (Variable) * (Variable)
@@ -451,8 +487,8 @@ val TStmt     = TSmall SStmt    ;
 type TVar  = (Variable * Type)     ;
 type BOUND = (Variable * Type) list;
 
-val     QuoteClass : Class -> Class = (fn t => (CShiftClass (Quote     t)));
-val AntiquoteClass : Class -> Class = (fn t => (CShiftClass (Antiquote t)));
+val     QuoteClass : Class -> Class = (fn t => (CShift (Quote     t)));
+val AntiquoteClass : Class -> Class = (fn t => (CShift (Antiquote t)));
 
 val     QuoteFm : Fm -> Fm = (fn f => (FShift   (    Quote f)));
 val AntiquoteFm : Fm -> Fm = (fn f => (FShift   (Antiquote f)));
@@ -538,8 +574,8 @@ val EncCtx   :   Ctx -> Class = CEnc o VCtx  ;
 (* ... *)
 
 (** Decoding **)
-val DecFm    : Class -> Fm    = (fn x => FVal2Fm    (VDec (x,TFm   )));
-val DecClass : Class -> Class = (fn x => CVal2Class (VDec (x,TClass)));(*
+val DecFm    : Class -> Fm    = (fn x => FVal    (VDec (x,TFm   )));
+val DecClass : Class -> Class = (fn x => CVal (VDec (x,TClass)));(*
 fun DecCtx   : Class -> Ctx   = (fn x => CVal2Ctx   (VDec (x,TCtx  )));
 ...*)
 
@@ -1630,8 +1666,8 @@ and Class_upp (bound:BOUND) (cnt:int) (x:Class) : string =
   ^")"
   (*^(Type_upp bound (typeof va))*)
   (*^"("^(Val_upp bound (TValue ty))^")"*)
-  | CVal2Class va  => "Val2Class("^(Val_upp bound (cnt:int) va)^")"
-  | CShiftClass ts => Shift_upp (Class_upp) bound (cnt:int) ts 
+  | CVal va  => "Val2Class("^(Val_upp bound (cnt:int) va)^")"
+  | CShift ts => Shift_upp (Class_upp) bound (cnt:int) ts 
 and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
  Restr_upp (bound:BOUND) (cnt:int) (x:Restr) : string =
   case x of
@@ -1696,7 +1732,7 @@ and
   | FCF n => n
 
   | FClosure f => "Closure("^(Fm_uppb_hlp f true)^")"
-  | FVal2Fm va  => (*"Val2Fm("^*)(Val_upp bound (cnt:int) va)(*^")"*) (* no need to print a technical thing *)
+  | FVal va  => (*"Val2Fm("^*)(Val_upp bound (cnt:int) va)(*^")"*) (* no need to print a technical thing *)
   | FShift fs => Shift_upp (Fm_upp) bound (cnt:int) fs 
   end
 and
@@ -1905,8 +1941,8 @@ and Class_compaq (t:Class) : Class =
   | CSets => CSets
   | CEnc va => CEnc (Val_compaq va)
   | CEmb ty => CEmb (Type_compaq ty)
-  | CVal2Class va  => CVal2Class (Val_compaq va)   
-  | CShiftClass ts => Shift_compaq ts Class_compaq
+  | CVal va  => CVal (Val_compaq va)   
+  | CShift ts => Shift_compaq ts Class_compaq
 and Fm_compaq (A:Fm): Fm =
   case A of
     FBot => FBot
@@ -1927,7 +1963,7 @@ and Fm_compaq (A:Fm): Fm =
 
   | FCF n => FCF n (*DEL*)  
   | FClosure f => FClosure f
-  | FVal2Fm va  => FVal2Fm (Val_compaq va) (** DOUBLE CHECK THAT **)
+  | FVal va  => FVal (Val_compaq va) (** DOUBLE CHECK THAT **)
   
   | FShift ts => Shift_compaq ts Fm_compaq
 and
@@ -2063,8 +2099,8 @@ and Class_meta (t:Class) : Class =
   | CSets => CSets
   | CEnc va => CEnc (Val_meta va)
   | CEmb ty => CEmb (Type_meta ty)
-  | CVal2Class va  => CVal2Class (Val_meta va)
-  | CShiftClass ts => CShiftClass (Shift_meta Class_meta ts)
+  | CVal va  => CVal (Val_meta va)
+  | CShift ts => CShift (Shift_meta Class_meta ts)
 and Fm_meta (A:Fm): Fm =
   case A of
     FBot => FBot
@@ -2085,7 +2121,7 @@ and Fm_meta (A:Fm): Fm =
 
   | FCF n => FCF n (*DEL*)  
   | FClosure f => FClosure f
-  | FVal2Fm va  => FVal2Fm (Val_meta va) (** DOUBLE CHECK THAT **)
+  | FVal va  => FVal (Val_meta va) (** DOUBLE CHECK THAT **)
   | FShift ts => FShift (Shift_meta Fm_meta ts)
 and
  Ctx_meta (Gamma:Ctx) : Ctx =
@@ -2255,8 +2291,8 @@ and Class_isFree (bovar : BOUND)  (x:Variable * Type) (aqtcnt:nat) (t:Class) : b
   (** QUOTATION: Encoding the syntactic entities **)
   | CEnc va => Val_isFree (map TVar_meta bovar) (TVar_meta x) aqtcnt va
   | CEmb ty => Type_isFree (map TVar_meta bovar) (TVar_meta x) aqtcnt ty (*doble check*)
-  | CVal2Class va  => Val_isFree bovar x aqtcnt va
-  | CShiftClass fs => Shift_isFree Class_isFree bovar x aqtcnt fs
+  | CVal va  => Val_isFree bovar x aqtcnt va
+  | CShift fs => Shift_isFree Class_isFree bovar x aqtcnt fs
   (* All bound variables become once more "meta". 
      The variable being checked also becomes once more meta.
   *)
@@ -2325,7 +2361,7 @@ and Fm_isFree (bovar:BOUND)(x:Variable * Type)(aqtcnt:nat)(A:Fm): bool =
   | FClosure _ => false (** Sic! closure of formula. CLosure of Class is also possible! 
   closure works only on the level, so it must be either fixed or deleted!
   **)
-  | FVal2Fm va  => Val_isFree bovar x aqtcnt va
+  | FVal va  => Val_isFree bovar x aqtcnt va
   | FShift fs => Shift_isFree Fm_isFree bovar x aqtcnt fs
 and
  Ctx_isFree (bovar:BOUND) (x : Variable * Type) (aqtcnt:nat) (Gamma:Ctx) : bool =
@@ -2623,8 +2659,8 @@ and Restr_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (r:Restr) :
   (*Option_map2 Image ((Class_simsubst acc rl t1),(Class_simsubst acc rl (aqtcnt:nat) t2))*)
   | CEnc        va => Option.map CEnc (Val_simsubst (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat) va)
   | CEmb        ty => Option.map CEmb (Type_simsubst (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat) ty)
-  | CVal2Class  va => Option.map CVal2Class  (Val_simsubst   acc rl aqtcnt va)  
-  | CShiftClass ts => Option.map CShiftClass (Shift_simsubst Class_simsubst  acc rl aqtcnt ts)  
+  | CVal  va => Option.map CVal  (Val_simsubst   acc rl aqtcnt va)  
+  | CShift ts => Option.map CShift (Shift_simsubst Class_simsubst  acc rl aqtcnt ts)  
 and
   Fm_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (A:Fm) : Fm option =
   case A of
@@ -2660,9 +2696,9 @@ and
   | FCF        n => SOME (FCF n)
   
   | FClosure   f => SOME (FClosure f)
-  | FVal2Fm   va => Option.map  FVal2Fm (Val_simsubst   acc rl aqtcnt va)
+  | FVal   va => Option.map  FVal (Val_simsubst   acc rl aqtcnt va)
   | FShift  fs => Option.map FShift (Shift_simsubst Fm_simsubst  acc rl aqtcnt fs)
-(*  | CShiftClass ts  => Option.map CShiftClass (Class_simsubst  acc rl aqtcnt ts)  *)
+(*  | CShift ts  => Option.map CShift (Class_simsubst  acc rl aqtcnt ts)  *)
 and
 (* old 
  "Fm_simsubst (rl:Restr list) (A:Fm) : Fm option =
@@ -5805,8 +5841,8 @@ fun CMetaClass (t:Class) : Class = (Val2VClass [] (VDec (t,TFm))); (** probemati
 
 ********)
 
-fun CMetaFm (t:Class) : Fm = FVal2Fm (VDec (t,TFm)); (* == (DecFm t)*)
-fun CMetaClass (t:Class) : Class = CVal2Class (VDec (t,TClass)); (* == (DecClass t)*)
+fun CMetaFm (t:Class) : Fm = FVal (VDec (t,TFm)); (* == (DecFm t)*)
+fun CMetaClass (t:Class) : Class = CVal (VDec (t,TClass)); (* == (DecClass t)*)
 
 val CDecFm   = CMetaFm;
 val CDecClass = CMetaClass;
