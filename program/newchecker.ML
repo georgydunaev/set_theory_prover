@@ -84,9 +84,26 @@ datatype 'a Shift  =
   | Antiquote of 'a    (**   Meta-level shift /  ascent **)
 ;
 
+(*
+forall (v1 v2:Var), forall(var(v1) var(v2):Class), (F |- (var(v1)=var(v2))) -> (v1=v2)
+
+forall (v:Var), forall(var(v):Class), var(v) not in var(v)
+
+forall (v:Var), forall(var(v):Var), forall(var(var(v)):Var), 
+
+datatype Behaviour = 
+  Concrete
+| Abstract
+;
+*)
 
 datatype Variable =
-   namelvl of string * nat
+  namelvl of string * nat
+| IVar    of Variable (** variable of a variable: 
+It is for e.g. changing bounded variable's names.
+It may be obsolete after moving to De Bruijn notation,
+but it is good to have it.
+**)
 (*| VVal2Fm  of Value*)
 (*| VfromVal of Value*)
 ;
@@ -155,26 +172,36 @@ datatype Class =
    are memebers of the embedding class of the corresponding type.
   **)
   | CEmb of Type (* a tiny set of syntactic things/expressions/terms *)
+  (** ----- **)
   (**
-     "CVal2Class"
+     "CVal"
      Simulacrum of the function which converts any Value to Class.
      It helps to abstract from particular implementation of a value.
      Since it is implemented in SML, then there is such class, 
      because SML has a model. No need to redo its construction. 
   **)
-  | CVal of Value (* semantic *)
-(**
-[Technical] A constructor CVal simulates the interpretation function from Value to Class.
-Let's call this finction "Val2Class".
+  | CVal of Value (* semantic; it is both interpretation and "type conversion". *)
+(*
+  | CInterpr of Value (* semantic *)
+( **
+ A constructor CInterpr simulates the interpretation function from Value to Class.
+Let's call this function "Val2Class".
 It is not implemented but it should exist. (And it does exist.)
      Everything is a class in the class theory, so CVal simulates building of a class.
+** )
+  | CVal of Value (* semantic *)
+( ** TYPE CONVERSION  ("Class" is like "void*" from C++)
+[Technical]
+ A constructor "CVal" simulates a partially defined function 
+ of type conversion from Value to Class.
      If CVal is given a class as an argument, then it simply returns the same class.
 If the argument(a value) of Val2Class is a class of my theory, then it returns that class.
 Otherwise, it is an unspecified default Class, e.g. the empty class.
 It is implemented as a constructor, and not as a function,
 because Value has a constructor of form (VDec t), which makes
 it impossible to know the value, e.g. in case if the class t is just a class--variable.
-**)
+** )
+*)
   (** An arbitrary class constant(for demo): **)
   | Cc
 and
@@ -576,7 +603,7 @@ val EncCtx   :   Ctx -> Class = CEnc o VCtx  ;
 (* ... *)
 
 (** Decoding **)
-val DecFm    : Class -> Fm    = (fn x => FVal    (VDec (x,TFm   )));
+val DecFm    : Class -> Fm    = (fn x => FVal (VDec (x,TFm   )));
 val DecClass : Class -> Class = (fn x => CVal (VDec (x,TClass)));(*
 fun DecCtx   : Class -> Ctx   = (fn x => CVal2Ctx   (VDec (x,TCtx  )));
 ...*)
@@ -1107,11 +1134,13 @@ fun paren s = "("^s^")";
 fun parenf s flag = if flag then paren s else s;
 
 fun display_metalevel (s:string) (l:nat) : string =
-  s ^ (String.concat (List.tabulate ((Nat.toInt l), fn _ => "'")));
+  s ^ (String.concat (List.tabulate ((Nat.toInt l), fn _ => "'")))
+;
 
 fun Variable_toString (v:Variable) : string =
   case v of
-    namelvl (s,l) => (display_metalevel s l);
+    namelvl (s,l) => (display_metalevel s l)
+  | IVar v        => ("var("^(Variable_toString v)^")")
 (*  | meta w => Variable_toString s *)
 ;
 (*  
@@ -1668,7 +1697,7 @@ and Class_upp (bound:BOUND) (cnt:int) (x:Class) : string =
   ^")"
   (*^(Type_upp bound (typeof va))*)
   (*^"("^(Val_upp bound (TValue ty))^")"*)
-  | CVal va  => "Val2Class("^(Val_upp bound (cnt:int) va)^")"
+  | CVal va  => "CVal("^(Val_upp bound (cnt:int) va)^")"
   | CShift ts => Shift_upp (Class_upp) bound (cnt:int) ts 
 and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
  Restr_upp (bound:BOUND) (cnt:int) (x:Restr) : string =
@@ -1873,9 +1902,10 @@ fun Bound_compaq
   )
 ;
 
-fun Variable_compaq ((namelvl (na,lvl)) : Variable) : Variable =
-  namelvl (na,Nat.succ lvl);
-
+fun Variable_compaq (x : Variable) : Variable =
+  case x of
+    (namelvl (na,lvl)) => namelvl (na,Nat.succ lvl);
+  | IVar v => (?)
 (*fun meta ((q1,q2,q3) : Variable * Type * nat) = (q1,q2,Nat.succ q3);*)
 
 fun TVar_compaq ((q1,q2) : Variable * Type) : TVar = 
@@ -2009,10 +2039,16 @@ fun Shift_meta
   )
 ;
 
-
+(*
 fun Variable_meta ((namelvl (na,lvl)) : Variable) : Variable =
   namelvl (na,Nat.succ lvl);
+*)
 
+fun Variable_meta (x : Variable) : Variable =
+  case x of
+    (namelvl (na,lvl)) => namelvl (na,Nat.succ lvl)
+  | IVar v => IVar (Variable_meta v)(* no good...*)
+;
 (*fun meta ((q1,q2,q3) : Variable * Type * nat) = (q1,q2,Nat.succ q3);*)
 
 fun TVar_meta ((q1,q2) : Variable * Type) : TVar = 
@@ -2036,8 +2072,8 @@ and
   | VCtx      c => VCtx      (     Ctx_meta c )
   | VTheory  th => VTheory   (  Theory_meta th)
   | VPrf      p => (raise (ERROR "(todo Prf_meta)"))
-  | VRestr    r => VRestr    (Restr_meta    r )
-  | VStmt     s => VStmt     (Stmt_meta     s )
+  | VRestr    r => VRestr    (   Restr_meta r )
+  | VStmt     s => VStmt     (    Stmt_meta s )
 (* ------- *)
 (* it is commented to avoid paradoxes in the future:
   | VValue v  => VValue (Val_meta v)
@@ -2171,7 +2207,7 @@ fun Shift_isFree
   (S:(''a Shift))
   : bool =
     case S of
-    Quote     a => A_isFree (map TVar_meta bovar) (TVar_meta x) (   aqtcnt) (a)
+    Quote     a => A_isFree (map TVar_meta bovar) (TVar_meta x) (         aqtcnt) (a)
   | Antiquote a => A_isFree (              bovar) (          x) (Nat.succ aqtcnt) (a)
 ;
 
@@ -2291,8 +2327,8 @@ and Class_isFree (bovar : BOUND)  (x:Variable * Type) (aqtcnt:nat) (t:Class) : b
     )
   *)
   (** QUOTATION: Encoding the syntactic entities **)
-  | CEnc va => Val_isFree (map TVar_meta bovar) (TVar_meta x) aqtcnt va
-  | CEmb ty => Type_isFree (map TVar_meta bovar) (TVar_meta x) aqtcnt ty (*doble check*)
+  | CEnc va =>  Val_isFree bovar x (*(map TVar_meta bovar) (TVar_meta x)*) aqtcnt va
+  | CEmb ty => Type_isFree bovar x (*(map TVar_meta bovar) (TVar_meta x)*) aqtcnt ty (*double check*) (** No need for chaging meta here! **)
   | CVal va  => Val_isFree bovar x aqtcnt va
   | CShift fs => Shift_isFree Class_isFree bovar x aqtcnt fs
   (* All bound variables become once more "meta". 
@@ -2521,9 +2557,8 @@ fun
 (x:(Variable * Type)) -- the variable to be substituted
 If, accidently, rl has 2 substitutions of the same variable, then only the 1st one is working.
 **)
-(** todo: rename to "ClassVariable_simsubst" **)
-(* the last argument is a constructor of *)
-(*A_bulk_isFree Class_isFree*)
+(** todo: Is it possible to make 
+a registry of types, which can contain A_isFree, conve, and ko? Probably no. **)
 Variable_simsubst A_isFree (conve:Value->''Class) (ko:Variable->''Class) (acc : TYPEDVARLIST) (rl:Restr list)
 (aqtcnt:nat) (x:Variable) : ''Class option =
   case rl of
@@ -2548,7 +2583,7 @@ Variable_simsubst A_isFree (conve:Value->''Class) (ko:Variable->''Class) (acc : 
                 SOME t)
             )
           else
-            (Variable_simsubst A_isFree conve ko acc ta (aqtcnt:nat) x)
+             (Variable_simsubst A_isFree conve ko acc ta (aqtcnt:nat) x)
         )
       end   
       | _ => (Variable_simsubst A_isFree conve ko acc ta (aqtcnt:nat) x)
@@ -2559,7 +2594,8 @@ Variable_simsubst A_isFree (conve:Value->''Class) (ko:Variable->''Class) (acc : 
 ;
 
 val ClassVariable_simsubst =  Variable_simsubst Class_isFree (Value2VClass []) (CVar);
-val FmVariable_simsubst =  Variable_simsubst Fm_isFree (Value2VFm []) (FVar);
+val    FmVariable_simsubst =  Variable_simsubst    Fm_isFree (Value2VFm    []) (FVar);
+(* and so on... *)
 
 fun
 (*  BoundFm_va1 (unary_f:Fm->BoundFm) (acc : TYPEDVARLIST) (rl:Restr list) (f:Fm) : BoundFm option=
@@ -5863,11 +5899,11 @@ So nothing useful can be said about "(CMetaFm \emptyset)", because it depends on
 fun CMetaClass (t:Class) : Class = (Val2VClass [] (VDec (t,TFm))); (** probematic **)
 
 ********)
-
-fun CMetaFm (t:Class) : Fm = FVal (VDec (t,TFm)); (* == (DecFm t)*)
+(*bad naming*)
+fun CMetaFm    (t:Class) : Fm    = FVal (VDec (t,TFm   )); (* == (DecFm    t)*)
 fun CMetaClass (t:Class) : Class = CVal (VDec (t,TClass)); (* == (DecClass t)*)
 
-val CDecFm   = CMetaFm;
+val CDecFm    = CMetaFm   ;
 val CDecClass = CMetaClass;
 
 
