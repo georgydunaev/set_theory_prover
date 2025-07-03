@@ -322,6 +322,8 @@ and SmallValue =
   | SVPrf       of Prf
   | SVRestr     of Restr
   | SVStmt      of Stmt
+  
+  | SVVari      of Variable
   (** (inheritance of some standard SML types as small objects...) **)
   | SVUnit
   | SVBool      of bool
@@ -2527,6 +2529,15 @@ Bound_simsubst (et:Type)
   end
 ;
 
+(*
+all necessary functions function for a type as one object
+*)
+datatype ''a Fs4Typ = 
+ ick of ((*isFree:*) BOUND -> (Variable * Type) -> nat -> ''a -> bool ) *
+        ((*conve:*) Value->''a) *
+        ((*ko:*) Variable->''a)
+;
+
 fun
 (** INPUT: 
 (acc : TYPEDVARLIST)  -- 
@@ -2536,14 +2547,22 @@ If, accidently, rl has 2 substitutions of the same variable, then only the 1st o
 **)
 (** todo: Is it possible to make 
 a registry of types, which can contain A_isFree, conve, and ko? Probably no. **)
-Variable_simsubst A_isFree (conve:Value->''Class) (ko:Variable->''Class) (acc : TYPEDVARLIST) (rl:Restr list)
+Variable_simsubst (X:Type) A_isFree (conve:Value->''Class) (ko:Variable->''Class) (acc : TYPEDVARLIST) (rl:Restr list)
 (aqtcnt:nat) (x:Variable) : ''Class option =
   case rl of
     [] => SOME (ko x)  (*default result if none of the substitutions happened *)
   | he::ta =>
+    let
+      val defaultReturn = (Variable_simsubst X A_isFree conve ko acc ta (aqtcnt:nat) x)
+    in
     (
       case he of
         CSubst (v, va) => (* change "VClass t" into "va" *)
+      case v of
+        namelvl (vna, vlvl) =>
+      case x of
+        namelvl (xna, xlvl) =>
+      
       let
         val t = (conve va)
       in
@@ -2559,15 +2578,23 @@ Variable_simsubst A_isFree (conve:Value->''Class) (ko:Variable->''Class) (acc : 
               else
                 SOME t)
             )
+          else if (vlvl = Nat.succ xlvl) andalso 
+                  ((typeof va) = TSmall (STVari X)) andalso
+                  (xna=vna)
+               then
+                 case va of
+                   VSmall (SVVari newvar) => SOME (ko newvar)
+                 | _                      => defaultReturn
           else
-             (Variable_simsubst A_isFree conve ko acc ta (aqtcnt:nat) x)
+             defaultReturn
         )
       end   
-      | _ => (Variable_simsubst A_isFree conve ko acc ta (aqtcnt:nat) x)
+      | _ => defaultReturn
     )
     (* potential optimisation: (may not be useful)
     find independently & replace without such tail recursion
     *)
+    end
 ;
 
 fun Value2VClass bound (va:Value) : Class =
@@ -2584,11 +2611,11 @@ fun Value2VFm bound (va:Value) : Fm =
   | _ => raise(excErr (make_err bound "Fm" va) )
 ;
   
-val ClassVariable_simsubst =  Variable_simsubst Class_isFree (Value2VClass []) (CVar);
+val ClassVariable_simsubst =  Variable_simsubst TClass Class_isFree (Value2VClass []) (CVar);
 
 
 
-val    FmVariable_simsubst =  Variable_simsubst    Fm_isFree (Value2VFm    []) (FVar);
+val    FmVariable_simsubst =  Variable_simsubst TFm       Fm_isFree (Value2VFm    []) (FVar);
 
 (* and so on... *)
 
@@ -2630,7 +2657,7 @@ and
     SmallVal_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (sva:SmallValue) : SmallValue option =
   case sva of
     (*VVariable v => SOME (VVariable v) (* TODO! *)
-  |*) SVFm       f => Option.map SVFm (Fm_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) f)
+  |*) SVFm     f => Option.map SVFm (Fm_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) f)
   | SVCtx      c => Option.map SVCtx (Ctx_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) c)
   | SVTheory  th => Option.map SVTheory (Theory_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) th)
   | SVPrf      p => (raise (ERROR "(todo Prf_meta)"))
