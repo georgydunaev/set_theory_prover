@@ -147,7 +147,6 @@ datatype 'a Bound =
     CBind of Variable * 'a
 ;
 
-
 (** These identities are just for keeping in mind what is what **)
 datatype 'a Term =
   Syntax of 'a
@@ -158,16 +157,34 @@ fun Semantic (t:'a Term) : 'a =
     Syntax obj => obj
 ;
 
+type 'a Text = 'a Term;
 
-(** Type of some definable classes: **) (** It must have no type. **)
-datatype Class (* it is _always_ _underdefined_ (even in Tau) *) =
+type 'a Dependent = ('a Term) Bound;
+
+(** OR **)
+
+datatype 'a Obj =
+  Semantic of 'a
+;
+
+fun Syntax (obj:'a Obj) : 'a =
+  case obj of
+    Semantic t => t
+;
+
+type 'a Meaning = 'a Obj;
+
+(*"type 'a Bound = ('a Obj) Dependent;" then *)
+
+(** Always underdefined type of classes: **)
+datatype ClassTerm (** it is _always_ _underdefined_ (even in Tau) **) =
   (** Class variable: **)
     CVar   of Variable 
-  (** Class construction: **)
-  | CClass of Fm Bound  (** in this case, it is automatically 
-  assumed that type of the binding variable is TClass **)
-  (** Lambda-abstraction **)
-  | CLam   of Class Bound (* avoid using it, maybe delete it*)
+  (** Class comprehension: **)
+  | CKappa of Fm Bound
+  (* in this case, it is automatically assumed that type of the binding variable is TClass *)
+  (** Lambda-abstraction: **)
+  | CLam   of ClassTerm Bound (* avoid using it, maybe delete it*)
   (** Indefinite description: **)
   | CEps   of Fm Bound
   (** Definite description: **)
@@ -175,19 +192,19 @@ datatype Class (* it is _always_ _underdefined_ (even in Tau) *) =
   (** Class constructors, which are useful for formulating axioms, built-in: **)
   | CEmptySet
   (** Powerclass: **)
-  | CPower of (Class)
+  | CPower of (ClassTerm)
   (** Image of a functional class: **) (* It is of the first-order. *)
-  | CImage of (Class * Class) (* it can be defined *)
+  | CImage of (ClassTerm * ClassTerm) (* it can be defined *)
   (* etc *)
   (** The class of all sets: **)
   | CSets
   (** Quotation and antiquotation for class: **)
-  | CShift of Class Shift
+  | CShift of ClassTerm Shift
   (** New alternative quotation: (two constructors) **)
-  | CUse of Class Term (* import and interprete the term in the current environment *)
-  | CRef of Class      (* antiquotation: open locally outer context *)
+  | CUse of ClassTerm Term (* import and interprete the term in the current environment *)
+  | CRef of ClassTerm      (* antiquotation: open locally outer context *)
   (** **)
-  | CObj of Class Term (* a model of a code *)
+  | CObj of ClassTerm Term (* a model of a code *)
   (** Encoding the syntactic entities: **)
   (**
   A constructor "CEnc" simulates the encoding function "Enc".
@@ -204,7 +221,7 @@ datatype Class (* it is _always_ _underdefined_ (even in Tau) *) =
   (** ----- **)
   (**
      "CVal"
-     Simulacrum of the function which converts any Value to Class.
+     Simulacrum of the function which converts any Value to ClassTerm.
      It helps to abstract from particular implementation of a value.
      Since it is implemented in SML, then there is such class, 
      because SML has a model. No need to redo its construction. 
@@ -268,18 +285,18 @@ and
   | FFora  of Type * (Fm Bound)
   | FExis  of Type * (Fm Bound)
 (** For quantifiers, "a type of variable" must be stated explicitly for variable binding. **)
-(*| FTruth   of (Class * Class * Class) *)  (**L(* a boring first-order version of $\vdash$ *)L**) 
+(*| FTruth   of (ClassTerm * ClassTerm * ClassTerm) *)  (**L(* a boring first-order version of $\vdash$ *)L**) 
   | FTruth of Stmt  (** Other names: "Der", "True", etc **)
   (** Equality **)
-  | FEq    of Class * Class
+  | FEq    of ClassTerm * ClassTerm
 (**L\ \\
 Set/Class--theoretic part of the definition:\\
 Some necessary propositional symbols of class theory, which are built--in for the time being. 
 L**)
-  | FIn    of Class * Class
-  | FSet   of Class
-  | FFunc  of Class
-  | FSub   of Class * Class
+  | FIn    of ClassTerm * ClassTerm
+  | FSet   of ClassTerm
+  | FFunc  of ClassTerm
+  | FSub   of ClassTerm * ClassTerm
   (** Temporary, for debug: closed formulas **)
   | FCF    of string
   (** Closure operator (it just bounds all variables as universal quantifier)**)
@@ -347,10 +364,10 @@ and SmallValue =
   (**** All types up to medium are also values. ****)
   (*| VTinyType  of TinyType *)
   | SVSmallType of SmallType
-  | SVDec       of Class * SmallType
+  | SVDec       of ClassTerm * SmallType
 and Value =
   (**** Arbitrary, potentially large objects: ****)
-    VClass     of Class
+    VClass     of ClassTerm
   | VSmall     of SmallValue
   (**** All terms up to medium are also values. ****)
   (*todo...*)
@@ -363,7 +380,7 @@ and Value =
 (*| VList of Value list *)
 (*| VFun of Prf * *) (* Fm *) (* (Value list -> Value) *) (* too complicated *)
 (*| VList of Type * (Value list)*)   (* heterogeneous list *)
-  | VDec of Class * Type (** this is here because the implementing of decoding is too hard **)
+  | VDec of ClassTerm * Type (** this is here because the implementing of decoding is too hard **)
 (**
 partial [almost-]impossible-to-implement function as a constructor 
 it considers a class as code of a value, and decode it as an actual value (non-specified one).
@@ -411,7 +428,7 @@ and
 \ \\
 In general:
 \[
- \text{Witness}(\Wau, \Gamma, f) := (\varepsilon (t: \Class), \exists p\in \Prf, (p:(\Wau, \Gamma \vdash f))))
+ \text{Witness}(\Wau, \Gamma, f) := (\varepsilon (t: \ClassTerm), \exists p\in \Prf, (p:(\Wau, \Gamma \vdash f))))
 \]
 \noindent In particular:
 \[
@@ -452,11 +469,11 @@ L**)
   |    PReduct_prf of Prf
   *)
   (** Built-in Axioms: **)
-  |   PComprAx_prf of Fm Bound (* (W:Class).phi *)
+  |   PComprAx_prf of Fm Bound (* (W:ClassTerm).phi *)
   (**L(* Epsilon induction: $((\power K \subseteq K) \implies (\V \subseteq K))$ *)L**)
-  |  PEpsIndAx_prf of Class(*K*)
+  |  PEpsIndAx_prf of ClassTerm(*K*)
   (* it is ok to use Class here, since no side conditions required. *)
-  |  PPowSetAx_prf of Class (* (A set) -> (Pow(A) set) *)
+  |  PPowSetAx_prf of ClassTerm (* (A set) -> (Pow(A) set) *)
   (** Built-in Definitions: **)
   (* forall A: forall B: ((A = B) <-> ((A $\subseteq$ B) $\land$ (A $\supseteq$ B)) ) *)
   |     PEqDef_prf of (Variable) * (Variable)
@@ -465,8 +482,8 @@ L**)
   |    PSubDef_prf of (Variable) * (Variable) * (Variable)
   (* forall B: ( (B set) <-> exists x, x in B) *)
   |    PSetDef_prf of (Variable) * (Variable)
-  (* Pow K = Class v (Sub v K) *) (* if v is not free in K *)
-  |    PPowDef_prf of Variable(*(v:Class)*) * Class(*K*)
+  (* Pow K = CKappa v (Sub v K) *) (* if v is not free in K *)
+  |    PPowDef_prf of Variable(*(v:ClassTerm)*) * ClassTerm(*K*)
 ;
 
 
@@ -510,8 +527,8 @@ val VSmallType = VSmall o SVSmallType   ;
 type TVar  = (Variable * Type)     ;
 type BOUND = (Variable * Type) list;
 
-val     QuoteClass : Class -> Class = (fn t => (CShift (Quote     t)));
-val AntiquoteClass : Class -> Class = (fn t => (CShift (Antiquote t)));
+val     QuoteClass : ClassTerm -> ClassTerm = (fn t => (CShift (Quote     t)));
+val AntiquoteClass : ClassTerm -> ClassTerm = (fn t => (CShift (Antiquote t)));
 
 val     QuoteFm : Fm -> Fm = (fn f => (FShift   (    Quote f)));
 val AntiquoteFm : Fm -> Fm = (fn f => (FShift   (Antiquote f)));
@@ -556,9 +573,9 @@ sig
   val IffDef : Fm -> Fm -> Thm
   val EqDef : Variable -> Variable -> Thm
   val ComprAx : (Fm Bound) -> Thm
-  val EpsIndAx : Class -> Thm
-  val PowSetAx : Class -> Thm
-  val PowDef : Variable -> Class -> Thm
+  val EpsIndAx : ClassTerm -> Thm
+  val PowSetAx : ClassTerm -> Thm
+  val PowDef : Variable -> ClassTerm -> Thm
 
   val show_proof : Thm -> unit; (* it shows IF it can *)
   val prf_show   : Thm -> unit; (* it shows IF it can, different presenttation *)
@@ -591,25 +608,25 @@ type Tactic       = Goal -> Goal list * Validation;
 fun zero_name  (v:string) : Variable = (namelvl (v, Nat.zero));
 
 (** Encoding **)
-val EncFm    :    Fm -> Class = CEnc o VFm   ;
-val EncClass : Class -> Class = CEnc o VClass;
-val EncCtx   :   Ctx -> Class = CEnc o VCtx  ;
+val EncFm    :    Fm -> ClassTerm = CEnc o VFm   ;
+val EncClass : ClassTerm -> ClassTerm = CEnc o VClass;
+val EncCtx   :   Ctx -> ClassTerm = CEnc o VCtx  ;
 (* ... *)
 
 (** Decoding **)
-val DecFm    : Class -> Fm    = (fn x => FVal (VDec (x,TFm   )));
-val DecClass : Class -> Class = (fn x => CVal (VDec (x,TClass)));(*
-fun DecCtx   : Class -> Ctx   = (fn x => CVal2Ctx   (VDec (x,TCtx  )));
+val DecFm    : ClassTerm -> Fm    = (fn x => FVal (VDec (x,TFm   )));
+val DecClass : ClassTerm -> ClassTerm = (fn x => CVal (VDec (x,TClass)));(*
+fun DecCtx   : ClassTerm -> Ctx   = (fn x => CVal2Ctx   (VDec (x,TCtx  )));
 ...*)
 
 (** Bold notation **)
-val BoldFm    :    Fm -> Class = EncFm   ;
-val BoldClass : Class -> Class = EncClass;
-val BoldCtx   :   Ctx -> Class = EncCtx  ;
+val BoldFm    :    Fm -> ClassTerm = EncFm   ;
+val BoldClass : ClassTerm -> ClassTerm = EncClass;
+val BoldCtx   :   Ctx -> ClassTerm = EncCtx  ;
 (*...*)
 
 (** Dot notation **)
-val Dot : Class -> Class = AntiquoteClass;
+val Dot : ClassTerm -> ClassTerm = AntiquoteClass;
 
 (** Lower corner **)
 val LCornerFm    = DecFm    o QuoteClass;
@@ -650,15 +667,15 @@ val vC:Variable = zero_name "C";
 (** (2) Default classes: **)
 
 (** Sets **)
-val ta : Class = CVar va;
-val tb : Class = CVar vb;
-val tc : Class = CVar vc;
+val ta : ClassTerm = CVar va;
+val tb : ClassTerm = CVar vb;
+val tc : ClassTerm = CVar vc;
 (* ... *)
 
 (** Classes **)
-val tA : Class = CVar vA;
-val tB : Class = CVar vB;
-val tC : Class = CVar vC;
+val tA : ClassTerm = CVar vA;
+val tB : ClassTerm = CVar vB;
+val tC : ClassTerm = CVar vC;
 (* ... *)
 
 (** Formulas **)
@@ -670,21 +687,21 @@ val fchi : Fm = (FVar vchi);
 (** ==== Bold symbols ==== **)
 (* Due to "Bold = Encode o Quote", every type is Class here. *)
 (** Sets **)
-val ab : Class = BoldClass ta;
-val bb : Class = BoldClass tb;
-val cb : Class = BoldClass tc;
+val ab : ClassTerm = BoldClass ta;
+val bb : ClassTerm = BoldClass tb;
+val cb : ClassTerm = BoldClass tc;
 (* ... *)
 
 (** Classes **)
-val Ab : Class = BoldClass tA;
-val Bb : Class = BoldClass tB;
-val Cb : Class = BoldClass tC;
+val Ab : ClassTerm = BoldClass tA;
+val Bb : ClassTerm = BoldClass tB;
+val Cb : ClassTerm = BoldClass tC;
 (* ... *)
 
 (** Formulas **)
-val phib : Class = BoldFm fphi;
-val psib : Class = BoldFm fpsi;
-val chib : Class = BoldFm fchi;
+val phib : ClassTerm = BoldFm fphi;
+val psib : ClassTerm = BoldFm fpsi;
+val chib : ClassTerm = BoldFm fchi;
 (* ... *)
 
 end; (*GlobalNames*)
@@ -707,20 +724,20 @@ end; (*GlobalNames*)
   *)
 
 
-val BoldClass : Class -> Class = EncClass o QuoteClass;(*
-val BoldCtx   :   Ctx -> Class = CEncCtx o QuoteCtx;*)
+val BoldClass : ClassTerm -> ClassTerm = EncClass o QuoteClass;(*
+val BoldCtx   :   Ctx -> ClassTerm = CEncCtx o QuoteCtx;*)
 
-val DotFm    : Class -> Fm    = AntiquoteFm    o DecFm;
-val DotClass : Class -> Class = AntiquoteClass o DecClass;(*
-val DotCtx   : Class -> Ctx   = AntiquoteCtx   o DecCtx  ;
+val DotFm    : ClassTerm -> Fm    = AntiquoteFm    o DecFm;
+val DotClass : ClassTerm -> ClassTerm = AntiquoteClass o DecClass;(*
+val DotCtx   : ClassTerm -> Ctx   = AntiquoteCtx   o DecCtx  ;
 ...*)
 *)
 (*
-val xb : Class = (EncClass (QuoteClass (CVar (namelvl ("x",ze)))))
-val yb : Class = (EncClass (QuoteClass (CVar (namelvl ("y",ze)))))
+val xb : ClassTerm = (EncClass (QuoteClass (CVar (namelvl ("x",ze)))))
+val yb : ClassTerm = (EncClass (QuoteClass (CVar (namelvl ("y",ze)))))
 
-val phib : Class = (EncFm (QuoteFm (FVar vphi)))
-val psib : Class = (EncFm (QuoteFm (FVar vpsi)))
+val phib : ClassTerm = (EncFm (QuoteFm (FVar vphi)))
+val psib : ClassTerm = (EncFm (QuoteFm (FVar vpsi)))
 *)
 
 (*
@@ -889,7 +906,7 @@ That's why they are build-in.
 But what if I want to define some quantifier-like entity? HERE IS THE PROBLEM.
 
 
-Pair : Class * Class -> Class
+Pair : ClassTerm * ClassTerm -> ClassTerm
 {x,y} := {b | (b=x) or (b=y) }
 
 Variable b is fixed in the proof-class.
@@ -905,7 +922,7 @@ Since there are no variables, the is no
 **)
 (*type (''mty) Vari = (Typ, ''mty) Variable;*)
 (**
-fun semantics (va:Value):Class =
+fun semantics (va:Value):ClassTerm =
   case va of
   | VClass t => t
   | va => Enc va
@@ -929,7 +946,7 @@ fun Bind  v f =  CBind (v, f);
 
 fun Fora  ((v,ty):TVar) f =  FFora (ty,(Bind v f));
 fun Exis  ((v,ty):TVar) f =  FExis (ty,(Bind v f));
-fun Class v f = CClass (Bind v f);
+fun Class v f = CKappa (Bind v f);
 
 fun Eps   v f =   CEps (Bind v f);
 fun Iota  v f =  CIota (Bind v f);
@@ -939,7 +956,7 @@ fun Power t     = CPower t    ;
 fun Image t1 t2 = CImage (t1, t2);
 val Sets        = CSets       ;
 
-fun Class_eq (t1:Class) (t2:Class) : bool = (t1 = t2)
+fun Class_eq (t1:ClassTerm) (t2:ClassTerm) : bool = (t1 = t2)
 fun   Fm_eq (f1:Fm  ) (f2:Fm  ) : bool = (f1 = f2)
 
 (* Rest_toValue is better
@@ -1079,7 +1096,7 @@ fun  EqDef_prf x y   =  PEqDef_prf (x,y);
 fun IffDef_prf A B   = PIffDef_prf (A,B);
 fun SubDef_prf A B x = PSubDef_prf (A,B,x);
 fun SetDef_prf B x   = PSetDef_prf (B,x);
-(* x.B should be a "constant function from Class to Class" *)
+(* x.B should be a "constant function from ClassTerm to ClassTerm" *)
 fun PowDef_prf x B   = PPowDef_prf (x,B);
 (*
 Write a proof
@@ -1244,14 +1261,14 @@ val sUnique = " unique"
 *)
 val sDefined = "\226\134\147" (*downward arrow: https://symbl.cc/en/2193/ *)
 
-fun Class_to_Variable (t:Class) : Variable option =
+fun Class_to_Variable (t:ClassTerm) : Variable option =
   case t of
     CVar v => SOME v
   | _    => NONE
 
 (*
 (* todo: get rid of option *)
-fun Class_to_Variable (t:Class) : Variable option =
+fun Class_to_Variable (t:ClassTerm) : Variable option =
   case t of
     CFS (v,li) => SOME v
     | _ => NONE (*todo:check*)
@@ -1361,15 +1378,15 @@ val  FmVarOc_toString = VarOc_toString TFm   ;
 (** SYNTAX: Embedding types as constants **)
 | CFm (* the Fm set *)   (** CEncFm f \in CFm **)
 | CTheory (* the Theory set *)
-| CClass (* the Class set itself *)
+| CKappa (* the Class set itself *)
 (* the general form is too abstract: | CEmb of Syntax*)
 (** ANTIQUOTATION: Meta **)
-| CMetaClass of Class
+| CMetaClass of ClassTerm
 (** QUOTATION: Encoding the syntactic entities **)
-| CEncClass of Class 
+| CEncClass of ClassTerm 
 (* returns the object inside theory, describing the class.
  For example, V is not a set, but (CEncClass V) is an element of Syntax set. 
- (Syntax set is a disjoint union of Class,Fm,...)
+ (Syntax set is a disjoint union of ClassTerm,Fm,...)
 *)
 | CEncFm of Fm
 | CEncCtx of (Fm list)   
@@ -1388,7 +1405,7 @@ fun Shift_upp (pp:BOUND -> int -> 'a->string) (bound:BOUND) (cnt:int) (sh:'a Shi
 ;
 
 val Class_upp_ref =
-  ref (fn  (bound:BOUND) => fn (cnt:int) => fn (t:Class) => "[CMetaType case is not yet defined]");
+  ref (fn  (bound:BOUND) => fn (cnt:int) => fn (t:ClassTerm) => "[CMetaType case is not yet defined]");
 
 fun SmallType_pp (bound:BOUND) (cnt:int) (smty:SmallType) : string =
   case smty of
@@ -1518,7 +1535,7 @@ fun get_Fm bound (v:Value) : Fm =
     VFm f => f
   | _ => raise(excErr (make_err bound "Fm" v) )
 ;
-fun get_Class bound (v:Value) : Class =
+fun get_Class bound (v:Value) : ClassTerm =
   case v of
     VClass f => f
   | _ => raise(excErr (make_err bound "Class" v) )
@@ -1544,7 +1561,7 @@ fun get_Type bound (v:Value) : Type =
 
 (**** DEPRECATED
 
-fun Class2CEnc bound (t:Class) : Value =   (*Class2CEnc*)
+fun Class2CEnc bound (t:ClassTerm) : Value =   (*Class2CEnc*)
   case t of
     CEnc va => va
   | _ => raise(excErr ("Can't retrieve Value out of Class") )
@@ -1661,7 +1678,7 @@ and display_bvar (cnt:int) (v:Variable) (ty:Type) : string = (
 )
 ^")"
 )
-and Class_upp (bound:BOUND) (cnt:int) (x:Class) : string =
+and Class_upp (bound:BOUND) (cnt:int) (x:ClassTerm) : string =
   case x of
     CVar v => SetVarOc_toString bound (cnt:int) v
   | Cc   => ("c") (* letter of default color(white) means constant *)
@@ -1671,8 +1688,8 @@ and Class_upp (bound:BOUND) (cnt:int) (x:Class) : string =
   | CAny  => "Any"
 *)
   (* Control of the levels ? *)
-  (*| CClass (CBind (v,f)) => "{"^(Class_upp [(v,TClass)] (CVar v))^"|"^(Fm_upp ((v,TClass)::bound) f)^"}"*)
-  | CClass (CBind (v,f)) => "{"^(display_bvar (cnt:int) v TClass)^"|"^(Fm_upp ((v,TClass)::bound) (cnt:int) f)^"}"
+  (*| CKappa (CBind (v,f)) => "{"^(Class_upp [(v,TClass)] (CVar v))^"|"^(Fm_upp ((v,TClass)::bound) f)^"}"*)
+  | CKappa (CBind (v,f)) => "{"^(display_bvar (cnt:int) v TClass)^"|"^(Fm_upp ((v,TClass)::bound) (cnt:int) f)^"}"
   | CEmptySet    => sEmptySet
   | CSets        => "Sets"
   | CPower t     => sPow^"("^(Class_upp bound (cnt:int) t)^")"
@@ -1680,7 +1697,7 @@ and Class_upp (bound:BOUND) (cnt:int) (x:Class) : string =
 (*
   | CFm => "FmCode"
   | CTheory => "TheoryCode"
-  | CClass => "ClassCode"
+  | CKappa => "ClassCode"
 *)
 (*
   | CEncClass t => "ClassToClassCode("^(Class_upp bound t)^")"
@@ -1828,7 +1845,7 @@ fun STMT   C F   =  (AStmt (Fau, C, F));
 fun PROVED C F p = ((AStmt (Fau, C, F)),p);
 
 (* show class *)
-fun Class_show (f:Class) = print_endl (!Class_pp f);
+fun Class_show (f:ClassTerm) = print_endl (!Class_pp f);
 (* show formula *)
 fun Fm_show (f:Fm) = print_endl (!Fm_pp f);
 (* show statement *)
@@ -1837,7 +1854,7 @@ val Goal_show = Stmt_show;
 
 (** Definitions with tags for common functions **)
 val tag_Variable : Variable Universal.tag = Universal.tag ();
-val tag_Class : Class Universal.tag = Universal.tag ();
+val tag_Class : ClassTerm Universal.tag = Universal.tag ();
 val tag_Fm : Fm Universal.tag = Universal.tag ();
 
 val tvar = Universal.tagInject tag_Variable;
@@ -1851,7 +1868,7 @@ fun locf (ta:'a Universal.tag) (Ta_f:'a->'b) (u:Universal.universal) (els: 'b op
 fun proce
   (
     (Variable_f:Variable->'b),
-    (Class_f:Class->'b),
+    (Class_f:ClassTerm->'b),
     (Fm_f:Fm->'b)
   )
 (f:'a->Universal.universal) (t:'a) : 'b option =
@@ -1958,7 +1975,7 @@ and Theory_compaq (th:Theory) : Theory =
     Tau => Tau
   | Fau => Fau
   | Qau => Qau
-and Class_compaq (t:Class) : Class =
+and Class_compaq (t:ClassTerm) : ClassTerm =
   case t of
     CVar v =>
     ( (*тип известен, неизменен, а левел - нет инфы*)
@@ -1966,7 +1983,7 @@ and Class_compaq (t:Class) : Class =
     namelvl (vna, vlvl) => CVar (namelvl (vna, Nat.succ vlvl))
   | Cc => Cc
 (*  | CEps (v, f) => if Variable_eq x v then false else (Fm_isFree bovar x f) *)
-  | CClass B => CClass (Bound_compaq Fm_compaq B)
+  | CKappa B => CKappa (Bound_compaq Fm_compaq B)
   | CLam t   => CLam (Bound_compaq Class_compaq t)  (* avoid *)
     
   | CEmptySet => CEmptySet
@@ -2098,7 +2115,7 @@ and Theory_meta (th:Theory) : Theory =
     Tau => Tau
   | Fau => Fau
   | Qau => Qau
-and Class_meta (t:Class) : Class =
+and Class_meta (t:ClassTerm) : ClassTerm =
   case t of
     CVar v =>
     ( (*тип известен, неизменен, а левел - нет инфы*)
@@ -2125,7 +2142,7 @@ and Class_meta (t:Class) : Class =
   | Cc => Cc
 (*??  | CEps (v, f) => if Variable_eq x v then false else (Fm_meta bovar x f) *)
 (* TODO: iota *) 
-  | CClass B => CClass (Bound_meta Fm_meta B)
+  | CKappa B => CKappa (Bound_meta Fm_meta B)
   | CLam t   => CLam (Bound_meta Class_meta t)  (* avoid *)
     
   | CEmptySet => CEmptySet
@@ -2257,7 +2274,7 @@ and Theory_isFree (bovar : BOUND)  (x:Variable * Type) (aqtcnt:nat) (th:Theory) 
     Tau => false
   | Fau => false
   | Qau => false
-and Class_isFree (bovar : BOUND)  (x:Variable * Type) (aqtcnt:nat) (t:Class) : bool =
+and Class_isFree (bovar : BOUND)  (x:Variable * Type) (aqtcnt:nat) (t:ClassTerm) : bool =
   case x of 
     (namelvl (q1,q3), q2) => (
   case t of
@@ -2288,8 +2305,8 @@ and Class_isFree (bovar : BOUND)  (x:Variable * Type) (aqtcnt:nat) (t:Class) : b
     )    
   | Cc => false
 (*  | CEps (v, f) => if Variable_eq x v then false else (Fm_isFree bovar x f) *)
-(*  | CClass B => BoundFm_isFree bovar x B *)
-  | CClass B => Bound_isFree TClass Fm_isFree bovar x aqtcnt B
+(*  | CKappa B => BoundFm_isFree bovar x B *)
+  | CKappa B => Bound_isFree TClass Fm_isFree bovar x aqtcnt B
   | CLam t   => Bound_isFree TClass Class_isFree bovar x aqtcnt t  (* avoid *)
 (*
   | CNone => false
@@ -2430,11 +2447,11 @@ fun RestrList_isFree (v:Variable) (rl:Restr list) : bool =
 ******************************)
 
 (**OLD AND STRANGE
-fun Class_acc_check (acc : Variable list) (aqtcnt:nat) (t : Class) : bool =
+fun Class_acc_check (acc : Variable list) (aqtcnt:nat) (t : ClassTerm) : bool =
   case t of
     CVar v => (List_in v acc)
   | Cc => false
-  | CClass (v, f) => false (* todo *)
+  | CKappa (v, f) => false (* todo *)
 (*
   | CEps (v, f) => false (* todo: "Fm_acc_check filter acc"*)
   | CNone => false
@@ -2451,14 +2468,14 @@ fun A_bulk_isFree A_isFree (bovar:BOUND) (bulk : TYPEDVARLIST) (aqtcnt:nat) (t :
   (disj_list (map (fn v => A_isFree bovar v (aqtcnt:nat) t) bulk))
 ;
 (* good but it was already generalised:
-fun Class_bulk_isFree (bovar:BOUND) (bulk : TYPEDVARLIST) (aqtcnt:nat) (t : Class) : bool =
+fun Class_bulk_isFree (bovar:BOUND) (bulk : TYPEDVARLIST) (aqtcnt:nat) (t : ClassTerm) : bool =
   (disj_list (map (fn v => Class_isFree bovar v (aqtcnt:nat) t) bulk))
 ;
 *)
 val Class_bulk_isFree = A_bulk_isFree Class_isFree; 
 
 (*
-fun Class_bulk_isFree (acc : Variable list) (aqtcnt:nat) (t:Class): bool =
+fun Class_bulk_isFree (acc : Variable list) (aqtcnt:nat) (t:ClassTerm): bool =
   case bulk of
     [] => false
   | v::rest =>
@@ -2563,8 +2580,8 @@ If, accidently, rl has 2 substitutions of the same variable, then only the 1st o
 **)
 (** todo: Is it possible to make 
 a registry of types, which can contain A_isFree, conve, and ko? Probably no. **)
-Variable_simsubst (X:Type) A_isFree (conve:Value->''Class) (ko:Variable->''Class) (acc : TYPEDVARLIST) (rl:Restr list)
-(aqtcnt:nat) (x:Variable) : ''Class option =
+Variable_simsubst (X:Type) A_isFree (conve:Value->''ClassTerm) (ko:Variable->''ClassTerm) (acc : TYPEDVARLIST) (rl:Restr list)
+(aqtcnt:nat) (x:Variable) : ''ClassTerm option =
   case rl of
     [] => SOME (ko x)  (*default result if none of the substitutions happened *)
   | he::ta =>
@@ -2613,7 +2630,7 @@ Variable_simsubst (X:Type) A_isFree (conve:Value->''Class) (ko:Variable->''Class
     end
 ;
 
-fun Value2VClass bound (va:Value) : Class =
+fun Value2VClass bound (va:Value) : ClassTerm =
   case va of
     VClass f => f
   | VDec ((CEnc va), TClass) => Value2VClass bound (va:Value)
@@ -2639,7 +2656,7 @@ fun
 (*  BoundFm_va1 (unary_f:Fm->BoundFm) (acc : TYPEDVARLIST) (rl:Restr list) (f:Fm) : BoundFm option=
     Option.map unary_f (Fm_simsubst acc rl f)
 and*)
-  va1_class (unary_f:Fm->Class) (acc : TYPEDVARLIST) (rl:Restr list)  (aqtcnt:nat) (f:Fm) : Class option =
+  va1_class (unary_f:Fm->ClassTerm) (acc : TYPEDVARLIST) (rl:Restr list)  (aqtcnt:nat) (f:Fm) : ClassTerm option =
     Option.map unary_f (Fm_simsubst acc rl (aqtcnt:nat) f)
 and
   va1 (unary_f:Fm->Fm) (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (f:Fm) : Fm option =
@@ -2720,14 +2737,14 @@ and Theory_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (th:Theor
   | Qau => Qau
   ))
 and
-  Class_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (u:Class) : Class option =
+  Class_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (u:ClassTerm) : ClassTerm option =
   case u of
     CVar v     => (ClassVariable_simsubst acc rl (aqtcnt:nat) v)
   | Cc       => SOME Cc
-  | CClass B => Option.map CClass ((Bound_simsubst TClass Fm_simsubst) acc rl (aqtcnt:nat) B)
+  | CKappa B => Option.map CKappa ((Bound_simsubst TClass Fm_simsubst) acc rl (aqtcnt:nat) B)
   | CLam   b => Option.map CLam   ((Bound_simsubst TClass Class_simsubst) acc rl (aqtcnt:nat) b) (* b - bound class*)
   (**
- CClass (vv,ff) =>
+ CKappa (vv,ff) =>
         (* (Class vv (valOf (Fm_simsubst acc rl (aqtcnt:nat) ff))) *)
         (valOf (va1_class (Class vv) (vv::acc) (clean_rl vv rl (aqtcnt:nat)) ff))
 **)
@@ -2806,7 +2823,7 @@ and
 and
 *)
 (*
- Fm_subst (t:Class) (x:Variable) (A:Fm) : Fm option =
+ Fm_subst (t:ClassTerm) (x:Variable) (A:Fm) : Fm option =
   Fm_simsubst [] [CSubst (x,t)] A
 *)
   Fm_subst (va:Value) (lvl:nat) (xm:Variable) (A:Fm) : Fm option =
@@ -3225,7 +3242,7 @@ fun ForaR_stmt (A:Fm)(y:Variable)(x:Variable)(ty:Type)(d:Stmt) : Stmt =
   end
 ;
 (*???
-fun MakeMeta (ty:Type) (t:Class) =
+fun MakeMeta (ty:Type) (t:ClassTerm) =
 case ty of
 | 
 *)
@@ -3439,13 +3456,13 @@ fun B2(l:Ctx)(x:Variable)(A:Fm)(B:Fm):Thm =
     STMT l ((A-->B)-->((Exis x A)-->B)) cheat_prf
 ;
 
-fun A12 (l:Ctx)(x:Variable)(t:Class)(A:Fm):Thm =
+fun A12 (l:Ctx)(x:Variable)(t:ClassTerm)(A:Fm):Thm =
   case (Fm_subst t x A) of
     SOME A' => STMT l ((Fora x A)-->A') cheat_prf
   | NONE => ERROR eClassSubst
 ;
 
-fun A13 (l:Ctx)(x:Variable)(t:Class)(A:Fm):Thm =
+fun A13 (l:Ctx)(x:Variable)(t:ClassTerm)(A:Fm):Thm =
   case (Fm_subst t x A) of
    SOME A' => STMT l (A'-->(Exis x A)) cheat_prf
   | NONE => ERROR eClassSubst
@@ -3460,12 +3477,12 @@ fun A2 (A:Fm)(B:Fm)(C:Fm) : Thm =
 *)
 
 (* OLD
-fun decode_ctx (t:Class) : Ctx =
+fun decode_ctx (t:ClassTerm) : Ctx =
   case t of
     CEncCtx G => G
   | _ => ERROR "The context cannot be decoded!"
 
-fun decode_fm (t:Class) : Fm =
+fun decode_fm (t:ClassTerm) : Fm =
   case t of
     CEncFm f => f
   | _ => ERROR "The formula cannot be decoded!"
@@ -3666,7 +3683,7 @@ fun ComprAx_stmt (bphi:Fm Bound) : Stmt =
     CBind (W', phi) => 
   let
     val W = CVar W';
-    val f = (Iff (In W (CClass bphi)) (And (Set W) phi))
+    val f = (Iff (In W (CKappa bphi)) (And (Set W) phi))
   in
     STMT (XCtx []) f
   end
@@ -3688,17 +3705,17 @@ fun ComprAx_stmt (bphi:Fm Bound) : Stmt =
 ;*)
 
 (** Rule: EpsIndAx **)
-fun EpsIndAx_stmt (K:Class) : Stmt =
+fun EpsIndAx_stmt (K:ClassTerm) : Stmt =
   STMT (XCtx []) (Impl (Sub (Power K) K) (Sub Sets K))
 ;
 
 (** Rule: PowSetAx **)
-fun PowSetAx_stmt (A:Class) : Stmt =
+fun PowSetAx_stmt (A:ClassTerm) : Stmt =
   STMT (XCtx []) (Impl (Set A) (Set (Power A)))
 ;
 
 (** Rule: PowDef **)
-fun PowDef_stmt (v:Variable)(K:Class) : Stmt =
+fun PowDef_stmt (v:Variable)(K:ClassTerm) : Stmt =
 (*   (Class_isFree bovar v K)  ->  ((v.K) constant expression) 
 sic! it may be enough, but is not computabely or even , since 
 ((v.K) constant) <-> exists (z.(forall v.(z=K))) ?? 
@@ -3856,10 +3873,10 @@ struct
   fun IffDef (A:Fm)(B:Fm) : Thm = (IffDef_stmt A B, IffDef_prf A B)
   fun EqDef (A':Variable) (B':Variable) : Thm = (EqDef_stmt A' B', EqDef_prf A' B')
   fun ComprAx (bphi:Fm Bound) : Thm = (ComprAx_stmt bphi, ComprAx_prf bphi)
-  fun EpsIndAx (K:Class) : Thm = (EpsIndAx_stmt K, EpsIndAx_prf K);
-  fun PowSetAx (A:Class) : Thm = (PowSetAx_stmt A, PowSetAx_prf A);
-  (*|  PPowSetAx_prf of Class (* (A set) -> (Pow(A))*)*)
-  fun PowDef (v: Variable) (K:Class) : Thm = (PowDef_stmt v K, PowDef_prf v K);
+  fun EpsIndAx (K:ClassTerm) : Thm = (EpsIndAx_stmt K, EpsIndAx_prf K);
+  fun PowSetAx (A:ClassTerm) : Thm = (PowSetAx_stmt A, PowSetAx_prf A);
+  (*|  PPowSetAx_prf of ClassTerm (* (A set) -> (Pow(A))*)*)
+  fun PowDef (v: Variable) (K:ClassTerm) : Thm = (PowDef_stmt v K, PowDef_prf v K);
 
 
 
@@ -4176,7 +4193,7 @@ type Tactic       = Goal -> Goal list * Validation
 (**** EXTENSION BY DEFINITIONS ****)
 (** definitions of classes **)
 (*
-fun define_class (t:NewClass) (u:Class) =
+fun define_class (t:NewClassTerm) (u:Class) =
 PROVED (Fora x (In x t <--> In x u))
 *)
 (** definitions of formulas **)
@@ -4884,7 +4901,7 @@ Proof:
  Proof of Claim1:
   ------------------------ Ident
   B[t/x] |- B[t/x]
-  ------------------------ ForaL  (ForaL (A:Fm) (t:Class) (x:Variable) (d:Thm))
+  ------------------------ ForaL  (ForaL (A:Fm) (t:ClassTerm) (x:Variable) (d:Thm))
   \forall x: B |- B[t/x]
  Done
 
@@ -5363,18 +5380,18 @@ phi[a/x] denote the substitution. (only for cases when a is free for x in phi("f
 Technical axioms for substitutions of binders are ommited: e.g. {x|phi}={w|phi[w/x]} (ffi w x phi).
 
 Constructors of classes and formulas:
-Sets : Class
-c : Class -> Class (* "super global choice" *)
- _ : Var -> Class
--[-/-] : Var * Class * Fm -> Fm (*order: x,t,phi for phi[t/x]; raises exception if subst isn't possible)*)
+Sets : ClassTerm
+c : ClassTerm -> ClassTerm (* "super global choice" *)
+ _ : Var -> ClassTerm
+-[-/-] : Var * ClassTerm * Fm -> Fm (*order: x,t,phi for phi[t/x]; raises exception if subst isn't possible)*)
 Bot : Fm (* falsehood *)
 (- <-> -), (- & -), (- \/ -), (- -> -) : Fm * Fm -> Fm
 forall, exists : Var * Fm -> Fm
-{-|-} : Var * Fm -> Class
-{-,-}, (-,-): Class * Class -> Class
-{-}, pow(-), dom(-), ran(-), union(-), inter(-) : Class -> Class
-(- in -),(- = -), (- C -),(- from -),(- onto -),(- smaller than -) : Class * Class -> Fm
-(- func),(- transitive),(- hereditary),(- powerful),(- tight),(- universe) : Class -> Fm
+{-|-} : Var * Fm -> ClassTerm
+{-,-}, (-,-): ClassTerm * ClassTerm -> ClassTerm
+{-}, pow(-), dom(-), ran(-), union(-), inter(-) : ClassTerm -> ClassTerm
+(- in -),(- = -), (- C -),(- from -),(- onto -),(- smaller than -) : ClassTerm * ClassTerm -> Fm
+(- func),(- transitive),(- hereditary),(- powerful),(- tight),(- universe) : ClassTerm -> Fm
 (!-:-): Var * Fm -> Fm
 
 Todo: measure the complexity of the definition in depth of amount of constructors/connectives
@@ -5382,13 +5399,13 @@ or in... ?
 Definitions: (constructors of type Prf; rules of the 1st order logic are ommited)
 {t|phi, x bound} := {z| exists x : t = z /\ phi }  (* z is not free neither in t not in phi *)
                   = Class (z. (exists x : t = z /\ phi))
-Compr : Bound Fm -> Class
+Compr : Bound Fm -> ClassTerm
 
    { } = {x|Bot} (* compl. = 2 *)
     V  = {x|Top}
 (A x B) := {(a,b)| (a in A) /\ (b in B)} (* compl. = 4 *)
 (F relation) :<-> (F C (V x V))  (* compl. = 2 *)
-(A C B) <-> (forall x: x in A -> x in B)  (* :Var*Class*Class->Prf *) (**s"A C B" means "A is a subclass of B"**)
+(A C B) <-> (forall x: x in A -> x in B)  (* :Var*ClassTerm*ClassTerm->Prf *) (**s"A C B" means "A is a subclass of B"**)
 
 (if (X empty) then V else union X)
 {t|phi, }
@@ -5411,7 +5428,7 @@ W = {w|(w inhabited)}
           = Class z.(exists x.((z=(x,s)) /\ (s sss t)) )
 F(x) := (union {s|(x,s) in F})
 
-(pow B) := {A|(A C B)}       (* :Var*Class->Prf *)  (* compl. = 2 *)
+(pow B) := {A|(A C B)}       (* :Var*ClassTerm->Prf *)  (* compl. = 2 *)
 (dom R) := {x|exists s: (x,s) in R}  (* compl. = 3 *)
 (ran R) := {y|exists x: (x,y) in R}  (* compl. = 3 *)
 (Dom F) := dom(F)
@@ -5428,29 +5445,29 @@ F|A = F n fst^{-1}[A]
  F[A] := Ran F|A
 dom F := fst[F]
 
-union : Class -> Class
+union : ClassTerm -> ClassTerm
 
- [-]: Class -> ((Class -> Class) -> Class)
--[Q]: (Class -> Class) -> Class
+ [-]: ClassTerm -> ((ClassTerm -> ClassTerm) -> ClassTerm)
+-[Q]: (ClassTerm -> ClassTerm) -> ClassTerm
 
-U:Class -> Class
+U:ClassTerm -> ClassTerm
 "U[Q]":= {union m| m in Q}
 
-up : Class -> (Class -> Class)
+up : ClassTerm -> (ClassTerm -> ClassTerm)
   (up F) := (fn x => F(x))
 
-down : (Class -> Class) -> Class
+down : (ClassTerm -> ClassTerm) -> ClassTerm
 (down S) := { (x, S(x)) | x any }
 
-up_opt : Class -> (Class -> Prf -> (Class option))
+up_opt : ClassTerm -> (ClassTerm -> Prf -> (ClassTerm option))
   (up F) := (fn x => if (x in (dom F)) then SOME F(x) else NONE)
 
-down_opt : (Class -> (Class option)) -> Class
+down_opt : (ClassTerm -> (ClassTerm option)) -> ClassTerm
 (down S) := { (x,z) | (x any) /\ (case S(x) of SOME y => z=y ; NONE => Bot) }
 
-"-[-]" : (Class -> Class) -> Class -> Class
+"-[-]" : (ClassTerm -> ClassTerm) -> ClassTerm -> ClassTerm
 
-"(F |--> (x |--> F(x))" : Class -> (Class -> Class)
+"(F |--> (x |--> F(x))" : ClassTerm -> (ClassTerm -> ClassTerm)
 
 
 F|A = F n (A x V)
@@ -5484,23 +5501,23 @@ Ran F|(A n dom(F))
 F[A] = {s| exists (a in A): (a,s) in F}
 F[{x}] = {s|(x,s) in F}
 
-(F from A) <-> (dom(F) = A)   (* :Class*Class->Prf *)
-(F onto B) <-> (ran(F) = B)  (* :Class*Class->Prf *)
+(F from A) <-> (dom(F) = A)   (* :ClassTerm*ClassTerm->Prf *)
+(F onto B) <-> (ran(F) = B)  (* :ClassTerm*ClassTerm->Prf *)
 (not phi) <-> (phi -> Bot) (* negation *)
-(z smaller than U) <-> (not (exists f: (f func) & (f from z) & (f onto U)))  (* :Var*Class*Class->Prf *)
-(U transitive) <-> (forall (B in U): (B C U))  (* :Var*Class->Prf *) (*B not free in U*)
-(U hereditary) <-> (forall (B in U): forall (X C B): (X in U))  (* :Var*Var*Class->Prf *)
-(U powerful) <-> (forall (B in U): ((pow B) in U))  (* :Var*Class->Prf *)
-(U tight) <-> (forall (z C U): ((z smaller than U) <-> (z in U)))  (* :Var*Class->Prf *)
-(U universe) <-> (U  transitive, hereditary, powerful, tight)  (* :Class->Prf *)
+(z smaller than U) <-> (not (exists f: (f func) & (f from z) & (f onto U)))  (* :Var*ClassTerm*ClassTerm->Prf *)
+(U transitive) <-> (forall (B in U): (B C U))  (* :Var*ClassTerm->Prf *) (*B not free in U*)
+(U hereditary) <-> (forall (B in U): forall (X C B): (X in U))  (* :Var*Var*ClassTerm->Prf *)
+(U powerful) <-> (forall (B in U): ((pow B) in U))  (* :Var*ClassTerm->Prf *)
+(U tight) <-> (forall (z C U): ((z smaller than U) <-> (z in U)))  (* :Var*ClassTerm->Prf *)
+(U universe) <-> (U  transitive, hereditary, powerful, tight)  (* :ClassTerm->Prf *)
 SetUniverses = {U|U universe}   (* :Var->Prf *)
-(union X) = {z|exists (y in X): z in y}  (*:Var*Var*Class -> Prf*) (*order: z,y,X*)
+(union X) = {z|exists (y in X): z in y}  (*:Var*Var*ClassTerm -> Prf*) (*order: z,y,X*)
  
 Axioms: (constructors of type Prf) (* first 4 are given axiomatically, but they can be defined *)
  (A C B) & (B C A) -> (A = B)
  (A = B) -> (phi[A/v] -> phi[B/v])
  (phi & (W in Sets)) <-> (W in {W|phi})  (*:Var*Fm->Prf*)
- ((pow K) C K) -> (Sets C K)             (*:Class->Prf*)
+ ((pow K) C K) -> (Sets C K)             (*:ClassTerm->Prf*)
  (Sets universe)                         (*:Prf*)
  Sets C (union SetUniverses)             (*:Prf*)
 
@@ -5559,7 +5576,7 @@ Projection class-functions:
 # Lists of classes(!).
   Intended use:
    "([a,b,c] are sets) -> ..."
-  Constructors: (nil:Class), (cons:Class->Class)
+  Constructors: (nil:ClassTerm), (cons:ClassTerm->ClassTerm)
   Notation:
        :: := cons    (infix op)
        [] := nil
@@ -5622,13 +5639,13 @@ End of foundations. **)
 *)
 
 (*
- {x,y} = {w|(w=x)\/(w=y)}   (* :Var*Class*Class->Prf *) (* BAD: good for sets, but is inadequate for classes *)
-(* OLD:   {x} = {x,x}              (* :Class->Prf *) *)
+ {x,y} = {w|(w=x)\/(w=y)}   (* :Var*ClassTerm*ClassTerm->Prf *) (* BAD: good for sets, but is inadequate for classes *)
+(* OLD:   {x} = {x,x}              (* :ClassTerm->Prf *) *)
 *)
 (*note: Family can represent a "CONSTRUCTION", i.e. it has some arguments...*)
 
 (** old ordered pair definition
- (x,y) = {{x},{x,y}}        (* :Class*Class->Prf *) (* Kuratowski is good for sets, but is inadequate for classes *)
+ (x,y) = {{x},{x,y}}        (* :ClassTerm*ClassTerm->Prf *) (* Kuratowski is good for sets, but is inadequate for classes *)
 **)
 
 (** old, but okey definition. It is not necessary anymore, since epsilon operator is more general.
@@ -5660,7 +5677,7 @@ it should always be obvious when something is speccified or not.
 (F family) :<-> (F relation) (*?*)
 
 (!x:phi) <-> (forall a: forall b: phi[a/x] & phi[b/x] -> (a = b)) (* :Var*Var*Var*Fm->Prf; order: a,b,x,phi *)
-(f univocal relation) <->  (f relation) /\ (forall x: !y: (x,y) in f) (* :Var*Var*Class->Prf *) (* not in line *)
+(f univocal relation) <->  (f relation) /\ (forall x: !y: (x,y) in f) (* :Var*Var*ClassTerm->Prf *) (* not in line *)
 (f function) :<-> (f univocal relation)
 
 (*
@@ -5693,8 +5710,8 @@ F in
 
 (F family) -> (x in (dom F)) -> F(x) := (union {s|(x,s) in F})
 
-(R relation) -> (dom R) := {x|exists y: (x,y) in R}  (* :Var*Var*Class->Prf *) (*order: x,y,f*)
-(R relation) -> (ran R) := {y|exists x: (x,y) in R}  (* :Var*Var*Class->Prf *) (*order: x,y,f*)
+(R relation) -> (dom R) := {x|exists y: (x,y) in R}  (* :Var*Var*ClassTerm->Prf *) (*order: x,y,f*)
+(R relation) -> (ran R) := {y|exists x: (x,y) in R}  (* :Var*Var*ClassTerm->Prf *) (*order: x,y,f*)
 
 (F family) -> (Dom F) := {x|exists s: (x,s) in F}
 (F family) -> (Ran F) := {y|exists (x in Dom(F)): F(x)=y}
@@ -5776,7 +5793,7 @@ even super global choice doesn't help in specifying the proper class. Therefore 
 BUT there is a problem: it cannot be interpreted if phi <-> Bot.
 (ε x : phi)
 
-strange: "epsop : Fm -> Class option", and wrong
+strange: "epsop : Fm -> ClassTerm option", and wrong
 
 BUT, it can have special standard model: 1+V, but it opens gates for changng the logic from existence logic to definedness logic. 
 The solution is to make sure through axioms that it can never be used in wrong context. Is it possible?
@@ -5923,7 +5940,7 @@ fun copyContentBetweenMarkers inputFileName =
 
 (********
 
-fun CMetaFm (t:Class) : Fm = (Val2VFm [] (VDec (t,TFm))); (* == (DecFm t)*)  (** probematic **)
+fun CMetaFm (t:ClassTerm) : Fm = (Val2VFm [] (VDec (t,TFm))); (* == (DecFm t)*)  (** probematic **)
 (**
 ToDo: add constructor DecFm.
 In case of argument, which is not a code of a formula, it returns one specific, but unspecified formula.
@@ -5937,12 +5954,12 @@ So nothing useful can be said about "(CMetaFm \emptyset)", because it depends on
  
 **)
 
-fun CMetaClass (t:Class) : Class = (Val2VClass [] (VDec (t,TFm))); (** probematic **)
+fun CMetaClass (t:ClassTerm) : ClassTerm = (Val2VClass [] (VDec (t,TFm))); (** probematic **)
 
 ********)
 (*bad naming*)
-fun CMetaFm    (t:Class) : Fm    = FVal (VDec (t,TFm   )); (* == (DecFm    t)*)
-fun CMetaClass (t:Class) : Class = CVal (VDec (t,TClass)); (* == (DecClass t)*)
+fun CMetaFm    (t:ClassTerm) : Fm    = FVal (VDec (t,TFm   )); (* == (DecFm    t)*)
+fun CMetaClass (t:ClassTerm) : ClassTerm = CVal (VDec (t,TClass)); (* == (DecClass t)*)
 
 val CDecFm    = CMetaFm   ;
 val CDecClass = CMetaClass;
@@ -6088,7 +6105,7 @@ fun main_DEMO() = (
   val _ = print_endl (subsectioncolor^sGoedel^"'s second incompleteness theorem"^Color_Off^":"^Color_Off);        
   val _ = Fm_show f006;
   (*val _ = print_endl ("");*)
-  val _ = print_endl ("Functional symbols: (DecFm : Class -> Fm), (EncFm : Fm -> Class)");
+  val _ = print_endl ("Functional symbols: (DecFm : ClassTerm -> Fm), (EncFm : Fm -> ClassTerm)");
   val f  = (QuoteFm (In (AntiquoteClass ta) tb));
   val f2 =  (In ta (QuoteClass tb));  
   val _ = print_endl ((sectioncolor^"Example of computation of antiquotations"^Color_Off^":\n")^
