@@ -174,6 +174,40 @@ fun Syntax (obj:'a Obj) : 'a =
 
 type 'a Meaning = 'a Obj;
 
+type Class = ClassTerm Obj;
+
+(** new ideas:
+
+datatype Fm = 
+    FVar   of Variable
+  | FBot
+  | FTop
+  | FNeg   of Fm
+  | FImpl  of Fm * Fm
+  | FIff   of Fm * Fm
+  | FAnd   of Fm * Fm
+  | FOr    of Fm * Fm
+  | FFora  of Type * (Fm Bound)
+  | FExis  of Type * (Fm Bound)
+  | FEq    of Term * Term
+  | FIn    of Term * Term
+and Universe = (*Set-like types: for sets, classes, conglomerates, etc *)
+    TSet              (* U0     *)
+  | TComprehendedProperty of Type (* U(i+1) *)
+and Type 
+    Var of Universe * Variable
+  | Un  of Universe
+and Term = (*Set-like terms*)(*here it is written how each universe is inhabited*)
+    Var   of Type * Variable
+  | Compr of Type * (Fm Bound)
+;
+
+type ClassTerm = SetTerm Bound;
+
+
+(*    TSmall of SmallType*)
+**)
+
 (*"type 'a Bound = ('a Obj) Dependent;" then *)
 
 (** Always underdefined type of classes: **)
@@ -200,9 +234,11 @@ datatype ClassTerm (** it is _always_ _underdefined_ (even in Tau) **) =
   | CSets
   (** Quotation and antiquotation for class: **)
   | CShift of ClassTerm Shift
+(*
   (** New alternative quotation: (two constructors) **)
   | CUse of ClassTerm Term (* import and interprete the term in the current environment *)
   | CRef of ClassTerm      (* antiquotation: open locally outer context *)
+*)
   (** **)
   | CObj of ClassTerm Term (* a model of a code *)
   (** Encoding the syntactic entities: **)
