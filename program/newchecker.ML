@@ -148,6 +148,17 @@ datatype 'a Bound =
 ;
 
 
+(** These identities are just for keeping in mind what is what **)
+datatype 'a Term =
+  Syntax of 'a
+;
+
+fun Semantic (t:'a Term) : 'a =
+  case t of
+    Syntax obj => obj
+;
+
+
 (** Type of some definable classes: **) (** It must have no type. **)
 datatype Class (* it is _always_ _underdefined_ (even in Tau) *) =
   (** Class variable: **)
@@ -172,6 +183,11 @@ datatype Class (* it is _always_ _underdefined_ (even in Tau) *) =
   | CSets
   (** Quotation and antiquotation for class: **)
   | CShift of Class Shift
+  (** New alternative quotation: (two constructors) **)
+  | CUse of Class Term (* import and interprete the term in the current environment *)
+  | CRef of Class      (* antiquotation: open locally outer context *)
+  (** **)
+  | CObj of Class Term (* a model of a code *)
   (** Encoding the syntactic entities: **)
   (**
   A constructor "CEnc" simulates the encoding function "Enc".
@@ -240,7 +256,7 @@ and
   | Wau (** arbitrary first order theory **)
 and
   (** Type of formulas(i.e. definable propositions): **)
-  Fm =
+  Fm = 
     FVar   of Variable
   | FBot
   | FTop
@@ -300,7 +316,7 @@ and SmallType =
   | STRestr
   | STStmt
   (* etc... *)
-  | STVari of Type (* automatically labeled variables for each type. No implicit subtyping! *)
+  | STVari of (*Small?*)Type (* automatically labeled variables for each type. No implicit subtyping! *)
   (**** Some basic programming-related types: ****)
   | STVoid (** It is implemented via structures. **)
   | STUnit
