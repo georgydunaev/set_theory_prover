@@ -75,16 +75,11 @@ entities(which is quite counterproductive).
 It normally either encodes a formula, or a variable. **) 
 
 
-(*** TO PDF PART BEGIN ***)
-type nat = Nat.t;
+(* 
+Idea:
+If I have De Brujn index, then I don't need to quantify over variables.
 
-(** Type of metalevel shifts: **)
-datatype 'a Shift  =
-    Quote     of 'a    (** Object-level shift / descent **)
-  | Antiquote of 'a    (**   Meta-level shift /  ascent **)
-;
-
-(*
+DEL?
 forall (v1 v2:Var), forall(var(v1) var(v2):Class), (F |- (var(v1)=var(v2))) -> (v1=v2)
 
 forall (v:Var), forall(var(v):Class), var(v) not in var(v)
@@ -97,8 +92,19 @@ datatype Behaviour =
 ;
 *)
 
+
+(*** TO PDF PART BEGIN ***)
+type nat = Nat.t;
+
+(** Type of metalevel shifts: **)
+datatype 'a Shift  =
+    Quote     of 'a    (** Object-level shift / descent **)
+  | Antiquote of 'a    (**   Meta-level shift /  ascent **)
+;
+
+
 datatype Variable =
-  namelvl of string * nat
+  namelvl of string * nat * (nat option)
 (*| QuoteVar of Variable *)
 (** Quote is needed for the minus first substitution 
 Amount of Quotes and the level are compensate each other.
@@ -162,7 +168,7 @@ type 'a Text = 'a Term;
 type 'a Dependent = ('a Term) Bound;
 
 (** OR **)
-
+(*
 datatype 'a Obj =
   Semantic of 'a
 ;
@@ -175,7 +181,7 @@ fun Syntax (obj:'a Obj) : 'a =
 type 'a Meaning = 'a Obj;
 
 type Class = ClassTerm Obj;
-
+*)
 (** new ideas:
 
 datatype Fm = 
@@ -264,15 +270,15 @@ datatype ClassTerm (** it is _always_ _underdefined_ (even in Tau) **) =
   **)
   | CVal of Value (* semantic; it is both interpretation and "type conversion". *)
 (*
-  | CInterpr of Value (* semantic *)
+  | CInterpr of Value ( * semantic * )
 ( **
  A constructor CInterpr simulates the interpretation function from Value to Class.
 Let's call this function "Val2Class".
 It is not implemented but it should exist. (And it does exist.)
      Everything is a class in the class theory, so CVal simulates building of a class.
 ** )
-  | CVal of Value (* semantic *)
-( ** TYPE CONVERSION  ("Class" is like "void*" from C++)
+  | CVal of Value ( * semantic * )
+( ** TYPE CONVERSION  ("ClassTerm" works very much like "void*" from C++)
 [Technical]
  A constructor "CVal" simulates a partially defined function 
  of type conversion from Value to Class.
@@ -308,7 +314,8 @@ and
   | Qau (** Robinson's arithmetic theory **)
   | Wau (** arbitrary first order theory **)
 and
-  (** Type of formulas(i.e. definable propositions): **)
+  (** Definition: a formula is a term of a proposition. **)
+  (** Type of formulas: **)
   Fm = 
     FVar   of Variable
   | FBot
@@ -641,7 +648,7 @@ type Tactic       = Goal -> Goal list * Validation;
 **)
 
 (** ==== Variables ===== **)
-fun zero_name  (v:string) : Variable = (namelvl (v, Nat.zero));
+fun zero_name  (v:string) : Variable = (namelvl (v, Nat.zero, SOME Nat.zero));
 
 (** Encoding **)
 val EncFm    :    Fm -> ClassTerm = CEnc o VFm   ;
@@ -1184,12 +1191,26 @@ fun display_metalevel (s:string) (l:nat) : string =
   s ^ (String.concat (List.tabulate ((Nat.toInt l), fn _ => "'")))
 ;
 
-fun Variable_toString (v:Variable) : string =
-  case v of
-    namelvl (s,l) => (display_metalevel s l)
+(** comment: There are two levels: "metalevel" and "binding level".
+Metalevel "vertically" chooses the "etage" of the variable. 
+Binding level "horizontally" specifies how many quantifiers "to the left" is the binding quantifier for
+the variable.
+(Metalevel is inaccessible for the "horizontal" De Bruijn index, because
+ the same variable has different type on different levels.)
+
+"(cur:Nat.t)" is the current "binding level", for displaying purposes.
+**)
+
+fun Variable_toString (cur:Nat.t) (v:Variable) : string =
+  case v  of
+    namelvl (s,l,ho) => (display_metalevel (s^(
+  case ho of
+    NONE   => ""
+  | SOME h => Nat.toString h
+  )) l)
+;
 (*  | IVar v        => ("var("^(Variable_toString v)^")") *)
 (*  | meta w => Variable_toString s *)
-;
 (*  
 fun class_name (s:string) : Variable = name(s, TClass);
 fun fm_name (s:string) : (Typ,Mono.Fm) Variable = name(s, TFm);
@@ -1245,8 +1266,8 @@ todo:
 fun String_toColoredString (s:string) (COLOR:string ref) : string =
   (!COLOR) ^ (s) ^ (!USUAL_COLOR)
 
-fun Variable_toColoredString (v:Variable) (COLOR:string ref) : string =
-  String_toColoredString (Variable_toString v) COLOR;
+fun Variable_toColoredString (cur:Nat.t) (v:Variable) (COLOR:string ref) : string =
+  String_toColoredString (Variable_toString cur v) COLOR;
 
 (* Maybe later it will be better to make it independent from Variable_toString.
   case v of
@@ -1300,7 +1321,7 @@ val sDefined = "\226\134\147" (*downward arrow: https://symbl.cc/en/2193/ *)
 fun Class_to_Variable (t:ClassTerm) : Variable option =
   case t of
     CVar v => SOME v
-  | _    => NONE
+  | _      => NONE
 
 (*
 (* todo: get rid of option *)
@@ -1390,12 +1411,12 @@ fun Type_color_boundvar (ty:Type) =
   | (*TLarge ty*) _ => BOUND_OBJ_VAR_COLOR
 ;
 
-fun VarOc_toString (ty:Type) (bound:BOUND) (quotecnt:int) (w: Variable) =
+fun VarOc_toString (ty:Type) (cur:Nat.t) (bound:BOUND) (quotecnt:int) (w: Variable) =
 (*  fn (w:Variable * Type) =>
   case w of (v,ty) =>*)
-  case w of (namelvl (na,lvl)) =>
+  case w of (namelvl (na,lvl,h)) =>
   (
-    Variable_toColoredString w
+    Variable_toColoredString (cur:Nat.t) w
     
     (if (Nat.toInt lvl) - (quotecnt) < 0 then
       (ref BWhite)
@@ -1434,16 +1455,16 @@ val  FmVarOc_toString = VarOc_toString TFm   ;
 fun String_Quote     (s:string) : string =     sLQuote ^ s ^ sRQuote;
 fun String_Antiquote (s:string) : string = sLAntiquote ^ s ^ sRAntiquote;
 
-fun Shift_upp (pp:BOUND -> int -> 'a->string) (bound:BOUND) (cnt:int) (sh:'a Shift) : string = 
+fun Shift_upp (pp: Nat.t-> BOUND -> int -> 'a->string) (cur:Nat.t) (bound:BOUND) (cnt:int) (sh:'a Shift) : string = 
   case sh of
-    Quote     a =>  String_Quote     (pp bound (cnt+1) a)
-  | Antiquote a =>  String_Antiquote (pp bound (cnt-1) a)
+    Quote     a =>  String_Quote     (pp (cur:Nat.t) bound (cnt+1) a)
+  | Antiquote a =>  String_Antiquote (pp (cur:Nat.t) bound (cnt-1) a)
 ;
 
 val Class_upp_ref =
-  ref (fn  (bound:BOUND) => fn (cnt:int) => fn (t:ClassTerm) => "[CMetaType case is not yet defined]");
+  ref (fn  (cur:Nat.t) => fn  (bound:BOUND) => fn (cnt:int) => fn (t:ClassTerm) => "[CMetaType case is not yet defined]");
 
-fun SmallType_pp (bound:BOUND) (cnt:int) (smty:SmallType) : string =
+fun SmallType_pp (cur:Nat.t) (bound:BOUND) (cnt:int) (smty:SmallType) : string =
   case smty of
     SFm     => "Fm"
   | SCtx    => "Ctx"
@@ -1464,15 +1485,15 @@ fun SmallType_pp (bound:BOUND) (cnt:int) (smty:SmallType) : string =
 (* todo | CVal2Type => *)
 
 (* TODO: check that everything is okay with encoding-decoding of large types *)
-fun Type_pp (bound:BOUND) (cnt:int) (ty:Type) : string =
+fun Type_pp (cur:Nat.t) (bound:BOUND) (cnt:int) (ty:Type) : string =
   case ty of
-    TSmall smty      => (SmallType_pp bound cnt smty)
+    TSmall smty      => (SmallType_pp (cur:Nat.t) bound cnt smty)
   | (*TLarge lrty*)_ => ("Class"                    ) (*todo if necessary*)
 ;
 
-fun Type_upp (bound:BOUND) (cnt:int) (ty:Type) : string =
+fun Type_upp (cur:Nat.t) (bound:BOUND) (cnt:int) (ty:Type) : string =
   case ty of
-    TSmall smty    => String_toColoredString (SmallType_pp bound cnt smty) SMALL_TYPE_COLOR
+    TSmall smty    => String_toColoredString (SmallType_pp  (cur:Nat.t) bound cnt smty) SMALL_TYPE_COLOR
   | (*TLarge _*) _ => String_toColoredString ("Class"                    )       TYPE_COLOR
 ;
 fun smalltypeof (sva:SmallValue) : SmallType =
@@ -1504,8 +1525,8 @@ flag_print_code_decode := true;
 
 
 (*fun value_to_string (v:Value) Later!*)
-fun make_err bound s v =
-  ("The argument has type " ^ (Type_upp bound 0 (typeof v)) ^ ", while it is expected to be " ^ s)
+fun make_err (cur:Nat.t) bound s v =
+  ("The argument has type " ^ (Type_upp (cur:Nat.t) bound 0 (typeof v)) ^ ", while it is expected to be " ^ s)
 ;
 
 (* USE METAPROGRAMMING HERE! *)
@@ -1514,14 +1535,14 @@ fun make_err bound s v =
 fun entry ty1 prefix ty2 = (
 let
 val functna = ty1^"2"^prefix^ty2
-val functargs = "bound (sva:"^ty1^")"
+val functargs = "(cur:Nat.t) bound (sva:"^ty1^")"
 in
 "\
 \fun "^functna^" "^functargs^" : "^ty2^" =\n\
 \  case sva of\n\
 \    "^(prefix^ty2)^" f => f\n\
 \  | "^prefix^"Dec ((CEnc (VSmall sva)), T"^ty2^") => "^functna^" "^functargs^"\n\
-\  | _ => raise(excErr (make_err bound \""^ty2^"\" (VSmall sva)) )\n\
+\  | _ => raise(excErr (make_err (cur:Nat.t) bound \""^ty2^"\" (VSmall sva)) )\n\
 \;\n"
 
 (*
@@ -1604,11 +1625,11 @@ fun Class2CEnc bound (t:ClassTerm) : Value =   (*Class2CEnc*)
 ;
 
 
-fun FTruthToStmt bound (eTh, eG, eF) : Stmt =
+fun FTruthToStmt (cur:Nat.t) bound (eTh, eG, eF) : Stmt =
     let
-      val th' = Value2VTheory bound (Class2CEnc bound eTh)
-      val  g' = Value2VCtx    bound (Class2CEnc bound eG )
-      val  f' = Value2VFm     bound (Class2CEnc bound eF )
+      val th' = Value2VTheory (cur:Nat.t) bound (Class2CEnc bound eTh)
+      val  g' = Value2VCtx    (cur:Nat.t) bound (Class2CEnc bound eG )
+      val  f' = Value2VFm     (cur:Nat.t) bound (Class2CEnc bound eF )
     in  
       AStmt (th', g', f')
     end
@@ -1637,10 +1658,10 @@ fun StmtToFTruth (AStmt (th', g', f')) : Fm =
 **)
 
 (* For encoding functions *)
-fun makestr (bound:BOUND) (v:Value) : string =
+fun makestr (cur:Nat.t) (bound:BOUND) (v:Value) : string =
   let 
     val ty = (typeof v) (*get_Theory*)
-    val sty = Type_upp bound 0 ty
+    val sty = Type_upp (cur:Nat.t) bound 0 ty
   in
     (sty ^ "To" ^ sty ^ "Code")
   end
@@ -1663,32 +1684,32 @@ fun optend (s:string) : string =
 val specify_class : (Typ, Mono.Unspecified) Variable -> (Typ, Mono.Class) Variable 
  = Mono.specify_hlp TClass;
 *)
-fun SmallVal_upp (bound:BOUND) (cnt:int) (sva:SmallValue) : string = (
-  (optbegin (makestr bound (VSmall sva))) ^ 
+fun SmallVal_upp (cur:Nat.t) (bound:BOUND) (cnt:int) (sva:SmallValue) : string = (
+  (optbegin (makestr (cur:Nat.t) bound (VSmall sva))) ^ 
   (
   case sva of
   (*|  VVariable v => "(todo Val_upp)"*)
-    SVFm       f => (    Fm_upp bound (cnt:int) f  )
-  | SVCtx      c => (   Ctx_upp bound (cnt:int) c  )
-  | SVTheory  th => (Theory_upp bound (cnt:int) th )
+    SVFm       f => (    Fm_upp (cur:Nat.t) bound (cnt:int) f  )
+  | SVCtx      c => (   Ctx_upp (cur:Nat.t) bound (cnt:int) c  )
+  | SVTheory  th => (Theory_upp (cur:Nat.t) bound (cnt:int) th )
   | SVPrf      p => "(todo Prf_upp)"(* Prf_upp bound p *)
-  | SVRestr    r => ( Restr_upp bound (cnt:int) r  )
-  | SVStmt     s => (  Stmt_upp bound (cnt:int) s  )
-  | SVDec (t,ty) => ((String_toColoredString ("Dec"^(SmallType_pp bound (cnt:int) ty)) (ref ICyan))^"("^(Class_upp bound (cnt:int) t)^")"
+  | SVRestr    r => ( Restr_upp (cur:Nat.t) bound (cnt:int) r  )
+  | SVStmt     s => (  Stmt_upp (cur:Nat.t) bound (cnt:int) s  )
+  | SVDec (t,ty) => ((String_toColoredString ("Dec"^(SmallType_pp (cur:Nat.t) bound (cnt:int) ty)) (ref ICyan))^"("^(Class_upp (cur:Nat.t) bound (cnt:int) t)^")"
   )) 
   ^ (optend "")
 )
-and Val_upp (bound:BOUND) (cnt:int) (va:Value) : string = (
-  (optbegin (makestr bound va)) ^ 
+and Val_upp (cur:Nat.t) (bound:BOUND) (cnt:int) (va:Value) : string = (
+  (optbegin (makestr (cur:Nat.t) bound va)) ^ 
   (
   case va of
-    VSmall  sva => (SmallVal_upp bound cnt sva)
-  | VClass c    => (Class_upp bound cnt c )
-  | VDec (t,ty) => ((String_toColoredString ("Dec"^(Type_pp bound (cnt:int) ty)) (ref ICyan))^"("^(Class_upp bound (cnt:int) t)^")"
+    VSmall  sva => (SmallVal_upp (cur:Nat.t) bound cnt sva)
+  | VClass c    => (Class_upp (cur:Nat.t) bound cnt c )
+  | VDec (t,ty) => ((String_toColoredString ("Dec"^(Type_pp (cur:Nat.t) bound (cnt:int) ty)) (ref ICyan))^"("^(Class_upp (cur:Nat.t) bound (cnt:int) t)^")"
   )) 
   ^ (optend "")
 )
-and Theory_upp (bound:BOUND) (cnt:int) (th:Theory) : string = (
+and Theory_upp (cur:Nat.t) (bound:BOUND) (cnt:int) (th:Theory) : string = (
   case th of
     Fau => sFau
   | Tau => sTau
@@ -1705,18 +1726,18 @@ fun decode (c : 'a Code) : 'a =
 ;
 *)
 
-and display_bvar (cnt:int) (v:Variable) (ty:Type) : string = (
+and display_bvar (cur:Nat.t) (cnt:int) (v:Variable) (ty:Type) : string = (
 (
 "("^
-  VarOc_toString ty [(v,ty)] (cnt:int) v
+  VarOc_toString ty (cur:Nat.t) [(v,ty)] (cnt:int) v
 ) ^ ":" ^ (
-  (Type_upp [] (cnt:int) ty)
+  (Type_upp (cur:Nat.t) [] (cnt:int) ty)
 )
 ^")"
 )
-and Class_upp (bound:BOUND) (cnt:int) (x:ClassTerm) : string =
+and Class_upp (cur:Nat.t) (bound:BOUND) (cnt:int) (x:ClassTerm) : string =
   case x of
-    CVar v => SetVarOc_toString bound (cnt:int) v
+    CVar v => SetVarOc_toString (cur:Nat.t) bound (cnt:int) v
   | Cc   => ("c") (* letter of default color(white) means constant *)
 (*
   | CEps (v,f) => paren(sEps^(Class_upp (CVO (v,CBound)))^":"^(Fm_upp f))
@@ -1725,11 +1746,11 @@ and Class_upp (bound:BOUND) (cnt:int) (x:ClassTerm) : string =
 *)
   (* Control of the levels ? *)
   (*| CKappa (CBind (v,f)) => "{"^(Class_upp [(v,TClass)] (CVar v))^"|"^(Fm_upp ((v,TClass)::bound) f)^"}"*)
-  | CKappa (CBind (v,f)) => "{"^(display_bvar (cnt:int) v TClass)^"|"^(Fm_upp ((v,TClass)::bound) (cnt:int) f)^"}"
+  | CKappa (CBind (v,f)) => "{"^(display_bvar (cur:Nat.t) (cnt:int) v TClass)^"|"^(Fm_upp (cur:Nat.t) ((v,TClass)::bound) (cnt:int) f)^"}"
   | CEmptySet    => sEmptySet
   | CSets        => "Sets"
-  | CPower t     => sPow^"("^(Class_upp bound (cnt:int) t)^")"
-  | CImage (t1,t2) => (Class_upp bound (cnt:int) t1)^"["^(Class_upp bound (cnt:int) t2)^"]"
+  | CPower t     => sPow^"("^(Class_upp (cur:Nat.t) bound (cnt:int) t)^")"
+  | CImage (t1,t2) => (Class_upp (cur:Nat.t) bound (cnt:int) t1)^"["^(Class_upp (cur:Nat.t) bound (cnt:int) t2)^"]"
 (*
   | CFm => "FmCode"
   | CTheory => "TheoryCode"
@@ -1742,26 +1763,26 @@ and Class_upp (bound:BOUND) (cnt:int) (x:ClassTerm) : string =
   | CEncFau => "FauCode"
   | CEncTau => "TauCode"
 *)  
-  | CEnc va => (String_toColoredString ("Enc"^(Type_pp bound (cnt:int) (typeof va))) (ref ICyan))
+  | CEnc va => (String_toColoredString ("Enc"^(Type_pp (cur:Nat.t) bound (cnt:int) (typeof va))) (ref ICyan))
   | CEmb ty => (String_toColoredString ("Emb") (ref Cyan)) ^ "(" ^
   (*String_toColoredString (
-    (Type_pp bound ty)
+    (Type_pp  (cur:Nat.t) bound ty)
     (ref Green)
   )*)
-  (Type_upp bound (cnt:int) ty)
+  (Type_upp (cur:Nat.t) bound (cnt:int) ty)
   ^")"
   (*^(Type_upp bound (typeof va))*)
   (*^"("^(Val_upp bound (TValue ty))^")"*)
-  | CVal va  => "CVal("^(Val_upp bound (cnt:int) va)^")"
-  | CShift ts => Shift_upp (Class_upp) bound (cnt:int) ts 
+  | CVal va  => "CVal("^(Val_upp (cur:Nat.t) bound (cnt:int) va)^")"
+  | CShift ts => Shift_upp (Class_upp) (cur:Nat.t) bound (cnt:int) ts 
 and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
- Restr_upp (bound:BOUND) (cnt:int) (x:Restr) : string =
+ Restr_upp (cur:Nat.t) (bound:BOUND) (cnt:int) (x:Restr) : string =
   case x of
     (*CNotIn v => "#"^(SetVar_toString v)
   |*) CSubst (v',(*t*)va) =>
   let val v = v' in
-  let val ts = (Val_upp bound (cnt:int) va) in
-  let val vs = (Class_upp bound (cnt:int) (CVar v)) in  
+  let val ts = (Val_upp (cur:Nat.t) bound (cnt:int) va) in
+  let val vs = (Class_upp (cur:Nat.t) bound (cnt:int) (CVar v)) in  
   (* (* UNDER CONSTRUCTION *)
   if opt_lift Variable_eq (Class_to_Variable (Val_to_Class va)) (SOME v) then ts else 
   *) ts^"/"^vs(*^(lvl times of "'")*)
@@ -1769,26 +1790,26 @@ and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
   end
   end
 and
- Fm_upp_hlp (bound:BOUND) (cnt:int) (x:Fm) (flag:bool) : string =
+ Fm_upp_hlp (cur:Nat.t) (bound:BOUND) (cnt:int) (x:Fm) (flag:bool) : string =
   let
-    val Class_uppb     = Class_upp     bound (cnt:int);
-    val Restr_uppb     = Restr_upp     bound (cnt:int);
-    val    Fm_uppb_hlp =    Fm_upp_hlp bound (cnt:int);
+    val Class_uppb     = Class_upp     (cur:Nat.t) bound (cnt:int);
+    val Restr_uppb     = Restr_upp     (cur:Nat.t) bound (cnt:int);
+    val    Fm_uppb_hlp =    Fm_upp_hlp (cur:Nat.t) bound (cnt:int);
   in
   case x of
     FBot => sBot
   | FTop => sTop
-  | FVar v => FmVarOc_toString bound (cnt:int) v
+  | FVar v => FmVarOc_toString (cur:Nat.t) bound (cnt:int) v
   | FTruth s => (*(eTh, eG, eF)*)
       (parenf (
-        Stmt_upp bound (cnt:int) s (*(FTruthToStmt bound (eTh, eG, eF))*)
+        Stmt_upp (cur:Nat.t) bound (cnt:int) s (*(FTruthToStmt bound (eTh, eG, eF))*)
       ) flag)
 
   (*
     let
-      val th' = Val2VTheory bound (Class2CEnc bound eTh)
-      val  g' = Val2VCtx    bound (Class2CEnc bound eG )
-      val  f' = Val2VFm     bound (Class2CEnc bound eF )
+      val th' = Val2VTheory (cur:Nat.t) bound (Class2CEnc bound eTh)
+      val  g' = Val2VCtx    (cur:Nat.t) bound (Class2CEnc bound eG )
+      val  f' = Val2VFm     (cur:Nat.t) bound (Class2CEnc bound eF )
     in  
     (parenf (
       Stmt_upp bound (AStmt (th', g', f'))
@@ -1803,43 +1824,43 @@ and
   | FOr   (f1, f2) => parenf ((Fm_uppb_hlp f1 true)^sOr  ^(Fm_uppb_hlp f2 true)) flag
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
  (* (Class_upp [(v,ty)] (CVar v)) *)
- | FFora (ty, (CBind (v, f))) => parenf (sFora^""^(display_bvar (cnt:int) v ty)^","^(Fm_upp_hlp ((v,ty)::bound) (cnt:int) f true)) flag
- | FExis (ty, (CBind (v, f))) => parenf (sExis^""^(display_bvar (cnt:int) v ty)^","^(Fm_upp_hlp ((v,ty)::bound) (cnt:int) f true)) flag
+ | FFora (ty, (CBind (v, f))) => parenf (sFora^""^(display_bvar (cur:Nat.t) (cnt:int) v ty)^","^(Fm_upp_hlp (cur:Nat.t) ((v,ty)::bound) (cnt:int) f true)) flag
+ | FExis (ty, (CBind (v, f))) => parenf (sExis^""^(display_bvar (cur:Nat.t) (cnt:int) v ty)^","^(Fm_upp_hlp (cur:Nat.t) ((v,ty)::bound) (cnt:int) f true)) flag
   | FEq (t1,t2) => (Class_uppb t1)^"="^(Class_uppb t2)
 (*
   | FExists t => paren(Class_uppb t)^sExists
   | CUnique t => paren(Class_uppb t)^sUnique
 *)
   | FIn  (t1,t2) => parenf ((Class_uppb t1)^sIn ^(Class_uppb t2)) true
-  | FSet t => parenf ((Class_uppb t)^" set") true
-  | FFunc t => parenf ((Class_uppb t)^" function") true
+  | FSet  t      => parenf ((Class_uppb t)^" set") true
+  | FFunc t      => parenf ((Class_uppb t)^" function") true
   | FSub (t1,t2) => parenf ((Class_uppb t1)^sSub^(Class_uppb t2)) true
 
   | FCF n => n
 
   | FClosure f => "Closure("^(Fm_uppb_hlp f true)^")"
-  | FVal va  => (*"Val2Fm("^*)(Val_upp bound (cnt:int) va)(*^")"*) (* no need to print a technical thing *)
-  | FShift fs => Shift_upp (Fm_upp) bound (cnt:int) fs 
+  | FVal va  => (*"Val2Fm("^*)(Val_upp (cur:Nat.t) bound (cnt:int) va)(*^")"*) (* no need to print a technical thing *)
+  | FShift fs => Shift_upp (Fm_upp) (cur:Nat.t) bound (cnt:int) fs 
   end
 and
- Fm_upp (bound:BOUND) (cnt:int) (x:Fm) = Fm_upp_hlp bound  (cnt:int) (x:Fm) true(*false*)
+ Fm_upp (cur:Nat.t) (bound:BOUND) (cnt:int) (x:Fm) = Fm_upp_hlp (cur:Nat.t) bound (cnt:int) (x:Fm) true(*false*)
 and
- Ctx_upp (bound:BOUND) (cnt:int) (Gamma : Ctx) = 
+ Ctx_upp (cur:Nat.t) (bound:BOUND) (cnt:int) (Gamma : Ctx) = 
    case Gamma of (XCtx l) =>
-     ("["^ (String.concatWith ";" (List.map (Fm_upp bound (cnt:int)) l) )^"]")
+     ("["^ (String.concatWith ";" (List.map (Fm_upp (cur:Nat.t) bound (cnt:int)) l) )^"]")
 and
- Stmt_upp (bound:BOUND) (cnt:int) (A:Stmt) : string = (
+ Stmt_upp (cur:Nat.t) (bound:BOUND) (cnt:int) (A:Stmt) : string = (
   case A of
    (AStmt (th, c, f)) => 
-(Theory_upp bound (cnt:int) th) ^ (
+(Theory_upp (cur:Nat.t) bound (cnt:int) th) ^ (
    (if (Ctx_isEmpty c) then sEnQuad else  (*""*)
      let 
-      val s = (Ctx_upp bound (cnt:int) c)
+      val s = (Ctx_upp (cur:Nat.t) bound (cnt:int) c)
      in
        ("," ^ s)
      end
    )
-    ) ^ sDerives ^ (Fm_upp bound (cnt:int) f)
+    ) ^ sDerives ^ (Fm_upp (cur:Nat.t) bound (cnt:int) f)
  )
 ;
 (** old
@@ -1854,8 +1875,8 @@ val _ = (Class_upp_ref := Class_upp);
 
 (** standard pretty printer **)
 
-val Class_pp = ref (Class_upp [] 0);
-val   Fm_pp = ref (Fm_upp [] 0);
+val Class_pp = ref (Class_upp Nat.zero [] 0);
+val    Fm_pp = ref (   Fm_upp Nat.zero [] 0);
 
 val Stmt_pp = ref Stmt_upp;
 
@@ -1885,7 +1906,7 @@ fun Class_show (f:ClassTerm) = print_endl (!Class_pp f);
 (* show formula *)
 fun Fm_show (f:Fm) = print_endl (!Fm_pp f);
 (* show statement *)
-fun Stmt_show (st:Stmt) = print_endl (!Stmt_pp [] 0 st);
+fun Stmt_show (st:Stmt) = print_endl (!Stmt_pp Nat.zero [] 0 st);
 val Goal_show = Stmt_show;
 
 (** Definitions with tags for common functions **)
@@ -1894,7 +1915,7 @@ val tag_Class : ClassTerm Universal.tag = Universal.tag ();
 val tag_Fm : Fm Universal.tag = Universal.tag ();
 
 val tvar = Universal.tagInject tag_Variable;
-val class = Universal.tagInject tag_Class    ;
+val class = Universal.tagInject tag_Class    ; (*DEL!*)
 val fm   = Universal.tagInject tag_Fm      ;
 
 fun locf (ta:'a Universal.tag) (Ta_f:'a->'b) (u:Universal.universal) (els: 'b option): 'b option =
@@ -2096,12 +2117,12 @@ fun Shift_meta
 
 (*
 fun Variable_meta ((namelvl (na,lvl)) : Variable) : Variable =
-  namelvl (na,Nat.succ lvl);
+  namelvl (na,Nat.succ lvl,h);
 *)
 
 fun Variable_meta (x : Variable) : Variable =
   case x of
-    (namelvl (na,lvl)) => namelvl (na,Nat.succ lvl)
+    (namelvl (na,lvl,h)) => namelvl (na,Nat.succ lvl, h)
 (*  | IVar v => IVar (Variable_meta v)(* no good...*)*)
 ;
 (*fun meta ((q1,q2,q3) : Variable * Type * nat) = (q1,q2,Nat.succ q3);*)
@@ -2156,7 +2177,7 @@ and Class_meta (t:ClassTerm) : ClassTerm =
     CVar v =>
     ( (*тип известен, неизменен, а левел - нет инфы*)
   case v of
-    namelvl (vna, vlvl) => CVar (namelvl (vna, Nat.succ vlvl))
+    namelvl (vna, vlvl,h) => CVar (namelvl (vna, Nat.succ vlvl,h))
     (*
      let
        val iaqtcnt = (Nat.toInt aqtcnt)
@@ -2238,13 +2259,13 @@ fun Bound_isFree (et:Type)(*expected type*)
   : bool 
 = (
   case x of
-        (namelvl (na,lvl), ty) => (
+        (namelvl (na,lvl,h), ty) => (
   case B of
-    CBind (namelvl (v,no),f) => (
+    CBind (namelvl (v,no,h),f) => (
       if ((Variable_eq na v) andalso (et = ty)) then
         false
       else
-        (A_isFree ((namelvl (v,no),et)::bovar) x (aqtcnt:nat) f) (*DOUBLE CHECK: no instead of aqtcnt*)
+        (A_isFree ((namelvl (v,no,h),et)::bovar) x (aqtcnt:nat) f) (*DOUBLE CHECK: no instead of aqtcnt*)
     )
 ))
 ;
@@ -2312,7 +2333,7 @@ and Theory_isFree (bovar : BOUND)  (x:Variable * Type) (aqtcnt:nat) (th:Theory) 
   | Qau => false
 and Class_isFree (bovar : BOUND)  (x:Variable * Type) (aqtcnt:nat) (t:ClassTerm) : bool =
   case x of 
-    (namelvl (q1,q3), q2) => (
+    (namelvl (q1,q3,h), q2) => (
   case t of
     CVar v =>
     (
@@ -2327,12 +2348,12 @@ and Class_isFree (bovar : BOUND)  (x:Variable * Type) (aqtcnt:nat) (t:ClassTerm)
        else (* i.e. if iaqtcnt = iq3 then finally: *)
       (  
       case q2 of 
-        TClass (*TClass*) => (Variable_eq (namelvl (q1,q3)) v)
+        TClass (*TClass*) => (Variable_eq (namelvl (q1,q3,h)) v)
         
         
         (** SIC? Double check:
                            if (q3 = Nat.zero) then 
-                               (Variable_eq (namelvl (q1,q3)) v)
+                               (Variable_eq (namelvl (q1,q3,h)) v)
                             else
                                false) **)
       | _ => false
@@ -2367,7 +2388,7 @@ and Class_isFree (bovar : BOUND)  (x:Variable * Type) (aqtcnt:nat) (t:ClassTerm)
     Class_isFree bovar x (Nat.succ aqtcnt) t
     (*
       case x of
-        (na, ty, lvl) => (
+        (na, ty, lvl, h) => (
       case lvl of
         Nat.succ lv => Class_isFree (na, ty, lv) (aqtcnt:nat) t  (* metalevel is decremented by 1 *)
       | Nat.zero => raise (excErr "Unquoted meta in the class!")
@@ -2401,7 +2422,7 @@ and RL_isFree (x:Type Variable) (aqtcnt:nat) (rl:Restr list):bool =
 *****************************)
 and Fm_isFree (bovar:BOUND)(x:Variable * Type)(aqtcnt:nat)(A:Fm): bool =
   (*case x of
-    (na, ty, lvl) => ( *)
+    (na, ty, lvl,h) => ( *)
   case A of
   (*bad: | CDot v => varcompare x v *)
     FBot => false
@@ -2458,7 +2479,7 @@ and
 
 (*   case x of
     (*CNotIn v => "#"^(SetVar_toString v)
-  |*) CSubst (v',(*t*)va,lvl) => *)
+  |*) CSubst (v',(*t*)va,lvl,h) => *)
  Restr_isFree (bovar:BOUND) (vty:Variable * Type) (aqtcnt:nat) (r:Restr) : bool = (** It is not used. **)
    case vty of
      (nalvl, ty) => (
@@ -2628,9 +2649,9 @@ Variable_simsubst (X:Type) A_isFree (conve:Value->''ClassTerm) (ko:Variable->''C
       case he of
         CSubst (v, va) => (* change "VClass t" into "va" *)
       case v of
-        namelvl (vna, vlvl) =>
+        namelvl (vna, vlvl,h) =>
       case x of
-        namelvl (xna, xlvl) =>
+        namelvl (xna, xlvl,h) =>
       
       let
         val t = (conve va)
@@ -2666,25 +2687,25 @@ Variable_simsubst (X:Type) A_isFree (conve:Value->''ClassTerm) (ko:Variable->''C
     end
 ;
 
-fun Value2VClass bound (va:Value) : ClassTerm =
+fun Value2VClass (cur:Nat.t) bound (va:Value) : ClassTerm =
   case va of
     VClass f => f
-  | VDec ((CEnc va), TClass) => Value2VClass bound (va:Value)
-  | _ => raise(excErr (make_err bound "Class" va) )
+  | VDec ((CEnc va), TClass) => Value2VClass (cur:Nat.t) bound (va:Value)
+  | _ => raise(excErr (make_err (cur:Nat.t) bound "Class" va) )
 ;
 
-fun Value2VFm bound (va:Value) : Fm =
+fun Value2VFm (cur:Nat.t) bound (va:Value) : Fm =
   case va of
-    VSmall sva => SmallValue2SVFm bound (sva:SmallValue) 
-  | VDec ((CEnc va), TSmall STFm) => Value2VFm bound (va:Value)
-  | _ => raise(excErr (make_err bound "Fm" va) )
+    VSmall sva => SmallValue2SVFm (cur:Nat.t) bound (sva:SmallValue) 
+  | VDec ((CEnc va), TSmall STFm) => Value2VFm (cur:Nat.t) bound (va:Value)
+  | _ => raise(excErr (make_err (cur:Nat.t) bound "Fm" va) )
 ;
   
-val ClassVariable_simsubst =  Variable_simsubst TClass Class_isFree (Value2VClass []) (CVar);
+val ClassVariable_simsubst =  Variable_simsubst TClass Class_isFree (Value2VClass Nat.zero []) (CVar);
 
 
 
-val    FmVariable_simsubst =  Variable_simsubst TFm       Fm_isFree (Value2VFm    []) (FVar);
+val    FmVariable_simsubst =  Variable_simsubst TFm       Fm_isFree (Value2VFm   Nat.zero []) (FVar);
 
 (* and so on... *)
 
@@ -4207,7 +4228,7 @@ open Thm;
 
 (* some additional pretty printing, because it was not possible to define beforehand *)
 fun Thm_upp (A:Thm) : string =
-  Stmt_upp [] 0 (Thm.stmt A)
+  Stmt_upp Nat.zero [] 0 (Thm.stmt A)
 ;
 val  Thm_pp = ref  Thm_upp;
 (* show theorem *)
@@ -6084,7 +6105,7 @@ fun main_DEMO() = (
   val CEncQau = CEnc (VTheory Qau);  
 *)
 (*(CMetaFm (CMetaClass ))*)
-  val vphicode = namelvl (sphi^sCode, Nat.zero)
+  val vphicode = namelvl (sphi^sCode, Nat.zero, SOME Nat.zero)
 (*  val vphicode = Variable_meta vphi;*)
   val tphi = CVar vphicode;
   val fphi = (FVar vphi);
@@ -6094,7 +6115,7 @@ fun main_DEMO() = (
   let
   (*val stm1 = Stmt Tau ectx (CMetaFm (CMetaClass tphi));*)
   val stm1 = Stmt Tau ectx fphi;
-  val _ = Stmt_upp [] 0 stm1;
+  val _ = Stmt_upp Nat.zero [] 0 stm1;
   (*  val _ = print_endl ("03");*)
   val f001 = Truth stm1;
   (*    val _ = print_endl ("04");*)
@@ -6115,9 +6136,9 @@ fun main_DEMO() = (
     f006
   end);
   (*val f007 = Fora (vphicode,TClass) (Impl (In tphi CFm ) f006);*)
-  val _ = print_endl ("Let "^(Theory_upp [] 0 Qau)^" be Robinson's arithmetic.");
-  val _ = print_endl ("Let "^(Theory_upp [] 0 Tau)^" be a recursively axiomatizable theory of classes. (The base theory of the proof assistant.)");
-  val _ = print_endl ("Let "^(Theory_upp [] 0 Fau)^" be an extension(not recursively axiomatizable) of "^(Theory_upp [] 0 Tau)^" (in the extension\n\
+  val _ = print_endl ("Let "^(Theory_upp Nat.zero [] 0 Qau)^" be Robinson's arithmetic.");
+  val _ = print_endl ("Let "^(Theory_upp Nat.zero [] 0 Tau)^" be a recursively axiomatizable theory of classes. (The base theory of the proof assistant.)");
+  val _ = print_endl ("Let "^(Theory_upp Nat.zero [] 0 Fau)^" be an extension(not recursively axiomatizable) of "^(Theory_upp Nat.zero [] 0 Tau)^" (in the extension\n\
 \ of the language that has all Henkin constants), which is complete,\n\
 \ and admits the reflection axiom.");
   val _ = print_endl ("The introducing of the types allows to hide both "^sGoedel^"'s encoding and decoding,\n and to keep all variables on the same metalevel.");
