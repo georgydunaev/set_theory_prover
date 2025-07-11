@@ -68,16 +68,10 @@ statements, which moreover might otherwise depend on the chosen encoding of synt
 entities(which is quite counterproductive).
  **)
 
-(*DEL:
-  | CMetaFm of Class 
-*) 
-  (** Sic! Argument must be a class!
-It normally either encodes a formula, or a variable. **) 
-
 
 (* 
 Idea:
-If I have De Brujn index, then I don't need to quantify over variables.
+If I have De Bruijn index, then I don't need to quantify over variables.
 
 DEL?
 forall (v1 v2:Var), forall(var(v1) var(v2):Class), (F |- (var(v1)=var(v2))) -> (v1=v2)
@@ -102,6 +96,16 @@ datatype 'a Shift  =
   | Antiquote of 'a    (**   Meta-level shift /  ascent **)
 ;
 
+(**
+A variable is free in two cases: when it has no binding level, and
+when its binding level exceeds the amount of binders above it.
+So technically, it is an unnamed unbound variable.
+(Processing it must be stopped in most cases via the error message.)
+**)
+
+type Name      = string;
+type MetaLevel = nat;
+type BindLevel = (nat option);
 
 datatype Variable =
   namelvl of string * nat * (nat option)
@@ -132,7 +136,7 @@ but it is good to have it.
 Variable is constructed out of a string name and a metalevel.
 The type of the variable is understood from its position in the formula.
 It is possible to have several variables with the same name, but different type.
-The color is used to understand variable's type easier.
+The color is used to display variable's type and whether it is bounded.
 **)
 
 
@@ -148,76 +152,12 @@ in the rest of the cases it is known what type is expected.
 *)
 
 (** Type of bindings: **)
-
 datatype 'a Bound =
     CBind of Variable * 'a
 ;
 
-(** These identities are just for keeping in mind what is what **)
-datatype 'a Term =
-  Syntax of 'a
-;
-
-fun Semantic (t:'a Term) : 'a =
-  case t of
-    Syntax obj => obj
-;
-
-type 'a Text = 'a Term;
-
-type 'a Dependent = ('a Term) Bound;
-
-(** OR **)
-(*
-datatype 'a Obj =
-  Semantic of 'a
-;
-
-fun Syntax (obj:'a Obj) : 'a =
-  case obj of
-    Semantic t => t
-;
-
-type 'a Meaning = 'a Obj;
-
-type Class = ClassTerm Obj;
-*)
-(** new ideas:
-
-datatype Fm = 
-    FVar   of Variable
-  | FBot
-  | FTop
-  | FNeg   of Fm
-  | FImpl  of Fm * Fm
-  | FIff   of Fm * Fm
-  | FAnd   of Fm * Fm
-  | FOr    of Fm * Fm
-  | FFora  of Type * (Fm Bound)
-  | FExis  of Type * (Fm Bound)
-  | FEq    of Term * Term
-  | FIn    of Term * Term
-and Universe = (*Set-like types: for sets, classes, conglomerates, etc *)
-    TSet              (* U0     *)
-  | TComprehendedProperty of Type (* U(i+1) *)
-and Type 
-    Var of Universe * Variable
-  | Un  of Universe
-and Term = (*Set-like terms*)(*here it is written how each universe is inhabited*)
-    Var   of Type * Variable
-  | Compr of Type * (Fm Bound)
-;
-
-type ClassTerm = SetTerm Bound;
-
-
-(*    TSmall of SmallType*)
-**)
-
-(*"type 'a Bound = ('a Obj) Dependent;" then *)
-
-(** Always underdefined type of classes: **)
-datatype ClassTerm (** it is _always_ _underdefined_ (even in Tau) **) =
+(** Type of class terms: **)
+datatype ClassTerm =
   (** Class variable: **)
     CVar   of Variable 
   (** Class comprehension: **)
@@ -234,7 +174,7 @@ datatype ClassTerm (** it is _always_ _underdefined_ (even in Tau) **) =
   (** Powerclass: **)
   | CPower of (ClassTerm)
   (** Image of a functional class: **) (* It is of the first-order. *)
-  | CImage of (ClassTerm * ClassTerm) (* it can be defined *)
+  | CImage of (ClassTerm * ClassTerm)  (* It can be defined. *)
   (* etc *)
   (** The class of all sets: **)
   | CSets
@@ -242,33 +182,69 @@ datatype ClassTerm (** it is _always_ _underdefined_ (even in Tau) **) =
   | CShift of ClassTerm Shift
 (*
   (** New alternative quotation: (two constructors) **)
-  | CUse of ClassTerm Term (* import and interprete the term in the current environment *)
-  | CRef of ClassTerm      (* antiquotation: open locally outer context *)
+  | CUse of ClassTerm      (* import and interprete the term in the current environment *)
+  | CRef of ClassTerm Obj  (* antiquotation: open locally outer context *)
 *)
-  (** **)
-  | CObj of ClassTerm Term (* a model of a code *)
-  (** Encoding the syntactic entities: **)
+(*
+  (** no need in CObj -- broken! **)
+  | CObj of ClassTerm (* a model of a code *)
+*) 
+  (********** Encoding the syntactic entities: **********)
+  (** 
+  Basically, if (t:A), then (Enc(t) \in Emb(A)).
+  Is "Emb" a good name? It is a class of certain type's terms.
+  It is an embedding of some of SML-types.
+  It may be called an "almost inner model", because 
+  it interpretes terms with classes, so 
+  it can't send "Type" anywhere inside the conglommerate of all classes.
+  (Moreover, the requirement "Emb(A) = Enc(A)" may not hold too.) 
+  **)
   (**
   A constructor "CEnc" simulates the encoding function "Enc".
   The output of such function Enc is a class,
-  which is a class-theoretic model of syntactic entity's code.  
+  which is a class-theoretic model of syntactic entity's code.
+  Note, that a value can have free variables, and then the encoding 
+  will also depend on these variables.
+  (because for "shortness" and "flatness" of the formulas, all variables 
+  are considered as metavaribles by default, and one needs to use Quotation, 
+  to actually produce a purely symbolic formula/variable/term/etc.)
+  
+  const(x) = Antiquote(x) = 
+  
+  "the standard numeral of the code of phi"
+  In diagonal lemma:
+  Numbering is a function that takes a QUOTED formula and produces a natural number out of it.
+  Numeral is a 
+  
+  "standard" refers to the idea that phi was implicitly quoted;
+   and the assumption that it doesn't have zero level antiquotations.
+  So the term that is produces is closed.
+  
+  7 9 = Quote o Enc?
+  
+  Numeration is a function, that produces a number.
+  
+  
   **)
-  | CEnc of Value (*syntactic*)
+  | CEnc of Value (* the output here is a term of a model of a syntactic entity *)
   (** Embedding of types: **)
   (**
-   For ever (fixed )interpretation of variables, all encodings of terms 
+   For every (fixed) interpretation of variables, all encodings of terms 
    are memebers of the embedding class of the corresponding type.
   **)
-  | CEmb of Type (* a tiny set of syntactic things/expressions/terms *)
-  (** ----- **)
+  | CEmb of Type (* the output here is a small set of syntactic things/expressions/terms *)
+  (********** Embedding of the semantic entities: **********)
   (**
      "CVal"
      Simulacrum of the function which converts any Value to ClassTerm.
      It helps to abstract from particular implementation of a value.
      Since it is implemented in SML, then there is such class, 
      because SML has a model. No need to redo its construction. 
+     Example:
+       CVal(VNatTerm(max(x,y))) = union({CVal(VNatTerm(x)),CVal(VNatTerm(y))})
   **)
-  | CVal of Value (* semantic; it is both interpretation and "type conversion". *)
+  | CVal       of Value (* semantic; it is both interpretation and "type conversion". *)
+(*| CSmallType of SmallType  ( CSmallType === (CVal o SVSmallType) ) *)
 (*
   | CInterpr of Value ( * semantic * )
 ( **
@@ -405,24 +381,12 @@ and SmallValue =
   | SVBool      of bool
   | SVString    of string
   (**** All types up to medium are also values. ****)
-  (*| VTinyType  of TinyType *)
   | SVSmallType of SmallType
   | SVDec       of ClassTerm * SmallType
 and Value =
   (**** Arbitrary, potentially large objects: ****)
     VClass     of ClassTerm
   | VSmall     of SmallValue
-  (**** All terms up to medium are also values. ****)
-  (*todo...*)
-  (* ------- *)
-(* it is commented to avoid paradoxes in the future:
-  | VValue of Value ( ** reflexivity of Value seems unnecessary and dangerous, but it's okay ** )
-  | VType of Typ
-*)
-
-(*| VList of Value list *)
-(*| VFun of Prf * *) (* Fm *) (* (Value list -> Value) *) (* too complicated *)
-(*| VList of Type * (Value list)*)   (* heterogeneous list *)
   | VDec of ClassTerm * Type (** this is here because the implementing of decoding is too hard **)
 (**
 partial [almost-]impossible-to-implement function as a constructor 
@@ -461,7 +425,7 @@ and
  which is the same as a variable type(i.e. Type) *)
   | PCredo_prf  of Prf
   | POmnis_prf  of Prf
-  | PHenkin_prf of Prf (* (Variableable) * Fm *)
+  | PHenkin_prf of Prf (* (Variable) * Fm *)
 (**    
       Fau, Gamma |- exists x, phi
       ---------------------------
@@ -1077,7 +1041,7 @@ struct
 datatype t =
   CA1 of Ctx * Fm * Fm
 | CA2 of Ctx * Fm * Fm * Fm
-| CGen of  t * (Variableable)
+| CGen of  t * (Variable)
 | CMP  of  t * t
 | CCredo of  t
 | COmnis of  t
@@ -1491,7 +1455,22 @@ fun Type_pp (cur:Nat.t) (bound:BOUND) (cnt:int) (ty:Type) : string =
   | (*TLarge lrty*)_ => ("Class"                    ) (*todo if necessary*)
 ;
 
-fun Type_upp (cur:Nat.t) (bound:BOUND) (cnt:int) (ty:Type) : string =
+type upp_state = 
+{
+  cur   : Nat.t,
+  bound : BOUND,
+  cnt   : int
+};
+
+val upp_init : upp_state =
+{
+  cur   = Nat.zero,
+  bound = [],
+  cnt   = 0
+}
+
+(*(s:upp_state)*)
+fun Type_upp (cur:Nat.t) bound cnt  (ty:Type) : string =
   case ty of
     TSmall smty    => String_toColoredString (SmallType_pp  (cur:Nat.t) bound cnt smty) SMALL_TYPE_COLOR
   | (*TLarge _*) _ => String_toColoredString ("Class"                    )       TYPE_COLOR
@@ -2833,8 +2812,8 @@ and Restr_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (r:Restr) :
   (*Option_map2 Image ((Class_simsubst acc rl t1),(Class_simsubst acc rl (aqtcnt:nat) t2))*)
   | CEnc        va => Option.map CEnc (Val_simsubst (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat) va)
   | CEmb        ty => Option.map CEmb (Type_simsubst (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat) ty)
-  | CVal  va => Option.map CVal  (Val_simsubst   acc rl aqtcnt va)  
-  | CShift ts => Option.map CShift (Shift_simsubst Class_simsubst  acc rl aqtcnt ts)  
+  | CVal        va => Option.map CVal  (Val_simsubst   acc rl aqtcnt va)  
+  | CShift      ts => Option.map CShift (Shift_simsubst Class_simsubst  acc rl aqtcnt ts)  
 and
   Fm_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (A:Fm) : Fm option =
   case A of
