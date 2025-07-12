@@ -2591,6 +2591,54 @@ fun clean_rl (w:MTVar) : Restr list -> Restr list
   )
 ;
 
+(*
+type ('s, 'a) lens = {
+  get : 's -> 'a,
+  set : 'a -> 's -> 's
+}
+*)
+type ss_state = 
+{
+  acc   : TYPEDVARLIST,
+  rl    : Restr list,
+  aqtcnt: nat 
+};
+
+fun ss_cons x1 x2 x3 : ss_state =
+{
+  acc      = x1,
+  rl       = x2,
+  aqtcnt   = x3
+}
+
+val ss_init : ss_state = ss_cons [] [] Nat.zero;
+(*
+{
+  cur   = Nat.zero,
+  bound = [],
+  cnt   = 0  (*quotecnt*)
+}
+*)
+
+(*
+val cntLens : (pp_state, int) lens = {
+  get = fn p => #cnt p,
+  set = fn new_cnt => fn p => {cur = #cur p, bound = #bound p, cnt = new_cnt}
+}
+
+val boundLens : (pp_state, BOUND) lens = {
+  get = fn p => #bound p,
+  set = fn new_bound => fn p => {cur = #cur p, bound = new_bound, cnt = #cnt p}
+}
+
+
+fun cntinc st = (#set cntLens) ((#cnt st)+1) st;
+fun cntdec st = (#set cntLens) ((#cnt st)-1) st;
+
+
+fun addbind ar(*(v,ty)*) st = (#set boundLens) ((ar::(#bound st))) st;
+*)
+
 (**
  polymorphic function 
 IMPUT:
@@ -2614,15 +2662,26 @@ Option.map Antiquote (A_simsubst (              acc) (               rl) (Nat.su
   )
 ;
 
+(* use two setters? *)
+fun Bound_state mtvv (ss:ss_state) =
+let
+  val acc    = (#acc    ss)
+  val rl     = (#rl     ss) 
+  val aqtcnt = (#aqtcnt ss)  
+in 
+  ss_cons (mtvv::acc) (clean_rl mtvv rl) (aqtcnt:nat)
+end; 
+
+(*(TYPEDVARLIST) -> (Restr list) -> nat*)
 fun
 Bound_simsubst (et:Type)
-(A_simsubst : (TYPEDVARLIST) -> (Restr list) -> nat -> 'a -> 'a option)
-(acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat)
+(A_simsubst :  ss_state -> 'a -> 'a option)
+(ss:ss_state)
 (B:'a Bound): ('a Bound) option =
   case B of
     CBind (vvm, ff) =>
   let val mtvv = (vvm,et) in
-        (Option.map (Bind vvm) (A_simsubst (mtvv::acc) (clean_rl mtvv rl) (aqtcnt:nat) ff))
+        (Option.map (Bind vvm) (A_simsubst (Bound_state mtvv ss) ff))
   end
 ;
 
@@ -2644,13 +2703,20 @@ If, accidently, rl has 2 substitutions of the same variable, then only the 1st o
 **)
 (** todo: Is it possible to make 
 a registry of types, which can contain A_isFree, conve, and ko? Probably no. **)
-Variable_simsubst (X:Type) A_isFree (conve:Value->''ClassTerm) (ko:Variable->''ClassTerm) (acc : TYPEDVARLIST) (rl:Restr list)
-(aqtcnt:nat) (x:Variable) : ''ClassTerm option =
-  case rl of
+Variable_simsubst (X:Type) A_isFree (conve:Value->''ClassTerm) (ko:Variable->''ClassTerm)
+(*(acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat)*)
+(ss:ss_state)
+(x:Variable) : ''ClassTerm option =
+let
+  val acc    = (#acc    ss)
+  val rl     = (#rl     ss) 
+  val aqtcnt = (#aqtcnt ss)  
+in 
+  case (#rl ss) of
     [] => SOME (ko x)  (*default result if none of the substitutions happened *)
   | he::ta =>
     let
-      val defaultReturn = (Variable_simsubst X A_isFree conve ko acc ta (aqtcnt:nat) x)
+      val defaultReturn = (Variable_simsubst X A_isFree conve ko (ss_cons acc ta aqtcnt) x)
     in
     (
       case he of
@@ -2692,29 +2758,33 @@ Variable_simsubst (X:Type) A_isFree (conve:Value->''ClassTerm) (ko:Variable->''C
     find independently & replace without such tail recursion
     *)
     end
+end
 ;
 
-fun Value2VClass (cur:Nat.t) bound (va:Value) : ClassTerm =
+fun Value2VClass (st:pp_state) (va:Value) : ClassTerm =
   case va of
     VClass f => f
-  | VDec ((CEnc va), TClass) => Value2VClass (cur:Nat.t) bound (va:Value)
-  | _ => raise(excErr (make_err {cur =(cur:Nat.t), bound = bound, cnt=0} "Class" va) )
+  | VDec ((CEnc va), TClass) => Value2VClass (st:pp_state) (va:Value)
+  | _ => raise(excErr (make_err (st:pp_state) "Class" va) )
 ;
-
-fun Value2VFm (cur:Nat.t) bound (va:Value) : Fm =
+(*{cur =(cur:Nat.t), bound = bound, cnt=0}(st:pp_state)*)
+fun Value2VFm (st:pp_state) (va:Value) : Fm =
   case va of
-    VSmall sva => SmallValue2SVFm {cur =(cur:Nat.t), bound = bound, cnt=0}  (sva:SmallValue) 
-  | VDec ((CEnc va), TSmall STFm) => Value2VFm (cur:Nat.t) bound (va:Value)
-  | _ => raise(excErr (make_err {cur =(cur:Nat.t), bound = bound, cnt=0} "Fm" va) )
+    VSmall sva => SmallValue2SVFm (st:pp_state) (sva:SmallValue) 
+  | VDec ((CEnc va), TSmall STFm) => Value2VFm (st:pp_state) (va:Value)
+  | _ => raise(excErr (make_err (st:pp_state) "Fm" va) )
 ;
   
-val ClassVariable_simsubst =  Variable_simsubst TClass Class_isFree (Value2VClass Nat.zero []) (CVar);
+val ClassVariable_simsubst =
+  Variable_simsubst TClass Class_isFree (Value2VClass pp_init) (CVar);
 
-
-
-val    FmVariable_simsubst =  Variable_simsubst TFm       Fm_isFree (Value2VFm   Nat.zero []) (FVar);
+val    FmVariable_simsubst =
+  Variable_simsubst TFm       Fm_isFree (Value2VFm    pp_init) (FVar);
 
 (* and so on... *)
+
+
+
 
 fun
 (*  BoundFm_va1 (unary_f:Fm->BoundFm) (acc : TYPEDVARLIST) (rl:Restr list) (f:Fm) : BoundFm option=
