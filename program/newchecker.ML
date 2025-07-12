@@ -2649,16 +2649,26 @@ Argument acc stores previously bound variables.
 **)
 
 fun Shift_simsubst
-  (A_simsubst : (TYPEDVARLIST) -> (Restr list) -> nat -> ''a -> ''a option)
-  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat)
+  (A_simsubst : ss_state -> ''a -> ''a option)
+  (ss:ss_state)
   (S:(''a Shift))
   : (''a Shift) option
 = (
+let
+  val acc    = (#acc    ss)
+  val rl     = (#rl     ss) 
+  val aqtcnt = (#aqtcnt ss)  
+in 
   case S of
     Quote     a =>
-Option.map     Quote (A_simsubst (map TVar_meta acc) (map Restr_meta rl) (         aqtcnt) a)
+Option.map     Quote (A_simsubst 
+(ss_cons (map TVar_meta acc) (map Restr_meta rl) (         aqtcnt))
+ a)
   | Antiquote a =>
-Option.map Antiquote (A_simsubst (              acc) (               rl) (Nat.succ aqtcnt) a) 
+Option.map Antiquote (A_simsubst
+(ss_cons (              acc) (               rl) (Nat.succ aqtcnt))
+ a) 
+end
   )
 ;
 
@@ -2790,14 +2800,14 @@ fun
 (*  BoundFm_va1 (unary_f:Fm->BoundFm) (acc : TYPEDVARLIST) (rl:Restr list) (f:Fm) : BoundFm option=
     Option.map unary_f (Fm_simsubst acc rl f)
 and*)
-  va1_class (unary_f:Fm->ClassTerm) (acc : TYPEDVARLIST) (rl:Restr list)  (aqtcnt:nat) (f:Fm) : ClassTerm option =
-    Option.map unary_f (Fm_simsubst acc rl (aqtcnt:nat) f)
+  va1_class (unary_f:Fm->ClassTerm) (ss:ss_state) (f:Fm) : ClassTerm option =
+    Option.map unary_f (Fm_simsubst (ss:ss_state) f)
 and
-  va1 (unary_f:Fm->Fm) (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (f:Fm) : Fm option =
-    Option.map unary_f (Fm_simsubst acc rl (aqtcnt:nat) f)
+  va1 (unary_f:Fm->Fm) (ss:ss_state) (f:Fm) : Fm option =
+    Option.map unary_f (Fm_simsubst (ss:ss_state) f)
 and
-  va2 binary_f acc rl (aqtcnt:nat) f1 f2 =
-    Option_map2 binary_f (Fm_simsubst acc rl (aqtcnt:nat) f1) (Fm_simsubst acc rl (aqtcnt:nat) f2)
+  va2 binary_f (ss:ss_state) f1 f2 =
+    Option_map2 binary_f (Fm_simsubst (ss:ss_state) f1) (Fm_simsubst (ss:ss_state) f2)
 and
 (*
 BoundFm_simsubst : (TYPEDVARLIST) -> (Restr list) -> Fm -> Fm option = (Bound_simsubst Fm_simsubst)
@@ -2811,43 +2821,43 @@ BoundFm_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (B:Fm Bound): (Fm Bound) o
 and
 *)
 
- Stmt_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (s:Stmt) : Stmt option =
+ Stmt_simsubst (ss:ss_state) (s:Stmt) : Stmt option =
   case s of
     AStmt (th, c, f) => Option.map AStmt
     (
       Option_map3 (fn e1 => fn e2 => fn e3 => (e1,e2,e3))
-      (Theory_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) th)
-      (Ctx_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) c)
-      (Fm_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) f)
+      (Theory_simsubst  (ss:ss_state) th)
+      (Ctx_simsubst  (ss:ss_state) c)
+      (Fm_simsubst  (ss:ss_state) f)
     )
 and
-    SmallVal_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (sva:SmallValue) : SmallValue option =
+    SmallVal_simsubst  (ss:ss_state) (sva:SmallValue) : SmallValue option =
   case sva of
     (*VVariable v => SOME (VVariable v) (* TODO! *)
-  |*) SVFm     f => Option.map SVFm (Fm_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) f)
-  | SVCtx      c => Option.map SVCtx (Ctx_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) c)
-  | SVTheory  th => Option.map SVTheory (Theory_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) th)
+  |*) SVFm     f => Option.map SVFm (Fm_simsubst  (ss:ss_state) f)
+  | SVCtx      c => Option.map SVCtx (Ctx_simsubst  (ss:ss_state) c)
+  | SVTheory  th => Option.map SVTheory (Theory_simsubst  (ss:ss_state) th)
   | SVPrf      p => (raise (ERROR "(todo Prf_meta)"))
-  | SVRestr    r => Option.map SVRestr (Restr_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) r)
-  | SVStmt     s => Option.map SVStmt (Stmt_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) s)
+  | SVRestr    r => Option.map SVRestr (Restr_simsubst  (ss:ss_state) r)
+  | SVStmt     s => Option.map SVStmt (Stmt_simsubst  (ss:ss_state) s)
   | SVDec (t,sty) =>
     Option.map SVDec (
     Option_map2 (fn e1 => fn e2 => (e1,e2)) 
-     (Class_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) t) (*sic!*)
-     (SmallType_simsubst   (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) sty)
+     (Class_simsubst  (ss:ss_state) t) (*sic!*)
+     (SmallType_simsubst   (ss:ss_state) sty)
     )
 and
-    Val_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (va:Value) : Value option =
+    Val_simsubst  (ss:ss_state) (va:Value) : Value option =
   case va of
-    VClass    t => Option.map VClass (Class_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) t)
-  | VSmall sva => Option.map VSmall (SmallVal_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) sva)
+    VClass    t => Option.map VClass (Class_simsubst  (ss:ss_state) t)
+  | VSmall sva => Option.map VSmall (SmallVal_simsubst  (ss:ss_state) sva)
   | VDec (t,ty) =>
     Option.map VDec (
     Option_map2 (fn e1 => fn e2 => (e1,e2)) 
-     (Class_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) t) (*sic!*)
-     (Type_simsubst   (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) ty) (*sic! just in case, types should not have free variables *)
+     (Class_simsubst  (ss:ss_state) t) (*sic!*)
+     (Type_simsubst   (ss:ss_state) ty) (*sic! just in case, types should not have free variables *)
     )
-and SmallType_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (sty:SmallType) : SmallType option =
+and SmallType_simsubst  (ss:ss_state) (sty:SmallType) : SmallType option =
   (SOME (
   case sty of
     TFm     => TFm
@@ -2857,13 +2867,13 @@ and SmallType_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (sty:S
   | TRestr  => TRestr
   | TStmt   => TStmt
   ))
-and Type_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (ty:Type) : Type option =
+and Type_simsubst  (ss:ss_state) (ty:Type) : Type option =
   (SOME (
   case ty of
     TClass      => TClass
   | TSmall sty  => TSmall sty(*Option.map TSmall (SmallType_simsubst acc rl aqtccnt sty)*)
   ))
-and Theory_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (th:Theory) : Theory option =
+and Theory_simsubst  (ss:ss_state) (th:Theory) : Theory option =
   (SOME (
   case th of
     Tau => Tau
@@ -2871,15 +2881,20 @@ and Theory_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (th:Theor
   | Qau => Qau
   ))
 and
-  Class_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (u:ClassTerm) : ClassTerm option =
+  Class_simsubst (ss:ss_state) (u:ClassTerm) : ClassTerm option =
+let
+  val acc    = (#acc    ss)
+  val rl     = (#rl     ss) 
+  val aqtcnt = (#aqtcnt ss)  
+in 
   case u of
-    CVar v     => (ClassVariable_simsubst acc rl (aqtcnt:nat) v)
+    CVar v     => (ClassVariable_simsubst (ss:ss_state) v)
   | Cc       => SOME Cc
-  | CKappa B => Option.map CKappa ((Bound_simsubst TClass Fm_simsubst) acc rl (aqtcnt:nat) B)
-  | CLam   b => Option.map CLam   ((Bound_simsubst TClass Class_simsubst) acc rl (aqtcnt:nat) b) (* b - bound class*)
+  | CKappa B => Option.map CKappa ((Bound_simsubst TClass Fm_simsubst) (ss:ss_state) B)
+  | CLam   b => Option.map CLam   ((Bound_simsubst TClass Class_simsubst) (ss:ss_state) b) (* b - bound class*)
   (**
  CKappa (vv,ff) =>
-        (* (Class vv (valOf (Fm_simsubst acc rl (aqtcnt:nat) ff))) *)
+        (* (Class vv (valOf (Fm_simsubst (ss:ss_state) ff))) *)
         (valOf (va1_class (Class vv) (vv::acc) (clean_rl vv rl (aqtcnt:nat)) ff))
 **)
 (* Two cases:
@@ -2894,62 +2909,63 @@ what if w is free in t? This will work only if w is not free in phi, otherwise i
 
 *)
 (*  | CEps (vv,ff) =>
-        (Eps vv (valOf (Fm_simsubst acc rl (aqtcnt:nat) ff))) (*todo: option instead of raise/valOf*)
+        (Eps vv (valOf (Fm_simsubst (ss:ss_state) ff))) (*todo: option instead of raise/valOf*)
     | CNone => None
     | CAny  => Any
 *)
 (* it works, but it is not used
-and Restr_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (r:Restr) : Restr =
+and Restr_simsubst (ss:ss_state) (r:Restr) : Restr =
   case r of
-    CSubst (v, u) => CSubst (v, Class_simsubst acc rl (aqtcnt:nat) u)
+    CSubst (v, u) => CSubst (v, Class_simsubst (ss:ss_state) u)
 *)
   | CEmptySet      => SOME EmptySet
   | CSets          => SOME Sets
-  | CPower       t => Option.map Power (Class_simsubst acc rl (aqtcnt:nat) t)
+  | CPower       t => Option.map Power (Class_simsubst (ss:ss_state) t)
   | CImage (t1,t2) => (raise (excErr "work is in progress"))
-  (*Option_map2 Image ((Class_simsubst acc rl t1),(Class_simsubst acc rl (aqtcnt:nat) t2))*)
-  | CEnc        va => Option.map CEnc (Val_simsubst (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat) va)
-  | CEmb        ty => Option.map CEmb (Type_simsubst (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat) ty)
-  | CVal        va => Option.map CVal  (Val_simsubst   acc rl aqtcnt va)  
-  | CShift      ts => Option.map CShift (Shift_simsubst Class_simsubst  acc rl aqtcnt ts)  
+  (*Option_map2 Image ((Class_simsubst acc rl t1),(Class_simsubst (ss:ss_state) t2))*)
+  | CEnc        va => Option.map CEnc (Val_simsubst (ss_cons (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat)) va)
+  | CEmb        ty => Option.map CEmb (Type_simsubst (ss_cons (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat)) ty)
+  | CVal        va => Option.map CVal  (Val_simsubst   (ss:ss_state) va)  
+  | CShift      ts => Option.map CShift (Shift_simsubst Class_simsubst  (ss:ss_state) ts)  
+end
 and
-  Fm_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (A:Fm) : Fm option =
+  Fm_simsubst (ss:ss_state) (A:Fm) : Fm option =
   case A of
     FBot => SOME Bot
   | FTop => SOME Top
   (* DEL
-  | CMetaFm t => Option.map CMetaFm (Class_simsubst acc rl (aqtcnt:nat) t )
+  | CMetaFm t => Option.map CMetaFm (Class_simsubst (ss:ss_state) t )
   *)
-  | FNeg         f => va1 Neg  acc rl (aqtcnt:nat) f
-  | FImpl (f1, f2) => va2 Impl acc rl (aqtcnt:nat) f1 f2
-  | FIff  (f1, f2) => va2 Iff  acc rl (aqtcnt:nat) f1 f2
-  | FAnd  (f1, f2) => va2 And  acc rl (aqtcnt:nat) f1 f2
-  | FOr   (f1, f2) => va2 Or   acc rl (aqtcnt:nat) f1 f2
+  | FNeg         f => va1 Neg  (ss:ss_state) f
+  | FImpl (f1, f2) => va2 Impl (ss:ss_state) f1 f2
+  | FIff  (f1, f2) => va2 Iff  (ss:ss_state) f1 f2
+  | FAnd  (f1, f2) => va2 And  (ss:ss_state) f1 f2
+  | FOr   (f1, f2) => va2 Or   (ss:ss_state) f1 f2
   | FFora (ty,B) =>
-      Option.map (fn q=>FFora (ty,q)) ((Bound_simsubst ty Fm_simsubst) acc rl (aqtcnt:nat) B)
+      Option.map (fn q=>FFora (ty,q)) ((Bound_simsubst ty Fm_simsubst) (ss:ss_state) B)
   | FExis (ty,B) =>
-      Option.map (fn q=>FExis (ty,q)) ((Bound_simsubst ty Fm_simsubst) acc rl (aqtcnt:nat) B)
+      Option.map (fn q=>FExis (ty,q)) ((Bound_simsubst ty Fm_simsubst) (ss:ss_state) B)
 (*
   | FFora (v, f) => va1 (Fora v) (v::acc) (clean_rl v rl) (aqtcnt:nat) f
   | FExis (v, f) => va1 (Exis v) (v::acc) (clean_rl v rl) (aqtcnt:nat) f
 *)
 (*
-  | FExists t => SOME (FExists (Class_simsubst acc rl (aqtcnt:nat) t))
-  | CUnique t => SOME (CUnique (Class_simsubst acc rl (aqtcnt:nat) t))
+  | FExists t => SOME (FExists (Class_simsubst (ss:ss_state) t))
+  | CUnique t => SOME (CUnique (Class_simsubst (ss:ss_state) t))
 *)
   | FEq  (t1,t2) =>
-      Option_map2 Eq   (Class_simsubst acc rl aqtcnt t1) (Class_simsubst acc rl aqtcnt t2)
-  | FIn  (t1,t2) => Option_map2 In   (Class_simsubst acc rl (aqtcnt:nat) t1) (Class_simsubst acc rl (aqtcnt:nat) t2)
-  | FSet       t => Option.map  Set  (Class_simsubst acc rl (aqtcnt:nat) t )
-  | FFunc      t => Option.map  Func (Class_simsubst acc rl (aqtcnt:nat) t )
-  | FSub (t1,t2) => Option_map2 Sub  (Class_simsubst acc rl (aqtcnt:nat) t1) (Class_simsubst acc rl (aqtcnt:nat) t2)
+      Option_map2 Eq   (Class_simsubst (ss:ss_state) t1) (Class_simsubst (ss:ss_state) t2)
+  | FIn  (t1,t2) => Option_map2 In   (Class_simsubst (ss:ss_state) t1) (Class_simsubst (ss:ss_state) t2)
+  | FSet       t => Option.map  Set  (Class_simsubst (ss:ss_state) t )
+  | FFunc      t => Option.map  Func (Class_simsubst (ss:ss_state) t )
+  | FSub (t1,t2) => Option_map2 Sub  (Class_simsubst (ss:ss_state) t1) (Class_simsubst (ss:ss_state) t2)
   (*del : *)
   | FCF        n => SOME (FCF n)
   
   | FClosure   f => SOME (FClosure f)
-  | FVal   va => Option.map  FVal (Val_simsubst   acc rl aqtcnt va)
-  | FShift  fs => Option.map FShift (Shift_simsubst Fm_simsubst  acc rl aqtcnt fs)
-(*  | CShift ts  => Option.map CShift (Class_simsubst  acc rl aqtcnt ts)  *)
+  | FVal   va => Option.map  FVal (Val_simsubst   (ss:ss_state) va)
+  | FShift  fs => Option.map FShift (Shift_simsubst Fm_simsubst  (ss:ss_state) fs)
+(*  | CShift ts  => Option.map CShift (Class_simsubst  (ss:ss_state) ts)  *)
 and
 (* old 
  "Fm_simsubst (rl:Restr list) (A:Fm) : Fm option =
@@ -2961,23 +2977,23 @@ and
   Fm_simsubst [] [CSubst (x,t)] A
 *)
   Fm_subst (va:Value) (lvl:nat) (xm:Variable) (A:Fm) : Fm option =
-    Fm_simsubst [] [CSubst (xm,va)] Nat.zero A  (* double check it , maybe  (aqtcnt:nat) *)
+    Fm_simsubst (ss_cons [] [CSubst (xm,va)] Nat.zero) A  (* double check it , maybe  (aqtcnt:nat) *)
 and
-  Ctx_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (Gamma:Ctx) : Ctx option = (
+  Ctx_simsubst  (ss:ss_state) (Gamma:Ctx) : Ctx option = (
     case Gamma of
       XCtx l =>
         (Option.map XCtx 
-        (sequenceOptions (List.map (Fm_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat)) l)) 
+        (sequenceOptions (List.map (Fm_simsubst  (ss:ss_state)) l)) 
         )
   )
 and
-  Restr_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) (r : Restr) : Restr option = 
+  Restr_simsubst  (ss:ss_state) (r : Restr) : Restr option = 
   case r of
     CSubst (v,uval) => (Option.map (fn e => CSubst e)) (
     Option_map2 (fn e1 => fn e2 => (e1,e2))
     (SOME v)
-    (* (ClassVariable_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) v) *)
-    (Val_simsubst  (acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat) uval)
+    (* (ClassVariable_simsubst  (ss:ss_state) v) *)
+    (Val_simsubst  (ss:ss_state) uval)
     )
 ;
 
