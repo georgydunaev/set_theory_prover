@@ -178,6 +178,9 @@ datatype ClassTerm =
   (* etc *)
   (** The class of all sets: **)
   | CSets
+
+(* META
+
   (** Quotation and antiquotation for class: **)
   | CShift of ClassTerm Shift
 (*
@@ -196,7 +199,7 @@ datatype ClassTerm =
   It is an embedding of some of SML-types.
   It may be called an "almost inner model", because 
   it interpretes terms with classes, so 
-  it can't send "Type" anywhere inside the conglommerate of all classes.
+  it can't send "Type" anywhere inside the conglomerate of all classes.
   (Moreover, the requirement "Emb(A) = Enc(A)" may not hold too.) 
   **)
   (**
@@ -223,8 +226,6 @@ datatype ClassTerm =
   7 9 = Quote o Enc?
   
   Numeration is a function, that produces a number.
-  
-  
   **)
   | CEnc of Value (* the output here is a term of a model of a syntactic entity *)
   (** Embedding of types: **)
@@ -266,6 +267,7 @@ because Value has a constructor of form (VDec t), which makes
 it impossible to know the value, e.g. in case if the class t is just a class--variable.
 ** )
 *)
+META *)
   (** An arbitrary class constant(for demo): **)
   | Cc
 and
@@ -320,6 +322,7 @@ L**)
   | FCF    of string
   (** Closure operator (it just bounds all variables as universal quantifier)**)
   | FClosure of Fm (* no need?, since "$\Wau \vdash \phi$" works, so todo: remove*)
+(*META
   | FVal  of Value (** this is here because VDec is one of constructors of Value **)
 (**L\ \\
   If one gets rid of Val, then it will be necessary to add DecFm here, DecClass in Class, etc.
@@ -340,7 +343,12 @@ L**)
 L**)
   (** Quotation and antiquotation for formulas: **)  
   | FShift of Fm Shift (** this is for expressive meta **)
-and SmallType =
+;
+META*)
+(**      Theory  **)
+(***** =================================BORDER================================= *****)
+(**  Metatheory  **)
+datatype SmallType =
   (* STVar of Variable ( ** Variables for small types. ** ) *)
   (** Q: Must they be (lazy-)typed?                                   A: Not here.   **)
   (** Q: "Cumulative hierarchy" OR "Universes don't share variables"? A: The second. **)
@@ -352,7 +360,7 @@ and SmallType =
   | STRestr
   | STStmt
   (* etc... *)
-  | STVari of (*Small?*)Type (* automatically labeled variables for each type. No implicit subtyping! *)
+  | STVari of (*Small?*)Type (* automatically labeled variables for each type. No implicit subtyping! *) (* [it will soon be obsolete!] *)
   (**** Some basic programming-related types: ****)
   | STVoid (** It is implemented via structures. **)
   | STUnit
@@ -362,11 +370,39 @@ and SmallType =
     (** It is here instead of "Expr Bound", since range must be a small type, not a function. **) 
   (**** Universes: (Assuming Tarski's axiom.) ****)
   | STUn of nat (** A simple variant of implementation. ToDo: index type for universes. **)
+  (** NEW: A type for a set of terms of a type. **)
+  | STTerms of Type
+  (*
+    A quote of a proposition is a formula. 
+    A quote of a formula is "Fm Term". 
+    TODO: There is a need for notation agreement in order to distinguish SML-types and MK-types.
+    TODO: be more careful with use of quotations in comments, they mean something...
+  *)
 and Type =
     TSmall of SmallType
   | TClass (* a model of this type is a conglomerate of all classes *)
+  (**** NEW ****)
+  | TProp  (* not sure if it is "small" or not *)
+(* NEW:
+It is not possible to store a class, only a class term.
+It is not possible to stora a proposition, only a formula. ((formula) = (proposion term))
+
+Values and their types:
+
+(* values with a quotation-induced shift of type: *)
+typeof (VProp      (f:Fm)       ) = TProp
+typeof (VClass     (c:ClassTerm)) = TClass
+
+(* values without a quotation-induced shift of type: *)
+typeof (VFm        (f:Fm)       ) = TFm
+typeof (VClassTerm (c:ClassTerm)) = TClassTerm
+
+Idea: "Syntactic objects coincide (or almost coincide in case of bindings) with their terms."
+(if De Bruijn's index is used, then it seems to coincide, but the display of formmulas is more old-fashioned, with named variables. But it still needs to be of different type i suppose, otherewise confusion on the lower level(on a quote-level).)
+
+*)
 and SmallValue =
-  (**** Tiny objects: ****)
+  (**** Tiny syntactic objects: ****)
     (*SVTypedVariable  of Variable*)
     SVFm        of Fm
   | SVCtx       of Ctx
@@ -534,12 +570,15 @@ val VSmallType = VSmall o SVSmallType   ;
 type TVar  = (Variable * Type)     ;
 type BOUND = (Variable * Type) list;
 
+(*META
+
 val     QuoteClass : ClassTerm -> ClassTerm = (fn t => (CShift (Quote     t)));
 val AntiquoteClass : ClassTerm -> ClassTerm = (fn t => (CShift (Antiquote t)));
 
 val     QuoteFm : Fm -> Fm = (fn f => (FShift   (    Quote f)));
 val AntiquoteFm : Fm -> Fm = (fn f => (FShift   (Antiquote f)));
 
+*)
 
 (*** Structure Thm ***)
 signature ThmWithoutPrf =
@@ -614,6 +653,8 @@ type Tactic       = Goal -> Goal list * Validation;
 (** ==== Variables ===== **)
 fun zero_name  (v:string) : Variable = (namelvl (v, Nat.zero, SOME Nat.zero));
 
+(*META
+
 (** Encoding **)
 val EncFm    :    Fm -> ClassTerm = CEnc o VFm   ;
 val EncClass : ClassTerm -> ClassTerm = CEnc o VClass;
@@ -646,6 +687,8 @@ val UCornerFm    = AntiquoteClass o EncFm   ;
 val UCornerClass = AntiquoteClass o EncClass;
 val UCornerCtx   = AntiquoteClass o EncCtx  ;
 (*...*)
+
+META*)
 
 structure GlobalNames =
 struct
