@@ -90,6 +90,8 @@ datatype Behaviour =
 (*** TO PDF PART BEGIN ***)
 type nat = Nat.t;
 
+
+
 (** Type of metalevel shifts: **)
 datatype 'a Shift  =
     Quote     of 'a    (** Object-level shift / descent **)
@@ -109,6 +111,23 @@ type BindLevel = (nat option);
 
 datatype Variable =
   namelvl of string * nat * (nat option)
+  
+(** this works for quotable types: **)
+datatype 'a Term =
+  EVar       of Variable (* variables for terms, like x t phi *)
+| EQuote     of 'a
+| EAntiquote of 'a Term Term
+;
+(** for unquotable types, type of terms is implememted manually: e.g. for Class
+datatype ClassTerm =
+  CEVar       of Variable (* variables for terms, like x t phi *)
+(* ... some constructors here ... *)
+(* there is no quotation constructor for an unquotable type "| EQuote     of Class" *)
+| CEAntiquote of ClassTerm Term
+;
+**)
+
+  
 (*| QuoteVar of Variable *)
 (** Quote is needed for the minus first substitution 
 Amount of Quotes and the level are compensate each other.
@@ -178,7 +197,7 @@ Principle:
 **)
 
 (** Type of class terms: **)
-datatype ClassTerm =
+datatype ClassTerm = (* needed for representing classes *)
   (** An arbitrary class constant(for demo): **)
     Cc
   (**===========TEMPORARY:=============**)(*it can be deleted later*)
@@ -197,8 +216,10 @@ datatype ClassTerm =
   (** Class comprehension: **)
   | CKappa of Fm Bound
   (* in this case, it is automatically assumed that type of the binding variable is TClass *)
+(*CLam
   (** Lambda-abstraction: **)
   | CLam   of ClassTerm Bound (* avoid using it, maybe delete it*)
+*)
   (** Indefinite description: **)
   | CEps   of Fm Bound
   (** Definite description: **)
@@ -207,6 +228,8 @@ datatype ClassTerm =
 (*META-*)
   (** Quotation and antiquotation for classes: **)
   | CShift of ClassTerm Shift
+  (*new: remark  CVar NOT EQUAL TO CAntiquote o EVar *)
+  | CAntiquote of ClassTerm Term
 (*
   (** New alternative quotation: (two constructors) **)
   | CUse of ClassTerm      (* import and interprete the term in the current environment *)
@@ -312,7 +335,7 @@ and
 and
   (** Definition: a formula is a term of a proposition. **)
   (** Type of formulas: **)
-  Fm = 
+  Fm = (*it's main usage is to store some of Props *)
   (**===========NECESSARY:=============**)
     FBot
   | FTop
@@ -327,6 +350,7 @@ and
 (*| FTruth   of (ClassTerm * ClassTerm * ClassTerm) *)  (**L(* a boring first-order version of $\vdash$ *)L**) 
   | FIn    of ClassTerm * ClassTerm
   (**===========TEMPORARY:=============**)
+  (*| FSubst of*)
   | FEq    of ClassTerm * ClassTerm
   | FSet   of ClassTerm
   | FFunc  of ClassTerm
@@ -395,7 +419,8 @@ and
   (**** Universes: (Assuming Tarski's axiom.) ****)
   | STUn of nat (** A simple variant of implementation. ToDo: index type for universes. **)
   (** NEW: A type for a set of terms of a type. **)
-  | STTerms of Type
+  | STTerms of Type Term
+  | STTypeTerm
   (*
     A quote of a proposition is a formula. 
     A quote of a formula is "Fm Term". 
@@ -403,10 +428,10 @@ and
     TODO: be more careful with use of quotations in comments, they mean something...
   *)
 and Type =
-    TSmall of SmallType
-  | TClass (* a model of this type is a conglomerate of all classes *)
-  (**** NEW ****)
-  | TProp  (* not sure if it is "small" or not *)
+    TClass (* a model of this type is a conglomerate of all classes *)
+  | TProp  
+  | TSmall of SmallType
+  (* not sure if it is "small" or not *)
 (* NEW:
 It is not possible to store a class, only a class term.
 It is not possible to stora a proposition, only a formula. ((formula) = (proposion term))
@@ -2275,8 +2300,9 @@ and Class_meta (t:ClassTerm) : ClassTerm =
 (*??  | CEps (v, f) => if Variable_eq x v then false else (Fm_meta bovar x f) *)
 (* TODO: iota *) 
   | CKappa B  => CKappa (Bound_meta Fm_meta B)
+(*CLam
   | CLam t    => CLam (Bound_meta Class_meta t)  (* avoid *)
-    
+*)    
   | CEmptySet => CEmptySet
   | CPower t  => CPower (Class_meta t)
   | CImage (t1,t2) => (CImage ((Class_meta t1),(Class_meta t1)))
@@ -2439,7 +2465,9 @@ and Class_isFree (bovar : BOUND)  (x:Variable * Type) (aqtcnt:nat) (t:ClassTerm)
 (*  | CEps (v, f) => if Variable_eq x v then false else (Fm_isFree bovar x f) *)
 (*  | CKappa B => BoundFm_isFree bovar x B *)
   | CKappa B => Bound_isFree TClass Fm_isFree bovar x aqtcnt B
+(*CLam
   | CLam t   => Bound_isFree TClass Class_isFree bovar x aqtcnt t  (* avoid *)
+*)
 (*
   | CNone => false
   | CAny  => false
@@ -2959,7 +2987,9 @@ in
     CVar v   => (ClassVariable_simsubst (ss:ss_state) v)
   | Cc       => SOME Cc
   | CKappa B => Option.map CKappa ((Bound_simsubst TClass Fm_simsubst) (ss:ss_state) B)
+(*CLam
   | CLam   b => Option.map CLam   ((Bound_simsubst TClass Class_simsubst) (ss:ss_state) b) (* b - bound class*)
+*)
   (**
  CKappa (vv,ff) =>
         (* (Class vv (valOf (Fm_simsubst (ss:ss_state) ff))) *)
