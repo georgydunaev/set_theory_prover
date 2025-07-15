@@ -155,11 +155,45 @@ in the rest of the cases it is known what type is expected.
 datatype 'a Bound =
     CBind of Variable * 'a
 ;
+(*
+(*
+Universe of all sets, maximally "inductively" defined.
+(so here will be no need for a quotient type)
+*)
+datatype Set =
+    SEmptySet
+  | SNat
+  | STarski of Set (*intersection of all universes that the argument is in. *)
+
+(*hmmm... not possible?..*)
+
+*)
+
+(** 
+Principle:
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
++Metatheory of the class theory should not say anything about itself.+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+(otherwise the complexity of the system grows infinitely during the implentation)
+**)
 
 (** Type of class terms: **)
 datatype ClassTerm =
+  (** An arbitrary class constant(for demo): **)
+    Cc
+  (**===========TEMPORARY:=============**)(*it can be deleted later*)
+  (** Class constructors, which are useful for formulating axioms, just built-in: **)
+  | CEmptySet
+  (** The class of all sets: **)
+  | CSets
+  (** Powerclass: **)
+  | CPower of (ClassTerm)
+  (** Image of a functional class: **) (* It is of the first-order. *)
+  | CImage of (ClassTerm * ClassTerm)  (* It can be defined. *)
+  (* etc *)
+  (**===========NECESSARY:=============**)
   (** Class variable: **)
-    CVar   of Variable 
+  | CVar   of Variable
   (** Class comprehension: **)
   | CKappa of Fm Bound
   (* in this case, it is automatically assumed that type of the binding variable is TClass *)
@@ -169,19 +203,9 @@ datatype ClassTerm =
   | CEps   of Fm Bound
   (** Definite description: **)
   | CIota  of Fm Bound
-  (** Class constructors, which are useful for formulating axioms, built-in: **)
-  | CEmptySet
-  (** Powerclass: **)
-  | CPower of (ClassTerm)
-  (** Image of a functional class: **) (* It is of the first-order. *)
-  | CImage of (ClassTerm * ClassTerm)  (* It can be defined. *)
-  (* etc *)
-  (** The class of all sets: **)
-  | CSets
-
-(* META
-
-  (** Quotation and antiquotation for class: **)
+  (**==============META:================**)
+(*META-*)
+  (** Quotation and antiquotation for classes: **)
   | CShift of ClassTerm Shift
 (*
   (** New alternative quotation: (two constructors) **)
@@ -267,9 +291,7 @@ because Value has a constructor of form (VDec t), which makes
 it impossible to know the value, e.g. in case if the class t is just a class--variable.
 ** )
 *)
-META *)
-  (** An arbitrary class constant(for demo): **)
-  | Cc
+(*-META*)
 and
   (** Type of contexts: **)
   Ctx =
@@ -279,10 +301,6 @@ and
   (** Type of statements: **)
   Stmt =
     AStmt  of Theory * Ctx * Fm
-and
-  (** Type of substitutions: **)
-  Restr =
-    CSubst of Variable * Value
 and
  (** Type of theories: ("au" is a postfix for a theory names) **)
   Theory = 
@@ -295,8 +313,8 @@ and
   (** Definition: a formula is a term of a proposition. **)
   (** Type of formulas: **)
   Fm = 
-    FVar   of Variable
-  | FBot
+  (**===========NECESSARY:=============**)
+    FBot
   | FTop
   | FNeg   of Fm
   | FImpl  of Fm * Fm
@@ -307,22 +325,23 @@ and
   | FExis  of Type * (Fm Bound)
 (** For quantifiers, "a type of variable" must be stated explicitly for variable binding. **)
 (*| FTruth   of (ClassTerm * ClassTerm * ClassTerm) *)  (**L(* a boring first-order version of $\vdash$ *)L**) 
-  | FTruth of Stmt  (** Other names: "Der", "True", etc **)
-  (** Equality **)
+  | FIn    of ClassTerm * ClassTerm
+  (**===========TEMPORARY:=============**)
   | FEq    of ClassTerm * ClassTerm
+  | FSet   of ClassTerm
+  | FFunc  of ClassTerm
+  | FSub   of ClassTerm * ClassTerm
+  | FCF    of string   (* closed formulas *)
+  (**==============META:================**)
+  | FVar   of Variable (*META*)
+  | FTruth of Stmt  (** Other names: "Der", "True", etc **)
 (**L\ \\
 Set/Class--theoretic part of the definition:\\
 Some necessary propositional symbols of class theory, which are built--in for the time being. 
 L**)
-  | FIn    of ClassTerm * ClassTerm
-  | FSet   of ClassTerm
-  | FFunc  of ClassTerm
-  | FSub   of ClassTerm * ClassTerm
-  (** Temporary, for debug: closed formulas **)
-  | FCF    of string
   (** Closure operator (it just bounds all variables as universal quantifier)**)
   | FClosure of Fm (* no need?, since "$\Wau \vdash \phi$" works, so todo: remove*)
-(*META
+(*META-*)
   | FVal  of Value (** this is here because VDec is one of constructors of Value **)
 (**L\ \\
   If one gets rid of Val, then it will be necessary to add DecFm here, DecClass in Class, etc.
@@ -343,12 +362,17 @@ L**)
 L**)
   (** Quotation and antiquotation for formulas: **)  
   | FShift of Fm Shift (** this is for expressive meta **)
-;
-META*)
+(*-META*)
 (**      Theory  **)
 (***** =================================BORDER================================= *****)
 (**  Metatheory  **)
-datatype SmallType =
+and
+  (** Type of substitutions: (it is not part of the language) **)
+  Restr =
+    CSubst of Variable * Value
+and
+  (** Type of small types: **)
+  SmallType =
   (* STVar of Variable ( ** Variables for small types. ** ) *)
   (** Q: Must they be (lazy-)typed?                                   A: Not here.   **)
   (** Q: "Cumulative hierarchy" OR "Universes don't share variables"? A: The second. **)
@@ -421,9 +445,10 @@ and SmallValue =
   | SVDec       of ClassTerm * SmallType
 and Value =
   (**** Arbitrary, potentially large objects: ****)
-    VClass     of ClassTerm
-  | VSmall     of SmallValue
-  | VDec of ClassTerm * Type (** this is here because the implementing of decoding is too hard **)
+    VClass      of ClassTerm
+  | VSmall      of SmallValue
+  | VDec        of ClassTerm * Type
+  (** VDec is here because implementing a decoder for an arbitrary class is too hard **)
 (**
 partial [almost-]impossible-to-implement function as a constructor 
 it considers a class as code of a value, and decode it as an actual value (non-specified one).
@@ -570,7 +595,7 @@ val VSmallType = VSmall o SVSmallType   ;
 type TVar  = (Variable * Type)     ;
 type BOUND = (Variable * Type) list;
 
-(*META
+(*META-*)
 
 val     QuoteClass : ClassTerm -> ClassTerm = (fn t => (CShift (Quote     t)));
 val AntiquoteClass : ClassTerm -> ClassTerm = (fn t => (CShift (Antiquote t)));
@@ -578,7 +603,7 @@ val AntiquoteClass : ClassTerm -> ClassTerm = (fn t => (CShift (Antiquote t)));
 val     QuoteFm : Fm -> Fm = (fn f => (FShift   (    Quote f)));
 val AntiquoteFm : Fm -> Fm = (fn f => (FShift   (Antiquote f)));
 
-*)
+(*-META*)
 
 (*** Structure Thm ***)
 signature ThmWithoutPrf =
@@ -653,7 +678,7 @@ type Tactic       = Goal -> Goal list * Validation;
 (** ==== Variables ===== **)
 fun zero_name  (v:string) : Variable = (namelvl (v, Nat.zero, SOME Nat.zero));
 
-(*META
+(*META-*)
 
 (** Encoding **)
 val EncFm    :    Fm -> ClassTerm = CEnc o VFm   ;
@@ -688,7 +713,7 @@ val UCornerClass = AntiquoteClass o EncClass;
 val UCornerCtx   = AntiquoteClass o EncCtx  ;
 (*...*)
 
-META*)
+(*-META*)
 
 structure GlobalNames =
 struct
@@ -1785,7 +1810,7 @@ and display_bvar (st:pp_state) (v:Variable) (ty:Type) : string = (
 and Class_upp (st:pp_state) (x:ClassTerm) : string =
   case x of
     CVar v => SetVarOc_toString (st:pp_state) v
-  | Cc   => ("c") (* letter of default color(white) means constant *)
+  | Cc     => ("c") (* letter of default color(white) means constant *)
 (*
   | CEps (v,f) => paren(sEps^(Class_upp (CVO (v,CBound)))^":"^(Fm_upp f))
   | CNone => "None"
@@ -2094,12 +2119,12 @@ and Class_compaq (t:ClassTerm) : ClassTerm =
   | CLam t   => CLam (Bound_compaq Class_compaq t)  (* avoid *)
     
   | CEmptySet => CEmptySet
-  | CPower t => CPower (Class_compaq t)
+  | CPower t  => CPower (Class_compaq t)
   | CImage (t1,t2) => (CImage ((Class_compaq t1),(Class_compaq t1)))
-  | CSets => CSets
-  | CEnc va => CEnc (Val_compaq va)
-  | CEmb ty => CEmb (Type_compaq ty)
-  | CVal va  => CVal (Val_compaq va)   
+  | CSets     => CSets
+  | CEnc va   => CEnc (Val_compaq va)
+  | CEmb ty   => CEmb (Type_compaq ty)
+  | CVal va   => CVal (Val_compaq va)   
   | CShift ts => Shift_compaq ts Class_compaq
 and Fm_compaq (A:Fm): Fm =
   case A of
@@ -2249,16 +2274,16 @@ and Class_meta (t:ClassTerm) : ClassTerm =
   | Cc => Cc
 (*??  | CEps (v, f) => if Variable_eq x v then false else (Fm_meta bovar x f) *)
 (* TODO: iota *) 
-  | CKappa B => CKappa (Bound_meta Fm_meta B)
-  | CLam t   => CLam (Bound_meta Class_meta t)  (* avoid *)
+  | CKappa B  => CKappa (Bound_meta Fm_meta B)
+  | CLam t    => CLam (Bound_meta Class_meta t)  (* avoid *)
     
   | CEmptySet => CEmptySet
-  | CPower t => CPower (Class_meta t)
+  | CPower t  => CPower (Class_meta t)
   | CImage (t1,t2) => (CImage ((Class_meta t1),(Class_meta t1)))
-  | CSets => CSets
-  | CEnc va => CEnc (Val_meta va)
-  | CEmb ty => CEmb (Type_meta ty)
-  | CVal va  => CVal (Val_meta va)
+  | CSets     => CSets
+  | CEnc va   => CEnc (Val_meta va)
+  | CEmb ty   => CEmb (Type_meta ty)
+  | CVal va   => CVal (Val_meta va)
   | CShift ts => CShift (Shift_meta Class_meta ts)
 and Fm_meta (A:Fm): Fm =
   case A of
@@ -2429,9 +2454,9 @@ and Class_isFree (bovar : BOUND)  (x:Variable * Type) (aqtcnt:nat) (t:ClassTerm)
   *)
     
   | CEmptySet => false
-  | CPower t => Class_isFree bovar x (aqtcnt:nat) t
+  | CPower t  => Class_isFree bovar x (aqtcnt:nat) t
   | CImage (t1,t2) => ((Class_isFree bovar x (aqtcnt:nat) t1) orelse (Class_isFree bovar x (aqtcnt:nat) t1))
-  | CSets => false
+  | CSets     => false
   (** DELETE: (val CMetaClass = CEnc o VClass;) 
   ANTIQUOTATION: Meta 
   | CMetaClass t => (
@@ -2931,7 +2956,7 @@ let
   val aqtcnt = (#aqtcnt ss)  
 in 
   case u of
-    CVar v     => (ClassVariable_simsubst (ss:ss_state) v)
+    CVar v   => (ClassVariable_simsubst (ss:ss_state) v)
   | Cc       => SOME Cc
   | CKappa B => Option.map CKappa ((Bound_simsubst TClass Fm_simsubst) (ss:ss_state) B)
   | CLam   b => Option.map CLam   ((Bound_simsubst TClass Class_simsubst) (ss:ss_state) b) (* b - bound class*)
