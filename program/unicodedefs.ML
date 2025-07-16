@@ -37,14 +37,11 @@ val sRQuote' = "\194\187" (*https://symbl.cc/en/00BB/*) (* » *)
    ### Valid formula: "Valid" = "true for every assigment".
    ### Soundness property: If 𝛗 is a valid formula, then ⟦𝛗⟧ is an inhabited proposition.
    (E.g. in CIC, it is a term and a type simultaneously, but to avoid confuseion:
-   NO! ⟦𝛗⟧ is a term ("of type Prop").
-   NO! type(⟦𝛗⟧) is a type.
-   Better the opposite:
    term(⟦𝛗⟧) = ‹⟦𝛗⟧› = 𝛗   is a term ("of type Fm").
-    ⟦𝛗⟧ is a type ("of universe Prop").
+    ⟦𝛗⟧ is a type ("of sort Prop").
    Is Prop a type? Better if "no". A universe? Certainly "no". 
    Is Class a type? Better if "no". A universe? Also "no", but it has some properties of a universe. (Which exactly?)
-   Both "Prop" and "Class" (and "Set" and "SmallTypes"(or is these the same?)) are kinds of types.
+   Both "Prop" and "Class" (and "Set" and "SmallTypes"(or is these the same?)) are sorts of types.
    A subkinds of a kind "Type".(Large one)
    So ⟦-⟧ is not "a function from Fm to Prop", but rather a "constructor of a kind Prop".
    
@@ -60,6 +57,12 @@ val sRAntiquote = "\226\159\167"  (*https://symbl.cc/en/27E6/  *) (* ⟧ *)
 
 (* Originally: Single quote for meta, antiquoting, just like tags in HTML.
    NOW THE OPPOSITE: THE QUOTE SYMBOL IS FOR QUOTING
+*)
+(*
+   NO! ⟦𝛗⟧ is a term ("of type Prop").
+   NO! type(⟦𝛗⟧) is a type.
+   Better the opposite:
+
 *)
 val sLQuote = "\226\128\185" (*https://symbl.cc/en/2039/*) (*‹*)
 val sRQuote = "\226\128\186" (*https://symbl.cc/en/203A/*) (*›*)
