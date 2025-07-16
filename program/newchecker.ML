@@ -41,7 +41,7 @@ listings. Comments with "*" are ignored. Important to start and end comment on a
 **)
 
 (*How to avoid Enc (x:Theory) =?= Enc (x:Ctx) ?! *)
-(*it IS Fm, which is related via relation ":" with Type.*)
+(*it IS Fm, which is related via relation ":" with Sort.*)
 (** DEL
   | QuoteFm     of Fm Quote
   | AntiquoteFm of Fm
@@ -92,7 +92,7 @@ type nat = Nat.t;
 
 
 
-(** Type of metalevel shifts: **)
+(** an obsolete sml-type of metalevel shifts: **)
 datatype 'a Shift  =
     Quote     of 'a    (** Object-level shift / descent **)
   | Antiquote of 'a    (**   Meta-level shift /  ascent **)
@@ -137,7 +137,7 @@ but better do it during the comparison.
 (*
 (** Defined to explain *)
 datatype TypedVariable =
-  Judgement of Variable * Type
+  Judgement of Variable * Sort
 ;
 *)
 (*
@@ -160,7 +160,7 @@ The color is used to display variable's type and whether it is bounded.
 
 
 
-(** Type of typed bindings: **)
+(** sml-type of typed bindings: **)
 (*
 datatype ('ty,'e) Bound =
     CBind of Variable * 'ty * 'e
@@ -170,9 +170,14 @@ The only use case are quantifiers,
 in the rest of the cases it is known what type is expected.
 *)
 
-(** Type of bindings: **)
+(** SML-type of bindings: **)
 datatype 'a Bound =
     CBind of Variable * 'a
+ (*NO! | CAntiquote of ('a Bound) Term
+ datatype 'a BoundTerm =
+    CBind of (Variable Term) * 'a
+ (* Uncertainity HERE!*)
+ *)
 ;
 (*
 (*
@@ -196,7 +201,7 @@ Principle:
 (otherwise the complexity of the system grows infinitely during the implentation)
 **)
 
-(** Type of class terms: **)
+(** SML-type of class terms: **)
 datatype ClassTerm = (* needed for representing classes *)
   (** An arbitrary class constant(for demo): **)
     Cc
@@ -215,7 +220,7 @@ datatype ClassTerm = (* needed for representing classes *)
   | CVar   of Variable
   (** Class comprehension: **)
   | CKappa of Fm Bound
-  (* in this case, it is automatically assumed that type of the binding variable is TClass *)
+  (* in this case, it is automatically assumed that type of the binding variable is OClass *)
 (*CLam
   (** Lambda-abstraction: **)
   | CLam   of ClassTerm Bound (* avoid using it, maybe delete it*)
@@ -280,7 +285,7 @@ datatype ClassTerm = (* needed for representing classes *)
    For every (fixed) interpretation of variables, all encodings of terms 
    are memebers of the embedding class of the corresponding type.
   **)
-  | CEmb of Type (* the output here is a small set of syntactic things/expressions/terms *)
+  | CEmb of (*WRONG!*)Sort(*SmallType*) (* the output here is a small set of syntactic things/expressions/terms *)
   (********** Embedding of the semantic entities: **********)
   (**
      "CVal"
@@ -344,8 +349,8 @@ and
   | FIff   of Fm * Fm
   | FAnd   of Fm * Fm
   | FOr    of Fm * Fm
-  | FFora  of Type * (Fm Bound)
-  | FExis  of Type * (Fm Bound)
+  | FFora  of Sort * (Fm Bound)
+  | FExis  of Sort * (Fm Bound)
 (** For quantifiers, "a type of variable" must be stated explicitly for variable binding. **)
 (*| FTruth   of (ClassTerm * ClassTerm * ClassTerm) *)  (**L(* a boring first-order version of $\vdash$ *)L**) 
   | FIn    of ClassTerm * ClassTerm
@@ -395,8 +400,8 @@ and
   Restr =
     CSubst of Variable * Value
 and
-  (** Type of small types: **)
-  SmallType =
+  (** Type of small types (of the kind named "Set"): **)
+  SmallType = 
   (* STVar of Variable ( ** Variables for small types. ** ) *)
   (** Q: Must they be (lazy-)typed?                                   A: Not here.   **)
   (** Q: "Cumulative hierarchy" OR "Universes don't share variables"? A: The second. **)
@@ -408,7 +413,7 @@ and
   | STRestr
   | STStmt
   (* etc... *)
-  | STVari of (*Small?*)Type (* automatically labeled variables for each type. No implicit subtyping! *) (* [it will soon be obsolete!] *)
+  | STVari of (*Small?*)Sort (* automatically labeled variables for each type. No implicit subtyping! *) (* [it will soon be obsolete!] *)
   (**** Some basic programming-related types: ****)
   | STVoid (** It is implemented via structures. **)
   | STUnit
@@ -419,7 +424,7 @@ and
   (**** Universes: (Assuming Tarski's axiom.) ****)
   | STUn of nat (** A simple variant of implementation. ToDo: index type for universes. **)
   (** NEW: A type for a set of terms of a type. **)
-  | STTerms of Type Term
+  | STTerms of Sort Term
   | STTypeTerm
   (*
     A quote of a proposition is a formula. 
@@ -427,10 +432,21 @@ and
     TODO: There is a need for notation agreement in order to distinguish SML-types and MK-types.
     TODO: be more careful with use of quotations in comments, they mean something...
   *)
-and Type =
-    TClass (* a model of this type is a conglomerate of all classes *)
-  | TProp  
-  | TSmall of SmallType
+
+(** SML-type of sorts: **)
+and Sort = 
+    OProp
+  | OSet
+  | OClass
+  | OType
+  (*no need for it!or?:*)
+  | OSmall of SmallType  (* a kind of a constructor OSmall is (SmallType -> Sort) *)
+(*
+and Type = (*it's not a type, it's a sort! *)
+    TProp
+  | OClass (* a model of this type is a conglomerate of all classes *)   
+  | OSmall of SmallType  (* a kind of a constructor OSmall is (SmallType -> Type) *)
+*)
   (* not sure if it is "small" or not *)
 (* NEW:
 It is not possible to store a class, only a class term.
@@ -440,11 +456,11 @@ Values and their types:
 
 (* values with a quotation-induced shift of type: *)
 typeof (VProp      (f:Fm)       ) = TProp
-typeof (VClass     (c:ClassTerm)) = TClass
+typeof (VClass     (c:ClassTerm)) = OClass
 
 (* values without a quotation-induced shift of type: *)
 typeof (VFm        (f:Fm)       ) = TFm
-typeof (VClassTerm (c:ClassTerm)) = TClassTerm
+typeof (VClassTerm (c:ClassTerm)) = OClassTerm
 
 Idea: "Syntactic objects coincide (or almost coincide in case of bindings) with their terms."
 (if De Bruijn's index is used, then it seems to coincide, but the display of formmulas is more old-fashioned, with named variables. But it still needs to be of different type i suppose, otherewise confusion on the lower level(on a quote-level).)
@@ -472,7 +488,7 @@ and Value =
   (**** Arbitrary, potentially large objects: ****)
     VClass      of ClassTerm
   | VSmall      of SmallValue
-  | VDec        of ClassTerm * Type
+  | VDec        of ClassTerm * Sort
   (** VDec is here because implementing a decoder for an arbitrary class is too hard **)
 (**
 partial [almost-]impossible-to-implement function as a constructor 
@@ -507,8 +523,8 @@ and
   Todo: just write all axioms from the PDF here.
   *)
   | PS1_prf of Theory * Ctx * Fm * Value * Variable
- (* during the checking it must confirm, that a value has a type(i.e. Type),
- which is the same as a variable type(i.e. Type) *)
+ (* during the checking it must confirm, that a value has a type(i.e. Sort),
+ which is the same as a variable type(i.e. Sort) *)
   | PCredo_prf  of Prf
   | POmnis_prf  of Prf
   | PHenkin_prf of Prf (* (Variable) * Fm *)
@@ -550,8 +566,8 @@ L**)
 
   |     PForaL_prf of  Fm * Value    * Variable * Prf
   |     PExisR_prf of  Fm * Value    * Variable * Prf
-  |     PForaR_prf of  Fm * Variable * Variable * Type * Prf
-  |     PExisL_prf of  Fm * Variable * Variable * Type * Prf
+  |     PForaR_prf of  Fm * Variable * Variable * Sort * Prf
+  |     PExisL_prf of  Fm * Variable * Variable * Sort * Prf
   (*
   |     PSaved_prf of string
   |     PSaved_prf of Prf ref
@@ -580,15 +596,15 @@ L**)
 ;
 
 
-(* val TClass    = TLarge LClass; *)
+(* val OClass    = TLarge LClass; *)
 
-(*val TVariable = TSmall STTypedVariable;*)
-val TFm       = TSmall STFm      ;
-val TCtx      = TSmall STCtx     ;
-val TTheory   = TSmall STTheory  ;
-val TPrf      = TSmall STPrf     ;
-val TRestr    = TSmall STRestr   ;
-val TStmt     = TSmall STStmt    ;
+(*val TVariable = OSmall STTypedVariable;*)
+val TFm       = OSmall STFm      ;
+val TCtx      = OSmall STCtx     ;
+val TTheory   = OSmall STTheory  ;
+val TPrf      = OSmall STPrf     ;
+val TRestr    = OSmall STRestr   ;
+val TStmt     = OSmall STStmt    ;
 
 (*val VVariable = VSmall o SVTypedVariable;*)
 val VFm       = VSmall o SVFm      ;
@@ -617,8 +633,8 @@ val VSmallType = VSmall o SVSmallType   ;
 *)
 
 
-type TVar  = (Variable * Type)     ;
-type BOUND = (Variable * Type) list;
+type TVar  = (Variable * Sort)     ;
+type BOUND = (Variable * Sort) list;
 
 (*META-*)
 
@@ -659,8 +675,8 @@ sig
   val NegR : Thm -> Thm
   val ForaL : Fm -> Value -> Variable -> Thm -> Thm
   val ExisR : Fm -> Value -> Variable -> Thm -> Thm
-  val ForaR : Fm -> Variable -> Variable -> Type -> Thm -> Thm
-  val ExisL : Fm -> Variable -> Variable -> Type -> Thm -> Thm
+  val ForaR : Fm -> Variable -> Variable -> Sort -> Thm -> Thm
+  val ExisL : Fm -> Variable -> Variable -> Sort -> Thm -> Thm
   val SubDef : Variable -> Variable -> Variable -> Thm
   val SetDef : Variable -> Variable -> Thm
 
@@ -713,7 +729,7 @@ val EncCtx   :   Ctx -> ClassTerm = CEnc o VCtx  ;
 
 (** Decoding **)
 val DecFm    : ClassTerm -> Fm    = (fn x => FVal (VDec (x,TFm   )));
-val DecClass : ClassTerm -> ClassTerm = (fn x => CVal (VDec (x,TClass)));(*
+val DecClass : ClassTerm -> ClassTerm = (fn x => CVal (VDec (x,OClass)));(*
 fun DecCtx   : ClassTerm -> Ctx   = (fn x => CVal2Ctx   (VDec (x,TCtx  )));
 ...*)
 
@@ -841,7 +857,7 @@ val psib : ClassTerm = (EncFm (QuoteFm (FVar vpsi)))
 *)
 
 (*
-fun class_name (v:string) : TVar     = ((zero_name v),TClass);
+fun class_name (v:string) : TVar     = ((zero_name v),OClass);
 fun fm_name    (v:string) : TVar     = ((zero_name v),TFm); (* both funs are unnecessary *)
 *)
 
@@ -1269,7 +1285,7 @@ fun Variable_toString (cur:Nat.t) (v:Variable) : string =
 (*  | IVar v        => ("var("^(Variable_toString v)^")") *)
 (*  | meta w => Variable_toString s *)
 (*  
-fun class_name (s:string) : Variable = name(s, TClass);
+fun class_name (s:string) : Variable = name(s, OClass);
 fun fm_name (s:string) : (Typ,Mono.Fm) Variable = name(s, TFm);
 *)
 
@@ -1422,7 +1438,7 @@ fun curry f x y = f (x, y);
 
 fun Variable_eq x y = (x=y);
 
-fun List_in (x:Variable * Type) (l : BOUND) : bool =
+fun List_in (x:Variable * Sort) (l : BOUND) : bool =
   case x of (v,ty) =>
   case l of
     [] => false
@@ -1444,10 +1460,10 @@ fun SmallType_color_freevar (smty:SmallType) =
   | _       => FREE_OBJ_VAR_COLOR
 ;
 
-fun Type_color_freevar (ty:Type) =
+fun Sort_color_freevar (ty:Sort) =
   case ty of
-    TSmall   smty => SmallType_color_freevar smty
-  | TClass        => FREE_OBJ_VAR_COLOR
+    OSmall   smty => SmallType_color_freevar smty
+  | OClass        => FREE_OBJ_VAR_COLOR
 (*| TLarge lrty => FREE_OBJ_VAR_COLOR*)
 ;
 
@@ -1462,9 +1478,9 @@ fun SmallType_color_boundvar (smty:SmallType) =
   | _       => BOUND_OBJ_VAR_COLOR
 ;
 
-fun Type_color_boundvar (ty:Type) =
+fun Sort_color_boundvar (ty:Sort) =
   case ty of
-    TSmall smty     => SmallType_color_boundvar smty
+    OSmall smty     => SmallType_color_boundvar smty
   | (*TLarge ty*) _ => BOUND_OBJ_VAR_COLOR
 ;
 
@@ -1506,8 +1522,8 @@ fun addbind ar(*(v,ty)*) st = (#set boundLens) ((ar::(#bound st))) st;
 
 
 
-fun VarOc_toString (ty:Type) (st:pp_state) (w: Variable) =
-(*  fn (w:Variable * Type) =>
+fun VarOc_toString (ty:Sort) (st:pp_state) (w: Variable) =
+(*  fn (w:Variable * Sort) =>
   case w of (v,ty) =>*)
   case w of (namelvl (na,lvl,h)) =>
   (
@@ -1516,14 +1532,14 @@ fun VarOc_toString (ty:Type) (st:pp_state) (w: Variable) =
     (if (Nat.toInt lvl) - (#cnt st) < 0 then
       (ref BWhite)
      else  
-      (if List_in (w,ty) (#bound st) then Type_color_boundvar ty else Type_color_freevar ty)
+      (if List_in (w,ty) (#bound st) then Sort_color_boundvar ty else Sort_color_freevar ty)
     )
     (*(case oc of CFree => FREE_OBJ_VAR_COLOR | CBound => BOUND_OBJ_VAR_COLOR) *)
     (*^(case oc of CFree => "" | CBound => "$")*)
   )
 ;
 
-val SetVarOc_toString = VarOc_toString TClass;
+val SetVarOc_toString = VarOc_toString OClass;
 val  FmVarOc_toString = VarOc_toString TFm   ;
 
 (*
@@ -1572,7 +1588,7 @@ fun SmallType_pp (st:pp_state) (smty:SmallType) : string =
 (* ------- *)
 (*
   | TValue => "Value"
-  | TType => "Type"
+  | OType => "Sort"
 *)
 (* del, use variable instead
   | CMetaType t => !Class_upp_ref bound t
@@ -1580,17 +1596,17 @@ fun SmallType_pp (st:pp_state) (smty:SmallType) : string =
 (* todo | CVal2Type => *)
 
 (* TODO: check that everything is okay with encoding-decoding of large types *)
-fun Type_pp (st:pp_state) (ty:Type) : string =
+fun Sort_pp (st:pp_state) (ty:Sort) : string =
   case ty of
-    TSmall smty      => (SmallType_pp (st:pp_state) smty)
+    OSmall smty      => (SmallType_pp (st:pp_state) smty)
   | (*TLarge lrty*)_ => ("Class"                    ) (*todo if necessary*)
 ;
 
 
 (*(s:upp_state)*)
-fun Type_upp (st:pp_state) (ty:Type) : string =
+fun Sort_upp (st:pp_state) (ty:Sort) : string =
   case ty of
-    TSmall smty    => String_toColoredString (SmallType_pp (st:pp_state) smty) SMALL_TYPE_COLOR
+    OSmall smty    => String_toColoredString (SmallType_pp (st:pp_state) smty) SMALL_TYPE_COLOR
   | (*TLarge _*) _ => String_toColoredString ("Class"                    )       TYPE_COLOR
 ;
 fun smalltypeof (sva:SmallValue) : SmallType =
@@ -1604,12 +1620,12 @@ fun smalltypeof (sva:SmallValue) : SmallType =
   | SVStmt     s => STStmt
 ;
 
-fun typeof (va:Value) : Type =
+fun typeof (va:Value) : Sort =
   case va of
   (* Large types: *)
-    VClass    t => TClass
+    VClass    t => OClass
   (* Small types: *)
-  | VSmall    s => TSmall (smalltypeof s)
+  | VSmall    s => OSmall (smalltypeof s)
   (*| VVariable v => TVariable*)
   | VDec (t,ty) => ty; (* is colored as an expected type *)
 ;  
@@ -1623,7 +1639,7 @@ flag_print_code_decode := true;
 
 (*fun value_to_string (v:Value) Later!*)
 fun make_err (st:pp_state)(*(cur:Nat.t) bound*) sy v =
-  ("The argument has type " ^ (Type_upp (st:pp_state) (typeof v)) ^ ", while it is expected to be " ^ sy)
+  ("The argument has type " ^ (Sort_upp (st:pp_state) (typeof v)) ^ ", while it is expected to be " ^ sy)
 ;
 
 (* USE METAPROGRAMMING HERE! *)
@@ -1651,7 +1667,7 @@ in
 end);
 
 
-val smalltypes = ["Fm",(*"Class",*)"Ctx","Theory","Prf","Restr","Stmt"(*,"Value","Type"*)]; 
+val smalltypes = ["Fm",(*"Class",*)"Ctx","Theory","Prf","Restr","Stmt"(*,"Value","Sort"*)]; 
 
 
 val outstreamfilename = "generated_getters.ML";
@@ -1705,9 +1721,9 @@ fun get_Theory bound (v:Value) : Theory =
   | _ => raise(excErr (make_err bound "Theory" v) )
 ;
 (* ------- *)
-fun get_Type bound (v:Value) : Type =
+fun get_Sort bound (v:Value) : Sort =
   case v of
-    VType f => f
+    VSort f => f
   | _ => raise(excErr (make_err bound "Typ" v) )
 ;
 *)
@@ -1751,14 +1767,14 @@ fun StmtToFTruth (AStmt (th', g', f')) : Fm =
 (**
 
 (phi : Fm)
-((Encode (VFm $\phi$)) $\in$ (Encode (VType $\phi$)) )
+((Encode (VFm $\phi$)) $\in$ (Encode (VSort $\phi$)) )
 **)
 
 (* For encoding functions *)
 fun makestr (st:pp_state) (*(cur:Nat.t) (bound:BOUND)*) (v:Value) : string =
   let 
     val ty = (typeof v) (*get_Theory*)
-    val sty = Type_upp (st:pp_state) (*(cur:Nat.t) bound 0*) ty
+    val sty = Sort_upp (st:pp_state) (*(cur:Nat.t) bound 0*) ty
   in
     (sty ^ "To" ^ sty ^ "Code")
   end
@@ -1779,7 +1795,7 @@ fun optend (s:string) : string =
 *)
 (*
 val specify_class : (Typ, Mono.Unspecified) Variable -> (Typ, Mono.Class) Variable 
- = Mono.specify_hlp TClass;
+ = Mono.specify_hlp OClass;
 *)
 fun SmallVal_upp (st:pp_state) (sva:SmallValue) : string = (
   (optbegin (makestr (st:pp_state) (*(cur:Nat.t) bound*) (VSmall sva))) ^ 
@@ -1802,7 +1818,7 @@ and Val_upp (st:pp_state) (va:Value) : string = (
   case va of
     VSmall  sva => (SmallVal_upp (st:pp_state) sva)
   | VClass c    => (Class_upp (st:pp_state) c )
-  | VDec (t,ty) => ((String_toColoredString ("Dec"^(Type_pp (st:pp_state) ty)) (ref ICyan))^"("^(Class_upp (st:pp_state) t)^")"
+  | VDec (t,ty) => ((String_toColoredString ("Dec"^(Sort_pp (st:pp_state) ty)) (ref ICyan))^"("^(Class_upp (st:pp_state) t)^")"
   )) 
   ^ (optend "")
 )
@@ -1823,12 +1839,12 @@ fun decode (c : 'a Code) : 'a =
 ;
 *)
 
-and display_bvar (st:pp_state) (v:Variable) (ty:Type) : string = (
+and display_bvar (st:pp_state) (v:Variable) (ty:Sort) : string = (
 (
 "("^
   VarOc_toString ty (addbind (v,ty) st)(*((#cur st):Nat.t) [(v,ty)] ((#cnt st):int)*) v  (*???*)
 ) ^ ":" ^ (
-  (Type_upp (st:pp_state)(*(cur:Nat.t) [] (cnt:int)*) ty)
+  (Sort_upp (st:pp_state)(*(cur:Nat.t) [] (cnt:int)*) ty)
 )
 ^")"
 )
@@ -1842,10 +1858,10 @@ and Class_upp (st:pp_state) (x:ClassTerm) : string =
   | CAny  => "Any"
 *)
   (* Control of the levels ? *)
-  (*| CKappa (CBind (v,f)) => "{"^(Class_upp [(v,TClass)] (CVar v))^"|"^(Fm_upp ((v,TClass)::bound) f)^"}"*)
+  (*| CKappa (CBind (v,f)) => "{"^(Class_upp [(v,OClass)] (CVar v))^"|"^(Fm_upp ((v,OClass)::bound) f)^"}"*)
   | CKappa (CBind (v,f)) =>
-  "{"^(display_bvar (st:pp_state) v TClass)^"|"
-     ^(Fm_upp (addbind (v,TClass) st)(*(cur:Nat.t) ((v,TClass)::bound) (cnt:int)*) f)^"}"
+  "{"^(display_bvar (st:pp_state) v OClass)^"|"
+     ^(Fm_upp (addbind (v,OClass) st)(*(cur:Nat.t) ((v,OClass)::bound) (cnt:int)*) f)^"}"
   | CEmptySet    => sEmptySet
   | CSets        => "Sets"
   | CPower t     => sPow^"("^(Class_upp (st:pp_state) t)^")"
@@ -1862,15 +1878,15 @@ and Class_upp (st:pp_state) (x:ClassTerm) : string =
   | CEncFau => "FauCode"
   | CEncTau => "TauCode"
 *)  
-  | CEnc va => (String_toColoredString ("Enc"^(Type_pp (st:pp_state) (typeof va))) (ref ICyan))
+  | CEnc va => (String_toColoredString ("Enc"^(Sort_pp (st:pp_state) (typeof va))) (ref ICyan))
   | CEmb ty => (String_toColoredString ("Emb") (ref Cyan)) ^ "(" ^
   (*String_toColoredString (
-    (Type_pp  (cur:Nat.t) bound ty)
+    (Sort_pp  (cur:Nat.t) bound ty)
     (ref Green)
   )*)
-  (Type_upp (st:pp_state) ty)
+  (Sort_upp (st:pp_state) ty)
   ^")"
-  (*^(Type_upp bound (typeof va))*)
+  (*^(Sort_upp bound (typeof va))*)
   (*^"("^(Val_upp bound (TValue ty))^")"*)
   | CVal va  => "CVal("^(Val_upp (st:pp_state) va)^")"
   | CShift ts => Shift_upp (Class_upp) (st:pp_state) ts 
@@ -2082,11 +2098,11 @@ fun Variable_compaq (x : Variable) : Variable =
   case x of
     (namelvl (na,lvl)) => namelvl (na,Nat.succ lvl);
 (*  | IVar v => (?)  *)
-(*fun meta ((q1,q2,q3) : Variable * Type * nat) = (q1,q2,Nat.succ q3);*)
+(*fun meta ((q1,q2,q3) : Variable * Sort * nat) = (q1,q2,Nat.succ q3);*)
 
-fun TVar_compaq ((q1,q2) : Variable * Type) : TVar = 
-  (Variable_compaq q1, Type_compaq q2)
-(** Sic! Types don't have variables yet. It is necessary to increase metalevel of a type too, and it makes sense. **)
+fun TVar_compaq ((q1,q2) : Variable * Sort) : TVar = 
+  (Variable_compaq q1, Sort_compaq q2)
+(** Sic! Sorts don't have variables yet. It is necessary to increase metalevel of a type too, and it makes sense. **)
 and
  Stmt_compaq (s:Stmt) : Stmt =
   case s of
@@ -2110,15 +2126,15 @@ and
 (* ------- *)
 (* it is commented to avoid paradoxes in the future:
   | VValue v  => VValue (Val_compaq v)
-  | VType ty => VType (Type_compaq ty)
+  | VSort ty => VSort (Sort_compaq ty)
 *)
 (* ======= *)
   (** ANTIQUOTATION: Meta **)
   | VDec (t,ty) => VDec ((Class_compaq t),ty) (*sic! double-check the type *)
-and Type_compaq (ty:Type) : Type =
+and Sort_compaq (ty:Sort) : Sort =
   case ty of
     TFm  => TFm
-  | TClass => TClass
+  | OClass => OClass
   | TCtx => TCtx
   | TTheory => TTheory
   | TPrf   => TPrf
@@ -2126,7 +2142,7 @@ and Type_compaq (ty:Type) : Type =
   | TStmt  => TStmt
 (* ------- *)
   | TValue => TValue
-  | TType => TTyp
+  | OType => TTyp
 and Theory_compaq (th:Theory) : Theory =
   case th of
     Tau => Tau
@@ -2148,7 +2164,7 @@ and Class_compaq (t:ClassTerm) : ClassTerm =
   | CImage (t1,t2) => (CImage ((Class_compaq t1),(Class_compaq t1)))
   | CSets     => CSets
   | CEnc va   => CEnc (Val_compaq va)
-  | CEmb ty   => CEmb (Type_compaq ty)
+  | CEmb ty   => CEmb (Sort_compaq ty)
   | CVal va   => CVal (Val_compaq va)   
   | CShift ts => Shift_compaq ts Class_compaq
 and Fm_compaq (A:Fm): Fm =
@@ -2225,11 +2241,11 @@ fun Variable_meta (x : Variable) : Variable =
     (namelvl (na,lvl,h)) => namelvl (na,Nat.succ lvl, h)
 (*  | IVar v => IVar (Variable_meta v)(* no good...*)*)
 ;
-(*fun meta ((q1,q2,q3) : Variable * Type * nat) = (q1,q2,Nat.succ q3);*)
+(*fun meta ((q1,q2,q3) : Variable * Sort * nat) = (q1,q2,Nat.succ q3);*)
 
-fun TVar_meta ((q1,q2) : Variable * Type) : TVar = 
-  (Variable_meta q1, Type_meta q2)
-(** Sic! Types don't have variables yet. It is necessary to increase metalevel of a type too, and it makes sense. **)
+fun TVar_meta ((q1,q2) : Variable * Sort) : TVar = 
+  (Variable_meta q1, Sort_meta q2)
+(** Sic! Sorts don't have variables yet. It is necessary to increase metalevel of a type too, and it makes sense. **)
 and
  Stmt_meta (s:Stmt) : Stmt =
   case s of
@@ -2254,7 +2270,7 @@ and
   case va of
   (*| VVariable v => VVariable (Variable_meta v ) *)
     VClass    t => VClass    (   Class_meta t )
-  | VDec (t,ty) => VDec ((Class_meta t),(Type_meta ty)) (*sic! double-check the type *)
+  | VDec (t,ty) => VDec ((Class_meta t),(Sort_meta ty)) (*sic! double-check the type *)
 and SmallType_meta (ty:SmallType) : SmallType =
   case ty of
     STFm  => STFm
@@ -2263,10 +2279,10 @@ and SmallType_meta (ty:SmallType) : SmallType =
   | STPrf   => STPrf
   | STRestr => STRestr
   | STStmt  => STStmt
-and Type_meta (ty:Type) : Type =
+and Sort_meta (ty:Sort) : Sort =
   case ty of
-    TClass    => TClass
-  | TSmall st => (TSmall (SmallType_meta st))
+    OClass    => OClass
+  | OSmall st => (OSmall (SmallType_meta st))
 and Theory_meta (th:Theory) : Theory =
   case th of
     Tau => Tau
@@ -2290,7 +2306,7 @@ and Class_meta (t:ClassTerm) : ClassTerm =
        else (* i.e. if iaqtcnt = iq3 then finally: *)
       (  
       case q2 of 
-        TClass (*TClass*) => (if (q3 = Nat.zero) then (Variable_eq q1 v) else false)
+        OClass (*OClass*) => (if (q3 = Nat.zero) then (Variable_eq q1 v) else false)
       | _ => false
       )
      end
@@ -2308,7 +2324,7 @@ and Class_meta (t:ClassTerm) : ClassTerm =
   | CImage (t1,t2) => (CImage ((Class_meta t1),(Class_meta t1)))
   | CSets     => CSets
   | CEnc va   => CEnc (Val_meta va)
-  | CEmb ty   => CEmb (Type_meta ty)
+  | CEmb ty   => CEmb (Sort_meta ty)
   | CVal va   => CVal (Val_meta va)
   | CShift ts => CShift (Shift_meta Class_meta ts)
 and Fm_meta (A:Fm): Fm =
@@ -2351,10 +2367,10 @@ and
 
 (* Double check: *)
 (* Polymorphic function: *)
-fun Bound_isFree (et:Type)(*expected type*)
-  (A_isFree : BOUND -> (Variable * Type) -> nat -> ''a -> bool)  
+fun Bound_isFree (et:Sort)(*expected type*)
+  (A_isFree : BOUND -> (Variable * Sort) -> nat -> ''a -> bool)  
   (bovar : BOUND) 
-  (x:Variable * Type)
+  (x:Variable * Sort)
   (aqtcnt:nat)
   (B:(''a Bound))
   : bool 
@@ -2372,9 +2388,9 @@ fun Bound_isFree (et:Type)(*expected type*)
 ;
 
 fun Shift_isFree
-  (A_isFree : BOUND -> (Variable * Type) -> nat -> ''a -> bool)  
+  (A_isFree : BOUND -> (Variable * Sort) -> nat -> ''a -> bool)  
   (bovar : BOUND) 
-  (x:Variable * Type)
+  (x:Variable * Sort)
   (aqtcnt:nat)
   (S:(''a Shift))
   : bool =
@@ -2384,9 +2400,9 @@ fun Shift_isFree
 ;
 
 
-(*(bovar : (Variable * Type) list)*)
+(*(bovar : (Variable * Sort) list)*)
 
-fun Stmt_isFree (bovar : BOUND) (x:Variable * Type) (aqtcnt:nat) (s:Stmt) : bool =
+fun Stmt_isFree (bovar : BOUND) (x:Variable * Sort) (aqtcnt:nat) (s:Stmt) : bool =
   case s of
     AStmt (th, c, f) =>
     (
@@ -2396,7 +2412,7 @@ fun Stmt_isFree (bovar : BOUND) (x:Variable * Type) (aqtcnt:nat) (s:Stmt) : bool
         orelse
       (Fm_isFree bovar x (aqtcnt:nat) f)
     )
-and SmallVal_isFree (bovar : BOUND) (x:Variable * Type) (aqtcnt:nat) (sva:SmallValue) : bool =
+and SmallVal_isFree (bovar : BOUND) (x:Variable * Sort) (aqtcnt:nat) (sva:SmallValue) : bool =
   case sva of
     SVFm f   => Fm_isFree bovar x (aqtcnt:nat) f
   | SVCtx c  => Ctx_isFree bovar x (aqtcnt:nat) c
@@ -2405,34 +2421,34 @@ and SmallVal_isFree (bovar : BOUND) (x:Variable * Type) (aqtcnt:nat) (sva:SmallV
   | SVRestr r => (Restr_isFree bovar x (aqtcnt:nat) r)
   | SVStmt  s => (Stmt_isFree bovar x (aqtcnt:nat) s)
   | SVDec (t,ty) => (Class_isFree bovar x ((Nat.succ aqtcnt):nat) t)
-  (** andalso (Type_isFree bovar x ((Nat.succ aqtcnt):nat) ty) **)
-and Val_isFree (bovar : BOUND) (x:Variable * Type) (aqtcnt:nat) (va:Value) : bool =
+  (** andalso (Sort_isFree bovar x ((Nat.succ aqtcnt):nat) ty) **)
+and Val_isFree (bovar : BOUND) (x:Variable * Sort) (aqtcnt:nat) (va:Value) : bool =
   case va of (* Value is a collection of all syntax and simultaneously a part of it. *)
     VClass t => Class_isFree bovar x (aqtcnt:nat) t
   | VDec (t,ty) => (Class_isFree bovar x ((Nat.succ aqtcnt):nat) t)
-  (** andalso (Type_isFree bovar x ((Nat.succ aqtcnt):nat) ty) **)
-and SmallType_isFree (bovar : BOUND)  (x:Variable * Type) (aqtcnt:nat) (ty:SmallType) : bool =
+  (** andalso (Sort_isFree bovar x ((Nat.succ aqtcnt):nat) ty) **)
+and SmallType_isFree (bovar : BOUND)  (x:Variable * Sort) (aqtcnt:nat) (ty:SmallType) : bool =
   case ty of
     STFm     => false
-  | STClass  => false
+  | STClassTerm  => false
   | STCtx    => false
   | STTheory => false
   | STPrf    => false
   | STRestr  => false
   | STStmt   => false
-and Type_isFree (bovar : BOUND)  (x:Variable * Type) (aqtcnt:nat) (ty:Type) : bool =
+and Sort_isFree (bovar : BOUND)  (x:Variable * Sort) (aqtcnt:nat) (ty:Sort) : bool =
   case ty of
-    TClass  => false
-  | TSmall sty => SmallType_isFree bovar x aqtcnt sty
+    OClass  => false
+  | OSmall sty => SmallType_isFree bovar x aqtcnt sty
 (* ------- *)
   | TValue => false
-  | TType  => false
-and Theory_isFree (bovar : BOUND)  (x:Variable * Type) (aqtcnt:nat) (th:Theory) : bool =
+  | OType  => false
+and Theory_isFree (bovar : BOUND)  (x:Variable * Sort) (aqtcnt:nat) (th:Theory) : bool =
   case th of
     Tau => false
   | Fau => false
   | Qau => false
-and Class_isFree (bovar : BOUND)  (x:Variable * Type) (aqtcnt:nat) (t:ClassTerm) : bool =
+and Class_isFree (bovar : BOUND)  (x:Variable * Sort) (aqtcnt:nat) (t:ClassTerm) : bool =
   case x of 
     (namelvl (q1,q3,h), q2) => (
   case t of
@@ -2449,7 +2465,7 @@ and Class_isFree (bovar : BOUND)  (x:Variable * Type) (aqtcnt:nat) (t:ClassTerm)
        else (* i.e. if iaqtcnt = iq3 then finally: *)
       (  
       case q2 of 
-        TClass (*TClass*) => (Variable_eq (namelvl (q1,q3,h)) v)
+        OClass (*OClass*) => (Variable_eq (namelvl (q1,q3,h)) v)
         
         
         (** SIC? Double check:
@@ -2464,9 +2480,9 @@ and Class_isFree (bovar : BOUND)  (x:Variable * Type) (aqtcnt:nat) (t:ClassTerm)
   | Cc => false
 (*  | CEps (v, f) => if Variable_eq x v then false else (Fm_isFree bovar x f) *)
 (*  | CKappa B => BoundFm_isFree bovar x B *)
-  | CKappa B => Bound_isFree TClass Fm_isFree bovar x aqtcnt B
+  | CKappa B => Bound_isFree OClass Fm_isFree bovar x aqtcnt B
 (*CLam
-  | CLam t   => Bound_isFree TClass Class_isFree bovar x aqtcnt t  (* avoid *)
+  | CLam t   => Bound_isFree OClass Class_isFree bovar x aqtcnt t  (* avoid *)
 *)
 (*
   | CNone => false
@@ -2500,7 +2516,7 @@ and Class_isFree (bovar : BOUND)  (x:Variable * Type) (aqtcnt:nat) (t:ClassTerm)
   *)
   (** QUOTATION: Encoding the syntactic entities **)
   | CEnc va =>  Val_isFree bovar x (*(map TVar_meta bovar) (TVar_meta x)*) aqtcnt va
-  | CEmb ty => Type_isFree bovar x (*(map TVar_meta bovar) (TVar_meta x)*) aqtcnt ty (*double check*) (** No need for chaging meta here! **)
+  | CEmb ty => Sort_isFree bovar x (*(map TVar_meta bovar) (TVar_meta x)*) aqtcnt ty (*double check*) (** No need for chaging meta here! **)
   | CVal va  => Val_isFree bovar x aqtcnt va
   | CShift fs => Shift_isFree Class_isFree bovar x aqtcnt fs
   (* All bound variables become once more "meta". 
@@ -2508,7 +2524,7 @@ and Class_isFree (bovar : BOUND)  (x:Variable * Type) (aqtcnt:nat) (t:ClassTerm)
   *)
 )
 (************* NO USE ANYMORE
-and RL_isFree (x:Type Variable) (aqtcnt:nat) (rl:Restr list):bool =
+and RL_isFree (x:Sort Variable) (aqtcnt:nat) (rl:Restr list):bool =
   case rl of
     [] => true
   (*| (CNotIn v)::ta => *)
@@ -2523,7 +2539,7 @@ and RL_isFree (x:Type Variable) (aqtcnt:nat) (rl:Restr list):bool =
     end
   )
 *****************************)
-and Fm_isFree (bovar:BOUND)(x:Variable * Type)(aqtcnt:nat)(A:Fm): bool =
+and Fm_isFree (bovar:BOUND)(x:Variable * Sort)(aqtcnt:nat)(A:Fm): bool =
   (*case x of
     (na, ty, lvl,h) => ( *)
   case A of
@@ -2574,7 +2590,7 @@ and Fm_isFree (bovar:BOUND)(x:Variable * Type)(aqtcnt:nat)(A:Fm): bool =
   | FVal va  => Val_isFree bovar x aqtcnt va
   | FShift fs => Shift_isFree Fm_isFree bovar x aqtcnt fs
 and
- Ctx_isFree (bovar:BOUND) (x : Variable * Type) (aqtcnt:nat) (Gamma:Ctx) : bool =
+ Ctx_isFree (bovar:BOUND) (x : Variable * Sort) (aqtcnt:nat) (Gamma:Ctx) : bool =
    case Gamma of
      XCtx l =>
        (disj_list (List.map (Fm_isFree bovar x aqtcnt) l) )
@@ -2583,7 +2599,7 @@ and
 (*   case x of
     (*CNotIn v => "#"^(SetVar_toString v)
   |*) CSubst (v',(*t*)va,lvl,h) => *)
- Restr_isFree (bovar:BOUND) (vty:Variable * Type) (aqtcnt:nat) (r:Restr) : bool = (** It is not used. **)
+ Restr_isFree (bovar:BOUND) (vty:Variable * Sort) (aqtcnt:nat) (r:Restr) : bool = (** It is not used. **)
    case vty of
      (nalvl, ty) => (
    case r of
@@ -2671,7 +2687,7 @@ I cannot have classes containing them be inserted in formula.
 
 *)
 
-type MTVar = Variable * Type;  (*DEL    = TVar*)
+type MTVar = Variable * Sort;  (*DEL    = TVar*)
 
 fun MTVar_eq (a:MTVar) (b:MTVar) = (a=b);
 
@@ -2780,7 +2796,7 @@ end;
 
 (*(TYPEDVARLIST) -> (Restr list) -> nat*)
 fun
-Bound_simsubst (et:Type)
+Bound_simsubst (et:Sort)
 (A_simsubst :  ss_state -> 'a -> 'a option)
 (ss:ss_state)
 (B:'a Bound): ('a Bound) option =
@@ -2795,7 +2811,7 @@ Bound_simsubst (et:Type)
 all necessary functions function for a type as one object
 *)
 datatype ''a Fs4Typ = 
- ick of ((*isFree:*) BOUND -> (Variable * Type) -> nat -> ''a -> bool ) *
+ ick of ((*isFree:*) BOUND -> (Variable * Sort) -> nat -> ''a -> bool ) *
         ((*conve:*) Value->''a) *
         ((*ko:*) Variable->''a)
 ;
@@ -2804,12 +2820,12 @@ fun
 (** INPUT: 
 (acc : TYPEDVARLIST)  -- 
 (rl:Restr list) -- the list of substitutions, which are applied simultaneously.
-(x:(Variable * Type)) -- the variable to be substituted
+(x:(Variable * Sort)) -- the variable to be substituted
 If, accidently, rl has 2 substitutions of the same variable, then only the 1st one is working.
 **)
 (** todo: Is it possible to make 
 a registry of types, which can contain A_isFree, conve, and ko? Probably no. **)
-Variable_simsubst (X:Type) A_isFree (conve:Value->''ClassTerm) (ko:Variable->''ClassTerm)
+Variable_simsubst (X:Sort) A_isFree (conve:Value->''ClassTerm) (ko:Variable->''ClassTerm)
 (*(acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat)*)
 (ss:ss_state)
 (x:Variable) : ''ClassTerm option =
@@ -2848,7 +2864,7 @@ in
                 SOME t)
             )
           else if (vlvl = Nat.succ xlvl) andalso 
-                  ((typeof va) = TSmall (STVari X)) andalso
+                  ((typeof va) = OSmall (STVari X)) andalso
                   (xna=vna)
                then
                  case va of
@@ -2870,19 +2886,19 @@ end
 fun Value2VClass (st:pp_state) (va:Value) : ClassTerm =
   case va of
     VClass f => f
-  | VDec ((CEnc va), TClass) => Value2VClass (st:pp_state) (va:Value)
+  | VDec ((CEnc va), OClass) => Value2VClass (st:pp_state) (va:Value)
   | _ => raise(excErr (make_err (st:pp_state) "Class" va) )
 ;
 (*{cur =(cur:Nat.t), bound = bound, cnt=0}(st:pp_state)*)
 fun Value2VFm (st:pp_state) (va:Value) : Fm =
   case va of
     VSmall sva => SmallValue2SVFm (st:pp_state) (sva:SmallValue) 
-  | VDec ((CEnc va), TSmall STFm) => Value2VFm (st:pp_state) (va:Value)
+  | VDec ((CEnc va), OSmall STFm) => Value2VFm (st:pp_state) (va:Value)
   | _ => raise(excErr (make_err (st:pp_state) "Fm" va) )
 ;
   
 val ClassVariable_simsubst =
-  Variable_simsubst TClass Class_isFree (Value2VClass pp_init) (CVar);
+  Variable_simsubst OClass Class_isFree (Value2VClass pp_init) (CVar);
 
 val    FmVariable_simsubst =
   Variable_simsubst TFm       Fm_isFree (Value2VFm    pp_init) (FVar);
@@ -2951,7 +2967,7 @@ and
     Option.map VDec (
     Option_map2 (fn e1 => fn e2 => (e1,e2)) 
      (Class_simsubst  (ss:ss_state) t) (*sic!*)
-     (Type_simsubst   (ss:ss_state) ty) (*sic! just in case, types should not have free variables *)
+     (Sort_simsubst   (ss:ss_state) ty) (*sic! just in case, types should not have free variables *)
     )
 and SmallType_simsubst  (ss:ss_state) (sty:SmallType) : SmallType option =
   (SOME (
@@ -2963,11 +2979,11 @@ and SmallType_simsubst  (ss:ss_state) (sty:SmallType) : SmallType option =
   | TRestr  => TRestr
   | TStmt   => TStmt
   ))
-and Type_simsubst  (ss:ss_state) (ty:Type) : Type option =
+and Sort_simsubst  (ss:ss_state) (ty:Sort) : Sort option =
   (SOME (
   case ty of
-    TClass      => TClass
-  | TSmall sty  => TSmall sty(*Option.map TSmall (SmallType_simsubst acc rl aqtccnt sty)*)
+    OClass      => OClass
+  | OSmall sty  => OSmall sty(*Option.map OSmall (SmallType_simsubst acc rl aqtccnt sty)*)
   ))
 and Theory_simsubst  (ss:ss_state) (th:Theory) : Theory option =
   (SOME (
@@ -2986,9 +3002,9 @@ in
   case u of
     CVar v   => (ClassVariable_simsubst (ss:ss_state) v)
   | Cc       => SOME Cc
-  | CKappa B => Option.map CKappa ((Bound_simsubst TClass Fm_simsubst) (ss:ss_state) B)
+  | CKappa B => Option.map CKappa ((Bound_simsubst OClass Fm_simsubst) (ss:ss_state) B)
 (*CLam
-  | CLam   b => Option.map CLam   ((Bound_simsubst TClass Class_simsubst) (ss:ss_state) b) (* b - bound class*)
+  | CLam   b => Option.map CLam   ((Bound_simsubst OClass Class_simsubst) (ss:ss_state) b) (* b - bound class*)
 *)
   (**
  CKappa (vv,ff) =>
@@ -3022,7 +3038,7 @@ and Restr_simsubst (ss:ss_state) (r:Restr) : Restr =
   | CImage (t1,t2) => (raise (excErr "work is in progress"))
   (*Option_map2 Image ((Class_simsubst acc rl t1),(Class_simsubst (ss:ss_state) t2))*)
   | CEnc        va => Option.map CEnc (Val_simsubst (ss_cons (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat)) va)
-  | CEmb        ty => Option.map CEmb (Type_simsubst (ss_cons (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat)) ty)
+  | CEmb        ty => Option.map CEmb (Sort_simsubst (ss_cons (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat)) ty)
   | CVal        va => Option.map CVal  (Val_simsubst   (ss:ss_state) va)  
   | CShift      ts => Option.map CShift (Shift_simsubst Class_simsubst  (ss:ss_state) ts)  
 end
@@ -3470,7 +3486,7 @@ fun ExisR_stmt (A:Fm)(va:Value)(x:Variable)(d:Stmt) : Stmt =
 ------------------- [(y is free for x in A) & (y is not free in (Fora x A),l)]
 (l |- (Fora x A))
 **)
-fun ForaR_stmt (A:Fm)(y:Variable)(x:Variable)(ty:Type)(d:Stmt) : Stmt =
+fun ForaR_stmt (A:Fm)(y:Variable)(x:Variable)(ty:Sort)(d:Stmt) : Stmt =
   case d of
     (AStmt (Fau, (XCtx l), Ayx)) =>
   let val rhs = (Fora (x,ty) A) in
@@ -3490,7 +3506,7 @@ fun ForaR_stmt (A:Fm)(y:Variable)(x:Variable)(ty:Type)(d:Stmt) : Stmt =
   end
 ;
 (*???
-fun MakeMeta (ty:Type) (t:ClassTerm) =
+fun MakeMeta (ty:Sort) (t:ClassTerm) =
 case ty of
 | 
 *)
@@ -3502,7 +3518,7 @@ case ty of
 ((Exis x A), l |- B)
 **)
 
-fun ExisL_stmt (A:Fm)(y:Variable)(x:Variable)(ty:Type)(d:Stmt) : Stmt =
+fun ExisL_stmt (A:Fm)(y:Variable)(x:Variable)(ty:Sort)(d:Stmt) : Stmt =
     case d of
       (AStmt (Fau, (XCtx Ayxl),B)) =>
     (case Ayxl of
@@ -3536,7 +3552,7 @@ fun SubDef_stmt (A':Variable)(B':Variable)(x':Variable): Stmt = (
         val A = (CVar A')
         val B = (CVar B')
       in
-        STMT (XCtx []) (Fora (A',TClass) (Fora (B',TClass) (Iff (Sub A B) (Fora (x',TClass) (Impl (In x A) (In x B))))))
+        STMT (XCtx []) (Fora (A',OClass) (Fora (B',OClass) (Iff (Sub A B) (Fora (x',OClass) (Impl (In x A) (In x B))))))
       end
 );
 
@@ -3551,7 +3567,7 @@ fun SetDef_stmt (B':Variable)(x':Variable): Stmt = (
         val x = (CVar x')
         val B = (CVar B')
       in
-        STMT (XCtx []) (Fora (B',TClass) (Iff (Set B) (Exis (x',TClass) (In B x))))
+        STMT (XCtx []) (Fora (B',OClass) (Iff (Set B) (Exis (x',OClass) (In B x))))
       end
 );
 
@@ -3663,7 +3679,7 @@ val Top = FTop;
 val Top = FRef (AU "Top" sTop) (ref (Bot-->Bot))
 *)
 (** Rule: A0 **)
-fun A0_stmt (x:Variable) : Stmt = STMT (XCtx []) (Exis (x,TClass) Top);
+fun A0_stmt (x:Variable) : Stmt = STMT (XCtx []) (Exis (x,OClass) Top);
 
 (****  used to work
 fun A1 (Gamma:Ctx)(A:Fm)(B:Fm) : Thm =
@@ -3686,11 +3702,11 @@ fun NegI (l:Ctx)(d:Thm) : Thm =
   | _ => ERROR "Not an imp to bot."
 ;
 
-fun Gen (l:Ctx)(x:Type Variable) (phi:Fm) : Thm
+fun Gen (l:Ctx)(x:Sort Variable) (phi:Fm) : Thm
   = STMT l (Fora x phi) cheat_prf
 ;
 
-fun B1(l:Ctx)(x:Type Variable)(A:Fm)(B:Fm):Thm =
+fun B1(l:Ctx)(x:Sort Variable)(A:Fm)(B:Fm):Thm =
   if (Fm_isFree bovar x A) orelse (disj_list (map (Fm_isFree [] x) l)) then
     ERROR ("Bernay's rule 1: "^(Variable_toString x)^" is a free variable in A:="^(!Fm_pp A))
   else
@@ -3847,7 +3863,7 @@ fun EqDef_stmt (A':Variable) (B': Variable) : Stmt = (
     val A = CVar A'
     val B = CVar B'
   in
-    STMT (XCtx []) (Fora (A',TClass) (Fora (B',TClass) (Eq A B <-> ((Sub A B)/\(Sub B A)) )))
+    STMT (XCtx []) (Fora (A',OClass) (Fora (B',OClass) (Eq A B <-> ((Sub A B)/\(Sub B A)) )))
   end
 );
 
@@ -3973,7 +3989,7 @@ sic! it may be enough, but is not computabely or even , since
  
 
 *) 
-  if (Class_isFree [] (v,TClass) Nat.zero K) then
+  if (Class_isFree [] (v,OClass) Nat.zero K) then
     ERROR "PowDef: variable should be fresh"
   else 
     STMT (XCtx []) (Eq (Power K) (Class v (Sub (CVar v) K)))
@@ -4332,7 +4348,7 @@ fun calcPlusT (acc:int) (p:Prf) (ln:int)
       val newthm = (ForaL_f A va x oldthm)
     in (newthm, (acc,oldthm,oldln+ln+1)::h) end
 and calcPlusV (acc:int) (p:Prf) (ln:int)
-  (ForaR_f: Fm -> Variable -> Variable -> Type -> Thm -> Thm) A (y: Variable) x ty =
+  (ForaR_f: Fm -> Variable -> Variable -> Sort -> Thm -> Thm) A (y: Variable) x ty =
     let
       val (oldthm, h) = (checkPlus acc p ln)
       val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
@@ -4584,7 +4600,7 @@ fun NegR_tac (g:Goal) : Goal list * Validation = (
       (PROVED l (if (Fm_eq f Atx) then (Fora x A) else f) (ForaR_prf p A y x))
     )
   )*)
-fun ForaR_tac_val (A:Fm)(y:Variable)(x:Variable)(ty:Type) : Validation = (
+fun ForaR_tac_val (A:Fm)(y:Variable)(x:Variable)(ty:Sort) : Validation = (
   fn (l:Thm list) => (
     case l of
       [th] => ForaR A y x ty th
@@ -4601,7 +4617,7 @@ Kon = Fora (x, A)
    todo: make smarter tactic, where A may be given.
    todo: check code
 *)
-fun ForaR_tac (y:Variable)(*(ty:Type)*)(g:Goal) : Goal list * Validation = (
+fun ForaR_tac (y:Variable)(*(ty:Sort)*)(g:Goal) : Goal list * Validation = (
   case g of
     (AStmt (th, (XCtx Ant), Kon)) =>
   (case Kon of
@@ -4641,7 +4657,7 @@ fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
 
 (*TODO!!!*)
 
-fun ExisL_tac_val (A:Fm)(y:Variable)(x:Variable)(ty:Type) : Validation = (
+fun ExisL_tac_val (A:Fm)(y:Variable)(x:Variable)(ty:Sort) : Validation = (
       fn (l:Thm list) =>
    (case l of
      [th] => ExisL A y x ty th
@@ -4715,9 +4731,9 @@ fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
 
 (**
 TODO LATER: 
-A function from Type to a constructor of variables of the corresponding type.
-TClass |-> VClass o CVar   
-TClass |-> VClass o CV
+A function from Sort to a constructor of variables of the corresponding type.
+OClass |-> VClass o CVar   
+OClass |-> VClass o CV
 
 Maybe to meta-something, like MetaFm?
 |-> 
@@ -5050,7 +5066,7 @@ fun shen_test () : unit = (
   let
     open GlobVar;
    (* val _ = print "??? start\n";*)
-    val shen_goal:Goal = (AStmt (Fau, (XCtx []), (Exis (vy,TClass) (Fora (vx,TClass) (InXY)))-->(Fora (vx,TClass) (Exis (vy,TClass) (InXY))) ));
+    val shen_goal:Goal = (AStmt (Fau, (XCtx []), (Exis (vy,OClass) (Fora (vx,OClass) (InXY)))-->(Fora (vx,OClass) (Exis (vy,OClass) (InXY))) ));
   (*
   val shen_tac_variant1:Tactic = (
     ImplR_tac >>
@@ -5103,7 +5119,7 @@ fun shen_test () : unit = (
 *)
 
   val shen_tac = shen_tac_variant4;
-  val shen_goal0= (AStmt (Fau, (XCtx [(Fora (vx,TClass) InXY)]), (Exis (vy,TClass) InXY) ));
+  val shen_goal0= (AStmt (Fau, (XCtx [(Fora (vx,OClass) InXY)]), (Exis (vy,OClass) InXY) ));
   (*([], (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY))) );*)
   val shen_tac0 = (
   (*  ExisL_tac vy >>*)
@@ -5512,10 +5528,10 @@ l |- phi
 )
 **)
 (* For higher-order logic:
-datatype Type =
+datatype Sort =
   i 
 | o
-| imp of Type * Typ
+| imp of Sort * Typ
 ;
 *)
 
@@ -5535,7 +5551,7 @@ if show_tests then let
   val th2 = inst (VClass(*VClass*) tB) th1; (* error here *)
   val _ = Thm_show th2;
   val inference = def_to_intro th2;
-  val arg = cheat (XCtx []) (Exis (vx,TClass) (In tB tx));
+  val arg = cheat (XCtx []) (Exis (vx,OClass) (In tB tx));
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -5583,7 +5599,7 @@ let open GlobVar in
   Thm_show (check (EpsIndAx_prf tK));
 *)
   print_endl "5. Limitation of size axiom";
-  Stmt_show (AStmt (Fau, (XCtx []), Iff (Neg (Set tX)) (Exis (vT,TClass) (And (Func tT) (Sub Sets (Image tT tX))))));
+  Stmt_show (AStmt (Fau, (XCtx []), Iff (Neg (Set tX)) (Exis (vT,OClass) (And (Func tT) (Sub Sets (Image tT tX))))));
 (*
 (X in V) <--> forall (f function) exists (a set) forall (x in X) : (f(x) =/= y)
 *)
@@ -5612,7 +5628,7 @@ let open GlobVar in
 
   print_endl "Axiom of limitation of size:";
   print_endl "(Sets tight)";
-  Stmt_show (AStmt (Fau, (XCtx []), Impl (Neg (Set tX)) (Exis (vT,TClass) (And (Func tT) (Sub Sets (Image tT tX))))));
+  Stmt_show (AStmt (Fau, (XCtx []), Impl (Neg (Set tX)) (Exis (vT,OClass) (And (Func tT) (Sub Sets (Image tT tX))))));
   print_endl "(Sets universe)";
 
   ()
@@ -6207,7 +6223,7 @@ fun CMetaClass (t:ClassTerm) : ClassTerm = (Val2VClass [] (VDec (t,TFm))); (** p
 ********)
 (*bad naming*)
 fun CMetaFm    (t:ClassTerm) : Fm    = FVal (VDec (t,TFm   )); (* == (DecFm    t)*)
-fun CMetaClass (t:ClassTerm) : ClassTerm = CVal (VDec (t,TClass)); (* == (DecClass t)*)
+fun CMetaClass (t:ClassTerm) : ClassTerm = CVal (VDec (t,OClass)); (* == (DecClass t)*)
 
 val CDecFm    = CMetaFm   ;
 val CDecClass = CMetaClass;
@@ -6288,7 +6304,7 @@ fun main_DEMO() = (
   (*val _ = print_endl ("");*)
 (*
 *)
-  (* val CFm = CEnc (VType TFm); *)
+  (* val CFm = CEnc (VSort TFm); *)
   val CFm = CEmb TFm;
 (* 
   val CEncTau = CEnc (VTheory Tau);
@@ -6326,7 +6342,7 @@ fun main_DEMO() = (
   in 
     f006
   end);
-  (*val f007 = Fora (vphicode,TClass) (Impl (In tphi CFm ) f006);*)
+  (*val f007 = Fora (vphicode,OClass) (Impl (In tphi CFm ) f006);*)
   val _ = print_endl ("Let "^(Theory_upp pp_init Qau)^" be Robinson's arithmetic.");
   val _ = print_endl ("Let "^(Theory_upp pp_init Tau)^" be a recursively axiomatizable theory of classes. (The base theory of the proof assistant.)");
   val _ = print_endl ("Let "^(Theory_upp pp_init Fau)^" be an extension(not recursively axiomatizable) of "^(Theory_upp pp_init Tau)^" (in the extension\n\
@@ -6336,7 +6352,7 @@ fun main_DEMO() = (
   (*"The types are even more simple than \"simple\" types of STLC: they don't even have functions. "*)
   val _ = print_endl (subsectioncolor^sLoeb ^ "'s theorem"^Color_Off^":");
   val _ = print_endl ("1) partially unfolded version, for demonstration purposes");
-  val f007 = Fora (vphicode,TClass) (Impl (In tphi CFm ) (Loeb fphicode));  
+  val f007 = Fora (vphicode,OClass) (Impl (In tphi CFm ) (Loeb fphicode));  
   val _ = Fm_show f007;
   (*val _ = print_endl ("");*)
   (*val _ = print_endl (subsectioncolor^sLoeb ^ "'s theorem"^Color_Off^" (in the most laconic higher-order notation):"^Color_Off);*)
@@ -6358,6 +6374,7 @@ fun main_DEMO() = (
   val f2 =  (In ta (QuoteClass tb));  
   val _ = print_endl ((sectioncolor^"Example of computation of antiquotations"^Color_Off^":\n")^
                             (!Fm_pp f)^"  "^ sRSquiggle ^"  "^(!Fm_pp (f2)));
+  (* TODO!!!: val _ = print_endl ((!Fm_pp (QuoteFm f))^"  "^ sIff ^"  "^(!Fm_pp (f2))); *)
   (*
   val q = Fora vf (Truth (Impl (In tf CFm )(CMetaFm tA));
   val q = Fora vf (Impl (In tf CFm ) (CMetaFm A));

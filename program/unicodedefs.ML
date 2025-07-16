@@ -18,13 +18,51 @@ val sEnQuad = "\226\128\128" (*1/8*)
 val sLQuote' = "\194\171" (*https://symbl.cc/en/00AB/*) (* « *)
 val sRQuote' = "\194\187" (*https://symbl.cc/en/00BB/*) (* » *)
 
-(* Use the double brackets for quoting instead. *)
-val sLQuote = "\226\159\166"  (*https://symbl.cc/en/27E6/  *) (* ⟦ *)
-val sRQuote = "\226\159\167"  (*https://symbl.cc/en/27E6/  *) (* ⟧ *)
+(* Originally: "Use the double brackets for quoting instead."
+   NOW: THESE BRACKETS ARE FOR TERM EQUIVALENCE CLASSES, 
+   I.E. FOR ANTIQUOTING. 
+   Inference of the judgement (𝛗:Fm) allows to infere (⟦𝛗⟧:Prop).
+   Inference of the judgement (t:ClassTerm) allows to infere (⟦t⟧:Class).
 
-(* Single quote for meta, antiquoting, just like tags in HTML. *)
-val sLAntiquote = "\226\128\185" (*https://symbl.cc/en/2039/*) (*‹*)
-val sRAntiquote = "\226\128\186" (*https://symbl.cc/en/203A/*) (*›*)
+   ### Assignment for a type 'a : "a:'a Var -> 'a".
+   (Just "assignment" means collection of assgmenents, a mapping depending on a type.
+    Assigment is a dependent product of assignment for type.
+   )
+   ### Interpretation: 
+"i:
+   (Constructor of ('a Term) out of ('b1 Term), ..., ('bn Term)) 
+   -> 
+   (Mapping to 'a out of 'b1, ..., 'bn)"
+   ### Valuation :  "v(a):'a Term -> 'a" (valuation depends on the assignment)
+   ### Valid formula: "Valid" = "true for every assigment".
+   ### Soundness property: If 𝛗 is a valid formula, then ⟦𝛗⟧ is an inhabited proposition.
+   (E.g. in CIC, it is a term and a type simultaneously, but to avoid confuseion:
+   NO! ⟦𝛗⟧ is a term ("of type Prop").
+   NO! type(⟦𝛗⟧) is a type.
+   Better the opposite:
+   term(⟦𝛗⟧) = ‹⟦𝛗⟧› = 𝛗   is a term ("of type Fm").
+    ⟦𝛗⟧ is a type ("of universe Prop").
+   Is Prop a type? Better if "no". A universe? Certainly "no". 
+   Is Class a type? Better if "no". A universe? Also "no", but it has some properties of a universe. (Which exactly?)
+   Both "Prop" and "Class" (and "Set" and "SmallTypes"(or is these the same?)) are kinds of types.
+   A subkinds of a kind "Type".(Large one)
+   So ⟦-⟧ is not "a function from Fm to Prop", but rather a "constructor of a kind Prop".
+   
+   The virtual meaning of  ⟦-⟧  is a VALUATION UNDER THE CURRENT (unnamed) ASSIGNMENT.
+     ⟦-⟧_a is a valuation under the assignment a.
+   Therefore, the definition of antiquotation is
+    "Antiquotation is a valuation under the current unnamed assignment.".
+   
+   
+*)
+val sLAntiquote = "\226\159\166"  (*https://symbl.cc/en/27E6/  *) (* ⟦ *)
+val sRAntiquote = "\226\159\167"  (*https://symbl.cc/en/27E6/  *) (* ⟧ *)
+
+(* Originally: Single quote for meta, antiquoting, just like tags in HTML.
+   NOW THE OPPOSITE: THE QUOTE SYMBOL IS FOR QUOTING
+*)
+val sLQuote = "\226\128\185" (*https://symbl.cc/en/2039/*) (*‹*)
+val sRQuote = "\226\128\186" (*https://symbl.cc/en/203A/*) (*›*)
 
 val sLSquiggle = "\226\135\156" (*https://symbl.cc/en/21DC/*) (*⇜*)
 val sRSquiggle = "\226\135\157" (*https://symbl.cc/en/21DD/*) (*⇝*)
