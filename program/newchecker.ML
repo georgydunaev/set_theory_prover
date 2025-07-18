@@ -16,6 +16,63 @@ struct
   type t = unit;
 end;
 
+(* Experimental section *)
+(*
+Notation in comments to the code:
+Typing in code is written with unary quotation marks: '(a:A)'.
+Typing in theory is written with binary quotation marks: "(a:A)".
+*)
+
+(*
+Idea "Shift-to-Term":
+=====================
+If something has type 'a in theory, then it should have type 'a Term in the implementation.
+(Basically it is something like virtualisation or interpretation.)
+
+1) Why it is necessary?
+Certain types cannot be implemented as datatypes, only as data structures.
+It, if not prevents them from depending on other types, but makes it very verbose and with lots of type parameters, which are hard to deal with.
+
+2) Also it allows to avoid "partially implemented types".
+(It is good, because naively making a (forbidden) structural induction 
+on them leads to contradictions.)
+
+3) if "(⟦𝛗⟧:Prop)" is in theory, then '(⟦𝛗⟧:Fm)' is in memory/implementation/sml-code/here.
+
+Compare it with: (everything in theory)
+   Inference of the judgement "(𝛗:Fm)" allows to infere "(⟦𝛗⟧:Prop)".
+   Inference of the judgement "(t:ClassTerm)" allows to infere "(⟦t⟧:Class)".   
+*)
+(**  DEPRECATED IMPLEMENTATION OF PROP. (see above. No need for any implementation of it anymore.)
+signature PROP =
+sig
+  type t (* not "eqtype". *)
+  val top:t
+  val bot:t
+end;
+ 
+structure Prop :> PROP =
+struct
+  type t = bool; (* or Fm ? *)
+  val top = true;
+  val bot = false;
+  (* 
+  Variant 1:
+  fun eq t1 t2 = false;
+  Variant 2:
+  fun eq t1 t2 = raise excErr "Equality for PROP, SET, CLASS is forbidden.";
+  Variant 3:
+           (* nothing *)
+  Variant 4:
+  "lookup in the base, fail if not found"
+  *)
+end;
+(** TESTS
+val (q1:bool) = (Prop.top = Prop.top);
+val (q2:bool) = (Prop.top = Prop.bot);
+exit();
+**)
+**)
 
 PolyML.Compiler.reportUnreferencedIds := true;
 PolyML.Compiler.reportDiscardFunction := true;
@@ -35,9 +92,7 @@ in De Brujin, "CBind" is just is "Lam"
 *)
 
 (**
-All comments with two stars ("**") from "TO PDF PART" are converted to LaTeX code between
-listings. Comments with "*" are ignored. Important to start and end comment on a separate line,
- otherwise it doesn't work.
+All comments with two stars and letter 'L' ("**L" and "L**") from "TO PDF PART" are converted to the LaTeX code between listings. Comments with "*" are ignored. It is important to start and ti end comment on a separate line, otherwise it doesn't work. It also reqires addin a whitespace in the beginning of each line for unknown reasons.
 **)
 
 (*How to avoid Enc (x:Theory) =?= Enc (x:Ctx) ?! *)
@@ -46,13 +101,13 @@ listings. Comments with "*" are ignored. Important to start and end comment on a
   | QuoteFm     of Fm Quote
   | AntiquoteFm of Fm
 **)
-(**
+(*
 It is a name of a function which maps values of type "formula" to formula, if a value is of
 different type, then it maps value to some unspecified default formula(for example, $\bot$).
 Actually, MetaFm = FVal o VDec . Note that FVal and generated functions a a bit different.
 This is rather thechnical thing , just for the programmer's convenience: it allows having one
 constructor Dec instead of many: DecFm, DecClass, DecCtx, etc. It is ommited in printing. 
-**)
+*)
 (** ANTIQUOTATION: Meta **) 
   (**
   Type Theory:
@@ -202,7 +257,9 @@ Principle:
 **)
 
 (** SML-type of class terms: **)
-datatype ClassTerm = (* needed for representing classes *)
+datatype Class (* it is not honest, because it is never fully defined... *) =
+    ClAntiquote of ClassTerm
+and ClassTerm = (* needed for representing classes *)
   (** An arbitrary class constant(for demo): **)
     Cc
   (**===========TEMPORARY:=============**)(*it can be deleted later*)
@@ -331,7 +388,7 @@ and
     AStmt  of Theory * Ctx * Fm
 and
  (** Type of theories: ("au" is a postfix for a theory names) **)
-  Theory = 
+  Theory =  (*todo rename to TheoryTerm? *)
     Tau (** consistent, recursively axiomatizable foundational theory,
             it is being partially implemented, it is a metatheory of Fau  **)
   | Fau (** completion of a foundational theory, not recursively axiomatizable **)

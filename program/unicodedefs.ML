@@ -20,7 +20,7 @@ val sRQuote' = "\194\187" (*https://symbl.cc/en/00BB/*) (* » *)
 
 (* Originally: "Use the double brackets for quoting instead."
    NOW: THESE BRACKETS ARE FOR TERM EQUIVALENCE CLASSES, 
-   I.E. FOR ANTIQUOTING. 
+   I.E. FOR ANTIQUOTATION. 
    Inference of the judgement (𝛗:Fm) allows to infere (⟦𝛗⟧:Prop).
    Inference of the judgement (t:ClassTerm) allows to infere (⟦t⟧:Class).
 
@@ -36,14 +36,17 @@ val sRQuote' = "\194\187" (*https://symbl.cc/en/00BB/*) (* » *)
    ### Valuation :  "v(a):'a Term -> 'a" (valuation depends on the assignment)
    ### Valid formula: "Valid" = "true for every assigment".
    ### Soundness property: If 𝛗 is a valid formula, then ⟦𝛗⟧ is an inhabited proposition.
-   (E.g. in CIC, it is a term and a type simultaneously, but to avoid confuseion:
-   term(⟦𝛗⟧) = ‹⟦𝛗⟧› = 𝛗   is a term ("of type Fm").
-    ⟦𝛗⟧ is a type ("of sort Prop").
+   (E.g. in CIC, it is a term and a type simultaneously, but to avoid confusion:
+   term(⟦𝛗⟧) = ‹⟦𝛗⟧›  is equivalent to 𝛗   is a term ("of type Fm"). 
+   (SIC! ASSUMING THAT EVERY PROPOSITION HAS REPRESENTITIVE???!!!
+   It is done here with a "1 step shift", so it may have sense... hmm...
+   )
+    ⟦𝛗⟧ is a type ("of sort Prop").Nt
    Is Prop a type? Better if "no". A universe? Certainly "no". 
    Is Class a type? Better if "no". A universe? Also "no", but it has some properties of a universe. (Which exactly?)
    Both "Prop" and "Class" (and "Set" and "SmallTypes"(or is these the same?)) are sorts of types.
-   A subkinds of a kind "Type".(Large one)
-   So ⟦-⟧ is not "a function from Fm to Prop", but rather a "constructor of a kind Prop".
+   A subsorts of a sort "Type".(Large one)
+   So ⟦-⟧ is not "a function from Fm to Prop", but rather a "constructor of a sort Prop".
    
    The virtual meaning of  ⟦-⟧  is a VALUATION UNDER THE CURRENT (unnamed) ASSIGNMENT.
      ⟦-⟧_a is a valuation under the assignment a.
