@@ -141,6 +141,49 @@ datatype Behaviour =
 ;
 *)
 
+(*
+
+Inclusion relations between types:
+==================================
+
+SetTerm ⊆ ClassTerm ⊆ ConglomeateTerm
+
+    SetType ⊆   SetTerm ⊊        ClassTerm =
+= ClassType ⊆ ClassTerm ⊊ ConglomerateTerm
+
+(in general, "xxxType" is implementd as a SML-"subtype" of "xxxTerm")
+
+Correspondence with Rocq system's naming:
+=========================================
+
+1) without the flag "-impredicative-set": (  common usage)
+Rocq's "Set"       is           U0Type (not present)
+Rocq's "Type1"     is           U1Type (not present)
+Rocq's "Type2"     is           U2Type (not present)
+...
+Rocq's "Type"      is          SetType
+Rocq's "Typeclass"  ⊆        ClassTerm               (for both MK and NBG)
+
+2)    with the flag "-impredicative-set": (uncommon usage)
+Rocq's "Set"       is          SetType
+Rocq's "Type1"     is        ClassTerm               (case for NBG)
+Rocq's "Type1"     is        (no name) (not present) (case for MK)
+Rocq's "Type2"     is        (no name) (not present) (for both MK and NBG)
+...
+Rocq's "Type"      is        ClassTerm               (for MK)
+Rocq's "Typeclass" ~~ ConglomerateTerm               (for MK) (not sure)
+
+Typing relations:
+=================
+
+ (:) :   SetTerm *        ClassTerm ->   SetJudgement
+
+(⊑) : ClassTerm * ConglomerateTerm -> ClassJudgement
+
+
+*)
+
+
 
 (*** TO PDF PART BEGIN ***)
 type nat = Nat.t;
@@ -495,47 +538,6 @@ and Sort = (* it is not used. just for understanding *)
   | classes
   | conglomerates
 (** SML-type of ConglomerateTerms: **)
-(*
-
-Inclusion relations between types:
-==================================
-
-SetTerm ⊆ ClassTerm ⊆ ConglomeateTerm
-
-    SetType ⊆   SetTerm ⊊        ClassTerm =
-= ClassType ⊆ ClassTerm ⊊ ConglomerateTerm
-
-(in general, "xxxType" is implementd as a SML-"subtype" of "xxxTerm")
-
-Correspondence with Rocq system's naming:
-=========================================
-
-1) without the flag "-impredicative-set": (  common usage)
-Rocq's "Set"       is           U0Type (not present)
-Rocq's "Type1"     is           U1Type (not present)
-Rocq's "Type2"     is           U2Type (not present)
-...
-Rocq's "Type"      is          SetType
-Rocq's "Typeclass"  ⊆        ClassTerm               (for both MK and NBG)
-
-2)    with the flag "-impredicative-set": (uncommon usage)
-Rocq's "Set"       is          SetType
-Rocq's "Type1"     is        ClassTerm               (case for NBG)
-Rocq's "Type1"     is        (no name) (not present) (case for MK)
-Rocq's "Type2"     is        (no name) (not present) (for both MK and NBG)
-...
-Rocq's "Type"      is        ClassTerm               (for MK)
-Rocq's "Typeclass" ~~ ConglomerateTerm               (for MK) (not sure)
-
-Typing relations:
-=================
-
- (:) :   SetTerm *        ClassTerm ->   SetJudgement
-
-(⊑) : ClassTerm * ConglomerateTerm -> ClassJudgement
-
-
-*)
 and ConglomerateTerm =
     (* no variables here! *)
   (** user-defined conglomerates: **)
