@@ -96,7 +96,7 @@ All comments with two stars and letter 'L' ("**L" and "L**") from "TO PDF PART" 
 **)
 
 (*How to avoid Enc (x:Theory) =?= Enc (x:Ctx) ?! *)
-(*it IS Fm, which is related via relation ":" with Sort.*)
+(*it IS Fm, which is related via relation ":" with Conglomerate.*)
 (** DEL
   | QuoteFm     of Fm Quote
   | AntiquoteFm of Fm
@@ -192,7 +192,7 @@ but better do it during the comparison.
 (*
 (** Defined to explain *)
 datatype TypedVariable =
-  Judgement of Variable * Sort
+  Judgement of Variable * Conglomerate
 ;
 *)
 (*
@@ -342,7 +342,7 @@ and ClassTerm = (* needed for representing classes *)
    For every (fixed) interpretation of variables, all encodings of terms 
    are memebers of the embedding class of the corresponding type.
   **)
-  | CEmb of (*WRONG!*)Sort(*SmallType*) (* the output here is a small set of syntactic things/expressions/terms *)
+  | CEmb of (*WRONG!*)Conglomerate(*SmallType*) (* the output here is a small set of syntactic things/expressions/terms *)
   (********** Embedding of the semantic entities: **********)
   (**
      "CVal"
@@ -406,8 +406,8 @@ and
   | FIff   of Fm * Fm
   | FAnd   of Fm * Fm
   | FOr    of Fm * Fm
-  | FFora  of Sort * (Fm Bound)
-  | FExis  of Sort * (Fm Bound)
+  | FFora  of Conglomerate * (Fm Bound)
+  | FExis  of Conglomerate * (Fm Bound)
 (** For quantifiers, "a type of variable" must be stated explicitly for variable binding. **)
 (*| FTruth   of (ClassTerm * ClassTerm * ClassTerm) *)  (**L(* a boring first-order version of $\vdash$ *)L**) 
   | FIn    of ClassTerm * ClassTerm
@@ -470,7 +470,7 @@ and
   | STRestr
   | STStmt
   (* etc... *)
-  | STVari of (*Small?*)Sort (* automatically labeled variables for each type. No implicit subtyping! *) (* [it will soon be obsolete!] *)
+  | STVari of (*Small?*)Conglomerate (* automatically labeled variables for each type. No implicit subtyping! *) (* [it will soon be obsolete!] *)
   (**** Some basic programming-related types: ****)
   | STVoid (** It is implemented via structures. **)
   | STUnit
@@ -481,7 +481,7 @@ and
   (**** Universes: (Assuming Tarski's axiom.) ****)
   | STUn of nat (** A simple variant of implementation. ToDo: index type for universes. **)
   (** NEW: A type for a set of terms of a type. **)
-  | STTerms of Sort Term
+  | STTerms of Conglomerate Term
   | STTypeTerm
   (*
     A quote of a proposition is a formula. 
@@ -490,16 +490,16 @@ and
     TODO: be more careful with use of quotations in comments, they mean something...
   *)
 
-(** SML-type of sorts: **)
-and Sort = 
+(** SML-type of Conglomerates: **)
+and Conglomerate = 
     OProp
   | OSet
   | OClass
   | OType
   (*no need for it!or?:*)
-  | OSmall of SmallType  (* a kind of a constructor OSmall is (SmallType -> Sort) *)
+  | OSmall of SmallType  (* a kind of a constructor OSmall is (SmallType -> Conglomerate) *)
 (*
-and Type = (*it's not a type, it's a sort! *)
+and Type = (*it's not a type, it's a Conglomerate! *)
     TProp
   | OClass (* a model of this type is a conglomerate of all classes *)   
   | OSmall of SmallType  (* a kind of a constructor OSmall is (SmallType -> Type) *)
@@ -545,7 +545,7 @@ and Value =
   (**** Arbitrary, potentially large objects: ****)
     VClass      of ClassTerm
   | VSmall      of SmallValue
-  | VDec        of ClassTerm * Sort
+  | VDec        of ClassTerm * Conglomerate
   (** VDec is here because implementing a decoder for an arbitrary class is too hard **)
 (**
 partial [almost-]impossible-to-implement function as a constructor 
@@ -580,8 +580,8 @@ and
   Todo: just write all axioms from the PDF here.
   *)
   | PS1_prf of Theory * Ctx * Fm * Value * Variable
- (* during the checking it must confirm, that a value has a type(i.e. Sort),
- which is the same as a variable type(i.e. Sort) *)
+ (* during the checking it must confirm, that a value has a type(i.e. Conglomerate),
+ which is the same as a variable type(i.e. Conglomerate) *)
   | PCredo_prf  of Prf
   | POmnis_prf  of Prf
   | PHenkin_prf of Prf (* (Variable) * Fm *)
@@ -623,8 +623,8 @@ L**)
 
   |     PForaL_prf of  Fm * Value    * Variable * Prf
   |     PExisR_prf of  Fm * Value    * Variable * Prf
-  |     PForaR_prf of  Fm * Variable * Variable * Sort * Prf
-  |     PExisL_prf of  Fm * Variable * Variable * Sort * Prf
+  |     PForaR_prf of  Fm * Variable * Variable * Conglomerate * Prf
+  |     PExisL_prf of  Fm * Variable * Variable * Conglomerate * Prf
   (*
   |     PSaved_prf of string
   |     PSaved_prf of Prf ref
@@ -690,8 +690,8 @@ val VSmallType = VSmall o SVSmallType   ;
 *)
 
 
-type TVar  = (Variable * Sort)     ;
-type BOUND = (Variable * Sort) list;
+type TVar  = (Variable * Conglomerate)     ;
+type BOUND = (Variable * Conglomerate) list;
 
 (*META-*)
 
@@ -732,8 +732,8 @@ sig
   val NegR : Thm -> Thm
   val ForaL : Fm -> Value -> Variable -> Thm -> Thm
   val ExisR : Fm -> Value -> Variable -> Thm -> Thm
-  val ForaR : Fm -> Variable -> Variable -> Sort -> Thm -> Thm
-  val ExisL : Fm -> Variable -> Variable -> Sort -> Thm -> Thm
+  val ForaR : Fm -> Variable -> Variable -> Conglomerate -> Thm -> Thm
+  val ExisL : Fm -> Variable -> Variable -> Conglomerate -> Thm -> Thm
   val SubDef : Variable -> Variable -> Variable -> Thm
   val SetDef : Variable -> Variable -> Thm
 
@@ -1495,7 +1495,7 @@ fun curry f x y = f (x, y);
 
 fun Variable_eq x y = (x=y);
 
-fun List_in (x:Variable * Sort) (l : BOUND) : bool =
+fun List_in (x:Variable * Conglomerate) (l : BOUND) : bool =
   case x of (v,ty) =>
   case l of
     [] => false
@@ -1517,7 +1517,7 @@ fun SmallType_color_freevar (smty:SmallType) =
   | _       => FREE_OBJ_VAR_COLOR
 ;
 
-fun Sort_color_freevar (ty:Sort) =
+fun Conglomerate_color_freevar (ty:Conglomerate) =
   case ty of
     OSmall   smty => SmallType_color_freevar smty
   | OClass        => FREE_OBJ_VAR_COLOR
@@ -1535,7 +1535,7 @@ fun SmallType_color_boundvar (smty:SmallType) =
   | _       => BOUND_OBJ_VAR_COLOR
 ;
 
-fun Sort_color_boundvar (ty:Sort) =
+fun Conglomerate_color_boundvar (ty:Conglomerate) =
   case ty of
     OSmall smty     => SmallType_color_boundvar smty
   | (*TLarge ty*) _ => BOUND_OBJ_VAR_COLOR
@@ -1579,8 +1579,8 @@ fun addbind ar(*(v,ty)*) st = (#set boundLens) ((ar::(#bound st))) st;
 
 
 
-fun VarOc_toString (ty:Sort) (st:pp_state) (w: Variable) =
-(*  fn (w:Variable * Sort) =>
+fun VarOc_toString (ty:Conglomerate) (st:pp_state) (w: Variable) =
+(*  fn (w:Variable * Conglomerate) =>
   case w of (v,ty) =>*)
   case w of (namelvl (na,lvl,h)) =>
   (
@@ -1589,7 +1589,7 @@ fun VarOc_toString (ty:Sort) (st:pp_state) (w: Variable) =
     (if (Nat.toInt lvl) - (#cnt st) < 0 then
       (ref BWhite)
      else  
-      (if List_in (w,ty) (#bound st) then Sort_color_boundvar ty else Sort_color_freevar ty)
+      (if List_in (w,ty) (#bound st) then Conglomerate_color_boundvar ty else Conglomerate_color_freevar ty)
     )
     (*(case oc of CFree => FREE_OBJ_VAR_COLOR | CBound => BOUND_OBJ_VAR_COLOR) *)
     (*^(case oc of CFree => "" | CBound => "$")*)
@@ -1645,7 +1645,7 @@ fun SmallType_pp (st:pp_state) (smty:SmallType) : string =
 (* ------- *)
 (*
   | TValue => "Value"
-  | OType => "Sort"
+  | OType => "Conglomerate"
 *)
 (* del, use variable instead
   | CMetaType t => !Class_upp_ref bound t
@@ -1653,7 +1653,7 @@ fun SmallType_pp (st:pp_state) (smty:SmallType) : string =
 (* todo | CVal2Type => *)
 
 (* TODO: check that everything is okay with encoding-decoding of large types *)
-fun Sort_pp (st:pp_state) (ty:Sort) : string =
+fun Conglomerate_pp (st:pp_state) (ty:Conglomerate) : string =
   case ty of
     OSmall smty      => (SmallType_pp (st:pp_state) smty)
   | (*TLarge lrty*)_ => ("Class"                    ) (*todo if necessary*)
@@ -1661,7 +1661,7 @@ fun Sort_pp (st:pp_state) (ty:Sort) : string =
 
 
 (*(s:upp_state)*)
-fun Sort_upp (st:pp_state) (ty:Sort) : string =
+fun Conglomerate_upp (st:pp_state) (ty:Conglomerate) : string =
   case ty of
     OSmall smty    => String_toColoredString (SmallType_pp (st:pp_state) smty) SMALL_TYPE_COLOR
   | (*TLarge _*) _ => String_toColoredString ("Class"                    )       TYPE_COLOR
@@ -1677,7 +1677,7 @@ fun smalltypeof (sva:SmallValue) : SmallType =
   | SVStmt     s => STStmt
 ;
 
-fun typeof (va:Value) : Sort =
+fun typeof (va:Value) : Conglomerate =
   case va of
   (* Large types: *)
     VClass    t => OClass
@@ -1696,7 +1696,7 @@ flag_print_code_decode := true;
 
 (*fun value_to_string (v:Value) Later!*)
 fun make_err (st:pp_state)(*(cur:Nat.t) bound*) sy v =
-  ("The argument has type " ^ (Sort_upp (st:pp_state) (typeof v)) ^ ", while it is expected to be " ^ sy)
+  ("The argument has type " ^ (Conglomerate_upp (st:pp_state) (typeof v)) ^ ", while it is expected to be " ^ sy)
 ;
 
 (* USE METAPROGRAMMING HERE! *)
@@ -1724,7 +1724,7 @@ in
 end);
 
 
-val smalltypes = ["Fm",(*"Class",*)"Ctx","Theory","Prf","Restr","Stmt"(*,"Value","Sort"*)]; 
+val smalltypes = ["Fm",(*"Class",*)"Ctx","Theory","Prf","Restr","Stmt"(*,"Value","Conglomerate"*)]; 
 
 
 val outstreamfilename = "generated_getters.ML";
@@ -1778,9 +1778,9 @@ fun get_Theory bound (v:Value) : Theory =
   | _ => raise(excErr (make_err bound "Theory" v) )
 ;
 (* ------- *)
-fun get_Sort bound (v:Value) : Sort =
+fun get_Conglomerate bound (v:Value) : Conglomerate =
   case v of
-    VSort f => f
+    VConglomerate f => f
   | _ => raise(excErr (make_err bound "Typ" v) )
 ;
 *)
@@ -1824,14 +1824,14 @@ fun StmtToFTruth (AStmt (th', g', f')) : Fm =
 (**
 
 (phi : Fm)
-((Encode (VFm $\phi$)) $\in$ (Encode (VSort $\phi$)) )
+((Encode (VFm $\phi$)) $\in$ (Encode (VConglomerate $\phi$)) )
 **)
 
 (* For encoding functions *)
 fun makestr (st:pp_state) (*(cur:Nat.t) (bound:BOUND)*) (v:Value) : string =
   let 
     val ty = (typeof v) (*get_Theory*)
-    val sty = Sort_upp (st:pp_state) (*(cur:Nat.t) bound 0*) ty
+    val sty = Conglomerate_upp (st:pp_state) (*(cur:Nat.t) bound 0*) ty
   in
     (sty ^ "To" ^ sty ^ "Code")
   end
@@ -1875,7 +1875,7 @@ and Val_upp (st:pp_state) (va:Value) : string = (
   case va of
     VSmall  sva => (SmallVal_upp (st:pp_state) sva)
   | VClass c    => (Class_upp (st:pp_state) c )
-  | VDec (t,ty) => ((String_toColoredString ("Dec"^(Sort_pp (st:pp_state) ty)) (ref ICyan))^"("^(Class_upp (st:pp_state) t)^")"
+  | VDec (t,ty) => ((String_toColoredString ("Dec"^(Conglomerate_pp (st:pp_state) ty)) (ref ICyan))^"("^(Class_upp (st:pp_state) t)^")"
   )) 
   ^ (optend "")
 )
@@ -1896,12 +1896,12 @@ fun decode (c : 'a Code) : 'a =
 ;
 *)
 
-and display_bvar (st:pp_state) (v:Variable) (ty:Sort) : string = (
+and display_bvar (st:pp_state) (v:Variable) (ty:Conglomerate) : string = (
 (
 "("^
   VarOc_toString ty (addbind (v,ty) st)(*((#cur st):Nat.t) [(v,ty)] ((#cnt st):int)*) v  (*???*)
 ) ^ ":" ^ (
-  (Sort_upp (st:pp_state)(*(cur:Nat.t) [] (cnt:int)*) ty)
+  (Conglomerate_upp (st:pp_state)(*(cur:Nat.t) [] (cnt:int)*) ty)
 )
 ^")"
 )
@@ -1935,15 +1935,15 @@ and Class_upp (st:pp_state) (x:ClassTerm) : string =
   | CEncFau => "FauCode"
   | CEncTau => "TauCode"
 *)  
-  | CEnc va => (String_toColoredString ("Enc"^(Sort_pp (st:pp_state) (typeof va))) (ref ICyan))
+  | CEnc va => (String_toColoredString ("Enc"^(Conglomerate_pp (st:pp_state) (typeof va))) (ref ICyan))
   | CEmb ty => (String_toColoredString ("Emb") (ref Cyan)) ^ "(" ^
   (*String_toColoredString (
-    (Sort_pp  (cur:Nat.t) bound ty)
+    (Conglomerate_pp  (cur:Nat.t) bound ty)
     (ref Green)
   )*)
-  (Sort_upp (st:pp_state) ty)
+  (Conglomerate_upp (st:pp_state) ty)
   ^")"
-  (*^(Sort_upp bound (typeof va))*)
+  (*^(Conglomerate_upp bound (typeof va))*)
   (*^"("^(Val_upp bound (TValue ty))^")"*)
   | CVal va  => "CVal("^(Val_upp (st:pp_state) va)^")"
   | CShift ts => Shift_upp (Class_upp) (st:pp_state) ts 
@@ -2155,11 +2155,11 @@ fun Variable_compaq (x : Variable) : Variable =
   case x of
     (namelvl (na,lvl)) => namelvl (na,Nat.succ lvl);
 (*  | IVar v => (?)  *)
-(*fun meta ((q1,q2,q3) : Variable * Sort * nat) = (q1,q2,Nat.succ q3);*)
+(*fun meta ((q1,q2,q3) : Variable * Conglomerate * nat) = (q1,q2,Nat.succ q3);*)
 
-fun TVar_compaq ((q1,q2) : Variable * Sort) : TVar = 
-  (Variable_compaq q1, Sort_compaq q2)
-(** Sic! Sorts don't have variables yet. It is necessary to increase metalevel of a type too, and it makes sense. **)
+fun TVar_compaq ((q1,q2) : Variable * Conglomerate) : TVar = 
+  (Variable_compaq q1, Conglomerate_compaq q2)
+(** Sic! Conglomerates don't have variables yet. It is necessary to increase metalevel of a type too, and it makes sense. **)
 and
  Stmt_compaq (s:Stmt) : Stmt =
   case s of
@@ -2183,12 +2183,12 @@ and
 (* ------- *)
 (* it is commented to avoid paradoxes in the future:
   | VValue v  => VValue (Val_compaq v)
-  | VSort ty => VSort (Sort_compaq ty)
+  | VConglomerate ty => VConglomerate (Conglomerate_compaq ty)
 *)
 (* ======= *)
   (** ANTIQUOTATION: Meta **)
   | VDec (t,ty) => VDec ((Class_compaq t),ty) (*sic! double-check the type *)
-and Sort_compaq (ty:Sort) : Sort =
+and Conglomerate_compaq (ty:Conglomerate) : Conglomerate =
   case ty of
     TFm  => TFm
   | OClass => OClass
@@ -2221,7 +2221,7 @@ and Class_compaq (t:ClassTerm) : ClassTerm =
   | CImage (t1,t2) => (CImage ((Class_compaq t1),(Class_compaq t1)))
   | CSets     => CSets
   | CEnc va   => CEnc (Val_compaq va)
-  | CEmb ty   => CEmb (Sort_compaq ty)
+  | CEmb ty   => CEmb (Conglomerate_compaq ty)
   | CVal va   => CVal (Val_compaq va)   
   | CShift ts => Shift_compaq ts Class_compaq
 and Fm_compaq (A:Fm): Fm =
@@ -2298,11 +2298,11 @@ fun Variable_meta (x : Variable) : Variable =
     (namelvl (na,lvl,h)) => namelvl (na,Nat.succ lvl, h)
 (*  | IVar v => IVar (Variable_meta v)(* no good...*)*)
 ;
-(*fun meta ((q1,q2,q3) : Variable * Sort * nat) = (q1,q2,Nat.succ q3);*)
+(*fun meta ((q1,q2,q3) : Variable * Conglomerate * nat) = (q1,q2,Nat.succ q3);*)
 
-fun TVar_meta ((q1,q2) : Variable * Sort) : TVar = 
-  (Variable_meta q1, Sort_meta q2)
-(** Sic! Sorts don't have variables yet. It is necessary to increase metalevel of a type too, and it makes sense. **)
+fun TVar_meta ((q1,q2) : Variable * Conglomerate) : TVar = 
+  (Variable_meta q1, Conglomerate_meta q2)
+(** Sic! Conglomerates don't have variables yet. It is necessary to increase metalevel of a type too, and it makes sense. **)
 and
  Stmt_meta (s:Stmt) : Stmt =
   case s of
@@ -2327,7 +2327,7 @@ and
   case va of
   (*| VVariable v => VVariable (Variable_meta v ) *)
     VClass    t => VClass    (   Class_meta t )
-  | VDec (t,ty) => VDec ((Class_meta t),(Sort_meta ty)) (*sic! double-check the type *)
+  | VDec (t,ty) => VDec ((Class_meta t),(Conglomerate_meta ty)) (*sic! double-check the type *)
 and SmallType_meta (ty:SmallType) : SmallType =
   case ty of
     STFm  => STFm
@@ -2336,7 +2336,7 @@ and SmallType_meta (ty:SmallType) : SmallType =
   | STPrf   => STPrf
   | STRestr => STRestr
   | STStmt  => STStmt
-and Sort_meta (ty:Sort) : Sort =
+and Conglomerate_meta (ty:Conglomerate) : Conglomerate =
   case ty of
     OClass    => OClass
   | OSmall st => (OSmall (SmallType_meta st))
@@ -2381,7 +2381,7 @@ and Class_meta (t:ClassTerm) : ClassTerm =
   | CImage (t1,t2) => (CImage ((Class_meta t1),(Class_meta t1)))
   | CSets     => CSets
   | CEnc va   => CEnc (Val_meta va)
-  | CEmb ty   => CEmb (Sort_meta ty)
+  | CEmb ty   => CEmb (Conglomerate_meta ty)
   | CVal va   => CVal (Val_meta va)
   | CShift ts => CShift (Shift_meta Class_meta ts)
 and Fm_meta (A:Fm): Fm =
@@ -2424,10 +2424,10 @@ and
 
 (* Double check: *)
 (* Polymorphic function: *)
-fun Bound_isFree (et:Sort)(*expected type*)
-  (A_isFree : BOUND -> (Variable * Sort) -> nat -> ''a -> bool)  
+fun Bound_isFree (et:Conglomerate)(*expected type*)
+  (A_isFree : BOUND -> (Variable * Conglomerate) -> nat -> ''a -> bool)  
   (bovar : BOUND) 
-  (x:Variable * Sort)
+  (x:Variable * Conglomerate)
   (aqtcnt:nat)
   (B:(''a Bound))
   : bool 
@@ -2445,9 +2445,9 @@ fun Bound_isFree (et:Sort)(*expected type*)
 ;
 
 fun Shift_isFree
-  (A_isFree : BOUND -> (Variable * Sort) -> nat -> ''a -> bool)  
+  (A_isFree : BOUND -> (Variable * Conglomerate) -> nat -> ''a -> bool)  
   (bovar : BOUND) 
-  (x:Variable * Sort)
+  (x:Variable * Conglomerate)
   (aqtcnt:nat)
   (S:(''a Shift))
   : bool =
@@ -2457,9 +2457,9 @@ fun Shift_isFree
 ;
 
 
-(*(bovar : (Variable * Sort) list)*)
+(*(bovar : (Variable * Conglomerate) list)*)
 
-fun Stmt_isFree (bovar : BOUND) (x:Variable * Sort) (aqtcnt:nat) (s:Stmt) : bool =
+fun Stmt_isFree (bovar : BOUND) (x:Variable * Conglomerate) (aqtcnt:nat) (s:Stmt) : bool =
   case s of
     AStmt (th, c, f) =>
     (
@@ -2469,7 +2469,7 @@ fun Stmt_isFree (bovar : BOUND) (x:Variable * Sort) (aqtcnt:nat) (s:Stmt) : bool
         orelse
       (Fm_isFree bovar x (aqtcnt:nat) f)
     )
-and SmallVal_isFree (bovar : BOUND) (x:Variable * Sort) (aqtcnt:nat) (sva:SmallValue) : bool =
+and SmallVal_isFree (bovar : BOUND) (x:Variable * Conglomerate) (aqtcnt:nat) (sva:SmallValue) : bool =
   case sva of
     SVFm f   => Fm_isFree bovar x (aqtcnt:nat) f
   | SVCtx c  => Ctx_isFree bovar x (aqtcnt:nat) c
@@ -2478,13 +2478,13 @@ and SmallVal_isFree (bovar : BOUND) (x:Variable * Sort) (aqtcnt:nat) (sva:SmallV
   | SVRestr r => (Restr_isFree bovar x (aqtcnt:nat) r)
   | SVStmt  s => (Stmt_isFree bovar x (aqtcnt:nat) s)
   | SVDec (t,ty) => (Class_isFree bovar x ((Nat.succ aqtcnt):nat) t)
-  (** andalso (Sort_isFree bovar x ((Nat.succ aqtcnt):nat) ty) **)
-and Val_isFree (bovar : BOUND) (x:Variable * Sort) (aqtcnt:nat) (va:Value) : bool =
+  (** andalso (Conglomerate_isFree bovar x ((Nat.succ aqtcnt):nat) ty) **)
+and Val_isFree (bovar : BOUND) (x:Variable * Conglomerate) (aqtcnt:nat) (va:Value) : bool =
   case va of (* Value is a collection of all syntax and simultaneously a part of it. *)
     VClass t => Class_isFree bovar x (aqtcnt:nat) t
   | VDec (t,ty) => (Class_isFree bovar x ((Nat.succ aqtcnt):nat) t)
-  (** andalso (Sort_isFree bovar x ((Nat.succ aqtcnt):nat) ty) **)
-and SmallType_isFree (bovar : BOUND)  (x:Variable * Sort) (aqtcnt:nat) (ty:SmallType) : bool =
+  (** andalso (Conglomerate_isFree bovar x ((Nat.succ aqtcnt):nat) ty) **)
+and SmallType_isFree (bovar : BOUND)  (x:Variable * Conglomerate) (aqtcnt:nat) (ty:SmallType) : bool =
   case ty of
     STFm     => false
   | STClassTerm  => false
@@ -2493,19 +2493,19 @@ and SmallType_isFree (bovar : BOUND)  (x:Variable * Sort) (aqtcnt:nat) (ty:Small
   | STPrf    => false
   | STRestr  => false
   | STStmt   => false
-and Sort_isFree (bovar : BOUND)  (x:Variable * Sort) (aqtcnt:nat) (ty:Sort) : bool =
+and Conglomerate_isFree (bovar : BOUND)  (x:Variable * Conglomerate) (aqtcnt:nat) (ty:Conglomerate) : bool =
   case ty of
     OClass  => false
   | OSmall sty => SmallType_isFree bovar x aqtcnt sty
 (* ------- *)
   | TValue => false
   | OType  => false
-and Theory_isFree (bovar : BOUND)  (x:Variable * Sort) (aqtcnt:nat) (th:Theory) : bool =
+and Theory_isFree (bovar : BOUND)  (x:Variable * Conglomerate) (aqtcnt:nat) (th:Theory) : bool =
   case th of
     Tau => false
   | Fau => false
   | Qau => false
-and Class_isFree (bovar : BOUND)  (x:Variable * Sort) (aqtcnt:nat) (t:ClassTerm) : bool =
+and Class_isFree (bovar : BOUND)  (x:Variable * Conglomerate) (aqtcnt:nat) (t:ClassTerm) : bool =
   case x of 
     (namelvl (q1,q3,h), q2) => (
   case t of
@@ -2573,7 +2573,7 @@ and Class_isFree (bovar : BOUND)  (x:Variable * Sort) (aqtcnt:nat) (t:ClassTerm)
   *)
   (** QUOTATION: Encoding the syntactic entities **)
   | CEnc va =>  Val_isFree bovar x (*(map TVar_meta bovar) (TVar_meta x)*) aqtcnt va
-  | CEmb ty => Sort_isFree bovar x (*(map TVar_meta bovar) (TVar_meta x)*) aqtcnt ty (*double check*) (** No need for chaging meta here! **)
+  | CEmb ty => Conglomerate_isFree bovar x (*(map TVar_meta bovar) (TVar_meta x)*) aqtcnt ty (*double check*) (** No need for chaging meta here! **)
   | CVal va  => Val_isFree bovar x aqtcnt va
   | CShift fs => Shift_isFree Class_isFree bovar x aqtcnt fs
   (* All bound variables become once more "meta". 
@@ -2581,7 +2581,7 @@ and Class_isFree (bovar : BOUND)  (x:Variable * Sort) (aqtcnt:nat) (t:ClassTerm)
   *)
 )
 (************* NO USE ANYMORE
-and RL_isFree (x:Sort Variable) (aqtcnt:nat) (rl:Restr list):bool =
+and RL_isFree (x:Conglomerate Variable) (aqtcnt:nat) (rl:Restr list):bool =
   case rl of
     [] => true
   (*| (CNotIn v)::ta => *)
@@ -2596,7 +2596,7 @@ and RL_isFree (x:Sort Variable) (aqtcnt:nat) (rl:Restr list):bool =
     end
   )
 *****************************)
-and Fm_isFree (bovar:BOUND)(x:Variable * Sort)(aqtcnt:nat)(A:Fm): bool =
+and Fm_isFree (bovar:BOUND)(x:Variable * Conglomerate)(aqtcnt:nat)(A:Fm): bool =
   (*case x of
     (na, ty, lvl,h) => ( *)
   case A of
@@ -2647,7 +2647,7 @@ and Fm_isFree (bovar:BOUND)(x:Variable * Sort)(aqtcnt:nat)(A:Fm): bool =
   | FVal va  => Val_isFree bovar x aqtcnt va
   | FShift fs => Shift_isFree Fm_isFree bovar x aqtcnt fs
 and
- Ctx_isFree (bovar:BOUND) (x : Variable * Sort) (aqtcnt:nat) (Gamma:Ctx) : bool =
+ Ctx_isFree (bovar:BOUND) (x : Variable * Conglomerate) (aqtcnt:nat) (Gamma:Ctx) : bool =
    case Gamma of
      XCtx l =>
        (disj_list (List.map (Fm_isFree bovar x aqtcnt) l) )
@@ -2656,7 +2656,7 @@ and
 (*   case x of
     (*CNotIn v => "#"^(SetVar_toString v)
   |*) CSubst (v',(*t*)va,lvl,h) => *)
- Restr_isFree (bovar:BOUND) (vty:Variable * Sort) (aqtcnt:nat) (r:Restr) : bool = (** It is not used. **)
+ Restr_isFree (bovar:BOUND) (vty:Variable * Conglomerate) (aqtcnt:nat) (r:Restr) : bool = (** It is not used. **)
    case vty of
      (nalvl, ty) => (
    case r of
@@ -2744,7 +2744,7 @@ I cannot have classes containing them be inserted in formula.
 
 *)
 
-type MTVar = Variable * Sort;  (*DEL    = TVar*)
+type MTVar = Variable * Conglomerate;  (*DEL    = TVar*)
 
 fun MTVar_eq (a:MTVar) (b:MTVar) = (a=b);
 
@@ -2853,7 +2853,7 @@ end;
 
 (*(TYPEDVARLIST) -> (Restr list) -> nat*)
 fun
-Bound_simsubst (et:Sort)
+Bound_simsubst (et:Conglomerate)
 (A_simsubst :  ss_state -> 'a -> 'a option)
 (ss:ss_state)
 (B:'a Bound): ('a Bound) option =
@@ -2868,7 +2868,7 @@ Bound_simsubst (et:Sort)
 all necessary functions function for a type as one object
 *)
 datatype ''a Fs4Typ = 
- ick of ((*isFree:*) BOUND -> (Variable * Sort) -> nat -> ''a -> bool ) *
+ ick of ((*isFree:*) BOUND -> (Variable * Conglomerate) -> nat -> ''a -> bool ) *
         ((*conve:*) Value->''a) *
         ((*ko:*) Variable->''a)
 ;
@@ -2877,12 +2877,12 @@ fun
 (** INPUT: 
 (acc : TYPEDVARLIST)  -- 
 (rl:Restr list) -- the list of substitutions, which are applied simultaneously.
-(x:(Variable * Sort)) -- the variable to be substituted
+(x:(Variable * Conglomerate)) -- the variable to be substituted
 If, accidently, rl has 2 substitutions of the same variable, then only the 1st one is working.
 **)
 (** todo: Is it possible to make 
 a registry of types, which can contain A_isFree, conve, and ko? Probably no. **)
-Variable_simsubst (X:Sort) A_isFree (conve:Value->''ClassTerm) (ko:Variable->''ClassTerm)
+Variable_simsubst (X:Conglomerate) A_isFree (conve:Value->''ClassTerm) (ko:Variable->''ClassTerm)
 (*(acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat)*)
 (ss:ss_state)
 (x:Variable) : ''ClassTerm option =
@@ -3024,7 +3024,7 @@ and
     Option.map VDec (
     Option_map2 (fn e1 => fn e2 => (e1,e2)) 
      (Class_simsubst  (ss:ss_state) t) (*sic!*)
-     (Sort_simsubst   (ss:ss_state) ty) (*sic! just in case, types should not have free variables *)
+     (Conglomerate_simsubst   (ss:ss_state) ty) (*sic! just in case, types should not have free variables *)
     )
 and SmallType_simsubst  (ss:ss_state) (sty:SmallType) : SmallType option =
   (SOME (
@@ -3036,7 +3036,7 @@ and SmallType_simsubst  (ss:ss_state) (sty:SmallType) : SmallType option =
   | TRestr  => TRestr
   | TStmt   => TStmt
   ))
-and Sort_simsubst  (ss:ss_state) (ty:Sort) : Sort option =
+and Conglomerate_simsubst  (ss:ss_state) (ty:Conglomerate) : Conglomerate option =
   (SOME (
   case ty of
     OClass      => OClass
@@ -3095,7 +3095,7 @@ and Restr_simsubst (ss:ss_state) (r:Restr) : Restr =
   | CImage (t1,t2) => (raise (excErr "work is in progress"))
   (*Option_map2 Image ((Class_simsubst acc rl t1),(Class_simsubst (ss:ss_state) t2))*)
   | CEnc        va => Option.map CEnc (Val_simsubst (ss_cons (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat)) va)
-  | CEmb        ty => Option.map CEmb (Sort_simsubst (ss_cons (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat)) ty)
+  | CEmb        ty => Option.map CEmb (Conglomerate_simsubst (ss_cons (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat)) ty)
   | CVal        va => Option.map CVal  (Val_simsubst   (ss:ss_state) va)  
   | CShift      ts => Option.map CShift (Shift_simsubst Class_simsubst  (ss:ss_state) ts)  
 end
@@ -3543,7 +3543,7 @@ fun ExisR_stmt (A:Fm)(va:Value)(x:Variable)(d:Stmt) : Stmt =
 ------------------- [(y is free for x in A) & (y is not free in (Fora x A),l)]
 (l |- (Fora x A))
 **)
-fun ForaR_stmt (A:Fm)(y:Variable)(x:Variable)(ty:Sort)(d:Stmt) : Stmt =
+fun ForaR_stmt (A:Fm)(y:Variable)(x:Variable)(ty:Conglomerate)(d:Stmt) : Stmt =
   case d of
     (AStmt (Fau, (XCtx l), Ayx)) =>
   let val rhs = (Fora (x,ty) A) in
@@ -3563,7 +3563,7 @@ fun ForaR_stmt (A:Fm)(y:Variable)(x:Variable)(ty:Sort)(d:Stmt) : Stmt =
   end
 ;
 (*???
-fun MakeMeta (ty:Sort) (t:ClassTerm) =
+fun MakeMeta (ty:Conglomerate) (t:ClassTerm) =
 case ty of
 | 
 *)
@@ -3575,7 +3575,7 @@ case ty of
 ((Exis x A), l |- B)
 **)
 
-fun ExisL_stmt (A:Fm)(y:Variable)(x:Variable)(ty:Sort)(d:Stmt) : Stmt =
+fun ExisL_stmt (A:Fm)(y:Variable)(x:Variable)(ty:Conglomerate)(d:Stmt) : Stmt =
     case d of
       (AStmt (Fau, (XCtx Ayxl),B)) =>
     (case Ayxl of
@@ -3759,11 +3759,11 @@ fun NegI (l:Ctx)(d:Thm) : Thm =
   | _ => ERROR "Not an imp to bot."
 ;
 
-fun Gen (l:Ctx)(x:Sort Variable) (phi:Fm) : Thm
+fun Gen (l:Ctx)(x:Conglomerate Variable) (phi:Fm) : Thm
   = STMT l (Fora x phi) cheat_prf
 ;
 
-fun B1(l:Ctx)(x:Sort Variable)(A:Fm)(B:Fm):Thm =
+fun B1(l:Ctx)(x:Conglomerate Variable)(A:Fm)(B:Fm):Thm =
   if (Fm_isFree bovar x A) orelse (disj_list (map (Fm_isFree [] x) l)) then
     ERROR ("Bernay's rule 1: "^(Variable_toString x)^" is a free variable in A:="^(!Fm_pp A))
   else
@@ -4405,7 +4405,7 @@ fun calcPlusT (acc:int) (p:Prf) (ln:int)
       val newthm = (ForaL_f A va x oldthm)
     in (newthm, (acc,oldthm,oldln+ln+1)::h) end
 and calcPlusV (acc:int) (p:Prf) (ln:int)
-  (ForaR_f: Fm -> Variable -> Variable -> Sort -> Thm -> Thm) A (y: Variable) x ty =
+  (ForaR_f: Fm -> Variable -> Variable -> Conglomerate -> Thm -> Thm) A (y: Variable) x ty =
     let
       val (oldthm, h) = (checkPlus acc p ln)
       val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
@@ -4657,7 +4657,7 @@ fun NegR_tac (g:Goal) : Goal list * Validation = (
       (PROVED l (if (Fm_eq f Atx) then (Fora x A) else f) (ForaR_prf p A y x))
     )
   )*)
-fun ForaR_tac_val (A:Fm)(y:Variable)(x:Variable)(ty:Sort) : Validation = (
+fun ForaR_tac_val (A:Fm)(y:Variable)(x:Variable)(ty:Conglomerate) : Validation = (
   fn (l:Thm list) => (
     case l of
       [th] => ForaR A y x ty th
@@ -4674,7 +4674,7 @@ Kon = Fora (x, A)
    todo: make smarter tactic, where A may be given.
    todo: check code
 *)
-fun ForaR_tac (y:Variable)(*(ty:Sort)*)(g:Goal) : Goal list * Validation = (
+fun ForaR_tac (y:Variable)(*(ty:Conglomerate)*)(g:Goal) : Goal list * Validation = (
   case g of
     (AStmt (th, (XCtx Ant), Kon)) =>
   (case Kon of
@@ -4714,7 +4714,7 @@ fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
 
 (*TODO!!!*)
 
-fun ExisL_tac_val (A:Fm)(y:Variable)(x:Variable)(ty:Sort) : Validation = (
+fun ExisL_tac_val (A:Fm)(y:Variable)(x:Variable)(ty:Conglomerate) : Validation = (
       fn (l:Thm list) =>
    (case l of
      [th] => ExisL A y x ty th
@@ -4788,7 +4788,7 @@ fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
 
 (**
 TODO LATER: 
-A function from Sort to a constructor of variables of the corresponding type.
+A function from Conglomerate to a constructor of variables of the corresponding type.
 OClass |-> VClass o CVar   
 OClass |-> VClass o CV
 
@@ -5585,10 +5585,10 @@ l |- phi
 )
 **)
 (* For higher-order logic:
-datatype Sort =
+datatype Conglomerate =
   i 
 | o
-| imp of Sort * Typ
+| imp of Conglomerate * Typ
 ;
 *)
 
@@ -6361,7 +6361,7 @@ fun main_DEMO() = (
   (*val _ = print_endl ("");*)
 (*
 *)
-  (* val CFm = CEnc (VSort TFm); *)
+  (* val CFm = CEnc (VConglomerate TFm); *)
   val CFm = CEmb TFm;
 (* 
   val CEncTau = CEnc (VTheory Tau);
