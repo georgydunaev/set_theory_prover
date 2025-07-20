@@ -299,10 +299,15 @@ Principle:
 (otherwise the complexity of the system grows infinitely during the implentation)
 **)
 
-(** SML-type of class terms: **)
-datatype Class (* it is not honest, because it is never fully defined... *) =
+
+(* DEPRECATED: "shift-to-term" approach is used instead.
+(it is never fully defined, so the naive induction on it leads to contradtictions)
+datatype Class =
     ClAntiquote of ClassTerm
-and ClassTerm = (* needed for representing classes *)
+and
+*)
+(** SML-type of class terms: **)
+datatype ClassTerm = (* needed for representing classes *)
   (** An arbitrary class constant(for demo): **)
     Cc
   (**===========TEMPORARY:=============**)(*it can be deleted later*)
@@ -379,6 +384,50 @@ and ClassTerm = (* needed for representing classes *)
   
   Numeration is a function, that produces a number.
   **)
+  (*Variants:
+  1) (using the membership relation)
+ 
+  (in case of term-type pair) 
+  "low-level"
+  CEnc of SetTerm
+  CEmb of SetType
+
+  2) (also using the membership relation)
+  
+  (in case of type-typeclass pair)
+  "middle-level"
+  CEmb of SetType
+  ( )  of ClassTerm 
+  
+  
+  2a) Any interesting examples? .
+  Functions(in sense of "class of functions")
+  Universes
+  SetTypes
+  
+  2b)  But it all can be done with using predicates on classes! What for? 
+  IDK
+  
+  2c)
+  SetType are valuated as sets anyway.
+  So in MK, there is no need for this "middle-level" type theory!
+  SetType are sets, and a class is availible for _any_ formula.
+  
+  2d) Why do I need it?
+  In MK, the only thing that is special about "middle-level type theory" 
+  is that it's types are guarantied to be classes, 
+  but also it restricts its terms to necessarily be sets.
+  
+  In NBG it is weaker that (3), because it has less types and because it has less terms.
+  In MK it is weaker that (3), because it has less types("\phi(x)" vs. "\phi(x)/\(x set)") and because it has less terms.
+  
+  
+  3) (using the unary predicates on conglomerate of all classes)  "high-level"
+    () of ClassTerm
+  app  of ConglomerateTerm  ?
+  
+  Not possible to include...
+  *)
   | CEnc of Value(*SetTerm TODO*) (* the output here is a term of a model of a syntactic entity *)
   (** Embedding of types: **)
   (**
@@ -432,7 +481,7 @@ and
     AStmt  of Theory * Ctx * Fm
 and
  (** Type of theories: ("au" is a postfix for a theory names) **)
-  Theory =  (*todo rename to TheoryTerm? *)
+  Theory =  (* todo: rename to TheoryTerm? *)
     Tau (** consistent, recursively axiomatizable foundational theory,
             it is being partially implemented, it is a metatheory of Fau  **)
   | Fau (** completion of a foundational theory, not recursively axiomatizable **)
@@ -543,9 +592,21 @@ and ConglomerateTerm =
   (** user-defined conglomerates: **)
     CongDef of Fm Bound
   (**  pre-defined conglomerates: **)
-  | OProp  (* (lam C, (C subset of { {} } ) ) *) 
+  | OProp  (* (lam C, (C subset of { {} } ) ) , but may be better to keep unspecified *) 
+  (* size of OProp is unspecified *)
   | OSet   (* (lam C, (C set)), aka  ((lam C, exists Q, C in Q) *)
+  (* OSet has class size *)
   | OClass (* corresponds to predicate (lam C, Top) *)
+  (* OClass has conglomerate size *)
+  | OFamily
+  (* OFamily has conglomerate size *)
+  | OTypei
+  (* OTypei has set size *)    
+  | OType (* in Rocq sense of "TypeInfinity" *)
+  (* OType has class size *)
+  | OTypeclass (* in Rocq sense*)
+  (* OTypeclass has conglomerate size *) 
+ 
   (* the following is unnecessary:
   (** Subconglomerates of OSet: 
   (no need! just inherit it from SetTerm ) 
