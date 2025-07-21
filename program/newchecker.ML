@@ -400,7 +400,7 @@ datatype ClassTerm = (* needed for representing classes *)
   ( )  of ClassTerm 
   
   
-  2a) Any interesting examples? .
+  2a) Any interesting examples?...
   Functions(in sense of "class of functions")
   Universes
   SetTypes
@@ -428,13 +428,13 @@ datatype ClassTerm = (* needed for representing classes *)
   
   Not possible to include...
   *)
-  | CEnc of Value(*SetTerm TODO*) (* the output here is a term of a model of a syntactic entity *)
+  | CEnc of SetTerm(*Value*)(*SetTerm TODO*) (* the output here is a term of a model of a syntactic entity *)
   (** Embedding of types: **)
   (**
    For every (fixed) interpretation of variables, all encodings of terms 
    are memebers of the embedding class of the corresponding type.
   **)
-  | CEmb of (*TODO: SetType-not enough?Enough...  ClassTerm is also enough! *) 
+  | CEmb of (*TODO: SetType-not enough?Enough...  ClassTerm is also enough! DEPRECATED *) 
   (*CURRENTLY WRONG:*)ConglomerateTerm(*SetType*) (* the output here is a small set of syntactic things/expressions/terms *)
   (********** Embedding of the semantic entities: **********)
   (**
@@ -899,20 +899,23 @@ fun zero_name  (v:string) : Variable = (namelvl (v, Nat.zero, SOME Nat.zero));
 (*META-*)
 
 (** Encoding **)
-val EncFm    :    Fm -> ClassTerm = CEnc o VFm   ;
-val EncClass : ClassTerm -> ClassTerm = CEnc o VClass;
-val EncCtx   :   Ctx -> ClassTerm = CEnc o VCtx  ;
+val EncFm    :    Fm -> ClassTerm = CEnc o SVFm   ;
+
+(*val EncClass : ClassTerm -> ClassTerm = CEnc o SVClass; DEPRECATED*)
+
+val EncCtx   :   Ctx -> ClassTerm = CEnc o SVCtx  ;
 (* ... *)
 
 (** Decoding **)
 val DecFm    : ClassTerm -> Fm    = (fn x => FVal (VDec (x,TFm   )));
-val DecClass : ClassTerm -> ClassTerm = (fn x => CVal (VDec (x,OClass)));(*
+(*val DecClass : ClassTerm -> ClassTerm = (fn x => CVal (VDec (x,OClass)));*)
+(*
 fun DecCtx   : ClassTerm -> Ctx   = (fn x => CVal2Ctx   (VDec (x,TCtx  )));
 ...*)
 
 (** Bold notation **)
 val BoldFm    :    Fm -> ClassTerm = EncFm   ;
-val BoldClass : ClassTerm -> ClassTerm = EncClass;
+(*val BoldClass : ClassTerm -> ClassTerm = EncClass;*)
 val BoldCtx   :   Ctx -> ClassTerm = EncCtx  ;
 (*...*)
 
@@ -921,13 +924,14 @@ val Dot : ClassTerm -> ClassTerm = AntiquoteClass;
 
 (** Lower corner **)
 val LCornerFm    = DecFm    o QuoteClass;
-val LCornerClass = DecClass o QuoteClass;(*
+(*val LCornerClass = DecClass o QuoteClass;*)
+(*
 val LCornerCtx   = DecCtx   o QuoteClass;
 ...*)
 
 (** Upper corner **)
 val UCornerFm    = AntiquoteClass o EncFm   ;
-val UCornerClass = AntiquoteClass o EncClass;
+(*val UCornerClass = AntiquoteClass o EncClass;*)
 val UCornerCtx   = AntiquoteClass o EncCtx  ;
 (*...*)
 
@@ -978,7 +982,9 @@ val fchi : Fm = (FVar vchi);
 (* ... *)
 
 (** ==== Bold symbols ==== **)
+(*
 (* Due to "Bold = Encode o Quote", every type is Class here. *)
+
 (** Sets **)
 val ab : ClassTerm = BoldClass ta;
 val bb : ClassTerm = BoldClass tb;
@@ -990,7 +996,7 @@ val Ab : ClassTerm = BoldClass tA;
 val Bb : ClassTerm = BoldClass tB;
 val Cb : ClassTerm = BoldClass tC;
 (* ... *)
-
+*)
 (** Formulas **)
 val phib : ClassTerm = BoldFm fphi;
 val psib : ClassTerm = BoldFm fpsi;
@@ -1831,7 +1837,7 @@ in
 \fun "^functna^" "^functargs^" : "^ty2^" =\n\
 \  case sva of\n\
 \    "^(prefix^ty2)^" f => f\n\
-\  | "^prefix^"Dec ((CEnc (VSmall sva)), T"^ty2^") => "^functna^" "^functargs^"\n\
+\  | "^prefix^"Dec ((CEnc ((*VSmall*) sva)), T"^ty2^") => "^functna^" "^functargs^"\n\
 \  | _ => raise(excErr (make_err (st:pp_state)(*(cur:Nat.t) bound*) \""^ty2^"\" (VSmall sva)) )\n\
 \;\n"
 
@@ -2055,7 +2061,7 @@ and ClassTerm_upp (st:pp_state) (x:ClassTerm) : string =
   | CEncFau => "FauCode"
   | CEncTau => "TauCode"
 *)  
-  | CEnc va => (String_toColoredString ("Enc"^(ConglomerateTerm_pp (st:pp_state) (typeof va))) (ref ICyan))
+  | CEnc sva => (String_toColoredString ("Enc"^(SetType_pp (st:pp_state) (smalltypeof sva))) (ref ICyan))
   | CEmb ty => (String_toColoredString ("Emb") (ref Cyan)) ^ "(" ^
   (*String_toColoredString (
     (ConglomerateTerm_pp  (cur:Nat.t) bound ty)
@@ -2500,7 +2506,7 @@ and ClassTerm_meta (t:ClassTerm) : ClassTerm =
   | CPower t  => CPower (ClassTerm_meta t)
   | CImage (t1,t2) => (CImage ((ClassTerm_meta t1),(ClassTerm_meta t1)))
   | CSets     => CSets
-  | CEnc va   => CEnc (Value_meta va)
+  | CEnc sva  => CEnc (SetTerm_meta sva)
   | CEmb ty   => CEmb (ConglomerateTerm_meta ty)
   | CVal va   => CVal (Value_meta va)
   | CShift ts => CShift (Shift_meta ClassTerm_meta ts)
@@ -2692,7 +2698,7 @@ and ClassTerm_isFree (bovar : BOUND)  (x:Variable * ConglomerateTerm) (aqtcnt:na
     )
   *)
   (** QUOTATION: Encoding the syntactic entities **)
-  | CEnc va =>  Value_isFree bovar x (*(map TVar_meta bovar) (TVar_meta x)*) aqtcnt va
+  | CEnc va => SetTerm_isFree bovar x (*(map TVar_meta bovar) (TVar_meta x)*) aqtcnt va
   | CEmb ty => ConglomerateTerm_isFree bovar x (*(map TVar_meta bovar) (TVar_meta x)*) aqtcnt ty (*double check*) (** No need for chaging meta here! **)
   | CVal va  => Value_isFree bovar x aqtcnt va
   | CShift fs => Shift_isFree ClassTerm_isFree bovar x aqtcnt fs
@@ -3059,21 +3065,36 @@ in
     end
 end
 ;
-
+(*** AFTER RED
+fun SetTerm2VClass (st:pp_state) (sva:SetTerm) : ClassTerm =
+  case sva of
+    VClass f => f
+  | VDec ((CEnc sva), OClass) => SetTerm2VClass (st:pp_state) (sva:SetTerm)
+  | _ => raise(excErr (make_err (st:pp_state) "Class" sva) )
+;
+(*{cur =(cur:Nat.t), bound = bound, cnt=0}(st:pp_state)*)
+fun SetTerm2VFm (st:pp_state) (sva:SetTerm) : Fm =
+  case sva of
+    VSmall sva => SetTerm2SVFm (st:pp_state) (sva:SetTerm) 
+  | VDec ((CEnc va), OSmall STFm) => SetTerm2VFm (st:pp_state) (sva:SetTerm)
+  | _ => raise(excErr (make_err (st:pp_state) "Fm" va) )
+;
+*)
+(* BEFORE REDUCING*)
 fun Value2VClass (st:pp_state) (va:Value) : ClassTerm =
   case va of
     VClass f => f
-  | VDec ((CEnc va), OClass) => Value2VClass (st:pp_state) (va:Value)
+  | VDec ((CEnc va), OClass) => Value2VClass (st:pp_state) ((VSmall va):Value)
   | _ => raise(excErr (make_err (st:pp_state) "Class" va) )
 ;
 (*{cur =(cur:Nat.t), bound = bound, cnt=0}(st:pp_state)*)
 fun Value2VFm (st:pp_state) (va:Value) : Fm =
   case va of
     VSmall sva => SetTerm2SVFm (st:pp_state) (sva:SetTerm) 
-  | VDec ((CEnc va), OSmall STFm) => Value2VFm (st:pp_state) (va:Value)
+  | VDec ((CEnc va), OSmall STFm) => Value2VFm (st:pp_state) ((VSmall va):Value)
   | _ => raise(excErr (make_err (st:pp_state) "Fm" va) )
 ;
-  
+(**)
 val ClassVariable_simsubst =
   Variable_simsubst OClass ClassTerm_isFree (Value2VClass pp_init) (CVar);
 
@@ -3214,7 +3235,7 @@ and Restr_simsubst (ss:ss_state) (r:Restr) : Restr =
   | CPower       t => Option.map Power (ClassTerm_simsubst (ss:ss_state) t)
   | CImage (t1,t2) => (raise (excErr "work is in progress"))
   (*Option_map2 Image ((ClassTerm_simsubst acc rl t1),(ClassTerm_simsubst (ss:ss_state) t2))*)
-  | CEnc        va => Option.map CEnc (Value_simsubst (ss_cons (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat)) va)
+  | CEnc        sva => Option.map CEnc (SetTerm_simsubst (ss_cons (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat)) sva)
   | CEmb        ty => Option.map CEmb (ConglomerateTerm_simsubst (ss_cons (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat)) ty)
   | CVal        va => Option.map CVal  (Value_simsubst   (ss:ss_state) va)  
   | CShift      ts => Option.map CShift (Shift_simsubst ClassTerm_simsubst  (ss:ss_state) ts)  
