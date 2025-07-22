@@ -2641,17 +2641,41 @@ and
 (*********************************)
 (******** isFree function ********)
 (*********************************)
+type isFree_state = 
+{
+  field_bovar : BOUND,
+  field_x:Variable * ConglomerateTerm,
+  field_aqtcnt:nat
+};
 
+fun isFree_cons x1 x2 x3 : isFree_state =
+{
+  field_bovar    = x1,
+  field_x        = x2,
+  field_aqtcnt   = x3
+};
+(*
+val isFree_init : isFree_state = ss_cons [] [] Nat.zero;
+*)
 (* Double check: *)
 (* Polymorphic function: *)
 fun Bound_isFree (et:ConglomerateTerm)(*expected type*)
-  (A_isFree : BOUND -> (Variable * ConglomerateTerm) -> nat -> ''a -> bool)  
-  (bovar : BOUND) 
+  (A_isFree : isFree_state ->(*BOUND -> (Variable * ConglomerateTerm) -> nat ->*) ''a -> bool)  
+  (st:isFree_state)
+(*
+  (bovar : BOUND)
   (x:Variable * ConglomerateTerm)
   (aqtcnt:nat)
+*)
   (B:(''a Bound))
   : bool 
-= (
+= 
+let
+  val (bovar : BOUND) = (#field_bovar st)
+  val (x:Variable * ConglomerateTerm) = (#field_x st)
+  val (aqtcnt:nat) = (#field_aqtcnt st)
+in
+(
   case x of
         (namelvl (na,lvl,h), ty) => (
   case B of
@@ -2659,11 +2683,14 @@ fun Bound_isFree (et:ConglomerateTerm)(*expected type*)
       if ((Variable_eq na v) andalso (et = ty)) then
         false
       else
-        (A_isFree ((namelvl (v,no,h),et)::bovar) x (aqtcnt:nat) f) (*DOUBLE CHECK: no instead of aqtcnt*)
+        (A_isFree 
+          (isFree_cons ((namelvl (v,no,h),et)::bovar) x (aqtcnt:nat))
+         f) (*DOUBLE CHECK: no instead of aqtcnt*)
     )
 ))
+end
 ;
-
+(*DEPRECATED
 fun Shift_isFree
   (A_isFree : BOUND -> (Variable * ConglomerateTerm) -> nat -> ''a -> bool)  
   (bovar : BOUND) 
@@ -2675,36 +2702,48 @@ fun Shift_isFree
     Quote     a => A_isFree (map TVar_meta bovar) (TVar_meta x) (         aqtcnt) (a)
   | Antiquote a => A_isFree (              bovar) (          x) (Nat.succ aqtcnt) (a)
 ;
-
+*)
 
 (*(bovar : (Variable * ConglomerateTerm) list)*)
 
-fun Stmt_isFree (bovar : BOUND) (x:Variable * ConglomerateTerm) (aqtcnt:nat) (s:Stmt) : bool =
+fun Stmt_isFree (st:isFree_state) (s:Stmt) : bool =
   case s of
     AStmt (th, c, f) =>
     (
-      (Theory_isFree bovar x (aqtcnt:nat) th)
+      (Theory_isFree (st:isFree_state) th)
         orelse
-      (Ctx_isFree bovar x (aqtcnt:nat) c)
+      (Ctx_isFree (st:isFree_state) c)
         orelse
-      (Fm_isFree bovar x (aqtcnt:nat) f)
+      (Fm_isFree (st:isFree_state) f)
     )
-and SetTerm_isFree (bovar : BOUND) (x:Variable * ConglomerateTerm) (aqtcnt:nat) (sva:SetTerm) : bool =
+and SetTerm_isFree (st:isFree_state) (sva:SetTerm) : bool =
+let
+  val (bovar : BOUND) = (#field_bovar st)
+  val (x:Variable * ConglomerateTerm) = (#field_x st)
+  val (aqtcnt:nat) = (#field_aqtcnt st)
+in
   case sva of
-    SVFm f   => Fm_isFree bovar x (aqtcnt:nat) f
-  | SVCtx c  => Ctx_isFree bovar x (aqtcnt:nat) c
-  | SVTheory th => Theory_isFree bovar x (aqtcnt:nat) th
+    SVFm f   => Fm_isFree (st:isFree_state) f
+  | SVCtx c  => Ctx_isFree (st:isFree_state) c
+  | SVTheory th => Theory_isFree (st:isFree_state) th
   | SVPrf   p => (raise (ERROR "(todo Prf_isFree)"))
-  | SVRestr r => (Restr_isFree bovar x (aqtcnt:nat) r)
-  | SVStmt  s => (Stmt_isFree bovar x (aqtcnt:nat) s)
-  | SVDec (t,ty) => (ClassTerm_isFree bovar x ((Nat.succ aqtcnt):nat) t)
+  | SVRestr r => (Restr_isFree (st:isFree_state) r)
+  | SVStmt  s => (Stmt_isFree (st:isFree_state) s)
+  | SVDec (t,ty) => (ClassTerm_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):nat)) t)
   (** andalso (ConglomerateTerm_isFree bovar x ((Nat.succ aqtcnt):nat) ty) **)
-and Value_isFree (bovar : BOUND) (x:Variable * ConglomerateTerm) (aqtcnt:nat) (va:Value) : bool =
+end
+and Value_isFree (st:isFree_state) (va:Value) : bool =
+let
+  val (bovar : BOUND) = (#field_bovar st)
+  val (x:Variable * ConglomerateTerm) = (#field_x st)
+  val (aqtcnt:nat) = (#field_aqtcnt st)
+in
   case va of (* Value is a collection of all syntax and simultaneously a part of it. *)
-    VClass t => ClassTerm_isFree bovar x (aqtcnt:nat) t
-  | VDec (t,ty) => (ClassTerm_isFree bovar x ((Nat.succ aqtcnt):nat) t)
-  (** andalso (ConglomerateTerm_isFree bovar x ((Nat.succ aqtcnt):nat) ty) **)
-and SetType_isFree (bovar : BOUND)  (x:Variable * ConglomerateTerm) (aqtcnt:nat) (ty:SetType) : bool =
+    VClass t => ClassTerm_isFree (st:isFree_state) t
+  | VDec (t,ty) => (ClassTerm_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):nat)) t)
+  (** andalso (ConglomerateTerm_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):nat)) ty) **)
+end
+and SetType_isFree (st:isFree_state) (ty:SetType) : bool =
   case ty of
     STFm     => false
   | STClassTerm  => false
@@ -2713,19 +2752,24 @@ and SetType_isFree (bovar : BOUND)  (x:Variable * ConglomerateTerm) (aqtcnt:nat)
   | STPrf    => false
   | STRestr  => false
   | STStmt   => false
-and ConglomerateTerm_isFree (bovar : BOUND)  (x:Variable * ConglomerateTerm) (aqtcnt:nat) (ty:ConglomerateTerm) : bool =
+and ConglomerateTerm_isFree (st:isFree_state) (ty:ConglomerateTerm) : bool =
   case ty of
     OClass  => false
-  | OSmall sty => SetType_isFree bovar x aqtcnt sty
+  | OSmall sty => SetType_isFree (st:isFree_state) sty
 (* ------- *)
   | TValue => false
   | OType  => false
-and Theory_isFree (bovar : BOUND)  (x:Variable * ConglomerateTerm) (aqtcnt:nat) (th:Theory) : bool =
+and Theory_isFree (st:isFree_state) (th:Theory) : bool =
   case th of
     Tau => false
   | Fau => false
   | Qau => false
-and ClassTerm_isFree (bovar : BOUND)  (x:Variable * ConglomerateTerm) (aqtcnt:nat) (t:ClassTerm) : bool =
+and ClassTerm_isFree (st:isFree_state) (t:ClassTerm) : bool =
+let
+  val (bovar : BOUND) = (#field_bovar st)
+  val (x:Variable * ConglomerateTerm) = (#field_x st)
+  val (aqtcnt:nat) = (#field_aqtcnt st)
+in
   case x of 
     (namelvl (q1,q3,h), q2) => (
   case t of
@@ -2753,13 +2797,13 @@ and ClassTerm_isFree (bovar : BOUND)  (x:Variable * ConglomerateTerm) (aqtcnt:na
       | _ => false
       )
      end
-    )    
+    )
   | Cc => false
 (*  | CEps (v, f) => if Variable_eq x v then false else (Fm_isFree bovar x f) *)
 (*  | CKappa B => BoundFm_isFree bovar x B *)
-  | CKappa B => Bound_isFree OClass Fm_isFree bovar x aqtcnt B
+  | CKappa B => Bound_isFree OClass Fm_isFree (st:isFree_state) B
 (*CLam
-  | CLam t   => Bound_isFree OClass ClassTerm_isFree bovar x aqtcnt t  (* avoid *)
+  | CLam t   => Bound_isFree OClass ClassTerm_isFree (st:isFree_state) t  (* avoid *)
 *)
 (*
   | CNone => false
@@ -2775,8 +2819,8 @@ and ClassTerm_isFree (bovar : BOUND)  (x:Variable * ConglomerateTerm) (aqtcnt:na
   *)
     
   | CEmptySet => false
-  | CPower t  => ClassTerm_isFree bovar x (aqtcnt:nat) t
-  | CImage (t1,t2) => ((ClassTerm_isFree bovar x (aqtcnt:nat) t1) orelse (ClassTerm_isFree bovar x (aqtcnt:nat) t1))
+  | CPower t  => ClassTerm_isFree (st:isFree_state) t
+  | CImage (t1,t2) => ((ClassTerm_isFree (st:isFree_state) t1) orelse (ClassTerm_isFree (st:isFree_state) t1))
   | CSets     => false
   (** DELETE: (val CMetaClass = CEnc o VClass;) 
   ANTIQUOTATION: Meta 
@@ -2792,17 +2836,20 @@ and ClassTerm_isFree (bovar : BOUND)  (x:Variable * ConglomerateTerm) (aqtcnt:na
     )
   *)
   (** QUOTATION: Encoding the syntactic entities **)
-  | CEnc va => SetTerm_isFree bovar x (*(map TVar_meta bovar) (TVar_meta x)*) aqtcnt va
-  | CEmb ty => ConglomerateTerm_isFree bovar x (*(map TVar_meta bovar) (TVar_meta x)*) aqtcnt ty (*double check*) (** No need for chaging meta here! **)
-  | CVal va  => Value_isFree bovar x aqtcnt va
+  | CEnc va => SetTerm_isFree 
+  (isFree_cons bovar x (*(map TVar_meta bovar) (TVar_meta x)*) aqtcnt) va
+  | CEmb ty => ConglomerateTerm_isFree 
+  (isFree_cons bovar x (*(map TVar_meta bovar) (TVar_meta x)*) aqtcnt) ty (*double check*) (** No need for chaging meta here! **)
+  | CVal va  => Value_isFree (st:isFree_state) va
 (*DEPRECATED
-  | CShift fs => Shift_isFree ClassTerm_isFree bovar x aqtcnt fs
+  | CShift fs => Shift_isFree ClassTerm_isFree (st:isFree_state) fs
 *)
-  | CAntiquote ct => Term_isFree ClassTerm_isFree bovar x aqtcnt ct
+  | CAntiquote ct => Term_isFree ClassTerm_isFree (st:isFree_state) ct
   (* All bound variables become once more "meta". 
      The variable being checked also becomes once more meta.
   *)
 )
+end
 (************* NO USE ANYMORE
 and RL_isFree (x:ConglomerateTerm Variable) (aqtcnt:nat) (rl:Restr list):bool =
   case rl of
@@ -2811,35 +2858,37 @@ and RL_isFree (x:ConglomerateTerm Variable) (aqtcnt:nat) (rl:Restr list):bool =
   | (CSubst (v,t))::ta => (
     let
       val A = not (Variable_eq x v)
-      val B = ClassTerm_isFree bovar x (aqtcnt:nat) t
+      val B = ClassTerm_isFree (st:isFree_state) t
     in
-        (if (A andalso B) then (RL_isFree bovar v (aqtcnt:nat) ta) else false)
+        (if (A andalso B) then (RL_isFree (isFree_cons bovar v (aqtcnt:nat)) ta) else false)
       orelse
-        (if (A orelse  B) then (RL_isFree bovar x (aqtcnt:nat) ta) else false)
+        (if (A orelse  B) then (RL_isFree (st:isFree_state) ta) else false)
     end
   )
 *****************************)
-and Fm_isFree (bovar:BOUND)(x:Variable * ConglomerateTerm)(aqtcnt:nat)(A:Fm): bool =
+and Term_isFree () ('a Term) : bool = 
+....TODO....
+and Fm_isFree (st:isFree_state)(A:Fm): bool =
   (*case x of
     (na, ty, lvl,h) => ( *)
   case A of
   (*bad: | CDot v => varcompare x v *)
     FBot => false
   | FTop => false
-  | FNeg f => Fm_isFree bovar x (aqtcnt:nat) f
-  | FImpl (f1, f2) => ((Fm_isFree bovar x (aqtcnt:nat) f1) orelse (Fm_isFree bovar x (aqtcnt:nat) f2))
-  | FIff  (f1, f2) => ((Fm_isFree bovar x (aqtcnt:nat) f1) orelse (Fm_isFree bovar x (aqtcnt:nat) f2))
-  | FAnd  (f1, f2) => ((Fm_isFree bovar x (aqtcnt:nat) f1) orelse (Fm_isFree bovar x (aqtcnt:nat) f2))
-  | FOr   (f1, f2) => ((Fm_isFree bovar x (aqtcnt:nat) f1) orelse (Fm_isFree bovar x (aqtcnt:nat) f2))
-  | FFora (ty,B) => Bound_isFree ty Fm_isFree bovar x (aqtcnt:nat) B
-  | FExis (ty,B) => Bound_isFree ty Fm_isFree bovar x (aqtcnt:nat) B
-  | FEq (t1,t2) => (ClassTerm_isFree bovar x (aqtcnt:nat) t1) orelse (ClassTerm_isFree bovar x (aqtcnt:nat) t2)
+  | FNeg f => Fm_isFree (st:isFree_state) f
+  | FImpl (f1, f2) => ((Fm_isFree (st:isFree_state) f1) orelse (Fm_isFree (st:isFree_state) f2))
+  | FIff  (f1, f2) => ((Fm_isFree (st:isFree_state) f1) orelse (Fm_isFree (st:isFree_state) f2))
+  | FAnd  (f1, f2) => ((Fm_isFree (st:isFree_state) f1) orelse (Fm_isFree (st:isFree_state) f2))
+  | FOr   (f1, f2) => ((Fm_isFree (st:isFree_state) f1) orelse (Fm_isFree (st:isFree_state) f2))
+  | FFora (ty,B) => Bound_isFree ty Fm_isFree (st:isFree_state) B
+  | FExis (ty,B) => Bound_isFree ty Fm_isFree (st:isFree_state) B
+  | FEq (t1,t2) => (ClassTerm_isFree (st:isFree_state) t1) orelse (ClassTerm_isFree (st:isFree_state) t2)
 (*
   | FExists t => (ClassTerm_isFree bovar x t)
   | CUnique t => (ClassTerm_isFree bovar x t)
 *)
 (*  | CQuoteFm t => Fm_isFree (Variable_meta x) t*)
-  | FTruth s => Stmt_isFree bovar x (aqtcnt:nat) s   (* maybe add one meta? maybe better not *)
+  | FTruth s => Stmt_isFree (st:isFree_state) s   (* maybe add one meta? maybe better not *)
     (*FTruth (eTh, eG, eF) =>
     (
       (ClassTerm_isFree bovar x eTh)
@@ -2857,36 +2906,49 @@ and Fm_isFree (bovar:BOUND)(x:Variable * ConglomerateTerm)(aqtcnt:nat)(A:Fm): bo
     )
   *)
   
-  | FIn (t1,t2) => (ClassTerm_isFree bovar x (aqtcnt:nat) t1) orelse (ClassTerm_isFree bovar x (aqtcnt:nat) t2)
-  | FSet t => (ClassTerm_isFree bovar x (aqtcnt:nat) t)
-  | FFunc t =>  (ClassTerm_isFree bovar x (aqtcnt:nat) t)
-  | FSub (t1,t2) => (ClassTerm_isFree bovar x (aqtcnt:nat) t1) orelse (ClassTerm_isFree bovar x (aqtcnt:nat) t2)
+  | FIn (t1,t2) => (ClassTerm_isFree (st:isFree_state) t1) orelse (ClassTerm_isFree (st:isFree_state) t2)
+  | FSet t => (ClassTerm_isFree (st:isFree_state) t)
+  | FFunc t =>  (ClassTerm_isFree (st:isFree_state) t)
+  | FSub (t1,t2) => (ClassTerm_isFree (st:isFree_state) t1) orelse (ClassTerm_isFree (st:isFree_state) t2)
 
   | FCF n => false
   
   | FClosure _ => false (** Sic! closure of formula. CLosure of Class is also possible! 
   closure works only on the level, so it must be either fixed or deleted!
   **)
-  | FVal va  => Value_isFree bovar x aqtcnt va
+  | FVal va  => Value_isFree (st:isFree_state) va
 (*DEPRECATED
-  | FShift fs => Shift_isFree Fm_isFree bovar x aqtcnt fs
+  | FShift fs => Shift_isFree Fm_isFree (st:isFree_state) fs
 *)
 and
- Ctx_isFree (bovar:BOUND) (x : Variable * ConglomerateTerm) (aqtcnt:nat) (Gamma:Ctx) : bool =
+ Ctx_isFree (st:isFree_state) (Gamma:Ctx) : bool =
+let
+  val (bovar : BOUND) = (#field_bovar st)
+  val (x:Variable * ConglomerateTerm) = (#field_x st)
+  val (aqtcnt:nat) = (#field_aqtcnt st)
+in
    case Gamma of
      XCtx l =>
-       (disj_list (List.map (Fm_isFree bovar x aqtcnt) l) )
+       (disj_list (List.map (Fm_isFree (st:isFree_state)) l) )
+end
 and
 
 (*   case x of
     (*CNotIn v => "#"^(SetVar_toString v)
   |*) CSubst (v',(*t*)va,lvl,h) => *)
- Restr_isFree (bovar:BOUND) (vty:Variable * ConglomerateTerm) (aqtcnt:nat) (r:Restr) : bool = (** It is not used. **)
+ Restr_isFree (st:isFree_state) (r:Restr) : bool = (** It is not used. **)
+let
+  val (bovar : BOUND) = (#field_bovar st)
+  val (x:Variable * ConglomerateTerm) = (#field_x st)
+  val (aqtcnt:nat) = (#field_aqtcnt st)
+  val vty = x
+in
    case vty of
      (nalvl, ty) => (
    case r of
-     CSubst (wlvl,va) => Value_isFree bovar vty aqtcnt va  (*DOUBLE CHECK IT! *)
+     CSubst (wlvl,va) => Value_isFree (isFree_cons bovar vty aqtcnt) va  (*DOUBLE CHECK IT! *)
    )
+end
 ;
 
 
