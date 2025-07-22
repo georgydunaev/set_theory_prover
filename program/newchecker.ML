@@ -210,87 +210,51 @@ type BindLevel = (nat option);
 datatype Variable =
   namelvl of string * nat * (nat option)
   
-(** this works for quotable types: **)
+(**
+
+The Standard ML, and PolyML don't support general polymorphic recursion.
+Due this limitation, even though it is possible to define the following type,"
 datatype 'a Term =
-  EVar       of Variable (* variables for terms, like x t phi *)
+  EVar       of Variable
 | EQuote     of 'a
 | EAntiquote of 'a Term Term
 ;
-(** for unquotable types, type of terms is implememted manually: e.g. for Class
-datatype ClassTerm =
-  CEVar       of Variable (* variables for terms, like x t phi *)
-(* ... some constructors here ... *)
-(* there is no quotation constructor for an unquotable type "| EQuote     of Class" *)
-| CEAntiquote of ClassTerm Term
-;
+", but the implementation of nested functions on it is signinficantly complicated
+by neccessity to have the maximal number of steps for ANY each such function, 
+what in its turn will lead to change of all infrastructure of the proof assistant.
+
+Using METAPROGAMMING allows to implement similar functions up to arbitrary finite 
+number of level.
+(currently even metaprogramming is not needed due to 3 levels, and the small amount of code)
+
+The best use is to instantiate 'a with some primitive type.
 **)
 
-  
-(*| QuoteVar of Variable *)
-(** Quote is needed for the minus first substitution 
-Amount of Quotes and the level are compensate each other.
-Maybe it is posible to require the amount of quoter to be minimal for easier comparison,
-but better do it during the comparison.
- **)
+(* Extend further if necessary: *)
 (*
-(** Defined to explain *)
-datatype TypedVariable =
-  Judgement of Variable * ConglomerateTerm
+datatype 'a TermTermTerm =
+  EEEVar       of Variable
+| EEEQuote     of 'a TermTerm
 ;
 *)
+
+datatype 'a TermTerm =
+  EEVar       of Variable
+| EEQuote     of 'a Term
 (*
-| IVar    of Variable (** variable of a variable: OPPOSITE NEEDED
-It is for e.g. changing bounded variable's names.
-It may be obsolete after moving to De Bruijn notation,
-but it is good to have it.
-**)
-(*| VVal2Fm  of Value*)
-(*| VfromVal of Value*)
+| EEAntiquote of 'a TermTermTerm
 *)
+and 'a Term =
+  EVar       of Variable    (* variables for terms, like x t phi *)
+| EQuote     of 'a           (* "quote" *)
+| EAntiquote of 'a TermTerm  (* "antiquote"/"cite" *)
 ;
 
-(**
-Variable is constructed out of a string name and a metalevel.
-The type of the variable is understood from its position in the formula.
-It is possible to have several variables with the same name, but different type.
-The color is used to display variable's type and whether it is bounded.
-**)
-
-
-
-(** sml-type of typed bindings: **)
-(*
-datatype ('ty,'e) Bound =
-    CBind of Variable * 'ty * 'e
-;
-
-The only use case are quantifiers,
-in the rest of the cases it is known what type is expected.
-*)
 
 (** SML-type of bindings: **)
 datatype 'a Bound =
     CBind of Variable * 'a
- (*NO! | CAntiquote of ('a Bound) Term
- datatype 'a BoundTerm =
-    CBind of (Variable Term) * 'a
- (* Uncertainity HERE!*)
- *)
 ;
-(*
-(*
-Universe of all sets, maximally "inductively" defined.
-(so here will be no need for a quotient type)
-*)
-datatype Set =
-    SEmptySet
-  | SNat
-  | STarski of Set (*intersection of all universes that the argument is in. *)
-
-(*hmmm... not possible?..*)
-
-*)
-
 (** 
 Principle:
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -298,7 +262,6 @@ Principle:
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 (otherwise the complexity of the system grows infinitely during the implentation)
 **)
-
 
 (* DEPRECATED: "shift-to-term" approach is used instead.
 (it is never fully defined, so the naive induction on it leads to contradtictions)
@@ -337,7 +300,9 @@ datatype ClassTerm = (* needed for representing classes *)
   (**==============META:================**)
 (*META-*)
   (** Quotation and antiquotation for classes: **)
+(* OLDSHIFT
   | CShift of ClassTerm Shift
+*)
   (*new: remark  CVar NOT EQUAL TO CAntiquote o EVar *)
   | CAntiquote of ClassTerm Term
 (*
@@ -539,8 +504,11 @@ L**)
 \ not usually written in the standard mathematical notation
 (see \url{ https://en.wikipedia.org/wiki/Diagonal_lemma }).
 L**)
-  (** Quotation and antiquotation for formulas: **)  
+  (** Quotation and antiquotation for formulas: **)
+  (*
   | FShift of Fm Shift (** this is for expressive meta **)
+  *)
+  | FAntiquote of Fm Term
 (*-META*)
 (**      Theory  **)
 (***** =================================BORDER================================= *****)
@@ -574,7 +542,7 @@ and
   (**** Universes: (Assuming Tarski's axiom.) ****)
   | STUn of nat (** A simple variant of implementation. ToDo: index type for universes. **)
   (** NEW: A type for a set of terms of a type. **)
-  | STTerms of ConglomerateTerm Term
+  | STTerms of ConglomerateTerm(* Term*)
   | STTypeTerm
   (*
     A quote of a proposition is a formula. 
@@ -814,13 +782,29 @@ type TVar  = (Variable * ConglomerateTerm)     ;
 type BOUND = (Variable * ConglomerateTerm) list;
 
 (*META-*)
+(*
+datatype 'a Term =
+  EVar       of Variable (* variables for terms, like x t phi *)
+| EQuote     of 'a
+| EAntiquote of 'a Term Term
+;
+| CAntiquote of ClassTerm Term
 
+*)
+
+val     QuoteClass : ClassTerm      -> ClassTerm Term      = (fn t => (EQuote     t));
+val AntiquoteClass : ClassTerm Term -> ClassTerm           = (fn t => (CAntiquote t));
+
+val     QuoteFm : Fm      -> Fm Term  = (fn f => (    EQuote f));
+val AntiquoteFm : Fm Term -> Fm       = (fn f => (FAntiquote f));
+
+(* BEFORE
 val     QuoteClass : ClassTerm -> ClassTerm = (fn t => (CShift (Quote     t)));
 val AntiquoteClass : ClassTerm -> ClassTerm = (fn t => (CShift (Antiquote t)));
 
 val     QuoteFm : Fm -> Fm = (fn f => (FShift   (    Quote f)));
 val AntiquoteFm : Fm -> Fm = (fn f => (FShift   (Antiquote f)));
-
+*)
 (*-META*)
 
 (*** Structure Thm ***)
@@ -920,7 +904,9 @@ val BoldCtx   :   Ctx -> ClassTerm = EncCtx  ;
 (*...*)
 
 (** Dot notation **)
+(***
 val Dot : ClassTerm -> ClassTerm = AntiquoteClass;
+
 
 (** Lower corner **)
 val LCornerFm    = DecFm    o QuoteClass;
@@ -934,7 +920,7 @@ val UCornerFm    = AntiquoteClass o EncFm   ;
 (*val UCornerClass = AntiquoteClass o EncClass;*)
 val UCornerCtx   = AntiquoteClass o EncCtx  ;
 (*...*)
-
+***)
 (*-META*)
 
 structure GlobalNames =
@@ -1748,13 +1734,13 @@ val  FmVarOc_toString = VarOc_toString TFm   ;
 
 fun String_Quote     (s:string) : string =     sLQuote ^ s ^ sRQuote;
 fun String_Antiquote (s:string) : string = sLAntiquote ^ s ^ sRAntiquote;
-
+(*
 fun Shift_upp (pp:pp_state->'a->string) (st:pp_state) (sh:'a Shift) : string = 
   case sh of
     Quote     a =>  String_Quote     (pp (cntinc st)(*(cur:Nat.t) bound (cnt+1)*) a)
   | Antiquote a =>  String_Antiquote (pp (cntdec st)(*(cur:Nat.t) bound (cnt-1)*) a)
 ;
-
+*)
 val ClassTerm_upp_ref =
   ref (fn (st:pp_state) => fn (t:ClassTerm) => "[CMetaType case is not yet defined]");
 
@@ -1980,6 +1966,65 @@ fun optend (s:string) : string =
 val specify_class : (Typ, Mono.Unspecified) Variable -> (Typ, Mono.Class) Variable 
  = Mono.specify_hlp OClass;
 *)
+(*
+datatype 'a Term =
+  EVar       of Variable
+| EQuote     of 'a
+| EAntiquote of 'a TermTerm
+;
+*)
+
+(* extension
+fun TermTermTerm_upp (ty:ConglomerateTerm) (a_upp:pp_state -> 'a TermTerm -> string)
+(st:pp_state) (at:'a TermTermTerm) : string = (
+let
+  (*
+  val tty = (OSmall (STTerms ty))
+  val att_upp = TermTermTerm_upp tty a_upp
+  *)
+in
+  case at of 
+    EEVar       v   => (VarOc_toString ty) (st:pp_state) v
+  | EEQuote     a   => String_Quote (a_upp (cntinc st) a )
+(*
+| EEAntiquote att => String_Antiquote (TermTermTermTerm_upp tty att_upp (cntdec st) att )
+*) 
+end
+);
+*)
+
+(* the difference is only in amount of "Term" *)
+fun TermTerm_upp (ty:ConglomerateTerm) (a_upp:pp_state -> 'a Term -> string)
+(st:pp_state) (at:'a TermTerm) : string = (
+let
+  (*
+  val tty = (OSmall (STTerms ty))
+  val att_upp = TermTerm_upp tty a_upp
+  *)
+in
+  case at of 
+    EEVar       v   => (VarOc_toString ty) (st:pp_state) v
+  | EEQuote     a   => String_Quote (a_upp (cntinc st) a )
+(*
+| EEAntiquote att => String_Antiquote (TermTermTerm_upp tty att_upp (cntdec st) att )
+*) 
+end
+);
+
+
+fun Term_upp (ty:ConglomerateTerm) (a_upp:pp_state -> 'a -> string)
+(st:pp_state) (at:'a Term) : string = (
+let
+  val tty = (OSmall (STTerms ty))
+  val att_upp = Term_upp tty a_upp
+in
+  case at of 
+    EVar       v   => (VarOc_toString ty) (st:pp_state) v
+  | EQuote     a   => String_Quote     (a_upp (cntinc st) a )
+  | EAntiquote att => String_Antiquote (TermTerm_upp tty att_upp (cntdec st) att ) 
+end
+);
+  
 fun SetTerm_upp (st:pp_state) (sva:SetTerm) : string = (
   (optbegin (makestr (st:pp_state) (*(cur:Nat.t) bound*) (VSmall sva))) ^ 
   (
@@ -1990,7 +2035,7 @@ fun SetTerm_upp (st:pp_state) (sva:SetTerm) : string = (
   | SVTheory  th => (Theory_upp (st:pp_state) th )
   | SVPrf      p => "(todo Prf_upp)"(* Prf_upp bound p *)
   | SVRestr    r => ( Restr_upp (st:pp_state) r  )
-  | SVStmt     s' => (  Stmt_upp (st:pp_state) s'  )
+  | SVStmt     s' => ( Stmt_upp (st:pp_state) s' )
   | SVDec (t,ty) => ((String_toColoredString ("Dec"^(SetType_pp (st:pp_state) ty)) (ref ICyan))^"("^(ClassTerm_upp (st:pp_state) t)^")"
   )) 
   ^ (optend "")
@@ -2072,7 +2117,10 @@ and ClassTerm_upp (st:pp_state) (x:ClassTerm) : string =
   (*^(ConglomerateTerm_upp bound (typeof va))*)
   (*^"("^(Value_upp bound (TValue ty))^")"*)
   | CVal va  => "CVal("^(Value_upp (st:pp_state) va)^")"
-  | CShift ts => Shift_upp (ClassTerm_upp) (st:pp_state) ts 
+(*
+  | CShift ts => Shift_upp (ClassTerm_upp) (st:pp_state) ts
+*)
+  | CAntiquote ctt => "CAntiquote("^(Term_upp OClass (ClassTerm_upp) st ctt)^")"
 and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
  Restr_upp (st:pp_state) (x:Restr) : string =
   case x of
@@ -2138,7 +2186,10 @@ and
 
   | FClosure f => "Closure("^(Fm_uppb_hlp f true)^")"
   | FVal va  => (*"Val2Fm("^*)(Value_upp (st:pp_state) va)(*^")"*) (* no need to print a technical thing *)
+(*DEPRECATED
   | FShift fs => Shift_upp (Fm_upp) (st:pp_state) fs 
+*)
+  | FAntiquote ptt => "CAntiquote("^(Term_upp OProp (Fm_upp) st ptt)^")"
   end
 and
  Fm_upp (st:pp_state) (x:Fm) = Fm_upp_hlp (st:pp_state) (x:Fm) true(*false*)
@@ -2403,6 +2454,8 @@ fun Bound_meta
   )
 ;
 
+(*DEPRECATED
+
 fun Shift_meta
   (A_meta : ''a -> ''a)  
   (S:(''a Shift))
@@ -2414,7 +2467,9 @@ fun Shift_meta
   )
 ;
 
-(*
+*)
+
+(*===========
 fun Variable_meta ((namelvl (na,lvl)) : Variable) : Variable =
   namelvl (na,Nat.succ lvl,h);
 *)
@@ -2424,7 +2479,40 @@ fun Variable_meta (x : Variable) : Variable =
     (namelvl (na,lvl,h)) => namelvl (na,Nat.succ lvl, h)
 (*  | IVar v => IVar (Variable_meta v)(* no good...*)*)
 ;
-(*fun meta ((q1,q2,q3) : Variable * ConglomerateTerm * nat) = (q1,q2,Nat.succ q3);*)
+(*fun meta ((q1,q2,q3) : Variable * ConglomerateTerm * nat) = (q1,q2,Nat.succ q3); =======*)
+
+fun TermTerm_meta
+  (AT_meta : ''a Term -> ''a Term)  
+  (S:(''a TermTerm))
+  : (''a TermTerm)
+= (
+let
+  (*val ATT_meta = TermTerm_meta (Term_meta A_meta)*)
+in
+  case S of
+    EEVar v       => EEVar (Variable_meta v)
+  | EEQuote     a => EEQuote (AT_meta a) (** no optimisation here! it must be predictable **)
+  (*| EEAntiquote att => EAntiquote (ATT_meta a) *)
+end
+  )
+;
+
+fun Term_meta
+  (A_meta : ''a -> ''a)  
+  (S:(''a Term))
+  : (''a Term)
+= (
+let
+  val ATT_meta = TermTerm_meta (Term_meta A_meta)
+in
+  case S of
+    EVar v       => EVar (Variable_meta v)
+  | EQuote     a =>     EQuote (A_meta a) (** no optimisation here! it must be predictable **)
+  | EAntiquote att => EAntiquote (ATT_meta att) 
+end
+  )
+;
+
 
 fun TVar_meta ((q1,q2) : Variable * ConglomerateTerm) : TVar = 
   (Variable_meta q1, ConglomerateTerm_meta q2)
@@ -2509,7 +2597,9 @@ and ClassTerm_meta (t:ClassTerm) : ClassTerm =
   | CEnc sva  => CEnc (SetTerm_meta sva)
   | CEmb ty   => CEmb (ConglomerateTerm_meta ty)
   | CVal va   => CVal (Value_meta va)
+(*DEPRECATED  
   | CShift ts => CShift (Shift_meta ClassTerm_meta ts)
+*)
 and Fm_meta (A:Fm): Fm =
   case A of
     FBot => FBot
@@ -2531,7 +2621,11 @@ and Fm_meta (A:Fm): Fm =
   | FCF n => FCF n (*DEL*)  
   | FClosure f => FClosure f
   | FVal va  => FVal (Value_meta va) (** DOUBLE CHECK THAT **)
+(*DEPRECATED
   | FShift ts => FShift (Shift_meta Fm_meta ts)
+*)
+  | FAntiquote ptt => FAntiquote (Term_meta (*OClass*) (Fm_meta) (*st*) ptt)
+(*  | CAntiquote ctt => "CAntiquote("^(Term_upp OClass (ClassTerm_upp) st ctt)^")"*)
 and
  Ctx_meta (Gamma:Ctx) : Ctx =
    case Gamma of
@@ -2701,7 +2795,10 @@ and ClassTerm_isFree (bovar : BOUND)  (x:Variable * ConglomerateTerm) (aqtcnt:na
   | CEnc va => SetTerm_isFree bovar x (*(map TVar_meta bovar) (TVar_meta x)*) aqtcnt va
   | CEmb ty => ConglomerateTerm_isFree bovar x (*(map TVar_meta bovar) (TVar_meta x)*) aqtcnt ty (*double check*) (** No need for chaging meta here! **)
   | CVal va  => Value_isFree bovar x aqtcnt va
+(*DEPRECATED
   | CShift fs => Shift_isFree ClassTerm_isFree bovar x aqtcnt fs
+*)
+  | CAntiquote ct => Term_isFree ClassTerm_isFree bovar x aqtcnt ct
   (* All bound variables become once more "meta". 
      The variable being checked also becomes once more meta.
   *)
@@ -2771,7 +2868,9 @@ and Fm_isFree (bovar:BOUND)(x:Variable * ConglomerateTerm)(aqtcnt:nat)(A:Fm): bo
   closure works only on the level, so it must be either fixed or deleted!
   **)
   | FVal va  => Value_isFree bovar x aqtcnt va
+(*DEPRECATED
   | FShift fs => Shift_isFree Fm_isFree bovar x aqtcnt fs
+*)
 and
  Ctx_isFree (bovar:BOUND) (x : Variable * ConglomerateTerm) (aqtcnt:nat) (Gamma:Ctx) : bool =
    case Gamma of
@@ -3276,7 +3375,9 @@ and
   
   | FClosure   f => SOME (FClosure f)
   | FVal   va => Option.map  FVal (Value_simsubst   (ss:ss_state) va)
+(*DEPRECATED
   | FShift  fs => Option.map FShift (Shift_simsubst Fm_simsubst  (ss:ss_state) fs)
+*)
 (*  | CShift ts  => Option.map CShift (ClassTerm_simsubst  (ss:ss_state) ts)  *)
 and
 (* old 
