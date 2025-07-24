@@ -412,7 +412,7 @@ datatype ClassTerm = (* needed for representing classes *)
        CVal(VNatTerm(max(x,y))) = union({CVal(VNatTerm(x)),CVal(VNatTerm(y))})
   **)
   | CVal       of Value (* semantic; it is both interpretation and "type conversion". *)
-(*| CSetType of SetType  ( CSetType === (CVal o SVSetType) ) *)
+(*| CSetType of SetType  ( CSetType === (CVal o SESetType) ) *)
 (*
   | CInterpr of Value ( * semantic * )
 ( **
@@ -444,6 +444,10 @@ and
   (** Type of statements: **)
   Stmt =
     AStmt  of Theory * Ctx * Fm
+(*
+Originally it is: "AStmt  of Theory * Ctx * Fm".
+But due to metalevel type-to-term shift, so it needs to be changed.
+*)
 and
  (** Type of theories: ("au" is a postfix for a theory names) **)
   Theory =  (* todo: rename to TheoryTerm? *)
@@ -600,39 +604,50 @@ It is not possible to stora a proposition, only a formula. ((formula) = (proposi
 Values and their types:
 
 (* values with a quotation-induced shift of type: *)
-typeof (VProp      (f:Fm)       ) = TProp
-typeof (VClass     (c:ClassTerm)) = OClass
+to_string (typeof (VProp      (f:Fm)       )) = "Prop"
+to_string (typeof (VClass     (c:ClassTerm))) = "Class"
 
 (* values without a quotation-induced shift of type: *)
-typeof (VFm        (f:Fm)       ) = TFm
-typeof (VClassTerm (c:ClassTerm)) = OClassTerm
+to_string (typeof (VFm        (f:Fm)       )) = "TFm"
+to_string (typeof (VClassTerm (c:ClassTerm))) = "OClassTerm"
 
 Idea: "Syntactic objects coincide (or almost coincide in case of bindings) with their terms."
 (if De Bruijn's index is used, then it seems to coincide, but the display of formmulas is more old-fashioned, with named variables. But it still needs to be of different type i suppose, otherewise confusion on the lower level(on a quote-level).)
 
 *)
-and SetTerm =
+and SetTerm = (*
+(not the whol)
+NO TYPE SHIFT HERE, because elements are already terms. Is it a SML-level subtype? *)
   (**** Tiny syntactic objects: ****)
-    (*SVTypedVariable  of Variable*)
-    SVFm        of Fm
-  | SVCtx       of Ctx
-  | SVTheory    of Theory
-  | SVPrf       of Prf
-  | SVRestr     of Restr
-  | SVStmt      of Stmt
+    (*SETypedVariable  of Variable*)
+    SEFm        of Fm (* Fm = PropTerm*)
+  | SECtx       of Ctx (* Fm list *)
+  | SETheory    of Theory
+  | SEPrf       of Prf (* Prf = ThmTerm (maybe)*)
+  | SERestr     of Restr
+  | SEStmt      of Stmt
   
-  | SVVari      of Variable
+  | SEVari      of Variable
   (** (inheritance of some standard SML types as small objects...) **)
-  | SVUnit
-  | SVBool      of bool
-  | SVString    of string
+  | SEUnit
+  | SEBool      of bool
+  | SEString    of string
   (**** All types up to medium are also values. ****)
-  | SVSetType of SetType
-  | SVDec       of ClassTerm * SetType
-and Value =
+  | SESetType   of SetType
+(*
+  | SEConglomerateType of ConglomerateType
+*)
+  | SEDec       of ClassTerm * SetType (* What is a default value if cannot decode emptyset or better V and move it to Value?*)
+and Value = (* THERE IS A TYPE SHIFT HERE! *)
   (**** Arbitrary, potentially large objects: ****)
     VClass      of ClassTerm
-  | VSmall      of SetTerm
+  | VSet      of SetTerm
+  | VProp       of Fm   (* Fm = PropTerm *)
+(*
+There are two typings:
+1) Typing of a SetTerm with a SetTerm, such that their the valueation of judgment is set-theoretically true. ("(ta:tA)" |-> "for any (v:Variable->Class), F |- < v(ta) in v(tA) >" )
+
+*)  
   | VDec        of ClassTerm * ConglomerateTerm
   (** VDec is here because implementing a decoder for an arbitrary class is too hard **)
 (**
@@ -656,7 +671,7 @@ and Expr = (** to be developed... **)
   | abs of SetType * (Expr Bound)   (** abstraction **)
   | app of Expr * Expr  (** application **)
 and
-  Prf =
+  Prf = (* Prf = ThmTerm *)
         PCheat_prf of Stmt
   | PWeakening_prf of  Fm * Prf
   |      PWeak_prf of Ctx * Prf
@@ -751,30 +766,30 @@ val TPrf      = OSmall STPrf     ;
 val TRestr    = OSmall STRestr   ;
 val TStmt     = OSmall STStmt    ;
 
-(*val VVariable = VSmall o SVTypedVariable;*)
-val VFm       = VSmall o SVFm      ;
-val VCtx      = VSmall o SVCtx     ;
-val VTheory   = VSmall o SVTheory  ;
-val VPrf      = VSmall o SVPrf     ;
-val VRestr    = VSmall o SVRestr   ;
-val VStmt     = VSmall o SVStmt    ;
+(*val VVariable = VSet o SETypedVariable;*)
+val VFm       = VSet o SEFm      ;
+val VCtx      = VSet o SECtx     ;
+val VTheory   = VSet o SETheory  ;
+val VPrf      = VSet o SEPrf     ;
+val VRestr    = VSet o SERestr   ;
+val VStmt     = VSet o SEStmt    ;
 
-val VSetType = VSmall o SVSetType   ;
+val VSetType = VSet o SESetType   ;
 (*
-    SVVariable  of Variable
-  | SVFm        of Fm
-  | SVCtx       of Ctx
-  | SVTheory    of Theory
-  | SVPrf       of Prf
-  | SVRestr     of Restr
-  | SVStmt      of Stmt
+    SEVariable  of Variable
+  | SEFm        of Fm
+  | SECtx       of Ctx
+  | SETheory    of Theory
+  | SEPrf       of Prf
+  | SERestr     of Restr
+  | SEStmt      of Stmt
   (** (inheritance of some standard SML types as small objects...) **)
-  | SVUnit
-  | SVBool      of bool
-  | SVString    of string
+  | SEUnit
+  | SEBool      of bool
+  | SEString    of string
   (**** All types up to medium are also values. ****)
   (*| VTinyType  of TinyType *)
-  | SVSetType of SetType
+  | SESetType of SetType
 *)
 
 
@@ -883,11 +898,11 @@ fun zero_name  (v:string) : Variable = (namelvl (v, Nat.zero, SOME Nat.zero));
 (*META-*)
 
 (** Encoding **)
-val EncFm    :    Fm -> ClassTerm = CEnc o SVFm   ;
+val EncFm    :    Fm -> ClassTerm = CEnc o SEFm   ;
 
-(*val EncClass : ClassTerm -> ClassTerm = CEnc o SVClass; DEPRECATED*)
+(*val EncClass : ClassTerm -> ClassTerm = CEnc o SEClass; DEPRECATED*)
 
-val EncCtx   :   Ctx -> ClassTerm = CEnc o SVCtx  ;
+val EncCtx   :   Ctx -> ClassTerm = CEnc o SECtx  ;
 (* ... *)
 
 (** Decoding **)
@@ -1657,40 +1672,47 @@ fun ConglomerateTerm_color_boundvar (ty:ConglomerateTerm) =
 ;
 
 type ('s, 'a) lens = {
-  get : 's -> 'a,
-  set : 'a -> 's -> 's
+  field_get : 's -> 'a,
+  field_set : 'a -> 's -> 's
 }
 
 type pp_state = 
 {
-  cur   : Nat.t,
-  bound : BOUND,
-  cnt   : int
+  field_cur   : Nat.t,
+  field_bound : BOUND,
+  field_cnt   : int
 };
 
 val pp_init : pp_state =
 {
-  cur   = Nat.zero,
-  bound = [],
-  cnt   = 0  (*quotecnt*)
+  field_cur   = Nat.zero,
+  field_bound = [],
+  field_cnt   = 0  (*quotecnt*)
 }
 
 val cntLens : (pp_state, int) lens = {
-  get = fn p => #cnt p,
-  set = fn new_cnt => fn p => {cur = #cur p, bound = #bound p, cnt = new_cnt}
+  field_get = fn p => #field_cnt p,
+  field_set = fn new_cnt => fn p => {
+    field_cur   = #field_cur   p,
+    field_bound = #field_bound p,
+    field_cnt   = new_cnt
+  }
 }
 
 val boundLens : (pp_state, BOUND) lens = {
-  get = fn p => #bound p,
-  set = fn new_bound => fn p => {cur = #cur p, bound = new_bound, cnt = #cnt p}
+  field_get = fn p => #field_bound p,
+  field_set = fn new_bound => fn p => {
+    field_cur   = #field_cur p,
+    field_bound = new_bound,
+    field_cnt   = #field_cnt p}
 }
 
 
-fun cntinc st = (#set cntLens) ((#cnt st)+1) st;
-fun cntdec st = (#set cntLens) ((#cnt st)-1) st;
+fun cntinc st = (#field_set cntLens) ((#field_cnt st)+1) st;
+fun cntdec st = (#field_set cntLens) ((#field_cnt st)-1) st;
 
 
-fun addbind ar(*(v,ty)*) st = (#set boundLens) ((ar::(#bound st))) st;
+fun addbind ar(*(v,ty)*) st = (#field_set boundLens) ((ar::(#field_bound st))) st;
 
 
 
@@ -1699,12 +1721,12 @@ fun VarOc_toString (ty:ConglomerateTerm) (st:pp_state) (w: Variable) =
   case w of (v,ty) =>*)
   case w of (namelvl (na,lvl,h)) =>
   (
-    Variable_toColoredString ((#cur st):Nat.t) w
+    Variable_toColoredString ((#field_cur st):Nat.t) w
     
-    (if (Nat.toInt lvl) - (#cnt st) < 0 then
+    (if (Nat.toInt lvl) - (#field_cnt st) < 0 then
       (ref BWhite)
      else  
-      (if List_in (w,ty) (#bound st) then ConglomerateTerm_color_boundvar ty else ConglomerateTerm_color_freevar ty)
+      (if List_in (w,ty) (#field_bound st) then ConglomerateTerm_color_boundvar ty else ConglomerateTerm_color_freevar ty)
     )
     (*(case oc of CFree => FREE_OBJ_VAR_COLOR | CBound => BOUND_OBJ_VAR_COLOR) *)
     (*^(case oc of CFree => "" | CBound => "$")*)
@@ -1746,7 +1768,7 @@ fun Shift_upp (pp:pp_state->'a->string) (st:pp_state) (sh:'a Shift) : string =
 *)
 val ClassTerm_upp_ref =
   ref (fn (st:pp_state) => fn (t:ClassTerm) => "[CMetaType case is not yet defined]");
-
+(* ORIGINALLY:
 fun SetType_pp (st:pp_state) (smty:SetType) : string =
   case smty of
     SFm     => "Fm"
@@ -1756,7 +1778,6 @@ fun SetType_pp (st:pp_state) (smty:SetType) : string =
   | SRestr  => "Restr"
   | SStmt   => "Stmt"
   | _       => "?"
-;
 (* ------- *)
 (*
   | TValue => "Value"
@@ -1766,30 +1787,62 @@ fun SetType_pp (st:pp_state) (smty:SetType) : string =
   | CMetaType t => !ClassTerm_upp_ref bound t
 *)
 (* todo | CVal2Type => *)
+;
+*)
 
+(** with term-to-type shift: **)
+fun SetType_pp (st:pp_state) (smty:SetType) : string =
+  case smty of
+    SFm     => "Fm"
+  | SCtx    => "Ctx"
+  | STheory => "Theory"
+  | SPrf    => "Prf"
+  | SRestr  => "Restr"
+  | SStmt   => "Stmt"
+  | _       => "?"
+  
+(** with term-to-type shift: **)
 (* TODO: check that everything is okay with encoding-decoding of large types *)
 fun ConglomerateTerm_pp (st:pp_state) (ty:ConglomerateTerm) : string =
   case ty of
     OSmall smty      => (SetType_pp (st:pp_state) smty)
   | (*TLarge lrty*)_ => ("Class"                    ) (*todo if necessary*)
 ;
-
+(*
+and ConglomerateTerm =
+    CongDef of Fm Bound
+  (**  pre-defined conglomerates: **)
+  | OProp  (* (lam C, (C subset of { {} } ) ) , but may be better to keep unspecified *) 
+  (* size of OProp is unspecified *)
+  | OSet   (* (lam C, (C set)), aka  ((lam C, exists Q, C in Q) *)
+  (* OSet has class size *)
+  | OClass (* corresponds to predicate (lam C, Top) *)
+  (* OClass has conglomerate size *)
+  | OFamily
+  (* OFamily has conglomerate size *)
+  | OTypei
+  (* OTypei has set size *)    
+  | OType (* in Rocq sense of "TypeInfinity" *)
+  (* OType has class size *)
+  | OTypeclass (* in Rocq sense*)
+  (* OTypeclass has conglomerate size *) 
+*)
 
 (*(s:upp_state)*)
 fun ConglomerateTerm_upp (st:pp_state) (ty:ConglomerateTerm) : string =
   case ty of
     OSmall smty    => String_toColoredString (SetType_pp (st:pp_state) smty) SMALL_TYPE_COLOR
-  | (*TLarge _*) _ => String_toColoredString ("Class"                    )       TYPE_COLOR
+  | (*TLarge _*) _ => String_toColoredString ("Class"                      )       TYPE_COLOR
 ;
 fun smalltypeof (sva:SetTerm) : SetType =
   case sva of
- (* SVVariable v i => STVariable *)
-    SVFm       f => STFm
-  | SVCtx      c => STCtx
-  | SVTheory  th => STTheory
-  | SVPrf      p => STPrf
-  | SVRestr    r => STRestr
-  | SVStmt     s => STStmt
+ (* SEVariable v i => STVariable *)
+    SEFm       f => STFm
+  | SECtx      c => STCtx
+  | SETheory  th => STTheory
+  | SEPrf      p => STPrf
+  | SERestr    r => STRestr
+  | SEStmt     s => STStmt
 ;
 
 fun typeof (va:Value) : ConglomerateTerm =
@@ -1797,7 +1850,7 @@ fun typeof (va:Value) : ConglomerateTerm =
   (* Large types: *)
     VClass    t => OClass
   (* Small types: *)
-  | VSmall    s => OSmall (smalltypeof s)
+  | VSet    s => OSmall (smalltypeof s)
   (*| VVariable v => TVariable*)
   | VDec (t,ty) => ty; (* is colored as an expected type *)
 ;  
@@ -1826,8 +1879,8 @@ in
 \fun "^functna^" "^functargs^" : "^ty2^" =\n\
 \  case sva of\n\
 \    "^(prefix^ty2)^" f => f\n\
-\  | "^prefix^"Dec ((CEnc ((*VSmall*) sva)), T"^ty2^") => "^functna^" "^functargs^"\n\
-\  | _ => raise(excErr (make_err (st:pp_state) \""^ty2^"\" (VSmall sva)) )\n\
+\  | "^prefix^"Dec ((CEnc ((*VSet*) sva)), T"^ty2^") => "^functna^" "^functargs^"\n\
+\  | _ => raise(excErr (make_err (st:pp_state) \""^ty2^"\" (VSet sva)) )\n\
 \(**)\n\
 \;\n"
 (*\fun Value2VClass TODO*)
@@ -1859,7 +1912,7 @@ val outstreamfilename = "generated_getters.ML";
 (*
         val _ = (List.map (fun s => TextIO.output(out_stream, (entry ty1 prefix s)) types);
 *)
-        val tmpl = (List.map (fn s => (entry "SetTerm" "SV" s)) smalltypes);
+        val tmpl = (List.map (fn s => (entry "SetTerm" "SE" s)) smalltypes);
         val tmps = (String.concatWith "\n" tmpl);
 
         val _ = TextIO.output(out_stream, tmps);
@@ -2031,17 +2084,17 @@ end
 );
   
 fun SetTerm_upp (st:pp_state) (sva:SetTerm) : string = (
-  (optbegin (makestr (st:pp_state) (*(cur:Nat.t) bound*) (VSmall sva))) ^ 
+  (optbegin (makestr (st:pp_state) (*(cur:Nat.t) bound*) (VSet sva))) ^ 
   (
   case sva of
   (*|  VVariable v => "(todo Value_upp)"*)
-    SVFm       f => (    Fm_upp (st:pp_state) f  )
-  | SVCtx      c => (   Ctx_upp (st:pp_state) c  )
-  | SVTheory  th => (Theory_upp (st:pp_state) th )
-  | SVPrf      p => "(todo Prf_upp)"(* Prf_upp bound p *)
-  | SVRestr    r => ( Restr_upp (st:pp_state) r  )
-  | SVStmt     s' => ( Stmt_upp (st:pp_state) s' )
-  | SVDec (t,ty) => ((String_toColoredString ("Dec"^(SetType_pp (st:pp_state) ty)) (ref ICyan))^"("^(ClassTerm_upp (st:pp_state) t)^")"
+    SEFm       f => (    Fm_upp (st:pp_state) f  )
+  | SECtx      c => (   Ctx_upp (st:pp_state) c  )
+  | SETheory  th => (Theory_upp (st:pp_state) th )
+  | SEPrf      p => "(todo Prf_upp)"(* Prf_upp bound p *)
+  | SERestr    r => ( Restr_upp (st:pp_state) r  )
+  | SEStmt     s' => ( Stmt_upp (st:pp_state) s' )
+  | SEDec (t,ty) => ((String_toColoredString ("Dec"^(SetType_pp (st:pp_state) ty)) (ref ICyan))^"("^(ClassTerm_upp (st:pp_state) t)^")"
   )) 
   ^ (optend "")
 )
@@ -2049,7 +2102,7 @@ and Value_upp (st:pp_state) (va:Value) : string = (
   (optbegin (makestr (st:pp_state) va)) ^ 
   (
   case va of
-    VSmall  sva => (SetTerm_upp (st:pp_state) sva)
+    VSet  sva => (SetTerm_upp (st:pp_state) sva)
   | VClass c    => (ClassTerm_upp (st:pp_state) c )
   | VDec (t,ty) => ((String_toColoredString ("Dec"^(ConglomerateTerm_pp (st:pp_state) ty)) (ref ICyan))^"("^(ClassTerm_upp (st:pp_state) t)^")"
   )) 
@@ -2075,13 +2128,14 @@ fun decode (c : 'a Code) : 'a =
 and display_bvar (st:pp_state) (v:Variable) (ty:ConglomerateTerm) : string = (
 (
 "("^
-  VarOc_toString ty (addbind (v,ty) st)(*((#cur st):Nat.t) [(v,ty)] ((#cnt st):int)*) v  (*???*)
+  VarOc_toString ty (addbind (v,ty) st)(*((#field_cur st):Nat.t) [(v,ty)] ((#field_cnt st):int)*) v  (*???*)
 ) ^ ":" ^ (
   (ConglomerateTerm_upp (st:pp_state)(*(cur:Nat.t) [] (cnt:int)*) ty)
 )
 ^")"
 )
 and ClassTermTerm_upp st ctt = Term_upp OClass (ClassTerm_upp) st ctt
+and        FmTerm_upp st ptt = Term_upp OProp  (       Fm_upp) st ptt
 and ClassTerm_upp (st:pp_state) (x:ClassTerm) : string =
   case x of
     CVar v => SetVarOc_toString (st:pp_state) v
@@ -2130,7 +2184,7 @@ and ClassTerm_upp (st:pp_state) (x:ClassTerm) : string =
 and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
  Restr_upp (st:pp_state) (x:Restr) : string =
   case x of
-    (*CNotIn v => "#"^(SetVar_toString v)
+    (*CNotIn v => "#field_"^(SetVar_toString v)
   |*) CSubst (v',(*t*)va) =>
   let val v = v' in
   let val ts = (Value_upp (st:pp_state) va) in
@@ -2535,13 +2589,13 @@ and
 and
     SetTerm_meta (sva:SetTerm) : SetTerm =
   case sva of
-    SVFm       f => SVFm       (      Fm_meta f )
-  | SVCtx      c => SVCtx      (     Ctx_meta c )
-  | SVTheory  th => SVTheory   (  Theory_meta th)
-  | SVPrf      p => (raise (ERROR "(todo Prf_meta)"))
-  | SVRestr    r => SVRestr    (   Restr_meta r )
-  | SVStmt     s => SVStmt     (    Stmt_meta s )
-  | SVDec (t,ty) => SVDec ((ClassTerm_meta t),(SetType_meta ty)) (*sic! double-check the type *)
+    SEFm       f => SEFm       (      Fm_meta f )
+  | SECtx      c => SECtx      (     Ctx_meta c )
+  | SETheory  th => SETheory   (  Theory_meta th)
+  | SEPrf      p => (raise (ERROR "(todo Prf_meta)"))
+  | SERestr    r => SERestr    (   Restr_meta r )
+  | SEStmt     s => SEStmt     (    Stmt_meta s )
+  | SEDec (t,ty) => SEDec ((ClassTerm_meta t),(SetType_meta ty)) (*sic! double-check the type *)
 and
     Value_meta (va:Value) : Value =
   case va of
@@ -2742,13 +2796,13 @@ let
   val (aqtcnt:nat) = (#field_aqtcnt st)
 in
   case sva of
-    SVFm f   => Fm_isFree (st:isFree_state) f
-  | SVCtx c  => Ctx_isFree (st:isFree_state) c
-  | SVTheory th => Theory_isFree (st:isFree_state) th
-  | SVPrf   p => (raise (ERROR "(todo Prf_isFree)"))
-  | SVRestr r => (Restr_isFree (st:isFree_state) r)
-  | SVStmt  s => (Stmt_isFree (st:isFree_state) s)
-  | SVDec (t,ty) => (ClassTerm_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):nat)) t)
+    SEFm f   => Fm_isFree (st:isFree_state) f
+  | SECtx c  => Ctx_isFree (st:isFree_state) c
+  | SETheory th => Theory_isFree (st:isFree_state) th
+  | SEPrf   p => (raise (ERROR "(todo Prf_isFree)"))
+  | SERestr r => (Restr_isFree (st:isFree_state) r)
+  | SEStmt  s => (Stmt_isFree (st:isFree_state) s)
+  | SEDec (t,ty) => (ClassTerm_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):nat)) t)
   (** andalso (ConglomerateTerm_isFree bovar x ((Nat.succ aqtcnt):nat) ty) **)
 end
 and Value_isFree (st:isFree_state) (va:Value) : bool =
@@ -3104,13 +3158,13 @@ val ss_init : ss_state = ss_cons [] [] Nat.zero;
 
 (*
 val cntLens : (pp_state, int) lens = {
-  field_get = fn p => #cnt p,
-  field_set = fn new_cnt => fn p => {cur = #cur p, bound = #bound p, cnt = new_cnt}
+  field_get = fn p => #field_cnt p,
+  field_set = fn new_cnt => fn p => {cur = #field_cur p, bound = #field_bound p, cnt = new_cnt}
 }
 
 val boundLens : (pp_state, BOUND) lens = {
-  field_get = fn p => #bound p,
-  field_set = fn new_bound => fn p => {cur = #cur p, bound = new_bound, cnt = #cnt p}
+  field_get = fn p => #field_bound p,
+  field_set = fn new_bound => fn p => {cur = #field_cur p, bound = new_bound, cnt = #field_cnt p}
 }
 
 
@@ -3208,14 +3262,14 @@ fun CongSpec_cons x0 x1 x2 x3 : ''a CongSpec =
 fun Value2VClass (st:pp_state) (va:Value) : ClassTerm =
   case va of
     VClass f => f
-  | VDec ((CEnc va), OClass) => Value2VClass (st:pp_state) ((VSmall va):Value)
+  | VDec ((CEnc va), OClass) => Value2VClass (st:pp_state) ((VSet va):Value)
   | _ => raise(excErr (make_err (st:pp_state) "Class" va) )
 ;
 (*{cur =(cur:Nat.t), bound = bound, cnt=0}(st:pp_state)*)
 fun Value2VFm (st:pp_state) (va:Value) : Fm =
   case va of
-    VSmall sva => SetTerm2SVFm (st:pp_state) (sva:SetTerm) 
-  | VDec ((CEnc va), OSmall STFm) => Value2VFm (st:pp_state) ((VSmall va):Value)
+    VSet sva => SetTerm2SEFm (st:pp_state) (sva:SetTerm) 
+  | VDec ((CEnc va), OSmall STFm) => Value2VFm (st:pp_state) ((VSet va):Value)
   | _ => raise(excErr (make_err (st:pp_state) "Fm" va) )
 ;
 (**)
@@ -3294,7 +3348,7 @@ in
                   (xna=vna)
                then
                  case va of
-                   VSmall (SVVari newvar) => SOME (ko newvar)
+                   VSet (SEVari newvar) => SOME (ko newvar)
                  | _                      => defaultReturn
           else
              defaultReturn
@@ -3357,7 +3411,7 @@ fun SetTerm2VClass (st:pp_state) (sva:SetTerm) : ClassTerm =
 (*{cur =(cur:Nat.t), bound = bound, cnt=0}(st:pp_state)*)
 fun SetTerm2VFm (st:pp_state) (sva:SetTerm) : Fm =
   case sva of
-    VSmall sva => SetTerm2SVFm (st:pp_state) (sva:SetTerm) 
+    VSet sva => SetTerm2SEFm (st:pp_state) (sva:SetTerm) 
   | VDec ((CEnc va), OSmall STFm) => SetTerm2VFm (st:pp_state) (sva:SetTerm)
   | _ => raise(excErr (make_err (st:pp_state) "Fm" va) )
 ;
@@ -3412,14 +3466,14 @@ and
     SetTerm_simsubst  (ss:ss_state) (sva:SetTerm) : SetTerm option =
   case sva of
     (*VVariable v => SOME (VVariable v) (* TODO! *)
-  |*) SVFm     f => Option.map SVFm (Fm_simsubst  (ss:ss_state) f)
-  | SVCtx      c => Option.map SVCtx (Ctx_simsubst  (ss:ss_state) c)
-  | SVTheory  th => Option.map SVTheory (Theory_simsubst  (ss:ss_state) th)
-  | SVPrf      p => (raise (ERROR "(todo Prf_meta)"))
-  | SVRestr    r => Option.map SVRestr (Restr_simsubst  (ss:ss_state) r)
-  | SVStmt     s => Option.map SVStmt (Stmt_simsubst  (ss:ss_state) s)
-  | SVDec (t,sty) =>
-    Option.map SVDec (
+  |*) SEFm     f => Option.map SEFm (Fm_simsubst  (ss:ss_state) f)
+  | SECtx      c => Option.map SECtx (Ctx_simsubst  (ss:ss_state) c)
+  | SETheory  th => Option.map SETheory (Theory_simsubst  (ss:ss_state) th)
+  | SEPrf      p => (raise (ERROR "(todo Prf_meta)"))
+  | SERestr    r => Option.map SERestr (Restr_simsubst  (ss:ss_state) r)
+  | SEStmt     s => Option.map SEStmt (Stmt_simsubst  (ss:ss_state) s)
+  | SEDec (t,sty) =>
+    Option.map SEDec (
     Option_map2 (fn e1 => fn e2 => (e1,e2)) 
      (ClassTerm_simsubst  (ss:ss_state) t) (*sic!*)
      (SetType_simsubst   (ss:ss_state) sty)
@@ -3428,7 +3482,7 @@ and
     Value_simsubst  (ss:ss_state) (va:Value) : Value option =
   case va of
     VClass    t => Option.map VClass (ClassTerm_simsubst  (ss:ss_state) t)
-  | VSmall sva => Option.map VSmall (SetTerm_simsubst  (ss:ss_state) sva)
+  | VSet sva => Option.map VSet (SetTerm_simsubst  (ss:ss_state) sva)
   | VDec (t,ty) =>
     Option.map VDec (
     Option_map2 (fn e1 => fn e2 => (e1,e2)) 
