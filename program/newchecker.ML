@@ -950,18 +950,18 @@ val vC:Variable = zero_name "C";
 (** (2) Default classes: **)
 
 (** Sets **)
-val ta : ClassTerm = CVar va;
-val tb : ClassTerm = CVar vb;
-val tc : ClassTerm = CVar vc;
+val cta : ClassTerm = CVar va;
+val ctb : ClassTerm = CVar vb;
+val ctc : ClassTerm = CVar vc;
 
 (* term of a set: *)
-val tta : ClassTerm Term = EVar va;
+val ctta : ClassTerm Term = EVar (zero_name "a");
 (* ... *)
 
 (** Classes **)
-val tA : ClassTerm = CVar vA;
-val tB : ClassTerm = CVar vB;
-val tC : ClassTerm = CVar vC;
+val ctA : ClassTerm = CVar vA;
+val ctB : ClassTerm = CVar vB;
+val ctC : ClassTerm = CVar vC;
 (* ... *)
 
 (** Formulas **)
@@ -1084,53 +1084,53 @@ val vX = zero_name "X";
 val vY = zero_name "Y";
 val vZ = zero_name "Z";
 
-val td = CVar vd;
-val te = CVar ve;
-val tf = CVar vf;
-val tg = CVar vg;
-val th = CVar vh;
-val ti = CVar vi;
-val tj = CVar vj;
-val tk = CVar vk;
-val tl = CVar vl;
-val tm = CVar vm;
-val tn = CVar vn;
-(*val to = CVar vo;*)
-val tp = CVar vp;
-val tq = CVar vq;
-val tr = CVar vr;
-val ts = CVar vs;
-val tt = CVar vt;
-val tu = CVar vu;
-val tv = CVar vv;
-val tw = CVar vw;
-val tx = CVar vx;
-val ty = CVar vy;
-val tz = CVar vz;
+val ctd = CVar vd;
+val cte = CVar ve;
+val ctf = CVar vf;
+val ctg = CVar vg;
+val cth = CVar vh;
+val cti = CVar vi;
+val ctj = CVar vj;
+val ctk = CVar vk;
+val ctl = CVar vl;
+val ctm = CVar vm;
+val ctn = CVar vn;
+(*val cto = CVar vo;*)
+val ctp = CVar vp;
+val ctq = CVar vq;
+val ctr = CVar vr;
+val cts = CVar vs;
+val ctt = CVar vt;
+val ctu = CVar vu;
+val ctv = CVar vv;
+val ctw = CVar vw;
+val ctx = CVar vx;
+val cty = CVar vy;
+val ctz = CVar vz;
 
-val tD = CVar vD;
-val tE = CVar vE;
-val tF = CVar vF;
-val tG = CVar vG;
-val tH = CVar vH;
-val tI = CVar vI;
-val tJ = CVar vJ;
-val tK = CVar vK;
-val tL = CVar vL;
-val tM = CVar vM;
-val tN = CVar vN;
-val tO = CVar vO;
-val tP = CVar vP;
-val tQ = CVar vQ;
-val tR = CVar vR;
-val tS = CVar vS;
-val tT = CVar vT;
-val tU = CVar vU;
-val tV = CVar vV;
-val tW = CVar vW;
-val tX = CVar vX;
-val tY = CVar vY;
-val tZ = CVar vZ;
+val ctD = CVar vD;
+val ctE = CVar vE;
+val ctF = CVar vF;
+val ctG = CVar vG;
+val ctH = CVar vH;
+val ctI = CVar vI;
+val ctJ = CVar vJ;
+val ctK = CVar vK;
+val ctL = CVar vL;
+val ctM = CVar vM;
+val ctN = CVar vN;
+val ctO = CVar vO;
+val ctP = CVar vP;
+val ctQ = CVar vQ;
+val ctR = CVar vR;
+val ctS = CVar vS;
+val ctT = CVar vT;
+val ctU = CVar vU;
+val ctV = CVar vV;
+val ctW = CVar vW;
+val ctX = CVar vX;
+val ctY = CVar vY;
+val ctZ = CVar vZ;
 
 
 
@@ -2081,6 +2081,7 @@ and display_bvar (st:pp_state) (v:Variable) (ty:ConglomerateTerm) : string = (
 )
 ^")"
 )
+and ClassTermTerm_upp st ctt = Term_upp OClass (ClassTerm_upp) st ctt
 and ClassTerm_upp (st:pp_state) (x:ClassTerm) : string =
   case x of
     CVar v => SetVarOc_toString (st:pp_state) v
@@ -2125,7 +2126,7 @@ and ClassTerm_upp (st:pp_state) (x:ClassTerm) : string =
 (*
   | CShift ts => Shift_upp (ClassTerm_upp) (st:pp_state) ts
 *)
-  | CAntiquote ctt =>sLAntiquote (*"CAntiquote("*)^(Term_upp OClass (ClassTerm_upp) st ctt)^sRAntiquote(*")"*)
+  | CAntiquote ctt => sLAntiquote (*"CAntiquote("*)^(ClassTermTerm_upp st ctt(*Term_upp OClass (ClassTerm_upp) st ctt*))^sRAntiquote(*")"*)
 and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
  Restr_upp (st:pp_state) (x:Restr) : string =
   case x of
@@ -5466,7 +5467,7 @@ datatype GoalTree =
 
 
 
-val InXY = In GlobVar.tx GlobVar.ty;
+val InXY = In GlobVar.ctx GlobVar.cty;
 val p_AtoA_goal : Goal = (AStmt (Fau, (XCtx []), InXY --> InXY));
 
 
@@ -5582,8 +5583,8 @@ fun shen_test () : unit = (
     ImplR_tac >>
     ForaR_tac va >>
     ExisL_tac vb >>
-    ForaL_tac (VClass(*VClass*) ta) >>
-    ExisR_tac (VClass(*VClass*) tb) >>
+    ForaL_tac (VClass(*VClass*) cta) >>
+    ExisR_tac (VClass(*VClass*) ctb) >>
     Ident_tac
   );
 (*
@@ -5606,8 +5607,8 @@ fun shen_test () : unit = (
   (*([], (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY))) );*)
   val shen_tac0 = (
   (*  ExisL_tac vy >>*)
-    ForaL_tac (VClass(*VClass*) tx) >>
-    ExisR_tac (VClass(*VClass*) ty) >>
+    ForaL_tac (VClass(*VClass*) ctx) >>
+    ExisR_tac (VClass(*VClass*) cty) >>
     Ident_tac
   );
   (*** Good, but no need:
@@ -5731,8 +5732,8 @@ fun impl_to_infer (AtoB:Thm) : Thm -> Thm = (fn th => MP th AtoB);
 if show_tests then
 let
 open GlobVar;
-val AinB = (In tA tB);
-val XinY = (In tX tY);
+val AinB = (In ctA ctB);
+val XinY = (In ctX ctY);
   val _ = print_endl "TEST: impl_to_infer ";
   (*val thmAtoB = cheat [XinY] (Impl (Top\/Bot) Top);*)
   val thmAtoB = cheat (XCtx [LL]) (Impl AA BB);
@@ -6031,10 +6032,10 @@ if show_tests then let
   val _ = print_endl "TEST: def_to_intro";
   val th1 = (SetDef vB vx);
   val _ = Thm_show th1;
-  val th2 = inst (VClass(*VClass*) tB) th1; (* error here *)
+  val th2 = inst (VClass(*VClass*) ctB) th1; (* error here *)
   val _ = Thm_show th2;
   val inference = def_to_intro th2;
-  val arg = cheat (XCtx []) (Exis (vx,OClass) (In tB tx));
+  val arg = cheat (XCtx []) (Exis (vx,OClass) (In ctB ctx));
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -6082,7 +6083,7 @@ let open GlobVar in
   Thm_show (check (EpsIndAx_prf tK));
 *)
   print_endl "5. Limitation of size axiom";
-  Stmt_show (AStmt (Fau, (XCtx []), Iff (Neg (Set tX)) (Exis (vT,OClass) (And (Func tT) (Sub Sets (Image tT tX))))));
+  Stmt_show (AStmt (Fau, (XCtx []), Iff (Neg (Set ctX)) (Exis (vT,OClass) (And (Func ctT) (Sub Sets (Image ctT ctX))))));
 (*
 (X in V) <--> forall (f function) exists (a set) forall (x in X) : (f(x) =/= y)
 *)
@@ -6111,9 +6112,8 @@ let open GlobVar in
 
   print_endl "Axiom of limitation of size:";
   print_endl "(Sets tight)";
-  Stmt_show (AStmt (Fau, (XCtx []), Impl (Neg (Set tX)) (Exis (vT,OClass) (And (Func tT) (Sub Sets (Image tT tX))))));
+  Stmt_show (AStmt (Fau, (XCtx []), Impl (Neg (Set ctX)) (Exis (vT,OClass) (And (Func ctT) (Sub Sets (Image ctT ctX))))));
   print_endl "(Sets universe)";
-
   ()
   end
 );
@@ -6738,14 +6738,14 @@ fun main_DEMO() = (
   *)
   (* idea: use VClass(*VClass*) instead of VClass at least here*)
   val _ = print_endl (sectioncolor^"Some elementary theorems"^Color_Off^":");  
-  val th5 = ExisR (In tB tx) (VClass(*VClass*) tx) vx (Ident Fau (In tB tx));
+  val th5 = ExisR (In ctB ctx) (VClass(*VClass*) ctx) vx (Ident Fau (In ctB ctx));
   val _ = print "th5 : ";
   val _ = Thm_show th5;
 
-  val th1 = Weak (XCtx [(In tB tx)]) (SetDef vB vx);
+  val th1 = Weak (XCtx [(In ctB ctx)]) (SetDef vB vx);
   val _ = print "th1 : ";
   val _ = Thm_show th1;
-  val th2 = inst (VClass(*VClass*) tB) th1;
+  val th2 = inst (VClass(*VClass*) ctB) th1;
   val _ = print "th2 : ";
   val _ = Thm_show th2;
 
@@ -6856,10 +6856,10 @@ fun main_DEMO() = (
   
   (*TODO*)
 (* sssss !Fm_pp *)
-  val f  = (QuoteFm (In (AntiquoteClass tta) tb));
+  val f  = (QuoteFm (In (AntiquoteClass ctta) ctb));
   val FmTerm_upp = Term_upp (OFm:ConglomerateTerm) (Fm_upp:pp_state -> Fm -> string) pp_init;
   fun InBold i j = (QuoteFm (In (AntiquoteClass i) (AntiquoteClass j)))  
-  val f2 = (InBold tta (QuoteClass tb));  
+  val f2 = (InBold ctta (QuoteClass ctb));  
   val _ = print_endl ((sectioncolor^"Example of computation of antiquotations"^Color_Off^":\n")^
                             (FmTerm_upp f2)^"  "^ sRSquiggle ^"  "^(FmTerm_upp (f)));
   (**)
