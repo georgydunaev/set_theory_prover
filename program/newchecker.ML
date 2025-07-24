@@ -1824,10 +1824,12 @@ in
 \  case sva of\n\
 \    "^(prefix^ty2)^" f => f\n\
 \  | "^prefix^"Dec ((CEnc ((*VSmall*) sva)), T"^ty2^") => "^functna^" "^functargs^"\n\
-\  | _ => raise(excErr (make_err (st:pp_state)(*(cur:Nat.t) bound*) \""^ty2^"\" (VSmall sva)) )\n\
+\  | _ => raise(excErr (make_err (st:pp_state) \""^ty2^"\" (VSmall sva)) )\n\
+\(**)\n\
 \;\n"
-
+(*\fun Value2VClass TODO*)
 (*
+(*(cur:Nat.t) bound*)
 \ \n\
 \fun Value2V"^ty2^" bound (va:Value) : "^ty2^" =\n\
 \  \n\
@@ -3075,44 +3077,44 @@ type ('s, 'a) lens = {
 *)
 type ss_state = 
 {
-  acc   : TYPEDVARLIST,
-  rl    : Restr list,
-  aqtcnt: nat 
+  field_acc   : TYPEDVARLIST,
+  field_rl    : Restr list,
+  field_aqtcnt: nat 
 };
 
 fun ss_cons x1 x2 x3 : ss_state =
 {
-  acc      = x1,
-  rl       = x2,
-  aqtcnt   = x3
+  field_acc      = x1,
+  field_rl       = x2,
+  field_aqtcnt   = x3
 }
 
 val ss_init : ss_state = ss_cons [] [] Nat.zero;
 (*
 {
-  cur   = Nat.zero,
-  bound = [],
-  cnt   = 0  (*quotecnt*)
+  field_cur   = Nat.zero,
+  field_bound = [],
+  field_cnt   = 0  (*quotecnt*)
 }
 *)
 
 (*
 val cntLens : (pp_state, int) lens = {
-  get = fn p => #cnt p,
-  set = fn new_cnt => fn p => {cur = #cur p, bound = #bound p, cnt = new_cnt}
+  field_get = fn p => #cnt p,
+  field_set = fn new_cnt => fn p => {cur = #cur p, bound = #bound p, cnt = new_cnt}
 }
 
 val boundLens : (pp_state, BOUND) lens = {
-  get = fn p => #bound p,
-  set = fn new_bound => fn p => {cur = #cur p, bound = new_bound, cnt = #cnt p}
+  field_get = fn p => #bound p,
+  field_set = fn new_bound => fn p => {cur = #cur p, bound = new_bound, cnt = #cnt p}
 }
 
 
-fun cntinc st = (#set cntLens) ((#cnt st)+1) st;
-fun cntdec st = (#set cntLens) ((#cnt st)-1) st;
+fun cntinc st = (#field_set cntLens) ((#field_cnt st)+1) st;
+fun cntdec st = (#field_set cntLens) ((#field_cnt st)-1) st;
 
 
-fun addbind ar(*(v,ty)*) st = (#set boundLens) ((ar::(#bound st))) st;
+fun addbind ar(*(v,ty)*) st = (#field_set boundLens) ((ar::(#field_bound st))) st;
 *)
 
 (**
@@ -3131,9 +3133,9 @@ fun Shift_simsubst
   : (''a Shift) option
 = (
 let
-  val acc    = (#acc    ss)
-  val rl     = (#rl     ss) 
-  val aqtcnt = (#aqtcnt ss)  
+  val acc    = (#field_acc    ss)
+  val rl     = (#field_rl     ss) 
+  val aqtcnt = (#field_aqtcnt ss)  
 in 
   case S of
     Quote     a =>
@@ -3151,9 +3153,9 @@ end
 (* use two setters? *)
 fun Bound_state mtvv (ss:ss_state) =
 let
-  val acc    = (#acc    ss)
-  val rl     = (#rl     ss) 
-  val aqtcnt = (#aqtcnt ss)  
+  val acc    = (#field_acc    ss)
+  val rl     = (#field_rl     ss) 
+  val aqtcnt = (#field_aqtcnt ss)  
 in 
   ss_cons (mtvv::acc) (clean_rl mtvv rl) (aqtcnt:nat)
 end; 
@@ -3179,21 +3181,54 @@ datatype ''a Fs4Typ =
         ((*conve:*) Value->''a) *
         ((*ko:*) Variable->''a)
 ;
-
-type ''a TypeSpec = 
+(*
+Conglomerate's functions.
+*)
+type ''a CongSpec = 
 {
-  a_isFree : isFree_state -> ''a -> bool,
-  conve    : Value        -> ''a,
-  ko       : Variable     -> ''a
+  field_a        : ConglomerateTerm,
+  field_a_isFree : isFree_state -> ''a -> bool,
+  field_conve    : Value        -> ''a,
+  field_ko       : Variable     -> ''a
 };
 
-fun TypeSpec_cons x1 x2 x3 : ''a TypeSpec =
+fun CongSpec_cons x0 x1 x2 x3 : ''a CongSpec =
 {
-  a_isFree = x1,
-  conve    = x2,
-  ko       = x3
+  field_a        = x0,
+  field_a_isFree = x1,
+  field_conve    = x2,
+  field_ko       = x3
 }
 
+(* BEFORE REDUCING*)
+fun Value2VClass (st:pp_state) (va:Value) : ClassTerm =
+  case va of
+    VClass f => f
+  | VDec ((CEnc va), OClass) => Value2VClass (st:pp_state) ((VSmall va):Value)
+  | _ => raise(excErr (make_err (st:pp_state) "Class" va) )
+;
+(*{cur =(cur:Nat.t), bound = bound, cnt=0}(st:pp_state)*)
+fun Value2VFm (st:pp_state) (va:Value) : Fm =
+  case va of
+    VSmall sva => SetTerm2SVFm (st:pp_state) (sva:SetTerm) 
+  | VDec ((CEnc va), OSmall STFm) => Value2VFm (st:pp_state) ((VSmall va):Value)
+  | _ => raise(excErr (make_err (st:pp_state) "Fm" va) )
+;
+(**)
+
+
+val ClassTerm_spec : ClassTerm CongSpec =
+  CongSpec_cons OClass ClassTerm_isFree (Value2VClass pp_init) (CVar);
+
+val OFm = OSmall STFm;
+
+val Fm_spec : Fm CongSpec =
+  CongSpec_cons OFm Fm_isFree (Value2VFm pp_init) (FVar);
+
+(*
+val ClassVariable_simsubst =
+  Variable_simsubst OClass ClassTerm_isFree (Value2VClass pp_init) (CVar);
+*)
 
 fun
 (** INPUT: 
@@ -3204,20 +3239,26 @@ If, accidently, rl has 2 substitutions of the same variable, then only the 1st o
 **)
 (** todo: Is it possible to make 
 a registry of types, which can contain a_isFree, conve, and ko? Probably no. **)
-Variable_simsubst (a:ConglomerateTerm) a_isFree (conve:Value->''a) (ko:Variable->''a)
+Variable_simsubst (cs:''a CongSpec) (*(a:ConglomerateTerm) a_isFree (conve:Value->''a) (ko:Variable->''a)*)
 (*(acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat)*)
 (ss:ss_state)
 (x:Variable) : ''a option =
-let
-  val acc    = (#acc    ss)
-  val rl     = (#rl     ss) 
-  val aqtcnt = (#aqtcnt ss)  
+let (*CongSpec*) (*Class_spec*)
+  val a        = (#field_a         cs): ConglomerateTerm
+  val a_isFree = (#field_a_isFree  cs): isFree_state -> ''a -> bool
+  val conve    = (#field_conve     cs): Value        -> ''a
+  val ko       = (#field_ko        cs): Variable     -> ''a
 in 
-  case (#rl ss) of
+let
+  val acc    = (#field_acc    ss)
+  val rl     = (#field_rl     ss) 
+  val aqtcnt = (#field_aqtcnt ss)  
+in 
+  case (#field_rl ss) of
     [] => SOME (ko x)  (*default result if none of the substitutions happened *)
   | he::ta =>
     let
-      val defaultReturn = (Variable_simsubst a a_isFree conve ko (ss_cons acc ta aqtcnt) x)
+      val defaultReturn = (Variable_simsubst cs (*a a_isFree conve ko*) (ss_cons acc ta aqtcnt) x)
     in
     (
       case he of
@@ -3262,6 +3303,7 @@ in
     *)
     end
 end
+end
 ;
 (*
 fun Term_meta
@@ -3282,16 +3324,23 @@ end
 *)
 (*(acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat)*)
 (*(X:ConglomerateTerm) A_simsubst (conve:Value->''a) (ko:Variable->''a)*)
-fun Term_simsubst A_simsubst (ss:ss_state) (at:''a Term) : (''a Term) option =
+fun Term_simsubst (cs:''a CongSpec) A_simsubst (ss:ss_state) (at:''a Term) : (''a Term) option =
 let
-  val acc    = (#acc    ss)
-  val rl     = (#rl     ss) 
-  val aqtcnt = (#aqtcnt ss)  
+  val a        = (#field_a         cs): ConglomerateTerm
+  val a_isFree = (#field_a_isFree  cs): isFree_state -> ''a -> bool
+  val conve    = (#field_conve     cs): Value        -> ''a
+  val ko       = (#field_ko        cs): Variable     -> ''a
+in 
+let
+  val acc    = (#field_acc    ss)
+  val rl     = (#field_rl     ss) 
+  val aqtcnt = (#field_aqtcnt ss)  
 in 
   case at of
-    EVar v         => SOME (EVar       (Variable_simsubst ??? v))
-  | EQuote     a   => SOME (EQuote     (A_simsubst ss a)) (* TODO: TYPES SHOULD CHANGE *)
+    EVar v         => Option.map EQuote (Variable_simsubst cs ss v)
+  | EQuote     a   => Option.map EQuote (A_simsubst ss a) (* TODO: TYPES SHOULD CHANGE *)
   | EAntiquote att => (raise (excErr "not yet done"))(*EAntiquote (ATT_simsubst att)*)
+end
 end
 ;
 (*** AFTER RED
@@ -3309,26 +3358,12 @@ fun SetTerm2VFm (st:pp_state) (sva:SetTerm) : Fm =
   | _ => raise(excErr (make_err (st:pp_state) "Fm" va) )
 ;
 *)
-(* BEFORE REDUCING*)
-fun Value2VClass (st:pp_state) (va:Value) : ClassTerm =
-  case va of
-    VClass f => f
-  | VDec ((CEnc va), OClass) => Value2VClass (st:pp_state) ((VSmall va):Value)
-  | _ => raise(excErr (make_err (st:pp_state) "Class" va) )
-;
-(*{cur =(cur:Nat.t), bound = bound, cnt=0}(st:pp_state)*)
-fun Value2VFm (st:pp_state) (va:Value) : Fm =
-  case va of
-    VSmall sva => SetTerm2SVFm (st:pp_state) (sva:SetTerm) 
-  | VDec ((CEnc va), OSmall STFm) => Value2VFm (st:pp_state) ((VSmall va):Value)
-  | _ => raise(excErr (make_err (st:pp_state) "Fm" va) )
-;
-(**)
+
 val ClassVariable_simsubst =
-  Variable_simsubst OClass ClassTerm_isFree (Value2VClass pp_init) (CVar);
+  Variable_simsubst ClassTerm_spec;(*OClass ClassTerm_isFree (Value2VClass pp_init) (CVar);*)
 
 val    FmVariable_simsubst =
-  Variable_simsubst TFm       Fm_isFree (Value2VFm    pp_init) (FVar);
+  Variable_simsubst Fm_spec;(*TFm       Fm_isFree (Value2VFm    pp_init) (FVar);*)
 
 (* and so on... *)
 
@@ -3421,10 +3456,14 @@ and Theory_simsubst  (ss:ss_state) (th:Theory) : Theory option =
   ))
 and
   ClassTerm_simsubst (ss:ss_state) (u:ClassTerm) : ClassTerm option =
+(*
+    val isFree_state = (isFree_cons [] (y,ty) Nat.zero)
+    val ss_state = (ss_cons (VClass (CVar y)) Nat.zero x)
+*)
 let
-  val acc    = (#acc    ss)
-  val rl     = (#rl     ss) 
-  val aqtcnt = (#aqtcnt ss)  
+  val acc    = (#field_acc    ss)
+  val rl     = (#field_rl     ss) 
+  val aqtcnt = (#field_aqtcnt ss)  
 in 
   case u of
     CVar v   => (ClassVariable_simsubst (ss:ss_state) v)
@@ -3470,7 +3509,8 @@ and Restr_simsubst (ss:ss_state) (r:Restr) : Restr =
 (*DEPRECATED
   | CShift      ts => Option.map CShift (Shift_simsubst ClassTerm_simsubst  (ss:ss_state) ts)  
 *)
-  | 
+  | CAntiquote (ct:ClassTerm Term) =>
+      Option.map CAntiquote (Term_simsubst  ClassTerm_spec ClassTerm_simsubst (ss:ss_state) ct)
 end
 and
   Fm_simsubst (ss:ss_state) (A:Fm) : Fm option =
@@ -3512,7 +3552,7 @@ and
   | FShift  fs => Option.map FShift (Shift_simsubst Fm_simsubst  (ss:ss_state) fs)
 *)
   | FAntiquote (ft:Fm Term) =>
-      Option.map FAntiquote (Term_simsubst Fm_simsubst  (ss:ss_state) ft)
+      Option.map FAntiquote (Term_simsubst Fm_spec Fm_simsubst (ss:ss_state) ft)
 (*  | CShift ts  => Option.map CShift (ClassTerm_simsubst  (ss:ss_state) ts)  *)
 and
 (* old 
@@ -3923,8 +3963,14 @@ fun ExisR_stmt (A:Fm)(va:Value)(x:Variable)(d:Stmt) : Stmt =
 fun ForaR_stmt (A:Fm)(y:Variable)(x:Variable)(ty:ConglomerateTerm)(d:Stmt) : Stmt =
   case d of
     (AStmt (Fau, (XCtx l), Ayx)) =>
-  let val rhs = (Fora (x,ty) A) in
-  (if (Fm_isFree [] (y,ty) Nat.zero rhs) orelse (disj_list (map (Fm_isFree [] (y,ty) Nat.zero) l)) then
+  let
+    val rhs = (Fora (x,ty) A)    
+    val isFree_state = (isFree_cons [] (y,ty) Nat.zero)
+(*
+    val ss_state = (ss_cons (VClass (CVar y)) Nat.zero x)
+*)
+  in
+  (if (Fm_isFree isFree_state (*[] (y,ty) Nat.zero*) rhs) orelse (disj_list (map (Fm_isFree isFree_state(*[] (y,ty) Nat.zero*)) l)) then
     ERROR ("ForaR: " ^ "a free variable chosen.")
   else
     (case Fm_subst (VClass (CVar y)) Nat.zero x A of  (* по сути проверка, что все вхождения х свободны от y  ; used to be VClass*)
@@ -3965,7 +4011,7 @@ fun ExisL_stmt (A:Fm)(y:Variable)(x:Variable)(ty:ConglomerateTerm)(d:Stmt) : Stm
        false => ERROR (Fm_show Ayx;Fm_show Ayx';"ExisL: Such substitution does not give the first formula in the context.")
      | true  =>
           if
-            (disj_list (map (Fm_isFree [] (y,ty) Nat.zero) (B::(Exis (x,ty) A)::l)))
+            (disj_list (map (Fm_isFree (isFree_cons [] (y,ty) Nat.zero)) (B::(Exis (x,ty) A)::l)))
           then
             ERROR ("ExisL: " ^ "a free variable chosen.")
           else
@@ -4423,7 +4469,7 @@ sic! it may be enough, but is not computabely or even , since
  
 
 *) 
-  if (ClassTerm_isFree [] (v,OClass) Nat.zero K) then
+  if (ClassTerm_isFree (isFree_cons [] (v,OClass) Nat.zero) K) then
     ERROR "PowDef: variable should be fresh"
   else 
     STMT (XCtx []) (Eq (Power K) (Class v (Sub (CVar v) K)))
@@ -5057,7 +5103,7 @@ fun ForaR_tac (y:Variable)(*(ty:ConglomerateTerm)*)(g:Goal) : Goal list * Valida
   (case Kon of
     FFora (ty,(CBind (x,A))) =>
   (
-  if (disj_list (map (Fm_isFree [] (y,ty) Nat.zero) ((Fora (x,ty) A)(*is it necessary?yes!*)::Ant))) then
+  if (disj_list (map (Fm_isFree (isFree_cons [] (y,ty) Nat.zero)) ((Fora (x,ty) A)(*is it necessary?yes!*)::Ant))) then
     raise (excErr "ForaR_tac: a free variable chosen.")
   else
     case (Fm_subst (VClass(*VClass*) (CVar y)) Nat.zero x A) of
@@ -5078,7 +5124,7 @@ fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
   case d of
     CERROR s => ERROR s
   | ((l,f),p) =>
-  (if (Fm_isFree [] y Nat.zero (Exis x A)) orelse (disj_list (map (Fm_isFree [] y Nat.zero) l)) then
+  (if (Fm_isFree (isFree_cons [] (y,ty) Nat.zero) (Exis x A)) orelse (disj_list (map (Fm_isFree [] y Nat.zero) l)) then
     ERROR ("ExisL: a free variable chosen.")
   else
     (case Fm_subst (CVar y) x A of
@@ -5185,7 +5231,7 @@ fun ExisL_tac (y: Variable)(g:Goal) : Goal list * Validation =
   (case ExA of
     FExis (ty,(CBind (x,A))) =>
   (
-  if (disj_list (map (Fm_isFree [] (y,ty) Nat.zero) (B::ExA::l))) then
+  if (disj_list (map (Fm_isFree (isFree_cons [] (y,ty) Nat.zero)) (B::ExA::l))) then
     raise (excErr "ExisL_tac: a free variable chosen!")
   else
       case (Fm_subst (VClass(*VClass*) (CVar y)) Nat.zero x A) of
@@ -6804,10 +6850,14 @@ fun main_DEMO() = (
   val _ = Fm_show f006;
   (*val _ = print_endl ("");*)
   val _ = print_endl ("Functional symbols: (DecFm : ClassTerm -> Fm), (EncFm : Fm -> ClassTerm)");
+  
+  (*TODO*)
+  (*
   val f  = (QuoteFm (In (AntiquoteClass ta) tb));
   val f2 =  (In ta (QuoteClass tb));  
   val _ = print_endl ((sectioncolor^"Example of computation of antiquotations"^Color_Off^":\n")^
                             (!Fm_pp f)^"  "^ sRSquiggle ^"  "^(!Fm_pp (f2)));
+  *)
   (* TODO!!!: val _ = print_endl ((!Fm_pp (QuoteFm f))^"  "^ sIff ^"  "^(!Fm_pp (f2))); *)
   (*
   val q = Fora vf (Truth (Impl (In tf CFm )(CMetaFm tA));
