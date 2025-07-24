@@ -215,9 +215,9 @@ datatype Variable =
 The Standard ML, and PolyML don't support general polymorphic recursion.
 Due this limitation, even though it is possible to define the following type,"
 datatype 'a Term =
-  EVar       of Variable
-| EQuote     of 'a
-| EAntiquote of 'a Term Term
+    EVar       of Variable
+  | EQuote     of 'a
+  | EAntiquote of 'a Term Term
 ;
 ", but the implementation of nested functions on it is signinficantly complicated
 by neccessity to have the maximal number of steps for ANY each such function, 
@@ -233,21 +233,21 @@ The best use is to instantiate 'a with some primitive type.
 (* Extend further if necessary: *)
 (*
 datatype 'a TermTermTerm =
-  EEEVar       of Variable
-| EEEQuote     of 'a TermTerm
+    EEEVar      of Variable
+  | EEEQuote    of 'a TermTerm
 ;
 *)
 
 datatype 'a TermTerm =
-  EEVar       of Variable
-| EEQuote     of 'a Term
+    EEVar       of Variable
+  | EEQuote     of 'a Term
 (*
 | EEAntiquote of 'a TermTermTerm
 *)
 and 'a Term =
-  EVar       of Variable    (* variables for terms, like x t phi *)
-| EQuote     of 'a           (* "quote" *)
-| EAntiquote of 'a TermTerm  (* "antiquote"/"cite" *)
+    EVar       of Variable    (* variables for terms, like x t phi *)
+  | EQuote     of 'a           (* "quote" *)
+  | EAntiquote of 'a TermTerm  (* "antiquote"/"cite" *)
 ;
 
 
@@ -2660,7 +2660,7 @@ val isFree_init : isFree_state = ss_cons [] [] Nat.zero;
 (* Double check: *)
 (* Polymorphic function: *)
 fun Bound_isFree (et:ConglomerateTerm)(*expected type*)
-  (A_isFree : isFree_state ->(*BOUND -> (Variable * ConglomerateTerm) -> nat ->*) ''a -> bool)  
+  (a_isFree : isFree_state -> ''a -> bool)
   (st:isFree_state)
 (*
   (bovar : BOUND)
@@ -2683,7 +2683,7 @@ in
       if ((Variable_eq na v) andalso (et = ty)) then
         false
       else
-        (A_isFree 
+        (a_isFree 
           (isFree_cons ((namelvl (v,no,h),et)::bovar) x (aqtcnt:nat))
          f) (*DOUBLE CHECK: no instead of aqtcnt*)
     )
@@ -2692,18 +2692,31 @@ end
 ;
 (*DEPRECATED
 fun Shift_isFree
-  (A_isFree : BOUND -> (Variable * ConglomerateTerm) -> nat -> ''a -> bool)  
+  (a_isFree : BOUND -> (Variable * ConglomerateTerm) -> nat -> ''a -> bool)  
   (bovar : BOUND) 
   (x:Variable * ConglomerateTerm)
   (aqtcnt:nat)
   (S:(''a Shift))
   : bool =
     case S of
-    Quote     a => A_isFree (map TVar_meta bovar) (TVar_meta x) (         aqtcnt) (a)
-  | Antiquote a => A_isFree (              bovar) (          x) (Nat.succ aqtcnt) (a)
+    Quote     a => a_isFree (map TVar_meta bovar) (TVar_meta x) (         aqtcnt) (a)
+  | Antiquote a => a_isFree (              bovar) (          x) (Nat.succ aqtcnt) (a)
 ;
 *)
+(*
+and 'a Term =
+    EVar       of Variable    (* variables for terms, like x t phi *)
+  | EQuote     of 'a           (* "quote" *)
+  | EAntiquote of 'a TermTerm  (* "antiquote"/"cite" *)
+;
 
+*)
+fun Term_isFree (a_isFree : isFree_state -> ''a -> bool) (st:isFree_state) (at:''a Term) : bool = 
+  case at of
+    EVar       (v:Variable) => (raise (excErr "not yet implemented"))
+  | EQuote     (a:''a)       => (raise (excErr "not yet implemented"))
+  | EAntiquote (att:''a TermTerm) => (raise (excErr "not yet implemented"))  
+;
 (*(bovar : (Variable * ConglomerateTerm) list)*)
 
 fun Stmt_isFree (st:isFree_state) (s:Stmt) : bool =
@@ -2866,8 +2879,6 @@ and RL_isFree (x:ConglomerateTerm Variable) (aqtcnt:nat) (rl:Restr list):bool =
     end
   )
 *****************************)
-and Term_isFree () ('a Term) : bool = 
-....TODO....
 and Fm_isFree (st:isFree_state)(A:Fm): bool =
   (*case x of
     (na, ty, lvl,h) => ( *)
@@ -2983,9 +2994,18 @@ fun ClassTerm_acc_check (acc : Variable list) (aqtcnt:nat) (t : ClassTerm) : boo
 It does a check for every variable separately, so it desperately needs an optimisation later.
 *)
 type TYPEDVARLIST = BOUND;
-
-fun A_bulk_isFree A_isFree (bovar:BOUND) (bulk : TYPEDVARLIST) (aqtcnt:nat) (t : 'a) : bool =
-  (disj_list (map (fn v => A_isFree bovar v (aqtcnt:nat) t) bulk))
+(*(bovar:BOUND) (bulk : TYPEDVARLIST) (aqtcnt:nat) *)
+(*(st:isFree_state) (bulk : TYPEDVARLIST)*)
+fun A_bulk_isFree a_isFree (bovar:BOUND) (bulk : TYPEDVARLIST) (aqtcnt:nat) (t : 'a) : bool =
+let
+(*
+  val (bovar : BOUND) = (#field_bovar st)
+  val (x:Variable * ConglomerateTerm) = (#field_x st)
+  val (aqtcnt:nat) = (#field_aqtcnt st)
+*)
+in
+  (disj_list (map (fn v => a_isFree (isFree_cons bovar v (aqtcnt:nat)) t) bulk))
+end
 ;
 (* good but it was already generalised:
 fun ClassTerm_bulk_isFree (bovar:BOUND) (bulk : TYPEDVARLIST) (aqtcnt:nat) (t : ClassTerm) : bool =
@@ -3160,6 +3180,21 @@ datatype ''a Fs4Typ =
         ((*ko:*) Variable->''a)
 ;
 
+type ''a TypeSpec = 
+{
+  a_isFree : isFree_state -> ''a -> bool,
+  conve    : Value        -> ''a,
+  ko       : Variable     -> ''a
+};
+
+fun TypeSpec_cons x1 x2 x3 : ''a TypeSpec =
+{
+  a_isFree = x1,
+  conve    = x2,
+  ko       = x3
+}
+
+
 fun
 (** INPUT: 
 (acc : TYPEDVARLIST)  -- 
@@ -3168,11 +3203,11 @@ fun
 If, accidently, rl has 2 substitutions of the same variable, then only the 1st one is working.
 **)
 (** todo: Is it possible to make 
-a registry of types, which can contain A_isFree, conve, and ko? Probably no. **)
-Variable_simsubst (X:ConglomerateTerm) A_isFree (conve:Value->''ClassTerm) (ko:Variable->''ClassTerm)
+a registry of types, which can contain a_isFree, conve, and ko? Probably no. **)
+Variable_simsubst (a:ConglomerateTerm) a_isFree (conve:Value->''a) (ko:Variable->''a)
 (*(acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat)*)
 (ss:ss_state)
-(x:Variable) : ''ClassTerm option =
+(x:Variable) : ''a option =
 let
   val acc    = (#acc    ss)
   val rl     = (#rl     ss) 
@@ -3182,7 +3217,7 @@ in
     [] => SOME (ko x)  (*default result if none of the substitutions happened *)
   | he::ta =>
     let
-      val defaultReturn = (Variable_simsubst X A_isFree conve ko (ss_cons acc ta aqtcnt) x)
+      val defaultReturn = (Variable_simsubst a a_isFree conve ko (ss_cons acc ta aqtcnt) x)
     in
     (
       case he of
@@ -3199,8 +3234,10 @@ in
           if ((Variable_eq v x)) then   (*andalso (lvl = Nat.zero) ? no... double check*)
             (if (t = (ko v)) then
               SOME t  (*just an optimisation *)
-            else
-              (if (A_bulk_isFree A_isFree [] acc (aqtcnt:nat) t) then
+            else(*(isFree_cons bovar v (aqtcnt:nat)) *)
+                (*(A_bulk_isFree a_isFree [] acc (aqtcnt:nat) t) *)
+              (if (A_bulk_isFree a_isFree [] acc (aqtcnt:nat) t) then
+              
                 (** previously "(raise (excErr eBadSimSubst));" **)
                 (* note: this is why the type of values maybe should not have variables itself *)
                 NONE
@@ -3208,7 +3245,7 @@ in
                 SOME t)
             )
           else if (vlvl = Nat.succ xlvl) andalso 
-                  ((typeof va) = OSmall (STVari X)) andalso
+                  ((typeof va) = OSmall (STVari a)) andalso
                   (xna=vna)
                then
                  case va of
@@ -3224,6 +3261,37 @@ in
     find independently & replace without such tail recursion
     *)
     end
+end
+;
+(*
+fun Term_meta
+  (A_meta : ''a -> ''a)  
+  (S:(''a Term))
+  : (''a Term)
+= (
+let
+  val ATT_meta = TermTerm_meta (Term_meta A_meta)
+in
+  case S of
+    EVar v       => EVar (Variable_meta v)
+  | EQuote     a =>     EQuote (A_meta a) (** no optimisation here! it must be predictable **)
+  | EAntiquote att => EAntiquote (ATT_meta att) 
+end
+  )
+;
+*)
+(*(acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat)*)
+(*(X:ConglomerateTerm) A_simsubst (conve:Value->''a) (ko:Variable->''a)*)
+fun Term_simsubst A_simsubst (ss:ss_state) (at:''a Term) : (''a Term) option =
+let
+  val acc    = (#acc    ss)
+  val rl     = (#rl     ss) 
+  val aqtcnt = (#aqtcnt ss)  
+in 
+  case at of
+    EVar v         => SOME (EVar       (Variable_simsubst ??? v))
+  | EQuote     a   => SOME (EQuote     (A_simsubst ss a)) (* TODO: TYPES SHOULD CHANGE *)
+  | EAntiquote att => (raise (excErr "not yet done"))(*EAntiquote (ATT_simsubst att)*)
 end
 ;
 (*** AFTER RED
@@ -3398,8 +3466,11 @@ and Restr_simsubst (ss:ss_state) (r:Restr) : Restr =
   (*Option_map2 Image ((ClassTerm_simsubst acc rl t1),(ClassTerm_simsubst (ss:ss_state) t2))*)
   | CEnc        sva => Option.map CEnc (SetTerm_simsubst (ss_cons (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat)) sva)
   | CEmb        ty => Option.map CEmb (ConglomerateTerm_simsubst (ss_cons (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat)) ty)
-  | CVal        va => Option.map CVal  (Value_simsubst   (ss:ss_state) va)  
+  | CVal        va => Option.map CVal  (Value_simsubst   (ss:ss_state) va)
+(*DEPRECATED
   | CShift      ts => Option.map CShift (Shift_simsubst ClassTerm_simsubst  (ss:ss_state) ts)  
+*)
+  | 
 end
 and
   Fm_simsubst (ss:ss_state) (A:Fm) : Fm option =
@@ -3440,6 +3511,8 @@ and
 (*DEPRECATED
   | FShift  fs => Option.map FShift (Shift_simsubst Fm_simsubst  (ss:ss_state) fs)
 *)
+  | FAntiquote (ft:Fm Term) =>
+      Option.map FAntiquote (Term_simsubst Fm_simsubst  (ss:ss_state) ft)
 (*  | CShift ts  => Option.map CShift (ClassTerm_simsubst  (ss:ss_state) ts)  *)
 and
 (* old 
