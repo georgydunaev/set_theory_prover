@@ -953,6 +953,9 @@ val vC:Variable = zero_name "C";
 val ta : ClassTerm = CVar va;
 val tb : ClassTerm = CVar vb;
 val tc : ClassTerm = CVar vc;
+
+(* term of a set: *)
+val tta : ClassTerm Term = EVar va;
 (* ... *)
 
 (** Classes **)
@@ -2122,7 +2125,7 @@ and ClassTerm_upp (st:pp_state) (x:ClassTerm) : string =
 (*
   | CShift ts => Shift_upp (ClassTerm_upp) (st:pp_state) ts
 *)
-  | CAntiquote ctt => "CAntiquote("^(Term_upp OClass (ClassTerm_upp) st ctt)^")"
+  | CAntiquote ctt =>sLAntiquote (*"CAntiquote("*)^(Term_upp OClass (ClassTerm_upp) st ctt)^sRAntiquote(*")"*)
 and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
  Restr_upp (st:pp_state) (x:Restr) : string =
   case x of
@@ -2191,7 +2194,7 @@ and
 (*DEPRECATED
   | FShift fs => Shift_upp (Fm_upp) (st:pp_state) fs 
 *)
-  | FAntiquote ptt => "CAntiquote("^(Term_upp OProp (Fm_upp) st ptt)^")"
+  | FAntiquote ptt => sLAntiquote(*"FAntiquote("*)^(Term_upp OProp (Fm_upp) st ptt)^sRAntiquote(*")"*)
   end
 and
  Fm_upp (st:pp_state) (x:Fm) = Fm_upp_hlp (st:pp_state) (x:Fm) true(*false*)
@@ -6852,12 +6855,14 @@ fun main_DEMO() = (
   val _ = print_endl ("Functional symbols: (DecFm : ClassTerm -> Fm), (EncFm : Fm -> ClassTerm)");
   
   (*TODO*)
-  (*
-  val f  = (QuoteFm (In (AntiquoteClass ta) tb));
-  val f2 =  (In ta (QuoteClass tb));  
+(* sssss !Fm_pp *)
+  val f  = (QuoteFm (In (AntiquoteClass tta) tb));
+  val FmTerm_upp = Term_upp (OFm:ConglomerateTerm) (Fm_upp:pp_state -> Fm -> string) pp_init;
+  fun InBold i j = (QuoteFm (In (AntiquoteClass i) (AntiquoteClass j)))  
+  val f2 = (InBold tta (QuoteClass tb));  
   val _ = print_endl ((sectioncolor^"Example of computation of antiquotations"^Color_Off^":\n")^
-                            (!Fm_pp f)^"  "^ sRSquiggle ^"  "^(!Fm_pp (f2)));
-  *)
+                            (FmTerm_upp f2)^"  "^ sRSquiggle ^"  "^(FmTerm_upp (f)));
+  (**)
   (* TODO!!!: val _ = print_endl ((!Fm_pp (QuoteFm f))^"  "^ sIff ^"  "^(!Fm_pp (f2))); *)
   (*
   val q = Fora vf (Truth (Impl (In tf CFm )(CMetaFm tA));
