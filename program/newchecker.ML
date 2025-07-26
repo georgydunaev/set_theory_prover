@@ -548,9 +548,9 @@ and
   (** It is here instead of "Expr Bound", since range must be a small type, not a function. **) 
   (**** Universes: (Assuming Tarski's axiom.) ****)
   | SYUn of nat (** A simple variant of implementation. ToDo: index type for universes. **)
-  (** NEW: A type for a set of terms of a type. **)
-  | SYTerms of CongType(* Term*)
-  | SYTypeTerm
+  (** SYCongTypeTerm is a set-level type of terms of any particular conglomerate-level type. **)
+  | SYCongTypeTerm of CongType Term (** a set of ALL terms of...; (SYCongTypeTerm OClass)=("SYCongType OClass") **)
+  (*| SYTypeTerm*)
   (*
     A quote of a proposition is a formula. 
     A quote of a formula is "Fm Term". 
@@ -2045,7 +2045,7 @@ fun TermTermTerm_upp (ty:CongType) (a_upp:pp_state -> 'a TermTerm -> string)
 (st:pp_state) (at:'a TermTermTerm) : string = (
 let
   (*
-  val tty = (OSmallType (SYTerms ty))
+  val tty = (OSmallType (SYCongTypeTerm ty))
   val att_upp = TermTermTerm_upp tty a_upp
   *)
 in
@@ -2064,7 +2064,7 @@ fun TermTerm_upp (ty:CongType) (a_upp:pp_state -> 'a Term -> string)
 (st:pp_state) (at:'a TermTerm) : string = (
 let
   (*
-  val tty = (OSmallType (SYTerms ty))
+  val tty = (OSmallType (SYCongTypeTerm (EQuote ty))) (*MAYBE need attention*)
   val att_upp = TermTerm_upp tty a_upp
   *)
 in
@@ -2081,7 +2081,7 @@ end
 fun Term_upp (ty:CongType) (a_upp:pp_state -> 'a -> string)
 (st:pp_state) (at:'a Term) : string = (
 let
-  val tty = (OSmallType (SYTerms ty))
+  val tty = (OSmallType (SYCongTypeTerm (EQuote ty)))
   val att_upp = Term_upp tty a_upp
 in
   case at of 
