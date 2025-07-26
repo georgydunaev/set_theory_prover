@@ -39,7 +39,7 @@ on them leads to contradictions.)
 
 3) if "(⟦𝛗⟧:Prop)" is in theory, then '(⟦𝛗⟧:Fm)' is in memory/implementation/sml-code/here.
 
-Compare it with: (everything in theory)
+Compare it with: (everything in TheoryTerm)
    Inference of the judgement "(𝛗:Fm)" allows to infere "(⟦𝛗⟧:Prop)".
    Inference of the judgement "(t:ClassTerm)" allows to infere "(⟦t⟧:Class)".   
 *)
@@ -95,8 +95,8 @@ in De Brujin, "CBind" is just is "Lam"
 All comments with two stars and letter 'L' ("**L" and "L**") from "TO PDF PART" are converted to the LaTeX code between listings. Comments with "*" are ignored. It is important to start and ti end comment on a separate line, otherwise it doesn't work. It also reqires addin a whitespace in the beginning of each line for unknown reasons.
 **)
 
-(*How to avoid Enc (x:Theory) =?= Enc (x:Ctx) ?! *)
-(*it IS Fm, which is related via relation ":" with ConglomerateTerm.*)
+(*How to avoid Enc (x:TheoryTerm) =?= Enc (x:Ctx) ?! *)
+(*it IS Fm, which is related via relation ":" with CongType.*)
 (** DEL
   | QuoteFm     of Fm Quote
   | AntiquoteFm of Fm
@@ -149,7 +149,7 @@ Inclusion relations between types:
 SetTerm ⊆ ClassTerm ⊆ ConglomeateTerm
 
     SetType ⊆   SetTerm ⊊        ClassTerm =
-= ClassType ⊆ ClassTerm ⊊ ConglomerateTerm
+= ClassType ⊆ ClassTerm ⊊ CongType
 
 (in general, "xxxType" is implementd as a SML-"subtype" of "xxxTerm")
 
@@ -171,14 +171,14 @@ Rocq's "Type1"     is        (no name) (not present) (case for MK)
 Rocq's "Type2"     is        (no name) (not present) (for both MK and NBG)
 ...
 Rocq's "Type"      is        ClassTerm               (for MK)
-Rocq's "Typeclass" ~~ ConglomerateTerm               (for MK) (not sure)
+Rocq's "Typeclass" ~~ CongType               (for MK) (not sure)
 
 Typing relations:
 =================
 
  (:) :   SetTerm *        ClassTerm ->   SetJudgement
 
-(⊑) : ClassTerm * ConglomerateTerm -> ClassJudgement
+(⊑) : ClassTerm * CongType -> ClassJudgement
 
 
 *)
@@ -195,6 +195,7 @@ datatype 'a Shift  =
     Quote     of 'a    (** Object-level shift / descent **)
   | Antiquote of 'a    (**   Meta-level shift /  ascent **)
 ;
+
 
 (**
 A variable is free in two cases: when it has no binding level, and
@@ -389,18 +390,18 @@ datatype ClassTerm = (* needed for representing classes *)
   
   3) (using the unary predicates on conglomerate of all classes)  "high-level"
     () of ClassTerm
-  app  of ConglomerateTerm  ?
+  app  of CongType  ?
   
   Not possible to include...
   *)
-  | CEnc of SetTerm(*Value*)(*SetTerm TODO*) (* the output here is a term of a model of a syntactic entity *)
+  | CEnc of SetTerm (* the output here is a term of a model of a syntactic entity *)
   (** Embedding of types: **)
   (**
    For every (fixed) interpretation of variables, all encodings of terms 
    are memebers of the embedding class of the corresponding type.
   **)
   | CEmb of (*TODO: SetType-not enough?Enough...  ClassTerm is also enough! DEPRECATED *) 
-  (*CURRENTLY WRONG:*)ConglomerateTerm(*SetType*) (* the output here is a small set of syntactic things/expressions/terms *)
+  (*CURRENTLY WRONG:*)CongType(*SetType*) (* the output here is a small set of syntactic things/expressions/terms *)
   (********** Embedding of the semantic entities: **********)
   (**
      "CVal"
@@ -443,14 +444,14 @@ and
 and
   (** Type of statements: **)
   Stmt =
-    AStmt  of Theory * Ctx * Fm
+    AStmt  of TheoryTerm * Ctx * Fm
 (*
-Originally it is: "AStmt  of Theory * Ctx * Fm".
+Originally it is: "AStmt  of TheoryTerm* Ctx * Fm".
 But due to metalevel type-to-term shift, so it needs to be changed.
 *)
 and
  (** Type of theories: ("au" is a postfix for a theory names) **)
-  Theory =  (* todo: rename to TheoryTerm? *)
+  TheoryTerm =  (* todo: rename to TheoryTerm? *)
     Tau (** consistent, recursively axiomatizable foundational theory,
             it is being partially implemented, it is a metatheory of Fau  **)
   | Fau (** completion of a foundational theory, not recursively axiomatizable **)
@@ -468,8 +469,8 @@ and
   | FIff   of Fm * Fm
   | FAnd   of Fm * Fm
   | FOr    of Fm * Fm
-  | FFora  of ConglomerateTerm * (Fm Bound)
-  | FExis  of ConglomerateTerm * (Fm Bound)
+  | FFora  of CongType * (Fm Bound)
+  | FExis  of CongType * (Fm Bound)
 (** For quantifiers, "a type of variable" must be stated explicitly for variable binding. **)
 (*| FTruth   of (ClassTerm * ClassTerm * ClassTerm) *)  (**L(* a boring first-order version of $\vdash$ *)L**) 
   | FIn    of ClassTerm * ClassTerm
@@ -524,30 +525,32 @@ and
 and
   (** Type of small types (of the kind named "Set"): **)
   SetType = 
-  (* STVar of Variable ( ** Variables for small types. ** ) *)
+  (* SYVar of Variable ( ** Variables for small types. ** ) *)
   (** Q: Must they be (lazy-)typed?                                   A: Not here.   **)
   (** Q: "Cumulative hierarchy" OR "Universes don't share variables"? A: The second. **)
   (**** Theory-related types: ****)
-    STFm
-  | STCtx
-  | STTheory
-  | STPrf
-  | STRestr
-  | STStmt
+    SYFm
+  | SYCtx
+  | SYTheoryTerm
+  | SYPrf
+  | SYRestr
+  | SYStmt
   (* etc... *)
-  | STVari of (*Small?*)ConglomerateTerm (* automatically labeled variables for each type. No implicit subtyping! *) (* [it will soon be obsolete!] *)
+  (* This is a type of variables, it will be obsolete(for the best) after implementation of De Bruijn indices.
+  | SYVari of (*Small?*)CongType (* automatically labeled variables for each type. No implicit subtyping! *) (* [it will soon be obsolete!] *)
+  *)
   (**** Some basic programming-related types: ****)
-  | STVoid (** It is implemented via structures. **)
-  | STUnit
-  | STBool
-  | STString
-  | STPi of SetType Bound
+  | SYVoid (** It is implemented via structures. **)
+  | SYUnit
+  | SYBool
+  | SYString
+  | SYPi of SetType Bound
   (** It is here instead of "Expr Bound", since range must be a small type, not a function. **) 
   (**** Universes: (Assuming Tarski's axiom.) ****)
-  | STUn of nat (** A simple variant of implementation. ToDo: index type for universes. **)
+  | SYUn of nat (** A simple variant of implementation. ToDo: index type for universes. **)
   (** NEW: A type for a set of terms of a type. **)
-  | STTerms of ConglomerateTerm(* Term*)
-  | STTypeTerm
+  | SYTerms of CongType(* Term*)
+  | SYTypeTerm
   (*
     A quote of a proposition is a formula. 
     A quote of a formula is "Fm Term". 
@@ -558,8 +561,8 @@ and Sort = (* it is not used. just for understanding *)
     sets
   | classes
   | conglomerates
-(** SML-type of ConglomerateTerms: **)
-and ConglomerateTerm =
+(** SML-type of CongTypes: **)
+and CongType = (* NAMES ARE AS IN THEORY *)
     (* no variables here! *)
   (** user-defined conglomerates: **)
     CongDef of Fm Bound
@@ -572,8 +575,8 @@ and ConglomerateTerm =
   (* OClass has conglomerate size *)
   | OFamily
   (* OFamily has conglomerate size *)
-  | OTypei
-  (* OTypei has set size *)    
+  | OTypei                               (* TODO: MOVE IT*)
+  (* OTypei has set size for each i *)    
   | OType (* in Rocq sense of "TypeInfinity" *)
   (* OType has class size *)
   | OTypeclass (* in Rocq sense*)
@@ -589,12 +592,12 @@ and ConglomerateTerm =
   **)
   | OType  (* (denotes a complex subconglomerate OSet) *)
   *)
-  | OSmall of SetType  (* a kind of a constructor OSmall is (SetType -> ConglomerateTerm) *)
+  | OSmallType of SetType  (* a kind of a constructor OSmallType is (SetType -> CongType) *)
 (*
-and Type = (*it's not a type, it's a ConglomerateTerm! *)
+and Type = (*it's not a type, it's a CongType! *)
     TProp
   | OClass (* a model of this type is a conglomerate of all classes *)   
-  | OSmall of SetType  (* a kind of a constructor OSmall is (SetType -> Type) *)
+  | OSmallType of SetType  (* a kind of a constructor OSmallType is (SetType -> Type) *)
 *)
   (* not sure if it is "small" or not *)
 (* NEW:
@@ -620,14 +623,19 @@ and SetTerm = (*
 NO TYPE SHIFT HERE, because elements are already terms. Is it a SML-level subtype? *)
   (**** Tiny syntactic objects: ****)
     (*SETypedVariable  of Variable*)
-    SEFm        of Fm (* Fm = PropTerm*)
-  | SECtx       of Ctx (* Fm list *)
-  | SETheory    of Theory
-  | SEPrf       of Prf (* Prf = ThmTerm (maybe)*)
-  | SERestr     of Restr
-  | SEStmt      of Stmt
-  
+(*
+PREFIX "E" MEANS IT IS A TERM
+...
+*)
+    SEFm         of Fm (* Fm = PropTerm*)
+  | SECtx        of Ctx (* Fm list *)
+  | SETheoryTerm of TheoryTerm
+  | SEPrf        of Prf (* Prf = ThmTerm (maybe)*)
+  | SERestr      of Restr
+  | SEStmt       of Stmt
+  (* HOPEFULLY OBSOLETE
   | SEVari      of Variable
+  *)
   (** (inheritance of some standard SML types as small objects...) **)
   | SEUnit
   | SEBool      of bool
@@ -635,20 +643,20 @@ NO TYPE SHIFT HERE, because elements are already terms. Is it a SML-level subtyp
   (**** All types up to medium are also values. ****)
   | SESetType   of SetType
 (*
-  | SEConglomerateType of ConglomerateType
+  | SECongType of CongType
 *)
   | SEDec       of ClassTerm * SetType (* What is a default value if cannot decode emptyset or better V and move it to Value?*)
 and Value = (* THERE IS A TYPE SHIFT HERE! *)
   (**** Arbitrary, potentially large objects: ****)
     VClass      of ClassTerm
-  | VSet      of SetTerm
+  | VSet        of SetTerm
   | VProp       of Fm   (* Fm = PropTerm *)
 (*
 There are two typings:
 1) Typing of a SetTerm with a SetTerm, such that their the valueation of judgment is set-theoretically true. ("(ta:tA)" |-> "for any (v:Variable->Class), F |- < v(ta) in v(tA) >" )
 
 *)  
-  | VDec        of ClassTerm * ConglomerateTerm
+  | VDec        of ClassTerm * CongType
   (** VDec is here because implementing a decoder for an arbitrary class is too hard **)
 (**
 partial [almost-]impossible-to-implement function as a constructor 
@@ -682,9 +690,9 @@ and
   |        CA2_prf of Ctx * Fm * Fm * Fm
   Todo: just write all axioms from the PDF here.
   *)
-  | PS1_prf of Theory * Ctx * Fm * Value * Variable
- (* during the checking it must confirm, that a value has a type(i.e. ConglomerateTerm),
- which is the same as a variable type(i.e. ConglomerateTerm) *)
+  | PS1_prf of TheoryTerm * Ctx * Fm * Value * Variable
+ (* during the checking it must confirm, that a value has a type(i.e. CongType),
+ which is the same as a variable type(i.e. CongType) *)
   | PCredo_prf  of Prf
   | POmnis_prf  of Prf
   | PHenkin_prf of Prf (* (Variable) * Fm *)
@@ -707,7 +715,7 @@ But it already encodes proofs...
 L**)
 
   |        PMP_prf of Prf * Prf
-  |     PIdent_prf of Theory * Fm
+  |     PIdent_prf of TheoryTerm * Fm
   |       PCut_prf of Prf * Prf
 
   |     PAnd1L_prf of  Fm * Prf
@@ -726,8 +734,8 @@ L**)
 
   |     PForaL_prf of  Fm * Value    * Variable * Prf
   |     PExisR_prf of  Fm * Value    * Variable * Prf
-  |     PForaR_prf of  Fm * Variable * Variable * ConglomerateTerm * Prf
-  |     PExisL_prf of  Fm * Variable * Variable * ConglomerateTerm * Prf
+  |     PForaR_prf of  Fm * Variable * Variable * CongType * Prf
+  |     PExisL_prf of  Fm * Variable * Variable * CongType * Prf
   (*
   |     PSaved_prf of string
   |     PSaved_prf of Prf ref
@@ -758,18 +766,18 @@ L**)
 
 (* val OClass    = TLarge LClass; *)
 
-(*val TVariable = OSmall STTypedVariable;*)
-val TFm       = OSmall STFm      ;
-val TCtx      = OSmall STCtx     ;
-val TTheory   = OSmall STTheory  ;
-val TPrf      = OSmall STPrf     ;
-val TRestr    = OSmall STRestr   ;
-val TStmt     = OSmall STStmt    ;
+(*val TVariable = OSmallType SYTypedVariable;*)
+val TFm       = OSmallType SYFm      ;
+val TCtx      = OSmallType SYCtx     ;
+val TTheoryTerm   = OSmallType SYTheoryTerm  ;
+val TPrf      = OSmallType SYPrf     ;
+val TRestr    = OSmallType SYRestr   ;
+val TStmt     = OSmallType SYStmt    ;
 
 (*val VVariable = VSet o SETypedVariable;*)
 val VFm       = VSet o SEFm      ;
 val VCtx      = VSet o SECtx     ;
-val VTheory   = VSet o SETheory  ;
+val VTheoryTerm   = VSet o SETheoryTerm  ;
 val VPrf      = VSet o SEPrf     ;
 val VRestr    = VSet o SERestr   ;
 val VStmt     = VSet o SEStmt    ;
@@ -779,7 +787,7 @@ val VSetType = VSet o SESetType   ;
     SEVariable  of Variable
   | SEFm        of Fm
   | SECtx       of Ctx
-  | SETheory    of Theory
+  | SETheoryTerm    of TheoryЕукь
   | SEPrf       of Prf
   | SERestr     of Restr
   | SEStmt      of Stmt
@@ -793,8 +801,8 @@ val VSetType = VSet o SESetType   ;
 *)
 
 
-type TVar  = (Variable * ConglomerateTerm)     ;
-type BOUND = (Variable * ConglomerateTerm) list;
+type TVar  = (Variable * CongType)     ;
+type BOUND = (Variable * CongType) list;
 
 (*META-*)
 (*
@@ -837,7 +845,7 @@ sig
   val Omnis : Thm -> Thm
   val Credo : Thm -> Thm
     
-  val Ident : Theory -> Fm -> Thm
+  val Ident : TheoryTerm -> Fm -> Thm
   val Cut : Thm -> Thm -> Thm
   val ImplL : Thm -> Thm -> Thm
   val ImplR : Thm -> Thm
@@ -851,8 +859,8 @@ sig
   val NegR : Thm -> Thm
   val ForaL : Fm -> Value -> Variable -> Thm -> Thm
   val ExisR : Fm -> Value -> Variable -> Thm -> Thm
-  val ForaR : Fm -> Variable -> Variable -> ConglomerateTerm -> Thm -> Thm
-  val ExisL : Fm -> Variable -> Variable -> ConglomerateTerm -> Thm -> Thm
+  val ForaR : Fm -> Variable -> Variable -> CongType -> Thm -> Thm
+  val ExisL : Fm -> Variable -> Variable -> CongType -> Thm -> Thm
   val SubDef : Variable -> Variable -> Variable -> Thm
   val SetDef : Variable -> Variable -> Thm
 
@@ -1314,7 +1322,7 @@ val op ⊆ = CSub
 (* Ловить исключения при исполнении для разрешения *)
 (*
 type Ctx  = Fm list (* Context *)
-type Stmt = Theory * Ctx * Fm (* Statement *)
+type Stmt = TheoryTerm * Ctx * Fm (* Statement *)
 *)
 
 fun Fm_in (x:Fm) (l:Fm list) : bool =
@@ -1625,7 +1633,7 @@ fun curry f x y = f (x, y);
 
 fun Variable_eq x y = (x=y);
 
-fun List_in (x:Variable * ConglomerateTerm) (l : BOUND) : bool =
+fun List_in (x:Variable * CongType) (l : BOUND) : bool =
   case x of (v,ty) =>
   case l of
     [] => false
@@ -1638,36 +1646,36 @@ Do not confuse Mono.Value and Value !
 
 fun SetType_color_freevar (smty:SetType) =
   case smty of 
-    SFm     => FREE_FM_VAR_COLOR
-  | SCtx    => FREE_OBJ_VAR_COLOR (*todo*)
-  | STheory => FREE_OBJ_VAR_COLOR
-  | SPrf    => FREE_OBJ_VAR_COLOR
-  | SRestr  => FREE_OBJ_VAR_COLOR
-  | SStmt   => FREE_OBJ_VAR_COLOR
+    SYFm     => FREE_FM_VAR_COLOR
+  | SYCtx    => FREE_OBJ_VAR_COLOR (*todo*)
+  | SYTheoryTerm => FREE_OBJ_VAR_COLOR
+  | SYPrf    => FREE_OBJ_VAR_COLOR
+  | SYRestr  => FREE_OBJ_VAR_COLOR
+  | SYStmt   => FREE_OBJ_VAR_COLOR
   | _       => FREE_OBJ_VAR_COLOR
 ;
 
-fun ConglomerateTerm_color_freevar (ty:ConglomerateTerm) =
+fun CongType_color_freevar (ty:CongType) =
   case ty of
-    OSmall   smty => SetType_color_freevar smty
+    OSmallType   smty => SetType_color_freevar smty
   | OClass        => FREE_OBJ_VAR_COLOR
 (*| TLarge lrty => FREE_OBJ_VAR_COLOR*)
 ;
 
 fun SetType_color_boundvar (smty:SetType) =
   case smty of 
-    SFm     =>  BOUND_FM_VAR_COLOR
-  | SCtx    => BOUND_OBJ_VAR_COLOR (*todo*)
-  | STheory => BOUND_OBJ_VAR_COLOR
-  | SPrf    => BOUND_OBJ_VAR_COLOR
-  | SRestr  => BOUND_OBJ_VAR_COLOR
-  | SStmt   => BOUND_OBJ_VAR_COLOR
-  | _       => BOUND_OBJ_VAR_COLOR
+    SYFm     =>  BOUND_FM_VAR_COLOR
+  | SYCtx    => BOUND_OBJ_VAR_COLOR (*todo*)
+  | SYTheoryTerm => BOUND_OBJ_VAR_COLOR
+  | SYPrf    => BOUND_OBJ_VAR_COLOR
+  | SYRestr  => BOUND_OBJ_VAR_COLOR
+  | SYStmt   => BOUND_OBJ_VAR_COLOR
+  | _        => BOUND_OBJ_VAR_COLOR
 ;
 
-fun ConglomerateTerm_color_boundvar (ty:ConglomerateTerm) =
+fun CongType_color_boundvar (ty:CongType) =
   case ty of
-    OSmall smty     => SetType_color_boundvar smty
+    OSmallType smty     => SetType_color_boundvar smty
   | (*TLarge ty*) _ => BOUND_OBJ_VAR_COLOR
 ;
 
@@ -1716,8 +1724,8 @@ fun addbind ar(*(v,ty)*) st = (#field_set boundLens) ((ar::(#field_bound st))) s
 
 
 
-fun VarOc_toString (ty:ConglomerateTerm) (st:pp_state) (w: Variable) =
-(*  fn (w:Variable * ConglomerateTerm) =>
+fun VarOc_toString (ty:CongType) (st:pp_state) (w: Variable) =
+(*  fn (w:Variable * CongType) =>
   case w of (v,ty) =>*)
   case w of (namelvl (na,lvl,h)) =>
   (
@@ -1726,7 +1734,7 @@ fun VarOc_toString (ty:ConglomerateTerm) (st:pp_state) (w: Variable) =
     (if (Nat.toInt lvl) - (#field_cnt st) < 0 then
       (ref BWhite)
      else  
-      (if List_in (w,ty) (#field_bound st) then ConglomerateTerm_color_boundvar ty else ConglomerateTerm_color_freevar ty)
+      (if List_in (w,ty) (#field_bound st) then CongType_color_boundvar ty else CongType_color_freevar ty)
     )
     (*(case oc of CFree => FREE_OBJ_VAR_COLOR | CBound => BOUND_OBJ_VAR_COLOR) *)
     (*^(case oc of CFree => "" | CBound => "$")*)
@@ -1739,7 +1747,7 @@ val  FmVarOc_toString = VarOc_toString TFm   ;
 (*
 (** SYNTAX: Embedding types as constants **)
 | CFm (* the Fm set *)   (** CEncFm f \in CFm **)
-| CTheory (* the Theory set *)
+| CTheoryTerm (* the _set_ of TheoryTerms *)
 | CKappa (* the Class set itself *)
 (* the general form is too abstract: | CEmb of Syntax*)
 (** ANTIQUOTATION: Meta **)
@@ -1754,7 +1762,7 @@ val  FmVarOc_toString = VarOc_toString TFm   ;
 | CEncCtx of (Fm list)   
 (** Encoded Theories (as syntactic objects) **)
 | CEncTau
-| CEncFau (* CEncFau in CTheory *)
+| CEncFau (* CEncFau in CTheoryTerm *)
 *)
 
 fun String_Quote     (s:string) : string =     sLQuote ^ s ^ sRQuote;
@@ -1771,17 +1779,17 @@ val ClassTerm_upp_ref =
 (* ORIGINALLY:
 fun SetType_pp (st:pp_state) (smty:SetType) : string =
   case smty of
-    SFm     => "Fm"
-  | SCtx    => "Ctx"
-  | STheory => "Theory"
-  | SPrf    => "Prf"
-  | SRestr  => "Restr"
-  | SStmt   => "Stmt"
+    SYFm     => "Fm"
+  | SYCtx    => "Ctx"
+  | SYTheoryTerm => "Theory"
+  | SYPrf    => "Prf"
+  | SYRestr  => "Restr"
+  | SYStmt   => "Stmt"
   | _       => "?"
 (* ------- *)
 (*
   | TValue => "Value"
-  | OType => "ConglomerateTerm"
+  | OType => "CongType"
 *)
 (* del, use variable instead
   | CMetaType t => !ClassTerm_upp_ref bound t
@@ -1793,23 +1801,23 @@ fun SetType_pp (st:pp_state) (smty:SetType) : string =
 (** with term-to-type shift: **)
 fun SetType_pp (st:pp_state) (smty:SetType) : string =
   case smty of
-    SFm     => "Fm"
-  | SCtx    => "Ctx"
-  | STheory => "Theory"
-  | SPrf    => "Prf"
-  | SRestr  => "Restr"
-  | SStmt   => "Stmt"
+    SYFm     => "Fm" (* It is displayed as "Fm", but it should be stored as "Fm Term".Yes/no?*)
+  | SYCtx    => "Ctx"
+  | SYTheoryTerm => "Theory"
+  | SYPrf    => "Prf"
+  | SYRestr  => "Restr"
+  | SYStmt   => "Stmt"
   | _       => "?"
   
 (** with term-to-type shift: **)
 (* TODO: check that everything is okay with encoding-decoding of large types *)
-fun ConglomerateTerm_pp (st:pp_state) (ty:ConglomerateTerm) : string =
+fun CongType_pp (st:pp_state) (ty:CongType) : string =
   case ty of
-    OSmall smty      => (SetType_pp (st:pp_state) smty)
+    OSmallType smty      => (SetType_pp (st:pp_state) smty)
   | (*TLarge lrty*)_ => ("Class"                    ) (*todo if necessary*)
 ;
 (*
-and ConglomerateTerm =
+and CongType =
     CongDef of Fm Bound
   (**  pre-defined conglomerates: **)
   | OProp  (* (lam C, (C subset of { {} } ) ) , but may be better to keep unspecified *) 
@@ -1821,7 +1829,7 @@ and ConglomerateTerm =
   | OFamily
   (* OFamily has conglomerate size *)
   | OTypei
-  (* OTypei has set size *)    
+  (* OTypei has set size for each i *)    
   | OType (* in Rocq sense of "TypeInfinity" *)
   (* OType has class size *)
   | OTypeclass (* in Rocq sense*)
@@ -1829,28 +1837,28 @@ and ConglomerateTerm =
 *)
 
 (*(s:upp_state)*)
-fun ConglomerateTerm_upp (st:pp_state) (ty:ConglomerateTerm) : string =
+fun CongType_upp (st:pp_state) (ty:CongType) : string =
   case ty of
-    OSmall smty    => String_toColoredString (SetType_pp (st:pp_state) smty) SMALL_TYPE_COLOR
+    OSmallType smty    => String_toColoredString (SetType_pp (st:pp_state) smty) SMALL_TYPE_COLOR
   | (*TLarge _*) _ => String_toColoredString ("Class"                      )       TYPE_COLOR
 ;
 fun smalltypeof (sva:SetTerm) : SetType =
   case sva of
- (* SEVariable v i => STVariable *)
-    SEFm       f => STFm
-  | SECtx      c => STCtx
-  | SETheory  th => STTheory
-  | SEPrf      p => STPrf
-  | SERestr    r => STRestr
-  | SEStmt     s => STStmt
+ (* SEVariable v i => SYVariable *)
+    SEFm          f => SYFm
+  | SECtx         c => SYCtx
+  | SETheoryTerm th => SYTheoryTerm
+  | SEPrf         p => SYPrf
+  | SERestr       r => SYRestr
+  | SEStmt        s => SYStmt
 ;
 
-fun typeof (va:Value) : ConglomerateTerm =
+fun typeof (va:Value) : CongType =
   case va of
   (* Large types: *)
     VClass    t => OClass
   (* Small types: *)
-  | VSet    s => OSmall (smalltypeof s)
+  | VSet    s => OSmallType (smalltypeof s)
   (*| VVariable v => TVariable*)
   | VDec (t,ty) => ty; (* is colored as an expected type *)
 ;  
@@ -1864,7 +1872,7 @@ flag_print_code_decode := true;
 
 (*fun value_to_string (v:Value) Later!*)
 fun make_err (st:pp_state)(*(cur:Nat.t) bound*) sy v =
-  ("The argument has type " ^ (ConglomerateTerm_upp (st:pp_state) (typeof v)) ^ ", while it is expected to be " ^ sy)
+  ("The argument has type " ^ (CongType_upp (st:pp_state) (typeof v)) ^ ", while it is expected to be " ^ sy)
 ;
 
 (* USE METAPROGRAMMING HERE! *)
@@ -1894,7 +1902,7 @@ in
 end);
 
 
-val smalltypes = ["Fm",(*"Class",*)"Ctx","Theory","Prf","Restr","Stmt"(*,"Value","ConglomerateTerm"*)]; 
+val smalltypes = ["Fm",(*"Class",*)"Ctx","TheoryTerm","Prf","Restr","Stmt"(*,"Value","CongType"*)]; 
 
 
 val outstreamfilename = "generated_getters.ML";
@@ -1942,15 +1950,15 @@ fun get_Ctx bound (v:Value) : Ctx =
     VCtx f => f
   | _ => raise(excErr (make_err bound "Ctx" v) )
 ;
-fun get_Theory bound (v:Value) : Theory =
+fun get_TheoryTerm bound (v:Value) : TheoryTerm =
   case v of
-    VTheory th => th
+    VTheoryTerm th => th
   | _ => raise(excErr (make_err bound "Theory" v) )
 ;
 (* ------- *)
-fun get_ConglomerateTerm bound (v:Value) : ConglomerateTerm =
+fun get_CongType bound (v:Value) : CongType =
   case v of
-    VConglomerateTerm f => f
+    VCongType f => f
   | _ => raise(excErr (make_err bound "Typ" v) )
 ;
 *)
@@ -1967,7 +1975,7 @@ fun Class2CEnc bound (t:ClassTerm) : Value =   (*Class2CEnc*)
 
 fun FTruthToStmt (cur:Nat.t) bound (eTh, eG, eF) : Stmt =
     let
-      val th' = Value2VTheory (cur:Nat.t) bound (Class2CEnc bound eTh)
+      val th' = Value2VTheoryTerm (cur:Nat.t) bound (Class2CEnc bound eTh)
       val  g' = Value2VCtx    (cur:Nat.t) bound (Class2CEnc bound eG )
       val  f' = Value2VFm     (cur:Nat.t) bound (Class2CEnc bound eF )
     in  
@@ -1982,7 +1990,7 @@ DEPRECATED ****)
 (*
 fun StmtToFTruth (AStmt (th', g', f')) : Fm =
     let
-      val eTh = (CEnc (VTheory th'))
+      val eTh = (CEnc (VTheoryTerm th'))
       val eG  = (CEnc (VCtx g'))
       val eF  = (CEnc (VFm f'))
     in  
@@ -1994,14 +2002,14 @@ fun StmtToFTruth (AStmt (th', g', f')) : Fm =
 (**
 
 (phi : Fm)
-((Encode (VFm $\phi$)) $\in$ (Encode (VConglomerateTerm $\phi$)) )
+((Encode (VFm $\phi$)) $\in$ (Encode (VCongType $\phi$)) )
 **)
 
 (* For encoding functions *)
 fun makestr (st:pp_state) (*(cur:Nat.t) (bound:BOUND)*) (v:Value) : string =
   let 
     val ty = (typeof v) (*get_Theory*)
-    val sty = ConglomerateTerm_upp (st:pp_state) (*(cur:Nat.t) bound 0*) ty
+    val sty = CongType_upp (st:pp_state) (*(cur:Nat.t) bound 0*) ty
   in
     (sty ^ "To" ^ sty ^ "Code")
   end
@@ -2033,11 +2041,11 @@ datatype 'a Term =
 *)
 
 (* extension
-fun TermTermTerm_upp (ty:ConglomerateTerm) (a_upp:pp_state -> 'a TermTerm -> string)
+fun TermTermTerm_upp (ty:CongType) (a_upp:pp_state -> 'a TermTerm -> string)
 (st:pp_state) (at:'a TermTermTerm) : string = (
 let
   (*
-  val tty = (OSmall (STTerms ty))
+  val tty = (OSmallType (SYTerms ty))
   val att_upp = TermTermTerm_upp tty a_upp
   *)
 in
@@ -2052,11 +2060,11 @@ end
 *)
 
 (* the difference is only in amount of "Term" *)
-fun TermTerm_upp (ty:ConglomerateTerm) (a_upp:pp_state -> 'a Term -> string)
+fun TermTerm_upp (ty:CongType) (a_upp:pp_state -> 'a Term -> string)
 (st:pp_state) (at:'a TermTerm) : string = (
 let
   (*
-  val tty = (OSmall (STTerms ty))
+  val tty = (OSmallType (SYTerms ty))
   val att_upp = TermTerm_upp tty a_upp
   *)
 in
@@ -2070,10 +2078,10 @@ end
 );
 
 
-fun Term_upp (ty:ConglomerateTerm) (a_upp:pp_state -> 'a -> string)
+fun Term_upp (ty:CongType) (a_upp:pp_state -> 'a -> string)
 (st:pp_state) (at:'a Term) : string = (
 let
-  val tty = (OSmall (STTerms ty))
+  val tty = (OSmallType (SYTerms ty))
   val att_upp = Term_upp tty a_upp
 in
   case at of 
@@ -2090,7 +2098,7 @@ fun SetTerm_upp (st:pp_state) (sva:SetTerm) : string = (
   (*|  VVariable v => "(todo Value_upp)"*)
     SEFm       f => (    Fm_upp (st:pp_state) f  )
   | SECtx      c => (   Ctx_upp (st:pp_state) c  )
-  | SETheory  th => (Theory_upp (st:pp_state) th )
+  | SETheoryTerm  th => (TheoryTerm_upp (st:pp_state) th )
   | SEPrf      p => "(todo Prf_upp)"(* Prf_upp bound p *)
   | SERestr    r => ( Restr_upp (st:pp_state) r  )
   | SEStmt     s' => ( Stmt_upp (st:pp_state) s' )
@@ -2104,11 +2112,11 @@ and Value_upp (st:pp_state) (va:Value) : string = (
   case va of
     VSet  sva => (SetTerm_upp (st:pp_state) sva)
   | VClass c    => (ClassTerm_upp (st:pp_state) c )
-  | VDec (t,ty) => ((String_toColoredString ("Dec"^(ConglomerateTerm_pp (st:pp_state) ty)) (ref ICyan))^"("^(ClassTerm_upp (st:pp_state) t)^")"
+  | VDec (t,ty) => ((String_toColoredString ("Dec"^(CongType_pp (st:pp_state) ty)) (ref ICyan))^"("^(ClassTerm_upp (st:pp_state) t)^")"
   )) 
   ^ (optend "")
 )
-and Theory_upp (st:pp_state) (th:Theory) : string = (
+and TheoryTerm_upp (st:pp_state) (th:TheoryTerm) : string = (
   case th of
     Fau => sFau
   | Tau => sTau
@@ -2125,12 +2133,12 @@ fun decode (c : 'a Code) : 'a =
 ;
 *)
 
-and display_bvar (st:pp_state) (v:Variable) (ty:ConglomerateTerm) : string = (
+and display_bvar (st:pp_state) (v:Variable) (ty:CongType) : string = (
 (
 "("^
   VarOc_toString ty (addbind (v,ty) st)(*((#field_cur st):Nat.t) [(v,ty)] ((#field_cnt st):int)*) v  (*???*)
 ) ^ ":" ^ (
-  (ConglomerateTerm_upp (st:pp_state)(*(cur:Nat.t) [] (cnt:int)*) ty)
+  (CongType_upp (st:pp_state)(*(cur:Nat.t) [] (cnt:int)*) ty)
 )
 ^")"
 )
@@ -2156,7 +2164,7 @@ and ClassTerm_upp (st:pp_state) (x:ClassTerm) : string =
   | CImage (t1,t2) => (ClassTerm_upp (st:pp_state) t1)^"["^(ClassTerm_upp (st:pp_state) t2)^"]"
 (*
   | CFm => "FmCode"
-  | CTheory => "TheoryCode"
+  | CTheoryTerm => "TheoryCode"
   | CKappa => "ClassCode"
 *)
 (*
@@ -2169,12 +2177,12 @@ and ClassTerm_upp (st:pp_state) (x:ClassTerm) : string =
   | CEnc sva => (String_toColoredString ("Enc"^(SetType_pp (st:pp_state) (smalltypeof sva))) (ref ICyan))
   | CEmb ty => (String_toColoredString ("Emb") (ref Cyan)) ^ "(" ^
   (*String_toColoredString (
-    (ConglomerateTerm_pp  (cur:Nat.t) bound ty)
+    (CongType_pp  (cur:Nat.t) bound ty)
     (ref Green)
   )*)
-  (ConglomerateTerm_upp (st:pp_state) ty)
+  (CongType_upp (st:pp_state) ty)
   ^")"
-  (*^(ConglomerateTerm_upp bound (typeof va))*)
+  (*^(CongType_upp bound (typeof va))*)
   (*^"("^(Value_upp bound (TValue ty))^")"*)
   | CVal va  => "CVal("^(Value_upp (st:pp_state) va)^")"
 (*
@@ -2213,7 +2221,7 @@ and
 
   (*
     let
-      val th' = Val2VTheory (cur:Nat.t) bound (Class2CEnc bound eTh)
+      val th' = Val2VTheoryTerm (cur:Nat.t) bound (Class2CEnc bound eTh)
       val  g' = Val2VCtx    (cur:Nat.t) bound (Class2CEnc bound eG )
       val  f' = Val2VFm     (cur:Nat.t) bound (Class2CEnc bound eF )
     in  
@@ -2261,7 +2269,7 @@ and
  Stmt_upp (st:pp_state) (A:Stmt) : string = (
   case A of
    (AStmt (th, c, f)) => 
-(Theory_upp (st:pp_state) th) ^ (
+(TheoryTerm_upp (st:pp_state) th) ^ (
    (if (Ctx_isEmpty c) then sEnQuad else  (*""*)
      let 
       val s = (Ctx_upp (st:pp_state) c)
@@ -2349,7 +2357,7 @@ fun proce
       (* (locf tag_Stmt     Stmt_f u) o *)
       (* (locf tag_Thm       Thm_f u) o *)
       (* (locf tag_Prf       Prf_f u) o *)
-      (* (locf tag_Theory Theory_f u) o *)
+      (* (locf tag_TheoryTerm TheoryTerm_f u) o *)
       (fn x => x)
     )
     NONE
@@ -2392,17 +2400,17 @@ fun Variable_compaq (x : Variable) : Variable =
   case x of
     (namelvl (na,lvl)) => namelvl (na,Nat.succ lvl);
 (*  | IVar v => (?)  *)
-(*fun meta ((q1,q2,q3) : Variable * ConglomerateTerm * nat) = (q1,q2,Nat.succ q3);*)
+(*fun meta ((q1,q2,q3) : Variable * CongType * nat) = (q1,q2,Nat.succ q3);*)
 
-fun TVar_compaq ((q1,q2) : Variable * ConglomerateTerm) : TVar = 
-  (Variable_compaq q1, ConglomerateTerm_compaq q2)
-(** Sic! ConglomerateTerms don't have variables yet. It is necessary to increase metalevel of a type too, and it makes sense. **)
+fun TVar_compaq ((q1,q2) : Variable * CongType) : TVar = 
+  (Variable_compaq q1, CongType_compaq q2)
+(** Sic! CongTypes don't have variables yet. It is necessary to increase metalevel of a type too, and it makes sense. **)
 and
  Stmt_compaq (s:Stmt) : Stmt =
   case s of
     AStmt (th, c, f) => AStmt
     (
-      (Theory_compaq th),
+      (TheoryTerm_compaq th),
       (Ctx_compaq c),
       (Fm_compaq f)
     )
@@ -2413,38 +2421,38 @@ and
   | VFm f   => VFm (Fm_compaq f)
   | VClass t => VClass (ClassTerm_compaq t)
   | VCtx c  => VCtx (Ctx_compaq c)
-  | VTheory th => VTheory (Theory_compaq th)
+  | VTheoryTerm th => VTheoryTerm (TheoryTerm_compaq th)
   | VPrf   p => (raise (ERROR "(todo Prf_compaq)"))
   | VRestr r => VRestr (Restr_compaq r)
   | VStmt  s => VStmt (Stmt_compaq s)
 (* ------- *)
 (* it is commented to avoid paradoxes in the future:
   | VValue v  => VValue (Value_compaq v)
-  | VConglomerateTerm ty => VConglomerateTerm (ConglomerateTerm_compaq ty)
+  | VCongType ty => VCongType (CongType_compaq ty)
 *)
 (* ======= *)
   (** ANTIQUOTATION: Meta **)
   | VDec (t,ty) => VDec ((ClassTerm_compaq t),ty) (*sic! double-check the type *)
-and ConglomerateTerm_compaq (ty:ConglomerateTerm) : ConglomerateTerm =
+and CongType_compaq (ty:CongType) : CongType =
   case ty of
     TFm  => TFm
   | OClass => OClass
   | TCtx => TCtx
-  | TTheory => TTheory
+  | TTheoryTerm => TTheory
   | TPrf   => TPrf
   | TRestr => TRestr
   | TStmt  => TStmt
 (* ------- *)
   | TValue => TValue
   | OType => TTyp
-and Theory_compaq (th:Theory) : Theory =
+and TheoryTerm_compaq (th:TheoryTerm) : TheoryTerm =
   case th of
     Tau => Tau
   | Fau => Fau
   | Qau => Qau
 and ClassTerm_compaq (t:ClassTerm) : ClassTerm =
   case t of
-    CVar v =>
+    cVar v =>
     ( (*тип известен, неизменен, а левел - нет инфы*)
   case v of
     namelvl (vna, vlvl) => CVar (namelvl (vna, Nat.succ vlvl))
@@ -2454,11 +2462,11 @@ and ClassTerm_compaq (t:ClassTerm) : ClassTerm =
   | CLam t   => CLam (Bound_compaq ClassTerm_compaq t)  (* avoid *)
     
   | CEmptySet => CEmptySet
-  | CPower t  => CPower (ClassTerm_compaq t)
+  | CPower t  => CPower (ClassTerm_compaq t)i
   | CImage (t1,t2) => (CImage ((ClassTerm_compaq t1),(ClassTerm_compaq t1)))
   | CSets     => CSets
   | CEnc va   => CEnc (Value_compaq va)
-  | CEmb ty   => CEmb (ConglomerateTerm_compaq ty)
+  | CEmb ty   => CEmb (CongType_compaq ty)
   | CVal va   => CVal (Value_compaq va)   
   | CShift ts => Shift_compaq ts ClassTerm_compaq
 and Fm_compaq (A:Fm): Fm =
@@ -2539,7 +2547,7 @@ fun Variable_meta (x : Variable) : Variable =
     (namelvl (na,lvl,h)) => namelvl (na,Nat.succ lvl, h)
 (*  | IVar v => IVar (Variable_meta v)(* no good...*)*)
 ;
-(*fun meta ((q1,q2,q3) : Variable * ConglomerateTerm * nat) = (q1,q2,Nat.succ q3); =======*)
+(*fun meta ((q1,q2,q3) : Variable * CongType * nat) = (q1,q2,Nat.succ q3); =======*)
 
 fun TermTerm_meta
   (AT_meta : ''a Term -> ''a Term)  
@@ -2574,15 +2582,15 @@ end
 ;
 
 
-fun TVar_meta ((q1,q2) : Variable * ConglomerateTerm) : TVar = 
-  (Variable_meta q1, ConglomerateTerm_meta q2)
-(** Sic! ConglomerateTerms don't have variables yet. It is necessary to increase metalevel of a type too, and it makes sense. **)
+fun TVar_meta ((q1,q2) : Variable * CongType) : TVar = 
+  (Variable_meta q1, CongType_meta q2)
+(** Sic! CongTypes don't have variables yet. It is necessary to increase metalevel of a type too, and it makes sense. **)
 and
  Stmt_meta (s:Stmt) : Stmt =
   case s of
     AStmt (th, c, f) => AStmt
     (
-      (Theory_meta th),
+      (TheoryTerm_meta th),
       (Ctx_meta c),
       (Fm_meta f)
     )
@@ -2591,7 +2599,7 @@ and
   case sva of
     SEFm       f => SEFm       (      Fm_meta f )
   | SECtx      c => SECtx      (     Ctx_meta c )
-  | SETheory  th => SETheory   (  Theory_meta th)
+  | SETheoryTerm  th => SETheoryTerm   (  TheoryTerm_meta th)
   | SEPrf      p => (raise (ERROR "(todo Prf_meta)"))
   | SERestr    r => SERestr    (   Restr_meta r )
   | SEStmt     s => SEStmt     (    Stmt_meta s )
@@ -2601,20 +2609,20 @@ and
   case va of
   (*| VVariable v => VVariable (Variable_meta v ) *)
     VClass    t => VClass    (   ClassTerm_meta t )
-  | VDec (t,ty) => VDec ((ClassTerm_meta t),(ConglomerateTerm_meta ty)) (*sic! double-check the type *)
+  | VDec (t,ty) => VDec ((ClassTerm_meta t),(CongType_meta ty)) (*sic! double-check the type *)
 and SetType_meta (ty:SetType) : SetType =
   case ty of
-    STFm  => STFm
-  | STCtx => STCtx
-  | STTheory => STTheory
-  | STPrf   => STPrf
-  | STRestr => STRestr
-  | STStmt  => STStmt
-and ConglomerateTerm_meta (ty:ConglomerateTerm) : ConglomerateTerm =
+    SYFm  => SYFm
+  | SYCtx => SYCtx
+  | SYTheoryTerm => SYTheoryTerm
+  | SYPrf   => SYPrf
+  | SYRestr => SYRestr
+  | SYStmt  => SYStmt
+and CongType_meta (ty:CongType) : CongType =
   case ty of
     OClass    => OClass
-  | OSmall st => (OSmall (SetType_meta st))
-and Theory_meta (th:Theory) : Theory =
+  | OSmallType st => (OSmallType (SetType_meta st))
+and TheoryTerm_meta (th:TheoryTerm) : TheoryTerm =
   case th of
     Tau => Tau
   | Fau => Fau
@@ -2655,7 +2663,7 @@ and ClassTerm_meta (t:ClassTerm) : ClassTerm =
   | CImage (t1,t2) => (CImage ((ClassTerm_meta t1),(ClassTerm_meta t1)))
   | CSets     => CSets
   | CEnc sva  => CEnc (SetTerm_meta sva)
-  | CEmb ty   => CEmb (ConglomerateTerm_meta ty)
+  | CEmb ty   => CEmb (CongType_meta ty)
   | CVal va   => CVal (Value_meta va)
 (*DEPRECATED  
   | CShift ts => CShift (Shift_meta ClassTerm_meta ts)
@@ -2704,7 +2712,7 @@ and
 type isFree_state = 
 {
   field_bovar : BOUND,
-  field_x:Variable * ConglomerateTerm,
+  field_x:Variable * CongType,
   field_aqtcnt:nat
 };
 
@@ -2719,12 +2727,12 @@ val isFree_init : isFree_state = ss_cons [] [] Nat.zero;
 *)
 (* Double check: *)
 (* Polymorphic function: *)
-fun Bound_isFree (et:ConglomerateTerm)(*expected type*)
+fun Bound_isFree (et:CongType)(*expected type*)
   (a_isFree : isFree_state -> ''a -> bool)
   (st:isFree_state)
 (*
   (bovar : BOUND)
-  (x:Variable * ConglomerateTerm)
+  (x:Variable * CongType)
   (aqtcnt:nat)
 *)
   (B:(''a Bound))
@@ -2732,7 +2740,7 @@ fun Bound_isFree (et:ConglomerateTerm)(*expected type*)
 = 
 let
   val (bovar : BOUND) = (#field_bovar st)
-  val (x:Variable * ConglomerateTerm) = (#field_x st)
+  val (x:Variable * CongType) = (#field_x st)
   val (aqtcnt:nat) = (#field_aqtcnt st)
 in
 (
@@ -2752,9 +2760,9 @@ end
 ;
 (*DEPRECATED
 fun Shift_isFree
-  (a_isFree : BOUND -> (Variable * ConglomerateTerm) -> nat -> ''a -> bool)  
+  (a_isFree : BOUND -> (Variable * CongType) -> nat -> ''a -> bool)  
   (bovar : BOUND) 
-  (x:Variable * ConglomerateTerm)
+  (x:Variable * CongType)
   (aqtcnt:nat)
   (S:(''a Shift))
   : bool =
@@ -2777,13 +2785,13 @@ fun Term_isFree (a_isFree : isFree_state -> ''a -> bool) (st:isFree_state) (at:'
   | EQuote     (a:''a)       => (raise (excErr "not yet implemented"))
   | EAntiquote (att:''a TermTerm) => (raise (excErr "not yet implemented"))  
 ;
-(*(bovar : (Variable * ConglomerateTerm) list)*)
+(*(bovar : (Variable * CongType) list)*)
 
 fun Stmt_isFree (st:isFree_state) (s:Stmt) : bool =
   case s of
     AStmt (th, c, f) =>
     (
-      (Theory_isFree (st:isFree_state) th)
+      (TheoryTerm_isFree (st:isFree_state) th)
         orelse
       (Ctx_isFree (st:isFree_state) c)
         orelse
@@ -2792,47 +2800,47 @@ fun Stmt_isFree (st:isFree_state) (s:Stmt) : bool =
 and SetTerm_isFree (st:isFree_state) (sva:SetTerm) : bool =
 let
   val (bovar : BOUND) = (#field_bovar st)
-  val (x:Variable * ConglomerateTerm) = (#field_x st)
+  val (x:Variable * CongType) = (#field_x st)
   val (aqtcnt:nat) = (#field_aqtcnt st)
 in
   case sva of
     SEFm f   => Fm_isFree (st:isFree_state) f
   | SECtx c  => Ctx_isFree (st:isFree_state) c
-  | SETheory th => Theory_isFree (st:isFree_state) th
+  | SETheoryTerm th => TheoryTerm_isFree (st:isFree_state) th
   | SEPrf   p => (raise (ERROR "(todo Prf_isFree)"))
   | SERestr r => (Restr_isFree (st:isFree_state) r)
   | SEStmt  s => (Stmt_isFree (st:isFree_state) s)
   | SEDec (t,ty) => (ClassTerm_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):nat)) t)
-  (** andalso (ConglomerateTerm_isFree bovar x ((Nat.succ aqtcnt):nat) ty) **)
+  (** andalso (CongType_isFree bovar x ((Nat.succ aqtcnt):nat) ty) **)
 end
 and Value_isFree (st:isFree_state) (va:Value) : bool =
 let
   val (bovar : BOUND) = (#field_bovar st)
-  val (x:Variable * ConglomerateTerm) = (#field_x st)
+  val (x:Variable * CongType) = (#field_x st)
   val (aqtcnt:nat) = (#field_aqtcnt st)
 in
   case va of (* Value is a collection of all syntax and simultaneously a part of it. *)
     VClass t => ClassTerm_isFree (st:isFree_state) t
   | VDec (t,ty) => (ClassTerm_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):nat)) t)
-  (** andalso (ConglomerateTerm_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):nat)) ty) **)
+  (** andalso (CongType_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):nat)) ty) **)
 end
 and SetType_isFree (st:isFree_state) (ty:SetType) : bool =
   case ty of
-    STFm     => false
-  | STClassTerm  => false
-  | STCtx    => false
-  | STTheory => false
-  | STPrf    => false
-  | STRestr  => false
-  | STStmt   => false
-and ConglomerateTerm_isFree (st:isFree_state) (ty:ConglomerateTerm) : bool =
+    SYFm     => false
+  | SYClassTerm  => false
+  | SYCtx    => false
+  | SYTheoryTerm => false
+  | SYPrf    => false
+  | SYRestr  => false
+  | SYStmt   => false
+and CongType_isFree (st:isFree_state) (ty:CongType) : bool =
   case ty of
     OClass  => false
-  | OSmall sty => SetType_isFree (st:isFree_state) sty
+  | OSmallType sty => SetType_isFree (st:isFree_state) sty
 (* ------- *)
   | TValue => false
   | OType  => false
-and Theory_isFree (st:isFree_state) (th:Theory) : bool =
+and TheoryTerm_isFree (st:isFree_state) (th:TheoryTerm) : bool =
   case th of
     Tau => false
   | Fau => false
@@ -2840,7 +2848,7 @@ and Theory_isFree (st:isFree_state) (th:Theory) : bool =
 and ClassTerm_isFree (st:isFree_state) (t:ClassTerm) : bool =
 let
   val (bovar : BOUND) = (#field_bovar st)
-  val (x:Variable * ConglomerateTerm) = (#field_x st)
+  val (x:Variable * CongType) = (#field_x st)
   val (aqtcnt:nat) = (#field_aqtcnt st)
 in
   case x of 
@@ -2886,7 +2894,7 @@ in
   | CEncClass t => ClassTerm_isFree (Variable_meta x) t
   | CEncFm f => Fm_isFree (Variable_meta x) f
   | CEncCtx g => Ctx_isFree (Variable_meta x) g
-  (*| CEncTheory th => false (* todo: Theory_isFree (Variable_meta x) (aqtcnt:nat) th *)*)
+  (*| CEncTheoryTerm th => false (* todo: TheoryTerm_isFree (Variable_meta x) (aqtcnt:nat) th *)*)
   | CEncTau => false
   | CEncFau => false
   *)
@@ -2911,7 +2919,7 @@ in
   (** QUOTATION: Encoding the syntactic entities **)
   | CEnc va => SetTerm_isFree 
   (isFree_cons bovar x (*(map TVar_meta bovar) (TVar_meta x)*) aqtcnt) va
-  | CEmb ty => ConglomerateTerm_isFree 
+  | CEmb ty => CongType_isFree 
   (isFree_cons bovar x (*(map TVar_meta bovar) (TVar_meta x)*) aqtcnt) ty (*double check*) (** No need for chaging meta here! **)
   | CVal va  => Value_isFree (st:isFree_state) va
 (*DEPRECATED
@@ -2924,7 +2932,7 @@ in
 )
 end
 (************* NO USE ANYMORE
-and RL_isFree (x:ConglomerateTerm Variable) (aqtcnt:nat) (rl:Restr list):bool =
+and RL_isFree (x:CongType Variable) (aqtcnt:nat) (rl:Restr list):bool =
   case rl of
     [] => true
   (*| (CNotIn v)::ta => *)
@@ -2995,7 +3003,7 @@ and
  Ctx_isFree (st:isFree_state) (Gamma:Ctx) : bool =
 let
   val (bovar : BOUND) = (#field_bovar st)
-  val (x:Variable * ConglomerateTerm) = (#field_x st)
+  val (x:Variable * CongType) = (#field_x st)
   val (aqtcnt:nat) = (#field_aqtcnt st)
 in
    case Gamma of
@@ -3010,7 +3018,7 @@ and
  Restr_isFree (st:isFree_state) (r:Restr) : bool = (** It is not used. **)
 let
   val (bovar : BOUND) = (#field_bovar st)
-  val (x:Variable * ConglomerateTerm) = (#field_x st)
+  val (x:Variable * CongType) = (#field_x st)
   val (aqtcnt:nat) = (#field_aqtcnt st)
   val vty = x
 in
@@ -3060,7 +3068,7 @@ fun A_bulk_isFree a_isFree (bovar:BOUND) (bulk : TYPEDVARLIST) (aqtcnt:nat) (t :
 let
 (*
   val (bovar : BOUND) = (#field_bovar st)
-  val (x:Variable * ConglomerateTerm) = (#field_x st)
+  val (x:Variable * CongType) = (#field_x st)
   val (aqtcnt:nat) = (#field_aqtcnt st)
 *)
 in
@@ -3111,7 +3119,7 @@ I cannot have classes containing them be inserted in formula.
 
 *)
 
-type MTVar = Variable * ConglomerateTerm;  (*DEL    = TVar*)
+type MTVar = Variable * CongType;  (*DEL    = TVar*)
 
 fun MTVar_eq (a:MTVar) (b:MTVar) = (a=b);
 
@@ -3220,7 +3228,7 @@ end;
 
 (*(TYPEDVARLIST) -> (Restr list) -> nat*)
 fun
-Bound_simsubst (et:ConglomerateTerm)
+Bound_simsubst (et:CongType)
 (A_simsubst :  ss_state -> 'a -> 'a option)
 (ss:ss_state)
 (B:'a Bound): ('a Bound) option =
@@ -3235,7 +3243,7 @@ Bound_simsubst (et:ConglomerateTerm)
 all necessary functions function for a type as one object
 *)
 datatype ''a Fs4Typ = 
- ick of ((*isFree:*) BOUND -> (Variable * ConglomerateTerm) -> nat -> ''a -> bool ) *
+ ick of ((*isFree:*) BOUND -> (Variable * CongType) -> nat -> ''a -> bool ) *
         ((*conve:*) Value->''a) *
         ((*ko:*) Variable->''a)
 ;
@@ -3244,7 +3252,7 @@ Conglomerate's functions.
 *)
 type ''a CongSpec = 
 {
-  field_a        : ConglomerateTerm,
+  field_a        : CongType,
   field_a_isFree : isFree_state -> ''a -> bool,
   field_conve    : Value        -> ''a,
   field_ko       : Variable     -> ''a
@@ -3269,7 +3277,7 @@ fun Value2VClass (st:pp_state) (va:Value) : ClassTerm =
 fun Value2VFm (st:pp_state) (va:Value) : Fm =
   case va of
     VSet sva => SetTerm2SEFm (st:pp_state) (sva:SetTerm) 
-  | VDec ((CEnc va), OSmall STFm) => Value2VFm (st:pp_state) ((VSet va):Value)
+  | VDec ((CEnc va), OSmallType SYFm) => Value2VFm (st:pp_state) ((VSet va):Value)
   | _ => raise(excErr (make_err (st:pp_state) "Fm" va) )
 ;
 (**)
@@ -3278,7 +3286,7 @@ fun Value2VFm (st:pp_state) (va:Value) : Fm =
 val ClassTerm_spec : ClassTerm CongSpec =
   CongSpec_cons OClass ClassTerm_isFree (Value2VClass pp_init) (CVar);
 
-val OFm = OSmall STFm;
+val OFm = OSmallType SYFm;
 
 val Fm_spec : Fm CongSpec =
   CongSpec_cons OFm Fm_isFree (Value2VFm pp_init) (FVar);
@@ -3292,17 +3300,17 @@ fun
 (** INPUT: 
 (acc : TYPEDVARLIST)  -- 
 (rl:Restr list) -- the list of substitutions, which are applied simultaneously.
-(x:(Variable * ConglomerateTerm)) -- the variable to be substituted
+(x:(Variable * CongType)) -- the variable to be substituted
 If, accidently, rl has 2 substitutions of the same variable, then only the 1st one is working.
 **)
 (** todo: Is it possible to make 
 a registry of types, which can contain a_isFree, conve, and ko? Probably no. **)
-Variable_simsubst (cs:''a CongSpec) (*(a:ConglomerateTerm) a_isFree (conve:Value->''a) (ko:Variable->''a)*)
+Variable_simsubst (cs:''a CongSpec) (*(a:CongType) a_isFree (conve:Value->''a) (ko:Variable->''a)*)
 (*(acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat)*)
 (ss:ss_state)
 (x:Variable) : ''a option =
 let (*CongSpec*) (*Class_spec*)
-  val a        = (#field_a         cs): ConglomerateTerm
+  val a        = (#field_a         cs): CongType
   val a_isFree = (#field_a_isFree  cs): isFree_state -> ''a -> bool
   val conve    = (#field_conve     cs): Value        -> ''a
   val ko       = (#field_ko        cs): Variable     -> ''a
@@ -3343,13 +3351,15 @@ in
               else
                 SOME t)
             )
+          (* USEFUL OR NOT? "type of variables"
           else if (vlvl = Nat.succ xlvl) andalso 
-                  ((typeof va) = OSmall (STVari a)) andalso
+                  ((typeof va) = OSmallType (SYVari a)) andalso
                   (xna=vna)
                then
                  case va of
                    VSet (SEVari newvar) => SOME (ko newvar)
                  | _                      => defaultReturn
+          *)
           else
              defaultReturn
         )
@@ -3381,10 +3391,10 @@ end
 ;
 *)
 (*(acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat)*)
-(*(X:ConglomerateTerm) A_simsubst (conve:Value->''a) (ko:Variable->''a)*)
+(*(X:CongType) A_simsubst (conve:Value->''a) (ko:Variable->''a)*)
 fun Term_simsubst (cs:''a CongSpec) A_simsubst (ss:ss_state) (at:''a Term) : (''a Term) option =
 let
-  val a        = (#field_a         cs): ConglomerateTerm
+  val a        = (#field_a         cs): CongType
   val a_isFree = (#field_a_isFree  cs): isFree_state -> ''a -> bool
   val conve    = (#field_conve     cs): Value        -> ''a
   val ko       = (#field_ko        cs): Variable     -> ''a
@@ -3412,7 +3422,7 @@ fun SetTerm2VClass (st:pp_state) (sva:SetTerm) : ClassTerm =
 fun SetTerm2VFm (st:pp_state) (sva:SetTerm) : Fm =
   case sva of
     VSet sva => SetTerm2SEFm (st:pp_state) (sva:SetTerm) 
-  | VDec ((CEnc va), OSmall STFm) => SetTerm2VFm (st:pp_state) (sva:SetTerm)
+  | VDec ((CEnc va), OSmallType SYFm) => SetTerm2VFm (st:pp_state) (sva:SetTerm)
   | _ => raise(excErr (make_err (st:pp_state) "Fm" va) )
 ;
 *)
@@ -3458,7 +3468,7 @@ and
     AStmt (th, c, f) => Option.map AStmt
     (
       Option_map3 (fn e1 => fn e2 => fn e3 => (e1,e2,e3))
-      (Theory_simsubst  (ss:ss_state) th)
+      (TheoryTerm_simsubst  (ss:ss_state) th)
       (Ctx_simsubst  (ss:ss_state) c)
       (Fm_simsubst  (ss:ss_state) f)
     )
@@ -3468,7 +3478,7 @@ and
     (*VVariable v => SOME (VVariable v) (* TODO! *)
   |*) SEFm     f => Option.map SEFm (Fm_simsubst  (ss:ss_state) f)
   | SECtx      c => Option.map SECtx (Ctx_simsubst  (ss:ss_state) c)
-  | SETheory  th => Option.map SETheory (Theory_simsubst  (ss:ss_state) th)
+  | SETheoryTerm  th => Option.map SETheoryTerm (TheoryTerm_simsubst  (ss:ss_state) th)
   | SEPrf      p => (raise (ERROR "(todo Prf_meta)"))
   | SERestr    r => Option.map SERestr (Restr_simsubst  (ss:ss_state) r)
   | SEStmt     s => Option.map SEStmt (Stmt_simsubst  (ss:ss_state) s)
@@ -3487,25 +3497,25 @@ and
     Option.map VDec (
     Option_map2 (fn e1 => fn e2 => (e1,e2)) 
      (ClassTerm_simsubst  (ss:ss_state) t) (*sic!*)
-     (ConglomerateTerm_simsubst   (ss:ss_state) ty) (*sic! just in case, types should not have free variables *)
+     (CongType_simsubst   (ss:ss_state) ty) (*sic! just in case, types should not have free variables *)
     )
 and SetType_simsubst  (ss:ss_state) (sty:SetType) : SetType option =
   (SOME (
   case sty of
     TFm     => TFm
   | TCtx    => TCtx
-  | TTheory => TTheory
+  | TTheoryTerm => TTheoryTerm 
   | TPrf    => TPrf
   | TRestr  => TRestr
   | TStmt   => TStmt
   ))
-and ConglomerateTerm_simsubst  (ss:ss_state) (ty:ConglomerateTerm) : ConglomerateTerm option =
+and CongType_simsubst  (ss:ss_state) (ty:CongType) : CongType option =
   (SOME (
   case ty of
     OClass      => OClass
-  | OSmall sty  => OSmall sty(*Option.map OSmall (SetType_simsubst acc rl aqtccnt sty)*)
+  | OSmallType sty  => OSmallType sty(*Option.map OSmallType (SetType_simsubst acc rl aqtccnt sty)*)
   ))
-and Theory_simsubst  (ss:ss_state) (th:Theory) : Theory option =
+and TheoryTerm_simsubst  (ss:ss_state) (th:TheoryTerm) : TheoryTerm option =
   (SOME (
   case th of
     Tau => Tau
@@ -3562,7 +3572,7 @@ and Restr_simsubst (ss:ss_state) (r:Restr) : Restr =
   | CImage (t1,t2) => (raise (excErr "work is in progress"))
   (*Option_map2 Image ((ClassTerm_simsubst acc rl t1),(ClassTerm_simsubst (ss:ss_state) t2))*)
   | CEnc        sva => Option.map CEnc (SetTerm_simsubst (ss_cons (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat)) sva)
-  | CEmb        ty => Option.map CEmb (ConglomerateTerm_simsubst (ss_cons (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat)) ty)
+  | CEmb        ty => Option.map CEmb (CongType_simsubst (ss_cons (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat)) ty)
   | CVal        va => Option.map CVal  (Value_simsubst   (ss:ss_state) va)
 (*DEPRECATED
   | CShift      ts => Option.map CShift (Shift_simsubst ClassTerm_simsubst  (ss:ss_state) ts)  
@@ -3667,10 +3677,10 @@ val Tau = CEncTau;
 val Fau = CEncFau;
 *)
 (**
-val EncTau = CEncTheory CTau;
-val EncFau = CEncTheory CFau;
+val EncTau = CEncTheoryTerm CTau;
+val EncFau = CEncTheoryTerm CFau;
 
-fun Truth theoryarg ctxarg fmarg = FTruth ((EncTheory theoryarg), (EncCtx ctxarg), (EncFm fmarg));
+fun Truth theoryarg ctxarg fmarg = FTruth ((EncTheoryTerm theoryarg), (EncCtx ctxarg), (EncFm fmarg));
 
 (* no need, it will not be printed *)
 **)
@@ -3762,7 +3772,7 @@ fun InCtx_stmt ((XCtx l):Ctx) ((AStmt (th, (XCtx C1), B)):Stmt) : Stmt = (AStmt 
 A|-A
 **)
 
-fun Ident_stmt (th:Theory) (A:Fm):Stmt = (AStmt (th, (XCtx [A]), A));
+fun Ident_stmt (th:TheoryTerm) (A:Fm):Stmt = (AStmt (th, (XCtx [A]), A));
 
 (* The following rule is too general, but should I tolerate it? *)
 (** Rule: Cut  **)
@@ -4018,7 +4028,7 @@ fun ExisR_stmt (A:Fm)(va:Value)(x:Variable)(d:Stmt) : Stmt =
 ------------------- [(y is free for x in A) & (y is not free in (Fora x A),l)]
 (l |- (Fora x A))
 **)
-fun ForaR_stmt (A:Fm)(y:Variable)(x:Variable)(ty:ConglomerateTerm)(d:Stmt) : Stmt =
+fun ForaR_stmt (A:Fm)(y:Variable)(x:Variable)(ty:CongType)(d:Stmt) : Stmt =
   case d of
     (AStmt (Fau, (XCtx l), Ayx)) =>
   let
@@ -4044,7 +4054,7 @@ fun ForaR_stmt (A:Fm)(y:Variable)(x:Variable)(ty:ConglomerateTerm)(d:Stmt) : Stm
   end
 ;
 (*???
-fun MakeMeta (ty:ConglomerateTerm) (t:ClassTerm) =
+fun MakeMeta (ty:CongType) (t:ClassTerm) =
 case ty of
 | 
 *)
@@ -4056,7 +4066,7 @@ case ty of
 ((Exis x A), l |- B)
 **)
 
-fun ExisL_stmt (A:Fm)(y:Variable)(x:Variable)(ty:ConglomerateTerm)(d:Stmt) : Stmt =
+fun ExisL_stmt (A:Fm)(y:Variable)(x:Variable)(ty:CongType)(d:Stmt) : Stmt =
     case d of
       (AStmt (Fau, (XCtx Ayxl),B)) =>
     (case Ayxl of
@@ -4240,11 +4250,11 @@ fun NegI (l:Ctx)(d:Thm) : Thm =
   | _ => ERROR "Not an imp to bot."
 ;
 
-fun Gen (l:Ctx)(x:ConglomerateTerm Variable) (phi:Fm) : Thm
+fun Gen (l:Ctx)(x:CongType Variable) (phi:Fm) : Thm
   = STMT l (Fora x phi) cheat_prf
 ;
 
-fun B1(l:Ctx)(x:ConglomerateTerm Variable)(A:Fm)(B:Fm):Thm =
+fun B1(l:Ctx)(x:CongType Variable)(A:Fm)(B:Fm):Thm =
   if (Fm_isFree bovar x A) orelse (disj_list (map (Fm_isFree [] x) l)) then
     ERROR ("Bernay's rule 1: "^(Variable_toString x)^" is a free variable in A:="^(!Fm_pp A))
   else
@@ -4291,7 +4301,7 @@ fun decode_fm (t:ClassTerm) : Fm =
 
 *)
 (*(eTh, eG, eF)
-      FTruth (CEnc (VTheory Fau),CEnc valG,CEnc valA) => (AStmt (Fau, (Val2VCtx [] valG), (Val2VFm [] valA)))
+      FTruth (CEnc (VTheoryTerm Fau),CEnc valG,CEnc valA) => (AStmt (Fau, (Val2VCtx [] valG), (Val2VFm [] valA)))
 
 *)
 
@@ -4323,7 +4333,7 @@ fun Omnis_stmt (TGA:Stmt) : Stmt =
 (*
   case GA of
     (AStmt (Fau, G, A)) =>
-      (AStmt (Fau, (XCtx []), FTruth (CEnc (VTheory Fau), CEnc (VCtx G), CEnc (VFm A))))
+      (AStmt (Fau, (XCtx []), FTruth (CEnc (VTheoryTerm Fau), CEnc (VCtx G), CEnc (VFm A))))
 ;
 *)
 fun MP_stmt (A:Stmt)(AtoB:Stmt) : Stmt =
@@ -4886,7 +4896,7 @@ fun calcPlusT (acc:int) (p:Prf) (ln:int)
       val newthm = (ForaL_f A va x oldthm)
     in (newthm, (acc,oldthm,oldln+ln+1)::h) end
 and calcPlusV (acc:int) (p:Prf) (ln:int)
-  (ForaR_f: Fm -> Variable -> Variable -> ConglomerateTerm -> Thm -> Thm) A (y: Variable) x ty =
+  (ForaR_f: Fm -> Variable -> Variable -> CongType -> Thm -> Thm) A (y: Variable) x ty =
     let
       val (oldthm, h) = (checkPlus acc p ln)
       val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
@@ -5138,7 +5148,7 @@ fun NegR_tac (g:Goal) : Goal list * Validation = (
       (PROVED l (if (Fm_eq f Atx) then (Fora x A) else f) (ForaR_prf p A y x))
     )
   )*)
-fun ForaR_tac_val (A:Fm)(y:Variable)(x:Variable)(ty:ConglomerateTerm) : Validation = (
+fun ForaR_tac_val (A:Fm)(y:Variable)(x:Variable)(ty:CongType) : Validation = (
   fn (l:Thm list) => (
     case l of
       [th] => ForaR A y x ty th
@@ -5155,7 +5165,7 @@ Kon = Fora (x, A)
    todo: make smarter tactic, where A may be given.
    todo: check code
 *)
-fun ForaR_tac (y:Variable)(*(ty:ConglomerateTerm)*)(g:Goal) : Goal list * Validation = (
+fun ForaR_tac (y:Variable)(*(ty:CongType)*)(g:Goal) : Goal list * Validation = (
   case g of
     (AStmt (th, (XCtx Ant), Kon)) =>
   (case Kon of
@@ -5195,7 +5205,7 @@ fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
 
 (*TODO!!!*)
 
-fun ExisL_tac_val (A:Fm)(y:Variable)(x:Variable)(ty:ConglomerateTerm) : Validation = (
+fun ExisL_tac_val (A:Fm)(y:Variable)(x:Variable)(ty:CongType) : Validation = (
       fn (l:Thm list) =>
    (case l of
      [th] => ExisL A y x ty th
@@ -5269,7 +5279,7 @@ fun ExisL (d:Thm) (A:Fm) (y:Variable) (x:Variable) : Thm =
 
 (**
 TODO LATER: 
-A function from ConglomerateTerm to a constructor of variables of the corresponding type.
+A function from CongType to a constructor of variables of the corresponding type.
 OClass |-> VClass o CVar   
 OClass |-> VClass o CV
 
@@ -6066,10 +6076,10 @@ l |- phi
 )
 **)
 (* For higher-order logic:
-datatype ConglomerateTerm =
+datatype CongType =
   i 
 | o
-| imp of ConglomerateTerm * Typ
+| imp of CongType * Typ
 ;
 *)
 
@@ -6841,12 +6851,12 @@ fun main_DEMO() = (
   (*val _ = print_endl ("");*)
 (*
 *)
-  (* val CFm = CEnc (VConglomerateTerm TFm); *)
+  (* val CFm = CEnc (VCongType TFm); *)
   val CFm = CEmb TFm;
 (* 
-  val CEncTau = CEnc (VTheory Tau);
-  val CEncFau = CEnc (VTheory Fau);
-  val CEncQau = CEnc (VTheory Qau);  
+  val CEncTau = CEnc (VTheoryTerm Tau);
+  val CEncFau = CEnc (VTheoryTerm Fau);
+  val CEncQau = CEnc (VTheoryTerm Qau);  
 *)
 (*(CMetaFm (CMetaClass ))*)
   val vphicode = namelvl (sphi^sCode, Nat.zero, SOME Nat.zero)
@@ -6880,9 +6890,9 @@ fun main_DEMO() = (
     f006
   end);
   (*val f007 = Fora (vphicode,OClass) (Impl (In tphi CFm ) f006);*)
-  val _ = print_endl ("Let "^(Theory_upp pp_init Qau)^" be Robinson's arithmetic.");
-  val _ = print_endl ("Let "^(Theory_upp pp_init Tau)^" be a recursively axiomatizable theory of classes. (The base theory of the proof assistant.)");
-  val _ = print_endl ("Let "^(Theory_upp pp_init Fau)^" be an extension(not recursively axiomatizable) of "^(Theory_upp pp_init Tau)^" (in the extension\n\
+  val _ = print_endl ("Let "^(TheoryTerm_upp pp_init Qau)^" be Robinson's arithmetic.");
+  val _ = print_endl ("Let "^(TheoryTerm_upp pp_init Tau)^" be a recursively axiomatizable theory of classes. (The base theory of the proof assistant.)");
+  val _ = print_endl ("Let "^(TheoryTerm_upp pp_init Fau)^" be an extension(not recursively axiomatizable) of "^(TheoryTerm_upp pp_init Tau)^" (in the extension\n\
 \ of the language that has all Henkin constants), which is complete,\n\
 \ and admits the reflection axiom.");
   val _ = print_endl ("The introducing of the types allows to hide both "^sGoedel^"'s encoding and decoding,\n and to keep all variables on the same metalevel.");
@@ -6911,7 +6921,7 @@ fun main_DEMO() = (
   (*TODO*)
 (* sssss !Fm_pp *)
   val f  = (QuoteFm (In (AntiquoteClass ctta) ctb));
-  val FmTerm_upp = Term_upp (OFm:ConglomerateTerm) (Fm_upp:pp_state -> Fm -> string) pp_init;
+  val FmTerm_upp = Term_upp (OFm:CongType) (Fm_upp:pp_state -> Fm -> string) pp_init;
   fun InBold i j = (QuoteFm (In (AntiquoteClass i) (AntiquoteClass j)))  
   val f2 = (InBold ctta (QuoteClass ctb));  
   val _ = print_endl ((sectioncolor^"Example of computation of antiquotations"^Color_Off^":\n")^
