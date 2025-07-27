@@ -182,8 +182,66 @@ Typing relations:
 
 
 *)
+signature SMLTYPES =
+sig
+eqtype Variable
+eqtype 'a Bound
+eqtype Stmt
+eqtype PropTerm
+eqtype CtxTerm
+eqtype TheoryTerm
+eqtype Value
+eqtype ClassTerm
+eqtype CongType
+end
 
+functor Types2Tree (A:SMLTYPES) =
+struct
+open A;
+datatype 'a Tree =
+        PCheat_tree  of Stmt
+  | PWeakening_tree  of   PropTerm * ('a Tree)
+  |      PWeak_tree  of    CtxTerm * ('a Tree)
+  |     PInCtx_tree  of    CtxTerm * ('a Tree)
+  |        PA0_tree  of Variable  
+  |        PS1_tree  of TheoryTerm * CtxTerm * PropTerm * Value * Variable
+  |     PCredo_tree  of ('a Tree)
+  |     POmnis_tree  of ('a Tree)
+  |    PHenkin_tree  of ('a Tree)
 
+  |        PMP_tree  of        ('a Tree) * ('a Tree)
+  |     PIdent_tree  of TheoryTerm * PropTerm
+  |       PCut_tree  of        ('a Tree) * ('a Tree)
+
+  |     PAnd1L_tree  of   PropTerm * ('a Tree)
+  |     PAnd2L_tree  of   PropTerm * ('a Tree)
+  |      PAndR_tree  of        ('a Tree) * ('a Tree)
+
+  |      POr1R_tree  of   PropTerm * ('a Tree)
+  |      POr2R_tree  of   PropTerm * ('a Tree)
+  |       POrL_tree  of        ('a Tree) * ('a Tree)
+
+  |     PImplL_tree  of        ('a Tree) * ('a Tree)
+  |     PImplR_tree  of        ('a Tree)
+
+  |      PNegL_tree  of   PropTerm * ('a Tree)
+  |      PNegR_tree  of        ('a Tree)
+
+  |     PForaL_tree  of   PropTerm * Value    * Variable * ('a Tree)
+  |     PExisR_tree  of   PropTerm * Value    * Variable * ('a Tree)
+  |     PForaR_tree  of   PropTerm * Variable * Variable * CongType * ('a Tree)
+  |     PExisL_tree  of   PropTerm * Variable * Variable * CongType * ('a Tree)
+
+  |   PComprAx_tree  of   PropTerm Bound
+  |  PEpsIndAx_tree  of  ClassTerm
+  |  PPowSetAx_tree  of  ClassTerm
+  |     PEqDef_tree  of   Variable * Variable
+  |    PIffDef_tree  of   PropTerm * PropTerm
+  |    PSubDef_tree  of   Variable * Variable  * Variable
+  |    PSetDef_tree  of   Variable * Variable
+  |    PPowDef_tree  of   Variable * ClassTerm
+;
+end;
 
 (*** TO PDF PART BEGIN ***)
 type nat = Nat.t;
@@ -247,8 +305,15 @@ datatype 'a TermTerm =
 *)
 and 'a Term =
     EVar       of Variable    (* variables for terms, like x t phi *)
-  | EQuote     of 'a           (* "quote" *)
+  | EQuote     of 'a           (* "quote" *) (* constants*)
   | EAntiquote of 'a TermTerm  (* "antiquote"/"cite" *)
+(** experimental:
+  | EEval of (('a -> 'b) Term) * ('a Term)
+  ... OR
+  | EExpr of ('a Term) Expr
+  ... OR nothing
+  Or something else.
+**)
 ;
 
 
@@ -436,17 +501,29 @@ it impossible to know the value, e.g. in case if the class t is just a class--va
 ** )
 *)
 (*-META*)
-and
-  (** Type of contexts: **)
+(*
+and PropTermListTerm =
+    PELEVar       of Variable
+  | PELEConst     of (PropTerm list)
+  | PELEAntiquote of PropTermListTerm Term
+*)
+(*
+and (** Type of contexts: **)
   Ctx =
-    XCtx   of (PropTerm list)
+    XCtx of (PropGround list)
+*)
+and (** Type of contexts' terms: **)
+  CtxTerm =
+    XECtx of (PropTerm list)
+  | XEVar of Variable
+  | XEAntiquote of CtxTerm Term
 (*| CVal2Ctx of Value *)
 and
   (** Type of statements: **)
   Stmt =
-    AStmt  of TheoryTerm * Ctx * PropTerm
+    AStmt  of TheoryTerm * CtxTerm * PropTerm
 (*
-Originally it is: "AStmt  of TheoryTerm* Ctx * PropTerm".
+Originally it is: "AStmt  of TheoryTerm* CtxTerm * PropTerm".
 But due to metalevel type-to-term shift, so it needs to be changed.
 *)
 and
@@ -530,7 +607,7 @@ and
   (** Q: "Cumulative hierarchy" OR "Universes don't share variables"? A: The second. **)
   (**** Theory-related types: ****)
     SYPropTerm
-  | SYCtx
+  | SYCtx (* not only a list of formulas, but also variables for it! *)
   | SYTheoryTerm
   | SYPrf
   | SYRestr
@@ -561,7 +638,7 @@ and Sort = (* it is not used. just for understanding *)
     sets
   | classes
   | conglomerates
-(** SML-type of CongTypes: **)
+(** SML-type of conglomerate-level types(i.e. types of classes): **)
 and CongType = (* NAMES ARE AS IN THEORY *)
     (* no variables here! *)
   (** user-defined conglomerates: **)
@@ -628,20 +705,20 @@ PREFIX "E" MEANS IT IS A TERM
 ...
 *)
     SEPropTerm   of PropTerm
-  | SECtx        of Ctx (* PropTerm list *)
-  | SETheoryTerm of TheoryTerm
-  | SEPrf        of Prf (* Prf = ThmTerm (maybe)*)
-  | SERestr      of Restr
-  | SEStmt       of Stmt
+  | SECtx        of CtxTerm Term (* PropTerm list & variables of type "Ctx"*)
+  | SETheoryTerm of TheoryTerm (*todo: add variables and antiquotation *)
+  | SEPrf        of Prf Term(* Prf = ThmTerm (maybe)*)
+  | SERestr      of Restr Term
+  | SEStmt       of Stmt Term (* ALL: Stmt and CtxTerm and TheoryTherm must have variables!*)
   (* HOPEFULLY OBSOLETE
   | SEVari      of Variable
   *)
   (** (inheritance of some standard SML types as small objects...) **)
   | SEUnit
-  | SEBool      of bool
-  | SEString    of string
+  | SEBool      of bool Term
+  | SEString    of string Term
   (**** All types up to medium are also values. ****)
-  | SESetType   of SetType
+  | SESetType   of SetType(* no modifictors *)
 (*
   | SECongType of CongType
 *)
@@ -672,26 +749,117 @@ The expressions "(Dec t)" for arbitrary class "t" should be understood
 It is useful to convert it to an explicit value, when it is possible,
  and to leave it ambiguous, when it is not possible.
 **)
-and Expr = (** to be developed... **)
+and Expr = (** to be developed... Make it abstract ('E, 'Y) Expr. **)
   (**** Lambda-calculus: ****)
   (** General **)
-    var of Variable     (** variables   **)  
+    var of Variable     (** variables   **)  (*it used to be Variable *)
   | con of Value        (** constants   **)
-  | abs of SetType * (Expr Bound)   (** abstraction **)
+  | abs of CongType * (Expr Bound)   (** abstraction **) (*it used to be SetType*)
   | app of Expr * Expr  (** application **)
+(*
+and 'a Tree =
+        PCheat_cmd  of Stmt
+  | PWeakening_cmd  of   PropTerm * ('a Tree)
+  |      PWeak_cmd  of    CtxTerm * ('a Tree)
+  |     PInCtx_cmd  of    CtxTerm * ('a Tree)
+  |        PA0_cmd  of Variable  
+  |        PS1_cmd  of TheoryTerm * CtxTerm * PropTerm * Value * Variable
+  |     PCredo_cmd  of ('a Tree)
+  |     POmnis_cmd  of ('a Tree)
+  |    PHenkin_cmd  of ('a Tree)
+
+  |        PMP_cmd  of        ('a Tree) * ('a Tree)
+  |     PIdent_cmd  of TheoryTerm * PropTerm
+  |       PCut_cmd  of        ('a Tree) * ('a Tree)
+
+  |     PAnd1L_cmd  of   PropTerm * ('a Tree)
+  |     PAnd2L_cmd  of   PropTerm * ('a Tree)
+  |      PAndR_cmd  of        ('a Tree) * ('a Tree)
+
+  |      POr1R_cmd  of   PropTerm * ('a Tree)
+  |      POr2R_cmd  of   PropTerm * ('a Tree)
+  |       POrL_cmd  of        ('a Tree) * ('a Tree)
+
+  |     PImplL_cmd  of        ('a Tree) * ('a Tree)
+  |     PImplR_cmd  of        ('a Tree)
+
+  |      PNegL_cmd  of   PropTerm * ('a Tree)
+  |      PNegR_cmd  of        ('a Tree)
+
+  |     PForaL_cmd  of   PropTerm * Value    * Variable * ('a Tree)
+  |     PExisR_cmd  of   PropTerm * Value    * Variable * ('a Tree)
+  |     PForaR_cmd  of   PropTerm * Variable * Variable * CongType * ('a Tree)
+  |     PExisL_cmd  of   PropTerm * Variable * Variable * CongType * ('a Tree)
+
+  |   PComprAx_cmd  of   PropTerm Bound
+  |  PEpsIndAx_cmd  of  ClassTerm
+  |  PPowSetAx_cmd  of  ClassTerm
+  |     PEqDef_cmd  of   Variable * Variable
+  |    PIffDef_cmd  of   PropTerm * PropTerm
+  |    PSubDef_cmd  of   Variable * Variable  * Variable
+  |    PSetDef_cmd  of   Variable * Variable
+  |    PPowDef_cmd  of   Variable * ClassTerm
+*)
+(*
 and
+  Cmd = (* one-level tree of commands, without underlying proof objects *)
+            RawStmt     of Stmt
+  (*====================================================================*)
+  |     PCheat_cmd  of Stmt
+  | PWeakening_cmd  of   PropTerm * Cmd
+  |      PWeak_cmd  of    CtxTerm * Cmd
+  |     PInCtx_cmd  of    CtxTerm * Cmd
+  |        PA0_cmd  of Variable  
+  |        PS1_cmd  of TheoryTerm * CtxTerm * PropTerm * Value * Variable
+  |     PCredo_cmd  of Cmd
+  |     POmnis_cmd  of Cmd
+  |    PHenkin_cmd  of Cmd
+
+  |        PMP_cmd  of        Cmd * Cmd
+  |     PIdent_cmd  of TheoryTerm * PropTerm
+  |       PCut_cmd  of        Cmd * Cmd
+
+  |     PAnd1L_cmd  of   PropTerm * Cmd
+  |     PAnd2L_cmd  of   PropTerm * Cmd
+  |      PAndR_cmd  of        Cmd * Cmd
+
+  |      POr1R_cmd  of   PropTerm * Cmd
+  |      POr2R_cmd  of   PropTerm * Cmd
+  |       POrL_cmd  of        Cmd * Cmd
+
+  |     PImplL_cmd  of        Cmd * Cmd
+  |     PImplR_cmd  of        Cmd
+
+  |      PNegL_cmd  of   PropTerm * Cmd
+  |      PNegR_cmd  of        Cmd
+
+  |     PForaL_cmd  of   PropTerm * Value    * Variable * Cmd
+  |     PExisR_cmd  of   PropTerm * Value    * Variable * Cmd
+  |     PForaR_cmd  of   PropTerm * Variable * Variable * CongType * Cmd
+  |     PExisL_cmd  of   PropTerm * Variable * Variable * CongType * Cmd
+
+  |   PComprAx_cmd  of   PropTerm Bound
+  |  PEpsIndAx_cmd  of  ClassTerm
+  |  PPowSetAx_cmd  of  ClassTerm
+  |     PEqDef_cmd  of   Variable * Variable
+  |    PIffDef_cmd  of   PropTerm * PropTerm
+  |    PSubDef_cmd  of   Variable * Variable  * Variable
+  |    PSetDef_cmd  of   Variable * Variable
+  |    PPowDef_cmd  of   Variable * ClassTerm
+*)
+and 
   Prf = (* Prf = ThmTerm *)
         PCheat_prf of Stmt
-  | PWeakening_prf of  PropTerm * Prf
-  |      PWeak_prf of Ctx * Prf
-  |     PInCtx_prf of Ctx * Prf
-  |        PA0_prf of (* Ctx * *) Variable  (** The variable here is intended for classs **)
+  | PWeakening_prf of PropTerm * Prf
+  |      PWeak_prf of  CtxTerm * Prf
+  |     PInCtx_prf of  CtxTerm * Prf
+  |        PA0_prf of (* CtxTerm * *) Variable  (** The variable here is intended for classs **)
   (*
-  |        CA1_prf of Ctx * PropTerm * PropTerm
-  |        CA2_prf of Ctx * PropTerm * PropTerm * PropTerm
+  |        CA1_prf of CtxTerm * PropTerm * PropTerm
+  |        CA2_prf of CtxTerm * PropTerm * PropTerm * PropTerm
   Todo: just write all axioms from the PDF here.
   *)
-  | PS1_prf of TheoryTerm * Ctx * PropTerm * Value * Variable
+  | PS1_prf of TheoryTerm * CtxTerm * PropTerm * Value * Variable
  (* during the checking it must confirm, that a value has a type(i.e. CongType),
  which is the same as a variable type(i.e. CongType) *)
   | PCredo_prf  of Prf
@@ -764,24 +932,46 @@ L**)
   |    PPowDef_prf of Variable(*(v:ClassTerm)*) * ClassTerm(*K*)
 ;
 
+structure SMLTypes : SMLTYPES = 
+struct
+type Variable = Variable
+type 'a Bound = 'a Bound
+type Stmt = Stmt
+type PropTerm = PropTerm
+type CtxTerm = CtxTerm
+type TheoryTerm = TheoryTerm
+type Value = Value
+type ClassTerm = ClassTerm
+type CongType = CongType
+end;
 
-(* val OClass    = TLarge LClass; *)
+structure Tree = Types2Tree(SMLTypes);
+
+
+datatype Cmd = (* one-level tree of commands, without underlying proof objects *)
+            RawStmt     of Stmt
+          | Application of Cmd Tree.Tree
+;
+
+(*
+val OClass      = TLarge LClass;
+*)
 
 (*val TVariable = OSmallType SYTypedVariable;*)
-val TPropTerm = OSmallType SYPropTerm;
-val TCtx      = OSmallType SYCtx     ;
-val TTheoryTerm   = OSmallType SYTheoryTerm  ;
-val TPrf      = OSmallType SYPrf     ;
-val TRestr    = OSmallType SYRestr   ;
-val TStmt     = OSmallType SYStmt    ;
+val TPropTerm   = OSmallType SYPropTerm;
+val TCtx        = OSmallType SYCtx     ;
+val TTheoryTerm = OSmallType SYTheoryTerm  ;
+val TPrf        = OSmallType SYPrf     ;
+val TRestr      = OSmallType SYRestr   ;
+val TStmt       = OSmallType SYStmt    ;
 
 (*val VVariable = VSet o SETypedVariable;*)
-val VPropTerm = VSet o SEPropTerm;
-val VCtx      = VSet o SECtx     ;
-val VTheoryTerm   = VSet o SETheoryTerm  ;
-val VPrf      = VSet o SEPrf     ;
-val VRestr    = VSet o SERestr   ;
-val VStmt     = VSet o SEStmt    ;
+val VPropTerm   = VSet o SEPropTerm;
+val VCtx        = VSet o SECtx     ;
+val VTheoryTerm = VSet o SETheoryTerm  ;
+val VPrf        = VSet o SEPrf     ;
+val VRestr      = VSet o SERestr   ;
+val VStmt       = VSet o SEStmt    ;
 
 val VSetType = VSet o SESetType   ;
 (*
@@ -838,10 +1028,10 @@ sig
   val stmt : Thm -> Stmt
 
   (** Inference rules' signatures: **)
-  val cheat : Ctx -> PropTerm -> Thm
+  val cheat : CtxTerm -> PropTerm -> Thm
   val Weakening : PropTerm -> Thm -> Thm
-  val Weak : Ctx -> Thm -> Thm
-  val InCtx : Ctx -> Thm -> Thm
+  val Weak : CtxTerm -> Thm -> Thm
+  val InCtx : CtxTerm -> Thm -> Thm
 
   val Omnis : Thm -> Thm
   val Credo : Thm -> Thm
@@ -911,20 +1101,20 @@ val EncPropTerm:    PropTerm -> ClassTerm = CEnc o SEPropTerm;
 
 (*val EncClass : ClassTerm -> ClassTerm = CEnc o SEClass; DEPRECATED*)
 
-val EncCtx   :   Ctx -> ClassTerm = CEnc o SECtx  ;
+val EncCtx   :   CtxTerm -> ClassTerm = CEnc o SECtx  ;
 (* ... *)
 
 (** Decoding **)
 val DecPropTerm: ClassTerm -> PropTerm= (fn x => FVal (VDec (x,TPropTerm)));
 (*val DecClass : ClassTerm -> ClassTerm = (fn x => CVal (VDec (x,OClass)));*)
 (*
-fun DecCtx   : ClassTerm -> Ctx   = (fn x => CVal2Ctx   (VDec (x,TCtx  )));
+fun DecCtx   : ClassTerm -> CtxTerm   = (fn x => CVal2Ctx   (VDec (x,TCtx  )));
 ...*)
 
 (** Bold notation **)
 val BoldPropTerm:    PropTerm -> ClassTerm = EncPropTerm;
 (*val BoldClass : ClassTerm -> ClassTerm = EncClass;*)
-val BoldCtx   :   Ctx -> ClassTerm = EncCtx  ;
+val BoldCtx   :   CtxTerm -> ClassTerm = EncCtx  ;
 (*...*)
 
 (** Dot notation **)
@@ -1037,11 +1227,11 @@ end; (*GlobalNames*)
 
 
 val BoldClass : ClassTerm -> ClassTerm = EncClass o QuoteClass;(*
-val BoldCtx   :   Ctx -> ClassTerm = CEncCtx o QuoteCtx;*)
+val BoldCtx   :   CtxTerm -> ClassTerm = CEncCtx o QuoteCtx;*)
 
 val DotPropTerm: ClassTerm -> PropTerm= AntiquotePropTermo DecPropTerm;
 val DotClass : ClassTerm -> ClassTerm = AntiquoteClass o DecClass;(*
-val DotCtx   : ClassTerm -> Ctx   = AntiquoteCtx   o DecCtx  ;
+val DotCtx   : ClassTerm -> CtxTerm   = AntiquoteCtx   o DecCtx  ;
 ...*)
 *)
 (*
@@ -1128,7 +1318,7 @@ val ctt = CVar vt;
 val ctu = CVar vu;
 val ctv = CVar vv;
 val ctw = CVar vw;
-val ctx = CVar vx;
+val CtxTerm = CVar vx;
 val cty = CVar vy;
 val ctz = CVar vz;
 
@@ -1250,7 +1440,7 @@ f
 **)
 (*val cheat_prf = PCheat_prf;*)
 
-fun Ctx_isEmpty ((XCtx l):Ctx) : bool = (List.null l);
+fun CtxTerm_isEmpty ((XCtx l):Ctx) : bool = (List.null l);
 
 
 (** Curried constructors for classs **)
@@ -1268,8 +1458,9 @@ fun Power t     = CPower t    ;
 fun Image t1 t2 = CImage (t1, t2);
 val Sets        = CSets       ;
 
-fun ClassTerm_eq (t1:ClassTerm) (t2:ClassTerm) : bool = (t1 = t2)
-fun   PropTerm_eq (f1:PropTerm) (f2:PropTerm) : bool = (f1 = f2)
+fun  ClassTerm_eq (t1: ClassTerm) (t2: ClassTerm) : bool = (t1 = t2)
+fun   PropTerm_eq (f1:  PropTerm) (f2:  PropTerm) : bool = (f1 = f2)
+fun TheoryTerm_eq (h1:TheoryTerm) (h2:TheoryTerm) : bool = (h1 = h2)
 
 (* Rest_toValue is better
 fun Restr_toClass r = case r of CSubst (v,t) => t;
@@ -1322,8 +1513,8 @@ val op ⊆ = CSub
 
 (* Ловить исключения при исполнении для разрешения *)
 (*
-type Ctx  = PropTerm list (* Context *)
-type Stmt = TheoryTerm * Ctx * PropTerm (* Statement *)
+type CtxTerm  = PropTerm list (* Context *)
+type Stmt = TheoryTerm * CtxTerm * PropTerm (* Statement *)
 *)
 
 fun PropTerm_in (x:PropTerm) (l:PropTerm list) : bool =
@@ -1344,8 +1535,8 @@ and *)
 structure Prf =
 struct
 datatype t =
-  CA1 of Ctx * PropTerm * PropTerm
-| CA2 of Ctx * PropTerm * PropTerm * PropTerm
+  CA1 of CtxTerm * PropTerm * PropTerm
+| CA2 of CtxTerm * PropTerm * PropTerm * PropTerm
 | CGen of  t * (Variable)
 | CMP  of  t * t
 | CCredo of  t
@@ -1946,7 +2137,7 @@ fun get_Class bound (v:Value) : ClassTerm =
     VClass f => f
   | _ => raise(excErr (make_err bound "Class" v) )
 ;
-fun get_Ctx bound (v:Value) : Ctx =
+fun get_Ctx bound (v:Value) : CtxTerm =
   case v of
     VCtx f => f
   | _ => raise(excErr (make_err bound "Ctx" v) )
@@ -2098,7 +2289,7 @@ fun SetTerm_upp (st:pp_state) (sva:SetTerm) : string = (
   case sva of
   (*|  VVariable v => "(todo Value_upp)"*)
     SEPropTerm f => (    PropTerm_upp (st:pp_state) f  )
-  | SECtx      c => (   Ctx_upp (st:pp_state) c  )
+  | SECtx      c => (   CtxTerm_upp (st:pp_state) c  )
   | SETheoryTerm  th => (TheoryTerm_upp (st:pp_state) th )
   | SEPrf      p => "(todo Prf_upp)"(* Prf_upp bound p *)
   | SERestr    r => ( Restr_upp (st:pp_state) r  )
@@ -2261,15 +2452,17 @@ and
   | FAntiquote ptt => sLAntiquote(*"FAntiquote("*)^(Term_upp OProp (PropTerm_upp) st ptt)^sRAntiquote(*")"*)
   end
 and
- PropTerm_upp (st:pp_state) (x:PropTerm) = PropTerm_upp_hlp (st:pp_state) (x:PropTerm) true(*false*)
+  PropTerm_upp (st:pp_state) (x:PropTerm) = PropTerm_upp_hlp (st:pp_state) (x:PropTerm) true(*false*)
 and
- Ctx_upp (st:pp_state) (Gamma : Ctx) = 
-   case Gamma of (XCtx l) =>
-     ("["^ (String.concatWith ";" (List.map (PropTerm_upp (st:pp_state)) l) )^"]")
+  CtxTerm_upp (st:pp_state) (Gamma : Ctx) = 
+    case Gamma of
+      (XCtx l) =>
+        ("["^ (String.concatWith ";" (List.map (PropTerm_upp (st:pp_state)) l) )^"]")
+(*    | XVar v =>  ... (rn to CtxTerm, but mabe it is possible to make better 'a Term type?) *)
 and
  Stmt_upp (st:pp_state) (A:Stmt) : string = (
   case A of
-   (AStmt (th, c, f)) => 
+   (AStmt (th, c, f)) => => PropTermVarOc_toString (st:pp_state) v
 (TheoryTerm_upp (st:pp_state) th) ^ (
    (if (Ctx_isEmpty c) then sEnQuad else  (*""*)
      let 
@@ -2317,8 +2510,8 @@ fun use_color () =
 use_color ();
 
 (*fun CPROVED x = x;*)
-fun STMT   C F   =  (AStmt (Fau, C, F));
-fun PROVED C F p = ((AStmt (Fau, C, F)),p);
+fun STMT   wau c f   =  (AStmt (wau, c, f));
+fun PROVED wau c f p = ((AStmt (wau, c, f)),p);
 
 (* show class *)
 fun ClassTerm_show (f:ClassTerm) = print_endl (!ClassTerm_pp f);
@@ -2494,7 +2687,7 @@ and PropTerm_compaq (A:PropTerm): PropTerm =
   
   | FShift ts => Shift_compaq ts PropTerm_compaq
 and
- Ctx_compaq (Gamma:Ctx) : Ctx =
+ CtxTerm_compaq (Gamma:Ctx) : CtxTerm =
    case Gamma of
      XCtx l =>
        (XCtx (List.map (PropTerm_compaq) l) )
@@ -2599,7 +2792,7 @@ and
     SetTerm_meta (sva:SetTerm) : SetTerm =
   case sva of
     SEPropTerm f => SEPropTerm (      PropTerm_meta f )
-  | SECtx      c => SECtx      (     Ctx_meta c )
+  | SECtx      c => SECtx      (     CtxTerm_meta c )
   | SETheoryTerm  th => SETheoryTerm   (  TheoryTerm_meta th)
   | SEPrf      p => (raise (ERROR "(todo Prf_meta)"))
   | SERestr    r => SERestr    (   Restr_meta r )
@@ -2696,7 +2889,7 @@ and PropTerm_meta (A:PropTerm): PropTerm =
   | FAntiquote ptt => FAntiquote (Term_meta (*OClass*) (PropTerm_meta) (*st*) ptt)
 (*  | CAntiquote ctt => "CAntiquote("^(Term_upp OClass (ClassTerm_upp) st ctt)^")"*)
 and
- Ctx_meta (Gamma:Ctx) : Ctx =
+ CtxTerm_meta (Gamma:Ctx) : CtxTerm =
    case Gamma of
      XCtx l =>
        (XCtx (List.map (PropTerm_meta) l) )
@@ -2806,7 +2999,7 @@ let
 in
   case sva of
     SEPropTerm f   => PropTerm_isFree (st:isFree_state) f
-  | SECtx c  => Ctx_isFree (st:isFree_state) c
+  | SECtx c  => CtxTerm_isFree (st:isFree_state) c
   | SETheoryTerm th => TheoryTerm_isFree (st:isFree_state) th
   | SEPrf   p => (raise (ERROR "(todo Prf_isFree)"))
   | SERestr r => (Restr_isFree (st:isFree_state) r)
@@ -2894,7 +3087,7 @@ in
   (* OLD
   | CEncClass t => ClassTerm_isFree (Variable_meta x) t
   | CEncPropTerm f => PropTerm_isFree (Variable_meta x) f
-  | CEncCtx g => Ctx_isFree (Variable_meta x) g
+  | CEncCtx g => CtxTerm_isFree (Variable_meta x) g
   (*| CEncTheoryTerm th => false (* todo: TheoryTerm_isFree (Variable_meta x) (aqtcnt:nat) th *)*)
   | CEncTau => false
   | CEncFau => false
@@ -3001,7 +3194,7 @@ and PropTerm_isFree (st:isFree_state)(A:PropTerm): bool =
   | FShift fs => Shift_isFree PropTerm_isFree (st:isFree_state) fs
 *)
 and
- Ctx_isFree (st:isFree_state) (Gamma:Ctx) : bool =
+ CtxTerm_isFree (st:isFree_state) (Gamma:Ctx) : bool =
 let
   val (bovar : BOUND) = (#field_bovar st)
   val (x:Variable * CongType) = (#field_x st)
@@ -3032,7 +3225,7 @@ end
 ;
 
 
-fun merge_contexts ((XCtx l1):Ctx) ((XCtx l2):Ctx) : Ctx * bool =
+fun merge_contexts ((XCtx l1):Ctx) ((XCtx l2):Ctx) : CtxTerm * bool =
   if (l1 = l2) then ((XCtx l1), true) else ((XCtx []), false)
 
 (** simultaneous substitution **)
@@ -3636,7 +3829,7 @@ and
   PropTerm_subst (va:Value) (lvl:nat) (xm:Variable) (A:PropTerm) : PropTerm option =
     PropTerm_simsubst (ss_cons [] [CSubst (xm,va)] Nat.zero) A  (* double check it , maybe  (aqtcnt:nat) *)
 and
-  Ctx_simsubst  (ss:ss_state) (Gamma:Ctx) : Ctx option = (
+  CtxTerm_simsubst  (ss:ss_state) (Gamma:Ctx) : CtxTerm option = (
     case Gamma of
       XCtx l =>
         (Option.map XCtx 
@@ -3663,11 +3856,11 @@ https://en.wikipedia.org/wiki/Sequent_calculus
 **)
 
 (* variant1 *)
-fun Ctx_eq (c1:Ctx) (c2:Ctx) : bool = (c1=c2)
+fun CtxTerm_eq (c1:Ctx) (c2:Ctx) : bool = (c1=c2)
 ;
 
 (* variant2 *)
-fun Ctx_eq ((XCtx c1):Ctx) ((XCtx c2):Ctx) : bool =
+fun CtxTerm_eq ((XCtx c1):Ctx) ((XCtx c2):Ctx) : bool =
   conj_list (map (fn (x,y) => PropTerm_eq x y) (ListPair.zip (c1, c2)))
 ;
 
@@ -3691,8 +3884,8 @@ fun Truth theoryarg ctxarg fmarg = FTruth ((EncTheoryTerm theoryarg), (EncCtx ct
 structure Prf =
 struct
 datatype t =
-  CA1 of Ctx * PropTerm * PropTerm
-| CA2 of Ctx * PropTerm * PropTerm * PropTerm
+  CA1 of CtxTerm * PropTerm * PropTerm
+| CA2 of CtxTerm * PropTerm * PropTerm * PropTerm
 | CGen of  t * (Variable)
 | CMP  of  t * t
 | CCredo of  t
@@ -3756,7 +3949,7 @@ L|-A
 (** End of experiments. **)
 
 (** Rule: cheat **)
-fun cheat_stmt l A = STMT l A;
+fun cheat_stmt wau l f = STMT wau l f;
 
 (** Rule: Weakening **)
 fun Weakening_stmt (A:PropTerm) ((AStmt (th, (XCtx C1), B)):Stmt) : Stmt = (AStmt (th, (XCtx (A::C1)), B));
@@ -3788,7 +3981,7 @@ fun Ident_stmt (th:TheoryTerm) (A:PropTerm):Stmt = (AStmt (th, (XCtx [A]), A));
 
 fun Cut_stmt ((AStmt (Fau, (XCtx C1), A)):Stmt) ((AStmt (Fau, (XCtx l2), B)):Stmt) : Stmt =
   (case l2 of
-    [] => ERROR "There are no assumptions in the Ctx of T2."
+    [] => ERROR "There are no assumptions in the CtxTerm of T2."
   | A' :: C2 =>
   (if not(PropTerm_eq A A') then
     ERROR "Formulas A and A' are different."
@@ -3805,7 +3998,7 @@ fun Cut_stmt ((AStmt (Fau, (XCtx C1), A)):Stmt) ((AStmt (Fau, (XCtx l2), B)):Stm
 **)
 fun ImplL_stmt ((AStmt (Fau, (XCtx Ant1), A)):Stmt) ((AStmt (Fau, (XCtx Ant2), C)):Stmt) : Stmt =
   (case Ant2 of
-    [] => ERROR "ImplL: There are no assumptions in the Ctx of T2."
+    [] => ERROR "ImplL: There are no assumptions in the CtxTerm of T2."
   | B :: l =>
     if (Ctx_eq (XCtx Ant1) (XCtx l)) then (
       Stmt_show (AStmt (Fau, (XCtx Ant1), A));
@@ -3834,7 +4027,9 @@ fun ImplR_stmt ((AStmt (Fau, (XCtx Al), B)):Stmt):Stmt =
 (l |- A \/ B)
 **)
 
-fun Or1R_stmt (B:PropTerm)((AStmt (Fau, (XCtx l), A)):Stmt): Stmt = (AStmt (Fau, (XCtx l), (Or A B)))
+fun Or1R_stmt (f2:PropTerm)(m:Stmt): Stmt =
+  case m of
+    (AStmt (wau,g,f1)) => (AStmt (wau,g,(Or f1 f2)))
 
 
 (**
@@ -3843,7 +4038,9 @@ fun Or1R_stmt (B:PropTerm)((AStmt (Fau, (XCtx l), A)):Stmt): Stmt = (AStmt (Fau,
 (l |- A \/ B)
 **)
 
-fun Or2R_stmt (A:PropTerm)((AStmt (Fau, (XCtx l),B)):Stmt): Stmt = (AStmt (Fau, (XCtx l),(Or A B)))
+fun Or2R_stmt (f1:PropTerm)(m:Stmt): Stmt =
+  case m of
+    (AStmt (wau,g,f2)) => (AStmt (wau,g,(Or f1 f2)))  (* G = (XCtx l) *)
 ;
 (** Or Left **)
 (**
@@ -3851,22 +4048,40 @@ fun Or2R_stmt (A:PropTerm)((AStmt (Fau, (XCtx l),B)):Stmt): Stmt = (AStmt (Fau, 
 ------------------------------- OrL
 ((A \/ B), l |- C)
 **)
+fun assert_same_theories
+
 fun OrL_stmt (s1:Stmt)(s2:Stmt): Stmt =
+  let
+    val default_output = OrL_? s1 s2
+  in
   (case s1 of
-    (AStmt (Fau, (XCtx Ant1), C)) =>
+    (AStmt (wau1, g1, f1)) =>
   (case s2 of
-    (AStmt (Fau, (XCtx Ant2), C')) =>
+    (AStmt (wau2, g2, f2)) =>
+  (if not((TheoryTerm_eq wau1 wau2)) then
+    ERROR "OrL: Different theories!"
+  else
+  (case G1 of
+    (XCtx Ant1) =>
+  (case G2 of
+    (XCtx Ant2) =>
   (case Ant1 of
     [] => ERROR "OrL: There are no assumptions in the Ctx."
-  | A :: l =>
+  | vfA :: l1 =>(* TODO: prefixes to distinguish variable "A" from variable A here *)
   (case Ant2 of
     [] => ERROR "OrL: There are no assumptions in the Ctx."
-  | B :: l' =>
-  (if not((PropTerm_eq C C') andalso (Ctx_eq (XCtx l) (XCtx l'))) then
-    ERROR "OrL: Different consequents!"
-  else
-    STMT (XCtx ((Or A B)::l)) C
-  )))))
+  | vfB :: l2 =>
+  (if not((PropTerm_eq f1 f2)) then
+    ERROR "OrL: Different formulas!"
+  else let val f = f1 in
+  (if not(Ctx_eq (XCtx l1) (XCtx l2)) then
+    ERROR "OrL: Different te contexts!"
+  else let val l = l1 in
+    STMT (XCtx ((Or vfA vfB)::l)) f
+  end)
+  end)
+  )))))))
+  end
 ;
 
 
@@ -3899,11 +4114,11 @@ fun And1L_stmt (B:PropTerm)(s:Stmt): Stmt =
 **)
 fun And2L_stmt (A:PropTerm)(s:Stmt): Stmt =
   (case s of
-    (AStmt (Fau, (XCtx Ant), C)) =>
+    (AStmt (wau, (XCtx Ant), C)) =>
   (case Ant of
     [] => ERROR "And2L: There are no assumptions in the Ctx."
   | B :: l =>
-    STMT (XCtx ((And A B)::l)) C
+    STMT wau (XCtx ((And A B)::l)) C
   ))
 ;
 
@@ -4124,7 +4339,7 @@ fun SetDef_stmt (B':Variable)(x':Variable): Stmt = (
 (** WSelect **)
 (* works both as a selector & weakening if a formula A is not found in antecedent *)
 
-fun removeFirstOcc (A:PropTerm) ((XCtx c):Ctx) : Ctx =
+fun removeFirstOcc (A:PropTerm) ((XCtx c):Ctx) : CtxTerm =
   case c of
     [] => []
   | h::t =>
@@ -4134,7 +4349,7 @@ fun removeFirstOcc (A:PropTerm) ((XCtx c):Ctx) : Ctx =
     (XCtx (h::(removeFirstOcc A t))))
 ;
 
-fun CTX_WSelect (A:PropTerm) (c:Ctx) : Ctx =
+fun CTX_WSelect (A:PropTerm) (c:Ctx) : CtxTerm =
   A::(removeFirstOcc A c)
 ;
 
@@ -4146,7 +4361,7 @@ fun WSelect (A:PropTerm) (th:Stmt) : Stmt =
 
 (** Double **)
 (* doubles the first position *)
-fun doubleFirstPos (c:Ctx) : Ctx =
+fun doubleFirstPos (c:Ctx) : CtxTerm =
   case c of
     [] => raise (excErr "There is nothing to double!")
   | h::t => h::h::t
@@ -4179,7 +4394,7 @@ fun Double_tac (g:Goal) : (Goal list) * Validation = (
       else
         raise (excErr "Double_tac: First two formulas are not equal!")
     )
-  | _ => raise (excErr "Double_tac: Ctx must contain two formulas!")
+  | _ => raise (excErr "Double_tac: CtxTerm must contain two formulas!")
   )
 );
 
@@ -4196,7 +4411,7 @@ fun Reduct (th:Thm) : Thm = (
       else
         ERROR "Reduct: First two formulas are not equal!"
       )
-    | _ => ERROR "Reduct: Ctx must have two formulas!"
+    | _ => ERROR "Reduct: CtxTerm must have two formulas!"
   )
 );
 
@@ -4290,7 +4505,7 @@ fun A2 (A:PropTerm)(B:PropTerm)(C:PropTerm) : Thm =
 *)
 
 (* OLD
-fun decode_ctx (t:ClassTerm) : Ctx =
+fun decode_ctx (t:ClassTerm) : CtxTerm =
   case t of
     CEncCtx G => G
   | _ => ERROR "The context cannot be decoded!"
@@ -4651,7 +4866,7 @@ struct
   fun app (fs,fp) ((s,p):Thm) = ((fs s),(fp p));
   (*fun app4 (fs,fp) ((s,p):Thm) = ((fs a1 a2 a3 s),(fp p)); NO, IDEA IS FUTILE*)
 
-  fun cheat l A : Thm = (cheat_stmt l A, cheat_prf l A);
+  fun cheat wau l f : Thm = (cheat_stmt wau l f, cheat_prf wau l f);
   val Weakening = app o par (Weakening_stmt,Weakening_prf);
   val Weak = app o par (Weak_stmt,Weak_prf);
   val InCtx = app o par (InCtx_stmt,InCtx_prf);
@@ -4698,14 +4913,14 @@ struct
   (* derivation *)
   fun derive (p:Prf) : Stmt =
     case p of
-      PCheat_prf (AStmt (Fau, l, A)) => (print_endl "cheater"; cheat_stmt l A) (*raise (excErr "PCheat_prf")*)
+      PCheat_prf (AStmt (wau, l, f)) => (print_endl "cheater"; cheat_stmt wau l f) (*raise (excErr "PCheat_prf")*)
     | PWeakening_prf (A,p1) => Weakening_stmt A (derive p1)
     | PWeak_prf      (l,p1) => Weak_stmt      l (derive p1)
     | PInCtx_prf     (l,p1) => InCtx_stmt     l (derive p1)
     | PA0_prf v => A0_stmt v
   (*
-    | CA1_prf (c,f1,f2) => A1_stmt c f1 f2 (* Ctx * PropTerm * PropTerm*)
-    | CA2_prf (c,f1,f2,f3) => A2_stmt c f1 f2 f3 (* Ctx * PropTerm * PropTerm * PropTerm*)
+    | CA1_prf (c,f1,f2) => A1_stmt c f1 f2 (* CtxTerm * PropTerm * PropTerm*)
+    | CA2_prf (c,f1,f2,f3) => A2_stmt c f1 f2 f3 (* CtxTerm * PropTerm * PropTerm * PropTerm*)
   *)
     | PCredo_prf     (p1) => Credo_stmt (derive p1)
     | POmnis_prf     (p1) => Omnis_stmt (derive p1)
@@ -4762,8 +4977,8 @@ struct
     | PCredo_prf p1 => Credo (check p1)
     
   (*
-    | CA1_prf (c,f1,f2) => A1 c f1 f2 (* Ctx * PropTerm * PropTerm*)
-    | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* Ctx * PropTerm * PropTerm * PropTerm*)
+    | CA1_prf (c,f1,f2) => A1 c f1 f2 (* CtxTerm * PropTerm * PropTerm*)
+    | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* CtxTerm * PropTerm * PropTerm * PropTerm*)
   *)
     | PMP_prf (p1,p2) => MP (check p1) (check p2)
     | PIdent_prf (th,a) => Ident th a
@@ -4907,8 +5122,8 @@ and checkPlus (acc:int) (p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
   case p of
     PCheat_prf (AStmt (Fau, l, A))  => raise (excErr "checkPlus: ")
   | PA0_prf l => raise (excErr "checkPlus: ")
-(*  | CA1_prf (c,f1,f2) => A1 c f1 f2 (* Ctx * PropTerm * PropTerm*)
-  | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* Ctx * PropTerm * PropTerm * PropTerm*)
+(*  | CA1_prf (c,f1,f2) => A1 c f1 f2 (* CtxTerm * PropTerm * PropTerm*)
+  | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* CtxTerm * PropTerm * PropTerm * PropTerm*)
   | PMP_prf (t1,t2) => MP (checkPlus (acc+1) t1) (checkPlus (acc+1) t2)(*Thm * Thm*)
 *)
   | PIdent_prf (th,a) => (Ident th a, [])
@@ -5025,8 +5240,8 @@ fun err_tac_result (s:string) : Goal list * Validation =
 
 (* reminder:
 (** Rule: cheat **)
-fun cheat_stmt l A = STMT l A;
-fun cheat l A : Thm = (cheat_stmt l A, cheat_prf l A);
+fun cheat_stmt wau l f = STMT wau l f;
+fun cheat l A : Thm = (cheat_stmt wau l f, cheat_prf wau l f);
 *)
 
 (** Cheat_tac **)
@@ -5107,7 +5322,7 @@ fun NegL_tac (g:Goal) : Goal list * Validation = (
   case g of
     (AStmt (th, (XCtx Ant), Kon)) => (
     case Ant of
-      []   => raise (excErr "NegL_tac: Ctx is empty!")
+      []   => raise (excErr "NegL_tac: CtxTerm is empty!")
     | h::t => (
       case h of
         FNeg (X) => ([(AStmt (th, (XCtx t),X))], NegL_tac_val Kon)
@@ -5847,7 +6062,7 @@ QED
 
 
 
-fun ctx_of (t:Thm) : Ctx =
+fun ctx_of (t:Thm) : CtxTerm =
   case (Thm.stmt t) of
     (AStmt (th, l, _)) => l
 ;
