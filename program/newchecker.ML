@@ -186,9 +186,10 @@ signature SMLTYPES =
 sig
 eqtype Variable
 eqtype 'a Bound
+eqtype 'b Term   (* maybe get rid of this! (by moving defs of Variable, Bound, Term upward) *)
 eqtype Stmt
 eqtype PropTerm
-eqtype CtxTerm
+eqtype Ctx
 eqtype TheoryTerm
 eqtype Value
 eqtype ClassTerm
@@ -201,10 +202,10 @@ open A;
 datatype 'a Tree =
         PCheat_tree  of Stmt
   | PWeakening_tree  of   PropTerm * ('a Tree)
-  |      PWeak_tree  of    CtxTerm * ('a Tree)
-  |     PInCtx_tree  of    CtxTerm * ('a Tree)
+  |      PWeak_tree  of    (Ctx Term) * ('a Tree)
+  |     PInCtx_tree  of    (Ctx Term) * ('a Tree)
   |        PA0_tree  of Variable  
-  |        PS1_tree  of TheoryTerm * CtxTerm * PropTerm * Value * Variable
+  |        PS1_tree  of TheoryTerm * (Ctx Term) * PropTerm * Value * Variable
   |     PCredo_tree  of ('a Tree)
   |     POmnis_tree  of ('a Tree)
   |    PHenkin_tree  of ('a Tree)
@@ -507,23 +508,31 @@ and PropTermListTerm =
   | PELEConst     of (PropTerm list)
   | PELEAntiquote of PropTermListTerm Term
 *)
-(*
+
 and (** Type of contexts: **)
   Ctx =
-    XCtx of (PropGround list)
-*)
+    XCtx of (PropTerm list)
+(* Type Ctx already consists of terms, so no need to make it a term artificially:
+  (Ctx Term) works as intended. *)
+
+(* NO NEED FOR
 and (** Type of contexts' terms: **)
   CtxTerm =
     XECtx of (PropTerm list)
   | XEVar of Variable
   | XEAntiquote of CtxTerm Term
-(*| CVal2Ctx of Value *)
+( *| CVal2Ctx of Value 
+PropGround
+* )
+*)
 and
   (** Type of statements: **)
   Stmt =
-    AStmt  of TheoryTerm * CtxTerm * PropTerm
+    AStmt  of TheoryTerm * (Ctx Term) * PropTerm
+  (* Type Stmt already consists of terms, so no need to make it a term artificially:
+  (Stmt Term) works as intended. *)
 (*
-Originally it is: "AStmt  of TheoryTerm* CtxTerm * PropTerm".
+Originally it is: "AStmt  of TheoryTerm* (Ctx Term) * PropTerm".
 But due to metalevel type-to-term shift, so it needs to be changed.
 *)
 and
@@ -705,11 +714,18 @@ PREFIX "E" MEANS IT IS A TERM
 ...
 *)
     SEPropTerm   of PropTerm
-  | SECtx        of CtxTerm Term (* PropTerm list & variables of type "Ctx"*)
+  | SECtx        of Ctx Term (* PropTerm list & variables of type "Ctx"*)
   | SETheoryTerm of TheoryTerm (*todo: add variables and antiquotation *)
   | SEPrf        of Prf Term(* Prf = ThmTerm (maybe)*)
   | SERestr      of Restr Term
-  | SEStmt       of Stmt Term (* ALL: Stmt and CtxTerm and TheoryTherm must have variables!*)
+  | SEStmt       of Stmt Term
+  (* 
+     Idea: ALL: Stmt and 'CtxTerm' and TheoryTherm must have variables!
+     Answer: NO, WRONG! Only something that is not "storable".
+        So, only PropTerm, ClassTerm, TheoryTerm. (And, MAYBE, CongType, or maybe not.)
+        Also RealTerm, ComplexTerm, etc. (anything that is uncountable is stored as terms)
+        (also something that is countable, but that is hard or impossible to define)
+  *)
   (* HOPEFULLY OBSOLETE
   | SEVari      of Variable
   *)
@@ -760,10 +776,10 @@ and Expr = (** to be developed... Make it abstract ('E, 'Y) Expr. **)
 and 'a Tree =
         PCheat_cmd  of Stmt
   | PWeakening_cmd  of   PropTerm * ('a Tree)
-  |      PWeak_cmd  of    CtxTerm * ('a Tree)
-  |     PInCtx_cmd  of    CtxTerm * ('a Tree)
+  |      PWeak_cmd  of    (Ctx Term) * ('a Tree)
+  |     PInCtx_cmd  of    (Ctx Term) * ('a Tree)
   |        PA0_cmd  of Variable  
-  |        PS1_cmd  of TheoryTerm * CtxTerm * PropTerm * Value * Variable
+  |        PS1_cmd  of TheoryTerm * (Ctx Term) * PropTerm * Value * Variable
   |     PCredo_cmd  of ('a Tree)
   |     POmnis_cmd  of ('a Tree)
   |    PHenkin_cmd  of ('a Tree)
@@ -807,10 +823,10 @@ and
   (*====================================================================*)
   |     PCheat_cmd  of Stmt
   | PWeakening_cmd  of   PropTerm * Cmd
-  |      PWeak_cmd  of    CtxTerm * Cmd
-  |     PInCtx_cmd  of    CtxTerm * Cmd
+  |      PWeak_cmd  of    (Ctx Term) * Cmd
+  |     PInCtx_cmd  of    (Ctx Term) * Cmd
   |        PA0_cmd  of Variable  
-  |        PS1_cmd  of TheoryTerm * CtxTerm * PropTerm * Value * Variable
+  |        PS1_cmd  of TheoryTerm * (Ctx Term) * PropTerm * Value * Variable
   |     PCredo_cmd  of Cmd
   |     POmnis_cmd  of Cmd
   |    PHenkin_cmd  of Cmd
@@ -851,15 +867,15 @@ and
   Prf = (* Prf = ThmTerm *)
         PCheat_prf of Stmt
   | PWeakening_prf of PropTerm * Prf
-  |      PWeak_prf of  CtxTerm * Prf
-  |     PInCtx_prf of  CtxTerm * Prf
-  |        PA0_prf of (* CtxTerm * *) Variable  (** The variable here is intended for classs **)
+  |      PWeak_prf of  (Ctx Term) * Prf
+  |     PInCtx_prf of  (Ctx Term) * Prf
+  |        PA0_prf of (* (Ctx Term) * *) Variable  (** The variable here is intended for classs **)
   (*
-  |        CA1_prf of CtxTerm * PropTerm * PropTerm
-  |        CA2_prf of CtxTerm * PropTerm * PropTerm * PropTerm
+  |        CA1_prf of (Ctx Term) * PropTerm * PropTerm
+  |        CA2_prf of (Ctx Term) * PropTerm * PropTerm * PropTerm
   Todo: just write all axioms from the PDF here.
   *)
-  | PS1_prf of TheoryTerm * CtxTerm * PropTerm * Value * Variable
+  | PS1_prf of TheoryTerm * (Ctx Term) * PropTerm * Value * Variable
  (* during the checking it must confirm, that a value has a type(i.e. CongType),
  which is the same as a variable type(i.e. CongType) *)
   | PCredo_prf  of Prf
@@ -936,9 +952,10 @@ structure SMLTypes : SMLTYPES =
 struct
 type Variable = Variable
 type 'a Bound = 'a Bound
+type 'a Term = 'a Term
 type Stmt = Stmt
 type PropTerm = PropTerm
-type CtxTerm = CtxTerm
+type Ctx = Ctx
 type TheoryTerm = TheoryTerm
 type Value = Value
 type ClassTerm = ClassTerm
@@ -978,7 +995,7 @@ val VSetType = VSet o SESetType   ;
     SEVariable  of Variable
   | SEPropTerm  of PropTerm
   | SECtx       of Ctx
-  | SETheoryTerm    of TheoryЕукь
+  | SETheoryTerm    of TheoryTerm
   | SEPrf       of Prf
   | SERestr     of Restr
   | SEStmt      of Stmt
@@ -1028,10 +1045,10 @@ sig
   val stmt : Thm -> Stmt
 
   (** Inference rules' signatures: **)
-  val cheat : CtxTerm -> PropTerm -> Thm
+  val cheat : (Ctx Term) -> PropTerm -> Thm
   val Weakening : PropTerm -> Thm -> Thm
-  val Weak : CtxTerm -> Thm -> Thm
-  val InCtx : CtxTerm -> Thm -> Thm
+  val Weak : (Ctx Term) -> Thm -> Thm
+  val InCtx : (Ctx Term) -> Thm -> Thm
 
   val Omnis : Thm -> Thm
   val Credo : Thm -> Thm
@@ -2502,7 +2519,7 @@ fun use_color () =
   FREE_FM_VAR_COLOR:=IPurple(*LBLUE*);
 
   SMALL_TYPE_COLOR := IGreen ;
-        TYPE_COLOR := Green  ;  
+        TYPE_COLOR := BGreen  ;  
   
   FM_VAR_COLOR:=Cyan(*LBLUE*);
   ();
