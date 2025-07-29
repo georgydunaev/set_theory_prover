@@ -616,11 +616,11 @@ and
   (** Q: "Cumulative hierarchy" OR "Universes don't share variables"? A: The second. **)
   (**** Theory-related types: ****)
     SYPropTerm
-  | SYCtx (* not only a list of formulas, but also variables for it! *)
+  | SYCtxTerm (* not only a list of formulas, but also variables for it! *)
   | SYTheoryTerm
-  | SYPrf
-  | SYRestr
-  | SYStmt
+  | SYPrfTerm
+  | SYRestrTerm
+  | SYStmtTerm
   (* etc... *)
   (* This is a type of variables, it will be obsolete(for the best) after implementation of De Bruijn indices.
   | SYVari of (*Small?*)CongType (* automatically labeled variables for each type. No implicit subtyping! *) (* [it will soon be obsolete!] *)
@@ -714,17 +714,17 @@ PREFIX "E" MEANS IT IS A TERM
 ...
 *)
     SEPropTerm   of PropTerm
-  | SECtx        of Ctx Term (* PropTerm list & variables of type "Ctx"*)
+  | SECtxTerm    of Ctx Term (* PropTerm list & variables of type "Ctx"*)
   | SETheoryTerm of TheoryTerm (*todo: add variables and antiquotation *)
-  | SEPrf        of Prf Term(* Prf = ThmTerm (maybe)*)
-  | SERestr      of Restr Term
-  | SEStmt       of Stmt Term
+  | SEPrfTerm    of Prf Term(* Prf = ThmTerm (maybe)*)
+  | SERestrTerm  of Restr Term
+  | SEStmtTerm   of Stmt Term
   (* 
      Idea: ALL: Stmt and 'CtxTerm' and TheoryTherm must have variables!
      Answer: NO, WRONG! Only something that is not "storable".
         So, only PropTerm, ClassTerm, TheoryTerm. (And, MAYBE, CongType, or maybe not.)
         Also RealTerm, ComplexTerm, etc. (anything that is uncountable is stored as terms)
-        (also something that is countable, but that is hard or impossible to define)
+        (also something that is countable, but that is hard or impossible to define.)
   *)
   (* HOPEFULLY OBSOLETE
   | SEVari      of Variable
@@ -733,7 +733,6 @@ PREFIX "E" MEANS IT IS A TERM
   | SEUnit
   | SEBool      of bool Term
   | SEString    of string Term
-  (**** All types up to medium are also values. ****)
   | SESetType   of SetType(* no modifictors *)
 (*
   | SECongType of CongType
@@ -947,6 +946,15 @@ L**)
   (* Pow K = CKappa v (Sub v K) *) (* if v is not free in K *)
   |    PPowDef_prf of Variable(*(v:ClassTerm)*) * ClassTerm(*K*)
 ;
+type   CtxTerm =   Ctx Term
+type   PrfTerm =   Prf Term
+type  StmtTerm =  Stmt Term
+type RestrTerm = Restr Term
+(*
+type Term =  Term
+*)
+(*type TheoryTerm = Theory Term*)
+
 
 structure SMLTypes : SMLTYPES = 
 struct
@@ -975,30 +983,30 @@ val OClass      = TLarge LClass;
 *)
 
 (*val TVariable = OSmallType SYTypedVariable;*)
-val TPropTerm   = OSmallType SYPropTerm;
-val TCtx        = OSmallType SYCtx     ;
-val TTheoryTerm = OSmallType SYTheoryTerm  ;
-val TPrf        = OSmallType SYPrf     ;
-val TRestr      = OSmallType SYRestr   ;
-val TStmt       = OSmallType SYStmt    ;
+val TPropTerm   = OSmallType SYPropTerm  ;
+val TCtx        = OSmallType SYCtxTerm   ;
+val TTheoryTerm = OSmallType SYTheoryTerm;
+val TPrf        = OSmallType SYPrfTerm   ;
+val TRestr      = OSmallType SYRestrTerm ;
+val TStmt       = OSmallType SYStmtTerm  ;
 
 (*val VVariable = VSet o SETypedVariable;*)
-val VPropTerm   = VSet o SEPropTerm;
-val VCtx        = VSet o SECtx     ;
-val VTheoryTerm = VSet o SETheoryTerm  ;
-val VPrf        = VSet o SEPrf     ;
-val VRestr      = VSet o SERestr   ;
-val VStmt       = VSet o SEStmt    ;
+val VPropTerm   = VSet o SEPropTerm  ;
+val VCtxTerm    = VSet o SECtxTerm   ;
+val VTheoryTerm = VSet o SETheoryTerm;
+val VPrf        = VSet o SEPrfTerm   ;
+val VRestr      = VSet o SERestrTerm ;
+val VStmt       = VSet o SEStmtTerm  ;
 
 val VSetType = VSet o SESetType   ;
 (*
     SEVariable  of Variable
   | SEPropTerm  of PropTerm
-  | SECtx       of Ctx
+  | SECtxTerm   of Ctx
   | SETheoryTerm    of TheoryTerm
-  | SEPrf       of Prf
-  | SERestr     of Restr
-  | SEStmt      of Stmt
+  | SEPrfTerm   of Prf
+  | SERestrTerm of Restr
+  | SEStmtTerm  of Stmt
   (** (inheritance of some standard SML types as small objects...) **)
   | SEUnit
   | SEBool      of bool
@@ -1118,11 +1126,11 @@ val EncPropTerm:    PropTerm -> ClassTerm = CEnc o SEPropTerm;
 
 (*val EncClass : ClassTerm -> ClassTerm = CEnc o SEClass; DEPRECATED*)
 
-val EncCtx   :   CtxTerm -> ClassTerm = CEnc o SECtx  ;
+val EncCtx   :   Ctx Term -> ClassTerm = CEnc o SECtxTerm  ;
 (* ... *)
 
 (** Decoding **)
-val DecPropTerm: ClassTerm -> PropTerm= (fn x => FVal (VDec (x,TPropTerm)));
+val DecPropTerm: ClassTerm -> PropTerm = (fn x => FVal (VDec (x, TPropTerm)));
 (*val DecClass : ClassTerm -> ClassTerm = (fn x => CVal (VDec (x,OClass)));*)
 (*
 fun DecCtx   : ClassTerm -> CtxTerm   = (fn x => CVal2Ctx   (VDec (x,TCtx  )));
@@ -1131,7 +1139,7 @@ fun DecCtx   : ClassTerm -> CtxTerm   = (fn x => CVal2Ctx   (VDec (x,TCtx  )));
 (** Bold notation **)
 val BoldPropTerm:    PropTerm -> ClassTerm = EncPropTerm;
 (*val BoldClass : ClassTerm -> ClassTerm = EncClass;*)
-val BoldCtx   :   CtxTerm -> ClassTerm = EncCtx  ;
+val BoldCtx   :   Ctx Term -> ClassTerm = EncCtx  ;
 (*...*)
 
 (** Dot notation **)
@@ -1457,9 +1465,13 @@ f
 **)
 (*val cheat_prf = PCheat_prf;*)
 
-fun CtxTerm_isEmpty ((XCtx l):Ctx) : bool = (List.null l);
+fun Ctx_isEmpty ((XCtx l):Ctx) : bool = (List.null l);
 
-
+fun CtxTerm_isEmpty (gt:CtxTerm) : bool =
+  case gt of
+    EVar    v => raise (excErr "CONTEXT IS A VARIABLE")
+  | EQuote  q => Ctx_isEmpty q
+  | _         => raise (excErr "NOT YET DEVELOPED")
 (** Curried constructors for classs **)
 fun Bind  v f =  CBind (v, f);
 
@@ -1856,36 +1868,36 @@ Do not confuse Mono.Value and Value !
 fun SetType_color_freevar (smty:SetType) =
   case smty of 
     SYPropTerm=> FREE_FM_VAR_COLOR
-  | SYCtx    => FREE_OBJ_VAR_COLOR (*todo*)
+  | SYCtxTerm => FREE_OBJ_VAR_COLOR (*todo*)
   | SYTheoryTerm => FREE_OBJ_VAR_COLOR
-  | SYPrf    => FREE_OBJ_VAR_COLOR
-  | SYRestr  => FREE_OBJ_VAR_COLOR
-  | SYStmt   => FREE_OBJ_VAR_COLOR
+  | SYPrfTerm    => FREE_OBJ_VAR_COLOR
+  | SYRestrTerm  => FREE_OBJ_VAR_COLOR
+  | SYStmtTerm   => FREE_OBJ_VAR_COLOR
   | _       => FREE_OBJ_VAR_COLOR
 ;
 
 fun CongType_color_freevar (ty:CongType) =
   case ty of
-    OSmallType   smty => SetType_color_freevar smty
-  | OClass        => FREE_OBJ_VAR_COLOR
+    OSmallType smty => SetType_color_freevar smty
+  | OClass          => FREE_OBJ_VAR_COLOR
 (*| TLarge lrty => FREE_OBJ_VAR_COLOR*)
 ;
 
 fun SetType_color_boundvar (smty:SetType) =
   case smty of 
-    SYPropTerm=>  BOUND_FM_VAR_COLOR
-  | SYCtx    => BOUND_OBJ_VAR_COLOR (*todo*)
+    SYPropTerm   => BOUND_FM_VAR_COLOR
+  | SYCtxTerm    => BOUND_OBJ_VAR_COLOR (*todo*)
   | SYTheoryTerm => BOUND_OBJ_VAR_COLOR
-  | SYPrf    => BOUND_OBJ_VAR_COLOR
-  | SYRestr  => BOUND_OBJ_VAR_COLOR
-  | SYStmt   => BOUND_OBJ_VAR_COLOR
-  | _        => BOUND_OBJ_VAR_COLOR
+  | SYPrfTerm    => BOUND_OBJ_VAR_COLOR
+  | SYRestrTerm  => BOUND_OBJ_VAR_COLOR
+  | SYStmtTerm   => BOUND_OBJ_VAR_COLOR
+  | _            => BOUND_OBJ_VAR_COLOR
 ;
 
 fun CongType_color_boundvar (ty:CongType) =
   case ty of
     OSmallType smty     => SetType_color_boundvar smty
-  | (*TLarge ty*) _ => BOUND_OBJ_VAR_COLOR
+  | (*TLarge ty*) _     => BOUND_OBJ_VAR_COLOR
 ;
 
 type ('s, 'a) lens = {
@@ -1988,12 +2000,12 @@ val ClassTerm_upp_ref =
 (* ORIGINALLY:
 fun SetType_pp (st:pp_state) (smty:SetType) : string =
   case smty of
-    SYPropTerm=> "PropTerm"
-  | SYCtx    => "Ctx"
+    SYPropTerm   => "PropTerm"
+  | SYCtxTerm    => "Ctx Term"
   | SYTheoryTerm => "Theory"
-  | SYPrf    => "Prf"
-  | SYRestr  => "Restr"
-  | SYStmt   => "Stmt"
+  | SYPrfTerm    => "Prf"
+  | SYRestrTerm  => "Restr"
+  | SYStmtTerm   => "Stmt"
   | _       => "?"
 (* ------- *)
 (*
@@ -2007,15 +2019,16 @@ fun SetType_pp (st:pp_state) (smty:SetType) : string =
 ;
 *)
 
+
 (** with term-to-type shift: **)
 fun SetType_pp (st:pp_state) (smty:SetType) : string =
   case smty of
-    SYPropTerm=> "PropTerm" (* It is displayed as "PropTerm", but it should be stored as "PropTerm Term".Yes/no?*)
-  | SYCtx    => "Ctx"
-  | SYTheoryTerm => "Theory"
-  | SYPrf    => "Prf"
-  | SYRestr  => "Restr"
-  | SYStmt   => "Stmt"
+    SYPropTerm   => "PropTerm" (* It is displayed as "PropTerm", but it should be stored as "PropTerm Term".Yes/no?*)
+  | SYCtxTerm    => "CtxTerm"
+  | SYTheoryTerm => "TheoryTerm"
+  | SYPrfTerm    => "PrfTerm"
+  | SYRestrTerm  => "RestrTerm"
+  | SYStmtTerm   => "StmtTerm"
   | _       => "?"
   
 (** with term-to-type shift: **)
@@ -2055,11 +2068,11 @@ fun smalltypeof (sva:SetTerm) : SetType =
   case sva of
  (* SEVariable v i => SYVariable *)
     SEPropTerm    f => SYPropTerm
-  | SECtx         c => SYCtx
+  | SECtxTerm     c => SYCtxTerm
   | SETheoryTerm th => SYTheoryTerm
-  | SEPrf         p => SYPrf
-  | SERestr       r => SYRestr
-  | SEStmt        s => SYStmt
+  | SEPrfTerm     p => SYPrfTerm
+  | SERestrTerm   r => SYRestrTerm
+  | SEStmtTerm    s => SYStmtTerm
 ;
 
 fun typeof (va:Value) : CongType =
@@ -2111,7 +2124,7 @@ in
 end);
 
 
-val smalltypes = ["PropTerm",(*"Class",*)"Ctx","TheoryTerm","Prf","Restr","Stmt"(*,"Value","CongType"*)]; 
+val smalltypes = ["PropTerm",(*"Class",*)"CtxTerm","TheoryTerm","PrfTerm","RestrTerm","StmtTerm"(*,"Value","CongType"*)]; 
 
 
 val outstreamfilename = "generated_getters.ML";
@@ -2306,11 +2319,11 @@ fun SetTerm_upp (st:pp_state) (sva:SetTerm) : string = (
   case sva of
   (*|  VVariable v => "(todo Value_upp)"*)
     SEPropTerm f => (    PropTerm_upp (st:pp_state) f  )
-  | SECtx      c => (   CtxTerm_upp (st:pp_state) c  )
+  | SECtxTerm  c => (   CtxTerm_upp (st:pp_state) c  )
   | SETheoryTerm  th => (TheoryTerm_upp (st:pp_state) th )
-  | SEPrf      p => "(todo Prf_upp)"(* Prf_upp bound p *)
-  | SERestr    r => ( Restr_upp (st:pp_state) r  )
-  | SEStmt     s' => ( Stmt_upp (st:pp_state) s' )
+  | SEPrfTerm  p => "(todo Prf_upp)"(* Prf_upp bound p *)
+  | SERestrTerm    r => ( RestrTerm_upp (st:pp_state) r  )
+  | SEStmtTerm s' => ( StmtTerm_upp (st:pp_state) s' )
   | SEDec (t,ty) => ((String_toColoredString ("Dec"^(SetType_pp (st:pp_state) ty)) (ref ICyan))^"("^(ClassTerm_upp (st:pp_state) t)^")"
   )) 
   ^ (optend "")
@@ -2471,25 +2484,28 @@ and
 and
   PropTerm_upp (st:pp_state) (x:PropTerm) = PropTerm_upp_hlp (st:pp_state) (x:PropTerm) true(*false*)
 and
-  CtxTerm_upp (st:pp_state) (Gamma : Ctx) = 
+  Ctx_upp (st:pp_state) (Gamma : Ctx) = 
     case Gamma of
       (XCtx l) =>
         ("["^ (String.concatWith ";" (List.map (PropTerm_upp (st:pp_state)) l) )^"]")
 (*    | XVar v =>  ... (rn to CtxTerm, but mabe it is possible to make better 'a Term type?) *)
 and
- Stmt_upp (st:pp_state) (A:Stmt) : string = (
-  case A of
-   (AStmt (th, c, f)) => => PropTermVarOc_toString (st:pp_state) v
+  Stmt_upp (st:pp_state) (A:Stmt) : string = (
+    case A of
+      (AStmt (th, c, f)) => (*=> PropTermVarOc_toString (st:pp_state) v*)
 (TheoryTerm_upp (st:pp_state) th) ^ (
-   (if (Ctx_isEmpty c) then sEnQuad else  (*""*)
+   (if (CtxTerm_isEmpty c) then sEnQuad else  (*""*)
      let 
-      val s = (Ctx_upp (st:pp_state) c)
+      val s = (CtxTerm_upp (st:pp_state) c)
      in
        ("," ^ s)
      end
    )
     ) ^ sDerives ^ (PropTerm_upp (st:pp_state) f)
  )
+and   CtxTerm_upp st t = Term_upp TCtx     Ctx_upp st t
+and  StmtTerm_upp st t = Term_upp TStmt   Stmt_upp st t
+and RestrTerm_upp st t = Term_upp TRestr Restr_upp st t
 ;
 (** old
 (*(String.concatWith ";" (ctx_map (PropTerm_upp []) C) )*)
@@ -2802,19 +2818,19 @@ and
     AStmt (th, c, f) => AStmt
     (
       (TheoryTerm_meta th),
-      (Ctx_meta c),
-      (PropTerm_meta f)
+      (   CtxTerm_meta c ),
+      (  PropTerm_meta f )
     )
 and
     SetTerm_meta (sva:SetTerm) : SetTerm =
   case sva of
-    SEPropTerm f => SEPropTerm (      PropTerm_meta f )
-  | SECtx      c => SECtx      (     CtxTerm_meta c )
-  | SETheoryTerm  th => SETheoryTerm   (  TheoryTerm_meta th)
-  | SEPrf      p => (raise (ERROR "(todo Prf_meta)"))
-  | SERestr    r => SERestr    (   Restr_meta r )
-  | SEStmt     s => SEStmt     (    Stmt_meta s )
-  | SEDec (t,ty) => SEDec ((ClassTerm_meta t),(SetType_meta ty)) (*sic! double-check the type *)
+    SEPropTerm     f => SEPropTerm   (    PropTerm_meta f )
+  | SECtxTerm      c => SECtxTerm    (     CtxTerm_meta c )
+  | SETheoryTerm  th => SETheoryTerm (  TheoryTerm_meta th)
+  | SEPrfTerm      p => (raise (ERROR "(todo Prf_meta)"))
+  | SERestrTerm    r => SERestrTerm  (   RestrTerm_meta r )
+  | SEStmtTerm     s => SEStmtTerm   (    StmtTerm_meta s )
+  | SEDec     (t,ty) => SEDec ((ClassTerm_meta t),(SetType_meta ty)) (*sic! double-check the type *)
 and
     Value_meta (va:Value) : Value =
   case va of
@@ -2823,12 +2839,12 @@ and
   | VDec (t,ty) => VDec ((ClassTerm_meta t),(CongType_meta ty)) (*sic! double-check the type *)
 and SetType_meta (ty:SetType) : SetType =
   case ty of
-    SYPropTerm => SYPropTerm
-  | SYCtx => SYCtx
+    SYPropTerm   => SYPropTerm
+  | SYCtxTerm    => SYCtxTerm
   | SYTheoryTerm => SYTheoryTerm
-  | SYPrf   => SYPrf
-  | SYRestr => SYRestr
-  | SYStmt  => SYStmt
+  | SYPrfTerm    => SYPrfTerm
+  | SYRestrTerm  => SYRestrTerm
+  | SYStmtTerm   => SYStmtTerm
 and CongType_meta (ty:CongType) : CongType =
   case ty of
     OClass    => OClass
@@ -2906,14 +2922,17 @@ and PropTerm_meta (A:PropTerm): PropTerm =
   | FAntiquote ptt => FAntiquote (Term_meta (*OClass*) (PropTerm_meta) (*st*) ptt)
 (*  | CAntiquote ctt => "CAntiquote("^(Term_upp OClass (ClassTerm_upp) st ctt)^")"*)
 and
- CtxTerm_meta (Gamma:Ctx) : CtxTerm =
+ Ctx_meta (Gamma:Ctx) : Ctx =
    case Gamma of
      XCtx l =>
        (XCtx (List.map (PropTerm_meta) l) )
 and
   Restr_meta (r : Restr) : Restr = 
-  case r of
-    CSubst (v,uval) => CSubst (Variable_meta v, Value_meta uval) 
+    case r of
+      CSubst (v,uval) => CSubst (Variable_meta v, Value_meta uval) 
+and   CtxTerm_meta t = Term_meta   Ctx_meta t
+and  StmtTerm_meta t = Term_meta  Stmt_meta t
+and RestrTerm_meta t = Term_meta Restr_meta t
 ;
 
 
@@ -3004,7 +3023,7 @@ fun Stmt_isFree (st:isFree_state) (s:Stmt) : bool =
     (
       (TheoryTerm_isFree (st:isFree_state) th)
         orelse
-      (Ctx_isFree (st:isFree_state) c)
+      (CtxTerm_isFree (st:isFree_state) c)
         orelse
       (PropTerm_isFree (st:isFree_state) f)
     )
@@ -3015,13 +3034,13 @@ let
   val (aqtcnt:nat) = (#field_aqtcnt st)
 in
   case sva of
-    SEPropTerm f   => PropTerm_isFree (st:isFree_state) f
-  | SECtx c  => CtxTerm_isFree (st:isFree_state) c
-  | SETheoryTerm th => TheoryTerm_isFree (st:isFree_state) th
-  | SEPrf   p => (raise (ERROR "(todo Prf_isFree)"))
-  | SERestr r => (Restr_isFree (st:isFree_state) r)
-  | SEStmt  s => (Stmt_isFree (st:isFree_state) s)
-  | SEDec (t,ty) => (ClassTerm_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):nat)) t)
+    SEPropTerm    f => (  PropTerm_isFree (st:isFree_state) f )
+  | SECtxTerm     c => (   CtxTerm_isFree (st:isFree_state) c )
+  | SETheoryTerm th => (TheoryTerm_isFree (st:isFree_state) th)
+  | SEPrfTerm     p => (raise (ERROR "(todo Prf_isFree)"))
+  | SERestrTerm   r => (RestrTerm_isFree (st:isFree_state)  r )
+  | SEStmtTerm    s => ( StmtTerm_isFree  (st:isFree_state) s )
+  | SEDec    (t,ty) => (ClassTerm_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):nat)) t)
   (** andalso (CongType_isFree bovar x ((Nat.succ aqtcnt):nat) ty) **)
 end
 and Value_isFree (st:isFree_state) (va:Value) : bool =
@@ -3037,13 +3056,13 @@ in
 end
 and SetType_isFree (st:isFree_state) (ty:SetType) : bool =
   case ty of
-    SYPropTerm=> false
+    SYPropTerm   => false
   | SYClassTerm  => false
-  | SYCtx    => false
+  | SYCtxTerm    => false
   | SYTheoryTerm => false
-  | SYPrf    => false
-  | SYRestr  => false
-  | SYStmt   => false
+  | SYPrfTerm    => false
+  | SYRestrTerm  => false
+  | SYStmtTerm   => false
 and CongType_isFree (st:isFree_state) (ty:CongType) : bool =
   case ty of
     OClass  => false
@@ -3211,7 +3230,7 @@ and PropTerm_isFree (st:isFree_state)(A:PropTerm): bool =
   | FShift fs => Shift_isFree PropTerm_isFree (st:isFree_state) fs
 *)
 and
- CtxTerm_isFree (st:isFree_state) (Gamma:Ctx) : bool =
+ Ctx_isFree (st:isFree_state) (Gamma:Ctx) : bool =
 let
   val (bovar : BOUND) = (#field_bovar st)
   val (x:Variable * CongType) = (#field_x st)
@@ -3239,6 +3258,10 @@ in
      CSubst (wlvl,va) => Value_isFree (isFree_cons bovar vty aqtcnt) va  (*DOUBLE CHECK IT! *)
    )
 end
+and   CtxTerm_isFree st t = Term_isFree   Ctx_isFree st t
+and  StmtTerm_isFree st t = Term_isFree  Stmt_isFree st t
+and RestrTerm_isFree st t = Term_isFree Restr_isFree st t
+
 ;
 
 
@@ -3687,13 +3710,14 @@ and
     SetTerm_simsubst  (ss:ss_state) (sva:SetTerm) : SetTerm option =
   case sva of
     (*VVariable v => SOME (VVariable v) (* TODO! *)
-  |*) SEPropTerm f => Option.map SEPropTerm (PropTerm_simsubst  (ss:ss_state) f)
-  | SECtx      c => Option.map SECtx (Ctx_simsubst  (ss:ss_state) c)
+  |*)
+    SEPropTerm     f => Option.map SEPropTerm (PropTerm_simsubst  (ss:ss_state) f)
+  | SECtxTerm      c => Option.map SECtxTerm (Ctx_simsubst  (ss:ss_state) c)
   | SETheoryTerm  th => Option.map SETheoryTerm (TheoryTerm_simsubst  (ss:ss_state) th)
-  | SEPrf      p => (raise (ERROR "(todo Prf_meta)"))
-  | SERestr    r => Option.map SERestr (Restr_simsubst  (ss:ss_state) r)
-  | SEStmt     s => Option.map SEStmt (Stmt_simsubst  (ss:ss_state) s)
-  | SEDec (t,sty) =>
+  | SEPrfTerm      p => (raise (ERROR "(todo Prf_meta)"))
+  | SERestrTerm    r => Option.map SERestrTerm (Restr_simsubst  (ss:ss_state) r)
+  | SEStmtTerm     s => Option.map SEStmtTerm (Stmt_simsubst  (ss:ss_state) s)
+  | SEDec    (t,sty) =>
     Option.map SEDec (
     Option_map2 (fn e1 => fn e2 => (e1,e2)) 
      (ClassTerm_simsubst  (ss:ss_state) t) (*sic!*)
