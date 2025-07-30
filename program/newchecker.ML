@@ -18,7 +18,7 @@ end;
 
 (* Experimental section *)
 (*
-Notation in comments to the code:
+Notation in comments to the code: (actually it is not used much yet)
 Typing in code is written with unary quotation marks: '(a:A)'.
 Typing in theory is written with binary quotation marks: "(a:A)".
 *)
@@ -3265,7 +3265,7 @@ and RestrTerm_isFree st t = Term_isFree Restr_isFree st t
 ;
 
 
-fun merge_contexts ((XCtx l1):Ctx) ((XCtx l2):Ctx) : CtxTerm * bool =
+fun merge_contexts ((XCtx l1):Ctx) ((XCtx l2):Ctx) : Ctx * bool =
   if (l1 = l2) then ((XCtx l1), true) else ((XCtx []), false)
 
 (** simultaneous substitution **)
@@ -3516,6 +3516,10 @@ fun Value2VPropTerm (st:pp_state) (va:Value) : PropTerm =
 ;
 (**)
 
+(* right?
+val CtxTerm_spec : CtxTerm CongSpec =
+  CongSpec_cons OCtx CtxTerm_isFree (Value2VCtxTerm pp_init) (CVar);
+*)
 
 val ClassTerm_spec : ClassTerm CongSpec =
   CongSpec_cons OClass ClassTerm_isFree (Value2VClass pp_init) (CVar);
@@ -3703,20 +3707,29 @@ and
     (
       Option_map3 (fn e1 => fn e2 => fn e3 => (e1,e2,e3))
       (TheoryTerm_simsubst  (ss:ss_state) th)
-      (Ctx_simsubst  (ss:ss_state) c)
-      (PropTerm_simsubst  (ss:ss_state) f)
+      (   CtxTerm_simsubst  (ss:ss_state) c)
+      (  PropTerm_simsubst  (ss:ss_state) f)
     )
 and
+(*
+One better not to mix objects and terms together.
+If it is not possible to store objects, then terms are stored.
+It is not possible to store Prop.
+Moreover the type is called 'SetTerm' (maybe better to call it 'SetTerms'?),
+so it is more natural to store terms in it.
+Also not all sets are storable, so it is not possible to fully implement SML-type 'Set'.
+'storable' = 'fully implementable'
+*)
     SetTerm_simsubst  (ss:ss_state) (sva:SetTerm) : SetTerm option =
   case sva of
     (*VVariable v => SOME (VVariable v) (* TODO! *)
   |*)
-    SEPropTerm     f => Option.map SEPropTerm (PropTerm_simsubst  (ss:ss_state) f)
-  | SECtxTerm      c => Option.map SECtxTerm (Ctx_simsubst  (ss:ss_state) c)
+      SEPropTerm   f => Option.map   SEPropTerm (  PropTerm_simsubst  (ss:ss_state) f )
+  |    SECtxTerm   c => Option.map    SECtxTerm (   CtxTerm_simsubst  (ss:ss_state) c )
   | SETheoryTerm  th => Option.map SETheoryTerm (TheoryTerm_simsubst  (ss:ss_state) th)
-  | SEPrfTerm      p => (raise (ERROR "(todo Prf_meta)"))
-  | SERestrTerm    r => Option.map SERestrTerm (Restr_simsubst  (ss:ss_state) r)
-  | SEStmtTerm     s => Option.map SEStmtTerm (Stmt_simsubst  (ss:ss_state) s)
+  |    SEPrfTerm   p => (raise (ERROR "(todo Prf_meta)"))
+  |  SERestrTerm   r => Option.map  SERestrTerm (     Restr_simsubst  (ss:ss_state) r )
+  |   SEStmtTerm   s => Option.map   SEStmtTerm (      Stmt_simsubst  (ss:ss_state) s )
   | SEDec    (t,sty) =>
     Option.map SEDec (
     Option_map2 (fn e1 => fn e2 => (e1,e2)) 
@@ -3870,7 +3883,7 @@ and
   PropTerm_subst (va:Value) (lvl:nat) (xm:Variable) (A:PropTerm) : PropTerm option =
     PropTerm_simsubst (ss_cons [] [CSubst (xm,va)] Nat.zero) A  (* double check it , maybe  (aqtcnt:nat) *)
 and
-  CtxTerm_simsubst  (ss:ss_state) (Gamma:Ctx) : CtxTerm option = (
+  Ctx_simsubst  (ss:ss_state) (Gamma:Ctx) : Ctx option = (
     case Gamma of
       XCtx l =>
         (Option.map XCtx 
@@ -3886,6 +3899,9 @@ and
     (* (ClassVariable_simsubst  (ss:ss_state) v) *)
     (Value_simsubst  (ss:ss_state) uval)
     )
+and
+  CtxTerm_simsubst  (ss:ss_state) (tGamma:Ctx) : CtxTerm option =
+    Term_simsubst 'Ctx' Ctx_simsubst ss tGamma
 ;
 
 (**** AXIOMS & BASIC DEFINITIONS ****)
