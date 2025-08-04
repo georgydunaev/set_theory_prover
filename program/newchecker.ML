@@ -1735,9 +1735,11 @@ in
   | _  => raise(excErr "not yet implemented (unknown)")
 end
 ;
-
-
-
+(*
+fun app (P:PropTerm Bound) (t:ClassTerm) = 
+  case P of
+    Bind v f =>  PropTerm_subst (v,t) f
+*)
 
 
 
@@ -3635,6 +3637,16 @@ val OPropTerm = OSmallType SYPropTerm;
 val PropTerm_spec : PropTerm CongSpec =
   CongSpec_cons OPropTerm PropTerm_isFree (Value2VPropTerm pp_init) (FVar);
 
+
+(**
+
+Construction
+
+val CtxTerm_spec : CtxTerm CongSpec =
+  CongSpec_cons OCtx CtxTerm_isFree (Value2VCtx pp_init) (CVar);
+
+**)
+
 (*
 val ClassVariable_simsubst =
   Variable_simsubst OClass ClassTerm_isFree (Value2VClass pp_init) (CVar);
@@ -3813,8 +3825,8 @@ and
     (
       Option_map3 (fn e1 => fn e2 => fn e3 => (e1,e2,e3))
       (TheoryTerm_simsubst  (ss:ss_state) th)
-      (   CtxTerm_simsubst  (ss:ss_state) c)
-      ( PropTerm_simsubst  (ss:ss_state) f)
+      (   CtxTerm_simsubst  (ss:ss_state) c )
+      (  PropTerm_simsubst  (ss:ss_state) f )
     )
 and
 (*
@@ -3830,12 +3842,12 @@ Also not all sets are storable, so it is not possible to fully implement SML-typ
   case sva of
     (*VVariable v => SOME (VVariable v) (* TODO! *)
   |*)
-      SEPropTerm   f => Option.map   SEPropTerm ( PropTerm_simsubst  (ss:ss_state) f )
+      SEPropTerm   f => Option.map   SEPropTerm (  PropTerm_simsubst  (ss:ss_state) f )
   |    SECtxTerm   c => Option.map    SECtxTerm (   CtxTerm_simsubst  (ss:ss_state) c )
   | SETheoryTerm  th => Option.map SETheoryTerm (TheoryTerm_simsubst  (ss:ss_state) th)
   |    SEPrfTerm   p => (raise (ERROR "(todo Prf_meta)"))
-  |  SERestrTerm   r => Option.map  SERestrTerm (     Restr_simsubst  (ss:ss_state) r )
-  |   SEStmtTerm   s => Option.map   SEStmtTerm (      Stmt_simsubst  (ss:ss_state) s )
+  |  SERestrTerm   r => Option.map  SERestrTerm ( RestrTerm_simsubst  (ss:ss_state) r )
+  |   SEStmtTerm   s => Option.map   SEStmtTerm (  StmtTerm_simsubst  (ss:ss_state) s )
   | SEDec    (t,sty) =>
     Option.map SEDec (
     Option_map2 (fn e1 => fn e2 => (e1,e2)) 
@@ -4006,8 +4018,18 @@ and
     (Value_simsubst  (ss:ss_state) uval)
     )
 and
+
   CtxTerm_simsubst  (ss:ss_state) (tGamma:CtxTerm) : CtxTerm option =
+    (print_endl "WIP:CtxTerm_simsubst"; SOME tGamma)  (* TODO FIX *)
+(*
     Term_simsubst 'Ctx' Ctx_simsubst ss tGamma
+*)
+and
+  RestrTerm_simsubst  (ss:ss_state) (tR:RestrTerm) : RestrTerm option =
+    (print_endl "WIP:RestrTerm_simsubst"; SOME tR)
+and
+  StmtTerm_simsubst  (ss:ss_state) (tS:StmtTerm) : StmtTerm option =
+    (print_endl "WIP:StmtTerm_simsubst"; SOME tS)
 ;
 
 (**** AXIOMS & BASIC DEFINITIONS ****)
@@ -4115,7 +4137,8 @@ L|-A
 fun cheat_stmt wau l f = STMT wau l f;
 
 (** Rule: Weakening **)
-fun Weakening_stmt (A:PropTerm) ((AStmt (th, (XCtx C1), B)):Stmt) : Stmt = (AStmt (th, (XCtx (A::C1)), B));
+fun Weakening_stmt (A:PropTerm) ((AStmt (th, (XCtx C1), B)):Stmt) : Stmt =
+(AStmt (th, (XCtx (A::C1)), B));
 
 (** Rule: Weak **)
 fun Weak_stmt ((XCtx l):Ctx) ((AStmt (th, (XCtx C1), B)):Stmt) : Stmt = (AStmt (th, (XCtx (l @ C1)), B));
