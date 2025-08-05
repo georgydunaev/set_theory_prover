@@ -4343,7 +4343,7 @@ val  = app o app (_stmt,_prf);
 **)
 fun And1L_stmt (B:PropTerm)(s:Stmt): Stmt =
   (case s of
-    AStmt (Fau, tGamma, Kon) =>
+    AStmt (wau, tGamma, Kon) =>
   (case tGamma of
     EQuote gamma =>
   (case gamma of
@@ -4352,11 +4352,11 @@ fun And1L_stmt (B:PropTerm)(s:Stmt): Stmt =
     [] =>
       ERROR "And1L: There are no assumptions in the Ctx."
     | A :: l =>
-      STMT (XCtx ((And A B)::l)) Kon
+      (STMT wau (EQuote (XCtx ((And A B)::l))) Kon)
   )
   )
+  | _ => ERROR "WIP: And1L_stmt"
   )
-    _ => ERROR "WIP: And1L_stmt"
   )
 ;
 
@@ -4367,12 +4367,16 @@ fun And1L_stmt (B:PropTerm)(s:Stmt): Stmt =
 **)
 fun And2L_stmt (A:PropTerm)(s:Stmt): Stmt =
   (case s of
-    (AStmt (wau, (XCtx Ant), C)) =>
+    (AStmt (wau, tGamma, C)) =>
+  (case tGamma of
+    EQuote gamma =>
+  (case gamma of
+    XCtx Ant =>
   (case Ant of
     [] => ERROR "And2L: There are no assumptions in the Ctx."
   | B :: l =>
-    STMT wau (XCtx ((And A B)::l)) C
-  ))
+    STMT wau (EQuote (XCtx ((And A B)::l))) C
+  ))))
 ;
 
 
@@ -4386,11 +4390,11 @@ fun And2L_stmt (A:PropTerm)(s:Stmt): Stmt =
 (*** UNFINISHED!!! ***)
 fun AndR_stmt (s1:Stmt)(s2:Stmt): Stmt =
   (case s1 of
-    (AStmt (Fau, (XCtx l), A)) =>
+    (AStmt (Fau, EQuote (XCtx l), A)) =>
   (case s2 of
-    (AStmt (Fau, (XCtx l'), B)) =>
+    (AStmt (Fau, EQuote (XCtx l'), B)) =>
   (
-    if (l=l') then (STMT (XCtx l) (And A B)) else (ERROR "AndR: different contexts!")
+    if (l=l') then (STMT Fau (EQuote (XCtx l)) (And A B)) else (ERROR "AndR: different contexts!")
   )
   )
   )
@@ -4406,8 +4410,8 @@ fun AndR_stmt (s1:Stmt)(s2:Stmt): Stmt =
 **)
 fun NegL_stmt (f:PropTerm)(s:Stmt): Stmt = (
   case s of
-    (AStmt (Fau, (XCtx l), A)) =>
-      STMT (XCtx ((Neg A)::l)) f
+    (AStmt (Fau, (EQuote (XCtx l)), A)) =>
+      STMT Fau (EQuote (XCtx ((Neg A)::l))) f
 );
 
 
@@ -4419,13 +4423,13 @@ fun NegL_stmt (f:PropTerm)(s:Stmt): Stmt = (
 **)
 fun NegR_stmt (s:Stmt): Stmt =
   (case s of
-    (AStmt (Fau, (XCtx Ant), Kon)) =>
+    (AStmt (wau, (EQuote (XCtx Ant)), Kon)) =>
   (case Kon of
     FBot =>
     (case Ant of
       [] => ERROR "NegR: empty context!"
     | A::l =>
-      STMT (XCtx l) (Neg A)
+      STMT wau (EQuote (XCtx l)) (Neg A)
     )
   | _ => ERROR "NegR: not a contradiction!"
   )
@@ -4441,7 +4445,7 @@ fun NegR_stmt (s:Stmt): Stmt =
 **)
 fun ForaL_stmt (A:PropTerm)(va:Value)(x:Variable)(d:Stmt) : Stmt =
   case d of
-    (AStmt (Fau, (XCtx Atxl),B)) =>
+    (AStmt (wau, (EQuote (XCtx Atxl)), B)) =>
   (case Atxl of
     [] => ERROR "ForaL: empty context!"
   | Atx::l =>
@@ -4451,7 +4455,7 @@ fun ForaL_stmt (A:PropTerm)(va:Value)(x:Variable)(d:Stmt) : Stmt =
   if not(PropTerm_eq Atx Atx') then
     ERROR "ForaL: Such substitution does not give the first formula in the context."
   else
-    (STMT (XCtx ((Fora (x,typeof va) A)::l)) B (*ForaL_prf A t x p*))
+    (STMT wau (EQuote (XCtx ((Fora (x,typeof va) A)::l))) B (*ForaL_prf A t x p*))
   )
   )
 ;
@@ -4479,14 +4483,14 @@ fun app (fs,fp) ((s,p):Thm) = ((fs s),(fp p));
 
 fun ExisR_stmt (A:PropTerm)(va:Value)(x:Variable)(d:Stmt) : Stmt =
   case d of
-    (AStmt (Fau, (XCtx l), Atx)) =>
+    (AStmt (wau, (EQuote (XCtx l)), Atx)) =>
   (case PropTerm_subst va Nat.zero x A of
     NONE => ERROR ("ExisR: " ^ eClassSubst)
   | SOME Atx' =>
   if not(PropTerm_eq Atx Atx') then
     ERROR "ExisR: Such substitution does not give the derived formula."
   else
-    STMT (XCtx l) (Exis (x,typeof va) A)
+    STMT wau (EQuote (XCtx l)) (Exis (x,typeof va) A)
   )
 ;
 
@@ -4499,7 +4503,7 @@ fun ExisR_stmt (A:PropTerm)(va:Value)(x:Variable)(d:Stmt) : Stmt =
 **)
 fun ForaR_stmt (A:PropTerm)(y:Variable)(x:Variable)(ty:CongType)(d:Stmt) : Stmt =
   case d of
-    (AStmt (Fau, (XCtx l), Ayx)) =>
+    (AStmt (wau, (EQuote (XCtx l)), Ayx)) =>
   let
     val rhs = (Fora (x,ty) A)    
     val isFree_state = (isFree_cons [] (y,ty) Nat.zero)
@@ -4514,7 +4518,7 @@ fun ForaR_stmt (A:PropTerm)(y:Variable)(x:Variable)(ty:CongType)(d:Stmt) : Stmt 
       NONE => ERROR ("ForaR: " ^ eClassSubst) (*eVarSubst*)
     | SOME Ayx' => (
       if (PropTerm_eq Ayx Ayx') then
-        STMT (XCtx l) rhs
+        STMT wau (EQuote (XCtx l)) rhs
       else
         ERROR "ForaR: Such substitution does not give the derived formula."
       )
@@ -4537,7 +4541,7 @@ case ty of
 
 fun ExisL_stmt (A:PropTerm)(y:Variable)(x:Variable)(ty:CongType)(d:Stmt) : Stmt =
     case d of
-      (AStmt (Fau, (XCtx Ayxl),B)) =>
+      (AStmt (wau, (EQuote (XCtx Ayxl)), B)) =>
     (case Ayxl of
        []     => ERROR ("ExisL: not enough formulas in the context.")
      | Ayx::l =>
@@ -4552,7 +4556,7 @@ fun ExisL_stmt (A:PropTerm)(y:Variable)(x:Variable)(ty:CongType)(d:Stmt) : Stmt 
           then
             ERROR ("ExisL: " ^ "a free variable chosen.")
           else
-            STMT (XCtx ((Exis (x,ty) A)::l)) B
+            STMT wau (EQuote (XCtx ((Exis (x,ty) A)::l))) B
     )
     )
     )
@@ -4569,7 +4573,7 @@ fun SubDef_stmt (A':Variable)(B':Variable)(x':Variable): Stmt = (
         val A = (CVar A')
         val B = (CVar B')
       in
-        STMT (XCtx []) (Fora (A',OClass) (Fora (B',OClass) (Iff (Sub A B) (Fora (x',OClass) (Impl (In x A) (In x B))))))
+        STMT Fau (EQuote (XCtx [])) (Fora (A',OClass) (Fora (B',OClass) (Iff (Sub A B) (Fora (x',OClass) (Impl (In x A) (In x B))))))
       end
 );
 
@@ -4584,7 +4588,7 @@ fun SetDef_stmt (B':Variable)(x':Variable): Stmt = (
         val x = (CVar x')
         val B = (CVar B')
       in
-        STMT (XCtx []) (Fora (B',OClass) (Iff (Set B) (Exis (x',OClass) (In B x))))
+        STMT Fau (EQuote (XCtx [])) (Fora (B',OClass) (Iff (Set B) (Exis (x',OClass) (In B x))))
       end
 );
 
@@ -4696,7 +4700,7 @@ val Top = FTop;
 val Top = FRef (AU "Top" sTop) (ref (Bot-->Bot))
 *)
 (** Rule: A0 **)
-fun A0_stmt (x:Variable) : Stmt = STMT (XCtx []) (Exis (x,OClass) Top);
+fun A0_stmt (x:Variable) : Stmt = STMT Fau (EQuote (XCtx [])) (Exis (x,OClass) Top);
 
 (****  used to work
 fun A1 (Gamma:Ctx)(A:PropTerm)(B:PropTerm) : Thm =
@@ -4778,7 +4782,7 @@ fun decode_fm (t:ClassTerm) : PropTerm =
 (** Co-Necessitation holds in F **)
 fun Credo_stmt (GFPrA:Stmt) : Stmt =
   case GFPrA of
-    (AStmt (th, (XCtx l), FPrA)) =>
+    (AStmt (th, (EQuote (XCtx l)), FPrA)) =>
       (
       if (th = Fau) then
         (
@@ -4797,7 +4801,7 @@ fun Credo_stmt (GFPrA:Stmt) : Stmt =
 
 (** Necessitation **)
 fun Omnis_stmt (TGA:Stmt) : Stmt =
-      (AStmt (Fau, (XCtx []), FTruth TGA))
+      (AStmt (Fau, (EQuote (XCtx [])), FTruth TGA))
 ;
 (*
   case GA of
@@ -4807,9 +4811,9 @@ fun Omnis_stmt (TGA:Stmt) : Stmt =
 *)
 fun MP_stmt (A:Stmt)(AtoB:Stmt) : Stmt =
   case A of
-    (AStmt (th, (XCtx l1), FA1)) =>
+    (AStmt (th, (EQuote (XCtx l1)), FA1)) =>
   case AtoB of
-    (AStmt (th1, (XCtx l2), FAtoB)) =>
+    (AStmt (th1, (EQuote (XCtx l2)), FAtoB)) =>
   if th = th1 then 
   case FAtoB of
     FImpl (FA2,B) =>
@@ -4818,7 +4822,7 @@ fun MP_stmt (A:Stmt)(AtoB:Stmt) : Stmt =
     in
       if are_equal then
         if (PropTerm_eq FA1 FA2) then
-          STMT (XCtx l) B (*(MP_prf (proof A) (proof AtoB))*)
+          STMT th (EQuote (XCtx l)) B (*(MP_prf (proof A) (proof AtoB))*)
         else (
           print_endl "qqqqq";
          PropTerm_show FA1;(*(!PropTerm_pp FA1)*)
@@ -4841,7 +4845,7 @@ fun MP_stmt (A:Stmt)(AtoB:Stmt) : Stmt =
 **)
 
 fun IffDef_stmt (A:PropTerm)(B:PropTerm) : Stmt = (
-  STMT (XCtx []) ((((A-->B)/\(B-->A))-->(A<->B))/\((A<->B)-->((A-->B)/\(B-->A))))
+  STMT Fau (EQuote (XCtx [])) ((((A-->B)/\(B-->A))-->(A<->B))/\((A<->B)-->((A-->B)/\(B-->A))))
 );
 
 
@@ -4880,7 +4884,7 @@ fun EqDef_stmt (A':Variable) (B': Variable) : Stmt = (
     val A = CVar A'
     val B = CVar B'
   in
-    STMT (XCtx []) (Fora (A',OClass) (Fora (B',OClass) (Eq A B <-> ((Sub A B)/\(Sub B A)) )))
+    STMT Fau (EQuote (XCtx [])) (Fora (A',OClass) (Fora (B',OClass) (Eq A B <-> ((Sub A B)/\(Sub B A)) )))
   end
 );
 
@@ -4966,7 +4970,7 @@ fun ComprAx_stmt (bphi:PropTerm Bound) : Stmt =
     val W = CVar W';
     val f = (Iff (In W (CKappa bphi)) (And (Set W) phi))
   in
-    STMT (XCtx []) f
+    STMT Fau (EQuote (XCtx [])) f
   end
 ;
 
@@ -4987,12 +4991,12 @@ fun ComprAx_stmt (bphi:PropTerm Bound) : Stmt =
 
 (** Rule: EpsIndAx **)
 fun EpsIndAx_stmt (K:ClassTerm) : Stmt =
-  STMT (XCtx []) (Impl (Sub (Power K) K) (Sub Sets K))
+  STMT Fau (EQuote (XCtx [])) (Impl (Sub (Power K) K) (Sub Sets K))
 ;
 
 (** Rule: PowSetAx **)
 fun PowSetAx_stmt (A:ClassTerm) : Stmt =
-  STMT (XCtx []) (Impl (Set A) (Set (Power A)))
+  STMT Fau (EQuote (XCtx [])) (Impl (Set A) (Set (Power A)))
 ;
 
 (** Rule: PowDef **)
@@ -5009,7 +5013,7 @@ sic! it may be enough, but is not computabely or even , since
   if (ClassTerm_isFree (isFree_cons [] (v,OClass) Nat.zero) K) then
     ERROR "PowDef: variable should be fresh"
   else 
-    STMT (XCtx []) (Eq (Power K) (Class v (Sub (CVar v) K)))
+    STMT Fau (EQuote (XCtx [])) (Eq (Power K) (Class v (Sub (CVar v) K)))
 ;
 
 
