@@ -2757,7 +2757,7 @@ and
   | VClass t => VClass (ClassTerm_compaq t)
   | VCtx c  => VCtx (Ctx_compaq c)
   | VTheoryTerm th => VTheoryTerm (TheoryTerm_compaq th)
-  | VPrf   p => (raise (ERROR "(todo Prf_compaq)"))
+  | VPrf   p => (ERROR "(todo Prf_compaq)")
   | VRestr r => VRestr (Restr_compaq r)
   | VStmt  s => VStmt (Stmt_compaq s)
 (* ------- *)
@@ -2935,7 +2935,7 @@ and
     SEPropTerm     f => SEPropTerm   (   PropTerm_meta f )
   | SECtxTerm      c => SECtxTerm    (     CtxTerm_meta c )
   | SETheoryTerm  th => SETheoryTerm (  TheoryTerm_meta th)
-  | SEPrfTerm      p => (raise (ERROR "(todo Prf_meta)"))
+  | SEPrfTerm      p => (ERROR "(todo Prf_meta)")
   | SERestrTerm    r => SERestrTerm  (   RestrTerm_meta r )
   | SEStmtTerm     s => SEStmtTerm   (    StmtTerm_meta s )
   | SEDec     (t,ty) => SEDec ((ClassTerm_meta t),(SetType_meta ty)) (*sic! double-check the type *)
@@ -3145,7 +3145,7 @@ in
     SEPropTerm    f => ( PropTerm_isFree (st:isFree_state) f )
   | SECtxTerm     c => (   CtxTerm_isFree (st:isFree_state) c )
   | SETheoryTerm th => (TheoryTerm_isFree (st:isFree_state) th)
-  | SEPrfTerm     p => (raise (ERROR "(todo Prf_isFree)"))
+  | SEPrfTerm     p => (ERROR "(todo Prf_isFree)")
   | SERestrTerm   r => (RestrTerm_isFree (st:isFree_state)  r )
   | SEStmtTerm    s => ( StmtTerm_isFree  (st:isFree_state) s )
   | SEDec    (t,ty) => (ClassTerm_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):nat)) t)
@@ -3845,7 +3845,7 @@ Also not all sets are storable, so it is not possible to fully implement SML-typ
       SEPropTerm   f => Option.map   SEPropTerm (  PropTerm_simsubst  (ss:ss_state) f )
   |    SECtxTerm   c => Option.map    SECtxTerm (   CtxTerm_simsubst  (ss:ss_state) c )
   | SETheoryTerm  th => Option.map SETheoryTerm (TheoryTerm_simsubst  (ss:ss_state) th)
-  |    SEPrfTerm   p => (raise (ERROR "(todo Prf_meta)"))
+  |    SEPrfTerm   p => (ERROR "(todo Prf_meta)")
   |  SERestrTerm   r => Option.map  SERestrTerm ( RestrTerm_simsubst  (ss:ss_state) r )
   |   SEStmtTerm   s => Option.map   SEStmtTerm (  StmtTerm_simsubst  (ss:ss_state) s )
   | SEDec    (t,sty) =>
@@ -4237,10 +4237,15 @@ fun ImplL_stmt ((AStmt (Fau, tGamma1, A)):Stmt) ((AStmt (Fau, tGamma2, C)):Stmt)
 --------------- ImprR/Ded
 (l |- (A -> B))
 **)
-fun ImplR_stmt ((AStmt (Fau, (XCtx Al), B)):Stmt):Stmt =
+fun ImplR_stmt ((AStmt (Fau, tGamma, B)):Stmt):Stmt =
+  case tGamma of
+    EQuote gamma => (
+      case gamma of
+        XCtx Al=>
   case Al of
     [] => ERROR "ImplR: There are no assumptions in the Ctx."
-  | A :: l => (AStmt (Fau, (XCtx l), (Impl A B)))
+  | A :: l => (AStmt (Fau, EQuote (XCtx l), (Impl A B)))
+)
 ;
 
 (** Rule: Or Right:**)
@@ -4252,7 +4257,7 @@ fun ImplR_stmt ((AStmt (Fau, (XCtx Al), B)):Stmt):Stmt =
 
 fun Or1R_stmt (f2:PropTerm)(m:Stmt): Stmt =
   case m of
-    (AStmt (wau,g,f1)) => (AStmt (wau,g,(Or f1 f2)))
+    (AStmt (wau,tg,f1)) => (AStmt (wau,tg,(Or f1 f2)))
 
 
 (**
@@ -4271,22 +4276,36 @@ fun Or2R_stmt (f1:PropTerm)(m:Stmt): Stmt =
 ------------------------------- OrL
 ((A \/ B), l |- C)
 **)
-fun assert_same_theories
+
+fun assert_same_theories funame wau1 wau2 =
+  (if not((TheoryTerm_eq wau1 wau2)) then
+    ERROR (funame^": Different theories!")
+  else
+    ()
+  )
+
 
 fun OrL_stmt (s1:Stmt)(s2:Stmt): Stmt =
   let
-    val default_output = OrL_? s1 s2
+    (*val default_output = OrL_? s1 s2*)
   in
   (case s1 of
-    (AStmt (wau1, g1, f1)) =>
+    (AStmt (wau1, tg1, f1)) =>
   (case s2 of
-    (AStmt (wau2, g2, f2)) =>
+    (AStmt (wau2, tg2, f2)) =>
+  (
+  assert_same_theories "OrL" wau1 wau2; 
+  let val wau = wau1 in
+(*
   (if not((TheoryTerm_eq wau1 wau2)) then
     ERROR "OrL: Different theories!"
   else
-  (case G1 of
+*)
+  (case (tg1,tg2) of
+    (EQuote g1, EQuote g2) =>
+  (case g1 of
     (XCtx Ant1) =>
-  (case G2 of
+  (case g2 of
     (XCtx Ant2) =>
   (case Ant1 of
     [] => ERROR "OrL: There are no assumptions in the Ctx."
@@ -4300,10 +4319,14 @@ fun OrL_stmt (s1:Stmt)(s2:Stmt): Stmt =
   (if not(Ctx_eq (XCtx l1) (XCtx l2)) then
     ERROR "OrL: Different te contexts!"
   else let val l = l1 in
-    STMT (XCtx ((Or vfA vfB)::l)) f
+    STMT wau (EQuote (XCtx ((Or vfA vfB)::l))) f
   end)
   end)
-  )))))))
+  ))))
+  | (_,_) => raise (excErr "WIP: OrL_stmt")
+  )
+  end
+  )))
   end
 ;
 
@@ -4320,13 +4343,20 @@ val  = app o app (_stmt,_prf);
 **)
 fun And1L_stmt (B:PropTerm)(s:Stmt): Stmt =
   (case s of
-    (AStmt (Fau, (XCtx Ant), Kon)) =>
-    (case Ant of
-      [] =>
-        ERROR "And1L: There are no assumptions in the Ctx."
-      | A :: l =>
-        STMT (XCtx ((And A B)::l)) Kon
-    )
+    AStmt (Fau, tGamma, Kon) =>
+  (case tGamma of
+    EQuote gamma =>
+  (case gamma of
+    XCtx Ant =>
+  (case Ant of
+    [] =>
+      ERROR "And1L: There are no assumptions in the Ctx."
+    | A :: l =>
+      STMT (XCtx ((And A B)::l)) Kon
+  )
+  )
+  )
+    _ => ERROR "WIP: And1L_stmt"
   )
 ;
 
