@@ -4095,24 +4095,6 @@ fun main() = (
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 (******************************************DERIVATION NOT OBSOLETE *)
 (*** Direct rules: ***)
 
@@ -4133,18 +4115,57 @@ L|-A
 
 (** End of experiments. **)
 
+(*
+
+datatype 'a TermTerm =
+    EEVar       of Variable
+  | EEQuote     of 'a Term
+(*
+| EEAntiquote of 'a TermTermTerm
+*)
+and 'a Term =
+    EVar       of Variable    (* variables for terms, like x t phi *)
+  | EQuote     of 'a           (* "quote" *) (* constants*)
+  | EAntiquote of 'a TermTerm  (* "antiquote"/"cite" *)
+
+
+*)
+
+
 (** Rule: cheat **)
 fun cheat_stmt wau l f = STMT wau l f;
 
 (** Rule: Weakening **)
-fun Weakening_stmt (A:PropTerm) ((AStmt (th, (XCtx C1), B)):Stmt) : Stmt =
-(AStmt (th, (XCtx (A::C1)), B));
+fun Weakening_stmt (A:PropTerm) ((AStmt (th, tGamma, B)):Stmt) : Stmt =
+  case tGamma of
+    EQuote gamma => (
+      case gamma of
+        (XCtx C1) => AStmt (th, EQuote (XCtx (A::C1)), B)
+    )
+  | _ => raise (excErr "WIP: Weakening_stmt")
+;
 
 (** Rule: Weak **)
-fun Weak_stmt ((XCtx l):Ctx) ((AStmt (th, (XCtx C1), B)):Stmt) : Stmt = (AStmt (th, (XCtx (l @ C1)), B));
+fun Weak_stmt ((XCtx l):Ctx) ((AStmt (th, tGamma, B)):Stmt) : Stmt =
+  case tGamma of
+    EQuote gamma => (
+      case gamma of
+        XCtx C1 =>
+  (AStmt (th, EQuote (XCtx (l @ C1)), B))
+    )
+  | _ => raise (excErr "WIP: Weak_stmt")
+;
 
 (** Rule: InCtx **)
-fun InCtx_stmt ((XCtx l):Ctx) ((AStmt (th, (XCtx C1), B)):Stmt) : Stmt = (AStmt (th, (XCtx (C1 @ l)), B));
+fun InCtx_stmt ((XCtx l):Ctx) ((AStmt (th, tGamma, B)):Stmt) : Stmt =
+  case tGamma of
+    EQuote gamma => (
+      case gamma of
+        XCtx C1 =>
+  (AStmt (th, EQuote (XCtx (C1 @ l)), B))
+    )
+  | _ => raise (excErr "WIP: InCtx_stmt")
+;
 
 (** Rule: Identity **)
 (**
@@ -4152,7 +4173,8 @@ fun InCtx_stmt ((XCtx l):Ctx) ((AStmt (th, (XCtx C1), B)):Stmt) : Stmt = (AStmt 
 A|-A
 **)
 
-fun Ident_stmt (th:TheoryTerm) (A:PropTerm):Stmt = (AStmt (th, (XCtx [A]), A));
+fun Ident_stmt (th:TheoryTerm) (A:PropTerm) : Stmt =
+  (AStmt (th, EQuote (XCtx [A]), A));
 
 (* The following rule is too general, but should I tolerate it? *)
 (** Rule: Cut  **)
@@ -4165,16 +4187,23 @@ fun Ident_stmt (th:TheoryTerm) (A:PropTerm):Stmt = (AStmt (th, (XCtx [A]), A));
       (C1,C2|-B)
 **)
 
-fun Cut_stmt ((AStmt (Fau, (XCtx C1), A)):Stmt) ((AStmt (Fau, (XCtx l2), B)):Stmt) : Stmt =
+fun Cut_stmt ((AStmt (Fau, tGamma1, A)):Stmt) ((AStmt (Fau, tGamma2, B)):Stmt) : Stmt =
+  case (tGamma1, tGamma2) of
+    (EQuote gamma1, EQuote gamma2) => (
+      case (gamma1, gamma2) of
+        (XCtx C1, XCtx l2) =>
   (case l2 of
     [] => ERROR "There are no assumptions in the CtxTerm of T2."
   | A' :: C2 =>
   (if not(PropTerm_eq A A') then
     ERROR "Formulas A and A' are different."
   else
-    (AStmt (Fau, (XCtx (C1 @ C2)), B))
+    (AStmt (Fau, EQuote (XCtx (C1 @ C2)), B))
   ))
+  )
+  | (_,_) => raise (excErr "WIP: Cut_stmt")
 ;
+
 
 (** Rule: Implication Left **) (* kinda transitivity of implication *)
 (**
@@ -4182,17 +4211,25 @@ fun Cut_stmt ((AStmt (Fau, (XCtx C1), A)):Stmt) ((AStmt (Fau, (XCtx l2), B)):Stm
 ------------------------- ImplL
 ((A -> B), l |- C)
 **)
-fun ImplL_stmt ((AStmt (Fau, (XCtx Ant1), A)):Stmt) ((AStmt (Fau, (XCtx Ant2), C)):Stmt) : Stmt =
+fun ImplL_stmt ((AStmt (Fau, tGamma1, A)):Stmt) ((AStmt (Fau, tGamma2, C)):Stmt) : Stmt =
+  case (tGamma1, tGamma2) of
+    (EQuote gamma1, EQuote gamma2) => (
+      case (gamma1, gamma2) of
+        (XCtx Ant1, XCtx Ant2) =>
   (case Ant2 of
     [] => ERROR "ImplL: There are no assumptions in the CtxTerm of T2."
   | B :: l =>
     if (Ctx_eq (XCtx Ant1) (XCtx l)) then (
-      Stmt_show (AStmt (Fau, (XCtx Ant1), A));
-      Stmt_show (AStmt (Fau, (XCtx Ant2), C));
+      Stmt_show (AStmt (Fau, EQuote (XCtx Ant1), A));
+      Stmt_show (AStmt (Fau, EQuote (XCtx Ant2), C));
       ERROR "ImplL: contexts do not coincide."
     ) else
-      (AStmt (Fau, (XCtx ((Impl A B)::l)), C))
-  );
+      (AStmt (Fau, EQuote (XCtx ((Impl A B)::l)), C))
+  )
+  | (_,_) => raise (excErr "WIP: ImplL_stmt")
+  )
+;
+
 
 (** Rule: Implication Right:**)
 (**
