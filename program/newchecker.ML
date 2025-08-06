@@ -549,7 +549,7 @@ and PropTermListTerm =
 
 and (** Type of contexts: **)
   Ctx =
-    XCtx of (PropTerm list)
+    XCtx of ((PropTerm Term) list)
 (* Type Ctx already consists of terms, so no need to make it a term artificially:
   (Ctx Term) works as intended. *)
 
@@ -566,7 +566,7 @@ PropGround
 and
   (** Type of statements: **)
   Stmt =
-    AStmt  of TheoryTerm * (Ctx Term) * PropTerm
+    AStmt  of TheoryTerm * (Ctx Term) * (PropTerm Term)
   (* Type Stmt already consists of terms, so no need to make it a term artificially:
   (Stmt Term) works as intended. *)
 (*
@@ -663,15 +663,17 @@ It may be possible to track this. (But also, why it is important for my tasks?..
 
   (*** CONSTANTS: ***)
   (**** Theory-related constants of types: ****)
-  (* non-storable: *)
-    SYProp
-  | SYTheory
   (* storable: *)
-  | SYCtx (* not only a list of formulas, but also variables for it! *)
+    SYCtx (* not only a list of formulas, but also variables for it! *)
   | SYPrf
   | SYRestr
   | SYStmt
   (* etc... *)
+  (* non-storable: *)
+  | SYTheory (*?*)
+  (*
+  | SYProp
+  *)
   (* This is a type of variables, it will be obsolete(for the best) after implementation of De Bruijn indices.
   | SYVari of (*Small?*)CongType (* automatically labeled variables for each type. No implicit subtyping! *) (* [it will soon be obsolete!] *)
   *)
@@ -1002,10 +1004,12 @@ L**)
   (* Pow K = CKappa v (Sub v K) *) (* if v is not free in K *)
   |    PPowDef_prf of Variable(*(v:ClassTerm)*) * ClassTerm(*K*)
 ;
-type   CtxTerm =   Ctx Term
-type   PrfTerm =   Prf Term
-type  StmtTerm =  Stmt Term
-type RestrTerm = Restr Term
+type       CtxTerm =       Ctx Term
+type       PrfTerm =       Prf Term
+type      StmtTerm =      Stmt Term
+type     RestrTerm =     Restr Term
+type  PropTermTerm =  PropTerm Term
+(* etc *)
 (*
 type Term =  Term
 *)
@@ -1041,7 +1045,11 @@ val OClass      = TLarge LClass;
 *)
 
 (*val TVariable = OSmallType SYTypedVariable;*)
+(*
 val TProp       = OSmallType SYProp      ;
+*)
+val TProp       = OProp; (*?*)
+
 val TCtx        = OSmallType SYCtx       ;
 val TTheory     = OSmallType SYTheory    ;
 val TPrf        = OSmallType SYPrf       ;
@@ -1641,7 +1649,7 @@ end;
 
 (** Carried versions of proof constructers **)
 
-fun     cheat_prf wau l A = PCheat_prf (AStmt (wau, l, A));
+fun     cheat_prf wau l tA = PCheat_prf (AStmt (wau, l, tA));
 (*val          A0_prf =    PA0_prf       ; *)
 fun Weakening_prf A p = PWeakening_prf (A,p);
 fun      Weak_prf l p =      PWeak_prf (l,p);
@@ -1742,6 +1750,14 @@ in
   | _  => raise(excErr "not yet implemented (unknown)")
 end
 ;
+(*
+fun semTerm (cy:CongType Term) (freshv:Variable list ref) : (PropTerm Bound) Term =
+  case cy of
+    EVar   v => EVar ("Emb v")
+  | EQuote q => EQuote (sem q freshv)
+  | _  => raise(excErr "semTerm: not yet implemented")
+;
+*)
 (*
 fun app (P:PropTerm Bound) (t:ClassTerm) = 
   case P of
@@ -2078,10 +2094,15 @@ fun VarOc_toString (ty:CongType) (st:pp_state) (w: Variable) =
   (
     Variable_toColoredString ((#field_cur st):Nat.t) w
     
-    (if (Nat.toInt lvl) - (#field_cnt st) < 0 then
+    (if false (*GOOD: (Nat.toInt lvl) - (#field_cnt st) < 0 *) then
       (ref BWhite)
-     else  
-      (if List_in (w,ty) (#field_bound st) then CongType_color_boundvar ty else CongType_color_freevar ty)
+     else
+      (
+       if List_in (w,ty) (#field_bound st) then
+         CongType_color_boundvar ty
+       else
+         CongType_color_freevar ty
+      )
     )
     (*(case oc of CFree => FREE_OBJ_VAR_COLOR | CBound => BOUND_OBJ_VAR_COLOR) *)
     (*^(case oc of CFree => "" | CBound => "$")*)
@@ -2519,8 +2540,6 @@ and display_bvar (st:pp_state) (v:Variable) (ty:CongType) : string = (
 )
 ^")"
 )
-and ClassTermTerm_upp st ctt = Term_upp OClass (ClassTerm_upp) st ctt
-and  PropTermTerm_upp st ptt = Term_upp OProp  ( PropTerm_upp) st ptt
 and     ClassTerm_upp (st:pp_state) (x:ClassTerm) : string =
   case x of
     CVar v => SetVarOc_toString (st:pp_state) v
@@ -2639,28 +2658,31 @@ and
 and
  PropTerm_upp (st:pp_state) (x:PropTerm) = PropTerm_upp_hlp (st:pp_state) (x:PropTerm) true(*false*)
 and
-  Ctx_upp (st:pp_state) (Gamma : Ctx) = 
-    case Gamma of
-      (XCtx l) =>
-        ("["^ (String.concatWith ";" (List.map (PropTerm_upp (st:pp_state)) l) )^"]")
+  Ctx_upp (st:pp_state) (tGamma : Ctx) = 
+    case tGamma of
+      (XCtx gamma) =>
+        ("["^ (String.concatWith ";" (List.map (PropTermTerm_upp (st:pp_state)) gamma) )^"]")
 (*    | XVar v =>  ... (rn to CtxTerm, but mabe it is possible to make better 'a Term type?) *)
 and
   Stmt_upp (st:pp_state) (A:Stmt) : string = (
     case A of
-      (AStmt (th, c, f)) => (*=> PropTermVarOc_toString (st:pp_state) v*)
+      (AStmt (th, tc, tf)) => (*=> PropTermVarOc_toString (st:pp_state) v*)
 (TheoryTerm_upp (st:pp_state) th) ^ (
-   (if (CtxTerm_isEmpty c) then sEnQuad else  (*""*)
+   (if (CtxTerm_isEmpty tc) then sEnQuad else  (*""*)
      let 
-      val s = (CtxTerm_upp (st:pp_state) c)
+      val s = (CtxTerm_upp (st:pp_state) tc)
      in
        ("," ^ s)
      end
    )
-    ) ^ sDerives ^ (PropTerm_upp (st:pp_state) f)
+    ) ^ sDerives ^ (PropTermTerm_upp (st:pp_state) tf)
  )
 and   CtxTerm_upp st t = Term_upp TCtx     Ctx_upp st t
 and  StmtTerm_upp st t = Term_upp TStmt   Stmt_upp st t
 and RestrTerm_upp st t = Term_upp TRestr Restr_upp st t
+(* second order: *)
+and ClassTermTerm_upp st ctt = Term_upp OClass (ClassTerm_upp) st ctt
+and  PropTermTerm_upp st ptt = Term_upp OProp  ( PropTerm_upp) st ptt
 ;
 (** old
 (*(String.concatWith ";" (ctx_map (PropTerm_upp []) C) )*)
@@ -2956,8 +2978,8 @@ let
   val ATT_meta = TermTerm_meta (Term_meta A_meta)
 in
   case S of
-    EVar v       => EVar (Variable_meta v)
-  | EQuote     a =>     EQuote (A_meta a) (** no optimisation here! it must be predictable **)
+    EVar v         => EVar       (Variable_meta v)
+  | EQuote     a   => EQuote     (A_meta a) (** no optimisation here! it must be predictable **)
   | EAntiquote att => EAntiquote (ATT_meta att) 
 end
   )
@@ -2972,9 +2994,9 @@ and
   case s of
     AStmt (th, c, f) => AStmt
     (
-      (TheoryTerm_meta th),
-      (   CtxTerm_meta c ),
-      ( PropTerm_meta f )
+      (  TheoryTerm_meta th),
+      (     CtxTerm_meta c ),
+      (PropTermTerm_meta f )
     )
 and
     SetTerms_meta (sva:SetTerms) : SetTerms =
@@ -3082,17 +3104,18 @@ and PropTerm_meta (A:PropTerm): PropTerm =
   | FAntiquote ptt => FAntiquote (Term_meta (*OClass*) (PropTerm_meta) (*st*) ptt)
 (*  | CAntiquote ctt => "CAntiquote("^(Term_upp OClass (ClassTerm_upp) st ctt)^")"*)
 and
- Ctx_meta (Gamma:Ctx) : Ctx =
-   case Gamma of
-     XCtx l =>
-       (XCtx (List.map (PropTerm_meta) l) )
+ Ctx_meta (gamma:Ctx) : Ctx =
+   case gamma of
+     XCtx lf =>
+       (XCtx (List.map (PropTermTerm_meta) lf) )
 and
   Restr_meta (r : Restr) : Restr = 
     case r of
       CSubst (v,uval) => CSubst (Variable_meta v, Value_meta uval) 
-and   CtxTerm_meta t = Term_meta   Ctx_meta t
-and  StmtTerm_meta t = Term_meta  Stmt_meta t
-and RestrTerm_meta t = Term_meta Restr_meta t
+and       CtxTerm_meta t = Term_meta       Ctx_meta t
+and      StmtTerm_meta t = Term_meta      Stmt_meta t
+and     RestrTerm_meta t = Term_meta     Restr_meta t
+and  PropTermTerm_meta t = Term_meta  PropTerm_meta t
 ;
 
 
@@ -3179,13 +3202,13 @@ fun Term_isFree (a_isFree : isFree_state -> ''a -> bool) (st:isFree_state) (at:'
 
 fun Stmt_isFree (st:isFree_state) (s:Stmt) : bool =
   case s of
-    AStmt (th, c, f) =>
+    AStmt (th, tc, tf) =>
     (
       (TheoryTerm_isFree (st:isFree_state) th)
         orelse
-      (CtxTerm_isFree (st:isFree_state) c)
+      (CtxTerm_isFree (st:isFree_state) tc)
         orelse
-      (PropTerm_isFree (st:isFree_state) f)
+      (PropTermTerm_isFree (st:isFree_state) tf)
     )
 and SetTerms_isFree (st:isFree_state) (sva:SetTerms) : bool =
 let
@@ -3402,7 +3425,7 @@ let
 in
    case Gamma of
      XCtx l =>
-       (disj_list (List.map (PropTerm_isFree (st:isFree_state)) l) )
+       (disj_list (List.map (PropTermTerm_isFree (st:isFree_state)) l) )
 end
 and
 
@@ -3422,10 +3445,10 @@ in
      CSubst (wlvl,va) => Value_isFree (isFree_cons bovar vty aqtcnt) va  (*DOUBLE CHECK IT! *)
    )
 end
-and   CtxTerm_isFree st t = Term_isFree   Ctx_isFree st t
-and  StmtTerm_isFree st t = Term_isFree  Stmt_isFree st t
-and RestrTerm_isFree st t = Term_isFree Restr_isFree st t
-
+and       CtxTerm_isFree st t = Term_isFree       Ctx_isFree st t
+and      StmtTerm_isFree st t = Term_isFree      Stmt_isFree st t
+and     RestrTerm_isFree st t = Term_isFree     Restr_isFree st t
+and  PropTermTerm_isFree st t = Term_isFree  PropTerm_isFree st t
 ;
 
 
@@ -3889,12 +3912,12 @@ and
 
  Stmt_simsubst (ss:ss_state) (s:Stmt) : Stmt option =
   case s of
-    AStmt (th, c, f) => Option.map AStmt
+    AStmt (th, tc, tf) => Option.map AStmt
     (
       Option_map3 (fn e1 => fn e2 => fn e3 => (e1,e2,e3))
-      (TheoryTerm_simsubst  (ss:ss_state) th)
-      (   CtxTerm_simsubst  (ss:ss_state) c )
-      (  PropTerm_simsubst  (ss:ss_state) f )
+      (    TheoryTerm_simsubst  (ss:ss_state) th )
+      (       CtxTerm_simsubst  (ss:ss_state) tc )
+      (  PropTermTerm_simsubst  (ss:ss_state) tf )
     )
 and
 (*
@@ -4072,11 +4095,11 @@ and
  PropTerm_subst (va:Value) (lvl:nat) (xm:Variable) (A:PropTerm) : PropTerm option =
    PropTerm_simsubst (ss_cons [] [CSubst (xm,va)] Nat.zero) A  (* double check it , maybe  (aqtcnt:nat) *)
 and
-  Ctx_simsubst  (ss:ss_state) (Gamma:Ctx) : Ctx option = (
-    case Gamma of
+  Ctx_simsubst  (ss:ss_state) (gamma:Ctx) : Ctx option = (
+    case gamma of
       XCtx l =>
         (Option.map XCtx 
-        (sequenceOptions (List.map (PropTerm_simsubst  (ss:ss_state)) l)) 
+        (sequenceOptions (List.map (PropTermTerm_simsubst  (ss:ss_state)) l)) 
         )
   )
 and
@@ -4101,7 +4124,11 @@ and
 and
   StmtTerm_simsubst  (ss:ss_state) (tS:StmtTerm) : StmtTerm option =
     (print_endl "WIP:StmtTerm_simsubst"; SOME tS)
+and
+  PropTermTerm_simsubst  (ss:ss_state) (ttp:PropTermTerm) : PropTermTerm option =
+    (print_endl "WIP:StmtTerm_simsubst"; SOME ttp)
 ;
+
 
 (**** AXIOMS & BASIC DEFINITIONS ****)
 
@@ -4114,10 +4141,11 @@ https://en.wikipedia.org/wiki/Sequent_calculus
 (* variant1 *)
 fun Ctx_eq (c1:Ctx) (c2:Ctx) : bool = (c1=c2);
 fun CtxTerm_eq (c1:CtxTerm) (c2:CtxTerm) : bool = (c1=c2);
+fun PropTermTerm_eq (c1:PropTermTerm) (c2:PropTermTerm) : bool = (c1=c2);
 
 (* variant2 *)
 fun Ctx_eq ((XCtx c1):Ctx) ((XCtx c2):Ctx) : bool =
-  conj_list (map (fn (x,y) => PropTerm_eq x y) (ListPair.zip (c1, c2)));
+  conj_list (map (fn (x,y) => PropTermTerm_eq x y) (ListPair.zip (c1, c2)));
 
 fun CtxTerm_eq (c1:CtxTerm) (c2:CtxTerm) : bool = (c1=c2);
 
@@ -4207,33 +4235,33 @@ and 'a Term =
 fun cheat_stmt wau l f = STMT wau l f;
 
 (** Rule: Weakening **)
-fun Weakening_stmt (A:PropTerm) ((AStmt (th, tGamma, B)):Stmt) : Stmt =
+fun Weakening_stmt (A:PropTerm Term) ((AStmt (th, tGamma, tB)):Stmt) : Stmt =
   case tGamma of
     EQuote gamma => (
       case gamma of
-        (XCtx C1) => AStmt (th, EQuote (XCtx (A::C1)), B)
+        (XCtx C1) => AStmt (th, EQuote (XCtx (A::C1)), tB)
     )
   | _ => raise (excErr "WIP: Weakening_stmt")
 ;
 
 (** Rule: Weak **)
-fun Weak_stmt ((EQuote (XCtx l)):Ctx Term) ((AStmt (th, tGamma, B)):Stmt) : Stmt =
+fun Weak_stmt ((EQuote (XCtx l)):Ctx Term) ((AStmt (th, tGamma, tB)):Stmt) : Stmt =
   case tGamma of
     EQuote gamma => (
       case gamma of
         XCtx C1 =>
-  (AStmt (th, EQuote (XCtx (l @ C1)), B))
+  (AStmt (th, EQuote (XCtx (l @ C1)), tB))
     )
   | _ => raise (excErr "WIP: Weak_stmt")
 ;
 
 (** Rule: InCtx **)
-fun InCtx_stmt ((EQuote (XCtx l)):Ctx Term) ((AStmt (th, tGamma, B)):Stmt) : Stmt =
+fun InCtx_stmt ((EQuote (XCtx l)):Ctx Term) ((AStmt (th, tGamma, tB)):Stmt) : Stmt =
   case tGamma of
     EQuote gamma => (
       case gamma of
         XCtx C1 =>
-  (AStmt (th, EQuote (XCtx (C1 @ l)), B))
+  (AStmt (th, EQuote (XCtx (C1 @ l)), tB))
     )
   | _ => raise (excErr "WIP: InCtx_stmt")
 ;
@@ -4244,8 +4272,8 @@ fun InCtx_stmt ((EQuote (XCtx l)):Ctx Term) ((AStmt (th, tGamma, B)):Stmt) : Stm
 A|-A
 **)
 
-fun Ident_stmt (th:TheoryTerm) (A:PropTerm) : Stmt =
-  (AStmt (th, EQuote (XCtx [A]), A));
+fun Ident_stmt (th:TheoryTerm) (tA:PropTerm Term) : Stmt =
+  (AStmt (th, EQuote (XCtx [tA]), tA));
 
 (* The following rule is too general, but should I tolerate it? *)
 (** Rule: Cut  **)
@@ -4258,23 +4286,41 @@ fun Ident_stmt (th:TheoryTerm) (A:PropTerm) : Stmt =
       (C1,C2|-B)
 **)
 
-fun Cut_stmt ((AStmt (Fau, tGamma1, A)):Stmt) ((AStmt (Fau, tGamma2, B)):Stmt) : Stmt =
+fun Cut_stmt ((AStmt (Fau, tGamma1, tA)):Stmt) ((AStmt (Fau, tGamma2, tB)):Stmt) : Stmt =
   case (tGamma1, tGamma2) of
     (EQuote gamma1, EQuote gamma2) => (
       case (gamma1, gamma2) of
         (XCtx C1, XCtx l2) =>
   (case l2 of
     [] => ERROR "There are no assumptions in the CtxTerm of T2."
-  | A' :: C2 =>
-  (if not(PropTerm_eq A A') then
+  | tA' :: C2 =>
+  (if not(PropTermTerm_eq tA tA') then
     ERROR "Formulas A and A' are different."
   else
-    (AStmt (Fau, EQuote (XCtx (C1 @ C2)), B))
+    (AStmt (Fau, EQuote (XCtx (C1 @ C2)), tB))
   ))
   )
   | (_,_) => raise (excErr "WIP: Cut_stmt")
 ;
 
+(*
+fun ImplTerm (tA:PropTerm Term) (tB:PropTerm Term) : PropTerm Term = 
+  case (tA,tB) of
+    (EQuote fA, EQuote fB) => EQuote (Impl fA fB)
+  | (_,_) => raise (excErr "WIP: ImplTerm")
+*)
+
+fun liftBinaryTerm oper (tA:PropTerm Term) (tB:PropTerm Term) : PropTerm Term = 
+  case (tA,tB) of
+    (EQuote fA, EQuote fB) => EQuote (oper fA fB)
+  | (_,_) => raise (excErr "WIP: ImplTerm")
+;
+(*
+fun ImplTerm (tA:PropTerm Term) (tB:PropTerm Term) : PropTerm Term = liftBinaryTerm Impl;
+*)
+val ImplTerm = liftBinaryTerm Impl;
+val   OrTerm = liftBinaryTerm   Or;
+val  AndTerm = liftBinaryTerm  And;
 
 (** Rule: Implication Left **) (* kinda transitivity of implication *)
 (**
@@ -4282,20 +4328,20 @@ fun Cut_stmt ((AStmt (Fau, tGamma1, A)):Stmt) ((AStmt (Fau, tGamma2, B)):Stmt) :
 ------------------------- ImplL
 ((A -> B), l |- C)
 **)
-fun ImplL_stmt ((AStmt (Fau, tGamma1, A)):Stmt) ((AStmt (Fau, tGamma2, C)):Stmt) : Stmt =
+fun ImplL_stmt ((AStmt (Fau, tGamma1, tA)):Stmt) ((AStmt (Fau, tGamma2, tC)):Stmt) : Stmt =
   case (tGamma1, tGamma2) of
     (EQuote gamma1, EQuote gamma2) => (
       case (gamma1, gamma2) of
         (XCtx Ant1, XCtx Ant2) =>
   (case Ant2 of
     [] => ERROR "ImplL: There are no assumptions in the CtxTerm of T2."
-  | B :: l =>
+  | tB :: l =>
     if (Ctx_eq (XCtx Ant1) (XCtx l)) then (
-      Stmt_show (AStmt (Fau, EQuote (XCtx Ant1), A));
-      Stmt_show (AStmt (Fau, EQuote (XCtx Ant2), C));
+      Stmt_show (AStmt (Fau, EQuote (XCtx Ant1), tA));
+      Stmt_show (AStmt (Fau, EQuote (XCtx Ant2), tC));
       ERROR "ImplL: contexts do not coincide."
     ) else
-      (AStmt (Fau, EQuote (XCtx ((Impl A B)::l)), C))
+      (AStmt (Fau, EQuote (XCtx ((ImplTerm tA tB)::l)), tC))
   )
   | (_,_) => raise (excErr "WIP: ImplL_stmt")
   )
@@ -4308,14 +4354,14 @@ fun ImplL_stmt ((AStmt (Fau, tGamma1, A)):Stmt) ((AStmt (Fau, tGamma2, C)):Stmt)
 --------------- ImprR/Ded
 (l |- (A -> B))
 **)
-fun ImplR_stmt ((AStmt (Fau, tGamma, B)):Stmt):Stmt =
+fun ImplR_stmt ((AStmt (Fau, tGamma, tB)):Stmt):Stmt =
   case tGamma of
     EQuote gamma => (
       case gamma of
-        XCtx Al=>
+        XCtx Al =>
   case Al of
     [] => ERROR "ImplR: There are no assumptions in the Ctx."
-  | A :: l => (AStmt (Fau, EQuote (XCtx l), (Impl A B)))
+  | tA :: l => (AStmt (Fau, EQuote (XCtx l), (ImplTerm tA tB)))
 )
 ;
 
@@ -4326,9 +4372,9 @@ fun ImplR_stmt ((AStmt (Fau, tGamma, B)):Stmt):Stmt =
 (l |- A \/ B)
 **)
 
-fun Or1R_stmt (f2:PropTerm)(m:Stmt): Stmt =
+fun Or1R_stmt (f2:PropTermTerm)(m:Stmt): Stmt =
   case m of
-    (AStmt (wau,tg,f1)) => (AStmt (wau,tg,(Or f1 f2)))
+    (AStmt (wau,tg,f1)) => (AStmt (wau,tg,(OrTerm f1 f2)))
 
 
 (**
@@ -4337,9 +4383,9 @@ fun Or1R_stmt (f2:PropTerm)(m:Stmt): Stmt =
 (l |- A \/ B)
 **)
 
-fun Or2R_stmt (f1:PropTerm)(m:Stmt): Stmt =
+fun Or2R_stmt (f1:PropTermTerm)(m:Stmt): Stmt =
   case m of
-    (AStmt (wau,g,f2)) => (AStmt (wau,g,(Or f1 f2)))  (* G = (XCtx l) *)
+    (AStmt (wau,g,f2)) => (AStmt (wau,g,(OrTerm f1 f2)))  (* G = (XCtx l) *)
 ;
 (** Or Left **)
 (**
@@ -4384,13 +4430,13 @@ fun OrL_stmt (s1:Stmt)(s2:Stmt): Stmt =
   (case Ant2 of
     [] => ERROR "OrL: There are no assumptions in the Ctx."
   | vfB :: l2 =>
-  (if not((PropTerm_eq f1 f2)) then
+  (if not((PropTermTerm_eq f1 f2)) then
     ERROR "OrL: Different formulas!"
   else let val f = f1 in
   (if not(Ctx_eq (XCtx l1) (XCtx l2)) then
     ERROR "OrL: Different te contexts!"
   else let val l = l1 in
-    STMT wau (EQuote (XCtx ((Or vfA vfB)::l))) f
+    STMT wau (EQuote (XCtx ((OrTerm vfA vfB)::l))) f
   end)
   end)
   ))))
@@ -4412,9 +4458,9 @@ val  = app o app (_stmt,_prf);
 ------------------ (And1L B)
 ((A /\ B), l |- C)
 **)
-fun And1L_stmt (B:PropTerm)(s:Stmt): Stmt =
+fun And1L_stmt (tB:PropTermTerm)(s:Stmt): Stmt =
   (case s of
-    AStmt (wau, tGamma, Kon) =>
+    AStmt (wau, tGamma, tKon) =>
   (case tGamma of
     EQuote gamma =>
   (case gamma of
@@ -4422,8 +4468,8 @@ fun And1L_stmt (B:PropTerm)(s:Stmt): Stmt =
   (case Ant of
     [] =>
       ERROR "And1L: There are no assumptions in the Ctx."
-    | A :: l =>
-      (STMT wau (EQuote (XCtx ((And A B)::l))) Kon)
+    | tA :: l =>
+      (STMT wau (EQuote (XCtx ((AndTerm tA tB)::l))) tKon)
   )
   )
   | _ => ERROR "WIP: And1L_stmt"
@@ -4436,17 +4482,17 @@ fun And1L_stmt (B:PropTerm)(s:Stmt): Stmt =
 ------------------
 ((A /\ B), l |- C)
 **)
-fun And2L_stmt (A:PropTerm)(s:Stmt): Stmt =
+fun And2L_stmt (tA:PropTermTerm)(s:Stmt): Stmt =
   (case s of
-    (AStmt (wau, tGamma, C)) =>
+    (AStmt (wau, tGamma, tC)) =>
   (case tGamma of
     EQuote gamma =>
   (case gamma of
     XCtx Ant =>
   (case Ant of
     [] => ERROR "And2L: There are no assumptions in the Ctx."
-  | B :: l =>
-    STMT wau (EQuote (XCtx ((And A B)::l))) C
+  | tB :: l =>
+    STMT wau (EQuote (XCtx ((AndTerm tA tB)::l))) tC
   ))))
 ;
 
@@ -4461,11 +4507,11 @@ fun And2L_stmt (A:PropTerm)(s:Stmt): Stmt =
 (*** UNFINISHED!!! ***)
 fun AndR_stmt (s1:Stmt)(s2:Stmt): Stmt =
   (case s1 of
-    (AStmt (Fau, EQuote (XCtx l), A)) =>
+    (AStmt (Fau, EQuote (XCtx l ), tA)) =>
   (case s2 of
-    (AStmt (Fau, EQuote (XCtx l'), B)) =>
+    (AStmt (Fau, EQuote (XCtx l'), tB)) =>
   (
-    if (l=l') then (STMT Fau (EQuote (XCtx l)) (And A B)) else (ERROR "AndR: different contexts!")
+    if (l=l') then (STMT Fau (EQuote (XCtx l)) (AndTerm tA tB)) else (ERROR "AndR: different contexts!")
   )
   )
   )
@@ -4479,10 +4525,10 @@ fun AndR_stmt (s1:Stmt)(s2:Stmt): Stmt =
 ------------------
 ((Neg A), l |- B)
 **)
-fun NegL_stmt (f:PropTerm)(s:Stmt): Stmt = (
+fun NegL_stmt (tf:PropTermTerm)(s:Stmt): Stmt = (
   case s of
-    (AStmt (Fau, (EQuote (XCtx l)), A)) =>
-      STMT Fau (EQuote (XCtx ((Neg A)::l))) f
+    (AStmt (Fau, (EQuote (XCtx l)), tA)) =>
+      STMT Fau (EQuote (XCtx ((NegTerm tA)::l))) tf
 );
 
 
@@ -4494,13 +4540,13 @@ fun NegL_stmt (f:PropTerm)(s:Stmt): Stmt = (
 **)
 fun NegR_stmt (s:Stmt): Stmt =
   (case s of
-    (AStmt (wau, (EQuote (XCtx Ant)), Kon)) =>
-  (case Kon of
+    (AStmt (wau, (EQuote (XCtx Ant)), tKon)) =>
+  (case tKon of
     FBot =>
     (case Ant of
       [] => ERROR "NegR: empty context!"
-    | A::l =>
-      STMT wau (EQuote (XCtx l)) (Neg A)
+    | tA::l =>
+      STMT wau (EQuote (XCtx l)) (Neg tA)
     )
   | _ => ERROR "NegR: not a contradiction!"
   )
@@ -4514,19 +4560,19 @@ fun NegR_stmt (s:Stmt): Stmt =
 -------------------- ForaL [(t is free for x in A)]
 ((Fora x A), l |- B)
 **)
-fun ForaL_stmt (A:PropTerm)(va:Value)(x:Variable)(d:Stmt) : Stmt =
+fun ForaL_stmt (tA:PropTermTerm)(va:Value)(x:Variable)(d:Stmt) : Stmt =
   case d of
-    (AStmt (wau, (EQuote (XCtx Atxl)), B)) =>
+    (AStmt (wau, (EQuote (XCtx Atxl)), tB)) =>
   (case Atxl of
     [] => ERROR "ForaL: empty context!"
   | Atx::l =>
-  (case PropTerm_subst va Nat.zero x A of
+  (case PropTermTerm_subst va Nat.zero x tA of
     NONE => ERROR eClassSubst
   | SOME Atx' =>
   if not(PropTerm_eq Atx Atx') then
     ERROR "ForaL: Such substitution does not give the first formula in the context."
   else
-    (STMT wau (EQuote (XCtx ((Fora (x,typeof va) A)::l))) B (*ForaL_prf A t x p*))
+    (STMT wau (EQuote (XCtx ((ForaTerm (x,typeof va) tA)::l))) tB (*ForaL_prf A t x p*))
   )
   )
 ;
@@ -4572,11 +4618,11 @@ fun ExisR_stmt (A:PropTerm)(va:Value)(x:Variable)(d:Stmt) : Stmt =
 ------------------- [(y is free for x in A) & (y is not free in (Fora x A),l)]
 (l |- (Fora x A))
 **)
-fun ForaR_stmt (A:PropTerm)(y:Variable)(x:Variable)(ty:CongType)(d:Stmt) : Stmt =
+fun ForaR_stmt (tA:PropTermTerm)(y:Variable)(x:Variable)(ty:CongType)(d:Stmt) : Stmt =
   case d of
-    (AStmt (wau, (EQuote (XCtx l)), Ayx)) =>
+    (AStmt (wau, (EQuote (XCtx l)), tAyx)) =>
   let
-    val rhs = (Fora (x,ty) A)    
+    val rhs = (ForaTerm (x,ty) tA)    
     val isFree_state = (isFree_cons [] (y,ty) Nat.zero)
 (*
     val ss_state = (ss_cons (VClass (CVar y)) Nat.zero x)
@@ -4585,10 +4631,10 @@ fun ForaR_stmt (A:PropTerm)(y:Variable)(x:Variable)(ty:CongType)(d:Stmt) : Stmt 
   (if (PropTerm_isFree isFree_state (*[] (y,ty) Nat.zero*) rhs) orelse (disj_list (map (PropTerm_isFree isFree_state(*[] (y,ty) Nat.zero*)) l)) then
     ERROR ("ForaR: " ^ "a free variable chosen.")
   else
-    (case PropTerm_subst (VClass (CVar y)) Nat.zero x A of  (* по сути проверка, что все вхождения х свободны от y  ; used to be VClass*)
+    (case PropTerm_subst (VClass (CVar y)) Nat.zero x tA of  (* по сути проверка, что все вхождения х свободны от y  ; used to be VClass*)
       NONE => ERROR ("ForaR: " ^ eClassSubst) (*eVarSubst*)
     | SOME Ayx' => (
-      if (PropTerm_eq Ayx Ayx') then
+      if (PropTerm_eq tAyx tAyx') then
         STMT wau (EQuote (XCtx l)) rhs
       else
         ERROR "ForaR: Such substitution does not give the derived formula."
@@ -4610,24 +4656,24 @@ case ty of
 ((Exis x A), l |- B)
 **)
 
-fun ExisL_stmt (A:PropTerm)(y:Variable)(x:Variable)(ty:CongType)(d:Stmt) : Stmt =
+fun ExisL_stmt (tA:PropTermTerm)(y:Variable)(x:Variable)(ty:CongType)(d:Stmt) : Stmt =
     case d of
-      (AStmt (wau, (EQuote (XCtx Ayxl)), B)) =>
-    (case Ayxl of
+      (AStmt (wau, (EQuote (XCtx tAyxl)), B)) =>
+    (case tAyxl of
        []     => ERROR ("ExisL: not enough formulas in the context.")
-     | Ayx::l =>
-    (case PropTerm_subst (VClass(*VClass*) (CVar y)) Nat.zero x A of  (** double check it! *)
+     | tAyx::l =>
+    (case PropTerm_subst (VClass(*VClass*) (CVar y)) Nat.zero x tA of  (** double check it! *)
        NONE      => ERROR ("ExisL: " ^ eClassSubst) (*eVarSubst*)
-     | SOME Ayx' =>
-    (case PropTerm_eq Ayx Ayx' of
-       false => ERROR (PropTerm_show Ayx;PropTerm_show Ayx';"ExisL: Such substitution does not give the first formula in the context.")
+     | SOME tAyx' =>
+    (case PropTerm_eq tAyx tAyx' of
+       false => ERROR (PropTermTerm_show tAyx;PropTermTerm_show tAyx';"ExisL: Such substitution does not give the first formula in the context.")
      | true  =>
           if
-            (disj_list (map (PropTerm_isFree (isFree_cons [] (y,ty) Nat.zero)) (B::(Exis (x,ty) A)::l)))
+            (disj_list (map (PropTerm_isFree (isFree_cons [] (y,ty) Nat.zero)) (tB::(Exis (x,ty) A)::l)))
           then
             ERROR ("ExisL: " ^ "a free variable chosen.")
           else
-            STMT wau (EQuote (XCtx ((Exis (x,ty) A)::l))) B
+            STMT wau (EQuote (XCtx ((ExisTerm (x,ty) tA)::l))) tB
     )
     )
     )
@@ -4644,7 +4690,7 @@ fun SubDef_stmt (A':Variable)(B':Variable)(x':Variable): Stmt = (
         val A = (CVar A')
         val B = (CVar B')
       in
-        STMT Fau (EQuote (XCtx [])) (Fora (A',OClass) (Fora (B',OClass) (Iff (Sub A B) (Fora (x',OClass) (Impl (In x A) (In x B))))))
+        STMT Fau (EQuote (XCtx [])) (EQuote (Fora (A',OClass) (Fora (B',OClass) (Iff (Sub A B) (Fora (x',OClass) (Impl (In x A) (In x B)))))))
       end
 );
 
@@ -4659,7 +4705,7 @@ fun SetDef_stmt (B':Variable)(x':Variable): Stmt = (
         val x = (CVar x')
         val B = (CVar B')
       in
-        STMT Fau (EQuote (XCtx [])) (Fora (B',OClass) (Iff (Set B) (Exis (x',OClass) (In B x))))
+        STMT Fau (EQuote (XCtx [])) (EQuote (Fora (B',OClass) (Iff (Set B) (Exis (x',OClass) (In B x)))))
       end
 );
 
@@ -4771,7 +4817,7 @@ val Top = FTop;
 val Top = FRef (AU "Top" sTop) (ref (Bot-->Bot))
 *)
 (** Rule: A0 **)
-fun A0_stmt (x:Variable) : Stmt = STMT Fau (EQuote (XCtx [])) (Exis (x,OClass) Top);
+fun A0_stmt (x:Variable) : Stmt = STMT Fau (EQuote (XCtx [])) (EQuote (Exis (x,OClass) Top));
 
 (****  used to work
 fun A1 (Gamma:Ctx)(A:PropTerm)(B:PropTerm) : Thm =
@@ -4872,7 +4918,7 @@ fun Credo_stmt (GFPrA:Stmt) : Stmt =
 
 (** Necessitation **)
 fun Omnis_stmt (TGA:Stmt) : Stmt =
-      (AStmt (Fau, (EQuote (XCtx [])), FTruth TGA))
+      (AStmt (Fau, (EQuote (XCtx [])), (EQuote (FTruth TGA))))
 ;
 (*
   case GA of
