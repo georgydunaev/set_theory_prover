@@ -2216,12 +2216,23 @@ and CongType =
 *)
 
 (*(s:upp_state)*)
+
+fun CongType_upp (st:pp_state) (ty:CongType) : string =
+let
+  val s = (CongType_pp (st:pp_state) ty)
+in
+  case ty of
+    OSmallType smty    => String_toColoredString s SMALL_TYPE_COLOR
+  | (*TLarge _*) _     => String_toColoredString s       TYPE_COLOR
+end
+;
+(*
 fun CongType_upp (st:pp_state) (ty:CongType) : string =
   case ty of
     OSmallType smty    => String_toColoredString (SetType_pp (st:pp_state) smty) SMALL_TYPE_COLOR
   | (*TLarge _*) _ => String_toColoredString ("(Class?)"                      )       TYPE_COLOR
 ;
-
+*)
 (*
 fun smalltypeof (sva:SetTerms) : SetType =
   case sva of
@@ -2575,7 +2586,7 @@ and     ClassTerm_upp (st:pp_state) (x:ClassTerm) : string =
   | CEncTau => "TauCode"
 *)  
   | CEnc sva => (String_toColoredString ("Enc"^(SetType_pp (st:pp_state) (smalltypeof sva))) (ref ICyan))
-  | CEmb ty => (String_toColoredString ("Emb") (ref Cyan)) ^ "(" ^
+  | CEmb ty => (String_toColoredString ("ERRORHERE!Emb") (ref Cyan)) ^ "(" ^
   (*String_toColoredString (
     (CongType_pp  (cur:Nat.t) bound ty)
     (ref Green)
