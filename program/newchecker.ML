@@ -576,11 +576,15 @@ But due to metalevel type-to-term shift, so it needs to be changed.
 and 
  (** Type of theories: ("au" is a postfix for a theory names) **)
   TheoryTerm =  (* todo: rename to TheoryTerm? *)
+  (* Predefined constants: *)
     Tau (** consistent, recursively axiomatizable foundational theory,
             it is being partially implemented, it is a metatheory of Fau  **)
   | Fau (** completion of a foundational theory, not recursively axiomatizable **)
   | Qau (** Robinson's arithmetic theory **)
   | Wau (** arbitrary first order theory **)
+  (* Meta: *)
+  | HVar       of Variable (* variable for an arbitrary theory *)
+  | HAntiquote of TheoryTerm Term
 and
   (** Definition: a formula is a term of a proposition. **)
   (** Type of formulas: **)
@@ -923,7 +927,7 @@ and
 and 
   Prf = (* Prf = ThmTerm *)
         PCheat_prf of Stmt
-  | PWeakening_prf of PropTerm * Prf
+  | PWeakening_prf of (PropTerm Term) * Prf
   |      PWeak_prf of  (Ctx Term) * Prf
   |     PInCtx_prf of  (Ctx Term) * Prf
   |        PA0_prf of (* (Ctx Term) * *) Variable  (** The variable here is intended for classs **)
@@ -932,7 +936,7 @@ and
   |        CA2_prf of (Ctx Term) * PropTerm * PropTerm * PropTerm
   Todo: just write all axioms from the PDF here.
   *)
-  | PS1_prf of TheoryTerm * (Ctx Term) * PropTerm * Value * Variable
+  | PS1_prf of TheoryTerm * (Ctx Term) * (PropTerm Term) * Value * Variable
  (* during the checking it must confirm, that a value has a type(i.e. CongType),
  which is the same as a variable type(i.e. CongType) *)
   | PCredo_prf  of Prf
@@ -957,27 +961,27 @@ But it already encodes proofs...
 L**)
 
   |        PMP_prf of Prf * Prf
-  |     PIdent_prf of TheoryTerm * PropTerm
+  |     PIdent_prf of TheoryTerm * (PropTerm Term)
   |       PCut_prf of Prf * Prf
 
-  |     PAnd1L_prf of PropTerm * Prf
-  |     PAnd2L_prf of PropTerm * Prf
+  |     PAnd1L_prf of (PropTerm Term) * Prf
+  |     PAnd2L_prf of (PropTerm Term) * Prf
   |      PAndR_prf of Prf * Prf
 
-  |      POr1R_prf of PropTerm * Prf
-  |      POr2R_prf of PropTerm * Prf
+  |      POr1R_prf of (PropTerm Term) * Prf
+  |      POr2R_prf of (PropTerm Term) * Prf
   |       POrL_prf of Prf * Prf
 
   |     PImplL_prf of Prf * Prf
   |     PImplR_prf of Prf
 
-  |      PNegL_prf of PropTerm * Prf
+  |      PNegL_prf of (PropTerm Term) * Prf
   |      PNegR_prf of       Prf
 
-  |     PForaL_prf of PropTerm * Value    * Variable * Prf
-  |     PExisR_prf of PropTerm * Value    * Variable * Prf
-  |     PForaR_prf of PropTerm * Variable * Variable * CongType * Prf
-  |     PExisL_prf of PropTerm * Variable * Variable * CongType * Prf
+  |     PForaL_prf of (PropTerm Term) * Value    * Variable * Prf
+  |     PExisR_prf of (PropTerm Term) * Value    * Variable * Prf
+  |     PForaR_prf of (PropTerm Term) * Variable * Variable * CongType * Prf
+  |     PExisL_prf of (PropTerm Term) * Variable * Variable * CongType * Prf
   (*
   |     PSaved_prf of string
   |     PSaved_prf of Prf ref
@@ -1121,30 +1125,30 @@ sig
   val stmt : Thm -> Stmt
 
   (** Inference rules' signatures: **)
-  val cheat : TheoryTerm -> (Ctx Term) -> PropTerm -> Thm
-  val Weakening : PropTerm -> Thm -> Thm
+  val cheat : TheoryTerm -> (Ctx Term) -> PropTerm Term -> Thm
+  val Weakening : PropTerm Term -> Thm -> Thm
   val Weak : (Ctx Term) -> Thm -> Thm
   val InCtx : (Ctx Term) -> Thm -> Thm
 
   val Omnis : Thm -> Thm
   val Credo : Thm -> Thm
     
-  val Ident : TheoryTerm -> PropTerm -> Thm
+  val Ident : TheoryTerm -> PropTerm Term -> Thm
   val Cut : Thm -> Thm -> Thm
   val ImplL : Thm -> Thm -> Thm
   val ImplR : Thm -> Thm
-  val Or1R : PropTerm -> Thm -> Thm
-  val Or2R : PropTerm -> Thm -> Thm
+  val Or1R : PropTerm Term -> Thm -> Thm
+  val Or2R : PropTerm Term -> Thm -> Thm
   val OrL : Thm -> Thm -> Thm
-  val And1L : PropTerm -> Thm -> Thm
-  val And2L : PropTerm -> Thm -> Thm
+  val And1L : PropTerm Term -> Thm -> Thm
+  val And2L : PropTerm Term -> Thm -> Thm
   val AndR : Thm -> Thm -> Thm
-  val NegL : PropTerm -> Thm -> Thm
+  val NegL : PropTerm Term -> Thm -> Thm
   val NegR : Thm -> Thm
-  val ForaL : PropTerm -> Value -> Variable -> Thm -> Thm
-  val ExisR : PropTerm -> Value -> Variable -> Thm -> Thm
-  val ForaR : PropTerm -> Variable -> Variable -> CongType -> Thm -> Thm
-  val ExisL : PropTerm -> Variable -> Variable -> CongType -> Thm -> Thm
+  val ForaL : PropTerm Term -> Value -> Variable -> Thm -> Thm
+  val ExisR : PropTerm Term -> Value -> Variable -> Thm -> Thm
+  val ForaR : PropTerm Term -> Variable -> Variable -> CongType -> Thm -> Thm
+  val ExisL : PropTerm Term -> Variable -> Variable -> CongType -> Thm -> Thm
   val SubDef : Variable -> Variable -> Variable -> Thm
   val SetDef : Variable -> Variable -> Thm
 
@@ -2698,7 +2702,8 @@ val _ = (ClassTerm_upp_ref := ClassTerm_upp);
 (*(addbind (v,ty) st); pp_init = Nat.zero [] 0*)
 
 val ClassTerm_pp = ref (ClassTerm_upp pp_init);
-val   PropTerm_pp = ref (  PropTerm_upp pp_init);
+val  PropTerm_pp = ref (  PropTerm_upp pp_init);
+val  PropTermTerm_pp = ref (  PropTermTerm_upp pp_init);
 
 val Stmt_pp = ref Stmt_upp;
 
@@ -2726,7 +2731,10 @@ fun PROVED wau tc f p = ((AStmt (wau, tc, f)),p);
 (* show class *)
 fun ClassTerm_show (f:ClassTerm) = print_endl (!ClassTerm_pp f);
 (* show formula *)
+
 fun PropTerm_show (f:PropTerm) = print_endl (!PropTerm_pp f);
+fun PropTermTerm_show (f:PropTermTerm) = print_endl (!PropTermTerm_pp f);
+
 (* show statement *)
 fun Stmt_show (st:Stmt) = print_endl (!Stmt_pp pp_init st);
 val Goal_show = Stmt_show;
@@ -4310,17 +4318,36 @@ fun ImplTerm (tA:PropTerm Term) (tB:PropTerm Term) : PropTerm Term =
   | (_,_) => raise (excErr "WIP: ImplTerm")
 *)
 
+fun liftNullary consta : PropTerm Term = EQuote consta;
+
+fun liftUnaryTerm oper (tA:PropTerm Term) : PropTerm Term = 
+  case tA of
+    EQuote fA => EQuote (oper fA)
+  | _         => raise (excErr "WIP: liftUnaryTerm")
+;
+
 fun liftBinaryTerm oper (tA:PropTerm Term) (tB:PropTerm Term) : PropTerm Term = 
   case (tA,tB) of
     (EQuote fA, EQuote fB) => EQuote (oper fA fB)
-  | (_,_) => raise (excErr "WIP: ImplTerm")
+  | (_,_)                  => raise (excErr "WIP: liftBinaryTerm")
 ;
 (*
 fun ImplTerm (tA:PropTerm Term) (tB:PropTerm Term) : PropTerm Term = liftBinaryTerm Impl;
 *)
+val  NegTerm = liftUnaryTerm Neg;
+
 val ImplTerm = liftBinaryTerm Impl;
 val   OrTerm = liftBinaryTerm   Or;
 val  AndTerm = liftBinaryTerm  And;
+
+fun ForaTerm vty = liftUnaryTerm (Fora vty);
+fun ExisTerm vty = liftUnaryTerm (Exis vty); 
+
+fun PropTermTerm_subst (va:Value) (lvl:nat) (xm:Variable) x =
+  case x of
+    EQuote fA =>  Option.map EQuote (PropTerm_subst va lvl xm fA)
+  | _         => raise (excErr "WIP: PropTermTerm_subst")
+;
 
 (** Rule: Implication Left **) (* kinda transitivity of implication *)
 (**
@@ -4540,13 +4567,13 @@ fun NegL_stmt (tf:PropTermTerm)(s:Stmt): Stmt = (
 **)
 fun NegR_stmt (s:Stmt): Stmt =
   (case s of
-    (AStmt (wau, (EQuote (XCtx Ant)), tKon)) =>
+    (AStmt (wau, (EQuote (XCtx Ant)), (EQuote tKon))) =>
   (case tKon of
     FBot =>
     (case Ant of
       [] => ERROR "NegR: empty context!"
     | tA::l =>
-      STMT wau (EQuote (XCtx l)) (Neg tA)
+      STMT wau (EQuote (XCtx l)) (NegTerm tA)
     )
   | _ => ERROR "NegR: not a contradiction!"
   )
@@ -4569,7 +4596,7 @@ fun ForaL_stmt (tA:PropTermTerm)(va:Value)(x:Variable)(d:Stmt) : Stmt =
   (case PropTermTerm_subst va Nat.zero x tA of
     NONE => ERROR eClassSubst
   | SOME Atx' =>
-  if not(PropTerm_eq Atx Atx') then
+  if not(PropTermTerm_eq Atx Atx') then
     ERROR "ForaL: Such substitution does not give the first formula in the context."
   else
     (STMT wau (EQuote (XCtx ((ForaTerm (x,typeof va) tA)::l))) tB (*ForaL_prf A t x p*))
@@ -4598,16 +4625,16 @@ fun app (fs,fp) ((s,p):Thm) = ((fs s),(fp p));
 (l |- (Exis x A))
 **)
 
-fun ExisR_stmt (A:PropTerm)(va:Value)(x:Variable)(d:Stmt) : Stmt =
+fun ExisR_stmt (tA:PropTerm Term)(va:Value)(x:Variable)(d:Stmt) : Stmt =
   case d of
     (AStmt (wau, (EQuote (XCtx l)), Atx)) =>
-  (case PropTerm_subst va Nat.zero x A of
+  (case PropTermTerm_subst va Nat.zero x tA of
     NONE => ERROR ("ExisR: " ^ eClassSubst)
   | SOME Atx' =>
-  if not(PropTerm_eq Atx Atx') then
+  if not(PropTermTerm_eq Atx Atx') then
     ERROR "ExisR: Such substitution does not give the derived formula."
   else
-    STMT wau (EQuote (XCtx l)) (Exis (x,typeof va) A)
+    STMT wau (EQuote (XCtx l)) (ExisTerm (x,typeof va) tA)
   )
 ;
 
@@ -4628,13 +4655,13 @@ fun ForaR_stmt (tA:PropTermTerm)(y:Variable)(x:Variable)(ty:CongType)(d:Stmt) : 
     val ss_state = (ss_cons (VClass (CVar y)) Nat.zero x)
 *)
   in
-  (if (PropTerm_isFree isFree_state (*[] (y,ty) Nat.zero*) rhs) orelse (disj_list (map (PropTerm_isFree isFree_state(*[] (y,ty) Nat.zero*)) l)) then
+  (if (PropTermTerm_isFree isFree_state (*[] (y,ty) Nat.zero*) rhs) orelse (disj_list (map (PropTermTerm_isFree isFree_state(*[] (y,ty) Nat.zero*)) l)) then
     ERROR ("ForaR: " ^ "a free variable chosen.")
   else
-    (case PropTerm_subst (VClass (CVar y)) Nat.zero x tA of  (* по сути проверка, что все вхождения х свободны от y  ; used to be VClass*)
+    (case PropTermTerm_subst (VClass (CVar y)) Nat.zero x tA of  (* по сути проверка, что все вхождения х свободны от y  ; used to be VClass*)
       NONE => ERROR ("ForaR: " ^ eClassSubst) (*eVarSubst*)
-    | SOME Ayx' => (
-      if (PropTerm_eq tAyx tAyx') then
+    | SOME tAyx' => (
+      if (PropTermTerm_eq tAyx tAyx') then
         STMT wau (EQuote (XCtx l)) rhs
       else
         ERROR "ForaR: Such substitution does not give the derived formula."
@@ -4658,18 +4685,18 @@ case ty of
 
 fun ExisL_stmt (tA:PropTermTerm)(y:Variable)(x:Variable)(ty:CongType)(d:Stmt) : Stmt =
     case d of
-      (AStmt (wau, (EQuote (XCtx tAyxl)), B)) =>
+      (AStmt (wau, (EQuote (XCtx tAyxl)), tB)) =>
     (case tAyxl of
        []     => ERROR ("ExisL: not enough formulas in the context.")
      | tAyx::l =>
-    (case PropTerm_subst (VClass(*VClass*) (CVar y)) Nat.zero x tA of  (** double check it! *)
+    (case PropTermTerm_subst (VClass(*VClass*) (CVar y)) Nat.zero x tA of  (** double check it! *)
        NONE      => ERROR ("ExisL: " ^ eClassSubst) (*eVarSubst*)
      | SOME tAyx' =>
-    (case PropTerm_eq tAyx tAyx' of
+    (case PropTermTerm_eq tAyx tAyx' of
        false => ERROR (PropTermTerm_show tAyx;PropTermTerm_show tAyx';"ExisL: Such substitution does not give the first formula in the context.")
      | true  =>
           if
-            (disj_list (map (PropTerm_isFree (isFree_cons [] (y,ty) Nat.zero)) (tB::(Exis (x,ty) A)::l)))
+            (disj_list (map (PropTermTerm_isFree (isFree_cons [] (y,ty) Nat.zero)) (tB::(ExisTerm (x,ty) tA)::l)))
           then
             ERROR ("ExisL: " ^ "a free variable chosen.")
           else
@@ -4899,7 +4926,7 @@ fun decode_fm (t:ClassTerm) : PropTerm =
 (** Co-Necessitation holds in F **)
 fun Credo_stmt (GFPrA:Stmt) : Stmt =
   case GFPrA of
-    (AStmt (th, (EQuote (XCtx l)), FPrA)) =>
+    (AStmt (th, (EQuote (XCtx l)), (EQuote FPrA))) =>
       (
       if (th = Fau) then
         (
@@ -4928,9 +4955,9 @@ fun Omnis_stmt (TGA:Stmt) : Stmt =
 *)
 fun MP_stmt (A:Stmt)(AtoB:Stmt) : Stmt =
   case A of
-    (AStmt (th, (EQuote (XCtx l1)), FA1)) =>
+    (AStmt (th, (EQuote (XCtx l1)), (EQuote FA1))) =>
   case AtoB of
-    (AStmt (th1, (EQuote (XCtx l2)), FAtoB)) =>
+    (AStmt (th1, (EQuote (XCtx l2)), (EQuote FAtoB))) =>
   if th = th1 then 
   case FAtoB of
     FImpl (FA2,B) =>
@@ -4939,7 +4966,7 @@ fun MP_stmt (A:Stmt)(AtoB:Stmt) : Stmt =
     in
       if are_equal then
         if (PropTerm_eq FA1 FA2) then
-          STMT th (EQuote (XCtx l)) B (*(MP_prf (proof A) (proof AtoB))*)
+          STMT th (EQuote (XCtx l)) (EQuote B) (*(MP_prf (proof A) (proof AtoB))*)
         else (
           print_endl "qqqqq";
          PropTerm_show FA1;(*(!PropTerm_pp FA1)*)
@@ -4962,7 +4989,8 @@ fun MP_stmt (A:Stmt)(AtoB:Stmt) : Stmt =
 **)
 
 fun IffDef_stmt (A:PropTerm)(B:PropTerm) : Stmt = (
-  STMT Fau (EQuote (XCtx [])) ((((A-->B)/\(B-->A))-->(A<->B))/\((A<->B)-->((A-->B)/\(B-->A))))
+  STMT Fau (EQuote (XCtx [])) 
+  (EQuote ((((A-->B)/\(B-->A))-->(A<->B))/\((A<->B)-->((A-->B)/\(B-->A)))))
 );
 
 
@@ -5001,7 +5029,7 @@ fun EqDef_stmt (A':Variable) (B': Variable) : Stmt = (
     val A = CVar A'
     val B = CVar B'
   in
-    STMT Fau (EQuote (XCtx [])) (Fora (A',OClass) (Fora (B',OClass) (Eq A B <-> ((Sub A B)/\(Sub B A)) )))
+    STMT Fau (EQuote (XCtx [])) (EQuote (Fora (A',OClass) (Fora (B',OClass) (Eq A B <-> ((Sub A B)/\(Sub B A)) ))))
   end
 );
 
@@ -5087,7 +5115,7 @@ fun ComprAx_stmt (bphi:PropTerm Bound) : Stmt =
     val W = CVar W';
     val f = (Iff (In W (CKappa bphi)) (And (Set W) phi))
   in
-    STMT Fau (EQuote (XCtx [])) f
+    STMT Fau (EQuote (XCtx [])) (EQuote f)
   end
 ;
 
@@ -5108,12 +5136,12 @@ fun ComprAx_stmt (bphi:PropTerm Bound) : Stmt =
 
 (** Rule: EpsIndAx **)
 fun EpsIndAx_stmt (K:ClassTerm) : Stmt =
-  STMT Fau (EQuote (XCtx [])) (Impl (Sub (Power K) K) (Sub Sets K))
+  STMT Fau (EQuote (XCtx [])) (EQuote (Impl (Sub (Power K) K) (Sub Sets K)))
 ;
 
 (** Rule: PowSetAx **)
 fun PowSetAx_stmt (A:ClassTerm) : Stmt =
-  STMT Fau (EQuote (XCtx [])) (Impl (Set A) (Set (Power A)))
+  STMT Fau (EQuote (XCtx [])) (EQuote (Impl (Set A) (Set (Power A))))
 ;
 
 (** Rule: PowDef **)
@@ -5130,7 +5158,7 @@ sic! it may be enough, but is not computabely or even , since
   if (ClassTerm_isFree (isFree_cons [] (v,OClass) Nat.zero) K) then
     ERROR "PowDef: variable should be fresh"
   else 
-    STMT Fau (EQuote (XCtx [])) (Eq (Power K) (Class v (Sub (CVar v) K)))
+    STMT Fau (EQuote (XCtx [])) (EQuote (Eq (Power K) (Class v (Sub (CVar v) K))))
 ;
 
 
@@ -5479,14 +5507,14 @@ fun prf_show (th:Thm) = (
 (** Everything connected with various printings of Theorems & Proofs **)
 
 fun calcPlusT (acc:int) (p:Prf) (ln:int)
-  (ForaL_f: PropTerm -> Value -> Variable -> Thm -> Thm) A (va:Value) x =
+  (ForaL_f: (PropTerm Term) -> Value -> Variable -> Thm -> Thm) A (va:Value) x =
     let
       val (oldthm, h) = (checkPlus acc p ln)
       val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
       val newthm = (ForaL_f A va x oldthm)
     in (newthm, (acc,oldthm,oldln+ln+1)::h) end
 and calcPlusV (acc:int) (p:Prf) (ln:int)
-  (ForaR_f: PropTerm -> Variable -> Variable -> CongType -> Thm -> Thm) A (y: Variable) x ty =
+  (ForaR_f: (PropTerm Term) -> Variable -> Variable -> CongType -> Thm -> Thm) A (y: Variable) x ty =
     let
       val (oldthm, h) = (checkPlus acc p ln)
       val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
@@ -5635,13 +5663,13 @@ fun Ident_tac_va (x:Thm list) : Thm =
   | _ => ERROR "validation error"
 *)
 
-fun Ident_tac ((AStmt (th,(EQuote (XCtx c)),f)):Goal) : Goal list * Validation =
-  if PropTerm_eq f (hd c) then
+fun Ident_tac ((AStmt (th,(EQuote (XCtx c)),tf)):Goal) : Goal list * Validation =
+  if PropTermTerm_eq tf (hd c) then
     ([],
       (
         fn (l:Thm list) =>
           case l of
-            [] => (Ident th f)
+            [] => (Ident th tf)
           | _  => (ERROR "validation error")
       )
     )
@@ -5657,11 +5685,11 @@ val Cut_tac_val : Validation = (
   )
 );
 
-fun Cut_tac (A:PropTerm) (n:int) (g:Goal) : Goal list * Validation = (
+fun Cut_tac (tA:PropTerm Term) (n:int) (g:Goal) : Goal list * Validation = (
   case g of
-    (AStmt (th, (EQuote (XCtx Ant)), Kon)) => (
-    ([(AStmt (th, (EQuote (XCtx (List.take (Ant,n)))),A)),
-      (AStmt (th, (EQuote (XCtx (List.drop (Ant,n)))), Kon))]
+    (AStmt (th, (EQuote (XCtx Ant)), tKon)) => (
+    ([(AStmt (th, (EQuote (XCtx (List.take (Ant,n)))), tA)),
+      (AStmt (th, (EQuote (XCtx (List.drop (Ant,n)))), tKon))]
       , Cut_tac_val)
   )
 );
@@ -5677,29 +5705,29 @@ val ImplR_tac_val : Validation = (
 
 fun ImplR_tac (g:Goal) : Goal list * Validation = (
   case g of
-    (AStmt (th, (EQuote (XCtx Ant)), Kon)) => (
+    (AStmt (th, (EQuote (XCtx Ant)), (EQuote Kon))) => (
     case Kon of
-      FImpl (X,Y) => ([(AStmt (th,(EQuote (XCtx (X::Ant))), Y))], ImplR_tac_val)
+      FImpl (X,Y) => ([(AStmt (th,(EQuote (XCtx ((EQuote X)::Ant))), (EQuote Y)))], ImplR_tac_val)
     | _ => raise (excErr "ImplR_tac: Formula is not an implication!")
   )
 );
 (** NegL_tac **)
-fun NegL_tac_val (Kon:PropTerm): Validation = (
+fun NegL_tac_val (tKon:PropTerm Term): Validation = (
   fn (l:Thm list) => (
     case l of
-      [t0] => NegL Kon t0
+      [t0] => NegL tKon t0
     | _    => (ERROR "validation error")
   )
 );
 
 fun NegL_tac (g:Goal) : Goal list * Validation = (
   case g of
-    (AStmt (th, (EQuote (XCtx Ant)), Kon)) => (
+    (AStmt (th, (EQuote (XCtx Ant)), tKon)) => (
     case Ant of
       []   => raise (excErr "NegL_tac: CtxTerm is empty!")
-    | h::t => (
+    | (EQuote h)::t => (
       case h of
-        FNeg (X) => ([(AStmt (th, (EQuote (XCtx t)),X))], NegL_tac_val Kon)
+        FNeg (X) => ([(AStmt (th, (EQuote (XCtx t)),(EQuote X)))], NegL_tac_val tKon)
       | _        => raise (excErr "NegL_tac: Formula is not a negation!")
     )
   )
@@ -5716,9 +5744,9 @@ val NegR_tac_val : Validation = (
 
 fun NegR_tac (g:Goal) : Goal list * Validation = (
   case g of
-    (AStmt (th, (EQuote (XCtx Ant)), Kon)) => (
+    (AStmt (th, (EQuote (XCtx Ant)), (EQuote Kon))) => (
     case Kon of
-      FNeg (X) => ([(AStmt (th, (EQuote (XCtx (X::Ant))), Bot))], NegR_tac_val)
+      FNeg (X) => ([(AStmt (th, (EQuote (XCtx ((EQuote X)::Ant))), (EQuote Bot)))], NegR_tac_val)
     | _ => raise (excErr "NegR_tac: Formula is not a negation!")
   )
 );
@@ -5738,7 +5766,7 @@ fun NegR_tac (g:Goal) : Goal list * Validation = (
       (PROVED l (if (PropTerm_eq f Atx) then (Fora x A) else f) (ForaR_prf p A y x))
     )
   )*)
-fun ForaR_tac_val (A:PropTerm)(y:Variable)(x:Variable)(ty:CongType) : Validation = (
+fun ForaR_tac_val (A:PropTerm Term)(y:Variable)(x:Variable)(ty:CongType) : Validation = (
   fn (l:Thm list) => (
     case l of
       [th] => ForaR A y x ty th
@@ -5757,19 +5785,19 @@ Kon = Fora (x, A)
 *)
 fun ForaR_tac (y:Variable)(*(ty:CongType)*)(g:Goal) : Goal list * Validation = (
   case g of
-    (AStmt (th, (EQuote (XCtx Ant)), Kon)) =>
+    (AStmt (th, (EQuote (XCtx Ant)), (EQuote Kon))) =>
   (case Kon of
     FFora (ty,(CBind (x,A))) =>
   (
-  if (disj_list (map (PropTerm_isFree (isFree_cons [] (y,ty) Nat.zero)) ((Fora (x,ty) A)(*is it necessary?yes!*)::Ant))) then
+  if (disj_list (map (PropTermTerm_isFree (isFree_cons [] (y,ty) Nat.zero)) ((EQuote (Fora (x,ty) A))(*is it necessary?yes!*)::Ant))) then
     raise (excErr "ForaR_tac: a free variable chosen.")
   else
     case (PropTerm_subst (VClass(*VClass*) (CVar y)) Nat.zero x A) of
       NONE => (raise (excErr "ForaR_tac: such substitution is not possible!"))
     | SOME Ayx =>
-      let val newgoal = (AStmt (th, (EQuote (XCtx Ant)), Ayx)) in (
+      let val newgoal = (AStmt (th, (EQuote (XCtx Ant)), (EQuote Ayx))) in (
       Stmt_show newgoal;
-      ([newgoal], (ForaR_tac_val A y x ty))
+      ([newgoal], (ForaR_tac_val (EQuote A) y x ty))
       ) end
   )
   | _ => (raise (excErr "ForaR_tac: Formula is not a quantification!"))
@@ -5795,10 +5823,10 @@ fun ExisL (d:Thm) (A:PropTerm) (y:Variable) (x:Variable) : Thm =
 
 (*TODO!!!*)
 
-fun ExisL_tac_val (A:PropTerm)(y:Variable)(x:Variable)(ty:CongType) : Validation = (
+fun ExisL_tac_val (tA:PropTerm Term)(y:Variable)(x:Variable)(ty:CongType) : Validation = (
       fn (l:Thm list) =>
    (case l of
-     [th] => ExisL A y x ty th
+     [th] => ExisL tA y x ty th
    | _ => (ERROR "validation error"))
 );
 
@@ -5882,22 +5910,22 @@ Moreover, they are proper subset of MetaSomething?
 
 fun ExisL_tac (y: Variable)(g:Goal) : Goal list * Validation =
   (case g of
-    (AStmt (th, (EQuote (XCtx Ant)), B)) =>
+    (AStmt (th, (EQuote (XCtx Ant)), (EQuote B))) =>
   (case Ant of
     [] => raise (excErr "ExisL_tac: quantifier not found")
-  | ExA::l =>
+  | (EQuote ExA)::l =>
   (case ExA of
     FExis (ty,(CBind (x,A))) =>
   (
-  if (disj_list (map (PropTerm_isFree (isFree_cons [] (y,ty) Nat.zero)) (B::ExA::l))) then
+  if (disj_list (map (PropTermTerm_isFree (isFree_cons [] (y,ty) Nat.zero)) ((EQuote B)::(EQuote ExA)::l))) then
     raise (excErr "ExisL_tac: a free variable chosen!")
   else
       case (PropTerm_subst (VClass(*VClass*) (CVar y)) Nat.zero x A) of
         NONE => (raise (excErr "ExisL_tac: such substitution is not possible!"))
       | SOME Ayx => (
-      let val newgoal = (AStmt (th, (EQuote (XCtx (Ayx::l))), B)) in (
+      let val newgoal = (AStmt (th, (EQuote (XCtx ((EQuote Ayx)::l))), (EQuote B))) in (
       Stmt_show newgoal;
-      ([newgoal], (ExisL_tac_val A y x ty))
+      ([newgoal], (ExisL_tac_val (EQuote A) y x ty))
       ) end
   ))
   | _ => (raise (excErr "ExisL_tac: formula in the context does not start with exists"))
@@ -5907,10 +5935,10 @@ fun ExisL_tac (y: Variable)(g:Goal) : Goal list * Validation =
 
 
 (** ForaL_tac **)
-fun ForaL_tac_val (A:PropTerm)(va:Value)(x:Variable) : Validation = (
+fun ForaL_tac_val (tA:PropTerm Term)(va:Value)(x:Variable) : Validation = (
   fn (l:Thm list) =>
    (case l of
-     [th] => ForaL A va x th
+     [th] => ForaL tA va x th
    | _ => (ERROR "validation error"))
   );
 
@@ -5949,10 +5977,10 @@ fun ForaL_tac (t:Class)(g:Goal) : Goal list * Validation = (
 *)
 fun ForaL_tac (va:Value)(g:Goal) : Goal list * Validation =
   (case g of
-    (AStmt (th, (EQuote (XCtx Ant)), Kon)) =>
+    (AStmt (th, (EQuote (XCtx Ant)), (EQuote Kon))) =>
   (case Ant of
     []     => (raise (excErr "ForaL_tac: the context is empty."))
-  | FxA::l =>
+  | (EQuote FxA)::l =>
   (case FxA of
      FFora (ty,(CBind (x,A))) =>
 (
@@ -5962,9 +5990,9 @@ fun ForaL_tac (va:Value)(g:Goal) : Goal list * Validation =
       case Atx_opt of
         NONE => (raise (excErr "ForaL_tac: such substitution is not possible!"))
       | SOME Atx =>
-      let val newgoal = (AStmt (th, (EQuote (XCtx (Atx::l))), Kon)) in (
+      let val newgoal = (AStmt (th, (EQuote (XCtx ((EQuote Atx)::l))), (EQuote Kon))) in (
       Stmt_show newgoal;
-      ([newgoal], (ForaL_tac_val A va x))
+      ([newgoal], (ForaL_tac_val (EQuote A) va x))
       ) end
   end
 )
@@ -5977,10 +6005,10 @@ fun ForaL_tac (va:Value)(g:Goal) : Goal list * Validation =
 
 
 (** ExisR_tac **)
-fun ExisR_tac_val (A:PropTerm)(va:Value)(x:Variable) : Validation = (
+fun ExisR_tac_val (tA:PropTerm Term)(va:Value)(x:Variable) : Validation = (
   fn (l:Thm list) => (
     case l of
-      [th] => ExisR A va x th
+      [th] => ExisR tA va x th
     | _ => (ERROR "validation error")
   )
 );
@@ -5988,7 +6016,7 @@ fun ExisR_tac_val (A:PropTerm)(va:Value)(x:Variable) : Validation = (
 (* TODO: reduce the amount of calls! debug *)
 fun ExisR_tac (va:Value)(g:Goal) : Goal list * Validation =
   (case g of
-    (AStmt (th, (EQuote (XCtx Ant)), Kon)) =>
+    (AStmt (th, (EQuote (XCtx Ant)), (EQuote Kon))) =>
   (case Kon of
       FExis (ty,(CBind (x,A))) => (
   let
@@ -5999,9 +6027,9 @@ fun ExisR_tac (va:Value)(g:Goal) : Goal list * Validation =
         NONE => (raise (excErr "ExisR_tac: such substitution is not possible!"))
       | SOME Atx =>
         (*let val _ = print_endl ("debug2: "^ (PropTerm_upp Atx)) in*)
-      let val newgoal = (AStmt (th, (EQuote (XCtx Ant)), Atx)) in (
+      let val newgoal = (AStmt (th, (EQuote (XCtx Ant)), (EQuote Atx))) in (
       Stmt_show newgoal;
-      ([newgoal], (ExisR_tac_val A va x))
+      ([newgoal], (ExisR_tac_val (EQuote A) va x))
       ) end
   end
       )
@@ -6020,11 +6048,11 @@ val AndR_tac_val : Validation = (
 
 fun AndR_tac (g:Goal) : Goal list * Validation = (
   case g of
-    (AStmt (th, (EQuote (XCtx Ant)), Kon)) => (
+    (AStmt (th, (EQuote (XCtx Ant)), (EQuote Kon))) => (
     case Kon of
       FAnd (A,B) => (
-        ([(AStmt (th, (EQuote (XCtx Ant)), A)),
-          (AStmt (th, (EQuote (XCtx Ant)), B))]
+        ([(AStmt (th, (EQuote (XCtx Ant)), (EQuote A))),
+          (AStmt (th, (EQuote (XCtx Ant)), (EQuote B)))]
           , (AndR_tac_val))
       )
     | _ => (raise (excErr "AndR_tac: Formula is not a conjunction!"))
@@ -6122,7 +6150,7 @@ datatype GoalTree =
 
 
 val InXY = In GlobVar.ctx GlobVar.cty;
-val p_AtoA_goal : Goal = (AStmt (Fau, (EQuote (XCtx [])), InXY --> InXY));
+val p_AtoA_goal : Goal = (AStmt (Fau, (EQuote (XCtx [])), (EQuote (InXY --> InXY))));
 
 
 val current_goal : Goal ref = ref p_AtoA_goal;
@@ -6204,7 +6232,7 @@ fun shen_test () : unit = (
   let
     open GlobVar;
    (* val _ = print "??? start\n";*)
-    val shen_goal:Goal = (AStmt (Fau, (EQuote (XCtx [])), (Exis (vy,OClass) (Fora (vx,OClass) (InXY)))-->(Fora (vx,OClass) (Exis (vy,OClass) (InXY))) ));
+    val shen_goal:Goal = (AStmt (Fau, (EQuote (XCtx [])), (EQuote ((Exis (vy,OClass) (Fora (vx,OClass) (InXY)))-->(Fora (vx,OClass) (Exis (vy,OClass) (InXY))))) ));
   (*
   val shen_tac_variant1:Tactic = (
     ImplR_tac >>
@@ -6257,7 +6285,7 @@ fun shen_test () : unit = (
 *)
 
   val shen_tac = shen_tac_variant4;
-  val shen_goal0= (AStmt (Fau, (EQuote (XCtx [(Fora (vx,OClass) InXY)])), (Exis (vy,OClass) InXY) ));
+  val shen_goal0= (AStmt (Fau, (EQuote (XCtx [(EQuote (Fora (vx,OClass) InXY))])), (EQuote (Exis (vy,OClass) InXY)) ));
   (*([], (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY))) );*)
   val shen_tac0 = (
   (*  ExisL_tac vy >>*)
@@ -6343,10 +6371,10 @@ A,l |- B
 
 fun ImplRE (t:Thm) : Thm =
   case (Thm.stmt t) of
-    (AStmt (th, l, FImpl (A,B))) => (
+    (AStmt (th, l, (EQuote (FImpl (A,B))))) => (
   let
-    val maj = (Weak (EQuote (XCtx [A])) t)         (* A, l |- A --> B *)
-    val min = (InCtx l (Ident Fau A))  (* A, l |- A       *)
+    val maj = (Weak (EQuote (XCtx [(EQuote A)])) t)         (* A, l |- A --> B *)
+    val min = (InCtx l (Ident Fau (EQuote A)))  (* A, l |- A       *)
   in
     MP maj min                     (* A, l |- B       *)
   end)
@@ -6390,10 +6418,10 @@ val AinB = (In ctA ctB);
 val XinY = (In ctX ctY);
   val _ = print_endl "TEST: impl_to_infer ";
   (*val thmAtoB = cheat [XinY] (Impl (Top\/Bot) Top);*)
-  val thmAtoB = cheat Fau (EQuote (XCtx [LL])) (Impl AA BB);
+  val thmAtoB = cheat Fau (EQuote (XCtx [(EQuote LL)])) (EQuote (Impl AA BB));
   val _ = Thm_show thmAtoB;
   val inference = (impl_to_infer thmAtoB);
-  val arg = cheat Fau (EQuote (XCtx [LL])) (AA);
+  val arg = cheat Fau (EQuote (XCtx [(EQuote LL)])) (EQuote (AA));
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -6478,13 +6506,13 @@ QED
 if show_tests then 
 let
   open GlobVar;
-  val _ = Thm_show (And1L BB (Ident Fau AA));
+  val _ = Thm_show (And1L (EQuote BB) (Ident Fau (EQuote AA)));
 in () end else ();
 
 fun and_elim1_I (th:Thm) : Thm =
   case (Thm.stmt th) of
-    (AStmt (theo, l, (FAnd (A,B)))) =>
-      impl_to_infer (InCtx (ctx_of th) (ImplR (And1L B (Ident theo A))) ) th
+    (AStmt (theo, l, (EQuote (FAnd (A,B))))) =>
+      impl_to_infer (InCtx (ctx_of th) (ImplR (And1L (EQuote B) (Ident theo (EQuote A)))) ) th
   | _ => raise (excErr "alert")
 ;
 
@@ -6495,10 +6523,10 @@ let
   open GlobVar;
   val _ = print_endl "";
   val _ = print_endl "TEST: and_elim1_I ";
-  val _ = Thm_show (ImplR (And1L BB (Ident Fau AA)));
+  val _ = Thm_show (ImplR (And1L (EQuote BB) (Ident Fau (EQuote AA))));
 
   val inference = (and_elim1_I);
-  val arg = cheat Fau (EQuote (XCtx [LL])) (AA/\BB); (*Ident (AA/\BB)*)
+  val arg = cheat Fau (EQuote (XCtx [(EQuote LL)])) (EQuote (AA/\BB)); (*Ident (AA/\BB)*)
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -6509,8 +6537,8 @@ in () end else ();
 
 fun and_elim2_I (th:Thm) : Thm =
   case (Thm.stmt th) of
-    (AStmt (theor, l, (FAnd (A,B)))) =>
-      impl_to_infer (InCtx l (ImplR (And2L A (Ident theor B)))) th
+    (AStmt (theor, l, (EQuote (FAnd (A,B))))) =>
+      impl_to_infer (InCtx l (ImplR (And2L (EQuote A) (Ident theor (EQuote B))))) th
   | _ => raise (excErr "alert")
 ;
 
@@ -6521,9 +6549,9 @@ let
   open GlobVar;
   val _ = print_endl "";
   val _ = print_endl "TEST: and_elim2_I ";
-  val _ = Thm_show (ImplR (And2L AA (Ident Fau BB)));
+  val _ = Thm_show (ImplR (And2L (EQuote AA) (Ident Fau (EQuote BB))));
   val inference = (and_elim2_I);
-  val arg = cheat Fau (EQuote (XCtx [LL])) (AA/\BB); (*Ident (AA/\BB)*)
+  val arg = cheat Fau (EQuote (XCtx [(EQuote LL)])) (EQuote (AA/\BB)); (*Ident (AA/\BB)*)
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -6575,7 +6603,7 @@ l |- (phi --> psi)
 
 fun iff_elim_right_I (th:Thm) : Thm =
   case (Thm.stmt th) of
-    (AStmt (theor, l, (FIff (A,B)))) =>
+    (AStmt (theor, l, (EQuote (FIff (A,B))))) =>
       (and_elim1_I (impl_to_infer (Weak l (iff_elim2 A B)) th))
   | _ => raise (excErr "alert")
 ;
@@ -6588,7 +6616,7 @@ if show_tests then let
   val _ = print_endl "TEST: iff_elim_right_I";
 
   val inference = (iff_elim_right_I);
-  val arg = cheat Fau (EQuote (XCtx [LL])) (AA <-> BB);
+  val arg = cheat Fau (EQuote (XCtx [(EQuote LL)])) (EQuote (AA <-> BB));
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -6606,7 +6634,7 @@ l |- (psi --> phi)
 (* later *)
 fun iff_elim_left_I (th:Thm) : Thm =
   case (Thm.stmt th) of
-    (AStmt (theor, tga, (FIff (A,B)))) =>
+    (AStmt (theor, tga, (EQuote (FIff (A,B))))) =>
       (and_elim2_I (impl_to_infer (Weak tga (iff_elim2 A B)) th))
   | _ => raise (excErr "alert")
 ;
@@ -6635,20 +6663,20 @@ fun instance (B:PropTerm)(va:Value)(x:Variable) : Thm =
   in
     case Btx_opt of
       NONE     => ERROR "instance: such substitution is not possible"
-    | SOME Btx => (ForaL B va x (Ident Fau Btx))
+    | SOME Btx => (ForaL (EQuote B) va x (Ident Fau (EQuote Btx)))
   end
 
 fun inst (va:Value)(th:Thm): Thm =
   (*try catch exception*)
   (case (Thm.stmt th) of
-    (AStmt (theor, tga, (FFora (ty,(CBind (x,B)))))) => (
+    (AStmt (theor, tga, (EQuote (FFora (ty,(CBind (x,B))))))) => (
   let
     val _ = if (ty = typeof va) then () else ERROR "inst: Wrong type!" 
     val Btx_opt = (PropTerm_subst va Nat.zero x B)
   in
     case Btx_opt of
       NONE     => ERROR "instance: such substitution is not possible"
-    | SOME Btx => (impl_to_infer (Weak tga (ImplR (ForaL B va x (Ident theor Btx)))) th)
+    | SOME Btx => (impl_to_infer (Weak tga (ImplR (ForaL (EQuote B) va x (Ident theor (EQuote Btx))))) th)
   end)
   | _ => (raise (excErr "inst: alert"))
   )
@@ -6689,7 +6717,7 @@ if show_tests then let
   val th2 = inst (VClass(*VClass*) ctB) th1; (* error here *)
   val _ = Thm_show th2;
   val inference = def_to_intro th2;
-  val arg = cheat Fau (EQuote (XCtx [])) (Exis (vx,OClass) (In ctB ctx));
+  val arg = cheat Fau (EQuote (XCtx [])) (EQuote (Exis (vx,OClass) (In ctB ctx)));
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -6737,7 +6765,7 @@ let open GlobVar in
   Thm_show (check (EpsIndAx_prf tK));
 *)
   print_endl "5. Limitation of size axiom";
-  Stmt_show (AStmt (Fau, (EQuote (XCtx [])), Iff (Neg (Set ctX)) (Exis (vT,OClass) (And (Func ctT) (Sub Sets (Image ctT ctX))))));
+  Stmt_show (AStmt (Fau, (EQuote (XCtx [])), (EQuote (Iff (Neg (Set ctX)) (Exis (vT,OClass) (And (Func ctT) (Sub Sets (Image ctT ctX))))))));
 (*
 (X in V) <--> forall (f function) exists (a set) forall (x in X) : (f(x) =/= y)
 *)
@@ -6766,7 +6794,7 @@ let open GlobVar in
 
   print_endl "Axiom of limitation of size:";
   print_endl "(Sets tight)";
-  Stmt_show (AStmt (Fau, (EQuote (XCtx [])), Impl (Neg (Set ctX)) (Exis (vT,OClass) (And (Func ctT) (Sub Sets (Image ctT ctX))))));
+  Stmt_show (AStmt (Fau, (EQuote (XCtx [])), (EQuote (Impl (Neg (Set ctX)) (Exis (vT,OClass) (And (Func ctT) (Sub Sets (Image ctT ctX))))))));
   print_endl "(Sets universe)";
   ()
   end
@@ -7392,11 +7420,11 @@ fun main_DEMO() = (
   *)
   (* idea: use VClass(*VClass*) instead of VClass at least here*)
   val _ = print_endl (sectioncolor^"Some elementary theorems"^Color_Off^":");  
-  val th5 = ExisR (In ctB ctx) (VClass(*VClass*) ctx) vx (Ident Fau (In ctB ctx));
+  val th5 = ExisR (EQuote (In ctB ctx)) (VClass(*VClass*) ctx) vx (Ident Fau (EQuote (In ctB ctx)));
   val _ = print "th5 : ";
   val _ = Thm_show th5;
 
-  val th1 = Weak (EQuote (XCtx [(In ctB ctx)])) (SetDef vB vx);
+  val th1 = Weak (EQuote (XCtx [(EQuote (In ctB ctx))])) (SetDef vB vx);
   val _ = print "th1 : ";
   val _ = Thm_show th1;
   val th2 = inst (VClass(*VClass*) ctB) th1;
@@ -7458,24 +7486,24 @@ fun main_DEMO() = (
   fun Loeb (fphi:PropTerm) : PropTerm = (
   let
   (*val stm1 = Stmt Tau ectx (CMetaPropTerm (CMetaClass tphi));*)
-  val stm1 = Stmt Tau ectx fphi;
+  val stm1 = Stmt Tau ectx (EQuote fphi);
   val _ = Stmt_upp pp_init stm1;
   (*  val _ = print_endl ("03");*)
   val f001 = Truth stm1;
   (*    val _ = print_endl ("04");*)
   val f002 = Impl f001 fphi;
-  val f003 = Truth (Stmt Tau ectx f002);
+  val f003 = Truth (Stmt Tau ectx (EQuote f002));
   (**
   Idea: 
   type depends on metalevel
   every type of every variable(?) becomes a class,
   **)
-  val f004 = Truth (Stmt Tau ectx fphi); (*(CMetaPropTerm tphi)*)
+  val f004 = Truth (Stmt Tau ectx (EQuote fphi)); (*(CMetaPropTerm tphi)*)
   (*
 (**EERRRORORRR**)  val f004 = Truth (Stmt Tau ectx (*fphi*)(Val2VPropTerm [] (VDec tphi))); (*(CMetaPropTerm tphi)*)
   *)
   val f005 = Impl f003 f004;
-  val f006 = Truth (Stmt Qau ectx f005);
+  val f006 = Truth (Stmt Qau ectx (EQuote f005));
   in 
     f006
   end);
@@ -7496,12 +7524,12 @@ fun main_DEMO() = (
   val _ = print_endl ("2) in the most laconic higher-order notation");
   val f007 = Fora (vphi,TProp) (Loeb fphi);  
   val _ = PropTerm_show f007;
-  val f001 = Truth (AStmt (Tau, ectx, Bot));
+  val f001 = Truth (AStmt (Tau, ectx, (EQuote Bot)));
   val f002 = Neg f001;
-  val f003 = Truth (Stmt Tau ectx f002);
-  val f004 = Truth (Stmt Tau ectx Bot );
+  val f003 = Truth (Stmt Tau ectx (EQuote f002));
+  val f004 = Truth (Stmt Tau ectx (EQuote Bot) );
   val f005 = Impl (Neg f004) (Neg f003);
-  val f006 = Truth (Stmt Qau ectx f005);  
+  val f006 = Truth (Stmt Qau ectx (EQuote f005));  
   (*val _ = print_endl ("");*)
   val _ = print_endl (subsectioncolor^sGoedel^"'s second incompleteness theorem"^Color_Off^":"^Color_Off);        
   val _ = PropTerm_show f006;
