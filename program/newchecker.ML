@@ -2219,7 +2219,7 @@ and CongType =
 fun CongType_upp (st:pp_state) (ty:CongType) : string =
   case ty of
     OSmallType smty    => String_toColoredString (SetType_pp (st:pp_state) smty) SMALL_TYPE_COLOR
-  | (*TLarge _*) _ => String_toColoredString ("Class"                      )       TYPE_COLOR
+  | (*TLarge _*) _ => String_toColoredString ("(Class?)"                      )       TYPE_COLOR
 ;
 
 (*
@@ -3202,9 +3202,10 @@ and 'a Term =
 *)
 fun Term_isFree (a_isFree : isFree_state -> ''a -> bool) (st:isFree_state) (at:''a Term) : bool = 
   case at of
-    EVar       (v:Variable) => (raise (excErr "not yet implemented"))
-  | EQuote     (a:''a)       => (raise (excErr "not yet implemented"))
-  | EAntiquote (att:''a TermTerm) => (raise (excErr "not yet implemented"))  
+    EVar       (v:Variable) => (raise (excErr "not yet implemented(1)"))
+  | EQuote     (a:''a)       => (a_isFree st a)
+  (*(raise (excErr "not yet implemented(2)"))*)
+  | EAntiquote (att:''a TermTerm) => (raise (excErr "not yet implemented(3)"))  
 ;
 (*(bovar : (Variable * CongType) list)*)
 
