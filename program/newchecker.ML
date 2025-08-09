@@ -342,9 +342,16 @@ datatype ('ty,'a) Bound =
 
 (** SML-type of bindings: **)
 (* 1) for cases when the type is know automatically *)
-datatype 'at Bound =
+datatype 'at Bound = (* ToDo: rename to CBound *)
     CBind of Variable * 'at
 ;
+
+type 'CongType TVariable = Variable * 'CongType;
+
+datatype ('CongType,'at) TBound =
+    TBind of ('CongType TVariable) * 'at
+;
+
 (* 2) for cases when the it is not *)
 (*
 
@@ -2368,7 +2375,7 @@ fun typeof (va:Value) : CongType =
   (* Small types: *)
   | VSet      s => OSmallType (smalltypeof s)
   (*
-  | VVariable v => TVariable
+  | VVariable v => TVariable (*obsolete*)
   *)
 (*    OSmallType smty => (SetType_pp (st:pp_state) smty) (*silent including*)*)
   | VProp     _ => OProp
