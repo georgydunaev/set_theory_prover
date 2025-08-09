@@ -185,8 +185,8 @@ Typing relations:
 signature SMLTYPES =
 sig
 eqtype Variable
-eqtype 'a Bound
-eqtype 'b Term   (* maybe get rid of this! (by moving defs of Variable, Bound, Term upward) *)
+eqtype 'a LBound
+eqtype 'b Term   (* maybe get rid of this! (by moving defs of Variable, LBound, Term upward) *)
 eqtype Stmt
 eqtype PropTerm
 eqtype Ctx
@@ -233,7 +233,7 @@ datatype 'a Tree =
   |     PForaR_tree  of  PropTerm * Variable * Variable * CongType * ('a Tree)
   |     PExisL_tree  of  PropTerm * Variable * Variable * CongType * ('a Tree)
 
-  |   PComprAx_tree  of  PropTerm Bound
+  |   PComprAx_tree  of  PropTerm LBound
   |  PEpsIndAx_tree  of  ClassTerm
   |  PPowSetAx_tree  of  ClassTerm
   |     PEqDef_tree  of   Variable * Variable
@@ -333,7 +333,7 @@ struct (:> )
   val (ty:CongType);(*opaque, cannot be changed*)
 end
 
-datatype ('ty,'a) Bound =
+datatype ('ty,'a) LBound =
     CBind of ('ty Variable) * 'a
 ;
 
@@ -342,7 +342,7 @@ datatype ('ty,'a) Bound =
 
 (** SML-type of bindings: **)
 (* 1) for cases when the type is know automatically *)
-datatype 'at Bound = (* ToDo: rename to CBound *)
+datatype 'at LBound = (* ToDo: rename to LBound *)
     CBind of Variable * 'at
 ;
 
@@ -356,7 +356,7 @@ datatype ('CongType,'at) TBound =
 (*
 
 datatype ('CongType,'at) TBound = (* todo: actually use it *)
-    CTBind of 'CongType * ('at Bound)
+    CTBind of 'CongType * ('at LBound)
 ;
 
 OR
@@ -399,16 +399,16 @@ datatype ClassTerm = (* needed for representing classes *)
   (** Class variable: **)
   | CVar   of Variable
   (** Class comprehension: **)
-  | CKappa of PropTerm Bound
+  | CKappa of PropTerm LBound
   (* in this case, it is automatically assumed that type of the binding variable is OClass *)
 (*CLam
   (** Lambda-abstraction: **)
-  | CLam   of ClassTerm Bound (* avoid using it, maybe delete it*)
+  | CLam   of ClassTerm LBound (* avoid using it, maybe delete it*)
 *)
   (** Indefinite description: **)
-  | CEps   of PropTerm Bound
+  | CEps   of PropTerm LBound
   (** Definite description: **)
-  | CIota  of PropTerm Bound
+  | CIota  of PropTerm LBound
   (**==============META:================**)
 (*META-*)
   (** Quotation and antiquotation for classes: **)
@@ -606,16 +606,16 @@ and
   | FOr    of PropTerm * PropTerm
   (* Simple variant of quantifiers don't need a type. 
      For them "Class" is assumed to be the type of the bound variable.
-  | FSimpleFora of (PropTerm Bound)
-  | FSimpleExis of (PropTerm Bound)
+  | FSimpleFora of (PropTerm LBound)
+  | FSimpleExis of (PropTerm LBound)
   *)
-  | FFora  of CongType * (PropTerm Bound)
-  | FExis  of CongType * (PropTerm Bound)
+  | FFora  of CongType * (PropTerm LBound)
+  | FExis  of CongType * (PropTerm LBound)
 (** For quantifiers, "a type of variable" must be stated explicitly for variable binding. **)
 (*| FTruth   of (ClassTerm * ClassTerm * ClassTerm) *)  (**L(* a boring first-order version of $\vdash$ *)L**) 
   | FIn    of ClassTerm * ClassTerm
   (** **)
-  | FIs    of ClassTerm * (PropTerm Bound) 
+  | FIs    of ClassTerm * (PropTerm LBound) 
   (*NEW; FIs means that a predicate on classes is true on a class. *)
   (**===========TEMPORARY:=============**)
   (*| FSubst of*)
@@ -703,8 +703,8 @@ It may be possible to track this. (But also, why it is important for my tasks?..
   | SYString
 
   (*** NON-CONSTANTS ***)
-  | SYPi of SetType Bound (* todo: move to CongType *)
-  (** It is here instead of "Expr Bound", since range must be a small type, not a function. **) 
+  | SYPi of SetType LBound (* todo: move to CongType *)
+  (** It is here instead of "Expr LBound", since range must be a small type, not a function. **) 
   (**** Universes: (Assuming Tarski's axiom.) ****)
   | SYUn of nat (** A simple variant of implementation. ToDo: index type for universes. **)
   (** SYCongTypeTerms is a set-level type of terms of any particular conglomerate-level type. **)
@@ -726,7 +726,7 @@ and CongType = (* NAMES ARE AS IN THEORY *)
     (* no variables here! *)
     (* Terms of ? *)
   (** user-defined conglomerates: **)
-    CongDef of PropTerm Bound
+    CongDef of PropTerm LBound
   (**  pre-defined conglomerates: **)
   | OProp  (* (lam C, (C subset of { {} } ) ) , but may be better to keep underspecified *) 
   (* size of OProp is unspecified *)
@@ -850,7 +850,7 @@ and Expr = (** to be developed... Make it abstract ('E, 'Y) Expr. **)
   (** General **)
     var of Variable     (** variables   **)  (*it used to be Variable *)
   | con of Value        (** constants   **)
-  | abs of CongType * (Expr Bound)   (** abstraction **) (*it used to be SetType*)
+  | abs of CongType * (Expr LBound)   (** abstraction **) (*it used to be SetType*)
   | app of Expr * Expr  (** application **)
 (*
 and 'a Tree =
@@ -887,7 +887,7 @@ and 'a Tree =
   |     PForaR_cmd  of  PropTerm * Variable * Variable * CongType * ('a Tree)
   |     PExisL_cmd  of  PropTerm * Variable * Variable * CongType * ('a Tree)
 
-  |   PComprAx_cmd  of  PropTerm Bound
+  |   PComprAx_cmd  of  PropTerm LBound
   |  PEpsIndAx_cmd  of  ClassTerm
   |  PPowSetAx_cmd  of  ClassTerm
   |     PEqDef_cmd  of   Variable * Variable
@@ -934,7 +934,7 @@ and
   |     PForaR_cmd  of  PropTerm * Variable * Variable * CongType * Cmd
   |     PExisL_cmd  of  PropTerm * Variable * Variable * CongType * Cmd
 
-  |   PComprAx_cmd  of  PropTerm Bound
+  |   PComprAx_cmd  of  PropTerm LBound
   |  PEpsIndAx_cmd  of  ClassTerm
   |  PPowSetAx_cmd  of  ClassTerm
   |     PEqDef_cmd  of   Variable * Variable
@@ -1011,7 +1011,7 @@ L**)
   |    PReduct_prf of Prf
   *)
   (** Built-in Axioms: **)
-  |   PComprAx_prf of PropTerm Bound (* (W:ClassTerm).phi *)
+  |   PComprAx_prf of PropTerm LBound (* (W:ClassTerm).phi *)
   (**L(* Epsilon induction: $((\power K \subseteq K) \implies (\V \subseteq K))$ *)L**)
   |  PEpsIndAx_prf of ClassTerm(*K*)
   (* it is ok to use Class here, since no side conditions required. *)
@@ -1042,7 +1042,7 @@ type Term =  Term
 structure SMLTypes : SMLTYPES = 
 struct
   type Variable = Variable
-  type 'a Bound = 'a Bound
+  type 'a LBound = 'a LBound
   type 'a Term = 'a Term
   type Stmt = Stmt
   type PropTerm = PropTerm
@@ -1176,7 +1176,7 @@ sig
   val MP : Thm -> Thm -> Thm
   val IffDef : PropTerm -> PropTerm -> Thm
   val EqDef : Variable -> Variable -> Thm
-  val ComprAx : (PropTerm Bound) -> Thm
+  val ComprAx : (PropTerm LBound) -> Thm
   val EpsIndAx : ClassTerm -> Thm
   val PowSetAx : ClassTerm -> Thm
   val PowDef : Variable -> ClassTerm -> Thm
@@ -1757,7 +1757,7 @@ val TCongTypeTerms = OSmallType o SYCongTypeTerms o EQuote;
 val TFm = TCongTypeTerms OProp;
 
 (**  Semantics of CongType **)
-fun sem (cy:CongType) (freshv:Variable list ref) : PropTerm Bound =
+fun sem (cy:CongType) (freshv:Variable list ref) : PropTerm LBound =
 let
 (*
   val (v:Variable) = PropTerm_fresh ...
@@ -1768,7 +1768,7 @@ let
 in
   case cy of 
   (** user-defined conglomerates: **)
-    CongDef (a:PropTerm Bound) => a
+    CongDef (a:PropTerm LBound) => a
   (**  pre-defined conglomerates: **)
   | OProp => (Bind v (Sub (CVar v) EmptySetSingletone))
   | OSet =>  (Bind v (Exis (v2,OClass) ((In (CVar v) (CVar v2)))))
@@ -1780,7 +1780,7 @@ in
 end
 ;
 (*
-fun semTerm (cy:CongType Term) (freshv:Variable list ref) : (PropTerm Bound) Term =
+fun semTerm (cy:CongType Term) (freshv:Variable list ref) : (PropTerm LBound) Term =
   case cy of
     EVar   v => EVar ("Emb v")
   | EQuote q => EQuote (sem q freshv)
@@ -1788,7 +1788,7 @@ fun semTerm (cy:CongType Term) (freshv:Variable list ref) : (PropTerm Bound) Ter
 ;
 *)
 (*
-fun app (P:PropTerm Bound) (t:ClassTerm) = 
+fun app (P:PropTerm LBound) (t:ClassTerm) = 
   case P of
     Bind v f =>  PropTerm_subst (v,t) f
 *)
@@ -2294,7 +2294,7 @@ and
 ;
 (*
 and CongType =
-    CongDef of PropTerm Bound
+    CongDef of PropTerm LBound
   (**  pre-defined conglomerates: **)
   | OProp  (* (lam C, (C subset of { {} } ) ) , but may be better to keep unspecified *) 
   (* size of OProp is unspecified *)
@@ -2727,7 +2727,7 @@ and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
   end
   end
 and
- PropTermTBound_upp (ty:CongType) (st:pp_state) (bvf:PropTerm Bound) : string =
+ PropTermTBound_upp (ty:CongType) (st:pp_state) (bvf:PropTerm LBound) : string =
  case bvf of
    (CBind (v, f)) => 
  (display_bvar (st:pp_state) v ty)^","^(PropTerm_upp_hlp (addbind (v,ty) st)
@@ -2930,10 +2930,10 @@ val disj_list : bool list -> bool =
 
 (** DELAY
 
-fun Bound_compaq
+fun LBound_compaq
   (A_compaq : ''a -> ''a)  
-  (B:(''a Bound))
-  : (''a Bound)
+  (B:(''a LBound))
+  : (''a LBound)
 = (
   case B of
     CBind (v,f) => (
@@ -3004,8 +3004,8 @@ and ClassTerm_compaq (t:ClassTerm) : ClassTerm =
     namelvl (vna, vlvl) => CVar (namelvl (vna, Nat.succ vlvl))
   | Cc => Cc
 (*  | CEps (v, f) => if Variable_eq x v then false else (PropTerm_isFree bovar x f) *)
-  | CKappa B => CKappa (Bound_compaq PropTerm_compaq B)
-  | CLam t   => CLam (Bound_compaq ClassTerm_compaq t)  (* avoid *)
+  | CKappa B => CKappa (LBound_compaq PropTerm_compaq B)
+  | CLam t   => CLam (LBound_compaq ClassTerm_compaq t)  (* avoid *)
     
   | CEmptySet => CEmptySet
   | CPower t  => CPower (ClassTerm_compaq t)i
@@ -3024,8 +3024,8 @@ and PropTerm_compaq (A:PropTerm): PropTerm =
   | FIff  (f1, f2) => FIff ((PropTerm_compaq f1),(PropTerm_compaq f2))
   | FAnd  (f1, f2) => FAnd ((PropTerm_compaq f1),(PropTerm_compaq f2))
   | FOr   (f1, f2) => FOr ((PropTerm_compaq f1),(PropTerm_compaq f2))
-  | FFora (ty,B) => FFora (ty,Bound_compaq PropTerm_compaq B)
-  | FExis (ty,B) => FExis (ty,Bound_compaq PropTerm_compaq B)
+  | FFora (ty,B) => FFora (ty,LBound_compaq PropTerm_compaq B)
+  | FExis (ty,B) => FExis (ty,LBound_compaq PropTerm_compaq B)
   | FEq (t1,t2) => FEq ((ClassTerm_compaq t1),(ClassTerm_compaq t2))
   | FTruth s => FTruth (Stmt_compaq s)
   | FIn (t1,t2) => FIn ((ClassTerm_compaq t1),(ClassTerm_compaq t2))
@@ -3057,10 +3057,10 @@ fun compaq (q) = q;
 (******** meta function ********)
 (*********************************)
 
-fun Bound_meta
+fun LBound_meta
   (A_meta : ''a -> ''a)  
-  (B:(''a Bound))
-  : (''a Bound)
+  (B:(''a LBound))
+  : (''a LBound)
 = (
   case B of
     CBind (v,f) => (
@@ -3206,9 +3206,9 @@ and ClassTerm_meta (t:ClassTerm) : ClassTerm =
   | Cc => Cc
 (*??  | CEps (v, f) => if Variable_eq x v then false else (PropTerm_meta bovar x f) *)
 (* TODO: iota *) 
-  | CKappa B  => CKappa (Bound_meta PropTerm_meta B)
+  | CKappa B  => CKappa (LBound_meta PropTerm_meta B)
 (*CLam
-  | CLam t    => CLam (Bound_meta ClassTerm_meta t)  (* avoid *)
+  | CLam t    => CLam (LBound_meta ClassTerm_meta t)  (* avoid *)
 *)    
   | CEmptySet => CEmptySet
   | CPower t  => CPower (ClassTerm_meta t)
@@ -3229,8 +3229,8 @@ and PropTerm_meta (A:PropTerm): PropTerm =
   | FIff  (f1, f2) => FIff ((PropTerm_meta f1),(PropTerm_meta f2))
   | FAnd  (f1, f2) => FAnd ((PropTerm_meta f1),(PropTerm_meta f2))
   | FOr   (f1, f2) => FOr ((PropTerm_meta f1),(PropTerm_meta f2))
-  | FFora (ty,B) => FFora (ty,Bound_meta PropTerm_meta B)
-  | FExis (ty,B) => FExis (ty,Bound_meta PropTerm_meta B)
+  | FFora (ty,B) => FFora (ty,LBound_meta PropTerm_meta B)
+  | FExis (ty,B) => FExis (ty,LBound_meta PropTerm_meta B)
   | FEq (t1,t2) => FEq ((ClassTerm_meta t1),(ClassTerm_meta t2))
   | FTruth s => FTruth (Stmt_meta s)
   | FIn (t1,t2) => FIn ((ClassTerm_meta t1),(ClassTerm_meta t2))
@@ -3286,7 +3286,7 @@ val isFree_init : isFree_state = ss_cons [] [] Nat.zero;
 *)
 (* Double check: *)
 (* Polymorphic function: *)
-fun Bound_isFree (et:CongType)(*expected type*)
+fun LBound_isFree (et:CongType)(*expected type*)
   (a_isFree : isFree_state -> ''a -> bool)
   (st:isFree_state)
 (*
@@ -3294,7 +3294,7 @@ fun Bound_isFree (et:CongType)(*expected type*)
   (x:Variable * CongType)
   (aqtcnt:nat)
 *)
-  (B:(''a Bound))
+  (B:(''a LBound))
   : bool 
 = 
 let
@@ -3443,10 +3443,10 @@ in
     )
   | Cc => false
 (*  | CEps (v, f) => if Variable_eq x v then false else (PropTerm_isFree bovar x f) *)
-(*  | CKappa B => BoundPropTerm_isFree bovar x B *)
-  | CKappa B => Bound_isFree OClass PropTerm_isFree (st:isFree_state) B
+(*  | CKappa B => LBoundPropTerm_isFree bovar x B *)
+  | CKappa B => LBound_isFree OClass PropTerm_isFree (st:isFree_state) B
 (*CLam
-  | CLam t   => Bound_isFree OClass ClassTerm_isFree (st:isFree_state) t  (* avoid *)
+  | CLam t   => LBound_isFree OClass ClassTerm_isFree (st:isFree_state) t  (* avoid *)
 *)
 (*
   | CNone => false
@@ -3523,8 +3523,8 @@ and PropTerm_isFree (st:isFree_state)(A:PropTerm): bool =
   | FIff  (f1, f2) => ((PropTerm_isFree (st:isFree_state) f1) orelse (PropTerm_isFree (st:isFree_state) f2))
   | FAnd  (f1, f2) => ((PropTerm_isFree (st:isFree_state) f1) orelse (PropTerm_isFree (st:isFree_state) f2))
   | FOr   (f1, f2) => ((PropTerm_isFree (st:isFree_state) f1) orelse (PropTerm_isFree (st:isFree_state) f2))
-  | FFora (ty,B) => Bound_isFree ty PropTerm_isFree (st:isFree_state) B
-  | FExis (ty,B) => Bound_isFree ty PropTerm_isFree (st:isFree_state) B
+  | FFora (ty,B) => LBound_isFree ty PropTerm_isFree (st:isFree_state) B
+  | FExis (ty,B) => LBound_isFree ty PropTerm_isFree (st:isFree_state) B
   | FEq (t1,t2) => (ClassTerm_isFree (st:isFree_state) t1) orelse (ClassTerm_isFree (st:isFree_state) t2)
 (*
   | FExists t => (ClassTerm_isFree bovar x t)
@@ -3785,7 +3785,7 @@ end
 ;
 
 (* use two setters? *)
-fun Bound_state mtvv (ss:ss_state) =
+fun LBound_state mtvv (ss:ss_state) =
 let
   val acc    = (#field_acc    ss)
   val rl     = (#field_rl     ss) 
@@ -3795,15 +3795,14 @@ in
 end; 
 
 (*(TYPEDVARLIST) -> (Restr list) -> nat*)
-fun
-Bound_simsubst (et:CongType)
+fun LBound_simsubst (et:CongType)
 (A_simsubst :  ss_state -> 'a -> 'a option)
 (ss:ss_state)
-(B:'a Bound): ('a Bound) option =
+(B:'a LBound): ('a LBound) option =
   case B of
     CBind (vvm, ff) =>
   let val mtvv = (vvm,et) in
-        (Option.map (Bind vvm) (A_simsubst (Bound_state mtvv ss) ff))
+        (Option.map (Bind vvm) (A_simsubst (LBound_state mtvv ss) ff))
   end
 ;
 
@@ -4033,7 +4032,7 @@ val   PropTermVariable_simsubst =
 
 
 fun
-(*  BoundPropTerm_va1 (unary_f:PropTerm->BoundPropTerm) (acc : TYPEDVARLIST) (rl:Restr list) (f:PropTerm) : BoundPropTerm option=
+(*  LBoundPropTerm_va1 (unary_f:PropTerm->BoundPropTerm) (acc : TYPEDVARLIST) (rl:Restr list) (f:PropTerm) : LBoundPropTerm option=
     Option.map unary_f (PropTerm_simsubst acc rl f)
 and*)
   va1_class (unary_f:PropTerm->ClassTerm) (ss:ss_state) (f:PropTerm) : ClassTerm option =
@@ -4046,10 +4045,10 @@ and
     Option_map2 binary_f (PropTerm_simsubst (ss:ss_state) f1) (PropTerm_simsubst (ss:ss_state) f2)
 and
 (*
-BoundPropTerm_simsubst : (TYPEDVARLIST) -> (Restr list) -> PropTerm -> PropTerm option = (Bound_simsubst PropTerm_simsubst)
+BoundPropTerm_simsubst : (TYPEDVARLIST) -> (Restr list) -> PropTerm -> PropTerm option = (LBound_simsubst PropTerm_simsubst)
 *)
 (*
-BoundPropTerm_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (B:PropTerm Bound): (PropTerm Bound) option =
+BoundPropTerm_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (B:PropTerm LBound): (PropTerm LBound) option =
   case B of
     CBind (vv,ff) =>
         (Option.map (Bind vv) (PropTerm_simsubst (vv::acc) (clean_rl vv rl) ff))
@@ -4143,9 +4142,9 @@ in
   case u of
     CVar v   => (ClassVariable_simsubst (ss:ss_state) v)
   | Cc       => SOME Cc
-  | CKappa B => Option.map CKappa ((Bound_simsubst OClass PropTerm_simsubst) (ss:ss_state) B)
+  | CKappa B => Option.map CKappa ((LBound_simsubst OClass PropTerm_simsubst) (ss:ss_state) B)
 (*CLam
-  | CLam   b => Option.map CLam   ((Bound_simsubst OClass ClassTerm_simsubst) (ss:ss_state) b) (* b - bound class*)
+  | CLam   b => Option.map CLam   ((LBound_simsubst OClass ClassTerm_simsubst) (ss:ss_state) b) (* b - bound class*)
 *)
   (**
  CKappa (vv,ff) =>
@@ -4201,9 +4200,9 @@ and
   | FAnd  (f1, f2) => va2 And  (ss:ss_state) f1 f2
   | FOr   (f1, f2) => va2 Or   (ss:ss_state) f1 f2
   | FFora (ty,B) =>
-      Option.map (fn q=>FFora (ty,q)) ((Bound_simsubst ty PropTerm_simsubst) (ss:ss_state) B)
+      Option.map (fn q=>FFora (ty,q)) ((LBound_simsubst ty PropTerm_simsubst) (ss:ss_state) B)
   | FExis (ty,B) =>
-      Option.map (fn q=>FExis (ty,q)) ((Bound_simsubst ty PropTerm_simsubst) (ss:ss_state) B)
+      Option.map (fn q=>FExis (ty,q)) ((LBound_simsubst ty PropTerm_simsubst) (ss:ss_state) B)
 (*
   | FFora (v, f) => va1 (Fora v) (v::acc) (clean_rl v rl) (aqtcnt:nat) f
   | FExis (v, f) => va1 (Exis v) (v::acc) (clean_rl v rl) (aqtcnt:nat) f
@@ -5185,8 +5184,8 @@ fun EqDef_stmt (A':Variable) (B': Variable) : Stmt = (
 
 {x|phi}[x/W]
 Class (Bind W phi)
-Class: BoundPropTerm -> PropTerm
-Forall: BoundPropTerm -> PropTerm
+Class: LBoundPropTerm -> PropTerm
+Forall: LBoundPropTerm -> PropTerm
 
 (Bind W phi)[x/W] = (Bind W phi)[]
 (Bind W phi)[x/Q] = (Bind W phi[x/Q])
@@ -5247,7 +5246,7 @@ It is assumed, that the user knows what he wants.
 
 (** (W in {W|phi}) <-> ((W set)/\(phi)) **)
 (*fun ComprAx_stmt (W':Variable)(phi:PropTerm) : Stmt =*)
-fun ComprAx_stmt (bphi:PropTerm Bound) : Stmt =
+fun ComprAx_stmt (bphi:PropTerm LBound) : Stmt =
   case bphi of
     CBind (W', phi) => 
   let
@@ -5441,7 +5440,7 @@ struct
   (* fun MP ((s1,p1):Thm) ((s2,p2):Thm) : Thm = (MP_stmt s1 s2, MP_prf p1 p2); *)
   fun IffDef (A:PropTerm)(B:PropTerm) : Thm = (IffDef_stmt A B, IffDef_prf A B)
   fun EqDef (A':Variable) (B':Variable) : Thm = (EqDef_stmt A' B', EqDef_prf A' B')
-  fun ComprAx (bphi:PropTerm Bound) : Thm = (ComprAx_stmt bphi, ComprAx_prf bphi)
+  fun ComprAx (bphi:PropTerm LBound) : Thm = (ComprAx_stmt bphi, ComprAx_prf bphi)
   fun EpsIndAx (K:ClassTerm) : Thm = (EpsIndAx_stmt K, EpsIndAx_prf K);
   fun PowSetAx (A:ClassTerm) : Thm = (PowSetAx_stmt A, PowSetAx_prf A);
   (*|  PPowSetAx_prf of ClassTerm (* (A set) -> (Pow(A))*)*)
@@ -6967,7 +6966,7 @@ or in... ?
 Definitions: (constructors of type Prf; rules of the 1st order logic are ommited)
 {t|phi, x bound} := {z| exists x : t = z /\ phi }  (* z is not free neither in t not in phi *)
                   = Class (z. (exists x : t = z /\ phi))
-Compr : Bound PropTerm -> ClassTerm
+Compr : LBound PropTerm -> ClassTerm
 
    { } = {x|Bot} (* compl. = 2 *)
     V  = {x|Top}
