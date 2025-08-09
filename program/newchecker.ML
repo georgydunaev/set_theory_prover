@@ -341,7 +341,7 @@ datatype ('ty,'a) LBound =
 *)
 
 (** SML-type of bindings: **)
-(* 1) for cases when the type is know automatically *)
+(* 1) for cases when the type is known automatically to be a "Class": *)
 datatype 'at LBound = (* ToDo: rename to LBound *)
     CBind of Variable * 'at
 ;
@@ -352,7 +352,7 @@ datatype ('CongType,'at) TBound =
     TBind of ('CongType TVariable) * 'at
 ;
 
-(* 2) for cases when the it is not *)
+(* 2) for cases when the type is not known: *)
 (*
 
 datatype ('CongType,'at) TBound = (* todo: actually use it *)
@@ -3029,7 +3029,7 @@ and PropTerm_compaq (A:PropTerm): PropTerm =
   | FEq (t1,t2) => FEq ((ClassTerm_compaq t1),(ClassTerm_compaq t2))
   | FTruth s => FTruth (Stmt_compaq s)
   | FIn (t1,t2) => FIn ((ClassTerm_compaq t1),(ClassTerm_compaq t2))
-  | FIs (t1,t2) => FIs ((ClassTerm_compaq t1),(ClassTerm_compaq t2))
+  | FIs (t1,) => FIs ((ClassTerm_compaq t1),())
   | FSet t => FSet (ClassTerm_compaq t)
   | FFunc t => FFunc (ClassTerm_compaq t)
   | FSub (t1,t2) => FSub ((ClassTerm_compaq t1),(ClassTerm_compaq t2))
@@ -3234,9 +3234,7 @@ and PropTerm_meta (A:PropTerm): PropTerm =
   | FEq (t1,t2) => FEq ((ClassTerm_meta t1),(ClassTerm_meta t2))
   | FTruth s => FTruth (Stmt_meta s)
   | FIn (t1,t2) => FIn ((ClassTerm_meta t1),(ClassTerm_meta t2))
-(*
-  | FIs (t1,bvf) => FIs ((ClassTerm_meta t1),(PropTermCBound_meta bvf))
-*)
+  | FIs (t1,bvf) => FIs ((ClassTerm_meta t1),(LBound_meta PropTerm_meta bvf))
   | FSet t => FSet (ClassTerm_meta t)
   | FFunc t => FFunc (ClassTerm_meta t)
   | FSub (t1,t2) => FSub ((ClassTerm_meta t1),(ClassTerm_meta t2))
@@ -3317,6 +3315,8 @@ in
 ))
 end
 ;
+
+
 (*DEPRECATED
 fun Shift_isFree
   (a_isFree : BOUND -> (Variable * CongType) -> nat -> ''a -> bool)  
@@ -3549,7 +3549,8 @@ and PropTerm_isFree (st:isFree_state)(A:PropTerm): bool =
     )
   *)
   
-  | FIn (t1,t2) => (ClassTerm_isFree (st:isFree_state) t1) orelse (ClassTerm_isFree (st:isFree_state) t2)
+  | FIn (t1,t2) => (ClassTerm_isFree (st:isFree_state) t1) orelse (ClassTerm_isFree (st:isFree_state) t2)  
+  | FIs (t1,bvf) => (ClassTerm_isFree (st:isFree_state) t1) orelse (LBound_isFree OClass PropTerm_isFree (st:isFree_state) bvf)
   | FSet t => (ClassTerm_isFree (st:isFree_state) t)
   | FFunc t =>  (ClassTerm_isFree (st:isFree_state) t)
   | FSub (t1,t2) => (ClassTerm_isFree (st:isFree_state) t1) orelse (ClassTerm_isFree (st:isFree_state) t2)
