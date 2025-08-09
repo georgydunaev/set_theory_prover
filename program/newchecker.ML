@@ -3284,7 +3284,7 @@ val isFree_init : isFree_state = ss_cons [] [] Nat.zero;
 *)
 (* Double check: *)
 (* Polymorphic function: *)
-fun LBound_isFree (et:CongType)(*expected type*)
+fun TLBound_isFree (et:CongType)(*expected type*)
   (a_isFree : isFree_state -> ''a -> bool)
   (st:isFree_state)
 (*
@@ -3315,6 +3315,8 @@ in
 ))
 end
 ;
+
+fun LBound_isFree st = TLBound_isFree OClass st;
 
 
 (*DEPRECATED
@@ -3444,9 +3446,9 @@ in
   | Cc => false
 (*  | CEps (v, f) => if Variable_eq x v then false else (PropTerm_isFree bovar x f) *)
 (*  | CKappa B => LBoundPropTerm_isFree bovar x B *)
-  | CKappa B => LBound_isFree OClass PropTerm_isFree (st:isFree_state) B
+  | CKappa B => LBound_isFree PropTerm_isFree (st:isFree_state) B
 (*CLam
-  | CLam t   => LBound_isFree OClass ClassTerm_isFree (st:isFree_state) t  (* avoid *)
+  | CLam t   => LBound_isFree ClassTerm_isFree (st:isFree_state) t  (* avoid *)
 *)
 (*
   | CNone => false
@@ -3523,8 +3525,8 @@ and PropTerm_isFree (st:isFree_state)(A:PropTerm): bool =
   | FIff  (f1, f2) => ((PropTerm_isFree (st:isFree_state) f1) orelse (PropTerm_isFree (st:isFree_state) f2))
   | FAnd  (f1, f2) => ((PropTerm_isFree (st:isFree_state) f1) orelse (PropTerm_isFree (st:isFree_state) f2))
   | FOr   (f1, f2) => ((PropTerm_isFree (st:isFree_state) f1) orelse (PropTerm_isFree (st:isFree_state) f2))
-  | FFora (ty,B) => LBound_isFree ty PropTerm_isFree (st:isFree_state) B
-  | FExis (ty,B) => LBound_isFree ty PropTerm_isFree (st:isFree_state) B
+  | FFora (ty,B) => TLBound_isFree ty PropTerm_isFree (st:isFree_state) B
+  | FExis (ty,B) => TLBound_isFree ty PropTerm_isFree (st:isFree_state) B
   | FEq (t1,t2) => (ClassTerm_isFree (st:isFree_state) t1) orelse (ClassTerm_isFree (st:isFree_state) t2)
 (*
   | FExists t => (ClassTerm_isFree bovar x t)
@@ -3550,7 +3552,7 @@ and PropTerm_isFree (st:isFree_state)(A:PropTerm): bool =
   *)
   
   | FIn (t1,t2) => (ClassTerm_isFree (st:isFree_state) t1) orelse (ClassTerm_isFree (st:isFree_state) t2)  
-  | FIs (t1,bvf) => (ClassTerm_isFree (st:isFree_state) t1) orelse (LBound_isFree OClass PropTerm_isFree (st:isFree_state) bvf)
+  | FIs (t1,bvf) => (ClassTerm_isFree (st:isFree_state) t1) orelse (LBound_isFree PropTerm_isFree (st:isFree_state) bvf)
   | FSet t => (ClassTerm_isFree (st:isFree_state) t)
   | FFunc t =>  (ClassTerm_isFree (st:isFree_state) t)
   | FSub (t1,t2) => (ClassTerm_isFree (st:isFree_state) t1) orelse (ClassTerm_isFree (st:isFree_state) t2)
