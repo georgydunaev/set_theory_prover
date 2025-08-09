@@ -3798,7 +3798,7 @@ in
 end; 
 
 (*(TYPEDVARLIST) -> (Restr list) -> nat*)
-fun LBound_simsubst (et:CongType)
+fun TLBound_simsubst (et:CongType)
 (A_simsubst :  ss_state -> 'a -> 'a option)
 (ss:ss_state)
 (B:'a LBound): ('a LBound) option =
@@ -3808,6 +3808,8 @@ fun LBound_simsubst (et:CongType)
         (Option.map (Bind vvm) (A_simsubst (LBound_state mtvv ss) ff))
   end
 ;
+
+fun LBound_simsubst a_simsubst = TLBound_simsubst OClass a_simsubst;
 
 (*
 all necessary functions function for a type as one object
@@ -4145,9 +4147,9 @@ in
   case u of
     CVar v   => (ClassVariable_simsubst (ss:ss_state) v)
   | Cc       => SOME Cc
-  | CKappa B => Option.map CKappa ((LBound_simsubst OClass PropTerm_simsubst) (ss:ss_state) B)
+  | CKappa B => Option.map CKappa ((LBound_simsubst PropTerm_simsubst) (ss:ss_state) B)
 (*CLam
-  | CLam   b => Option.map CLam   ((LBound_simsubst OClass ClassTerm_simsubst) (ss:ss_state) b) (* b - bound class*)
+  | CLam   b => Option.map CLam   ((LBound_simsubst ClassTerm_simsubst) (ss:ss_state) b) (* b - bound class*)
 *)
   (**
  CKappa (vv,ff) =>
@@ -4203,9 +4205,9 @@ and
   | FAnd  (f1, f2) => va2 And  (ss:ss_state) f1 f2
   | FOr   (f1, f2) => va2 Or   (ss:ss_state) f1 f2
   | FFora (ty,B) =>
-      Option.map (fn q=>FFora (ty,q)) ((LBound_simsubst ty PropTerm_simsubst) (ss:ss_state) B)
+      Option.map (fn q=>FFora (ty,q)) ((TLBound_simsubst ty PropTerm_simsubst) (ss:ss_state) B)
   | FExis (ty,B) =>
-      Option.map (fn q=>FExis (ty,q)) ((LBound_simsubst ty PropTerm_simsubst) (ss:ss_state) B)
+      Option.map (fn q=>FExis (ty,q)) ((TLBound_simsubst ty PropTerm_simsubst) (ss:ss_state) B)
 (*
   | FFora (v, f) => va1 (Fora v) (v::acc) (clean_rl v rl) (aqtcnt:nat) f
   | FExis (v, f) => va1 (Exis v) (v::acc) (clean_rl v rl) (aqtcnt:nat) f
@@ -4217,6 +4219,7 @@ and
   | FEq  (t1,t2) =>
       Option_map2 Eq   (ClassTerm_simsubst (ss:ss_state) t1) (ClassTerm_simsubst (ss:ss_state) t2)
   | FIn  (t1,t2) => Option_map2 In   (ClassTerm_simsubst (ss:ss_state) t1) (ClassTerm_simsubst (ss:ss_state) t2)
+  | FIs  (t1,bvf) => Option_map2 Is   (ClassTerm_simsubst (ss:ss_state) t1) ((LBound_simsubst PropTerm_simsubst) (ss:ss_state) bvf)
   | FSet       t => Option.map  Set  (ClassTerm_simsubst (ss:ss_state) t )
   | FFunc      t => Option.map  Func (ClassTerm_simsubst (ss:ss_state) t )
   | FSub (t1,t2) => Option_map2 Sub  (ClassTerm_simsubst (ss:ss_state) t1) (ClassTerm_simsubst (ss:ss_state) t2)
