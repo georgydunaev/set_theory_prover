@@ -2677,8 +2677,11 @@ and display_bvar (st:pp_state) (v:Variable) (ty:CongType) : string = (
 (* Predicate = PropertyTerm *)
 and Predicate_upp (st:pp_state) (p:Predicate) : string =
   case p of
-    PDef (bvf : PropTerm LBound) => (PropTermLBound_upp st bvf)
-  | PEmb (ty  : CongType       ) => ( "is"^(CongType_pp st ty))
+    PDef (bvf : PropTerm LBound) => (PropTermLBound_upp st bvf)(* improvents are possible here*)
+  | PEmb (ty  : CongType       ) => (String_toColoredString ("Emb") (ref Cyan)) ^ "(" ^
+     (CongType_upp (st:pp_state) ty)
+  ^")"
+  (* worse alternative: ( "is"^(CongType_pp st ty)) *)
 and     ClassTerm_upp (st:pp_state) (x:ClassTerm) : string =
   case x of
     CVar v => ClassTermVarOc_toString (st:pp_state) v
