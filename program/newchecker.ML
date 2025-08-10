@@ -511,8 +511,10 @@ datatype ClassTerm = (* needed for representing classes *)
    For every (fixed) interpretation of variables, all encodings of terms 
    are memebers of the embedding class of the corresponding type.
   **)
+(* CEmb is DEPRECATED; "| CSetEmb of SetType" is possible, but it seems unnecessary.
   | CEmb of (*TODO: SetType-not enough?Enough...  ClassTerm is also enough! DEPRECATED *) 
   (*CURRENTLY WRONG:*)CongType(*SetType*) (* the output here is a small set of syntactic things/expressions/terms *)
+*)
   (********** Embedding of the semantic entities: **********)
   (**
      "CVal"
@@ -615,7 +617,7 @@ and
 (*| FTruth   of (ClassTerm * ClassTerm * ClassTerm) *)  (**L(* a boring first-order version of $\vdash$ *)L**) 
   | FIn    of ClassTerm * ClassTerm
   (** **)
-  | FIs    of ClassTerm * (PropTerm LBound) 
+  | FIs    of ClassTerm * Predicate (*PropTerm LBound*) 
   (*NEW; FIs means that a predicate on classes is true on a class. *)
   (**===========TEMPORARY:=============**)
   (*| FSubst of*)
@@ -816,6 +818,10 @@ PREFIX "E" MEANS IT IS A TERM
   | SECongType of CongType
 *)
   | SEDec       of ClassTerm * SetType (* What is a default value if cannot decode emptyset or better V and move it to Value?*)
+and Predicate = (* this SMLtype is given only for demonstration purposes of "type unfolding" *)
+    PDef        of PropTerm LBound
+  | PEmb        of CongType 
+(* PEmb is optional; It allows avoiding implementing all of the semantics immediately. *)
 and FamilyTerm =
     FEId    (*just a constant, identity class-functions, as a family. Not in use. *)
 and Value = (* THERE IS A TYPE SHIFT HERE! *) (* the most general sml-type of terms*)
@@ -1599,19 +1605,20 @@ fun Truth s = FTruth s;
 
 val Bot = FBot;
 val Top = FTop;
-fun Neg f = FNeg f;
-fun Eq t1 t2 = FEq (t1, t2);
+
+fun Neg  f     = FNeg  f;
+fun Eq   t1 t2 = FEq   (t1, t2);
 fun Impl t1 t2 = FImpl (t1, t2);
-fun Iff t1 t2 = FIff (t1, t2);
-fun And t1 t2 = FAnd (t1, t2);
-fun Or t1 t2 = FOr (t1, t2);
+fun Iff  t1 t2 = FIff  (t1, t2);
+fun And  t1 t2 = FAnd  (t1, t2);
+fun Or   t1 t2 = FOr   (t1, t2);
 
-fun In t1 t2 = FIn (t1, t2);
-fun Is t1 t2 = FIs (t1, t2);
-fun Sub t1 t2 = FSub (t1, t2);
+fun In   t1 t2 = FIn   (t1, t2);
+fun Is   t  p  = FIs   (t , p );
+fun Sub  t1 t2 = FSub  (t1, t2);
 
-fun Set t = FSet t;
-fun Func t = FFunc t;
+fun Set  t     = FSet  t;
+fun Func t     = FFunc t;
 
 val EmptySet = CEmptySet;
 fun Power t  = CPower t ;
@@ -2667,6 +2674,11 @@ and display_bvar (st:pp_state) (v:Variable) (ty:CongType) : string = (
 )
 ^")"
 )
+(* Predicate = PropertyTerm *)
+and Predicate_upp (st:pp_state) (p:Predicate) : string =
+  case p of
+    PDef (bvf : PropTerm LBound) => (PropTermLBound_upp st bvf)
+  | PEmb (ty  : CongType       ) => ( "is"^(CongType_pp st ty))
 and     ClassTerm_upp (st:pp_state) (x:ClassTerm) : string =
   case x of
     CVar v => ClassTermVarOc_toString (st:pp_state) v
@@ -2698,13 +2710,16 @@ and     ClassTerm_upp (st:pp_state) (x:ClassTerm) : string =
   | CEncTau => "TauCode"
 *)  
   | CEnc sva => (String_toColoredString ("Enc"^(SetType_pp (st:pp_state) (smalltypeof sva))) (ref ICyan))
+(* DEPRECATED  
   | CEmb ty => (String_toColoredString ("ERRORHERE!Emb") (ref Cyan)) ^ "(" ^
+
   (*String_toColoredString (
     (CongType_pp  (cur:Nat.t) bound ty)
     (ref Green)
   )*)
   (CongType_upp (st:pp_state) ty)
   ^")"
+*)
   (*^(CongType_upp bound (typeof va))*)
   (*^"("^(Value_upp bound (TValue ty))^")"*)
   | CVal va  => "CVal("^(Value_upp (st:pp_state) va)^")"
@@ -2734,7 +2749,7 @@ and
  (*(cur:Nat.t) ((v,ty)::bound) (cnt:int)*)
    f true)
 and
- PropTermCBound_upp st bvf = PropTermTBound_upp OClass st bvf
+ PropTermLBound_upp st bvf = PropTermTBound_upp OClass st bvf
 and
  PropTerm_upp_hlp (st:pp_state) (x:PropTerm) (flag:bool) : string =
   let
@@ -2777,10 +2792,10 @@ and
   | FExists t => paren(ClassTerm_uppb t)^sExists
   | CUnique t => paren(ClassTerm_uppb t)^sUnique
 *)
-  | FIn  (t1,t2) => parenf ((ClassTerm_uppb t1)^sIn^(ClassTerm_uppb t2)) true
-  | FIs  (t1,bvf) => parenf ((ClassTerm_uppb t1)^" "^(PropTermCBound_upp st bvf)) true
-  | FSet  t      => parenf ((ClassTerm_uppb t)^" set") true
-  | FFunc t      => parenf ((ClassTerm_uppb t)^" function") true
+  | FIn  (t1,t2) => parenf ((ClassTerm_uppb t1)^sIn^(ClassTerm_uppb t2 )) true
+  | FIs  (t ,p ) => parenf ((ClassTerm_uppb t )^" "^(Predicate_upp st p)) true
+  | FSet  t      => parenf ((ClassTerm_uppb t )^" set"                  ) true
+  | FFunc t      => parenf ((ClassTerm_uppb t )^" function"             ) true
   | FSub (t1,t2) => parenf ((ClassTerm_uppb t1)^sSub^(ClassTerm_uppb t2)) true
 
   | FCF n => n
@@ -3215,7 +3230,7 @@ and ClassTerm_meta (t:ClassTerm) : ClassTerm =
   | CImage (t1,t2) => (CImage ((ClassTerm_meta t1),(ClassTerm_meta t1)))
   | CSets     => CSets
   | CEnc sva  => CEnc (SetTerms_meta sva)
-  | CEmb ty   => CEmb (CongType_meta ty)
+(*  | CEmb ty   => CEmb (CongType_meta ty)*)
   | CVal va   => CVal (Value_meta va)
 (*DEPRECATED  
   | CShift ts => CShift (Shift_meta ClassTerm_meta ts)
@@ -3234,7 +3249,7 @@ and PropTerm_meta (A:PropTerm): PropTerm =
   | FEq (t1,t2) => FEq ((ClassTerm_meta t1),(ClassTerm_meta t2))
   | FTruth s => FTruth (Stmt_meta s)
   | FIn (t1,t2) => FIn ((ClassTerm_meta t1),(ClassTerm_meta t2))
-  | FIs (t1,bvf) => FIs ((ClassTerm_meta t1),(LBound_meta PropTerm_meta bvf))
+  | FIs (t ,p ) => FIs ((ClassTerm_meta t ),(Predicate_meta p ))
   | FSet t => FSet (ClassTerm_meta t)
   | FFunc t => FFunc (ClassTerm_meta t)
   | FSub (t1,t2) => FSub ((ClassTerm_meta t1),(ClassTerm_meta t2))
@@ -3247,6 +3262,11 @@ and PropTerm_meta (A:PropTerm): PropTerm =
 *)
   | FAntiquote ptt => FAntiquote (Term_meta (*OClass*) (PropTerm_meta) (*st*) ptt)
 (*  | CAntiquote ctt => "CAntiquote("^(Term_upp OClass (ClassTerm_upp) st ctt)^")"*)
+and PropTermLBound_meta bvf = LBound_meta PropTerm_meta bvf
+and Predicate_meta (p:Predicate) : Predicate =
+  case p of
+    PDef (bvf : PropTerm LBound) => PDef (PropTermLBound_meta bvf)
+  | PEmb (ty  : CongType       ) => PEmb (      CongType_meta ty )
 and
  Ctx_meta (gamma:Ctx) : Ctx =
    case gamma of
@@ -3485,8 +3505,10 @@ in
   (** QUOTATION: Encoding the syntactic entities **)
   | CEnc va => SetTerms_isFree 
   (isFree_cons bovar x (*(map TVar_meta bovar) (TVar_meta x)*) aqtcnt) va
+(* DEPRECATED
   | CEmb ty => CongType_isFree 
   (isFree_cons bovar x (*(map TVar_meta bovar) (TVar_meta x)*) aqtcnt) ty (*double check*) (** No need for chaging meta here! **)
+*)
   | CVal va  => Value_isFree (st:isFree_state) va
 (*DEPRECATED
   | CShift fs => Shift_isFree ClassTerm_isFree (st:isFree_state) fs
@@ -3551,8 +3573,8 @@ and PropTerm_isFree (st:isFree_state)(A:PropTerm): bool =
     )
   *)
   
-  | FIn (t1,t2) => (ClassTerm_isFree (st:isFree_state) t1) orelse (ClassTerm_isFree (st:isFree_state) t2)  
-  | FIs (t1,bvf) => (ClassTerm_isFree (st:isFree_state) t1) orelse (LBound_isFree PropTerm_isFree (st:isFree_state) bvf)
+  | FIn (t1,t2) => ((ClassTerm_isFree (st:isFree_state) t1) orelse (ClassTerm_isFree (st:isFree_state) t2))  
+  | FIs (t ,p ) => ((ClassTerm_isFree (st:isFree_state) t ) orelse (Predicate_isFree (st:isFree_state) (p:Predicate)))
   | FSet t => (ClassTerm_isFree (st:isFree_state) t)
   | FFunc t =>  (ClassTerm_isFree (st:isFree_state) t)
   | FSub (t1,t2) => (ClassTerm_isFree (st:isFree_state) t1) orelse (ClassTerm_isFree (st:isFree_state) t2)
@@ -3566,6 +3588,11 @@ and PropTerm_isFree (st:isFree_state)(A:PropTerm): bool =
 (*DEPRECATED
   | FShift fs => Shift_isFree PropTerm_isFree (st:isFree_state) fs
 *)
+and PropTermLBound_isFree st bvf = (LBound_isFree PropTerm_isFree (st:isFree_state) bvf)  
+and Predicate_isFree (st:isFree_state) (p:Predicate) : bool =
+  case p of
+    PDef (bvf : PropTerm LBound) => (PropTermLBound_isFree (st:isFree_state) bvf)
+  | PEmb (ty  : CongType       ) => (      CongType_isFree (st:isFree_state) ty )
 and
  Ctx_isFree (st:isFree_state) (Gamma:Ctx) : bool =
 let
@@ -4095,8 +4122,8 @@ Also not all sets are storable, so it is not possible to fully implement SML-typ
   | SEDec    (t,sty) =>
     Option.map SEDec (
     Option_map2 (fn e1 => fn e2 => (e1,e2)) 
-     (ClassTerm_simsubst  (ss:ss_state) t) (*sic!*)
-     (SetType_simsubst   (ss:ss_state) sty)
+     (ClassTerm_simsubst  (ss:ss_state) t  ) (*sic!*)
+     (  SetType_simsubst  (ss:ss_state) sty)
     )
 and
     Value_simsubst  (ss:ss_state) (va:Value) : Value option =
@@ -4183,7 +4210,9 @@ and Restr_simsubst (ss:ss_state) (r:Restr) : Restr =
   | CImage (t1,t2) => (raise (excErr "work is in progress"))
   (*Option_map2 Image ((ClassTerm_simsubst acc rl t1),(ClassTerm_simsubst (ss:ss_state) t2))*)
   | CEnc        sva => Option.map CEnc (SetTerms_simsubst (ss_cons (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat)) sva)
+(*
   | CEmb        ty => Option.map CEmb (CongType_simsubst (ss_cons (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat)) ty)
+*)  
   | CVal        va => Option.map CVal  (Value_simsubst   (ss:ss_state) va)
 (*DEPRECATED
   | CShift      ts => Option.map CShift (Shift_simsubst ClassTerm_simsubst  (ss:ss_state) ts)  
@@ -4219,7 +4248,7 @@ and
   | FEq  (t1,t2) =>
       Option_map2 Eq   (ClassTerm_simsubst (ss:ss_state) t1) (ClassTerm_simsubst (ss:ss_state) t2)
   | FIn  (t1,t2) => Option_map2 In   (ClassTerm_simsubst (ss:ss_state) t1) (ClassTerm_simsubst (ss:ss_state) t2)
-  | FIs  (t1,bvf) => Option_map2 Is   (ClassTerm_simsubst (ss:ss_state) t1) ((LBound_simsubst PropTerm_simsubst) (ss:ss_state) bvf)
+  | FIs  (t ,p ) => Option_map2 Is   (ClassTerm_simsubst (ss:ss_state) t ) (Predicate_simsubst (ss:ss_state) p)
   | FSet       t => Option.map  Set  (ClassTerm_simsubst (ss:ss_state) t )
   | FFunc      t => Option.map  Func (ClassTerm_simsubst (ss:ss_state) t )
   | FSub (t1,t2) => Option_map2 Sub  (ClassTerm_simsubst (ss:ss_state) t1) (ClassTerm_simsubst (ss:ss_state) t2)
@@ -4234,8 +4263,13 @@ and
   | FAntiquote (ft:PropTerm Term) =>
       Option.map FAntiquote (Term_simsubst PropTerm_spec PropTerm_simsubst (ss:ss_state) ft)
 (*  | CShift ts  => Option.map CShift (ClassTerm_simsubst  (ss:ss_state) ts)  *)
-and
+and PropTermLBound_simsubst (ss:ss_state) bvf = ((LBound_simsubst PropTerm_simsubst) ss bvf) 
+and Predicate_simsubst (ss:ss_state) (p:Predicate) : Predicate option =
+  case p of
+    PDef (bvf : PropTerm LBound) => Option.map PDef (PropTermLBound_simsubst ss bvf)
+  | PEmb (ty  : CongType       ) => Option.map PEmb (      CongType_simsubst ss ty )
 (* old 
+and
  "PropTerm_simsubst (rl:Restr list) (A:PropTerm) : PropTerm option =
  PropTerm_simsubst_hlp [] rl A"
 and
@@ -4244,6 +4278,7 @@ and
  PropTerm_subst (t:ClassTerm) (x:Variable) (A:PropTerm) : PropTerm option =
  PropTerm_simsubst [] [CSubst (x,t)] A
 *)
+and
  PropTerm_subst (va:Value) (lvl:nat) (xm:Variable) (A:PropTerm) : PropTerm option =
    PropTerm_simsubst (ss_cons [] [CSubst (xm,va)] Nat.zero) A  (* double check it , maybe  (aqtcnt:nat) *)
 and
@@ -7614,7 +7649,19 @@ fun main_DEMO() = (
 (*
 *)
   (* val CPropTerm = CEnc (VCongType TProp); *)
+  (**! may not be true, but interesting:
+  "
   val CPropTerm = CEmb TProp;
+  "
+  now it should be something like
+  "
+  val CPropTerm = CKappa (PEmb TProp);
+  "
+  PEmb = sem ???!!!
+  **)
+  val PPropTerm = PEmb (OSmallType (SYCongTypeTerms (EQuote OProp)));
+  val PProp     = PEmb TProp;
+  
 (* 
   val CEncTau = CEnc (VTheoryTerm Tau);
   val CEncFau = CEnc (VTheoryTerm Fau);
@@ -7655,7 +7702,7 @@ fun main_DEMO() = (
     end
   );
   
-  (*val f007 = Fora (vphicode,OClass) (Impl (In tphi CPropTerm ) f006);*)
+  (*val f007 = Fora (vphicode,OClass) (Impl (Is tphi PPropTerm ) f006);*)
   val _ = print_endl ("Let "^(TheoryTerm_upp pp_init Qau)^" be Robinson's arithmetic.");
   val _ = print_endl ("Let "^(TheoryTerm_upp pp_init Tau)^" be a recursively axiomatizable theory of classes. (The base theory of the proof assistant.)");
   val _ = print_endl ("Let "^(TheoryTerm_upp pp_init Fau)^" be an extension(not recursively axiomatizable) of "^(TheoryTerm_upp pp_init Tau)^" (in the extension\n\
@@ -7665,7 +7712,7 @@ fun main_DEMO() = (
   (*"The types are even more simple than \"simple\" types of STLC: they don't even have functions. "*)
   val _ = print_endl (subsectioncolor^sLoeb ^ "'s theorem"^Color_Off^":");
   val _ = print_endl ("1) partially unfolded version, for demonstration purposes");
-  val f007 = Fora (vphicode,OClass) (Impl (In tphi CPropTerm ) (Loeb fphicode));  
+  val f007 = Fora (vphicode,OClass) (Impl (Is tphi PPropTerm ) (Loeb fphicode));  
   val _ = PropTerm_show f007;
   (*val _ = print_endl ("");*)
   (*val _ = print_endl (subsectioncolor^sLoeb ^ "'s theorem"^Color_Off^" (in the most laconic higher-order notation):"^Color_Off);*)
@@ -7695,8 +7742,8 @@ fun main_DEMO() = (
   (**)
   (* TODO!!!: val _ = print_endl ((!PropTerm_pp (QuotePropTerm f))^"  "^ sIff ^"  "^(!PropTerm_pp (f2))); *)
   (*
-  val q = Fora vf (Truth (Impl (In tf CPropTerm )(CMetaPropTerm tA));
-  val q = Fora vf (Impl (In tf CPropTerm ) (CMetaPropTerm A));
+  val q = Fora vf (Truth (Impl (Is tf PPropTerm )(CMetaPropTerm tA));
+  val q = Fora vf (Impl (Is tf PPropTerm ) (CMetaPropTerm A));
   val _ = PropTerm_show q;
   *)
     (**)
