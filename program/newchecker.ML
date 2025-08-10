@@ -312,10 +312,12 @@ datatype 'a TermTerm =
 (*
 | EEAntiquote of 'a TermTermTerm
 *)
+  | EEDefault
 and 'a Term =
     EVar       of Variable    (* variables for terms, like x t phi *)
   | EQuote     of 'a           (* "quote" *) (* constants*)
   | EAntiquote of 'a TermTerm  (* "antiquote"/"cite" *)
+(*| EDefault (No need for this.)*)
 (** experimental:
   | EEval of (('a -> 'b) Term) * ('a Term)
   ... OR
@@ -346,10 +348,10 @@ datatype 'at LBound = (* ToDo: rename to LBound *)
     CBind of Variable * 'at
 ;
 
-type 'CongType TVariable = Variable * 'CongType;
+type 'CongType TyVariable = Variable * 'CongType;
 
 datatype ('CongType,'at) TBound =
-    TBind of ('CongType TVariable) * 'at
+    TBind of ('CongType TyVariable) * 'at
 ;
 
 (* 2) for cases when the type is not known: *)
@@ -555,7 +557,18 @@ and PropTermListTerm =
   | PELEConst     of (PropTerm list)
   | PELEAntiquote of PropTermListTerm Term
 *)
-
+and VoidTerm =
+    VoidVar of Variable
+(*| VoidQuote of Void.t (It both is useless and complicates the theory with SML-related things, so it is certainly forbidden.) *)
+  | VoidAntiquote of VoidTerm Term
+(*| VoidDefault  (This is forbidden since there are no constants of type Void: that creates
+necessity of variable use, e.g. sth like "default void variable", so it is also forbidden) *)
+(*
+In general, there is no need in "default xxx term", because
+the type which semantics contains undefinable objects, usually have constants.
+Also a quote of a constant term is also a constant term, 
+so there is no need for it to be in 'a Term definition too.
+*)
 and (** Type of contexts: **)
   Ctx =
     XCtx of ((PropTerm Term) list)
@@ -1033,11 +1046,14 @@ L**)
   (* Pow K = CKappa v (Sub v K) *) (* if v is not free in K *)
   |    PPowDef_prf of Variable(*(v:ClassTerm)*) * ClassTerm(*K*)
 ;
-type       CtxTerm =       Ctx Term
-type       PrfTerm =       Prf Term
-type      StmtTerm =      Stmt Term
-type     RestrTerm =     Restr Term
-type  PropTermTerm =  PropTerm Term
+
+type TVariable = CongType TyVariable;
+
+type       CtxTerm =       Ctx Term;
+type       PrfTerm =       Prf Term;
+type      StmtTerm =      Stmt Term;
+type     RestrTerm =     Restr Term;
+type  PropTermTerm =  PropTerm Term;
 (* etc *)
 (*
 type Term =  Term
@@ -2126,13 +2142,8 @@ val CongType_upp_ref  =
   ref (fn (st:pp_state) => fn (ty:CongType) => "[CongType_pp is defined later in the code]");
 
 
-fun VariabOc_toString (ty:CongType) (st:pp_state) (w:Variable) : string =
-(*  fn (w:Variable * CongType) =>
-  case w of (v,ty) =>*)
+fun VariabOc_toString (st:pp_state) ((w,ty):TVariable) : string =
   case w of (namelvl (na,lvl,h)) =>
-(*
-  "("^(
-*)
   (
     Variable_toColoredString ((#field_cur st):Nat.t) w
     
@@ -2149,20 +2160,15 @@ fun VariabOc_toString (ty:CongType) (st:pp_state) (w:Variable) : string =
     (*(case oc of CFree => FREE_OBJ_VAR_COLOR | CBound => BOUND_OBJ_VAR_COLOR) *)
     (*^(case oc of CFree => "" | CBound => "$")*)
   )
-(*
-  ^ (*type printing section*)
-  (
-  ":" ^ (!CongType_upp_ref st ty)
-  )
-  )^")"
-*)
 ;
 
-fun Judgement_toString (st:pp_state) (w:Variable) (ty:CongType): string =
+type Judgement = TVariable;
+ 
+fun Judgement_toString (st:pp_state) ((w,ty):TVariable): string =
   case w of (namelvl (na,lvl,h)) =>
   "("^(
   (
-  VariabOc_toString (ty:CongType) (st:pp_state) (w:Variable)
+  VariabOc_toString (st:pp_state) ((w,ty):TVariable)
   )
   ^ (*type printing section*)
   (
@@ -2173,15 +2179,26 @@ fun Judgement_toString (st:pp_state) (w:Variable) (ty:CongType): string =
 
 val show_types : bool ref = ref false;
 
+(*
 fun VarOc_toString (ty:CongType) (suppress:bool) (st:pp_state) (w:Variable) : string =
   if suppress then
     ( VariabOc_toString (ty:CongType) (st:pp_state) (w:Variable))
   else
     (Judgement_toString (st:pp_state) (w:Variable) (ty:CongType))
 ;
+*)
 
+fun TVariable_toString (st:pp_state) ((v,ty):TVariable) : string = 
+  if !show_types then
+    (Judgement_toString (st:pp_state) ((v,ty):TVariable))
+  else
+    ( VariabOc_toString (st:pp_state) ((v,ty):TVariable))
+;
+
+(*
 val ClassTermVarOc_toString = VarOc_toString TClass;
 val  PropTermVarOc_toString = VarOc_toString TProp;
+*)
 
 (*
 (** SYNTAX: Embedding types as constants **)
@@ -2625,7 +2642,7 @@ let
   *)
 in
   case at of 
-    EEVar       v   => (VarOc_toString ty false) (st:pp_state) v
+    EEVar       v   => TVariable_toString st (v,ty)(*(VarOc_toString ty false) (st:pp_state) v*)
   | EEQuote     a   => String_Quote (a_upp (cntinc st) a )
 (*
 | EEAntiquote att => String_Antiquote (TermTermTerm_upp tty att_upp (cntdec st) att )
@@ -2641,7 +2658,7 @@ let
   val att_upp = Term_upp tty a_upp
 in
   case at of 
-    EVar       v   => (VarOc_toString ty false) (st:pp_state) v
+    EVar       v   => TVariable_toString st (v,ty) (*(VarOc_toString ty false) (st:pp_state) v*)
   | EQuote     a   => String_Quote     (a_upp (cntinc st) a )
   | EAntiquote att => String_Antiquote (TermTerm_upp tty att_upp (cntdec st) att ) 
 end
@@ -2712,7 +2729,7 @@ and Predicate_upp (st:pp_state) (p:Predicate) : string =
   (* worse alternative: ( "is"^(CongType_pp st ty)) *)
 and     ClassTerm_upp (st:pp_state) (x:ClassTerm) : string =
   case x of
-    CVar v => ClassTermVarOc_toString false (st:pp_state) v
+    CVar v => TVariable_toString st (v,OClass) (*ClassTermVarOc_toString false (st:pp_state) v*)
   | Cc     => ("c") (* letter of default color(white) means constant *)
 (*
   | CEps (v,f) => paren(sEps^(ClassTerm_upp (CVO (v,CBound)))^":"^(PropTerm_upp f))
@@ -2722,7 +2739,7 @@ and     ClassTerm_upp (st:pp_state) (x:ClassTerm) : string =
   (* Control of the levels ? *)
   (*| CKappa (CBind (v,f)) => "{"^(ClassTerm_upp [(v,OClass)] (CVar v))^"|"^(PropTerm_upp ((v,OClass)::bound) f)^"}"*)
   | CKappa (CBind (v,f)) =>
-  "{"^(Judgement_toString (st:pp_state) v OClass)^"|"
+  "{"^(Judgement_toString (st:pp_state) (v,OClass))^"|"
      ^(PropTerm_upp (addbind (v,OClass) st)(*(cur:Nat.t) ((v,OClass)::bound) (cnt:int)*) f)^"}"
   | CEmptySet    => sEmptySet
   | CSets        => "Sets"
@@ -2776,7 +2793,7 @@ and
  PropTermTBound_upp (ty:CongType) (st:pp_state) (bvf:PropTerm LBound) : string =
  case bvf of
    (CBind (v, f)) => 
- (Judgement_toString (st:pp_state) v ty)^","^(PropTerm_upp_hlp (addbind (v,ty) st)
+ (Judgement_toString (st:pp_state) (v,ty))^","^(PropTerm_upp_hlp (addbind (v,ty) st)
  (*(cur:Nat.t) ((v,ty)::bound) (cnt:int)*)
    f true)
 and
@@ -2791,7 +2808,7 @@ and
   case x of
     FBot => sBot
   | FTop => sTop
-  | FVar v => PropTermVarOc_toString false (st:pp_state) v
+  | FVar v => TVariable_toString st (v,OProp) (*PropTermVarOc_toString false (st:pp_state) v*)
   | FTruth s => (*(eTh, eG, eF)*)
       (parenf (
         Stmt_upp (st:pp_state) s (*(FTruthToStmt bound (eTh, eG, eF))*)
@@ -2817,7 +2834,8 @@ and
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
  (* (ClassTerm_upp [(v,ty)] (CVar v)) *)
  | FFora (ty, bvf) => parenf (sFora^""^(PropTermTBound_upp ty st bvf) ) flag
- | FExis (ty, (CBind (v, f))) => parenf (sExis^""^(Judgement_toString (st:pp_state) v ty)^","^(PropTerm_upp_hlp (addbind (v,ty) st)(*(cur:Nat.t) ((v,ty)::bound) (cnt:int)*) f true)) flag
+ | FExis (ty, (CBind (v, f))) => parenf (sExis^""^(Judgement_toString (st:pp_state) (v,ty))
+ ^","^(PropTerm_upp_hlp (addbind (v,ty) st)(*(cur:Nat.t) ((v,ty)::bound) (cnt:int)*) f true)) flag
   | FEq (t1,t2) => (ClassTerm_uppb t1)^"="^(ClassTerm_uppb t2)
 (*
   | FExists t => paren(ClassTerm_uppb t)^sExists
@@ -7704,13 +7722,14 @@ fun main_DEMO() = (
   val tphi = CVar vphicode;
   val fphi = (FVar vphi);
   val fphicode = (CDecPropTerm (CVar vphicode));
-  val newfphi : PropTerm = FAntiquote ((EVar vphi): PropTerm Term);
+  val newefphi = (EVar vphi): PropTerm Term;
+  val newfphi : PropTerm = FAntiquote (newefphi);
   val ectx = (EQuote (XCtx []));
   
   fun Loeb (fphi:PropTerm) : PropTerm = (
     let
     (*val stm1 = Stmt Tau ectx (CMetaPropTerm (CMetaClass tphi));*)
-    val stm1 = Stmt Tau ectx (EQuote fphi);
+    val stm1 = Stmt Tau ectx newefphi(*(EQuote fphi)*);
     val _ = Stmt_upp pp_init stm1;
     (*  val _ = print_endl ("03");*)
     val f001 = Truth stm1;
@@ -7722,7 +7741,7 @@ fun main_DEMO() = (
     type depends on metalevel
     every type of every variable(?) becomes a class,
     **)
-    val f004 = Truth (Stmt Tau ectx (EQuote fphi)); (*(CMetaPropTerm tphi)*)
+    val f004 = Truth (Stmt Tau ectx newefphi(*(EQuote fphi)*)); (*(CMetaPropTerm tphi)*)
     (*
   (**EERRRORORRR**)  val f004 = Truth (Stmt Tau ectx (*fphi*)(Val2VPropTerm [] (VDec tphi)));(*(CMetaPropTerm tphi)*)
     *)
