@@ -2114,7 +2114,12 @@ type pp_state =
   field_cur   : Nat.t,
   field_bound : BOUND,
   field_cnt   : int
+(*  field_Value_upp_st : (Value -> string) ref*)
 };
+
+val Value_upp_ref : (pp_state -> Value -> string) ref =
+  ref (fn _ => (fn _ => "(Value_upp is not yet declared)"))
+;
 
 val pp_init : pp_state =
 {
@@ -2657,7 +2662,7 @@ in
 (*
 | EEAntiquote att => String_Antiquote (TermTermTerm_upp tty att_upp (cntdec st) att )
 *)
-  | EEVal       va  => (ERROR "WIP: TermTerm_upp: EEVal")
+  | EEVal       va  => "EEVal("^(!Value_upp_ref st va)^")"(*(ERROR "WIP: TermTerm_upp: EEVal")*)
 end
 );
 
@@ -2672,7 +2677,7 @@ in
     EVar       v   => TVariable_toString st (v,ty) (*(VarOc_toString ty false) (st:pp_state) v*)
   | EQuote     a   => String_Quote     (a_upp (cntinc st) a )
   | EAntiquote att => String_Antiquote (TermTerm_upp tty att_upp (cntdec st) att ) 
-  | EVal       va  => (ERROR "WIP: Term_upp: EVal")
+  | EVal       va  => "EVal("^(!Value_upp_ref st va)^")"(*(ERROR "WIP: Term_upp: EVal")*)
 end
 );
   
@@ -2897,6 +2902,8 @@ and RestrTerm_upp st t = Term_upp TRestr Restr_upp st t
 and ClassTermTerm_upp st ctt = Term_upp OClass (ClassTerm_upp) st ctt
 and  PropTermTerm_upp st ptt = Term_upp OProp  ( PropTerm_upp) st ptt
 ;
+
+
 (** old
 (*(String.concatWith ";" (ctx_map (PropTerm_upp []) C) )*)
 fun Stmt_upp (A:Stmt) : string =
@@ -2904,9 +2911,12 @@ fun Stmt_upp (A:Stmt) : string =
     (C,F) => "F" ^ (Ctx_upp [] C) ^ sDerives ^ (PropTerm_upp [] F)
 ;
 *)
+
+val _ = (    Value_upp_ref :=     Value_upp);
+
 val _ = (ClassTerm_upp_ref := ClassTerm_upp);
 
-val _ = (CongType_upp_ref := CongType_upp);
+val _ = ( CongType_upp_ref :=  CongType_upp);
 
 (** standard pretty printer **)
 (*(addbind (v,ty) st); pp_init = Nat.zero [] 0*)
