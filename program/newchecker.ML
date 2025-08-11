@@ -306,17 +306,22 @@ datatype 'a TermTermTerm =
 ;
 *)
 
-datatype 'a TermTerm =
+(*because Value is not yet defined here
+type 'a Term     = (Value, 'a) GTerm;
+type 'a TermTerm = (Value, 'a) GTermTerm;
+*)
+datatype ('Value,'a) GTermTerm =
     EEVar       of Variable
-  | EEQuote     of 'a Term
+  | EEQuote     of ('Value,'a) GTerm
 (*
 | EEAntiquote of 'a TermTermTerm
 *)
-  | EEDefault
-and 'a Term =
+  | EEVal       of 'Value
+and ('Value,'a) GTerm =
     EVar       of Variable    (* variables for terms, like x t phi *)
   | EQuote     of 'a           (* "quote" *) (* constants*)
-  | EAntiquote of 'a TermTerm  (* "antiquote"/"cite" *)
+  | EAntiquote of ('Value,'a) GTermTerm  (* "antiquote"/"cite" *)
+  | EVal       of 'Value
 (*| EDefault (No need for this.)*)
 (** experimental:
   | EEval of (('a -> 'b) Term) * ('a Term)
@@ -418,7 +423,7 @@ datatype ClassTerm = (* needed for representing classes *)
   | CShift of ClassTerm Shift
 *)
   (*new: remark  CVar NOT EQUAL TO CAntiquote o EVar *)
-  | CAntiquote of ClassTerm Term
+  | CAntiquote of (Value,ClassTerm) GTerm
 (*
   (** New alternative quotation: (two constructors) **)
   | CUse of ClassTerm      (* import and interprete the term in the current environment *)
@@ -560,7 +565,7 @@ and PropTermListTerm =
 and VoidTerm =
     VoidVar of Variable
 (*| VoidQuote of Void.t (It both is useless and complicates the theory with SML-related things, so it is certainly forbidden.) *)
-  | VoidAntiquote of VoidTerm Term
+  | VoidAntiquote of (Value,VoidTerm) GTerm
 (*| VoidDefault  (This is forbidden since there are no constants of type Void: that creates
 necessity of variable use, e.g. sth like "default void variable", so it is also forbidden) *)
 (*
@@ -571,7 +576,7 @@ so there is no need for it to be in 'a Term definition too.
 *)
 and (** Type of contexts: **)
   Ctx =
-    XCtx of ((PropTerm Term) list)
+    XCtx of (((Value,PropTerm) GTerm) list)
 (* Type Ctx already consists of terms, so no need to make it a term artificially:
   (Ctx Term) works as intended. *)
 
@@ -588,7 +593,7 @@ PropGround
 and
   (** Type of statements: **)
   Stmt =
-    AStmt  of TheoryTerm * (Ctx Term) * (PropTerm Term)
+    AStmt  of TheoryTerm * ((Value,Ctx) GTerm) * ((Value,PropTerm) GTerm)
   (* Type Stmt already consists of terms, so no need to make it a term artificially:
   (Stmt Term) works as intended. *)
 (*
@@ -606,7 +611,7 @@ and
   | Wau (** arbitrary first order theory **)
   (* Meta: *)
   | HVar       of Variable (* variable for an arbitrary theory *)
-  | HAntiquote of TheoryTerm Term
+  | HAntiquote of (Value,TheoryTerm) GTerm
 and
   (** Definition: a formula is a term of a proposition. **)
   (** Type of formulas: **)
@@ -671,7 +676,7 @@ L**)
   (*
   | FShift of PropTerm Shift (** this is for expressive meta **)
   *)
-  | FAntiquote of PropTerm Term
+  | FAntiquote of (Value,PropTerm) GTerm
 (*-META*)
 (**      Theory  **)
 (***** =================================BORDER================================= *****)
@@ -723,7 +728,7 @@ It may be possible to track this. (But also, why it is important for my tasks?..
   (**** Universes: (Assuming Tarski's axiom.) ****)
   | SYUn of nat (** A simple variant of implementation. ToDo: index type for universes. **)
   (** SYCongTypeTerms is a set-level type of terms of any particular conglomerate-level type. **)
-  | SYCongTypeTerms of CongType Term (** a set of ALL terms of...; (SYCongTypeTerms OClass)=("SYCongType OClass") **)
+  | SYCongTypeTerms of (Value,CongType) GTerm (** a set of ALL terms of...; (SYCongTypeTerms OClass)=("SYCongType OClass") **)
   (*| SYTermsOf of ... no need, it is via conglmerates: (SYCongTypeTerms o OSmallType) *)
   (*| SYTypeTerm*)
   (*
@@ -773,7 +778,7 @@ and CongType = (* NAMES ARE AS IN THEORY *)
   | OSmallType of SetType  (* a kind of a constructor OSmallType is (SetType -> CongType) *)
 (*
 and Type = (*it's not a type, it's a CongType! *)
-    TProp
+    OProp
   | OClass (* a model of this type is a conglomerate of all classes *)   
   | OSmallType of SetType  (* a kind of a constructor OSmallType is (SetType -> Type) *)
 *)
@@ -789,7 +794,7 @@ to_string (typeof (VProp      (f:PropTerm)       )) = "Prop"
 to_string (typeof (VClass     (c:ClassTerm))) = "Class"
 
 (* values without a quotation-induced shift of type: *)
-to_string (typeof (VPropTerm  (f:PropTerm)       )) = "TProp"
+to_string (typeof (VPropTerm  (f:PropTerm)       )) = "OProp"
 to_string (typeof (VClassTerm (c:ClassTerm))) = "OClassTerm"
 
 Idea: "Syntactic objects coincide (or almost coincide in case of bindings) with their terms."
@@ -805,11 +810,11 @@ NO TYPE SHIFT HERE, because elements are already terms. Is it a SML-level subtyp
 PREFIX "E" MEANS IT IS A TERM
 ...
 *)
-    SECtx        of   Ctx Term (* PropTerm list & variables of type "Ctx"*)
+    SECtx        of (Value,  Ctx) GTerm (* PropTerm list & variables of type "Ctx"*)
   | SETheory     of TheoryTerm (*todo: add variables and antiquotation *)
-  | SEPrf        of   Prf Term(* Prf = ThmTerm (maybe)*)
-  | SERestr      of Restr Term
-  | SEStmt       of  Stmt Term
+  | SEPrf        of (Value,  Prf) GTerm(* Prf = ThmTerm (maybe)*)
+  | SERestr      of (Value,Restr) GTerm
+  | SEStmt       of (Value, Stmt) GTerm
 (*?  | SEProp       of   PropTerm *)
   (* 
      Idea: ALL: Stmt and 'CtxTerm' and TheoryTherm must have variables!
@@ -823,8 +828,8 @@ PREFIX "E" MEANS IT IS A TERM
   *)
   (** (inheritance of some standard SML types as small objects...) **)
   | SEUnit
-  | SEBool      of    bool Term
-  | SEString    of  string Term
+  | SEBool      of  (Value,  bool) GTerm
+  | SEString    of  (Value,string) GTerm
 
   | SESetType   of SetType(* no modifictors *)
 (*
@@ -965,16 +970,16 @@ and
 and 
   Prf = (* Prf = ThmTerm *)
         PCheat_prf of Stmt
-  | PWeakening_prf of (PropTerm Term) * Prf
-  |      PWeak_prf of  (Ctx Term) * Prf
-  |     PInCtx_prf of  (Ctx Term) * Prf
+  | PWeakening_prf of ((Value,PropTerm) GTerm) * Prf
+  |      PWeak_prf of  ((Value,Ctx) GTerm) * Prf
+  |     PInCtx_prf of  ((Value,Ctx) GTerm) * Prf
   |        PA0_prf of (* (Ctx Term) * *) Variable  (** The variable here is intended for classs **)
   (*
   |        CA1_prf of (Ctx Term) * PropTerm * PropTerm
   |        CA2_prf of (Ctx Term) * PropTerm * PropTerm * PropTerm
   Todo: just write all axioms from the PDF here.
   *)
-  | PS1_prf of TheoryTerm * (Ctx Term) * (PropTerm Term) * Value * Variable
+  | PS1_prf of TheoryTerm * ((Value,Ctx) GTerm) * ((Value,PropTerm) GTerm) * Value * Variable
  (* during the checking it must confirm, that a value has a type(i.e. CongType),
  which is the same as a variable type(i.e. CongType) *)
   | PCredo_prf  of Prf
@@ -999,27 +1004,27 @@ But it already encodes proofs...
 L**)
 
   |        PMP_prf of Prf * Prf
-  |     PIdent_prf of TheoryTerm * (PropTerm Term)
+  |     PIdent_prf of TheoryTerm * ((Value,PropTerm) GTerm)
   |       PCut_prf of Prf * Prf
 
-  |     PAnd1L_prf of (PropTerm Term) * Prf
-  |     PAnd2L_prf of (PropTerm Term) * Prf
+  |     PAnd1L_prf of ((Value,PropTerm) GTerm) * Prf
+  |     PAnd2L_prf of ((Value,PropTerm) GTerm) * Prf
   |      PAndR_prf of Prf * Prf
 
-  |      POr1R_prf of (PropTerm Term) * Prf
-  |      POr2R_prf of (PropTerm Term) * Prf
+  |      POr1R_prf of ((Value,PropTerm) GTerm) * Prf
+  |      POr2R_prf of ((Value,PropTerm) GTerm) * Prf
   |       POrL_prf of Prf * Prf
 
   |     PImplL_prf of Prf * Prf
   |     PImplR_prf of Prf
 
-  |      PNegL_prf of (PropTerm Term) * Prf
+  |      PNegL_prf of ((Value,PropTerm) GTerm) * Prf
   |      PNegR_prf of       Prf
 
-  |     PForaL_prf of (PropTerm Term) * Value    * Variable * Prf
-  |     PExisR_prf of (PropTerm Term) * Value    * Variable * Prf
-  |     PForaR_prf of (PropTerm Term) * Variable * Variable * CongType * Prf
-  |     PExisL_prf of (PropTerm Term) * Variable * Variable * CongType * Prf
+  |     PForaL_prf of ((Value,PropTerm) GTerm) * Value    * Variable * Prf
+  |     PExisR_prf of ((Value,PropTerm) GTerm) * Value    * Variable * Prf
+  |     PForaR_prf of ((Value,PropTerm) GTerm) * Variable * Variable * CongType * Prf
+  |     PExisL_prf of ((Value,PropTerm) GTerm) * Variable * Variable * CongType * Prf
   (*
   |     PSaved_prf of string
   |     PSaved_prf of Prf ref
@@ -1048,6 +1053,10 @@ L**)
 ;
 
 type TVariable = CongType TyVariable;
+
+type 'a Term     = (Value, 'a) GTerm;
+type 'a TermTerm = (Value, 'a) GTermTerm;
+
 
 type       CtxTerm =       Ctx Term;
 type       PrfTerm =       Prf Term;
@@ -1091,6 +1100,7 @@ val OClass      = TLarge LClass;
 (*
 val TProp       = OSmallType SYProp      ;
 *)
+
 val TProp       = OProp ; (*?*)
 val TClass      = OClass;
 
@@ -2339,9 +2349,9 @@ and
     case tty of 
     EVar       v   => (Variable_toColoredString ((#field_cur st):Nat.t) v (TYPE_COLOR))
   | EQuote     a   => (*String_Quote*) (CongType_pp (cntinc st) a ) ^ "Term"
-  | EAntiquote att => (ERROR "WIP: CongTypeTerm_pp")
+  | EAntiquote att => (ERROR "WIP: CongTypeTerm_pp: EAntiquote")
+  | EVal       va  => (ERROR "WIP: CongTypeTerm_pp: EVal")
   (*String_Antiquote (TermTerm_upp tty att_pp (cntdec st) att )*)
-
 ;
 (*
 and CongType =
@@ -2646,7 +2656,8 @@ in
   | EEQuote     a   => String_Quote (a_upp (cntinc st) a )
 (*
 | EEAntiquote att => String_Antiquote (TermTermTerm_upp tty att_upp (cntdec st) att )
-*) 
+*)
+  | EEVal       va  => (ERROR "WIP: TermTerm_upp: EEVal")
 end
 );
 
@@ -2661,6 +2672,7 @@ in
     EVar       v   => TVariable_toString st (v,ty) (*(VarOc_toString ty false) (st:pp_state) v*)
   | EQuote     a   => String_Quote     (a_upp (cntinc st) a )
   | EAntiquote att => String_Antiquote (TermTerm_upp tty att_upp (cntdec st) att ) 
+  | EVal       va  => (ERROR "WIP: Term_upp: EVal")
 end
 );
   
@@ -7614,12 +7626,19 @@ So nothing useful can be said about "(CMetaPropTerm \emptyset)", because it depe
 fun CMetaClass (t:ClassTerm) : ClassTerm = (Val2VClass [] (VDec (t,TProp))); (** probematic **)
 
 ********)
-(*bad naming*)
-fun CMetaPropTerm (t:ClassTerm) : PropTerm  = FVal (VDec (t,TProp )); (* == (DecPropTerm t) *)
-fun CMetaClass    (t:ClassTerm) : ClassTerm = CVal (VDec (t,OClass)); (* == (DecClass t)    *)
+val OPropTerm = OSmallType (SYCongTypeTerms (EQuote OProp))
+val PPropTerm = PEmb OPropTerm;
+val PProp     = PEmb OProp;
 
-val CDecPropTerm= CMetaPropTerm;
-val CDecClass = CMetaClass;
+
+(*bad naming*)
+fun CMetaPropTerm (t:ClassTerm) : PropTerm  = FVal (VDec (t,OProp )); (* == (DecPropTerm t) *)
+fun CMetaClass    (t:ClassTerm) : ClassTerm = CVal (VDec (t,OClass)); (* == (DecClass t)    *)
+fun CMetaPropTermTerm (t:ClassTerm) : PropTerm Term = EVal (VDec (t, OPropTerm )); (* == (DecPropTerm t) *)
+
+val CDecPropTermTerm = CMetaPropTermTerm;
+val CDecPropTerm     = CMetaPropTerm;
+val CDecClass        = CMetaClass;
 
 
 
@@ -7708,9 +7727,7 @@ fun main_DEMO() = (
   "
   PEmb = sem ???!!!
   **)
-  val PPropTerm = PEmb (OSmallType (SYCongTypeTerms (EQuote OProp)));
-  val PProp     = PEmb TProp;
-  
+    
 (* 
   val CEncTau = CEnc (VTheoryTerm Tau);
   val CEncFau = CEnc (VTheoryTerm Fau);
@@ -7721,27 +7738,29 @@ fun main_DEMO() = (
 (*  val vphicode = Variable_meta vphi;*)
   val tphi = CVar vphicode;
   val fphi = (FVar vphi);
-  val fphicode = (CDecPropTerm (CVar vphicode));
+  val fphicode = (CDecPropTerm (CVar vphicode)); (*DEPRECATED*)
+  val efphicode = (CDecPropTermTerm (CVar vphicode));
   val newefphi = (EVar vphi): PropTerm Term;
   val newfphi : PropTerm = FAntiquote (newefphi);
   val ectx = (EQuote (XCtx []));
   
-  fun Loeb (fphi:PropTerm) : PropTerm = (
+  fun Loeb (efphi:PropTerm Term) : PropTerm = (  (*(fphi:PropTerm)*)
     let
     (*val stm1 = Stmt Tau ectx (CMetaPropTerm (CMetaClass tphi));*)
-    val stm1 = Stmt Tau ectx newefphi(*(EQuote fphi)*);
+    val stm1 = Stmt Tau ectx efphi(*(EQuote fphi)*);
     val _ = Stmt_upp pp_init stm1;
     (*  val _ = print_endl ("03");*)
     val f001 = Truth stm1;
     (*    val _ = print_endl ("04");*)
-    val f002 = Impl f001 (*fphi*) newfphi;
+    val fphi : PropTerm = FAntiquote (efphi);
+    val f002 = Impl f001 fphi;
     val f003 = Truth (Stmt Tau ectx (EQuote f002));
     (**
     Idea: 
     type depends on metalevel
     every type of every variable(?) becomes a class,
     **)
-    val f004 = Truth (Stmt Tau ectx newefphi(*(EQuote fphi)*)); (*(CMetaPropTerm tphi)*)
+    val f004 = Truth (Stmt Tau ectx efphi(*(EQuote fphi)*)); (*(CMetaPropTerm tphi)*)
     (*
   (**EERRRORORRR**)  val f004 = Truth (Stmt Tau ectx (*fphi*)(Val2VPropTerm [] (VDec tphi)));(*(CMetaPropTerm tphi)*)
     *)
@@ -7762,12 +7781,12 @@ fun main_DEMO() = (
   (*"The types are even more simple than \"simple\" types of STLC: they don't even have functions. "*)
   val _ = print_endl (subsectioncolor^sLoeb ^ "'s theorem"^Color_Off^":");
   val _ = print_endl ("1) partially unfolded version, for demonstration purposes");
-  val f007 = Fora (vphicode,OClass) (Impl (Is tphi PPropTerm ) (Loeb fphicode));  
+  val f007 = Fora (vphicode,OClass) (Impl (Is tphi PPropTerm ) (Loeb (efphicode)));  
   val _ = PropTerm_show f007;
   (*val _ = print_endl ("");*)
   (*val _ = print_endl (subsectioncolor^sLoeb ^ "'s theorem"^Color_Off^" (in the most laconic higher-order notation):"^Color_Off);*)
   val _ = print_endl ("2) in the most laconic higher-order notation");
-  val f007 = Fora (vphi,TFm(*TProp*)) (Loeb fphi);  
+  val f007 = Fora (vphi,TFm(*TProp*)) (Loeb newefphi);  
   val _ = PropTerm_show f007;
   val f001 = Truth (AStmt (Tau, ectx, (EQuote Bot)));
   val f002 = Neg f001;
