@@ -235,80 +235,6 @@ type 'at TypedBound = (CongType,'at) GenericTypedBound;
 
 *)
 
-signature SMLTYPES =
-sig
-eqtype Variable
-eqtype 'a LBound
-eqtype 'b Term   (* maybe get rid of this! (by moving defs of Variable, LBound, Term upward) *)
-eqtype Stmt
-eqtype PropTerm
-eqtype Ctx
-eqtype TheoryTerm
-eqtype Value
-eqtype ClassTerm
-eqtype CongType
-end
-
-functor Types2Tree (A:SMLTYPES) =
-struct
-open A;
-datatype 'a Tree =
-        PCheat_tree  of Stmt
-  | PWeakening_tree  of  PropTerm * ('a Tree)
-  |      PWeak_tree  of    (Ctx Term) * ('a Tree)
-  |     PInCtx_tree  of    (Ctx Term) * ('a Tree)
-  |        PA0_tree  of Variable  
-  |        PS1_tree  of TheoryTerm * (Ctx Term) * PropTerm * Value * Variable
-  |     PCredo_tree  of ('a Tree)
-  |     POmnis_tree  of ('a Tree)
-  |    PHenkin_tree  of ('a Tree)
-
-  |        PMP_tree  of        ('a Tree) * ('a Tree)
-  |     PIdent_tree  of TheoryTerm * PropTerm
-  |       PCut_tree  of        ('a Tree) * ('a Tree)
-
-  |     PAnd1L_tree  of  PropTerm * ('a Tree)
-  |     PAnd2L_tree  of  PropTerm * ('a Tree)
-  |      PAndR_tree  of        ('a Tree) * ('a Tree)
-
-  |      POr1R_tree  of  PropTerm * ('a Tree)
-  |      POr2R_tree  of  PropTerm * ('a Tree)
-  |       POrL_tree  of        ('a Tree) * ('a Tree)
-
-  |     PImplL_tree  of        ('a Tree) * ('a Tree)
-  |     PImplR_tree  of        ('a Tree)
-
-  |      PNegL_tree  of  PropTerm * ('a Tree)
-  |      PNegR_tree  of        ('a Tree)
-
-  |     PForaL_tree  of  PropTerm * Value    * Variable * ('a Tree)
-  |     PExisR_tree  of  PropTerm * Value    * Variable * ('a Tree)
-  |     PForaR_tree  of  PropTerm * Variable * Variable * CongType * ('a Tree)
-  |     PExisL_tree  of  PropTerm * Variable * Variable * CongType * ('a Tree)
-
-  |   PComprAx_tree  of  PropTerm LBound
-  |  PEpsIndAx_tree  of  ClassTerm
-  |  PPowSetAx_tree  of  ClassTerm
-  |     PEqDef_tree  of   Variable * Variable
-  |    PIffDef_tree  of  PropTerm * PropTerm
-  |    PSubDef_tree  of   Variable * Variable  * Variable
-  |    PSetDef_tree  of   Variable * Variable
-  |    PPowDef_tree  of   Variable * ClassTerm
-;
-end;
-
-
-
-
-
-(** an obsolete sml-type of metalevel shifts: **)
-datatype 'a Shift  =
-    Quote     of 'a    (** Object-level shift / descent **)
-  | Antiquote of 'a    (**   Meta-level shift /  ascent **)
-;
-
-
- 
 (**
 
 The Standard ML, and PolyML don't support general polymorphic recursion.
@@ -374,9 +300,109 @@ end
 datatype ('ty,'a) LBound =
     CBind of ('ty Variable) * 'a
 ;
-
-
 *)
+
+
+signature SMLTYPES =
+sig
+eqtype Variable
+eqtype 'a LBound
+(*
+eqtype 'b Term   (* maybe get rid of this! (by moving defs of Variable, LBound, Term upward) *)
+*)
+eqtype Stmt
+eqtype PropTerm
+eqtype Ctx
+eqtype TheoryTerm
+eqtype Value
+eqtype ClassTerm
+eqtype CongType
+eqtype Prf
+eqtype Restr
+end
+
+functor Types2Tree (A:SMLTYPES) =
+struct
+open A;
+
+structure TypeNames =
+struct
+type TyVariable  = CongType GTyVariable;
+type 'b TyBound = (CongType,'b) GTyBound;
+
+type BOUND = TyVariable list;
+
+type 'a Term     = (Value, 'a) GTerm;
+type 'a TermTerm = (Value, 'a) GTermTerm;
+
+
+type       CtxTerm =       Ctx Term;
+type       PrfTerm =       Prf Term;
+type      StmtTerm =      Stmt Term;
+type     RestrTerm =     Restr Term;
+type  PropTermTerm =  PropTerm Term;
+(* etc *)
+end;
+open TypeNames;
+
+datatype 'a Tree =
+        PCheat_tree  of Stmt
+  | PWeakening_tree  of  PropTerm * ('a Tree)
+  |      PWeak_tree  of    (Ctx Term) * ('a Tree)
+  |     PInCtx_tree  of    (Ctx Term) * ('a Tree)
+  |        PA0_tree  of Variable  
+  |        PS1_tree  of TheoryTerm * (Ctx Term) * PropTerm * Value * Variable
+  |     PCredo_tree  of ('a Tree)
+  |     POmnis_tree  of ('a Tree)
+  |    PHenkin_tree  of ('a Tree)
+
+  |        PMP_tree  of        ('a Tree) * ('a Tree)
+  |     PIdent_tree  of TheoryTerm * PropTerm
+  |       PCut_tree  of        ('a Tree) * ('a Tree)
+
+  |     PAnd1L_tree  of  PropTerm * ('a Tree)
+  |     PAnd2L_tree  of  PropTerm * ('a Tree)
+  |      PAndR_tree  of        ('a Tree) * ('a Tree)
+
+  |      POr1R_tree  of  PropTerm * ('a Tree)
+  |      POr2R_tree  of  PropTerm * ('a Tree)
+  |       POrL_tree  of        ('a Tree) * ('a Tree)
+
+  |     PImplL_tree  of        ('a Tree) * ('a Tree)
+  |     PImplR_tree  of        ('a Tree)
+
+  |      PNegL_tree  of  PropTerm * ('a Tree)
+  |      PNegR_tree  of        ('a Tree)
+
+  |     PForaL_tree  of  PropTerm * Value    * Variable * ('a Tree)
+  |     PExisR_tree  of  PropTerm * Value    * Variable * ('a Tree)
+  |     PForaR_tree  of  PropTerm * Variable * Variable * CongType * ('a Tree)
+  |     PExisL_tree  of  PropTerm * Variable * Variable * CongType * ('a Tree)
+
+  |   PComprAx_tree  of  PropTerm LBound
+  |  PEpsIndAx_tree  of  ClassTerm
+  |  PPowSetAx_tree  of  ClassTerm
+  |     PEqDef_tree  of   Variable * Variable
+  |    PIffDef_tree  of  PropTerm * PropTerm
+  |    PSubDef_tree  of   Variable * Variable  * Variable
+  |    PSetDef_tree  of   Variable * Variable
+  |    PPowDef_tree  of   Variable * ClassTerm
+;
+end;
+
+
+
+
+
+(** an obsolete sml-type of metalevel shifts: **)
+datatype 'a Shift  =
+    Quote     of 'a    (** Object-level shift / descent **)
+  | Antiquote of 'a    (**   Meta-level shift /  ascent **)
+;
+
+
+ 
+
 
 
 (** 
@@ -1058,22 +1084,9 @@ L**)
   (* Pow K = CKappa v (Sub v K) *) (* if v is not free in K *)
   |    PPowDef_prf of Variable(*(v:ClassTerm)*) * ClassTerm(*K*)
 ;
-
-type TyVariable  = CongType GTyVariable;
-type 'b TyBound = (CongType,'b) GTyBound;
-
-type BOUND = TyVariable list;
-
-type 'a Term     = (Value, 'a) GTerm;
-type 'a TermTerm = (Value, 'a) GTermTerm;
-
-
-type       CtxTerm =       Ctx Term;
-type       PrfTerm =       Prf Term;
-type      StmtTerm =      Stmt Term;
-type     RestrTerm =     Restr Term;
-type  PropTermTerm =  PropTerm Term;
-(* etc *)
+(*
+open TypeNames;
+*)
 (*
 type Term =  Term
 *)
@@ -1084,7 +1097,9 @@ structure SMLTypes : SMLTYPES =
 struct
   type Variable = Variable
   type 'a LBound = 'a LBound
+(*
   type 'a Term = 'a Term
+*)
   type Stmt = Stmt
   type PropTerm = PropTerm
   type Ctx = Ctx
@@ -1092,9 +1107,13 @@ struct
   type Value = Value
   type ClassTerm = ClassTerm
   type CongType = CongType
+  type Prf = Prf
+  type Restr = Restr
 end;
 
 structure Tree = Types2Tree(SMLTypes);
+
+open Tree;
 
 
 datatype Cmd = (* one-level tree of commands, without underlying proof objects *)
