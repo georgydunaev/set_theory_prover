@@ -200,9 +200,14 @@ datatype Variable =
   namelvl of string * nat * (nat option)
 ;
 
+type LVariable = Variable; (* specifically for the case when the variable is of type TClass *)
+
+(*
 datatype 'CongType GenericTypedVariable = (* todo: actually use it *)
   nametylvl of string * 'CongType * nat * (nat option)
 ;
+*)
+
 (**
 type TypedVariable = CongType GenericTypedVariable;
 **)
@@ -210,7 +215,7 @@ type TypedVariable = CongType GenericTypedVariable;
 (** SML-type of bindings: **)
 (* 1) for cases when the type is known automatically to be a "Class": *)
 datatype 'at LBound = (* ToDo: rename to LBound *)
-    CBind of Variable * 'at
+    CBind of LVariable * 'at
 ;
 
 type 'CongType GTyVariable = Variable * 'CongType;
@@ -382,11 +387,11 @@ datatype 'a Tree =
   |   PComprAx_tree  of  PropTerm LBound
   |  PEpsIndAx_tree  of  ClassTerm
   |  PPowSetAx_tree  of  ClassTerm
-  |     PEqDef_tree  of   Variable * Variable
+  |     PEqDef_tree  of   LVariable * LVariable
   |    PIffDef_tree  of  PropTerm * PropTerm
-  |    PSubDef_tree  of   Variable * Variable  * Variable
-  |    PSetDef_tree  of   Variable * Variable
-  |    PPowDef_tree  of   Variable * ClassTerm
+  |    PSubDef_tree  of   LVariable * LVariable  * LVariable
+  |    PSetDef_tree  of   LVariable * LVariable
+  |    PPowDef_tree  of   LVariable * ClassTerm
 ;
 end;
 
@@ -435,7 +440,7 @@ datatype ClassTerm = (* needed for representing classes *)
   (* etc *)
   (**===========NECESSARY:=============**)
   (** Class variable: **)
-  | CVar   of Variable
+  | CVar   of LVariable
   (** Class comprehension: **)
   | CKappa of PropTerm LBound
   (* in this case, it is automatically assumed that type of the binding variable is OClass *)
@@ -947,11 +952,11 @@ and 'a Tree =
   |   PComprAx_cmd  of  PropTerm LBound
   |  PEpsIndAx_cmd  of  ClassTerm
   |  PPowSetAx_cmd  of  ClassTerm
-  |     PEqDef_cmd  of   Variable * Variable
+  |     PEqDef_cmd  of   LVariable * LVariable
   |    PIffDef_cmd  of  PropTerm * PropTerm
-  |    PSubDef_cmd  of   Variable * Variable  * Variable
-  |    PSetDef_cmd  of   Variable * Variable
-  |    PPowDef_cmd  of   Variable * ClassTerm
+  |    PSubDef_cmd  of   LVariable * LVariable  * LVariable
+  |    PSetDef_cmd  of   LVariable * LVariable
+  |    PPowDef_cmd  of   LVariable * ClassTerm
 *)
 (*
 and
@@ -994,11 +999,11 @@ and
   |   PComprAx_cmd  of  PropTerm LBound
   |  PEpsIndAx_cmd  of  ClassTerm
   |  PPowSetAx_cmd  of  ClassTerm
-  |     PEqDef_cmd  of   Variable * Variable
+  |     PEqDef_cmd  of   LVariable * LVariable
   |    PIffDef_cmd  of  PropTerm * PropTerm
-  |    PSubDef_cmd  of   Variable * Variable  * Variable
-  |    PSetDef_cmd  of   Variable * Variable
-  |    PPowDef_cmd  of   Variable * ClassTerm
+  |    PSubDef_cmd  of   LVariable * LVariable  * LVariable
+  |    PSetDef_cmd  of   LVariable * LVariable
+  |    PPowDef_cmd  of   LVariable * ClassTerm
 *)
 and 
   Prf = (* Prf = ThmTerm *)
@@ -1075,14 +1080,14 @@ L**)
   |  PPowSetAx_prf of ClassTerm (* (A set) -> (Pow(A) set) *)
   (** Built-in Definitions: **)
   (* forall A: forall B: ((A = B) <-> ((A $\subseteq$ B) $\land$ (A $\supseteq$ B)) ) *)
-  |     PEqDef_prf of (Variable) * (Variable)
+  |     PEqDef_prf of (LVariable) * (LVariable)
   |    PIffDef_prf of      PropTerm * PropTerm
   (* forall A: forall B: ((A $\subseteq$ B) <-> forall x, x in A -> x in B) *)
-  |    PSubDef_prf of (Variable) * (Variable) * (Variable)
+  |    PSubDef_prf of (LVariable) * (LVariable) * (LVariable)
   (* forall B: ( (B set) <-> exists x, x in B) *)
-  |    PSetDef_prf of (Variable) * (Variable)
+  |    PSetDef_prf of (LVariable) * (LVariable)
   (* Pow K = CKappa v (Sub v K) *) (* if v is not free in K *)
-  |    PPowDef_prf of Variable(*(v:ClassTerm)*) * ClassTerm(*K*)
+  |    PPowDef_prf of LVariable(*(v:ClassTerm)*) * ClassTerm(*K*)
 ;
 (*
 open TypeNames;
@@ -1229,17 +1234,17 @@ sig
   val ExisR : PropTerm Term -> Value -> Variable -> Thm -> Thm
   val ForaR : PropTerm Term -> Variable -> Variable -> CongType -> Thm -> Thm
   val ExisL : PropTerm Term -> Variable -> Variable -> CongType -> Thm -> Thm
-  val SubDef : Variable -> Variable -> Variable -> Thm
-  val SetDef : Variable -> Variable -> Thm
+  val SubDef : LVariable -> LVariable -> LVariable -> Thm
+  val SetDef : LVariable -> LVariable -> Thm
 
   val A0 : Variable -> Thm
   val MP : Thm -> Thm -> Thm
   val IffDef : PropTerm -> PropTerm -> Thm
-  val EqDef : Variable -> Variable -> Thm
+  val EqDef : LVariable -> LVariable -> Thm
   val ComprAx : (PropTerm LBound) -> Thm
   val EpsIndAx : ClassTerm -> Thm
   val PowSetAx : ClassTerm -> Thm
-  val PowDef : Variable -> ClassTerm -> Thm
+  val PowDef : LVariable -> ClassTerm -> Thm
 
   val show_proof : Thm -> unit; (* it shows IF it can *)
   val prf_show   : Thm -> unit; (* it shows IF it can, different presenttation *)
@@ -1330,15 +1335,15 @@ val vchi:Variable = zero_name schi;
 (* ... *)
 
 (** Latin lower-case variables for sets **)
-val va:Variable = zero_name "a";
-val vb:Variable = zero_name "b";
-val vc:Variable = zero_name "c";
+val va:LVariable = zero_name "a";
+val vb:LVariable = zero_name "b";
+val vc:LVariable = zero_name "c";
 (* ... *)
 
 (** Latin higher-case variables for classes **)
-val vA:Variable = zero_name "A";
-val vB:Variable = zero_name "B";
-val vC:Variable = zero_name "C";
+val vA:LVariable = zero_name "A";
+val vB:LVariable = zero_name "B";
+val vC:LVariable = zero_name "C";
 (* ... *)
 
 (** (2) Default classes: **)
@@ -2028,14 +2033,14 @@ val sUnique = " unique"
 *)
 val sDefined = "\226\134\147" (*downward arrow: https://symbl.cc/en/2193/ *)
 
-fun ClassTerm_to_Variable (t:ClassTerm) : Variable option =
+fun ClassTerm_to_Variable (t:ClassTerm) : LVariable option =
   case t of
     CVar v => SOME v
   | _      => NONE
 
 (*
 (* todo: get rid of option *)
-fun ClassTerm_to_Variable (t:ClassTerm) : Variable option =
+fun ClassTerm_to_Variable (t:ClassTerm) : LVariable option =
   case t of
     CFS (v,li) => SOME v
     | _ => NONE (*todo:check*)
@@ -3816,9 +3821,14 @@ I cannot have classes containing them be inserted in formula.
 
 *)
 
+(* DELDELDEL
+
 type MTyVariable = TyVariable;  (*DEL    = TyVariable*)
 
 fun MTyVariable_eq (a:MTyVariable) (b:MTyVariable) = (a=b);
+
+*)
+fun TyVariable_eq v1 v2 = (v1=v2);
 
 (** Necessary, not just an optimistion:
 When we dive into a scope of a bound variable need to use
@@ -3826,9 +3836,9 @@ a function cleans substitutions list from a substitution of a particular variabl
 because it should not be done inside of the scope of a variable. 
 (because of it has different meaning, since it is bound)
 **)
-fun clean_rl (w:MTyVariable) : Restr list -> Restr list
+fun clean_rl (w:TyVariable) : Restr list -> Restr list
   = List.filter (fn r => (case r of CSubst (vlvl,uval) => 
-    not (MTyVariable_eq (vlvl,typeof uval) w))
+    not (TyVariable_eq (vlvl,typeof uval) w))
   )
 ;
 
@@ -4151,10 +4161,11 @@ fun SetTerms2VPropTerm (st:pp_state) (sva:SetTerms) : PropTerm =
 ;
 *)
 
-val ClassVariable_simsubst =
+
+val ClassTerm_Variable_simsubst =
   Variable_simsubst ClassTerm_spec;(*OClass ClassTerm_isFree (Value2VClass pp_init) (CVar);*)
 
-val   PropTermVariable_simsubst =
+val  PropTerm_Variable_simsubst =
   Variable_simsubst PropTerm_spec;(*TProp PropTerm_isFree (Value2VPropTermpp_init) (FVar);*)
 
 (* and so on... *)
@@ -4271,7 +4282,7 @@ let
   val aqtcnt = (#field_aqtcnt ss)  
 in 
   case u of
-    CVar v   => (ClassVariable_simsubst (ss:ss_state) v)
+    CVar v   => (ClassTerm_Variable_simsubst (ss:ss_state) v)
   | Cc       => SOME Cc
   | CKappa B => Option.map CKappa ((LBound_simsubst PropTerm_simsubst) (ss:ss_state) B)
 (*CLam
@@ -4986,7 +4997,7 @@ fun ExisL_stmt (tA:PropTermTerm)(y:Variable)(x:Variable)(ty:CongType)(d:Stmt) : 
 
 (** SubDef **)
 
-fun SubDef_stmt (A':Variable)(B':Variable)(x':Variable): Stmt = (
+fun SubDef_stmt (A':LVariable)(B':LVariable)(x':LVariable): Stmt = (
   if (x'=A') orelse (x'=B') then
       ERROR ("SubDef: " ^ "this bound variable can't be used.")
   else
@@ -5001,7 +5012,7 @@ fun SubDef_stmt (A':Variable)(B':Variable)(x':Variable): Stmt = (
 
 
 (** SetDef **)
-fun SetDef_stmt (B':Variable)(x':Variable): Stmt = (
+fun SetDef_stmt (B':LVariable)(x':LVariable): Stmt = (
   if (x'=B') then
       ERROR ("SetDef: " ^ "this bound variable can't be used.")
       (* can be "x' should be not free in class B" *)
@@ -5302,7 +5313,7 @@ fun IffI (AtoB:Thm)(BtoA:Thm) : Thm =
 *)
 
 (* forall A: forall B: (A=B <-> ((A ⊆ B)/\(B ⊆ A)) ) *)
-fun EqDef_stmt (A':Variable) (B': Variable) : Stmt = (
+fun EqDef_stmt (A':LVariable) (B': LVariable) : Stmt = (
   let
     val A = CVar A'
     val B = CVar B'
@@ -5358,7 +5369,7 @@ What prevents Y to be A???
 (* forall Y : (((W in {x|phi[x/W]}) <-> ((W set)/\(phi)) )[Y/W]) *)
 (* forall Y : ((W in {x|phi[x/W]}) <-> ((Y set)/\(phi[Y/W])) ) *)
 (*
-fun ComprAx (phi:PropTerm)(Y':Variable)(x':Variable)(W':Variable) : Thm =
+fun ComprAx (phi:PropTerm)(Y':LVariable)(x':LVariable)(W':LVariable) : Thm =
   let
     val Y = CVar Y';
     val x = CVar x';
@@ -5385,7 +5396,7 @@ It is assumed, that the user knows what he wants.
 
 
 (** (W in {W|phi}) <-> ((W set)/\(phi)) **)
-(*fun ComprAx_stmt (W':Variable)(phi:PropTerm) : Stmt =*)
+(*fun ComprAx_stmt (W':LVariable)(phi:PropTerm) : Stmt =*)
 fun ComprAx_stmt (bphi:PropTerm LBound) : Stmt =
   case bphi of
     CBind (W', phi) => 
@@ -5403,7 +5414,7 @@ fun ComprAx_stmt (bphi:PropTerm LBound) : Stmt =
 (** ({W|phi} subset V) **)
 (** ((W in {W|phi}) -> phi) **)
 (** (phi -> (V subset {W|phi}) **)
-(*fun ComprAx' (W':Variable)(phi:PropTerm) : Thm =
+(*fun ComprAx' (W':LVariable)(phi:PropTerm) : Thm =
   let
     val W = CVar W';
     val f = (Iff (In W (Class W' phi)) (And (Set W) phi))
@@ -5423,7 +5434,7 @@ fun PowSetAx_stmt (A:ClassTerm) : Stmt =
 ;
 
 (** Rule: PowDef **)
-fun PowDef_stmt (v:Variable)(K:ClassTerm) : Stmt =
+fun PowDef_stmt (v:LVariable)(K:ClassTerm) : Stmt =
 (*   (ClassTerm_isFree bovar v K)  ->  ((v.K) constant expression) 
 sic! it may be enough, but is not computabely or even , since 
 ((v.K) constant) <-> exists (z.(forall v.(z=K))) ?? 
@@ -5579,12 +5590,12 @@ struct
   val MP = app o app (MP_stmt,MP_prf);
   (* fun MP ((s1,p1):Thm) ((s2,p2):Thm) : Thm = (MP_stmt s1 s2, MP_prf p1 p2); *)
   fun IffDef (A:PropTerm)(B:PropTerm) : Thm = (IffDef_stmt A B, IffDef_prf A B)
-  fun EqDef (A':Variable) (B':Variable) : Thm = (EqDef_stmt A' B', EqDef_prf A' B')
+  fun EqDef (A':LVariable) (B':LVariable) : Thm = (EqDef_stmt A' B', EqDef_prf A' B')
   fun ComprAx (bphi:PropTerm LBound) : Thm = (ComprAx_stmt bphi, ComprAx_prf bphi)
   fun EpsIndAx (K:ClassTerm) : Thm = (EpsIndAx_stmt K, EpsIndAx_prf K);
   fun PowSetAx (A:ClassTerm) : Thm = (PowSetAx_stmt A, PowSetAx_prf A);
   (*|  PPowSetAx_prf of ClassTerm (* (A set) -> (Pow(A))*)*)
-  fun PowDef (v: Variable) (K:ClassTerm) : Thm = (PowDef_stmt v K, PowDef_prf v K);
+  fun PowDef (v: LVariable) (K:ClassTerm) : Thm = (PowDef_stmt v K, PowDef_prf v K);
 
 
 
