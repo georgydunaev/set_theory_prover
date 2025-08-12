@@ -1062,7 +1062,6 @@ L**)
 type TyVariable  = CongType GTyVariable;
 type 'b TyBound = (CongType,'b) GTyBound;
 
-type TVar  = TyVariable;(*(Variable * CongType)     ;*)
 type BOUND = TyVariable list;
 
 type 'a Term     = (Value, 'a) GTerm;
@@ -1407,8 +1406,8 @@ val psib : ClassTerm = (EncPropTerm (QuotePropTerm (FVar vpsi)))
 *)
 
 (*
-fun class_name (v:string) : TVar     = ((zero_name v),OClass);
-fun fm_name    (v:string) : TVar     = ((zero_name v),TProp); (* both funs are unnecessary *)
+fun class_name (v:string) : TyVariable     = ((zero_name v),OClass);
+fun fm_name    (v:string) : TyVariable     = ((zero_name v),TProp); (* both funs are unnecessary *)
 *)
 
 structure GlobVar =
@@ -1614,8 +1613,8 @@ fun CtxTerm_isEmpty (gt:CtxTerm) : bool =
 (** Curried constructors for classs **)
 fun Bind  v f =  CBind (v, f);
 
-fun Fora  ((v,ty):TVar) f =  FFora (ty,(Bind v f));
-fun Exis  ((v,ty):TVar) f =  FExis (ty,(Bind v f));
+fun Fora  ((v,ty):TyVariable) f =  FFora (ty,(Bind v f));
+fun Exis  ((v,ty):TyVariable) f =  FExis (ty,(Bind v f));
 fun Class v f = CKappa (Bind v f);
 
 fun Eps   v f =   CEps (Bind v f);
@@ -3225,7 +3224,7 @@ end
 ;
 
 
-fun TVar_meta ((q1,q2) : TyVariable) : TVar = 
+fun TyVariable_meta ((q1,q2) : TyVariable) : TyVariable = 
   (Variable_meta q1, CongType_meta q2)
 (** Sic! CongTypes don't have variables yet. It is necessary to increase metalevel of a type too, and it makes sense. **)
 and
@@ -3429,7 +3428,7 @@ fun Shift_isFree
   (S:(''a Shift))
   : bool =
     case S of
-    Quote     a => a_isFree (map TVar_meta bovar) (TVar_meta x) (         aqtcnt) (a)
+    Quote     a => a_isFree (map TyVariable_meta bovar) (TyVariable_meta x) (         aqtcnt) (a)
   | Antiquote a => a_isFree (              bovar) (          x) (Nat.succ aqtcnt) (a)
 ;
 *)
@@ -3585,10 +3584,10 @@ in
   *)
   (** QUOTATION: Encoding the syntactic entities **)
   | CEnc va => SetTerms_isFree 
-  (isFree_cons bovar x (*(map TVar_meta bovar) (TVar_meta x)*) aqtcnt) va
+  (isFree_cons bovar x (*(map TyVariable_meta bovar) (TyVariable_meta x)*) aqtcnt) va
 (* DEPRECATED
   | CEmb ty => CongType_isFree 
-  (isFree_cons bovar x (*(map TVar_meta bovar) (TVar_meta x)*) aqtcnt) ty (*double check*) (** No need for chaging meta here! **)
+  (isFree_cons bovar x (*(map TyVariable_meta bovar) (TyVariable_meta x)*) aqtcnt) ty (*double check*) (** No need for chaging meta here! **)
 *)
   | CVal va  => Value_isFree (st:isFree_state) va
 (*DEPRECATED
@@ -3798,9 +3797,9 @@ I cannot have classes containing them be inserted in formula.
 
 *)
 
-type MTVar = TyVariable;  (*DEL    = TVar*)
+type MTyVariable = TyVariable;  (*DEL    = TyVariable*)
 
-fun MTVar_eq (a:MTVar) (b:MTVar) = (a=b);
+fun MTyVariable_eq (a:MTyVariable) (b:MTyVariable) = (a=b);
 
 (** Necessary, not just an optimistion:
 When we dive into a scope of a bound variable need to use
@@ -3808,9 +3807,9 @@ a function cleans substitutions list from a substitution of a particular variabl
 because it should not be done inside of the scope of a variable. 
 (because of it has different meaning, since it is bound)
 **)
-fun clean_rl (w:MTVar) : Restr list -> Restr list
+fun clean_rl (w:MTyVariable) : Restr list -> Restr list
   = List.filter (fn r => (case r of CSubst (vlvl,uval) => 
-    not (MTVar_eq (vlvl,typeof uval) w))
+    not (MTyVariable_eq (vlvl,typeof uval) w))
   )
 ;
 
@@ -3885,7 +3884,7 @@ in
   case S of
     Quote     a =>
 Option.map     Quote (A_simsubst 
-(ss_cons (map TVar_meta acc) (map Restr_meta rl) (         aqtcnt))
+(ss_cons (map TyVariable_meta acc) (map Restr_meta rl) (         aqtcnt))
  a)
   | Antiquote a =>
 Option.map Antiquote (A_simsubst
@@ -4290,9 +4289,9 @@ and Restr_simsubst (ss:ss_state) (r:Restr) : Restr =
   | CPower       t => Option.map Power (ClassTerm_simsubst (ss:ss_state) t)
   | CImage (t1,t2) => (raise (excErr "work is in progress"))
   (*Option_map2 Image ((ClassTerm_simsubst acc rl t1),(ClassTerm_simsubst (ss:ss_state) t2))*)
-  | CEnc        sva => Option.map CEnc (SetTerms_simsubst (ss_cons (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat)) sva)
+  | CEnc        sva => Option.map CEnc (SetTerms_simsubst (ss_cons (map TyVariable_meta acc) (map Restr_meta rl) (aqtcnt:nat)) sva)
 (*
-  | CEmb        ty => Option.map CEmb (CongType_simsubst (ss_cons (map TVar_meta acc) (map Restr_meta rl) (aqtcnt:nat)) ty)
+  | CEmb        ty => Option.map CEmb (CongType_simsubst (ss_cons (map TyVariable_meta acc) (map Restr_meta rl) (aqtcnt:nat)) ty)
 *)  
   | CVal        va => Option.map CVal  (Value_simsubst   (ss:ss_state) va)
 (*DEPRECATED
