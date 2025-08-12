@@ -180,8 +180,61 @@ Typing relations:
 
 (⊑) : ClassTerm * CongType -> ClassJudgement
 
+*)
+
+(*** TO PDF PART BEGIN ***)
+type nat = Nat.t;
+
+(**
+A variable is free in two cases: when it has no binding level, and
+when its binding level exceeds the amount of binders above it.
+So technically, it is an unnamed unbound variable.
+(Processing it must be stopped in most cases via the error message.)
+**)
+
+type Name      = string;
+type MetaLevel = nat;
+type BindLevel = (nat option);
+
+datatype Variable =
+  namelvl of string * nat * (nat option)
+;
+
+datatype 'CongType GenericTypedVariable = (* todo: actually use it *)
+  nametylvl of string * 'CongType * nat * (nat option)
+;
+(**
+type TypedVariable = CongType GenericTypedVariable;
+**)
+
+(** SML-type of bindings: **)
+(* 1) for cases when the type is known automatically to be a "Class": *)
+datatype 'at LBound = (* ToDo: rename to LBound *)
+    CBind of Variable * 'at
+;
+
+type 'CongType GTyVariable = Variable * 'CongType;
+
+datatype ('CongType,'at) GTyBound =
+    TBind of ('CongType GTyVariable) * 'at
+;
+
+(* 2) for cases when the type is not known: *)
+(*
+
+datatype ('CongType,'at) TyBound = (* todo: actually use it *)
+    CTBind of 'CongType * ('at LBound)
+;
+
+OR
+
+datatype ('CongType,'at) GenericTypedBound = (* todo: actually use it *)
+    CTBind of  ('CongType GenericTypedVariable) * 'at
+;
+type 'at TypedBound = (CongType,'at) GenericTypedBound;
 
 *)
+
 signature SMLTYPES =
 sig
 eqtype Variable
@@ -244,8 +297,7 @@ datatype 'a Tree =
 ;
 end;
 
-(*** TO PDF PART BEGIN ***)
-type nat = Nat.t;
+
 
 
 
@@ -256,28 +308,7 @@ datatype 'a Shift  =
 ;
 
 
-(**
-A variable is free in two cases: when it has no binding level, and
-when its binding level exceeds the amount of binders above it.
-So technically, it is an unnamed unbound variable.
-(Processing it must be stopped in most cases via the error message.)
-**)
-
-type Name      = string;
-type MetaLevel = nat;
-type BindLevel = (nat option);
-
-datatype Variable =
-  namelvl of string * nat * (nat option)
-;
-
-datatype 'CongType GenericTypedVariable = (* todo: actually use it *)
-  nametylvl of string * 'CongType * nat * (nat option)
-;
-(**
-type TypedVariable = CongType GenericTypedVariable;
-**)
-  
+ 
 (**
 
 The Standard ML, and PolyML don't support general polymorphic recursion.
@@ -347,33 +378,7 @@ datatype ('ty,'a) LBound =
 
 *)
 
-(** SML-type of bindings: **)
-(* 1) for cases when the type is known automatically to be a "Class": *)
-datatype 'at LBound = (* ToDo: rename to LBound *)
-    CBind of Variable * 'at
-;
 
-type 'CongType GTyVariable = Variable * 'CongType;
-
-datatype ('CongType,'at) GTyBound =
-    TBind of ('CongType GTyVariable) * 'at
-;
-
-(* 2) for cases when the type is not known: *)
-(*
-
-datatype ('CongType,'at) TyBound = (* todo: actually use it *)
-    CTBind of 'CongType * ('at LBound)
-;
-
-OR
-
-datatype ('CongType,'at) GenericTypedBound = (* todo: actually use it *)
-    CTBind of  ('CongType GenericTypedVariable) * 'at
-;
-type 'at TypedBound = (CongType,'at) GenericTypedBound;
-
-*)
 (** 
 Principle:
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
