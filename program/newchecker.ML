@@ -353,16 +353,16 @@ datatype 'at LBound = (* ToDo: rename to LBound *)
     CBind of Variable * 'at
 ;
 
-type 'CongType TyVariable = Variable * 'CongType;
+type 'CongType GTyVariable = Variable * 'CongType;
 
-datatype ('CongType,'at) TBound =
-    TBind of ('CongType TyVariable) * 'at
+datatype ('CongType,'at) GTyBound =
+    TBind of ('CongType GTyVariable) * 'at
 ;
 
 (* 2) for cases when the type is not known: *)
 (*
 
-datatype ('CongType,'at) TBound = (* todo: actually use it *)
+datatype ('CongType,'at) TyBound = (* todo: actually use it *)
     CTBind of 'CongType * ('at LBound)
 ;
 
@@ -756,6 +756,8 @@ and CongType = (* NAMES ARE AS IN THEORY *)
   (* OClass has conglomerate size *)
   | OFamily (* OFamily has a big definition, see much later *)
   (* OFamily has conglomerate size *)
+  (* OSubtype (TBind (x,X) ) *)
+  | OSubtype of (CongType,PropTerm) GTyBound
 (**** Rocq-related things (* TODO: MOVE IT*)
   | OSetTypei                               
   (* OTypei has set size for each i *)    
@@ -1052,7 +1054,11 @@ L**)
   |    PPowDef_prf of Variable(*(v:ClassTerm)*) * ClassTerm(*K*)
 ;
 
-type TVariable = CongType TyVariable;
+type TyVariable  = CongType GTyVariable;
+type 'b TyBound = (CongType,'b) GTyBound;
+
+type TVar  = TyVariable;(*(Variable * CongType)     ;*)
+type BOUND = TyVariable list;
 
 type 'a Term     = (Value, 'a) GTerm;
 type 'a TermTerm = (Value, 'a) GTermTerm;
@@ -1096,7 +1102,7 @@ datatype Cmd = (* one-level tree of commands, without underlying proof objects *
 val OClass      = TLarge LClass;
 *)
 
-(*val TVariable = OSmallType SYTypedVariable;*)
+(*val TyVariable = OSmallType SYTypedVariable;*)
 (*
 val TProp       = OSmallType SYProp      ;
 *)
@@ -1141,8 +1147,7 @@ val VSetType    = VSet o SESetType   ;
 *)
 
 
-type TVar  = (Variable * CongType)     ;
-type BOUND = (Variable * CongType) list;
+
 
 (*META-*)
 (*
@@ -2047,7 +2052,7 @@ fun curry f x y = f (x, y);
 
 fun Variable_eq x y = (x=y);
 
-fun List_in (x:Variable * CongType) (l : BOUND) : bool =
+fun List_in (x:TyVariable) (l : BOUND) : bool =
   case x of (v,ty) =>
   case l of
     [] => false
@@ -2157,7 +2162,7 @@ val CongType_upp_ref  =
   ref (fn (st:pp_state) => fn (ty:CongType) => "[CongType_pp is defined later in the code]");
 
 
-fun VariabOc_toString (st:pp_state) ((w,ty):TVariable) : string =
+fun VariabOc_toString (st:pp_state) ((w,ty):TyVariable) : string =
   case w of (namelvl (na,lvl,h)) =>
   (
     Variable_toColoredString ((#field_cur st):Nat.t) w
@@ -2177,13 +2182,13 @@ fun VariabOc_toString (st:pp_state) ((w,ty):TVariable) : string =
   )
 ;
 
-type Judgement = TVariable;
+type Judgement = TyVariable;
  
-fun Judgement_toString (st:pp_state) ((w,ty):TVariable): string =
+fun Judgement_toString (st:pp_state) ((w,ty):TyVariable): string =
   case w of (namelvl (na,lvl,h)) =>
   "("^(
   (
-  VariabOc_toString (st:pp_state) ((w,ty):TVariable)
+  VariabOc_toString (st:pp_state) ((w,ty):TyVariable)
   )
   ^ (*type printing section*)
   (
@@ -2203,11 +2208,11 @@ fun VarOc_toString (ty:CongType) (suppress:bool) (st:pp_state) (w:Variable) : st
 ;
 *)
 
-fun TVariable_toString (st:pp_state) ((v,ty):TVariable) : string = 
+fun TyVariable_toString (st:pp_state) ((v,ty):TyVariable) : string = 
   if !show_types then
-    (Judgement_toString (st:pp_state) ((v,ty):TVariable))
+    (Judgement_toString (st:pp_state) ((v,ty):TyVariable))
   else
-    ( VariabOc_toString (st:pp_state) ((v,ty):TVariable))
+    ( VariabOc_toString (st:pp_state) ((v,ty):TyVariable))
 ;
 
 (*
@@ -2657,7 +2662,7 @@ let
   *)
 in
   case at of 
-    EEVar       v   => TVariable_toString st (v,ty)(*(VarOc_toString ty false) (st:pp_state) v*)
+    EEVar       v   => TyVariable_toString st (v,ty)(*(VarOc_toString ty false) (st:pp_state) v*)
   | EEQuote     a   => String_Quote (a_upp (cntinc st) a )
 (*
 | EEAntiquote att => String_Antiquote (TermTermTerm_upp tty att_upp (cntdec st) att )
@@ -2674,7 +2679,7 @@ let
   val att_upp = Term_upp tty a_upp
 in
   case at of 
-    EVar       v   => TVariable_toString st (v,ty) (*(VarOc_toString ty false) (st:pp_state) v*)
+    EVar       v   => TyVariable_toString st (v,ty) (*(VarOc_toString ty false) (st:pp_state) v*)
   | EQuote     a   => String_Quote     (a_upp (cntinc st) a )
   | EAntiquote att => String_Antiquote (TermTerm_upp tty att_upp (cntdec st) att ) 
   | EVal       va  => "EVal("^(!Value_upp_ref st va)^")"(*(ERROR "WIP: Term_upp: EVal")*)
@@ -2746,7 +2751,7 @@ and Predicate_upp (st:pp_state) (p:Predicate) : string =
   (* worse alternative: ( "is"^(CongType_pp st ty)) *)
 and     ClassTerm_upp (st:pp_state) (x:ClassTerm) : string =
   case x of
-    CVar v => TVariable_toString st (v,OClass) (*ClassTermVarOc_toString false (st:pp_state) v*)
+    CVar v => TyVariable_toString st (v,OClass) (*ClassTermVarOc_toString false (st:pp_state) v*)
   | Cc     => ("c") (* letter of default color(white) means constant *)
 (*
   | CEps (v,f) => paren(sEps^(ClassTerm_upp (CVO (v,CBound)))^":"^(PropTerm_upp f))
@@ -2807,14 +2812,14 @@ and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
   end
   end
 and
- PropTermTBound_upp (ty:CongType) (st:pp_state) (bvf:PropTerm LBound) : string =
+ PropTermTyBound_upp (ty:CongType) (st:pp_state) (bvf:PropTerm LBound) : string =
  case bvf of
    (CBind (v, f)) => 
  (Judgement_toString (st:pp_state) (v,ty))^","^(PropTerm_upp_hlp (addbind (v,ty) st)
  (*(cur:Nat.t) ((v,ty)::bound) (cnt:int)*)
    f true)
 and
- PropTermLBound_upp st bvf = PropTermTBound_upp OClass st bvf
+ PropTermLBound_upp st bvf = PropTermTyBound_upp OClass st bvf
 and
  PropTerm_upp_hlp (st:pp_state) (x:PropTerm) (flag:bool) : string =
   let
@@ -2825,7 +2830,7 @@ and
   case x of
     FBot => sBot
   | FTop => sTop
-  | FVar v => TVariable_toString st (v,OProp) (*PropTermVarOc_toString false (st:pp_state) v*)
+  | FVar v => TyVariable_toString st (v,OProp) (*PropTermVarOc_toString false (st:pp_state) v*)
   | FTruth s => (*(eTh, eG, eF)*)
       (parenf (
         Stmt_upp (st:pp_state) s (*(FTruthToStmt bound (eTh, eG, eF))*)
@@ -2850,7 +2855,7 @@ and
   | FOr   (f1, f2) => parenf ((PropTerm_uppb_hlp f1 true)^sOr  ^(PropTerm_uppb_hlp f2 true)) flag
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
  (* (ClassTerm_upp [(v,ty)] (CVar v)) *)
- | FFora (ty, bvf) => parenf (sFora^""^(PropTermTBound_upp ty st bvf) ) flag
+ | FFora (ty, bvf) => parenf (sFora^""^(PropTermTyBound_upp ty st bvf) ) flag
  | FExis (ty, (CBind (v, f))) => parenf (sExis^""^(Judgement_toString (st:pp_state) (v,ty))
  ^","^(PropTerm_upp_hlp (addbind (v,ty) st)(*(cur:Nat.t) ((v,ty)::bound) (cnt:int)*) f true)) flag
   | FEq (t1,t2) => (ClassTerm_uppb t1)^"="^(ClassTerm_uppb t2)
@@ -3032,9 +3037,9 @@ fun Variable_compaq (x : Variable) : Variable =
   case x of
     (namelvl (na,lvl)) => namelvl (na,Nat.succ lvl);
 (*  | IVar v => (?)  *)
-(*fun meta ((q1,q2,q3) : Variable * CongType * nat) = (q1,q2,Nat.succ q3);*)
+(*fun meta ((q1,q2,q3) : TyVariable * nat) = (q1,q2,Nat.succ q3);*)
 
-fun TVar_compaq ((q1,q2) : Variable * CongType) : TVar = 
+fun TyVariable_compaq ((q1,q2) : TyVariable) : TyVariable = 
   (Variable_compaq q1, CongType_compaq q2)
 (** Sic! CongTypes don't have variables yet. It is necessary to increase metalevel of a type too, and it makes sense. **)
 and
@@ -3180,7 +3185,7 @@ fun Variable_meta (x : Variable) : Variable =
     (namelvl (na,lvl,h)) => namelvl (na,Nat.succ lvl, h)
 (*  | IVar v => IVar (Variable_meta v)(* no good...*)*)
 ;
-(*fun meta ((q1,q2,q3) : Variable * CongType * nat) = (q1,q2,Nat.succ q3); =======*)
+(*fun meta ((q1,q2,q3) : TyVariable * nat) = (q1,q2,Nat.succ q3); =======*)
 
 fun TermTerm_meta
   (AT_meta : ''a Term -> ''a Term)  
@@ -3215,7 +3220,7 @@ end
 ;
 
 
-fun TVar_meta ((q1,q2) : Variable * CongType) : TVar = 
+fun TVar_meta ((q1,q2) : TyVariable) : TVar = 
   (Variable_meta q1, CongType_meta q2)
 (** Sic! CongTypes don't have variables yet. It is necessary to increase metalevel of a type too, and it makes sense. **)
 and
@@ -3360,7 +3365,7 @@ and  PropTermTerm_meta t = Term_meta  PropTerm_meta t
 type isFree_state = 
 {
   field_bovar : BOUND,
-  field_x:Variable * CongType,
+  field_x:TyVariable,
   field_aqtcnt:nat
 };
 
@@ -3380,7 +3385,7 @@ fun TLBound_isFree (et:CongType)(*expected type*)
   (st:isFree_state)
 (*
   (bovar : BOUND)
-  (x:Variable * CongType)
+  (x:TyVariable)
   (aqtcnt:nat)
 *)
   (B:(''a LBound))
@@ -3388,7 +3393,7 @@ fun TLBound_isFree (et:CongType)(*expected type*)
 = 
 let
   val (bovar : BOUND) = (#field_bovar st)
-  val (x:Variable * CongType) = (#field_x st)
+  val (x:TyVariable) = (#field_x st)
   val (aqtcnt:nat) = (#field_aqtcnt st)
 in
 (
@@ -3412,9 +3417,9 @@ fun LBound_isFree st = TLBound_isFree OClass st;
 
 (*DEPRECATED
 fun Shift_isFree
-  (a_isFree : BOUND -> (Variable * CongType) -> nat -> ''a -> bool)  
+  (a_isFree : BOUND -> (TyVariable) -> nat -> ''a -> bool)  
   (bovar : BOUND) 
-  (x:Variable * CongType)
+  (x:TyVariable)
   (aqtcnt:nat)
   (S:(''a Shift))
   : bool =
@@ -3438,7 +3443,7 @@ fun Term_isFree (a_isFree : isFree_state -> ''a -> bool) (st:isFree_state) (at:'
   (*(raise (excErr "not yet implemented(2)"))*)
   | EAntiquote (att:''a TermTerm) => (raise (excErr "not yet implemented(3)"))  
 ;
-(*(bovar : (Variable * CongType) list)*)
+(*(bovar : TyVariable list)*)
 
 fun Stmt_isFree (st:isFree_state) (s:Stmt) : bool =
   case s of
@@ -3453,7 +3458,7 @@ fun Stmt_isFree (st:isFree_state) (s:Stmt) : bool =
 and SetTerms_isFree (st:isFree_state) (sva:SetTerms) : bool =
 let
   val (bovar : BOUND) = (#field_bovar st)
-  val (x:Variable * CongType) = (#field_x st)
+  val (x:TyVariable) = (#field_x st)
   val (aqtcnt:nat) = (#field_aqtcnt st)
 in
   case sva of
@@ -3471,7 +3476,7 @@ end
 and Value_isFree (st:isFree_state) (va:Value) : bool =
 let
   val (bovar : BOUND) = (#field_bovar st)
-  val (x:Variable * CongType) = (#field_x st)
+  val (x:TyVariable) = (#field_x st)
   val (aqtcnt:nat) = (#field_aqtcnt st)
 in
   case va of (* Value is a collection of all syntax and simultaneously a part of it. *)
@@ -3503,7 +3508,7 @@ and TheoryTerm_isFree (st:isFree_state) (th:TheoryTerm) : bool =
 and ClassTerm_isFree (st:isFree_state) (t:ClassTerm) : bool =
 let
   val (bovar : BOUND) = (#field_bovar st)
-  val (x:Variable * CongType) = (#field_x st)
+  val (x:TyVariable) = (#field_x st)
   val (aqtcnt:nat) = (#field_aqtcnt st)
 in
   case x of 
@@ -3668,7 +3673,7 @@ and
  Ctx_isFree (st:isFree_state) (Gamma:Ctx) : bool =
 let
   val (bovar : BOUND) = (#field_bovar st)
-  val (x:Variable * CongType) = (#field_x st)
+  val (x:TyVariable) = (#field_x st)
   val (aqtcnt:nat) = (#field_aqtcnt st)
 in
    case Gamma of
@@ -3683,7 +3688,7 @@ and
  Restr_isFree (st:isFree_state) (r:Restr) : bool = (** It is not used. **)
 let
   val (bovar : BOUND) = (#field_bovar st)
-  val (x:Variable * CongType) = (#field_x st)
+  val (x:TyVariable) = (#field_x st)
   val (aqtcnt:nat) = (#field_aqtcnt st)
   val vty = x
 in
@@ -3737,7 +3742,7 @@ fun A_bulk_isFree a_isFree (bovar:BOUND) (bulk : TYPEDVARLIST) (aqtcnt:nat) (t :
 let
 (*
   val (bovar : BOUND) = (#field_bovar st)
-  val (x:Variable * CongType) = (#field_x st)
+  val (x:TyVariable) = (#field_x st)
   val (aqtcnt:nat) = (#field_aqtcnt st)
 *)
 in
@@ -3788,7 +3793,7 @@ I cannot have classes containing them be inserted in formula.
 
 *)
 
-type MTVar = Variable * CongType;  (*DEL    = TVar*)
+type MTVar = TyVariable;  (*DEL    = TVar*)
 
 fun MTVar_eq (a:MTVar) (b:MTVar) = (a=b);
 
@@ -3913,7 +3918,7 @@ fun LBound_simsubst a_simsubst = TLBound_simsubst OClass a_simsubst;
 all necessary functions function for a type as one object
 *)
 datatype ''a Fs4Typ = 
- ick of ((*isFree:*) BOUND -> (Variable * CongType) -> nat -> ''a -> bool ) *
+ ick of ((*isFree:*) BOUND -> TyVariable -> nat -> ''a -> bool ) *
         ((*conve:*) Value->''a) *
         ((*ko:*) Variable->''a)
 ;
@@ -3996,7 +4001,7 @@ fun
 (** INPUT: 
 (acc : TYPEDVARLIST)  -- 
 (rl:Restr list) -- the list of substitutions, which are applied simultaneously.
-(x:(Variable * CongType)) -- the variable to be substituted
+(x:TyVariable) -- the variable to be substituted
 If, accidently, rl has 2 substitutions of the same variable, then only the 1st one is working.
 **)
 (** todo: Is it possible to make 
