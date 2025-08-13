@@ -201,6 +201,13 @@ datatype Variable =
 ;
 
 type LVariable = Variable; (* specifically for the case when the variable is of type TClass *)
+(*
+fun LVar (x:Variable) : LVariable = x;
+
+datatype LVariable =
+  LVar of Variable
+;
+*)
 
 (*
 datatype 'CongType GenericTypedVariable = (* todo: actually use it *)
@@ -873,6 +880,7 @@ PREFIX "E" MEANS IT IS A TERM
 (*
   | SECongType of CongType
 *)
+  (* Is SEDec useful? *)
   | SEDec       of ClassTerm * SetType (* What is a default value if cannot decode emptyset or better V and move it to Value?*)
 and Predicate = (* this SMLtype is given only for demonstration purposes of "type unfolding" *)
     PDef        of PropTerm LBound
@@ -2210,9 +2218,7 @@ fun VariabOc_toString (st:pp_state) ((w,ty):TyVariable) : string =
   )
 ;
 
-type Judgement = TyVariable;
- 
-fun Judgement_toString (st:pp_state) ((w,ty):TyVariable): string =
+fun TyVariable_toString (st:pp_state) ((w,ty):TyVariable): string =
   case w of (namelvl (na,lvl,h)) =>
   "("^(
   (
@@ -2225,6 +2231,11 @@ fun Judgement_toString (st:pp_state) ((w,ty):TyVariable): string =
   )^")"
 ;
 
+(*
+type Judgement = TyVariable;
+val Judgement_toString = TyVariable_toString;
+*)
+
 val show_types : bool ref = ref false;
 
 (*
@@ -2232,15 +2243,15 @@ fun VarOc_toString (ty:CongType) (suppress:bool) (st:pp_state) (w:Variable) : st
   if suppress then
     ( VariabOc_toString (ty:CongType) (st:pp_state) (w:Variable))
   else
-    (Judgement_toString (st:pp_state) (w:Variable) (ty:CongType))
+    (TyVariable_toString (st:pp_state) (w:Variable) (ty:CongType))
 ;
 *)
 
-fun TyVariable_toString (st:pp_state) ((v,ty):TyVariable) : string = 
+fun TyVariableCond_toString (st:pp_state) ((v,ty):TyVariable) : string = 
   if !show_types then
-    (Judgement_toString (st:pp_state) ((v,ty):TyVariable))
+    (TyVariable_toString (st:pp_state) ((v,ty):TyVariable))
   else
-    ( VariabOc_toString (st:pp_state) ((v,ty):TyVariable))
+    (  VariabOc_toString (st:pp_state) ((v,ty):TyVariable))
 ;
 
 (*
@@ -2690,7 +2701,7 @@ let
   *)
 in
   case at of 
-    EEVar       v   => TyVariable_toString st (v,ty)(*(VarOc_toString ty false) (st:pp_state) v*)
+    EEVar       v   => TyVariableCond_toString st (v,ty)(*(VarOc_toString ty false) (st:pp_state) v*)
   | EEQuote     a   => String_Quote (a_upp (cntinc st) a )
 (*
 | EEAntiquote att => String_Antiquote (TermTermTerm_upp tty att_upp (cntdec st) att )
@@ -2707,7 +2718,7 @@ let
   val att_upp = Term_upp tty a_upp
 in
   case at of 
-    EVar       v   => TyVariable_toString st (v,ty) (*(VarOc_toString ty false) (st:pp_state) v*)
+    EVar       v   => TyVariableCond_toString st (v,ty) (*(VarOc_toString ty false) (st:pp_state) v*)
   | EQuote     a   => String_Quote     (a_upp (cntinc st) a )
   | EAntiquote att => String_Antiquote (TermTerm_upp tty att_upp (cntdec st) att ) 
   | EVal       va  => "EVal("^(!Value_upp_ref st va)^")"(*(ERROR "WIP: Term_upp: EVal")*)
@@ -2735,11 +2746,20 @@ and Value_upp (st:pp_state) (va:Value) : string = (
   (optbegin (makestr (st:pp_state) va)) ^ 
   (
   case va of
-    VSet    sva => (SetTerms_upp (st:pp_state) sva)
-  | VClass    c => (ClassTerm_upp (st:pp_state) c )
+    VSet    sva => (   SetTerms_upp (st:pp_state) sva)
+  | VClass    c => (  ClassTerm_upp (st:pp_state) c  )
   | VProp     f => (   PropTerm_upp (st:pp_state) f  )
-  | VDec (t,ty) => ((String_toColoredString ("Dec"^(CongType_pp (st:pp_state) ty)) (ref ICyan))^"("^(ClassTerm_upp (st:pp_state) t)^")"
-  )) 
+  | VDec (t,ty) =>
+  (
+  (String_toColoredString ("Dec") (ref ICyan))
+  ^"("^(CongType_upp (st:pp_state) ty)^")"
+  ^"("^(ClassTerm_upp (st:pp_state) t)^")"
+  )
+  (*(
+  (String_toColoredString ("Dec"^(CongType_pp (st:pp_state) ty)) (ref ICyan))^"("^(ClassTerm_upp (st:pp_state) t)^")"
+  )*)
+  
+  ) 
   ^ (optend "")
 )
 and TheoryTerm_upp (st:pp_state) (th:TheoryTerm) : string = (
@@ -2779,7 +2799,7 @@ and Predicate_upp (st:pp_state) (p:Predicate) : string =
   (* worse alternative: ( "is"^(CongType_pp st ty)) *)
 and     ClassTerm_upp (st:pp_state) (x:ClassTerm) : string =
   case x of
-    CVar v => TyVariable_toString st (v,OClass) (*ClassTermVarOc_toString false (st:pp_state) v*)
+    CVar v => TyVariableCond_toString st (v,OClass) (*ClassTermVarOc_toString false (st:pp_state) v*)
   | Cc     => ("c") (* letter of default color(white) means constant *)
 (*
   | CEps (v,f) => paren(sEps^(ClassTerm_upp (CVO (v,CBound)))^":"^(PropTerm_upp f))
@@ -2789,7 +2809,7 @@ and     ClassTerm_upp (st:pp_state) (x:ClassTerm) : string =
   (* Control of the levels ? *)
   (*| CKappa (CBind (v,f)) => "{"^(ClassTerm_upp [(v,OClass)] (CVar v))^"|"^(PropTerm_upp ((v,OClass)::bound) f)^"}"*)
   | CKappa (CBind (v,f)) =>
-  "{"^(Judgement_toString (st:pp_state) (v,OClass))^"|"
+  "{"^(TyVariable_toString (st:pp_state) (v,OClass))^"|"
      ^(PropTerm_upp (addbind (v,OClass) st)(*(cur:Nat.t) ((v,OClass)::bound) (cnt:int)*) f)^"}"
   | CEmptySet    => sEmptySet
   | CSets        => "Sets"
@@ -2843,7 +2863,7 @@ and
  PropTermTyBound_upp (ty:CongType) (st:pp_state) (bvf:PropTerm LBound) : string =
  case bvf of
    (CBind (v, f)) => 
- (Judgement_toString (st:pp_state) (v,ty))^","^(PropTerm_upp_hlp (addbind (v,ty) st)
+ (TyVariable_toString (st:pp_state) (v,ty))^","^(PropTerm_upp_hlp (addbind (v,ty) st)
  (*(cur:Nat.t) ((v,ty)::bound) (cnt:int)*)
    f true)
 and
@@ -2858,7 +2878,7 @@ and
   case x of
     FBot => sBot
   | FTop => sTop
-  | FVar v => TyVariable_toString st (v,OProp) (*PropTermVarOc_toString false (st:pp_state) v*)
+  | FVar v => TyVariableCond_toString st (v,OProp) (*PropTermVarOc_toString false (st:pp_state) v*)
   | FTruth s => (*(eTh, eG, eF)*)
       (parenf (
         Stmt_upp (st:pp_state) s (*(FTruthToStmt bound (eTh, eG, eF))*)
@@ -2884,7 +2904,7 @@ and
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
  (* (ClassTerm_upp [(v,ty)] (CVar v)) *)
  | FFora (ty, bvf) => parenf (sFora^""^(PropTermTyBound_upp ty st bvf) ) flag
- | FExis (ty, (CBind (v, f))) => parenf (sExis^""^(Judgement_toString (st:pp_state) (v,ty))
+ | FExis (ty, (CBind (v, f))) => parenf (sExis^""^(TyVariable_toString (st:pp_state) (v,ty))
  ^","^(PropTerm_upp_hlp (addbind (v,ty) st)(*(cur:Nat.t) ((v,ty)::bound) (cnt:int)*) f true)) flag
   | FEq (t1,t2) => (ClassTerm_uppb t1)^"="^(ClassTerm_uppb t2)
 (*
