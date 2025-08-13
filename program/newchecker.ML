@@ -88,7 +88,7 @@ fun print_endl s = print (s^"\n");
 
 
 (*
-in De Brujin, "CBind" is just is "Lam"
+in De Brujin, "LBind" is just is "Lam"
 *)
 
 (**
@@ -209,39 +209,31 @@ datatype LVariable =
 ;
 *)
 
-(*
-datatype 'CongType GenericTypedVariable = (* todo: actually use it *)
-  nametylvl of string * 'CongType * nat * (nat option)
-;
-*)
-
-(**
-type TypedVariable = CongType GenericTypedVariable;
-**)
-
 (** SML-type of bindings: **)
 (* 1) for cases when the type is known automatically to be a "Class": *)
-datatype 'at LBound = (* ToDo: rename to LBound *)
-    CBind of LVariable * 'at
+datatype 'at LBound =
+    LBind of LVariable * 'at
 ;
+
+(* 2) for cases when the type is not known: *)
 
 type 'CongType GTyVariable = Variable * 'CongType;
 
 datatype ('CongType,'at) GTyBound =
-    TBind of ('CongType GTyVariable) * 'at
+    TyBind of ('CongType GTyVariable) * 'at
 ;
 
-(* 2) for cases when the type is not known: *)
+
 (*
 
 datatype ('CongType,'at) TyBound = (* todo: actually use it *)
-    CTBind of 'CongType * ('at LBound)
+    CTyBind of 'CongType * ('at LBound)
 ;
 
 OR
 
 datatype ('CongType,'at) GenericTypedBound = (* todo: actually use it *)
-    CTBind of  ('CongType GenericTypedVariable) * 'at
+    CTyBind of  ('CongType GenericTypedVariable) * 'at
 ;
 type 'at TypedBound = (CongType,'at) GenericTypedBound;
 
@@ -310,7 +302,7 @@ struct (:> )
 end
 
 datatype ('ty,'a) LBound =
-    CBind of ('ty Variable) * 'a
+    LBind of ('ty Variable) * 'a
 ;
 *)
 
@@ -799,7 +791,7 @@ and CongType = (* NAMES ARE AS IN THEORY *)
   (* OClass has conglomerate size *)
   | OFamily (* OFamily has a big definition, see much later *)
   (* OFamily has conglomerate size *)
-  (* OSubtype (TBind (x,X) ) *)
+  (* OSubtype (TyBind (x,X) ) *)
   | OSubtype of (CongType,PropTerm) GTyBound
 (**** Rocq-related things (* TODO: MOVE IT*)
   | OSetTypei                               
@@ -1643,7 +1635,7 @@ fun CtxTerm_isEmpty (gt:CtxTerm) : bool =
   | EQuote  q => Ctx_isEmpty q
   | _         => raise (excErr "NOT YET DEVELOPED")
 (** Curried constructors for classs **)
-fun Bind  v f =  CBind (v, f);
+fun Bind  v f =  LBind (v, f);
 
 fun Fora  ((v,ty):TyVariable) f =  FFora (ty,(Bind v f));
 fun Exis  ((v,ty):TyVariable) f =  FExis (ty,(Bind v f));
@@ -2367,6 +2359,16 @@ fun isSmall (ty:CongType) : bool =
 
 fun type2color (ty:CongType) = if (isSmall ty) then SMALL_TYPE_COLOR else TYPE_COLOR;
 
+(*
+Printing the application of a syntactic functional symbol or of a semantical function-like entity:
+*)
+fun fofx (f:string) (x:string) : string =
+  f ^ "(" ^ x ^ ")"
+;
+
+fun colfofx col (f:string) (x:string) : string =
+  fofx (String_toColoredString (f) (col)) x
+;
 
 (** with term-to-type shift: **)
 fun SetType_pp (st:pp_state) (smty:SetType) : string =
@@ -2397,7 +2399,10 @@ and
   CongTypeTerm_pp st tty = (*overcomplication?*)
     case tty of 
     EVar       v   => (Variable_toColoredString ((#field_cur st):Nat.t) v (TYPE_COLOR))
-  | EQuote     a   => (*String_Quote*) (CongType_pp (cntinc st) a ) ^ "Term"
+  | EQuote     a   => "Term"^(CongType_pp (cntinc st) a ) 
+  (*
+  ( * String_Quote * ) (CongType_pp (cntinc st) a ) ^ "Term"
+  *)
   | EAntiquote att => (ERROR "WIP: CongTypeTerm_pp: EAntiquote")
   | EVal       va  => (ERROR "WIP: CongTypeTerm_pp: EVal")
   (*String_Antiquote (TermTerm_upp tty att_pp (cntdec st) att )*)
@@ -2706,7 +2711,11 @@ in
 (*
 | EEAntiquote att => String_Antiquote (TermTermTerm_upp tty att_upp (cntdec st) att )
 *)
-  | EEVal       va  => "EEVal("^(!Value_upp_ref st va)^")"(*(ERROR "WIP: TermTerm_upp: EEVal")*)
+  | EEVal       va  => colfofx (ref Cyan) ("EEVal") (!Value_upp_ref st va)
+(*
+    (String_toColoredString ("EEVal") (ref Cyan))
+    ^"("^(!Value_upp_ref st va)^")"
+*)
 end
 );
 
@@ -2721,7 +2730,9 @@ in
     EVar       v   => TyVariableCond_toString st (v,ty) (*(VarOc_toString ty false) (st:pp_state) v*)
   | EQuote     a   => String_Quote     (a_upp (cntinc st) a )
   | EAntiquote att => String_Antiquote (TermTerm_upp tty att_upp (cntdec st) att ) 
-  | EVal       va  => "EVal("^(!Value_upp_ref st va)^")"(*(ERROR "WIP: Term_upp: EVal")*)
+  | EVal       va  =>
+    (String_toColoredString ("EVal") (ref Cyan))
+     ^"("^(!Value_upp_ref st va)^")"
 end
 );
   
@@ -2792,10 +2803,16 @@ and display_bvar (st:pp_state) (v:Variable) (ty:CongType) : string = (  (*DUPLIC
 (* Predicate = PropertyTerm *)
 and Predicate_upp (st:pp_state) (p:Predicate) : string =
   case p of
-    PDef (bvf : PropTerm LBound) => (PropTermLBound_upp st bvf)(* improvents are possible here*)
-  | PEmb (ty  : CongType       ) => (String_toColoredString ("Emb") (ref Cyan)) ^ "(" ^
-     (CongType_upp (st:pp_state) ty)
-  ^")"
+    PDef (bvf : PropTerm LBound) =>
+      (String_toColoredString ("Def") (ref Cyan))
+      ^ "("
+      ^ (PropTermLBound_upp st bvf)(* improvents are possible here*)
+      ^ ")"
+  | PEmb (ty  : CongType       ) => 
+     (String_toColoredString ("Emb") (ref Cyan))
+     ^ "("
+     ^ (CongType_upp (st:pp_state) ty)
+     ^")"
   (* worse alternative: ( "is"^(CongType_pp st ty)) *)
 and     ClassTerm_upp (st:pp_state) (x:ClassTerm) : string =
   case x of
@@ -2807,8 +2824,8 @@ and     ClassTerm_upp (st:pp_state) (x:ClassTerm) : string =
   | CAny  => "Any"
 *)
   (* Control of the levels ? *)
-  (*| CKappa (CBind (v,f)) => "{"^(ClassTerm_upp [(v,OClass)] (CVar v))^"|"^(PropTerm_upp ((v,OClass)::bound) f)^"}"*)
-  | CKappa (CBind (v,f)) =>
+  (*| CKappa (LBind (v,f)) => "{"^(ClassTerm_upp [(v,OClass)] (CVar v))^"|"^(PropTerm_upp ((v,OClass)::bound) f)^"}"*)
+  | CKappa (LBind (v,f)) =>
   "{"^(TyVariable_toString (st:pp_state) (v,OClass))^"|"
      ^(PropTerm_upp (addbind (v,OClass) st)(*(cur:Nat.t) ((v,OClass)::bound) (cnt:int)*) f)^"}"
   | CEmptySet    => sEmptySet
@@ -2862,7 +2879,7 @@ and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
 and
  PropTermTyBound_upp (ty:CongType) (st:pp_state) (bvf:PropTerm LBound) : string =
  case bvf of
-   (CBind (v, f)) => 
+   (LBind (v, f)) => 
  (TyVariable_toString (st:pp_state) (v,ty))^","^(PropTerm_upp_hlp (addbind (v,ty) st)
  (*(cur:Nat.t) ((v,ty)::bound) (cnt:int)*)
    f true)
@@ -2904,7 +2921,7 @@ and
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
  (* (ClassTerm_upp [(v,ty)] (CVar v)) *)
  | FFora (ty, bvf) => parenf (sFora^""^(PropTermTyBound_upp ty st bvf) ) flag
- | FExis (ty, (CBind (v, f))) => parenf (sExis^""^(TyVariable_toString (st:pp_state) (v,ty))
+ | FExis (ty, (LBind (v, f))) => parenf (sExis^""^(TyVariable_toString (st:pp_state) (v,ty))
  ^","^(PropTerm_upp_hlp (addbind (v,ty) st)(*(cur:Nat.t) ((v,ty)::bound) (cnt:int)*) f true)) flag
   | FEq (t1,t2) => (ClassTerm_uppb t1)^"="^(ClassTerm_uppb t2)
 (*
@@ -3075,8 +3092,8 @@ fun LBound_compaq
   : (''a LBound)
 = (
   case B of
-    CBind (v,f) => (
-        CBind (v,(A_compaq f))
+    LBind (v,f) => (
+        LBind (v,(A_compaq f))
     )
   )
 ;
@@ -3202,8 +3219,8 @@ fun LBound_meta
   : (''a LBound)
 = (
   case B of
-    CBind (v,f) => (
-        CBind (v,(A_meta f))
+    LBind (v,f) => (
+        LBind (v,(A_meta f))
     )
   )
 ;
@@ -3448,7 +3465,7 @@ in
   case x of
         (namelvl (na,lvl,h), ty) => (
   case B of
-    CBind (namelvl (v,no,h),f) => (
+    LBind (namelvl (v,no,h),f) => (
       if ((Variable_eq na v) andalso (et = ty)) then
         false
       else
@@ -3959,7 +3976,7 @@ fun TLBound_simsubst (et:CongType)
 (ss:ss_state)
 (B:'a LBound): ('a LBound) option =
   case B of
-    CBind (vvm, ff) =>
+    LBind (vvm, ff) =>
   let val mtvv = (vvm,et) in
         (Option.map (Bind vvm) (A_simsubst (LBound_state mtvv ss) ff))
   end
@@ -4212,7 +4229,7 @@ BoundPropTerm_simsubst : (TYPEDVARLIST) -> (Restr list) -> PropTerm -> PropTerm 
 (*
 BoundPropTerm_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (B:PropTerm LBound): (PropTerm LBound) option =
   case B of
-    CBind (vv,ff) =>
+    LBind (vv,ff) =>
         (Option.map (Bind vv) (PropTerm_simsubst (vv::acc) (clean_rl vv rl) ff))
 
 and
@@ -5419,7 +5436,7 @@ It is assumed, that the user knows what he wants.
 (*fun ComprAx_stmt (W':LVariable)(phi:PropTerm) : Stmt =*)
 fun ComprAx_stmt (bphi:PropTerm LBound) : Stmt =
   case bphi of
-    CBind (W', phi) => 
+    LBind (W', phi) => 
   let
     val W = CVar W';
     val f = (Iff (In W (CKappa bphi)) (And (Set W) phi))
@@ -6096,7 +6113,7 @@ fun ForaR_tac (y:Variable)(*(ty:CongType)*)(g:Goal) : Goal list * Validation = (
   case g of
     (AStmt (th, (EQuote (XCtx Ant)), (EQuote Kon))) =>
   (case Kon of
-    FFora (ty,(CBind (x,A))) =>
+    FFora (ty,(LBind (x,A))) =>
   (
   if (disj_list (map (PropTermTerm_isFree (isFree_cons [] (y,ty) Nat.zero)) ((EQuote (Fora (x,ty) A))(*is it necessary?yes!*)::Ant))) then
     raise (excErr "ForaR_tac: a free variable chosen.")
@@ -6224,7 +6241,7 @@ fun ExisL_tac (y: Variable)(g:Goal) : Goal list * Validation =
     [] => raise (excErr "ExisL_tac: quantifier not found")
   | (EQuote ExA)::l =>
   (case ExA of
-    FExis (ty,(CBind (x,A))) =>
+    FExis (ty,(LBind (x,A))) =>
   (
   if (disj_list (map (PropTermTerm_isFree (isFree_cons [] (y,ty) Nat.zero)) ((EQuote B)::(EQuote ExA)::l))) then
     raise (excErr "ExisL_tac: a free variable chosen!")
@@ -6291,7 +6308,7 @@ fun ForaL_tac (va:Value)(g:Goal) : Goal list * Validation =
     []     => (raise (excErr "ForaL_tac: the context is empty."))
   | (EQuote FxA)::l =>
   (case FxA of
-     FFora (ty,(CBind (x,A))) =>
+     FFora (ty,(LBind (x,A))) =>
 (
   let
     val Atx_opt = (PropTerm_subst va Nat.zero x A)
@@ -6327,7 +6344,7 @@ fun ExisR_tac (va:Value)(g:Goal) : Goal list * Validation =
   (case g of
     (AStmt (th, (EQuote (XCtx Ant)), (EQuote Kon))) =>
   (case Kon of
-      FExis (ty,(CBind (x,A))) => (
+      FExis (ty,(LBind (x,A))) => (
   let
     val Atx_opt = (PropTerm_subst va Nat.zero x A)
     (*val _ = print_endl ("debug1: "^ (PropTerm_upp A))*)
@@ -6978,7 +6995,7 @@ fun instance (B:PropTerm)(va:Value)(x:Variable) : Thm =
 fun inst (va:Value)(th:Thm): Thm =
   (*try catch exception*)
   (case (Thm.stmt th) of
-    (AStmt (theor, tga, (EQuote (FFora (ty,(CBind (x,B))))))) => (
+    (AStmt (theor, tga, (EQuote (FFora (ty,(LBind (x,B))))))) => (
   let
     val _ = if (ty = typeof va) then () else ERROR "inst: Wrong type!" 
     val Btx_opt = (PropTerm_subst va Nat.zero x B)
