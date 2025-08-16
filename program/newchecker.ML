@@ -24,6 +24,14 @@ Typing in theory is written with binary quotation marks: "(a:A)".
 *)
 
 (*
+TODO:
+
+Value |-> ValueTerm
+Stmt |-> StmtTerm (kinda)
+
+*)
+
+(*
 Idea "Shift-to-Term":
 =====================
 If something has type 'a in theory, then it should have type 'a Term in the implementation.
@@ -37,7 +45,7 @@ It, if not prevents them from depending on other types, but makes it very verbos
 (It is good, because naively making a (forbidden) structural induction 
 on them leads to contradictions.)
 
-3) if "(⟦𝛗⟧:Prop)" is in theory, then '(⟦𝛗⟧:PropTerm)' is in memory/implementation/sml-code/here.
+3) if "(⟦𝛗⟧:Prop)" is in theory, then '((FAntiquote (EVar vphi)):PropTerm)' is in memory/implementation/sml-code/here.
 
 Compare it with: (everything in TheoryTerm)
    Inference of the judgement "(𝛗:PropTerm)" allows to infere "(⟦𝛗⟧:Prop)".
@@ -201,6 +209,7 @@ datatype Variable =
 ;
 
 type LVariable = Variable; (* specifically for the case when the variable is of type TClass *)
+
 (*
 fun LVar (x:Variable) : LVariable = x;
 
@@ -610,7 +619,7 @@ Also a quote of a constant term is also a constant term,
 so there is no need for it to be in 'a Term definition too.
 *)
 and (** Type of contexts: **)
-  Ctx =
+  Ctx = (*CtxTermFirstHalf*)
     XCtx of (((Value,PropTerm) GTerm) list)
 (* Type Ctx already consists of terms, so no need to make it a term artificially:
   (Ctx Term) works as intended. *)
@@ -627,7 +636,7 @@ PropGround
 *)
 and
   (** Type of statements: **)
-  Stmt =
+  Stmt = (* it is actually a Quote part of StmtTerm ... "StmtHalfterm" *)
     AStmt  of TheoryTerm * ((Value,Ctx) GTerm) * ((Value,PropTerm) GTerm)
   (* Type Stmt already consists of terms, so no need to make it a term artificially:
   (Stmt Term) works as intended. *)
@@ -647,6 +656,14 @@ and
   (* Meta: *)
   | HVar       of Variable (* variable for an arbitrary theory *)
   | HAntiquote of (Value,TheoryTerm) GTerm
+and 
+  Prop = (* NEW!!! (underdefined?) *)
+    PropVar       of Variable
+  | PropAntiquote of PropTerm   (* either "Trueprop" or "totype" meaning. No. Just "totype". *)
+and 
+  Class = (* NEW!!! (underdefined?) *)
+    ClassVar       of Variable
+  | ClassAntiquote of ClassTerm
 and
   (** Definition: a formula is a term of a proposition. **)
   (** Type of formulas: **)
@@ -667,7 +684,8 @@ and
   | FFora  of CongType * (PropTerm LBound)
   | FExis  of CongType * (PropTerm LBound)
 (** For quantifiers, "a type of variable" must be stated explicitly for variable binding. **)
-(*| FTruth   of (ClassTerm * ClassTerm * ClassTerm) *)  (**L(* a boring first-order version of $\vdash$ *)L**) 
+(*| FTruth   of (ClassTerm * ClassTerm * ClassTerm) *)
+(**L(* a boring first-order version of $\vdash$ *)L**)
   | FIn    of ClassTerm * ClassTerm
   (** **)
   | FIs    of ClassTerm * Predicate (*PropTerm LBound*) 
@@ -680,7 +698,6 @@ and
   | FSub   of ClassTerm * ClassTerm
   | FCF    of string   (* closed formulas *)
   (**==============META:================**)
-  | FVar   of Variable (*META*)
   | FTruth of Stmt  (** Other names: "Der", "True", etc **)
 (**L\ \\
 Set/Class--theoretic part of the definition:\\
@@ -707,10 +724,17 @@ L**)
 \ not usually written in the standard mathematical notation
 (see \url{ https://en.wikipedia.org/wiki/Diagonal_lemma }).
 L**)
-  (** Quotation and antiquotation for formulas: **)
+  (** Variables AND Quotation and antiquotation for formulas: **)
   (*
   | FShift of PropTerm Shift (** this is for expressive meta **)
   *)
+  (* 
+  FVar is a constructor of proposition
+  which argument is a variable for PROPOSITIONS e.g.: p1, p2, p3, ... 
+  Do not confuse it with variables for FORMULAS : phi1, phi2, phi3, ..., 
+  which are implemented as EVar, a part of the sml-type 'Term'.
+  *)
+  | FVar   of Variable 
   | FAntiquote of (Value,PropTerm) GTerm
 (*-META*)
 (**      Theory  **)
@@ -1364,7 +1388,7 @@ val ctC : ClassTerm = CVar vC;
 (* ... *)
 
 (** Formulas **)
-val fphi : PropTerm = (FVar vphi);
+val fphi : PropTerm = (FVar vphi);(*???p1,p2,p3?*)
 val fpsi : PropTerm = (FVar vpsi);
 val fchi : PropTerm = (FVar vchi);
 (* ... *)
@@ -1921,7 +1945,7 @@ fun Variable_toString (cur:Nat.t) (v:Variable) : string =
     namelvl (s,l,ho) => (display_metalevel (s^(
   case ho of
     NONE   => ""
-  | SOME h => Nat.toString h
+  | SOME h => (if true then "" else (Nat.toString h))
   )) l)
 ;
 (*  | IVar v        => ("var("^(Variable_toString v)^")") *)
@@ -2399,7 +2423,11 @@ and
   CongTypeTerm_pp st tty = (*overcomplication?*)
     case tty of 
     EVar       v   => (Variable_toColoredString ((#field_cur st):Nat.t) v (TYPE_COLOR))
-  | EQuote     a   => "Term"^(CongType_pp (cntinc st) a ) 
+  | EQuote     a   => 
+    if true then
+      (CongType_pp (cntinc st) a)^""^"Term"
+    else
+      colfofx TYPE_COLOR "Term" (!CongType_upp_ref (cntinc st) a)
   (*
   ( * String_Quote * ) (CongType_pp (cntinc st) a ) ^ "Term"
   *)
@@ -2479,11 +2507,17 @@ fun smalltypeof (sva:SetTerms) : SetType =
 (*
   | SEProp    f => SYProp
 *)
+(* 
+  | VClassTerm    t => OClassTerm
+the next is better
+*)
+(*
+  | VQuote va' => TTermsOf (typeof va')
+*)
+
   | _       => (ERROR "typeof: unknown SetType")
-;
-
-
-fun typeof (va:Value) : CongType =
+and
+ typeof (va:Value) : CongType =
   case va of
   (* Large types: *)
     VClass    t => OClass
@@ -2745,7 +2779,7 @@ fun SetTerms_upp (st:pp_state) (sva:SetTerms) : string = (
   | SETheory  th => (TheoryTerm_upp (st:pp_state) th )
   | SEPrf      p => "(todo Prf_upp)"(* Prf_upp bound p *)
   | SERestr    r => ( RestrTerm_upp (st:pp_state) r  )
-  | SEStmt    s' => ( StmtTerm_upp (st:pp_state) s' )
+  | SEStmt    s' => (  StmtTerm_upp (st:pp_state) s' )
   (*
   | SEProp     f => (   PropTerm_upp (st:pp_state) f  )
   *)
@@ -2929,7 +2963,12 @@ and
   | CUnique t => paren(ClassTerm_uppb t)^sUnique
 *)
   | FIn  (t1,t2) => parenf ((ClassTerm_uppb t1)^sIn^(ClassTerm_uppb t2 )) true
-  | FIs  (t ,p ) => parenf ((ClassTerm_uppb t )^" "^(Predicate_upp st p)) true
+  | FIs  (t ,p ) => parenf (
+  if false then
+    (ClassTerm_uppb t )^" "^(Predicate_upp st p)
+  else
+    fofx (Predicate_upp st p) (ClassTerm_uppb t)
+  ) true
   | FSet  t      => parenf ((ClassTerm_uppb t )^" set"                  ) true
   | FFunc t      => parenf ((ClassTerm_uppb t )^" function"             ) true
   | FSub (t1,t2) => parenf ((ClassTerm_uppb t1)^sSub^(ClassTerm_uppb t2)) true
