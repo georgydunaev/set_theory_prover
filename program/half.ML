@@ -39,29 +39,45 @@ datatype Variable =
 
 type VariableExpre = unit; (* todo later *)
 
-datatype 'aExpre Ssion = (** Type that adds variable and delayed computation. **)
+datatype 'aExpre Ssion = (** Type that adds variables and delayed computations. **)
 (*Variable: (EVar "х") represents (x:'a Expression)*)
   EVar    of Variable (* a variable for expressions! (not for 'a). *)
 (*Generated*)
 | EInject of 'aExpre  (* injects all constants of the type 'aExpre *)
 (*Lazy and the rest*)
 | ELazy   of  (('aExpre Ssion) Expre) Ssion
-and (** An auxillary type of the primitive expressions of expressions: **)
-  'q Expre = (* this polytype must be a transformation of Expr polytype *)
-(*
+and (** An auxillary subtype; the type of the primitive expressions of expressions: **)
+  'aExpreSsion Expre = (* this polytype must be a transformation of Expr polytype *)
+ (* all of its arguments must be expressions? yes *)
+ (* can it see EInject? yes *)
+  HVar    of (VariableExpre) Ssion  
+| HInject of (('aExpreSsion Expre) Ssion)  (*exceptional? transparent? wrong? *)
+| HLazy   of (((('aExpreSsion Expre) Ssion) Expre) Ssion)
+;
+(* Symmetric:(really bad)
+  'bSsion Expre = (* this polytype must be a transformation of Expr polytype *)
+  HVar    of (VariableExpre) Ssion
+| HInject of ('bSsion)
+| HLazy   of ((('bSsion Expre) Ssion) Expre) Ssion
+;
+*)
+(*bad
   HVar    of (VariableExpre) Ssion
 | HInject of ('q Expre) Ssion
 | HLazy   of ((('q Expre) Ssion) Expre) Ssion
 *)
+(**saved:
+and (** An auxillary subtype; the type of the primitive expressions of expressions: **)
+  'aExpre_Ssion Expre = (* this polytype must be a transformation of Expr polytype *)
   HVar    of (VariableExpre) Ssion
-| HInject of ('q Expre) Ssion
-| HLazy   of ((('q Expre) Ssion) Expre) Ssion
-;
-
+| HInject of (('aExpre_Ssion Expre) Ssion)
+| HLazy   of ((('aExpre_Ssion Expre) Ssion) Expre) Ssion
+*)
+(**)
 val vx = namelvl ("x",Nat.zero,NONE);
 
 type 'a Expression = ('a Expre) Ssion; (* two steps to make a type of expressions *)
-
+type VariableExpression = VariableExpre Ssion; (* special case (repeat for every basic type)*)
 
 fun Variable_upp ((namelvl (v,_,_)):Variable) : string = v;
 fun VariableExpre_upp (_:Variable Expre) : string = "todo later";
@@ -88,14 +104,14 @@ fun Ssion_upp (a_upp:'a -> string) (ah_upp:'aExpre -> string) (ae:('aExpre) Ssio
   | EInject (c:'aExpre)  => (*"<"^*)(*a_upp c*)""(*^">"*)
   | ELazy   (y:('aExpre Ssion) Expression) => ("[|"^(*Ssion_upp' ah_upp (Expre_upp' ah_upp) y*)""^"|]")
 (*)^">") *)
-and Expre_upp (a_upp:'a -> string) (ah:'a Expre) : string =
+and Expre_upp (ae_upp:'aExpression -> string) (ah:'aExpression Expre) : string =
 ("<"^(
   case ah of 
-    HVar    ev => ""(*Ssion_upp'' Variable_upp VariableExpre_upp ev*)
-  | HInject ec => Ssion_upp'' a_upp (Expre_upp' a_upp) ec
-  | HLazy   ey => 
+    HVar    (ev:VariableExpression) => ""(*Ssion_upp'' Variable_upp VariableExpre_upp ev*)
+  | HInject (ec:('aExpression) Expression) => Ssion_upp'' ae_upp (Expre_upp' ae_upp) ec
+  | HLazy   (ey:(('aExpression) Expression) Expression) => 
 let
-  fun ah_upp (ah:'a Expre) = (Expre_upp'' a_upp) ah
+  fun ah_upp (ah:'aExpression Expre) = (Expre_upp'' ae_upp) ah
   (*
   fun ae_upp (ae:'aExpre Ssion) = (Ssion_upp'' a_upp ah_upp) ae
   *)
@@ -105,6 +121,9 @@ end
 )^">")
 (*and Expression_upp  = ...*)
 ;
+(*
+fun Expression_upp ('a Expression) = Ex 
+*)
 (**)
 (* BOOL *)
 datatype Bool =
@@ -185,7 +204,7 @@ and
 ;
 
 type StringExpression = StringExpre Ssion;
-
+(**)
 fun main_DEMO() = ();
 
 fun main() = (
