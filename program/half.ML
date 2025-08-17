@@ -54,7 +54,7 @@ and (** An auxillary type of the primitive expressions of expressions: **)
 | HLazy   of ((('q Expre) Ssion) Expre) Ssion
 *)
   HVar    of (VariableExpre) Ssion
-| HInject of (('q Expre) Expre) Ssion
+| HInject of ('q Expre) Ssion
 | HLazy   of ((('q Expre) Ssion) Expre) Ssion
 ;
 
@@ -81,9 +81,9 @@ and Expre_upp'' (a_upp:'q -> string) (ah:'q Expre) : string = "Hstop";
 (*
 type 'Expre SsionVariable = Variable;
 *)
-fun Ssion_upp (a_upp:'q1 -> string) (ah_upp:'q1 Expre -> string) (ae:('q1 Expre) Ssion) : string =
+fun Ssion_upp (a_upp:'a -> string) (ah_upp:'aExpre -> string) (ae:('aExpre) Ssion) : string =
 (*("<"^( *)(* print <...> not here! *)
-  case ae of
+  case (ae:'aExpre Ssion) of
     EVar    (v:Variable) => (Variable_upp v)(*^":(_)Ssion"*)
   | EInject (c:'aExpre)  => (*"<"^*)(*a_upp c*)""(*^">"*)
   | ELazy   (y:('aExpre Ssion) Expression) => ("[|"^(*Ssion_upp' ah_upp (Expre_upp' ah_upp) y*)""^"|]")
