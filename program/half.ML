@@ -81,6 +81,10 @@ type VariableExpression = VariableExpre Ssion; (* special case (repeat for every
 
 fun Variable_upp ((namelvl (v,_,_)):Variable) : string = v;
 fun VariableExpre_upp (_:Variable Expre) : string = "todo later";
+fun VariableExpression_upp (_:VariableExpression) : string = "todo later";
+(**
+When xxxExpre is defined manually, thenn xxxExpression must also be defined manually.
+**)
 
 val _ = print_endl ("----");
 val _ = print_endl (Variable_upp vx);
@@ -88,11 +92,11 @@ val _ = print_endl ("----");
 (*
 type 'stringExpre LazyType = ('stringExpre, ('stringExpre Expre)) Ssion;
 *)
-fun Ssion_upp' (a_upp:'q -> string) (ah_upp:'q Expre -> string) (ae:('q Expre) Ssion) : string = "Estop"
-and Expre_upp' (a_upp:'q -> string) (ah:'q Expre) : string = "Hstop";
+fun Ssion_upp' (a_upp:'q -> string) (ah_upp:'qExpre -> string) (ae:('qExpre) Ssion) : string = "Estop"
+and Expre_upp' (a_upp:'q -> string) (ah:'qExpre) : string = "Hstop";
 
-fun Ssion_upp'' (a_upp:'q -> string) (ah_upp:'q Expre -> string) (ae:('q Expre) Ssion) : string = "Estop"
-and Expre_upp'' (a_upp:'q -> string) (ah:'q Expre) : string = "Hstop";
+fun Ssion_upp'' (a_upp:'q -> string) (ah_upp:'qExpre -> string) (ae:('qExpre) Ssion) : string = "Estop"
+and Expre_upp'' (a_upp:'q -> string) (ah:'qExpre) : string = "Hstop";
 
 (*
 type 'Expre SsionVariable = Variable;
@@ -102,21 +106,21 @@ fun Ssion_upp (a_upp:'a -> string) (ah_upp:'aExpre -> string) (ae:('aExpre) Ssio
   case (ae:'aExpre Ssion) of
     EVar    (v:Variable) => (Variable_upp v)(*^":(_)Ssion"*)
   | EInject (c:'aExpre)  => (*"<"^*)(*a_upp c*)""(*^">"*)
-  | ELazy   (y:('aExpre Ssion) Expression) => ("[|"^(*Ssion_upp' ah_upp (Expre_upp' ah_upp) y*)""^"|]")
+  | ELazy   (y:('aExpre Ssion) Expre Ssion) => ("[|"^(*Ssion_upp' ah_upp (Expre_upp' ah_upp) y*)""^"|]")
 (*)^">") *)
-and Expre_upp (ae_upp:'aExpression -> string) (ah:'aExpression Expre) : string =
+and Expre_upp (ae_upp:'aExpression -> string) (aeh:'aExpression Expre) : string =
 ("<"^(
-  case ah of 
-    HVar    (ev:VariableExpression) => ""(*Ssion_upp'' Variable_upp VariableExpre_upp ev*)
+  case aeh of 
+    HVar    (ev:VariableExpression) => VariableExpression_upp ev (*Ssion_upp'' Variable_upp VariableExpre_upp ev*)
   | HInject (ec:('aExpression) Expression) => Ssion_upp'' ae_upp (Expre_upp' ae_upp) ec
   | HLazy   (ey:(('aExpression) Expression) Expression) => 
 let
-  fun ah_upp (ah:'aExpression Expre) = (Expre_upp'' ae_upp) ah
+  fun ah_upp (ah:'aExpression Expre) = (Expre_upp'' ae_upp) aeh
   (*
   fun ae_upp (ae:'aExpre Ssion) = (Ssion_upp'' a_upp ah_upp) ae
   *)
 in
-  ""(*Ssion_upp'' ae_upp (Expre_upp'' ah_upp)  ey*)
+  ""(*Ssion_upp'' ae_upp (Expre_upp'' aeh_upp)  ey*)
 end
 )^">")
 (*and Expression_upp  = ...*)
