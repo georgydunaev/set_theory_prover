@@ -54,6 +54,22 @@ and (** An auxillary subtype; the type of the primitive expressions of expressio
 | HInject of (('aExpreSsion Expre) Ssion)  (*exceptional? transparent? wrong? *)
 | HLazy   of (((('aExpreSsion Expre) Ssion) Expre) Ssion)
 ;
+
+type 'a Expression = ('a Expre) Ssion; (* two steps to make a type of expressions *)
+type VariableExpression = VariableExpre Ssion; (* special case (repeat for every basic type)*)
+
+(* tests: *)
+val _ =
+  let
+    val    EVar_test1 : Variable -> 'a Ssion = EVar;
+    val   ELazy_test1 : (('a_Expre Ssion) Expression) -> ('a_Expre Ssion) = ELazy;
+    val   ELazy_test2 : (('a Expre Ssion) Expression) -> ('a Expre Ssion) = ELazy;
+    val   ELazy_test3 : (('a Expression ) Expression) -> ('a Expression ) = ELazy;
+    val EInject_test1 : 'a_Expre -> 'a_Expre Ssion = EInject;
+    val EInject_test2 : 'a Expre -> 'a Expression  = EInject;
+  in
+    ()
+  end;
 (* Symmetric:(really bad)
   'bSsion Expre = (* this polytype must be a transformation of Expr polytype *)
   HVar    of (VariableExpre) Ssion
@@ -76,8 +92,6 @@ and (** An auxillary subtype; the type of the primitive expressions of expressio
 (**)
 val vx = namelvl ("x",Nat.zero,NONE);
 
-type 'a Expression = ('a Expre) Ssion; (* two steps to make a type of expressions *)
-type VariableExpression = VariableExpre Ssion; (* special case (repeat for every basic type)*)
 
 fun Variable_upp ((namelvl (v,_,_)):Variable) : string = v;
 fun VariableExpre_upp (_:Variable Expre) : string = "todo later";
@@ -115,7 +129,8 @@ and ExpressionExpre_upp (ae_upp:'aExpression -> string) (aeh:'aExpression Expre)
 ("<"^(
   case aeh of 
     HVar    (ev:VariableExpression) => VariableExpression_upp ev (*Ssion_upp'' Variable_upp VariableExpre_upp ev*)
-  | HInject (ec:('aExpression) Expression) => Ssion_upp'' ae_upp (ExpressionExpre_upp ae_upp) ec
+  | HInject (ec:('aExpression) Expression) =>
+      (Ssion_upp'' ae_upp (ExpressionExpre_upp ae_upp) ec)   (*TODO*)
   | HLazy   (ey:(('aExpression) Expression) Expression) => 
 let
   fun ah_upp (ah:'aExpression Expre) = (ExpressionExpre_upp ae_upp) aeh
