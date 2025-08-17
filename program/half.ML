@@ -37,23 +37,28 @@ datatype Variable =
   namelvl     of string * nat * (nat option) (* actual variable *)
 ;
 
-type VariableExpression = unit; (* todo later *)
+type VariableExpre = unit; (* todo later *)
 
 datatype 'aExpre Ssion = (** Type that adds variable and delayed computation. **)
-(*Variable*)
-  EVar    of Variable
+(*Variable: (EVar "х") represents (x:'a Expression)*)
+  EVar    of Variable (* a variable for expressions! (not for 'a). *)
 (*Generated*)
-| EInject of 'aExpre
+| EInject of 'aExpre  (* injects all constants of the type 'aExpre *)
 (*Lazy and the rest*)
 | ELazy   of  (('aExpre Ssion) Expre) Ssion
 and (** An auxillary type of the primitive expressions of expressions: **)
   'q Expre = (* this polytype must be a transformation of Expr polytype *)
-  HVar    of (Variable) Ssion
+(*
+  HVar    of (VariableExpre) Ssion
 | HInject of ('q Expre) Ssion
+| HLazy   of ((('q Expre) Ssion) Expre) Ssion
+*)
+  HVar    of (VariableExpre) Ssion
+| HInject of (('q Expre) Expre) Ssion
 | HLazy   of ((('q Expre) Ssion) Expre) Ssion
 ;
 
-
+val vx = namelvl ("x",Nat.zero,NONE);
 
 type 'a Expression = ('a Expre) Ssion; (* two steps to make a type of expressions *)
 
@@ -61,6 +66,9 @@ type 'a Expression = ('a Expre) Ssion; (* two steps to make a type of expression
 fun Variable_upp ((namelvl (v,_,_)):Variable) : string = v;
 fun VariableExpre_upp (_:Variable Expre) : string = "todo later";
 
+val _ = print_endl ("----");
+val _ = print_endl (Variable_upp vx);
+val _ = print_endl ("----");
 (*
 type 'stringExpre LazyType = ('stringExpre, ('stringExpre Expre)) Ssion;
 *)
@@ -70,15 +78,18 @@ and Expre_upp' (a_upp:'q -> string) (ah:'q Expre) : string = "Hstop";
 fun Ssion_upp'' (a_upp:'q -> string) (ah_upp:'q Expre -> string) (ae:('q Expre) Ssion) : string = "Estop"
 and Expre_upp'' (a_upp:'q -> string) (ah:'q Expre) : string = "Hstop";
 
-
+(*
+type 'Expre SsionVariable = Variable;
+*)
 fun Ssion_upp (a_upp:'q1 -> string) (ah_upp:'q1 Expre -> string) (ae:('q1 Expre) Ssion) : string =
-("<"^(
+(*("<"^( *)(* print <...> not here! *)
   case ae of
-    EVar    v => "todo v"
-  | EInject c => (*"<"^*)(*a_upp c*)""(*^">"*) (* print <...> not here! *)
-  | ELazy   y => ("[|"^(*Ssion_upp' ah_upp (Expre_upp' ah_upp) y*)""^"|]")
-)^">")
+    EVar    (v:Variable) => (Variable_upp v)(*^":(_)Ssion"*)
+  | EInject (c:'aExpre)  => (*"<"^*)(*a_upp c*)""(*^">"*)
+  | ELazy   (y:('aExpre Ssion) Expression) => ("[|"^(*Ssion_upp' ah_upp (Expre_upp' ah_upp) y*)""^"|]")
+(*)^">") *)
 and Expre_upp (a_upp:'a -> string) (ah:'a Expre) : string =
+("<"^(
   case ah of 
     HVar    ev => ""(*Ssion_upp'' Variable_upp VariableExpre_upp ev*)
   | HInject ec => Ssion_upp'' a_upp (Expre_upp' a_upp) ec
@@ -91,6 +102,7 @@ let
 in
   ""(*Ssion_upp'' ae_upp (Expre_upp'' ah_upp)  ey*)
 end
+)^">")
 (*and Expression_upp  = ...*)
 ;
 (**)
@@ -166,7 +178,7 @@ datatype String =
 ;
 datatype StringExpre = 
   HEmpty
-| HPushBack of (StringExpression' * Char)
+| HPushBack of (StringExpression' * CharExpression)
 and
  StringExpression' = (* transparent *)
   StringExpression of StringExpre Ssion 
