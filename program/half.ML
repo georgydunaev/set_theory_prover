@@ -37,65 +37,65 @@ datatype Variable =
   namelvl     of string * nat * (nat option) (* actual variable *)
 ;
 
-type VariableExpre = unit; (* todo later *)
+type Variable_Expre = unit; (* todo later *)
 
-datatype 'aExpre Ssion = (** Type that adds variables and delayed computations. **)
+datatype 'a_Expre Sion = (** Type that adds variables and delayed computations. **)
 (*Variable: (EVar "х") represents (x:'a Expression)*)
-  EVar    of Variable (* a variable for expressions! (not for 'a). *)
+  EVar    of Variable (* Variables for expressions! (not for 'a). *)
 (*Generated*)
-| EInject of 'aExpre  (* injects all constants of the type 'aExpre *)
+| EInject of 'a_Expre (* It injects all constants of the type 'aExpre. *)
 (*Lazy and the rest*)
-| ELazy   of  (('aExpre Ssion) Expre) Ssion
+| ELazy   of 'a_Expre Sion Expre Sion
 and (** An auxillary subtype; the type of the primitive expressions of expressions: **)
-  'aExpreSsion Expre = (* this polytype must be a transformation of Expr polytype *)
- (* all of its arguments must be expressions? yes *)
- (* can it see EInject? yes *)
-  HVar    of (VariableExpre) Ssion  
-| HInject of (('aExpreSsion Expre) Ssion)  (*exceptional? transparent? wrong? *)
-| HLazy   of (((('aExpreSsion Expre) Ssion) Expre) Ssion)
+  'aExpresSion Expre = (* this polytype must be a transformation of Expr polytype *)
+ (* Q: All of its arguments must be expressions? A: Yes. *)
+ (* Q: Can it see EInject?                       A: Yes. *)
+  HVar    of                 Variable_Expre Sion
+| HInject of            'aExpresSion Expre Sion
+| HLazy   of 'aExpresSion Expre Sion Expre Sion
 ;
 
-type 'a Expression = ('a Expre) Ssion; (* two steps to make a type of expressions *)
-type VariableExpression = VariableExpre Ssion; (* special case (repeat for every basic type)*)
+type      'a Expression =      'a Expre Sion; (* two steps to make a type of expressions *)
+type Variable_Expression = Variable_Expre Sion; (* special case (repeat for every basic type)*)
 
 (* tests: *)
 val _ =
   let
-    val    EVar_test1 : Variable -> 'a Ssion = EVar;
-    val   ELazy_test1 : (('a_Expre Ssion) Expression) -> ('a_Expre Ssion) = ELazy;
-    val   ELazy_test2 : (('a Expre Ssion) Expression) -> ('a Expre Ssion) = ELazy;
-    val   ELazy_test3 : (('a Expression ) Expression) -> ('a Expression ) = ELazy;
-    val EInject_test1 : 'a_Expre -> 'a_Expre Ssion = EInject;
-    val EInject_test2 : 'a Expre -> 'a Expression  = EInject;
+    val    EVar_test1 :                  Variable  ->  'a Sion        = EVar   ;
+    val   ELazy_test1 : ('a_Expre Sion Expression) -> ('a_Expre Sion) = ELazy  ;
+    val   ELazy_test2 : ('a Expre Sion Expression) -> ('a Expre Sion) = ELazy  ;
+    val   ELazy_test3 : ('a Expression Expression) -> ('a Expression) = ELazy  ;
+    val EInject_test1 :                  'a_Expre  ->  'a_Expre Sion  = EInject;
+    val EInject_test2 :                  'a Expre  ->  'a Expression  = EInject;
   in
     ()
   end;
 (* Symmetric:(really bad)
-  'bSsion Expre = (* this polytype must be a transformation of Expr polytype *)
-  HVar    of (VariableExpre) Ssion
-| HInject of ('bSsion)
-| HLazy   of ((('bSsion Expre) Ssion) Expre) Ssion
+  'bSion Expre = (* this polytype must be a transformation of Expr polytype *)
+  HVar    of (Variable_Expre) Sion
+| HInject of ('bSion)
+| HLazy   of ((('bSion Expre) Sion) Expre) Sion
 ;
 *)
 (*bad
-  HVar    of (VariableExpre) Ssion
-| HInject of ('q Expre) Ssion
-| HLazy   of ((('q Expre) Ssion) Expre) Ssion
+  HVar    of (Variable_Expre) Sion
+| HInject of ('q Expre) Sion
+| HLazy   of ((('q Expre) Sion) Expre) Sion
 *)
 (**saved:
 and (** An auxillary subtype; the type of the primitive expressions of expressions: **)
-  'aExpre_Ssion Expre = (* this polytype must be a transformation of Expr polytype *)
-  HVar    of (VariableExpre) Ssion
-| HInject of (('aExpre_Ssion Expre) Ssion)
-| HLazy   of ((('aExpre_Ssion Expre) Ssion) Expre) Ssion
+  'aExpre_Sion Expre = (* this polytype must be a transformation of Expr polytype *)
+  HVar    of (Variable_Expre) Sion
+| HInject of (('aExpre_Sion Expre) Sion)
+| HLazy   of ((('aExpre_Sion Expre) Sion) Expre) Sion
 *)
 (**)
 val vx = namelvl ("x",Nat.zero,NONE);
 
 
 fun Variable_upp ((namelvl (v,_,_)):Variable) : string = v;
-fun VariableExpre_upp (_:Variable Expre) : string = "todo later";
-fun VariableExpression_upp (_:VariableExpression) : string = "todo later";
+fun Variable_Expre_upp (_:Variable Expre) : string = "todo later";
+fun Variable_Expression_upp (_:Variable_Expression) : string = "todo later";
 (**
 When xxxExpre is defined manually, thenn xxxExpression must also be defined manually.
 **)
@@ -104,41 +104,41 @@ val _ = print_endl ("----");
 val _ = print_endl (Variable_upp vx);
 val _ = print_endl ("----");
 (*
-type 'stringExpre LazyType = ('stringExpre, ('stringExpre Expre)) Ssion;
+type 'stringExpre LazyType = ('stringExpre, ('stringExpre Expre)) Sion;
 *)
-fun Ssion_upp' (a_upp:'q -> string) (ah_upp:'qExpre -> string) (ae:('qExpre) Ssion) : string = "Estop"
+fun Sion_upp' (a_upp:'q -> string) (ah_upp:'qExpre -> string) (ae:('qExpre) Sion) : string = "Estop"
 and Expre_upp' (a_upp:'q -> string) (ah:'qExpre) : string = "Hstop";
 
-fun Ssion_upp'' (a_upp:'q -> string) (ah_upp:'qExpre -> string) (ae:('qExpre) Ssion) : string = "Estop"
+fun Sion_upp'' (a_upp:'q -> string) (ah_upp:'qExpre -> string) (ae:('qExpre) Sion) : string = "Estop"
 and Expre_upp'' (a_upp:'q -> string) (ah:'qExpre) : string = "Hstop";
 
 (*
-type 'Expre SsionVariable = Variable;
+type 'Expre SionVariable = Variable;
 *)
-fun Ssion_upp (a_upp:'a -> string) (aExpre_upp  :  'aExpre -> string) (ae:('aExpre) Ssion) : string =
+fun Sion_upp (a_upp:'a -> string) (aExpre_upp  :  'aExpre -> string) (ae:('aExpre) Sion) : string =
 (* print <...> not here! *)
-  case (ae:'aExpre Ssion) of
-    EVar    (v:Variable) => (Variable_upp v)(*^":(_)Ssion"*)
+  case (ae:'aExpre Sion) of
+    EVar    (v:Variable) => (Variable_upp v)(*^":(_)Sion"*)
   | EInject (c:'aExpre)  => (*"<"^*)(aExpre_upp c)(*^">"*)
-  | ELazy   (y:('aExpre Ssion) Expre Ssion) => ("[|"^(
-    (*Ssion_upp aExpre_upp (Expre_upp aExpre_upp) y*)""
+  | ELazy   (y:('aExpre Sion) Expre Sion) => ("[|"^(
+    (*Sion_upp aExpre_upp (Expre_upp aExpre_upp) y*)""
   )^
-  (*Ssion_upp' aExpre_upp (Expre_upp' ah_upp) y*)
+  (*Sion_upp' aExpre_upp (Expre_upp' ah_upp) y*)
   ""^"|]")
 and ExpressionExpre_upp (ae_upp:'aExpression -> string) (aeh:'aExpression Expre) : string =
 ("<"^(
   case aeh of 
-    HVar    (ev:VariableExpression) => VariableExpression_upp ev (*Ssion_upp'' Variable_upp VariableExpre_upp ev*)
+    HVar    (ev:Variable_Expression) => Variable_Expression_upp ev (*Sion_upp'' Variable_upp Variable_Expre_upp ev*)
   | HInject (ec:('aExpression) Expression) =>
-      (Ssion_upp'' ae_upp (ExpressionExpre_upp ae_upp) ec)   (*TODO*)
+      (Sion_upp'' ae_upp (ExpressionExpre_upp ae_upp) ec)   (*TODO*)
   | HLazy   (ey:(('aExpression) Expression) Expression) => 
 let
   fun ah_upp (ah:'aExpression Expre) = (ExpressionExpre_upp ae_upp) aeh
   (*
-  fun ae_upp (ae:'aExpre Ssion) = (Ssion_upp'' a_upp ah_upp) ae
+  fun ae_upp (ae:'aExpre Sion) = (Sion_upp'' a_upp ah_upp) ae
   *)
 in
-  ""(*Ssion_upp'' ae_upp (Expre_upp'' aeh_upp)  ey*)
+  ""(*Sion_upp'' ae_upp (Expre_upp'' aeh_upp)  ey*)
 end
 )^">")
 (*and Expression_upp  = ...*)
@@ -156,7 +156,7 @@ datatype BoolExpre =
 | HTrue
 ;
 (*type BoolExpr = (Bool, BoolExpre) Expr;*)
-type BoolExpression = (BoolExpre) Ssion;
+type BoolExpression = (BoolExpre) Sion;
 
 (* Nat *)
 datatype Nat =
@@ -168,7 +168,7 @@ datatype NatExpre =
 | HSucc of NatExpression' (*(Nat,NatExpre) Expr*)
 and
  NatExpression' =
-  NatExpression of (NatExpre) Ssion  (*hack due to imposibility of simultaneous def
+  NatExpression of (NatExpre) Sion  (*hack due to imposibility of simultaneous def
   with "type NatExpr = (Nat, NatExpre) Expr" in SML. The only constructor of
    the sml type NatExpr, with the same name "NatExpr", is "transparent": 
   it is not a part of the theory, it is just a technical part of the implementation.*)
@@ -176,7 +176,7 @@ and
 
 val EZero = EInject HZero;
 
-type NatExpression = (NatExpre) Ssion;
+type NatExpression = (NatExpre) Sion;
 
 (*
  Zero is a number
@@ -199,7 +199,7 @@ datatype AlphabetExpre =
 (*...*)
 | HlZ
 ;
-type AlphabetExpression = AlphabetExpre Ssion;
+type AlphabetExpression = AlphabetExpre Sion;
 
 datatype Char =
   lowercase of Alphabet
@@ -211,7 +211,7 @@ datatype CharExpre =
 | Huppercase of AlphabetExpression
 | Hnumber    of NatExpression
 ;
-type CharExpression = CharExpre Ssion;
+type CharExpression = CharExpre Sion;
 
 datatype String = 
   Empty
@@ -222,10 +222,10 @@ datatype StringExpre =
 | HPushBack of (StringExpression' * CharExpression)
 and
  StringExpression' = (* transparent *)
-  StringExpression of StringExpre Ssion 
+  StringExpression of StringExpre Sion 
 ;
 
-type StringExpression = StringExpre Ssion;
+type StringExpression = StringExpre Sion;
 (**)
 fun main_DEMO() = ();
 
