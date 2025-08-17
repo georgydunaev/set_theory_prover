@@ -219,7 +219,7 @@ datatype ('string,'stringHalf) Expr =
 (*Generated*)
 | ExprConst of 'string   (*Const*)
 (*Lazy and the rest*)
-| ExprLazy  of ('stringHalf, ('stringHalf Half)) Expr (*LazyComputation*)
+| ExprLazy  of ('stringHalf, ('stringHalf Half)) Expr (* == 'stringHalf LazyType  *)
 and
   'q Half = (* this polytype must be a transformation of Expr polytype *)
   HExprVar   of (Variable, Variable Half) Expr
@@ -233,8 +233,11 @@ fun Variable_upp ((namelvl (v,_,_)):Variable) : string = v;
 fun VariableHalf_upp (_:Variable Half) : string = "todo later";
 
 
-fun Expr_upp' (a_upp:'q -> string) (ah_upp:'q1 Half -> string) (ae:('q,'q Half) Expr) : string = "Estop"
+fun Expr_upp' (a_upp:'q -> string) (ah_upp:'q Half -> string) (ae:('q,'q Half) Expr) : string = "Estop"
 and Half_upp' (a_upp:'q -> string) (ah:'q Half) : string = "Hstop";
+
+fun Expr_upp'' (a_upp:'q -> string) (ah_upp:'q Half -> string) (ae:('q,'q Half) Expr) : string = "Estop"
+and Half_upp'' (a_upp:'q -> string) (ah:'q Half) : string = "Hstop";
 
 
 fun Expr_upp (a_upp:'q1 -> string) (ah_upp:'q1 Half -> string) (ae:('q1,'q1 Half) Expr) : string =
@@ -242,11 +245,17 @@ fun Expr_upp (a_upp:'q1 -> string) (ah_upp:'q1 Half -> string) (ae:('q1,'q1 Half
     ExprVar   v => "todo v"
   | ExprConst c => "<"^(a_upp c)^">"
   | ExprLazy  y => "[|"^(Expr_upp' ah_upp (Half_upp' ah_upp) y)^"|]"
-and Half_upp (a_upp:'q2 -> string) (ah:'q2 Half) : string =
+and Half_upp (a_upp:'a -> string) (ah:'a Half) : string =
   case ah of 
-    HExprVar   ev => Expr_upp' Variable_upp VariableHalf_upp ev
-  | HExprConst ec => Expr_upp' a_upp (Half_upp' a_upp) ec
-  | HExprLazy  ey => Expr_upp' (Expr_upp' a_upp (Half_upp' a_upp)) (Half_upp' (Half_upp' a_upp))  ey
+    HExprVar   ev => Expr_upp'' Variable_upp VariableHalf_upp ev
+  | HExprConst ec => Expr_upp'' a_upp (Half_upp' a_upp) ec
+  | HExprLazy  ey => 
+let
+  fun ah_upp (ah:'a Half) = (Half_upp'' a_upp) ah
+  fun ae_upp (ae: = (Expr_upp'' a_upp ah_upp) ae
+in
+  Expr_upp'' ae_upp (Half_upp'' ah_upp)  ey
+end
 ;
   
 (* BOOL *)
@@ -254,7 +263,7 @@ datatype Bool =
   False
 | True;
 datatype BoolHalf = 
-  HFalse 
+  HFalse
 | HTrue
 ;
 type BoolExpr = (Bool, BoolHalf) Expr;
