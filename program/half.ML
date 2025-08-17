@@ -1,0 +1,185 @@
+(** rlwrap poly --use newchecker.ML **)
+PolyML.use "fun";
+PolyML.use "errorhandling";
+PolyML.use "unicodedefs";
+PolyML.use "nat";
+PolyML.use "main";
+PolyML.use "devhelpers";
+
+
+PolyML.Compiler.reportUnreferencedIds := true;
+PolyML.Compiler.reportDiscardFunction := true;
+PolyML.Compiler.reportDiscardNonUnit  := true;
+
+val eClassSubst  = "Variables in the class are bounded by a quantifier.";
+val ePropTermNotFound  = "Formula not found in ctx.";
+val eBadSimSubst = "Bad simultaneous substitution.";
+
+val show_tests = false;
+PolyML.print_depth 1000;
+fun print_endl s = print (s^"\n");
+
+type nat = Nat.t;
+
+signature VOID =
+sig
+  eqtype t
+end;
+ 
+structure Void :> VOID =
+struct
+  type t = unit;
+end;
+type Void = Void.t;
+
+
+datatype Variable =
+  namelvl     of string * nat * (nat option) (* actual variable *)
+;
+
+type VariableExpression = unit; (* todo later *)
+
+datatype 'aExpre Ssion = (** Type that adds variable and delayed computation. **)
+(*Variable*)
+  EVar    of Variable
+(*Generated*)
+| EInject of 'aExpre
+(*Lazy and the rest*)
+| ELazy   of  (('aExpre Ssion) Expre) Ssion
+and (** An auxillary type of the primitive expressions of expressions: **)
+  'q Expre = (* this polytype must be a transformation of Expr polytype *)
+  HVar    of (Variable) Ssion
+| HInject of ('q Expre) Ssion
+| HLazy   of ((('q Expre) Ssion) Expre) Ssion
+;
+
+
+
+type 'a Expression = ('a Expre) Ssion; (* two steps to make a type of expressions *)
+
+
+fun Variable_upp ((namelvl (v,_,_)):Variable) : string = v;
+fun VariableExpre_upp (_:Variable Expre) : string = "todo later";
+
+(*
+type 'stringExpre LazyType = ('stringExpre, ('stringExpre Expre)) Ssion;
+*)
+fun Ssion_upp' (a_upp:'q -> string) (ah_upp:'q Expre -> string) (ae:('q Expre) Ssion) : string = "Estop"
+and Expre_upp' (a_upp:'q -> string) (ah:'q Expre) : string = "Hstop";
+
+fun Ssion_upp'' (a_upp:'q -> string) (ah_upp:'q Expre -> string) (ae:('q Expre) Ssion) : string = "Estop"
+and Expre_upp'' (a_upp:'q -> string) (ah:'q Expre) : string = "Hstop";
+
+
+fun Ssion_upp (a_upp:'q1 -> string) (ah_upp:'q1 Expre -> string) (ae:('q1 Expre) Ssion) : string =
+("<"^(
+  case ae of
+    EVar    v => "todo v"
+  | EInject c => (*"<"^*)(*a_upp c*)""(*^">"*) (* print <...> not here! *)
+  | ELazy   y => ("[|"^(*Ssion_upp' ah_upp (Expre_upp' ah_upp) y*)""^"|]")
+)^">")
+and Expre_upp (a_upp:'a -> string) (ah:'a Expre) : string =
+  case ah of 
+    HVar    ev => ""(*Ssion_upp'' Variable_upp VariableExpre_upp ev*)
+  | HInject ec => Ssion_upp'' a_upp (Expre_upp' a_upp) ec
+  | HLazy   ey => 
+let
+  fun ah_upp (ah:'a Expre) = (Expre_upp'' a_upp) ah
+  (*
+  fun ae_upp (ae:'aExpre Ssion) = (Ssion_upp'' a_upp ah_upp) ae
+  *)
+in
+  ""(*Ssion_upp'' ae_upp (Expre_upp'' ah_upp)  ey*)
+end
+(*and Expression_upp  = ...*)
+;
+(**)
+(* BOOL *)
+datatype Bool =
+  False
+| True;
+datatype BoolExpre = 
+  HFalse
+| HTrue
+;
+(*type BoolExpr = (Bool, BoolExpre) Expr;*)
+type BoolExpression = (BoolExpre) Ssion;
+
+(* Nat *)
+datatype Nat =
+  Zero
+| Succ of Nat;
+
+datatype NatExpre = 
+  HZero 
+| HSucc of NatExpression' (*(Nat,NatExpre) Expr*)
+and
+ NatExpression' =
+  NatExpression of (NatExpre) Ssion  (*hack due to imposibility of simultaneous def
+  with "type NatExpr = (Nat, NatExpre) Expr" in SML. The only constructor of
+   the sml type NatExpr, with the same name "NatExpr", is "transparent": 
+  it is not a part of the theory, it is just a technical part of the implementation.*)
+;
+
+val EZero = EInject HZero;
+
+type NatExpression = (NatExpre) Ssion;
+
+(*
+ Zero is a number
+HZero is a symbol of a number
+EZero is a term of a number
+*)
+
+(**)
+datatype Alphabet =
+  lA
+| lB
+| lC
+(*...*)
+| lZ
+;
+datatype AlphabetExpre =
+  HlA
+| HlB
+| HlC
+(*...*)
+| HlZ
+;
+type AlphabetExpression = AlphabetExpre Ssion;
+
+datatype Char =
+  lowercase of Alphabet
+| uppercase of Alphabet
+| number    of Nat
+;
+datatype CharExpre =
+  Hlowercase of AlphabetExpression
+| Huppercase of AlphabetExpression
+| Hnumber    of NatExpression
+;
+type CharExpression = CharExpre Ssion;
+
+datatype String = 
+  Empty
+| PushBack of String * Char
+;
+datatype StringExpre = 
+  HEmpty
+| HPushBack of (StringExpression' * Char)
+and
+ StringExpression' = (* transparent *)
+  StringExpression of StringExpre Ssion 
+;
+
+type StringExpression = StringExpre Ssion;
+
+fun main_DEMO() = ();
+
+fun main() = (
+  (*use_color();*)
+  (*main_DEMO ();*)
+  
+  ()
+);
+
