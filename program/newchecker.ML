@@ -6,6 +6,7 @@ PolyML.use "nat";
 PolyML.use "main";
 PolyML.use "devhelpers";
 
+
 signature VOID =
 sig
   eqtype t
@@ -205,8 +206,154 @@ type MetaLevel = nat;
 type BindLevel = (nat option);
 
 datatype Variable =
-  namelvl of string * nat * (nat option)
+  namelvl     of string * nat * (nat option) (* actual variable *)
+(*
+| VariableVar of Variable                    (* variable of a variable *)
+*)
 ;
+
+datatype 'q Half =
+  HExprVar   of (Variable, Variable Half) Expr
+| HExprConst of ('q, 'q Half) Expr
+| HExprLazy  of (('q, 'q Half) Expr, (('q, 'q Half) Expr) Half) Expr
+and 
+('string,'stringHalf) Expr =
+(*Variable*)
+  ExprVar   of Variable
+(*Generated*)
+| ExprConst of 'string   (*Const*)
+(*Lazy and the rest*)
+| ExprLazy  of ('stringHalf, ('stringHalf Half)) Expr (*LazyComputation*)
+;
+
+datatype Bool =
+  False
+| True;
+
+datatype Nat =
+  Zero
+| Succ of Nat;
+
+datatype NatHalf = 
+  HZero 
+| HSucc of (Nat,NatHalf) Expr
+and
+ NatExpr =
+  NatExpr of (Nat, NatHalf) Expr  (*hack due to imposibility of simultaneous def
+  with "type NatExpr = (Nat, NatHalf) Expr" in SML. The only constructor of
+   the sml type NatExpr, with the same name "NatExpr", is "transparent": 
+  it is not a part of the theory, it is just a technical part of the implementation.*)
+;
+val EZero = ExprConst HZero;
+
+type NatTerm = (Nat, NatHalf) Expr;
+(*
+ Zero is a number
+HZero is a symbol of a number
+EZero is a term of a number
+*)
+datatype BoolHalf = 
+  HFalse 
+| HTrue
+and
+ BoolExpr =
+  WBool of (Nat, NatHalf) Expr
+;
+
+
+
+type boolHalf = bool; (**)
+type boolExpr = (Bool, BoolHalf) Expr;
+
+type stringExpr = (string, ?) Expr;
+
+(**????!!!!
+datatype 'q Half =
+  HExprVar   of (Variable, Variable Half) Expr
+| HExprConst of ('q, 'q Half) Expr
+| HExprLazy  of (('q, 'q Half) Expr, (('q, 'q Half) Expr) Half) Expr
+and 
+('string,'stringHalf) Expr =
+(*Variable*)
+  ExprVar   of Variable
+(*Generated*)
+| ExprConst of 'stringHalf   (*Const*)
+(*Lazy and the rest*)
+| ExprLazy  of ('stringHalf, ('stringHalf Half)) Expr (*LazyComputation*)
+;
+*)
+qwerty
+
+(*
+datatype 'string Expr =
+(*Variable*)
+  ExprVar   of Variable
+(*Generated*)
+| ExprConst of 'string   (*Const*)
+(*Lazy and the rest*)
+| ExprLazy  of 'string ExprExpr (*LazyComputation*)
+
+and
+'a ExprExpr =
+(*Variable*)
+  EExprVar   of Variable
+(*Generated*)
+| EExprExprVar   of (Variable Expr)
+| EExprExprConst of ('a Expr)
+| EExprExprLazy  of ('a ExprExpr) Expr (*LazyComputation*)
+(*Lazy and the rest*)
+| EExpr of 'a ExprExprExpr
+;
+(*
+it doesn't stabilise, it grows
+Maybe it is possible to contain it? (separate type with only 3 generated constructors)
+*)
+and 'q Half =
+  HExprVar   of (Variable) Expr
+| HExprConst of ('q) Expr
+| HExprLazy  of ('q ExprExpr) Expr
+and 'a ExprExpr =
+(*Variable*)
+  EExprVar   of Variable
+(*Generated*)
+| EExprConst of (('a Half) Expr)
+(*Lazy and the rest*)
+| EExpr      of 'a ExprExprExpr
+;
+type Stmt = Theory' * Ctx * Fm;
+type StmtHalf = (Theory' Expr)*(Ctx Expr)*(Fm Expr);
+type StmtExprConst = StmtHalf;
+
+datatype ('string,'stringHalf) Expr =
+(*Variable*)
+  ExprVar   of Variable
+(*Generated*)
+| ExprConst of 'string   (*Const*)
+(*Lazy and the rest*)
+| ExprLazy  of ('stringHalf, ('stringHalf Half)) Expr (*LazyComputation*)
+;
+
+type StmtExpr = 
+
+
+*)
+
+
+(*
+datatype stringTerm =
+  StringVar       of Variable
+| StringQuote     of string
+| StringAntiquote of stringTermTerm
+;
+*)
+(*
+datatype VariableTerm =
+  namelvl     of string Term * nat Term* (nat option) (* actual variable *)
+| VariableVar of Variable                             (* variable of a variable *)
+| VariableAntiquote of Variable Term                   (*not yet possible *)
+;
+*)
+
 
 type LVariable = Variable; (* specifically for the case when the variable is of type TClass *)
 
