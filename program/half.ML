@@ -249,8 +249,9 @@ fun ESucc (en: NatExpression) : NatExpression = EInject (HSucc en);
 (* <tests> *)
 val en1 : NatExpression = (EVar (name "n_1"));
 val en1plus2  = ESucc (ESucc en1);  (* "<SSn>" *)
-val en1plus2' = HSucc (EInject (HSucc (EVar (name "n_1")))); (* the same *)
+val en1plus2' = HSucc (EInject (HSucc (EVar (name "n_1")))); (* the same as en1plus2 *)
 (* </tests> *)
+
 (*
 (*NEW:*)
 and NatExpreNew = 
@@ -342,33 +343,33 @@ datatype Expressions = (* for demostration purposes *)
 ;
  
 (* Examples: *)
-val NZero : Nat = Zero;
+val nZero : Nat = Zero;
 (*
-Def.: NZero is zero, a natural number. *)
+Def.: nZero is zero, a natural number. *)
 (**
 A variable is not a number.
 There are variables of type Nat, but they are not natural numbers themselves.
 %There are
 %For any type 
 **)
-val ENZero : NatExpression = EInject HZero;
+val enZero : NatExpression = EInject HZero;
 (*
-Def.: ENZero is "0" (or <0> in my notation), a term of natural numbers.
-Prop.: ENZero is constant. (The word "constant" here is adjective)
+Def.: enZero is "0" (or <0> in my notation), a term of natural numbers.
+Prop.: enZero is constant. (The word "constant" here is adjective)
 I.e. it's valuation under assignment doesn't depend on assignment of values to variables.
 It is so, because it has no variables.
 *)
-val ENm : NatExpression = EVar (name "m");
+val enm : NatExpression = EVar (name "m");
 
 
 val _ = (
-  testfun (        "print (NatExpression_upp ENZero)") 
-          (fn () => print (NatExpression_upp ENZero) ) 
+  testfun (        "print (NatExpression_upp enZero)") 
+          (fn () => print (NatExpression_upp enZero) ) 
 );
 
 val _ = (
-  testfun (        "print (NatExpression_upp ENm)") 
-          (fn () => print (NatExpression_upp ENm) ) 
+  testfun (        "print (NatExpression_upp enm)") 
+          (fn () => print (NatExpression_upp enm) ) 
 );
 
 val _ = (
@@ -378,12 +379,12 @@ val _ = (
 
 
 (*
-val _ = print_endl (NatExpression_upp ENZero);
+val _ = print_endl (NatExpression_upp enZero);
 *)
 
 (*
-Def.: ENm is "m", also a term of natural numbers.
-Prop.: ENm is variable. (The word "variable" here is adjective.)
+Def.: enm is "m", also a term of natural numbers.
+Prop.: enm is variable. (The word "variable" here is adjective.)
 *)
   
 
