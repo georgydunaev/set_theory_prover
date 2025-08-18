@@ -193,7 +193,7 @@ val Unit_Expression_upp : Unit_Expression -> string = first_upp Unit_Expre_upp;
 val Unit_Expression_Expression_upp : Unit_Expression_Expression -> string =
   higher_upp Unit_Expression_upp;
 
-val Unit_Expression_Expression_upp : Unit_Expression_Expression_Expression -> string =
+val Unit_Expression_Expression_Expression_upp : Unit_Expression_Expression_Expression -> string =
   higher_upp Unit_Expression_Expression_upp;
 
 (* etc... *)
@@ -297,7 +297,7 @@ val Nat_Expression_upp : Nat_Expression -> string = first_upp Nat_Expre_upp;
 val Nat_Expression_Expression_upp : Nat_Expression_Expression -> string =
   higher_upp Nat_Expression_upp;
 
-val Nat_Expression_Expression_upp : Nat_Expression_Expression_Expression -> string =
+val Nat_Expression_Expression_Expression_upp : Nat_Expression_Expression_Expression -> string =
   higher_upp Nat_Expression_Expression_upp;
 
 
@@ -322,6 +322,16 @@ end;
 val _ = (
   testfun (        "print (Nat_Expression_upp en1plus2)") 
           (fn () => print (Nat_Expression_upp en1plus2) ) 
+);
+
+val _ = (
+  testfun (        "print (Nat_Expression_upp EZero)") 
+          (fn () => print (Nat_Expression_upp EZero) ) 
+);
+
+val _ = (
+  testfun (        "print (Nat_Expression_Expression_upp EEZero)") 
+          (fn () => print (Nat_Expression_Expression_upp EEZero) ) (* TODO! *)
 );
 
 (* </tests> *)
