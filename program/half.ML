@@ -47,18 +47,18 @@ datatype 'a_Expre Sion = (** Type that adds variables and delayed computations. 
 (*Lazy and the rest*)
 | ELazy   of 'a_Expre Sion Expre Sion
 and (** An auxillary subtype; the type of the primitive expressions of expressions: **)
-  'a_ExpresSion Expre = (* this polytype must be a transformation of Expr polytype *)
+  'a_Expression Expre = (* this polytype must be a transformation of Expr polytype *)
  (* Q: All of its arguments must be expressions? A: Yes. *)
  (* Q: Can it see EInject?                       A: Yes. *)
   HVar    of                 Variable_Expre Sion
-| HInject of            'a_ExpresSion Expre Sion
-| HLazy   of 'a_ExpresSion Expre Sion Expre Sion
+| HInject of            'a_Expression Expre Sion
+| HLazy   of 'a_Expression Expre Sion Expre Sion
 ;
 
 type       'a Expression =       'a Expre Sion; (* two steps to make a type of expressions *)
 type Variable_Expression = Variable_Expre Sion; (* special case (repeat for every basic type)*)
 
-(* tests: *)
+(* Tests: synonyms of types' names *)
 val _ =
   let
     val    EVar_test1 :                  Variable  ->  'a Sion        = EVar   ;
@@ -116,8 +116,8 @@ and Expre_upp'' (a_upp:'q -> string) (ah:'qExpre) : string = "Hstop";
 
 *)
 
-fun Sion_upp'' (a_upp:'q -> string) (ah_upp:'qExpre -> string) (ae:('qExpre) Sion) : string = "Estop"
-and Expre_upp'' (a_upp:'q -> string) (ah:'qExpre) : string = "Hstop";
+fun Sion_upp'' (a_upp:'q -> string)(ah_upp:'qExpre -> string)(ae:'qExpre Sion):string="Estop"
+and Expre_upp''(a_upp:'q -> string)(ah:'qExpre) : string = "Hstop";
 
 
 
@@ -135,7 +135,7 @@ fun Sion_upp (*a_upp:'a -> string*) (aExpre_upp  :  'a_Expre -> string) (ae:'a_E
   )^
   (*Sion_upp' aExpre_upp (Expre_upp' ah_upp) y*)
   ""^"|]")
-and ExpressionExpre_upp (**) (ae_upp:'a_Expression -> string) (aeh:'a_Expression Expre) : string =
+and ExpressionExpre_upp (*...*) (ae_upp:'a_Expression -> string) (aeh:'a_Expression Expre) : string =
 ("<"^(
   case aeh of 
     HVar    (ev:Variable_Expression) => Variable_Expression_upp ev (*Sion_upp'' Variable_upp Variable_Expre_upp ev*)
@@ -148,9 +148,9 @@ and ExpressionExpre_upp (**) (ae_upp:'a_Expression -> string) (aeh:'a_Expression
         (Sion_upp'' ae_upp(*remove*) (ExpressionExpre_upp ae_upp) ec)   (*TODO*)
       end
       )
-  | HLazy   (ey:(('a_Expression) Expression) Expression) => 
+  | HLazy   (ey:'a_Expression Expression Expression) => 
 let
-  fun ah_upp (ah:'a_Expression Expre) = (ExpressionExpre_upp ae_upp) aeh
+  fun ah_upp (ah:'a_Expression Expre) : string = ExpressionExpre_upp ae_upp aeh
   (*
   fun ae_upp (ae:'a_Expre Sion) = (Sion_upp'' a_upp ah_upp) ae
   *)
@@ -158,31 +158,11 @@ in
   ""(*Sion_upp'' ae_upp (Expre_upp'' aeh_upp)  ey*)
 end
 )^">")
-(*and Expression_upp  = ...*)
 ;
-(*
-fun ret y = Sion_upp (fn x => ExpressionExpre_upp y x);
-*)
-(**
-type a = unit
-val a_upp : a -> string = (fn () => "()");
-val aExpre_upp : a Expre -> string = (fn () => "()");
-**)
 
-fun Expression_upp_1 (y:'a_Expression -> string)  = Sion_upp (fn (x:'a_Expression Expre) => ExpressionExpre_upp y x);
+(*-----------------------------*)
+(*-----------------------------*)
 
-fun Expression_upp_w (ae_upp:'a_Expression -> string) = Expression_upp_1 ae_upp;
-
-(*
-fun Expression_upp (y:'a_Expression -> string) (z:'a Expre Sion) : string = Sion_upp (fn (x:'a_Expression Expre) => ExpressionExpre_upp y x) z;
-*)
-(*
-qwerty;
-*)
-(*
-fun Expression_upp ('a Expression) = Ex 
-*)
-(**)
 (* Unit *)
 datatype Unit =
   Asterisk
@@ -197,6 +177,7 @@ type       'a Expression =       'a Expre Sion;
 type UnitExpression                     = UnitExpre Sion;
 type UnitExpressionExpression           = UnitExpression Expression;
 type UnitExpressionExpressionExpression = UnitExpressionExpression Expression;
+(*...*)
 (*
 Note: 
 The type 'Unit Expression' is not used and forbidden.
@@ -205,57 +186,28 @@ Use only the type 'UnitExpression'.
 
 fun Unit_upp (u:Unit) : string =
   case u of
-    Asterisk => "*"
+    Asterisk => "*" (* Alternatives are: either "*" or "()". *)
 ;
 
 fun UnitExpre_upp (uh:UnitExpre) : string =
   case uh of
     HAsterisk => "Asterisk"
 ;
-
-fun UnitExpression_upp (ue:UnitExpression) : string = Sion_upp UnitExpre_upp ue;
-
-val UnitExpression_upp = Sion_upp UnitExpre_upp;(*dublicate, del*)
-val UnitExpressionExpre_upp = ExpressionExpre_upp UnitExpression_upp;
-val UnitExpressionExpression_upp = Sion_upp UnitExpressionExpre_upp;
-
-
-val UnitExpressionExpression_upp'  =
-  Sion_upp (ExpressionExpre_upp UnitExpression_upp);
-val UnitExpressionExpression_upp'' =
-  Sion_upp (ExpressionExpre_upp (Sion_upp UnitExpre_upp));
   
 fun  first_upp aExpre_upp ea = Sion_upp           aExpre_upp ea ;
 fun higher_upp            ex = Sion_upp (ExpressionExpre_upp ex);
 
-val UnitExpression_upp : UnitExpression -> string =
-  first_upp UnitExpre_upp;
-  
-val (qqq : UnitExpression Expre Sion -> string) =
+val UnitExpression_upp : UnitExpression -> string = first_upp UnitExpre_upp;
+
+val UnitExpressionExpression_upp : UnitExpressionExpression -> string =
   higher_upp UnitExpression_upp;
 
-val UnitExpressionExpression_upp'' =
-  Sion_upp (ExpressionExpre_upp (Sion_upp UnitExpre_upp));
+val UnitExpressionExpression_upp : UnitExpressionExpressionExpression -> string =
+  higher_upp UnitExpressionExpression_upp;
 
-
-
-val UnitExpressionExpression_upp : UnitExpressionExpression -> string = qqq;
-(*  higher_upp UnitExpression_upp; *)
-
-(*
-
-fun UnitExpressionExpression_upp''' eeu = higher_upp UnitExpression_upp eeu;
-*)
-(*
-fun Sion_upp (*a_upp:'a -> string*) (aExpre_upp  :  'a_Expre -> string) (ae:'a_Expre Sion) : string = ...;
-
-SO:
-val UnitExpre_upp = fn: UnitExpre -> string
-val UnitExpression_upp = fn: UnitExpre Sion -> string
-val UnitExpressionExpre_upp = fn: UnitExpre Sion Expre -> string
-val UnitExpressionExpression_upp = fn: UnitExpre Sion Expre Sion -> string
-
-*)
+(* etc... *)
+(*-----------------------------*)
+(*-----------------------------*)
 (* Bool *)
 datatype Bool =
   False
@@ -266,6 +218,12 @@ datatype BoolExpre =
 ;
 (*type BoolExpr = (Bool, BoolExpre) Expr;*)
 type BoolExpression = BoolExpre Sion;
+type BoolExpressionExpression           = BoolExpression Expression;
+type BoolExpressionExpressionExpression = BoolExpressionExpression Expression;
+(*...*)
+
+(*-----------------------------*)
+(*-----------------------------*)
 
 (* Nat *)
 datatype Nat =
@@ -276,10 +234,14 @@ datatype Nat =
 | NatLazy of NatExpre (* not completely sure about it yet, but it looks good *)
 *)
 and NatExpre = 
-  HZero 
-| HSucc of NatExpre Sion (*NatExpression'*) (*(Nat,NatExpre) Expr*)
+  (*Ze*) HZero 
+| (*Su*) HSucc of NatExpre Sion (*NatExpression'*) (*(Nat,NatExpre) Expr*)
 ;
 type NatExpression = NatExpre Sion;
+type NatExpressionExpression           = NatExpression Expression;
+type NatExpressionExpressionExpression = NatExpressionExpression Expression;
+(*...*)
+
 
 val EZero : NatExpression = (EInject HZero);
 fun ESucc (en: NatExpression) : NatExpression = EInject (HSucc en);
@@ -325,8 +287,17 @@ fun NatExpre_upp (*(pp:NatExpression -> string)*) (em:NatExpre) : string =
     HZero    => "Ze"
   | HSucc en => "Su"^" "^(NatExpression_upp en)(*(Sion_upp NatExpres pp en)*)
 and 
- NatExpression_upp ek = Sion_upp NatExpre_upp ek
+  NatExpression_upp ek = Sion_upp NatExpre_upp ek
 ;
+(* good but a duplicate
+val NatExpression_upp : NatExpression -> string = first_upp NatExpre_upp;
+*)
+val NatExpressionExpression_upp : NatExpressionExpression -> string =
+  higher_upp NatExpression_upp;
+
+val NatExpressionExpression_upp : NatExpressionExpressionExpression -> string =
+  higher_upp NatExpressionExpression_upp;
+
 
 (*test*)
 fun testfun (s:string) (e:unit->'a) : 'a = 
@@ -387,7 +358,29 @@ Prop.: ENZero is constant. (The word "constant" here is adjective)
 I.e. it's valuation under assignment doesn't depend on assignment of values to variables.
 It is so, because it has no variables.
 *)
-val ENm : Nat Expression = EVar (name "m");
+val ENm : NatExpression = EVar (name "m");
+
+
+val _ = (
+  testfun (        "print (NatExpression_upp ENZero)") 
+          (fn () => print (NatExpression_upp ENZero) ) 
+);
+
+val _ = (
+  testfun (        "print (NatExpression_upp ENm)") 
+          (fn () => print (NatExpression_upp ENm) ) 
+);
+
+val _ = (
+  testfun (        "print (NatExpression_upp en1plus2)") 
+          (fn () => print (NatExpression_upp en1plus2) ) 
+);
+
+
+(*
+val _ = print_endl (NatExpression_upp ENZero);
+*)
+
 (*
 Def.: ENm is "m", also a term of natural numbers.
 Prop.: ENm is variable. (The word "variable" here is adjective.)
@@ -402,7 +395,8 @@ HZero is a symbol of a number
 EZero is a term of a number
 *)
 
-(**)
+(*-----------------------------*)
+(*-----------------------------*)
 datatype Alphabet =
   lA
 | lB
@@ -470,6 +464,9 @@ xxx_qupp also putrs inside appropriately chosen delimiters:
 etc
 *)
 
+(*-----------------------------*)
+(*-----------------------------*)
+
 datatype Char =
   lowercase of Alphabet
 | uppercase of Alphabet
@@ -482,6 +479,9 @@ datatype CharExpre =
 ;
 type CharExpression = CharExpre Sion;
 
+(*-----------------------------*)
+(*-----------------------------*)
+
 datatype String = 
   Empty
 | PushBack of String * Char
@@ -490,12 +490,15 @@ datatype StringExpre =
   HEmpty
 | HPushBack of (StringExpression' * CharExpression)
 and
- StringExpression' = (* transparent *)
+  StringExpression' = (* transparent *)
   StringExpression of StringExpre Sion 
 ;
 
 type StringExpression = StringExpre Sion;
-(**)
+
+(*-----------------------------*)
+(*-----------------------------*)
+
 fun main_DEMO() = ();
 
 fun main() = (
