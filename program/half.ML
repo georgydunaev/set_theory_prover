@@ -21,16 +21,23 @@ fun print_endl s = print (s^"\n");
 
 type nat = Nat.t;
 
-signature VOID =
+(*-----------------------------*)
+(*-----------------------------*)
+
+signature VoidSig =
 sig
   eqtype t
 end;
  
-structure Void :> VOID =
+structure Void :> VoidSig =
 struct
   type t = unit;
 end;
+
 type Void = Void.t;
+
+(*-----------------------------*)
+(*-----------------------------*)
 
 
 datatype Variable =
@@ -105,7 +112,7 @@ val _ = print_endl ("----");
 val _ = print_endl (Variable_upp vx);
 val _ = print_endl ("----");
 (*
-type 'stringExpre LazyType = ('stringExpre, ('stringExpre Expre)) Sion;
+type 'string_Expre LazyType = ('string_Expre, ('string_Expre Expre)) Sion;
 *)
 (*
 fun Sion_upp' (a_upp:'q -> string) (ah_upp:'qExpre -> string) (ae:('qExpre) Sion) : string = "Estop"
@@ -208,10 +215,13 @@ val Unit_Expression_Expression_upp : Unit_Expression_Expression_Expression -> st
 (* etc... *)
 (*-----------------------------*)
 (*-----------------------------*)
+
 (* Bool *)
 datatype Bool =
   False
-| True;
+| True
+;
+
 datatype Bool_Expre = 
   HFalse
 | HTrue
@@ -231,7 +241,7 @@ datatype Nat =
 | Succ  of Nat
 (*----*)
 (*
-| NatLazy of Nat_Expre (* not completely sure about it yet, but it looks good *)
+| NatLazy of Nat_Expre (* it may be ok, but better not *)
 *)
 and Nat_Expre = 
   (*Ze*) HZero 
@@ -243,32 +253,19 @@ type Nat_Expression_Expression_Expression = Nat_Expression_Expression Expression
 (*...*)
 
 
-val EZero                      : Nat_Expression = EInject HZero;
+val EZero                      : Nat_Expression = EInject (HZero   );
 fun ESucc (en: Nat_Expression) : Nat_Expression = EInject (HSucc en);
 
 (*-----------------------------*)
 
 (* <tests> *)
-val en1 : Nat_Expression = (EVar (name "n_1"));
-val en1plus2  = ESucc (ESucc en1);  (* "<SSn>" *)
-val en1plus2' = HSucc (EInject (HSucc (EVar (name "n_1")))); (* the same as en1plus2 *)
+
+val en1       : Nat_Expression = EVar (name "n_1");
+val en1plus2  : Nat_Expression = ESucc (ESucc en1);  (* "<SSn>" *)
+val en1plus2' : Nat_Expression = EInject (HSucc (EInject (HSucc (EVar (name "n_1")))));
+(* en1plus2' is the same as en1plus2 *)
+
 (* </tests> *)
-
-(*
-(*NEW:*)
-and Nat_ExpreNew = 
-  HZero 
-| HSucc of Nat_Expre Sion (*Nat_Expression'*) (*(Nat,Nat_Expre) Expr*)
-*)
-
-(*(REMOVE COMMENT)
-and
- Nat_Expression' =
-  Nat_Expression of Nat_Expre Sion  (*hack due to imposibility of simultaneous def
-  with "type NatExpr = (Nat, Nat_Expre) Expr" in SML. The only constructor of
-   the sml type NatExpr, with the same name "NatExpr", is "transparent": 
-  it is not a part of the theory, it is just a technical part of the implementation.*)
-*)
 
 (*-----------------------------*)
 fun Nat_toInt_hlp (acc:int) (n:Nat) : int =
@@ -329,11 +326,14 @@ in
  ou
 end;
 
+(* <tests> *)
+
 val _ = (
   testfun (        "print (Nat_Expression_upp en1plus2)") 
           (fn () => print (Nat_Expression_upp en1plus2) ) 
 );
 
+(* </tests> *)
 
 (*
 About "type Nat_Expression = Nat_Expre Sion;"
@@ -346,6 +346,7 @@ The polytype named "Expression" contains not all expressions:
 it contains only expressions of expressions.
 Moreover. Expr
 *)
+
 datatype Expressions = (* for demostration purposes *)
 (* first order expressions *)
   Bool_Expression of Bool_Expression
@@ -481,17 +482,27 @@ etc
 (*-----------------------------*)
 (*-----------------------------*)
 
+datatype Digit            =  D0 |  D1 |  D2 |  D3 |  D4 |  D5 |  D6 |  D7 |  D8 |  D9;
+datatype Digit_Expre      = HD0 | HD1 | HD2 | HD3 | HD4 | HD5 | HD6 | HD7 | HD8 | HD9;
+type     Digit_Expression = Digit_Expre Sion;
+
+(*-----------------------------*)
+(*-----------------------------*)
+
 datatype Char =
-  lowercase of Alphabet
-| uppercase of Alphabet
-| number    of Nat
+  Lower     of Alphabet
+| Upper     of Alphabet
+| Digit     of Digit
+(*
+| SpecSymb  of SpecialSymbol 
+*)
 ;
-datatype CharExpre =
-  Hlowercase of Alphabet_Expression
-| Huppercase of Alphabet_Expression
-| Hnumber    of Nat_Expression
+datatype Char_Expre =
+  HLower     of Alphabet_Expression
+| HUpper     of Alphabet_Expression
+| HDigit     of    Digit_Expression
 ;
-type CharExpression = CharExpre Sion;
+type Char_Expression = Char_Expre Sion;
 
 (*-----------------------------*)
 (*-----------------------------*)
@@ -500,15 +511,17 @@ datatype String =
   Empty
 | PushBack of String * Char
 ;
-datatype StringExpre = 
+datatype String_Expre = 
   HEmpty
-| HPushBack of (StringExpression' * CharExpression)
+| HPushBack of ((String_Expre Sion) * Char_Expression)
+(*
 and
-  StringExpression' = (* transparent *)
-  StringExpression of StringExpre Sion 
+  String_Expression' = (* transparent *)
+  String_Expression of String_Expre Sion 
+*)
 ;
 
-type StringExpression = StringExpre Sion;
+type String_Expression = String_Expre Sion;
 
 (*-----------------------------*)
 (*-----------------------------*)
