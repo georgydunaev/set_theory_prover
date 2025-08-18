@@ -58,7 +58,7 @@ and (** An auxillary subtype; the type of the primitive expressions of expressio
  (* Q: All of its arguments must be expressions? A: Yes. *)
  (* Q: Can it see EInject?                       A: Yes. *)
   HVar    of                 Variable_Expre sion
-| HInject of            'a_Expression Expre sion
+| HInject of            'a_Expression (*Expre sion*)
 | HLazy   of 'a_Expression Expre sion Expre sion
 ;
 
@@ -127,13 +127,16 @@ and Expression_Expre_upp (*...*) (ae_upp:'a_Expression -> string) (aeh:'a_Expres
 ("<"^(
   case aeh of 
     HVar    (ev:Variable_Expression) => Variable_Expression_upp ev (*sion_upp'' Variable_upp Variable_Expre_upp ev*)
-  | HInject (ec:'a_Expression Expression) =>
+  | HInject (ec:'a_Expression (*Expression*)) =>
       (
       let
         (*fun q x = sion_upp (Expression_Expre_upp ae_upp) x*)
         fun f x = x
-      in      
+      in  
+        ""
+      (*  
         (sion_upp'' ae_upp(*remove*) (Expression_Expre_upp ae_upp) ec)   (*TODO*)
+      *)
       end
       )
   | HLazy   (ey:'a_Expression Expression Expression) => 
@@ -208,8 +211,8 @@ datatype Bool_Expre =
 | HTrue
 ;
 (*type BoolExpr = (Bool, Bool_Expre) Expr;*)
-type Bool_Expression                       = Bool_Expre sion;
-type Bool_Expression_Expression            = Bool_Expression Expression;
+type Bool_Expression                       = Bool_Expre sion                      ;
+type Bool_Expression_Expression            = Bool_Expression Expression           ;
 type Bool_Expression_Expression_Expression = Bool_Expression_Expression Expression;
 (*...*)
 
@@ -226,7 +229,7 @@ datatype Nat =
 *)
 and Nat_Expre = 
   (*Ze*) HZero 
-| (*Su*) HSucc of Nat_Expre sion (*Nat_Expression'*) (*(Nat,Nat_Expre) Expr*)
+| (*Su*) HSucc of Nat_Expre sion
 ;
 type Nat_Expression                       = Nat_Expre sion;
 type Nat_Expression_Expression            = Nat_Expression Expression;
@@ -236,6 +239,13 @@ type Nat_Expression_Expression_Expression = Nat_Expression_Expression Expression
 
 val EZero                      : Nat_Expression = EInject (HZero   );
 fun ESucc (en: Nat_Expression) : Nat_Expression = EInject (HSucc en);
+
+val HEZero : Nat_Expression Expre      = HInject  EZero;
+val EEZero : Nat_Expression_Expression = EInject HEZero;
+
+(*
+val EEZero                      : Nat_Expression_Expression = EInject (HEZero   );
+*)
 
 (*-----------------------------*)
 
