@@ -220,7 +220,28 @@ and
 ;
 
 (*test*)
-(*val _ = print_endl "TEST";*)
+fun testfun (s:string) (e:unit->'a) : 'a = 
+let
+val _ = print_endl "======";
+val _ = print_endl " TEST ";
+val _ = print_endl "======";
+val _ = print " INPUT"
+val _ = print_endl ((*"'"^*)" "^"\""^s^"\""^" "(*^"'"*));
+val _ = print ("OUTPUT"^" "^"\"");
+val ou = e (); 
+val _ = print_endl ("\"");
+val _ = print_endl "======";
+in
+ ou
+end;
+
+val _ = (
+  testfun (        "print (NatExpression_upp en1plus2)") 
+          (fn () => print (NatExpression_upp en1plus2) ) 
+);
+
+(*
+print (NatExpression_upp en1plus2);
 val _ = print_endl "======";
 val _ = print_endl " TEST ";
 val _ = print_endl "======";
@@ -232,6 +253,8 @@ val _ = print ("OUTPUT"^" "^"\"");
 val _ = print (NatExpression_upp en1plus2);
 val _ = print_endl ("\"");
 val _ = print_endl "======";
+*)
+
 (*
 About "type NatExpression = NatExpre Sion;"
 Note: (* quote marks use is enforced here for the readability *)
