@@ -125,32 +125,32 @@ and Expre_upp''(a_upp:'q -> string)(ah:'qExpre) : string = "Hstop";
 (*
 type 'Expre SionVariable = Variable;
 *)
-fun Sion_upp (*a_upp:'a -> string*) (aExpre_upp  :  'a_Expre -> string) (ae:'a_Expre Sion) : string =
+fun Sion_upp (*a_upp:'a -> string*) (a_Expre_upp  :  'a_Expre -> string) (ae:'a_Expre Sion) : string =
 (* print <...> not here! *)
   case (ae:'a_Expre Sion) of
     EVar    (v:Variable) => (Variable_upp v)(*^":(_)Sion"*)
-  | EInject (c:'a_Expre)  => (*"<"^*)(aExpre_upp c)(*^">"*)
+  | EInject (c:'a_Expre)  => (*"<"^*)(a_Expre_upp c)(*^">"*)
   | ELazy   (y:'a_Expre Sion Expre Sion) => ("[|"^(
-    (*Sion_upp aExpre_upp (Expre_upp aExpre_upp) y*)""
+    (*Sion_upp a_Expre_upp (Expre_upp a_Expre_upp) y*)""
   )^
-  (*Sion_upp' aExpre_upp (Expre_upp' ah_upp) y*)
+  (*Sion_upp' a_Expre_upp (Expre_upp' ah_upp) y*)
   ""^"|]")
-and ExpressionExpre_upp (*...*) (ae_upp:'a_Expression -> string) (aeh:'a_Expression Expre) : string =
+and Expression_Expre_upp (*...*) (ae_upp:'a_Expression -> string) (aeh:'a_Expression Expre) : string =
 ("<"^(
   case aeh of 
     HVar    (ev:Variable_Expression) => Variable_Expression_upp ev (*Sion_upp'' Variable_upp Variable_Expre_upp ev*)
   | HInject (ec:'a_Expression Expression) =>
       (
       let
-        (*fun q x = Sion_upp (ExpressionExpre_upp ae_upp) x*)
+        (*fun q x = Sion_upp (Expression_Expre_upp ae_upp) x*)
         fun f x = x
       in      
-        (Sion_upp'' ae_upp(*remove*) (ExpressionExpre_upp ae_upp) ec)   (*TODO*)
+        (Sion_upp'' ae_upp(*remove*) (Expression_Expre_upp ae_upp) ec)   (*TODO*)
       end
       )
   | HLazy   (ey:'a_Expression Expression Expression) => 
 let
-  fun ah_upp (ah:'a_Expression Expre) : string = ExpressionExpre_upp ae_upp aeh
+  fun ah_upp (ah:'a_Expression Expre) : string = Expression_Expre_upp ae_upp aeh
   (*
   fun ae_upp (ae:'a_Expre Sion) = (Sion_upp'' a_upp ah_upp) ae
   *)
@@ -167,21 +167,21 @@ end
 datatype Unit =
   Asterisk
 ;
-datatype UnitExpre = 
+datatype Unit_Expre = 
   HAsterisk
 ;
 (*
 reminder:
 type       'a Expression =       'a Expre Sion; 
 *)
-type UnitExpression                     = UnitExpre Sion;
-type UnitExpressionExpression           = UnitExpression Expression;
-type UnitExpressionExpressionExpression = UnitExpressionExpression Expression;
+type Unit_Expression                       = Unit_Expre Sion;
+type Unit_Expression_Expression            = Unit_Expression Expression;
+type Unit_Expression_Expression_Expression = Unit_Expression_Expression Expression;
 (*...*)
 (*
 Note: 
 The type 'Unit Expression' is not used and forbidden.
-Use only the type 'UnitExpression'.
+Use only the type 'Unit_Expression'.
 *)
 
 fun Unit_upp (u:Unit) : string =
@@ -189,21 +189,21 @@ fun Unit_upp (u:Unit) : string =
     Asterisk => "*" (* Alternatives are: either "*" or "()". *)
 ;
 
-fun UnitExpre_upp (uh:UnitExpre) : string =
+fun Unit_Expre_upp (uh:Unit_Expre) : string =
   case uh of
     HAsterisk => "Asterisk"
 ;
   
-fun  first_upp aExpre_upp ea = Sion_upp           aExpre_upp ea ;
-fun higher_upp            ex = Sion_upp (ExpressionExpre_upp ex);
+fun  first_upp a_Expre_upp ea = Sion_upp           a_Expre_upp ea ;
+fun higher_upp             ex = Sion_upp (Expression_Expre_upp ex);
 
-val UnitExpression_upp : UnitExpression -> string = first_upp UnitExpre_upp;
+val Unit_Expression_upp : Unit_Expression -> string = first_upp Unit_Expre_upp;
 
-val UnitExpressionExpression_upp : UnitExpressionExpression -> string =
-  higher_upp UnitExpression_upp;
+val Unit_Expression_Expression_upp : Unit_Expression_Expression -> string =
+  higher_upp Unit_Expression_upp;
 
-val UnitExpressionExpression_upp : UnitExpressionExpressionExpression -> string =
-  higher_upp UnitExpressionExpression_upp;
+val Unit_Expression_Expression_upp : Unit_Expression_Expression_Expression -> string =
+  higher_upp Unit_Expression_Expression_upp;
 
 (* etc... *)
 (*-----------------------------*)
@@ -212,14 +212,14 @@ val UnitExpressionExpression_upp : UnitExpressionExpressionExpression -> string 
 datatype Bool =
   False
 | True;
-datatype BoolExpre = 
+datatype Bool_Expre = 
   HFalse
 | HTrue
 ;
-(*type BoolExpr = (Bool, BoolExpre) Expr;*)
-type BoolExpression = BoolExpre Sion;
-type BoolExpressionExpression           = BoolExpression Expression;
-type BoolExpressionExpressionExpression = BoolExpressionExpression Expression;
+(*type BoolExpr = (Bool, Bool_Expre) Expr;*)
+type Bool_Expression                       = Bool_Expre Sion;
+type Bool_Expression_Expression            = Bool_Expression Expression;
+type Bool_Expression_Expression_Expression = Bool_Expression_Expression Expression;
 (*...*)
 
 (*-----------------------------*)
@@ -231,73 +231,86 @@ datatype Nat =
 | Succ  of Nat
 (*----*)
 (*
-| NatLazy of NatExpre (* not completely sure about it yet, but it looks good *)
+| NatLazy of Nat_Expre (* not completely sure about it yet, but it looks good *)
 *)
-and NatExpre = 
+and Nat_Expre = 
   (*Ze*) HZero 
-| (*Su*) HSucc of NatExpre Sion (*NatExpression'*) (*(Nat,NatExpre) Expr*)
+| (*Su*) HSucc of Nat_Expre Sion (*Nat_Expression'*) (*(Nat,Nat_Expre) Expr*)
 ;
-type NatExpression = NatExpre Sion;
-type NatExpressionExpression           = NatExpression Expression;
-type NatExpressionExpressionExpression = NatExpressionExpression Expression;
+type Nat_Expression                       = Nat_Expre Sion;
+type Nat_Expression_Expression            = Nat_Expression Expression;
+type Nat_Expression_Expression_Expression = Nat_Expression_Expression Expression;
 (*...*)
 
 
-val EZero : NatExpression = (EInject HZero);
-fun ESucc (en: NatExpression) : NatExpression = EInject (HSucc en);
+val EZero                      : Nat_Expression = EInject HZero;
+fun ESucc (en: Nat_Expression) : Nat_Expression = EInject (HSucc en);
+
 (*-----------------------------*)
+
 (* <tests> *)
-val en1 : NatExpression = (EVar (name "n_1"));
+val en1 : Nat_Expression = (EVar (name "n_1"));
 val en1plus2  = ESucc (ESucc en1);  (* "<SSn>" *)
 val en1plus2' = HSucc (EInject (HSucc (EVar (name "n_1")))); (* the same as en1plus2 *)
 (* </tests> *)
 
 (*
 (*NEW:*)
-and NatExpreNew = 
+and Nat_ExpreNew = 
   HZero 
-| HSucc of NatExpre Sion (*NatExpression'*) (*(Nat,NatExpre) Expr*)
+| HSucc of Nat_Expre Sion (*Nat_Expression'*) (*(Nat,Nat_Expre) Expr*)
 *)
 
 (*(REMOVE COMMENT)
 and
- NatExpression' =
-  NatExpression of NatExpre Sion  (*hack due to imposibility of simultaneous def
-  with "type NatExpr = (Nat, NatExpre) Expr" in SML. The only constructor of
+ Nat_Expression' =
+  Nat_Expression of Nat_Expre Sion  (*hack due to imposibility of simultaneous def
+  with "type NatExpr = (Nat, Nat_Expre) Expr" in SML. The only constructor of
    the sml type NatExpr, with the same name "NatExpr", is "transparent": 
   it is not a part of the theory, it is just a technical part of the implementation.*)
 *)
+
 (*-----------------------------*)
-fun Nat_toInt_hlp (acc:int) (n:Nat) : int = case n of Zero => acc | Succ n => Nat_toInt_hlp (acc+1:int) (n:Nat);
+fun Nat_toInt_hlp (acc:int) (n:Nat) : int =
+  case n of
+    Zero   => acc
+  | Succ n => Nat_toInt_hlp (acc+1:int) (n:Nat)
+;
+
 val Nat_toInt = Nat_toInt_hlp 0;
+
 fun Nat_upp (n:Nat) : string = Int.toString(Nat_toInt n);
+
 (*-----------------------------*)
+
 (* there are various ways to print terms
-fun NatExpre_upp_hlp (en:NatExpre) : string =
+fun Nat_Expre_upp_hlp (en:Nat_Expre) : string =
   case n of
     HZero   => Nat_upp Zero
-  | HSucc n => NatExpre_upp_hlp;
+  | HSucc n => Nat_Expre_upp_hlp;
 
-fun NatExpre_upp (en:NatExpre) : string =
+fun Nat_Expre_upp (en:Nat_Expre) : string =
   
-  NatExpre_upp_hlp en;
+  Nat_Expre_upp_hlp en;
 *)
+
 (*-----------------------------*)
-fun NatExpre_upp (*(pp:NatExpression -> string)*) (em:NatExpre) : string =
+
+fun Nat_Expre_upp (*(pp:Nat_Expression -> string)*) (em:Nat_Expre) : string =
   case em of
     HZero    => "Ze"
-  | HSucc en => "Su"^" "^(NatExpression_upp en)(*(Sion_upp NatExpres pp en)*)
+  | HSucc en => "Su"^" "^(Nat_Expression_upp en)(*(Sion_upp Nat_Expres pp en)*)
 and 
-  NatExpression_upp ek = Sion_upp NatExpre_upp ek
+  Nat_Expression_upp ek = Sion_upp Nat_Expre_upp ek
 ;
 (* good but a duplicate
-val NatExpression_upp : NatExpression -> string = first_upp NatExpre_upp;
+val Nat_Expression_upp : Nat_Expression -> string = first_upp Nat_Expre_upp;
 *)
-val NatExpressionExpression_upp : NatExpressionExpression -> string =
-  higher_upp NatExpression_upp;
+val Nat_Expression_Expression_upp : Nat_Expression_Expression -> string =
+  higher_upp Nat_Expression_upp;
 
-val NatExpressionExpression_upp : NatExpressionExpressionExpression -> string =
-  higher_upp NatExpressionExpression_upp;
+val Nat_Expression_Expression_upp : Nat_Expression_Expression_Expression -> string =
+  higher_upp Nat_Expression_Expression_upp;
 
 
 (*test*)
@@ -317,26 +330,26 @@ in
 end;
 
 val _ = (
-  testfun (        "print (NatExpression_upp en1plus2)") 
-          (fn () => print (NatExpression_upp en1plus2) ) 
+  testfun (        "print (Nat_Expression_upp en1plus2)") 
+          (fn () => print (Nat_Expression_upp en1plus2) ) 
 );
 
 
 (*
-About "type NatExpression = NatExpre Sion;"
+About "type Nat_Expression = Nat_Expre Sion;"
 Note: (* quote marks use is enforced here for the readability *)
-Use only the type named "NatExpression" for natural number expressionns.
+Use only the type named "Nat_Expression" for natural number expressionns.
 Do _not_ use the type named "Nat Expression" for that.
 The polytype Expression expects a parameter which is an expression. 
-For any type "'aExpr" the type "'aExpre  Expression".
+For any type "'aExpr" the type "'a_Expre  Expression".
 The polytype named "Expression" contains not all expressions:
 it contains only expressions of expressions.
 Moreover. Expr
 *)
 datatype Expressions = (* for demostration purposes *)
 (* first order expressions *)
-  BoolExpression of BoolExpression
-|  NatExpression of  NatExpression
+  Bool_Expression of Bool_Expression
+|  Nat_Expression of  Nat_Expression
 (*...*)
 (* higher order expressions *)
 | Expression of Expressions Expression
@@ -352,34 +365,34 @@ There are variables of type Nat, but they are not natural numbers themselves.
 %There are
 %For any type 
 **)
-val enZero : NatExpression = EInject HZero;
+val enZero : Nat_Expression = EInject HZero;
 (*
 Def.: enZero is "0" (or <0> in my notation), a term of natural numbers.
 Prop.: enZero is constant. (The word "constant" here is adjective)
 I.e. it's valuation under assignment doesn't depend on assignment of values to variables.
 It is so, because it has no variables.
 *)
-val enm : NatExpression = EVar (name "m");
+val enm : Nat_Expression = EVar (name "m");
 
 
 val _ = (
-  testfun (        "print (NatExpression_upp enZero)") 
-          (fn () => print (NatExpression_upp enZero) ) 
+  testfun (        "print (Nat_Expression_upp enZero)") 
+          (fn () => print (Nat_Expression_upp enZero) ) 
 );
 
 val _ = (
-  testfun (        "print (NatExpression_upp enm)") 
-          (fn () => print (NatExpression_upp enm) ) 
+  testfun (        "print (Nat_Expression_upp enm)") 
+          (fn () => print (Nat_Expression_upp enm) ) 
 );
 
 val _ = (
-  testfun (        "print (NatExpression_upp en1plus2)") 
-          (fn () => print (NatExpression_upp en1plus2) ) 
+  testfun (        "print (Nat_Expression_upp en1plus2)") 
+          (fn () => print (Nat_Expression_upp en1plus2) ) 
 );
 
 
 (*
-val _ = print_endl (NatExpression_upp enZero);
+val _ = print_endl (Nat_Expression_upp enZero);
 *)
 
 (*
@@ -405,14 +418,14 @@ datatype Alphabet =
 (*...*)
 | lZ
 ;
-datatype AlphabetExpre =
+datatype Alphabet_Expre =
   HlA
 | HlB
 | HlC
 (*...*)
 | HlZ
 ;
-type AlphabetExpression = AlphabetExpre Sion;
+type Alphabet_Expression = Alphabet_Expre Sion;
 
 
 fun Alphabet_upper_upp (letter:Alphabet) : string =
@@ -437,22 +450,22 @@ fun Alphabet_lower_upp (letter:Alphabet) : string =
 ;
 
 (* there are various ways to print terms
-fun NatExpre_upp_hlp (en:NatExpre) : string =
+fun Nat_Expre_upp_hlp (en:Nat_Expre) : string =
   case n of
     HZero   => Nat_upp Zero
-  | HSucc n => NatExpre_upp_hlp;
+  | HSucc n => Nat_Expre_upp_hlp;
 
-fun NatExpre_upp (en:NatExpre) : string =
+fun Nat_Expre_upp (en:Nat_Expre) : string =
   
-  NatExpre_upp_hlp en;
+  Nat_Expre_upp_hlp en;
 *)
 
-fun NatExpre_upp (*(pp:NatExpression -> string)*) (em:NatExpre) : string =
+fun Nat_Expre_upp (*(pp:Nat_Expression -> string)*) (em:Nat_Expre) : string =
   case em of
     HZero    => "Ze"
-  | HSucc en => "Su"^" "^(NatExpression_upp en)(*(Sion_upp NatExpres pp en)*)
+  | HSucc en => "Su"^" "^(Nat_Expression_upp en)(*(Sion_upp Nat_Expres pp en)*)
 and 
-    NatExpression_upp ek = Sion_upp NatExpre_upp ek
+    Nat_Expression_upp ek = Sion_upp Nat_Expre_upp ek
 ;
 
 (*
@@ -474,9 +487,9 @@ datatype Char =
 | number    of Nat
 ;
 datatype CharExpre =
-  Hlowercase of AlphabetExpression
-| Huppercase of AlphabetExpression
-| Hnumber    of NatExpression
+  Hlowercase of Alphabet_Expression
+| Huppercase of Alphabet_Expression
+| Hnumber    of Nat_Expression
 ;
 type CharExpression = CharExpre Sion;
 
