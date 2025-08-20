@@ -150,8 +150,10 @@ fun faux
 
 (*
 type 'Expre sionVariable = Variable;
+
+sion_upp_hlp Nat_Expression_Expression_upp_ref  Nat_Expre_upp
 *)
-fun sion_upp_hlp (*a_upp:'a -> string*) (* a_EE_up :'a_Expre sion Expre sion -> string *)
+fun sion_upp_hlp (*a_upp:'a -> string*) (a_EE_upp_ref : ('a_Expre sion Expre sion -> string) ref )
 (a_Expre_upp  :  'a_Expre -> string) (ae:'a_Expre sion) : string =
 (* print <...> not here! *)
   case (ae:'a_Expre sion) of
@@ -165,10 +167,10 @@ fun sion_upp_hlp (*a_upp:'a -> string*) (* a_EE_up :'a_Expre sion Expre sion -> 
 *)
     in  
     (*sion_upp a_Expre_upp (Expre_upp a_Expre_upp) y*)
-    "(not implemented)"
-    (*
-    a_EE_up y
-    *)
+    (*"(not implemented)"*)
+    (
+      !a_EE_upp_ref y
+    )
     end    
   )^
   (*sion_upp' a_Expre_upp (Expre_upp' ah_upp) y*)
@@ -200,7 +202,7 @@ in
   ""(*sion_upp'' ae_upp (Expre_upp'' aeh_upp)  ey*)
 end
 (* )^">") *)
-and sion_upp a b = ("<"^(sion_upp_hlp a b)^">")
+and sion_upp g a b = ("<"^(sion_upp_hlp g a b)^">")
 (*
 and (*?*)
   Expression_Expre_qupp a1 = (fn s => ("<"^(s)^">")) o (Expression_Expre_upp a1)
@@ -209,6 +211,14 @@ and (*?*)
 (* There is no need in the following?:
 fun Expression_Expression_upp ? ? ? = ... ;
 *)
+
+
+val blank : 'a -> string = (fn _ => "(not yet implemented)");
+
+(* (a_EE_upp_ref : ('a_Expre sion Expre sion -> string) ref ) *)
+fun  first_upp g a_Expre_upp ea = sion_upp_hlp g           a_Expre_upp ea ;
+fun higher_upp g             ex = sion_upp_hlp g (Expression_Expre_upp ex);
+
 
 (*-----------------------------*)
 (*-----------------------------*)
@@ -221,18 +231,47 @@ datatype Unit_Expre =
   HAsterisk
 ;
 (*
+type Unit_Expre = Unit;  
+*)
+
+(*
 reminder:
 type       'a Expression =       'a Expre sion; 
 *)
+
+
 type Unit_Expression                       = Unit_Expre sion                      ;
 type Unit_Expression_Expression            = Unit_Expression Expression           ;
 type Unit_Expression_Expression_Expression = Unit_Expression_Expression Expression;
+type Unit_Expression_Expression_Expression_Expression = Unit_Expression_Expression_Expression Expression;
 (*...*)
 (*
 Note: 
 The type 'Unit Expression' is not used and forbidden.
 Use only the type 'Unit_Expression'.
 *)
+
+
+(*
+no need?
+val Unit_Expression_upp_ref            :
+   (Unit_Expression            -> string           ) ref = ref blank;
+*)
+
+val Unit_Expression_Expression_upp_ref : 
+   (Unit_Expression_Expression -> string           ) ref = ref blank;
+
+val Unit_Expression_Expression_Expression_upp_ref :
+   (Unit_Expression_Expression_Expression -> string) ref = ref blank;
+
+val Unit_Expression_Expression_Expression_Expression_upp_ref :
+   (Unit_Expression_Expression_Expression_Expression -> string) ref = ref blank;
+
+val Unit_Expression_Expression_Expression_Expression_upp_ref :
+   (Unit_Expression_Expression_Expression_Expression -> string) ref = ref blank;
+
+(*...*)
+
 
 fun Unit_upp (u:Unit) : string =
   case u of
@@ -244,22 +283,33 @@ fun Unit_Expre_upp (uh:Unit_Expre) : string =
     HAsterisk => "Asterisk"
 ;
   
-fun  first_upp a_Expre_upp ea = sion_upp_hlp           a_Expre_upp ea ;
-fun higher_upp             ex = sion_upp_hlp (Expression_Expre_upp ex);
 
 (*  <tests> *)
-(first_upp : ('a -> string) -> 'a sion -> string);
-(higher_upp : ('aExpression -> string) -> 'aExpression Expre sion -> string);
+(* (a_EE_upp_ref : ('a_Expre sion Expre sion -> string) ref ) *)
+(first_upp : ('a_Expre sion Expre sion -> string) ref -> 
+('a_Expre -> string) -> 'a_Expre sion -> string
+);
+(higher_upp : ('a_Expression Expre sion Expre sion -> string) ref ->
+('a_Expression -> string) -> 'a_Expression Expre sion -> string);
 (* </tests> *)
 
-val Unit_Expression_upp : Unit_Expression -> string = first_upp Unit_Expre_upp;
+val Unit_Expression_upp : Unit_Expression -> string =
+first_upp Unit_Expression_Expression_upp_ref Unit_Expre_upp;
+
 
 val Unit_Expression_Expression_upp : Unit_Expression_Expression -> string =
-  higher_upp Unit_Expression_upp;
+  higher_upp Unit_Expression_Expression_Expression_upp_ref Unit_Expression_upp;
+
+val _ = Unit_Expression_Expression_upp_ref := Unit_Expression_Expression_upp;
 
 val Unit_Expression_Expression_Expression_upp : Unit_Expression_Expression_Expression -> string =
-  higher_upp Unit_Expression_Expression_upp;
+  higher_upp Unit_Expression_Expression_Expression_Expression_upp_ref Unit_Expression_Expression_upp;
 
+val _ = Unit_Expression_Expression_Expression_upp_ref := Unit_Expression_Expression_Expression_upp;
+
+(*
+val _ = Unit_Expression_Expression_Expression_Expression_upp_ref := Unit_Expression_Expression_Expression_Expression_upp;
+*)
 (* etc... *)
 (*-----------------------------*)
 (*-----------------------------*)
@@ -331,6 +381,7 @@ and Nat_Expre = (*transparent*)
 type Nat_Expression                       = Nat_Expre sion                      ;
 type Nat_Expression_Expression            = Nat_Expression Expression           ;
 type Nat_Expression_Expression_Expression = Nat_Expression_Expression Expression;
+type Nat_Expression_Expression_Expression_Expression = Nat_Expression_Expression_Expression Expression;
 (*...*)
 
 
@@ -381,16 +432,22 @@ fun Nat_Expre_upp (en:Nat_Expre) : string =
 *)
 
 (*-----------------------------*)
-val blank : 'a -> string = (fn _ => "(not yet implemented)");
+
 (*
 no need?
 val Nat_Expression_upp_ref            :
    (Nat_Expression            -> string           ) ref = ref blank;
 *)
+
 val Nat_Expression_Expression_upp_ref : 
    (Nat_Expression_Expression -> string           ) ref = ref blank;
+
 val Nat_Expression_Expression_Expression_upp_ref :
    (Nat_Expression_Expression_Expression -> string) ref = ref blank;
+
+val Nat_Expression_Expression_Expression_Expression_upp_ref :
+   (Nat_Expression_Expression_Expression_Expression -> string) ref = ref blank;
+
 (*...*)
 
 
@@ -399,9 +456,9 @@ fun Nat_Expre_upp (*(pp:Nat_Expression -> string)*) (em:Nat_Expre) : string =
     HZero    => (*"Ze"*)"0"
   | HSucc en => (*"Su"*)"S"^" "^(Nat_Expression_upp_hlp en)(*(sion_upp Nat_Expres pp en)*)
 and 
-  Nat_Expression_upp_hlp ek = sion_upp_hlp (*blank*) Nat_Expre_upp ek
+  Nat_Expression_upp_hlp ek = sion_upp_hlp Nat_Expression_Expression_upp_ref  Nat_Expre_upp ek
 and 
-  Nat_Expression_upp     ek = sion_upp     (*blank*) Nat_Expre_upp ek
+  Nat_Expression_upp     ek = sion_upp     Nat_Expression_Expression_upp_ref  Nat_Expre_upp ek
 ;
 (* good but a duplicate (see just above)
 val Nat_Expression_upp : Nat_Expression -> string =
@@ -409,12 +466,12 @@ val Nat_Expression_upp : Nat_Expression -> string =
 *)
 
 val Nat_Expression_Expression_upp : Nat_Expression_Expression -> string =
-  higher_upp Nat_Expression_upp;
+  higher_upp Nat_Expression_Expression_Expression_upp_ref Nat_Expression_upp;
   
 val _ = Nat_Expression_Expression_upp_ref := Nat_Expression_Expression_upp;
 
 val Nat_Expression_Expression_Expression_upp : Nat_Expression_Expression_Expression -> string =
-  higher_upp Nat_Expression_Expression_upp;
+  higher_upp Nat_Expression_Expression_Expression_Expression_upp_ref Nat_Expression_Expression_upp;
 
 val _ = Nat_Expression_Expression_Expression_upp_ref := Nat_Expression_Expression_Expression_upp;
 
