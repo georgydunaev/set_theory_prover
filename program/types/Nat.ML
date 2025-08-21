@@ -58,7 +58,7 @@ fun Nat_toInt_hlp (acc:int) (n:Nat) : int =
 
 val Nat_toInt = Nat_toInt_hlp 0;
 
-fun Nat_upp (n:Nat) : string = Int.toString(Nat_toInt n);
+fun Nat_upp (pp:pp_state) (n:Nat) : string = Int.toString (Nat_toInt n);
 
 (*-----------------------------*)
 
@@ -82,26 +82,26 @@ val Nat_Expression_upp_ref            :
 *)
 
 val                       Nat_Expression_Expression_upp_ref : 
-   (                      Nat_Expression_Expression -> string) ref = ref blank;
+   (                      (pp_state) -> Nat_Expression_Expression -> string) ref = ref blank;
 
 val            Nat_Expression_Expression_Expression_upp_ref :
-   (           Nat_Expression_Expression_Expression -> string) ref = ref blank;
+   (           (pp_state) -> Nat_Expression_Expression_Expression -> string) ref = ref blank;
 
 val Nat_Expression_Expression_Expression_Expression_upp_ref :
-   (Nat_Expression_Expression_Expression_Expression -> string) ref = ref blank;
+   ((pp_state) -> Nat_Expression_Expression_Expression_Expression -> string) ref = ref blank;
 
 (*...*)
 
 
   (*(sion_upp Nat_Expres pp en)*)
-fun Nat_Expre_upp  (em:Nat_Expre) : string =
+fun Nat_Expre_upp (pp:pp_state) (em:Nat_Expre) : string =
   case em of
     HZero    => (*"Ze"*)"0"
-  | HSucc en => (*"Su"*)"S"^" "^(Nat_Expression_upp_hlp en)
+  | HSucc en => (*"Su"*)"S"^" "^(Nat_Expression_upp_hlp (pp:pp_state) en)
 and 
-  Nat_Expression_upp_hlp ek = sion_upp_hlp Nat_Expression_Expression_upp_ref  Nat_Expre_upp ek
+  Nat_Expression_upp_hlp (pp:pp_state) ek = sion_upp_hlp Nat_Expression_Expression_upp_ref  Nat_Expre_upp (pp:pp_state) ek
 and 
-  Nat_Expression_upp     ek = sion_upp     Nat_Expression_Expression_upp_ref  Nat_Expre_upp ek
+  Nat_Expression_upp     (pp:pp_state) ek = sion_upp     Nat_Expression_Expression_upp_ref  Nat_Expre_upp (pp:pp_state) ek
 ;
 
 (* ToDo?
@@ -124,18 +124,20 @@ end
 fun Nat_Expression_upp (en : Nat_Expression) : string =  first_upp Nat_Expression_Expression_upp_ref Nat_Expre_upp en
 *)
 
-val Nat_Expression_Expression_upp : Nat_Expression_Expression -> string =
+val Nat_Expression_Expression_upp : (pp_state) -> Nat_Expression_Expression -> string =
   higher_upp Nat_Expression_Expression_Expression_upp_ref Nat_Expression_upp;  
 val _ = Nat_Expression_Expression_upp_ref := Nat_Expression_Expression_upp;
 
 
-val Nat_Expression_Expression_Expression_upp : Nat_Expression_Expression_Expression -> string =
+val Nat_Expression_Expression_Expression_upp : (pp_state) -> Nat_Expression_Expression_Expression -> string =
   higher_upp Nat_Expression_Expression_Expression_Expression_upp_ref Nat_Expression_Expression_upp;
 val _ = Nat_Expression_Expression_Expression_upp_ref := Nat_Expression_Expression_Expression_upp;
 
 (*...*)
-
-
+(*
+(pp_state) -> 
+(pp:pp_state)
+*)
 
 
 (* BAAAADD

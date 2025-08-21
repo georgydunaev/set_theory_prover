@@ -15,6 +15,25 @@ fun print_endl s = print (s^"\n");
 
 
 (*-----------------------------*)
+type pp_state = 
+{
+  field_already_quoted : bool
+(*
+  field_cur   : Nat.t,
+  field_bound : BOUND,
+  field_cnt   : int
+  field_Value_upp_st : (Value -> string) ref
+*)
+};
+
+val pp_init : pp_state =
+{
+  field_already_quoted = false
+};
+
+
+
+
 (*-----------------------------*)
 
 
@@ -50,22 +69,21 @@ datatype 'a_Expre sion = (** Type that adds variables and delayed computations. 
 | EInject of 'a_Expre (* It injects all constants of the type 'a_Expre. *) (*transparent*)
 (*Lazy and the rest*)
 | ELazy   of 'a_Expre sion Expre sion
-(* previous implementation*)
 and (** An auxillary subtype; the type of the primitive expressions of expressions: **)
   'a_Expression Expre = (* this polytype must be a transformation of Expr polytype *)
  (* Q: All of its arguments must be expressions? A: Yes. *)
  (* Q: Can it see EInject?                       A: Yes. *)
-  HVar    of                 Variable_Expre sion
-| HInject of            'a_Expression (*Expre sion*) (*transparent?*)
+  HVar    of  Variable_Expre sion
+| HInject of 'a_Expression (*Expre sion*) (*transparent?*)
 | HLazy   of 'a_Expression Expre sion Expre sion
-(*
+(* alternative implementation?
 and (** An auxillary subtype; the type of the primitive expressions of expressions: **)
-  'a_Expre sionExpre = (* this polytype must be a transformation of Expr polytype *)
+  'a_Expre sion_Expre = (* this polytype must be a transformation of Expr polytype *)
  (* Q: All of its arguments must be expressions? A: Yes. *)
  (* Q: Can it see EInject?                       A: Yes. *)
   HVar    of                 Variable_Expre sion
 | HInject of            'a_Expre sion (*Expre sion*) (*transparent?*)
-| HLazy   of 'a_Expression Expre sionExpre sion
+| HLazy   of 'a_Expression Expre sion_Expre sion
 ;
 *)
 ;
@@ -99,15 +117,15 @@ val _ =
 
 
 
-fun Variable_upp ((namelvl (v,_,_)):Variable) : string = v;
-fun Variable_Expre_upp (_:Variable Expre) : string = "todo later";
-fun Variable_Expression_upp (_:Variable_Expression) : string = "todo later";
+fun Variable_upp (pp:pp_state) ((namelvl (v,_,_)):Variable) : string = v;
+fun Variable_Expre_upp (pp:pp_state) (_:Variable Expre) : string = "todo later";
+fun Variable_Expression_upp (pp:pp_state) (_:Variable_Expression) : string = "todo later";
 (**
 When xxxExpre is defined manually, thenn xxxExpression must also be defined manually.
 **)
 
 val _ = print_endl ("----");
-val _ = print_endl (Variable_upp vx);
+val _ = print_endl (Variable_upp pp_init vx);
 val _ = print_endl ("----");
 (*
 type 'string_Expre LazyType = ('string_Expre, ('string_Expre Expre)) sion;
@@ -120,7 +138,7 @@ fun sion_upp'' (a_upp:'q -> string) (ah_upp:'qExpre -> string) (ae:('qExpre) sio
 and Expre_upp'' (a_upp:'q -> string) (ah:'qExpre) : string = "Hstop";
 
 *)
-
+(*****
 fun sion_upp_hlp'' (a_Expre_upp  :  'a_Expre -> string) (ae:'a_Expre sion):string="Estop"
 and Expression_Expre_upp''(ae_upp:'a_Expression -> string)(ah:'a_Expression Expre) : string = "Hstop";
 
@@ -136,10 +154,12 @@ fun faux
 (Expression_Expre_upp'' : ('a_Expression -> string)->('a_Expression Expre)-> string)
 *)
 (*args*)
-(a_Expre_upp  :  'a_Expre -> string) (ae:'a_Expre sion) = (
+(a_Expre_upp  : (pp_state) -> 'a_Expre -> string) (ae:'a_Expre sion) = (
     let
-      fun a_Expression_upp (**) b = sion_upp_hlp'' a_Expre_upp b
-      fun a_Expression_Expre_upp q = Expression_Expre_upp'' a_Expression_upp q
+      fun a_Expression_upp (**) b =
+        sion_upp_hlp'' (pp:pp_state)  a_Expre_upp b
+      fun a_Expression_Expre_upp q =
+        Expression_Expre_upp'' (pp:pp_state) a_Expression_upp q
     in  
     (*sion_upp a_Expre_upp (Expre_upp a_Expre_upp) y*)
     ""
@@ -147,38 +167,42 @@ fun faux
 )
 ;
 
-
+****)
 (*
 type 'Expre sionVariable = Variable;
 
 sion_upp_hlp Nat_Expression_Expression_upp_ref  Nat_Expre_upp
 *)
-fun sion_upp_hlp (*a_upp:'a -> string*) (a_EE_upp_ref : ('a_Expre sion Expre sion -> string) ref )
-(a_Expre_upp  :  'a_Expre -> string) (ae:'a_Expre sion) : string =
+fun sion_upp_hlp (*a_upp:'a -> string*)
+(a_EE_upp_ref : ((pp_state) -> ('a_Expre sion Expre sion) -> string) ref )
+(a_Expre_upp  :  (pp_state) -> 'a_Expre -> string)
+(pp:pp_state) (ae:'a_Expre sion) : string =
 (* print <...> not here! *)
   case (ae:'a_Expre sion) of
-    EVar    (v:Variable) => (Variable_upp v)(*^":(_)sion"*)
-  | EInject (c:'a_Expre) => (a_Expre_upp c)(* print <...> not here! *)
+    EVar    (v:Variable) => (Variable_upp (pp:pp_state) v)(*^":(_)sion"*)
+  | EInject (c:'a_Expre) => (a_Expre_upp (pp:pp_state) c)(* print <...> not here! *)
   | ELazy   (y:'a_Expre sion Expre sion) => ("[|"^(
     let
 (*
-      fun a_Expression_upp (**) b = sion_upp_hlp a_Expre_upp b;
-      fun a_Expression_Expre_upp q = Expression_Expre_upp a_Expression_upp q;
+      fun a_Expression_upp (**) b = sion_upp_hlp (pp:pp_state) a_Expre_upp b;
+      fun a_Expression_Expre_upp (pp:pp_state) q = Expression_Expre_upp a_Expression_upp (pp:pp_state) q;
 *)
     in  
     (*sion_upp a_Expre_upp (Expre_upp a_Expre_upp) y*)
     (*"(not implemented)"*)
     (
-      !a_EE_upp_ref y
+      !a_EE_upp_ref (pp:pp_state) y
     )
     end    
   )^
   (*sion_upp' a_Expre_upp (Expre_upp' ah_upp) y*)
   ""^"|]")
-and Expression_Expre_upp (*...*) (ae_upp:'a_Expression -> string) (aeh:'a_Expression Expre) : string = (*transparent*)
+and Expression_Expre_upp (*...*) 
+(ae_upp:(pp_state) -> 'a_Expression -> string)
+(pp:pp_state) (aeh:'a_Expression Expre) : string = (*transparent*)
 (* ("<"^( *)
   case aeh of 
-    HVar    (ev:Variable_Expression) => Variable_Expression_upp ev (*sion_upp'' Variable_upp Variable_Expre_upp ev*)
+    HVar    (ev:Variable_Expression) => Variable_Expression_upp (pp:pp_state) ev (*sion_upp'' Variable_upp Variable_Expre_upp ev*)
   | HInject (ec:'a_Expression (*Expression*)) =>
       (
       let
@@ -186,7 +210,7 @@ and Expression_Expre_upp (*...*) (ae_upp:'a_Expression -> string) (aeh:'a_Expres
         fun f x = x
       in  
         (*""*)
-        ae_upp ec
+        ae_upp (pp:pp_state) ec
       (*  
         (sion_upp'' ae_upp(*remove*) (Expression_Expre_upp ae_upp) ec)   (*TODO*)
       *)
@@ -194,7 +218,7 @@ and Expression_Expre_upp (*...*) (ae_upp:'a_Expression -> string) (aeh:'a_Expres
       )
   | HLazy   (ey:'a_Expression Expression Expression) => 
 let
-  fun ah_upp (ah:'a_Expression Expre) : string = Expression_Expre_upp ae_upp aeh
+  fun ah_upp (pp:pp_state) (ah:'a_Expression Expre) : string = Expression_Expre_upp ae_upp (pp:pp_state) aeh
   (*
   fun ae_upp (ae:'a_Expre sion) = (sion_upp'' a_upp ah_upp) ae
   *)
@@ -202,10 +226,10 @@ in
   ""(*sion_upp'' ae_upp (Expre_upp'' aeh_upp)  ey*)
 end
 (* )^">") *)
-and sion_upp g a b = ("<"^(sion_upp_hlp g a b)^">")
+and sion_upp gr f (pp:pp_state) w = ("<"^(sion_upp_hlp gr f (pp:pp_state) w)^">")
 (*
 and (*?*)
-  Expression_Expre_qupp a1 = (fn s => ("<"^(s)^">")) o (Expression_Expre_upp a1)
+  Expression_Expre_qupp a1 = (fn s => ("<"^(s)^">")) o (Expression_Expre_upp a1 (pp:pp_state))
 *)
 ;
 (* There is no need in the following?:
@@ -213,11 +237,11 @@ fun Expression_Expression_upp ? ? ? = ... ;
 *)
 
 
-val blank : 'a -> string = (fn _ => "(not yet implemented)");
+val blank : pp_state -> 'a -> string = (fn _ => (fn _ => "(not yet implemented)"));
 
 (* (a_EE_upp_ref : ('a_Expre sion Expre sion -> string) ref ) *)
-fun  first_upp g a_Expre_upp ea = sion_upp_hlp g           a_Expre_upp ea ;
-fun higher_upp g             ex = sion_upp_hlp g (Expression_Expre_upp ex);
+fun  first_upp g a_Expre_upp (pp:pp_state) ea = sion_upp g           a_Expre_upp (pp:pp_state) ea;
+fun higher_upp XEER  XE = sion_upp XEER (Expression_Expre_upp XE);
 
 
 (*-----------------------------*)
@@ -227,6 +251,7 @@ PolyML.use "types/Bool.ML";
 PolyML.use "types/Nat.ML";
 PolyML.use "types/Char.ML";
 PolyML.use "types/String.ML";
+
 (*-----------------------------*)
 
 (*  <tests> *)
@@ -234,9 +259,9 @@ PolyML.use "types/String.ML";
 
 val       EEZero = EQuote       EZero;
 
-val _ = meta_test "print (Nat_Expression_upp en1plus2)";
-val _ = meta_test "print (Nat_Expression_upp EZero)";
-val _ = meta_test "print (Nat_Expression_Expression_upp EEZero)";
+val _ = meta_test "print (Nat_Expression_upp pp_init en1plus2)";
+val _ = meta_test "print (Nat_Expression_upp pp_init EZero)";
+val _ = meta_test "print (Nat_Expression_Expression_upp pp_init EEZero)";
 
 
 val      REEZero = ELazy       EEZero;
@@ -255,13 +280,13 @@ val  EREEAsterisk = EQuote  REEAsterisk;
 val REREEAsterisk = ELazy  EREEAsterisk;
 
 
-val _ = meta_test "print (Nat_Expression_upp REEZero)";
-val _ = meta_test "print (Nat_Expression_upp REREREEZero)";
-val _ = meta_test "print (Nat_Expression_Expression_upp EREREREEZero)";
+val _ = meta_test "print (Nat_Expression_upp pp_init REEZero)";
+val _ = meta_test "print (Nat_Expression_upp pp_init REREREEZero)";
+val _ = meta_test "print (Nat_Expression_Expression_upp pp_init EREREREEZero)";
 
-val _ = meta_test "print (Unit_Expression_upp EAsterisk)";
-val _ = meta_test "print (Unit_Expression_Expression_upp EEAsterisk)";
-val _ = meta_test "print (Unit_Expression_upp REREEAsterisk)";
+val _ = meta_test "print (Unit_Expression_upp pp_init EAsterisk)";
+val _ = meta_test "print (Unit_Expression_Expression_upp pp_init EEAsterisk)";
+val _ = meta_test "print (Unit_Expression_upp pp_init REREEAsterisk)";
 (* </tests> *)
 
 (*
@@ -305,9 +330,9 @@ It is so, because it has no variables.
 val enm : Nat_Expression = EVar (name "m");
 
 
-val _ = meta_test "print (Nat_Expression_upp enZero)";
-val _ = meta_test "print (Nat_Expression_upp enm)";
-val _ = meta_test "print (Nat_Expression_upp en1plus2)";
+val _ = meta_test "print (Nat_Expression_upp pp_init enZero)";
+val _ = meta_test "print (Nat_Expression_upp pp_init enm)";
+val _ = meta_test "print (Nat_Expression_upp pp_init en1plus2)";
 
 
 (*
