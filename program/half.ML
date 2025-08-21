@@ -1,5 +1,5 @@
-(** rlwrap poly --use newchecker.ML **)
-PolyML.use "libs.ML";
+(** rlwrap poly --use half.ML **)
+PolyML.use "libs/000_use_all_libs.ML";
 
 PolyML.Compiler.reportUnreferencedIds := true;
 PolyML.Compiler.reportDiscardFunction := true;
@@ -13,18 +13,18 @@ val show_tests  = false;
 PolyML.print_depth 1000;
 fun print_endl s = print (s^"\n");
 
-type nat = Nat.t;
 
 (*-----------------------------*)
-PolyML.use "types/Void.ML";
 (*-----------------------------*)
 
 
 datatype Variable =
   namelvl     of string * nat * (nat option) (* actual variable *)
 ;
-
 type Variable_Expre = unit; (* todo later *)
+
+fun name s = namelvl (s,Nat.zero,NONE); 
+val vx = name "x";
 
 (*
 
@@ -75,8 +75,7 @@ val _ =
     ()
   end;
 
-fun name s = namelvl (s,Nat.zero,NONE); 
-val vx = name "x";
+
 
 
 fun Variable_upp ((namelvl (v,_,_)):Variable) : string = v;
@@ -201,6 +200,7 @@ fun higher_upp g             ex = sion_upp_hlp g (Expression_Expre_upp ex);
 
 
 (*-----------------------------*)
+PolyML.use "types/Void.ML";
 PolyML.use "types/Unit.ML";
 PolyML.use "types/Bool.ML";
 PolyML.use "types/Nat.ML";
@@ -210,13 +210,25 @@ PolyML.use "types/String.ML";
 
 (*  <tests> *)
 
-val REEZero = ELazy EEZero;
+
 
 
 val _ = meta_test "print (Nat_Expression_upp en1plus2)";
 val _ = meta_test "print (Nat_Expression_upp EZero)";
 val _ = meta_test "print (Nat_Expression_Expression_upp EEZero)";
+
+fun EQuote x = EInject (HInject x);
+
+val      REEZero = ELazy       EEZero;
+val     EREEZero = EQuote     REEZero;
+val    REREEZero = ELazy     EREEZero;
+val   EREREEZero = EQuote   REREEZero;
+val  REREREEZero = ELazy   EREREEZero;
+val EREREREEZero = EQuote REREREEZero;
+
 val _ = meta_test "print (Nat_Expression_upp REEZero)";
+val _ = meta_test "print (Nat_Expression_upp REREREEZero)";
+val _ = meta_test "print (Nat_Expression_Expression_upp EREREREEZero)";
 
 (* </tests> *)
 

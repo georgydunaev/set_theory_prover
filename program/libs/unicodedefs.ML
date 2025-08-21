@@ -1,5 +1,3 @@
-
-
 fun paren s = "("^s^")";
 
 (** unicode pretty printer (UTF-8) **)

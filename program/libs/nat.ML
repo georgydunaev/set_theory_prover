@@ -26,3 +26,5 @@ datatype nat =
   fun toString q = Int.toString (toInt q)
 
 end;
+
+type nat = Nat.t;

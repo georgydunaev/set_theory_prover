@@ -1,6 +1,6 @@
 (** rlwrap poly --use newchecker.ML **)
 
-PolyML.use "libs.ML";
+PolyML.use "libs/000_use_all_libs.ML";
 
 (* Experimental section *)
 (*
