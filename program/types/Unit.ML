@@ -7,6 +7,8 @@ datatype Unit =
 datatype Unit_Expre = 
   HAsterisk
 ;
+val EAsterisk = EInject HAsterisk;
+
 (*
 type Unit_Expre = Unit;  
 *)
@@ -71,7 +73,7 @@ fun Unit_Expre_upp (uh:Unit_Expre) : string =
 (* </tests> *)
 
 val Unit_Expression_upp : Unit_Expression -> string =
-first_upp Unit_Expression_Expression_upp_ref Unit_Expre_upp;
+  first_upp Unit_Expression_Expression_upp_ref Unit_Expre_upp;
 
 
 val Unit_Expression_Expression_upp : Unit_Expression_Expression -> string =

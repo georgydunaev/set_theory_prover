@@ -62,6 +62,16 @@ and (** An auxillary subtype; the type of the primitive expressions of expressio
 type       'a Expression =       'a Expre sion; (* two steps to make a type of expressions *)
 type Variable_Expression = Variable_Expre sion; (* special case (repeat for every basic type)*)
 
+
+(*
+TODO: 
+WHAT: forbid the use of function HInject and type Expre.
+ HOW: via Opaque signature
+ WHY: the type 'a_Expression must be an expression for real.
+*)
+fun EQuote (x:'a_Expre sion) : 'a_Expre sion Expression = EInject (HInject x); (*suspicious! -_-*)
+
+
 (* Tests: synonyms of types' names *)
 val _ =
   let
@@ -211,13 +221,12 @@ PolyML.use "types/String.ML";
 (*  <tests> *)
 
 
-
+val       EEZero = EQuote       EZero;
 
 val _ = meta_test "print (Nat_Expression_upp en1plus2)";
 val _ = meta_test "print (Nat_Expression_upp EZero)";
 val _ = meta_test "print (Nat_Expression_Expression_upp EEZero)";
 
-fun EQuote x = EInject (HInject x);
 
 val      REEZero = ELazy       EEZero;
 val     EREEZero = EQuote     REEZero;
@@ -226,10 +235,22 @@ val   EREREEZero = EQuote   REREEZero;
 val  REREREEZero = ELazy   EREREEZero;
 val EREREREEZero = EQuote REREREEZero;
 
+
+
+
+val    EEAsterisk = EQuote    EAsterisk;
+val   REEAsterisk = ELazy    EEAsterisk;
+val  EREEAsterisk = EQuote  REEAsterisk;
+val REREEAsterisk = ELazy  EREEAsterisk;
+
+
 val _ = meta_test "print (Nat_Expression_upp REEZero)";
 val _ = meta_test "print (Nat_Expression_upp REREREEZero)";
 val _ = meta_test "print (Nat_Expression_Expression_upp EREREREEZero)";
 
+val _ = meta_test "print (Unit_Expression_upp EAsterisk)";
+val _ = meta_test "print (Unit_Expression_Expression_upp EEAsterisk)";
+val _ = meta_test "print (Unit_Expression_upp REREEAsterisk)";
 (* </tests> *)
 
 (*

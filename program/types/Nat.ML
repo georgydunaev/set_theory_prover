@@ -25,8 +25,13 @@ type Nat_Expression_Expression_Expression_Expression = Nat_Expression_Expression
 val EZero                      : Nat_Expression = EInject (HZero   );
 fun ESucc (en: Nat_Expression) : Nat_Expression = EInject (HSucc en);
 
+(* Avoid this:
+"
 val HEZero : Nat_Expression Expre      = HInject  EZero; (*transparent*)
 val EEZero : Nat_Expression_Expression = EInject HEZero;
+"
+Use "EQuote" instead.
+*)
 
 (*
 val EEZero                      : Nat_Expression_Expression = EInject (HEZero   );
