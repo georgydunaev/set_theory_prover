@@ -70,6 +70,9 @@ val sRAntiquote = "\226\159\167";  (*https://symbl.cc/en/27E6/  *) (* ⟧ *)
 val sLQuote = "\226\128\185"; (*https://symbl.cc/en/2039/*) (*‹*)
 val sRQuote = "\226\128\186"; (*https://symbl.cc/en/203A/*) (*›*)
 
+fun String_Quote     (s:string) : string =     sLQuote ^ s ^ sRQuote    ;
+fun String_Antiquote (s:string) : string = sLAntiquote ^ s ^ sRAntiquote;
+
 val sLSquiggle = "\226\135\156"; (*https://symbl.cc/en/21DC/*) (*⇜*)
 val sRSquiggle = "\226\135\157"; (*https://symbl.cc/en/21DD/*) (*⇝*)
 

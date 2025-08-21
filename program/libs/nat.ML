@@ -1,10 +1,10 @@
-signature NAT =
+signature NatSig =
 sig
   eqtype t
   (*...*)
 end
 
-structure Nat =
+structure Nat (*: NatSig*) =
 struct
 
 datatype nat =
@@ -18,10 +18,11 @@ datatype nat =
 *)
   fun toInt_acc (acc:int) (n : nat) : int =
   case n of
-    zero => acc
+    zero   => acc
   | succ x => toInt_acc (acc+1) x;
 
   val toInt = toInt_acc 0;
 
   fun toString q = Int.toString (toInt q)
+
 end;
