@@ -1,0 +1,54 @@
+(*
+TODO
+1) SIMPLIFY
+2) ADD metaprogramming.
+
+STAGES OF ABSTRACTION:
+
+Zero: 
+
+string
+
+First:
+
+datatype stringTerm =
+  StringVar       of Variable
+| StringQuote     of string
+| StringAntiquote of stringTermTerm
+
+Second:
+
+datatype stringTermTerm =
+  StringTermVar       of VariableTerm
+| StringTermQuote     of stringTerm
+| StringTermAntiquote of stringTermTermTerm
+
+Third:
+
+datatype stringTermTermTerm =
+  StringTermTermVar       of VariableTermTerm
+| StringTermTermQuote     of stringTermTerm
+| StringTermTermAntiquote of stringTermTermTermTerm
+
+and so on..
+
+IDEA: It stabilises!
+
+So it is enough to define Term and TermTerm?
+
+
+datatype 'string Term =
+  StringVar       of Variable
+| StringQuote     of 'string   (*Const*)
+| StringAntiquote of 'string TermTerm (*LazyComputation*)
+(*
+| StringApp of ('string 'aBound)*('a)
+| ... 
+*)
+datatype string TermTerm =
+  StringVar       of Variable Term
+| StringQuote     of (string Term)
+| StringAntiquote of (string Term) TermTerm
+
+*)
+
