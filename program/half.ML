@@ -50,6 +50,7 @@ datatype 'a_Expre sion = (** Type that adds variables and delayed computations. 
 | EInject of 'a_Expre (* It injects all constants of the type 'a_Expre. *) (*transparent*)
 (*Lazy and the rest*)
 | ELazy   of 'a_Expre sion Expre sion
+(* previous implementation*)
 and (** An auxillary subtype; the type of the primitive expressions of expressions: **)
   'a_Expression Expre = (* this polytype must be a transformation of Expr polytype *)
  (* Q: All of its arguments must be expressions? A: Yes. *)
@@ -57,6 +58,16 @@ and (** An auxillary subtype; the type of the primitive expressions of expressio
   HVar    of                 Variable_Expre sion
 | HInject of            'a_Expression (*Expre sion*) (*transparent?*)
 | HLazy   of 'a_Expression Expre sion Expre sion
+(*
+and (** An auxillary subtype; the type of the primitive expressions of expressions: **)
+  'a_Expre sionExpre = (* this polytype must be a transformation of Expr polytype *)
+ (* Q: All of its arguments must be expressions? A: Yes. *)
+ (* Q: Can it see EInject?                       A: Yes. *)
+  HVar    of                 Variable_Expre sion
+| HInject of            'a_Expre sion (*Expre sion*) (*transparent?*)
+| HLazy   of 'a_Expression Expre sionExpre sion
+;
+*)
 ;
 
 type       'a Expression =       'a Expre sion; (* two steps to make a type of expressions *)
