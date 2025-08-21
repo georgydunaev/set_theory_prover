@@ -1,6 +1,6 @@
-PolyML.use "colors";
 
-fun paren s = "("^s^")"
+
+fun paren s = "("^s^")";
 
 (** unicode pretty printer (UTF-8) **)
 (* https://unicode-table.com/en/2200/ *)
@@ -9,14 +9,14 @@ fun paren s = "("^s^")"
 (*Whitespace:*)
 
 (*https://symbl.cc/en/2004/*)
-val sEm = "\226\128\131" (*1*)
-val sEn = "\226\128\130" (*1/2*)
-val sEmQuad = "\226\128\129" (*1/4*)
-val sEnQuad = "\226\128\128" (*1/8*)
+val sEm = "\226\128\131"; (*1*)
+val sEn = "\226\128\130"; (*1/2*)
+val sEmQuad = "\226\128\129"; (*1/4*)
+val sEnQuad = "\226\128\128"; (*1/8*)
 
 (* Avoid, because can be confused with a single quote. *)
-val sLQuote' = "\194\171" (*https://symbl.cc/en/00AB/*) (* « *)
-val sRQuote' = "\194\187" (*https://symbl.cc/en/00BB/*) (* » *)
+val sLQuote' = "\194\171"; (*https://symbl.cc/en/00AB/*) (* « *)
+val sRQuote' = "\194\187"; (*https://symbl.cc/en/00BB/*) (* » *)
 
 (* Originally: "Use the double brackets for quoting instead."
    NOW: THESE BRACKETS ARE FOR TERM EQUIVALENCE CLASSES, 
@@ -55,8 +55,8 @@ val sRQuote' = "\194\187" (*https://symbl.cc/en/00BB/*) (* » *)
    
    
 *)
-val sLAntiquote = "\226\159\166"  (*https://symbl.cc/en/27E6/  *) (* ⟦ *)
-val sRAntiquote = "\226\159\167"  (*https://symbl.cc/en/27E6/  *) (* ⟧ *)
+val sLAntiquote = "\226\159\166";  (*https://symbl.cc/en/27E6/  *) (* ⟦ *)
+val sRAntiquote = "\226\159\167";  (*https://symbl.cc/en/27E6/  *) (* ⟧ *)
 
 (* Originally: Single quote for meta, antiquoting, just like tags in HTML.
    NOW THE OPPOSITE: THE QUOTE SYMBOL IS FOR QUOTING
@@ -67,35 +67,35 @@ val sRAntiquote = "\226\159\167"  (*https://symbl.cc/en/27E6/  *) (* ⟧ *)
    Better the opposite:
 
 *)
-val sLQuote = "\226\128\185" (*https://symbl.cc/en/2039/*) (*‹*)
-val sRQuote = "\226\128\186" (*https://symbl.cc/en/203A/*) (*›*)
+val sLQuote = "\226\128\185"; (*https://symbl.cc/en/2039/*) (*‹*)
+val sRQuote = "\226\128\186"; (*https://symbl.cc/en/203A/*) (*›*)
 
-val sLSquiggle = "\226\135\156" (*https://symbl.cc/en/21DC/*) (*⇜*)
-val sRSquiggle = "\226\135\157" (*https://symbl.cc/en/21DD/*) (*⇝*)
+val sLSquiggle = "\226\135\156"; (*https://symbl.cc/en/21DC/*) (*⇜*)
+val sRSquiggle = "\226\135\157"; (*https://symbl.cc/en/21DD/*) (*⇝*)
 
-val sCode ="\225\182\156\225\181\146\225\181\136\225\181\137"
+val sCode ="\225\182\156\225\181\146\225\181\136\225\181\137";
 
 (*the space bars below are intentional*)
-val sIn = "\226\136\136 "
-val sBot = "\226\138\165 "
-val sTop = "\226\138\164 "
-val sNeg = "\194\172"
-val sFora = "\226\136\128"(*^sEnQuad*)
-val sExis = "\226\136\131"(*^sEnQuad*)
-val sImpl = "\226\134\146 " (*→*)
-val sIff = "\226\159\183  " (*⟷*)
-val sAnd = " \226\136\167 "
-val sOr = "\226\136\168 "
-val sSub1 = "\226\130\129"
-val sDefEqv = "\226\137\161 "
-val sDefEq = "\226\137\148 "
-val sEmptySet = "\226\136\133"
-val sDerives = "\226\138\162 "
-val sPi = "\226\136\143" (*∏*)
-val sMaps = "\226\134\166 " (*↦*)
+val sIn = "\226\136\136 ";
+val sBot = "\226\138\165 ";
+val sTop = "\226\138\164 ";
+val sNeg = "\194\172";
+val sFora = "\226\136\128";(*^sEnQuad*)
+val sExis = "\226\136\131";(*^sEnQuad*)
+val sImpl = "\226\134\146 "; (*→*)
+val sIff = "\226\159\183  "; (*⟷*)
+val sAnd = " \226\136\167 ";
+val sOr = "\226\136\168 ";
+val sSub1 = "\226\130\129";
+val sDefEqv = "\226\137\161 ";
+val sDefEq = "\226\137\148 ";
+val sEmptySet = "\226\136\133";
+val sDerives = "\226\138\162 ";
+val sPi = "\226\136\143"; (*∏*)
+val sMaps = "\226\134\166 "; (*↦*)
 
-val sEps = "\201\155" (*small epsilon: https://symbl.cc/en/025B/ *)
-val sSub = "\226\138\134 "
+val sEps = "\201\155"; (*small epsilon: https://symbl.cc/en/025B/ *)
+val sSub = "\226\138\134 ";
 val sPow="\240\157\146\171 "; (*https://symbl.cc/en/1D4AB/*)
 
 val sPhi = "\240\157\155\151";(*todo*)
@@ -112,13 +112,13 @@ val spsi = "\240\157\156\147";(*https://symbl.cc/en/1D713/*)
 val schi = "\240\157\156\146";(*https://symbl.cc/en/1D712/*)
 *)
 
-val soe = "\195\182" (*ö*)
+val soe = "\195\182"; (*ö*)
 
-val sGoedel = "G"^soe^"del"
-val sLoeb = "L"^soe^"b"
+val sGoedel = "G"^soe^"del";
+val sLoeb = "L"^soe^"b";
 (*
-val sTau = "\240\157\155\181"
-val sFau = "\240\157\155\181"
+val sTau = "\240\157\155\181";
+val sFau = "\240\157\155\181";
 *)
 
 
@@ -129,14 +129,14 @@ val sQau = TheoryColor^"\240\157\152\152"^Color_Off;
 val sTau = TheoryColor^"\240\157\152\155"^Color_Off;
 
 (*fun parenf s flag = if flag then paren s else s*)
-val sImpl = "\226\134\146 " (*→*)
-val sDerives = "\226\138\162 "
-val sPi = "\226\136\143" (*∏*)
-val sCoPi = "\226\136\144" (*the symbol ∐ has non-standard view, and it is drawn poorly in terminal *)
-val sSi = "\226\136\145" (*∑*)
+val sImpl = "\226\134\146 "; (*→*)
+val sDerives = "\226\138\162 ";
+val sPi = "\226\136\143"; (*∏*)
+val sCoPi = "\226\136\144"; (*the symbol ∐ has non-standard view, and it is drawn poorly in terminal *)
+val sSi = "\226\136\145"; (*∑*)
 val sSigma = sSi;
-val sMaps = "\226\134\166 " (*↦*)
-val sLam = "\206\187" (*λ*)
+val sMaps = "\226\134\166 "; (*↦*)
+val sLam = "\206\187"; (*λ*)
 
 
 (*226 136 144*)
@@ -184,6 +184,7 @@ val subs = [sSub0, sSub1, sSub2, sSub3, sSub4, sSub5, sSub6, sSub7, sSub8, sSub9
 val q = substituteDigits subs 1209;
 
 val _ = (print_endl q);
+
 **) 
 
 

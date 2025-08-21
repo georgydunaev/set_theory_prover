@@ -1,12 +1,5 @@
 (** rlwrap poly --use newchecker.ML **)
-PolyML.use "fun";
-PolyML.use "errorhandling";
-PolyML.use "unicodedefs";
-PolyML.use "nat";
-PolyML.use "main";
-PolyML.use "devhelpers";
-
-
+PolyML.use "libs.ML";
 
 PolyML.Compiler.reportUnreferencedIds := true;
 PolyML.Compiler.reportDiscardFunction := true;
@@ -16,7 +9,7 @@ val eClassSubst  = "Variables in the class are bounded by a quantifier.";
 val ePropTermNotFound  = "Formula not found in ctx.";
 val eBadSimSubst = "Bad simultaneous substitution.";
 
-val show_tests = false;
+val show_tests  = false;
 PolyML.print_depth 1000;
 fun print_endl s = print (s^"\n");
 
@@ -277,9 +270,6 @@ val _ = meta_test "print (Nat_Expression_upp en1plus2)";
 Def.: enm is "m", also a term of natural numbers.
 Prop.: enm is variable. (The word "variable" here is adjective.)
 *)
-  
-
-
 
 (*
  Zero is a number

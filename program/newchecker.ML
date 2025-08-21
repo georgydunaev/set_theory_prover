@@ -1,11 +1,6 @@
 (** rlwrap poly --use newchecker.ML **)
-PolyML.use "fun";
-PolyML.use "errorhandling";
-PolyML.use "unicodedefs";
-PolyML.use "nat";
-PolyML.use "main";
-PolyML.use "devhelpers";
 
+PolyML.use "libs.ML"
 
 signature VOID =
 sig
