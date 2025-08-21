@@ -97,10 +97,12 @@ val Nat_Expression_Expression_Expression_Expression_upp_ref :
 fun Nat_Expre_upp (pp:pp_state) (em:Nat_Expre) : string =
   case em of
     HZero    => (*"Ze"*)"0"
-  | HSucc en => (*"Su"*)"S"^" "^(Nat_Expression_upp_hlp (pp:pp_state) en)
+  | HSucc en => (*"Su"*)"S"^" "^(Nat_Expression_upp(*_hlp*) (alqu pp:pp_state) en)
 and 
+(*
   Nat_Expression_upp_hlp (pp:pp_state) ek = sion_upp_hlp Nat_Expression_Expression_upp_ref  Nat_Expre_upp (pp:pp_state) ek
-and 
+and
+*)
   Nat_Expression_upp     (pp:pp_state) ek = sion_upp     Nat_Expression_Expression_upp_ref  Nat_Expre_upp (pp:pp_state) ek
 ;
 

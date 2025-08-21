@@ -12,6 +12,8 @@ val sEn = "\226\128\130"; (*1/2*)
 val sEmQuad = "\226\128\129"; (*1/4*)
 val sEnQuad = "\226\128\128"; (*1/8*)
 
+val sStar = "\226\152\133 "; (*★, https://symbl.cc/en/collections/star-symbols/ , https://symbl.cc/en/2605/*)
+
 (* Avoid, because can be confused with a single quote. *)
 val sLQuote' = "\194\171"; (*https://symbl.cc/en/00AB/*) (* « *)
 val sRQuote' = "\194\187"; (*https://symbl.cc/en/00BB/*) (* » *)

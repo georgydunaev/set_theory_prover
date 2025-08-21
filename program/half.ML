@@ -15,6 +15,12 @@ fun print_endl s = print (s^"\n");
 
 
 (*-----------------------------*)
+type ('s, 'a) lens = {
+  field_get : 's -> 'a,
+  field_set : 'a -> 's -> 's
+}
+
+
 type pp_state = 
 {
   field_already_quoted : bool
@@ -31,6 +37,21 @@ val pp_init : pp_state =
   field_already_quoted = false
 };
 
+
+val aqLens : (pp_state, bool) lens = {
+  field_get = fn p => #field_already_quoted p,
+  field_set = fn new_already_quoted => fn p => {
+    (*
+    field_cur   = #field_cur   p,
+    field_bound = #field_bound p,
+    field_cnt   = new_cnt
+    *)
+    field_already_quoted = new_already_quoted
+  }
+}
+
+fun alqu    st = (#field_set aqLens) (true) st;
+fun aqreset st = (#field_set aqLens) (false) st;
 
 
 
@@ -168,19 +189,28 @@ fun faux
 ;
 
 ****)
+fun condquote (pp:pp_state) (between:string) : string = (
+let
+  val alreadyq : bool = (#field_already_quoted pp)
+(*  val between = (sion_upp_hlp gr f (alqu pp:pp_state) w) *)
+in
+  if alreadyq then between else ("<"^between^">")
+end
+);
+
 (*
 type 'Expre sionVariable = Variable;
 
 sion_upp_hlp Nat_Expression_Expression_upp_ref  Nat_Expre_upp
 *)
-fun sion_upp_hlp (*a_upp:'a -> string*)
+fun sion_upp(*_hlp*) (*a_upp:'a -> string*)
 (a_EE_upp_ref : ((pp_state) -> ('a_Expre sion Expre sion) -> string) ref )
 (a_Expre_upp  :  (pp_state) -> 'a_Expre -> string)
 (pp:pp_state) (ae:'a_Expre sion) : string =
 (* print <...> not here! *)
   case (ae:'a_Expre sion) of
-    EVar    (v:Variable) => (Variable_upp (pp:pp_state) v)(*^":(_)sion"*)
-  | EInject (c:'a_Expre) => (a_Expre_upp (pp:pp_state) c)(* print <...> not here! *)
+    EVar    (v:Variable) => (Variable_upp (aqreset pp:pp_state) v)(*^":(_)sion"*)
+  | EInject (c:'a_Expre) => condquote (pp:pp_state) (a_Expre_upp ((*alqu*)(*aqreset*) pp:pp_state) c)(* print <...> not here! *)
   | ELazy   (y:'a_Expre sion Expre sion) => ("[|"^(
     let
 (*
@@ -191,7 +221,7 @@ fun sion_upp_hlp (*a_upp:'a -> string*)
     (*sion_upp a_Expre_upp (Expre_upp a_Expre_upp) y*)
     (*"(not implemented)"*)
     (
-      !a_EE_upp_ref (pp:pp_state) y
+      !a_EE_upp_ref (aqreset pp:pp_state) y
     )
     end    
   )^
@@ -202,7 +232,7 @@ and Expression_Expre_upp (*...*)
 (pp:pp_state) (aeh:'a_Expression Expre) : string = (*transparent*)
 (* ("<"^( *)
   case aeh of 
-    HVar    (ev:Variable_Expression) => Variable_Expression_upp (pp:pp_state) ev (*sion_upp'' Variable_upp Variable_Expre_upp ev*)
+    HVar    (ev:Variable_Expression) => Variable_Expression_upp (aqreset pp:pp_state) ev (*sion_upp'' Variable_upp Variable_Expre_upp ev*)
   | HInject (ec:'a_Expression (*Expression*)) =>
       (
       let
@@ -210,7 +240,7 @@ and Expression_Expre_upp (*...*)
         fun f x = x
       in  
         (*""*)
-        ae_upp (pp:pp_state) ec
+        ae_upp ((*aqreset*)(*alqu*) pp:pp_state) ec
       (*  
         (sion_upp'' ae_upp(*remove*) (Expression_Expre_upp ae_upp) ec)   (*TODO*)
       *)
@@ -218,7 +248,7 @@ and Expression_Expre_upp (*...*)
       )
   | HLazy   (ey:'a_Expression Expression Expression) => 
 let
-  fun ah_upp (pp:pp_state) (ah:'a_Expression Expre) : string = Expression_Expre_upp ae_upp (pp:pp_state) aeh
+  fun ah_upp (pp:pp_state) (ah:'a_Expression Expre) : string = Expression_Expre_upp ae_upp (aqreset pp:pp_state) aeh
   (*
   fun ae_upp (ae:'a_Expre sion) = (sion_upp'' a_upp ah_upp) ae
   *)
@@ -226,7 +256,16 @@ in
   ""(*sion_upp'' ae_upp (Expre_upp'' aeh_upp)  ey*)
 end
 (* )^">") *)
-and sion_upp gr f (pp:pp_state) w = ("<"^(sion_upp_hlp gr f (pp:pp_state) w)^">")
+(*
+and sion_upp gr f (pp:pp_state) w =
+let
+  val alreadyq : bool = (#field_already_quoted pp)
+  val between = (sion_upp_hlp gr f (alqu pp:pp_state) w)
+in
+  if alreadyq then between else ("<"^between^">")
+end
+*)
+
 (*
 and (*?*)
   Expression_Expre_qupp a1 = (fn s => ("<"^(s)^">")) o (Expression_Expre_upp a1 (pp:pp_state))
@@ -298,17 +337,26 @@ The polytype Expression expects a parameter which is an expression.
 For any type "'aExpr" the type "'a_Expre  Expression".
 The polytype named "Expression" contains not all expressions:
 it contains only expressions of expressions.
-Moreover. Expr
+Moreover, Expr
 *)
 
-datatype Expressions = (* for demostration purposes *)
-(* first order expressions *)
-  Bool_Expression of Bool_Expression
-|  Nat_Expression of  Nat_Expression
+datatype Type =
+  Void
+| Unit
+| Bool
+| Nat
 (*...*)
-(* higher order expressions *)
-| Expression of Expressions Expression
+| Expression of Type
 ;
+
+datatype Value =
+   Unit_Expression of Unit_Expression   
+|  Bool_Expression of Bool_Expression
+|   Nat_Expression of  Nat_Expression
+(*...*)
+;
+
+ 
  
 (* Examples: *)
 val nZero : Nat = Zero;

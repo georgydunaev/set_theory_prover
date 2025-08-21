@@ -6,17 +6,28 @@ fun ERROR s = (raise (excErr s));
 (*-----------------------------*)
 (*-----------------------------*)
 
+
+val test_number : int ref = ref 0;  
+fun inc_ret () : int = (
+let
+  val n = (!test_number + 1)
+in 
+  test_number := n;
+  n
+end
+);
+
 fun testfun (s:string) (e:unit->'a) : 'a = 
 let
-val _ = print_endl "======";
-val _ = print_endl " TEST ";
-val _ = print_endl "======";
+val _ = print_endl  "=========";
+val _ = print_endl (" TEST #"^(Int.toString (inc_ret ())));
+val _ = print_endl  "=========";
 val _ = print " INPUT"
 val _ = print_endl ((*"'"^*)" "^"\""^s^"\""^" "(*^"'"*));
 val _ = print ("OUTPUT"^" "^"\"");
 val ou = e (); 
 val _ = print_endl ("\"");
-val _ = print_endl "======";
+val _ = print_endl "=========";
 in
  ou
 end;

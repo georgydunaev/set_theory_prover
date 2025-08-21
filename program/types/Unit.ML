@@ -50,7 +50,7 @@ val Unit_Expression_Expression_Expression_Expression_upp_ref :
    (pp_state -> Unit_Expression_Expression_Expression_Expression -> string) ref = ref blank;
 
 (*...*)
-
+(* Asterisk = <*> *)
 
 fun Unit_upp (pp:pp_state) (u:Unit) : string =
   case u of
@@ -59,7 +59,7 @@ fun Unit_upp (pp:pp_state) (u:Unit) : string =
 
 fun Unit_Expre_upp (pp:pp_state) (uh:Unit_Expre) : string =
   case uh of
-    HAsterisk => "Asterisk"
+    HAsterisk => sStar (*"Asterisk"*)
 ;
   
 (***
