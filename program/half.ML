@@ -194,7 +194,7 @@ let
   val alreadyq : bool = (#field_already_quoted pp)
 (*  val between = (sion_upp_hlp gr f (alqu pp:pp_state) w) *)
 in
-  if alreadyq then between else ("<"^between^">")
+  if alreadyq then between else (String_Quote between)(*("<"^between^">")*)
 end
 );
 
@@ -211,7 +211,7 @@ fun sion_upp(*_hlp*) (*a_upp:'a -> string*)
   case (ae:'a_Expre sion) of
     EVar    (v:Variable) => (Variable_upp (aqreset pp:pp_state) v)(*^":(_)sion"*)
   | EInject (c:'a_Expre) => condquote (pp:pp_state) (a_Expre_upp ((*alqu*)(*aqreset*) pp:pp_state) c)(* print <...> not here! *)
-  | ELazy   (y:'a_Expre sion Expre sion) => ("[|"^(
+  | ELazy   (y:'a_Expre sion Expre sion) => (String_Antiquote (*"[|"^*)(
     let
 (*
       fun a_Expression_upp (**) b = sion_upp_hlp (pp:pp_state) a_Expre_upp b;
@@ -226,7 +226,7 @@ fun sion_upp(*_hlp*) (*a_upp:'a -> string*)
     end    
   )^
   (*sion_upp' a_Expre_upp (Expre_upp' ah_upp) y*)
-  ""^"|]")
+  ""(*^"|]"*))
 and Expression_Expre_upp (*...*) 
 (ae_upp:(pp_state) -> 'a_Expression -> string)
 (pp:pp_state) (aeh:'a_Expression Expre) : string = (*transparent*)

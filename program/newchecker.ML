@@ -2150,6 +2150,8 @@ fun CongType_color_boundvar (ty:CongType) =
   | _               => BOUND_OBJ_VAR_COLOR (*TODO CHANGE COLOR*)
 ;
 
+(*-----------------------------*)
+
 type ('s, 'a) lens = {
   field_get : 's -> 'a,
   field_set : 'a -> 's -> 's
@@ -2162,10 +2164,6 @@ type pp_state =
   field_cnt   : int
 (*  field_Value_upp_st : (Value -> string) ref*)
 };
-
-val Value_upp_ref : (pp_state -> Value -> string) ref =
-  ref (fn _ => (fn _ => "(Value_upp is not yet declared)"))
-;
 
 val pp_init : pp_state =
 {
@@ -2191,12 +2189,17 @@ val boundLens : (pp_state, BOUND) lens = {
     field_cnt   = #field_cnt p}
 }
 
-
 fun cntinc st = (#field_set cntLens) ((#field_cnt st)+1) st;
 fun cntdec st = (#field_set cntLens) ((#field_cnt st)-1) st;
 
 
 fun addbind ar(*(v,ty)*) st = (#field_set boundLens) ((ar::(#field_bound st))) st;
+
+(*-----------------------------*)
+
+val Value_upp_ref : (pp_state -> Value -> string) ref =
+  ref (fn _ => (fn _ => "(Value_upp is not yet declared)"))
+;
 
 
 val CongType_upp_ref  = 
