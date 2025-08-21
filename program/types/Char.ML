@@ -1,0 +1,152 @@
+(*-----------------------------*)
+datatype Alphabet =
+  lA
+| lB
+| lC
+(*...*)
+| lZ
+;
+(* It seems like there no need in 
+"
+datatype Alphabet_Expre = (*transparent*)
+  HlA
+| HlB
+| HlC
+(*...*)
+| HlZ
+;
+"
+or
+"
+datatype Alphabet_Expre =
+  AB_H  of Alphabet
+;
+"
+and
+"type Alphabet_Expression = Alphabet_Expre sion;"
+
+(because it would be too detailed)
+Expressions start with Char.
+*)
+
+fun Alphabet_upper_upp (letter:Alphabet) : string =
+(
+  case letter of
+  lA => "A"
+| lB => "B"
+| lC => "C"
+(*...*)
+| lZ => "Z"
+)
+;
+fun Alphabet_lower_upp (letter:Alphabet) : string =
+(
+  case letter of
+  lA => "a"
+| lB => "b"
+| lC => "c"
+(*...*)
+| lZ => "z"
+)
+;
+
+(* there are various ways to print terms
+fun Nat_Expre_upp_hlp (en:Nat_Expre) : string =
+  case n of
+    HZero   => Nat_upp Zero
+  | HSucc n => Nat_Expre_upp_hlp;
+
+fun Nat_Expre_upp (en:Nat_Expre) : string =
+  
+  Nat_Expre_upp_hlp en;
+*)
+
+
+(* DEL
+fun Nat_Expre_upp (*(pp:Nat_Expression -> string)*) (em:Nat_Expre) : string =
+  case em of
+    HZero    => "Ze"
+  | HSucc en => "Su"^" "^(Nat_Expression_upp en)(*(sion_upp Nat_Expres pp en)*)
+and 
+    Nat_Expression_upp ek = sion_upp Nat_Expre_upp ek
+;
+*)
+
+(*
+xxx_upp just converts content to a fancy string, while
+xxx_qupp also putrs inside appropriately chosen delimiters:
+" " for strings,
+' ' for chars,
+< > for terms,
+[| |] for antiquotations,
+etc
+*)
+
+(*-----------------------------*)
+(*-----------------------------*)
+
+datatype Digit            =  D0 |  D1 |  D2 |  D3 |  D4 |  D5 |  D6 |  D7 |  D8 |  D9;
+
+fun Digit_upp d = 
+  case d of
+    D0 => "0"
+  | D1 => "1"
+  | D2 => "2"
+  | D3 => "3"
+  | D4 => "4"
+  | D5 => "5"
+  | D6 => "6"
+  | D7 => "7"
+  | D8 => "8"
+  | D9 => "9"
+;
+
+(*
+Too detailed:
+
+datatype Digit_Expre      = HD0 | HD1 | HD2 | HD3 | HD4 | HD5 | HD6 | HD7 | HD8 | HD9;
+
+or
+
+datatype Digit_Expre =
+  Digit_H  of Digit
+;
+
+type     Digit_Expression = Digit_Expre sion;
+*)
+
+(*-----------------------------*)
+(*-----------------------------*)
+
+datatype Char =
+  Lower     of Alphabet
+| Upper     of Alphabet
+| Digit     of Digit
+(*
+| SpecSymb  of SpecialSymbol 
+*)
+;
+
+fun Char_upp c = 
+  case c of
+    Lower  (a:Alphabet) => Alphabet_lower_upp a
+  | Upper  (a:Alphabet) => Alphabet_upper_upp a
+  | Digit  (d:Digit   ) =>          Digit_upp d
+;
+(*
+Too detailed:
+datatype Char_Expre = (*transparent*)
+  HLower     of Alphabet_Expression
+| HUpper     of Alphabet_Expression
+| HDigit     of    Digit_Expression
+;
+*)
+
+type Char_Expre = Char;
+fun Char_Expre_upp c = Char_upp c;
+
+
+type Char_Expression = Char_Expre sion;
+
+(*-----------------------------*)
+

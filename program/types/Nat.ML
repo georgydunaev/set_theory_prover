@@ -1,0 +1,152 @@
+(* Nat *)
+
+datatype Nat =
+  Zero
+| Succ  of Nat
+(*----*)
+(*
+| NatLazy of Nat_Expre (* it may be ok, but better not *)
+*)
+and Nat_Expre = (*transparent*)
+  (*Ze*) HZero
+| (*Su*) HSucc of Nat_Expre sion
+(*
+   "< S < S <0> > >" is printed as <S S 0> (or even  <2> ) due to transparency.
+   "< S < S  n  > >" is printed as <S S n> (or even <n+2>) due to transparency.
+ *)
+;
+type Nat_Expression                       = Nat_Expre sion                      ;
+type Nat_Expression_Expression            = Nat_Expression Expression           ;
+type Nat_Expression_Expression_Expression = Nat_Expression_Expression Expression;
+type Nat_Expression_Expression_Expression_Expression = Nat_Expression_Expression_Expression Expression;
+(*...*)
+
+
+val EZero                      : Nat_Expression = EInject (HZero   );
+fun ESucc (en: Nat_Expression) : Nat_Expression = EInject (HSucc en);
+
+val HEZero : Nat_Expression Expre      = HInject  EZero; (*transparent*)
+val EEZero : Nat_Expression_Expression = EInject HEZero;
+
+(*
+val EEZero                      : Nat_Expression_Expression = EInject (HEZero   );
+*)
+
+(*-----------------------------*)
+
+(* <tests> *)
+
+val en1       : Nat_Expression = EVar (name "n_1");
+
+(* en1plus2' is the same as en1plus2 : *)
+val en1plus2  : Nat_Expression = ESucc (ESucc en1);  (* "<S S n_1>" *)
+val en1plus2' : Nat_Expression = EInject (HSucc (EInject (HSucc (EVar (name "n_1")))));
+
+(* </tests> *)
+
+(*-----------------------------*)
+fun Nat_toInt_hlp (acc:int) (n:Nat) : int =
+  case n of
+    Zero   => acc
+  | Succ n => Nat_toInt_hlp (acc+1:int) (n:Nat)
+;
+
+val Nat_toInt = Nat_toInt_hlp 0;
+
+fun Nat_upp (n:Nat) : string = Int.toString(Nat_toInt n);
+
+(*-----------------------------*)
+
+(* there are various ways to print terms
+fun Nat_Expre_upp_hlp (en:Nat_Expre) : string =
+  case n of
+    HZero   => Nat_upp Zero
+  | HSucc n => Nat_Expre_upp_hlp;
+
+fun Nat_Expre_upp (en:Nat_Expre) : string =
+  
+  Nat_Expre_upp_hlp en;
+*)
+
+(*-----------------------------*)
+
+(*
+no need?
+val Nat_Expression_upp_ref            :
+   (Nat_Expression            -> string           ) ref = ref blank;
+*)
+
+val Nat_Expression_Expression_upp_ref : 
+   (Nat_Expression_Expression -> string           ) ref = ref blank;
+
+val Nat_Expression_Expression_Expression_upp_ref :
+   (Nat_Expression_Expression_Expression -> string) ref = ref blank;
+
+val Nat_Expression_Expression_Expression_Expression_upp_ref :
+   (Nat_Expression_Expression_Expression_Expression -> string) ref = ref blank;
+
+(*...*)
+
+
+fun Nat_Expre_upp (*(pp:Nat_Expression -> string)*) (em:Nat_Expre) : string =
+  case em of
+    HZero    => (*"Ze"*)"0"
+  | HSucc en => (*"Su"*)"S"^" "^(Nat_Expression_upp_hlp en)(*(sion_upp Nat_Expres pp en)*)
+and 
+  Nat_Expression_upp_hlp ek = sion_upp_hlp Nat_Expression_Expression_upp_ref  Nat_Expre_upp ek
+and 
+  Nat_Expression_upp     ek = sion_upp     Nat_Expression_Expression_upp_ref  Nat_Expre_upp ek
+;
+(* good but a duplicate (see just above)
+val Nat_Expression_upp : Nat_Expression -> string =
+  first_upp Nat_Expre_upp;
+*)
+
+val Nat_Expression_Expression_upp : Nat_Expression_Expression -> string =
+  higher_upp Nat_Expression_Expression_Expression_upp_ref Nat_Expression_upp;
+  
+val _ = Nat_Expression_Expression_upp_ref := Nat_Expression_Expression_upp;
+
+val Nat_Expression_Expression_Expression_upp : Nat_Expression_Expression_Expression -> string =
+  higher_upp Nat_Expression_Expression_Expression_Expression_upp_ref Nat_Expression_Expression_upp;
+
+val _ = Nat_Expression_Expression_Expression_upp_ref := Nat_Expression_Expression_Expression_upp;
+
+(*...*)
+
+
+
+
+(* BAAAADD
+datatype 'a functorNat =
+  fZero
+| fSucc  of 'a functorNat
+| INJ of 'a
+;
+
+datatype fixpointNat =
+  q of fixpointNat functorNat 
+;
+
+val fZero':fixpointNat = q (fZero      );
+val fOne  :fixpointNat = q (fSucc (INJ fZero));
+val fTwo  :fixpointNat = q (fSucc (INJ fOne ));
+
+qqqq;
+*)
+(*
+
+datatype 'a functorNat =
+  fZero
+| fSucc  of ('a functorNat) sion
+;
+
+
+ BAD
+ *)
+
+
+
+
+
+
