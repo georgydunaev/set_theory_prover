@@ -150,3 +150,65 @@ type Char_Expression = Char_Expre sion;
 
 (*-----------------------------*)
 
+(*
+datatype 'a List =
+  INil
+| ICons of Char * 'a List
+*)
+val i1 = [] : 'a list;
+val i2 = (::) : 'a * 'a list -> 'a list;
+
+(*
+the following is too deep: (and may not be possible)
+
+datatype Char_list_Expre =
+  SNil
+| SCons of Char_Expression * Char_Expre sion list_Expre sion
+;
+
+Simplified:(not yet)
+
+datatype Char_list_Expre =
+  SNil
+| SCons of Char_Expression * Char_Expre sion list_Expre sion
+;
+
+*)
+(* GOOD!
+datatype 'Char list_Expre =
+  SNil
+| SCons of ('Char_Expre sion) * ('Char_Expre sion) list_Expre sion
+;
+*)
+(*
+datatype 'Char list_Expre =
+  SNil
+| SCons of ('Char_Expre sion) * (('Char_Expre sion) list_Expre sion)
+;
+*)
+
+
+
+datatype 'Char_Expre erpxE_list_Expre =
+  SNil
+| SCons of ('Char_Expre sion) * ((('Char_Expre sion) Expre) erpxE_list_Expre sion)
+;
+
+(*
+datatype 'a listExpre =
+  HNil
+| HCons of CharExpression * 'a listExpre sion
+;
+*)
+
+
+qqq
+;
+
+
+
+
+
+
+
+

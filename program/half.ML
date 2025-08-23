@@ -56,7 +56,11 @@ fun aqreset st = (#field_set aqLens) (false) st;
 
 
 (*-----------------------------*)
-
+(*
+Expre |-> T
+sion |-> rm
+Expression |-> T_rm
+*)
 
 datatype Variable =
   namelvl     of string * nat * (nat option) (* actual variable *)
@@ -81,6 +85,12 @@ There is no type xxxExpre in the theory of the proof assistant, it exists only i
 Such invisible types and functions are called "transparent".
 There are only simulated types in the theory: xxxExpression, xxxExpressionExpression, ... .
 
+*)
+(*
+Есть у типа A какие-то конструкторы.
+Консттрукторы типа A_Expre -- такие же, только принимают на вход экспрешены.
+Осталось к ним только добавить переменные и антиквотации. Для этого есть политип sion.
+Канструкторы типа
 *)
 
 datatype 'a_Expre sion = (** Type that adds variables and delayed computations. **)
@@ -138,9 +148,9 @@ val _ =
 
 
 
-fun Variable_upp (pp:pp_state) ((namelvl (v,_,_)):Variable) : string = v;
-fun Variable_Expre_upp (pp:pp_state) (_:Variable Expre) : string = "todo later";
-fun Variable_Expression_upp (pp:pp_state) (_:Variable_Expression) : string = "todo later";
+fun Variable_upp            (pp:pp_state) ((namelvl (v,_,_)):Variable) : string = v;
+fun Variable_Expre_upp      (pp:pp_state) (_:Variable Expre          ) : string = "todo later";
+fun Variable_Expression_upp (pp:pp_state) (_:Variable_Expression     ) : string = "todo later";
 (**
 When xxxExpre is defined manually, thenn xxxExpression must also be defined manually.
 **)
@@ -284,14 +294,54 @@ fun higher_upp XEER  XE = sion_upp XEER (Expression_Expre_upp XE);
 
 
 (*-----------------------------*)
+PolyML.use "types/Char.ML";
+(*PolyML.use "types/List.ML";*)
+
 PolyML.use "types/Void.ML";
 PolyML.use "types/Unit.ML";
 PolyML.use "types/Bool.ML";
 PolyML.use "types/Nat.ML";
-PolyML.use "types/Char.ML";
+
 PolyML.use "types/String.ML";
 
+
 (*-----------------------------*)
+
+datatype Type =
+  Void
+| Unit
+| Bool
+| Nat
+(*...*)
+| Expression of Type
+;
+
+datatype Value =
+   Unit_Expression of Unit_Expression   
+|  Bool_Expression of Bool_Expression
+|   Nat_Expression of  Nat_Expression
+(*...*)
+; 
+ 
+(* Examples: *)
+val nZero : Nat = Zero;
+(*
+Def.: nZero is zero, a natural number. *)
+(**
+A variable is not a number.
+There are variables of type Nat, but they are not natural numbers themselves.
+%There are
+%For any type 
+**)
+val enZero : Nat_Expression = EInject HZero;
+(*
+Def.: enZero is "0" (or <0> in my notation), a term of natural numbers.
+Prop.: enZero is constant. (The word "constant" here is adjective)
+I.e. it's valuation under assignment doesn't depend on assignment of values to variables.
+It is so, because it has no variables.
+*)
+val enm : Nat_Expression = EVar (name "m");
+
 
 (*  <tests> *)
 
@@ -340,42 +390,7 @@ it contains only expressions of expressions.
 Moreover, Expr
 *)
 
-datatype Type =
-  Void
-| Unit
-| Bool
-| Nat
-(*...*)
-| Expression of Type
-;
 
-datatype Value =
-   Unit_Expression of Unit_Expression   
-|  Bool_Expression of Bool_Expression
-|   Nat_Expression of  Nat_Expression
-(*...*)
-;
-
- 
- 
-(* Examples: *)
-val nZero : Nat = Zero;
-(*
-Def.: nZero is zero, a natural number. *)
-(**
-A variable is not a number.
-There are variables of type Nat, but they are not natural numbers themselves.
-%There are
-%For any type 
-**)
-val enZero : Nat_Expression = EInject HZero;
-(*
-Def.: enZero is "0" (or <0> in my notation), a term of natural numbers.
-Prop.: enZero is constant. (The word "constant" here is adjective)
-I.e. it's valuation under assignment doesn't depend on assignment of values to variables.
-It is so, because it has no variables.
-*)
-val enm : Nat_Expression = EVar (name "m");
 
 
 val _ = meta_test "print (Nat_Expression_upp pp_init enZero)";
