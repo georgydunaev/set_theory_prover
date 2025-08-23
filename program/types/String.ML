@@ -1,6 +1,6 @@
 (*-----------------------------*)
 
-datatype String = 
+datatype String =
   Empty
 | PushBack of String * Char
 ;

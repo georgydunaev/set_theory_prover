@@ -1,4 +1,7 @@
 (*-----------------------------*)
+(* KEEP IT PRIMITIVE ! *)
+
+
 datatype Alphabet =
   lA
 | lB
@@ -196,6 +199,8 @@ datatype 'Char_Expre erpxE_list_Expre =
 ;
 **)
 
+(********* SUPER, MOVING IT TO HALF.ML
+
 datatype 'Char_Expre erpxE_list_Expre =
   HNil
 | HCons of ('Char_Expre sion) * ('Char_Expre erpxE_list_Expre sion)
@@ -213,6 +218,7 @@ datatype 'a listExpre =
 ;
 *)
 
+***********)
 
 
 

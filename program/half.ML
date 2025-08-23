@@ -53,7 +53,30 @@ val aqLens : (pp_state, bool) lens = {
 fun alqu    st = (#field_set aqLens) (true) st;
 fun aqreset st = (#field_set aqLens) (false) st;
 
+(*-----------------------------*)
+(* Loading alphabet: *)
+PolyML.use "types/PreChar.ML";
 
+
+(* Preparation for defining lists: *)
+datatype ('Char_Expre___sion, 'Char_Expre___erpxE_list_Expre___sion)
+  Pre_erpxE_list_Expre =
+  HNil
+| HCons of ('Char_Expre___sion) * ('Char_Expre___erpxE_list_Expre___sion)
+;
+
+(*** Intended type: it is defined later. ***)
+(**
+datatype 'Char_Expre erpxE_list_Expre =
+  HNil
+| HCons of ('Char_Expre sion) * ('Char_Expre erpxE_list_Expre sion)
+;
+
+type 'Char_Expre erpxE_list_Expre =
+  ('Char_Expre sion, 'Char_Expre___erpxE_list_Expre___sion) Pre_erpxE_list_Expre
+;
+
+**)
 
 (*-----------------------------*)
 (*
@@ -65,6 +88,8 @@ Expression |-> T_rm
 datatype Variable =
   namelvl     of string * nat * (nat option) (* actual variable *)
 ;
+
+
 type Variable_Expre = unit; (* todo later *)
 
 fun name s = namelvl (s,Nat.zero,NONE); 
@@ -91,6 +116,17 @@ There are only simulated types in the theory: xxxExpression, xxxExpressionExpres
 Консттрукторы типа A_Expre -- такие же, только принимают на вход экспрешены.
 Осталось к ним только добавить переменные и антиквотации. Для этого есть политип sion.
 Канструкторы типа
+*)
+
+(*
+====
+type 'Char_Expre erpxE_list_Expre =
+  ('Char_Expre sion, 'Char_Expre erpxE_list_Expre sion) Pre_erpxE_list_Expre
+
+type String   = Char_Expre erpxE_list_Expre;
+
+type Variable = String Expression;
+====
 *)
 
 datatype 'a_Expre sion = (** Type that adds variables and delayed computations. **)
@@ -294,7 +330,7 @@ fun higher_upp XEER  XE = sion_upp XEER (Expression_Expre_upp XE);
 
 
 (*-----------------------------*)
-PolyML.use "types/Char.ML";
+(*PolyML.use "types/Char.ML";*)
 (*PolyML.use "types/List.ML";*)
 
 PolyML.use "types/Void.ML";
