@@ -58,6 +58,7 @@ fun aqreset st = (#field_set aqLens) (false) st;
 PolyML.use "types/PreChar.ML";
 
 
+
 (* Preparation for defining lists: *)
 datatype ('Char_Expre___sion, 'Char_Expre___erpxE_list_Expre___sion)
   Pre_erpxE_list_Expre =
@@ -85,7 +86,7 @@ Expre |-> T
 sion |-> rm
 Expression |-> T_rm
 *)
-
+(***** OUTDATED
 datatype Variable =
   namelvl     of string * nat * (nat option) (* actual variable *)
 ;
@@ -95,7 +96,7 @@ type Variable_Expre = unit; (* todo later *)
 
 fun name s = namelvl (s,Nat.zero,NONE); 
 val vx = name "x";
-
+*****)
 (*
 
 This definition is different from others in the following sense:
@@ -143,16 +144,22 @@ String Expre sion =
 (*
 ====
 *)
+(*
 
-datatype 'Char_Expre erpxE_list_Expre =
+'Char list_Expre  === 'Char_Expre erpxE_list_Expre
+
+*)
+datatype 'Char_Expre erpxE_list_Expre = (*transparent*)
   HNil
 | HCons of ('Char_Expre sion) * ('Char_Expre erpxE_list_Expre sion)
 and
-  String  = 
+  String_Expre  = (*transparent*)
   stri of Char_Expre erpxE_list_Expre sion (*transparent*)
 and
-  Variable =
-  vari of String Expre sion (*transparent*)
+  Variable = (*transparent*)
+  vari cof String_Expre sion (*transparent*)
+and Variable_Expression = (*transparent*)
+  varie of String_Expre sion Expre sion (*transparent*)  
 and 'a_Expre sion = (** Type that adds variables and delayed computations. **)
 (*Variable: (EVar "х") represents (x:'a Expression)*)
   EVar    of Variable
@@ -171,7 +178,7 @@ and (** An auxillary subtype; the type of the primitive expressions of expressio
   'a_Expression Expre = (* this polytype must be a transformation of Expr polytype *)
  (* Q: All of its arguments must be expressions? A: Yes. *)
  (* Q: Can it see EInject?                       A: Yes. *)
-  HVar    of  Variable_Expre sion
+  HVar    of  Variable Expression(*Variable_Expre sion*)
 | HInject of 'a_Expression (*Expre sion*) (*transparent?*)
 | HLazy   of 'a_Expression Expre sion Expre sion
 (* alternative implementation?
@@ -185,8 +192,10 @@ and (** An auxillary subtype; the type of the primitive expressions of expressio
 ;
 *)
 ;
-
 type       'a Expression =       'a Expre sion; (* two steps to make a type of expressions *)
+type Char_Expression = Char_Expre sion;
+PolyML.use "types/PreString.ML";
+
 type Variable_Expression = Variable_Expre sion; (* special case (repeat for every basic type)*)
 
 
@@ -212,69 +221,6 @@ val _ =
     ()
   end;
 
-(*
-(namelvl (v,_,_))
-*)
-(*
-list of chars has special printer.
-
-*)
-fun ()
-
-
-fun name s = vari (stri s);
-
-fun Variable_upp            (pp:pp_state) (vari:Variable) : string = v;
-fun Variable_Expre_upp      (pp:pp_state) (_:Variable Expre          ) : string = "todo later";
-fun Variable_Expression_upp (pp:pp_state) (_:Variable_Expression     ) : string = "todo later";
-(**
-When xxxExpre is defined manually, thenn xxxExpression must also be defined manually.
-**)
-
-val _ = print_endl ("----");
-val _ = print_endl (Variable_upp pp_init vx);
-val _ = print_endl ("----");
-(*
-type 'string_Expre LazyType = ('string_Expre, ('string_Expre Expre)) sion;
-*)
-(*
-fun sion_upp' (a_upp:'q -> string) (ah_upp:'qExpre -> string) (ae:('qExpre) sion) : string = "Estop"
-and Expre_upp' (a_upp:'q -> string) (ah:'qExpre) : string = "Hstop";
-
-fun sion_upp'' (a_upp:'q -> string) (ah_upp:'qExpre -> string) (ae:('qExpre) sion) : string = "Estop"
-and Expre_upp'' (a_upp:'q -> string) (ah:'qExpre) : string = "Hstop";
-
-*)
-(*****
-fun sion_upp_hlp'' (a_Expre_upp  :  'a_Expre -> string) (ae:'a_Expre sion):string="Estop"
-and Expression_Expre_upp''(ae_upp:'a_Expression -> string)(ah:'a_Expression Expre) : string = "Hstop";
-
-
-fun faux 
-(*funcs*)
-(*
-(sion_upp_hlp'' : ('a_Expre -> string) ->('a_Expre sion)->string)
-(Expression_Expre_upp'' : ('a_Expression -> string)->('a_Expression Expre)-> string)
-*)
-(* sic!
-(sion_upp_hlp'' : ('a_Expre -> string) ->('a_Expre sion)->string)
-(Expression_Expre_upp'' : ('a_Expression -> string)->('a_Expression Expre)-> string)
-*)
-(*args*)
-(a_Expre_upp  : (pp_state) -> 'a_Expre -> string) (ae:'a_Expre sion) = (
-    let
-      fun a_Expression_upp (**) b =
-        sion_upp_hlp'' (pp:pp_state)  a_Expre_upp b
-      fun a_Expression_Expre_upp q =
-        Expression_Expre_upp'' (pp:pp_state) a_Expression_upp q
-    in  
-    (*sion_upp a_Expre_upp (Expre_upp a_Expre_upp) y*)
-    ""
-    end
-)
-;
-
-****)
 fun condquote (pp:pp_state) (between:string) : string = (
 let
   val alreadyq : bool = (#field_already_quoted pp)
@@ -284,11 +230,112 @@ in
 end
 );
 
-(*
-type 'Expre sionVariable = Variable;
 
-sion_upp_hlp Nat_Expression_Expression_upp_ref  Nat_Expre_upp
+(*
+list of chars has special printer.
 *)
+val blank : pp_state -> 'a -> string = (fn _ => (fn _ => "(not yet implemented)"));
+
+fun name s = vari (EInject (stri s));
+
+
+
+(*
+    HVar w => "todo later111" (*a variable of a variable*)
+  | HInject (stri s) => (Char_list_toString s)
+  | HLazy _ => "todo later222"
+
+fun Char_list_upp (:Char_Expre sion) : string =
+  case of
+
+*)
+
+(*
+
+'Char list_Expre  === 'Char_Expre erpxE_list_Expre
+
+datatype 'Char_Expre erpxE_list_Expre = (*transparent*)
+  HNil
+| HCons of ('Char_Expre sion) * ('Char_Expre erpxE_list_Expre sion)
+;
+
+*)
+
+(*
+
+and Expression_Expre_upp (*...*) 
+(ae_upp:(pp_state) -> 'a_Expression -> string)
+(pp:pp_state) (aeh:'a_Expression Expre) : string = (*transparent*)
+  case aeh of 
+*)
+
+fun CharList_Expre_upp (pp:pp_state) (clh:Char_Expre erpxE_list_Expre) : string =
+(*
+CharList_Expre === (Char_Expre erpxE_list_Expre)
+*)
+case clh of
+  HNil  => ""
+| HCons ((a,b):(Char_Expre sion) * (Char_Expre erpxE_list_Expre sion)) => "todo"
+and String_Expre_upp (pp:pp_state) (sh:String_Expre) : string =
+  case sh of
+    stri clh => (CharList_Expre_upp pp clh)
+(*
+  case sh of
+    HVar    (ev:Variable_Expression) => Variable_Expression_upp (aqreset pp:pp_state) ev (
+  | HInject (ec:'a_Expression (*Expression*)) =>
+      (
+        ae_upp (pp:pp_state) ec
+      )
+  | HLazy   (ey:'a_Expression Expression Expression) => "dfghj"
+*)
+(* String == CharList
+and String_Expre_upp = CharList
+*)
+and
+ String_Expression_upp (pp:pp_state) (se:String_Expression) : string =
+(* Imitate the following:
+  "String_Expre (!sion_upp_ref)"
+*)
+  case se of
+    EVar w => "todo later111" (*a variable of a variable*)
+  | EInject sh => (String_Expre_upp pp sh)
+  | ELazy _ => "todo later222" 
+and
+  Variable_upp (pp:pp_state) ((vari v):Variable  ) : string =
+  String_Expression_upp pp v
+(*
+and Variable_Expre_upp      (pp:pp_state) (_:Variable Expre          ) : string = "todo later"
+and Variable_Expression_upp (pp:pp_state) (_:Variable_Expression     ) : string = "todo later"
+*)
+and Variable_Expre_upp      (pp:pp_state) (_:Variable Expre          ) : string = "todo later"
+
+
+and Variable_Expression_upp (pp:pp_state) (_:Variable_Expression     ) : string = "todo later"
+;
+
+(*
+and Variable_Expression_upp : (pp_state) -> Variable_Expression -> string =
+  first_upp Unit_Expression_Expression_upp_ref Unit_Expre_upp;
+
+
+and Variable_Expression_Expression_upp : (pp_state) -> Unit_Expression_Expression -> string =
+  higher_upp Unit_Expression_Expression_Expression_upp_ref Unit_Expression_upp;
+
+val _ = Unit_Expression_Expression_upp_ref := Unit_Expression_Expression_upp;
+
+val Unit_Expression_upp : (pp_state) -> Unit_Expression -> string =
+  first_upp Unit_Expression_Expression_upp_ref Unit_Expre_upp;
+
+
+val Unit_Expression_Expression_upp : (pp_state) -> Unit_Expression_Expression -> string =
+  higher_upp Unit_Expression_Expression_Expression_upp_ref Unit_Expression_upp;
+
+val _ = Unit_Expression_Expression_upp_ref := Unit_Expression_Expression_upp;
+*)
+(**
+When xxxExpre is defined manually, thenn xxxExpression must also be defined manually.
+**)
+
 fun sion_upp(*_hlp*) (*a_upp:'a -> string*)
 (a_EE_upp_ref : ((pp_state) -> ('a_Expre sion Expre sion) -> string) ref )
 (a_Expre_upp  :  (pp_state) -> 'a_Expre -> string)
@@ -356,31 +403,36 @@ end
 and (*?*)
   Expression_Expre_qupp a1 = (fn s => ("<"^(s)^">")) o (Expression_Expre_upp a1 (pp:pp_state))
 *)
-;
-(* There is no need in the following?:
+
+(* There is no need in the following:
 fun Expression_Expression_upp ? ? ? = ... ;
 *)
 
-
-val blank : pp_state -> 'a -> string = (fn _ => (fn _ => "(not yet implemented)"));
 
 (* (a_EE_upp_ref : ('a_Expre sion Expre sion -> string) ref ) *)
 fun  first_upp g a_Expre_upp (pp:pp_state) ea = sion_upp g           a_Expre_upp (pp:pp_state) ea;
 fun higher_upp XEER  XE = sion_upp XEER (Expression_Expre_upp XE);
 
 
+
+val _ = print_endl ("----");
+val _ = print_endl (Variable_upp pp_init vx);
+val _ = print_endl ("----");
+
 (*-----------------------------*)
 (*PolyML.use "types/Char.ML";*)
 (*PolyML.use "types/List.ML";*)
 
+(*
 type Char_Expression = Char_Expre sion;
+*)
 
 PolyML.use "types/Void.ML";
 PolyML.use "types/Unit.ML";
 PolyML.use "types/Bool.ML";
 PolyML.use "types/Nat.ML";
 
-PolyML.use "types/String.ML";
+
 
 
 (*-----------------------------*)
