@@ -188,11 +188,23 @@ datatype 'Char list_Expre =
 *)
 
 
+(**
+WOW
+datatype 'Char_Expre erpxE_list_Expre =
+  HNil
+| HCons of ('Char_Expre sion) * ((('Char_Expre sion) Expre) erpxE_list_Expre sion)
+;
+**)
 
 datatype 'Char_Expre erpxE_list_Expre =
-  SNil
-| SCons of ('Char_Expre sion) * ((('Char_Expre sion) Expre) erpxE_list_Expre sion)
+  HNil
+| HCons of ('Char_Expre sion) * ('Char_Expre erpxE_list_Expre sion)
 ;
+
+type String = Char_Expression;
+type String_Expression = String Expression;
+
+type Variable = String Expression; (*it may be extended, but better not*)
 
 (*
 datatype 'a listExpre =
@@ -202,8 +214,6 @@ datatype 'a listExpre =
 *)
 
 
-qqq
-;
 
 
 
