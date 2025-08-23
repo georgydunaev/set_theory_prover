@@ -149,7 +149,7 @@ type Char_Expre = Char;
 fun Char_Expre_upp c = Char_upp c;
 
 
-type Char_Expression = Char_Expre sion;
+
 
 (*-----------------------------*)
 

@@ -67,6 +67,7 @@ datatype ('Char_Expre___sion, 'Char_Expre___erpxE_list_Expre___sion)
 
 (*** Intended type: it is defined later. ***)
 (**
+
 datatype 'Char_Expre erpxE_list_Expre =
   HNil
 | HCons of ('Char_Expre sion) * ('Char_Expre erpxE_list_Expre sion)
@@ -120,18 +121,48 @@ There are only simulated types in the theory: xxxExpression, xxxExpressionExpres
 
 (*
 ====
+*)
+(*
 type 'Char_Expre erpxE_list_Expre =
   ('Char_Expre sion, 'Char_Expre erpxE_list_Expre sion) Pre_erpxE_list_Expre
+;
 
-type String   = Char_Expre erpxE_list_Expre;
+type String   = Char_Expre erpxE_list_Expre sion;
 
 type Variable = String Expression;
+*)
+(*
+Variable =
+String Expression =
+String Expre sion =
+(Char_Expre erpxE_list_Expre) sion Expre sion =
+
+(('Char_Expre sion, 'Char_Expre erpxE_list_Expre sion) Pre_erpxE_list_Expre) sion Expre sion
+
+*)
+(*
 ====
 *)
 
-datatype 'a_Expre sion = (** Type that adds variables and delayed computations. **)
+datatype 'Char_Expre erpxE_list_Expre =
+  HNil
+| HCons of ('Char_Expre sion) * ('Char_Expre erpxE_list_Expre sion)
+and
+  String  = 
+  stri of Char_Expre erpxE_list_Expre sion (*transparent*)
+and
+  Variable =
+  vari of String Expre sion (*transparent*)
+and 'a_Expre sion = (** Type that adds variables and delayed computations. **)
 (*Variable: (EVar "х") represents (x:'a Expression)*)
-  EVar    of Variable (* Variables for expressions! (not for 'a). *)
+  EVar    of Variable
+  (*
+  ((Char_Expre sion, Char_Expre erpxE_list_Expre sion) Pre_erpxE_list_Expre) sion Expre sion
+  *)
+  (* aka Variable *)
+  (*
+  Variable (* Variables for expressions! (not for 'a). *)
+  *)
 (*Generated*)
 | EInject of 'a_Expre (* It injects all constants of the type 'a_Expre. *) (*transparent*)
 (*Lazy and the rest*)
@@ -181,10 +212,19 @@ val _ =
     ()
   end;
 
+(*
+(namelvl (v,_,_))
+*)
+(*
+list of chars has special printer.
+
+*)
+fun ()
 
 
+fun name s = vari (stri s);
 
-fun Variable_upp            (pp:pp_state) ((namelvl (v,_,_)):Variable) : string = v;
+fun Variable_upp            (pp:pp_state) (vari:Variable) : string = v;
 fun Variable_Expre_upp      (pp:pp_state) (_:Variable Expre          ) : string = "todo later";
 fun Variable_Expression_upp (pp:pp_state) (_:Variable_Expression     ) : string = "todo later";
 (**
@@ -332,6 +372,8 @@ fun higher_upp XEER  XE = sion_upp XEER (Expression_Expre_upp XE);
 (*-----------------------------*)
 (*PolyML.use "types/Char.ML";*)
 (*PolyML.use "types/List.ML";*)
+
+type Char_Expression = Char_Expre sion;
 
 PolyML.use "types/Void.ML";
 PolyML.use "types/Unit.ML";
