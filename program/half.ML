@@ -318,13 +318,21 @@ and Expression_Expre_upp (*...*)
   case aeh of 
 *)
 
+val Char_Expression_upp_ref : ((pp_state) -> (Char_Expre sion) -> string) ref =
+  ref blank;
+val Char_Expression_Expression_upp_ref : ((pp_state) -> (Char_Expre sion Expression) -> string) ref =
+  ref blank;
+  
 fun CharList_Expre_upp (pp:pp_state) (clh:Char_Expre erpxE_list_Expre) : string =
 (*
 CharList_Expre === (Char_Expre erpxE_list_Expre)
+"todo"
 *)
   case clh of
     HNil  => ""
-  | HCons ((a,b):(Char_Expre sion) * (Char_Expre erpxE_list_Expre sion)) => "todo"
+  | HCons ((ce,b):(Char_Expre sion) * (Char_Expre erpxE_list_Expre sion)) =>
+  
+  ((!Char_Expression_upp_ref) pp ce)
 and CharList_Expression_upp (pp:pp_state) (cle:CharList_Expression) : string ="todo"
 and String_Expre_upp (pp:pp_state) (sh:String_Expre) : string =
   case sh of
@@ -448,6 +456,13 @@ in
   if alreadyq then between else ("<"^between^">")
 end
 *)
+
+val Char_Expression_upp_ref : ((pp_state) -> (Char_Expre sion) -> string) ref =
+  ref (sion_upp Char_Expression_Expression_upp_ref Char_Expre_upp);
+(*
+TODO: later add somehow the functions with "(():unit)" as an argument, so the reference is always the fully developed one.
+*)
+
 
 (*
 and (*?*)

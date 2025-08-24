@@ -156,8 +156,8 @@ fun Char2char (x:Char) : char = x;
 type Char_Expre = Char; (* It is possible, since Char has no non-trivial constructors.*)
 fun Char_HInject (x:Char) : Char_Expre  = x;
 
-fun Char_upp       (c :Char      ) : string = str (Char2char c);
-fun Char_Expre_upp (ce:Char_Expre) : string = Char_upp ce      ;
+fun Char_upp       (pp) (c :Char      ) : string = str (Char2char c);
+fun Char_Expre_upp (pp) (ce:Char_Expre) : string = Char_upp pp ce   ;
 
 
 (*
