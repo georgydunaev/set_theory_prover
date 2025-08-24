@@ -120,7 +120,8 @@ type     Digit_Expression = Digit_Expre sion;
 
 (*-----------------------------*)
 (*-----------------------------*)
-
+(*!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+VERY GOOD, but do it later
 datatype Char =
   Lower     of Alphabet
 | Upper     of Alphabet
@@ -144,13 +145,37 @@ datatype Char_Expre = (*transparent*)
 | HDigit     of    Digit_Expression
 ;
 *)
+*)
 
-type Char_Expre = Char;
-fun Char_Expre_upp c = Char_upp c;
+(* for the faster development, but also it may stay this way: *)
+type Char = char;
+fun char2Char (x:char) : Char = x;
+fun Char2char (x:Char) : char = x;
+
+(* A constructor is called trivial, when it has no parameters. *)
+type Char_Expre = Char; (* It is possible, since Char has no non-trivial constructors.*)
+fun Char_HInject (x:Char) : Char_Expre  = x;
+
+fun Char_upp       (c :Char      ) : string = str (Char2char c);
+fun Char_Expre_upp (ce:Char_Expre) : string = Char_upp ce      ;
 
 
+(*
+This makes sound:
+print_endl ("qqq"^(str (Char.chr 7))^"www");
 
+print_endl (str #"\^D");
 
+https://en.wikipedia.org/wiki/ASCII#Character_set
+
+let val s = ("a"^(str (Char.chr 0))) in print_endl ("|"^s^"|"); (String.size s) end;
+|a|
+val it = 2: int
+let val s = ("a") in print_endl ("|"^s^"|"); (String.size s) end;
+|a|
+val it = 1: int
+
+*)
 (*-----------------------------*)
 
 (*

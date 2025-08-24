@@ -151,12 +151,16 @@ String_Expre === 'Char list_Expre  === 'Char_Expre erpxE_list_Expre
 *)
 type String = Char list;
 
+fun string2String s = List.map char2Char (String.explode s);
+fun String2string l = String.implode (List.map Char2char l);
+
+
 datatype 'Char_Expre erpxE_list_Expre = (*transparent*)
   HNil
 | HCons of ('Char_Expre sion) * ('Char_Expre erpxE_list_Expre sion)
 and
   String_Expre  = (*transparent*)
-  stri of Char_Expre erpxE_list_Expre sion (*transparent*)
+  strih of Char_Expre erpxE_list_Expre(* sion*) (*transparent*)
 and
   Variable = (*transparent*)
   vari  of String_Expre sion (*transparent*)
@@ -199,6 +203,7 @@ type Char_Expression = Char_Expre sion;
 PolyML.use "types/PreString.ML";
 
 
+
 (* TRUE BUT OUTDATED
 type Variable_Expression = Variable_Expre sion; (* special case (repeat for every basic type)*)
 *)
@@ -214,6 +219,40 @@ WHAT: forbid the use of function HInject and type Expre.
 *)
 fun EQuote (x:'a_Expre sion) : 'a_Expre sion Expression = EInject (HInject x); (*suspicious! -_-*)
 
+fun AList_HInject (A_HInject:'Char -> 'Char_Expre) 
+(cl: 'Char list) : 'Char_Expre erpxE_list_Expre = (
+  case cl of
+      []   => HNil 
+  | he::ta => HCons (
+      (EInject (A_HInject he)),
+      (EInject ((AList_HInject A_HInject) ta))
+    )
+);
+
+fun StringExpre_HInject      (al:String) : String_Expre =
+  strih (AList_HInject Char_HInject al);
+fun StringExpression_EInject (al:String) : String_Expression =
+  EInject (StringExpre_HInject al); (*unnecessary line*)
+
+val sx :String       = string2String "x";
+val sxh:String_Expre = StringExpre_HInject sx; 
+val vx :Variable     = vari (EInject sxh);
+fun name (s:string) : Variable  = vari (EInject (StringExpre_HInject (string2String s)));
+(*
+fun name s = vari (EInject (stri s));
+val vx = name "x";
+
+*)
+
+(*
+datatype 'Char_Expre erpxE_list_Expre = (*transparent*)
+  HNil
+| HCons of ('Char_Expre sion) * ('Char_Expre erpxE_list_Expre sion)
+and
+  String_Expre  = (*transparent*)
+  stri of Char_Expre erpxE_list_Expre sion (*transparent*)
+;
+*)
 
 (* Tests: synonyms of types' names *)
 val _ =
@@ -243,7 +282,6 @@ list of chars has special printer.
 *)
 val blank : pp_state -> 'a -> string = (fn _ => (fn _ => "(not yet implemented)"));
 
-fun name s = vari (EInject (stri s));
 
 
 
@@ -284,13 +322,13 @@ fun CharList_Expre_upp (pp:pp_state) (clh:Char_Expre erpxE_list_Expre) : string 
 (*
 CharList_Expre === (Char_Expre erpxE_list_Expre)
 *)
-case clh of
-  HNil  => ""
-| HCons ((a,b):(Char_Expre sion) * (Char_Expre erpxE_list_Expre sion)) => "todo"
+  case clh of
+    HNil  => ""
+  | HCons ((a,b):(Char_Expre sion) * (Char_Expre erpxE_list_Expre sion)) => "todo"
 and CharList_Expression_upp (pp:pp_state) (cle:CharList_Expression) : string ="todo"
 and String_Expre_upp (pp:pp_state) (sh:String_Expre) : string =
   case sh of
-    stri cle => (CharList_Expression_upp pp cle)
+    strih cle => (CharList_Expre_upp pp cle)
 (*
   case sh of
     HVar    (ev:Variable_Expression) => Variable_Expression_upp (aqreset pp:pp_state) ev (
