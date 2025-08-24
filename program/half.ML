@@ -146,9 +146,11 @@ String Expre sion =
 *)
 (*
 
-'Char list_Expre  === 'Char_Expre erpxE_list_Expre
+String_Expre === 'Char list_Expre  === 'Char_Expre erpxE_list_Expre
 
 *)
+type String = Char list;
+
 datatype 'Char_Expre erpxE_list_Expre = (*transparent*)
   HNil
 | HCons of ('Char_Expre sion) * ('Char_Expre erpxE_list_Expre sion)
@@ -157,7 +159,7 @@ and
   stri of Char_Expre erpxE_list_Expre sion (*transparent*)
 and
   Variable = (*transparent*)
-  vari cof String_Expre sion (*transparent*)
+  vari  of String_Expre sion (*transparent*)
 and Variable_Expression = (*transparent*)
   varie of String_Expre sion Expre sion (*transparent*)  
 and 'a_Expre sion = (** Type that adds variables and delayed computations. **)
@@ -178,7 +180,7 @@ and (** An auxillary subtype; the type of the primitive expressions of expressio
   'a_Expression Expre = (* this polytype must be a transformation of Expr polytype *)
  (* Q: All of its arguments must be expressions? A: Yes. *)
  (* Q: Can it see EInject?                       A: Yes. *)
-  HVar    of  Variable Expression(*Variable_Expre sion*)
+  HVar    of  Variable Expre sion(*Variable_Expre sion*)
 | HInject of 'a_Expression (*Expre sion*) (*transparent?*)
 | HLazy   of 'a_Expression Expre sion Expre sion
 (* alternative implementation?
@@ -196,8 +198,13 @@ type       'a Expression =       'a Expre sion; (* two steps to make a type of e
 type Char_Expression = Char_Expre sion;
 PolyML.use "types/PreString.ML";
 
-type Variable_Expression = Variable_Expre sion; (* special case (repeat for every basic type)*)
 
+(* TRUE BUT OUTDATED
+type Variable_Expression = Variable_Expre sion; (* special case (repeat for every basic type)*)
+*)
+
+type   String_Expression =   String_Expre sion;
+type Variable_Expression = Variable Expression;
 
 (*
 TODO: 
@@ -250,10 +257,14 @@ fun Char_list_upp (:Char_Expre sion) : string =
 
 *)
 
+
+type CharList_Expression = Char_Expre erpxE_list_Expre sion;
 (*
 
 'Char list_Expre  === 'Char_Expre erpxE_list_Expre
+String_Expre === 'Char list_Expre sion === 'Char_Expre erpxE_list_Expre sion
 
+String_Expre
 datatype 'Char_Expre erpxE_list_Expre = (*transparent*)
   HNil
 | HCons of ('Char_Expre sion) * ('Char_Expre erpxE_list_Expre sion)
@@ -276,9 +287,10 @@ CharList_Expre === (Char_Expre erpxE_list_Expre)
 case clh of
   HNil  => ""
 | HCons ((a,b):(Char_Expre sion) * (Char_Expre erpxE_list_Expre sion)) => "todo"
+and CharList_Expression_upp (pp:pp_state) (cle:CharList_Expression) : string ="todo"
 and String_Expre_upp (pp:pp_state) (sh:String_Expre) : string =
   case sh of
-    stri clh => (CharList_Expre_upp pp clh)
+    stri cle => (CharList_Expression_upp pp cle)
 (*
   case sh of
     HVar    (ev:Variable_Expression) => Variable_Expression_upp (aqreset pp:pp_state) ev (
