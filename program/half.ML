@@ -162,8 +162,8 @@ and
   String_Expre  = (*transparent*)
   strih of Char_Expre erpxE_list_Expre(* sion*) (*transparent*)
 and
-  Variable = (*transparent*)
-  vari  of String_Expre sion (*transparent*)
+  Variable = (*transparent? no*)
+  vari  of String_Expre sion (*transparent? no*)
 and Variable_Expression = (*transparent*)
   varie of String_Expre sion Expre sion (*transparent*)  
 and 'a_Expre sion = (** Type that adds variables and delayed computations. **)
@@ -184,7 +184,7 @@ and (** An auxillary subtype; the type of the primitive expressions of expressio
   'a_Expression Expre = (* this polytype must be a transformation of Expr polytype *)
  (* Q: All of its arguments must be expressions? A: Yes. *)
  (* Q: Can it see EInject?                       A: Yes. *)
-  HVar    of  Variable Expre sion(*Variable_Expre sion*)
+  HVar    of  Variable Expre sion(*Variable_Expre sion*) (*******!!!! Variable_Expre sion *)
 | HInject of 'a_Expression (*Expre sion*) (*transparent?*)
 | HLazy   of 'a_Expression Expre sion Expre sion
 (* alternative implementation?
@@ -197,6 +197,8 @@ and (** An auxillary subtype; the type of the primitive expressions of expressio
 | HLazy   of 'a_Expression Expre sion_Expre sion
 ;
 *)
+and (*datatype*) Variable_Expre  = 
+  Hvari  of String_Expre sion Expre sion
 ;
 type       'a Expression =       'a Expre sion; (* two steps to make a type of expressions *)
 type Char_Expression = Char_Expre sion;
@@ -209,6 +211,12 @@ type Variable_Expression = Variable_Expre sion; (* special case (repeat for ever
 *)
 
 type   String_Expression =   String_Expre sion;
+
+(*
+type Variable_Expre      = Variable Expre; (*??? no!*)
+*)
+
+
 type Variable_Expression = Variable Expression;
 
 (*
@@ -231,8 +239,9 @@ fun AList_HInject (A_HInject:'Char -> 'Char_Expre)
 
 fun StringExpre_HInject      (al:String) : String_Expre =
   strih (AList_HInject Char_HInject al);
+
 fun StringExpression_EInject (al:String) : String_Expression =
-  EInject (StringExpre_HInject al); (*unnecessary line*)
+  EInject (StringExpre_HInject al); (*unnecessary function?*)
 
 val sx :String       = string2String "x";
 val sxh:String_Expre = StringExpre_HInject sx; 
@@ -305,8 +314,8 @@ fun Char_list_upp (:Char_Expre sion) : string =
 
 *)
 
-
-type CharList_Expression = Char_Expre erpxE_list_Expre sion;
+type CharList_Expre      = Char_Expre erpxE_list_Expre;
+type CharList_Expression = CharList_Expre sion;
 (*
 
 'Char list_Expre  === 'Char_Expre erpxE_list_Expre
@@ -328,10 +337,37 @@ and Expression_Expre_upp (*...*)
   case aeh of 
 *)
 
-val Char_Expression_upp_ref : ((pp_state) -> (Char_Expre sion) -> string) ref =
+val Char_Expression_upp_ref : (pp_state->(Char_Expre sion)->string) ref =
   ref blank;
-val Char_Expression_Expression_upp_ref : ((pp_state) -> (Char_Expre sion Expression) -> string) ref =
+fun Char_Expression_upp pp ce = !Char_Expression_upp_ref pp ce;
+
+val Char_Expression_Expression_upp_ref : (pp_state->(Char_Expre sion Expression)->string) ref =
   ref blank;
+(*...*)
+
+
+val CharList_Expression_upp_ref : (pp_state->(CharList_Expre sion)->string) ref =
+  ref blank;
+fun CharList_Expression_upp pp ce = !CharList_Expression_upp_ref pp ce;
+
+val CharList_Expression_Expression_upp_ref : (pp_state->(CharList_Expre sion Expression)->string) ref =
+  ref blank;
+(*...*)
+
+val String_Expression_upp_ref : ((pp_state)->(String_Expression)->string) ref = ref blank;
+fun String_Expression_upp (pp:pp_state) (se:String_Expression) : string =
+  !String_Expression_upp_ref pp se;
+
+val String_Expression_Expression_upp_ref : (pp_state->(String_Expression Expression)->string) ref = ref blank;
+(*...*)
+
+val Variable_Expression_upp_ref : ((pp_state)->(Variable_Expression)->string) ref = ref blank;
+fun Variable_Expression_upp (pp:pp_state) (se:Variable_Expression) : string =
+  !Variable_Expression_upp_ref pp se;
+
+val Variable_Expression_Expression_upp_ref : (pp_state->(Variable_Expression Expression)->string) ref = ref blank;
+(*...*)
+
   
 fun CharList_Expre_upp (pp:pp_state) (clh:Char_Expre erpxE_list_Expre) : string =
 (*
@@ -340,11 +376,16 @@ CharList_Expre === (Char_Expre erpxE_list_Expre)
 *)
   case clh of
     HNil  => ""
-  | HCons ((ce,b):(Char_Expre sion) * (Char_Expre erpxE_list_Expre sion)) =>
-  
-  ((!Char_Expression_upp_ref) pp ce)
+  | HCons ((ce,ta):(Char_Expre sion) * (Char_Expre erpxE_list_Expre sion)) =>
+      (Char_Expression_upp pp ce)
+      ^
+      (CharList_Expression_upp (alqu pp) ta)
+;
+(*
 and CharList_Expression_upp (pp:pp_state) (cle:CharList_Expression) : string ="todo"
-and String_Expre_upp (pp:pp_state) (sh:String_Expre) : string = (*transparent*)
+*)
+
+fun String_Expre_upp (pp:pp_state) (sh:String_Expre) : string = (*transparent*)
   case sh of
     strih cle => (CharList_Expre_upp pp cle)
 (*
@@ -359,7 +400,7 @@ and String_Expre_upp (pp:pp_state) (sh:String_Expre) : string = (*transparent*)
 (* String == CharList
 and String_Expre_upp = CharList
 *)
-and
+(****DEL
 (* todo: make it a reference *)
  String_Expression_upp (pp:pp_state) (se:String_Expression) : string =
 (* Imitate the following:
@@ -369,18 +410,16 @@ and
     EVar w => "todo later111" (*a variable of a variable*)
   | EInject sh => (*condquote222 (pp:pp_state)*) (String_Expre_upp ((*alqu*) pp) sh)
   | ELazy _ => "todo later222" 
-and
-  Variable_upp (pp:pp_state) ((vari v):Variable  ) : string =
-  String_Expression_upp pp v
-(*
-and Variable_Expre_upp      (pp:pp_state) (_:Variable Expre          ) : string = "todo later"
-and Variable_Expression_upp (pp:pp_state) (_:Variable_Expression     ) : string = "todo later"
-*)
-and Variable_Expre_upp      (pp:pp_state) (_:Variable Expre          ) : string = "todo later"
-
-
-and Variable_Expression_upp (pp:pp_state) (_:Variable_Expression     ) : string = "todo later"
+****)
 ;
+fun Variable_upp (pp:pp_state) ((vari v):Variable  ) : string =
+  String_Expression_upp pp v;
+  
+fun Variable_Expre_upp      (pp:pp_state) (_:Variable Expre          ) : string = "todo later";
+
+(* DELETE
+fun Variable_Expression_upp (pp:pp_state) (_:Variable_Expression     ) : string = "todo later";
+*)
 
 (*
 and Variable_Expression_upp : (pp_state) -> Variable_Expression -> string =
@@ -406,12 +445,12 @@ When xxxExpre is defined manually, thenn xxxExpression must also be defined manu
 **)
 
 fun sion_upp(*_hlp*) (*a_upp:'a -> string*)
-(a_EE_upp_ref : ((pp_state) -> ('a_Expre sion Expre sion) -> string) ref )
-(a_Expre_upp  :  (pp_state) -> 'a_Expre -> string)
+(a_EE_upp_ref : (pp_state -> ('a_Expre sion Expre sion) -> string) ref )
+(a_Expre_upp  : pp_state -> 'a_Expre -> string)
 (pp:pp_state) (ae:'a_Expre sion) : string =
 (* print <...> not here! *)
   case (ae:'a_Expre sion) of
-    EVar    (v:Variable) => "(var "^(Variable_upp ((aqreset) pp:pp_state) v)^")"(*^":(_)sion"*)
+    EVar    (v:Variable) => "("^(Variable_upp ((*aqreset*)(*alqu*) pp:pp_state) v)^":Var)"(*^":(_)sion"*)
   | EInject (c:'a_Expre) => condquote (pp:pp_state) (a_Expre_upp ((*alqu*)(*aqreset*) pp:pp_state) c)(* print <...> not here! *)
   | ELazy   (y:'a_Expre sion Expre sion) => (String_Antiquote (*"[|"^*)(
     let
@@ -468,12 +507,36 @@ in
 end
 *)
 
-val _ : unit = 
+val _ : unit =
   (
   (Char_Expression_upp_ref : ((pp_state) -> (Char_Expre sion) -> string) ref)
   :=
   (sion_upp Char_Expression_Expression_upp_ref Char_Expre_upp)
   );
+
+val _ : unit =
+  (
+  (CharList_Expression_upp_ref : ((pp_state) -> (CharList_Expre sion) -> string) ref)
+  :=
+  (sion_upp CharList_Expression_Expression_upp_ref CharList_Expre_upp)
+  );
+
+val _ : unit =
+  (
+  (String_Expression_upp_ref : ((pp_state) -> (String_Expre sion) -> string) ref)
+  :=
+  (sion_upp String_Expression_Expression_upp_ref String_Expre_upp)
+  );
+
+(* GOOD, TODO: UNCOMMENT IT!!!
+val _ : unit =
+  (
+  (Variable_Expression_upp_ref : ((pp_state) -> (Variable_Expre sion) -> string) ref)
+  :=
+  (sion_upp Variable_Expression_Expression_upp_ref Variable_Expre_upp)
+  );
+*)
+
 (*
 TODO: later add somehow the functions with "(():unit)" as an argument, so the reference is always the fully developed one.
 *)
@@ -550,7 +613,7 @@ Prop.: enZero is constant. (The word "constant" here is adjective)
 I.e. it's valuation under assignment doesn't depend on assignment of values to variables.
 It is so, because it has no variables.
 *)
-val enm : Nat_Expression = EVar (name "m");
+val enm : Nat_Expression = EVar (name "abc");
 
 
 (*  <tests> *)
