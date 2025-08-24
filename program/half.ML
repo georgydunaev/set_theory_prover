@@ -277,6 +277,16 @@ end
 );
 
 
+fun condquote222 (pp:pp_state) (between:string) : string = (
+let
+  val alreadyq : bool = (#field_already_quoted pp)
+(*  val between = (sion_upp_hlp gr f (alqu pp:pp_state) w) *)
+in
+  if alreadyq then between else ("\""^between^"\"")
+end
+);
+
+
 (*
 list of chars has special printer.
 *)
@@ -334,7 +344,7 @@ CharList_Expre === (Char_Expre erpxE_list_Expre)
   
   ((!Char_Expression_upp_ref) pp ce)
 and CharList_Expression_upp (pp:pp_state) (cle:CharList_Expression) : string ="todo"
-and String_Expre_upp (pp:pp_state) (sh:String_Expre) : string =
+and String_Expre_upp (pp:pp_state) (sh:String_Expre) : string = (*transparent*)
   case sh of
     strih cle => (CharList_Expre_upp pp cle)
 (*
@@ -350,13 +360,14 @@ and String_Expre_upp (pp:pp_state) (sh:String_Expre) : string =
 and String_Expre_upp = CharList
 *)
 and
+(* todo: make it a reference *)
  String_Expression_upp (pp:pp_state) (se:String_Expression) : string =
 (* Imitate the following:
   "String_Expre (!sion_upp_ref)"
 *)
   case se of
     EVar w => "todo later111" (*a variable of a variable*)
-  | EInject sh => (String_Expre_upp pp sh)
+  | EInject sh => (*condquote222 (pp:pp_state)*) (String_Expre_upp ((*alqu*) pp) sh)
   | ELazy _ => "todo later222" 
 and
   Variable_upp (pp:pp_state) ((vari v):Variable  ) : string =
@@ -400,7 +411,7 @@ fun sion_upp(*_hlp*) (*a_upp:'a -> string*)
 (pp:pp_state) (ae:'a_Expre sion) : string =
 (* print <...> not here! *)
   case (ae:'a_Expre sion) of
-    EVar    (v:Variable) => (Variable_upp (aqreset pp:pp_state) v)(*^":(_)sion"*)
+    EVar    (v:Variable) => "(var "^(Variable_upp ((aqreset) pp:pp_state) v)^")"(*^":(_)sion"*)
   | EInject (c:'a_Expre) => condquote (pp:pp_state) (a_Expre_upp ((*alqu*)(*aqreset*) pp:pp_state) c)(* print <...> not here! *)
   | ELazy   (y:'a_Expre sion Expre sion) => (String_Antiquote (*"[|"^*)(
     let
@@ -423,7 +434,7 @@ and Expression_Expre_upp (*...*)
 (pp:pp_state) (aeh:'a_Expression Expre) : string = (*transparent*)
 (* ("<"^( *)
   case aeh of 
-    HVar    (ev:Variable_Expression) => Variable_Expression_upp (aqreset pp:pp_state) ev (*sion_upp'' Variable_upp Variable_Expre_upp ev*)
+    HVar    (ev:Variable_Expression) => Variable_Expression_upp ((aqreset) pp:pp_state) ev (*sion_upp'' Variable_upp Variable_Expre_upp ev*)
   | HInject (ec:'a_Expression (*Expression*)) =>
       (
       let

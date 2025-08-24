@@ -8,8 +8,8 @@ datatype Nat =
 | NatLazy of Nat_Expre (* it may be ok, but better not *)
 *)
 and Nat_Expre = (*transparent*)
-  (*Ze*) HZero
-| (*Su*) HSucc of Nat_Expre sion
+  (*Z*)(*Ze*) HZero
+| (*S*)(*Su*) HSucc of Nat_Expre sion
 (*
    "< S < S <0> > >" is printed as <S S 0> (or even  <2> ) due to transparency.
    "< S < S  n  > >" is printed as <S S n> (or even <n+2>) due to transparency.
