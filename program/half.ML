@@ -280,7 +280,7 @@ end
 (*
 list of chars has special printer.
 *)
-val blank : pp_state -> 'a -> string = (fn _ => (fn _ => "(not yet implemented)"));
+val blank : pp_state -> 'a -> string = (fn _ => (fn _ => "(not yetimplemen ted)"));
 
 
 
@@ -457,8 +457,12 @@ in
 end
 *)
 
-val Char_Expression_upp_ref : ((pp_state) -> (Char_Expre sion) -> string) ref =
-  ref (sion_upp Char_Expression_Expression_upp_ref Char_Expre_upp);
+val _ : unit = 
+  (
+  (Char_Expression_upp_ref : ((pp_state) -> (Char_Expre sion) -> string) ref)
+  :=
+  (sion_upp Char_Expression_Expression_upp_ref Char_Expre_upp)
+  );
 (*
 TODO: later add somehow the functions with "(():unit)" as an argument, so the reference is always the fully developed one.
 *)
