@@ -10,7 +10,8 @@ val ePropTermNotFound  = "Formula not found in ctx.";
 val eBadSimSubst = "Bad simultaneous substitution.";
 
 val show_tests  = false;
-PolyML.print_depth 1000;
+val default_depth = 1000;
+PolyML.print_depth default_depth;
 fun print_endl s = print (s^"\n");
 
 
@@ -149,12 +150,26 @@ String Expre sion =
 String_Expre === 'Char list_Expre  === 'Char_Expre erpxE_list_Expre
 
 *)
+(*
 type String = Char list;
+*)
 
-fun string2String s = List.map char2Char (String.explode s);
-fun String2string l = String.implode (List.map Char2char l);
+type 'a List = 'a list; (*todo more?*)
+fun List2list l = l;
+fun list2List l = l;
 
+type Char_List            = Char List;
 
+datatype String  =
+  stri of Char_List
+;
+
+fun string2Char_List s = List.map char2Char (String.explode s);
+fun Char_List2string l = String.implode (List.map Char2char l);
+
+fun string2String (s         : string) : String = stri (string2Char_List s);
+fun StringsString ((stri cl) : String) : string = Char_List2string cl      ;
+ 
 datatype 'Char_Expre erpxE_list_Expre = (*transparent*)
     HNil
   | HCons of ('Char_Expre sion) * ('Char_Expre erpxE_list_Expre sion)
@@ -251,16 +266,19 @@ fun AList_HInject (A_HInject:'Char -> 'Char_Expre)
     )
 );
 
-fun StringExpre_HInject      (al:String) : String_Expre =
+fun String_HInject      ((stri al):String) : String_Expre =
   strih (AList_HInject Char_HInject al);
 
-fun StringExpression_EInject (al:String) : String_Expression =
-  EInject (StringExpre_HInject al); (*unnecessary function?*)
+fun StringExpression_EInject (s:String) : String_Expression =
+  EInject (String_HInject s); (*unnecessary function?*)
+
 
 val sx :String       = string2String "x";
-val sxh:String_Expre = StringExpre_HInject sx; 
+val sxh:String_Expre = String_HInject sx;
 val vx :Variable     = vari (EInject sxh);
-fun name (s:string) : Variable  = vari (EInject (StringExpre_HInject (string2String s)));
+
+fun name (s:string) : Variable  =
+  vari (EInject (String_HInject (string2String s)));
 (*
 fun name s = vari (EInject (stri s));
 val vx = name "x";
@@ -355,11 +373,6 @@ fun Char_list_upp (:Char_Expre sion) : string =
 
 *)
 
-type 'a List = 'a list; (*todo more?*)
-fun List2list l = l;
-fun list2List l = l;
-
-type Char_List            = Char List;
  
 
 
@@ -474,10 +487,13 @@ fun Char_List_upp (pp:pp_state) (cl:Char_List) : string =
 (*SECOND: something related*)
 (*type String = Char list; is too simple*)
 
-fun String_upp (pp:pp_state) (sh:String) : string =
-  case sh of
-    (*stri*) cle =>
+fun String_upp (pp:pp_state) (s:String) : string =
+  case s of
+    stri cl => (*Char_List2string cl*)
+      (surr string_textquote (Char_List2string) pp cl)(*good, but...*)
+(*
       surroundnew_upp string_textquote Char_List_upp (alqu pp) cle  (*wrong!*)
+*)
 ;
 
 fun String_Expre_upp (pp:pp_state) (sh:String_Expre) : string = (*transparent? no? yes or no?*)
@@ -517,8 +533,12 @@ and String_Expre_upp = Char_List
   | ELazy _ => "todo later222" 
 ****)
 
-fun Variable_upp (pp:pp_state) ((vari v):Variable  ) : string =
-  String_Expression_upp pp v;
+
+fun Variable_upp (pp:pp_state) (v:Variable  ) : string =
+  case v of
+    (vari s) =>
+      (*smart_*)String_Expression_upp pp s
+;
   
 fun Variable_Expre_upp      (pp:pp_state) (_:Variable Expre          ) : string = "todo later";
 
@@ -739,14 +759,14 @@ val _ = meta_test "print (Nat_Expression_upp pp_init en1plus2)";
 val _ = meta_test "print (Nat_Expression_upp pp_init EZero)";
 val _ = meta_test "print (Nat_Expression_Expression_upp pp_init EEZero)";
 
-
+PolyML.print_depth 1;
 val      REEZero = ELazy       EEZero;
 val     EREEZero = EQuote     REEZero;
 val    REREEZero = ELazy     EREEZero;
 val   EREREEZero = EQuote   REREEZero;
 val  REREREEZero = ELazy   EREREEZero;
 val EREREREEZero = EQuote REREREEZero;
-
+PolyML.print_depth default_depth;
 
 
 
@@ -754,6 +774,7 @@ val    EEAsterisk = EQuote    EAsterisk;
 val   REEAsterisk = ELazy    EEAsterisk;
 val  EREEAsterisk = EQuote  REEAsterisk;
 val REREEAsterisk = ELazy  EREEAsterisk;
+
 
 
 val _ = meta_test "print (Nat_Expression_upp pp_init REEZero)";
@@ -789,7 +810,7 @@ val _ = meta_test "print (String_upp pp_init s1)";
 
 fun String2Char_List (s:String) : Char_List = 
   case s of
-    (*stri*) cl => cl
+    stri cl => cl
 ;
 (*
 datatype 'Char_Expre erpxE_list_Expre = (*transparent*)
@@ -803,9 +824,11 @@ fun Char_List2Char_List_Expre (cl:Char_List) : Char_List_Expre =
   | he::ta => HCons (EInject (Char2Char_Expre he), EInject (Char_List2Char_List_Expre ta))
 ;
 
-val lc1 : Char_List = String2Char_List s1;
-val hlc1 : Char_List_Expre = Char_List2Char_List_Expre lc1;
-val elc1 : Char_List_Expre sion = (EInject hlc1);
+val  lc1 : Char_List            = String2Char_List s1;
+PolyML.print_depth 1;
+val hlc1 : Char_List_Expre      = Char_List2Char_List_Expre lc1;
+val elc1 : Char_List_Expre sion = EInject hlc1;
+PolyML.print_depth default_depth;
 (*
 val ecl1 = EInject (HInject lc1);
 *)
