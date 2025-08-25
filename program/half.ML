@@ -297,7 +297,7 @@ let
   val alreadyq : bool = (#field_already_quoted pp)
 (*  val between = (sion_upp_hlp gr f (alqu pp:pp_state) w) *)
 in
-  if alreadyq then between else (string_Quote between)(*("<"^between^">")*)
+  if alreadyq then between else (string_quote between)(*("<"^between^">")*)
 end
 );
 
@@ -479,7 +479,7 @@ fun sion_upp(*_hlp*) (*a_upp:'a -> string*)
       condquote (pp:pp_state) (a_Expre_upp ((*alqu*)(*aqreset*) pp:pp_state) c)
       (* print <...>, but not here! *)
   | ELazy   (y:'a_Expre sion Expre sion) =>
-      (string_Antiquote (*"[|"^*)(
+      (string_antiquote (*"[|"^*)(
     let
 (*
       fun a_Expression_upp (**) b = sion_upp_hlp (pp:pp_state) a_Expre_upp b;

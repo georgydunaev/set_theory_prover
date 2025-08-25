@@ -119,9 +119,8 @@ val QSURound      = QSARound;
 val QSUAngle      = LR (sLAngle     , sRAngle     ); (* single angle *) 
 val QSUGuillemets = LR (sLGuillemets, sRGuillemets); (* double angle *)
 val QSUWSquare    = LR (sLWSquare   , sRWSquare   ); (* white square *)
-val QSUSiQu       = LR ("'", "'"); (*todo*)
-val QSUDoQu       = LR ("\"", "\""); (*todo*)
-
+val QSUSiQu       = LR (sLQ1, sRQ1); (* *)
+val QSUDoQu       = LR (sLQ2, sLQ2); (* *)
 
 
 val AUPRound      = AUPI (QSARound     , QSURound     );
@@ -130,7 +129,7 @@ val AUPGuillemets = AUPI (QSAGuillemets, QSUGuillemets);
 val AUPWSquare    = AUPI (QSAWSquare   , QSUWSquare   );
 
 (*
-Choosing the symbols for (anti)quoation:
+Choosing the enclosing symbols for (anti)quotation, parentheses, etc:
 *)
 val AUPParen_ref     = ref AUPRound  ;
 val AUPQuote_ref     = ref AUPAngle  ;
@@ -140,26 +139,6 @@ val AUPAntiquote_ref = ref AUPWSquare;
 Choosing the encoding of all symbols:
 *)
 
-(* It is OK for optimisation, but only if it's necessary.
-val QSQuote_ref     = ref QSAngle  ;
-val QSAntiquote_ref = ref QSWSquare;
-
-fun string_Quote     s = useQS (!QSQuote_ref    ) s;
-fun string_Antiquote s = useQS (!QSAntiquote_ref) s;
-*)
-(*
-val unicode_on : bool ref = ref true;
-*)
-
-(*
-Instead of IF branching, it is better to build new functions once, when switched between ASCI and Unicode, because it's not supposed to be changed often.
-*)
-(*
-(Re-)Building of the printing functions:
-*)
-(*
-fun built_printers () =;
-*)
 datatype CharacterEncodingName =
   ASCII
 | Unicode
@@ -175,26 +154,22 @@ fun project (ce:CharacterEncodingName) =
 fun notyet (_:string) : string = "(the printing method is not yet chosen)";
 
 val string_paren_ref     : (string -> string) ref = ref notyet;
-val string_Quote_ref     : (string -> string) ref = ref notyet;
-val string_Antiquote_ref : (string -> string) ref = ref notyet;
+val string_quote_ref     : (string -> string) ref = ref notyet;
+val string_antiquote_ref : (string -> string) ref = ref notyet;
 
 fun string_paren     s = (!string_paren_ref    ) s;
-fun string_Quote     s = (!string_Quote_ref    ) s;
-fun string_Antiquote s = (!string_Antiquote_ref) s;
-
-(*old
-fun use_unicode (():unit) : unit =
-  character_encoding_ref := Unicode;
-        string_Quote_ref := (useQS (UQS (!AUPQuote_ref)    ));
-    string_Antiquote_ref := (useQS (UQS (!AUPAntiquote_ref)));
-;
-*)
+fun string_quote     s = (!string_quote_ref    ) s;
+fun string_antiquote s = (!string_antiquote_ref) s;
 
 type builtEncoding = {
   field_string_paren_ref     : (string -> string) ref,
-  field_string_Quote_ref     : (string -> string) ref,(*todo:"_quote_ref"*)
-  field_string_Antiquote_ref : (string -> string) ref
+  field_string_quote_ref     : (string -> string) ref,
+  field_string_antiquote_ref : (string -> string) ref
 }
+
+(*
+Building of the printing functions:
+*)
 
 fun build_encoding (ce:CharacterEncodingName) : builtEncoding =
   let
@@ -203,8 +178,8 @@ fun build_encoding (ce:CharacterEncodingName) : builtEncoding =
   in
     {
       field_string_paren_ref     = ref (useRAUP AUPParen_ref),
-      field_string_Quote_ref     = ref (useRAUP AUPQuote_ref),
-      field_string_Antiquote_ref = ref (useRAUP AUPAntiquote_ref)
+      field_string_quote_ref     = ref (useRAUP AUPQuote_ref),
+      field_string_antiquote_ref = ref (useRAUP AUPAntiquote_ref)
     }
   end
 
@@ -221,8 +196,8 @@ fun update_encoding () = (
     val character_encoding = (!character_encoding_ref)
   in 
     string_paren_ref     := !(#field_string_paren_ref     character_encoding);
-    string_Quote_ref     := !(#field_string_Quote_ref     character_encoding);
-    string_Antiquote_ref := !(#field_string_Antiquote_ref character_encoding);
+    string_quote_ref     := !(#field_string_quote_ref     character_encoding);
+    string_antiquote_ref := !(#field_string_antiquote_ref character_encoding);
     ()
   end
 );
@@ -244,76 +219,6 @@ update_encoding ();
 
 character_encoding_ref := built_encoding_Unicode;
 update_encoding ();
-
-
-(*
-fun set_encoding (be:builtEncoding) 
-
-set_encoding (built_encoding_Unicode);
-
-
-*)
-(*old
-val character_encoding_ref = ref Unicode;
-fun use_encoding (ce:CharacterEncodingName) : unit =
-  let
-    val pr : AUP -> QuotationSymbol = (project ce)
-    fun useRAUP (r:AUP ref) : string -> string = (useQS (pr (!r)))
-  in
-    character_encoding_ref := ce;
-          string_Quote_ref := useRAUP AUPQuote_ref    ;
-      string_Antiquote_ref := useRAUP AUPAntiquote_ref;
-      ()
-  end
-;
-use_encoding (!character_encoding_ref);
-*)
-  
-
-
-(* maybe it's better to pre-build all character encodings: then the fast switch will also be possible *)
-
-(* Something needs to be built. *)
-
-
-
-(* The default notation is chosen to be unicode. *)
-(*old
-val _ = use_unicode ();
-*)
-(*
-val _ = use_ANSCII ();
-*)
-(* obsolete
-fun string_Quote     s = useAUP (!AUPQuote_ref    ) s;
-fun string_Antiquote s = useAUP (!AUPAntiquote_ref) s;
-*)
-
-
-
-(*
-val sLQuote = !sLQuote_ref;
-val sRQuote = !sRQuote_ref;
-*)
-
-(* outdated
-val sLQuote = sLAngle;
-val sRQuote = sRAngle;
-
-fun UNICODEString_Quote     (s:string) : string =     sLQuote ^ s ^ sRQuote    ;
-fun UNICODEString_Antiquote (s:string) : string = sLAntiquote ^ s ^ sRAntiquote;
-
-fun ASCIIString_Quote     (s:string) : string =  "<" ^ s ^ ">" ;
-fun ASCIIString_Antiquote (s:string) : string = "[|" ^ s ^ "|]";
-
-fun paren s = "(" ^ s ^ ")";
-
-fun rrr_Quote     (s:string) : string =  "<" ^ s ^ ">" ;
-
-
-val String_Quote     = UNICODEString_Quote    ;
-val String_Antiquote = UNICODEString_Antiquote;
-*)
 
 
 val sLSquiggle = "\226\135\156"; (*https://symbl.cc/en/21DC/*) (*⇜*)
