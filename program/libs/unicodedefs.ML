@@ -2,11 +2,12 @@
 (* https://unicode-table.com/en/2200/ *)
 
 (* https://graphicdesign.stackexchange.com/questions/127427/what-are-the-function-of-em-and-en-spaces *)
-(*Whitespace:*)
+
+(*Whitespaces:*)
 
 (*https://symbl.cc/en/2004/*)
-val sEm = "\226\128\131"; (*1*)
-val sEn = "\226\128\130"; (*1/2*)
+val sEm     = "\226\128\131"; (*1*)
+val sEn     = "\226\128\130"; (*1/2*)
 val sEmQuad = "\226\128\129"; (*1/4*)
 val sEnQuad = "\226\128\128"; (*1/8*)
 
@@ -70,8 +71,8 @@ val sRAntiquote = sRWSquare;
    Better the opposite:
 
 *)
-val sLAngle = "\226\128\185"; (*https://symbl.cc/en/2039/*) (*‹*)
-val sRAngle = "\226\128\186"; (*https://symbl.cc/en/203A/*) (*›*)
+val sLAngle = "\226\128\185"; (*https://symbl.cc/en/2039/*) (* ‹ *)
+val sRAngle = "\226\128\186"; (*https://symbl.cc/en/203A/*) (* › *)
 
 val sLQ1 = "\226\128\152"; (*https://symbl.cc/en/2018/*) (* ‘ *)
 val sRQ1 = "\226\128\153"; (*https://symbl.cc/en/2019/*) (* ’ *)
@@ -81,9 +82,48 @@ val sLQ2 = "\226\128\156"; (*https://symbl.cc/en/201C/*) (* “ *)
 val sRQ2 = "\226\128\157"; (*https://symbl.cc/en/201D/*) (* ” *)
 
 
-datatype QuotationSymbol =
-  LR of string * string
+(*
+TODO: switch paring of paretheses and unicode pairing, 
+because then it will be useful for unary symbols too.
+*)
+(*
+datatype AUSymbol =
+  AUSI of ASymbol * USymbol
 ;
+*)
+
+type ASymbol = string;
+type USymbol = string;
+
+type AUSymbol =
+{
+  field_asymb :  ASymbol,
+  field_usymb :  USymbol
+};
+
+fun AUS_init a u : AUSymbol =
+{
+  field_asymb = a,
+  field_usymb = u
+};
+
+val AUSLWSquare : AUSymbol = AUS_init "[|" sLWSquare;
+val AUSRWSquare : AUSymbol = AUS_init "|]" sRWSquare;
+(* todo: ...continue the implementation here...*)
+
+datatype QuotationSymbol =
+  LR of string * string  (* todo: string |-> AUSymbol *)
+;
+
+type 'a LeftRight =
+{
+  field_left  :  'a,
+  field_right :  'a
+};
+(* todo:
+type QuotationSymbol = AUSymbol LeftRight
+*)
+
 
 (*ASCII-UNICODE pair*)
 datatype AUP =
@@ -107,10 +147,23 @@ fun useQS (qs:QuotationSymbol) (s:string) : string =
     LR (sL, sR) => sL ^ s ^ sR
 ;
 
+(*
+
+ACSII-support is of the lowest priority, because the combinations of ascii symbols may be needed for something else.
+
+E.g. "Terms-in-ASCII" approach idea: instead of writing constructor names explicitly,
+the expressions(=terms) may be written using the ASCII symbols. (it is not yet implemented)
+In such case, the character encodings must be organised much more accurately than currently.
+
+Q: Because how then the meaning of the terms is displayed in ASCII? 
+A: using one additional ASCII parentheses, like "display(" and ")".
+
+Whether implement it or not is not yet decided. (low priority) 
+*)
 
 val QSARound      = LR ("(", ")");
 val QSAAngle      = LR ("<", ">");
-val QSAGuillemets = LR ("<|", "|>"); (*because "QSAGuillemets = LR ("<<", ">>")" is confusing *)
+val QSAGuillemets = LR ("<|", "|>"); (* because "QSAGuillemets = LR ("<<", ">>")" is confusing *)
 val QSAWSquare    = LR ("[|", "|]");
 val QSASiQu       = LR ("'", "'");
 val QSADoQu       = LR ("\"", "\"");
@@ -128,6 +181,8 @@ val AUPAngle      = AUPI (QSAAngle     , QSUAngle     );
 val AUPGuillemets = AUPI (QSAGuillemets, QSUGuillemets);
 val AUPWSquare    = AUPI (QSAWSquare   , QSUWSquare   );
 
+
+val AUPBStar = sStar
 (*
 Choosing the enclosing symbols for (anti)quotation, parentheses, etc:
 *)
@@ -188,8 +243,11 @@ val built_encoding_ASCII   = build_encoding ASCII  ;
 val built_encoding_Unicode = build_encoding Unicode;
 
 
+(*default primitive encoding*)
+val default_character_encoding_ref = ref built_encoding_ASCII;
 
-val character_encoding_ref = ref built_encoding_ASCII; (*default primitive encoding*)
+(*current primitive encoding*)
+val character_encoding_ref = ref (!default_character_encoding_ref); 
 
 fun update_encoding () = (
   let
