@@ -156,19 +156,21 @@ fun String2string l = String.implode (List.map Char2char l);
 
 
 datatype 'Char_Expre erpxE_list_Expre = (*transparent*)
-  HNil
-| HCons of ('Char_Expre sion) * ('Char_Expre erpxE_list_Expre sion)
+    HNil
+  | HCons of ('Char_Expre sion) * ('Char_Expre erpxE_list_Expre sion)
 and
   String_Expre  = (*transparent*)
-  strih of Char_Expre erpxE_list_Expre(* sion*) (*transparent*)
+    strih of Char_Expre erpxE_list_Expre(* sion*) (*transparent*)
 and
   Variable = (*transparent? no*)
-  vari  of String_Expre sion (*transparent? no*)
-and Variable_Expression = (*transparent*)
-  varie of String_Expre sion Expre sion (*transparent*)  
-and 'a_Expre sion = (** Type that adds variables and delayed computations. **)
+    vari  of String_Expre sion (*transparent? no*)
+and
+  Variable_Expression = (*transparent*)
+    varie of String_Expre sion Expre sion (*transparent*)  
+and
+  'a_Expre sion = (** Type that adds variables and delayed computations. **)
 (*Variable: (EVar "х") represents (x:'a Expression)*)
-  EVar    of Variable
+    EVar    of Variable
   (*
   ((Char_Expre sion, Char_Expre erpxE_list_Expre sion) Pre_erpxE_list_Expre) sion Expre sion
   *)
@@ -176,17 +178,17 @@ and 'a_Expre sion = (** Type that adds variables and delayed computations. **)
   (*
   Variable (* Variables for expressions! (not for 'a). *)
   *)
-(*Generated*)
-| EInject of 'a_Expre (* It injects all constants of the type 'a_Expre. *) (*transparent*)
-(*Lazy and the rest*)
-| ELazy   of 'a_Expre sion Expre sion
+  (*Generated*)
+  | EInject of 'a_Expre (* It injects all constants of the type 'a_Expre. *) (*transparent*)
+  (*Lazy and the rest*)
+  | ELazy   of 'a_Expre sion Expre sion
 and (** An auxillary subtype; the type of the primitive expressions of expressions: **)
   'a_Expression Expre = (* this polytype must be a transformation of Expr polytype *)
  (* Q: All of its arguments must be expressions? A: Yes. *)
  (* Q: Can it see EInject?                       A: Yes. *)
-  HVar    of  Variable Expre sion(*Variable_Expre sion*) (*******!!!! Variable_Expre sion *)
-| HInject of 'a_Expression (*Expre sion*) (*transparent?*)
-| HLazy   of 'a_Expression Expre sion Expre sion
+    HVar    of  Variable_Expre sion(*Variable_Expre sion*) (*******!!!! Variable_Expre sion *)
+  | HInject of 'a_Expression (*Expre sion*) (*transparent?*)
+  | HLazy   of 'a_Expression Expre sion Expre sion
 (* alternative implementation?
 and (** An auxillary subtype; the type of the primitive expressions of expressions: **)
   'a_Expre sion_Expre = (* this polytype must be a transformation of Expr polytype *)
@@ -197,10 +199,22 @@ and (** An auxillary subtype; the type of the primitive expressions of expressio
 | HLazy   of 'a_Expression Expre sion_Expre sion
 ;
 *)
-and (*datatype*) Variable_Expre  = 
-  Hvari  of String_Expre sion Expre sion
+and (*datatype*)
+  Variable_Expre  = 
+    Hvari  of String_Expre sion Expre sion
 ;
+(**
+Apply the following polytype only on Expressions.
+**)
 type       'a Expression =       'a Expre sion; (* two steps to make a type of expressions *)
+
+(* Note:
+Variable is not just an expression, (partially?) because it is better if it has different printer than it would have if it was an alias for a String_Expression type, which printer would give `<"v">` for EVERY variable.
+*)
+
+(*
+Maybe introduce a "Enumeration" type, so there is no need in duplication of, e.g. Char and Char_Expre, Digit and Digit_Expre, etc. The enumeration type is just more primite variant of an expression type.)
+*)
 type Char_Expression = Char_Expre sion;
 PolyML.use "types/PreString.ML";
 
@@ -217,7 +231,7 @@ type Variable_Expre      = Variable Expre; (*??? no!*)
 *)
 
 
-type Variable_Expression = Variable Expression;
+type Variable_Expression = Variable_Expre sion;
 
 (*
 TODO: 
@@ -276,16 +290,20 @@ val _ =
     ()
   end;
 
+
+
 fun condquote (pp:pp_state) (between:string) : string = (
 let
   val alreadyq : bool = (#field_already_quoted pp)
 (*  val between = (sion_upp_hlp gr f (alqu pp:pp_state) w) *)
 in
-  if alreadyq then between else (String_Quote between)(*("<"^between^">")*)
+  if alreadyq then between else (string_Quote between)(*("<"^between^">")*)
 end
 );
 
 
+
+(*
 fun condquote222 (pp:pp_state) (between:string) : string = (
 let
   val alreadyq : bool = (#field_already_quoted pp)
@@ -294,6 +312,8 @@ in
   if alreadyq then between else ("\""^between^"\"")
 end
 );
+*)
+
 
 
 (*
@@ -387,7 +407,10 @@ and CharList_Expression_upp (pp:pp_state) (cle:CharList_Expression) : string ="t
 
 fun String_Expre_upp (pp:pp_state) (sh:String_Expre) : string = (*transparent*)
   case sh of
-    strih cle => (CharList_Expre_upp pp cle)
+    strih cle =>
+      (*cond pp*)
+      (CharList_Expre_upp (alqu pp) cle)
+;
 (*
   case sh of
     HVar    (ev:Variable_Expression) => Variable_Expression_upp (aqreset pp:pp_state) ev (
@@ -411,7 +434,7 @@ and String_Expre_upp = CharList
   | EInject sh => (*condquote222 (pp:pp_state)*) (String_Expre_upp ((*alqu*) pp) sh)
   | ELazy _ => "todo later222" 
 ****)
-;
+
 fun Variable_upp (pp:pp_state) ((vari v):Variable  ) : string =
   String_Expression_upp pp v;
   
@@ -450,9 +473,13 @@ fun sion_upp(*_hlp*) (*a_upp:'a -> string*)
 (pp:pp_state) (ae:'a_Expre sion) : string =
 (* print <...> not here! *)
   case (ae:'a_Expre sion) of
-    EVar    (v:Variable) => "("^(Variable_upp ((*aqreset*)(*alqu*) pp:pp_state) v)^":Var)"(*^":(_)sion"*)
-  | EInject (c:'a_Expre) => condquote (pp:pp_state) (a_Expre_upp ((*alqu*)(*aqreset*) pp:pp_state) c)(* print <...> not here! *)
-  | ELazy   (y:'a_Expre sion Expre sion) => (String_Antiquote (*"[|"^*)(
+    EVar    (v:Variable) =>
+      "("^(Variable_upp ((*aqreset*)(*alqu*) pp:pp_state) v)^":Var)"(*^":(_)sion"*)
+  | EInject (c:'a_Expre) =>
+      condquote (pp:pp_state) (a_Expre_upp ((*alqu*)(*aqreset*) pp:pp_state) c)
+      (* print <...>, but not here! *)
+  | ELazy   (y:'a_Expre sion Expre sion) =>
+      (string_Antiquote (*"[|"^*)(
     let
 (*
       fun a_Expression_upp (**) b = sion_upp_hlp (pp:pp_state) a_Expre_upp b;

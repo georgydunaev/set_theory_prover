@@ -1,5 +1,3 @@
-fun paren s = "("^s^")";
-
 (** unicode pretty printer (UTF-8) **)
 (* https://unicode-table.com/en/2200/ *)
 
@@ -14,9 +12,9 @@ val sEnQuad = "\226\128\128"; (*1/8*)
 
 val sStar = "\226\152\133 "; (*★, https://symbl.cc/en/collections/star-symbols/ , https://symbl.cc/en/2605/*)
 
-(* Avoid, because can be confused with a single quote. *)
-val sLQuote' = "\194\171"; (*https://symbl.cc/en/00AB/*) (* « *)
-val sRQuote' = "\194\187"; (*https://symbl.cc/en/00BB/*) (* » *)
+(* Avoid if possible, because it can be confused with a repeated single quote. *)
+val sLGuillemets = "\194\171"; (*https://symbl.cc/en/00AB/*) (* « *)
+val sRGuillemets = "\194\187"; (*https://symbl.cc/en/00BB/*) (* » *)
 
 (* Originally: "Use the double brackets for quoting instead."
    NOW: THESE BRACKETS ARE FOR TERM EQUIVALENCE CLASSES, 
@@ -55,8 +53,13 @@ val sRQuote' = "\194\187"; (*https://symbl.cc/en/00BB/*) (* » *)
    
    
 *)
-val sLAntiquote = "\226\159\166";  (*https://symbl.cc/en/27E6/  *) (* ⟦ *)
-val sRAntiquote = "\226\159\167";  (*https://symbl.cc/en/27E6/  *) (* ⟧ *)
+val sLWSquare = "\226\159\166";  (*https://symbl.cc/en/27E6/  *) (* ⟦ *)
+val sRWSquare = "\226\159\167";  (*https://symbl.cc/en/27E6/  *) (* ⟧ *)
+
+(*outdated
+val sLAntiquote = sLWSquare;
+val sRAntiquote = sRWSquare;
+*)
 
 (* Originally: Single quote for meta, antiquoting, just like tags in HTML.
    NOW THE OPPOSITE: THE QUOTE SYMBOL IS FOR QUOTING
@@ -67,8 +70,235 @@ val sRAntiquote = "\226\159\167";  (*https://symbl.cc/en/27E6/  *) (* ⟧ *)
    Better the opposite:
 
 *)
-val sLQuote = "\226\128\185"; (*https://symbl.cc/en/2039/*) (*‹*)
-val sRQuote = "\226\128\186"; (*https://symbl.cc/en/203A/*) (*›*)
+val sLAngle = "\226\128\185"; (*https://symbl.cc/en/2039/*) (*‹*)
+val sRAngle = "\226\128\186"; (*https://symbl.cc/en/203A/*) (*›*)
+
+val sLQ1 = "\226\128\152"; (*https://symbl.cc/en/2018/*) (* ‘ *)
+val sRQ1 = "\226\128\153"; (*https://symbl.cc/en/2019/*) (* ’ *)
+
+
+val sLQ2 = "\226\128\156"; (*https://symbl.cc/en/201C/*) (* “ *)
+val sRQ2 = "\226\128\157"; (*https://symbl.cc/en/201D/*) (* ” *)
+
+
+datatype QuotationSymbol =
+  LR of string * string
+;
+
+(*ASCII-UNICODE pair*)
+datatype AUP =
+  AUPI of QuotationSymbol * QuotationSymbol
+;
+
+fun AQS (aup:AUP) : QuotationSymbol =
+  case aup of
+    (AUPI (aqs,_)) => aqs
+;
+
+fun UQS (aup:AUP) : QuotationSymbol =
+  case aup of
+    (AUPI (_,uqs)) => uqs
+;
+
+val QSAngle = LR (sLAngle, sRAngle);
+
+fun useQS (qs:QuotationSymbol) (s:string) : string =
+  case qs of
+    LR (sL, sR) => sL ^ s ^ sR
+;
+
+
+val QSARound      = LR ("(", ")");
+val QSAAngle      = LR ("<", ">");
+val QSAGuillemets = LR ("<|", "|>"); (*because "QSAGuillemets = LR ("<<", ">>")" is confusing *)
+val QSAWSquare    = LR ("[|", "|]");
+val QSASiQu       = LR ("'", "'");
+val QSADoQu       = LR ("\"", "\"");
+
+val QSURound      = QSARound;
+val QSUAngle      = LR (sLAngle     , sRAngle     ); (* single angle *) 
+val QSUGuillemets = LR (sLGuillemets, sRGuillemets); (* double angle *)
+val QSUWSquare    = LR (sLWSquare   , sRWSquare   ); (* white square *)
+val QSUSiQu       = LR ("'", "'"); (*todo*)
+val QSUDoQu       = LR ("\"", "\""); (*todo*)
+
+
+
+val AUPRound      = AUPI (QSARound     , QSURound     );
+val AUPAngle      = AUPI (QSAAngle     , QSUAngle     );
+val AUPGuillemets = AUPI (QSAGuillemets, QSUGuillemets);
+val AUPWSquare    = AUPI (QSAWSquare   , QSUWSquare   );
+
+(*
+Choosing the symbols for (anti)quoation:
+*)
+val AUPParen_ref     = ref AUPRound  ;
+val AUPQuote_ref     = ref AUPAngle  ;
+val AUPAntiquote_ref = ref AUPWSquare;
+
+(*
+Choosing the encoding of all symbols:
+*)
+
+(* It is OK for optimisation, but only if it's necessary.
+val QSQuote_ref     = ref QSAngle  ;
+val QSAntiquote_ref = ref QSWSquare;
+
+fun string_Quote     s = useQS (!QSQuote_ref    ) s;
+fun string_Antiquote s = useQS (!QSAntiquote_ref) s;
+*)
+(*
+val unicode_on : bool ref = ref true;
+*)
+
+(*
+Instead of IF branching, it is better to build new functions once, when switched between ASCI and Unicode, because it's not supposed to be changed often.
+*)
+(*
+(Re-)Building of the printing functions:
+*)
+(*
+fun built_printers () =;
+*)
+datatype CharacterEncodingName =
+  ASCII
+| Unicode
+;
+
+fun project (ce:CharacterEncodingName) =
+  case ce of
+    ASCII   => AQS
+  | Unicode => UQS
+;
+
+
+fun notyet (_:string) : string = "(the printing method is not yet chosen)";
+
+val string_paren_ref     : (string -> string) ref = ref notyet;
+val string_Quote_ref     : (string -> string) ref = ref notyet;
+val string_Antiquote_ref : (string -> string) ref = ref notyet;
+
+fun string_paren     s = (!string_paren_ref    ) s;
+fun string_Quote     s = (!string_Quote_ref    ) s;
+fun string_Antiquote s = (!string_Antiquote_ref) s;
+
+(*old
+fun use_unicode (():unit) : unit =
+  character_encoding_ref := Unicode;
+        string_Quote_ref := (useQS (UQS (!AUPQuote_ref)    ));
+    string_Antiquote_ref := (useQS (UQS (!AUPAntiquote_ref)));
+;
+*)
+
+type builtEncoding = {
+  field_string_paren_ref     : (string -> string) ref,
+  field_string_Quote_ref     : (string -> string) ref,(*todo:"_quote_ref"*)
+  field_string_Antiquote_ref : (string -> string) ref
+}
+
+fun build_encoding (ce:CharacterEncodingName) : builtEncoding =
+  let
+    val pr : AUP -> QuotationSymbol = (project ce)
+    fun useRAUP (r:AUP ref) : string -> string = (useQS (pr (!r)))
+  in
+    {
+      field_string_paren_ref     = ref (useRAUP AUPParen_ref),
+      field_string_Quote_ref     = ref (useRAUP AUPQuote_ref),
+      field_string_Antiquote_ref = ref (useRAUP AUPAntiquote_ref)
+    }
+  end
+
+;
+val built_encoding_ASCII   = build_encoding ASCII  ;
+val built_encoding_Unicode = build_encoding Unicode;
+
+
+
+val character_encoding_ref = ref built_encoding_ASCII; (*default primitive encoding*)
+
+fun update_encoding () = (
+  let
+    val character_encoding = (!character_encoding_ref)
+  in 
+    string_paren_ref     := !(#field_string_paren_ref     character_encoding);
+    string_Quote_ref     := !(#field_string_Quote_ref     character_encoding);
+    string_Antiquote_ref := !(#field_string_Antiquote_ref character_encoding);
+    ()
+  end
+);
+
+update_encoding ();
+
+(* Whenever needed, use either 
+"
+character_encoding_ref := built_encoding_ASCII;
+update_encoding ();
+"
+or
+"
+character_encoding_ref := built_encoding_Unicode;
+update_encoding ();
+"
+.
+*)
+
+character_encoding_ref := built_encoding_Unicode;
+update_encoding ();
+
+
+(*
+fun set_encoding (be:builtEncoding) 
+
+set_encoding (built_encoding_Unicode);
+
+
+*)
+(*old
+val character_encoding_ref = ref Unicode;
+fun use_encoding (ce:CharacterEncodingName) : unit =
+  let
+    val pr : AUP -> QuotationSymbol = (project ce)
+    fun useRAUP (r:AUP ref) : string -> string = (useQS (pr (!r)))
+  in
+    character_encoding_ref := ce;
+          string_Quote_ref := useRAUP AUPQuote_ref    ;
+      string_Antiquote_ref := useRAUP AUPAntiquote_ref;
+      ()
+  end
+;
+use_encoding (!character_encoding_ref);
+*)
+  
+
+
+(* maybe it's better to pre-build all character encodings: then the fast switch will also be possible *)
+
+(* Something needs to be built. *)
+
+
+
+(* The default notation is chosen to be unicode. *)
+(*old
+val _ = use_unicode ();
+*)
+(*
+val _ = use_ANSCII ();
+*)
+(* obsolete
+fun string_Quote     s = useAUP (!AUPQuote_ref    ) s;
+fun string_Antiquote s = useAUP (!AUPAntiquote_ref) s;
+*)
+
+
+
+(*
+val sLQuote = !sLQuote_ref;
+val sRQuote = !sRQuote_ref;
+*)
+
+(* outdated
+val sLQuote = sLAngle;
+val sRQuote = sRAngle;
 
 fun UNICODEString_Quote     (s:string) : string =     sLQuote ^ s ^ sRQuote    ;
 fun UNICODEString_Antiquote (s:string) : string = sLAntiquote ^ s ^ sRAntiquote;
@@ -76,8 +306,15 @@ fun UNICODEString_Antiquote (s:string) : string = sLAntiquote ^ s ^ sRAntiquote;
 fun ASCIIString_Quote     (s:string) : string =  "<" ^ s ^ ">" ;
 fun ASCIIString_Antiquote (s:string) : string = "[|" ^ s ^ "|]";
 
+fun paren s = "(" ^ s ^ ")";
+
+fun rrr_Quote     (s:string) : string =  "<" ^ s ^ ">" ;
+
+
 val String_Quote     = UNICODEString_Quote    ;
 val String_Antiquote = UNICODEString_Antiquote;
+*)
+
 
 val sLSquiggle = "\226\135\156"; (*https://symbl.cc/en/21DC/*) (*⇜*)
 val sRSquiggle = "\226\135\157"; (*https://symbl.cc/en/21DD/*) (*⇝*)

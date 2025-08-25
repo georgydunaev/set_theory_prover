@@ -1911,9 +1911,10 @@ val        TYPE_COLOR = ref "";
 val                ENDL = ref "\n";
 
 fun print_endl s = print (s^(!ENDL));
-
+(*
 fun paren s = "("^s^")";
-fun parenf s flag = if flag then paren s else s;
+*)
+fun parenf s flag = if flag then string_paren s else s;
 
 fun display_metalevel (s:string) (l:nat) : string =
   s ^ (String.concat (List.tabulate ((Nat.toInt l), fn _ => "'")))
@@ -2228,7 +2229,7 @@ fun VariabOc_toString (st:pp_state) ((w,ty):TyVariable) : string =
 
 fun TyVariable_toString (st:pp_state) ((w,ty):TyVariable): string =
   case w of (namelvl (na,lvl,h)) =>
-  "("^(
+  string_paren (
   (
   VariabOc_toString (st:pp_state) ((w,ty):TyVariable)
   )
@@ -2236,7 +2237,7 @@ fun TyVariable_toString (st:pp_state) ((w,ty):TyVariable): string =
   (
   ":" ^ (!CongType_upp_ref st ty)
   )
-  )^")"
+  )
 ;
 
 (*
@@ -2292,8 +2293,8 @@ val  PropTermVarOc_toString = VarOc_toString TProp;
 (*
 fun Shift_upp (pp:pp_state->'a->string) (st:pp_state) (sh:'a Shift) : string = 
   case sh of
-    Quote     a =>  String_Quote     (pp (cntinc st)(*(cur:Nat.t) bound (cnt+1)*) a)
-  | Antiquote a =>  String_Antiquote (pp (cntdec st)(*(cur:Nat.t) bound (cnt-1)*) a)
+    Quote     a =>  string_Quote     (pp (cntinc st)(*(cur:Nat.t) bound (cnt+1)*) a)
+  | Antiquote a =>  string_Antiquote (pp (cntdec st)(*(cur:Nat.t) bound (cnt-1)*) a)
 ;
 *)
 
@@ -2343,9 +2344,9 @@ let
 in
   case at of 
     EEVar       v   => (VarOc_toString ty false) (st:pp_state) v
-  | EEQuote     a   => String_Quote (a_pp (cntinc st) a )
+  | EEQuote     a   => string_Quote (a_pp (cntinc st) a )
 (*
-| EEAntiquote att => String_Antiquote (TermTermTerm_upp tty att_upp (cntdec st) att )
+| EEAntiquote att => string_Antiquote (TermTermTerm_upp tty att_upp (cntdec st) att )
 *) 
 end
 );
@@ -2359,8 +2360,8 @@ let
 in
   case at of 
     EVar       v   => (VarOc_toString ty false) (st:pp_state) v
-  | EQuote     a   => String_Quote     (a_pp (cntinc st) a )
-  | EAntiquote att => String_Antiquote (TermTerm_upp tty att_pp (cntdec st) att ) 
+  | EQuote     a   => string_Quote     (a_pp (cntinc st) a )
+  | EAntiquote att => string_Antiquote (TermTerm_upp tty att_pp (cntdec st) att ) 
 end
 );
 *)
@@ -2420,11 +2421,11 @@ and
     else
       colfofx TYPE_COLOR "Term" (!CongType_upp_ref (cntinc st) a)
   (*
-  ( * String_Quote * ) (CongType_pp (cntinc st) a ) ^ "Term"
+  ( * string_Quote * ) (CongType_pp (cntinc st) a ) ^ "Term"
   *)
   | EAntiquote att => (ERROR "WIP: CongTypeTerm_pp: EAntiquote")
   | EVal       va  => (ERROR "WIP: CongTypeTerm_pp: EVal")
-  (*String_Antiquote (TermTerm_upp tty att_pp (cntdec st) att )*)
+  (*string_Antiquote (TermTerm_upp tty att_pp (cntdec st) att )*)
 ;
 (*
 and CongType =
@@ -2713,9 +2714,9 @@ let
 in
   case at of 
     EEVar       v   => (VarOc_toString ty false) (st:pp_state) v
-  | EEQuote     a   => String_Quote (a_upp (cntinc st) a )
+  | EEQuote     a   => string_Quote (a_upp (cntinc st) a )
 (*
-| EEAntiquote att => String_Antiquote (TermTermTermTerm_upp tty att_upp (cntdec st) att )
+| EEAntiquote att => string_Antiquote (TermTermTermTerm_upp tty att_upp (cntdec st) att )
 *) 
 end
 );
@@ -2732,9 +2733,9 @@ let
 in
   case at of 
     EEVar       v   => TyVariableCond_toString st (v,ty)(*(VarOc_toString ty false) (st:pp_state) v*)
-  | EEQuote     a   => String_Quote (a_upp (cntinc st) a )
+  | EEQuote     a   => string_Quote (a_upp (cntinc st) a )
 (*
-| EEAntiquote att => String_Antiquote (TermTermTerm_upp tty att_upp (cntdec st) att )
+| EEAntiquote att => string_Antiquote (TermTermTerm_upp tty att_upp (cntdec st) att )
 *)
   | EEVal       va  => colfofx (ref Cyan) ("EEVal") (!Value_upp_ref st va)
 (*
@@ -2753,8 +2754,8 @@ let
 in
   case at of 
     EVar       v   => TyVariableCond_toString st (v,ty) (*(VarOc_toString ty false) (st:pp_state) v*)
-  | EQuote     a   => String_Quote     (a_upp (cntinc st) a )
-  | EAntiquote att => String_Antiquote (TermTerm_upp tty att_upp (cntdec st) att ) 
+  | EQuote     a   => string_Quote     (a_upp (cntinc st) a )
+  | EAntiquote att => string_Antiquote (TermTerm_upp tty att_upp (cntdec st) att ) 
   | EVal       va  =>
     (String_toColoredString ("EVal") (ref Cyan))
      ^"("^(!Value_upp_ref st va)^")"
@@ -2844,7 +2845,7 @@ and     ClassTerm_upp (st:pp_state) (x:ClassTerm) : string =
     CVar v => TyVariableCond_toString st (v,OClass) (*ClassTermVarOc_toString false (st:pp_state) v*)
   | Cc     => ("c") (* letter of default color(white) means constant *)
 (*
-  | CEps (v,f) => paren(sEps^(ClassTerm_upp (CVO (v,CBound)))^":"^(PropTerm_upp f))
+  | CEps (v,f) => string_paren(sEps^(ClassTerm_upp (CVO (v,CBound)))^":"^(PropTerm_upp f))
   | CNone => "None"
   | CAny  => "Any"
 *)
@@ -2886,7 +2887,15 @@ and     ClassTerm_upp (st:pp_state) (x:ClassTerm) : string =
 (*
   | CShift ts => Shift_upp (ClassTerm_upp) (st:pp_state) ts
 *)
-  | CAntiquote ctt => sLAntiquote (*"CAntiquote("*)^(ClassTermTerm_upp st ctt(*Term_upp OClass (ClassTerm_upp) st ctt*))^sRAntiquote(*")"*)
+  | CAntiquote ctt =>
+(* oudated:
+  sLAntiquote (*"CAntiquote("*)^
+  
+  (ClassTermTerm_upp st ctt(*Term_upp OClass (ClassTerm_upp) st ctt*))
+  
+  ^sRAntiquote(*")"*)
+*)
+   string_Antiquote (ClassTermTerm_upp st ctt)
 and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
  Restr_upp (st:pp_state) (x:Restr) : string =
   case x of
@@ -2971,7 +2980,8 @@ and
 (*DEPRECATED
   | FShift fs => Shift_upp (PropTerm_upp) (st:pp_state) fs 
 *)
-  | FAntiquote ptt => sLAntiquote(*"FAntiquote("*)^(Term_upp OProp (PropTerm_upp) st ptt)^sRAntiquote(*")"*)
+  | FAntiquote ptt => (*sLAntiquote(*"FAntiquote("*)^(Term_upp OProp (PropTerm_upp) st ptt)^sRAntiquote(*")"*)*)
+  string_Antiquote (Term_upp OProp (PropTerm_upp) st ptt)  
   end
 and
  PropTerm_upp (st:pp_state) (x:PropTerm) = PropTerm_upp_hlp (st:pp_state) (x:PropTerm) true(*false*)
