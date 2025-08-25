@@ -154,10 +154,8 @@ fun Char2char (x:Char) : char = x;
 
 (* A constructor is called trivial, when it has no parameters. *)
 type Char_Expre = Char; (* It is possible, since Char has no non-trivial constructors.*)
-fun Char_HInject (x:Char) : Char_Expre  = x;
-
-fun Char_upp       (pp) (c :Char      ) : string = str (Char2char c);
-fun Char_Expre_upp (pp) (ce:Char_Expre) : string = Char_upp pp ce   ;
+fun Char_HInject    (x:Char) : Char_Expre  = x; (*BAD NAMING!*)
+fun Char2Char_Expre (x:Char) : Char_Expre  = x;
 
 
 (*

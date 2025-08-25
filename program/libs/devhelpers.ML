@@ -17,3 +17,8 @@ in
 end
 );
 
+(* Examples:
+
+mysigprint "LIST";
+mysigprint "STRING";
+*)

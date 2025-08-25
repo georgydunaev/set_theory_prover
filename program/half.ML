@@ -290,8 +290,16 @@ val _ =
     ()
   end;
 
+fun surr (f:string->string) (g_pp:'a->string) (pp:pp_state) (a:'a) : string = (
+  let
+    val alreadyq : bool = (#field_already_quoted pp)
+  in
+    if alreadyq then (g_pp a) else (f (g_pp a))
+  end
+);
 
-fun surroundnew (f:string->string) (g:pp_state->'a->string) (pp:pp_state) (a:'a) : string = (
+
+fun surroundnew_upp (f:string->string) (g:pp_state->'a->string) (pp:pp_state) (a:'a) : string = (
   let
     val alreadyq : bool = (#field_already_quoted pp)
   in
@@ -299,7 +307,7 @@ fun surroundnew (f:string->string) (g:pp_state->'a->string) (pp:pp_state) (a:'a)
   end
 );
 
-fun condquotenew pp a = surroundnew string_termquote pp a;
+fun condquotenew pp a = surroundnew_upp string_termquote pp a;
 
 (* OK
 fun surround (f:string->string) (pp:pp_state) (between:string) : string = (
@@ -328,6 +336,7 @@ end
 
 
 
+
 (*
 list of chars has special printer.
 *)
@@ -346,8 +355,17 @@ fun Char_list_upp (:Char_Expre sion) : string =
 
 *)
 
-type CharList_Expre      = Char_Expre erpxE_list_Expre;
-type CharList_Expression = CharList_Expre sion;
+type 'a List = 'a list; (*todo more?*)
+fun List2list l = l;
+fun list2List l = l;
+
+type Char_List            = Char List;
+ 
+
+
+
+type Char_List_Expre      = Char_Expre erpxE_list_Expre;
+type Char_List_Expression = Char_List_Expre sion;
 (*
 
 'Char list_Expre  === 'Char_Expre erpxE_list_Expre
@@ -378,11 +396,11 @@ val Char_Expression_Expression_upp_ref : (pp_state->(Char_Expre sion Expression)
 (*...*)
 
 
-val CharList_Expression_upp_ref : (pp_state->(CharList_Expre sion)->string) ref =
+val Char_List_Expression_upp_ref : (pp_state->(Char_List_Expre sion)->string) ref =
   ref blank;
-fun CharList_Expression_upp pp ce = !CharList_Expression_upp_ref pp ce;
+fun Char_List_Expression_upp pp ce = !Char_List_Expression_upp_ref pp ce;
 
-val CharList_Expression_Expression_upp_ref : (pp_state->(CharList_Expre sion Expression)->string) ref =
+val Char_List_Expression_Expression_upp_ref : (pp_state->(Char_List_Expre sion Expression)->string) ref =
   ref blank;
 (*...*)
 
@@ -400,34 +418,79 @@ fun Variable_Expression_upp (pp:pp_state) (se:Variable_Expression) : string =
 val Variable_Expression_Expression_upp_ref : (pp_state->(Variable_Expression Expression)->string) ref = ref blank;
 (*...*)
 
-  
-fun CharList_Expre_upp (pp:pp_state) (clh:Char_Expre erpxE_list_Expre) : string =
+(* Char_List_Expre_upp:
+1) It is a prototype for A_List_Expre_upp, not for String_Expre_upp.
+2) change _upp to something else later, since it is intended not only for Unicode anymore.
+*)
+fun Char_List_Expre_upp (pp:pp_state) (clh:Char_Expre erpxE_list_Expre) : string =
 (*
-CharList_Expre === (Char_Expre erpxE_list_Expre)
+Char_List_Expre === (Char_Expre erpxE_list_Expre)
 "todo"
 *)
   case clh of
-    HNil  => ""
+    HNil  => "[]"
   | HCons ((ce,ta):(Char_Expre sion) * (Char_Expre erpxE_list_Expre sion)) =>
+      (Char_Expression_upp ((*aqreset!*)alqu pp) ce)
+      ^"::"^
+      (Char_List_Expression_upp (alqu pp) ta)
+(* this is not good, but works:
       (Char_Expression_upp pp ce)
       ^
-      (CharList_Expression_upp (alqu pp) ta)
+      (Char_List_Expression_upp (alqu pp) ta)
+*)
 ;
 (*
-and CharList_Expression_upp (pp:pp_state) (cle:CharList_Expression) : string ="todo"
+and Char_List_Expression_upp (pp:pp_state) (cle:Char_List_Expression) : string ="todo"
 *)
+(*FIRST: something different*)
+(*fun surr (f:string->string) (g_pp:'a->string) (pp:pp_state) (a:'a) : string = *)
 
-fun String_Expre_upp (pp:pp_state) (sh:String_Expre) : string = (*transparent*)
+fun Char_upp       (pp:pp_state) (c :Char      ) : string =
+  surr string_charquote str pp (Char2char c)
+;
+
+fun Char_Expre_upp (pp:pp_state) (ce:Char_Expre) : string =
+  Char_upp (aqreset pp) ce;
+
+(*
+fun Char_List_upp (pp:pp_state) (c:Char_List) : string =
+  surr string_listquote str pp (Char2char c)
+(*   string_charquote (str (Char2char c))*)
+;
+*)
+fun Char_List_upp (pp:pp_state) (cl:Char_List) : string = 
+  let
+    val sl  = (List.map (Char_upp (aqreset pp)) (List2list cl))
+    val cct = (String.concatWith ";" sl)
+    val ret = (surr string_list (fn x=>x) (aqreset pp) cct) (*???*)
+    (*val ret = ("["^cct^"]")*)
+  in
+    ret
+  end
+;
+
+
+
+(*SECOND: something related*)
+(*type String = Char list; is too simple*)
+
+fun String_upp (pp:pp_state) (sh:String) : string =
+  case sh of
+    (*stri*) cle =>
+      surroundnew_upp string_textquote Char_List_upp (alqu pp) cle  (*wrong!*)
+;
+
+fun String_Expre_upp (pp:pp_state) (sh:String_Expre) : string = (*transparent? no? yes or no?*)
   case sh of
     strih cle =>
       (*cond pp*)
-      surroundnew string_textquote CharList_Expre_upp (alqu pp) cle
+      surroundnew_upp string_textquote Char_List_Expre_upp (alqu pp) cle
 (* OK 
       surround string_termquote pp between   
-           (CharList_Expre_upp (alqu pp) cle)   
+           (Char_List_Expre_upp (alqu pp) cle)   
 *)
 (*
-      (CharList_Expre_upp (alqu pp) cle)
+      (Char_List_Expre_upp (alqu pp) cle)
 *)
 ;
 (*
@@ -439,8 +502,8 @@ fun String_Expre_upp (pp:pp_state) (sh:String_Expre) : string = (*transparent*)
       )
   | HLazy   (ey:'a_Expression Expression Expression) => "dfghj"
 *)
-(* String == CharList
-and String_Expre_upp = CharList
+(* String == Char_List
+and String_Expre_upp = Char_List
 *)
 (****DEL
 (* todo: make it a reference *)
@@ -485,7 +548,9 @@ val _ = Unit_Expression_Expression_upp_ref := Unit_Expression_Expression_upp;
 (**
 When xxxExpre is defined manually, thenn xxxExpression must also be defined manually.
 **)
-
+(*
+todo?: make expressions store it's type
+*)
 fun sion_upp(*_hlp*) (*a_upp:'a -> string*)
 (a_EE_upp_ref : (pp_state -> ('a_Expre sion Expre sion) -> string) ref )
 (a_Expre_upp  : pp_state -> 'a_Expre -> string)
@@ -565,9 +630,9 @@ val _ : unit =
 
 val _ : unit =
   (
-  (CharList_Expression_upp_ref : ((pp_state) -> (CharList_Expre sion) -> string) ref)
+  (Char_List_Expression_upp_ref : ((pp_state) -> (Char_List_Expre sion) -> string) ref)
   :=
-  (sion_upp CharList_Expression_Expression_upp_ref CharList_Expre_upp)
+  (sion_upp Char_List_Expression_Expression_upp_ref Char_List_Expre_upp)
   );
 
 val _ : unit =
@@ -722,8 +787,36 @@ val _ = meta_test "print (Nat_Expression_upp pp_init en1plus2)";
 val s1 = string2String "qwertyuiop";
 val _ = meta_test "print (String_upp pp_init s1)";
 
-val es1 = EQuote s1;
-val _ = meta_test "print (String_Expression_upp pp_init es1)";
+fun String2Char_List (s:String) : Char_List = 
+  case s of
+    (*stri*) cl => cl
+;
+(*
+datatype 'Char_Expre erpxE_list_Expre = (*transparent*)
+    HNil
+  | HCons of ('Char_Expre sion) * ('Char_Expre erpxE_list_Expre sion)
+
+*)
+fun Char_List2Char_List_Expre (cl:Char_List) : Char_List_Expre =
+  case cl of
+    []     => HNil
+  | he::ta => HCons (EInject (Char2Char_Expre he), EInject (Char_List2Char_List_Expre ta))
+;
+
+val lc1 : Char_List = String2Char_List s1;
+val hlc1 : Char_List_Expre = Char_List2Char_List_Expre lc1;
+val elc1 : Char_List_Expre sion = (EInject hlc1);
+(*
+val ecl1 = EInject (HInject lc1);
+*)
+val _ = meta_test "print (Char_List_Expression_upp pp_init elc1)";
+
+(* todo
+val es1 = EInject (HInject s1);
+
+val _   = meta_test "print (String_Expression_upp pp_init es1)";
+*)
+
 
 (*
 Def.: enm is "m", also a term of natural numbers.
