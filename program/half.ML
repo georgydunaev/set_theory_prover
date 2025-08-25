@@ -291,17 +291,29 @@ val _ =
   end;
 
 
+fun surroundnew (f:string->string) (g:pp_state->'a->string) (pp:pp_state) (a:'a) : string = (
+  let
+    val alreadyq : bool = (#field_already_quoted pp)
+  in
+    if alreadyq then (g pp a) else (f (g pp a))
+  end
+);
 
-fun condquote (pp:pp_state) (between:string) : string = (
-let
-  val alreadyq : bool = (#field_already_quoted pp)
-(*  val between = (sion_upp_hlp gr f (alqu pp:pp_state) w) *)
-in
-  if alreadyq then between else (string_quote between)(*("<"^between^">")*)
-end
+fun condquotenew pp a = surroundnew string_termquote pp a;
+
+(* OK
+fun surround (f:string->string) (pp:pp_state) (between:string) : string = (
+  let
+    val alreadyq : bool = (#field_already_quoted pp)
+  (*  val between = (sion_upp_hlp gr f (alqu pp:pp_state) w) *)
+  in
+    if alreadyq then between else (f between)(*("<"^between^">")*)
+  end
 );
 
 
+fun condquote pp between = surround string_termquote pp between;
+*)
 
 (*
 fun condquote222 (pp:pp_state) (between:string) : string = (
@@ -409,7 +421,14 @@ fun String_Expre_upp (pp:pp_state) (sh:String_Expre) : string = (*transparent*)
   case sh of
     strih cle =>
       (*cond pp*)
+      surroundnew string_textquote CharList_Expre_upp (alqu pp) cle
+(* OK 
+      surround string_termquote pp between   
+           (CharList_Expre_upp (alqu pp) cle)   
+*)
+(*
       (CharList_Expre_upp (alqu pp) cle)
+*)
 ;
 (*
   case sh of
@@ -476,10 +495,13 @@ fun sion_upp(*_hlp*) (*a_upp:'a -> string*)
     EVar    (v:Variable) =>
       "("^(Variable_upp ((*aqreset*)(*alqu*) pp:pp_state) v)^":Var)"(*^":(_)sion"*)
   | EInject (c:'a_Expre) =>
+(* OK
       condquote (pp:pp_state) (a_Expre_upp ((*alqu*)(*aqreset*) pp:pp_state) c)
+*)
+      (condquotenew a_Expre_upp ((*alqu*)(*aqreset*) pp:pp_state) c)
       (* print <...>, but not here! *)
   | ELazy   (y:'a_Expre sion Expre sion) =>
-      (string_antiquote (*"[|"^*)(
+      (string_termantiq (*"[|"^*)(
     let
 (*
       fun a_Expression_upp (**) b = sion_upp_hlp (pp:pp_state) a_Expre_upp b;
@@ -697,6 +719,11 @@ val _ = meta_test "print (Nat_Expression_upp pp_init enZero)";
 val _ = meta_test "print (Nat_Expression_upp pp_init enm)";
 val _ = meta_test "print (Nat_Expression_upp pp_init en1plus2)";
 
+val s1 = string2String "qwertyuiop";
+val _ = meta_test "print (String_upp pp_init s1)";
+
+val es1 = EQuote s1;
+val _ = meta_test "print (String_Expression_upp pp_init es1)";
 
 (*
 Def.: enm is "m", also a term of natural numbers.

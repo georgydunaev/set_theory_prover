@@ -2293,8 +2293,8 @@ val  PropTermVarOc_toString = VarOc_toString TProp;
 (*
 fun Shift_upp (pp:pp_state->'a->string) (st:pp_state) (sh:'a Shift) : string = 
   case sh of
-    Quote     a =>  string_quote     (pp (cntinc st)(*(cur:Nat.t) bound (cnt+1)*) a)
-  | Antiquote a =>  string_antiquote (pp (cntdec st)(*(cur:Nat.t) bound (cnt-1)*) a)
+    Quote     a =>  string_termquote     (pp (cntinc st)(*(cur:Nat.t) bound (cnt+1)*) a)
+  | Antiquote a =>  string_termantiq (pp (cntdec st)(*(cur:Nat.t) bound (cnt-1)*) a)
 ;
 *)
 
@@ -2344,9 +2344,9 @@ let
 in
   case at of 
     EEVar       v   => (VarOc_toString ty false) (st:pp_state) v
-  | EEQuote     a   => string_quote (a_pp (cntinc st) a )
+  | EEQuote     a   => string_termquote (a_pp (cntinc st) a )
 (*
-| EEAntiquote att => string_antiquote (TermTermTerm_upp tty att_upp (cntdec st) att )
+| EEAntiquote att => string_termantiq (TermTermTerm_upp tty att_upp (cntdec st) att )
 *) 
 end
 );
@@ -2360,8 +2360,8 @@ let
 in
   case at of 
     EVar       v   => (VarOc_toString ty false) (st:pp_state) v
-  | EQuote     a   => string_quote     (a_pp (cntinc st) a )
-  | EAntiquote att => string_antiquote (TermTerm_upp tty att_pp (cntdec st) att ) 
+  | EQuote     a   => string_termquote     (a_pp (cntinc st) a )
+  | EAntiquote att => string_termantiq (TermTerm_upp tty att_pp (cntdec st) att ) 
 end
 );
 *)
@@ -2421,11 +2421,11 @@ and
     else
       colfofx TYPE_COLOR "Term" (!CongType_upp_ref (cntinc st) a)
   (*
-  ( * string_quote * ) (CongType_pp (cntinc st) a ) ^ "Term"
+  ( * string_termquote * ) (CongType_pp (cntinc st) a ) ^ "Term"
   *)
   | EAntiquote att => (ERROR "WIP: CongTypeTerm_pp: EAntiquote")
   | EVal       va  => (ERROR "WIP: CongTypeTerm_pp: EVal")
-  (*string_antiquote (TermTerm_upp tty att_pp (cntdec st) att )*)
+  (*string_termantiq (TermTerm_upp tty att_pp (cntdec st) att )*)
 ;
 (*
 and CongType =
@@ -2714,9 +2714,9 @@ let
 in
   case at of 
     EEVar       v   => (VarOc_toString ty false) (st:pp_state) v
-  | EEQuote     a   => string_quote (a_upp (cntinc st) a )
+  | EEQuote     a   => string_termquote (a_upp (cntinc st) a )
 (*
-| EEAntiquote att => string_antiquote (TermTermTermTerm_upp tty att_upp (cntdec st) att )
+| EEAntiquote att => string_termantiq (TermTermTermTerm_upp tty att_upp (cntdec st) att )
 *) 
 end
 );
@@ -2733,9 +2733,9 @@ let
 in
   case at of 
     EEVar       v   => TyVariableCond_toString st (v,ty)(*(VarOc_toString ty false) (st:pp_state) v*)
-  | EEQuote     a   => string_quote (a_upp (cntinc st) a )
+  | EEQuote     a   => string_termquote (a_upp (cntinc st) a )
 (*
-| EEAntiquote att => string_antiquote (TermTermTerm_upp tty att_upp (cntdec st) att )
+| EEAntiquote att => string_termantiq (TermTermTerm_upp tty att_upp (cntdec st) att )
 *)
   | EEVal       va  => colfofx (ref Cyan) ("EEVal") (!Value_upp_ref st va)
 (*
@@ -2754,8 +2754,8 @@ let
 in
   case at of 
     EVar       v   => TyVariableCond_toString st (v,ty) (*(VarOc_toString ty false) (st:pp_state) v*)
-  | EQuote     a   => string_quote     (a_upp (cntinc st) a )
-  | EAntiquote att => string_antiquote (TermTerm_upp tty att_upp (cntdec st) att ) 
+  | EQuote     a   => string_termquote     (a_upp (cntinc st) a )
+  | EAntiquote att => string_termantiq (TermTerm_upp tty att_upp (cntdec st) att ) 
   | EVal       va  =>
     (String_toColoredString ("EVal") (ref Cyan))
      ^"("^(!Value_upp_ref st va)^")"
@@ -2895,7 +2895,7 @@ and     ClassTerm_upp (st:pp_state) (x:ClassTerm) : string =
   
   ^sRAntiquote(*")"*)
 *)
-   string_antiquote (ClassTermTerm_upp st ctt)
+   string_termantiq (ClassTermTerm_upp st ctt)
 and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
  Restr_upp (st:pp_state) (x:Restr) : string =
   case x of
@@ -2981,7 +2981,7 @@ and
   | FShift fs => Shift_upp (PropTerm_upp) (st:pp_state) fs 
 *)
   | FAntiquote ptt => (*sLAntiquote(*"FAntiquote("*)^(Term_upp OProp (PropTerm_upp) st ptt)^sRAntiquote(*")"*)*)
-  string_antiquote (Term_upp OProp (PropTerm_upp) st ptt)  
+  string_termantiq (Term_upp OProp (PropTerm_upp) st ptt)  
   end
 and
  PropTerm_upp (st:pp_state) (x:PropTerm) = PropTerm_upp_hlp (st:pp_state) (x:PropTerm) true(*false*)

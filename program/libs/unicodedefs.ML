@@ -3,7 +3,7 @@
 
 (* https://graphicdesign.stackexchange.com/questions/127427/what-are-the-function-of-em-and-en-spaces *)
 
-(*Whitespaces:*)
+(* Whitespaces: *)
 
 (*https://symbl.cc/en/2004/*)
 val sEm     = "\226\128\131"; (*1*)
@@ -86,6 +86,7 @@ val sRQ2 = "\226\128\157"; (*https://symbl.cc/en/201D/*) (* ” *)
 TODO: switch paring of paretheses and unicode pairing, 
 because then it will be useful for unary symbols too.
 *)
+
 (*
 datatype AUSymbol =
   AUSI of ASymbol * USymbol
@@ -120,6 +121,7 @@ type 'a LeftRight =
   field_left  :  'a,
   field_right :  'a
 };
+
 (* todo:
 type QuotationSymbol = AUSymbol LeftRight
 *)
@@ -161,34 +163,39 @@ A: using one additional ASCII parentheses, like "display(" and ")".
 Whether implement it or not is not yet decided. (low priority) 
 *)
 
-val QSARound      = LR ("(", ")");
-val QSAAngle      = LR ("<", ">");
-val QSAGuillemets = LR ("<|", "|>"); (* because "QSAGuillemets = LR ("<<", ">>")" is confusing *)
-val QSAWSquare    = LR ("[|", "|]");
-val QSASiQu       = LR ("'", "'");
-val QSADoQu       = LR ("\"", "\"");
+val QSA_Round      = LR ("(", ")");
+val QSA_Angle      = LR ("<", ">");
+val QSA_Guillemets = LR ("<|", "|>"); (* because "QSAGuillemets = LR ("<<", ">>")" is confusing *)
+val QSA_WSquare    = LR ("[|", "|]");
+val QSA_SiQu       = LR ("'", "'");
+val QSA_DoQu       = LR ("\"", "\"");
 
-val QSURound      = QSARound;
-val QSUAngle      = LR (sLAngle     , sRAngle     ); (* single angle *) 
-val QSUGuillemets = LR (sLGuillemets, sRGuillemets); (* double angle *)
-val QSUWSquare    = LR (sLWSquare   , sRWSquare   ); (* white square *)
-val QSUSiQu       = LR (sLQ1, sRQ1); (* *)
-val QSUDoQu       = LR (sLQ2, sLQ2); (* *)
-
-
-val AUPRound      = AUPI (QSARound     , QSURound     );
-val AUPAngle      = AUPI (QSAAngle     , QSUAngle     );
-val AUPGuillemets = AUPI (QSAGuillemets, QSUGuillemets);
-val AUPWSquare    = AUPI (QSAWSquare   , QSUWSquare   );
+val QSU_Round      = QSA_Round;
+val QSU_Angle      = LR (sLAngle     , sRAngle     ); (* single angle *) 
+val QSU_Guillemets = LR (sLGuillemets, sRGuillemets); (* double angle *)
+val QSU_WSquare    = LR (sLWSquare   , sRWSquare   ); (* white square *)
+val QSU_SiQu       = LR (sLQ1        , sRQ1        ); (* single mark  *)
+val QSU_DoQu       = LR (sLQ2        , sLQ2        ); (* double mark  *)
 
 
+val AUP_Round      = AUPI (QSA_Round     , QSU_Round     );
+val AUP_Angle      = AUPI (QSA_Angle     , QSU_Angle     );
+val AUP_Guillemets = AUPI (QSA_Guillemets, QSU_Guillemets);
+val AUP_WSquare    = AUPI (QSA_WSquare   , QSU_WSquare   );
+val AUP_DoQu       = AUPI (QSA_DoQu      , QSU_DoQu      );
+
+(* TODO:
 val AUPBStar = sStar
+*)
+
 (*
 Choosing the enclosing symbols for (anti)quotation, parentheses, etc:
 *)
-val AUPParen_ref     = ref AUPRound  ;
-val AUPQuote_ref     = ref AUPAngle  ;
-val AUPAntiquote_ref = ref AUPWSquare;
+
+val AUP_Paren_ref     = ref AUP_Round  ;
+val AUP_TextQuote_ref = ref AUP_DoQu   ;
+val AUP_TermQuote_ref = ref AUP_Angle  ;
+val AUP_TermAntiq_ref = ref AUP_WSquare;
 
 (*
 Choosing the encoding of all symbols:
@@ -209,17 +216,23 @@ fun project (ce:CharacterEncodingName) =
 fun notyet (_:string) : string = "(the printing method is not yet chosen)";
 
 val string_paren_ref     : (string -> string) ref = ref notyet;
-val string_quote_ref     : (string -> string) ref = ref notyet;
-val string_antiquote_ref : (string -> string) ref = ref notyet;
+val string_textquote_ref : (string -> string) ref = ref notyet;
+val string_termquote_ref : (string -> string) ref = ref notyet;
+val string_termantiq_ref : (string -> string) ref = ref notyet;
 
 fun string_paren     s = (!string_paren_ref    ) s;
-fun string_quote     s = (!string_quote_ref    ) s;
-fun string_antiquote s = (!string_antiquote_ref) s;
+fun string_textquote s = (!string_textquote_ref) s;
+(* todo?
+fun string_textanti s = (!string_textquote_ref) s;
+*)
+fun string_termquote s = (!string_termquote_ref) s;
+fun string_termantiq s = (!string_termantiq_ref) s;
 
 type builtEncoding = {
   field_string_paren_ref     : (string -> string) ref,
-  field_string_quote_ref     : (string -> string) ref,
-  field_string_antiquote_ref : (string -> string) ref
+  field_string_textquote_ref : (string -> string) ref,
+  field_string_termquote_ref : (string -> string) ref,
+  field_string_termantiq_ref : (string -> string) ref
 }
 
 (*
@@ -232,9 +245,10 @@ fun build_encoding (ce:CharacterEncodingName) : builtEncoding =
     fun useRAUP (r:AUP ref) : string -> string = (useQS (pr (!r)))
   in
     {
-      field_string_paren_ref     = ref (useRAUP AUPParen_ref),
-      field_string_quote_ref     = ref (useRAUP AUPQuote_ref),
-      field_string_antiquote_ref = ref (useRAUP AUPAntiquote_ref)
+      field_string_paren_ref     = ref (useRAUP AUP_Paren_ref),
+      field_string_textquote_ref = ref (useRAUP AUP_TextQuote_ref),
+      field_string_termquote_ref = ref (useRAUP AUP_TermQuote_ref),
+      field_string_termantiq_ref = ref (useRAUP AUP_TermAntiq_ref)
     }
   end
 
@@ -254,8 +268,9 @@ fun update_encoding () = (
     val character_encoding = (!character_encoding_ref)
   in 
     string_paren_ref     := !(#field_string_paren_ref     character_encoding);
-    string_quote_ref     := !(#field_string_quote_ref     character_encoding);
-    string_antiquote_ref := !(#field_string_antiquote_ref character_encoding);
+    string_textquote_ref := !(#field_string_textquote_ref character_encoding);
+    string_termquote_ref := !(#field_string_termquote_ref character_encoding);
+    string_termantiq_ref := !(#field_string_termantiq_ref character_encoding);
     ()
   end
 );
