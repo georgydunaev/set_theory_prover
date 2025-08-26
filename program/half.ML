@@ -308,6 +308,15 @@ val _ =
     ()
   end;
 
+fun sur0 (f:string->string) (pp:pp_state) (g_pp_a:string) : string = (
+  let
+    val alreadyq : bool = (#field_already_quoted pp)
+  in
+    if alreadyq then (g_pp_a) else (f (g_pp_a))
+  end
+);
+
+
 fun surr (f:string->string) (g_pp:'a->string) (pp:pp_state) (a:'a) : string = (
   let
     val alreadyq : bool = (#field_already_quoted pp)
@@ -325,8 +334,9 @@ fun surroundnew_upp (f:string->string) (g:pp_state->'a->string) (pp:pp_state) (a
   end
 );
 
-fun condquotenew pp a = surroundnew_upp string_termquote pp a;
+fun condquotenew pp g a = surroundnew_upp string_termquote g pp a;
 
+fun Expression_surround pp g_pp_a = sur0 string_termquote pp g_pp_a;
 (* OK
 fun surround (f:string->string) (pp:pp_state) (between:string) : string = (
   let
@@ -435,7 +445,8 @@ val Variable_Expression_Expression_upp_ref : (pp_state->(Variable_Expression Exp
 1) It is a prototype for A_List_Expre_upp, not for String_Expre_upp.
 2) change _upp to something else later, since it is intended not only for Unicode anymore.
 *)
-fun Char_List_Expre_upp (pp:pp_state) (clh:Char_Expre erpxE_list_Expre) : string =
+(* GENERAL FUNCTION *)
+fun general_Char_List_Expre_upp (pp:pp_state) (clh:Char_Expre erpxE_list_Expre) : string =
 (*
 Char_List_Expre === (Char_Expre erpxE_list_Expre)
 "todo"
@@ -452,6 +463,27 @@ Char_List_Expre === (Char_Expre erpxE_list_Expre)
       (Char_List_Expression_upp (alqu pp) ta)
 *)
 ;
+(* SPECIAL FUNCTION *)
+fun special_Char_List_Expre_upp (pp:pp_state) (clh:Char_Expre erpxE_list_Expre) : string =
+(*
+Char_List_Expre === (Char_Expre erpxE_list_Expre)
+"todo"
+*)
+  case clh of
+    HNil  => ""
+  | HCons ((ce,ta):(Char_Expre sion) * (Char_Expre erpxE_list_Expre sion)) =>
+      (Char_Expression_upp ((*aqreset!*)alqu pp) ce)
+      ^(*"::"^*)
+      (Char_List_Expression_upp (alqu pp) ta)
+(* this is not good, but works:
+      (Char_Expression_upp pp ce)
+      ^
+      (Char_List_Expression_upp (alqu pp) ta)
+*)
+;
+
+val Char_List_Expre_upp = special_Char_List_Expre_upp;
+
 (*
 and Char_List_Expression_upp (pp:pp_state) (cle:Char_List_Expression) : string ="todo"
 *)
@@ -463,7 +495,7 @@ fun Char_upp       (pp:pp_state) (c :Char      ) : string =
 ;
 
 fun Char_Expre_upp (pp:pp_state) (ce:Char_Expre) : string =
-  Char_upp (aqreset pp) ce;
+  Char_upp ((*aqreset*) pp) ce;
 
 (*
 fun Char_List_upp (pp:pp_state) (c:Char_List) : string =
@@ -496,11 +528,25 @@ fun String_upp (pp:pp_state) (s:String) : string =
 *)
 ;
 
+
 fun String_Expre_upp (pp:pp_state) (sh:String_Expre) : string = (*transparent? no? yes or no?*)
   case sh of
     strih cle =>
       (*cond pp*)
-      surroundnew_upp string_textquote Char_List_Expre_upp (alqu pp) cle
+      (* ("stri("^( *)  (*sic! stri, not strih. Yes or no? *)
+        surroundnew_upp string_textquote Char_List_Expre_upp ((*alqu*) pp) cle
+      (* )^")") *)
+
+(* OK, but too verbose
+  case sh of
+    strih cle =>
+      (*cond pp*)
+      ("stri("^(  (*sic! stri, not strih. Yes or no? *)
+        surroundnew_upp string_textquote Char_List_Expre_upp (alqu pp) cle
+      )^")")
+*)      
+
+
 (* OK 
       surround string_termquote pp between   
            (Char_List_Expre_upp (alqu pp) cle)   
@@ -537,7 +583,7 @@ and String_Expre_upp = Char_List
 fun Variable_upp (pp:pp_state) (v:Variable  ) : string =
   case v of
     (vari s) =>
-      (*smart_*)String_Expression_upp pp s
+      (*smart_*)String_Expression_upp ((*aqreset*) pp) s  (*aqreset here is temporary*)
 ;
   
 fun Variable_Expre_upp      (pp:pp_state) (_:Variable Expre          ) : string = "todo later";
@@ -578,12 +624,12 @@ fun sion_upp(*_hlp*) (*a_upp:'a -> string*)
 (* print <...> not here! *)
   case (ae:'a_Expre sion) of
     EVar    (v:Variable) =>
-      "("^(Variable_upp ((*aqreset*)(*alqu*) pp:pp_state) v)^":Var)"(*^":(_)sion"*)
+      "var("^(Variable_upp ((*aqreset; why alqu*)(alqu) pp:pp_state) v)^")"(*^":(_)sion" ,":Var)"*)
   | EInject (c:'a_Expre) =>
 (* OK
       condquote (pp:pp_state) (a_Expre_upp ((*alqu*)(*aqreset*) pp:pp_state) c)
 *)
-      (condquotenew a_Expre_upp ((*alqu*)(*aqreset*) pp:pp_state) c)
+      ((*condquotenew*) a_Expre_upp ((*alqu*)(*aqreset*) pp:pp_state) c)
       (* print <...>, but not here! *)
   | ELazy   (y:'a_Expre sion Expre sion) =>
       (string_termantiq (*"[|"^*)(
@@ -606,8 +652,10 @@ and Expression_Expre_upp (*...*)
 (ae_upp:(pp_state) -> 'a_Expression -> string)
 (pp:pp_state) (aeh:'a_Expression Expre) : string = (*transparent*)
 (* ("<"^( *)
+(Expression_surround (aqreset pp)
+(
   case aeh of 
-    HVar    (ev:Variable_Expression) => Variable_Expression_upp ((aqreset) pp:pp_state) ev (*sion_upp'' Variable_upp Variable_Expre_upp ev*)
+    HVar    (ev:Variable_Expression) => Variable_Expression_upp ((*aqreset*) pp:pp_state) ev (*sion_upp'' Variable_upp Variable_Expre_upp ev*)
   | HInject (ec:'a_Expression (*Expression*)) =>
       (
       let
@@ -630,6 +678,7 @@ let
 in
   ""(*sion_upp'' ae_upp (Expre_upp'' aeh_upp)  ey*)
 end
+))
 (* )^">") *)
 (*
 and sion_upp gr f (pp:pp_state) w =

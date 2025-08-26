@@ -59,7 +59,7 @@ fun Unit_upp (pp:pp_state) (u:Unit) : string =
 
 fun Unit_Expre_upp (pp:pp_state) (uh:Unit_Expre) : string =
   case uh of
-    HAsterisk => sStar (*"Asterisk"*)
+    HAsterisk => Expression_surround pp sStar (*"Asterisk"*)
 ;
   
 (***

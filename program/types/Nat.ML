@@ -94,10 +94,14 @@ val Nat_Expression_Expression_Expression_Expression_upp_ref :
 
 
   (*(sion_upp Nat_Expres pp en)*)
-fun Nat_Expre_upp (pp:pp_state) (em:Nat_Expre) : string =
+fun Nat_Expre_upp (pp:pp_state) (em:Nat_Expre) : string = (
+  Expression_surround (pp)(* 'alqu' here is for the natural number term to look 'flat' *)
+  (
   case em of
     HZero    => (*"Ze"*)"0"
   | HSucc en => (*"Su"*)"S"^" "^(Nat_Expression_upp(*_hlp*) (alqu pp:pp_state) en)
+  )
+  )
 and 
 (*
   Nat_Expression_upp_hlp (pp:pp_state) ek = sion_upp_hlp Nat_Expression_Expression_upp_ref  Nat_Expre_upp (pp:pp_state) ek

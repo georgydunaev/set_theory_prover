@@ -22,3 +22,17 @@ end
 mysigprint "LIST";
 mysigprint "STRING";
 *)
+
+(*
+val savedOut = !PolyML.Compiler.printOut;
+PolyML.Compiler.printOut := (fn _ => ());
+(* --- code that produces output --- *)
+PolyML.Compiler.printOut := savedOut;
+
+*)
+
+(*
+PolyML.print_depth 0;
+(* run noisy code *)
+PolyML.print_depth 1000;  (* restore *)
+*)
