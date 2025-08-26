@@ -44,9 +44,29 @@ val EEZero                      : Nat_Expression_Expression = EInject (HEZero   
 val en1       : Nat_Expression = EVar (name "n_1");
 
 (* en1plus2' is the same as en1plus2 : *)
+mute ();
+
 val en1plus2  : Nat_Expression = ESucc (ESucc en1);  (* "<S S n_1>" *)
 val en1plus2' : Nat_Expression = EInject (HSucc (EInject (HSucc (EVar (name "n_1")))));
 
+unmute ();
+
+val   v3     : Variable            =  name "v3";
+val  ev3     : Variable_Expression =  EVar v3;
+(* todo *)
+val qwe      : Nat_Expression Expre      = HVar ev3;
+val rty      : Nat_Expression Expre sion = EInject qwe;
+val uio      : Nat_Expression            = ELazy rty;
+
+(*
+val ev3      : Nat_Expression      =  EVar ( "v");
+val ev3plus1 : Nat_Expression      =  EVar (name "n_1");
+*)
+(*
+fun name (s:string) : Variable  =
+  vari (EInject (String_HInject (string2String s)));
+
+*)
 (* </tests> *)
 
 (*-----------------------------*)

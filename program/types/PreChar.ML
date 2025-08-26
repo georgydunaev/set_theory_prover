@@ -154,9 +154,10 @@ fun Char2char (x:Char) : char = x;
 
 (* A constructor is called trivial, when it has no parameters. *)
 type Char_Expre = Char; (* It is possible, since Char has no non-trivial constructors.*)
+(*but it's better to do it via datatype *)
 fun Char_HInject    (x:Char) : Char_Expre  = x; (*BAD NAMING!*)
 fun Char2Char_Expre (x:Char) : Char_Expre  = x;
-
+fun Char_Expre2Char (x:Char_Expre) : Char  = x; (* since Char is just an Enumeration, it is possible *)
 
 (*
 This makes sound:

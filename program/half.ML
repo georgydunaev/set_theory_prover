@@ -11,7 +11,12 @@ val eBadSimSubst = "Bad simultaneous substitution.";
 
 val show_tests  = false;
 val default_depth = 1000;
-PolyML.print_depth default_depth;
+
+fun   mute () = PolyML.print_depth 1;
+fun unmute () = PolyML.print_depth default_depth;
+
+val _ = unmute ();
+
 fun print_endl s = print (s^"\n");
 
 
@@ -24,7 +29,8 @@ type ('s, 'a) lens = {
 
 type pp_state = 
 {
-  field_already_quoted : bool
+  field_already_quoted   : bool,
+  field_already_variable : bool
 (*
   field_cur   : Nat.t,
   field_bound : BOUND,
@@ -35,7 +41,8 @@ type pp_state =
 
 val pp_init : pp_state =
 {
-  field_already_quoted = false
+  field_already_quoted   = false,
+  field_already_variable = false
 };
 
 
@@ -47,13 +54,24 @@ val aqLens : (pp_state, bool) lens = {
     field_bound = #field_bound p,
     field_cnt   = new_cnt
     *)
-    field_already_quoted = new_already_quoted
+    field_already_quoted   = new_already_quoted,
+    field_already_variable = #field_already_variable p
   }
 }
 
-fun alqu    st = (#field_set aqLens) (true) st;
-fun aqreset st = (#field_set aqLens) (false) st;
+val avLens : (pp_state, bool) lens = {
+  field_get = fn p => #field_already_variable p,
+  field_set = fn new_already_variable => fn p => {
+    field_already_quoted   = #field_already_quoted p,
+    field_already_variable = new_already_variable
+  }
+}
 
+fun alqu    st = (#field_set aqLens) (true ) st;
+fun aqreset st = (#field_set aqLens) (false) st;(*change name*)
+
+fun alva    st = (#field_set avLens) (true ) st;
+fun nova    st = (#field_set avLens) (false) st;
 (*-----------------------------*)
 (* Loading alphabet: *)
 PolyML.use "types/PreChar.ML";
@@ -411,20 +429,36 @@ and Expression_Expre_upp (*...*)
   case aeh of 
 *)
 
-val Char_Expression_upp_ref : (pp_state->(Char_Expre sion)->string) ref =
+val general_Char_Expression_upp_ref : (pp_state->(Char_Expre sion)->string) ref =
   ref blank;
-fun Char_Expression_upp pp ce = !Char_Expression_upp_ref pp ce;
+fun general_Char_Expression_upp pp ce = !general_Char_Expression_upp_ref pp ce;
 
-val Char_Expression_Expression_upp_ref : (pp_state->(Char_Expre sion Expression)->string) ref =
+val general_Char_Expression_Expression_upp_ref : (pp_state->(Char_Expre sion Expression)->string) ref =
+  ref blank;
+(*...*)
+
+val special_Char_Expression_upp_ref : (pp_state->(Char_Expre sion)->string) ref =
+  ref blank;
+fun special_Char_Expression_upp pp ce = !special_Char_Expression_upp_ref pp ce;
+
+val special_Char_Expression_Expression_upp_ref : (pp_state->(Char_Expre sion Expression)->string) ref =
   ref blank;
 (*...*)
 
 
-val Char_List_Expression_upp_ref : (pp_state->(Char_List_Expre sion)->string) ref =
+val general_Char_List_Expression_upp_ref : (pp_state->(Char_List_Expre sion)->string) ref =
   ref blank;
-fun Char_List_Expression_upp pp ce = !Char_List_Expression_upp_ref pp ce;
+fun general_Char_List_Expression_upp pp ce = !general_Char_List_Expression_upp_ref pp ce;
 
-val Char_List_Expression_Expression_upp_ref : (pp_state->(Char_List_Expre sion Expression)->string) ref =
+val general_Char_List_Expression_Expression_upp_ref : (pp_state->(Char_List_Expre sion Expression)->string) ref =
+  ref blank;
+(*...*)
+
+val special_Char_List_Expression_upp_ref : (pp_state->(Char_List_Expre sion)->string) ref =
+  ref blank;
+fun special_Char_List_Expression_upp pp ce = !special_Char_List_Expression_upp_ref pp ce;
+
+val special_Char_List_Expression_Expression_upp_ref : (pp_state->(Char_List_Expre sion Expression)->string) ref =
   ref blank;
 (*...*)
 
@@ -455,16 +489,16 @@ Char_List_Expre === (Char_Expre erpxE_list_Expre)
   case clh of
     HNil  => "[]"
   | HCons ((ce,ta):(Char_Expre sion) * (Char_Expre erpxE_list_Expre sion)) =>
-      (Char_Expression_upp ((*aqreset!*)alqu pp) ce)
+      (general_Char_Expression_upp (aqreset pp) ce)
       ^"::"^
-      (Char_List_Expression_upp (alqu pp) ta)
+      (general_Char_List_Expression_upp (alqu pp) ta)
 (* this is not good, but works:
       (Char_Expression_upp pp ce)
       ^
-      (Char_List_Expression_upp (alqu pp) ta)
+      (general_Char_List_Expression_upp (alqu pp) ta)
 *)
 ;
-(* SPECIAL FUNCTION *)
+(* SPECIAL FUNCTION FOR THE TYPE STRING *)
 fun special_Char_List_Expre_upp (pp:pp_state) (clh:Char_Expre erpxE_list_Expre) : string =
 (*
 Char_List_Expre === (Char_Expre erpxE_list_Expre)
@@ -473,31 +507,34 @@ Char_List_Expre === (Char_Expre erpxE_list_Expre)
   case clh of
     HNil  => ""
   | HCons ((ce,ta):(Char_Expre sion) * (Char_Expre erpxE_list_Expre sion)) =>
-      (Char_Expression_upp ((*aqreset!*)alqu pp) ce)
-      ^(*"::"^*)
-      (Char_List_Expression_upp (alqu pp) ta)
-(* this is not good, but works:
-      (Char_Expression_upp pp ce)
+      (special_Char_Expression_upp ((*aqreset!*)alqu pp) ce)
       ^
-      (Char_List_Expression_upp (alqu pp) ta)
-*)
+      (special_Char_List_Expression_upp (alqu pp) ta)
 ;
-
-val Char_List_Expre_upp = special_Char_List_Expre_upp;
-
 (*
-and Char_List_Expression_upp (pp:pp_state) (cle:Char_List_Expression) : string ="todo"
+val Char_List_Expre_upp = general_Char_List_Expre_upp;
+*)
+(*
 *)
 (*FIRST: something different*)
 (*fun surr (f:string->string) (g_pp:'a->string) (pp:pp_state) (a:'a) : string = *)
 
 fun Char_upp       (pp:pp_state) (c :Char      ) : string =
+  str (Char2char c)
+(* good
   surr string_charquote str pp (Char2char c)
+*)
 ;
 
-fun Char_Expre_upp (pp:pp_state) (ce:Char_Expre) : string =
-  Char_upp ((aqreset) pp) ce;
+fun general_Char_Expre_upp (pp:pp_state) (ce:Char_Expre) : string =
+  surr string_charquote str pp (Char2char (Char_Expre2Char ce)) (*todo refact*)
+(*Char_upp ((aqreset) pp) ce*)
+;
 
+fun special_Char_Expre_upp (pp:pp_state) (ce:Char_Expre) : string =
+   (str (Char2char (Char_Expre2Char ce)))
+(*Char_upp ((aqreset) pp) ce*)
+;
 (*
 fun Char_List_upp (pp:pp_state) (c:Char_List) : string =
   surr string_listquote str pp (Char2char c)
@@ -522,8 +559,8 @@ fun Char_List_upp (pp:pp_state) (cl:Char_List) : string =
 
 fun String_upp (pp:pp_state) (s:String) : string =
   case s of
-    stri cl => (*Char_List2string cl*)
-      (surr string_textquote (Char_List2string) pp cl)(*good, but...*)
+    stri cl => Char_List2string cl
+(*      (surr string_textquote (Char_List2string) pp cl)(* works good, but wrong...*) *)
 (*
       surroundnew_upp string_textquote Char_List_upp (alqu pp) cle  (*wrong!*)
 *)
@@ -535,7 +572,7 @@ fun String_Expre_upp (pp:pp_state) (sh:String_Expre) : string = (*transparent? n
     strih cle =>
       (*cond pp*)
       (* ("stri("^( *)  (*sic! stri, not strih. Yes or no? *)
-        surroundnew_upp string_textquote Char_List_Expression_upp ((*alqu*) pp) cle
+        surroundnew_upp string_textquote special_Char_List_Expression_upp ((*alqu*) pp) cle
       (* )^")") *)
 
 (* OK, but too verbose
@@ -581,11 +618,21 @@ and String_Expre_upp = Char_List
 ****)
 
 
-fun Variable_upp (pp:pp_state) (v:Variable  ) : string =
-  case v of
-    (vari s) =>
-      (*smart_*)String_Expression_upp ((*aqreset*) pp) s  (*aqreset here is temporary*)
+fun alvafu (pp:pp_state) (st:string) : string =
+  (if (#field_already_variable pp) then ("var("^st^")") else st)
 ;
+
+fun Variable_upp (pp:pp_state) (v:Variable  ) : string = (
+  case v of
+    (vari (es:String_Expression)) => (
+  let
+     val st = (*smart_*)String_Expression_upp ((*aqreset*) pp) es  (*aqreset here is temporary*)
+  in
+    (*if (#field_already_variable pp) then ("var("^st^")") else st*)
+    st
+  end
+  )
+);
   
 fun Variable_Expre_upp      (pp:pp_state) (_:Variable Expre          ) : string = "todo later";
 
@@ -618,6 +665,12 @@ When xxxExpre is defined manually, thenn xxxExpression must also be defined manu
 (*
 todo?: make expressions store it's type
 *)
+(* it does nothing!
+fun stillva (pp:pp_state) : pp_state =
+  if (#field_already_variable pp) then pp else nova pp
+;
+*)
+
 fun sion_upp(*_hlp*) (*a_upp:'a -> string*)
 (a_EE_upp_ref : (pp_state -> ('a_Expre sion Expre sion) -> string) ref )
 (a_Expre_upp  : pp_state -> 'a_Expre -> string)
@@ -625,12 +678,18 @@ fun sion_upp(*_hlp*) (*a_upp:'a -> string*)
 (* print <...> not here! *)
   case (ae:'a_Expre sion) of
     EVar    (v:Variable) =>
-      "var("^(Variable_upp ((*aqreset; why alqu*)(alqu) pp:pp_state) v)^")"(*^":(_)sion" ,":Var)"*)
+      (*"var("^*)
+      (
+      alvafu (pp:pp_state) (
+        (Variable_upp ((*aqreset; why alqu*)alqu (alva pp):pp_state) v)
+      )
+      )
+      (*^")"*)(*^":(_)sion" ,":Var)"*)
   | EInject (c:'a_Expre) =>
 (* OK
       condquote (pp:pp_state) (a_Expre_upp ((*alqu*)(*aqreset*) pp:pp_state) c)
 *)
-      ((*condquotenew*) a_Expre_upp ((*alqu*)(*aqreset*) pp:pp_state) c)
+      ((*condquotenew*) a_Expre_upp ((*alqu*)(*aqreset*)nova pp:pp_state) c)
       (* print <...>, but not here! *)
   | ELazy   (y:'a_Expre sion Expre sion) =>
       (string_termantiq (*"[|"^*)(
@@ -643,7 +702,7 @@ fun sion_upp(*_hlp*) (*a_upp:'a -> string*)
     (*sion_upp a_Expre_upp (Expre_upp a_Expre_upp) y*)
     (*"(not implemented)"*)
     (
-      !a_EE_upp_ref (aqreset pp:pp_state) y
+      !a_EE_upp_ref (aqreset (nova pp):pp_state) y
     )
     end    
   )^
@@ -656,7 +715,7 @@ and Expression_Expre_upp (*...*)
 (Expression_surround (aqreset pp)
 (
   case aeh of 
-    HVar    (ev:Variable_Expression) => Variable_Expression_upp ((*aqreset*) pp:pp_state) ev (*sion_upp'' Variable_upp Variable_Expre_upp ev*)
+    HVar    (ev:Variable_Expression) => Variable_Expression_upp ((*aqreset*)alva pp:pp_state) ev (*sion_upp'' Variable_upp Variable_Expre_upp ev*)
   | HInject (ec:'a_Expression (*Expression*)) =>
       (
       let
@@ -664,7 +723,7 @@ and Expression_Expre_upp (*...*)
         fun f x = x
       in  
         (*""*)
-        ae_upp ((*aqreset*)(*alqu*) pp:pp_state) ec
+        ae_upp ((*aqreset*)(*alqu*)(nova pp):pp_state) ec
       (*  
         (sion_upp'' ae_upp(*remove*) (Expression_Expre_upp ae_upp) ec)   (*TODO*)
       *)
@@ -672,7 +731,7 @@ and Expression_Expre_upp (*...*)
       )
   | HLazy   (ey:'a_Expression Expression Expression) => 
 let
-  fun ah_upp (pp:pp_state) (ah:'a_Expression Expre) : string = Expression_Expre_upp ae_upp (aqreset pp:pp_state) aeh
+  fun ah_upp (pp:pp_state) (ah:'a_Expression Expre) : string = Expression_Expre_upp ae_upp (aqreset (nova pp):pp_state) aeh
   (*
   fun ae_upp (ae:'a_Expre sion) = (sion_upp'' a_upp ah_upp) ae
   *)
@@ -693,16 +752,30 @@ end
 
 val _ : unit =
   (
-  (Char_Expression_upp_ref : ((pp_state) -> (Char_Expre sion) -> string) ref)
+  (general_Char_Expression_upp_ref : ((pp_state) -> (Char_Expre sion) -> string) ref)
   :=
-  (sion_upp Char_Expression_Expression_upp_ref Char_Expre_upp)
+  (sion_upp general_Char_Expression_Expression_upp_ref general_Char_Expre_upp)
   );
 
 val _ : unit =
   (
-  (Char_List_Expression_upp_ref : ((pp_state) -> (Char_List_Expre sion) -> string) ref)
+  (special_Char_Expression_upp_ref : ((pp_state) -> (Char_Expre sion) -> string) ref)
   :=
-  (sion_upp Char_List_Expression_Expression_upp_ref Char_List_Expre_upp)
+  (sion_upp special_Char_Expression_Expression_upp_ref special_Char_Expre_upp)
+  );
+
+val _ : unit =
+  (
+  (general_Char_List_Expression_upp_ref : ((pp_state) -> (Char_List_Expre sion) -> string) ref)
+  :=
+  (sion_upp general_Char_List_Expression_Expression_upp_ref general_Char_List_Expre_upp)
+  );
+
+val _ : unit =
+  (
+  (special_Char_List_Expression_upp_ref : ((pp_state) -> (Char_List_Expre sion) -> string) ref)
+  :=
+  (sion_upp special_Char_List_Expression_Expression_upp_ref special_Char_List_Expre_upp)
   );
 
 val _ : unit =
@@ -892,7 +965,7 @@ PolyML.print_depth default_depth;
 (*
 val ecl1 = EInject (HInject lc1);
 *)
-val _ = meta_test "print (Char_List_Expression_upp pp_init elc1)";
+val _ = meta_test "print (general_Char_List_Expression_upp pp_init elc1)";
 
 (* todo
 val es1 = EInject (HInject s1);
