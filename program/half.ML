@@ -196,11 +196,21 @@ and
   String_Expre  = (*transparent?*)
     strih of Char_Expre erpxE_list_Expre sion (*transparent?*)
 and
+(*
   Variable = (*transparent? no*)
     vari  of String_Expre sion (*transparent? no*) (* TODO? fix *)
 and
   Variable_Expression = (*transparent*)
     varie of String_Expre sion Expre sion (*transparent*)   (* TODO: fix *)
+and (*datatype*)
+  Variable_Expre  = 
+    Hvari  of String_Expre sion Expre sion
+*)
+  Variable =
+    vari  of String
+and
+  Variable_Expre =
+    Hvari of String_Expre sion
 and
   'a_Expre sion = (** Type that adds variables and delayed computations. **)
 (*Variable: (EVar "х") represents (x:'a Expression)*)
@@ -233,9 +243,6 @@ and (** An auxillary subtype; the type of the primitive expressions of expressio
 | HLazy   of 'a_Expression Expre sion_Expre sion
 ;
 *)
-and (*datatype*)
-  Variable_Expre  = 
-    Hvari  of String_Expre sion Expre sion
 ;
 (**
 Apply the following polytype only on Expressions.
@@ -293,11 +300,19 @@ fun StringExpression_EInject (s:String) : String_Expression =
 
 
 val sx :String       = string2String "x";
+val vx :Variable     = vari sx;
+(*
 val sxh:String_Expre = String_HInject sx;
 val vx :Variable     = vari (EInject sxh);
 
 fun name (s:string) : Variable  =
   vari (EInject (String_HInject (string2String s)));
+
+*)
+fun name (s:string) : Variable  =
+  vari (string2String s);
+
+
 (*
 fun name s = vari (EInject (stri s));
 val vx = name "x";
@@ -387,7 +402,7 @@ end
 (*
 list of chars has special printer.
 *)
-val blank : pp_state -> 'a -> string = (fn _ => (fn _ => "(not yetimplemen ted)"));
+val blank : pp_state -> 'a -> string = (fn _ => (fn _ => "(not yet implemented)"));
 
 
 
@@ -624,9 +639,9 @@ fun alvafu (pp:pp_state) (st:string) : string =
 
 fun Variable_upp (pp:pp_state) (v:Variable  ) : string = (
   case v of
-    (vari (es:String_Expression)) => (
+    (vari (es:String(*_Expression*))) => (
   let
-     val st = (*smart_*)String_Expression_upp ((*aqreset*) pp) es  (*aqreset here is temporary*)
+     val st = (*smart_*)(*String_Expression_upp*)String_upp ((*aqreset*) pp) es  (*aqreset here is temporary*)
   in
     (*if (#field_already_variable pp) then ("var("^st^")") else st*)
     st
@@ -634,7 +649,7 @@ fun Variable_upp (pp:pp_state) (v:Variable  ) : string = (
   )
 );
   
-fun Variable_Expre_upp      (pp:pp_state) (_:Variable Expre          ) : string = "todo later";
+fun Variable_Expre_upp      (pp:pp_state) (_:Variable_Expre          ) : string = "todo later";
 
 (* DELETE
 fun Variable_Expression_upp (pp:pp_state) (_:Variable_Expression     ) : string = "todo later";
@@ -785,14 +800,14 @@ val _ : unit =
   (sion_upp String_Expression_Expression_upp_ref String_Expre_upp)
   );
 
-(* GOOD, TODO: UNCOMMENT IT!!!
+(* GOOD, TODO: UNCOMMENT IT!!!*)
 val _ : unit =
   (
   (Variable_Expression_upp_ref : ((pp_state) -> (Variable_Expre sion) -> string) ref)
   :=
   (sion_upp Variable_Expression_Expression_upp_ref Variable_Expre_upp)
   );
-*)
+(**)
 
 (*
 TODO: later add somehow the functions with "(():unit)" as an argument, so the reference is always the fully developed one.
@@ -927,6 +942,8 @@ Moreover, Expr
 val _ = meta_test "print (Nat_Expression_upp pp_init enZero)";
 val _ = meta_test "print (Nat_Expression_upp pp_init enm)";
 val _ = meta_test "print (Nat_Expression_upp pp_init en1plus2)";
+
+val _ = meta_test "print (Nat_Expression_upp pp_init uio)";
 
 val s1 = string2String "qwertyuiop";
 val _ = meta_test "print (String_upp pp_init s1)";
