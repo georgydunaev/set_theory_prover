@@ -168,20 +168,21 @@ fun string2Char_List s = List.map char2Char (String.explode s);
 fun Char_List2string l = String.implode (List.map Char2char l);
 
 fun string2String (s         : string) : String = stri (string2Char_List s);
-fun StringsString ((stri cl) : String) : string = Char_List2string cl      ;
- 
+fun String2string ((stri cl) : String) : string = Char_List2string cl      ;
+
+
 datatype 'Char_Expre erpxE_list_Expre = (*transparent*)
     HNil
   | HCons of ('Char_Expre sion) * ('Char_Expre erpxE_list_Expre sion)
 and
-  String_Expre  = (*transparent*)
-    strih of Char_Expre erpxE_list_Expre(* sion*) (*transparent*)
+  String_Expre  = (*transparent?*)
+    strih of Char_Expre erpxE_list_Expre (* sion*) (*transparent?*)
 and
   Variable = (*transparent? no*)
-    vari  of String_Expre sion (*transparent? no*)
+    vari  of String_Expre sion (*transparent? no*) (* TODO? fix *)
 and
   Variable_Expression = (*transparent*)
-    varie of String_Expre sion Expre sion (*transparent*)  
+    varie of String_Expre sion Expre sion (*transparent*)   (* TODO: fix *)
 and
   'a_Expre sion = (** Type that adds variables and delayed computations. **)
 (*Variable: (EVar "х") represents (x:'a Expression)*)
@@ -495,7 +496,7 @@ fun Char_upp       (pp:pp_state) (c :Char      ) : string =
 ;
 
 fun Char_Expre_upp (pp:pp_state) (ce:Char_Expre) : string =
-  Char_upp ((*aqreset*) pp) ce;
+  Char_upp ((aqreset) pp) ce;
 
 (*
 fun Char_List_upp (pp:pp_state) (c:Char_List) : string =
@@ -861,17 +862,27 @@ fun String2Char_List (s:String) : Char_List =
   case s of
     stri cl => cl
 ;
+
+fun Char_List2String (cl:Char_List) : String = stri cl;
+
 (*
 datatype 'Char_Expre erpxE_list_Expre = (*transparent*)
     HNil
   | HCons of ('Char_Expre sion) * ('Char_Expre erpxE_list_Expre sion)
 
 *)
+(* todo: generalise it *)
 fun Char_List2Char_List_Expre (cl:Char_List) : Char_List_Expre =
   case cl of
     []     => HNil
   | he::ta => HCons (EInject (Char2Char_Expre he), EInject (Char_List2Char_List_Expre ta))
 ;
+
+fun String2String_Expre (s:String) : String_Expre =
+  case s of
+    stri cl => strih (Char_List2Char_List_Expre cl)
+;
+
 
 val  lc1 : Char_List            = String2Char_List s1;
 PolyML.print_depth 1;
@@ -885,9 +896,14 @@ val _ = meta_test "print (Char_List_Expression_upp pp_init elc1)";
 
 (* todo
 val es1 = EInject (HInject s1);
+*)
+PolyML.print_depth 1;
+val hs1 = String2String_Expre s1;
+val es1 = EInject hs1;
+PolyML.print_depth default_depth;
 
 val _   = meta_test "print (String_Expression_upp pp_init es1)";
-*)
+
 
 
 (*
