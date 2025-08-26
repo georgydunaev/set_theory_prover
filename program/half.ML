@@ -176,7 +176,7 @@ datatype 'Char_Expre erpxE_list_Expre = (*transparent*)
   | HCons of ('Char_Expre sion) * ('Char_Expre erpxE_list_Expre sion)
 and
   String_Expre  = (*transparent?*)
-    strih of Char_Expre erpxE_list_Expre (* sion*) (*transparent?*)
+    strih of Char_Expre erpxE_list_Expre sion (*transparent?*)
 and
   Variable = (*transparent? no*)
     vari  of String_Expre sion (*transparent? no*) (* TODO? fix *)
@@ -268,7 +268,7 @@ fun AList_HInject (A_HInject:'Char -> 'Char_Expre)
 );
 
 fun String_HInject      ((stri al):String) : String_Expre =
-  strih (AList_HInject Char_HInject al);
+  strih (EInject (AList_HInject Char_HInject al));
 
 fun StringExpression_EInject (s:String) : String_Expression =
   EInject (String_HInject s); (*unnecessary function?*)
@@ -535,7 +535,7 @@ fun String_Expre_upp (pp:pp_state) (sh:String_Expre) : string = (*transparent? n
     strih cle =>
       (*cond pp*)
       (* ("stri("^( *)  (*sic! stri, not strih. Yes or no? *)
-        surroundnew_upp string_textquote Char_List_Expre_upp ((*alqu*) pp) cle
+        surroundnew_upp string_textquote Char_List_Expression_upp ((*alqu*) pp) cle
       (* )^")") *)
 
 (* OK, but too verbose
@@ -880,7 +880,7 @@ fun Char_List2Char_List_Expre (cl:Char_List) : Char_List_Expre =
 
 fun String2String_Expre (s:String) : String_Expre =
   case s of
-    stri cl => strih (Char_List2Char_List_Expre cl)
+    stri cl => strih (EInject (Char_List2Char_List_Expre cl))
 ;
 
 
