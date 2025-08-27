@@ -459,11 +459,11 @@ datatype ClassExpre = (* needed for representing classes *)
 *)
 (**)
   (** Class variable: **)
-  | CVar   of LVariable
+  | CHVar   of LVariable
 (*
   (*new: remark  CVar NOT EQUAL TO CAntiquote o EVar *)
 *)
-  | CAntiquote of (Value,ClassExpression) GTerm (*todo: move it *)
+  | CHAntiquote of (Value,ClassExpression) GTerm (*todo: move it *)
 (*
   (** New alternative quotation: (two constructors) **)
   | CUse of ClassExpression      (* import and interprete the term in the current environment *)
@@ -552,7 +552,7 @@ datatype ClassExpre = (* needed for representing classes *)
   
   Not possible to include...
   *)
-  | CEnc of SetTerms (* the output here is a term of a model of a syntactic entity *)
+  | CHEnc of SetTerms (* the output here is a term of a model of a syntactic entity *)
   (** Embedding of types: **)
   (**
    For every (fixed) interpretation of variables, all encodings of terms 
@@ -572,7 +572,7 @@ datatype ClassExpre = (* needed for representing classes *)
      Example:
        CVal(VNatTerm(max(x,y))) = union({CVal(VNatTerm(x)),CVal(VNatTerm(y))})
   **)
-  | CVal       of Value (* semantic; it is both interpretation and "type conversion". *)
+  | CHVal       of Value (* semantic; it is both interpretation and "type conversion". *)
 (*| CSetType of SetType  ( CSetType === (CVal o SESetType) ) *)
 (*
   | CInterpr of Value ( * semantic * )
@@ -1150,6 +1150,23 @@ datatype Cmd = (* one-level tree of commands, without underlying proof objects *
   | Application of Cmd Tree.Tree
 ;
 
+
+
+
+
+val Cc = CEInject ( CHc );
+val CKappa = CEInject o CHKappa ;
+val CEps = CEInject o CHEps ;
+val CIota = CEInject o CHIota ;
+val CEmptySet = CEInject ( CHEmptySet );
+val CPower = CEInject o CHPower ;
+val CImage = CEInject o CHImage ;
+val CSets = CEInject ( CHSets );
+val CEnc = CEInject o CHEnc ;
+
+val CVar       = CEInject o CHVar;
+val CAntiquote = CEInject o CHAntiquote;
+val CVal       = CEInject o CHVal;
 (*
 val OClass      = TLarge LClass;
 *)
@@ -1225,7 +1242,7 @@ fun newCAntiquote (q:ClassExpression Expression) : ClassExpression =
 
 val     QuoteClass : ClassExpression      -> ClassExpression Term      = (fn t => (EQuote     t));
 val AntiquoteClass : ClassExpression Term -> ClassExpression           =
-  (fn t => (CEInject( CAntiquote t)))
+  (fn t => (CAntiquote t))
 ;
 
 val     QuotePropTerm : PropTerm-> PropTerm Term  = (fn f => (    EQuote f));
@@ -1321,7 +1338,7 @@ val EncProp:   PropTerm -> ClassExpression = CEnc o SEProp;
 *)
 (*val EncClass : ClassExpression -> ClassExpression = CEnc o SEClass; DEPRECATED*)
 
-val EncCtx   :   Ctx Term -> ClassExpression = CEInject o CEnc o SECtx  ;
+val EncCtx   :   Ctx Term -> ClassExpression = CEnc o SECtx  ;
 (* ... *)
 
 (** Decoding **)
@@ -1386,18 +1403,18 @@ val vC:LVariable = zero_name "C";
 (** (2) Default classes: **)
 
 (** Sets **)
-val cta : ClassExpression = CEInject (CVar va);
-val ctb : ClassExpression = CEInject (CVar vb);
-val ctc : ClassExpression = CEInject (CVar vc);
+val cta : ClassExpression = (CVar va);
+val ctb : ClassExpression = (CVar vb);
+val ctc : ClassExpression = (CVar vc);
 
 (* term of a set: *)
 val ctta : ClassExpression Term = EVar (zero_name "a");
 (* ... *)
 
 (** Classes **)
-val ctA : ClassExpression = CEInject (CVar vA);
-val ctB : ClassExpression = CEInject (CVar vB);
-val ctC : ClassExpression = CEInject (CVar vC);
+val ctA : ClassExpression = (CVar vA);
+val ctB : ClassExpression = (CVar vB);
+val ctC : ClassExpression = (CVar vC);
 (* ... *)
 
 (** Formulas **)
@@ -1677,13 +1694,7 @@ fun Bind  v f =  LBind (v, f);
 fun Fora  ((v,ty):TyVariable) f =  FFora (ty,(Bind v f));
 fun Exis  ((v,ty):TyVariable) f =  FExis (ty,(Bind v f));
 
-val CKappa = CEInject o CHKappa ;
-val CEps = CEInject o CHEps ;
-val CIota = CEInject o CHIota ;
-val CEmptySet = CEInject ( CHEmptySet );
-val CPower = CEInject o CHPower ;
-val CImage = CEInject o CHImage ;
-val CSets = CEInject ( CHSets );
+
 (*
 val C = CEInject o CH ;
 val C = CEInject o CH ;
@@ -2088,7 +2099,7 @@ val sDefined = "\226\134\147" (*downward arrow: https://symbl.cc/en/2193/ *)
 
 fun ClassExpression_to_Variable (t:ClassExpression) : LVariable option =
   case t of
-    CVar v => SOME v
+    CEInject (CHVar v) => SOME v
   | _      => NONE
 
 (*
@@ -2588,7 +2599,7 @@ in
 \fun "^functna^" "^functargs^" : "^ty2^"Term"^" =\n\
 \  case sva of\n\
 \    "^(prefix^ty2)^" f => f\n\
-\  | "^prefix^"Dec ((CEnc ((*VSet*) sva)), T"^ty2^") => "^functna^" "^functargs^"\n\
+\  | "^prefix^"Dec ((CEInject (CHEnc ((*VSet*) sva))), T"^ty2^") => "^functna^" "^functargs^"\n\
 \  | _ => raise(excErr (make_err (st:pp_state) \""^ty2^"\" (VSet sva)) )\n\
 \(**)\n\
 \;\n"
@@ -2670,7 +2681,7 @@ fun get_CongType bound (v:Value) : CongType =
 
 fun Class2CEnc bound (t:ClassExpression) : Value =   (*Class2CEnc*)
   case t of
-    CEnc va => va
+    CEInject (CHEnc va) => va
   | _ => raise(excErr ("Can't retrieve Value out of Class") )
 ;
 
@@ -2881,8 +2892,10 @@ and Predicate_upp (st:pp_state) (p:Predicate) : string =
   (* worse alternative: ( "is"^(CongType_pp st ty)) *)
 and     ClassExpression_upp (st:pp_state) (x:ClassExpression) : string =
   case x of
-    CVar v => TyVariableCond_toString st (v,OClass) (*ClassExpressionVarOc_toString false (st:pp_state) v*)
-  | Cc     => ("c") (* letter of default color(white) means constant *)
+    (CEInject xh) =>
+  case xh of
+    CHVar v => TyVariableCond_toString st (v,OClass) (*ClassExpressionVarOc_toString false (st:pp_state) v*)
+  | CHc     => ("c") (* letter of default color(white) means constant *)
 (*
   | CEps (v,f) => string_paren(sEps^(ClassExpression_upp (CVO (v,CBound)))^":"^(PropTerm_upp f))
   | CNone => "None"
@@ -2890,13 +2903,13 @@ and     ClassExpression_upp (st:pp_state) (x:ClassExpression) : string =
 *)
   (* Control of the levels ? *)
   (*| CKappa (LBind (v,f)) => "{"^(ClassExpression_upp [(v,OClass)] (CVar v))^"|"^(PropTerm_upp ((v,OClass)::bound) f)^"}"*)
-  | CKappa (LBind (v,f)) =>
+  | CHKappa (LBind (v,f)) =>
   "{"^(TyVariable_toString (st:pp_state) (v,OClass))^"|"
      ^(PropTerm_upp (addbind (v,OClass) st)(*(cur:Nat.t) ((v,OClass)::bound) (cnt:int)*) f)^"}"
-  | CEmptySet    => sEmptySet
-  | CSets        => "Sets"
-  | CPower t     => sPow^"("^(ClassExpression_upp (st:pp_state) t)^")"
-  | CImage (t1,t2) => (ClassExpression_upp (st:pp_state) t1)^"["^(ClassExpression_upp (st:pp_state) t2)^"]"
+  | CHEmptySet    => sEmptySet
+  | CHSets        => "Sets"
+  | CHPower t     => sPow^"("^(ClassExpression_upp (st:pp_state) t)^")"
+  | CHImage (t1,t2) => (ClassExpression_upp (st:pp_state) t1)^"["^(ClassExpression_upp (st:pp_state) t2)^"]"
 (*
   | CPropTerm => "PropTermCode"
   | CTheoryTerm => "TheoryCode"
@@ -2909,7 +2922,7 @@ and     ClassExpression_upp (st:pp_state) (x:ClassExpression) : string =
   | CEncFau => "FauCode"
   | CEncTau => "TauCode"
 *)  
-  | CEnc sva => (String_toColoredString ("Enc"^(SetType_pp (st:pp_state) (smalltypeof sva))) (ref ICyan))
+  | CHEnc sva => (String_toColoredString ("Enc"^(SetType_pp (st:pp_state) (smalltypeof sva))) (ref ICyan))
 (* DEPRECATED  
   | CEmb ty => (String_toColoredString ("ERRORHERE!Emb") (ref Cyan)) ^ "(" ^
 
@@ -2922,11 +2935,11 @@ and     ClassExpression_upp (st:pp_state) (x:ClassExpression) : string =
 *)
   (*^(CongType_upp bound (typeof va))*)
   (*^"("^(Value_upp bound (TValue ty))^")"*)
-  | CVal va  => "CVal("^(Value_upp (st:pp_state) va)^")"
+  | CHVal va  => "CVal("^(Value_upp (st:pp_state) va)^")"
 (*
   | CShift ts => Shift_upp (ClassExpression_upp) (st:pp_state) ts
 *)
-  | CAntiquote ctt =>
+  | CHAntiquote ctt =>
 (* oudated:
   sLAntiquote (*"CAntiquote("*)^
   
@@ -3416,7 +3429,9 @@ and TheoryTerm_meta (th:TheoryTerm) : TheoryTerm =
   | Qau => Qau
 and ClassExpression_meta (t:ClassExpression) : ClassExpression =
   case t of
-    CVar v =>
+    (CEInject ht) =>
+  case ht of
+    CHVar v =>
     ( (*тип известен, неизменен, а левел - нет инфы*)
   case v of
     namelvl (vna, vlvl,h) => CVar (namelvl (vna, Nat.succ vlvl,h))
@@ -3438,20 +3453,20 @@ and ClassExpression_meta (t:ClassExpression) : ClassExpression =
      end
     *)
     )
-  | Cc => Cc
+  | CHc => Cc
 (*??  | CEps (v, f) => if Variable_eq x v then false else (PropTerm_meta bovar x f) *)
 (* TODO: iota *) 
-  | CKappa B  => CKappa (LBound_meta PropTerm_meta B)
+  | CHKappa B  => CKappa (LBound_meta PropTerm_meta B)
 (*CLam
   | CLam t    => CLam (LBound_meta ClassExpression_meta t)  (* avoid *)
 *)    
-  | CEmptySet => CEmptySet
-  | CPower t  => CPower (ClassExpression_meta t)
-  | CImage (t1,t2) => (CImage ((ClassExpression_meta t1),(ClassExpression_meta t1)))
-  | CSets     => CSets
-  | CEnc sva  => CEnc (SetTerms_meta sva)
+  | CHEmptySet => CEmptySet
+  | CHPower t  => CPower (ClassExpression_meta t)
+  | CHImage (t1,t2) => (CImage ((ClassExpression_meta t1),(ClassExpression_meta t1)))
+  | CHSets     => CSets
+  | CHEnc sva  => CEnc (SetTerms_meta sva)
 (*  | CEmb ty   => CEmb (CongType_meta ty)*)
-  | CVal va   => CVal (Value_meta va)
+  | CHVal va   => CVal (Value_meta va)
 (*DEPRECATED  
   | CShift ts => CShift (Shift_meta ClassExpression_meta ts)
 *)
@@ -3657,8 +3672,11 @@ let
 in
   case x of 
     (namelvl (q1,q3,h), q2) => (
+
   case t of
-    CVar v =>
+    (CEInject ht) =>
+  case ht of
+    CHVar v =>
     (
      let
        val iaqtcnt = (Nat.toInt aqtcnt)
@@ -3683,10 +3701,10 @@ in
       )
      end
     )
-  | Cc => false
+  | CHc => false
 (*  | CEps (v, f) => if Variable_eq x v then false else (PropTerm_isFree bovar x f) *)
 (*  | CKappa B => LBoundPropTerm_isFree bovar x B *)
-  | CKappa B => LBound_isFree PropTerm_isFree (st:isFree_state) B
+  | CHKappa B => LBound_isFree PropTerm_isFree (st:isFree_state) B
 (*CLam
   | CLam t   => LBound_isFree ClassExpression_isFree (st:isFree_state) t  (* avoid *)
 *)
@@ -3705,10 +3723,10 @@ in
   | CEncFau => false
   *)
     
-  | CEmptySet => false
-  | CPower t  => ClassExpression_isFree (st:isFree_state) t
-  | CImage (t1,t2) => ((ClassExpression_isFree (st:isFree_state) t1) orelse (ClassExpression_isFree (st:isFree_state) t1))
-  | CSets     => false
+  | CHEmptySet => false
+  | CHPower t  => ClassExpression_isFree (st:isFree_state) t
+  | CHImage (t1,t2) => ((ClassExpression_isFree (st:isFree_state) t1) orelse (ClassExpression_isFree (st:isFree_state) t1))
+  | CHSets     => false
   (** DELETE: (val CMetaClass = CEnc o VClass;) 
   ANTIQUOTATION: Meta 
   | CMetaClass t => (
@@ -3723,17 +3741,17 @@ in
     )
   *)
   (** QUOTATION: Encoding the syntactic entities **)
-  | CEnc va => SetTerms_isFree 
+  | CHEnc va => SetTerms_isFree 
   (isFree_cons bovar x (*(map TyVariable_meta bovar) (TyVariable_meta x)*) aqtcnt) va
 (* DEPRECATED
   | CEmb ty => CongType_isFree 
   (isFree_cons bovar x (*(map TyVariable_meta bovar) (TyVariable_meta x)*) aqtcnt) ty (*double check*) (** No need for chaging meta here! **)
 *)
-  | CVal va  => Value_isFree (st:isFree_state) va
+  | CHVal va  => Value_isFree (st:isFree_state) va
 (*DEPRECATED
   | CShift fs => Shift_isFree ClassExpression_isFree (st:isFree_state) fs
 *)
-  | CAntiquote ct => Term_isFree ClassExpression_isFree (st:isFree_state) ct
+  | CHAntiquote ct => Term_isFree ClassExpression_isFree (st:isFree_state) ct
   (* All bound variables become once more "meta". 
      The variable being checked also becomes once more meta.
   *)
@@ -4094,24 +4112,25 @@ fun CongSpec_cons x0 x1 x2 x3 : ''a CongSpec =
 fun Value2VClass (st:pp_state) (va:Value) : ClassExpression =
   case va of
     VClass f => f
-  | VDec ((CEnc va), OClass) => Value2VClass (st:pp_state) ((VSet va):Value)
+  | VDec ((CEInject (CHEnc va)), OClass) => Value2VClass (st:pp_state) ((VSet va):Value)
   | _ => raise(excErr (make_err (st:pp_state) "Class" va) )
 ;
 (*{cur =(cur:Nat.t), bound = bound, cnt=0}(st:pp_state)*)
+
 
 
 (* FOR SMALL PROP
 fun Value2VProp (st:pp_state) (va:Value) : PropTerm =
   case va of
     VSet sva => SetTerms2SEProp (st:pp_state) (sva:SetTerms) 
-  | VDec ((CEnc va), OSmallType SYProp) => Value2VProp (st:pp_state) ((VSet va):Value)
+  | VDec ((CEInject (CHEnc va)), OSmallType SYProp) => Value2VProp (st:pp_state) ((VSet va):Value)
   | _ => raise(excErr (make_err (st:pp_state) "Prop" va) )
 ;
 *)
 fun Value2VProp (st:pp_state) (va:Value) : PropTerm =
   case va of
     VProp f  => f
-  | VDec ((CEnc va), OProp) => Value2VProp (st:pp_state) ((VSet va):Value)
+  | VDec ((CEInject (CHEnc va)), OProp) => Value2VProp (st:pp_state) ((VSet va):Value)
   | _ => raise(excErr (make_err (st:pp_state) "Prop" va) )
 ;
 (**)
@@ -4272,7 +4291,7 @@ fun SetTerms2VClass (st:pp_state) (sva:SetTerms) : ClassExpression =
 fun SetTerms2VPropTerm (st:pp_state) (sva:SetTerms) : PropTerm =
   case sva of
     VSet sva => SetTerms2SEPropTerm (st:pp_state) (sva:SetTerms) 
-  | VDec ((CEnc va), OSmallType SYPropTerm) => SetTerms2VPropTerm (st:pp_state) (sva:SetTerms)
+  | VDec ((CEInject (CHEnc va)), OSmallType SYPropTerm) => SetTerms2VPropTerm (st:pp_state) (sva:SetTerms)
   | _ => raise(excErr (make_err (st:pp_state) "PropTerm" va) )
 ;
 *)
@@ -4398,9 +4417,11 @@ let
   val aqtcnt = (#field_aqtcnt ss)  
 in 
   case u of
-    CVar v   => (ClassExpression_Variable_simsubst (ss:ss_state) v)
-  | Cc       => SOME Cc
-  | CKappa B => Option.map CKappa ((LBound_simsubst PropTerm_simsubst) (ss:ss_state) B)
+    (CEInject hu) =>
+  case hu of
+    CHVar v   => (ClassExpression_Variable_simsubst (ss:ss_state) v)
+  | CHc       => SOME Cc
+  | CHKappa B => Option.map CKappa ((LBound_simsubst PropTerm_simsubst) (ss:ss_state) B)
 (*CLam
   | CLam   b => Option.map CLam   ((LBound_simsubst ClassExpression_simsubst) (ss:ss_state) b) (* b - bound class*)
 *)
@@ -4430,20 +4451,20 @@ and Restr_simsubst (ss:ss_state) (r:Restr) : Restr =
   case r of
     CSubst (v, u) => CSubst (v, ClassExpression_simsubst (ss:ss_state) u)
 *)
-  | CEmptySet      => SOME EmptySet
-  | CSets          => SOME Sets
-  | CPower       t => Option.map Power (ClassExpression_simsubst (ss:ss_state) t)
-  | CImage (t1,t2) => (raise (excErr "work is in progress"))
+  | CHEmptySet      => SOME EmptySet
+  | CHSets          => SOME Sets
+  | CHPower       t => Option.map Power (ClassExpression_simsubst (ss:ss_state) t)
+  | CHImage (t1,t2) => (raise (excErr "work is in progress"))
   (*Option_map2 Image ((ClassExpression_simsubst acc rl t1),(ClassExpression_simsubst (ss:ss_state) t2))*)
-  | CEnc        sva => Option.map CEnc (SetTerms_simsubst (ss_cons (map TyVariable_meta acc) (map Restr_meta rl) (aqtcnt:nat)) sva)
+  | CHEnc        sva => Option.map CEnc (SetTerms_simsubst (ss_cons (map TyVariable_meta acc) (map Restr_meta rl) (aqtcnt:nat)) sva)
 (*
   | CEmb        ty => Option.map CEmb (CongType_simsubst (ss_cons (map TyVariable_meta acc) (map Restr_meta rl) (aqtcnt:nat)) ty)
 *)  
-  | CVal        va => Option.map CVal  (Value_simsubst   (ss:ss_state) va)
+  | CHVal        va => Option.map CVal  (Value_simsubst   (ss:ss_state) va)
 (*DEPRECATED
   | CShift      ts => Option.map CShift (Shift_simsubst ClassExpression_simsubst  (ss:ss_state) ts)  
 *)
-  | CAntiquote (ct:ClassExpression Term) =>
+  | CHAntiquote (ct:ClassExpression Term) =>
       Option.map CAntiquote (Term_simsubst  ClassExpression_spec ClassExpression_simsubst (ss:ss_state) ct)
 end
 and
