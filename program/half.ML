@@ -241,9 +241,10 @@ and
   (* Transparent injection of expressions 'a *)
   | EInject of 'a_Expre (* It injects all constants of the type 'a_Expre. *) 
   (*Lazy and the rest*)
-  | ELazy   of 'a_Expre sion Expre sion
+  | ELazy   of 'a_Expre sion Expre sion  (*Antiquote*)
   (* Function-related things *)
   (*| EApp of *)
+  (**| EVal    of 'Value**)
 and (** An auxillary subtype; the type of the primitive expressions of expressions: **)
   'a_Expression Expre = (* this polytype must be a transformation of Expr polytype *)
  (* Q: All of its arguments must be expressions? A: Yes. *)
