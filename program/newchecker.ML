@@ -81,6 +81,9 @@ PolyML.print_depth 1000;
 fun print_endl s = print (s^"\n");
 
 
+PolyML.use "half.ML";
+
+
 (*
 in De Brujin, "LBind" is just is "Lam"
 *)
@@ -422,7 +425,7 @@ datatype Class =
 and
 *)
 (** SML-type of class terms: **)
-datatype ClassTerm = (* needed for representing classes *)
+datatype (*ClassExpre*) ClassTerm = (* needed for representing classes *)
   (** An arbitrary class constant(for demo): **)
     Cc
   (**===========TEMPORARY:=============**)(*it can be deleted later*)
@@ -436,8 +439,6 @@ datatype ClassTerm = (* needed for representing classes *)
   | CImage of (ClassTerm * ClassTerm)  (* It can be defined. *)
   (* etc *)
   (**===========NECESSARY:=============**)
-  (** Class variable: **)
-  | CVar   of LVariable
   (** Class comprehension: **)
   | CKappa of PropTerm LBound
   (* in this case, it is automatically assumed that type of the binding variable is OClass *)
@@ -455,8 +456,12 @@ datatype ClassTerm = (* needed for representing classes *)
 (* OLDSHIFT
   | CShift of ClassTerm Shift
 *)
+(**)
+  (** Class variable: **)
+  | CVar   of LVariable
   (*new: remark  CVar NOT EQUAL TO CAntiquote o EVar *)
   | CAntiquote of (Value,ClassTerm) GTerm
+(**)
 (*
   (** New alternative quotation: (two constructors) **)
   | CUse of ClassTerm      (* import and interprete the term in the current environment *)
@@ -606,6 +611,11 @@ In general, there is no need in "default xxx term", because
 the type which semantics contains undefinable objects, usually have constants.
 Also a quote of a constant term is also a constant term, 
 so there is no need for it to be in 'a Term definition too.
+*)
+(*
+and
+  ClassTerm = 
+    RRR of  ClassExpre sion
 *)
 and (** Type of contexts: **)
   Ctx = (*CtxTermFirstHalf*)

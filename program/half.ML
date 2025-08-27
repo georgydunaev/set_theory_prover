@@ -20,6 +20,7 @@ val _ = unmute ();
 fun print_endl s = print (s^"\n");
 
 
+
 (*-----------------------------*)
 type ('s, 'a) lens = {
   field_get : 's -> 'a,
@@ -189,6 +190,21 @@ fun string2String (s         : string) : String = stri (string2Char_List s);
 fun String2string ((stri cl) : String) : string = Char_List2string cl      ;
 
 
+datatype Type =
+  YVoid
+| YUnit
+| YBool
+| YNat
+| YChar
+| YString
+(*...*)
+| YExpression of Type
+| YList       of Type
+(*| YFun        of Type*Type (*independent functiions*)*)
+| YLBound     of Type
+| YTyBound    of Type
+;
+
 datatype 'Char_Expre erpxE_list_Expre = (*transparent*)
     HNil
   | HCons of ('Char_Expre sion) * ('Char_Expre erpxE_list_Expre sion)
@@ -222,10 +238,12 @@ and
   (*
   Variable (* Variables for expressions! (not for 'a). *)
   *)
-  (*Generated*)
-  | EInject of 'a_Expre (* It injects all constants of the type 'a_Expre. *) (*transparent*)
+  (* Transparent injection of expressions 'a *)
+  | EInject of 'a_Expre (* It injects all constants of the type 'a_Expre. *) 
   (*Lazy and the rest*)
   | ELazy   of 'a_Expre sion Expre sion
+  (* Function-related things *)
+  (*| EApp of *)
 and (** An auxillary subtype; the type of the primitive expressions of expressions: **)
   'a_Expression Expre = (* this polytype must be a transformation of Expr polytype *)
  (* Q: All of its arguments must be expressions? A: Yes. *)
@@ -233,6 +251,11 @@ and (** An auxillary subtype; the type of the primitive expressions of expressio
     HVar    of  Variable_Expre sion(*Variable_Expre sion*) (*******!!!! Variable_Expre sion *)
   | HInject of 'a_Expression (*Expre sion*) (*transparent?*)
   | HLazy   of 'a_Expression Expre sion Expre sion
+(*
+and 
+  'b_Expression Fun =
+  | Abs of Variable * Type * 'b_Expression   
+*)
 (* alternative implementation?
 and (** An auxillary subtype; the type of the primitive expressions of expressions: **)
   'a_Expre sion_Expre = (* this polytype must be a transformation of Expr polytype *)
@@ -574,8 +597,8 @@ fun Char_List_upp (pp:pp_state) (cl:Char_List) : string =
 
 fun String_upp (pp:pp_state) (s:String) : string =
   case s of
-    stri cl => Char_List2string cl
-(*      (surr string_textquote (Char_List2string) pp cl)(* works good, but wrong...*) *)
+    stri cl => (*Char_List2string cl*)
+      ("("^(surr string_textquote (Char_List2string) (aqreset pp) cl)^":String)")
 (*
       surroundnew_upp string_textquote Char_List_upp (alqu pp) cle  (*wrong!*)
 *)
@@ -800,14 +823,12 @@ val _ : unit =
   (sion_upp String_Expression_Expression_upp_ref String_Expre_upp)
   );
 
-(* GOOD, TODO: UNCOMMENT IT!!!*)
 val _ : unit =
   (
   (Variable_Expression_upp_ref : ((pp_state) -> (Variable_Expre sion) -> string) ref)
   :=
   (sion_upp Variable_Expression_Expression_upp_ref Variable_Expre_upp)
   );
-(**)
 
 (*
 TODO: later add somehow the functions with "(():unit)" as an argument, so the reference is always the fully developed one.
@@ -852,22 +873,24 @@ PolyML.use "types/Nat.ML";
 
 (*-----------------------------*)
 
-datatype Type =
-  Void
-| Unit
-| Bool
-| Nat
-(*...*)
-| Expression of Type
+
+
+type LVariable = Variable;
+
+datatype 'at LBound =
+    LBind of LVariable * 'at
 ;
 
-datatype Value =
-   Unit_Expression of Unit_Expression   
-|  Bool_Expression of Bool_Expression
-|   Nat_Expression of  Nat_Expression
-(*...*)
-; 
- 
+
+val    EEAsterisk = EQuote    EAsterisk;
+val   EEEAsterisk = EQuote   EEAsterisk;
+val  EEEEAsterisk = EQuote  EEEAsterisk;
+(*
+val as0:Value =                    VUnit ( Asterisk)  ;
+val as1:Value = VInject (EInject (HVUnit (EAsterisk)));
+*)
+
+
 (* Examples: *)
 val nZero : Nat = Zero;
 (*
