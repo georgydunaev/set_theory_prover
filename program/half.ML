@@ -77,50 +77,6 @@ fun nova    st = (#field_set avLens) (false) st;
 
 PolyML.use "types/typetheory.ML";
 type Variable = qVariable;
-(**
-Apply the following polytype only on Expressions.
-**)
-(*
-type 'a_Expression Expre =  (Value, a_Expression) gExpre 
-
--- too bad, since it need Value to be defined or as a parammeter.
-Better if EVal appear in "more advanced expression". ViExpression
-
-*)
-type 'a_Expression Expression = 'a_Expression Expre sion; (* two steps to make a type of expressions *)
-
-(* Note:
-Variable is not just an expression, (partially?) because it is better if it has different printer than it would have if it was an alias for a String_Expression type, which printer would give `<"v">` for EVERY variable.
-*)
-
-(*
-Maybe introduce a "Enumeration" type, so there is no need in duplication of, e.g. Char and Char_Expre, Digit and Digit_Expre, etc. The enumeration type is just more primite variant of an expression type.)
-*)
-type Char_Expression = Char_Expre sion;
-PolyML.use "types/PreString.ML";
-
-
-
-(* TRUE BUT OUTDATED
-type Variable_Expression = Variable_Expre sion; (* special case (repeat for every basic type)*)
-*)
-
-type   String_Expression =   String_Expre sion;
-
-(*
-type Variable_Expre      = Variable Expre; (*??? no!*)
-*)
-
-
-type Variable_Expression = Variable_Expre sion;
-
-(*
-TODO:
-WHAT: forbid the use of function HInject and type Expre.
- HOW: via Opaque signature
- WHY: the type 'a_Expression must be an expression for real.
-*)
-fun EQuote (x:'a_Expre sion) : 'a_Expre sion Expression = EInject (HInject x); (*suspicious! -_-*)
 
 fun AList_HInject (A_HInject:'Char -> 'Char_Expre)
 (cl: 'Char list) : 'Char_Expre erpxE_list_Expre = (

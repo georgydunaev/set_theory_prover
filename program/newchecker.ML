@@ -427,6 +427,7 @@ type  CtxTerm = Ctx Term;
 type 'a Term     = (Value, 'a) GTerm;
 type 'a TermTerm = (Value, 'a) GTermTerm;
 *)
+type 'a_expression Term = 'a_expression Expre sion;
 
 type       CtxTerm =       Ctx Term;
 type       PrfTerm =       Prf Term;
@@ -467,7 +468,11 @@ datatype Cmd = (* one-level tree of commands, without underlying proof objects *
 ;
 
 
-
+(*#$#$%$#$%$#$%*)
+val CEInject = EInject;
+val CEAntiquote = ELazy;
+(*val PEQuote = EInject o HInject;*)
+(*val EQuote = EInject o HInject;*)
 
 
 val Cc = CEInject ( CHc );
@@ -562,7 +567,7 @@ val AntiquoteClass : ClassExpression Term -> ClassExpression           =
   (fn t => (CEAntiquote t))
 ;
 
-val     QuotePropTerm : PropTerm-> PropTerm Term  = (fn f => (    EQuote f));
+val     QuotePropTerm : PropTerm-> PropTerm Term  = (fn f => (    PEQuote f));
 val AntiquotePropTerm : PropTerm Term -> PropTerm = (fn f => (FAntiquote f));
 
 (* BEFORE
