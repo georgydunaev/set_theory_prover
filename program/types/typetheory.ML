@@ -168,7 +168,7 @@ fun Char_List2string l = String.implode (List.map Char2char l);
 fun string2String (s         : string) : String = stri (string2Char_List s);
 fun String2string ((stri cl) : String) : string = Char_List2string cl      ;
 
-
+(**-----
 datatype Type =
   YVoid
 | YUnit
@@ -183,7 +183,7 @@ datatype Type =
 | YLBound     of Type
 | YTyBound    of Type
 ;
-
+-----**)
 (*+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*)
 
 datatype 'Char_expre erpxE_list_Expre = (*transparent*)
@@ -226,6 +226,7 @@ and
   (* Function-related things *)
   (*| EApp of *)
   (**| EVal    of 'Value**)
+  | newEVal       of Value
 and (* The type of semiexpression of the type of expressions of type 'a. *)
 (** An auxillary subtype; the type of the primitive expressions of expressions: **)
   'a_expression Expre = (* this polytype must be a transformation of Expr polytype *)
@@ -234,6 +235,7 @@ and (* The type of semiexpression of the type of expressions of type 'a. *)
     HVar    of  Variable_Expre sion
   | HInject of 'a_expression (*Expre sion*) (*transparent?*)
   | HLazy   of 'a_expression Expre sion Expre sion
+  (* this is optional: "| newHVal       of Value_Expre sion", but is an overcomplication *)
 and (*
      The amount of places reserved for arguments of a instructor is called a "valency".
      A constructor of zero valency is called a "constant constructor".
@@ -280,9 +282,9 @@ and
   (** The class of all sets: **)
   | CHSets
   (** Powerclass: **)
-  | CHPower of (ClassExpressionTra)
+  | CHPower of (ClassExpre sion)
   (** Image of a functional class: **) (* It is of the first-order. *)
-  | CHImage of (ClassExpressionTra * ClassExpressionTra)  (* It can be defined. *)
+  | CHImage of ((ClassExpre sion) * (ClassExpre sion))  (* It can be defined. *)
   (* etc *)
   (**===========NECESSARY:=============**)
   (** Class comprehension: **)
@@ -290,7 +292,7 @@ and
   (* in this case, it is automatically assumed that type of the binding variable is OClass *)
 (*CLam
   (** Lambda-abstraction: **)
-  | CLam   of ClassExpressionTra LBound (* avoid using it, maybe delete it*)
+  | CLam   of (ClassExpre sion) LBound (* avoid using it, maybe delete it*)
 *)
   (** Indefinite description: **)
   | CHEps   of PropTerm LBound
@@ -300,7 +302,7 @@ and
 (*META-*)
   (** Quotation and antiquotation for classes: **)
 (* OLDSHIFT
-  | CShift of ClassExpressionTra Shift
+  | CShift of (ClassExpre sion) Shift
 *)
 (**)
   (** Class variable: **)
@@ -308,15 +310,15 @@ and
 (*
   (*new: remark  CEVar NOT EQUAL TO CEAntiquote o EVar *)
 *)
-  (** DELETEITAFTER | CHAntiquote of (Value,ClassExpressionTra) GTerm*) (*todo: move it *)
+  (** DELETEITAFTER | CHAntiquote of (Value,(ClassExpre sion)) GTerm*) (*todo: move it *)
 (*
   (** New alternative quotation: (two constructors) **)
-  | CUse of ClassExpressionTra      (* import and interprete the term in the current environment *)
-  | CRef of ClassExpressionTra Obj  (* antiquotation: open locally outer context *)
+  | CUse of (ClassExpre sion)      (* import and interprete the term in the current environment *)
+  | CRef of (ClassExpre sion) Obj  (* antiquotation: open locally outer context *)
 *)
 (*
   (** no need in CObj -- broken! **)
-  | CObj of ClassExpressionTra (* a model of a code *)
+  | CObj of (ClassExpre sion) (* a model of a code *)
 *)
   (********** Encoding the syntactic entities: **********)
   (**
@@ -366,7 +368,7 @@ and
   (in case of type-typeclass pair)
   "middle-level"
   CEmb of SetType
-  ( )  of ClassExpressionTra
+  ( )  of (ClassExpre sion)
 
 
   2a) Any interesting examples?...
@@ -392,7 +394,7 @@ and
 
 
   3) (using the unary predicates on conglomerate of all classes)  "high-level"
-    () of ClassExpressionTra
+    () of (ClassExpre sion)
   app  of CongType  ?
 
   Not possible to include...
@@ -404,13 +406,13 @@ and
    are memebers of the embedding class of the corresponding type.
   **)
 (* CEmb is DEPRECATED; "| CSetEmb of SetType" is possible, but it seems unnecessary.
-  | CEmb of (*TODO: SetType-not enough?Enough...  ClassExpressionTra is also enough! DEPRECATED *)
+  | CEmb of (*TODO: SetType-not enough?Enough...  (ClassExpre sion) is also enough! DEPRECATED *)
   (*CURRENTLY WRONG:*)CongType(*SetType*) (* the output here is a small set of syntactic things/expressions/terms *)
 *)
   (********** Embedding of the semantic entities: **********)
   (**
      "CVal"
-     Simulacrum of the function which converts any Value to ClassExpressionTra.
+     Simulacrum of the function which converts any Value to (ClassExpre sion).
      It helps to abstract from particular implementation of a value.
      Since it is implemented in SML, then there is such class,
      because SML has a model. No need to redo its construction.
@@ -428,7 +430,7 @@ It is not implemented but it should exist. (And it does exist.)
      Everything is a class in the class theory, so CVal simulates building of a class.
 ** )
   | CVal of Value ( * semantic * )
-( ** TYPE CONVERSION  ("ClassExpressionTra" works very much like "void*" from C++)
+( ** TYPE CONVERSION  ("(ClassExpre sion)" works very much like "void*" from C++)
 [Technical]
  A constructor "CVal" simulates a partially defined function
  of type conversion from Value to Class.
@@ -445,7 +447,7 @@ it impossible to know the value, e.g. in case if the class t is just a class--va
 and PropTermListTerm =
     PELEVar       of Variable
   | PELEConst     of (PropTerm list)
-  | PELEAntiquote of PropTermListTerm Term
+  | PELEAntiquote of PropTermListTerm Expre sion
 *)
 (*!!!
 and 'a ExpressionTra =
@@ -454,7 +456,7 @@ and 'a ExpressionTra =
 and VoidTerm =
     VoidVar of Variable
 (*| VoidQuote of Void.t (It both is useless and complicates the theory with SML-related things, so it is certainly forbidden.) *)
-  | VoidAntiquote of VoidTerm Term (*(Value,VoidTerm) GTerm*)
+  | VoidAntiquote of VoidTerm Expre sion (*(Value,VoidTerm) GTerm*)
 (*| VoidDefault  (This is forbidden since there are no constants of type Void: that creates
 necessity of variable use, e.g. sth like "default void variable", so it is also forbidden) *)
 (*
@@ -463,6 +465,7 @@ the type which semantics contains undefinable objects, usually have constants.
 Also a quote of a constant term is also a constant term,
 so there is no need for it to be in 'a Term definition too.
 *)
+(*
 and
   'a TermTerm =
     EEyVar       of Variable
@@ -478,23 +481,30 @@ and
   | EQuote     of 'a           (* "quote" *) (* constants*)
   | EAntiquote of 'a TermTerm  (* "antiquote"/"cite" *)
   | EVal       of Value
-
+*)
 (* new implementation?
 and
 'a_expression Term =
     Enos       of 'a_expression   (* The expression which is not simulated. *)
   | EVal       of Value           (* The expression which is simulated.     *)
 *)
+(*
 and
   ClassExpressionTra = (* "Tra" means "transparent". It is not YET ClassExpressionTra in fact. *)
     CEVar       of Variable
   | CEInject    of ClassExpre  (*temporary, transparent*)
   | CEAntiquote of ClassExpressionTra Term  (*|->(ClassExpressionTra ExpressionTra)*)
+*)
+(*
+and
+  ClassExpression =
+    CE_id of ClassExpre sion
+*)
 (*
 and
   ClassTerm =
     CEnos       of ClassExpre sion
-  | CEVal       of Value
+  | CEVal       of Value  (* then i will have to do it for every type ... *)
 *)
 (*
 1) move CHVar  to  ClassExpressionTra type as CEVar
@@ -512,16 +522,16 @@ and
 *)
 and (** Type of contexts: **)
   Ctx = (*CtxTermFirstHalf*)
-    XCtx of ((PropTerm Term) list)
+    XCtx of ((PropTerm Expre sion) list)
 (* Type Ctx already consists of terms, so no need to make it a term artificially:
-  (Ctx Term) works as intended. *)
+  (Ctx Expre sion) works as intended. *)
 
 (* NO NEED FOR
 and (** Type of contexts' terms: **)
   CtxTerm =
     XECtx of (PropTerm list)
   | XEVar of Variable
-  | XEAntiquote of CtxTerm Term
+  | XEAntiquote of CtxTerm Expre sion
 ( *| CVal2Ctx of Value
 PropGround
 * )
@@ -529,11 +539,11 @@ PropGround
 and
   (** Type of statements: **)
   Stmt = (* it is actually a Quote part of StmtTerm ... "StmtHalfterm" *)
-    AStmt  of TheoryTerm * (Ctx Term) * (PropTerm Term)
+    AStmt  of TheoryTerm * (Ctx Expre sion) * (PropTerm Expre sion)
   (* Type Stmt already consists of terms, so no need to make it a term artificially:
-  (Stmt Term) works as intended. *)
+  (Stmt Expre sion) works as intended. *)
 (*
-Originally it is: "AStmt  of TheoryTerm* (Ctx Term) * PropTerm".
+Originally it is: "AStmt  of TheoryTerm* (Ctx Expre sion) * PropTerm".
 But due to metalevel type-to-term shift, so it needs to be changed.
 *)
 and
@@ -547,7 +557,7 @@ and
   | Wau (** arbitrary first order theory **)
   (* Meta: *)
   | HyVar       of Variable (* variable for an arbitrary theory *)
-  | HyAntiquote of TheoryTerm Term
+  | HyAntiquote of TheoryTerm Expre sion
 and
 (* probably it doesn't fit into the concept. (But maybe ok.)
   Prop = (* NEW!!! (underdefined?) *)
@@ -578,18 +588,18 @@ and
   | FFora  of CongType * (PropTerm LBound)
   | FExis  of CongType * (PropTerm LBound)
 (** For quantifiers, "a type of variable" must be stated explicitly for variable binding. **)
-(*| FTruth   of (ClassExpressionTra * ClassExpressionTra * ClassExpression) *)
+(*| FTruth   of ((ClassExpre sion) * (ClassExpre sion) * (ClassExpre sion)) *)
 (**L(* a boring first-order version of $\vdash$ *)L**)
-  | FIn    of ClassExpressionTra * ClassExpressionTra
+  | FIn    of (ClassExpre sion) * (ClassExpre sion)
   (** **)
-  | FIs    of ClassExpressionTra * Predicate (*PropTerm LBound*)
+  | FIs    of (ClassExpre sion) * Predicate (*PropTerm LBound*)
   (*NEW; FIs means that a predicate on classes is true on a class. *)
   (**===========TEMPORARY:=============**)
   (*| FSubst of*)
-  | FEq    of ClassExpressionTra * ClassExpressionTra
-  | FSet   of ClassExpressionTra
-  | FFunc  of ClassExpressionTra
-  | FSub   of ClassExpressionTra * ClassExpressionTra
+  | FEq    of (ClassExpre sion) * (ClassExpre sion)
+  | FSet   of (ClassExpre sion)
+  | FFunc  of (ClassExpre sion)
+  | FSub   of (ClassExpre sion) * (ClassExpre sion)
   | FCF    of string   (* closed formulas *)
   (**==============META:================**)
   | FTruth of Stmt  (** Other names: "Der", "True", etc **)
@@ -629,7 +639,7 @@ L**)
   which are implemented as EVar, a part of the sml-type 'Term'.
   *)
   | FVar   of Variable
-  | FAntiquote of PropTerm Term
+  | FAntiquote of PropTerm Expre sion
 (*-META*)
 (**      Theory  **)
 (***** =================================BORDER================================= *****)
@@ -681,12 +691,12 @@ It may be possible to track this. (But also, why it is important for my tasks?..
   (**** Universes: (Assuming Tarski's axiom.) ****)
   | SYUn of nat (** A simple variant of implementation. ToDo: index type for universes. **)
   (** SYCongTypeTerms is a set-level type of terms of any particular conglomerate-level type. **)
-  | SYCongTypeTerms of CongType Term (*(Value,CongType) GTerm*) (** a set of ALL terms of...; (SYCongTypeTerms OClass)=("SYCongType OClass") **)
+  | SYCongTypeTerms of CongType Expre sion (*(Value,CongType) GTerm*) (** a set of ALL terms of...; (SYCongTypeTerms OClass)=("SYCongType OClass") **)
   (*| SYTermsOf of ... no need, it is via conglmerates: (SYCongTypeTerms o OSmallType) *)
   (*| SYTypeTerm*)
   (*
     A quote of a proposition is a formula.
-    A quote of a formula is "PropTerm Term".
+    A quote of a formula is "PropTerm Expre sion".
     TODO: There is a need for notation agreement in order to distinguish SML-types and MK-types.
     TODO: be more careful with use of quotations in comments, they mean something...
   *)
@@ -746,11 +756,11 @@ Values and their types:
 
 (* values with a quotation-induced shift of type: *)
 to_string (typeof (VProp      (f:PropTerm)       )) = "Prop"
-to_string (typeof (VClass     (c:ClassExpression))) = "Class"
+to_string (typeof (VClass     (c:(ClassExpre sion)))) = "Class"
 
 (* values without a quotation-induced shift of type: *)
 to_string (typeof (VPropTerm  (f:PropTerm)       )) = "OProp"
-to_string (typeof (VClassExpression (c:ClassExpression))) = "OClassExpression"
+to_string (typeof (V(ClassExpre sion) (c:(ClassExpre sion)))) = "O(ClassExpre sion)"
 
 Idea: "Syntactic objects coincide (or almost coincide in case of bindings) with their terms."
 (if De Bruijn's index is used, then it seems to coincide, but the display of formmulas is more old-fashioned, with named variables. But it still needs to be of different type i suppose, otherewise confusion on the lower level(on a quote-level).)
@@ -765,16 +775,16 @@ NO TYPE SHIFT HERE, because elements are already terms. Is it a SML-level subtyp
 PREFIX "E" MEANS IT IS A TERM
 ...
 *)
-    SECtx        of Ctx Term (*(Value,  Ctx) GTerm*) (* PropTerm list & variables of type "Ctx"*)
+    SECtx        of Ctx Expre sion (*(Value,  Ctx) GTerm*) (* PropTerm list & variables of type "Ctx"*)
   | SETheory     of TheoryTerm (*todo: add variables and antiquotation *)
-  | SEPrf        of Prf Term (*(Value,  Prf) GTerm*) (* Prf = ThmTerm (maybe)*)
-  | SERestr      of Restr Term (*(Value,Restr) GTerm*)
-  | SEStmt       of Stmt Term (*(Value, Stmt) GTerm*)
+  | SEPrf        of Prf Expre sion (*(Value,  Prf) GTerm*) (* Prf = ThmTerm (maybe)*)
+  | SERestr      of Restr Expre sion (*(Value,Restr) GTerm*)
+  | SEStmt       of Stmt Expre sion (*(Value, Stmt) GTerm*)
 (*?  | SEProp       of   PropTerm *)
   (*
      Idea: ALL: Stmt and 'CtxTerm' and TheoryTherm must have variables!
      Answer: NO, WRONG! Only something that is not "storable".
-        So, only PropTerm, ClassExpression, TheoryTerm. (And, MAYBE, CongType, or maybe not.)
+        So, only PropTerm, (ClassExpre sion), TheoryTerm. (And, MAYBE, CongType, or maybe not.)
         Also RealTerm, ComplexTerm, etc. (anything that is uncountable is stored as terms)
         (also something that is countable, but that is hard or impossible to define.)
   *)
@@ -783,15 +793,15 @@ PREFIX "E" MEANS IT IS A TERM
   *)
   (** (inheritance of some standard SML types as small objects...) **)
   | SEUnit
-  | SEBool      of  bool Term (*(Value,  bool) GTerm*)
-  | SEString    of  string  Term (*(Value,string) GTerm*)
+  | SEBool      of  bool Expre sion (*(Value,  bool) GTerm*)
+  | SEString    of  string  Expre sion (*(Value,string) GTerm*)
 
   | SESetType   of SetType(* no modifictors *)
 (*
   | SECongType of CongType
 *)
   (* Is SEDec useful? *)
-  | SEDec       of ClassExpressionTra * SetType (* What is a default value if cannot decode emptyset or better V and move it to Value?*)
+  | SEDec       of (ClassExpre sion) * SetType (* What is a default value if cannot decode emptyset or better V and move it to Value?*)
 and Predicate = (* this SMLtype is given only for demonstration purposes of "type unfolding" *)
     PDef        of PropTerm LBound
   | PEmb        of CongType
@@ -800,7 +810,7 @@ and FamilyTerm =
     FEId    (*just a constant, identity class-functions, as a family. Not in use. *)
 and Value = (* THERE IS A TYPE SHIFT HERE! *) (* the most general sml-type of terms*)
   (**** Arbitrary, potentially large objects: ****)
-    VClass      of    ClassExpressionTra
+    VClass      of    (ClassExpre sion)
   | VSet        of SetTerms
   | VProp       of    PropTerm
   | VFamily     of  FamilyTerm
@@ -810,7 +820,7 @@ There are two typings:
 1) Typing of a SetTerms with a SetTerms, such that their the valueation of judgment is set-theoretically true. ("(ta:tA)" |-> "for any (v:Variable->Class), F |- < v(ta) in v(tA) >" )
 
 *)
-  | VDec        of ClassExpressionTra * CongType
+  | VDec        of (ClassExpre sion) * CongType
   (** VDec is here because implementing a decoder for an arbitrary class is too hard **)
 (**
 partial [almost-]impossible-to-implement function as a constructor
@@ -836,10 +846,10 @@ and Expr = (** to be developed... Make it abstract ('E, 'Y) Expr. **)
 and 'a Tree =
         PCheat_cmd  of Stmt
   | PWeakening_cmd  of  PropTerm * ('a Tree)
-  |      PWeak_cmd  of    (Ctx Term) * ('a Tree)
-  |     PInCtx_cmd  of    (Ctx Term) * ('a Tree)
+  |      PWeak_cmd  of    (Ctx Expre sion) * ('a Tree)
+  |     PInCtx_cmd  of    (Ctx Expre sion) * ('a Tree)
   |        PA0_cmd  of Variable
-  |        PS1_cmd  of TheoryTerm * (Ctx Term) * PropTerm * Value * Variable
+  |        PS1_cmd  of TheoryTerm * (Ctx Expre sion) * PropTerm * Value * Variable
   |     PCredo_cmd  of ('a Tree)
   |     POmnis_cmd  of ('a Tree)
   |    PHenkin_cmd  of ('a Tree)
@@ -868,13 +878,13 @@ and 'a Tree =
   |     PExisL_cmd  of  PropTerm * Variable * Variable * CongType * ('a Tree)
 
   |   PComprAx_cmd  of  PropTerm LBound
-  |  PEpsIndAx_cmd  of  ClassExpressionTra
-  |  PPowSetAx_cmd  of  ClassExpressionTra
+  |  PEpsIndAx_cmd  of  (ClassExpre sion)
+  |  PPowSetAx_cmd  of  (ClassExpre sion)
   |     PEqDef_cmd  of   LVariable * LVariable
   |    PIffDef_cmd  of  PropTerm * PropTerm
   |    PSubDef_cmd  of   LVariable * LVariable  * LVariable
   |    PSetDef_cmd  of   LVariable * LVariable
-  |    PPowDef_cmd  of   LVariable * ClassExpressionTra
+  |    PPowDef_cmd  of   LVariable * (ClassExpre sion)
 *)
 (*
 and
@@ -883,10 +893,10 @@ and
   (*====================================================================*)
   |     PCheat_cmd  of Stmt
   | PWeakening_cmd  of  PropTerm * Cmd
-  |      PWeak_cmd  of    (Ctx Term) * Cmd
-  |     PInCtx_cmd  of    (Ctx Term) * Cmd
+  |      PWeak_cmd  of    (Ctx Expre sion) * Cmd
+  |     PInCtx_cmd  of    (Ctx Expre sion) * Cmd
   |        PA0_cmd  of Variable
-  |        PS1_cmd  of TheoryTerm * (Ctx Term) * PropTerm * Value * Variable
+  |        PS1_cmd  of TheoryTerm * (Ctx Expre sion) * PropTerm * Value * Variable
   |     PCredo_cmd  of Cmd
   |     POmnis_cmd  of Cmd
   |    PHenkin_cmd  of Cmd
@@ -915,27 +925,27 @@ and
   |     PExisL_cmd  of  PropTerm * Variable * Variable * CongType * Cmd
 
   |   PComprAx_cmd  of  PropTerm LBound
-  |  PEpsIndAx_cmd  of  ClassExpressionTra
-  |  PPowSetAx_cmd  of  ClassExpressionTra
+  |  PEpsIndAx_cmd  of  (ClassExpre sion)
+  |  PPowSetAx_cmd  of  (ClassExpre sion)
   |     PEqDef_cmd  of   LVariable * LVariable
   |    PIffDef_cmd  of  PropTerm * PropTerm
   |    PSubDef_cmd  of   LVariable * LVariable  * LVariable
   |    PSetDef_cmd  of   LVariable * LVariable
-  |    PPowDef_cmd  of   LVariable * ClassExpressionTra
+  |    PPowDef_cmd  of   LVariable * (ClassExpre sion)
 *)
 and
   Prf = (* Prf = ThmTerm *)
         PCheat_prf of Stmt
-  | PWeakening_prf of (PropTerm Term) * Prf
-  |      PWeak_prf of (Ctx Term) * Prf
-  |     PInCtx_prf of (Ctx Term) * Prf
-  |        PA0_prf of (* (Ctx Term) * *) Variable  (** The variable here is intended for classs **)
+  | PWeakening_prf of (PropTerm Expre sion) * Prf
+  |      PWeak_prf of (Ctx Expre sion) * Prf
+  |     PInCtx_prf of (Ctx Expre sion) * Prf
+  |        PA0_prf of (* (Ctx Expre sion) * *) Variable  (** The variable here is intended for classs **)
   (*
-  |        CA1_prf of (Ctx Term) * PropTerm * PropTerm
-  |        CA2_prf of (Ctx Term) * PropTerm * PropTerm * PropTerm
+  |        CA1_prf of (Ctx Expre sion) * PropTerm * PropTerm
+  |        CA2_prf of (Ctx Expre sion) * PropTerm * PropTerm * PropTerm
   Todo: just write all axioms from the PDF here.
   *)
-  | PS1_prf of TheoryTerm * (Ctx Term) * (PropTerm Term) * Value * Variable
+  | PS1_prf of TheoryTerm * (Ctx Expre sion) * (PropTerm Expre sion) * Value * Variable
  (* during the checking it must confirm, that a value has a type(i.e. CongType),
  which is the same as a variable type(i.e. CongType) *)
   | PCredo_prf  of Prf
@@ -960,27 +970,27 @@ But it already encodes proofs...
 L**)
 
   |        PMP_prf of Prf * Prf
-  |     PIdent_prf of TheoryTerm * (PropTerm Term)
+  |     PIdent_prf of TheoryTerm * (PropTerm Expre sion)
   |       PCut_prf of Prf * Prf
 
-  |     PAnd1L_prf of (PropTerm Term) * Prf
-  |     PAnd2L_prf of (PropTerm Term) * Prf
+  |     PAnd1L_prf of (PropTerm Expre sion) * Prf
+  |     PAnd2L_prf of (PropTerm Expre sion) * Prf
   |      PAndR_prf of Prf * Prf
 
-  |      POr1R_prf of (PropTerm Term) * Prf
-  |      POr2R_prf of (PropTerm Term) * Prf
+  |      POr1R_prf of (PropTerm Expre sion) * Prf
+  |      POr2R_prf of (PropTerm Expre sion) * Prf
   |       POrL_prf of Prf * Prf
 
   |     PImplL_prf of Prf * Prf
   |     PImplR_prf of Prf
 
-  |      PNegL_prf of (PropTerm Term) * Prf
+  |      PNegL_prf of (PropTerm Expre sion) * Prf
   |      PNegR_prf of       Prf
 
-  |     PForaL_prf of (PropTerm Term) * Value    * Variable * Prf
-  |     PExisR_prf of (PropTerm Term) * Value    * Variable * Prf
-  |     PForaR_prf of (PropTerm Term) * Variable * Variable * CongType * Prf
-  |     PExisL_prf of (PropTerm Term) * Variable * Variable * CongType * Prf
+  |     PForaL_prf of (PropTerm Expre sion) * Value    * Variable * Prf
+  |     PExisR_prf of (PropTerm Expre sion) * Value    * Variable * Prf
+  |     PForaR_prf of (PropTerm Expre sion) * Variable * Variable * CongType * Prf
+  |     PExisL_prf of (PropTerm Expre sion) * Variable * Variable * CongType * Prf
   (*
   |     PSaved_prf of string
   |     PSaved_prf of Prf ref
@@ -991,11 +1001,11 @@ L**)
   |    PReduct_prf of Prf
   *)
   (** Built-in Axioms: **)
-  |   PComprAx_prf of PropTerm LBound (* (W:ClassExpression).phi *)
+  |   PComprAx_prf of PropTerm LBound (* (W:(ClassExpre sion)).phi *)
   (**L(* Epsilon induction: $((\power K \subseteq K) \implies (\V \subseteq K))$ *)L**)
-  |  PEpsIndAx_prf of ClassExpressionTra(*K*)
+  |  PEpsIndAx_prf of (ClassExpre sion)(*K*)
   (* it is ok to use Class here, since no side conditions required. *)
-  |  PPowSetAx_prf of ClassExpressionTra (* (A set) -> (Pow(A) set) *)
+  |  PPowSetAx_prf of (ClassExpre sion) (* (A set) -> (Pow(A) set) *)
   (** Built-in Definitions: **)
   (* forall A: forall B: ((A = B) <-> ((A $\subseteq$ B) $\land$ (A $\supseteq$ B)) ) *)
   |     PEqDef_prf of (LVariable) * (LVariable)
@@ -1005,8 +1015,8 @@ L**)
   (* forall B: ( (B set) <-> exists x, x in B) *)
   |    PSetDef_prf of (LVariable) * (LVariable)
   (* Pow K = CKappa v (Sub v K) *) (* if v is not free in K *)
-  |    PPowDef_prf of LVariable(*(v:ClassExpressionTra)*) * ClassExpressionTra(*K*)
+  |    PPowDef_prf of LVariable(*(v:(ClassExpre sion))*) * (ClassExpre sion)(*K*)
 ;
 
-type ClassExpression = ClassExpressionTra;
+type ClassExpression = ClassExpre sion;
 
