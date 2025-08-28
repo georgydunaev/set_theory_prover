@@ -205,9 +205,9 @@ datatype Type =
 | YTyBound    of Type
 ;
 
-datatype 'Char_Expre erpxE_list_Expre = (*transparent*)
+datatype 'Char_expre erpxE_list_Expre = (*transparent*)
     HNil
-  | HCons of ('Char_Expre sion) * ('Char_Expre erpxE_list_Expre sion)
+  | HCons of ('Char_expre sion) * ('Char_expre erpxE_list_Expre sion)
 and
   String_Expre  = (*transparent?*)
     strih of Char_Expre erpxE_list_Expre sion (*transparent?*)
@@ -228,7 +228,7 @@ and
   Variable_Expre =
     Hvari of String_Expre sion
 and
-  'a_Expre sion = (** Type that adds variables and delayed computations. **)
+  'a_expre sion = (** Type that adds variables and delayed computations. **)
 (*Variable: (EVar "х") represents (x:'a Expression)*)
     EVar    of Variable
   (*
@@ -239,19 +239,36 @@ and
   Variable (* Variables for expressions! (not for 'a). *)
   *)
   (* Transparent injection of expressions 'a *)
-  | EInject of 'a_Expre (* It injects all constants of the type 'a_Expre. *)
+  | EInject of 'a_expre (* It injects all constants of the type 'a_Expre. *)
   (*Lazy and the rest*)
-  | ELazy   of 'a_Expre sion Expre sion  (*Antiquote*)
+  | ELazy   of 'a_expre sion Expre sion  (*Antiquote*)
   (* Function-related things *)
   (*| EApp of *)
   (**| EVal    of 'Value**)
-and (** An auxillary subtype; the type of the primitive expressions of expressions: **)
-  'a_Expression Expre = (* this polytype must be a transformation of Expr polytype *)
+and (* The type of semiexpression of the type of expressions of type 'a. *)
+(** An auxillary subtype; the type of the primitive expressions of expressions: **)
+  'a_expression Expre = (* this polytype must be a transformation of Expr polytype *)
  (* Q: All of its arguments must be expressions? A: Yes. *)
  (* Q: Can it see EInject?                       A: Yes. *)
-    HVar    of  Variable_Expre sion(*Variable_Expre sion*) (*******!!!! Variable_Expre sion *)
-  | HInject of 'a_Expression (*Expre sion*) (*transparent?*)
-  | HLazy   of 'a_Expression Expre sion Expre sion
+    HVar    of  Variable_Expre sion
+  | HInject of 'a_expression (*Expre sion*) (*transparent?*)
+  | HLazy   of 'a_expression Expre sion Expre sion
+and (*
+     The amount of places reserved for arguments of a instructor is called a "valency".
+     A constructor of zero valency is called a "constant constructor".
+     An inductive type with only constant constructors is called a "scoped enumeration".
+     (It is effectively the same as "enum class" from C++11.)
+     It is called just "enumeration" or even "enum" for brevity. 
+     If a is an enumeration, then the type a_Expre of primitive expressions of 'a 
+     is equivalent to a. So to avoid the repetition of the code,
+      the following polytype is introduced.
+     The naming of the type variables:
+     "'a_enum" means that it is expected to be an enumeration,
+     "'a_expression" requires it to be an expression,
+     "'a_expre"      requires it to be "semiexpression".     
+    *)
+  'a_enum Enumeration_Expre =
+    numeral of 'a_enum (**) (* Injectit is kinda "H of 'a" *)
 (*
 and
   'b_Expression Fun =

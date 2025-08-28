@@ -272,6 +272,7 @@ datatype 'a TermTermTerm =
 type 'a Term     = (Value, 'a) GTerm;
 type 'a TermTerm = (Value, 'a) GTermTerm;
 *)
+(***-------------GOOD, BUT IT OVERCOMPLICATES TYPES
 datatype ('Value,'a) GTermTerm =
     EEVar       of Variable
   | EEQuote     of ('Value,'a) GTerm
@@ -293,6 +294,7 @@ and ('Value,'a) GTerm =
   Or something else.
 **)
 ;
+-------------***)
 (*
 signature
 sig
@@ -614,12 +616,14 @@ and PropTermListTerm =
   | PELEConst     of (PropTerm list)
   | PELEAntiquote of PropTermListTerm Term
 *)
+(*!!!
 and 'a ExpressionTra =
   Expression_id of (Value,'a) GTerm
+*)
 and VoidTerm =
     VoidVar of Variable
 (*| VoidQuote of Void.t (It both is useless and complicates the theory with SML-related things, so it is certainly forbidden.) *)
-  | VoidAntiquote of VoidTerm ExpressionTra (*(Value,VoidTerm) GTerm*)
+  | VoidAntiquote of VoidTerm Term (*(Value,VoidTerm) GTerm*)
 (*| VoidDefault  (This is forbidden since there are no constants of type Void: that creates
 necessity of variable use, e.g. sth like "default void variable", so it is also forbidden) *)
 (*
@@ -628,12 +632,31 @@ the type which semantics contains undefinable objects, usually have constants.
 Also a quote of a constant term is also a constant term,
 so there is no need for it to be in 'a Term definition too.
 *)
-(*and*)
+and
+  'a TermTerm =
+    EEVar       of Variable
+  | EEQuote     of 'a Term
+(*
+| EEAntiquote of 'a TermTermTerm
+*)
+  | EEVal       of Value
+and
+'a Term =
+    EVar       of Variable    (* variables for terms, like x t phi *)
+  | EQuote     of 'a           (* "quote" *) (* constants*)
+  | EAntiquote of 'a TermTerm  (* "antiquote"/"cite" *)
+  | EVal       of Value
+(*
+and
+'a Term =
+    Einjexp    of 'a_Expression
+  | EVal       of Value
+*)
 and
   ClassExpressionTra = (* "Tra" means "transparent". It is not YET ClassExpressionTra in fact. *)
     CEVar    of Variable
   | CEInject of ClassExpre (*sion*) (*temporary, transparent*)
-  | CEAntiquote of (Value,ClassExpressionTra) GTerm  (*|->(ClassExpressionTra ExpressionTra)*)
+  | CEAntiquote of ClassExpressionTra Term  (*|->(ClassExpressionTra ExpressionTra)*)
 (*
 
 
@@ -656,7 +679,7 @@ and
 *)
 and (** Type of contexts: **)
   Ctx = (*CtxTermFirstHalf*)
-    XCtx of (((Value,PropTerm) GTerm) list)
+    XCtx of ((PropTerm Term) list)
 (* Type Ctx already consists of terms, so no need to make it a term artificially:
   (Ctx Term) works as intended. *)
 
@@ -673,7 +696,7 @@ PropGround
 and
   (** Type of statements: **)
   Stmt = (* it is actually a Quote part of StmtTerm ... "StmtHalfterm" *)
-    AStmt  of TheoryTerm * ((Value,Ctx) GTerm) * ((Value,PropTerm) GTerm)
+    AStmt  of TheoryTerm * (Ctx Term) * (PropTerm Term)
   (* Type Stmt already consists of terms, so no need to make it a term artificially:
   (Stmt Term) works as intended. *)
 (*
@@ -691,7 +714,7 @@ and
   | Wau (** arbitrary first order theory **)
   (* Meta: *)
   | HVar       of Variable (* variable for an arbitrary theory *)
-  | HAntiquote of (Value,TheoryTerm) GTerm
+  | HAntiquote of TheoryTerm Term
 and
 (* probably it doesn't fit into the concept. (But maybe ok.)
   Prop = (* NEW!!! (underdefined?) *)
@@ -773,7 +796,7 @@ L**)
   which are implemented as EVar, a part of the sml-type 'Term'.
   *)
   | FVar   of Variable
-  | FAntiquote of (Value,PropTerm) GTerm
+  | FAntiquote of PropTerm Term
 (*-META*)
 (**      Theory  **)
 (***** =================================BORDER================================= *****)
@@ -825,7 +848,7 @@ It may be possible to track this. (But also, why it is important for my tasks?..
   (**** Universes: (Assuming Tarski's axiom.) ****)
   | SYUn of nat (** A simple variant of implementation. ToDo: index type for universes. **)
   (** SYCongTypeTerms is a set-level type of terms of any particular conglomerate-level type. **)
-  | SYCongTypeTerms of (Value,CongType) GTerm (** a set of ALL terms of...; (SYCongTypeTerms OClass)=("SYCongType OClass") **)
+  | SYCongTypeTerms of CongType Term (*(Value,CongType) GTerm*) (** a set of ALL terms of...; (SYCongTypeTerms OClass)=("SYCongType OClass") **)
   (*| SYTermsOf of ... no need, it is via conglmerates: (SYCongTypeTerms o OSmallType) *)
   (*| SYTypeTerm*)
   (*
@@ -909,11 +932,11 @@ NO TYPE SHIFT HERE, because elements are already terms. Is it a SML-level subtyp
 PREFIX "E" MEANS IT IS A TERM
 ...
 *)
-    SECtx        of (Value,  Ctx) GTerm (* PropTerm list & variables of type "Ctx"*)
+    SECtx        of Ctx Term (*(Value,  Ctx) GTerm*) (* PropTerm list & variables of type "Ctx"*)
   | SETheory     of TheoryTerm (*todo: add variables and antiquotation *)
-  | SEPrf        of (Value,  Prf) GTerm(* Prf = ThmTerm (maybe)*)
-  | SERestr      of (Value,Restr) GTerm
-  | SEStmt       of (Value, Stmt) GTerm
+  | SEPrf        of Prf Term (*(Value,  Prf) GTerm*) (* Prf = ThmTerm (maybe)*)
+  | SERestr      of Restr Term (*(Value,Restr) GTerm*)
+  | SEStmt       of Stmt Term (*(Value, Stmt) GTerm*)
 (*?  | SEProp       of   PropTerm *)
   (*
      Idea: ALL: Stmt and 'CtxTerm' and TheoryTherm must have variables!
@@ -927,8 +950,8 @@ PREFIX "E" MEANS IT IS A TERM
   *)
   (** (inheritance of some standard SML types as small objects...) **)
   | SEUnit
-  | SEBool      of  (Value,  bool) GTerm
-  | SEString    of  (Value,string) GTerm
+  | SEBool      of  bool Term (*(Value,  bool) GTerm*)
+  | SEString    of  string  Term (*(Value,string) GTerm*)
 
   | SESetType   of SetType(* no modifictors *)
 (*
@@ -1070,16 +1093,16 @@ and
 and
   Prf = (* Prf = ThmTerm *)
         PCheat_prf of Stmt
-  | PWeakening_prf of ((Value,PropTerm) GTerm) * Prf
-  |      PWeak_prf of  ((Value,Ctx) GTerm) * Prf
-  |     PInCtx_prf of  ((Value,Ctx) GTerm) * Prf
+  | PWeakening_prf of (PropTerm Term) * Prf
+  |      PWeak_prf of (Ctx Term) * Prf
+  |     PInCtx_prf of (Ctx Term) * Prf
   |        PA0_prf of (* (Ctx Term) * *) Variable  (** The variable here is intended for classs **)
   (*
   |        CA1_prf of (Ctx Term) * PropTerm * PropTerm
   |        CA2_prf of (Ctx Term) * PropTerm * PropTerm * PropTerm
   Todo: just write all axioms from the PDF here.
   *)
-  | PS1_prf of TheoryTerm * ((Value,Ctx) GTerm) * ((Value,PropTerm) GTerm) * Value * Variable
+  | PS1_prf of TheoryTerm * (Ctx Term) * (PropTerm Term) * Value * Variable
  (* during the checking it must confirm, that a value has a type(i.e. CongType),
  which is the same as a variable type(i.e. CongType) *)
   | PCredo_prf  of Prf
@@ -1104,27 +1127,27 @@ But it already encodes proofs...
 L**)
 
   |        PMP_prf of Prf * Prf
-  |     PIdent_prf of TheoryTerm * ((Value,PropTerm) GTerm)
+  |     PIdent_prf of TheoryTerm * (PropTerm Term)
   |       PCut_prf of Prf * Prf
 
-  |     PAnd1L_prf of ((Value,PropTerm) GTerm) * Prf
-  |     PAnd2L_prf of ((Value,PropTerm) GTerm) * Prf
+  |     PAnd1L_prf of (PropTerm Term) * Prf
+  |     PAnd2L_prf of (PropTerm Term) * Prf
   |      PAndR_prf of Prf * Prf
 
-  |      POr1R_prf of ((Value,PropTerm) GTerm) * Prf
-  |      POr2R_prf of ((Value,PropTerm) GTerm) * Prf
+  |      POr1R_prf of (PropTerm Term) * Prf
+  |      POr2R_prf of (PropTerm Term) * Prf
   |       POrL_prf of Prf * Prf
 
   |     PImplL_prf of Prf * Prf
   |     PImplR_prf of Prf
 
-  |      PNegL_prf of ((Value,PropTerm) GTerm) * Prf
+  |      PNegL_prf of (PropTerm Term) * Prf
   |      PNegR_prf of       Prf
 
-  |     PForaL_prf of ((Value,PropTerm) GTerm) * Value    * Variable * Prf
-  |     PExisR_prf of ((Value,PropTerm) GTerm) * Value    * Variable * Prf
-  |     PForaR_prf of ((Value,PropTerm) GTerm) * Variable * Variable * CongType * Prf
-  |     PExisL_prf of ((Value,PropTerm) GTerm) * Variable * Variable * CongType * Prf
+  |     PForaL_prf of (PropTerm Term) * Value    * Variable * Prf
+  |     PExisR_prf of (PropTerm Term) * Value    * Variable * Prf
+  |     PForaR_prf of (PropTerm Term) * Variable * Variable * CongType * Prf
+  |     PExisL_prf of (PropTerm Term) * Variable * Variable * CongType * Prf
   (*
   |     PSaved_prf of string
   |     PSaved_prf of Prf ref
@@ -1174,10 +1197,10 @@ type  'a TermTerm = ('a Term) Term;
 
 type  CtxTerm = Ctx Term;
 *)
-
+(*
 type 'a Term     = (Value, 'a) GTerm;
 type 'a TermTerm = (Value, 'a) GTermTerm;
-
+*)
 
 type       CtxTerm =       Ctx Term;
 type       PrfTerm =       Prf Term;
