@@ -24,7 +24,7 @@ and
   case ty of
   Family
 
-datatype 
+datatype
 *)
 (*
 'Range makeDep =
@@ -92,10 +92,10 @@ and
 *)
 
 
-structure Pi 
+structure Pi
 struct
   add ()
-  
+
 end;
 
 
@@ -114,7 +114,7 @@ sig
   val RFam   : 'a t -> ('a -> Type) t
   *)
   (*val RPi    :*)
-  
+
   val toType : 'a t -> Type;
 end;
 
@@ -128,9 +128,9 @@ struct
   val RChar : Char Reg_t = reg YChar;
   val RBool : bool Reg_t = reg YBool;
   (*...*)
-  
+
   fun toType (rt : 'a t) : Type = (case rt of reg ty => ty)
-  (*val RFam : *)  
+  (*val RFam : *)
   (*
   fun RFam (base:'a Reg_t) : ('a -> Type) Reg_t = reg (YFam (toType base));
   *)

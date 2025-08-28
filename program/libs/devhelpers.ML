@@ -1,5 +1,5 @@
 (** rlwrap poly --use devhelpers **)
-fun mysigprint s = ( 
+fun mysigprint s = (
 let
  val LI = (Option.valOf ((#lookupSig PolyML.globalNameSpace) s));
  val PP = PolyML.NameSpace.Signatures.print (LI,40,NONE);
@@ -8,7 +8,7 @@ in
 end
 );
 
-fun mystructprint s = ( 
+fun mystructprint s = (
 let
  val li = (Option.valOf ((#lookupStruct PolyML.globalNameSpace) s));
  val pp = PolyML.NameSpace.Structures.print (li,40,NONE);

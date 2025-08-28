@@ -4,18 +4,18 @@
 datatype Unit =
   Asterisk
 ;
-datatype Unit_Expre = 
+datatype Unit_Expre =
   HAsterisk
 ;
 val EAsterisk = EInject HAsterisk;
 
 (*
-type Unit_Expre = Unit;  
+type Unit_Expre = Unit;
 *)
 
 (*
 reminder:
-type       'a Expression =       'a Expre sion; 
+type       'a Expression =       'a Expre sion;
 *)
 
 
@@ -25,7 +25,7 @@ type Unit_Expression_Expression_Expression = Unit_Expression_Expression Expressi
 type Unit_Expression_Expression_Expression_Expression = Unit_Expression_Expression_Expression Expression;
 (*...*)
 (*
-Note: 
+Note:
 The type 'Unit Expression' is not used and forbidden.
 Use only the type 'Unit_Expression'.
 *)
@@ -37,7 +37,7 @@ val Unit_Expression_upp_ref            :
    (Unit_Expression            -> string           ) ref = ref blank;
 *)
 
-val Unit_Expression_Expression_upp_ref : 
+val Unit_Expression_Expression_upp_ref :
    (pp_state -> Unit_Expression_Expression -> string           ) ref = ref blank;
 
 val Unit_Expression_Expression_Expression_upp_ref :
@@ -61,11 +61,11 @@ fun Unit_Expre_upp (pp:pp_state) (uh:Unit_Expre) : string =
   case uh of
     HAsterisk => Expression_surround pp sStar (*"Asterisk"*)
 ;
-  
+
 (***
 (*  <tests> *)
 (* (a_EE_upp_ref : ('a_Expre sion Expre sion -> string) ref ) *)
-(first_upp : ((pp_state) -> 'a_Expre sion Expre sion -> string) ref -> 
+(first_upp : ((pp_state) -> 'a_Expre sion Expre sion -> string) ref ->
 ((pp_state)->'a_Expre -> string) -> 'a_Expre sion -> string
 );
 (higher_upp : ('a_Expression Expre sion Expre sion -> string) ref ->

@@ -1,5 +1,5 @@
 (** rlwrap poly --use newchecker.ML **)
-(** sed -i 's/[[:space:]]\+$//' newchecker.ML **)
+(** sed -i 's/[[:space:]]\+$//' *.ML **)
 PolyML.use "libs/000_use_all_libs.ML";
 
 (* Experimental section *)

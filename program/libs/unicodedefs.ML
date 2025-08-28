@@ -18,8 +18,8 @@ val sLGuillemets = "\194\171"; (*https://symbl.cc/en/00AB/*) (* « *)
 val sRGuillemets = "\194\187"; (*https://symbl.cc/en/00BB/*) (* » *)
 
 (* Originally: "Use the double brackets for quoting instead."
-   NOW: THESE BRACKETS ARE FOR TERM EQUIVALENCE CLASSES, 
-   I.E. FOR ANTIQUOTATION. 
+   NOW: THESE BRACKETS ARE FOR TERM EQUIVALENCE CLASSES,
+   I.E. FOR ANTIQUOTATION.
    Inference of the judgement (𝛗:Fm) allows to infere (⟦𝛗⟧:Prop).
    Inference of the judgement (t:ClassTerm) allows to infere (⟦t⟧:Class).
 
@@ -27,32 +27,32 @@ val sRGuillemets = "\194\187"; (*https://symbl.cc/en/00BB/*) (* » *)
    (Just "assignment" means collection of assgmenents, a mapping depending on a type.
     Assigment is a dependent product of assignment for type.
    )
-   ### Interpretation: 
+   ### Interpretation:
 "i:
-   (Constructor of ('a Term) out of ('b1 Term), ..., ('bn Term)) 
-   -> 
+   (Constructor of ('a Term) out of ('b1 Term), ..., ('bn Term))
+   ->
    (Mapping to 'a out of 'b1, ..., 'bn)"
    ### Valuation :  "v(a):'a Term -> 'a" (valuation depends on the assignment)
    ### Valid formula: "Valid" = "true for every assigment".
    ### Soundness property: If 𝛗 is a valid formula, then ⟦𝛗⟧ is an inhabited proposition.
    (E.g. in CIC, it is a term and a type simultaneously, but to avoid confusion:
-   term(⟦𝛗⟧) = ‹⟦𝛗⟧›  is equivalent to 𝛗   is a term ("of type Fm"). 
+   term(⟦𝛗⟧) = ‹⟦𝛗⟧›  is equivalent to 𝛗   is a term ("of type Fm").
    (SIC! ASSUMING THAT EVERY PROPOSITION HAS REPRESENTITIVE???!!!
    It is done here with a "1 step shift", so it may have sense... hmm...
    )
     ⟦𝛗⟧ is a type ("of sort Prop").Nt
-   Is Prop a type? Better if "no". A universe? Certainly "no". 
+   Is Prop a type? Better if "no". A universe? Certainly "no".
    Is Class a type? Better if "no". A universe? Also "no", but it has some properties of a universe. (Which exactly?)
    Both "Prop" and "Class" (and "Set" and "SmallTypes"(or is these the same?)) are sorts of types.
    A subsorts of a sort "Type".(Large one)
    So ⟦-⟧ is not "a function from Fm to Prop", but rather a "constructor of a sort Prop".
-   
+
    The virtual meaning of  ⟦-⟧  is a VALUATION UNDER THE CURRENT (unnamed) ASSIGNMENT.
      ⟦-⟧_a is a valuation under the assignment a.
    Therefore, the definition of antiquotation is
     "Antiquotation is a valuation under the current unnamed assignment.".
-   
-   
+
+
 *)
 val sLWSquare = "\226\159\166";  (*https://symbl.cc/en/27E6/  *) (* ⟦ *)
 val sRWSquare = "\226\159\167";  (*https://symbl.cc/en/27E6/  *) (* ⟧ *)
@@ -83,7 +83,7 @@ val sRQ2 = "\226\128\157"; (*https://symbl.cc/en/201D/*) (* ” *)
 
 
 (*
-TODO: switch paring of paretheses and unicode pairing, 
+TODO: switch paring of paretheses and unicode pairing,
 because then it will be useful for unary symbols too.
 *)
 
@@ -157,10 +157,10 @@ E.g. "Terms-in-ASCII" approach idea: instead of writing constructor names explic
 the expressions(=terms) may be written using the ASCII symbols. (it is not yet implemented)
 In such case, the character encodings must be organised much more accurately than currently.
 
-Q: Because how then the meaning of the terms is displayed in ASCII? 
+Q: Because how then the meaning of the terms is displayed in ASCII?
 A: using one additional ASCII parentheses, like "display(" and ")".
 
-Whether implement it or not is not yet decided. (low priority) 
+Whether implement it or not is not yet decided. (low priority)
 *)
 
 val QSA_Round      = LR ("("    , ")"   );
@@ -170,16 +170,16 @@ val QSA_Guillemets = LR ("<|"   , "|>"  ); (*because 'QSAGuillemets = LR ("<<","
 val QSA_WSquare    = LR ("[|"   , "|]"  );
 val QSA_SiQu       = LR ("'"    , "'"   );
 val QSA_DoQu       = LR ("\""   , "\""  );
-val QSA_InText     = LR ("\"^(" , ")^\""); 
+val QSA_InText     = LR ("\"^(" , ")^\"");
 
 val QSU_Round      = QSA_Round;
 val QSU_Brace      = QSA_Brace;
-val QSU_Angle      = LR (sLAngle     , sRAngle     ); (* single angle *) 
+val QSU_Angle      = LR (sLAngle     , sRAngle     ); (* single angle *)
 val QSU_Guillemets = LR (sLGuillemets, sRGuillemets); (* double angle *)
 val QSU_WSquare    = LR (sLWSquare   , sRWSquare   ); (* white square *)
 val QSU_SiQu       = LR (sLQ1        , sRQ1        ); (* single mark  *)
 val QSU_DoQu       = LR (sLQ2        , sRQ2        ); (* double mark  *)
-val QSU_InText     = LR (sRQ2^"^("   , ")^"^sLQ2   ); (*inversed order; it's a trick for displaying string antiquotations and converted char terms *) 
+val QSU_InText     = LR (sRQ2^"^("   , ")^"^sLQ2   ); (*inversed order; it's a trick for displaying string antiquotations and converted char terms *)
 
 val AUP_Round      = AUPI (QSA_Round     , QSU_Round     );
 val AUP_Brace      = AUPI (QSA_Brace     , QSU_Brace     );
@@ -284,12 +284,12 @@ val built_encoding_Unicode = build_encoding Unicode;
 val default_character_encoding_ref = ref built_encoding_ASCII;
 
 (*current primitive encoding*)
-val character_encoding_ref = ref (!default_character_encoding_ref); 
+val character_encoding_ref = ref (!default_character_encoding_ref);
 
 fun update_encoding () = (
   let
     val character_encoding = (!character_encoding_ref)
-  in 
+  in
     string_paren_ref     := !(#field_string_paren_ref     character_encoding);
     string_list_ref      := !(#field_string_list_ref      character_encoding);
     string_charquote_ref := !(#field_string_charquote_ref character_encoding);
@@ -303,7 +303,7 @@ fun update_encoding () = (
 
 update_encoding ();
 
-(* Whenever needed, use either 
+(* Whenever needed, use either
 "
 character_encoding_ref := built_encoding_ASCII;
 update_encoding ();
@@ -357,7 +357,7 @@ val schi = "\240\157\155\146";
 
 
 (* italic, phi is too similar to emptyset
-val sphi = "\240\157\156\153";(*https://symbl.cc/en/1D719/*) 
+val sphi = "\240\157\156\153";(*https://symbl.cc/en/1D719/*)
 val spsi = "\240\157\156\147";(*https://symbl.cc/en/1D713/*)
 val schi = "\240\157\156\146";(*https://symbl.cc/en/1D712/*)
 *)
@@ -435,7 +435,7 @@ val q = substituteDigits subs 1209;
 
 val _ = (print_endl q);
 
-**) 
+**)
 
 
   (* forall A: forall B: ((A = B) <-> ((A ⊆ B)/\(A ⊆ B)) ) *)

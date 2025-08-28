@@ -74,7 +74,7 @@ val Terms_depth_acc_ref : (int -> 'a Terms -> int) ref = ref (fn _ => (fn _ => 0
 *)
 
 (*
-this is also not possible 
+this is also not possible
 
 fun Terms_depth_acc (acc:int) (x:'a Terms) : int = (
   case x of
@@ -172,7 +172,7 @@ datatype Value =
 
 (** OK, but may be very misleading: *)
 and Value_Expre =
-   HVUnit    of   Unit_Expression 
+   HVUnit    of   Unit_Expression
 |  HVBool    of   Bool_Expression
 |  HVNat     of    Nat_Expression
 |  HVChar    of   Char_Expression
@@ -186,4 +186,4 @@ type Value_Expression = Value_Expre sion;
 
 (**)
 (*| VValue   of Value*)
- 
+

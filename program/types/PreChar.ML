@@ -9,7 +9,7 @@ datatype Alphabet =
 (*...*)
 | lZ
 ;
-(* It seems like there no need in 
+(* It seems like there no need in
 "
 datatype Alphabet_Expre = (*transparent*)
   HlA
@@ -60,7 +60,7 @@ fun Nat_Expre_upp_hlp (en:Nat_Expre) : string =
   | HSucc n => Nat_Expre_upp_hlp;
 
 fun Nat_Expre_upp (en:Nat_Expre) : string =
-  
+
   Nat_Expre_upp_hlp en;
 *)
 
@@ -70,7 +70,7 @@ fun Nat_Expre_upp (*(pp:Nat_Expression -> string)*) (em:Nat_Expre) : string =
   case em of
     HZero    => "Ze"
   | HSucc en => "Su"^" "^(Nat_Expression_upp en)(*(sion_upp Nat_Expres pp en)*)
-and 
+and
     Nat_Expression_upp ek = sion_upp Nat_Expre_upp ek
 ;
 *)
@@ -90,7 +90,7 @@ etc
 
 datatype Digit            =  D0 |  D1 |  D2 |  D3 |  D4 |  D5 |  D6 |  D7 |  D8 |  D9;
 
-fun Digit_upp d = 
+fun Digit_upp d =
   case d of
     D0 => "0"
   | D1 => "1"
@@ -127,11 +127,11 @@ datatype Char =
 | Upper     of Alphabet
 | Digit     of Digit
 (*
-| SpecSymb  of SpecialSymbol 
+| SpecSymb  of SpecialSymbol
 *)
 ;
 
-fun Char_upp c = 
+fun Char_upp c =
   case c of
     Lower  (a:Alphabet) => Alphabet_lower_upp a
   | Upper  (a:Alphabet) => Alphabet_upper_upp a

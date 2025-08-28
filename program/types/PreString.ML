@@ -12,7 +12,7 @@ datatype String_Expre = (*transparent*)
 (*
 and
   String_Expression' = (* transparent *)
-  String_Expression of String_Expre sion 
+  String_Expression of String_Expre sion
 *)
 ;
 (* TRUE BUT OUTDATED

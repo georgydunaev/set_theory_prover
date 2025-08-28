@@ -32,10 +32,10 @@ fun Expr_upp (a_upp:'q1 -> string) (ah_upp:'q1 Half -> string) (ae:('q1,'q1 Half
   | ExprConst c => "<"^(a_upp c)^">"
   | ExprLazy  y => "[|"^(Expr_upp' ah_upp (Half_upp' ah_upp) y)^"|]"
 and Half_upp (a_upp:'a -> string) (ah:'a Half) : string =
-  case ah of 
+  case ah of
     HExprVar   ev => Expr_upp'' Variable_upp VariableHalf_upp ev
   | HExprConst ec => Expr_upp'' a_upp (Half_upp' a_upp) ec
-  | HExprLazy  ey => 
+  | HExprLazy  ey =>
 let
   fun ah_upp (ah:'a Half) = (Half_upp'' a_upp) ah
   fun ae_upp (ae: = (Expr_upp'' a_upp ah_upp) ae
@@ -43,12 +43,12 @@ in
   Expr_upp'' ae_upp (Half_upp'' ah_upp)  ey
 end
 ;
-  
+
 (* BOOL *)
 datatype Bool =
   False
 | True;
-datatype BoolHalf = 
+datatype BoolHalf =
   HFalse
 | HTrue
 ;
@@ -59,14 +59,14 @@ datatype Nat =
   Zero
 | Succ of Nat;
 
-datatype NatHalf = 
-  HZero 
+datatype NatHalf =
+  HZero
 | HSucc of NatExpr' (*(Nat,NatHalf) Expr*)
 and
  NatExpr' =
   NatExpr of (Nat, NatHalf) Expr  (*hack due to imposibility of simultaneous def
   with "type NatExpr = (Nat, NatHalf) Expr" in SML. The only constructor of
-   the sml type NatExpr, with the same name "NatExpr", is "transparent": 
+   the sml type NatExpr, with the same name "NatExpr", is "transparent":
   it is not a part of the theory, it is just a technical part of the implementation.*)
 ;
 
@@ -109,16 +109,16 @@ datatype CharHalf =
 ;
 type CharExpr = (Char, CharHalf) Expr;
 
-datatype String = 
+datatype String =
   Empty
 | PushBack of String * Char
 ;
-datatype StringHalf = 
+datatype StringHalf =
   HEmpty
 | HPushBack of (StringExpr' * Char)
 and
  StringExpr' = (* transparent *)
-  StringExpr of (String, StringHalf) Expr 
+  StringExpr of (String, StringHalf) Expr
 ;
 
 type StringExpr = (String, StringHalf) Expr;
@@ -131,7 +131,7 @@ datatype 'q Half =
   HExprVar   of (Variable, Variable Half) Expr
 | HExprConst of ('q, 'q Half) Expr
 | HExprLazy  of (('q, 'q Half) Expr, (('q, 'q Half) Expr) Half) Expr
-and 
+and
 ('string,'stringHalf) Expr =
 (*Variable*)
   ExprVar   of Variable
@@ -193,7 +193,7 @@ datatype ('string,'stringHalf) Expr =
 | ExprLazy  of ('stringHalf, ('stringHalf Half)) Expr (*LazyComputation*)
 ;
 
-type StmtExpr = 
+type StmtExpr =
 
 
 *)

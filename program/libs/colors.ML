@@ -82,8 +82,8 @@ val On_IWhite="\027[0;107m"   (*# White*)
 (*
 
 fun makecolor (textcol:int) (bgcol:int) (textintense:bool) (bgintense:bool)
- (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool) 
-: string = 
+ (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool)
+: string =
 (
 "\027["
 (* write code instead of this comment... *)
@@ -95,7 +95,7 @@ fun makecolor (textcol:int) (bgcol:int) (textintense:bool) (bgintense:bool)
 
 fun makecolor (textcol:int) (bgcol:int) (textintense:bool) (bgintense:bool)
               (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool) (has_bg:bool)
-              : string = 
+              : string =
   let
     fun opt b code = if b then [code] else []
 
@@ -150,7 +150,7 @@ val text = makecolor (textcol:int) (bgcol:int) (textintense:bool) (bgintense:boo
 
 val _ = print (text ^ "This is a test text." ^ Color_Off ^ "\n")
 *)
-val sectioncolor = 
+val sectioncolor =
 let
 val textcol:int = CYAN;
 val bgcol:int = BLUE;
@@ -167,7 +167,7 @@ makecolor (textcol:int) (bgcol:int) (textintense:bool) (bgintense:bool)
               (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool) (has_bg:bool)
 end;
 
-val subsectioncolor = 
+val subsectioncolor =
 let
 val textcol:int = CYAN;
 val bgcol:int = PURPLE;

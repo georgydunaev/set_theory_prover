@@ -12,7 +12,7 @@ datatype nat =
 | succ of nat
 ;
   type t = nat
-(*  
+(*
   val zero = ze;
   val succ = su;
 *)

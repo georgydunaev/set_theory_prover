@@ -89,7 +89,7 @@ fun Nat_Expre_upp_hlp (en:Nat_Expre) : string =
   | HSucc n => Nat_Expre_upp_hlp;
 
 fun Nat_Expre_upp (en:Nat_Expre) : string =
-  
+
   Nat_Expre_upp_hlp en;
 *)
 
@@ -101,7 +101,7 @@ val Nat_Expression_upp_ref            :
    (Nat_Expression            -> string           ) ref = ref blank;
 *)
 
-val                       Nat_Expression_Expression_upp_ref : 
+val                       Nat_Expression_Expression_upp_ref :
    (                      (pp_state) -> Nat_Expression_Expression -> string) ref = ref blank;
 
 val            Nat_Expression_Expression_Expression_upp_ref :
@@ -122,7 +122,7 @@ fun Nat_Expre_upp (pp:pp_state) (em:Nat_Expre) : string = (
   | HSucc en => (*"Su"*)"S"^" "^(Nat_Expression_upp(*_hlp*) (alqu pp:pp_state) en)
   )
   )
-and 
+and
 (*
   Nat_Expression_upp_hlp (pp:pp_state) ek = sion_upp_hlp Nat_Expression_Expression_upp_ref  Nat_Expre_upp (pp:pp_state) ek
 and
@@ -151,7 +151,7 @@ fun Nat_Expression_upp (en : Nat_Expression) : string =  first_upp Nat_Expressio
 *)
 
 val Nat_Expression_Expression_upp : (pp_state) -> Nat_Expression_Expression -> string =
-  higher_upp Nat_Expression_Expression_Expression_upp_ref Nat_Expression_upp;  
+  higher_upp Nat_Expression_Expression_Expression_upp_ref Nat_Expression_upp;
 val _ = Nat_Expression_Expression_upp_ref := Nat_Expression_Expression_upp;
 
 
@@ -161,7 +161,7 @@ val _ = Nat_Expression_Expression_Expression_upp_ref := Nat_Expression_Expressio
 
 (*...*)
 (*
-(pp_state) -> 
+(pp_state) ->
 (pp:pp_state)
 *)
 
@@ -174,7 +174,7 @@ datatype 'a functorNat =
 ;
 
 datatype fixpointNat =
-  q of fixpointNat functorNat 
+  q of fixpointNat functorNat
 ;
 
 val fZero':fixpointNat = q (fZero      );
