@@ -426,6 +426,13 @@ and
 *)
 (*(CEInject ( *)
 (** SML-type of class terms: **) (*ClassTerm*)
+
+(*
+type ClassExpre = Value gClassExpre;
+
+'Value g
+*)
+
 datatype ClassExpre = (* needed for representing classes *)
   (** An arbitrary class constant(for demo): **)
     CHc
@@ -602,10 +609,12 @@ and PropTermListTerm =
   | PELEConst     of (PropTerm list)
   | PELEAntiquote of PropTermListTerm Term
 *)
+and 'a ExpressionTra =
+  Expression_id of (Value,'a) GTerm
 and VoidTerm =
     VoidVar of Variable
 (*| VoidQuote of Void.t (It both is useless and complicates the theory with SML-related things, so it is certainly forbidden.) *)
-  | VoidAntiquote of (Value,VoidTerm) GTerm
+  | VoidAntiquote of VoidTerm ExpressionTra (*(Value,VoidTerm) GTerm*)
 (*| VoidDefault  (This is forbidden since there are no constants of type Void: that creates
 necessity of variable use, e.g. sth like "default void variable", so it is also forbidden) *)
 (*
@@ -614,12 +623,12 @@ the type which semantics contains undefinable objects, usually have constants.
 Also a quote of a constant term is also a constant term,
 so there is no need for it to be in 'a Term definition too.
 *)
-
+(*and*)
 and
   ClassExpressionTra = (* "Tra" means "transparent". It is not YET ClassExpressionTra in fact. *)
     CEVar    of Variable
   | CEInject of ClassExpre (*sion*) (*temporary, transparent*)
-  | CEAntiquote of (Value,ClassExpressionTra) GTerm
+  | CEAntiquote of (Value,ClassExpressionTra) GTerm  (*|->(ClassExpressionTra ExpressionTra)*)
 (*
 
 
@@ -679,6 +688,7 @@ and
   | HVar       of Variable (* variable for an arbitrary theory *)
   | HAntiquote of (Value,TheoryTerm) GTerm
 and
+(* probably it doesn't fit into the concept. (But maybe ok.)
   Prop = (* NEW!!! (underdefined?) *)
     PropVar       of Variable
   | PropAntiquote of PropTerm   (* either "Trueprop" or "totype" meaning. No. Just "totype". *)
@@ -687,6 +697,7 @@ and
     ClassVar       of Variable
   | ClassAntiquote of ClassExpressionTra
 and
+*)
   (** Definition: a formula is a term of a proposition. **)
   (** Type of formulas: **)
  PropTerm = (*it's main usage is to store some of Props *)
