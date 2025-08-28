@@ -324,18 +324,22 @@ eqtype ClassExpression
 eqtype CongType
 eqtype Prf
 eqtype Restr
+
+eqtype CtxTerm
 end
 
 functor Types2Tree (A:SMLTYPES) =
 struct
 open A;
 
+(* OK, but leads to complications
 structure TypeNames =
 struct
 type TyVariable  = CongType GTyVariable;
 type 'b TyBound = (CongType,'b) GTyBound;
 
 type BOUND = TyVariable list;
+
 
 type 'a Term     = (Value, 'a) GTerm;
 type 'a TermTerm = (Value, 'a) GTermTerm;
@@ -349,14 +353,15 @@ type  PropTermTerm =  PropTerm Term;
 (* etc *)
 end;
 open TypeNames;
+*)
 
 datatype 'a Tree =
         PCheat_tree  of Stmt
   | PWeakening_tree  of  PropTerm * ('a Tree)
-  |      PWeak_tree  of    (Ctx Term) * ('a Tree)
-  |     PInCtx_tree  of    (Ctx Term) * ('a Tree)
+  |      PWeak_tree  of    (CtxTerm) * ('a Tree)
+  |     PInCtx_tree  of    (CtxTerm) * ('a Tree)
   |        PA0_tree  of Variable
-  |        PS1_tree  of TheoryTerm * (Ctx Term) * PropTerm * Value * Variable
+  |        PS1_tree  of TheoryTerm * (CtxTerm) * PropTerm * Value * Variable
   |     PCredo_tree  of ('a Tree)
   |     POmnis_tree  of ('a Tree)
   |    PHenkin_tree  of ('a Tree)
@@ -1156,6 +1161,31 @@ type Term =  Term
 *)
 (*type TheoryTerm = Theory Term*)
 
+type TyVariable  = CongType GTyVariable;
+type 'b TyBound = (CongType,'b) GTyBound;
+
+type BOUND = TyVariable list;
+
+(*--------------*)
+
+(** wrong?
+type  'a Term = ((Value,'a) GTerm);
+type  'a TermTerm = ('a Term) Term;
+
+type  CtxTerm = Ctx Term;
+*)
+
+type 'a Term     = (Value, 'a) GTerm;
+type 'a TermTerm = (Value, 'a) GTermTerm;
+
+
+type       CtxTerm =       Ctx Term;
+type       PrfTerm =       Prf Term;
+type      StmtTerm =      Stmt Term;
+type     RestrTerm =     Restr Term;
+type  PropTermTerm =  PropTerm Term;
+(*--------------*)
+
 
 structure SMLTypes : SMLTYPES =
 struct
@@ -1173,6 +1203,8 @@ struct
   type CongType = CongType
   type Prf = Prf
   type Restr = Restr
+
+  type CtxTerm = CtxTerm
 end;
 
 structure Tree = Types2Tree(SMLTypes);

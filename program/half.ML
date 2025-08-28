@@ -271,7 +271,14 @@ and (** An auxillary subtype; the type of the primitive expressions of expressio
 (**
 Apply the following polytype only on Expressions.
 **)
-type       'a Expression =       'a Expre sion; (* two steps to make a type of expressions *)
+(*
+type 'a_Expression Expre =  (Value, a_Expression) gExpre 
+
+-- too bad, since it need Value to be defined or as a parammeter.
+Better if EVal appear in "more advanced expression". ViExpression
+
+*)
+type 'a_Expression Expression = 'a_Expression Expre sion; (* two steps to make a type of expressions *)
 
 (* Note:
 Variable is not just an expression, (partially?) because it is better if it has different printer than it would have if it was an alias for a String_Expression type, which printer would give `<"v">` for EVERY variable.
