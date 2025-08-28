@@ -9,13 +9,13 @@ sig
   val contains: (''a t) * ''a -> bool
   val insert: (''a t) * ''a -> (''a t)
   val isEmpty: ('a t) -> bool
-  val toList: ('a t) -> 'a list 
+  val toList: ('a t) -> 'a list
 end;
 
 structure Set :> SET =
 struct
   (* Explicitly require 'a to be an equality type *)
-  type 'a t = 'a list 
+  type 'a t = 'a list
   val empty = ([] : 'a t)
   fun contains(s:''a t, n:''a) = List.exists (fn (elem:''a) => elem = n) s
   fun insert(s:''a t, n:''a) = if contains (s,n) then s else (n :: s)

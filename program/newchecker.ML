@@ -1,5 +1,5 @@
 (** rlwrap poly --use newchecker.ML **)
-
+(** sed -i 's/[[:space:]]\+$//' newchecker.ML **)
 PolyML.use "libs/000_use_all_libs.ML";
 
 (* Experimental section *)
@@ -28,14 +28,14 @@ Certain types cannot be implemented as datatypes, only as data structures.
 It, if not prevents them from depending on other types, but makes it very verbose and with lots of type parameters, which are hard to deal with.
 
 2) Also it allows to avoid "partially implemented types".
-(It is good, because naively making a (forbidden) structural induction 
+(It is good, because naively making a (forbidden) structural induction
 on them leads to contradictions.)
 
 3) if "(⟦𝛗⟧:Prop)" is in theory, then '((FAntiquote (EVar vphi)):PropTerm)' is in memory/implementation/sml-code/here.
 
 Compare it with: (everything in TheoryTerm)
    Inference of the judgement "(𝛗:PropTerm)" allows to infere "(⟦𝛗⟧:Prop)".
-   Inference of the judgement "(t:ClassExpression)" allows to infere "(⟦t⟧:Class)".   
+   Inference of the judgement "(t:ClassExpression)" allows to infere "(⟦t⟧:Class)".
 *)
 (**  DEPRECATED IMPLEMENTATION OF PROP. (see above. No need for any implementation of it anymore.)
 signature PROP =
@@ -44,13 +44,13 @@ sig
   val top:t
   val bot:t
 end;
- 
+
 structure Prop :> PROP =
 struct
   type t = bool; (* or PropTerm ? *)
   val top = true;
   val bot = false;
-  (* 
+  (*
   Variant 1:
   fun eq t1 t2 = false;
   Variant 2:
@@ -103,9 +103,9 @@ It is a name of a function which maps values of type "formula" to formula, if a 
 different type, then it maps value to some unspecified default formula(for example, $\bot$).
 Actually, MetaPropTerm = FVal o VDec . Note that FVal and generated functions a a bit different.
 This is rather thechnical thing , just for the programmer's convenience: it allows having one
-constructor Dec instead of many: DecPropTerm, DecClass, DecCtx, etc. It is ommited in printing. 
+constructor Dec instead of many: DecPropTerm, DecClass, DecCtx, etc. It is ommited in printing.
 *)
-(** ANTIQUOTATION: Meta **) 
+(** ANTIQUOTATION: Meta **)
   (**
   Type Theory:
   Keep it simple, small and mostly elementary.
@@ -121,7 +121,7 @@ entities(which is quite counterproductive).
  **)
 
 
-(* 
+(*
 Idea:
 If I have De Bruijn index, then I don't need to quantify over variables.
 
@@ -130,9 +130,9 @@ forall (v1 v2:Var), forall(var(v1) var(v2):Class), (F |- (var(v1)=var(v2))) -> (
 
 forall (v:Var), forall(var(v):Class), var(v) not in var(v)
 
-forall (v:Var), forall(var(v):Var), forall(var(var(v)):Var), 
+forall (v:Var), forall(var(v):Var), forall(var(var(v)):Var),
 
-datatype Behaviour = 
+datatype Behaviour =
   Concrete
 | Abstract
 ;
@@ -250,10 +250,10 @@ datatype 'a Term =
   | EAntiquote of 'a Term Term
 ;
 ", but the implementation of nested functions on it is signinficantly complicated
-by neccessity to have the maximal number of steps for ANY each such function, 
+by neccessity to have the maximal number of steps for ANY each such function,
 what in its turn will lead to change of all infrastructure of the proof assistant.
 
-Using METAPROGAMMING allows to implement similar functions up to arbitrary finite 
+Using METAPROGAMMING allows to implement similar functions up to arbitrary finite
 number of level.
 (currently even metaprogramming is not needed due to 3 levels, and the small amount of code)
 
@@ -355,7 +355,7 @@ datatype 'a Tree =
   | PWeakening_tree  of  PropTerm * ('a Tree)
   |      PWeak_tree  of    (Ctx Term) * ('a Tree)
   |     PInCtx_tree  of    (Ctx Term) * ('a Tree)
-  |        PA0_tree  of Variable  
+  |        PA0_tree  of Variable
   |        PS1_tree  of TheoryTerm * (Ctx Term) * PropTerm * Value * Variable
   |     PCredo_tree  of ('a Tree)
   |     POmnis_tree  of ('a Tree)
@@ -406,11 +406,11 @@ datatype 'a Shift  =
 ;
 
 
- 
 
 
 
-(** 
+
+(**
 Principle:
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 +Metatheory of the class theory should not say anything about itself.+
@@ -472,94 +472,94 @@ datatype ClassExpre = (* needed for representing classes *)
 (*
   (** no need in CObj -- broken! **)
   | CObj of ClassExpression (* a model of a code *)
-*) 
+*)
   (********** Encoding the syntactic entities: **********)
-  (** 
+  (**
   Basically, if (t:A), then (Enc(t) \in Emb(A)).
   Is "Emb" a good name? It is a class of certain type's terms.
   It is an embedding of some of SML-types.
-  It may be called an "almost inner model", because 
-  it interpretes terms with classes, so 
+  It may be called an "almost inner model", because
+  it interpretes terms with classes, so
   it can't send "Type" anywhere inside the conglomerate of all classes.
-  (Moreover, the requirement "Emb(A) = Enc(A)" may not hold too.) 
+  (Moreover, the requirement "Emb(A) = Enc(A)" may not hold too.)
   **)
   (**
   A constructor "CEnc" simulates the encoding function "Enc".
   The output of such function Enc is a class,
   which is a class-theoretic model of syntactic entity's code.
-  Note, that a value can have free variables, and then the encoding 
+  Note, that a value can have free variables, and then the encoding
   will also depend on these variables.
-  (because for "shortness" and "flatness" of the formulas, all variables 
-  are considered as metavaribles by default, and one needs to use Quotation, 
+  (because for "shortness" and "flatness" of the formulas, all variables
+  are considered as metavaribles by default, and one needs to use Quotation,
   to actually produce a purely symbolic formula/variable/term/etc.)
-  
-  const(x) = Antiquote(x) = 
-  
+
+  const(x) = Antiquote(x) =
+
   "the standard numeral of the code of phi"
   In diagonal lemma:
   Numbering is a function that takes a QUOTED formula and produces a natural number out of it.
-  Numeral is a 
-  
+  Numeral is a
+
   "standard" refers to the idea that phi was implicitly quoted;
    and the assumption that it doesn't have zero level antiquotations.
   So the term that is produces is closed.
-  
+
   7 9 = Quote o Enc?
-  
+
   Numeration is a function, that produces a number.
   **)
   (*Variants:
   1) (using the membership relation)
- 
-  (in case of term-type pair) 
+
+  (in case of term-type pair)
   "low-level"
   CEnc of SetTerms
   CEmb of SetType
 
   2) (also using the membership relation)
-  
+
   (in case of type-typeclass pair)
   "middle-level"
   CEmb of SetType
-  ( )  of ClassExpression 
-  
-  
+  ( )  of ClassExpression
+
+
   2a) Any interesting examples?...
   Functions(in sense of "class of functions")
   Universes
   SetTypes
-  
-  2b)  But it all can be done with using predicates on classes! What for? 
+
+  2b)  But it all can be done with using predicates on classes! What for?
   IDK
-  
+
   2c)
   SetType are valuated as sets anyway.
   So in MK, there is no need for this "middle-level" type theory!
   SetType are sets, and a class is availible for _any_ formula.
-  
+
   2d) Why do I need it?
-  In MK, the only thing that is special about "middle-level type theory" 
-  is that it's types are guarantied to be classes, 
+  In MK, the only thing that is special about "middle-level type theory"
+  is that it's types are guarantied to be classes,
   but also it restricts its terms to necessarily be sets.
-  
+
   In NBG it is weaker that (3), because it has less types and because it has less terms.
   In MK it is weaker that (3), because it has less types("\phi(x)" vs. "\phi(x)/\(x set)") and because it has less terms.
-  
-  
+
+
   3) (using the unary predicates on conglomerate of all classes)  "high-level"
     () of ClassExpression
   app  of CongType  ?
-  
+
   Not possible to include...
   *)
   | CHEnc of SetTerms (* the output here is a term of a model of a syntactic entity *)
   (** Embedding of types: **)
   (**
-   For every (fixed) interpretation of variables, all encodings of terms 
+   For every (fixed) interpretation of variables, all encodings of terms
    are memebers of the embedding class of the corresponding type.
   **)
 (* CEmb is DEPRECATED; "| CSetEmb of SetType" is possible, but it seems unnecessary.
-  | CEmb of (*TODO: SetType-not enough?Enough...  ClassExpression is also enough! DEPRECATED *) 
+  | CEmb of (*TODO: SetType-not enough?Enough...  ClassExpression is also enough! DEPRECATED *)
   (*CURRENTLY WRONG:*)CongType(*SetType*) (* the output here is a small set of syntactic things/expressions/terms *)
 *)
   (********** Embedding of the semantic entities: **********)
@@ -567,8 +567,8 @@ datatype ClassExpre = (* needed for representing classes *)
      "CVal"
      Simulacrum of the function which converts any Value to ClassExpression.
      It helps to abstract from particular implementation of a value.
-     Since it is implemented in SML, then there is such class, 
-     because SML has a model. No need to redo its construction. 
+     Since it is implemented in SML, then there is such class,
+     because SML has a model. No need to redo its construction.
      Example:
        CVal(VNatTerm(max(x,y))) = union({CVal(VNatTerm(x)),CVal(VNatTerm(y))})
   **)
@@ -585,7 +585,7 @@ It is not implemented but it should exist. (And it does exist.)
   | CVal of Value ( * semantic * )
 ( ** TYPE CONVERSION  ("ClassExpression" works very much like "void*" from C++)
 [Technical]
- A constructor "CVal" simulates a partially defined function 
+ A constructor "CVal" simulates a partially defined function
  of type conversion from Value to Class.
      If CVal is given a class as an argument, then it simply returns the same class.
 If the argument(a value) of Val2Class is a class of my theory, then it returns that class.
@@ -611,7 +611,7 @@ necessity of variable use, e.g. sth like "default void variable", so it is also 
 (*
 In general, there is no need in "default xxx term", because
 the type which semantics contains undefinable objects, usually have constants.
-Also a quote of a constant term is also a constant term, 
+Also a quote of a constant term is also a constant term,
 so there is no need for it to be in 'a Term definition too.
 *)
 
@@ -646,7 +646,7 @@ and (** Type of contexts' terms: **)
     XECtx of (PropTerm list)
   | XEVar of Variable
   | XEAntiquote of CtxTerm Term
-( *| CVal2Ctx of Value 
+( *| CVal2Ctx of Value
 PropGround
 * )
 *)
@@ -660,7 +660,7 @@ and
 Originally it is: "AStmt  of TheoryTerm* (Ctx Term) * PropTerm".
 But due to metalevel type-to-term shift, so it needs to be changed.
 *)
-and 
+and
  (** Type of theories: ("au" is a postfix for a theory names) **)
   TheoryTerm =  (* todo: rename to TheoryTerm? *)
   (* Predefined constants: *)
@@ -672,11 +672,11 @@ and
   (* Meta: *)
   | HVar       of Variable (* variable for an arbitrary theory *)
   | HAntiquote of (Value,TheoryTerm) GTerm
-and 
+and
   Prop = (* NEW!!! (underdefined?) *)
     PropVar       of Variable
   | PropAntiquote of PropTerm   (* either "Trueprop" or "totype" meaning. No. Just "totype". *)
-and 
+and
   Class = (* NEW!!! (underdefined?) *)
     ClassVar       of Variable
   | ClassAntiquote of ClassExpression
@@ -692,7 +692,7 @@ and
   | FIff   of PropTerm * PropTerm
   | FAnd   of PropTerm * PropTerm
   | FOr    of PropTerm * PropTerm
-  (* Simple variant of quantifiers don't need a type. 
+  (* Simple variant of quantifiers don't need a type.
      For them "Class" is assumed to be the type of the bound variable.
   | FSimpleFora of (PropTerm LBound)
   | FSimpleExis of (PropTerm LBound)
@@ -704,7 +704,7 @@ and
 (**L(* a boring first-order version of $\vdash$ *)L**)
   | FIn    of ClassExpression * ClassExpression
   (** **)
-  | FIs    of ClassExpression * Predicate (*PropTerm LBound*) 
+  | FIs    of ClassExpression * Predicate (*PropTerm LBound*)
   (*NEW; FIs means that a predicate on classes is true on a class. *)
   (**===========TEMPORARY:=============**)
   (*| FSubst of*)
@@ -717,7 +717,7 @@ and
   | FTruth of Stmt  (** Other names: "Der", "True", etc **)
 (**L\ \\
 Set/Class--theoretic part of the definition:\\
-Some necessary propositional symbols of class theory, which are built--in for the time being. 
+Some necessary propositional symbols of class theory, which are built--in for the time being.
 L**)
   (** Closure operator (it just bounds all variables as universal quantifier)**)
   | FClosure of PropTerm (* no need?, since "$\Wau \vdash \phi$" works, so todo: remove*)
@@ -744,13 +744,13 @@ L**)
   (*
   | FShift of PropTerm Shift (** this is for expressive meta **)
   *)
-  (* 
+  (*
   FVar is a constructor of proposition
-  which argument is a variable for PROPOSITIONS e.g.: p1, p2, p3, ... 
-  Do not confuse it with variables for FORMULAS : phi1, phi2, phi3, ..., 
+  which argument is a variable for PROPOSITIONS e.g.: p1, p2, p3, ...
+  Do not confuse it with variables for FORMULAS : phi1, phi2, phi3, ...,
   which are implemented as EVar, a part of the sml-type 'Term'.
   *)
-  | FVar   of Variable 
+  | FVar   of Variable
   | FAntiquote of (Value,PropTerm) GTerm
 (*-META*)
 (**      Theory  **)
@@ -799,7 +799,7 @@ It may be possible to track this. (But also, why it is important for my tasks?..
 
   (*** NON-CONSTANTS ***)
   | SYPi of SetType LBound (* todo: move to CongType *)
-  (** It is here instead of "Expr LBound", since range must be a small type, not a function. **) 
+  (** It is here instead of "Expr LBound", since range must be a small type, not a function. **)
   (**** Universes: (Assuming Tarski's axiom.) ****)
   | SYUn of nat (** A simple variant of implementation. ToDo: index type for universes. **)
   (** SYCongTypeTerms is a set-level type of terms of any particular conglomerate-level type. **)
@@ -807,8 +807,8 @@ It may be possible to track this. (But also, why it is important for my tasks?..
   (*| SYTermsOf of ... no need, it is via conglmerates: (SYCongTypeTerms o OSmallType) *)
   (*| SYTypeTerm*)
   (*
-    A quote of a proposition is a formula. 
-    A quote of a formula is "PropTerm Term". 
+    A quote of a proposition is a formula.
+    A quote of a formula is "PropTerm Term".
     TODO: There is a need for notation agreement in order to distinguish SML-types and MK-types.
     TODO: be more careful with use of quotations in comments, they mean something...
   *)
@@ -823,7 +823,7 @@ and CongType = (* NAMES ARE AS IN THEORY *)
   (** user-defined conglomerates: **)
     CongDef of PropTerm LBound
   (**  pre-defined conglomerates: **)
-  | OProp  (* (lam C, (C subset of { {} } ) ) , but may be better to keep underspecified *) 
+  | OProp  (* (lam C, (C subset of { {} } ) ) , but may be better to keep underspecified *)
   (* size of OProp is unspecified *)
   | OSet   (* (lam C, (C set)), aka  ((lam C, exists Q, C in Q) *)
   (* OSet has class size *)
@@ -834,21 +834,21 @@ and CongType = (* NAMES ARE AS IN THEORY *)
   (* OSubtype (TyBind (x,X) ) *)
   | OSubtype of (CongType,PropTerm) GTyBound
 (**** Rocq-related things (* TODO: MOVE IT*)
-  | OSetTypei                               
-  (* OTypei has set size for each i *)    
+  | OSetTypei
+  (* OTypei has set size for each i *)
   | OSetType (* in Rocq sense of "TypeInfinity" *)
   (* OType has class size *)
   | OSetTypeclass (* in Rocq sense*)
-  (* OTypeclass has conglomerate size *) 
+  (* OTypeclass has conglomerate size *)
 ****)
- 
+
   (* the following is unnecessary:
-  (** Subconglomerates of OSet: 
-  (no need! just inherit it from SetTerms ) 
+  (** Subconglomerates of OSet:
+  (no need! just inherit it from SetTerms )
   **)
   | OType of Nat.t (* denotes the universes *)
-  (** Subconglomerates of OClass: 
-  (no need! just inherit it from SetTerms ) 
+  (** Subconglomerates of OClass:
+  (no need! just inherit it from SetTerms )
   **)
   | OType  (* (denotes a complex subconglomerate OSet) *)
   *)
@@ -856,7 +856,7 @@ and CongType = (* NAMES ARE AS IN THEORY *)
 (*
 and Type = (*it's not a type, it's a CongType! *)
     OProp
-  | OClass (* a model of this type is a conglomerate of all classes *)   
+  | OClass (* a model of this type is a conglomerate of all classes *)
   | OSmallType of SetType  (* a kind of a constructor OSmallType is (SetType -> Type) *)
 *)
   (* not sure if it is "small" or not *)
@@ -893,7 +893,7 @@ PREFIX "E" MEANS IT IS A TERM
   | SERestr      of (Value,Restr) GTerm
   | SEStmt       of (Value, Stmt) GTerm
 (*?  | SEProp       of   PropTerm *)
-  (* 
+  (*
      Idea: ALL: Stmt and 'CtxTerm' and TheoryTherm must have variables!
      Answer: NO, WRONG! Only something that is not "storable".
         So, only PropTerm, ClassExpression, TheoryTerm. (And, MAYBE, CongType, or maybe not.)
@@ -916,7 +916,7 @@ PREFIX "E" MEANS IT IS A TERM
   | SEDec       of ClassExpression * SetType (* What is a default value if cannot decode emptyset or better V and move it to Value?*)
 and Predicate = (* this SMLtype is given only for demonstration purposes of "type unfolding" *)
     PDef        of PropTerm LBound
-  | PEmb        of CongType 
+  | PEmb        of CongType
 (* PEmb is optional; It allows avoiding implementing all of the semantics immediately. *)
 and FamilyTerm =
     FEId    (*just a constant, identity class-functions, as a family. Not in use. *)
@@ -931,14 +931,14 @@ and Value = (* THERE IS A TYPE SHIFT HERE! *) (* the most general sml-type of te
 There are two typings:
 1) Typing of a SetTerms with a SetTerms, such that their the valueation of judgment is set-theoretically true. ("(ta:tA)" |-> "for any (v:Variable->Class), F |- < v(ta) in v(tA) >" )
 
-*)  
+*)
   | VDec        of ClassExpression * CongType
   (** VDec is here because implementing a decoder for an arbitrary class is too hard **)
 (**
-partial [almost-]impossible-to-implement function as a constructor 
+partial [almost-]impossible-to-implement function as a constructor
 it considers a class as code of a value, and decode it as an actual value (non-specified one).
 It is very non-constructive: we just assume that there is such a function.
-    
+
 What is guaranteed is that Dec(Enc(va)) === va.
 I simulate that this function is implimented.
 The expressions "(Dec t)" for arbitrary class "t" should be understood
@@ -960,7 +960,7 @@ and 'a Tree =
   | PWeakening_cmd  of  PropTerm * ('a Tree)
   |      PWeak_cmd  of    (Ctx Term) * ('a Tree)
   |     PInCtx_cmd  of    (Ctx Term) * ('a Tree)
-  |        PA0_cmd  of Variable  
+  |        PA0_cmd  of Variable
   |        PS1_cmd  of TheoryTerm * (Ctx Term) * PropTerm * Value * Variable
   |     PCredo_cmd  of ('a Tree)
   |     POmnis_cmd  of ('a Tree)
@@ -1007,7 +1007,7 @@ and
   | PWeakening_cmd  of  PropTerm * Cmd
   |      PWeak_cmd  of    (Ctx Term) * Cmd
   |     PInCtx_cmd  of    (Ctx Term) * Cmd
-  |        PA0_cmd  of Variable  
+  |        PA0_cmd  of Variable
   |        PS1_cmd  of TheoryTerm * (Ctx Term) * PropTerm * Value * Variable
   |     PCredo_cmd  of Cmd
   |     POmnis_cmd  of Cmd
@@ -1045,7 +1045,7 @@ and
   |    PSetDef_cmd  of   LVariable * LVariable
   |    PPowDef_cmd  of   LVariable * ClassExpression
 *)
-and 
+and
   Prf = (* Prf = ThmTerm *)
         PCheat_prf of Stmt
   | PWeakening_prf of ((Value,PropTerm) GTerm) * Prf
@@ -1063,7 +1063,7 @@ and
   | PCredo_prf  of Prf
   | POmnis_prf  of Prf
   | PHenkin_prf of Prf (* (Variable) * PropTerm *)
-(**    
+(**
       Fau, Gamma |- exists x, phi
       ---------------------------
       Fau, Gamma |- phi[Witness("exists x, phi")/x]
@@ -1138,7 +1138,7 @@ type Term =  Term
 (*type TheoryTerm = Theory Term*)
 
 
-structure SMLTypes : SMLTYPES = 
+structure SMLTypes : SMLTYPES =
 struct
   type Variable = Variable
   type 'a LBound = 'a LBound
@@ -1287,7 +1287,7 @@ sig
 
   val Omnis : Thm -> Thm
   val Credo : Thm -> Thm
-    
+
   val Ident : TheoryTerm -> PropTerm Term -> Thm
   val Cut : Thm -> Thm -> Thm
   val ImplL : Thm -> Thm -> Thm
@@ -1331,7 +1331,7 @@ end;
 
 (** Tactics **)
 (*
-The definition of Validation and Tactic are commented here, 
+The definition of Validation and Tactic are commented here,
 because the definition of them requires type Thm, which requires
 definition of all inference rules, and also depend on
 whether kernel should or should not store proof objects, so all of that
@@ -1474,10 +1474,10 @@ end; (*GlobalNames*)
 
 (* No subtyping. *)
 
-  (* Syntactic types: (i.e. they consist of syntactic objects) 
-  
+  (* Syntactic types: (i.e. they consist of syntactic objects)
+
      Its purpose is to avoid annoying Encoding-Decoding procedures,
-     and state metatheoretical statements in a significantly simpler way. 
+     and state metatheoretical statements in a significantly simpler way.
      Prefix "T" is written only for better visual distinction between,
      for example, SML-type PropTerm and SML-class TProp of SML-type "Typ".
   *)
@@ -1890,9 +1890,9 @@ fun take_fresh (freshv:Variable list ref) : Variable =
   case (!freshv) of
     [] =>  raise(excErr "Not enough fresh variables given!")
   | he::ta => ((freshv:=ta); he)
-;  
-(*  
-  let 
+;
+(*
+  let
     val he = List.hd freshv;
     val ta = List.tl freshv;
 *)
@@ -1908,10 +1908,10 @@ let
   val (v:Variable) = PropTerm_fresh ...
 *)
   val v = take_fresh freshv
-  val v2 = take_fresh freshv 
+  val v2 = take_fresh freshv
   (*...*)
 in
-  case cy of 
+  case cy of
   (** user-defined conglomerates: **)
     CongDef (a:PropTerm LBound) => a
   (**  pre-defined conglomerates: **)
@@ -1933,7 +1933,7 @@ fun semTerm (cy:CongType Term) (freshv:Variable list ref) : (PropTerm LBound) Te
 ;
 *)
 (*
-fun app (P:PropTerm LBound) (t:ClassExpression) = 
+fun app (P:PropTerm LBound) (t:ClassExpression) =
   case P of
     Bind v f =>  PropTerm_subst (v,t) f
 *)
@@ -1987,7 +1987,7 @@ fun display_metalevel (s:string) (l:nat) : string =
 ;
 
 (** comment: There are two levels: "metalevel" and "binding level".
-Metalevel "vertically" chooses the "etage" of the variable. 
+Metalevel "vertically" chooses the "etage" of the variable.
 Binding level "horizontally" specifies how many quantifiers "to the left" is the binding quantifier for
 the variable.
 (Metalevel is inaccessible for the "horizontal" De Bruijn index, because
@@ -2006,7 +2006,7 @@ fun Variable_toString (cur:Nat.t) (v:Variable) : string =
 ;
 (*  | IVar v        => ("var("^(Variable_toString v)^")") *)
 (*  | meta w => Variable_toString s *)
-(*  
+(*
 fun class_name (s:string) : Variable = name(s, OClass);
 fun fm_name (s:string) : (Typ,Mono.PropTerm) Variable = name(s, TProp);
 *)
@@ -2055,7 +2055,7 @@ val s28="\027(0\120\027(B"
     print_endl s28;
 *)
 (*
-todo: 
+todo:
 *)
 
 fun String_toColoredString (s:string) (COLOR:string ref) : string =
@@ -2138,7 +2138,7 @@ fun Option_map3 (f:'a->'b->'c->'d) (ao:'a option) (bo:'b option) (co:'c option) 
   | _ => NONE
 ;
 
-fun sequenceOptions (l : 'a option list) : 'a list option = 
+fun sequenceOptions (l : 'a option list) : 'a list option =
   case l of
     []           => SOME []
   | (NONE :: _ ) => NONE
@@ -2224,7 +2224,7 @@ type ('s, 'a) lens = {
   field_set : 'a -> 's -> 's
 }
 
-type pp_state = 
+type pp_state =
 {
   field_cur   : Nat.t,
   field_bound : BOUND,
@@ -2269,7 +2269,7 @@ val Value_upp_ref : (pp_state -> Value -> string) ref =
 ;
 
 
-val CongType_upp_ref  = 
+val CongType_upp_ref  =
   ref (fn (st:pp_state) => fn (ty:CongType) => "[CongType_pp is defined later in the code]");
 
 
@@ -2277,7 +2277,7 @@ fun VariabOc_toString (st:pp_state) ((w,ty):TyVariable) : string =
   case w of (namelvl (na,lvl,h)) =>
   (
     Variable_toColoredString ((#field_cur st):Nat.t) w
-    
+
     (if false (*GOOD: (Nat.toInt lvl) - (#field_cnt st) < 0 *) then
       (ref BWhite)
      else
@@ -2322,7 +2322,7 @@ fun VarOc_toString (ty:CongType) (suppress:bool) (st:pp_state) (w:Variable) : st
 ;
 *)
 
-fun TyVariableCond_toString (st:pp_state) ((v,ty):TyVariable) : string = 
+fun TyVariableCond_toString (st:pp_state) ((v,ty):TyVariable) : string =
   if !show_types then
     (TyVariable_toString (st:pp_state) ((v,ty):TyVariable))
   else
@@ -2343,13 +2343,13 @@ val  PropTermVarOc_toString = VarOc_toString TProp;
 (** ANTIQUOTATION: Meta **)
 | CMetaClass of ClassExpression
 (** QUOTATION: Encoding the syntactic entities **)
-| CEncClass of ClassExpression 
+| CEncClass of ClassExpression
 (* returns the object inside theory, describing the class.
- For example, V is not a set, but (CEncClass V) is an element of Syntax set. 
+ For example, V is not a set, but (CEncClass V) is an element of Syntax set.
  (Syntax set is a disjoint union of ClassExpression,PropTerm,...)
 *)
 | CEncPropTerm of PropTerm
-| CEncCtx of (PropTerm list)   
+| CEncCtx of (PropTerm list)
 (** Encoded Theories (as syntactic objects) **)
 | CEncTau
 | CEncFau (* CEncFau in CTheoryTerm *)
@@ -2357,7 +2357,7 @@ val  PropTermVarOc_toString = VarOc_toString TProp;
 
 
 (*
-fun Shift_upp (pp:pp_state->'a->string) (st:pp_state) (sh:'a Shift) : string = 
+fun Shift_upp (pp:pp_state->'a->string) (st:pp_state) (sh:'a Shift) : string =
   case sh of
     Quote     a =>  string_termquote     (pp (cntinc st)(*(cur:Nat.t) bound (cnt+1)*) a)
   | Antiquote a =>  string_termantiq (pp (cntdec st)(*(cur:Nat.t) bound (cnt-1)*) a)
@@ -2408,12 +2408,12 @@ let
   val att_upp = TermTerm_upp tty a_upp
   *)
 in
-  case at of 
+  case at of
     EEVar       v   => (VarOc_toString ty false) (st:pp_state) v
   | EEQuote     a   => string_termquote (a_pp (cntinc st) a )
 (*
 | EEAntiquote att => string_termantiq (TermTermTerm_upp tty att_upp (cntdec st) att )
-*) 
+*)
 end
 );
 
@@ -2424,16 +2424,16 @@ let
   val tty = (OSmallType (SYCongTypeTerms (EQuote ty)))
   val att_upp = Term_upp tty a_upp
 in
-  case at of 
+  case at of
     EVar       v   => (VarOc_toString ty false) (st:pp_state) v
   | EQuote     a   => string_termquote     (a_pp (cntinc st) a )
-  | EAntiquote att => string_termantiq (TermTerm_upp tty att_pp (cntdec st) att ) 
+  | EAntiquote att => string_termantiq (TermTerm_upp tty att_pp (cntdec st) att )
 end
 );
 *)
 (****)
 
-fun isSmall (ty:CongType) : bool = 
+fun isSmall (ty:CongType) : bool =
   case ty of
     OSmallType smty    => true
   | (*TLarge _*) _     => false
@@ -2465,7 +2465,7 @@ fun SetType_pp (st:pp_state) (smty:SetType) : string =
   *)
   | SYCongTypeTerms tty => CongTypeTerm_pp st tty
   | _       => "(SetType?)"
-  
+
 (** with term-to-type shift: **)
 (* TODO: check that everything is okay with encoding-decoding of large types *)
 and
@@ -2477,11 +2477,11 @@ and
   | OSet    => "Set" (*this type has b*)
   | OFamily => "Family"
   | _       => "(CongType?)"
-and 
+and
   CongTypeTerm_pp st tty = (*overcomplication?*)
-    case tty of 
+    case tty of
     EVar       v   => (Variable_toColoredString ((#field_cur st):Nat.t) v (TYPE_COLOR))
-  | EQuote     a   => 
+  | EQuote     a   =>
     if true then
       (CongType_pp (cntinc st) a)^""^"Term"
     else
@@ -2497,7 +2497,7 @@ and
 and CongType =
     CongDef of PropTerm LBound
   (**  pre-defined conglomerates: **)
-  | OProp  (* (lam C, (C subset of { {} } ) ) , but may be better to keep unspecified *) 
+  | OProp  (* (lam C, (C subset of { {} } ) ) , but may be better to keep unspecified *)
   (* size of OProp is unspecified *)
   | OSet   (* (lam C, (C set)), aka  ((lam C, exists Q, C in Q) *)
   (* OSet has class size *)
@@ -2506,17 +2506,17 @@ and CongType =
   | OFamily
   (* OFamily has conglomerate size *)
   | OTypei
-  (* OTypei has set size for each i *)    
+  (* OTypei has set size for each i *)
   | OType (* in Rocq sense of "TypeInfinity" *)
   (* OType has class size *)
   | OTypeclass (* in Rocq sense*)
-  (* OTypeclass has conglomerate size *) 
+  (* OTypeclass has conglomerate size *)
 *)
 
 (*(s:upp_state)*)
 
 
-fun CongType_upp (st:pp_state) (ty:CongType) : string = 
+fun CongType_upp (st:pp_state) (ty:CongType) : string =
 let
   val s = (CongType_pp (st:pp_state) ty)
 in
@@ -2565,7 +2565,7 @@ fun smalltypeof (sva:SetTerms) : SetType =
 (*
   | SEProp    f => SYProp
 *)
-(* 
+(*
   | VClassExpression    t => OClassExpression
 the next is better
 *)
@@ -2589,7 +2589,7 @@ and
   | VFamily   _ => OFamily
   | VDec (t,ty) => ty (* is colored as an expected type *)
   | _       => (ERROR "typeof: unknown CongType")
-;  
+;
 
 val flag_print_code_decode : bool ref = ref false;
 
@@ -2631,7 +2631,7 @@ end);
 
 
 val smalltypes = [(*"Prop",*)(*"Class",*)
-"Ctx","Theory","Prf","Restr","Stmt"(*,"Value","CongType"*)]; 
+"Ctx","Theory","Prf","Restr","Stmt"(*,"Value","CongType"*)];
 
 
 val outstreamfilename = "tmp/generated_getters.ML";
@@ -2642,7 +2642,7 @@ val outstreamfilename = "tmp/generated_getters.ML";
 	(** saving the stream via:  getOutstream: outstream -> StreamIO.outstream)**)
 	val sast = TextIO.getOutstream(TextIO.stdOut);
 
-	(*print_endl "To SCREEN";*)	
+	(*print_endl "To SCREEN";*)
 	val _ = TextIO.setOutstream(TextIO.stdOut, TextIO.getOutstream(out_stream));
 	(*print_endl "To FILE";*)
 	*)
@@ -2655,14 +2655,14 @@ val outstreamfilename = "tmp/generated_getters.ML";
         val _ = TextIO.output(out_stream, tmps);
 
         (*
-	val _ = TextIO.setOutstream(TextIO.stdOut, sast); (** recovering the stream **)	
+	val _ = TextIO.setOutstream(TextIO.stdOut, sast); (** recovering the stream **)
 	*)
         val _ = TextIO.closeOut(out_stream);
 (* global search: grep -rni "text" /path/to/folder/  *)
 
 use "tmp/generated_getters.ML";
 (*PolyML.use "tmp/generated_getters.ML";*)
-  
+
 (*
 fun get_PropTerm bound (v:Value) : PropTerm =
   case v of
@@ -2707,7 +2707,7 @@ fun FTruthToStmt (cur:Nat.t) bound (eTh, eG, eF) : Stmt =
       val th' = Value2VTheoryTerm (cur:Nat.t) bound (Class2CEnc bound eTh)
       val  g' = Value2VCtx    (cur:Nat.t) bound (Class2CEnc bound eG )
       val  f' = Value2VPropTerm(cur:Nat.t) bound (Class2CEnc bound eF )
-    in  
+    in
       AStmt (th', g', f')
     end
 ;
@@ -2722,7 +2722,7 @@ fun StmtToFTruth (AStmt (th', g', f')) : PropTerm =
       val eTh = (CEnc (VTheoryTerm th'))
       val eG  = (CEnc (VCtx g'))
       val eF  = (CEnc (VPropTerm f'))
-    in  
+    in
       FTruth (eTh, eG, eF)
     end
 ;
@@ -2736,7 +2736,7 @@ fun StmtToFTruth (AStmt (th', g', f')) : PropTerm =
 
 (* For encoding functions *)
 fun makestr (st:pp_state) (*(cur:Nat.t) (bound:BOUND)*) (v:Value) : string =
-  let 
+  let
     val ty = (typeof v) (*get_Theory*)
     val sty = CongType_upp (st:pp_state) (*(cur:Nat.t) bound 0*) ty
   in
@@ -2758,7 +2758,7 @@ fun optend (s:string) : string =
   (if !flag_print_code_decode then ")" else "")
 *)
 (*
-val specify_class : (Typ, Mono.Unspecified) Variable -> (Typ, Mono.Class) Variable 
+val specify_class : (Typ, Mono.Unspecified) Variable -> (Typ, Mono.Class) Variable
  = Mono.specify_hlp OClass;
 *)
 (*
@@ -2778,12 +2778,12 @@ let
   val att_upp = TermTermTerm_upp tty a_upp
   *)
 in
-  case at of 
+  case at of
     EEVar       v   => (VarOc_toString ty false) (st:pp_state) v
   | EEQuote     a   => string_termquote (a_upp (cntinc st) a )
 (*
 | EEAntiquote att => string_termantiq (TermTermTermTerm_upp tty att_upp (cntdec st) att )
-*) 
+*)
 end
 );
 *)
@@ -2797,7 +2797,7 @@ let
   val att_upp = TermTerm_upp tty a_upp
   *)
 in
-  case at of 
+  case at of
     EEVar       v   => TyVariableCond_toString st (v,ty)(*(VarOc_toString ty false) (st:pp_state) v*)
   | EEQuote     a   => string_termquote (a_upp (cntinc st) a )
 (*
@@ -2818,18 +2818,18 @@ let
   val tty = (OSmallType (SYCongTypeTerms (EQuote ty)))
   val att_upp = Term_upp tty a_upp
 in
-  case at of 
+  case at of
     EVar       v   => TyVariableCond_toString st (v,ty) (*(VarOc_toString ty false) (st:pp_state) v*)
   | EQuote     a   => string_termquote     (a_upp (cntinc st) a )
-  | EAntiquote att => string_termantiq (TermTerm_upp tty att_upp (cntdec st) att ) 
+  | EAntiquote att => string_termantiq (TermTerm_upp tty att_upp (cntdec st) att )
   | EVal       va  =>
     (String_toColoredString ("EVal") (ref Cyan))
      ^"("^(!Value_upp_ref st va)^")"
 end
 );
-  
+
 fun SetTerms_upp (st:pp_state) (sva:SetTerms) : string = (
-  (optbegin (makestr (st:pp_state) (*(cur:Nat.t) bound*) (VSet sva))) ^ 
+  (optbegin (makestr (st:pp_state) (*(cur:Nat.t) bound*) (VSet sva))) ^
   (
   case sva of
   (*|  VVariable v => "(todo Value_upp)"*)
@@ -2842,11 +2842,11 @@ fun SetTerms_upp (st:pp_state) (sva:SetTerms) : string = (
   | SEProp     f => (   PropTerm_upp (st:pp_state) f  )
   *)
   | SEDec (t,ty) => ((String_toColoredString ("Dec"^(SetType_pp (st:pp_state) ty)) (ref ICyan))^"("^(ClassExpression_upp (st:pp_state) t)^")"
-  )) 
+  ))
   ^ (optend "")
 )
 and Value_upp (st:pp_state) (va:Value) : string = (
-  (optbegin (makestr (st:pp_state) va)) ^ 
+  (optbegin (makestr (st:pp_state) va)) ^
   (
   case va of
     VSet    sva => (   SetTerms_upp (st:pp_state) sva)
@@ -2861,8 +2861,8 @@ and Value_upp (st:pp_state) (va:Value) : string = (
   (*(
   (String_toColoredString ("Dec"^(CongType_pp (st:pp_state) ty)) (ref ICyan))^"("^(ClassExpression_upp (st:pp_state) t)^")"
   )*)
-  
-  ) 
+
+  )
   ^ (optend "")
 )
 and TheoryTerm_upp (st:pp_state) (th:TheoryTerm) : string = (
@@ -2871,7 +2871,7 @@ and TheoryTerm_upp (st:pp_state) (th:TheoryTerm) : string = (
   | Tau => sTau
   | Qau => sQau
 )
-(* 
+(*
 datatype 'a Code =
   code of 'a
 ;
@@ -2900,7 +2900,7 @@ and Predicate_upp (st:pp_state) (p:Predicate) : string =
       ^ "("
       ^ (PropTermLBound_upp st bvf)(* improvents are possible here*)
       ^ ")"
-  | PEmb (ty  : CongType       ) => 
+  | PEmb (ty  : CongType       ) =>
      (String_toColoredString ("Emb") (ref Cyan))
      ^ "("
      ^ (CongType_upp (st:pp_state) ty)
@@ -2937,9 +2937,9 @@ and     ClassExpression_upp (st:pp_state) (x:ClassExpression) : string =
   | CEncCtx G => "CtxToCtxCode("^(Ctx_upp bound G)^")"
   | CEncFau => "FauCode"
   | CEncTau => "TauCode"
-*)  
+*)
   | CHEnc sva => (String_toColoredString ("Enc"^(SetType_pp (st:pp_state) (smalltypeof sva))) (ref ICyan))
-(* DEPRECATED  
+(* DEPRECATED
   | CEmb ty => (String_toColoredString ("ERRORHERE!Emb") (ref Cyan)) ^ "(" ^
 
   (*String_toColoredString (
@@ -2958,9 +2958,9 @@ and     ClassExpression_upp (st:pp_state) (x:ClassExpression) : string =
   | CHAntiquote ctt =>
 (* oudated:
   sLAntiquote (*"CAntiquote("*)^
-  
+
   (ClassExpressionTerm_upp st ctt(*Term_upp OClass (ClassExpression_upp) st ctt*))
-  
+
   ^sRAntiquote(*")"*)
 *)
    string_termantiq (ClassExpressionTerm_upp st ctt)
@@ -2971,9 +2971,9 @@ and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
   |*) CSubst (v',(*t*)va) =>
   let val v = v' in
   let val ts = (Value_upp (st:pp_state) va) in
-  let val vs = (ClassExpression_upp (st:pp_state) (CVar v)) in  
+  let val vs = (ClassExpression_upp (st:pp_state) (CVar v)) in
   (* (* UNDER CONSTRUCTION *)
-  if opt_lift Variable_eq (ClassExpression_to_Variable (Value_to_Class va)) (SOME v) then ts else 
+  if opt_lift Variable_eq (ClassExpression_to_Variable (Value_to_Class va)) (SOME v) then ts else
   *) ts^"/"^vs(*^(lvl times of "'")*)
   end
   end
@@ -2981,7 +2981,7 @@ and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
 and
  PropTermTyBound_upp (ty:CongType) (st:pp_state) (bvf:PropTerm LBound) : string =
  case bvf of
-   (LBind (v, f)) => 
+   (LBind (v, f)) =>
  (TyVariable_toString (st:pp_state) (v,ty))^","^(PropTerm_upp_hlp (addbind (v,ty) st)
  (*(cur:Nat.t) ((v,ty)::bound) (cnt:int)*)
    f true)
@@ -3008,7 +3008,7 @@ and
       val th' = Val2VTheoryTerm (cur:Nat.t) bound (Class2CEnc bound eTh)
       val  g' = Val2VCtx    (cur:Nat.t) bound (Class2CEnc bound eG )
       val  f' = Val2VPropTerm(cur:Nat.t) bound (Class2CEnc bound eF )
-    in  
+    in
     (parenf (
       Stmt_upp bound (AStmt (th', g', f'))
     ) flag)
@@ -3046,15 +3046,15 @@ and
   | FClosure f => "Closure("^(PropTerm_uppb_hlp f true)^")"
   | FVal va  => (*"Val2PropTerm("^*)(Value_upp (st:pp_state) va)(*^")"*) (* no need to print a technical thing *)
 (*DEPRECATED
-  | FShift fs => Shift_upp (PropTerm_upp) (st:pp_state) fs 
+  | FShift fs => Shift_upp (PropTerm_upp) (st:pp_state) fs
 *)
   | FAntiquote ptt => (*sLAntiquote(*"FAntiquote("*)^(Term_upp OProp (PropTerm_upp) st ptt)^sRAntiquote(*")"*)*)
-  string_termantiq (Term_upp OProp (PropTerm_upp) st ptt)  
+  string_termantiq (Term_upp OProp (PropTerm_upp) st ptt)
   end
 and
  PropTerm_upp (st:pp_state) (x:PropTerm) = PropTerm_upp_hlp (st:pp_state) (x:PropTerm) true(*false*)
 and
-  Ctx_upp (st:pp_state) (tGamma : Ctx) = 
+  Ctx_upp (st:pp_state) (tGamma : Ctx) =
     case tGamma of
       (XCtx gamma) =>
         ("["^ (String.concatWith ";" (List.map (PropTermTerm_upp (st:pp_state)) gamma) )^"]")
@@ -3065,7 +3065,7 @@ and
       (AStmt (th, tc, tf)) => (*=> PropTermVarOc_toString false (st:pp_state) v*)
 (TheoryTerm_upp (st:pp_state) th) ^ (
    (if (CtxTerm_isEmpty tc) then sEnQuad else  (*""*)
-     let 
+     let
       val s = (CtxTerm_upp (st:pp_state) tc)
      in
        ("," ^ s)
@@ -3115,8 +3115,8 @@ fun use_color () =
   FREE_FM_VAR_COLOR:=IPurple(*LBLUE*);
 
   SMALL_TYPE_COLOR := IGreen ;
-        TYPE_COLOR := BGreen  ;  
-  
+        TYPE_COLOR := BGreen  ;
+
   FM_VAR_COLOR:=Cyan(*LBLUE*);
   ();
 
@@ -3195,7 +3195,7 @@ val disj_list : bool list -> bool =
 (** DELAY
 
 fun LBound_compaq
-  (A_compaq : ''a -> ''a)  
+  (A_compaq : ''a -> ''a)
   (B:(''a LBound))
   : (''a LBound)
 = (
@@ -3212,7 +3212,7 @@ fun Variable_compaq (x : Variable) : Variable =
 (*  | IVar v => (?)  *)
 (*fun meta ((q1,q2,q3) : TyVariable * nat) = (q1,q2,Nat.succ q3);*)
 
-fun TyVariable_compaq ((q1,q2) : TyVariable) : TyVariable = 
+fun TyVariable_compaq ((q1,q2) : TyVariable) : TyVariable =
   (Variable_compaq q1, CongType_compaq q2)
 (** Sic! CongTypes don't have variables yet. It is necessary to increase metalevel of a type too, and it makes sense. **)
 and
@@ -3270,14 +3270,14 @@ and ClassExpression_compaq (t:ClassExpression) : ClassExpression =
 (*  | CEps (v, f) => if Variable_eq x v then false else (PropTerm_isFree bovar x f) *)
   | CKappa B => CKappa (LBound_compaq PropTerm_compaq B)
   | CLam t   => CLam (LBound_compaq ClassExpression_compaq t)  (* avoid *)
-    
+
   | CEmptySet => CEmptySet
   | CPower t  => CPower (ClassExpression_compaq t)i
   | CImage (t1,t2) => (CImage ((ClassExpression_compaq t1),(ClassExpression_compaq t1)))
   | CSets     => CSets
   | CEnc va   => CEnc (Value_compaq va)
   | CEmb ty   => CEmb (CongType_compaq ty)
-  | CVal va   => CVal (Value_compaq va)   
+  | CVal va   => CVal (Value_compaq va)
   | CShift ts => Shift_compaq ts ClassExpression_compaq
 and PropTerm_compaq (A:PropTerm): PropTerm =
   case A of
@@ -3298,10 +3298,10 @@ and PropTerm_compaq (A:PropTerm): PropTerm =
   | FFunc t => FFunc (ClassExpression_compaq t)
   | FSub (t1,t2) => FSub ((ClassExpression_compaq t1),(ClassExpression_compaq t2))
 
-  | FCF n => FCF n (*DEL*)  
+  | FCF n => FCF n (*DEL*)
   | FClosure f => FClosure f
   | FVal va  => FVal (Value_compaq va) (** DOUBLE CHECK THAT **)
-  
+
   | FShift ts => Shift_compaq ts PropTerm_compaq
 and
  CtxTerm_compaq (Gamma:Ctx) : CtxTerm =
@@ -3309,9 +3309,9 @@ and
      XCtx l =>
        (XCtx (List.map (PropTerm_compaq) l) )
 and
-  Restr_compaq (r : Restr) : Restr = 
+  Restr_compaq (r : Restr) : Restr =
   case r of
-    CSubst (v,uval) => CSubst (Variable_compaq v, Value_compaq uval) 
+    CSubst (v,uval) => CSubst (Variable_compaq v, Value_compaq uval)
 ;
 fun compaq (q) = PropTerm_compaq q;
 *)
@@ -3322,7 +3322,7 @@ fun compaq (q) = q;
 (*********************************)
 
 fun LBound_meta
-  (A_meta : ''a -> ''a)  
+  (A_meta : ''a -> ''a)
   (B:(''a LBound))
   : (''a LBound)
 = (
@@ -3336,13 +3336,13 @@ fun LBound_meta
 (*DEPRECATED
 
 fun Shift_meta
-  (A_meta : ''a -> ''a)  
+  (A_meta : ''a -> ''a)
   (S:(''a Shift))
   : (''a Shift)
 = (
   case S of
     Quote     a =>     Quote (A_meta a) (** no optimisation here! it must be predictable **)
-  | Antiquote a => Antiquote (A_meta a) 
+  | Antiquote a => Antiquote (A_meta a)
   )
 ;
 
@@ -3361,7 +3361,7 @@ fun Variable_meta (x : Variable) : Variable =
 (*fun meta ((q1,q2,q3) : TyVariable * nat) = (q1,q2,Nat.succ q3); =======*)
 
 fun TermTerm_meta
-  (AT_meta : ''a Term -> ''a Term)  
+  (AT_meta : ''a Term -> ''a Term)
   (S:(''a TermTerm))
   : (''a TermTerm)
 = (
@@ -3377,7 +3377,7 @@ end
 ;
 
 fun Term_meta
-  (A_meta : ''a -> ''a)  
+  (A_meta : ''a -> ''a)
   (S:(''a Term))
   : (''a Term)
 = (
@@ -3387,13 +3387,13 @@ in
   case S of
     EVar v         => EVar       (Variable_meta v)
   | EQuote     a   => EQuote     (A_meta a) (** no optimisation here! it must be predictable **)
-  | EAntiquote att => EAntiquote (ATT_meta att) 
+  | EAntiquote att => EAntiquote (ATT_meta att)
 end
   )
 ;
 
 
-fun TyVariable_meta ((q1,q2) : TyVariable) : TyVariable = 
+fun TyVariable_meta ((q1,q2) : TyVariable) : TyVariable =
   (Variable_meta q1, CongType_meta q2)
 (** Sic! CongTypes don't have variables yet. It is necessary to increase metalevel of a type too, and it makes sense. **)
 and
@@ -3461,8 +3461,8 @@ and ClassExpression_meta (t:ClassExpression) : ClassExpression =
        else if (iaqtcnt < iq3) then
          false
        else (* i.e. if iaqtcnt = iq3 then finally: *)
-      (  
-      case q2 of 
+      (
+      case q2 of
         OClass (*OClass*) => (if (q3 = Nat.zero) then (Variable_eq q1 v) else false)
       | _ => false
       )
@@ -3471,11 +3471,11 @@ and ClassExpression_meta (t:ClassExpression) : ClassExpression =
     )
   | CHc => Cc
 (*??  | CEps (v, f) => if Variable_eq x v then false else (PropTerm_meta bovar x f) *)
-(* TODO: iota *) 
+(* TODO: iota *)
   | CHKappa B  => CKappa (LBound_meta PropTerm_meta B)
 (*CLam
   | CLam t    => CLam (LBound_meta ClassExpression_meta t)  (* avoid *)
-*)    
+*)
   | CHEmptySet => CEmptySet
   | CHPower t  => CPower (ClassExpression_meta t)
   | CHImage (t1,t2) => (CImage ((ClassExpression_meta t1),(ClassExpression_meta t1)))
@@ -3483,7 +3483,7 @@ and ClassExpression_meta (t:ClassExpression) : ClassExpression =
   | CHEnc sva  => CEnc (SetTerms_meta sva)
 (*  | CEmb ty   => CEmb (CongType_meta ty)*)
   | CHVal va   => CVal (Value_meta va)
-(*DEPRECATED  
+(*DEPRECATED
   | CShift ts => CShift (Shift_meta ClassExpression_meta ts)
 *)
 and PropTerm_meta (A:PropTerm): PropTerm =
@@ -3505,7 +3505,7 @@ and PropTerm_meta (A:PropTerm): PropTerm =
   | FFunc t => FFunc (ClassExpression_meta t)
   | FSub (t1,t2) => FSub ((ClassExpression_meta t1),(ClassExpression_meta t2))
 
-  | FCF n => FCF n (*DEL*)  
+  | FCF n => FCF n (*DEL*)
   | FClosure f => FClosure f
   | FVal va  => FVal (Value_meta va) (** DOUBLE CHECK THAT **)
 (*DEPRECATED
@@ -3524,9 +3524,9 @@ and
      XCtx lf =>
        (XCtx (List.map (PropTermTerm_meta) lf) )
 and
-  Restr_meta (r : Restr) : Restr = 
+  Restr_meta (r : Restr) : Restr =
     case r of
-      CSubst (v,uval) => CSubst (Variable_meta v, Value_meta uval) 
+      CSubst (v,uval) => CSubst (Variable_meta v, Value_meta uval)
 and       CtxTerm_meta t = Term_meta       Ctx_meta t
 and      StmtTerm_meta t = Term_meta      Stmt_meta t
 and     RestrTerm_meta t = Term_meta     Restr_meta t
@@ -3537,7 +3537,7 @@ and  PropTermTerm_meta t = Term_meta  PropTerm_meta t
 (*********************************)
 (******** isFree function ********)
 (*********************************)
-type isFree_state = 
+type isFree_state =
 {
   field_bovar : BOUND,
   field_x:TyVariable,
@@ -3564,8 +3564,8 @@ fun TLBound_isFree (et:CongType)(*expected type*)
   (aqtcnt:nat)
 *)
   (B:(''a LBound))
-  : bool 
-= 
+  : bool
+=
 let
   val (bovar : BOUND) = (#field_bovar st)
   val (x:TyVariable) = (#field_x st)
@@ -3579,7 +3579,7 @@ in
       if ((Variable_eq na v) andalso (et = ty)) then
         false
       else
-        (a_isFree 
+        (a_isFree
           (isFree_cons ((namelvl (v,no,h),et)::bovar) x (aqtcnt:nat))
          f) (*DOUBLE CHECK: no instead of aqtcnt*)
     )
@@ -3592,8 +3592,8 @@ fun LBound_isFree st = TLBound_isFree OClass st;
 
 (*DEPRECATED
 fun Shift_isFree
-  (a_isFree : BOUND -> (TyVariable) -> nat -> ''a -> bool)  
-  (bovar : BOUND) 
+  (a_isFree : BOUND -> (TyVariable) -> nat -> ''a -> bool)
+  (bovar : BOUND)
   (x:TyVariable)
   (aqtcnt:nat)
   (S:(''a Shift))
@@ -3611,12 +3611,12 @@ and 'a Term =
 ;
 
 *)
-fun Term_isFree (a_isFree : isFree_state -> ''a -> bool) (st:isFree_state) (at:''a Term) : bool = 
+fun Term_isFree (a_isFree : isFree_state -> ''a -> bool) (st:isFree_state) (at:''a Term) : bool =
   case at of
     EVar       (v:Variable) => (raise (excErr "not yet implemented(1)"))
   | EQuote     (a:''a)       => (a_isFree st a)
   (*(raise (excErr "not yet implemented(2)"))*)
-  | EAntiquote (att:''a TermTerm) => (raise (excErr "not yet implemented(3)"))  
+  | EAntiquote (att:''a TermTerm) => (raise (excErr "not yet implemented(3)"))
 ;
 (*(bovar : TyVariable list)*)
 
@@ -3686,7 +3686,7 @@ let
   val (x:TyVariable) = (#field_x st)
   val (aqtcnt:nat) = (#field_aqtcnt st)
 in
-  case x of 
+  case x of
     (namelvl (q1,q3,h), q2) => (
 
   case t of
@@ -3703,13 +3703,13 @@ in
        else if (iaqtcnt < iq3) then
          false (* because a variable from higher metalevel is not free in..? Double check! *)
        else (* i.e. if iaqtcnt = iq3 then finally: *)
-      (  
-      case q2 of 
+      (
+      case q2 of
         OClass (*OClass*) => (Variable_eq (namelvl (q1,q3,h)) v)
-        
-        
+
+
         (** SIC? Double check:
-                           if (q3 = Nat.zero) then 
+                           if (q3 = Nat.zero) then
                                (Variable_eq (namelvl (q1,q3,h)) v)
                             else
                                false) **)
@@ -3738,13 +3738,13 @@ in
   | CEncTau => false
   | CEncFau => false
   *)
-    
+
   | CHEmptySet => false
   | CHPower t  => ClassExpression_isFree (st:isFree_state) t
   | CHImage (t1,t2) => ((ClassExpression_isFree (st:isFree_state) t1) orelse (ClassExpression_isFree (st:isFree_state) t1))
   | CHSets     => false
-  (** DELETE: (val CMetaClass = CEnc o VClass;) 
-  ANTIQUOTATION: Meta 
+  (** DELETE: (val CMetaClass = CEnc o VClass;)
+  ANTIQUOTATION: Meta
   | CMetaClass t => (
     ClassExpression_isFree bovar x (Nat.succ aqtcnt) t
     (*
@@ -3753,14 +3753,14 @@ in
       case lvl of
         Nat.succ lv => ClassExpression_isFree (na, ty, lv) (aqtcnt:nat) t  (* metalevel is decremented by 1 *)
       | Nat.zero => raise (excErr "Unquoted meta in the class!")
-    )*)    
+    )*)
     )
   *)
   (** QUOTATION: Encoding the syntactic entities **)
-  | CHEnc va => SetTerms_isFree 
+  | CHEnc va => SetTerms_isFree
   (isFree_cons bovar x (*(map TyVariable_meta bovar) (TyVariable_meta x)*) aqtcnt) va
 (* DEPRECATED
-  | CEmb ty => CongType_isFree 
+  | CEmb ty => CongType_isFree
   (isFree_cons bovar x (*(map TyVariable_meta bovar) (TyVariable_meta x)*) aqtcnt) ty (*double check*) (** No need for chaging meta here! **)
 *)
   | CHVal va  => Value_isFree (st:isFree_state) va
@@ -3768,7 +3768,7 @@ in
   | CShift fs => Shift_isFree ClassExpression_isFree (st:isFree_state) fs
 *)
   | CHAntiquote ct => Term_isFree ClassExpression_isFree (st:isFree_state) ct
-  (* All bound variables become once more "meta". 
+  (* All bound variables become once more "meta".
      The variable being checked also becomes once more meta.
   *)
 )
@@ -3817,7 +3817,7 @@ and PropTerm_isFree (st:isFree_state)(A:PropTerm): bool =
       (ClassExpression_isFree bovar x eG)
         orelse
       (ClassExpression_isFree bovar x eF)
-    )*) 
+    )*)
   (* PropTerm is a syntactic thing. CMetaPropTerm is "antiquotation".*)
   (* DELETE also wrong
   | CMetaPropTerm t => (
@@ -3826,23 +3826,23 @@ and PropTerm_isFree (st:isFree_state)(A:PropTerm): bool =
       | Nat.zero    => raise (excErr "Unquoted meta in the formula!")
     )
   *)
-  
-  | FIn (t1,t2) => ((ClassExpression_isFree (st:isFree_state) t1) orelse (ClassExpression_isFree (st:isFree_state) t2))  
+
+  | FIn (t1,t2) => ((ClassExpression_isFree (st:isFree_state) t1) orelse (ClassExpression_isFree (st:isFree_state) t2))
   | FIs (t ,p ) => ((ClassExpression_isFree (st:isFree_state) t ) orelse (Predicate_isFree (st:isFree_state) (p:Predicate)))
   | FSet t => (ClassExpression_isFree (st:isFree_state) t)
   | FFunc t =>  (ClassExpression_isFree (st:isFree_state) t)
   | FSub (t1,t2) => (ClassExpression_isFree (st:isFree_state) t1) orelse (ClassExpression_isFree (st:isFree_state) t2)
 
   | FCF n => false
-  
-  | FClosure _ => false (** Sic! closure of formula. CLosure of Class is also possible! 
+
+  | FClosure _ => false (** Sic! closure of formula. CLosure of Class is also possible!
   closure works only on the level, so it must be either fixed or deleted!
   **)
   | FVal va  => Value_isFree (st:isFree_state) va
 (*DEPRECATED
   | FShift fs => Shift_isFree PropTerm_isFree (st:isFree_state) fs
 *)
-and PropTermLBound_isFree st bvf = (LBound_isFree PropTerm_isFree (st:isFree_state) bvf)  
+and PropTermLBound_isFree st bvf = (LBound_isFree PropTerm_isFree (st:isFree_state) bvf)
 and Predicate_isFree (st:isFree_state) (p:Predicate) : bool =
   case p of
     PDef (bvf : PropTerm LBound) => (PropTermLBound_isFree (st:isFree_state) bvf)
@@ -3932,7 +3932,7 @@ fun ClassExpression_bulk_isFree (bovar:BOUND) (bulk : TYPEDVARLIST) (aqtcnt:nat)
   (disj_list (map (fn v => ClassExpression_isFree bovar v (aqtcnt:nat) t) bulk))
 ;
 *)
-val ClassExpression_bulk_isFree = A_bulk_isFree ClassExpression_isFree; 
+val ClassExpression_bulk_isFree = A_bulk_isFree ClassExpression_isFree;
 
 (*
 fun ClassExpression_bulk_isFree (acc : Variable list) (aqtcnt:nat) (t:ClassExpression): bool =
@@ -3983,11 +3983,11 @@ fun TyVariable_eq v1 v2 = (v1=v2);
 (** Necessary, not just an optimistion:
 When we dive into a scope of a bound variable need to use
 a function cleans substitutions list from a substitution of a particular variable
-because it should not be done inside of the scope of a variable. 
+because it should not be done inside of the scope of a variable.
 (because of it has different meaning, since it is bound)
 **)
 fun clean_rl (w:TyVariable) : Restr list -> Restr list
-  = List.filter (fn r => (case r of CSubst (vlvl,uval) => 
+  = List.filter (fn r => (case r of CSubst (vlvl,uval) =>
     not (TyVariable_eq (vlvl,typeof uval) w))
   )
 ;
@@ -3998,11 +3998,11 @@ type ('s, 'a) lens = {
   set : 'a -> 's -> 's
 }
 *)
-type ss_state = 
+type ss_state =
 {
   field_acc   : TYPEDVARLIST,
   field_rl    : Restr list,
-  field_aqtcnt: nat 
+  field_aqtcnt: nat
 };
 
 fun ss_cons x1 x2 x3 : ss_state =
@@ -4041,7 +4041,7 @@ fun addbind ar(*(v,ty)*) st = (#field_set boundLens) ((ar::(#field_bound st))) s
 *)
 
 (**
- polymorphic function 
+ polymorphic function
 IMPUT:
 A_simsubst a function of substitution of for a type 'a.
 
@@ -4057,18 +4057,18 @@ fun Shift_simsubst
 = (
 let
   val acc    = (#field_acc    ss)
-  val rl     = (#field_rl     ss) 
-  val aqtcnt = (#field_aqtcnt ss)  
-in 
+  val rl     = (#field_rl     ss)
+  val aqtcnt = (#field_aqtcnt ss)
+in
   case S of
     Quote     a =>
-Option.map     Quote (A_simsubst 
+Option.map     Quote (A_simsubst
 (ss_cons (map TyVariable_meta acc) (map Restr_meta rl) (         aqtcnt))
  a)
   | Antiquote a =>
 Option.map Antiquote (A_simsubst
 (ss_cons (              acc) (               rl) (Nat.succ aqtcnt))
- a) 
+ a)
 end
   )
 ;
@@ -4077,11 +4077,11 @@ end
 fun LBound_state mtvv (ss:ss_state) =
 let
   val acc    = (#field_acc    ss)
-  val rl     = (#field_rl     ss) 
-  val aqtcnt = (#field_aqtcnt ss)  
-in 
+  val rl     = (#field_rl     ss)
+  val aqtcnt = (#field_aqtcnt ss)
+in
   ss_cons (mtvv::acc) (clean_rl mtvv rl) (aqtcnt:nat)
-end; 
+end;
 
 (*(TYPEDVARLIST) -> (Restr list) -> nat*)
 fun TLBound_simsubst (et:CongType)
@@ -4100,7 +4100,7 @@ fun LBound_simsubst a_simsubst = TLBound_simsubst OClass a_simsubst;
 (*
 all necessary functions function for a type as one object
 *)
-datatype ''a Fs4Typ = 
+datatype ''a Fs4Typ =
  ick of ((*isFree:*) BOUND -> TyVariable -> nat -> ''a -> bool ) *
         ((*conve:*) Value->''a) *
         ((*ko:*) Variable->''a)
@@ -4108,7 +4108,7 @@ datatype ''a Fs4Typ =
 (*
 Conglomerate's functions.
 *)
-type ''a CongSpec = 
+type ''a CongSpec =
 {
   field_a        : CongType,
   field_a_isFree : isFree_state -> ''a -> bool,
@@ -4138,7 +4138,7 @@ fun Value2VClass (st:pp_state) (va:Value) : ClassExpression =
 (* FOR SMALL PROP
 fun Value2VProp (st:pp_state) (va:Value) : PropTerm =
   case va of
-    VSet sva => SetTerms2SEProp (st:pp_state) (sva:SetTerms) 
+    VSet sva => SetTerms2SEProp (st:pp_state) (sva:SetTerms)
   | VDec ((CEInject (CHEnc va)), OSmallType SYProp) => Value2VProp (st:pp_state) ((VSet va):Value)
   | _ => raise(excErr (make_err (st:pp_state) "Prop" va) )
 ;
@@ -4182,13 +4182,13 @@ val ClassVariable_simsubst =
 *)
 
 fun
-(** INPUT: 
-(acc : TYPEDVARLIST)  -- 
+(** INPUT:
+(acc : TYPEDVARLIST)  --
 (rl:Restr list) -- the list of substitutions, which are applied simultaneously.
 (x:TyVariable) -- the variable to be substituted
 If, accidently, rl has 2 substitutions of the same variable, then only the 1st one is working.
 **)
-(** todo: Is it possible to make 
+(** todo: Is it possible to make
 a registry of types, which can contain a_isFree, conve, and ko? Probably no. **)
 Variable_simsubst (cs:''a CongSpec) (*(a:CongType) a_isFree (conve:Value->''a) (ko:Variable->''a)*)
 (*(acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:nat)*)
@@ -4199,12 +4199,12 @@ let (*CongSpec*) (*Class_spec*)
   val a_isFree = (#field_a_isFree  cs): isFree_state -> ''a -> bool
   val conve    = (#field_conve     cs): Value        -> ''a
   val ko       = (#field_ko        cs): Variable     -> ''a
-in 
+in
 let
   val acc    = (#field_acc    ss)
-  val rl     = (#field_rl     ss) 
-  val aqtcnt = (#field_aqtcnt ss)  
-in 
+  val rl     = (#field_rl     ss)
+  val aqtcnt = (#field_aqtcnt ss)
+in
   case (#field_rl ss) of
     [] => SOME (ko x)  (*default result if none of the substitutions happened *)
   | he::ta =>
@@ -4218,7 +4218,7 @@ in
         namelvl (vna, vlvl,h) =>
       case x of
         namelvl (xna, xlvl,h) =>
-      
+
       let
         val t = (conve va)
       in
@@ -4229,7 +4229,7 @@ in
             else(*(isFree_cons bovar v (aqtcnt:nat)) *)
                 (*(A_bulk_isFree a_isFree [] acc (aqtcnt:nat) t) *)
               (if (A_bulk_isFree a_isFree [] acc (aqtcnt:nat) t) then
-              
+
                 (** previously "(raise (excErr eBadSimSubst));" **)
                 (* note: this is why the type of values maybe should not have variables itself *)
                 NONE
@@ -4237,7 +4237,7 @@ in
                 SOME t)
             )
           (* USEFUL OR NOT? "type of variables"
-          else if (vlvl = Nat.succ xlvl) andalso 
+          else if (vlvl = Nat.succ xlvl) andalso
                   ((typeof va) = OSmallType (SYVari a)) andalso
                   (xna=vna)
                then
@@ -4248,7 +4248,7 @@ in
           else
              defaultReturn
         )
-      end   
+      end
       | _ => defaultReturn
     )
     (* potential optimisation: (may not be useful)
@@ -4260,7 +4260,7 @@ end
 ;
 (*
 fun Term_meta
-  (A_meta : ''a -> ''a)  
+  (A_meta : ''a -> ''a)
   (S:(''a Term))
   : (''a Term)
 = (
@@ -4270,7 +4270,7 @@ in
   case S of
     EVar v       => EVar (Variable_meta v)
   | EQuote     a =>     EQuote (A_meta a) (** no optimisation here! it must be predictable **)
-  | EAntiquote att => EAntiquote (ATT_meta att) 
+  | EAntiquote att => EAntiquote (ATT_meta att)
 end
   )
 ;
@@ -4283,12 +4283,12 @@ let
   val a_isFree = (#field_a_isFree  cs): isFree_state -> ''a -> bool
   val conve    = (#field_conve     cs): Value        -> ''a
   val ko       = (#field_ko        cs): Variable     -> ''a
-in 
+in
 let
   val acc    = (#field_acc    ss)
-  val rl     = (#field_rl     ss) 
-  val aqtcnt = (#field_aqtcnt ss)  
-in 
+  val rl     = (#field_rl     ss)
+  val aqtcnt = (#field_aqtcnt ss)
+in
   case at of
     EVar v         => Option.map EQuote (Variable_simsubst cs ss v)
   | EQuote     a   => Option.map EQuote (A_simsubst ss a) (* TODO: TYPES SHOULD CHANGE *)
@@ -4306,7 +4306,7 @@ fun SetTerms2VClass (st:pp_state) (sva:SetTerms) : ClassExpression =
 (*{cur =(cur:Nat.t), bound = bound, cnt=0}(st:pp_state)*)
 fun SetTerms2VPropTerm (st:pp_state) (sva:SetTerms) : PropTerm =
   case sva of
-    VSet sva => SetTerms2SEPropTerm (st:pp_state) (sva:SetTerms) 
+    VSet sva => SetTerms2SEPropTerm (st:pp_state) (sva:SetTerms)
   | VDec ((CEInject (CHEnc va)), OSmallType SYPropTerm) => SetTerms2VPropTerm (st:pp_state) (sva:SetTerms)
   | _ => raise(excErr (make_err (st:pp_state) "PropTerm" va) )
 ;
@@ -4382,7 +4382,7 @@ Also not all sets are storable, so it is not possible to fully implement SML-typ
   *)
   | SEDec    (t,sty) =>
     Option.map SEDec (
-    Option_map2 (fn e1 => fn e2 => (e1,e2)) 
+    Option_map2 (fn e1 => fn e2 => (e1,e2))
      (ClassExpression_simsubst  (ss:ss_state) t  ) (*sic!*)
      (  SetType_simsubst  (ss:ss_state) sty)
     )
@@ -4394,7 +4394,7 @@ and
   | VProp     f => Option.map VProp  ( PropTerm_simsubst  (ss:ss_state) f  )
   | VDec (t,ty) =>
     Option.map VDec (
-    Option_map2 (fn e1 => fn e2 => (e1,e2)) 
+    Option_map2 (fn e1 => fn e2 => (e1,e2))
      (ClassExpression_simsubst  (ss:ss_state) t) (*sic!*)
      (CongType_simsubst   (ss:ss_state) ty) (*sic! just in case, types should not have free variables *)
     )
@@ -4403,7 +4403,7 @@ and SetType_simsubst  (ss:ss_state) (sty:SetType) : SetType option =
   case sty of
     TProp   => TProp
   | TCtx    => TCtx
-  | TTheory => TTheory 
+  | TTheory => TTheory
   | TPrf    => TPrf
   | TRestr  => TRestr
   | TStmt   => TStmt
@@ -4429,9 +4429,9 @@ and
 *)
 let
   val acc    = (#field_acc    ss)
-  val rl     = (#field_rl     ss) 
-  val aqtcnt = (#field_aqtcnt ss)  
-in 
+  val rl     = (#field_rl     ss)
+  val aqtcnt = (#field_aqtcnt ss)
+in
   case u of
     (CEInject hu) =>
   case hu of
@@ -4475,10 +4475,10 @@ and Restr_simsubst (ss:ss_state) (r:Restr) : Restr =
   | CHEnc        sva => Option.map CEnc (SetTerms_simsubst (ss_cons (map TyVariable_meta acc) (map Restr_meta rl) (aqtcnt:nat)) sva)
 (*
   | CEmb        ty => Option.map CEmb (CongType_simsubst (ss_cons (map TyVariable_meta acc) (map Restr_meta rl) (aqtcnt:nat)) ty)
-*)  
+*)
   | CHVal        va => Option.map CVal  (Value_simsubst   (ss:ss_state) va)
 (*DEPRECATED
-  | CShift      ts => Option.map CShift (Shift_simsubst ClassExpression_simsubst  (ss:ss_state) ts)  
+  | CShift      ts => Option.map CShift (Shift_simsubst ClassExpression_simsubst  (ss:ss_state) ts)
 *)
   | CHAntiquote (ct:ClassExpression Term) =>
       Option.map CAntiquote (Term_simsubst  ClassExpression_spec ClassExpression_simsubst (ss:ss_state) ct)
@@ -4517,7 +4517,7 @@ and
   | FSub (t1,t2) => Option_map2 Sub  (ClassExpression_simsubst (ss:ss_state) t1) (ClassExpression_simsubst (ss:ss_state) t2)
   (*del : *)
   | FCF        n => SOME (FCF n)
-  
+
   | FClosure   f => SOME (FClosure f)
   | FVal   va => Option.map  FVal (Value_simsubst   (ss:ss_state) va)
 (*DEPRECATED
@@ -4526,12 +4526,12 @@ and
   | FAntiquote (ft:PropTerm Term) =>
       Option.map FAntiquote (Term_simsubst PropTerm_spec PropTerm_simsubst (ss:ss_state) ft)
 (*  | CShift ts  => Option.map CShift (ClassExpression_simsubst  (ss:ss_state) ts)  *)
-and PropTermLBound_simsubst (ss:ss_state) bvf = ((LBound_simsubst PropTerm_simsubst) ss bvf) 
+and PropTermLBound_simsubst (ss:ss_state) bvf = ((LBound_simsubst PropTerm_simsubst) ss bvf)
 and Predicate_simsubst (ss:ss_state) (p:Predicate) : Predicate option =
   case p of
     PDef (bvf : PropTerm LBound) => Option.map PDef (PropTermLBound_simsubst ss bvf)
   | PEmb (ty  : CongType       ) => Option.map PEmb (      CongType_simsubst ss ty )
-(* old 
+(* old
 and
  "PropTerm_simsubst (rl:Restr list) (A:PropTerm) : PropTerm option =
  PropTerm_simsubst_hlp [] rl A"
@@ -4548,12 +4548,12 @@ and
   Ctx_simsubst  (ss:ss_state) (gamma:Ctx) : Ctx option = (
     case gamma of
       XCtx l =>
-        (Option.map XCtx 
-        (sequenceOptions (List.map (PropTermTerm_simsubst  (ss:ss_state)) l)) 
+        (Option.map XCtx
+        (sequenceOptions (List.map (PropTermTerm_simsubst  (ss:ss_state)) l))
         )
   )
 and
-  Restr_simsubst  (ss:ss_state) (r : Restr) : Restr option = 
+  Restr_simsubst  (ss:ss_state) (r : Restr) : Restr option =
   case r of
     CSubst (v,uval) => (Option.map (fn e => CSubst e)) (
     Option_map2 (fn e1 => fn e2 => (e1,e2))
@@ -4631,10 +4631,10 @@ end;
 fun main() = (
   use_color();
   (*main_DEMO ();*)
-  
-  
-  
-  
+
+
+
+
   ()
 );
 *)
@@ -4754,7 +4754,7 @@ fun Cut_stmt ((AStmt (Fau, tGamma1, tA)):Stmt) ((AStmt (Fau, tGamma2, tB)):Stmt)
 ;
 
 (*
-fun ImplTerm (tA:PropTerm Term) (tB:PropTerm Term) : PropTerm Term = 
+fun ImplTerm (tA:PropTerm Term) (tB:PropTerm Term) : PropTerm Term =
   case (tA,tB) of
     (EQuote fA, EQuote fB) => EQuote (Impl fA fB)
   | (_,_) => raise (excErr "WIP: ImplTerm")
@@ -4762,13 +4762,13 @@ fun ImplTerm (tA:PropTerm Term) (tB:PropTerm Term) : PropTerm Term =
 
 fun liftNullary consta : PropTerm Term = EQuote consta;
 
-fun liftUnaryTerm oper (tA:PropTerm Term) : PropTerm Term = 
+fun liftUnaryTerm oper (tA:PropTerm Term) : PropTerm Term =
   case tA of
     EQuote fA => EQuote (oper fA)
   | _         => raise (excErr "WIP: liftUnaryTerm")
 ;
 
-fun liftBinaryTerm oper (tA:PropTerm Term) (tB:PropTerm Term) : PropTerm Term = 
+fun liftBinaryTerm oper (tA:PropTerm Term) (tB:PropTerm Term) : PropTerm Term =
   case (tA,tB) of
     (EQuote fA, EQuote fB) => EQuote (oper fA fB)
   | (_,_)                  => raise (excErr "WIP: liftBinaryTerm")
@@ -4783,7 +4783,7 @@ val   OrTerm = liftBinaryTerm   Or;
 val  AndTerm = liftBinaryTerm  And;
 
 fun ForaTerm vty = liftUnaryTerm (Fora vty);
-fun ExisTerm vty = liftUnaryTerm (Exis vty); 
+fun ExisTerm vty = liftUnaryTerm (Exis vty);
 
 fun PropTermTerm_subst (va:Value) (lvl:nat) (xm:Variable) x =
   case x of
@@ -4880,7 +4880,7 @@ fun OrL_stmt (s1:Stmt)(s2:Stmt): Stmt =
   (case s2 of
     (AStmt (wau2, tg2, f2)) =>
   (
-  assert_same_theories "OrL" wau1 wau2; 
+  assert_same_theories "OrL" wau1 wau2;
   let val wau = wau1 in
 (*
   (if not((TheoryTerm_eq wau1 wau2)) then
@@ -5091,7 +5091,7 @@ fun ForaR_stmt (tA:PropTermTerm)(y:Variable)(x:Variable)(ty:CongType)(d:Stmt) : 
   case d of
     (AStmt (wau, (EQuote (XCtx l)), tAyx)) =>
   let
-    val rhs = (ForaTerm (x,ty) tA)    
+    val rhs = (ForaTerm (x,ty) tA)
     val isFree_state = (isFree_cons [] (y,ty) Nat.zero)
 (*
     val ss_state = (ss_cons (VClass (CVar y)) Nat.zero x)
@@ -5115,7 +5115,7 @@ fun ForaR_stmt (tA:PropTermTerm)(y:Variable)(x:Variable)(ty:CongType)(d:Stmt) : 
 (*???
 fun MakeMeta (ty:CongType) (t:ClassExpression) =
 case ty of
-| 
+|
 *)
 (** Exists Left **)
 
@@ -5378,7 +5378,7 @@ fun Credo_stmt (GFPrA:Stmt) : Stmt =
           | _ =>  ERROR "Credo: the rule is not applicable for this formula."
         else
           ERROR "Credo: the context is not empty."
-        ) 
+        )
       else
         ERROR "Credo: the rule works only for a complete theory F."
       )
@@ -5400,7 +5400,7 @@ fun MP_stmt (A:Stmt)(AtoB:Stmt) : Stmt =
     (AStmt (th, (EQuote (XCtx l1)), (EQuote FA1))) =>
   case AtoB of
     (AStmt (th1, (EQuote (XCtx l2)), (EQuote FAtoB))) =>
-  if th = th1 then 
+  if th = th1 then
   case FAtoB of
     FImpl (FA2,B) =>
     let
@@ -5431,7 +5431,7 @@ fun MP_stmt (A:Stmt)(AtoB:Stmt) : Stmt =
 **)
 
 fun IffDef_stmt (A:PropTerm)(B:PropTerm) : Stmt = (
-  STMT Fau (EQuote (XCtx [])) 
+  STMT Fau (EQuote (XCtx []))
   (EQuote ((((A-->B)/\(B-->A))-->(A<->B))/\((A<->B)-->((A-->B)/\(B-->A)))))
 );
 
@@ -5552,7 +5552,7 @@ It is assumed, that the user knows what he wants.
 (*fun ComprAx_stmt (W':LVariable)(phi:PropTerm) : Stmt =*)
 fun ComprAx_stmt (bphi:PropTerm LBound) : Stmt =
   case bphi of
-    LBind (W', phi) => 
+    LBind (W', phi) =>
   let
     val W = CVar W';
     val f = (Iff (In W (CKappa bphi)) (And (Set W) phi))
@@ -5588,18 +5588,18 @@ fun PowSetAx_stmt (A:ClassExpression) : Stmt =
 
 (** Rule: PowDef **)
 fun PowDef_stmt (v:LVariable)(K:ClassExpression) : Stmt =
-(*   (ClassExpression_isFree bovar v K)  ->  ((v.K) constant expression) 
-sic! it may be enough, but is not computabely or even , since 
-((v.K) constant) <-> exists (z.(forall v.(z=K))) ?? 
+(*   (ClassExpression_isFree bovar v K)  ->  ((v.K) constant expression)
+sic! it may be enough, but is not computabely or even , since
+((v.K) constant) <-> exists (z.(forall v.(z=K))) ??
  forall v : (K unique).
 
  We have lots of unspecified classes, just because (t exists) <-> T, by construction.
- 
 
-*) 
+
+*)
   if (ClassExpression_isFree (isFree_cons [] (v,OClass) Nat.zero) K) then
     ERROR "PowDef: variable should be fresh"
-  else 
+  else
     STMT Fau (EQuote (XCtx [])) (EQuote (Eq (Power K) (Class v (Sub (CVar v) K))))
 ;
 
@@ -5714,10 +5714,10 @@ struct
   val Weakening = app o par (Weakening_stmt,Weakening_prf);
   val Weak = app o par (Weak_stmt,Weak_prf);
   val InCtx = app o par (InCtx_stmt,InCtx_prf);
-  
+
   val Credo : Thm -> Thm = app (Credo_stmt, Credo_prf);
   val Omnis : Thm -> Thm = app (Omnis_stmt, Omnis_prf);
-      
+
   val Ident = par2 (Ident_stmt , Ident_prf );
   val Cut = app o app (Cut_stmt,Cut_prf);
   val ImplL = app o app (ImplL_stmt,ImplL_prf);
@@ -5803,7 +5803,7 @@ struct
     | PSubDef_prf (A,B,x) => SubDef_stmt A B x
     | PPowDef_prf (v,K) => PowDef_stmt v K  (* Pow K = Class v (Sub v K) *)
   ;
-  
+
 
   (** NEW DEFINITION OF "check": **)
   fun check (p:Prf) : Thm = (derive p, p);
@@ -5819,7 +5819,7 @@ struct
 
     | POmnis_prf p1 => Omnis (check p1)
     | PCredo_prf p1 => Credo (check p1)
-    
+
   (*
     | CA1_prf (c,f1,f2) => A1 c f1 f2 (* CtxTerm * PropTerm * PropTerm*)
     | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* CtxTerm * PropTerm * PropTerm * PropTerm*)
@@ -5865,10 +5865,10 @@ fun prev_proofs (p:Prf) : Prf list =
   | PWeakening_prf (A, p1) => [p1]
   | PWeak_prf      (l, p1) => [p1]
   | PInCtx_prf     (l, p1) => [p1]
-  
+
   | PCredo_prf     (p1) => [p1]
   | POmnis_prf     (p1) => [p1]
-  
+
   | PA0_prf v => []
   | PMP_prf (p1,p2) => [p1, p2]
   | PIdent_prf a => []
@@ -6338,13 +6338,13 @@ fun ExisL (d:Thm) (A:PropTerm) (y:Variable) (x:Variable) : Thm =
 ****)
 
 (**
-TODO LATER: 
+TODO LATER:
 A function from CongType to a constructor of variables of the corresponding type.
-OClass |-> VClass o CVar   
+OClass |-> VClass o CVar
 OClass |-> VClass o CV
 
 Maybe to meta-something, like MetaPropTerm?
-|-> 
+|->
 Maybe variables actually ARE MetaSomething?
 
 Moreover, they are proper subset of MetaSomething?
@@ -6945,7 +6945,7 @@ QED
 *)
 
 (* number in a rule means the place in conjugation where the original formula stays *)
-if show_tests then 
+if show_tests then
 let
   open GlobVar;
   val _ = Thm_show (And1L (EQuote BB) (Ident Fau (EQuote AA)));
@@ -7113,7 +7113,7 @@ fun inst (va:Value)(th:Thm): Thm =
   (case (Thm.stmt th) of
     (AStmt (theor, tga, (EQuote (FFora (ty,(LBind (x,B))))))) => (
   let
-    val _ = if (ty = typeof va) then () else ERROR "inst: Wrong type!" 
+    val _ = if (ty = typeof va) then () else ERROR "inst: Wrong type!"
     val Btx_opt = (PropTerm_subst va Nat.zero x B)
   in
     case Btx_opt of
@@ -7137,7 +7137,7 @@ l |- phi
 **)
 (* For higher-order logic:
 datatype CongType =
-  i 
+  i
 | o
 | imp of CongType * Typ
 ;
@@ -7307,7 +7307,7 @@ F(x) := (union {s|(x,s) in F})
          = Repl (x |-> F(x)) Dom(F)
          = F[Dom F]
          = (unite {s|(x,s) in F} for x)
- ?        
+ ?
 F|A = F n fst^{-1}[A]
 
 
@@ -7353,7 +7353,7 @@ Ran F|(A n dom(F))
    F[A] := {F(a) | (a in (A n dom(F)))}
    F[A] := {F(a) | (a in A)/\(a in dom(F))}
 
-(Ran F) := { F(x) | (x in dom(F)) } 
+(Ran F) := { F(x) | (x in dom(F)) }
 (Ran F) := F[V]
 (Ran F) := F[dom(F)]
 
@@ -7383,7 +7383,7 @@ F[{x}] = {s|(x,s) in F}
 (U universe) <-> (U  transitive, hereditary, powerful, tight)  (* :ClassExpression->Prf *)
 SetUniverses = {U|U universe}   (* :Var->Prf *)
 (union X) = {z|exists (y in X): z in y}  (*:Var*Var*ClassExpression -> Prf*) (*order: z,y,X*)
- 
+
 Axioms: (constructors of type Prf) (* first 4 are given axiomatically, but they can be defined *)
  (A C B) & (B C A) -> (A = B)
  (A = B) -> (phi[A/v] -> phi[B/v])
@@ -7423,17 +7423,17 @@ Projection class-functions:
 
   ([a, b] sets) -> ((a, b) set)
 # Family constructor (big lambda)
-  (x |-> t) := {(x,s) | (s C t) /\ (s ss)}  := {(x,s)|(s sss t)}  
+  (x |-> t) := {(x,s) | (s C t) /\ (s ss)}  := {(x,s)|(s sss t)}
   (both x and s are bound by class comprehension on r.h.s., variable s is not free in t)
 # Identity:
   Function: id = {(x,x) | x any}
   Family:   (note: here Id = {(x,s) | (s C x) /\ (s ss)})  ("sic! preimage of the inverse of sss relation class")
             Id := (x |-> x). (*GOOD for family! "(Lambda x x)" *)
-# (Binary) Product of families of classes: 
+# (Binary) Product of families of classes:
   Classes:  A x B := {(a,b)|(a in A)/\(b in B)}
   Families: F x G := ...
   it implies that there is an ordered pair of proper classes. E.g. [F(a), G(a)]. ... sth is shady
-  
+
 # Binary product of functions
   For usual functions:
   (f1 times f2) := {(x,(y1,y2)) | ((x,y1) in f1) /\ ((x,y2) in f2)}
@@ -7455,13 +7455,13 @@ Projection class-functions:
     [b,c] := b::[c]
   [a,b,c] := a::[b,c]
   "(h :: t) increases first elements of pairs in t by one(1+alpha), and adds {(0,{q})|q in t}."
-  
+
   Semantics:
        nil := emptyclass
   (h :: t) := {(0,{q})|q in h} u ((1+_) times Id)[t]
   (h :: t) := {(0,{q})|q in h} u {(1+n,x)|(n,x) in t}
 (*" 'n+1':= n u {n} "
-    '1+n':=? 
+    '1+n':=?
   By Transfinite recursion:
     1+0 := 1
     1+(q+1) = (1+q)+1
@@ -7469,7 +7469,7 @@ Projection class-functions:
            = if (α non-zero limit ordinal) then α else (α+1).
            note: Ord is a limit ordinal proper class.
 # Transfinite recursion (yet for functions only, which is enough for the previous application)
-    
+
     G:V^On -> V   ?
     K={f\in V^On| \forall x in (dom f): f(x)=G(f|`x)}
     F:=(union K)
@@ -7498,7 +7498,7 @@ Projection class-functions:
    Therefore, it is possible to define family of classes as an image of some family.
    Basically, it is a restriction of original family to any class.
 *)
-# Value of a function 
+# Value of a function
   (x in (dom f)) -> f(x) := (U(f[{x}]))
 
 End of foundations. **)
@@ -7536,7 +7536,7 @@ it should always be obvious when something is speccified or not.
 
 
 (** {t(x1,...,xn)|phi} = {z|exists x1, ..., xn: (z = t(x1,...xn)) /\ phi }, z is not free in t, z is not free in phi. Note: (z set). **)
-(** maybe for classes, but too complex 
+(** maybe for classes, but too complex
  ({a1, b1} = {a2, b2}) <-> (((a1=a2)/\(b1=b2))\/((a1=b2)/\(b1=a2)))
  ({a,b} set) <-> ((a set)/\(b set))
  ((a1, b1) = (a2, b2)) <-> ((a1=a2)/\(b1=b2))
@@ -7552,7 +7552,7 @@ it should always be obvious when something is speccified or not.
 (f function) :<-> (f univocal relation)
 
 (*
-(F family) <-> 
+(F family) <->
 (*
 
 (Dom F) "is defined"
@@ -7572,10 +7572,10 @@ BUT FAMILY MAY NOT BE A SET!
 2) forall x in (Dom F): ?
 Dom не определеён, так что не знаем, что это V.
 (eval F x) = F(x)
-F in 
+F in
 
-(forall x in (Dom F): exists! 
-\forall x in 
+(forall x in (Dom F): exists!
+\forall x in
 
 *)
 
@@ -7613,8 +7613,8 @@ F(1)=B
 It raises the necessity to define a union on proper classes.
 If proper classes are indexed by a set, then it may be possible to define a dependent product, via defining F.
 
-forall i in I: exists 
-Basically family of proper classes is a class of ordered pairs, where the first element belongs to I, and ran[{i}] is a desired class with index i. 
+forall i in I: exists
+Basically family of proper classes is a class of ordered pairs, where the first element belongs to I, and ran[{i}] is a desired class with index i.
 Definition: "Family of classes" (indexed by a set? not necessary!)
 (F family) <=> (F relation) /\ (F injective NOT NECESSARY!: some classes have the same elements) /\ ...
 union of a family of classes:
@@ -7644,7 +7644,7 @@ then (Q IN F) <-> (Q set) .
 proof:
 1) Q IN F. <=> exists (i set): union(F[{i}])=Q.
 if i not in dom F then union(F[{i}]) = {}, so Q={}, obviously a set.
-if i in dom F. then  union(F[{i}]) = E^(-1)[{i}]=union({i})=i. i is in dom F, so i is a set. Therefore F[{i}] is a set. We have F[{i}]=Q, so Q is a set. 
+if i in dom F. then  union(F[{i}]) = E^(-1)[{i}]=union({i})=i. i is in dom F, so i is a set. Therefore F[{i}] is a set. We have F[{i}]=Q, so Q is a set.
 2) Q set. i:=Q. So (i set). So {i} is defined and {i} is a set. (via simple definition of {-}). So (i in {i}). Also (i,{i}) is a set. So (i,{i}) is in {(x,y)|x any, y in x} via x:={i}, y:=i.
 QED
 
@@ -7653,12 +7653,12 @@ Task: define F, such that for all P, P IN F <-> T.
 to show T<-> (exists (i set): F[{i}]=P).
 to show i:=?
 F:={()}
-Assume 
+Assume
 (*For classes {a,b}_C := (a,b) \cup (b,a)  NO*)
 
 Maybe it will require coding of "families of families".
 Maybe then every object in the discussion should have a semantics of a pair: (level, object). It will allow to speak about families(and even more?).
- 
+
 (*
 even super global choice doesn't help in specifying the proper class. Therefore epsilon operator is primary.
 BUT there is a problem: it cannot be interpreted if phi <-> Bot.
@@ -7666,7 +7666,7 @@ BUT there is a problem: it cannot be interpreted if phi <-> Bot.
 
 strange: "epsop : PropTerm -> ClassExpression option", and wrong
 
-BUT, it can have special standard model: 1+V, but it opens gates for changng the logic from existence logic to definedness logic. 
+BUT, it can have special standard model: 1+V, but it opens gates for changng the logic from existence logic to definedness logic.
 The solution is to make sure through axioms that it can never be used in wrong context. Is it possible?
 
 (ε x : Bot)
@@ -7677,10 +7677,10 @@ The solution is to make sure through axioms that it can never be used in wrong c
 
 
 
-(iota x: phi) defined <-> \exist (x set): 
+(iota x: phi) defined <-> \exist (x set):
 
 *)
-(* 
+(*
 ANY x:phi := (c {x|phi})
 THE x:phi := (c {x|phi /\ (!x:phi)})     or  inter {x|phi /\ (!x:phi)}
 optional:  (c {}) = Sets, or any other proper class. But it is useless, except for equality of definitions in the previous line.
@@ -7822,7 +7822,7 @@ The encoding is not specified in order to avoid technicalities, and also it is a
 
 So nothing useful can be said about "(CMetaPropTerm \emptyset)", because it depends on encoding.
 )
- 
+
 **)
 
 fun CMetaClass (t:ClassExpression) : ClassExpression = (Val2VClass [] (VDec (t,TProp))); (** probematic **)
@@ -7868,7 +7868,7 @@ fun main_DEMO() = (
     val _ = Thm_show (thm3);
   *)
   (* idea: use VClass(*VClass*) instead of VClass at least here*)
-  val _ = print_endl (sectioncolor^"Some elementary theorems"^Color_Off^":");  
+  val _ = print_endl (sectioncolor^"Some elementary theorems"^Color_Off^":");
   val th5 = ExisR (EQuote (In ctB ctx)) (VClass(*VClass*) ctx) vx (Ident Fau (EQuote (In ctB ctx)));
   val _ = print "th5 : ";
   val _ = Thm_show th5;
@@ -7896,10 +7896,10 @@ fun main_DEMO() = (
   val res2 = ImplR res;
   val _ = print "res2 : ";
   val _ = Thm_show res2;
-  
+
   val res2 = Omnis res2;
   val res2 = Credo res2;
-  
+
     (** GOOD: **)
     val _ = print_endl "Using: shen_test ();";
     val _ = shen_test ();
@@ -7929,11 +7929,11 @@ fun main_DEMO() = (
   "
   PEmb = sem ???!!!
   **)
-    
-(* 
+
+(*
   val CEncTau = CEnc (VTheoryTerm Tau);
   val CEncFau = CEnc (VTheoryTerm Fau);
-  val CEncQau = CEnc (VTheoryTerm Qau);  
+  val CEncQau = CEnc (VTheoryTerm Qau);
 *)
 (*(CMetaPropTerm (CMetaClass ))*)
   val vphicode = namelvl (sphi^sCode, Nat.zero, SOME Nat.zero)
@@ -7945,7 +7945,7 @@ fun main_DEMO() = (
   val newefphi = (EVar vphi): PropTerm Term;
   val newfphi : PropTerm = FAntiquote (newefphi);
   val ectx = (EQuote (XCtx []));
-  
+
   fun Loeb (efphi:PropTerm Term) : PropTerm = (  (*(fphi:PropTerm)*)
     let
     (*val stm1 = Stmt Tau ectx (CMetaPropTerm (CMetaClass tphi));*)
@@ -7958,7 +7958,7 @@ fun main_DEMO() = (
     val f002 = Impl f001 fphi;
     val f003 = Truth (Stmt Tau ectx (EQuote f002));
     (**
-    Idea: 
+    Idea:
     type depends on metalevel
     every type of every variable(?) becomes a class,
     **)
@@ -7968,11 +7968,11 @@ fun main_DEMO() = (
     *)
     val f005 = Impl f003 f004;
     val f006 = Truth (Stmt Qau ectx (EQuote f005));
-    in 
+    in
       f006
     end
   );
-  
+
   (*val f007 = Fora (vphicode,OClass) (Impl (Is tphi PPropTerm ) f006);*)
   val _ = print_endl ("Let "^(TheoryTerm_upp pp_init Qau)^" be Robinson's arithmetic.");
   val _ = print_endl ("Let "^(TheoryTerm_upp pp_init Tau)^" be a recursively axiomatizable theory of classes. (The base theory of the proof assistant.)");
@@ -7983,31 +7983,31 @@ fun main_DEMO() = (
   (*"The types are even more simple than \"simple\" types of STLC: they don't even have functions. "*)
   val _ = print_endl (subsectioncolor^sLoeb ^ "'s theorem"^Color_Off^":");
   val _ = print_endl ("1) partially unfolded version, for demonstration purposes");
-  val f007 = Fora (vphicode,OClass) (Impl (Is tphi PPropTerm ) (Loeb (efphicode)));  
+  val f007 = Fora (vphicode,OClass) (Impl (Is tphi PPropTerm ) (Loeb (efphicode)));
   val _ = PropTerm_show f007;
   (*val _ = print_endl ("");*)
   (*val _ = print_endl (subsectioncolor^sLoeb ^ "'s theorem"^Color_Off^" (in the most laconic higher-order notation):"^Color_Off);*)
   val _ = print_endl ("2) in the most laconic higher-order notation");
-  val f007 = Fora (vphi,TFm(*TProp*)) (Loeb newefphi);  
+  val f007 = Fora (vphi,TFm(*TProp*)) (Loeb newefphi);
   val _ = PropTerm_show f007;
   val f001 = Truth (AStmt (Tau, ectx, (EQuote Bot)));
   val f002 = Neg f001;
   val f003 = Truth (Stmt Tau ectx (EQuote f002));
   val f004 = Truth (Stmt Tau ectx (EQuote Bot) );
   val f005 = Impl (Neg f004) (Neg f003);
-  val f006 = Truth (Stmt Qau ectx (EQuote f005));  
+  val f006 = Truth (Stmt Qau ectx (EQuote f005));
   (*val _ = print_endl ("");*)
-  val _ = print_endl (subsectioncolor^sGoedel^"'s second incompleteness theorem"^Color_Off^":"^Color_Off);        
+  val _ = print_endl (subsectioncolor^sGoedel^"'s second incompleteness theorem"^Color_Off^":"^Color_Off);
   val _ = PropTerm_show f006;
   (*val _ = print_endl ("");*)
   val _ = print_endl ("Host functional symbols: (DecProp : ClassExpression -> PropTerm), (EncProp : PropTerm -> ClassExpression)");
-  
+
   (*TODO*)
 (* sssss !PropTerm_pp *)
   val f  = (QuotePropTerm (In (AntiquoteClass ctta) ctb));
   val PropTermTerm_upp = Term_upp (OProp:CongType) (PropTerm_upp:pp_state -> PropTerm -> string) pp_init;
-  fun InBold i j = (QuotePropTerm (In (AntiquoteClass i) (AntiquoteClass j)))  
-  val f2 = (InBold ctta (QuoteClass ctb));  
+  fun InBold i j = (QuotePropTerm (In (AntiquoteClass i) (AntiquoteClass j)))
+  val f2 = (InBold ctta (QuoteClass ctb));
   val _ = print_endl ((sectioncolor^"Example of computation of antiquotations"^Color_Off^":\n")^
                             (PropTermTerm_upp f2)^"  "^ sRSquiggle ^"  "^(PropTermTerm_upp (f)));
   (**)
@@ -8086,7 +8086,7 @@ val Fau = CEncFau;
 fun main() = (
   use_color();
   (*main_DEMO ();*)
-  
+
   ()
 );
 

@@ -1,14 +1,14 @@
 and Kind =
     KSmall    (** ((Set Fm):U0) ((Set Fm)::Small)   "(Small:Kind)", "(Large:Kind)" **)
-  | KLarge    (** Kind "Small" contains only types which are sets in interpretation. 
+  | KLarge    (** Kind "Small" contains only types which are sets in interpretation.
                   Kind "Large" contains a type of Classes. *)
 (** "TinyType" is a SML-type of the most basic types of the theory F.
-    All such types are interpreted as sets contained in the lowest universe. 
+    All such types are interpreted as sets contained in the lowest universe.
     The embedding of "TinyType" is a class of all sets: Emb(TinyType) = V.
 **)
 (* commented out for simplification BEGIN: *)
 (*
-and TinyType = 
+and TinyType =
   YT (* todo later; prefix is Y *)
 ( **
    "SmallType" is a SML-type of those types of the theory F,
@@ -24,20 +24,20 @@ small type ....here
   | TType ( ** It is a label of the type Type. ** )
   ( **
       Q: Is Type in Type?
-      A: No. The label TType is in Type. 
+      A: No. The label TType is in Type.
   ** )
   | TValue
   *)
   (**
   quite complicated to do, no need yet
-  | TFun of (Type list) * Type 
+  | TFun of (Type list) * Type
   **)
 (**
    "MediumType" is a SML-type of those types of the theory F,
     which are "interpreted" as properties of proper classes.
     Examples of a property of a class: "to be a family", "be non-empty", etc.
     Its terms can be interpreted as proper classes.
-    
+
 **)
 and MediumType =
       MV (* just as an example: medium types are interpreted as proper classes, e.g. V *)
@@ -63,15 +63,15 @@ and LargeType =
   (*| LFamily *)
     (** LargeType contains names of some of the SML-types. **)
 (* commented out for simplification END *)
- 
- 
- 
+
+
+
  and Type =
   (** Prefix "K" means "Kind"; "Type" contains both kinds of types: small types & large types. **)
   (** Kinds do not depend on anything, so Girard's paradox is avoided. **)
   (** Kinds are protected -- do not add or change it: it has the only purpose -- to provide paradox-free large quantification(of class variables). **)
   (**
-  Prefix of the construstor indicates the sml type of the expression which it returns. 
+  Prefix of the construstor indicates the sml type of the expression which it returns.
   SML-Types have no prefix.
   Simple enumerations may not have prefix. (e.g. labels of types in a theory).
   **)
@@ -106,11 +106,11 @@ and Value = (** The SML-type of the class theory's syntax, extended with VDec. *
   (**** All terms up to medium are also values. ****)
   (*todo...*)
   (* ------- *)
-  
-  
-  
-  
-  
+
+
+
+
+
     (* Each type has own variables: *)
   | STVari of Type (* For each type T gives a type of a set of variables, which
                      used only for that particular type T. *)
@@ -130,15 +130,15 @@ and SmallType = (**  Its role is to be a "subtype"(in context of SML types) of T
   (**** Theory-related types: ****)
   (*| STTypedVariable (** The small type of typed variables. **)*)
   | STFm
-  
-  
-  
-  
+
+
+
+
   fun typeof (va:Value) : Type =
   case va of
   (* Large types: *)
     VClass    t => TClass
-  (* Small types: *)    
+  (* Small types: *)
   | VVariable v => TVariable
   | VFm       f => TFm
   | VCtx      c => TCtx
@@ -149,7 +149,7 @@ and SmallType = (**  Its role is to be a "subtype"(in context of SML types) of T
 (* ------- *)
 (* it is commented to avoid paradoxes in the future:
   | VValue  v => TValue
-  | VType ty => TType  
+  | VType ty => TType
 ( ** if the type system is more complex, then raise an exception here! or no? ** )
 *)
 (*
@@ -157,9 +157,9 @@ and SmallType = (**  Its role is to be a "subtype"(in context of SML types) of T
 *)
 (** POTENTIAL SOLUTIONS:
 1)  | VDec t => TTypeOf (VDec t); (** sic! types depend on class... **)
-2)  
+2)
 **)
   | VDec (t,ty) => ty; (* is colored as an expected type *)
-;  
+;
 
 

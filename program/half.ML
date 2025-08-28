@@ -28,7 +28,7 @@ type ('s, 'a) lens = {
 }
 
 
-type pp_state = 
+type pp_state =
 {
   field_already_quoted   : bool,
   field_already_variable : bool
@@ -114,7 +114,7 @@ datatype Variable =
 
 type Variable_Expre = unit; (* todo later *)
 
-fun name s = namelvl (s,Nat.zero,NONE); 
+fun name s = namelvl (s,Nat.zero,NONE);
 val vx = name "x";
 *****)
 (*
@@ -219,7 +219,7 @@ and
   Variable_Expression = (*transparent*)
     varie of String_Expre sion Expre sion (*transparent*)   (* TODO: fix *)
 and (*datatype*)
-  Variable_Expre  = 
+  Variable_Expre  =
     Hvari  of String_Expre sion Expre sion
 *)
   Variable =
@@ -239,7 +239,7 @@ and
   Variable (* Variables for expressions! (not for 'a). *)
   *)
   (* Transparent injection of expressions 'a *)
-  | EInject of 'a_Expre (* It injects all constants of the type 'a_Expre. *) 
+  | EInject of 'a_Expre (* It injects all constants of the type 'a_Expre. *)
   (*Lazy and the rest*)
   | ELazy   of 'a_Expre sion Expre sion  (*Antiquote*)
   (* Function-related things *)
@@ -253,9 +253,9 @@ and (** An auxillary subtype; the type of the primitive expressions of expressio
   | HInject of 'a_Expression (*Expre sion*) (*transparent?*)
   | HLazy   of 'a_Expression Expre sion Expre sion
 (*
-and 
+and
   'b_Expression Fun =
-  | Abs of Variable * Type * 'b_Expression   
+  | Abs of Variable * Type * 'b_Expression
 *)
 (* alternative implementation?
 and (** An auxillary subtype; the type of the primitive expressions of expressions: **)
@@ -299,17 +299,17 @@ type Variable_Expre      = Variable Expre; (*??? no!*)
 type Variable_Expression = Variable_Expre sion;
 
 (*
-TODO: 
+TODO:
 WHAT: forbid the use of function HInject and type Expre.
  HOW: via Opaque signature
  WHY: the type 'a_Expression must be an expression for real.
 *)
 fun EQuote (x:'a_Expre sion) : 'a_Expre sion Expression = EInject (HInject x); (*suspicious! -_-*)
 
-fun AList_HInject (A_HInject:'Char -> 'Char_Expre) 
+fun AList_HInject (A_HInject:'Char -> 'Char_Expre)
 (cl: 'Char list) : 'Char_Expre erpxE_list_Expre = (
   case cl of
-      []   => HNil 
+      []   => HNil
   | he::ta => HCons (
       (EInject (A_HInject he)),
       (EInject ((AList_HInject A_HInject) ta))
@@ -441,7 +441,7 @@ fun Char_list_upp (:Char_Expre sion) : string =
 
 *)
 
- 
+
 
 
 
@@ -462,10 +462,10 @@ datatype 'Char_Expre erpxE_list_Expre = (*transparent*)
 
 (*
 
-and Expression_Expre_upp (*...*) 
+and Expression_Expre_upp (*...*)
 (ae_upp:(pp_state) -> 'a_Expression -> string)
 (pp:pp_state) (aeh:'a_Expression Expre) : string = (*transparent*)
-  case aeh of 
+  case aeh of
 *)
 
 val general_Char_Expression_upp_ref : (pp_state->(Char_Expre sion)->string) ref =
@@ -580,7 +580,7 @@ fun Char_List_upp (pp:pp_state) (c:Char_List) : string =
 (*   string_charquote (str (Char2char c))*)
 ;
 *)
-fun Char_List_upp (pp:pp_state) (cl:Char_List) : string = 
+fun Char_List_upp (pp:pp_state) (cl:Char_List) : string =
   let
     val sl  = (List.map (Char_upp (aqreset pp)) (List2list cl))
     val cct = (String.concatWith ";" sl)
@@ -621,12 +621,12 @@ fun String_Expre_upp (pp:pp_state) (sh:String_Expre) : string = (*transparent? n
       ("stri("^(  (*sic! stri, not strih. Yes or no? *)
         surroundnew_upp string_textquote Char_List_Expre_upp (alqu pp) cle
       )^")")
-*)      
+*)
 
 
-(* OK 
-      surround string_termquote pp between   
-           (Char_List_Expre_upp (alqu pp) cle)   
+(* OK
+      surround string_termquote pp between
+           (Char_List_Expre_upp (alqu pp) cle)
 *)
 (*
       (Char_List_Expre_upp (alqu pp) cle)
@@ -653,7 +653,7 @@ and String_Expre_upp = Char_List
   case se of
     EVar w => "todo later111" (*a variable of a variable*)
   | EInject sh => (*condquote222 (pp:pp_state)*) (String_Expre_upp ((*alqu*) pp) sh)
-  | ELazy _ => "todo later222" 
+  | ELazy _ => "todo later222"
 ****)
 
 
@@ -672,7 +672,7 @@ fun Variable_upp (pp:pp_state) (v:Variable  ) : string = (
   end
   )
 );
-  
+
 fun Variable_Expre_upp      (pp:pp_state) (_:Variable_Expre          ) : string = "todo later";
 
 (* DELETE
@@ -737,38 +737,38 @@ fun sion_upp(*_hlp*) (*a_upp:'a -> string*)
       fun a_Expression_upp (**) b = sion_upp_hlp (pp:pp_state) a_Expre_upp b;
       fun a_Expression_Expre_upp (pp:pp_state) q = Expression_Expre_upp a_Expression_upp (pp:pp_state) q;
 *)
-    in  
+    in
     (*sion_upp a_Expre_upp (Expre_upp a_Expre_upp) y*)
     (*"(not implemented)"*)
     (
       !a_EE_upp_ref (aqreset (nova pp):pp_state) y
     )
-    end    
+    end
   )^
   (*sion_upp' a_Expre_upp (Expre_upp' ah_upp) y*)
   ""(*^"|]"*))
-and Expression_Expre_upp (*...*) 
+and Expression_Expre_upp (*...*)
 (ae_upp:(pp_state) -> 'a_Expression -> string)
 (pp:pp_state) (aeh:'a_Expression Expre) : string = (*transparent*)
 (* ("<"^( *)
 (Expression_surround (aqreset pp)
 (
-  case aeh of 
+  case aeh of
     HVar    (ev:Variable_Expression) => Variable_Expression_upp ((*aqreset*)alva pp:pp_state) ev (*sion_upp'' Variable_upp Variable_Expre_upp ev*)
   | HInject (ec:'a_Expression (*Expression*)) =>
       (
       let
         (*fun q x = sion_upp (Expression_Expre_upp ae_upp) x*)
         fun f x = x
-      in  
+      in
         (*""*)
         ae_upp ((*aqreset*)(*alqu*)(nova pp):pp_state) ec
-      (*  
+      (*
         (sion_upp'' ae_upp(*remove*) (Expression_Expre_upp ae_upp) ec)   (*TODO*)
       *)
       end
       )
-  | HLazy   (ey:'a_Expression Expression Expression) => 
+  | HLazy   (ey:'a_Expression Expression Expression) =>
 let
   fun ah_upp (pp:pp_state) (ah:'a_Expression Expre) : string = Expression_Expre_upp ae_upp (aqreset (nova pp):pp_state) aeh
   (*
@@ -900,7 +900,7 @@ Def.: nZero is zero, a natural number. *)
 A variable is not a number.
 There are variables of type Nat, but they are not natural numbers themselves.
 %There are
-%For any type 
+%For any type
 **)
 val enZero : Nat_Expression = EInject HZero;
 (*
@@ -953,7 +953,7 @@ About "type Nat_Expression = Nat_Expre sion;"
 Note: (* quote marks use is enforced here for the readability *)
 Use only the type named "Nat_Expression" for natural number expressionns.
 Do _not_ use the type named "Nat Expression" for that.
-The polytype Expression expects a parameter which is an expression. 
+The polytype Expression expects a parameter which is an expression.
 For any type "'aExpr" the type "'a_Expre  Expression".
 The polytype named "Expression" contains not all expressions:
 it contains only expressions of expressions.
@@ -972,7 +972,7 @@ val _ = meta_test "print (Nat_Expression_upp pp_init uio)";
 val s1 = string2String "qwertyuiop";
 val _ = meta_test "print (String_upp pp_init s1)";
 
-fun String2Char_List (s:String) : Char_List = 
+fun String2Char_List (s:String) : Char_List =
   case s of
     stri cl => cl
 ;
@@ -1040,7 +1040,7 @@ fun main_DEMO() = ();
 fun main() = (
   (*use_color();*)
   (*main_DEMO ();*)
-  
+
   ()
 );
 

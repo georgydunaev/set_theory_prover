@@ -54,7 +54,7 @@ Pi: forall (A:Type). forall (F:A->Type). Type
 Odd:Nat->Prop
 Even:Nat->Prop
 
- 
+
 
 c1 : forall (x:Nat). Odd(x) -> Even(x+1)
 *)
@@ -63,7 +63,7 @@ c1 : forall (x:Nat). Odd(x) -> Even(x+1)
 there are (potentionally) some simplification operations, they are stored and performed on demand.
 *)
 
-  
+
 (*
     type Term
     val save : string*Term -> unit
@@ -74,7 +74,7 @@ there are (potentionally) some simplification operations, they are stored and pe
 ;
 
 
-structure Theory:Theory_sig 
+structure Theory:Theory_sig
   (*sig
     type Term
     val save : string*Term -> unit
@@ -103,7 +103,7 @@ type variable = string
 
 (*
 (*helper:*)
-datatype 't exp_h = 
+datatype 't exp_h =
   var of variable
 | uni of nat
 | apl of ('t exp_h) * ('t exp_h)
@@ -112,14 +112,14 @@ datatype 't exp_h =
 
 
 type exp = tvar exph
-and 
+and
 type tvar = variable * exp
 ;
 *)
 
 type 'a tv = variable * 'a
 
-datatype exp = 
+datatype exp =
   var of variable
 | uni of nat
 | apl of exp * exp
@@ -192,7 +192,7 @@ datatype 'e Derivation =
 
 
 (*
-unification of expressions 
+unification of expressions
 
 1) unification of two expressions
 2) lists must be the same length
@@ -200,7 +200,7 @@ unification of expressions
 *)
 
 datatype Constr = CC1 | CC2 | CC3
-  
+
 datatype ('v,'c) Expr =
   apply of 'c * ((('v,'c) Expr) list)
 | abstract of 'v
@@ -221,11 +221,11 @@ There are some axioms: i.e. just list of derivations.
 Side conditions ()
 *)
 (*
-datatype 'e Proof = 
-  Pro of 
+datatype 'e Proof =
+  Pro of
 *)
 fun main() = (
-  
+
   ()
 );
 
@@ -388,11 +388,11 @@ end*)
 
 
 (*| ctconst of string *)
-  
+
 (*
 
 
-datatype 'a TermBound  =   
+datatype 'a TermBound  =
   CTermBind of TermVariable * 'a
 
 datatype typ =
@@ -401,12 +401,12 @@ datatype typ =
 
 datatype TVariable =
   tname of string * typ
-  
-datatype 'a TBound = 
+
+datatype 'a TBound =
   CTBind of TVariable * 'a
 *)
 
-datatype 'a Bound  =   
+datatype 'a Bound  =
   CBind of Variable * 'a
 
 datatype Term =
@@ -475,16 +475,16 @@ val Sets        = CSets       ;
 
 (** Typed variable **)
 (*
-datatype 'a Var = 
+datatype 'a Var =
   tvar of string * 'a
 ;
 
-datatype 'a Const = 
+datatype 'a Const =
   tcst of string * 'a
 ;
 *)
 
-datatype 'a Name = 
+datatype 'a Name =
   name of string * 'a       (* name(bot,form) means (bot:form) *)
 ;
 
@@ -501,7 +501,7 @@ sig
   val add_obj  : string -> Type -> Obj;
 (*
   val add_prf  : string -> Type -> Prf;
-*)  
+*)
   (** (LEVEL 0) Type constructors: **)
   val mimp  : Type * Type -> Type;
 (*
@@ -518,13 +518,13 @@ sig
   *)
 
   (** (LEVEL 2) Proof constructors: **)
-  
+
   (*
   val pImpI : ... ;
   *)
   (** Pre-defined objects: **)
   val prop : Type;
-  
+
 end; (*signature*)
 
 (* this structure is necessary for keeping track of added constants. *)
@@ -533,7 +533,7 @@ struct
 (*
 https://en.wikipedia.org/wiki/Simply_typed_lambda_calculus#Typing_rules
 *)
-datatype Type = 
+datatype Type =
     mcst of string (* Type constants; not visible from the outside *)
   | mvar of string (* Type variables: 'a, 'b, 'c, ... *)
   | mimp of Type * Type
@@ -607,7 +607,7 @@ val obj_consts : (string * Type) list ref  = ref [];
 (* add new type *)
 fun add_obj (s:string) (t:Type) : Obj = (
   if List.exists (fn (d,_)=> s=d ) (!obj_consts) then
-    ERROR "object with such name already exists" 
+    ERROR "object with such name already exists"
   else
     obj_consts := ((s,t) :: (!obj_consts));
     (ocst (name (s,t)))
@@ -616,7 +616,7 @@ fun add_obj (s:string) (t:Type) : Obj = (
 (*
 Set of BASE TYPES
 To define the types, a set of base types, B, must first be defined.
-A set of term constants is also fixed for the base types. 
+A set of term constants is also fixed for the base types.
 *)
 
 infix ==>;
@@ -1352,7 +1352,7 @@ val disj_list : bool list -> bool =
 ;
 
 (* Polymorphic function: *)
-fun Bound_isFree 
+fun Bound_isFree
 (A_isFree : Variable -> 'a -> bool)
 (x:Variable)(B:'a Bound):bool = (
   case B of
@@ -1374,7 +1374,7 @@ fun Term_isFree (x:Variable)(t:Term):bool =
 (*  | CEps (v, f) => if Variable_eq x v then false else (Fm_isFree x f) *)
 (*  | CClass B => BoundFm_isFree x B *)
   | CClass B => Bound_isFree Fm_isFree x B
-  | CLam t   => Bound_isFree Term_isFree x t 
+  | CLam t   => Bound_isFree Term_isFree x t
 (*
   | CNone => false
   | CAny  => false
@@ -1493,7 +1493,7 @@ I cannot have terms containing them be inserted in formula.
 (** Necessary, not just an optimistion:
 When we dive into a scope of a bound variable need to use
 a function cleans substitutions list from a substitution of a particular variable
-because it should not be done inside of the scope of a variable. 
+because it should not be done inside of the scope of a variable.
 (because of it has different meaning, since it is bound)
 **)
 fun clean_rl (w:Variable) : Restr list -> Restr list
@@ -1501,12 +1501,12 @@ fun clean_rl (w:Variable) : Restr list -> Restr list
 ;
 
 (**
- polymorphic function 
+ polymorphic function
 IMPUT:
 A_simsubst a function of substitution of for a type 'a.
 **)
 fun
-Bound_simsubst 
+Bound_simsubst
 (A_simsubst : (Variable list) -> (Restr list) -> 'a -> 'a option)
 (acc : Variable list) (rl:Restr list) (B:'a Bound): ('a Bound) option =
   case B of
@@ -1538,8 +1538,8 @@ BoundFm_simsubst (acc : Variable list) (rl:Restr list) (B:Fm Bound): (Fm Bound) 
 
 and
 *)
-(** INPUT: 
-(acc : Variable list)  -- 
+(** INPUT:
+(acc : Variable list)  --
 (rl:Restr list) -- the list of substitutions, which are applied simultaneously.
 (x:Variable) -- the variable to be substituted
 If, accidently, rl has 2 substitutions of the same variable, then only the 1st one is working.
@@ -1552,7 +1552,7 @@ Variable_simsubst (acc : Variable list) (rl:Restr list) (x:Variable): Term optio
       case he of
         CSubst (v,t) =>
         (
-          if (Variable_eq v x) then 
+          if (Variable_eq v x) then
             (if (t = (CV v)) then
               SOME t  (*just an optimisation *)
             else
@@ -1636,7 +1636,7 @@ and
 
   | CCF n => SOME (CCF n)
 and
-(* old 
+(* old
  "Fm_simsubst (rl:Restr list) (A:Fm) : Fm option =
   Fm_simsubst_hlp [] rl A"
 and
@@ -2350,7 +2350,7 @@ fun ComprAx (phi:Fm)(Y':Variable)(x':Variable)(W':Variable) : Thm =
 (*fun ComprAx_stmt (W':Variable)(phi:Fm) : Stmt =*)
 fun ComprAx_stmt (bphi:Fm Bound) : Stmt =
   case bphi of
-    CBind (W', phi) => 
+    CBind (W', phi) =>
   let
     val W = CV W';
     val f = (Iff (In W (CClass bphi)) (And (Set W) phi))
@@ -2386,18 +2386,18 @@ fun PowSetAx_stmt (A:Term) : Stmt =
 
 (** Rule: PowDef **)
 fun PowDef_stmt (v:Variable)(K:Term) : Stmt =
-(*   (Term_isFree v K)  ->  ((v.K) constant expression) 
-sic! it may be enough, but is not computabely or even , since 
-((v.K) constant) <-> exists (z.(forall v.(z=K))) ?? 
+(*   (Term_isFree v K)  ->  ((v.K) constant expression)
+sic! it may be enough, but is not computabely or even , since
+((v.K) constant) <-> exists (z.(forall v.(z=K))) ??
  forall v : (K unique).
 
  We have lots of unspecified terms, just because (t exists) <-> T, by construction.
- 
 
-*) 
+
+*)
   if (Term_isFree v K) then
     ERROR "PowDef: variable should be fresh"
-  else 
+  else
     STMT [] (Eq (Power K) (Class v (Sub (CV v) K)))
 ;
 
@@ -3932,7 +3932,7 @@ l |- phi
 **)
 (* For higher-order logic:
 datatype Typ =
-  i 
+  i
 | o
 | imp of Typ * Typ
 ;
@@ -3946,7 +3946,7 @@ datatype Typ =
 | fm
 | thm
 | imp of Typ * Typ
-(*| lst of Typ*) 
+(*| lst of Typ*)
 ;
 
 
@@ -3967,14 +3967,14 @@ infix ==>
 val op ==> = imp
 
 (** remark: these functions are intended to raise exceptions when sth is wrong **)
-val consts : (string * Typ) list = 
+val consts : (string * Typ) list =
 [
 ("In", fm ==> (fm ==> fm)),
 ("Ident", fm ==> thm)
 (*"ExisR", fm ==>  *)
 ];
 (*
-val defs : (string * Exp) list = 
+val defs : (string * Exp) list =
 [
 ("Ident", fm ==> thm)
 (*"ExisR", fm ==>  *)
@@ -3992,8 +3992,8 @@ fun lookup x = lookupin x consts;
 (* exp2typ raises exception if e is not well-defined *)
 fun exp2typ (asg:TVar list)(e:Exp) : Typ =
   case e of
-    Con na => lookup na  
-  | Var (x,ty) => ty 
+    Con na => lookup na
+  | Var (x,ty) => ty
   | Abs ((x,ty), e) => imp (ty, exp2typ ((x,ty)::asg) e)
   | App (e1,e2) => (case (exp2typ asg e1) of
     imp (ty1,ty2) => if (ty1 = (exp2typ asg e2)) then ty2 else ERROR "argument type mismatch"
@@ -4006,7 +4006,7 @@ fun exp2typ (asg:TVar list)(e:Exp) : Typ =
 
 val th5_prf = App ((Con "ExisR"), (Con "tx")) ;
 
-(** lexer&parser for a string is needed 
+(** lexer&parser for a string is needed
 "ExisR (In tB tx) tx vx (Ident (In tB tx))"
 to
 ["ExisR",["In","tB","tx"],"tx","vx",["Ident",["In","tB","tx"]]
@@ -4048,7 +4048,7 @@ fun tokenise (s:string) : Token list =
 ;
 
 datatype RawExp =
-  Leaf of string 
+  Leaf of string
 | INode of (RawExp list)
 ;
 
@@ -4058,7 +4058,7 @@ fun parse (l:Token list) (acc:RawExp list): RawExp * (Token list) =
   | he::ta => (
       case he of
         NAME s => parse ta ((Leaf s)::acc)
-      | OPEN => let val (re, toli) = parse ta [] in parse toli (re::acc) end 
+      | OPEN => let val (re, toli) = parse ta [] in parse toli (re::acc) end
       | CLOSE => (INode (rev acc), ta)
   )
 ;
@@ -4151,9 +4151,9 @@ fun nsave (x : 'a) : (('a tag) * universal)  = let val q : 'a tag = tag () in (q
 val j = ("Ident", fm ==> thm, (save Ident));
 
 
-(**futile!**) 
+(**futile!**)
 (*
-fun reconstruct (q:Typ) : 'a Universal.tag= 
+fun reconstruct (q:Typ) : 'a Universal.tag=
 case q of
   var => tag_Fm
 | _  => tag_Term
@@ -4166,12 +4166,12 @@ fun type_of (e:Exp) : Typ =
 case e of
 *)
 
-  
+
 (** ToDo: **)
 fun compute (e:Exp) : Val =
   case e of
-    Con na => lookup na  
-  | Var (x,ty) => ty 
+    Con na => lookup na
+  | Var (x,ty) => ty
   | Abs ((x,ty), e) => imp (ty, exp2typ ((x,ty)::asg) e)
   | App (e1,e2) => (case (exp2typ asg e1) of
 
@@ -4181,7 +4181,7 @@ fun compute (e:Exp) : Val =
 
 structure myUniversal:
 sig
-    type myuniversal 
+    type myuniversal
     type 'a mytag
     val mytag: unit -> 'a mytag
 (*    val mytagInject: 'a mytag -> 'a -> myuniversal
@@ -4192,16 +4192,16 @@ end =
 struct
     type 'atag;
     type myuniversal = unit;
-    
+
     val k : 'a option = NONE;
-    
+
     fun mytag () = NONE;
 (*    fun mytagInject = ;*)
 end;
 (*myUniversal.mytag (); MONOTYPE*)
 (**
     val k : 'a ref option ref = ref NONE;
-    fun mytagInject (ta:'a mytag) (y:myuniversal) (x:'a) : myuniversal 
+    fun mytagInject (ta:'a mytag) (y:myuniversal) (x:'a) : myuniversal
       = (k := SOME x; ());
 
 *)
@@ -4260,7 +4260,7 @@ fun p2i (p:pos) : int =
 ;
 
 (**
-Substitution 
+Substitution
 
 The substitution in De Bruijn lambda term is simply changing free variable with some lambda expressions...
 
@@ -4293,10 +4293,10 @@ print_endl sS;
 
 (L M) N
 **)
- 
+
 fun beta (M:Exp) (N:Exp) = M
 ;
- 
+
 
 
 (*
@@ -4330,7 +4330,7 @@ val combS = Lam ("x",Lam ("y",Lam ("z",App ((App ((Var "x"),(Var "z")), (App ((V
 fun substitute (v:string) (M:Exp) (N:Exp) =
   case N of
     Var s => if s=v then N
-  | Lam (s,e) => if s=v then (s,e) else (if )  
+  | Lam (s,e) => if s=v then (s,e) else (if )
 
 https://en.wikipedia.org/wiki/De_Bruijn_index
 https://en.wikipedia.org/wiki/De_Bruijn_notation
@@ -4581,7 +4581,7 @@ F(x) := (union {s|(x,s) in F})
          = Repl (x |-> F(x)) Dom(F)
          = F[Dom F]
          = (unite {s|(x,s) in F} for x)
- ?        
+ ?
 F|A = F n fst^{-1}[A]
 
 
@@ -4627,7 +4627,7 @@ Ran F|(A n dom(F))
    F[A] := {F(a) | (a in (A n dom(F)))}
    F[A] := {F(a) | (a in A)/\(a in dom(F))}
 
-(Ran F) := { F(x) | (x in dom(F)) } 
+(Ran F) := { F(x) | (x in dom(F)) }
 (Ran F) := F[V]
 (Ran F) := F[dom(F)]
 
@@ -4657,7 +4657,7 @@ F[{x}] = {s|(x,s) in F}
 (U universe) <-> (U  transitive, hereditary, powerful, tight)  (* :Term->Prf *)
 SetUniverses = {U|U universe}   (* :Var->Prf *)
 (union X) = {z|exists (y in X): z in y}  (*:Var*Var*Term -> Prf*) (*order: z,y,X*)
- 
+
 Axioms: (constructors of type Prf) (* first 4 are given axiomatically, but they can be defined *)
  (A C B) & (B C A) -> (A = B)
  (A = B) -> (phi[A/v] -> phi[B/v])
@@ -4697,17 +4697,17 @@ Projection class-functions:
 
   ([a, b] sets) -> ((a, b) set)
 # Family constructor (big lambda)
-  (x |-> t) := {(x,s) | (s C t) /\ (s ss)}  := {(x,s)|(s sss t)}  
+  (x |-> t) := {(x,s) | (s C t) /\ (s ss)}  := {(x,s)|(s sss t)}
   (both x and s are bound by class comprehension on r.h.s., variable s is not free in t)
 # Identity:
   Function: id = {(x,x) | x any}
   Family:   (note: here Id = {(x,s) | (s C x) /\ (s ss)})  ("sic! preimage of the inverse of sss relation class")
             Id := (x |-> x). (*GOOD for family! "(Lambda x x)" *)
-# (Binary) Product of families of classes: 
+# (Binary) Product of families of classes:
   Classes:  A x B := {(a,b)|(a in A)/\(b in B)}
   Families: F x G := ...
   it implies that there is an ordered pair of proper classes. E.g. [F(a), G(a)]. ... sth is shady
-  
+
 # Binary product of functions
   For usual functions:
   (f1 times f2) := {(x,(y1,y2)) | ((x,y1) in f1) /\ ((x,y2) in f2)}
@@ -4729,13 +4729,13 @@ Projection class-functions:
     [b,c] := b::[c]
   [a,b,c] := a::[b,c]
   "(h :: t) increases first elements of pairs in t by one(1+alpha), and adds {(0,{q})|q in t}."
-  
+
   Semantics:
        nil := emptyclass
   (h :: t) := {(0,{q})|q in h} u ((1+_) times Id)[t]
   (h :: t) := {(0,{q})|q in h} u {(1+n,x)|(n,x) in t}
 (*" 'n+1':= n u {n} "
-    '1+n':=? 
+    '1+n':=?
   By Transfinite recursion:
     1+0 := 1
     1+(q+1) = (1+q)+1
@@ -4743,7 +4743,7 @@ Projection class-functions:
            = if (α non-zero limit ordinal) then α else (α+1).
            note: Ord is a limit ordinal proper class.
 # Transfinite recursion (yet for functions only, which is enough for the previous application)
-    
+
     G:V^On -> V   ?
     K={f\in V^On| \forall x in (dom f): f(x)=G(f|`x)}
     F:=(union K)
@@ -4772,7 +4772,7 @@ Projection class-functions:
    Therefore, it is possible to define family of classes as an image of some family.
    Basically, it is a restriction of original family to any class.
 *)
-# Value of a function 
+# Value of a function
   (x in (dom f)) -> f(x) := (U(f[{x}]))
 
 End of foundations. **)
@@ -4810,7 +4810,7 @@ it should always be obvious when something is speccified or not.
 
 
 (** {t(x1,...,xn)|phi} = {z|exists x1, ..., xn: (z = t(x1,...xn)) /\ phi }, z is not free in t, z is not free in phi. Note: (z set). **)
-(** maybe for classes, but too complex 
+(** maybe for classes, but too complex
  ({a1, b1} = {a2, b2}) <-> (((a1=a2)/\(b1=b2))\/((a1=b2)/\(b1=a2)))
  ({a,b} set) <-> ((a set)/\(b set))
  ((a1, b1) = (a2, b2)) <-> ((a1=a2)/\(b1=b2))
@@ -4826,7 +4826,7 @@ it should always be obvious when something is speccified or not.
 (f function) :<-> (f univocal relation)
 
 (*
-(F family) <-> 
+(F family) <->
 (*
 
 (Dom F) "is defined"
@@ -4846,10 +4846,10 @@ BUT FAMILY MAY NOT BE A SET!
 2) forall x in (Dom F): ?
 Dom не определеён, так что не знаем, что это V.
 (eval F x) = F(x)
-F in 
+F in
 
-(forall x in (Dom F): exists! 
-\forall x in 
+(forall x in (Dom F): exists!
+\forall x in
 
 *)
 
@@ -4887,8 +4887,8 @@ F(1)=B
 It raises the necessity to define a union on proper classes.
 If proper classes are indexed by a set, then it may be possible to define a dependent product, via defining F.
 
-forall i in I: exists 
-Basically family of proper classes is a class of ordered pairs, where the first element belongs to I, and ran[{i}] is a desired class with index i. 
+forall i in I: exists
+Basically family of proper classes is a class of ordered pairs, where the first element belongs to I, and ran[{i}] is a desired class with index i.
 Definition: "Family of classes" (indexed by a set? not necessary!)
 (F family) <=> (F relation) /\ (F injective NOT NECESSARY!: some classes have the same elements) /\ ...
 union of a family of classes:
@@ -4918,7 +4918,7 @@ then (Q IN F) <-> (Q set) .
 proof:
 1) Q IN F. <=> exists (i set): union(F[{i}])=Q.
 if i not in dom F then union(F[{i}]) = {}, so Q={}, obviously a set.
-if i in dom F. then  union(F[{i}]) = E^(-1)[{i}]=union({i})=i. i is in dom F, so i is a set. Therefore F[{i}] is a set. We have F[{i}]=Q, so Q is a set. 
+if i in dom F. then  union(F[{i}]) = E^(-1)[{i}]=union({i})=i. i is in dom F, so i is a set. Therefore F[{i}] is a set. We have F[{i}]=Q, so Q is a set.
 2) Q set. i:=Q. So (i set). So {i} is defined and {i} is a set. (via simple definition of {-}). So (i in {i}). Also (i,{i}) is a set. So (i,{i}) is in {(x,y)|x any, y in x} via x:={i}, y:=i.
 QED
 
@@ -4927,12 +4927,12 @@ Task: define F, such that for all P, P IN F <-> T.
 to show T<-> (exists (i set): F[{i}]=P).
 to show i:=?
 F:={()}
-Assume 
+Assume
 (*For classes {a,b}_C := (a,b) \cup (b,a)  NO*)
 
 Maybe it will require coding of "families of families".
 Maybe then every object in the discussion should have a semantics of a pair: (level, object). It will allow to speak about families(and even more?).
- 
+
 (*
 even super global choice doesn't help in specifying the proper class. Therefore epsilon operator is primary.
 BUT there is a problem: it cannot be interpreted if phi <-> Bot.
@@ -4940,7 +4940,7 @@ BUT there is a problem: it cannot be interpreted if phi <-> Bot.
 
 strange: "epsop : Fm -> Term option", and wrong
 
-BUT, it can have special standard model: 1+V, but it opens gates for changng the logic from existence logic to definedness logic. 
+BUT, it can have special standard model: 1+V, but it opens gates for changng the logic from existence logic to definedness logic.
 The solution is to make sure through axioms that it can never be used in wrong context. Is it possible?
 
 (ε x : Bot)
@@ -4951,10 +4951,10 @@ The solution is to make sure through axioms that it can never be used in wrong c
 
 
 
-(iota x: phi) defined <-> \exist (x set): 
+(iota x: phi) defined <-> \exist (x set):
 
 *)
-(* 
+(*
 ANY x:phi := (c {x|phi})
 THE x:phi := (c {x|phi /\ (!x:phi)})     or  inter {x|phi /\ (!x:phi)}
 optional:  (c {}) = Sets, or any other proper class. But it is useless, except for equality of definitions in the previous line.
@@ -5072,7 +5072,7 @@ fun main_DEMO() = (
     val thm3 = Cut thm1 thm2;
     val _ = Thm_show (thm3);
   *)
-  
+
   val th5 = ExisR (In tB tx) tx vx (Ident (In tB tx));
   val _ = print "th5 : ";
   val _ = Thm_show th5;
@@ -5166,7 +5166,7 @@ thm: (A non-empty) --> (c(A) defined)
 
 fun main() = (
   use_color();
-  
+
   ()
 );
 

@@ -15,7 +15,7 @@ PolyML.print_depth 1000;
 fun print_endl s = print (s^"\n")
 
 
-datatype Exp = 
+datatype Exp =
   Var of nat  (*todo: Nat.t*)
 | Lam of Exp
 | CApp of Exp * Exp
@@ -59,17 +59,17 @@ fun apply (LM:Exp) (N:Exp) : Exp =
 val q = apply id fst;
 
 (* The first time, without the optimisation. *)
-fun normalize (e:Exp) : Exp = 
+fun normalize (e:Exp) : Exp =
   case e of
     Var n => Var n
   | Lam M => Lam (normalize M)
   | CApp (e1,e2) => (
-    let 
+    let
       val e1' = (normalize e1)
       val e2' = (normalize e2)
     in
       (normalize (apply e1' e2'))
-    end) 
+    end)
 ;
 
 val w = normalize tst;
@@ -82,10 +82,10 @@ val ee = App e e;
 val w = normalize ee; (* it will freeze the computations*)
 (**)
 
-(*  
+(*
       case e1' of
         Var m => CApp (e1',e2')
-      | Lam W => 
+      | Lam W =>
       | CApp (r1,r2) => CApp (e1',e2')
 *)
 

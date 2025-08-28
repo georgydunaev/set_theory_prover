@@ -13,7 +13,7 @@ datatype 'c t =
 end;
 
 
-datatype collect = 
+datatype collect =
   Imp of collect FmImp.t
 | And of collect FmAnd.t
 ;
@@ -24,7 +24,7 @@ fun neg2 x = And( FmAnd.Neg2 (x));
 
 val rr = (neg1 o neg2 o neg1 o neg2 o neg2) (atom "q");
 
-fun prn (x:collect) : string = 
+fun prn (x:collect) : string =
 case x of
   Imp (FmImp.CAtom s) => s
 | Imp (FmImp.Neg1 x) => ("neg1(" ^ (prn x) ^")")

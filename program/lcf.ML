@@ -3,13 +3,13 @@ such implementation is quite useless:
 it needs and advanced compiler, and also, usually, the busy beaver's number of steps to derive that something is true about a non-finite type.
 **)
 PolyML.print_depth 1000;
-(*structure st = 
+(*structure st =
 struct*)
 exception Exc;
 exception Err of string;
 exception Info of string;
 
-(** AKA bool, 
+(** AKA bool,
 datatype Prop =
   valid      (*true*)
 | unknown    (*false*)
@@ -22,8 +22,8 @@ val valid = true;
 val other = false;
 *)
 
-datatype num = 
-  Zero 
+datatype num =
+  Zero
 | Succ of num
 ;
 
@@ -51,7 +51,7 @@ fun en (x:num) = raise Exc;
 **)
 
 fun FORALL_list (f:'a->prop) (l:'a list) : prop =
-  case l of 
+  case l of
     [] => true
   | he::ta => ((f he) orelse (FORALL_list f ta))
 ;
@@ -71,7 +71,7 @@ fun EQ (x:'a) (y:'a) : prop = raise (Info "Requires equality type.");
 
 (*
 Löwenheim-Skolem:
-Any first-order theory has a countable model. 
+Any first-order theory has a countable model.
 We call such model a "domain".
 *)
 type Domain = string ; (* just random definition *)
@@ -109,7 +109,7 @@ fun Fm_interp (a:assignment) (f:Fm) : bool = (
   | In (x,y) => IN (Term_interp a x) (Term_interp a y)
   (* ... *)
 );
- 
+
 fun trueprop (f:Fm) : prop = FORALL (fn a => Fm_interp a f);
 
 

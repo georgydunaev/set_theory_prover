@@ -47,7 +47,7 @@ fun p2i (p:pos) : int =
 ;
 
 (**
-Substitution 
+Substitution
 
 The substitution in De Bruijn lambda term is simply changing free variable with some lambda expressions...
 
@@ -80,10 +80,10 @@ print_endl sS;
 
 (L M) N
 **)
- 
+
 fun beta (M:Exp) (N:Exp) = M
 ;
- 
+
 
 
 (*
@@ -117,7 +117,7 @@ val combS = Lam ("x",Lam ("y",Lam ("z",App ((App ((Var "x"),(Var "z")), (App ((V
 fun substitute (v:string) (M:Exp) (N:Exp) =
   case N of
     Var s => if s=v then N
-  | Lam (s,e) => if s=v then (s,e) else (if )  
+  | Lam (s,e) => if s=v then (s,e) else (if )
 
 https://en.wikipedia.org/wiki/De_Bruijn_index
 https://en.wikipedia.org/wiki/De_Bruijn_notation
