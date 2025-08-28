@@ -435,9 +435,9 @@ datatype ClassExpre = (* needed for representing classes *)
   (** The class of all sets: **)
   | CHSets
   (** Powerclass: **)
-  | CHPower of (ClassExpression)
+  | CHPower of (ClassExpressionTra)
   (** Image of a functional class: **) (* It is of the first-order. *)
-  | CHImage of (ClassExpression * ClassExpression)  (* It can be defined. *)
+  | CHImage of (ClassExpressionTra * ClassExpressionTra)  (* It can be defined. *)
   (* etc *)
   (**===========NECESSARY:=============**)
   (** Class comprehension: **)
@@ -445,7 +445,7 @@ datatype ClassExpre = (* needed for representing classes *)
   (* in this case, it is automatically assumed that type of the binding variable is OClass *)
 (*CLam
   (** Lambda-abstraction: **)
-  | CLam   of ClassExpression LBound (* avoid using it, maybe delete it*)
+  | CLam   of ClassExpressionTra LBound (* avoid using it, maybe delete it*)
 *)
   (** Indefinite description: **)
   | CHEps   of PropTerm LBound
@@ -455,23 +455,23 @@ datatype ClassExpre = (* needed for representing classes *)
 (*META-*)
   (** Quotation and antiquotation for classes: **)
 (* OLDSHIFT
-  | CShift of ClassExpression Shift
+  | CShift of ClassExpressionTra Shift
 *)
 (**)
   (** Class variable: **)
   | CHVar   of LVariable
 (*
-  (*new: remark  CVar NOT EQUAL TO CAntiquote o EVar *)
+  (*new: remark  CEVar NOT EQUAL TO CEAntiquote o EVar *)
 *)
-  | CHAntiquote of (Value,ClassExpression) GTerm (*todo: move it *)
+  | CHAntiquote of (Value,ClassExpressionTra) GTerm (*todo: move it *)
 (*
   (** New alternative quotation: (two constructors) **)
-  | CUse of ClassExpression      (* import and interprete the term in the current environment *)
-  | CRef of ClassExpression Obj  (* antiquotation: open locally outer context *)
+  | CUse of ClassExpressionTra      (* import and interprete the term in the current environment *)
+  | CRef of ClassExpressionTra Obj  (* antiquotation: open locally outer context *)
 *)
 (*
   (** no need in CObj -- broken! **)
-  | CObj of ClassExpression (* a model of a code *)
+  | CObj of ClassExpressionTra (* a model of a code *)
 *)
   (********** Encoding the syntactic entities: **********)
   (**
@@ -521,7 +521,7 @@ datatype ClassExpre = (* needed for representing classes *)
   (in case of type-typeclass pair)
   "middle-level"
   CEmb of SetType
-  ( )  of ClassExpression
+  ( )  of ClassExpressionTra
 
 
   2a) Any interesting examples?...
@@ -547,7 +547,7 @@ datatype ClassExpre = (* needed for representing classes *)
 
 
   3) (using the unary predicates on conglomerate of all classes)  "high-level"
-    () of ClassExpression
+    () of ClassExpressionTra
   app  of CongType  ?
 
   Not possible to include...
@@ -559,13 +559,13 @@ datatype ClassExpre = (* needed for representing classes *)
    are memebers of the embedding class of the corresponding type.
   **)
 (* CEmb is DEPRECATED; "| CSetEmb of SetType" is possible, but it seems unnecessary.
-  | CEmb of (*TODO: SetType-not enough?Enough...  ClassExpression is also enough! DEPRECATED *)
+  | CEmb of (*TODO: SetType-not enough?Enough...  ClassExpressionTra is also enough! DEPRECATED *)
   (*CURRENTLY WRONG:*)CongType(*SetType*) (* the output here is a small set of syntactic things/expressions/terms *)
 *)
   (********** Embedding of the semantic entities: **********)
   (**
      "CVal"
-     Simulacrum of the function which converts any Value to ClassExpression.
+     Simulacrum of the function which converts any Value to ClassExpressionTra.
      It helps to abstract from particular implementation of a value.
      Since it is implemented in SML, then there is such class,
      because SML has a model. No need to redo its construction.
@@ -583,7 +583,7 @@ It is not implemented but it should exist. (And it does exist.)
      Everything is a class in the class theory, so CVal simulates building of a class.
 ** )
   | CVal of Value ( * semantic * )
-( ** TYPE CONVERSION  ("ClassExpression" works very much like "void*" from C++)
+( ** TYPE CONVERSION  ("ClassExpressionTra" works very much like "void*" from C++)
 [Technical]
  A constructor "CVal" simulates a partially defined function
  of type conversion from Value to Class.
@@ -616,23 +616,28 @@ so there is no need for it to be in 'a Term definition too.
 *)
 
 and
-  ClassExpression =
-    CEInject of ClassExpre (*sion*) (*temporary, transparent*)
+  ClassExpressionTra = (* "Tra" means "transparent". It is not YET ClassExpressionTra in fact. *)
+    CEVar' of Variable
+  | CEInject of ClassExpre (*sion*) (*temporary, transparent*)
 (*
 
 
-1) move CHVar  to  ClassExpression type as CEVar
+1) move CHVar  to  ClassExpressionTra type as CEVar
 2) do similarly with CHAntiquote
 3) do similarly with CHVal
 4)
-"ClassExpression |-> ClassExpre sion"
+"ClassExpressionTra |-> ClassExpre sion"
 "CEInject |-> EInject"
 
 *)
 (* The last step is:
 and
-  ClassExpression =
+  ClassExpressionTra =
     CE_id of ClassExpre sion (* transparent *)
+*)
+(** todo
+and
+ (Value,'a) GTerm
 *)
 and (** Type of contexts: **)
   Ctx = (*CtxTermFirstHalf*)
@@ -679,7 +684,7 @@ and
 and
   Class = (* NEW!!! (underdefined?) *)
     ClassVar       of Variable
-  | ClassAntiquote of ClassExpression
+  | ClassAntiquote of ClassExpressionTra
 and
   (** Definition: a formula is a term of a proposition. **)
   (** Type of formulas: **)
@@ -700,18 +705,18 @@ and
   | FFora  of CongType * (PropTerm LBound)
   | FExis  of CongType * (PropTerm LBound)
 (** For quantifiers, "a type of variable" must be stated explicitly for variable binding. **)
-(*| FTruth   of (ClassExpression * ClassExpression * ClassExpression) *)
+(*| FTruth   of (ClassExpressionTra * ClassExpressionTra * ClassExpression) *)
 (**L(* a boring first-order version of $\vdash$ *)L**)
-  | FIn    of ClassExpression * ClassExpression
+  | FIn    of ClassExpressionTra * ClassExpressionTra
   (** **)
-  | FIs    of ClassExpression * Predicate (*PropTerm LBound*)
+  | FIs    of ClassExpressionTra * Predicate (*PropTerm LBound*)
   (*NEW; FIs means that a predicate on classes is true on a class. *)
   (**===========TEMPORARY:=============**)
   (*| FSubst of*)
-  | FEq    of ClassExpression * ClassExpression
-  | FSet   of ClassExpression
-  | FFunc  of ClassExpression
-  | FSub   of ClassExpression * ClassExpression
+  | FEq    of ClassExpressionTra * ClassExpressionTra
+  | FSet   of ClassExpressionTra
+  | FFunc  of ClassExpressionTra
+  | FSub   of ClassExpressionTra * ClassExpressionTra
   | FCF    of string   (* closed formulas *)
   (**==============META:================**)
   | FTruth of Stmt  (** Other names: "Der", "True", etc **)
@@ -913,7 +918,7 @@ PREFIX "E" MEANS IT IS A TERM
   | SECongType of CongType
 *)
   (* Is SEDec useful? *)
-  | SEDec       of ClassExpression * SetType (* What is a default value if cannot decode emptyset or better V and move it to Value?*)
+  | SEDec       of ClassExpressionTra * SetType (* What is a default value if cannot decode emptyset or better V and move it to Value?*)
 and Predicate = (* this SMLtype is given only for demonstration purposes of "type unfolding" *)
     PDef        of PropTerm LBound
   | PEmb        of CongType
@@ -922,7 +927,7 @@ and FamilyTerm =
     FEId    (*just a constant, identity class-functions, as a family. Not in use. *)
 and Value = (* THERE IS A TYPE SHIFT HERE! *) (* the most general sml-type of terms*)
   (**** Arbitrary, potentially large objects: ****)
-    VClass      of    ClassExpression
+    VClass      of    ClassExpressionTra
   | VSet        of SetTerms
   | VProp       of    PropTerm
   | VFamily     of  FamilyTerm
@@ -932,7 +937,7 @@ There are two typings:
 1) Typing of a SetTerms with a SetTerms, such that their the valueation of judgment is set-theoretically true. ("(ta:tA)" |-> "for any (v:Variable->Class), F |- < v(ta) in v(tA) >" )
 
 *)
-  | VDec        of ClassExpression * CongType
+  | VDec        of ClassExpressionTra * CongType
   (** VDec is here because implementing a decoder for an arbitrary class is too hard **)
 (**
 partial [almost-]impossible-to-implement function as a constructor
@@ -990,13 +995,13 @@ and 'a Tree =
   |     PExisL_cmd  of  PropTerm * Variable * Variable * CongType * ('a Tree)
 
   |   PComprAx_cmd  of  PropTerm LBound
-  |  PEpsIndAx_cmd  of  ClassExpression
-  |  PPowSetAx_cmd  of  ClassExpression
+  |  PEpsIndAx_cmd  of  ClassExpressionTra
+  |  PPowSetAx_cmd  of  ClassExpressionTra
   |     PEqDef_cmd  of   LVariable * LVariable
   |    PIffDef_cmd  of  PropTerm * PropTerm
   |    PSubDef_cmd  of   LVariable * LVariable  * LVariable
   |    PSetDef_cmd  of   LVariable * LVariable
-  |    PPowDef_cmd  of   LVariable * ClassExpression
+  |    PPowDef_cmd  of   LVariable * ClassExpressionTra
 *)
 (*
 and
@@ -1037,13 +1042,13 @@ and
   |     PExisL_cmd  of  PropTerm * Variable * Variable * CongType * Cmd
 
   |   PComprAx_cmd  of  PropTerm LBound
-  |  PEpsIndAx_cmd  of  ClassExpression
-  |  PPowSetAx_cmd  of  ClassExpression
+  |  PEpsIndAx_cmd  of  ClassExpressionTra
+  |  PPowSetAx_cmd  of  ClassExpressionTra
   |     PEqDef_cmd  of   LVariable * LVariable
   |    PIffDef_cmd  of  PropTerm * PropTerm
   |    PSubDef_cmd  of   LVariable * LVariable  * LVariable
   |    PSetDef_cmd  of   LVariable * LVariable
-  |    PPowDef_cmd  of   LVariable * ClassExpression
+  |    PPowDef_cmd  of   LVariable * ClassExpressionTra
 *)
 and
   Prf = (* Prf = ThmTerm *)
@@ -1115,9 +1120,9 @@ L**)
   (** Built-in Axioms: **)
   |   PComprAx_prf of PropTerm LBound (* (W:ClassExpression).phi *)
   (**L(* Epsilon induction: $((\power K \subseteq K) \implies (\V \subseteq K))$ *)L**)
-  |  PEpsIndAx_prf of ClassExpression(*K*)
+  |  PEpsIndAx_prf of ClassExpressionTra(*K*)
   (* it is ok to use Class here, since no side conditions required. *)
-  |  PPowSetAx_prf of ClassExpression (* (A set) -> (Pow(A) set) *)
+  |  PPowSetAx_prf of ClassExpressionTra (* (A set) -> (Pow(A) set) *)
   (** Built-in Definitions: **)
   (* forall A: forall B: ((A = B) <-> ((A $\subseteq$ B) $\land$ (A $\supseteq$ B)) ) *)
   |     PEqDef_prf of (LVariable) * (LVariable)
@@ -1127,8 +1132,10 @@ L**)
   (* forall B: ( (B set) <-> exists x, x in B) *)
   |    PSetDef_prf of (LVariable) * (LVariable)
   (* Pow K = CKappa v (Sub v K) *) (* if v is not free in K *)
-  |    PPowDef_prf of LVariable(*(v:ClassExpression)*) * ClassExpression(*K*)
+  |    PPowDef_prf of LVariable(*(v:ClassExpressionTra)*) * ClassExpressionTra(*K*)
 ;
+
+type ClassExpression = ClassExpressionTra;
 (*
 open TypeNames;
 *)
@@ -1180,8 +1187,8 @@ val CImage = CEInject o CHImage ;
 val CSets = CEInject ( CHSets );
 val CEnc = CEInject o CHEnc ;
 
-val CVar       = CEInject o CHVar;
-val CAntiquote = CEInject o CHAntiquote;
+val CEVar       = CEInject o CHVar;
+val CEAntiquote = CEInject o CHAntiquote;
 val CVal       = CEInject o CHVal;
 (*
 val OClass      = TLarge LClass;
@@ -1241,24 +1248,24 @@ datatype 'a Term =
 | EQuote     of 'a
 | EAntiquote of 'a Term Term
 ;
-| CAntiquote of ClassExpression Term
+| CEAntiquote of ClassExpression Term
 
 *)
 
 (* CEInject : ClassExpre sion -> ClassExpression *)
 (*
-fun newwwCAntiquote (q:ClassExpre sion Expression) : ClassExpre sion =
+fun newwwCEAntiquote (q:ClassExpre sion Expression) : ClassExpre sion =
   ELazy q
 ;*)
 (*
-fun newCAntiquote (q:ClassExpression Expression) : ClassExpression =
+fun newCEAntiquote (q:ClassExpression Expression) : ClassExpression =
   CEInject (ELazy q)
 ;*)
 
 
 val     QuoteClass : ClassExpression      -> ClassExpression Term      = (fn t => (EQuote     t));
 val AntiquoteClass : ClassExpression Term -> ClassExpression           =
-  (fn t => (CAntiquote t))
+  (fn t => (CEAntiquote t))
 ;
 
 val     QuotePropTerm : PropTerm-> PropTerm Term  = (fn f => (    EQuote f));
@@ -1419,18 +1426,18 @@ val vC:LVariable = zero_name "C";
 (** (2) Default classes: **)
 
 (** Sets **)
-val cta : ClassExpression = (CVar va);
-val ctb : ClassExpression = (CVar vb);
-val ctc : ClassExpression = (CVar vc);
+val cta : ClassExpression = (CEVar va);
+val ctb : ClassExpression = (CEVar vb);
+val ctc : ClassExpression = (CEVar vc);
 
 (* term of a set: *)
 val ctta : ClassExpression Term = EVar (zero_name "a");
 (* ... *)
 
 (** Classes **)
-val ctA : ClassExpression = (CVar vA);
-val ctB : ClassExpression = (CVar vB);
-val ctC : ClassExpression = (CVar vC);
+val ctA : ClassExpression = (CEVar vA);
+val ctB : ClassExpression = (CEVar vB);
+val ctC : ClassExpression = (CEVar vC);
 (* ... *)
 
 (** Formulas **)
@@ -1492,8 +1499,8 @@ val DotCtx   : ClassExpression -> CtxTerm   = AntiquoteCtx   o DecCtx  ;
 ...*)
 *)
 (*
-val xb : ClassExpression = (EncClass (QuoteClass (CVar (namelvl ("x",ze)))))
-val yb : ClassExpression = (EncClass (QuoteClass (CVar (namelvl ("y",ze)))))
+val xb : ClassExpression = (EncClass (QuoteClass (CEVar (namelvl ("x",ze)))))
+val yb : ClassExpression = (EncClass (QuoteClass (CEVar (namelvl ("y",ze)))))
 
 val phib : ClassExpression = (EncPropTerm (QuotePropTerm (FVar vphi)))
 val psib : ClassExpression = (EncPropTerm (QuotePropTerm (FVar vpsi)))
@@ -1555,58 +1562,58 @@ val vX = zero_name "X";
 val vY = zero_name "Y";
 val vZ = zero_name "Z";
 
-val ctd = CVar vd;
-val cte = CVar ve;
-val ctf = CVar vf;
-val ctg = CVar vg;
-val cth = CVar vh;
-val cti = CVar vi;
-val ctj = CVar vj;
-val ctk = CVar vk;
-val ctl = CVar vl;
-val ctm = CVar vm;
-val ctn = CVar vn;
-(*val cto = CVar vo;*)
-val ctp = CVar vp;
-val ctq = CVar vq;
-val ctr = CVar vr;
-val cts = CVar vs;
-val ctt = CVar vt;
-val ctu = CVar vu;
-val ctv = CVar vv;
-val ctw = CVar vw;
-val ctx = CVar vx;
-val cty = CVar vy;
-val ctz = CVar vz;
+val ctd = CEVar vd;
+val cte = CEVar ve;
+val ctf = CEVar vf;
+val ctg = CEVar vg;
+val cth = CEVar vh;
+val cti = CEVar vi;
+val ctj = CEVar vj;
+val ctk = CEVar vk;
+val ctl = CEVar vl;
+val ctm = CEVar vm;
+val ctn = CEVar vn;
+(*val cto = CEVar vo;*)
+val ctp = CEVar vp;
+val ctq = CEVar vq;
+val ctr = CEVar vr;
+val cts = CEVar vs;
+val ctt = CEVar vt;
+val ctu = CEVar vu;
+val ctv = CEVar vv;
+val ctw = CEVar vw;
+val ctx = CEVar vx;
+val cty = CEVar vy;
+val ctz = CEVar vz;
 
-val ctD = CVar vD;
-val ctE = CVar vE;
-val ctF = CVar vF;
-val ctG = CVar vG;
-val ctH = CVar vH;
-val ctI = CVar vI;
-val ctJ = CVar vJ;
-val ctK = CVar vK;
-val ctL = CVar vL;
-val ctM = CVar vM;
-val ctN = CVar vN;
-val ctO = CVar vO;
-val ctP = CVar vP;
-val ctQ = CVar vQ;
-val ctR = CVar vR;
-val ctS = CVar vS;
-val ctT = CVar vT;
-val ctU = CVar vU;
-val ctV = CVar vV;
-val ctW = CVar vW;
-val ctX = CVar vX;
-val ctY = CVar vY;
-val ctZ = CVar vZ;
+val ctD = CEVar vD;
+val ctE = CEVar vE;
+val ctF = CEVar vF;
+val ctG = CEVar vG;
+val ctH = CEVar vH;
+val ctI = CEVar vI;
+val ctJ = CEVar vJ;
+val ctK = CEVar vK;
+val ctL = CEVar vL;
+val ctM = CEVar vM;
+val ctN = CEVar vN;
+val ctO = CEVar vO;
+val ctP = CEVar vP;
+val ctQ = CEVar vQ;
+val ctR = CEVar vR;
+val ctS = CEVar vS;
+val ctT = CEVar vT;
+val ctU = CEVar vU;
+val ctV = CEVar vV;
+val ctW = CEVar vW;
+val ctX = CEVar vX;
+val ctY = CEVar vY;
+val ctZ = CEVar vZ;
 
 
 
 (** Mono
-val tphi = CVar vphi;
+val tphi = CEVar vphi;
 *)
 
 
@@ -1915,9 +1922,9 @@ in
   (** user-defined conglomerates: **)
     CongDef (a:PropTerm LBound) => a
   (**  pre-defined conglomerates: **)
-  | OProp => (Bind v (Sub (CVar v) EmptySetSingletone))
-  | OSet =>  (Bind v (Exis (v2,OClass) ((In (CVar v) (CVar v2)))))
-   (* or: (Bind v (FSet (CVar v)) *)
+  | OProp => (Bind v (Sub (CEVar v) EmptySetSingletone))
+  | OSet =>  (Bind v (Exis (v2,OClass) ((In (CEVar v) (CEVar v2)))))
+   (* or: (Bind v (FSet (CEVar v)) *)
   | OClass => (Bind v Top)
   | OFamily =>  raise(excErr "not yet implemented (OFamily)")
   | OSmallType (sety:SetType)  => raise(excErr "not yet implemented (OSmallType)")
@@ -2918,7 +2925,7 @@ and     ClassExpression_upp (st:pp_state) (x:ClassExpression) : string =
   | CAny  => "Any"
 *)
   (* Control of the levels ? *)
-  (*| CKappa (LBind (v,f)) => "{"^(ClassExpression_upp [(v,OClass)] (CVar v))^"|"^(PropTerm_upp ((v,OClass)::bound) f)^"}"*)
+  (*| CKappa (LBind (v,f)) => "{"^(ClassExpression_upp [(v,OClass)] (CEVar v))^"|"^(PropTerm_upp ((v,OClass)::bound) f)^"}"*)
   | CHKappa (LBind (v,f)) =>
   "{"^(TyVariable_toString (st:pp_state) (v,OClass))^"|"
      ^(PropTerm_upp (addbind (v,OClass) st)(*(cur:Nat.t) ((v,OClass)::bound) (cnt:int)*) f)^"}"
@@ -2957,7 +2964,7 @@ and     ClassExpression_upp (st:pp_state) (x:ClassExpression) : string =
 *)
   | CHAntiquote ctt =>
 (* oudated:
-  sLAntiquote (*"CAntiquote("*)^
+  sLAntiquote (*"CEAntiquote("*)^
 
   (ClassExpressionTerm_upp st ctt(*Term_upp OClass (ClassExpression_upp) st ctt*))
 
@@ -2971,7 +2978,7 @@ and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
   |*) CSubst (v',(*t*)va) =>
   let val v = v' in
   let val ts = (Value_upp (st:pp_state) va) in
-  let val vs = (ClassExpression_upp (st:pp_state) (CVar v)) in
+  let val vs = (ClassExpression_upp (st:pp_state) (CEVar v)) in
   (* (* UNDER CONSTRUCTION *)
   if opt_lift Variable_eq (ClassExpression_to_Variable (Value_to_Class va)) (SOME v) then ts else
   *) ts^"/"^vs(*^(lvl times of "'")*)
@@ -3021,7 +3028,7 @@ and
   | FAnd  (f1, f2) => parenf ((PropTerm_uppb_hlp f1 true)^sAnd ^(PropTerm_uppb_hlp f2 true)) flag
   | FOr   (f1, f2) => parenf ((PropTerm_uppb_hlp f1 true)^sOr  ^(PropTerm_uppb_hlp f2 true)) flag
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
- (* (ClassExpression_upp [(v,ty)] (CVar v)) *)
+ (* (ClassExpression_upp [(v,ty)] (CEVar v)) *)
  | FFora (ty, bvf) => parenf (sFora^""^(PropTermTyBound_upp ty st bvf) ) flag
  | FExis (ty, (LBind (v, f))) => parenf (sExis^""^(TyVariable_toString (st:pp_state) (v,ty))
  ^","^(PropTerm_upp_hlp (addbind (v,ty) st)(*(cur:Nat.t) ((v,ty)::bound) (cnt:int)*) f true)) flag
@@ -3175,7 +3182,7 @@ fun proce
 ;
 
 fun show (f:'a->Universal.universal) (t:'a) : unit option =
-  proce (ClassExpression_show o CVar,ClassExpression_show,PropTerm_show) f t
+  proce (ClassExpression_show o CEVar,ClassExpression_show,PropTerm_show) f t
 ;
 
 
@@ -3262,10 +3269,10 @@ and TheoryTerm_compaq (th:TheoryTerm) : TheoryTerm =
   | Qau => Qau
 and ClassExpression_compaq (t:ClassExpression) : ClassExpression =
   case t of
-    cVar v =>
+    CEVar v =>
     ( (*тип известен, неизменен, а левел - нет инфы*)
   case v of
-    namelvl (vna, vlvl) => CVar (namelvl (vna, Nat.succ vlvl))
+    namelvl (vna, vlvl) => CEVar (namelvl (vna, Nat.succ vlvl))
   | Cc => Cc
 (*  | CEps (v, f) => if Variable_eq x v then false else (PropTerm_isFree bovar x f) *)
   | CKappa B => CKappa (LBound_compaq PropTerm_compaq B)
@@ -3450,7 +3457,7 @@ and ClassExpression_meta (t:ClassExpression) : ClassExpression =
     CHVar v =>
     ( (*тип известен, неизменен, а левел - нет инфы*)
   case v of
-    namelvl (vna, vlvl,h) => CVar (namelvl (vna, Nat.succ vlvl,h))
+    namelvl (vna, vlvl,h) => CEVar (namelvl (vna, Nat.succ vlvl,h))
     (*
      let
        val iaqtcnt = (Nat.toInt aqtcnt)
@@ -3512,7 +3519,7 @@ and PropTerm_meta (A:PropTerm): PropTerm =
   | FShift ts => FShift (Shift_meta PropTerm_meta ts)
 *)
   | FAntiquote ptt => FAntiquote (Term_meta (*OClass*) (PropTerm_meta) (*st*) ptt)
-(*  | CAntiquote ctt => "CAntiquote("^(Term_upp OClass (ClassExpression_upp) st ctt)^")"*)
+(*  | CEAntiquote ctt => "CEAntiquote("^(Term_upp OClass (ClassExpression_upp) st ctt)^")"*)
 and PropTermLBound_meta bvf = LBound_meta PropTerm_meta bvf
 and Predicate_meta (p:Predicate) : Predicate =
   case p of
@@ -3900,7 +3907,7 @@ fun RestrList_isFree (v:Variable) (rl:Restr list) : bool =
 (**OLD AND STRANGE
 fun ClassExpression_acc_check (acc : Variable list) (aqtcnt:nat) (t : ClassExpression) : bool =
   case t of
-    CVar v => (List_in v acc)
+    CEVar v => (List_in v acc)
   | Cc => false
   | CKappa (v, f) => false (* todo *)
 (*
@@ -3940,14 +3947,14 @@ fun ClassExpression_bulk_isFree (acc : Variable list) (aqtcnt:nat) (t:ClassExpre
     [] => false
   | v::rest =>
   let val q = (List_in v bulk) in
-  (if q then (ClassExpression_show (CVar v);print " is in acc "; (List.map (ClassExpression_show o CV) bulk);()) else ());
+  (if q then (ClassExpression_show (CEVar v);print " is in acc "; (List.map (ClassExpression_show o CV) bulk);()) else ());
   q orelse (ClassExpression_bulk_isFree rest t)
   end
 *)
 
 (* no need:
 fun simsubst_clean (rl:Restr list) : Restr list =
-  List.filter (fn p => case p of CSubst (v,t) => (t = (CVar v))) rl
+  List.filter (fn p => case p of CSubst (v,t) => (t = (CEVar v))) rl
 ;
 *)
 (*
@@ -3964,7 +3971,7 @@ Remark: consider situation with several substitution of the same variable!!! (mi
 I cannot have classes containing them be inserted in formula.
 **)
 (*
-           if (not (t = (CVar v))) andalso (ClassExpression_bulk_isFree acc (aqtcnt:nat) t) then
+           if (not (t = (CEVar v))) andalso (ClassExpression_bulk_isFree acc (aqtcnt:nat) t) then
               (raise (excErr eBadSimSubst))
             else
               t
@@ -4153,11 +4160,11 @@ fun Value2VProp (st:pp_state) (va:Value) : PropTerm =
 
 (* right?
 val CtxTerm_spec : CtxTerm CongSpec =
-  CongSpec_cons OCtx CtxTerm_isFree (Value2VCtxTerm pp_init) (CVar);
+  CongSpec_cons OCtx CtxTerm_isFree (Value2VCtxTerm pp_init) (CEVar);
 *)
 
 val ClassExpression_spec : ClassExpression CongSpec =
-  CongSpec_cons OClass ClassExpression_isFree (Value2VClass pp_init) (CVar);
+  CongSpec_cons OClass ClassExpression_isFree (Value2VClass pp_init) (CEVar);
 
 (*?
 val OProp = OSmallType SYProp;
@@ -4172,13 +4179,13 @@ val PropTerm_spec : PropTerm CongSpec =
 Construction
 
 val CtxTerm_spec : CtxTerm CongSpec =
-  CongSpec_cons OCtx CtxTerm_isFree (Value2VCtx pp_init) (CVar);
+  CongSpec_cons OCtx CtxTerm_isFree (Value2VCtx pp_init) (CEVar);
 
 **)
 
 (*
 val ClassVariable_simsubst =
-  Variable_simsubst OClass ClassExpression_isFree (Value2VClass pp_init) (CVar);
+  Variable_simsubst OClass ClassExpression_isFree (Value2VClass pp_init) (CEVar);
 *)
 
 fun
@@ -4314,7 +4321,7 @@ fun SetTerms2VPropTerm (st:pp_state) (sva:SetTerms) : PropTerm =
 
 
 val ClassExpression_Variable_simsubst =
-  Variable_simsubst ClassExpression_spec;(*OClass ClassExpression_isFree (Value2VClass pp_init) (CVar);*)
+  Variable_simsubst ClassExpression_spec;(*OClass ClassExpression_isFree (Value2VClass pp_init) (CEVar);*)
 
 val  PropTerm_Variable_simsubst =
   Variable_simsubst PropTerm_spec;(*TProp PropTerm_isFree (Value2VPropTermpp_init) (FVar);*)
@@ -4425,7 +4432,7 @@ and
   ClassExpression_simsubst (ss:ss_state) (u:ClassExpression) : ClassExpression option =
 (*
     val isFree_state = (isFree_cons [] (y,ty) Nat.zero)
-    val ss_state = (ss_cons (VClass (CVar y)) Nat.zero x)
+    val ss_state = (ss_cons (VClass (CEVar y)) Nat.zero x)
 *)
 let
   val acc    = (#field_acc    ss)
@@ -4481,7 +4488,7 @@ and Restr_simsubst (ss:ss_state) (r:Restr) : Restr =
   | CShift      ts => Option.map CShift (Shift_simsubst ClassExpression_simsubst  (ss:ss_state) ts)
 *)
   | CHAntiquote (ct:ClassExpression Term) =>
-      Option.map CAntiquote (Term_simsubst  ClassExpression_spec ClassExpression_simsubst (ss:ss_state) ct)
+      Option.map CEAntiquote (Term_simsubst  ClassExpression_spec ClassExpression_simsubst (ss:ss_state) ct)
 end
 and
  PropTerm_simsubst (ss:ss_state) (A:PropTerm) : PropTerm option =
@@ -5094,13 +5101,13 @@ fun ForaR_stmt (tA:PropTermTerm)(y:Variable)(x:Variable)(ty:CongType)(d:Stmt) : 
     val rhs = (ForaTerm (x,ty) tA)
     val isFree_state = (isFree_cons [] (y,ty) Nat.zero)
 (*
-    val ss_state = (ss_cons (VClass (CVar y)) Nat.zero x)
+    val ss_state = (ss_cons (VClass (CEVar y)) Nat.zero x)
 *)
   in
   (if (PropTermTerm_isFree isFree_state (*[] (y,ty) Nat.zero*) rhs) orelse (disj_list (map (PropTermTerm_isFree isFree_state(*[] (y,ty) Nat.zero*)) l)) then
     ERROR ("ForaR: " ^ "a free variable chosen.")
   else
-    (case PropTermTerm_subst (VClass (CVar y)) Nat.zero x tA of  (* по сути проверка, что все вхождения х свободны от y  ; used to be VClass*)
+    (case PropTermTerm_subst (VClass (CEVar y)) Nat.zero x tA of  (* по сути проверка, что все вхождения х свободны от y  ; used to be VClass*)
       NONE => ERROR ("ForaR: " ^ eClassSubst) (*eVarSubst*)
     | SOME tAyx' => (
       if (PropTermTerm_eq tAyx tAyx') then
@@ -5131,7 +5138,7 @@ fun ExisL_stmt (tA:PropTermTerm)(y:Variable)(x:Variable)(ty:CongType)(d:Stmt) : 
     (case tAyxl of
        []     => ERROR ("ExisL: not enough formulas in the context.")
      | tAyx::l =>
-    (case PropTermTerm_subst (VClass(*VClass*) (CVar y)) Nat.zero x tA of  (** double check it! *)
+    (case PropTermTerm_subst (VClass(*VClass*) (CEVar y)) Nat.zero x tA of  (** double check it! *)
        NONE      => ERROR ("ExisL: " ^ eClassSubst) (*eVarSubst*)
      | SOME tAyx' =>
     (case PropTermTerm_eq tAyx tAyx' of
@@ -5155,9 +5162,9 @@ fun SubDef_stmt (A':LVariable)(B':LVariable)(x':LVariable): Stmt = (
       ERROR ("SubDef: " ^ "this bound variable can't be used.")
   else
       let
-        val x = (CVar x')
-        val A = (CVar A')
-        val B = (CVar B')
+        val x = (CEVar x')
+        val A = (CEVar A')
+        val B = (CEVar B')
       in
         STMT Fau (EQuote (XCtx [])) (EQuote (Fora (A',OClass) (Fora (B',OClass) (Iff (Sub A B) (Fora (x',OClass) (Impl (In x A) (In x B)))))))
       end
@@ -5171,8 +5178,8 @@ fun SetDef_stmt (B':LVariable)(x':LVariable): Stmt = (
       (* can be "x' should be not free in class B" *)
   else
       let
-        val x = (CVar x')
-        val B = (CVar B')
+        val x = (CEVar x')
+        val B = (CEVar B')
       in
         STMT Fau (EQuote (XCtx [])) (EQuote (Fora (B',OClass) (Iff (Set B) (Exis (x',OClass) (In B x)))))
       end
@@ -5468,8 +5475,8 @@ fun IffI (AtoB:Thm)(BtoA:Thm) : Thm =
 (* forall A: forall B: (A=B <-> ((A ⊆ B)/\(B ⊆ A)) ) *)
 fun EqDef_stmt (A':LVariable) (B': LVariable) : Stmt = (
   let
-    val A = CVar A'
-    val B = CVar B'
+    val A = CEVar A'
+    val B = CEVar B'
   in
     STMT Fau (EQuote (XCtx [])) (EQuote (Fora (A',OClass) (Fora (B',OClass) (Eq A B <-> ((Sub A B)/\(Sub B A)) ))))
   end
@@ -5524,9 +5531,9 @@ What prevents Y to be A???
 (*
 fun ComprAx (phi:PropTerm)(Y':LVariable)(x':LVariable)(W':LVariable) : Thm =
   let
-    val Y = CVar Y';
-    val x = CVar x';
-    val W = CVar W';
+    val Y = CEVar Y';
+    val x = CEVar x';
+    val W = CEVar W';
     val phixW_opt = PropTerm_subst x W' phi
     val phiYW_opt = PropTerm_subst Y W' phi
     val phixW = case phixW_opt of SOME f => f | NONE => (raise (excErr "CComprAx: subst1"))
@@ -5554,7 +5561,7 @@ fun ComprAx_stmt (bphi:PropTerm LBound) : Stmt =
   case bphi of
     LBind (W', phi) =>
   let
-    val W = CVar W';
+    val W = CEVar W';
     val f = (Iff (In W (CKappa bphi)) (And (Set W) phi))
   in
     STMT Fau (EQuote (XCtx [])) (EQuote f)
@@ -5569,7 +5576,7 @@ fun ComprAx_stmt (bphi:PropTerm LBound) : Stmt =
 (** (phi -> (V subset {W|phi}) **)
 (*fun ComprAx' (W':LVariable)(phi:PropTerm) : Thm =
   let
-    val W = CVar W';
+    val W = CEVar W';
     val f = (Iff (In W (Class W' phi)) (And (Set W) phi))
   in
     STMT (XCtx []) f (ComprAx_prf W' phi)
@@ -5600,7 +5607,7 @@ sic! it may be enough, but is not computabely or even , since
   if (ClassExpression_isFree (isFree_cons [] (v,OClass) Nat.zero) K) then
     ERROR "PowDef: variable should be fresh"
   else
-    STMT Fau (EQuote (XCtx [])) (EQuote (Eq (Power K) (Class v (Sub (CVar v) K))))
+    STMT Fau (EQuote (XCtx [])) (EQuote (Eq (Power K) (Class v (Sub (CEVar v) K))))
 ;
 
 
@@ -6202,7 +6209,7 @@ fun NegR_tac (g:Goal) : Goal list * Validation = (
   (if (PropTerm_isFree [] y (Fora x A)) orelse (disj_list (map (PropTerm_isFree [] y) l)) then
     ERROR ("ForaR: a free variable chosen.")
   else
-    (case PropTerm_subst (CVar y) x A of
+    (case PropTerm_subst (CEVar y) x A of
       NONE => ERROR eClassSubst (*eVariableSubst*)
     | SOME Atx =>
       (PROVED l (if (PropTerm_eq f Atx) then (Fora x A) else f) (ForaR_prf p A y x))
@@ -6234,7 +6241,7 @@ fun ForaR_tac (y:Variable)(*(ty:CongType)*)(g:Goal) : Goal list * Validation = (
   if (disj_list (map (PropTermTerm_isFree (isFree_cons [] (y,ty) Nat.zero)) ((EQuote (Fora (x,ty) A))(*is it necessary?yes!*)::Ant))) then
     raise (excErr "ForaR_tac: a free variable chosen.")
   else
-    case (PropTerm_subst (VClass(*VClass*) (CVar y)) Nat.zero x A) of
+    case (PropTerm_subst (VClass(*VClass*) (CEVar y)) Nat.zero x A) of
       NONE => (raise (excErr "ForaR_tac: such substitution is not possible!"))
     | SOME Ayx =>
       let val newgoal = (AStmt (th, (EQuote (XCtx Ant)), (EQuote Ayx))) in (
@@ -6255,7 +6262,7 @@ fun ExisL (d:Thm) (A:PropTerm) (y:Variable) (x:Variable) : Thm =
   (if (PropTerm_isFree (isFree_cons [] (y,ty) Nat.zero) (Exis x A)) orelse (disj_list (map (PropTerm_isFree [] y Nat.zero) l)) then
     ERROR ("ExisL: a free variable chosen.")
   else
-    (case PropTerm_subst (CVar y) x A of
+    (case PropTerm_subst (CEVar y) x A of
       NONE => ERROR eClassSubst (*eVariableSubst*)
     | SOME Atx =>
       (PROVED (replaceFirst Atx (Exis x A) l) f (ExisL_prf p A y x))
@@ -6292,7 +6299,7 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation = (
   if (disj_list (map (PropTerm_isFree [] y Nat.zero) (Kon::(Exis x A)::Ant))) then
     raise (excErr "ExisL_tac: a free variable chosen.")
   else
-      case (PropTerm_subst (CVar y) x A) of
+      case (PropTerm_subst (CEVar y) x A) of
         NONE => (raise (excErr "ExisL_tac: such substitution is not possible!"))
       | SOME Atx =>
       (
@@ -6319,7 +6326,7 @@ fun ExisL (d:Thm) (A:PropTerm) (y:Variable) (x:Variable) : Thm =
     (case Ayxl of
        []     => ERROR ("ExisL: not enough formulas in the context.")
      | Ayx::l =>
-    (case PropTerm_subst (CVar y) x A of
+    (case PropTerm_subst (CEVar y) x A of
        NONE      => ERROR ("ExisL: " ^ eClassSubst) (*eVarSubst*)
      | SOME Ayx' =>
     (case PropTerm_eq Ayx Ayx' of
@@ -6340,7 +6347,7 @@ fun ExisL (d:Thm) (A:PropTerm) (y:Variable) (x:Variable) : Thm =
 (**
 TODO LATER:
 A function from CongType to a constructor of variables of the corresponding type.
-OClass |-> VClass o CVar
+OClass |-> VClass o CEVar
 OClass |-> VClass o CV
 
 Maybe to meta-something, like MetaPropTerm?
@@ -6362,7 +6369,7 @@ fun ExisL_tac (y: Variable)(g:Goal) : Goal list * Validation =
   if (disj_list (map (PropTermTerm_isFree (isFree_cons [] (y,ty) Nat.zero)) ((EQuote B)::(EQuote ExA)::l))) then
     raise (excErr "ExisL_tac: a free variable chosen!")
   else
-      case (PropTerm_subst (VClass(*VClass*) (CVar y)) Nat.zero x A) of
+      case (PropTerm_subst (VClass(*VClass*) (CEVar y)) Nat.zero x A) of
         NONE => (raise (excErr "ExisL_tac: such substitution is not possible!"))
       | SOME Ayx => (
       let val newgoal = (AStmt (th, (EQuote (XCtx ((EQuote Ayx)::l))), (EQuote B))) in (
@@ -6680,8 +6687,8 @@ fun shen_test () : unit = (
     ImplR_tac >>
     ForaR_tac x >>
     ExisL_tac y >>
-    ExisR_tac (CVar y) >>
-    ForaL_tac (CVar x) >>
+    ExisR_tac (CEVar y) >>
+    ForaL_tac (CEVar x) >>
     Ident_tac
   );
 
@@ -6689,8 +6696,8 @@ fun shen_test () : unit = (
     ImplR_tac >>
     ExisL_tac y >>
     ForaR_tac x >>
-    ExisR_tac (CVar y) >>
-    ForaL_tac (CVar x) >>
+    ExisR_tac (CEVar y) >>
+    ForaL_tac (CEVar x) >>
     Ident_tac
   );
 
@@ -6698,8 +6705,8 @@ fun shen_test () : unit = (
     ImplR_tac >>
     ExisL_tac y >>
     ForaR_tac x >>
-    ForaL_tac (CVar x) >>
-    ExisR_tac (CVar y) >>
+    ForaL_tac (CEVar x) >>
+    ExisR_tac (CEVar y) >>
     Ident_tac
   );
   *)
@@ -7938,10 +7945,10 @@ fun main_DEMO() = (
 (*(CMetaPropTerm (CMetaClass ))*)
   val vphicode = namelvl (sphi^sCode, Nat.zero, SOME Nat.zero)
 (*  val vphicode = Variable_meta vphi;*)
-  val tphi = CVar vphicode;
+  val tphi = CEVar vphicode;
   val fphi = (FVar vphi);
-  val fphicode = (CDecPropTerm (CVar vphicode)); (*DEPRECATED*)
-  val efphicode = (CDecPropTermTerm (CVar vphicode));
+  val fphicode = (CDecPropTerm (CEVar vphicode)); (*DEPRECATED*)
+  val efphicode = (CDecPropTermTerm (CEVar vphicode));
   val newefphi = (EVar vphi): PropTerm Term;
   val newfphi : PropTerm = FAntiquote (newefphi);
   val ectx = (EQuote (XCtx []));
@@ -8043,8 +8050,8 @@ fun main_DEMO() = (
   *)
   (*
   val _ = show tvar x;
-  val _ = show class (CVar x);
-  val _ = show fm (In (CVar a) (CVar b));
+  val _ = show class (CEVar x);
+  val _ = show fm (In (CEVar a) (CEVar b));
   *)
   ()
 );
