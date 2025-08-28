@@ -4,6 +4,55 @@ This file contains datatypes of the type theory of the proof assistant.
 It is not self-contained and it's inteded to be use by both half.ML and newchecker.ML
 **)
 
+
+type nat = Nat.t;
+
+(**
+A variable is free in two cases: when it has no binding level, and
+when its binding level exceeds the amount of binders above it.
+So technically, it is an unnamed unbound variable.
+(Processing it must be stopped in most cases via the error message.)
+**)
+
+type Name      = string;
+type MetaLevel = nat;
+type BindLevel = (nat option);
+
+datatype Variable =
+  namelvl     of string * nat * (nat option) (* actual variable *)
+(*
+| VariableVar of Variable                    (* variable of a variable *)
+*)
+;
+
+type LVariable = Variable; (* specifically for the case when the variable is of type TClass *)
+
+(*
+fun LVar (x:Variable) : LVariable = x;
+
+datatype LVariable =
+  LVar of Variable
+;
+*)
+
+(** SML-type of bindings: **)
+(* 1) for cases when the type is known automatically to be a "Class": *)
+datatype 'at LBound =
+    LBind of LVariable * 'at
+;
+
+(* 2) for cases when the type is not known: *)
+
+type 'CongType GTyVariable = Variable * 'CongType;
+
+datatype ('CongType,'at) GTyBound =
+    TyBind of ('CongType GTyVariable) * 'at
+;
+
+
+
+(*+++++++++++++++++++++++++++++++++++++++++++++++++++++++*)
+
 (* Loading alphabet: *)
 PolyML.use "types/PreChar.ML";
 
