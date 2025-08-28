@@ -463,7 +463,7 @@ datatype ClassExpre = (* needed for representing classes *)
 (*
   (*new: remark  CEVar NOT EQUAL TO CEAntiquote o EVar *)
 *)
-  | CHAntiquote of (Value,ClassExpressionTra) GTerm (*todo: move it *)
+  (** DELETEITAFTER | CHAntiquote of (Value,ClassExpressionTra) GTerm*) (*todo: move it *)
 (*
   (** New alternative quotation: (two constructors) **)
   | CUse of ClassExpressionTra      (* import and interprete the term in the current environment *)
@@ -619,6 +619,7 @@ and
   ClassExpressionTra = (* "Tra" means "transparent". It is not YET ClassExpressionTra in fact. *)
     CEVar    of Variable
   | CEInject of ClassExpre (*sion*) (*temporary, transparent*)
+  | CEAntiquote of (Value,ClassExpressionTra) GTerm
 (*
 
 
@@ -1188,8 +1189,8 @@ val CSets = CEInject ( CHSets );
 val CEnc = CEInject o CHEnc ;
 (*DEL
 val CEVar       = CEInject o CHVar;
-*)
 val CEAntiquote = CEInject o CHAntiquote;
+*)
 val CVal       = CEInject o CHVal;
 (*
 val OClass      = TLarge LClass;
@@ -2928,6 +2929,15 @@ and Predicate_upp (st:pp_state) (p:Predicate) : string =
 and     ClassExpression_upp (st:pp_state) (x:ClassExpression) : string =
   case x of
     CEVar v     => TyVariableCond_toString st (v,OClass) (*ClassExpressionVarOc_toString false (st:pp_state) v*)
+  | CEAntiquote ctt =>
+(* oudated:
+  sLAntiquote (*"CEAntiquote("*)^
+
+  (ClassExpressionTerm_upp st ctt(*Term_upp OClass (ClassExpression_upp) st ctt*))
+
+  ^sRAntiquote(*")"*)
+*)
+   string_termantiq (ClassExpressionTerm_upp st ctt)
   | CEInject xh =>
   case xh of
     CHc     => ("c") (* letter of default color(white) means constant *)
@@ -2974,15 +2984,6 @@ and     ClassExpression_upp (st:pp_state) (x:ClassExpression) : string =
 (*
   | CShift ts => Shift_upp (ClassExpression_upp) (st:pp_state) ts
 *)
-  | CHAntiquote ctt =>
-(* oudated:
-  sLAntiquote (*"CEAntiquote("*)^
-
-  (ClassExpressionTerm_upp st ctt(*Term_upp OClass (ClassExpression_upp) st ctt*))
-
-  ^sRAntiquote(*")"*)
-*)
-   string_termantiq (ClassExpressionTerm_upp st ctt)
 and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
  Restr_upp (st:pp_state) (x:Restr) : string =
   case x of
@@ -3736,6 +3737,10 @@ in
       )
      end
     )
+  | CEAntiquote ct => Term_isFree ClassExpression_isFree (st:isFree_state) ct
+  (* All bound variables become once more "meta".
+     The variable being checked also becomes once more meta.
+  *)
   | (CEInject ht) => (
     case ht of CHc => false
 (*  | CEps (v, f) => if Variable_eq x v then false else (PropTerm_isFree bovar x f) *)
@@ -3786,10 +3791,6 @@ in
 (*DEPRECATED
     | CShift fs => Shift_isFree ClassExpression_isFree (st:isFree_state) fs
 *)
-    | CHAntiquote ct => Term_isFree ClassExpression_isFree (st:isFree_state) ct
-  (* All bound variables become once more "meta".
-     The variable being checked also becomes once more meta.
-  *)
   )
 )
 end
@@ -4454,6 +4455,8 @@ let
 in
   case u of
     CEVar v   => (ClassExpression_Variable_simsubst (ss:ss_state) v)
+  | CEAntiquote (ct:ClassExpression Term) =>
+      Option.map CEAntiquote (Term_simsubst  ClassExpression_spec ClassExpression_simsubst (ss:ss_state) ct)
   | (CEInject hu) => (
     case hu of
       CHc       => SOME Cc
@@ -4500,8 +4503,6 @@ and Restr_simsubst (ss:ss_state) (r:Restr) : Restr =
 (*DEPRECATED
   | CShift      ts => Option.map CShift (Shift_simsubst ClassExpression_simsubst  (ss:ss_state) ts)
 *)
-    | CHAntiquote (ct:ClassExpression Term) =>
-      Option.map CEAntiquote (Term_simsubst  ClassExpression_spec ClassExpression_simsubst (ss:ss_state) ct)
   )
 end
 and
