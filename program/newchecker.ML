@@ -616,8 +616,24 @@ so there is no need for it to be in 'a Term definition too.
 *)
 
 and
-  ClassExpression = 
+  ClassExpression =
     CEInject of ClassExpre (*sion*) (*temporary, transparent*)
+(*
+
+
+1) move CHVar  to  ClassExpression type as CEVar
+2) do similarly with CHAntiquote
+3) do similarly with CHVal
+4)
+"ClassExpression |-> ClassExpre sion"
+"CEInject |-> EInject"
+
+*)
+(* The last step is:
+and
+  ClassExpression =
+    CE_id of ClassExpre sion (* transparent *)
+*)
 and (** Type of contexts: **)
   Ctx = (*CtxTermFirstHalf*)
     XCtx of (((Value,PropTerm) GTerm) list)
