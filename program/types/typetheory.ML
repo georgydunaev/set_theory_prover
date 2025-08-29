@@ -19,7 +19,7 @@ type MetaLevel = nat;
 type BindLevel = (nat option);
 
 datatype Variable =
-  namelvl     of string * nat * (nat option) (* actual variable *)
+  namelvl     of string (* * nat * (nat option) *) (* actual variable *)
 (*
 | VariableVar of Variable                    (* variable of a variable *)
 *)
@@ -174,6 +174,128 @@ datatype Type =
 | YTyBound    of Type
 ;
 -----**)
+
+datatype ('Predicate, 'localPredicate) pCongType =
+    (* no variables here! *)
+    (* Terms of ? *)
+  (** user-defined conglomerates: **)
+    CongDef of 'Predicate
+  (**  pre-defined conglomerates: **)
+  | OProp  (* (lam C, (C subset of { {} } ) ) , but may be better to keep underspecified *)
+  (* size of OProp is unspecified *)
+  | OSet   (* (lam C, (C set)), aka  ((lam C, exists Q, C in Q) *)
+  (* OSet has class size *)
+  | OClass (* corresponds to predicate (lam C, Top) *)
+  (* OClass has conglomerate size *)
+  | OFamily (* OFamily has a big definition, see much later *)
+  (* OFamily has conglomerate size *)
+  (* OSubtype (TyBind (x,X) ) *)
+  | OSubtype of (CongType,(Prop_Expre sion)) GTyBound
+;
+  
+datatype ('Class, 'Class_to_Prop) pClass =
+  (** An arbitrary class constant(for demo): **)
+    pCc
+  (**===========TEMPORARY:=============**)(*it can be deleted later*)
+  (** Class constructors, which are useful for formulating axioms, just built-in: **)
+  | pCEmptySet
+  (** The class of all sets: **)
+  | pCSets
+  (** Powerclass: **)
+  | pCPower of 'Class
+  (** Image of a functional class: **)
+  | pCImage of ('Class * 'Class)
+  (* etc *)
+  (**===========PERMANENTLY:=============**)
+  (** Class comprehension: **)
+  | pCKappa of 'Class_to_Prop
+  (* in this case, it is automatically assumed that type of the binding variable is OClass *)
+(*CLam
+  (** Lambda-abstraction: **)
+  | CpLam   of Class_Expre sion LBound (* avoid using it, maybe delete it*)
+*)
+  (** Indefinite description: **)
+  | pCEps   of 'Class_to_Prop
+  (** Definite description: **)
+  | pCIota  of 'Class_to_Prop
+;
+
+datatype ('CongType,'Prop,'Stmt,'Class_to_Prop,'Class) pProp = (*it's main usage is to store some of Props *)
+  (**===========NECESSARY:=============**)
+    pPBot
+  | pPTop
+  | pPNeg   of 'Prop
+  | pPImpl  of 'Prop * 'Prop
+  | pPIff   of 'Prop * 'Prop
+  | pPAnd   of 'Prop * 'Prop
+  | pPOr    of 'Prop * 'Prop
+  (* Simple variant of quantifiers don't need a type.
+     For them "Class" is assumed to be the type of the bound variable.
+  | FSimpleFora of ('Class_to_Prop)
+  | FSimpleExis of ('Class_to_Prop)
+  *)
+  | pPFora  of 'CongType * ('Class_to_Prop)
+  | pPExis  of 'CongType * ('Class_to_Prop)
+(** For quantifiers, "a type of variable" must be stated explicitly for variable binding. **)
+(*| FTruth   of ('Class * 'Class * 'Class) *)
+(**L(* a boring first-order version of $\vdash$ *)L**)
+  | pPIn    of 'Class * 'Class
+  (** **)
+  | pPIs    of 'Class * 'Class_to_Prop
+  (*NEW; FIs means that a predicate on classes is true on a class. *)
+  (**===========TEMPORARY:=============**)
+  (*| FSubst of*)
+  | pPEq    of 'Class * 'Class
+  | pPSet   of 'Class
+  | pPFunc  of 'Class
+  | pPSub   of 'Class * 'Class
+(*  | pPCF    of string   (* closed formulas *) *)
+  (**==============META:================**)
+  | pPTruth of 'Stmt  (** Other names: "Der", "True", etc **)
+(**L\ \\
+Set/Class--theoretic part of the definition:\\
+Some necessary propositional symbols of class theory, which are built--in for the time being.
+L**)
+  (** Closure operator (it just bounds all variables as universal quantifier)**)
+  | pPClosure of 'Prop
+;
+
+datatype ('Theory, 'Ctx, 'Fm) pStmt = 
+    pAStmt  of 'Theory * 'Ctx * 'Fm
+;
+
+datatype
+  ('a,'b) Fun_Obj =
+  UO of ('a -> 'b)
+and Predicate_Obj =
+  PeO of (Class_Obj,Prop_Obj) Fun_Obj
+and Class_Obj =
+  CO of (Class_Obj, Predicate_Obj ) pClass
+and Prop_Obj =
+  PO of (CongType_Obj,Prop_Obj,Stmt_Obj,Predicate_Obj,Class_Obj) pProp
+
+;
+
+(*
+datatype 
+  ('a_expression,'b_expression) Fun_Expre =
+  UO of ((Prop_Expre sion) LBound )
+and
+  Predicate_Expre =
+  (Prop_Expre sion,Class_Expre sion) Fun_Expre sion
+*)
+datatype 
+    Predicate_Expre =
+ PeH of ((Prop_Expre sion) LBound)
+and LocalPredicate_Expre =
+ LeH of (CongType_Expre,(Prop_Expre sion)) GTyBound
+and Class_Expre =
+  CH of (Class_Expre sion, Predicate_Expre sion) pClass
+and Prop_Expre =
+  PH of (CongType_Expre sion,Prop_Expre sion,Stmt_Expre sion,Predicate_Expre sion,Class_Expre sion) pProp
+ ;
+*)
+
 (*+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*)
 
 datatype 'A_expre erpxE_list_Expre = (*transparent*)
@@ -526,8 +648,8 @@ and
  "| PropVar   of Variable", since assignment is defined on variables for syntactic entities only*)
 and
   'a_expre erpxE_Object =
-     obj of 'a_expre sion
-
+     Object_Antiquote of 'a_expre sion
+type Class = Class_Expre erpxE_Object
 and
   Class = (* (underdefined?) *)
      Class_Antiquote of (Class_Expre sion)
@@ -689,6 +811,10 @@ and CongType = (* NAMES ARE AS IN THEORY *)
   (* OFamily has conglomerate size *)
   (* OSubtype (TyBind (x,X) ) *)
   | OSubtype of (CongType,(Prop_Expre sion)) GTyBound
+(*
+(OSubtype OClass P)  === (CongDef P)
+*)  
+  
 (**** Rocq-related things (* TODO: MOVE IT*)
   | OSetTypei
   (* OTypei has set size for each i *)
