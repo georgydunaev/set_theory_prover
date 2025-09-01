@@ -239,7 +239,7 @@ datatype
 ;
 
 
-datatype 'Predicate pCongType =
+datatype ((*'SetType,*)'Predicate) pCongType =
     (* no variables here! *)
     (* Terms of ? *)
   (** user-defined conglomerates: **)
@@ -258,9 +258,12 @@ datatype 'Predicate pCongType =
   ('Predicate, 'localPredicate) pCongType
   | OSubtype of 'localPredicate
   *)
+(*
+  | OSmallType of 'SetType
+*)
 ;
   
-datatype ('Class, 'Class_to_Prop) pClass =
+datatype ((*'Syntax, *)'Class, 'Class_to_Prop) pClass =
   (** 'Class means 'self here **)
   (** An arbitrary class constant(for demo): **)
     pCc
@@ -280,14 +283,79 @@ datatype ('Class, 'Class_to_Prop) pClass =
   (* in this case, it is automatically assumed that type of the binding variable is OClass *)
 (*CLam
   (** Lambda-abstraction: **)
-  | CpLam   of Class_Expre sion LBound (* avoid using it, maybe delete it*)
+  | pCLam   of Class_Expre sion LBound (* avoid using it, maybe delete it*)
 *)
   (** Indefinite description: **)
   | pCEps   of 'Class_to_Prop
   (** Definite description: **)
   | pCIota  of 'Class_to_Prop
+(*
+  | pCEnc   of 'Syntax
+*)
+;
+(*
+datatype ('SetType,'Class,'Ctx,'Theory)  pSyntax = 
+    SECtx        of    'Ctx
+  | SETheory     of 'Theory
+(* LATER
+  | SEPrf        of    'Prf
+  | SERestr      of  'Restr
+  | SEStmt       of   'Stmt
+*)
+(* ?
+  | SEProp       of   'Prop
+*)  
+(****TEMPORARY COMMENTED
+  (** (inheritance of some standard SML types as small objects...) **)
+  | SEUnit
+  | SEBool      of    'Bool
+  | SEString    of  'String
+****)
+  | SESetType   of 'SetType(* no modifictors *)
+(*
+  | SECongType of 'CongType
+*)
+
+  (* Is SEDec useful? *)
+  | SEDec       of 'Class * 'SetType
+;
+(***)
+
+(*
+datatype ('SetType) pSetType =
+*)
+datatype SetType = 
+    SYCtx
+  | SYPrf
+  | SYRestr
+  | SYStmt
+  (* etc... *)
+  (* non-storable: *)
+  | SYTheory (*?*)
+  (*
+  | SYProp
+  *)
+  (* This is a type of variables, it will be obsolete(for the best) after implementation of De Bruijn indices.
+  | SYVari of (*Small?*)CongType (* automatically labeled variables for each type. No implicit subtyping! *) (* [it will soon be obsolete!] *)
+  *)
+  (**** Some basic programming-related constants of types: ****)
+  | SYVoid (** It is implemented via structures. **)
+  | SYUnit
+  | SYBool
+  | SYString
+
+  (*** NON-CONSTANTS ***)
+  | SYPi of SetType LBound (* todo: move to CongType *)
+  (** It is here instead of "Expr LBound", since range must be a small type, not a function. **)
+  (**** Universes: (Assuming Tarski's axiom.) ****)
+  | SYUn of nat (** A simple variant of implementation. ToDo: index type for universes. **)
+  (** SYCongTypeTerms is a set-level type of terms of any particular conglomerate-level type. **)
+(* LATER
+  | SYCongTypeTerms of CongType_Expre sion
+*)  
 ;
 
+*)
 datatype ('CongType,'Prop,'Stmt,'Class_to_Prop,'Class) pProp =
 (** 'Prop means 'self here **)
   (**===========NECESSARY:=============**)
@@ -395,11 +463,15 @@ and
 and Predicate_Expre =
   HD of ((Prop_Expre sion) LBound)
 and CongType_Expre = 
-  HY of (Predicate_Expre sion) pCongType
+  HY of ((*SetType(*_Expre sion*),*) Predicate_Expre sion) pCongType
 and Class_Expre =
-  HC of (Class_Expre sion, Predicate_Expre sion) pClass
+  HC of ((*Syntax_Expre sion,*) Class_Expre sion, Predicate_Expre sion) pClass
 and Prop_Expre =
   HP of (CongType_Expre sion,Prop_Expre sion,Stmt_Expre sion,Predicate_Expre sion,Class_Expre sion) pProp
+(*
+and SetType_Expre =
+  HSY of (SetType_Expre sion) pSetType
+*)
 (*
 and Fm =
   Fm_id of
@@ -410,6 +482,10 @@ and Stmt =
   (*HA of (Theory_Expre sion,Ctx_Expre sion,Fm_Expre sion) pStmt*)
   HA of (Theory,Ctx,Prop_Expre sion) pStmt
 *)
+(*
+and Syntax_Expre =
+  HS of ((*SetType(*_Expre sion*),*)Class_Expre sion, Ctx_Expre sion, Theory_Expre sion) pSyntax
+*)
 and Stmt_Expre =
   (*HA of (Theory_Expre sion,Ctx_Expre sion,Fm_Expre sion) pStmt*)
   HA of (Theory_Expre sion,Ctx_Expre sion,Prop_Expre sion Expre sion) pStmt
@@ -417,7 +493,8 @@ and Theory_Expre =
   HI of pTheory
 and
   Prf =
-  Prf_id  of (Stmt_Expre sion(*!*), Prop_Expre sion, Prf, Ctx_Expre sion, Variable, Theory_Expre sion,
+  Prf_id  of (Stmt_Expre sion(*!*), Prop_Expre sion,
+    Prf, Ctx_Expre sion, Variable, Theory_Expre sion,
     Value, CongType, Class_Expre sion, LVariable) pPrf
 (* If neccessary:
 and
@@ -501,7 +578,9 @@ and
   Value = (* THERE IS A TYPE SHIFT HERE! *) (* the most general sml-type of terms*)
   (**** Arbitrary, potentially large objects: ****)
     VClass      of   Class_Expre sion
-  | VSet        of  Syntax
+(*
+  | VSet        of  Syntax_Expre sion
+*)
   | VProp       of    Prop_Expre sion
   | VFamily     of  Family_Expre sion
 (* "Value" = "AnyTerm", except from itself and other either technical or paradox-risky things: conglomerates, simulations, encoder-decoders, quotations-antiquotations *)
@@ -513,6 +592,7 @@ There are two typings:
   | VDec        of (Class_Expre sion) * CongType
 and Family_Expre =
     FE_Id (* example *)
+(*
 and
   Syntax = 
     SECtx        of    Ctx_Expre sion
@@ -538,6 +618,7 @@ and
 
   (* Is SEDec useful? *)
   | SEDec       of (Class_Expre sion) * SetType 
+*)
 and
   (** Type of substitutions: (it is not part of the language) **)
   Restr =
@@ -548,38 +629,8 @@ and
     HRSubst of (Variable_Expre sion) * (Value_Expre sion)
 *)
 and
-  SetType = 
-    SYCtx
-  | SYPrf
-  | SYRestr
-  | SYStmt
-  (* etc... *)
-  (* non-storable: *)
-  | SYTheory (*?*)
-  (*
-  | SYProp
-  *)
-  (* This is a type of variables, it will be obsolete(for the best) after implementation of De Bruijn indices.
-  | SYVari of (*Small?*)CongType (* automatically labeled variables for each type. No implicit subtyping! *) (* [it will soon be obsolete!] *)
-  *)
-  (**** Some basic programming-related constants of types: ****)
-  | SYVoid (** It is implemented via structures. **)
-  | SYUnit
-  | SYBool
-  | SYString
-
-  (*** NON-CONSTANTS ***)
-  | SYPi of SetType LBound (* todo: move to CongType *)
-  (** It is here instead of "Expr LBound", since range must be a small type, not a function. **)
-  (**** Universes: (Assuming Tarski's axiom.) ****)
-  | SYUn of nat (** A simple variant of implementation. ToDo: index type for universes. **)
-  (** SYCongTypeTerms is a set-level type of terms of any particular conglomerate-level type. **)
-(* LATER
-  | SYCongTypeTerms of CongType_Expre sion
-*)  
-and
   CongType =
-    CongType_id of (Predicate_Expre sion) pCongType
+    CongType_id of ((*SetType, *)Predicate_Expre sion) pCongType
 (* LATER
 and
   CongType_Expre =
@@ -643,6 +694,25 @@ datatype Bool_Expre = (*transparent*)
 ;
 
 
+signature A_EXPRE =
+sig
+  eqtype Expre
+end;
+
+functor Type2Expressions (A:A_EXPRE) =
+struct
+  type Expre_sion                       = A.Expre sion;
+  type Expression_Expression            =   Expre_sion Expression;
+  type Expression_Expression_Expression =   Expression_Expression Expression;
+  (*...*)
+end;
+
+structure Prop_Expre = struct type Expre = Prop_Expre end;
+
+structure Prop = Type2Expressions(Prop_Expre);
+
+
+
 
 (*type BoolExpr = (Bool, Bool_Expre) Expr;*)
 type Bool_Expression                       = Bool_Expre sion                      ;
@@ -650,8 +720,13 @@ type Bool_Expression_Expression            = Bool_Expression Expression         
 type Bool_Expression_Expression_Expression = Bool_Expression_Expression Expression;
 (*...*)
 
-type Prop_Expression = Prop_Expre sion;
-type Stmt_Expression = Stmt_Expre sion;
+type   Prop_Expression =   Prop_Expre sion;
+type   Stmt_Expression =   Stmt_Expre sion;
+type Theory_Expression = Theory_Expre sion;
+type  Class_Expression =  Class_Expre sion;
+
+
+
 
 
 

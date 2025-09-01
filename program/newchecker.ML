@@ -33,7 +33,7 @@ on them leads to contradictions.)
 
 3) if "(⟦𝛗⟧:Prop)" is in theory, then '((FAntiquote (EyVar vphi)):Prop_Expression)' is in memory/implementation/sml-code/here.
 
-Compare it with: (everything in TheoryTerm)
+Compare it with: (everything in Theory_Expression)
    Inference of the judgement "(𝛗:Prop_Expression)" allows to infere "(⟦𝛗⟧:Prop)".
    Inference of the judgement "(t:Class_Expression)" allows to infere "(⟦t⟧:Class)".
 *)
@@ -92,7 +92,7 @@ in De Brujin, "LBind" is just is "Lam"
 All comments with two stars and letter 'L' ("**L" and "L**") from "TO PDF PART" are converted to the LaTeX code between listings. Comments with "*" are ignored. It is important to start and ti end comment on a separate line, otherwise it doesn't work. It also reqires addin a whitespace in the beginning of each line for unknown reasons.
 **)
 
-(*How to avoid Enc (x:TheoryTerm) =?= Enc (x:Ctx) ?! *)
+(*How to avoid Enc (x:Theory_Expression) =?= Enc (x:Ctx) ?! *)
 (*it IS Prop_Expression, which is related via relation ":" with CongType.*)
 (** DEL
   | QuoteProp_Expressionof Prop_Expression Quote
@@ -242,21 +242,43 @@ val CEAntiquote = ELazy;
 (*val PEQuote = EInject o HInject;*)
 (*val EQuote = EInject o HInject;*)
 
+(* Constants: *)
+val CHc        : Class_Expre = HC pCc       ;
+val CHEmptySet : Class_Expre = HC pCEmptySet;
+val CHSets     : Class_Expre = HC pCSets    ;
 
-val Cc = CEInject ( CHc );
-val CKappa = CEInject o CHKappa ;
-val CEps = CEInject o CHEps ;
-val CIota = CEInject o CHIota ;
-val CEmptySet = CEInject ( CHEmptySet );
-val CPower = CEInject o CHPower ;
-val CImage = CEInject o CHImage ;
-val CSets = CEInject ( CHSets );
-val CEnc = CEInject o CHEnc ;
+(* Functional symbols: *)
+val CHKappa               = HC o pCKappa;
+val CHEps                 = HC o pCEps;
+val CHIota                = HC o pCIota;
+val CHPower               = HC o pCPower;
+val CHImage               = HC o pCImage;
+(*
+val CHEnc                 = HC o pCEnc  ;
+*)
+(* optional, it is not used:
+val CVal                  = HC o pCVal;
+*)
+(* Constants: *)
+val Cc        : Class_Expression = CEInject ( CHc       );
+val CEmptySet : Class_Expression = CEInject ( CHEmptySet);
+val CSets     : Class_Expression = CEInject ( CHSets    );
+
+(* Functional symbols: *)
+val CKappa = CEInject o CHKappa;
+val CEps   = CEInject o CHEps  ;
+val CIota  = CEInject o CHIota ;
+val CPower = CEInject o CHPower;
+val CImage = CEInject o CHImage;
+(*
+val CEnc   = CEInject o CHEnc  ;
+*)
 (*DEL
 val CEVar       = CEInject o CHVar;
 val CEAntiquote = CEInject o CHAntiquote;
 *)
-val CVal       = CEInject o CHVal;
+(*val CVal       = CEInject o CHVal;*)
+val CVal       = EVal;
 (*
 val OClass      = TLarge LClass;
 *)
@@ -269,21 +291,26 @@ val TProp       = OSmallType SYProp      ;
 val TProp       = OProp ; (*?*)
 val TClass      = OClass;
 
+(*
 val TCtx        = OSmallType SYCtx       ;
 val TTheory     = OSmallType SYTheory    ;
 val TPrf        = OSmallType SYPrf       ;
 val TRestr      = OSmallType SYRestr     ;
-val TStmt_Expression       = OSmallType SYStmt_Expression      ;
+val TStmt       = OSmallType SYStmt      ;
+*)
 
 (*val VVariable = VSet o SETypedVariable;*)
 (*
 val VProp       = VSet o SEProp      ;
 *)
+
+(*
 val VCtx        = VSet o SECtx       ;
 val VTheory     = VSet o SETheory    ;
 val VPrf        = VSet o SEPrf       ;
 val VRestr      = VSet o SERestr     ;
-val VStmt_Expression       = VSet o SEStmt_Expression      ;
+val VStmt       = VSet o SEStmt      ;
+*)
 
 (*???
 val VSetType    = VSet o SESetType   ;
@@ -292,7 +319,7 @@ val VSetType    = VSet o SESetType   ;
     SEVariable  of Variable
   | SEProp      of Prop_Expression
   | SECtx       of Ctf_Expression
-  | SETheory    of TheoryTerm
+  | SETheory    of Theory_Expression
   | SEPrf       of Prf_Expression
   | SERestr     of Restr_Expression
   | SEStmt_Expression      of Stmt_Expression_Expression
@@ -308,45 +335,6 @@ val VSetType    = VSet o SESetType   ;
 
 
 
-(*META-*)
-(*
-datatype 'a Expression =
-  EVar       of Variable (* variables for terms, like x t phi *)
-| EQuote     of 'a
-| EAntiquote of 'a Expression Expression
-;
-| CEAntiquote of Class_Expression Expression
-
-*)
-
-(* CEInject : Class_Expre sion -> Class_Expression *)
-(*
-fun newwwCEAntiquote (q:Class_Expre sion Expression) : Class_Expre sion =
-  ELazy q
-;*)
-(*
-fun newCEAntiquote (q:Class_Expression Expression) : Class_Expression =
-  CEInject (ELazy q)
-;*)
-
-
-val     QuoteClass : Class_Expression      -> Class_Expression Expression      = (fn t => (EQuote     t));
-val AntiquoteClass : Class_Expression Expression -> Class_Expression           =
-  (fn t => (CEAntiquote t))
-;
-
-val     QuoteProp_Expression : Prop_Expression-> Prop_Expression Expression  = (fn f => (    EQuote f));
-val AntiquoteProp_Expression : Prop_Expression Expression -> Prop_Expression = (fn f => (FAntiquote f));
-
-(* BEFORE
-val     QuoteClass : Class_Expression -> Class_Expression = (fn t => (CShift (Quote     t)));
-val AntiquoteClass : Class_Expression -> Class_Expression = (fn t => (CShift (Antiquote t)));
-
-val     QuoteProp_Expression : Prop_Expression -> Prop_Expression = (fn f => (FShift   (    Quote f)));
-val AntiquoteProp_Expression : Prop_Expression -> Prop_Expression = (fn f => (FShift   (Antiquote f)));
-*)
-(*-META*)
-
 (*** Structure Thm ***)
 signature ThmWithoutPrf =
 sig
@@ -354,7 +342,7 @@ sig
   val Stmt_Expression : Thm -> Stmt_Expression
 
   (** Inference rules' signatures: **)
-  val cheat : TheoryTerm -> (Ctx Expression) -> Prop_Expression Expression -> Thm
+  val cheat : Theory_Expression -> (Ctx Expression) -> Prop_Expression Expression -> Thm
   val Weakening : Prop_Expression Expression -> Thm -> Thm
   val Weak : (Ctx Expression) -> Thm -> Thm
   val InCtx : (Ctx Expression) -> Thm -> Thm
@@ -362,7 +350,7 @@ sig
   val Omnis : Thm -> Thm
   val Credo : Thm -> Thm
 
-  val Ident : TheoryTerm -> Prop_Expression Expression -> Thm
+  val Ident : Theory_Expression -> Prop_Expression Expression -> Thm
   val Cut : Thm -> Thm -> Thm
   val ImplL : Thm -> Thm -> Thm
   val ImplR : Thm -> Thm
@@ -418,54 +406,13 @@ type Tactic       = Goal -> Goal list * Validation;
 **)
 
 (** ==== Variables ===== **)
-fun zero_name  (v:string) : Variable = (namelvl (v, Nat.zero, SOME Nat.zero));
+fun zero_name  (v:string) : Variable = (namelvl v);
 
-(*META-*)
-
-(** Encoding **)
-(*?
-val EncProp:   Prop_Expression -> Class_Expression = CEnc o SEProp;
-*)
-(*val EncClass : Class_Expression -> Class_Expression = CEnc o SEClass; DEPRECATED*)
-
+(*
 val EncCtx   :   Ctx Expression -> Class_Expression = CEnc o SECtx  ;
-(* ... *)
-
-(** Decoding **)
 val DecProp_Expression: Class_Expression -> Prop_Expression = (fn x => FVal (VDec (x, TProp)));
-(*val DecClass : Class_Expression -> Class_Expression = (fn x => CVal (VDec (x,OClass)));*)
-(*
-fun DecCtx   : Class_Expression -> Ctf_Expression   = (fn x => CVal2Ctx   (VDec (x,TCtx  )));
-...*)
-
-(** Bold notation **)
-(*?
-val BoldProp_Expression:   Prop_Expression -> Class_Expression = EncProp_Expression;
-*)
-(*val BoldClass : Class_Expression -> Class_Expression = EncClass;*)
 val BoldCtx   :   Ctx Expression -> Class_Expression = EncCtx  ;
-(*...*)
-
-(** Dot notation **)
-(***
-val Dot : Class_Expression -> Class_Expression = AntiquoteClass;
-
-
-(** Lower corner **)
-val LCornerProp_Expression= DecProp_Expressiono QuoteClass;
-(*val LCornerClass = DecClass o QuoteClass;*)
-(*
-val LCornerCtx   = DecCtx   o QuoteClass;
-...*)
-
-(** Upper corner **)
-val UCornerProp_Expression= AntiquoteClass o EncProp_Expression;
-(*val UCornerClass = AntiquoteClass o EncClass;*)
-val UCornerCtx   = AntiquoteClass o EncCtx  ;
-(*...*)
-***)
-(*-META*)
-
+*)
 structure GlobalNames =
 struct
 (** Default names **)
@@ -541,42 +488,6 @@ end; (*GlobalNames*)
 
 (*** TO PDF PART END ***)
 
-(* No need anymore:
-\ Nevertheless, it is necessary for  to be present there: it is just invisible.
-\ The proof assistant's notation is slightly different: it writes Quote if it is necessary.
-\ (low-priority todo: change it to the traditional one)
-
-(* No subtyping. *)
-
-  (* Syntactic types: (i.e. they consist of syntactic objects)
-
-     Its purpose is to avoid annoying Encoding-Decoding procedures,
-     and state metatheoretical statements in a significantly simpler way.
-     Prefix "T" is written only for better visual distinction between,
-     for example, SML-type Prop_Expression and SML-class TProp of SML-type "Typ".
-  *)
-
-
-val BoldClass : Class_Expression -> Class_Expression = EncClass o QuoteClass;(*
-val BoldCtx   :   Ctf_Expression -> Class_Expression = CEncCtx o QuoteCtx;*)
-
-val DotProp  : Class_Expression -> Prop_Expression= AntiquoteProp_Expressiono DecProp_Expression;
-val DotClass : Class_Expression -> Class_Expression = AntiquoteClass o DecClass;(*
-val DotCtx   : Class_Expression -> Ctf_Expression   = AntiquoteCtx   o DecCtx  ;
-...*)
-*)
-(*
-val xb : Class_Expression = (EncClass (QuoteClass (CEVar (namelvl ("x",ze)))))
-val yb : Class_Expression = (EncClass (QuoteClass (CEVar (namelvl ("y",ze)))))
-
-val phib : Class_Expression = (EncProp_Expression (QuoteProp_Expression (FVar vphi)))
-val psib : Class_Expression = (EncProp_Expression (QuoteProp_Expression (FVar vpsi)))
-*)
-
-(*
-fun class_name (v:string) : TyVariable     = ((zero_name v),OClass);
-fun fm_name    (v:string) : TyVariable     = ((zero_name v),TProp); (* both funs are unnecessary *)
-*)
 
 structure GlobVar =
 struct
@@ -715,45 +626,6 @@ val YY = (CF "YY");
 val ZZ = (CF "ZZ");
 end;
 
-  (** User definitions: **)
-  (**
-1) all bound variables are required to be different from all other variables?
-2) distinct variables groups?
-3) all variables are distinct?
-Pro: easier to implement
-Cons:
-Sometimes not necessary. When?
-only for example: X=Y and Y=Z -> X=Z
-
-I need to restrict somehow check of distinctness.
-Because I don't want
-Here proofs are good only if conditions.
-
-Distinctness is weird.
-We don't need to keep it with us.
-If theorem is proven, then no questions about distinctness can be asked.
-Distinctness of variables is only required for schemes of statements.
-Our definitions are not schemes.
-Only axioms are scchematic.
-That's why they are build-in.
-But what if I want to define some quantifier-like entity? HERE IS THE PROBLEM.
-
-
-Pair : Class_Expression * Class_Expression -> Class_Expression
-{x,y} := {b | (b=x) or (b=y) }
-
-Variable b is fixed in the proof-class.
-(Class b (Or (Eq b x) (Eq b y)))
-Class b
-
-(lam x: t) := {(x,t)| Top }
-lam : (Variable * Class) -> Class
-
-
-Since there are no variables, the is no
-
-**)
-(*type (''mty) Vari = (Typ, ''mty) Variable;*)
 (**
 fun semantics (va:Value):Class_Expression =
   case va of
@@ -761,15 +633,6 @@ fun semantics (va:Value):Class_Expression =
   | va => Enc va
 ; (* Maybe it need to be better defined. *)
 **)
-
-
-(**
-fun all_variables (f:Prop_Expression) : Variable list
-  = ...
-
-f
-**)
-(*val cheat_prf = PCheat_prf;*)
 
 fun Ctx_isEmpty ((XCtx l):Ctx) : bool = (List.null l);
 
@@ -785,13 +648,6 @@ fun Fora  ((v,ty):TyVariable) f =  FFora (ty,(Bind v f));
 fun Exis  ((v,ty):TyVariable) f =  FExis (ty,(Bind v f));
 
 
-(*
-val C = CEInject o CH ;
-val C = CEInject o CH ;
-val C = CEInject o CH ;
-val C = CEInject o CH ;
-val C = CEInject o CH ;
-*)
 fun Class v f = CKappa (Bind v f);
 
 fun Eps   v f =   CEps (Bind v f);
@@ -804,7 +660,7 @@ val Sets        = CSets       ;
 
 fun  Class_Expression_eq (t1: Class_Expression) (t2: Class_Expression) : bool = (t1 = t2)
 fun   Prop_Expression_eq (f1:  Prop_Expression) (f2:  Prop_Expression) : bool = (f1 = f2)
-fun TheoryTerm_eq (h1:TheoryTerm) (h2:TheoryTerm) : bool = (h1 = h2)
+fun Theory_Expression_eq (h1:Theory_Expression) (h2:Theory_Expression) : bool = (h1 = h2)
 
 (* Rest_toValue is better
 fun Restr_toClass r = case r of CSubst (v,t) => t;
@@ -860,7 +716,7 @@ val op ⊆ = CSub
 (* Ловить исключения при исполнении для разрешения *)
 (*
 type Ctf_Expression  = Prop_Expression list (* Context *)
-type Stmt_Expression = TheoryTerm * Ctf_Expression * Prop_Expression (* Statement *)
+type Stmt_Expression = Theory_Expression * Ctf_Expression * Prop_Expression (* Statement *)
 *)
 
 fun Prop_Expression_in (x:Prop_Expression) (l:Prop_Expression list) : bool =
@@ -997,21 +853,6 @@ in
   | OSmallType (sety:SetType)  => raise(excErr "not yet implemented (OSmallType)")
   | _  => raise(excErr "not yet implemented (unknown)")
 end
-;
-(*
-fun semTerm (cy:CongType Expression) (freshv:Variable list ref) : (Prop_Expression LBound) Expression =
-  case cy of
-    EVar   v => EVar ("Emb v")
-  | EQuote q => EQuote (sem q freshv)
-  | _  => raise(excErr "semTerm: not yet implemented")
-;
-*)
-(*
-fun app (P:Prop_Expression LBound) (t:Class_Expression) =
-  case P of
-    Bind v f =>  Prop_Expression_subst (v,t) f
-*)
-
 
 
 
@@ -1051,24 +892,13 @@ val        TYPE_COLOR = ref "";
 val                ENDL = ref "\n";
 
 fun print_endl s = print (s^(!ENDL));
-(*
-fun paren s = "("^s^")";
-*)
+
 fun parenf s flag = if flag then string_paren s else s;
 
 fun display_metalevel (s:string) (l:nat) : string =
   s ^ (String.concat (List.tabulate ((Nat.toInt l), fn _ => "'")))
 ;
 
-(** comment: There are two levels: "metalevel" and "binding level".
-Metalevel "vertically" chooses the "etage" of the variable.
-Binding level "horizontally" specifies how many quantifiers "to the left" is the binding quantifier for
-the variable.
-(Metalevel is inaccessible for the "horizontal" De Bruijn index, because
- the same variable has different type on different levels.)
-
-"(cur:Nat.t)" is the current "binding level", for displaying purposes.
-**)
 
 fun Variable_toString (cur:Nat.t) (v:Variable) : string =
   case v  of
@@ -1078,59 +908,7 @@ fun Variable_toString (cur:Nat.t) (v:Variable) : string =
   | SOME h => (if true then "" else (Nat.toString h))
   )) l)
 ;
-(*  | IVar v        => ("var("^(Variable_toString v)^")") *)
-(*  | meta w => Variable_toString s *)
-(*
-fun class_name (s:string) : Variable = name(s, OClass);
-fun fm_name (s:string) : (Typ,Mono.Prop_Expression) Variable = name(s, TProp);
-*)
 
-
-
-
-(** terminal codes **)
-(* https://github.com/torch/sys/blob/master/colors.lua *)
-(*
-val NORMAL="\027[0m"
-val RED="\027[31m"
-val GREEN="\027[0;32m"
-val LGREEN="\027[1;32m"
-val BLUE="\027[0;34m"
-val LBLUE="\027[1;34m" (*! something wrong with coloring! *)
-val YELLOW="\027[0;33m"
-(*val GRAY=? *)
-
-val BACKwhite = "\027[47m"
-*)
-
-val s48="\027(0\106\027(B"
-val s24="\027(0\107\027(B"
-val s68="\027(0\108\027(B"
-val s26="\027(0\109\027(B"
-val s2468="\027(0\110\027(B"
-val s46="\027(0\113\027(B"
-val s268="\027(0\116\027(B"
-val s248="\027(0\117\027(B"
-val s468="\027(0\118\027(B"
-val s246="\027(0\119\027(B"
-val s28="\027(0\120\027(B"
-
-(* (* https://en.wikipedia.org/wiki/Box-drawing_character#Unix,_CP/M,_BBS *)
-    print_endl s48;
-    print_endl s24;
-    print_endl s68;
-    print_endl s26;
-    print_endl s2468;
-    print_endl s46;
-    print_endl s268;
-    print_endl s248;
-    print_endl s468;
-    print_endl s246;
-    print_endl s28;
-*)
-(*
-todo:
-*)
 
 fun String_toColoredString (s:string) (COLOR:string ref) : string =
   (!COLOR) ^ (s) ^ (!USUAL_COLOR)
@@ -1138,53 +916,6 @@ fun String_toColoredString (s:string) (COLOR:string ref) : string =
 fun Variable_toColoredString (cur:Nat.t) (v:Variable) (COLOR:string ref) : string =
   String_toColoredString (Variable_toString cur v) COLOR;
 
-(* Maybe later it will be better to make it independent from Variable_toString.
-  case v of
-    namelvl (s,l) => (!COLOR)^Variable_toString s^(!USUAL_COLOR)
-(*  | meta v => ((Variable_toColoredString v COLOR) ^ "'")*)
-*)
-;
-(**
-fun Prop_ExpressionVariable_toString (v:Prop_Expression Variable) : string = Variable_toColoredString v FM_VAR_COLOR;
-**)
-(** unicode pretty printer (UTF-8) **)
-(* https://unicode-table.com/en/2200/ *)
-
-(*the space bars below are intentional*)
-(*
-val sIn = "\226\136\136 "
-val sBot = "\226\138\165 "
-val sTop = "\226\138\164 "
-val sNeg = "\194\172"
-val sFora = "\226\136\128"
-val sExis = "\226\136\131"
-val sImpl = "\226\134\146 " (*→*)
-val sIff = "\226\159\183  " (*⟷*)
-val sAnd = " \226\136\167 "
-val sOr = "\226\136\168 "
-val sSub1 = "\226\130\129"
-val sDefEqv = "\226\137\161 "
-val sDefEq = "\226\137\148 "
-val sEmptySet = "\226\136\133"
-val sDerives = "\226\138\162 "
-val sPi = "\226\136\143" (*∏*)
-val sMaps = "\226\134\166 " (*↦*)
-
-val sEps = "\201\155" (*small epsilon: https://symbl.cc/en/025B/ *)
-val sSub = "\226\138\134 "
-val sPow="\240\157\146\171 "; (*https://symbl.cc/en/1D4AB/*)
-
-val sPhi = "\240\157\155\151";
-
-*)
-
-
-(* print_endl sPhi; *)
-
-(* For non-standar syntax & semantics
-val sExists = " exists"
-val sUnique = " unique"
-*)
 val sDefined = "\226\134\147" (*downward arrow: https://symbl.cc/en/2193/ *)
 
 (*
@@ -1257,7 +988,7 @@ fun SetType_color_freevar (smty:SetType) =
   | SYTheory     => FREE_OBJ_VAR_COLOR
   | SYPrf        => FREE_OBJ_VAR_COLOR
   | SYRestr      => FREE_OBJ_VAR_COLOR
-  | SYStmt_Expression       => FREE_OBJ_VAR_COLOR
+  | SYStmt       => FREE_OBJ_VAR_COLOR
 (*
   | SYProp       => FREE_FM_VAR_COLOR
 *)
@@ -1280,7 +1011,7 @@ fun SetType_color_boundvar (smty:SetType) =
   | SYTheory     => BOUND_OBJ_VAR_COLOR
   | SYPrf        => BOUND_OBJ_VAR_COLOR
   | SYRestr      => BOUND_OBJ_VAR_COLOR
-  | SYStmt_Expression       => BOUND_OBJ_VAR_COLOR
+  | SYStmt       => BOUND_OBJ_VAR_COLOR
 (*
   | SYProp       => BOUND_FM_VAR_COLOR
 *)
@@ -1309,7 +1040,7 @@ type pp_state =
   field_cur   : Nat.t,
   field_bound : BOUND,
   field_cnt   : int
-(*  field_Value_upp_st : (Value -> string) ref*)
+(*  field_Value_dstr_st : (Value -> string) ref*)
 };
 
 val pp_init : pp_state =
@@ -1344,12 +1075,12 @@ fun addbind ar(*(v,ty)*) st = (#field_set boundLens) ((ar::(#field_bound st))) s
 
 (*-----------------------------*)
 
-val Value_upp_ref : (pp_state -> Value -> string) ref =
-  ref (fn _ => (fn _ => "(Value_upp is not yet declared)"))
+val Value_dstr_ref : (pp_state -> Value -> string) ref =
+  ref (fn _ => (fn _ => "(Value_dstr is not yet declared)"))
 ;
 
 
-val CongType_upp_ref  =
+val CongType_dstr_ref  =
   ref (fn (st:pp_state) => fn (ty:CongType) => "[CongType_pp is defined later in the code]");
 
 
@@ -1381,7 +1112,7 @@ fun TyVariable_toString (st:pp_state) ((w,ty):TyVariable): string =
   )
   ^ (*type printing section*)
   (
-  ":" ^ (!CongType_upp_ref st ty)
+  ":" ^ (!CongType_dstr_ref st ty)
   )
   )
 ;
@@ -1417,7 +1148,7 @@ val  Prop_ExpressionVarOc_toString = VarOc_toString TProp;
 (*
 (** SYNTAX: Embedding types as constants **)
 | CProp_Expression (* the Prop_Expression set *)   (** CEncProp_Expression f \in CProp_Expression **)
-| CTheoryTerm (* the _set_ of TheoryTerms *)
+| CTheory_Expression (* the _set_ of Theory_Expressions *)
 | CKappa (* the Class set itself *)
 (* the general form is too abstract: | CEmb of Syntax*)
 (** ANTIQUOTATION: Meta **)
@@ -1432,19 +1163,19 @@ val  Prop_ExpressionVarOc_toString = VarOc_toString TProp;
 | CEncCtx of (Prop_Expression list)
 (** Encoded Theories (as syntactic objects) **)
 | CEncTau
-| CEncFau (* CEncFau in CTheoryTerm *)
+| CEncFau (* CEncFau in CTheory_Expression *)
 *)
 
 
 (*
-fun Shift_upp (pp:pp_state->'a->string) (st:pp_state) (sh:'a Shift) : string =
+fun Shift_dstr (pp:pp_state->'a->string) (st:pp_state) (sh:'a Shift) : string =
   case sh of
     Quote     a =>  string_termquote     (pp (cntinc st)(*(cur:Nat.t) bound (cnt+1)*) a)
   | Antiquote a =>  string_termantiq (pp (cntdec st)(*(cur:Nat.t) bound (cnt-1)*) a)
 ;
 *)
 
-val Class_Expression_upp_ref =
+val Class_Expression_dstr_ref =
   ref (fn (st:pp_state) => fn (t:Class_Expression) => "[CMetaType case is not yet defined]");
 
 
@@ -1453,10 +1184,10 @@ fun SetType_pp (st:pp_state) (smty:SetType) : string =
   case smty of
     SYProp_Expression   => "Prop_Expression"
   | SYCtf_Expression    => "Ctx Expression"
-  | SYTheoryTerm => "Theory"
+  | SYTheory_Expression => "Theory"
   | SYPrf_Expression    => "Prf"
   | SYRestr_Expression  => "Restr"
-  | SYStmt_Expression_Expression   => "Stmt_Expression"
+  | SYStmt   => "Stmt_Expression"
   | _       => "?"
 (* ------- *)
 (*
@@ -1464,7 +1195,7 @@ fun SetType_pp (st:pp_state) (smty:SetType) : string =
   | OType => "CongType"
 *)
 (* del, use variable instead
-  | CMetaType t => !Class_Expression_upp_ref bound t
+  | CMetaType t => !Class_Expression_dstr_ref bound t
 *)
 (* todo | CVal2Type => *)
 ;
@@ -1485,14 +1216,14 @@ fun ExpressionTerm_pp (ty:CongType) (a_pp:pp_state -> 'a Expression -> string)
 let
   (*
   val tty = (OSmallType (SYCongTypeTerms (EQuote ty))) (*MAYBE need attention*)
-  val att_upp = ExpressionTerm_upp tty a_upp
+  val att_dstr = ExpressionTerm_dstr tty a_dstr
   *)
 in
   case at of
     EEVar       v   => (VarOc_toString ty false) (st:pp_state) v
   | EEQuote     a   => string_termquote (a_pp (cntinc st) a )
 (*
-| EEAntiquote att => string_termantiq (TermTermTerm_upp tty att_upp (cntdec st) att )
+| EEAntiquote att => string_termantiq (TermTermTerm_dstr tty att_dstr (cntdec st) att )
 *)
 end
 );
@@ -1502,12 +1233,12 @@ fun Expression_pp (ty:CongType) (a_pp:pp_state -> 'a -> string)
 (st:pp_state) (at:'a Expression) : string = (
 let
   val tty = (OSmallType (SYCongTypeTerms (EQuote ty)))
-  val att_upp = Expression_upp tty a_upp
+  val att_dstr = Expression_dstr tty a_dstr
 in
   case at of
     EVar       v   => (VarOc_toString ty false) (st:pp_state) v
   | EQuote     a   => string_termquote     (a_pp (cntinc st) a )
-  | EAntiquote att => string_termantiq (TermTerm_upp tty att_pp (cntdec st) att )
+  | EAntiquote att => string_termantiq (TermTerm_dstr tty att_pp (cntdec st) att )
 end
 );
 *)
@@ -1539,7 +1270,7 @@ fun SetType_pp (st:pp_state) (smty:SetType) : string =
   | SYTheory     => "Theory"
   | SYPrf        => "Prf"
   | SYRestr      => "Restr"
-  | SYStmt_Expression       => "Stmt_Expression"
+  | SYStmt       => "Stmt_Expression"
   (*
   | SYProp       => "Prop" (* It is displayed as "Prop", but it should be stored as 'Prop_Expression'.*)
   *)
@@ -1565,13 +1296,13 @@ and
     if true then
       (CongType_pp (cntinc st) a)^""^"Term"
     else
-      colfofx TYPE_COLOR "Term" (!CongType_upp_ref (cntinc st) a)
+      colfofx TYPE_COLOR "Term" (!CongType_dstr_ref (cntinc st) a)
   (*
   ( * string_termquote * ) (CongType_pp (cntinc st) a ) ^ "Term"
   *)
   | EAntiquote att => (ERROR "WIP: CongTypeTerm_pp: EAntiquote")
   | EVal       va  => (ERROR "WIP: CongTypeTerm_pp: EVal")
-  (*string_termantiq (TermTerm_upp tty att_pp (cntdec st) att )*)
+  (*string_termantiq (TermTerm_dstr tty att_pp (cntdec st) att )*)
 ;
 (*
 and CongType =
@@ -1596,7 +1327,7 @@ and CongType =
 (*(s:upp_state)*)
 
 
-fun CongType_upp (st:pp_state) (ty:CongType) : string =
+fun CongType_dstr (st:pp_state) (ty:CongType) : string =
 let
   val s = (CongType_pp (st:pp_state) ty)
 in
@@ -1604,7 +1335,7 @@ in
 end
 
 (*
-fun CongType_upp (st:pp_state) (ty:CongType) : string =
+fun CongType_dstr (st:pp_state) (ty:CongType) : string =
 let
   val s = (CongType_pp (st:pp_state) ty)
 in
@@ -1615,7 +1346,7 @@ end
 ;
 *)
 (*
-fun CongType_upp (st:pp_state) (ty:CongType) : string =
+fun CongType_dstr (st:pp_state) (ty:CongType) : string =
   case ty of
     OSmallType smty    => String_toColoredString (SetType_pp (st:pp_state) smty) SMALL_TYPE_COLOR
   | (*TLarge _*) _ => String_toColoredString ("(Class?)"                      )       TYPE_COLOR
@@ -1625,12 +1356,12 @@ fun CongType_upp (st:pp_state) (ty:CongType) : string =
 fun smalltypeof (sva:Syntax) : SetType =
   case sva of
  (* SEVariable v i => SYVariable *)
-    SEProp_Expression    f => SYProp_Expression
-  | SECtf_Expression     c => SYCtf_Expression
-  | SETheoryTerm th => SYTheoryTerm
-  | SEPrf_Expression     p => SYPrf_Expression
-  | SERestr_Expression   r => SYRestr_Expression
-  | SEStmt_Expression_Expression    s => SYStmt_Expression_Expression
+    SEProp    f => SYProp
+  | SECtf     c => SYCtf
+  | SETheory th => SYTheory
+  | SEPrf     p => SYPrf
+  | SERestr   r => SYRestr
+  | SEStmt    s => SYStmt
 ;
 *)
 
@@ -1641,7 +1372,7 @@ fun smalltypeof (sva:Syntax) : SetType =
   | SETheory th => SYTheory
   | SEPrf     p => SYPrf
   | SERestr   r => SYRestr
-  | SEStmt_Expression    s => SYStmt_Expression
+  | SEStmt_Expression    s => SYStmt
 (*
   | SEProp    f => SYProp
 *)
@@ -1680,7 +1411,7 @@ flag_print_code_decode := true;
 
 (*fun value_to_string (v:Value) Later!*)
 fun make_err (st:pp_state)(*(cur:Nat.t) bound*) sy v =
-  ("The argument has type " ^ (CongType_upp (st:pp_state) (typeof v)) ^ ", while it is expected to be " ^ sy)
+  ("The argument has type " ^ (CongType_dstr (st:pp_state) (typeof v)) ^ ", while it is expected to be " ^ sy)
 ;
 
 (* USE METAPROGRAMMING HERE! *)
@@ -1759,9 +1490,9 @@ fun get_Ctx bound (v:Value) : Ctf_Expression =
     VCtx f => f
   | _ => raise(excErr (make_err bound "Ctx" v) )
 ;
-fun get_TheoryTerm bound (v:Value) : TheoryTerm =
+fun get_Theory_Expression bound (v:Value) : Theory_Expression =
   case v of
-    VTheoryTerm th => th
+    VTheory_Expression th => th
   | _ => raise(excErr (make_err bound "Theory" v) )
 ;
 (* ------- *)
@@ -1784,7 +1515,7 @@ fun Class2CEnc bound (t:Class_Expression) : Value =   (*Class2CEnc*)
 
 fun FTruthToStmt_Expression (cur:Nat.t) bound (eTh, eG, eF) : Stmt_Expression =
     let
-      val th' = Value2VTheoryTerm (cur:Nat.t) bound (Class2CEnc bound eTh)
+      val th' = Value2VTheory_Expression (cur:Nat.t) bound (Class2CEnc bound eTh)
       val  g' = Value2VCtx    (cur:Nat.t) bound (Class2CEnc bound eG )
       val  f' = Value2VProp_Expression(cur:Nat.t) bound (Class2CEnc bound eF )
     in
@@ -1799,7 +1530,7 @@ DEPRECATED ****)
 (*
 fun Stmt_ExpressionToFTruth (AStmt_Expression (th', g', f')) : Prop_Expression =
     let
-      val eTh = (CEnc (VTheoryTerm th'))
+      val eTh = (CEnc (VTheory_Expression th'))
       val eG  = (CEnc (VCtx g'))
       val eF  = (CEnc (VProp_Expression f'))
     in
@@ -1818,7 +1549,7 @@ fun Stmt_ExpressionToFTruth (AStmt_Expression (th', g', f')) : Prop_Expression =
 fun makestr (st:pp_state) (*(cur:Nat.t) (bound:BOUND)*) (v:Value) : string =
   let
     val ty = (typeof v) (*get_Theory*)
-    val sty = CongType_upp (st:pp_state) (*(cur:Nat.t) bound 0*) ty
+    val sty = CongType_dstr (st:pp_state) (*(cur:Nat.t) bound 0*) ty
   in
     (sty ^ "To" ^ sty ^ "Code")
   end
@@ -1850,102 +1581,102 @@ datatype 'a Expression =
 *)
 
 (* extension
-fun ExpressionTermTerm_upp (ty:CongType) (a_upp:pp_state -> 'a ExpressionTerm -> string)
+fun ExpressionTermTerm_dstr (ty:CongType) (a_dstr:pp_state -> 'a ExpressionTerm -> string)
 (st:pp_state) (at:'a ExpressionTermTerm) : string = (
 let
   (*
   val tty = (OSmallType (SYCongTypeTerms ty))
-  val att_upp = ExpressionTermTerm_upp tty a_upp
+  val att_dstr = ExpressionTermTerm_dstr tty a_dstr
   *)
 in
   case at of
     EEyVar       v   => (VarOc_toString ty false) (st:pp_state) v
-  | EEQuote     a   => string_termquote (a_upp (cntinc st) a )
+  | EEQuote     a   => string_termquote (a_dstr (cntinc st) a )
 (*
-| EEAntiquote att => string_termantiq (TermTermTermTerm_upp tty att_upp (cntdec st) att )
+| EEAntiquote att => string_termantiq (TermTermTermTerm_dstr tty att_dstr (cntdec st) att )
 *)
 end
 );
 *)
 
 (* the difference is only in amount of "Term" *)
-fun ExpressionTerm_upp (ty:CongType) (a_upp:pp_state -> 'a Expression -> string)
+fun ExpressionTerm_dstr (ty:CongType) (a_dstr:pp_state -> 'a Expression -> string)
 (st:pp_state) (at:'a ExpressionTerm) : string = (
 let
   (*
   val tty = (OSmallType (SYCongTypeTerms (EQuote ty))) (*MAYBE need attention*)
-  val att_upp = ExpressionTerm_upp tty a_upp
+  val att_dstr = ExpressionTerm_dstr tty a_dstr
   *)
 in
   case at of
     EEyVar       v   => TyVariableCond_toString st (v,ty)(*(VarOc_toString ty false) (st:pp_state) v*)
-  | EEQuote     a   => string_termquote (a_upp (cntinc st) a )
+  | EEQuote     a   => string_termquote (a_dstr (cntinc st) a )
 (*
-| EEAntiquote att => string_termantiq (TermTermTerm_upp tty att_upp (cntdec st) att )
+| EEAntiquote att => string_termantiq (TermTermTerm_dstr tty att_dstr (cntdec st) att )
 *)
-  | EEVal       va  => colfofx (ref Cyan) ("EEVal") (!Value_upp_ref st va)
+  | EEVal       va  => colfofx (ref Cyan) ("EEVal") (!Value_dstr_ref st va)
 (*
     (String_toColoredString ("EEVal") (ref Cyan))
-    ^"("^(!Value_upp_ref st va)^")"
+    ^"("^(!Value_dstr_ref st va)^")"
 *)
 end
 );
 
 
-fun Expression_upp (ty:CongType) (a_upp:pp_state -> 'a -> string)
+fun Expression_dstr (ty:CongType) (a_dstr:pp_state -> 'a -> string)
 (st:pp_state) (at:'a Expression) : string = (
 let
   val tty = (OSmallType (SYCongTypeTerms (EQuote ty)))
-  val att_upp = Expression_upp tty a_upp
+  val att_dstr = Expression_dstr tty a_dstr
 in
   case at of
     EyVar       v   => TyVariableCond_toString st (v,ty) (*(VarOc_toString ty false) (st:pp_state) v*)
-  | EQuote     a   => string_termquote     (a_upp (cntinc st) a )
-  | EAntiquote att => string_termantiq (TermTerm_upp tty att_upp (cntdec st) att )
+  | EQuote     a   => string_termquote     (a_dstr (cntinc st) a )
+  | EAntiquote att => string_termantiq (TermTerm_dstr tty att_dstr (cntdec st) att )
   | EVal       va  =>
     (String_toColoredString ("EVal") (ref Cyan))
-     ^"("^(!Value_upp_ref st va)^")"
+     ^"("^(!Value_dstr_ref st va)^")"
 end
 );
 
-fun Syntax_upp (st:pp_state) (sva:Syntax) : string = (
+fun Syntax_dstr (st:pp_state) (sva:Syntax) : string = (
   (optbegin (makestr (st:pp_state) (*(cur:Nat.t) bound*) (VSet sva))) ^
   (
   case sva of
-  (*|  VVariable v => "(todo Value_upp)"*)
-    SECtx      c => (   Ctf_Expression_upp (st:pp_state) c  )
-  | SETheory  th => (TheoryTerm_upp (st:pp_state) th )
-  | SEPrf      p => "(todo Prf_upp)"(* Prf_upp bound p *)
-  | SERestr    r => ( Restr_Expression_upp (st:pp_state) r  )
-  | SEStmt_Expression    s' => (  Stmt_Expression_Expression_upp (st:pp_state) s' )
+  (*|  VVariable v => "(todo Value_dstr)"*)
+    SECtx      c => (   Ctf_Expression_dstr (st:pp_state) c  )
+  | SETheory  th => (Theory_Expression_dstr (st:pp_state) th )
+  | SEPrf      p => "(todo Prf_dstr)"(* Prf_dstr bound p *)
+  | SERestr    r => ( Restr_Expression_dstr (st:pp_state) r  )
+  | SEStmt_Expression    s' => (  Stmt_Expression_Expression_dstr (st:pp_state) s' )
   (*
-  | SEProp     f => (   Prop_Expression_upp (st:pp_state) f  )
+  | SEProp     f => (   Prop_Expression_dstr (st:pp_state) f  )
   *)
-  | SEDec (t,ty) => ((String_toColoredString ("Dec"^(SetType_pp (st:pp_state) ty)) (ref ICyan))^"("^(Class_Expression_upp (st:pp_state) t)^")"
+  | SEDec (t,ty) => ((String_toColoredString ("Dec"^(SetType_pp (st:pp_state) ty)) (ref ICyan))^"("^(Class_Expression_dstr (st:pp_state) t)^")"
   ))
   ^ (optend "")
 )
-and Value_upp (st:pp_state) (va:Value) : string = (
+and Value_dstr (st:pp_state) (va:Value) : string = (
   (optbegin (makestr (st:pp_state) va)) ^
   (
   case va of
-    VSet    sva => (   Syntax_upp (st:pp_state) sva)
-  | VClass    c => (  Class_Expression_upp (st:pp_state) c  )
-  | VProp     f => (   Prop_Expression_upp (st:pp_state) f  )
+    VSet    sva => (   Syntax_dstr (st:pp_state) sva)
+  | VClass    c => (  Class_Expression_dstr (st:pp_state) c  )
+  | VProp     f => (   Prop_Expression_dstr (st:pp_state) f  )
   | VDec (t,ty) =>
   (
   (String_toColoredString ("Dec") (ref ICyan))
-  ^"("^(CongType_upp (st:pp_state) ty)^")"
-  ^"("^(Class_Expression_upp (st:pp_state) t)^")"
+  ^"("^(CongType_dstr (st:pp_state) ty)^")"
+  ^"("^(Class_Expression_dstr (st:pp_state) t)^")"
   )
   (*(
-  (String_toColoredString ("Dec"^(CongType_pp (st:pp_state) ty)) (ref ICyan))^"("^(Class_Expression_upp (st:pp_state) t)^")"
+  (String_toColoredString ("Dec"^(CongType_pp (st:pp_state) ty)) (ref ICyan))^"("^(Class_Expression_dstr (st:pp_state) t)^")"
   )*)
 
   )
   ^ (optend "")
 )
-and TheoryTerm_upp (st:pp_state) (th:TheoryTerm) : string = (
+and Theory_Expression_dstr (st:pp_state) (th:Theory_Expression) : string = (
   case th of
     Fau => sFau
   | Tau => sTau
@@ -1967,7 +1698,7 @@ and display_bvar (st:pp_state) (v:Variable) (ty:CongType) : string = (  (*DUPLIC
 "("^
   VarOc_toString ty true (addbind (v,ty) st)(*((#field_cur st):Nat.t) [(v,ty)] ((#field_cnt st):int)*) v  (*???*)
 ) ^ ":" ^ (
-  (CongType_upp (st:pp_state)(*(cur:Nat.t) [] (cnt:int)*) ty)
+  (CongType_dstr (st:pp_state)(*(cur:Nat.t) [] (cnt:int)*) ty)
 )
 ^")"
 )
@@ -1978,57 +1709,57 @@ CEInject (CHVar v)
 CEyVar v
 *)
 (* Predicate = PropertyTerm *)
-and Predicate_upp (st:pp_state) (p:Predicate) : string =
+and Predicate_dstr (st:pp_state) (p:Predicate) : string =
   case p of
     PDef (bvf : Prop_Expression LBound) =>
       (String_toColoredString ("Def") (ref Cyan))
       ^ "("
-      ^ (Prop_ExpressionLBound_upp st bvf)(* improvents are possible here*)
+      ^ (Prop_ExpressionLBound_dstr st bvf)(* improvents are possible here*)
       ^ ")"
   | PEmb (ty  : CongType       ) =>
      (String_toColoredString ("Emb") (ref Cyan))
      ^ "("
-     ^ (CongType_upp (st:pp_state) ty)
+     ^ (CongType_dstr (st:pp_state) ty)
      ^")"
   (* worse alternative: ( "is"^(CongType_pp st ty)) *)
-and     Class_Expression_upp (st:pp_state) (x:Class_Expression) : string =
+and     Class_Expression_dstr (st:pp_state) (x:Class_Expression) : string =
   case x of
     CEVar v     => TyVariableCond_toString st (v,OClass) (*Class_ExpressionVarOc_toString false (st:pp_state) v*)
   | CEAntiquote ctt =>
 (* oudated:
   sLAntiquote (*"CEAntiquote("*)^
 
-  (Class_Expression_Expression_upp st ctt(*Term_upp OClass (Class_Expression_upp) st ctt*))
+  (Class_Expression_Expression_dstr st ctt(*Term_dstr OClass (Class_Expression_dstr) st ctt*))
 
   ^sRAntiquote(*")"*)
 *)
-   string_termantiq (Class_Expression_Expression_upp st ctt)
+   string_termantiq (Class_Expression_Expression_dstr st ctt)
   | CEInject xh =>
   case xh of
     CHc     => ("c") (* letter of default color(white) means constant *)
 (*
-  | CEps (v,f) => string_paren(sEps^(Class_Expression_upp (CVO (v,CBound)))^":"^(Prop_Expression_upp f))
+  | CEps (v,f) => string_paren(sEps^(Class_Expression_dstr (CVO (v,CBound)))^":"^(Prop_Expression_dstr f))
   | CNone => "None"
   | CAny  => "Any"
 *)
   (* Control of the levels ? *)
-  (*| CKappa (LBind (v,f)) => "{"^(Class_Expression_upp [(v,OClass)] (CEVar v))^"|"^(Prop_Expression_upp ((v,OClass)::bound) f)^"}"*)
+  (*| CKappa (LBind (v,f)) => "{"^(Class_Expression_dstr [(v,OClass)] (CEVar v))^"|"^(Prop_Expression_dstr ((v,OClass)::bound) f)^"}"*)
   | CHKappa (LBind (v,f)) =>
   "{"^(TyVariable_toString (st:pp_state) (v,OClass))^"|"
-     ^(Prop_Expression_upp (addbind (v,OClass) st)(*(cur:Nat.t) ((v,OClass)::bound) (cnt:int)*) f)^"}"
+     ^(Prop_Expression_dstr (addbind (v,OClass) st)(*(cur:Nat.t) ((v,OClass)::bound) (cnt:int)*) f)^"}"
   | CHEmptySet    => sEmptySet
   | CHSets        => "Sets"
-  | CHPower t     => sPow^"("^(Class_Expression_upp (st:pp_state) t)^")"
-  | CHImage (t1,t2) => (Class_Expression_upp (st:pp_state) t1)^"["^(Class_Expression_upp (st:pp_state) t2)^"]"
+  | CHPower t     => sPow^"("^(Class_Expression_dstr (st:pp_state) t)^")"
+  | CHImage (t1,t2) => (Class_Expression_dstr (st:pp_state) t1)^"["^(Class_Expression_dstr (st:pp_state) t2)^"]"
 (*
   | CProp_Expression => "Prop_ExpressionCode"
-  | CTheoryTerm => "TheoryCode"
+  | CTheory_Expression => "TheoryCode"
   | CKappa => "ClassCode"
 *)
 (*
-  | CEncClass t => "ClassToClassCode("^(Class_Expression_upp bound t)^")"
-  | CEncProp_Expression f => "Prop_ExpressionToProp_ExpressionCode("^(Prop_Expression_upp bound f)^")"
-  | CEncCtx G => "CtxToCtxCode("^(Ctx_upp bound G)^")"
+  | CEncClass t => "ClassToClassCode("^(Class_Expression_dstr bound t)^")"
+  | CEncProp_Expression f => "Prop_ExpressionToProp_ExpressionCode("^(Prop_Expression_dstr bound f)^")"
+  | CEncCtx G => "CtxToCtxCode("^(Ctx_dstr bound G)^")"
   | CEncFau => "FauCode"
   | CEncTau => "TauCode"
 *)
@@ -2040,23 +1771,23 @@ and     Class_Expression_upp (st:pp_state) (x:Class_Expression) : string =
     (CongType_pp  (cur:Nat.t) bound ty)
     (ref Green)
   )*)
-  (CongType_upp (st:pp_state) ty)
+  (CongType_dstr (st:pp_state) ty)
   ^")"
 *)
-  (*^(CongType_upp bound (typeof va))*)
-  (*^"("^(Value_upp bound (TValue ty))^")"*)
-  | CHVal va  => "CVal("^(Value_upp (st:pp_state) va)^")"
+  (*^(CongType_dstr bound (typeof va))*)
+  (*^"("^(Value_dstr bound (TValue ty))^")"*)
+  | CHVal va  => "CVal("^(Value_dstr (st:pp_state) va)^")"
 (*
-  | CShift ts => Shift_upp (Class_Expression_upp) (st:pp_state) ts
+  | CShift ts => Shift_dstr (Class_Expression_dstr) (st:pp_state) ts
 *)
 and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
- Restr_upp (st:pp_state) (x:Restr) : string =
+ Restr_dstr (st:pp_state) (x:Restr) : string =
   case x of
     (*CNotIn v => "#field_"^(SetVar_toString v)
   |*) CSubst (v',(*t*)va) =>
   let val v = v' in
-  let val ts = (Value_upp (st:pp_state) va) in
-  let val vs = (Class_Expression_upp (st:pp_state) (CEVar v)) in
+  let val ts = (Value_dstr (st:pp_state) va) in
+  let val vs = (Class_Expression_dstr (st:pp_state) (CEVar v)) in
   (* (* UNDER CONSTRUCTION *)
   if opt_lift Variable_eq (Class_Expression_to_Variable (Value_to_Class va)) (SOME v) then ts else
   *) ts^"/"^vs(*^(lvl times of "'")*)
@@ -2064,20 +1795,20 @@ and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
   end
   end
 and
- Prop_ExpressionTyBound_upp (ty:CongType) (st:pp_state) (bvf:Prop_Expression LBound) : string =
+ Prop_ExpressionTyBound_dstr (ty:CongType) (st:pp_state) (bvf:Prop_Expression LBound) : string =
  case bvf of
    (LBind (v, f)) =>
- (TyVariable_toString (st:pp_state) (v,ty))^","^(Prop_Expression_upp_hlp (addbind (v,ty) st)
+ (TyVariable_toString (st:pp_state) (v,ty))^","^(Prop_Expression_dstr_hlp (addbind (v,ty) st)
  (*(cur:Nat.t) ((v,ty)::bound) (cnt:int)*)
    f true)
 and
- Prop_ExpressionLBound_upp st bvf = Prop_ExpressionTyBound_upp OClass st bvf
+ Prop_ExpressionLBound_dstr st bvf = Prop_ExpressionTyBound_dstr OClass st bvf
 and
- Prop_Expression_upp_hlp (st:pp_state) (x:Prop_Expression) (flag:bool) : string =
+ Prop_Expression_dstr_hlp (st:pp_state) (x:Prop_Expression) (flag:bool) : string =
   let
-    val Class_Expression_uppb     = Class_Expression_upp     (st:pp_state);
-    val Restr_uppb     = Restr_upp     (st:pp_state);
-    val   Prop_Expression_uppb_hlp =   Prop_Expression_upp_hlp (st:pp_state);
+    val Class_Expression_dstrb     = Class_Expression_dstr     (st:pp_state);
+    val Restr_dstrb     = Restr_dstr     (st:pp_state);
+    val   Prop_Expression_dstrb_hlp =   Prop_Expression_dstr_hlp (st:pp_state);
   in
   case x of
     FBot => sBot
@@ -2085,110 +1816,110 @@ and
   | FVar v => TyVariableCond_toString st (v,OProp) (*Prop_ExpressionVarOc_toString false (st:pp_state) v*)
   | FTruth s => (*(eTh, eG, eF)*)
       (parenf (
-        Stmt_Expression_upp (st:pp_state) s (*(FTruthToStmt_Expression bound (eTh, eG, eF))*)
+        Stmt_Expression_dstr (st:pp_state) s (*(FTruthToStmt_Expression bound (eTh, eG, eF))*)
       ) flag)
 
   (*
     let
-      val th' = Val2VTheoryTerm (cur:Nat.t) bound (Class2CEnc bound eTh)
+      val th' = Val2VTheory_Expression (cur:Nat.t) bound (Class2CEnc bound eTh)
       val  g' = Val2VCtx    (cur:Nat.t) bound (Class2CEnc bound eG )
       val  f' = Val2VProp_Expression(cur:Nat.t) bound (Class2CEnc bound eF )
     in
     (parenf (
-      Stmt_Expression_upp bound (AStmt_Expression (th', g', f'))
+      Stmt_Expression_dstr bound (AStmt_Expression (th', g', f'))
     ) flag)
     end
     *)
-(*  ("Prop_ExpressionCodeToProp_Expression("^(Class_Expression_upp bound t)^")") (*Prop_Expression_decode, Prop_ExpressionCodeToProp_Expression *) *)
-  | FNeg f => ""^sNeg^""^(Prop_Expression_uppb_hlp f true)^""
-  | FImpl (f1, f2) => parenf ((Prop_Expression_uppb_hlp f1 true)^sImpl^(Prop_Expression_uppb_hlp f2 true)) flag
-  | FIff  (f1, f2) => parenf ((Prop_Expression_uppb_hlp f1 true)^sIff ^(Prop_Expression_uppb_hlp f2 true)) flag
-  | FAnd  (f1, f2) => parenf ((Prop_Expression_uppb_hlp f1 true)^sAnd ^(Prop_Expression_uppb_hlp f2 true)) flag
-  | FOr   (f1, f2) => parenf ((Prop_Expression_uppb_hlp f1 true)^sOr  ^(Prop_Expression_uppb_hlp f2 true)) flag
+(*  ("Prop_ExpressionCodeToProp_Expression("^(Class_Expression_dstr bound t)^")") (*Prop_Expression_decode, Prop_ExpressionCodeToProp_Expression *) *)
+  | FNeg f => ""^sNeg^""^(Prop_Expression_dstrb_hlp f true)^""
+  | FImpl (f1, f2) => parenf ((Prop_Expression_dstrb_hlp f1 true)^sImpl^(Prop_Expression_dstrb_hlp f2 true)) flag
+  | FIff  (f1, f2) => parenf ((Prop_Expression_dstrb_hlp f1 true)^sIff ^(Prop_Expression_dstrb_hlp f2 true)) flag
+  | FAnd  (f1, f2) => parenf ((Prop_Expression_dstrb_hlp f1 true)^sAnd ^(Prop_Expression_dstrb_hlp f2 true)) flag
+  | FOr   (f1, f2) => parenf ((Prop_Expression_dstrb_hlp f1 true)^sOr  ^(Prop_Expression_dstrb_hlp f2 true)) flag
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
- (* (Class_Expression_upp [(v,ty)] (CEVar v)) *)
- | FFora (ty, bvf) => parenf (sFora^""^(Prop_ExpressionTyBound_upp ty st bvf) ) flag
+ (* (Class_Expression_dstr [(v,ty)] (CEVar v)) *)
+ | FFora (ty, bvf) => parenf (sFora^""^(Prop_ExpressionTyBound_dstr ty st bvf) ) flag
  | FExis (ty, (LBind (v, f))) => parenf (sExis^""^(TyVariable_toString (st:pp_state) (v,ty))
- ^","^(Prop_Expression_upp_hlp (addbind (v,ty) st)(*(cur:Nat.t) ((v,ty)::bound) (cnt:int)*) f true)) flag
-  | FEq (t1,t2) => (Class_Expression_uppb t1)^"="^(Class_Expression_uppb t2)
+ ^","^(Prop_Expression_dstr_hlp (addbind (v,ty) st)(*(cur:Nat.t) ((v,ty)::bound) (cnt:int)*) f true)) flag
+  | FEq (t1,t2) => (Class_Expression_dstrb t1)^"="^(Class_Expression_dstrb t2)
 (*
-  | FExists t => paren(Class_Expression_uppb t)^sExists
-  | CUnique t => paren(Class_Expression_uppb t)^sUnique
+  | FExists t => paren(Class_Expression_dstrb t)^sExists
+  | CUnique t => paren(Class_Expression_dstrb t)^sUnique
 *)
-  | FIn  (t1,t2) => parenf ((Class_Expression_uppb t1)^sIn^(Class_Expression_uppb t2 )) true
+  | FIn  (t1,t2) => parenf ((Class_Expression_dstrb t1)^sIn^(Class_Expression_dstrb t2 )) true
   | FIs  (t ,p ) => parenf (
   if false then
-    (Class_Expression_uppb t )^" "^(Predicate_upp st p)
+    (Class_Expression_dstrb t )^" "^(Predicate_dstr st p)
   else
-    fofx (Predicate_upp st p) (Class_Expression_uppb t)
+    fofx (Predicate_dstr st p) (Class_Expression_dstrb t)
   ) true
-  | FSet  t      => parenf ((Class_Expression_uppb t )^" set"                  ) true
-  | FFunc t      => parenf ((Class_Expression_uppb t )^" function"             ) true
-  | FSub (t1,t2) => parenf ((Class_Expression_uppb t1)^sSub^(Class_Expression_uppb t2)) true
+  | FSet  t      => parenf ((Class_Expression_dstrb t )^" set"                  ) true
+  | FFunc t      => parenf ((Class_Expression_dstrb t )^" function"             ) true
+  | FSub (t1,t2) => parenf ((Class_Expression_dstrb t1)^sSub^(Class_Expression_dstrb t2)) true
 
   | FCF n => n
 
-  | FClosure f => "Closure("^(Prop_Expression_uppb_hlp f true)^")"
-  | FVal va  => (*"Val2Prop_Expression("^*)(Value_upp (st:pp_state) va)(*^")"*) (* no need to print a technical thing *)
+  | FClosure f => "Closure("^(Prop_Expression_dstrb_hlp f true)^")"
+  | FVal va  => (*"Val2Prop_Expression("^*)(Value_dstr (st:pp_state) va)(*^")"*) (* no need to print a technical thing *)
 (*DEPRECATED
-  | FShift fs => Shift_upp (Prop_Expression_upp) (st:pp_state) fs
+  | FShift fs => Shift_dstr (Prop_Expression_dstr) (st:pp_state) fs
 *)
-  | FAntiquote ptt => (*sLAntiquote(*"FAntiquote("*)^(Term_upp OProp (Prop_Expression_upp) st ptt)^sRAntiquote(*")"*)*)
-  string_termantiq (Term_upp OProp (Prop_Expression_upp) st ptt)
+  | FAntiquote ptt => (*sLAntiquote(*"FAntiquote("*)^(Term_dstr OProp (Prop_Expression_dstr) st ptt)^sRAntiquote(*")"*)*)
+  string_termantiq (Term_dstr OProp (Prop_Expression_dstr) st ptt)
   end
 and
- Prop_Expression_upp (st:pp_state) (x:Prop_Expression) = Prop_Expression_upp_hlp (st:pp_state) (x:Prop_Expression) true(*false*)
+ Prop_Expression_dstr (st:pp_state) (x:Prop_Expression) = Prop_Expression_dstr_hlp (st:pp_state) (x:Prop_Expression) true(*false*)
 and
-  Ctx_upp (st:pp_state) (tGamma : Ctx) =
+  Ctx_dstr (st:pp_state) (tGamma : Ctx) =
     case tGamma of
       (XCtx gamma) =>
-        ("["^ (String.concatWith ";" (List.map (Prop_Expression_Expression_upp (st:pp_state)) gamma) )^"]")
+        ("["^ (String.concatWith ";" (List.map (Prop_Expression_Expression_dstr (st:pp_state)) gamma) )^"]")
 (*    | XVar v =>  ... (rn to Ctf_Expression, but mabe it is possible to make better 'a Expression type?) *)
 and
-  Stmt_Expression_upp (st:pp_state) (A:Stmt_Expression) : string = (
+  Stmt_Expression_dstr (st:pp_state) (A:Stmt_Expression) : string = (
     case A of
       (AStmt_Expression (th, tc, tf)) => (*=> Prop_ExpressionVarOc_toString false (st:pp_state) v*)
-(TheoryTerm_upp (st:pp_state) th) ^ (
+(Theory_Expression_dstr (st:pp_state) th) ^ (
    (if (Ctf_Expression_isEmpty tc) then sEnQuad else  (*""*)
      let
-      val s = (Ctf_Expression_upp (st:pp_state) tc)
+      val s = (Ctf_Expression_dstr (st:pp_state) tc)
      in
        ("," ^ s)
      end
    )
-    ) ^ sDerives ^ (Prop_Expression_Expression_upp (st:pp_state) tf)
+    ) ^ sDerives ^ (Prop_Expression_Expression_dstr (st:pp_state) tf)
  )
-and   Ctf_Expression_upp st t = Expression_upp TCtx     Ctx_upp st t
-and  Stmt_Expression_Expression_upp st t = Expression_upp TStmt_Expression   Stmt_Expression_upp st t
-and Restr_Expression_upp st t = Expression_upp TRestr Restr_upp st t
+and   Ctf_Expression_dstr st t = Expression_dstr TCtx     Ctx_dstr st t
+and  Stmt_Expression_Expression_dstr st t = Expression_dstr TStmt_Expression   Stmt_Expression_dstr st t
+and Restr_Expression_dstr st t = Expression_dstr TRestr Restr_dstr st t
 (* second order: *)
-and Class_Expression_Expression_upp st ctt = Expression_upp OClass (Class_Expression_upp) st ctt
-and  Prop_Expression_Expression_upp st ptt = Expression_upp OProp  ( Prop_Expression_upp) st ptt
+and Class_Expression_Expression_dstr st ctt = Expression_dstr OClass (Class_Expression_dstr) st ctt
+and  Prop_Expression_Expression_dstr st ptt = Expression_dstr OProp  ( Prop_Expression_dstr) st ptt
 ;
 
 
 (** old
-(*(String.concatWith ";" (ctx_map (Prop_Expression_upp []) C) )*)
-fun Stmt_Expression_upp (A:Stmt_Expression) : string =
+(*(String.concatWith ";" (ctx_map (Prop_Expression_dstr []) C) )*)
+fun Stmt_Expression_dstr (A:Stmt_Expression) : string =
   case A of
-    (C,F) => "F" ^ (Ctx_upp [] C) ^ sDerives ^ (Prop_Expression_upp [] F)
+    (C,F) => "F" ^ (Ctx_dstr [] C) ^ sDerives ^ (Prop_Expression_dstr [] F)
 ;
 *)
 
-val _ = (    Value_upp_ref :=     Value_upp);
+val _ = (    Value_dstr_ref :=     Value_dstr);
 
-val _ = (Class_Expression_upp_ref := Class_Expression_upp);
+val _ = (Class_Expression_dstr_ref := Class_Expression_dstr);
 
-val _ = ( CongType_upp_ref :=  CongType_upp);
+val _ = ( CongType_dstr_ref :=  CongType_dstr);
 
 (** standard pretty printer **)
 (*(addbind (v,ty) st); pp_init = Nat.zero [] 0*)
 
-val Class_Expression_pp = ref (Class_Expression_upp pp_init);
-val  Prop_Expression_pp = ref (  Prop_Expression_upp pp_init);
-val  Prop_Expression_Expression_pp = ref (  Prop_Expression_Expression_upp pp_init);
+val Class_Expression_pp = ref (Class_Expression_dstr pp_init);
+val  Prop_Expression_pp = ref (  Prop_Expression_dstr pp_init);
+val  Prop_Expression_Expression_pp = ref (  Prop_Expression_Expression_dstr pp_init);
 
-val Stmt_Expression_pp = ref Stmt_Expression_upp;
+val Stmt_Expression_pp = ref Stmt_Expression_dstr;
 
 fun use_color () =
   USUAL_COLOR:=Color_Off(*NORMAL*);
@@ -2252,7 +1983,7 @@ fun proce
       (* (locf tag_Stmt_Expression     Stmt_Expression_f u) o *)
       (* (locf tag_Thm       Thm_f u) o *)
       (* (locf tag_Prf       Prf_f u) o *)
-      (* (locf tag_TheoryTerm TheoryTerm_f u) o *)
+      (* (locf tag_Theory_Expression Theory_Expression_f u) o *)
       (fn x => x)
     )
     NONE
@@ -2305,7 +2036,7 @@ and
   case s of
     AStmt_Expression (th, c, f) => AStmt_Expression
     (
-      (TheoryTerm_compaq th),
+      (Theory_Expression_compaq th),
       (Ctx_compaq c),
       (Prop_Expression_compaq f)
     )
@@ -2316,7 +2047,7 @@ and
   | VProp f   => VProp (Prop_Expression_compaq f)
   | VClass t => VClass (Class_Expression_compaq t)
   | VCtx c  => VCtx (Ctx_compaq c)
-  | VTheoryTerm th => VTheoryTerm (TheoryTerm_compaq th)
+  | VTheory_Expression th => VTheory_Expression (Theory_Expression_compaq th)
   | VPrf   p => (ERROR "(todo Prf_compaq)")
   | VRestr r => VRestr (Restr_compaq r)
   | VStmt_Expression  s => VStmt_Expression (Stmt_Expression_compaq s)
@@ -2340,7 +2071,7 @@ and CongType_compaq (ty:CongType) : CongType =
 (* ------- *)
   | TValue  => TValue
   | OType   => TTyp
-and TheoryTerm_compaq (th:TheoryTerm) : TheoryTerm =
+and Theory_Expression_compaq (th:Theory_Expression) : Theory_Expression =
   case th of
     Tau => Tau
   | Fau => Fau
@@ -2486,7 +2217,7 @@ and
   case s of
     AStmt_Expression (th, c, f) => AStmt_Expression
     (
-      (  TheoryTerm_meta th),
+      (  Theory_Expression_meta th),
       (     Ctf_Expression_meta c ),
       (Prop_Expression_Expression_meta f )
     )
@@ -2494,7 +2225,7 @@ and
     Syntax_meta (sva:Syntax) : Syntax =
   case sva of
     SECtx          c => SECtx        (     Ctf_Expression_meta c )
-  | SETheory      th => SETheory     (  TheoryTerm_meta th)
+  | SETheory      th => SETheory     (  Theory_Expression_meta th)
   | SEPrf          p => (ERROR "(todo Prf_meta)")
   | SERestr        r => SERestr      (   Restr_Expression_meta r )
   | SEStmt_Expression         s => SEStmt_Expression       (    Stmt_Expression_Expression_meta s )
@@ -2514,7 +2245,7 @@ and SetType_meta (ty:SetType) : SetType =
   | SYTheory     => SYTheory
   | SYPrf        => SYPrf
   | SYRestr      => SYRestr
-  | SYStmt_Expression       => SYStmt_Expression
+  | SYStmt       => SYStmt
   (*
   | SYProp       => SYProp
   *)
@@ -2523,7 +2254,7 @@ and CongType_meta (ty:CongType) : CongType =
     OClass        => OClass
   | OSmallType st => (OSmallType (SetType_meta st))
   | OProp         => OProp
-and TheoryTerm_meta (th:TheoryTerm) : TheoryTerm =
+and Theory_Expression_meta (th:Theory_Expression) : Theory_Expression =
   case th of
     Tau => Tau
   | Fau => Fau
@@ -2599,7 +2330,7 @@ and Prop_Expression_meta (A:Prop_Expression): Prop_Expression =
   | FShift ts => FShift (Shift_meta Prop_Expression_meta ts)
 *)
   | FAntiquote ptt => FAntiquote (Term_meta (*OClass*) (Prop_Expression_meta) (*st*) ptt)
-(*  | CEAntiquote ctt => "CEAntiquote("^(Term_upp OClass (Class_Expression_upp) st ctt)^")"*)
+(*  | CEAntiquote ctt => "CEAntiquote("^(Term_dstr OClass (Class_Expression_dstr) st ctt)^")"*)
 and Prop_ExpressionLBound_meta bvf = LBound_meta Prop_Expression_meta bvf
 and Predicate_meta (p:Predicate) : Predicate =
   case p of
@@ -2711,7 +2442,7 @@ fun Stmt_Expression_isFree (st:isFree_state) (s:Stmt_Expression) : bool =
   case s of
     AStmt_Expression (th, tc, tf) =>
     (
-      (TheoryTerm_isFree (st:isFree_state) th)
+      (Theory_Expression_isFree (st:isFree_state) th)
         orelse
       (Ctf_Expression_isFree (st:isFree_state) tc)
         orelse
@@ -2725,7 +2456,7 @@ let
 in
   case sva of
     SECtx         c => (   Ctf_Expression_isFree (st:isFree_state) c )
-  | SETheory     th => (TheoryTerm_isFree (st:isFree_state) th)
+  | SETheory     th => (Theory_Expression_isFree (st:isFree_state) th)
   | SEPrf         p => (ERROR "(todo Prf_isFree)")
   | SERestr       r => (Restr_Expression_isFree (st:isFree_state)  r )
   | SEStmt_Expression        s => ( Stmt_Expression_Expression_isFree  (st:isFree_state) s )
@@ -2754,7 +2485,7 @@ and SetType_isFree (st:isFree_state) (ty:SetType) : bool =
   | SYTheory     => false
   | SYPrf        => false
   | SYRestr      => false
-  | SYStmt_Expression       => false
+  | SYStmt       => false
 and CongType_isFree (st:isFree_state) (ty:CongType) : bool =
   case ty of
     OClass  => false
@@ -2762,7 +2493,7 @@ and CongType_isFree (st:isFree_state) (ty:CongType) : bool =
 (* ------- *)
   | TValue => false
   | OType  => false
-and TheoryTerm_isFree (st:isFree_state) (th:TheoryTerm) : bool =
+and Theory_Expression_isFree (st:isFree_state) (th:Theory_Expression) : bool =
   case th of
     Tau => false
   | Fau => false
@@ -2823,7 +2554,7 @@ in
     | CEncProp  f =>  Prop_Expression_isFree (Variable_meta x) f
     | CEncCtx   g =>   Ctf_Expression_isFree (Variable_meta x) g
   (*
-    | CEncTheory th => false (* todo: TheoryTerm_isFree (Variable_meta x) (aqtcnt:nat) th *)
+    | CEncTheory th => false (* todo: Theory_Expression_isFree (Variable_meta x) (aqtcnt:nat) th *)
   *)
     | CEncTau => false
     | CEncFau => false
@@ -3440,7 +3171,7 @@ and
     AStmt_Expression (th, tc, tf) => Option.map AStmt_Expression
     (
       Option_map3 (fn e1 => fn e2 => fn e3 => (e1,e2,e3))
-      (    TheoryTerm_simsubst  (ss:ss_state) th )
+      (    Theory_Expression_simsubst  (ss:ss_state) th )
       (       Ctf_Expression_simsubst  (ss:ss_state) tc )
       (  Prop_Expression_Expression_simsubst  (ss:ss_state) tf )
     )
@@ -3459,7 +3190,7 @@ Also not all sets are storable, so it is not possible to fully implement SML-typ
     (*VVariable v => SOME (VVariable v) (* TODO! *)
   |*)
        SECtx       c => Option.map    SECtx     (   Ctf_Expression_simsubst  (ss:ss_state) c )
-  | SETheory      th => Option.map SETheory     (TheoryTerm_simsubst  (ss:ss_state) th)
+  | SETheory      th => Option.map SETheory     (Theory_Expression_simsubst  (ss:ss_state) th)
   |    SEPrf       p => (ERROR "(todo Prf_meta)")
   |  SERestr       r => Option.map  SERestr     ( Restr_Expression_simsubst  (ss:ss_state) r )
   |   SEStmt_Expression       s => Option.map   SEStmt_Expression     (  Stmt_Expression_Expression_simsubst  (ss:ss_state) s )
@@ -3500,7 +3231,7 @@ and CongType_simsubst  (ss:ss_state) (ty:CongType) : CongType option =
     OClass      => OClass
   | OSmallType sty  => OSmallType sty(*Option.map OSmallType (SetType_simsubst acc rl aqtccnt sty)*)
   ))
-and TheoryTerm_simsubst  (ss:ss_state) (th:TheoryTerm) : TheoryTerm option =
+and Theory_Expression_simsubst  (ss:ss_state) (th:Theory_Expression) : Theory_Expression option =
   (SOME (
   case th of
     Tau => Tau
@@ -3692,10 +3423,10 @@ val Tau = CEncTau;
 val Fau = CEncFau;
 *)
 (**
-val EncTau = CEncTheoryTerm CTau;
-val EncFau = CEncTheoryTerm CFau;
+val EncTau = CEncTheory_Expression CTau;
+val EncFau = CEncTheory_Expression CFau;
 
-fun Truth theoryarg ctxarg fmarg = FTruth ((EncTheoryTerm theoryarg), (EncCtx ctxarg), (EncProp_Expression fmarg));
+fun Truth theoryarg ctxarg fmarg = FTruth ((EncTheory_Expression theoryarg), (EncCtx ctxarg), (EncProp_Expression fmarg));
 
 (* no need, it will not be printed *)
 **)
@@ -3809,7 +3540,7 @@ fun InCtx_Stmt_Expression ((EQuote (XCtx l)):Ctx Expression) ((AStmt_Expression 
 A|-A
 **)
 
-fun Ident_Stmt_Expression (th:TheoryTerm) (tA:Prop_Expression Expression) : Stmt_Expression =
+fun Ident_Stmt_Expression (th:Theory_Expression) (tA:Prop_Expression Expression) : Stmt_Expression =
   (AStmt_Expression (th, EQuote (XCtx [tA]), tA));
 
 (* The following rule is too general, but should I tolerate it? *)
@@ -3951,7 +3682,7 @@ fun Or2R_Stmt_Expression (f1:Prop_Expression_Expression)(m:Stmt_Expression): Stm
 **)
 
 fun assert_same_theories funame wau1 wau2 =
-  (if not((TheoryTerm_eq wau1 wau2)) then
+  (if not((Theory_Expression_eq wau1 wau2)) then
     ERROR (funame^": Different theories!")
   else
     ()
@@ -3970,7 +3701,7 @@ fun OrL_Stmt_Expression (s1:Stmt_Expression)(s2:Stmt_Expression): Stmt_Expressio
   assert_same_theories "OrL" wau1 wau2;
   let val wau = wau1 in
 (*
-  (if not((TheoryTerm_eq wau1 wau2)) then
+  (if not((Theory_Expression_eq wau1 wau2)) then
     ERROR "OrL: Different theories!"
   else
 *)
@@ -4447,7 +4178,7 @@ fun decode_fm (t:Class_Expression) : Prop_Expression =
 
 *)
 (*(eTh, eG, eF)
-      FTruth (CEnc (VTheoryTerm Fau),CEnc valG,CEnc valA) => (AStmt_Expression (Fau, (Val2VCtx [] valG), (Val2VProp_Expression [] valA)))
+      FTruth (CEnc (VTheory_Expression Fau),CEnc valG,CEnc valA) => (AStmt_Expression (Fau, (Val2VCtx [] valG), (Val2VProp_Expression [] valA)))
 
 *)
 
@@ -4479,7 +4210,7 @@ fun Omnis_Stmt_Expression (TGA:Stmt_Expression) : Stmt_Expression =
 (*
   case GA of
     (AStmt_Expression (Fau, G, A)) =>
-      (AStmt_Expression (Fau, (XCtx []), FTruth (CEnc (VTheoryTerm Fau), CEnc (VCtx G), CEnc (VProp_Expression A))))
+      (AStmt_Expression (Fau, (XCtx []), FTruth (CEnc (VTheory_Expression Fau), CEnc (VCtx G), CEnc (VProp_Expression A))))
 ;
 *)
 fun MP_Stmt_Expression (A:Stmt_Expression)(AtoB:Stmt_Expression) : Stmt_Expression =
@@ -5129,10 +4860,10 @@ end;
 open Thm;
 
 (* some additional pretty printing, because it was not possible to define beforehand *)
-fun Thm_upp (A:Thm) : string =
-  Stmt_Expression_upp pp_init (Thm.Stmt_Expression A)
+fun Thm_dstr (A:Thm) : string =
+  Stmt_Expression_dstr pp_init (Thm.Stmt_Expression A)
 ;
-val  Thm_pp = ref  Thm_upp;
+val  Thm_pp = ref  Thm_dstr;
 (* show theorem *)
 fun Thm_show (te:Thm) = print_endl (!Thm_pp te);
 
@@ -5550,12 +5281,12 @@ fun ExisR_tac (va:Value)(g:Goal) : Goal list * Validation =
       FExis (ty,(LBind (x,A))) => (
   let
     val Atx_opt = (Prop_Expression_subst va Nat.zero x A)
-    (*val _ = print_endl ("debug1: "^ (Prop_Expression_upp A))*)
+    (*val _ = print_endl ("debug1: "^ (Prop_Expression_dstr A))*)
   in
       case Atx_opt of
         NONE => (raise (excErr "ExisR_tac: such substitution is not possible!"))
       | SOME Atx =>
-        (*let val _ = print_endl ("debug2: "^ (Prop_Expression_upp Atx)) in*)
+        (*let val _ = print_endl ("debug2: "^ (Prop_Expression_dstr Atx)) in*)
       let val newgoal = (AStmt_Expression (th, (EQuote (XCtx Ant)), (EQuote Atx))) in (
       Stmt_Expression_show newgoal;
       ([newgoal], (ExisR_tac_val (EQuote A) va x))
@@ -7018,9 +6749,9 @@ fun main_DEMO() = (
   **)
 
 (*
-  val CEncTau = CEnc (VTheoryTerm Tau);
-  val CEncFau = CEnc (VTheoryTerm Fau);
-  val CEncQau = CEnc (VTheoryTerm Qau);
+  val CEncTau = CEnc (VTheory_Expression Tau);
+  val CEncFau = CEnc (VTheory_Expression Fau);
+  val CEncQau = CEnc (VTheory_Expression Qau);
 *)
 (*(CMetaProp_Expression (CMetaClass ))*)
   val vphicode = namelvl (sphi^sCode, Nat.zero, SOME Nat.zero)
@@ -7037,7 +6768,7 @@ fun main_DEMO() = (
     let
     (*val stm1 = Stmt_Expression Tau ectx (CMetaProp_Expression (CMetaClass tphi));*)
     val stm1 = Stmt_Expression Tau ectx efphi(*(EQuote fphi)*);
-    val _ = Stmt_Expression_upp pp_init stm1;
+    val _ = Stmt_Expression_dstr pp_init stm1;
     (*  val _ = print_endl ("03");*)
     val f001 = Truth stm1;
     (*    val _ = print_endl ("04");*)
@@ -7061,9 +6792,9 @@ fun main_DEMO() = (
   );
 
   (*val f007 = Fora (vphicode,OClass) (Impl (Is tphi PProp_Expression ) f006);*)
-  val _ = print_endl ("Let "^(TheoryTerm_upp pp_init Qau)^" be Robinson's arithmetic.");
-  val _ = print_endl ("Let "^(TheoryTerm_upp pp_init Tau)^" be a recursively axiomatizable theory of classes. (The base theory of the proof assistant.)");
-  val _ = print_endl ("Let "^(TheoryTerm_upp pp_init Fau)^" be an extension(not recursively axiomatizable) of "^(TheoryTerm_upp pp_init Tau)^" (in the extension\n\
+  val _ = print_endl ("Let "^(Theory_Expression_dstr pp_init Qau)^" be Robinson's arithmetic.");
+  val _ = print_endl ("Let "^(Theory_Expression_dstr pp_init Tau)^" be a recursively axiomatizable theory of classes. (The base theory of the proof assistant.)");
+  val _ = print_endl ("Let "^(Theory_Expression_dstr pp_init Fau)^" be an extension(not recursively axiomatizable) of "^(Theory_Expression_dstr pp_init Tau)^" (in the extension\n\
 \ of the language that has all Henkin constants), which is complete,\n\
 \ and admits the reflection axiom.");
   val _ = print_endl ("The introducing of the types allows to hide both "^sGoedel^"'s encoding and decoding,\n and to keep all variables on the same metalevel.");
@@ -7092,11 +6823,11 @@ fun main_DEMO() = (
   (*TODO*)
 (* sssss !Prop_Expression_pp *)
   val f  = (QuoteProp_Expression (In (AntiquoteClass ctta) ctb));
-  val Prop_Expression_Expression_upp = Expression_upp (OProp:CongType) (Prop_Expression_upp:pp_state -> Prop_Expression -> string) pp_init;
+  val Prop_Expression_Expression_dstr = Expression_dstr (OProp:CongType) (Prop_Expression_dstr:pp_state -> Prop_Expression -> string) pp_init;
   fun InBold i j = (QuoteProp_Expression (In (AntiquoteClass i) (AntiquoteClass j)))
   val f2 = (InBold ctta (QuoteClass ctb));
   val _ = print_endl ((sectioncolor^"Example of computation of antiquotations"^Color_Off^":\n")^
-                            (Prop_Expression_Expression_upp f2)^"  "^ sRSquiggle ^"  "^(Prop_Expression_Expression_upp (f)));
+                            (Prop_Expression_Expression_dstr f2)^"  "^ sRSquiggle ^"  "^(Prop_Expression_Expression_dstr (f)));
   (**)
   (* TODO!!!: val _ = print_endl ((!Prop_Expression_pp (QuoteProp_Expression f))^"  "^ sIff ^"  "^(!Prop_Expression_pp (f2))); *)
   (*

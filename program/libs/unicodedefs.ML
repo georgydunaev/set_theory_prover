@@ -437,7 +437,31 @@ val _ = (print_endl q);
 
 **)
 
+val s48="\027(0\106\027(B"
+val s24="\027(0\107\027(B"
+val s68="\027(0\108\027(B"
+val s26="\027(0\109\027(B"
+val s2468="\027(0\110\027(B"
+val s46="\027(0\113\027(B"
+val s268="\027(0\116\027(B"
+val s248="\027(0\117\027(B"
+val s468="\027(0\118\027(B"
+val s246="\027(0\119\027(B"
+val s28="\027(0\120\027(B"
 
+(* (* https://en.wikipedia.org/wiki/Box-drawing_character#Unix,_CP/M,_BBS *)
+    print_endl s48;
+    print_endl s24;
+    print_endl s68;
+    print_endl s26;
+    print_endl s2468;
+    print_endl s46;
+    print_endl s268;
+    print_endl s248;
+    print_endl s468;
+    print_endl s246;
+    print_endl s28;
+*)
   (* forall A: forall B: ((A = B) <-> ((A ⊆ B)/\(A ⊆ B)) ) *)
 
 
