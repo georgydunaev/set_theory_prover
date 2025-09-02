@@ -1,39 +1,29 @@
 (* Loading alphabet: *)
 PolyML.use "types/PreChar.ML";
+signature A_EXPRE =
+sig
+  eqtype expre
+  eqtype ''a_Expre sion
+  eqtype ''a_Expression Expre  
+end;
+
+functor Type2Expressions (A:A_EXPRE) =
+struct
+  open A;
+  type Expre_sion                       =   expre sion;
+  type Expression_Expression            =   Expre_sion Expre sion;
+  type Expression_Expression_Expression =   Expression_Expression Expre sion;
+  (*...*)
+end;
 
 
-structure Y =
+
+structure Y_ONLYTYPES =
 struct 
   open Y_Digit;
-
-(* Preparation for defining lists: *)
-datatype ('Char_Expre___sion, 'Char_Expre___erpxE_list_Expre___sion)
-  Pre_erpxE_list_Expre =
-  HNil
-| HCons of ('Char_Expre___sion) * ('Char_Expre___erpxE_list_Expre___sion)
-;
-
-(*** Intended type: it is defined later. ***)
-(**
-
-datatype 'Char_Expre erpxE_list_Expre =
-  HNil
-| HCons of ('Char_Expre sion) * ('Char_Expre erpxE_list_Expre sion)
-;
-
-type 'Char_Expre erpxE_list_Expre =
-  ('Char_Expre sion, 'Char_Expre___erpxE_list_Expre___sion) Pre_erpxE_list_Expre
-;
-
-**)
-
-(*-----------------------------*)
-(*
-Expre |-> T
-sion |-> rm
-Expression |-> T_rm
-*)
-
+  open PreChar;
+  type Char       = Char.t
+  type Char_Expre = Char.expre
 (*
 
 This definition is different from others in the following sense:
@@ -51,16 +41,6 @@ There are only simulated types in the theory: xxxExpression, xxxExpressionExpres
 *)
 
 (*
-Есть у типа A какие-то конструкторы.
-Консттрукторы типа A_Expre -- такие же, только принимают на вход экспрешены.
-Осталось к ним только добавить переменные и антиквотации. Для этого есть политип sion.
-Канструкторы типа
-*)
-
-(*
-====
-*)
-(*
 type 'Char_Expre erpxE_list_Expre =
   ('Char_Expre sion, 'Char_Expre erpxE_list_Expre sion) Pre_erpxE_list_Expre
 ;
@@ -69,65 +49,11 @@ type String   = Char_Expre erpxE_list_Expre sion;
 
 type Variable = String Expression;
 *)
-(*
-Variable =
-String Expression =
-String Expre sion =
-(Char_Expre erpxE_list_Expre) sion Expre sion =
-
-(('Char_Expre sion, 'Char_Expre erpxE_list_Expre sion) Pre_erpxE_list_Expre) sion Expre sion
-
-*)
-(*
-====
-*)
-(*
-
-String_Expre === 'Char list_Expre  === 'Char_Expre erpxE_list_Expre
-
-*)
-(*
-type String = Char list;
-*)
-
-structure Y_List =
-struct
-  type 'a t = 'a list; (*todo more?*)
-  fun to_list l = l;
-  fun of_list l = l;
-end;
 
 
-structure Y_Char =
-struct
-  open Y_Char0;
-  type expression = Y_Char0.expre sion;
-
-  structure Y_Char_List =
-  struct
-    type t = t Y_List.t;
-    fun of_string s = List.map char2Char (String.explode s);
-    fun to_string l = String.implode (List.map Char2char l);
-
-  end
-  structure List = Y_Char_List;
-end
-
-
-
-structure Y_String =
-struct
-  datatype t  =
-    stri of Y_Char.List.t
-  ;
-  local
-    type String = t
-  in
-    fun of_string (s         : string) : String = stri (Char_List.of_string s);
-    fun to_string ((stri cl) : String) : string = Char_List.to_string cl      ;
-  end
-
-end;
+datatype ('LVariable, 'at) pLBound =
+    LBind of 'LVariable * 'at
+;
 
 (**-----
 datatype Type =
@@ -189,7 +115,7 @@ datatype
   |     PForaR_tree  of  'Prop_Expression * 'Variable * 'Variable * 'CongType * 'self
   |     PExisL_tree  of  'Prop_Expression * 'Variable * 'Variable * 'CongType * 'self
 
-  |   PComprAx_tree  of  'Prop_Expression LBound
+  |   PComprAx_tree  of   ('LVariable, 'Prop_Expression) pLBound
   |  PEpsIndAx_tree  of  'Class_Expression
   |  PPowSetAx_tree  of  'Class_Expression
   |     PEqDef_tree  of   'LVariable * 'LVariable
@@ -309,7 +235,7 @@ datatype SetType =
   | SYPi of SetType LBound (* todo: move to CongType *)
   (** It is here instead of "Expr LBound", since range must be a small type, not a function. **)
   (**** Universes: (Assuming Tarski's axiom.) ****)
-  | SYUn of nat (** A simple variant of implementation. ToDo: index type for universes. **)
+  | SYUn of Nat.t (** A simple variant of implementation. ToDo: index type for universes. **)
   (** SYCongTypeTerms is a set-level type of terms of any particular conglomerate-level type. **)
 (* LATER
   | SYCongTypeTerms of CongType_Expre sion
@@ -370,9 +296,9 @@ datatype pTheory =  (* todo: rename to (Theory_Expre sion)? *)
 ;
 
 datatype 
-  ('A,'self) pList =
+  ('a,'self) pList =
     pLNil
-  | pLCons of 'A * 'self
+  | pLCons of 'a * 'self
 ;
 (** For example, the usual list polytype can be defined this way:
 "
@@ -383,25 +309,26 @@ datatype 'A List =
 
 
 **)
-(*
-datatype
-  'A_Expression List_Expre =
-  HLE of ('A_Expression, 'A_Expression List_Expre sion) pList;
-;
-*)
+
 datatype 
   'Fm_List pCtx =
      pLCons of 'Fm_List 
 ;
 
-
-datatype  'A_Expre erpxE_List_Expre =
-  HL of ('A_Expre sion, 'A_Expre erpxE_List_Expre sion) pList
-(* questionable
-and
-    'A_Expression List_Expre =
-  HLE of ('A_Expression, 'A_Expression List_Expre sion) pList;
+(*
+datatype Char_List =
+  TCL of (Char, Char_List) pList
+and Char_List_Expre = 
+  HCL of (Char_Expre sion, Char_List_Expre sion) pList
 *)
+datatype 'a List =
+  List_id of ('a, 'a List) pList
+and 'a_Expre erpxE_List_Expre = 
+  HL of ('a_Expre sion, 'a_Expre erpxE_List_Expre sion) pList
+and Char_List =
+  Char_List_id of (Char,Char_List) pList
+and Char_List_Expre = 
+  HCL of Char_Expre erpxE_List_Expre
 and Predicate_Expre =
   HD of ((Prop_Expre sion) LBound)
 and CongType_Expre = 
@@ -461,7 +388,7 @@ and Fm =
 and Fm_Expre =
   HF of Fm Expre sion
 and Ctx = 
-  Ctx_id of Fm list
+  Ctx_id of Fm List
 and Ctx_Expre = 
   Ctx_Expre_id of Fm_Expre erpxE_List_Expre
 (*+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*)
@@ -471,19 +398,32 @@ datatype
     HNil
   | HCons of ('A_expre sion) * ('A_expre erpxE_list_Expre sion)
 *)
+(*
 and
-  String_Expre  = (*transparent?*)
-    strih of Char_Expre erpxE_List_Expre sion (*transparent?*)
+  Char = char
+and
+  Char_Expre = char
+*)
+and
+  String =
+    String_id of Char List
+and
+  String_Expre  =
+    HS of Char_Expre erpxE_List_Expre sion
+
 and
   Variable =
-    vari  of String.t
+    vari  of String
 and
   Variable_Expre =
     Hvari of String_Expre sion
 and
+  LVariable =
+    LVariable_id of Variable
+and
   'a_expre sion = (** Type that adds variables and delayed computations. **)
   (*Variable: (EVar "х") represents (x:'a Expression)*)
-    EVar    of Variable(* Variables for expressions! (not for 'a). *)
+    EVar    of Variable (* Variables for expressions! (not for 'a). *)
   (* Transparent injection of expressions 'a *)
   | EInject of 'a_expre (* It injects all constants of the type 'a_Expre. *)
   | ELazy   of 'a_expre sion Expre sion
@@ -551,7 +491,10 @@ and
   CongType_Expre =
     CongType_Expre_id of (Predicate_Expre sion) pCongType
 *)
+and 'at LBound =
+ LBound_id of (Variable, 'at) pLBound
 ;
+
 
 type Class_Expression = Class_Expre sion;
 
@@ -613,27 +556,17 @@ fun EQuote (x:'a_Expre sion) : 'a_Expre sion Expression = EInject (HInject x); (
   structure Void = Y_Void;
   structure Unit = Y_Unit;
   *)
+(*  
   structure Bool = Y_Bool;
   structure Char = Y_Char;
   structure Nat  = Y_Nat ;
   structure List = Y_List;
-
-end; (* end of structure Y *)
-
+*)
 
 
-signature A_EXPRE =
-sig
-  eqtype Expre
-end;
 
-functor Type2Expressions (A:A_EXPRE) =
-struct
-  type Expre_sion                       = A.Expre sion;
-  type Expression_Expression            =   Expre_sion Expression;
-  type Expression_Expression_Expression =   Expression_Expression Expression;
-  (*...*)
-end;
+
+
 
 structure Prop_Expre = struct type Expre = Prop_Expre end;
 
@@ -673,13 +606,7 @@ type       Prf_Expression =       Prf_Expre sion;
 type     Restr_Expression =     Restr_Expre sion;
 *)
 (*--------------*)
-type LVariable = Variable;
-
-datatype 'at LBound =
-    LBind of LVariable * 'at
-;
-type Char_List_Expre      = Char_Expre erpxE_List_Expre;
-type Char_List_Expression = Char_List_Expre sion;
+end; (* end of structure Y *)
 
 
 (*-----------------------------*)
@@ -709,14 +636,14 @@ type isFree_state =
 {
   field_bovar : BOUND,
   field_x:TyVariable,
-  field_aqtcnt:nat
+  field_aqtcnt:Nat.t
 };
 
 type ss_state =
 {
   field_acc   : TYPEDVARLIST,
   field_rl    : Restr list,
-  field_aqtcnt: nat
+  field_aqtcnt: Nat.t
 };
 
 type ''a CongSpec =
@@ -729,21 +656,9 @@ type ''a CongSpec =
 
 
 (*************)
-type LVariable = Variable; (* specifically for the case when the variable is of type TClass *)
-
-(*
-fun LVar (x:Variable) : LVariable = x;
-
-datatype LVariable =
-  LVar of Variable
-;
-*)
-
 (** SML-type of bindings: **)
 (* 1) for cases when the type is known automatically to be a "Class": *)
-datatype 'at LBound =
-    LBind of LVariable * 'at
-;
+
 
 (* 2) for cases when the type is not known: *)
 
@@ -754,6 +669,46 @@ datatype ('CongType,'at) GTyBound =
 ;
 
 
+(*********************)
+(*
+structure Y_List =
+struct
+  type 'a t = 'a list; (*todo more?*)
+  fun to_list l = l;
+  fun of_list l = l;
+end;
+
+
+structure Y_Char =
+struct
+  open Y_Char0;
+  type expression = Y_Char0.expre sion;
+
+  structure Y_Char_List =
+  struct
+    type t = t Y_List.t;
+    fun of_string s = List.map char2Char (String.explode s);
+    fun to_string l = String.implode (List.map Char2char l);
+
+  end
+  structure List = Y_Char_List;
+end
 
 
 
+structure Y_String =
+struct
+  datatype t  =
+    stri of Y_Char.List.t
+  ;
+  local
+    type String = t
+  in
+    fun of_string (s         : string) : String = stri (Char_List.of_string s);
+    fun to_string ((stri cl) : String) : string = Char_List.to_string cl      ;
+  end
+
+end;
+
+
+*)
