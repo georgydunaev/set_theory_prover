@@ -389,26 +389,26 @@ val special_Char_Expression_Expression_dstr_ref : (pp_state->(Char_Expre sion Ex
 
 
 
-val general_Char_Expre_erpxE_List_Expression_dstr_ref : (pp_state->(Char_Expre erpxE_List_Expre sion)->string) ref =
+val general_Char_List_Expression_dstr_ref : (pp_state->(Char_List_Expre sion)->string) ref =
   ref blank;
-fun general_Char_Expre_erpxE_List_Expression_dstr pp ce = !general_Char_Expre_erpxE_List_Expression_dstr_ref pp ce;
+fun general_Char_List_Expression_dstr pp ce = !general_Char_List_Expression_dstr_ref pp ce;
 
-val general_Char_Expre_erpxE_List_Expression_Expression_dstr_ref : (pp_state->(Char_Expre erpxE_List_Expre sion Expression)->string) ref =
-  ref blank;
-(*...*)
-
-val special_Char_Expre_erpxE_List_Expression_dstr_ref : (pp_state->(Char_Expre erpxE_List_Expre sion)->string) ref =
-  ref blank;
-fun special_Char_Expre_erpxE_List_Expression_dstr pp ce = !special_Char_Expre_erpxE_List_Expression_dstr_ref pp ce;
-
-val special_Char_Expre_erpxE_List_Expression_Expression_dstr_ref : (pp_state->(Char_Expre erpxE_List_Expre sion Expression)->string) ref =
+val general_Char_List_Expression_Expression_dstr_ref : (pp_state->(Char_List_Expre sion Expression)->string) ref =
   ref blank;
 (*...*)
 
+val special_Char_List_Expression_dstr_ref : (pp_state->(Char_List_Expre sion)->string) ref =
+  ref blank;
+fun special_Char_List_Expression_dstr pp ce = !special_Char_List_Expression_dstr_ref pp ce;
 
-continue here
+val special_Char_List_Expression_Expression_dstr_ref : (pp_state->(Char_List_Expre sion Expression)->string) ref =
+  ref blank;
+(*...*)
+
+
+(*continue here*)
 fun general_Char_List_Expression_dstr pp ce = 
-  general_Char_Expre_erpxE_List_Expression_dstr pp ce ;
+  general_Char_List_Expression_dstr pp ce ;
 
 val String_Expression_dstr_ref : ((pp_state)->(String_Expression)->string) ref = ref blank;
 fun String_Expression_dstr (pp:pp_state) (se:String_Expression) : string =
@@ -430,18 +430,17 @@ val Variable_Expression_Expression_dstr_ref : (pp_state->(Variable_Expression Ex
 *)
 (* GENERAL FUNCTION *)
 
-fun general_Char_List_Expre_dstr (pp:pp_state) ((Char_List_Expre_id (HL clh)):Char_List_Expre) : string =
+fun general_Char_List_Expre_dstr (pp:pp_state) ((HL clh):Char_List_Expre) : string =
 (*
-Char_List_Expre === (Char_Expre erpxE_List_Expre)
+Char_List_Expre === (Char_List_Expre)
 "todo"
 *)
   case clh of
     pLNil  => "[]"
-  | pLCons ((ce,  ta):(Char_Expre sion) * (Char_Expre erpxE_List_Expre sion)) =>
+  | pLCons ((ce,  ta):(Char_Expression) * (Char_List_Expression)) =>
       (general_Char_Expression_dstr (aqreset pp) ce)
       ^"::"^
-      "?"
-      (*(general_Char_List_Expression_dstr (alqu pp) (EInject (Char_List_Expre_id (HL ta)))) *)
+      (general_Char_List_Expression_dstr (alqu pp) ((*EInject*) ((*HL*) ta))) 
 (* this is not good, but works:
       (Char_Expression_dstr pp ce)
       ^
@@ -451,7 +450,7 @@ Char_List_Expre === (Char_Expre erpxE_List_Expre)
 (*******************
 Avoid synonyms because of this
 
-fun asdfg (x: (Char_Expre erpxE_List_Expre sion) ) : (Char_List_Expre sion) =
+fun asdfg (x: (Char_List_Expre sion) ) : (Char_List_Expre sion) =
   case x of
     EVar   (v:Variable) => EVar v 
   | EInject (clh) =>  EInject (Char_List_Expre_id clh)
@@ -461,18 +460,33 @@ fun asdfg (x: (Char_Expre erpxE_List_Expre sion) ) : (Char_List_Expre sion) =
 *********************)
 
 (* SPECIAL FUNCTION FOR THE TYPE STRING *)
-fun special_Char_List_Expre_dstr (pp:pp_state) ((HL clh):Char_Expre erpxE_List_Expre) : string =
+(*fun special_Char_List_Expre_dstr pp = general_Char_List_Expre_dstr pp;*)
+fun special_Char_List_Expre_dstr (pp:pp_state) ((HL clh):Char_List_Expre) : string =
+(*
+Char_List_Expre === (Char_List_Expre)
+"todo"
+*)
+  case clh of
+    pLNil  => ""
+  | pLCons ((ce,  ta):(Char_Expression) * (Char_List_Expression)) =>
+      (special_Char_Expression_dstr (aqreset pp) ce)
+      ^""^
+      (special_Char_List_Expression_dstr (alqu pp) ((*EInject*) ((*HL*) ta))) 
+
+(*
+fun special_Char_List_Expre_dstr (pp:pp_state) ((HL clh):Char_List_Expre) : string =
 (*
 Char_List_Expre === (Char_Expre erpxE_List_Expre)
 "todo"
 *)
   case clh of
     pLNil  => ""
-  | pLCons ((ce,ta):(Char_Expre sion) * (Char_Expre erpxE_List_Expre sion)) =>
+  | pLCons ((ce,ta):(Char_Expre sion) * (Char_List_Expression)) =>
       (special_Char_Expression_dstr ((*aqreset!*)alqu pp) ce)
       ^
-      (special_Char_List_Expression_dstr (alqu pp) (asdfg ta))
+      (special_Char_List_Expression_dstr (alqu pp) (EInject ta))
 ;
+*)
 (*
 val Char_List_Expre_dstr = general_Char_List_Expre_dstr;
 *)
@@ -481,20 +495,20 @@ val Char_List_Expre_dstr = general_Char_List_Expre_dstr;
 (*FIRST: something different*)
 (*fun surr (f:string->string) (g_pp:'a->string) (pp:pp_state) (a:'a) : string = *)
 
-fun Char_dstr       (pp:pp_state) (c :Char      ) : string =
-  str (Char2char c)
+fun Char_dstr       (_:pp_state) (c :Char      ) : string =
+  str (MyChar.to_char c)
 (* good
   surr string_charquote str pp (Char2char c)
 *)
 ;
 
 fun general_Char_Expre_dstr (pp:pp_state) (ce:Char_Expre) : string =
-  surr string_charquote str pp (Char2char (Char_Expre2Char ce)) (*todo refact*)
+  surr string_charquote str pp (MyChar.to_char (MyChar.of_expre ce)) (*todo refact*)
 (*Char_dstr ((aqreset) pp) ce*)
 ;
 
 fun special_Char_Expre_dstr (pp:pp_state) (ce:Char_Expre) : string =
-   (str (Char2char (Char_Expre2Char ce)))
+   (str (MyChar.to_char (MyChar.of_expre ce)))
 (*Char_dstr ((aqreset) pp) ce*)
 ;
 (*
@@ -505,7 +519,7 @@ fun Char_List_dstr (pp:pp_state) (c:Char_List) : string =
 *)
 fun Char_List_dstr (pp:pp_state) (cl:Char_List) : string =
   let
-    val sl  = (List.map (Char_dstr (aqreset pp)) (List2list cl))
+    val sl  = (List.map (Char_dstr (aqreset pp)) (MyList.to_list cl))
     val cct = (String.concatWith ";" sl)
     val ret = (surr string_list (fn x=>x) (aqreset pp) cct) (*???*)
     (*val ret = ("["^cct^"]")*)
@@ -522,7 +536,7 @@ fun Char_List_dstr (pp:pp_state) (cl:Char_List) : string =
 fun String_dstr (pp:pp_state) (s:String) : string =
   case s of
     stri cl => (*Char_List2string cl*)
-      ("("^(surr string_textquote (Char_List2string) (aqreset pp) cl)^":String)")
+      ("("^(surr string_textquote (MyChar_List.to_string) (aqreset pp) cl)^":String)")
 (*
       surroundnew_dstr string_textquote Char_List_dstr (alqu pp) cle  (*wrong!*)
 *)

@@ -332,8 +332,15 @@ and 'a_Expre erpxE_List_Expre =
   HL of ('a_Expre sion, 'a_Expre erpxE_List_Expre sion) pList
 and Char_List =
   Char_List_id of (Char,Char_List) pList
+(* it creates problems
 and Char_List_Expre =
   Char_List_Expre_id of Char_Expre erpxE_List_Expre
+*)
+(*
+Is it needed?
+and Char_List_Expression =
+  Char_List_Expression_id of Char_Expre erpxE_List_Expre sion
+*)
 (*  HCL of Char_Expre erpxE_List_Expre *)
 and Predicate_Expre =
   HD of ((Prop_Expre sion) LBound)
@@ -597,7 +604,10 @@ type Theory_Expression = Theory_Expre sion;
 type  Class_Expression =  Class_Expre sion;
 
 
+type Char_List_Expre = Char_Expre erpxE_List_Expre; (*avoid it*)
+type Char_List_Expression = Char_List_Expre sion;
 
+type Char_Expression = Char_Expre sion;
 (*--------------*)
 
 type 'a_expression Expression = 'a_expression Expre sion;

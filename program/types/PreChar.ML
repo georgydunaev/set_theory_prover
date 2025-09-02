@@ -159,8 +159,8 @@ struct
     (*but it's better to do it via datatype *)
     fun HInject    (x:Char) : Char_Expre = x; (*BAD NAMING!*)
     
-    fun Char2Char_Expre (x:Char) : Char_Expre = x;
-    fun Char_Expre2Char (x:Char_Expre) : Char = x; (* since Char is just an Enumeration, it is possible *)
+    fun to_expre (x:Char) : Char_Expre = x;
+    fun of_expre (x:Char_Expre) : Char = x; (* since Char is just an Enumeration, it is possible *)
   end
 end;
 (*
