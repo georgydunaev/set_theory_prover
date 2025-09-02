@@ -141,7 +141,7 @@ datatype Char_Expre = (*transparent*)
 
 structure PreChar =
 struct
-structure Char =
+structure MyChar =
 struct
   type t = char;
   type expre = t;
@@ -155,7 +155,7 @@ struct
     (* A constructor is called trivial, when it has no parameters. *)
      (* It is possible, since Char has no non-trivial constructors.*)
     (*but it's better to do it via datatype *)
-    fun Char_HInject    (x:Char) : Char_Expre = x; (*BAD NAMING!*)
+    fun HInject    (x:Char) : Char_Expre = x; (*BAD NAMING!*)
     
     fun Char2Char_Expre (x:Char) : Char_Expre = x;
     fun Char_Expre2Char (x:Char_Expre) : Char = x; (* since Char is just an Enumeration, it is possible *)

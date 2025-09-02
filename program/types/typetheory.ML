@@ -18,12 +18,12 @@ end;
 
 
 
-structure Y_ONLYTYPES =
+structure Y =
 struct 
   open Y_Digit;
   open PreChar;
-  type Char       = Char.t
-  type Char_Expre = Char.expre
+  type Char       = MyChar.t
+  type Char_Expre = MyChar.expre
 (*
 
 This definition is different from others in the following sense:
@@ -309,11 +309,11 @@ datatype 'A List =
 
 
 **)
-
+(*
 datatype 
   'Fm_List pCtx =
-     pLCons of 'Fm_List 
-;
+     Ctx_id  of 'Fm_List 
+;*)
 
 (*
 datatype Char_List =
@@ -390,7 +390,7 @@ and Fm_Expre =
 and Ctx = 
   Ctx_id of Fm List
 and Ctx_Expre = 
-  Ctx_Expre_id of Fm_Expre erpxE_List_Expre
+  HX of Fm_Expre erpxE_List_Expre sion
 (*+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*)
 (** good, but use the one which is is above.
 datatype
@@ -410,13 +410,12 @@ and
 and
   String_Expre  =
     HS of Char_Expre erpxE_List_Expre sion
-
 and
   Variable =
-    vari  of String
+    Variable_id  of String_Expre sion
 and
   Variable_Expre =
-    Hvari of String_Expre sion
+    HVariable of String_Expre sion Expre sion
 and
   LVariable =
     LVariable_id of Variable
@@ -492,11 +491,12 @@ and
     CongType_Expre_id of (Predicate_Expre sion) pCongType
 *)
 and 'at LBound =
- LBound_id of (Variable, 'at) pLBound
+  LBound_id of (Variable, 'at) pLBound
 ;
 
 
 type Class_Expression = Class_Expre sion;
+
 
 
 (**
@@ -531,15 +531,16 @@ type Variable_Expre      = Variable Expre; (*??? no!*)
 
 type Variable_Expression = Variable_Expre sion;
 
+
+
+datatype Bool =
+  False
+| True
+;
+
+type Bool_Expre = Bool Enumeration_Expre;
+ 
 (*
-TODO:
-WHAT: forbid the use of function HInject and type Expre.
- HOW: via Opaque signature
- WHY: the type 'a_Expression must be an expression for real.
-*)
-fun EQuote (x:'a_Expre sion) : 'a_Expre sion Expression = EInject (HInject x); (*suspicious! -_-*)
-
-
   structure Y_Bool = 
   struct
     datatype t =
@@ -552,23 +553,22 @@ fun EQuote (x:'a_Expre sion) : 'a_Expre sion Expression = EInject (HInject x); (
     | HTrue
     ;
   end;
-  (*
-  structure Void = Y_Void;
-  structure Unit = Y_Unit;
-  *)
-(*  
-  structure Bool = Y_Bool;
-  structure Char = Y_Char;
-  structure Nat  = Y_Nat ;
-  structure List = Y_List;
 *)
 
 
 
 
+structure common_Expre = 
+struct
+  type 'a_expre sion       = 'a_expre sion
+  type 'a_expression Expre = 'a_expression Expre
+end;
 
-
-structure Prop_Expre = struct type Expre = Prop_Expre end;
+structure Prop_Expre = 
+struct
+  open common_Expre
+  type expre = Prop_Expre
+end;
 
 structure Prop = Type2Expressions(Prop_Expre);
 
@@ -591,10 +591,6 @@ type Theory_Expression = Theory_Expre sion;
 type  Class_Expression =  Class_Expre sion;
 
 
-type TyVariable  = CongType GTyVariable;
-type 'b TyBound = (CongType,'b) GTyBound;
-
-type BOUND = TyVariable list;
 
 (*--------------*)
 
@@ -606,7 +602,46 @@ type       Prf_Expression =       Prf_Expre sion;
 type     Restr_Expression =     Restr_Expre sion;
 *)
 (*--------------*)
+
+  (*
+  structure Void = Y_Void;
+  structure Unit = Y_Unit;
+  *)
+(*  
+  structure Bool = Y_Bool;
+  structure Char = Y_Char;
+  structure Nat  = Y_Nat ;
+  structure List = Y_List;
+*)
+
 end; (* end of structure Y *)
+
+(*
+type Variable = Y.Variable;
+type CongType = Y.CongType;
+type Restr = Y.Restr;
+type Value = Y.Value;
+*)
+
+open Y;
+(*
+type 'CongType GTyVariable = Variable * 'CongType;
+
+datatype ('CongType,'at) GTyBound =
+    TyBind of ('CongType GTyVariable) * 'at
+;
+
+type TyVariable  = CongType GTyVariable;
+type 'b TyBound = (CongType,'b) GTyBound;
+*)
+type TyVariable = Variable * CongType;
+datatype 'at TyBound =
+ TyBind of TyVariable * 'at;
+
+type BOUND = TyVariable list;
+type TYPEDVARLIST = BOUND;
+
+(*open Y.common_Expre;*)
 
 
 (*-----------------------------*)
@@ -626,9 +661,11 @@ type pp_state =
   field_cnt   : int
   field_Value_dstr_st : (Value -> string) ref
 *)
+(*
   field_cur   : Nat.t,
   field_bound : BOUND,
   field_cnt   : int
+*)
 };
 
 
@@ -661,46 +698,50 @@ type ''a CongSpec =
 
 
 (* 2) for cases when the type is not known: *)
-
+(*
 type 'CongType GTyVariable = Variable * 'CongType;
 
 datatype ('CongType,'at) GTyBound =
     TyBind of ('CongType GTyVariable) * 'at
 ;
-
+*)
 
 (*********************)
-(*
-structure Y_List =
+WIP HERE
+structure MyList =
 struct
+(*
   type 'a t = 'a list; (*todo more?*)
+*)
   fun to_list l = l;
   fun of_list l = l;
 end;
 
 
-structure Y_Char =
+structure MyChar =
 struct
-  open Y_Char0;
-  type expression = Y_Char0.expre sion;
+(*  open PreChar;*)
+  type expression = PreChar.expre sion;
 
-  structure Y_Char_List =
+  structure MyChar_List =
   struct
-    type t = t Y_List.t;
+    type t = t MyList.t;
     fun of_string s = List.map char2Char (String.explode s);
     fun to_string l = String.implode (List.map Char2char l);
-
   end
-  structure List = Y_Char_List;
+  structure List = MyChar_List;
 end
 
 
 
-structure Y_String =
+structure MyString =
 struct
+(*
   datatype t  =
-    stri of Y_Char.List.t
+    stri of MyChar.List.t
   ;
+*)
+  type t = Y.String;
   local
     type String = t
   in
@@ -711,4 +752,4 @@ struct
 end;
 
 
-*)
+

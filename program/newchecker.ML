@@ -220,6 +220,15 @@ fun nova    st = (#field_set avLens) (false) st;
 (*-----------------------------*)
 
 PolyML.use "types/typetheory.ML";
+
+(*
+TODO:
+WHAT: forbid the use of function HInject and type Expre.
+ HOW: via Opaque signature
+ WHY: the type 'a_Expression must be an expression for real.
+*)
+fun EQuote (x:'a_Expre sion) : 'a_Expre sion Expression = EInject (HInject x); (*suspicious! -_-*)
+
 (*
 type Variable = qVariable;
 *)
@@ -227,22 +236,24 @@ type Variable = qVariable;
 fun AList_HInject (A_HInject:'Char -> 'Char_Expre)
 (cl: 'Char list) : 'Char_Expre erpxE_List_Expre = (
   case cl of
-      []   => HNil
-  | he::ta => HCons (
+      []   => HL (pLNil)
+  | he::ta => HL (pLCons (
       (EInject (A_HInject he)),
       (EInject ((AList_HInject A_HInject) ta))
-    )
+    ))
 );
 
-fun String_HInject      ((stri al):String) : String_Expre =
-  strih (EInject (AList_HInject Char_HInject al));
+fun String_HInject      ((String_id al):String) : String_Expre =
+  HS (EInject (AList_HInject MyChar.HInject al));
 
 fun StringExpression_EInject (s:String) : String_Expression =
   EInject (String_HInject s); (*unnecessary function?*)
 
 
 val sx :String       = string2String "x";
-val vx :Variable     = vari sx;
+val sex:String_Expre = String_HInject sx;
+fun vari s           = Variable_id (EInject s);
+val vx :Variable     = vari sex;
 (*
 val sxh:String_Expre = String_HInject sx;
 val vx :Variable     = vari (EInject sxh);
@@ -2888,7 +2899,7 @@ fun merge_contexts ((XCtx l1):Ctx) ((XCtx l2):Ctx) : Ctx * bool =
 
 (** simultaneous substitution **)
 
-type TYPEDVARLIST = BOUND;
+
 
 fun A_bulk_isFree a_isFree (bovar:BOUND) (bulk : TYPEDVARLIST) (aqtcnt:Nat.t) (t : 'a) : bool =
 let
