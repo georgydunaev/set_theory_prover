@@ -749,6 +749,7 @@ end;
 structure MyChar =
 struct
 (*  open PreChar;*)
+  open MyChar;
   type expression = MyChar.expre sion;
 
   structure List = MyChar_List;

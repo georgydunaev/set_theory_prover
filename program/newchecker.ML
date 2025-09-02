@@ -242,28 +242,28 @@ fun AList_HInject (A_HInject:'Char -> 'Char_Expre)
       (EInject ((AList_HInject A_HInject) ta))
     ))
 );
-
-fun String_HInject      ((String_id al):String) : String_Expre =
-  HS (EInject (AList_HInject MyChar.HInject al));
+(*String_HInject*)
+fun MyString_to_Expre      ((String_id al):String) : String_Expre =
+  HS (EInject (AList_HInject MyChar.HInject (MyList.to_list al)));
 
 fun StringExpression_EInject (s:String) : String_Expression =
-  EInject (String_HInject s); (*unnecessary function?*)
+  EInject (MyString_to_Expre s); (*unnecessary function?*)
 
 
-val sx :String       = string2String "x";
-val sex:String_Expre = String_HInject sx;
+val sx :String       = MyString.of_string "x";
+val sex:String_Expre = MyString_to_Expre sx;
 fun vari s           = Variable_id (EInject s);
 val vx :Variable     = vari sex;
 (*
-val sxh:String_Expre = String_HInject sx;
+val sxh:String_Expre = MyString_to_Expre sx;
 val vx :Variable     = vari (EInject sxh);
 
 fun name (s:string) : Variable  =
-  vari (EInject (String_HInject (string2String s)));
+  vari (EInject (MyString_to_Expre (string2String s)));
 
 *)
 fun name (s:string) : Variable  =
-  vari (string2String s);
+  vari (MyString_to_Expre (MyString.of_string s));
 
 
 (*
@@ -443,14 +443,14 @@ val Variable_Expression_Expression_dstr_ref : (pp_state->(Variable_Expression Ex
 2) change _dstr to something else later, since it is intended not only for Unicode anymore.
 *)
 (* GENERAL FUNCTION *)
-fun general_Char_List_Expre_dstr (pp:pp_state) (clh:Char_Expre erpxE_List_Expre) : string =
+fun general_Char_List_Expre_dstr (pp:pp_state) ((HCL (HL clh)):Char_List_Expre) : string =
 (*
 Char_List_Expre === (Char_Expre erpxE_List_Expre)
 "todo"
 *)
   case clh of
-    HNil  => "[]"
-  | HCons ((ce,ta):(Char_Expre sion) * (Char_Expre erpxE_List_Expre sion)) =>
+    pLNil  => "[]"
+  | pLCons ((ce,ta):(Char_Expre sion) * (Char_List_Expre sion)) =>
       (general_Char_Expression_dstr (aqreset pp) ce)
       ^"::"^
       (general_Char_List_Expression_dstr (alqu pp) ta)
@@ -461,14 +461,14 @@ Char_List_Expre === (Char_Expre erpxE_List_Expre)
 *)
 ;
 (* SPECIAL FUNCTION FOR THE TYPE STRING *)
-fun special_Char_List_Expre_dstr (pp:pp_state) (clh:Char_Expre erpxE_List_Expre) : string =
+fun special_Char_List_Expre_dstr (pp:pp_state) ((HCL (HL clh)):Char_List_Expre) : string =
 (*
 Char_List_Expre === (Char_Expre erpxE_List_Expre)
 "todo"
 *)
   case clh of
-    HNil  => ""
-  | HCons ((ce,ta):(Char_Expre sion) * (Char_Expre erpxE_List_Expre sion)) =>
+    pLNil  => ""
+  | pLCons ((ce,ta):(Char_Expre sion) * (Char_List_Expre sion)) =>
       (special_Char_Expression_dstr ((*aqreset!*)alqu pp) ce)
       ^
       (special_Char_List_Expression_dstr (alqu pp) ta)
@@ -586,9 +586,11 @@ fun alvafu (pp:pp_state) (st:string) : string =
 
 fun Variable_dstr (pp:pp_state) (v:Variable  ) : string = (
   case v of
-    (vari (es:String(*_Expression*))) => (
+    (Variable_id (es:String_Expression)) => (
   let
-     val st = (*smart_*)(*String_Expression_dstr*)String_dstr ((*aqreset*) pp) es  (*aqreset here is temporary*)
+     val st = (*smart_*)(*String_Expression_dstr*)
+     (String_Expression_dstr pp es)
+     (* instead of (String_dstr pp es) *)
   in
     (*if (#field_already_variable pp) then ("var("^st^")") else st*)
     st
@@ -643,7 +645,7 @@ fun sion_dstr(*_hlp*) (*a_dstr:'a -> string*)
       (*"var("^*)
       (
       alvafu (pp:pp_state) (
-        (Variable_dstr ((*aqreset; why alqu*)alqu (alva pp):pp_state) v)
+        (gVariable_dstr sion_dstr ((*aqreset; why alqu*)alqu (alva pp):pp_state) v)
       )
       )
       (*^")"*)(*^":(_)sion" ,":Var)"*)
