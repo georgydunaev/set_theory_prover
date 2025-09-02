@@ -332,8 +332,9 @@ and 'a_Expre erpxE_List_Expre =
   HL of ('a_Expre sion, 'a_Expre erpxE_List_Expre sion) pList
 and Char_List =
   Char_List_id of (Char,Char_List) pList
-and Char_List_Expre = 
-  HCL of Char_Expre erpxE_List_Expre
+and Char_List_Expre =
+  Char_List_Expre_id of Char_Expre erpxE_List_Expre
+(*  HCL of Char_Expre erpxE_List_Expre *)
 and Predicate_Expre =
   HD of ((Prop_Expre sion) LBound)
 and CongType_Expre = 

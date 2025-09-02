@@ -152,7 +152,7 @@ by neccessity to have the maximal number of steps for ANY each such function,
 what in its turn will lead to change of all infrastructure of the proof assistant.
 
 Using METAPROGAMMING allows to implement similar functions up to arbitrary finite
-number of level.
+amount of levels.
 (currently even metaprogramming is not needed due to 3 levels, and the small amount of code)
 
 The best use is to instantiate 'a with some primitive type.
@@ -272,16 +272,6 @@ val vx = name "x";
 
 *)
 
-(*
-datatype 'Char_Expre erpxE_List_Expre = (*transparent*)
-  HNil
-| HCons of ('Char_Expre sion) * ('Char_Expre erpxE_List_Expre sion)
-and
-  String_Expre  = (*transparent*)
-  stri of Char_Expre erpxE_List_Expre sion (*transparent*)
-;
-*)
-
 (* Tests: synonyms of types' names *)
 val _ =
   let
@@ -370,18 +360,6 @@ fun Char_List_dstr (:Char_Expre sion) : string =
 
 *)
 
-(*
-
-'Char List_Expre  === 'Char_Expre erpxE_List_Expre
-String_Expre === 'Char List_Expre sion === 'Char_Expre erpxE_List_Expre sion
-
-String_Expre
-datatype 'Char_Expre erpxE_List_Expre = (*transparent*)
-  HNil
-| HCons of ('Char_Expre sion) * ('Char_Expre erpxE_List_Expre sion)
-;
-
-*)
 
 (*
 
@@ -408,21 +386,29 @@ val special_Char_Expression_Expression_dstr_ref : (pp_state->(Char_Expre sion Ex
 (*...*)
 
 
-val general_Char_List_Expression_dstr_ref : (pp_state->(Char_List_Expre sion)->string) ref =
-  ref blank;
-fun general_Char_List_Expression_dstr pp ce = !general_Char_List_Expression_dstr_ref pp ce;
 
-val general_Char_List_Expression_Expression_dstr_ref : (pp_state->(Char_List_Expre sion Expression)->string) ref =
+
+
+val general_Char_Expre_erpxE_List_Expression_dstr_ref : (pp_state->(Char_Expre erpxE_List_Expre sion)->string) ref =
+  ref blank;
+fun general_Char_Expre_erpxE_List_Expression_dstr pp ce = !general_Char_Expre_erpxE_List_Expression_dstr_ref pp ce;
+
+val general_Char_Expre_erpxE_List_Expression_Expression_dstr_ref : (pp_state->(Char_Expre erpxE_List_Expre sion Expression)->string) ref =
   ref blank;
 (*...*)
 
-val special_Char_List_Expression_dstr_ref : (pp_state->(Char_List_Expre sion)->string) ref =
+val special_Char_Expre_erpxE_List_Expression_dstr_ref : (pp_state->(Char_Expre erpxE_List_Expre sion)->string) ref =
   ref blank;
-fun special_Char_List_Expression_dstr pp ce = !special_Char_List_Expression_dstr_ref pp ce;
+fun special_Char_Expre_erpxE_List_Expression_dstr pp ce = !special_Char_Expre_erpxE_List_Expression_dstr_ref pp ce;
 
-val special_Char_List_Expression_Expression_dstr_ref : (pp_state->(Char_List_Expre sion Expression)->string) ref =
+val special_Char_Expre_erpxE_List_Expression_Expression_dstr_ref : (pp_state->(Char_Expre erpxE_List_Expre sion Expression)->string) ref =
   ref blank;
 (*...*)
+
+
+continue here
+fun general_Char_List_Expression_dstr pp ce = 
+  general_Char_Expre_erpxE_List_Expression_dstr pp ce ;
 
 val String_Expression_dstr_ref : ((pp_state)->(String_Expression)->string) ref = ref blank;
 fun String_Expression_dstr (pp:pp_state) (se:String_Expression) : string =
@@ -443,35 +429,49 @@ val Variable_Expression_Expression_dstr_ref : (pp_state->(Variable_Expression Ex
 2) change _dstr to something else later, since it is intended not only for Unicode anymore.
 *)
 (* GENERAL FUNCTION *)
-fun general_Char_List_Expre_dstr (pp:pp_state) ((HCL (HL clh)):Char_List_Expre) : string =
+
+fun general_Char_List_Expre_dstr (pp:pp_state) ((Char_List_Expre_id (HL clh)):Char_List_Expre) : string =
 (*
 Char_List_Expre === (Char_Expre erpxE_List_Expre)
 "todo"
 *)
   case clh of
     pLNil  => "[]"
-  | pLCons ((ce,ta):(Char_Expre sion) * (Char_List_Expre sion)) =>
+  | pLCons ((ce,  ta):(Char_Expre sion) * (Char_Expre erpxE_List_Expre sion)) =>
       (general_Char_Expression_dstr (aqreset pp) ce)
       ^"::"^
-      (general_Char_List_Expression_dstr (alqu pp) ta)
+      "?"
+      (*(general_Char_List_Expression_dstr (alqu pp) (EInject (Char_List_Expre_id (HL ta)))) *)
 (* this is not good, but works:
       (Char_Expression_dstr pp ce)
       ^
       (general_Char_List_Expression_dstr (alqu pp) ta)
 *)
 ;
+(*******************
+Avoid synonyms because of this
+
+fun asdfg (x: (Char_Expre erpxE_List_Expre sion) ) : (Char_List_Expre sion) =
+  case x of
+    EVar   (v:Variable) => EVar v 
+  | EInject (clh) =>  EInject (Char_List_Expre_id clh)
+  | ELazy   u => ERROR "laterrr"
+  | EVal   (va:Value) => EVal va
+;
+*********************)
+
 (* SPECIAL FUNCTION FOR THE TYPE STRING *)
-fun special_Char_List_Expre_dstr (pp:pp_state) ((HCL (HL clh)):Char_List_Expre) : string =
+fun special_Char_List_Expre_dstr (pp:pp_state) ((HL clh):Char_Expre erpxE_List_Expre) : string =
 (*
 Char_List_Expre === (Char_Expre erpxE_List_Expre)
 "todo"
 *)
   case clh of
     pLNil  => ""
-  | pLCons ((ce,ta):(Char_Expre sion) * (Char_List_Expre sion)) =>
+  | pLCons ((ce,ta):(Char_Expre sion) * (Char_Expre erpxE_List_Expre sion)) =>
       (special_Char_Expression_dstr ((*aqreset!*)alqu pp) ce)
       ^
-      (special_Char_List_Expression_dstr (alqu pp) ta)
+      (special_Char_List_Expression_dstr (alqu pp) (asdfg ta))
 ;
 (*
 val Char_List_Expre_dstr = general_Char_List_Expre_dstr;
@@ -885,12 +885,6 @@ fun String2Char_List (s:String) : Char_List =
 
 fun Char_List2String (cl:Char_List) : String = stri cl;
 
-(*
-datatype 'Char_Expre erpxE_List_Expre = (*transparent*)
-    HNil
-  | HCons of ('Char_Expre sion) * ('Char_Expre erpxE_List_Expre sion)
-
-*)
 (* todo: generalise it *)
 fun Char_List2Char_List_Expre (cl:Char_List) : Char_List_Expre =
   case cl of
@@ -1456,25 +1450,6 @@ fun Prop_Expression_in (x:Prop_Expression) (l:Prop_Expression List) : bool =
 
 
 val ctx_map = List.map
-
-(*datatype Thm =
-(*  AXIOM of Prop_Expression *)
-(*  CCHEATED
-|*) of Stmt_Expression * Prf
-and *)
-(*
-structure Prf =
-struct
-datatype t =
-  CA1 of Ctx_Expression * Prop_Expression * Prop_Expression
-| CA2 of Ctx_Expression * Prop_Expression * Prop_Expression * Prop_Expression
-| CGen of  t * (Variable)
-| CMP  of  t * t
-| CCredo of  t
-| COmnis of  t
-;
-end;
-*)
 
 (** Carried versions of proof constructers **)
 
