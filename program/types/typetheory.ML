@@ -1,64 +1,10 @@
-(**
-This file contains datatypes of the type theory of the proof assistant. 
-
-It is not self-contained and it's inteded to be use by both half.ML and newchecker.ML
-**)
-(*
-Stmt |-> Stmt_Expre sion
-*)
-
-type nat = Nat.t;
-
-(**
-A variable is free in two cases: when it has no binding level, and
-when its binding level exceeds the amount of binders above it.
-So technically, it is an unnamed unbound variable.
-(Processing it must be stopped in most cases via the error message.)
-**)
-
-type Name      = string;
-type MetaLevel = nat;
-type BindLevel = (nat option);
-
-datatype Variable =
-  namelvl     of string (* * nat * (nat option) *) (* actual variable *)
-(*
-| VariableVar of Variable                    (* variable of a variable *)
-*)
-;
-
-type LVariable = Variable; (* specifically for the case when the variable is of type TClass *)
-
-(*
-fun LVar (x:Variable) : LVariable = x;
-
-datatype LVariable =
-  LVar of Variable
-;
-*)
-
-(** SML-type of bindings: **)
-(* 1) for cases when the type is known automatically to be a "Class": *)
-datatype 'at LBound =
-    LBind of LVariable * 'at
-;
-
-(* 2) for cases when the type is not known: *)
-
-type 'CongType GTyVariable = Variable * 'CongType;
-
-datatype ('CongType,'at) GTyBound =
-    TyBind of ('CongType GTyVariable) * 'at
-;
-
-
-
-(*+++++++++++++++++++++++++++++++++++++++++++++++++++++++*)
-
 (* Loading alphabet: *)
 PolyML.use "types/PreChar.ML";
 
 
+structure Y =
+struct 
+  open Y_Digit;
 
 (* Preparation for defining lists: *)
 datatype ('Char_Expre___sion, 'Char_Expre___erpxE_list_Expre___sion)
@@ -144,21 +90,44 @@ String_Expre === 'Char list_Expre  === 'Char_Expre erpxE_list_Expre
 type String = Char list;
 *)
 
-type 'a List = 'a list; (*todo more?*)
-fun List2list l = l;
-fun list2List l = l;
+structure Y_List =
+struct
+  type 'a t = 'a list; (*todo more?*)
+  fun to_list l = l;
+  fun of_list l = l;
+end;
 
-type Char_List            = Char List;
 
-datatype String  =
-  stri of Char_List
-;
+structure Y_Char =
+struct
+  open Y_Char0;
+  type expression = Y_Char0.expre sion;
 
-fun string2Char_List s = List.map char2Char (String.explode s);
-fun Char_List2string l = String.implode (List.map Char2char l);
+  structure Y_Char_List =
+  struct
+    type t = t Y_List.t;
+    fun of_string s = List.map char2Char (String.explode s);
+    fun to_string l = String.implode (List.map Char2char l);
 
-fun string2String (s         : string) : String = stri (string2Char_List s);
-fun String2string ((stri cl) : String) : string = Char_List2string cl      ;
+  end
+  structure List = Y_Char_List;
+end
+
+
+
+structure Y_String =
+struct
+  datatype t  =
+    stri of Y_Char.List.t
+  ;
+  local
+    type String = t
+  in
+    fun of_string (s         : string) : String = stri (Char_List.of_string s);
+    fun to_string ((stri cl) : String) : string = Char_List.to_string cl      ;
+  end
+
+end;
 
 (**-----
 datatype Type =
@@ -181,14 +150,6 @@ For easier creation of datatypes' expressions, datatypes are given as polytypes
 *)
 
 
-(*-----------------------------*)
-
-(* Bool *)
-datatype Bool =
-  False
-| True
-;
-(*-----------------------------*)
 
 
 datatype 
@@ -375,24 +336,17 @@ datatype ('CongType,'Prop,'Stmt,'Class_to_Prop,'Class) pProp =
   | pPExis  of 'CongType * ('Class_to_Prop)
 (** For quantifiers, "a type of variable" must be stated explicitly for variable binding. **)
 (*| FTruth   of ('Class * 'Class * 'Class) *)
-(**L(* a boring first-order version of $\vdash$ *)L**)
+
   | pPIn    of 'Class * 'Class
   (** **)
   | pPIs    of 'Class * 'Class_to_Prop
-  (*NEW; FIs means that a predicate on classes is true on a class. *)
   (**===========TEMPORARY:=============**)
-  (*| FSubst of*)
   | pPEq    of 'Class * 'Class
   | pPSet   of 'Class
   | pPFunc  of 'Class
   | pPSub   of 'Class * 'Class
-(*  | pPCF    of string   (* closed formulas *) *)
   (**==============META:================**)
   | pPTruth of 'Stmt  (** Other names: "Der", "True", etc **)
-(**L\ \\
-Set/Class--theoretic part of the definition:\\
-Some necessary propositional symbols of class theory, which are built--in for the time being.
-L**)
   (** Closure operator (it just bounds all variables as universal quantifier)**)
   | pPClosure of 'Prop
 ;
@@ -441,18 +395,6 @@ datatype
 ;
 
 
- 
-(*
-datatype
-  'A_Expression List_Expre =
-  HLE of ('A_Expression, 'A_Expression_List_Expression) pList;
-*)
-(*
-type Ctx = 
-*)
-(*
-type Ctx_Expre = ('Prop_Expre sion Expre) erpxE_List_Expre;
-*)
 datatype  'A_Expre erpxE_List_Expre =
   HL of ('A_Expre sion, 'A_Expre erpxE_List_Expre sion) pList
 (* questionable
@@ -534,7 +476,7 @@ and
     strih of Char_Expre erpxE_List_Expre sion (*transparent?*)
 and
   Variable =
-    vari  of String
+    vari  of String.t
 and
   Variable_Expre =
     Hvari of String_Expre sion
@@ -592,33 +534,6 @@ There are two typings:
   | VDec        of (Class_Expre sion) * CongType
 and Family_Expre =
     FE_Id (* example *)
-(*
-and
-  Syntax = 
-    SECtx        of    Ctx_Expre sion
-  | SETheory     of Theory_Expre sion
-(* LATER
-  | SEPrf        of    Prf_Expre sion
-  | SERestr      of  Restr_Expre sion
-  | SEStmt       of   Stmt_Expre sion
-*)
-(* ?
-  | SEProp       of   Prop_Expre sion
-*)  
-(****TEMPORARY COMMENTED
-  (** (inheritance of some standard SML types as small objects...) **)
-  | SEUnit
-  | SEBool      of  Bool_Expre sion
-  | SEString    of  String_Expre sion
-****)
-  | SESetType   of SetType(* no modifictors *)
-(*
-  | SECongType of CongType
-*)
-
-  (* Is SEDec useful? *)
-  | SEDec       of (Class_Expre sion) * SetType 
-*)
 and
   (** Type of substitutions: (it is not part of the language) **)
   Restr =
@@ -644,13 +559,7 @@ type Class_Expression = Class_Expre sion;
 (**
 Apply the following polytype only on Expressions.
 **)
-(*
-type 'a_Expression Expre =  (Value, a_Expression) gExpre 
 
--- too bad, since it need Value to be defined or as a parammeter.
-Better if EVal appear in "more advanced expression". ViExpression
-
-*)
 type 'a_Expression Expression = 'a_Expression Expre sion; (* two steps to make a type of expressions *)
 
 (* Note:
@@ -660,9 +569,10 @@ Variable is not just an expression, (partially?) because it is better if it has 
 (*
 Maybe introduce a "Enumeration" type, so there is no need in duplication of, e.g. Char and Char_Expre, Digit and Digit_Expre, etc. The enumeration type is just more primite variant of an expression type.)
 *)
-type Char_Expression = Char_Expre sion;
-PolyML.use "types/PreString.ML";
 
+(****
+PolyML.use "types/PreString.ML";
+****)
 
 
 (* TRUE BUT OUTDATED
@@ -687,11 +597,29 @@ WHAT: forbid the use of function HInject and type Expre.
 fun EQuote (x:'a_Expre sion) : 'a_Expre sion Expression = EInject (HInject x); (*suspicious! -_-*)
 
 
+  structure Y_Bool = 
+  struct
+    datatype t =
+      False
+    | True
+    ;
 
-datatype Bool_Expre = (*transparent*)
-  HFalse
-| HTrue
-;
+    datatype expre =
+      HFalse
+    | HTrue
+    ;
+  end;
+  (*
+  structure Void = Y_Void;
+  structure Unit = Y_Unit;
+  *)
+  structure Bool = Y_Bool;
+  structure Char = Y_Char;
+  structure Nat  = Y_Nat ;
+  structure List = Y_List;
+
+end; (* end of structure Y *)
+
 
 
 signature A_EXPRE =
@@ -721,10 +649,109 @@ type Bool_Expression_Expression_Expression = Bool_Expression_Expression Expressi
 (*...*)
 
 type   Prop_Expression =   Prop_Expre sion;
+type   Prop_Expression_Expression =  Prop_Expression Expression;
+
 type   Stmt_Expression =   Stmt_Expre sion;
+type   Stmt_Expression_Expression = Stmt_Expression Expression;
+
 type Theory_Expression = Theory_Expre sion;
 type  Class_Expression =  Class_Expre sion;
 
+
+type TyVariable  = CongType GTyVariable;
+type 'b TyBound = (CongType,'b) GTyBound;
+
+type BOUND = TyVariable list;
+
+(*--------------*)
+
+type 'a_expression Expression = 'a_expression Expre sion;
+
+(*
+type       Ctx_Expression =       Ctx_Expre sion;
+type       Prf_Expression =       Prf_Expre sion;
+type     Restr_Expression =     Restr_Expre sion;
+*)
+(*--------------*)
+type LVariable = Variable;
+
+datatype 'at LBound =
+    LBind of LVariable * 'at
+;
+type Char_List_Expre      = Char_Expre erpxE_List_Expre;
+type Char_List_Expression = Char_List_Expre sion;
+
+
+(*-----------------------------*)
+type ('s, 'a) lens = {
+  field_get : 's -> 'a,
+  field_set : 'a -> 's -> 's
+}
+
+
+type pp_state =
+{
+  field_already_quoted   : bool,
+  field_already_variable : bool
+(*
+  field_cur   : Nat.t,
+  field_bound : BOUND,
+  field_cnt   : int
+  field_Value_dstr_st : (Value -> string) ref
+*)
+  field_cur   : Nat.t,
+  field_bound : BOUND,
+  field_cnt   : int
+};
+
+
+type isFree_state =
+{
+  field_bovar : BOUND,
+  field_x:TyVariable,
+  field_aqtcnt:nat
+};
+
+type ss_state =
+{
+  field_acc   : TYPEDVARLIST,
+  field_rl    : Restr list,
+  field_aqtcnt: nat
+};
+
+type ''a CongSpec =
+{
+  field_a        : CongType,
+  field_a_isFree : isFree_state -> ''a -> bool,
+  field_conve    : Value        -> ''a,
+  field_ko       : Variable     -> ''a
+};
+
+
+(*************)
+type LVariable = Variable; (* specifically for the case when the variable is of type TClass *)
+
+(*
+fun LVar (x:Variable) : LVariable = x;
+
+datatype LVariable =
+  LVar of Variable
+;
+*)
+
+(** SML-type of bindings: **)
+(* 1) for cases when the type is known automatically to be a "Class": *)
+datatype 'at LBound =
+    LBind of LVariable * 'at
+;
+
+(* 2) for cases when the type is not known: *)
+
+type 'CongType GTyVariable = Variable * 'CongType;
+
+datatype ('CongType,'at) GTyBound =
+    TyBind of ('CongType GTyVariable) * 'at
+;
 
 
 

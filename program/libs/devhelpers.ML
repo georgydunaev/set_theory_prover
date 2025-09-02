@@ -36,3 +36,21 @@ PolyML.print_depth 0;
 (* run noisy code *)
 PolyML.print_depth 1000;  (* restore *)
 *)
+
+(*
+This makes sound:
+print_endl ("qqq"^(str (Char.chr 7))^"www");
+
+print_endl (str #"\^D");
+
+https://en.wikipedia.org/wiki/ASCII#Character_set
+
+let val s = ("a"^(str (Char.chr 0))) in print_endl ("|"^s^"|"); (String.size s) end;
+|a|
+val it = 2: int
+let val s = ("a") in print_endl ("|"^s^"|"); (String.size s) end;
+|a|
+val it = 1: int
+
+*)
+
