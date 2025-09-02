@@ -139,8 +139,10 @@ datatype Char_Expre = (*transparent*)
 
 (* for the faster development, but also it may stay this way: *)
 
+(*
 structure PreChar =
 struct
+*)
 structure MyChar =
 struct
   type t = char;
@@ -149,8 +151,8 @@ struct
     type Char = t
     type Char_Expre = expre
   in
-    fun char2Char (x: char) :  Char = x;
-    fun Char2char (x: Char) :  char = x;
+    fun of_char (x: char) :  Char = x;
+    fun to_char (x: Char) :  char = x;
 
     (* A constructor is called trivial, when it has no parameters. *)
      (* It is possible, since Char has no non-trivial constructors.*)
@@ -161,7 +163,9 @@ struct
     fun Char_Expre2Char (x:Char_Expre) : Char = x; (* since Char is just an Enumeration, it is possible *)
   end
 end;
+(*
 end;
+*)
 (*-----------------------------*)
 
 

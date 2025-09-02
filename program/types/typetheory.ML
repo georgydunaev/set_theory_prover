@@ -16,12 +16,17 @@ struct
   (*...*)
 end;
 
-
-
 structure Y =
 struct 
   open Y_Digit;
-  open PreChar;
+end
+
+structure Y =
+struct
+  open Y;
+(*  open Y_Digit;*)
+(*  open PreChar;
+*)
   type Char       = MyChar.t
   type Char_Expre = MyChar.expre
 (*
@@ -707,28 +712,45 @@ datatype ('CongType,'at) GTyBound =
 *)
 
 (*********************)
-WIP HERE
+
 structure MyList =
 struct
 (*
   type 'a t = 'a list; (*todo more?*)
-*)
+
   fun to_list l = l;
   fun of_list l = l;
+*)
+  fun to_list ((List_id l):'a List) : 'a list = (
+    case l of
+      pLNil           => []
+    | pLCons (he, ta) => he::(to_list ta)  (*todo: optimize*) 
+  );
+
+  fun of_list (l:'a list) : 'a List = (List_id (
+    case l of
+      []      => pLNil
+    | he::ta  => pLCons (he, (of_list ta)) (*todo: optimize*)
+  ));  
+
 end;
+
+
+  structure MyChar_List =
+  struct
+    (*
+    type t = t MyList.t;
+    *)
+    fun of_string s = MyList.of_list (List.map MyChar.of_char (String.explode s));
+    fun to_string l = String.implode (List.map MyChar.to_char (MyList.to_list l));
+  end
 
 
 structure MyChar =
 struct
 (*  open PreChar;*)
-  type expression = PreChar.expre sion;
+  type expression = MyChar.expre sion;
 
-  structure MyChar_List =
-  struct
-    type t = t MyList.t;
-    fun of_string s = List.map char2Char (String.explode s);
-    fun to_string l = String.implode (List.map Char2char l);
-  end
   structure List = MyChar_List;
 end
 
@@ -745,8 +767,8 @@ struct
   local
     type String = t
   in
-    fun of_string (s         : string) : String = stri (Char_List.of_string s);
-    fun to_string ((stri cl) : String) : string = Char_List.to_string cl      ;
+    fun of_string (s              : string) : String = String_id (MyChar_List.of_string s);
+    fun to_string ((String_id cl) : String) : string = MyChar_List.to_string cl      ;
   end
 
 end;
