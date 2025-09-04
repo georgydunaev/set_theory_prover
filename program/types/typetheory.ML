@@ -314,6 +314,7 @@ datatype pTheory =  (* todo: rename to (Theory_Expre sion)? *)
   | pIWau (** arbitrary first order theory **)
 ;
 
+
 datatype 
   ('a,'self) pList =
     pLNil
@@ -452,7 +453,13 @@ and
 and
 *)
   String_Expre  =
-    HS of Char_Expre erpxE_List_Expre sion
+    SE_id(*HS*) of Char_Expre erpxE_List_Expre (*sion*)
+(*
+type String_Expre = ?
+local 
+  type String_Expre = Char_Expre erpxE_List_Expre
+in
+*)
 and
   Variable =
     Variable_id  of String_Expre sion
@@ -532,8 +539,9 @@ sig
 *)
 end;
 
-functor Germinate (A:Type_Germ) =
+functor Germinate ((*structure Base:sig end *)(*structure *)A:Type_Germ) =
 struct
+  (*open Base;*)
   open A;
   type 'b expression = 'b expre sion;
   
@@ -543,6 +551,7 @@ struct
   (*...*)
 end;
 
+structure Empty = struct end;
 
 type Class_Expression = Class_Expre sion;
 
@@ -562,21 +571,8 @@ Variable is not just an expression, (partially?) because it is better if it has 
 Maybe introduce a "Enumeration" type, so there is no need in duplication of, e.g. Char and Char_Expre, Digit and Digit_Expre, etc. The enumeration type is just more primite variant of an expression type.)
 *)
 
-(****
-PolyML.use "types/PreString.ML";
-****)
-
-
-(* TRUE BUT OUTDATED
-type Variable_Expression = Variable_Expre sion; (* special case (repeat for every basic type)*)
-*)
 
 type   String_Expression =   String_Expre sion;
-
-(*
-type Variable_Expre      = Variable expre; (*??? no!*)
-*)
-
 
 type Variable_Expression = Variable_Expre sion;
 
@@ -630,11 +626,12 @@ type   Stmt_Expression_Expression = Stmt_Expression expression;
 type Theory_Expression = Theory_Expre sion;
 type  Class_Expression =  Class_Expre sion;
 
-
+(*cut
 type Char_List_Expre = Char_Expre erpxE_List_Expre; (*avoid it*)
 type Char_List_Expression = Char_List_Expre sion;
 
 type Char_Expression = Char_Expre sion;
+*)
 (*--------------*)
 
 type 'a_expression expression = 'a_expression expre sion;
@@ -751,22 +748,23 @@ datatype ('CongType,'at) GTyBound =
 *)
 
 (*********************)
-
+(*
 structure Generic_Type_Germ = 
 struct
   type 'a_expre sion            = 'a_expre sion
   type 'a_expression expre      = 'a_expression expre
 end;
-
+*)
 
 (*********************)
 
-functor make_list_type (A:Type_Germ) : Type_Germ =
-struct
-  open Generic_Type_Germ;
-  type t     = A.t list;
-  type Expre = A.Expre erpxE_List_Expre;
-end;
+functor make_list_type (A:Type_Germ) = Germinate ((*structure A =*)
+  struct
+    (*open Generic_Type_Germ;*)
+    type t     = A.t list;
+    type Expre = A.Expre erpxE_List_Expre;
+  end
+);
 
 (*********************)
 (*
@@ -778,14 +776,21 @@ sig
 end
 *)
 
-structure Char_Germ (*: CharSig*) =
+structure Char_Germ =
 struct
-  open Generic_Type_Germ;
-  open Char;
   type t     = Char_t;
   type Expre = Char_Expre;
 end
 
+structure Char =
+struct
+  open Char;
+
+  structure tmp = Germinate(Char_Germ);
+  open tmp;
+  
+  structure List = make_list_type(Char_Germ);
+end;
 
 (*********************)
 (*del
@@ -793,17 +798,39 @@ struct Char_List_Germ
   type t
 end
 *)
-structure Char_List = Germinate(make_list_type(Char));
+(*
+structure Char_List = Germinate(structure Base = struct open List end 
+                                structure A    = make_list_type(Char_Germ));
+*)
+(*********************)
+
+structure String_Germ (*todo: : StringSig *) =
+struct
+  open Char.List;
+  type t     = string;
+  (*type Expre = Char.List.Expre;*)
+end;
+
+structure String =
+struct
+  open String;
+  structure tmp = Germinate(String_Germ);
+  open tmp;
+end;
 
 (*********************)
 
-structure String (*todo: : StringSig *) =
+structure Prop_Germ : Type_Germ = 
 struct
-  open Generic_Type_Germ;
-  open String;
-  type t     = string;
-  type Expre = Char.List.Expre;
-end
+  type     t = unit;
+  type Expre = Prop_Expre;
+end;
+
+structure Prop : Type_Germ = 
+struct
+  structure tmp = Germinate(Prop_Germ);
+  open tmp;
+end;
 
 
 
@@ -872,15 +899,5 @@ struct
 end;
 *)
 
-(*********************)
-
-structure Prop : Type_Germ = 
-struct
-  open Generic_Type_Germ
-  type     t = unit
-  type Expre = Prop_Expre
-end;
-
-structure Prop = Germinate(Prop);
 
 

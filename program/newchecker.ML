@@ -230,7 +230,7 @@ fun AList_HInject (A_HInject:'Char -> 'Char_Expre)
     ))
 );
 (*String_HInject*)
-(*cut
+(*
 fun MyString_to_Expre      ((String_id al):String) : String_Expre =
   HS (EInject (AList_HInject MyChar.HInject (MyList.to_list al)));
 
@@ -244,12 +244,24 @@ fun vari s           = Variable_id (EInject s);
 val vx :Variable     = vari sex;
 
 *)
-val sx :String       = MyString.of_string "x";
-val sex:String.Expre = MyString_to_Expre sx;
-fun vari s           = Variable_id (EInject s);
-val vx :Variable     = vari sex;
+(*
+fun String_to_Expre      (s:String.t) : String.Expre =
+  HS (EInject (AList_HInject numeral (explode s)));
+*)
 
+fun String_to_Expre      (s:String.t) : String.Expre =
+  (*HS*) ((*EInject*) (AList_HInject numeral (explode s)));
 
+(*del
+val sx :String.t     = "x";
+val shx:String.Expre = String_to_Expre sx;
+fun vari shx         = Variable_id (EInject shx);
+val vx :Variable     = vari (SE_id shx);
+*)
+
+fun vari s           = Variable_id (EInject (SE_id (String_to_Expre s)));
+val vx :Variable     = vari "x";
+(***********************************************************
 (*
 val sxh:String_Expre = MyString_to_Expre sx;
 val vx :Variable     = vari (EInject sxh);
@@ -6905,13 +6917,13 @@ thm: (A non-empty) --> (c(A) defined)
 
 
 
-
 fun main() = (
   use_color();
   (*main_DEMO ();*)
 
   ()
 );
+*)
 
 
 
