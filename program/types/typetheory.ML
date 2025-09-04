@@ -20,6 +20,7 @@ PolyML.use "types/PreChar.ML";
 datatype 'a_enum Enumeration_Expre =
   numeral of 'a_enum
 ;
+fun laremun (numeral x) = x;
 
 (* Manually defined types: *)
 type Char_t     = char;
@@ -452,8 +453,13 @@ and
     String_id of Char List
 and
 *)
-  String_Expre  =
-    SE_id(*HS*) of Char_Expre erpxE_List_Expre (*sion*)
+  String_Expre  = (* transparent version *)
+    SE_id of Char_Expre erpxE_List_Expre
+(*
+and
+  String_Expre  = (* visible version *)
+    HS of Char_Expre erpxE_List_Expre sion
+*)
 (*
 type String_Expre = ?
 local 
@@ -803,11 +809,10 @@ structure Char_List = Germinate(structure Base = struct open List end
                                 structure A    = make_list_type(Char_Germ));
 *)
 (*********************)
-
+(*
 structure String_Germ (*todo: : StringSig *) =
 struct
   open Char.List;
-  type t     = string;
   (*type Expre = Char.List.Expre;*)
 end;
 
@@ -816,7 +821,17 @@ struct
   open String;
   structure tmp = Germinate(String_Germ);
   open tmp;
+    type t     = string;
 end;
+*)
+type String_t = string;
+
+structure String =
+struct
+  open String;
+  type t     = String_t;
+  type Expre = String_Expre;
+end
 
 (*********************)
 
