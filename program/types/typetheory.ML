@@ -1,22 +1,31 @@
 (* Loading alphabet: *)
+(*
 PolyML.use "types/PreChar.ML";
-signature A_EXPRE =
-sig
-  eqtype expre
-  eqtype ''a_Expre sion
-  eqtype ''a_Expression Expre  
-end;
+*)
 
-functor Type2Expressions (A:A_EXPRE) =
-struct
-  open A;
-  type Expre_sion                       =   expre sion;
-  type Expression_Expression            =   Expre_sion Expre sion;
-  type Expression_Expression_Expression =   Expression_Expression Expre sion;
-  (*...*)
-end;
+ (*
+     The amount of places reserved for arguments of a instructor is called a "valency".
+     A constructor of zero valency is called a "constant constructor".
+     An inductive type with only constant constructors is called a "scoped enumeration".
+     (It is effectively the same as "enum class" from C++11.)
+     It is called just "enumeration" or even "enum" for brevity. 
+     If a is an enumeration, then the type a_Expre of primitive expressions of 'a 
+     is equivalent to a. So to avoid the repetition of the code,
+      the following polytype is introduced.
+     The naming of the type variables:
+     "'a_enum" means that it is expected to be an enumeration,
+     "'a_expression" requires it to be an expression,
+     "'a_expre"      requires it to be "semiexpression".     
+    *)
+datatype 'a_enum Enumeration_Expre =
+  numeral of 'a_enum
+;
 
+(* Manually defined types: *)
+type Char_t     = char;
+type Char_Expre = Char_t Enumeration_Expre;
 
+(**** NO NEED ANYMORE, DUE TO EXTENSION OF STANDARD LIBRARY
 structure Y =
 struct 
   open Y_Digit;
@@ -25,11 +34,15 @@ end
 structure Y =
 struct
   open Y;
+****)
+
 (*  open Y_Digit;*)
 (*  open PreChar;
 *)
+(******
   type Char       = MyChar.t
   type Char_Expre = MyChar.expre
+******)
 (*
 
 This definition is different from others in the following sense:
@@ -327,12 +340,24 @@ datatype Char_List =
 and Char_List_Expre = 
   HCL of (Char_Expre sion, Char_List_Expre sion) pList
 *)
-datatype 'a List =
+(* problems
+  Unit_Expre =
+  Unit_Expre_id of Enumeration_Expre
+*)
+datatype
+ qqqwwweee = unit
+(* cut
+and
+  'a List =
   List_id of ('a, 'a List) pList
-and 'a_Expre erpxE_List_Expre = 
+*)
+and
+ 'a_Expre erpxE_List_Expre = 
   HL of ('a_Expre sion, 'a_Expre erpxE_List_Expre sion) pList
+(*cut
 and Char_List =
-  Char_List_id of (Char,Char_List) pList
+  Char_List_id of (Char.t,Char_List.t) pList
+*)
 (* it creates problems
 and Char_List_Expre =
   Char_List_Expre_id of Char_Expre erpxE_List_Expre
@@ -358,7 +383,7 @@ and SetType_Expre =
 (*
 and Fm =
   Fm_id of
-and Fm_Expression = Prop_Expre sion Expre sion
+and Fm_Expression = Prop_Expre sion expre sion
 *)
 (* The following cannot be defined without defining Theory.
 and Stmt =
@@ -371,7 +396,7 @@ and Syntax_Expre =
 *)
 and Stmt_Expre =
   (*HA of (Theory_Expre sion,Ctx_Expre sion,Fm_Expre sion) pStmt*)
-  HA of (Theory_Expre sion,Ctx_Expre sion,Prop_Expre sion Expre sion) pStmt
+  HA of (Theory_Expre sion,Ctx_Expre sion,Prop_Expre sion expre sion) pStmt
 and Theory_Expre = 
   HI of pTheory
 and
@@ -382,11 +407,11 @@ and
 (* If neccessary:
 and
   Prf_Expre
-  Prf_Expre_id of (Stmt_Expre sion, Prop_Expre sion Expre sion, 
+  Prf_Expre_id of (Stmt_Expre sion, Prop_Expre sion expre sion, 
   Prf_Expre sion, 
-  Ctx_Expre sion Expre sion, Variable_Expre sion, Theory_Expre sion Expre sion,
+  Ctx_Expre sion expre sion, Variable_Expre sion, Theory_Expre sion expre sion,
    Value_Expre sion, CongType_Expre sion,
-   Class_Expre sion Expre sion, LVariable_Expre sion) pPrf
+   Class_Expre sion expre sion, LVariable_Expre sion) pPrf
 *)
 (*
 ???and Ctx_Expre =
@@ -394,15 +419,17 @@ and
 *)
 (*------------------*)
 (* LATER!
-and 'q ExpressionT =
- Expn of 'q Expre sion
+and 'q expressionT =
+ Expn of 'q expre sion
 *)
 and Fm =
   Fm_id of Prop_Expre sion
 and Fm_Expre =
-  HF of Fm Expre sion
-and Ctx = 
+  HF of Fm expre sion
+(*cut
+and Ctx =
   Ctx_id of Fm List
+*)
 and Ctx_Expre = 
   HX of Fm_Expre erpxE_List_Expre sion
 (*+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*)
@@ -419,9 +446,11 @@ and
   Char_Expre = char
 *)
 and
+(* cut
   String =
     String_id of Char List
 and
+*)
   String_Expre  =
     HS of Char_Expre erpxE_List_Expre sion
 and
@@ -429,46 +458,30 @@ and
     Variable_id  of String_Expre sion
 and
   Variable_Expre =
-    HVariable of String_Expre sion Expre sion
+    HVariable of String_Expre sion expre sion
 and
   LVariable =
     LVariable_id of Variable
 and
   'a_expre sion = (** Type that adds variables and delayed computations. **)
-  (*Variable: (EVar "х") represents (x:'a Expression)*)
+  (*Variable: (EVar "х") represents (x:'a expression)*)
     EVar    of Variable (* Variables for expressions! (not for 'a). *)
   (* Transparent injection of expressions 'a *)
   | EInject of 'a_expre (* It injects all constants of the type 'a_Expre. *)
-  | ELazy   of 'a_expre sion Expre sion
+  | ELazy   of 'a_expre sion expre sion
   | EVal    of Value
 and (* The type of semiexpression of the type of expressions of type 'a. *)
 (** An auxillary subtype; the type of the primitive expressions of expressions: **)
-  'a_expression Expre =
- (* This polytype must be a transformation of Expre polytype, except for EVal. *)
+  'a_expression expre =
+ (* This polytype must be a transformation of expre polytype, except for EVal. *)
  (* Q: All of its arguments must be expressions? A: Yes. *)
  (* Q: Can it see EInject?                       A: Yes. *)
     HVar    of  Variable_Expre sion
   | HInject of 'a_expression (*Expre sion*) (*transparent?*)
-  | HLazy   of 'a_expression Expre sion Expre sion
+  | HLazy   of 'a_expression expre sion expre sion
   (* this is optional: 
  "| newHVal       of Value_Expre sion", but is an overcomplication
   *)
-and (*
-     The amount of places reserved for arguments of a instructor is called a "valency".
-     A constructor of zero valency is called a "constant constructor".
-     An inductive type with only constant constructors is called a "scoped enumeration".
-     (It is effectively the same as "enum class" from C++11.)
-     It is called just "enumeration" or even "enum" for brevity. 
-     If a is an enumeration, then the type a_Expre of primitive expressions of 'a 
-     is equivalent to a. So to avoid the repetition of the code,
-      the following polytype is introduced.
-     The naming of the type variables:
-     "'a_enum" means that it is expected to be an enumeration,
-     "'a_expression" requires it to be an expression,
-     "'a_expre"      requires it to be "semiexpression".     
-    *)
-  'a_enum Enumeration_Expre =
-    numeral of 'a_enum (**) (* Injectit is kinda "H of 'a" *)
 and
   Value = (* THERE IS A TYPE SHIFT HERE! *) (* the most general sml-type of terms*)
   (**** Arbitrary, potentially large objects: ****)
@@ -509,15 +522,37 @@ and 'at LBound =
 ;
 
 
+signature Type_Germ =
+sig
+  type t
+  type Expre
+(*no need anymore
+  type 'a_Expre sion
+  type 'a_Expression expre  
+*)
+end;
+
+functor Germinate (A:Type_Germ) =
+struct
+  open A;
+  type 'b expression = 'b expre sion;
+  
+  type Expression                       =                       A.Expre sion;
+  type Expression_Expression            =              Expression expression;
+  type Expression_Expression_Expression =   Expression_Expression expression;
+  (*...*)
+end;
+
+
 type Class_Expression = Class_Expre sion;
 
 
 
 (**
-Apply the following polytype only on Expressions.
+Apply the following polytype only on expressions.
 **)
 
-type 'a_Expression Expression = 'a_Expression Expre sion; (* two steps to make a type of expressions *)
+type 'a_Expression expression = 'a_Expression expre sion; (* two steps to make a type of expressions *)
 
 (* Note:
 Variable is not just an expression, (partially?) because it is better if it has different printer than it would have if it was an alias for a String_Expression type, which printer would give `<"v">` for EVERY variable.
@@ -539,7 +574,7 @@ type Variable_Expression = Variable_Expre sion; (* special case (repeat for ever
 type   String_Expression =   String_Expre sion;
 
 (*
-type Variable_Expre      = Variable Expre; (*??? no!*)
+type Variable_Expre      = Variable expre; (*??? no!*)
 *)
 
 
@@ -572,34 +607,25 @@ type Bool_Expre = Bool Enumeration_Expre;
 
 
 
-structure common_Expre = 
+
+
+(*delete: structure Prop = 
 struct
-  type 'a_expre sion       = 'a_expre sion
-  type 'a_expression Expre = 'a_expression Expre
-end;
-
-structure Prop_Expre = 
-struct
-  open common_Expre
-  type expre = Prop_Expre
-end;
-
-structure Prop = Type2Expressions(Prop_Expre);
-
+type   Prop_Expression =   Prop_Expre sion;
+type   Prop_Expression_Expression =  Prop_Expression expression;
+end;*)
 
 
 
 (*type BoolExpr = (Bool, Bool_Expre) Expr;*)
 type Bool_Expression                       = Bool_Expre sion                      ;
-type Bool_Expression_Expression            = Bool_Expression Expression           ;
-type Bool_Expression_Expression_Expression = Bool_Expression_Expression Expression;
+type Bool_Expression_Expression            = Bool_Expression expression           ;
+type Bool_Expression_Expression_Expression = Bool_Expression_Expression expression;
 (*...*)
 
-type   Prop_Expression =   Prop_Expre sion;
-type   Prop_Expression_Expression =  Prop_Expression Expression;
 
 type   Stmt_Expression =   Stmt_Expre sion;
-type   Stmt_Expression_Expression = Stmt_Expression Expression;
+type   Stmt_Expression_Expression = Stmt_Expression expression;
 
 type Theory_Expression = Theory_Expre sion;
 type  Class_Expression =  Class_Expre sion;
@@ -611,7 +637,7 @@ type Char_List_Expression = Char_List_Expre sion;
 type Char_Expression = Char_Expre sion;
 (*--------------*)
 
-type 'a_expression Expression = 'a_expression Expre sion;
+type 'a_expression expression = 'a_expression expre sion;
 
 (*
 type       Ctx_Expression =       Ctx_Expre sion;
@@ -630,7 +656,7 @@ type     Restr_Expression =     Restr_Expre sion;
   structure Nat  = Y_Nat ;
   structure List = Y_List;
 *)
-
+(** NO NEED
 end; (* end of structure Y *)
 
 (*
@@ -639,8 +665,9 @@ type CongType = Y.CongType;
 type Restr = Y.Restr;
 type Value = Y.Value;
 *)
-
 open Y;
+**)
+
 (*
 type 'CongType GTyVariable = Variable * 'CongType;
 
@@ -700,12 +727,12 @@ type ss_state =
   field_aqtcnt: Nat.t
 };
 
-type ''a CongSpec =
+type 'a CongSpec =
 {
   field_a        : CongType,
-  field_a_isFree : isFree_state -> ''a -> bool,
-  field_conve    : Value        -> ''a,
-  field_ko       : Variable     -> ''a
+  field_a_isFree : isFree_state -> 'a -> bool,
+  field_conve    : Value        -> 'a,
+  field_ko       : Variable     -> 'a
 };
 
 
@@ -725,6 +752,63 @@ datatype ('CongType,'at) GTyBound =
 
 (*********************)
 
+structure Generic_Type_Germ = 
+struct
+  type 'a_expre sion            = 'a_expre sion
+  type 'a_expression expre      = 'a_expression expre
+end;
+
+
+(*********************)
+
+functor make_list_type (A:Type_Germ) : Type_Germ =
+struct
+  open Generic_Type_Germ;
+  type t     = A.t list;
+  type Expre = A.Expre erpxE_List_Expre;
+end;
+
+(*********************)
+(*
+signature CharSig =
+sig
+  include CHAR;
+  eqtype t;
+  eqtype Expre;
+end
+*)
+
+structure Char_Germ (*: CharSig*) =
+struct
+  open Generic_Type_Germ;
+  open Char;
+  type t     = Char_t;
+  type Expre = Char_Expre;
+end
+
+
+(*********************)
+(*del
+struct Char_List_Germ
+  type t
+end
+*)
+structure Char_List = Germinate(make_list_type(Char));
+
+(*********************)
+
+structure String (*todo: : StringSig *) =
+struct
+  open Generic_Type_Germ;
+  open String;
+  type t     = string;
+  type Expre = Char.List.Expre;
+end
+
+
+
+(*** OUTDATED a bit *)
+(*
 structure MyList =
 struct
 (*
@@ -733,6 +817,7 @@ struct
   fun to_list l = l;
   fun of_list l = l;
 *)
+
   fun to_list ((List_id l):'a List) : 'a list = (
     case l of
       pLNil           => []
@@ -785,6 +870,17 @@ struct
   end
 
 end;
+*)
 
+(*********************)
+
+structure Prop : Type_Germ = 
+struct
+  open Generic_Type_Germ
+  type     t = unit
+  type Expre = Prop_Expre
+end;
+
+structure Prop = Germinate(Prop);
 
 

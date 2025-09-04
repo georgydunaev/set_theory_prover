@@ -1,3 +1,4 @@
+(*** Not used currently
 (*-----------------------------*)
 (* KEEP IT PRIMITIVE ! *)
 
@@ -166,6 +167,8 @@ struct
   type expre = t;
 end
 
+(***** OR:
+
 structure MyChar =
 struct
   type t = char;
@@ -186,6 +189,8 @@ struct
     fun of_expre (x:Char_Expre) : Char = x; (* since Char is just an Enumeration, it is possible *)
   end
 end;
+
+*)
 (*
 end;
 *)
@@ -214,7 +219,7 @@ end
 
 *)
 
-
+***)
 
 
 

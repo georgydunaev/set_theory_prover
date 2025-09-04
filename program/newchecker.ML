@@ -20,7 +20,7 @@ Stmt_Expression |-> Stmt_Expression_Expression (kinda)
 (*
 Idea "Shift-to-Term":
 =====================
-If something has type 'a in theory, then it should have type 'a Expression in the implementation.
+If something has type 'a in theory, then it should have type 'a expression in the implementation.
 (Basically it is something like virtualisation or interpretation.)
 
 1) Why it is necessary?
@@ -142,10 +142,10 @@ Typing relations:
 
 The Standard ML, and PolyML don't support general polymorphic recursion.
 Due this limitation, even though it is possible to define the following type,"
-datatype 'a Expression =
+datatype 'a expression =
     EyVar       of Variable
   | EQuote     of 'a
-  | EAntiquote of 'a Expression Expression
+  | EAntiquote of 'a expression expression
 ;
 ", but the implementation of nested functions on it is signinficantly complicated
 by neccessity to have the maximal number of steps for ANY each such function,
@@ -210,11 +210,11 @@ fun nova    st = (#field_set avLens) (false) st;
 
 (*
 TODO:
-WHAT: forbid the use of function HInject and type Expre.
+WHAT: forbid the use of function HInject and type expre.
  HOW: via Opaque signature
  WHY: the type 'a_Expression must be an expression for real.
 *)
-fun EQuote (x:'a_Expre sion) : 'a_Expre sion Expression = EInject (HInject x); (*suspicious! -_-*)
+fun EQuote (x:'a_Expre sion) : 'a_Expre sion expression = EInject (HInject x); (*suspicious! -_-*)
 
 (*
 type Variable = qVariable;
@@ -230,6 +230,7 @@ fun AList_HInject (A_HInject:'Char -> 'Char_Expre)
     ))
 );
 (*String_HInject*)
+(*cut
 fun MyString_to_Expre      ((String_id al):String) : String_Expre =
   HS (EInject (AList_HInject MyChar.HInject (MyList.to_list al)));
 
@@ -237,10 +238,18 @@ fun StringExpression_EInject (s:String) : String_Expression =
   EInject (MyString_to_Expre s); (*unnecessary function?*)
 
 
-val sx :String       = MyString.of_string "x";
+val sx :String      = MyString.of_string "x";
 val sex:String_Expre = MyString_to_Expre sx;
 fun vari s           = Variable_id (EInject s);
 val vx :Variable     = vari sex;
+
+*)
+val sx :String       = MyString.of_string "x";
+val sex:String.Expre = MyString_to_Expre sx;
+fun vari s           = Variable_id (EInject s);
+val vx :Variable     = vari sex;
+
+
 (*
 val sxh:String_Expre = MyString_to_Expre sx;
 val vx :Variable     = vari (EInject sxh);
@@ -263,11 +272,11 @@ val vx = name "x";
 val _ =
   let
     val    EVar_test1 :                  Variable  ->  'a sion        = EVar   ;
-    val   ELazy_test1 : ('a_Expre sion Expression) -> ('a_Expre sion) = ELazy  ;
-    val   ELazy_test2 : ('a Expre sion Expression) -> ('a Expre sion) = ELazy  ;
-    val   ELazy_test3 : ('a Expression Expression) -> ('a Expression) = ELazy  ;
+    val   ELazy_test1 : ('a_Expre sion expression) -> ('a_Expre sion) = ELazy  ;
+    val   ELazy_test2 : ('a expre sion expression) -> ('a expre sion) = ELazy  ;
+    val   ELazy_test3 : ('a expression expression) -> ('a expression) = ELazy  ;
     val EInject_test1 :                  'a_Expre  ->  'a_Expre sion  = EInject;
-    val EInject_test2 :                  'a Expre  ->  'a Expression  = EInject;
+    val EInject_test2 :                  'a expre  ->  'a expression  = EInject;
   in
     ()
   end;
@@ -352,7 +361,7 @@ fun Char_List_dstr (:Char_Expre sion) : string =
 
 and Expression_Expre_dstr (*...*)
 (ae_dstr:(pp_state) -> 'a_Expression -> string)
-(pp:pp_state) (aeh:'a_Expression Expre) : string = (*transparent*)
+(pp:pp_state) (aeh:'a_Expression expre) : string = (*transparent*)
   case aeh of
 *)
 
@@ -360,7 +369,7 @@ val general_Char_Expression_dstr_ref : (pp_state->(Char_Expre sion)->string) ref
   ref blank;
 fun general_Char_Expression_dstr pp ce = !general_Char_Expression_dstr_ref pp ce;
 
-val general_Char_Expression_Expression_dstr_ref : (pp_state->(Char_Expre sion Expression)->string) ref =
+val general_Char_Expression_Expression_dstr_ref : (pp_state->(Char_Expre sion expression)->string) ref =
   ref blank;
 (*...*)
 
@@ -368,7 +377,7 @@ val special_Char_Expression_dstr_ref : (pp_state->(Char_Expre sion)->string) ref
   ref blank;
 fun special_Char_Expression_dstr pp ce = !special_Char_Expression_dstr_ref pp ce;
 
-val special_Char_Expression_Expression_dstr_ref : (pp_state->(Char_Expre sion Expression)->string) ref =
+val special_Char_Expression_Expression_dstr_ref : (pp_state->(Char_Expre sion expression)->string) ref =
   ref blank;
 (*...*)
 
@@ -380,7 +389,7 @@ val general_Char_List_Expression_dstr_ref : (pp_state->(Char_List_Expre sion)->s
   ref blank;
 fun general_Char_List_Expression_dstr pp ce = !general_Char_List_Expression_dstr_ref pp ce;
 
-val general_Char_List_Expression_Expression_dstr_ref : (pp_state->(Char_List_Expre sion Expression)->string) ref =
+val general_Char_List_Expression_Expression_dstr_ref : (pp_state->(Char_List_Expre sion expression)->string) ref =
   ref blank;
 (*...*)
 
@@ -388,7 +397,7 @@ val special_Char_List_Expression_dstr_ref : (pp_state->(Char_List_Expre sion)->s
   ref blank;
 fun special_Char_List_Expression_dstr pp ce = !special_Char_List_Expression_dstr_ref pp ce;
 
-val special_Char_List_Expression_Expression_dstr_ref : (pp_state->(Char_List_Expre sion Expression)->string) ref =
+val special_Char_List_Expression_Expression_dstr_ref : (pp_state->(Char_List_Expre sion expression)->string) ref =
   ref blank;
 (*...*)
 
@@ -401,14 +410,14 @@ val String_Expression_dstr_ref : ((pp_state)->(String_Expression)->string) ref =
 fun String_Expression_dstr (pp:pp_state) (se:String_Expression) : string =
   !String_Expression_dstr_ref pp se;
 
-val String_Expression_Expression_dstr_ref : (pp_state->(String_Expression Expression)->string) ref = ref blank;
+val String_Expression_Expression_dstr_ref : (pp_state->(String_Expression expression)->string) ref = ref blank;
 (*...*)
 
 val Variable_Expression_dstr_ref : ((pp_state)->(Variable_Expression)->string) ref = ref blank;
 fun Variable_Expression_dstr (pp:pp_state) (se:Variable_Expression) : string =
   !Variable_Expression_dstr_ref pp se;
 
-val Variable_Expression_Expression_dstr_ref : (pp_state->(Variable_Expression Expression)->string) ref = ref blank;
+val Variable_Expression_Expression_dstr_ref : (pp_state->(Variable_Expression expression)->string) ref = ref blank;
 (*...*)
 
 (* Char_List_Expre_dstr:
@@ -563,7 +572,7 @@ fun String_Expre_dstr (pp:pp_state) (sh:String_Expre) : string = (*transparent? 
       (
         ae_dstr (pp:pp_state) ec
       )
-  | HLazy   (ey:'a_Expression Expression Expression) => "dfghj"
+  | HLazy   (ey:'a_Expression expression expression) => "dfghj"
 *)
 (* String == Char_List
 and String_Expre_dstr = Char_List
@@ -637,7 +646,7 @@ fun stillva (pp:pp_state) : pp_state =
 *)
 
 fun sion_dstr(*_hlp*) (*a_dstr:'a -> string*)
-(a_EE_dstr_ref : (pp_state -> ('a_Expre sion Expre sion) -> string) ref )
+(a_EE_dstr_ref : (pp_state -> ('a_Expre sion expre sion) -> string) ref )
 (a_Expre_dstr  : pp_state -> 'a_Expre -> string)
 (pp:pp_state) (ae:'a_Expre sion) : string =
 (* print <...> not here! *)
@@ -656,7 +665,7 @@ fun sion_dstr(*_hlp*) (*a_dstr:'a -> string*)
 *)
       ((*condquotenew*) a_Expre_dstr ((*alqu*)(*aqreset*)nova pp:pp_state) c)
       (* print <...>, but not here! *)
-  | ELazy   (y:'a_Expre sion Expre sion) =>
+  | ELazy   (y:'a_Expre sion expre sion) =>
       (string_termantiq (*"[|"^*)(
     let
 (*
@@ -675,7 +684,7 @@ fun sion_dstr(*_hlp*) (*a_dstr:'a -> string*)
   ""(*^"|]"*))
 and Expression_Expre_dstr (*...*)
 (ae_dstr:(pp_state) -> 'a_Expression -> string)
-(pp:pp_state) (aeh:'a_Expression Expre) : string = (*transparent*)
+(pp:pp_state) (aeh:'a_Expression expre) : string = (*transparent*)
 (* ("<"^( *)
 (Expression_surround (aqreset pp)
 (
@@ -694,9 +703,9 @@ and Expression_Expre_dstr (*...*)
       *)
       end
       )
-  | HLazy   (ey:'a_Expression Expression Expression) =>
+  | HLazy   (ey:'a_Expression expression expression) =>
 let
-  fun ah_dstr (pp:pp_state) (ah:'a_Expression Expre) : string = Expression_Expre_dstr ae_dstr (aqreset (nova pp):pp_state) aeh
+  fun ah_dstr (pp:pp_state) (ah:'a_Expression expre) : string = Expression_Expre_dstr ae_dstr (aqreset (nova pp):pp_state) aeh
   (*
   fun ae_dstr (ae:'a_Expre sion) = (sion_dstr'' a_dstr ah_dstr) ae
   *)
@@ -772,7 +781,7 @@ fun Expression_Expression_dstr ? ? ? = ... ;
 *)
 
 
-(* (a_EE_dstr_ref : ('a_Expre sion Expre sion -> string) ref ) *)
+(* (a_EE_dstr_ref : ('a_Expre sion expre sion -> string) ref ) *)
 fun  first_dstr g a_Expre_dstr (pp:pp_state) ea = sion_dstr g           a_Expre_dstr (pp:pp_state) ea;
 fun higher_dstr XEER  XE = sion_dstr XEER (Expression_Expre_dstr XE);
 
@@ -859,9 +868,9 @@ val _ = meta_test "print (Unit_Expression_dstr pp_init REREEAsterisk)";
 About "type Nat_Expression = Nat_Expre sion;"
 Note: (* quote marks use is enforced here for the readability *)
 Use only the type named "Nat_Expression" for natural number expressionns.
-Do _not_ use the type named "Nat Expression" for that.
-The polytype Expression expects a parameter which is an expression.
-For any type "'aExpr" the type "'a_Expre  Expression".
+Do _not_ use the type named "Nat expression" for that.
+The polytype expression expects a parameter which is an expression.
+For any type "'aExpr" the type "'a_Expre  expression".
 The polytype named "Expression" contains not all expressions:
 it contains only expressions of expressions.
 Moreover, Expr
@@ -1065,30 +1074,30 @@ sig
   val Stmt_Expression : Thm -> Stmt_Expression
 
   (** Inference rules' signatures: **)
-  val cheat : Theory_Expression -> (Ctx Expression) -> Prop_Expression Expression -> Thm
-  val Weakening : Prop_Expression Expression -> Thm -> Thm
-  val Weak : (Ctx Expression) -> Thm -> Thm
-  val InCtx : (Ctx Expression) -> Thm -> Thm
+  val cheat : Theory_Expression -> (Ctx expression) -> Prop_Expression expression -> Thm
+  val Weakening : Prop_Expression expression -> Thm -> Thm
+  val Weak : (Ctx expression) -> Thm -> Thm
+  val InCtx : (Ctx expression) -> Thm -> Thm
 
   val Omnis : Thm -> Thm
   val Credo : Thm -> Thm
 
-  val Ident : Theory_Expression -> Prop_Expression Expression -> Thm
+  val Ident : Theory_Expression -> Prop_Expression expression -> Thm
   val Cut : Thm -> Thm -> Thm
   val ImplL : Thm -> Thm -> Thm
   val ImplR : Thm -> Thm
-  val Or1R : Prop_Expression Expression -> Thm -> Thm
-  val Or2R : Prop_Expression Expression -> Thm -> Thm
+  val Or1R : Prop_Expression expression -> Thm -> Thm
+  val Or2R : Prop_Expression expression -> Thm -> Thm
   val OrL : Thm -> Thm -> Thm
-  val And1L : Prop_Expression Expression -> Thm -> Thm
-  val And2L : Prop_Expression Expression -> Thm -> Thm
+  val And1L : Prop_Expression expression -> Thm -> Thm
+  val And2L : Prop_Expression expression -> Thm -> Thm
   val AndR : Thm -> Thm -> Thm
-  val NegL : Prop_Expression Expression -> Thm -> Thm
+  val NegL : Prop_Expression expression -> Thm -> Thm
   val NegR : Thm -> Thm
-  val ForaL : Prop_Expression Expression -> Value -> Variable -> Thm -> Thm
-  val ExisR : Prop_Expression Expression -> Value -> Variable -> Thm -> Thm
-  val ForaR : Prop_Expression Expression -> Variable -> Variable -> CongType -> Thm -> Thm
-  val ExisL : Prop_Expression Expression -> Variable -> Variable -> CongType -> Thm -> Thm
+  val ForaL : Prop_Expression expression -> Value -> Variable -> Thm -> Thm
+  val ExisR : Prop_Expression expression -> Value -> Variable -> Thm -> Thm
+  val ForaR : Prop_Expression expression -> Variable -> Variable -> CongType -> Thm -> Thm
+  val ExisL : Prop_Expression expression -> Variable -> Variable -> CongType -> Thm -> Thm
   val SubDef : LVariable -> LVariable -> LVariable -> Thm
   val SetDef : LVariable -> LVariable -> Thm
 
@@ -1133,9 +1142,9 @@ type Tactic       = Goal -> Goal List * Validation;
 fun zero_name  (v:string) : Variable = (name v);
 
 (*
-val EncCtx   :   Ctx Expression -> Class_Expression = CEnc o SECtx  ;
+val EncCtx   :   Ctx expression -> Class_Expression = CEnc o SECtx  ;
 val DecProp_Expression: Class_Expression -> Prop_Expression = (fn x => FVal (VDec (x, TProp)));
-val BoldCtx   :   Ctx Expression -> Class_Expression = EncCtx  ;
+val BoldCtx   :   Ctx expression -> Class_Expression = EncCtx  ;
 *)
 structure GlobalNames =
 struct
@@ -1169,7 +1178,7 @@ val ctb : Class_Expression = (CEVar vb);
 val ctc : Class_Expression = (CEVar vc);
 
 (* term of a set: *)
-val ctta : Class_Expression Expression = EyVar (zero_name "a");
+val ctta : Class_Expression expression = EyVar (zero_name "a");
 (* ... *)
 
 (** Classes **)
@@ -1875,7 +1884,7 @@ val Class_Expression_dstr_ref =
 fun SetType_pp (st:pp_state) (smty:SetType) : string =
   case smty of
     SYProp_Expression   => "Prop_Expression"
-  | SYCtx_Expression    => "Ctx Expression"
+  | SYCtx_Expression    => "Ctx expression"
   | SYTheory_Expression => "Theory"
   | SYPrf_Expression    => "Prf"
   | SYRestr_Expression  => "Restr"
@@ -1903,7 +1912,7 @@ val TFm = TCongTypeTerms OProp;
 
 (*
 (* the difference is only in amount of "Term" *)
-fun ExpressionTerm_pp (ty:CongType) (a_pp:pp_state -> 'a Expression -> string)
+fun ExpressionTerm_pp (ty:CongType) (a_pp:pp_state -> 'a expression -> string)
 (st:pp_state) (at:'a ExpressionTerm) : string = (
 let
   (*
@@ -1922,7 +1931,7 @@ end
 
 
 fun Expression_pp (ty:CongType) (a_pp:pp_state -> 'a -> string)
-(st:pp_state) (at:'a Expression) : string = (
+(st:pp_state) (at:'a expression) : string = (
 let
   val tty = (OSmallType (SYCongTypeTerms (EQuote ty)))
   val att_dstr = Expression_dstr tty a_dstr
@@ -2253,7 +2262,7 @@ fun optend (s:string) : string =
 
 
 (* the difference is only in amount of "Term" *)
-fun ExpressionTerm_dstr (ty:CongType) (a_dstr:pp_state -> 'a Expression -> string)
+fun ExpressionTerm_dstr (ty:CongType) (a_dstr:pp_state -> 'a expression -> string)
 (st:pp_state) (at:'a ExpressionTerm) : string = (
 let
   (*
@@ -2277,7 +2286,7 @@ end
 
 
 fun Expression_dstr (ty:CongType) (a_dstr:pp_state -> 'a -> string)
-(st:pp_state) (at:'a Expression) : string = (
+(st:pp_state) (at:'a expression) : string = (
 let
   val tty = (OSmallType (SYCongTypeTerms (EQuote ty)))
   val att_dstr = Expression_dstr tty a_dstr
@@ -2500,7 +2509,7 @@ and
     case tGamma of
       (XCtx gamma) =>
         ("["^ (String.concatWith ";" (List.map (Prop_Expression_Expression_dstr (st:pp_state)) gamma) )^"]")
-(*    | XVar v =>  ... (rn to Ctx_Expression, but mabe it is possible to make better 'a Expression type?) *)
+(*    | XVar v =>  ... (rn to Ctx_Expression, but mabe it is possible to make better 'a expression type?) *)
 and
   Stmt_Expression_dstr (st:pp_state) (A:Stmt_Expression) : string = (
     case A of
@@ -2678,7 +2687,7 @@ end
 
 fun LBound_isFree st = TLBound_isFree OClass st;
 
-fun Expression_isFree (a_isFree : isFree_state -> ''a -> bool) (st:isFree_state) (at:''a Expression) : bool =
+fun Expression_isFree (a_isFree : isFree_state -> ''a -> bool) (st:isFree_state) (at:''a expression) : bool =
   case at of
     EyVar       (v:Variable) => (raise (excErr "not yet implemented(1)"))
   | EQuote     (a:''a)       => (a_isFree st a)
@@ -3196,8 +3205,8 @@ end
 (*
 fun Expression_meta
   (A_meta : ''a -> ''a)
-  (S:(''a Expression))
-  : (''a Expression)
+  (S:(''a expression))
+  : (''a expression)
 = (
 let
   val ATT_meta = ExpressionTerm_meta (Term_meta A_meta)
@@ -3212,7 +3221,7 @@ end
 *)
 (*(acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:Nat.t)*)
 (*(X:CongType) A_simsubst (conve:Value->''a) (ko:Variable->''a)*)
-fun Expression_simsubst (cs:''a CongSpec) A_simsubst (ss:ss_state) (at:''a Expression) : (''a Expression) option =
+fun Expression_simsubst (cs:''a CongSpec) A_simsubst (ss:ss_state) (at:''a expression) : (''a expression) option =
 let
   val a        = (#field_a         cs): CongType
   val a_isFree = (#field_a_isFree  cs): isFree_state -> ''a -> bool
@@ -3369,7 +3378,7 @@ let
 in
   case u of
     CEVar v   => (Class_Expression_Variable_simsubst (ss:ss_state) v)
-  | CEAntiquote (ct:Class_Expression Expression) =>
+  | CEAntiquote (ct:Class_Expression expression) =>
       Option.map CEAntiquote (Term_simsubst  Class_Expression_spec Class_Expression_simsubst (ss:ss_state) ct)
   | (CEInject hu) => (
     case hu of
@@ -3459,7 +3468,7 @@ and
 (*DEPRECATED
   | FShift  fs => Option.map FShift (Shift_simsubst Prop_Expression_simsubst  (ss:ss_state) fs)
 *)
-  | FAntiquote (ft:Prop_Expression Expression) =>
+  | FAntiquote (ft:Prop_Expression expression) =>
       Option.map FAntiquote (Term_simsubst Prop_Expression_spec Prop_Expression_simsubst (ss:ss_state) ft)
 (*  | CShift ts  => Option.map CShift (Class_Expression_simsubst  (ss:ss_state) ts)  *)
 and Prop_ExpressionLBound_simsubst (ss:ss_state) bvf = ((LBound_simsubst Prop_Expression_simsubst) ss bvf)
@@ -3563,7 +3572,7 @@ L|-A
 fun cheat_Stmt_Expression wau l f = Stmt_Expression wau l f;
 
 (** Rule: Weakening **)
-fun Weakening_Stmt_Expression (A:Prop_Expression Expression) ((AStmt_Expression (th, tGamma, tB)):Stmt_Expression) : Stmt_Expression =
+fun Weakening_Stmt_Expression (A:Prop_Expression expression) ((AStmt_Expression (th, tGamma, tB)):Stmt_Expression) : Stmt_Expression =
   case tGamma of
     EQuote gamma => (
       case gamma of
@@ -3573,7 +3582,7 @@ fun Weakening_Stmt_Expression (A:Prop_Expression Expression) ((AStmt_Expression 
 ;
 
 (** Rule: Weak **)
-fun Weak_Stmt_Expression ((EQuote (XCtx l)):Ctx Expression) ((AStmt_Expression (th, tGamma, tB)):Stmt_Expression) : Stmt_Expression =
+fun Weak_Stmt_Expression ((EQuote (XCtx l)):Ctx expression) ((AStmt_Expression (th, tGamma, tB)):Stmt_Expression) : Stmt_Expression =
   case tGamma of
     EQuote gamma => (
       case gamma of
@@ -3584,7 +3593,7 @@ fun Weak_Stmt_Expression ((EQuote (XCtx l)):Ctx Expression) ((AStmt_Expression (
 ;
 
 (** Rule: InCtx **)
-fun InCtx_Stmt_Expression ((EQuote (XCtx l)):Ctx Expression) ((AStmt_Expression (th, tGamma, tB)):Stmt_Expression) : Stmt_Expression =
+fun InCtx_Stmt_Expression ((EQuote (XCtx l)):Ctx expression) ((AStmt_Expression (th, tGamma, tB)):Stmt_Expression) : Stmt_Expression =
   case tGamma of
     EQuote gamma => (
       case gamma of
@@ -3600,7 +3609,7 @@ fun InCtx_Stmt_Expression ((EQuote (XCtx l)):Ctx Expression) ((AStmt_Expression 
 A|-A
 **)
 
-fun Ident_Stmt_Expression (th:Theory_Expression) (tA:Prop_Expression Expression) : Stmt_Expression =
+fun Ident_Stmt_Expression (th:Theory_Expression) (tA:Prop_Expression expression) : Stmt_Expression =
   (AStmt_Expression (th, EQuote (XCtx [tA]), tA));
 
 (* The following rule is too general, but should I tolerate it? *)
@@ -3632,27 +3641,27 @@ fun Cut_Stmt_Expression ((AStmt_Expression (Fau, tGamma1, tA)):Stmt_Expression) 
 ;
 
 (*
-fun ImplTerm (tA:Prop_Expression Expression) (tB:Prop_Expression Expression) : Prop_Expression Expression =
+fun ImplTerm (tA:Prop_Expression expression) (tB:Prop_Expression expression) : Prop_Expression expression =
   case (tA,tB) of
     (EQuote fA, EQuote fB) => EQuote (Impl fA fB)
   | (_,_) => raise (excErr "WIP: ImplTerm")
 *)
 
-fun liftNullary consta : Prop_Expression Expression = EQuote consta;
+fun liftNullary consta : Prop_Expression expression = EQuote consta;
 
-fun liftUnaryTerm oper (tA:Prop_Expression Expression) : Prop_Expression Expression =
+fun liftUnaryTerm oper (tA:Prop_Expression expression) : Prop_Expression expression =
   case tA of
     EQuote fA => EQuote (oper fA)
   | _         => raise (excErr "WIP: liftUnaryTerm")
 ;
 
-fun liftBinaryTerm oper (tA:Prop_Expression Expression) (tB:Prop_Expression Expression) : Prop_Expression Expression =
+fun liftBinaryTerm oper (tA:Prop_Expression expression) (tB:Prop_Expression expression) : Prop_Expression expression =
   case (tA,tB) of
     (EQuote fA, EQuote fB) => EQuote (oper fA fB)
   | (_,_)                  => raise (excErr "WIP: liftBinaryTerm")
 ;
 (*
-fun ImplTerm (tA:Prop_Expression Expression) (tB:Prop_Expression Expression) : Prop_Expression Expression = liftBinaryTerm Impl;
+fun ImplTerm (tA:Prop_Expression expression) (tB:Prop_Expression expression) : Prop_Expression expression = liftBinaryTerm Impl;
 *)
 val  NegTerm = liftUnaryTerm Neg;
 
@@ -3929,7 +3938,7 @@ fun ForaL_Stmt_Expression (tA:Prop_Expression_Expression)(va:Value)(x:Variable)(
 (l |- (Exis x A))
 **)
 
-fun ExisR_Stmt_Expression (tA:Prop_Expression Expression)(va:Value)(x:Variable)(d:Stmt_Expression) : Stmt_Expression =
+fun ExisR_Stmt_Expression (tA:Prop_Expression expression)(va:Value)(x:Variable)(d:Stmt_Expression) : Stmt_Expression =
   case d of
     (AStmt_Expression (wau, (EQuote (XCtx l)), Atx)) =>
   (case Prop_Expression_Expression_subst va Nat.zero x tA of
@@ -4791,14 +4800,14 @@ fun prf_show (th:Thm) = (
 (** Everything connected with various printings of Theorems & Proofs **)
 
 fun calcPlusT (acc:int) (p:Prf) (ln:int)
-  (ForaL_f: (Prop_Expression Expression) -> Value -> Variable -> Thm -> Thm) A (va:Value) x =
+  (ForaL_f: (Prop_Expression expression) -> Value -> Variable -> Thm -> Thm) A (va:Value) x =
     let
       val (oldthm, h) = (checkPlus acc p ln)
       val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
       val newthm = (ForaL_f A va x oldthm)
     in (newthm, (acc,oldthm,oldln+ln+1)::h) end
 and calcPlusV (acc:int) (p:Prf) (ln:int)
-  (ForaR_f: (Prop_Expression Expression) -> Variable -> Variable -> CongType -> Thm -> Thm) A (y: Variable) x ty =
+  (ForaR_f: (Prop_Expression expression) -> Variable -> Variable -> CongType -> Thm -> Thm) A (y: Variable) x ty =
     let
       val (oldthm, h) = (checkPlus acc p ln)
       val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
@@ -4969,7 +4978,7 @@ val Cut_tac_val : Validation = (
   )
 );
 
-fun Cut_tac (tA:Prop_Expression Expression) (n:int) (g:Goal) : Goal list * Validation = (
+fun Cut_tac (tA:Prop_Expression expression) (n:int) (g:Goal) : Goal list * Validation = (
   case g of
     (AStmt_Expression (th, (EQuote (XCtx Ant)), tKon)) => (
     ([(AStmt_Expression (th, (EQuote (XCtx (List.take (Ant,n)))), tA)),
@@ -4996,7 +5005,7 @@ fun ImplR_tac (g:Goal) : Goal list * Validation = (
   )
 );
 (** NegL_tac **)
-fun NegL_tac_val (tKon:Prop_Expression Expression): Validation = (
+fun NegL_tac_val (tKon:Prop_Expression expression): Validation = (
   fn (l:Thm list) => (
     case l of
       [t0] => NegL tKon t0
@@ -5050,7 +5059,7 @@ fun NegR_tac (g:Goal) : Goal list * Validation = (
       (PROVED l (if (Prop_Expression_eq f Atx) then (Fora x A) else f) (ForaR_prf p A y x))
     )
   )*)
-fun ForaR_tac_val (A:Prop_Expression Expression)(y:Variable)(x:Variable)(ty:CongType) : Validation = (
+fun ForaR_tac_val (A:Prop_Expression expression)(y:Variable)(x:Variable)(ty:CongType) : Validation = (
   fn (l:Thm list) => (
     case l of
       [th] => ForaR A y x ty th
@@ -5107,7 +5116,7 @@ fun ExisL (d:Thm) (A:Prop_Expression) (y:Variable) (x:Variable) : Thm =
 
 (*TODO!!!*)
 
-fun ExisL_tac_val (tA:Prop_Expression Expression)(y:Variable)(x:Variable)(ty:CongType) : Validation = (
+fun ExisL_tac_val (tA:Prop_Expression expression)(y:Variable)(x:Variable)(ty:CongType) : Validation = (
       fn (l:Thm list) =>
    (case l of
      [th] => ExisL tA y x ty th
@@ -5219,7 +5228,7 @@ fun ExisL_tac (y: Variable)(g:Goal) : Goal list * Validation =
 
 
 (** ForaL_tac **)
-fun ForaL_tac_val (tA:Prop_Expression Expression)(va:Value)(x:Variable) : Validation = (
+fun ForaL_tac_val (tA:Prop_Expression expression)(va:Value)(x:Variable) : Validation = (
   fn (l:Thm list) =>
    (case l of
      [th] => ForaL tA va x th
@@ -5289,7 +5298,7 @@ fun ForaL_tac (va:Value)(g:Goal) : Goal list * Validation =
 
 
 (** ExisR_tac **)
-fun ExisR_tac_val (tA:Prop_Expression Expression)(va:Value)(x:Variable) : Validation = (
+fun ExisR_tac_val (tA:Prop_Expression expression)(va:Value)(x:Variable) : Validation = (
   fn (l:Thm list) => (
     case l of
       [th] => ExisR tA va x th
@@ -6659,7 +6668,7 @@ val PProp     = PEmb OProp;
 (*bad naming*)
 fun CMetaProp_Expression (t:Class_Expression) : Prop_Expression  = FVal (VDec (t,OProp )); (* == (DecProp_Expression t) *)
 fun CMetaClass    (t:Class_Expression) : Class_Expression = CVal (VDec (t,OClass)); (* == (DecClass t)    *)
-fun CMetaProp_Expression_Expression (t:Class_Expression) : Prop_Expression Expression = EVal (VDec (t, OProp_Expression )); (* == (DecProp_Expression t) *)
+fun CMetaProp_Expression_Expression (t:Class_Expression) : Prop_Expression expression = EVal (VDec (t, OProp_Expression )); (* == (DecProp_Expression t) *)
 
 val CDecProp_Expression_Expression = CMetaProp_Expression_Expression;
 val CDecProp_Expression     = CMetaProp_Expression;
@@ -6765,11 +6774,11 @@ fun main_DEMO() = (
   val fphi = (FVar vphi);
   val fphicode = (CDecProp_Expression (CEVar vphicode)); (*DEPRECATED*)
   val efphicode = (CDecProp_Expression_Expression (CEVar vphicode));
-  val newefphi = (EyVar vphi): Prop_Expression Expression;
+  val newefphi = (EyVar vphi): Prop_Expression expression;
   val newfphi : Prop_Expression = FAntiquote (newefphi);
   val ectx = (EQuote (XCtx []));
 
-  fun Loeb (efphi:Prop_Expression Expression) : Prop_Expression = (  (*(fphi:Prop_Expression)*)
+  fun Loeb (efphi:Prop_Expression expression) : Prop_Expression = (  (*(fphi:Prop_Expression)*)
     let
     (*val stm1 = Stmt_Expression Tau ectx (CMetaProp_Expression (CMetaClass tphi));*)
     val stm1 = Stmt_Expression Tau ectx efphi(*(EQuote fphi)*);
