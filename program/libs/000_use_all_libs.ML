@@ -1,10 +1,15 @@
+
+
+
 (* This file just loads all libraries for the development. *)
 (* the order is important *)
+PolyML.use "libs/devhelpers.ML";
+
 PolyML.use "libs/fun.ML";
 PolyML.use "libs/errorhandling.ML";
 PolyML.use "libs/colors.ML";
 PolyML.use "libs/unicodedefs.ML";
 PolyML.use "libs/nat.ML";
 PolyML.use "libs/main.ML";
-PolyML.use "libs/devhelpers.ML";
+
 

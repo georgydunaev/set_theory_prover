@@ -3,17 +3,18 @@
 
 structure Alphabet =
 struct
-  datatype t =
+  datatype Alphabet_t =
     lA
   | lB
   | lC
   (*...*)
   | lZ
   ;
+(*
   local
     type Alphabet_t = t
   in
-  
+*)  
 (* It seems like there no need in
 "
 datatype Alphabet_Expre = (*transparent*)
@@ -55,8 +56,10 @@ Expressions start with Char.
     (*...*)
     | lZ => "z"
   );
+  (*
   end
-  
+  *)
+  type t = Alphabet_t;
 end;
 
 
@@ -89,10 +92,12 @@ structure Y_Digit =
 struct
   structure Digit =
   struct
-    datatype t = D0 | D1 | D2 | D3 | D4 | D5 | D6 | D7 | D8 | D9;
+    datatype Digit_t = D0 | D1 | D2 | D3 | D4 | D5 | D6 | D7 | D8 | D9;
+(*
     local
       type Digit_t = t
     in
+*)
       fun Digit_dstr d = (
         case d of
           D0 => "0"
@@ -106,7 +111,10 @@ struct
         | D8 => "8"
         | D9 => "9"
       );
+(*
     end
+*)
+    type t = Digit_t;
   end;
 end;
 
@@ -143,6 +151,21 @@ datatype Char_Expre = (*transparent*)
 structure PreChar =
 struct
 *)
+signature CHAR =
+sig
+  include CHAR;
+  eqtype t;
+  eqtype expre;
+end
+
+
+structure Char : CHAR =
+struct
+  open Char;
+  type t = char;
+  type expre = t;
+end
+
 structure MyChar =
 struct
   type t = char;
@@ -170,7 +193,26 @@ end;
 
 
 
+(*
+Example of extension of a signature and a structure:
+====================
+signature MYCHAR =
+sig
+  include CHAR;
+  eqtype t;
+  eqtype expre;
+end
 
+
+structure MyChar : MYCHAR =
+struct
+  open Char;
+  type t = char;
+  type expre = t;
+end
+
+
+*)
 
 
 

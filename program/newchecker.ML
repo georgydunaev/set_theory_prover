@@ -164,23 +164,12 @@ PolyML.use "types/typetheory.ML";
 (** rlwrap poly --use half.ML **)
 PolyML.use "libs/000_use_all_libs.ML";
 
-PolyML.Compiler.reportUnreferencedIds := true;
-PolyML.Compiler.reportDiscardFunction := true;
-PolyML.Compiler.reportDiscardNonUnit  := true;
+
 
 val eClassSubst  = "Variables in the class are bounded by a quantifier.";
 val ePropTermNotFound  = "Formula not found in ctx.";
 val eBadSimSubst = "Bad simultaneous substitution.";
 
-val show_tests  = false;
-val default_depth = 1000;
-
-fun   mute () = PolyML.print_depth 1;
-fun unmute () = PolyML.print_depth default_depth;
-
-val _ = unmute ();
-
-fun print_endl s = print (s^"\n");
 
 
 
@@ -218,8 +207,6 @@ fun aqreset st = (#field_set aqLens) (false) st;(*change name*)
 fun alva    st = (#field_set avLens) (true ) st;
 fun nova    st = (#field_set avLens) (false) st;
 (*-----------------------------*)
-
-PolyML.use "types/typetheory.ML";
 
 (*
 TODO:

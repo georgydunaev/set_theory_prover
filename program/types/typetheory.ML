@@ -16,11 +16,12 @@ struct
   (*...*)
 end;
 
+
 structure Y =
 struct 
   open Y_Digit;
 end
-
+(* It is possible to import same-named structure: *)
 structure Y =
 struct
   open Y;
