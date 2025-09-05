@@ -1281,9 +1281,22 @@ fun Ctx_isEmpty ((XCtx l):Ctx) : bool = (List.null l);
 
 fun Ctx_Expression_isEmpty (gt:Ctx.Expression) : bool =
   case gt of
-    EyVar    v => raise (excErr "CONTEXT IS A VARIABLE")
-  | EQuote  q => Ctx_isEmpty q
+    EVar    v => raise (excErr "CONTEXT IS OR HAS A CONTEXT VARIABLE")
+  | EInject qh => Ctx_Expre_isEmpty qh (*EQuote  q => Ctx_isEmpty q*)
   | _         => raise (excErr "NOT YET DEVELOPED")
+and Ctx_Expre_isEmpty (qh:Ctx_Expre) : bool = (
+case qh of
+ (Ctx_Expre_id gh) => (
+case gh of
+ (HL lh) => (
+case lh of
+  pLNil => true
+| _     => false
+)))
+(*qh: Ctx_Expre *)
+(*gh: Fm_Expre erpxE_List_Expre *)
+(*lh: ('a_Expre sion, 'a_Expre erpxE_List_Expre sion) pList *)
+
 (** Curried constructors for classs **)
 fun Bind  v f =  LBind (v, f);
 
