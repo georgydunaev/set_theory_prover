@@ -226,7 +226,6 @@ val en1plus2 : Nat.Expression = ESucc (ESucc (en1));
 
 (*  <tests> *)
 
-
 val       EEZero = EQuote       EZero;
 
 val _ = meta_test "print (Nat_Expression_dstr pp_init en1plus2)";
@@ -241,6 +240,29 @@ val   EREREEZero = EQuote   REREEZero;
 val  REREREEZero = ELazy   EREREEZero;
 val EREREREEZero = EQuote REREREEZero;
 PolyML.print_depth default_depth;
+
+
+(*
+About "type Nat_Expression = Nat_Expre sion;"
+Note: (* quote marks use is enforced here for the readability *)
+Use only the type named "Nat_Expression" for natural number expressionns.
+Do _not_ use the type named "Nat expression" for that.
+The polytype expression expects a parameter which is an expression.
+For any type "'aExpr" the type "'a_Expre  expression".
+The polytype named "Expression" contains not all expressions:
+it contains only expressions of expressions.
+Moreover, Expr
+*)
+
+val _ = meta_test "print (Nat_Expression_dstr pp_init enZero)";
+val _ = meta_test "print (Nat_Expression_dstr pp_init enm)";
+val _ = meta_test "print (Nat_Expression_dstr pp_init en1plus2)";
+
+(*
+val _ = meta_test "print (Nat_Expression_dstr pp_init uio)";
+*)
+
+(* <tests> *)
 
 
 

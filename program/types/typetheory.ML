@@ -548,6 +548,11 @@ type TYPEDVARLIST = BOUND;
 
 (*****************************************************)
 
+type pp_state =
+{
+  field_already_quoted   : bool,
+  field_already_variable : bool
+};
 
 
 signature Type_Base =
@@ -556,23 +561,36 @@ sig
   type Expre
 end;
 
-functor Enumeration (type E) : Type_Base  =
+functor Enumeration (type E) (*: Type_Base*)  =
 struct
   type t     = E;
   type Expre = E Enumeration_Expre;
+
+  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
+  fun dstr pp ce = !dstr_ref pp ce;  
 end;
 
+(*
+  val general_Char_Expression_dstr_ref : (pp_state->(Char.Expre sion)->string) ref =
+  ref blank;
+*)
 
-functor List (A:Type_Base) : Type_Base =
+functor List (A:Type_Base) (*: Type_Base*) =
 struct
   type t     = A.t list;
   type Expre = A.Expre erpxE_List_Expre;
+
+  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
+  fun dstr pp ce = !dstr_ref pp ce;  
 end;
 
-functor Expression (A:Type_Base) : Type_Base =
+functor Expression (A:Type_Base) (*: Type_Base*) =
 struct  
   type t     = A.Expre sion      ;
   type Expre = A.Expre sion expre;
+  
+  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
+  fun dstr pp ce = !dstr_ref pp ce;  
 end;
 
 
@@ -584,6 +602,42 @@ datatype Unit =
   Asterisk;
 
 structure Unit_Base = Enumeration(type E = Unit);
+
+
+structure Unit_Expression_Base            = Expression(Unit_Base);
+structure Unit_Expression_Expression_Base = Expression(Unit_Expression_Base);
+structure Unit_Expression_Expression_Expression_Base =
+  Expression(Unit_Expression_Expression_Base);
+structure Unit_Expression_Expression_Expression_Expression_Base =
+  Expression(Unit_Expression_Expression_Expression_Base);
+structure Unit =
+struct
+  (*open Unit;*) (* local library *)
+  open Unit_Base;
+  structure Expression =
+  struct
+    open Unit_Expression_Base
+    structure Expression =
+    struct
+      open Unit_Expression_Expression_Base
+
+  structure Expression =
+  struct
+    open Unit_Expression_Expression_Expression_Base
+    structure Expression =
+    struct
+      open Unit_Expression_Expression_Expression_Expression_Base
+    end;
+    type Expression = Expression.t;
+  end;
+  type Expression = Expression.t;
+  
+    end;
+    type Expression = Expression.t;
+  end;
+  type Expression = Expression.t;
+end;
+type Unit = Unit.t;
 
 (*********************)
 
@@ -847,7 +901,7 @@ type ('s, 'a) lens = {
   field_set : 'a -> 's -> 's
 }
 
-
+(****
 type pp_state =
 {
   field_already_quoted   : bool,
@@ -859,6 +913,7 @@ type pp_state =
   field_Value_dstr_st : (Value -> string) ref
 *)
 };
+*****)
 
 
 type isFree_state =

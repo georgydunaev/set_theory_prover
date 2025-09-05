@@ -163,9 +163,10 @@ The best use is to instantiate 'a with some primitive type.
 
 (** rlwrap poly --use half.ML **)
 PolyML.use "libs/000_use_all_libs.ML";
+val blank : 'pp_state -> 'a -> string = (fn _ => (fn _ => "(not yet implemented)"));
 
 PolyML.use "types/typetheory.ML";
-val blank : pp_state -> 'a -> string = (fn _ => (fn _ => "(not yet implemented)"));
+
 
 
 val eClassSubst  = "Variables in the class are bounded by a quantifier.";
@@ -668,15 +669,14 @@ fun sion_dstr(*_hlp*) (*a_dstr:'a -> string*)
   )^
   (*sion_dstr' a_Expre_dstr (Expre_dstr' ah_dstr) y*)
   ""(*^"|]"*))
-and Expression_Expre_dstr (*...*)
-(ae_dstr:(pp_state) -> 'a_Expression -> string)
-(pp:pp_state) (aeh:'a_Expression expre) : string = (*transparent*)
-(* ("<"^( *)
-(Expression_surround (aqreset pp)
-(
-  case aeh of
-    HVar    (ev:Variable_Expression) => Variable_Expression_dstr ((*aqreset*)alva pp:pp_state) ev (*sion_dstr'' Variable_dstr Variable_Expre_dstr ev*)
-  | HInject (ec:'a_Expression (*Expression*)) =>
+and Expression_Expre_dstr (*transparent*)
+ (ae_dstr:(pp_state) -> 'a_Expression -> string)
+ (pp:pp_state) (aeh:'a_Expression expre) : string = ( 
+ (* ("<"^( *)
+  Expression_surround (aqreset pp) (
+    case aeh of
+      HVar    (ev:Variable_Expression) => Variable_Expression_dstr ((*aqreset*)alva pp:pp_state) ev (*sion_dstr'' Variable_dstr Variable_Expre_dstr ev*)
+    | HInject (ec:'a_Expression (*Expression*)) =>
       (
       let
         (*fun q x = sion_dstr (Expression_Expre_dstr ae_dstr) x*)
@@ -689,17 +689,18 @@ and Expression_Expre_dstr (*...*)
       *)
       end
       )
-  | HLazy   (ey:'a_Expression expression expression) =>
-let
-  fun ah_dstr (pp:pp_state) (ah:'a_Expression expre) : string = Expression_Expre_dstr ae_dstr (aqreset (nova pp):pp_state) aeh
-  (*
-  fun ae_dstr (ae:'a_Expre sion) = (sion_dstr'' a_dstr ah_dstr) ae
-  *)
-in
-  ""(*sion_dstr'' ae_dstr (Expre_dstr'' aeh_dstr)  ey*)
-end
-))
-(* )^">") *)
+    | HLazy   (ey:'a_Expression expression expression) =>
+  let
+    fun ah_dstr (pp:pp_state) (ah:'a_Expression expre) : string = Expression_Expre_dstr ae_dstr (aqreset (nova pp):pp_state) aeh
+    (*
+    fun ae_dstr (ae:'a_Expre sion) = (sion_dstr'' a_dstr ah_dstr) ae
+    *)
+  in
+    ""(*sion_dstr'' ae_dstr (Expre_dstr'' aeh_dstr)  ey*)
+  end
+  )
+  (* ^">" *)
+)
 (*
 and sion_dstr gr f (pp:pp_state) w =
 let
@@ -773,9 +774,10 @@ fun Expression_Expression_dstr ? ? ? = ... ;
 (* (a_EE_dstr_ref : ('a_Expre sion expre sion -> string) ref ) *)
 fun  first_dstr g a_Expre_dstr (pp:pp_state) ea = sion_dstr g           a_Expre_dstr (pp:pp_state) ea;
 fun higher_dstr XEER  XE = sion_dstr XEER (Expression_Expre_dstr XE);
+fun NumQuote n = EInject (numeral n);
 
 PolyML.use "types/Nat.ML";
-
+PolyML.use "types/Unit.ML";
 
 val _ = print_endl ("----");
 val _ = print_endl (Variable_dstr pp_init vx);
@@ -786,58 +788,6 @@ val _ = print_endl ("----");
 
 
 
-fun NumQuote n = EInject (numeral n);
-
-val     EAsterisk = NumQuote     Asterisk;
-val    EEAsterisk =   EQuote    EAsterisk;
-val   EEEAsterisk =   EQuote   EEAsterisk;
-val  EEEEAsterisk =   EQuote  EEEAsterisk;
-(*
-val as0:Value =                    VUnit ( Asterisk)  ;
-val as1:Value = VInject (EInject (HVUnit (EAsterisk)));
-*)
-
-
-
-
-
-
-val    EEAsterisk = EQuote    EAsterisk;
-val   REEAsterisk = ELazy    EEAsterisk;
-val  EREEAsterisk = EQuote  REEAsterisk;
-val REREEAsterisk = ELazy  EREEAsterisk;
-
-
-
-val _ = meta_test "print (Nat_Expression_dstr pp_init REEZero)";
-val _ = meta_test "print (Nat_Expression_dstr pp_init REREREEZero)";
-val _ = meta_test "print (Nat_Expression_Expression_dstr pp_init EREREREEZero)";
-
-val _ = meta_test "print (Unit_Expression_dstr pp_init EAsterisk)";
-val _ = meta_test "print (Unit_Expression_Expression_dstr pp_init EEAsterisk)";
-val _ = meta_test "print (Unit_Expression_dstr pp_init REREEAsterisk)";
-(* </tests> *)
-
-(*
-About "type Nat_Expression = Nat_Expre sion;"
-Note: (* quote marks use is enforced here for the readability *)
-Use only the type named "Nat_Expression" for natural number expressionns.
-Do _not_ use the type named "Nat expression" for that.
-The polytype expression expects a parameter which is an expression.
-For any type "'aExpr" the type "'a_Expre  expression".
-The polytype named "Expression" contains not all expressions:
-it contains only expressions of expressions.
-Moreover, Expr
-*)
-
-
-
-
-val _ = meta_test "print (Nat_Expression_dstr pp_init enZero)";
-val _ = meta_test "print (Nat_Expression_dstr pp_init enm)";
-val _ = meta_test "print (Nat_Expression_dstr pp_init en1plus2)";
-
-val _ = meta_test "print (Nat_Expression_dstr pp_init uio)";
 
 val s1 = string2String "qwertyuiop";
 val _ = meta_test "print (String_dstr pp_init s1)";

@@ -1,5 +1,5 @@
 (*-----------------------------*)
-
+(* OUTDATED:
 (* Unit *)
 datatype Unit =
   Asterisk
@@ -24,6 +24,7 @@ type Unit_Expression_Expression            = Unit_Expression Expression         
 type Unit_Expression_Expression_Expression = Unit_Expression_Expression Expression;
 type Unit_Expression_Expression_Expression_Expression = Unit_Expression_Expression_Expression Expression;
 (*...*)
+*)
 (*
 Note:
 The type 'Unit Expression' is not used and forbidden.
@@ -33,63 +34,97 @@ Use only the type 'Unit_Expression'.
 
 (*
 no need?
-val Unit_Expression_upp_ref            :
+val Unit_Expression_dstr_ref            :
    (Unit_Expression            -> string           ) ref = ref blank;
 *)
 
-val Unit_Expression_Expression_upp_ref :
-   (pp_state -> Unit_Expression_Expression -> string           ) ref = ref blank;
+val Unit_Expression_Expression_dstr_ref :
+   (pp_state -> Unit.Expression.Expression -> string           ) ref = ref blank;
 
-val Unit_Expression_Expression_Expression_upp_ref :
-   (pp_state -> Unit_Expression_Expression_Expression -> string) ref = ref blank;
+val Unit_Expression_Expression_Expression_dstr_ref :
+   (pp_state -> Unit.Expression.Expression.Expression -> string) ref = ref blank;
 
-val Unit_Expression_Expression_Expression_Expression_upp_ref :
-   (pp_state -> Unit_Expression_Expression_Expression_Expression -> string) ref = ref blank;
+val Unit_Expression_Expression_Expression_Expression_dstr_ref :
+   (pp_state -> Unit.Expression.Expression.Expression.Expression -> string) ref = ref blank;
 
-val Unit_Expression_Expression_Expression_Expression_upp_ref :
-   (pp_state -> Unit_Expression_Expression_Expression_Expression -> string) ref = ref blank;
+val Unit_Expression_Expression_Expression_Expression_dstr_ref :
+   (pp_state -> Unit.Expression.Expression.Expression.Expression -> string) ref = ref blank;
 
 (*...*)
 (* Asterisk = <*> *)
 
-fun Unit_upp (pp:pp_state) (u:Unit) : string =
+fun Unit_dstr (pp:pp_state) (u:Unit) : string =
   case u of
     Asterisk => "*" (* Alternatives are: either "*" or "()". *)
 ;
 
-fun Unit_Expre_upp (pp:pp_state) (uh:Unit_Expre) : string =
+fun Unit_Expre_dstr (pp:pp_state) (uh:Unit.Expre) : string =
   case uh of
-    HAsterisk => Expression_surround pp sStar (*"Asterisk"*)
+    (numeral Asterisk) => Expression_surround pp sStar (*"Asterisk"*)
 ;
 
 (***
 (*  <tests> *)
-(* (a_EE_upp_ref : ('a_Expre sion Expre sion -> string) ref ) *)
-(first_upp : ((pp_state) -> 'a_Expre sion Expre sion -> string) ref ->
+(* (a_EE_dstr_ref : ('a_Expre sion Expre sion -> string) ref ) *)
+(first_dstr : ((pp_state) -> 'a_Expre sion Expre sion -> string) ref ->
 ((pp_state)->'a_Expre -> string) -> 'a_Expre sion -> string
 );
-(higher_upp : ('a_Expression Expre sion Expre sion -> string) ref ->
+(higher_dstr : ('a_Expression Expre sion Expre sion -> string) ref ->
 ('a_Expression -> string) -> 'a_Expression Expre sion -> string);
 (* </tests> *)
 ***)
 
-val Unit_Expression_upp : (pp_state) -> Unit_Expression -> string =
-  first_upp Unit_Expression_Expression_upp_ref Unit_Expre_upp;
+val Unit_Expression_dstr : (pp_state) -> Unit.Expression -> string =
+  first_dstr Unit_Expression_Expression_dstr_ref Unit_Expre_dstr;
 
 
-val Unit_Expression_Expression_upp : (pp_state) -> Unit_Expression_Expression -> string =
-  higher_upp Unit_Expression_Expression_Expression_upp_ref Unit_Expression_upp;
+val Unit_Expression_Expression_dstr : (pp_state) -> Unit.Expression.Expression -> string =
+  higher_dstr Unit_Expression_Expression_Expression_dstr_ref Unit_Expression_dstr;
 
-val _ = Unit_Expression_Expression_upp_ref := Unit_Expression_Expression_upp;
+val _ = Unit_Expression_Expression_dstr_ref := Unit_Expression_Expression_dstr;
 
-val Unit_Expression_Expression_Expression_upp : (pp_state) -> Unit_Expression_Expression_Expression -> string =
-  higher_upp Unit_Expression_Expression_Expression_Expression_upp_ref Unit_Expression_Expression_upp;
+val Unit_Expression_Expression_Expression_dstr : (pp_state) -> Unit.Expression.Expression.Expression -> string =
+  higher_dstr Unit_Expression_Expression_Expression_Expression_dstr_ref Unit_Expression_Expression_dstr;
 
-val _ = Unit_Expression_Expression_Expression_upp_ref := Unit_Expression_Expression_Expression_upp;
+val _ = Unit_Expression_Expression_Expression_dstr_ref := Unit_Expression_Expression_Expression_dstr;
 
 (*
-val _ = Unit_Expression_Expression_Expression_Expression_upp_ref := Unit_Expression_Expression_Expression_Expression_upp;
+val _ = Unit_Expression_Expression_Expression_Expression_dstr_ref := Unit_Expression_Expression_Expression_Expression_dstr;
 *)
 (* etc... *)
 (*-----------------------------*)
+
+
+
+(* <tests> *)
+
+val     EAsterisk = NumQuote     Asterisk;
+val    EEAsterisk =   EQuote    EAsterisk;
+val   EEEAsterisk =   EQuote   EEAsterisk;
+val  EEEEAsterisk =   EQuote  EEEAsterisk;
+(*
+val as0:Value =                    VUnit ( Asterisk)  ;
+val as1:Value = VInject (EInject (HVUnit (EAsterisk)));
+*)
+
+
+
+val    EEAsterisk = EQuote    EAsterisk;
+val   REEAsterisk = ELazy    EEAsterisk;
+val  EREEAsterisk = EQuote  REEAsterisk;
+val REREEAsterisk = ELazy  EREEAsterisk;
+
+
+
+val _ = meta_test "print (Nat_Expression_dstr pp_init REEZero)";
+val _ = meta_test "print (Nat_Expression_dstr pp_init REREREEZero)";
+val _ = meta_test "print (Nat_Expression_Expression_dstr pp_init EREREREEZero)";
+
+val _ = meta_test "print (Unit_Expression_dstr pp_init EAsterisk)";
+val _ = meta_test "print (Unit_Expression_Expression_dstr pp_init EEAsterisk)";
+val _ = meta_test "print (Unit_Expression_dstr pp_init REREEAsterisk)";
+
+(* </tests> *)
+
+
 
