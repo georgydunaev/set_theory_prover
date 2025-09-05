@@ -219,15 +219,15 @@ Prop.: enZero is constant. (The word "constant" here is adjective)
 I.e. it's valuation under assignment doesn't depend on assignment of values to variables.
 It is so, because it has no variables.
 *)
+mute ();
 val enm : Nat.Expression = EVar (name "abc");
 (*newest*)
 val en1 : Nat.Expression = EVar (name "n1");
 val en1plus2 : Nat.Expression = ESucc (ESucc (en1));
+val       EEZero = EQuote       EZero;
+unmute ();
 
 (*  <tests> *)
-
-val       EEZero = EQuote       EZero;
-
 val _ = meta_test "print (Nat_Expression_dstr pp_init en1plus2)";
 val _ = meta_test "print (Nat_Expression_dstr pp_init EZero)";
 val _ = meta_test "print (Nat_Expression_Expression_dstr pp_init EEZero)";

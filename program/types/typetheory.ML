@@ -295,6 +295,7 @@ datatype ('CongType,'Prop,'Stmt,'Class_to_Prop,'Class) pProp =
   | pPTruth of 'Stmt  (** Other names: "Der", "True", etc **)
   (** Closure operator (it just bounds all variables as universal quantifier)**)
   | pPClosure of 'Prop
+  | pPCF    of string (*temporary*)
 ;
 
 datatype ('Theory, 'Ctx, 'Fm) pStmt = 
@@ -804,8 +805,6 @@ type Variable = Variable.t;
 
 (*********************)
 
-(*********************)
-
 structure Prop_Base : Type_Base = 
 struct
   type     t = unit;(*? todo*)
@@ -839,6 +838,155 @@ struct
   type Expression = Expression.t;
 end;
 type Prop = Prop.t;
+
+type 'b expression = 'b expre sion;
+
+
+(*********************)
+
+structure Class_Base : Type_Base = 
+struct
+  type     t = unit;(*? todo*)
+  type Expre = Class_Expre;
+  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
+  fun dstr pp ce = !dstr_ref pp ce;
+end;
+
+
+structure Class_Expression_Base = Expression(Class_Base);
+structure Class_Expression_List_Base = List(Class_Expression_Base);
+structure Class_Expression_List_Expression_Base = Expression(Class_Expression_List_Base);
+
+structure Class =
+struct
+  open Class_Base;
+  structure Expression = 
+  struct
+    open Class_Expression_Base
+    structure List = 
+    struct
+      open Class_Expression_List_Base;
+      structure Expression = 
+      struct
+        open Class_Expression_List_Expression_Base
+      end;
+      type Expression = Expression.t;
+    end;
+    type List = List.t;
+  end;
+  type Expression = Expression.t;
+end;
+type Class = Class.t;
+
+(*********************)
+
+structure Stmt_Base : Type_Base = 
+struct
+  type     t = unit;(*? todo*)
+  type Expre = Stmt_Expre;
+  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
+  fun dstr pp ce = !dstr_ref pp ce;
+end;
+
+
+structure Stmt_Expression_Base = Expression(Stmt_Base);
+structure Stmt_Expression_List_Base = List(Stmt_Expression_Base);
+structure Stmt_Expression_List_Expression_Base = Expression(Stmt_Expression_List_Base);
+
+structure Stmt =
+struct
+  open Stmt_Base;
+  structure Expression = 
+  struct
+    open Stmt_Expression_Base
+    structure List = 
+    struct
+      open Stmt_Expression_List_Base;
+      structure Expression = 
+      struct
+        open Stmt_Expression_List_Expression_Base
+      end;
+      type Expression = Expression.t;
+    end;
+    type List = List.t;
+  end;
+  type Expression = Expression.t;
+end;
+type Stmt = Stmt.t;
+
+(*********************)
+
+structure Theory_Base : Type_Base = 
+struct
+  type     t = unit;(*? todo*)
+  type Expre = Theory_Expre;
+  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
+  fun dstr pp ce = !dstr_ref pp ce;
+end;
+
+
+structure Theory_Expression_Base = Expression(Theory_Base);
+structure Theory_Expression_List_Base = List(Theory_Expression_Base);
+structure Theory_Expression_List_Expression_Base = Expression(Theory_Expression_List_Base);
+
+structure Theory =
+struct
+  open Theory_Base;
+  structure Expression = 
+  struct
+    open Theory_Expression_Base
+    structure List = 
+    struct
+      open Theory_Expression_List_Base;
+      structure Expression = 
+      struct
+        open Theory_Expression_List_Expression_Base
+      end;
+      type Expression = Expression.t;
+    end;
+    type List = List.t;
+  end;
+  type Expression = Expression.t;
+end;
+type Theory = Theory.t;
+
+
+(*********************)
+
+structure Ctx_Base : Type_Base = 
+struct
+  type     t = unit;(*? todo*)
+  type Expre = Ctx_Expre;
+  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
+  fun dstr pp ce = !dstr_ref pp ce;
+end;
+
+
+structure Ctx_Expression_Base = Expression(Ctx_Base);
+structure Ctx_Expression_List_Base = List(Ctx_Expression_Base);
+structure Ctx_Expression_List_Expression_Base = Expression(Ctx_Expression_List_Base);
+
+structure Ctx =
+struct
+  open Ctx_Base;
+  structure Expression = 
+  struct
+    open Ctx_Expression_Base
+    structure List = 
+    struct
+      open Ctx_Expression_List_Base;
+      structure Expression = 
+      struct
+        open Ctx_Expression_List_Expression_Base
+      end;
+      type Expression = Expression.t;
+    end;
+    type List = List.t;
+  end;
+  type Expression = Expression.t;
+end;
+type Ctx = Ctx.t;
+
 
 type 'b expression = 'b expre sion;
 
