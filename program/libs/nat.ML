@@ -1,22 +1,23 @@
+(** Outdated*)
 signature NatSig =
 sig
   eqtype t
   (*...*)
 end
 
-structure Nat (*: NatSig*) =
+structure nat (*: NatSig*) =
 struct
 
-datatype nat =
+datatype nat_t =
   zero
-| succ of nat
+| succ of nat_t
 ;
-  type t = nat
+  type t = nat_t
 (*
   val zero = ze;
   val succ = su;
 *)
-  fun toInt_acc (acc:int) (n : nat) : int =
+  fun toInt_acc (acc:int) (n : nat_t) : int =
   case n of
     zero   => acc
   | succ x => toInt_acc (acc+1) x;
@@ -27,4 +28,6 @@ datatype nat =
 
 end;
 
-type nat = Nat.t;
+type nat = nat.t;
+
+

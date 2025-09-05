@@ -1,3 +1,4 @@
+(** OUTDATED
 (* Nat *)
 
 datatype Nat =
@@ -195,7 +196,7 @@ datatype 'a functorNat =
  *)
 
 
-
+**)
 
 
 

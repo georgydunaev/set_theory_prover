@@ -797,14 +797,14 @@ There are variables of type Nat, but they are not natural numbers themselves.
 %There are
 %For any type
 **)
-val enZero : Nat_Expression = EInject HZero;
+val enZero : Nat.Expression = EInject HZero;
 (*
 Def.: enZero is "0" (or <0> in my notation), a term of natural numbers.
 Prop.: enZero is constant. (The word "constant" here is adjective)
 I.e. it's valuation under assignment doesn't depend on assignment of values to variables.
 It is so, because it has no variables.
 *)
-val enm : Nat_Expression = EVar (name "abc");
+val enm : Nat.Expression = EVar (name "abc");
 
 
 (*  <tests> *)

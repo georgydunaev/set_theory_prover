@@ -546,48 +546,7 @@ type TYPEDVARLIST = BOUND;
 (*open Y.common_Expre;*)
 
 
-(*-----------------------------*)
-type ('s, 'a) lens = {
-  field_get : 's -> 'a,
-  field_set : 'a -> 's -> 's
-}
-
-
-type pp_state =
-{
-  field_already_quoted   : bool,
-  field_already_variable : bool
-(*
-  field_cur   : Nat.t,
-  field_bound : BOUND,
-  field_cnt   : int
-  field_Value_dstr_st : (Value -> string) ref
-*)
-};
-
-
-type isFree_state =
-{
-  field_bovar : BOUND,
-  field_x:TyVariable,
-  field_aqtcnt:Nat.t
-};
-
-type ss_state =
-{
-  field_acc   : TYPEDVARLIST,
-  field_rl    : Restr list,
-  field_aqtcnt: Nat.t
-};
-
-type 'a CongSpec =
-{
-  field_a        : CongType,
-  field_a_isFree : isFree_state -> 'a -> bool,
-  field_conve    : Value        -> 'a,
-  field_ko       : Variable     -> 'a
-};
-
+(*****************************************************)
 
 
 
@@ -661,6 +620,10 @@ struct
   type Expression = Expression.t;
 end;
 type Nat = Nat.t;
+
+val  Zero : Nat            = Nat_id pZ;
+val HZero : Nat.Expre      = HN pZ;
+val EZero : Nat.Expression = EInject HZero;
 
 (*********************)
 
@@ -854,5 +817,46 @@ struct
 end;
 *)
 
+(*-----------------------------*)
+type ('s, 'a) lens = {
+  field_get : 's -> 'a,
+  field_set : 'a -> 's -> 's
+}
+
+
+type pp_state =
+{
+  field_already_quoted   : bool,
+  field_already_variable : bool
+(*
+  field_cur   : Nat.t,
+  field_bound : BOUND,
+  field_cnt   : int
+  field_Value_dstr_st : (Value -> string) ref
+*)
+};
+
+
+type isFree_state =
+{
+  field_bovar : BOUND,
+  field_x:TyVariable,
+  field_aqtcnt:Nat.t
+};
+
+type ss_state =
+{
+  field_acc   : TYPEDVARLIST,
+  field_rl    : Restr list,
+  field_aqtcnt: Nat.t
+};
+
+type 'a CongSpec =
+{
+  field_a        : CongType,
+  field_a_isFree : isFree_state -> 'a -> bool,
+  field_conve    : Value        -> 'a,
+  field_ko       : Variable     -> 'a
+};
 
 
