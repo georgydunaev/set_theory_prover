@@ -607,23 +607,47 @@ struct
   type Expre = Nat_Expre;
 end
 
-structure Nat_Expression_Base      = Expression(Nat_Base);
-
+structure Nat_Expression_Base            = Expression(Nat_Base);
+structure Nat_Expression_Expression_Base = Expression(Nat_Expression_Base);
+structure Nat_Expression_Expression_Expression_Base =
+  Expression(Nat_Expression_Expression_Base);
+structure Nat_Expression_Expression_Expression_Expression_Base =
+  Expression(Nat_Expression_Expression_Expression_Base);
 structure Nat =
 struct
   (*open Nat;*) (* local library *)
   open Nat_Base;
-  structure Expression = 
+  structure Expression =
   struct
     open Nat_Expression_Base
+    structure Expression =
+    struct
+      open Nat_Expression_Expression_Base
+
+  structure Expression =
+  struct
+    open Nat_Expression_Expression_Expression_Base
+    structure Expression =
+    struct
+      open Nat_Expression_Expression_Expression_Expression_Base
+    end;
+    type Expression = Expression.t;
+  end;
+  type Expression = Expression.t;
+  
+    end;
+    type Expression = Expression.t;
   end;
   type Expression = Expression.t;
 end;
 type Nat = Nat.t;
 
 val  Zero : Nat            = Nat_id pZ;
+fun  Succ (n:Nat) : Nat    = Nat_id (pS (n));
 val HZero : Nat.Expre      = HN pZ;
 val EZero : Nat.Expression = EInject HZero;
+fun ESucc (ne : Nat.Expression) : Nat.Expression = EInject (HN (pS ne));
+
 
 (*********************)
 

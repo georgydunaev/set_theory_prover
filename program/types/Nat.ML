@@ -1,6 +1,6 @@
-(** OUTDATED
+(** OUTDATED*)
 (* Nat *)
-
+(*
 datatype Nat =
   Zero
 | Succ  of Nat
@@ -21,6 +21,7 @@ type Nat_Expression_Expression                       = Nat_Expression Expression
 type Nat_Expression_Expression_Expression            = Nat_Expression_Expression Expression           ;
 type Nat_Expression_Expression_Expression_Expression = Nat_Expression_Expression_Expression Expression;
 (*...*)
+
 
 
 val EZero                      : Nat_Expression = EInject (HZero   );
@@ -69,96 +70,101 @@ fun name (s:string) : Variable  =
 
 *)
 (* </tests> *)
-
+*)
 (*-----------------------------*)
-fun Nat_toInt_hlp (acc:int) (n:Nat) : int =
+
+fun Nat_toInt_hlp (acc:int) ((Nat_id n):Nat) : int =
   case n of
-    Zero   => acc
-  | Succ n => Nat_toInt_hlp (acc+1:int) (n:Nat)
+    pZ   => acc
+  | pS n => Nat_toInt_hlp (acc+1:int) (n:Nat)
 ;
 
 val Nat_toInt = Nat_toInt_hlp 0;
 
-fun Nat_upp (pp:pp_state) (n:Nat) : string = Int.toString (Nat_toInt n);
+fun Nat_dstr (pp:pp_state) (n:Nat) : string = Int.toString (Nat_toInt n);
 
 (*-----------------------------*)
 
 (* there are various ways to print terms
-fun Nat_Expre_upp_hlp (en:Nat_Expre) : string =
+fun Nat_Expre_dstr_hlp (en:Nat_Expre) : string =
   case n of
-    HZero   => Nat_upp Zero
-  | HSucc n => Nat_Expre_upp_hlp;
+    HZero   => Nat_dstr Zero
+  | HSucc n => Nat_Expre_dstr_hlp;
 
-fun Nat_Expre_upp (en:Nat_Expre) : string =
+fun Nat_Expre_dstr (en:Nat_Expre) : string =
 
-  Nat_Expre_upp_hlp en;
+  Nat_Expre_dstr_hlp en;
 *)
 
 (*-----------------------------*)
 
 (*
 no need?
-val Nat_Expression_upp_ref            :
+val Nat_Expression_dstr_ref            :
    (Nat_Expression            -> string           ) ref = ref blank;
 *)
 
-val                       Nat_Expression_Expression_upp_ref :
-   (                      (pp_state) -> Nat_Expression_Expression -> string) ref = ref blank;
+val                       Nat_Expression_Expression_dstr_ref :
+   (                      (pp_state) -> Nat.Expression.Expression -> string) ref = ref blank;
 
-val            Nat_Expression_Expression_Expression_upp_ref :
-   (           (pp_state) -> Nat_Expression_Expression_Expression -> string) ref = ref blank;
 
-val Nat_Expression_Expression_Expression_Expression_upp_ref :
-   ((pp_state) -> Nat_Expression_Expression_Expression_Expression -> string) ref = ref blank;
+val            Nat_Expression_Expression_Expression_dstr_ref :
+   (           (pp_state) -> Nat.Expression.Expression.Expression -> string) ref = ref blank;
+
+val Nat_Expression_Expression_Expression_Expression_dstr_ref :
+   ((pp_state) -> Nat.Expression.Expression.Expression.Expression -> string) ref = ref blank;
 
 (*...*)
 
 
-  (*(sion_upp Nat_Expres pp en)*)
-fun Nat_Expre_upp (pp:pp_state) (em:Nat_Expre) : string = (
+  (*(sion_dstr Nat_Expres pp en)*)
+fun Nat_Expre_dstr (pp:pp_state) ((HN hm):Nat_Expre) : string = (
   Expression_surround (pp)(* 'alqu' here is for the natural number term to look 'flat' *)
   (
-  case em of
-    HZero    => (*"Ze"*)"0"
-  | HSucc en => (*"Su"*)"S"^" "^(Nat_Expression_upp(*_hlp*) (alqu pp:pp_state) en)
+  case hm of
+    pZ    => (*"Ze"*)"0"
+  | pS en => (*"Su"*)"S"^" "^(Nat_Expression_dstr(*_hlp*) (alqu pp:pp_state) en)
   )
   )
 and
 (*
-  Nat_Expression_upp_hlp (pp:pp_state) ek = sion_upp_hlp Nat_Expression_Expression_upp_ref  Nat_Expre_upp (pp:pp_state) ek
+  Nat_Expression_dstr_hlp (pp:pp_state) ek = sion_dstr_hlp Nat_Expression_Expression_dstr_ref  Nat_Expre_dstr (pp:pp_state) ek
 and
 *)
-  Nat_Expression_upp     (pp:pp_state) ek = sion_upp     Nat_Expression_Expression_upp_ref  Nat_Expre_upp (pp:pp_state) ek
+  Nat_Expression_dstr     (pp:pp_state) ek = sion_dstr     Nat_Expression_Expression_dstr_ref  Nat_Expre_dstr (pp:pp_state) ek
 ;
 
 (* ToDo?
-fun Nat_Expre_upp_G (pp:Nat_Expression -> string) (em:Nat_Expre) : string =
+fun Nat_Expre_dstr_G (pp:Nat_Expression -> string) (em:Nat_Expre) : string =
   case em of
     HZero    => (*"Ze"*)"0"
-  | HSucc en => (*"Su"*)"S"^" "^(pp en)(*(Nat_Expression_upp_hlp en)*)
+  | HSucc en => (*"Su"*)"S"^" "^(pp en)(*(Nat_Expression_dstr_hlp en)*)
 ;
 
-fun Nat_Expression_upp (en : Nat_Expression) : string =
+fun Nat_Expression_dstr (en : Nat_Expression) : string =
 let
-  fun Nat_Expre_upp x = Nat_Expre_upp_G Nat_Expression_upp x
+  fun Nat_Expre_dstr x = Nat_Expre_dstr_G Nat_Expression_dstr x
 in
-  first_upp Nat_Expression_Expression_upp_ref Nat_Expre_upp en
+  first_dstr Nat_Expression_Expression_dstr_ref Nat_Expre_dstr en
 end
 ;
 *)
 (* good but a duplicate (see just above)*)
 (*
-fun Nat_Expression_upp (en : Nat_Expression) : string =  first_upp Nat_Expression_Expression_upp_ref Nat_Expre_upp en
+fun Nat_Expression_dstr (en : Nat_Expression) : string =  first_dstr Nat_Expression_Expression_dstr_ref Nat_Expre_dstr en
 *)
 
-val Nat_Expression_Expression_upp : (pp_state) -> Nat_Expression_Expression -> string =
-  higher_upp Nat_Expression_Expression_Expression_upp_ref Nat_Expression_upp;
-val _ = Nat_Expression_Expression_upp_ref := Nat_Expression_Expression_upp;
+val Nat_Expression_Expression_dstr : (pp_state) -> Nat.Expression.Expression -> string =
+  higher_dstr Nat_Expression_Expression_Expression_dstr_ref Nat_Expression_dstr;
+val _ = Nat_Expression_Expression_dstr_ref := Nat_Expression_Expression_dstr;
 
 
-val Nat_Expression_Expression_Expression_upp : (pp_state) -> Nat_Expression_Expression_Expression -> string =
-  higher_upp Nat_Expression_Expression_Expression_Expression_upp_ref Nat_Expression_Expression_upp;
-val _ = Nat_Expression_Expression_Expression_upp_ref := Nat_Expression_Expression_Expression_upp;
+val Nat_Expression_Expression_Expression_dstr : (pp_state) -> Nat.Expression.Expression.Expression -> string =
+  higher_dstr Nat_Expression_Expression_Expression_Expression_dstr_ref
+    Nat_Expression_Expression_dstr;
+
+val _ = Nat_Expression_Expression_Expression_dstr_ref :=   
+  Nat_Expression_Expression_Expression_dstr;
 
 (*...*)
 (*
@@ -196,7 +202,45 @@ datatype 'a functorNat =
  *)
 
 
+(* Examples: *)
+val nZero : Nat = Zero;
+(*
+Def.: nZero is zero, a natural number. *)
+(**
+A variable is not a number.
+There are variables of type Nat, but they are not natural numbers themselves.
+%There are
+%For any type
 **)
+val enZero : Nat.Expression = EInject HZero;
+(*
+Def.: enZero is "0" (or <0> in my notation), a term of natural numbers.
+Prop.: enZero is constant. (The word "constant" here is adjective)
+I.e. it's valuation under assignment doesn't depend on assignment of values to variables.
+It is so, because it has no variables.
+*)
+val enm : Nat.Expression = EVar (name "abc");
+(*newest*)
+val en1 : Nat.Expression = EVar (name "n1");
+val en1plus2 : Nat.Expression = ESucc (ESucc (en1));
+
+(*  <tests> *)
+
+
+val       EEZero = EQuote       EZero;
+
+val _ = meta_test "print (Nat_Expression_dstr pp_init en1plus2)";
+val _ = meta_test "print (Nat_Expression_dstr pp_init EZero)";
+val _ = meta_test "print (Nat_Expression_Expression_dstr pp_init EEZero)";
+
+PolyML.print_depth 1;
+val      REEZero = ELazy       EEZero;
+val     EREEZero = EQuote     REEZero;
+val    REREEZero = ELazy     EREEZero;
+val   EREREEZero = EQuote   REREEZero;
+val  REREREEZero = ELazy   EREREEZero;
+val EREREREEZero = EQuote REREREEZero;
+PolyML.print_depth default_depth;
 
 
 

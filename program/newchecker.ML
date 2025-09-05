@@ -159,11 +159,13 @@ The best use is to instantiate 'a with some primitive type.
 **)
 
 
-PolyML.use "types/typetheory.ML";
+
 
 (** rlwrap poly --use half.ML **)
 PolyML.use "libs/000_use_all_libs.ML";
 
+PolyML.use "types/typetheory.ML";
+val blank : pp_state -> 'a -> string = (fn _ => (fn _ => "(not yet implemented)"));
 
 
 val eClassSubst  = "Variables in the class are bounded by a quantifier.";
@@ -285,6 +287,10 @@ fun surroundnew_dstr (f:string->string) (g:pp_state->'a->string) (pp:pp_state) (
 fun condquotenew pp g a = surroundnew_dstr string_termquote g pp a;
 
 fun Expression_surround pp g_pp_a = sur0 string_termquote pp g_pp_a;
+
+
+
+
 (* OK
 fun surround (f:string->string) (pp:pp_state) (between:string) : string = (
   let
@@ -294,6 +300,7 @@ fun surround (f:string->string) (pp:pp_state) (between:string) : string = (
     if alreadyq then between else (f between)(*("<"^between^">")*)
   end
 );
+
 
 
 fun condquote pp between = surround string_termquote pp between;
@@ -316,7 +323,7 @@ end
 (*
 list of chars has special printer.
 *)
-val blank : pp_state -> 'a -> string = (fn _ => (fn _ => "(not yet implemented)"));
+
 
 
 
@@ -702,6 +709,9 @@ in
   if alreadyq then between else ("<"^between^">")
 end
 *)
+;
+
+
 
 val _ : unit =
   (
@@ -764,6 +774,7 @@ fun Expression_Expression_dstr ? ? ? = ... ;
 fun  first_dstr g a_Expre_dstr (pp:pp_state) ea = sion_dstr g           a_Expre_dstr (pp:pp_state) ea;
 fun higher_dstr XEER  XE = sion_dstr XEER (Expression_Expre_dstr XE);
 
+PolyML.use "types/Nat.ML";
 
 
 val _ = print_endl ("----");
@@ -787,43 +798,7 @@ val as1:Value = VInject (EInject (HVUnit (EAsterisk)));
 *)
 
 
-(* Examples: *)
-val nZero : Nat = Zero;
-(*
-Def.: nZero is zero, a natural number. *)
-(**
-A variable is not a number.
-There are variables of type Nat, but they are not natural numbers themselves.
-%There are
-%For any type
-**)
-val enZero : Nat.Expression = EInject HZero;
-(*
-Def.: enZero is "0" (or <0> in my notation), a term of natural numbers.
-Prop.: enZero is constant. (The word "constant" here is adjective)
-I.e. it's valuation under assignment doesn't depend on assignment of values to variables.
-It is so, because it has no variables.
-*)
-val enm : Nat.Expression = EVar (name "abc");
 
-
-(*  <tests> *)
-
-
-val       EEZero = EQuote       EZero;
-
-val _ = meta_test "print (Nat_Expression_dstr pp_init en1plus2)";
-val _ = meta_test "print (Nat_Expression_dstr pp_init EZero)";
-val _ = meta_test "print (Nat_Expression_Expression_dstr pp_init EEZero)";
-
-PolyML.print_depth 1;
-val      REEZero = ELazy       EEZero;
-val     EREEZero = EQuote     REEZero;
-val    REREEZero = ELazy     EREEZero;
-val   EREREEZero = EQuote   REREEZero;
-val  REREREEZero = ELazy   EREREEZero;
-val EREREREEZero = EQuote REREREEZero;
-PolyML.print_depth default_depth;
 
 
 
