@@ -597,13 +597,20 @@ sig
   type Expre
 end;
 
-functor List (A:Type_Base) =
+functor Enumeration (type E) : Type_Base  =
+struct
+  type t     = E;
+  type Expre = E Enumeration_Expre;
+end;
+
+
+functor List (A:Type_Base) : Type_Base =
 struct
   type t     = A.t list;
   type Expre = A.Expre erpxE_List_Expre;
 end;
 
-functor Expression (A:Type_Base) =
+functor Expression (A:Type_Base) : Type_Base =
 struct  
   type t     = A.Expre sion      ;
   type Expre = A.Expre sion expre;
@@ -612,6 +619,48 @@ end;
 
 (*********************)
 structure Empty = struct end;
+
+(*********************)
+datatype Unit =
+  Asterisk;
+
+structure Unit_Base = Enumeration(type E = Unit);
+
+(*********************)
+
+datatype
+  ('self) pNat =
+    pZ
+  | pS of 'self
+;
+
+datatype Nat_t =
+  Nat_id of (Nat_t) pNat
+;
+
+datatype Nat_Expre =
+  HN of (Nat_Expre sion) pNat
+;
+
+structure Nat_Base =
+struct
+  type t     = Nat_t;
+  type Expre = Nat_Expre;
+end
+
+structure Nat_Expression_Base      = Expression(Nat_Base);
+
+structure Nat =
+struct
+  (*open Nat;*) (* local library *)
+  open Nat_Base;
+  structure Expression = 
+  struct
+    open Nat_Expression_Base
+  end;
+  type Expression = Expression.t;
+end;
+type Nat = Nat.t;
 
 (*********************)
 
@@ -646,6 +695,7 @@ struct
   end;
   type Expression = Expression.t;
 end;
+type Char = Char.t;
 
 (*********************)
 
@@ -669,13 +719,16 @@ struct
   end;
   type Expression = Expression.t;
 end;
+type String = String.t;
 
-
-type String_Expression = String.Expression;
+   type String_Expression = String.Expression;
 
 (*********************)
 
-type Variable_t = string;
+(*
+type Variable_t = String.Expression;
+*)
+type Variable_t = Variable;
 
 structure Variable_Base =
 struct
@@ -694,14 +747,17 @@ struct
   end;
   type Expression = Expression.t;
 end;
+type Variable = Variable.t;
 
-type Variable_Expression = Variable.Expression.t;
+   type Variable_Expression = Variable.Expression.t;
+
+(*********************)
 
 (*********************)
 
 structure Prop_Base : Type_Base = 
 struct
-  type     t = unit;
+  type     t = unit;(*? todo*)
   type Expre = Prop_Expre;
 end;
 
@@ -729,7 +785,7 @@ struct
   end;
   type Expression = Expression.t;
 end;
-
+type Prop = Prop.t;
 
 type 'b expression = 'b expre sion;
 

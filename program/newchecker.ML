@@ -634,7 +634,7 @@ fun sion_dstr(*_hlp*) (*a_dstr:'a -> string*)
       (*"var("^*)
       (
       alvafu (pp:pp_state) (
-        (gVariable_dstr sion_dstr ((*aqreset; why alqu*)alqu (alva pp):pp_state) v)
+        (Variable_dstr ((*aqreset; why alqu*)alqu (alva pp):pp_state) v)
       )
       )
       (*^")"*)(*^":(_)sion" ,":Var)"*)
@@ -775,12 +775,12 @@ val _ = print_endl ("----");
 
 
 
+fun NumQuote n = EInject (numeral n);
 
-
-
-val    EEAsterisk = EQuote    EAsterisk;
-val   EEEAsterisk = EQuote   EEAsterisk;
-val  EEEEAsterisk = EQuote  EEEAsterisk;
+val     EAsterisk = NumQuote     Asterisk;
+val    EEAsterisk =   EQuote    EAsterisk;
+val   EEEAsterisk =   EQuote   EEAsterisk;
+val  EEEEAsterisk =   EQuote  EEEAsterisk;
 (*
 val as0:Value =                    VUnit ( Asterisk)  ;
 val as1:Value = VInject (EInject (HVUnit (EAsterisk)));
