@@ -386,8 +386,8 @@ val special_Char_List_Expression_Expression_dstr_ref : (pp_state->(Char.List.Exp
 
 
 (*continue here*)
-fun general_Char_List_Expression_dstr pp ce = 
-  general_Char_List_Expression_dstr pp ce ;
+fun special_Char_List_Expression_dstr pp ce =
+  !special_Char_List_Expression_dstr_ref pp ce;
 
 val String_Expression_dstr_ref : ((pp_state)->(String.Expression)->string) ref = ref blank;
 fun String_Expression_dstr (pp:pp_state) (se:String.Expression) : string =
@@ -879,9 +879,9 @@ val CEAntiquote = ELazy;
 (*val EQuote = EInject o HInject;*)
 
 (* Constants: *)
-val CHc        : Class_Expre = HC pCc       ;
-val CHEmptySet : Class_Expre = HC pCEmptySet;
-val CHSets     : Class_Expre = HC pCSets    ;
+val CHc        : Class.Expre = HC pCc       ;
+val CHEmptySet : Class.Expre = HC pCEmptySet;
+val CHSets     : Class.Expre = HC pCSets    ;
 
 (* Functional symbols: *)
 val CHKappa               = HC o pCKappa;
@@ -896,9 +896,9 @@ val CHEnc                 = HC o pCEnc  ;
 val CVal                  = HC o pCVal;
 *)
 (* Constants: *)
-val Cc        : Class_Expression = CEInject ( CHc       );
-val CEmptySet : Class_Expression = CEInject ( CHEmptySet);
-val CSets     : Class_Expression = CEInject ( CHSets    );
+val Cc        : Class.Expression = CEInject ( CHc       );
+val CEmptySet : Class.Expression = CEInject ( CHEmptySet);
+val CSets     : Class.Expression = CEInject ( CHSets    );
 
 (* Functional symbols: *)
 val CKappa = CEInject o CHKappa;
