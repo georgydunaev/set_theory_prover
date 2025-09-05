@@ -75,7 +75,7 @@ datatype ('LVariable, 'at) pLBound =
     LBind of 'LVariable * 'at
 ;
 
-(**-----
+(**-----*)
 datatype Type =
   YVoid
 | YUnit
@@ -87,10 +87,19 @@ datatype Type =
 | YExpression of Type
 | YList       of Type
 (*| YFun        of Type*Type (*independent functiions*)*)
+(*
 | YLBound     of Type
 | YTyBound    of Type
+*)
+| SYCtx (* not only a list of formulas, but also variables for it! *)
+| SYPrf
+| SYRestr
+| SYStmt
+(* etc... *)
+(* non-storable: *)
+| SYTheory (*?*)
 ;
------**)
+(*-----**)
 (*
 For easier creation of datatypes' expressions, datatypes are given as polytypes
 *)
@@ -170,7 +179,7 @@ datatype ((*'SetType,*)'Predicate) pCongType =
 *)
 ;
   
-datatype ((*'Syntax, *)'Class, 'Class_to_Prop) pClass =
+datatype ((*'SetTerm, *)'Class, 'Class_to_Prop) pClass =
   (** 'Class means 'self here **)
   (** An arbitrary class constant(for demo): **)
     pCc
@@ -197,11 +206,11 @@ datatype ((*'Syntax, *)'Class, 'Class_to_Prop) pClass =
   (** Definite description: **)
   | pCIota  of 'Class_to_Prop
 (*
-  | pCEnc   of 'Syntax
+  | pCEnc   of 'SetTerm
 *)
 ;
-(*
-datatype ('SetType,'Class,'Ctx,'Theory)  pSyntax = 
+
+datatype ('SetType,'Class,'Ctx,'Theory)  pSetTerm = 
     SECtx        of    'Ctx
   | SETheory     of 'Theory
 (* LATER
@@ -377,7 +386,7 @@ and Predicate_Expre =
 and CongType_Expre = 
   HY of ((*SetType(*_Expre sion*),*) Predicate_Expre sion) pCongType
 and Class_Expre =
-  HC of ((*Syntax_Expre sion,*) Class_Expre sion, Predicate_Expre sion) pClass
+  HC of ((*SetTerm_Expre sion,*) Class_Expre sion, Predicate_Expre sion) pClass
 and Prop_Expre =
   HP of (CongType_Expre sion,Prop_Expre sion,Stmt_Expre sion,Predicate_Expre sion,Class_Expre sion) pProp
 (*
@@ -395,8 +404,8 @@ and Stmt =
   HA of (Theory,Ctx,Prop_Expre sion) pStmt
 *)
 (*
-and Syntax_Expre =
-  HS of ((*SetType(*_Expre sion*),*)Class_Expre sion, Ctx_Expre sion, Theory_Expre sion) pSyntax
+and SetTerm_Expre =
+  HS of ((*SetType(*_Expre sion*),*)Class_Expre sion, Ctx_Expre sion, Theory_Expre sion) pSetTerm
 *)
 and Stmt_Expre =
   (*HA of (Theory_Expre sion,Ctx_Expre sion,Fm_Expre sion) pStmt*)
@@ -510,11 +519,12 @@ and (* The type of semiexpression of the type of expressions of type 'a. *)
  "| newHVal       of Value_Expre sion", but is an overcomplication
   *)
 and
+
   Value = (* THERE IS A TYPE SHIFT HERE! *) (* the most general sml-type of terms*)
   (**** Arbitrary, potentially large objects: ****)
     VClass      of   Class_Expre sion
 (*
-  | VSet        of  Syntax_Expre sion
+  | VSet        of  SetTerm_Expre sion
 *)
   | VProp       of    Prop_Expre sion
   | VFamily     of  Family_Expre sion
@@ -559,6 +569,135 @@ type TYPEDVARLIST = BOUND;
 
 (*open Y.common_Expre;*)
 
+
+(*****************************************************)
+(**        TWO TYPE THEORIES: SMALL AND LARGE       **)
+(*****************************************************)
+
+(* Again, datatypes can be defined mutually above,
+  but then they should be added to structures. *)
+
+(*
+There are two groups of terms:
+1) "Value"/"CongTypedTerm" (~"Class.Expression"), arbitrary class-level terms, which types are conglomerates.
+2) "SetTypedTerm" (which is good for the modeling of depended types)
+
+SetSizeTypedValue
+"InSet"    vs. "InCong"
+"InDefSet" vs. "InDefCong"
+
+(TinyValue) ~ (InDefSet.Expression)
+(TinyType) ~ (DefSet.Expression)
+
+(Value) ~ (InDefCong.Expression)
+(CongType) ~ (DefCong.Expression)
+
+SetSem ~ DefSet   ~ SetDomain
+SetSyn ~ InDefSet ~ IInSetDomain
+
+CongSem ~ DefCong
+CongSyn ~ InDefCong
+
+ClassSizeValue
+
+
+Term ---> Obj
+Type ---> Domain
+
+Obj.Tiny
+Domain.Tiny
+
+SmallTerm = SmallObj.Expression
+SmallType = SmallDomain.Expression
+
+SmallType C SmallTerm
+
+Small.Type2Term : Small.Type -> Small.Term
+Small.typeOf : Small.Term -> Small.Type
+Big.Type2Term : Big.Type -> Big.Term
+Big.typeOf : Big.Term -> Big.Type
+
+"An Expression is just one of constructors of the small terms' types."
+*)
+
+signature TypeTheorySig =
+sig
+  type Term;
+  type Type;
+  val typeOf : Term -> Type;
+end;
+
+signature DependentTypeTheorySig =
+sig
+  include TypeTheory;
+  val Type2Term : Type -> Term;
+end;
+
+structure Small : DependentTypeTheorySig =
+struct
+  datatype Small_Type = 
+    SYCtx
+  | SYPrf
+  | SYRestr
+  | SYStmt
+  (* etc... *)
+  (* non-storable: *)
+  | SYTheory
+  (**** Some basic programming-related constants of types: ****)
+  | SYVoid (** It is implemented via structures. **)
+  | SYUnit
+  | SYBool
+  | SYString
+  ;
+  
+  (*** NON-CONSTANTS ***)
+  | SYPi of Small_Type LBound (* todo: move to CongType *)
+  (** It is here instead of "Expr LBound", since range must be a small type, not a function. **)
+  (**** Universes: (Assuming Tarski's axiom.) ****)
+  | SYUn of Nat.t (** A simple variant of implementation. ToDo: index type for universes. **)
+  (** SYCongTypeTerms is a set-level type of terms of any particular conglomerate-level type. **)
+(* LATER
+  | SYCongTypeTerms of CongType_Expre sion
+*)  
+;
+
+
+  type Term = Small_Term;
+  type Type = Small_Type;
+end
+
+structure Large : TypeTheorySig =
+struct
+
+  datatype Large_Type =
+    YClass
+  | YSet
+  | YInject of Small.Type
+  | YProp
+  | YFamily
+  ;
+
+  datatype ('Class,'Set,'Prop,'Family) Data = 
+    DClass      of  'Class
+  | DSet        of  'Set
+  | DProp       of  'Prop
+  | DFamily     of  'Family
+  ;
+  
+  type Big_Value = (Class,Set,Prop,Family) Data;
+  datatype Large_Value =
+    LV of (Class,Set,Prop,Family) Data;
+
+  datatype Large_Term =
+    LH of (Class_Expre sion,Set_Expre sion,Prop_Expre sion,Family_Expre sion) Data;
+  
+  
+  type Value = Big_Value; 
+  type Term  = Big_Term;
+  type Type  = Big_Type;
+end
+(*
+*)
 
 (*****************************************************)
 

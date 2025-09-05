@@ -99,9 +99,9 @@ All comments with two stars and letter 'L' ("**L" and "L**") from "TO PDF PART" 
 Inclusion relations between types:
 ==================================
 
-Syntax ⊆ Class.Expression ⊆ ConglomeateTerm
+SetTerm ⊆ Class.Expression ⊆ ConglomeateTerm
 
-    SetType ⊆   Syntax ⊊        Class.Expression =
+    SetType ⊆   SetTerm ⊊        Class.Expression =
 = ClassType ⊆ Class.Expression ⊊ CongType
 
 (in general, "xxxType" is implementd as a SML-"subtype" of "xxf_Expression")
@@ -129,7 +129,7 @@ Rocq's "Typeclass" ~~ CongType               (for MK) (not sure)
 Typing relations:
 =================
 
- (:) :   Syntax *        Class.Expression ->   SetJudgement
+ (:) :   SetTerm *        Class.Expression ->   SetJudgement
 
 (⊑) : Class.Expression * CongType -> ClassJudgement
 
@@ -1782,10 +1782,12 @@ fun VarOc_toString (ty:CongType) (suppress:bool) (st:pp_state) (w:Variable) : st
 *)
 
 fun TyVariableCond_toString (st:pp_state) ((v,ty):TyVariable) : string =
+  (
   if !show_types then
-    (TyVariable_toString (st:pp_state) ((v,ty):TyVariable))
+    TyVariable_toString
   else
-    (  VariabOc_toString (st:pp_state) ((v,ty):TyVariable))
+      VariabOc_toString
+  ) (st:pp_state) ((v,ty):TyVariable))
 ;
 
 (*
@@ -1798,7 +1800,7 @@ val  Prop_ExpressionVarOc_toString = VarOc_toString TProp;
 | CProp_Expression (* the Prop.Expression set *)   (** CEncProp_Expression f \in CProp_Expression **)
 | CTheory_Expression (* the _set_ of Theory.Expressions *)
 | CKappa (* the Class set itself *)
-(* the general form is too abstract: | CEmb of Syntax*)
+(* the general form is too abstract: | CEmb of SetTerm*)
 (** ANTIQUOTATION: Meta **)
 | CMetaClass of Class.Expression
 (** QUOTATION: Encoding the syntactic entities **)
@@ -2001,7 +2003,7 @@ fun CongType_dstr (st:pp_state) (ty:CongType) : string =
 ;
 *)
 (*
-fun smalltypeof (sva:Syntax) : SetType =
+fun smalltypeof (sva:SetTerm) : SetType =
   case sva of
  (* SEVariable v i => SYVariable *)
     SEProp    f => SYProp
@@ -2013,7 +2015,7 @@ fun smalltypeof (sva:Syntax) : SetType =
 ;
 *)
 
-fun smalltypeof (sva:Syntax) : SetType =
+fun smalltypeof (sva:SetTerm) : SetType =
   case sva of
  (* SEVariable v i => SYVariable *)
     SECtx     c => SYCtx
@@ -2108,7 +2110,7 @@ val outstreamfilename = "tmp/generated_getters.ML";
 (*
         val _ = (List.map (fun s => TextIO.output(out_stream, (entry ty1 prefix s)) types);
 *)
-        val tmpl = (List.map (fn s => (entry "Syntax" "SE" s)) smalltypes);
+        val tmpl = (List.map (fn s => (entry "SetTerm" "SE" s)) smalltypes);
         val tmps = (String.concatWith "\n" tmpl);
 
         val _ = TextIO.output(out_stream, tmps);
@@ -2248,7 +2250,7 @@ in
 end
 );
 
-fun Syntax_dstr (st:pp_state) (sva:Syntax) : string = (
+fun SetTerm_dstr (st:pp_state) (sva:SetTerm) : string = (
   (optbegin (makestr (st:pp_state) (*(cur:Nat.t) bound*) (VSet sva))) ^
   (
   case sva of
@@ -2269,7 +2271,7 @@ and Value_dstr (st:pp_state) (va:Value) : string = (
   (optbegin (makestr (st:pp_state) va)) ^
   (
   case va of
-    VSet    sva => (   Syntax_dstr (st:pp_state) sva)
+    VSet    sva => (   SetTerm_dstr (st:pp_state) sva)
   | VClass    c => (  Class_Expression_dstr (st:pp_state) c  )
   | VProp     f => (   Prop_Expression_dstr (st:pp_state) f  )
   | VDec (t,ty) =>
@@ -2652,7 +2654,7 @@ fun Stmt_Expression_isFree (st:isFree_state) (s:Stmt.Expression) : bool =
         orelse
       (Prop_Expression_Expression_isFree (st:isFree_state) tf)
     )
-and Syntax_isFree (st:isFree_state) (sva:Syntax) : bool =
+and SetTerm_isFree (st:isFree_state) (sva:SetTerm) : bool =
 let
   val (bovar : BOUND) = (#field_bovar st)
   val (x:TyVariable) = (#field_x st)
@@ -2740,7 +2742,7 @@ and Class_Expression_isFree (st:isFree_state) (t:Class.Expression) : bool =
     | CHImage (t1,t2) => ((Class_Expression_isFree (st:isFree_state) t1) orelse (Class_Expression_isFree (st:isFree_state) t1))
     | CHSets     => false
   (** QUOTATION: Encoding the syntactic entities **)
-    | CHEnc va => Syntax_isFree
+    | CHEnc va => SetTerm_isFree
   (isFree_cons bovar x aqtcnt) va
     | CHVal va  => Value_isFree (st:isFree_state) va
   )
@@ -3029,7 +3031,7 @@ fun Value2VClass (st:pp_state) (va:Value) : Class.Expression =
 (* FOR SMALL PROP
 fun Value2VProp (st:pp_state) (va:Value) : Prop.Expression =
   case va of
-    VSet sva => Syntax2SEProp (st:pp_state) (sva:Syntax)
+    VSet sva => SetTerm2SEProp (st:pp_state) (sva:SetTerm)
   | VDec ((CEInject (CHEnc va)), OSmallType SYProp) => Value2VProp (st:pp_state) ((VSet va):Value)
   | _ => raise(excErr (make_err (st:pp_state) "Prop" va) )
 ;
@@ -3188,17 +3190,17 @@ end
 end
 ;
 (*** AFTER RED
-fun Syntax2VClass (st:pp_state) (sva:Syntax) : Class.Expression =
+fun SetTerm2VClass (st:pp_state) (sva:SetTerm) : Class.Expression =
   case sva of
     VClass f => f
-  | VDec ((CEnc sva), OClass) => Syntax2VClass (st:pp_state) (sva:Syntax)
+  | VDec ((CEnc sva), OClass) => SetTerm2VClass (st:pp_state) (sva:SetTerm)
   | _ => raise(excErr (make_err (st:pp_state) "Class" sva) )
 ;
 (*{cur =(cur:Nat.t), bound = bound, cnt=0}(st:pp_state)*)
-fun Syntax2VProp_Expression (st:pp_state) (sva:Syntax) : Prop.Expression =
+fun SetTerm2VProp_Expression (st:pp_state) (sva:SetTerm) : Prop.Expression =
   case sva of
-    VSet sva => Syntax2SEProp_Expression (st:pp_state) (sva:Syntax)
-  | VDec ((CEInject (CHEnc va)), OSmallType SYProp_Expression) => Syntax2VProp_Expression (st:pp_state) (sva:Syntax)
+    VSet sva => SetTerm2SEProp_Expression (st:pp_state) (sva:SetTerm)
+  | VDec ((CEInject (CHEnc va)), OSmallType SYProp_Expression) => SetTerm2VProp_Expression (st:pp_state) (sva:SetTerm)
   | _ => raise(excErr (make_err (st:pp_state) "Prop_Expression" va) )
 ;
 *)
@@ -3259,7 +3261,7 @@ so it is more natural to store terms in it.
 Also not all sets are storable, so it is not possible to fully implement SML-type 'Set'.
 'storable' = 'fully implementable'
 *)
-    Syntax_simsubst  (ss:ss_state) (sva:Syntax) : Syntax option =
+    SetTerm_simsubst  (ss:ss_state) (sva:SetTerm) : SetTerm option =
   case sva of
     (*VVariable v => SOME (VVariable v) (* TODO! *)
   |*)
@@ -3281,7 +3283,7 @@ and
     Value_simsubst  (ss:ss_state) (va:Value) : Value option =
   case va of
     VClass    t => Option.map VClass (Class_Expression_simsubst  (ss:ss_state) t  )
-  | VSet    sva => Option.map VSet   ( Syntax_simsubst  (ss:ss_state) sva) (*different*)
+  | VSet    sva => Option.map VSet   ( SetTerm_simsubst  (ss:ss_state) sva) (*different*)
   | VProp     f => Option.map VProp  ( Prop_Expression_simsubst  (ss:ss_state) f  )
   | VDec (t,ty) =>
     Option.map VDec (
@@ -3365,7 +3367,7 @@ and Restr_simsubst (ss:ss_state) (r:Restr) : Restr =
     | CHPower       t => Option.map Power (Class_Expression_simsubst (ss:ss_state) t)
     | CHImage (t1,t2) => (raise (excErr "work is in progress"))
   (*Option_map2 Image ((Class_Expression_simsubst acc rl t1),(Class_Expression_simsubst (ss:ss_state) t2))*)
-    | CHEnc        sva => Option.map CEnc (Syntax_simsubst (ss_cons (map TyVariable_meta acc) (map Restr_meta rl) (aqtcnt:Nat.t)) sva)
+    | CHEnc        sva => Option.map CEnc (SetTerm_simsubst (ss_cons (map TyVariable_meta acc) (map Restr_meta rl) (aqtcnt:Nat.t)) sva)
 (*
   | CEmb        ty => Option.map CEmb (CongType_simsubst (ss_cons (map TyVariable_meta acc) (map Restr_meta rl) (aqtcnt:Nat.t)) ty)
 *)
