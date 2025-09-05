@@ -1397,7 +1397,7 @@ type Ctx_Expression  = Prop.Expression List (* Context *)
 type Stmt_Expression = Theory.Expression * Ctx.Expression * Prop.Expression (* Statement *)
 *)
 
-fun Prop_Expression_in (x:Prop.Expression) (l:Prop.Expression List) : bool =
+fun Prop_Expression_in (x:Prop.Expression) (l:Prop.Expression.List) : bool =
   case l of
     [] => false
   | he::ta => if (Prop_Expression_eq he x) then true else (Prop_Expression_in x ta)
@@ -1407,6 +1407,8 @@ fun Prop_Expression_in (x:Prop.Expression) (l:Prop.Expression List) : bool =
 val ctx_map = List.map
 
 (** Carried versions of proof constructers **)
+val AStmt_Expression = pAStmt
+(*val pPCheat_prf = PCheat_tree;*)
 
 fun     cheat_prf wau l tA = PCheat_prf (AStmt_Expression (wau, l, tA));
 (*val          A0_prf =    PA0_prf       ; *)

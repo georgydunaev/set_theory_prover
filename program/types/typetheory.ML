@@ -97,52 +97,52 @@ For easier creation of datatypes' expressions, datatypes are given as polytypes
 
 
 
-
+(* " PCheat_tree" *)
 datatype 
   ('Stmt, 'Prop_Expression, 'self, 'Ctx_Expression, 'Variable,'Theory_Expression,
   'Value,'CongType,'Class_Expression,'LVariable) pPrf
  =
-        PCheat_tree  of 'Stmt
-  | PWeakening_tree  of 'Prop_Expression * 'self
-  |      PWeak_tree  of    ('Ctx_Expression) * 'self
-  |     PInCtx_tree  of    ('Ctx_Expression) * 'self
-  |        PA0_tree  of 'Variable
-  |        PS1_tree  of 'Theory_Expression * ('Ctx_Expression) * 'Prop_Expression * 'Value * 'Variable
-  |     PCredo_tree  of 'self
-  |     POmnis_tree  of 'self
-  |    PHenkin_tree  of 'self
+        PCheat_prf  of 'Stmt
+  | PWeakening_prf  of 'Prop_Expression * 'self
+  |      PWeak_prf  of    ('Ctx_Expression) * 'self
+  |     PInCtx_prf  of    ('Ctx_Expression) * 'self
+  |        PA0_prf  of 'Variable
+  |        PS1_prf  of 'Theory_Expression * ('Ctx_Expression) * 'Prop_Expression * 'Value * 'Variable
+  |     PCredo_prf  of 'self
+  |     POmnis_prf  of 'self
+  |    PHenkin_prf  of 'self
 
-  |        PMP_tree  of        'self * 'self
-  |     PIdent_tree  of 'Theory_Expression * 'Prop_Expression
-  |       PCut_tree  of        'self * 'self
+  |        PMP_prf  of        'self * 'self
+  |     PIdent_prf  of 'Theory_Expression * 'Prop_Expression
+  |       PCut_prf  of        'self * 'self
 
-  |     PAnd1L_tree  of  'Prop_Expression * 'self
-  |     PAnd2L_tree  of  'Prop_Expression * 'self
-  |      PAndR_tree  of        'self * 'self
+  |     PAnd1L_prf  of  'Prop_Expression * 'self
+  |     PAnd2L_prf  of  'Prop_Expression * 'self
+  |      PAndR_prf  of        'self * 'self
 
-  |      POr1R_tree  of  'Prop_Expression * 'self
-  |      POr2R_tree  of  'Prop_Expression * 'self
-  |       POrL_tree  of        'self * 'self
+  |      POr1R_prf  of  'Prop_Expression * 'self
+  |      POr2R_prf  of  'Prop_Expression * 'self
+  |       POrL_prf  of        'self * 'self
 
-  |     PImplL_tree  of        'self * 'self
-  |     PImplR_tree  of        'self
+  |     PImplL_prf  of        'self * 'self
+  |     PImplR_prf  of        'self
 
-  |      PNegL_tree  of  'Prop_Expression * 'self
-  |      PNegR_tree  of        'self
+  |      PNegL_prf  of  'Prop_Expression * 'self
+  |      PNegR_prf  of        'self
 
-  |     PForaL_tree  of  'Prop_Expression * 'Value    * 'Variable * 'self
-  |     PExisR_tree  of  'Prop_Expression * 'Value    * 'Variable * 'self
-  |     PForaR_tree  of  'Prop_Expression * 'Variable * 'Variable * 'CongType * 'self
-  |     PExisL_tree  of  'Prop_Expression * 'Variable * 'Variable * 'CongType * 'self
+  |     PForaL_prf  of  'Prop_Expression * 'Value    * 'Variable * 'self
+  |     PExisR_prf  of  'Prop_Expression * 'Value    * 'Variable * 'self
+  |     PForaR_prf  of  'Prop_Expression * 'Variable * 'Variable * 'CongType * 'self
+  |     PExisL_prf  of  'Prop_Expression * 'Variable * 'Variable * 'CongType * 'self
 
-  |   PComprAx_tree  of   ('LVariable, 'Prop_Expression) pLBound
-  |  PEpsIndAx_tree  of  'Class_Expression
-  |  PPowSetAx_tree  of  'Class_Expression
-  |     PEqDef_tree  of   'LVariable * 'LVariable
-  |    PIffDef_tree  of  'Prop_Expression * 'Prop_Expression
-  |    PSubDef_tree  of   'LVariable * 'LVariable  * 'LVariable
-  |    PSetDef_tree  of   'LVariable * 'LVariable
-  |    PPowDef_tree  of   'LVariable * 'Class_Expression
+  |   PComprAx_prf  of   ('LVariable, 'Prop_Expression) pLBound
+  |  PEpsIndAx_prf  of  'Class_Expression
+  |  PPowSetAx_prf  of  'Class_Expression
+  |     PEqDef_prf  of   'LVariable * 'LVariable
+  |    PIffDef_prf  of  'Prop_Expression * 'Prop_Expression
+  |    PSubDef_prf  of   'LVariable * 'LVariable  * 'LVariable
+  |    PSetDef_prf  of   'LVariable * 'LVariable
+  |    PPowDef_prf  of   'LVariable * 'Class_Expression
 ;
 
 
