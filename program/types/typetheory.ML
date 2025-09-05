@@ -302,10 +302,11 @@ datatype ('Theory, 'Ctx, 'Fm) pStmt =
     pAStmt  of 'Theory * 'Ctx * 'Fm
 ;
 
-
+(* OBSOLETE?
 datatype ('Fm_List) pCtx = 
     pXCtx  of 'Fm_List
 ;
+*)
 
 datatype pTheory =  (* todo: rename to (Theory_Expre sion)? *)
   (* Predefined constants: *)
@@ -433,8 +434,20 @@ and Fm_Expre =
 and Ctx =
   Ctx_id of Fm List
 *)
+(*
 and Ctx_Expre = 
   HX of Fm_Expre erpxE_List_Expre sion
+*)
+(* OR better *)
+and Ctx_Expre = (* transparent version *)
+  Ctx_Expre_id of Fm_Expre erpxE_List_Expre
+and Ctx =
+  XCtx of Prop_Expre sion list
+(*
+and Ctx =
+  XCtx of
+*)
+(**)
 (*+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*)
 (** good, but use the one which is is above.
 datatype
@@ -958,11 +971,22 @@ type Theory = Theory.t;
 
 
 (*********************)
+(*new*)
+(*
+datatype Ctx = 
+  Ctx_id of Fm List;
+
+Ctx = Prop.Expression.List;
+
+or even
+
+Ctx.Expre = Prop.Expression.List.Expre
+*)
 
 structure Ctx_Base : Type_Base = 
 struct
-  type     t = unit;(*? todo*)
-  type Expre = Ctx_Expre;
+  type     t = Ctx(*Prop.Expression.List*)(*Fm List*);(*? todo*)
+  type Expre = Ctx_Expre;(*Prop.Expression.List.Expre*);
   val dstr_ref : (pp_state -> t -> string) ref = ref blank;
   fun dstr pp ce = !dstr_ref pp ce;
 end;
