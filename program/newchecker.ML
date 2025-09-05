@@ -1298,7 +1298,29 @@ case lh of
 (*lh: ('a_Expre sion, 'a_Expre erpxE_List_Expre sion) pList *)
 
 (** Curried constructors for classs **)
-fun Bind  v f =  LBind (v, f);
+fun Bind  v f =  EInject (HD (LBound_id (LBind (v, f))));
+
+val FBot   = pPBot;
+val FTop   = pPTop;
+val FNeg   = pPNeg;
+val FAnd   = pPAnd;
+val FOr    = pPOr;
+val FImpl  = pPImpl;
+val FEq    = pPEq;
+val FSub   = pPSub;
+val FIff   = pPIff;
+val FIn   = pPIn;
+val FIs   = pPIs;
+val FSet   = pPSet;
+val FFunc   = pPFunc;
+
+(*
+val F   = pP;
+val F   = pP;
+*)
+val FFora  = pPFora;
+val FExis  = pPExis;
+val FTruth = pPTruth;
 
 fun Fora  ((v,ty):TyVariable) f =  FFora (ty,(Bind v f));
 fun Exis  ((v,ty):TyVariable) f =  FExis (ty,(Bind v f));
