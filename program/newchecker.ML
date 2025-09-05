@@ -396,13 +396,14 @@ fun String_Expression_dstr (pp:pp_state) (se:String.Expression) : string =
 val String_Expression_Expression_dstr_ref : (pp_state->(String_Expression expression)->string) ref = ref blank;
 (*...*)
 
+(************!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 val Variable_Expression_dstr_ref : ((pp_state)->(Variable_Expression)->string) ref = ref blank;
 fun Variable_Expression_dstr (pp:pp_state) (se:Variable_Expression) : string =
   !Variable_Expression_dstr_ref pp se;
 
 val Variable_Expression_Expression_dstr_ref : (pp_state->(Variable_Expression expression)->string) ref = ref blank;
 (*...*)
-
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!*)
 (* Char_List_Expre_dstr:
 1) It is a prototype for A_List_Expre_dstr, not for String_Expre_dstr.
 2) change _dstr to something else later, since it is intended not only for Unicode anymore.
@@ -675,7 +676,7 @@ and Expression_Expre_dstr (*transparent*)
  (* ("<"^( *)
   Expression_surround (aqreset pp) (
     case aeh of
-      HVar    (ev:Variable_Expression) => Variable_Expression_dstr ((*aqreset*)alva pp:pp_state) ev (*sion_dstr'' Variable_dstr Variable_Expre_dstr ev*)
+      HVar    (ev:Variable.Expression) => Variable.Expression.dstr ((*aqreset*)alva pp:pp_state) ev (*sion_dstr'' Variable_dstr Variable_Expre_dstr ev*)
     | HInject (ec:'a_Expression (*Expression*)) =>
       (
       let
@@ -742,18 +743,20 @@ val _ : unit =
   (sion_dstr special_Char_List_Expression_Expression_dstr_ref special_Char_List_Expre_dstr)
   );
 
+
+
 val _ : unit =
   (
-  (String_Expression_dstr_ref : ((pp_state) -> (String_Expre sion) -> string) ref)
+  (String.Expression.dstr_ref : ((pp_state) -> (String_Expre sion) -> string) ref)
   :=
   (sion_dstr String_Expression_Expression_dstr_ref String_Expre_dstr)
   );
 
 val _ : unit =
   (
-  (Variable_Expression_dstr_ref : ((pp_state) -> (Variable_Expre sion) -> string) ref)
+  (Variable.Expression.dstr_ref : ((pp_state) -> (Variable_Expre sion) -> string) ref)
   :=
-  (sion_dstr Variable_Expression_Expression_dstr_ref Variable_Expre_dstr)
+  (sion_dstr Variable.Expression.Expression.dstr_ref Variable_Expre_dstr)
   );
 
 (*

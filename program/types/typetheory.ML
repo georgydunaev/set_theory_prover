@@ -789,6 +789,7 @@ struct
 end
 
 structure Variable_Expression_Base = Expression(Variable_Base);
+structure Variable_Expression_Expression_Base = Expression(Variable_Expression_Base);
 
 structure Variable =
 struct
@@ -796,6 +797,11 @@ struct
   structure Expression = 
   struct
     open Variable_Expression_Base
+    structure Expression = 
+    struct
+      open Variable_Expression_Expression_Base
+    end;
+    type Expression = Expression.t;
   end;
   type Expression = Expression.t;
 end;
