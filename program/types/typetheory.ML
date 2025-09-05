@@ -609,19 +609,6 @@ struct
   type Expre = A.Expre sion expre;
 end;
 
-(*
-functor Build (A:Type_Base) =
-struct
-   open A;
-
-   structure List       = List(A);
-   structure Expression = Expr(A);
-
-   type List       = List.t;
-   type Expression = Expression.t;
-end;
-*)
-
 
 (*********************)
 structure Empty = struct end;
@@ -633,28 +620,31 @@ struct
   type t     = Char_t;
   type Expre = Char_Expre;
 end
-(*
-structure Char_Built = Build(Char_Base);
-*)
-structure Char_List       = List(Char_Base);
-structure Char_Expression = Expression(Char_Base);
-structure Char_List_Expression = Expression(Char_List);
+
+structure Char_List_Base            = List(Char_Base);
+structure Char_Expression_Base      = Expression(Char_Base);
+structure Char_List_Expression_Base = Expression(Char_List_Base);
 (*...*)
 
 structure Char =
 struct
-  open Char;
+  open Char; (* structure from the standard library *)
   open Char_Base;
   structure List = 
   struct
-    open Char_List;
+    open Char_List_Base;
     structure Expression = 
     struct
-       open Char_List_Expression
+       open Char_List_Expression_Base
     end;
     type Expression = Expression.t;
   end;
   type List = List.t;
+  structure Expression = 
+  struct
+     open Char_Expression_Base
+  end;
+  type Expression = Expression.t;
 end;
 
 (*********************)
@@ -667,16 +657,21 @@ struct
   type Expre = String_Expre;
 end
 
-structure String_Built = Build(String_Base);
+structure String_Expression_Base = Expression(String_Base);
 
 structure String =
 struct
-  open String;
-  open String_Built;
+  open String; (* structure from the standard library *)
+  open String_Base;
+  structure Expression = 
+  struct
+    open String_Expression_Base
+  end;
+  type Expression = Expression.t;
 end;
 
-structure String_Expression = Build(String.Expression);
-type String_Expression = String_Expression.t;
+
+type String_Expression = String.Expression;
 
 (*********************)
 
@@ -688,16 +683,19 @@ struct
   type Expre = Variable_Expre;
 end
 
-structure Variable_Built = Build(Variable_Base);
+structure Variable_Expression_Base = Expression(Variable_Base);
 
 structure Variable =
 struct
-(*  open Variable; *)
-  open Variable_Built;
+  open Variable_Base;
+  structure Expression = 
+  struct
+    open Variable_Expression_Base
+  end;
+  type Expression = Expression.t;
 end;
 
-structure Variable_Expression = Build(Variable.Expression);
-type Variable_Expression = Variable_Expression.t;
+type Variable_Expression = Variable.Expression.t;
 
 (*********************)
 
@@ -707,16 +705,30 @@ struct
   type Expre = Prop_Expre;
 end;
 
-structure Prop_Built = Build(Prop_Base);
+
+structure Prop_Expression_Base = Expression(Prop_Base);
+structure Prop_Expression_List_Base = List(Prop_Expression_Base);
+structure Prop_Expression_List_Expression_Base = Expression(Prop_Expression_List_Base);
 
 structure Prop =
 struct
-  open Empty;
-  open Prop_Built;
+  open Prop_Base;
+  structure Expression = 
+  struct
+    open Prop_Expression_Base
+    structure List = 
+    struct
+      open Prop_Expression_List_Base;
+      structure Expression = 
+      struct
+        open Prop_Expression_List_Expression_Base
+      end;
+      type Expression = Expression.t;
+    end;
+    type List = List.t;
+  end;
+  type Expression = Expression.t;
 end;
-
-
-structure Prop_Expression = Build(Prop.Expression);
 
 
 type 'b expression = 'b expre sion;
