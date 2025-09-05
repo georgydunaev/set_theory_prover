@@ -787,35 +787,35 @@ val _ = print_endl ("----");
 
 
 
+fun Char2Char_Expre (x:Char) : Char_Expre = numeral x;
 
-
-val s1 = string2String "qwertyuiop";
+val s1 : String = (*string2String*) "qwertyuiop";
 val _ = meta_test "print (String_dstr pp_init s1)";
 
-fun String2Char_List (s:String.t) : Char_List =
+fun String2Char_List (s:String.t) : Char.List =
   case s of
-    (*stri*) cl => cl
+    (*stri*) cl => explode cl
 ;
 
-fun Char_List2String (cl:Char.List.t) : String = (*stri*) cl;
+fun Char_List2String (cl:Char.List.t) : String = (*stri*) implode cl;
 
 (* todo: generalise it *)
-fun Char_List2Char_List_Expre (cl:Char.List.t) : Char_List_Expre =
+fun Char_List2Char_List_Expre (cl:Char.List.t) : Char.List.Expre =
   case cl of
-    []     => HNil
-  | he::ta => HCons (EInject (Char2Char_Expre he), EInject (Char_List2Char_List_Expre ta))
+    []     => HL (pLNil)
+  | he::ta => HL (pLCons (EInject (Char2Char_Expre he), EInject (Char_List2Char_List_Expre ta)))
 ;
 
-fun String2String_Expre (s:String.t) : String_Expre =
-  case s of
-    (*stri*) cl => SE_id (EInject (Char_List2Char_List_Expre cl))
+fun String2String_Expre (s:String.t) : String.Expre =
+  case (explode s) of
+    (*stri*) cl => SE_id ((*!!!EInject*) (Char_List2Char_List_Expre cl))
 ;
 
 
-val  lc1 : Char_List            = String2Char_List s1;
+val  lc1 : Char.List            = String2Char_List s1;
 PolyML.print_depth 1;
-val hlc1 : Char_List_Expre      = Char_List2Char_List_Expre lc1;
-val elc1 : Char_List_Expre sion = EInject hlc1;
+val hlc1 : Char.List.Expre      = Char_List2Char_List_Expre lc1;
+val elc1 : Char.List.Expre sion = EInject hlc1;
 PolyML.print_depth default_depth;
 (*
 val ecl1 = EInject (HInject lc1);

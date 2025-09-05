@@ -559,6 +559,8 @@ signature Type_Base =
 sig
   type t
   type Expre
+  val dstr_ref : (pp_state -> t -> string) ref
+  val dstr     : (pp_state -> t -> string)
 end;
 
 functor Enumeration (type E) (*: Type_Base*)  =
@@ -590,7 +592,7 @@ struct
   type Expre = A.Expre sion expre;
   
   val dstr_ref : (pp_state -> t -> string) ref = ref blank;
-  fun dstr pp ce = !dstr_ref pp ce;  
+  fun dstr pp ce = !dstr_ref pp ce;
 end;
 
 
@@ -655,10 +657,12 @@ datatype Nat_Expre =
   HN of (Nat_Expre sion) pNat
 ;
 
-structure Nat_Base =
+structure Nat_Base : Type_Base =
 struct
   type t     = Nat_t;
   type Expre = Nat_Expre;
+  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
+  fun dstr pp ce = !dstr_ref pp ce;
 end
 
 structure Nat_Expression_Base            = Expression(Nat_Base);
@@ -705,10 +709,12 @@ fun ESucc (ne : Nat.Expression) : Nat.Expression = EInject (HN (pS ne));
 
 (*********************)
 
-structure Char_Base =
+structure Char_Base : Type_Base =
 struct
   type t     = Char_t;
   type Expre = Char_Expre;
+  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
+  fun dstr pp ce = !dstr_ref pp ce;
 end
 
 structure Char_List_Base            = List(Char_Base);
@@ -742,10 +748,12 @@ type Char = Char.t;
 
 type String_t = string;
 
-structure String_Base =
+structure String_Base : Type_Base =
 struct
   type t     = String_t;
   type Expre = String_Expre;
+  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
+  fun dstr pp ce = !dstr_ref pp ce;
 end
 
 structure String_Expression_Base = Expression(String_Base);
@@ -771,10 +779,12 @@ type Variable_t = String.Expression;
 *)
 type Variable_t = Variable;
 
-structure Variable_Base =
+structure Variable_Base : Type_Base =
 struct
   type t     = Variable_t;
   type Expre = Variable_Expre;
+  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
+  fun dstr pp ce = !dstr_ref pp ce;
 end
 
 structure Variable_Expression_Base = Expression(Variable_Base);
@@ -800,6 +810,8 @@ structure Prop_Base : Type_Base =
 struct
   type     t = unit;(*? todo*)
   type Expre = Prop_Expre;
+  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
+  fun dstr pp ce = !dstr_ref pp ce;
 end;
 
 
