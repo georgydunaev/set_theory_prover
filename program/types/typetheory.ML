@@ -535,152 +535,7 @@ and 'at LBound =
 ;
 
 
-signature Type_Germ =
-sig
-  type t
-  type Expre
-(*no need anymore
-  type 'a_Expre sion
-  type 'a_Expression expre  
-*)
-end;
 
-functor Germinate ((*structure Base:sig end *)(*structure *)A:Type_Germ) =
-struct
-  (*open Base;*)
-  open A;
-  type 'b expression = 'b expre sion;
-  
-  type Expression                       =                       A.Expre sion;
-  type Expression_Expression            =              Expression expression;
-  type Expression_Expression_Expression =   Expression_Expression expression;
-  (*...*)
-end;
-
-structure Empty = struct end;
-
-type Class_Expression = Class_Expre sion;
-
-
-
-(**
-Apply the following polytype only on expressions.
-**)
-
-type 'a_Expression expression = 'a_Expression expre sion; (* two steps to make a type of expressions *)
-
-(* Note:
-Variable is not just an expression, (partially?) because it is better if it has different printer than it would have if it was an alias for a String_Expression type, which printer would give `<"v">` for EVERY variable.
-*)
-
-(*
-Maybe introduce a "Enumeration" type, so there is no need in duplication of, e.g. Char and Char_Expre, Digit and Digit_Expre, etc. The enumeration type is just more primite variant of an expression type.)
-*)
-
-
-type   String_Expression =   String_Expre sion;
-
-type Variable_Expression = Variable_Expre sion;
-
-
-
-datatype Bool =
-  False
-| True
-;
-
-type Bool_Expre = Bool Enumeration_Expre;
- 
-(*
-  structure Y_Bool = 
-  struct
-    datatype t =
-      False
-    | True
-    ;
-
-    datatype expre =
-      HFalse
-    | HTrue
-    ;
-  end;
-*)
-
-
-
-
-
-
-(*delete: structure Prop = 
-struct
-type   Prop_Expression =   Prop_Expre sion;
-type   Prop_Expression_Expression =  Prop_Expression expression;
-end;*)
-
-
-
-(*type BoolExpr = (Bool, Bool_Expre) Expr;*)
-type Bool_Expression                       = Bool_Expre sion                      ;
-type Bool_Expression_Expression            = Bool_Expression expression           ;
-type Bool_Expression_Expression_Expression = Bool_Expression_Expression expression;
-(*...*)
-
-
-type   Stmt_Expression =   Stmt_Expre sion;
-type   Stmt_Expression_Expression = Stmt_Expression expression;
-
-type Theory_Expression = Theory_Expre sion;
-type  Class_Expression =  Class_Expre sion;
-
-(*cut
-type Char_List_Expre = Char_Expre erpxE_List_Expre; (*avoid it*)
-type Char_List_Expression = Char_List_Expre sion;
-
-type Char_Expression = Char_Expre sion;
-*)
-(*--------------*)
-
-type 'a_expression expression = 'a_expression expre sion;
-
-(*
-type       Ctx_Expression =       Ctx_Expre sion;
-type       Prf_Expression =       Prf_Expre sion;
-type     Restr_Expression =     Restr_Expre sion;
-*)
-(*--------------*)
-
-  (*
-  structure Void = Y_Void;
-  structure Unit = Y_Unit;
-  *)
-(*  
-  structure Bool = Y_Bool;
-  structure Char = Y_Char;
-  structure Nat  = Y_Nat ;
-  structure List = Y_List;
-*)
-(** NO NEED
-end; (* end of structure Y *)
-
-(*
-type Variable = Y.Variable;
-type CongType = Y.CongType;
-type Restr = Y.Restr;
-type Value = Y.Value;
-*)
-open Y;
-**)
-
-(*
-type 'CongType GTyVariable = Variable * 'CongType;
-
-datatype ('CongType,'at) GTyBound =
-    TyBind of ('CongType GTyVariable) * 'at
-;
-
-type TyVariable  = CongType GTyVariable;
-type 'b TyBound = (CongType,'b) GTyBound;
-*)
 type TyVariable = Variable * CongType;
 datatype 'at TyBound =
  TyBind of TyVariable * 'at;
@@ -708,11 +563,6 @@ type pp_state =
   field_cnt   : int
   field_Value_dstr_st : (Value -> string) ref
 *)
-(*
-  field_cur   : Nat.t,
-  field_bound : BOUND,
-  field_cnt   : int
-*)
 };
 
 
@@ -739,115 +589,137 @@ type 'a CongSpec =
 };
 
 
-(*************)
-(** SML-type of bindings: **)
-(* 1) for cases when the type is known automatically to be a "Class": *)
 
 
-(* 2) for cases when the type is not known: *)
-(*
-type 'CongType GTyVariable = Variable * 'CongType;
+signature Type_Base =
+sig
+  type t
+  type Expre
+end;
 
-datatype ('CongType,'at) GTyBound =
-    TyBind of ('CongType GTyVariable) * 'at
-;
-*)
-
-(*********************)
-(*
-structure Generic_Type_Germ = 
+functor List (A:Type_Base) =
 struct
-  type 'a_expre sion            = 'a_expre sion
-  type 'a_expression expre      = 'a_expression expre
+  type t     = A.t list;
+  type Expre = A.Expre erpxE_List_Expre;
+end;
+
+functor Expression (A:Type_Base) =
+struct  
+  type t     = A.Expre sion      ;
+  type Expre = A.Expre sion expre;
+end;
+
+(*
+functor Build (A:Type_Base) =
+struct
+   open A;
+
+   structure List       = List(A);
+   structure Expression = Expr(A);
+
+   type List       = List.t;
+   type Expression = Expression.t;
 end;
 *)
 
-(*********************)
-
-functor make_list_type (A:Type_Germ) = Germinate ((*structure A =*)
-  struct
-    (*open Generic_Type_Germ;*)
-    type t     = A.t list;
-    type Expre = A.Expre erpxE_List_Expre;
-  end
-);
 
 (*********************)
-(*
-signature CharSig =
-sig
-  include CHAR;
-  eqtype t;
-  eqtype Expre;
-end
-*)
+structure Empty = struct end;
 
-structure Char_Germ =
+(*********************)
+
+structure Char_Base =
 struct
   type t     = Char_t;
   type Expre = Char_Expre;
 end
+(*
+structure Char_Built = Build(Char_Base);
+*)
+structure Char_List       = List(Char_Base);
+structure Char_Expression = Expression(Char_Base);
+structure Char_List_Expression = Expression(Char_List);
+(*...*)
 
 structure Char =
 struct
   open Char;
-
-  structure tmp = Germinate(Char_Germ);
-  open tmp;
-  
-  structure List = make_list_type(Char_Germ);
+  open Char_Base;
+  structure List = 
+  struct
+    open Char_List;
+    structure Expression = 
+    struct
+       open Char_List_Expression
+    end;
+    type Expression = Expression.t;
+  end;
+  type List = List.t;
 end;
 
 (*********************)
-(*del
-struct Char_List_Germ
-  type t
-end
-*)
-(*
-structure Char_List = Germinate(structure Base = struct open List end 
-                                structure A    = make_list_type(Char_Germ));
-*)
-(*********************)
-(*
-structure String_Germ (*todo: : StringSig *) =
-struct
-  open Char.List;
-  (*type Expre = Char.List.Expre;*)
-end;
 
-structure String =
-struct
-  open String;
-  structure tmp = Germinate(String_Germ);
-  open tmp;
-    type t     = string;
-end;
-*)
 type String_t = string;
 
-structure String =
+structure String_Base =
 struct
-  open String;
   type t     = String_t;
   type Expre = String_Expre;
 end
 
+structure String_Built = Build(String_Base);
+
+structure String =
+struct
+  open String;
+  open String_Built;
+end;
+
+structure String_Expression = Build(String.Expression);
+type String_Expression = String_Expression.t;
+
 (*********************)
 
-structure Prop_Germ : Type_Germ = 
+type Variable_t = string;
+
+structure Variable_Base =
+struct
+  type t     = Variable_t;
+  type Expre = Variable_Expre;
+end
+
+structure Variable_Built = Build(Variable_Base);
+
+structure Variable =
+struct
+(*  open Variable; *)
+  open Variable_Built;
+end;
+
+structure Variable_Expression = Build(Variable.Expression);
+type Variable_Expression = Variable_Expression.t;
+
+(*********************)
+
+structure Prop_Base : Type_Base = 
 struct
   type     t = unit;
   type Expre = Prop_Expre;
 end;
 
-structure Prop : Type_Germ = 
+structure Prop_Built = Build(Prop_Base);
+
+structure Prop =
 struct
-  structure tmp = Germinate(Prop_Germ);
-  open tmp;
+  open Empty;
+  open Prop_Built;
 end;
 
 
+structure Prop_Expression = Build(Prop.Expression);
+
+
+type 'b expression = 'b expre sion;
 
 (*** OUTDATED a bit *)
 (*

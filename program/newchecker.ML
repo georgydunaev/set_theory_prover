@@ -381,8 +381,8 @@ val special_Char_List_Expression_Expression_dstr_ref : (pp_state->(Char.List.Exp
 fun general_Char_List_Expression_dstr pp ce = 
   general_Char_List_Expression_dstr pp ce ;
 
-val String_Expression_dstr_ref : ((pp_state)->(String_Expression)->string) ref = ref blank;
-fun String_Expression_dstr (pp:pp_state) (se:String_Expression) : string =
+val String_Expression_dstr_ref : ((pp_state)->(String.Expression)->string) ref = ref blank;
+fun String_Expression_dstr (pp:pp_state) (se:String.Expression) : string =
   !String_Expression_dstr_ref pp se;
 
 val String_Expression_Expression_dstr_ref : (pp_state->(String_Expression expression)->string) ref = ref blank;
