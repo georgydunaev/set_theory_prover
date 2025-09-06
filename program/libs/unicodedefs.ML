@@ -437,6 +437,9 @@ val _ = (print_endl q);
 
 **)
 
+val sDefined = "\226\134\147" (*downward arrow: https://symbl.cc/en/2193/ *)
+
+
 val s48="\027(0\106\027(B"
 val s24="\027(0\107\027(B"
 val s68="\027(0\108\027(B"
