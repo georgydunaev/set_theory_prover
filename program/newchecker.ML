@@ -226,8 +226,8 @@ type Variable = qVariable;
 fun AList_HInject (A_HInject:'Char -> 'Char_Expre)
 (cl: 'Char list) : 'Char_Expre erpxE_List_Expre = (
   case cl of
-      []   => HL (pLNil)
-  | he::ta => HL (pLCons (
+      []   => HL (LpNil)
+  | he::ta => HL (LpCons (
       (EInject (A_HInject he)),
       (EInject ((AList_HInject A_HInject) ta))
     ))
@@ -416,8 +416,8 @@ Char_List_Expre === (Char.List.Expre)
 "todo"
 *)
   case clh of
-    pLNil  => "[]"
-  | pLCons ((ce,  ta):(Char.Expression) * (Char.List.Expression)) =>
+    LpNil  => "[]"
+  | LpCons ((ce,  ta):(Char.Expression) * (Char.List.Expression)) =>
       (general_Char_Expression_dstr (aqreset pp) ce)
       ^"::"^
       (general_Char_List_Expression_dstr (alqu pp) ((*EInject*) ((*HL*) ta))) 
@@ -447,8 +447,8 @@ Char_List_Expre === (Char.List.Expre)
 "todo"
 *)
   case clh of
-    pLNil  => ""
-  | pLCons ((ce,  ta):(Char.Expression) * (Char.List.Expression)) =>
+    LpNil  => ""
+  | LpCons ((ce,  ta):(Char.Expression) * (Char.List.Expression)) =>
       (special_Char_Expression_dstr (aqreset pp) ce)
       ^""^
       (special_Char_List_Expression_dstr (alqu pp) ((*EInject*) ((*HL*) ta))) 
@@ -460,8 +460,8 @@ Char_List_Expre === (Char_Expre erpxE_List_Expre)
 "todo"
 *)
   case clh of
-    pLNil  => ""
-  | pLCons ((ce,ta):(Char_Expre sion) * (Char.List.Expression)) =>
+    LpNil  => ""
+  | LpCons ((ce,ta):(Char_Expre sion) * (Char.List.Expression)) =>
       (special_Char_Expression_dstr ((*aqreset!*)alqu pp) ce)
       ^
       (special_Char_List_Expression_dstr (alqu pp) (EInject ta))
@@ -805,8 +805,8 @@ fun Char_List2String (cl:Char.List.t) : String = (*stri*) implode cl;
 (* todo: generalise it *)
 fun Char_List2Char_List_Expre (cl:Char.List.t) : Char.List.Expre =
   case cl of
-    []     => HL (pLNil)
-  | he::ta => HL (pLCons (EInject (Char2Char_Expre he), EInject (Char_List2Char_List_Expre ta)))
+    []     => HL (LpNil)
+  | he::ta => HL (LpCons (EInject (Char2Char_Expre he), EInject (Char_List2Char_List_Expre ta)))
 ;
 
 fun String2String_Expre (s:String.t) : String.Expre =
@@ -882,21 +882,21 @@ val CEAntiquote = ELazy;
 (*val EQuote = EInject o HInject;*)
 
 (* Constants: *)
-val CHc        : Class.Expre = HC pCc       ;
-val CHEmptySet : Class.Expre = HC pCEmptySet;
-val CHSets     : Class.Expre = HC pCSets    ;
+val CHc        : Class.Expre = HC Cpc       ;
+val CHEmptySet : Class.Expre = HC CpEmptySet;
+val CHSets     : Class.Expre = HC CpSets    ;
 
 (* Functional symbols: *)
-val CHKappa               = HC o pCKappa;
-val CHEps                 = HC o pCEps;
-val CHIota                = HC o pCIota;
-val CHPower               = HC o pCPower;
-val CHImage               = HC o pCImage;
+val CHKappa               = HC o CpKappa;
+val CHEps                 = HC o CpEps;
+val CHIota                = HC o CpIota;
+val CHPower               = HC o CpPower;
+val CHImage               = HC o CpImage;
 (*
-val CHEnc                 = HC o pCEnc  ;
+val CHEnc                 = HC o CpEnc  ;
 *)
 (* optional, it is not used:
-val CVal                  = HC o pCVal;
+val CVal                  = HC o CpVal;
 *)
 (* Constants: *)
 val Cc        : Class.Expression = CEInject ( CHc       );
@@ -1241,7 +1241,7 @@ val tphi = CEVar vphi;
 
 (** CLOSED FORMULAS (temporarily) **)
 
-fun CF (n:string) : Prop.Expression = EInject (HP (pPCF n));
+fun CF (n:string) : Prop.Expression = EInject (HP (PpCF n));
 val AA = (CF "AA");
 val BB = (CF "BB");
 val CC = (CF "CC");
@@ -1290,7 +1290,7 @@ case qh of
 case gh of
  (HL lh) => (
 case lh of
-  pLNil => true
+  LpNil => true
 | _     => false
 )))
 (*qh: Ctx_Expre *)
@@ -1300,27 +1300,27 @@ case lh of
 (** Curried constructors for classs **)
 fun Bind  v f =  EInject (HD (LBound_id (LBind (v, f))));
 
-val FBot   = pPBot;
-val FTop   = pPTop;
-val FNeg   = pPNeg;
-val FAnd   = pPAnd;
-val FOr    = pPOr;
-val FImpl  = pPImpl;
-val FEq    = pPEq;
-val FSub   = pPSub;
-val FIff   = pPIff;
-val FIn   = pPIn;
-val FIs   = pPIs;
-val FSet   = pPSet;
-val FFunc   = pPFunc;
+val FBot   = PpBot;
+val FTop   = PpTop;
+val FNeg   = PpNeg;
+val FAnd   = PpAnd;
+val FOr    = PpOr;
+val FImpl  = PpImpl;
+val FEq    = PpEq;
+val FSub   = PpSub;
+val FIff   = PpIff;
+val FIn   = PpIn;
+val FIs   = PpIs;
+val FSet   = PpSet;
+val FFunc   = PpFunc;
 
 (*
-val F   = pP;
-val F   = pP;
+val F   = Pp;
+val F   = Pp;
 *)
-val FFora  = pPFora;
-val FExis  = pPExis;
-val FTruth = pPTruth;
+val FFora  = PpFora;
+val FExis  = PpExis;
+val FTruth = PpTruth;
 
 fun Fora  ((v,ty):TyVariable) f =  FFora (ty,(Bind v f));
 fun Exis  ((v,ty):TyVariable) f =  FExis (ty,(Bind v f));
@@ -1405,12 +1405,13 @@ fun Prop_Expression_in (x:Prop.Expression) (l:Prop.Expression.List) : bool =
 
 
 val ctx_map = List.map
-
+(**???
 (** Carried versions of proof constructers **)
 val AStmt_Expression = pAStmt
-(*val pPCheat_prf = PCheat_tree;*)
+*)
+(*val PpCheat_prf = PCheat_tree;*)
 
-fun     cheat_prf wau l tA = PCheat_prf (AStmt_Expression (wau, l, tA));
+fun     cheat_prf wau l tA = PCheat_prf (ApStmt(*_Expression*) (wau, l, tA));
 (*val          A0_prf =    PA0_prf       ; *)
 fun Weakening_prf A p = PWeakening_prf (A,p);
 fun      Weak_prf l p =      PWeak_prf (l,p);

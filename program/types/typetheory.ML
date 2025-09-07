@@ -417,7 +417,7 @@ and Char_List_Expression =
   Char_List_Expression_id of Char_Expre erpxE_List_Expre sion
 *)
 (*  HCL of Char_Expre erpxE_List_Expre *)
-and Predicate_Expre = (* potential names: "LPredicate", "Property", ... *)
+and Predicate_Expre = (* potential names: "LPriledicate", "Property", ... *)
   HD of ((Prop_Expre sion) LBound)
 and Class_Expre =
   HC of ((*SetTerm_Expre sion,*) Class_Expre sion, Predicate_Expre sion) Class_p
@@ -605,120 +605,8 @@ type TYPEDVARLIST = BOUND;
 (*open Y.common_Expre;*)
 
 
-(*****************************************************)
-(**        TWO TYPE THEORIES: SMALL AND LARGE       **)
-(*****************************************************)
+(**********************************************************************)
 
-(* Again, datatypes can be defined mutually above,
-  but then they should be added to structures. *)
-
-(*
-There are two groups of terms:
-1) "Value"/"Large_TypedTerm" (~"Class.Expression"), arbitrary class-level terms, which types are conglomerates.
-2) "SetTypedTerm" (which is good for the modeling of depended types)
-
-SetSizeTypedValue
-"InSet"    vs. "InCong"
-"InDefSet" vs. "InDefCong"
-
-(TinyValue) ~ (InDefSet.Expression)
-(TinyType) ~ (DefSet.Expression)
-
-(Value) ~ (InDefCong.Expression)
-(Large_Type) ~ (DefCong.Expression)
-
-SetSem ~ DefSet   ~ SetDomain
-SetSyn ~ InDefSet ~ IInSetDomain
-
-CongSem ~ DefCong
-CongSyn ~ InDefCong
-
-ClassSizeValue
-
-
-Term ---> Obj
-Type ---> Domain
-
-Obj.Tiny
-Domain.Tiny
-
-SmallTerm = SmallObj.Expression
-Small_Type = SmallDomain.Expression
-
-Small_Type C SmallTerm
-
-Small.Type2Term : Small.Type -> Small.Term
-Small.typeOf : Small.Term -> Small.Type
-Large.Type2Term : Large.Type -> Large.Term
-Large.typeOf : Large.Term -> Large.Type
-
-"An Expression is just one of constructors of the small terms' types."
-*)
-
-signature TypeTheorySig =
-sig
-  type Term;
-  type Type;
-  val typeOf : Term -> Type;
-end;
-
-signature DependentTypeTheorySig =
-sig
-  include TypeTheorySig;
-  val Type2Term : Type -> Term;
-end;
-
-
-type Small_Term =
-  (Small_Type_Expre sion,
-        Class_Expre sion,
-          Ctx_Expre sion,
-       Theory_Expre sion,
-         Unit_Expre sion,
-         Bool_Expre sion,
-       String_Expre sion)  Small_Data_p;
-
-structure Small : DependentTypeTheorySig =
-struct
-  type Term = Small_Term;
-  type Type = Small_Type;
-end
-
-  datatype ('Class,'Set,'Prop,'Family) Large_Data_p = 
-    DClass      of  'Class
-  | DSet        of  'Set
-  | DProp       of  'Prop
-  | DFamily     of  'Family
-  ;
-
-structure Large : TypeTheorySig =
-struct
-(*
-  datatype Large_Type =
-    YClass
-  | YSet
-  | YInject of Small.Type
-  | YProp
-  | YFamily
-  ;
-*)
-
-(*
-  type Large_Value = (Class,Set,Prop,Family) Data;
-  datatype Large_Value =
-    LV of (Class,Set,Prop,Family) Data;
-*)
-  datatype Large_Term =
-    LH of (Class_Expre sion,Small_Expre sion,Prop_Expre sion,Family_Expre sion) Large_Data_p;
-  
-(* 
-  type Value = Large_Value; 
-*)
-  type Term  = Large_Term;
-  type Type  = Large_Type;
-end
-
-(*****************************************************)
 
 type pp_state =
 {
@@ -812,6 +700,49 @@ struct
   type Expression = Expression.t;
 end;
 type Unit = Unit.t;
+
+(*********************)
+  
+type Bool = bool;
+
+structure Bool_Base = Enumeration(type E = Bool);
+
+
+structure Bool_Expression_Base            = Expression(Bool_Base);
+structure Bool_Expression_Expression_Base = Expression(Bool_Expression_Base);
+structure Bool_Expression_Expression_Expression_Base =
+  Expression(Bool_Expression_Expression_Base);
+structure Bool_Expression_Expression_Expression_Expression_Base =
+  Expression(Bool_Expression_Expression_Expression_Base);
+structure Bool =
+struct
+  open Bool;
+  open Bool_Base;
+  structure Expression =
+  struct
+    open Bool_Expression_Base
+    structure Expression =
+    struct
+      open Bool_Expression_Expression_Base
+
+  structure Expression =
+  struct
+    open Bool_Expression_Expression_Expression_Base
+    structure Expression =
+    struct
+      open Bool_Expression_Expression_Expression_Expression_Base
+    end;
+    type Expression = Expression.t;
+  end;
+  type Expression = Expression.t;
+  
+    end;
+    type Expression = Expression.t;
+  end;
+  type Expression = Expression.t;
+end;
+type Bool = Bool.t;
+
 
 (*********************)
 (* reminder:
@@ -1286,5 +1217,166 @@ type 'a CongSpec =
   field_conve    : Value        -> 'a,
   field_ko       : Variable     -> 'a
 };
+
+
+
+
+(*****************************************************)
+(**        TWO TYPE THEORIES: SMALL AND LARGE       **)
+(*****************************************************)
+
+(* Again, datatypes can be defined mutually above,
+  but then they should be added to structures. *)
+
+(*
+There are two groups of terms:
+1) "Value"/"Large_TypedTerm" (~"Class.Expression"), arbitrary class-level terms, which types are conglomerates.
+2) "SetTypedTerm" (which is good for the modeling of depended types)
+
+SetSizeTypedValue
+"InSet"    vs. "InCong"
+"InDefSet" vs. "InDefCong"
+
+(TinyValue) ~ (InDefSet.Expression)
+(TinyType) ~ (DefSet.Expression)
+
+(Value) ~ (InDefCong.Expression)
+(Large_Type) ~ (DefCong.Expression)
+
+SetSem ~ DefSet   ~ SetDomain
+SetSyn ~ InDefSet ~ IInSetDomain
+
+CongSem ~ DefCong
+CongSyn ~ InDefCong
+
+ClassSizeValue
+
+
+Term ---> Obj
+Type ---> Domain
+
+Obj.Tiny
+Domain.Tiny
+
+SmallTerm = SmallObj.Expression
+Small_Type = SmallDomain.Expression
+
+Small_Type C SmallTerm
+
+Small.Type2Term : Small.Type -> Small.Term
+Small.typeOf : Small.Term -> Small.Type
+Large.Type2Term : Large.Type -> Large.Term
+Large.typeOf : Large.Term -> Large.Type
+
+"An Expression is just one of constructors of the small terms' types."
+*)
+
+signature TypeTheorySig =
+sig
+  type Term;
+(*todo: add
+  type Type;
+  val typeOf : Term -> Type;
+*)
+end;
+
+signature DependentTypeTheorySig =
+sig
+  include TypeTheorySig;
+(*todo: add 
+  val Type2Term : Type -> Term;
+*)
+end;
+
+
+type Small_Term =
+  (Small_Type_Expre sion,
+        Class_Expre sion,
+          Ctx_Expre sion,
+       Theory_Expre sion,
+         Unit.Expre sion,
+         Bool.Expre sion,
+       String_Expre sion)  Small_Data_p;
+
+structure Small : DependentTypeTheorySig =
+struct
+  type Term = Small_Term;
+(*
+  type Type = Small_Type;
+*)
+end
+
+;
+
+(*reminder
+datatype (*'Small_Type,'Predicate*) Large_Type_p =
+    (* no variables here! *)
+    (* Terms of ? *)
+  (** user-defined conglomerates: **)
+(*todo
+    ODef of 'Predicate
+*)    
+  (**  pre-defined conglomerates: **)
+    OProp  (* (lam C, (C subset of { {} } ) ) , but may be better to keep underspecified *)
+  (* size of OProp is unspecified *)
+  | OSet   (* (lam C, (C set)), aka  ((lam C, exists Q, C in Q) *)
+  (* OSet has class size *)
+  | OClass (* corresponds to predicate (lam C, Top) *)
+  (* OClass has conglomerate size *)
+  | OFamily (* OFamily has a big definition, see much later *)
+  (* OFamily has conglomerate size *)
+  (* OSubtype (TyBind (x,X) ) *)
+  (*
+  ('Predicate, 'localPredicate) Large_Type_p
+  | OSubtype of 'localPredicate
+  *)
+(*todo
+  | OSmall_Type of 'Small_Type
+*)
+;
+*)
+  datatype ('Class,(*'Set,*)'Prop,'Family) Large_Data_p = 
+    DClass      of  'Class
+(*
+  | DSet        of  'Set
+*)
+  | DProp       of  'Prop
+  | DFamily     of  'Family
+(*todo:
+  | DSmall      of  ('Small_Type,'Class,'Ctx,'Theory,'Unit,'Bool,'String) Small_Data_p;
+*)
+  ;
+(*
+  datatype Large_Type =
+    YClass
+  | YSet
+  | YInject of Small.Type
+  | YProp
+  | YFamily
+  ;
+*)
+
+(*
+  type Large_Value = (Class,Set,Prop,Family) Data;
+  datatype Large_Value =
+    LV of (Class,Set,Prop,Family) Data;
+*)
+  datatype Large_Term =
+    LH of (Class_Expre sion,
+           (*Set_Expre sion,*)
+            Prop_Expre sion,
+          Family_Expre sion) Large_Data_p;
+
+structure Large : TypeTheorySig =
+struct  
+(* 
+  type Value = Large_Value; 
+*)
+  type Term  = Large_Term;
+  type Type  = Large_Type;
+end
+
+(*****************************************************)
+
 
 
