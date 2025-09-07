@@ -87,17 +87,40 @@ type String   = Char_Expre erpxE_list_Expre sion;
 type Variable = String Expression;
 *)
 
+(***** 
+========
+SYNONYMS
+========
 
-datatype ('LVariable, 'at) LBound_p =
-    LBind of 'LVariable * 'at
+
+******)
+
+
+datatype ('LVariable, 'a_Expression) LBound_p =
+    LBind of 'LVariable * 'a_Expression
 ;
 
+(****)
+(* TODO
+datatype Small_Type_LBound_Expre =
+   HSYLB
+and
+ 'a_Expre erpxE_List_Expre = 
+  HL of ('a_Expre sion, 'a_Expre erpxE_List_Expre sion) List_p
+and
+  Family =
+  Family_id of Class.Expression.TyBound
+and
+  ... | SYpPi of 'Family
+;
+*)
+(****)
 (*
 For easier creation of datatypes' expressions, datatypes are given as polytypes
 *)
 
 
-datatype ('Small_Type_LBound, 'Large_Type, 'Small_Type) Small_Type_p =
+datatype ((*'Small_Type_LBound,*) 'Large_Type, 'Small_Type) Small_Type_p =
   (**** Some basic programming-related constants of types: ****)
   (** storable: **)
     SYpVoid (** It is implemented via structures. **)
@@ -122,7 +145,10 @@ datatype ('Small_Type_LBound, 'Large_Type, 'Small_Type) Small_Type_p =
   *)
 
   (** NON-CONSTANT CONSTRUCTORS: **)
+(* see above
   | SYpPi of 'Small_Type_LBound
+  | SYpPi of 'Family
+*)
   (** It is here instead of "Expr LBound", since range must be a small type, not a function. **)
   (**** Universes: (Assuming Tarski's axiom.) ****)
   | SYpUn of Nat_t (** A simple variant of implementation. ToDo: index type for universes. **)
@@ -138,7 +164,32 @@ datatype ('Small_Type_LBound, 'Large_Type, 'Small_Type) Small_Type_p =
   | SYpLBound     of Type
   | SYpTyBound    of Type
 *)
+;
 
+datatype (*'Small_Type,'Predicate*) Large_Type_p =
+    (* no variables here! *)
+    (* Terms of ? *)
+  (** user-defined conglomerates: **)
+(*todo
+    ODef of 'Predicate
+*)    
+  (**  pre-defined conglomerates: **)
+    OProp  (* (lam C, (C subset of { {} } ) ) , but may be better to keep underspecified *)
+  (* size of OProp is unspecified *)
+  | OSet   (* (lam C, (C set)), aka  ((lam C, exists Q, C in Q) *)
+  (* OSet has class size *)
+  | OClass (* corresponds to predicate (lam C, Top) *)
+  (* OClass has conglomerate size *)
+  | OFamily (* OFamily has a big definition, see much later *)
+  (* OFamily has conglomerate size *)
+  (* OSubtype (TyBind (x,X) ) *)
+  (*
+  ('Predicate, 'localPredicate) Large_Type_p
+  | OSubtype of 'localPredicate
+  *)
+(*todo
+  | OSmall_Type of 'Small_Type
+*)
 ;
 
 
@@ -192,29 +243,31 @@ datatype
 ;
 
 
-datatype ((*'Small_Type,*)'Predicate) Large_Type_p =
-    (* no variables here! *)
-    (* Terms of ? *)
-  (** user-defined conglomerates: **)
-    ODef of 'Predicate
-  (**  pre-defined conglomerates: **)
-  | OProp  (* (lam C, (C subset of { {} } ) ) , but may be better to keep underspecified *)
-  (* size of OProp is unspecified *)
-  | OSet   (* (lam C, (C set)), aka  ((lam C, exists Q, C in Q) *)
-  (* OSet has class size *)
-  | OClass (* corresponds to predicate (lam C, Top) *)
-  (* OClass has conglomerate size *)
-  | OFamily (* OFamily has a big definition, see much later *)
-  (* OFamily has conglomerate size *)
-  (* OSubtype (TyBind (x,X) ) *)
-  (*
-  ('Predicate, 'localPredicate) Large_Type_p
-  | OSubtype of 'localPredicate
-  *)
-(*
-  | OSmall_Type of 'Small_Type
+datatype ('Small_Type,'Class,'Ctx,'Theory,'Unit,'Bool,'String)  Small_Data_p = 
+    SDpCtx        of    'Ctx
+  | SDpTheory     of 'Theory
+(* LATER
+  | SDpPrf        of    'Prf
+  | SDpRestr      of  'Restr
+  | SDpStmt       of   'Stmt
 *)
+(* ?
+  | SDpProp       of   'Prop
+*)  
+  | SDpUnit       of    'Unit
+  | SDpBool       of    'Bool
+  | SDpString     of  'String
+
+  | SDpSmall_Type  of 'Small_Type(* no modifictors *)
+(*
+  | SELarge_Type of 'Large_Type
+*)
+
+  (* Is SEDec useful? *)
+  | SDpDec       of 'Class * 'Small_Type
 ;
+
+(***)
   
 datatype ((*'SetTerm, *)'Class, 'Class_to_Prop) Class_p =
   (** 'Class means 'self here **)
@@ -247,30 +300,7 @@ datatype ((*'SetTerm, *)'Class, 'Class_to_Prop) Class_p =
 *)
 ;
 
-datatype ('Small_Type,'Class,'Ctx,'Theory,'Unit,'Bool,'String)  SmallData_p = 
-    SDpCtx        of    'Ctx
-  | SDpTheory     of 'Theory
-(* LATER
-  | SDpPrf        of    'Prf
-  | SDpRestr      of  'Restr
-  | SDpStmt       of   'Stmt
-*)
-(* ?
-  | SDpProp       of   'Prop
-*)  
-  | SDpUnit       of    'Unit
-  | SDpBool       of    'Bool
-  | SDpString     of  'String
 
-  | SDpSmall_Type  of 'Small_Type(* no modifictors *)
-(*
-  | SELarge_Type of 'Large_Type
-*)
-
-  (* Is SEDec useful? *)
-  | SDpDec       of 'Class * 'Small_Type
-;
-(***)
 
 
 
@@ -359,6 +389,10 @@ and Char_List_Expre =
   Unit_Expre =
   Unit_Expre_id of Enumeration_Expre
 *)
+
+(** Temporary: **)
+type Large_Type = Large_Type_p;
+
 datatype
  qqqwwweee = unit
 (* cut
@@ -383,22 +417,26 @@ and Char_List_Expression =
   Char_List_Expression_id of Char_Expre erpxE_List_Expre sion
 *)
 (*  HCL of Char_Expre erpxE_List_Expre *)
-and Predicate_Expre =
+and Predicate_Expre = (* potential names: "LPredicate", "Property", ... *)
   HD of ((Prop_Expre sion) LBound)
-and Large_Type_Expre = 
-  HY of ((*Small_Type(*_Expre sion*),*) Predicate_Expre sion) Large_Type_p
 and Class_Expre =
   HC of ((*SetTerm_Expre sion,*) Class_Expre sion, Predicate_Expre sion) Class_p
 and Prop_Expre =
   HP of (Large_Type_Expre sion,Prop_Expre sion,Stmt_Expre sion,Predicate_Expre sion,Class_Expre sion) Prop_p
-and Small_Type =
-  HSY of (Small_Type LBound, Large_Type, Small_Type) Small_Type_p;
-and Large_Type =
-  HSY of (Small_Type LBound, Large_Type, Small_Type) Large_Type_p;
 (*
-and Small_Type_Expre =
-  HSY of (Small_Type_Expre sion) Small_Type_p
+and Small_Type =
+  Small_Type_id of (Small_Type LBound, Large_Type, Small_Type) Small_Type_p
+and Large_Type =
+  Large_Type_id of (Predicate) Large_Type_p
 *)
+and Small_Type_Expre =
+  HSY of  ((*Small_Type_LBound_Expre sion,*)
+           Large_Type_Expre sion,
+           Small_Type_Expre sion) (*(Small_Type_Expre sion)*) Small_Type_p
+and Large_Type_Expre =
+  HLY of (*Predicate_Expre sion*) Large_Type_p
+
+
 (*
 and Fm =
   Fm_id of
@@ -415,14 +453,14 @@ and SetTerm_Expre =
 *)
 and Stmt_Expre =
   (*HA of (Theory_Expre sion,Ctx_Expre sion,Fm_Expre sion) pStmt*)
-  HA of (Theory_Expre sion,Ctx_Expre sion,Prop_Expre sion expre sion) pStmt
+  HA of (Theory_Expre sion,Ctx_Expre sion,Prop_Expre sion expre sion) Stmt_p
 and Theory_Expre = 
-  HI of pTheory
+  HI of Theory_p
 and
   Prf =
   Prf_id  of (Stmt_Expre sion(*!*), Prop_Expre sion,
     Prf, Ctx_Expre sion, Variable, Theory_Expre sion,
-    Value, Large_Type, Class_Expre sion, LVariable) Prf_p
+    Value, (*Large_Type*)Large_Type(*_Expre sion*), Class_Expre sion, LVariable) Prf_p
 (* If neccessary:
 and
   Prf_Expre
@@ -525,7 +563,6 @@ and (* The type of semiexpression of the type of expressions of type 'a. *)
  "| newHVal       of Value_Expre sion", but is an overcomplication
   *)
 and
-
   Value = (* THERE IS A TYPE SHIFT HERE! *) (* the most general sml-type of terms*)
   (**** Arbitrary, potentially large objects: ****)
     VClass      of   Class_Expre sion
@@ -551,14 +588,6 @@ and
 and
   Restr_Expre =
     HRSubst of (Variable_Expre sion) * (Value_Expre sion)
-*)
-and
-  Large_Type =
-    Large_Type_id of ((*Small_Type, *)Predicate_Expre sion) Large_Type_p
-(* LATER
-and
-  Large_Type_Expre =
-    Large_Type_Expre_id of (Predicate_Expre sion) Large_Type_p
 *)
 and 'at LBound =
   LBound_id of (Variable, 'at) LBound_p
@@ -635,46 +664,36 @@ end;
 
 signature DependentTypeTheorySig =
 sig
-  include TypeTheory;
+  include TypeTheorySig;
   val Type2Term : Type -> Term;
 end;
 
+
+type Small_Term =
+  (Small_Type_Expre sion,
+        Class_Expre sion,
+          Ctx_Expre sion,
+       Theory_Expre sion,
+         Unit_Expre sion,
+         Bool_Expre sion,
+       String_Expre sion)  Small_Data_p;
+
 structure Small : DependentTypeTheorySig =
 struct
-  datatype Small_Type = 
-    SYCtx
-  | SYPrf
-  | SYRestr
-  | SYStmt
-  (* etc... *)
-  (* non-storable: *)
-  | SYTheory
-  (**** Some basic programming-related constants of types: ****)
-  | SYVoid (** It is implemented via structures. **)
-  | SYUnit
-  | SYBool
-  | SYString
-  ;
-  
-  (*** NON-CONSTANTS ***)
-  | SYPi of Small_Type LBound (* todo: move to Large_Type *)
-  (** It is here instead of "Expr LBound", since range must be a small type, not a function. **)
-  (**** Universes: (Assuming Tarski's axiom.) ****)
-  | SYUn of Nat.t (** A simple variant of implementation. ToDo: index type for universes. **)
-  (** SYLarge_TypeTerms is a set-level type of terms of any particular conglomerate-level type. **)
-(* LATER
-  | SYLarge_TypeTerms of Large_Type_Expre sion
-*)  
-;
-
-
   type Term = Small_Term;
   type Type = Small_Type;
 end
 
+  datatype ('Class,'Set,'Prop,'Family) Large_Data_p = 
+    DClass      of  'Class
+  | DSet        of  'Set
+  | DProp       of  'Prop
+  | DFamily     of  'Family
+  ;
+
 structure Large : TypeTheorySig =
 struct
-
+(*
   datatype Large_Type =
     YClass
   | YSet
@@ -682,28 +701,22 @@ struct
   | YProp
   | YFamily
   ;
+*)
 
-  datatype ('Class,'Set,'Prop,'Family) Data = 
-    DClass      of  'Class
-  | DSet        of  'Set
-  | DProp       of  'Prop
-  | DFamily     of  'Family
-  ;
-  
+(*
   type Large_Value = (Class,Set,Prop,Family) Data;
   datatype Large_Value =
     LV of (Class,Set,Prop,Family) Data;
-
+*)
   datatype Large_Term =
-    LH of (Class_Expre sion,Set_Expre sion,Prop_Expre sion,Family_Expre sion) Data;
+    LH of (Class_Expre sion,Small_Expre sion,Prop_Expre sion,Family_Expre sion) Large_Data_p;
   
-  
+(* 
   type Value = Large_Value; 
+*)
   type Term  = Large_Term;
   type Type  = Large_Type;
 end
-(*
-*)
 
 (*****************************************************)
 
