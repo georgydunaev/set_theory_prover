@@ -1297,34 +1297,91 @@ case lh of
 (*gh: Fm_Expre erpxE_List_Expre *)
 (*lh: ('a_Expre sion, 'a_Expre erpxE_List_Expre sion) pList *)
 
-(** Curried constructors for classs **)
+
 fun Bind  v f =  EInject (HD (LBound_id (LBind (v, f))));
 
-val FBot   = PpBot;
-val FTop   = PpTop;
-val FNeg   = PpNeg;
-val FAnd   = PpAnd;
-val FOr    = PpOr;
-val FImpl  = PpImpl;
-val FEq    = PpEq;
-val FSub   = PpSub;
-val FIff   = PpIff;
-val FIn   = PpIn;
-val FIs   = PpIs;
-val FSet   = PpSet;
-val FFunc   = PpFunc;
+(** Synonyms. (The types may be explicitly specified here later.) **)
+(* (0) *)
+val HPBot   : Prop.Expre = HP PpBot ;
+val HPTop   : Prop.Expre = HP PpTop ;
+
+val HPNeg   : Prop.Expression -> Prop.Expre = HP o PpNeg;
+val HPAnd   : Prop.Expression * Prop.Expression -> Prop.Expre = HP o PpAnd;
+val HPOr    : Prop.Expression * Prop.Expression -> Prop.Expre = HP o PpOr;
+val HPImpl  : Prop.Expression * Prop.Expression -> Prop.Expre = HP o PpImpl;
+val HPEq    : Class.Expression * Class.Expression -> Prop.Expre = HP o PpEq;
+val HPSub   : Class.Expression * Class.Expression -> Prop.Expre = HP o PpSub;
+val HPIff   : Prop.Expression * Prop.Expression -> Prop.Expre = HP o PpIff;
+val HPIn    : Class.Expression * Class.Expression -> Prop.Expre = HP o PpIn;
+(*todo
+val HPIs    : Class.Expression * Predicate.Expression -> Prop.Expre = HP o PpIs;
+*)
+val HPSet   : Class.Expression -> Prop.Expre = HP o PpSet;
+val HPFunc  : Class.Expression -> Prop.Expre = HP o PpFunc;
 
 (*
-val F   = Pp;
-val F   = Pp;
+val HP  : Prop.Expre = HP Pp;
+val HP  : Prop.Expre = HP Pp;
 *)
-val FFora  = PpFora;
-val FExis  = PpExis;
-val FTruth = PpTruth;
+val HPFora   = HP o PpFora ;
+val HPExis   = HP o PpExis ;
+val HPTruth  = HP o PpTruth;
 
+(* (1) *)
+val EPBot   = EInject HPBot;
+val EPTop   = EInject HPTop;
+(*----*)
+val EPNeg   = EInject o HPNeg;
+val EPAnd   = EInject o HPAnd;
+val EPOr    = EInject o HPOr;
+val EPImpl  = EInject o HPImpl;
+val EPEq    = EInject o HPEq;
+val EPSub   = EInject o HPSub;
+val EPIff   = EInject o HPIff;
+val EPIn    = EInject o HPIn;
+(*
+val EPIs    = EInject o HPIs;
+*)
+val EPSet   = EInject o HPSet;
+val EPFunc  = EInject o HPFunc;
+
+(*
+val EP   = EInject o HP;
+val EP   = EInject o HP;
+*)
+val EPFora  = EInject o HPFora;
+val EPExis  = EInject o HPExis;
+val EPTruth = EInject o HPTruth;
+
+(* (2) *)
+val FBot   = Fm_id EPBot;
+val FTop   = Fm_id EPTop;
+(*----*)
+val FNeg   = Fm_id o EPNeg;
+val FAnd   = Fm_id o EPAnd;
+val FOr    = Fm_id o EPOr;
+val FImpl  = Fm_id o EPImpl;
+val FEq    = Fm_id o EPEq;
+val FSub   = Fm_id o EPSub;
+val FIff   = Fm_id o EPIff;
+val FIn    = Fm_id o EPIn;
+(*
+val FIs    = Fm_id o EPIs;
+*)
+val FSet   = Fm_id o EPSet;
+val FFunc  = Fm_id o EPFunc;
+
+(*
+val F   = Fm_id o EP;
+val F   = Fm_id o EP;
+*)
+val FFora  = Fm_id o EPFora;
+val FExis  = Fm_id o EPExis;
+val FTruth = Fm_id o EPTruth;
+
+(** Curried constructors for classes **)
 fun Fora  ((v,ty):TyVariable) f =  FFora (ty,(Bind v f));
 fun Exis  ((v,ty):TyVariable) f =  FExis (ty,(Bind v f));
-
 
 fun Class v f = CKappa (Bind v f);
 
@@ -1488,11 +1545,14 @@ fun take_fresh (freshv:Variable list ref) : Variable =
     val he = List.hd freshv;
     val ta = List.tl freshv;
 *)
-
-val TLarge_TypeTerms = OSmallType o SYLarge_TypeTerms o EQuote;
+(*todo
+val TLarge_TypeTerms = OSmall_Type o SYLarge_TypeTerms o EQuote;
 (* val SYFm = SYLarge_TypeTerms OProp; no need for it *)
 val TFm = TLarge_TypeTerms OProp;
+*)
 
+val CEVar = EVar;
+ 
 (**  Semantics of Large_Type **)
 fun sem (cy:Large_Type) (freshv:Variable list ref) : Prop.Expression LBound =
 let
@@ -1504,15 +1564,21 @@ let
   (*...*)
 in
   case cy of
-  (** user-defined conglomerates: **)
-    CongDef (a:Prop.Expression LBound) => a
   (**  pre-defined conglomerates: **)
-  | OProp => (Bind v (Sub (CEVar v) EmptySetSingletone))
+    OProp => (Bind v (Sub (CEVar v) EmptySetSingletone))
+(*todo
   | OSet =>  (Bind v (Exis (v2,OClass) ((In (CEVar v) (CEVar v2)))))
+*)
    (* or: (Bind v (FSet (CEVar v)) *)
   | OClass => (Bind v Top)
   | OFamily =>  raise(excErr "not yet implemented (OFamily)")
-  | OSmallType (sety:Small_Type)  => raise(excErr "not yet implemented (OSmallType)")
+(*todo
+  | OSmall_Type (sety:Small_Type)  => raise(excErr "not yet implemented (OSmallType)")
+*)
+  (** user-defined conglomerates: **)
+(*todo
+  | CongDef (a:Prop.Expression LBound) => a
+*)
   | _  => raise(excErr "not yet implemented (unknown)")
 end
 
