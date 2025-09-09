@@ -1003,8 +1003,8 @@ sig
   val NegR : Thm -> Thm
   val ForaL : Prop.Expression expression -> Value -> Variable -> Thm -> Thm
   val ExisR : Prop.Expression expression -> Value -> Variable -> Thm -> Thm
-  val ForaR : Prop.Expression expression -> Variable -> Variable -> Large_Type -> Thm -> Thm
-  val ExisL : Prop.Expression expression -> Variable -> Variable -> Large_Type -> Thm -> Thm
+  val ForaR : Prop.Expression expression -> Variable -> Variable -> ((*Large_Type*)Large_Type_Expre sion) -> Thm -> Thm
+  val ExisL : Prop.Expression expression -> Variable -> Variable -> ((*Large_Type*)Large_Type_Expre sion) -> Thm -> Thm
   val SubDef : LVariable -> LVariable -> LVariable -> Thm
   val SetDef : LVariable -> LVariable -> Thm
 
@@ -1417,7 +1417,9 @@ fun And  t1 t2 = FAnd  (t1, t2);
 fun Or   t1 t2 = FOr   (t1, t2);
 
 fun In   t1 t2 = FIn   (t1, t2);
+(*todo
 fun Is   t  p  = FIs   (t , p );
+*)
 fun Sub  t1 t2 = FSub  (t1, t2);
 
 fun Set  t     = FSet  t;

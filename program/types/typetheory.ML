@@ -2,6 +2,8 @@
 (*
 PolyML.use "types/PreChar.ML";
 *)
+datatype 'a Id =
+  id of 'a;
 
  (*
      The amount of places reserved for arguments of a instructor is called a "valency".
@@ -391,7 +393,9 @@ and Char_List_Expre =
 *)
 
 (** Temporary: **)
+(*
 type Large_Type = Large_Type_p;
+*)
 
 datatype
  qqqwwweee = unit
@@ -434,7 +438,7 @@ and Small_Type_Expre =
            Large_Type_Expre sion,
            Small_Type_Expre sion) (*(Small_Type_Expre sion)*) Small_Type_p
 and Large_Type_Expre =
-  HLY of (*Predicate_Expre sion*) Large_Type_p
+  HLY of (*(Predicate_Expre sion)*) Large_Type_p
 
 
 (*
@@ -460,7 +464,7 @@ and
   Prf =
   Prf_id  of (Stmt_Expre sion(*!*), Prop_Expre sion,
     Prf, Ctx_Expre sion, Variable, Theory_Expre sion,
-    Value, (*Large_Type*)Large_Type(*_Expre sion*), Class_Expre sion, LVariable) Prf_p
+    Value, (*Large_Type*)Large_Type_Expre sion, Class_Expre sion, LVariable) Prf_p
 (* If neccessary:
 and
   Prf_Expre
@@ -563,6 +567,8 @@ and (* The type of semiexpression of the type of expressions of type 'a. *)
  "| newHVal       of Value_Expre sion", but is an overcomplication
   *)
 and
+(** RENAME IT TO Large_Term *)
+(************ OLDCODE , todo: update! *)
   Value = (* THERE IS A TYPE SHIFT HERE! *) (* the most general sml-type of terms*)
   (**** Arbitrary, potentially large objects: ****)
     VClass      of   Class_Expre sion
@@ -577,7 +583,11 @@ There are two typings:
 1) Typing of a SetTerms with a SetTerms, such that their the valueation of judgment is set-theoretically true. ("(ta:tA)" |-> "for any (v:Variable->Class), F |- < v(ta) in v(tA) >" )
 
 *)
-  | VDec        of (Class_Expre sion) * Large_Type
+  | VDec        of (Class_Expre sion) * ((*Large_Type*)Large_Type_Expre sion)
+(************)
+(*
+and Large_Term =
+*)
 and Family_Expre =
     FE_Id (* example *)
 and
@@ -595,7 +605,7 @@ and 'at LBound =
 
 
 
-type TyVariable = Variable * Large_Type;
+type TyVariable = Variable * ((*Large_Type*)Large_Type_Expre sion);
 datatype 'at TyBound =
  TyBind of TyVariable * 'at;
 
@@ -1212,7 +1222,7 @@ type ss_state =
 
 type 'a CongSpec =
 {
-  field_a        : Large_Type,
+  field_a        : (*Large_Type*)Large_Type_Expre sion,
   field_a_isFree : isFree_state -> 'a -> bool,
   field_conve    : Value        -> 'a,
   field_ko       : Variable     -> 'a
@@ -1373,7 +1383,7 @@ struct
   type Value = Large_Value; 
 *)
   type Term  = Large_Term;
-  type Type  = Large_Type;
+  type Type  = (*Large_Type*)Large_Type_Expre sion;
 end
 
 (*****************************************************)
