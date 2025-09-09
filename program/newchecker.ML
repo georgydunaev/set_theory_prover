@@ -1299,6 +1299,10 @@ case lh of
 
 
 fun Bind  v f =  EInject (HD (LBound_id (LBind (v, f))));
+(* OR
+fun predBind  v f =  EInject (HD (LBound_id (LBind (v, f))));
+?
+*)
 
 (** Synonyms. (The types may be explicitly specified here later.) **)
 (* (0) *)
@@ -1556,7 +1560,7 @@ val TFm = TLarge_TypeTerms OProp;
 val CEVar = EVar;
  
 (**  Semantics of Large_Type **)
-fun sem (cy:Large_Type) (freshv:Variable list ref) : Prop.Expression LBound =
+fun sem (lte:(*Large_Type*)Large_Type_Expre sion) (freshv:Variable list ref) : Prop.Expression LBound =
 let
 (*
   val (v:Variable) = Prop_Expression_fresh ...
@@ -1565,6 +1569,11 @@ let
   val v2 = take_fresh freshv
   (*...*)
 in
+  case lte of
+    EVar  (_:Variable) => ERROR "sem: error in EVar: not implemented"
+  | ELazy (_: Large_Type_Expre sion expre sion) => ERROR "sem: error in ELazy: not implemented"
+  | EVal  (_: Value) => ERROR "sem: error in EVal: not implemented"
+  | EInject (HLY cy) => (
   case cy of
   (**  pre-defined conglomerates: **)
     OProp => (Bind v (Sub (CEVar v) EmptySetSingletone))
@@ -1582,6 +1591,7 @@ in
   | CongDef (a:Prop.Expression LBound) => a
 *)
   | _  => raise(excErr "not yet implemented (unknown)")
+  )
 end
 
 

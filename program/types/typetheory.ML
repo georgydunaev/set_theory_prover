@@ -483,10 +483,12 @@ and
 and 'q expressionT =
  Expn of 'q expre sion
 *)
+(*****************************  Fm = Prop_Expression
 and Fm =
   Fm_id of Prop_Expre sion
 and Fm_Expre =
   HF of Fm expre sion
+******************************)
 (*cut
 and Ctx =
   Ctx_id of Fm List
@@ -497,7 +499,7 @@ and Ctx_Expre =
 *)
 (* OR better *)
 and Ctx_Expre = (* transparent version *)
-  Ctx_Expre_id of Fm_Expre erpxE_List_Expre
+  Ctx_Expre_id of Prop_Expre sion expre erpxE_List_Expre (*= Fm_Expre erpxE_List_Expre *)
 and Ctx =
   XCtx of Prop_Expre sion list
 (*
@@ -604,6 +606,21 @@ and 'at LBound =
 ;
 
 
+(************)
+
+(* Formulas *)
+type Fm       = Prop_Expre sion;
+type Fm_Expre = Prop_Expre sion expre; (* Fm_Expre = Fm expre; *)
+fun Fm_id f = f;
+
+(*todo?
+(* Contexts *)
+type Ctx         = Fm list;
+type Ctx_Expre   = Fm_Expre erpxE_List_Expre;
+val XCtx l = l;
+*)
+
+(************)
 
 type TyVariable = Variable * ((*Large_Type*)Large_Type_Expre sion);
 datatype 'at TyBound =
@@ -657,7 +674,7 @@ struct
 end;
 
 functor Expression (A:Type_Base) (*: Type_Base*) =
-struct  
+struct
   type t     = A.Expre sion      ;
   type Expre = A.Expre sion expre;
   
