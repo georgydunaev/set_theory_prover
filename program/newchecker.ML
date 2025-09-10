@@ -1557,15 +1557,29 @@ val TLarge_TypeTerms = OSmall_Type o SYLarge_TypeTerms o EQuote;
 val TFm = TLarge_TypeTerms OProp;
 *)
 
-val CEVar = EVar;
- 
+val CEVar  = EVar;
+val toPred (*(pelb:Prop_Expre sion LBound)*)= EInject o HD;
+fun toPred2 x = x;
+
+
+fun ghjk (pe : Predicate_Expre sion) : Prop.Expression LBound  = (
+  case pe of
+    EVar  (_:Variable) => ERROR "ghjk: error in EVar: not implemented"
+  | ELazy (_: Large_Type_Expre sion expre sion) => ERROR "ghjk: error in ELazy: not implemented"
+  | EVal  (_: Value) => ERROR "ghjk: error in EVal: not implemented"
+  | EInject (HD (LBound_id pelb)) => pelb
+);
+
 (**  Semantics of Large_Type **)
-fun sem (lte:(*Large_Type*)Large_Type_Expre sion) (freshv:Variable list ref) : Prop.Expression LBound =
+fun sem (lte:(*Large_Type*)Large_Type_Expre sion) (freshv:Variable list ref) 
+: Predicate_Expre sion
+(*: Prop.Expression LBound *)
+=
 let
 (*
   val (v:Variable) = Prop_Expression_fresh ...
 *)
-  val v = take_fresh freshv
+  val v  = take_fresh freshv
   val v2 = take_fresh freshv
   (*...*)
 in
@@ -1576,12 +1590,12 @@ in
   | EInject (HLY cy) => (
   case cy of
   (**  pre-defined conglomerates: **)
-    OProp => (Bind v (Sub (CEVar v) EmptySetSingletone))
+    OProp => toPred2 (Bind v (Sub (CEVar v) EmptySetSingletone))
 (*todo
   | OSet =>  (Bind v (Exis (v2,OClass) ((In (CEVar v) (CEVar v2)))))
 *)
    (* or: (Bind v (FSet (CEVar v)) *)
-  | OClass => (Bind v Top)
+  | OClass => toPred2 (Bind v Top)
   | OFamily =>  raise(excErr "not yet implemented (OFamily)")
 (*todo
   | OSmall_Type (sety:Small_Type)  => raise(excErr "not yet implemented (OSmallType)")
@@ -1592,7 +1606,7 @@ in
 *)
   | _  => raise(excErr "not yet implemented (unknown)")
   )
-end
+end;
 
 
 
@@ -2376,7 +2390,7 @@ and Predicate_dstr (st:pp_state) (p:Predicate) : string =
     PDef (bvf : Prop.Expression LBound) =>
       (String_toColoredString ("Def") (ref Cyan))
       ^ "("
-      ^ (Prop_ExpressionLBound_dstr st bvf)(* improvents are possible here*)
+      ^ (Prop_Expression_LBound_dstr st bvf)(* improvents are possible here*)
       ^ ")"
   | PEmb (ty  : Large_Type       ) =>
      (String_toColoredString ("Emb") (ref Cyan))
@@ -2457,14 +2471,14 @@ and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
   end
   end
 and
- Prop_ExpressionTyBound_dstr (ty:Large_Type) (st:pp_state) (bvf:Prop.Expression LBound) : string =
+ Prop_Expression_TyBound_dstr (ty:Large_Type) (st:pp_state) (bvf:Prop.Expression LBound) : string =
  case bvf of
    (LBind (v, f)) =>
  (TyVariable_toString (st:pp_state) (v,ty))^","^(Prop_Expression_dstr_hlp (addbind (v,ty) st)
  (*(cur:Nat.t) ((v,ty)::bound) (cnt:int)*)
    f true)
 and
- Prop_ExpressionLBound_dstr st bvf = Prop_ExpressionTyBound_dstr OClass st bvf
+ Prop_Expression_LBound_dstr st bvf = Prop_Expression_TyBound_dstr OClass st bvf
 and
  Prop_Expression_dstr_hlp (st:pp_state) (x:Prop_Expression) (flag:bool) : string =
   let
@@ -2500,7 +2514,7 @@ and
   | FOr   (f1, f2) => parenf ((Prop_Expression_dstrb_hlp f1 true)^sOr  ^(Prop_Expression_dstrb_hlp f2 true)) flag
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
  (* (Class_Expression_dstr [(v,ty)] (CEVar v)) *)
- | FFora (ty, bvf) => parenf (sFora^""^(Prop_ExpressionTyBound_dstr ty st bvf) ) flag
+ | FFora (ty, bvf) => parenf (sFora^""^(Prop_Expression_TyBound_dstr ty st bvf) ) flag
  | FExis (ty, (LBind (v, f))) => parenf (sExis^""^(TyVariable_toString (st:pp_state) (v,ty))
  ^","^(Prop_Expression_dstr_hlp (addbind (v,ty) st)(*(cur:Nat.t) ((v,ty)::bound) (cnt:int)*) f true)) flag
   | FEq (t1,t2) => (Class_Expression_dstrb t1)^"="^(Class_Expression_dstrb t2)
@@ -2867,10 +2881,10 @@ and Prop_Expression_isFree (st:isFree_state)(A:Prop_Expression): bool =
 (*DEPRECATED
   | FShift fs => Shift_isFree Prop_Expression_isFree (st:isFree_state) fs
 *)
-and Prop_ExpressionLBound_isFree st bvf = (LBound_isFree Prop_Expression_isFree (st:isFree_state) bvf)
+and Prop_Expression_LBound_isFree st bvf = (LBound_isFree Prop_Expression_isFree (st:isFree_state) bvf)
 and Predicate_isFree (st:isFree_state) (p:Predicate) : bool =
   case p of
-    PDef (bvf : Prop.Expression LBound) => (Prop_ExpressionLBound_isFree (st:isFree_state) bvf)
+    PDef (bvf : Prop.Expression LBound) => (Prop_Expression_LBound_isFree (st:isFree_state) bvf)
   | PEmb (ty  : Large_Type       ) => (      Large_Type_isFree (st:isFree_state) ty )
 and
  Ctx_isFree (st:isFree_state) (Gamma:Ctx) : bool =
@@ -3498,10 +3512,10 @@ and
   | FAntiquote (ft:Prop.Expression expression) =>
       Option.map FAntiquote (Term_simsubst Prop_Expression_spec Prop_Expression_simsubst (ss:ss_state) ft)
 (*  | CShift ts  => Option.map CShift (Class_Expression_simsubst  (ss:ss_state) ts)  *)
-and Prop_ExpressionLBound_simsubst (ss:ss_state) bvf = ((LBound_simsubst Prop_Expression_simsubst) ss bvf)
+and Prop_Expression_LBound_simsubst (ss:ss_state) bvf = ((LBound_simsubst Prop_Expression_simsubst) ss bvf)
 and Predicate_simsubst (ss:ss_state) (p:Predicate) : Predicate option =
   case p of
-    PDef (bvf : Prop.Expression LBound) => Option.map PDef (Prop_ExpressionLBound_simsubst ss bvf)
+    PDef (bvf : Prop.Expression LBound) => Option.map PDef (Prop_Expression_LBound_simsubst ss bvf)
   | PEmb (ty  : Large_Type       ) => Option.map PEmb (      Large_Type_simsubst ss ty )
 (* old
 and
