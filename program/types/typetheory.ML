@@ -439,9 +439,8 @@ and Small_Type_Expre =
            Small_Type_Expre sion) (*(Small_Type_Expre sion)*) Small_Type_p
 and Large_Type_Expre =
   HLY of (*(Predicate_Expre sion)*) Large_Type_p
-
-
 (*
+and Small_Type =(*temp*) 
 and Fm =
   Fm_id of
 and Fm_Expression = Prop_Expre sion expre sion
@@ -622,7 +621,9 @@ val XCtx l = l;
 
 (************)
 
+(*
 type TyVariable = Variable * ((*Large_Type*)Large_Type_Expre sion);
+
 datatype 'at TyBound =
  TyBind of TyVariable * 'at;
 
@@ -630,7 +631,7 @@ type BOUND = TyVariable list;
 type TYPEDVARLIST = BOUND;
 
 (*open Y.common_Expre;*)
-
+*)
 
 (**********************************************************************)
 
@@ -996,10 +997,36 @@ struct
   type Expre = Large_Type_Expre;
 end
 
+structure Large_Type_Expression_Base = Expression(Large_Type_Base);
+
 structure Large_Type =
 struct
   open Large_Type_Base;
+  structure Expression = 
+  struct
+    structure Q = Display(Large_Type_Expression_Base); open Q;
+  end;
+  type Expression = Expression.t;
 end
+
+(*********************)
+
+structure TyVariable_Base = BinaryProduct(
+  structure A = Variable
+  structure B = Large_Type.Expression
+);
+
+structure TyVariable =
+struct
+  structure Q = Display(TyVariable_Base); open Q;
+end
+type TyVariable = TyVariable.t;
+
+datatype 'at TyBound =
+ TyBind of TyVariable * 'at;
+
+type BOUND = TyVariable list;
+type TYPEDVARLIST = BOUND;
 
 (*********************)
 (*
@@ -1011,13 +1038,6 @@ struct
 end
 *)
 (*structure Unit_Expression_Base            = Expression(Unit_Base);*)
-
-structure TypedVariable =
-  BinaryProduct(
-    structure A = Variable
-    structure B = Large_Type
-  )
-;
 
 (*********************)
 
