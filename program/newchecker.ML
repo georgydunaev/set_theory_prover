@@ -2399,7 +2399,7 @@ end
 );
 *****)
 
-fun SmallTT_Term_dstr (st:pp_state) (sva:SmallTT_Term) : string = (
+fun Small_Obj_Expre_dstr (st:pp_state) (sva:Small_Obj_Expre) : string = (
   (optbegin (makestr (st:pp_state) (*(cur:Nat.t) bound*) (VSmall sva))) ^
   (
   case sva of
@@ -2408,15 +2408,16 @@ fun SmallTT_Term_dstr (st:pp_state) (sva:SmallTT_Term) : string = (
   | SETheory  th => (Theory_Expression_dstr (st:pp_state) th )
   | SEPrf      p => "(todo Prf_dstr)"(* Prf_dstr bound p *)
   | SERestr    r => ( Restr_Expression_dstr (st:pp_state) r  )
-  | SEStmt_Expression    s' => (  Stmt_Expression_Expression_dstr (st:pp_state) s' )
+  | SEStmt    s' => (  Stmt_Expression_dstr (st:pp_state) s' )
   (*
   | SEProp     f => (   Prop_Expression_dstr (st:pp_state) f  )
   *)
   | SEDec (t,ty) => ((String_toColoredString ("Dec"^(Small_Type_pp (st:pp_state) ty)) (ref ICyan))^"("^(Class_Expression_dstr (st:pp_state) t)^")"
   ))
   ^ (optend "")
-)
-and Value_dstr (st:pp_state) (va:Value) : string = (
+);
+
+fun Value_dstr (st:pp_state) (va:Value) : string = (
   (optbegin (makestr (st:pp_state) va)) ^
   (
   case va of

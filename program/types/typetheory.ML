@@ -19,10 +19,52 @@ datatype 'a Id =
      "'a_expression" requires it to be an expression,
      "'a_expre"      requires it to be "semiexpression".     
     *)
+    
+(*********************)   
+
+signature Type_Base_0 =
+sig
+  type t
+  type Expre
+end;
+
+
+(** ENUMERATIONS **)
+    
 datatype 'a_enum Enumeration_Expre =
   numeral of 'a_enum
 ;
+
 fun laremun (numeral x) = x;
+
+functor Enumeration (type E) : Type_Base_0 =
+struct
+  type t     = E;
+  type Expre = E Enumeration_Expre;
+end;
+
+datatype Unit_t =
+  Asterisk;
+
+(* todo later: better(?) if
+type Unit = unit;
+*)
+
+structure Unit_Base : Type_Base_0 =
+  Enumeration(type E = Unit_t);
+
+type Unit       = Unit_Base.t;
+type Unit_Expre = Unit_Base.Expre;
+
+
+type Bool_t = bool;
+
+structure Bool_Base : Type_Base_0 =
+  Enumeration(type E = Bool_t);
+
+type Bool       = Bool_Base.t;
+type Bool_Expre = Bool_Base.Expre;
+
 
 (*********************)
 
@@ -245,7 +287,7 @@ datatype
 ;
 
 
-datatype ('Small_Type,'Class,'Ctx,'Theory,'Unit,'Bool,'String)  Small_Data_p = 
+datatype ('Small_Type,'Class,'Ctx,'Theory,'Unit,'Bool,'String)  Small_Obj_p = 
     SDpCtx        of    'Ctx
   | SDpTheory     of 'Theory
 (* LATER
@@ -272,12 +314,11 @@ datatype ('Small_Type,'Class,'Ctx,'Theory,'Unit,'Bool,'String)  Small_Data_p =
 
 (************ OLDCODE , todo: update! *)
 datatype
- ('Class, 'Prop, 'Family, 'Large_Type) Large_Obj_Expre_p =
+ ('Class, 'Prop, 'Family, 'Large_Col, 'Small_Obj) Large_Obj_p =
   (**** Arbitrary, potentially large objects: ****)
-    VClass      of   'Class
-(*
-  | VSmall      of  'Small_Term ; later: just "'Small" is better
-*)
+    VClass      of  'Class
+
+  | VSmall      of  'Small_Obj
   | VProp       of  'Prop
   | VFamily     of  'Family
 (* "Value" = "AnyTerm", except from itself and other either technical or paradox-risky things: conglomerates, simulations, encoder-decoders, quotations-antiquotations *)
@@ -286,7 +327,7 @@ There are two typings:
 1) Typing of a SetTerms with a SetTerms, such that their the valueation of judgment is set-theoretically true. ("(ta:tA)" |-> "for any (v:Variable->Class), F |- < v(ta) in v(tA) >" )
 
 *)
-  | VDec        of ('Class) * ('Large_Type)
+  | VDec        of ('Class) * ('Large_Col)
 (************)
 
 
@@ -393,8 +434,6 @@ datatype 'A List =
   L_tra of  ('A,'A List) List_p
 ;
 "
-
-
 **)
 (*
 datatype 
@@ -408,26 +447,16 @@ datatype Char_List =
 and Char_List_Expre = 
   HCL of (Char_Expre sion, Char_List_Expre sion) List_p
 *)
-(* problems
-  Unit_Expre =
-  Unit_Expre_id of Enumeration_Expre
-*)
 
-(** Temporary: **)
-(*
-type Large_Type = Large_Type_p;
-*)
 
 datatype
- qqqwwweee = unit
+ 'a_Expre erpxE_List_Expre = 
+  HL of ('a_Expre sion, 'a_Expre erpxE_List_Expre sion) List_p
 (* cut
 and
   'a List =
   List_id of ('a, 'a List) List_p
 *)
-and
- 'a_Expre erpxE_List_Expre = 
-  HL of ('a_Expre sion, 'a_Expre erpxE_List_Expre sion) List_p
 (*cut
 and Char_List =
   Char_List_id of (Char.t,Char_List.t) List_p
@@ -447,7 +476,12 @@ and Predicate_Expre = (* potential names: "LPredicate", "Property", ... *)
 and Class_Expre =
   HC of ((*SetTerm_Expre sion,*) Class_Expre sion, Predicate_Expre sion) Class_p
 and Prop_Expre =
-  HP of (Large_Col_Expre sion,Prop_Expre sion,Stmt_Expre sion,Predicate_Expre sion,Class_Expre sion) Prop_p
+  HP of
+    (Large_Col_Expre sion,
+          Prop_Expre sion,
+          Stmt_Expre sion,
+     Predicate_Expre sion,
+         Class_Expre sion) Prop_p
 (*
 and Small_Type =
   Small_Type_id of (Small_Type LBound, Large_Type, Small_Type) Small_Type_p
@@ -589,7 +623,23 @@ and (* The type of semiexpression of the type of expressions of type 'a. *)
  "| newHVal       of Value_Expre sion", but is an overcomplication
   *)
 and Large_Obj_Expre = (* = Half of Value*)
-    HLR of (Class_Expre sion,Prop_Expre sion,Family_Expre sion,Large_Col_Expre sion) Large_Obj_Expre_p
+    HLR of 
+         (Class_Expre sion,
+           Prop_Expre sion,
+         Family_Expre sion,
+      Large_Col_Expre sion,
+      Small_Obj_Expre sion) Large_Obj_p
+and
+  Small_Obj_Expre =
+    HS of
+      (Small_Col_Expre sion,
+           Class_Expre sion,
+             Ctx_Expre sion,
+          Theory_Expre sion,
+            Unit_Expre sion,
+            Bool_Expre sion,
+          String_Expre sion) Small_Obj_p;
+
 and Family_Expre =
     FE_Id (* example *)
 and
@@ -643,11 +693,6 @@ type pp_state =
   field_already_variable : bool
 };
 
-signature Type_Base_0 =
-sig
-  type t
-  type Expre
-end;
 
 signature Type_Base_1 =
 sig
@@ -681,11 +726,6 @@ struct
 (*  type Expression = Expre sion;*)
 end;
 
-functor Enumeration (type E) (*: Type_Base*) =
-struct
-  type t     = E;
-  type Expre = E Enumeration_Expre;
-end;
 
 (*
   val general_Char_Expression_dstr_ref : (pp_state->(Char.Expre sion)->string) ref =
@@ -731,10 +771,6 @@ structure Empty = struct end;
 
 (*********************)
 
-datatype Unit =
-  Asterisk;
-
-structure Unit_Base : Type_Base_0 = Enumeration(type E = Unit);
 
 
 structure Unit_Expression_Base            = Expression(Unit_Base);
@@ -775,9 +811,6 @@ type Unit = Unit.t;
 
 (*********************)
   
-type Bool = bool;
-
-structure Bool_Base = Enumeration(type E = Bool);
 
 
 structure Bool_Expression_Base            = Expression(Bool_Base);
@@ -1433,6 +1466,7 @@ end;
 (**
 todo: add to datatypes
 **)
+(*DEL
 type Small_Obj_Expre =
   (Small_Col_Expre sion,
         Class_Expre sion,
@@ -1440,7 +1474,8 @@ type Small_Obj_Expre =
        Theory_Expre sion,
          Unit.Expre sion,
          Bool.Expre sion,
-       String_Expre sion)  Small_Data_p;
+       String_Expre sion)  Small_Obj_p;
+*)
 
 
 type SmallTT_Term = Small_Obj_Expre;
@@ -1539,7 +1574,7 @@ datatype (*'Small_Type,'Predicate*) Large_Type_p =
   | DProp       of  'Prop
   | DFamily     of  'Family
 (*todo:
-  | DSmall      of  ('Small_Type,'Class,'Ctx,'Theory,'Unit,'Bool,'String) Small_Data_p;
+  | DSmall      of  ('Small_Type,'Class,'Ctx,'Theory,'Unit,'Bool,'String) Small_Obj_p;
 *)
   ;
 (*
