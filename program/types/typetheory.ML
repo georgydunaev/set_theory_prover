@@ -156,7 +156,7 @@ datatype ((*'Small_Type_LBound,*) 'Large_Type, 'Small_Type) Small_Type_p =
   | SYpUn of Nat_t (** A simple variant of implementation. ToDo: index type for universes. **)
   (** SYLarge_TypeTerms is a set-level type of terms of any particular conglomerate-level type. **)
 (* LATER
-  | SYpLarge_TypeTerms of Large_Type_Expre sion
+  | SYpLarge_TypeTerms of Large_Col_Expre sion
 *)
   | SYpList       of 'Small_Type(* because, for example, the list of proper classes is not a set *)
   | SYpExpression of 'Large_Type(* because, an expression is a syntactic object, so it is
@@ -199,14 +199,14 @@ datatype (*'Small_Type,'Predicate*) Large_Type_p =
 (* " PCheat_tree" *)
 datatype 
   ('Stmt, 'Prop_Expression, 'self, 'Ctx_Expression, 'Variable,'Theory_Expression,
-  'Value,'Large_Type,'Class_Expression,'LVariable) Prf_p
+  'Large_Obj_Expression,'Large_Type,'Class_Expression,'LVariable) Prf_p
  =
         PCheat_prf  of 'Stmt
   | PWeakening_prf  of 'Prop_Expression * 'self
   |      PWeak_prf  of    ('Ctx_Expression) * 'self
   |     PInCtx_prf  of    ('Ctx_Expression) * 'self
   |        PA0_prf  of 'Variable
-  |        PS1_prf  of 'Theory_Expression * ('Ctx_Expression) * 'Prop_Expression * 'Value * 'Variable
+  |        PS1_prf  of 'Theory_Expression * ('Ctx_Expression) * 'Prop_Expression * 'Large_Obj_Expression * 'Variable
   |     PCredo_prf  of 'self
   |     POmnis_prf  of 'self
   |    PHenkin_prf  of 'self
@@ -229,8 +229,8 @@ datatype
   |      PNegL_prf  of  'Prop_Expression * 'self
   |      PNegR_prf  of        'self
 
-  |     PForaL_prf  of  'Prop_Expression * 'Value    * 'Variable * 'self
-  |     PExisR_prf  of  'Prop_Expression * 'Value    * 'Variable * 'self
+  |     PForaL_prf  of  'Prop_Expression * 'Large_Obj_Expression    * 'Variable * 'self
+  |     PExisR_prf  of  'Prop_Expression * 'Large_Obj_Expression    * 'Variable * 'self
   |     PForaR_prf  of  'Prop_Expression * 'Variable * 'Variable * 'Large_Type * 'self
   |     PExisL_prf  of  'Prop_Expression * 'Variable * 'Variable * 'Large_Type * 'self
 
@@ -268,6 +268,27 @@ datatype ('Small_Type,'Class,'Ctx,'Theory,'Unit,'Bool,'String)  Small_Data_p =
   (* Is SEDec useful? *)
   | SDpDec       of 'Class * 'Small_Type
 ;
+
+
+(************ OLDCODE , todo: update! *)
+datatype
+ ('Class, 'Prop, 'Family, 'Large_Type) Large_Obj_Expre_p =
+  (**** Arbitrary, potentially large objects: ****)
+    VClass      of   'Class
+(*
+  | VSmall      of  'Small_Term ; later: just "'Small" is better
+*)
+  | VProp       of  'Prop
+  | VFamily     of  'Family
+(* "Value" = "AnyTerm", except from itself and other either technical or paradox-risky things: conglomerates, simulations, encoder-decoders, quotations-antiquotations *)
+(*
+There are two typings:
+1) Typing of a SetTerms with a SetTerms, such that their the valueation of judgment is set-theoretically true. ("(ta:tA)" |-> "for any (v:Variable->Class), F |- < v(ta) in v(tA) >" )
+
+*)
+  | VDec        of ('Class) * ('Large_Type)
+(************)
+
 
 (***)
   
@@ -426,18 +447,18 @@ and Predicate_Expre = (* potential names: "LPredicate", "Property", ... *)
 and Class_Expre =
   HC of ((*SetTerm_Expre sion,*) Class_Expre sion, Predicate_Expre sion) Class_p
 and Prop_Expre =
-  HP of (Large_Type_Expre sion,Prop_Expre sion,Stmt_Expre sion,Predicate_Expre sion,Class_Expre sion) Prop_p
+  HP of (Large_Col_Expre sion,Prop_Expre sion,Stmt_Expre sion,Predicate_Expre sion,Class_Expre sion) Prop_p
 (*
 and Small_Type =
   Small_Type_id of (Small_Type LBound, Large_Type, Small_Type) Small_Type_p
 and Large_Type =
   Large_Type_id of (Predicate) Large_Type_p
 *)
-and Small_Type_Expre =
+and Small_Col_Expre =
   HSY of  ((*Small_Type_LBound_Expre sion,*)
-           Large_Type_Expre sion,
-           Small_Type_Expre sion) (*(Small_Type_Expre sion)*) Small_Type_p
-and Large_Type_Expre =
+           Large_Col_Expre sion,
+           Small_Col_Expre sion) (*(Small_Col_Expre sion)*) Small_Type_p
+and Large_Col_Expre =
   HLY of (*(Predicate_Expre sion)*) Large_Type_p
 (*
 and Small_Type =(*temp*) 
@@ -463,14 +484,14 @@ and
   Prf =
   Prf_id  of (Stmt_Expre sion(*!*), Prop_Expre sion,
     Prf, Ctx_Expre sion, Variable, Theory_Expre sion,
-    Value, (*Large_Type*)Large_Type_Expre sion, Class_Expre sion, LVariable) Prf_p
+    Large_Obj_Expre sion, (*Large_Type*)Large_Col_Expre sion, Class_Expre sion, LVariable) Prf_p
 (* If neccessary:
 and
   Prf_Expre
   Prf_Expre_id of (Stmt_Expre sion, Prop_Expre sion expre sion, 
   Prf_Expre sion, 
   Ctx_Expre sion expre sion, Variable_Expre sion, Theory_Expre sion expre sion,
-   Value_Expre sion, Large_Type_Expre sion,
+   Large_Obj_Expre sion, Large_Col_Expre sion,
    Class_Expre sion expre sion, LVariable_Expre sion) Prf_p
 *)
 (*
@@ -554,7 +575,7 @@ and
   (* Transparent injection of expressions 'a *)
   | EInject of 'a_expre (* It injects all constants of the type 'a_Expre. *)
   | ELazy   of 'a_expre sion expre sion
-  | EVal    of Value
+  | EVal    of Large_Obj_Expre sion
 and (* The type of semiexpression of the type of expressions of type 'a. *)
 (** An auxillary subtype; the type of the primitive expressions of expressions: **)
   'a_expression expre =
@@ -567,34 +588,14 @@ and (* The type of semiexpression of the type of expressions of type 'a. *)
   (* this is optional: 
  "| newHVal       of Value_Expre sion", but is an overcomplication
   *)
-and
-(** RENAME IT TO Large_Term *)
-(************ OLDCODE , todo: update! *)
-  Value = (* THERE IS A TYPE SHIFT HERE! *) (* the most general sml-type of terms*)
-  (**** Arbitrary, potentially large objects: ****)
-    VClass      of   Class_Expre sion
-(*
-  | VSet        of  SetTerm_Expre sion
-*)
-  | VProp       of    Prop_Expre sion
-  | VFamily     of  Family_Expre sion
-(* "Value" = "AnyTerm", except from itself and other either technical or paradox-risky things: conglomerates, simulations, encoder-decoders, quotations-antiquotations *)
-(*
-There are two typings:
-1) Typing of a SetTerms with a SetTerms, such that their the valueation of judgment is set-theoretically true. ("(ta:tA)" |-> "for any (v:Variable->Class), F |- < v(ta) in v(tA) >" )
-
-*)
-  | VDec        of (Class_Expre sion) * ((*Large_Type*)Large_Type_Expre sion)
-(************)
-(*
-and Large_Term =
-*)
+and Large_Obj_Expre = (* = Half of Value*)
+    HLR of (Class_Expre sion,Prop_Expre sion,Family_Expre sion,Large_Col_Expre sion) Large_Obj_Expre_p
 and Family_Expre =
     FE_Id (* example *)
 and
   (** Type of substitutions: (it is not part of the language) **)
   Restr =
-    RSubst of Variable * Value
+    RSubst of Variable * Large_Obj_Expre sion
 (* LATER
 and
   Restr_Expre =
@@ -622,7 +623,7 @@ val XCtx l = l;
 (************)
 
 (*
-type TyVariable = Variable * ((*Large_Type*)Large_Type_Expre sion);
+type TyVariable = Variable * ((*Large_Type*)Large_Col_Expre sion);
 
 datatype 'at TyBound =
  TyBind of TyVariable * 'at;
@@ -994,17 +995,17 @@ type Variable = Variable.t;
 structure Large_Type_Base =
 struct
   type t     = unit;(*todo?*)
-  type Expre = Large_Type_Expre;
+  type Expre = Large_Col_Expre;
 end
 
-structure Large_Type_Expression_Base = Expression(Large_Type_Base);
+structure Large_Col_Expression_Base = Expression(Large_Type_Base);
 
 structure Large_Type =
 struct
   open Large_Type_Base;
   structure Expression = 
   struct
-    structure Q = Display(Large_Type_Expression_Base); open Q;
+    structure Q = Display(Large_Col_Expression_Base); open Q;
   end;
   type Expression = Expression.t;
 end
@@ -1033,7 +1034,7 @@ type TYPEDVARLIST = BOUND;
 structure Variable =
 struct
   type t     = Variable;(*todo?*)
-  type Expre = Large_Type_Expre;
+  type Expre = Large_Col_Expre;
   val
 end
 *)
@@ -1206,8 +1207,10 @@ structure Ctx_Base : Type_Base_0 =
 struct
   type     t = Ctx(*Prop.Expression.List*)(*Fm List*);(*? todo*)
   type Expre = Ctx_Expre;(*Prop.Expression.List.Expre*);
+(*
   val dstr_ref : (pp_state -> t -> string) ref = ref blank;
   fun dstr pp ce = !dstr_ref pp ce;
+*)
 end;
 
 
@@ -1341,9 +1344,9 @@ type ss_state =
 
 type 'a CongSpec =
 {
-  field_a        : (*Large_Type*)Large_Type_Expre sion,
+  field_a        : (*Large_Type*)Large_Col_Expre sion,
   field_a_isFree : isFree_state -> 'a -> bool,
-  field_conve    : Value        -> 'a,
+  field_conve    : Large_Obj_Expre sion        -> 'a,
   field_ko       : Variable     -> 'a
 };
 
@@ -1356,11 +1359,19 @@ type 'a CongSpec =
 
 (* Again, datatypes can be defined mutually above,
   but then they should be added to structures. *)
+(**
+1) ANY SMALL OBJECT IS ALSO A LARGE OBJECT
 
+"Small" means a set in a certain defined collection,
+which must also be a set.
+"Large" means not necessarily small.
+
+"Small" < "Set" < "Large" < "Class"
+**)
 (*
 There are two groups of terms:
-1) "Value"/"Large_TypedTerm" (~"Class.Expression"), arbitrary class-level terms, which types are conglomerates.
-2) "SetTypedTerm" (which is good for the modeling of depended types)
+1) "Value"/"Large_TypedObj" (~"Class.Expression"), arbitrary class-level terms, which types are conglomerates.
+2) "SetTypedObj" (which is good for the modeling of depended types)
 
 SetSizeTypedValue
 "InSet"    vs. "InCong"
@@ -1381,22 +1392,24 @@ CongSyn ~ InDefCong
 ClassSizeValue
 
 
-Term ---> Obj
-Type ---> Domain
+Term ---> Object  ---> Object
+Type ---> Domain  ---> Collection
 
 Obj.Tiny
 Domain.Tiny
 
-SmallTerm = SmallObj.Expression
-Small_Type = SmallDomain.Expression
+Small_Term = Small_Obj.Expression
+Small_Type = Small_Col.Expression
 
 Small_Type C SmallTerm
 
-Small.Type2Term : Small.Type -> Small.Term
-Small.typeOf : Small.Term -> Small.Type
+SmallTT.Type2Term : SmallTT.Type -> SmallTT.Term
+SmallTT.typeOf : SmallTT.Term -> SmallTT.Type
 Large.Type2Term : Large.Type -> Large.Term
 Large.typeOf : Large.Term -> Large.Type
 
+
+Value = Large_Obj
 "An Expression is just one of constructors of the small terms' types."
 *)
 
@@ -1417,9 +1430,11 @@ sig
 *)
 end;
 
-
-type Small_Term =
-  (Small_Type_Expre sion,
+(**
+todo: add to datatypes
+**)
+type Small_Obj_Expre =
+  (Small_Col_Expre sion,
         Class_Expre sion,
           Ctx_Expre sion,
        Theory_Expre sion,
@@ -1427,12 +1442,64 @@ type Small_Term =
          Bool.Expre sion,
        String_Expre sion)  Small_Data_p;
 
-structure Small : DependentTypeTheorySig =
+
+type SmallTT_Term = Small_Obj_Expre;
+
+(**
+Small Obj Term
+
+"Small_Obj_Term === Small_Obj.Expression"
+
+**)
+structure Small_Obj_Base : Type_Base_0 =
 struct
-  type Term = Small_Term;
+  type t     = unit;
+  type Expre = Small_Obj_Expre;
+end
+
+structure Small_Obj_Expression_Base = Expression(Small_Obj_Base);
+structure Small_Obj_Expression_List_Base = List(Small_Obj_Expression_Base);
+structure Small_Obj_Expression_List_Expression_Base = Expression(Small_Obj_Expression_List_Base);
+
+structure Small_Obj =
+struct
+  structure Q = Display(Small_Obj_Expression_Base); open Q;
+  structure Expression = 
+  struct
+    open Small_Obj_Expression_Base
+    structure List = 
+    struct
+      open Small_Obj_Expression_List_Base;
+      structure Expression = 
+      struct
+        open Small_Obj_Expression_List_Expression_Base
+      end;
+      type Expression = Expression.t;
+    end;
+    type List = List.t;
+  end;
+  type Expression = Expression.t;
+end;
+type Small_Obj = Small_Obj.t;
+
+(**
+Small Type Theory
+**)
+structure SmallTT (*: DependentTypeTheorySig*) =
+struct
+  type Term = SmallTT_Term;
 (*
-  type Type = Small_Type;
+Either
+  "type Type = Small_Type;"
+or better
+  "type Type_Expression = Small_Col_Expression;"
+.
+Also
+"SmallTT."
+
 *)
+
+
 end
 
 ;
@@ -1479,30 +1546,40 @@ datatype (*'Small_Type,'Predicate*) Large_Type_p =
   datatype Large_Type =
     YClass
   | YSet
-  | YInject of Small.Type
+  | YInject of SmallTT.Type
   | YProp
   | YFamily
   ;
 *)
 
 (*
-  type Large_Value = (Class,Set,Prop,Family) Data;
-  datatype Large_Value =
+  type Large_Obj = (Class,Set,Prop,Family) Data;
+  datatype Large_Obj =
     LV of (Class,Set,Prop,Family) Data;
 *)
-  datatype Large_Term =
-    LH of (Class_Expre sion,
-           (*Set_Expre sion,*)
-            Prop_Expre sion,
-          Family_Expre sion) Large_Data_p;
+
+type Large_Obj_Expression = Large_Obj_Expre sion;
+type Value = Large_Obj_Expression;
+(*!
+datatype Large_Term =
+  LH of (Class_Expre sion,
+         (*Set_Expre sion,*)
+          Prop_Expre sion,
+        Family_Expre sion) Large_Data_p;
+*)
+type Large_Term = Large_Obj_Expre sion;
+
+type Large_Type = Large_Col_Expre sion;
+
+
 
 structure Large : TypeTheorySig =
 struct  
 (* 
-  type Value = Large_Value; 
+  type Obj = Large_Obj; 
 *)
   type Term  = Large_Term;
-  type Type  = (*Large_Type*)Large_Type_Expre sion;
+  type Type  = Large_Type;
 end
 
 (*****************************************************)
