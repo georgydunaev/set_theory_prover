@@ -164,7 +164,7 @@ For easier creation of datatypes' expressions, datatypes are given as polytypes
 *)
 
 
-datatype ((*'Small_Type_LBound,*) 'Large_Type, 'Small_Type) Small_Type_p =
+datatype ((*'Small_Type_LBound,*) 'Large_Type, 'Small_Type) Small_Col_p =
   (**** Some basic programming-related constants of types: ****)
   (** storable: **)
     SYpVoid (** It is implemented via structures. **)
@@ -559,7 +559,7 @@ and Prop_Expre =
 (*
  ('Large_Col,'Prop,'Stmt,'Class_Prop_Fn,'Class) Prop_p
 and Small_Type =
-  Small_Type_id of (Small_Type LBound, Large_Type, Small_Type) Small_Type_p
+  Small_Type_id of (Small_Type LBound, Large_Type, Small_Type) Small_Col_p
 and Large_Type =
   Large_Type_id of (LPredicate) Large_Col_p
 and Large_Col =
@@ -569,7 +569,7 @@ and Small_Col_Expre =
   HSY of
     ((*Small_Type_LBound_Expre sion,*)
        Large_Col_Expre sion,
-       Small_Col_Expre sion) (*(Small_Col_Expre sion)*) Small_Type_p
+       Small_Col_Expre sion) (*(Small_Col_Expre sion)*) Small_Col_p
 and Large_Col_Expre =
   HLY of (*(LPredicate_Expre sion)*) Large_Col_p
 (*
@@ -1108,6 +1108,32 @@ type Variable = Variable.t;
 
 (*********************)
 
+structure Small_Col_Base =
+struct
+  type t     = unit;(*todo?*)
+  type Expre = Small_Col_Expre;
+end;
+
+structure Small_Col_Expression_Base = Expression(Small_Col_Base);
+
+structure Small_Col =
+struct
+  open Small_Col_Base;
+  structure Expression = 
+  struct
+    structure Q = Display(Small_Col_Expression_Base); open Q;
+  end;
+  type Expression = Expression.t;
+end;
+(* it is a unit anyway
+type Small_Col = Small_Col.t;
+*)
+(** Substructure: **)
+structure Small_Type = Small_Col.Expression;
+type Small_Type = Small_Type.t;
+
+(*********************)
+
 structure Large_Col_Base =
 struct
   type t     = unit;(*todo?*)
@@ -1580,8 +1606,9 @@ type Small_Obj_Expre =
        String_Expre sion)  Small_Obj_p;
 *)
 
-
-type SmallTT_Term = Small_Obj_Expre;
+(**
+type SmallTT_Term = Small_Obj_Expre sion;
+**)
 
 (**
 Small Obj Term
@@ -1623,9 +1650,17 @@ type Small_Obj = Small_Obj.t;
 (**
 Small Type Theory
 **)
-structure SmallTT (*: DependentTypeTheorySig*) =
+structure Small (*: DependentTypeTheorySig*) =
 struct
-  type Term = SmallTT_Term;
+  structure Obj = Small_Obj;
+  type Obj = Small_Obj.t;(* useless? *)
+
+  structure Col = Small_Col;
+  type Col = Small_Col.t;
+  
+  type Term  = Small_Obj.Expression;
+  type Type  = Small_Col.Expression;
+
 (*
 Either
   "type Type = Small_Type;"

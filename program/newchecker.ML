@@ -2214,7 +2214,7 @@ fun smalltypeof (sva:SmallTT_Term) : Small_Type =
 ;
 *)
 
-fun smalltypeof (sva:SmallTT_Term) : Small_Col_Expre sion =
+fun smalltypeof (sva:Small.Obj.Expression) : Small_Col_Expre sion =
 (EInject (HSY (
   case sva of
  (* SEVariable v i => SYpVariable *)
