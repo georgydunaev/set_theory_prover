@@ -1536,12 +1536,23 @@ Large.typeOf : Large.Term -> Large.Type
 Value = Large_Obj
 "An Expression is just one of constructors of the small terms' types."
 *)
+(** it is impossible to use it, due to innate open-endedness
+signature TypeSig =
+sig
+  
+end;
 
 signature TypeTheorySig =
 sig
+  structure Obj:TypeSig;
+  type Obj;
+  structure Col:TypeSig;
+  type Col;
+
   type Term;
-(*todo: add
   type Type;
+(*todo: add
+
   val typeOf : Term -> Type;
 *)
 end;
@@ -1553,6 +1564,7 @@ sig
   val Type2Term : Type -> Term;
 *)
 end;
+**)
 
 (**
 todo: add to datatypes
@@ -1684,8 +1696,39 @@ datatype (*'Small_Type,'LPredicate*) Large_Col_p =
     LV of (Class,Set,Prop,Family) Data;
 *)
 
+structure Large_Obj_Base : Type_Base_0 =
+struct
+  type t     = unit;
+  type Expre = Large_Obj_Expre;
+end
+
+structure Large_Obj_Expression_Base = Expression(Large_Obj_Base);
+structure Large_Obj_Expression_List_Base = List(Large_Obj_Expression_Base);
+structure Large_Obj_Expression_List_Expression_Base = Expression(Large_Obj_Expression_List_Base);
+
+structure Large_Obj =
+struct
+  structure Q = Display(Large_Obj_Expression_Base); open Q;
+  structure Expression = 
+  struct
+    open Large_Obj_Expression_Base
+    structure List = (* NO NEED: A COPY *)
+    struct
+      open Large_Obj_Expression_List_Base;
+      structure Expression = 
+      struct
+        open Large_Obj_Expression_List_Expression_Base
+      end;
+      type Expression = Expression.t;
+    end;
+    type List = List.t;
+  end;
+  type Expression = Expression.t;
+end;
+(** GOOD
 type Large_Obj_Expression = Large_Obj_Expre sion;
-type Value = Large_Obj_Expression;
+*)
+
 (*!
 datatype Large_Term =
   LH of (Class_Expre sion,
@@ -1693,20 +1736,29 @@ datatype Large_Term =
           Prop_Expre sion,
         Family_Expre sion) Large_Data_p;
 *)
+(** GOOD
 type Large_Term = Large_Obj_Expre sion;
 
-type Large_Type = Large_Col_Expre sion;
-
-
-
-structure Large : TypeTheorySig =
-struct  
-(* 
-  type Obj = Large_Obj; 
+type Large_Type = Large_Col.Expre sion;
 *)
-  type Term  = Large_Term;
-  type Type  = Large_Type;
-end
+
+
+structure Large (*: TypeTheorySig*) =
+struct  
+  structure Obj = Large_Obj;
+  type Obj = Large_Obj.t;(* useless? *)
+
+  structure Col = Large_Col;
+  type Col = Large_Col.t;
+  
+  type Term  = Large_Obj.Expression;
+  type Type  = Large_Col.Expression;
+end;
+(*
+Todo(?):
+type Large = Large.Obj; (*= Large.t*)
+*)
+type Value = Large.Obj.Expression;
 
 (*****************************************************)
 
