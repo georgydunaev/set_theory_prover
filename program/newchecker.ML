@@ -1300,12 +1300,29 @@ case lh of
 
 **)
 
-fun Bind  v f =  (*EInject (HLD*) (LBound_id (LBind ((LVariable_id v), f)));
+fun Bind (v:Variable) (f:Prop.Expression)
+: Prop.Expression LBound =
+(
+  (* (EInject (HLD *)
+  (LBound_id (LBind ((LVariable_id v), f)))
+  (* )) *)
+);
 (* OR
-fun predBind  v f =  EInject (HLD (LBound_id (LBind (v, f))));
-?
-*)
+fun predBind  v f =  EInject (HLD (LBound_id (LBind (v, f))));?*)
 
+fun newFora (a,b) : Prop_Expre sion =
+  EInject (HP (PpFora (a,b)));
+
+(*aaaa
+fun newBind (v:Variable.Expre) (f:Prop.Expression.Expre) 
+: Prop.Expression.LBound.Expre =
+(
+  (* (EInject (HLD *)
+  (LBound_id (LBind ((LVariable_id v), f)))
+  (* )) *)
+);
+*)
+nhh
 (** Synonyms. (The types may be explicitly specified here later.) **)
 (* (0) *)
 val HPBot   : Prop.Expre = HP PpBot ;

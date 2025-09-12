@@ -481,10 +481,12 @@ and Char_List_Expression =
     (LVariable_Expre sion) * (Prop_Expre sion)
     (LVariable sion) * (Prop_Expre sion)
 **)
-and 'at LBound =
-  LBound_id of (LVariable, 'at) LBound_p
-and 'at_Expre erpxE_LBound_Expre =
-  HLB of (LVariable_Expre sion, 'at_Expre sion) LBound_p
+and 'a_Expression LBound =
+  LBound_id of
+    (LVariable, 'a_Expression) LBound_p
+and 'a_Expression_Expre erpxE_LBound_Expre =
+  HLB of
+    (LVariable_Expre sion, 'a_Expression_Expre sion) LBound_p
 (*
 and TyPredicate_Expre =
   HYD of
