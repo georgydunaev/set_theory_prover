@@ -210,12 +210,12 @@ datatype ((*'Small_Type_LBound,*) 'Large_Type, 'Small_Type) Small_Type_p =
 *)
 ;
 
-datatype (*'Small_Type,'Predicate*) Large_Type_p =
+datatype (*'Small_Type,'LPredicate*) Large_Type_p =
     (* no variables here! *)
     (* Terms of ? *)
   (** user-defined conglomerates: **)
 (*todo
-    ODef of 'Predicate
+    ODef of 'LPredicate
 *)    
   (**  pre-defined conglomerates: **)
     OProp  (* (lam C, (C subset of { {} } ) ) , but may be better to keep underspecified *)
@@ -228,7 +228,7 @@ datatype (*'Small_Type,'Predicate*) Large_Type_p =
   (* OFamily has conglomerate size *)
   (* OSubtype (TyBind (x,X) ) *)
   (*
-  ('Predicate, 'localPredicate) Large_Type_p
+  ('LPredicate, 'localPredicate) Large_Type_p
   | OSubtype of 'localPredicate
   *)
 (*todo
@@ -447,11 +447,17 @@ datatype Char_List =
 and Char_List_Expre = 
   HCL of (Char_Expre sion, Char_List_Expre sion) List_p
 *)
-
+(* Fm === Prop_Expression *)
+datatype ('Fm_LBound,'Large_Col) LPredicate_p =
+  LPpDef of 'Fm_LBound
+| LPpEmb of 'Large_Col
+;
 
 datatype
  'a_Expre erpxE_List_Expre = 
-  HL of ('a_Expre sion, 'a_Expre erpxE_List_Expre sion) List_p
+  HL of
+    ('a_Expre sion, 
+     'a_Expre erpxE_List_Expre sion) List_p
 (* cut
 and
   'a List =
@@ -471,29 +477,50 @@ and Char_List_Expression =
   Char_List_Expression_id of Char_Expre erpxE_List_Expre sion
 *)
 (*  HCL of Char_Expre erpxE_List_Expre *)
-and Predicate_Expre = (* potential names: "LPredicate", "Property", ... *)
-  HD of ((Prop_Expre sion) LBound)
+(**
+    (LVariable_Expre sion) * (Prop_Expre sion)
+    (LVariable sion) * (Prop_Expre sion)
+**)
+and 'at LBound =
+  LBound_id of (LVariable, 'at) LBound_p
+and 'at_Expre erpxE_LBound_Expre =
+  HLB of (LVariable_Expre sion, 'at_Expre sion) LBound_p
+(*
+and TyPredicate_Expre =
+  HYD of
+    (Prop_Expre sion Expre erpxE_LBound_Expre sion, 
+     Large_Col_Expre sion) TyPredicate_p 
+*)
+and LPredicate_Expre =
+  HLD of
+    (Prop_Expre sion expre erpxE_LBound_Expre sion,
+                              Large_Col_Expre sion) LPredicate_p
+  (** === ((Prop_Expre sion) LBound) **)
 and Class_Expre =
-  HC of ((*SetTerm_Expre sion,*) Class_Expre sion, Predicate_Expre sion) Class_p
+  HC of
+    (  (*SetTerm_Expre sion,*)
+           Class_Expre sion,
+      LPredicate_Expre sion) Class_p
 and Prop_Expre =
   HP of
-    (Large_Col_Expre sion,
-          Prop_Expre sion,
-          Stmt_Expre sion,
-     Predicate_Expre sion,
-         Class_Expre sion) Prop_p
+    (  Large_Col_Expre sion,
+            Prop_Expre sion,
+            Stmt_Expre sion,
+      LPredicate_Expre sion,
+           Class_Expre sion) Prop_p
 (*
 and Small_Type =
   Small_Type_id of (Small_Type LBound, Large_Type, Small_Type) Small_Type_p
 and Large_Type =
-  Large_Type_id of (Predicate) Large_Type_p
+  Large_Type_id of (LPredicate) Large_Type_p
 *)
 and Small_Col_Expre =
-  HSY of  ((*Small_Type_LBound_Expre sion,*)
-           Large_Col_Expre sion,
-           Small_Col_Expre sion) (*(Small_Col_Expre sion)*) Small_Type_p
+  HSY of
+    ((*Small_Type_LBound_Expre sion,*)
+       Large_Col_Expre sion,
+       Small_Col_Expre sion) (*(Small_Col_Expre sion)*) Small_Type_p
 and Large_Col_Expre =
-  HLY of (*(Predicate_Expre sion)*) Large_Type_p
+  HLY of (*(LPredicate_Expre sion)*) Large_Type_p
 (*
 and Small_Type =(*temp*) 
 and Fm =
@@ -603,6 +630,9 @@ and
   LVariable =
     LVariable_id of Variable
 and
+  LVariable_Expre =
+    HLVariable_id of Variable_Expre
+and
   'a_expre sion = (** Type that adds variables and delayed computations. **)
   (*Variable: (EVar "х") represents (x:'a expression)*)
     EVar    of Variable (* Variables for expressions! (not for 'a). *)
@@ -638,10 +668,9 @@ and
           Theory_Expre sion,
             Unit_Expre sion,
             Bool_Expre sion,
-          String_Expre sion) Small_Obj_p;
-
+          String_Expre sion) Small_Obj_p
 and Family_Expre =
-    FE_Id (* example *)
+    FE_Id (* example: the identity class-function *)
 and
   (** Type of substitutions: (it is not part of the language) **)
   Restr =
@@ -651,10 +680,10 @@ and
   Restr_Expre =
     HRSubst of (Variable_Expre sion) * (Value_Expre sion)
 *)
-and 'at LBound =
-  LBound_id of (Variable, 'at) LBound_p
 ;
-
+(*
+type 'at LBound = (LVariable, 'at) LBound_p;
+*)
 
 (************)
 
@@ -1540,12 +1569,12 @@ end
 ;
 
 (*reminder
-datatype (*'Small_Type,'Predicate*) Large_Type_p =
+datatype (*'Small_Type,'LPredicate*) Large_Type_p =
     (* no variables here! *)
     (* Terms of ? *)
   (** user-defined conglomerates: **)
 (*todo
-    ODef of 'Predicate
+    ODef of 'LPredicate
 *)    
   (**  pre-defined conglomerates: **)
     OProp  (* (lam C, (C subset of { {} } ) ) , but may be better to keep underspecified *)
@@ -1558,8 +1587,8 @@ datatype (*'Small_Type,'Predicate*) Large_Type_p =
   (* OFamily has conglomerate size *)
   (* OSubtype (TyBind (x,X) ) *)
   (*
-  ('Predicate, 'localPredicate) Large_Type_p
-  | OSubtype of 'localPredicate
+  ('LPredicate, 'localPredicate) Large_Type_p
+  | OSubtype of 'localLPredicate
   *)
 (*todo
   | OSmall_Type of 'Small_Type

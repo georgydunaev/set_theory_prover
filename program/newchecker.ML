@@ -1298,9 +1298,9 @@ case lh of
 (*lh: ('a_Expre sion, 'a_Expre erpxE_List_Expre sion) pList *)
 
 
-fun Bind  v f =  EInject (HD (LBound_id (LBind (v, f))));
+fun Bind  v f =  EInject (HLD (LBound_id (LBind (v, f))));
 (* OR
-fun predBind  v f =  EInject (HD (LBound_id (LBind (v, f))));
+fun predBind  v f =  EInject (HLD (LBound_id (LBind (v, f))));
 ?
 *)
 
@@ -1318,7 +1318,7 @@ val HPSub   : Class.Expression * Class.Expression -> Prop.Expre = HP o PpSub;
 val HPIff   : Prop.Expression * Prop.Expression -> Prop.Expre = HP o PpIff;
 val HPIn    : Class.Expression * Class.Expression -> Prop.Expre = HP o PpIn;
 (*todo
-val HPIs    : Class.Expression * Predicate.Expression -> Prop.Expre = HP o PpIs;
+val HPIs    : Class.Expression * LPredicate.Expression -> Prop.Expre = HP o PpIs;
 *)
 val HPSet   : Class.Expression -> Prop.Expre = HP o PpSet;
 val HPFunc  : Class.Expression -> Prop.Expre = HP o PpFunc;
@@ -1562,17 +1562,17 @@ val toPred (*(pelb:Prop_Expre sion LBound)*)= EInject o HD;
 fun toPred2 x = x;
 
 (*todo:
-fun ghjk (pe : Predicate_Expre sion) : Prop.Expression LBound  = (
+fun ghjk (pe : LPredicate_Expre sion) : Prop.Expression LBound  = (
   case pe of
     EVar  (_:Variable) => ERROR "ghjk: error in EVar: not implemented"
   | ELazy (_: Large_Col_Expre sion expre sion) => ERROR "ghjk: error in ELazy: not implemented"
   | EVal  (_: Value) => ERROR "ghjk: error in EVal: not implemented"
-  | EInject (HD (LBound_id pelb)) => pelb
+  | EInject (HLD (LBound_id pelb)) => pelb
 );
 
 (**  Semantics of Large_Type **)
 fun sem (lte:(*Large_Type*)Large_Col_Expre sion) (freshv:Variable list ref) 
-: Predicate_Expre sion
+: LPredicate_Expre sion
 (*: Prop.Expression LBound *)
 =
 let
@@ -2446,7 +2446,7 @@ and Theory_Expression_dstr (st:pp_state) (th:Theory.Expression) : string = (
   | Tau => sTau
   | Qau => sQau
 )
-and Predicate_dstr (st:pp_state) (p:Predicate) : string =
+and LPredicate_dstr (st:pp_state) (p:LPredicate) : string =
   case p of
     PDef (bvf : Prop.Expression LBound) =>
       (String_toColoredString ("Def") (ref Cyan))
@@ -2586,9 +2586,9 @@ and
   | FIn  (t1,t2) => parenf ((Class_Expression_dstrb t1)^sIn^(Class_Expression_dstrb t2 )) true
   | FIs  (t ,p ) => parenf (
   if false then
-    (Class_Expression_dstrb t )^" "^(Predicate_dstr st p)
+    (Class_Expression_dstrb t )^" "^(LPredicate_dstr st p)
   else
-    fofx (Predicate_dstr st p) (Class_Expression_dstrb t)
+    fofx (LPredicate_dstr st p) (Class_Expression_dstrb t)
   ) true
   | FSet  t      => parenf ((Class_Expression_dstrb t )^" set"                  ) true
   | FFunc t      => parenf ((Class_Expression_dstrb t )^" function"             ) true
@@ -2928,7 +2928,7 @@ and Prop_Expression_isFree (st:isFree_state)(A:Prop_Expression): bool =
       (Class_Expression_isFree bovar x eF)
     )*)
   | FIn (t1,t2) => ((Class_Expression_isFree (st:isFree_state) t1) orelse (Class_Expression_isFree (st:isFree_state) t2))
-  | FIs (t ,p ) => ((Class_Expression_isFree (st:isFree_state) t ) orelse (Predicate_isFree (st:isFree_state) (p:Predicate)))
+  | FIs (t ,p ) => ((Class_Expression_isFree (st:isFree_state) t ) orelse (LPredicate_isFree (st:isFree_state) (p:LPredicate)))
   | FSet t => (Class_Expression_isFree (st:isFree_state) t)
   | FFunc t =>  (Class_Expression_isFree (st:isFree_state) t)
   | FSub (t1,t2) => (Class_Expression_isFree (st:isFree_state) t1) orelse (Class_Expression_isFree (st:isFree_state) t2)
@@ -2943,7 +2943,7 @@ and Prop_Expression_isFree (st:isFree_state)(A:Prop_Expression): bool =
   | FShift fs => Shift_isFree Prop_Expression_isFree (st:isFree_state) fs
 *)
 and Prop_Expression_LBound_isFree st bvf = (LBound_isFree Prop_Expression_isFree (st:isFree_state) bvf)
-and Predicate_isFree (st:isFree_state) (p:Predicate) : bool =
+and LPredicate_isFree (st:isFree_state) (p:LPredicate) : bool =
   case p of
     PDef (bvf : Prop.Expression LBound) => (Prop_Expression_LBound_isFree (st:isFree_state) bvf)
   | PEmb (ty  : Large_Col_Expre sion      ) => (      Large_Type_isFree (st:isFree_state) ty )
@@ -3558,7 +3558,7 @@ and
   | FEq  (t1,t2) =>
       Option_map2 Eq   (Class_Expression_simsubst (ss:ss_state) t1) (Class_Expression_simsubst (ss:ss_state) t2)
   | FIn  (t1,t2) => Option_map2 In   (Class_Expression_simsubst (ss:ss_state) t1) (Class_Expression_simsubst (ss:ss_state) t2)
-  | FIs  (t ,p ) => Option_map2 Is   (Class_Expression_simsubst (ss:ss_state) t ) (Predicate_simsubst (ss:ss_state) p)
+  | FIs  (t ,p ) => Option_map2 Is   (Class_Expression_simsubst (ss:ss_state) t ) (LPredicate_simsubst (ss:ss_state) p)
   | FSet       t => Option.map  Set  (Class_Expression_simsubst (ss:ss_state) t )
   | FFunc      t => Option.map  Func (Class_Expression_simsubst (ss:ss_state) t )
   | FSub (t1,t2) => Option_map2 Sub  (Class_Expression_simsubst (ss:ss_state) t1) (Class_Expression_simsubst (ss:ss_state) t2)
@@ -3574,7 +3574,7 @@ and
       Option.map FAntiquote (Term_simsubst Prop_Expression_spec Prop_Expression_simsubst (ss:ss_state) ft)
 (*  | CShift ts  => Option.map CShift (Class_Expression_simsubst  (ss:ss_state) ts)  *)
 and Prop_Expression_LBound_simsubst (ss:ss_state) bvf = ((LBound_simsubst Prop_Expression_simsubst) ss bvf)
-and Predicate_simsubst (ss:ss_state) (p:Predicate) : Predicate option =
+and LPredicate_simsubst (ss:ss_state) (p:LPredicate) : LPredicate option =
   case p of
     PDef (bvf : Prop.Expression LBound) => Option.map PDef (Prop_Expression_LBound_simsubst ss bvf)
   | PEmb (ty  : Large_Col_Expre sion      ) => Option.map PEmb (      Large_Type_simsubst ss ty )
