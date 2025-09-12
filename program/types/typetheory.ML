@@ -715,7 +715,7 @@ and Large_Obj_Expre = (* = Half of Value*)
       Small_Obj_Expre sion) Large_Obj_p
 and
   Small_Obj_Expre =
-    HS of
+    HSR of
       (Small_Col_Expre sion,
            Class_Expre sion,
              Ctx_Expre sion,

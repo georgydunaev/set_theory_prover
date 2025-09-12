@@ -2215,8 +2215,10 @@ fun smalltypeof (sva:SmallTT_Term) : Small_Type =
 *)
 
 fun smalltypeof (sva:Small.Obj.Expression) : Small_Col_Expre sion =
-(EInject (HSY (
   case sva of
+    (EInject (HSR hsva)) => (  
+(EInject (HSY (
+  case hsva of
  (* SEVariable v i => SYpVariable *)
     SDpCtx     c => SYpCtx
   | SDpTheory th => SYpTheory
@@ -2235,8 +2237,10 @@ the next is better
 (*
   | VQuote va' => TTermsOf (typeof va')
 *)
-  | _       => (ERROR "typeof: unknown Small_Type")
+  | _       => (ERROR "Small.typeof: unknown Small_Type")
 )))
+  )
+  | _  => (ERROR "typeof: not implemented yet")
 and
  typeof (va:Value) : Large_Col_Expre sion =
   case va of
