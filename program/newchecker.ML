@@ -1296,9 +1296,11 @@ case lh of
 (*qh: Ctx_Expre *)
 (*gh: Fm_Expre erpxE_List_Expre *)
 (*lh: ('a_Expre sion, 'a_Expre erpxE_List_Expre sion) pList *)
+(**
 
+**)
 
-fun Bind  v f =  EInject (HLD (LBound_id (LBind (v, f))));
+fun Bind  v f =  (*EInject (HLD*) (LBound_id (LBind ((LVariable_id v), f)));
 (* OR
 fun predBind  v f =  EInject (HLD (LBound_id (LBind (v, f))));
 ?
@@ -1383,9 +1385,36 @@ val FFora  = Fm_id o EPFora;
 val FExis  = Fm_id o EPExis;
 val FTruth = Fm_id o EPTruth;
 
+(*
+newchecker.ML:1400: error: Type error in function application.
+   Function: FFora :
+      Large_Col_Expre sion * LPredicate_Expre sion -> Prop_Expre sion
+   Argument: (ty, (Bind v f)) : TyVariable.B.t * 'a LBound
+   Reason:
+      Can't unify LPredicate_Expre sion with 'a LBound
+         (Different type constructors)
+Found near FFora (ty, (Bind v f))
+*)
+
 (** Curried constructors for classes **)
-fun Fora  ((v,ty):TyVariable) f =  FFora (ty,(Bind v f));
-fun Exis  ((v,ty):TyVariable) f =  FExis (ty,(Bind v f));
+fun f1 (elty : Large_Type) : Large_Col_Expre sion =
+  elty(*(EInject (LPpDef tyv))*);
+
+fun gg (pelb : Prop_Expre sion LBound)
+  : Prop_Expre sion expre erpxE_LBound_Expre sion =
+  (EInject (HLB pelb));
+
+fun f2 (pelb : Prop_Expre sion LBound)
+  : LPredicate_Expre sion =
+  (EInject (HLD (LPpDef (gg pelb))));
+
+
+fun Fora ((v,ty):TyVariable) f =
+  FFora (fy1 ty, fy2 (Bind v f));
+fun Exis ((v,ty):TyVariable) f =
+  FExis (fy1 ty, fy2 (Bind v f));
+
+
 
 fun Class v f = CKappa (Bind v f);
 

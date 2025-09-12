@@ -210,7 +210,7 @@ datatype ((*'Small_Type_LBound,*) 'Large_Type, 'Small_Type) Small_Type_p =
 *)
 ;
 
-datatype (*'Small_Type,'LPredicate*) Large_Type_p =
+datatype (*'Small_Type,'LPredicate*) Large_Col_p =
     (* no variables here! *)
     (* Terms of ? *)
   (** user-defined conglomerates: **)
@@ -228,7 +228,7 @@ datatype (*'Small_Type,'LPredicate*) Large_Type_p =
   (* OFamily has conglomerate size *)
   (* OSubtype (TyBind (x,X) ) *)
   (*
-  ('LPredicate, 'localPredicate) Large_Type_p
+  ('LPredicate, 'localPredicate) Large_Col_p
   | OSubtype of 'localPredicate
   *)
 (*todo
@@ -491,6 +491,12 @@ and TyPredicate_Expre =
     (Prop_Expre sion Expre erpxE_LBound_Expre sion, 
      Large_Col_Expre sion) TyPredicate_p 
 *)
+(* STOP. Try "LPredicate_Expre".
+and LPredicate =
+  LPredicate_id of
+    (Prop_Expre sion LBound,
+                  Large_Col) LPredicate_p
+*)
 and LPredicate_Expre =
   HLD of
     (Prop_Expre sion expre erpxE_LBound_Expre sion,
@@ -512,7 +518,7 @@ and Prop_Expre =
 and Small_Type =
   Small_Type_id of (Small_Type LBound, Large_Type, Small_Type) Small_Type_p
 and Large_Type =
-  Large_Type_id of (LPredicate) Large_Type_p
+  Large_Type_id of (LPredicate) Large_Col_p
 *)
 and Small_Col_Expre =
   HSY of
@@ -520,7 +526,7 @@ and Small_Col_Expre =
        Large_Col_Expre sion,
        Small_Col_Expre sion) (*(Small_Col_Expre sion)*) Small_Type_p
 and Large_Col_Expre =
-  HLY of (*(LPredicate_Expre sion)*) Large_Type_p
+  HLY of (*(LPredicate_Expre sion)*) Large_Col_p
 (*
 and Small_Type =(*temp*) 
 and Fm =
@@ -1071,6 +1077,7 @@ struct
   end;
   type Expression = Expression.t;
 end
+type Large_Type = Large_Type.t;
 
 (*********************)
 
@@ -1569,7 +1576,7 @@ end
 ;
 
 (*reminder
-datatype (*'Small_Type,'LPredicate*) Large_Type_p =
+datatype (*'Small_Type,'LPredicate*) Large_Col_p =
     (* no variables here! *)
     (* Terms of ? *)
   (** user-defined conglomerates: **)
@@ -1587,7 +1594,7 @@ datatype (*'Small_Type,'LPredicate*) Large_Type_p =
   (* OFamily has conglomerate size *)
   (* OSubtype (TyBind (x,X) ) *)
   (*
-  ('LPredicate, 'localPredicate) Large_Type_p
+  ('LPredicate, 'localPredicate) Large_Col_p
   | OSubtype of 'localLPredicate
   *)
 (*todo
