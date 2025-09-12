@@ -333,7 +333,7 @@ There are two typings:
 
 (***)
   
-datatype ((*'SetTerm, *)'Class, 'Class_to_Prop) Class_p =
+datatype ((*'SetTerm, *)'Class, 'Class_Prop_Fn) Class_p =
   (** 'Class means 'self here **)
   (** An arbitrary class constant(for demo): **)
     Cpc
@@ -349,26 +349,29 @@ datatype ((*'SetTerm, *)'Class, 'Class_to_Prop) Class_p =
   (* etc *)
   (**===========PERMANENTLY:=============**)
   (** Class comprehension: **)
-  | CpKappa of 'Class_to_Prop
+  | CpKappa of 'Class_Prop_Fn
   (* in this case, it is automatically assumed that type of the binding variable is OClass *)
 (*CLam
   (** Lambda-abstraction: **)
   | CpLam   of Class_Expre sion LBound (* avoid using it, maybe delete it*)
 *)
   (** Indefinite description: **)
-  | CpEps   of 'Class_to_Prop
+  | CpEps   of 'Class_Prop_Fn
   (** Definite description: **)
-  | CpIota  of 'Class_to_Prop
+  | CpIota  of 'Class_Prop_Fn
 (*
   | CpEnc   of 'SetTerm
 *)
 ;
 
 
+(*
+Large_Col            ===          Conglomerate
+Large_Col_Expresaion === DefinableConglomerate
+*)
 
 
-
-datatype ('Large_Type,'Prop,'Stmt,'Class_to_Prop,'Class) Prop_p =
+datatype ('Large_Col,'Prop,'Stmt,'Class_Prop_Fn,'Class) Prop_p =
 (** 'Prop means 'self here **)
   (**===========NECESSARY:=============**)
     PpBot
@@ -380,17 +383,17 @@ datatype ('Large_Type,'Prop,'Stmt,'Class_to_Prop,'Class) Prop_p =
   | PpOr    of 'Prop * 'Prop
   (* Simple variant of quantifiers don't need a type.
      For them "Class" is assumed to be the type of the bound variable.
-  | FSimpleFora of ('Class_to_Prop)
-  | FSimpleExis of ('Class_to_Prop)
+  | FSimpleFora of ('Class_Prop_Fn)
+  | FSimpleExis of ('Class_Prop_Fn)
   *)
-  | PpFora  of 'Large_Type * ('Class_to_Prop)
-  | PpExis  of 'Large_Type * ('Class_to_Prop)
-(** For quantifiers, "a type of variable" must be stated explicitly for variable binding. **)
+  | PpFora  of 'Large_Col * ('Class_Prop_Fn)
+  | PpExis  of 'Large_Col * ('Class_Prop_Fn)
+(** For quantifiers, "type of variable" must be stated explicitly for variable binding. **)
 (*| FTruth   of ('Class * 'Class * 'Class) *)
 
   | PpIn    of 'Class * 'Class
   (** **)
-  | PpIs    of 'Class * 'Class_to_Prop
+  | PpIs    of 'Class * 'Class_Prop_Fn
   (**===========TEMPORARY:=============**)
   | PpEq    of 'Class * 'Class
   | PpSet   of 'Class
@@ -448,10 +451,47 @@ and Char_List_Expre =
   HCL of (Char_Expre sion, Char_List_Expre sion) List_p
 *)
 (* Fm === Prop_Expression *)
-datatype ('Fm_LBound,'Large_Col) LPredicate_p =
-  LPpDef of 'Fm_LBound
+
+(**
+For the expression:
+"Fm_LBound"            as "'Class_Prop_Fn"
+"Large_Col_Expre sion" as "'Large_Col"
+(i.e.  ==="Large_Type" as "'Large_Col")
+
+"
+Class_Prop_Fn_Expre =?= Fm_LBound
+                    === (LVariable * Fm) 
+"
+**)
+
+type String = string; (* don't move it *)
+
+datatype ('Class_Prop_Fn,'Large_Col) LPredicate_p =
+  LPpDef of 'Class_Prop_Fn
 | LPpEmb of 'Large_Col
 ;
+(**
+
+1)
+type Class_Prop_Fn =
+  (Class -> Prop);
+
+2)
+type Class_Prop_Fn_Expre =
+  (Prop.Expression LBound);
+
+3)
+type Class_Prop_Fn_Expression_Expre =
+  (Prop.Expression.Expre erpxE_LBound_Expre);
+
+"predicate is a symbol that represents a property"
+
+"proposition" === Prop
+   "property" === Class_Prop_Fn
+  "predicate" === Class_Prop_Fn_Expression
+
+Inverse Polish notation is used for the naming of types.
+**)
 
 datatype
  'a_Expre erpxE_List_Expre = 
@@ -493,34 +533,37 @@ and TyPredicate_Expre =
     (Prop_Expre sion Expre erpxE_LBound_Expre sion, 
      Large_Col_Expre sion) TyPredicate_p 
 *)
-(* STOP. Try "LPredicate_Expre".
+(* STOP. Try "LPredicate_Expre". Why? *)
 and LPredicate =
   LPredicate_id of
     (Prop_Expre sion LBound,
-                  Large_Col) LPredicate_p
-*)
+       Large_Col_Expre sion) LPredicate_p
+(**)
 and LPredicate_Expre =
   HLD of
     (Prop_Expre sion expre erpxE_LBound_Expre sion,
-                              Large_Col_Expre sion) LPredicate_p
+                   Large_Col_Expre sion expre sion) LPredicate_p
   (** === ((Prop_Expre sion) LBound) **)
 and Class_Expre =
   HC of
     (  (*SetTerm_Expre sion,*)
            Class_Expre sion,
-      LPredicate_Expre sion) Class_p
+      LPredicate(*_Expre sion*)) Class_p
 and Prop_Expre =
   HP of
     (  Large_Col_Expre sion,
             Prop_Expre sion,
             Stmt_Expre sion,
-      LPredicate_Expre sion,
+      LPredicate(*_Expre sion*),
            Class_Expre sion) Prop_p
 (*
+ ('Large_Col,'Prop,'Stmt,'Class_Prop_Fn,'Class) Prop_p
 and Small_Type =
   Small_Type_id of (Small_Type LBound, Large_Type, Small_Type) Small_Type_p
 and Large_Type =
   Large_Type_id of (LPredicate) Large_Col_p
+and Large_Col =
+  Large_Col_id of (LPredicate) Large_Col_p
 *)
 and Small_Col_Expre =
   HSY of
@@ -610,13 +653,15 @@ and
   Char_Expre = char
 *)
 and
-(* cut
+(*
+Instead of it the one from the standard library is used:
   String =
     String_id of Char List
 and
+"type String = string;"
 *)
   String_Expre  = (* transparent version *)
-    SE_id of Char_Expre erpxE_List_Expre
+    SH_id of Char_Expre erpxE_List_Expre
 (*
 and
   String_Expre  = (* visible version *)
@@ -630,16 +675,17 @@ in
 *)
 and
   Variable =
-    Variable_id  of String_Expre sion
+     Name of String(*String_Expre sion*)
 and
   Variable_Expre =
-    HVariable of String_Expre sion expre sion
+    HName of String_Expre sion
+    (*String_Expre sion expre sion*)
 and
   LVariable =
     LVariable_id of Variable
 and
   LVariable_Expre =
-    HLVariable_id of Variable_Expre
+    LVariable_Expre_id of Variable_Expre
 and
   'a_expre sion = (** Type that adds variables and delayed computations. **)
   (*Variable: (EVar "х") represents (x:'a expression)*)
@@ -1062,36 +1108,41 @@ type Variable = Variable.t;
 
 (*********************)
 
-structure Large_Type_Base =
+structure Large_Col_Base =
 struct
   type t     = unit;(*todo?*)
   type Expre = Large_Col_Expre;
-end
+end;
 
-structure Large_Col_Expression_Base = Expression(Large_Type_Base);
+structure Large_Col_Expression_Base = Expression(Large_Col_Base);
 
-structure Large_Type =
+structure Large_Col =
 struct
-  open Large_Type_Base;
+  open Large_Col_Base;
   structure Expression = 
   struct
     structure Q = Display(Large_Col_Expression_Base); open Q;
   end;
   type Expression = Expression.t;
-end
+end;
+(* it is a unit anyway
+type Large_Col = Large_Col.t;
+*)
+(** Substructure: **)
+structure Large_Type = Large_Col.Expression;
 type Large_Type = Large_Type.t;
 
 (*********************)
 
 structure TyVariable_Base = BinaryProduct(
   structure A = Variable
-  structure B = Large_Type.Expression
+  structure B = Large_Col.Expression
 );
 
 structure TyVariable =
 struct
   structure Q = Display(TyVariable_Base); open Q;
-end
+end;
 type TyVariable = TyVariable.t;
 
 datatype 'at TyBound =
@@ -1107,7 +1158,7 @@ struct
   type t     = Variable;(*todo?*)
   type Expre = Large_Col_Expre;
   val
-end
+end;
 *)
 (*structure Unit_Expression_Base            = Expression(Unit_Base);*)
 
@@ -1189,13 +1240,15 @@ type Class = Class.t;
 
 (*********************)
 
-structure Stmt_Base : Type_Base_0 = Display(
+structure Stmt_Base : Type_Base_0 =
 struct
   type     t = unit;(*? todo*)
   type Expre = Stmt_Expre;
+(*
   val dstr_ref : (pp_state -> t -> string) ref = ref blank;
   fun dstr pp ce = !dstr_ref pp ce;
-end);
+*)
+end;
 
 
 structure Stmt_Expression_Base = Expression(Stmt_Base);

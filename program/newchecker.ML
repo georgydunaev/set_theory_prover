@@ -234,12 +234,16 @@ fun AList_HInject (A_HInject:'Char -> 'Char_Expre)
 );
 
 
-fun String_to_Expre      (s:String.t) : String.Expre =
-  (SE_id (AList_HInject numeral (explode s)));
+fun String_to_Expre (s:String.t) : String.Expre =
+  (SH_id (AList_HInject numeral (explode s)));
 
+(* (previous)
+fun vari (s:String) : String.Expression / Variable =
+ noVariable_id (EInject (String_to_Expre s));
+*)
+fun vari (s:String) : Variable = Name s;
 
-fun vari s           = Variable_id (EInject (String_to_Expre s));
-val vx :Variable     = vari "x";
+val vx : Variable     = vari "x";
 
 
 fun name (s:string) : Variable  = vari s;
@@ -529,17 +533,17 @@ fun String_dstr (pp:pp_state) (s:String.t) : string =
 
 fun String_Expre_dstr (pp:pp_state) (sh:String_Expre) : string = (*transparent? no? yes or no?*)
   case sh of
-    SE_id clh =>
+    SH_id clh =>
       (*cond pp*)
-      (* ("stri("^( *)  (*sic! stri, not SE_id. Yes or no? *)
+      (* ("stri("^( *)  (*sic! stri, not SH_id. Yes or no? *)
         surroundnew_dstr string_textquote special_Char_List_Expression_dstr ((*alqu*) pp) (EInject clh)
       (* )^")") *)
 
 (* OK, but too verbose
   case sh of
-    SE_id clh =>
+    SH_id clh =>
       (*cond pp*)
-      ("stri("^(  (*sic! stri, not SE_id. Yes or no? *)
+      ("stri("^(  (*sic! stri, not SH_id. Yes or no? *)
         surroundnew_dstr string_textquote Char_List_Expre_dstr (alqu pp) (EInject clh)
       )^")")
 *)
@@ -584,10 +588,10 @@ fun alvafu (pp:pp_state) (st:string) : string =
 
 fun Variable_dstr (pp:pp_state) (v:Variable  ) : string = (
   case v of
-    (Variable_id (es:String_Expression)) => (
+    (Name (es:String(*_Expression*))) => (
   let
      val st = (*smart_*)(*String_Expression_dstr*)
-     (String_Expression_dstr pp es)
+     (String_dstr pp es)
      (* instead of (String_dstr pp es) *)
   in
     (*if (#field_already_variable pp) then ("var("^st^")") else st*)
@@ -811,7 +815,7 @@ fun Char_List2Char_List_Expre (cl:Char.List.t) : Char.List.Expre =
 
 fun String2String_Expre (s:String.t) : String.Expre =
   case (explode s) of
-    (*stri*) cl => SE_id ((*!!!EInject*) (Char_List2Char_List_Expre cl))
+    (*stri*) cl => SH_id ((*!!!EInject*) (Char_List2Char_List_Expre cl))
 ;
 
 
@@ -1300,19 +1304,23 @@ case lh of
 
 **)
 
-fun Bind (v:Variable) (f:Prop.Expression)
+fun Bind0 (v:Variable) (f:Prop.Expression)
 : Prop.Expression LBound =
 (
   (* (EInject (HLD *)
   (LBound_id (LBind ((LVariable_id v), f)))
   (* )) *)
 );
+
+fun Bind v f = LPredicate_id (LPpDef (Bind0 v f));
 (* OR
 fun predBind  v f =  EInject (HLD (LBound_id (LBind (v, f))));?*)
-
-fun newFora (a,b) : Prop_Expre sion =
+(*** NO NEED ANYMORE
+fun newFora
+  ((a,b):Large_Col_Expre sion * LPredicate_Expre sion)
+  : Prop_Expre sion =
   EInject (HP (PpFora (a,b)));
-
+***)
 (*aaaa
 fun newBind (v:Variable.Expre) (f:Prop.Expression.Expre) 
 : Prop.Expression.LBound.Expre =
@@ -1322,7 +1330,7 @@ fun newBind (v:Variable.Expre) (f:Prop.Expression.Expre)
   (* )) *)
 );
 *)
-nhh
+(*hhh*)
 (** Synonyms. (The types may be explicitly specified here later.) **)
 (* (0) *)
 val HPBot   : Prop.Expre = HP PpBot ;
@@ -1412,24 +1420,26 @@ newchecker.ML:1400: error: Type error in function application.
          (Different type constructors)
 Found near FFora (ty, (Bind v f))
 *)
-
-(** Curried constructors for classes **)
-fun f1 (elty : Large_Type) : Large_Col_Expre sion =
+(*
+fun f1' (elty : Large_Type) : Large_Col_Expre sion =
   elty(*(EInject (LPpDef tyv))*);
-
+*)
+(** Curried constructors for classes **)
+(*
 fun gg (pelb : Prop_Expre sion LBound)
   : Prop_Expre sion expre erpxE_LBound_Expre sion =
   (EInject (HLB pelb));
 
-fun f2 (pelb : Prop_Expre sion LBound)
+fun fu2 (pelb : Prop_Expre sion LBound)
   : LPredicate_Expre sion =
   (EInject (HLD (LPpDef (gg pelb))));
-
+*)
+fun fu2 x = x;
 
 fun Fora ((v,ty):TyVariable) f =
-  FFora (fy1 ty, fy2 (Bind v f));
+  FFora (ty, fu2 (Bind v f));
 fun Exis ((v,ty):TyVariable) f =
-  FExis (fy1 ty, fy2 (Bind v f));
+  FExis (ty, fu2 (Bind v f));
 
 
 
@@ -1604,9 +1614,10 @@ val TFm = TLarge_TypeTerms OProp;
 *)
 
 val CEVar  = EVar;
+(*del
 val toPred (*(pelb:Prop_Expre sion LBound)*)= EInject o HD;
 fun toPred2 x = x;
-
+*)
 (*todo:
 fun ghjk (pe : LPredicate_Expre sion) : Prop.Expression LBound  = (
   case pe of
@@ -1895,7 +1906,7 @@ val Large_Type_dstr_ref  =
 fun VariabOc_toString (st:pp_state) ((w,ltey):TyVariable) : string =
   
   case w of
-    (Variable_id se) =>
+    (Name se) =>
 (*  (namelvl (na,lvl,h)) => *)
   (
     (Variable.dstr st w)
@@ -2107,7 +2118,11 @@ fun Small_Type_pp (st:pp_state)
 (** with term-to-type shift: **)
 (* TODO: check that everything is okay with encoding-decoding of large types *)
 and
-  Large_Type_p_pp (st:pp_state) (ty:Large_Type_p) : string =
+(**
+todo:
+Update to Large_Type_pp later.
+**)
+  Large_Col_p_pp (st:pp_state) (ty:Large_Col_p) : string =
   case ty of
 (*todo
   | OSmallType smty => (Small_Type_pp (st:pp_state) smty) (* silent SML-subtyping *)
@@ -2123,7 +2138,7 @@ and
     EVar       v   => (Variable_toColoredString st(*(#field_cur st):Nat.t*) v (TYPE_COLOR))
   | EInject (HLY a) =>
     (*if true then*)
-      (Large_Type_p_pp st(*cntinc st*) a)^""^"Term"
+      (Large_Col_p_pp st(*cntinc st*) a)^""^"Term"
 (*    else
       colfofx TYPE_COLOR "Term" (!Large_Col_Expression_dstr_ref (cntinc st) a) *)
       
@@ -2165,7 +2180,7 @@ in
 end
 *)
 
-fun Large_Col_Expression_dstr st ty = Large_Type.Expression.dstr st ty;
+fun Large_Col_Expression_dstr st ty = Large_Col.Expression.dstr st ty;
 
 
 (*
