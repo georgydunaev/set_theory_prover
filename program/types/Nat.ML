@@ -163,7 +163,7 @@ val Nat_Expression_Expression_Expression_dstr : (pp_state) -> Nat.Expression.Exp
   higher_dstr Nat_Expression_Expression_Expression_Expression_dstr_ref
     Nat_Expression_Expression_dstr;
 
-val _ = Nat_Expression_Expression_Expression_dstr_ref :=   
+val _ = Nat_Expression_Expression_Expression_dstr_ref :=
   Nat_Expression_Expression_Expression_dstr;
 
 (*...*)

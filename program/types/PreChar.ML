@@ -15,7 +15,7 @@ struct
   local
     type Alphabet_t = t
   in
-*)  
+*)
 (* It seems like there no need in
 "
 datatype Alphabet_Expre = (*transparent*)
@@ -184,7 +184,7 @@ struct
      (* It is possible, since Char has no non-trivial constructors.*)
     (*but it's better to do it via datatype *)
     fun HInject    (x:Char) : Char_Expre = x; (*BAD NAMING!*)
-    
+
     fun to_expre (x:Char) : Char_Expre = x;
     fun of_expre (x:Char_Expre) : Char = x; (* since Char is just an Enumeration, it is possible *)
   end

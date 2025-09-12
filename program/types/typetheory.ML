@@ -10,17 +10,17 @@ datatype 'a Id =
      A constructor of zero valency is called a "constant constructor".
      An inductive type with only constant constructors is called a "scoped enumeration".
      (It is effectively the same as "enum class" from C++11.)
-     It is called just "enumeration" or even "enum" for brevity. 
-     If a is an enumeration, then the type a_Expre of primitive expressions of 'a 
+     It is called just "enumeration" or even "enum" for brevity.
+     If a is an enumeration, then the type a_Expre of primitive expressions of 'a
      is equivalent to a. So to avoid the repetition of the code,
       the following polytype is introduced.
      The naming of the type variables:
      "'a_enum" means that it is expected to be an enumeration,
      "'a_expression" requires it to be an expression,
-     "'a_expre"      requires it to be "semiexpression".     
+     "'a_expre"      requires it to be "semiexpression".
     *)
-    
-(*********************)   
+
+(*********************)
 
 signature Type_Base_0 =
 sig
@@ -30,7 +30,7 @@ end;
 
 
 (** ENUMERATIONS **)
-    
+
 datatype 'a_enum Enumeration_Expre =
   numeral of 'a_enum
 ;
@@ -89,7 +89,7 @@ datatype Nat_t =
 
 (**** NO NEED ANYMORE, DUE TO EXTENSION OF THE STANDARD LIBRARY
 structure Y =
-struct 
+struct
   open Y_Digit;
 end
 (* It is possible to import same-named structure: *)
@@ -131,7 +131,7 @@ type String   = Char_Expre erpxE_list_Expre sion;
 type Variable = String Expression;
 *)
 
-(***** 
+(*****
 ========
 SYNONYMS
 ========
@@ -149,7 +149,7 @@ datatype ('LVariable, 'a_Expression) LBound_p =
 datatype Small_Type_LBound_Expre =
    HSYLB
 and
- 'a_Expre erpxE_List_Expre = 
+ 'a_Expre erpxE_List_Expre =
   HL of ('a_Expre sion, 'a_Expre erpxE_List_Expre sion) List_p
 and
   Family =
@@ -216,7 +216,7 @@ datatype (*'Small_Type,'LPredicate*) Large_Col_p =
   (** user-defined conglomerates: **)
 (*todo
     ODef of 'LPredicate
-*)    
+*)
   (**  pre-defined conglomerates: **)
     OProp  (* (lam C, (C subset of { {} } ) ) , but may be better to keep underspecified *)
   (* size of OProp is unspecified *)
@@ -239,7 +239,7 @@ datatype (*'Small_Type,'LPredicate*) Large_Col_p =
 
 
 (* " PCheat_tree" *)
-datatype 
+datatype
   ('Stmt, 'Prop_Expression, 'self, 'Ctx_Expression, 'Variable,'Theory_Expression,
   'Large_Obj_Expression,'Large_Type,'Class_Expression,'LVariable) Prf_p
  =
@@ -287,7 +287,7 @@ datatype
 ;
 
 
-datatype ('Small_Type,'Class,'Ctx,'Theory,'Unit,'Bool,'String)  Small_Obj_p = 
+datatype ('Small_Type,'Class,'Ctx,'Theory,'Unit,'Bool,'String)  Small_Obj_p =
     SDpCtx        of    'Ctx
   | SDpTheory     of 'Theory
 (* LATER
@@ -297,7 +297,7 @@ datatype ('Small_Type,'Class,'Ctx,'Theory,'Unit,'Bool,'String)  Small_Obj_p =
 *)
 (* ?
   | SDpProp       of   'Prop
-*)  
+*)
   | SDpUnit       of    'Unit
   | SDpBool       of    'Bool
   | SDpString     of  'String
@@ -332,7 +332,7 @@ There are two typings:
 
 
 (***)
-  
+
 datatype ((*'SetTerm, *)'Class, 'Class_Prop_Fn) Class_p =
   (** 'Class means 'self here **)
   (** An arbitrary class constant(for demo): **)
@@ -406,12 +406,12 @@ datatype ('Large_Col,'Prop,'Stmt,'Class_Prop_Fn,'Class) Prop_p =
   | PpCF    of string (*temporary*)
 ;
 
-datatype ('Theory, 'Ctx, 'Fm) Stmt_p = 
+datatype ('Theory, 'Ctx, 'Fm) Stmt_p =
     ApStmt  of 'Theory * 'Ctx * 'Fm
 ;
 
 (* OBSOLETE?
-datatype ('Fm_List) Ctx_p = 
+datatype ('Fm_List) Ctx_p =
     XpCtx  of 'Fm_List
 ;
 *)
@@ -426,7 +426,7 @@ datatype Theory_p =  (* todo: rename to (Theory_Expre sion)? *)
 ;
 
 
-datatype 
+datatype
   ('a,'self) List_p =
     LpNil
   | LpCons of 'a * 'self
@@ -439,15 +439,15 @@ datatype 'A List =
 "
 **)
 (*
-datatype 
+datatype
   'Fm_List Ctx_p =
-     Ctx_id  of 'Fm_List 
+     Ctx_id  of 'Fm_List
 ;*)
 
 (*
 datatype Char_List =
   TCL of (Char, Char_List) List_p
-and Char_List_Expre = 
+and Char_List_Expre =
   HCL of (Char_Expre sion, Char_List_Expre sion) List_p
 *)
 (* Fm === Prop_Expression *)
@@ -460,7 +460,7 @@ For the expression:
 
 "
 Class_Prop_Fn_Expre =?= Fm_LBound
-                    === (LVariable * Fm) 
+                    === (LVariable * Fm)
 "
 **)
 
@@ -494,9 +494,9 @@ Inverse Polish notation is used for the naming of types.
 **)
 
 datatype
- 'a_Expre erpxE_List_Expre = 
+ 'a_Expre erpxE_List_Expre =
   HL of
-    ('a_Expre sion, 
+    ('a_Expre sion,
      'a_Expre erpxE_List_Expre sion) List_p
 (* cut
 and
@@ -530,8 +530,8 @@ and 'a_Expression_Expre erpxE_LBound_Expre =
 (*
 and TyPredicate_Expre =
   HYD of
-    (Prop_Expre sion Expre erpxE_LBound_Expre sion, 
-     Large_Col_Expre sion) TyPredicate_p 
+    (Prop_Expre sion Expre erpxE_LBound_Expre sion,
+     Large_Col_Expre sion) TyPredicate_p
 *)
 (* STOP. Try "LPredicate_Expre". Why? *)
 and LPredicate =
@@ -573,7 +573,7 @@ and Small_Col_Expre =
 and Large_Col_Expre =
   HLY of (*(LPredicate_Expre sion)*) Large_Col_p
 (*
-and Small_Type =(*temp*) 
+and Small_Type =(*temp*)
 and Fm =
   Fm_id of
 and Fm_Expression = Prop_Expre sion expre sion
@@ -590,7 +590,7 @@ and SetTerm_Expre =
 and Stmt_Expre =
   (*HA of (Theory_Expre sion,Ctx_Expre sion,Fm_Expre sion) pStmt*)
   HA of (Theory_Expre sion,Ctx_Expre sion,Prop_Expre sion expre sion) Stmt_p
-and Theory_Expre = 
+and Theory_Expre =
   HI of Theory_p
 and
   Prf =
@@ -600,8 +600,8 @@ and
 (* If neccessary:
 and
   Prf_Expre
-  Prf_Expre_id of (Stmt_Expre sion, Prop_Expre sion expre sion, 
-  Prf_Expre sion, 
+  Prf_Expre_id of (Stmt_Expre sion, Prop_Expre sion expre sion,
+  Prf_Expre sion,
   Ctx_Expre sion expre sion, Variable_Expre sion, Theory_Expre sion expre sion,
    Large_Obj_Expre sion, Large_Col_Expre sion,
    Class_Expre sion expre sion, LVariable_Expre sion) Prf_p
@@ -626,7 +626,7 @@ and Ctx =
   Ctx_id of Fm List
 *)
 (*
-and Ctx_Expre = 
+and Ctx_Expre =
   HX of Fm_Expre erpxE_List_Expre sion
 *)
 (* OR better *)
@@ -669,7 +669,7 @@ and
 *)
 (*
 type String_Expre = ?
-local 
+local
   type String_Expre = Char_Expre erpxE_List_Expre
 in
 *)
@@ -703,11 +703,11 @@ and (* The type of semiexpression of the type of expressions of type 'a. *)
     HVar    of  Variable_Expre sion
   | HInject of 'a_expression (*Expre sion*) (*transparent?*)
   | HLazy   of 'a_expression expre sion expre sion
-  (* this is optional: 
+  (* this is optional:
  "| newHVal       of Value_Expre sion", but is an overcomplication
   *)
 and Large_Obj_Expre = (* = Half of Value*)
-    HLR of 
+    HLR of
          (Class_Expre sion,
            Prop_Expre sion,
          Family_Expre sion,
@@ -821,11 +821,11 @@ struct
   type Expre = A.Expre erpxE_List_Expre;
 end;
 
-functor Expression (A:Type_Base_0) (*: Type_Base*) = 
+functor Expression (A:Type_Base_0) (*: Type_Base*) =
 struct
   type t     = A.Expre sion      ;
   type Expre = A.Expre sion expre;
-(*  
+(*
   val dstr_ref : (pp_state -> t -> string) ref = ref blank;
   fun dstr pp ce = !dstr_ref pp ce;
 *)
@@ -844,7 +844,7 @@ struct
   type Expre = (A.Expre sion) * (B.Expre sion);
 
   val dstr_ref : (pp_state -> t -> string) ref = ref blank;
-  fun dstr pp ce = !dstr_ref pp ce;  
+  fun dstr pp ce = !dstr_ref pp ce;
 end;
 
 
@@ -884,7 +884,7 @@ struct
     type Expression = Expression.t;
   end;
   type Expression = Expression.t;
-  
+
     end;
     type Expression = Expression.t;
   end;
@@ -893,7 +893,7 @@ end;
 type Unit = Unit.t;
 
 (*********************)
-  
+
 
 
 structure Bool_Expression_Base            = Expression(Bool_Base);
@@ -922,7 +922,7 @@ struct
         end;
         type Expression = Expression.t;
       end;
-      type Expression = Expression.t; 
+      type Expression = Expression.t;
     end;
     type Expression = Expression.t;
   end;
@@ -1018,17 +1018,17 @@ struct
   open Char; (* structure from the standard library *)
   structure Q = Display(Char_Base);
   open Q;
-  structure List = 
+  structure List =
   struct
     open Char_List_Base;
-    structure Expression = 
+    structure Expression =
     struct
        open Char_List_Expression_Base
     end;
     type Expression = Expression.t;
   end;
   type List = List.t;
-  structure Expression = 
+  structure Expression =
   struct
      open Char_Expression_Base
   end;
@@ -1055,7 +1055,7 @@ struct
   open String; (* structure from the standard library *)
   structure Q = Display(String_Base);
   open Q;
-  structure Expression = 
+  structure Expression =
   struct
     structure Q = Display(String_Expression_Base); open Q;
     open String_Expression_Base
@@ -1089,10 +1089,10 @@ structure Variable_Expression_Expression_Base = Expression(Variable_Expression_B
 structure Variable =
 struct
   structure Q = Display(Variable_Base); open Q;
-  structure Expression = 
+  structure Expression =
   struct
     structure Q = Display(Variable_Expression_Base); open Q;
-    structure Expression = 
+    structure Expression =
     struct
       structure Q = Display(Variable_Expression_Expression_Base); open Q;
 (*      open Variable_Expression_Expression_Base *)
@@ -1119,7 +1119,7 @@ structure Small_Col_Expression_Base = Expression(Small_Col_Base);
 structure Small_Col =
 struct
   open Small_Col_Base;
-  structure Expression = 
+  structure Expression =
   struct
     structure Q = Display(Small_Col_Expression_Base); open Q;
   end;
@@ -1145,7 +1145,7 @@ structure Large_Col_Expression_Base = Expression(Large_Col_Base);
 structure Large_Col =
 struct
   open Large_Col_Base;
-  structure Expression = 
+  structure Expression =
   struct
     structure Q = Display(Large_Col_Expression_Base); open Q;
   end;
@@ -1191,7 +1191,7 @@ end;
 (*********************)
 
 
-structure Prop_Base : Type_Base_0 = 
+structure Prop_Base : Type_Base_0 =
 struct
   type     t = unit;(*? todo*)
   type Expre = Prop_Expre;
@@ -1207,13 +1207,13 @@ structure Prop_Expression_List_Expression_Base = Expression(Prop_Expression_List
 structure Prop =
 struct
   structure Q = Display(Prop_Base); open Q;
-  structure Expression = 
+  structure Expression =
   struct
     structure Q = Display(Prop_Expression_Base); open Q;
-    structure List = 
+    structure List =
     struct
       open Prop_Expression_List_Base;
-      structure Expression = 
+      structure Expression =
       struct
         open Prop_Expression_List_Expression_Base
       end;
@@ -1230,7 +1230,7 @@ type 'b expression = 'b expre sion;
 
 (*********************)
 
-structure Class_Base : Type_Base_0 = 
+structure Class_Base : Type_Base_0 =
 struct
   type     t = unit;(*? todo*)
   type Expre = Class_Expre;
@@ -1246,13 +1246,13 @@ structure Class_Expression_List_Expression_Base = Expression(Class_Expression_Li
 structure Class =
 struct
   structure Q = Display(Class_Base); open Q;
-  structure Expression = 
+  structure Expression =
   struct
     open Class_Expression_Base
-    structure List = 
+    structure List =
     struct
       open Class_Expression_List_Base;
-      structure Expression = 
+      structure Expression =
       struct
         open Class_Expression_List_Expression_Base
       end;
@@ -1284,13 +1284,13 @@ structure Stmt_Expression_List_Expression_Base = Expression(Stmt_Expression_List
 structure Stmt =
 struct
   structure Q = Display(Stmt_Expression_Base); open Q;
-  structure Expression = 
+  structure Expression =
   struct
     open Stmt_Expression_Base
-    structure List = 
+    structure List =
     struct
       open Stmt_Expression_List_Base;
-      structure Expression = 
+      structure Expression =
       struct
         open Stmt_Expression_List_Expression_Base
       end;
@@ -1304,7 +1304,7 @@ type Stmt = Stmt.t;
 
 (*********************)
 
-structure Theory_Base : Type_Base_0 = 
+structure Theory_Base : Type_Base_0 =
 struct
   type     t = unit;(*? todo*)
   type Expre = Theory_Expre;
@@ -1319,15 +1319,15 @@ structure Theory_Expression_List_Expression_Base = Expression(Theory_Expression_
 
 structure Theory =
 struct
-  structure Q = Display(Theory_Base); open Q;  
-  structure Expression = 
+  structure Q = Display(Theory_Base); open Q;
+  structure Expression =
   struct
     structure Q = Display(Theory_Expression_Base); open Q;
 (*    open Theory_Expression_Base*)
-    structure List = 
+    structure List =
     struct
       open Theory_Expression_List_Base;
-      structure Expression = 
+      structure Expression =
       struct
         open Theory_Expression_List_Expression_Base
       end;
@@ -1343,7 +1343,7 @@ type Theory = Theory.t;
 (*********************)
 (*new*)
 (*
-datatype Ctx = 
+datatype Ctx =
   Ctx_id of Fm List;
 
 Ctx = Prop.Expression.List;
@@ -1353,7 +1353,7 @@ or even
 Ctx.Expre = Prop.Expression.List.Expre
 *)
 
-structure Ctx_Base : Type_Base_0 = 
+structure Ctx_Base : Type_Base_0 =
 struct
   type     t = Ctx(*Prop.Expression.List*)(*Fm List*);(*? todo*)
   type Expre = Ctx_Expre;(*Prop.Expression.List.Expre*);
@@ -1371,13 +1371,13 @@ structure Ctx_Expression_List_Expression_Base = Expression(Ctx_Expression_List_B
 structure Ctx =
 struct
   structure Q = Display(Ctx_Expression_Base); open Q;
-  structure Expression = 
+  structure Expression =
   struct
     open Ctx_Expression_Base
-    structure List = 
+    structure List =
     struct
       open Ctx_Expression_List_Base;
-      structure Expression = 
+      structure Expression =
       struct
         open Ctx_Expression_List_Expression_Base
       end;
@@ -1406,14 +1406,14 @@ struct
   fun to_list ((List_id l):'a List) : 'a list = (
     case l of
       pLNil           => []
-    | pLCons (he, ta) => he::(to_list ta)  (*todo: optimize*) 
+    | pLCons (he, ta) => he::(to_list ta)  (*todo: optimize*)
   );
 
   fun of_list (l:'a list) : 'a List = (List_id (
     case l of
       []      => pLNil
     | he::ta  => pLCons (he, (of_list ta)) (*todo: optimize*)
-  ));  
+  ));
 
 end;
 
@@ -1565,7 +1565,7 @@ Value = Large_Obj
 (** it is impossible to use it, due to innate open-endedness
 signature TypeSig =
 sig
-  
+
 end;
 
 signature TypeTheorySig =
@@ -1586,7 +1586,7 @@ end;
 signature DependentTypeTheorySig =
 sig
   include TypeTheorySig;
-(*todo: add 
+(*todo: add
   val Type2Term : Type -> Term;
 *)
 end;
@@ -1629,13 +1629,13 @@ structure Small_Obj_Expression_List_Expression_Base = Expression(Small_Obj_Expre
 structure Small_Obj =
 struct
   structure Q = Display(Small_Obj_Expression_Base); open Q;
-  structure Expression = 
+  structure Expression =
   struct
     open Small_Obj_Expression_Base
-    structure List = 
+    structure List =
     struct
       open Small_Obj_Expression_List_Base;
-      structure Expression = 
+      structure Expression =
       struct
         open Small_Obj_Expression_List_Expression_Base
       end;
@@ -1657,7 +1657,7 @@ struct
 
   structure Col = Small_Col;
   type Col = Small_Col.t;
-  
+
   type Term  = Small_Obj.Expression;
   type Type  = Small_Col.Expression;
 
@@ -1684,7 +1684,7 @@ datatype (*'Small_Type,'LPredicate*) Large_Col_p =
   (** user-defined conglomerates: **)
 (*todo
     ODef of 'LPredicate
-*)    
+*)
   (**  pre-defined conglomerates: **)
     OProp  (* (lam C, (C subset of { {} } ) ) , but may be better to keep underspecified *)
   (* size of OProp is unspecified *)
@@ -1704,7 +1704,7 @@ datatype (*'Small_Type,'LPredicate*) Large_Col_p =
 *)
 ;
 *)
-  datatype ('Class,(*'Set,*)'Prop,'Family) Large_Data_p = 
+  datatype ('Class,(*'Set,*)'Prop,'Family) Large_Data_p =
     DClass      of  'Class
 (*
   | DSet        of  'Set
@@ -1744,13 +1744,13 @@ structure Large_Obj_Expression_List_Expression_Base = Expression(Large_Obj_Expre
 structure Large_Obj =
 struct
   structure Q = Display(Large_Obj_Expression_Base); open Q;
-  structure Expression = 
+  structure Expression =
   struct
     open Large_Obj_Expression_Base
     structure List = (* NO NEED: A COPY *)
     struct
       open Large_Obj_Expression_List_Base;
-      structure Expression = 
+      structure Expression =
       struct
         open Large_Obj_Expression_List_Expression_Base
       end;
@@ -1779,13 +1779,13 @@ type Large_Type = Large_Col.Expre sion;
 
 
 structure Large (*: TypeTheorySig*) =
-struct  
+struct
   structure Obj = Large_Obj;
   type Obj = Large_Obj.t;(* useless? *)
 
   structure Col = Large_Col;
   type Col = Large_Col.t;
-  
+
   type Term  = Large_Obj.Expression;
   type Type  = Large_Col.Expression;
 end;

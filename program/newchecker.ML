@@ -424,7 +424,7 @@ Char_List_Expre === (Char.List.Expre)
   | LpCons ((ce,  ta):(Char.Expression) * (Char.List.Expression)) =>
       (general_Char_Expression_dstr (aqreset pp) ce)
       ^"::"^
-      (general_Char_List_Expression_dstr (alqu pp) ((*EInject*) ((*HL*) ta))) 
+      (general_Char_List_Expression_dstr (alqu pp) ((*EInject*) ((*HL*) ta)))
 (* this is not good, but works:
       (Char.Expression_dstr pp ce)
       ^
@@ -436,7 +436,7 @@ Avoid synonyms because of this
 
 fun asdfg (x: (Char.List.Expre sion) ) : (Char.List.Expre sion) =
   case x of
-    EVar   (v:Variable) => EVar v 
+    EVar   (v:Variable) => EVar v
   | EInject (clh) =>  EInject (Char.List.Expre_id clh)
   | ELazy   u => ERROR "laterrr"
   | EVal   (va:Value) => EVal va
@@ -455,7 +455,7 @@ Char_List_Expre === (Char.List.Expre)
   | LpCons ((ce,  ta):(Char.Expression) * (Char.List.Expression)) =>
       (special_Char_Expression_dstr (aqreset pp) ce)
       ^""^
-      (special_Char_List_Expression_dstr (alqu pp) ((*EInject*) ((*HL*) ta))) 
+      (special_Char_List_Expression_dstr (alqu pp) ((*EInject*) ((*HL*) ta)))
 
 (*
 fun special_Char_List_Expre_dstr (pp:pp_state) ((HL clh):Char.List.Expre) : string =
@@ -676,7 +676,7 @@ fun sion_dstr(*_hlp*) (*a_dstr:'a -> string*)
   ""(*^"|]"*))
 and Expression_Expre_dstr (*transparent*)
  (ae_dstr:(pp_state) -> 'a_Expression -> string)
- (pp:pp_state) (aeh:'a_Expression expre) : string = ( 
+ (pp:pp_state) (aeh:'a_Expression expre) : string = (
  (* ("<"^( *)
   Expression_surround (aqreset pp) (
     case aeh of
@@ -1322,7 +1322,7 @@ fun newFora
   EInject (HP (PpFora (a,b)));
 ***)
 (*aaaa
-fun newBind (v:Variable.Expre) (f:Prop.Expression.Expre) 
+fun newBind (v:Variable.Expre) (f:Prop.Expression.Expre)
 : Prop.Expression.LBound.Expre =
 (
   (* (EInject (HLD *)
@@ -1628,7 +1628,7 @@ fun ghjk (pe : LPredicate_Expre sion) : Prop.Expression LBound  = (
 );
 
 (**  Semantics of Large_Type **)
-fun sem (lte:(*Large_Type*)Large_Col_Expre sion) (freshv:Variable list ref) 
+fun sem (lte:(*Large_Type*)Large_Col_Expre sion) (freshv:Variable list ref)
 : LPredicate_Expre sion
 (*: Prop.Expression LBound *)
 =
@@ -1731,7 +1731,7 @@ fun Variable_toColoredString (cur:Nat.t) (v:Variable) (COLOR:string ref) : strin
 fun Variable_toColoredString pp w _ = Variable.dstr pp w;
 
 (*
-CEInject (CHVar v) 
+CEInject (CHVar v)
 |->
 CEVar v
 *)
@@ -1812,7 +1812,7 @@ fun Small_Type_color_freevar ((EInject (HSY smty)):Small_Col_Expre sion) =
 
 fun Large_Type_color_freevar ((EInject (HLY ty)):Large_Col_Expre sion) =
   case ty of
-(*todo 
+(*todo
   | OSmallType smty => Small_Type_color_freevar smty
 *)
     OClass          => FREE_OBJ_VAR_COLOR
@@ -1853,7 +1853,7 @@ val pp_init : pp_state =
 {
   field_already_quoted   = false,
   field_already_variable = false
-(*  
+(*
   field_cur   = Nat.zero,
   field_bound = [],
   field_cnt   = 0  (*quotecnt*)
@@ -1904,7 +1904,7 @@ val Large_Type_dstr_ref  =
 *)
 (***todo
 fun VariabOc_toString (st:pp_state) ((w,ltey):TyVariable) : string =
-  
+
   case w of
     (Name se) =>
 (*  (namelvl (na,lvl,h)) => *)
@@ -2141,7 +2141,7 @@ and
       (Large_Col_p_pp st(*cntinc st*) a)^""^"Term"
 (*    else
       colfofx TYPE_COLOR "Term" (!Large_Col_Expression_dstr_ref (cntinc st) a) *)
-      
+
   (*
   ( * string_termquote * ) (Large_Type_pp (cntinc st) a ) ^ "Term"
   *)
@@ -2216,7 +2216,7 @@ fun smalltypeof (sva:SmallTT_Term) : Small_Type =
 
 fun smalltypeof (sva:Small.Obj.Expression) : Small_Col_Expre sion =
   case sva of
-    (EInject (HSR hsva)) => (  
+    (EInject (HSR hsva)) => (
 (EInject (HSY (
   case hsva of
  (* SEVariable v i => SYpVariable *)
