@@ -210,7 +210,7 @@ datatype ((*'Small_Type_LBound,*) 'Large_Type, 'Small_Type) Small_Col_p =
 *)
 ;
 
-datatype (*'Small_Type,'LPredicate*) Large_Col_p =
+datatype ('Small_Col(*,'LPredicate*)) Large_Col_p =
     (* no variables here! *)
     (* Terms of ? *)
   (** user-defined conglomerates: **)
@@ -220,7 +220,9 @@ datatype (*'Small_Type,'LPredicate*) Large_Col_p =
   (**  pre-defined conglomerates: **)
     OProp  (* (lam C, (C subset of { {} } ) ) , but may be better to keep underspecified *)
   (* size of OProp is unspecified *)
-  | OSet   (* (lam C, (C set)), aka  ((lam C, exists Q, C in Q) *)
+  | OSet (* contains all Small.Col if subtyping is enabled *)
+  (* (lam C, (C set)), aka  ((lam C, exists Q, (C in Q) /\ (C nonempty)) 
+  *)
   (* OSet has class size *)
   | OClass (* corresponds to predicate (lam C, Top) *)
   (* OClass has conglomerate size *)
@@ -231,9 +233,12 @@ datatype (*'Small_Type,'LPredicate*) Large_Col_p =
   ('LPredicate, 'localPredicate) Large_Col_p
   | OSubtype of 'localPredicate
   *)
-(*todo
-  | OSmall_Type of 'Small_Type
-*)
+(*todo*)
+  (**
+  Any small coollection is (automatically) also a large collection:
+  **)
+  | OSmall of 'Small_Col
+(**)
 ;
 
 
@@ -287,7 +292,7 @@ datatype
 ;
 
 
-datatype ('Small_Type,'Class,'Ctx,'Theory,'Unit,'Bool,'String)  Small_Obj_p =
+datatype ('Small_Col,'Class,'Ctx,'Theory,'Unit,'Bool,'String)  Small_Obj_p =
     SDpCtx        of    'Ctx
   | SDpTheory     of 'Theory
 (* LATER
@@ -302,15 +307,26 @@ datatype ('Small_Type,'Class,'Ctx,'Theory,'Unit,'Bool,'String)  Small_Obj_p =
   | SDpBool       of    'Bool
   | SDpString     of  'String
 
-  | SDpSmall_Type  of 'Small_Type(* no modifictors *)
+(**
+Later, the universes will be added, but for now:
+"SDpSmall_Col" just simply adds all small collections as small objects of type "OSet".
+(because any small collections is required to be a set)
+**)
+  | SDpSmall_Col of 'Small_Col(* no modifictors *)
 (*
   | SELarge_Type of 'Large_Type
 *)
-
-  (* Is SEDec useful? *)
-  | SDpDec       of 'Class * 'Small_Type
+  (* Is SDpDec useful? *)
+  | SDpDec       of 'Class * 'Small_Col
 ;
+(**
+(1)
+  (smalltypeof (SDpSmall_Col so)) === OSet
 
+(2)
+  (typeof (VSmall (so:Small_Obj))) === 
+    (OSmall (smalltypeof so))
+**)
 
 (************ OLDCODE , todo: update! *)
 datatype
@@ -318,7 +334,7 @@ datatype
   (**** Arbitrary, potentially large objects: ****)
     VClass      of  'Class
 
-  | VSmall      of  'Small_Obj
+  | VSmall_Obj  of  'Small_Obj
   | VProp       of  'Prop
   | VFamily     of  'Family
 (* "Value" = "AnyTerm", except from itself and other either technical or paradox-risky things: conglomerates, simulations, encoder-decoders, quotations-antiquotations *)
@@ -328,6 +344,15 @@ There are two typings:
 
 *)
   | VDec        of ('Class) * ('Large_Col)
+(**
+If a class "c" is indeed in the conglomerate "lo".
+Then "VDec (c, li)" is a large object of a collection "li".
+Otherwise, it is a default large object of a collection "li".
+"VDec" "unmodels" "c" w.r.t. the model of a collection "li".
+Therefore all large collections are required to be non-empty.
+
+**)
+;
 (************)
 
 
@@ -370,6 +395,7 @@ Large_Col            ===          Conglomerate
 Large_Col_Expresaion === DefinableConglomerate
 *)
 
+  
 
 datatype ('Large_Col,'Prop,'Stmt,'Class_Prop_Fn,'Class) Prop_p =
 (** 'Prop means 'self here **)
@@ -549,7 +575,10 @@ and Class_Expre =
     (  (*SetTerm_Expre sion,*)
            Class_Expre sion,
       LPredicate(*_Expre sion*)) Class_p
-and Prop_Expre =
+(*
+
+*)
+and Prop_Expre =  (* Fm = Prop.Expression *)
   HP of
     (  Large_Col_Expre sion,
             Prop_Expre sion,
@@ -569,9 +598,10 @@ and Small_Col_Expre =
   HSY of
     ((*Small_Type_LBound_Expre sion,*)
        Large_Col_Expre sion,
-       Small_Col_Expre sion) (*(Small_Col_Expre sion)*) Small_Col_p
+       Small_Col_Expre sion) Small_Col_p
 and Large_Col_Expre =
-  HLY of (*(LPredicate_Expre sion)*) Large_Col_p
+  HLY of (*(LPredicate_Expre sion)*) 
+      (Small_Col_Expre sion) Large_Col_p
 (*
 and Small_Type =(*temp*)
 and Fm =
@@ -835,18 +865,41 @@ end;
 type ('a, 'b) BinaryProduct_p = 'a * 'b;
 *)
 
-functor BinaryProduct (
+functor BinaryProduct
+                      (
                        structure A:Type_Base_0
                        structure B:Type_Base_0
                       ) (*: Type_Base*) =
 struct
   type t     = A.t * B.t;
   type Expre = (A.Expre sion) * (B.Expre sion);
-
+(*
   val dstr_ref : (pp_state -> t -> string) ref = ref blank;
   fun dstr pp ce = !dstr_ref pp ce;
+*)
 end;
 
+
+functor Fn
+                      (
+                       structure A:Type_Base_0
+                       structure B:Type_Base_0
+                      ) (*: Type_Base*) =
+struct
+  type t     = A.t -> B.t;
+  type Expre = Variable * (B.Expre sion);
+(*
+  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
+  fun dstr pp ce = !dstr_ref pp ce;
+*)
+end;
+
+(*
+(*data*)
+type ('a, 'b) Fn       = ('a->'b);
+type ('a option, 'b) Fn_Expre = ('a->'b);
+*)
+(*datatype () Class_Prop_Fn_p =*)
 
 (*********************)
 
@@ -1162,7 +1215,7 @@ type Large_Type = Large_Type.t;
 
 structure TyVariable_Base = BinaryProduct(
   structure A = Variable
-  structure B = Large_Col.Expression
+  structure B = Large_Type  (*a.k.a. Large_Col.Expression*)
 );
 
 structure TyVariable =
@@ -1172,7 +1225,7 @@ end;
 type TyVariable = TyVariable.t;
 
 datatype 'at TyBound =
- TyBind of TyVariable * 'at;
+  TyBind of TyVariable * 'at;
 
 type BOUND = TyVariable list;
 type TYPEDVARLIST = BOUND;
@@ -1677,59 +1730,6 @@ end
 
 ;
 
-(*reminder
-datatype (*'Small_Type,'LPredicate*) Large_Col_p =
-    (* no variables here! *)
-    (* Terms of ? *)
-  (** user-defined conglomerates: **)
-(*todo
-    ODef of 'LPredicate
-*)
-  (**  pre-defined conglomerates: **)
-    OProp  (* (lam C, (C subset of { {} } ) ) , but may be better to keep underspecified *)
-  (* size of OProp is unspecified *)
-  | OSet   (* (lam C, (C set)), aka  ((lam C, exists Q, C in Q) *)
-  (* OSet has class size *)
-  | OClass (* corresponds to predicate (lam C, Top) *)
-  (* OClass has conglomerate size *)
-  | OFamily (* OFamily has a big definition, see much later *)
-  (* OFamily has conglomerate size *)
-  (* OSubtype (TyBind (x,X) ) *)
-  (*
-  ('LPredicate, 'localPredicate) Large_Col_p
-  | OSubtype of 'localLPredicate
-  *)
-(*todo
-  | OSmall_Type of 'Small_Type
-*)
-;
-*)
-  datatype ('Class,(*'Set,*)'Prop,'Family) Large_Data_p =
-    DClass      of  'Class
-(*
-  | DSet        of  'Set
-*)
-  | DProp       of  'Prop
-  | DFamily     of  'Family
-(*todo:
-  | DSmall      of  ('Small_Type,'Class,'Ctx,'Theory,'Unit,'Bool,'String) Small_Obj_p;
-*)
-  ;
-(*
-  datatype Large_Type =
-    YClass
-  | YSet
-  | YInject of SmallTT.Type
-  | YProp
-  | YFamily
-  ;
-*)
-
-(*
-  type Large_Obj = (Class,Set,Prop,Family) Data;
-  datatype Large_Obj =
-    LV of (Class,Set,Prop,Family) Data;
-*)
 
 structure Large_Obj_Base : Type_Base_0 =
 struct
@@ -1764,13 +1764,6 @@ end;
 type Large_Obj_Expression = Large_Obj_Expre sion;
 *)
 
-(*!
-datatype Large_Term =
-  LH of (Class_Expre sion,
-         (*Set_Expre sion,*)
-          Prop_Expre sion,
-        Family_Expre sion) Large_Data_p;
-*)
 (** GOOD
 type Large_Term = Large_Obj_Expre sion;
 

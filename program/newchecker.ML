@@ -942,37 +942,37 @@ val TRestr      = OSmallType SYpRestr     ;
 val TStmt       = OSmallType SYpStmt      ;
 *)
 
-(*val VVariable = VSet o SETypedVariable;*)
+(*val VVariable = VSet o SDpTypedVariable;*)
 (*
-val VProp       = VSet o SEProp      ;
+val VProp       = VSet o SDpProp      ;
 *)
 
 (*
-val VCtx        = VSet o SECtx       ;
-val VTheory     = VSet o SETheory    ;
-val VPrf        = VSet o SEPrf       ;
-val VRestr      = VSet o SERestr     ;
-val VStmt       = VSet o SEStmt      ;
+val VCtx        = VSet o SDpCtx       ;
+val VTheory     = VSet o SDpTheory    ;
+val VPrf        = VSet o SDpPrf       ;
+val VRestr      = VSet o SDpRestr     ;
+val VStmt       = VSet o SDpStmt      ;
 *)
 
 (*???
-val VSmall_Type    = VSet o SESmall_Type   ;
+val VSmall_Type    = VSet o SDpSmall_Col   ;
 *)
 (*
-    SEVariable  of Variable
-  | SEProp      of Prop_Expression
-  | SECtx       of Ctx.Expression
-  | SETheory    of Theory_Expression
-  | SEPrf       of Prf_Expression
-  | SERestr     of Restr_Expression
-  | SEStmt_Expression      of Stmt_Expression_Expression
+    SDpVariable  of Variable
+  | SDpProp      of Prop_Expression
+  | SDpCtx       of Ctx.Expression
+  | SDpTheory    of Theory_Expression
+  | SDpPrf       of Prf_Expression
+  | SDpRestr     of Restr_Expression
+  | SDpStmt_Expression      of Stmt_Expression_Expression
   (** (inheritance of some standard SML types as small objects...) **)
-  | SEUnit
-  | SEBool      of bool
-  | SEString    of string
+  | SDpUnit
+  | SDpBool      of bool
+  | SDpString    of string
   (**** All types up to medium are also values. ****)
   (*| VTinyType  of TinyType *)
-  | SESmall_Type of Small_Type
+  | SDpSmall_Col of Small_Type
 *)
 
 
@@ -1053,7 +1053,7 @@ type Tactic       = Goal -> Goal List * Validation;
 fun zero_name  (v:string) : Variable = (name v);
 
 (*
-val EncCtx   :   Ctx expression -> Class.Expression = CEnc o SECtx  ;
+val EncCtx   :   Ctx expression -> Class.Expression = CEnc o SDpCtx  ;
 val DecProp_Expression: Class.Expression -> Prop.Expression = (fn x => FVal (VDec (x, TProp)));
 val BoldCtx   :   Ctx expression -> Class.Expression = EncCtx  ;
 *)
@@ -2122,8 +2122,12 @@ and
 todo:
 Update to Large_Type_pp later.
 **)
-  Large_Col_p_pp (st:pp_state) (ty:Large_Col_p) : string =
-  case ty of
+  Large_Col_Expre_pp
+    (st:pp_state)
+    (lih:Large_Col_Expre) : string =
+  case lih of
+    (HLY x) => (
+  case x of
 (*todo
   | OSmallType smty => (Small_Type_pp (st:pp_state) smty) (* silent SML-subtyping *)
 *)
@@ -2132,21 +2136,22 @@ Update to Large_Type_pp later.
   | OSet    => "Set" (*this type has b*)
   | OFamily => "Family"
   | _       => "(Large_Type?)"
+  )
 and
-  Large_TypeTerm_pp st tty = (*overcomplication?*)
-    case tty of
-    EVar       v   => (Variable_toColoredString st(*(#field_cur st):Nat.t*) v (TYPE_COLOR))
-  | EInject (HLY a) =>
+  Large_Type_pp st li =
+    case li of
+      EVar       v   => (Variable_toColoredString st(*(#field_cur st):Nat.t*) v (TYPE_COLOR))
+    | EInject lih =>
     (*if true then*)
-      (Large_Col_p_pp st(*cntinc st*) a)^""^"Term"
+        (Large_Col_Expre_pp st(*cntinc st*) lih)^""^"Term"
 (*    else
       colfofx TYPE_COLOR "Term" (!Large_Col_Expression_dstr_ref (cntinc st) a) *)
 
   (*
   ( * string_termquote * ) (Large_Type_pp (cntinc st) a ) ^ "Term"
   *)
-  | ELazy att => (ERROR "WIP: Large_TypeTerm_pp: ELazy")
-  | EVal       va  => (ERROR "WIP: Large_TypeTerm_pp: EVal")
+    | ELazy att => (ERROR "WIP: Large_TypeTerm_pp: ELazy")
+    | EVal  va  => (ERROR "WIP: Large_TypeTerm_pp: EVal")
   (*string_termantiq (TermTerm_dstr tty att_pp (cntdec st) att )*)
 ;
 (*
@@ -2204,22 +2209,22 @@ fun Large_Type_dstr (st:pp_state) (ty:Large_Type) : string =
 (*
 fun smalltypeof (sva:SmallTT_Term) : Small_Type =
   case sva of
- (* SEVariable v i => SYpVariable *)
-    SEProp    f => SYpProp
-  | SECtx     c => SYpCtx
-  | SETheory th => SYpTheory
-  | SEPrf     p => SYpPrf
-  | SERestr   r => SYpRestr
-  | SEStmt    s => SYpStmt
+ (* SDpVariable v i => SYpVariable *)
+    SDpProp    f => SYpProp
+  | SDpCtx     c => SYpCtx
+  | SDpTheory th => SYpTheory
+  | SDpPrf     p => SYpPrf
+  | SDpRestr   r => SYpRestr
+  | SDpStmt    s => SYpStmt
 ;
 *)
 
-fun smalltypeof (sva:Small.Obj.Expression) : Small_Col_Expre sion =
+fun smalltypeof (sva:Small.Obj.Expression) : Small.Col.Expression =
   case sva of
     (EInject (HSR hsva)) => (
 (EInject (HSY (
   case hsva of
- (* SEVariable v i => SYpVariable *)
+ (* SDpVariable v i => SYpVariable *)
     SDpCtx     c => SYpCtx
   | SDpTheory th => SYpTheory
 (*LATER
@@ -2242,7 +2247,7 @@ the next is better
   )
   | _  => (ERROR "typeof: not implemented yet")
 and
- typeof (va:Value) : Large_Col_Expre sion =
+ typeof (va:Value) : Large.Col.Expression =
   case va of
     (EInject (HLR hva)) => (
   case hva of
@@ -2250,7 +2255,7 @@ and
     VClass    t => (EInject (HLY OClass))
   (* Small types: *)
 (*todo:
-  | VSmall      s => OSmallType (smalltypeof s)
+  | VSmall_Obj      s => OSmallType (smalltypeof s)
 *)
   (*
   | VVariable v => TVariable (*obsolete*)
@@ -2465,19 +2470,19 @@ end
 *****)
 
 fun Small_Obj_Expre_dstr (st:pp_state) (sva:Small_Obj_Expre) : string = (
-  (optbegin (makestr (st:pp_state) (*(cur:Nat.t) bound*) (VSmall sva))) ^
+  (optbegin (makestr (st:pp_state) (*(cur:Nat.t) bound*) (VSmall_Obj sva))) ^
   (
   case sva of
   (*|  VVariable v => "(todo Value_dstr)"*)
-    SECtx      c => (   Ctx_Expression_dstr (st:pp_state) c  )
-  | SETheory  th => (Theory_Expression_dstr (st:pp_state) th )
-  | SEPrf      p => "(todo Prf_dstr)"(* Prf_dstr bound p *)
-  | SERestr    r => ( Restr_Expression_dstr (st:pp_state) r  )
-  | SEStmt    s' => (  Stmt_Expression_dstr (st:pp_state) s' )
+    SDpCtx      c => (   Ctx_Expression_dstr (st:pp_state) c  )
+  | SDpTheory  th => (Theory_Expression_dstr (st:pp_state) th )
+  | SDpPrf      p => "(todo Prf_dstr)"(* Prf_dstr bound p *)
+  | SDpRestr    r => ( Restr_Expression_dstr (st:pp_state) r  )
+  | SDpStmt    s' => (  Stmt_Expression_dstr (st:pp_state) s' )
   (*
-  | SEProp     f => (   Prop_Expression_dstr (st:pp_state) f  )
+  | SDpProp     f => (   Prop_Expression_dstr (st:pp_state) f  )
   *)
-  | SEDec (t,ty) => ((String_toColoredString ("Dec"^(Small_Type_pp (st:pp_state) ty)) (ref ICyan))^"("^(Class_Expression_dstr (st:pp_state) t)^")"
+  | SDpDec (t,ty) => ((String_toColoredString ("Dec"^(Small_Type_pp (st:pp_state) ty)) (ref ICyan))^"("^(Class_Expression_dstr (st:pp_state) t)^")"
   ))
   ^ (optend "")
 );
@@ -2489,7 +2494,7 @@ fun Value_dstr (st:pp_state) (va:Value) : string = (
     VProp     f => (   Prop_Expression_dstr (st:pp_state) f  )
   | VClass    c => (  Class_Expression_dstr (st:pp_state) c  )
 (*todo
-  | VSmall    sva => (   SmallTerm_dstr (st:pp_state) sva)
+  | VSmall_Obj    sva => (   SmallTerm_dstr (st:pp_state) sva)
   | VSet ... => ...
 *)
   | VDec (t,ty) =>
@@ -2879,15 +2884,15 @@ let
   val (aqtcnt:Nat.t) = (#field_aqtcnt st)
 in
   case sva of
-    SECtx         c => (   Ctx_Expression_isFree (st:isFree_state) c )
-  | SETheory     th => (Theory_Expression_isFree (st:isFree_state) th)
-  | SEPrf         p => (ERROR "(todo Prf_isFree)")
-  | SERestr       r => (Restr_Expression_isFree (st:isFree_state)  r )
-  | SEStmt_Expression        s => ( Stmt_Expression_Expression_isFree  (st:isFree_state) s )
+    SDpCtx         c => (   Ctx_Expression_isFree (st:isFree_state) c )
+  | SDpTheory     th => (Theory_Expression_isFree (st:isFree_state) th)
+  | SDpPrf         p => (ERROR "(todo Prf_isFree)")
+  | SDpRestr       r => (Restr_Expression_isFree (st:isFree_state)  r )
+  | SDpStmt_Expression        s => ( Stmt_Expression_Expression_isFree  (st:isFree_state) s )
   (*
-  | SEProp        f => ( Prop_Expression_isFree (st:isFree_state) f  )
+  | SDpProp        f => ( Prop_Expression_isFree (st:isFree_state) f  )
   *)
-  | SEDec    (t,ty) => (Class_Expression_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) t)
+  | SDpDec    (t,ty) => (Class_Expression_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) t)
   (** andalso (Large_Type_isFree bovar x ((Nat.succ aqtcnt):Nat.t) ty) **)
 end
 and Value_isFree (st:isFree_state) (va:Value) : bool =
@@ -3249,7 +3254,7 @@ fun Value2VClass (st:pp_state) (va:Value) : Class.Expression =
 (* FOR SMALL PROP
 fun Value2VProp (st:pp_state) (va:Value) : Prop.Expression =
   case va of
-    VSet sva => SmallTT_Term2SEProp (st:pp_state) (sva:SmallTT_Term)
+    VSet sva => SmallTT_Term2SDpProp (st:pp_state) (sva:SmallTT_Term)
   | VDec ((CEInject (CHEnc va)), OSmallType SYpProp) => Value2VProp (st:pp_state) ((VSet va):Value)
   | _ => raise(excErr (make_err (st:pp_state) "Prop" va) )
 ;
@@ -3347,13 +3352,13 @@ in
               else
                 SOME t)
             )
-          (* USEFUL OR NOT? "type of variables"
+          (* USDpFUL OR NOT? "type of variables"
           else if (vlvl = Nat.succ xlvl) andalso
                   ((typeof va) = OSmallType (SYpVari a)) andalso
                   (xna=vna)
                then
                  case va of
-                   VSet (SEVari newvar) => SOME (ko newvar)
+                   VSet (SDpVari newvar) => SOME (ko newvar)
                  | _                      => defaultReturn
           *)
           else
@@ -3417,7 +3422,7 @@ fun SmallTT_Term2VClass (st:pp_state) (sva:SmallTT_Term) : Class.Expression =
 (*{cur =(cur:Nat.t), bound = bound, cnt=0}(st:pp_state)*)
 fun SmallTT_Term2VProp_Expression (st:pp_state) (sva:SmallTT_Term) : Prop.Expression =
   case sva of
-    VSet sva => SmallTT_Term2SEProp_Expression (st:pp_state) (sva:SmallTT_Term)
+    VSet sva => SmallTT_Term2SDpProp_Expression (st:pp_state) (sva:SmallTT_Term)
   | VDec ((CEInject (CHEnc va)), OSmallType SYpProp_Expression) => SmallTT_Term2VProp_Expression (st:pp_state) (sva:SmallTT_Term)
   | _ => raise(excErr (make_err (st:pp_state) "Prop_Expression" va) )
 ;
@@ -3483,16 +3488,16 @@ Also not all sets are storable, so it is not possible to fully implement SML-typ
   case sva of
     (*VVariable v => SOME (VVariable v) (* TODO! *)
   |*)
-       SECtx       c => Option.map    SECtx     (   Ctx_Expression_simsubst  (ss:ss_state) c )
-  | SETheory      th => Option.map SETheory     (Theory_Expression_simsubst  (ss:ss_state) th)
-  |    SEPrf       p => (ERROR "(todo Prf_meta)")
-  |  SERestr       r => Option.map  SERestr     ( Restr_Expression_simsubst  (ss:ss_state) r )
-  |   SEStmt_Expression       s => Option.map   SEStmt_Expression     (  Stmt_Expression_Expression_simsubst  (ss:ss_state) s )
+       SDpCtx       c => Option.map    SDpCtx     (   Ctx_Expression_simsubst  (ss:ss_state) c )
+  | SDpTheory      th => Option.map SDpTheory     (Theory_Expression_simsubst  (ss:ss_state) th)
+  |    SDpPrf       p => (ERROR "(todo Prf_meta)")
+  |  SDpRestr       r => Option.map  SDpRestr     ( Restr_Expression_simsubst  (ss:ss_state) r )
+  |   SDpStmt_Expression       s => Option.map   SDpStmt_Expression     (  Stmt_Expression_Expression_simsubst  (ss:ss_state) s )
   (*
-  |   SEProp       f => Option.map   SEProp     (  Prop_Expression_simsubst  (ss:ss_state) f )
+  |   SDpProp       f => Option.map   SDpProp     (  Prop_Expression_simsubst  (ss:ss_state) f )
   *)
-  | SEDec    (t,sty) =>
-    Option.map SEDec (
+  | SDpDec    (t,sty) =>
+    Option.map SDpDec (
     Option_map2 (fn e1 => fn e2 => (e1,e2))
      (Class_Expression_simsubst  (ss:ss_state) t  ) (*sic!*)
      (  Small_Type_simsubst  (ss:ss_state) sty)
@@ -6583,10 +6588,10 @@ it should always be obvious when something is speccified or not.
 \exists! y: y=(Dom F). -- trviallly true
 
 eval := {(F,(a,b)) | (F family) /\ (b sss F(a)) } BAD
-BUT FAMILY MAY NOT BE A SET!
+BUT FAMILY MAY NOT BE A SDpT!
 
 *)
-1) (F in (Dom Dom)) BUT FAMILY MAY NOT BE A SET!
+1) (F in (Dom Dom)) BUT FAMILY MAY NOT BE A SDpT!
 2) forall x in (Dom F): ?
 Dom не определеён, так что не знаем, что это V.
 (eval F x) = F(x)
