@@ -481,7 +481,7 @@ Class_Prop_Fn_Expre =?= Fm_LBound
 "
 **)
 
-type String = string; (* don't move it *)
+type String_t = string; (* don't move it *)
 
 datatype ('Class_Prop_Fn,'Large_Col) LPredicate_p =
   LPpDef of 'Class_Prop_Fn
@@ -696,7 +696,7 @@ in
 *)
 and
   Variable =
-     Name of String(*String_Expre sion*)
+     Name of String_t(*String_Expre sion*)
 and
   Variable_Expre =
     HName of String_Expre sion
@@ -748,7 +748,7 @@ and Family_Expre =
     FE_Id (* example: the identity class-function *)
 and
   (** Type of substitutions: (it is not part of the language) **)
-  Restr =
+  Restr_t =
      RSubst of Variable * Large_Obj_Expre sion
 and
   Restr_Expre =
@@ -798,7 +798,72 @@ type pp_state =
   field_already_quoted   : bool,
   field_already_variable : bool
 };
+(*-----------------------------*)
+type   Variable_t = Variable;
+type Large_Type_t = Large_Col_Expre sion;
+type TyVariable_t = Variable * Large_Type_t;
 
+datatype 'at TyBound =
+  TyBind of TyVariable_t * 'at;
+
+type BOUND = TyVariable_t list;
+type TYPEDVARLIST = BOUND;
+
+type ('s, 'a) lens = {
+  field_get : 's -> 'a,
+  field_set : 'a -> 's -> 's
+}
+
+(****
+type pp_state =
+{
+  field_already_quoted   : bool,
+  field_already_variable : bool
+(*
+  field_cur   : Nat.t,
+  field_bound : BOUND,
+  field_cnt   : int
+  field_Value_dstr_st : (Value -> string) ref
+*)
+};
+*****)
+
+
+
+type isFree_state =
+{
+  field_bovar : BOUND,
+  field_x:TyVariable_t,
+  field_aqtcnt:Nat_t
+};
+
+type ss_state =
+{
+  field_acc   : TYPEDVARLIST,
+  field_rl    : Restr_t list,
+  field_aqtcnt: Nat_t
+};
+
+type 'a CongSpec =
+{
+  field_a        : (*Large_Type*)Large_Col_Expre sion,
+  field_a_isFree : isFree_state -> 'a -> bool,
+  field_conve    : Large_Obj_Expre sion        -> 'a,
+  field_ko       : Variable_t     -> 'a
+};
+
+(*
+   type String_Expression = String.Expression;
+*)
+
+(*
+type Variable_t = String.Expression;
+*)
+(**
+
+type Variable_Expression = Variable.Expression.t;
+
+**)
 
 (**********************************************************************)
 
@@ -816,6 +881,8 @@ sig
   include Type_Base_0
   val dstr_ref : (pp_state -> t -> string) ref
   val dstr     : (pp_state -> t -> string)
+  val Expre_dstr_ref : (pp_state -> t -> string) ref
+  val Expre_dstr     : (pp_state -> t -> string)
 end;
 
 signature Type_Base = Type_Base_1;
@@ -883,8 +950,7 @@ functor BinaryProduct
 struct
   type t     = A.t * B.t;
   type Expre = (A.Expre sion) * (B.Expre sion);
-end
-);
+end);
 
 
 functor Fn
@@ -912,7 +978,7 @@ structure Empty = struct end;
 
 (*********************)
 
-structure Unit_Base : Type_Base_0 =
+structure Unit_Base (*: Type_Base_0 *) =
   Enumeration(type E = Unit_t);
 
 structure Unit_Expression_Base            = Expression(Unit_Base);
@@ -953,7 +1019,7 @@ type Unit = Unit.t;
 
 (*********************)
 
-structure Bool_Base : Type_Base_0 =
+structure Bool_Base (*: Type_Base_0 *) =
   Enumeration(type E = Bool_t);
 
 structure Bool_Expression_Base            = Expression(Bool_Base);
@@ -1009,7 +1075,7 @@ datatype Nat_Expre =
   HN of (Nat_Expre sion) pNat
 ;
 
-structure Nat_Base : Type_Base_0 = Display(
+structure Nat_Base (*: Type_Base_0 *) = Display(
 struct
   type t     = Nat_t;
   type Expre = Nat_Expre;
@@ -1058,7 +1124,7 @@ fun ESucc (ne : Nat.Expression) : Nat.Expression = EInject (HN (pS ne));
 
 (*********************)
 
-structure Char_Base : Type_Base_0 = Display(
+structure Char_Base (*: Type_Base_0 *) = Display(
 struct
   type t     = Char_t;
   type Expre = Char_Expre;
@@ -1094,40 +1160,33 @@ type Char = Char.t;
 
 (*********************)
 
-type String_t = string;
-
-structure String_Base : Type_Base_0 =
+structure String_Base (*: Type_Base_0*) = Display(
 struct
   type t     = String_t;
   type Expre = String_Expre;
-  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
-  fun dstr pp ce = !dstr_ref pp ce;
-end
+end);
 
 structure String_Expression_Base = Expression(String_Base);
+structure String_Expression_Expression_Base = Expression(String_Expression_Base);
 
 structure String =
 struct
   open String; (* structure from the standard library *)
-  (* structure Q = Display(String_Base); open Q; *)
   open String_Base;
+(*  structure Expression_Base = Expression(String_Base); *)
   structure Expression =
   struct
-    structure Q = Display(String_Expression_Base); open Q;
-    open String_Expression_Base
+    open String_Expression_Base;
+    structure Expression =
+    struct
+      open String_Expression_Expression_Base;
+    end;
   end;
   type Expression = Expression.t;
 end;
 type String = String.t;
-
-   type String_Expression = String.Expression;
-
 (*********************)
 
-(*
-type Variable_t = String.Expression;
-*)
-type Variable_t = Variable;
 
 structure Variable_Base (*: Type_Base_0*) = Display(
 struct
@@ -1154,8 +1213,6 @@ struct
   type Expression = Expression.t;
 end;
 type Variable = Variable.t;
-
-   type Variable_Expression = Variable.Expression.t;
 
 
 (*********************)
@@ -1208,7 +1265,7 @@ type Large_Col = Large_Col.t;
 *)
 (** Substructure: **)
 structure Large_Type = Large_Col.Expression;
-type Large_Type = Large_Type.t;
+(*DUB type Large_Type = Large_Type.t; *)
 
 (*********************)
 
@@ -1223,11 +1280,9 @@ struct
 end;
 type TyVariable = TyVariable.t;
 
-datatype 'at TyBound =
-  TyBind of TyVariable * 'at;
 
-type BOUND = TyVariable list;
-type TYPEDVARLIST = BOUND;
+
+
 
 (*********************)
 (*
@@ -1243,7 +1298,7 @@ end;
 (*********************)
 
 
-structure Prop_Base : Type_Base_0 = Display(
+structure Prop_Base (*: Type_Base_0 *) = Display(
 struct
   type     t = unit;(*? todo*)
   type Expre = Prop_Expre;
@@ -1280,7 +1335,7 @@ type 'b expression = 'b expre sion;
 
 (*********************)
 
-structure Class_Base : Type_Base_0 = Display(
+structure Class_Base (*: Type_Base_0 *) = Display(
 struct
   type     t = unit;(*? todo*)
   type Expre = Class_Expre;
@@ -1315,7 +1370,7 @@ type Class = Class.t;
 
 (*********************)
 
-structure Stmt_Base : Type_Base_0 = Display(
+structure Stmt_Base (*: Type_Base_0 *) = Display(
 struct
   type     t = unit;(*? todo*)
   type Expre = Stmt_Expre;
@@ -1350,7 +1405,7 @@ type Stmt = Stmt.t;
 
 (*********************)
 
-structure Theory_Base : Type_Base_0 = Display(
+structure Theory_Base (*: Type_Base_0 *) = Display(
 struct
   type     t = unit;(*? todo*)
   type Expre = Theory_Expre;
@@ -1396,7 +1451,7 @@ or even
 Ctx.Expre = Prop.Expression.List.Expre
 *)
 
-structure Ctx_Base : Type_Base_0 = Display(
+structure Ctx_Base (*: Type_Base_0 *) = Display(
 struct
   type     t = Ctx(*Prop.Expression.List*)(*Fm List*);(*? todo*)
   type Expre = Ctx_Expre;(*Prop.Expression.List.Expre*);
@@ -1429,9 +1484,9 @@ end;
 type Ctx = Ctx.t;
 
 (*** Restr ***)
-structure Restr_Base : Type_Base_0 = Display(
+structure Restr_Base (*: Type_Base_0 *) = Display(
 struct
-  type     t = Restr(*Prop.Expression.List*)(*Fm List*);(*? todo*)
+  type     t = Restr_t(*Prop.Expression.List*)(*Fm List*);(*? todo*)
   type Expre = Restr_Expre;(*Prop.Expression.List.Expre*);
 end);
 
@@ -1530,50 +1585,6 @@ struct
 
 end;
 *)
-
-(*-----------------------------*)
-type ('s, 'a) lens = {
-  field_get : 's -> 'a,
-  field_set : 'a -> 's -> 's
-}
-
-(****
-type pp_state =
-{
-  field_already_quoted   : bool,
-  field_already_variable : bool
-(*
-  field_cur   : Nat.t,
-  field_bound : BOUND,
-  field_cnt   : int
-  field_Value_dstr_st : (Value -> string) ref
-*)
-};
-*****)
-
-
-type isFree_state =
-{
-  field_bovar : BOUND,
-  field_x:TyVariable,
-  field_aqtcnt:Nat.t
-};
-
-type ss_state =
-{
-  field_acc   : TYPEDVARLIST,
-  field_rl    : Restr list,
-  field_aqtcnt: Nat.t
-};
-
-type 'a CongSpec =
-{
-  field_a        : (*Large_Type*)Large_Col_Expre sion,
-  field_a_isFree : isFree_state -> 'a -> bool,
-  field_conve    : Large_Obj_Expre sion        -> 'a,
-  field_ko       : Variable     -> 'a
-};
-
 
 
 
@@ -1807,8 +1818,9 @@ end;
 Todo(?):
 type Large = Large.Obj; (*= Large.t*)
 *)
+(*****
 type Value = Large.Obj.Expression;
-
+******)
 (*****************************************************)
 
 
