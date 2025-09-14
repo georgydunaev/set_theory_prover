@@ -1645,7 +1645,7 @@ in
     EVar  (_:Variable) => ERROR "sem: error in EVar: not implemented"
   | ELazy (_: Large_Col_Expre sion expre sion) => ERROR "sem: error in ELazy: not implemented"
   | EVal  (_: Large.Obj.Expression) => ERROR "sem: error in EVal: not implemented"
-  | EInject (HLY cy) => (
+  | EInject (HLI cy) => (
   case cy of
   (**  pre-defined conglomerates: **)
     OProp => toPred2 (Bind v (Sub (CEVar v) EmptySetSingletone))
@@ -1808,7 +1808,7 @@ fun Small_Type_color_freevar ((EInject (HSY smty)):Small_Col_Expre sion) =
   | _            => FREE_OBJ_VAR_COLOR (*TODO CHANGE COLOR*)
 ;
 
-fun Large_Type_color_freevar ((EInject (HLY ty)):Large_Col_Expre sion) =
+fun Large_Type_color_freevar ((EInject (HLI ty)):Large_Col_Expre sion) =
   case ty of
 (*todo
   | OSmallType smty => Small_Type_color_freevar smty
@@ -1833,7 +1833,7 @@ fun Small_Type_color_boundvar ((EInject (HSY smty)):Small_Col_Expre sion) =
   | _            => BOUND_OBJ_VAR_COLOR (*TODO CHANGE COLOR*)
 ;
 
-fun Large_Type_color_boundvar ((EInject (HLY ty)):Large_Col_Expre sion) =
+fun Large_Type_color_boundvar ((EInject (HLI ty)):Large_Col_Expre sion) =
   case ty of
 (*todo
   | OSmallType smty => Small_Type_color_boundvar smty
@@ -1898,7 +1898,7 @@ val Large_Type_dstr_ref  =
   ref (fn (st:pp_state) => fn (ty:Large_Type) => "[Large_Type_pp is defined later in the code]");
 
 (ty:Large_Type)
-(EInject (HLY ty):Large_Col_Expre sion)
+(EInject (HLI ty):Large_Col_Expre sion)
 *)
 (***todo
 fun VariabOc_toString (st:pp_state) ((w,ltey):TyVariable) : string =
@@ -2074,7 +2074,7 @@ end
 *)
 (****)
 
-fun isSmall (EInject (HLY ty):Large_Col_Expre sion) : bool =
+fun isSmall (EInject (HLI ty):Large_Col_Expre sion) : bool =
   case ty of
 (*
   | OSmallType smty    => true
@@ -2124,7 +2124,7 @@ Update to Large_Type_pp later.
     (st:pp_state)
     (lih:Large_Col_Expre) : string =
   case lih of
-    (HLY x) => (
+    (HLI x) => (
   case x of
 (*todo
   | OSmallType smty => (Small_Type_pp (st:pp_state) smty) (* silent SML-subtyping *)
@@ -2245,13 +2245,14 @@ the next is better
   )
   | _  => (ERROR "typeof: not implemented yet")
 ;
+
 fun
  typeof (va:Large.Obj.Expression) : Large.Col.Expression =
   case va of
     (EInject (HLR hva)) => (
   case hva of
   (* Large types: *)
-    VClass    t => (EInject (HLY OClass))
+    VClass    t => (EInject (HLI OClass))
   (* Small types: *)
 (*todo:
   | VSmall_Obj      s => OSmallType (smalltypeof s)
@@ -2260,8 +2261,8 @@ fun
   | VVariable v => TVariable (*obsolete*)
   *)
 (*    OSmallType smty => (Small_Type_pp (st:pp_state) smty) (*silent including*)*)
-  | VProp     _ => (EInject (HLY OProp))
-  | VFamily   _ => (EInject (HLY OFamily))
+  | VProp     _ => (EInject (HLI OProp))
+  | VFamily   _ => (EInject (HLI OFamily))
   | VDec (t,ty) => ty (* is colored as an expected type *)
   | _       => (ERROR "typeof: unknown Large_Type")
   )
@@ -2511,7 +2512,7 @@ fun Large_Obj_Expre_dstr (st:pp_state) ((HLR va):Large.Obj.Expre) : string = (
   ^"("^(Class.Expression.dstr (st:pp_state) t)^")"
   )
   (*(
-  (String_toColoredString ("Dec"^(Large_Type_pp (st:pp_state) ty)) (ref ICyan))^"("^(Class_Expression_dstr (st:pp_state) t)^")"
+  (String_toColoredString ("Dec"^(Large_Type_pp (st:pp_state) ty)) (ref ICyan))^"("^(Class.Expression.dstr (st:pp_state) t)^")"
   )*)
   )
 (*  ^ (optend "")*)
@@ -2551,10 +2552,10 @@ fun
 );
 
 fun
- Prop_Expression_LBound_dstr st bvf = Prop_Expression_TyBound_dstr (EInject (HLY OClass)) st bvf
+ Prop_Expression_LBound_dstr st bvf = Prop_Expression_TyBound_dstr (EInject (HLI OClass)) st bvf
 ;
 
-fun LPredicate_dstr (st:pp_state) (p:LPredicate) : string =
+fun LPredicate_dstr (st:pp_state) ((LPredicate_id p):LPredicate) : string =
   case p of
     LPpDef (bvf : Prop.Expression LBound) =>
       (String_toColoredString ("Def") (ref Cyan))
@@ -2568,49 +2569,41 @@ fun LPredicate_dstr (st:pp_state) (p:LPredicate) : string =
      ^ ")"
   (* worse alternative: ( "is"^(Large_Type_pp st ty)) *)
 ;
-
-fun     Class_Expression_dstr (st:pp_state) (x:Class.Expression) : string =
-  case x of
-    CEVar v     => TyVariableCond_toString st (v,OClass) (*Class_ExpressionVarOc_toString false (st:pp_state) v*)
-  | CELazy ctt =>
-(* oudated:
-  sLAntiquote (*"CELazy("*)^
-
-  (Class_Expression_Expression_dstr st ctt(*Term_dstr OClass (Class_Expression_dstr) st ctt*))
-
-  ^sRAntiquote(*")"*)
-*)
-   string_termantiq (Class_Expression_Expression_dstr st ctt)
-  | CEInject xh =>
-  case xh of
-    CHc     => ("c") (* letter of default color(white) means constant *)
+(*****BEGIN
+fun Class_Expre_dstr (st:pp_state) ((HC X):Class.Expre) : string =
+  case X of
+    Cpc     => ("c") (* letter of default color(white) means constant *)
 (*
-  | CEps (v,f) => string_paren(sEps^(Class_Expression_dstr (CVO (v,CBound)))^":"^(Prop_Expression_dstr f))
-  | CNone => "None"
-  | CAny  => "Any"
+  | CpEps (v,f) => string_paren(sEps^(Class.Expression.dstr (CVO (v,CBound)))^":"^(Prop_Expression_dstr f))
+  | CpNone => "None"
+  | CpAny  => "Any"
 *)
   (* Control of the levels ? *)
-  (*| CKappa (LBind (v,f)) => "{"^(Class_Expression_dstr [(v,OClass)] (CEVar v))^"|"^(Prop_Expression_dstr ((v,OClass)::bound) f)^"}"*)
-  | CHKappa (LBind (v,f)) =>
-  "{"^(TyVariable_toString (st:pp_state) (v,OClass))^"|"
-     ^(Prop_Expression_dstr (addbind (v,OClass) st)(*(cur:Nat.t) ((v,OClass)::bound) (cnt:int)*) f)^"}"
-  | CHEmptySet    => sEmptySet
-  | CHSets        => "Sets"
-  | CHPower t     => sPow^"("^(Class_Expression_dstr (st:pp_state) t)^")"
-  | CHImage (t1,t2) => (Class_Expression_dstr (st:pp_state) t1)^"["^(Class_Expression_dstr (st:pp_state) t2)^"]"
+  (*| CpKappa (LBind (v,f)) => "{"^(Class.Expression.dstr [(v,OClass)] (CEVar v))^"|"^(Prop_Expression_dstr ((v,OClass)::bound) f)^"}"*)
+  | CpKappa (LBound_id (LBind (LVariable_id v,f))) =>
+    "{" ^
+  (TyVariable_toString (st:pp_state) (v,(EInject (HLI OClass))))^
+    "|" ^
+    (Prop.Expression.dstr (addbind (v,OClass) st)(*(cur:Nat.t) ((v,OClass)::bound) (cnt:int)*) f)^"}"
+  | CpEmptySet    => sEmptySet
+  | CpSets        => "Sets"
+  | CpPower t     => sPow^"("^(Class.Expression.dstr (st:pp_state) t)^")"
+  | CpImage (t1,t2) => (Class.Expression.dstr (st:pp_state) t1)^"["^(Class.Expression.dstr (st:pp_state) t2)^"]"
 (*
-  | CProp_Expression => "Prop_ExpressionCode"
-  | CTheory_Expression => "TheoryCode"
-  | CKappa => "ClassCode"
+  | CpProp_Expression => "Prop_ExpressionCode"
+  | CpTheory_Expression => "TheoryCode"
+  | CpKappa => "ClassCode"
 *)
 (*
-  | CEncClass t => "ClassToClassCode("^(Class_Expression_dstr bound t)^")"
-  | CEncProp_Expression f => "Prop_ExpressionToProp_ExpressionCode("^(Prop_Expression_dstr bound f)^")"
-  | CEncCtx G => "CtxToCtxCode("^(Ctx_dstr bound G)^")"
-  | CEncFau => "FauCode"
-  | CEncTau => "TauCode"
+  | CpEncClass t => "ClassToClassCode("^(Class.Expression.dstr bound t)^")"
+  | CpEncProp_Expression f => "Prop_ExpressionToProp_ExpressionCode("^(Prop_Expression_dstr bound f)^")"
+  | CpEncCtx G => "CtxToCtxCode("^(Ctx_dstr bound G)^")"
+  | CpEncFau => "FauCode"
+  | CpEncTau => "TauCode"
 *)
-  | CHEnc sva => (String_toColoredString ("Enc"^(Small_Type_pp (st:pp_state) (smalltypeof sva))) (ref ICyan))
+(**todo
+  | CpEnc sva => (String_toColoredString ("Enc"^(Small_Type_pp (st:pp_state) (smalltypeof sva))) (ref ICyan))
+**)
 (* DEPRECATED
   | CEmb ty => (String_toColoredString ("ERRORHERE!Emb") (ref Cyan)) ^ "(" ^
 
@@ -2623,11 +2616,40 @@ fun     Class_Expression_dstr (st:pp_state) (x:Class.Expression) : string =
 *)
   (*^(Large_Col_Expression_dstr bound (typeof va))*)
   (*^"("^(Large_Obj_Expression_dstr bound (TValue ty))^")"*)
-  | CHVal va  => "CVal("^(Large_Obj_Expression_dstr (st:pp_state) va)^")"
+(**?
+  | CpVal va  => "CVal("^(Large_Obj_Expression_dstr (st:pp_state) va)^")"
+**)
 (*
-  | CShift ts => Shift_dstr (Class_Expression_dstr) (st:pp_state) ts
+  | CShift ts => Shift_dstr (Class.Expression.dstr) (st:pp_state) ts
 *)
 ;
+
+val _ = (Class.Expre_dstr_ref := Class_Expre_dstr);
+val _ : unit =
+  (
+  (Class.Expression.dstr_ref : ((pp_state) -> (Class.Expre sion) -> string) ref)
+  :=
+  (sion_dstr Class.Expression.Expression.dstr_ref Class.Expre_dstr)
+  );
+
+
+(****
+no longer needed(see above)
+fun     Class_Expression_dstr (st:pp_state) (x:Class.Expression) : string =
+  case x of
+    CEVar v     => TyVariableCond_toString st (v,OClass) (*Class_ExpressionVarOc_toString false (st:pp_state) v*)
+  | CELazy ctt =>
+(* oudated:
+  sLAntiquote (*"CELazy("*)^
+
+  (Class_Expression_Expression_dstr st ctt(*Term_dstr OClass (Class.Expression.dstr) st ctt*))
+
+  ^sRAntiquote(*")"*)
+*)
+   string_termantiq (Class_Expression_Expression_dstr st ctt)
+  | CEInject xh =>
+;
+*)
 
 fun (*  | CTRef (n,r) => (AU_GetVariable() n)*)
  Restr_dstr (st:pp_state) (x:Restr) : string =
@@ -2636,7 +2658,7 @@ fun (*  | CTRef (n,r) => (AU_GetVariable() n)*)
   |*) CSubst (v',(*t*)va) =>
   let val v = v' in
   let val ts = (Large_Obj_Expression_dstr (st:pp_state) va) in
-  let val vs = (Class_Expression_dstr (st:pp_state) (CEVar v)) in
+  let val vs = (Class.Expression.dstr (st:pp_state) (CEVar v)) in
   (* (* UNDER CONSTRUCTION *)
   if opt_lift Variable_eq (Class_Expression_to_Variable (Value_to_Class va)) (SOME v) then ts else
   *) ts^"/"^vs(*^(lvl times of "'")*)
@@ -2644,15 +2666,15 @@ fun (*  | CTRef (n,r) => (AU_GetVariable() n)*)
   end
   end
 ;
-
+val _ = (Restr.dstr_ref := Restr_dstr);
 
 
 fun
  Prop_Expression_dstr(*_hlp*) (st:pp_state) (x:Prop_Expression) (*(flag:bool)*) : string =
   let
-    val Class_Expression_dstrb     = Class_Expression_dstr     (st:pp_state);
-    val Restr_dstrb     = Restr_dstr     (st:pp_state);
-    val   Prop_Expression_dstrb_hlp =   Prop_Expression_dstr_hlp (st:pp_state);
+    val Class_Expression_dstr_st     = Class.Expression.dstr     (st:pp_state);
+    val Restr_dstr_st     = Restr_dstr     (st:pp_state);
+    val   Prop_Expression_dstr_st_hlp =   Prop_Expression_dstr_hlp (st:pp_state);
   in
   case x of
     FBot => sBot
@@ -2674,36 +2696,36 @@ fun
     ) flag)
     end
     *)
-(*  ("Prop_ExpressionCodeToProp_Expression("^(Class_Expression_dstr bound t)^")") (*Prop_Expression_decode, Prop_ExpressionCodeToProp_Expression *) *)
-  | FNeg f => ""^sNeg^""^(Prop_Expression_dstrb_hlp f true)^""
-  | FImpl (f1, f2) => parenf ((Prop_Expression_dstrb_hlp f1 true)^sImpl^(Prop_Expression_dstrb_hlp f2 true)) flag
-  | FIff  (f1, f2) => parenf ((Prop_Expression_dstrb_hlp f1 true)^sIff ^(Prop_Expression_dstrb_hlp f2 true)) flag
-  | FAnd  (f1, f2) => parenf ((Prop_Expression_dstrb_hlp f1 true)^sAnd ^(Prop_Expression_dstrb_hlp f2 true)) flag
-  | FOr   (f1, f2) => parenf ((Prop_Expression_dstrb_hlp f1 true)^sOr  ^(Prop_Expression_dstrb_hlp f2 true)) flag
+(*  ("Prop_ExpressionCodeToProp_Expression("^(Class.Expression.dstr bound t)^")") (*Prop_Expression_decode, Prop_ExpressionCodeToProp_Expression *) *)
+  | FNeg f => ""^sNeg^""^(Prop_Expression_dstr_st_hlp f true)^""
+  | FImpl (f1, f2) => parenf ((Prop_Expression_dstr_st_hlp f1 true)^sImpl^(Prop_Expression_dstr_st_hlp f2 true)) flag
+  | FIff  (f1, f2) => parenf ((Prop_Expression_dstr_st_hlp f1 true)^sIff ^(Prop_Expression_dstr_st_hlp f2 true)) flag
+  | FAnd  (f1, f2) => parenf ((Prop_Expression_dstr_st_hlp f1 true)^sAnd ^(Prop_Expression_dstr_st_hlp f2 true)) flag
+  | FOr   (f1, f2) => parenf ((Prop_Expression_dstr_st_hlp f1 true)^sOr  ^(Prop_Expression_dstr_st_hlp f2 true)) flag
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
- (* (Class_Expression_dstr [(v,ty)] (CEVar v)) *)
+ (* (Class.Expression.dstr [(v,ty)] (CEVar v)) *)
  | FFora (ty, bvf) => parenf (sFora^""^(Prop_Expression_TyBound_dstr ty st bvf) ) flag
  | FExis (ty, (LBind (v, f))) => parenf (sExis^""^(TyVariable_toString (st:pp_state) (v,ty))
  ^","^(Prop_Expression_dstr_hlp (addbind (v,ty) st)(*(cur:Nat.t) ((v,ty)::bound) (cnt:int)*) f true)) flag
-  | FEq (t1,t2) => (Class_Expression_dstrb t1)^"="^(Class_Expression_dstrb t2)
+  | FEq (t1,t2) => (Class_Expression_dstr_st t1)^"="^(Class_Expression_dstr_st t2)
 (*
-  | FExists t => paren(Class_Expression_dstrb t)^sExists
-  | CUnique t => paren(Class_Expression_dstrb t)^sUnique
+  | FExists t => paren(Class_Expression_dstr_st t)^sExists
+  | CUnique t => paren(Class_Expression_dstr_st t)^sUnique
 *)
-  | FIn  (t1,t2) => parenf ((Class_Expression_dstrb t1)^sIn^(Class_Expression_dstrb t2 )) true
+  | FIn  (t1,t2) => parenf ((Class_Expression_dstr_st t1)^sIn^(Class_Expression_dstr_st t2 )) true
   | FIs  (t ,p ) => parenf (
   if false then
-    (Class_Expression_dstrb t )^" "^(LPredicate_dstr st p)
+    (Class_Expression_dstr_st t )^" "^(LPredicate_dstr st p)
   else
-    fofx (LPredicate_dstr st p) (Class_Expression_dstrb t)
+    fofx (LPredicate_dstr st p) (Class_Expression_dstr_st t)
   ) true
-  | FSet  t      => parenf ((Class_Expression_dstrb t )^" set"                  ) true
-  | FFunc t      => parenf ((Class_Expression_dstrb t )^" function"             ) true
-  | FSub (t1,t2) => parenf ((Class_Expression_dstrb t1)^sSub^(Class_Expression_dstrb t2)) true
+  | FSet  t      => parenf ((Class_Expression_dstr_st t )^" set"                  ) true
+  | FFunc t      => parenf ((Class_Expression_dstr_st t )^" function"             ) true
+  | FSub (t1,t2) => parenf ((Class_Expression_dstr_st t1)^sSub^(Class_Expression_dstr_st t2)) true
 
   | FCF n => n
 
-  | FClosure f => "Closure("^(Prop_Expression_dstrb_hlp f true)^")"
+  | FClosure f => "Closure("^(Prop_Expression_dstr_st_hlp f true)^")"
   | FVal va  => (*"Val2Prop_Expression("^*)(Large_Obj_Expression_dstr (st:pp_state) va)(*^")"*) (* no need to print a technical thing *)
 (*DEPRECATED
   | FShift fs => Shift_dstr (Prop_Expression_dstr) (st:pp_state) fs
@@ -2773,7 +2795,7 @@ val _ = ( Large_Col_Expression_dstr_ref :=  Large_Col_Expression_dstr);
 (** standard pretty printer **)
 (*(addbind (v,ty) st); pp_init = Nat.zero [] 0*)
 
-val Class_Expression_pp = ref (Class_Expression_dstr pp_init);
+val Class_Expression_pp = ref (Class.Expression.dstr pp_init);
 val  Prop_Expression_pp = ref (  Prop_Expression_dstr pp_init);
 val  Prop_Expression_Expression_pp = ref (  Prop_Expression_Expression_dstr pp_init);
 
@@ -7208,7 +7230,7 @@ fun main() = (
 
   ()
 );
-*)
+END****)
 
 
 

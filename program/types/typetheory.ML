@@ -540,7 +540,7 @@ and Char_List_Expression =
 **)
 and 'a_Expression LBound =
   LBound_id of
-    (LVariable, 'a_Expression) LBound_p
+    (LVariable_t, 'a_Expression) LBound_p
 and 'a_Expression_Expre erpxE_LBound_Expre =
   HLB of
     (LVariable_Expre sion, 'a_Expression_Expre sion) LBound_p
@@ -566,9 +566,14 @@ and Class_Expre =
     (  (*SetTerm_Expre sion,*)
            Class_Expre sion,
       LPredicate(*_Expre sion*)) Class_p
-(*
+(**
+Ideologically,
+"LPredicate === (Class_Prop_Fn_Expression)", but
+"LPredicate_Expre" must be something different than 
+"Class_Prop_Fn_Expression expre", since the binding of a variable must be treated in a special way.
 
-*)
+
+**)
 and Prop_Expre =  (* Fm = Prop.Expression *)
   HP of
     (  Large_Col_Expre sion,
@@ -591,7 +596,7 @@ and Small_Col_Expre =
        Large_Col_Expre sion,
        Small_Col_Expre sion) Small_Col_p
 and Large_Col_Expre =
-  HLY of (*(LPredicate_Expre sion)*) 
+  HLI of (*(LPredicate_Expre sion)*) 
       (Small_Col_Expre sion) Large_Col_p
 (*
 and Small_Type =(*temp*)
@@ -617,7 +622,7 @@ and
   Prf =
   Prf_id  of (Stmt_Expre sion(*!*), Prop_Expre sion,
     Prf, Ctx_Expre sion, Variable, Theory_Expre sion,
-    Large_Obj_Expre sion, (*Large_Type*)Large_Col_Expre sion, Class_Expre sion, LVariable) Prf_p
+    Large_Obj_Expre sion, (*Large_Type*)Large_Col_Expre sion, Class_Expre sion, LVariable_t) Prf_p
 (* If neccessary:
 and
   Prf_Expre
@@ -702,7 +707,7 @@ and
     HName of String_Expre sion
     (*String_Expre sion expre sion*)
 and
-  LVariable =
+  LVariable_t =
     LVariable_id of Variable
 and
   LVariable_Expre =
@@ -964,6 +969,28 @@ struct
   type Expre = Variable * (B.Expre sion);
 end);
 
+
+functor LBound
+                      (
+                       (*structure A:Type_Base_0*)
+                       structure B:Type_Base_0
+                      ) (*: Type_Base*) = Display(
+struct
+  type t     = Variable * (B.Expre sion);
+  type Expre = (Variable_Expre sion) * (B.Expre sion expre sion);
+end);
+
+
+functor TyBound
+                      (
+                       structure A:Type_Base_0
+                       structure B:Type_Base_0
+                      ) (*: Type_Base*) = Display(
+struct
+  type t     = Variable * (B.Expre sion);
+  type Expre = (Variable_Expre sion) * (B.Expre sion expre sion);
+end);
+
 (*
 (*data*)
 type ('a, 'b) Fn       = ('a->'b);
@@ -1186,8 +1213,8 @@ struct
   type Expression = Expression.t;
 end;
 type String = String.t;
-(*********************)
 
+(*********************)
 
 structure Variable_Base (*: Type_Base_0*) = Display(
 struct
@@ -1214,6 +1241,33 @@ struct
   type Expression = Expression.t;
 end;
 type Variable = Variable.t;
+
+(*********************)
+
+structure LVariable_Base (*: Type_Base_0*) = Display(
+struct
+  type t     = LVariable_t;
+  type Expre = LVariable_Expre;
+end);
+
+structure LVariable_Expression_Base = Expression(LVariable_Base);
+structure LVariable_Expression_Expression_Base = Expression(LVariable_Expression_Base);
+
+structure LVariable =
+struct
+  open LVariable_Base;
+  structure Expression =
+  struct
+    open LVariable_Expression_Base;
+    structure Expression =
+    struct
+      open LVariable_Expression_Expression_Base;
+    end;
+    type Expression = Expression.t;
+  end;
+  type Expression = Expression.t;
+end;
+type LVariable = LVariable.t;
 
 
 (*********************)
@@ -1282,7 +1336,13 @@ end;
 type TyVariable = TyVariable.t;
 
 
+(*********************)
 
+functor LBound (B:Type_Base_0) =
+  BinaryProduct(structure A = LVariable structure B = B);
+
+functor TyBound (B:Type_Base_0) =
+  BinaryProduct(structure A = TyVariable structure B = B);
 
 
 (*********************)
@@ -1346,6 +1406,12 @@ end);
 structure Class_Expression_Base = Expression(Class_Base);
 structure Class_Expression_List_Base = List(Class_Expression_Base);
 structure Class_Expression_List_Expression_Base = Expression(Class_Expression_List_Base);
+
+
+structure Class_LBound  =  LBound(Class_Base);
+structure Class_TyBound = TyBound(Class_Base);
+
+
 
 structure Class =
 struct
