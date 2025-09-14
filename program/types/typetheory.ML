@@ -1423,10 +1423,11 @@ structure Ctx_Expression_List_Expression_Base = Expression(Ctx_Expression_List_B
 
 structure Ctx =
 struct
-  structure Q = Display(Ctx_Expression_Base); open Q;
+  structure Q = Display(Ctx_Base); open Q;
   structure Expression =
   struct
-    open Ctx_Expression_Base
+    structure Q = Display(Ctx_Expression_Base); open Q;
+    (*open Ctx_Expression_Base*)
     structure List =
     struct
       open Ctx_Expression_List_Base;
