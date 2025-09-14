@@ -1,5 +1,5 @@
 (*-----------------------------*)
-
+(*
 signature VoidSig =
 sig
   eqtype t
@@ -11,6 +11,6 @@ struct
 end;
 
 type Void = Void.t;
-
+*)
 (*-----------------------------*)
 

@@ -159,13 +159,16 @@ The best use is to instantiate 'a with some primitive type.
 **)
 
 
-
-
-(** rlwrap poly --use half.ML **)
-PolyML.use "libs/000_use_all_libs.ML";
 val blank : 'pp_state -> 'a -> string = (fn _ => (fn _ => "(not yet implemented)"));
 
 PolyML.use "types/typetheory.ML";
+
+
+val  Zero : Nat            = Nat_id pZ;
+fun  Succ (n:Nat) : Nat    = Nat_id (pS (n));
+val HZero : Nat.Expre      = HN pZ;
+val EZero : Nat.Expression = EInject HZero;
+fun ESucc (ne : Nat.Expression) : Nat.Expression = EInject (HN (pS ne));
 
 
 
@@ -2554,13 +2557,14 @@ fun
 fun
  Prop_Expression_LBound_dstr st bvf = Prop_Expression_TyBound_dstr (EInject (HLI OClass)) st bvf
 ;
+val _ = (Prop.Expression.LBound.dstr_ref := Prop_Expression_LBound_dstr);
 
 fun LPredicate_dstr (st:pp_state) ((LPredicate_id p):LPredicate) : string =
   case p of
     LPpDef (bvf : Prop.Expression LBound) =>
       (String_toColoredString ("Def") (ref Cyan))
       ^ "("
-      ^ (Prop_Expression_LBound_dstr st bvf)(* improvents are possible here*)
+      ^ (Prop.Expression.LBound.dstr st bvf)(* improvents are possible here*)
       ^ ")"
   | LPpEmb (ty : Large.Col.Expression) =>
      (String_toColoredString ("Emb") (ref Cyan))
@@ -2569,7 +2573,8 @@ fun LPredicate_dstr (st:pp_state) ((LPredicate_id p):LPredicate) : string =
      ^ ")"
   (* worse alternative: ( "is"^(Large_Type_pp st ty)) *)
 ;
-(*****BEGIN
+(*****BEGIN*)
+
 fun Class_Expre_dstr (st:pp_state) ((HC X):Class.Expre) : string =
   case X of
     Cpc     => ("c") (* letter of default color(white) means constant *)
@@ -2582,7 +2587,7 @@ fun Class_Expre_dstr (st:pp_state) ((HC X):Class.Expre) : string =
   (*| CpKappa (LBind (v,f)) => "{"^(Class.Expression.dstr [(v,OClass)] (CEVar v))^"|"^(Prop_Expression_dstr ((v,OClass)::bound) f)^"}"*)
   | CpKappa (LBound_id (LBind (LVariable_id v,f))) =>
     "{" ^
-  (TyVariable_toString (st:pp_state) (v,(EInject (HLI OClass))))^
+  (TyVariable_toString (st:pp_state) (v,(EInject (HLI OClass)))) ^
     "|" ^
     (Prop.Expression.dstr (addbind (v,OClass) st)(*(cur:Nat.t) ((v,OClass)::bound) (cnt:int)*) f)^"}"
   | CpEmptySet    => sEmptySet
@@ -7216,7 +7221,6 @@ Or maybe c is class?.. (No! then it is not a class!!! rather conglomerate.)
 ax1: (A non-empty) --> (c(A) in A)
 nice property: (c(A) in A) --> (c(A) defined)
 thm: (A non-empty) --> (c(A) defined)
-
 
 **)
 

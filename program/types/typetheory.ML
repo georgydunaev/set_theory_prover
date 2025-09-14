@@ -5,6 +5,9 @@ PolyML.use "types/PreChar.ML";
 datatype 'a Id =
   id of 'a;
 
+datatype ('a,'b) BinaryProduct_t =
+  BinaryProduct_id of 'a * 'b;
+  
  (*
      The amount of places reserved for arguments of a instructor is called a "valency".
      A constructor of zero valency is called a "constant constructor".
@@ -154,8 +157,10 @@ and
 For easier creation of datatypes' expressions, datatypes are given as polytypes
 *)
 
-
-datatype ((*'Small_Type_LBound,*) 'Large_Type, 'Small_Type) Small_Col_p =
+(** for the "Set" universe, and for "Set.Expression" type **)
+datatype ((*'Small_Type_LBound,*) 
+'Large_Col(*_Expression*), 'Small_Col
+) Small_Col_p =
   (**** Some basic programming-related constants of types: ****)
   (** storable: **)
     SYpVoid (** It is implemented via structures. **)
@@ -191,9 +196,10 @@ datatype ((*'Small_Type_LBound,*) 'Large_Type, 'Small_Type) Small_Col_p =
 (* LATER
   | SYpLarge_TypeTerms of Large_Col_Expre sion
 *)
-  | SYpList       of 'Small_Type(* because, for example, the list of proper classes is not a set *)
-  | SYpExpression of 'Large_Type(* because, an expression is a syntactic object, so it is
-                                 at most countable, therefore definitely not a proper class *)
+  | SYpList       of 'Small_Col
+  (** 'Small_Col because, for example, the list of proper classes is not a set **)
+  | SYpExpression of 'Large_Col(*_Expression*)
+  (** 'Large_Col because, an expression is a syntactic object, so it is at most countable, therefore definitely not a proper class **)
 (*| SYFun        of Type*Type (*independent functiions*)*)
 (*
   | SYpLBound     of Type
@@ -538,7 +544,7 @@ and Char_List_Expression =
     (LVariable_Expre sion) * (Prop_Expre sion)
     (LVariable sion) * (Prop_Expre sion)
 **)
-and 'a_Expression LBound =
+and 'a_Expression LBound_t =
   LBound_id of
     (LVariable_t, 'a_Expression) LBound_p
 and 'a_Expression_Expre erpxE_LBound_Expre =
@@ -553,7 +559,7 @@ and TyPredicate_Expre =
 (* STOP. Try "LPredicate_Expre". Why? *)
 and LPredicate =
   LPredicate_id of
-    (Prop_Expre sion LBound,
+    (Prop_Expre sion LBound_t,
        Large_Col_Expre sion) LPredicate_p
 (**)
 and LPredicate_Expre =
@@ -591,7 +597,7 @@ and Large_Col =
   Large_Col_id of (LPredicate) Large_Col_p
 *)
 and Small_Col_Expre =
-  HSY of
+  HSI of
     ((*Small_Type_LBound_Expre sion,*)
        Large_Col_Expre sion,
        Small_Col_Expre sion) Small_Col_p
@@ -767,7 +773,7 @@ and
 *)
 
 (*
-type 'at LBound = (LVariable, 'at) LBound_p;
+type 'at LBound_t = (LVariable, 'at) LBound_p;
 *)
 
 (************)
@@ -814,6 +820,16 @@ datatype 'at TyBound =
 
 type BOUND = TyVariable_t list;
 type TYPEDVARLIST = BOUND;
+
+(** Ideas:
+
+"Large.Obj.Variable" ~~~ 
+~~~ "Variable" or "TyVariable"? Neither!
+
+"Class.Variable" ~~~ "LVariable"
+A variable must remember its type.
+
+**)
 
 type ('s, 'a) lens = {
   field_get : 's -> 'a,
@@ -880,6 +896,7 @@ signature Type_Base_0 =
 sig
   type t
   type Expre
+  val typ : Large_Col_Expre sion;
 end;
 
 signature Type_Base_1 =
@@ -921,10 +938,14 @@ struct
   fun Expre_dstr pp ah = !Expre_dstr_ref pp ah;
 end;
 
-functor Enumeration (type E) : Type_Base_0 = Display(
+functor Enumeration (
+    type E 
+    val tyconst : Large_Col_Expre sion
+  ) : Type_Base_0 = Display(
 struct
   type t     = E;
   type Expre = E Enumeration_Expre;
+  val typ = tyconst;
 end);
 
 (* reminder
@@ -936,18 +957,26 @@ functor List (A:Type_Base_0) (*: Type_Base*) = Display(
 struct
   type t     = A.t list;
   type Expre = A.Expre erpxE_List_Expre;
+  
+  val a1 : Small_Col_Expre sion =
+    (EInject (HSI (SYpList A.typ)));
+  val a2 : Large_Col_Expre sion =
+    (EInject (HLI (OSmall a1)));
+  val typ = a2;
 end);
 
 functor Expression (A:Type_Base_0) (*: Type_Base*) = Display(
 struct
   type t     = A.Expre sion      ;
   type Expre = A.Expre sion expre;
+  val typ    = EInject (HSI (SYpExpression A.typ));
 end);
 
 (* no need in
 type ('a, 'b) BinaryProduct_p = 'a * 'b;
 *)
 
+(** OK, but types may not be obvious: "
 functor BinaryProduct
                       (
                        structure A:Type_Base_0
@@ -957,6 +986,19 @@ struct
   type t     = A.t * B.t;
   type Expre = (A.Expre sion) * (B.Expre sion);
 end);
+"
+Avoid using BinaryProduct for the types which are needed for the initial definitions.
+**)
+functor BinaryProduct
+                      (
+                       structure A:Type_Base_0
+                       structure B:Type_Base_0
+                      ) = Display(
+struct
+  type t     =  A.t           *  B.t;
+  type Expre = (A.Expre sion) * (B.Expre sion);
+end);
+
 
 
 functor Fn
@@ -969,27 +1011,35 @@ struct
   type Expre = Variable * (B.Expre sion);
 end);
 
-
+(** see below*)
 functor LBound
                       (
                        (*structure A:Type_Base_0*)
-                       structure B:Type_Base_0
+                       structure B_Expression:Type_Base_0
                       ) (*: Type_Base*) = Display(
 struct
-  type t     = Variable * (B.Expre sion);
-  type Expre = (Variable_Expre sion) * (B.Expre sion expre sion);
+(*
+  type t     = LVariable * (B.Expre sion);
+  type Expre = (LVariable_Expre sion) * (B.Expre sion expre sion);
+*)
+  type t     = B_Expression.t           LBound_t;
+  type Expre = B_Expression.Expre erpxE_LBound_Expre;
 end);
 
+type 'B_Expression LBound = 'B_Expression LBound_t;
 
+(**********
 functor TyBound
                       (
                        structure A:Type_Base_0
                        structure B:Type_Base_0
                       ) (*: Type_Base*) = Display(
 struct
-  type t     = Variable * (B.Expre sion);
-  type Expre = (Variable_Expre sion) * (B.Expre sion expre sion);
+  type t     =  TyVariable             * (B.Expre sion);
+  type Expre = (TyVariable_Expre sion) * (B.Expre sion expre sion);
 end);
+**********)
+(**)
 
 (*
 (*data*)
@@ -998,11 +1048,44 @@ type ('a option, 'b) Fn_Expre = ('a->'b);
 *)
 (*datatype () Class_Prop_Fn_p =*)
 
-(*** TYPE STRUCTURES ***)
+(*** STRUCTURES ***)
 
 (*********************)
-
+(*
+The following is _not_ a type structure:
+*)
 structure Empty = struct end;
+
+
+(*** TYPE STRUCTURES ***)
+(*********************)
+
+signature VoidSig =
+sig
+  eqtype t
+  (* unrelated:
+  "val exfalso : t -> 'a"
+  *)
+end;
+
+structure PreVoid :> VoidSig =
+struct
+  type t = unit;
+end;
+
+structure Void_Base =
+  Enumeration(
+    type E = PreVoid.t
+    val typ : Large_Col_Expre sion =
+          (HLI (LIpSmall (EInject (HSI SIpVoid))))
+  );
+
+structure Void =
+struct
+  open Void_Base;
+end;
+type Void = Void.t;
+
 
 (*********************)
 
@@ -1143,11 +1226,6 @@ struct
 end;
 type Nat = Nat.t;
 
-val  Zero : Nat            = Nat_id pZ;
-fun  Succ (n:Nat) : Nat    = Nat_id (pS (n));
-val HZero : Nat.Expre      = HN pZ;
-val EZero : Nat.Expression = EInject HZero;
-fun ESucc (ne : Nat.Expression) : Nat.Expression = EInject (HN (pS ne));
 
 
 (*********************)
@@ -1274,7 +1352,7 @@ type LVariable = LVariable.t;
 
 structure Small_Col_Base = Display(
 struct
-  type t     = unit;(*todo?*)
+  type t     = Void.t(**todo: Small_Col_t**);
   type Expre = Small_Col_Expre;
 end);
 
@@ -1289,9 +1367,9 @@ struct
   end;
   type Expression = Expression.t;
 end;
-(* it is a unit anyway
-type Small_Col = Small_Col.t;
-*)
+(** it is a unit anyway
+"type Small_Col = Small_Col.t;"
+**)
 (** Substructure: **)
 structure Small_Type = Small_Col.Expression;
 type Small_Type = Small_Type.t;
@@ -1300,7 +1378,7 @@ type Small_Type = Small_Type.t;
 
 structure Large_Col_Base = Display(
 struct
-  type t     = unit;(*todo?*)
+  type t     = Void.t;(** not possible to implement **)
   type Expre = Large_Col_Expre;
 end);
 
@@ -1324,9 +1402,20 @@ structure Large_Type = Large_Col.Expression;
 
 (*********************)
 
+(** OBSOLETE
+The following attempt of definition is probleatic:
+1) it requires simultaneous definition of
+   structures TyVariable and Large_Type, 
+   which is either impossible or diffucult.
+2) The second downside is that it enforces the use 
+   of a BinaryProduct, instead of its synonyms.
+
+Solution: make a structure on top of TyVariable_t instead.
+
+"
 structure TyVariable_Base = BinaryProduct(
   structure A = Variable
-  structure B = Large_Type  (*a.k.a. Large_Col.Expression*)
+  structure B = Large_Type (**a.k.a."Large_Col.Expression"**)
 );
 
 structure TyVariable =
@@ -1334,16 +1423,45 @@ struct
   open TyVariable_Base;
 end;
 type TyVariable = TyVariable.t;
-
+"
+**)
 
 (*********************)
 
-functor LBound (B:Type_Base_0) =
+
+functor LBound_Base (B:Type_Base_0) =
   BinaryProduct(structure A = LVariable structure B = B);
 
-functor TyBound (B:Type_Base_0) =
-  BinaryProduct(structure A = TyVariable structure B = B);
 
+functor LBound (B:Type_Base_0) =
+struct
+  structure B_LBound_Base = LBound_Base(B);
+  open B_LBound_Base;
+  (** The following must be done for structures individually:
+  structure Expression =
+  struct
+    open B_LBound_Expression_Base;
+  end;
+  type Expression = Expression.t;
+  **)
+end;
+(**
+The foollowing definition is, unfortunately, impossible:
+"type B.LBound = B.LBound.t;", because
+LBound here is a functor, and not a structure.
+**)
+
+(*********************)
+(*NO
+functor TyBound_Base (B:Type_Base_0) =
+  BinaryProduct(structure A = TyVariable structure B = B);
+*)
+
+functor TyBound (B:Type_Base_0) =
+struct
+  structure B_TyBound_Base = TyBound_Base(B);
+  open B_TyBound_Base;
+end;
 
 (*********************)
 (*
@@ -1361,7 +1479,7 @@ end;
 
 structure Prop_Base (*: Type_Base_0 *) = Display(
 struct
-  type     t = unit;(*? todo*)
+  type     t = Void.t;(** todo? **)
   type Expre = Prop_Expre;
 end);
 
@@ -1370,24 +1488,38 @@ structure Prop_Expression_Base = Expression(Prop_Base);
 structure Prop_Expression_List_Base = List(Prop_Expression_Base);
 structure Prop_Expression_List_Expression_Base = Expression(Prop_Expression_List_Base);
 
+structure Prop_Expression_LBound_Base = LBound(Prop_Expression_Base);
+
 structure Prop =
 struct
   open Prop_Base;
+
   structure Expression =
   struct
     open Prop_Expression_Base;
+    
     structure List =
     struct
       open Prop_Expression_List_Base;
+
       structure Expression =
       struct
         open Prop_Expression_List_Expression_Base
       end;
       type Expression = Expression.t;
+
     end;
     type List = List.t;
+    
+    structure LBound =
+    struct
+      open Prop_Expression_LBound_Base;
+    end;
+    type LBound = LBound.t;
+
   end;
   type Expression = Expression.t;
+
 end;
 type Prop = Prop.t;
 
@@ -1398,7 +1530,7 @@ type 'b expression = 'b expre sion;
 
 structure Class_Base (*: Type_Base_0 *) = Display(
 struct
-  type     t = unit;(*? todo*)
+  type     t = Void.t;(** not possible to implement **)
   type Expre = Class_Expre;
 end);
 
@@ -1474,7 +1606,7 @@ type Stmt = Stmt.t;
 
 structure Theory_Base (*: Type_Base_0 *) = Display(
 struct
-  type     t = unit;(*? todo*)
+  type     t = Void.t;(** not possible to implement **)
   type Expre = Theory_Expre;
 end);
 
