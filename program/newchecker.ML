@@ -2469,7 +2469,7 @@ end
 );
 *****)
 
-fun Small_Obj_Expre_dstr
+fun Small_Obj_Expre_dstr'
   (st:pp_state)
   ((HSR sva):Small_Obj_Expre) : string = (
   (optbegin (makestr (st:pp_state) (*(cur:Nat.t) bound*) (EInject (HLR (VSmall_Obj (EInject (HSR sva))))))) ^
@@ -2478,9 +2478,11 @@ fun Small_Obj_Expre_dstr
   (*|  VVariable v => "(todo Value_dstr)"*)
     SDpCtx      c => (   Ctx.Expression.dstr (st:pp_state) c  )
   | SDpTheory  th => (Theory.Expression.dstr (st:pp_state) th )
+(*todo:
   | SDpPrf      p => "(todo Prf_dstr)"(* Prf_dstr bound p *)
   | SDpRestr    r => ( Restr.Expression.dstr (st:pp_state) r  )
   | SDpStmt    s' => (  Stmt.Expression.dstr (st:pp_state) s' )
+*)
   (*
   | SDpProp     f => (   Prop_Expression_dstr (st:pp_state) f  )
   *)
@@ -2488,13 +2490,14 @@ fun Small_Obj_Expre_dstr
   ))
   ^ (optend "")
 );
+val _ = (Small.Obj.Expre_dstr_ref := Small_Obj_Expre_dstr');
 
 fun Value_dstr (st:pp_state) (va:Value) : string = (
   (optbegin (makestr (st:pp_state) va)) ^
   (
   case va of
-    VProp     f => (   Prop_Expression_dstr (st:pp_state) f  )
-  | VClass    c => (  Class_Expression_dstr (st:pp_state) c  )
+    VProp     f => (   Prop.Expression.dstr (st:pp_state) f  )
+  | VClass    c => (  Class.Expression.dstr (st:pp_state) c  )
 (*todo
   | VSmall_Obj    sva => (   SmallTerm_dstr (st:pp_state) sva)
   | VSet ... => ...
@@ -2502,8 +2505,8 @@ fun Value_dstr (st:pp_state) (va:Value) : string = (
   | VDec (t,ty) =>
   (
   (String_toColoredString ("Dec") (ref ICyan))
-  ^"("^(Large_Col_Expression_dstr (st:pp_state) ty)^")"
-  ^"("^(Class_Expression_dstr (st:pp_state) t)^")"
+  ^"("^(Large.Col.Expression.dstr (st:pp_state) ty)^")"
+  ^"("^(Class.Expression.dstr (st:pp_state) t)^")"
   )
   (*(
   (String_toColoredString ("Dec"^(Large_Type_pp (st:pp_state) ty)) (ref ICyan))^"("^(Class_Expression_dstr (st:pp_state) t)^")"

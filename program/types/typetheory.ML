@@ -22,26 +22,17 @@ datatype 'a Id =
 
 (*********************)
 
-signature Type_Base_0 =
-sig
-  type t
-  type Expre
-end;
 
 
-(** ENUMERATIONS **)
+(*** DATATYPES ***)
+(** 1) Enumerations **)
 
 datatype 'a_enum Enumeration_Expre =
   numeral of 'a_enum
 ;
-
 fun laremun (numeral x) = x;
 
-functor Enumeration (type E) : Type_Base_0 =
-struct
-  type t     = E;
-  type Expre = E Enumeration_Expre;
-end;
+(** 2) Unit **)
 
 datatype Unit_t =
   Asterisk;
@@ -50,29 +41,29 @@ datatype Unit_t =
 type Unit = unit;
 *)
 
-structure Unit_Base : Type_Base_0 =
-  Enumeration(type E = Unit_t);
+type Unit       = Unit_t;
+type Unit_Expre = Unit Enumeration_Expre;
 
-type Unit       = Unit_Base.t;
-type Unit_Expre = Unit_Base.Expre;
 
+(** 3) Bool **)
 
 type Bool_t = bool;
 
-structure Bool_Base : Type_Base_0 =
-  Enumeration(type E = Bool_t);
 
-type Bool       = Bool_Base.t;
-type Bool_Expre = Bool_Base.Expre;
+type Bool       = Bool_t;
+type Bool_Expre = Bool Enumeration_Expre;
 
 
 (*********************)
-
-(* Manually defined types: *)
+(** 4) Char **)
 type Char_t     = char;
+
+type Char       = Char_t;
 type Char_Expre = Char_t Enumeration_Expre;
 
 (*********************)
+
+(** 5) Nat **)
 
 datatype
   ('self) pNat =
@@ -758,13 +749,18 @@ and Family_Expre =
 and
   (** Type of substitutions: (it is not part of the language) **)
   Restr =
-    RSubst of Variable * Large_Obj_Expre sion
-(* LATER
+     RSubst of Variable * Large_Obj_Expre sion
 and
   Restr_Expre =
-    HRSubst of (Variable_Expre sion) * (Value_Expre sion)
-*)
+    HRSubst of (Variable_Expre sion) 
+               * (Large_Obj_Expre sion expre sion) 
 ;
+(*
+  Value === Large.Obj.Expression
+
+  (Variable_Expre sion) * (Value_Expre sion)
+*)
+
 (*
 type 'at LBound = (LVariable, 'at) LBound_p;
 *)
@@ -797,9 +793,6 @@ type TYPEDVARLIST = BOUND;
 (*open Y.common_Expre;*)
 *)
 
-(**********************************************************************)
-
-
 type pp_state =
 {
   field_already_quoted   : bool,
@@ -807,11 +800,20 @@ type pp_state =
 };
 
 
+(**********************************************************************)
+
+(*** SIGNATURES ***) 
+(* obsolete *)
+
+signature Type_Base_0 =
+sig
+  type t
+  type Expre
+end;
+
 signature Type_Base_1 =
 sig
   include Type_Base_0
-(*  structure Expression : Type_Base_0;*)
-  (*type Expression*)
   val dstr_ref : (pp_state -> t -> string) ref
   val dstr     : (pp_state -> t -> string)
 end;
@@ -827,39 +829,47 @@ sig
   val dstr     : (pp_state -> t -> string)
 end;
 *)
+
+
+(*** FUNCTORS ***)
+
+
 (**
-"add default display template" functor:
+This functor means "add default display template".
+
+Functor Display adds function of printing which calls the reference, later to be defined. (Not in this file.)
 **)
 functor Display (A:Type_Base_0) (*: Type_Base*)  =
 struct
   open A;
-  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
-  fun dstr pp ce = !dstr_ref pp ce;
-(*  structure List;*)
-(*  type Expression = Expre sion;*)
+  val dstr_ref : (pp_state -> A.t -> string) ref = ref blank;
+  val Expre_dstr_ref  : (pp_state -> A.Expre -> string) ref = ref blank;
+  fun dstr       pp a  = !dstr_ref pp a;
+  fun Expre_dstr pp ah = !Expre_dstr_ref pp ah;
 end;
 
+functor Enumeration (type E) : Type_Base_0 = Display(
+struct
+  type t     = E;
+  type Expre = E Enumeration_Expre;
+end);
 
-(*
+(* reminder
   val general_Char_Expression_dstr_ref : (pp_state->(Char.Expre sion)->string) ref =
   ref blank;
 *)
 
-functor List (A:Type_Base_0) (*: Type_Base*) =
+functor List (A:Type_Base_0) (*: Type_Base*) = Display(
 struct
   type t     = A.t list;
   type Expre = A.Expre erpxE_List_Expre;
-end;
+end);
 
-functor Expression (A:Type_Base_0) (*: Type_Base*) =
+functor Expression (A:Type_Base_0) (*: Type_Base*) = Display(
 struct
   type t     = A.Expre sion      ;
   type Expre = A.Expre sion expre;
-(*
-  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
-  fun dstr pp ce = !dstr_ref pp ce;
-*)
-end;
+end);
 
 (* no need in
 type ('a, 'b) BinaryProduct_p = 'a * 'b;
@@ -869,30 +879,23 @@ functor BinaryProduct
                       (
                        structure A:Type_Base_0
                        structure B:Type_Base_0
-                      ) (*: Type_Base*) =
+                      ) (*: Type_Base*) = Display(
 struct
   type t     = A.t * B.t;
   type Expre = (A.Expre sion) * (B.Expre sion);
-(*
-  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
-  fun dstr pp ce = !dstr_ref pp ce;
-*)
-end;
+end
+);
 
 
 functor Fn
                       (
                        structure A:Type_Base_0
                        structure B:Type_Base_0
-                      ) (*: Type_Base*) =
+                      ) (*: Type_Base*) = Display(
 struct
   type t     = A.t -> B.t;
   type Expre = Variable * (B.Expre sion);
-(*
-  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
-  fun dstr pp ce = !dstr_ref pp ce;
-*)
-end;
+end);
 
 (*
 (*data*)
@@ -901,13 +904,16 @@ type ('a option, 'b) Fn_Expre = ('a->'b);
 *)
 (*datatype () Class_Prop_Fn_p =*)
 
+(*** TYPE STRUCTURES ***)
+
 (*********************)
 
 structure Empty = struct end;
 
 (*********************)
 
-
+structure Unit_Base : Type_Base_0 =
+  Enumeration(type E = Unit_t);
 
 structure Unit_Expression_Base            = Expression(Unit_Base);
 structure Unit_Expression_Expression_Base = Expression(Unit_Expression_Base);
@@ -918,8 +924,8 @@ structure Unit_Expression_Expression_Expression_Expression_Base =
 structure Unit =
 struct
   (*open Unit;*) (* local library *)
-  structure Q = Display(Unit_Base);
-  open Q;
+  (*structure Q = Display(Unit_Base); open Q;*)
+  open Unit_Base;
   structure Expression =
   struct
     open Unit_Expression_Base
@@ -947,7 +953,8 @@ type Unit = Unit.t;
 
 (*********************)
 
-
+structure Bool_Base : Type_Base_0 =
+  Enumeration(type E = Bool_t);
 
 structure Bool_Expression_Base            = Expression(Bool_Base);
 structure Bool_Expression_Expression_Base = Expression(Bool_Expression_Base);
@@ -958,8 +965,8 @@ structure Bool_Expression_Expression_Expression_Expression_Base =
 structure Bool =
 struct
   open Bool; (* from the standard library *)
-  structure Q = Display(Bool_Base);
-  open Q;
+  (*structure Q = Display(Bool_Base); open Q;*)
+  open Bool_Base;
   structure Expression =
   struct
     open Bool_Expression_Base
@@ -1002,13 +1009,11 @@ datatype Nat_Expre =
   HN of (Nat_Expre sion) pNat
 ;
 
-structure Nat_Base : Type_Base_0 =
+structure Nat_Base : Type_Base_0 = Display(
 struct
   type t     = Nat_t;
   type Expre = Nat_Expre;
-  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
-  fun dstr pp ce = !dstr_ref pp ce;
-end
+end);
 
 structure Nat_Expression_Base            = Expression(Nat_Base);
 structure Nat_Expression_Expression_Base = Expression(Nat_Expression_Base);
@@ -1019,8 +1024,8 @@ structure Nat_Expression_Expression_Expression_Expression_Base =
 structure Nat =
 struct
   (*open Nat;*) (* local library *)
-  structure Q = Display(Nat_Base);
-  open Q;
+  (*structure Q = Display(Nat_Base); open Q;*)
+  open Nat_Base;
   structure Expression =
   struct
     open Nat_Expression_Base
@@ -1053,13 +1058,11 @@ fun ESucc (ne : Nat.Expression) : Nat.Expression = EInject (HN (pS ne));
 
 (*********************)
 
-structure Char_Base : Type_Base_0 =
+structure Char_Base : Type_Base_0 = Display(
 struct
   type t     = Char_t;
   type Expre = Char_Expre;
-  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
-  fun dstr pp ce = !dstr_ref pp ce;
-end
+end);
 
 structure Char_List_Base            = List(Char_Base);
 structure Char_Expression_Base      = Expression(Char_Base);
@@ -1069,8 +1072,8 @@ structure Char_List_Expression_Base = Expression(Char_List_Base);
 structure Char =
 struct
   open Char; (* structure from the standard library *)
-  structure Q = Display(Char_Base);
-  open Q;
+  (* structure Q = Display(Char_Base); open Q; *)
+  open Char_Base;
   structure List =
   struct
     open Char_List_Base;
@@ -1106,8 +1109,8 @@ structure String_Expression_Base = Expression(String_Base);
 structure String =
 struct
   open String; (* structure from the standard library *)
-  structure Q = Display(String_Base);
-  open Q;
+  (* structure Q = Display(String_Base); open Q; *)
+  open String_Base;
   structure Expression =
   struct
     structure Q = Display(String_Expression_Base); open Q;
@@ -1126,29 +1129,25 @@ type Variable_t = String.Expression;
 *)
 type Variable_t = Variable;
 
-structure Variable_Base : Type_Base_0 =
+structure Variable_Base (*: Type_Base_0*) = Display(
 struct
   type t     = Variable_t;
   type Expre = Variable_Expre;
-(*
-  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
-  fun dstr pp ce = !dstr_ref pp ce;
-*)
-end
+end);
 
 structure Variable_Expression_Base = Expression(Variable_Base);
 structure Variable_Expression_Expression_Base = Expression(Variable_Expression_Base);
 
 structure Variable =
 struct
-  structure Q = Display(Variable_Base); open Q;
+  (* structure Q = Display(Variable_Base); open Q; *)
+  open Variable_Base;
   structure Expression =
   struct
-    structure Q = Display(Variable_Expression_Base); open Q;
+    open Variable_Expression_Base;
     structure Expression =
     struct
-      structure Q = Display(Variable_Expression_Expression_Base); open Q;
-(*      open Variable_Expression_Expression_Base *)
+      open Variable_Expression_Expression_Base;
     end;
     type Expression = Expression.t;
   end;
@@ -1161,11 +1160,11 @@ type Variable = Variable.t;
 
 (*********************)
 
-structure Small_Col_Base =
+structure Small_Col_Base = Display(
 struct
   type t     = unit;(*todo?*)
   type Expre = Small_Col_Expre;
-end;
+end);
 
 structure Small_Col_Expression_Base = Expression(Small_Col_Base);
 
@@ -1174,7 +1173,7 @@ struct
   open Small_Col_Base;
   structure Expression =
   struct
-    structure Q = Display(Small_Col_Expression_Base); open Q;
+    open Small_Col_Expression_Base;
   end;
   type Expression = Expression.t;
 end;
@@ -1187,11 +1186,11 @@ type Small_Type = Small_Type.t;
 
 (*********************)
 
-structure Large_Col_Base =
+structure Large_Col_Base = Display(
 struct
   type t     = unit;(*todo?*)
   type Expre = Large_Col_Expre;
-end;
+end);
 
 structure Large_Col_Expression_Base = Expression(Large_Col_Base);
 
@@ -1200,7 +1199,7 @@ struct
   open Large_Col_Base;
   structure Expression =
   struct
-    structure Q = Display(Large_Col_Expression_Base); open Q;
+    open Large_Col_Expression_Base;
   end;
   type Expression = Expression.t;
 end;
@@ -1220,7 +1219,7 @@ structure TyVariable_Base = BinaryProduct(
 
 structure TyVariable =
 struct
-  structure Q = Display(TyVariable_Base); open Q;
+  open TyVariable_Base;
 end;
 type TyVariable = TyVariable.t;
 
@@ -1244,13 +1243,11 @@ end;
 (*********************)
 
 
-structure Prop_Base : Type_Base_0 =
+structure Prop_Base : Type_Base_0 = Display(
 struct
   type     t = unit;(*? todo*)
   type Expre = Prop_Expre;
-  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
-  fun dstr pp ce = !dstr_ref pp ce;
-end;
+end);
 
 
 structure Prop_Expression_Base = Expression(Prop_Base);
@@ -1259,10 +1256,10 @@ structure Prop_Expression_List_Expression_Base = Expression(Prop_Expression_List
 
 structure Prop =
 struct
-  structure Q = Display(Prop_Base); open Q;
+  open Prop_Base;
   structure Expression =
   struct
-    structure Q = Display(Prop_Expression_Base); open Q;
+    open Prop_Expression_Base;
     structure List =
     struct
       open Prop_Expression_List_Base;
@@ -1283,13 +1280,11 @@ type 'b expression = 'b expre sion;
 
 (*********************)
 
-structure Class_Base : Type_Base_0 =
+structure Class_Base : Type_Base_0 = Display(
 struct
   type     t = unit;(*? todo*)
   type Expre = Class_Expre;
-  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
-  fun dstr pp ce = !dstr_ref pp ce;
-end;
+end);
 
 
 structure Class_Expression_Base = Expression(Class_Base);
@@ -1298,7 +1293,8 @@ structure Class_Expression_List_Expression_Base = Expression(Class_Expression_Li
 
 structure Class =
 struct
-  structure Q = Display(Class_Base); open Q;
+  (*structure Q = Display(Class_Base); open Q;*)
+  open Class_Base;
   structure Expression =
   struct
     open Class_Expression_Base
@@ -1319,15 +1315,11 @@ type Class = Class.t;
 
 (*********************)
 
-structure Stmt_Base : Type_Base_0 =
+structure Stmt_Base : Type_Base_0 = Display(
 struct
   type     t = unit;(*? todo*)
   type Expre = Stmt_Expre;
-(*
-  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
-  fun dstr pp ce = !dstr_ref pp ce;
-*)
-end;
+end);
 
 
 structure Stmt_Expression_Base = Expression(Stmt_Base);
@@ -1336,10 +1328,11 @@ structure Stmt_Expression_List_Expression_Base = Expression(Stmt_Expression_List
 
 structure Stmt =
 struct
-  structure Q = Display(Stmt_Expression_Base); open Q;
+  (*structure Q = Display(Stmt_Expression_Base); open Q;*)
+  open Stmt_Base;
   structure Expression =
   struct
-    open Stmt_Expression_Base
+    open Stmt_Expression_Base;
     structure List =
     struct
       open Stmt_Expression_List_Base;
@@ -1357,13 +1350,11 @@ type Stmt = Stmt.t;
 
 (*********************)
 
-structure Theory_Base : Type_Base_0 =
+structure Theory_Base : Type_Base_0 = Display(
 struct
   type     t = unit;(*? todo*)
   type Expre = Theory_Expre;
-  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
-  fun dstr pp ce = !dstr_ref pp ce;
-end;
+end);
 
 
 structure Theory_Expression_Base = Expression(Theory_Base);
@@ -1372,11 +1363,10 @@ structure Theory_Expression_List_Expression_Base = Expression(Theory_Expression_
 
 structure Theory =
 struct
-  structure Q = Display(Theory_Base); open Q;
+  open Theory_Base;
   structure Expression =
   struct
-    structure Q = Display(Theory_Expression_Base); open Q;
-(*    open Theory_Expression_Base*)
+    open Theory_Expression_Base
     structure List =
     struct
       open Theory_Expression_List_Base;
@@ -1406,15 +1396,11 @@ or even
 Ctx.Expre = Prop.Expression.List.Expre
 *)
 
-structure Ctx_Base : Type_Base_0 =
+structure Ctx_Base : Type_Base_0 = Display(
 struct
   type     t = Ctx(*Prop.Expression.List*)(*Fm List*);(*? todo*)
   type Expre = Ctx_Expre;(*Prop.Expression.List.Expre*);
-(*
-  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
-  fun dstr pp ce = !dstr_ref pp ce;
-*)
-end;
+end);
 
 
 structure Ctx_Expression_Base = Expression(Ctx_Base);
@@ -1423,11 +1409,10 @@ structure Ctx_Expression_List_Expression_Base = Expression(Ctx_Expression_List_B
 
 structure Ctx =
 struct
-  structure Q = Display(Ctx_Base); open Q;
+  open Ctx_Base;
   structure Expression =
   struct
-    structure Q = Display(Ctx_Expression_Base); open Q;
-    (*open Ctx_Expression_Base*)
+    open Ctx_Expression_Base
     structure List =
     struct
       open Ctx_Expression_List_Base;
@@ -1442,6 +1427,41 @@ struct
   type Expression = Expression.t;
 end;
 type Ctx = Ctx.t;
+
+(*** Restr ***)
+structure Restr_Base : Type_Base_0 = Display(
+struct
+  type     t = Restr(*Prop.Expression.List*)(*Fm List*);(*? todo*)
+  type Expre = Restr_Expre;(*Prop.Expression.List.Expre*);
+end);
+
+
+structure Restr_Expression_Base = Expression(Restr_Base);
+structure Restr_Expression_List_Base = List(Restr_Expression_Base);
+structure Restr_Expression_List_Expression_Base = Expression(Restr_Expression_List_Base);
+
+structure Restr =
+struct
+  open Restr_Base;
+  structure Expression =
+  struct
+    open Restr_Expression_Base
+    structure List =
+    struct
+      open Restr_Expression_List_Base;
+      structure Expression =
+      struct
+        open Restr_Expression_List_Expression_Base
+      end;
+      type Expression = Expression.t;
+    end;
+    type List = List.t;
+  end;
+  type Expression = Expression.t;
+end;
+type Restr = Restr.t;
+
+
 
 
 type 'b expression = 'b expre sion;
@@ -1670,11 +1690,11 @@ Small Obj Term
 "Small_Obj_Term === Small_Obj.Expression"
 
 **)
-structure Small_Obj_Base : Type_Base_0 =
+structure Small_Obj_Base (*: Type_Base_0*) = Display(
 struct
   type t     = unit;
   type Expre = Small_Obj_Expre;
-end
+end);
 
 structure Small_Obj_Expression_Base = Expression(Small_Obj_Base);
 structure Small_Obj_Expression_List_Base = List(Small_Obj_Expression_Base);
@@ -1682,10 +1702,10 @@ structure Small_Obj_Expression_List_Expression_Base = Expression(Small_Obj_Expre
 
 structure Small_Obj =
 struct
-  structure Q = Display(Small_Obj_Expression_Base); open Q;
+  open Small_Obj_Base;
   structure Expression =
   struct
-    open Small_Obj_Expression_Base
+    open Small_Obj_Expression_Base;
     structure List =
     struct
       open Small_Obj_Expression_List_Base;
@@ -1732,11 +1752,11 @@ end
 ;
 
 
-structure Large_Obj_Base : Type_Base_0 =
+structure Large_Obj_Base (*: Type_Base_0*) = Display(
 struct
   type t     = unit;
   type Expre = Large_Obj_Expre;
-end
+end);
 
 structure Large_Obj_Expression_Base = Expression(Large_Obj_Base);
 structure Large_Obj_Expression_List_Base = List(Large_Obj_Expression_Base);
@@ -1744,10 +1764,10 @@ structure Large_Obj_Expression_List_Expression_Base = Expression(Large_Obj_Expre
 
 structure Large_Obj =
 struct
-  structure Q = Display(Large_Obj_Expression_Base); open Q;
+  open Large_Obj_Base;
   structure Expression =
   struct
-    open Large_Obj_Expression_Base
+    open Large_Obj_Expression_Base;
     structure List = (* NO NEED: A COPY *)
     struct
       open Large_Obj_Expression_List_Base;
