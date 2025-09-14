@@ -2513,7 +2513,6 @@ fun Large_Obj_Expre_dstr (st:pp_state) ((HLR va):Large.Obj.Expre) : string = (
   (*(
   (String_toColoredString ("Dec"^(Large_Type_pp (st:pp_state) ty)) (ref ICyan))^"("^(Class_Expression_dstr (st:pp_state) t)^")"
   )*)
-
   )
 (*  ^ (optend "")*)
 );
@@ -2539,18 +2538,34 @@ fun Theory_Expression_dstr (st:pp_state) (th:Theory.Expression) : string = (
   | Qau => sQau
 );
 
+
+fun
+ Prop_Expression_TyBound_dstr (ty:Large.Type) (st:pp_state) ((LBound_id bvf):Prop.Expression LBound) : string = (
+ case bvf of
+   (LBind (LVariable_id v, f)) =>
+ (TyVariable_toString (st:pp_state) (v,ty)) ^
+ "," ^
+ (Prop.Expression.dstr(*_hlp*) (aqreset (addbind (v,ty) st))
+ (*(cur:Nat.t) ((v,ty)::bound) (cnt:int)*)
+   f (*true*))
+);
+
+fun
+ Prop_Expression_LBound_dstr st bvf = Prop_Expression_TyBound_dstr (EInject (HLY OClass)) st bvf
+;
+
 fun LPredicate_dstr (st:pp_state) (p:LPredicate) : string =
   case p of
     LPpDef (bvf : Prop.Expression LBound) =>
       (String_toColoredString ("Def") (ref Cyan))
       ^ "("
-      ^ (Prop.Expression.LBound.dstr st bvf)(* improvents are possible here*)
+      ^ (Prop_Expression_LBound_dstr st bvf)(* improvents are possible here*)
       ^ ")"
-  | LPpEmb (ty  : Large.Col.Expression) =>
+  | LPpEmb (ty : Large.Col.Expression) =>
      (String_toColoredString ("Emb") (ref Cyan))
      ^ "("
      ^ (Large.Col.Expression.dstr (st:pp_state) ty)
-     ^")"
+     ^ ")"
   (* worse alternative: ( "is"^(Large_Type_pp st ty)) *)
 ;
 
@@ -2630,19 +2645,10 @@ fun (*  | CTRef (n,r) => (AU_GetVariable() n)*)
   end
 ;
 
+
+
 fun
- Prop_Expression_TyBound_dstr (ty:Large_Type) (st:pp_state) (bvf:Prop.Expression LBound) : string =
- case bvf of
-   (LBind (v, f)) =>
- (TyVariable_toString (st:pp_state) (v,ty))^","^(Prop_Expression_dstr_hlp (addbind (v,ty) st)
- (*(cur:Nat.t) ((v,ty)::bound) (cnt:int)*)
-   f true)
-;
-fun
- Prop_Expression_LBound_dstr st bvf = Prop_Expression_TyBound_dstr OClass st bvf
-;
-fun
- Prop_Expression_dstr_hlp (st:pp_state) (x:Prop_Expression) (flag:bool) : string =
+ Prop_Expression_dstr(*_hlp*) (st:pp_state) (x:Prop_Expression) (*(flag:bool)*) : string =
   let
     val Class_Expression_dstrb     = Class_Expression_dstr     (st:pp_state);
     val Restr_dstrb     = Restr_dstr     (st:pp_state);
@@ -2706,9 +2712,13 @@ fun
   string_termantiq (Term_dstr OProp (Prop_Expression_dstr) st ptt)
   end
 ;
+
+(***
 fun
  Prop_Expression_dstr (st:pp_state) (x:Prop_Expression) = Prop_Expression_dstr_hlp (st:pp_state) (x:Prop_Expression) true(*false*)
 ;
+***)
+
 fun
   Ctx_dstr (st:pp_state) (tGamma : Ctx) =
     case tGamma of
@@ -2716,6 +2726,7 @@ fun
         ("["^ (String.concatWith ";" (List.map (Prop_Expression_Expression_dstr (st:pp_state)) gamma) )^"]")
 (*    | XVar v =>  ... (rn to Ctx.Expression, but mabe it is possible to make better 'a expression type?) *)
 ;
+
 fun
   Stmt_Expression_dstr (st:pp_state) (A:Stmt.Expression) : string = (
     case A of
@@ -2731,17 +2742,18 @@ fun
     ) ^ sDerives ^ (Prop_Expression_Expression_dstr (st:pp_state) tf)
  )
 ;
-fun   Ctx_Expression_dstr st t = Expression_dstr TCtx     Ctx_dstr st t
-;
-fun  Stmt_Expression_Expression_dstr st t = Expression_dstr TStmt_Expression   Stmt_Expression_dstr st t
-;
-fun Restr_Expression_dstr st t = Expression_dstr TRestr Restr_dstr st t
+
+fun   Ctx_Expression_dstr st t = Expression_dstr TCtx     Ctx_dstr st t;
+
+fun  Stmt_Expression_Expression_dstr st t = Expression_dstr TStmt_Expression   Stmt_Expression_dstr st t;
+
+fun Restr_Expression_dstr st t = Expression_dstr TRestr Restr_dstr st t;
 (* second order: *)
-;
-fun Class_Expression_Expression_dstr st ctt = Expression_dstr OClass (Class_Expression_dstr) st ctt
-;
-fun  Prop_Expression_Expression_dstr st ptt = Expression_dstr OProp  ( Prop_Expression_dstr) st ptt
-;
+
+fun Class_Expression_Expression_dstr st ctt = Expression_dstr OClass (Class_Expression_dstr) st ctt;
+
+fun  Prop_Expression_Expression_dstr st ptt = Expression_dstr OProp  ( Prop_Expression_dstr) st ptt;
+
 
 
 (** old
@@ -2916,7 +2928,9 @@ fun Stmt_Expression_isFree (st:isFree_state) (s:Stmt.Expression) : bool =
         orelse
       (Prop_Expression_Expression_isFree (st:isFree_state) tf)
     )
-and SmallTT_Term_isFree (st:isFree_state) (sva:SmallTT_Term) : bool =
+;
+
+fun SmallTT_Term_isFree (st:isFree_state) (sva:SmallTT_Term) : bool =
 let
   val (bovar : BOUND) = (#field_bovar st)
   val (x:TyVariable) = (#field_x st)
@@ -2934,7 +2948,9 @@ in
   | SDpDec    (t,ty) => (Class_Expression_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) t)
   (** andalso (Large_Type_isFree bovar x ((Nat.succ aqtcnt):Nat.t) ty) **)
 end
-and Large_Obj_Expression_isFree (st:isFree_state) (va:Large.Obj.Expression) : bool =
+;
+
+fun Large_Obj_Expression_isFree (st:isFree_state) (va:Large.Obj.Expression) : bool =
 let
   val (bovar : BOUND) = (#field_bovar st)
   val (x:TyVariable) = (#field_x st)
@@ -2945,7 +2961,9 @@ in
   | VDec (t,ty) => (Class_Expression_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) t)
   (** andalso (Large_Type_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) ty) **)
 end
-and Small_Type_isFree (st:isFree_state) (ty:Small_Type) : bool =
+;
+
+fun Small_Type_isFree (st:isFree_state) (ty:Small_Type) : bool =
   case ty of
     SYpProp       => false
   | SYpClass      => false
@@ -2954,19 +2972,25 @@ and Small_Type_isFree (st:isFree_state) (ty:Small_Type) : bool =
   | SYpPrf        => false
   | SYpRestr      => false
   | SYpStmt       => false
-and Large_Type_isFree (st:isFree_state) (ty:Large_Type) : bool =
+;
+
+fun Large_Type_isFree (st:isFree_state) (ty:Large_Type) : bool =
   case ty of
     OClass  => false
   | OSmallType sty => Small_Type_isFree (st:isFree_state) sty
 (* ------- *)
   | TValue => false
   | OType  => false
-and Theory_Expression_isFree (st:isFree_state) (th:Theory.Expression) : bool =
+;
+
+fun Theory_Expression_isFree (st:isFree_state) (th:Theory.Expression) : bool =
   case th of
     Tau => false
   | Fau => false
   | Qau => false
-and Class_Expression_isFree (st:isFree_state) (t:Class.Expression) : bool =
+;
+
+fun Class_Expression_isFree (st:isFree_state) (t:Class.Expression) : bool =
   let
     val (bovar : BOUND) = (#field_bovar st)
     val (x:TyVariable) = (#field_x st)
@@ -3010,7 +3034,9 @@ and Class_Expression_isFree (st:isFree_state) (t:Class.Expression) : bool =
   )
 )
 end
-and Prop_Expression_isFree (st:isFree_state)(A:Prop_Expression): bool =
+;
+
+fun Prop_Expression_isFree (st:isFree_state)(A:Prop_Expression): bool =
   case A of
     FBot => false
   | FTop => false
@@ -3051,12 +3077,18 @@ and Prop_Expression_isFree (st:isFree_state)(A:Prop_Expression): bool =
 (*DEPRECATED
   | FShift fs => Shift_isFree Prop_Expression_isFree (st:isFree_state) fs
 *)
-and Prop_Expression_LBound_isFree st bvf = (LBound_isFree Prop_Expression_isFree (st:isFree_state) bvf)
-and LPredicate_isFree (st:isFree_state) (p:LPredicate) : bool =
+;
+
+fun Prop_Expression_LBound_isFree st bvf = (LBound_isFree Prop_Expression_isFree (st:isFree_state) bvf)
+;
+
+fun LPredicate_isFree (st:isFree_state) (p:LPredicate) : bool =
   case p of
     PDef (bvf : Prop.Expression LBound) => (Prop_Expression_LBound_isFree (st:isFree_state) bvf)
   | PEmb (ty  : Large_Col_Expre sion      ) => (      Large_Type_isFree (st:isFree_state) ty )
-and
+;
+
+fun
  Ctx_isFree (st:isFree_state) (Gamma:Ctx) : bool =
 let
   val (bovar : BOUND) = (#field_bovar st)
@@ -3067,7 +3099,9 @@ in
      XCtx l =>
        (disj_list (List.map (Prop_Expression_Expression_isFree (st:isFree_state)) l) )
 end
-and
+;
+
+fun
 
 (*   case x of
     (*CNotIn v => "#"^(SetVar_toString v)
@@ -3085,10 +3119,18 @@ in
      CSubst (wlvl,va) => Large_Obj_Expression_isFree (isFree_cons bovar vty aqtcnt) va  (*DOUBLE CHECK IT! *)
    )
 end
-and       Ctx_Expression_isFree st t = Expression_isFree       Ctx_isFree st t
-and      Stmt_Expression_Expression_isFree st t = Expression_isFree      Stmt_Expression_isFree st t
-and     Restr_Expression_isFree st t = Expression_isFree     Restr_isFree st t
-and  Prop_Expression_Expression_isFree st t = Expression_isFree  Prop_Expression_isFree st t
+;
+
+fun       Ctx_Expression_isFree st t = Expression_isFree       Ctx_isFree st t
+;
+
+fun      Stmt_Expression_Expression_isFree st t = Expression_isFree      Stmt_Expression_isFree st t
+;
+
+fun     Restr_Expression_isFree st t = Expression_isFree     Restr_isFree st t
+;
+
+fun  Prop_Expression_Expression_isFree st t = Expression_isFree  Prop_Expression_isFree st t
 ;
 
 
@@ -3485,14 +3527,20 @@ fun
 and*)
   va1_class (unary_f:Prop_Expression->Class_Expression) (ss:ss_state) (f:Prop_Expression) : Class.Expression option =
     Option.map unary_f (Prop_Expression_simsubst (ss:ss_state) f)
-and
+;
+
+fun
   va1 (unary_f:Prop_Expression->Prop_Expression) (ss:ss_state) (f:Prop_Expression) : Prop.Expression option =
     Option.map unary_f (Prop_Expression_simsubst (ss:ss_state) f)
-and
+;
+
+fun
   va2 binary_f (ss:ss_state) f1 f2 =
     Option_map2 binary_f (Prop_Expression_simsubst (ss:ss_state) f1) (Prop_Expression_simsubst (ss:ss_state) f2)
-and
+;
+
 (*
+and
 BoundProp_Expression_simsubst : (TYPEDVARLIST) -> (Restr list) -> Prop.Expression -> Prop.Expression option = (LBound_simsubst Prop_Expression_simsubst)
 *)
 (*
@@ -3501,9 +3549,9 @@ BoundProp_Expression_simsubst (acc : TYPEDVARLIST) (rl:Restr list) (B:Prop.Expre
     LBind (vv,ff) =>
         (Option.map (Bind vv) (Prop_Expression_simsubst (vv::acc) (clean_rl vv rl) ff))
 
-and
 *)
 
+fun
  Stmt_Expression_simsubst (ss:ss_state) (s:Stmt.Expression) : Stmt_Expression option =
   case s of
     AStmt_Expression (th, tc, tf) => Option.map AStmt_Expression
@@ -3513,9 +3561,10 @@ and
       (       Ctx_Expression_simsubst  (ss:ss_state) tc )
       (  Prop_Expression_Expression_simsubst  (ss:ss_state) tf )
     )
-and
+;
+
 (*
-One better not to mix objects and terms together.
+It's better not to mix objects and terms together.
 If it is not possible to store objects, then terms are stored.
 It is not possible to store Prop.
 Moreover the type is called 'SmallTT_Term' (maybe better to call it 'Syntax'?),
@@ -3523,6 +3572,7 @@ so it is more natural to store terms in it.
 Also not all sets are storable, so it is not possible to fully implement SML-type 'Set'.
 'storable' = 'fully implementable'
 *)
+fun
     SmallTT_Term_simsubst  (ss:ss_state) (sva:SmallTT_Term) : SmallTT_Term option =
   case sva of
     (*VVariable v => SOME (VVariable v) (* TODO! *)
@@ -3541,7 +3591,9 @@ Also not all sets are storable, so it is not possible to fully implement SML-typ
      (Class_Expression_simsubst  (ss:ss_state) t  ) (*sic!*)
      (  Small_Type_simsubst  (ss:ss_state) sty)
     )
-and
+;
+
+fun
     Large_Obj_Expression_simsubst  (ss:ss_state) (va:Large.Obj.Expression) : Large.Obj.Expression option =
   case va of
     VClass    t => Option.map VClass (Class_Expression_simsubst  (ss:ss_state) t  )
@@ -3553,7 +3605,9 @@ and
      (Class_Expression_simsubst  (ss:ss_state) t) (*sic!*)
      (Large_Type_simsubst   (ss:ss_state) ty) (*sic! just in case, types should not have free variables *)
     )
-and Small_Type_simsubst  (ss:ss_state) (sty:Small_Type) : Small_Type option =
+;
+
+fun Small_Type_simsubst  (ss:ss_state) (sty:Small_Type) : Small_Type option =
   (SOME (
   case sty of
     TProp   => TProp
@@ -3563,20 +3617,26 @@ and Small_Type_simsubst  (ss:ss_state) (sty:Small_Type) : Small_Type option =
   | TRestr  => TRestr
   | TStmt_Expression   => TStmt_Expression
   ))
-and Large_Type_simsubst  (ss:ss_state) (ty:Large_Type) : Large_Col_Expre sionoption =
+;
+
+fun Large_Type_simsubst  (ss:ss_state) (ty:Large_Type) : Large_Col_Expre sionoption =
   (SOME (
   case ty of
     OClass      => OClass
   | OSmallType sty  => OSmallType sty(*Option.map OSmallType (Small_Type_simsubst acc rl aqtccnt sty)*)
   ))
-and Theory_Expression_simsubst  (ss:ss_state) (th:Theory.Expression) : Theory_Expression option =
+;
+
+fun Theory_Expression_simsubst  (ss:ss_state) (th:Theory.Expression) : Theory_Expression option =
   (SOME (
   case th of
     Tau => Tau
   | Fau => Fau
   | Qau => Qau
   ))
-and
+;
+
+fun
   Class_Expression_simsubst (ss:ss_state) (u:Class.Expression) : Class.Expression option =
 (*
     val isFree_state = (isFree_cons [] (y,ty) Nat.zero)
@@ -3620,7 +3680,9 @@ what if w is free in t? This will work only if w is not free in phi, otherwise i
     | CAny  => Any
 *)
 (* it works, but it is not used
-and Restr_simsubst (ss:ss_state) (r:Restr) : Restr =
+;
+
+fun Restr_simsubst (ss:ss_state) (r:Restr) : Restr =
   case r of
     CSubst (v, u) => CSubst (v, Class_Expression_simsubst (ss:ss_state) u)
 *)
@@ -3639,7 +3701,9 @@ and Restr_simsubst (ss:ss_state) (r:Restr) : Restr =
 *)
   )
 end
-and
+;
+
+fun
  Prop_Expression_simsubst (ss:ss_state) (A:Prop_Expression) : Prop.Expression option =
   case A of
     FBot => SOME Bot
@@ -3682,25 +3746,37 @@ and
   | FAntiquote (ft:Prop.Expression expression) =>
       Option.map FAntiquote (Term_simsubst Prop_Expression_spec Prop_Expression_simsubst (ss:ss_state) ft)
 (*  | CShift ts  => Option.map CShift (Class_Expression_simsubst  (ss:ss_state) ts)  *)
-and Prop_Expression_LBound_simsubst (ss:ss_state) bvf = ((LBound_simsubst Prop_Expression_simsubst) ss bvf)
-and LPredicate_simsubst (ss:ss_state) (p:LPredicate) : LPredicate option =
+;
+
+fun Prop_Expression_LBound_simsubst (ss:ss_state) bvf = ((LBound_simsubst Prop_Expression_simsubst) ss bvf)
+;
+
+fun LPredicate_simsubst (ss:ss_state) (p:LPredicate) : LPredicate option =
   case p of
     PDef (bvf : Prop.Expression LBound) => Option.map PDef (Prop_Expression_LBound_simsubst ss bvf)
   | PEmb (ty  : Large_Col_Expre sion      ) => Option.map PEmb (      Large_Type_simsubst ss ty )
 (* old
-and
+;
+
+fun
  "Prop_Expression_simsubst (rl:Restr list) (A:Prop_Expression) : Prop.Expression option =
  Prop_Expression_simsubst_hlp [] rl A"
-and
+;
+
+fun
 *)
 (*
  Prop_Expression_subst (t:Class.Expression) (x:Variable) (A:Prop_Expression) : Prop.Expression option =
  Prop_Expression_simsubst [] [CSubst (x,t)] A
 *)
-and
+;
+
+fun
  Prop_Expression_subst (va:Large.Obj.Expression) (lvl:Nat.t) (xm:Variable) (A:Prop_Expression) : Prop.Expression option =
    Prop_Expression_simsubst (ss_cons [] [CSubst (xm,va)] Nat.zero) A  (* double check it , maybe  (aqtcnt:Nat.t) *)
-and
+;
+
+fun
   Ctx_simsubst  (ss:ss_state) (gamma:Ctx) : Ctx option = (
     case gamma of
       XCtx l =>
@@ -3708,7 +3784,9 @@ and
         (sequenceOptions (List.map (Prop_Expression_Expression_simsubst  (ss:ss_state)) l))
         )
   )
-and
+;
+
+fun
   Restr_simsubst  (ss:ss_state) (r : Restr) : Restr option =
   case r of
     CSubst (v,uval) => (Option.map (fn e => CSubst e)) (
@@ -3717,20 +3795,28 @@ and
     (* (ClassVariable_simsubst  (ss:ss_state) v) *)
     (Large_Obj_Expression_simsubst  (ss:ss_state) uval)
     )
-and
+;
+
+fun
 
   Ctx_Expression_simsubst  (ss:ss_state) (tGamma:Ctx_Expression) : Ctx.Expression option =
     (print_endl "WIP;Ctx_Expression_simsubst"; SOME tGamma)  (* TODO FIX *)
 (*
     Expression_simsubst 'Ctx' Ctx_simsubst ss tGamma
 *)
-and
+;
+
+fun
   Restr_Expression_simsubst  (ss:ss_state) (tR:Restr_Expression) : Restr.Expression option =
     (print_endl "WIP;Restr_Expression_simsubst"; SOME tR)
-and
+;
+
+fun
   Stmt_Expression_Expression_simsubst  (ss:ss_state) (tS:Stmt.Expression.Expression) : Stmt_Expression_Expression option =
     (print_endl "WIP;Stmt_Expression_Expression_simsubst"; SOME tS)
-and
+;
+
+fun
   Prop_Expression_Expression_simsubst  (ss:ss_state) (ttp:Prop.Expression.Expression) : Prop_Expression_Expression option =
     (print_endl "WIP;Prop_Expression_Expression_simsubst"; SOME ttp)
 ;

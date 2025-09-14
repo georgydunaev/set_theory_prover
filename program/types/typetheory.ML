@@ -798,6 +798,7 @@ type pp_state =
   field_already_quoted   : bool,
   field_already_variable : bool
 };
+
 (*-----------------------------*)
 type   Variable_t = Variable;
 type Large_Type_t = Large_Col_Expre sion;
