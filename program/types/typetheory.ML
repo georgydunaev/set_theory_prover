@@ -1770,8 +1770,11 @@ struct
 end);
 
 structure Large_Obj_Expression_Base = Expression(Large_Obj_Base);
+
 structure Large_Obj_Expression_List_Base = List(Large_Obj_Expression_Base);
 structure Large_Obj_Expression_List_Expression_Base = Expression(Large_Obj_Expression_List_Base);
+
+structure Large_Obj_Expression_Expression_Base = Expression(Large_Obj_Expression_Base);
 
 structure Large_Obj =
 struct
@@ -1779,7 +1782,9 @@ struct
   structure Expression =
   struct
     open Large_Obj_Expression_Base;
-    structure List = (* NO NEED: A COPY *)
+
+
+    structure List =
     struct
       open Large_Obj_Expression_List_Base;
       structure Expression =
@@ -1789,6 +1794,13 @@ struct
       type Expression = Expression.t;
     end;
     type List = List.t;
+
+    structure Expression =
+    struct
+      open Large_Obj_Expression_Expression_Base;
+    end;
+    type Expression = Expression.t;
+
   end;
   type Expression = Expression.t;
 end;

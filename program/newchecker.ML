@@ -2244,7 +2244,8 @@ the next is better
 )))
   )
   | _  => (ERROR "typeof: not implemented yet")
-and
+;
+fun
  typeof (va:Large.Obj.Expression) : Large.Col.Expression =
   case va of
     (EInject (HLR hva)) => (
@@ -2493,7 +2494,7 @@ fun Small_Obj_Expre_dstr
 );
 val _ = (Small.Obj.Expre_dstr_ref := Small_Obj_Expre_dstr);
 
-fun Large_Obj_Expression_dstr (st:pp_state) (va:Large.Obj.Expression) : string = (
+fun Large_Obj_Expre_dstr (st:pp_state) ((HLR va):Large.Obj.Expre) : string = (
 (*  (optbegin (makestr (st:pp_state) va)) ^*)
   (
   case va of
@@ -2516,28 +2517,44 @@ fun Large_Obj_Expression_dstr (st:pp_state) (va:Large.Obj.Expression) : string =
   )
 (*  ^ (optend "")*)
 );
+
 val _ = (Large.Obj.Expre_dstr_ref := Large_Obj_Expre_dstr);
+val _ : unit =
+  (
+  (Large.Obj.Expression.dstr_ref : ((pp_state) -> (Large.Obj.Expre sion) -> string) ref)
+  :=
+  (sion_dstr Large.Obj.Expression.Expression.dstr_ref Large.Obj.Expre_dstr)
+  );
+
+
+val _ = (Large.Obj.Expre_dstr_ref := Large_Obj_Expre_dstr);
+(*
+fun Large_Obj_Expression_dstr (st:pp_state) (va:Large.Obj.Ex
+*)
 
 fun Theory_Expression_dstr (st:pp_state) (th:Theory.Expression) : string = (
   case th of
     Fau => sFau
   | Tau => sTau
   | Qau => sQau
-)
-and LPredicate_dstr (st:pp_state) (p:LPredicate) : string =
+);
+
+fun LPredicate_dstr (st:pp_state) (p:LPredicate) : string =
   case p of
-    PDef (bvf : Prop.Expression LBound) =>
+    LPpDef (bvf : Prop.Expression LBound) =>
       (String_toColoredString ("Def") (ref Cyan))
       ^ "("
-      ^ (Prop_Expression_LBound_dstr st bvf)(* improvents are possible here*)
+      ^ (Prop.Expression.LBound.dstr st bvf)(* improvents are possible here*)
       ^ ")"
-  | PEmb (ty  : Large_Col_Expre sion     ) =>
+  | LPpEmb (ty  : Large.Col.Expression) =>
      (String_toColoredString ("Emb") (ref Cyan))
      ^ "("
-     ^ (Large_Col_Expression_dstr (st:pp_state) ty)
+     ^ (Large.Col.Expression.dstr (st:pp_state) ty)
      ^")"
   (* worse alternative: ( "is"^(Large_Type_pp st ty)) *)
-and     Class_Expression_dstr (st:pp_state) (x:Class.Expression) : string =
+;
+
+fun     Class_Expression_dstr (st:pp_state) (x:Class.Expression) : string =
   case x of
     CEVar v     => TyVariableCond_toString st (v,OClass) (*Class_ExpressionVarOc_toString false (st:pp_state) v*)
   | CELazy ctt =>
@@ -2595,7 +2612,9 @@ and     Class_Expression_dstr (st:pp_state) (x:Class.Expression) : string =
 (*
   | CShift ts => Shift_dstr (Class_Expression_dstr) (st:pp_state) ts
 *)
-and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
+;
+
+fun (*  | CTRef (n,r) => (AU_GetVariable() n)*)
  Restr_dstr (st:pp_state) (x:Restr) : string =
   case x of
     (*CNotIn v => "#field_"^(SetVar_toString v)
@@ -2609,16 +2628,20 @@ and (*  | CTRef (n,r) => (AU_GetVariable() n)*)
   end
   end
   end
-and
+;
+
+fun
  Prop_Expression_TyBound_dstr (ty:Large_Type) (st:pp_state) (bvf:Prop.Expression LBound) : string =
  case bvf of
    (LBind (v, f)) =>
  (TyVariable_toString (st:pp_state) (v,ty))^","^(Prop_Expression_dstr_hlp (addbind (v,ty) st)
  (*(cur:Nat.t) ((v,ty)::bound) (cnt:int)*)
    f true)
-and
+;
+fun
  Prop_Expression_LBound_dstr st bvf = Prop_Expression_TyBound_dstr OClass st bvf
-and
+;
+fun
  Prop_Expression_dstr_hlp (st:pp_state) (x:Prop_Expression) (flag:bool) : string =
   let
     val Class_Expression_dstrb     = Class_Expression_dstr     (st:pp_state);
@@ -2682,15 +2705,18 @@ and
   | FAntiquote ptt => (*sLAntiquote(*"FAntiquote("*)^(Term_dstr OProp (Prop_Expression_dstr) st ptt)^sRAntiquote(*")"*)*)
   string_termantiq (Term_dstr OProp (Prop_Expression_dstr) st ptt)
   end
-and
+;
+fun
  Prop_Expression_dstr (st:pp_state) (x:Prop_Expression) = Prop_Expression_dstr_hlp (st:pp_state) (x:Prop_Expression) true(*false*)
-and
+;
+fun
   Ctx_dstr (st:pp_state) (tGamma : Ctx) =
     case tGamma of
       (XCtx gamma) =>
         ("["^ (String.concatWith ";" (List.map (Prop_Expression_Expression_dstr (st:pp_state)) gamma) )^"]")
 (*    | XVar v =>  ... (rn to Ctx.Expression, but mabe it is possible to make better 'a expression type?) *)
-and
+;
+fun
   Stmt_Expression_dstr (st:pp_state) (A:Stmt.Expression) : string = (
     case A of
       (AStmt_Expression (th, tc, tf)) => (*=> Prop_ExpressionVarOc_toString false (st:pp_state) v*)
@@ -2704,12 +2730,17 @@ and
    )
     ) ^ sDerives ^ (Prop_Expression_Expression_dstr (st:pp_state) tf)
  )
-and   Ctx_Expression_dstr st t = Expression_dstr TCtx     Ctx_dstr st t
-and  Stmt_Expression_Expression_dstr st t = Expression_dstr TStmt_Expression   Stmt_Expression_dstr st t
-and Restr_Expression_dstr st t = Expression_dstr TRestr Restr_dstr st t
+;
+fun   Ctx_Expression_dstr st t = Expression_dstr TCtx     Ctx_dstr st t
+;
+fun  Stmt_Expression_Expression_dstr st t = Expression_dstr TStmt_Expression   Stmt_Expression_dstr st t
+;
+fun Restr_Expression_dstr st t = Expression_dstr TRestr Restr_dstr st t
 (* second order: *)
-and Class_Expression_Expression_dstr st ctt = Expression_dstr OClass (Class_Expression_dstr) st ctt
-and  Prop_Expression_Expression_dstr st ptt = Expression_dstr OProp  ( Prop_Expression_dstr) st ptt
+;
+fun Class_Expression_Expression_dstr st ctt = Expression_dstr OClass (Class_Expression_dstr) st ctt
+;
+fun  Prop_Expression_Expression_dstr st ptt = Expression_dstr OProp  ( Prop_Expression_dstr) st ptt
 ;
 
 
