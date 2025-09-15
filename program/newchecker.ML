@@ -1333,6 +1333,15 @@ case lh of
 (**
 
 **)
+(**
+val  LBind :  LVariable * 'b -> ( LVariable, 'b) AnyBound_p
+ = AnyBind;
+val TyBind : TyVariable * 'b -> (TyVariable, 'b) AnyBound_p
+ = AnyBind;
+**)
+fun  LBind x = (*!!!! TODO! LBound_id *)(AnyBind x);
+fun TyBind x = (* TyBound_id*) (AnyBind x);
+
 
 fun Bind0 (v:Variable) (f:Prop.Expression)
 : Prop.Expression LBound =

@@ -122,7 +122,7 @@ type 'Char_Expre erpxE_list_Expre =
 
 type String   = Char_Expre erpxE_list_Expre sion;
 
-type Variable = String Expression;
+type Variable_t = String Expression;
 *)
 
 (*****
@@ -134,8 +134,8 @@ SYNONYMS
 ******)
 
 
-datatype ('LVariable, 'a_Expression) LBound_p =
-    LBind of 'LVariable * 'a_Expression
+datatype ('AnyVariable, 'a_Expression) AnyBound_p =
+    AnyBind of 'AnyVariable * 'a_Expression
 ;
 
 (****)
@@ -318,7 +318,7 @@ datatype
   |     PForaR_prf  of  'Prop_Expression * 'Variable * 'Variable * 'Large_Type * 'self
   |     PExisL_prf  of  'Prop_Expression * 'Variable * 'Variable * 'Large_Type * 'self
 
-  |   PComprAx_prf  of   ('LVariable, 'Prop_Expression) LBound_p
+  |   PComprAx_prf  of   ('LVariable, 'Prop_Expression) AnyBound_p
   |  PEpsIndAx_prf  of  'Class_Expression
   |  PPowSetAx_prf  of  'Class_Expression
   |     PEqDef_prf  of   'LVariable * 'LVariable
@@ -523,7 +523,7 @@ For the expression:
 
 "
 Class_Prop_Fn_Expre =?= Fm_LBound
-                    === (LVariable * Fm)
+                    === (LVariable_t * Fm)
 "
 **)
 
@@ -582,14 +582,19 @@ and Char_List_Expression =
 (*  HCL of Char_Expre erpxE_List_Expre *)
 (**
     (LVariable_Expre sion) * (Prop_Expre sion)
-    (LVariable sion) * (Prop_Expre sion)
 **)
 and 'a_Expression LBound_t =
   LBound_id of
-    (LVariable_t, 'a_Expression) LBound_p
+    (LVariable_t, 'a_Expression) AnyBound_p
 and 'a_Expression_Expre erpxE_LBound_Expre =
   HLB of
-    (LVariable_Expre sion, 'a_Expression_Expre sion) LBound_p
+    (LVariable_Expre sion, 'a_Expression_Expre sion) AnyBound_p
+and 'a_Expression TyBound_t =
+  TyBound_id of
+    (TyVariable_t, 'a_Expression) AnyBound_p
+and 'a_Expression_Expre erpxE_TyBound_Expre =
+  HTyB of
+    (TyVariable_Expre sion, 'a_Expression_Expre sion) AnyBound_p
 (*
 and TyPredicate_Expre =
   HYD of
@@ -668,7 +673,7 @@ and Theory_Expre =
 and
   Prf =
   Prf_id  of (Stmt_Expre sion(*!*), Prop_Expre sion,
-    Prf, Ctx_Expre sion, Variable, Theory_Expre sion,
+    Prf, Ctx_Expre sion, Variable_t, Theory_Expre sion,
     Large_Obj_Expre sion, (*Large_Type*)Large_Col_Expre sion, Class_Expre sion, LVariable_t) Prf_p
 (* If neccessary:
 and
@@ -746,8 +751,21 @@ local
   type String_Expre = Char_Expre erpxE_List_Expre
 in
 *)
+(**
+(wild) idea:
 and
-  Variable =
+  El =
+     El_id of Large_Col
+and
+  El_Expre =
+    HEl of String * (Large_Col_Expre sion)
+and
+  El_Expression_Expre =
+    HEEl of (String_Expre sion) 
+            * (Large_Col_Expre sion Expre sion)
+**)
+and
+  Variable_t =
      Name of String_t(*String_Expre sion*)
 and
   Variable_Expre =
@@ -755,14 +773,20 @@ and
     (*String_Expre sion expre sion*)
 and
   LVariable_t =
-    LVariable_id of Variable
+    LVariable_id of Variable_t
 and
   LVariable_Expre =
     LVariable_Expre_id of Variable_Expre
 and
+  TyVariable_t =
+    TyVariable_id of Variable_t * (Large_Col_Expre sion)
+and
+  TyVariable_Expre =
+    HTyV of (Variable_Expre sion) * (Large_Col_Expre sion expre sion)
+and
   'a_expre sion = (** Type that adds variables and delayed computations. **)
   (*Variable: (EVar "х") represents (x:'a expression)*)
-    EVar    of Variable (* Variables for expressions! (not for 'a). *)
+    EVar    of Variable_t(* Variables for expressions! (not for 'a). *)
   (* Transparent injection of expressions 'a *)
   | EInject of 'a_expre (* It injects all constants of the type 'a_Expre. *)
   | ELazy   of 'a_expre sion expre sion
@@ -801,7 +825,7 @@ and Family_Expre =
 and
   (** Type of substitutions: (it is not part of the language) **)
   Restr_t =
-     RSubst of Variable * Large_Obj_Expre sion
+     RSubst of Variable_t* Large_Obj_Expre sion
 and
   Restr_Expre =
     HRSubst of (Variable_Expre sion) 
@@ -814,7 +838,7 @@ and
 *)
 
 (*
-type 'at LBound_t = (LVariable, 'at) LBound_p;
+type 'at LBound_t = (LVariable, 'at) AnyBound_p;
 *)
 
 (************)
@@ -834,12 +858,12 @@ val XCtx l = l;
 (************)
 
 (*
-type TyVariable = Variable * ((*Large_Type*)Large_Col_Expre sion);
+type TyVariable_t = Variable_t * ((*Large_Type*)Large_Col_Expre sion);
 
 datatype 'at TyBound =
- TyBind of TyVariable * 'at;
+ TyBind of TyVariable_t * 'at;
 
-type BOUND = TyVariable list;
+type BOUND = TyVariable_t list;
 type TYPEDVARLIST = BOUND;
 
 (*open Y.common_Expre;*)
@@ -852,12 +876,27 @@ type pp_state =
 };
 
 (*-----------------------------*)
-type   Variable_t = Variable;
+type   Variable = Variable_t;
 type Large_Type_t = Large_Col_Expre sion;
+(**0
 type TyVariable_t = Variable * Large_Type_t;
 
 datatype 'at TyBound =
   TyBind of TyVariable_t * 'at;
+0**)
+type TyVariable = TyVariable_t;
+type 'a_Expression TyBound = 'a_Expression TyBound_t;
+
+
+(*
+
+and 'a_Expression TyBound_t =
+  TyBound_id of
+    (TyVariable_t, 'a_Expression) TyBound_p
+and 'a_Expression_Expre erpxE_LBound_Expre =
+  HLB of
+    (TyVariable_Expre sion, 'a_Expression_Expre sion) TyBound_p
+*)
 
 type BOUND = TyVariable_t list;
 type TYPEDVARLIST = BOUND;
@@ -1098,7 +1137,7 @@ struct
          (EInject (HLI (  OConstructor U_WIP)));(*TODO*)
 end);
 
-(** see below*)
+(** see below. OLD CODE)
 functor LBound
                       (
                        (*structure A:Type_Base_0*)
@@ -1116,7 +1155,7 @@ struct
   val large_type     =
          (EInject (HLI (  OConstructor U_WIP)));(*TODO*)
 end);
-
+*)
 type 'B_Expression LBound = 'B_Expression LBound_t;
 
 (**********
@@ -1559,15 +1598,26 @@ type TyVariable = TyVariable.t;
 
 (*********************)
 
-
+(** obsolete:
 functor LBound_Base (B:Type_Base_0) =
   BinaryProduct(structure A = LVariable structure B = B);
-
-
-functor LBound (B:Type_Base_0) =
+**)
+functor LBound_Base (B_Expression:Type_Base_0) = Display(
 struct
-  structure B_LBound_Base = LBound_Base(B);
+  type t     = B_Expression.t LBound;
+  type Expre = B_Expression.Expre erpxE_LBound_Expre;
+  val small_type_opt =
+      SOME (EInject (HSI (SYpConstructor U_WIP)));
+  val large_type     =
+           (EInject (HLI (  OConstructor U_WIP)));
+end);
+type 'B_Expression LBound = 'B_Expression LBound_t;
+
+functor LBound (B_Expression:Type_Base_0) = 
+struct
+  structure B_LBound_Base = LBound_Base(B_Expression);
   open B_LBound_Base;
+
   (** The following must be done for structures individually:
   structure Expression =
   struct
@@ -1583,16 +1633,26 @@ LBound here is a functor, and not a structure.
 **)
 
 (*********************)
-(*NO
+(** obsolete
 functor TyBound_Base (B:Type_Base_0) =
   BinaryProduct(structure A = TyVariable structure B = B);
-*)
-
-functor TyBound (B:Type_Base_0) =
+**)
+functor TyBound_Base (B_Expression:Type_Base_0) = Display(
 struct
-  structure B_TyBound_Base = TyBound_Base(B);
-  open B_TyBound_Base;
-end;
+  type t     = B_Expression.t TyBound;
+  type Expre = B_Expression.Expre erpxE_TyBound_Expre;
+  val small_type_opt =
+      SOME (EInject (HSI (SYpConstructor U_WIP)));
+  val large_type     =
+           (EInject (HLI (  OConstructor U_WIP)));
+end);
+
+
+functor TyBound (B_Expression:Type_Base_0) =
+struct
+  structure B_Expression_TyBound_Base = TyBound_Base(B_Expression);
+  open B_Expression_TyBound_Base;
+ end;
 
 (*********************)
 (*
