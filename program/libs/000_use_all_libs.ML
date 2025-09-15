@@ -5,6 +5,7 @@
 (* the order is important *)
 PolyML.use "libs/devhelpers.ML";
 
+PolyML.use "libs/extended_option.ML";
 PolyML.use "libs/fun.ML";
 PolyML.use "libs/errorhandling.ML";
 PolyML.use "libs/colors.ML";

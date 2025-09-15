@@ -935,6 +935,32 @@ val OClass      = TLarge LClass;
 val TProp       = OSmallType SYpProp      ;
 *)
 
+fun smaf smty = EInject (HSI (SYpConstructor smty));
+fun larf laty = EInject (HLI (  OConstructor laty));
+
+val SYpVoid   = smaf UVoid;
+val SYpUnit   = smaf UUnit;
+val SYpBool   = smaf UBool;
+val SYpNat    = smaf UNat;
+val SYpChar   = smaf UChar;
+val SYpString = smaf UString;
+  (*...*)
+val SYpCtx   = smaf UCtx;
+val SYpPrf   = smaf UPrf;
+val SYpRestr = smaf URestr;
+  (* etc... *)
+  (** non-storable: **)
+val SYpStmt   = smaf UStmt;
+val SYpTheory = smaf UTheory;
+
+val SYpUn = smaf o UUn;
+
+(** todo!
+val TProp  = EInject OProp;
+val TClass = EInject OClass;
+**)
+
+
 val TProp       = OProp ; (*?*)
 val TClass      = OClass;
 
@@ -1745,45 +1771,14 @@ fun Class_Expression_to_Variable (t:Class.Expression) : LVariable option =
     EVar v  => SOME (LVariable_id v)
   | _       => NONE
 ;
+(* todo?: get rid of option? *)
 (*
-(* todo: get rid of option *)
 fun Class_Expression_to_Variable (t:Class.Expression) : LVariable option =
   case t of
     CFS (v,li) => SOME v
     | _ => NONE (*todo:check*)
 *)
 
-fun Option_map2 (f:'a->'b->'c) (ao:'a option) (bo:'b option) : 'c option =
-  case (ao,bo) of
-    (SOME a, SOME b) => SOME (f a b)
-  | _ => NONE
-;
-
-fun Option_map3 (f:'a->'b->'c->'d) (ao:'a option) (bo:'b option) (co:'c option) : 'd option =
-  case (ao,bo,co) of
-    (SOME a, SOME b, SOME c) => SOME (f a b c)
-  | _ => NONE
-;
-
-fun sequenceOptions (l : 'a option list) : 'a list option =
-  case l of
-    []           => SOME []
-  | (NONE :: _ ) => NONE
-  | (SOME x :: xs) =>
-      case sequenceOptions xs of
-        NONE    => NONE
-      | SOME ys => SOME (x :: ys)
-;
-
-fun opt_lift (f:'a->'b->bool) (a:'a option) (b:'b option) : bool =
-  let
-    val q = (Option_map2 f a b)
-  in
-    (isSome q) andalso (valOf q)
-  end
-;
-
-fun curry f x y = f (x, y);
 
 fun Variable_eq x y = (x=y);
 
