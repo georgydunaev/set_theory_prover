@@ -1339,19 +1339,19 @@ val  LBind :  LVariable * 'b -> ( LVariable, 'b) AnyBound_p
 val TyBind : TyVariable * 'b -> (TyVariable, 'b) AnyBound_p
  = AnyBind;
 **)
-fun  LBind x = (*!!!! TODO! LBound_id *)(AnyBind x);
-fun TyBind x = (* TyBound_id*) (AnyBind x);
+fun  LBind x y = ( LBound_id (AnyBind (x,y)));
+fun TyBind x y = (TyBound_id (AnyBind (x,y)));
 
 
 fun Bind0 (v:Variable) (f:Prop.Expression)
 : Prop.Expression LBound =
 (
-  (* (EInject (HLD *)
-  (LBound_id (LBind ((LVariable_id v), f)))
-  (* )) *)
+  (* (EInject (HLD (LBound *)
+  (LBind (LVariable_id v) f)
+  (* ))) *)
 );
 
-fun Bind v f = LPredicate_id (LPpDef (Bind0 v f));
+fun LPrediBind v f = LPredicate_id (LPpDef (Bind0 v f));
 (* OR
 fun predBind  v f =  EInject (HLD (LBound_id (LBind (v, f))));?*)
 (*** NO NEED ANYMORE
@@ -1473,19 +1473,28 @@ fun fu2 (pelb : Prop_Expre sion LBound)
   : LPredicate_Expre sion =
   (EInject (HLD (LPpDef (gg pelb))));
 *)
-fun fu2 x = x;
 
+(**
+fun fu2 x = x;
 fun Fora ((v,ty):TyVariable) f =
   FFora (ty, fu2 (Bind v f));
 fun Exis ((v,ty):TyVariable) f =
   FExis (ty, fu2 (Bind v f));
+**)
+(* monstrosity*)
+fun fntmp v f = LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable_id v),f))))
+
+fun Fora (TyVariable_id (v,ty):TyVariable) f =
+  FFora (ty, (fntmp v f));
+fun Exis (TyVariable_id (v,ty):TyVariable) f =
+  FExis (ty, (fntmp v f));
+(**)
 
 
+fun Class v f = CKappa (LPredicate_id (LPpDef (LBind v f)));
 
-fun Class v f = CKappa (Bind v f);
-
-fun Eps   v f =   CEps (Bind v f);
-fun Iota  v f =  CIota (Bind v f);
+fun Eps   v f =   CEps (LPredicate_id (LPpDef (LBind v f)));
+fun Iota  v f =  CIota (LPredicate_id (LPpDef (LBind v f)));
 
 val EmptySet    = CEmptySet   ;
 fun Power t     = CPower t    ;
@@ -1791,12 +1800,13 @@ fun Class_Expression_to_Variable (t:Class.Expression) : LVariable option =
 
 fun Variable_eq x y = (x=y);
 
-fun List_in (x:TyVariable) (l : BOUND) : bool =
-  case x of (v,ty) =>
+fun List_in (x:TyVariable) (l : BOUND) : bool = (
+  case x of 
+    (v,ty) => (
   case l of
-    [] => false
+    []     => false
   | he::ta => if (he = x) then true else (List_in x ta)
-;
+));
 
 (*
 fun xcvb ( : Small_Type) : Small_Col_Expre =
@@ -2550,7 +2560,7 @@ fun Theory_Expression_dstr (st:pp_state) (th:Theory.Expression) : string = (
 fun
  Prop_Expression_TyBound_dstr (ty:Large.Type) (st:pp_state) ((LBound_id bvf):Prop.Expression LBound) : string = (
  case bvf of
-   (LBind (LVariable_id v, f)) =>
+   (AnyBind (LVariable_id v, f)) =>
  (TyVariable_toString (st:pp_state) (v,ty)) ^
  "," ^
  (Prop.Expression.dstr(*_hlp*) (aqreset (addbind (v,ty) st))
@@ -2589,7 +2599,7 @@ fun Class_Expre_dstr (st:pp_state) ((HC X):Class.Expre) : string =
 *)
   (* Control of the levels ? *)
   (*| CpKappa (LBind (v,f)) => "{"^(Class.Expression.dstr [(v,OClass)] (CEVar v))^"|"^(Prop_Expression_dstr ((v,OClass)::bound) f)^"}"*)
-  | CpKappa (LBound_id (LBind (LVariable_id v,f))) =>
+  | CpKappa (LBound_id (AnyBind (LVariable_id v,f))) =>
     "{" ^
   (TyVariable_toString (st:pp_state) (v,(EInject (HLI OClass)))) ^
     "|" ^
@@ -2713,8 +2723,10 @@ fun
   | FOr   (f1, f2) => parenf ((Prop_Expression_dstr_st_hlp f1 true)^sOr  ^(Prop_Expression_dstr_st_hlp f2 true)) flag
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
  (* (Class.Expression.dstr [(v,ty)] (CEVar v)) *)
- | FFora (ty, bvf) => parenf (sFora^""^(Prop_Expression_TyBound_dstr ty st bvf) ) flag
- | FExis (ty, (LBind (v, f))) => parenf (sExis^""^(TyVariable_toString (st:pp_state) (v,ty))
+ | FFora (ty, bvf) =>
+     parenf (sFora^""^(Prop_Expression_TyBound_dstr ty st bvf) ) flag
+ | FExis (ty, (LBind (v, f))) =>
+     parenf (sExis^""^(TyVariable_toString (st:pp_state) (v,ty))
  ^","^(Prop_Expression_dstr_hlp (addbind (v,ty) st)(*(cur:Nat.t) ((v,ty)::bound) (cnt:int)*) f true)) flag
   | FEq (t1,t2) => (Class_Expression_dstr_st t1)^"="^(Class_Expression_dstr_st t2)
 (*
