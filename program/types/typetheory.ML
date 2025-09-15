@@ -825,7 +825,7 @@ and Family_Expre =
 and
   (** Type of substitutions: (it is not part of the language) **)
   Restr_t =
-     RSubst of Variable_t* Large_Obj_Expre sion
+     RSubst of Variable_t * Large_Obj_Expre sion
 and
   Restr_Expre =
     HRSubst of (Variable_Expre sion) 
@@ -872,7 +872,8 @@ type TYPEDVARLIST = BOUND;
 type pp_state =
 {
   field_already_quoted   : bool,
-  field_already_variable : bool
+  field_already_variable : bool,
+  field_flag             : bool
 };
 
 (*-----------------------------*)
@@ -1587,14 +1588,24 @@ structure TyVariable_Base = BinaryProduct(
   structure A = Variable
   structure B = Large_Type (**a.k.a."Large_Col.Expression"**)
 );
+"
+**)
+structure TyVariable_Base = Display(
+struct
+  type t     = TyVariable_t;
+  type Expre = TyVariable_Expre;
+  val small_type_opt =
+      SOME (EInject (HSI (SYpConstructor U_WIP)));
+  val large_type     =
+           (EInject (HLI (  OConstructor U_WIP)));
+end);
 
 structure TyVariable =
 struct
   open TyVariable_Base;
 end;
 type TyVariable = TyVariable.t;
-"
-**)
+
 
 (*********************)
 
@@ -1732,6 +1743,8 @@ end);
 
 
 structure Class_Expression_Base = Expression(Class_Base);
+structure Class_Expression_Expression_Base = Expression(Class_Expression_Base);
+
 structure Class_Expression_List_Base = List(Class_Expression_Base);
 structure Class_Expression_List_Expression_Base = Expression(Class_Expression_List_Base);
 
@@ -1743,11 +1756,12 @@ structure Class_TyBound = TyBound(Class_Base);
 
 structure Class =
 struct
-  (*structure Q = Display(Class_Base); open Q;*)
   open Class_Base;
+
   structure Expression =
   struct
     open Class_Expression_Base
+    
     structure List =
     struct
       open Class_Expression_List_Base;
@@ -1758,6 +1772,13 @@ struct
       type Expression = Expression.t;
     end;
     type List = List.t;
+
+    structure Expression =
+    struct
+      open Class_Expression_Expression_Base
+    end;
+    type Expression = Expression.t;
+
   end;
   type Expression = Expression.t;
 end;
@@ -1782,11 +1803,12 @@ structure Stmt_Expression_List_Expression_Base = Expression(Stmt_Expression_List
 
 structure Stmt =
 struct
-  (*structure Q = Display(Stmt_Expression_Base); open Q;*)
   open Stmt_Base;
+
   structure Expression =
   struct
     open Stmt_Expression_Base;
+
     structure List =
     struct
       open Stmt_Expression_List_Base;
@@ -1797,6 +1819,7 @@ struct
       type Expression = Expression.t;
     end;
     type List = List.t;
+
   end;
   type Expression = Expression.t;
 end;
