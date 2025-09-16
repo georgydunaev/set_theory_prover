@@ -602,10 +602,12 @@ and TyPredicate_Expre =
      Large_Col_Expre sion) TyPredicate_p
 *)
 (* STOP. Try "LPredicate_Expre". Why? *)
-and LPredicate =
+and LPredicate_t =
   LPredicate_id of
-    (Prop_Expre sion LBound_t,
-       Large_Col_Expre sion) LPredicate_p
+    (
+       Prop_Expre sion LBound_t,
+       Large_Col_Expre sion
+    ) LPredicate_p
 (**)
 and LPredicate_Expre =
   HLD of
@@ -616,10 +618,11 @@ and Class_Expre =
   HC of
     (  (*SetTerm_Expre sion,*)
            Class_Expre sion,
-      LPredicate(*_Expre sion*)) Class_p
+      LPredicate_t (** LPredicate_Expre sion **)
+    ) Class_p
 (**
 Ideologically,
-"LPredicate === (Class_Prop_Fn_Expression)", but
+"LPredicate_t === (Class_Prop_Fn_Expression)", but
 "LPredicate_Expre" must be something different than 
 "Class_Prop_Fn_Expression expre", since the binding of a variable must be treated in a special way.
 
@@ -627,19 +630,21 @@ Ideologically,
 **)
 and Prop_Expre =  (* Fm = Prop.Expression *)
   HP of
-    (  Large_Col_Expre sion,
+    (
+       Large_Col_Expre sion,
             Prop_Expre sion,
             Stmt_Expre sion,
-      LPredicate(*_Expre sion*),
-           Class_Expre sion) Prop_p
+      LPredicate_t (** LPredicate_Expre sion **),
+           Class_Expre sion
+    ) Prop_p
 (*
  ('Large_Col,'Prop,'Stmt,'Class_Prop_Fn,'Class) Prop_p
 and Small_Type =
   Small_Type_id of (Small_Type LBound, Large_Type, Small_Type) Small_Col_p
 and Large_Type =
-  Large_Type_id of (LPredicate) Large_Col_p
+  Large_Type_id of (LPredicate_t) Large_Col_p
 and Large_Col =
-  Large_Col_id of (LPredicate) Large_Col_p
+  Large_Col_id of (LPredicate_t) Large_Col_p
 *)
 and Small_Col_Expre =
   HSI of
@@ -1862,6 +1867,43 @@ struct
   type Expression = Expression.t;
 end;
 type Theory = Theory.t;
+(*********************)
+
+structure LPredicate_Base (*: Type_Base_0 *) = Display(
+struct
+  type     t = LPredicate_t;
+  type Expre = LPredicate_Expre;
+  val small_type_opt =
+      SOME (EInject (HSI (SYpConstructor U_WIP)));
+  val large_type     =
+           (EInject (HLI (  OConstructor U_WIP)));
+end);
+
+
+structure LPredicate_Expression_Base = Expression(LPredicate_Base);
+structure LPredicate_Expression_List_Base = List(LPredicate_Expression_Base);
+structure LPredicate_Expression_List_Expression_Base = Expression(LPredicate_Expression_List_Base);
+(*a copy*)
+structure LPredicate =
+struct
+  open LPredicate_Base;
+  structure Expression =
+  struct
+    open LPredicate_Expression_Base
+    structure List =
+    struct
+      open LPredicate_Expression_List_Base;
+      structure Expression =
+      struct
+        open LPredicate_Expression_List_Expression_Base
+      end;
+      type Expression = Expression.t;
+    end;
+    type List = List.t;
+  end;
+  type Expression = Expression.t;
+end;
+type LPredicate = LPredicate.t;
 
 
 (*********************)
