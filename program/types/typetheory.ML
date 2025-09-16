@@ -7,7 +7,7 @@ datatype 'a Id =
 
 datatype ('a,'b) BinaryProduct_t =
   BinaryProduct_id of 'a * 'b;
-  
+
  (*
      The amount of places reserved for arguments of a instructor is called a "valency".
      A constructor of zero valency is called a "constant constructor".
@@ -158,7 +158,7 @@ For easier creation of datatypes' expressions, datatypes are given as polytypes
 *)
 datatype ('Col, 'Large_Col) Constructors =
   (**** Some basic programming-related constants of types: ****)
-    U_WIP (** temporary "work in progress" type 
+    U_WIP (** temporary "work in progress" type
               for debug purposes only **)
   (** storable: **)
   | UVoid (** It is implemented via structures. **)
@@ -201,26 +201,26 @@ datatype ('Col, 'Large_Col) Constructors =
 ;
 
 (** for the "Set" universe, and for "Set.Expression" type **)
-datatype ((*'Small_Type_LBound,*) 
+datatype ((*'Small_Type_LBound,*)
 'Large_Col(*_Expression*), 'Small_Col(** ~'SELF **)
 ) Small_Col_p =
-    SYpConstructor of ('Small_Col,'Large_Col) Constructors  
+    SYpConstructor of ('Small_Col,'Large_Col) Constructors
   (** OBSOLETE
   | SYpList       of 'Small_Col
   | SYpExpression of 'Large_Col(*_Expression*)
   **)
   (** (1)
   There are TWO types for lists: one is for small collections, the other is for large collections.
-  
+
   A type structure models a definable conglomerate.
-    
-  "SYpList of 'Small_Col" is because, for example, the list of proper classes is not a set? 
+
+  "SYpList of 'Small_Col" is because, for example, the list of proper classes is not a set?
   **)
-  (** (2) "SYpExpression of 'Large_Col" 
+  (** (2) "SYpExpression of 'Large_Col"
   is because, an expression is a syntactic object, so the collection of expressionsis at most countable, therefore definitely not a proper class.
   **)
   (**
-  In order to avoid potential type duplications, 
+  In order to avoid potential type duplications,
   like two lists for small and for large collections,
   there may be a function that determines at runtime,
   whether a type is small or large.
@@ -243,7 +243,7 @@ datatype ('Large_Col, 'Small_Col(*,'LPredicate*)) Large_Col_p =
     OProp  (* (lam C, (C subset of { {} } ) ) , but may be better to keep underspecified *)
   (* size of OProp is unspecified *)
   | OSet (* contains all Small.Col if subtyping is enabled *)
-  (* (lam C, (C set)), aka  ((lam C, exists Q, (C in Q) /\ (C nonempty)) 
+  (* (lam C, (C set)), aka  ((lam C, exists Q, (C in Q) /\ (C nonempty))
   *)
   (* OSet has class size *)
   | OClass (* corresponds to predicate (lam C, Top) *)
@@ -262,7 +262,7 @@ datatype ('Large_Col, 'Small_Col(*,'LPredicate*)) Large_Col_p =
   | OSmall of 'Small_Col (** OBSOLETE:
    it can be defined now.
   **)
-  
+
   | OConstructor of ('Large_Col,'Large_Col) Constructors
 (** OConstructor is used instead of repeating
 small constructors.
@@ -361,7 +361,7 @@ Later, the universes will be added, but for now:
   (smalltypeof (SDpSmall_Col so)) === OSet
 
 (2)
-  (typeof (VSmall (so:Small_Obj))) === 
+  (typeof (VSmall (so:Small_Obj))) ===
     (OSmall (smalltypeof so))
 **)
 
@@ -432,7 +432,7 @@ Large_Col            ===          Conglomerate
 Large_Col_Expresaion === DefinableConglomerate
 *)
 
-  
+
 
 datatype ('Large_Col,'Prop,'Stmt,'Class_Prop_Fn,'Class) Prop_p =
 (** 'Prop means 'self here **)
@@ -623,7 +623,7 @@ and Class_Expre =
 (**
 Ideologically,
 "LPredicate_t === (Class_Prop_Fn_Expression)", but
-"LPredicate_Expre" must be something different than 
+"LPredicate_Expre" must be something different than
 "Class_Prop_Fn_Expression expre", since the binding of a variable must be treated in a special way.
 
 
@@ -652,9 +652,9 @@ and Small_Col_Expre =
        Large_Col_Expre sion,
        Small_Col_Expre sion) Small_Col_p
 and Large_Col_Expre =
-  HLI of (*(LPredicate_Expre sion)*) 
+  HLI of (*(LPredicate_Expre sion)*)
       (*(Small_Col_Expre sion) Large_Col_p*)
-      (Large_Col_Expre sion, 
+      (Large_Col_Expre sion,
        Small_Col_Expre sion) Large_Col_p(*
 and Small_Type =(*temp*)
 and Fm =
@@ -766,7 +766,7 @@ and
     HEl of String * (Large_Col_Expre sion)
 and
   El_Expression_Expre =
-    HEEl of (String_Expre sion) 
+    HEEl of (String_Expre sion)
             * (Large_Col_Expre sion Expre sion)
 **)
 and
@@ -833,8 +833,8 @@ and
      RSubst of Variable_t * Large_Obj_Expre sion
 and
   Restr_Expre =
-    HRSubst of (Variable_Expre sion) 
-               * (Large_Obj_Expre sion expre sion) 
+    HRSubst of (Variable_Expre sion)
+               * (Large_Obj_Expre sion expre sion)
 ;
 (*
   Value === Large.Obj.Expression
@@ -909,7 +909,7 @@ type TYPEDVARLIST = BOUND;
 
 (** Ideas:
 
-"Large.Obj.Variable" ~~~ 
+"Large.Obj.Variable" ~~~
 ~~~ "Variable" or "TyVariable"? Neither!
 
 "Class.Variable" ~~~ "LVariable"
@@ -975,7 +975,7 @@ type Variable_Expression = Variable.Expression.t;
 
 (**********************************************************************)
 
-(*** SIGNATURES ***) 
+(*** SIGNATURES ***)
 (* obsolete *)
 
 signature Type_Base_0 =
@@ -1026,7 +1026,7 @@ struct
 end;
 
 functor Enumeration (
-    type E 
+    type E
     (*val tyconst : Small_Col_Expre sion*)
     val small_type_opt : Small_Col_Expre sion option;
     val large_type     : Large_Col_Expre sion;
@@ -1059,10 +1059,10 @@ struct
   val small_type = a2;
   "**)
   val small_type_opt =
-    Option.map 
+    Option.map
       (fn x => (EInject (HSI (SYpConstructor (UList x)))))
       A.small_type_opt
-    ;  
+    ;
   val large_type     =
     (EInject (HLI (OConstructor (UList A.large_type))));
 end);
@@ -1581,9 +1581,9 @@ structure Large_Type = Large_Col.Expression;
 (** OBSOLETE
 The following attempt of definition is probleatic:
 1) it requires simultaneous definition of
-   structures TyVariable and Large_Type, 
+   structures TyVariable and Large_Type,
    which is either impossible or diffucult.
-2) The second downside is that it enforces the use 
+2) The second downside is that it enforces the use
    of a BinaryProduct, instead of its synonyms.
 
 Solution: make a structure on top of TyVariable_t instead.
@@ -1629,7 +1629,7 @@ struct
 end);
 type 'B_Expression LBound = 'B_Expression LBound_t;
 
-functor LBound (B_Expression:Type_Base_0) = 
+functor LBound (B_Expression:Type_Base_0) =
 struct
   structure B_LBound_Base = LBound_Base(B_Expression);
   open B_LBound_Base;
@@ -1707,7 +1707,7 @@ struct
   structure Expression =
   struct
     open Prop_Expression_Base;
-    
+
     structure List =
     struct
       open Prop_Expression_List_Base;
@@ -1720,7 +1720,7 @@ struct
 
     end;
     type List = List.t;
-    
+
     structure LBound =
     struct
       open Prop_Expression_LBound_Base;
@@ -1766,7 +1766,7 @@ struct
   structure Expression =
   struct
     open Class_Expression_Base
-    
+
     structure List =
     struct
       open Class_Expression_List_Base;

@@ -1821,7 +1821,7 @@ fun Class_Expression_to_Variable (t:Class.Expression) : LVariable option =
 fun Variable_eq x y = (x=y);
 
 fun List_in (x:TyVariable) (l : BOUND) : bool = (
-  case x of 
+  case x of
     TyVariable_id (v,ty) => (
   case l of
     []     => false
@@ -2734,7 +2734,7 @@ fun Prop_Expre_dstr (st:pp_state) (HP x:Prop_Expre) : string =
   | PpTruth s => (*(eTh, eG, eF)*)
         (Stmt.Expression.dstr (st:pp_state) s)
         (*(PpTruthToStmt_Expression bound (eTh, eG, eF))*)
-      
+
 
   (*
     let
@@ -2777,9 +2777,9 @@ fun Prop_Expre_dstr (st:pp_state) (HP x:Prop_Expre) : string =
   | PpSub (t1,t2) => parenf ((Class.Expression.dstr st t1)^sSub^(Class.Expression.dstr st t2)) true
 
   | PpCF n => n
-    
+
   | PpClosure f => "Closure("^(Prop.Expression.dstr (flagon st) f)^")"
-  end 
+  end
 ;
 (*
 val _ = (Prop.Expre.dstr := Prop_Expre_dstr);
@@ -2796,7 +2796,7 @@ fun
 *)
   | FAntiquote ptt => (*sLAntiquote(*"FAntiquote("*)^(Term_dstr OProp (Prop_Expression_dstr) st ptt)^sRAntiquote(*")"*)*)
   string_termantiq (Term_dstr OProp (Prop.Expression.dstr) st ptt)
-  
+
   | FVar v =>
       TyVariableCond_toString st (TyVariable_id (v,TProp))
 
