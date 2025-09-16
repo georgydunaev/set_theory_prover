@@ -1016,12 +1016,22 @@ This functor means "add default display template".
 
 Functor Display adds function of printing which calls the reference, later to be defined. (Not in this file.)
 **)
-functor Display (A:Type_Base_0) (*: Type_Base*)  =
+(*
+functor ExpreDisplay (A:Type_Base_0) (*: Type_Base*)  =
 struct
   open A;
   val dstr_ref : (pp_state -> A.t -> string) ref = ref blank;
-  val Expre_dstr_ref  : (pp_state -> A.Expre -> string) ref = ref blank;
   fun dstr       pp a  = !dstr_ref pp a;
+end;
+*)
+functor Display (A:Type_Base_0) (*: Type_Base*)  =
+struct
+  open A;
+
+  val dstr_ref : (pp_state -> A.t -> string) ref = ref blank;
+  fun dstr       pp a  = !dstr_ref pp a;
+  
+  val Expre_dstr_ref  : (pp_state -> A.Expre -> string) ref = ref blank;
   fun Expre_dstr pp ah = !Expre_dstr_ref pp ah;
 end;
 
@@ -1066,6 +1076,13 @@ struct
   val large_type     =
     (EInject (HLI (OConstructor (UList A.large_type))));
 end);
+
+functor Expre (A:Type_Base_0) =
+struct
+  type t     = A.Expre;
+  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
+  fun dstr       pp a  = !dstr_ref pp a;
+end;
 
 functor Expression (A:Type_Base_0) (*: Type_Base*) = Display(
 struct
@@ -1831,10 +1848,11 @@ end;
 type Stmt = Stmt.t;
 
 (*********************)
+type Theory_t = Void.t; (** not possible to implement **)
 
 structure Theory_Base (*: Type_Base_0 *) = Display(
 struct
-  type     t = Void.t;(** not possible to implement **)
+  type     t = Theory_t;
   type Expre = Theory_Expre;
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor U_WIP)));
@@ -1843,28 +1861,52 @@ struct
 end);
 
 
+structure Theory_Expre_Base = Expre(Theory_Base);
+
 structure Theory_Expression_Base = Expression(Theory_Base);
+structure Theory_Expression_Expression_Base = Expression(Theory_Expression_Base);
+
 structure Theory_Expression_List_Base = List(Theory_Expression_Base);
 structure Theory_Expression_List_Expression_Base = Expression(Theory_Expression_List_Base);
 
 structure Theory =
 struct
   open Theory_Base;
+
+  structure Expre =
+  struct
+    open Theory_Expre_Base;  
+  end;
+  type Expre = Expre.t;
+    
   structure Expression =
   struct
     open Theory_Expression_Base
+
+    structure Expression =
+    struct
+      open Theory_Expression_Expression_Base
+
+    end;
+    type Expression = Expression.t;
+
     structure List =
     struct
       open Theory_Expression_List_Base;
+
       structure Expression =
       struct
         open Theory_Expression_List_Expression_Base
+
       end;
       type Expression = Expression.t;
+
     end;
     type List = List.t;
+
   end;
   type Expression = Expression.t;
+
 end;
 type Theory = Theory.t;
 (*********************)

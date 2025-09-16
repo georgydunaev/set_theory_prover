@@ -2573,12 +2573,29 @@ fun Large_Obj_Expression_dstr
   (st:pp_state) (va:Large.Obj.Ex
 *)
 
+fun Theory_Expre_dstr (st:pp_state) (HI th:Theory.Expre) : string = (
+  case th of
+    IpFau => sFau
+  | IpTau => sTau
+  | IpQau => sQau
+  | IpWau => sWau
+);
+Theory.Expre.dstr_ref := Theory_Expre_dstr;
+
+
+fun Theory_Expression_dstr (st:pp_state) (eth:Theory.Expression) : string = (
+    sion_dstr Theory.Expression.Expression.dstr_ref Theory_Expre_dstr st eth
+);
+Theory.Expression.dstr_ref := Theory_Expression_dstr;
+
+(*
 fun Theory_Expression_dstr (st:pp_state) (th:Theory.Expression) : string = (
   case th of
     Fau => sFau
   | Tau => sTau
   | Qau => sQau
 );
+*)
 
 
 fun

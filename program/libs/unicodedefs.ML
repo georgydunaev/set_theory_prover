@@ -373,10 +373,21 @@ val sFau = "\240\157\155\181";
 
 
 val TheoryColor = IPurple;
+fun fTheory s = (TheoryColor^s^Color_Off);
 
-val sFau = TheoryColor^"\240\157\152\141"^Color_Off; (*^sEnQuad*)
-val sQau = TheoryColor^"\240\157\152\152"^Color_Off;
-val sTau = TheoryColor^"\240\157\152\155"^Color_Off;
+(** Latin Symbols (sic!) **)
+(*^sEnQuad*)
+val sFau = fTheory "\240\157\152\141";(* https://symbl.cc/de/1D60D/ *)
+val sQau = fTheory "\240\157\152\152";
+val sTau = fTheory "\240\157\152\155";
+val sWau = fTheory "\240\157\152\158";(* https://symbl.cc/de/1D61E/ *)
+
+(** TODO:
+(** Greek Symbols **)
+val sTheta = fTheory "\240\157\155\169";(*!!! https://symbl.cc/en/1D6E9/*)
+(* Real $\Tau$ : *)
+val sTau   = fTheory "\240\157\154\187";(* https://symbl.cc/de/1D6BB/ *)
+**)
 
 (*fun parenf s flag = if flag then paren s else s*)
 val sImpl = "\226\134\146 "; (*→*)
