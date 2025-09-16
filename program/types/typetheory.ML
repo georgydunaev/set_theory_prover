@@ -2,6 +2,22 @@
 (*
 PolyML.use "types/PreChar.ML";
 *)
+
+type pp_state =
+{
+  field_already_quoted   : bool,
+  field_already_variable : bool,
+  field_flag             : bool
+};
+val pp_init : pp_state = (*TEMPORARY HERE*)
+{
+  field_already_quoted   = false,
+  field_already_variable = false,
+  field_flag             = true
+};
+
+
+
 datatype 'a Id =
   id of 'a;
 
@@ -874,13 +890,6 @@ type TYPEDVARLIST = BOUND;
 (*open Y.common_Expre;*)
 *)
 
-type pp_state =
-{
-  field_already_quoted   : bool,
-  field_already_variable : bool,
-  field_flag             : bool
-};
-
 (*-----------------------------*)
 type   Variable = Variable_t;
 type Large_Type_t = Large_Col_Expre sion;
@@ -1033,6 +1042,9 @@ struct
   
   val Expre_dstr_ref  : (pp_state -> A.Expre -> string) ref = ref blank;
   fun Expre_dstr pp ah = !Expre_dstr_ref pp ah;
+  (* todo  *)
+  fun show (*ppst*) x = print_endl (dstr pp_init x);
+  (**)
 end;
 
 functor Enumeration (
@@ -1731,7 +1743,20 @@ structure Prop_Expression_LBound_Base = LBound(Prop_Expression_Base);
 structure Prop =
 struct
   open Prop_Base;
-
+  
+  (** Experimental: **)
+  (** LATER **
+  structure Expre =
+  struct
+    (*open Prop_Expre_Base;*)
+    structure Sion =
+    struct
+    (*...*)
+    end;
+  end;
+  structure Expression' = Expre.Sion;
+  ****)
+  
   structure Expression =
   struct
     open Prop_Expression_Base;
@@ -1831,6 +1856,7 @@ structure Stmt_Base (*: Type_Base_0 *) = Display(
 struct
   type     t = unit;(*? todo*)
   type Expre = Stmt_Expre;
+  
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor U_WIP)));
   val large_type     =
@@ -1839,6 +1865,7 @@ end);
 
 
 structure Stmt_Expression_Base = Expression(Stmt_Base);
+structure Stmt_Expression_Expression_Base = Expression(Stmt_Expression_Base);
 structure Stmt_Expression_List_Base = List(Stmt_Expression_Base);
 structure Stmt_Expression_List_Expression_Base = Expression(Stmt_Expression_List_Base);
 
@@ -1850,14 +1877,24 @@ struct
   struct
     open Stmt_Expression_Base;
 
+    structure Expression =
+    struct
+      open Stmt_Expression_Expression_Base;
+
+    end;
+    type Expression = Expression.t;
+
     structure List =
     struct
       open Stmt_Expression_List_Base;
+
       structure Expression =
       struct
         open Stmt_Expression_List_Expression_Base
+
       end;
       type Expression = Expression.t;
+
     end;
     type List = List.t;
 
@@ -1992,27 +2029,42 @@ end);
 
 
 structure Ctx_Expression_Base = Expression(Ctx_Base);
+structure Ctx_Expression_Expression_Base = Expression(Ctx_Expression_Base);
 structure Ctx_Expression_List_Base = List(Ctx_Expression_Base);
 structure Ctx_Expression_List_Expression_Base = Expression(Ctx_Expression_List_Base);
 
 structure Ctx =
 struct
   open Ctx_Base;
+
   structure Expression =
   struct
     open Ctx_Expression_Base
+
+    structure Expression =
+    struct
+      open Ctx_Expression_Expression_Base
+    
+    end;
+    type Expression = Expression.t;
+
     structure List =
     struct
       open Ctx_Expression_List_Base;
+
       structure Expression =
       struct
         open Ctx_Expression_List_Expression_Base
+
       end;
       type Expression = Expression.t;
+
     end;
     type List = List.t;
+
   end;
   type Expression = Expression.t;
+
 end;
 type Ctx = Ctx.t;
 

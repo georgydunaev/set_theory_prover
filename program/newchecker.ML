@@ -2868,29 +2868,57 @@ fun
   Ctx_dstr (st:pp_state) (tGamma : Ctx) =
     case tGamma of
       (XCtx gamma) =>
-        ("["^ (String.concatWith ";" (List.map (Prop.Expression.Expression.dstr (st:pp_state)) gamma) )^"]")
+        ("["^ (String.concatWith ";" (List.map (Prop.Expression.dstr (st:pp_state)) gamma) )^"]")
 (*    | XVar v =>  ... (rn to Ctx.Expression, but mabe it is possible to make better 'a expression type?) *)
 ;
 val _ = (Ctx.dstr_ref := Ctx_dstr);
 
+(***********************************************************)
+
 fun
-  Stmt_Expression_dstr (st:pp_state) (A:Stmt.Expression) : string = (
+  Stmt_Expre_dstr (st:pp_state) (HA A:Stmt.Expre) : string = (
     case A of
-      (AStmt_Expression (th, tc, tf)) => (*=> Prop_ExpressionVarOc_toString false (st:pp_state) v*)
-(Theory_Expression_dstr (st:pp_state) th) ^ (
+      (ApStmt (th, tc, tf)) => (*=> Prop_ExpressionVarOc_toString false (st:pp_state) v*)
+(Theory.Expression.dstr (st:pp_state) th) ^ (
    (if (Ctx_Expression_isEmpty tc) then sEnQuad else  (*""*)
      let
-      val s = (Ctx_Expression_dstr (st:pp_state) tc)
+       val s = (Ctx.Expression.dstr (st:pp_state) tc)
      in
        ("," ^ s)
      end
    )
-    ) ^ sDerives ^ (Prop_Expression_Expression_dstr (st:pp_state) tf)
+    ) ^ sDerives ^ (Prop.Expression.Expression.dstr (st:pp_state) tf)
  )
 ;
+val _ = (Stmt.Expre_dstr_ref := Stmt_Expre_dstr);
+
+fun Stmt_Expression_dstr (st:pp_state) (eth:Stmt.Expression) : string = (
+    sion_dstr Stmt.Expression.Expression.dstr_ref Stmt.Expre_dstr st eth
+);
+
+Stmt.Expression.dstr_ref := Stmt_Expression_dstr;
+
+
+(*DEL
+fun
+  Stmt_Expression_dstr (st:pp_state) (A:Stmt.Expression) : string = (
+    case A of
+      (ApStmt_Expression (th, tc, tf)) => (*=> Prop_ExpressionVarOc_toString false (st:pp_state) v*)
+(Theory.Expression.dstr (st:pp_state) th) ^ (
+   (if (Ctx.Expression.isEmpty tc) then sEnQuad else  (*""*)
+     let
+       val s = (Ctx.Expression.dstr (st:pp_state) tc)
+     in
+       ("," ^ s)
+     end
+   )
+    ) ^ sDerives ^ (Prop.Expression.Expression.dstr (st:pp_state) tf)
+ )
+;
+*)
 val _ = (Stmt.Expression.dstr_ref := Stmt_Expression_dstr);
 
-
+(***OLD CODE, DEL
 fun   Ctx_Expression_dstr st t = Expression_dstr TCtx     Ctx_dstr st t;
 val _ = (Ctx.Expression.dstr_ref := Ctx_Expression_dstr);
 
@@ -2906,7 +2934,7 @@ fun Class_Expression_Expression_dstr st ctt =
 fun  Prop_Expression_Expression_dstr st ptt =
   Expression_dstr TProp  ( Prop_Expression_dstr) st ptt;
 
-
+**)
 
 (** old
 (*(String.concatWith ";" (ctx_map (Prop_Expression_dstr []) C) )*)
@@ -2916,6 +2944,7 @@ fun Stmt_Expression_dstr (A:Stmt.Expression) : string =
 ;
 *)
 
+(** OLD CODE
 val _ = (    Large.Obj.Expression.dstr_ref :=     Large_Obj_Expression_dstr);
 
 val _ = (Class_Expression_dstr_ref := Class_Expression_dstr);
@@ -2930,6 +2959,8 @@ val  Prop_Expression_pp = ref (  Prop_Expression_dstr pp_init);
 val  Prop_Expression_Expression_pp = ref (  Prop_Expression_Expression_dstr pp_init);
 
 val Stmt_Expression_pp = ref Stmt_Expression_dstr;
+**)
+
 
 fun use_color () =
   USUAL_COLOR:=Color_Off(*NORMAL*);
@@ -2949,19 +2980,24 @@ fun use_color () =
 use_color ();
 
 (*fun CPROVED x = x;*)
-fun Stmt_Expression   wau tc f   =  (AStmt_Expression (wau, tc, f));
-fun PROVED wau tc f p = ((AStmt_Expression (wau, tc, f)),p);
+fun Stmt_Expression   wau tc f   =  (ApStmt (wau, tc, f));
+fun PROVED wau tc f p = ((ApStmt (wau, tc, f)),p);
 
+(**OLDCODE
 (* show class *)
 fun Class_Expression_show (f:Class.Expression) = print_endl (!Class_Expression_pp f);
 (* show formula *)
 
 fun Prop_Expression_show (f:Prop_Expression) = print_endl (!Prop_Expression_pp f);
+
 fun Prop_Expression_Expression_show (f:Prop_Expression_Expression) = print_endl (!Prop_Expression_Expression_pp f);
 
 (* show statement *)
 fun Stmt_Expression_show (st:Stmt.Expression) = print_endl (!Stmt_Expression_pp pp_init st);
-val Goal_show = Stmt_Expression_show;
+
+*)
+
+val Goal_show = Stmt.Expression.show;
 
 (** Definitions with tags for common functions **)
 val tag_Variable : Variable Universal.tag = Universal.tag ();
@@ -2980,7 +3016,7 @@ fun proce
   (
     (Variable_f:Variable->'b),
     (Class_Expression_f:Class.Expression->'b),
-    (Prop_Expression_f:Prop_Expression->'b)
+    (Prop_Expression_f:Prop.Expression->'b)
   )
 (f:'a->Universal.universal) (t:'a) : 'b option =
   let
@@ -3001,7 +3037,7 @@ fun proce
 ;
 
 fun show (f:'a->Universal.universal) (t:'a) : unit option =
-  proce (Class_Expression_show o CEVar,Class_Expression_show,Prop_Expression_show) f t
+  proce (Class.Expression.show o CEVar,Class.Expression.show,Prop.Expression.show) f t
 ;
 
 (**** Parafernalia ****)
