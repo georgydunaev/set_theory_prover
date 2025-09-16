@@ -2693,12 +2693,19 @@ fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable
 ;
 
 val _ = (Class.Expre_dstr_ref := Class_Expre_dstr);
+(*
 val _ : unit =
   (
   (Class.Expression.dstr_ref : ((pp_state) -> (Class.Expre sion) -> string) ref)
   :=
   (sion_dstr Class.Expression.Expression.dstr_ref Class.Expre_dstr)
   );
+*)
+
+fun Class_Expression_dstr (st:pp_state) (eth:Class.Expression) : string = (
+    sion_dstr Class.Expression.Expression.dstr_ref Class_Expre_dstr st eth
+);
+Class.Expression.dstr_ref := Class_Expression_dstr;
 
 
 (****
@@ -2735,13 +2742,26 @@ fun (*  | CTRef (n,r) => (AU_GetVariable() n)*)
   end
 ;
 val _ = (Restr.dstr_ref := Restr_dstr);
+(**)
+val _ : unit =
+  (
+  (Restr.Expression.dstr_ref : ((pp_state) -> (Restr.Expre sion) -> string) ref)
+  :=
+  (sion_dstr Restr.Expression.Expression.dstr_ref Restr.Expre_dstr)
+  );
+(**)
+(**todo
+fun Restr_Expression_dstr (st:pp_state) (eth:Restr.Expression) : string = (
+    sion_dstr Restr.Expression.Expression.dstr_ref Restr_Expre_dstr st eth
+);
+Restr.Expression.dstr_ref := Restr_Expression_dstr;
+**)
 
-
-fun Prop_Expre_dstr (st:pp_state) (HP x:Prop_Expre) : string =
+fun Prop_Expre_dstr (st:pp_state) ((HP x):Prop.Expre) : string =
   let
     val Class_Expression_dstr_st     = Class.Expression.dstr     (st:pp_state);
-    val Restr_dstr_st     = Restr.dstr     (st:pp_state);
-    fun Prop_Expression_dstr_st_hlp b =   Prop.Expression.dstr ((if b then st else (flagon st)):pp_state);
+    val Restr_dstr_st  = Restr.dstr (st:pp_state);
+    fun Prop_Expression_dstr_st_hlp b =  Prop.Expression.dstr ((if b then st else (flagon st)):pp_state);
     val flag = (#field_flag st);
   in
   case x of
@@ -2772,11 +2792,13 @@ fun Prop_Expre_dstr (st:pp_state) (HP x:Prop_Expre) : string =
   | PpOr   (f1, f2) => parenf ((Prop.Expression.dstr (flagon st) f1)^sOr  ^(Prop.Expression.dstr (flagon st) f2)) flag
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
  (* (Class.Expression.dstr [(TyVariable_id (v,ty))] (CEVar v)) *)
+(****TODO
  | PpFora (ty, bvf) =>
      parenf (sFora^""^(Prop_Expression_TyBound_dstr ty st bvf) ) flag
  | PpExis (ty, (LBind (v, f))) =>
      parenf (sExis^""^(TyVariable_toString (st:pp_state) (TyVariable_id (v,ty)))
  ^","^(Prop.Expression.dstr.hlp (addbind (TyVariable_id (v,ty)) st)(*(cur:Nat.t) ((TyVariable_id (v,ty))::bound) (cnt:int)*) f true)) flag
+****)
   | PpEq (t1,t2) => (Class.Expression.dstr st t1)^"="^(Class.Expression.dstr st t2)
 (*
   | PpExists t => paren(Class.Expression.dstr st t)^sExists
@@ -2799,11 +2821,24 @@ fun Prop_Expre_dstr (st:pp_state) (HP x:Prop_Expre) : string =
   end
 ;
 (*
-val _ = (Prop.Expre.dstr := Prop_Expre_dstr);
+val _ = (Prop.Expre.dstr_ref := Prop_Expre_dstr);
 *)
-val _ = (Prop.Expre_dstr := Prop.Expre_dstr);
+val _ = (Prop.Expre_dstr_ref := Prop_Expre_dstr);
+(*
+val _ : unit =
+  (
+  (Prop.Expression.dstr_ref : ((pp_state) -> (Prop.Expre sion) -> string) ref)
+  :=
+  (sion_dstr Prop.Expression.Expression.dstr_ref Prop.Expre_dstr)
+  );
+*)
+fun Prop_Expression_dstr (st:pp_state) (eth:Prop.Expression) : string = (
+    sion_dstr Prop.Expression.Expression.dstr_ref Prop_Expre_dstr st eth
+);
+Prop.Expression.dstr_ref := Prop_Expression_dstr;
 
 
+(***
 fun
  Prop_Expression_dstr(*_hlp*) (st:pp_state) (x:Prop.Expression) (*(flag:bool)*) : string =
   case PE of
@@ -2820,6 +2855,8 @@ fun
   end
 ;
 val _ = (Prop.Expression.dstr_ref := Prop_Expression_dstr);
+***)
+
 
 (***
 fun
@@ -2831,10 +2868,10 @@ fun
   Ctx_dstr (st:pp_state) (tGamma : Ctx) =
     case tGamma of
       (XCtx gamma) =>
-        ("["^ (String.concatWith ";" (List.map (Prop_Expression_Expression_dstr (st:pp_state)) gamma) )^"]")
+        ("["^ (String.concatWith ";" (List.map (Prop.Expression.Expression.dstr (st:pp_state)) gamma) )^"]")
 (*    | XVar v =>  ... (rn to Ctx.Expression, but mabe it is possible to make better 'a expression type?) *)
 ;
-val _ = (Ctx.dstr := Ctx_dstr);
+val _ = (Ctx.dstr_ref := Ctx_dstr);
 
 fun
   Stmt_Expression_dstr (st:pp_state) (A:Stmt.Expression) : string = (
@@ -3047,7 +3084,7 @@ fun Stmt_Expression_isFree (st:isFree_state) (s:Stmt.Expression) : bool =
 
 fun SmallTT_Term_isFree (st:isFree_state) (sva:SmallTT_Term) : bool =
 let
-  val (bovar : BOUND) = (#field_bovar st)
+  val (bovar: BOUND) = (#field_bovar st)
   val (x:TyVariable) = (#field_x st)
   val (aqtcnt:Nat.t) = (#field_aqtcnt st)
 in

@@ -1216,9 +1216,9 @@ structure Empty = struct end;
 signature VoidSig =
 sig
   eqtype t
-  (* unrelated:
+  (** unrelated:
   "val exfalso : t -> 'a"
-  *)
+  **)
 end;
 
 structure PreVoid :> VoidSig =
@@ -1240,6 +1240,14 @@ struct
   open Void_Base;
 end;
 type Void = Void.t;
+
+(*********************)
+
+structure Nonstorable =
+struct
+  open Void_Base;
+end;
+type Nonstorable = Nonstorable.t;
 
 
 (*********************)
@@ -1568,7 +1576,7 @@ type Small_Type = Small_Type.t;
 
 structure Large_Col_Base = Display(
 struct
-  type t     = Void.t;(** not possible to implement **)
+  type t     = Nonstorable;(** not possible to implement **)
   type Expre = Large_Col_Expre;
   val small_type_opt = NONE;
   val large_type     = (**SIC! must be "NONE"! *)
@@ -1712,6 +1720,9 @@ end);
 
 
 structure Prop_Expression_Base = Expression(Prop_Base);
+
+structure Prop_Expression_Expression_Base = Expression(Prop_Expression_Base);
+
 structure Prop_Expression_List_Base = List(Prop_Expression_Base);
 structure Prop_Expression_List_Expression_Base = Expression(Prop_Expression_List_Base);
 
@@ -1724,6 +1735,14 @@ struct
   structure Expression =
   struct
     open Prop_Expression_Base;
+
+    structure Expression =
+    struct
+      open Prop_Expression_Expression_Base;
+
+    end;
+    type Expression = Expression.t;
+
 
     structure List =
     struct
@@ -1757,7 +1776,7 @@ type 'b expression = 'b expre sion;
 
 structure Class_Base (*: Type_Base_0 *) = Display(
 struct
-  type     t = Void.t;(** not possible to implement **)
+  type     t = Nonstorable.t;(** not possible to implement **)
   type Expre = Class_Expre;
   val small_type_opt = NONE;
   val large_type     = (EInject (HLI OClass));
@@ -1848,7 +1867,7 @@ end;
 type Stmt = Stmt.t;
 
 (*********************)
-type Theory_t = Void.t; (** not possible to implement **)
+type Theory_t = Nonstorable.t; (** not possible to implement **)
 
 structure Theory_Base (*: Type_Base_0 *) = Display(
 struct
@@ -2010,27 +2029,44 @@ end);
 
 
 structure Restr_Expression_Base = Expression(Restr_Base);
+structure Restr_Expression_Expression_Base = Expression(Restr_Expression_Base);
+
 structure Restr_Expression_List_Base = List(Restr_Expression_Base);
 structure Restr_Expression_List_Expression_Base = Expression(Restr_Expression_List_Base);
 
 structure Restr =
 struct
   open Restr_Base;
+
   structure Expression =
   struct
     open Restr_Expression_Base
+
+    structure Expression =
+    struct
+      open Restr_Expression_Expression_Base
+
+    end;
+    type Expression = Expression.t;
+
+
     structure List =
     struct
       open Restr_Expression_List_Base;
+
       structure Expression =
       struct
         open Restr_Expression_List_Expression_Base
+
       end;
       type Expression = Expression.t;
+
     end;
     type List = List.t;
+
   end;
   type Expression = Expression.t;
+
 end;
 type Restr = Restr.t;
 
