@@ -1027,36 +1027,20 @@ This functor means "add default display template".
 
 Functor Display adds function of printing which calls the reference, later to be defined. (Not in this file.)
 **)
-(*
-functor ExpreDisplay (A:Type_Base_0) (*: Type_Base*)  =
+functor AddPrinter (type t)  =
 struct
-  open A;
-  val dstr_ref : (pp_state -> A.t -> string) ref = ref blank;
-  fun dstr       pp a  = !dstr_ref pp a;
+  type t = t;
+  val dstr_ref  : (pp_state -> t -> string) ref = ref blank;
+  fun dstr pp ah = !dstr_ref pp ah;
+  fun show (*ppst*) x = print_endl (dstr pp_init x); (*temp*)
 end;
-*)
+
 functor Display (A:Type_Base_0) (*: Type_Base*)  =
 struct
-
-
-(*
-  val Expre_dstr_ref  : (pp_state -> A.Expre -> string) ref = ref blank;
-  fun Expre_dstr pp ah = !Expre_dstr_ref pp ah;
-  (* todo  *)
-*)
-  (**)
-  structure Expre =
-  struct
-    type t = A.Expre;
-    val dstr_ref  : (pp_state -> A.Expre -> string) ref = ref blank;
-    fun dstr pp ah = !dstr_ref pp ah;
-    (*open A_Expre_Base;*)
-  end;
-
+  structure Expre = AddPrinter(type t = A.Expre);
+  structure This  = AddPrinter(type t = A.t);
+  open This; 
   open A;
-  val dstr_ref : (pp_state -> A.t -> string) ref = ref blank;
-  fun dstr       pp a  = !dstr_ref pp a;
-  fun show (*ppst*) x = print_endl (dstr pp_init x);
 end;
 
 functor Enumeration (
@@ -1280,13 +1264,29 @@ end);
 **********)
 (**)
 
-(*
+(**
 (*data*)
 type ('a, 'b) Fn       = ('a->'b);
 type ('a option, 'b) Fn_Expre = ('a->'b);
-*)
+**)
 (*datatype () Class_Prop_Fn_p =*)
 
+(*********************)
+
+  (** Experimental: **)
+  (** LATER **
+  structure Expre =
+  struct
+    (*open Prop_Expre_Base;*)
+    structure Sion =
+    struct
+    (*...*)
+    end;
+  end;
+  structure Expression' = Expre.Sion;
+  ****)
+
+(*********************)
 
 functor MAKE (structure A_Base_0:Type_Base_0) =
 struct
@@ -1369,7 +1369,7 @@ end;
 
 
 (*** STRUCTURES ***)
-
+mute ();
 (*********************)
 (*
 The following is _not_ a type structure:
@@ -1747,18 +1747,7 @@ end;
 
 (*********************)
 
-  (** Experimental: **)
-  (** LATER **
-  structure Expre =
-  struct
-    (*open Prop_Expre_Base;*)
-    structure Sion =
-    struct
-    (*...*)
-    end;
-  end;
-  structure Expression' = Expre.Sion;
-  ****)
+
 
 structure Prop_Base_0 (*: Type_Base_0 *) =
 struct
@@ -1804,58 +1793,6 @@ end;
 structure Theory = MAKE(structure A_Base_0 = Theory_Base_0);
 type Theory = Theory.t;
 
-(*********************)
-(*
-structure Theory_Base = Display(Theory_Base_0);
-structure Theory_Expre_Base = Expre(Theory_Base);
-
-structure Theory_Expression_Base = Expression(Theory_Base);
-structure Theory_Expression_Expression_Base = Expression(Theory_Expression_Base);
-
-structure Theory_Expression_List_Base = List(Theory_Expression_Base);
-structure Theory_Expression_List_Expression_Base = Expression(Theory_Expression_List_Base);
-
-structure Theory =
-struct
-  open Theory_Base;
-
-  structure Expre =
-  struct
-    open Theory_Expre_Base;  
-  end;
-  type Expre = Expre.t;
-    
-  structure Expression =
-  struct
-    open Theory_Expression_Base
-
-    structure Expression =
-    struct
-      open Theory_Expression_Expression_Base
-
-    end;
-    type Expression = Expression.t;
-
-    structure List =
-    struct
-      open Theory_Expression_List_Base;
-
-      structure Expression =
-      struct
-        open Theory_Expression_List_Expression_Base
-
-      end;
-      type Expression = Expression.t;
-
-    end;
-    type List = List.t;
-
-  end;
-  type Expression = Expression.t;
-
-end;
-type Theory = Theory.t;
-*)
 (*********************)
 
 structure LPredicate_Base_0 (*: Type_Base_0 *) =
@@ -2098,5 +2035,5 @@ type Large = Large.Obj; (*= Large.t*)
 type Value = Large.Obj.Expression;
 ******)
 (*****************************************************)
-
+unmute ();
 
