@@ -1000,8 +1000,10 @@ sig
   include Type_Base_0
   val dstr_ref : (pp_state -> t -> string) ref
   val dstr     : (pp_state -> t -> string)
-  val Expre_dstr_ref : (pp_state -> t -> string) ref
-  val Expre_dstr     : (pp_state -> t -> string)
+  val show     : ((*pp_state ->*) t -> string)
+  val Expre_dstr_ref : (pp_state -> Expre -> string) ref
+  val Expre_dstr     : (pp_state -> Expre -> string)
+(*val Expre_show     : ((*pp_state ->*) t -> string)*)
 end;
 
 signature Type_Base = Type_Base_1;
@@ -1052,17 +1054,13 @@ functor Enumeration (
     (*val tyconst : Small_Col_Expre sion*)
     val small_type_opt : Small_Col_Expre sion option;
     val large_type     : Large_Col_Expre sion;
-  ) : Type_Base_0 = Display(
+  ) : Type_Base_0 =
 struct
   type t     = E;
   type Expre = E Enumeration_Expre;
-(*obsolete
-  val small_type_opt = SOME tyconst;
-  val large_type     = (EInject (HLI (OSmall tyconst)));
-*)
   val small_type_opt = small_type_opt;
   val large_type     = large_type;
-end);
+end;
 
 (* reminder
   val general_Char_Expression_dstr_ref : (pp_state->(Char.Expre sion)->string) ref =
@@ -1213,6 +1211,78 @@ type ('a option, 'b) Fn_Expre = ('a->'b);
 *)
 (*datatype () Class_Prop_Fn_p =*)
 
+
+functor MAKE (structure A_Base_0:Type_Base_0) =
+struct
+
+structure A_Base = Display(A_Base_0);
+
+structure A_Expression_Base = Expression(A_Base);
+structure A_Expression_Expression_Base = Expression(A_Expression_Base);
+structure A_Expression_Expression_Expression_Base = Expression(A_Expression_Expression_Base);
+structure A_Expression_Expression_Expression_Expression_Base = Expression(A_Expression_Expression_Expression_Base);
+
+structure A_Expression_List_Base = List(A_Expression_Base);
+structure A_Expression_List_Expression_Base = Expression(A_Expression_List_Base);
+(*
+structure A =
+struct
+  open A_Base;
+*)
+  open A_Base;
+(*
+  structure A_Display = Display(A_Base); 
+  open A_Display;
+*)
+  structure Expression =
+  struct
+    open A_Expression_Base;
+
+    structure Expression =
+    struct
+      open A_Expression_Expression_Base;
+
+      structure Expression =
+      struct
+        open A_Expression_Expression_Expression_Base;
+
+        structure Expression =
+        struct
+          open A_Expression_Expression_Expression_Expression_Base;
+
+        end;
+        type Expression = Expression.t;
+
+
+      end;
+      type Expression = Expression.t;
+
+    end;
+    type Expression = Expression.t;
+
+    structure List =
+    struct
+      open A_Expression_List_Base;
+
+      structure Expression =
+      struct
+        open A_Expression_List_Expression_Base
+
+      end;
+      type Expression = Expression.t;
+
+    end;
+    type List = List.t;
+
+  end;
+  type Expression = Expression.t;
+(*
+end;
+type A = A.t;
+*)
+end;
+
+
 (*** STRUCTURES ***)
 
 (*********************)
@@ -1223,6 +1293,22 @@ structure Empty = struct end;
 
 
 (*** TYPE STRUCTURES ***)
+(*********************)
+
+structure Stmt_Base_0 (*: Type_Base_0 *) =
+struct
+  type     t = unit;(*? todo*)
+  type Expre = Stmt_Expre;
+  
+  val small_type_opt =
+      SOME (EInject (HSI (SYpConstructor U_WIP)));
+  val large_type     =
+           (EInject (HLI (  OConstructor U_WIP)));
+end;
+
+structure Stmt = MAKE(structure A_Base_0 = Stmt_Base_0);
+type Stmt = Stmt.t;
+
 (*********************)
 
 signature VoidSig =
@@ -1264,7 +1350,7 @@ type Nonstorable = Nonstorable.t;
 
 (*********************)
 
-structure Unit_Base (*: Type_Base_0 *) =
+structure Unit_Base_0 (*: Type_Base_0 *) =
   Enumeration(
     type E = Unit_t
     val small_type_opt =
@@ -1273,45 +1359,12 @@ structure Unit_Base (*: Type_Base_0 *) =
            (EInject (HLI (  OConstructor UUnit)));
   );
 
-structure Unit_Expression_Base            = Expression(Unit_Base);
-structure Unit_Expression_Expression_Base = Expression(Unit_Expression_Base);
-structure Unit_Expression_Expression_Expression_Base =
-  Expression(Unit_Expression_Expression_Base);
-structure Unit_Expression_Expression_Expression_Expression_Base =
-  Expression(Unit_Expression_Expression_Expression_Base);
-structure Unit =
-struct
-  (*open Unit;*) (* local library *)
-  (*structure Q = Display(Unit_Base); open Q;*)
-  open Unit_Base;
-  structure Expression =
-  struct
-    open Unit_Expression_Base
-    structure Expression =
-    struct
-      open Unit_Expression_Expression_Base
-
-  structure Expression =
-  struct
-    open Unit_Expression_Expression_Expression_Base
-    structure Expression =
-    struct
-      open Unit_Expression_Expression_Expression_Expression_Base
-    end;
-    type Expression = Expression.t;
-  end;
-  type Expression = Expression.t;
-
-    end;
-    type Expression = Expression.t;
-  end;
-  type Expression = Expression.t;
-end;
+structure Unit = MAKE(structure A_Base_0 = Unit_Base_0);
 type Unit = Unit.t;
 
 (*********************)
 
-structure Bool_Base (*: Type_Base_0 *) =
+structure Bool_Base_0 (*: Type_Base_0 *) =
   Enumeration(
     type E = Bool_t
     val small_type_opt =
@@ -1319,39 +1372,7 @@ structure Bool_Base (*: Type_Base_0 *) =
     val large_type     =
            (EInject (HLI (  OConstructor UBool)));
   );
-
-structure Bool_Expression_Base            = Expression(Bool_Base);
-structure Bool_Expression_Expression_Base = Expression(Bool_Expression_Base);
-structure Bool_Expression_Expression_Expression_Base =
-  Expression(Bool_Expression_Expression_Base);
-structure Bool_Expression_Expression_Expression_Expression_Base =
-  Expression(Bool_Expression_Expression_Expression_Base);
-structure Bool =
-struct
-  open Bool; (* from the standard library *)
-  (*structure Q = Display(Bool_Base); open Q;*)
-  open Bool_Base;
-  structure Expression =
-  struct
-    open Bool_Expression_Base
-    structure Expression =
-    struct
-      open Bool_Expression_Expression_Base
-      structure Expression =
-      struct
-        open Bool_Expression_Expression_Expression_Base
-        structure Expression =
-        struct
-          open Bool_Expression_Expression_Expression_Expression_Base
-        end;
-        type Expression = Expression.t;
-      end;
-      type Expression = Expression.t;
-    end;
-    type Expression = Expression.t;
-  end;
-  type Expression = Expression.t;
-end;
+structure Bool = MAKE(structure A_Base_0 = Bool_Base_0);
 type Bool = Bool.t;
 (*  structure Expression = A.Expression;*)
 type Bool_Expression = Bool.Expression.t
@@ -1373,7 +1394,7 @@ datatype Nat_Expre =
   HN of (Nat_Expre sion) pNat
 ;
 
-structure Nat_Base (*: Type_Base_0 *) = Display(
+structure Nat_Base_0 (*: Type_Base_0 *) =
 struct
   type t     = Nat_t;
   type Expre = Nat_Expre;
@@ -1381,40 +1402,9 @@ struct
       SOME (EInject (HSI (SYpConstructor UNat)));
   val large_type     =
            (EInject (HLI (  OConstructor UNat)));
-end);
-
-structure Nat_Expression_Base            = Expression(Nat_Base);
-structure Nat_Expression_Expression_Base = Expression(Nat_Expression_Base);
-structure Nat_Expression_Expression_Expression_Base =
-  Expression(Nat_Expression_Expression_Base);
-structure Nat_Expression_Expression_Expression_Expression_Base =
-  Expression(Nat_Expression_Expression_Expression_Base);
-structure Nat =
-struct
-  (*open Nat;*) (* local library *)
-  (*structure Q = Display(Nat_Base); open Q;*)
-  open Nat_Base;
-  structure Expression =
-  struct
-    open Nat_Expression_Base
-    structure Expression =
-    struct
-      open Nat_Expression_Expression_Base;
-      structure Expression =
-      struct
-        open Nat_Expression_Expression_Expression_Base
-        structure Expression =
-        struct
-          open Nat_Expression_Expression_Expression_Expression_Base
-        end;
-        type Expression = Expression.t;
-      end;
-      type Expression = Expression.t;
-    end;
-    type Expression = Expression.t;
-  end;
-  type Expression = Expression.t;
 end;
+
+structure Nat = MAKE(structure A_Base_0 = Nat_Base_0);
 type Nat = Nat.t;
 
 
@@ -1430,6 +1420,14 @@ struct
   val large_type     =
            (EInject (HLI (  OConstructor UChar)));
 end);
+(*
+structure Char =
+struct
+  open Char;
+  structure Q = MAKE(structure A_Base_0 = Char_Base_0);
+  open Q;
+end;
+*)
 
 structure Char_List_Base            = List(Char_Base);
 structure Char_Expression_Base      = Expression(Char_Base);
@@ -1851,60 +1849,8 @@ end;
 type Class = Class.t;
 
 (*********************)
-
-structure Stmt_Base (*: Type_Base_0 *) = Display(
-struct
-  type     t = unit;(*? todo*)
-  type Expre = Stmt_Expre;
-  
-  val small_type_opt =
-      SOME (EInject (HSI (SYpConstructor U_WIP)));
-  val large_type     =
-           (EInject (HLI (  OConstructor U_WIP)));
-end);
-
-
-structure Stmt_Expression_Base = Expression(Stmt_Base);
-structure Stmt_Expression_Expression_Base = Expression(Stmt_Expression_Base);
-structure Stmt_Expression_List_Base = List(Stmt_Expression_Base);
-structure Stmt_Expression_List_Expression_Base = Expression(Stmt_Expression_List_Base);
-
-structure Stmt =
-struct
-  open Stmt_Base;
-
-  structure Expression =
-  struct
-    open Stmt_Expression_Base;
-
-    structure Expression =
-    struct
-      open Stmt_Expression_Expression_Base;
-
-    end;
-    type Expression = Expression.t;
-
-    structure List =
-    struct
-      open Stmt_Expression_List_Base;
-
-      structure Expression =
-      struct
-        open Stmt_Expression_List_Expression_Base
-
-      end;
-      type Expression = Expression.t;
-
-    end;
-    type List = List.t;
-
-  end;
-  type Expression = Expression.t;
-end;
-type Stmt = Stmt.t;
-
-(*********************)
-type Theory_t = Nonstorable.t; (** not possible to implement **)
+type Theory_t = Nonstorable.t;
+(** because it's not possible to implement **)
 
 structure Theory_Base (*: Type_Base_0 *) = Display(
 struct

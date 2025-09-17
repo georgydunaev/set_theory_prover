@@ -3064,7 +3064,7 @@ val isFree_init : isFree_state = ss_cons [] [] Nat.zero;
 *)
 (* Double check: *)
 (* Polymorphic function: *)
-fun TLBound_isFree (et:Large_Type)(*expected type*)
+fun TLBound_isFree (et:Large.Type)(*expected type*)
   (a_isFree : isFree_state -> ''a -> bool)
   (st:isFree_state)
 (*
@@ -3076,34 +3076,52 @@ fun TLBound_isFree (et:Large_Type)(*expected type*)
   : bool
 =
 let
-  val (bovar : BOUND) = (#field_bovar st)
+  val (bovar: BOUND) = (#field_bovar st)
   val (x:TyVariable) = (#field_x st)
   val (aqtcnt:Nat.t) = (#field_aqtcnt st)
 in
 (
   case x of
-        (namelvl (na,lvl,h), ty) => (
+        (*(namelvl (na,lvl,h), ty) =>*)
+    TyVariable_id (w, ty) =>
+  (
   case B of
-    LBind (namelvl (v,no,h),f) => (
-      if ((Variable_eq na v) andalso (et = ty)) then
+(*    LBind (namelvl (v,no,h),f) => *)
+(* "(LBind ,,,)" === "(LBound_id (AnyBind ... ))"  *)
+    (LBound_id (AnyBind  ((LVariable_id v), f))) => 
+(
+      if ((Variable_eq w v) andalso (et = ty)) then
         false
       else
         (a_isFree
-          (isFree_cons ((namelvl (v,no,h),et)::bovar) x (aqtcnt:Nat.t))
-         f) (*DOUBLE CHECK: no instead of aqtcnt*)
+(*(isFree_cons ((namelvl (v,no,h),et)::bovar) x (aqtcnt:Nat.t))*)
+(isFree_cons ((TyVariable_id (v,et))::bovar) x (aqtcnt:Nat.t))
+         f) (**DOUBLE CHECK!: no instead of aqtcnt**)
     )
 ))
-end
+end;
+
+fun LBound_isFree st = TLBound_isFree TClass st;
+
+fun fstExpression_isFree (a_Expre_isFree : isFree_state -> ''a_expre -> bool) (st:isFree_state) (at:''a_expre sion) : bool =
+  case at of
+    EVar       (v:Variable) => (raise (excErr "not yet implemented(1)"))
+  | EInject     (a:''a)       => (a_isFree st a)
+  (*(raise (excErr "not yet implemented(2)"))*)
+  | ELazy (att:''a expression expression) =>
+         (ERROR "not yet implemented(3)")
+  | _ => (ERROR "not yet implemented(4)")
 ;
 
-fun LBound_isFree st = TLBound_isFree OClass st;
 
-fun Expression_isFree (a_isFree : isFree_state -> ''a -> bool) (st:isFree_state) (at:''a expression) : bool =
+fun sndExpression_isFree (a_isFree : isFree_state -> ''a -> bool) (st:isFree_state) (at:''a expression) : bool =
   case at of
-    EyVar       (v:Variable) => (raise (excErr "not yet implemented(1)"))
-  | EQuote     (a:''a)       => (a_isFree st a)
+    EVar       (v:Variable) => (raise (excErr "not yet implemented(1)"))
+  | EInject     (a:''a)       => (a_isFree st a)
   (*(raise (excErr "not yet implemented(2)"))*)
-  | ELazy (att:''a ExpressionTerm) => (raise (excErr "not yet implemented(3)"))
+  | ELazy (att:''a expression expression) =>
+         (ERROR "not yet implemented(3)")
+  | _ => (ERROR "not yet implemented(4)")
 ;
 
 fun Stmt_Expression_isFree (st:isFree_state) (s:Stmt.Expression) : bool =
