@@ -574,10 +574,10 @@ fun String_Expre_dstr (pp:pp_state) (sh:String_Expre) : string = (*transparent? 
 
 (* OK
       surround string_termquote pp between
-           (Char.List.Expre_dstr (alqu pp) (EInject clh))
+           (Char.List.Expre.dstr (alqu pp) (EInject clh))
 *)
 (*
-      (Char.List.Expre_dstr (alqu pp) (EInject clh))
+      (Char.List.Expre.dstr (alqu pp) (EInject clh))
 *)
 ;
 (*
@@ -2533,7 +2533,7 @@ fun Small_Obj_Expre_dstr
   ))
 (*  ^ (optend "")*)
 );
-val _ = (Small.Obj.Expre_dstr_ref := Small_Obj_Expre_dstr);
+val _ = (Small.Obj.Expre.dstr_ref := Small_Obj_Expre_dstr);
 
 fun Large_Obj_Expre_dstr (st:pp_state) ((HLR va):Large.Obj.Expre) : string = (
 (*  (optbegin (makestr (st:pp_state) va)) ^*)
@@ -2558,16 +2558,16 @@ fun Large_Obj_Expre_dstr (st:pp_state) ((HLR va):Large.Obj.Expre) : string = (
 (*  ^ (optend "")*)
 );
 
-val _ = (Large.Obj.Expre_dstr_ref := Large_Obj_Expre_dstr);
+val _ = (Large.Obj.Expre.dstr_ref := Large_Obj_Expre_dstr);
 val _ : unit =
   (
   (Large.Obj.Expression.dstr_ref : ((pp_state) -> (Large.Obj.Expre sion) -> string) ref)
   :=
-  (sion_dstr Large.Obj.Expression.Expression.dstr_ref Large.Obj.Expre_dstr)
+  (sion_dstr Large.Obj.Expression.Expression.dstr_ref Large.Obj.Expre.dstr)
   );
 
 
-val _ = (Large.Obj.Expre_dstr_ref := Large_Obj_Expre_dstr);
+val _ = (Large.Obj.Expre.dstr_ref := Large_Obj_Expre_dstr);
 (*
 fun Large_Obj_Expression_dstr
   (st:pp_state) (va:Large.Obj.Ex
@@ -2692,13 +2692,13 @@ fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable
 *)
 ;
 
-val _ = (Class.Expre_dstr_ref := Class_Expre_dstr);
+val _ = (Class.Expre.dstr_ref := Class_Expre_dstr);
 (*
 val _ : unit =
   (
   (Class.Expression.dstr_ref : ((pp_state) -> (Class.Expre sion) -> string) ref)
   :=
-  (sion_dstr Class.Expression.Expression.dstr_ref Class.Expre_dstr)
+  (sion_dstr Class.Expression.Expression.dstr_ref Class.Expre.dstr)
   );
 *)
 
@@ -2747,7 +2747,7 @@ val _ : unit =
   (
   (Restr.Expression.dstr_ref : ((pp_state) -> (Restr.Expre sion) -> string) ref)
   :=
-  (sion_dstr Restr.Expression.Expression.dstr_ref Restr.Expre_dstr)
+  (sion_dstr Restr.Expression.Expression.dstr_ref Restr.Expre.dstr)
   );
 (**)
 (**todo
@@ -2823,13 +2823,13 @@ fun Prop_Expre_dstr (st:pp_state) ((HP x):Prop.Expre) : string =
 (*
 val _ = (Prop.Expre.dstr_ref := Prop_Expre_dstr);
 *)
-val _ = (Prop.Expre_dstr_ref := Prop_Expre_dstr);
+val _ = (Prop.Expre.dstr_ref := Prop_Expre_dstr);
 (*
 val _ : unit =
   (
   (Prop.Expression.dstr_ref : ((pp_state) -> (Prop.Expre sion) -> string) ref)
   :=
-  (sion_dstr Prop.Expression.Expression.dstr_ref Prop.Expre_dstr)
+  (sion_dstr Prop.Expression.Expression.dstr_ref Prop.Expre.dstr)
   );
 *)
 fun Prop_Expression_dstr (st:pp_state) (eth:Prop.Expression) : string = (
@@ -2890,10 +2890,10 @@ fun
     ) ^ sDerives ^ (Prop.Expression.Expression.dstr (st:pp_state) tf)
  )
 ;
-val _ = (Stmt.Expre_dstr_ref := Stmt_Expre_dstr);
+val _ = (Stmt.Expre.dstr_ref := Stmt_Expre_dstr);
 
 fun Stmt_Expression_dstr (st:pp_state) (eth:Stmt.Expression) : string = (
-    sion_dstr Stmt.Expression.Expression.dstr_ref Stmt.Expre_dstr st eth
+    sion_dstr Stmt.Expression.Expression.dstr_ref Stmt.Expre.dstr st eth
 );
 
 Stmt.Expression.dstr_ref := Stmt_Expression_dstr;

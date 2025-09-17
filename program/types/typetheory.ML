@@ -1037,16 +1037,26 @@ end;
 *)
 functor Display (A:Type_Base_0) (*: Type_Base*)  =
 struct
-  open A;
 
-  val dstr_ref : (pp_state -> A.t -> string) ref = ref blank;
-  fun dstr       pp a  = !dstr_ref pp a;
-  
+
+(*
   val Expre_dstr_ref  : (pp_state -> A.Expre -> string) ref = ref blank;
   fun Expre_dstr pp ah = !Expre_dstr_ref pp ah;
   (* todo  *)
-  fun show (*ppst*) x = print_endl (dstr pp_init x);
+*)
   (**)
+  structure Expre =
+  struct
+    type t = A.Expre;
+    val dstr_ref  : (pp_state -> A.Expre -> string) ref = ref blank;
+    fun dstr pp ah = !dstr_ref pp ah;
+    (*open A_Expre_Base;*)
+  end;
+
+  open A;
+  val dstr_ref : (pp_state -> A.t -> string) ref = ref blank;
+  fun dstr       pp a  = !dstr_ref pp a;
+  fun show (*ppst*) x = print_endl (dstr pp_init x);
 end;
 
 functor Enumeration (
@@ -1113,6 +1123,14 @@ struct
   val large_type =
     (EInject (HLI (OSmall small_type)));
   **)
+  (*del
+  structure Expre =
+  struct
+    type t = Expre;
+    (*open A_Expre_Base;*)
+  end;
+  type Expre = Expre.t;
+  *)
 end);
 
 (* no need in
@@ -1797,15 +1815,16 @@ type 'b expression = 'b expre sion;
 
 (*********************)
 
-structure Class_Base (*: Type_Base_0 *) = Display(
+structure Class_Base_0 (*: Type_Base_0 *) =
 struct
-  type     t = Nonstorable.t;(** not possible to implement **)
+  type     t = Nonstorable.t;
   type Expre = Class_Expre;
   val small_type_opt = NONE;
   val large_type     = (EInject (HLI OClass));
-end);
+end;
 
-
+(*********************)
+structure Class_Base = Display(Class_Base_0);
 structure Class_Expression_Base = Expression(Class_Base);
 structure Class_Expression_Expression_Base = Expression(Class_Expression_Base);
 
@@ -1852,7 +1871,7 @@ type Class = Class.t;
 type Theory_t = Nonstorable.t;
 (** because it's not possible to implement **)
 
-structure Theory_Base (*: Type_Base_0 *) = Display(
+structure Theory_Base_0 (*: Type_Base_0 *) =
 struct
   type     t = Theory_t;
   type Expre = Theory_Expre;
@@ -1860,9 +1879,14 @@ struct
       SOME (EInject (HSI (SYpConstructor U_WIP)));
   val large_type     =
            (EInject (HLI (  OConstructor U_WIP)));
-end);
+end;
 
+structure Theory = MAKE(structure A_Base_0 = Theory_Base_0);
+type Theory = Theory.t;
 
+(*********************)
+(*
+structure Theory_Base = Display(Theory_Base_0);
 structure Theory_Expre_Base = Expre(Theory_Base);
 
 structure Theory_Expression_Base = Expression(Theory_Base);
@@ -1911,6 +1935,7 @@ struct
 
 end;
 type Theory = Theory.t;
+*)
 (*********************)
 
 structure LPredicate_Base (*: Type_Base_0 *) = Display(
