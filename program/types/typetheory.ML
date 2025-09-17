@@ -1858,7 +1858,7 @@ type Theory = Theory.t;
 *)
 (*********************)
 
-structure LPredicate_Base (*: Type_Base_0 *) = Display(
+structure LPredicate_Base_0 (*: Type_Base_0 *) =
 struct
   type     t = LPredicate_t;
   type Expre = LPredicate_Expre;
@@ -1866,32 +1866,9 @@ struct
       SOME (EInject (HSI (SYpConstructor U_WIP)));
   val large_type     =
            (EInject (HLI (  OConstructor U_WIP)));
-end);
-
-
-structure LPredicate_Expression_Base = Expression(LPredicate_Base);
-structure LPredicate_Expression_List_Base = List(LPredicate_Expression_Base);
-structure LPredicate_Expression_List_Expression_Base = Expression(LPredicate_Expression_List_Base);
-(*a copy*)
-structure LPredicate =
-struct
-  open LPredicate_Base;
-  structure Expression =
-  struct
-    open LPredicate_Expression_Base
-    structure List =
-    struct
-      open LPredicate_Expression_List_Base;
-      structure Expression =
-      struct
-        open LPredicate_Expression_List_Expression_Base
-      end;
-      type Expression = Expression.t;
-    end;
-    type List = List.t;
-  end;
-  type Expression = Expression.t;
 end;
+
+structure LPredicate = MAKE(structure A_Base_0 = LPredicate_Base_0);
 type LPredicate = LPredicate.t;
 
 
@@ -1908,7 +1885,7 @@ or even
 Ctx.Expre = Prop.Expression.List.Expre
 *)
 
-structure Ctx_Base (*: Type_Base_0 *) = Display(
+structure Ctx_Base_0 (*: Type_Base_0 *) =
 struct
   type     t = Ctx(*Prop.Expression.List*)(*Fm List*);(*? todo*)
   type Expre = Ctx_Expre;(*Prop.Expression.List.Expre*);
@@ -1916,51 +1893,13 @@ struct
       SOME (EInject (HSI (SYpConstructor U_WIP)));
   val large_type     =
            (EInject (HLI (  OConstructor U_WIP)));
-end);
-
-
-structure Ctx_Expression_Base = Expression(Ctx_Base);
-structure Ctx_Expression_Expression_Base = Expression(Ctx_Expression_Base);
-structure Ctx_Expression_List_Base = List(Ctx_Expression_Base);
-structure Ctx_Expression_List_Expression_Base = Expression(Ctx_Expression_List_Base);
-
-structure Ctx =
-struct
-  open Ctx_Base;
-
-  structure Expression =
-  struct
-    open Ctx_Expression_Base
-
-    structure Expression =
-    struct
-      open Ctx_Expression_Expression_Base
-    
-    end;
-    type Expression = Expression.t;
-
-    structure List =
-    struct
-      open Ctx_Expression_List_Base;
-
-      structure Expression =
-      struct
-        open Ctx_Expression_List_Expression_Base
-
-      end;
-      type Expression = Expression.t;
-
-    end;
-    type List = List.t;
-
-  end;
-  type Expression = Expression.t;
-
 end;
+
+structure Ctx = MAKE(structure A_Base_0 = Ctx_Base_0);
 type Ctx = Ctx.t;
 
 (*** Restr ***)
-structure Restr_Base (*: Type_Base_0 *) = Display(
+structure Restr_Base_0 (*: Type_Base_0 *) =
 struct
   type     t = Restr_t(*Prop.Expression.List*)(*Fm List*);(*? todo*)
   type Expre = Restr_Expre;(*Prop.Expression.List.Expre*);
@@ -1968,121 +1907,12 @@ struct
       SOME (EInject (HSI (SYpConstructor U_WIP)));
   val large_type     =
            (EInject (HLI (  OConstructor U_WIP)));
-end);
-
-
-structure Restr_Expression_Base = Expression(Restr_Base);
-structure Restr_Expression_Expression_Base = Expression(Restr_Expression_Base);
-
-structure Restr_Expression_List_Base = List(Restr_Expression_Base);
-structure Restr_Expression_List_Expression_Base = Expression(Restr_Expression_List_Base);
-
-structure Restr =
-struct
-  open Restr_Base;
-
-  structure Expression =
-  struct
-    open Restr_Expression_Base
-
-    structure Expression =
-    struct
-      open Restr_Expression_Expression_Base
-
-    end;
-    type Expression = Expression.t;
-
-
-    structure List =
-    struct
-      open Restr_Expression_List_Base;
-
-      structure Expression =
-      struct
-        open Restr_Expression_List_Expression_Base
-
-      end;
-      type Expression = Expression.t;
-
-    end;
-    type List = List.t;
-
-  end;
-  type Expression = Expression.t;
-
 end;
+structure Restr = MAKE(structure A_Base_0 = Restr_Base_0);
 type Restr = Restr.t;
 
 
-
-
 type 'b expression = 'b expre sion;
-
-(*** OUTDATED a bit *)
-(*
-structure MyList =
-struct
-(*
-  type 'a t = 'a list; (*todo more?*)
-
-  fun to_list l = l;
-  fun of_list l = l;
-*)
-
-  fun to_list ((List_id l):'a List) : 'a list = (
-    case l of
-      pLNil           => []
-    | pLCons (he, ta) => he::(to_list ta)  (*todo: optimize*)
-  );
-
-  fun of_list (l:'a list) : 'a List = (List_id (
-    case l of
-      []      => pLNil
-    | he::ta  => pLCons (he, (of_list ta)) (*todo: optimize*)
-  ));
-
-end;
-
-
-  structure MyChar_List =
-  struct
-    (*
-    type t = t MyList.t;
-    *)
-    fun of_string s = MyList.of_list (List.map MyChar.of_char (String.explode s));
-    fun to_string l = String.implode (List.map MyChar.to_char (MyList.to_list l));
-  end
-
-
-structure MyChar =
-struct
-(*  open PreChar;*)
-  open MyChar;
-  type expression = MyChar.expre sion;
-
-  structure List = MyChar_List;
-end
-
-
-
-structure MyString =
-struct
-(*
-  datatype t  =
-    stri of MyChar.List.t
-  ;
-*)
-  type t = Y.String;
-  local
-    type String = t
-  in
-    fun of_string (s              : string) : String = String_id (MyChar_List.of_string s);
-    fun to_string ((String_id cl) : String) : string = MyChar_List.to_string cl      ;
-  end
-
-end;
-*)
-
 
 
 (*****************************************************)
@@ -2198,7 +2028,7 @@ Small Obj Term
 "Small_Obj_Term === Small_Obj.Expression"
 
 **)
-structure Small_Obj_Base (*: Type_Base_0*) = Display(
+structure Small_Obj_Base_0 (*: Type_Base_0*) =
 struct
   type t     = unit;
   type Expre = Small_Obj_Expre;
@@ -2206,32 +2036,11 @@ struct
   val small_type_opt = NONE;
   val large_type     =
            (EInject (HLI (  OConstructor U_WIP)));
-end);
-
-structure Small_Obj_Expression_Base = Expression(Small_Obj_Base);
-structure Small_Obj_Expression_List_Base = List(Small_Obj_Expression_Base);
-structure Small_Obj_Expression_List_Expression_Base = Expression(Small_Obj_Expression_List_Base);
-
-structure Small_Obj =
-struct
-  open Small_Obj_Base;
-  structure Expression =
-  struct
-    open Small_Obj_Expression_Base;
-    structure List =
-    struct
-      open Small_Obj_Expression_List_Base;
-      structure Expression =
-      struct
-        open Small_Obj_Expression_List_Expression_Base
-      end;
-      type Expression = Expression.t;
-    end;
-    type List = List.t;
-  end;
-  type Expression = Expression.t;
 end;
+
+structure Small_Obj = MAKE(structure A_Base_0 = Small_Obj_Base_0);
 type Small_Obj = Small_Obj.t;
+
 
 (**
 Small Type Theory
@@ -2246,8 +2055,7 @@ struct
 
   type Term  = Small_Obj.Expression;
   type Type  = Small_Col.Expression;
-
-(*
+(**
 Either
   "type Type = Small_Type;"
 or better
@@ -2255,68 +2063,20 @@ or better
 .
 Also
 "SmallTT."
+**)
+end;
 
-*)
-
-
-end
-
-;
-
-
-structure Large_Obj_Base (*: Type_Base_0*) = Display(
+structure Large_Obj_Base_0 (*: Type_Base_0*) =
 struct
   type t     = unit;
   type Expre = Large_Obj_Expre;
   val small_type_opt = NONE;
   val large_type     =
            (EInject (HLI (  OConstructor U_WIP)));
-end);
-
-structure Large_Obj_Expression_Base = Expression(Large_Obj_Base);
-
-structure Large_Obj_Expression_List_Base = List(Large_Obj_Expression_Base);
-structure Large_Obj_Expression_List_Expression_Base = Expression(Large_Obj_Expression_List_Base);
-
-structure Large_Obj_Expression_Expression_Base = Expression(Large_Obj_Expression_Base);
-
-structure Large_Obj =
-struct
-  open Large_Obj_Base;
-  structure Expression =
-  struct
-    open Large_Obj_Expression_Base;
-
-
-    structure List =
-    struct
-      open Large_Obj_Expression_List_Base;
-      structure Expression =
-      struct
-        open Large_Obj_Expression_List_Expression_Base
-      end;
-      type Expression = Expression.t;
-    end;
-    type List = List.t;
-
-    structure Expression =
-    struct
-      open Large_Obj_Expression_Expression_Base;
-    end;
-    type Expression = Expression.t;
-
-  end;
-  type Expression = Expression.t;
 end;
-(** GOOD
-type Large_Obj_Expression = Large_Obj_Expre sion;
-*)
 
-(** GOOD
-type Large_Term = Large_Obj_Expre sion;
-
-type Large_Type = Large_Col.Expre sion;
-*)
+structure Large_Obj = MAKE(structure A_Base_0 = Large_Obj_Base_0);
+type Large_Obj = Large_Obj.t;
 
 
 structure Large (*: TypeTheorySig*) =
@@ -2330,10 +2090,10 @@ struct
   type Term  = Large_Obj.Expression;
   type Type  = Large_Col.Expression;
 end;
-(*
+(**
 Todo(?):
 type Large = Large.Obj; (*= Large.t*)
-*)
+**)
 (*****
 type Value = Large.Obj.Expression;
 ******)
