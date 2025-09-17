@@ -3103,21 +3103,40 @@ end;
 
 fun LBound_isFree st = TLBound_isFree TClass st;
 
-fun fstExpression_isFree (a_Expre_isFree : isFree_state -> ''a_expre -> bool) (st:isFree_state) (at:''a_expre sion) : bool =
+(*fstExpression_isFree*)
+
+fun sion_isFree
+  (a_Expre_isFree : isFree_state -> ''a_expre -> bool)
+  (st:isFree_state) (at:''a_expre sion) : bool =
   case at of
-    EVar       (v:Variable) => (raise (excErr "not yet implemented(1)"))
-  | EInject     (a:''a)       => (a_isFree st a)
-  (*(raise (excErr "not yet implemented(2)"))*)
-  | ELazy (att:''a expression expression) =>
-         (ERROR "not yet implemented(3)")
-  | _ => (ERROR "not yet implemented(4)")
+    EVar    (v:Variable) =>
+      (ERROR  "sion_isFree: the result is unknown")
+  | EInject (ha:''a_expre) =>
+      (a_isFree st a)
+  | ELazy   (att:''a expression expression) =>
+         (ERROR "sion_isFree: not yet implemented(1)")
+  | _ => (ERROR "sion_isFree: not yet implemented(2)")
+;
+
+fun expre_isFree
+  (hec:'a_expression expre) : bool =
+  case (hec:'a_expression expre) of
+    HVar    ( ev : Variable_Expre sion) =>
+      (sion_isFree Variable.Expre.isFree st ev)
+  | HInject ( ei : 'a_expression) =>
+      (sion_isFree Variable.Expre.isFree st ev)      
+  | HLazy   (eel : 'a_expression expre sion expre sion) =>
+         (ERROR "expre_isFree: not yet implemented(1)")
+  | _ => (ERROR "expre_isFree: not yet implemented(2)")
+    
 ;
 
 
-fun sndExpression_isFree (a_isFree : isFree_state -> ''a -> bool) (st:isFree_state) (at:''a expression) : bool =
+(* sndExpression_isFree*)
+fun Expression_isFree (a_isFree : isFree_state -> ''a -> bool) (st:isFree_state) (at:''a expression) : bool =
   case at of
-    EVar       (v:Variable) => (raise (excErr "not yet implemented(1)"))
-  | EInject     (a:''a)       => (a_isFree st a)
+    EVar (v:Variable) => (raise (excErr "not yet implemented(1)"))
+  | EInject (a:''a) => (a_isFree st a)
   (*(raise (excErr "not yet implemented(2)"))*)
   | ELazy (att:''a expression expression) =>
          (ERROR "not yet implemented(3)")
@@ -3196,16 +3215,45 @@ fun Theory_Expression_isFree (st:isFree_state) (th:Theory.Expression) : bool =
   | Qau => false
 ;
 
+fun Class_Expre_isFree (st:isFree_state) (HC htp:Class.Expre) : bool =
+  let
+    val (bovar : BOUND) = (#field_bovar st)
+    val (x:TyVariable) = (#field_x st)
+    val (aqtcnt:Nat.t) = (#field_aqtcnt st)
+  in
+    case htp of
+      Cpc => false
+(*  | CEps (v, f) => if Variable_eq x v then false else (Prop_Expression_isFree bovar x f) *)
+(*  | CKappa B => LBoundProp_Expression_isFree bovar x B *)
+    | CpKappa B => LBound_isFree Prop_Expression_isFree (st:isFree_state) B
+(*CLam
+    | CpLam t   => LBound_isFree Class_Expression_isFree (st:isFree_state) t  (* avoid *)
+*)
+(*
+    | CpNone => false
+    | CpAny  => false
+*)
+    | CpEmptySet => false
+    | CpPower t  => Class_Expression_isFree (st:isFree_state) t
+    | CpImage (t1,t2) => ((Class_Expression_isFree (st:isFree_state) t1) orelse (Class_Expression_isFree (st:isFree_state) t1))
+    | CpSets     => false
+  (** QUOTATION: Encoding the syntactic entities **)
+    | CpEnc va => SmallTT_Term_isFree
+  (isFree_cons bovar x aqtcnt) va
+  )
+  end;
+
 fun Class_Expression_isFree (st:isFree_state) (t:Class.Expression) : bool =
   let
     val (bovar : BOUND) = (#field_bovar st)
     val (x:TyVariable) = (#field_x st)
     val (aqtcnt:Nat.t) = (#field_aqtcnt st)
   in
-    case x of
-      (name q1, q2) => (
+  case x of
+    (name q1, q2) =>
+    (
     case t of
-      CEVar v =>
+      EVar v =>
       (
         let
           val iaqtcnt = (Nat.toInt aqtcnt)
@@ -3216,30 +3264,13 @@ fun Class_Expression_isFree (st:isFree_state) (t:Class.Expression) : bool =
           | _ => false
         end
       )
-  | CELazy ct => Expression_isFree Class_Expression_isFree (st:isFree_state) ct
-  | (CEInject ht) => (
-    case ht of CHc => false
-(*  | CEps (v, f) => if Variable_eq x v then false else (Prop_Expression_isFree bovar x f) *)
-(*  | CKappa B => LBoundProp_Expression_isFree bovar x B *)
-    | CHKappa B => LBound_isFree Prop_Expression_isFree (st:isFree_state) B
-(*CLam
-    | CLam t   => LBound_isFree Class_Expression_isFree (st:isFree_state) t  (* avoid *)
-*)
-(*
-    | CNone => false
-    | CAny  => false
-*)
-    | CHEmptySet => false
-    | CHPower t  => Class_Expression_isFree (st:isFree_state) t
-    | CHImage (t1,t2) => ((Class_Expression_isFree (st:isFree_state) t1) orelse (Class_Expression_isFree (st:isFree_state) t1))
-    | CHSets     => false
-  (** QUOTATION: Encoding the syntactic entities **)
-    | CHEnc va => SmallTT_Term_isFree
-  (isFree_cons bovar x aqtcnt) va
-    | CHVal va  => Large_Obj_Expression_isFree (st:isFree_state) va
-  )
-)
-end
+    | ELazy ct => 
+    Expression_isFree Class_Expression_isFree (st:isFree_state) ct
+    | EInject ht => 
+        Class_Expre_isFree (st:isFree_state) (HC ht:Class.Expre) 
+    | EVal va  => Large_Obj_Expression_isFree (st:isFree_state) va
+    )
+  end
 ;
 
 fun Prop_Expression_isFree (st:isFree_state)(A:Prop_Expression): bool =

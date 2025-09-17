@@ -1032,6 +1032,10 @@ struct
   type t = t;
   val dstr_ref  : (pp_state -> t -> string) ref = ref blank;
   fun dstr pp ah = !dstr_ref pp ah;
+
+  val isFree_ref  : (isFree_state -> t -> string) ref = ref blank;
+  fun isFree pp ah = !dstr_ref pp ah;
+
   fun show (*ppst*) x = print_endl (dstr pp_init x); (*temp*)
 end;
 
