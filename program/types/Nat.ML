@@ -101,18 +101,18 @@ fun Nat_Expre_dstr (en:Nat_Expre) : string =
 (*
 no need?
 val Nat_Expression_dstr_ref            :
-   (Nat_Expression            -> string           ) ref = ref blank;
+   (Nat_Expression            -> string           ) ref = ref blank_dstr;
 *)
 
 val                       Nat_Expression_Expression_dstr_ref :
-   (                      (pp_state) -> Nat.Expression.Expression -> string) ref = ref blank;
+   (                      (pp_state) -> Nat.Expression.Expression -> string) ref = ref blank_dstr;
 
 
 val            Nat_Expression_Expression_Expression_dstr_ref :
-   (           (pp_state) -> Nat.Expression.Expression.Expression -> string) ref = ref blank;
+   (           (pp_state) -> Nat.Expression.Expression.Expression -> string) ref = ref blank_dstr;
 
 val Nat_Expression_Expression_Expression_Expression_dstr_ref :
-   ((pp_state) -> Nat.Expression.Expression.Expression.Expression -> string) ref = ref blank;
+   ((pp_state) -> Nat.Expression.Expression.Expression.Expression -> string) ref = ref blank_dstr;
 
 (*...*)
 

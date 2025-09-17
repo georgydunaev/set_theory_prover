@@ -159,7 +159,7 @@ The best use is to instantiate 'a with some primitive type.
 **)
 
 
-val blank : 'pp_state -> 'a -> string = (fn _ => (fn _ => "(not yet implemented)"));
+
 
 PolyML.use "types/typetheory.ML";
 
@@ -375,19 +375,19 @@ and Expression_Expre_dstr (*...*)
 *)
 
 val general_Char_Expression_dstr_ref : (pp_state->(Char.Expre sion)->string) ref =
-  ref blank;
+  ref blank_dstr;
 fun general_Char_Expression_dstr pp ce = !general_Char_Expression_dstr_ref pp ce;
 
 val general_Char_Expression_Expression_dstr_ref : (pp_state->(Char.Expre sion expression)->string) ref =
-  ref blank;
+  ref blank_dstr;
 (*...*)
 
 val special_Char_Expression_dstr_ref : (pp_state->(Char_Expre sion)->string) ref =
-  ref blank;
+  ref blank_dstr;
 fun special_Char_Expression_dstr pp ce = !special_Char_Expression_dstr_ref pp ce;
 
 val special_Char_Expression_Expression_dstr_ref : (pp_state->(Char_Expre sion expression)->string) ref =
-  ref blank;
+  ref blank_dstr;
 (*...*)
 
 
@@ -395,19 +395,19 @@ val special_Char_Expression_Expression_dstr_ref : (pp_state->(Char_Expre sion ex
 
 
 val general_Char_List_Expression_dstr_ref : (pp_state->(Char.List.Expre sion)->string) ref =
-  ref blank;
+  ref blank_dstr;
 fun general_Char_List_Expression_dstr pp ce = !general_Char_List_Expression_dstr_ref pp ce;
 
 val general_Char_List_Expression_Expression_dstr_ref : (pp_state->(Char.List.Expre sion expression)->string) ref =
-  ref blank;
+  ref blank_dstr;
 (*...*)
 
 val special_Char_List_Expression_dstr_ref : (pp_state->(Char.List.Expre sion)->string) ref =
-  ref blank;
+  ref blank_dstr;
 fun special_Char_List_Expression_dstr pp ce = !special_Char_List_Expression_dstr_ref pp ce;
 
 val special_Char_List_Expression_Expression_dstr_ref : (pp_state->(Char.List.Expre sion expression)->string) ref =
-  ref blank;
+  ref blank_dstr;
 (*...*)
 
 
@@ -415,20 +415,20 @@ val special_Char_List_Expression_Expression_dstr_ref : (pp_state->(Char.List.Exp
 fun special_Char_List_Expression_dstr pp ce =
   !special_Char_List_Expression_dstr_ref pp ce;
 (*** DEL?
-val String_Expression_dstr_ref : ((pp_state)->(String.Expression)->string) ref = ref blank;
+val String_Expression_dstr_ref : ((pp_state)->(String.Expression)->string) ref = ref blank_dstr;
 fun String_Expression_dstr (pp:pp_state) (se:String.Expression) : string =
   !String_Expression_dstr_ref pp se;
 
-val String_Expression_Expression_dstr_ref : (pp_state->(String.Expression expression)->string) ref = ref blank;
+val String_Expression_Expression_dstr_ref : (pp_state->(String.Expression expression)->string) ref = ref blank_dstr;
 (*...*)
 ***)
 
 (************!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-val Variable_Expression_dstr_ref : ((pp_state)->(Variable_Expression)->string) ref = ref blank;
+val Variable_Expression_dstr_ref : ((pp_state)->(Variable_Expression)->string) ref = ref blank_dstr;
 fun Variable_Expression_dstr (pp:pp_state) (se:Variable_Expression) : string =
   !Variable_Expression_dstr_ref pp se;
 
-val Variable_Expression_Expression_dstr_ref : (pp_state->(Variable_Expression expression)->string) ref = ref blank;
+val Variable_Expression_Expression_dstr_ref : (pp_state->(Variable_Expression expression)->string) ref = ref blank_dstr;
 (*...*)
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!*)
 (* Char_List_Expre_dstr:
@@ -3499,7 +3499,7 @@ A_simsubst a function of substitution of for a type 'a.
 Argument acc stores previously bound variables.
 
 **)
-
+(**
 fun Shift_simsubst
   (A_simsubst : ss_state -> ''a -> ''a option)
   (ss:ss_state)
@@ -3523,6 +3523,7 @@ Option.map Antiquote (A_simsubst
 end
   )
 ;
+**)
 
 (* use two setters? *)
 fun LBound_state mtvv (ss:ss_state) =

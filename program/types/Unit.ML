@@ -35,20 +35,20 @@ Use only the type 'Unit_Expression'.
 (*
 no need?
 val Unit_Expression_dstr_ref            :
-   (Unit_Expression            -> string           ) ref = ref blank;
+   (Unit_Expression            -> string           ) ref = ref blank_dstr;
 *)
 
 val Unit_Expression_Expression_dstr_ref :
-   (pp_state -> Unit.Expression.Expression -> string           ) ref = ref blank;
+   (pp_state -> Unit.Expression.Expression -> string           ) ref = ref blank_dstr;
 
 val Unit_Expression_Expression_Expression_dstr_ref :
-   (pp_state -> Unit.Expression.Expression.Expression -> string) ref = ref blank;
+   (pp_state -> Unit.Expression.Expression.Expression -> string) ref = ref blank_dstr;
 
 val Unit_Expression_Expression_Expression_Expression_dstr_ref :
-   (pp_state -> Unit.Expression.Expression.Expression.Expression -> string) ref = ref blank;
+   (pp_state -> Unit.Expression.Expression.Expression.Expression -> string) ref = ref blank_dstr;
 
 val Unit_Expression_Expression_Expression_Expression_dstr_ref :
-   (pp_state -> Unit.Expression.Expression.Expression.Expression -> string) ref = ref blank;
+   (pp_state -> Unit.Expression.Expression.Expression.Expression -> string) ref = ref blank_dstr;
 
 (*...*)
 (* Asterisk = <*> *)

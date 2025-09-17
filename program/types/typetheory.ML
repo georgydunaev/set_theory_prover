@@ -1021,7 +1021,17 @@ end;
 
 (*** FUNCTORS ***)
 
+(** blank type functions **)
 
+val blank_dstr : 'pp_state -> 'a -> string =
+  (fn _ => (fn _ => "(not yet implemented)"));
+
+fun blank_isFree (_:isFree_state) (e:'s) : bool =
+  false;
+
+fun blank_simsubst (_:ss_state) (e:'s) : 's option =
+  SOME e;
+  
 (**
 This functor means "add default display template".
 
@@ -1030,11 +1040,20 @@ Functor Display adds function of printing which calls the reference, later to be
 functor AddPrinter (type t)  =
 struct
   type t = t;
-  val dstr_ref  : (pp_state -> t -> string) ref = ref blank;
+
+  val dstr_ref : (pp_state -> t -> string) ref =
+    ref blank_dstr;
   fun dstr pp ah = !dstr_ref pp ah;
 
-  val isFree_ref  : (isFree_state -> t -> string) ref = ref blank;
-  fun isFree pp ah = !dstr_ref pp ah;
+  val isFree_ref : (isFree_state -> t -> bool) ref =
+    ref blank_isFree;
+  fun isFree st ah = !isFree_ref st ah;
+
+  val simsubst_ref : (ss_state -> t -> t option) ref =
+    ref blank_simsubst;
+  fun simsubst ss ah = !simsubst_ref ss ah;
+
+  (*(A_simsubst : ss_state -> ''a -> ''a option)*)
 
   fun show (*ppst*) x = print_endl (dstr pp_init x); (*temp*)
 end;
@@ -1062,7 +1081,7 @@ end;
 
 (* reminder
   val general_Char_Expression_dstr_ref : (pp_state->(Char.Expre sion)->string) ref =
-  ref blank;
+  ref blank_dstr;
 *)
 
 functor List (A:Type_Base_0) (*: Type_Base*) = Display(
@@ -1088,7 +1107,7 @@ end);
 functor Expre (A:Type_Base_0) =
 struct
   type t     = A.Expre;
-  val dstr_ref : (pp_state -> t -> string) ref = ref blank;
+  val dstr_ref : (pp_state -> t -> string) ref = ref blank_dstr;
   fun dstr       pp a  = !dstr_ref pp a;
 end;
 
