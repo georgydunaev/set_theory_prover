@@ -1209,6 +1209,64 @@ end);
 *)
 type 'B_Expression LBound = 'B_Expression LBound_t;
 
+(** obsolete:
+functor LBound_Base (B:Type_Base_0) =
+  BinaryProduct(structure A = LVariable structure B = B);
+**)
+functor LBound_Base (B_Expression:Type_Base_0) = Display(
+struct
+  type t     = B_Expression.t LBound;
+  type Expre = B_Expression.Expre erpxE_LBound_Expre;
+  val small_type_opt =
+      SOME (EInject (HSI (SYpConstructor U_WIP)));
+  val large_type     =
+           (EInject (HLI (  OConstructor U_WIP)));
+end);
+type 'B_Expression LBound = 'B_Expression LBound_t;
+
+functor LBound (B_Expression:Type_Base_0) =
+struct
+  structure B_LBound_Base = LBound_Base(B_Expression);
+  open B_LBound_Base;
+
+  (** The following must be done for structures individually:
+  structure Expression =
+  struct
+    open B_LBound_Expression_Base;
+  end;
+  type Expression = Expression.t;
+  **)
+end;
+(**
+The foollowing definition is, unfortunately, impossible:
+"type B.LBound = B.LBound.t;", because
+LBound here is a functor, and not a structure.
+**)
+
+(*********************)
+(** obsolete
+functor TyBound_Base (B:Type_Base_0) =
+  BinaryProduct(structure A = TyVariable structure B = B);
+**)
+functor TyBound_Base (B_Expression:Type_Base_0) = Display(
+struct
+  type t     = B_Expression.t TyBound;
+  type Expre = B_Expression.Expre erpxE_TyBound_Expre;
+  val small_type_opt =
+      SOME (EInject (HSI (SYpConstructor U_WIP)));
+  val large_type     =
+           (EInject (HLI (  OConstructor U_WIP)));
+end);
+
+
+functor TyBound (B_Expression:Type_Base_0) =
+struct
+  structure B_Expression_TyBound_Base = TyBound_Base(B_Expression);
+  open B_Expression_TyBound_Base;
+ end;
+
+(*********************)
+
 (**********
 functor TyBound
                       (
@@ -1242,6 +1300,8 @@ structure A_Expression_Expression_Expression_Expression_Base = Expression(A_Expr
 
 structure A_Expression_List_Base = List(A_Expression_Base);
 structure A_Expression_List_Expression_Base = Expression(A_Expression_List_Base);
+
+structure A_Expression_LBound_Base = LBound(A_Expression_Base);
 (*
 structure A =
 struct
@@ -1292,8 +1352,15 @@ struct
     end;
     type List = List.t;
 
+    structure LBound =
+    struct
+      open A_Expression_LBound_Base;
+    end;
+    type LBound = LBound.t;
+
   end;
   type Expression = Expression.t;
+  
 (*
 end;
 type A = A.t;
@@ -1667,63 +1734,7 @@ type TyVariable = TyVariable.t;
 
 (*********************)
 
-(** obsolete:
-functor LBound_Base (B:Type_Base_0) =
-  BinaryProduct(structure A = LVariable structure B = B);
-**)
-functor LBound_Base (B_Expression:Type_Base_0) = Display(
-struct
-  type t     = B_Expression.t LBound;
-  type Expre = B_Expression.Expre erpxE_LBound_Expre;
-  val small_type_opt =
-      SOME (EInject (HSI (SYpConstructor U_WIP)));
-  val large_type     =
-           (EInject (HLI (  OConstructor U_WIP)));
-end);
-type 'B_Expression LBound = 'B_Expression LBound_t;
 
-functor LBound (B_Expression:Type_Base_0) =
-struct
-  structure B_LBound_Base = LBound_Base(B_Expression);
-  open B_LBound_Base;
-
-  (** The following must be done for structures individually:
-  structure Expression =
-  struct
-    open B_LBound_Expression_Base;
-  end;
-  type Expression = Expression.t;
-  **)
-end;
-(**
-The foollowing definition is, unfortunately, impossible:
-"type B.LBound = B.LBound.t;", because
-LBound here is a functor, and not a structure.
-**)
-
-(*********************)
-(** obsolete
-functor TyBound_Base (B:Type_Base_0) =
-  BinaryProduct(structure A = TyVariable structure B = B);
-**)
-functor TyBound_Base (B_Expression:Type_Base_0) = Display(
-struct
-  type t     = B_Expression.t TyBound;
-  type Expre = B_Expression.Expre erpxE_TyBound_Expre;
-  val small_type_opt =
-      SOME (EInject (HSI (SYpConstructor U_WIP)));
-  val large_type     =
-           (EInject (HLI (  OConstructor U_WIP)));
-end);
-
-
-functor TyBound (B_Expression:Type_Base_0) =
-struct
-  structure B_Expression_TyBound_Base = TyBound_Base(B_Expression);
-  open B_Expression_TyBound_Base;
- end;
-
-(*********************)
 (*
 structure Variable =
 struct
@@ -1736,30 +1747,6 @@ end;
 
 (*********************)
 
-
-structure Prop_Base (*: Type_Base_0 *) = Display(
-struct
-  type     t = Void.t;(** todo? **)
-  type Expre = Prop_Expre;
-  val small_type_opt = NONE;
-  val large_type     = (**NONE!?**)
-           (EInject (HLI (  OConstructor U_WIP)));
-end);
-
-
-structure Prop_Expression_Base = Expression(Prop_Base);
-
-structure Prop_Expression_Expression_Base = Expression(Prop_Expression_Base);
-
-structure Prop_Expression_List_Base = List(Prop_Expression_Base);
-structure Prop_Expression_List_Expression_Base = Expression(Prop_Expression_List_Base);
-
-structure Prop_Expression_LBound_Base = LBound(Prop_Expression_Base);
-
-structure Prop =
-struct
-  open Prop_Base;
-  
   (** Experimental: **)
   (** LATER **
   structure Expre =
@@ -1772,46 +1759,20 @@ struct
   end;
   structure Expression' = Expre.Sion;
   ****)
-  
-  structure Expression =
-  struct
-    open Prop_Expression_Base;
 
-    structure Expression =
-    struct
-      open Prop_Expression_Expression_Base;
-
-    end;
-    type Expression = Expression.t;
-
-
-    structure List =
-    struct
-      open Prop_Expression_List_Base;
-
-      structure Expression =
-      struct
-        open Prop_Expression_List_Expression_Base
-      end;
-      type Expression = Expression.t;
-
-    end;
-    type List = List.t;
-
-    structure LBound =
-    struct
-      open Prop_Expression_LBound_Base;
-    end;
-    type LBound = LBound.t;
-
-  end;
-  type Expression = Expression.t;
-
+structure Prop_Base_0 (*: Type_Base_0 *) =
+struct
+  type     t = Void.t;(** todo? **)
+  type Expre = Prop_Expre;
+  val small_type_opt = NONE;
+  val large_type     = (**NONE!?**)
+           (EInject (HLI (  OConstructor U_WIP)));
 end;
+
+structure Prop = MAKE(structure A_Base_0 = Prop_Base_0);
 type Prop = Prop.t;
 
 type 'b expression = 'b expre sion;
-
 
 (*********************)
 
@@ -1823,48 +1784,7 @@ struct
   val large_type     = (EInject (HLI OClass));
 end;
 
-(*********************)
-structure Class_Base = Display(Class_Base_0);
-structure Class_Expression_Base = Expression(Class_Base);
-structure Class_Expression_Expression_Base = Expression(Class_Expression_Base);
-
-structure Class_Expression_List_Base = List(Class_Expression_Base);
-structure Class_Expression_List_Expression_Base = Expression(Class_Expression_List_Base);
-
-
-structure Class_LBound  =  LBound(Class_Base);
-structure Class_TyBound = TyBound(Class_Base);
-
-
-
-structure Class =
-struct
-  open Class_Base;
-
-  structure Expression =
-  struct
-    open Class_Expression_Base
-
-    structure List =
-    struct
-      open Class_Expression_List_Base;
-      structure Expression =
-      struct
-        open Class_Expression_List_Expression_Base
-      end;
-      type Expression = Expression.t;
-    end;
-    type List = List.t;
-
-    structure Expression =
-    struct
-      open Class_Expression_Expression_Base
-    end;
-    type Expression = Expression.t;
-
-  end;
-  type Expression = Expression.t;
-end;
+structure Class = MAKE(structure A_Base_0 = Class_Base_0);
 type Class = Class.t;
 
 (*********************)
