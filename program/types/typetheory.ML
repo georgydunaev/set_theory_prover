@@ -3,13 +3,13 @@
 PolyML.use "types/PreChar.ML";
 *)
 
-type pp_state =
+type dStr_state =
 {
   field_already_quoted   : bool,
   field_already_variable : bool,
   field_flag             : bool
 };
-val pp_init : pp_state = (*TEMPORARY HERE*)
+val dStr_init : dStr_state = (*TEMPORARY HERE*)
 {
   field_already_quoted   = false,
   field_already_variable = false,
@@ -955,7 +955,7 @@ type ('s, 'a) lens = {
 }
 
 (****
-type pp_state =
+type dStr_state =
 {
   field_already_quoted   : bool,
   field_already_variable : bool
@@ -963,7 +963,7 @@ type pp_state =
   field_cur   : Nat.t,
   field_bound : BOUND,
   field_cnt   : int
-  field_Value_dstr_st : (Value -> string) ref
+  field_Value_dStr_st : (Value -> string) ref
 *)
 };
 *****)
@@ -977,7 +977,7 @@ type isFree_state =
   field_aqtcnt:Nat_t
 };
 
-type ss_state =
+type simSubst_state =
 {
   field_acc   : TYPEDVARLIST,
   field_rl    : Restr_t list,
@@ -1021,12 +1021,12 @@ end;
 signature Type_Base_1 =
 sig
   include Type_Base_0
-  val dstr_ref : (pp_state -> t -> string) ref
-  val dstr     : (pp_state -> t -> string)
-  val show     : ((*pp_state ->*) t -> string)
-  val Expre_dstr_ref : (pp_state -> Expre -> string) ref
-  val Expre_dstr     : (pp_state -> Expre -> string)
-(*val Expre_show     : ((*pp_state ->*) t -> string)*)
+  val dStr_ref : (dStr_state -> t -> string) ref
+  val dStr     : (dStr_state -> t -> string)
+  val show     : ((*dStr_state ->*) t -> string)
+  val Expre_dStr_ref : (dStr_state -> Expre -> string) ref
+  val Expre_dStr     : (dStr_state -> Expre -> string)
+(*val Expre_show     : ((*dStr_state ->*) t -> string)*)
 end;
 
 signature Type_Base = Type_Base_1;
@@ -1036,8 +1036,8 @@ signature Type_Base =
 sig
   type t
   type Expre
-  val dstr_ref : (pp_state -> t -> string) ref
-  val dstr     : (pp_state -> t -> string)
+  val dStr_ref : (dStr_state -> t -> string) ref
+  val dStr     : (dStr_state -> t -> string)
 end;
 *)
 
@@ -1046,13 +1046,13 @@ end;
 
 (** blank type functions **)
 
-val blank_dstr : 'pp_state -> 'a -> string =
+val blank_dStr : 'dStr_state -> 'a -> string =
   (fn _ => (fn _ => "(not yet implemented)"));
 
 fun blank_isFree (_:isFree_state) (e:'s) : bool =
   false;
 
-fun blank_simsubst (_:ss_state) (e:'s) : 's option =
+fun blank_simSubst (_:simSubst_state) (e:'s) : 's option =
   SOME e;
   
 (**
@@ -1064,21 +1064,21 @@ functor AddBlanks (type t)  =
 struct
   type t = t;
 
-  val dstr_ref : (pp_state -> t -> string) ref =
-    ref blank_dstr;
-  fun dstr pp ah = !dstr_ref pp ah;
+  val dStr_ref : (dStr_state -> t -> string) ref =
+    ref blank_dStr;
+  fun dStr dsz ah = !dStr_ref dsz ah;
 
   val isFree_ref : (isFree_state -> t -> bool) ref =
     ref blank_isFree;
   fun isFree st ah = !isFree_ref st ah;
 
-  val simsubst_ref : (ss_state -> t -> t option) ref =
-    ref blank_simsubst;
-  fun simsubst ss ah = !simsubst_ref ss ah;
+  val simSubst_ref : (simSubst_state -> t -> t option) ref =
+    ref blank_simSubst;
+  fun simSubst sss ah = !simSubst_ref sss ah;
 
-  (*(A_simsubst : ss_state -> ''a -> ''a option)*)
+  (*(A_simSubst : simSubst_state -> ''a -> ''a option)*)
 
-  fun show (*ppst*) x = print_endl (dstr pp_init x); (*temp*)
+  fun show (*dszst*) x = print_endl (dStr dStr_init x); (*temp*)
 end;
 
 functor Display (A:Type_Base_0) (*: Type_Base*)  =
@@ -1103,8 +1103,8 @@ struct
 end;
 
 (* reminder
-  val general_Char_Expression_dstr_ref : (pp_state->(Char.Expre sion)->string) ref =
-  ref blank_dstr;
+  val general_Char_Expression_dStr_ref : (dStr_state->(Char.Expre sion)->string) ref =
+  ref blank_dStr;
 *)
 
 functor List (A:Type_Base_0) (*: Type_Base*) = Display(
@@ -1130,8 +1130,8 @@ end);
 functor Expre (A:Type_Base_0) =
 struct
   type t     = A.Expre;
-  val dstr_ref : (pp_state -> t -> string) ref = ref blank_dstr;
-  fun dstr       pp a  = !dstr_ref pp a;
+  val dStr_ref : (dStr_state -> t -> string) ref = ref blank_dStr;
+  fun dStr       dsz a  = !dStr_ref dsz a;
 end;
 
 functor Expression (A:Type_Base_0) (*: Type_Base*) = Display(
