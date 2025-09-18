@@ -2265,11 +2265,9 @@ fun smalltypeof (sva:Small.Obj.Expression) : Small.Col.Expression =
  (* SDpVariable v i => SYpVariable *)
     SDpCtx     c => SYpCtx
   | SDpTheory th => SYpTheory
-(*LATER
   | SDpPrf     p => SYpPrf
   | SDpRestr   r => SYpRestr
   | SDpStmt    s => SYpStmt
-*)
 (*
   | SDpProp    f => SYpProp
 *)
@@ -2521,11 +2519,9 @@ fun Small_Obj_Expre_dstr
   (*|  VVariable v => "(todo Large.Obj.Expression.dstr)"*)
     SDpCtx      c => (   Ctx.Expression.dstr (st:pp_state) c  )
   | SDpTheory  th => (Theory.Expression.dstr (st:pp_state) th )
-(*todo:
   | SDpPrf      p => "(todo Prf_dstr)"(* Prf_dstr bound p *)
   | SDpRestr    r => ( Restr.Expression.dstr (st:pp_state) r  )
   | SDpStmt    s' => (  Stmt.Expression.dstr (st:pp_state) s' )
-*)
   (*
   | SDpProp     f => (   Prop_Expression_dstr (st:pp_state) f  )
   *)
@@ -3199,11 +3195,10 @@ let
 in
   case sva of
     SDpCtx         c => (   Ctx.Expression.isFree (st:isFree_state) c )
-(*
+
   | SDpTheory     th => (Theory.Expression.isFree (st:isFree_state) th)
   | SDpPrf         p => (ERROR "(todo Prf_isFree)")
-  | SDpRestr       r => (Restr_Expression_isFree (st:isFree_state)  r )
-*)
+  | SDpRestr       r => (Restr.Expression.isFree (st:isFree_state)  r )
   | SDpStmt        s => ( Stmt.Expression.isFree  (st:isFree_state) s )
   (*
   | SDpProp        f => ( Prop_Expression_isFree (st:isFree_state) f  )

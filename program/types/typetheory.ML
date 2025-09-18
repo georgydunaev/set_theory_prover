@@ -347,14 +347,12 @@ datatype
 ;
 
 
-datatype ('Small_Col,'Class,'Ctx,'Theory,'Unit,'Bool,'String)  Small_Obj_p =
+datatype ('Small_Col,'Class,'Ctx,'Theory,'Unit,'Bool,'String,'Prf, 'Restr, 'Stmt)  Small_Obj_p =
     SDpCtx        of    'Ctx
   | SDpTheory     of 'Theory
-(* LATER
   | SDpPrf        of    'Prf
   | SDpRestr      of  'Restr
   | SDpStmt       of   'Stmt
-*)
 (* ?
   | SDpProp       of   'Prop
 *)
@@ -696,18 +694,35 @@ and Theory_Expre =
   HI of Theory_p
 and
   Prf =
-  Prf_id  of (Stmt_Expre sion(*!*), Prop_Expre sion,
-    Prf, Ctx_Expre sion, Variable_t, Theory_Expre sion,
-    Large_Obj_Expre sion, (*Large_Type*)Large_Col_Expre sion, Class_Expre sion, LVariable_t) Prf_p
-(* If neccessary:
+  Prf_id of
+    (
+      Stmt_Expre sion(*!*),
+      Prop_Expre sion,
+      Prf,
+      Ctx_Expre sion,
+      Variable_t,
+      Theory_Expre sion,
+      Large_Obj_Expre sion,
+      Large_Col_Expre sion,
+      Class_Expre sion,
+      LVariable_t
+    ) Prf_p
 and
-  Prf_Expre
-  Prf_Expre_id of (Stmt_Expre sion, Prop_Expre sion expre sion,
-  Prf_Expre sion,
-  Ctx_Expre sion expre sion, Variable_Expre sion, Theory_Expre sion expre sion,
-   Large_Obj_Expre sion, Large_Col_Expre sion,
-   Class_Expre sion expre sion, LVariable_Expre sion) Prf_p
-*)
+  Prf_Expre =
+  Prf_Expre_id of
+    (
+      Stmt_Expre sion,
+      Prop_Expre sion expre sion,
+      Prf_Expre sion,
+      Ctx_Expre sion expre sion,
+      Variable_Expre sion,
+      Theory_Expre sion expre sion,
+      Large_Obj_Expre sion,
+      Large_Col_Expre sion,
+      Class_Expre sion expre sion, 
+      LVariable_Expre sion
+    ) Prf_p
+(**)
 (*
 ???and Ctx_Expre =
   HX of pCtx
@@ -837,13 +852,18 @@ and Large_Obj_Expre = (* = Half of Value*)
 and
   Small_Obj_Expre =
     HSR of
-      (Small_Col_Expre sion,
+      (
+       Small_Col_Expre sion,
            Class_Expre sion,
              Ctx_Expre sion,
           Theory_Expre sion,
             Unit_Expre sion,
             Bool_Expre sion,
-          String_Expre sion) Small_Obj_p
+          String_Expre sion,
+             Prf_Expre sion,
+           Restr_Expre sion,
+            Stmt_Expre sion
+      ) Small_Obj_p
 and Family_Expre =
     FE_Id (* example: the identity class-function *)
 and
