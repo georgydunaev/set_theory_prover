@@ -3238,8 +3238,8 @@ Large.Obj.Expression.isFree_ref := Large_Obj_Expression_isFree;
 
 
 
-fun Small_Type_isFree (st:isFree_state) (ty:Small_Type) : bool =
-  case ty of
+fun Small_Col_Expre_isFree (st:isFree_state) (HSI py:Small.Col.Expre) : bool =
+  case py of
     SYpProp       => false
   | SYpClass      => false
   | SYpCtx        => false
@@ -3249,21 +3249,46 @@ fun Small_Type_isFree (st:isFree_state) (ty:Small_Type) : bool =
   | SYpStmt       => false
 ;
 
-fun Large_Type_isFree (st:isFree_state) (ty:Large_Type) : bool =
+Small.Col.Expre.isFree_ref := Small_Col_Expre_isFree;
+
+fun Small_Col_Expression_isFree (st:isFree_state) es =
+  (sion_isFree Small.Col.Expre.isFree) st es;
+
+Small.Col.Expression.isFree_ref := Small_Col_Expression_isFree;
+
+
+
+fun Large_Col_Expre_isFree (st:isFree_state) (HLI ty:Large.Col.Expre) : bool =
   case ty of
     OClass  => false
-  | OSmallType sty => Small_Type_isFree (st:isFree_state) sty
+  | OSmallType sty => Small.Col.Expression.isFree (st:isFree_state) sty
 (* ------- *)
   | TValue => false
   | OType  => false
 ;
 
-fun Theory_Expression_isFree (st:isFree_state) (th:Theory.Expression) : bool =
-  case th of
-    Tau => false
-  | Fau => false
-  | Qau => false
+Large.Col.Expre.isFree_ref := Large_Col_Expre_isFree;
+
+fun Large_Col_Expression_isFree (st:isFree_state) es =
+  (sion_isFree Large.Col.Expre.isFree) st es;
+
+Large.Col.Expression.isFree_ref := Large_Col_Expression_isFree;
+
+fun Theory_Expre_isFree (st:isFree_state) (HI pth:Theory.Expre) : bool =
+  case pth of
+    IpTau => false
+  | IpFau => false
+  | IpQau => false
+  | IpWau => false
 ;
+
+Theory.Expre.isFree_ref := Theory_Expre_isFree;
+
+fun Theory_Expression_isFree (st:isFree_state) es =
+  (sion_isFree Theory.Expre.isFree) st es;
+
+Theory.Expression.isFree_ref := Theory_Expression_isFree;
+
 
 fun Class_Expre_isFree (st:isFree_state) (HC htp:Class.Expre) : bool =
   let

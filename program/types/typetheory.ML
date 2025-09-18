@@ -1060,7 +1060,7 @@ This functor means "add default display template".
 
 Functor Display adds function of printing which calls the reference, later to be defined. (Not in this file.)
 **)
-functor AddPrinter (type t)  =
+functor AddBlanks (type t)  =
 struct
   type t = t;
 
@@ -1083,8 +1083,8 @@ end;
 
 functor Display (A:Type_Base_0) (*: Type_Base*)  =
 struct
-  structure Expre = AddPrinter(type t = A.Expre);
-  structure This  = AddPrinter(type t = A.t);
+  structure Expre = AddBlanks(type t = A.Expre);
+  structure This  = AddBlanks(type t = A.t);
   open This; 
   open A;
 end;
@@ -1401,6 +1401,7 @@ struct
     structure LBound =
     struct
       open A_Expression_LBound_Base;
+
     end;
     type LBound = LBound.t;
 
