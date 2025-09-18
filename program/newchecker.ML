@@ -3139,14 +3139,15 @@ fun expre_isFree
   (st:isFree_state) (hec:''a_expression expre) : bool =
   case (hec:''a_expression expre) of
     HVar    ( ev : Variable_Expre sion) =>
-      (sion_isFree Variable.Expre.isFree st ev)
+      ((sion_isFree Variable.Expre.isFree) st ev)
   | HInject ( ei : ''a_expression) =>
       (a_expression_isFree st ei)
       (*sion_isFree Variable.Expre.isFree st ei*)      
   | HLazy   (eel : ''a_expression expre sion expre sion) =>
          (ERROR "expre_isFree: not yet implemented(1)")
+(*
   | _ => (ERROR "expre_isFree: not yet implemented(2)")
-    
+*)  
 ;
 
 fun Expression_isFree (a_expression_isFree : isFree_state -> ''a_expression -> bool) (st:isFree_state) (aee:''a_expression expression) : bool =
@@ -3170,10 +3171,10 @@ fun Expression_isFree (a_isFree : isFree_state -> ''a -> bool) (st:isFree_state)
 ;
 **)
 
-fun Stmt_Expression_isFree (st:isFree_state)
-  (s:Stmt.Expression) : bool =
-  case s of
-    AStmt (th, tc, tf) =>
+fun Stmt_Expre_isFree (st:isFree_state)
+  (HA hs:Stmt.Expre) : bool =
+  case (hs) of
+    ApStmt (th, tc, tf) =>
     (
       (Theory.Expression.isFree (st:isFree_state) th)
         orelse
@@ -3183,38 +3184,64 @@ fun Stmt_Expression_isFree (st:isFree_state)
     )
 ;
 
-fun Small_Obj_Expression_isFree (st:isFree_state) (sva:Small_Obj_Expression) : bool =
+Stmt.Expre.isFree_ref := Stmt_Expre_isFree;
+
+fun Stmt_Expression_isFree (st:isFree_state) es =
+  (sion_isFree Stmt.Expre.isFree) st es;
+
+Stmt.Expression.isFree_ref := Stmt_Expression_isFree;
+
+fun Small_Obj_Expre_isFree (st:isFree_state) (HSR sva:Small.Obj.Expre) : bool =
 let
-  val (bovar: BOUND) = (#field_bovar st)
-  val (x:TyVariable) = (#field_x st)
+  val (bovar: BOUND) = (#field_bovar  st)
+  val (x:TyVariable) = (#field_x      st)
   val (aqtcnt:Nat.t) = (#field_aqtcnt st)
 in
   case sva of
     SDpCtx         c => (   Ctx.Expression.isFree (st:isFree_state) c )
+(*
   | SDpTheory     th => (Theory.Expression.isFree (st:isFree_state) th)
   | SDpPrf         p => (ERROR "(todo Prf_isFree)")
   | SDpRestr       r => (Restr_Expression_isFree (st:isFree_state)  r )
-  | SDpStmt_Expression        s => ( Stmt_Expression_Expression_isFree  (st:isFree_state) s )
+*)
+  | SDpStmt        s => ( Stmt.Expression.isFree  (st:isFree_state) s )
   (*
   | SDpProp        f => ( Prop_Expression_isFree (st:isFree_state) f  )
   *)
-  | SDpDec    (t,ty) => (Class_Expression_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) t)
+  | SDpDec    (t,ty) => (Class.Expression.isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) t)
   (** andalso (Large_Type_isFree bovar x ((Nat.succ aqtcnt):Nat.t) ty) **)
 end
 ;
 
-fun Large_Obj_Expression_isFree (st:isFree_state) (va:Large.Obj.Expression) : bool =
+Small.Obj.Expre.isFree_ref := Small_Obj_Expre_isFree;
+
+fun Small_Obj_Expression_isFree (st:isFree_state) es =
+  (sion_isFree Small.Obj.Expre.isFree) st es;
+
+Small.Obj.Expression.isFree_ref := Small_Obj_Expression_isFree;
+
+
+fun Large_Obj_Expre_isFree (st:isFree_state) (HLR va:Large.Obj.Expre) : bool =
 let
   val (bovar : BOUND) = (#field_bovar st)
   val (x:TyVariable) = (#field_x st)
   val (aqtcnt:Nat.t) = (#field_aqtcnt st)
 in
   case va of (* Value is a collection of all syntax and simultaneously a part of it. *)
-    VClass t => Class_Expression_isFree (st:isFree_state) t
-  | VDec (t,ty) => (Class_Expression_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) t)
+    VClass t => Class.Expression.isFree (st:isFree_state) t
+  | VDec (t,ty) => (Class.Expression.isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) t)
   (** andalso (Large_Type_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) ty) **)
 end
 ;
+
+Large.Obj.Expre.isFree_ref := Large_Obj_Expre_isFree;
+
+fun Large_Obj_Expression_isFree (st:isFree_state) es =
+  (sion_isFree Large.Obj.Expre.isFree) st es;
+
+Large.Obj.Expression.isFree_ref := Large_Obj_Expression_isFree;
+
+
 
 fun Small_Type_isFree (st:isFree_state) (ty:Small_Type) : bool =
   case ty of

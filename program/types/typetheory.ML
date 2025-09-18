@@ -94,6 +94,8 @@ datatype Nat_t =
   Nat_id of (Nat_t) pNat
 ;
 
+
+
 (*********************)
 
 
@@ -679,7 +681,6 @@ and Fm_Expression = Prop_Expre sion expre sion
 *)
 (* The following cannot be defined without defining Theory.
 and Stmt =
-  (*HA of (Theory_Expre sion,Ctx_Expre sion,Fm_Expre sion) pStmt*)
   HA of (Theory,Ctx,Prop_Expre sion) pStmt
 *)
 (*
@@ -1514,7 +1515,14 @@ struct
            (EInject (HLI (  OConstructor UNat)));
 end;
 
-structure Nat = MAKE(structure A_Base_0 = Nat_Base_0);
+structure Nat = 
+struct
+  structure Q = MAKE(structure A_Base_0 = Nat_Base_0);
+  open Q;
+
+  val zero = Nat_id(pZ);
+  val succ = Nat_id o pS;
+end;
 type Nat = Nat.t;
 
 
