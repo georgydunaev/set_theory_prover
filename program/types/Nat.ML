@@ -103,7 +103,7 @@ no need?
 val Nat_Expression_dstr_ref            :
    (Nat_Expression            -> string           ) ref = ref blank_dstr;
 *)
-
+(****
 val                       Nat_Expression_Expression_dstr_ref :
    (                      (pp_state) -> Nat.Expression.Expression -> string) ref = ref blank_dstr;
 
@@ -113,7 +113,7 @@ val            Nat_Expression_Expression_Expression_dstr_ref :
 
 val Nat_Expression_Expression_Expression_Expression_dstr_ref :
    ((pp_state) -> Nat.Expression.Expression.Expression.Expression -> string) ref = ref blank_dstr;
-
+****)
 (*...*)
 
 
@@ -123,16 +123,20 @@ fun Nat_Expre_dstr (pp:pp_state) ((HN hm):Nat_Expre) : string = (
   (
   case hm of
     pZ    => (*"Ze"*)"0"
-  | pS en => (*"Su"*)"S"^" "^(Nat_Expression_dstr(*_hlp*) (alqu pp:pp_state) en)
+  | pS en => (*"Su"*)"S"^" "^(Nat.Expression.dstr(*_hlp*) (alqu pp:pp_state) en)
   )
   )
-and
+;
+Nat.Expre.dstr_ref := Nat_Expre_dstr;
+
+fun 
 (*
   Nat_Expression_dstr_hlp (pp:pp_state) ek = sion_dstr_hlp Nat_Expression_Expression_dstr_ref  Nat_Expre_dstr (pp:pp_state) ek
 and
 *)
-  Nat_Expression_dstr     (pp:pp_state) ek = sion_dstr     Nat_Expression_Expression_dstr_ref  Nat_Expre_dstr (pp:pp_state) ek
+  Nat_Expression_dstr     (pp:pp_state) ek = sion_dstr     Nat.Expression.Expression.dstr_ref  Nat_Expre_dstr (pp:pp_state) ek
 ;
+Nat.Expression.dstr_ref := Nat_Expression_dstr;
 
 (* ToDo?
 fun Nat_Expre_dstr_G (pp:Nat_Expression -> string) (em:Nat_Expre) : string =
@@ -155,15 +159,14 @@ fun Nat_Expression_dstr (en : Nat_Expression) : string =  first_dstr Nat_Express
 *)
 
 val Nat_Expression_Expression_dstr : (pp_state) -> Nat.Expression.Expression -> string =
-  higher_dstr Nat_Expression_Expression_Expression_dstr_ref Nat_Expression_dstr;
-val _ = Nat_Expression_Expression_dstr_ref := Nat_Expression_Expression_dstr;
+  higher_dstr Nat.Expression.Expression.Expression.dstr_ref Nat_Expression_dstr;
+val _ = Nat.Expression.Expression.dstr_ref := Nat_Expression_Expression_dstr;
 
 
 val Nat_Expression_Expression_Expression_dstr : (pp_state) -> Nat.Expression.Expression.Expression -> string =
-  higher_dstr Nat_Expression_Expression_Expression_Expression_dstr_ref
-    Nat_Expression_Expression_dstr;
-
-val _ = Nat_Expression_Expression_Expression_dstr_ref :=
+  higher_dstr Nat.Expression.Expression.Expression.Expression.dstr_ref
+    Nat.Expression.Expression.dstr;
+val _ = Nat.Expression.Expression.Expression.dstr_ref :=
   Nat_Expression_Expression_Expression_dstr;
 
 (*...*)
@@ -228,9 +231,9 @@ val       EEZero = EQuote       EZero;
 unmute ();
 
 (*  <tests> *)
-val _ = meta_test "print (Nat_Expression_dstr pp_init en1plus2)";
-val _ = meta_test "print (Nat_Expression_dstr pp_init EZero)";
-val _ = meta_test "print (Nat_Expression_Expression_dstr pp_init EEZero)";
+val _ = meta_test "print (Nat.Expression.dstr pp_init en1plus2)";
+val _ = meta_test "print (Nat.Expression.dstr pp_init EZero)";
+val _ = meta_test "print (Nat.Expression.Expression.dstr pp_init EEZero)";
 
 PolyML.print_depth 1;
 val      REEZero = ELazy       EEZero;
@@ -254,12 +257,12 @@ it contains only expressions of expressions.
 Moreover, Expr
 *)
 
-val _ = meta_test "print (Nat_Expression_dstr pp_init enZero)";
-val _ = meta_test "print (Nat_Expression_dstr pp_init enm)";
-val _ = meta_test "print (Nat_Expression_dstr pp_init en1plus2)";
+val _ = meta_test "print (Nat.Expression.dstr pp_init enZero)";
+val _ = meta_test "print (Nat.Expression.dstr pp_init enm)";
+val _ = meta_test "print (Nat.Expression.dstr pp_init en1plus2)";
 
 (*
-val _ = meta_test "print (Nat_Expression_dstr pp_init uio)";
+val _ = meta_test "print (Nat.Expression.dstr pp_init uio)";
 *)
 
 (* <tests> *)

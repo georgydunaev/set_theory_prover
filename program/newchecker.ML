@@ -99,9 +99,9 @@ All comments with two stars and letter 'L' ("**L" and "L**") from "TO PDF PART" 
 Inclusion relations between types:
 ==================================
 
-SmallTT_Term ⊆ Class.Expression ⊆ ConglomeateTerm
+Small_Obj_Expression ⊆ Class.Expression ⊆ ConglomeateTerm
 
-    Small_Type ⊆   SmallTT_Term ⊊        Class.Expression =
+    Small_Type ⊆   Small_Obj_Expression ⊊        Class.Expression =
 = ClassType ⊆ Class.Expression ⊊ Large_Type
 
 (in general, "xxxType" is implementd as a SML-"subtype" of "xxf_Expression")
@@ -129,7 +129,7 @@ Rocq's "Typeclass" ~~ Large_Type               (for MK) (not sure)
 Typing relations:
 =================
 
- (:) :   SmallTT_Term *        Class.Expression ->   SetJudgement
+ (:) :   Small_Obj_Expression *        Class.Expression ->   SetJudgement
 
 (⊑) : Class.Expression * Large_Type -> ClassJudgement
 
@@ -2018,7 +2018,7 @@ val  Prop_ExpressionVarOc_toString = VarOc_toString TProp;
 | CProp_Expression (* the Prop.Expression set *)   (** CEncProp_Expression f \in CProp_Expression **)
 | CTheory_Expression (* the _set_ of Theory.Expressions *)
 | CKappa (* the Class set itself *)
-(* the general form is too abstract: | CEmb of SmallTT_Term*)
+(* the general form is too abstract: | CEmb of Small_Obj_Expression*)
 (** ANTIQUOTATION: Meta **)
 | CMetaClass of Class.Expression
 (** QUOTATION: Encoding the syntactic entities **)
@@ -2243,7 +2243,7 @@ fun Large_Type_dstr (st:pp_state) (ty:Large_Type) : string =
 ;
 *)
 (*
-fun smalltypeof (sva:SmallTT_Term) : Small_Type =
+fun smalltypeof (sva:Small_Obj_Expression) : Small_Type =
   case sva of
  (* SDpVariable v i => SYpVariable *)
     SDpProp    f => SYpProp
@@ -2367,7 +2367,7 @@ val outstreamfilename = "tmp/generated_getters.ML";
 (*
         val _ = (List.map (fun s => TextIO.output(out_stream, (entry ty1 prefix s)) types);
 *)
-        val tmpl = (List.map (fn s => (entry "SmallTT_Term" "SE" s)) smalltypes);
+        val tmpl = (List.map (fn s => (entry "Small_Obj_Expression" "SE" s)) smalltypes);
         val tmps = (String.concatWith "\n" tmpl);
 
         val _ = TextIO.output(out_stream, tmps);
@@ -3104,35 +3104,61 @@ end;
 fun LBound_isFree st = TLBound_isFree TClass st;
 
 (*fstExpression_isFree*)
+(**
+type isFree_state =
+{
+  field_bovar : BOUND,
+  field_x:TyVariable_t,
+  field_aqtcnt:Nat_t
+};
+**)
 
 fun sion_isFree
   (a_Expre_isFree : isFree_state -> ''a_expre -> bool)
   (st:isFree_state) (at:''a_expre sion) : bool =
+let
+  val (bovar: BOUND) = (#field_bovar  st)
+  val (x:TyVariable) = (#field_x      st)
+  val (aqtcnt:Nat.t) = (#field_aqtcnt st)
+  val TyVariable_id (w,ty) = x
+in
   case at of
     EVar    (v:Variable) =>
-      (ERROR  "sion_isFree: the result is unknown")
+         (ERROR "sion_isFree: the result is unknown.")
   | EInject (ha:''a_expre) =>
-      (a_isFree st a)
-  | ELazy   (att:''a expression expression) =>
+         (a_Expre_isFree st ha)
+  | ELazy   (att:''a_expre sion expression) =>
          (ERROR "sion_isFree: not yet implemented(1)")
-  | _ => (ERROR "sion_isFree: not yet implemented(2)")
-;
+(*| _ => (ERROR "sion_isFree: not yet implemented(2)")*)
+  | EVal va =>
+      (Large.Obj.Expression.isFree (st:isFree_state) va)
+end;
 
 fun expre_isFree
-  (hec:'a_expression expre) : bool =
-  case (hec:'a_expression expre) of
+  (a_expression_isFree : isFree_state -> ''a_expression -> bool)(*new*)  
+  (st:isFree_state) (hec:''a_expression expre) : bool =
+  case (hec:''a_expression expre) of
     HVar    ( ev : Variable_Expre sion) =>
       (sion_isFree Variable.Expre.isFree st ev)
-  | HInject ( ei : 'a_expression) =>
-      (sion_isFree Variable.Expre.isFree st ev)      
-  | HLazy   (eel : 'a_expression expre sion expre sion) =>
+  | HInject ( ei : ''a_expression) =>
+      (a_expression_isFree st ei)
+      (*sion_isFree Variable.Expre.isFree st ei*)      
+  | HLazy   (eel : ''a_expression expre sion expre sion) =>
          (ERROR "expre_isFree: not yet implemented(1)")
   | _ => (ERROR "expre_isFree: not yet implemented(2)")
     
 ;
 
+fun Expression_isFree (a_expression_isFree : isFree_state -> ''a_expression -> bool) (st:isFree_state) (aee:''a_expression expression) : bool =
+  let
+    fun a_expression_expre st aeh =
+      expre_isFree a_expression_isFree st aeh
+  in
+    (sion_isFree a_expression_expre st aee)
+  end;
 
 (* sndExpression_isFree*)
+(**oldcode
 fun Expression_isFree (a_isFree : isFree_state -> ''a -> bool) (st:isFree_state) (at:''a expression) : bool =
   case at of
     EVar (v:Variable) => (raise (excErr "not yet implemented(1)"))
@@ -3142,28 +3168,30 @@ fun Expression_isFree (a_isFree : isFree_state -> ''a -> bool) (st:isFree_state)
          (ERROR "not yet implemented(3)")
   | _ => (ERROR "not yet implemented(4)")
 ;
+**)
 
-fun Stmt_Expression_isFree (st:isFree_state) (s:Stmt.Expression) : bool =
+fun Stmt_Expression_isFree (st:isFree_state)
+  (s:Stmt.Expression) : bool =
   case s of
-    AStmt_Expression (th, tc, tf) =>
+    AStmt (th, tc, tf) =>
     (
-      (Theory_Expression_isFree (st:isFree_state) th)
+      (Theory.Expression.isFree (st:isFree_state) th)
         orelse
-      (Ctx_Expression_isFree (st:isFree_state) tc)
+      (Ctx.Expression.isFree (st:isFree_state) tc)
         orelse
-      (Prop_Expression_Expression_isFree (st:isFree_state) tf)
+      (Prop.Expression.Expression.isFree (st:isFree_state) tf)
     )
 ;
 
-fun SmallTT_Term_isFree (st:isFree_state) (sva:SmallTT_Term) : bool =
+fun Small_Obj_Expression_isFree (st:isFree_state) (sva:Small_Obj_Expression) : bool =
 let
   val (bovar: BOUND) = (#field_bovar st)
   val (x:TyVariable) = (#field_x st)
   val (aqtcnt:Nat.t) = (#field_aqtcnt st)
 in
   case sva of
-    SDpCtx         c => (   Ctx_Expression_isFree (st:isFree_state) c )
-  | SDpTheory     th => (Theory_Expression_isFree (st:isFree_state) th)
+    SDpCtx         c => (   Ctx.Expression.isFree (st:isFree_state) c )
+  | SDpTheory     th => (Theory.Expression.isFree (st:isFree_state) th)
   | SDpPrf         p => (ERROR "(todo Prf_isFree)")
   | SDpRestr       r => (Restr_Expression_isFree (st:isFree_state)  r )
   | SDpStmt_Expression        s => ( Stmt_Expression_Expression_isFree  (st:isFree_state) s )
@@ -3238,7 +3266,7 @@ fun Class_Expre_isFree (st:isFree_state) (HC htp:Class.Expre) : bool =
     | CpImage (t1,t2) => ((Class_Expression_isFree (st:isFree_state) t1) orelse (Class_Expression_isFree (st:isFree_state) t1))
     | CpSets     => false
   (** QUOTATION: Encoding the syntactic entities **)
-    | CpEnc va => SmallTT_Term_isFree
+    | CpEnc va => Small_Obj_Expression_isFree
   (isFree_cons bovar x aqtcnt) va
   )
   end;
@@ -3325,6 +3353,12 @@ fun LPredicate_isFree (st:isFree_state) (p:LPredicate) : bool =
   | PEmb (ty  : Large_Col_Expre sion      ) => (      Large_Type_isFree (st:isFree_state) ty )
 ;
 
+(* no need
+fun Fm2Prop_Expression (f:Fm) : Prop.Expression =
+  case f of
+;
+*)
+
 fun
  Ctx_isFree (st:isFree_state) (Gamma:Ctx) : bool =
 let
@@ -3334,7 +3368,7 @@ let
 in
    case Gamma of
      XCtx l =>
-       (disj_list (List.map (Prop_Expression_Expression_isFree (st:isFree_state)) l) )
+       (disj_list (List.map (Prop_Expression_isFree (st:isFree_state)) l) )
 end
 ;
 
@@ -3357,9 +3391,10 @@ in
    )
 end
 ;
-
+(***!
 fun       Ctx_Expression_isFree st t = Expression_isFree       Ctx_isFree st t
 ;
+!***)
 
 fun      Stmt_Expression_Expression_isFree st t = Expression_isFree      Stmt_Expression_isFree st t
 ;
@@ -3573,7 +3608,7 @@ fun Value2VClass (st:pp_state) (va:Large.Obj.Expression) : Class.Expression =
 (* FOR SMALL PROP
 fun Value2VProp (st:pp_state) (va:Large.Obj.Expression) : Prop.Expression =
   case va of
-    VSet sva => SmallTT_Term2SDpProp (st:pp_state) (sva:SmallTT_Term)
+    VSet sva => Small_Obj_Expression2SDpProp (st:pp_state) (sva:Small_Obj_Expression)
   | VDec ((CEInject (CHEnc va)), OSmallType SYpProp) => Value2VProp (st:pp_state) ((VSet va):Large.Obj.Expression)
   | _ => raise(excErr (make_err (st:pp_state) "Prop" va) )
 ;
@@ -3732,17 +3767,17 @@ end
 end
 ;
 (*** AFTER RED
-fun SmallTT_Term2VClass (st:pp_state) (sva:SmallTT_Term) : Class.Expression =
+fun Small_Obj_Expression2VClass (st:pp_state) (sva:Small_Obj_Expression) : Class.Expression =
   case sva of
     VClass f => f
-  | VDec ((CEnc sva), OClass) => SmallTT_Term2VClass (st:pp_state) (sva:SmallTT_Term)
+  | VDec ((CEnc sva), OClass) => Small_Obj_Expression2VClass (st:pp_state) (sva:Small_Obj_Expression)
   | _ => raise(excErr (make_err (st:pp_state) "Class" sva) )
 ;
 (*{cur =(cur:Nat.t), bound = bound, cnt=0}(st:pp_state)*)
-fun SmallTT_Term2VProp_Expression (st:pp_state) (sva:SmallTT_Term) : Prop.Expression =
+fun Small_Obj_Expression2VProp_Expression (st:pp_state) (sva:Small_Obj_Expression) : Prop.Expression =
   case sva of
-    VSet sva => SmallTT_Term2SDpProp_Expression (st:pp_state) (sva:SmallTT_Term)
-  | VDec ((CEInject (CHEnc va)), OSmallType SYpProp_Expression) => SmallTT_Term2VProp_Expression (st:pp_state) (sva:SmallTT_Term)
+    VSet sva => Small_Obj_Expression2SDpProp_Expression (st:pp_state) (sva:Small_Obj_Expression)
+  | VDec ((CEInject (CHEnc va)), OSmallType SYpProp_Expression) => Small_Obj_Expression2VProp_Expression (st:pp_state) (sva:Small_Obj_Expression)
   | _ => raise(excErr (make_err (st:pp_state) "Prop_Expression" va) )
 ;
 *)
@@ -3805,13 +3840,13 @@ fun
 It's better not to mix objects and terms together.
 If it is not possible to store objects, then terms are stored.
 It is not possible to store Prop.
-Moreover the type is called 'SmallTT_Term' (maybe better to call it 'Syntax'?),
+Moreover the type is called 'Small_Obj_Expression' (maybe better to call it 'Syntax'?),
 so it is more natural to store terms in it.
 Also not all sets are storable, so it is not possible to fully implement SML-type 'Set'.
 'storable' = 'fully implementable'
 *)
 fun
-    SmallTT_Term_simsubst  (ss:ss_state) (sva:SmallTT_Term) : SmallTT_Term option =
+    Small_Obj_Expression_simsubst  (ss:ss_state) (sva:Small_Obj_Expression) : Small_Obj_Expression option =
   case sva of
     (*VVariable v => SOME (VVariable v) (* TODO! *)
   |*)
@@ -3835,7 +3870,7 @@ fun
     Large_Obj_Expression_simsubst  (ss:ss_state) (va:Large.Obj.Expression) : Large.Obj.Expression option =
   case va of
     VClass    t => Option.map VClass (Class_Expression_simsubst  (ss:ss_state) t  )
-  | VSet    sva => Option.map VSet   ( SmallTT_Term_simsubst  (ss:ss_state) sva) (*different*)
+  | VSet    sva => Option.map VSet   ( Small_Obj_Expression_simsubst  (ss:ss_state) sva) (*different*)
   | VProp     f => Option.map VProp  ( Prop_Expression_simsubst  (ss:ss_state) f  )
   | VDec (t,ty) =>
     Option.map VDec (
@@ -3929,7 +3964,7 @@ fun Restr_simsubst (ss:ss_state) (r:Restr) : Restr =
     | CHPower       t => Option.map Power (Class_Expression_simsubst (ss:ss_state) t)
     | CHImage (t1,t2) => (raise (excErr "work is in progress"))
   (*Option_map2 Image ((Class_Expression_simsubst acc rl t1),(Class_Expression_simsubst (ss:ss_state) t2))*)
-    | CHEnc        sva => Option.map CEnc (SmallTT_Term_simsubst (ss_cons (map TyVariable_meta acc) (map Restr_meta rl) (aqtcnt:Nat.t)) sva)
+    | CHEnc        sva => Option.map CEnc (Small_Obj_Expression_simsubst (ss_cons (map TyVariable_meta acc) (map Restr_meta rl) (aqtcnt:Nat.t)) sva)
 (*
   | CEmb        ty => Option.map CEmb (Large_Type_simsubst (ss_cons (map TyVariable_meta acc) (map Restr_meta rl) (aqtcnt:Nat.t)) ty)
 *)

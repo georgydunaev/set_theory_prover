@@ -686,9 +686,11 @@ and Stmt =
 and SetTerm_Expre =
   HS of ((*Small_Type(*_Expre sion*),*)Class_Expre sion, Ctx_Expre sion, Theory_Expre sion) pSetTerm
 *)
+(** there is no Stmt_t, since it's not storable **)
 and Stmt_Expre =
   (*HA of (Theory_Expre sion,Ctx_Expre sion,Fm_Expre sion) pStmt*)
   HA of (Theory_Expre sion,Ctx_Expre sion,Prop_Expre sion expre sion) Stmt_p
+(** there is no Theory_t, since it's not storable **)
 and Theory_Expre =
   HI of Theory_p
 and

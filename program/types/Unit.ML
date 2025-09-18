@@ -79,17 +79,20 @@ val Unit_Expression_dstr : (pp_state) -> Unit.Expression -> string =
 
 
 val Unit_Expression_Expression_dstr : (pp_state) -> Unit.Expression.Expression -> string =
-  higher_dstr Unit_Expression_Expression_Expression_dstr_ref Unit_Expression_dstr;
+  higher_dstr Unit.Expression.Expression.Expression.dstr_ref Unit_Expression_dstr;
 
-val _ = Unit_Expression_Expression_dstr_ref := Unit_Expression_Expression_dstr;
+val _ = Unit.Expression.Expression.dstr_ref := Unit_Expression_Expression_dstr;
 
 val Unit_Expression_Expression_Expression_dstr : (pp_state) -> Unit.Expression.Expression.Expression -> string =
   higher_dstr Unit_Expression_Expression_Expression_Expression_dstr_ref Unit_Expression_Expression_dstr;
 
-val _ = Unit_Expression_Expression_Expression_dstr_ref := Unit_Expression_Expression_Expression_dstr;
+val _ = Unit.Expression.Expression.Expression.dstr_ref := Unit_Expression_Expression_Expression_dstr;
 
 (*
-val _ = Unit_Expression_Expression_Expression_Expression_dstr_ref := Unit_Expression_Expression_Expression_Expression_dstr;
+val _ =
+  Unit.Expression.Expression.Expression.Expression.dstr_ref
+  :=
+  Unit_Expression_Expression_Expression_Expression_dstr;
 *)
 (* etc... *)
 (*-----------------------------*)
@@ -116,13 +119,13 @@ val REREEAsterisk = ELazy  EREEAsterisk;
 
 
 
-val _ = meta_test "print (Nat_Expression_dstr pp_init REEZero)";
-val _ = meta_test "print (Nat_Expression_dstr pp_init REREREEZero)";
-val _ = meta_test "print (Nat_Expression_Expression_dstr pp_init EREREREEZero)";
+val _ = meta_test "print (Nat.Expression.dstr pp_init REEZero)";
+val _ = meta_test "print (Nat.Expression.dstr pp_init REREREEZero)";
+val _ = meta_test "print (Nat.Expression.Expression.dstr pp_init EREREREEZero)";
 
-val _ = meta_test "print (Unit_Expression_dstr pp_init EAsterisk)";
-val _ = meta_test "print (Unit_Expression_Expression_dstr pp_init EEAsterisk)";
-val _ = meta_test "print (Unit_Expression_dstr pp_init REREEAsterisk)";
+val _ = meta_test "print (Unit.Expression.dstr pp_init EAsterisk)";
+val _ = meta_test "print (Unit.Expression.Expression.dstr pp_init EEAsterisk)";
+val _ = meta_test "print (Unit.Expression.dstr pp_init REREEAsterisk)";
 
 (* </tests> *)
 
