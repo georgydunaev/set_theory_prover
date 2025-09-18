@@ -2181,14 +2181,14 @@ and
     (*if true then*)
         (Large_Col_Expre_pp dsz (*cntinc st*) lih)^""^"Term"
 (*    else
-      colfofx TYPE_COLOR "Term" (!Large_Col_Expression_dStr_ref (cntinc st ) a) *)
+      colfofx TYPE_COLOR "Term" (!Large_Col_Expression_dStr_ref (cntinc dsz ) a) *)
 
   (*
-  ( * string_termquote * ) (Large_Type_pp (cntinc st ) a ) ^ "Term"
+  ( * string_termquote * ) (Large_Type_pp (cntinc dsz ) a ) ^ "Term"
   *)
     | ELazy att => (ERROR "WIP: Large_TypeTerm_pp: ELazy")
     | EVal  va  => (ERROR "WIP: Large_TypeTerm_pp: EVal")
-  (*string_termantiq (TermTerm_dStr tty att_pp (cntdec st ) att )*)
+  (*string_termantiq (TermTerm_dStr tty att_pp (cntdec dsz ) att )*)
 ;
 (*
 and Large_Type =
@@ -3570,7 +3570,7 @@ fun cntinc ifz = (#field_set cntLens) ((#field_cnt ifz)+1) ifz;
 fun cntdec ifz = (#field_set cntLens) ((#field_cnt ifz)-1) ifz;
 
 
-fun addbind ar(*(TyVariable_id (v,ty))*) st = (#field_set boundLens) ((ar::(#field_bound ifz))) ifz;
+fun addbind ar(*(TyVariable_id (v,ty))*) ifz = (#field_set boundLens) ((ar::(#field_bound ifz))) ifz;
 *)
 
 (**
