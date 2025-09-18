@@ -2088,6 +2088,11 @@ type Large = Large.Obj; (*= Large.t*)
 (*****
 type Value = Large.Obj.Expression;
 ******)
+
+structure isFree =
+struct
+  type state = isFree_state
+end;
 (*****************************************************)
 unmute ();
 

@@ -3049,20 +3049,20 @@ val disj_list : bool list -> bool =
 (******** isFree function ********)
 (*********************************)
 
-fun isFree_cons x1 x2 x3 : isFree_state =
+fun isFree_cons x1 x2 x3 : isFree.state =
 {
   field_bovar    = x1,
   field_x        = x2,
   field_aqtcnt   = x3
 };
 (*
-val isFree_init : isFree_state = ifz_cons [] [] Nat.zero;
+val isFree_init : isFree.state = ifz_cons [] [] Nat.zero;
 *)
 (* Double check: *)
 (* Polymorphic function: *)
 fun TLBound_isFree (et:Large.Type)(*expected type*)
-  (a_isFree : isFree_state -> ''a -> bool)
-  (ifz:isFree_state)
+  (a_isFree : isFree.state -> ''a -> bool)
+  (ifz:isFree.state)
 (*
   (bovar : BOUND)
   (x:TyVariable)
@@ -3101,7 +3101,7 @@ fun LBound_isFree ifz = TLBound_isFree TClass ifz;
 
 (*fstExpression_isFree*)
 (**
-type isFree_state =
+type isFree.state =
 {
   field_bovar : BOUND,
   field_x:TyVariable_t,
@@ -3110,8 +3110,8 @@ type isFree_state =
 **)
 
 fun sion_isFree
-  (a_Expre_isFree : isFree_state -> ''a_expre -> bool)
-  (ifz:isFree_state) (at:''a_expre sion) : bool =
+  (a_Expre_isFree : isFree.state -> ''a_expre -> bool)
+  (ifz:isFree.state) (at:''a_expre sion) : bool =
 let
   val (bovar: BOUND) = (#field_bovar  ifz)
   val (x:TyVariable) = (#field_x      ifz)
@@ -3127,12 +3127,12 @@ in
          (ERROR "sion_isFree: not yet implemented(1)")
 (*| _ => (ERROR "sion_isFree: not yet implemented(2)")*)
   | EVal va =>
-      (Large.Obj.Expression.isFree (ifz:isFree_state) va)
+      (Large.Obj.Expression.isFree (ifz:isFree.state) va)
 end;
 
 fun expre_isFree
-  (a_expression_isFree : isFree_state -> ''a_expression -> bool)(*new*)  
-  (ifz:isFree_state) (hec:''a_expression expre) : bool =
+  (a_expression_isFree : isFree.state -> ''a_expression -> bool)(*new*)  
+  (ifz:isFree.state) (hec:''a_expression expre) : bool =
   case (hec:''a_expression expre) of
     HVar    ( ev : Variable_Expre sion) =>
       ((sion_isFree Variable.Expre.isFree) ifz ev)
@@ -3146,7 +3146,7 @@ fun expre_isFree
 *)  
 ;
 
-fun Expression_isFree (a_expression_isFree : isFree_state -> ''a_expression -> bool) (ifz:isFree_state) (aee:''a_expression expression) : bool =
+fun Expression_isFree (a_expression_isFree : isFree.state -> ''a_expression -> bool) (ifz:isFree.state) (aee:''a_expression expression) : bool =
   let
     fun a_expression_expre ifz aeh =
       expre_isFree a_expression_isFree ifz aeh
@@ -3156,7 +3156,7 @@ fun Expression_isFree (a_expression_isFree : isFree_state -> ''a_expression -> b
 
 (* sndExpression_isFree*)
 (**oldcode
-fun Expression_isFree (a_isFree : isFree_state -> ''a -> bool) (ifz:isFree_state) (at:''a expression) : bool =
+fun Expression_isFree (a_isFree : isFree.state -> ''a -> bool) (ifz:isFree.state) (at:''a expression) : bool =
   case at of
     EVar (v:Variable) => (raise (excErr "not yet implemented(1)"))
   | EInject (a:''a) => (a_isFree ifz a)
@@ -3167,41 +3167,41 @@ fun Expression_isFree (a_isFree : isFree_state -> ''a -> bool) (ifz:isFree_state
 ;
 **)
 
-fun Stmt_Expre_isFree (ifz:isFree_state)
+fun Stmt_Expre_isFree (ifz:isFree.state)
   (HA hs:Stmt.Expre) : bool =
   case (hs) of
     ApStmt (th, tc, tf) =>
     (
-      (Theory.Expression.isFree (ifz:isFree_state) th)
+      (Theory.Expression.isFree (ifz:isFree.state) th)
         orelse
-      (Ctx.Expression.isFree (ifz:isFree_state) tc)
+      (Ctx.Expression.isFree (ifz:isFree.state) tc)
         orelse
-      (Prop.Expression.Expression.isFree (ifz:isFree_state) tf)
+      (Prop.Expression.Expression.isFree (ifz:isFree.state) tf)
     )
 ;
 
 Stmt.Expre.isFree_ref := Stmt_Expre_isFree;
 
-fun Stmt_Expression_isFree (ifz:isFree_state) es =
+fun Stmt_Expression_isFree (ifz:isFree.state) es =
   (sion_isFree Stmt.Expre.isFree) ifz es;
 
 Stmt.Expression.isFree_ref := Stmt_Expression_isFree;
 
-fun Small_Obj_Expre_isFree (ifz:isFree_state) (HSR sva:Small.Obj.Expre) : bool =
+fun Small_Obj_Expre_isFree (ifz:isFree.state) (HSR sva:Small.Obj.Expre) : bool =
 let
   val (bovar: BOUND) = (#field_bovar  ifz)
   val (x:TyVariable) = (#field_x      ifz)
   val (aqtcnt:Nat.t) = (#field_aqtcnt ifz)
 in
   case sva of
-    SDpCtx         c => (   Ctx.Expression.isFree (ifz:isFree_state) c )
+    SDpCtx         c => (   Ctx.Expression.isFree (ifz:isFree.state) c )
 
-  | SDpTheory     th => (Theory.Expression.isFree (ifz:isFree_state) th)
+  | SDpTheory     th => (Theory.Expression.isFree (ifz:isFree.state) th)
   | SDpPrf         p => (ERROR "(todo Prf_isFree)")
-  | SDpRestr       r => (Restr.Expression.isFree (ifz:isFree_state)  r )
-  | SDpStmt        s => ( Stmt.Expression.isFree  (ifz:isFree_state) s )
+  | SDpRestr       r => (Restr.Expression.isFree (ifz:isFree.state)  r )
+  | SDpStmt        s => ( Stmt.Expression.isFree  (ifz:isFree.state) s )
   (*
-  | SDpProp        f => ( Prop_Expression_isFree (ifz:isFree_state) f  )
+  | SDpProp        f => ( Prop_Expression_isFree (ifz:isFree.state) f  )
   *)
   | SDpDec    (t,ty) => (Class.Expression.isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) t)
   (** andalso (Large_Type_isFree bovar x ((Nat.succ aqtcnt):Nat.t) ty) **)
@@ -3210,20 +3210,20 @@ end
 
 Small.Obj.Expre.isFree_ref := Small_Obj_Expre_isFree;
 
-fun Small_Obj_Expression_isFree (ifz:isFree_state) es =
+fun Small_Obj_Expression_isFree (ifz:isFree.state) es =
   (sion_isFree Small.Obj.Expre.isFree) ifz es;
 
 Small.Obj.Expression.isFree_ref := Small_Obj_Expression_isFree;
 
 
-fun Large_Obj_Expre_isFree (ifz:isFree_state) (HLR va:Large.Obj.Expre) : bool =
+fun Large_Obj_Expre_isFree (ifz:isFree.state) (HLR va:Large.Obj.Expre) : bool =
 let
   val (bovar : BOUND) = (#field_bovar ifz)
   val (x:TyVariable) = (#field_x ifz)
   val (aqtcnt:Nat.t) = (#field_aqtcnt ifz)
 in
   case va of (* Value is a collection of all syntax and simultaneously a part of it. *)
-    VClass t => Class.Expression.isFree (ifz:isFree_state) t
+    VClass t => Class.Expression.isFree (ifz:isFree.state) t
   | VDec (t,ty) => (Class.Expression.isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) t)
   (** andalso (Large_Type_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) ty) **)
 end
@@ -3231,14 +3231,14 @@ end
 
 Large.Obj.Expre.isFree_ref := Large_Obj_Expre_isFree;
 
-fun Large_Obj_Expression_isFree (ifz:isFree_state) es =
+fun Large_Obj_Expression_isFree (ifz:isFree.state) es =
   (sion_isFree Large.Obj.Expre.isFree) ifz es;
 
 Large.Obj.Expression.isFree_ref := Large_Obj_Expression_isFree;
 
 
 
-fun Small_Col_Expre_isFree (ifz:isFree_state) (HSI py:Small.Col.Expre) : bool =
+fun Small_Col_Expre_isFree (ifz:isFree.state) (HSI py:Small.Col.Expre) : bool =
   case py of
     SYpProp       => false
   | SYpClass      => false
@@ -3251,17 +3251,17 @@ fun Small_Col_Expre_isFree (ifz:isFree_state) (HSI py:Small.Col.Expre) : bool =
 
 Small.Col.Expre.isFree_ref := Small_Col_Expre_isFree;
 
-fun Small_Col_Expression_isFree (ifz:isFree_state) es =
+fun Small_Col_Expression_isFree (ifz:isFree.state) es =
   (sion_isFree Small.Col.Expre.isFree) ifz es;
 
 Small.Col.Expression.isFree_ref := Small_Col_Expression_isFree;
 
 
 
-fun Large_Col_Expre_isFree (ifz:isFree_state) (HLI ty:Large.Col.Expre) : bool =
+fun Large_Col_Expre_isFree (ifz:isFree.state) (HLI ty:Large.Col.Expre) : bool =
   case ty of
     OClass  => false
-  | OSmallType sty => Small.Col.Expression.isFree (ifz:isFree_state) sty
+  | OSmall sty => Small.Col.Expression.isFree (ifz:isFree.state) sty
 (* ------- *)
   | TValue => false
   | OType  => false
@@ -3269,12 +3269,12 @@ fun Large_Col_Expre_isFree (ifz:isFree_state) (HLI ty:Large.Col.Expre) : bool =
 
 Large.Col.Expre.isFree_ref := Large_Col_Expre_isFree;
 
-fun Large_Col_Expression_isFree (ifz:isFree_state) es =
+fun Large_Col_Expression_isFree (ifz:isFree.state) es =
   (sion_isFree Large.Col.Expre.isFree) ifz es;
 
 Large.Col.Expression.isFree_ref := Large_Col_Expression_isFree;
 
-fun Theory_Expre_isFree (ifz:isFree_state) (HI pth:Theory.Expre) : bool =
+fun Theory_Expre_isFree (ifz:isFree.state) (HI pth:Theory.Expre) : bool =
   case pth of
     IpTau => false
   | IpFau => false
@@ -3284,41 +3284,57 @@ fun Theory_Expre_isFree (ifz:isFree_state) (HI pth:Theory.Expre) : bool =
 
 Theory.Expre.isFree_ref := Theory_Expre_isFree;
 
-fun Theory_Expression_isFree (ifz:isFree_state) es =
+fun Theory_Expression_isFree (ifz:isFree.state) es =
   (sion_isFree Theory.Expre.isFree) ifz es;
 
 Theory.Expression.isFree_ref := Theory_Expression_isFree;
 
 
-fun Class_Expre_isFree (ifz:isFree_state) (HC htp:Class.Expre) : bool =
+fun LPrediacte_isFree (ifz:isFree.state) (LPredicate_id lr:LPredicate.t) : bool =
+  case lr of
+    LPpDef (a:Prop_Expre sion LBound_t) =>    
+      LBound_isFree Prop.Expression.isFree (ifz:isFree.state) a
+  | LPpEmb (b:Large_Col_Expre sion) =>
+      Large.Col.Expression.isFree (ifz:isFree.state) b
+;
+
+fun Class_Expre_isFree (ifz:isFree.state) (HC htp:Class.Expre) : bool =
   let
-    val (bovar : BOUND) = (#field_bovar ifz)
-    val (x:TyVariable) = (#field_x ifz)
+    val (bovar:BOUND)  = (#field_bovar  ifz)
+    val (x:TyVariable) = (#field_x      ifz)
     val (aqtcnt:Nat.t) = (#field_aqtcnt ifz)
   in
     case htp of
       Cpc => false
 (*  | CEps (v, f) => if Variable_eq x v then false else (Prop_Expression_isFree bovar x f) *)
 (*  | CKappa B => LBoundProp_Expression_isFree bovar x B *)
-    | CpKappa B => LBound_isFree Prop_Expression_isFree (ifz:isFree_state) B
+    | CpKappa B => LBound_isFree Prop.Expression.isFree (ifz:isFree.state) B
 (*CLam
-    | CpLam t   => LBound_isFree Class_Expression_isFree (ifz:isFree_state) t  (* avoid *)
+    | CpLam t   => LBound_isFree Class_Expression_isFree (ifz:isFree.state) t  (* avoid *)
 *)
 (*
     | CpNone => false
     | CpAny  => false
 *)
     | CpEmptySet => false
-    | CpPower t  => Class_Expression_isFree (ifz:isFree_state) t
-    | CpImage (t1,t2) => ((Class_Expression_isFree (ifz:isFree_state) t1) orelse (Class_Expression_isFree (ifz:isFree_state) t1))
+    | CpPower t  => Class.Expression.isFree (ifz:isFree.state) t
+    | CpImage (t1,t2) => ((Class.Expression.isFree (ifz:isFree.state) t1) orelse (Class.Expression.isFree (ifz:isFree.state) t1))
     | CpSets     => false
   (** QUOTATION: Encoding the syntactic entities **)
-    | CpEnc va => Small_Obj_Expression_isFree
+    | CpEnc va => (Small.Obj.Expression.isFree
   (isFree_cons bovar x aqtcnt) va
   )
   end;
 
-fun Class_Expression_isFree (ifz:isFree_state) (t:Class.Expression) : bool =
+Theory.Expre.isFree_ref := Theory_Expre_isFree;
+
+fun Theory_Expression_isFree (ifz:isFree.state) es =
+  (sion_isFree Theory.Expre.isFree) ifz es;
+
+Theory.Expression.isFree_ref := Theory_Expression_isFree;
+
+(*** OLDCODE
+fun Class_Expression_isFree (ifz:isFree.state) (t:Class.Expression) : bool =
   let
     val (bovar : BOUND) = (#field_bovar ifz)
     val (x:TyVariable) = (#field_x ifz)
@@ -3340,64 +3356,65 @@ fun Class_Expression_isFree (ifz:isFree_state) (t:Class.Expression) : bool =
         end
       )
     | ELazy ct => 
-    Expression_isFree Class_Expression_isFree (ifz:isFree_state) ct
+    Expression_isFree Class_Expression_isFree (ifz:isFree.state) ct
     | EInject ht => 
-        Class_Expre_isFree (ifz:isFree_state) (HC ht:Class.Expre) 
-    | EVal va  => Large_Obj_Expression_isFree (ifz:isFree_state) va
+        Class_Expre_isFree (ifz:isFree.state) (HC ht:Class.Expre) 
+    | EVal va  => Large_Obj_Expression_isFree (ifz:isFree.state) va
     )
   end
 ;
+**)
 
-fun Prop_Expression_isFree (ifz:isFree_state)(A:Prop_Expression): bool =
+fun Prop_Expression_isFree (ifz:isFree.state)(A:Prop.Expression): bool =
   case A of
     FBot => false
   | FTop => false
-  | FNeg f => Prop_Expression_isFree (ifz:isFree_state) f
-  | FImpl (f1, f2) => ((Prop_Expression_isFree (ifz:isFree_state) f1) orelse (Prop_Expression_isFree (ifz:isFree_state) f2))
-  | FIff  (f1, f2) => ((Prop_Expression_isFree (ifz:isFree_state) f1) orelse (Prop_Expression_isFree (ifz:isFree_state) f2))
-  | FAnd  (f1, f2) => ((Prop_Expression_isFree (ifz:isFree_state) f1) orelse (Prop_Expression_isFree (ifz:isFree_state) f2))
-  | FOr   (f1, f2) => ((Prop_Expression_isFree (ifz:isFree_state) f1) orelse (Prop_Expression_isFree (ifz:isFree_state) f2))
-  | FFora (ty,B) => TLBound_isFree ty Prop_Expression_isFree (ifz:isFree_state) B
-  | FExis (ty,B) => TLBound_isFree ty Prop_Expression_isFree (ifz:isFree_state) B
-  | FEq (t1,t2) => (Class_Expression_isFree (ifz:isFree_state) t1) orelse (Class_Expression_isFree (ifz:isFree_state) t2)
+  | FNeg f => Prop.Expression.isFree (ifz:isFree.state) f
+  | FImpl (f1, f2) => ((Prop.Expression.isFree (ifz:isFree.state) f1) orelse (Prop.Expression.isFree (ifz:isFree.state) f2))
+  | FIff  (f1, f2) => ((Prop.Expression.isFree (ifz:isFree.state) f1) orelse (Prop.Expression.isFree (ifz:isFree.state) f2))
+  | FAnd  (f1, f2) => ((Prop.Expression.isFree (ifz:isFree.state) f1) orelse (Prop.Expression.isFree (ifz:isFree.state) f2))
+  | FOr   (f1, f2) => ((Prop.Expression.isFree (ifz:isFree.state) f1) orelse (Prop.Expression.isFree (ifz:isFree.state) f2))
+  | FFora (ty,B) => TLBound.isFree ty Prop.Expression.isFree (ifz:isFree.state) B
+  | FExis (ty,B) => TLBound.isFree ty Prop.Expression.isFree (ifz:isFree.state) B
+  | FEq (t1,t2) => (Class.Expression.isFree (ifz:isFree.state) t1) orelse (Class.Expression.isFree (ifz:isFree.state) t2)
 (*
-  | FExists t => (Class_Expression_isFree bovar x t)
-  | CUnique t => (Class_Expression_isFree bovar x t)
+  | FExists t => (Class.Expression.isFree bovar x t)
+  | CUnique t => (Class.Expression.isFree bovar x t)
 *)
-(*  | CQuoteProp_Expression t => Prop_Expression_isFree (Variable_meta x) t*)
-  | FTruth s => Stmt_Expression_isFree (ifz:isFree_state) s   (* maybe add one meta? maybe better not *)
+(*  | CQuoteProp_Expression t => Prop.Expression.isFree (Variable.meta x) t*)
+  | FTruth s => Stmt.Expression.isFree (ifz:isFree.state) s   (* maybe add one meta? maybe better not *)
     (*FTruth (eTh, eG, eF) =>
     (
-      (Class_Expression_isFree bovar x eTh)
+      (Class.Expression.isFree bovar x eTh)
         orelse
-      (Class_Expression_isFree bovar x eG)
+      (Class.Expression.isFree bovar x eG)
         orelse
-      (Class_Expression_isFree bovar x eF)
+      (Class.Expression.isFree bovar x eF)
     )*)
-  | FIn (t1,t2) => ((Class_Expression_isFree (ifz:isFree_state) t1) orelse (Class_Expression_isFree (ifz:isFree_state) t2))
-  | FIs (t ,p ) => ((Class_Expression_isFree (ifz:isFree_state) t ) orelse (LPredicate_isFree (ifz:isFree_state) (p:LPredicate)))
-  | FSet t => (Class_Expression_isFree (ifz:isFree_state) t)
-  | FFunc t =>  (Class_Expression_isFree (ifz:isFree_state) t)
-  | FSub (t1,t2) => (Class_Expression_isFree (ifz:isFree_state) t1) orelse (Class_Expression_isFree (ifz:isFree_state) t2)
+  | FIn (t1,t2) => ((Class.Expression.isFree (ifz:isFree.state) t1) orelse (Class.Expression.isFree (ifz:isFree.state) t2))
+  | FIs (t ,p ) => ((Class.Expression.isFree (ifz:isFree.state) t ) orelse (LPredicate.isFree (ifz:isFree.state) (p:LPredicate)))
+  | FSet t => (Class.Expression.isFree (ifz:isFree.state) t)
+  | FFunc t =>  (Class.Expression.isFree (ifz:isFree.state) t)
+  | FSub (t1,t2) => (Class.Expression.isFree (ifz:isFree.state) t1) orelse (Class.Expression.isFree (ifz:isFree.state) t2)
 
   | FCF n => false
 
   | FClosure _ => false (** Sic! closure of formula. CLosure of Class is also possible!
   closure works only on the level, so it must be either fixed or deleted!
   **)
-  | FVal va  => Large_Obj_Expression_isFree (ifz:isFree_state) va
+  | FVal va  => Large.Obj.Expression.isFree (ifz:isFree.state) va
 (*DEPRECATED
-  | FShift fs => Shift_isFree Prop_Expression_isFree (ifz:isFree_state) fs
+  | FShift fs => Shift.isFree Prop.Expression.isFree (ifz:isFree.state) fs
 *)
 ;
 
-fun Prop_Expression_LBound_isFree ifz bvf = (LBound_isFree Prop_Expression_isFree (ifz:isFree_state) bvf)
+fun Prop_Expression_LBound_isFree ifz bvf = (LBound_isFree Prop_Expression_isFree (ifz:isFree.state) bvf)
 ;
 
-fun LPredicate_isFree (ifz:isFree_state) (p:LPredicate) : bool =
+fun LPredicate_isFree (ifz:isFree.state) (p:LPredicate) : bool =
   case p of
-    PDef (bvf : Prop.Expression LBound) => (Prop_Expression_LBound_isFree (ifz:isFree_state) bvf)
-  | PEmb (ty  : Large_Col_Expre sion      ) => (      Large_Type_isFree (ifz:isFree_state) ty )
+    PDef (bvf : Prop.Expression LBound) => (Prop_Expression_LBound_isFree (ifz:isFree.state) bvf)
+  | PEmb (ty  : Large_Col_Expre sion      ) => (      Large_Type_isFree (ifz:isFree.state) ty )
 ;
 
 (* no need
@@ -3407,7 +3424,7 @@ fun Fm2Prop_Expression (f:Fm) : Prop.Expression =
 *)
 
 fun
- Ctx_isFree (ifz:isFree_state) (Gamma:Ctx) : bool =
+ Ctx_isFree (ifz:isFree.state) (Gamma:Ctx) : bool =
 let
   val (bovar : BOUND) = (#field_bovar ifz)
   val (x:TyVariable) = (#field_x ifz)
@@ -3415,7 +3432,7 @@ let
 in
    case Gamma of
      XCtx l =>
-       (disj_list (List.map (Prop_Expression_isFree (ifz:isFree_state)) l) )
+       (disj_list (List.map (Prop_Expression_isFree (ifz:isFree.state)) l) )
 end
 ;
 
@@ -3424,7 +3441,7 @@ fun
 (*   case x of
     (*CNotIn v => "#"^(SetVar_toString v)
   |*) RSubst (v',(*t*)va,lvl,h) => *)
- Restr_isFree (ifz:isFree_state) (r:Restr) : bool = (** It is not used. **)
+ Restr_isFree (ifz:isFree.state) (r:Restr) : bool = (** It is not used. **)
 let
   val (bovar : BOUND) = (#field_bovar ifz)
   val (x:TyVariable) = (#field_x ifz)
@@ -3713,7 +3730,7 @@ Variable_simSubst (cs:''a CongSpec) (*(a:Large_Type) a_isFree (conve:Value->''a)
 (x:Variable) : ''a option =
 let (*CongSpec*) (*Class_spec*)
   val a        = (#field_a         cs): Large_Type
-  val a_isFree = (#field_a_isFree  cs): isFree_state -> ''a -> bool
+  val a_isFree = (#field_a_isFree  cs): isFree.state -> ''a -> bool
   val conve    = (#field_conve     cs): Large.Obj.Expression        -> ''a
   val ko       = (#field_ko        cs): Variable     -> ''a
 in
@@ -3797,7 +3814,7 @@ end
 fun Expression_simSubst (cs:''a CongSpec) A_simSubst (ss:simSubst_state) (at:''a expression) : (''a expression) option =
 let
   val a        = (#field_a         cs): Large_Type
-  val a_isFree = (#field_a_isFree  cs): isFree_state -> ''a -> bool
+  val a_isFree = (#field_a_isFree  cs): isFree.state -> ''a -> bool
   val conve    = (#field_conve     cs): Large.Obj.Expression        -> ''a
   val ko       = (#field_ko        cs): Variable     -> ''a
 in
@@ -3959,7 +3976,7 @@ fun Theory_Expression_simSubst  (ss:simSubst_state) (th:Theory.Expression) : The
 fun
   Class_Expression_simSubst (ss:simSubst_state) (u:Class.Expression) : Class.Expression option =
 (*
-    val isFree_state = (isFree_cons [] (y,ty) Nat.zero)
+    val isFree.state = (isFree_cons [] (y,ty) Nat.zero)
     val simSubst_state = (ssz_cons (VClass (CEVar y)) Nat.zero x)
 *)
 let
@@ -4580,12 +4597,12 @@ fun ForaR_Stmt_Expression (tA:Prop_Expression_Expression)(y:Variable)(x:Variable
     (AStmt_Expression (wau, (EQuote (XCtx l)), tAyx)) =>
   let
     val rhs = (ForaTerm (x,ty) tA)
-    val isFree_state = (isFree_cons [] (y,ty) Nat.zero)
+    val isFree.state = (isFree_cons [] (y,ty) Nat.zero)
 (*
     val simSubst_state = (ssz_cons (VClass (CEVar y)) Nat.zero x)
 *)
   in
-  (if (Prop_Expression_Expression_isFree isFree_state (*[] (y,ty) Nat.zero*) rhs) orelse (disj_list (map (Prop_Expression_Expression_isFree isFree_state(*[] (y,ty) Nat.zero*)) l)) then
+  (if (Prop_Expression_Expression_isFree isFree.state (*[] (y,ty) Nat.zero*) rhs) orelse (disj_list (map (Prop_Expression_Expression_isFree isFree.state(*[] (y,ty) Nat.zero*)) l)) then
     ERROR ("ForaR: " ^ "a free variable chosen.")
   else
     (case Prop_Expression_Expression_subst (VClass (CEVar y)) Nat.zero x tA of  (* по сути проверка, что все вхождения х свободны от y  ; used to be VClass*)
