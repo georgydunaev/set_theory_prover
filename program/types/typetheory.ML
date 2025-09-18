@@ -437,9 +437,9 @@ datatype ((*'SetTerm, *)'Class, 'Class_Prop_Fn) Class_p =
   | CpEps   of 'Class_Prop_Fn
   (** Definite description: **)
   | CpIota  of 'Class_Prop_Fn
-(*
+(************
   | CpEnc   of 'SetTerm
-*)
+************)
 ;
 
 

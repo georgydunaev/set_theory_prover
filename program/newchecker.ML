@@ -3201,7 +3201,7 @@ in
   | SDpRestr       r => (Restr.Expression.isFree (ifz:isFree.state)  r )
   | SDpStmt        s => ( Stmt.Expression.isFree  (ifz:isFree.state) s )
   (*
-  | SDpProp        f => ( Prop_Expression_isFree (ifz:isFree.state) f  )
+  | SDpProp        f => ( Prop.Expression.isFree (ifz:isFree.state) f  )
   *)
   | SDpDec    (t,ty) => (Class.Expression.isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) t)
   (** andalso (Large_Type_isFree bovar x ((Nat.succ aqtcnt):Nat.t) ty) **)
@@ -3306,9 +3306,10 @@ fun Class_Expre_isFree (ifz:isFree.state) (HC htp:Class.Expre) : bool =
   in
     case htp of
       Cpc => false
-(*  | CEps (v, f) => if Variable_eq x v then false else (Prop_Expression_isFree bovar x f) *)
-(*  | CKappa B => LBoundProp_Expression_isFree bovar x B *)
-    | CpKappa B => LBound_isFree Prop.Expression.isFree (ifz:isFree.state) B
+(*  | CEps (v, f) => if Variable_eq x v then false else (Prop.Expression.isFree bovar x f) *)
+(*  | CKappa B => LBoundProp.Expression.isFree bovar x B *)
+    | CpKappa B => LPredicate.isFree B
+(**LBound_isFree Prop.Expression.isFree (ifz:isFree.state) B**)
 (*CLam
     | CpLam t   => LBound_isFree Class_Expression_isFree (ifz:isFree.state) t  (* avoid *)
 *)
@@ -3365,24 +3366,24 @@ fun Class_Expression_isFree (ifz:isFree.state) (t:Class.Expression) : bool =
 ;
 **)
 
-fun Prop_Expression_isFree (ifz:isFree.state)(A:Prop.Expression): bool =
+fun Prop_Expre_isFree (ifz:isFree.state)(HP A:Prop.Expre): bool =
   case A of
-    FBot => false
-  | FTop => false
-  | FNeg f => Prop.Expression.isFree (ifz:isFree.state) f
-  | FImpl (f1, f2) => ((Prop.Expression.isFree (ifz:isFree.state) f1) orelse (Prop.Expression.isFree (ifz:isFree.state) f2))
-  | FIff  (f1, f2) => ((Prop.Expression.isFree (ifz:isFree.state) f1) orelse (Prop.Expression.isFree (ifz:isFree.state) f2))
-  | FAnd  (f1, f2) => ((Prop.Expression.isFree (ifz:isFree.state) f1) orelse (Prop.Expression.isFree (ifz:isFree.state) f2))
-  | FOr   (f1, f2) => ((Prop.Expression.isFree (ifz:isFree.state) f1) orelse (Prop.Expression.isFree (ifz:isFree.state) f2))
-  | FFora (ty,B) => TLBound.isFree ty Prop.Expression.isFree (ifz:isFree.state) B
-  | FExis (ty,B) => TLBound.isFree ty Prop.Expression.isFree (ifz:isFree.state) B
-  | FEq (t1,t2) => (Class.Expression.isFree (ifz:isFree.state) t1) orelse (Class.Expression.isFree (ifz:isFree.state) t2)
+    PpBot => false
+  | PpTop => false
+  | PpNeg f => Prop.Expression.isFree (ifz:isFree.state) f
+  | PpImpl (f1, f2) => ((Prop.Expression.isFree (ifz:isFree.state) f1) orelse (Prop.Expression.isFree (ifz:isFree.state) f2))
+  | PpIff  (f1, f2) => ((Prop.Expression.isFree (ifz:isFree.state) f1) orelse (Prop.Expression.isFree (ifz:isFree.state) f2))
+  | PpAnd  (f1, f2) => ((Prop.Expression.isFree (ifz:isFree.state) f1) orelse (Prop.Expression.isFree (ifz:isFree.state) f2))
+  | PpOr   (f1, f2) => ((Prop.Expression.isFree (ifz:isFree.state) f1) orelse (Prop.Expression.isFree (ifz:isFree.state) f2))
+  | PpFora (ty,B) => TLBound.isFree ty Prop.Expression.isFree (ifz:isFree.state) B
+  | PpExis (ty,B) => TLBound.isFree ty Prop.Expression.isFree (ifz:isFree.state) B
+  | PpEq (t1,t2) => (Class.Expression.isFree (ifz:isFree.state) t1) orelse (Class.Expression.isFree (ifz:isFree.state) t2)
 (*
-  | FExists t => (Class.Expression.isFree bovar x t)
-  | CUnique t => (Class.Expression.isFree bovar x t)
+  | PpExists t => (Class.Expression.isFree bovar x t)
+  | PpUnique t => (Class.Expression.isFree bovar x t)
 *)
 (*  | CQuoteProp_Expression t => Prop.Expression.isFree (Variable.meta x) t*)
-  | FTruth s => Stmt.Expression.isFree (ifz:isFree.state) s   (* maybe add one meta? maybe better not *)
+  | PpTruth s => Stmt.Expression.isFree (ifz:isFree.state) s   (* maybe add one meta? maybe better not *)
     (*FTruth (eTh, eG, eF) =>
     (
       (Class.Expression.isFree bovar x eTh)
@@ -3391,22 +3392,33 @@ fun Prop_Expression_isFree (ifz:isFree.state)(A:Prop.Expression): bool =
         orelse
       (Class.Expression.isFree bovar x eF)
     )*)
-  | FIn (t1,t2) => ((Class.Expression.isFree (ifz:isFree.state) t1) orelse (Class.Expression.isFree (ifz:isFree.state) t2))
-  | FIs (t ,p ) => ((Class.Expression.isFree (ifz:isFree.state) t ) orelse (LPredicate.isFree (ifz:isFree.state) (p:LPredicate)))
-  | FSet t => (Class.Expression.isFree (ifz:isFree.state) t)
-  | FFunc t =>  (Class.Expression.isFree (ifz:isFree.state) t)
-  | FSub (t1,t2) => (Class.Expression.isFree (ifz:isFree.state) t1) orelse (Class.Expression.isFree (ifz:isFree.state) t2)
+  | PpIn (t1,t2) => ((Class.Expression.isFree (ifz:isFree.state) t1) orelse (Class.Expression.isFree (ifz:isFree.state) t2))
+  | PpIs (t ,p ) => ((Class.Expression.isFree (ifz:isFree.state) t ) orelse (LPredicate.isFree (ifz:isFree.state) (p:LPredicate)))
+  | PpSet t => (Class.Expression.isFree (ifz:isFree.state) t)
+  | PpFunc t =>  (Class.Expression.isFree (ifz:isFree.state) t)
+  | PpSub (t1,t2) => (Class.Expression.isFree (ifz:isFree.state) t1) orelse (Class.Expression.isFree (ifz:isFree.state) t2)
 
-  | FCF n => false
+  | PpCF n => false
 
-  | FClosure _ => false (** Sic! closure of formula. CLosure of Class is also possible!
+  | PpClosure _ => false (** Sic! closure of formula. CLosure of Class is also possible!
   closure works only on the level, so it must be either fixed or deleted!
   **)
-  | FVal va  => Large.Obj.Expression.isFree (ifz:isFree.state) va
+(***************
+  | PpVal va  => Large.Obj.Expression.isFree (ifz:isFree.state) va
+***************)
 (*DEPRECATED
-  | FShift fs => Shift.isFree Prop.Expression.isFree (ifz:isFree.state) fs
+  | PpShift fs => Shift.isFree Prop.Expression.isFree (ifz:isFree.state) fs
 *)
 ;
+
+Prop.Expre.isFree_ref := Prop_Expre_isFree;
+
+fun Prop_Expression_isFree (ifz:isFree.state) es =
+  (sion_isFree Prop.Expre.isFree) ifz es;
+
+Prop.Expression.isFree_ref := Prop_Expression_isFree;
+
+
 
 fun Prop_Expression_LBound_isFree ifz bvf = (LBound_isFree Prop_Expression_isFree (ifz:isFree.state) bvf)
 ;
@@ -3432,7 +3444,7 @@ let
 in
    case Gamma of
      XCtx l =>
-       (disj_list (List.map (Prop_Expression_isFree (ifz:isFree.state)) l) )
+       (disj_list (List.map (Prop.Expression.isFree (ifz:isFree.state)) l) )
 end
 ;
 
@@ -3466,7 +3478,7 @@ fun      Stmt_Expression_Expression_isFree ifz t = Expression_isFree      Stmt_E
 fun     Restr_Expression_isFree ifz t = Expression_isFree     Restr_isFree ifz t
 ;
 
-fun  Prop_Expression_Expression_isFree ifz t = Expression_isFree  Prop_Expression_isFree ifz t
+fun  Prop_Expression_Expression_isFree ifz t = Expression_isFree  Prop.Expression.isFree ifz t
 ;
 
 
@@ -3698,7 +3710,7 @@ val OProp = OSmallType SYpProp;
 *)
 
 val Prop_Expression_spec : Prop.Expression CongSpec =
-  CongSpec_cons OProp Prop_Expression_isFree (Value2VProp dStr_init) (FVar);
+  CongSpec_cons OProp Prop.Expression.isFree (Value2VProp dStr_init) (FVar);
 
 
 (**
@@ -3851,7 +3863,7 @@ val Class_Expression_Variable_simSubst =
   Variable_simSubst Class_Expression_spec;(*OClass Class_Expression_isFree (Value2VClass dStr_init) (CEVar);*)
 
 val  Prop_Expression_Variable_simSubst =
-  Variable_simSubst Prop_Expression_spec;(*TProp Prop_Expression_isFree (Value2VProp_Expression dStr_init) (FVar);*)
+  Variable_simSubst Prop_Expression_spec;(*TProp Prop.Expression.isFree (Value2VProp_Expression dStr_init) (FVar);*)
 
 (* and so on... *)
 
@@ -4815,14 +4827,14 @@ fun Gen (l:Ctx)(x:Large_Type Variable) (phi:Prop_Expression) : Thm
 ;
 
 fun B1(l:Ctx)(x:Large_Type Variable)(A:Prop_Expression)(B:Prop_Expression):Thm =
-  if (Prop_Expression_isFree bovar x A) orelse (disj_list (map (Prop_Expression_isFree [] x) l)) then
+  if (Prop.Expression.isFree bovar x A) orelse (disj_list (map (Prop.Expression.isFree [] x) l)) then
     ERROR ("Bernay's rule 1: "^(Variable_toString x)^" is a free variable in A:="^(!Prop_Expression_pp A))
   else
     Stmt_Expression l ((A-->B)-->(A-->(Fora x B))) cheat_prf
 ;
 
 fun B2(l:Ctx)(x:Variable)(A:Prop_Expression)(B:Prop_Expression):Thm =
-  if (Prop_Expression_isFree bovar x B) orelse (disj_list (map (Prop_Expression_isFree [] x) l)) then
+  if (Prop.Expression.isFree bovar x B) orelse (disj_list (map (Prop.Expression.isFree [] x) l)) then
     ERROR ("Bernay's rule 2: "^(Variable_toString x)^" is a free variable in B:="^(!Prop_Expression_pp B))
   else
     Stmt_Expression l ((A-->B)-->((Exis x A)-->B)) cheat_prf
@@ -5684,7 +5696,7 @@ fun NegR_tac (g:Goal) : Goal list * Validation = (
   case d of
     CERROR s => ERROR s
   | ((l,f),p) =>
-  (if (Prop_Expression_isFree [] y (Fora x A)) orelse (disj_list (map (Prop_Expression_isFree [] y) l)) then
+  (if (Prop.Expression.isFree [] y (Fora x A)) orelse (disj_list (map (Prop.Expression.isFree [] y) l)) then
     ERROR ("ForaR: a free variable chosen.")
   else
     (case Prop_Expression_subst (CEVar y) x A of
@@ -5737,7 +5749,7 @@ fun ExisL (d:Thm) (A:Prop_Expression) (y:Variable) (x:Variable) : Thm =
   case d of
     CERROR s => ERROR s
   | ((l,f),p) =>
-  (if (Prop_Expression_isFree (isFree_cons [] (y,ty) Nat.zero) (Exis x A)) orelse (disj_list (map (Prop_Expression_isFree [] y Nat.zero) l)) then
+  (if (Prop.Expression.isFree (isFree_cons [] (y,ty) Nat.zero) (Exis x A)) orelse (disj_list (map (Prop.Expression.isFree [] y Nat.zero) l)) then
     ERROR ("ExisL: a free variable chosen.")
   else
     (case Prop_Expression_subst (CEVar y) x A of
@@ -5774,7 +5786,7 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation = (
   | SOME (x,A) =>
 (
   let val Ayx = A in
-  if (disj_list (map (Prop_Expression_isFree [] y Nat.zero) (Kon::(Exis x A)::Ant))) then
+  if (disj_list (map (Prop.Expression.isFree [] y Nat.zero) (Kon::(Exis x A)::Ant))) then
     raise (excErr "ExisL_tac: a free variable chosen.")
   else
       case (Prop_Expression_subst (CEVar y) x A) of
@@ -5811,7 +5823,7 @@ fun ExisL (d:Thm) (A:Prop_Expression) (y:Variable) (x:Variable) : Thm =
        false => ERROR (Prop_Expression_show Ayx;Prop_Expression_show Ayx';"ExisL: Such substitution does not give the first formula in the context.")
      | true  =>
           if
-            (disj_list (map (Prop_Expression_isFree [] y Nat.zero) (B::(Exis x A)::l)))
+            (disj_list (map (Prop.Expression.isFree [] y Nat.zero) (B::(Exis x A)::l)))
           then
             ERROR ("ExisL: " ^ "a free variable chosen.")
           else
