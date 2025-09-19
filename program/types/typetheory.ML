@@ -1015,8 +1015,8 @@ type Variable_Expression = Variable.Expression.t;
 
 signature Type_Base_0 =
 sig
-  type t
-  type Expre
+  eqtype t
+  eqtype Expre
   val small_type_opt : Small_Col_Expre sion option;
   val large_type_opt : Large_Col_Expre sion option;
 end;
@@ -1063,7 +1063,7 @@ This functor means "add default display template".
 
 Functor Display adds function of printing which calls the reference, later to be defined. (Not in this file.)
 **)
-functor AddBlanks (type t)  =
+functor AddBlanks (eqtype t)  =
 struct
   type t = t;
 
@@ -1078,6 +1078,12 @@ struct
   val simSubst_ref : (simSubst_state -> t -> t option) ref =
     ref blank_simSubst;
   fun simSubst ssz ah = !simSubst_ref ssz ah;
+  
+  (*Prop_Expression_Expression_subst va Nat.zero x tA*)
+
+  val eq_ref : ((*dStr_state ->*) t -> t -> bool) ref =
+    ref (fn a1 => (fn a2 => (a1=a2)));
+  fun eq (*dsz*) a1 a2 = !dStr_ref (*dsz*) a1 a2;
 
   (*(A_simSubst : simSubst_state -> ''a -> ''a option)*)
 
@@ -1093,7 +1099,7 @@ struct
 end;
 
 functor Enumeration (
-    type E
+    eqtype E
     (*val tyconst : Small_Col_Expre sion*)
     val small_type_opt : Small_Col_Expre sion option;
     val large_type_opt : Large_Col_Expre sion option;
@@ -1209,21 +1215,21 @@ struct
 end);
 
 
-
+(** deprecated
 functor Fn
                       (
                        structure A:Type_Base_0
                        structure B:Type_Base_0
                       ) (*: Type_Base*) = Display(
 struct
-  type t     = A.t -> B.t;
+  type t     = A.t -> B.t; (** !!! NOT AN EQTYPE !!! **)
   type Expre = Variable * (B.Expre sion);
   val small_type_opt =
     SOME (EInject (HSI (SYpConstructor U_WIP)));(*TODO*)
   val large_type_opt =
     SOME (EInject (HLI (  OConstructor U_WIP)));(*TODO*)
 end);
-
+**)
 (** see below. OLD CODE)
 functor LBound
                       (
@@ -2047,7 +2053,11 @@ struct
   structure Col = Small_Col;
   type Col = Small_Col.t;
 
+
+  structure Term = Small_Obj.Expression;
   type Term  = Small_Obj.Expression;
+
+  structure Type = Small_Col.Expression;
   type Type  = Small_Col.Expression;
 (**
 Either
@@ -2081,7 +2091,10 @@ struct
   structure Col = Large_Col;
   type Col = Large_Col.t;
 
+  structure Term = Large_Obj.Expression;
   type Term  = Large_Obj.Expression;
+
+  structure Type = Large_Col.Expression;
   type Type  = Large_Col.Expression;
 end;
 (**

@@ -4020,39 +4020,47 @@ Also not all sets are storable, so it is not possible to fully implement SML-typ
 fun
     Small_Obj_Expression_simSubst  (ss:simSubst.state) (sva:Small.Obj.Expression) : Small.Obj.Expression option =
   case sva of
+    EInject (HSR phsva) => Option.map (EInject o HSR) (
+  case phsva of
     (*VVariable v => SOME (VVariable v) (* TODO! *)
   |*)
        SDpCtx       c => Option.map    SDpCtx     (   Ctx.Expression.simSubst  (ss:simSubst.state) c )
   | SDpTheory      th => Option.map SDpTheory     (Theory.Expression.simSubst  (ss:simSubst.state) th)
   |    SDpPrf       p => (ERROR "(todo Prf.meta)")
   |  SDpRestr       r => Option.map  SDpRestr     ( Restr.Expression.simSubst  (ss:simSubst.state) r )
-  |   SDpStmt.Expression       s => Option.map   SDpStmt.Expression     (  Stmt.Expression.Expression.simSubst  (ss:simSubst.state) s )
+  |   SDpStmt       s => Option.map   SDpStmt     (  Stmt.Expression.simSubst  (ss:simSubst.state) s )
   (*
   |   SDpProp       f => Option.map   SDpProp     (  Prop.Expression.simSubst  (ss:simSubst.state) f )
   *)
   | SDpDec    (t,sty) =>
     Option.map SDpDec (
-    Option_map2 (fn e1 => fn e2 => (e1,e2))
-     (Class_Expression_simSubst  (ss:simSubst.state) t  ) (*sic!*)
-     (  Small_Type_simSubst  (ss:simSubst.state) sty)
+    Option.mymap2 (fn e1 => fn e2 => (e1,e2))
+     (Class.Expression.simSubst  (ss:simSubst.state) t  ) (*sic!*)
+     (  Small.Type.simSubst  (ss:simSubst.state) sty)
     )
+  )
+  | _ => ERROR "Small_Obj_Expression_simSubst"
 ;
 
 fun
     Large_Obj_Expression_simSubst  (ss:simSubst.state) (va:Large.Obj.Expression) : Large.Obj.Expression option =
   case va of
-    VClass    t => Option.map VClass (Class_Expression_simSubst  (ss:simSubst.state) t  )
-  | VSet    sva => Option.map VSet   ( Small_Obj_Expression_simSubst  (ss:simSubst.state) sva) (*different*)
-  | VProp     f => Option.map VProp  ( Prop_Expression_simSubst  (ss:simSubst.state) f  )
+    EInject (HLR phva) => Option.map (EInject o HLR)  (
+  case phva of
+    VClass    t => Option.map VClass (Class.Expression.simSubst  (ss:simSubst.state) t  )
+  | VSmall_Obj  sva => Option.map VSmall_Obj   ( Small.Obj.Expression.simSubst  (ss:simSubst.state) sva) (*different*)
+  | VProp     f => Option.map VProp  ( Prop.Expression.simSubst  (ss:simSubst.state) f  )
   | VDec (t,ty) =>
     Option.map VDec (
-    Option_map2 (fn e1 => fn e2 => (e1,e2))
-     (Class_Expression_simSubst  (ss:simSubst.state) t) (*sic!*)
-     (Large_Type_simSubst   (ss:simSubst.state) ty) (*sic! just in case, types should not have free variables *)
+    Option.mymap2 (fn e1 => fn e2 => (e1,e2))
+     (Class.Expression.simSubst  (ss:simSubst.state) t) (*sic!*)
+     (Large.Type.simSubst   (ss:simSubst.state) ty) (*sic! just in case, types should not have free variables *)
     )
+  )
+  | _ => ERROR "Large_Obj_Expression_simSubst"
 ;
 
-fun Small_Type_simSubst  (ss:simSubst.state) (sty:Small_Type) : Small_Type option =
+fun Small_Type_simSubst  (ss:simSubst.state) (sty:Small.Type) : Small.Type option =
   (SOME (
   case sty of
     TProp   => TProp
@@ -4064,20 +4072,25 @@ fun Small_Type_simSubst  (ss:simSubst.state) (sty:Small_Type) : Small_Type optio
   ))
 ;
 
-fun Large_Type_simSubst  (ss:simSubst.state) (ty:Large_Type) : Large_Col_Expre sionoption =
+fun Large_Type_simSubst  (ss:simSubst.state) (ty:Large.Type) : Large.Col.Expre sion option =
   (SOME (
+ty
+(***todo
   case ty of
-    OClass      => OClass
-  | OSmallType sty  => OSmallType sty(*Option.map OSmallType (Small_Type_simSubst acc rl aqtccnt sty)*)
+    OClass          => TClass
+  | OSmallType sty  => OSmallType sty(*Option.map OSmallType 
+(Small.Type.simSubst acc rl aqtccnt sty)*)
+***)
   ))
 ;
 
-fun Theory_Expression_simSubst  (ss:simSubst.state) (th:Theory.Expression) : Theory_Expression option =
+fun Theory_Expression_simSubst  (ss:simSubst.state) (th:Theory.Expression) : Theory.Expression option =
   (SOME (
   case th of
-    Tau => Tau
-  | Fau => Fau
-  | Qau => Qau
+    IpTau => IpTau
+  | IpFau => IpFau
+  | IpQau => IpQau
+  | IpWau => IpWau
   ))
 ;
 
@@ -4093,19 +4106,19 @@ let
   val aqtcnt = (#field_aqtcnt ss)
 in
   case u of
-    CEVar v   => (Class_Expression_Variable_simSubst (ss:simSubst.state) v)
+    CEVar v   => (Class.Expression.Variable.simSubst (ss:simSubst.state) v)
   | CELazy (ct:Class.Expression expression) =>
-      Option.map CELazy (Term_simSubst  Class_Expression_spec Class_Expression_simSubst (ss:simSubst.state) ct)
+      Option.map CELazy (Expression_simSubst  Class_Expression_spec Class.Expression.simSubst (ss:simSubst.state) ct)
   | (CEInject hu) => (
     case hu of
       CHc       => SOME Cc
-    | CHKappa B => Option.map CKappa ((LBound_simSubst Prop_Expression_simSubst) (ss:simSubst.state) B)
+    | CHKappa B => Option.map CKappa ((LBound_simSubst Prop.Expression.simSubst) (ss:simSubst.state) B)
 (*CLam
-  | CLam   b => Option.map CLam   ((LBound_simSubst Class_Expression_simSubst) (ss:simSubst.state) b) (* b - bound class*)
+  | CLam   b => Option.map CLam   ((LBound_simSubst Class.Expression.simSubst) (ss:simSubst.state) b) (* b - bound class*)
 *)
   (**
  CKappa (vv,ff) =>
-        (* (Class vv (valOf (Prop_Expression_simSubst (ss:simSubst.state) ff))) *)
+        (* (Class vv (valOf (Prop.Expression.simSubst (ss:simSubst.state) ff))) *)
         (valOf (va1_class (Class vv) (vv::acc) (clean_rl vv rl (aqtcnt:Nat.t)) ff))
 **)
 (* Two cases:
@@ -4660,10 +4673,10 @@ fun ForaL_Stmt_Expression (tA:Prop_Expression_Expression)(va:Large.Obj.Expressio
   (case Atxl of
     [] => ERROR "ForaL: empty context!"
   | Atx::l =>
-  (case Prop_Expression_Expression_subst va Nat.zero x tA of
+  (case Prop.Expression.Expression.subst va Nat.zero x tA of
     NONE => ERROR eClassSubst
   | SOME Atx' =>
-  if not(Prop_Expression_Expression_eq Atx Atx') then
+  if not(Prop.Expression.Expression.eq Atx Atx') then
     ERROR "ForaL: Such substitution does not give the first formula in the context."
   else
     (Stmt_Expression wau (EQuote (XCtx ((ForaTerm (x,typeof va) tA)::l))) tB (*ForaL_prf A t x p*))
