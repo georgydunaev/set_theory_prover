@@ -1193,7 +1193,7 @@ struct
   type t     =  A.t           *  B.t;
   type Expre = (A.Expre sion) * (B.Expre sion);
   val small_type_opt =
-    Option_map_pair
+    Option.map_pair
     (fn p =>
       (EInject
         (HSI (SYpConstructor (UBinaryProduct p)))
@@ -1201,7 +1201,7 @@ struct
     )
     (A.small_type_opt,B.small_type_opt);
   val large_type_opt =
-    Option_map_pair (fn (ltA,ltB) => (EInject (HLI (
+    Option.map_pair (fn (ltA,ltB) => (EInject (HLI (
       OConstructor (UBinaryProduct (ltA,ltB)))
     ))) 
     (A.large_type_opt,B.large_type_opt)
@@ -2092,9 +2092,21 @@ type Large = Large.Obj; (*= Large.t*)
 type Value = Large.Obj.Expression;
 ******)
 
+(** RECURSIVE FUNCTIONS' PARAFERNALIA **)
+
+structure dStr =
+struct
+  type state = dStr_state;
+end;
+
 structure isFree =
 struct
-  type state = isFree_state
+  type state = isFree_state;
+end;
+
+structure simSubst =
+struct
+  type state = simSubst_state;
 end;
 (*****************************************************)
 unmute ();
