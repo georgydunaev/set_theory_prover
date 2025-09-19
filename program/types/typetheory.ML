@@ -411,7 +411,7 @@ Therefore all large collections are required to be non-empty.
 
 (***)
 
-datatype ((*'SetTerm, *)'Class, 'Class_Prop_Fn) Class_p =
+datatype ('Small_Obj_Expression,'Class,'Class_Prop_Fn) Class_p =
   (** 'Class means 'self here **)
   (** An arbitrary class constant(for demo): **)
     Cpc
@@ -437,9 +437,11 @@ datatype ((*'SetTerm, *)'Class, 'Class_Prop_Fn) Class_p =
   | CpEps   of 'Class_Prop_Fn
   (** Definite description: **)
   | CpIota  of 'Class_Prop_Fn
-(************
-  | CpEnc   of 'SetTerm
-************)
+(************)
+  (** Modelling of an expression (simulation) **)
+  | CpEnc   of 'Small_Obj_Expression (* === 'SetTerm *)
+  (** use only "Small.Obj.Expression" for this polytype **)
+(************)
 ;
 
 
@@ -632,7 +634,8 @@ and LPredicate_Expre =
   (** === ((Prop_Expre sion) LBound) **)
 and Class_Expre =
   HC of
-    (  (*SetTerm_Expre sion,*)
+    (
+       Small_Obj_Expre sion,
            Class_Expre sion,
       LPredicate_t (** LPredicate_Expre sion **)
     ) Class_p

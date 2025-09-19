@@ -3236,9 +3236,45 @@ fun Large_Obj_Expression_isFree (ifz:isFree.state) es =
 
 Large.Obj.Expression.isFree_ref := Large_Obj_Expression_isFree;
 
+fun Constructors_isFree 
+(Col_isFree) (Large_Col_isFree)
+(ifz:isFree.state) 
+(py:('Col,'Large_Col) Constructors)
+: bool =
+  case py of
+ (** U_WIP is a temporary "work in progress"
+  type for debug purposes only: **)
+    U_WIP         => false 
+  (** storable: **)
+  | UVoid         => false 
+  | UUnit         => false 
+  | UBool         => false 
+  | UNat          => false 
+  | UChar         => false 
+  | UString       => false 
+  (*...*)
+  | UCtx          => false 
+  | UPrf          => false 
+  | URestr        => false 
+  (* etc... *)
+  (** non-storable: **)
+  | UStmt         => false 
+  | UTheory       => false
+  | UUn (n:Nat.t) => false
 
-
-fun Small_Col_Expre_isFree (ifz:isFree.state) (HSI py:Small.Col.Expre) : bool =
+  | UList (co:'Col) => Col_isFree ifz co
+  | UBinaryProduct ((co1,co2):'Col * 'Col) =>
+    ((Col_isFree ifz co1) orelse (Col_isFree ifz co2))
+  | UExpression (lco:'Large_Col) =>
+    (Large_Col_isFree ifz lco)
+;
+fun Small_Col_Expre_isFree (ifz:isFree.state) (HSI (SYpConstructor py):Small.Col.Expre) : bool =
+  Constructors_isFree
+  Small.Col.Expression.isFree
+  Large.Col.Expression.isFree
+  ifz py
+;
+(*
   case py of
     SYpProp       => false
   | SYpClass      => false
@@ -3247,7 +3283,9 @@ fun Small_Col_Expre_isFree (ifz:isFree.state) (HSI py:Small.Col.Expre) : bool =
   | SYpPrf        => false
   | SYpRestr      => false
   | SYpStmt       => false
-;
+*)
+
+
 
 Small.Col.Expre.isFree_ref := Small_Col_Expre_isFree;
 
@@ -3260,11 +3298,16 @@ Small.Col.Expression.isFree_ref := Small_Col_Expression_isFree;
 
 fun Large_Col_Expre_isFree (ifz:isFree.state) (HLI ty:Large.Col.Expre) : bool =
   case ty of
-    OClass  => false
+    OProp      => false
+  | OSet       => false
+  | OClass     => false
+  | OFamily    => false
   | OSmall sty => Small.Col.Expression.isFree (ifz:isFree.state) sty
 (* ------- *)
+(**?
   | TValue => false
   | OType  => false
+**)
 ;
 
 Large.Col.Expre.isFree_ref := Large_Col_Expre_isFree;
@@ -3308,7 +3351,7 @@ fun Class_Expre_isFree (ifz:isFree.state) (HC htp:Class.Expre) : bool =
       Cpc => false
 (*  | CEps (v, f) => if Variable_eq x v then false else (Prop.Expression.isFree bovar x f) *)
 (*  | CKappa B => LBoundProp.Expression.isFree bovar x B *)
-    | CpKappa B => LPredicate.isFree B
+    | CpKappa B => (LPredicate.isFree ifz B)
 (**LBound_isFree Prop.Expression.isFree (ifz:isFree.state) B**)
 (*CLam
     | CpLam t   => LBound_isFree Class_Expression_isFree (ifz:isFree.state) t  (* avoid *)
@@ -3366,6 +3409,17 @@ fun Class_Expression_isFree (ifz:isFree.state) (t:Class.Expression) : bool =
 ;
 **)
 
+fun TLPredicate_isFree ty
+(ifz:isFree.state)(LPredicate_id hp:LPredicate.t):bool =
+  case hp of
+    LPpDef (B:Prop_Expre sion LBound_t) =>
+      TLBound_isFree ty Prop.Expression.isFree (ifz:isFree.state) B
+  | LPpEmb (lce:Large_Col_Expre sion) =>(* BAD CASE TODO *)
+     Large.Col.Expression.isFree ifz lce
+;
+
+
+
 fun Prop_Expre_isFree (ifz:isFree.state)(HP A:Prop.Expre): bool =
   case A of
     PpBot => false
@@ -3375,9 +3429,17 @@ fun Prop_Expre_isFree (ifz:isFree.state)(HP A:Prop.Expre): bool =
   | PpIff  (f1, f2) => ((Prop.Expression.isFree (ifz:isFree.state) f1) orelse (Prop.Expression.isFree (ifz:isFree.state) f2))
   | PpAnd  (f1, f2) => ((Prop.Expression.isFree (ifz:isFree.state) f1) orelse (Prop.Expression.isFree (ifz:isFree.state) f2))
   | PpOr   (f1, f2) => ((Prop.Expression.isFree (ifz:isFree.state) f1) orelse (Prop.Expression.isFree (ifz:isFree.state) f2))
-  | PpFora (ty,B) => TLBound.isFree ty Prop.Expression.isFree (ifz:isFree.state) B
-  | PpExis (ty,B) => TLBound.isFree ty Prop.Expression.isFree (ifz:isFree.state) B
-  | PpEq (t1,t2) => (Class.Expression.isFree (ifz:isFree.state) t1) orelse (Class.Expression.isFree (ifz:isFree.state) t2)
+  | PpFora (ty,B) =>
+    (TLPredicate_isFree ty (ifz:isFree.state) B)
+(*TLBound_isFree ty Prop.Expression.isFree (ifz:isFree.state) B*)
+  | PpExis (ty,B) =>
+    (TLPredicate_isFree ty (ifz:isFree.state) B)
+(*TLBound_isFree ty Prop.Expression.isFree (ifz:isFree.state) B*)
+  | PpEq (t1,t2) => (
+      (Class.Expression.isFree (ifz:isFree.state) t1)
+        orelse
+      (Class.Expression.isFree (ifz:isFree.state) t2)
+    )
 (*
   | PpExists t => (Class.Expression.isFree bovar x t)
   | PpUnique t => (Class.Expression.isFree bovar x t)
@@ -3392,14 +3454,24 @@ fun Prop_Expre_isFree (ifz:isFree.state)(HP A:Prop.Expre): bool =
         orelse
       (Class.Expression.isFree bovar x eF)
     )*)
-  | PpIn (t1,t2) => ((Class.Expression.isFree (ifz:isFree.state) t1) orelse (Class.Expression.isFree (ifz:isFree.state) t2))
-  | PpIs (t ,p ) => ((Class.Expression.isFree (ifz:isFree.state) t ) orelse (LPredicate.isFree (ifz:isFree.state) (p:LPredicate)))
-  | PpSet t => (Class.Expression.isFree (ifz:isFree.state) t)
-  | PpFunc t =>  (Class.Expression.isFree (ifz:isFree.state) t)
-  | PpSub (t1,t2) => (Class.Expression.isFree (ifz:isFree.state) t1) orelse (Class.Expression.isFree (ifz:isFree.state) t2)
-
-  | PpCF n => false
-
+  | PpIn (t1,t2) => (
+      (Class.Expression.isFree (ifz:isFree.state) t1)
+        orelse
+      (Class.Expression.isFree (ifz:isFree.state) t2)
+    )
+  | PpIs (t,p) => (
+      (Class.Expression.isFree (ifz:isFree.state) t)
+        orelse
+      (LPredicate.isFree (ifz:isFree.state) (p:LPredicate))
+    )
+  | PpSet  t => (Class.Expression.isFree ifz t)
+  | PpFunc t => (Class.Expression.isFree ifz t)
+  | PpSub (t1,t2) => (
+      (Class.Expression.isFree (ifz:isFree.state) t1)
+        orelse
+      (Class.Expression.isFree (ifz:isFree.state) t2)
+    )
+  | PpCF      n => false
   | PpClosure _ => false (** Sic! closure of formula. CLosure of Class is also possible!
   closure works only on the level, so it must be either fixed or deleted!
   **)
@@ -3419,15 +3491,20 @@ fun Prop_Expression_isFree (ifz:isFree.state) es =
 Prop.Expression.isFree_ref := Prop_Expression_isFree;
 
 
-
-fun Prop_Expression_LBound_isFree ifz bvf = (LBound_isFree Prop_Expression_isFree (ifz:isFree.state) bvf)
+(**** THE DUPLICATE IS ABOVE?
+fun Prop_Expression_LBound_isFree ifz bvf =
+(LBound_isFree Prop_Expression_isFree (ifz:isFree.state) bvf)
 ;
 
 fun LPredicate_isFree (ifz:isFree.state) (p:LPredicate) : bool =
   case p of
-    PDef (bvf : Prop.Expression LBound) => (Prop_Expression_LBound_isFree (ifz:isFree.state) bvf)
-  | PEmb (ty  : Large_Col_Expre sion      ) => (      Large_Type_isFree (ifz:isFree.state) ty )
+    LPpDef (bvf : Prop.Expression LBound) =>
+    (Prop.Expression.LBound_isFree (ifz:isFree.state) bvf)
+  | LPpEmb (ty  : Large.Col.Expre sion) =>
+    (Large.Col.Expression.isFree (ifz:isFree.state) ty)
 ;
+****)
+
 
 (* no need
 fun Fm2Prop_Expression (f:Fm) : Prop.Expression =
@@ -3448,6 +3525,15 @@ in
 end
 ;
 
+Ctx.isFree_ref := Ctx_isFree;
+
+fun Ctx_Expression_isFree (ifz:isFree.state) es =
+  (sion_isFree Ctx.Expre.isFree) ifz es;
+
+Ctx.Expression.isFree_ref := Ctx_Expression_isFree;
+
+
+
 fun
 
 (*   case x of
@@ -3461,7 +3547,7 @@ let
   val vty = x
 in
    case vty of
-     (nalvl, ty) => (
+     TyVariable_id (nalvl, ty) => (
    case r of
      RSubst (wlvl,va) => Large_Obj_Expression_isFree (isFree_cons bovar vty aqtcnt) va  (*DOUBLE CHECK IT! *)
    )
@@ -3505,7 +3591,7 @@ fun Class_Expression_bulk_isFree (bovar:BOUND) (bulk : TYPEDVARLIST) (aqtcnt:Nat
   (disj_list (map (fn v => Class_Expression_isFree bovar v (aqtcnt:Nat.t) t) bulk))
 ;
 *)
-val Class_Expression_bulk_isFree = A_bulk_isFree Class_Expression_isFree;
+val Class_Expression_bulk_isFree = A_bulk_isFree Class.Expression.isFree;
 
 (*
 fun Class_Expression_bulk_isFree (acc : Variable liifz) (aqtcnt:Nat.t) (t:Class.Expression): bool =
@@ -3562,7 +3648,7 @@ because it should not be done inside of the scope of a variable.
 
 fun clean_rl (w:TyVariable) : Restr list -> Restr list
   = List.filter (fn r => (case r of RSubst (vlvl,uval) =>
-    not (TyVariable_eq (vlvl,typeof uval) w))
+    not (TyVariable_eq (TyVariable_id (vlvl,typeof uval)) w))
   )
 ;
 
@@ -3647,14 +3733,14 @@ in
 end;
 
 (*(TYPEDVARLIST) -> (Restr list) -> nat*)
-fun TLBound_simSubst (et:Large_Type)
+fun TLBound_simSubst (et:Large.Type)
 (A_simSubst :  simSubst_state -> 'a -> 'a option)
 (ss:simSubst_state)
 (B:'a LBound): ('a LBound) option =
   case B of
-    LBind (vvm, ff) =>
-  let val mtvv = (vvm,et) in
-        (Option.map (Bind vvm) (A_simSubst (LBound_state mtvv ss) ff))
+    (LBound_id (AnyBind (vvm, ff))) =>
+  let val mtvv = TyVariable_id (vvm,et) in
+        (Option.map (TyBind vvm) (A_simSubst (LBound_state mtvv ss) ff))
   end
 ;
 
