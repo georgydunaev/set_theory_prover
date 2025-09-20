@@ -1990,7 +1990,7 @@ val Judgement_toString = TyVariable_toString;
 val show_types : bool ref = ref false;
 
 (*
-fun VarOc_toString (ty:Large_Type) (suppress:bool) (dsz:dStr.state) (w:Variable) : string =
+fun VarOc_toString (ty:Large_Type) (suppressz:bool) (dsz:dStr.state) (w:Variable) : string =
   if suppress then
     ( VariabOc_toString (ty:Large_Type) (dsz:dStr.state) (w:Variable))
   else
@@ -3699,14 +3699,14 @@ Argument acc stores previously bound variables.
 (**
 fun Shift_simSubst
   (A_simSubst : simSubst.state -> ''a -> ''a option)
-  (ss:simSubst.state)
+  (ssz:simSubst.state)
   (S:(''a Shift))
   : (''a Shift) option
 = (
 let
-  val acc    = (#field_acc    ss)
-  val rl     = (#field_rl     ss)
-  val aqtcnt = (#field_aqtcnt ss)
+  val acc    = (#field_acc    ssz)
+  val rl     = (#field_rl     ssz)
+  val aqtcnt = (#field_aqtcnt ssz)
 in
   case S of
     Quote     a =>
@@ -3723,11 +3723,11 @@ end
 **)
 
 (* use two setters? *)
-fun LBound_state mtvv (ss:simSubst.state) =
+fun LBound_state mtvv (ssz:simSubst.state) =
 let
-  val acc    = (#field_acc    ss)
-  val rl     = (#field_rl     ss)
-  val aqtcnt = (#field_aqtcnt ss)
+  val acc    = (#field_acc    ssz)
+  val rl     = (#field_rl     ssz)
+  val aqtcnt = (#field_aqtcnt ssz)
 in
   ssz_cons (mtvv::acc) (clean_rl mtvv rl) (aqtcnt:Nat.t)
 end;
@@ -3735,12 +3735,12 @@ end;
 (*(TYPEDVARLIST) -> (Restr list) -> nat*)
 fun TLBound_simSubst (et:Large.Type)
 (A_simSubst :  simSubst.state -> 'a -> 'a option)
-(ss:simSubst.state)
+(ssz:simSubst.state)
 (B:'a LBound): ('a LBound) option =
   case B of
     (LBound_id (AnyBind (LVariable_id vvm, ff))) =>
   let val mtvv = TyVariable_id (vvm,et) in
-        (Option.map (LBind (LVariable_id vvm)) (A_simSubst (LBound_state mtvv ss) ff))
+        (Option.map (LBind (LVariable_id vvm)) (A_simSubst (LBound_state mtvv ssz) ff))
   end
 ;
 
@@ -3829,7 +3829,7 @@ If, accidently, rl has 2 substitutions of the same variable, then only the 1st o
 a registry of types, which can contain a_isFree, conve, and ko? Probably no. **)
 Variable_simSubst (cs:''a CongSpec) (*(a:Large_Type) a_isFree (conve:Value->''a) (ko:Variable->''a)*)
 (*(acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:Nat.t)*)
-(ss:simSubst.state)
+(ssz:simSubst.state)
 (x:Variable) : ''a option =
 let (*CongSpec*) (*Class_spec*)
   val a        = (#field_a         cs): Large.Type
@@ -3838,11 +3838,11 @@ let (*CongSpec*) (*Class_spec*)
   val ko       = (#field_ko        cs): Variable     -> ''a
 in
 let
-  val acc    = (#field_acc    ss)
-  val rl     = (#field_rl     ss)
-  val aqtcnt = (#field_aqtcnt ss)
+  val acc    = (#field_acc    ssz)
+  val rl     = (#field_rl     ssz)
+  val aqtcnt = (#field_aqtcnt ssz)
 in
-  case (#field_rl ss) of
+  case (#field_rl ssz) of
     [] => SOME (ko x)  (*default result if none of the substitutions happened *)
   | he::ta =>
     let
@@ -3915,7 +3915,7 @@ end
 *)
 (*(acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:Nat.t)*)
 (*(X:Large_Type) A_simSubst (conve:Large.Obj.Expression->''a) (ko:Variable->''a)*)
-fun Expression_simSubst (cs:''a CongSpec) A_simSubst (ss:simSubst.state) (at:''a expression) : (''a expression) option =
+fun Expression_simSubst (cs:''a CongSpec) A_simSubst (ssz:simSubst.state) (at:''a expression) : (''a expression) option =
 let
   val a        = (#field_a         cs): Large.Type
   val a_isFree = (#field_a_isFree  cs): isFree.state -> ''a -> bool
@@ -3923,9 +3923,9 @@ let
   val ko       = (#field_ko        cs): Variable     -> ''a
 in
 let
-  val acc    = (#field_acc    ss)
-  val rl     = (#field_rl     ss)
-  val aqtcnt = (#field_aqtcnt ss)
+  val acc    = (#field_acc    ssz)
+  val rl     = (#field_rl     ssz)
+  val aqtcnt = (#field_aqtcnt ssz)
 in
   case at of
     EVar v         => SOME (EVar v)
@@ -3969,18 +3969,18 @@ fun
 (*  LBoundProp_Expression_va1 (unary_f:Prop_Expression->BoundProp_Expression) (acc : TYPEDVARLIST) (rl:Restr list) (f:Prop_Expression) : LBoundProp_Expression option=
     Option.map unary_f (Prop_Expression_simSubst acc rl f)
 and*)
-  va1_class (unary_f:Prop.Expression->Class.Expression) (ss:simSubst.state) (f:Prop.Expression) : Class.Expression option =
-    Option.map unary_f (Prop.Expression.simSubst (ss:simSubst.state) f)
+  va1_class (unary_f:Prop.Expression->Class.Expression) (ssz:simSubst.state) (f:Prop.Expression) : Class.Expression option =
+    Option.map unary_f (Prop.Expression.simSubst (ssz:simSubst.state) f)
 ;
 
 fun
-  va1 (unary_f:Prop.Expression->Prop.Expression) (ss:simSubst.state) (f:Prop.Expression) : Prop.Expression option =
-    Option.map unary_f (Prop.Expression.simSubst (ss:simSubst.state) f)
+  va1 (unary_f(*:Prop.Expression->Prop.Expression*)) (ssz:simSubst.state) (f:Prop.Expression) (*: Prop.Expression option*) =
+    Option.map unary_f (Prop.Expression.simSubst (ssz:simSubst.state) f)
 ;
 
 fun
-  va2 binary_f (ss:simSubst.state) f1 f2 =
-    Option.mymap2 binary_f (Prop.Expression.simSubst (ss:simSubst.state) f1) (Prop.Expression.simSubst (ss:simSubst.state) f2)
+  va2 binary_f (ssz:simSubst.state) f1 f2 =
+    Option.mymap2 binary_f (Prop.Expression.simSubst (ssz:simSubst.state) f1) (Prop.Expression.simSubst (ssz:simSubst.state) f2)
 ;
 
 (*
@@ -3996,15 +3996,15 @@ BoundProp_Expression_simSubst (acc : TYPEDVARLIST) (rl:Restr list) (B:Prop.Expre
 *)
 
 fun
- Stmt_Expression_simSubst (ss:simSubst.state) (s:Stmt.Expression) : Stmt.Expression option =
+ Stmt_Expression_simSubst (ssz:simSubst.state) (s:Stmt.Expression) : Stmt.Expression option =
   case s of
     (EInject (HA (ApStmt (th, tc, tf)))) => Option.map 
     (fn x => (EInject (HA (ApStmt x))))
     (
       Option.mymap3 (fn e1 => fn e2 => fn e3 => (e1,e2,e3))
-      (    Theory.Expression.simSubst  (ss:simSubst.state) th )
-      (       Ctx.Expression.simSubst  (ss:simSubst.state) tc )
-      (  Prop.Expression.Expression.simSubst  (ss:simSubst.state) tf )
+      (    Theory.Expression.simSubst  (ssz:simSubst.state) th )
+      (       Ctx.Expression.simSubst  (ssz:simSubst.state) tc )
+      (  Prop.Expression.Expression.simSubst  (ssz:simSubst.state) tf )
     )
 ;
 
@@ -4018,49 +4018,49 @@ Also not all sets are storable, so it is not possible to fully implement SML-typ
 'storable' = 'fully implementable'
 *)
 fun
-    Small_Obj_Expression_simSubst  (ss:simSubst.state) (sva:Small.Obj.Expression) : Small.Obj.Expression option =
+    Small_Obj_Expression_simSubst  (ssz:simSubst.state) (sva:Small.Obj.Expression) : Small.Obj.Expression option =
   case sva of
     EInject (HSR phsva) => Option.map (EInject o HSR) (
   case phsva of
     (*VVariable v => SOME (VVariable v) (* TODO! *)
   |*)
-       SDpCtx       c => Option.map    SDpCtx     (   Ctx.Expression.simSubst  (ss:simSubst.state) c )
-  | SDpTheory      th => Option.map SDpTheory     (Theory.Expression.simSubst  (ss:simSubst.state) th)
+       SDpCtx       c => Option.map    SDpCtx     (   Ctx.Expression.simSubst  (ssz:simSubst.state) c )
+  | SDpTheory      th => Option.map SDpTheory     (Theory.Expression.simSubst  (ssz:simSubst.state) th)
   |    SDpPrf       p => (ERROR "(todo Prf.meta)")
-  |  SDpRestr       r => Option.map  SDpRestr     ( Restr.Expression.simSubst  (ss:simSubst.state) r )
-  |   SDpStmt       s => Option.map   SDpStmt     (  Stmt.Expression.simSubst  (ss:simSubst.state) s )
+  |  SDpRestr       r => Option.map  SDpRestr     ( Restr.Expression.simSubst  (ssz:simSubst.state) r )
+  |   SDpStmt       s => Option.map   SDpStmt     (  Stmt.Expression.simSubst  (ssz:simSubst.state) s )
   (*
-  |   SDpProp       f => Option.map   SDpProp     (  Prop.Expression.simSubst  (ss:simSubst.state) f )
+  |   SDpProp       f => Option.map   SDpProp     (  Prop.Expression.simSubst  (ssz:simSubst.state) f )
   *)
   | SDpDec    (t,sty) =>
     Option.map SDpDec (
     Option.mymap2 (fn e1 => fn e2 => (e1,e2))
-     (Class.Expression.simSubst  (ss:simSubst.state) t  ) (*sic!*)
-     (  Small.Type.simSubst  (ss:simSubst.state) sty)
+     (Class.Expression.simSubst  (ssz:simSubst.state) t  ) (*sic!*)
+     (  Small.Type.simSubst  (ssz:simSubst.state) sty)
     )
   )
   | _ => ERROR "Small_Obj_Expression_simSubst"
 ;
 
 fun
-    Large_Obj_Expression_simSubst  (ss:simSubst.state) (va:Large.Obj.Expression) : Large.Obj.Expression option =
+    Large_Obj_Expression_simSubst  (ssz:simSubst.state) (va:Large.Obj.Expression) : Large.Obj.Expression option =
   case va of
     EInject (HLR phva) => Option.map (EInject o HLR)  (
   case phva of
-    VClass    t => Option.map VClass (Class.Expression.simSubst  (ss:simSubst.state) t  )
-  | VSmall_Obj  sva => Option.map VSmall_Obj   ( Small.Obj.Expression.simSubst  (ss:simSubst.state) sva) (*different*)
-  | VProp     f => Option.map VProp  ( Prop.Expression.simSubst  (ss:simSubst.state) f  )
+    VClass    t => Option.map VClass (Class.Expression.simSubst  (ssz:simSubst.state) t  )
+  | VSmall_Obj  sva => Option.map VSmall_Obj   ( Small.Obj.Expression.simSubst  (ssz:simSubst.state) sva) (*different*)
+  | VProp     f => Option.map VProp  ( Prop.Expression.simSubst  (ssz:simSubst.state) f  )
   | VDec (t,ty) =>
     Option.map VDec (
     Option.mymap2 (fn e1 => fn e2 => (e1,e2))
-     (Class.Expression.simSubst  (ss:simSubst.state) t) (*sic!*)
-     (Large.Type.simSubst   (ss:simSubst.state) ty) (*sic! just in case, types should not have free variables *)
+     (Class.Expression.simSubst  (ssz:simSubst.state) t) (*sic!*)
+     (Large.Type.simSubst   (ssz:simSubst.state) ty) (*sic! just in case, types should not have free variables *)
     )
   )
   | _ => ERROR "Large_Obj_Expression_simSubst"
 ;
 
-fun Small_Type_simSubst  (ss:simSubst.state) (sty:Small.Type) : Small.Type option =
+fun Small_Type_simSubst  (ssz:simSubst.state) (sty:Small.Type) : Small.Type option =
   (SOME (
   case sty of
     TProp   => TProp
@@ -4072,7 +4072,7 @@ fun Small_Type_simSubst  (ss:simSubst.state) (sty:Small.Type) : Small.Type optio
   ))
 ;
 
-fun Large_Type_simSubst  (ss:simSubst.state) (ty:Large.Type) : Large.Col.Expre sion option =
+fun Large_Type_simSubst  (ssz:simSubst.state) (ty:Large.Type) : Large.Col.Expre sion option =
   (SOME (
 ty
 (***todo
@@ -4084,7 +4084,7 @@ ty
   ))
 ;
 
-fun Theory_Expression_simSubst  (ss:simSubst.state) (th:Theory.Expression) : Theory.Expression option =
+fun Theory_Expression_simSubst  (ssz:simSubst.state) (th:Theory.Expression) : Theory.Expression option =
   (SOME (th
   (*todo
   case th of
@@ -4097,33 +4097,33 @@ fun Theory_Expression_simSubst  (ss:simSubst.state) (th:Theory.Expression) : The
 ;
 
 fun
-  Class_Expression_simSubst (ss:simSubst.state) (u:Class.Expression) : Class.Expression option =
+  Class_Expression_simSubst (ssz:simSubst.state) (u:Class.Expression) : Class.Expression option =
 (*
     val isFree.state = (isFree_cons [] (y,ty) Nat.zero)
     val simSubst.state = (ssz_cons (VClass (CEVar y)) Nat.zero x)
 *)
 let
-  val acc    = (#field_acc    ss)
-  val rl     = (#field_rl     ss)
-  val aqtcnt = (#field_aqtcnt ss)
+  val acc    = (#field_acc    ssz)
+  val rl     = (#field_rl     ssz)
+  val aqtcnt = (#field_aqtcnt ssz)
 in
 
   case u of
     EVar v   => SOME (EVar v)
-    (*TODO(Class.Expression.Variable_simSubst (ss:simSubst.state) v)*)
+    (*TODO(Class.Expression.Variable_simSubst (ssz:simSubst.state) v)*)
   | ELazy (ct:Class.Expression expression) =>
-      Option.map CELazy (Expression_simSubst  Class_Expression_spec Class.Expression.simSubst (ss:simSubst.state) ct)
-  | EVal        va => Option.map EVal  (Large.Obj.Expression.simSubst   (ss:simSubst.state) va)
+      Option.map CELazy (Expression_simSubst  Class_Expression_spec Class.Expression.simSubst (ssz:simSubst.state) ct)
+  | EVal        va => Option.map EVal  (Large.Obj.Expression.simSubst   (ssz:simSubst.state) va)
   | (EInject (HC hu)) => Option.map (EInject o HC) (
     case hu of
       Cpc       => SOME Cpc
-    | CpKappa B => Option.map CpKappa (LPredicate.simSubst (ss:simSubst.state) B)
+    | CpKappa B => Option.map CpKappa (LPredicate.simSubst (ssz:simSubst.state) B)
 (*CLam
-  | CLam   b => Option.map CLam   ((LBound_simSubst Class.Expression.simSubst) (ss:simSubst.state) b) (* b - bound class*)
+  | CLam   b => Option.map CLam   ((LBound_simSubst Class.Expression.simSubst) (ssz:simSubst.state) b) (* b - bound class*)
 *)
   (**
  CKappa (vv,ff) =>
-        (* (Class vv (valOf (Prop.Expression.simSubst (ss:simSubst.state) ff))) *)
+        (* (Class vv (valOf (Prop.Expression.simSubst (ssz:simSubst.state) ff))) *)
         (valOf (va1_class (Class vv) (vv::acc) (clean_rl vv rl (aqtcnt:Nat.t)) ff))
 **)
 (* Two cases:
@@ -4138,75 +4138,84 @@ what if w is free in t? This will work only if w is not free in phi, otherwise i
 
 *)
 (*  | CEps (vv,ff) =>
-        (Eps vv (valOf (Prop_Expression_simSubst (ss:simSubst.state) ff))) (*todo: option instead of raise/valOf*)
+        (Eps vv (valOf (Prop_Expression_simSubst (ssz:simSubst.state) ff))) (*todo: option instead of raise/valOf*)
     | CNone => None
     | CAny  => Any
 *)
 (* it works, but it is not used
 ;
 
-fun Restr_simSubst (ss:simSubst.state) (r:Restr) : Restr =
+fun Restr_simSubst (ssz:simSubst.state) (r:Restr) : Restr =
   case r of
-    RSubst (v, u) => RSubst (v, Class_Expression_simSubst (ss:simSubst.state) u)
+    RSubst (v, u) => RSubst (v, Class_Expression_simSubst (ssz:simSubst.state) u)
 *)
     | CpEmptySet      => SOME CpEmptySet
     | CpSets          => SOME CpSets
-    | CpPower       t => Option.map CpPower (Class.Expression.simSubst (ss:simSubst.state) t)
+    | CpPower       t => Option.map CpPower (Class.Expression.simSubst (ssz:simSubst.state) t)
     | CpImage (t1,t2) => (raise (excErr "work is in progress"))
-  (*Option_map2 Image ((Class_Expression_simSubst acc rl t1),(Class_Expression_simSubst (ss:simSubst.state) t2))*)
+  (*Option_map2 Image ((Class_Expression_simSubst acc rl t1),(Class_Expression_simSubst (ssz:simSubst.state) t2))*)
     | CpEnc        sva => Option.map (CpEnc) (Small.Obj.Expression.simSubst (ssz_cons ((*map TyVariable_meta*) acc) ((*map Restr_meta*) rl) (aqtcnt:Nat.t)) sva)
 (*
   | CpEmb        ty => Option.map CEmb (Large_Type_simSubst (ssz_cons (map TyVariable_meta acc) (map Restr_meta rl) (aqtcnt:Nat.t)) ty)
 *)
 (*DEPRECATED
-  | CpShift      ts => Option.map CShift (Shift_simSubst Class_Expression_simSubst  (ss:simSubst.state) ts)
+  | CpShift      ts => Option.map CShift (Shift_simSubst Class_Expression_simSubst  (ssz:simSubst.state) ts)
 *)
   )
 end
 ;
-
+curry;
+(********)
 fun
- Prop_Expression_simSubst (ss:simSubst.state) (EInject (HP A):Prop.Expression) : Prop.Expression option =
+ Prop_Expression_simSubst (ssz:simSubst.state) (EInject (HP A):Prop.Expression) : Prop.Expression option =
 (**
-  | Val   va => Option.map  FVal (Large_Obj_Expression_simSubst   (ss:simSubst.state) va)
+  | Val   va => Option.map  FVal (Large_Obj_Expression_simSubst   (ssz:simSubst.state) va)
 (*DEPRECATED
-  | FShift  fs => Option.map FShift (Shift_simSubst Prop_Expression_simSubst  (ss:simSubst.state) fs)
+  | FShift  fs => Option.map FShift (Shift_simSubst Prop_Expression_simSubst  (ssz:simSubst.state) fs)
 *)
   | FAntiquote (ft:Prop.Expression expression) =>
-      Option.map FAntiquote (Term_simSubst Prop_Expression_spec Prop_Expression_simSubst (ss:simSubst.state) ft)
-(*  | CShift ts  => Option.map CShift (Class_Expression_simSubst  (ss:simSubst.state) ts)  *)
+      Option.map FAntiquote (Term_simSubst Prop_Expression_spec Prop_Expression_simSubst (ssz:simSubst.state) ft)
+(*  | CShift ts  => Option.map CShift (Class_Expression_simSubst  (ssz:simSubst.state) ts)  *)
 *)
-  Option.map (EInject o HP) (
+  (Option.map (EInject o HP)) (
   case A of
     PpBot => SOME PpBot
   | PpTop => SOME PpTop
   (* DEL
-  | CMetaProp_Expression t => Option.map CMetaProp_Expression (Class_Expression_simSubst (ss:simSubst.state) t )
+  | CMetaProp_Expression t => Option.map CMetaProp_Expression (Class_Expression_simSubst (ssz:simSubst.state) t )
   *)
-  | PpNeg         f => va1 PpNeg  (ss:simSubst.state) f
-  | PpImpl (f1, f2) => va2 Impl (ss:simSubst.state) f1 f2
-  | PpIff  (f1, f2) => va2 Iff  (ss:simSubst.state) f1 f2
-  | PpAnd  (f1, f2) => va2 And  (ss:simSubst.state) f1 f2
-  | PpOr   (f1, f2) => va2 Or   (ss:simSubst.state) f1 f2
-  | PpFora (ty,B) =>
-      Option.map (fn q=>PpFora (ty,q)) ((TLBound_simSubst ty Prop.Expression.simSubst) (ss:simSubst.state) B)
-  | PpExis (ty,B) =>
-      Option.map (fn q=>PpExis (ty,q)) ((TLBound_simSubst ty Prop.Expression.simSubst) (ss:simSubst.state) B)
+  | PpNeg         f => va1 PpNeg  (ssz:simSubst.state) f
+  | PpImpl (f1, f2) => va2 (curry PpImpl) (ssz:simSubst.state) f1 f2
+  | PpIff  (f1, f2) => va2 (curry PpIff ) (ssz:simSubst.state) f1 f2
+  | PpAnd  (f1, f2) => va2 (curry PpAnd ) (ssz:simSubst.state) f1 f2
+  | PpOr   (f1, f2) => va2 (curry PpOr  ) (ssz:simSubst.state) f1 f2
+  | PpFora (ty,LPredicate_id (LPpDef B)) =>
+      Option.map (fn q=>PpFora (ty,LPredicate_id (LPpDef q))) ((TLBound_simSubst ty Prop.Expression.simSubst) (ssz:simSubst.state) B)
+  | PpExis (ty,LPredicate_id (LPpDef B)) =>
+      Option.map (fn q=>PpExis (ty,LPredicate_id (LPpDef q))) ((TLBound_simSubst ty Prop.Expression.simSubst) (ssz:simSubst.state) B)
 (*
   | PpFora (v, f) => va1 (Fora v) (v::acc) (clean_rl v rl) (aqtcnt:Nat.t) f
   | PpExis (v, f) => va1 (Exis v) (v::acc) (clean_rl v rl) (aqtcnt:Nat.t) f
 *)
 (*
-  | PpExists t => SOME (FExists (Class_Expression_simSubst (ss:simSubst.state) t))
-  | PpUnique t => SOME (PpUnique (Class_Expression_simSubst (ss:simSubst.state) t))
+  | PpExists t => SOME (FExists (Class_Expression_simSubst (ssz:simSubst.state) t))
+  | PpUnique t => SOME (PpUnique (Class_Expression_simSubst (ssz:simSubst.state) t))
 *)
-  | PpEq  (t1,t2) =>
-      Option.map_pair PpEq ((Class.Expression.simSubst (ss:simSubst.state) t1),(Class.Expression.simSubst (ss:simSubst.state) t2))
-  | PpIn  (t1,t2) => Option.map_pair  PpIn  ((Class.Expression.simSubst (ss:simSubst.state) t1),(Class.Expression.simSubst (ss:simSubst.state) t2))
-  | PpIs  (t ,p ) => Option.map_pair PpIs   ((Class.Expression.simSubst (ss:simSubst.state) t ),(LPredicate.simSubst (ss:simSubst.state) p))
-  | PpSet       t => Option.map  PpSet  (Class.Expression.simSubst (ss:simSubst.state) t )
-  | PpFunc      t => Option.map  PpFunc (Class.Expression.simSubst (ss:simSubst.state) t )
-  | PpSub (t1,t2) => (Option.map_pair PpSub ((Class.Expression.simSubst (ss:simSubst.state) t1),(Class.Expression.simSubst (ss:simSubst.state) t2)))
+  | PpEq  (t1,t2) => Option.map_pair PpEq (
+      (Class.Expression.simSubst (ssz:simSubst.state) t1),
+      (Class.Expression.simSubst (ssz:simSubst.state) t2)
+    )
+  | PpIn  (t1,t2) => Option.map_pair PpIn (
+      (Class.Expression.simSubst (ssz:simSubst.state) t1),
+      (Class.Expression.simSubst (ssz:simSubst.state) t2)
+    )
+  | PpIs  (t ,p ) => Option.map_pair PpIs (
+      (Class.Expression.simSubst (ssz:simSubst.state) t),
+      (      LPredicate.simSubst (ssz:simSubst.state) p)
+  )
+  | PpSet       t => Option.map PpSet (Class.Expression.simSubst (ssz:simSubst.state) t)
+  | PpFunc      t => Option.map PpFunc(Class.Expression.simSubst (ssz:simSubst.state) t )
+  | PpSub (t1,t2) => (Option.map_pair PpSub ((Class.Expression.simSubst (ssz:simSubst.state) t1),(Class.Expression.simSubst (ssz:simSubst.state) t2)))
   (*del : *)
   | PpCF        n => SOME (PpCF n)
 
@@ -4214,28 +4223,26 @@ fun
   )
 ;
 
-fun Prop_Expression_LBound_simSubst (ss:simSubst.state) bvf = ((LBound_simSubst Prop.Expression.simSubst) ssz bvf)
+fun Prop_Expression_LBound_simSubst (ssz:simSubst.state) bvf = ((LBound_simSubst Prop.Expression.simSubst) ssz bvf)
 ;
 
-fun LPredicate_simSubst (ss:simSubst.state) (p:LPredicate) : LPredicate option =
+fun LPredicate_simSubst (ssz:simSubst.state) (LPredicate_id p:LPredicate) : LPredicate option = Option.map (LPredicate_id) (
   case p of
-    PDef (bvf : Prop.Expression LBound) => Option.map PDef (Prop_Expression_LBound_simSubst ssz bvf)
-  | PEmb (ty  : Large.Col.Expre sion      ) => Option.map PEmb (      Large.Type.simSubst ssz ty )
+    LPpDef (bvf : Prop.Expression LBound) => Option.map LPpDef (Prop_Expression_LBound_simSubst ssz bvf)
+  | LPpEmb (ty  : Large.Col.Expre sion  ) => Option.map LPpEmb (      Large.Type.simSubst ssz ty )
+);
 (* old
-;
-
 fun
  "Prop_Expression_simSubst (rl:Restr list) (A:Prop_Expression) : Prop.Expression option =
  Prop_Expression_simSubst_hlp [] rl A"
 ;
 
 fun
-*)
-(*
  Prop_Expression_subst (t:Class.Expression) (x:Variable) (A:Prop_Expression) : Prop.Expression option =
  Prop_Expression_simSubst [] [RSubst (x,t)] A
-*)
 ;
+*)
+
 
 fun
  Prop_Expression_subst (va:Large.Obj.Expression) (lvl:Nat.t) (xm:Variable) (A:Prop.Expression) : Prop.Expression option =
@@ -4243,29 +4250,29 @@ fun
 ;
 
 fun
-  Ctx_simSubst  (ss:simSubst.state) (gamma:Ctx) : Ctx option = (
+  Ctx_simSubst  (ssz:simSubst.state) (gamma:Ctx) : Ctx option = (
     case gamma of
       XCtx l =>
         (Option.map XCtx
-        (Option.sequenceOptions (List.map (Prop.Expression.Expression.simSubst  (ss:simSubst.state)) l))
+        (Option.sequenceOptions (List.map (Prop.Expression.Expression.simSubst  (ssz:simSubst.state)) l))
         )
   )
 ;
 
 fun
-  Restr_simSubst  (ss:simSubst.state) (r : Restr) : Restr option =
+  Restr_simSubst  (ssz:simSubst.state) (r : Restr) : Restr option =
   case r of
     RSubst (v,uval) => (Option.map (fn e => RSubst e)) (
     Option_map2 (fn e1 => fn e2 => (e1,e2))
     (SOME v)
-    (* (ClassVariable_simSubst  (ss:simSubst.state) v) *)
-    (Large.Obj.Expression.simSubst  (ss:simSubst.state) uval)
+    (* (ClassVariable_simSubst  (ssz:simSubst.state) v) *)
+    (Large.Obj.Expression.simSubst  (ssz:simSubst.state) uval)
     )
 ;
 
 fun
 
-  Ctx_Expression_simSubst  (ss:simSubst.state) (tGamma:Ctx.Expression) : Ctx.Expression option =
+  Ctx_Expression_simSubst  (ssz:simSubst.state) (tGamma:Ctx.Expression) : Ctx.Expression option =
     (print_endl "WIP;Ctx_Expression_simSubst"; SOME tGamma)  (* TODO FIX *)
 (*
     Expression_simSubst 'Ctx' Ctx_simSubst ssz tGamma
@@ -4273,17 +4280,17 @@ fun
 ;
 
 fun
-  Restr_Expression_simSubst  (ss:simSubst.state) (tR:Restr.Expression) : Restr.Expression option =
+  Restr_Expression_simSubst  (ssz:simSubst.state) (tR:Restr.Expression) : Restr.Expression option =
     (print_endl "WIP;Restr_Expression_simSubst"; SOME tR)
 ;
 
 fun
-  Stmt_Expression_Expression_simSubst  (ss:simSubst.state) (tS:Stmt.Expression.Expression) : Stmt.Expression.Expression option =
+  Stmt_Expression_Expression_simSubst  (ssz:simSubst.state) (tS:Stmt.Expression.Expression) : Stmt.Expression.Expression option =
     (print_endl "WIP;Stmt_Expression_Expression_simSubst"; SOME tS)
 ;
 
 fun
-  Prop_Expression_Expression_simSubst  (ss:simSubst.state) (ttp:Prop.Expression.Expression) : Prop.Expression.Expression option =
+  Prop_Expression_Expression_simSubst  (ssz:simSubst.state) (ttp:Prop.Expression.Expression) : Prop.Expression.Expression option =
     (print_endl "WIP;Prop_Expression_Expression_simSubst"; SOME ttp)
 ;
 
@@ -5102,7 +5109,7 @@ fun EqDef_Stmt_Expression (A':LVariable) (B': LVariable) : Stmt_Expression = (
 
 {x|phi}[x/W]
 Class (Bind W phi)
-Class: LBoundProp_Expression -> Prop_Expression
+Classz: LBoundProp_Expression -> Prop_Expression
 Forall: LBoundProp_Expression -> Prop_Expression
 
 (Bind W phi)[x/W] = (Bind W phi)[]
