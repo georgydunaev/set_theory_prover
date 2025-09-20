@@ -4351,14 +4351,14 @@ fun cheat_Stmt_Expression wau l f = (Stmt_Expression wau l f);
 (** Rule: Weakening **)
 fun Weakening_Stmt_Expression (A:Prop.Expression expression) ((EInject (HA (ApStmt (th, tGamma, tB)))):Stmt.Expression) : Stmt.Expression =
   case tGamma of
-    Ctx_Expre_id C1 =>
+    EInject (Ctx_Expre_id C1) => (
 (**
     EQuote gamma => (
       case gamma of
         (XCtx C1) =>
 **)
-        ApStmt_Expression (th, EInject (
-        Ctx_Expre_id ((*EInject*) (HL (LpCons (A,C1))))
+        AStmt_Expression (th, EInject (
+        Ctx_Expre_id ((*EInject*) (HL (LpCons (A,EInject C1))))
         (** XCtx (A::C1) **)
         ), tB)
     )
@@ -4368,7 +4368,7 @@ fun Weakening_Stmt_Expression (A:Prop.Expression expression) ((EInject (HA (ApSt
 (** Rule: Weak **)
 fun Weak_Stmt_Expression ((EQuote (XCtx l)):Ctx.Expression) ((AStmt_Expression (th, tGamma, tB)):Stmt.Expression) : Stmt.Expression =
   case tGamma of
-    Ctx_Expre_id C1 =>
+    Einject (Ctx_Expre_id C1) =>
 (**
     EQuote gamma => (
       case gamma of
