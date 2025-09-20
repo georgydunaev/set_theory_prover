@@ -4450,7 +4450,9 @@ fun Ident_Stmt_Expression
 TODO: add a check that Fau = Fau'
 **)
 fun Cut_Stmt_Expression
-  (EInject (HA (ApStmt (Fau, tGamma1, tA))):Stmt.Expression)    (EInject (HA (ApStmt (Fau', tGamma2, tB))):Stmt.Expression) : Stmt.Expression =
+  (EInject (HA (ApStmt (Fau , tGamma1, tA))):Stmt.Expression)
+  (EInject (HA (ApStmt (Fau', tGamma2, tB))):Stmt.Expression)
+  : Stmt.Expression =
   case (tGamma1, tGamma2) of
     (EInject (Ctx_t2Expre_tmp gamma1),
      EInject (Ctx_t2Expre_tmp gamma2)) => (
@@ -4477,17 +4479,20 @@ fun ImplTerm (tA:Prop.Expression expression) (tB:Prop.Expression expression) : P
   | (_,_) => raise (excErr "WIP: ImplTerm")
 *)
 
-fun liftNullary consta : Prop.Expression expression = EQuote consta;
+(*EInject (Ctx_t2Expre_tmp !*)
+
+fun liftNullary consta : Prop.Expression expression =
+  EInject (HInject consta);(*?*)
 
 fun liftUnaryTerm oper (tA:Prop.Expression expression) : Prop.Expression expression =
   case tA of
-    EQuote fA => EQuote (oper fA)
+    EInject (HInject fA) => EInject (HInject (oper fA))
   | _         => raise (excErr "WIP: liftUnaryTerm")
 ;
 
 fun liftBinaryTerm oper (tA:Prop.Expression expression) (tB:Prop.Expression expression) : Prop.Expression expression =
   case (tA,tB) of
-    (EQuote fA, EQuote fB) => EQuote (oper fA fB)
+    (EInject (HInject fA), EInject (HInject fB)) => EInject (HInject (oper fA fB))
   | (_,_)                  => raise (excErr "WIP: liftBinaryTerm")
 ;
 (*
@@ -4504,7 +4509,7 @@ fun ExisTerm vty = liftUnaryTerm (Exis vty);
 
 fun Prop_Expression_Expression_subst (va:Large.Obj.Expression) (lvl:Nat.t) (xm:Variable) x =
   case x of
-    EQuote fA =>  Option.map EQuote (Prop_Expression_subst va lvl xm fA)
+    EInject (HInject fA) =>  Option.map (EInject o HInject) (Prop_Expression_subst va lvl xm fA)
   | _         => raise (excErr "WIP: Prop_Expression_Expression_subst")
 ;
 
@@ -4514,23 +4519,37 @@ fun Prop_Expression_Expression_subst (va:Large.Obj.Expression) (lvl:Nat.t) (xm:V
 ------------------------- ImplL
 ((A -> B), l |- C)
 **)
-fun ImplL_Stmt_Expression ((ApStmt (Fau, tGamma1, tA)):Stmt.Expression) ((ApStmt (Fau, tGamma2, tC)):Stmt.Expression) : Stmt.Expression =
+fun ImplL_Stmt_Expression
+(*DEL
+  ((ApStmt (Fau, tGamma1, tA)):Stmt.Expression)
+  ((ApStmt (Fau, tGamma2, tC)):Stmt.Expression)
+   : Stmt.Expression =
   case (tGamma1, tGamma2) of
     (EQuote gamma1, EQuote gamma2) => (
+      case (gamma1, gamma2) of
+)*)
+  (EInject (HA (ApStmt (Fau , tGamma1, eeA))):Stmt.Expression)
+  (EInject (HA (ApStmt (Fau', tGamma2, eeC))):Stmt.Expression)
+  : Stmt.Expression = (EInject (HA (
+  case eeA of (EInject (HInject tA)) =>
+  case (tGamma1, tGamma2) of
+    (EInject (Ctx_t2Expre_tmp gamma1),
+     EInject (Ctx_t2Expre_tmp gamma2)) => (
       case (gamma1, gamma2) of
         (XCtx Ant1, XCtx Ant2) =>
   (case Ant2 of
     [] => ERROR "ImplL: There are no assumptions in the Ctx.Expression of T2."
   | tB :: l =>
     if (Ctx_eq (XCtx Ant1) (XCtx l)) then (
-      Stmt_Expression_show (ApStmt (Fau, EQuote (XCtx Ant1), tA));
-      Stmt_Expression_show (ApStmt (Fau, EQuote (XCtx Ant2), tC));
+      Stmt.Expression.show (AStmt_Expression (Fau, Ctx_EQuote (XCtx Ant1), eeA));
+      Stmt.Expression.show (AStmt_Expression (Fau, Ctx_EQuote (XCtx Ant2), eeC));
       ERROR "ImplL: contexts do not coincide."
     ) else
-      (ApStmt (Fau, EQuote (XCtx ((ImplTerm tA tB)::l)), tC))
+      (ApStmt (Fau, Ctx_EQuote (XCtx ((Impl tA tB)::l)), eeC))
   )
   | (_,_) => raise (excErr "WIP: ImplL_Stmt_Expression")
   )
+  )))
 ;
 
 
@@ -4540,15 +4559,18 @@ fun ImplL_Stmt_Expression ((ApStmt (Fau, tGamma1, tA)):Stmt.Expression) ((ApStmt
 --------------- ImprR/Ded
 (l |- (A -> B))
 **)
-fun ImplR_Stmt_Expression ((ApStmt (Fau, tGamma, tB)):Stmt.Expression):Stmt.Expression =
+fun ImplR_Stmt_Expression
+  ((ApStmt (Fau, tGamma, tB)):Stmt.Expression)
+  : Stmt.Expression = (EInject (HA (
   case tGamma of
-    EQuote gamma => (
+    EInject (Ctx_t2Expre_tmp gamma) => (
       case gamma of
         XCtx Al =>
   case Al of
     [] => ERROR "ImplR: There are no assumptions in the Ctx."
-  | tA :: l => (ApStmt (Fau, EQuote (XCtx l), (ImplTerm tA tB)))
+  | tA :: l => (ApStmt (Fau, Ctx_EQuote (XCtx l), (ImplTerm ((EInject (HInject tA)) tB)))
 )
+  )))
 ;
 
 (** Rule: Or Right:**)
@@ -5098,8 +5120,8 @@ fun MP_Stmt_Expression (A:Stmt.Expression)(AtoB:Stmt.Expression) : Stmt.Expressi
           ERROR ("MP: antecedental formula"^" is different from "^".")
         )
       else (
-        Stmt_Expression_show A;
-        Stmt_Expression_show AtoB;
+        Stmt.Expression.show A;
+        Stmt.Expression.show AtoB;
         ERROR "MP: contexts do not coincide."
       )
     end
@@ -5356,8 +5378,8 @@ struct
   val PowSetAx = PowSetAx_Stmt_Expression;
   val PowDef = PowDef_Stmt_Expression;
 
-  fun show_proof (th:Thm) = (print_endl "(proof is not stored in memory)"; Stmt_Expression_show th);
-  fun prf_show (th:Thm) = (print_endl "(proof is not stored in memory)"; Stmt_Expression_show th);
+  fun show_proof (th:Thm) = (print_endl "(proof is not stored in memory)"; Stmt.Expression.show th);
+  fun prf_show (th:Thm) = (print_endl "(proof is not stored in memory)"; Stmt.Expression.show th);
 end
 ;
 ****)
@@ -5378,7 +5400,7 @@ struct
   (*|    _   => raise (excErr "proof: No Proof!") *)
   ;
 
-  fun Thm_show th = Stmt_Expression_show (Stmt_Expression th);
+  fun Thm_show th = Stmt.Expression.show (Stmt_Expression th);
 
     (** Inference rules **)
 
@@ -5919,7 +5941,7 @@ fun ForaR_tac (y:Variable)(*(ty:Large_Type)*)(g:Goal) : Goal list * Validation =
       NONE => (raise (excErr "ForaR_tac: such substitution is not possible!"))
     | SOME Ayx =>
       let val newgoal = (ApStmt (th, (EQuote (XCtx Ant)), (EQuote Ayx))) in (
-      Stmt_Expression_show newgoal;
+      Stmt.Expression.show newgoal;
       ([newgoal], (ForaR_tac_val (EQuote A) y x ty))
       ) end
   )
@@ -6047,7 +6069,7 @@ fun ExisL_tac (y: Variable)(g:Goal) : Goal list * Validation =
         NONE => (raise (excErr "ExisL_tac: such substitution is not possible!"))
       | SOME Ayx => (
       let val newgoal = (ApStmt (th, (EQuote (XCtx ((EQuote Ayx)::l))), (EQuote B))) in (
-      Stmt_Expression_show newgoal;
+      Stmt.Expression.show newgoal;
       ([newgoal], (ExisL_tac_val (EQuote A) y x ty))
       ) end
   ))
@@ -6114,7 +6136,7 @@ fun ForaL_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
         NONE => (raise (excErr "ForaL_tac: such substitution is not possible!"))
       | SOME Atx =>
       let val newgoal = (ApStmt (th, (EQuote (XCtx ((EQuote Atx)::l))), (EQuote Kon))) in (
-      Stmt_Expression_show newgoal;
+      Stmt.Expression.show newgoal;
       ([newgoal], (ForaL_tac_val (EQuote A) va x))
       ) end
   end
@@ -6151,7 +6173,7 @@ fun ExisR_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
       | SOME Atx =>
         (*let val _ = print_endl ("debug2: "^ (Prop_Expression_dStr Atx)) in*)
       let val newgoal = (ApStmt (th, (EQuote (XCtx Ant)), (EQuote Atx))) in (
-      Stmt_Expression_show newgoal;
+      Stmt.Expression.show newgoal;
       ([newgoal], (ExisR_tac_val (EQuote A) va x))
       ) end
   end
@@ -6279,7 +6301,7 @@ val p_AtoA_goal : Goal = (ApStmt (Fau, (EQuote (XCtx [])), (EQuote (InXY --> InX
 val current_goal : Goal ref = ref p_AtoA_goal;
 val goal_tree:GoalTree ref = ref (CLeaf p_AtoA_goal);
 
-val Goal_show = Stmt_Expression_show;
+val Goal_show = Stmt.Expression.show;
 val Goals_show = map Goal_show;
 
 fun firstSome (aol :('a option) list): 'a option = (
@@ -6881,14 +6903,14 @@ let open GlobVar in
   print_endl "1. Class comprehension axiom schema";
   Thm_show (check (ComprAx_prf vX phi));
   print_endl "2. Heredity axiom";
-  Stmt_Expression_show ([], Impl (And (Set tA) (Sub tB tA)) (Set tB));
+  Stmt.Expression.show ([], Impl (And (Set tA) (Sub tB tA)) (Set tB));
   print_endl "3. Powerset axiom";
   Thm_show (check (PowSetAx_prf tA));
   print_endl "4. Epsilon induction axiom";
   Thm_show (check (EpsIndAx_prf tK));
 *)
   print_endl "5. Limitation of size axiom";
-  Stmt_Expression_show (ApStmt (Fau, (EQuote (XCtx [])), (EQuote (Iff (Neg (Set ctX)) (Exis (vT,OClass) (And (Func ctT) (Sub Sets (Image ctT ctX))))))));
+  Stmt.Expression.show (ApStmt (Fau, (EQuote (XCtx [])), (EQuote (Iff (Neg (Set ctX)) (Exis (vT,OClass) (And (Func ctT) (Sub Sets (Image ctT ctX))))))));
 (*
 (X in V) <--> forall (f function) exists (a set) forall (x in X) : (f(x) =/= y)
 *)
@@ -6917,7 +6939,7 @@ let open GlobVar in
 
   print_endl "Axiom of limitation of size:";
   print_endl "(Sets tight)";
-  Stmt_Expression_show (ApStmt (Fau, (EQuote (XCtx [])), (EQuote (Impl (Neg (Set ctX)) (Exis (vT,OClass) (And (Func ctT) (Sub Sets (Image ctT ctX))))))));
+  Stmt.Expression.show (ApStmt (Fau, (EQuote (XCtx [])), (EQuote (Impl (Neg (Set ctX)) (Exis (vT,OClass) (And (Func ctT) (Sub Sets (Image ctT ctX))))))));
   print_endl "(Sets universe)";
   ()
   end
@@ -7387,7 +7409,7 @@ if show_tests then let
 in () end else ();
 
 (*
-Stmt_Expression_show ([],
+Stmt.Expression.show ([],
 *)
 (* OR "not (z small in U)"
 (z large in U)
@@ -7520,7 +7542,7 @@ fun main_DEMO() = (
   val _ = copyContentBetweenMarkers inFile;
   (*
     val thm_3_3_goal:Goal = ([], (In tB tA)-->(Set tB) );
-    val _ = Stmt_Expression_show thm_3_3_goal;
+    val _ = Stmt.Expression.show thm_3_3_goal;
     val thm1 = SetDef vB vx;
     val _ = Thm_show (thm1);
     val f = (Iff (Set tB) (Exis vx (In tx tB)));
