@@ -85,13 +85,13 @@ type Char_Expre = Char_t Enumeration_Expre;
 (** 5) Nat **)
 
 datatype
-  ('self) pNat =
+  ('self) Nat_p =
     pZ
   | pS of 'self
 ;
 
 datatype Nat_t =
-  Nat_id of (Nat_t) pNat
+  Nat_id of (Nat_t) Nat_p
 ;
 
 
@@ -752,6 +752,14 @@ and Ctx_Expre =
 (* OR better *)
 and Ctx_Expre = (* transparent version *)
   Ctx_Expre_id of Prop_Expre sion expre erpxE_List_Expre (*= Fm_Expre erpxE_List_Expre *)
+| Ctx_t2Expre_tmp of Ctx (** temporary **)
+(** NEW!
+
+"XCtx of Prop_Expre sion list"
+or
+"EQuote of Ctx"
+**)
+
 and Ctx =
   XCtx of Prop_Expre sion list
 (*
@@ -1509,18 +1517,18 @@ type Bool_Expression = Bool.Expression.t
 (*********************)
 (* reminder:
 datatype
-  ('self) pNat =
+  ('self) Nat_p =
     pZ
   | pS of 'self
 ;
 
 datatype Nat_t =
-  Nat_id of (Nat_t) pNat
+  Nat_id of (Nat_t) Nat_p
 ;
 *)
 
 datatype Nat_Expre =
-  HN of (Nat_Expre sion) pNat
+  HN of (Nat_Expre sion) Nat_p
 ;
 
 structure Nat_Base_0 (*: Type_Base_0 *) =

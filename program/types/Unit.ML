@@ -37,6 +37,7 @@ no need?
 val Unit_Expression_dStr_ref            :
    (Unit_Expression            -> string           ) ref = ref blank_dStr;
 *)
+fun Unit_EQuote n = EInject (HInject n);
 
 val Unit_Expression_Expression_dStr_ref :
    (dStr_state -> Unit.Expression.Expression -> string           ) ref = ref blank_dStr;
@@ -102,9 +103,9 @@ val _ =
 (* <tests> *)
 
 val     EAsterisk = NumQuote     Asterisk;
-val    EEAsterisk =   EQuote    EAsterisk;
-val   EEEAsterisk =   EQuote   EEAsterisk;
-val  EEEEAsterisk =   EQuote  EEEAsterisk;
+val    EEAsterisk = Unit_EQuote    EAsterisk;
+val   EEEAsterisk = Unit_EQuote   EEAsterisk;
+val  EEEEAsterisk = Unit_EQuote  EEEAsterisk;
 (*
 val as0:Value =                    VUnit ( Asterisk)  ;
 val as1:Value = VInject (EInject (HVUnit (EAsterisk)));
@@ -112,9 +113,9 @@ val as1:Value = VInject (EInject (HVUnit (EAsterisk)));
 
 
 
-val    EEAsterisk = EQuote    EAsterisk;
+val    EEAsterisk = Unit_EQuote    EAsterisk;
 val   REEAsterisk = ELazy    EEAsterisk;
-val  EREEAsterisk = EQuote  REEAsterisk;
+val  EREEAsterisk = Unit_EQuote  REEAsterisk;
 val REREEAsterisk = ELazy  EREEAsterisk;
 
 

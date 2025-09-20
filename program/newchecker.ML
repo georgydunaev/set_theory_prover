@@ -239,8 +239,9 @@ WHAT: forbid the use of function HInject and type expre.
  HOW: via Opaque signature
  WHY: the type 'a_Expression must be an expression for real.
 *)
+(*****BAD
 fun EQuote (x:'a_Expre sion) : 'a_Expre sion expression = EInject (HInject x); (*suspicious! -_-*)
-
+*******************)
 (*
 type Variable = qVariable;
 *)
@@ -4365,28 +4366,58 @@ fun Weakening_Stmt_Expression (A:Prop.Expression expression) ((EInject (HA (ApSt
   | _ => raise (excErr "WIP: Weakening_Stmt_Expression")
 ;
 
+(* fun Ctx2Ctx_Expression = *)
+fun Prop_Expression_List_Expression_concat 
+(EInject (HL l1):Prop.Expression.Expre erpxE_List_Expre sion) 
+(EInject (HL l2):Prop.Expression.Expre erpxE_List_Expre sion)
+: Prop.Expression.Expre erpxE_List_Expre sion
+= 
+  case l1 of
+    LpNil => EInject (HL l2)
+  | LpCons (fee, EInject (HL w)) => EInject (HL LpNil)
+  (** of 'a * 'self  TODO!!!! **)
+;
+
 (** Rule: Weak **)
-fun Weak_Stmt_Expression ((EQuote (XCtx l)):Ctx.Expression) ((AStmt_Expression (th, tGamma, tB)):Stmt.Expression) : Stmt.Expression =
+fun Ctx_EQuote ctx = EInject (Ctx_t2Expre_tmp ctx);
+
+fun Weak_Stmt_Expression 
+((EInject (Ctx_t2Expre_tmp (XCtx l))):Ctx.Expression)
+(*((AStmt_Expression (th, tGamma, tB)):Stmt.Expression)*)
+((EInject (HA (ApStmt (th, tGamma, tB)))):Stmt.Expression)
+: Stmt.Expression =
   case tGamma of
-    Einject (Ctx_Expre_id C1) =>
+   (** GOOD, TODO LATER
+   Einject (Ctx_Expre_id C1) => ...
+   **)
+   EInject (Ctx_t2Expre_tmp (XCtx C1)) => (
 (**
-    EQuote gamma => (
+    EQuote gamma => ()
       case gamma of
         XCtx C1 =>
- **)
+**)
  (* todo: move operations on lists to expressions *)
-  (ApStmt (th, EQuote (XCtx (l @ C1)), tB))
+    (AStmt_Expression
+      (
+        th,
+        EInject (Ctx_t2Expre_tmp (XCtx (l @ C1))),
+(*        EQuote (XCtx (l @ C1)),*)
+
+        tB
+      )
+    )
     )
   | _ => raise (excErr "WIP: Weak_Stmt_Expression")
 ;
 
 (** Rule: InCtx **)
-fun InCtx_Stmt_Expression ((EQuote (XCtx l)):Ctx expression) ((ApStmt (th, tGamma, tB)):Stmt.Expression) : Stmt.Expression =
+fun InCtx_Stmt_Expression (EInject (Ctx_t2Expre_tmp (XCtx l)):Ctx.Expression) (EInject (HA (ApStmt (th, tGamma, tB))):Stmt.Expression) : Stmt.Expression =
   case tGamma of
-    EQuote gamma => (
+    EInject (Ctx_t2Expre_tmp gamma) => (
       case gamma of
         XCtx C1 =>
-  (ApStmt (th, EQuote (XCtx (C1 @ l)), tB))
+  EInject (HA (ApStmt (th, EInject (Ctx_t2Expre_tmp (XCtx (C1 @ l))), tB))
+    )
     )
   | _ => raise (excErr "WIP: InCtx_Stmt_Expression")
 ;
@@ -4397,8 +4428,12 @@ fun InCtx_Stmt_Expression ((EQuote (XCtx l)):Ctx expression) ((ApStmt (th, tGamm
 A|-A
 **)
 
-fun Ident_Stmt_Expression (th:Theory.Expression) (tA:Prop.Expression expression) : Stmt_Expression =
-  (ApStmt (th, EQuote (XCtx [tA]), tA));
+fun Ident_Stmt_Expression
+  (th:Theory.Expression)
+  (eeA:Prop.Expression expression) : Stmt.Expression =
+  case eeA of
+    (EInject (HInject tA)) =>
+  EInject (HA (ApStmt (th, Ctx_EQuote (XCtx [tA]), eeA)));
 
 (* The following rule is too general, but should I tolerate it? *)
 (** Rule: Cut  **)
@@ -4411,18 +4446,25 @@ fun Ident_Stmt_Expression (th:Theory.Expression) (tA:Prop.Expression expression)
       (C1,C2|-B)
 **)
 
-fun Cut_Stmt_Expression ((ApStmt (Fau, tGamma1, tA)):Stmt.Expression) ((ApStmt (Fau, tGamma2, tB)):Stmt.Expression) : Stmt_Expression =
+(**
+TODO: add a check that Fau = Fau'
+**)
+fun Cut_Stmt_Expression
+  (EInject (HA (ApStmt (Fau, tGamma1, tA))):Stmt.Expression)    (EInject (HA (ApStmt (Fau', tGamma2, tB))):Stmt.Expression) : Stmt.Expression =
   case (tGamma1, tGamma2) of
-    (EQuote gamma1, EQuote gamma2) => (
+    (EInject (Ctx_t2Expre_tmp gamma1),
+     EInject (Ctx_t2Expre_tmp gamma2)) => (
       case (gamma1, gamma2) of
         (XCtx C1, XCtx l2) =>
   (case l2 of
     [] => ERROR "There are no assumptions in the Ctx.Expression of T2."
   | tA' :: C2 =>
-  (if not(Prop_Expression_Expression_eq tA tA') then
+  (if not(Prop.Expression.Expression.eq tA (EInject (HInject tA'))) then
     ERROR "Formulas A and A' are different."
   else
-    (ApStmt (Fau, EQuote (XCtx (C1 @ C2)), tB))
+    (EInject ( HA
+    (ApStmt (Fau, Ctx_EQuote (XCtx (C1 @ C2)), tB))
+    ))
   ))
   )
   | (_,_) => raise (excErr "WIP: Cut_Stmt_Expression")
@@ -4472,7 +4514,7 @@ fun Prop_Expression_Expression_subst (va:Large.Obj.Expression) (lvl:Nat.t) (xm:V
 ------------------------- ImplL
 ((A -> B), l |- C)
 **)
-fun ImplL_Stmt_Expression ((ApStmt (Fau, tGamma1, tA)):Stmt.Expression) ((ApStmt (Fau, tGamma2, tC)):Stmt.Expression) : Stmt_Expression =
+fun ImplL_Stmt_Expression ((ApStmt (Fau, tGamma1, tA)):Stmt.Expression) ((ApStmt (Fau, tGamma2, tC)):Stmt.Expression) : Stmt.Expression =
   case (tGamma1, tGamma2) of
     (EQuote gamma1, EQuote gamma2) => (
       case (gamma1, gamma2) of
@@ -4516,7 +4558,7 @@ fun ImplR_Stmt_Expression ((ApStmt (Fau, tGamma, tB)):Stmt.Expression):Stmt.Expr
 (l |- A \/ B)
 **)
 
-fun Or1R_Stmt_Expression (f2:Prop_Expression_Expression)(m:Stmt.Expression): Stmt_Expression =
+fun Or1R_Stmt_Expression (f2:Prop_Expression_Expression)(m:Stmt.Expression): Stmt.Expression =
   case m of
     (ApStmt (wau,tg,f1)) => (ApStmt (wau,tg,(Or_Expression f1 f2)))
 
@@ -4527,7 +4569,7 @@ fun Or1R_Stmt_Expression (f2:Prop_Expression_Expression)(m:Stmt.Expression): Stm
 (l |- A \/ B)
 **)
 
-fun Or2R_Stmt_Expression (f1:Prop_Expression_Expression)(m:Stmt.Expression): Stmt_Expression =
+fun Or2R_Stmt_Expression (f1:Prop_Expression_Expression)(m:Stmt.Expression): Stmt.Expression =
   case m of
     (ApStmt (wau,g,f2)) => (ApStmt (wau,g,(Or_Expression f1 f2)))  (* G = (XCtx l) *)
 ;
@@ -4546,7 +4588,7 @@ fun assert_same_theories funame wau1 wau2 =
   )
 
 
-fun OrL_Stmt_Expression (s1:Stmt.Expression)(s2:Stmt.Expression): Stmt_Expression =
+fun OrL_Stmt_Expression (s1:Stmt.Expression)(s2:Stmt.Expression): Stmt.Expression =
   let
     (*val default_output = OrL_? s1 s2*)
   in
@@ -4598,7 +4640,7 @@ fun OrL_Stmt_Expression (s1:Stmt.Expression)(s2:Stmt.Expression): Stmt_Expressio
 ------------------ (And1L B)
 ((A /\ B), l |- C)
 **)
-fun And1L_Stmt_Expression (tB:Prop_Expression_Expression)(s:Stmt.Expression): Stmt_Expression =
+fun And1L_Stmt_Expression (tB:Prop_Expression_Expression)(s:Stmt.Expression): Stmt.Expression =
   (case s of
     ApStmt (wau, tGamma, tKon) =>
   (case tGamma of
@@ -4622,7 +4664,7 @@ fun And1L_Stmt_Expression (tB:Prop_Expression_Expression)(s:Stmt.Expression): St
 ------------------
 ((A /\ B), l |- C)
 **)
-fun And2L_Stmt_Expression (tA:Prop_Expression_Expression)(s:Stmt.Expression): Stmt_Expression =
+fun And2L_Stmt_Expression (tA:Prop_Expression_Expression)(s:Stmt.Expression): Stmt.Expression =
   (case s of
     (ApStmt (wau, tGamma, tC)) =>
   (case tGamma of
@@ -4645,7 +4687,7 @@ fun And2L_Stmt_Expression (tA:Prop_Expression_Expression)(s:Stmt.Expression): St
 **)
 
 (*** UNFINISHED!!! ***)
-fun AndR_Stmt_Expression (s1:Stmt.Expression)(s2:Stmt.Expression): Stmt_Expression =
+fun AndR_Stmt_Expression (s1:Stmt.Expression)(s2:Stmt.Expression): Stmt.Expression =
   (case s1 of
     (ApStmt (Fau, EQuote (XCtx l ), tA)) =>
   (case s2 of
@@ -4665,7 +4707,7 @@ fun AndR_Stmt_Expression (s1:Stmt.Expression)(s2:Stmt.Expression): Stmt_Expressi
 ------------------
 ((Neg A), l |- B)
 **)
-fun NegL_Stmt_Expression (tf:Prop_Expression_Expression)(s:Stmt.Expression): Stmt_Expression = (
+fun NegL_Stmt_Expression (tf:Prop_Expression_Expression)(s:Stmt.Expression): Stmt.Expression = (
   case s of
     (ApStmt (Fau, (EQuote (XCtx l)), tA)) =>
       Stmt_Expression Fau (EQuote (XCtx ((NegTerm tA)::l))) tf
@@ -4678,7 +4720,7 @@ fun NegL_Stmt_Expression (tf:Prop_Expression_Expression)(s:Stmt.Expression): Stm
 --------------
 (l |- (Neg A))
 **)
-fun NegR_Stmt_Expression (s:Stmt.Expression): Stmt_Expression =
+fun NegR_Stmt_Expression (s:Stmt.Expression): Stmt.Expression =
   (case s of
     (ApStmt (wau, (EQuote (XCtx Ant)), (EQuote tKon))) =>
   (case tKon of
@@ -4700,7 +4742,7 @@ fun NegR_Stmt_Expression (s:Stmt.Expression): Stmt_Expression =
 -------------------- ForaL [(t is free for x in A)]
 ((Fora x A), l |- B)
 **)
-fun ForaL_Stmt_Expression (tA:Prop_Expression_Expression)(va:Large.Obj.Expression)(x:Variable)(d:Stmt.Expression) : Stmt_Expression =
+fun ForaL_Stmt_Expression (tA:Prop_Expression_Expression)(va:Large.Obj.Expression)(x:Variable)(d:Stmt.Expression) : Stmt.Expression =
   case d of
     (ApStmt (wau, (EQuote (XCtx Atxl)), tB)) =>
   (case Atxl of
@@ -4726,7 +4768,7 @@ fun ForaL_Stmt_Expression (tA:Prop_Expression_Expression)(va:Large.Obj.Expressio
 (l |- (Exis x A))
 **)
 
-fun ExisR_Stmt_Expression (tA:Prop.Expression expression)(va:Large.Obj.Expression)(x:Variable)(d:Stmt.Expression) : Stmt_Expression =
+fun ExisR_Stmt_Expression (tA:Prop.Expression expression)(va:Large.Obj.Expression)(x:Variable)(d:Stmt.Expression) : Stmt.Expression =
   case d of
     (ApStmt (wau, (EQuote (XCtx l)), Atx)) =>
   (case Prop_Expression_Expression_subst va Nat.zero x tA of
@@ -4746,7 +4788,7 @@ fun ExisR_Stmt_Expression (tA:Prop.Expression expression)(va:Large.Obj.Expressio
 ------------------- [(y is free for x in A) & (y is not free in (Fora x A),l)]
 (l |- (Fora x A))
 **)
-fun ForaR_Stmt_Expression (tA:Prop_Expression_Expression)(y:Variable)(x:Variable)(ty:Large_Type)(d:Stmt.Expression) : Stmt_Expression =
+fun ForaR_Stmt_Expression (tA:Prop_Expression_Expression)(y:Variable)(x:Variable)(ty:Large_Type)(d:Stmt.Expression) : Stmt.Expression =
   case d of
     (ApStmt (wau, (EQuote (XCtx l)), tAyx)) =>
   let
@@ -4780,7 +4822,7 @@ fun ForaR_Stmt_Expression (tA:Prop_Expression_Expression)(y:Variable)(x:Variable
 ((Exis x A), l |- B)
 **)
 
-fun ExisL_Stmt_Expression (tA:Prop_Expression_Expression)(y:Variable)(x:Variable)(ty:Large_Type)(d:Stmt.Expression) : Stmt_Expression =
+fun ExisL_Stmt_Expression (tA:Prop_Expression_Expression)(y:Variable)(x:Variable)(ty:Large_Type)(d:Stmt.Expression) : Stmt.Expression =
     case d of
       (ApStmt (wau, (EQuote (XCtx tAyxl)), tB)) =>
     (case tAyxl of
@@ -4805,7 +4847,7 @@ fun ExisL_Stmt_Expression (tA:Prop_Expression_Expression)(y:Variable)(x:Variable
 
 (** SubDef **)
 
-fun SubDef_Stmt_Expression (A':LVariable)(B':LVariable)(x':LVariable): Stmt_Expression = (
+fun SubDef_Stmt_Expression (A':LVariable)(B':LVariable)(x':LVariable): Stmt.Expression = (
   if (x'=A') orelse (x'=B') then
       ERROR ("SubDef: " ^ "this bound variable can't be used.")
   else
@@ -4820,7 +4862,7 @@ fun SubDef_Stmt_Expression (A':LVariable)(B':LVariable)(x':LVariable): Stmt_Expr
 
 
 (** SetDef **)
-fun SetDef_Stmt_Expression (B':LVariable)(x':LVariable): Stmt_Expression = (
+fun SetDef_Stmt_Expression (B':LVariable)(x':LVariable): Stmt.Expression = (
   if (x'=B') then
       ERROR ("SetDef: " ^ "this bound variable can't be used.")
       (* can be "x' should be not free in class B" *)
@@ -4851,7 +4893,7 @@ fun CTX_WSelect (A:Prop_Expression) (c:Ctx) : Ctx.Expression =
   A::(removeFirstOcc A c)
 ;
 
-fun WSelect (A:Prop_Expression) (th:Stmt.Expression) : Stmt_Expression =
+fun WSelect (A:Prop_Expression) (th:Stmt.Expression) : Stmt.Expression =
   case th of
     ((Ant, Kon), p) =>
     Stmt_Expression (CTX_WSelect A Ant) Kon (WSelect_prf p A)
@@ -4868,7 +4910,7 @@ fun doubleFirstPos (c:Ctx) : Ctx.Expression =
 (*fun Goal_Double (g:Goal) : Goal =
 ((doubleFirstPos Ant), Kon)*)
 
-fun Double (c:Stmt.Expression) : Stmt_Expression =
+fun Double (c:Stmt.Expression) : Stmt.Expression =
   case c of
     ((Ant, Kon), p) =>
     Stmt_Expression (doubleFirstPos Ant) Kon (Double_prf p)
@@ -4941,7 +4983,7 @@ val Top = FTop;
 val Top = FRef (AU "Top" sTop) (ref (Bot-->Bot))
 *)
 (** Rule: A0 **)
-fun A0_Stmt_Expression (x:Variable) : Stmt_Expression = Stmt_Expression Fau (EQuote (XCtx [])) (EQuote (Exis (x,OClass) Top));
+fun A0_Stmt_Expression (x:Variable) : Stmt.Expression = Stmt_Expression Fau (EQuote (XCtx [])) (EQuote (Exis (x,OClass) Top));
 
 (****  used to work
 fun A1 (Gamma:Ctx)(A:Prop_Expression)(B:Prop_Expression) : Thm =
@@ -5005,7 +5047,7 @@ fun A2 (A:Prop_Expression)(B:Prop_Expression)(C:Prop_Expression) : Thm =
 
 
 (** Co-Necessitation holds in F **)
-fun Credo_Stmt_Expression (GFPrA:Stmt.Expression) : Stmt_Expression =
+fun Credo_Stmt_Expression (GFPrA:Stmt.Expression) : Stmt.Expression =
   case GFPrA of
     (ApStmt (th, (EQuote (XCtx l)), (EQuote FPrA))) =>
       (
@@ -5025,7 +5067,7 @@ fun Credo_Stmt_Expression (GFPrA:Stmt.Expression) : Stmt_Expression =
 ;
 
 (** Necessitation **)
-fun Omnis_Stmt_Expression (TGA:Stmt.Expression) : Stmt_Expression =
+fun Omnis_Stmt_Expression (TGA:Stmt.Expression) : Stmt.Expression =
       (ApStmt (Fau, (EQuote (XCtx [])), (EQuote (FTruth TGA))))
 ;
 (*
@@ -5034,7 +5076,7 @@ fun Omnis_Stmt_Expression (TGA:Stmt.Expression) : Stmt_Expression =
       (ApStmt (Fau, (XCtx []), FTruth (CEnc (VTheory_Expression Fau), CEnc (VCtx G), CEnc (VProp_Expression A))))
 ;
 *)
-fun MP_Stmt_Expression (A:Stmt.Expression)(AtoB:Stmt.Expression) : Stmt_Expression =
+fun MP_Stmt_Expression (A:Stmt.Expression)(AtoB:Stmt.Expression) : Stmt.Expression =
   case A of
     (ApStmt (th, (EQuote (XCtx l1)), (EQuote FA1))) =>
   case AtoB of
@@ -5069,7 +5111,7 @@ fun MP_Stmt_Expression (A:Stmt.Expression)(AtoB:Stmt.Expression) : Stmt_Expressi
 |-(((A-->B)/\(B-->A))-->(A<->B))/\((A<->B)-->((A-->B)/\(B-->A)))
 **)
 
-fun IffDef_Stmt_Expression (A:Prop_Expression)(B:Prop_Expression) : Stmt_Expression = (
+fun IffDef_Stmt_Expression (A:Prop_Expression)(B:Prop_Expression) : Stmt.Expression = (
   Stmt_Expression Fau (EQuote (XCtx []))
   (EQuote ((((A-->B)/\(B-->A))-->(A<->B))/\((A<->B)-->((A-->B)/\(B-->A)))))
 );
@@ -5105,7 +5147,7 @@ fun IffI (AtoB:Thm)(BtoA:Thm) : Thm =
 *)
 
 (* forall A: forall B: (A=B <-> ((A ⊆ B)/\(B ⊆ A)) ) *)
-fun EqDef_Stmt_Expression (A':LVariable) (B': LVariable) : Stmt_Expression = (
+fun EqDef_Stmt_Expression (A':LVariable) (B': LVariable) : Stmt.Expression = (
   let
     val A = CEVar A'
     val B = CEVar B'
@@ -5188,8 +5230,8 @@ It is assumed, that the user knows what he wants.
 
 
 (** (W in {W|phi}) <-> ((W set)/\(phi)) **)
-(*fun ComprAx_Stmt_Expression (W':LVariable)(phi:Prop_Expression) : Stmt_Expression =*)
-fun ComprAx_Stmt_Expression (bphi:Prop.Expression LBound) : Stmt_Expression =
+(*fun ComprAx_Stmt_Expression (W':LVariable)(phi:Prop_Expression) : Stmt.Expression =*)
+fun ComprAx_Stmt_Expression (bphi:Prop.Expression LBound) : Stmt.Expression =
   case bphi of
     LBind (W', phi) =>
   let
@@ -5216,17 +5258,17 @@ fun ComprAx_Stmt_Expression (bphi:Prop.Expression LBound) : Stmt_Expression =
 ;*)
 
 (** Rule: EpsIndAx **)
-fun EpsIndAx_Stmt_Expression (K:Class.Expression) : Stmt_Expression =
+fun EpsIndAx_Stmt_Expression (K:Class.Expression) : Stmt.Expression =
   Stmt_Expression Fau (EQuote (XCtx [])) (EQuote (Impl (Sub (Power K) K) (Sub Sets K)))
 ;
 
 (** Rule: PowSetAx **)
-fun PowSetAx_Stmt_Expression (A:Class.Expression) : Stmt_Expression =
+fun PowSetAx_Stmt_Expression (A:Class.Expression) : Stmt.Expression =
   Stmt_Expression Fau (EQuote (XCtx [])) (EQuote (Impl (Set A) (Set (Power A))))
 ;
 
 (** Rule: PowDef **)
-fun PowDef_Stmt_Expression (v:LVariable)(K:Class.Expression) : Stmt_Expression =
+fun PowDef_Stmt_Expression (v:LVariable)(K:Class.Expression) : Stmt.Expression =
 (*   (Class_Expression_isFree bovar v K)  ->  ((v.K) constant expression)
 sic! it may be enough, but is not computabely or even , since
 ((v.K) constant) <-> exists (z.(forall v.(z=K))) ??
@@ -5274,7 +5316,7 @@ struct
   type Thm = Stmt_Expression
 
   (** Getters **)
-  fun Stmt_Expression (t:Thm): Stmt_Expression = t;
+  fun Stmt_Expression (t:Thm): Stmt.Expression = t;
 
   (** Inference rules **)
 
@@ -5326,7 +5368,7 @@ struct
   (*type Thm = ThmWithoutPrf.Thm;*)
   type Thm = Stmt_Expression * Prf
 
-  fun Stmt_Expression (t:Thm): Stmt_Expression =
+  fun Stmt_Expression (t:Thm): Stmt.Expression =
     case t of
       (S, P) => S
   ;
@@ -5394,7 +5436,7 @@ struct
 
   (** Derivation of the statement using only proof class. **)
   (* derivation *)
-  fun derive (p:Prf) : Stmt_Expression =
+  fun derive (p:Prf) : Stmt.Expression =
     case p of
       PCheat_prf (ApStmt (wau, l, f)) => (print_endl "cheater"; cheat_Stmt_Expression wau l f) (*raise (excErr "PCheat_prf")*)
     | PWeakening_prf (A,p1) => Weakening_Stmt_Expression A (derive p1)

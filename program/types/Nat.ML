@@ -222,12 +222,29 @@ Prop.: enZero is constant. (The word "constant" here is adjective)
 I.e. it's valuation under assignment doesn't depend on assignment of values to variables.
 It is so, because it has no variables.
 *)
+(*
+"Nat.t2Expre"
+*)
+fun Nat_t2Expre (Nat_id n:Nat.t) : Nat.Expre = HN
+  (
+    case n of
+      pZ   => pZ 
+    | pS m => pS (Nat_t2Expression m)
+  )
+and
+  Nat_t2Expression x = EInject (Nat_t2Expre x)
+;
+
+fun Nat_EQuote n = EInject (HInject n);
+ 
+(**  For Every type afunction from an object to its expression **)
+
 mute ();
 val enm : Nat.Expression = EVar (name "abc");
 (*newest*)
 val en1 : Nat.Expression = EVar (name "n1");
 val en1plus2 : Nat.Expression = ESucc (ESucc (en1));
-val       EEZero = EQuote       EZero;
+val       EEZero = Nat_EQuote       EZero;
 unmute ();
 
 (*  <tests> *)
@@ -236,12 +253,12 @@ val _ = meta_test "print (Nat.Expression.dStr dStr_init EZero)";
 val _ = meta_test "print (Nat.Expression.Expression.dStr dStr_init EEZero)";
 
 PolyML.print_depth 1;
-val      REEZero = ELazy       EEZero;
-val     EREEZero = EQuote     REEZero;
-val    REREEZero = ELazy     EREEZero;
-val   EREREEZero = EQuote   REREEZero;
-val  REREREEZero = ELazy   EREREEZero;
-val EREREREEZero = EQuote REREREEZero;
+val      REEZero =     ELazy        EEZero;
+val     EREEZero = Nat_EQuote      REEZero;
+val    REREEZero =     ELazy      EREEZero;
+val   EREREEZero = Nat_EQuote    REREEZero;
+val  REREREEZero =     ELazy    EREREEZero;
+val EREREREEZero = Nat_EQuote  REREREEZero;
 PolyML.print_depth default_depth;
 
 
