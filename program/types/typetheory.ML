@@ -1083,7 +1083,7 @@ struct
 
   val eq_ref : ((*dStr_state ->*) t -> t -> bool) ref =
     ref (fn a1 => (fn a2 => (a1=a2)));
-  fun eq (*dsz*) a1 a2 = !dStr_ref (*dsz*) a1 a2;
+  fun eq (*dsz*) a1 a2 = !eq_ref (*dsz*) a1 a2;
 
   (*(A_simSubst : simSubst_state -> ''a -> ''a option)*)
 

@@ -4254,7 +4254,7 @@ fun
     case gamma of
       XCtx l =>
         (Option.map XCtx
-        (Option.sequenceOptions (List.map (Prop.Expression.Expression.simSubst  (ssz:simSubst.state)) l))
+        (Option.sequenceOptions (List.map (Prop.Expression.simSubst  (ssz:simSubst.state)) l))
         )
   )
 ;
@@ -4263,7 +4263,7 @@ fun
   Restr_simSubst  (ssz:simSubst.state) (r : Restr) : Restr option =
   case r of
     RSubst (v,uval) => (Option.map (fn e => RSubst e)) (
-    Option_map2 (fn e1 => fn e2 => (e1,e2))
+    Option.mymap2 (fn e1 => fn e2 => (e1,e2))
     (SOME v)
     (* (ClassVariable_simSubst  (ssz:simSubst.state) v) *)
     (Large.Obj.Expression.simSubst  (ssz:simSubst.state) uval)
@@ -4310,7 +4310,7 @@ fun Prop_Expression_Expression_eq (c1:Prop.Expression.Expression) (c2:Prop.Expre
 
 (* variant2 *)
 fun Ctx_eq ((XCtx c1):Ctx) ((XCtx c2):Ctx) : bool =
-  conj_list (map (fn (x,y) => Prop.Expression.Expression.eq x y) (ListPair.zip (c1, c2)));
+  conj_list (map (fn (x,y) => Prop.Expression.eq x y) (ListPair.zip (c1, c2)));
 
 fun Ctx_Expression_eq (c1:Ctx.Expression) (c2:Ctx.Expression) : bool = (c1=c2);
 
@@ -4339,24 +4339,42 @@ L|-A
 
 
 (** Rule: cheat **)
-fun cheat_Stmt_Expression wau l f = Stmt wau l f;
+
+fun AStmt_Expression (th, tGamma, tB) 
+  = (EInject (HA (ApStmt (th, tGamma, tB))));
+
+fun Stmt_Expression th tGamma tB = (EInject (HA (ApStmt (th,tGamma,tB))));
+
+
+fun cheat_Stmt_Expression wau l f = (Stmt_Expression wau l f);
 
 (** Rule: Weakening **)
-fun Weakening_Stmt_Expression (A:Prop.Expression expression) ((AStmt(*_Expression*) (th, tGamma, tB)):Stmt.Expression) : Stmt.Expression =
+fun Weakening_Stmt_Expression (A:Prop.Expression expression) ((EInject (HA (ApStmt (th, tGamma, tB)))):Stmt.Expression) : Stmt.Expression =
   case tGamma of
+    Ctx_Expre_id C1 =>
+(**
     EQuote gamma => (
       case gamma of
-        (XCtx C1) => ApStmt (th, EQuote (XCtx (A::C1)), tB)
+        (XCtx C1) =>
+**)
+        ApStmt_Expression (th, EInject (
+        Ctx_Expre_id ((*EInject*) (HL (LpCons (A,C1))))
+        (** XCtx (A::C1) **)
+        ), tB)
     )
   | _ => raise (excErr "WIP: Weakening_Stmt_Expression")
 ;
 
 (** Rule: Weak **)
-fun Weak_Stmt_Expression ((EQuote (XCtx l)):Ctx.Expression) ((AStmt(*_Expression*) (th, tGamma, tB)):Stmt.Expression) : Stmt_Expression =
+fun Weak_Stmt_Expression ((EQuote (XCtx l)):Ctx.Expression) ((AStmt_Expression (th, tGamma, tB)):Stmt.Expression) : Stmt.Expression =
   case tGamma of
+    Ctx_Expre_id C1 =>
+(**
     EQuote gamma => (
       case gamma of
         XCtx C1 =>
+ **)
+ (* todo: move operations on lists to expressions *)
   (ApStmt (th, EQuote (XCtx (l @ C1)), tB))
     )
   | _ => raise (excErr "WIP: Weak_Stmt_Expression")
