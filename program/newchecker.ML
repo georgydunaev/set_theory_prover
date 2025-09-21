@@ -4745,17 +4745,28 @@ fun And1L_Stmt_Expression
 ------------------
 ((A /\ B), l |- C)
 **)
-fun And2L_Stmt_Expression (tA:Prop.Expression.Expression)(s:Stmt.Expression): Stmt.Expression =
+fun And2L_Stmt_Expression
+  ((EInject (HInject tA)):Prop.Expression.Expression)
+  (s:Stmt.Expression)
+  : Stmt.Expression =
+  (case s of
+    (EInject (HA (ApStmt ps))) => 
+  (case ps of
+    (wau, tGamma, tKon) =>
+  (case tGamma of
+    (EInject (Ctx_t2Expre_tmp (XCtx Ant))) =>
+(*
   (case s of
     (ApStmt (wau, tGamma, tC)) =>
   (case tGamma of
     EQuote gamma =>
   (case gamma of
     XCtx Ant =>
+*)
   (case Ant of
     [] => ERROR "And2L: There are no assumptions in the Ctx."
   | tB :: l =>
-    Stmt_Expression wau (EQuote (XCtx ((AndTerm tA tB)::l))) tC
+    Stmt_Expression wau (Ctx_EQuote (XCtx ((And tA tB)::l))) tKon
   ))))
 ;
 
