@@ -4658,12 +4658,28 @@ fun OrL_Stmt_Expression
     ERROR "OrL: Different theories!"
   else
 *)
+(*DEL
   (case (tg1,tg2) of
     (EQuote g1, EQuote g2) =>
   (case g1 of
     (XCtx Ant1) =>
   (case g2 of
     (XCtx Ant2) =>
+
+  case eeA of (EInject (HInject tA)) =>
+  case (tGamma1, tGamma2) of
+    (EInject (Ctx_t2Expre_tmp gamma1),
+     EInject (Ctx_t2Expre_tmp gamma2)) => (
+      case (gamma1, gamma2) of
+        (XCtx Ant1, XCtx Ant2) =>
+*)
+  (case (tg1,tg2) of
+    (EInject hg1, EInject hg2) =>
+  (case hg1 of
+     (Ctx_t2Expre_tmp (XCtx Ant1)) =>
+  (case hg2 of
+     (Ctx_t2Expre_tmp (XCtx Ant2)) =>  
+ 
   (case Ant1 of
     [] => ERROR "OrL: There are no assumptions in the Ctx."
   | vfA :: l1 =>(* TODO: prefixes to distinguish variable "A" from variable A here *)
@@ -4676,7 +4692,7 @@ fun OrL_Stmt_Expression
   (if not(Ctx_eq (XCtx l1) (XCtx l2)) then
     ERROR "OrL: Different te contexts!"
   else let val l = l1 in
-    Stmt_Expression wau (EQuote (XCtx ((Or_Expression vfA vfB)::l))) f
+    Stmt_Expression wau (Ctx_EQuote (XCtx ((Or(*_Expression*) vfA vfB)::l))) f
   end)
   end)
   ))))
