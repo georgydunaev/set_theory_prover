@@ -4779,16 +4779,39 @@ fun And2L_Stmt_Expression
 **)
 
 (*** UNFINISHED!!! ***)
-fun AndR_Stmt_Expression (s1:Stmt.Expression)(s2:Stmt.Expression): Stmt.Expression =
+fun AndR_Stmt_Expression
+  (s1:Stmt.Expression)
+  (s2:Stmt.Expression)
+  : Stmt.Expression =
+
+  (case s1 of
+    (EInject (HA (ApStmt ps1))) => 
+  (case ps1 of
+    (wau1, tGamma1, tKon1) =>
+  (case tGamma1 of
+    (EInject (Ctx_t2Expre_tmp (XCtx Ant1))) =>
+
+  (case s2 of
+    (EInject (HA (ApStmt ps2))) => 
+  (case ps2 of
+    (wau2, tGamma2, tKon2) =>
+  (case tGamma2 of
+    (EInject (Ctx_t2Expre_tmp (XCtx Ant2))) =>
+
+(*
   (case s1 of
     (ApStmt (Fau, EQuote (XCtx l ), tA)) =>
   (case s2 of
     (ApStmt (Fau, EQuote (XCtx l'), tB)) =>
+*)
   (
-    if (l=l') then (Stmt_Expression Fau (EQuote (XCtx l)) (AndTerm tA tB)) else (ERROR "AndR: different contexts!")
+    if (Ant1=Ant2) then 
+      (Stmt_Expression wau1 (Ctx_EQuote (XCtx Ant1)) (AndTerm tKon1 tKon2)) 
+    else
+      (ERROR "AndR: different contexts!")
   )
-  )
-  )
+  )))
+  )))
 ;
 (*    Stmt_Expression (Ant1 @ Ant2) (And Kon1 Kon2) *)
 (***)
@@ -4799,10 +4822,24 @@ fun AndR_Stmt_Expression (s1:Stmt.Expression)(s2:Stmt.Expression): Stmt.Expressi
 ------------------
 ((Neg A), l |- B)
 **)
-fun NegL_Stmt_Expression (tf:Prop.Expression.Expression)(s:Stmt.Expression): Stmt.Expression = (
+fun NegL_Stmt_Expression
+  (tf:Prop.Expression.Expression)
+  (s1:Stmt.Expression)
+  : Stmt.Expression = (
+  (case s1 of
+    (EInject (HA (ApStmt ps1))) => 
+  (case ps1 of
+    (wau1, tGamma1, tKon1) =>
+  (case tGamma1 of
+    (EInject (Ctx_t2Expre_tmp (XCtx Ant1))) =>
+  (case tKon1 of
+    (EInject (HInject eA)) =>
+  (*DEK
   case s of
-    (ApStmt (Fau, (EQuote (XCtx l)), tA)) =>
-      Stmt_Expression Fau (EQuote (XCtx ((NegTerm tA)::l))) tf
+    (ApStmt (wau1, (Ctx_EQuote (XCtx Ant1)), (EInject (HInject tA)))) =>
+  *)
+      Stmt_Expression wau1 (Ctx_EQuote (XCtx ((Neg(*Term*) eA)::Ant1))) tf
+  ))))
 );
 
 
@@ -4812,15 +4849,17 @@ fun NegL_Stmt_Expression (tf:Prop.Expression.Expression)(s:Stmt.Expression): Stm
 --------------
 (l |- (Neg A))
 **)
-fun NegR_Stmt_Expression (s:Stmt.Expression): Stmt.Expression =
+fun NegR_Stmt_Expression
+  (s:Stmt.Expression)
+  : Stmt.Expression =
   (case s of
-    (ApStmt (wau, (EQuote (XCtx Ant)), (EQuote tKon))) =>
+    (ApStmt (wau, (Ctx_EQuote (XCtx Ant)), (EQuote tKon))) =>
   (case tKon of
     FBot =>
     (case Ant of
       [] => ERROR "NegR: empty context!"
     | tA::l =>
-      Stmt_Expression wau (EQuote (XCtx l)) (NegTerm tA)
+      Stmt_Expression wau (Ctx_EQuote (XCtx l)) (NegTerm tA)
     )
   | _ => ERROR "NegR: not a contradiction!"
   )
@@ -4834,9 +4873,14 @@ fun NegR_Stmt_Expression (s:Stmt.Expression): Stmt.Expression =
 -------------------- ForaL [(t is free for x in A)]
 ((Fora x A), l |- B)
 **)
-fun ForaL_Stmt_Expression (tA:Prop.Expression.Expression)(va:Large.Obj.Expression)(x:Variable)(d:Stmt.Expression) : Stmt.Expression =
+fun ForaL_Stmt_Expression
+  (tA:Prop.Expression.Expression)
+  (va:Large.Obj.Expression)
+  (x:Variable)
+  (d:Stmt.Expression)
+  : Stmt.Expression =
   case d of
-    (ApStmt (wau, (EQuote (XCtx Atxl)), tB)) =>
+    (ApStmt (wau, (Ctx_EQuote (XCtx Atxl)), tB)) =>
   (case Atxl of
     [] => ERROR "ForaL: empty context!"
   | Atx::l =>
@@ -4846,7 +4890,7 @@ fun ForaL_Stmt_Expression (tA:Prop.Expression.Expression)(va:Large.Obj.Expressio
   if not(Prop.Expression.Expression.eq Atx Atx') then
     ERROR "ForaL: Such substitution does not give the first formula in the context."
   else
-    (Stmt_Expression wau (EQuote (XCtx ((ForaTerm (x,typeof va) tA)::l))) tB (*ForaL_prf A t x p*))
+    (Stmt_Expression wau (Ctx_EQuote (XCtx ((ForaTerm (x,typeof va) tA)::l))) tB (*ForaL_prf A t x p*))
   )
   )
 ;
@@ -4860,16 +4904,21 @@ fun ForaL_Stmt_Expression (tA:Prop.Expression.Expression)(va:Large.Obj.Expressio
 (l |- (Exis x A))
 **)
 
-fun ExisR_Stmt_Expression (tA:Prop.Expression expression)(va:Large.Obj.Expression)(x:Variable)(d:Stmt.Expression) : Stmt.Expression =
+fun ExisR_Stmt_Expression
+  (tA:Prop.Expression expression)
+  (va:Large.Obj.Expression)
+  (x:Variable)
+  (d:Stmt.Expression)
+  : Stmt.Expression =
   case d of
-    (ApStmt (wau, (EQuote (XCtx l)), Atx)) =>
+    (ApStmt (wau, (Ctx_EQuote (XCtx l)), Atx)) =>
   (case Prop_Expression_Expression_subst va Nat.zero x tA of
     NONE => ERROR ("ExisR: " ^ eClassSubst)
   | SOME Atx' =>
   if not(Prop.Expression.Expression.eq Atx Atx') then
     ERROR "ExisR: Such substitution does not give the derived formula."
   else
-    Stmt_Expression wau (EQuote (XCtx l)) (ExisTerm (x,typeof va) tA)
+    Stmt_Expression wau (Ctx_EQuote (XCtx l)) (ExisTerm (x,typeof va) tA)
   )
 ;
 
@@ -4880,9 +4929,14 @@ fun ExisR_Stmt_Expression (tA:Prop.Expression expression)(va:Large.Obj.Expressio
 ------------------- [(y is free for x in A) & (y is not free in (Fora x A),l)]
 (l |- (Fora x A))
 **)
-fun ForaR_Stmt_Expression (tA:Prop.Expression.Expression)(y:Variable)(x:Variable)(ty:Large_Type)(d:Stmt.Expression) : Stmt.Expression =
+fun ForaR_Stmt_Expression
+  (tA:Prop.Expression.Expression)
+  (y:Variable)(x:Variable)
+  (ty:Large_Type)
+  (d:Stmt.Expression)
+  : Stmt.Expression =
   case d of
-    (ApStmt (wau, (EQuote (XCtx l)), tAyx)) =>
+    (ApStmt (wau, (Ctx_EQuote (XCtx l)), tAyx)) =>
   let
     val rhs = (ForaTerm (x,ty) tA)
     val isFree.state = (isFree_cons [] (y,ty) Nat.zero)
@@ -4897,7 +4951,7 @@ fun ForaR_Stmt_Expression (tA:Prop.Expression.Expression)(y:Variable)(x:Variable
       NONE => ERROR ("ForaR: " ^ eClassSubst) (*eVarSubst*)
     | SOME tAyx' => (
       if (Prop.Expression.Expression.eq tAyx tAyx') then
-        Stmt_Expression wau (EQuote (XCtx l)) rhs
+        Stmt_Expression wau (Ctx_EQuote (XCtx l)) rhs
       else
         ERROR "ForaR: Such substitution does not give the derived formula."
       )
@@ -4914,9 +4968,15 @@ fun ForaR_Stmt_Expression (tA:Prop.Expression.Expression)(y:Variable)(x:Variable
 ((Exis x A), l |- B)
 **)
 
-fun ExisL_Stmt_Expression (tA:Prop.Expression.Expression)(y:Variable)(x:Variable)(ty:Large_Type)(d:Stmt.Expression) : Stmt.Expression =
+fun ExisL_Stmt_Expression
+  (tA:Prop.Expression.Expression)
+  (y:Variable)
+  (x:Variable)
+  (ty:Large_Type)
+  (d:Stmt.Expression)
+  : Stmt.Expression =
     case d of
-      (ApStmt (wau, (EQuote (XCtx tAyxl)), tB)) =>
+      (ApStmt (wau, (Ctx_EQuote (XCtx tAyxl)), tB)) =>
     (case tAyxl of
        []     => ERROR ("ExisL: not enough formulas in the context.")
      | tAyx::l =>
@@ -4931,7 +4991,7 @@ fun ExisL_Stmt_Expression (tA:Prop.Expression.Expression)(y:Variable)(x:Variable
           then
             ERROR ("ExisL: " ^ "a free variable chosen.")
           else
-            Stmt_Expression wau (EQuote (XCtx ((ExisTerm (x,ty) tA)::l))) tB
+            Stmt_Expression wau (Ctx_EQuote (XCtx ((ExisTerm (x,ty) tA)::l))) tB
     )
     )
     )
@@ -4939,7 +4999,11 @@ fun ExisL_Stmt_Expression (tA:Prop.Expression.Expression)(y:Variable)(x:Variable
 
 (** SubDef **)
 
-fun SubDef_Stmt_Expression (A':LVariable)(B':LVariable)(x':LVariable): Stmt.Expression = (
+fun SubDef_Stmt_Expression
+  (A':LVariable)
+  (B':LVariable)
+  (x':LVariable)
+  : Stmt.Expression = (
   if (x'=A') orelse (x'=B') then
       ERROR ("SubDef: " ^ "this bound variable can't be used.")
   else
@@ -4948,13 +5012,16 @@ fun SubDef_Stmt_Expression (A':LVariable)(B':LVariable)(x':LVariable): Stmt.Expr
         val A = (CEVar A')
         val B = (CEVar B')
       in
-        Stmt_Expression Fau (EQuote (XCtx [])) (EQuote (Fora (A',OClass) (Fora (B',OClass) (Iff (Sub A B) (Fora (x',OClass) (Impl (In x A) (In x B)))))))
+        Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (EQuote (Fora (A',OClass) (Fora (B',OClass) (Iff (Sub A B) (Fora (x',OClass) (Impl (In x A) (In x B)))))))
       end
 );
 
 
 (** SetDef **)
-fun SetDef_Stmt_Expression (B':LVariable)(x':LVariable): Stmt.Expression = (
+fun SetDef_Stmt_Expression
+  (B':LVariable)
+  (x':LVariable)
+  : Stmt.Expression = (
   if (x'=B') then
       ERROR ("SetDef: " ^ "this bound variable can't be used.")
       (* can be "x' should be not free in class B" *)
@@ -4963,7 +5030,7 @@ fun SetDef_Stmt_Expression (B':LVariable)(x':LVariable): Stmt.Expression = (
         val x = (CEVar x')
         val B = (CEVar B')
       in
-        Stmt_Expression Fau (EQuote (XCtx [])) (EQuote (Fora (B',OClass) (Iff (Set B) (Exis (x',OClass) (In B x)))))
+        Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (EQuote (Fora (B',OClass) (Iff (Set B) (Exis (x',OClass) (In B x)))))
       end
 );
 
@@ -5075,7 +5142,7 @@ val Top = FTop;
 val Top = FRef (AU "Top" sTop) (ref (Bot-->Bot))
 *)
 (** Rule: A0 **)
-fun A0_Stmt_Expression (x:Variable) : Stmt.Expression = Stmt_Expression Fau (EQuote (XCtx [])) (EQuote (Exis (x,OClass) Top));
+fun A0_Stmt_Expression (x:Variable) : Stmt.Expression = Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (EQuote (Exis (x,OClass) Top));
 
 (****  used to work
 fun A1 (Gamma:Ctx)(A:Prop_Expression)(B:Prop_Expression) : Thm =
@@ -5141,7 +5208,7 @@ fun A2 (A:Prop_Expression)(B:Prop_Expression)(C:Prop_Expression) : Thm =
 (** Co-Necessitation holds in F **)
 fun Credo_Stmt_Expression (GFPrA:Stmt.Expression) : Stmt.Expression =
   case GFPrA of
-    (ApStmt (th, (EQuote (XCtx l)), (EQuote FPrA))) =>
+    (ApStmt (th, (Ctx_EQuote (XCtx l)), (EQuote FPrA))) =>
       (
       if (th = Fau) then
         (
@@ -5160,7 +5227,7 @@ fun Credo_Stmt_Expression (GFPrA:Stmt.Expression) : Stmt.Expression =
 
 (** Necessitation **)
 fun Omnis_Stmt_Expression (TGA:Stmt.Expression) : Stmt.Expression =
-      (ApStmt (Fau, (EQuote (XCtx [])), (EQuote (FTruth TGA))))
+      (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (EQuote (FTruth TGA))))
 ;
 (*
   case GA of
@@ -5168,7 +5235,10 @@ fun Omnis_Stmt_Expression (TGA:Stmt.Expression) : Stmt.Expression =
       (ApStmt (Fau, (XCtx []), FTruth (CEnc (VTheory_Expression Fau), CEnc (VCtx G), CEnc (VProp_Expression A))))
 ;
 *)
-fun MP_Stmt_Expression (A:Stmt.Expression)(AtoB:Stmt.Expression) : Stmt.Expression =
+fun MP_Stmt_Expression
+  (A:Stmt.Expression)
+  (AtoB:Stmt.Expression)
+  : Stmt.Expression =
   case A of
     (ApStmt (th, (EQuote (XCtx l1)), (EQuote FA1))) =>
   case AtoB of
@@ -5181,7 +5251,7 @@ fun MP_Stmt_Expression (A:Stmt.Expression)(AtoB:Stmt.Expression) : Stmt.Expressi
     in
       if are_equal then
         if (Prop_Expression_eq FA1 FA2) then
-          Stmt_Expression th (EQuote (XCtx l)) (EQuote B) (*(MP_prf (proof A) (proof AtoB))*)
+          Stmt_Expression th (Ctx_EQuote (XCtx l)) (EQuote B) (*(MP_prf (proof A) (proof AtoB))*)
         else (
           print_endl "qqqqq";
          Prop.Expression.show FA1;(*(!Prop_Expression_pp FA1)*)
@@ -5203,8 +5273,11 @@ fun MP_Stmt_Expression (A:Stmt.Expression)(AtoB:Stmt.Expression) : Stmt.Expressi
 |-(((A-->B)/\(B-->A))-->(A<->B))/\((A<->B)-->((A-->B)/\(B-->A)))
 **)
 
-fun IffDef_Stmt_Expression (A:Prop_Expression)(B:Prop_Expression) : Stmt.Expression = (
-  Stmt_Expression Fau (EQuote (XCtx []))
+fun IffDef_Stmt_Expression
+  (A:Prop_Expression)
+  (B:Prop_Expression)
+  : Stmt.Expression = (
+  Stmt_Expression Fau (Ctx_EQuote (XCtx []))
   (EQuote ((((A-->B)/\(B-->A))-->(A<->B))/\((A<->B)-->((A-->B)/\(B-->A)))))
 );
 
@@ -5239,12 +5312,15 @@ fun IffI (AtoB:Thm)(BtoA:Thm) : Thm =
 *)
 
 (* forall A: forall B: (A=B <-> ((A ⊆ B)/\(B ⊆ A)) ) *)
-fun EqDef_Stmt_Expression (A':LVariable) (B': LVariable) : Stmt.Expression = (
+fun EqDef_Stmt_Expression
+  (A': LVariable)
+  (B': LVariable)
+  : Stmt.Expression = (
   let
     val A = CEVar A'
     val B = CEVar B'
   in
-    Stmt_Expression Fau (EQuote (XCtx [])) (EQuote (Fora (A',OClass) (Fora (B',OClass) (Eq A B <-> ((Sub A B)/\(Sub B A)) ))))
+    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (EQuote (Fora (A',OClass) (Fora (B',OClass) (Eq A B <-> ((Sub A B)/\(Sub B A)) ))))
   end
 );
 
@@ -5330,7 +5406,7 @@ fun ComprAx_Stmt_Expression (bphi:Prop.Expression LBound) : Stmt.Expression =
     val W = CEVar W';
     val f = (Iff (In W (CKappa bphi)) (And (Set W) phi))
   in
-    Stmt_Expression Fau (EQuote (XCtx [])) (EQuote f)
+    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (EQuote f)
   end
 ;
 
@@ -5351,12 +5427,12 @@ fun ComprAx_Stmt_Expression (bphi:Prop.Expression LBound) : Stmt.Expression =
 
 (** Rule: EpsIndAx **)
 fun EpsIndAx_Stmt_Expression (K:Class.Expression) : Stmt.Expression =
-  Stmt_Expression Fau (EQuote (XCtx [])) (EQuote (Impl (Sub (Power K) K) (Sub Sets K)))
+  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (EQuote (Impl (Sub (Power K) K) (Sub Sets K)))
 ;
 
 (** Rule: PowSetAx **)
 fun PowSetAx_Stmt_Expression (A:Class.Expression) : Stmt.Expression =
-  Stmt_Expression Fau (EQuote (XCtx [])) (EQuote (Impl (Set A) (Set (Power A))))
+  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (EQuote (Impl (Set A) (Set (Power A))))
 ;
 
 (** Rule: PowDef **)
@@ -5373,7 +5449,7 @@ sic! it may be enough, but is not computabely or even , since
   if (Class_Expression_isFree (isFree_cons [] (v,OClass) Nat.zero) K) then
     ERROR "PowDef: variable should be fresh"
   else
-    Stmt_Expression Fau (EQuote (XCtx [])) (EQuote (Eq (Power K) (Class v (Sub (CEVar v) K))))
+    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (EQuote (Eq (Power K) (Class v (Sub (CEVar v) K))))
 ;
 
 
@@ -5878,7 +5954,7 @@ fun Ident_tac_va (x:Thm list) : Thm =
   | _ => ERROR "validation error"
 *)
 
-fun Ident_tac ((ApStmt (th,(EQuote (XCtx c)),tf)):Goal) : Goal list * Validation =
+fun Ident_tac ((ApStmt (th,(Ctx_EQuote (XCtx c)),tf)):Goal) : Goal list * Validation =
   if Prop.Expression.Expression.eq tf (hd c) then
     ([],
       (
@@ -5902,9 +5978,9 @@ val Cut_tac_val : Validation = (
 
 fun Cut_tac (tA:Prop.Expression expression) (n:int) (g:Goal) : Goal list * Validation = (
   case g of
-    (ApStmt (th, (EQuote (XCtx Ant)), tKon)) => (
-    ([(ApStmt (th, (EQuote (XCtx (List.take (Ant,n)))), tA)),
-      (ApStmt (th, (EQuote (XCtx (List.drop (Ant,n)))), tKon))]
+    (ApStmt (th, (Ctx_EQuote (XCtx Ant)), tKon)) => (
+    ([(ApStmt (th, (Ctx_EQuote (XCtx (List.take (Ant,n)))), tA)),
+      (ApStmt (th, (Ctx_EQuote (XCtx (List.drop (Ant,n)))), tKon))]
       , Cut_tac_val)
   )
 );
@@ -5920,9 +5996,9 @@ val ImplR_tac_val : Validation = (
 
 fun ImplR_tac (g:Goal) : Goal list * Validation = (
   case g of
-    (ApStmt (th, (EQuote (XCtx Ant)), (EQuote Kon))) => (
+    (ApStmt (th, (Ctx_EQuote (XCtx Ant)), (EQuote Kon))) => (
     case Kon of
-      FImpl (X,Y) => ([(ApStmt (th,(EQuote (XCtx ((EQuote X)::Ant))), (EQuote Y)))], ImplR_tac_val)
+      FImpl (X,Y) => ([(ApStmt (th,(Ctx_EQuote (XCtx ((EQuote X)::Ant))), (EQuote Y)))], ImplR_tac_val)
     | _ => raise (excErr "ImplR_tac: Formula is not an implication!")
   )
 );
@@ -5937,12 +6013,12 @@ fun NegL_tac_val (tKon:Prop.Expression expression): Validation = (
 
 fun NegL_tac (g:Goal) : Goal list * Validation = (
   case g of
-    (ApStmt (th, (EQuote (XCtx Ant)), tKon)) => (
+    (ApStmt (th, (Ctx_EQuote (XCtx Ant)), tKon)) => (
     case Ant of
       []   => raise (excErr "NegL_tac: Ctx.Expression is empty!")
     | (EQuote h)::t => (
       case h of
-        FNeg (X) => ([(ApStmt (th, (EQuote (XCtx t)),(EQuote X)))], NegL_tac_val tKon)
+        FNeg (X) => ([(ApStmt (th, (Ctx_EQuote (XCtx t)),(EQuote X)))], NegL_tac_val tKon)
       | _        => raise (excErr "NegL_tac: Formula is not a negation!")
     )
   )
@@ -5959,9 +6035,9 @@ val NegR_tac_val : Validation = (
 
 fun NegR_tac (g:Goal) : Goal list * Validation = (
   case g of
-    (ApStmt (th, (EQuote (XCtx Ant)), (EQuote Kon))) => (
+    (ApStmt (th, (Ctx_EQuote (XCtx Ant)), (EQuote Kon))) => (
     case Kon of
-      FNeg (X) => ([(ApStmt (th, (EQuote (XCtx ((EQuote X)::Ant))), (EQuote Bot)))], NegR_tac_val)
+      FNeg (X) => ([(ApStmt (th, (Ctx_EQuote (XCtx ((EQuote X)::Ant))), (EQuote Bot)))], NegR_tac_val)
     | _ => raise (excErr "NegR_tac: Formula is not a negation!")
   )
 );
@@ -6000,7 +6076,7 @@ Kon = Fora (x, A)
 *)
 fun ForaR_tac (y:Variable)(*(ty:Large_Type)*)(g:Goal) : Goal list * Validation = (
   case g of
-    (ApStmt (th, (EQuote (XCtx Ant)), (EQuote Kon))) =>
+    (ApStmt (th, (Ctx_EQuote (XCtx Ant)), (EQuote Kon))) =>
   (case Kon of
     FFora (ty,(LBind (x,A))) =>
   (
@@ -6010,7 +6086,7 @@ fun ForaR_tac (y:Variable)(*(ty:Large_Type)*)(g:Goal) : Goal list * Validation =
     case (Prop_Expression_subst (VClass(*VClass*) (CEVar y)) Nat.zero x A) of
       NONE => (raise (excErr "ForaR_tac: such substitution is not possible!"))
     | SOME Ayx =>
-      let val newgoal = (ApStmt (th, (EQuote (XCtx Ant)), (EQuote Ayx))) in (
+      let val newgoal = (ApStmt (th, (Ctx_EQuote (XCtx Ant)), (EQuote Ayx))) in (
       Stmt.Expression.show newgoal;
       ([newgoal], (ForaR_tac_val (EQuote A) y x ty))
       ) end
@@ -6125,7 +6201,7 @@ Moreover, they are proper subset of MetaSomething?
 
 fun ExisL_tac (y: Variable)(g:Goal) : Goal list * Validation =
   (case g of
-    (ApStmt (th, (EQuote (XCtx Ant)), (EQuote B))) =>
+    (ApStmt (th, (Ctx_EQuote (XCtx Ant)), (EQuote B))) =>
   (case Ant of
     [] => raise (excErr "ExisL_tac: quantifier not found")
   | (EQuote ExA)::l =>
@@ -6138,7 +6214,7 @@ fun ExisL_tac (y: Variable)(g:Goal) : Goal list * Validation =
       case (Prop_Expression_subst (VClass(*VClass*) (CEVar y)) Nat.zero x A) of
         NONE => (raise (excErr "ExisL_tac: such substitution is not possible!"))
       | SOME Ayx => (
-      let val newgoal = (ApStmt (th, (EQuote (XCtx ((EQuote Ayx)::l))), (EQuote B))) in (
+      let val newgoal = (ApStmt (th, (Ctx_EQuote (XCtx ((EQuote Ayx)::l))), (EQuote B))) in (
       Stmt.Expression.show newgoal;
       ([newgoal], (ExisL_tac_val (EQuote A) y x ty))
       ) end
@@ -6192,7 +6268,7 @@ fun ForaL_tac (t:Class)(g:Goal) : Goal list * Validation = (
 *)
 fun ForaL_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
   (case g of
-    (ApStmt (th, (EQuote (XCtx Ant)), (EQuote Kon))) =>
+    (ApStmt (th, (Ctx_EQuote (XCtx Ant)), (EQuote Kon))) =>
   (case Ant of
     []     => (raise (excErr "ForaL_tac: the context is empty."))
   | (EQuote FxA)::l =>
@@ -6205,7 +6281,7 @@ fun ForaL_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
       case Atx_opt of
         NONE => (raise (excErr "ForaL_tac: such substitution is not possible!"))
       | SOME Atx =>
-      let val newgoal = (ApStmt (th, (EQuote (XCtx ((EQuote Atx)::l))), (EQuote Kon))) in (
+      let val newgoal = (ApStmt (th, (Ctx_EQuote (XCtx ((EQuote Atx)::l))), (EQuote Kon))) in (
       Stmt.Expression.show newgoal;
       ([newgoal], (ForaL_tac_val (EQuote A) va x))
       ) end
@@ -6231,7 +6307,7 @@ fun ExisR_tac_val (tA:Prop.Expression expression)(va:Large.Obj.Expression)(x:Var
 (* TODO: reduce the amount of calls! debug *)
 fun ExisR_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
   (case g of
-    (ApStmt (th, (EQuote (XCtx Ant)), (EQuote Kon))) =>
+    (ApStmt (th, (Ctx_EQuote (XCtx Ant)), (EQuote Kon))) =>
   (case Kon of
       FExis (ty,(LBind (x,A))) => (
   let
@@ -6242,7 +6318,7 @@ fun ExisR_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
         NONE => (raise (excErr "ExisR_tac: such substitution is not possible!"))
       | SOME Atx =>
         (*let val _ = print_endl ("debug2: "^ (Prop_Expression_dStr Atx)) in*)
-      let val newgoal = (ApStmt (th, (EQuote (XCtx Ant)), (EQuote Atx))) in (
+      let val newgoal = (ApStmt (th, (Ctx_EQuote (XCtx Ant)), (EQuote Atx))) in (
       Stmt.Expression.show newgoal;
       ([newgoal], (ExisR_tac_val (EQuote A) va x))
       ) end
@@ -6263,11 +6339,11 @@ val AndR_tac_val : Validation = (
 
 fun AndR_tac (g:Goal) : Goal list * Validation = (
   case g of
-    (ApStmt (th, (EQuote (XCtx Ant)), (EQuote Kon))) => (
+    (ApStmt (th, (Ctx_EQuote (XCtx Ant)), (EQuote Kon))) => (
     case Kon of
       FAnd (A,B) => (
-        ([(ApStmt (th, (EQuote (XCtx Ant)), (EQuote A))),
-          (ApStmt (th, (EQuote (XCtx Ant)), (EQuote B)))]
+        ([(ApStmt (th, (Ctx_EQuote (XCtx Ant)), (EQuote A))),
+          (ApStmt (th, (Ctx_EQuote (XCtx Ant)), (EQuote B)))]
           , (AndR_tac_val))
       )
     | _ => (raise (excErr "AndR_tac: Formula is not a conjunction!"))
@@ -6365,7 +6441,7 @@ datatype GoalTree =
 
 
 val InXY = In GlobVar.ctx GlobVar.cty;
-val p_AtoA_goal : Goal = (ApStmt (Fau, (EQuote (XCtx [])), (EQuote (InXY --> InXY))));
+val p_AtoA_goal : Goal = (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (EQuote (InXY --> InXY))));
 
 
 val current_goal : Goal ref = ref p_AtoA_goal;
@@ -6447,7 +6523,7 @@ fun shen_test () : unit = (
   let
     open GlobVar;
    (* val _ = print "??? start\n";*)
-    val shen_goal:Goal = (ApStmt (Fau, (EQuote (XCtx [])), (EQuote ((Exis (vy,OClass) (Fora (vx,OClass) (InXY)))-->(Fora (vx,OClass) (Exis (vy,OClass) (InXY))))) ));
+    val shen_goal:Goal = (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (EQuote ((Exis (vy,OClass) (Fora (vx,OClass) (InXY)))-->(Fora (vx,OClass) (Exis (vy,OClass) (InXY))))) ));
   (*
   val shen_tac_variant1:Tactic = (
     ImplR_tac >>
@@ -6500,7 +6576,7 @@ fun shen_test () : unit = (
 *)
 
   val shen_tac = shen_tac_variant4;
-  val shen_goal0= (ApStmt (Fau, (EQuote (XCtx [(EQuote (Fora (vx,OClass) InXY))])), (EQuote (Exis (vy,OClass) InXY)) ));
+  val shen_goal0= (ApStmt (Fau, (Ctx_EQuote (XCtx [(EQuote (Fora (vx,OClass) InXY))])), (EQuote (Exis (vy,OClass) InXY)) ));
   (*([], (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY))) );*)
   val shen_tac0 = (
   (*  ExisL_tac vy >>*)
@@ -6588,7 +6664,7 @@ fun ImplRE (t:Thm) : Thm =
   case (Thm.Stmt_Expression t) of
     (ApStmt (th, l, (EQuote (FImpl (A,B))))) => (
   let
-    val maj = (Weak (EQuote (XCtx [(EQuote A)])) t)         (* A, l |- A --> B *)
+    val maj = (Weak (Ctx_EQuote (XCtx [(EQuote A)])) t)         (* A, l |- A --> B *)
     val min = (InCtx l (Ident Fau (EQuote A)))  (* A, l |- A       *)
   in
     MP maj min                     (* A, l |- B       *)
@@ -6633,10 +6709,10 @@ val AinB = (In ctA ctB);
 val XinY = (In ctX ctY);
   val _ = print_endl "TEST: impl_to_infer ";
   (*val thmAtoB = cheat [XinY] (Impl (Top\/Bot) Top);*)
-  val thmAtoB = cheat Fau (EQuote (XCtx [(EQuote LL)])) (EQuote (Impl AA BB));
+  val thmAtoB = cheat Fau (Ctx_EQuote (XCtx [(EQuote LL)])) (EQuote (Impl AA BB));
   val _ = Thm_show thmAtoB;
   val inference = (impl_to_infer thmAtoB);
-  val arg = cheat Fau (EQuote (XCtx [(EQuote LL)])) (EQuote (AA));
+  val arg = cheat Fau (Ctx_EQuote (XCtx [(EQuote LL)])) (EQuote (AA));
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -6741,7 +6817,7 @@ let
   val _ = Thm_show (ImplR (And1L (EQuote BB) (Ident Fau (EQuote AA))));
 
   val inference = (and_elim1_I);
-  val arg = cheat Fau (EQuote (XCtx [(EQuote LL)])) (EQuote (AA/\BB)); (*Ident (AA/\BB)*)
+  val arg = cheat Fau (Ctx_EQuote (XCtx [(EQuote LL)])) (EQuote (AA/\BB)); (*Ident (AA/\BB)*)
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -6766,7 +6842,7 @@ let
   val _ = print_endl "TEST: and_elim2_I ";
   val _ = Thm_show (ImplR (And2L (EQuote AA) (Ident Fau (EQuote BB))));
   val inference = (and_elim2_I);
-  val arg = cheat Fau (EQuote (XCtx [(EQuote LL)])) (EQuote (AA/\BB)); (*Ident (AA/\BB)*)
+  val arg = cheat Fau (Ctx_EQuote (XCtx [(EQuote LL)])) (EQuote (AA/\BB)); (*Ident (AA/\BB)*)
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -6831,7 +6907,7 @@ if show_tests then let
   val _ = print_endl "TEST: iff_elim_right_I";
 
   val inference = (iff_elim_right_I);
-  val arg = cheat Fau (EQuote (XCtx [(EQuote LL)])) (EQuote (AA <-> BB));
+  val arg = cheat Fau (Ctx_EQuote (XCtx [(EQuote LL)])) (EQuote (AA <-> BB));
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -6932,7 +7008,7 @@ if show_tests then let
   val th2 = inst (VClass(*VClass*) ctB) th1; (* error here *)
   val _ = Thm_show th2;
   val inference = def_to_intro th2;
-  val arg = cheat Fau (EQuote (XCtx [])) (EQuote (Exis (vx,OClass) (In ctB ctx)));
+  val arg = cheat Fau (Ctx_EQuote (XCtx [])) (EQuote (Exis (vx,OClass) (In ctB ctx)));
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -6980,7 +7056,7 @@ let open GlobVar in
   Thm_show (check (EpsIndAx_prf tK));
 *)
   print_endl "5. Limitation of size axiom";
-  Stmt.Expression.show (ApStmt (Fau, (EQuote (XCtx [])), (EQuote (Iff (Neg (Set ctX)) (Exis (vT,OClass) (And (Func ctT) (Sub Sets (Image ctT ctX))))))));
+  Stmt.Expression.show (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (EQuote (Iff (Neg (Set ctX)) (Exis (vT,OClass) (And (Func ctT) (Sub Sets (Image ctT ctX))))))));
 (*
 (X in V) <--> forall (f function) exists (a set) forall (x in X) : (f(x) =/= y)
 *)
@@ -7009,7 +7085,7 @@ let open GlobVar in
 
   print_endl "Axiom of limitation of size:";
   print_endl "(Sets tight)";
-  Stmt.Expression.show (ApStmt (Fau, (EQuote (XCtx [])), (EQuote (Impl (Neg (Set ctX)) (Exis (vT,OClass) (And (Func ctT) (Sub Sets (Image ctT ctX))))))));
+  Stmt.Expression.show (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (EQuote (Impl (Neg (Set ctX)) (Exis (vT,OClass) (And (Func ctT) (Sub Sets (Image ctT ctX))))))));
   print_endl "(Sets universe)";
   ()
   end
@@ -7627,7 +7703,7 @@ fun main_DEMO() = (
   val _ = print "th5 : ";
   val _ = Thm_show th5;
 
-  val th1 = Weak (EQuote (XCtx [(EQuote (In ctB ctx))])) (SetDef vB vx);
+  val th1 = Weak (Ctx_EQuote (XCtx [(EQuote (In ctB ctx))])) (SetDef vB vx);
   val _ = print "th1 : ";
   val _ = Thm_show th1;
   val th2 = inst (VClass(*VClass*) ctB) th1;
@@ -7698,7 +7774,7 @@ fun main_DEMO() = (
   val efphicode = (CDecProp_Expression_Expression (CEVar vphicode));
   val newefphi = (EyVar vphi): Prop.Expression expression;
   val newfphi : Prop.Expression = FAntiquote (newefphi);
-  val ectx = (EQuote (XCtx []));
+  val ectx = (Ctx_EQuote (XCtx []));
 
   fun Loeb (efphi:Prop.Expression expression) : Prop.Expression = (  (*(fphi:Prop_Expression)*)
     let
