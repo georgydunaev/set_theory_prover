@@ -1,5 +1,20 @@
-(** rlwrap poly --use newchecker.ML **)
+(** Commands:
+
+1) Minimalistic:
+rlwrap poly --use newchecker.ML 
+
+2) With slow coloring:
+rlwrap poly --use newchecker.ML 2>&1 | ccze -A
+
+3) With fast coloring:
+rlwrap poly --use newchecker.ML 2>&1 | grep --color=always -E "error|0|1|2|3|4|5|6|7|8|9$"
+
+**)
 (** sed -i 's/[[:space:]]\+$//' *.ML **)
+(**
+
+
+**)
 PolyML.use "libs/000_use_all_libs.ML";
 
 (* Experimental section *)
@@ -2987,7 +3002,7 @@ fun Class_Expression_show (f:Class.Expression) = print_endl (!Class_Expression_p
 
 fun Prop_Expression_show (f:Prop_Expression) = print_endl (!Prop_Expression_pp f);
 
-fun Prop_Expression_Expression_show (f:Prop_Expression_Expression) = print_endl (!Prop_Expression_Expression_pp f);
+fun Prop_Expression_Expression_show (f:Prop.Expression.Expression) = print_endl (!Prop_Expression_Expression_pp f);
 
 (* show statement *)
 fun Stmt_Expression_show (dsz:Stmt.Expression) = print_endl (!Stmt_Expression_pp dStr_init dsz);
@@ -3001,9 +3016,9 @@ val tag_Variable : Variable Universal.tag = Universal.tag ();
 val tag_Class : Class.Expression Universal.tag = Universal.tag ();
 val tag_Prop_Expression : Prop.Expression Universal.tag = Universal.tag ();
 
-val tvar = Universal.tagInject tag_Variable;
+val tvar  = Universal.tagInject tag_Variable;
 val class = Universal.tagInject tag_Class    ; (*DEL!*)
-val fm   = Universal.tagInject tag_Prop_Expression;
+val fm    = Universal.tagInject tag_Prop_Expression;
 
 fun locf (ta:'a Universal.tag) (Ta_f:'a->'b) (u:Universal.universal) (els: 'b option): 'b option =
   if (Universal.tagIs ta u) then (SOME (Ta_f (Universal.tagProject ta u))) else els
@@ -4560,15 +4575,17 @@ fun ImplL_Stmt_Expression
 (l |- (A -> B))
 **)
 fun ImplR_Stmt_Expression
-  ((ApStmt (Fau, tGamma, tB)):Stmt.Expression)
+  (EInject (HA (ApStmt (Fau, tGamma, tB))):Stmt.Expression)
   : Stmt.Expression = (EInject (HA (
   case tGamma of
     EInject (Ctx_t2Expre_tmp gamma) => (
       case gamma of
-        XCtx Al =>
+        XCtx Al => (
   case Al of
     [] => ERROR "ImplR: There are no assumptions in the Ctx."
-  | tA :: l => (ApStmt (Fau, Ctx_EQuote (XCtx l), (ImplTerm ((EInject (HInject tA)) tB)))
+  | tA :: l => (
+  ApStmt (Fau, Ctx_EQuote (XCtx l), 
+  (ImplTerm (EInject (HInject tA)) tB))))
 )
   )))
 ;
@@ -4580,10 +4597,15 @@ fun ImplR_Stmt_Expression
 (l |- A \/ B)
 **)
 
-fun Or1R_Stmt_Expression (f2:Prop_Expression_Expression)(m:Stmt.Expression): Stmt.Expression =
+fun Or1R_Stmt_Expression
+  (f2:Prop.Expression.Expression)
+  ((EInject (HA (ApStmt m))):Stmt.Expression): Stmt.Expression =
+  (EInject (HA (ApStmt (
   case m of
-    (ApStmt (wau,tg,f1)) => (ApStmt (wau,tg,(Or_Expression f1 f2)))
-
+    (wau,tg,f1) =>
+    (wau,tg,(Or_Expression f1 f2))
+  ))))
+;
 
 (**
 (l |- B)
@@ -4591,9 +4613,16 @@ fun Or1R_Stmt_Expression (f2:Prop_Expression_Expression)(m:Stmt.Expression): Stm
 (l |- A \/ B)
 **)
 
-fun Or2R_Stmt_Expression (f1:Prop_Expression_Expression)(m:Stmt.Expression): Stmt.Expression =
+fun Or2R_Stmt_Expression
+  (f1:Prop.Expression.Expression)
+  ((EInject (HA (ApStmt m))):Stmt.Expression)
+  : Stmt.Expression =
+  (EInject (HA (ApStmt (
   case m of
-    (ApStmt (wau,g,f2)) => (ApStmt (wau,g,(Or_Expression f1 f2)))  (* G = (XCtx l) *)
+    (wau,g,f2) =>
+    (wau,g,(Or_Expression f1 f2))
+    (* G = (XCtx l) *)
+  ))))
 ;
 (** Or Left **)
 (**
@@ -4610,14 +4639,17 @@ fun assert_same_theories funame wau1 wau2 =
   )
 
 
-fun OrL_Stmt_Expression (s1:Stmt.Expression)(s2:Stmt.Expression): Stmt.Expression =
+fun OrL_Stmt_Expression
+  ((EInject (HA (ApStmt s1))):Stmt.Expression)
+  ((EInject (HA (ApStmt s2))):Stmt.Expression)
+  : Stmt.Expression =
   let
     (*val default_output = OrL_? s1 s2*)
   in
   (case s1 of
-    (ApStmt (wau1, tg1, f1)) =>
+    (wau1, tg1, f1) =>
   (case s2 of
-    (ApStmt (wau2, tg2, f2)) =>
+    (wau2, tg2, f2) =>
   (
   assert_same_theories "OrL" wau1 wau2;
   let val wau = wau1 in
@@ -4638,7 +4670,7 @@ fun OrL_Stmt_Expression (s1:Stmt.Expression)(s2:Stmt.Expression): Stmt.Expressio
   (case Ant2 of
     [] => ERROR "OrL: There are no assumptions in the Ctx."
   | vfB :: l2 =>
-  (if not((Prop_Expression_Expression_eq f1 f2)) then
+  (if not((Prop.Expression.Expression.eq f1 f2)) then
     ERROR "OrL: Different formulas!"
   else let val f = f1 in
   (if not(Ctx_eq (XCtx l1) (XCtx l2)) then
@@ -4662,7 +4694,7 @@ fun OrL_Stmt_Expression (s1:Stmt.Expression)(s2:Stmt.Expression): Stmt.Expressio
 ------------------ (And1L B)
 ((A /\ B), l |- C)
 **)
-fun And1L_Stmt_Expression (tB:Prop_Expression_Expression)(s:Stmt.Expression): Stmt.Expression =
+fun And1L_Stmt_Expression (tB:Prop.Expression.Expression)(s:Stmt.Expression): Stmt.Expression =
   (case s of
     ApStmt (wau, tGamma, tKon) =>
   (case tGamma of
@@ -4686,7 +4718,7 @@ fun And1L_Stmt_Expression (tB:Prop_Expression_Expression)(s:Stmt.Expression): St
 ------------------
 ((A /\ B), l |- C)
 **)
-fun And2L_Stmt_Expression (tA:Prop_Expression_Expression)(s:Stmt.Expression): Stmt.Expression =
+fun And2L_Stmt_Expression (tA:Prop.Expression.Expression)(s:Stmt.Expression): Stmt.Expression =
   (case s of
     (ApStmt (wau, tGamma, tC)) =>
   (case tGamma of
@@ -4729,7 +4761,7 @@ fun AndR_Stmt_Expression (s1:Stmt.Expression)(s2:Stmt.Expression): Stmt.Expressi
 ------------------
 ((Neg A), l |- B)
 **)
-fun NegL_Stmt_Expression (tf:Prop_Expression_Expression)(s:Stmt.Expression): Stmt.Expression = (
+fun NegL_Stmt_Expression (tf:Prop.Expression.Expression)(s:Stmt.Expression): Stmt.Expression = (
   case s of
     (ApStmt (Fau, (EQuote (XCtx l)), tA)) =>
       Stmt_Expression Fau (EQuote (XCtx ((NegTerm tA)::l))) tf
@@ -4764,7 +4796,7 @@ fun NegR_Stmt_Expression (s:Stmt.Expression): Stmt.Expression =
 -------------------- ForaL [(t is free for x in A)]
 ((Fora x A), l |- B)
 **)
-fun ForaL_Stmt_Expression (tA:Prop_Expression_Expression)(va:Large.Obj.Expression)(x:Variable)(d:Stmt.Expression) : Stmt.Expression =
+fun ForaL_Stmt_Expression (tA:Prop.Expression.Expression)(va:Large.Obj.Expression)(x:Variable)(d:Stmt.Expression) : Stmt.Expression =
   case d of
     (ApStmt (wau, (EQuote (XCtx Atxl)), tB)) =>
   (case Atxl of
@@ -4796,7 +4828,7 @@ fun ExisR_Stmt_Expression (tA:Prop.Expression expression)(va:Large.Obj.Expressio
   (case Prop_Expression_Expression_subst va Nat.zero x tA of
     NONE => ERROR ("ExisR: " ^ eClassSubst)
   | SOME Atx' =>
-  if not(Prop_Expression_Expression_eq Atx Atx') then
+  if not(Prop.Expression.Expression.eq Atx Atx') then
     ERROR "ExisR: Such substitution does not give the derived formula."
   else
     Stmt_Expression wau (EQuote (XCtx l)) (ExisTerm (x,typeof va) tA)
@@ -4810,7 +4842,7 @@ fun ExisR_Stmt_Expression (tA:Prop.Expression expression)(va:Large.Obj.Expressio
 ------------------- [(y is free for x in A) & (y is not free in (Fora x A),l)]
 (l |- (Fora x A))
 **)
-fun ForaR_Stmt_Expression (tA:Prop_Expression_Expression)(y:Variable)(x:Variable)(ty:Large_Type)(d:Stmt.Expression) : Stmt.Expression =
+fun ForaR_Stmt_Expression (tA:Prop.Expression.Expression)(y:Variable)(x:Variable)(ty:Large_Type)(d:Stmt.Expression) : Stmt.Expression =
   case d of
     (ApStmt (wau, (EQuote (XCtx l)), tAyx)) =>
   let
@@ -4826,7 +4858,7 @@ fun ForaR_Stmt_Expression (tA:Prop_Expression_Expression)(y:Variable)(x:Variable
     (case Prop_Expression_Expression_subst (VClass (CEVar y)) Nat.zero x tA of  (* по сути проверка, что все вхождения х свободны от y  ; used to be VClass*)
       NONE => ERROR ("ForaR: " ^ eClassSubst) (*eVarSubst*)
     | SOME tAyx' => (
-      if (Prop_Expression_Expression_eq tAyx tAyx') then
+      if (Prop.Expression.Expression.eq tAyx tAyx') then
         Stmt_Expression wau (EQuote (XCtx l)) rhs
       else
         ERROR "ForaR: Such substitution does not give the derived formula."
@@ -4844,7 +4876,7 @@ fun ForaR_Stmt_Expression (tA:Prop_Expression_Expression)(y:Variable)(x:Variable
 ((Exis x A), l |- B)
 **)
 
-fun ExisL_Stmt_Expression (tA:Prop_Expression_Expression)(y:Variable)(x:Variable)(ty:Large_Type)(d:Stmt.Expression) : Stmt.Expression =
+fun ExisL_Stmt_Expression (tA:Prop.Expression.Expression)(y:Variable)(x:Variable)(ty:Large_Type)(d:Stmt.Expression) : Stmt.Expression =
     case d of
       (ApStmt (wau, (EQuote (XCtx tAyxl)), tB)) =>
     (case tAyxl of
@@ -4853,7 +4885,7 @@ fun ExisL_Stmt_Expression (tA:Prop_Expression_Expression)(y:Variable)(x:Variable
     (case Prop_Expression_Expression_subst (VClass(*VClass*) (CEVar y)) Nat.zero x tA of  (** double check it! *)
        NONE      => ERROR ("ExisL: " ^ eClassSubst) (*eVarSubst*)
      | SOME tAyx' =>
-    (case Prop_Expression_Expression_eq tAyx tAyx' of
+    (case Prop.Expression.Expression.eq tAyx tAyx' of
        false => ERROR (Prop_Expression_Expression_show tAyx;Prop_Expression_Expression_show tAyx';"ExisL: Such substitution does not give the first formula in the context.")
      | true  =>
           if
@@ -5114,9 +5146,9 @@ fun MP_Stmt_Expression (A:Stmt.Expression)(AtoB:Stmt.Expression) : Stmt.Expressi
           Stmt_Expression th (EQuote (XCtx l)) (EQuote B) (*(MP_prf (proof A) (proof AtoB))*)
         else (
           print_endl "qqqqq";
-         Prop_Expression_show FA1;(*(!Prop_Expression_pp FA1)*)
+         Prop.Expression.show FA1;(*(!Prop_Expression_pp FA1)*)
           print_endl "wwwww";
-         Prop_Expression_show FA2;
+         Prop.Expression.show FA2;
           ERROR ("MP: antecedental formula"^" is different from "^".")
         )
       else (
@@ -5809,7 +5841,7 @@ fun Ident_tac_va (x:Thm list) : Thm =
 *)
 
 fun Ident_tac ((ApStmt (th,(EQuote (XCtx c)),tf)):Goal) : Goal list * Validation =
-  if Prop_Expression_Expression_eq tf (hd c) then
+  if Prop.Expression.Expression.eq tf (hd c) then
     ([],
       (
         fn (l:Thm list) =>
@@ -6026,7 +6058,7 @@ fun ExisL (d:Thm) (A:Prop_Expression) (y:Variable) (x:Variable) : Thm =
        NONE      => ERROR ("ExisL: " ^ eClassSubst) (*eVarSubst*)
      | SOME Ayx' =>
     (case Prop_Expression_eq Ayx Ayx' of
-       false => ERROR (Prop_Expression_show Ayx;Prop_Expression_show Ayx';"ExisL: Such substitution does not give the first formula in the context.")
+       false => ERROR (Prop.Expression.show Ayx;Prop.Expression.show Ayx';"ExisL: Such substitution does not give the first formula in the context.")
      | true  =>
           if
             (disj_list (map (Prop.Expression.isFree [] y Nat.zero) (B::(Exis x A)::l)))
@@ -7668,12 +7700,12 @@ fun main_DEMO() = (
   val _ = print_endl (subsectioncolor^sLoeb ^ "'s theorem"^Color_Off^":");
   val _ = print_endl ("1) partially unfolded version, for demonstration purposes");
   val f007 = Fora (vphicode,OClass) (Impl (Is tphi PProp_Expression ) (Loeb (efphicode)));
-  val _ = Prop_Expression_show f007;
+  val _ = Prop.Expression.show f007;
   (*val _ = print_endl ("");*)
   (*val _ = print_endl (subsectioncolor^sLoeb ^ "'s theorem"^Color_Off^" (in the most laconic higher-order notation):"^Color_Off);*)
   val _ = print_endl ("2) in the most laconic higher-order notation");
   val f007 = Fora (vphi,TFm(*TProp*)) (Loeb newefphi);
-  val _ = Prop_Expression_show f007;
+  val _ = Prop.Expression.show f007;
   val f001 = Truth (ApStmt (Tau, ectx, (EQuote Bot)));
   val f002 = Neg f001;
   val f003 = Truth (Stmt_Expression Tau ectx (EQuote f002));
@@ -7682,7 +7714,7 @@ fun main_DEMO() = (
   val f006 = Truth (Stmt_Expression Qau ectx (EQuote f005));
   (*val _ = print_endl ("");*)
   val _ = print_endl (subsectioncolor^sGoedel^"'s second incompleteness theorem"^Color_Off^":"^Color_Off);
-  val _ = Prop_Expression_show f006;
+  val _ = Prop.Expression.show f006;
   (*val _ = print_endl ("");*)
   val _ = print_endl ("Host functional symbols: (DecProp : Class.Expression -> Prop_Expression), (EncProp : Prop.Expression -> Class.Expression)");
 
@@ -7699,7 +7731,7 @@ fun main_DEMO() = (
   (*
   val q = Fora vf (Truth (Impl (Is tf PProp_Expression )(CMetaProp_Expression tA));
   val q = Fora vf (Impl (Is tf PProp_Expression ) (CMetaProp_Expression A));
-  val _ = Prop_Expression_show q;
+  val _ = Prop.Expression.show q;
   *)
     (**)
   (*val _ = show_proof res2;*)
