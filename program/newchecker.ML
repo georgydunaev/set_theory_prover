@@ -4850,20 +4850,30 @@ fun NegL_Stmt_Expression
 (l |- (Neg A))
 **)
 fun NegR_Stmt_Expression
-  (s:Stmt.Expression)
+  (s1:Stmt.Expression)
   : Stmt.Expression =
+  (case s1 of
+    (EInject (HA (ApStmt ps1))) => 
+  (case ps1 of
+    (wau1, tGamma1, tKon1) =>
+  (case tGamma1 of
+    (EInject (Ctx_t2Expre_tmp (XCtx Ant1))) =>
+  (case tKon1 of
+    (EInject (HInject eA)) =>
+(*
   (case s of
     (ApStmt (wau, (Ctx_EQuote (XCtx Ant)), (EQuote tKon))) =>
-  (case tKon of
-    FBot =>
-    (case Ant of
+*)
+  (case eA of
+    EInject (HP (PpBot)) =>
+    (case Ant1 of
       [] => ERROR "NegR: empty context!"
     | tA::l =>
-      Stmt_Expression wau (Ctx_EQuote (XCtx l)) (NegTerm tA)
+      Stmt_Expression wau1 (Ctx_EQuote (XCtx l)) (NegTerm (EInject (HInject tA)))
     )
   | _ => ERROR "NegR: not a contradiction!"
-  )
-  );
+  )))))
+  ;
 
 
 (* todo: make these 4 rules process the boundness ??*)
@@ -4874,25 +4884,45 @@ fun NegR_Stmt_Expression
 ((Fora x A), l |- B)
 **)
 fun ForaL_Stmt_Expression
-  (tA:Prop.Expression.Expression)
+  (tAe:Prop.Expression.Expression)
   (va:Large.Obj.Expression)
   (x:Variable)
-  (d:Stmt.Expression)
+  (de:Stmt.Expression)
   : Stmt.Expression =
+
+  (case de of
+    (EInject (HA (ApStmt ps))) => 
+  (case ps of
+    (wau, tGamma, tBe) =>
+  (case tGamma of
+    (EInject (Ctx_t2Expre_tmp (XCtx Atxl))) =>
+  (case tBe of
+    (EInject (HInject tB)) =>
+  (case tAe of
+    (EInject (HInject tA)) =>
+(*
   case d of
     (ApStmt (wau, (Ctx_EQuote (XCtx Atxl)), tB)) =>
+*)
   (case Atxl of
     [] => ERROR "ForaL: empty context!"
   | Atx::l =>
-  (case Prop.Expression.Expression.subst va Nat.zero x tA of
+  (case (*Expression.*)Prop_Expression_subst va Nat.zero x tA of
     NONE => ERROR eClassSubst
   | SOME Atx' =>
-  if not(Prop.Expression.Expression.eq Atx Atx') then
+  if not((*Expression.*)Prop.Expression.eq Atx Atx') then
     ERROR "ForaL: Such substitution does not give the first formula in the context."
   else
-    (Stmt_Expression wau (Ctx_EQuote (XCtx ((ForaTerm (x,typeof va) tA)::l))) tB (*ForaL_prf A t x p*))
+    (Stmt_Expression 
+     wau 
+     (Ctx_EQuote (XCtx ((Fora(*Term*) (TyVariable_id (x,typeof va)) tA)::l)))
+     tBe
+     (*ForaL_prf A t x p*)
+    )
   )
   )
+  
+  )))))
 ;
 
 
@@ -4905,20 +4935,32 @@ fun ForaL_Stmt_Expression
 **)
 
 fun ExisR_Stmt_Expression
-  (tA:Prop.Expression expression)
+  (tAe:Prop.Expression expression)
   (va:Large.Obj.Expression)
   (x:Variable)
-  (d:Stmt.Expression)
+  (de:Stmt.Expression)
   : Stmt.Expression =
+  (case de of
+    (EInject (HA (ApStmt ps))) => 
+  (case ps of
+    (wau, tGamma, tBe) =>
+  (case tGamma of
+    (EInject (Ctx_t2Expre_tmp (XCtx Atxl))) =>
+  (case tBe of
+    (EInject (HInject tB)) =>
+  (case tAe of
+    (EInject (HInject tA)) =>
+(*
   case d of
     (ApStmt (wau, (Ctx_EQuote (XCtx l)), Atx)) =>
+*)
   (case Prop_Expression_Expression_subst va Nat.zero x tA of
     NONE => ERROR ("ExisR: " ^ eClassSubst)
   | SOME Atx' =>
   if not(Prop.Expression.Expression.eq Atx Atx') then
     ERROR "ExisR: Such substitution does not give the derived formula."
   else
-    Stmt_Expression wau (Ctx_EQuote (XCtx l)) (ExisTerm (x,typeof va) tA)
+    Stmt_Expression wau (Ctx_EQuote (XCtx l)) (Exis(*Term*) (TyVariable_id (x,typeof va))) tAe)
   )
 ;
 
