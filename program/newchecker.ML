@@ -5030,32 +5030,46 @@ fun ForaR_Stmt_Expression
 **)
 
 fun ExisL_Stmt_Expression
-  (tA:Prop.Expression.Expression)
+  (tAe:Prop.Expression.Expression)
   (y:Variable)
   (x:Variable)
   (ty:Large.Type)
-  (d:Stmt.Expression)
+  (de:Stmt.Expression)
   : Stmt.Expression =
+  (case de of
+    (EInject (HA (ApStmt ps))) => 
+  (case ps of
+    (wau, tGamma, tBe) =>
+  (case tGamma of
+    (EInject (Ctx_t2Expre_tmp (XCtx tAyxl))) =>
+  (case tBe of
+    (EInject (HInject tB)) =>
+  (case tAe of
+    (EInject (HInject tA)) =>
+(*
     case d of
       (ApStmt (wau, (Ctx_EQuote (XCtx tAyxl)), tB)) =>
+*)
     (case tAyxl of
        []     => ERROR ("ExisL: not enough formulas in the context.")
      | tAyx::l =>
-    (case Prop_Expression_Expression_subst (VClass(*VClass*) (CEVar y)) Nat.zero x tA of  (** double check it! *)
+    (case (*_Expression*)Prop_Expression_subst (EInject (HLR (VClass(*VClass*) (CEVar y)))) Nat.zero x tA of  (** double check it! *)
        NONE      => ERROR ("ExisL: " ^ eClassSubst) (*eVarSubst*)
      | SOME tAyx' =>
-    (case Prop.Expression.Expression.eq tAyx tAyx' of
-       false => ERROR (Prop_Expression_Expression_show tAyx;Prop_Expression_Expression_show tAyx';"ExisL: Such substitution does not give the first formula in the context.")
+    (case (*.Expression*)Prop.Expression.eq tAyx tAyx' of
+       false => ERROR ((*_Expression*)Prop.Expression.show tAyx;(*_Expression*)Prop.Expression.show tAyx';"ExisL: Such substitution does not give the first formula in the context.")
      | true  =>
           if
-            (disj_list (map (Prop_Expression_Expression_isFree (isFree_cons [] (y,ty) Nat.zero)) (tB::(ExisTerm (x,ty) tA)::l)))
+            (disj_list (map ((*_Expression*)Prop.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) (tB::(Exis(*Term*) (TyVariable_id (x,ty)) tA)::l)))
           then
             ERROR ("ExisL: " ^ "a free variable chosen.")
           else
-            Stmt_Expression wau (Ctx_EQuote (XCtx ((ExisTerm (x,ty) tA)::l))) tB
+            Stmt_Expression wau (Ctx_EQuote (XCtx ((Exis(*Term*) (TyVariable_id (x,ty)) tA)::l))) (Fm_EQuote tB)
     )
     )
     )
+
+)))))
 ;
 
 (** SubDef **)
