@@ -301,10 +301,13 @@ additional calculations.
 (* " PCheat_tree" *)
 datatype
   ('Stmt, 'Prop_Expression, 'self, 'Ctx_Expression, 'Variable,'Theory_Expression,
-  'Large_Obj_Expression,'Large_Type,'Class_Expression,'LVariable) Prf_p
+  'Large_Obj_Expression,'Large_Type,'Class_Expression,'LVariable,
+  'Prop_Expression_Expression,
+  'Prop_Expression_LBound
+  ) Prf_p
  =
         PCheat_prf  of 'Stmt
-  | PWeakening_prf  of 'Prop_Expression * 'self
+  | PWeakening_prf  of 'Prop_Expression(*_Expression*) * 'self
   |      PWeak_prf  of    ('Ctx_Expression) * 'self
   |     PInCtx_prf  of    ('Ctx_Expression) * 'self
   |        PA0_prf  of 'Variable
@@ -317,26 +320,29 @@ datatype
   |     PIdent_prf  of 'Theory_Expression * 'Prop_Expression
   |       PCut_prf  of        'self * 'self
 
-  |     PAnd1L_prf  of  'Prop_Expression * 'self
-  |     PAnd2L_prf  of  'Prop_Expression * 'self
+  |     PAnd1L_prf  of  'Prop_Expression_Expression * 'self
+  |     PAnd2L_prf  of  'Prop_Expression_Expression * 'self
   |      PAndR_prf  of        'self * 'self
 
-  |      POr1R_prf  of  'Prop_Expression * 'self
-  |      POr2R_prf  of  'Prop_Expression * 'self
+  |      POr1R_prf  of  'Prop_Expression_Expression * 'self
+  |      POr2R_prf  of  'Prop_Expression_Expression * 'self
   |       POrL_prf  of        'self * 'self
 
   |     PImplL_prf  of        'self * 'self
   |     PImplR_prf  of        'self
 
-  |      PNegL_prf  of  'Prop_Expression * 'self
+  |      PNegL_prf  of  'Prop_Expression_Expression * 'self
   |      PNegR_prf  of        'self
 
-  |     PForaL_prf  of  'Prop_Expression * 'Large_Obj_Expression    * 'Variable * 'self
-  |     PExisR_prf  of  'Prop_Expression * 'Large_Obj_Expression    * 'Variable * 'self
-  |     PForaR_prf  of  'Prop_Expression * 'Variable * 'Variable * 'Large_Type * 'self
-  |     PExisL_prf  of  'Prop_Expression * 'Variable * 'Variable * 'Large_Type * 'self
+  |     PForaL_prf  of  'Prop_Expression_Expression * 'Large_Obj_Expression    * 'Variable * 'self
+  |     PExisR_prf  of  'Prop_Expression_Expression * 'Large_Obj_Expression    * 'Variable * 'self
+  |     PForaR_prf  of  'Prop_Expression_Expression * 'Variable * 'Variable * 'Large_Type * 'self
+  |     PExisL_prf  of  'Prop_Expression_Expression * 'Variable * 'Variable * 'Large_Type * 'self
 
-  |   PComprAx_prf  of   ('LVariable, 'Prop_Expression) AnyBound_p
+  |   PComprAx_prf  of 
+    'Prop_Expression_LBound
+(*    ('LVariable, 'Prop_Expression) AnyBound_p *)
+
   |  PEpsIndAx_prf  of  'Class_Expression
   |  PPowSetAx_prf  of  'Class_Expression
   |     PEqDef_prf  of   'LVariable * 'LVariable
@@ -708,7 +714,9 @@ and
       Large_Obj_Expre sion,
       Large_Col_Expre sion,
       Class_Expre sion,
-      LVariable_t
+      LVariable_t,
+      Prop_Expre sion expre sion,
+      Prop_Expre sion LBound_t
     ) Prf_p
 and
   Prf_Expre =
@@ -723,7 +731,9 @@ and
       Large_Obj_Expre sion,
       Large_Col_Expre sion,
       Class_Expre sion expre sion, 
-      LVariable_Expre sion
+      LVariable_Expre sion,
+      Prop_Expre sion expre sion expre sion,
+      Prop_Expre sion expre erpxE_LBound_Expre sion
     ) Prf_p
 (**)
 (*

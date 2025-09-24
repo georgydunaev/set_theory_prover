@@ -1614,60 +1614,60 @@ val ApStmt = pAStmt
 *)
 (*val PpCheat_prf = PCheat_tree;*)
 
-fun     cheat_prf wau l tA = PCheat_prf (ApStmt(*_Expression*) (wau, l, tA));
+fun     cheat_prf wau l tA = Prf_id (PCheat_prf (EInject (HA (ApStmt(*_Expression*) (wau, l, tA)))));
 (*val          A0_prf =    PA0_prf       ; *)
-fun Weakening_prf A p = PWeakening_prf (A,p);
-fun      Weak_prf l p =      PWeak_prf (l,p);
-fun     InCtx_prf l p =     PInCtx_prf (l,p);
-fun        A0_prf v   =        PA0_prf (v);
+fun Weakening_prf A p = Prf_id (PWeakening_prf (A,p));
+fun      Weak_prf l p = Prf_id (     PWeak_prf (l,p));
+fun     InCtx_prf l p = Prf_id (    PInCtx_prf (l,p));
+fun        A0_prf v   = Prf_id (       PA0_prf (v));
 
-fun        Credo_prf p   =     PCredo_prf (p);
-fun        Omnis_prf p   =     POmnis_prf (p);
+fun        Credo_prf p   = Prf_id (    PCredo_prf (p));
+fun        Omnis_prf p   = Prf_id (    POmnis_prf (p));
 (*
-fun      A1_prf l a b = CA1_prf (l,a,b);
-fun    A2_prf l a b c = CA2_prf (l,a,b,c);
+fun      A1_prf l a b = Prf_id (CA1_prf (l,a,b));
+fun    A2_prf l a b c = Prf_id (CA2_prf (l,a,b,c));
 *)
-fun        MP_prf a b  =    PMP_prf (a,b);
-fun     Ident_prf th f = PIdent_prf (th,f);
-fun     Cut_prf p1 p2  =   PCut_prf (p1, p2);
-fun   ImplL_prf p1 p2  = PImplL_prf (p1, p2);
-fun   ImplR_prf     p  = PImplR_prf p;
+fun        MP_prf a b  = Prf_id (   PMP_prf (a,b));
+fun     Ident_prf th f = Prf_id (PIdent_prf (th,f));
+fun     Cut_prf p1 p2  = Prf_id (  PCut_prf (p1, p2));
+fun   ImplL_prf p1 p2  = Prf_id (PImplL_prf (p1, p2));
+fun   ImplR_prf     p  = Prf_id (PImplR_prf p);
 
-fun     And1L_prf f p  = PAnd1L_prf (f,p);
-fun     And2L_prf f p  = PAnd2L_prf (f,p);
-fun    AndR_prf p1 p2  =  PAndR_prf (p1,p2);
+fun     And1L_prf f p  = Prf_id (PAnd1L_prf (f,p));
+fun     And2L_prf f p  = Prf_id (PAnd2L_prf (f,p));
+fun    AndR_prf p1 p2  = Prf_id ( PAndR_prf (p1,p2));
 
-fun    Or1R_prf f p    =  POr1R_prf (f,p);
-fun    Or2R_prf f p    =  POr2R_prf (f,p);
-fun     OrL_prf p1 p2  =   POrL_prf (p1,p2);
+fun    Or1R_prf f p    = Prf_id ( POr1R_prf (f,p));
+fun    Or2R_prf f p    = Prf_id ( POr2R_prf (f,p));
+fun     OrL_prf p1 p2  = Prf_id (  POrL_prf (p1,p2));
 
-fun    NegR_prf p      =  PNegR_prf p; (*Delta = Bot*)
-fun    NegL_prf f p    =  PNegL_prf (f,p); (*Delta = (Any Prop_Expression)*)
+fun    NegR_prf p      = Prf_id ( PNegR_prf p); (*Delta = Bot*)
+fun    NegL_prf f p    = Prf_id ( PNegL_prf (f,p)); (*Delta = (Any Prop_Expression)*)
 
-fun ForaL_prf A va x p   = PForaL_prf (A,va,x,p);
-fun ExisR_prf A va x p   = PExisR_prf (A,va,x,p);
-fun ForaR_prf A y x ty p = PForaR_prf (A,y,x,ty,p);
-fun ExisL_prf A y x ty p = PExisL_prf (A,y,x,ty,p);
+fun ForaL_prf A va x p   = Prf_id (PForaL_prf (A,va,x,p));
+fun ExisR_prf A va x p   = Prf_id (PExisR_prf (A,va,x,p));
+fun ForaR_prf A y x ty p = Prf_id (PForaR_prf (A,y,x,ty,p));
+fun ExisL_prf A y x ty p = Prf_id (PExisL_prf (A,y,x,ty,p));
 
 (*
-fun WSelect_prf p f   = PWSelect_prf (p,f);
-fun  Double_prf p     =  PDouble_prf p;
-fun  Reduct_prf p     =  PReduct_prf p;
+fun WSelect_prf p f   = Prf_id (PWSelect_prf (p,f));
+fun  Double_prf p     = Prf_id ( PDouble_prf p);
+fun  Reduct_prf p     = Prf_id ( PReduct_prf p);
 *)
 
 (** Axioms **)
-(*fun  ComprAx_prf W' phi =  PComprAx_prf (W',phi);*)
-fun  ComprAx_prf bphi =  PComprAx_prf bphi;
-fun EpsIndAx_prf K      = PEpsIndAx_prf (K)     ;
-fun PowSetAx_prf K      = PPowSetAx_prf (K)     ;
+(*fun  ComprAx_prf W' phi = Prf_id ( PComprAx_prf (W',phi);*)
+fun  ComprAx_prf bphi = Prf_id ( PComprAx_prf bphi);
+fun EpsIndAx_prf K      = Prf_id (PEpsIndAx_prf (K)     );
+fun PowSetAx_prf K      = Prf_id (PPowSetAx_prf (K)     );
 
 (** Definitions **)
-fun  EqDef_prf x y   =  PEqDef_prf (x,y);
-fun IffDef_prf A B   = PIffDef_prf (A,B);
-fun SubDef_prf A B x = PSubDef_prf (A,B,x);
-fun SetDef_prf B x   = PSetDef_prf (B,x);
+fun  EqDef_prf x y   = Prf_id ( PEqDef_prf (x,y));
+fun IffDef_prf A B   = Prf_id (PIffDef_prf (A,B));
+fun SubDef_prf A B x = Prf_id (PSubDef_prf (A,B,x));
+fun SetDef_prf B x   = Prf_id (PSetDef_prf (B,x));
 (* x.B should be a "constant function from Class.Expression to Class.Expression" *)
-fun PowDef_prf x B   = PPowDef_prf (x,B);
+fun PowDef_prf x B   = Prf_id (PPowDef_prf (x,B));
 (*
 Write a proof
 *)
@@ -4363,9 +4363,10 @@ fun Stmt_Expression th tGamma tB = (EInject (HA (ApStmt (th,tGamma,tB))));
 
 
 fun cheat_Stmt_Expression wau l f = (Stmt_Expression wau l f);
+fun Fm_EQuote pe = EInject (HInject pe);
 
 (** Rule: Weakening **)
-fun Weakening_Stmt_Expression (A:Prop.Expression expression) ((EInject (HA (ApStmt (th, tGamma, tB)))):Stmt.Expression) : Stmt.Expression =
+fun Weakening_Stmt_Expression (A:Prop.Expression(* expression*)) ((EInject (HA (ApStmt (th, tGamma, tB)))):Stmt.Expression) : Stmt.Expression =
   case tGamma of
     EInject (Ctx_Expre_id C1) => (
 (**
@@ -4374,7 +4375,7 @@ fun Weakening_Stmt_Expression (A:Prop.Expression expression) ((EInject (HA (ApSt
         (XCtx C1) =>
 **)
         AStmt_Expression (th, EInject (
-        Ctx_Expre_id ((*EInject*) (HL (LpCons (A,EInject C1))))
+        Ctx_Expre_id ((*EInject*) (HL (LpCons (Fm_EQuote A,EInject C1))))
         (** XCtx (A::C1) **)
         ), tB)
     )
@@ -4445,10 +4446,14 @@ A|-A
 
 fun Ident_Stmt_Expression
   (th:Theory.Expression)
-  (eeA:Prop.Expression expression) : Stmt.Expression =
+  (tA:Prop.Expression(* expression*)) : Stmt.Expression =
+(*
   case eeA of
     (EInject (HInject tA)) =>
-  EInject (HA (ApStmt (th, Ctx_EQuote (XCtx [tA]), eeA)));
+*)
+  let val eeA = (EInject (HInject tA)) in
+    EInject (HA (ApStmt (th, Ctx_EQuote (XCtx [tA]), eeA)))
+  end;
 
 (* The following rule is too general, but should I tolerate it? *)
 (** Rule: Cut  **)
@@ -4926,7 +4931,7 @@ fun ForaL_Stmt_Expression
 ;
 
 
-fun Fm_EQuote pe = EInject (HInject pe);
+
 
 (** Exists Right **)
 
@@ -5628,7 +5633,7 @@ struct
 end
 ;
 ****)
-structure ThmWithPrf:>ThmWithPrf =
+structure ThmWithPrf(*TMP :>ThmWithPrf *)=
 struct
   (*local open ThmWithoutPrf in *)
   (*datatype Thm = datatype ThmWithoutPrf.Thm*)
@@ -5651,16 +5656,20 @@ struct
 
   (** Auxillary functions for pairing proofs and statements **)
   (** for parameters: **)
-  fun par (fs,fp) a = ((fs a),Prf_id (fp a));
-  fun par2 (fs,fp) a1 a2 = ((fs a1 a2),Prf_id (fp a1 a2));
-  fun par3 (fs,fp) a1 a2 a3 = ((fs a1 a2 a3),Prf_id (fp a1 a2 a3));
+  fun par (fs,fp) a = ((fs a),(fp a));
+  fun par2 (fs,fp) a1 a2 = ((fs a1 a2), (fp a1 a2));
+  fun par3 (fs,fp) a1 a2 a3 = ((fs a1 a2 a3), (fp a1 a2 a3));
   (** for applications: **)
-  fun app (fs,fp) ((s,p):Thm) = ((fs s),Prf_id (fp p));
+  fun app (fs,fp) ((s,p):Thm) = ((fs s), (fp p));
 (*  fun last ((s,p):Thm) = (s,Prf_id p);*)
   (*fun app4 (fs,fp) ((s,p):Thm) = ((fs a1 a2 a3 s),(fp p)); NO, IDEA IS FUTILE*)
-
+(*GOOD*)
   fun cheat wau l f : Thm = (cheat_Stmt_Expression wau l f, cheat_prf wau l f);
+(*  freezes!
+  val cheat = par3 (cheat_Stmt_Expression, cheat_prf);
+*)
   val Weakening = app o par (Weakening_Stmt_Expression,Weakening_prf);
+
   val Weak = app o par (Weak_Stmt_Expression,Weak_prf);
   val InCtx = app o par (InCtx_Stmt_Expression,InCtx_prf);
 
@@ -5668,6 +5677,7 @@ struct
   val Omnis : Thm -> Thm = app (Omnis_Stmt_Expression, Omnis_prf);
 
   val Ident = par2 (Ident_Stmt_Expression , Ident_prf );
+
   val Cut = app o app (Cut_Stmt_Expression,Cut_prf);
   val ImplL = app o app (ImplL_Stmt_Expression,ImplL_prf);
   val ImplR : Thm->Thm = app (ImplR_Stmt_Expression,ImplR_prf);
@@ -5691,9 +5701,10 @@ struct
   fun A0 (x:Variable) : Thm = (A0_Stmt_Expression x, A0_prf x);
   val MP = app o app (MP_Stmt_Expression,MP_prf);
   (* fun MP ((s1,p1):Thm) ((s2,p2):Thm) : Thm = (MP_Stmt_Expression s1 s2, MP_prf p1 p2); *)
-  fun IffDef (A:Prop.Expression)(B:Prop.Expression) : Thm = (IffDef_Stmt_Expression A B, IffDef_prf A B)
-  fun EqDef (A':LVariable) (B':LVariable) : Thm = (EqDef_Stmt_Expression A' B', EqDef_prf A' B')
-  fun ComprAx (bphi:Prop.Expression LBound) : Thm = (ComprAx_Stmt_Expression bphi, ComprAx_prf bphi)
+  fun IffDef (A(*:Prop.Expression*))(B(*:Prop.Expression*)) : Thm = (IffDef_Stmt_Expression A B, IffDef_prf A B)
+  fun EqDef (A':LVariable) (B':LVariable) : Thm = (EqDef_Stmt_Expression A' B', EqDef_prf A' B');
+  fun ComprAx (bphi:Prop.Expression LBound) : Thm = (ComprAx_Stmt_Expression bphi, ComprAx_prf bphi);
+
   fun EpsIndAx (K:Class.Expression) : Thm = (EpsIndAx_Stmt_Expression K, EpsIndAx_prf K);
   fun PowSetAx (A:Class.Expression) : Thm = (PowSetAx_Stmt_Expression A, PowSetAx_prf A);
   (*|  PPowSetAx_prf of Class.Expression (* (A set) -> (Pow(A))*)*)
@@ -5706,7 +5717,7 @@ struct
   (* derivation *)
   fun derive (Prf_id p:Prf) : Stmt.Expression =
     case p of
-      PCheat_prf (ApStmt (wau, l, f)) => (print_endl "cheater"; cheat_Stmt_Expression wau l f) (*raise (excErr "PCheat_prf")*)
+      PCheat_prf (EInject (HA (ApStmt (wau, l, f)))) => (print_endl "cheater"; cheat_Stmt_Expression wau l f) (*raise (excErr "PCheat_prf")*)
     | PWeakening_prf (A,p1) => Weakening_Stmt_Expression A (derive p1)
     | PWeak_prf      (l,p1) => Weak_Stmt_Expression      l (derive p1)
     | PInCtx_prf     (l,p1) => InCtx_Stmt_Expression     l (derive p1)
@@ -5758,9 +5769,12 @@ struct
   fun check (p:Prf) : Thm = (derive p, p);
 
   (** OLD DEFINITION OF "check": **)
-  fun slow_check (p:Prf) : Thm =
+  fun slow_check (Prf_id p:Prf) : Thm =
     case p of
-      PCheat_prf (ApStmt (Fau, l, A)) => (print_endl "cheater"; cheat Fau l A) (*raise (excErr "PCheat_prf")*)
+      PCheat_prf (EInject (HA (ApStmt (Fau, l, A)))) => (
+        print_endl "cheater";
+        cheat Fau l A
+      ) (*raise (excErr "PCheat_prf")*)
     | PWeakening_prf (A,p1) => Weakening A (check p1)
     | PWeak_prf      (l,p1) => Weak      l (check p1)
     | PInCtx_prf     (l,p1) => InCtx     l (check p1)
@@ -5810,7 +5824,7 @@ struct
 
 fun prev_proofs (Prf_id p:Prf) : Prf list =
   case p of
-    PCheat_prf (ApStmt (Fau, l,A)) => []
+    PCheat_prf (EInject (HA (ApStmt (Fau, l,A)))) => []
   | PWeakening_prf (A, p1) => [p1]
   | PWeak_prf      (l, p1) => [p1]
   | PInCtx_prf     (l, p1) => [p1]
@@ -5913,7 +5927,7 @@ and calcPlusV (acc:int) (p:Prf) (ln:int)
     in (newthm, (acc,oldthm,oldln+ln+1)::h) end
 and checkPlus (acc:int) (Prf_id p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
   case p of
-    PCheat_prf (ApStmt (Fau, l, A))  => raise (excErr "checkPlus: ")
+    PCheat_prf (EInject (HA (ApStmt (Fau, l, A))))  => raise (excErr "checkPlus: ")
   | PA0_prf l => raise (excErr "checkPlus: ")
 (*  | CA1_prf (c,f1,f2) => A1 c f1 f2 (* Ctx.Expression * Prop.Expression * Prop_Expression*)
   | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* Ctx.Expression * Prop.Expression * Prop.Expression * Prop_Expression*)
@@ -6005,7 +6019,7 @@ val Ded = ImplR;
 
 (*** Backward rules (aka Tactics) ***)
 (** Tactics **)
-type Goal         = Stmt_Expression (*Prop.Expression list * Prop_Expression*)
+type Goal         = Stmt.Expression (*Prop.Expression list * Prop_Expression*)
 type Validation   = Thm list -> Thm
 type Tactic       = Goal -> Goal list * Validation
 
@@ -6039,11 +6053,18 @@ fun cheat l A : Thm = (cheat_Stmt_Expression wau l f, cheat_prf wau l f);
 
 (** Cheat_tac **)
 (*fun cheat_val (g:Goal) : Validation = (fn x => cheat (fst g) (snd g));*)
-fun cheat_val ((ApStmt (th,tga,f)):Goal) : Validation = (fn _ => cheat th tga f);
-val cheat_tac : Tactic = (fn (g:Goal) => ([], cheat_val g));
+fun cheat_val
+  ((EInject (HA (ApStmt (th,tga,f)))):Goal)
+  : Validation =
+  (fn _ => cheat th tga f);
+
+val cheat_tac : Tactic =
+  (fn (g:Goal) => ([], cheat_val g));
 
 (** Exact_tac **)
-fun exact_val (th:Thm) : Validation = (fn _(*tl*) => th);
+fun exact_val (th:Thm)
+    : Validation =
+    (fn _(*tl*) => th);
 fun exact_tac (th:Thm) (g:Goal) : Goal list * Validation = ([], exact_val th);
 
 (** Ident_tac **)
@@ -6054,8 +6075,10 @@ fun Ident_tac_va (x:Thm list) : Thm =
   | _ => ERROR "validation error"
 *)
 
-fun Ident_tac ((ApStmt (th,(Ctx_EQuote (XCtx c)),tf)):Goal) : Goal list * Validation =
-  if Prop.Expression.Expression.eq tf (hd c) then
+fun Ident_tac ((EInject (HA (ApStmt (th,(EInject (Ctx_t2Expre_tmp (XCtx c))),tfe)))):Goal) : Goal list * Validation =
+  case tfe of
+    (EInject (HInject tf)) =>
+  if Prop.Expression.Expression.eq tfe (Fm_EQuote (hd c)) then
     ([],
       (
         fn (l:Thm list) =>
@@ -6076,11 +6099,15 @@ val Cut_tac_val : Validation = (
   )
 );
 
-fun Cut_tac (tA:Prop.Expression expression) (n:int) (g:Goal) : Goal list * Validation = (
+fun Cut_tac
+  (tAe:Prop.Expression expression)
+  (n:int)
+  (g:Goal)
+  : Goal list * Validation = (
   case g of
-    (ApStmt (th, (Ctx_EQuote (XCtx Ant)), tKon)) => (
-    ([(ApStmt (th, (Ctx_EQuote (XCtx (List.take (Ant,n)))), tA)),
-      (ApStmt (th, (Ctx_EQuote (XCtx (List.drop (Ant,n)))), tKon))]
+    (EInject (HA (ApStmt (th, (EInject (Ctx_t2Expre_tmp (XCtx Ant))), tKone)))) => (
+    ([(EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx (List.take (Ant,n)))), tAe)))),
+      (EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx (List.drop (Ant,n)))), tKone))))]
       , Cut_tac_val)
   )
 );
@@ -6096,9 +6123,17 @@ val ImplR_tac_val : Validation = (
 
 fun ImplR_tac (g:Goal) : Goal list * Validation = (
   case g of
-    (ApStmt (th, (Ctx_EQuote (XCtx Ant)), (Fm_EQuote Kon))) => (
+    (EInject (HA (ApStmt (th, (EInject (Ctx_t2Expre_tmp (XCtx Ant))), (EInject (HInject (EInject (HP Kon)))))))) => (
     case Kon of
-      FImpl (X,Y) => ([(ApStmt (th,(Ctx_EQuote (XCtx ((Fm_EQuote X)::Ant))), (Fm_EQuote Y)))], ImplR_tac_val)
+      PpImpl (X,Y) => (
+      [
+      (EInject (HA (ApStmt 
+      (th,
+       (Ctx_EQuote (XCtx (((*Fm_EQuote*) X)::Ant))),
+       ((Fm_EQuote) Y)
+      )
+      )))
+      ], ImplR_tac_val)
     | _ => raise (excErr "ImplR_tac: Formula is not an implication!")
   )
 );
@@ -6113,12 +6148,14 @@ fun NegL_tac_val (tKon:Prop.Expression expression): Validation = (
 
 fun NegL_tac (g:Goal) : Goal list * Validation = (
   case g of
-    (ApStmt (th, (Ctx_EQuote (XCtx Ant)), tKon)) => (
+    (EInject (HA (ApStmt (th, (EInject (Ctx_t2Expre_tmp (XCtx Ant))), tKon)))) => (
     case Ant of
       []   => raise (excErr "NegL_tac: Ctx.Expression is empty!")
-    | (Fm_EQuote h)::t => (
+    | (*EInject (HP h)*)h::t => (
       case h of
-        FNeg (X) => ([(ApStmt (th, (Ctx_EQuote (XCtx t)),(Fm_EQuote X)))], NegL_tac_val tKon)
+        (EInject (HP (PpNeg X))) =>
+        ([
+         (EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx t)),((Fm_EQuote) X)))))], NegL_tac_val tKon)
       | _        => raise (excErr "NegL_tac: Formula is not a negation!")
     )
   )
@@ -6135,9 +6172,15 @@ val NegR_tac_val : Validation = (
 
 fun NegR_tac (g:Goal) : Goal list * Validation = (
   case g of
-    (ApStmt (th, (Ctx_EQuote (XCtx Ant)), (Fm_EQuote Kon))) => (
+    (EInject (HA (ApStmt 
+    (
+      th, 
+      (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
+      (EInject (HInject (EInject (HP Kon))))
+    )
+    ))) => (
     case Kon of
-      FNeg (X) => ([(ApStmt (th, (Ctx_EQuote (XCtx ((Fm_EQuote X)::Ant))), (Fm_EQuote Bot)))], NegR_tac_val)
+      PpNeg (X) => ([(EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx (((*Fm_EQuote*) X)::Ant))), (Fm_EQuote Bot)))))], NegR_tac_val)
     | _ => raise (excErr "NegR_tac: Formula is not a negation!")
   )
 );
@@ -6176,20 +6219,38 @@ Kon = Fora (x, A)
 *)
 fun ForaR_tac (y:Variable)(*(ty:Large.Type)*)(g:Goal) : Goal list * Validation = (
   case g of
-    (ApStmt (th, (Ctx_EQuote (XCtx Ant)), (Fm_EQuote Kon))) =>
+    (EInject (HA (ApStmt 
+    (
+     th, 
+     (EInject (Ctx_t2Expre_tmp (XCtx Ant))), 
+     (EInject (HInject (EInject (HP Kon))))
+    )
+    ))) =>
   (case Kon of
-    FFora (ty,(LBind (x,A))) =>
+    PpFora (ty,(LPredicate_id (LPpDef (LBound_id (AnyBind (LVariable_id x,A)))))) =>
   (
-  if (disj_list (map (Prop.Expression.Expression.isFree (isFree_cons [] (y,ty) Nat.zero)) ((Fm_EQuote (Fora (x,ty) A))(*is it necessary?yes!*)::Ant))) then
+  if (disj_list (map (Prop.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) ( ((Fora (TyVariable_id (x,ty)) A)(*is it necessary?yes!*)::Ant)))) then
     raise (excErr "ForaR_tac: a free variable chosen.")
   else
-    case (Prop_Expression_subst (VClass(*VClass*) (CEVar y)) Nat.zero x A) of
-      NONE => (raise (excErr "ForaR_tac: such substitution is not possible!"))
+    case (Prop_Expression_subst (EInject (HLR (VClass(*VClass*) (CEVar y)))) Nat.zero x A) of
+      NONE =>
+        (raise (excErr "ForaR_tac: such substitution is not possible!"))
     | SOME Ayx =>
-      let val newgoal = (ApStmt (th, (Ctx_EQuote (XCtx Ant)), (Fm_EQuote Ayx))) in (
-      Stmt.Expression.show newgoal;
-      ([newgoal], (ForaR_tac_val (Fm_EQuote A) y x ty))
-      ) end
+      let
+        val newgoal =
+          (EInject (HA (ApStmt
+            (
+              th, 
+              (Ctx_EQuote (XCtx Ant)),
+              (Fm_EQuote Ayx)
+            )
+          )))
+      in
+        (
+          Stmt.Expression.show newgoal;
+          ([newgoal], (ForaR_tac_val (Fm_EQuote A) y x ty))
+        ) 
+      end
   )
   | _ => (raise (excErr "ForaR_tac: Formula is not a quantification!"))
   )
