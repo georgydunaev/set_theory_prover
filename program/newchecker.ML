@@ -2857,7 +2857,7 @@ fun Prop_Expression_dStr (dsz:dStr.state) (eth:Prop.Expression) : string = (
 );
 Prop.Expression.dStr_ref := Prop_Expression_dStr;
 
-
+fun FAntiquote x = ELazy x;
 (***
 fun
  Prop_Expression_dStr(*_hlp*) (dsz:dStr.state) (x:Prop.Expression) (*(flag:bool)*) : string =
@@ -7962,7 +7962,14 @@ val TProp_Expression =
 
 val TProp_Expression =
    EInject (HLI (OConstructor (UExpression TProp)));
-(*   OSmallType (SYpLarge_TypeTerms (Fm_EQuote OProp))*);
+(*   OSmallType (SYpLarge_TypeTerms (Fm_EQuote OProp))*)
+val TFm = TProp_Expression;
+
+
+val PProp_Expression =
+  LPredicate_id (LPpEmb TProp_Expression);
+val PProp            =
+  LPredicate_id (LPpEmb TProp);
 
 
 (*bad naming*)
@@ -8015,7 +8022,7 @@ fun main_DEMO() = (
   val _ = print "th5 : ";
   val _ = Thm_show th5;
 
-  val th1 = Weak (Ctx_EQuote (XCtx [(Fm_EQuote (In ctB ctx))])) (SetDef vB vx);
+  val th1 = Weak (Ctx_EQuote (XCtx [((*Fm_EQuote*) (In ctB ctx))])) (SetDef vB (LVariable_id vx));
   val _ = print "th1 : ";
   val _ = Thm_show th1;
   val th2 = inst (EInject (HLR (VClass ctB))) th1;
@@ -8078,13 +8085,19 @@ fun main_DEMO() = (
   val CEncQau = CEnc (VTheory_Expression Qau);
 *)
 (*(CMetaProp_Expression (CMetaClass ))*)
-  val vphicode = namelvl (sphi^sCode, Nat.zero, SOME Nat.zero)
+(**
+  val vphicode = 
+    namelvl (sphi^sCode, Nat.zero, SOME Nat.zero);
+**)
+  val vphicode : Variable.t = 
+    Name (sphi^sCode);
+
 (*  val vphicode = Variable_meta vphi;*)
-  val tphi = CEVar vphicode;
+  val tphi = CEVar (LVariable_id vphicode);
   val fphi = (FVar vphi);
-  val fphicode = (CDecProp_Expression (CEVar vphicode)); (*DEPRECATED*)
-  val efphicode = (CDecProp_Expression_Expression (CEVar vphicode));
-  val newefphi = (EyVar vphi): Prop.Expression expression;
+  val fphicode = (CDecProp_Expression (CEVar (LVariable_id vphicode))); (*DEPRECATED*)
+  val efphicode = (CDecProp_Expression_Expression (CEVar (LVariable_id vphicode)));
+  val newefphi = (EVar vphi): Prop.Expression expression;
   val newfphi : Prop.Expression = FAntiquote (newefphi);
   val ectx = (Ctx_EQuote (XCtx []));
 
@@ -8125,7 +8138,8 @@ fun main_DEMO() = (
   (*"The types are even more simple than \"simple\" types of STLC: they don't even have functions. "*)
   val _ = print_endl (subsectioncolor^sLoeb ^ "'s theorem"^Color_Off^":");
   val _ = print_endl ("1) partially unfolded version, for demonstration purposes");
-  val f007 = Fora (TyVariable_id (vphicode,TClass)) (Impl (Is tphi PProp_Expression ) (Loeb (efphicode)));
+  val f007 = Fora (TyVariable_id (vphicode,TClass))
+  (Impl (EInject (HP (PpIs (tphi,PProp_Expression)))) (Loeb (efphicode)));
   val _ = Prop.Expression.show f007;
   (*val _ = print_endl ("");*)
   (*val _ = print_endl (subsectioncolor^sLoeb ^ "'s theorem"^Color_Off^" (in the most laconic higher-order notation):"^Color_Off);*)
@@ -8227,6 +8241,6 @@ fun main() = (
 
   ()
 );
-END****)
+(**END****)
 
 
