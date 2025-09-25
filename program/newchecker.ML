@@ -7197,7 +7197,7 @@ l |- (psi --> phi)
 (* later *)
 fun iff_elim_left_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
-    (EInject (HA (ApStmt (theor, tga, (EInject(HInject(EInject(HP (FIff (A,B)))))))))) =>
+    (EInject (HA (ApStmt (theor, tga, (EInject(HInject(EInject(HP (PpIff (A,B)))))))))) =>
       (and_elim2_I (impl_to_infer (Weak tga (iff_elim2 A B)) th))
   | _ => raise (excErr "alert")
 ;
@@ -7232,14 +7232,14 @@ fun instance (B:Prop.Expression)(va:Large.Obj.Expression)(x:Variable) : Thm =
 fun inst (va:Large.Obj.Expression)(th:Thm): Thm =
   (*try catch exception*)
   (case (Thm.Stmt_Expression th) of
-    (ApStmt (theor, tga, (Fm_EQuote (FFora (ty,(LBind (x,B))))))) => (
+    (EInject (HA (ApStmt (theor, tga, (EInject(HInject(EInject(HP (PpFora (ty,(LPredicate_id (LPpDef (LBound_id (AnyBind  (LVariable_id x,B))))))))))))))) => (
   let
     val _ = if (ty = typeof va) then () else ERROR "inst: Wrong type!"
     val Btx_opt = (Prop_Expression_subst va Nat.zero x B)
   in
     case Btx_opt of
       NONE     => ERROR "instance: such substitution is not possible"
-    | SOME Btx => (impl_to_infer (Weak tga (ImplR (ForaL (Fm_EQuote B) va x (Ident theor ((*Fm_EQuote*) Btx))))) th)
+    | SOME Btx => (impl_to_infer (Weak tga (ImplR (ForaL (Fm_EQuote B) ( va) ((*LVariable_id*) x) (Ident theor ((*Fm_EQuote*) Btx))))) th)
   end)
   | _ => (raise (excErr "inst: alert"))
   )
@@ -7275,12 +7275,12 @@ if show_tests then let
   open GlobVar;
   val _ = print_endl "";
   val _ = print_endl "TEST: def_to_intro";
-  val th1 = (SetDef vB vx);
+  val th1 = (SetDef vB (LVariable_id vx));
   val _ = Thm_show th1;
-  val th2 = inst (VClass(*VClass*) ctB) th1; (* error here *)
+  val th2 = inst (EInject (HLR (VClass ctB))) th1; (* error here *)
   val _ = Thm_show th2;
   val inference = def_to_intro th2;
-  val arg = cheat Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (Exis (vx,OClass) (In ctB ctx)));
+  val arg = cheat Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (Exis (TyVariable_id (vx,TClass)) (In ctB ctx)));
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -7326,9 +7326,11 @@ let open GlobVar in
   Thm_show (check (PowSetAx_prf tA));
   print_endl "4. Epsilon induction axiom";
   Thm_show (check (EpsIndAx_prf tK));
+  
+  (EInject (HLR 
 *)
   print_endl "5. Limitation of size axiom";
-  Stmt.Expression.show (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (Fm_EQuote (Iff (Neg (Set ctX)) (Exis (vT,OClass) (And (Func ctT) (Sub Sets (Image ctT ctX))))))));
+  Stmt.Expression.show (EInject (HA (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (Fm_EQuote (Iff (Neg (Set ctX)) (Exis (TyVariable_id (vT,TClass)) (And (Func ctT) (Sub Sets (Image ctT ctX))))))))));
 (*
 (X in V) <--> forall (f function) exists (a set) forall (x in X) : (f(x) =/= y)
 *)
@@ -7357,7 +7359,7 @@ let open GlobVar in
 
   print_endl "Axiom of limitation of size:";
   print_endl "(Sets tight)";
-  Stmt.Expression.show (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (Fm_EQuote (Impl (Neg (Set ctX)) (Exis (vT,OClass) (And (Func ctT) (Sub Sets (Image ctT ctX))))))));
+  Stmt.Expression.show (EInject (HA (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (Fm_EQuote (Impl (Neg (Set ctX)) (Exis (TyVariable_id (vT,TClass)) (And (Func ctT) (Sub Sets (Image ctT ctX))))))))));
   print_endl "(Sets universe)";
   ()
   end
@@ -7971,14 +7973,14 @@ fun main_DEMO() = (
   *)
   (* idea: use VClass(*VClass*) instead of VClass at least here*)
   val _ = print_endl (sectioncolor^"Some elementary theorems"^Color_Off^":");
-  val th5 = ExisR (Fm_EQuote (In ctB ctx)) (VClass(*VClass*) ctx) vx (Ident Fau ((*Fm_EQuote*) (In ctB ctx)));
+  val th5 = ExisR (Fm_EQuote (In ctB ctx)) (EInject (HLR (VClass ctx))) vx (Ident Fau ((*Fm_EQuote*) (In ctB ctx)));
   val _ = print "th5 : ";
   val _ = Thm_show th5;
 
   val th1 = Weak (Ctx_EQuote (XCtx [(Fm_EQuote (In ctB ctx))])) (SetDef vB vx);
   val _ = print "th1 : ";
   val _ = Thm_show th1;
-  val th2 = inst (VClass(*VClass*) ctB) th1;
+  val th2 = inst (EInject (HLR (VClass ctB))) th1;
   val _ = print "th2 : ";
   val _ = Thm_show th2;
 
