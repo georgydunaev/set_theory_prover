@@ -5086,6 +5086,8 @@ fun ExisL_Stmt_Expression
 ;
 
 val Fau = EInject (HI IpFau);
+val Qau = EInject (HI IpQau);
+val Tau = EInject (HI IpTau);
 (** SubDef **)
 
 fun SubDef_Stmt_Expression
@@ -7900,7 +7902,8 @@ save_thm : Thm -> new state of additonal axioms.
 *)
 *)
 
-fun Stmt_Expression th tga fo = ApStmt (th, tga, fo);
+fun Stmt_Expression th tga fo =
+  (EInject (HA (ApStmt (th, tga, fo))));
 
 
 fun copyContentBetweenMarkers inputFileName =
@@ -7931,21 +7934,56 @@ fun copyContentBetweenMarkers inputFileName =
 
 
 
-
-val OProp_Expression = OSmallType (SYpLarge_TypeTerms (Fm_EQuote OProp))
+(***
+val OProp_Expression = OSmallType (SYpLarge_TypeTerms (Fm_EQuote OProp));
 val PProp_Expression = PEmb OProp_Expression;
 val PProp     = PEmb OProp;
+***)
+
+(*
+
+
+| UExpression    of 'Large_Col
+
+
+| OConstructor of ('Large_Col,'Large_Col) Constructors
+ 
+HLI
+
+  HLI of (*(LPredicate_Expre sion)*)
+      (*(Small_Col_Expre sion) Large_Col_p*)
+      (Large_Col_Expre sion,
+       Small_Col_Expre sion) Large_Col_p
+
+val TProp_Expression =
+   OSmallType (SYpLarge_TypeTerms (Fm_EQuote OProp));
+
+*)
+
+val TProp_Expression =
+   EInject (HLI (OConstructor (UExpression TProp)));
+(*   OSmallType (SYpLarge_TypeTerms (Fm_EQuote OProp))*);
 
 
 (*bad naming*)
-fun CMetaProp_Expression (t:Class.Expression) : Prop.Expression  = FVal (VDec (t,OProp )); (* == (DecProp_Expression t) *)
-fun CMetaClass    (t:Class.Expression) : Class.Expression = CVal (VDec (t,OClass)); (* == (DecClass t)    *)
-fun CMetaProp_Expression_Expression (t:Class.Expression) : Prop.Expression expression = EVal (VDec (t, OProp_Expression )); (* == (DecProp_Expression t) *)
+fun CMetaProp_Expression
+    (t:Class.Expression)
+    : Prop.Expression =
+    EVal (EInject (HLR (VDec (t,TProp)))); (* == (DecProp_Expression t) *)
+
+fun CMetaClass
+    (t:Class.Expression)
+    : Class.Expression =
+    EVal (EInject (HLR (VDec (t,TClass)))); (* == (DecClass t)    *)
+
+fun CMetaProp_Expression_Expression
+    (t:Class.Expression)
+    : Prop.Expression.Expression =
+    EVal (EInject (HLR (VDec (t,TProp_Expression)))); (* == (DecProp_Expression t) *)
 
 val CDecProp_Expression_Expression = CMetaProp_Expression_Expression;
 val CDecProp_Expression     = CMetaProp_Expression;
 val CDecClass        = CMetaClass;
-
 
 
 fun main_DEMO() = (
@@ -8087,19 +8125,21 @@ fun main_DEMO() = (
   (*"The types are even more simple than \"simple\" types of STLC: they don't even have functions. "*)
   val _ = print_endl (subsectioncolor^sLoeb ^ "'s theorem"^Color_Off^":");
   val _ = print_endl ("1) partially unfolded version, for demonstration purposes");
-  val f007 = Fora (vphicode,OClass) (Impl (Is tphi PProp_Expression ) (Loeb (efphicode)));
+  val f007 = Fora (TyVariable_id (vphicode,TClass)) (Impl (Is tphi PProp_Expression ) (Loeb (efphicode)));
   val _ = Prop.Expression.show f007;
   (*val _ = print_endl ("");*)
   (*val _ = print_endl (subsectioncolor^sLoeb ^ "'s theorem"^Color_Off^" (in the most laconic higher-order notation):"^Color_Off);*)
   val _ = print_endl ("2) in the most laconic higher-order notation");
-  val f007 = Fora (vphi,TFm(*TProp*)) (Loeb newefphi);
+  val f007 = Fora (TyVariable_id (vphi,TFm(*TProp*))) (Loeb newefphi);
   val _ = Prop.Expression.show f007;
-  val f001 = Truth (ApStmt (Tau, ectx, (Fm_EQuote Bot)));
+  val f001 = Truth 
+  (EInject (HA (ApStmt (Tau, ectx, (Fm_EQuote Bot)))))
+  ;
   val f002 = Neg f001;
   val f003 = Truth (Stmt_Expression Tau ectx (Fm_EQuote f002));
   val f004 = Truth (Stmt_Expression Tau ectx (Fm_EQuote Bot) );
   val f005 = Impl (Neg f004) (Neg f003);
-  val f006 = Truth (Stmt_Expressio()n Qau ectx (Fm_EQuote f005));
+  val f006 = Truth (Stmt_Expression Qau ectx (Fm_EQuote f005));
   (*val _ = print_endl ("");*)
   val _ = print_endl (subsectioncolor^sGoedel^"'s second incompleteness theorem"^Color_Off^":"^Color_Off);
   val _ = Prop.Expression.show f006;
@@ -8107,14 +8147,22 @@ fun main_DEMO() = (
   val _ = print_endl ("Host functional symbols: (DecProp : Class.Expression -> Prop_Expression), (EncProp : Prop.Expression -> Class.Expression)");
 
   (*TODO*)
+  (****
 (* sssss !Prop_Expression_pp *)
   val f  = (QuoteProp_Expression (In (AntiquoteClass ctta) ctb));
   val Prop_Expression_Expression_dStr = Expression_dStr (OProp:Large.Type) (Prop_Expression_dStr:dStr.state -> Prop.Expression -> string) dStr_init;
   fun InBold i j = (QuoteProp_Expression (In (AntiquoteClass i) (AntiquoteClass j)))
+
   val f2 = (InBold ctta (QuoteClass ctb));
-  val _ = print_endl ((sectioncolor^"Example of computation of antiquotations"^Color_Off^":\n")^
-                            (Prop.Expression.Expression.dStr f2)^"  "^ sRSquiggle ^"  "^(Prop.Expression.Expression.dStr (f)));
-  (**)
+  val _ = print_endl (
+  (sectioncolor^
+  "Example of computation of antiquotations"
+  ^Color_Off^":\n")^
+  (Prop.Expression.Expression.dStr dStr_init f2)^
+  "  "^ sRSquiggle ^"  "^
+  (Prop.Expression.Expression.dStr dStr_init (f))
+  );
+  ****)
   (* TODO!!!: val _ = print_endl ((!Prop_Expression_pp (QuoteProp_Expression f))^"  "^ sIff ^"  "^(!Prop_Expression_pp (f2))); *)
   (*
   val q = Fora vf (Truth (Impl (Is tf PProp_Expression )(CMetaProp_Expression tA));
