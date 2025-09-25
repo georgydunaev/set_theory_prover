@@ -1135,10 +1135,18 @@ val vpsi:Variable = zero_name spsi;
 val vchi:Variable = zero_name schi;
 (* ... *)
 
-(** Latin lower-case variables for sets **)
-val va:LVariable = LVariable_id (zero_name "a");
-val vb:LVariable = LVariable_id (zero_name "b");
-val vc:LVariable = LVariable_id (zero_name "c");
+(** Latin lower-case variables for sets
+ and for typed variables. **)
+
+(** For all types: **)
+val va:Variable = (zero_name "a");
+val vb:Variable = (zero_name "b");
+val vc:Variable = (zero_name "c");
+(* ... *)
+(** For sets: **)
+val lva:LVariable = LVariable_id va;
+val lvb:LVariable = LVariable_id vb;
+val lvc:LVariable = LVariable_id vc;
 (* ... *)
 
 (** Latin higher-case variables for classes **)
@@ -1151,9 +1159,9 @@ val vC:LVariable = LVariable_id (zero_name "C");
 
 fun CEVar (LVariable_id v:LVariable) : Class.Expression = EVar v;
 (** Sets **)
-val cta : Class.Expression = (CEVar va);
-val ctb : Class.Expression = (CEVar vb);
-val ctc : Class.Expression = (CEVar vc);
+val cta : Class.Expression = (CEVar lva);
+val ctb : Class.Expression = (CEVar lvb);
+val ctc : Class.Expression = (CEVar lvc);
 
 (* term of a set: *)
 val ctta : Class.Expression expression = EVar (zero_name "a");
@@ -6563,12 +6571,22 @@ val AndR_tac_val : Validation = (
 
 fun AndR_tac (g:Goal) : Goal list * Validation = (
   case g of
-    (ApStmt (th, (Ctx_EQuote (XCtx Ant)), (Fm_EQuote Kon))) => (
+    (EInject (HA (ApStmt
+    (
+      (th),
+      (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
+      (EInject (HInject (EInject (HP Kon))))
+    )
+    ))) => (
     case Kon of
-      FAnd (A,B) => (
-        ([(ApStmt (th, (Ctx_EQuote (XCtx Ant)), (Fm_EQuote A))),
-          (ApStmt (th, (Ctx_EQuote (XCtx Ant)), (Fm_EQuote B)))]
-          , (AndR_tac_val))
+      PpAnd (A,B) => (
+        (
+          [
+            (EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx Ant)), (Fm_EQuote A))))),
+            (EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx Ant)), (Fm_EQuote B)))))
+          ],
+          (AndR_tac_val)
+        )
       )
     | _ => (raise (excErr "AndR_tac: Formula is not a conjunction!"))
   )
@@ -6665,7 +6683,8 @@ datatype GoalTree =
 
 
 val InXY = In GlobVar.ctx GlobVar.cty;
-val p_AtoA_goal : Goal = (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (Fm_EQuote (InXY --> InXY))));
+val p_AtoA_goal : Goal =
+  (EInject (HA (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (Fm_EQuote (InXY --> InXY))))));
 
 
 val current_goal : Goal ref = ref p_AtoA_goal;
@@ -6747,7 +6766,23 @@ fun shen_test () : unit = (
   let
     open GlobVar;
    (* val _ = print "??? start\n";*)
-    val shen_goal:Goal = (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (Fm_EQuote ((Exis (vy,OClass) (Fora (vx,OClass) (InXY)))-->(Fora (vx,OClass) (Exis (vy,OClass) (InXY))))) ));
+    val shen_goal:Goal =
+      (EInject (HA (ApStmt
+        (
+          Fau,
+          (Ctx_EQuote (XCtx [])),
+          (Fm_EQuote (
+(
+  Exis (TyVariable_id (vy,TClass))
+  (Fora (TyVariable_id (vx,TClass)) (InXY))
+) -->
+(
+  Fora (TyVariable_id (vx,TClass))
+ (Exis (TyVariable_id (vy,TClass)) (InXY))
+)
+          ))
+        )
+      )));
   (*
   val shen_tac_variant1:Tactic = (
     ImplR_tac >>
@@ -6780,8 +6815,8 @@ fun shen_test () : unit = (
     ImplR_tac >>
     ForaR_tac va >>
     ExisL_tac vb >>
-    ForaL_tac (VClass(*VClass*) cta) >>
-    ExisR_tac (VClass(*VClass*) ctb) >>
+    ForaL_tac (EInject (HLR (VClass cta))) >>
+    ExisR_tac (EInject (HLR (VClass ctb))) >>
     Ident_tac
   );
 (*
@@ -6800,12 +6835,19 @@ fun shen_test () : unit = (
 *)
 
   val shen_tac = shen_tac_variant4;
-  val shen_goal0= (ApStmt (Fau, (Ctx_EQuote (XCtx [(Fm_EQuote (Fora (vx,OClass) InXY))])), (Fm_EQuote (Exis (vy,OClass) InXY)) ));
+  val shen_goal0 = 
+  (EInject (HA (ApStmt
+    (
+      Fau,
+      (Ctx_EQuote (XCtx [((*Fm_EQuote*) (Fora (TyVariable_id (vx,TClass)) InXY))])),
+      (Fm_EQuote (Exis (TyVariable_id (vy,TClass)) InXY)) 
+    )
+  )));
   (*([], (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY))) );*)
   val shen_tac0 = (
   (*  ExisL_tac vy >>*)
-    ForaL_tac (VClass(*VClass*) ctx) >>
-    ExisR_tac (VClass(*VClass*) cty) >>
+    ForaL_tac (EInject (HLR (VClass ctx))) >>
+    ExisR_tac (EInject (HLR (VClass cty))) >>
     Ident_tac
   );
   (*** Good, but no need:
@@ -6886,10 +6928,16 @@ A,l |- B
 
 fun ImplRE (t:Thm) : Thm =
   case (Thm.Stmt_Expression t) of
-    (ApStmt (th, l, (Fm_EQuote (FImpl (A,B))))) => (
+    (EInject (HA (ApStmt
+      (
+        th,
+        l,
+        (EInject (HInject (EInject (HP (PpImpl (A,B))))))
+      )
+    ))) => (
   let
-    val maj = (Weak (Ctx_EQuote (XCtx [(Fm_EQuote A)])) t)         (* A, l |- A --> B *)
-    val min = (InCtx l (Ident Fau (Fm_EQuote A)))  (* A, l |- A       *)
+    val maj = (Weak (Ctx_EQuote (XCtx [((*Fm_EQuote*) A)])) t)         (* A, l |- A --> B *)
+    val min = (InCtx l (Ident Fau ((*Fm_EQuote*) A)))  (* A, l |- A       *)
   in
     MP maj min                     (* A, l |- B       *)
   end)
@@ -6933,10 +6981,10 @@ val AinB = (In ctA ctB);
 val XinY = (In ctX ctY);
   val _ = print_endl "TEST: impl_to_infer ";
   (*val thmAtoB = cheat [XinY] (Impl (Top\/Bot) Top);*)
-  val thmAtoB = cheat Fau (Ctx_EQuote (XCtx [(Fm_EQuote LL)])) (Fm_EQuote (Impl AA BB));
+  val thmAtoB = cheat Fau (Ctx_EQuote (XCtx [((*Fm_EQuote*) LL)])) (Fm_EQuote (Impl AA BB));
   val _ = Thm_show thmAtoB;
   val inference = (impl_to_infer thmAtoB);
-  val arg = cheat Fau (Ctx_EQuote (XCtx [(Fm_EQuote LL)])) (Fm_EQuote (AA));
+  val arg = cheat Fau (Ctx_EQuote (XCtx [((*Fm_EQuote*) LL)])) (Fm_EQuote (AA));
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -6981,7 +7029,7 @@ QED
 
 fun ctx_of (t:Thm) : Ctx.Expression =
   case (Thm.Stmt_Expression t) of
-    (ApStmt (th, l, _)) => l
+    (EInject (HA (ApStmt (th, l, _)))) => l
 ;
 
 (*
@@ -7021,13 +7069,13 @@ QED
 if show_tests then
 let
   open GlobVar;
-  val _ = Thm_show (And1L (Fm_EQuote BB) (Ident Fau (Fm_EQuote AA)));
+  val _ = Thm_show (And1L (Fm_EQuote BB) (Ident Fau ((*Fm_EQuote*) AA)));
 in () end else ();
 
 fun and_elim1_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
-    (ApStmt (theo, l, (Fm_EQuote (FAnd (A,B))))) =>
-      impl_to_infer (InCtx (ctx_of th) (ImplR (And1L (Fm_EQuote B) (Ident theo (Fm_EQuote A)))) ) th
+    (EInject (HA (ApStmt (theo, l, (EInject(HInject(EInject(HP(PpAnd (A,B)))))))))) =>
+      impl_to_infer (InCtx (ctx_of th) (ImplR (And1L (Fm_EQuote B) (Ident theo ((*Fm_EQuote*) A)))) ) th
   | _ => raise (excErr "alert")
 ;
 
@@ -7038,10 +7086,10 @@ let
   open GlobVar;
   val _ = print_endl "";
   val _ = print_endl "TEST: and_elim1_I ";
-  val _ = Thm_show (ImplR (And1L (Fm_EQuote BB) (Ident Fau (Fm_EQuote AA))));
+  val _ = Thm_show (ImplR (And1L (Fm_EQuote BB) (Ident Fau ((*Fm_EQuote*) AA))));
 
   val inference = (and_elim1_I);
-  val arg = cheat Fau (Ctx_EQuote (XCtx [(Fm_EQuote LL)])) (Fm_EQuote (AA/\BB)); (*Ident (AA/\BB)*)
+  val arg = cheat Fau (Ctx_EQuote (XCtx [(LL)])) (Fm_EQuote (AA/\BB)); (*Ident (AA/\BB)*)
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -7052,8 +7100,8 @@ in () end else ();
 
 fun and_elim2_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
-    (ApStmt (theor, l, (Fm_EQuote (FAnd (A,B))))) =>
-      impl_to_infer (InCtx l (ImplR (And2L (Fm_EQuote A) (Ident theor (Fm_EQuote B))))) th
+    (EInject (HA (ApStmt (theor, l, (EInject(HInject(EInject(HP (PpAnd (A,B)))))))))) =>
+      impl_to_infer (InCtx l (ImplR (And2L (Fm_EQuote A) (Ident theor ((*Fm_EQuote*) B))))) th
   | _ => raise (excErr "alert")
 ;
 
@@ -7064,9 +7112,9 @@ let
   open GlobVar;
   val _ = print_endl "";
   val _ = print_endl "TEST: and_elim2_I ";
-  val _ = Thm_show (ImplR (And2L (Fm_EQuote AA) (Ident Fau (Fm_EQuote BB))));
+  val _ = Thm_show (ImplR (And2L (Fm_EQuote AA) (Ident Fau ((*Fm_EQuote*) BB))));
   val inference = (and_elim2_I);
-  val arg = cheat Fau (Ctx_EQuote (XCtx [(Fm_EQuote LL)])) (Fm_EQuote (AA/\BB)); (*Ident (AA/\BB)*)
+  val arg = cheat Fau (Ctx_EQuote (XCtx [((*Fm_EQuote*)LL)])) (Fm_EQuote (AA/\BB)); (*Ident (AA/\BB)*)
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -7118,7 +7166,7 @@ l |- (phi --> psi)
 
 fun iff_elim_right_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
-    (ApStmt (theor, l, (Fm_EQuote (FIff (A,B))))) =>
+    (EInject (HA (ApStmt (theor, l, (EInject(HInject(EInject(HP (PpIff (A,B)))))))))) =>
       (and_elim1_I (impl_to_infer (Weak l (iff_elim2 A B)) th))
   | _ => raise (excErr "alert")
 ;
@@ -7131,7 +7179,7 @@ if show_tests then let
   val _ = print_endl "TEST: iff_elim_right_I";
 
   val inference = (iff_elim_right_I);
-  val arg = cheat Fau (Ctx_EQuote (XCtx [(Fm_EQuote LL)])) (Fm_EQuote (AA <-> BB));
+  val arg = cheat Fau (Ctx_EQuote (XCtx [((*Fm_EQuote*) LL)])) (Fm_EQuote (AA <-> BB));
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -7149,7 +7197,7 @@ l |- (psi --> phi)
 (* later *)
 fun iff_elim_left_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
-    (ApStmt (theor, tga, (Fm_EQuote (FIff (A,B))))) =>
+    (EInject (HA (ApStmt (theor, tga, (EInject(HInject(EInject(HP (FIff (A,B)))))))))) =>
       (and_elim2_I (impl_to_infer (Weak tga (iff_elim2 A B)) th))
   | _ => raise (excErr "alert")
 ;
@@ -7178,7 +7226,7 @@ fun instance (B:Prop.Expression)(va:Large.Obj.Expression)(x:Variable) : Thm =
   in
     case Btx_opt of
       NONE     => ERROR "instance: such substitution is not possible"
-    | SOME Btx => (ForaL (Fm_EQuote B) va x (Ident Fau (Fm_EQuote Btx)))
+    | SOME Btx => (ForaL (Fm_EQuote B) va x (Ident Fau ((*Fm_EQuote*) Btx)))
   end
 
 fun inst (va:Large.Obj.Expression)(th:Thm): Thm =
@@ -7191,7 +7239,7 @@ fun inst (va:Large.Obj.Expression)(th:Thm): Thm =
   in
     case Btx_opt of
       NONE     => ERROR "instance: such substitution is not possible"
-    | SOME Btx => (impl_to_infer (Weak tga (ImplR (ForaL (Fm_EQuote B) va x (Ident theor (Fm_EQuote Btx))))) th)
+    | SOME Btx => (impl_to_infer (Weak tga (ImplR (ForaL (Fm_EQuote B) va x (Ident theor ((*Fm_EQuote*) Btx))))) th)
   end)
   | _ => (raise (excErr "inst: alert"))
   )
@@ -7923,7 +7971,7 @@ fun main_DEMO() = (
   *)
   (* idea: use VClass(*VClass*) instead of VClass at least here*)
   val _ = print_endl (sectioncolor^"Some elementary theorems"^Color_Off^":");
-  val th5 = ExisR (Fm_EQuote (In ctB ctx)) (VClass(*VClass*) ctx) vx (Ident Fau (Fm_EQuote (In ctB ctx)));
+  val th5 = ExisR (Fm_EQuote (In ctB ctx)) (VClass(*VClass*) ctx) vx (Ident Fau ((*Fm_EQuote*) (In ctB ctx)));
   val _ = print "th5 : ";
   val _ = Thm_show th5;
 
