@@ -659,7 +659,7 @@ and Prop_Expre =  (* Fm = Prop.Expression *)
        Large_Col_Expre sion,
             Prop_Expre sion,
             Stmt_Expre sion,
-      LPredicate_t (** LPredicate_Expre sion **),
+      LPredicate_t (** LPredicate_Expre sion (Change to LBound_t ?)**),
            Class_Expre sion
     ) Prop_p
 (*

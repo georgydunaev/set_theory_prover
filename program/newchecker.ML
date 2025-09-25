@@ -6275,12 +6275,18 @@ fun ExisL (d:Thm) (A:Prop.Expression) (y:Variable) (x:Variable) : Thm =
 
 (*TODO!!!*)
 
-fun ExisL_tac_val (tA:Prop.Expression expression)(y:Variable)(x:Variable)(ty:Large.Type) : Validation = (
-      fn (l:Thm list) =>
-   (case l of
-     [th] => ExisL tA y x ty th
-   | _ => (ERROR "validation error"))
-);
+fun ExisL_tac_val
+    (tA:Prop.Expression.Expression)
+    (y:Variable)
+    (x:Variable)
+    (ty:Large.Type)
+    : Validation = (
+      fn (l:Thm list) => (
+        case l of
+          [th] => (ExisL tA y x ty th)
+        | _    => (ERROR "validation error")
+      )
+  );
 
 (*old:
 fun findFirstExis (c:Ctx) : (Variable * Prop_Expression) option =
@@ -6360,25 +6366,43 @@ Maybe variables actually ARE MetaSomething?
 Moreover, they are proper subset of MetaSomething?
 **)
 
-fun ExisL_tac (y: Variable)(g:Goal) : Goal list * Validation =
+fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation =
   (case g of
-    (ApStmt (th, (Ctx_EQuote (XCtx Ant)), (Fm_EQuote B))) =>
+    (EInject (HA (ApStmt
+    (
+      (th),
+      (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
+      (EInject (HInject (EInject (HP B))))
+    )
+    ))) =>
   (case Ant of
     [] => raise (excErr "ExisL_tac: quantifier not found")
-  | (Fm_EQuote ExA)::l =>
+  | (EInject (HP ExA))::l =>
   (case ExA of
-    FExis (ty,(LBind (x,A))) =>
+    (*PpExis (ty,(LBind (x,A))) =>*)
+    PpExis (ty, (LPredicate_id (LPpDef (LBound_id (AnyBind (LVariable_id x,A)))))) =>
   (
-  if (disj_list (map (Prop.Expression.Expression.isFree (isFree_cons [] (y,ty) Nat.zero)) ((Fm_EQuote B)::(Fm_EQuote ExA)::l))) then
+  if (disj_list (map (Prop.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) ((EInject (HP B))::(EInject (HP ExA))::l))) then
     raise (excErr "ExisL_tac: a free variable chosen!")
   else
-      case (Prop_Expression_subst (VClass(*VClass*) (CEVar y)) Nat.zero x A) of
+      case (Prop_Expression_subst (EInject (HLR (VClass(*VClass*) (CEVar y)))) Nat.zero x A) of
         NONE => (raise (excErr "ExisL_tac: such substitution is not possible!"))
       | SOME Ayx => (
-      let val newgoal = (ApStmt (th, (Ctx_EQuote (XCtx ((Fm_EQuote Ayx)::l))), (Fm_EQuote B))) in (
-      Stmt.Expression.show newgoal;
-      ([newgoal], (ExisL_tac_val (Fm_EQuote A) y x ty))
-      ) end
+      let
+        val newgoal =
+          (EInject (HA (ApStmt
+            (
+              th,
+              (Ctx_EQuote (XCtx (((*Fm_EQuote*) Ayx)::l))),
+              (EInject (HInject (EInject (HP B))))
+            )
+          )))
+      in
+      (
+        Stmt.Expression.show newgoal;
+        ([newgoal], (ExisL_tac_val (Fm_EQuote A) y x ty))
+      )
+      end
   ))
   | _ => (raise (excErr "ExisL_tac: formula in the context does not start with exists"))
   )
@@ -6387,11 +6411,12 @@ fun ExisL_tac (y: Variable)(g:Goal) : Goal list * Validation =
 
 
 (** ForaL_tac **)
-fun ForaL_tac_val (tA:Prop.Expression expression)(va:Large.Obj.Expression)(x:Variable) : Validation = (
-  fn (l:Thm list) =>
-   (case l of
-     [th] => ForaL tA va x th
-   | _ => (ERROR "validation error"))
+fun ForaL_tac_val (tA:Prop.Expression.Expression)(va:Large.Obj.Expression)(x:Variable) : Validation = (
+    fn (l:Thm list) => (
+      case l of
+        [th] => (ForaL tA va x th)
+      | _    => (ERROR "validation error")
+    )
   );
 
 (* old:
@@ -6429,12 +6454,19 @@ fun ForaL_tac (t:Class)(g:Goal) : Goal list * Validation = (
 *)
 fun ForaL_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
   (case g of
-    (ApStmt (th, (Ctx_EQuote (XCtx Ant)), (Fm_EQuote Kon))) =>
+    (EInject (HA (ApStmt
+    (
+      (th),
+      (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
+      (EInject (HInject (EInject (HP Kon))))
+    )
+    ))) =>
   (case Ant of
     []     => (raise (excErr "ForaL_tac: the context is empty."))
-  | (Fm_EQuote FxA)::l =>
+  | (EInject (HP FxA))::l =>
   (case FxA of
-     FFora (ty,(LBind (x,A))) =>
+   (*PpFora (ty,(LBind (x,A))) =>*)
+     PpFora (ty,(LPredicate_id (LPpDef (LBound_id (AnyBind (LVariable_id x,A)))))) =>
 (
   let
     val Atx_opt = (Prop_Expression_subst va Nat.zero x A)
@@ -6442,10 +6474,21 @@ fun ForaL_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
       case Atx_opt of
         NONE => (raise (excErr "ForaL_tac: such substitution is not possible!"))
       | SOME Atx =>
-      let val newgoal = (ApStmt (th, (Ctx_EQuote (XCtx ((Fm_EQuote Atx)::l))), (Fm_EQuote Kon))) in (
-      Stmt.Expression.show newgoal;
-      ([newgoal], (ForaL_tac_val (Fm_EQuote A) va x))
-      ) end
+      let
+      val newgoal =
+        (EInject (HA (ApStmt
+          (
+            (th),
+            (Ctx_EQuote (XCtx (((*Fm_EQuote*) Atx)::l))),
+            (EInject (HInject (EInject (HP Kon))))
+          )
+        )))
+      in
+      (
+        Stmt.Expression.show newgoal;
+        ([newgoal], (ForaL_tac_val (Fm_EQuote A) va x))
+      )
+      end
   end
 )
   | _ => (raise (excErr "ForaL_tac: formula in the context does not start with forall"))
@@ -6457,20 +6500,31 @@ fun ForaL_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
 
 
 (** ExisR_tac **)
-fun ExisR_tac_val (tA:Prop.Expression expression)(va:Large.Obj.Expression)(x:Variable) : Validation = (
+fun ExisR_tac_val
+    (tA:Prop.Expression expression)
+    (va:Large.Obj.Expression)
+    (x:Variable)
+    : Validation = (
   fn (l:Thm list) => (
     case l of
-      [th] => ExisR tA va x th
-    | _ => (ERROR "validation error")
+      [th] => (ExisR tA va x th)
+    | _    => (ERROR "validation error")
   )
 );
 
 (* TODO: reduce the amount of calls! debug *)
 fun ExisR_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
   (case g of
-    (ApStmt (th, (Ctx_EQuote (XCtx Ant)), (Fm_EQuote Kon))) =>
+    (EInject (HA (ApStmt
+    (
+      (th),
+      (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
+      (EInject (HInject (EInject (HP Kon))))
+    )
+    ))) =>
   (case Kon of
-      FExis (ty,(LBind (x,A))) => (
+    PpExis (ty, (LPredicate_id (LPpDef (LBound_id (AnyBind (LVariable_id x,A)))))) => (
+(*    FExis (ty,(LBind (x,A))) => *)
   let
     val Atx_opt = (Prop_Expression_subst va Nat.zero x A)
     (*val _ = print_endl ("debug1: "^ (Prop_Expression_dStr A))*)
@@ -6479,7 +6533,16 @@ fun ExisR_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
         NONE => (raise (excErr "ExisR_tac: such substitution is not possible!"))
       | SOME Atx =>
         (*let val _ = print_endl ("debug2: "^ (Prop_Expression_dStr Atx)) in*)
-      let val newgoal = (ApStmt (th, (Ctx_EQuote (XCtx Ant)), (Fm_EQuote Atx))) in (
+      let
+        val newgoal =
+        (EInject (HA (ApStmt
+          (
+          th,
+          (Ctx_EQuote (XCtx Ant)),
+          (Fm_EQuote Atx)
+          )
+        )))
+      in (
       Stmt.Expression.show newgoal;
       ([newgoal], (ExisR_tac_val (Fm_EQuote A) va x))
       ) end
@@ -8060,9 +8123,6 @@ thm: (A non-empty) --> (c(A) defined)
 **)
 
 
-
-
-
 fun main() = (
   use_color();
   (*main_DEMO ();*)
@@ -8070,7 +8130,5 @@ fun main() = (
   ()
 );
 END****)
-
-
 
 
