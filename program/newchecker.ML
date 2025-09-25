@@ -2842,6 +2842,7 @@ fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string =
   | PpCF n => n
 
   | PpClosure f => "Closure("^(Prop.Expression.dStr (flagon dsz) f)^")"
+  | _ => "??1"
   end
 ;
 (*
@@ -8137,7 +8138,7 @@ fun main_DEMO() = (
     val _ = Stmt_Expression_dStr dStr_init stm1;
     (*  val _ = print_endl ("03");*)
     val f001 = Truth stm1;
-    (*    val _ = print_endl ("04");*)
+
     val fphi : Prop.Expression = FAntiquote (efphi);
     val f002 = Impl f001 fphi;
     val f003 = Truth (Stmt_Expression Tau ectx (Fm_EQuote f002));
@@ -8151,6 +8152,7 @@ fun main_DEMO() = (
   (**EERRRORORRR**)  val f004 = Truth (Stmt_Expression Tau ectx (*fphi*)(Val2VProp_Expression [] (VDec tphi)));(*(CMetaProp_Expression tphi)*)
     *)
     val f005 = Impl f003 f004;
+
     val f006 = Truth (Stmt_Expression Qau ectx (Fm_EQuote f005));
     in
       f006
@@ -8169,6 +8171,7 @@ fun main_DEMO() = (
   val _ = print_endl ("1) partially unfolded version, for demonstration purposes");
   val f007 = Fora (TyVariable_id (vphicode,TClass))
   (Impl (EInject (HP (PpIs (tphi,PProp_Expression)))) (Loeb (efphicode)));
+          val _ = print_endl ("jjjjjjjjjjj");
   val _ = Prop.Expression.show f007;
   (*val _ = print_endl ("");*)
   (*val _ = print_endl (subsectioncolor^sLoeb ^ "'s theorem"^Color_Off^" (in the most laconic higher-order notation):"^Color_Off);*)
