@@ -1059,7 +1059,7 @@ sig
   val Omnis : Thm -> Thm
   val Credo : Thm -> Thm
 
-  val Ident : Theory.Expression -> Prop.Expression expression -> Thm
+  val Ident : Theory.Expression -> Prop.Expression.Expression -> Thm
   val Cut : Thm -> Thm -> Thm
   val ImplL : Thm -> Thm -> Thm
   val ImplR : Thm -> Thm
@@ -1370,7 +1370,11 @@ case gh of
 case lh of
   LpNil => true
 | _     => false
-)))
+)
+| _ => (print_endl "!!DFDfg2"; false)
+)
+| _ => (print_endl "!!DFDfg"; false)
+)
 (*qh: Ctx_Expre *)
 (*gh: Fm_Expre erpxE_List_Expre *)
 (*lh: ('a_Expre sion, 'a_Expre erpxE_List_Expre sion) pList *)
@@ -2885,15 +2889,23 @@ fun
 ***)
 
 fun
-  Ctx_dStr (dsz:dStr.state) (tGamma : Ctx) =
-    case tGamma of
+  Ctx_dStr (dsz:dStr.state) (xGamma : Ctx) =
+    case xGamma of
       (XCtx gamma) =>
         ("["^ (String.concatWith ";" (List.map (Prop.Expression.dStr (dsz:dStr.state)) gamma) )^"]")
 (*    | XVar v =>  ... (rn to Ctx.Expression, but mabe it is possible to make better 'a expression type?) *)
 ;
 val _ = (Ctx.dStr_ref := Ctx_dStr);
 
+
+fun
+  Ctx_Expre_dStr (dsz:dStr.state) (hGamma : Ctx_Expre) =
+    case hGamma of
+      Ctx_Expre_id (plh:Prop_Expre sion expre erpxE_List_Expre) => "(todo: Ctx_Expre_dStr)"
+    | Ctx_t2Expre_tmp xG => "!!!"^(Ctx_dStr dsz xG)
+;
 (***********************************************************)
+Ctx.Expre.dStr_ref:=Ctx_Expre_dStr;
 
 fun
   Stmt_Expre_dStr (dsz:dStr.state) (HA A:Stmt.Expre) : string = (
@@ -2913,6 +2925,7 @@ fun
 val _ = (Stmt.Expre.dStr_ref := Stmt_Expre_dStr);
 
 fun Stmt_Expression_dStr (dsz:dStr.state) (eth:Stmt.Expression) : string = (
+print_endl "wqe";
     sion_dStr Stmt.Expression.Expression.dStr_ref Stmt.Expre.dStr dsz eth
 );
 
@@ -4406,10 +4419,17 @@ fun Prop_Expression_List_Expression_concat
 fun Ctx_EQuote ctx = EInject (Ctx_t2Expre_tmp ctx);
 
 fun Weak_Stmt_Expression 
-((EInject (Ctx_t2Expre_tmp (XCtx l))):Ctx.Expression)
+(ce:Ctx.Expression)
 (*((AStmt_Expression (th, tGamma, tB)):Stmt.Expression)*)
-((EInject (HA (ApStmt (th, tGamma, tB)))):Stmt.Expression)
+(se:Stmt.Expression)
 : Stmt.Expression =
+  (
+  case ce of
+    (EInject (Ctx_t2Expre_tmp (XCtx l))) =>
+  (
+  case se of
+    (EInject (HA (ApStmt (th, tGamma, tB)))) =>  
+  (
   case tGamma of
    (** GOOD, TODO LATER
    Einject (Ctx_Expre_id C1) => ...
@@ -4432,6 +4452,11 @@ fun Weak_Stmt_Expression
     )
     )
   | _ => raise (excErr "WIP: Weak_Stmt_Expression")
+  )
+  | _ => (print_endl "q2";ERROR "ghjk2")
+  )
+  | _ => (print_endl "q1";ERROR "ghjk1")
+  )
 ;
 
 (** Rule: InCtx **)
@@ -4459,7 +4484,9 @@ fun Ident_Stmt_Expression
   case eeA of
     (EInject (HInject tA)) =>
 *)
-  let val eeA = (EInject (HInject tA)) in
+  let
+    val eeA = (EInject (HInject tA))
+  in
     EInject (HA (ApStmt (th, Ctx_EQuote (XCtx [tA]), eeA)))
   end;
 
@@ -8018,11 +8045,13 @@ fun main_DEMO() = (
   *)
   (* idea: use VClass(*VClass*) instead of VClass at least here*)
   val _ = print_endl (sectioncolor^"Some elementary theorems"^Color_Off^":");
+  (*val pre_th5 = (Ident Fau ((*Fm_EQuote*) (In ctB ctx)));*)
   val th5 = ExisR (Fm_EQuote (In ctB ctx)) (EInject (HLR (VClass ctx))) vx (Ident Fau ((*Fm_EQuote*) (In ctB ctx)));
   val _ = print "th5 : ";
   val _ = Thm_show th5;
 
   val th1 = Weak (Ctx_EQuote (XCtx [((*Fm_EQuote*) (In ctB ctx))])) (SetDef vB (LVariable_id vx));
+  val _ = print_endl ("qwerty");
   val _ = print "th1 : ";
   val _ = Thm_show th1;
   val th2 = inst (EInject (HLR (VClass ctB))) th1;
