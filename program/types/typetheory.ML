@@ -1033,6 +1033,7 @@ type Variable_Expression = Variable.Expression.t;
 
 signature Type_Base_0 =
 sig
+  val sName : string;
   eqtype t
   eqtype Expre
   val small_type_opt : Small_Col_Expre sion option;
@@ -1067,8 +1068,8 @@ end;
 
 (** blank type functions **)
 
-val blank_dStr : 'dStr_state -> 'a -> string =
-  (fn _ => (fn _ => "(not yet implemented)"));
+fun blank_dStr (nm:string) : 'dStr_state -> 'a -> string =
+  (fn _ => (fn _ => "(todo: assign dStr for "^nm^")"));
 
 fun blank_isFree (_:isFree_state) (e:'s) : bool =
   false;
@@ -1081,12 +1082,16 @@ This functor means "add default display template".
 
 Functor Display adds function of printing which calls the reference, later to be defined. (Not in this file.)
 **)
-functor AddBlanks (eqtype t)  =
+functor AddBlanks
+   (
+     val sName : string 
+     eqtype t
+   ) =
 struct
   type t = t;
 
   val dStr_ref : (dStr_state -> t -> string) ref =
-    ref blank_dStr;
+    ref (blank_dStr sName);
   fun dStr dsz ah = !dStr_ref dsz ah;
 
   val isFree_ref : (isFree_state -> t -> bool) ref =
@@ -1110,19 +1115,29 @@ end;
 
 functor Display (A:Type_Base_0) (*: Type_Base*)  =
 struct
-  structure Expre = AddBlanks(type t = A.Expre);
-  structure This  = AddBlanks(type t = A.t);
+  structure Expre =
+    AddBlanks(
+      val sName = (A.sName^".Expre")
+      type t    = A.Expre
+    );
+  structure This =
+    AddBlanks(
+      val sName = A.sName
+      type t = A.t
+    );
   open This; 
   open A;
 end;
 
 functor Enumeration (
+    val sName : string;
     eqtype E
     (*val tyconst : Small_Col_Expre sion*)
     val small_type_opt : Small_Col_Expre sion option;
     val large_type_opt : Large_Col_Expre sion option;
   ) : Type_Base_0 =
 struct
+  val sName  = sName;
   type t     = E;
   type Expre = E Enumeration_Expre;
   val small_type_opt = small_type_opt;
@@ -1136,6 +1151,7 @@ end;
 
 functor List (A:Type_Base_0) (*: Type_Base*) = Display(
 struct
+  val sName  = (A.sName ^" "^"List");
   type t     = A.t list;
   type Expre = A.Expre erpxE_List_Expre;
   (** The following is problematic due to size issues:"
@@ -1156,13 +1172,16 @@ end);
 
 functor Expre (A:Type_Base_0) =
 struct
+  val sName  = (A.sName ^"."^"Expre");
   type t     = A.Expre;
-  val dStr_ref : (dStr_state -> t -> string) ref = ref blank_dStr;
+  val dStr_ref : (dStr_state -> t -> string) ref =
+        ref (blank_dStr sName);
   fun dStr       dsz a  = !dStr_ref dsz a;
 end;
 
 functor Expression (A:Type_Base_0) (*: Type_Base*) = Display(
 struct
+  val sName  = (A.sName ^"."^"Expression");
   type t     = A.Expre sion      ;
   type Expre = A.Expre sion expre;
 
@@ -1214,6 +1233,7 @@ functor BinaryProduct
                        structure B:Type_Base_0
                       ) = Display(
 struct
+  val sName  = (A.sName ^"*"^B.sName);
   type t     =  A.t           *  B.t;
   type Expre = (A.Expre sion) * (B.Expre sion);
   val small_type_opt =
@@ -1275,6 +1295,7 @@ functor LBound_Base (B:Type_Base_0) =
 **)
 functor LBound_Base (B_Expression:Type_Base_0) = Display(
 struct
+  val sName  = (B_Expression.sName ^" "^"LBound");
   type t     = B_Expression.t LBound;
   type Expre = B_Expression.Expre erpxE_LBound_Expre;
   val small_type_opt =
@@ -1310,6 +1331,7 @@ functor TyBound_Base (B:Type_Base_0) =
 **)
 functor TyBound_Base (B_Expression:Type_Base_0) = Display(
 struct
+  val sName  = (B_Expression.sName ^" "^"TyBound");
   type t     = B_Expression.t TyBound;
   type Expre = B_Expression.Expre erpxE_TyBound_Expre;
   val small_type_opt =
@@ -1323,7 +1345,7 @@ functor TyBound (B_Expression:Type_Base_0) =
 struct
   structure B_Expression_TyBound_Base = TyBound_Base(B_Expression);
   open B_Expression_TyBound_Base;
- end;
+end;
 
 (*********************)
 
@@ -1474,6 +1496,7 @@ end;
 
 structure Void_Base =
   Enumeration(
+    val sName  = ("Void");
     type E = PreVoid.t;
     val small_type_opt =
       SOME (EInject (HSI (SYpConstructor UVoid)));
@@ -1499,6 +1522,7 @@ type Nonstorable = Nonstorable.t;
 
 structure Unit_Base_0 (*: Type_Base_0 *) =
   Enumeration(
+    val sName  = ("Unit");
     type E = Unit_t
     val small_type_opt =
       SOME (EInject (HSI (SYpConstructor UUnit)));
@@ -1513,6 +1537,7 @@ type Unit = Unit.t;
 
 structure Bool_Base_0 (*: Type_Base_0 *) =
   Enumeration(
+    val sName  = ("Bool");
     type E = Bool_t
     val small_type_opt =
       SOME (EInject (HSI (SYpConstructor UBool)));
@@ -1543,6 +1568,7 @@ datatype Nat_Expre =
 
 structure Nat_Base_0 (*: Type_Base_0 *) =
 struct
+  val sName  = ("Nat");
   type t     = Nat_t;
   type Expre = Nat_Expre;
   val small_type_opt =
@@ -1567,6 +1593,7 @@ type Nat = Nat.t;
 
 structure Char_Base (*: Type_Base_0 *) = Display(
 struct
+  val sName  = ("Char");
   type t     = Char_t;
   type Expre = Char_Expre;
   val small_type_opt =
@@ -1615,6 +1642,7 @@ type Char = Char.t;
 
 structure String_Base (*: Type_Base_0*) = Display(
 struct
+  val sName  = ("String");
   type t     = String_t;
   type Expre = String_Expre;
   val small_type_opt =
@@ -1647,6 +1675,7 @@ type String = String.t;
 
 structure Variable_Base (*: Type_Base_0*) = Display(
 struct
+  val sName  = ("Variable");
   type t     = Variable_t;
   type Expre = Variable_Expre;
   val small_type_opt =
@@ -1679,6 +1708,7 @@ type Variable = Variable.t;
 
 structure LVariable_Base (*: Type_Base_0*) = Display(
 struct
+  val sName  = ("LVariable");
   type t     = LVariable_t;
   type Expre = LVariable_Expre;
   val small_type_opt =
@@ -1727,6 +1757,7 @@ structure TyVariable_Base = BinaryProduct(
 **)
 structure TyVariable_Base = Display(
 struct
+  val sName  = ("TyVariable");
   type t     = TyVariable_t;
   type Expre = TyVariable_Expre;
   val small_type_opt =
@@ -1745,6 +1776,7 @@ type TyVariable = TyVariable.t;
 
 structure Prop_Base_0 (*: Type_Base_0 *) =
 struct
+  val sName  = ("Prop");
   type     t = Void.t;(** todo? **)
   type Expre = Prop_Expre;
   val small_type_opt = NONE;
@@ -1759,6 +1791,7 @@ type Prop = Prop.t;
 
 structure Class_Base_0 (*: Type_Base_0 *) =
 struct
+  val sName  = ("Class");
   type     t = Nonstorable.t;
   type Expre = Class_Expre;
   val small_type_opt = NONE;
@@ -1774,6 +1807,7 @@ type Theory_t = Nonstorable.t;
 
 structure Theory_Base_0 (*: Type_Base_0 *) =
 struct
+  val sName  = ("Theory");
   type     t = Theory_t;
   type Expre = Theory_Expre;
   val small_type_opt =
@@ -1789,6 +1823,7 @@ type Theory = Theory.t;
 
 structure LPredicate_Base_0 (*: Type_Base_0 *) =
 struct
+  val sName  = ("LPredicate");
   type     t = LPredicate_t;
   type Expre = LPredicate_Expre;
   val small_type_opt =
@@ -1815,6 +1850,7 @@ Ctx.Expre = Prop.Expression.List.Expre
 
 structure Ctx_Base_0 (*: Type_Base_0 *) =
 struct
+  val sName  = ("Ctx");
   type     t = Ctx(*Prop.Expression.List*)(*Fm List*);(*? todo*)
   type Expre = Ctx_Expre;(*Prop.Expression.List.Expre*);
   val small_type_opt =
@@ -1831,6 +1867,7 @@ type Ctx = Ctx.t;
 (*** Restr ***)
 structure Restr_Base_0 (*: Type_Base_0 *) =
 struct
+  val sName  = ("Restr");
   type     t = Restr_t(*Prop.Expression.List*)(*Fm List*);(*? todo*)
   type Expre = Restr_Expre;(*Prop.Expression.List.Expre*);
   val small_type_opt =
@@ -1845,6 +1882,7 @@ type Restr = Restr.t;
 
 structure Stmt_Base_0 (*: Type_Base_0 *) =
 struct
+  val sName  = ("Stmt");
   type     t = Nonstorable;
   type Expre = Stmt_Expre;
   
@@ -1862,6 +1900,7 @@ type Stmt = Stmt.t;
 
 structure Small_Col_Base = Display(
 struct
+  val sName  = ("Small_Col");
   type t     = Void.t(**todo: Small_Col_t**);
   type Expre = Small_Col_Expre;
   val small_type_opt = NONE;
@@ -1891,6 +1930,7 @@ type Small_Type = Small_Type.t;
 
 structure Large_Col_Base = Display(
 struct
+  val sName  = ("Large_Col");
   type t     = Nonstorable;(** not possible to implement **)
   type Expre = Large_Col_Expre;
   val small_type_opt = NONE;
@@ -2048,6 +2088,7 @@ Small Obj Term
 **)
 structure Small_Obj_Base_0 (*: Type_Base_0*) =
 struct
+  val sName  = ("Small_Obj");
   type t     = Nonstorable;
   type Expre = Small_Obj_Expre;
   (*SIC!?*)
@@ -2065,6 +2106,7 @@ Small Type Theory
 **)
 structure Small (*: DependentTypeTheorySig*) =
 struct
+  val sName  = ("Small");
   structure Obj = Small_Obj;
   type Obj = Small_Obj.t;(* useless? *)
 
@@ -2090,6 +2132,7 @@ end;
 
 structure Large_Obj_Base_0 (*: Type_Base_0*) =
 struct
+  val sName  = ("Large_Obj");
   type t     = Nonstorable;
   type Expre = Large_Obj_Expre;
   val small_type_opt = NONE;
@@ -2103,6 +2146,7 @@ type Large_Obj = Large_Obj.t;
 
 structure Large (*: TypeTheorySig*) =
 struct
+  val sName  = ("Large");
   structure Obj = Large_Obj;
   type Obj = Large_Obj.t;(* useless? *)
 
