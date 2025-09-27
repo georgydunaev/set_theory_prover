@@ -131,10 +131,10 @@ Nat.Expre.dStr_ref := Nat_Expre_dStr;
 
 fun 
 (*
-  Nat_Expression_dStr_hlp (pp:dStr_state) ek = sion_dStr_hlp Nat_Expression_Expression_dStr_ref  Nat_Expre_dStr (pp:dStr_state) ek
+  Nat_Expression_dStr_hlp (pp:dStr_state) ek = sion_dStr_hlp Nat_Expression_Expression_dStr(*_ref*)  Nat_Expre_dStr (pp:dStr_state) ek
 and
 *)
-  Nat_Expression_dStr     (pp:dStr_state) ek = sion_dStr     Nat.Expression.Expression.dStr_ref  Nat_Expre_dStr (pp:dStr_state) ek
+  Nat_Expression_dStr     (pp:dStr_state) ek = sion_dStr     Nat.Expression.Expression.dStr(*_ref*)  Nat_Expre_dStr (pp:dStr_state) ek
 ;
 Nat.Expression.dStr_ref := Nat_Expression_dStr;
 
@@ -159,12 +159,12 @@ fun Nat_Expression_dStr (en : Nat_Expression) : string =  first_dStr Nat_Express
 *)
 
 val Nat_Expression_Expression_dStr : (dStr_state) -> Nat.Expression.Expression -> string =
-  higher_dStr Nat.Expression.Expression.Expression.dStr_ref Nat_Expression_dStr;
+  higher_dStr Nat.Expression.Expression.Expression.dStr(*_ref*) Nat_Expression_dStr;
 val _ = Nat.Expression.Expression.dStr_ref := Nat_Expression_Expression_dStr;
 
 
 val Nat_Expression_Expression_Expression_dStr : (dStr_state) -> Nat.Expression.Expression.Expression -> string =
-  higher_dStr Nat.Expression.Expression.Expression.Expression.dStr_ref
+  higher_dStr Nat.Expression.Expression.Expression.Expression.dStr(*_ref*)
     Nat.Expression.Expression.dStr;
 val _ = Nat.Expression.Expression.Expression.dStr_ref :=
   Nat_Expression_Expression_Expression_dStr;

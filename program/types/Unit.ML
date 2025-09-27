@@ -42,14 +42,21 @@ fun Unit_EQuote n = EInject (HInject n);
 val Unit_Expression_Expression_dStr_ref :
    (dStr_state -> Unit.Expression.Expression -> string           ) ref =
     ref (blank_dStr "Unit_Expression_Expression");
+fun Unit_Expression_Expression_dStr     x y =
+   !Unit_Expression_Expression_dStr_ref x y;
 
 val Unit_Expression_Expression_Expression_dStr_ref :
    (dStr_state -> Unit.Expression.Expression.Expression -> string) ref =
     ref (blank_dStr "Unit_Expression_Expression_Expression");
+fun Unit_Expression_Expression_Expression_dStr     x y =
+   !Unit_Expression_Expression_Expression_dStr_ref x y;
 
 val Unit_Expression_Expression_Expression_Expression_dStr_ref :
    (dStr_state -> Unit.Expression.Expression.Expression.Expression -> string) ref =
     ref (blank_dStr "Unit_Expression_Expression_Expression_Expression");
+fun Unit_Expression_Expression_Expression_Expression_dStr x y =
+   !Unit_Expression_Expression_Expression_Expression_dStr_ref x y;
+
 (*
 val Unit_Expression_Expression_Expression_Expression_dStr_ref :
    (dStr_state -> Unit.Expression.Expression.Expression.Expression -> string) ref = ref blank_dStr;
@@ -79,16 +86,16 @@ fun Unit_Expre_dStr (pp:dStr_state) (uh:Unit.Expre) : string =
 ***)
 
 val Unit_Expression_dStr : (dStr_state) -> Unit.Expression -> string =
-  first_dStr Unit_Expression_Expression_dStr_ref Unit_Expre_dStr;
+  first_dStr Unit_Expression_Expression_dStr(*_ref*) Unit_Expre_dStr;
 
 
 val Unit_Expression_Expression_dStr : (dStr_state) -> Unit.Expression.Expression -> string =
-  higher_dStr Unit.Expression.Expression.Expression.dStr_ref Unit_Expression_dStr;
+  higher_dStr Unit.Expression.Expression.Expression.dStr(*_ref*) Unit_Expression_dStr;
 
 val _ = Unit.Expression.Expression.dStr_ref := Unit_Expression_Expression_dStr;
 
 val Unit_Expression_Expression_Expression_dStr : (dStr_state) -> Unit.Expression.Expression.Expression -> string =
-  higher_dStr Unit_Expression_Expression_Expression_Expression_dStr_ref Unit_Expression_Expression_dStr;
+  higher_dStr Unit_Expression_Expression_Expression_Expression_dStr(*_ref*) Unit_Expression_Expression_dStr;
 
 val _ = Unit.Expression.Expression.Expression.dStr_ref := Unit_Expression_Expression_Expression_dStr;
 

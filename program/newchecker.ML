@@ -396,6 +396,8 @@ fun general_Char_Expression_dStr dsz ce = !general_Char_Expression_dStr_ref dsz 
 
 val general_Char_Expression_Expression_dStr_ref : (dStr.state->(Char.Expre sion expression)->string) ref =
   ref (blank_dStr "general_Char_Expression_Expression");
+fun general_Char_Expression_Expression_dStr     x y =
+   !general_Char_Expression_Expression_dStr_ref x y;
 (*...*)
 
 val special_Char_Expression_dStr_ref : (dStr.state->(Char_Expre sion)->string) ref =
@@ -404,8 +406,9 @@ fun special_Char_Expression_dStr dsz ce = !special_Char_Expression_dStr_ref dsz 
 
 val special_Char_Expression_Expression_dStr_ref : (dStr.state->(Char_Expre sion expression)->string) ref =
   ref (blank_dStr "special_Char_Expression_Expression");
+fun special_Char_Expression_Expression_dStr     x y =
+   !special_Char_Expression_Expression_dStr_ref x y;
 (*...*)
-
 
 
 
@@ -416,21 +419,27 @@ fun general_Char_List_Expression_dStr dsz ce = !general_Char_List_Expression_dSt
 
 val general_Char_List_Expression_Expression_dStr_ref : (dStr.state->(Char.List.Expre sion expression)->string) ref =
   ref (blank_dStr "general_Char_List_Expression_Expression");
+fun general_Char_List_Expression_Expression_dStr     x y =
+   !general_Char_List_Expression_Expression_dStr_ref x y;
 (*...*)
 
 val special_Char_List_Expression_dStr_ref : (dStr.state->(Char.List.Expre sion)->string) ref =
   ref (blank_dStr "special_Char_List_Expression");
-fun special_Char_List_Expression_dStr dsz ce = !special_Char_List_Expression_dStr_ref dsz ce;
+fun special_Char_List_Expression_dStr     dsz ce =
+   !special_Char_List_Expression_dStr_ref dsz ce;
 
 val special_Char_List_Expression_Expression_dStr_ref : (dStr.state->(Char.List.Expre sion expression)->string) ref =
   ref (blank_dStr "special_Char_List_Expression_Expression");
+fun special_Char_List_Expression_Expression_dStr     x y =
+   !special_Char_List_Expression_Expression_dStr_ref x y;
 (*...*)
 
 
 (*continue here*)
-fun special_Char_List_Expression_dStr dsz ce =
-  !special_Char_List_Expression_dStr_ref dsz ce;
 (*** DEL?
+fun special_Char_List_Expression_dStr dsz ce =
+   !special_Char_List_Expression_dStr_ref dsz ce;
+
 val String_Expression_dStr_ref : ((dStr.state)->(String.Expression)->string) ref = ref blank_dStr;
 fun String_Expression_dStr (dsz:dStr.state) (se:String.Expression) : string =
   !String_Expression_dStr_ref dsz se;
@@ -679,7 +688,7 @@ fun stillva (dsz:dStr.state) : dStr.state =
 *)
 
 fun sion_dStr(*_hlp*) (*a_dStr:'a -> string*)
-(a_EE_dStr_ref : (dStr.state -> ('a_Expre sion expre sion) -> string) ref )
+(a_EE_dStr(*_ref*) : (dStr.state -> ('a_Expre sion expre sion) -> string)(*ref*) )
 (a_Expre_dStr  : dStr.state -> 'a_Expre -> string)
 (dsz:dStr.state) (ae:'a_Expre sion) : string =
 (* print <...> not here! *)
@@ -709,7 +718,7 @@ fun sion_dStr(*_hlp*) (*a_dStr:'a -> string*)
     (*sion_dStr a_Expre_dStr (Expre_dStr a_Expre_dStr) y*)
     (*"(not implemented)"*)
     (
-      !a_EE_dStr_ref (aqreset (nova dsz):dStr.state) y
+      (*!*)a_EE_dStr(*_ref*) (aqreset (nova dsz):dStr.state) y
     )
     end
   )^
@@ -764,28 +773,28 @@ val _ : unit =
   (
   (general_Char_Expression_dStr_ref : ((dStr.state) -> (Char_Expre sion) -> string) ref)
   :=
-  (sion_dStr general_Char_Expression_Expression_dStr_ref general_Char_Expre_dStr)
+  (sion_dStr general_Char_Expression_Expression_dStr(*_ref*) general_Char_Expre_dStr)
   );
 
 val _ : unit =
   (
   (special_Char_Expression_dStr_ref : ((dStr.state) -> (Char_Expre sion) -> string) ref)
   :=
-  (sion_dStr special_Char_Expression_Expression_dStr_ref special_Char_Expre_dStr)
+  (sion_dStr special_Char_Expression_Expression_dStr(*_ref*) special_Char_Expre_dStr)
   );
 
 val _ : unit =
   (
   (general_Char_List_Expression_dStr_ref : ((dStr.state) -> (Char.List.Expre sion) -> string) ref)
   :=
-  (sion_dStr general_Char_List_Expression_Expression_dStr_ref general_Char_List_Expre_dStr)
+  (sion_dStr general_Char_List_Expression_Expression_dStr(*_ref*) general_Char_List_Expre_dStr)
   );
 
 val _ : unit =
   (
   (special_Char_List_Expression_dStr_ref : ((dStr.state) -> (Char.List.Expre sion) -> string) ref)
   :=
-  (sion_dStr special_Char_List_Expression_Expression_dStr_ref special_Char_List_Expre_dStr)
+  (sion_dStr special_Char_List_Expression_Expression_dStr(*_ref*) special_Char_List_Expre_dStr)
   );
 
 
@@ -794,14 +803,14 @@ val _ : unit =
   (
   (String.Expression.dStr_ref : ((dStr.state) -> (String_Expre sion) -> string) ref)
   :=
-  (sion_dStr String.Expression.Expression.dStr_ref String.Expre.dStr)
+  (sion_dStr String.Expression.Expression.dStr(*_ref*) String.Expre.dStr)
   );
 
 val _ : unit =
   (
   (Variable.Expression.dStr_ref : ((dStr.state) -> (Variable_Expre sion) -> string) ref)
   :=
-  (sion_dStr Variable.Expression.Expression.dStr_ref Variable.Expre.dStr)
+  (sion_dStr Variable.Expression.Expression.dStr(*_ref*) Variable.Expre.dStr)
   );
 
 (*
@@ -2589,7 +2598,7 @@ val _ : unit =
   (
   (Large.Obj.Expression.dStr_ref : ((dStr.state) -> (Large.Obj.Expre sion) -> string) ref)
   :=
-  (sion_dStr Large.Obj.Expression.Expression.dStr_ref Large.Obj.Expre.dStr)
+  (sion_dStr Large.Obj.Expression.Expression.dStr(*_ref*) Large.Obj.Expre.dStr)
   );
 
 
@@ -2610,7 +2619,7 @@ Theory.Expre.dStr_ref := Theory_Expre_dStr;
 
 
 fun Theory_Expression_dStr (dsz:dStr.state) (eth:Theory.Expression) : string = (
-    sion_dStr Theory.Expression.Expression.dStr_ref Theory_Expre_dStr dsz eth
+    sion_dStr Theory.Expression.Expression.dStr(*_ref*) Theory_Expre_dStr dsz eth
 );
 Theory.Expression.dStr_ref := Theory_Expression_dStr;
 
@@ -2724,12 +2733,12 @@ val _ : unit =
   (
   (Class.Expression.dStr_ref : ((dStr.state) -> (Class.Expre sion) -> string) ref)
   :=
-  (sion_dStr Class.Expression.Expression.dStr_ref Class.Expre.dStr)
+  (sion_dStr Class.Expression.Expression.dStr(*_ref*) Class.Expre.dStr)
   );
 *)
 
 fun Class_Expression_dStr (dsz:dStr.state) (eth:Class.Expression) : string = (
-    sion_dStr Class.Expression.Expression.dStr_ref Class_Expre_dStr dsz eth
+    sion_dStr Class.Expression.Expression.dStr(*_ref*) Class_Expre_dStr dsz eth
 );
 Class.Expression.dStr_ref := Class_Expression_dStr;
 
@@ -2773,7 +2782,7 @@ val _ : unit =
   (
   (Restr.Expression.dStr_ref : ((dStr.state) -> (Restr.Expre sion) -> string) ref)
   :=
-  (sion_dStr Restr.Expression.Expression.dStr_ref Restr.Expre.dStr)
+  (sion_dStr Restr.Expression.Expression.dStr(*_ref*) Restr.Expre.dStr)
   );
 (**)
 (**todo
@@ -2861,11 +2870,11 @@ val _ : unit =
   (
   (Prop.Expression.dStr_ref : ((dStr.state) -> (Prop.Expre sion) -> string) ref)
   :=
-  (sion_dStr Prop.Expression.Expression.dStr_ref Prop.Expre.dStr)
+  (sion_dStr Prop.Expression.Expression.dStr(*_ref*) Prop.Expre.dStr)
   );
 *)
 fun Prop_Expression_dStr (dsz:dStr.state) (eth:Prop.Expression) : string = (
-    sion_dStr Prop.Expression.Expression.dStr_ref Prop.Expre.dStr dsz eth
+    sion_dStr Prop.Expression.Expression.dStr(*_ref*) Prop.Expre.dStr dsz eth
 );
 Prop.Expression.dStr_ref := Prop_Expression_dStr;
 
@@ -2882,13 +2891,13 @@ val Prop_Expression_Expre_dStr =
 Prop.Expression.Expre.dStr_ref := Prop_Expression_Expre_dStr;
 
 fun Prop_Expression_Expression_dStr (dsz:dStr.state) (eth:Prop.Expression.Expression) : string = (
-    sion_dStr Prop.Expression.Expression.Expression.dStr_ref Prop.Expression.Expre.dStr dsz eth
+    sion_dStr Prop.Expression.Expression.Expression.dStr(*_ref*) Prop.Expression.Expre.dStr dsz eth
 );
 Prop.Expression.Expression.dStr_ref := Prop_Expression_Expression_dStr;
 *******)
 (***2
 Prop.Expression.Expre.dStr_ref := Expression_Expre_dStr Prop.Expression.dStr;
-Prop.Expression.Expression.dStr_ref := sion_dStr Prop.Expression.Expression.Expression.dStr_ref Prop.Expression.Expre.dStr;
+Prop.Expression.Expression.dStr_ref := sion_dStr Prop.Expression.Expression.Expression.dStr(*_ref*) Prop.Expression.Expre.dStr;
 ***)
 
 (** SIGNATURES AND FUNCTORS ARE HERE 
@@ -2926,7 +2935,7 @@ end;
 functor Assign1 (A_Expression:Assign1Sig) =
 struct
   val _ = A_Expression.Expre.dStr_ref := Expression_Expre_dStr A_Expression.dStr;
-  val _ = A_Expression.Expression.dStr_ref := sion_dStr A_Expression.Expression.Expression.dStr_ref A_Expression.Expre.dStr;
+  val _ = A_Expression.Expression.dStr_ref := sion_dStr A_Expression.Expression.Expression.dStr(*_ref*) A_Expression.Expre.dStr;
   (*
   val _ = print_endl "hi";
   *)
@@ -3007,7 +3016,7 @@ val _ = (Stmt.Expre.dStr_ref := Stmt_Expre_dStr);
 
 fun Stmt_Expression_dStr (dsz:dStr.state) (eth:Stmt.Expression) : string = (
 print_endl "wqe";
-    sion_dStr Stmt.Expression.Expression.dStr_ref Stmt.Expre.dStr dsz eth
+    sion_dStr Stmt.Expression.Expression.dStr(*_ref*) Stmt.Expre.dStr dsz eth
 );
 
 Stmt.Expression.dStr_ref := Stmt_Expression_dStr;
