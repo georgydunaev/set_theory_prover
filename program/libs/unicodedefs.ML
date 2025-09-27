@@ -3,6 +3,14 @@
 
 (* https://graphicdesign.stackexchange.com/questions/127427/what-are-the-function-of-em-and-en-spaces *)
 
+
+(* The necessity of adding the space bars depends on the chosen font. *)
+(** 
+fun addws s = (s^" ");
+**)
+fun addws s = s; (* if no need *)
+
+
 (* Whitespaces: *)
 
 (*https://symbl.cc/en/2004/*)
@@ -11,7 +19,7 @@ val sEn     = "\226\128\130"; (*1/2*)
 val sEmQuad = "\226\128\129"; (*1/4*)
 val sEnQuad = "\226\128\128"; (*1/8*)
 
-val sStar = "\226\152\133 "; (*★, https://symbl.cc/en/collections/star-symbols/ , https://symbl.cc/en/2605/*)
+val sStar = addws "\226\152\133"; (*★, https://symbl.cc/en/collections/star-symbols/ , https://symbl.cc/en/2605/*)
 
 (* Avoid if possible, because it can be confused with a repeated single quote. *)
 val sLGuillemets = "\194\171"; (*https://symbl.cc/en/00AB/*) (* « *)
@@ -325,28 +333,30 @@ val sRSquiggle = "\226\135\157"; (*https://symbl.cc/en/21DD/*) (*⇝*)
 
 val sCode ="\225\182\156\225\181\146\225\181\136\225\181\137";
 
-(*the space bars below are intentional*)
-val sIn = "\226\136\136 ";
-val sBot = "\226\138\165 ";
-val sTop = "\226\138\164 ";
-val sNeg = "\194\172";
-val sFora = "\226\136\128";(*^sEnQuad*)
-val sExis = "\226\136\131";(*^sEnQuad*)
-val sImpl = "\226\134\146 "; (*→*)
-val sIff = "\226\159\183  "; (*⟷*)
-val sAnd = " \226\136\167 ";
-val sOr = "\226\136\168 ";
-val sSub1 = "\226\130\129";
-val sDefEqv = "\226\137\161 ";
-val sDefEq = "\226\137\148 ";
-val sEmptySet = "\226\136\133";
-val sDerives = "\226\138\162 ";
-val sPi = "\226\136\143"; (*∏*)
-val sMaps = "\226\134\166 "; (*↦*)
 
-val sEps = "\201\155"; (*small epsilon: https://symbl.cc/en/025B/ *)
-val sSub = "\226\138\134 ";
-val sPow="\240\157\146\171 "; (*https://symbl.cc/en/1D4AB/*)
+val sIn       = addws "\226\136\136";
+val sBot      = addws "\226\138\165";
+val sTop      = addws "\226\138\164";
+val sNeg      =       "\194\172";
+val sFora     =       "\226\136\128";(*^sEnQuad*)
+val sExis     =       "\226\136\131";(*^sEnQuad*)
+val sImpl     = addws "\226\134\146"; (*→*)
+val sIff      = addws (addws "\226\159\183"); (*⟷*)
+(*val sAnd = " \226\136\167 ";*)
+val sAnd      = addws "\226\136\167";
+val sOr       = addws "\226\136\168";
+val sSub1     =       "\226\130\129";
+val sDefEqv   = addws "\226\137\161";
+val sDefEq    = addws "\226\137\148";
+val sEmptySet =       "\226\136\133";
+val sDerives  = addws "\226\138\162";
+val sPi       =       "\226\136\143"; (*∏*)
+val sMaps     = addws "\226\134\166"; (*↦*)
+
+val sEps      =       "\201\155";
+(** sEps small epsilon: https://symbl.cc/en/025B/ **)
+val sSub      = addws "\226\138\134";
+val sPow      = addws "\240\157\146\171"; (*https://symbl.cc/en/1D4AB/*)
 
 val sPhi = "\240\157\155\151";(*todo*)
 
@@ -365,7 +375,7 @@ val schi = "\240\157\156\146";(*https://symbl.cc/en/1D712/*)
 val soe = "\195\182"; (*ö*)
 
 val sGoedel = "G"^soe^"del";
-val sLoeb = "L"^soe^"b";
+val sLoeb   = "L"^soe^"b";
 (*
 val sTau = "\240\157\155\181";
 val sFau = "\240\157\155\181";
@@ -389,15 +399,16 @@ val sTheta = fTheory "\240\157\155\169";(*!!! https://symbl.cc/en/1D6E9/*)
 val sTau   = fTheory "\240\157\154\187";(* https://symbl.cc/de/1D6BB/ *)
 **)
 
+(* DUPLICATES! *)
 (*fun parenf s flag = if flag then paren s else s*)
-val sImpl = "\226\134\146 "; (*→*)
-val sDerives = "\226\138\162 ";
-val sPi = "\226\136\143"; (*∏*)
-val sCoPi = "\226\136\144"; (*the symbol ∐ has non-standard view, and it is drawn poorly in terminal *)
-val sSi = "\226\136\145"; (*∑*)
-val sSigma = sSi;
-val sMaps = "\226\134\166 "; (*↦*)
-val sLam = "\206\187"; (*λ*)
+val sImpl    = addws "\226\134\146"; (*→*)
+val sDerives = addws "\226\138\162";
+val sPi      =       "\226\136\143"; (*∏*)
+val sCoPi    =       "\226\136\144"; (*the symbol ∐ has non-standard view, and it is drawn poorly in terminal *)
+val sSi      =       "\226\136\145"; (*∑*)
+val sSigma   = sSi;
+val sMaps    = addws "\226\134\166"; (*↦*)
+val sLam     =       "\206\187"; (*λ*)
 
 
 (*226 136 144*)
@@ -451,17 +462,17 @@ val _ = (print_endl q);
 val sDefined = "\226\134\147" (*downward arrow: https://symbl.cc/en/2193/ *)
 
 
-val s48="\027(0\106\027(B"
-val s24="\027(0\107\027(B"
-val s68="\027(0\108\027(B"
-val s26="\027(0\109\027(B"
+val s48  ="\027(0\106\027(B"
+val s24  ="\027(0\107\027(B"
+val s68  ="\027(0\108\027(B"
+val s26  ="\027(0\109\027(B"
 val s2468="\027(0\110\027(B"
-val s46="\027(0\113\027(B"
-val s268="\027(0\116\027(B"
-val s248="\027(0\117\027(B"
-val s468="\027(0\118\027(B"
-val s246="\027(0\119\027(B"
-val s28="\027(0\120\027(B"
+val s46  ="\027(0\113\027(B"
+val s268 ="\027(0\116\027(B"
+val s248 ="\027(0\117\027(B"
+val s468 ="\027(0\118\027(B"
+val s246 ="\027(0\119\027(B"
+val s28  ="\027(0\120\027(B"
 
 (* (* https://en.wikipedia.org/wiki/Box-drawing_character#Unix,_CP/M,_BBS *)
     print_endl s48;

@@ -638,12 +638,15 @@ fun alvafu (dsz:dStr.state) (s:string) : string =
   (if (#field_already_variable dsz) then ("var("^s^")") else s)
 ;
 
+fun String2string s = s;
+
 fun Variable_dStr (dsz:dStr.state) (v:Variable) : string = (
   case v of
     (Name (es:String(*_Expression*))) => (
   let
      val s = (*smart_*)(*String.Expression.dStr*)
-     (String.dStr dsz es)
+     (*(String.dStr dsz es)*)
+       (String2string es);
      (* instead of (String_dStr dsz es) *)
   in
     (*if (#field_already_variable dsz) then ("var("^s^")") else st*)
@@ -704,7 +707,7 @@ fun stillva (dsz:dStr.state) : dStr.state =
 fun sion_dStr(*_hlp*) (*a_dStr:'a -> string*)
 (a_EE_dStr(*_ref*) : (dStr.state -> ('a_Expre sion expre sion) -> string)(*ref*) )
 (a_Expre_dStr  : dStr.state -> 'a_Expre -> string)
-(dsz:dStr.state) (ae:'a_Expre sion) : string =
+(dsz:dStr.state) (ae:'a_Expre sion) : string = (
 (* print <...> not here! *)
   case (ae:'a_Expre sion) of
     EVar    (v:Variable) =>
@@ -737,7 +740,11 @@ fun sion_dStr(*_hlp*) (*a_dStr:'a -> string*)
     end
   )^
   (*sion_dStr' a_Expre_dStr (Expre_dStr' ah_dStr) y*)
-  ""(*^"|]"*))
+  ""(*^"|]"*)
+  )
+  | EVal loe => Large.Obj.Expression.dStr dsz loe 
+  | _ => ERROR "match: sion_dStr"
+)
 and Expression_Expre_dStr (*transparent*)
  (ae_dStr:(dStr.state) -> 'a_Expression -> string)
  (dsz:dStr.state) (aeh:'a_Expression expre) : string = (
@@ -1405,7 +1412,6 @@ and
   | Ctx_Expre_id (q:Prop_Expre sion expre erpxE_List_Expre) => (print_endl "!!DFDfgOK"; false)
 *)
   | _ => (print_endl "!!DFDfg"; false)
-
 )
 (*qh: Ctx_Expre *)
 (*gh: Fm_Expre erpxE_List_Expre *)
@@ -1892,7 +1898,9 @@ fun List_in (x:TyVariable) (l : BOUND) : bool = (
 fun xcvb ( : Small_Type) : Small_Col_Expre =
 *)
 
-fun Small_Type_color_freevar ((EInject (HSI smty)):Small_Col_Expre sion) =
+fun Small_Type_color_freevar (x:Small_Col_Expre sion) = (
+  case x of 
+    (EInject (HSI smty)) => (
   case smty of
     SYpCtx        => FREE_OBJ_VAR_COLOR (*todo*)
   | SYpTheory     => FREE_OBJ_VAR_COLOR
@@ -1903,9 +1911,13 @@ fun Small_Type_color_freevar ((EInject (HSI smty)):Small_Col_Expre sion) =
   | SYpProp       => FREE_FM_VAR_COLOR
 *)
   | _            => FREE_OBJ_VAR_COLOR (*TODO CHANGE COLOR*)
-;
+  )
+  | _ => ERROR "match: Small_Type_color_freevar"
+);
 
-fun Large_Type_color_freevar ((EInject (HLI ty)):Large_Col_Expre sion) =
+fun Large_Type_color_freevar (x:Large_Col_Expre sion) = (
+  case x of 
+    (EInject (HLI ty)) => (
   case ty of
 (*todo
   | OSmallType smty => Small_Type_color_freevar smty
@@ -1915,9 +1927,13 @@ fun Large_Type_color_freevar ((EInject (HLI ty)):Large_Col_Expre sion) =
   | OFamily         => FREE_OBJ_VAR_COLOR
   | OProp           => FREE_FM_VAR_COLOR
   | _               => FREE_OBJ_VAR_COLOR (*TODO CHANGE COLOR*)
-;
+  )
+  | _ => ERROR "match: Large_Type_color_freevar"
+);
 
-fun Small_Type_color_boundvar ((EInject (HSI smty)):Small_Col_Expre sion) =
+fun Small_Type_color_boundvar (x:Small_Col_Expre sion) = (
+  case x of 
+    (EInject (HSI smty)) => (
   case smty of
     SYpCtx        => BOUND_OBJ_VAR_COLOR (*todo*)
   | SYpTheory     => BOUND_OBJ_VAR_COLOR
@@ -1928,7 +1944,9 @@ fun Small_Type_color_boundvar ((EInject (HSI smty)):Small_Col_Expre sion) =
   | SYpProp       => BOUND_FM_VAR_COLOR
 *)
   | _            => BOUND_OBJ_VAR_COLOR (*TODO CHANGE COLOR*)
-;
+  )
+  | _ => ERROR "match: Small_Type_color_boundvar"
+);
 
 fun Large_Type_color_boundvar ((EInject (HLI ty)):Large_Col_Expre sion) =
   case ty of
@@ -3075,7 +3093,7 @@ fun
 val _ = (Stmt.Expre.dStr_ref := Stmt_Expre_dStr);
 
 fun Stmt_Expression_dStr (dsz:dStr.state) (eth:Stmt.Expression) : string = (
-print_endl "wqe";
+(*print_endl "wqe";*)
     sion_dStr Stmt.Expression.Expression.dStr(*_ref*) Stmt.Expre.dStr dsz eth
 );
 
@@ -6864,12 +6882,15 @@ datatype GoalTree =
 
 
 val InXY = In GlobVar.ctx GlobVar.cty;
+
+mute();
 val p_AtoA_goal : Goal =
   (EInject (HA (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (Fm_EQuote (InXY --> InXY))))));
 
 
 val current_goal : Goal ref = ref p_AtoA_goal;
 val goal_tree:GoalTree ref = ref (CLeaf p_AtoA_goal);
+unmute();
 
 val Goal_show = Stmt.Expression.show;
 val Goals_show = map Goal_show;
