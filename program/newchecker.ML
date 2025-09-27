@@ -1379,26 +1379,33 @@ fun semantics (va:Large.Obj.Expression):Class.Expression =
   | va => Enc va
 ; (* Maybe it need to be better defined. *)
 **)
-(*todo
+(*todo*)
 fun Ctx_isEmpty ((XCtx l):Ctx) : bool = (List.null l);
-*)
-fun Ctx_Expression_isEmpty (gt:Ctx.Expression) : bool =
+
+fun Ctx_Expression_isEmpty (gt:Ctx.Expression) : bool = (
   case gt of
     EVar    v => raise (excErr "CONTEXT IS OR HAS A CONTEXT VARIABLE")
   | EInject qh => Ctx_Expre_isEmpty qh (*EQuote  q => Ctx_isEmpty q*)
   | _         => raise (excErr "NOT YET DEVELOPED")
-and Ctx_Expre_isEmpty (qh:Ctx_Expre) : bool = (
-case qh of
- (Ctx_Expre_id gh) => (
-case gh of
- (HL lh) => (
-case lh of
-  LpNil => true
-| _     => false
 )
-| _ => (print_endl "!!DFDfg2"; false)
-)
-| _ => (print_endl "!!DFDfg"; false)
+and
+    Ctx_Expre_isEmpty (qh:Ctx_Expre) : bool = (
+  case qh of
+   (Ctx_Expre_id gh) => (
+  case gh of
+   (HL lh) => (
+  case lh of
+    LpNil => true
+  | _     => false
+  )
+  | _ => (print_endl "!!DFDfg2"; false)
+  )
+  | Ctx_t2Expre_tmp (c:Ctx) => Ctx_isEmpty c
+(*
+  | Ctx_Expre_id (q:Prop_Expre sion expre erpxE_List_Expre) => (print_endl "!!DFDfgOK"; false)
+*)
+  | _ => (print_endl "!!DFDfg"; false)
+
 )
 (*qh: Ctx_Expre *)
 (*gh: Fm_Expre erpxE_List_Expre *)
@@ -2274,9 +2281,36 @@ in
 end
 *)
 
-fun Large_Col_Expression_dStr dsz ty = Large_Col.Expression.dStr dsz ty;
+fun Large_Col_Expression_dStr dsz ty =
+Large_Col.Expression.dStr dsz ty;
 
 
+fun Large_Col_Expre_dStr dsz lch = (
+  case lch of
+    HLI lcp => (
+  case lcp of
+    OProp  => "Prop"
+  | OSet   => "Set"
+  | OClass => "Class"
+  | OFamily => "Family"
+  | OSmall (sce:Small.Col.Expression) =>
+    (Small.Col.Expression.dStr dsz sce)
+    (**OBSOLETE?**)
+  | OConstructor _ => "LCE WIP"
+(*  of ('Large_Col,'Large_Col) Constructors *)
+  )
+);
+Large.Col.Expre.dStr_ref:=Large_Col_Expre_dStr;
+
+val _ = Large.Col.Expression.dStr_ref := sion_dStr Large.Col.Expression.Expression.dStr(*_ref*) Large.Col.Expre.dStr;
+
+(*DELDELDEL
+fun Large_Col_Expression_dStr dsz lch = (
+HLI
+Large_Col_p
+Large.Col.Expression.dStr_ref := Large_Col_Expression_dStr;
+val Large_Col_Expression_dStr = ();
+*)
 (*
 fun Large_Type_dStr (dsz:dStr.state) (ty:Large.Type) : string =
 let
@@ -2369,7 +2403,7 @@ flag_print_code_decode := true;
 
 (*fun value_to_string (v:Large.Obj.Expression) Later!*)
 fun make_err (dsz:dStr.state)(*(cur:Nat.t) bound*) sy v =
-  ("The argument has type " ^ (Large_Col_Expression_dStr (dsz:dStr.state) (typeof v)) ^ ", while it is expected to be " ^ sy)
+  ("The argument has type " ^ (Large.Col.Expression.dStr (dsz:dStr.state) (typeof v)) ^ ", while it is expected to be " ^ sy)
 ;
 
 (* USE METAPROGRAMMING HERE! *)
@@ -2714,7 +2748,7 @@ fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable
 (*
   | CpEncClass t => "ClassToClassCode("^(Class.Expression.dStr bound t)^")"
   | CpEncProp_Expression f => "Prop_ExpressionToProp_ExpressionCode("^(Prop_Expression_dStr bound f)^")"
-  | CpEncCtx G => "CtxToCtxCode("^(Ctx_dStr bound G)^")"
+  | CpEncCtx G => "CtxToCtxCode("^(Ctx.dStr bound G)^")"
   | CpEncFau => "FauCode"
   | CpEncTau => "TauCode"
 *)
@@ -2999,16 +3033,17 @@ fun
 (*    | XVar v =>  ... (rn to Ctx.Expression, but mabe it is possible to make better 'a expression type?) *)
 ;
 val _ = (Ctx.dStr_ref := Ctx_dStr);
-
+val Ctx_dStr = ();
 
 fun
-  Ctx_Expre_dStr (dsz:dStr.state) (hGamma : Ctx_Expre) =
+  Ctx_Expre_dStr (dsz:dStr.state) (hGamma : Ctx.Expre) =
     case hGamma of
       Ctx_Expre_id (plh:Prop_Expre sion expre erpxE_List_Expre) => "(todo: Ctx_Expre_dStr)"
-    | Ctx_t2Expre_tmp xG => "!!!"^(Ctx_dStr dsz xG)
+    | Ctx_t2Expre_tmp xG => (*"!!!"^*)(Ctx.dStr dsz xG)
 ;
 (***********************************************************)
 Ctx.Expre.dStr_ref:=Ctx_Expre_dStr;
+val Ctx_Expre_dStr = ();
 
 structure tmp = Assign1(Ctx.Expression);
 (*structure tmp = Assign1(Ctx.Expression.Expression);

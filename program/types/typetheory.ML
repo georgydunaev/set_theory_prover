@@ -1938,15 +1938,27 @@ struct
 end);
 
 structure Large_Col_Expression_Base = Expression(Large_Col_Base);
+structure Large_Col_Expression_Expression_Base = Expression(Large_Col_Expression_Base);
+
 
 structure Large_Col =
 struct
   open Large_Col_Base;
+
   structure Expression =
   struct
     open Large_Col_Expression_Base;
+
+    structure Expression =
+    struct
+      open Large_Col_Expression_Expression_Base;
+
+    end;
+    type Expression = Expression.t;
+
   end;
   type Expression = Expression.t;
+
 end;
 (** it is nonstorable anyway
 type Large_Col = Large_Col.t;
@@ -1954,6 +1966,28 @@ type Large_Col = Large_Col.t;
 (** Substructure: **)
 structure Large_Type = Large_Col.Expression;
 (*DUB type Large_Type = Large_Type.t; *)
+
+
+
+structure Variable_Expression_Base = Expression(Variable_Base);
+structure Variable_Expression_Expression_Base = Expression(Variable_Expression_Base);
+
+structure Variable =
+struct
+  (* structure Q = Display(Variable_Base); open Q; *)
+  open Variable_Base;
+  structure Expression =
+  struct
+    open Variable_Expression_Base;
+    structure Expression =
+    struct
+      open Variable_Expression_Expression_Base;
+    end;
+    type Expression = Expression.t;
+  end;
+  type Expression = Expression.t;
+end;
+type Variable = Variable.t;
 
 
 (*********************)
