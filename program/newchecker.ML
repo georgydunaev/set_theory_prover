@@ -712,11 +712,15 @@ fun sion_dStr(*_hlp*) (*a_dStr:'a -> string*)
   case (ae:'a_Expre sion) of
     EVar    (v:Variable) =>
       (*"var("^*)
+      let
+        val col = TYPE_COLOR
+      in
       (
-      alvafu (dsz:dStr.state) (
-        (Variable.dStr ((*aqreset; why alqu*)alqu (alva dsz):dStr.state) v)
+        alvafu (dsz:dStr.state) (
+          (Variable.dStr ((alqu (alva dsz)):dStr.state) v)
+        )
       )
-      )
+      end
       (*^")"*)(*^":(_)sion" ,":Var)"*)
   | EInject (c:'a_Expre) =>
 (* OK
@@ -1812,41 +1816,13 @@ end;
 
 
 (**** PRETTY PRINTERS ****)
-(*
-https://stackoverflow.com/questions/5947742/how-to-change-the-output-color-of-echo-in-linux
-https://askubuntu.com/questions/1190003/convert-string-to-utf-8-with-terminal-only
-Example:
-echo "\\\\033[31m RED \\\\033[0m NORMAL \\\\n" | xargs echo -e
-print "\027[33;1m\u@\h: \027[31m\W\e[0m\$ ";
-print "\n"
-print "\027[38;5;004m";
-print "\n"
-print "\027[0;33;42mI am a Banana.\027[0m\n";
-print '\\u2200';
-*)
 
 (** common functions **)
 
 val fst = (fn (x,_)=>x);
 val snd = (fn (_,y)=>y);
 
-(* coloring constants *)
-val         USUAL_COLOR = ref "";
-val BOUND_OBJ_VAR_COLOR = ref "";
-val  FREE_OBJ_VAR_COLOR = ref "";
-val  BOUND_FM_VAR_COLOR = ref "";
-val   FREE_FM_VAR_COLOR = ref "";
 
-val        FM_VAR_COLOR = ref ""; (*?*)
-
-val  SMALL_TYPE_COLOR = ref "";
-val        TYPE_COLOR = ref "";
-
-val                ENDL = ref "\n";
-
-fun print_endl s = print (s^(!ENDL));
-
-fun parenf s flag = if flag then string_paren s else s;
 (*
 fun display_metalevel (s:string) (l:Nat.t) : string =
   s ^ (String.concat (List.tabulate ((Nat.toInt l), fn _ => "'")))
@@ -1863,14 +1839,14 @@ fun Variable_toString (cur:Nat.t) (v:Variable) : string =
 *)
 fun Variable_toString dsz w = Variable.dStr dsz w;
 
-fun String_toColoredString (s:string) (COLOR:string ref) : string =
+fun Colorise (COLOR:string ref) (s:string) : string =
   (!COLOR) ^ (s) ^ (!USUAL_COLOR)
 (*todo:
 fun Variable_toColoredString (cur:Nat.t) (v:Variable) (COLOR:string ref) : string =
-  String_toColoredString (Variable_toString cur v) COLOR;
+  Colorise COLOR (Variable_toString cur v);
 *)
-
-fun Variable_toColoredString dsz w _ = Variable.dStr dsz w;
+(** Temporary **)
+fun Variable_toColoredString _ dsz w = Variable.dStr dsz w;
 
 (*
 CEInject (CHVar v)
@@ -1894,7 +1870,7 @@ fun Class_Expression_to_Variable (t:Class.Expression) : LVariable option =
 
 fun Variable_eq x y = (x=y);
 
-fun List_in (x:TyVariable) (l : BOUND) : bool = (
+fun List_in (x:TyVariable) (l:BOUND) : bool = (
   case x of
     TyVariable_id (v,ty) => (
   case l of
@@ -2217,7 +2193,7 @@ fun fofx (f:string) (x:string) : string =
 ;
 
 fun colfofx col (f:string) (x:string) : string =
-  fofx (String_toColoredString (f) (col)) x
+  fofx (Colorise col f) x
 ;
 
 (** with term-to-type shift: **)
@@ -2262,7 +2238,7 @@ Update to Large_Type_pp later.
 and
   Large_Type_pp dsz li =
     case li of
-      EVar       v   => (Variable_toColoredString dsz (*(#field_cur dsz):Nat.t*) v (TYPE_COLOR))
+      EVar       v   => (Variable_toColoredString (TYPE_COLOR) dsz (*(#field_cur dsz):Nat.t*) v )
     | EInject lih =>
     (*if true then*)
         (Large_Col_Expre_pp dsz (*cntinc st*) lih)^""^"Term"
@@ -2276,25 +2252,6 @@ and
     | EVal  va  => (ERROR "WIP: Large_TypeTerm_pp: EVal")
   (*string_termantiq (TermTerm_dStr tty att_pp (cntdec dsz ) att )*)
 ;
-(*
-and Large_Type =
-    CongDef of Prop.Expression LBound
-  (**  pre-defined conglomerates: **)
-  | OProp  (* (lam C, (C subset of { {} } ) ) , but may be better to keep unspecified *)
-  (* size of OProp is unspecified *)
-  | OSet   (* (lam C, (C set)), aka  ((lam C, exists Q, C in Q) *)
-  (* OSet has class size *)
-  | OClass (* corresponds to predicate (lam C, Top) *)
-  (* OClass has conglomerate size *)
-  | OFamily
-  (* OFamily has conglomerate size *)
-  | OTypei
-  (* OTypei has set size for each i *)
-  | OType (* in Rocq sense of "TypeInfinity" *)
-  (* OType has class size *)
-  | OTypeclass (* in Rocq sense*)
-  (* OTypeclass has conglomerate size *)
-*)
 
 (*(s:udStr.state)*)
 
@@ -2303,32 +2260,70 @@ fun Large_Type_dStr (dsz:dStr.state) (ty:Large_Col_Expre sion) : string =
 let
   val s = (Large_Type_p_pp (dsz:dStr.state) ty)
 in
-  String_toColoredString s (type2color ty)
+  Colorise (type2color ty) s
 end
 *)
-
+(****
 fun Large_Col_Expression_dStr dsz ty =
-Large_Col.Expression.dStr dsz ty;
+  Large_Col.Expression.dStr dsz ty;
+****)
+(** Naming? **)
+fun Constructors_dStr_mk f_Large_Col_Expre_dStr dsz co =
+  case co of
+    U_WIP   => "WIP"
+    (** temporary "work in progress" type
+              for debug purposes only **)
+  (** storable: **)
+  | UVoid   => "Void"
+  | UUnit   => "Unit"
+  | UBool   => "Bool"
+  | UNat    => "Nat"
+  | UChar   => "Char"
+  | UString => "String"
+  (*...*)
+  | UCtx    => "Ctx"
+  | UPrf    => "Prf"
+  | URestr  => "Restr"
+  (* etc... *)
+  (** non-storable: **)
+  | UStmt   => "Stmt"
+  | UTheory => "Theory"
+  | UUn (n:Nat_t) => ("U" ^ (Nat.dStr dsz n))
+
+  | UList          (cole(*:'Col*)) =>
+      (f_Large_Col_Expre_dStr dsz cole)
+  | UBinaryProduct (ce1,ce2)(*of 'Col * 'Col*) =>
+    (
+    (f_Large_Col_Expre_dStr dsz ce1)
+      ^"*"^
+    (f_Large_Col_Expre_dStr dsz ce2)
+    )
+  | UExpression  (lce)  (*of 'Large_Col*) (** special case **)
+   => ((Large.Col.Expression.dStr dsz lce)^"."^"Expression")
+  | _ => ERROR "match: Constructors_dStr"
+;
 
 
 fun Large_Col_Expre_dStr dsz lch = (
   case lch of
     HLI lcp => (
   case lcp of
-    OProp  => "Prop"
-  | OSet   => "Set"
-  | OClass => "Class"
+    OProp   => "Prop"
+  | OSet    => "Set"
+  | OClass  => "Class"
   | OFamily => "Family"
   | OSmall (sce:Small.Col.Expression) =>
     (Small.Col.Expression.dStr dsz sce)
-    (**OBSOLETE?**)
-  | OConstructor _ => "LCE WIP"
+    (** IS "OSmall" OBSOLETE? **)
+  | OConstructor co =>
+    Constructors_dStr_mk Large.Col.Expression.dStr dsz co
 (*  of ('Large_Col,'Large_Col) Constructors *)
+  | _ => ERROR "match: Large_Col_Expre_dStr"
   )
 );
-Large.Col.Expre.dStr_ref:=Large_Col_Expre_dStr;
+Large.Col.Expre.dStr_ref := Large_Col_Expre_dStr;
 
-val _ = Large.Col.Expression.dStr_ref := sion_dStr Large.Col.Expression.Expression.dStr(*_ref*) Large.Col.Expre.dStr;
+Large.Col.Expression.dStr_ref := sion_dStr Large.Col.Expression.Expression.dStr(*_ref*) Large.Col.Expre.dStr;
 
 (*DELDELDEL
 fun Large_Col_Expression_dStr dsz lch = (
@@ -2343,16 +2338,16 @@ let
   val s = (Large_Type_pp (dsz:dStr.state) ty)
 in
   case ty of
-    OSmallType smty    => String_toColoredString s SMALL_TYPE_COLOR
-  | (*TLarge _*) _     => String_toColoredString s       TYPE_COLOR
+    OSmallType smty    => Colorise SMALL_TYPE_COLOR s
+  | (*TLarge _*) _     => Colorise       TYPE_COLOR s
 end
 ;
 *)
 (*
 fun Large_Type_dStr (dsz:dStr.state) (ty:Large.Type) : string =
   case ty of
-    OSmallType smty    => String_toColoredString (Small_Type_pp (dsz:dStr.state) smty) SMALL_TYPE_COLOR
-  | (*TLarge _*) _ => String_toColoredString ("(Class?)"                      )       TYPE_COLOR
+    OSmallType smty    => Colorise SMALL_TYPE_COLOR (Small_Type_pp (dsz:dStr.state) smty)
+  | (*TLarge _*) _ => Colorise TYPE_COLOR ("(Class?)"                      )       
 ;
 *)
 (*
@@ -2597,7 +2592,7 @@ in
 *)
   | EEVal       va  => colfofx (ref Cyan) ("EEVal") (!Large_Obj_Expression_dStr_ref dsz va)
 (*
-    (String_toColoredString ("EEVal") (ref Cyan))
+    (Colorise (ref Cyan) ("EEVal"))
     ^"("^(!Large.Obj.Expression.dStr_ref dsz va)^")"
 *)
 end
@@ -2615,7 +2610,7 @@ in
   | EInject (*todo!!!!   a*)   => string_termquote     (a_dStr (cntinc dsz) a )
   | ELazy att => string_termantiq (TermTerm_dStr tty att_dStr (cntdec dsz) att )
   | EVal       va  =>
-    (String_toColoredString ("EVal") (ref Cyan))
+    (Colorise (ref Cyan) ("EVal"))
      ^"("^(!Large.Obj.Expression.dStr_ref dsz va)^")"
 end
 );
@@ -2638,7 +2633,7 @@ fun Small_Obj_Expre_dStr
   (*
   | SDpProp     f => (   Prop_Expression_dStr (dsz:dStr.state) f  )
   *)
-  | SDpDec (t,ty) => ((String_toColoredString ("Dec"^(Small_Type_pp (dsz:dStr.state) ty)) (ref ICyan))^"("^(Class.Expression.dStr (dsz:dStr.state) t)^")"
+  | SDpDec (t,ty) => ((Colorise (ref ICyan) ("Dec"^(Small_Type_pp (dsz:dStr.state) ty)))^"("^(Class.Expression.dStr (dsz:dStr.state) t)^")"
   ))
 (*  ^ (optend "")*)
 );
@@ -2656,12 +2651,12 @@ fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLR va):Large.Obj.Expre) : string = 
 *)
   | VDec (t,ty) =>
   (
-  (String_toColoredString ("Dec") (ref ICyan))
+  (Colorise (ref ICyan) ("Dec"))
   ^"("^(Large.Col.Expression.dStr (dsz:dStr.state) ty)^")"
   ^"("^(Class.Expression.dStr (dsz:dStr.state) t)^")"
   )
   (*(
-  (String_toColoredString ("Dec"^(Large_Type_pp (dsz:dStr.state) ty)) (ref ICyan))^"("^(Class.Expression.dStr (dsz:dStr.state) t)^")"
+  (Colorise (ref ICyan) ("Dec"^(Large_Type_pp (dsz:dStr.state) ty)))^"("^(Class.Expression.dStr (dsz:dStr.state) t)^")"
   )*)
   )
 (*  ^ (optend "")*)
@@ -2726,12 +2721,12 @@ val _ = (Prop.Expression.LBound.dStr_ref := Prop_Expression_LBound_dStr);
 fun LPredicate_dStr (dsz:dStr.state) ((LPredicate_id p):LPredicate) : string =
   case p of
     LPpDef (bvf : Prop.Expression LBound) =>
-      (String_toColoredString ("Def") (ref Cyan))
+      (Colorise (ref Cyan) ("Def"))
       ^ "("
       ^ (Prop.Expression.LBound.dStr dsz bvf)(* improvents are possible here*)
       ^ ")"
   | LPpEmb (ty : Large.Col.Expression) =>
-     (String_toColoredString ("Emb") (ref Cyan))
+     (Colorise (ref Cyan) ("Emb"))
      ^ "("
      ^ (Large.Col.Expression.dStr (dsz:dStr.state) ty)
      ^ ")"
@@ -2785,14 +2780,14 @@ fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable
   | CpEncTau => "TauCode"
 *)
 (**todo
-  | CpEnc sva => (String_toColoredString ("Enc"^(Small_Type_pp (dsz:dStr.state) (smalltypeof sva))) (ref ICyan))
+  | CpEnc sva => (Colorise (ref ICyan) ("Enc"^(Small_Type_pp (dsz:dStr.state) (smalltypeof sva))) )
 **)
 (* DEPRECATED
-  | CEmb ty => (String_toColoredString ("ERRORHERE!Emb") (ref Cyan)) ^ "(" ^
+  | CEmb ty => (Colorise (ref Cyan) ("ERRORHERE!Emb") ) ^ "(" ^
 
-  (*String_toColoredString (
-    (Large_Type_pp  (cur:Nat.t) bound ty)
+  (*Colorise (
     (ref Green)
+    (Large_Type_pp  (cur:Nat.t) bound ty)
   )*)
   (Large_Col_Expression_dStr (dsz:dStr.state) ty)
   ^")"
@@ -8357,7 +8352,6 @@ fun main_DEMO() = (
   val _ = print_endl ("1) partially unfolded version, for demonstration purposes");
   val f007 = Fora (TyVariable_id (vphicode,TClass))
   (Impl (EInject (HP (PpIs (tphi,PProp_Expression)))) (Loeb (efphicode)));
-          val _ = print_endl ("jjjjjjjjjjj");
   val _ = Prop.Expression.show f007;
   (*val _ = print_endl ("");*)
   (*val _ = print_endl (subsectioncolor^sLoeb ^ "'s theorem"^Color_Off^" (in the most laconic higher-order notation):"^Color_Off);*)

@@ -489,4 +489,36 @@ val s28  ="\027(0\120\027(B"
 *)
   (* forall A: forall B: ((A = B) <-> ((A ⊆ B)/\(A ⊆ B)) ) *)
 
+(* coloring constants *)
+val         USUAL_COLOR = ref "";
+val BOUND_OBJ_VAR_COLOR = ref "";
+val  FREE_OBJ_VAR_COLOR = ref "";
+val  BOUND_FM_VAR_COLOR = ref "";
+val   FREE_FM_VAR_COLOR = ref "";
+
+val        FM_VAR_COLOR = ref ""; (*?*)
+
+val    SMALL_TYPE_COLOR = ref "";
+val          TYPE_COLOR = ref "";
+
+val                ENDL = ref "\n";
+
+fun print_endl s = print (s^(!ENDL));
+
+fun parenf s flag = if flag then string_paren s else s;
+
+
+(*
+https://stackoverflow.com/questions/5947742/how-to-change-the-output-color-of-echo-in-linux
+https://askubuntu.com/questions/1190003/convert-string-to-utf-8-with-terminal-only
+Example:
+echo "\\\\033[31m RED \\\\033[0m NORMAL \\\\n" | xargs echo -e
+print "\027[33;1m\u@\h: \027[31m\W\e[0m\$ ";
+print "\n"
+print "\027[38;5;004m";
+print "\n"
+print "\027[0;33;42mI am a Banana.\027[0m\n";
+print '\\u2200';
+*)
+
 
