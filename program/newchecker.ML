@@ -688,7 +688,7 @@ fun sion_dStr(*_hlp*) (*a_dStr:'a -> string*)
       (*"var("^*)
       (
       alvafu (dsz:dStr.state) (
-        (Variable_dStr ((*aqreset; why alqu*)alqu (alva dsz):dStr.state) v)
+        (Variable.dStr ((*aqreset; why alqu*)alqu (alva dsz):dStr.state) v)
       )
       )
       (*^")"*)(*^":(_)sion" ,":Var)"*)
@@ -2818,13 +2818,18 @@ fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string =
   | PpOr   (f1, f2) => parenf ((Prop.Expression.dStr (flagon dsz) f1)^sOr  ^(Prop.Expression.dStr (flagon dsz) f2)) flag
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
  (* (Class.Expression.dStr [(TyVariable_id (v,ty))] (CEVar v)) *)
-(****TODO
- | PpFora (ty, bvf) =>
+(****TODO*)
+ | PpFora (ty, LPredicate_id (LPpDef bvf)) =>
      parenf (sFora^""^(Prop_Expression_TyBound_dStr ty dsz bvf) ) flag
- | PpExis (ty, (LBind (v, f))) =>
+(*
+(LBind (v, f))
+=
+(LBound_id (AnyBind  ((LVariable_id v), f)))
+*)
+ | PpExis (ty, LPredicate_id (LPpDef (LBound_id (AnyBind  ((LVariable_id v), f))))) =>
      parenf (sExis^""^(TyVariable_toString (dsz:dStr.state) (TyVariable_id (v,ty)))
- ^","^(Prop.Expression.dStr.hlp (addbind (TyVariable_id (v,ty)) dsz)(*(cur:Nat.t) ((TyVariable_id (v,ty))::bound) (cnt:int)*) f true)) flag
-****)
+ ^","^(Prop.Expression.dStr(*.hlp*) (addbind (TyVariable_id (v,ty)) dsz)(*(cur:Nat.t) ((TyVariable_id (v,ty))::bound) (cnt:int)*) f(*true*))) flag
+(*****)
   | PpEq (t1,t2) => (Class.Expression.dStr dsz t1)^"="^(Class.Expression.dStr dsz t2)
 (*
   | PpExists t => paren(Class.Expression.dStr dsz t)^sExists
@@ -2865,23 +2870,75 @@ fun Prop_Expression_dStr (dsz:dStr.state) (eth:Prop.Expression) : string = (
 Prop.Expression.dStr_ref := Prop_Expression_dStr;
 
 (*new*)
+(*******
 val Prop_Expression_Expre_dStr =
   Expression_Expre_dStr Prop.Expression.dStr;
 (*transparent*)
  (*ae_dStr:(dStr.state) -> 'a_Expression -> string)
  (dsz:dStr.state) (aeh:'a_Expression expre) : string
  *)
-;
 
 
 Prop.Expression.Expre.dStr_ref := Prop_Expression_Expre_dStr;
-
 
 fun Prop_Expression_Expression_dStr (dsz:dStr.state) (eth:Prop.Expression.Expression) : string = (
     sion_dStr Prop.Expression.Expression.Expression.dStr_ref Prop.Expression.Expre.dStr dsz eth
 );
 Prop.Expression.Expression.dStr_ref := Prop_Expression_Expression_dStr;
+*******)
+(***2
+Prop.Expression.Expre.dStr_ref := Expression_Expre_dStr Prop.Expression.dStr;
+Prop.Expression.Expression.dStr_ref := sion_dStr Prop.Expression.Expression.Expression.dStr_ref Prop.Expression.Expre.dStr;
+***)
 
+(** SIGNATURES AND FUNCTORS ARE HERE 
+    JUST FOR THE AUTOMATISATION;
+    THERE IS NO THEORETIC MEANING OR INSIGHT HERE **)
+
+signature Prnt =
+sig
+  type t
+(*  type Expre*)
+  val dStr_ref : (dStr_state -> t -> string) ref
+  val dStr     : (dStr_state -> t -> string)
+end;
+
+signature Assign1Sig =
+sig
+  (**
+  type A_Expression_t = t;
+  **)
+  include Prnt;
+  structure Expre:Prnt
+    where type t = (t expre);
+  structure Expression:
+  sig
+    include Prnt;
+    structure Expression:Prnt
+      where type t = (t expre sion);
+  end
+    where type t = (Expre.t sion);
+(*  type u = 
+  sharing type Expre.t = (A_Expression.t expre);
+  *)
+end;
+
+functor Assign1 (A_Expression:Assign1Sig) =
+struct
+  val _ = A_Expression.Expre.dStr_ref := Expression_Expre_dStr A_Expression.dStr;
+  val _ = A_Expression.Expression.dStr_ref := sion_dStr A_Expression.Expression.Expression.dStr_ref A_Expression.Expre.dStr;
+  (*
+  val _ = print_endl "hi";
+  *)
+end;
+(*
+val _ = print_endl "hi1";
+*)
+structure tmp = Assign1(Prop.Expression);
+(*
+val _ = print_endl "hi2";
+val _ = ERROR "STOP";
+*)
 
 fun FAntiquote x = ELazy x;
 (***
@@ -2929,6 +2986,8 @@ fun
 (***********************************************************)
 Ctx.Expre.dStr_ref:=Ctx_Expre_dStr;
 
+structure tmp = Assign1(Ctx.Expression);
+
 fun
   Stmt_Expre_dStr (dsz:dStr.state) (HA A:Stmt.Expre) : string = (
     case A of
@@ -2952,8 +3011,9 @@ print_endl "wqe";
 );
 
 Stmt.Expression.dStr_ref := Stmt_Expression_dStr;
-
-
+(*
+structure tmp = Assign1(Stmt.Expression);
+*)
 (*DEL
 fun
   Stmt_Expression_dStr (dsz:dStr.state) (A:Stmt.Expression) : string = (
@@ -8289,11 +8349,13 @@ thm: (A non-empty) --> (c(A) defined)
 
 
 fun main() = (
-  use_color();
-  (*main_DEMO ();*)
+  use_color ();
+  main_DEMO ();
 
   ()
 );
+
+main ();
 (**END****)
 
 
