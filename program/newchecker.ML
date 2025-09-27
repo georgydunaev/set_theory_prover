@@ -722,7 +722,15 @@ fun sion_dStr(*_hlp*) (*a_dStr:'a -> string*)
 (* OK
       condquote (dsz:dStr.state) (a_Expre_dStr ((*alqu*)(*aqreset*) dsz:dStr.state) c)
 *)
-      ((*condquotenew*) a_Expre_dStr ((*alqu*)(*aqreset*)nova dsz:dStr.state) c)
+      let (** todo: optimize later, via sending to state **)
+        val flag = (#field_flag dsz);  
+        val insides = ((*condquotenew*) a_Expre_dStr ((*alqu*)(*aqreset*)(nova (flagoff dsz)):dStr.state) c)
+      in
+        if flag then
+          "("^insides^")"
+        else
+          insides
+      end
       (* print <...>, but not here! *)
   | ELazy   (y:'a_Expre sion expre sion) =>
       (string_termantiq (*"[|"^*)(
@@ -2729,6 +2737,12 @@ fun LPredicate_dStr (dsz:dStr.state) ((LPredicate_id p):LPredicate) : string =
      ^ ")"
   (* worse alternative: ( "is"^(Large_Type_pp dsz ty)) *)
 ;
+LPredicate.dStr_ref := LPredicate_dStr;
+
+(*
+  val _ = A_Expression.Expre.dStr_ref := Expression_Expre_dStr A_Expression.dStr;
+  val _ = A_Expression.Expression.dStr_ref := sion_dStr A_Expression.Expression.Expression.dStr(*_ref*) A_Expression.Expre.dStr;
+*)
 (*****BEGIN*)
 
 fun Class_Expre_dStr (dsz:dStr.state) ((HC X):Class.Expre) : string =
