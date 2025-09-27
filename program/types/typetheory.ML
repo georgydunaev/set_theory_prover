@@ -1122,7 +1122,7 @@ struct
     );
   structure This =
     AddBlanks(
-      val sName = A.sName
+      val sName = (A.sName^"!")
       type t = A.t
     );
   open This; 

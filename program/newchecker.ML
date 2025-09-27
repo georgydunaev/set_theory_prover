@@ -577,6 +577,7 @@ fun String_dStr (dsz:dStr.state) (s:String.t) : string =
       surroundnew_dStr string_textquote Char_List_dStr (alqu dsz) (EInject clh)  (*wrong!*)
 *)
 ;
+String.dStr_ref := String_dStr;
 
 
 fun String_Expre_dStr (dsz:dStr.state) (sh:String_Expre) : string = (*transparent? no? yes or no?*)
@@ -629,6 +630,9 @@ and String_Expre_dStr = Char_List
   | ELazy _ => "todo later222"
 ****)
 
+String.Expre.dStr_ref := String_Expre_dStr;
+val String_Expre_dStr = ();
+
 
 fun alvafu (dsz:dStr.state) (s:string) : string =
   (if (#field_already_variable dsz) then ("var("^s^")") else s)
@@ -639,7 +643,7 @@ fun Variable_dStr (dsz:dStr.state) (v:Variable) : string = (
     (Name (es:String(*_Expression*))) => (
   let
      val s = (*smart_*)(*String.Expression.dStr*)
-     (String_dStr dsz es)
+     (String.dStr dsz es)
      (* instead of (String_dStr dsz es) *)
   in
     (*if (#field_already_variable dsz) then ("var("^s^")") else st*)
@@ -648,6 +652,16 @@ fun Variable_dStr (dsz:dStr.state) (v:Variable) : string = (
   )
 );
 Variable.dStr_ref := Variable_dStr;
+
+fun TyVariable_dStr (dsz:dStr.state) (tyv:TyVariable) : string =
+case tyv of
+  TyVariable_id (v, ty) =>
+(
+  "("^(Variable.dStr dsz v)^":"^(Large.Col.Expression.dStr dsz ty)^")"  
+);
+
+TyVariable.dStr_ref := TyVariable_dStr;
+val TyVariable_dStr = ();
 
 (* DELETE
 fun Variable_Expre_dStr      (dsz:dStr.state) (_:Variable_Expre          ) : string = "todo later";
@@ -837,7 +851,7 @@ PolyML.use "types/Nat.ML";
 PolyML.use "types/Unit.ML";
 
 val _ = print_endl ("----");
-val _ = print_endl (Variable_dStr dStr_init vx);
+val _ = print_endl (Variable.dStr dStr_init vx);
 val _ = print_endl ("----");
 
 
@@ -2932,6 +2946,7 @@ sig
   *)
 end;
 
+(** FOR EXPRESSIONS ONLY! *)
 functor Assign1 (A_Expression:Assign1Sig) =
 struct
   val _ = A_Expression.Expre.dStr_ref := Expression_Expre_dStr A_Expression.dStr;
@@ -2996,7 +3011,17 @@ fun
 Ctx.Expre.dStr_ref:=Ctx_Expre_dStr;
 
 structure tmp = Assign1(Ctx.Expression);
+(*structure tmp = Assign1(Ctx.Expression.Expression);
+  val _ = Prop.Expression.List.dStr_ref :=
+  (fn x => (fn y => Ctx_dStr x (XCtx y)));
 
+  val _ = Ctx.Expression.dStr_ref :=
+  (fn x => (fn y => "tyu"));
+*)
+  val _ = Ctx.Expression.dStr_ref := sion_dStr Ctx.Expression.Expression.dStr(*_ref*) Ctx.Expre.dStr;
+(* 
+  sion_dStr Ctx.Expression.Expression.Expression.dStr(*_ref*) Ctx.Expression.Expre.dStr;
+*)
 fun
   Stmt_Expre_dStr (dsz:dStr.state) (HA A:Stmt.Expre) : string = (
     case A of
@@ -3040,8 +3065,9 @@ fun
  )
 ;
 *)
+(*
 val _ = (Stmt.Expression.dStr_ref := Stmt_Expression_dStr);
-
+*)
 (***OLD CODE, DEL
 fun   Ctx_Expression_dStr dsz t = Expression_dStr TCtx     Ctx_dStr dsz t;
 val _ = (Ctx.Expression.dStr_ref := Ctx_Expression_dStr);
