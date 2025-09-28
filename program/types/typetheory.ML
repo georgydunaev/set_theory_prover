@@ -8,6 +8,8 @@ type dStr_state =
   field_already_quoted   : bool,
   field_already_variable : bool,
   field_flag             : bool
+  (*,
+  field_bound   : bool?*)
 };
 val dStr_init : dStr_state = (*TEMPORARY HERE*)
 {
@@ -1179,9 +1181,35 @@ struct
   fun dStr       dsz a  = !dStr_ref dsz a;
 end;
 
+(*** Avoid synonyms!
+
+(** Approximately this may be done later in checker:
+"
+fun apply_synonym s :=
+  case s of
+    "Prop.Expression" => "Fm"
+  | _ => s;
+"(pseudocode)
+**)
+
+fun blank_apply_synonym (s:string) = s;
+val apply_synonym_ref = ref blank_apply_synonym;
+fun apply_synonym s = !apply_synonym_ref s;
+val text_apply_synonym = blank_apply_synonym;
+
+***)
+
+
 functor Expression (A:Type_Base_0) (*: Type_Base*) = Display(
 struct
-  val sName  = (A.sName ^"."^"Expression");
+  val sName =
+    (*
+    if A.sName = "Prop" then
+      "Fm" (*Special Case*)
+    else
+    *)
+    (*text_apply_synonym*) (A.sName ^"."^"Expression");
+  
   type t     = A.Expre sion      ;
   type Expre = A.Expre sion expre;
 

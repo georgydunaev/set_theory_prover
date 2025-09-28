@@ -943,16 +943,6 @@ EZero is a term of a number
 
 (*-----------------------------*)
 
-fun main_DEMO() = ();
-
-fun main() = (
-  (*use_color();*)
-  (*main_DEMO ();*)
-
-  ()
-);
-
-
 
 (**
 Principle:
@@ -1047,6 +1037,36 @@ val TSet        = EInject (HLI OSet);
 val TProp       = EInject (HLI OProp);
 val TClass      = EInject (HLI OClass);
 val TFamily     = EInject (HLI OFamily);
+
+
+(***
+val OProp_Expression = OSmallType (SYpLarge_TypeTerms (Fm_EQuote OProp));
+val PProp_Expression = PEmb OProp_Expression;
+val PProp     = PEmb OProp;
+***)
+
+(*DEL
+| UExpression    of 'Large_Col
+| OConstructor of ('Large_Col,'Large_Col) Constructors
+HLI
+  HLI of (*(LPredicate_Expre sion)*)
+      (*(Small_Col_Expre sion) Large_Col_p*)
+      (Large_Col_Expre sion,
+       Small_Col_Expre sion) Large_Col_p
+val TProp_Expression =
+   OSmallType (SYpLarge_TypeTerms (Fm_EQuote OProp));
+*)
+
+val TProp_Expression =
+   EInject (HLI (OConstructor (UExpression TProp)));
+(*   OSmallType (SYpLarge_TypeTerms (Fm_EQuote OProp))*)
+val TFm = TProp_Expression;
+
+
+val PProp_Expression =
+  LPredicate_id (LPpEmb TProp_Expression);
+val PProp            =
+  LPredicate_id (LPpEmb TProp);
 
 (*
 val TCtx        = OSmallType SYpCtx       ;
@@ -2273,29 +2293,35 @@ fun Large_Col_Expression_dStr dsz ty =
 ****)
 (** Naming? **)
 fun Constructors_dStr_mk f_Large_Col_Expre_dStr dsz co =
+  let
+    fun sco s = Colorise SMALL_TYPE_COLOR s
+    fun lco s = Colorise       TYPE_COLOR s
+  in   
   case co of
     U_WIP   => "WIP"
     (** temporary "work in progress" type
               for debug purposes only **)
   (** storable: **)
-  | UVoid   => "Void"
-  | UUnit   => "Unit"
-  | UBool   => "Bool"
-  | UNat    => "Nat"
-  | UChar   => "Char"
-  | UString => "String"
+  | UVoid   => sco "Void"
+  | UUnit   => sco "Unit"
+  | UBool   => sco "Bool"
+  | UNat    => sco "Nat"
+  | UChar   => sco "Char"
+  | UString => sco "String"
   (*...*)
-  | UCtx    => "Ctx"
-  | UPrf    => "Prf"
-  | URestr  => "Restr"
+  | UCtx    => sco "Ctx"
+  | UPrf    => sco "Prf"
+  | URestr  => sco "Restr"
   (* etc... *)
   (** non-storable: **)
-  | UStmt   => "Stmt"
-  | UTheory => "Theory"
-  | UUn (n:Nat_t) => ("U" ^ (Nat.dStr dsz n))
+  | UStmt   => sco "Stmt"
+  | UTheory => sco "Theory"
+  | UUn (n:Nat_t) => sco ("U" ^ (Nat.dStr dsz n))
 
   | UList          (cole(*:'Col*)) =>
       (f_Large_Col_Expre_dStr dsz cole)
+      ^ "." ^ (sco "List")
+      
   | UBinaryProduct (ce1,ce2)(*of 'Col * 'Col*) =>
     (
     (f_Large_Col_Expre_dStr dsz ce1)
@@ -2303,19 +2329,33 @@ fun Constructors_dStr_mk f_Large_Col_Expre_dStr dsz co =
     (f_Large_Col_Expre_dStr dsz ce2)
     )
   | UExpression  (lce)  (*of 'Large_Col*) (** special case **)
-   => ((Large.Col.Expression.dStr dsz lce)^"."^"Expression")
+   =>
+   (
+     (*apply_synonym*)
+     (* todo? Keep 2 strings simulatenuously? *)
+     (
+       (Large.Col.Expression.dStr dsz lce)
+         ^"."^
+       (sco "Expression")
+     )
+   )
   | _ => ERROR "match: Constructors_dStr"
+  end
 ;
 
 
 fun Large_Col_Expre_dStr dsz lch = (
+  let
+    fun sco s = Colorise SMALL_TYPE_COLOR s
+    fun lco s = Colorise       TYPE_COLOR s
+  in   
   case lch of
     HLI lcp => (
   case lcp of
-    OProp   => "Prop"
-  | OSet    => "Set"
-  | OClass  => "Class"
-  | OFamily => "Family"
+    OProp   => lco "Prop"
+  | OSet    => lco "Set"
+  | OClass  => lco "Class"
+  | OFamily => lco "Family"
   | OSmall (sce:Small.Col.Expression) =>
     (Small.Col.Expression.dStr dsz sce)
     (** IS "OSmall" OBSOLETE? **)
@@ -2324,6 +2364,7 @@ fun Large_Col_Expre_dStr dsz lch = (
 (*  of ('Large_Col,'Large_Col) Constructors *)
   | _ => ERROR "match: Large_Col_Expre_dStr"
   )
+  end
 );
 Large.Col.Expre.dStr_ref := Large_Col_Expre_dStr;
 
@@ -3335,7 +3376,9 @@ type isFree.state =
 
 fun sion_isFree
   (a_Expre_isFree : isFree.state -> ''a_expre -> bool)
-  (ifz:isFree.state) (at:''a_expre sion) : bool =
+  (ifz:isFree.state)
+  (at:''a_expre sion)
+  : bool =
 let
   val (bovar: BOUND) = (#field_bovar  ifz)
   val (x:TyVariable) = (#field_x      ifz)
@@ -3355,8 +3398,10 @@ in
 end;
 
 fun expre_isFree
-  (a_expression_isFree : isFree.state -> ''a_expression -> bool)(*new*)  
-  (ifz:isFree.state) (hec:''a_expression expre) : bool =
+  (a_expression_isFree:isFree.state->''a_expression->bool)(*new*)
+  (ifz:isFree.state)
+  (hec:''a_expression expre)
+  : bool =
   case (hec:''a_expression expre) of
     HVar    ( ev : Variable_Expre sion) =>
       ((sion_isFree Variable.Expre.isFree) ifz ev)
@@ -3370,7 +3415,11 @@ fun expre_isFree
 *)  
 ;
 
-fun Expression_isFree (a_expression_isFree : isFree.state -> ''a_expression -> bool) (ifz:isFree.state) (aee:''a_expression expression) : bool =
+fun Expression_isFree 
+  (a_expression_isFree:isFree.state->''a_expression-> bool)
+  (ifz:isFree.state)
+  (aee:''a_expression expression)
+  : bool =
   let
     fun a_expression_expre ifz aeh =
       expre_isFree a_expression_isFree ifz aeh
@@ -4495,7 +4544,6 @@ fun
 ;
 
 fun
-
   Ctx_Expression_simSubst  (ssz:simSubst.state) (tGamma:Ctx.Expression) : Ctx.Expression option =
     (print_endl "WIP;Ctx_Expression_simSubst"; SOME tGamma)  (* TODO FIX *)
 (*
@@ -4518,6 +4566,27 @@ fun
     (print_endl "WIP;Prop.Expression.Expression.simSubst"; SOME ttp)
 ;
 
+(*** Avoid it! (PolyML is not good with such strings!)
+fun apply_synonym_new s = (
+  let
+    (*
+    val typ_Prop_Expression = 
+      EInject (HSI (OSmall (SYpConstructor (UExpression TProp)))) *)
+    val typ_Prop_Expression = TProp_Expression
+    val str_Prop_Expression = 
+        Large.Col.Expression.dStr 
+        dStr_init 
+        typ_Prop_Expression
+  in
+    if (str_Prop_Expression = s) then 
+      "Fm"
+    else
+      s
+  end
+);
+
+val _ = (apply_synonym_ref := apply_synonym_new);
+***)
 
 (**** AXIOMS & BASIC DEFINITIONS ****)
 
@@ -8151,42 +8220,6 @@ fun copyContentBetweenMarkers inputFileName =
 
 
 
-(***
-val OProp_Expression = OSmallType (SYpLarge_TypeTerms (Fm_EQuote OProp));
-val PProp_Expression = PEmb OProp_Expression;
-val PProp     = PEmb OProp;
-***)
-
-(*
-
-
-| UExpression    of 'Large_Col
-
-
-| OConstructor of ('Large_Col,'Large_Col) Constructors
- 
-HLI
-
-  HLI of (*(LPredicate_Expre sion)*)
-      (*(Small_Col_Expre sion) Large_Col_p*)
-      (Large_Col_Expre sion,
-       Small_Col_Expre sion) Large_Col_p
-
-val TProp_Expression =
-   OSmallType (SYpLarge_TypeTerms (Fm_EQuote OProp));
-
-*)
-
-val TProp_Expression =
-   EInject (HLI (OConstructor (UExpression TProp)));
-(*   OSmallType (SYpLarge_TypeTerms (Fm_EQuote OProp))*)
-val TFm = TProp_Expression;
-
-
-val PProp_Expression =
-  LPredicate_id (LPpEmb TProp_Expression);
-val PProp            =
-  LPredicate_id (LPpEmb TProp);
 
 
 (*bad naming*)
@@ -8463,6 +8496,10 @@ fun main() = (
 );
 
 main ();
+
+val _ : unit =
+  ERROR "IT WAS A SUCCESSFUL RUN; QUITTING THE PROGRAM VIA EXCEPTION";
+
 (**END****)
 
 
