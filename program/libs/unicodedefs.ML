@@ -505,7 +505,7 @@ val                ENDL = ref "\n";
 
 fun print_endl s = print (s^(!ENDL));
 
-fun parenf s flag = if flag then string_paren s else s;
+fun parenf flag s = if flag then string_paren s else s;
 
 
 (*

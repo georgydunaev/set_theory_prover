@@ -727,9 +727,13 @@ fun sion_dStr(*_hlp*) (*a_dStr:'a -> string*)
       condquote (dsz:dStr.state) (a_Expre_dStr ((*alqu*)(*aqreset*) dsz:dStr.state) c)
 *)
       let (** todo: optimize later, via sending to state **)
-        val flag = (#field_flag dsz);  
+        val aq = (#field_already_quoted dsz);
+        val flag = (#field_flag dsz);
         val insides = ((*condquotenew*) a_Expre_dStr ((*alqu*)(*aqreset*)(nova (flagoff dsz)):dStr.state) c)
       in
+        if aq then
+        "QWERTYUI"
+        else
         if flag then
           "("^insides^")"
         else
@@ -2718,7 +2722,9 @@ fun
 ;
 val _ = (Prop.Expression.LBound.dStr_ref := Prop_Expression_LBound_dStr);
 
-fun LPredicate_dStr (dsz:dStr.state) ((LPredicate_id p):LPredicate) : string =
+fun LPredicate_dStr
+ (dsz:dStr.state)
+  ((LPredicate_id p):LPredicate) : string =
   case p of
     LPpDef (bvf : Prop.Expression LBound) =>
       (Colorise (ref Cyan) ("Def"))
@@ -2889,46 +2895,48 @@ fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string =
       val  g' = Val2VCtx    (cur:Nat.t) bound (Class2CEnc bound eG )
       val  f' = Val2VProp_Expression(cur:Nat.t) bound (Class2CEnc bound eF )
     in
-    (parenf (
+    (parenf flag (
       Stmt_Expression_dStr bound (ApStmt (th', g', f'))
-    ) flag)
+    ))
     end
     *)
 (*  ("Prop_ExpressionCodeToProp_Expression("^(Class.Expression.dStr bound t)^")") (*Prop_Expression_decode, Prop_ExpressionCodeToProp_Expression *) *)
   | PpNeg f => ""^sNeg^""^(Prop.Expression.dStr (flagon dsz) f)^""
-  | PpImpl (f1, f2) => parenf ((Prop.Expression.dStr (flagon dsz) f1)^sImpl^(Prop.Expression.dStr (flagon dsz) f2)) flag
-  | PpIff  (f1, f2) => parenf ((Prop.Expression.dStr (flagon dsz) f1)^sIff ^(Prop.Expression.dStr (flagon dsz) f2)) flag
-  | PpAnd  (f1, f2) => parenf ((Prop.Expression.dStr (flagon dsz) f1)^sAnd ^(Prop.Expression.dStr (flagon dsz) f2)) flag
-  | PpOr   (f1, f2) => parenf ((Prop.Expression.dStr (flagon dsz) f1)^sOr  ^(Prop.Expression.dStr (flagon dsz) f2)) flag
+  | PpImpl (f1, f2) => parenf flag ((Prop.Expression.dStr (flagon dsz) f1)^sImpl^(Prop.Expression.dStr (flagon dsz) f2))
+  | PpIff  (f1, f2) => parenf flag ((Prop.Expression.dStr (flagon dsz) f1)^sIff ^(Prop.Expression.dStr (flagon dsz) f2))
+  | PpAnd  (f1, f2) => parenf flag ((Prop.Expression.dStr (flagon dsz) f1)^sAnd ^(Prop.Expression.dStr (flagon dsz) f2))
+  | PpOr   (f1, f2) => parenf flag ((Prop.Expression.dStr (flagon dsz) f1)^sOr  ^(Prop.Expression.dStr (flagon dsz) f2))
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
  (* (Class.Expression.dStr [(TyVariable_id (v,ty))] (CEVar v)) *)
 (****TODO*)
  | PpFora (ty, LPredicate_id (LPpDef bvf)) =>
-     parenf (sFora^""^(Prop_Expression_TyBound_dStr ty dsz bvf) ) flag
+     parenf flag (sFora^""^(Prop_Expression_TyBound_dStr ty dsz bvf) )
 (*
 (LBind (v, f))
 =
 (LBound_id (AnyBind  ((LVariable_id v), f)))
 *)
  | PpExis (ty, LPredicate_id (LPpDef (LBound_id (AnyBind  ((LVariable_id v), f))))) =>
-     parenf (sExis^""^(TyVariable_toString (dsz:dStr.state) (TyVariable_id (v,ty)))
- ^","^(Prop.Expression.dStr(*.hlp*) (addbind (TyVariable_id (v,ty)) dsz)(*(cur:Nat.t) ((TyVariable_id (v,ty))::bound) (cnt:int)*) f(*true*))) flag
+     parenf flag (sExis^""^(TyVariable_toString (dsz:dStr.state) (TyVariable_id (v,ty)))
+ ^","^(Prop.Expression.dStr(*.hlp*) (addbind (TyVariable_id (v,ty)) dsz)(*(cur:Nat.t) ((TyVariable_id (v,ty))::bound) (cnt:int)*) f(*true*)))
 (*****)
   | PpEq (t1,t2) => (Class.Expression.dStr dsz t1)^"="^(Class.Expression.dStr dsz t2)
 (*
   | PpExists t => paren(Class.Expression.dStr dsz t)^sExists
   | PpUnique t => paren(Class.Expression.dStr dsz t)^sUnique
 *)
-  | PpIn  (t1,t2) => parenf ((Class.Expression.dStr dsz t1)^sIn^(Class.Expression.dStr dsz t2 )) true
-  | PpIs  (t ,p ) => parenf (
+  | PpIn  (t1,t2) => parenf true ((Class.Expression.dStr dsz t1)^sIn^(Class.Expression.dStr dsz t2 ))
+  | PpIs  (t ,p ) => (
   if false then
-    (Class.Expression.dStr dsz t )^" "^(LPredicate.dStr dsz p)
+      parenf true (
+      (Class.Expression.dStr dsz t )^" "^(LPredicate.dStr dsz p)
+    )
   else
     fofx (LPredicate.dStr dsz p) (Class.Expression.dStr dsz t)
-  ) true
-  | PpSet  t      => parenf ((Class.Expression.dStr dsz t )^" set"                  ) true
-  | PpFunc t      => parenf ((Class.Expression.dStr dsz t )^" function"             ) true
-  | PpSub (t1,t2) => parenf ((Class.Expression.dStr dsz t1)^sSub^(Class.Expression.dStr dsz t2)) true
+  )
+  | PpSet  t      => parenf true ((Class.Expression.dStr dsz t )^" set"                  )
+  | PpFunc t      => parenf true ((Class.Expression.dStr dsz t )^" function"             )
+  | PpSub (t1,t2) => parenf true ((Class.Expression.dStr dsz t1)^sSub^(Class.Expression.dStr dsz t2))
 
   | PpCF n => n
 
@@ -3056,7 +3064,7 @@ fun
   Ctx_dStr (dsz:dStr.state) (xGamma : Ctx) =
     case xGamma of
       (XCtx gamma) =>
-        ("["^ (String.concatWith ";" (List.map (Prop.Expression.dStr (dsz:dStr.state)) gamma) )^"]")
+        ("["^ (String.concatWith ";" (List.map (Prop.Expression.dStr (aqreset (dsz:dStr.state))) gamma) )^"]")
 (*    | XVar v =>  ... (rn to Ctx.Expression, but mabe it is possible to make better 'a expression type?) *)
 ;
 val _ = (Ctx.dStr_ref := Ctx_dStr);
@@ -8348,7 +8356,7 @@ fun main_DEMO() = (
 \ and admits the reflection axiom.");
   val _ = print_endl ("The introducing of the types allows to hide both "^sGoedel^"'s encoding and decoding,\n and to keep all variables on the same metalevel.");
   (*"The types are even more simple than \"simple\" types of STLC: they don't even have functions. "*)
-  val _ = print_endl (subsectioncolor^sLoeb ^ "'s theorem"^Color_Off^":");
+  val _ = print_endl (subsectioncolor ^ sLoeb ^ "'s theorem"^Color_Off^":");
   val _ = print_endl ("1) partially unfolded version, for demonstration purposes");
   val f007 = Fora (TyVariable_id (vphicode,TClass))
   (Impl (EInject (HP (PpIs (tphi,PProp_Expression)))) (Loeb (efphicode)));
