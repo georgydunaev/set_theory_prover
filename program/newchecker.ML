@@ -2074,6 +2074,7 @@ val Judgement_toString = TyVariable_toString;
 *)
 
 val show_types : bool ref = ref false;
+(*val show_types : bool ref = ref true;*)
 
 (*
 fun VarOc_toString (ty:Large.Type) (suppressz:bool) (dsz:dStr.state) (w:Variable) : string =
@@ -2440,7 +2441,9 @@ the next is better
 fun
  typeof (va:Large.Obj.Expression) : Large.Col.Expression =
   case va of
-    (EInject (HLR hva)) => (
+     EVar (v:Variable.t) => 
+     (ERROR "typeof: WIP. (Large.Col) or (pr2 vty) or error? (pr2 vty)? Because...? ")
+  | (EInject (HLR hva)) => (
   case hva of
   (* Large types: *)
     VClass    t => TClass
@@ -2457,7 +2460,11 @@ fun
   | VDec (t,ty) => ty (* is colored as an expected type *)
   | _       => (ERROR "typeof: unknown Large.Type")
   )
-  | _       => (ERROR "typeof: not implemented yet")
+  | ELazy  _(* :'a_expre sion expre sion*) =>
+      (ERROR "typeof: not implemented yet")
+  | EVal   _(* : Large_Obj_Expre sion*) =>
+      (ERROR "typeof: not implemented yet")
+  (*| _       => (ERROR "typeof: ?") *)
 ;
 
 val flag_print_code_decode : bool ref = ref false;
@@ -8399,6 +8406,22 @@ fun main_DEMO() = (
   val _ = print_endl ("2) in the most laconic higher-order notation");
   val f007 = Fora (TyVariable_id (vphi,TFm(*TProp*))) (Loeb newefphi);
   val _ = Prop.Expression.show f007;
+  val _ = print_endl ("3) ");
+  val f008 = Fora (TyVariable_id (vx,TClass))
+  (EInject (HP (PpSub (
+    (EInject (HC (CpEmptySet)))
+  ,
+    (EVar vx)
+  ))))
+  (** Explanation:
+  val vx = Name "x": Variable;
+  val TClass = EInject (HLI OClass) : Large_Col_Expre sion;
+  val ... = (EInject (HC (CpEmptySet))) : Class_Expre sion;
+  val ... = (EVar vx) : Class_Expre sion;
+  **)
+  ;
+  val _ = Prop.Expression.show f008;  
+
   val f001 = Truth 
   (EInject (HA (ApStmt (Tau, ectx, (Fm_EQuote Bot)))))
   ;
@@ -8496,10 +8519,10 @@ fun main() = (
 );
 
 main ();
-
+(*
 val _ : unit =
   ERROR "IT WAS A SUCCESSFUL RUN; QUITTING THE PROGRAM VIA EXCEPTION";
-
+*)
 (**END****)
 
 

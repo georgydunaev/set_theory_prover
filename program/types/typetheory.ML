@@ -848,13 +848,21 @@ and
 and
   'a_expre sion = (** Type that adds variables and delayed computations. **)
   (*Variable: (EVar "х") represents (x:'a expression)*)
-    EVar    of Variable_t(* Variables for expressions! (not for 'a). *)
+    EVar    of Variable_t(* Variables for expressions! (not for 'a). NO! for 'a*)
+(**
+    The displayed type of such variables must be 'a,
+    because otherwise it is not in unison with a displayed
+    type of other expressions, e.g. from EInject.
+**)     
   (* Transparent injection of expressions 'a *)
   | EInject of 'a_expre (* It injects all constants of the type 'a_Expre. *)
   | ELazy   of 'a_expre sion expre sion
   | EVal    of Large_Obj_Expre sion
 and (* The type of semiexpression of the type of expressions of type 'a. *)
-(** An auxillary subtype; the type of the primitive expressions of expressions: **)
+(**
+An auxillary subtype; the type of the primitive expressions of expressions: 
+(reflection-related)
+**)
   'a_expression expre =
  (* This polytype must be a transformation of expre polytype, except for EVal. *)
  (* Q: All of its arguments must be expressions? A: Yes. *)
