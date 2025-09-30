@@ -699,7 +699,12 @@ and SetTerm_Expre =
 (** there is no Stmt_t, since it's not storable **)
 and Stmt_Expre =
   (*HA of (Theory_Expre sion,Ctx_Expre sion,Fm_Expre sion) pStmt*)
-  HA of (Theory_Expre sion,Ctx_Expre sion,Prop_Expre sion expre sion) Stmt_p
+  HA of
+    (
+      Theory_Expre sion,
+         Ctx_Expre sion,
+        Prop_Expre sion expre sion
+    ) Stmt_p
 (** there is no Theory_t, since it's not storable **)
 and Theory_Expre =
   HI of Theory_p
@@ -850,9 +855,10 @@ and
   (*Variable: (EVar "х") represents (x:'a expression)*)
     EVar    of Variable_t(* Variables for expressions! (not for 'a). NO! for 'a*)
 (**
-    The displayed type of such variables must be 'a,
+    The displayed type of such variables must be "'a",
     because otherwise it is not in unison with a displayed
     type of other expressions, e.g. from EInject.
+    The stored type is "'a_expre sion".
 **)     
   (* Transparent injection of expressions 'a *)
   | EInject of 'a_expre (* It injects all constants of the type 'a_Expre. *)
@@ -863,13 +869,27 @@ and (* The type of semiexpression of the type of expressions of type 'a. *)
 An auxillary subtype; the type of the primitive expressions of expressions: 
 (reflection-related)
 **)
-  'a_expression expre =
+  'w_expression expre =
  (* This polytype must be a transformation of expre polytype, except for EVal. *)
  (* Q: All of its arguments must be expressions? A: Yes. *)
  (* Q: Can it see EInject?                       A: Yes. *)
     HVar    of  Variable_Expre sion
-  | HInject of 'a_expression (*Expre sion*) (*transparent?*)
-  | HLazy   of 'a_expression expre sion expre sion
+  | HInject of 'w_expression (*Expre sion*) (*transparent?*)
+  (** of 'b ? **)
+  | HLazy   of 'w_expression expre sion expre sion
+  (**
+  !!!???
+  Let 
+  'a_expre      := 'q_expre sion expre
+  'w_expression := 'q_expre sion
+  So in
+  'q_expre sion expre sion
+  there is the following:
+    EInject (HLazy _) of 'q_expre sion expre sion expre sion
+    AND
+    ELazy             of 'q_expre sion expre sion expre sion
+  The same!??
+  **)
   (* this is optional:
  "| newHVal       of Value_Expre sion", but is an overcomplication
   *)

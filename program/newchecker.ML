@@ -2074,7 +2074,7 @@ val Judgement_toString = TyVariable_toString;
 *)
 
 val show_types : bool ref = ref false;
-(*val show_types : bool ref = ref true;*)
+val show_types : bool ref = ref true;
 
 (*
 fun VarOc_toString (ty:Large.Type) (suppressz:bool) (dsz:dStr.state) (w:Variable) : string =
@@ -8407,12 +8407,21 @@ fun main_DEMO() = (
   val f007 = Fora (TyVariable_id (vphi,TFm(*TProp*))) (Loeb newefphi);
   val _ = Prop.Expression.show f007;
   val _ = print_endl ("3) ");
-  val f008 = Fora (TyVariable_id (vx,TClass))
-  (EInject (HP (PpSub (
-    (EInject (HC (CpEmptySet)))
-  ,
-    (EVar vx)
-  ))))
+  val emptysubx : Prop.Expression =
+    (EInject (HP (PpSub (
+      (EInject (HC (CpEmptySet)))
+    ,
+      (EVar vx)
+    ))))
+  ;
+  val f008 : Prop.Expression = (
+    Fora (TyVariable_id (vx,TClass))
+    (EInject (HP (PpSub (
+      (EInject (HC (CpEmptySet)))
+    ,
+      (EVar vx)
+    ))))
+  )
   (** Explanation:
   val vx = Name "x": Variable;
   val TClass = EInject (HLI OClass) : Large_Col_Expre sion;
