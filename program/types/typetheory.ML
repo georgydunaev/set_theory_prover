@@ -664,6 +664,25 @@ and Prop_Expre =  (* Fm = Prop.Expression *)
       LPredicate_t (** LPredicate_Expre sion (Change to LBound_t ?)**),
            Class_Expre sion
     ) Prop_p
+(*** 
+The idea:
+==============
+"
+and Prop_Expression_Expre =  (* Fm = Prop.Expression *)
+  HPVar of Variable_Expre sion
+| HP of
+    (
+       Large_Col_Expression_Expre sion,
+            Prop_Expression_Expre sion,
+            Stmt_Expression_Expre sion,
+LPredicate_Expression_t(* it may be wrong here, but it doesn't matter here*),
+           Class_Expression_Expre sion
+    ) Prop_p
+| HLazy   of Prop_Expression_Expression_Expre sion
+| ...
+"
+***)
+
 (*
  ('Large_Col,'Prop,'Stmt,'Class_Prop_Fn,'Class) Prop_p
 and Small_Type =
