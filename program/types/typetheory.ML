@@ -585,8 +585,10 @@ Inverse Polish notation is used for the naming of types.
 datatype
  'a_Expre erpxE_List_Expre =
   HL of
-    ('a_Expre sion,
-     'a_Expre erpxE_List_Expre sion) List_p
+    (
+      'a_Expre sion,
+      'a_Expre erpxE_List_Expre sion
+    ) List_p
 (* cut
 and
   'a List =
@@ -611,16 +613,28 @@ and Char_List_Expression =
 **)
 and 'a_Expression LBound_t =
   LBound_id of
-    (LVariable_t, 'a_Expression) AnyBound_p
+    (
+        LVariable_t,
+      'a_Expression
+    ) AnyBound_p
 and 'a_Expression_Expre erpxE_LBound_Expre =
   HLB of
-    (LVariable_Expre sion, 'a_Expression_Expre sion) AnyBound_p
+    (
+          LVariable_Expre sion,
+      'a_Expression_Expre sion
+    ) AnyBound_p
 and 'a_Expression TyBound_t =
   TyBound_id of
-    (TyVariable_t, 'a_Expression) AnyBound_p
+    (
+       TyVariable_t,
+      'a_Expression
+    ) AnyBound_p
 and 'a_Expression_Expre erpxE_TyBound_Expre =
   HTyB of
-    (TyVariable_Expre sion, 'a_Expression_Expre sion) AnyBound_p
+    (
+         TyVariable_Expre sion,
+      'a_Expression_Expre sion
+    ) AnyBound_p
 (*
 and TyPredicate_Expre =
   HYD of
@@ -637,8 +651,10 @@ and LPredicate_t =
 (**)
 and LPredicate_Expre =
   HLD of
-    (Prop_Expre sion expre erpxE_LBound_Expre sion,
-                   Large_Col_Expre sion expre sion) LPredicate_p
+    (
+      Prop_Expre sion expre erpxE_LBound_Expre sion,
+                    Large_Col_Expre sion expre sion
+    ) LPredicate_p
   (** === ((Prop_Expre sion) LBound) **)
 and Class_Expre =
   HC of
@@ -678,7 +694,7 @@ and Prop_Expression_Expre =  (* Fm = Prop.Expression *)
 LPredicate_Expression_t(* it may be wrong here, but it doesn't matter here*),
            Class_Expression_Expre sion
     ) Prop_p
-| HLazy   of Prop_Expression_Expression_Expre sion
+(*optional or not?*)| HLazy   of Prop_Expression_Expression_Expre sion
 | ...
 "
 ***)
@@ -686,30 +702,52 @@ LPredicate_Expression_t(* it may be wrong here, but it doesn't matter here*),
 (*
  ('Large_Col,'Prop,'Stmt,'Class_Prop_Fn,'Class) Prop_p
 and Small_Type =
-  Small_Type_id of (Small_Type LBound, Large_Type, Small_Type) Small_Col_p
+  Small_Type_id of
+    (
+      Small_Type LBound,
+      Large_Type,
+      Small_Type
+    ) Small_Col_p
 and Large_Type =
-  Large_Type_id of (LPredicate_t) Large_Col_p
+  Large_Type_id of
+    (
+      LPredicate_t
+    ) Large_Col_p
 and Large_Col =
-  Large_Col_id of (LPredicate_t) Large_Col_p
+  Large_Col_id of
+    (
+      LPredicate_t
+    ) Large_Col_p
 *)
 and Small_Col_Expre =
   HSI of
-    ((*Small_Type_LBound_Expre sion,*)
+    (
+       (*Small_Type_LBound_Expre sion,*)
        Large_Col_Expre sion,
-       Small_Col_Expre sion) Small_Col_p
+       Small_Col_Expre sion
+    ) Small_Col_p
 and Large_Col_Expre =
-  HLI of (*(LPredicate_Expre sion)*)
-      (*(Small_Col_Expre sion) Large_Col_p*)
-      (Large_Col_Expre sion,
-       Small_Col_Expre sion) Large_Col_p(*
+  HLI of
+    (*(LPredicate_Expre sion)*)
+    (*(Small_Col_Expre sion) Large_Col_p*)
+    (
+      Large_Col_Expre sion,
+      Small_Col_Expre sion
+    ) Large_Col_p(*
 and Small_Type =(*temp*)
 and Fm =
   Fm_id of
-and Fm_Expression = Prop_Expre sion expre sion
+and Fm_Expression =
+     Prop_Expre sion expre sion
 *)
 (* The following cannot be defined without defining Theory.
 and Stmt =
-  HA of (Theory,Ctx,Prop_Expre sion) pStmt
+  HA of
+    (
+      Theory,
+      Ctx,
+      Prop_Expre sion
+    ) pStmt
 *)
 (*
 and SetTerm_Expre =
@@ -790,12 +828,10 @@ and Ctx_Expre = (* transparent version *)
   Ctx_Expre_id of Prop_Expre sion expre erpxE_List_Expre (*= Fm_Expre erpxE_List_Expre *)
 | Ctx_t2Expre_tmp of Ctx (** temporary **)
 (** NEW!
-
 "XCtx of Prop_Expre sion list"
 or
 "EQuote of Ctx"
 **)
-
 and Ctx =
   XCtx of Prop_Expre sion list
 (*
@@ -914,11 +950,13 @@ An auxillary subtype; the type of the primitive expressions of expressions:
   *)
 and Large_Obj_Expre = (* = Half of Value*)
     HLR of
-         (Class_Expre sion,
-           Prop_Expre sion,
-         Family_Expre sion,
-      Large_Col_Expre sion,
-      Small_Obj_Expre sion) Large_Obj_p
+      (
+            Class_Expre sion,
+             Prop_Expre sion,
+           Family_Expre sion,
+        Large_Col_Expre sion,
+        Small_Obj_Expre sion
+      ) Large_Obj_p
 and
   Small_Obj_Expre =
     HSR of
@@ -984,7 +1022,7 @@ type TYPEDVARLIST = BOUND;
 *)
 
 (*-----------------------------*)
-type   Variable = Variable_t;
+type   Variable   = Variable_t;
 type Large_Type_t = Large_Col_Expre sion;
 (**0
 type TyVariable_t = Variable * Large_Type_t;
