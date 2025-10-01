@@ -129,7 +129,7 @@ fun Nat_Expre_dStr (pp:dStr_state) ((HN hm):Nat_Expre) : string = (
 ;
 Nat.Expre.dStr_ref := Nat_Expre_dStr;
 
-fun 
+fun
 (*
   Nat_Expression_dStr_hlp (pp:dStr_state) ek = sion_dStr_hlp Nat_Expression_Expression_dStr(*_ref*)  Nat_Expre_dStr (pp:dStr_state) ek
 and
@@ -228,7 +228,7 @@ It is so, because it has no variables.
 fun Nat_t2Expre (Nat_id n:Nat.t) : Nat.Expre = HN
   (
     case n of
-      pZ   => pZ 
+      pZ   => pZ
     | pS m => pS (Nat_t2Expression m)
   )
 and
@@ -236,7 +236,7 @@ and
 ;
 
 fun Nat_EQuote n = EInject (HInject n);
- 
+
 (**  For Every type afunction from an object to its expression **)
 
 mute ();

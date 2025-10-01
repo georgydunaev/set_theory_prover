@@ -1,7 +1,7 @@
 (** Commands:
 
 1) Minimalistic:
-rlwrap poly --use newchecker.ML 
+rlwrap poly --use newchecker.ML
 
 2) With slow coloring:
 rlwrap poly --use newchecker.ML 2>&1 | ccze -A
@@ -258,7 +258,7 @@ fun addbound
   in
     (#field_set boundLens) (new_bound) dsz
   end
-); 
+);
 (*-----------------------------*)
 
 (*
@@ -673,7 +673,7 @@ fun TyVariable_dStr (dsz:dStr.state) (tyv:TyVariable) : string =
 case tyv of
   TyVariable_id (v, ty) =>
 (
-  "("^(Variable.dStr dsz v)^":"^(Large.Col.Expression.dStr dsz ty)^")"  
+  "("^(Variable.dStr dsz v)^":"^(Large.Col.Expression.dStr dsz ty)^")"
 );
 
 TyVariable.dStr_ref := TyVariable_dStr;
@@ -771,7 +771,7 @@ fun sion_dStr(*_hlp*) (*a_dStr:'a -> string*)
   (*sion_dStr' a_Expre_dStr (Expre_dStr' ah_dStr) y*)
   ""(*^"|]"*)
   )
-  | EVal loe => Large.Obj.Expression.dStr dsz loe 
+  | EVal loe => Large.Obj.Expression.dStr dsz loe
   | _ => ERROR "match: sion_dStr"
 )
 and Expression_Expre_dStr (*transparent*)
@@ -1920,7 +1920,7 @@ fun xcvb ( : Small_Type) : Small_Col_Expre =
 *)
 
 fun Small_Type_color_freevar (x:Small_Col_Expre sion) = (
-  case x of 
+  case x of
     (EInject (HSI smty)) => (
   case smty of
     SYpCtx        => FREE_OBJ_VAR_COLOR (*todo*)
@@ -1937,7 +1937,7 @@ fun Small_Type_color_freevar (x:Small_Col_Expre sion) = (
 );
 
 fun Large_Type_color_freevar (x:Large_Col_Expre sion) = (
-  case x of 
+  case x of
     (EInject (HLI ty)) => (
   case ty of
 (*todo
@@ -1953,7 +1953,7 @@ fun Large_Type_color_freevar (x:Large_Col_Expre sion) = (
 );
 
 fun Small_Type_color_boundvar (x:Small_Col_Expre sion) = (
-  case x of 
+  case x of
     (EInject (HSI smty)) => (
   case smty of
     SYpCtx        => BOUND_OBJ_VAR_COLOR (*todo*)
@@ -2274,7 +2274,7 @@ fun Constructors_dStr_mk f_Large_Col_Expre_dStr dsz co =
   let
     fun sco s = Colorise SMALL_TYPE_COLOR s
     fun lco s = Colorise       TYPE_COLOR s
-  in   
+  in
   case co of
     U_WIP   => "WIP"
     (** temporary "work in progress" type
@@ -2299,7 +2299,7 @@ fun Constructors_dStr_mk f_Large_Col_Expre_dStr dsz co =
   | UList          (cole(*:'Col*)) =>
       (f_Large_Col_Expre_dStr dsz cole)
       ^ "." ^ (sco "List")
-      
+
   | UBinaryProduct (ce1,ce2)(*of 'Col * 'Col*) =>
     (
     (f_Large_Col_Expre_dStr dsz ce1)
@@ -2326,7 +2326,7 @@ fun Large_Col_Expre_dStr dsz lch = (
   let
     fun sco s = Colorise SMALL_TYPE_COLOR s
     fun lco s = Colorise       TYPE_COLOR s
-  in   
+  in
   case lch of
     HLI lcp => (
   case lcp of
@@ -2370,7 +2370,7 @@ end
 fun Large_Type_dStr (dsz:dStr.state) (ty:Large.Type) : string =
   case ty of
     OSmallType smty    => Colorise SMALL_TYPE_COLOR (Small_Type_pp (dsz:dStr.state) smty)
-  | (*TLarge _*) _ => Colorise TYPE_COLOR ("(Class?)"                      )       
+  | (*TLarge _*) _ => Colorise TYPE_COLOR ("(Class?)"                      )
 ;
 *)
 (*
@@ -2418,7 +2418,7 @@ the next is better
 fun
  typeof (va:Large.Obj.Expression) : Large.Col.Expression =
   case va of
-     EVar (v:Variable.t) => 
+     EVar (v:Variable.t) =>
      (ERROR "typeof: WIP. (Large.Col) or (pr2 vty) or error? (pr2 vty)? Because...? ")
   | (EInject (HLR hva)) => (
   case hva of
@@ -3008,7 +3008,7 @@ Prop.Expression.Expre.dStr_ref := Expression_Expre_dStr Prop.Expression.dStr;
 Prop.Expression.Expression.dStr_ref := sion_dStr Prop.Expression.Expression.Expression.dStr(*_ref*) Prop.Expression.Expre.dStr;
 ***)
 
-(** SIGNATURES AND FUNCTORS ARE HERE 
+(** SIGNATURES AND FUNCTORS ARE HERE
     JUST FOR THE AUTOMATISATION;
     THERE IS NO THEORETIC MEANING OR INSIGHT HERE **)
 
@@ -3035,7 +3035,7 @@ sig
       where type t = (t expre sion);
   end
     where type t = (Expre.t sion);
-(*  type u = 
+(*  type u =
   sharing type Expre.t = (A_Expression.t expre);
   *)
 end;
@@ -3114,7 +3114,7 @@ structure tmp = Assign1(Ctx.Expression);
   (fn x => (fn y => "tyu"));
 *)
   val _ = Ctx.Expression.dStr_ref := sion_dStr Ctx.Expression.Expression.dStr(*_ref*) Ctx.Expre.dStr;
-(* 
+(*
   sion_dStr Ctx.Expression.Expression.Expression.dStr(*_ref*) Ctx.Expression.Expre.dStr;
 *)
 fun
@@ -3333,7 +3333,7 @@ in
   case B of
 (*    LBind (namelvl (v,no,h),f) => *)
 (* "(LBind ,,,)" === "(LBound_id (AnyBind ... ))"  *)
-    (LBound_id (AnyBind  ((LVariable_id v), f))) => 
+    (LBound_id (AnyBind  ((LVariable_id v), f))) =>
 (
       if ((Variable_eq w v) andalso (et = ty)) then
         false
@@ -3391,15 +3391,15 @@ fun expre_isFree
       ((sion_isFree Variable.Expre.isFree) ifz ev)
   | HInject ( ei : ''a_expression) =>
       (a_expression_isFree ifz ei)
-      (*sion_isFree Variable.Expre.isFree ifz ei*)      
+      (*sion_isFree Variable.Expre.isFree ifz ei*)
   | HLazy   (eel : ''a_expression expre sion expre sion) =>
          (ERROR "expre_isFree: not yet implemented(1)")
 (*
   | _ => (ERROR "expre_isFree: not yet implemented(2)")
-*)  
+*)
 ;
 
-fun Expression_isFree 
+fun Expression_isFree
   (a_expression_isFree:isFree.state->''a_expression-> bool)
   (ifz:isFree.state)
   (aee:''a_expression expression)
@@ -3493,29 +3493,29 @@ fun Large_Obj_Expression_isFree (ifz:isFree.state) es =
 
 Large.Obj.Expression.isFree_ref := Large_Obj_Expression_isFree;
 
-fun Constructors_isFree 
+fun Constructors_isFree
 (Col_isFree) (Large_Col_isFree)
-(ifz:isFree.state) 
+(ifz:isFree.state)
 (py:('Col,'Large_Col) Constructors)
 : bool =
   case py of
  (** U_WIP is a temporary "work in progress"
   type for debug purposes only: **)
-    U_WIP         => false 
+    U_WIP         => false
   (** storable: **)
-  | UVoid         => false 
-  | UUnit         => false 
-  | UBool         => false 
-  | UNat          => false 
-  | UChar         => false 
-  | UString       => false 
+  | UVoid         => false
+  | UUnit         => false
+  | UBool         => false
+  | UNat          => false
+  | UChar         => false
+  | UString       => false
   (*...*)
-  | UCtx          => false 
-  | UPrf          => false 
-  | URestr        => false 
+  | UCtx          => false
+  | UPrf          => false
+  | URestr        => false
   (* etc... *)
   (** non-storable: **)
-  | UStmt         => false 
+  | UStmt         => false
   | UTheory       => false
   | UUn (n:Nat.t) => false
 
@@ -3592,7 +3592,7 @@ Theory.Expression.isFree_ref := Theory_Expression_isFree;
 
 fun LPrediacte_isFree (ifz:isFree.state) (LPredicate_id lr:LPredicate.t) : bool =
   case lr of
-    LPpDef (a:Prop_Expre sion LBound_t) =>    
+    LPpDef (a:Prop_Expre sion LBound_t) =>
       LBound_isFree Prop.Expression.isFree (ifz:isFree.state) a
   | LPpEmb (b:Large_Col_Expre sion) =>
       Large.Col.Expression.isFree (ifz:isFree.state) b
@@ -3656,10 +3656,10 @@ fun Class_Expression_isFree (ifz:isFree.state) (t:Class.Expression) : bool =
           | _ => false
         end
       )
-    | ELazy ct => 
+    | ELazy ct =>
     Expression_isFree Class_Expression_isFree (ifz:isFree.state) ct
-    | EInject ht => 
-        Class_Expre_isFree (ifz:isFree.state) (HC ht:Class.Expre) 
+    | EInject ht =>
+        Class_Expre_isFree (ifz:isFree.state) (HC ht:Class.Expre)
     | EVal va  => Large_Obj_Expression_isFree (ifz:isFree.state) va
     )
   end
@@ -4255,7 +4255,7 @@ BoundProp_Expression_simSubst (acc : TYPEDVARLIST) (rl:Restr list) (B:Prop.Expre
 fun
  Stmt_Expression_simSubst (ssz:simSubst.state) (s:Stmt.Expression) : Stmt.Expression option =
   case s of
-    (EInject (HA (ApStmt (th, tc, tf)))) => Option.map 
+    (EInject (HA (ApStmt (th, tc, tf)))) => Option.map
     (fn x => (EInject (HA (ApStmt x))))
     (
       Option.mymap3 (fn e1 => fn e2 => fn e3 => (e1,e2,e3))
@@ -4335,7 +4335,7 @@ ty
 (***todo
   case ty of
     OClass          => TClass
-  | OSmallType sty  => OSmallType sty(*Option.map OSmallType 
+  | OSmallType sty  => OSmallType sty(*Option.map OSmallType
 (Small.Type.simSubst acc rl aqtccnt sty)*)
 ***)
   ))
@@ -4554,15 +4554,15 @@ fun
 fun apply_synonym_new s = (
   let
     (*
-    val typ_Prop_Expression = 
+    val typ_Prop_Expression =
       EInject (HSI (OSmall (SYpConstructor (UExpression TProp)))) *)
     val typ_Prop_Expression = TProp_Expression
-    val str_Prop_Expression = 
-        Large.Col.Expression.dStr 
-        dStr_init 
+    val str_Prop_Expression =
+        Large.Col.Expression.dStr
+        dStr_init
         typ_Prop_Expression
   in
-    if (str_Prop_Expression = s) then 
+    if (str_Prop_Expression = s) then
       "Fm"
     else
       s
@@ -4617,7 +4617,7 @@ L|-A
 
 (** Rule: cheat **)
 
-fun AStmt_Expression (th, tGamma, tB) 
+fun AStmt_Expression (th, tGamma, tB)
   = (EInject (HA (ApStmt (th, tGamma, tB))));
 
 fun Stmt_Expression th tGamma tB = (EInject (HA (ApStmt (th,tGamma,tB))));
@@ -4644,11 +4644,11 @@ fun Weakening_Stmt_Expression (A:Prop.Expression(* expression*)) ((EInject (HA (
 ;
 
 (* fun Ctx2Ctx_Expression = *)
-fun Prop_Expression_List_Expression_concat 
-(EInject (HL l1):Prop.Expression.Expre erpxE_List_Expre sion) 
+fun Prop_Expression_List_Expression_concat
+(EInject (HL l1):Prop.Expression.Expre erpxE_List_Expre sion)
 (EInject (HL l2):Prop.Expression.Expre erpxE_List_Expre sion)
 : Prop.Expression.Expre erpxE_List_Expre sion
-= 
+=
   case l1 of
     LpNil => EInject (HL l2)
   | LpCons (fee, EInject (HL w)) => EInject (HL LpNil)
@@ -4658,7 +4658,7 @@ fun Prop_Expression_List_Expression_concat
 (** Rule: Weak **)
 fun Ctx_EQuote ctx = EInject (Ctx_t2Expre_tmp ctx);
 
-fun Weak_Stmt_Expression 
+fun Weak_Stmt_Expression
 (ce:Ctx.Expression)
 (*((AStmt_Expression (th, tGamma, tB)):Stmt.Expression)*)
 (se:Stmt.Expression)
@@ -4668,7 +4668,7 @@ fun Weak_Stmt_Expression
     (EInject (Ctx_t2Expre_tmp (XCtx l))) =>
   (
   case se of
-    (EInject (HA (ApStmt (th, tGamma, tB)))) =>  
+    (EInject (HA (ApStmt (th, tGamma, tB)))) =>
   (
   case tGamma of
    (** GOOD, TODO LATER
@@ -4864,7 +4864,7 @@ fun ImplR_Stmt_Expression
   case Al of
     [] => ERROR "ImplR: There are no assumptions in the Ctx."
   | tA :: l => (
-  ApStmt (Fau, Ctx_EQuote (XCtx l), 
+  ApStmt (Fau, Ctx_EQuote (XCtx l),
   (ImplTerm (EInject (HInject tA)) tB))))
 )
   )))
@@ -4958,8 +4958,8 @@ fun OrL_Stmt_Expression
   (case hg1 of
      (Ctx_t2Expre_tmp (XCtx Ant1)) =>
   (case hg2 of
-     (Ctx_t2Expre_tmp (XCtx Ant2)) =>  
- 
+     (Ctx_t2Expre_tmp (XCtx Ant2)) =>
+
   (case Ant1 of
     [] => ERROR "OrL: There are no assumptions in the Ctx."
   | vfA :: l1 =>(* TODO: prefixes to distinguish variable "A" from variable A here *)
@@ -4995,12 +4995,12 @@ fun And1L_Stmt_Expression
   (s:Stmt.Expression)
   : Stmt.Expression =
   (case s of
-    (EInject (HA (ApStmt ps))) => 
+    (EInject (HA (ApStmt ps))) =>
   (case ps of
     (wau, tGamma, tKon) =>
   (case tGamma of
     (EInject (Ctx_t2Expre_tmp (XCtx Ant))) =>
-(*  
+(*
   (case s of
     ApStmt (wau, tGamma, tKon) =>
   (case tGamma of
@@ -5030,7 +5030,7 @@ fun And2L_Stmt_Expression
   (s:Stmt.Expression)
   : Stmt.Expression =
   (case s of
-    (EInject (HA (ApStmt ps))) => 
+    (EInject (HA (ApStmt ps))) =>
   (case ps of
     (wau, tGamma, tKon) =>
   (case tGamma of
@@ -5065,14 +5065,14 @@ fun AndR_Stmt_Expression
   : Stmt.Expression =
 
   (case s1 of
-    (EInject (HA (ApStmt ps1))) => 
+    (EInject (HA (ApStmt ps1))) =>
   (case ps1 of
     (wau1, tGamma1, tKon1) =>
   (case tGamma1 of
     (EInject (Ctx_t2Expre_tmp (XCtx Ant1))) =>
 
   (case s2 of
-    (EInject (HA (ApStmt ps2))) => 
+    (EInject (HA (ApStmt ps2))) =>
   (case ps2 of
     (wau2, tGamma2, tKon2) =>
   (case tGamma2 of
@@ -5085,8 +5085,8 @@ fun AndR_Stmt_Expression
     (ApStmt (Fau, EQuote (XCtx l'), tB)) =>
 *)
   (
-    if (Ant1=Ant2) then 
-      (Stmt_Expression wau1 (Ctx_EQuote (XCtx Ant1)) (AndTerm tKon1 tKon2)) 
+    if (Ant1=Ant2) then
+      (Stmt_Expression wau1 (Ctx_EQuote (XCtx Ant1)) (AndTerm tKon1 tKon2))
     else
       (ERROR "AndR: different contexts!")
   )
@@ -5107,7 +5107,7 @@ fun NegL_Stmt_Expression
   (s1:Stmt.Expression)
   : Stmt.Expression = (
   (case s1 of
-    (EInject (HA (ApStmt ps1))) => 
+    (EInject (HA (ApStmt ps1))) =>
   (case ps1 of
     (wau1, tGamma1, tKon1) =>
   (case tGamma1 of
@@ -5133,7 +5133,7 @@ fun NegR_Stmt_Expression
   (s1:Stmt.Expression)
   : Stmt.Expression =
   (case s1 of
-    (EInject (HA (ApStmt ps1))) => 
+    (EInject (HA (ApStmt ps1))) =>
   (case ps1 of
     (wau1, tGamma1, tKon1) =>
   (case tGamma1 of
@@ -5171,7 +5171,7 @@ fun ForaL_Stmt_Expression
   : Stmt.Expression =
 
   (case de of
-    (EInject (HA (ApStmt ps))) => 
+    (EInject (HA (ApStmt ps))) =>
   (case ps of
     (wau, tGamma, tBe) =>
   (case tGamma of
@@ -5193,15 +5193,15 @@ fun ForaL_Stmt_Expression
   if not((*Expression.*)Prop.Expression.eq Atx Atx') then
     ERROR "ForaL: Such substitution does not give the first formula in the context."
   else
-    (Stmt_Expression 
-     wau 
+    (Stmt_Expression
+     wau
      (Ctx_EQuote (XCtx ((Fora(*Term*) (TyVariable_id (x,typeof va)) tA)::l)))
      tBe
      (*ForaL_prf A t x p*)
     )
   )
   )
-  
+
   )))))
 ;
 
@@ -5223,7 +5223,7 @@ fun ExisR_Stmt_Expression
   (de:Stmt.Expression)
   : Stmt.Expression =
   (case de of
-    (EInject (HA (ApStmt ps))) => 
+    (EInject (HA (ApStmt ps))) =>
   (case ps of
     (wau, tGamma, tBe) =>
   (case tGamma of
@@ -5245,7 +5245,7 @@ fun ExisR_Stmt_Expression
     Stmt_Expression wau (Ctx_EQuote (XCtx l)) (Fm_EQuote (Exis(*Term*) (TyVariable_id (x,typeof va)) tA))
   )
   )
-  
+
   )))))
 ;
 
@@ -5263,7 +5263,7 @@ fun ForaR_Stmt_Expression
   (de:Stmt.Expression)
   : Stmt.Expression =
   (case de of
-    (EInject (HA (ApStmt ps))) => 
+    (EInject (HA (ApStmt ps))) =>
   (case ps of
     (wau, tGamma, tAyxe) =>
   (case tGamma of
@@ -5297,7 +5297,7 @@ fun ForaR_Stmt_Expression
     )
   )
   end
-  
+
   )))))
 ;
 
@@ -5317,7 +5317,7 @@ fun ExisL_Stmt_Expression
   (de:Stmt.Expression)
   : Stmt.Expression =
   (case de of
-    (EInject (HA (ApStmt ps))) => 
+    (EInject (HA (ApStmt ps))) =>
   (case ps of
     (wau, tGamma, tBe) =>
   (case tGamma of
@@ -5577,8 +5577,8 @@ fun Credo_Stmt_Expression
   (GFPrA:Stmt.Expression)
   : Stmt.Expression =
   case GFPrA of
-    (EInject (HA (ApStmt ps))) => 
-  case ps of 
+    (EInject (HA (ApStmt ps))) =>
+  case ps of
     (th, (EInject (Ctx_t2Expre_tmp (XCtx l))), (EInject (HInject (EInject (HP FPrA))))) =>
       (
       if (th = Fau) then
@@ -5599,7 +5599,7 @@ fun Credo_Stmt_Expression
 (** Necessitation **)
 fun Omnis_Stmt_Expression
   (TGA:Stmt.Expression)
-  : Stmt.Expression = (EInject (HA 
+  : Stmt.Expression = (EInject (HA
       (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (Fm_EQuote (FTruth TGA))))
       ))
 ;
@@ -5618,7 +5618,7 @@ fun MP_Stmt_Expression
   case AtoB of
     (EInject (HA (ApStmt (th1, (EInject (Ctx_t2Expre_tmp (XCtx l2))), (EInject (HInject eFAtoB )))))) =>
   if th = th1 then
-  case eFA1 of 
+  case eFA1 of
     (EInject (HP FA1)) =>
   case eFAtoB of
     (EInject (HP FAtoB)) =>
@@ -6404,7 +6404,7 @@ fun ImplR_tac (g:Goal) : Goal list * Validation = (
     case Kon of
       PpImpl (X,Y) => (
       [
-      (EInject (HA (ApStmt 
+      (EInject (HA (ApStmt
       (th,
        (Ctx_EQuote (XCtx (((*Fm_EQuote*) X)::Ant))),
        ((Fm_EQuote) Y)
@@ -6449,9 +6449,9 @@ val NegR_tac_val : Validation = (
 
 fun NegR_tac (g:Goal) : Goal list * Validation = (
   case g of
-    (EInject (HA (ApStmt 
+    (EInject (HA (ApStmt
     (
-      th, 
+      th,
       (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
       (EInject (HInject (EInject (HP Kon))))
     )
@@ -6496,10 +6496,10 @@ Kon = Fora (x, A)
 *)
 fun ForaR_tac (y:Variable)(*(ty:Large.Type)*)(g:Goal) : Goal list * Validation = (
   case g of
-    (EInject (HA (ApStmt 
+    (EInject (HA (ApStmt
     (
-     th, 
-     (EInject (Ctx_t2Expre_tmp (XCtx Ant))), 
+     th,
+     (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
      (EInject (HInject (EInject (HP Kon))))
     )
     ))) =>
@@ -6517,7 +6517,7 @@ fun ForaR_tac (y:Variable)(*(ty:Large.Type)*)(g:Goal) : Goal list * Validation =
         val newgoal =
           (EInject (HA (ApStmt
             (
-              th, 
+              th,
               (Ctx_EQuote (XCtx Ant)),
               (Fm_EQuote Ayx)
             )
@@ -6526,7 +6526,7 @@ fun ForaR_tac (y:Variable)(*(ty:Large.Type)*)(g:Goal) : Goal list * Validation =
         (
           Stmt.Expression.show newgoal;
           ([newgoal], (ForaR_tac_val (Fm_EQuote A) y x ty))
-        ) 
+        )
       end
   )
   | _ => (raise (excErr "ForaR_tac: Formula is not a quantification!"))
@@ -7107,12 +7107,12 @@ fun shen_test () : unit = (
 *)
 
   val shen_tac = shen_tac_variant4;
-  val shen_goal0 = 
+  val shen_goal0 =
   (EInject (HA (ApStmt
     (
       Fau,
       (Ctx_EQuote (XCtx [((*Fm_EQuote*) (Fora (TyVariable_id (vx,TClass)) InXY))])),
-      (Fm_EQuote (Exis (TyVariable_id (vy,TClass)) InXY)) 
+      (Fm_EQuote (Exis (TyVariable_id (vy,TClass)) InXY))
     )
   )));
   (*([], (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY))) );*)
@@ -7598,8 +7598,8 @@ let open GlobVar in
   Thm_show (check (PowSetAx_prf tA));
   print_endl "4. Epsilon induction axiom";
   Thm_show (check (EpsIndAx_prf tK));
-  
-  (EInject (HLR 
+
+  (EInject (HLR
 *)
   print_endl "5. Limitation of size axiom";
   Stmt.Expression.show (EInject (HA (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (Fm_EQuote (Iff (Neg (Set ctX)) (Exis (TyVariable_id (vT,TClass)) (And (Func ctT) (Sub Sets (Image ctT ctX))))))))));
@@ -8322,10 +8322,10 @@ fun main_DEMO() = (
 *)
 (*(CMetaProp_Expression (CMetaClass ))*)
 (**
-  val vphicode = 
+  val vphicode =
     namelvl (sphi^sCode, Nat.zero, SOME Nat.zero);
 **)
-  val vphicode : Variable.t = 
+  val vphicode : Variable.t =
     Name (sphi^sCode);
 
 (*  val vphicode = Variable_meta vphi;*)
@@ -8406,9 +8406,9 @@ fun main_DEMO() = (
   val ... = (EVar vx) : Class_Expre sion;
   **)
   ;
-  val _ = Prop.Expression.show f008;  
+  val _ = Prop.Expression.show f008;
 
-  val f001 = Truth 
+  val f001 = Truth
   (EInject (HA (ApStmt (Tau, ectx, (Fm_EQuote Bot)))))
   ;
   val f002 = Neg f001;

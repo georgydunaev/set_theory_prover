@@ -324,7 +324,7 @@ datatype
   |     PForaR_prf  of  'Prop_Expression_Expression * 'Variable * 'Variable * 'Large_Type * 'self
   |     PExisL_prf  of  'Prop_Expression_Expression * 'Variable * 'Variable * 'Large_Type * 'self
 
-  |   PComprAx_prf  of 
+  |   PComprAx_prf  of
     'Prop_Expression_LBound
 (*    ('LVariable, 'Prop_Expression) AnyBound_p *)
 
@@ -663,7 +663,7 @@ and Prop_Expre =  (* Fm = Prop.Expression *)
       LPredicate_t (** LPredicate_Expre sion (Change to LBound_t ?)**),
            Class_Expre sion
     ) Prop_p
-(*** 
+(***
 The idea:
 ==============
 "
@@ -777,7 +777,7 @@ and
       Theory_Expre sion expre sion,
       Large_Obj_Expre sion,
       Large_Col_Expre sion,
-      Class_Expre sion expre sion, 
+      Class_Expre sion expre sion,
       LVariable_Expre sion,
       Prop_Expre sion expre sion expre sion,
       Prop_Expre sion expre erpxE_LBound_Expre sion
@@ -897,14 +897,14 @@ and
     because otherwise it is not in unison with a displayed
     type of other expressions, e.g. from EInject.
     The stored type is "'a_expre sion".
-**)     
+**)
   (* Transparent injection of expressions 'a *)
   | EInject of 'a_expre (* It injects all constants of the type 'a_Expre. *)
   | ELazy   of 'a_expre sion expre sion
   | EVal    of Large_Obj_Expre sion
 and (* The type of semiexpression of the type of expressions of type 'a. *)
 (**
-An auxillary subtype; the type of the primitive expressions of expressions: 
+An auxillary subtype; the type of the primitive expressions of expressions:
 (reflection-related)
 **)
   'w_expression expre =
@@ -917,7 +917,7 @@ An auxillary subtype; the type of the primitive expressions of expressions:
   | HLazy   of 'w_expression expre sion expre sion
   (**
   !!!???
-  Let 
+  Let
   'a_expre      := 'q_expre sion expre
   'w_expression := 'q_expre sion
   So in
@@ -1175,7 +1175,7 @@ fun blank_isFree (_:isFree_state) (e:'s) : bool =
 
 fun blank_simSubst (_:simSubst_state) (e:'s) : 's option =
   SOME e;
-  
+
 (**
 This functor means "add default display template".
 
@@ -1183,7 +1183,7 @@ Functor Display adds function of printing which calls the reference, later to be
 **)
 functor AddBlanks
    (
-     val sName : string 
+     val sName : string
      eqtype t
    ) =
 struct
@@ -1200,7 +1200,7 @@ struct
   val simSubst_ref : (simSubst_state -> t -> t option) ref =
     ref blank_simSubst;
   fun simSubst ssz ah = !simSubst_ref ssz ah;
-  
+
   (*Prop_Expression_Expression_subst va Nat.zero x tA*)
 
   val eq_ref : ((*dStr_state ->*) t -> t -> bool) ref =
@@ -1224,7 +1224,7 @@ struct
       val sName = (A.sName^"!")
       type t = A.t
     );
-  open This; 
+  open This;
   open A;
 end;
 
@@ -1306,7 +1306,7 @@ struct
     else
     *)
     (*text_apply_synonym*) (A.sName ^"."^"Expression");
-  
+
   type t     = A.Expre sion      ;
   type Expre = A.Expre sion expre;
 
@@ -1372,7 +1372,7 @@ struct
   val large_type_opt =
     Option.map_pair (fn (ltA,ltB) => (EInject (HLI (
       OConstructor (UBinaryProduct (ltA,ltB)))
-    ))) 
+    )))
     (A.large_type_opt,B.large_type_opt)
     ;
 end);
@@ -1532,7 +1532,7 @@ struct
 *)
   open A_Base;
 (*
-  structure A_Display = Display(A_Base); 
+  structure A_Display = Display(A_Base);
   open A_Display;
 *)
   structure Expression =
@@ -1584,7 +1584,7 @@ struct
 
   end;
   type Expression = Expression.t;
-  
+
 (*
 end;
 type A = A.t;
@@ -1702,7 +1702,7 @@ struct
       SOME (EInject (HLI (  OConstructor UNat)));
 end;
 
-structure Nat = 
+structure Nat =
 struct
   structure Q = MAKE(structure A_Base_0 = Nat_Base_0);
   open Q;
@@ -2010,7 +2010,7 @@ struct
   val sName  = ("Stmt");
   type     t = Nonstorable;
   type Expre = Stmt_Expre;
-  
+
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor U_WIP)));
   val large_type_opt =
