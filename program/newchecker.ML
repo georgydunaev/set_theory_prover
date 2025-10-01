@@ -2897,6 +2897,7 @@ fun Restr_Expression_dStr (dsz:dStr.state) (eth:Restr.Expression) : string = (
 );
 Restr.Expression.dStr_ref := Restr_Expression_dStr;
 **)
+fun asd (LBound_id vty) = vty;
 
 fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string =
   let
@@ -2937,13 +2938,25 @@ fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string =
  | PpFora (ty, LPredicate_id (LPpDef bvf)) =>
      parenf flag (sFora^""^(Prop_Expression_TyBound_dStr ty dsz bvf) )
 (*
+((addbound (TyVariable_id ((asd bvf),ty))
+
+
 (LBind (v, f))
 =
 (LBound_id (AnyBind  ((LVariable_id v), f)))
 *)
  | PpExis (ty, LPredicate_id (LPpDef (LBound_id (AnyBind  ((LVariable_id v), f))))) =>
-     parenf flag (sExis^""^(TyVariable_toString (dsz:dStr.state) (TyVariable_id (v,ty)))
- ^","^(Prop.Expression.dStr(*.hlp*) (addbind (TyVariable_id (v,ty)) dsz)(*(cur:Nat.t) ((TyVariable_id (v,ty))::bound) (cnt:int)*) f(*true*)))
+  let
+    val vty = (TyVariable_id (v,ty))
+  in 
+    parenf flag (
+      sExis^
+      ""^
+      (TyVariable_toString (dsz:dStr.state) vty)^
+      ","^
+      (Prop.Expression.dStr(*.hlp*) (addbind vty dsz)(*(cur:Nat.t) ((TyVariable_id (v,ty))::bound) (cnt:int)*) f(*true*))
+    )
+  end
 (*****)
   | PpEq (t1,t2) => (Class.Expression.dStr dsz t1)^"="^(Class.Expression.dStr dsz t2)
 (*

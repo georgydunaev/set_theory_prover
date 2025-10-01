@@ -455,18 +455,18 @@ datatype ('Large_Col,'Prop,'Stmt,'Class_Prop_Fn,'Class) Prop_p =
   | PpOr    of 'Prop * 'Prop
   (* Simple variant of quantifiers don't need a type.
      For them "Class" is assumed to be the type of the bound variable.
-  | FSimpleFora of ('Class_Prop_Fn)
-  | FSimpleExis of ('Class_Prop_Fn)
+  | FSimpleFora of 'Class_Prop_Fn
+  | FSimpleExis of 'Class_Prop_Fn
   *)
-  | PpFora  of 'Large_Col * ('Class_Prop_Fn)
-  | PpExis  of 'Large_Col * ('Class_Prop_Fn)
+  | PpFora  of 'Large_Col * 'Class_Prop_Fn
+  | PpExis  of 'Large_Col * 'Class_Prop_Fn
 (** For quantifiers, "type of variable" must be stated explicitly for variable binding. **)
-(*| FTruth   of ('Class * 'Class * 'Class) *)
+(*| FTruth  of 'Class * 'Class * 'Class *)
 
   | PpIn    of 'Class * 'Class
   (** **)
   | PpIs    of 'Class * 'Class_Prop_Fn
-  (**===========TEMPORARY:=============**)
+  (**===========TEMPORARY:==============**)
   | PpEq    of 'Class * 'Class
   | PpSet   of 'Class
   | PpFunc  of 'Class
@@ -475,7 +475,7 @@ datatype ('Large_Col,'Prop,'Stmt,'Class_Prop_Fn,'Class) Prop_p =
   | PpTruth of 'Stmt  (** Other names: "Der", "True", etc **)
   (** Closure operator (it just bounds all variables as universal quantifier)**)
   | PpClosure of 'Prop
-  | PpCF    of string (*temporary*)
+  | PpCF      of string (*temporary*)
 ;
 
 datatype ('Theory, 'Ctx, 'Fm) Stmt_p =
