@@ -3,23 +3,6 @@
 PolyML.use "types/PreChar.ML";
 *)
 
-type dStr_state =
-{
-  field_already_quoted   : bool,
-  field_already_variable : bool,
-  field_flag             : bool
-  (*,
-  field_bound   : bool?*)
-};
-val dStr_init : dStr_state = (*TEMPORARY HERE*)
-{
-  field_already_quoted   = false,
-  field_already_variable = false,
-  field_flag             = true
-};
-
-
-
 datatype 'a Id =
   id of 'a;
 
@@ -1015,8 +998,8 @@ type TyVariable_t = Variable_t * ((*Large_Type*)Large_Col_Expre sion);
 datatype 'at TyBound =
  TyBind of TyVariable_t * 'at;
 
-type BOUND = TyVariable_t list;
-type TYPEDVARLIST = BOUND;
+type BoundVars = TyVariable_t list;
+type TyVarList = BoundVars;
 
 (*open Y.common_Expre;*)
 *)
@@ -1044,8 +1027,8 @@ and 'a_Expression_Expre erpxE_LBound_Expre =
     (TyVariable_Expre sion, 'a_Expression_Expre sion) TyBound_p
 *)
 
-type BOUND = TyVariable_t list;
-type TYPEDVARLIST = BOUND;
+type BoundVars = TyVariable_t list;
+type TyVarList = BoundVars;
 
 (** Ideas:
 
@@ -1062,32 +1045,47 @@ type ('s, 'a) lens = {
   field_set : 'a -> 's -> 's
 }
 
-(****
+
 type dStr_state =
 {
   field_already_quoted   : bool,
-  field_already_variable : bool
+  field_already_variable : bool,
+  field_flag             : bool, (** **)
+  field_bound            : TyVarList (* BoundVars*)
+
 (*
   field_cur   : Nat.t,
-  field_bound : BOUND,
+  field_bound : BoundVars,
   field_cnt   : int
   field_Value_dStr_st : (Value -> string) ref
 *)
 };
-*****)
 
 
+
+val dStr_init : dStr_state =
+{
+  field_already_quoted   = false,
+  field_already_variable = false,
+  field_flag             = true,
+  field_bound            = []
+(*
+  field_cur   = Nat.zero,
+  field_bound = [],
+  field_cnt   = 0  (*quotecnt*)
+*)
+};
 
 type isFree_state =
 {
-  field_bovar : BOUND,
-  field_x:TyVariable_t,
-  field_aqtcnt:Nat_t
+  field_bovar : BoundVars,
+  field_x     : TyVariable_t,
+  field_aqtcnt: Nat_t
 };
 
 type simSubst_state =
 {
-  field_acc   : TYPEDVARLIST,
+  field_acc   : TyVarList,
   field_rl    : Restr_t list,
   field_aqtcnt: Nat_t
 };
@@ -1101,17 +1099,31 @@ type 'a CongSpec =
 };
 
 (*
-   type String_Expression = String.Expression;
+val cntLens : (dStr.state, int) lens = {
+  field_get = fn p => #field_cnt p,
+  field_set = fn new_cnt => fn p => {
+    field_cur   = #field_cur   p,
+    field_bound = #field_bound p,
+    field_cnt   = new_cnt
+  }
+}
+
+val boundLens : (dStr.state, BoundVars) lens = {
+  field_get = fn p => #field_bound p,
+  field_set = fn new_bound => fn p => {
+    field_cur   = #field_cur p,
+    field_bound = new_bound,
+    field_cnt   = #field_cnt p
+  }
+}
+
+fun cntinc dsz = (#field_set cntLens) ((#field_cnt dsz)+1) dsz;
+fun cntdec dsz = (#field_set cntLens) ((#field_cnt dsz)-1) dsz;
 *)
 
-(*
-type Variable_t = String.Expression;
-*)
-(**
+fun cntinc dsz = dsz;
+fun cntdec dsz = dsz;
 
-type Variable_Expression = Variable.Expression.t;
-
-**)
 
 (**********************************************************************)
 

@@ -192,16 +192,6 @@ val ePropTermNotFound  = "Formula not found in ctx.";
 val eBadSimSubst = "Bad simultaneous substitution.";
 
 
-
-
-val dStr_init : dStr.state =
-{
-  field_already_quoted   = false,
-  field_already_variable = false,
-  field_flag             = true
-};
-
-
 val aqLens : (dStr.state, bool) lens = {
   field_get = fn p => #field_already_quoted p,
   field_set = fn new_already_quoted => fn p => {
@@ -212,7 +202,8 @@ val aqLens : (dStr.state, bool) lens = {
     *)
     field_already_quoted   = new_already_quoted,
     field_already_variable = #field_already_variable p,
-    field_flag             = #field_flag p
+    field_flag             = #field_flag p,
+    field_bound            = #field_bound p
   }
 }
 
@@ -221,7 +212,8 @@ val avLens : (dStr.state, bool) lens = {
   field_set = fn new_already_variable => fn p => {
     field_already_quoted   = #field_already_quoted p,
     field_already_variable = new_already_variable,
-    field_flag             = #field_flag p
+    field_flag             = #field_flag p,
+    field_bound            = #field_bound p
   }
 }
 
@@ -230,10 +222,20 @@ val flagLens : (dStr.state, bool) lens = {
   field_set = fn new_flag => fn p => {
     field_already_quoted   = #field_already_quoted p,
     field_already_variable = #field_already_variable p,
-    field_flag             = new_flag
+    field_flag             = new_flag,
+    field_bound            = #field_bound p
   }
 }
 
+val boundLens : (dStr.state, TyVarList) lens = {
+  field_get = fn p => #field_bound p,
+  field_set = fn new_bound => fn p => {
+    field_already_quoted   = #field_already_quoted p,
+    field_already_variable = #field_already_variable p,
+    field_flag             = #field_flag p,
+    field_bound            = new_bound
+  }
+}
 
 
 fun alqu    dsz = (#field_set aqLens) (true ) dsz;
@@ -242,10 +244,21 @@ fun aqreset dsz = (#field_set aqLens) (false) dsz;(*change name*)
 fun alva    dsz = (#field_set avLens) (true ) dsz;
 fun nova    dsz = (#field_set avLens) (false) dsz;
 
-
 fun flagon   dsz = (#field_set flagLens) (true ) dsz;
 fun flagoff  dsz = (#field_set flagLens) (false) dsz;
 
+
+fun addbound
+  (vty:TyVariable)
+  (dsz:dStr_state)
+  : dStr_state = (
+  let
+    val old_bound = (#field_get boundLens) dsz
+    val new_bound = vty :: old_bound
+  in
+    (#field_set boundLens) (new_bound) dsz
+  end
+); 
 (*-----------------------------*)
 
 (*
@@ -1894,7 +1907,7 @@ fun Class_Expression_to_Variable (t:Class.Expression) : LVariable option =
 
 fun Variable_eq x y = (x=y);
 
-fun List_in (x:TyVariable) (l:BOUND) : bool = (
+fun List_in (x:TyVariable) (l:BoundVars) : bool = (
   case x of
     TyVariable_id (v,ty) => (
   case l of
@@ -1969,42 +1982,6 @@ fun Large_Type_color_boundvar ((EInject (HLI ty)):Large_Col_Expre sion) =
 ;
 
 (*-----------------------------*)
-
-val dStr_init : dStr.state =
-{
-  field_already_quoted   = false,
-  field_already_variable = false,
-  field_flag             = true
-(*
-  field_cur   = Nat.zero,
-  field_bound = [],
-  field_cnt   = 0  (*quotecnt*)
-*)
-}
-(*
-val cntLens : (dStr.state, int) lens = {
-  field_get = fn p => #field_cnt p,
-  field_set = fn new_cnt => fn p => {
-    field_cur   = #field_cur   p,
-    field_bound = #field_bound p,
-    field_cnt   = new_cnt
-  }
-}
-
-val boundLens : (dStr.state, BOUND) lens = {
-  field_get = fn p => #field_bound p,
-  field_set = fn new_bound => fn p => {
-    field_cur   = #field_cur p,
-    field_bound = new_bound,
-    field_cnt   = #field_cnt p
-  }
-}
-
-fun cntinc dsz = (#field_set cntLens) ((#field_cnt dsz)+1) dsz;
-fun cntdec dsz = (#field_set cntLens) ((#field_cnt dsz)-1) dsz;
-*)
-fun cntinc dsz = dsz;
-fun cntdec dsz = dsz;
 
 (*
 fun addbind ar(*(TyVariable_id (v,ty))*) dsz = (#field_set boundLens) ((ar::(#field_bound dsz))) dsz;
@@ -2608,7 +2585,7 @@ fun Stmt_ExpressionToFTruth (ApStmt (th', g', f')) : Prop.Expression =
 
 (* For encoding functions *)
 (*************DEL
-fun makestr (dsz:dStr.state) (*(cur:Nat.t) (bound:BOUND)*) (v:Large.Obj.Expression) : string =
+fun makestr (dsz:dStr.state) (*(cur:Nat.t) (bound:BoundVars)*) (v:Large.Obj.Expression) : string =
   let
     val ty = (typeof v) (*get_Theory*)
     val sty = Large_Col_Expression_dStr (dsz:dStr.state) (*(cur:Nat.t) bound 0*) ty
@@ -3336,7 +3313,7 @@ fun TLBound_isFree (et:Large.Type)(*expected type*)
   (a_isFree : isFree.state -> ''a -> bool)
   (ifz:isFree.state)
 (*
-  (bovar : BOUND)
+  (bovar : BoundVars)
   (x:TyVariable)
   (aqtcnt:Nat.t)
 *)
@@ -3344,7 +3321,7 @@ fun TLBound_isFree (et:Large.Type)(*expected type*)
   : bool
 =
 let
-  val (bovar: BOUND) = (#field_bovar ifz)
+  val (bovar: BoundVars) = (#field_bovar ifz)
   val (x:TyVariable) = (#field_x ifz)
   val (aqtcnt:Nat.t) = (#field_aqtcnt ifz)
 in
@@ -3375,7 +3352,7 @@ fun LBound_isFree ifz = TLBound_isFree TClass ifz;
 (**
 type isFree.state =
 {
-  field_bovar : BOUND,
+  field_bovar : BoundVars,
   field_x:TyVariable_t,
   field_aqtcnt:Nat_t
 };
@@ -3387,7 +3364,7 @@ fun sion_isFree
   (at:''a_expre sion)
   : bool =
 let
-  val (bovar: BOUND) = (#field_bovar  ifz)
+  val (bovar: BoundVars) = (#field_bovar  ifz)
   val (x:TyVariable) = (#field_x      ifz)
   val (aqtcnt:Nat.t) = (#field_aqtcnt ifz)
   val TyVariable_id (w,ty) = x
@@ -3469,7 +3446,7 @@ Stmt.Expression.isFree_ref := Stmt_Expression_isFree;
 
 fun Small_Obj_Expre_isFree (ifz:isFree.state) (HSR sva:Small.Obj.Expre) : bool =
 let
-  val (bovar: BOUND) = (#field_bovar  ifz)
+  val (bovar: BoundVars) = (#field_bovar  ifz)
   val (x:TyVariable) = (#field_x      ifz)
   val (aqtcnt:Nat.t) = (#field_aqtcnt ifz)
 in
@@ -3498,7 +3475,7 @@ Small.Obj.Expression.isFree_ref := Small_Obj_Expression_isFree;
 
 fun Large_Obj_Expre_isFree (ifz:isFree.state) (HLR va:Large.Obj.Expre) : bool =
 let
-  val (bovar : BOUND) = (#field_bovar ifz)
+  val (bovar : BoundVars) = (#field_bovar ifz)
   val (x:TyVariable) = (#field_x ifz)
   val (aqtcnt:Nat.t) = (#field_aqtcnt ifz)
 in
@@ -3623,7 +3600,7 @@ fun LPrediacte_isFree (ifz:isFree.state) (LPredicate_id lr:LPredicate.t) : bool 
 
 fun Class_Expre_isFree (ifz:isFree.state) (HC htp:Class.Expre) : bool =
   let
-    val (bovar:BOUND)  = (#field_bovar  ifz)
+    val (bovar:BoundVars)  = (#field_bovar  ifz)
     val (x:TyVariable) = (#field_x      ifz)
     val (aqtcnt:Nat.t) = (#field_aqtcnt ifz)
   in
@@ -3660,7 +3637,7 @@ Theory.Expression.isFree_ref := Theory_Expression_isFree;
 (*** OLDCODE
 fun Class_Expression_isFree (ifz:isFree.state) (t:Class.Expression) : bool =
   let
-    val (bovar : BOUND) = (#field_bovar ifz)
+    val (bovar : BoundVars) = (#field_bovar ifz)
     val (x:TyVariable) = (#field_x ifz)
     val (aqtcnt:Nat.t) = (#field_aqtcnt ifz)
   in
@@ -3795,7 +3772,7 @@ fun Fm2Prop_Expression (f:Fm) : Prop.Expression =
 fun
  Ctx_isFree (ifz:isFree.state) (Gamma:Ctx) : bool =
 let
-  val (bovar : BOUND) = (#field_bovar ifz)
+  val (bovar : BoundVars) = (#field_bovar ifz)
   val (x:TyVariable) = (#field_x ifz)
   val (aqtcnt:Nat.t) = (#field_aqtcnt ifz)
 in
@@ -3821,7 +3798,7 @@ fun
   |*) RSubst (v',(*t*)va,lvl,h) => *)
  Restr_isFree (ifz:isFree.state) (r:Restr) : bool = (** It is not used. **)
 let
-  val (bovar : BOUND) = (#field_bovar ifz)
+  val (bovar : BoundVars) = (#field_bovar ifz)
   val (x:TyVariable) = (#field_x ifz)
   val (aqtcnt:Nat.t) = (#field_aqtcnt ifz)
   val vty = x
@@ -3855,10 +3832,10 @@ fun merge_contexts ((XCtx l1):Ctx) ((XCtx l2):Ctx) : Ctx * bool =
 
 
 
-fun A_bulk_isFree a_isFree (bovar:BOUND) (bulk : TYPEDVARLIST) (aqtcnt:Nat.t) (t : 'a) : bool =
+fun A_bulk_isFree a_isFree (bovar:BoundVars) (bulk : TyVarList) (aqtcnt:Nat.t) (t : 'a) : bool =
 let
 (*
-  val (bovar : BOUND) = (#field_bovar ifz)
+  val (bovar : BoundVars) = (#field_bovar ifz)
   val (x:TyVariable) = (#field_x ifz)
   val (aqtcnt:Nat.t) = (#field_aqtcnt ifz)
 *)
@@ -3867,7 +3844,7 @@ in
 end
 ;
 (* good but it was already generalised:
-fun Class_Expression_bulk_isFree (bovar:BOUND) (bulk : TYPEDVARLIST) (aqtcnt:Nat.t) (t : Class_Expression) : bool =
+fun Class_Expression_bulk_isFree (bovar:BoundVars) (bulk : TyVarList) (aqtcnt:Nat.t) (t : Class_Expression) : bool =
   (disj_list (map (fn v => Class_Expression_isFree bovar v (aqtcnt:Nat.t) t) bulk))
 ;
 *)
@@ -3955,7 +3932,7 @@ val cntLens : (dStr.state, int) lens = {
   field_set = fn new_cnt => fn p => {cur = #field_cur p, bound = #field_bound p, cnt = new_cnt}
 }
 
-val boundLens : (dStr.state, BOUND) lens = {
+val boundLens : (dStr.state, BoundVars) lens = {
   field_get = fn p => #field_bound p,
   field_set = fn new_bound => fn p => {cur = #field_cur p, bound = new_bound, cnt = #field_cnt p}
 }
@@ -4012,7 +3989,7 @@ in
   ssz_cons (mtvv::acc) (clean_rl mtvv rl) (aqtcnt:Nat.t)
 end;
 
-(*(TYPEDVARLIST) -> (Restr list) -> nat*)
+(*(TyVarList) -> (Restr list) -> nat*)
 fun TLBound_simSubst (et:Large.Type)
 (A_simSubst :  simSubst.state -> 'a -> 'a option)
 (ssz:simSubst.state)
@@ -4100,7 +4077,7 @@ val ClassVariable_simSubst =
 
 fun
 (** INPUT:
-(acc : TYPEDVARLIST)  --
+(acc : TyVarList)  --
 (rl:Restr list) -- the list of substitutions, which are applied simultaneously.
 (x:TyVariable) -- the variable to be substituted
 If, accidently, rl has 2 substitutions of the same variable, then only the 1st one is working.
@@ -4108,7 +4085,7 @@ If, accidently, rl has 2 substitutions of the same variable, then only the 1st o
 (** todo: Is it possible to make
 a registry of types, which can contain a_isFree, conve, and ko? Probably no. **)
 Variable_simSubst (cs:''a CongSpec) (*(a:Large.Type) a_isFree (conve:Value->''a) (ko:Variable->''a)*)
-(*(acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:Nat.t)*)
+(*(acc : TyVarList) (rl:Restr list) (aqtcnt:Nat.t)*)
 (ssz:simSubst.state)
 (x:Variable) : ''a option =
 let (*CongSpec*) (*Class_spec*)
@@ -4193,7 +4170,7 @@ end
   )
 ;
 *)
-(*(acc : TYPEDVARLIST) (rl:Restr list) (aqtcnt:Nat.t)*)
+(*(acc : TyVarList) (rl:Restr list) (aqtcnt:Nat.t)*)
 (*(X:Large.Type) A_simSubst (conve:Large.Obj.Expression->''a) (ko:Variable->''a)*)
 fun Expression_simSubst (cs:''a CongSpec) A_simSubst (ssz:simSubst.state) (at:''a expression) : (''a expression) option =
 let
@@ -4246,7 +4223,7 @@ val  Prop_Expression_Variable_simSubst =
 
 
 fun
-(*  LBoundProp_Expression_va1 (unary_f:Prop.Expression->BoundProp_Expression) (acc : TYPEDVARLIST) (rl:Restr list) (f:Prop.Expression) : LBoundProp_Expression option=
+(*  LBoundProp_Expression_va1 (unary_f:Prop.Expression->BoundProp_Expression) (acc : TyVarList) (rl:Restr list) (f:Prop.Expression) : LBoundProp_Expression option=
     Option.map unary_f (Prop_Expression_simSubst acc rl f)
 and*)
   va1_class (unary_f:Prop.Expression->Class.Expression) (ssz:simSubst.state) (f:Prop.Expression) : Class.Expression option =
@@ -4265,7 +4242,7 @@ fun
 
 (*
 and
-BoundProp_Expression_simSubst : (TYPEDVARLIST) -> (Restr list) -> Prop.Expression -> Prop.Expression option = (LBound_simSubst Prop_Expression_simSubst)
+BoundProp_Expression_simSubst : (TyVarList) -> (Restr list) -> Prop.Expression -> Prop.Expression option = (LBound_simSubst Prop_Expression_simSubst)
 *)
 (*
 BoundProp_Expression_simSubst (acc : TYPEDVARLIST) (rl:Restr list) (B:Prop.Expression LBound): (Prop.Expression LBound) option =
@@ -7060,7 +7037,7 @@ fun ee (ta:Tactic) : unit =
 fun shen_test () : unit = (
   let
     open GlobVar;
-   (* val _ = print "??? start\n";*)
+   (* val _ = print_endl "??? start";*)
     val shen_goal:Goal =
       (EInject (HA (ApStmt
         (
@@ -7147,16 +7124,16 @@ fun shen_test () : unit = (
   );
   (*** Good, but no need:
   val shen_test_thm0 = (prove shen_tac0 shen_goal0);
-  val _ = print "!!! middle\n";
+  val _ = print_endl "!!! middle";
   val _ = show_proof shen_test_thm0;
-  val _ = print "!!! middle2\n";
+  val _ = print_endl "!!! middle2";
   ***)
   val _ = print_endl (sectioncolor^"A simple theorem is being proven using tactics"^Color_Off^":");
   val shen_test_thm = (prove shen_tac shen_goal);
   val _ = print_endl "Displaying the proof of the theorem:";
-  val _ = print "Proof.\n";
+  val _ = print_endl "Proof.";
   val _ = show_proof shen_test_thm;
-  val _ = print "Q.E.D.\n";
+  val _ = print_endl "Q.E.D.";
   in
     ()
   end
@@ -8391,10 +8368,10 @@ fun main_DEMO() = (
   (*val f007 = Fora (vphicode,OClass) (Impl (Is tphi PProp_Expression ) f006);*)
   val _ = print_endl ("Let "^(Theory_Expression_dStr dStr_init Qau)^" be Robinson's arithmetic.");
   val _ = print_endl ("Let "^(Theory_Expression_dStr dStr_init Tau)^" be a recursively axiomatizable theory of classes. (The base theory of the proof assistant.)");
-  val _ = print_endl ("Let "^(Theory_Expression_dStr dStr_init Fau)^" be an extension(not recursively axiomatizable) of "^(Theory_Expression_dStr dStr_init Tau)^" (in the extension\n\
-\ of the language that has all Henkin constants), which is complete,\n\
+  val _ = print_endl ("Let "^(Theory_Expression_dStr dStr_init Fau)^" be an extension(not recursively axiomatizable) of "^(Theory_Expression_dStr dStr_init Tau)^" (in the extension"^(*\n*)""^"\
+\ of the language that has all Henkin constants), which is complete,"^(*\n*)""^"\
 \ and admits the reflection axiom.");
-  val _ = print_endl ("The introducing of the types allows to hide both "^sGoedel^"'s encoding and decoding,\n and to keep all variables on the same metalevel.");
+  val _ = print_endl ("The introducing of the types allows to hide both "^sGoedel^"'s encoding and decoding,"^(*\n*)""^" and to keep all variables on the same metalevel.");
   (*"The types are even more simple than \"simple\" types of STLC: they don't even have functions. "*)
   val _ = print_endl (subsectioncolor ^ sLoeb ^ "'s theorem"^Color_Off^":");
   val _ = print_endl ("1) partially unfolded version, for demonstration purposes");
@@ -8406,7 +8383,7 @@ fun main_DEMO() = (
   val _ = print_endl ("2) in the most laconic higher-order notation");
   val f007 = Fora (TyVariable_id (vphi,TFm(*TProp*))) (Loeb newefphi);
   val _ = Prop.Expression.show f007;
-  val _ = print_endl ("3) ");
+  val _ = print_endl ("3) Trivial example");
   val emptysubx : Prop.Expression =
     (EInject (HP (PpSub (
       (EInject (HC (CpEmptySet)))
@@ -8456,7 +8433,7 @@ fun main_DEMO() = (
   val _ = print_endl (
   (sectioncolor^
   "Example of computation of antiquotations"
-  ^Color_Off^":\n")^
+  ^Color_Off^":"^(*\n*)""^"")^
   (Prop.Expression.Expression.dStr dStr_init f2)^
   "  "^ sRSquiggle ^"  "^
   (Prop.Expression.Expression.dStr dStr_init (f))
