@@ -443,7 +443,16 @@ Large_Col_Expresaion === DefinableConglomerate
 
 
 
-datatype ('Large_Col,'Prop,'Stmt,'Class_Prop_Fn,'Class) Prop_p =
+datatype
+  (
+    'Large_Col,
+         'Prop,
+         'Stmt,
+         'Class_Prop_Fn,
+         'Class,
+         'K_Prop_Fn
+ (** 'K_Prop_Fn is a (huge) collection of functions with from an arbitrary collection (which must be at most large) to Prop **)
+  ) Prop_p =
 (** 'Prop means 'self here **)
   (**===========NECESSARY:=============**)
     PpBot
@@ -460,6 +469,10 @@ datatype ('Large_Col,'Prop,'Stmt,'Class_Prop_Fn,'Class) Prop_p =
   *)
   | PpFora  of 'Large_Col * 'Class_Prop_Fn
   | PpExis  of 'Large_Col * 'Class_Prop_Fn
+(* TODO
+  | PpFora  of 'K_Prop_Fn
+  | PpExis  of 'K_Prop_Fn
+*)
 (** For quantifiers, "type of variable" must be stated explicitly for variable binding. **)
 (*| FTruth  of 'Class * 'Class * 'Class *)
 
@@ -476,6 +489,12 @@ datatype ('Large_Col,'Prop,'Stmt,'Class_Prop_Fn,'Class) Prop_p =
   (** Closure operator (it just bounds all variables as universal quantifier)**)
   | PpClosure of 'Prop
   | PpCF      of string (*temporary*)
+  (* 
+  No good, since it mixes syntax and semantics!
+  (** Experimental: **)
+  (**========(Subst, Variant 1)=========**)
+  | PpSubst of 'Prop * 'Class * Variable
+  *)
 ;
 
 datatype ('Theory, 'Ctx, 'Fm) Stmt_p =
@@ -661,7 +680,8 @@ and Prop_Expre =  (* Fm = Prop.Expression *)
             Prop_Expre sion,
             Stmt_Expre sion,
       LPredicate_t (** LPredicate_Expre sion (Change to LBound_t ?)**),
-           Class_Expre sion
+           Class_Expre sion,
+           unit(*TODO*)
     ) Prop_p
 (***
 The idea:
@@ -675,7 +695,8 @@ and Prop_Expression_Expre =  (* Fm = Prop.Expression *)
             Prop_Expression_Expre sion,
             Stmt_Expression_Expre sion,
 LPredicate_Expression_t(* it may be wrong here, but it doesn't matter here*),
-           Class_Expression_Expre sion
+           Class_Expression_Expre sion,
+           unit
     ) Prop_p
 (*optional or not?*)
 | HLazy   of Prop_Expression_Expression_Expre sion

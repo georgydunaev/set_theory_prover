@@ -2887,7 +2887,7 @@ fun (*  | CTRef (n,r) => (AU_GetVariable() n)*)
   end
 ;
 val _ = (Restr.dStr_ref := Restr_dStr);
-(**)
+
 val _ : unit =
   (
   (Restr.Expression.dStr_ref : ((dStr.state) -> (Restr.Expre sion) -> string) ref)
