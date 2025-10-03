@@ -745,12 +745,16 @@ fun sion_dStr(*_hlp*) (*a_dStr:'a -> string*)
         val insides = ((*condquotenew*) a_Expre_dStr ((*alqu*)(*aqreset*)(nova (flagoff dsz)):dStr.state) c)
       in
         if aq then
-        "QWERTYUI"
+          "QWERTYUI"
         else
-        if flag then
-          "("^insides^")"
-        else
-          insides
+        (**)
+          if flag then
+            "("^insides^")"
+          else
+            insides
+        (**)
+         (* "("^insides^")"
+          insides*)
       end
       (* print <...>, but not here! *)
   | ELazy   (y:'a_Expre sion expre sion) =>
@@ -2717,7 +2721,7 @@ Theory.Expre.dStr_ref := Theory_Expre_dStr;
 
 
 fun Theory_Expression_dStr (dsz:dStr.state) (eth:Theory.Expression) : string = (
-    sion_dStr Theory.Expression.Expression.dStr(*_ref*) Theory_Expre_dStr dsz eth
+    sion_dStr Theory.Expression.Expression.dStr(*_ref*) Theory.Expre.dStr dsz eth
 );
 Theory.Expression.dStr_ref := Theory_Expression_dStr;
 
@@ -2844,7 +2848,7 @@ val _ : unit =
 *)
 
 fun Class_Expression_dStr (dsz:dStr.state) (eth:Class.Expression) : string = (
-    sion_dStr Class.Expression.Expression.dStr(*_ref*) Class_Expre_dStr dsz eth
+    sion_dStr Class.Expression.Expression.dStr(*_ref*) Class.Expre.dStr dsz eth
 );
 Class.Expression.dStr_ref := Class_Expression_dStr;
 
@@ -2929,7 +2933,12 @@ fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string =
 (*  ("Prop_ExpressionCodeToProp_Expression("^(Class.Expression.dStr bound t)^")") (*Prop_Expression_decode, Prop_ExpressionCodeToProp_Expression *) *)
   | PpNeg f => ""^sNeg^""^(Prop.Expression.dStr (flagon dsz) f)^""
   | PpImpl (f1, f2) => parenf flag ((Prop.Expression.dStr (flagon dsz) f1)^sImpl^(Prop.Expression.dStr (flagon dsz) f2))
-  | PpIff  (f1, f2) => parenf flag ((Prop.Expression.dStr (flagon dsz) f1)^sIff ^(Prop.Expression.dStr (flagon dsz) f2))
+  | PpIff  (f1, f2) =>
+   parenf true (
+     (Prop.Expression.dStr (flagon dsz) f1)
+       ^ sIff ^
+     (Prop.Expression.dStr (flagon dsz) f2)
+   )
   | PpAnd  (f1, f2) => parenf flag ((Prop.Expression.dStr (flagon dsz) f1)^sAnd ^(Prop.Expression.dStr (flagon dsz) f2))
   | PpOr   (f1, f2) => parenf flag ((Prop.Expression.dStr (flagon dsz) f1)^sOr  ^(Prop.Expression.dStr (flagon dsz) f2))
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
@@ -2963,7 +2972,7 @@ fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string =
   | PpExists t => paren(Class.Expression.dStr dsz t)^sExists
   | PpUnique t => paren(Class.Expression.dStr dsz t)^sUnique
 *)
-  | PpIn  (t1,t2) => parenf true ((Class.Expression.dStr dsz t1)^sIn^(Class.Expression.dStr dsz t2 ))
+  | PpIn  (t1,t2) => parenf flag ((Class.Expression.dStr dsz t1)^sIn^(Class.Expression.dStr dsz t2 ))
   | PpIs  (t ,p ) => (
   if false then
       parenf true (
@@ -2972,9 +2981,9 @@ fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string =
   else
     fofx (LPredicate.dStr dsz p) (Class.Expression.dStr dsz t)
   )
-  | PpSet  t      => parenf true ((Class.Expression.dStr dsz t )^" set"                  )
-  | PpFunc t      => parenf true ((Class.Expression.dStr dsz t )^" function"             )
-  | PpSub (t1,t2) => parenf true ((Class.Expression.dStr dsz t1)^sSub^(Class.Expression.dStr dsz t2))
+  | PpSet  t      => parenf flag ((Class.Expression.dStr dsz t )^" set"                  )
+  | PpFunc t      => parenf flag ((Class.Expression.dStr dsz t )^" function"             )
+  | PpSub (t1,t2) => parenf flag ((Class.Expression.dStr dsz t1)^sSub^(Class.Expression.dStr dsz t2))
 
   | PpCF n => n
 
@@ -7047,6 +7056,29 @@ fun ee (ta:Tactic) : unit =
 
 
 
+fun newsection s = 
+  let
+    val _ = print_endl ("");
+    val _ = print_endl (sectioncolor^
+      s
+      ^Color_Off^":"); (*UBlue*)
+  in
+    ()
+  end
+;
+
+fun newsubsection s = 
+  let
+    val _ = print_endl ("");
+    val _ = print_endl (subsectioncolor^
+      s
+      ^Color_Off^":"); (*UBlue*)
+  in
+    ()
+  end
+;
+
+
 fun shen_test () : unit = (
   let
     open GlobVar;
@@ -7069,41 +7101,41 @@ fun shen_test () : unit = (
         )
       )));
   (*
-  val shen_tac_variant1:Tactic = (
+    val shen_tac_variant1:Tactic = (
     ImplR_tac >>
     ForaR_tac x >>
     ExisL_tac y >>
     ExisR_tac (CEVar y) >>
     ForaL_tac (CEVar x) >>
     Ident_tac
-  );
+    );
 
-  val shen_tac_variant2:Tactic = (
+    val shen_tac_variant2:Tactic = (
     ImplR_tac >>
     ExisL_tac y >>
     ForaR_tac x >>
     ExisR_tac (CEVar y) >>
     ForaL_tac (CEVar x) >>
     Ident_tac
-  );
+    );
 
-  val shen_tac_variant3:Tactic = (
+    val shen_tac_variant3:Tactic = (
     ImplR_tac >>
     ExisL_tac y >>
     ForaR_tac x >>
     ForaL_tac (CEVar x) >>
     ExisR_tac (CEVar y) >>
     Ident_tac
-  );
+    );
   *)
-  val shen_tac_variant4:Tactic = (
+    val shen_tac_variant4:Tactic = (
     ImplR_tac >>
     ForaR_tac va >>
     ExisL_tac vb >>
     ForaL_tac (EInject (HLR (VClass cta))) >>
     ExisR_tac (EInject (HLR (VClass ctb))) >>
     Ident_tac
-  );
+    );
 (*
 ----------------------------------------------------
 (InXY) |- (InXY)
@@ -7118,9 +7150,12 @@ fun shen_test () : unit = (
 ----------------------------------------------------
 (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY)))
 *)
+    val _ = newsubsection
+      "A simple theorem being proven using tactics"
+    ;
 
-  val shen_tac = shen_tac_variant4;
-  val shen_goal0 =
+    val shen_tac = shen_tac_variant4;
+    val shen_goal0 =
   (EInject (HA (ApStmt
     (
       Fau,
@@ -7129,24 +7164,23 @@ fun shen_test () : unit = (
     )
   )));
   (*([], (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY))) );*)
-  val shen_tac0 = (
+    val shen_tac0 = (
   (*  ExisL_tac vy >>*)
     ForaL_tac (EInject (HLR (VClass ctx))) >>
     ExisR_tac (EInject (HLR (VClass cty))) >>
     Ident_tac
-  );
+    );
   (*** Good, but no need:
-  val shen_test_thm0 = (prove shen_tac0 shen_goal0);
-  val _ = print_endl "!!! middle";
-  val _ = show_proof shen_test_thm0;
-  val _ = print_endl "!!! middle2";
+    val shen_test_thm0 = (prove shen_tac0 shen_goal0);
+    val _ = print_endl "!!! middle";
+    val _ = show_proof shen_test_thm0;
+    val _ = print_endl "!!! middle2";
   ***)
-  val _ = print_endl (sectioncolor^"A simple theorem is being proven using tactics"^Color_Off^":");
-  val shen_test_thm = (prove shen_tac shen_goal);
-  val _ = print_endl "Displaying the proof of the theorem:";
-  val _ = print_endl "Proof.";
-  val _ = show_proof shen_test_thm;
-  val _ = print_endl "Q.E.D.";
+    val shen_test_thm = (prove shen_tac shen_goal);
+    val _ = print_endl "Displaying the proof of the theorem:";
+    val _ = print_endl "Proof.";
+    val _ = show_proof shen_test_thm;
+    val _ = print_endl "Q.E.D.";
   in
     ()
   end
@@ -7260,23 +7294,28 @@ fun impl_to_infer (AtoB:Thm) : Thm -> Thm = (fn th => MP th AtoB);
 
 (* TEST: *)
 if show_tests then
-let
-open GlobVar;
-val AinB = (In ctA ctB);
-val XinY = (In ctX ctY);
-  val _ = print_endl "TEST: impl_to_infer ";
+  let
+    open GlobVar;
+    val AinB = (In ctA ctB);
+    val XinY = (In ctX ctY);
+    val _ = print_endl "TEST: impl_to_infer ";
   (*val thmAtoB = cheat [XinY] (Impl (Top\/Bot) Top);*)
-  val thmAtoB = cheat Fau (Ctx_EQuote (XCtx [((*Fm_EQuote*) LL)])) (Fm_EQuote (Impl AA BB));
-  val _ = Thm_show thmAtoB;
-  val inference = (impl_to_infer thmAtoB);
-  val arg = cheat Fau (Ctx_EQuote (XCtx [((*Fm_EQuote*) LL)])) (Fm_EQuote (AA));
-  val _ = print_endl "(((((((((";
-  val _ = Thm_show arg;
-  val _ = print_endl "---------";
-  val res = inference arg;
-  val _ = Thm_show res;
-  val _ = print_endl ")))))))))";
-in () end else ();
+    val thmAtoB = cheat Fau (Ctx_EQuote (XCtx [((*Fm_EQuote*) LL)])) (Fm_EQuote (Impl AA BB));
+    val _ = Thm_show thmAtoB;
+    val inference = (impl_to_infer thmAtoB);
+    val arg = cheat Fau (Ctx_EQuote (XCtx [((*Fm_EQuote*) LL)])) (Fm_EQuote (AA));
+    val _ = print_endl "(((((((((";
+    val _ = Thm_show arg;
+    val _ = print_endl "---------";
+    val res = inference arg;
+    val _ = Thm_show res;
+    val _ = print_endl ")))))))))";
+  in
+    ()
+  end 
+else 
+  ()
+;
 
 (**
 4) But also
@@ -7352,10 +7391,14 @@ QED
 
 (* number in a rule means the place in conjugation where the original formula stays *)
 if show_tests then
-let
-  open GlobVar;
-  val _ = Thm_show (And1L (Fm_EQuote BB) (Ident Fau ((*Fm_EQuote*) AA)));
-in () end else ();
+  let
+    open GlobVar;
+    val _ = Thm_show (And1L (Fm_EQuote BB) (Ident Fau ((*Fm_EQuote*) AA)));
+  in 
+    ()
+  end
+else 
+  ();
 
 fun and_elim1_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
@@ -7367,21 +7410,25 @@ fun and_elim1_I (th:Thm) : Thm =
 (*  = impl_to_infer (Weakening (ImplR (And2L (Ident A) B )) (A/\B) ); *)
 (** TEST of and_elim1_I: **)
 if show_tests then
-let
-  open GlobVar;
-  val _ = print_endl "";
-  val _ = print_endl "TEST: and_elim1_I ";
-  val _ = Thm_show (ImplR (And1L (Fm_EQuote BB) (Ident Fau ((*Fm_EQuote*) AA))));
+  let
+    open GlobVar;
+    val _ = print_endl "";
+    val _ = print_endl "TEST: and_elim1_I ";
+    val _ = Thm_show (ImplR (And1L (Fm_EQuote BB) (Ident Fau ((*Fm_EQuote*) AA))));
 
-  val inference = (and_elim1_I);
-  val arg = cheat Fau (Ctx_EQuote (XCtx [(LL)])) (Fm_EQuote (AA/\BB)); (*Ident (AA/\BB)*)
-  val _ = print_endl "(((((((((";
-  val _ = Thm_show arg;
-  val _ = print_endl "---------";
-  val res = (inference arg);
-  val _ = Thm_show res;
-  val _ = print_endl ")))))))))";
-in () end else ();
+    val inference = (and_elim1_I);
+    val arg = cheat Fau (Ctx_EQuote (XCtx [(LL)])) (Fm_EQuote (AA/\BB)); (*Ident (AA/\BB)*)
+    val _ = print_endl "(((((((((";
+    val _ = Thm_show arg;
+    val _ = print_endl "---------";
+    val res = (inference arg);
+    val _ = Thm_show res;
+    val _ = print_endl ")))))))))";
+  in 
+    ()
+  end
+else
+  ();
 
 fun and_elim2_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
@@ -7393,32 +7440,47 @@ fun and_elim2_I (th:Thm) : Thm =
 (** TEST of and_elim2_I: **)
 
 if show_tests then
-let
-  open GlobVar;
-  val _ = print_endl "";
-  val _ = print_endl "TEST: and_elim2_I ";
-  val _ = Thm_show (ImplR (And2L (Fm_EQuote AA) (Ident Fau ((*Fm_EQuote*) BB))));
-  val inference = (and_elim2_I);
-  val arg = cheat Fau (Ctx_EQuote (XCtx [((*Fm_EQuote*)LL)])) (Fm_EQuote (AA/\BB)); (*Ident (AA/\BB)*)
-  val _ = print_endl "(((((((((";
-  val _ = Thm_show arg;
-  val _ = print_endl "---------";
-  val res = (inference arg);
-  val _ = Thm_show res;
-  val _ = print_endl ")))))))))";
-in () end else ();
+  let
+    open GlobVar;
+    val _ = print_endl "";
+    val _ = print_endl "TEST: and_elim2_I ";
+    val _ = Thm_show (ImplR (And2L (Fm_EQuote AA) (Ident Fau ((*Fm_EQuote*) BB))));
+    val inference = (and_elim2_I);
+    val arg = cheat Fau (Ctx_EQuote (XCtx [((*Fm_EQuote*)LL)])) (Fm_EQuote (AA/\BB)); (*Ident (AA/\BB)*)
+    val _ = print_endl "(((((((((";
+    val _ = Thm_show arg;
+    val _ = print_endl "---------";
+    val res = (inference arg);
+    val _ = Thm_show res;
+    val _ = print_endl ")))))))))";
+  in
+    ()
+  end
+else
+  ();
 
 (**
 later
 |- ((phi --> psi)/\(psi --> phi)) --> (phi <-> psi)
 **)
-fun iff_elim1 (phi:Prop.Expression)(psi:Prop.Expression) : Thm = and_elim1_I (IffDef phi psi);
+fun iff_elim1
+  (phi:Prop.Expression)
+  (psi:Prop.Expression)
+  : Thm = (
+  and_elim1_I (IffDef phi psi)
+);
+
 (*TEST*)
-if show_tests then let
-  open GlobVar;
-  val _ = print_endl "iff_elim1";
-  val _ = Thm_show (iff_elim1 XX YY);
-in () end else ();
+if show_tests then
+  let
+    open GlobVar;
+    val _ = print_endl "iff_elim1";
+    val _ = Thm_show (iff_elim1 XX YY);
+  in
+    ()
+  end
+else
+ ();
 
 
 (**
@@ -7429,11 +7491,16 @@ in () end else ();
 
 fun iff_elim2 (phi:Prop.Expression)(psi:Prop.Expression) : Thm = and_elim2_I (IffDef phi psi);
 (*TEST*)
-if show_tests then let
-  open GlobVar;
-  val _ = print_endl "iff_elim2";
-  val _ = Thm_show (iff_elim2 XX YY);
-in () end else ();
+if show_tests then
+  let
+    open GlobVar;
+    val _ = print_endl "iff_elim2";
+    val _ = Thm_show (iff_elim2 XX YY);
+  in
+    ()
+  end
+else
+  ();
 
 
 
@@ -7458,20 +7525,25 @@ fun iff_elim_right_I (th:Thm) : Thm =
 
 (*val iff_elim_right_I = and_elim1_I (impl_to_infer (iff_elim2 phi psi));*)
 
-if show_tests then let
-  open GlobVar;
-  val _ = print_endl "";
-  val _ = print_endl "TEST: iff_elim_right_I";
+if show_tests then
+  let
+    open GlobVar;
+    val _ = print_endl "";
+    val _ = print_endl "TEST: iff_elim_right_I";
 
-  val inference = (iff_elim_right_I);
-  val arg = cheat Fau (Ctx_EQuote (XCtx [((*Fm_EQuote*) LL)])) (Fm_EQuote (AA <-> BB));
-  val _ = print_endl "(((((((((";
-  val _ = Thm_show arg;
-  val _ = print_endl "---------";
-  val res = (inference arg);
-  val _ = Thm_show res;
-  val _ = print_endl ")))))))))";
-in () end else ();
+    val inference = (iff_elim_right_I);
+    val arg = cheat Fau (Ctx_EQuote (XCtx [((*Fm_EQuote*) LL)])) (Fm_EQuote (AA <-> BB));
+    val _ = print_endl "(((((((((";
+    val _ = Thm_show arg;
+    val _ = print_endl "---------";
+    val res = (inference arg);
+    val _ = Thm_show res;
+    val _ = print_endl ")))))))))";
+  in
+    ()
+  end
+else
+  ();
 
 
 (**
@@ -7556,7 +7628,8 @@ fun def_to_intro (th:Thm) : Thm -> Thm =
 ;
 
 
-if show_tests then let
+if show_tests then
+  let
   open GlobVar;
   val _ = print_endl "";
   val _ = print_endl "TEST: def_to_intro";
@@ -7572,7 +7645,11 @@ if show_tests then let
   val res = (inference arg);
   val _ = Thm_show res;
   val _ = print_endl ")))))))))";
-in () end else ();
+  in
+    ()
+  end
+else
+  ();
 
 (**
 l |- (phi <-> psi)
@@ -8185,6 +8262,8 @@ save_thm : Thm -> new state of additonal axioms.
 *)
 *)
 
+val ectx = (Ctx_EQuote (XCtx []));
+
 fun Stmt_Expression th tga fo =
   (EInject (HA (ApStmt (th, tga, fo))));
 
@@ -8240,83 +8319,101 @@ val CDecProp_Expression     = CMetaProp_Expression;
 val CDecClass        = CMetaClass;
 
 
-fun main_DEMO() = (
-  use_color(); (**)
-  (*
-  show class (Class va (In ta tb));
-  show fm (Neg (Exis vb (In tb (Class va (In ta tb)))));
-  shen_test ();
-  *)
-  (* explicit forward proof *)
+
+
+
+
+
+
+
+fun example_elementary () = (
   let
     open GlobVar;
-  val inFile = "demo_newchecker.ML";
-  val _ = copyContentBetweenMarkers inFile;
-  (*
-    val thm_3_3_goal:Goal = ([], (In tB tA)-->(Set tB) );
-    val _ = Stmt.Expression.show thm_3_3_goal;
-    val thm1 = SetDef vB vx;
-    val _ = Thm_show (thm1);
-    val f = (Iff (Set tB) (Exis vx (In tx tB)));
-    val thm2 = instance (f) tB vB;
-    val _ = Thm_show (thm2);
-    val thm3 = Cut thm1 thm2;
-    val _ = Thm_show (thm3);
-  *)
-  (* idea: use VClass(*VClass*) instead of VClass at least here*)
-  val _ = print_endl (sectioncolor^"Some elementary theorems"^Color_Off^":");
+    val _ = newsubsection
+      "Some elementary theorems"
+    ;
   (*val pre_th5 = (Ident Fau ((*Fm_EQuote*) (In ctB ctx)));*)
-  val th5 = ExisR (Fm_EQuote (In ctB ctx)) (EInject (HLR (VClass ctx))) vx (Ident Fau ((*Fm_EQuote*) (In ctB ctx)));
-  val _ = print "th5 : ";
-  val _ = Thm_show th5;
+    val th5 = ExisR (Fm_EQuote (In ctB ctx)) (EInject (HLR (VClass ctx))) vx (Ident Fau ((*Fm_EQuote*) (In ctB ctx)));
+    val _ = print "th5 : ";
+    val _ = Thm_show th5;
 
-  val th1 = Weak (Ctx_EQuote (XCtx [((*Fm_EQuote*) (In ctB ctx))])) (SetDef vB (LVariable_id vx));
-  val _ = print_endl ("qwerty");
-  val _ = print "th1 : ";
-  val _ = Thm_show th1;
-  val th2 = inst (EInject (HLR (VClass ctB))) th1;
-  val _ = print "th2 : ";
-  val _ = Thm_show th2;
+    val th1 = Weak (Ctx_EQuote (XCtx [((*Fm_EQuote*) (In ctB ctx))])) (SetDef vB (LVariable_id vx));
+    val _ = print "th1 : ";
+    val _ = Thm_show th1;
+    val th2 = inst (EInject (HLR (VClass ctB))) th1;
+    val _ = print "th2 : ";
+    val _ = Thm_show th2;
 
-  val inference = (def_to_intro th2);
-  val arg = th5;
-  val _ = print_endl (sectioncolor^"An inference rule"^Color_Off^":");
-  val _ = print_endl "(((((((((";
-  val _ = print "th5 : ";
-  val _ = Thm_show arg;
-  val _ = print_endl "------------------------------------------  (def_to_intro th2)";
-  val res = (inference arg);
-  val _ = print "res : ";
-  val _ = Thm_show res;
-  val _ = print_endl ")))))))))";
+    val inference = (def_to_intro th2);
+    val arg = th5;
 
-  val _ = print_endl (sectioncolor^"An application of a deduction rule"^Color_Off^":");
-  val res2 = ImplR res;
-  val _ = print "res2 : ";
-  val _ = Thm_show res2;
+    val _ = newsubsection
+      "An inference rule"
+    ;
+    val _ = print_endl "(((((((((";
+    val _ = print "th5 : ";
+    val _ = Thm_show arg;
+    val _ = print_endl "------------------------------------------  (def_to_intro th2)";
+    val res = (inference arg);
+    val _ = print "res : ";
+    val _ = Thm_show res;
+    val _ = print_endl ")))))))))";
+    
+    val _ = newsubsection
+      "An application of a deduction rule"
+    ;
 
-  val res2 = Omnis res2;
-  val res2 = Credo res2;
+    val res2 = ImplR res;
+    val _ = print "res2 : ";
+    val _ = Thm_show res2;
+
+    val res2 = Omnis res2;
+    val res2 = Credo res2;
 
     (** GOOD: **)
+    (*?
     val _ = print_endl "Using: shen_test ();";
+    *)
     val _ = shen_test ();
     (**)
-  (**
+    (**
     (** VERY GOOD:*)
     val _ = print_endl "Using: prf_show res2;";
     val _ = prf_show res2;
-  **)
+    **)
 
   val res2 = Omnis res2;
   val res2 = Credo res2;
+  in
+    ()
+  end
+);
 
-  (*val _ = print_endl ("");*)
-  val _ = print_endl (sectioncolor^"Incompleteness-related statements"^Color_Off^":"); (*UBlue*)
-  (*val _ = print_endl ("");*)
-(*
-*)
-  (* val CProp_Expression = CEnc (VLarge_Type TProp); *)
+fun example_theories () = (
+  let
+    val _ = newsubsection (
+      "Theories"
+    );
+
+    val _ = print_endl ("Let "^(Theory_Expression_dStr dStr_init Qau)^" be Robinson's arithmetic.");
+    val _ = print_endl ("Let "^(Theory_Expression_dStr dStr_init Tau)^" be a recursively axiomatizable theory of classes. (The base theory of the proof assistant.)");
+    val _ = print_endl ("Let "^(Theory_Expression_dStr dStr_init Fau)^" be an extension(not recursively axiomatizable) of "^(Theory_Expression_dStr dStr_init Tau)^" (in the extension"^(*\n*)""^"\
+\ of the language that has all Henkin constants), which is complete,"^(*\n*)""^"\
+\ and admits the reflection axiom.");
+    val _ = print_endl ("The introducing of the types allows to hide both "^sGoedel^"'s encoding and decoding,"^(*\n*)""^" and to keep all variables on the same metalevel.");
+  (*"The types are even more simple than \"simple\" types of STLC: they don't even have functions. "*)
+  in
+    ()
+  end
+);
+
+
+
+fun example_Loeb () = (
+  let
+    open GlobVar;
+ 
+   (* val CProp_Expression = CEnc (VLarge_Type TProp); *)
   (**! may not be true, but interesting:
   "
   val CProp_Expression = CEmb TProp;
@@ -8328,140 +8425,123 @@ fun main_DEMO() = (
   PEmb = sem ???!!!
   **)
 
-(*
-  val CEncTau = CEnc (VTheory_Expression Tau);
-  val CEncFau = CEnc (VTheory_Expression Fau);
-  val CEncQau = CEnc (VTheory_Expression Qau);
-*)
-(*(CMetaProp_Expression (CMetaClass ))*)
+    (*
+    val CEncTau = CEnc (VTheory_Expression Tau);
+    val CEncFau = CEnc (VTheory_Expression Fau);
+    val CEncQau = CEnc (VTheory_Expression Qau);
+    *)
+  (*(CMetaProp_Expression (CMetaClass ))*)
 (**
-  val vphicode =
+    val vphicode =
     namelvl (sphi^sCode, Nat.zero, SOME Nat.zero);
 **)
-  val vphicode : Variable.t =
-    Name (sphi^sCode);
+    val vphicode : Variable.t =
+      Name (sphi^sCode);
 
-(*  val vphicode = Variable_meta vphi;*)
-  val tphi = CEVar (LVariable_id vphicode);
-  val fphi = (FVar vphi);
-  val fphicode = (CDecProp_Expression (CEVar (LVariable_id vphicode))); (*DEPRECATED*)
-  val efphicode = (CDecProp_Expression_Expression (CEVar (LVariable_id vphicode)));
-  val newefphi = (EVar vphi): Prop.Expression expression;
-  val newfphi : Prop.Expression = FAntiquote (newefphi);
-  val ectx = (Ctx_EQuote (XCtx []));
+(*    val vphicode = Variable_meta vphi;*)
+    val tphi = CEVar (LVariable_id vphicode);
+    val fphi = (FVar vphi);
+    val fphicode = (CDecProp_Expression (CEVar (LVariable_id vphicode))); (*DEPRECATED*)
+    val efphicode = (CDecProp_Expression_Expression (CEVar (LVariable_id vphicode)));
+    val newefphi = (EVar vphi): Prop.Expression expression;
+    val newfphi : Prop.Expression = FAntiquote (newefphi);
 
-  fun Loeb (efphi:Prop.Expression expression) : Prop.Expression = (  (*(fphi:Prop.Expression)*)
-    let
-    (*val stm1 = Stmt_Expression Tau ectx (CMetaProp_Expression (CMetaClass tphi));*)
-    val stm1 = Stmt_Expression Tau ectx efphi(*(Fm_EQuote fphi)*);
-    val _ = Stmt_Expression_dStr dStr_init stm1;
+
+    fun Loeb (efphi:Prop.Expression expression) : Prop.Expression = (  (*(fphi:Prop.Expression)*)
+      let
+      (*val stm1 = Stmt_Expression Tau ectx (CMetaProp_Expression (CMetaClass tphi));*)
+        val stm1 = Stmt_Expression Tau ectx efphi(*(Fm_EQuote fphi)*);
+        val _ = Stmt_Expression_dStr dStr_init stm1;
     (*  val _ = print_endl ("03");*)
-    val f001 = Truth stm1;
+        val f001 = Truth stm1;
 
-    val fphi : Prop.Expression = FAntiquote (efphi);
-    val f002 = Impl f001 fphi;
-    val f003 = Truth (Stmt_Expression Tau ectx (Fm_EQuote f002));
-    (**
-    Idea:
-    type depends on metalevel
-    every type of every variable(?) becomes a class,
-    **)
-    val f004 = Truth (Stmt_Expression Tau ectx efphi(*(Fm_EQuote fphi)*)); (*(CMetaProp_Expression tphi)*)
-    (*
+        val fphi : Prop.Expression = FAntiquote (efphi);
+        val f002 = Impl f001 fphi;
+        val f003 = Truth (Stmt_Expression Tau ectx (Fm_EQuote f002));
+        (**
+        Idea:
+        type depends on metalevel
+        every type of every variable(?) becomes a class,
+        **)
+        val f004 = Truth (Stmt_Expression Tau ectx efphi(*(Fm_EQuote fphi)*)); (*(CMetaProp_Expression tphi)*)
+      (*
   (**EERRRORORRR**)  val f004 = Truth (Stmt_Expression Tau ectx (*fphi*)(Val2VProp_Expression [] (VDec tphi)));(*(CMetaProp_Expression tphi)*)
-    *)
-    val f005 = Impl f003 f004;
+      *)
+        val f005 = Impl f003 f004;
 
-    val f006 = Truth (Stmt_Expression Qau ectx (Fm_EQuote f005));
-    in
-      f006
-    end
-  );
+        val f006 = Truth (Stmt_Expression Qau ectx (Fm_EQuote f005));
+      in
+        f006
+      end
+    );  
 
-  (*val f007 = Fora (vphicode,OClass) (Impl (Is tphi PProp_Expression ) f006);*)
-  val _ = print_endl ("Let "^(Theory_Expression_dStr dStr_init Qau)^" be Robinson's arithmetic.");
-  val _ = print_endl ("Let "^(Theory_Expression_dStr dStr_init Tau)^" be a recursively axiomatizable theory of classes. (The base theory of the proof assistant.)");
-  val _ = print_endl ("Let "^(Theory_Expression_dStr dStr_init Fau)^" be an extension(not recursively axiomatizable) of "^(Theory_Expression_dStr dStr_init Tau)^" (in the extension"^(*\n*)""^"\
-\ of the language that has all Henkin constants), which is complete,"^(*\n*)""^"\
-\ and admits the reflection axiom.");
-  val _ = print_endl ("The introducing of the types allows to hide both "^sGoedel^"'s encoding and decoding,"^(*\n*)""^" and to keep all variables on the same metalevel.");
-  (*"The types are even more simple than \"simple\" types of STLC: they don't even have functions. "*)
-  val _ = print_endl (subsectioncolor ^ sLoeb ^ "'s theorem"^Color_Off^":");
-  val _ = print_endl ("1) partially unfolded version, for demonstration purposes");
-  val f007 = Fora (TyVariable_id (vphicode,TClass))
+    val _ = newsubsection (
+      sLoeb ^ "'s theorem"
+    );
+
+    
+    val _ = print_endl ("1) partially unfolded version, for demonstration purposes");
+    val f007 = Fora (TyVariable_id (vphicode,TClass))
   (Impl (EInject (HP (PpIs (tphi,PProp_Expression)))) (Loeb (efphicode)));
-  val _ = Prop.Expression.show f007;
+    val _ = Prop.Expression.show f007;
   (*val _ = print_endl ("");*)
   (*val _ = print_endl (subsectioncolor^sLoeb ^ "'s theorem"^Color_Off^" (in the most laconic higher-order notation):"^Color_Off);*)
-  val _ = print_endl ("2) in the most laconic higher-order notation");
-  val f007 = Fora (TyVariable_id (vphi,TFm(*TProp*))) (Loeb newefphi);
-  val _ = Prop.Expression.show f007;
-  val _ = print_endl ("3) Trivial example");
-  val emptysubx : Prop.Expression =
-    (EInject (HP (PpSub (
-      (EInject (HC (CpEmptySet)))
-    ,
-      (EVar vx)
-    ))))
-  ;
-  val f008 : Prop.Expression = (
-    Fora (TyVariable_id (vx,TClass))
-    (EInject (HP (PpSub (
-      (EInject (HC (CpEmptySet)))
-    ,
-      (EVar vx)
-    ))))
-  )
-  (** Explanation:
-  val vx = Name "x": Variable;
-  val TClass = EInject (HLI OClass) : Large_Col_Expre sion;
-  val ... = (EInject (HC (CpEmptySet))) : Class_Expre sion;
-  val ... = (EVar vx) : Class_Expre sion;
-  **)
-  ;
-  val _ = Prop.Expression.show f008;
+    val _ = print_endl ("2) in the most laconic higher-order notation");
+    val f007 = Fora (TyVariable_id (vphi,TFm(*TProp*))) (Loeb newefphi);
+    val _ = Prop.Expression.show f007;
+  (*val f007 = Fora (vphicode,OClass) (Impl (Is tphi PProp_Expression ) f006);*)
+  in
+    ()
+  end
+);
 
-  val f001 = Truth
-  (EInject (HA (ApStmt (Tau, ectx, (Fm_EQuote Bot)))))
-  ;
-  val f002 = Neg f001;
-  val f003 = Truth (Stmt_Expression Tau ectx (Fm_EQuote f002));
-  val f004 = Truth (Stmt_Expression Tau ectx (Fm_EQuote Bot) );
-  val f005 = Impl (Neg f004) (Neg f003);
-  val f006 = Truth (Stmt_Expression Qau ectx (Fm_EQuote f005));
-  (*val _ = print_endl ("");*)
-  val _ = print_endl (subsectioncolor^sGoedel^"'s second incompleteness theorem"^Color_Off^":"^Color_Off);
-  val _ = Prop.Expression.show f006;
-  (*val _ = print_endl ("");*)
-  val _ = print_endl ("Host functional symbols: (DecProp : Class.Expression -> Prop_Expression), (EncProp : Prop.Expression -> Class.Expression)");
 
-  (*TODO*)
+fun example_incompleteness () = (
+  let
+    val f001 = Truth
+      (EInject (HA (ApStmt (Tau, ectx, (Fm_EQuote Bot)))))
+    ;
+    val f002 = Neg f001;
+    val f003 = Truth (Stmt_Expression Tau ectx (Fm_EQuote f002));
+    val f004 = Truth (Stmt_Expression Tau ectx (Fm_EQuote Bot) );
+    val f005 = Impl (Neg f004) (Neg f003);
+    val f006 = Truth (Stmt_Expression Qau ectx (Fm_EQuote f005));
+    val _ = newsubsection (
+      sGoedel^"'s second incompleteness theorem"
+    );
+    val _ = Prop.Expression.show f006;
+  in
+    ()
+  end
+);
+
+(*** UNFINISHED ***)
+fun example_WIP_001 () = (
+  let
   (****
-(* sssss !Prop_Expression_pp *)
-  val f  = (QuoteProp_Expression (In (AntiquoteClass ctta) ctb));
-  val Prop_Expression_Expression_dStr = Expression_dStr (OProp:Large.Type) (Prop_Expression_dStr:dStr.state -> Prop.Expression -> string) dStr_init;
+    val f  = (QuoteProp_Expression (In (AntiquoteClass ctta) ctb));
+    val Prop_Expression_Expression_dStr = Expression_dStr (OProp:Large.Type) (Prop_Expression_dStr:dStr.state -> Prop.Expression -> string) dStr_init;
   fun InBold i j = (QuoteProp_Expression (In (AntiquoteClass i) (AntiquoteClass j)))
 
-  val f2 = (InBold ctta (QuoteClass ctb));
-  val _ = print_endl (
-  (sectioncolor^
-  "Example of computation of antiquotations"
-  ^Color_Off^":"^(*\n*)""^"")^
-  (Prop.Expression.Expression.dStr dStr_init f2)^
-  "  "^ sRSquiggle ^"  "^
-  (Prop.Expression.Expression.dStr dStr_init (f))
-  );
-  ****)
-  (* TODO!!!: val _ = print_endl ((!Prop_Expression_pp (QuoteProp_Expression f))^"  "^ sIff ^"  "^(!Prop_Expression_pp (f2))); *)
-  (*
-  val q = Fora vf (Truth (Impl (Is tf PProp_Expression )(CMetaProp_Expression tA));
-  val q = Fora vf (Impl (Is tf PProp_Expression ) (CMetaProp_Expression A));
-  val _ = Prop.Expression.show q;
-  *)
-    (**)
-  (*val _ = show_proof res2;*)
+    val f2 = (InBold ctta (QuoteClass ctb));
+    val _ = print_endl ("");
+    val _ = print_endl (
+    (sectioncolor^
+    "Example of computation of antiquotations"
+    ^Color_Off^":"^(*\n*)""^"")^
+    (Prop.Expression.Expression.dStr dStr_init f2)^
+    "  "^ sRSquiggle ^"  "^
+    (Prop.Expression.Expression.dStr dStr_init (f))
+    );
+    ****)
+    (* TODO!!!: val _ = print_endl ((!Prop_Expression_pp (QuoteProp_Expression f))^"  "^ sIff ^"  "^(!Prop_Expression_pp (f2))); *)
+    (*
+    val q = Fora vf (Truth (Impl (Is tf PProp_Expression )(CMetaProp_Expression tA));
+    val q = Fora vf (Impl (Is tf PProp_Expression ) (CMetaProp_Expression A));
+    val _ = Prop.Expression.show q;
+    *)
+    (*val _ = show_proof res2;*)
   in
-
     (* forward proof
          ⊢ (B set)
 
@@ -8469,8 +8549,12 @@ fun main_DEMO() = (
          ⊢ (B∈A→ (B set))
     *)
     ()
-  end;
-  (* REPL, but I think it would be better and handy just to use this file as a library for PolyML.
+  end
+);
+ 
+fun example_WIP_002 () = (
+  let 
+    (* REPL, but I think it would be better and handy just to use this file as a library for PolyML.
   In absence of "theorems as types" approach, this opens ability to write a code that proves false statements. Therefore writing the run-time part is inevitable for safety.
 
   Technically, for debug purposes, I can just write code outside the main, instead of compiling and running.(Not with REPL.)
@@ -8483,11 +8567,181 @@ fun main_DEMO() = (
   end;
   *)
   (*
-  val _ = show tvar x;
-  val _ = show class (CEVar x);
-  val _ = show fm (In (CEVar a) (CEVar b));
+    val _ = show tvar x;
+    val _ = show class (CEVar x);
+    val _ = show fm (In (CEVar a) (CEVar b));
   *)
-  ()
+  in
+    ()
+  end
+);
+
+fun example_set_theory () = (
+  let
+    open GlobVar;
+    
+    val _ = newsection
+      "Set/class-theoretic examples"
+    ;
+    val _ = newsubsection
+      "1) The empty class is a subclass of any class"
+    ; 
+    val emptysubx : Prop.Expression =
+      (EInject (HP (PpSub (
+        (EInject (HC (CpEmptySet)))
+      ,
+        (EVar vx)
+      ))))
+    ;
+    val f008 : Prop.Expression = (
+      Fora (TyVariable_id (vx,TClass)) 
+      emptysubx
+    )
+    (** Explanations:
+    val vx = Name "x": Variable;
+    val TClass = EInject (HLI OClass) : Large_Col_Expre sion;
+    val ... = (EInject (HC (CpEmptySet))) : Class_Expre sion;
+    val ... = (EVar vx) : Class_Expre sion;
+    **)
+    ;
+    val _ = Prop.Expression.show f008;
+  in
+    ()
+  end
+);
+
+fun example_predicate_logic () = (
+  let
+    open GlobVar;
+
+    val _ = newsection
+      "Logical laws"
+    ;
+
+    val _ = newsubsection
+      "1) Instantiation"
+    ;
+
+    val _ = ();
+    
+    val _ = newsubsection
+      "2) Generalisation"
+    ;
+
+    val _ = ();
+    (*DEL
+    val _ = print_endl ("1) Instantiation");
+    val _ = print_endl ("2) Generalisation");
+    *)
+  in
+    ()
+  end
+);
+
+fun example_WIP_003 () = (
+  let
+    open GlobVar;
+    (*
+    val thm_3_3_goal:Goal = ([], (In tB tA)-->(Set tB) );
+    val _ = Stmt.Expression.show thm_3_3_goal;
+    val thm1 = SetDef vB vx;
+    val _ = Thm_show (thm1);
+    val f = (Iff (Set tB) (Exis vx (In tx tB)));
+    val thm2 = instance (f) tB vB;
+    val _ = Thm_show (thm2);
+    val thm3 = Cut thm1 thm2;
+    val _ = Thm_show (thm3);
+    *)
+    (* idea: use VClass(*VClass*) instead of VClass at least here*)
+  in
+    ()
+  end
+);
+
+fun example_WIP_004 () = (
+  let
+    open GlobVar;
+    val _ = print
+("\
+\Host functional symbols:\n\
+\(DecProp : Class.Expression -> Prop.Expression),\n\
+\(EncProp : Prop.Expression -> Class.Expression).\n\
+\ ");
+  in
+    ()
+  end
+);
+
+
+fun main_DEMO() = (
+  use_color(); (**)
+  print_endl ("");
+  print_endl ("===================================");
+  print_endl ("===============DEMO================");
+  print_endl ("===================================");
+  (*
+  show class (Class va (In ta tb));
+  show fm (Neg (Exis vb (In tb (Class va (In ta tb)))));
+  shen_test ();
+  *)
+  (* explicit forward proof *)
+  let
+    open GlobVar;
+    val inFile = "demo_newchecker.ML";
+    val _ = copyContentBetweenMarkers inFile;
+ 
+    (********** EXAMPLES ************)
+
+    val _ = example_set_theory ();
+  
+    (**********************)
+
+    val _ = example_predicate_logic ();
+
+    (**********************)
+
+    val _ = newsection
+     "Tactics and inference rules";
+
+    (**********************)
+  
+    val _ = example_elementary ();
+
+    (**********************)
+    
+    val _ = newsection
+      "Incompleteness-related statements";
+
+    (**********************)
+
+    val _ = example_theories ();
+
+    (**********************)
+
+    val _ = example_Loeb ();
+
+    (**********************)
+
+    val _ = example_incompleteness ();
+  
+    (**********************)
+  
+    val _ = example_WIP_001 ();
+
+    (**********************)
+    
+    val _ = example_WIP_002 ();
+
+    (**********************)
+    
+    val _ = example_WIP_003 ();
+
+    (**********************)
+    
+    val _ = example_WIP_004 ();
+  in
+    ()
+  end
 );
 
 

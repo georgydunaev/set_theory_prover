@@ -668,8 +668,8 @@ The idea:
 ==============
 "
 and Prop_Expression_Expre =  (* Fm = Prop.Expression *)
-  HPVar of Variable_Expre sion
-| HP of
+  HEPVar of Variable_Expre sion
+| HEP of
     (
        Large_Col_Expression_Expre sion,
             Prop_Expression_Expre sion,
@@ -677,7 +677,8 @@ and Prop_Expression_Expre =  (* Fm = Prop.Expression *)
 LPredicate_Expression_t(* it may be wrong here, but it doesn't matter here*),
            Class_Expression_Expre sion
     ) Prop_p
-(*optional or not?*)| HLazy   of Prop_Expression_Expression_Expre sion
+(*optional or not?*)
+| HLazy   of Prop_Expression_Expression_Expre sion
 | ...
 "
 ***)
@@ -899,7 +900,8 @@ and
     The stored type is "'a_expre sion".
 **)
   (* Transparent injection of expressions 'a *)
-  | EInject of 'a_expre (* It injects all constants of the type 'a_Expre. *)
+  | EInject of 'a_expre 
+  (** It injects all constants of the type 'a_Expre. **)
   | ELazy   of 'a_expre sion expre sion
   | EVal    of Large_Obj_Expre sion
 and (* The type of semiexpression of the type of expressions of type 'a. *)
