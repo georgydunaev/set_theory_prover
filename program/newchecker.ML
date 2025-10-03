@@ -1228,16 +1228,21 @@ val va:Variable = (zero_name "a");
 val vb:Variable = (zero_name "b");
 val vc:Variable = (zero_name "c");
 (* ... *)
+
+val vA:Variable = (zero_name "A");
+val vB:Variable = (zero_name "B");
+val vC:Variable = (zero_name "C");
+
 (** For sets: **)
 val lva:LVariable = LVariable_id va;
 val lvb:LVariable = LVariable_id vb;
 val lvc:LVariable = LVariable_id vc;
 (* ... *)
 
-(** Latin higher-case variables for classes **)
-val vA:LVariable = LVariable_id (zero_name "A");
-val vB:LVariable = LVariable_id (zero_name "B");
-val vC:LVariable = LVariable_id (zero_name "C");
+(** Latin higher-case variables for classes: **)
+val lvA:LVariable = LVariable_id vA;
+val lvB:LVariable = LVariable_id vB;
+val lvC:LVariable = LVariable_id vC;
 (* ... *)
 
 (** (2) Default classes: **)
@@ -1253,9 +1258,9 @@ val ctta : Class.Expression expression = EVar (zero_name "a");
 (* ... *)
 
 (** Classes **)
-val ctA : Class.Expression = (CEVar vA);
-val ctB : Class.Expression = (CEVar vB);
-val ctC : Class.Expression = (CEVar vC);
+val ctA : Class.Expression = (CEVar lvA);
+val ctB : Class.Expression = (CEVar lvB);
+val ctC : Class.Expression = (CEVar lvC);
 (* ... *)
 
 (** Formulas **)
@@ -3139,18 +3144,38 @@ structure tmp = Assign1(Ctx.Expression);
 (*
   sion_dStr Ctx.Expression.Expression.Expression.dStr(*_ref*) Ctx.Expression.Expre.dStr;
 *)
+
+
+
 fun
   Stmt_Expre_dStr (dsz:dStr.state) (HA A:Stmt.Expre) : string = (
     case A of
       (ApStmt (th, tc, tf)) => (*=> Prop_ExpressionVarOc_toString false (dsz:dStr.state) v*)
 (Theory.Expression.dStr (dsz:dStr.state) th) ^ (
-   (if (Ctx_Expression_isEmpty tc) then sEnQuad else  (*""*)
-     let
-       val s = (Ctx.Expression.dStr (dsz:dStr.state) tc)
-     in
-       ("," ^ s)
-     end
-   )
+  let
+    val ctxstri = (
+  case tc of
+    _ => (Ctx.Expression.dStr (dsz:dStr.state) tc)
+  (*TODO
+    EVar    v  => (Variable.dStr dsz v)
+  | EInject qh => (Ctx.Expression.dStr (dsz:dStr.state) tc)
+  (* if (Ctx_Expre_isEmpty qh) ... *)
+  | _         => "NOT YET DEVELOPED"
+  *)
+  )
+  in
+    ("," ^ ctxstri)
+    (*(
+      if (Ctx_Expression_isEmpty tc) then
+        sEnQuad
+      else  (*""*)
+        let
+          val s = (Ctx.Expression.dStr (dsz:dStr.state) tc)
+        in
+          ("," ^ s)
+        end
+    )*)
+  end
     ) ^ sDerives ^ (Prop.Expression.Expression.dStr (dsz:dStr.state) tf)
  )
 ;
@@ -4524,12 +4549,17 @@ fun
 
 
 fun
- Prop_Expression_subst (va:Large.Obj.Expression) (lvl:Nat.t) (xm:Variable) (A:Prop.Expression) : Prop.Expression option =
-   Prop.Expression.simSubst (ssz_cons [] [RSubst (xm,va)] Nat.zero) A  (* double check it , maybe  (aqtcnt:Nat.t) *)
+  Prop_Expression_subst
+  (va:Large.Obj.Expression)
+  (lvl:Nat.t)
+  (xm:Variable)
+  (A:Prop.Expression)
+  : Prop.Expression option =
+  Prop.Expression.simSubst (ssz_cons [] [RSubst (xm,va)] Nat.zero) A  (* double check it , maybe  (aqtcnt:Nat.t) *)
 ;
 
 fun
-  Ctx_simSubst  (ssz:simSubst.state) (gamma:Ctx) : Ctx option = (
+  Ctx_simSubst (ssz:simSubst.state) (gamma:Ctx) : Ctx option = (
     case gamma of
       XCtx l =>
         (Option.map XCtx
@@ -4539,7 +4569,7 @@ fun
 ;
 
 fun
-  Restr_simSubst  (ssz:simSubst.state) (r : Restr) : Restr option =
+  Restr_simSubst (ssz:simSubst.state) (r : Restr) : Restr option =
   case r of
     RSubst (v,uval) => (Option.map (fn e => RSubst e)) (
     Option.mymap2 (fn e1 => fn e2 => (e1,e2))
@@ -5373,7 +5403,7 @@ fun ExisL_Stmt_Expression
 
 )))))
 ;
-
+val Wau = EInject (HI IpWau);
 val Fau = EInject (HI IpFau);
 val Qau = EInject (HI IpQau);
 val Tau = EInject (HI IpTau);
@@ -7177,7 +7207,7 @@ fun shen_test () : unit = (
     val _ = print_endl "!!! middle2";
   ***)
     val shen_test_thm = (prove shen_tac shen_goal);
-    val _ = print_endl "Displaying the proof of the theorem:";
+    val _ = print_endl "Displaying the proof of that theorem:";
     val _ = print_endl "Proof.";
     val _ = show_proof shen_test_thm;
     val _ = print_endl "Q.E.D.";
@@ -7589,7 +7619,18 @@ fun instance (B:Prop.Expression)(va:Large.Obj.Expression)(x:Variable) : Thm =
 fun inst (va:Large.Obj.Expression)(th:Thm): Thm =
   (*try catch exception*)
   (case (Thm.Stmt_Expression th) of
-    (EInject (HA (ApStmt (theor, tga, (EInject(HInject(EInject(HP (PpFora (ty,(LPredicate_id (LPpDef (LBound_id (AnyBind  (LVariable_id x,B))))))))))))))) => (
+    (EInject (HA (ApStmt 
+      (
+        theor,
+        tga,
+        (EInject (HInject (EInject (HP (
+          PpFora (
+            ty,
+            (LPredicate_id (LPpDef (LBound_id (AnyBind  (LVariable_id x,B)))))
+          )
+        )))))
+      )
+    ))) => (
   let
     val _ = if (ty = typeof va) then () else ERROR "inst: Wrong type!"
     val Btx_opt = (Prop_Expression_subst va Nat.zero x B)
@@ -7633,7 +7674,7 @@ if show_tests then
   open GlobVar;
   val _ = print_endl "";
   val _ = print_endl "TEST: def_to_intro";
-  val th1 = (SetDef vB (LVariable_id vx));
+  val th1 = (SetDef lvB (LVariable_id vx));
   val _ = Thm_show th1;
   val th2 = inst (EInject (HLR (VClass ctB))) th1; (* error here *)
   val _ = Thm_show th2;
@@ -8337,7 +8378,7 @@ fun example_elementary () = (
     val _ = print "th5 : ";
     val _ = Thm_show th5;
 
-    val th1 = Weak (Ctx_EQuote (XCtx [((*Fm_EQuote*) (In ctB ctx))])) (SetDef vB (LVariable_id vx));
+    val th1 = Weak (Ctx_EQuote (XCtx [((*Fm_EQuote*) (In ctB ctx))])) (SetDef lvB (LVariable_id vx));
     val _ = print "th1 : ";
     val _ = Thm_show th1;
     val th2 = inst (EInject (HLR (VClass ctB))) th1;
@@ -8394,10 +8435,10 @@ fun example_theories () = (
     val _ = newsubsection (
       "Theories"
     );
-
-    val _ = print_endl ("Let "^(Theory_Expression_dStr dStr_init Qau)^" be Robinson's arithmetic.");
-    val _ = print_endl ("Let "^(Theory_Expression_dStr dStr_init Tau)^" be a recursively axiomatizable theory of classes. (The base theory of the proof assistant.)");
-    val _ = print_endl ("Let "^(Theory_Expression_dStr dStr_init Fau)^" be an extension(not recursively axiomatizable) of "^(Theory_Expression_dStr dStr_init Tau)^" (in the extension"^(*\n*)""^"\
+    val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Wau)^" be an arbitrary theory.");
+    val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Qau)^" be Robinson's arithmetic.");
+    val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Tau)^" be a recursively axiomatizable theory of classes. (The base theory of the proof assistant.)");
+    val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Fau)^" be an extension(not recursively axiomatizable) of "^(Theory_Expression_dStr dStr_init Tau)^" (in the extension"^(*\n*)""^"\
 \ of the language that has all Henkin constants), which is complete,"^(*\n*)""^"\
 \ and admits the reflection axiom.");
     val _ = print_endl ("The introducing of the types allows to hide both "^sGoedel^"'s encoding and decoding,"^(*\n*)""^" and to keep all variables on the same metalevel.");
@@ -8585,7 +8626,7 @@ fun example_set_theory () = (
     ;
     val _ = newsubsection
       "1) The empty class is a subclass of any class"
-    ; 
+    ;
     val emptysubx : Prop.Expression =
       (EInject (HP (PpSub (
         (EInject (HC (CpEmptySet)))
@@ -8605,6 +8646,10 @@ fun example_set_theory () = (
     **)
     ;
     val _ = Prop.Expression.show f008;
+    
+    val _ = newsubsection
+      "2) ..."
+    ; 
   in
     ()
   end
@@ -8619,20 +8664,61 @@ fun example_predicate_logic () = (
     ;
 
     val _ = newsubsection
-      "1) Instantiation"
+      "1) Instantiation (WIP)"
     ;
+    
 
-    val _ = ();
+    val finst : Prop.Expression = (
+      Impl 
+      (
+      Fora (TyVariable_id (vx,EVar vA))
+      (EVar vphi)      (*EInject (HP PpBot)*)
+      )
+      (EVar vphi)(*TODO*)
+      
+    )
+    val _ = print_endl "(todo: explicit substibstitutions)"
+    val _ = Prop.Expression.show finst;
+
     
     val _ = newsubsection
-      "2) Generalisation"
+      "2) Generalisation (WIP)"
     ;
+    val f001 = Truth
+      (EInject (HA (ApStmt (Wau, EVar vG (*ectx*), (Fm_EQuote 
+      (EVar vphi)
+      )))))
+    ;
+    val f002 = Truth
+      (EInject (HA (ApStmt (Wau, EVar vG (*ectx*), (Fm_EQuote 
+      
+      (
+      Fora (TyVariable_id (vx,EVar vA))
+      (EVar vphi)      (*EInject (HP PpBot)*)
+      )
+
+      )))))
+    ;
+
+    val fgeneralisation : Prop.Expression = (
+      Impl
+      (
+        f001
+      )
+      
+      (
+        f002
+      )      
+    )
+    val _ = print_endl "\\forall (\\phi:\\Fm), (x is not free in G) ->";
+    val _ = Prop.Expression.show fgeneralisation;
 
     val _ = ();
     (*DEL
     val _ = print_endl ("1) Instantiation");
     val _ = print_endl ("2) Generalisation");
     *)
+    val _ = print_endl "(A theory W is assumed here to contain only formulas without free variables, so the variable x has no free occurences in any formula of a set of formulas [|Dec(Theory.Expression)(W)|].)";
   in
     ()
   end
