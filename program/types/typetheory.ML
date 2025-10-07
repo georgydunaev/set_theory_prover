@@ -377,7 +377,6 @@ datatype
  ('Class, 'Prop, 'Family, 'Large_Col, 'Small_Obj) Large_Obj_p =
   (**** Arbitrary, potentially large objects: ****)
     VClass      of  'Class
-
   | VSmall_Obj  of  'Small_Obj
   | VProp       of  'Prop
   | VFamily     of  'Family
@@ -469,10 +468,10 @@ datatype
   *)
   | PpFora  of 'Large_Col * 'Class_Prop_Fn
   | PpExis  of 'Large_Col * 'Class_Prop_Fn
-(* TODO
-  | PpFora  of 'K_Prop_Fn
-  | PpExis  of 'K_Prop_Fn
-*)
+(* TODO: *)
+  | PpYFora  of 'K_Prop_Fn
+  | PpYExis  of 'K_Prop_Fn
+(* ----- *)
 (** For quantifiers, "type of variable" must be stated explicitly for variable binding. **)
 (*| FTruth  of 'Class * 'Class * 'Class *)
 
@@ -557,6 +556,12 @@ Class_Prop_Fn_Expre =?= Fm_LBound
 
 type String_t = string; (* don't move it *)
 
+(*new:*)
+datatype ('K_Prop_Fn,'Large_Col) TyPredicate_p =
+  TyPpDef of 'K_Prop_Fn
+| TyPpEmb of 'Large_Col
+;
+
 datatype ('Class_Prop_Fn,'Large_Col) LPredicate_p =
   LPpDef of 'Class_Prop_Fn
 | LPpEmb of 'Large_Col
@@ -613,6 +618,7 @@ and Char_List_Expression =
 (**
     (LVariable_Expre sion) * (Prop_Expre sion)
 **)
+(**1**)
 and 'a_Expression LBound_t =
   LBound_id of
     (
@@ -625,6 +631,20 @@ and 'a_Expression_Expre erpxE_LBound_Expre =
           LVariable_Expre sion,
       'a_Expression_Expre sion
     ) AnyBound_p
+and LPredicate_t =
+  LPredicate_id of
+    (
+       Prop_Expre sion LBound_t,
+       Large_Col_Expre sion
+    ) LPredicate_p
+and LPredicate_Expre =
+  HLD of
+    (
+      Prop_Expre sion expre erpxE_LBound_Expre sion,
+                    Large_Col_Expre sion expre sion
+    ) LPredicate_p
+  (** === ((Prop_Expre sion) LBound) **)
+(**2**)    
 and 'a_Expression TyBound_t =
   TyBound_id of
     (
@@ -637,27 +657,22 @@ and 'a_Expression_Expre erpxE_TyBound_Expre =
          TyVariable_Expre sion,
       'a_Expression_Expre sion
     ) AnyBound_p
+and TyPredicate_t =
+  TyPredicate_id of
+    (
+       Prop_Expre sion TyBound_t,
+       Large_Col_Expre sion
+    ) TyPredicate_p
 (*
 and TyPredicate_Expre =
   HYD of
-    (Prop_Expre sion Expre erpxE_LBound_Expre sion,
-     Large_Col_Expre sion) TyPredicate_p
-*)
-(* STOP. Try "LPredicate_Expre". Why? *)
-and LPredicate_t =
-  LPredicate_id of
     (
-       Prop_Expre sion LBound_t,
+      Prop_Expre sion Expre erpxE_LBound_Expre sion,
        Large_Col_Expre sion
-    ) LPredicate_p
-(**)
-and LPredicate_Expre =
-  HLD of
-    (
-      Prop_Expre sion expre erpxE_LBound_Expre sion,
-                    Large_Col_Expre sion expre sion
-    ) LPredicate_p
-  (** === ((Prop_Expre sion) LBound) **)
+    ) TyPredicate_p
+*)
+and TyBound_Prop_t =
+  TyBound_Prop_id of Prop_Expre sion TyBound_t
 and Class_Expre =
   HC of
     (
@@ -670,9 +685,8 @@ Ideologically,
 "LPredicate_t === (Class_Prop_Fn_Expression)", but
 "LPredicate_Expre" must be something different than
 "Class_Prop_Fn_Expression expre", since the binding of a variable must be treated in a special way.
-
-
 **)
+
 and Prop_Expre =  (* Fm = Prop.Expression *)
   HP of
     (
@@ -681,7 +695,9 @@ and Prop_Expre =  (* Fm = Prop.Expression *)
             Stmt_Expre sion,
       LPredicate_t (** LPredicate_Expre sion (Change to LBound_t ?)**),
            Class_Expre sion,
-           unit(*TODO*)
+   (TyPredicate_t)
+           (*Prop_Expre sion TyBound_t*)
+           (*TODO*)
     ) Prop_p
 (***
 The idea:

@@ -2971,6 +2971,30 @@ fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string =
       (Prop.Expression.dStr(*.hlp*) (addbind vty dsz)(*(cur:Nat.t) ((TyVariable_id (v,ty))::bound) (cnt:int)*) f(*true*))
     )
   end
+(*
+ | PpYExis (
+   TyPredicate_id (TyPpDef (
+     TyBound_id (AnyBind  ((TyVariable_id (v,ty)), f))
+   ))
+ ) =>
+*)
+ | PpYExis (
+   TyPredicate_id (TyPpDef (
+     TyBound_id (AnyBind (vty, f))
+   ))
+ ) =>
+  let
+    (*val vty = (TyVariable_id (v,ty))*)
+  in 
+    parenf flag (
+      sExis^
+      ""^
+      (TyVariable_toString (dsz:dStr.state) vty)^
+      ","^
+      (Prop.Expression.dStr(*.hlp*) (addbind vty dsz)(*(cur:Nat.t) ((TyVariable_id (v,ty))::bound) (cnt:int)*) f(*true*))
+    )
+  end
+
 (*****)
   | PpEq (t1,t2) => (Class.Expression.dStr dsz t1)^"="^(Class.Expression.dStr dsz t2)
 (*
@@ -8677,24 +8701,27 @@ fun example_predicate_logic () = (
       (EVar vphi)(*TODO*)
       
     )
-    val _ = print_endl "(todo: explicit substibstitutions)"
+    val _ = print_endl "(todo: add explicit substitutions)"
     val _ = Prop.Expression.show finst;
 
     
     val _ = newsubsection
       "2) Generalisation (WIP)"
     ;
+
     val f001 = Truth
       (EInject (HA (ApStmt (Wau, EVar vG (*ectx*), (Fm_EQuote 
-      (EVar vphi)
+        (EVar vphi)
       )))))
     ;
+
     val f002 = Truth
       (EInject (HA (ApStmt (Wau, EVar vG (*ectx*), (Fm_EQuote 
       
       (
-      Fora (TyVariable_id (vx,EVar vA))
-      (EVar vphi)      (*EInject (HP PpBot)*)
+        Fora
+        (TyVariable_id (vx,EVar vA))
+        (EVar vphi)      (*EInject (HP PpBot)*)
       )
 
       )))))
@@ -8705,19 +8732,22 @@ fun example_predicate_logic () = (
       (
         f001
       )
-      
       (
         f002
       )      
-    )
+    );
+
     val _ = print_endl "\\forall (\\phi:\\Fm), (x is not free in G) ->";
+
     val _ = Prop.Expression.show fgeneralisation;
 
     val _ = ();
+
     (*DEL
     val _ = print_endl ("1) Instantiation");
     val _ = print_endl ("2) Generalisation");
     *)
+
     val _ = print_endl "(A theory W is assumed here to contain only formulas without free variables, so the variable x has no free occurences in any formula of a set of formulas [|Dec(Theory.Expression)(W)|].)";
   in
     ()
