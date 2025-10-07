@@ -3038,7 +3038,24 @@ DELETE LATER*******)
     | PpCF n => n
 
     | PpClosure f => "Closure("^(Prop.Expression.dStr (flagon dsz) f)^")"
+    | PpSubst (bf,loe) => (*of 'K_Prop_Fn * 'Value*) (
+      case bf of
+        Fm_TyBound_id (TyBound_id (AnyBind (vty, pe))) => (
+      case vty of
+        TyVariable_id (v,ty) => (
+          parenf flag (
+            (Prop.Expression.dStr dsz pe)
+            ^"["^
+            (Large.Obj.Expression.dStr dsz loe)
+            ^"/"^
+            (TyVariable.dStr dsz vty)
+            ^"]"
+          )
+        )
+        )
+      )
     | _ => "??1"
+
   end
 );
 (*
@@ -4524,7 +4541,7 @@ fun Fm_TyBound_simsubst
   case vty of 
     TyVariable_id (v,ty) => (
   let
-    val wty = vty (* TODO! *)
+    val wty = vty (** TODO! (type may also depend) **)
     val newfopt = Prop.Expression.simSubst ssz f 
   in
     case newfopt of
@@ -8777,10 +8794,24 @@ fun example_predicate_logic () = (
       Fora (TyVariable_id (vx,EVar vA))
       (EVar vphi)      (*EInject (HP PpBot)*)
       )
-      (EVar vphi)(*TODO*)
+      (EInject (HP (PpSubst      
+        (
+          (Fm_TyBound_id (TyBound_id (AnyBind (
+            (TyVariable_id (vx,EVar vA))
+            ,
+            (EVar vphi)
+          ))))
+        ,
+          (EVar vt)
+          (*(EInject (HLR (VClass (EVar vt))))*)
+        )
+      )))
+      (*TODO*)
       
     )
+    (*
     val _ = print_endl "(todo: add explicit substitutions)"
+    *)
     val _ = Prop.Expression.show finst;
 
     
@@ -8856,12 +8887,14 @@ fun example_WIP_003 () = (
 fun example_WIP_004 () = (
   let
     open GlobVar;
+(**
     val _ = print
 ("\
 \Host functional symbols:\n\
 \(DecProp : Class.Expression -> Prop.Expression),\n\
 \(EncProp : Prop.Expression -> Class.Expression).\n\
 \ ");
+**)
   in
     ()
   end
@@ -8962,7 +8995,7 @@ thm: (A non-empty) --> (c(A) defined)
 fun main() = (
   use_color ();
   main_DEMO ();
-
+  print_endl "";
   ()
 );
 

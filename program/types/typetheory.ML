@@ -387,6 +387,9 @@ There are two typings:
 
 *)
   | VDec        of ('Class) * ('Large_Col)
+  (**? No. Via expr. 
+  | VValue of
+  **)
 (**
 If a class "c" is indeed in the conglomerate "lo".
 Then "VDec (c, li)" is a large object of a collection "li".
@@ -401,7 +404,13 @@ Therefore all large collections are required to be non-empty.
 
 (***)
 
-datatype ('Small_Obj_Expression,'Class,'Class_Prop_Fn) Class_p =
+datatype
+  (
+    'Small_Obj_Expression,
+    'Class,
+    'Class_Prop_Fn,
+    'Value
+  ) Class_p =
   (** 'Class means 'self here **)
   (** An arbitrary class constant(for demo): **)
     Cpc
@@ -432,6 +441,8 @@ datatype ('Small_Obj_Expression,'Class,'Class_Prop_Fn) Class_p =
   | CpEnc   of 'Small_Obj_Expression (* === 'SetTerm *)
   (** use only "Small.Obj.Expression" for this polytype **)
 (************)
+  (** free variables of a large object explression **)
+  | CpFV    of 'Value
 ;
 
 
@@ -449,7 +460,8 @@ datatype
          'Stmt,
          'Class_Prop_Fn,
          'Class,
-         'K_Prop_Fn
+         'K_Prop_Fn,
+         'Value
  (** 'K_Prop_Fn is a (huge) collection of functions with from an arbitrary collection (which must be at most large) to Prop **)
   ) Prop_p =
 (** 'Prop means 'self here **)
@@ -495,7 +507,12 @@ datatype
   (** Experimental: **)
   (**========(Subst, Variant 1)=========**)
   | PpSubst of 'Prop * 'Class * Variable
+  (**========(Subst, Variant 2)=========**)
+  | PpSubst of 'Prop.Expression * 'Class.Expression * Variable
   *)
+  (**========(Explicit Subst, Variant 3)=========**)
+  | PpSubst of 'K_Prop_Fn * 'Value
+  (* todo? rename K_Prop_Fn into Value_Prop_Fn? *)
 ;
 
 datatype ('Theory, 'Ctx, 'Fm) Stmt_p =
@@ -680,7 +697,8 @@ and Class_Expre =
     (
        Small_Obj_Expre sion,
            Class_Expre sion,
-      LPredicate_t (** LPredicate_Expre sion **)
+      LPredicate_t (** LPredicate_Expre sion **),
+       Large_Obj_Expre sion
     ) Class_p
 (**
 Ideologically,
@@ -700,8 +718,8 @@ and Prop_Expre =  (* Fm = Prop.Expression *)
    (*(0) unit *)
    (*(1) (TyPredicate_t) *)
    (*(2) Prop_Expre sion TyBound_t *)
-      Fm_TyBound_t (*(3)*)
-           (*TODO*)
+   (*(3)*) Fm_TyBound_t,
+           Large_Obj_Expre sion  (*as 'Value *)
     ) Prop_p
 (***
 The idea:
