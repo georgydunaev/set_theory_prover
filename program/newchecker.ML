@@ -1445,6 +1445,14 @@ fun semantics (va:Large.Obj.Expression):Class.Expression =
 ; (* Maybe it need to be better defined. *)
 **)
 (*todo*)
+
+val boxedA_Expression =
+   EInject (HLI (OConstructor (UExpression (EVar GlobVar.vA))));
+
+val lazyboxedA_Expression =
+   EInject (HLI (OConstructor (UExpression (ELazy (EVar GlobVar.vA)))));
+
+
 fun Ctx_isEmpty ((XCtx l):Ctx) : bool = (List.null l);
 
 fun Ctx_Expression_isEmpty (gt:Ctx.Expression) : bool = (
@@ -2365,6 +2373,11 @@ Large.Col.Expre.dStr_ref := Large_Col_Expre_dStr;
 
 Large.Col.Expression.dStr_ref := sion_dStr Large.Col.Expression.Expression.dStr(*_ref*) Large.Col.Expre.dStr;
 
+
+(**
+Large.Col.Expression.Expression.dStr_ref := sion_dStr Large.Col.Expression.Expression.Expression.dStr(*_ref*) Large.Col.Expression.Expre.dStr;
+**)
+
 (*DELDELDEL
 fun Large_Col_Expression_dStr dsz lch = (
 HLI
@@ -2815,6 +2828,8 @@ fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable
   | CpSets        => "Sets"
   | CpPower t     => sPow ^ "(" ^ (Class.Expression.dStr (dsz:dStr.state) t) ^ ")"
   | CpImage (t1,t2) => (Class.Expression.dStr (dsz:dStr.state) t1)^"["^(Class.Expression.dStr (dsz:dStr.state) t2)^"]"
+  | CpFV loe =>
+      ("FV("^(Large.Obj.Expression.dStr dsz loe)^")")
 (*
   | CpProp_Expression => "Prop_ExpressionCode"
   | CpTheory_Expression => "TheoryCode"
@@ -2928,7 +2943,7 @@ fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string = (
     | PpTop => sTop
       (*Prop_ExpressionVarOc_toString false (dsz:dStr.state) v*)
     | PpTruth s => (*(eTh, eG, eF)*)
-        (Stmt.Expression.dStr (dsz:dStr.state) s)
+        (Stmt.Expression.dStr ((*flagon*) dsz:dStr.state) s)
         (*(PpTruthToStmt_Expression bound (eTh, eG, eF))*)
 
 
@@ -3002,7 +3017,7 @@ DELETE LATER*******)
       ""^
       (TyVariable_toString (dsz:dStr.state) vty)^
       ","^
-      (Prop.Expression.dStr (addbind vty dsz) f)
+      (Prop.Expression.dStr (flagon (addbind vty dsz)) f)
     )
     | PpExis (
        Fm_TyBound_id (
@@ -3014,7 +3029,7 @@ DELETE LATER*******)
       ""^
       (TyVariable_toString (dsz:dStr.state) vty)^
       ","^
-      (Prop.Expression.dStr(*.hlp*) (addbind vty dsz)(*(cur:Nat.t) ((TyVariable_id (v,ty))::bound) (cnt:int)*) f(*true*))
+      (Prop.Expression.dStr(*.hlp*) (flagon (addbind vty dsz))(*(cur:Nat.t) ((TyVariable_id (v,ty))::bound) (cnt:int)*) f(*true*))
     )
 (*****)
     | PpEq (t1,t2) => (Class.Expression.dStr dsz t1)^"="^(Class.Expression.dStr dsz t2)
@@ -3210,7 +3225,7 @@ structure tmp = Assign1(Ctx.Expression);
 
 
 fun
-  Stmt_Expre_dStr (dsz:dStr.state) (HA A:Stmt.Expre) : string = (
+  Stmt_Expre_dStr (dsz:dStr.state) (HA A:Stmt.Expre) : string = ((* "("^( *)
     case A of
       (ApStmt (th, tc, tf)) => (*=> Prop_ExpressionVarOc_toString false (dsz:dStr.state) v*)
 (Theory.Expression.dStr (dsz:dStr.state) th) ^ (
@@ -3239,13 +3254,16 @@ fun
     )*)
   end
     ) ^ sDerives ^ (Prop.Expression.Expression.dStr (dsz:dStr.state) tf)
- )
+(* )^")" *))
 ;
 val _ = (Stmt.Expre.dStr_ref := Stmt_Expre_dStr);
 
-fun Stmt_Expression_dStr (dsz:dStr.state) (eth:Stmt.Expression) : string = (
+fun Stmt_Expression_dStr
+  (dsz:dStr.state)
+  (eth:Stmt.Expression)
+  : string = (
 (*print_endl "wqe";*)
-    sion_dStr Stmt.Expression.Expression.dStr(*_ref*) Stmt.Expre.dStr dsz eth
+    sion_dStr Stmt.Expression.Expression.dStr(*_ref*) Stmt.Expre.dStr ((*flagoff*) dsz) eth
 );
 
 Stmt.Expression.dStr_ref := Stmt_Expression_dStr;
@@ -8612,7 +8630,7 @@ fun example_Loeb () = (
       let
       (*val stm1 = Stmt_Expression Tau ectx (CMetaProp_Expression (CMetaClass tphi));*)
         val stm1 = Stmt_Expression Tau ectx efphi(*(Fm_EQuote fphi)*);
-        val _ = Stmt_Expression_dStr dStr_init stm1;
+        val _ = Stmt.Expression.dStr dStr_init stm1;
     (*  val _ = print_endl ("03");*)
         val f001 = Truth stm1;
 
@@ -8789,6 +8807,17 @@ fun example_predicate_logic () = (
     
 
     val finst : Prop.Expression = (
+      (
+        Fora
+        (TyVariable_id (vt,lazyboxedA_Expression))
+        (
+
+
+     Truth
+      (EInject (HA (ApStmt (Wau, ELazy (EVar vG) (*ectx*), (Fm_EQuote (
+
+
+
       Impl 
       (
       Fora (TyVariable_id (vx,EVar vA))
@@ -8807,7 +8836,13 @@ fun example_predicate_logic () = (
         )
       )))
       (*TODO*)
-      
+
+
+      ))))))
+
+
+))      
+
     )
     (*
     val _ = print_endl "(todo: add explicit substitutions)"
@@ -8819,14 +8854,30 @@ fun example_predicate_logic () = (
       "2) Generalisation (WIP)"
     ;
 
+    val f000 = (
+            (EInject (HP (PpNeg
+            (EInject (HP (PpIn
+            (
+            EVar vx(**TODO FIX, IT MUST BE EMBEDDED!**)
+            (*(TyVariable_id (vx,EVar vA))*)
+            ,
+            (EInject (HC (CpFV
+            (EInject (HLR (VClass (EVar vG)))) (*TODO*)
+            )))
+            )
+            )))
+            )))
+    );
+    (*of 'Value*)
+
     val f001 = Truth
-      (EInject (HA (ApStmt (Wau, EVar vG (*ectx*), (Fm_EQuote 
+      (EInject (HA (ApStmt (Wau, ELazy (EVar vG) (*ectx*), (Fm_EQuote 
         (EVar vphi)
       )))))
     ;
 
     val f002 = Truth
-      (EInject (HA (ApStmt (Wau, EVar vG (*ectx*), (Fm_EQuote 
+      (EInject (HA (ApStmt (Wau, ELazy (EVar vG) (*ectx*), (Fm_EQuote 
       
       (
         Fora
@@ -8838,13 +8889,25 @@ fun example_predicate_logic () = (
     ;
 
     val fgeneralisation : Prop.Expression = (
+      (
+        Fora
+        (TyVariable_id (vphi,TProp_Expression))
+        (
+      Impl
+      (
+        f000
+      )
+      ( 
       Impl
       (
         f001
       )
       (
         f002
-      )      
+      )
+      )
+        )
+      )
     );
 
     val _ = print_endl "\\forall (\\phi:\\Fm), (x is not free in G) ->";
