@@ -1625,13 +1625,21 @@ fun Fora ((TyVariable_id (v,ty)):TyVariable) f =
 fun Exis ((TyVariable_id (v,ty)):TyVariable) f =
   FExis (ty, fu2 (Bind v f));
 **)
-(* monstrosity*)
+(*DELETE LATER
+(* monstrosity: *)
 fun fntmp v f = LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable_id v),f))))
 
 fun Fora (TyVariable_id (v,ty):TyVariable) f =
   FFora (ty, (fntmp v f));
 fun Exis (TyVariable_id (v,ty):TyVariable) f =
   FExis (ty, (fntmp v f));
+*)
+
+fun Fora (vty:TyVariable) f =
+  FFora (Fm_TyBound_id (TyBound_id (AnyBind (vty, f))));
+fun Exis (vty:TyVariable) f =
+  FExis (Fm_TyBound_id (TyBound_id (AnyBind (vty, f))));
+
 (**)
 
 
@@ -2949,6 +2957,7 @@ fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string = (
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
  (* (Class.Expression.dStr [(TyVariable_id (v,ty))] (CEVar v)) *)
 (****TODO*)
+(*******DELETE LATER
     | PpFora (ty, LPredicate_id (LPpDef bvf)) =>
        parenf flag (sFora^""^(Prop_Expression_TyBound_dStr ty dsz bvf) )
 (*
@@ -2982,8 +2991,21 @@ fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string = (
   in 
   end
 *)
-    | PpYExis (
-       Prop_TyBound_id (
+DELETE LATER*******)
+    | PpFora (
+       Fm_TyBound_id (
+         TyBound_id (AnyBind (vty, f))
+       )
+      ) =>
+    parenf flag (
+      sFora^
+      ""^
+      (TyVariable_toString (dsz:dStr.state) vty)^
+      ","^
+      (Prop.Expression.dStr (addbind vty dsz) f)
+    )
+    | PpExis (
+       Fm_TyBound_id (
          TyBound_id (AnyBind (vty, f))
        )
       ) =>
@@ -3746,6 +3768,8 @@ fun TLPredicate_isFree ty
 ;
 
 
+fun Fm_TyBound_isFree _ _ = false;(*ToDo*)
+(*as in (TLPredicate_isFree ty (ifz:isFree.state) B)*)
 
 fun Prop_Expre_isFree (ifz:isFree.state)(HP A:Prop.Expre): bool =
   case A of
@@ -3756,12 +3780,10 @@ fun Prop_Expre_isFree (ifz:isFree.state)(HP A:Prop.Expre): bool =
   | PpIff  (f1, f2) => ((Prop.Expression.isFree (ifz:isFree.state) f1) orelse (Prop.Expression.isFree (ifz:isFree.state) f2))
   | PpAnd  (f1, f2) => ((Prop.Expression.isFree (ifz:isFree.state) f1) orelse (Prop.Expression.isFree (ifz:isFree.state) f2))
   | PpOr   (f1, f2) => ((Prop.Expression.isFree (ifz:isFree.state) f1) orelse (Prop.Expression.isFree (ifz:isFree.state) f2))
-  | PpFora (ty,B) =>
-    (TLPredicate_isFree ty (ifz:isFree.state) B)
-(*TLBound_isFree ty Prop.Expression.isFree (ifz:isFree.state) B*)
-  | PpExis (ty,B) =>
-    (TLPredicate_isFree ty (ifz:isFree.state) B)
-(*TLBound_isFree ty Prop.Expression.isFree (ifz:isFree.state) B*)
+  | PpFora b_vty_B =>
+    Fm_TyBound_isFree (ifz:isFree.state) b_vty_B
+  | PpExis b_vty_B =>
+    Fm_TyBound_isFree (ifz:isFree.state) b_vty_B
   | PpEq (t1,t2) => (
       (Class.Expression.isFree (ifz:isFree.state) t1)
         orelse
@@ -4491,8 +4513,37 @@ fun Restr_simSubst (ssz:simSubst.state) (r:Restr) : Restr =
   )
 end
 ;
-curry;
+
 (********)
+fun Fm_TyBound_simsubst
+    (ssz:simSubst.state)
+    (b_vty_B:Fm_TyBound_t)
+    : Fm_TyBound_t option = (
+  case b_vty_B of
+    Fm_TyBound_id (TyBound_id (AnyBind (vty, f))) => (
+  case vty of 
+    TyVariable_id (v,ty) => (
+  let
+    val wty = vty (* TODO! *)
+    val newfopt = Prop.Expression.simSubst ssz f 
+  in
+    case newfopt of
+      SOME newf => SOME (
+        Fm_TyBound_id (TyBound_id (AnyBind (wty, newf)))
+      )
+    | NONE => NONE
+  end
+  ))
+);
+
+
+(** REM
+fun
+  va1 (unary_f(*:Prop.Expression->Prop.Expression*)) (ssz:simSubst.state) (f:Prop.Expression) (*: Prop.Expression option*) =
+    Option.map unary_f (Prop.Expression.simSubst (ssz:simSubst.state) f)
+;
+**)
+
 fun
  Prop_Expression_simSubst (ssz:simSubst.state) (EInject (HP A):Prop.Expression) : Prop.Expression option =
 (**
@@ -4516,10 +4567,17 @@ fun
   | PpIff  (f1, f2) => va2 (curry PpIff ) (ssz:simSubst.state) f1 f2
   | PpAnd  (f1, f2) => va2 (curry PpAnd ) (ssz:simSubst.state) f1 f2
   | PpOr   (f1, f2) => va2 (curry PpOr  ) (ssz:simSubst.state) f1 f2
+(**DEL
   | PpFora (ty,LPredicate_id (LPpDef B)) =>
       Option.map (fn q=>PpFora (ty,LPredicate_id (LPpDef q))) ((TLBound_simSubst ty Prop.Expression.simSubst) (ssz:simSubst.state) B)
   | PpExis (ty,LPredicate_id (LPpDef B)) =>
       Option.map (fn q=>PpExis (ty,LPredicate_id (LPpDef q))) ((TLBound_simSubst ty Prop.Expression.simSubst) (ssz:simSubst.state) B)
+**)
+  | PpFora b_vty_B =>
+      (Option.map PpFora (Fm_TyBound_simsubst ssz b_vty_B))
+  | PpExis b_vty_B =>
+      (Option.map PpExis (Fm_TyBound_simsubst ssz b_vty_B))
+ 
 (*
   | PpFora (v, f) => va1 (Fora v) (v::acc) (clean_rl v rl) (aqtcnt:Nat.t) f
   | PpExis (v, f) => va1 (Exis v) (v::acc) (clean_rl v rl) (aqtcnt:Nat.t) f

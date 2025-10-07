@@ -466,11 +466,13 @@ datatype
   | FSimpleFora of 'Class_Prop_Fn
   | FSimpleExis of 'Class_Prop_Fn
   *)
+(**
   | PpFora  of 'Large_Col * 'Class_Prop_Fn
   | PpExis  of 'Large_Col * 'Class_Prop_Fn
+**)
 (* TODO: *)
-  | PpYFora  of 'K_Prop_Fn
-  | PpYExis  of 'K_Prop_Fn
+  | PpFora  of 'K_Prop_Fn
+  | PpExis  of 'K_Prop_Fn
 (* ----- *)
 (** For quantifiers, "type of variable" must be stated explicitly for variable binding. **)
 (*| FTruth  of 'Class * 'Class * 'Class *)
@@ -671,8 +673,8 @@ and TyPredicate_Expre =
        Large_Col_Expre sion
     ) TyPredicate_p
 *)
-and Prop_TyBound_t =
-  Prop_TyBound_id of Prop_Expre sion TyBound_t
+and Fm_TyBound_t =
+  Fm_TyBound_id of Prop_Expre sion TyBound_t
 and Class_Expre =
   HC of
     (
@@ -698,7 +700,7 @@ and Prop_Expre =  (* Fm = Prop.Expression *)
    (*(0) unit *)
    (*(1) (TyPredicate_t) *)
    (*(2) Prop_Expre sion TyBound_t *)
-   Prop_TyBound_t (*(3)*)
+      Fm_TyBound_t (*(3)*)
            (*TODO*)
     ) Prop_p
 (***
