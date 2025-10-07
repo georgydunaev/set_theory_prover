@@ -6801,7 +6801,7 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation =
     PpExis (ty, (LPredicate_id (LPpDef (LBound_id (AnyBind (LVariable_id x,A)))))) =>
 **)
   (case ExA of
-    PpFora (Fm_TyBound_id (TyBound_id (AnyBind (TyVariable_id (x,ty), A)))) =>
+    PpExis (Fm_TyBound_id (TyBound_id (AnyBind (TyVariable_id (x,ty), A)))) =>
   (
   if (disj_list (map (Prop.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) ((EInject (HP B))::(EInject (HP ExA))::l))) then
     raise (excErr "ExisL_tac: a free variable chosen!")
@@ -6885,9 +6885,13 @@ fun ForaL_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
   (case Ant of
     []     => (raise (excErr "ForaL_tac: the context is empty."))
   | (EInject (HP FxA))::l =>
+(**DEL
   (case FxA of
    (*PpFora (ty,(LBind (x,A))) =>*)
      PpFora (ty,(LPredicate_id (LPpDef (LBound_id (AnyBind (LVariable_id x,A)))))) =>
+**)
+  (case FxA of
+    PpFora (Fm_TyBound_id (TyBound_id (AnyBind (TyVariable_id (x,ty), A)))) =>
 (
   let
     val Atx_opt = (Prop_Expression_subst va Nat.zero x A)
@@ -6943,8 +6947,12 @@ fun ExisR_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
       (EInject (HInject (EInject (HP Kon))))
     )
     ))) =>
+(**DEL
   (case Kon of
     PpExis (ty, (LPredicate_id (LPpDef (LBound_id (AnyBind (LVariable_id x,A)))))) => (
+**)
+  (case Kon of
+    PpExis (Fm_TyBound_id (TyBound_id (AnyBind (TyVariable_id (x,ty), A)))) => (
 (*    FExis (ty,(LBind (x,A))) => *)
   let
     val Atx_opt = (Prop_Expression_subst va Nat.zero x A)
@@ -7716,10 +7724,13 @@ fun inst (va:Large.Obj.Expression)(th:Thm): Thm =
         theor,
         tga,
         (EInject (HInject (EInject (HP (
+(**DEL
           PpFora (
             ty,
             (LPredicate_id (LPpDef (LBound_id (AnyBind  (LVariable_id x,B)))))
           )
+**)
+    PpFora (Fm_TyBound_id (TyBound_id (AnyBind (TyVariable_id (x,ty), B))))
         )))))
       )
     ))) => (
