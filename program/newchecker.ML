@@ -6639,7 +6639,7 @@ fun ForaR_tac (y:Variable)(*(ty:Large.Type)*)(g:Goal) : Goal list * Validation =
 
 
   (case Kon of
-    PpFora (Fm_TyBound_id (TyBound_id (AnyBind (TyVariable_id (x,ty), A)))) => 
+    PpFora (Fm_TyBound_id (TyBound_id (AnyBind (TyVariable_id (x,ty), A)))) =>
 (**DEL
   (case Kon of
     PpFora (ty,(LPredicate_id (LPpDef (LBound_id (AnyBind (LVariable_id x,A)))))) =>
@@ -6794,9 +6794,14 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation =
   (case Ant of
     [] => raise (excErr "ExisL_tac: quantifier not found")
   | (EInject (HP ExA))::l =>
+
+(**DEL
   (case ExA of
     (*PpExis (ty,(LBind (x,A))) =>*)
     PpExis (ty, (LPredicate_id (LPpDef (LBound_id (AnyBind (LVariable_id x,A)))))) =>
+**)
+  (case ExA of
+    PpFora (Fm_TyBound_id (TyBound_id (AnyBind (TyVariable_id (x,ty), A)))) =>
   (
   if (disj_list (map (Prop.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) ((EInject (HP B))::(EInject (HP ExA))::l))) then
     raise (excErr "ExisL_tac: a free variable chosen!")
