@@ -671,8 +671,8 @@ and TyPredicate_Expre =
        Large_Col_Expre sion
     ) TyPredicate_p
 *)
-and TyBound_Prop_t =
-  TyBound_Prop_id of Prop_Expre sion TyBound_t
+and Prop_TyBound_t =
+  Prop_TyBound_id of Prop_Expre sion TyBound_t
 and Class_Expre =
   HC of
     (
@@ -695,8 +695,10 @@ and Prop_Expre =  (* Fm = Prop.Expression *)
             Stmt_Expre sion,
       LPredicate_t (** LPredicate_Expre sion (Change to LBound_t ?)**),
            Class_Expre sion,
-   (TyPredicate_t)
-           (*Prop_Expre sion TyBound_t*)
+   (*(0) unit *)
+   (*(1) (TyPredicate_t) *)
+   (*(2) Prop_Expre sion TyBound_t *)
+   Prop_TyBound_t (*(3)*)
            (*TODO*)
     ) Prop_p
 (***

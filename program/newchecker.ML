@@ -2908,18 +2908,18 @@ Restr.Expression.dStr_ref := Restr_Expression_dStr;
 **)
 fun asd (LBound_id vty) = vty;
 
-fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string =
+fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string = (
   let
     val Class_Expression_dStr_st     = Class.Expression.dStr     (dsz:dStr.state);
     val Restr_dStr_st  = Restr.dStr (dsz:dStr.state);
     fun Prop_Expression_dStr_st_hlp b =  Prop.Expression.dStr ((if b then dsz else (flagon dsz)):dStr.state);
     val flag = (#field_flag dsz);
   in
-  case x of
-    PpBot => sBot
-  | PpTop => sTop
-    (*Prop_ExpressionVarOc_toString false (dsz:dStr.state) v*)
-  | PpTruth s => (*(eTh, eG, eF)*)
+    case x of
+      PpBot => sBot
+    | PpTop => sTop
+      (*Prop_ExpressionVarOc_toString false (dsz:dStr.state) v*)
+    | PpTruth s => (*(eTh, eG, eF)*)
         (Stmt.Expression.dStr (dsz:dStr.state) s)
         (*(PpTruthToStmt_Expression bound (eTh, eG, eF))*)
 
@@ -2936,21 +2936,21 @@ fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string =
     end
     *)
 (*  ("Prop_ExpressionCodeToProp_Expression("^(Class.Expression.dStr bound t)^")") (*Prop_Expression_decode, Prop_ExpressionCodeToProp_Expression *) *)
-  | PpNeg f => ""^sNeg^""^(Prop.Expression.dStr (flagon dsz) f)^""
-  | PpImpl (f1, f2) => parenf flag ((Prop.Expression.dStr (flagon dsz) f1)^sImpl^(Prop.Expression.dStr (flagon dsz) f2))
-  | PpIff  (f1, f2) =>
-   parenf true (
-     (Prop.Expression.dStr (flagon dsz) f1)
-       ^ sIff ^
-     (Prop.Expression.dStr (flagon dsz) f2)
-   )
-  | PpAnd  (f1, f2) => parenf flag ((Prop.Expression.dStr (flagon dsz) f1)^sAnd ^(Prop.Expression.dStr (flagon dsz) f2))
-  | PpOr   (f1, f2) => parenf flag ((Prop.Expression.dStr (flagon dsz) f1)^sOr  ^(Prop.Expression.dStr (flagon dsz) f2))
+    | PpNeg f => ""^sNeg^""^(Prop.Expression.dStr (flagon dsz) f)^""
+    | PpImpl (f1, f2) => parenf flag ((Prop.Expression.dStr (flagon dsz) f1)^sImpl^(Prop.Expression.dStr (flagon dsz) f2))
+    | PpIff  (f1, f2) =>
+     parenf true (
+       (Prop.Expression.dStr (flagon dsz) f1)
+         ^ sIff ^
+       (Prop.Expression.dStr (flagon dsz) f2)
+     )
+    | PpAnd  (f1, f2) => parenf flag ((Prop.Expression.dStr (flagon dsz) f1)^sAnd ^(Prop.Expression.dStr (flagon dsz) f2))
+    | PpOr   (f1, f2) => parenf flag ((Prop.Expression.dStr (flagon dsz) f1)^sOr  ^(Prop.Expression.dStr (flagon dsz) f2))
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
  (* (Class.Expression.dStr [(TyVariable_id (v,ty))] (CEVar v)) *)
 (****TODO*)
- | PpFora (ty, LPredicate_id (LPpDef bvf)) =>
-     parenf flag (sFora^""^(Prop_Expression_TyBound_dStr ty dsz bvf) )
+    | PpFora (ty, LPredicate_id (LPpDef bvf)) =>
+       parenf flag (sFora^""^(Prop_Expression_TyBound_dStr ty dsz bvf) )
 (*
 ((addbound (TyVariable_id ((asd bvf),ty))
 
@@ -2959,7 +2959,7 @@ fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string =
 =
 (LBound_id (AnyBind  ((LVariable_id v), f)))
 *)
- | PpExis (ty, LPredicate_id (LPpDef (LBound_id (AnyBind  ((LVariable_id v), f))))) =>
+    | PpExis (ty, LPredicate_id (LPpDef (LBound_id (AnyBind  ((LVariable_id v), f))))) =>
   let
     val vty = (TyVariable_id (v,ty))
   in 
@@ -2977,15 +2977,16 @@ fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string =
      TyBound_id (AnyBind  ((TyVariable_id (v,ty)), f))
    ))
  ) =>
-*)
- | PpYExis (
-   TyPredicate_id (TyPpDef (
-     TyBound_id (AnyBind (vty, f))
-   ))
- ) =>
   let
     (*val vty = (TyVariable_id (v,ty))*)
   in 
+  end
+*)
+    | PpYExis (
+       Prop_TyBound_id (
+         TyBound_id (AnyBind (vty, f))
+       )
+      ) =>
     parenf flag (
       sExis^
       ""^
@@ -2993,16 +2994,14 @@ fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string =
       ","^
       (Prop.Expression.dStr(*.hlp*) (addbind vty dsz)(*(cur:Nat.t) ((TyVariable_id (v,ty))::bound) (cnt:int)*) f(*true*))
     )
-  end
-
 (*****)
-  | PpEq (t1,t2) => (Class.Expression.dStr dsz t1)^"="^(Class.Expression.dStr dsz t2)
+    | PpEq (t1,t2) => (Class.Expression.dStr dsz t1)^"="^(Class.Expression.dStr dsz t2)
 (*
-  | PpExists t => paren(Class.Expression.dStr dsz t)^sExists
-  | PpUnique t => paren(Class.Expression.dStr dsz t)^sUnique
+    | PpExists t => paren(Class.Expression.dStr dsz t)^sExists
+    | PpUnique t => paren(Class.Expression.dStr dsz t)^sUnique
 *)
-  | PpIn  (t1,t2) => parenf flag ((Class.Expression.dStr dsz t1)^sIn^(Class.Expression.dStr dsz t2 ))
-  | PpIs  (t ,p ) => (
+    | PpIn  (t1,t2) => parenf flag ((Class.Expression.dStr dsz t1)^sIn^(Class.Expression.dStr dsz t2 ))
+    | PpIs  (t ,p ) => (
   if false then
       parenf true (
       (Class.Expression.dStr dsz t )^" "^(LPredicate.dStr dsz p)
@@ -3010,16 +3009,16 @@ fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string =
   else
     fofx (LPredicate.dStr dsz p) (Class.Expression.dStr dsz t)
   )
-  | PpSet  t      => parenf flag ((Class.Expression.dStr dsz t )^" set"                  )
-  | PpFunc t      => parenf flag ((Class.Expression.dStr dsz t )^" function"             )
-  | PpSub (t1,t2) => parenf flag ((Class.Expression.dStr dsz t1)^sSub^(Class.Expression.dStr dsz t2))
+    | PpSet  t      => parenf flag ((Class.Expression.dStr dsz t )^" set"                  )
+    | PpFunc t      => parenf flag ((Class.Expression.dStr dsz t )^" function"             )
+    | PpSub (t1,t2) => parenf flag ((Class.Expression.dStr dsz t1)^sSub^(Class.Expression.dStr dsz t2))
 
-  | PpCF n => n
+    | PpCF n => n
 
-  | PpClosure f => "Closure("^(Prop.Expression.dStr (flagon dsz) f)^")"
-  | _ => "??1"
+    | PpClosure f => "Closure("^(Prop.Expression.dStr (flagon dsz) f)^")"
+    | _ => "??1"
   end
-;
+);
 (*
 val _ = (Prop.Expre.dStr_ref := Prop_Expre_dStr);
 *)
