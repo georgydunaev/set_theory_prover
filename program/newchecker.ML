@@ -6636,8 +6636,14 @@ fun ForaR_tac (y:Variable)(*(ty:Large.Type)*)(g:Goal) : Goal list * Validation =
      (EInject (HInject (EInject (HP Kon))))
     )
     ))) =>
+
+
+  (case Kon of
+    PpFora (Fm_TyBound_id (TyBound_id (AnyBind (TyVariable_id (x,ty), A)))) => 
+(**DEL
   (case Kon of
     PpFora (ty,(LPredicate_id (LPpDef (LBound_id (AnyBind (LVariable_id x,A)))))) =>
+**)
   (
   if (disj_list (map (Prop.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) ( ((Fora (TyVariable_id (x,ty)) A)(*is it necessary?yes!*)::Ant)))) then
     raise (excErr "ForaR_tac: a free variable chosen.")
