@@ -697,7 +697,8 @@ and Class_Expre =
     (
        Small_Obj_Expre sion,
            Class_Expre sion,
-      LPredicate_t (** LPredicate_Expre sion **),
+      (**LPredicate_t (** LPredicate_Expre sion **),**)
+      Fm_TyBound_t,
        Large_Obj_Expre sion
     ) Class_p
 (**
@@ -1101,6 +1102,52 @@ A variable must remember its type.
 
 **)
 
+(*** Type Constants ***)
+
+fun smaf smty = EInject (HSI (SYpConstructor smty));
+fun larf laty = EInject (HLI (  OConstructor laty));
+
+val SYpVoid   = smaf UVoid;
+val SYpUnit   = smaf UUnit;
+val SYpBool   = smaf UBool;
+val SYpNat    = smaf UNat;
+val SYpChar   = smaf UChar;
+val SYpString = smaf UString;
+  (*...*)
+val SYpCtx   = smaf UCtx;
+val SYpPrf   = smaf UPrf;
+val SYpRestr = smaf URestr;
+  (* etc... *)
+  (** non-storable: **)
+val SYpStmt   = smaf UStmt;
+val SYpTheory = smaf UTheory;
+
+val SYpUn = smaf o UUn;
+
+val TSet        = EInject (HLI OSet);
+val TProp       = EInject (HLI OProp);
+val TClass      = EInject (HLI OClass);
+val TFamily     = EInject (HLI OFamily);
+
+
+(***
+val OProp_Expression = OSmallType (SYpLarge_TypeTerms (Fm_EQuote OProp));
+val PProp_Expression = PEmb OProp_Expression;
+val PProp     = PEmb OProp;
+***)
+
+val TProp_Expression =
+   EInject (HLI (OConstructor (UExpression TProp)));
+(*   OSmallType (SYpLarge_TypeTerms (Fm_EQuote OProp))*)
+val TFm = TProp_Expression;
+
+
+(***)
+
+
+
+
+
 type ('s, 'a) lens = {
   field_get : 's -> 'a,
   field_set : 'a -> 's -> 's
@@ -1109,11 +1156,12 @@ type ('s, 'a) lens = {
 
 type dStr_state =
 {
+  field_typ   : Large_Col_Expre sion,
   field_already_quoted   : bool,
   field_already_variable : bool,
   field_flag             : bool, (** **)
-  field_bound            : TyVarList (* BoundVars*)
-
+  field_bound            : TyVarList, (* BoundVars*)
+  field_isBinder         : bool
 (*
   field_cur   : Nat.t,
   field_bound : BoundVars,
@@ -1126,10 +1174,12 @@ type dStr_state =
 
 val dStr_init : dStr_state =
 {
+  field_typ              = TClass,
   field_already_quoted   = false,
   field_already_variable = false,
   field_flag             = true,
-  field_bound            = []
+  field_bound            = [],
+  field_isBinder         = false
 (*
   field_cur   = Nat.zero,
   field_bound = [],

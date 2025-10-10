@@ -490,6 +490,8 @@ val s28  ="\027(0\120\027(B"
   (* forall A: forall B: ((A = B) <-> ((A ⊆ B)/\(A ⊆ B)) ) *)
 
 (* coloring constants *)
+
+
 val         USUAL_COLOR = ref "";
 val BOUND_OBJ_VAR_COLOR = ref "";
 val  FREE_OBJ_VAR_COLOR = ref "";
@@ -502,6 +504,30 @@ val    SMALL_TYPE_COLOR = ref "";
 val          TYPE_COLOR = ref "";
 
 val                ENDL = ref "\n";
+
+
+fun use_color () =
+  USUAL_COLOR:=Color_Off(*NORMAL*);
+
+  BOUND_OBJ_VAR_COLOR:=IYellow(*YELLOW*);
+  FREE_OBJ_VAR_COLOR:=IRed(*RED*);
+
+  BOUND_FM_VAR_COLOR:=IBlue(*BLUE*);
+  FREE_FM_VAR_COLOR:=IPurple(*LBLUE*);
+
+  SMALL_TYPE_COLOR := IGreen ;
+        TYPE_COLOR := BGreen  ;
+
+  FM_VAR_COLOR:=Cyan(*LBLUE*);
+  ();
+
+use_color ();
+
+fun Colorise (COLOR:string ref) (s:string) : string =
+  (!COLOR) ^ (s) ^ (!USUAL_COLOR)
+  
+  
+  
 
 fun print_endl s = print (s^(!ENDL));
 

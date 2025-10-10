@@ -184,11 +184,3 @@ makecolor (textcol:int) (bgcol:int) (textintense:bool) (bgintense:bool)
               (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool) (has_bg:bool)
 end;
 
-
-
-
-
-
-
-
-
