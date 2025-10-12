@@ -709,8 +709,8 @@ fun TyVariable_dStr (dsz:dStr.state) (tyv:TyVariable) : string =
 case tyv of
   TyVariable_id (v, ty) =>
 (
-  "("^
-  (
+    "("
+  ^ (
     let
       val s = (Variable.dStr dsz v);
       val b = (List.exists (fn x => x = tyv) (#field_bound dsz));
@@ -724,10 +724,10 @@ case tyv of
     in
       Colorise col s
     end
-  )^
-  ":"^
-  (Large.Col.Expression.dStr dsz ty)^
-  ")"
+    )
+  ^ ":"
+  ^ (Large.Col.Expression.dStr (mkfree dsz) ty)
+  ^ ")"
 );
 
 TyVariable.dStr_ref := TyVariable_dStr;
@@ -771,10 +771,13 @@ fun stillva (dsz:dStr.state) : dStr.state =
 ;
 *)
 
-fun sion_dStr(*_hlp*) (*a_dStr:'a -> string*)
-(a_EE_dStr(*_ref*) : (dStr.state -> ('a_Expre sion expre sion) -> string)(*ref*) )
-(a_Expre_dStr  : dStr.state -> 'a_Expre -> string)
-(dsz:dStr.state) (ae:'a_Expre sion) : string = (
+fun sion_dStr(*_hlp*)
+  (*a_dStr:'a -> string*)
+  (a_EE_dStr(*_ref*): (dStr.state -> ('a_Expre sion expre sion) -> string)(*ref*) )
+  (a_Expre_dStr  : dStr.state -> 'a_Expre -> string)
+  (dsz:dStr.state)
+  (ae:'a_Expre sion)
+  : string = (
 (* print <...> not here! *)
   case (ae:'a_Expre sion) of
     EVar    (v:Variable) =>
@@ -788,7 +791,8 @@ fun sion_dStr(*_hlp*) (*a_dStr:'a -> string*)
         )
       )
       end
-      (*^")"*)(*^":(_)sion" ,":Var)"*)
+      (*^")"*)
+      (*^":(_)sion" ,":Var)"*)
   | EInject (c:'a_Expre) =>
 (* OK
       condquote (dsz:dStr.state) (a_Expre_dStr ((*alqu*)(*aqreset*) dsz:dStr.state) c)
@@ -2681,7 +2685,8 @@ end
 
 fun Small_Obj_Expre_dStr
   (dsz:dStr.state)
-  ((HSR sva):Small_Obj_Expre) : string = (
+  ((HSR sva):Small_Obj_Expre)
+  : string = (
 (*
   (optbegin (makestr (dsz:dStr.state) (*(cur:Nat.t) bound*) (EInject (HLR (VSmall_Obj (EInject (HSR sva))))))) ^
 *)
@@ -2696,8 +2701,17 @@ fun Small_Obj_Expre_dStr
   (*
   | SDpProp     f => (   Prop_Expression_dStr (dsz:dStr.state) f  )
   *)
-  | SDpDec (t,ty) => ((Colorise (ref ICyan) ("Dec"^(Small_Type_pp (dsz:dStr.state) ty)))^"("^(Class.Expression.dStr (dsz:dStr.state) t)^")"
-  ))
+  | SDpDec (t,ty) => (
+      (
+        Colorise
+        (ref ICyan) 
+        ("Dec"^(Small_Type_pp (dsz:dStr.state) ty))
+      )^
+      "("^
+      (Class.Expression.dStr (dsz:dStr.state) t)^
+      ")"
+    )
+  )
 (*  ^ (optend "")*)
 );
 val _ = (Small.Obj.Expre.dStr_ref := Small_Obj_Expre_dStr);
@@ -2714,9 +2728,13 @@ fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLR va):Large.Obj.Expre) : string = 
 *)
   | VDec (t,ty) =>
   (
-  (Colorise (ref ICyan) ("Dec"))
-  ^"("^(Large.Col.Expression.dStr (dsz:dStr.state) ty)^")"
-  ^"("^(Class.Expression.dStr (dsz:dStr.state) t)^")"
+    (Colorise (ref ICyan) ("Dec"))^
+    "("^
+    (Large.Col.Expression.dStr (dsz:dStr.state) ty)^
+    ")"^
+    "("^
+    (Class.Expression.dStr (dsz:dStr.state) t)^
+    ")"
   )
   (*(
   (Colorise (ref ICyan) ("Dec"^(Large_Type_pp (dsz:dStr.state) ty)))^"("^(Class.Expression.dStr (dsz:dStr.state) t)^")"
@@ -2766,14 +2784,28 @@ fun Theory_Expression_dStr (dsz:dStr.state) (th:Theory.Expression) : string = (
 
 
 fun
- Prop_Expression_TyBound_dStr (ty:Large.Type) (dsz:dStr.state) ((LBound_id bvf):Prop.Expression LBound) : string = (
- case bvf of
-   (AnyBind (LVariable_id v, f)) =>
- (TyVariable_toString (dsz:dStr.state) (TyVariable_id (v,ty))) ^
- "," ^
- (Prop.Expression.dStr(*_hlp*) (aqreset (addbind (TyVariable_id (v,ty)) dsz))
- (*(cur:Nat.t) ((TyVariable_id (v,ty))::bound) (cnt:int)*)
-   f (*true*))
+  Prop_Expression_TyBound_dStr
+  (ty:Large.Type)
+  (dsz:dStr.state)
+  ((LBound_id bvf):Prop.Expression LBound)
+  : string = (
+  case bvf of
+    (AnyBind (LVariable_id v, f)) =>
+      (
+        TyVariable_toString (dsz:dStr.state) (TyVariable_id (v,ty))
+      )
+    ^ ","
+    ^ (
+        Prop.Expression.dStr(*_hlp*)
+        (aqreset (addbind (TyVariable_id (v,ty)) dsz))
+        (*
+        (cur:Nat.t)
+        ((TyVariable_id (v,ty))::bound)
+        (cnt:int)
+        *)
+        f
+        (*true*)
+      )
 );
 
 fun
@@ -2782,19 +2814,20 @@ fun
 val _ = (Prop.Expression.LBound.dStr_ref := Prop_Expression_LBound_dStr);
 
 fun LPredicate_dStr
- (dsz:dStr.state)
-  ((LPredicate_id p):LPredicate) : string =
+  (dsz:dStr.state)
+  ((LPredicate_id p):LPredicate)
+  : string =
   case p of
     LPpDef (bvf : Prop.Expression LBound) =>
-      (Colorise (ref Cyan) ("Def"))
+        (Colorise (ref Cyan) ("Def"))
       ^ "("
       ^ (Prop.Expression.LBound.dStr dsz bvf)(* improvents are possible here*)
       ^ ")"
   | LPpEmb (ty : Large.Col.Expression) =>
-     (Colorise (ref Cyan) ("Emb"))
-     ^ "("
-     ^ (Large.Col.Expression.dStr (dsz:dStr.state) ty)
-     ^ ")"
+        (Colorise (ref Cyan) ("Emb"))
+      ^ "("
+      ^ (Large.Col.Expression.dStr (dsz:dStr.state) ty)
+      ^ ")"
   (* worse alternative: ( "is"^(Large_Type_pp dsz ty)) *)
 ;
 LPredicate.dStr_ref := LPredicate_dStr;
@@ -2805,13 +2838,17 @@ LPredicate.dStr_ref := LPredicate_dStr;
 *)
 (*****BEGIN*)
 
+fun Colorise_Const s = (
+  Colorise BOUND_OBJ_VAR_COLOR s
+);
+
 fun Class_Expre_dStr (dsz:dStr.state) ((HC X):Class.Expre) : string =
   case X of
-    Cpc     => ("c") (* letter of default color(white) means constant *)
+    Cpc     => (Colorise_Const "c") (* letter of default color(white) means constant *)
 (*
   | CpEps (v,f) => string_paren(sEps^(Class.Expression.dStr (CVO (v,CBound)))^":"^(Prop_Expression_dStr f))
-  | CpNone => "None"
-  | CpAny  => "Any"
+  | CpNone => Colorise_Const "None"
+  | CpAny  => Colorise_Const "Any"
 *)
   (* Control of the levels ? *)
   (*| CpKappa (LBind (v,f)) => "{"^(Class.Expression.dStr [(v,OClass)] (CEVar v))^"|"^(Prop_Expression_dStr ((v,OClass)::bound) f)^"}"*)
@@ -2826,21 +2863,47 @@ fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable
 (*
   | CpKappa (LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable_id v),f))))) =>
 *)
-    "{" ^
-    (TyVariable_toString (dsz:dStr.state) (TyVariable_id (v,TClass))) ^
-    "|" ^
-    (Prop.Expression.dStr (addbind (TyVariable_id (v,TClass)) dsz)(*(cur:Nat.t) ((v,OClass)::bound) (cnt:int)*) f) ^
-    "}"
-  | CpEmptySet    => sEmptySet
-  | CpSets        => "Sets"
-  | CpPower t     => sPow ^ "(" ^ (Class.Expression.dStr (dsz:dStr.state) t) ^ ")"
-  | CpImage (t1,t2) =>
-   (Class.Expression.dStr (dsz:dStr.state) t1)^
-   "["^
-   (Class.Expression.dStr (dsz:dStr.state) t2)^
-   "]"
-  | CpFV loe =>
-      ("FV("^(Large.Obj.Expression.dStr dsz loe)^")")
+  let
+    val new_dsz = (addbind (TyVariable_id (v,TClass)) dsz)
+  in
+      "{"
+    ^ (
+        TyVariable_toString
+        (mkbound dsz:dStr.state)
+        (TyVariable_id (v,TClass))
+      )
+    ^ "|"
+    ^ (
+        Prop.Expression.dStr
+        new_dsz
+        (*
+        (cur:Nat.t)
+        ((v,OClass)::bound)
+        (cnt:int)
+        *)
+        f
+      )
+    ^ "}"
+  end
+  | CpEmptySet    => Colorise_Const sEmptySet
+  | CpSets        => Colorise_Const "V" (*"Sets"*)
+  | CpPower t     =>
+        (Colorise_Const sPow)
+      ^ "("
+      ^ (Class.Expression.dStr (dsz:dStr.state) t)
+      ^ ")"
+  | CpImage (t1,t2) => (
+        (Class.Expression.dStr (dsz:dStr.state) t1)
+      ^ "["
+      ^ (Class.Expression.dStr (dsz:dStr.state) t2)
+      ^ "]"
+    )
+  | CpFV loe => (
+        (Colorise_Const "FV")
+      ^ "("
+      ^ (Large.Obj.Expression.dStr dsz loe)
+      ^ ")"
+    )
 (*
   | CpProp_Expression => "Prop_ExpressionCode"
   | CpTheory_Expression => "TheoryCode"
@@ -2950,8 +3013,8 @@ fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string = (
     val flag = (#field_flag dsz);
   in
     case x of
-      PpBot => sBot
-    | PpTop => sTop
+      PpBot => Colorise_Const sBot
+    | PpTop => Colorise_Const sTop
       (*Prop_ExpressionVarOc_toString false (dsz:dStr.state) v*)
     | PpTruth s => (*(eTh, eG, eF)*)
         (Stmt.Expression.dStr ((*flagon*) dsz:dStr.state) s)
@@ -2970,30 +3033,36 @@ fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string = (
     end
     *)
 (*  ("Prop_ExpressionCodeToProp_Expression("^(Class.Expression.dStr bound t)^")") (*Prop_Expression_decode, Prop_ExpressionCodeToProp_Expression *) *)
-    | PpNeg f => ""^sNeg^""^(Prop.Expression.dStr (flagon dsz) f)^""
+    | PpNeg f => (
+          ""
+        ^ sNeg
+        ^ ""
+        ^ (Prop.Expression.dStr (flagon dsz) f)
+        ^ ""
+      )
     | PpImpl (f1, f2) =>
       parenf flag (
-        (Prop.Expression.dStr (flagon dsz) f1)
-          ^ sImpl ^
-        (Prop.Expression.dStr (flagon dsz) f2)
+          (Prop.Expression.dStr (flagon dsz) f1)
+        ^ sImpl
+        ^ (Prop.Expression.dStr (flagon dsz) f2)
       )
     | PpIff  (f1, f2) =>
       parenf true (
-        (Prop.Expression.dStr (flagon dsz) f1)
-          ^ sIff ^
-        (Prop.Expression.dStr (flagon dsz) f2)
+          (Prop.Expression.dStr (flagon dsz) f1)
+        ^ sIff
+        ^ (Prop.Expression.dStr (flagon dsz) f2)
       )
     | PpAnd  (f1, f2) =>
       parenf flag (
-        (Prop.Expression.dStr (flagon dsz) f1)
-          ^ sAnd ^
-        (Prop.Expression.dStr (flagon dsz) f2)
+          (Prop.Expression.dStr (flagon dsz) f1)
+        ^ sAnd
+        ^ (Prop.Expression.dStr (flagon dsz) f2)
       )
     | PpOr   (f1, f2) =>
       parenf flag (
-        (Prop.Expression.dStr (flagon dsz) f1)
-          ^ sOr ^
-        (Prop.Expression.dStr (flagon dsz) f2)
+          (Prop.Expression.dStr (flagon dsz) f1)
+        ^ sOr
+        ^ (Prop.Expression.dStr (flagon dsz) f2)
       )
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
  (* (Class.Expression.dStr [(TyVariable_id (v,ty))] (CEVar v)) *)
@@ -3051,20 +3120,21 @@ DELETE LATER*******)
        )
       ) =>
       parenf flag (
-        sExis^
-        ""^
-        (TyVariable_toString (mkbound dsz:dStr.state) vty)^
-        ","^
-        (
-        Prop.Expression.dStr(*.hlp*) 
-        (flagon (addbind vty dsz))
-        (*(cur:Nat.t)
+          sExis
+        ^ ""
+        ^ (TyVariable_toString (mkbound dsz:dStr.state) vty)
+        ^ ","
+        ^ (
+          Prop.Expression.dStr(*.hlp*) 
+          (flagon (addbind vty dsz))
+          (*
+          (cur:Nat.t)
           ((TyVariable_id (v,ty))::bound)
           (cnt:int)
-        *)
-        f
-        (*true*)
-        )
+          *)
+          f
+          (*true*)
+          )
       )
 (*****)
     | PpEq (t1,t2) =>
@@ -8892,7 +8962,7 @@ fun example_set_theory () = (
     val _ = Prop.Expression.show f008;
     (***)
     val _ = newsubsection
-      "2) A definition of universal class"
+      "2) A definition of the universal class"
     ;
     
     val f009 : Prop.Expression = (
