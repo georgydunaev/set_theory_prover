@@ -59,7 +59,9 @@ type Bool_Expre = Bool Enumeration_Expre;
 
 
 (*********************)
+
 (** 4) Char **)
+
 type Char_t     = char;
 
 type Char       = Char_t;
@@ -159,7 +161,11 @@ and
 (*
 For easier creation of datatypes' expressions, datatypes are given as polytypes
 *)
-datatype ('Col, 'Large_Col) Constructors =
+datatype
+  (
+    'Col,
+    'Large_Col
+  ) Constructors =
   (**** Some basic programming-related constants of types: ****)
     U_WIP (** temporary "work in progress" type
               for debug purposes only **)
@@ -235,37 +241,44 @@ datatype ((*'Small_Type_LBound,*)
 *)
 ;
 
-datatype ('Large_Col, 'Small_Col(*,'LPredicate*)) Large_Col_p =
-    (* no variables here! *)
-    (* Terms of ? *)
-  (** user-defined conglomerates: **)
-(*todo
-    ODef of 'LPredicate
-*)
-  (**  pre-defined conglomerates: **)
-    OProp  (* (lam C, (C subset of { {} } ) ) , but may be better to keep underspecified *)
-  (* size of OProp is unspecified *)
-  | OSet (* contains all Small.Col if subtyping is enabled *)
-  (* (lam C, (C set)), aka  ((lam C, exists Q, (C in Q) /\ (C nonempty))
-  *)
-  (* OSet has class size *)
-  | OClass (* corresponds to predicate (lam C, Top) *)
-  (* OClass has conglomerate size *)
-  | OFamily (* OFamily has a big definition, see much later *)
+datatype
+  (
+    'Large_Col,
+    'Small_Col(*,
+    'LPredicate*)
+  ) Large_Col_p =
+    (**** Pre-defined conglomerates: ****)
+    OProp (** corresponds to
+      "(lam C, (C subset of { {} } ) )", 
+      but may be better to keep underspecified
+    **)
+    (** size of OProp is unspecified **)
+  | OSet 
+    (** corresponds to "(lam C, (C set))",
+     a.k.a. "((lam C, exists Q, (C in Q) /\ (C nonempty))"
+     **)
+    (*? contains all Small.Col if subtyping is enabled *)
+    (** OSet has class size **)
+  | OClass
+    (** corresponds to predicate "(lam C, \Top)" **)
+    (** OClass has conglomerate size **)
+  | OFamily
+    (** OFamily has a big definition (cf. the book),
+        it will be added later
+     **)
   (* OFamily has conglomerate size *)
   (* OSubtype (TyBind (x,X) ) *)
   (*
   ('LPredicate, 'localPredicate) Large_Col_p
   | OSubtype of 'localPredicate
   *)
-(*todo*)
+  (*todo?*)
   (**
   Any small coollection is (automatically) also a large collection:
   **)
-  | OSmall of 'Small_Col (** OBSOLETE:
+  | OSmall of 'Small_Col (** OBSOLETE?:
    it can be defined now.
   **)
-
   | OConstructor of ('Large_Col,'Large_Col) Constructors
 (** OConstructor is used instead of repeating
 small constructors.
@@ -278,17 +291,28 @@ This is done so the type of an expression
 is immediately availible at any time and requires no
 additional calculations.
 **)
-(**)
+(**todo?
+  | ODef of 'LPredicate (** user-defined conglomerates **)
+**)
 ;
 
 
 
 (* " PCheat_tree" *)
 datatype
-  ('Stmt, 'Prop_Expression, 'self, 'Ctx_Expression, 'Variable,'Theory_Expression,
-  'Large_Obj_Expression,'Large_Type,'Class_Expression,'LVariable,
-  'Prop_Expression_Expression,
-  'Prop_Expression_LBound
+  (
+    'Stmt,
+    'Prop_Expression,
+    'self,
+    'Ctx_Expression,
+    'Variable,
+    'Theory_Expression,
+    'Large_Obj_Expression,
+    'Large_Type,
+    'Class_Expression,
+    'LVariable,
+    'Prop_Expression_Expression,
+    'Prop_Expression_LBound
   ) Prf_p
  =
         PCheat_prf  of 'Stmt
@@ -374,7 +398,13 @@ Later, the universes will be added, but for now:
 
 (************ OLDCODE , todo: update! *)
 datatype
- ('Class, 'Prop, 'Family, 'Large_Col, 'Small_Obj) Large_Obj_p =
+  (
+    'Class,
+    'Prop,
+    'Family,
+    'Large_Col,
+    'Small_Obj
+  ) Large_Obj_p =
   (**** Arbitrary, potentially large objects: ****)
     VClass      of  'Class
   | VSmall_Obj  of  'Small_Obj
@@ -456,13 +486,13 @@ Large_Col_Expresaion === DefinableConglomerate
 datatype
   (
     'Large_Col,
-         'Prop,
-         'Stmt,
-         'Class_Prop_Fn,
-         'Class,
-         'K_Prop_Fn,
-         'Value
- (** 'K_Prop_Fn is a (huge) collection of functions with from an arbitrary collection (which must be at most large) to Prop **)
+    'Prop,
+    'Stmt,
+    'Class_Prop_Fn,
+    'Class,
+    'K_Prop_Fn,
+    'Value
+ (** "'K_Prop_Fn" is a (huge) collection of functions with from an arbitrary collection (which must be at most large) to Prop **)
   ) Prop_p =
 (** 'Prop means 'self here **)
   (**===========NECESSARY:=============**)
@@ -510,9 +540,9 @@ datatype
   (**========(Subst, Variant 2)=========**)
   | PpSubst of 'Prop.Expression * 'Class.Expression * Variable
   *)
-  (**========(Explicit Subst, Variant 3)=========**)
+  (**========(Explicit Substituion, Variant 3)=========**)
   | PpSubst of 'K_Prop_Fn * 'Value
-  (* todo? rename K_Prop_Fn into Value_Prop_Fn? *)
+  (* todo?: rename K_Prop_Fn into Value_Prop_Fn? *)
 ;
 
 datatype ('Theory, 'Ctx, 'Fm) Stmt_p =
@@ -525,8 +555,8 @@ datatype ('Fm_List) Ctx_p =
 ;
 *)
 
-datatype Theory_p =  (* todo: rename to (Theory_Expre sion)? *)
-  (* Predefined constants: *)
+datatype Theory_p =
+  (** Predefined constants: **)
     IpTau (** consistent, recursively axiomatizable foundational theory,
             it is being partially implemented, it is a metatheory of Fau  **)
   | IpFau (** completion of a foundational theory, not recursively axiomatizable **)
@@ -534,12 +564,12 @@ datatype Theory_p =  (* todo: rename to (Theory_Expre sion)? *)
   | IpWau (** arbitrary first order theory **)
 ;
 
-
 datatype
   ('a,'self) List_p =
     LpNil
   | LpCons of 'a * 'self
 ;
+
 (** For example, the usual list polytype can be defined this way:
 "
 datatype 'A List =
@@ -692,15 +722,34 @@ and TyPredicate_Expre =
 *)
 and Fm_TyBound_t =
   Fm_TyBound_id of Prop_Expre sion TyBound_t
+and Fm_LBound_t =
+  Fm_LBound_id of Prop_Expre sion LBound_t
 and Class_Expre =
   HC of
     (
-       Small_Obj_Expre sion,
-           Class_Expre sion,
-      (**LPredicate_t (** LPredicate_Expre sion **),**)
-      Fm_TyBound_t,
-       Large_Obj_Expre sion
+      Small_Obj_Expre sion, (** as "'Small_Obj_Expression"**)
+          Class_Expre sion, (** as "'Class" **)
+(**
+    MAYBE BETTER TO KEEP LPredicate?
+Kappa works not only for classes.
+It's better to Move it to "Value", so out of any type a subtype may be created.
+But then  it is not a memebership relation, but rather a typing relation. So keep LPredicate?
+**)
+      (*
+      LPredicate_t, (** as "'Class_Prop_Fn" **)
+      *)
+      (* or better
+      (LPredicate_Expre sion), (** as "'Class_Prop_Fn" **)?
+      *)
+      (* or better
+      Fm_TyBound_t, (** as "'Class_Prop_Fn" **)
+      *)
+      (* or better *)
+      Fm_LBound_t, (** as "'Class_Prop_Fn" **)
+      (**)
+      Large_Obj_Expre sion (** as "'Value" **)
     ) Class_p
+
 (**
 Ideologically,
 "LPredicate_t === (Class_Prop_Fn_Expression)", but
@@ -708,20 +757,32 @@ Ideologically,
 "Class_Prop_Fn_Expression expre", since the binding of a variable must be treated in a special way.
 **)
 
-and Prop_Expre =  (* Fm = Prop.Expression *)
+and Prop_Expre =
+  (** Meaning: "Fm = Prop.Expression" **)
+  (**
+    Q: Why not "Fm = Bool.Expression"?
+    A: Maybe because it may cause later in case one requires impredicative of both Prop and Set universes.
+    Confer to the following: https://proofassistants.stackexchange.com/questions/1551/why-not-have-prop-set-in-coq
+  **)
   HP of
     (
-       Large_Col_Expre sion,
-            Prop_Expre sion,
-            Stmt_Expre sion,
-      LPredicate_t (** LPredicate_Expre sion (Change to LBound_t ?)**),
-           Class_Expre sion,
+       Large_Col_Expre sion, (** as 'Large_Col **)
+            Prop_Expre sion, (** as 'Prop      **)
+            Stmt_Expre sion, (** as 'Stmt      **)
+      LPredicate_t,          (** as 'Class_Prop_Fn **)
+      (* Variants:
+      LPredicate_Expre sion 
+      (Or change to LBound_t?)
+      *)
+           Class_Expre sion, (** as 'Class     **)
+   (* Implementation: *)
    (*(0) unit *)
    (*(1) (TyPredicate_t) *)
    (*(2) Prop_Expre sion TyBound_t *)
-   (*(3)*) Fm_TyBound_t,
-           Large_Obj_Expre sion  (*as 'Value *)
+   (*(3)*) Fm_TyBound_t,        (** as 'K_Prop_Fn **)
+           Large_Obj_Expre sion (** as 'Value     **)
     ) Prop_p
+
 (***
 The idea:
 ==============

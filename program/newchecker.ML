@@ -192,7 +192,9 @@ val ePropTermNotFound  = "Formula not found in ctx.";
 val eBadSimSubst = "Bad simultaneous substitution.";
 
 
-val aqLens : (dStr.state, bool) lens = {
+type 'a dStr_lens = (dStr.state, 'a) lens;
+
+val aqLens : bool dStr_lens = {
   field_get = fn p => #field_already_quoted p,
   field_set = fn new_already_quoted => fn p => {
     (*
@@ -209,7 +211,7 @@ val aqLens : (dStr.state, bool) lens = {
   }
 }
 
-val avLens : (dStr.state, bool) lens = {
+val avLens : bool dStr_lens = {
   field_get = fn p => #field_already_variable p,
   field_set = fn new_already_variable => fn p => {
     field_typ              = #field_typ p,
@@ -221,7 +223,7 @@ val avLens : (dStr.state, bool) lens = {
   }
 }
 
-val flagLens : (dStr.state, bool) lens = {
+val flagLens : bool dStr_lens = {
   field_get = fn p => #field_flag p,
   field_set = fn new_flag => fn p => {
     field_typ              = #field_typ p,
@@ -233,7 +235,7 @@ val flagLens : (dStr.state, bool) lens = {
   }
 }
 
-val boundLens : (dStr.state, TyVarList) lens = {
+val boundLens : TyVarList dStr_lens = {
   field_get = fn p => #field_bound p,
   field_set = fn new_bound => fn p => {
     field_typ              = #field_typ p,
@@ -245,7 +247,7 @@ val boundLens : (dStr.state, TyVarList) lens = {
   }
 }
 
-val isBinderLens : (dStr.state, bool) lens = {
+val isBinderLens : bool dStr_lens = {
   field_get = fn p => #field_isBinder p,
   field_set = fn new_isBinder => fn p => {
     field_typ              = #field_typ p,
@@ -292,11 +294,8 @@ WHAT: forbid the use of function HInject and type expre.
  WHY: the type 'a_Expression must be an expression for real.
 *)
 (*****BAD
-fun EQuote (x:'a_Expre sion) : 'a_Expre sion expression = EInject (HInject x); (*suspicious! -_-*)
-*******************)
-(*
-type Variable = qVariable;
-*)
+fun EQuote (x:'a_Expre sion) : 'a_Expre sion expression = EInject (HInject x);
+*********)
 
 fun AList_HInject (A_HInject:'Char -> 'Char_Expre)
 (cl: 'Char list) : 'Char_Expre erpxE_List_Expre = (
@@ -318,7 +317,7 @@ fun vari (s:String) : String.Expression / Variable =
 *)
 fun vari (s:String) : Variable = Name s;
 
-val vx : Variable     = vari "x";
+val vx : Variable = vari "x";
 
 
 fun name (s:string) : Variable  = vari s;
@@ -338,7 +337,11 @@ val _ =
     ()
   end;
 
-fun sur0 (f:string->string) (dsz:dStr.state) (g_dsz_a:string) : string = (
+fun sur0
+  (f:string->string)
+  (dsz:dStr.state)
+  (g_dsz_a:string)
+  : string = (
   let
     val alreadyq : bool = (#field_already_quoted dsz)
   in
@@ -367,8 +370,6 @@ fun surroundnew_dStr (f:string->string) (g:dStr.state->'a->string) (dsz:dStr.sta
 fun condquotenew dsz g a = surroundnew_dStr string_termquote g dsz a;
 
 fun Expression_surround dsz g_dsz_a = sur0 string_termquote dsz g_dsz_a;
-
-
 
 
 (* OK
@@ -537,7 +538,7 @@ Char_List_Expre === (Char.List.Expre)
 *)
   case clh of
     LpNil  => ""
-  | LpCons ((ce,  ta):(Char.Expression) * (Char.List.Expression)) =>
+  | LpCons ((ce,ta):(Char.Expression) * (Char.List.Expression)) =>
       (special_Char_Expression_dStr (aqreset dsz) ce)
       ^""^
       (special_Char_List_Expression_dStr (alqu dsz) ((*EInject*) ((*HL*) ta)))
@@ -564,7 +565,7 @@ val Char_List_Expre_dStr = general_Char_List_Expre_dStr;
 (*FIRST: something different*)
 (*fun surr (f:string->string) (g_dsz:'a->string) (dsz:dStr.state) (a:'a) : string = *)
 
-fun Char_dStr       (_:dStr.state) (c :Char.t    ) : string =
+fun Char_dStr (_:dStr.state) (c :Char.t    ) : string =
   str ((*MyChar_to_char*) c)
 (* good
   surr string_charquote str dsz (Char2char c)
@@ -1650,11 +1651,14 @@ fun Exis (vty:TyVariable) f =
 
 (**)
 
-
+(*
 fun Class v f = CKappa (LPredicate_id (LPpDef (LBind v f)));
-
 fun Eps   v f =   CEps (LPredicate_id (LPpDef (LBind v f)));
 fun Iota  v f =  CIota (LPredicate_id (LPpDef (LBind v f)));
+*)
+fun Class v f = CKappa (Fm_LBound_id (LBind v f));
+fun Eps   v f =   CEps (Fm_LBound_id (LBind v f));
+fun Iota  v f =  CIota (Fm_LBound_id (LBind v f));
 
 val EmptySet    = CEmptySet   ;
 fun Power t     = CPower t    ;
@@ -2818,12 +2822,15 @@ fun fntmp v f = LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable_id v),f)))
 fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable_id v),f)))) => (v,f)
 
 *)
-(*| CpKappa (LBound_id (AnyBind (LVariable_id v,f))) => *)
+  | CpKappa (Fm_LBound_id (LBound_id (AnyBind (LVariable_id v,f)))) =>
+(*
   | CpKappa (LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable_id v),f))))) =>
+*)
     "{" ^
-  (TyVariable_toString (dsz:dStr.state) (TyVariable_id (v,TClass))) ^
+    (TyVariable_toString (dsz:dStr.state) (TyVariable_id (v,TClass))) ^
     "|" ^
-    (Prop.Expression.dStr (addbind (TyVariable_id (v,TClass)) dsz)(*(cur:Nat.t) ((v,OClass)::bound) (cnt:int)*) f) ^ "}"
+    (Prop.Expression.dStr (addbind (TyVariable_id (v,TClass)) dsz)(*(cur:Nat.t) ((v,OClass)::bound) (cnt:int)*) f) ^
+    "}"
   | CpEmptySet    => sEmptySet
   | CpSets        => "Sets"
   | CpPower t     => sPow ^ "(" ^ (Class.Expression.dStr (dsz:dStr.state) t) ^ ")"
@@ -3754,13 +3761,29 @@ fun Theory_Expre_isFree (ifz:isFree.state) (HI pth:Theory.Expre) : bool =
 
 Theory.Expre.isFree_ref := Theory_Expre_isFree;
 
-fun Theory_Expression_isFree (ifz:isFree.state) es =
+fun Theory_Expression_isFree
+  (ifz:isFree.state)
+  es
+  : bool =
   (sion_isFree Theory.Expre.isFree) ifz es;
 
 Theory.Expression.isFree_ref := Theory_Expression_isFree;
 
 
-fun LPrediacte_isFree (ifz:isFree.state) (LPredicate_id lr:LPredicate.t) : bool =
+fun Fm_LBound_isFree
+  (ifz:isFree.state)
+  (Fm_LBound_id pelb: Fm_LBound_t)
+  : bool = (
+    LBound_isFree
+    Prop.Expression.isFree
+    (ifz:isFree.state)
+    pelb
+);
+
+fun LPrediacte_isFree
+  (ifz:isFree.state)
+  (LPredicate_id lr:LPredicate.t)
+  : bool =
   case lr of
     LPpDef (a:Prop_Expre sion LBound_t) =>
       LBound_isFree Prop.Expression.isFree (ifz:isFree.state) a
@@ -3768,7 +3791,12 @@ fun LPrediacte_isFree (ifz:isFree.state) (LPredicate_id lr:LPredicate.t) : bool 
       Large.Col.Expression.isFree (ifz:isFree.state) b
 ;
 
-fun Class_Expre_isFree (ifz:isFree.state) (HC htp:Class.Expre) : bool =
+
+
+fun Class_Expre_isFree
+  (ifz:isFree.state)
+  (HC htp:Class.Expre)
+  : bool =
   let
     val (bovar:BoundVars)  = (#field_bovar  ifz)
     val (x:TyVariable) = (#field_x      ifz)
@@ -3778,7 +3806,12 @@ fun Class_Expre_isFree (ifz:isFree.state) (HC htp:Class.Expre) : bool =
       Cpc => false
 (*  | CEps (v, f) => if Variable_eq x v then false else (Prop.Expression.isFree bovar x f) *)
 (*  | CKappa B => LBoundProp.Expression.isFree bovar x B *)
+(**previous
     | CpKappa B => (LPredicate.isFree ifz B)
+**)
+    | CpKappa B => (Fm_LBound_isFree ifz B)
+
+
 (**LBound_isFree Prop.Expression.isFree (ifz:isFree.state) B**)
 (*CLam
     | CpLam t   => LBound_isFree Class_Expression_isFree (ifz:isFree.state) t  (* avoid *)
@@ -4523,8 +4556,25 @@ fun Theory_Expression_simSubst  (ssz:simSubst.state) (th:Theory.Expression) : Th
   ))
 ;
 
-fun
-  Class_Expression_simSubst (ssz:simSubst.state) (u:Class.Expression) : Class.Expression option =
+fun Prop_Expression_LBound_simSubst
+  (ssz:simSubst.state)
+  bvf = (
+    (LBound_simSubst Prop.Expression.simSubst) ssz bvf
+);
+
+fun Fm_LBound_simSubst
+  (ssz:simSubst.state)
+  (Fm_LBound_id pelb:Fm_LBound_t)
+  : Fm_LBound_t option = (
+    Option.map Fm_LBound_id 
+    (Prop_Expression_LBound_simSubst ssz pelb)
+);
+
+
+fun Class_Expression_simSubst
+  (ssz:simSubst.state)
+  (u:Class.Expression)
+  : Class.Expression option =
 (*
     val isFree.state = (isFree_cons [] (y,ty) Nat.zero)
     val simSubst.state = (ssz_cons (VClass (CEVar y)) Nat.zero x)
@@ -4544,7 +4594,12 @@ in
   | (EInject (HC hu)) => Option.map (EInject o HC) (
     case hu of
       Cpc       => SOME Cpc
+(** previous
     | CpKappa B => Option.map CpKappa (LPredicate.simSubst (ssz:simSubst.state) B)
+**)
+    | CpKappa B => (
+        Option.map CpKappa (Fm_LBound_simSubst (ssz:simSubst.state) B)
+      )
 (*CLam
   | CLam   b => Option.map CLam   ((LBound_simSubst Class.Expression.simSubst) (ssz:simSubst.state) b) (* b - bound class*)
 *)
@@ -4686,10 +4741,13 @@ fun
   )
 ;
 
-fun Prop_Expression_LBound_simSubst (ssz:simSubst.state) bvf = ((LBound_simSubst Prop.Expression.simSubst) ssz bvf)
-;
 
-fun LPredicate_simSubst (ssz:simSubst.state) (LPredicate_id p:LPredicate) : LPredicate option = Option.map (LPredicate_id) (
+
+fun LPredicate_simSubst
+  (ssz:simSubst.state)
+  (LPredicate_id p:LPredicate)
+  : LPredicate option =
+  Option.map (LPredicate_id) (
   case p of
     LPpDef (bvf : Prop.Expression LBound) => Option.map LPpDef (Prop_Expression_LBound_simSubst ssz bvf)
   | LPpEmb (ty  : Large.Col.Expre sion  ) => Option.map LPpEmb (      Large.Type.simSubst ssz ty )
@@ -5990,13 +6048,15 @@ It is assumed, that the user knows what he wants.
 
 (** (W in {W|phi}) <-> ((W set)/\(phi)) **)
 (*fun ComprAx_Stmt_Expression (W':LVariable)(phi:Prop.Expression) : Stmt.Expression =*)
-fun ComprAx_Stmt_Expression (bphi:Prop.Expression LBound) : Stmt.Expression =
+fun ComprAx_Stmt_Expression
+  (bphi:Prop.Expression LBound)
+  : Stmt.Expression =
   case bphi of
   (**fun  LBind x y = ( LBound_id (AnyBind (x,y))); *)
     (LBound_id (AnyBind ((LVariable_id W'), phi))) =>
   let
     val W = CEVar W';
-    val f = (Iff (In W (CKappa (LPredicate_id (LPpDef bphi)))) (And (Set W) phi))
+    val f = (Iff (In W (CKappa (Fm_LBound_id bphi))) (And (Set W) phi))
   in
     Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote f)
   end
@@ -8820,19 +8880,21 @@ fun example_set_theory () = (
       Fora (TyVariable_id (vx,TClass)) 
       emptysubx
     )
+
     (** Explanations:
     val vx = Name "x": Variable;
-    val TClass = EInject (HLI OClass) : Large_Col_Expre sion;
+    val TClass
+            = (EInject (HLI OClass)) : Large_Col_Expre sion;
     val ... = (EInject (HC (CpEmptySet))) : Class_Expre sion;
     val ... = (EVar vx) : Class_Expre sion;
     **)
     ;
     val _ = Prop.Expression.show f008;
-    
+    (***)
     val _ = newsubsection
       "2) A definition of universal class"
     ;
-
+    
     val f009 : Prop.Expression = (
       (EInject (HP (PpEq
       (
@@ -8840,21 +8902,31 @@ fun example_set_theory () = (
       )))
       ,
       (EInject (HC (CpKappa 
-
+(**
 (Fm_TyBound_id (TyBound_id (AnyBind
       (
-      (TyVariable_id (vx,TClass))
+        (TyVariable_id (vx,TClass))
       ,
-      (EInject (HP (PpTop
-      )))
+        (EInject (HP (PpTop)))
       )
 )))
+**)
+(Fm_LBound_id (LBound_id (AnyBind
+      (
+        (LVariable_id vx)
+      ,
+        (EInject (HP (PpTop)))
+      )
+)))
+
+
       )))
       )
       )))
     )
 
     val _ = Prop.Expression.show f009;
+    (***)
   in
     ()
   end
