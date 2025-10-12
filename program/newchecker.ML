@@ -194,6 +194,19 @@ val eBadSimSubst = "Bad simultaneous substitution.";
 
 type 'a dStr_lens = (dStr.state, 'a) lens;
 
+val typLens : Large.Col.Expression dStr_lens = {
+  field_get = fn p => #field_typ p,
+  field_set = fn new_typ => fn p => {
+    field_typ              = new_typ,
+    field_already_quoted   = #field_already_quoted p,
+    field_already_variable = #field_already_variable p,
+    field_flag             = #field_flag p,
+    field_bound            = #field_bound p,
+    field_isBinder         = #field_isBinder p
+  }
+}
+
+
 val aqLens : bool dStr_lens = {
   field_get = fn p => #field_already_quoted p,
   field_set = fn new_already_quoted => fn p => {
@@ -260,6 +273,7 @@ val isBinderLens : bool dStr_lens = {
 }
 
 
+fun set_typ ty dsz = (#field_set typLens) (ty) dsz;
 
 fun alqu    dsz = (#field_set aqLens) (true ) dsz;
 fun aqreset dsz = (#field_set aqLens) (false) dsz;(*change name*)
@@ -726,7 +740,11 @@ case tyv of
     end
     )
   ^ ":"
-  ^ (Large.Col.Expression.dStr (mkfree dsz) ty)
+  ^ (
+      Large.Col.Expression.dStr
+      (flagoff (mkfree dsz))
+      ty
+    )
   ^ ")"
 );
 
@@ -833,23 +851,28 @@ fun sion_dStr(*_hlp*)
       end
       (* print <...>, but not here! *)
   | ELazy   (y:'a_Expre sion expre sion) =>
-      (string_termantiq (*"[|"^*)(
-    let
+      (
+          string_termantiq (*"[|"^*) (
+          let
 (*
       fun a_Expression_dStr (**) b = sion_dStr_hlp (dsz:dStr.state) a_Expre_dStr b;
       fun a_Expression_Expre_dStr (dsz:dStr.state) q = Expression_Expre_dStr a_Expression_dStr (dsz:dStr.state) q;
 *)
-    in
-    (*sion_dStr a_Expre_dStr (Expre_dStr a_Expre_dStr) y*)
-    (*"(not implemented)"*)
-    (
-      (*!*)a_EE_dStr(*_ref*) (aqreset (nova dsz):dStr.state) y
-    )
-    end
-  )^
-  (*sion_dStr' a_Expre_dStr (Expre_dStr' ah_dStr) y*)
-  ""(*^"|]"*)
-  )
+          in
+          (*sion_dStr a_Expre_dStr (Expre_dStr a_Expre_dStr) y*)
+          (*"(not implemented)"*)
+            (
+              (*!*)
+              a_EE_dStr(*_ref*) 
+              ((*aqreset*) ((*nova*) dsz):dStr.state)
+              y
+            )
+          end
+          )
+    (*sion_dStr' a_Expre_dStr (Expre_dStr' ah_dStr) y*)
+        ^ ""
+        (*^ "|]"*)
+      )
   | EVal loe => Large.Obj.Expression.dStr dsz loe
   | _ => ERROR "match: sion_dStr"
 )
@@ -2033,11 +2056,16 @@ fun Large_Type_color_boundvar ((EInject (HLI ty)):Large_Col_Expre sion) =
 
 (*-----------------------------*)
 
-(*
-fun addbind ar(*(TyVariable_id (v,ty))*) dsz = (#field_set boundLens) ((ar::(#field_bound dsz))) dsz;
-*)
-fun addbind _ dsz = dsz;
 
+fun addbind ar(*(TyVariable_id (v,ty))*) dsz = (
+  (#field_set boundLens)
+  (ar::(#field_bound dsz))
+  dsz
+);
+
+(**
+fun addbind _ dsz = dsz;
+**)
 (*-----------------------------*)
 (*
 val Large_Obj_Expression_dStr_ref : (dStr.state -> Large.Obj.Expression -> string) ref =
@@ -2380,7 +2408,8 @@ fun Large_Col_Expre_dStr dsz lch = (
   case lch of
     HLI lcp => (
   case lcp of
-    OProp   => lco "Prop"
+    OWIP    => lco "LCEWIP"
+  | OProp   => lco "Prop"
   | OSet    => lco "Set"
   | OClass  => lco "Class"
   | OFamily => lco "Family"
@@ -2478,7 +2507,8 @@ fun
   | (EInject (HLR hva)) => (
   case hva of
   (* Large types: *)
-    VClass    t => TClass
+    VFamily   _ => TFamily
+  | VClass    t => TClass
   (* Small types: *)
 (*todo:
   | VSmall_Obj      s => OSmallType (smalltypeof s)
@@ -2488,7 +2518,7 @@ fun
   *)
 (*    OSmallType smty => (Small_Type_pp (dsz:dStr.state) smty) (*silent including*)*)
   | VProp     _ => TProp
-  | VFamily   _ => TFamily
+(*  | VFamily   _ => TFamily *)
   | VDec (t,ty) => ty (* is colored as an expected type *)
   | _       => (ERROR "typeof: unknown Large.Type")
   )
@@ -2719,14 +2749,14 @@ fun Small_Obj_Expre_dStr
   | SDpProp     f => (   Prop_Expression_dStr (dsz:dStr.state) f  )
   *)
   | SDpDec (t,ty) => (
-      (
-        Colorise
-        (ref ICyan) 
-        ("Dec"^(Small_Type_pp (dsz:dStr.state) ty))
-      )^
-      "("^
-      (Class.Expression.dStr (dsz:dStr.state) t)^
-      ")"
+        (
+          Colorise
+          (ref ICyan) 
+          ("Dec"^(Small_Type_pp (dsz:dStr.state) ty))
+        )
+      ^ "("
+      ^ (Class.Expression.dStr (dsz:dStr.state) t)
+      ^ ")"
     )
   )
 (*  ^ (optend "")*)
@@ -2745,13 +2775,21 @@ fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLR va):Large.Obj.Expre) : string = 
 *)
   | VDec (t,ty) =>
   (
-    (Colorise (ref ICyan) ("Dec"))^
-    "("^
-    (Large.Col.Expression.dStr (dsz:dStr.state) ty)^
-    ")"^
-    "("^
-    (Class.Expression.dStr (dsz:dStr.state) t)^
-    ")"
+      (Colorise (ref ICyan) ("Dec")) (*Deec*)
+    ^ "("
+    ^ (
+        Large.Col.Expression.dStr
+        ((*alqu*)(flagoff dsz):dStr.state)
+        ty
+      )
+    ^ ")"
+    (*^ "("*)
+    ^ (
+        Class.Expression.dStr
+        ((*alqu*)(flagoff dsz):dStr.state)
+        t
+      )
+    (*^ ")"*)
   )
   (*(
   (Colorise (ref ICyan) ("Dec"^(Large_Type_pp (dsz:dStr.state) ty)))^"("^(Class.Expression.dStr (dsz:dStr.state) t)^")"
@@ -2881,13 +2919,14 @@ fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable
   | CpKappa (LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable_id v),f))))) =>
 *)
   let
-    val new_dsz = (addbind (TyVariable_id (v,TClass)) dsz)
+    val vty = (TyVariable_id (v,TClass))
+    val new_dsz = (addbind vty dsz)
   in
       "{"
     ^ (
         TyVariable_toString
         (mkbound dsz:dStr.state)
-        (TyVariable_id (v,TClass))
+        vty
       )
     ^ "|"
     ^ (
@@ -2967,7 +3006,7 @@ val _ : unit =
 *)
 
 fun Class_Expression_dStr (dsz:dStr.state) (eth:Class.Expression) : string = (
-    sion_dStr Class.Expression.Expression.dStr(*_ref*) Class.Expre.dStr dsz eth
+    sion_dStr Class.Expression.Expression.dStr(*_ref*) Class.Expre.dStr (set_typ TClass dsz) eth
 );
 Class.Expression.dStr_ref := Class_Expression_dStr;
 
@@ -3236,7 +3275,7 @@ fun Prop_Expression_dStr (dsz:dStr.state) (eth:Prop.Expression) : string = (
     sion_dStr
     Prop.Expression.Expression.dStr(*_ref*)
     Prop.Expre.dStr
-    dsz
+    (set_typ TProp dsz)
     eth
 );
 
@@ -3300,7 +3339,11 @@ end;
 functor Assign1 (A_Expression:Assign1Sig) =
 struct
   val _ = A_Expression.Expre.dStr_ref := Expression_Expre_dStr A_Expression.dStr;
-  val _ = A_Expression.Expression.dStr_ref := sion_dStr A_Expression.Expression.Expression.dStr(*_ref*) A_Expression.Expre.dStr;
+  val _ = A_Expression.Expression.dStr_ref :=
+    (
+    fn dsz =>
+    sion_dStr A_Expression.Expression.Expression.dStr(*_ref*) A_Expression.Expre.dStr (set_typ TWIP dsz)
+    );
   (*
   val _ = print_endl "hi";
   *)
@@ -3309,6 +3352,10 @@ end;
 val _ = print_endl "hi1";
 *)
 structure tmp = Assign1(Prop.Expression);
+(****
+TODO!
+structure tmp = Assign1(Large.Col.Expression);
+****)
 (*
 val _ = print_endl "hi2";
 val _ = ERROR "STOP";
@@ -4607,7 +4654,10 @@ fun
   | _ => ERROR "Large_Obj_Expression_simSubst"
 ;
 
-fun Small_Type_simSubst  (ssz:simSubst.state) (sty:Small.Type) : Small.Type option =
+fun Small_Type_simSubst
+  (ssz:simSubst.state)
+  (sty:Small.Type)
+  : Small.Type option =
   (SOME (
   case sty of
     TProp   => TProp
@@ -4619,8 +4669,11 @@ fun Small_Type_simSubst  (ssz:simSubst.state) (sty:Small.Type) : Small.Type opti
   ))
 ;
 
-fun Large_Type_simSubst  (ssz:simSubst.state) (ty:Large.Type) : Large.Col.Expre sion option =
-  (SOME (
+fun Large_Type_simSubst
+  (ssz:simSubst.state)
+  (ty:Large.Type)
+  : Large.Col.Expre sion option = (
+  SOME (
 ty
 (***todo
   case ty of
@@ -4628,11 +4681,14 @@ ty
   | OSmallType sty  => OSmallType sty(*Option.map OSmallType
 (Small.Type.simSubst acc rl aqtccnt sty)*)
 ***)
-  ))
-;
+  )
+);
 
-fun Theory_Expression_simSubst  (ssz:simSubst.state) (th:Theory.Expression) : Theory.Expression option =
-  (SOME (th
+fun Theory_Expression_simSubst
+  (ssz:simSubst.state)
+  (th:Theory.Expression)
+  : Theory.Expression option = (
+  SOME (th
   (*todo
   case th of
     IpTau => IpTau
@@ -4640,12 +4696,13 @@ fun Theory_Expression_simSubst  (ssz:simSubst.state) (th:Theory.Expression) : Th
   | IpQau => IpQau
   | IpWau => IpWau
   *)
-  ))
-;
+  )
+);
 
 fun Prop_Expression_LBound_simSubst
   (ssz:simSubst.state)
-  bvf = (
+  bvf
+  = (
     (LBound_simSubst Prop.Expression.simSubst) ssz bvf
 );
 
@@ -4661,7 +4718,7 @@ fun Fm_LBound_simSubst
 fun Class_Expression_simSubst
   (ssz:simSubst.state)
   (u:Class.Expression)
-  : Class.Expression option =
+  : Class.Expression option = (
 (*
     val isFree.state = (isFree_cons [] (y,ty) Nat.zero)
     val simSubst.state = (ssz_cons (VClass (CEVar y)) Nat.zero x)
@@ -4732,7 +4789,7 @@ fun Restr_simSubst (ssz:simSubst.state) (r:Restr) : Restr =
 *)
   )
 end
-;
+);
 
 (********)
 fun Fm_TyBound_simsubst
@@ -7328,8 +7385,8 @@ datatype GoalTree =
 
 
 
-val InXY = In GlobVar.ctx GlobVar.cty;
-val InXY = EVar GlobVar.vphi;
+val InXY : Prop.Expression = In GlobVar.ctx GlobVar.cty;
+val InXY : Prop.Expression = EVar GlobVar.vphi;
 
 mute();
 val p_AtoA_goal : Goal =
@@ -7415,9 +7472,12 @@ fun ee (ta:Tactic) : unit =
 fun newsection s = 
   let
     val _ = print_endl ("");
-    val _ = print_endl (sectioncolor^
-      s
-      ^Color_Off^":"); (*UBlue*)
+    val _ = print_endl (
+        sectioncolor
+      ^ s
+      ^ Color_Off
+      ^ ":"
+    ); (*UBlue*)
   in
     ()
   end
@@ -7426,9 +7486,12 @@ fun newsection s =
 fun newsubsection s = 
   let
     val _ = print_endl ("");
-    val _ = print_endl (subsectioncolor^
-      s
-      ^Color_Off^":"); (*UBlue*)
+    val _ = print_endl (
+        subsectioncolor
+      ^ s
+      ^ Color_Off
+      ^ ":"
+    ); (*UBlue*)
   in
     ()
   end

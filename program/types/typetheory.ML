@@ -248,7 +248,8 @@ datatype
     'LPredicate*)
   ) Large_Col_p =
     (**** Pre-defined conglomerates: ****)
-    OProp (** corresponds to
+    OWIP (** temporary **)
+  | OProp (** corresponds to
       "(lam C, (C subset of { {} } ) )", 
       but may be better to keep underspecified
     **)
@@ -1185,6 +1186,8 @@ val SYpTheory = smaf UTheory;
 
 val SYpUn = smaf o UUn;
 
+
+val TWIP        = EInject (HLI OWIP);
 val TSet        = EInject (HLI OSet);
 val TProp       = EInject (HLI OProp);
 val TClass      = EInject (HLI OClass);
@@ -1235,7 +1238,7 @@ type dStr_state =
 
 val dStr_init : dStr_state =
 {
-  field_typ              = TClass,
+  field_typ              = TWIP(*TClass*),
   field_already_quoted   = false,
   field_already_variable = false,
   field_flag             = true,
