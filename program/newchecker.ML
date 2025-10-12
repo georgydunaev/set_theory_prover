@@ -787,7 +787,11 @@ fun sion_dStr(*_hlp*)
       in
       (
         alvafu (dsz:dStr.state) (
-          (Variable.dStr ((alqu (alva dsz)):dStr.state) v)
+          (
+            TyVariable.dStr 
+            ((alqu (alva dsz)):dStr.state)
+            (TyVariable_id (v,(#field_typ dsz)))
+          )
         )
       )
       end
@@ -800,9 +804,22 @@ fun sion_dStr(*_hlp*)
       let (** todo: optimize later, via sending to state **)
         val aq = (#field_already_quoted dsz);
         val flag = (#field_flag dsz);
-        val insides = ((*condquotenew*) a_Expre_dStr ((*alqu*)(*aqreset*)(nova (flagoff dsz)):dStr.state) c)
+        val insides = (
+          (*condquotenew*)
+          a_Expre_dStr
+          (
+            (*alqu*)
+            (*aqreset*)
+            (nova 
+            (flagoff
+            dsz
+            ))
+            :dStr.state
+          )
+          c
+        )
       in
-        if aq then
+        if aq andalso false then
           "QWERTYUI"
         else
         (**)
@@ -3107,13 +3124,13 @@ DELETE LATER*******)
          TyBound_id (AnyBind (vty, f))
        )
       ) =>
-    parenf flag (
-      sFora^
-      ""^
-      (TyVariable_toString (mkbound dsz:dStr.state) vty)^
-      ","^
-      (Prop.Expression.dStr (flagon (addbind vty dsz)) f)
-    )
+      parenf flag (
+          sFora
+        ^ ""
+        ^ (TyVariable_toString (mkbound dsz:dStr.state) vty)
+        ^ ","
+        ^ (Prop.Expression.dStr (flagon (addbind vty dsz)) f)
+      )
     | PpExis (
        Fm_TyBound_id (
          TyBound_id (AnyBind (vty, f))
