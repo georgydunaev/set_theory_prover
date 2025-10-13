@@ -1220,12 +1220,15 @@ type ('s, 'a) lens = {
 
 type dStr_state =
 {
-  field_typ   : Large_Col_Expre sion,
-  field_already_quoted   : bool,
-  field_already_variable : bool,
-  field_flag             : bool, (** **)
-  field_bound            : TyVarList, (* BoundVars*)
-  field_isBinder         : bool
+  field_typ               : Large_Col_Expre sion,
+  field_already_quoted    : bool,
+  field_already_variable  : bool,
+  field_flag              : bool,
+  (** If "field_flag" is set to be "true", then it means
+  that an expression that is currently being printed with such state needs to have parentheses printed.  **)
+  field_bound             : TyVarList, (* BoundVars*)
+  field_isBinder          : bool,
+  field_suppress_typ_once : bool
 (*
   field_cur   : Nat.t,
   field_bound : BoundVars,
@@ -1238,12 +1241,13 @@ type dStr_state =
 
 val dStr_init : dStr_state =
 {
-  field_typ              = TWIP(*TClass*),
-  field_already_quoted   = false,
-  field_already_variable = false,
-  field_flag             = true,
-  field_bound            = [],
-  field_isBinder         = false
+  field_typ               = TWIP(*TClass*),
+  field_already_quoted    = false,
+  field_already_variable  = false,
+  field_flag              = true,
+  field_bound             = [],
+  field_isBinder          = false,
+  field_suppress_typ_once = false
 (*
   field_cur   = Nat.zero,
   field_bound = [],

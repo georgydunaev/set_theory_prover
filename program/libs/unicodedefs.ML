@@ -505,6 +505,10 @@ val          TYPE_COLOR = ref "";
 
 val                ENDL = ref "\n";
 
+val    PRED_SYMB_COLOR = ref "";
+val    FUNC_SYMB_COLOR = ref "";
+val    PRED_CONST_COLOR = ref "";
+val    FUNC_CONST_COLOR = ref "";
 
 fun use_color () =
   USUAL_COLOR:=Color_Off(*NORMAL*);
@@ -519,6 +523,11 @@ fun use_color () =
         TYPE_COLOR := BGreen  ;
 
   FM_VAR_COLOR:=Cyan(*LBLUE*);
+  
+  PRED_SYMB_COLOR:=predcolor;
+  FUNC_SYMB_COLOR:=funccolor;
+  PRED_CONST_COLOR:=(!PRED_SYMB_COLOR);
+  FUNC_CONST_COLOR:=(!FUNC_SYMB_COLOR);
   ();
 
 use_color ();

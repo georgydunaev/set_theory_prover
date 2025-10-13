@@ -184,3 +184,39 @@ makecolor (textcol:int) (bgcol:int) (textintense:bool) (bgintense:bool)
               (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool) (has_bg:bool)
 end;
 
+
+val funccolor =
+let
+val textcol:int = YELLOW;
+val bgcol:int = BLACK;
+val textintense:bool = true;
+val bgintense:bool = false;
+val bold:bool = true;
+val italic:bool = false;
+val crossed:bool = false;
+val underline:bool = false;
+val on:bool = false;
+val has_bg:bool = false;
+in
+makecolor (textcol:int) (bgcol:int) (textintense:bool) (bgintense:bool)
+              (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool) (has_bg:bool)
+end;
+
+
+val predcolor =
+let
+val textcol:int = BLUE(*YELLOW*);
+val bgcol:int = BLACK;
+val textintense:bool = true;
+val bgintense:bool = false;
+val bold:bool = true;
+val italic:bool = false;
+val crossed:bool = false;
+val underline:bool = false;
+val on:bool = false;
+val has_bg:bool = false;
+in
+makecolor (textcol:int) (bgcol:int) (textintense:bool) (bgintense:bool)
+              (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool) (has_bg:bool)
+end;
+
