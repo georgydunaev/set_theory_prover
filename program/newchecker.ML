@@ -1125,6 +1125,7 @@ val CHEps                 = HC o CpEps;
 val CHIota                = HC o CpIota;
 val CHPower               = HC o CpPower;
 val CHImage               = HC o CpImage;
+val CHCard                = HC o CpCard;
 (*
 val CHEnc                 = HC o CpEnc  ;
 *)
@@ -1142,6 +1143,7 @@ val CEps   = CEInject o CHEps  ;
 val CIota  = CEInject o CHIota ;
 val CPower = CEInject o CHPower;
 val CImage = CEInject o CHImage;
+val CCard  = CEInject o CHCard ;
 (*
 val CEnc   = CEInject o CHEnc  ;
 *)
@@ -3008,6 +3010,10 @@ fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable
       ^ (Class.Expression.dStr (dsz:dStr.state) t2)
       ^ "]"
     )
+  | CpCard t     =>
+        "|"
+      ^ (Class.Expression.dStr (dsz:dStr.state) t)
+      ^ "|"
   | CpFV loe => (
         (Colorise_Func_Symb "FV")
       ^ ""
@@ -3157,7 +3163,7 @@ fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string = (
         ^ (Prop.Expression.dStr (flagon dsz) f2)
       )
     | PpIff  (f1, f2) =>
-      parenf true (
+      parenf flag (
           (Prop.Expression.dStr (flagon dsz) f1)
         ^ sIff
         ^ (Prop.Expression.dStr (flagon dsz) f2)
@@ -3285,6 +3291,12 @@ DELETE LATER*******)
       parenf flag (
         (Class.Expression.dStr dsz t1)
           ^ sSub ^
+        (Class.Expression.dStr dsz t2)
+      )
+    | PpLess (t1,t2) =>
+      parenf flag (
+        (Class.Expression.dStr dsz t1)
+          ^ sLess ^
         (Class.Expression.dStr dsz t2)
       )
     | PpCF n => n
@@ -4011,6 +4023,7 @@ fun Class_Expre_isFree
     | CpEmptySet => false
     | CpPower t  => Class.Expression.isFree (ifz:isFree.state) t
     | CpImage (t1,t2) => ((Class.Expression.isFree (ifz:isFree.state) t1) orelse (Class.Expression.isFree (ifz:isFree.state) t1))
+    | CpCard t  => Class.Expression.isFree (ifz:isFree.state) t
     | CpSets     => false
   (** QUOTATION: Encoding the syntactic entities **)
     | CpEnc va => (Small.Obj.Expression.isFree
@@ -4115,6 +4128,11 @@ fun Prop_Expre_isFree (ifz:isFree.state)(HP A:Prop.Expre): bool =
   | PpSet  t => (Class.Expression.isFree ifz t)
   | PpFunc t => (Class.Expression.isFree ifz t)
   | PpSub (t1,t2) => (
+      (Class.Expression.isFree (ifz:isFree.state) t1)
+        orelse
+      (Class.Expression.isFree (ifz:isFree.state) t2)
+    )
+  | PpLess (t1,t2) => (
       (Class.Expression.isFree (ifz:isFree.state) t1)
         orelse
       (Class.Expression.isFree (ifz:isFree.state) t2)
@@ -4833,6 +4851,7 @@ fun Restr_simSubst (ssz:simSubst.state) (r:Restr) : Restr =
     | CpSets          => SOME CpSets
     | CpPower       t => Option.map CpPower (Class.Expression.simSubst (ssz:simSubst.state) t)
     | CpImage (t1,t2) => (raise (excErr "work is in progress"))
+    | CpCard       t => Option.map CpCard (Class.Expression.simSubst (ssz:simSubst.state) t)
   (*Option_map2 Image ((Class_Expression_simSubst acc rl t1),(Class_Expression_simSubst (ssz:simSubst.state) t2))*)
     | CpEnc        sva => Option.map (CpEnc) (Small.Obj.Expression.simSubst (ssz_cons ((*map TyVariable_meta*) acc) ((*map Restr_meta*) rl) (aqtcnt:Nat.t)) sva)
 (*
@@ -4932,6 +4951,7 @@ fun
   | PpSet       t => Option.map PpSet (Class.Expression.simSubst (ssz:simSubst.state) t)
   | PpFunc      t => Option.map PpFunc(Class.Expression.simSubst (ssz:simSubst.state) t )
   | PpSub (t1,t2) => (Option.map_pair PpSub ((Class.Expression.simSubst (ssz:simSubst.state) t1),(Class.Expression.simSubst (ssz:simSubst.state) t2)))
+  | PpLess (t1,t2) => (Option.map_pair PpLess ((Class.Expression.simSubst (ssz:simSubst.state) t1),(Class.Expression.simSubst (ssz:simSubst.state) t2)))
   (*del : *)
   | PpCF        n => SOME (PpCF n)
 
@@ -8816,8 +8836,11 @@ val CDecClass        = CMetaClass;
 fun example_elementary () = (
   let
     open GlobVar;
+    val show_types_saved = !show_types;
+    val _ = (show_types:=false);
+
     val _ = newsubsection
-      "Some elementary theorems"
+      "Elementary theorems"
     ;
   (*val pre_th5 = (Ident Fau ((*Fm_EQuote*) (In ctB ctx)));*)
     val th5 = ExisR (Fm_EQuote (In ctB ctx)) (EInject (HLR (VClass ctx))) vx (Ident Fau ((*Fm_EQuote*) (In ctB ctx)));
@@ -8871,6 +8894,8 @@ fun example_elementary () = (
 
   val res2 = Omnis res2;
   val res2 = Credo res2;
+    val _ = (show_types:=show_types_saved);
+
   in
     ()
   end
@@ -8899,7 +8924,9 @@ fun example_theories () = (
 fun example_Loeb () = (
   let
     open GlobVar;
- 
+    val show_types_saved = !show_types;
+    val _ = (show_types:=false);
+
    (* val CProp_Expression = CEnc (VLarge_Type TProp); *)
   (**! may not be true, but interesting:
   "
@@ -8977,6 +9004,7 @@ fun example_Loeb () = (
     val f007 = Fora (TyVariable_id (vphi,TFm(*TProp*))) (Loeb newefphi);
     val _ = Prop.Expression.show f007;
   (*val f007 = Fora (vphicode,OClass) (Impl (Is tphi PProp_Expression ) f006);*)
+    val _ = (show_types:=show_types_saved);
   in
     ()
   end
@@ -9066,12 +9094,13 @@ fun example_WIP_002 () = (
 fun example_set_theory () = (
   let
     open GlobVar;
-    
+    val show_types_saved = !show_types;
+    val _ = (show_types:=false);
     val _ = newsection
       "Set/class-theoretic examples"
     ;
     val _ = newsubsection
-      "1) The empty class is a subclass of any class"
+      "1) A statement \"The empty class is a subclass of any class\""
     ;
     val emptysubx : Prop.Expression =
       (EInject (HP (PpSub (
@@ -9132,7 +9161,7 @@ fun example_set_theory () = (
     val _ = Prop.Expression.show f009;
     (***)
     val _ = newsubsection (
-      "3) Regularity axiom"
+      "3) The axiom of regularity"
     );
 
     val constV = (EInject (HC (CpSets)));
@@ -9169,6 +9198,44 @@ fun example_set_theory () = (
     );
 
     val _ = Prop.Expression.show f010;
+    
+    val _ = newsubsection (
+      "4) The axiom of limitation of size"
+    );
+    val ant = 
+      (EInject (HP (PpIn
+      (
+        (EVar vX)
+      ,
+        constV
+      )
+      )))
+    ;
+    
+    val kon = 
+      (EInject (HP (PpLess
+      (
+        (CCard (EVar vX))        
+      ,
+        (CCard constV)
+      )
+      )))
+    ;
+
+    val f011 : Prop.Expression = (
+      Fora (TyVariable_id (vX,TClass)) 
+      (EInject (HP (PpIff
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+    );
+
+    val _ = Prop.Expression.show f011;
+    
+    val _ = (show_types:=show_types_saved);
   in
     ()
   end
@@ -9177,7 +9244,8 @@ fun example_set_theory () = (
 fun example_predicate_logic () = (
   let
     open GlobVar;
-
+    val show_types_saved = !show_types;
+    val _ = (show_types:=false);
     val _ = newsection
       "Logical laws"
     ;
@@ -9304,6 +9372,7 @@ fun example_predicate_logic () = (
     *)
 
     val _ = print_endl "(A theory W is assumed here to contain only formulas without free variables, so the variable x has no free occurences in any formula of a set of formulas [|Dec(Theory.Expression)(W)|].)";
+    val _ = (show_types:=show_types_saved);
   in
     ()
   end

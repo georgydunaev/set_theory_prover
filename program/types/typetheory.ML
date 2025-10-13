@@ -454,6 +454,8 @@ datatype
   | CpPower of 'Class
   (** Image of a functional class: **)
   | CpImage of ('Class * 'Class)
+  (** Cardinality of a class: **)
+  | CpCard of 'Class
   (* etc *)
   (**===========PERMANENTLY:=============**)
   (** Class comprehension: **)
@@ -528,6 +530,7 @@ datatype
   | PpSet   of 'Class
   | PpFunc  of 'Class
   | PpSub   of 'Class * 'Class
+  | PpLess  of 'Class * 'Class
   (**==============META:================**)
   | PpTruth of 'Stmt  (** Other names: "Der", "True", etc **)
   (** Closure operator (it just bounds all variables as universal quantifier)**)
