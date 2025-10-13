@@ -2460,7 +2460,9 @@ fun Large_Col_Expre_dStr dsz lch = (
 );
 Large.Col.Expre.dStr_ref := Large_Col_Expre_dStr;
 
-Large.Col.Expression.dStr_ref := sion_dStr Large.Col.Expression.Expression.dStr(*_ref*) Large.Col.Expre.dStr;
+Large.Col.Expression.dStr_ref := 
+(fn dsz =>
+sion_dStr Large.Col.Expression.Expression.dStr(*_ref*) Large.Col.Expre.dStr (set_typ TWIP dsz));
 
 
 (**
@@ -2859,7 +2861,7 @@ Theory.Expre.dStr_ref := Theory_Expre_dStr;
 
 
 fun Theory_Expression_dStr (dsz:dStr.state) (eth:Theory.Expression) : string = (
-    sion_dStr Theory.Expression.Expression.dStr(*_ref*) Theory.Expre.dStr dsz eth
+    sion_dStr Theory.Expression.Expression.dStr(*_ref*) Theory.Expre.dStr (set_typ TWIP dsz) eth
 );
 Theory.Expression.dStr_ref := Theory_Expression_dStr;
 
@@ -9079,7 +9081,7 @@ fun example_set_theory () = (
       ))))
     ;
     val f008 : Prop.Expression = (
-      Fora (TyVariable_id (vx,TClass)) 
+      Fora (TyVariable_id (vx,TClass))
       emptysubx
     )
 
@@ -9125,10 +9127,48 @@ fun example_set_theory () = (
       )))
       )
       )))
-    )
+    );
 
     val _ = Prop.Expression.show f009;
     (***)
+    val _ = newsubsection (
+      "3) Regularity axiom"
+    );
+
+    val constV = (EInject (HC (CpSets)));
+
+    val ant = 
+      (EInject (HP (PpSub
+      (
+        (Power (EVar vX))
+      ,
+        (EVar vX)
+      )
+      )))
+    ;
+    
+    val kon = 
+      (EInject (HP (PpSub
+      (
+        constV 
+      ,
+        (EVar vX)
+      )
+      )))
+    ;
+    
+    val f010 : Prop.Expression = (
+      Fora (TyVariable_id (vX,TClass)) 
+      (EInject (HP (PpImpl
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+    );
+
+    val _ = Prop.Expression.show f010;
   in
     ()
   end
