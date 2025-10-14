@@ -7547,17 +7547,18 @@ val subsectioncnt = ref 1;
 
 fun newsection s = 
   let
+    val _ = (sectioncnt := ((!sectioncnt)+1));
+    val _ = (subsectioncnt := 1);
     val _ = print_endl ("");
     val _ = print_endl (
         sectioncolor
-      ^ (Int.toString (!sectioncnt))
+      ^ (Int.toString ((!sectioncnt) - 1))
       ^ ") "
       ^ s
       ^ Color_Off
       ^ ":"
     ); (*UBlue*)
-    val _ = (sectioncnt := ((!sectioncnt)+1));
-    val _ = (subsectioncnt := 1);
+
   in
     ()
   end
@@ -7567,17 +7568,17 @@ fun newsection s =
 fun newsubsection s = 
   let
     val _ = print_endl ("");
+    val _ = (subsectioncnt := ((!subsectioncnt)+1));
     val _ = print_endl (
         subsectioncolor
-      ^ (Int.toString (!sectioncnt))
+      ^ (Int.toString ((!sectioncnt) - 1))
       ^ "."
-      ^ (Int.toString (!subsectioncnt))
+      ^ (Int.toString ((!subsectioncnt) - 1))
       ^ ") "
       ^ s
       ^ Color_Off
       ^ ":"
     ); (*UBlue*)
-    val _ = (subsectioncnt := ((!subsectioncnt)+1));
   in
     ()
   end
@@ -8222,10 +8223,10 @@ let open GlobVar in
   print_endl "Definitions: ";
 
   print_endl "(U universe) <-> (U  transitive, hereditary, powerful, tight)";
-  print_endl "(A  transitive) <-> (forall (B in A): (B C A))";
+  print_endl "(A transitive) <-> (forall (B in A): (B C A))";
 
-  print_endl "(A  hereditary) <-> (forall (B in A): forall (X C B): (X in A))";
-  print_endl "(U  powerful) <-> (forall (B in U): ((Pow B) in U))";
+  print_endl "(A hereditary) <-> (forall (B in A): forall (X C B): (X in A))";
+  print_endl "(U powerful) <-> (forall (B in U): ((Pow B) in U))";
 (*
   print_endl "(U tight) <-> (forall(z subclass U):";
   print_endl "  (forall (f function): exists(y in U): forall(x in X):(f(x) =/= y)) ";
@@ -9592,6 +9593,7 @@ fun main() = (
   use_color ();
   main_DEMO ();
   print_endl "";
+  print_axioms ();
   ()
 );
 
