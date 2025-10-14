@@ -7542,30 +7542,42 @@ fun ee (ta:Tactic) : unit =
 ;
 
 
+val sectioncnt = ref 1;
+val subsectioncnt = ref 1;
 
 fun newsection s = 
   let
     val _ = print_endl ("");
     val _ = print_endl (
         sectioncolor
+      ^ (Int.toString (!sectioncnt))
+      ^ ") "
       ^ s
       ^ Color_Off
       ^ ":"
     ); (*UBlue*)
+    val _ = (sectioncnt := ((!sectioncnt)+1));
+    val _ = (subsectioncnt := 1);
   in
     ()
   end
 ;
+
 
 fun newsubsection s = 
   let
     val _ = print_endl ("");
     val _ = print_endl (
         subsectioncolor
+      ^ (Int.toString (!sectioncnt))
+      ^ "."
+      ^ (Int.toString (!subsectioncnt))
+      ^ ") "
       ^ s
       ^ Color_Off
       ^ ":"
     ); (*UBlue*)
+    val _ = (subsectioncnt := ((!subsectioncnt)+1));
   in
     ()
   end
@@ -9091,41 +9103,44 @@ fun example_WIP_002 () = (
   end
 );
 
-fun example_set_theory () = (
+fun empty_set_def () = (
   let
     open GlobVar;
-    val show_types_saved = !show_types;
-    val _ = (show_types:=false);
-    val _ = newsection
-      "Set/class-theoretic examples"
-    ;
     val _ = newsubsection
-      "1) A statement \"The empty class is a subclass of any class\""
+      "A definition of the empty set"
     ;
-    val emptysubx : Prop.Expression =
-      (EInject (HP (PpSub (
-        (EInject (HC (CpEmptySet)))
+    val f009' : Prop.Expression = (
+      (EInject (HP (PpEq
+      (
+      (EInject (HC (CpEmptySet
+      )))
       ,
-        (EVar vx)
-      ))))
-    ;
-    val f008 : Prop.Expression = (
-      Fora (TyVariable_id (vx,TClass))
-      emptysubx
-    )
+      (EInject (HC (CpKappa 
+(Fm_LBound_id (LBound_id (AnyBind
+      (
+        (LVariable_id vx)
+      ,
+        (EInject (HP (PpBot)))
+      )
+)))
 
-    (** Explanations:
-    val vx = Name "x": Variable;
-    val TClass
-            = (EInject (HLI OClass)) : Large_Col_Expre sion;
-    val ... = (EInject (HC (CpEmptySet))) : Class_Expre sion;
-    val ... = (EVar vx) : Class_Expre sion;
-    **)
-    ;
-    val _ = Prop.Expression.show f008;
-    (***)
+
+      )))
+      )
+      )))
+    );
+
+    val _ = Prop.Expression.show f009';
+  in
+    ()
+  end
+);
+
+fun universal_set_def () = (
+  let
+    open GlobVar;
     val _ = newsubsection
-      "2) A definition of the universal class"
+      "A definition of the universal class"
     ;
     
     val f009 : Prop.Expression = (
@@ -9159,12 +9174,52 @@ fun example_set_theory () = (
     );
 
     val _ = Prop.Expression.show f009;
-    (***)
-    val _ = newsubsection (
-      "3) The axiom of regularity"
-    );
 
-    val constV = (EInject (HC (CpSets)));
+  in
+    ()
+  end
+);
+
+fun empttyset_is_subclass_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection
+      "A statement \"The empty class is a subclass of any class\""
+    ;
+    val emptysubx : Prop.Expression =
+      (EInject (HP (PpSub (
+        (EInject (HC (CpEmptySet)))
+      ,
+        (EVar vx)
+      ))))
+    ;
+    val f008 : Prop.Expression = (
+      Fora (TyVariable_id (vx,TClass))
+      emptysubx
+    )
+
+    (** Explanations:
+    val vx = Name "x": Variable;
+    val TClass
+            = (EInject (HLI OClass)) : Large_Col_Expre sion;
+    val ... = (EInject (HC (CpEmptySet))) : Class_Expre sion;
+    val ... = (EVar vx) : Class_Expre sion;
+    **)
+    ;
+    val _ = Prop.Expression.show f008;
+  in
+    ()
+  end
+);
+
+val constV = (EInject (HC (CpSets)));
+    
+fun regularity_axm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The axiom of regularity"
+    );
 
     val ant = 
       (EInject (HP (PpSub
@@ -9198,9 +9253,16 @@ fun example_set_theory () = (
     );
 
     val _ = Prop.Expression.show f010;
-    
+  in
+    ()
+  end
+);
+
+fun size_limitation_axm () = (
+  let
+    open GlobVar;
     val _ = newsubsection (
-      "4) The axiom of limitation of size"
+      "The axiom of limitation of size"
     );
     val ant = 
       (EInject (HP (PpIn
@@ -9234,7 +9296,27 @@ fun example_set_theory () = (
     );
 
     val _ = Prop.Expression.show f011;
-    
+  in
+    ()
+  end
+);
+
+fun example_set_theory () = (
+  let
+    open GlobVar;
+    val show_types_saved = !show_types;
+    val _ = (show_types:=false);
+    val _ = newsection
+      "Set/class-theoretic examples"
+    ;
+    (***)
+    val _ = empty_set_def ();
+    val _ = universal_set_def ();
+    val _ = empttyset_is_subclass_def ();
+    val _ = regularity_axm ();
+    val _ = size_limitation_axm ();
+    (***)
+
     val _ = (show_types:=show_types_saved);
   in
     ()
@@ -9251,7 +9333,7 @@ fun example_predicate_logic () = (
     ;
 
     val _ = newsubsection
-      "1) Instantiation (WIP)"
+      "Instantiation (WIP)"
     ;
     
 
@@ -9300,7 +9382,7 @@ fun example_predicate_logic () = (
 
     
     val _ = newsubsection
-      "2) Generalisation (WIP)"
+      "Generalisation (WIP)"
     ;
 
     val f000 = (
