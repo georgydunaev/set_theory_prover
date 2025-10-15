@@ -450,12 +450,18 @@ datatype
   | CpEmptySet
   (** The class of all sets: **)
   | CpSets
+  (** The class of all ordinals: **)
+  | CpOn
   (** Powerclass: **)
   | CpPower of 'Class
   (** Image of a functional class: **)
   | CpImage of ('Class * 'Class)
+  (** Binary intersection of a pair of classes: **)
+  | CpBinInter of ('Class * 'Class)
+  (** Intersection of a class: **)
+  | CpInter of 'Class
   (** Cardinality of a class: **)
-  | CpCard of 'Class
+  | CpCard  of 'Class
   (* etc *)
   (**===========PERMANENTLY:=============**)
   (** Class comprehension: **)
@@ -522,17 +528,21 @@ datatype
 (** For quantifiers, "type of variable" must be stated explicitly for variable binding. **)
 (*| FTruth  of 'Class * 'Class * 'Class *)
 
-  | PpIn    of 'Class * 'Class
+  | PpIn      of 'Class * 'Class
   (** **)
-  | PpIs    of 'Class * 'Class_Prop_Fn
+  | PpIs      of 'Class * 'Class_Prop_Fn
   (**===========TEMPORARY:==============**)
-  | PpEq    of 'Class * 'Class
-  | PpSet   of 'Class
-  | PpFunc  of 'Class
-  | PpSub   of 'Class * 'Class
-  | PpLess  of 'Class * 'Class
+  | PpEq      of 'Class * 'Class
+  | PpSet     of 'Class
+  | PpTrans   of 'Class
+  | PpOrd     of 'Class
+  | PpFunc    of 'Class
+  | PpSub     of 'Class * 'Class
+  | PpLess    of 'Class * 'Class
+  | PpLessEq  of 'Class * 'Class  
   (**==============META:================**)
-  | PpTruth of 'Stmt  (** Other names: "Der", "True", etc **)
+  | PpTruth   of 'Stmt
+  (** Other names: "Der", "True", etc **)
   (** Closure operator (it just bounds all variables as universal quantifier)**)
   | PpClosure of 'Prop
   | PpCF      of string (*temporary*)
@@ -2246,6 +2256,7 @@ end);
 
 structure Large_Col_Expression_Base = Expression(Large_Col_Base);
 structure Large_Col_Expression_Expression_Base = Expression(Large_Col_Expression_Base);
+structure Large_Col_Expression_Expression_Expression_Base = Expression(Large_Col_Expression_Expression_Base);
 
 
 structure Large_Col =
@@ -2259,6 +2270,13 @@ struct
     structure Expression =
     struct
       open Large_Col_Expression_Expression_Base;
+
+      structure Expression =
+      struct
+        open Large_Col_Expression_Expression_Expression_Base;
+
+      end;
+      type Expression = Expression.t;
 
     end;
     type Expression = Expression.t;

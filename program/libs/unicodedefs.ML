@@ -20,7 +20,14 @@ val sEmQuad = "\226\128\129"; (*1/4*)
 val sEnQuad = "\226\128\128"; (*1/8*)
 
 val sLess = "\226\137\186";
-(*≺,\prec,"Precedes",https://symbl.cc/en/227A/*)
+(*≺,\prec,"Precedes", https://symbl.cc/en/227A/ *)
+val sLessEq = "\226\137\188";
+(*≼,\prec,"Precedes or Equal To", https://symbl.cc/en/227C/ *)
+
+val sBinInter = "\226\136\169";
+(*∩,,"binary intersection", https://symbl.cc/en/2229/*)
+val sInter = "\226\139\130";
+(*⋂,,"intersection", https://symbl.cc/en/22C2/*)
 
 val sStar = addws "\226\152\133"; (*★, https://symbl.cc/en/collections/star-symbols/ , https://symbl.cc/en/2605/*)
 

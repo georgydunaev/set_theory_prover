@@ -2822,13 +2822,13 @@ fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLR va):Large.Obj.Expre) : string = 
         ty
       )
     ^ ")"
-    (*^ "("*)
+    ^ "("
     ^ (
         Class.Expression.dStr
         ((*alqu*)(flagoff dsz):dStr.state)
         t
       )
-    (*^ ")"*)
+    ^ ")"
   )
   (*(
   (Colorise (ref ICyan) ("Dec"^(Large_Type_pp (dsz:dStr.state) ty)))^"("^(Class.Expression.dStr (dsz:dStr.state) t)^")"
@@ -2999,11 +2999,20 @@ fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable
   end
   | CpEmptySet    => Colorise_Func_Const sEmptySet
   | CpSets        => Colorise_Func_Const "V" (*"Sets"*)
+  | CpOn          => Colorise_Func_Const "On"
   | CpPower t     =>
         (Colorise_Func_Symb sPow)
       ^ "("
       ^ (Class.Expression.dStr (dsz:dStr.state) t)
       ^ ")"
+  | CpBinInter (t1,t2) => (
+        (Class.Expression.dStr (dsz:dStr.state) t1)
+      ^ sBinInter
+      ^ (Class.Expression.dStr (dsz:dStr.state) t2)
+    )
+  | CpInter t     =>
+        sInter
+      ^ (Class.Expression.dStr (dsz:dStr.state) t)
   | CpImage (t1,t2) => (
         (Class.Expression.dStr (dsz:dStr.state) t1)
       ^ "["
@@ -3282,6 +3291,18 @@ DELETE LATER*******)
       parenf flag (
         (Class.Expression.dStr dsz t )^" set"
       )
+    | PpTrans t => (
+        (Colorise_Pred_Symb "Tr") 
+      ^ (parenf true (
+        (Class.Expression.dStr dsz t )(*^" trans"*)
+        ))
+      )
+    | PpOrd t => (
+        (Colorise_Pred_Symb "Ord")
+      ^ (parenf true (
+        (Class.Expression.dStr dsz t )(*^" trans"*)
+        ))
+      )
     | PpFunc t =>
       parenf flag (
         (Class.Expression.dStr dsz t)
@@ -3299,12 +3320,19 @@ DELETE LATER*******)
           ^ sLess ^
         (Class.Expression.dStr dsz t2)
       )
+    | PpLessEq (t1,t2) =>
+      parenf flag (
+        (Class.Expression.dStr dsz t1)
+          ^ sLessEq ^
+        (Class.Expression.dStr dsz t2)
+      )
     | PpCF n => n
     | PpClosure f =>
       (
-      "Closure("^
-      (Prop.Expression.dStr (flagon dsz) f)^
-      ")"
+          (Colorise_Pred_Symb "Closure")
+        ^ "("
+        ^ (Prop.Expression.dStr (flagon dsz) f)
+        ^ ")"
       )
     | PpSubst (bf,loe) => (*of 'K_Prop_Fn * 'Value*) (
       case bf of
@@ -3420,7 +3448,9 @@ val _ = print_endl "hi1";
 structure tmp = Assign1(Prop.Expression);
 (****
 TODO!
+**)
 structure tmp = Assign1(Large.Col.Expression);
+(**
 ****)
 (*
 val _ = print_endl "hi2";
@@ -4023,8 +4053,11 @@ fun Class_Expre_isFree
     | CpEmptySet => false
     | CpPower t  => Class.Expression.isFree (ifz:isFree.state) t
     | CpImage (t1,t2) => ((Class.Expression.isFree (ifz:isFree.state) t1) orelse (Class.Expression.isFree (ifz:isFree.state) t1))
+    | CpBinInter (t1,t2) => ((Class.Expression.isFree (ifz:isFree.state) t1) orelse (Class.Expression.isFree (ifz:isFree.state) t1))
+    | CpInter t  => Class.Expression.isFree (ifz:isFree.state) t
     | CpCard t  => Class.Expression.isFree (ifz:isFree.state) t
     | CpSets     => false
+    | CpOn       => false
   (** QUOTATION: Encoding the syntactic entities **)
     | CpEnc va => (Small.Obj.Expression.isFree
   (isFree_cons bovar x aqtcnt) va
@@ -4126,6 +4159,8 @@ fun Prop_Expre_isFree (ifz:isFree.state)(HP A:Prop.Expre): bool =
       (LPredicate.isFree (ifz:isFree.state) (p:LPredicate))
     )
   | PpSet  t => (Class.Expression.isFree ifz t)
+  | PpTrans  t => (Class.Expression.isFree ifz t)
+  | PpOrd  t => (Class.Expression.isFree ifz t)
   | PpFunc t => (Class.Expression.isFree ifz t)
   | PpSub (t1,t2) => (
       (Class.Expression.isFree (ifz:isFree.state) t1)
@@ -4133,6 +4168,11 @@ fun Prop_Expre_isFree (ifz:isFree.state)(HP A:Prop.Expre): bool =
       (Class.Expression.isFree (ifz:isFree.state) t2)
     )
   | PpLess (t1,t2) => (
+      (Class.Expression.isFree (ifz:isFree.state) t1)
+        orelse
+      (Class.Expression.isFree (ifz:isFree.state) t2)
+    )
+  | PpLessEq (t1,t2) => (
       (Class.Expression.isFree (ifz:isFree.state) t1)
         orelse
       (Class.Expression.isFree (ifz:isFree.state) t2)
@@ -4849,8 +4889,11 @@ fun Restr_simSubst (ssz:simSubst.state) (r:Restr) : Restr =
 *)
     | CpEmptySet      => SOME CpEmptySet
     | CpSets          => SOME CpSets
+    | CpOn            => SOME CpOn
     | CpPower       t => Option.map CpPower (Class.Expression.simSubst (ssz:simSubst.state) t)
     | CpImage (t1,t2) => (raise (excErr "work is in progress"))
+    | CpBinInter (t1,t2) => (raise (excErr "work is in progress"))
+    | CpInter       t => Option.map CpInter (Class.Expression.simSubst (ssz:simSubst.state) t)
     | CpCard       t => Option.map CpCard (Class.Expression.simSubst (ssz:simSubst.state) t)
   (*Option_map2 Image ((Class_Expression_simSubst acc rl t1),(Class_Expression_simSubst (ssz:simSubst.state) t2))*)
     | CpEnc        sva => Option.map (CpEnc) (Small.Obj.Expression.simSubst (ssz_cons ((*map TyVariable_meta*) acc) ((*map Restr_meta*) rl) (aqtcnt:Nat.t)) sva)
@@ -4949,9 +4992,13 @@ fun
       (      LPredicate.simSubst (ssz:simSubst.state) p)
   )
   | PpSet       t => Option.map PpSet (Class.Expression.simSubst (ssz:simSubst.state) t)
+  | PpTrans       t => Option.map PpTrans (Class.Expression.simSubst (ssz:simSubst.state) t)
+  | PpOrd       t => Option.map PpOrd (Class.Expression.simSubst (ssz:simSubst.state) t)
   | PpFunc      t => Option.map PpFunc(Class.Expression.simSubst (ssz:simSubst.state) t )
   | PpSub (t1,t2) => (Option.map_pair PpSub ((Class.Expression.simSubst (ssz:simSubst.state) t1),(Class.Expression.simSubst (ssz:simSubst.state) t2)))
   | PpLess (t1,t2) => (Option.map_pair PpLess ((Class.Expression.simSubst (ssz:simSubst.state) t1),(Class.Expression.simSubst (ssz:simSubst.state) t2)))
+  | PpLessEq (t1,t2) => (Option.map_pair PpLessEq ((Class.Expression.simSubst (ssz:simSubst.state) t1),(Class.Expression.simSubst (ssz:simSubst.state) t2)))
+
   (*del : *)
   | PpCF        n => SOME (PpCF n)
 
@@ -7544,6 +7591,7 @@ fun ee (ta:Tactic) : unit =
 
 val sectioncnt = ref 1;
 val subsectioncnt = ref 1;
+val subsubsectioncnt = ref 1;
 
 fun newsection s = 
   let
@@ -7567,13 +7615,37 @@ fun newsection s =
 
 fun newsubsection s = 
   let
-    val _ = print_endl ("");
+    (*val _ = print_endl ("");*)
     val _ = (subsectioncnt := ((!subsectioncnt)+1));
     val _ = print_endl (
         subsectioncolor
       ^ (Int.toString ((!sectioncnt) - 1))
       ^ "."
       ^ (Int.toString ((!subsectioncnt) - 1))
+      ^ ") "
+      ^ s
+      ^ Color_Off
+      ^ ":"
+    ); (*UBlue*)
+  in
+    ()
+  end
+;
+
+val subsubsectioncolor = subsectioncolor;
+val subsubsectioncolor = Color_Off;
+
+fun newsubsubsection s = 
+  let
+    (*val _ = print_endl ("");*)
+    val _ = (subsubsectioncnt := ((!subsubsectioncnt)+1));
+    val _ = print_endl (
+        subsubsectioncolor
+      ^ (Int.toString ((!sectioncnt) - 1))
+      ^ "."
+      ^ (Int.toString ((!subsectioncnt) - 1))
+      ^ "."
+      ^ (Int.toString ((!subsubsectioncnt) - 1))
       ^ ") "
       ^ s
       ^ Color_Off
@@ -8185,14 +8257,19 @@ l |- psi
 (*good: https://symbl.cc/en/1D6D7/*)
 
 fun print_axioms () = (
-let open GlobVar in
-  print_endl "";
+let
+  open GlobVar
+in
+  print_endl ("");
+  print_endl ("===================================");
+  print_endl ("");
+  print_endl "Legacy variantions:";
+  print_endl "===================";  
   print_endl "";
 
   print_endl "Definitions:";
   print_endl "...";
 
-  print_endl "";
   print_endl "";
 
 
@@ -9006,17 +9083,30 @@ fun example_Loeb () = (
       sLoeb ^ "'s theorem"
     );
 
-    
-    val _ = print_endl ("1) partially unfolded version, for demonstration purposes");
+    val s1 = " partially unfolded version, for demonstration purposes";
+    val s2 = " in the most laconic higher-order notation";
+
+    (*
+    val _ = print_endl ("");
+    val _ = print_endl ("(a) "^s1);
+    *)
+    val _ = newsubsubsection s1;
+
     val f007 = Fora (TyVariable_id (vphicode,TClass))
   (Impl (EInject (HP (PpIs (tphi,PProp_Expression)))) (Loeb (efphicode)));
     val _ = Prop.Expression.show f007;
   (*val _ = print_endl ("");*)
   (*val _ = print_endl (subsectioncolor^sLoeb ^ "'s theorem"^Color_Off^" (in the most laconic higher-order notation):"^Color_Off);*)
-    val _ = print_endl ("2) in the most laconic higher-order notation");
+    (*
+    val _ = print_endl ("");
+    val _ = print_endl ("(b) "^s2);
+    *)
+    val _ = newsubsubsection s2;
     val f007 = Fora (TyVariable_id (vphi,TFm(*TProp*))) (Loeb newefphi);
     val _ = Prop.Expression.show f007;
-  (*val f007 = Fora (vphicode,OClass) (Impl (Is tphi PProp_Expression ) f006);*)
+    (*
+    val f007 = Fora (vphicode,OClass) (Impl (Is tphi PProp_Expression ) f006);
+    *)
     val _ = (show_types:=show_types_saved);
   in
     ()
@@ -9104,6 +9194,39 @@ fun example_WIP_002 () = (
   end
 );
 
+fun isSet_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "A definition of the predicate \"is a set\""
+    );
+    val f_isSet_def : Prop.Expression = (
+      Fora (TyVariable_id (vX,TClass))
+      (EInject (HP (PpIff
+      (
+        (EInject (HP (PpSet
+          (EVar vX)
+        )))
+      ,
+        (
+          Exis
+          (TyVariable_id (vY,TClass))  
+          (EInject (HP (PpIn (
+            (EVar vX)
+          ,
+            (EVar vY)
+          ))))
+        )
+      )
+      )))
+    );
+    val _ = Prop.Expression.show f_isSet_def;
+  in
+    ()
+  end
+);
+
+
 fun empty_set_def () = (
   let
     open GlobVar;
@@ -9136,6 +9259,42 @@ fun empty_set_def () = (
     ()
   end
 );
+
+fun on_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection
+      "A definition of the class of all ordinal sets"
+    ;
+    val f_on_def : Prop.Expression = (
+      (EInject (HP (PpEq
+      (
+      (EInject (HC (CpOn
+      )))
+      ,
+      (EInject (HC (CpKappa 
+(Fm_LBound_id (LBound_id (AnyBind
+      (
+        (LVariable_id vw)
+      ,
+        (EInject (HP (PpOrd
+          (EVar vw)
+        )))
+      )
+)))
+
+
+      )))
+      )
+      )))
+    );
+
+    val _ = Prop.Expression.show f_on_def;
+  in
+    ()
+  end
+);
+
 
 fun universal_set_def () = (
   let
@@ -9259,6 +9418,293 @@ fun regularity_axm () = (
   end
 );
 
+fun ord_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of class ordinality predicate"
+    );
+
+    val kon : Prop.Expression = (
+      (EInject (HP (PpAnd
+      (
+        (EInject (HP (PpTrans
+          (EVar vA)
+        )))
+      ,
+        Fora (TyVariable_id (vB,TClass))
+        (EInject (HP (PpImpl
+          (
+            (EInject (HP (PpIn
+              (
+                (EVar vB)
+              ,
+                (EVar vA)
+              )
+            )))
+          ,
+            (EInject (HP (PpTrans
+              (EVar vB)
+            )))
+          )
+        )))
+      )
+      )))
+
+    );
+    
+    val f_ord_def : Prop.Expression = (
+      Fora (TyVariable_id (vA,TClass)) 
+      (EInject (HP (PpIff
+      (
+        (EInject (HP (PpOrd
+          (EVar vA)
+        )))
+      ,
+        kon
+      )
+      )))
+    );
+    val _ = Prop.Expression.show f_ord_def;
+  in
+    ()
+  end
+);
+
+
+fun trans_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of class transitivity predicate"
+    );
+
+    val kon : Prop.Expression = (
+      Fora (TyVariable_id (vB,TClass))
+      (EInject (HP (PpImpl
+      (
+        (EInject (HP (PpIn
+          (
+          (EVar vB)
+          ,
+          (EVar vA)
+          )
+        )))
+      ,
+        (EInject (HP (PpSub
+          (
+          (EVar vB)
+          ,
+          (EVar vA)
+          )
+        )))
+      )
+      )))
+
+    );
+    
+    val f_trans_def : Prop.Expression = (
+      Fora (TyVariable_id (vA,TClass)) 
+      (EInject (HP (PpIff
+      (
+        (EInject (HP (PpTrans
+          (EVar vA)
+        )))
+      ,
+        kon
+      )
+      )))
+    );
+    val _ = Prop.Expression.show f_trans_def;
+  in
+    ()
+  end
+);
+
+fun card_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of class cardinality functional symbol"
+    );
+
+    val ant = 
+      (EInject (HC (CpCard
+        (EVar vK)
+      )))
+    ;
+
+    val kon = 
+      (EInject (HC (CpBinInter
+      (
+        (EInject (HC (CpOn)))
+      ,
+        (EInject (HC (CpInter
+        (EInject (HC (CpKappa 
+
+(Fm_LBound_id (LBound_id (AnyBind
+      (
+        (LVariable_id va)
+      ,
+        (EInject (HP (PpAnd
+        (
+          (EInject (HP (PpIn
+          (
+            (EVar va)
+          ,
+            (EInject (HC (CpOn)))
+          )
+          )))
+        ,
+          (EInject (HP (PpLessEq
+          (
+            (EVar va)
+          ,
+            (EVar vK)
+          )
+          )))
+          (*(EInject (HP (PpTop)))TODO(EVar vK)*)
+        )
+        )))
+      )
+)))
+
+        )))
+        )))
+      )
+
+
+      )))
+    ;
+
+    val f_card_def : Prop.Expression = (
+      Fora (TyVariable_id (vK,TClass)) 
+      (EInject (HP (PpEq
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+    );
+    val _ = Prop.Expression.show f_card_def;
+  in
+    ()
+  end
+);
+
+fun lesseq_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of \"not larger\" relation"
+    );
+    val ant = 
+      (EInject (HP (PpLessEq
+      (
+        (EVar vA)
+      ,
+        (EVar vB)
+      )
+      )))
+    ;
+    
+    val kon = 
+      (Exis (TyVariable_id (vf,TClass))
+      (EInject (HP (PpAnd
+      (
+        (EInject (HP (PpFunc
+          (EVar vf)
+        )))
+      ,
+        (EInject (HP (PpSub
+        (
+          (EInject (HC (CpImage
+            (
+              (EVar vf)
+            ,
+              (EVar vA)
+            )
+          )))
+        ,
+          (EVar vB)
+        )
+        )))
+      )
+      )))
+      )
+    ;
+
+    val f011 : Prop.Expression = (
+      (Fora (TyVariable_id (vA,TClass))
+      (Fora (TyVariable_id (vB,TClass))
+      (EInject (HP (PpIff
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+      )
+    );
+
+    val _ = Prop.Expression.show f011;
+  in
+    ()
+  end
+);
+
+
+fun less_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of (strictly) \"smaller\" relation"
+    );
+    val ant = 
+      (EInject (HP (PpLess
+      (
+        (EVar vA)
+      ,
+        (EVar vB)
+      )
+      )))
+    ;
+    
+    val kon = 
+      (EInject (HP (PpNeg
+      (EInject (HP (PpLessEq
+      (
+        (EVar vB)
+      ,
+        (EVar vA)
+      )
+      )))
+      )))
+    ;
+
+    val f011 : Prop.Expression = (
+      (Fora (TyVariable_id (vA,TClass))
+      (Fora (TyVariable_id (vB,TClass))
+      (EInject (HP (PpIff
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+      )
+    );
+
+    val _ = Prop.Expression.show f011;
+  in
+    ()
+  end
+);
+
+
 fun size_limitation_axm () = (
   let
     open GlobVar;
@@ -9311,10 +9757,17 @@ fun example_set_theory () = (
       "Set/class-theoretic examples"
     ;
     (***)
+    val _ = isSet_def ();
     val _ = empty_set_def ();
     val _ = universal_set_def ();
     val _ = empttyset_is_subclass_def ();
     val _ = regularity_axm ();
+    val _ = trans_def ();
+    val _ = ord_def ();
+    val _ = on_def ();    
+    val _ = lesseq_def ();
+    val _ = card_def ();
+    val _ = less_def ();
     val _ = size_limitation_axm ();
     (***)
 
@@ -9591,17 +10044,18 @@ thm: (A non-empty) --> (c(A) defined)
 
 fun main() = (
   use_color ();
-  main_DEMO ();
   print_endl "";
   print_axioms ();
+  main_DEMO ();
   ()
 );
 
-main ();
-(*
-val _ : unit =
-  ERROR "IT WAS A SUCCESSFUL RUN; QUITTING THE PROGRAM VIA EXCEPTION";
-*)
+val _ = main ();
+val _ = print_endl "";
+val _ = print_endl "IT WAS A SUCCESSFUL RUN: NOW QUITTING THE PROGRAM VIA EXCEPTION.";
+val _ = print_endl "";
+val _ : unit = ERROR "";
+
 (**END****)
 
 
