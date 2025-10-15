@@ -7613,7 +7613,7 @@ fun newsection s =
 ;
 
 
-fun newsubsection s = 
+fun newsubsection s = (
   let
     (*val _ = print_endl ("");*)
     val _ = (subsectioncnt := ((!subsectioncnt)+1));
@@ -7630,20 +7630,20 @@ fun newsubsection s =
   in
     ()
   end
-;
+);
 
 val subsubsectioncolor = subsectioncolor;
 val subsubsectioncolor = Color_Off;
 
-fun newsubsubsection s = 
+fun newsubsubsection s = (
   let
     (*val _ = print_endl ("");*)
     val _ = (subsubsectioncnt := ((!subsubsectioncnt)+1));
     val _ = print_endl (
         subsubsectioncolor
-      ^ (Int.toString ((!sectioncnt) - 1))
+      ^ (Int.toString ((!      sectioncnt) - 1))
       ^ "."
-      ^ (Int.toString ((!subsectioncnt) - 1))
+      ^ (Int.toString ((!   subsectioncnt) - 1))
       ^ "."
       ^ (Int.toString ((!subsubsectioncnt) - 1))
       ^ ") "
@@ -7654,7 +7654,7 @@ fun newsubsubsection s =
   in
     ()
   end
-;
+);
 
 
 fun shen_test () : unit = (
@@ -9194,6 +9194,104 @@ fun example_WIP_002 () = (
   end
 );
 
+fun extensionality_axm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The axiom of extensionality of membership relation"
+    );
+    val f_extensionality_axm : Prop.Expression = (
+      (Fora (TyVariable_id (vX,TClass))
+      (Fora (TyVariable_id (vY,TClass))
+      (EInject (HP (PpIff
+      (
+        (EInject (HP (PpEq
+        (
+          (EVar vX)
+        ,
+          (EVar vY)
+        )
+        )))
+      ,
+        (
+          (Fora (TyVariable_id (vZ,TClass))  
+      (EInject (HP (PpIff
+      (
+          (EInject (HP (PpIn (
+            (EVar vZ)
+          ,
+            (EVar vX)
+          ))))
+      ,
+          (EInject (HP (PpIn (
+            (EVar vZ)
+          ,
+            (EVar vY)
+          ))))
+      )
+      )))
+          )
+        )
+      )
+      )))
+      )
+      )
+    );
+    val _ = Prop.Expression.show f_extensionality_axm;
+  in
+    ()
+  end
+);
+
+fun equality_axm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The axiom of equality"
+    );
+    val f_equality_axm : Prop.Expression = (
+      (Fora (TyVariable_id (vX,TClass))
+      (Fora (TyVariable_id (vY,TClass))
+      (EInject (HP (PpIff
+      (
+        (EInject (HP (PpEq
+        (
+          (EVar vX)
+        ,
+          (EVar vY)
+        )
+        )))
+      ,
+        (
+          (Fora (TyVariable_id (vW,TClass))  
+      (EInject (HP (PpIff
+      (
+          (EInject (HP (PpIn (
+            (EVar vX)
+          ,
+            (EVar vW)
+          ))))
+      ,
+          (EInject (HP (PpIn (
+            (EVar vY)
+          ,
+            (EVar vW)
+          ))))
+      )
+      )))
+          )
+        )
+      )
+      )))
+      )
+      )
+    );
+    val _ = Prop.Expression.show f_equality_axm;
+  in
+    ()
+  end
+);
+
 fun isSet_def () = (
   let
     open GlobVar;
@@ -9417,6 +9515,94 @@ fun regularity_axm () = (
     ()
   end
 );
+
+fun heredity_axm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The hereditary axiom"
+    );
+
+    val ant =
+      (EInject (HP (PpAnd
+      (
+      (EInject (HP (PpSub
+      (
+        (EVar vA)
+      ,
+        (EVar vB)
+      )
+      )))
+      ,
+      (EInject (HP (PpSet
+        (EVar vB)
+      )))
+      )
+      )))
+    ;
+    
+    val kon =
+      (EInject (HP (PpSet
+        (EVar vA)
+      )))
+    ;
+    
+    val f_hereditary_axm : Prop.Expression = (
+      (Fora (TyVariable_id (vA,TClass))
+      (Fora (TyVariable_id (vB,TClass))
+      (EInject (HP (PpImpl
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+      )
+    );
+
+    val _ = Prop.Expression.show f_hereditary_axm;
+  in
+    ()
+  end
+);
+
+fun power_axm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The axiom of regularity"
+    );
+
+    val ant =
+      (EInject (HP (PpSet
+        (EVar vX)
+      )))
+    ;
+    
+    val kon = 
+      (EInject (HP (PpSet
+        (Power (EVar vX))
+      )))
+    ;
+    
+    val f_power_axm : Prop.Expression = (
+      Fora (TyVariable_id (vX,TClass)) 
+      (EInject (HP (PpImpl
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+    );
+
+    val _ = Prop.Expression.show f_power_axm;
+  in
+    ()
+  end
+);
+
 
 fun ord_def () = (
   let
@@ -9761,6 +9947,10 @@ fun example_set_theory () = (
     val _ = empty_set_def ();
     val _ = universal_set_def ();
     val _ = empttyset_is_subclass_def ();
+    val _ = extensionality_axm ();
+    val _ = equality_axm ();
+    val _ = heredity_axm ();
+    val _ = power_axm ();
     val _ = regularity_axm ();
     val _ = trans_def ();
     val _ = ord_def ();
