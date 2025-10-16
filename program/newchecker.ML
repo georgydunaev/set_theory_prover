@@ -3005,19 +3005,53 @@ fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable
       ^ "("
       ^ (Class.Expression.dStr (dsz:dStr.state) t)
       ^ ")"
+  | CpBinUnion (t1,t2) => (
+        (Class.Expression.dStr (dsz:dStr.state) t1)
+      ^ sBinUnion
+      ^ (Class.Expression.dStr (dsz:dStr.state) t2)
+    )
   | CpBinInter (t1,t2) => (
         (Class.Expression.dStr (dsz:dStr.state) t1)
       ^ sBinInter
       ^ (Class.Expression.dStr (dsz:dStr.state) t2)
     )
-  | CpInter t     =>
+  | CpUnion t     => (
+        sUnion
+      ^ (Class.Expression.dStr (dsz:dStr.state) t)
+    )
+  | CpInter t     => (
         sInter
       ^ (Class.Expression.dStr (dsz:dStr.state) t)
+    )
+  | CpIf (p,t1,t2) => (
+        "("
+      ^ "if "
+      ^ (Prop.Expression.dStr (dsz:dStr.state) p)
+      ^ " then "
+      ^ (Class.Expression.dStr (dsz:dStr.state) t1)
+      ^ " else "
+      ^ (Class.Expression.dStr (dsz:dStr.state) t2)
+      (*^ "fi"*)
+      ^ ")"
+    )
   | CpImage (t1,t2) => (
         (Class.Expression.dStr (dsz:dStr.state) t1)
       ^ "["
       ^ (Class.Expression.dStr (dsz:dStr.state) t2)
       ^ "]"
+    )
+  | CpPair (t1,t2) => (
+        (Colorise (ref IGreen) "(")
+      ^ (Class.Expression.dStr (dsz:dStr.state) t1)
+      ^ (Colorise (ref IGreen) ",")
+      ^ (Class.Expression.dStr (dsz:dStr.state) t2)
+      ^ (Colorise (ref IGreen) ")")
+    )
+  | CpValOf (t1,t2) => (
+        (Class.Expression.dStr (dsz:dStr.state) t1)
+      ^ (Colorise (ref IPurple) "(")
+      ^ (Class.Expression.dStr (dsz:dStr.state) t2)
+      ^ (Colorise (ref IPurple) ")")
     )
   | CpCard t     =>
         "|"
@@ -3261,6 +3295,52 @@ DELETE LATER*******)
           (*true*)
           )
       )
+    | PpUniq (
+       Fm_TyBound_id (
+         TyBound_id (AnyBind (vty, f))
+       )
+      ) =>
+      parenf flag (
+          "!"
+        ^ ""
+        ^ (TyVariable_toString (mkbound dsz:dStr.state) vty)
+        ^ ","
+        ^ (
+          Prop.Expression.dStr(*.hlp*) 
+          (flagon (addbind vty dsz))
+          (*
+          (cur:Nat.t)
+          ((TyVariable_id (v,ty))::bound)
+          (cnt:int)
+          *)
+          f
+          (*true*)
+          )
+      )
+    | PpExisUniq (
+       Fm_TyBound_id (
+         TyBound_id (AnyBind (vty, f))
+       )
+      ) =>
+      parenf flag (
+          sExis
+        ^ "!"
+        ^ ""
+        ^ (TyVariable_toString (mkbound dsz:dStr.state) vty)
+        ^ ","
+        ^ (
+          Prop.Expression.dStr(*.hlp*) 
+          (flagon (addbind vty dsz))
+          (*
+          (cur:Nat.t)
+          ((TyVariable_id (v,ty))::bound)
+          (cnt:int)
+          *)
+          f
+          (*true*)
+          )
+      )
+
 (*****)
     | PpEq (t1,t2) =>
       (
@@ -3290,6 +3370,10 @@ DELETE LATER*******)
     | PpSet t =>
       parenf flag (
         (Class.Expression.dStr dsz t )^" set"
+      )
+    | PpUniverse t =>
+      parenf flag (
+        (Class.Expression.dStr dsz t )^" universe"
       )
     | PpTrans t => (
         (Colorise_Pred_Symb "Tr") 
@@ -4052,8 +4136,27 @@ fun Class_Expre_isFree
 *)
     | CpEmptySet => false
     | CpPower t  => Class.Expression.isFree (ifz:isFree.state) t
-    | CpImage (t1,t2) => ((Class.Expression.isFree (ifz:isFree.state) t1) orelse (Class.Expression.isFree (ifz:isFree.state) t1))
-    | CpBinInter (t1,t2) => ((Class.Expression.isFree (ifz:isFree.state) t1) orelse (Class.Expression.isFree (ifz:isFree.state) t1))
+    | CpIf (p,t1,t2) => (
+             (Class.Expression.isFree (ifz:isFree.state) t1)
+      orelse (Class.Expression.isFree (ifz:isFree.state) t2)
+      orelse (Prop.Expression.isFree (ifz:isFree.state) p)
+      )
+    | CpImage (t1,t2) => (
+             (Class.Expression.isFree (ifz:isFree.state) t1)
+      orelse (Class.Expression.isFree (ifz:isFree.state) t2)       )
+    | CpPair (t1,t2) => (
+             (Class.Expression.isFree (ifz:isFree.state) t1)
+      orelse (Class.Expression.isFree (ifz:isFree.state) t2)       )
+    | CpValOf (t1,t2) => (
+             (Class.Expression.isFree (ifz:isFree.state) t1) 
+      orelse (Class.Expression.isFree (ifz:isFree.state) t2)       )
+    | CpBinUnion (t1,t2) => (
+             (Class.Expression.isFree (ifz:isFree.state) t1) 
+      orelse (Class.Expression.isFree (ifz:isFree.state) t2)       )
+    | CpBinInter (t1,t2) => (
+             (Class.Expression.isFree (ifz:isFree.state) t1) 
+      orelse (Class.Expression.isFree (ifz:isFree.state) t2)       )
+    | CpUnion t  => Class.Expression.isFree (ifz:isFree.state) t
     | CpInter t  => Class.Expression.isFree (ifz:isFree.state) t
     | CpCard t  => Class.Expression.isFree (ifz:isFree.state) t
     | CpSets     => false
@@ -4129,6 +4232,10 @@ fun Prop_Expre_isFree (ifz:isFree.state)(HP A:Prop.Expre): bool =
     Fm_TyBound_isFree (ifz:isFree.state) b_vty_B
   | PpExis b_vty_B =>
     Fm_TyBound_isFree (ifz:isFree.state) b_vty_B
+  | PpUniq b_vty_B =>
+    Fm_TyBound_isFree (ifz:isFree.state) b_vty_B
+  | PpExisUniq b_vty_B =>
+    Fm_TyBound_isFree (ifz:isFree.state) b_vty_B
   | PpEq (t1,t2) => (
       (Class.Expression.isFree (ifz:isFree.state) t1)
         orelse
@@ -4159,6 +4266,7 @@ fun Prop_Expre_isFree (ifz:isFree.state)(HP A:Prop.Expre): bool =
       (LPredicate.isFree (ifz:isFree.state) (p:LPredicate))
     )
   | PpSet  t => (Class.Expression.isFree ifz t)
+  | PpUniverse  t => (Class.Expression.isFree ifz t)
   | PpTrans  t => (Class.Expression.isFree ifz t)
   | PpOrd  t => (Class.Expression.isFree ifz t)
   | PpFunc t => (Class.Expression.isFree ifz t)
@@ -4891,9 +4999,14 @@ fun Restr_simSubst (ssz:simSubst.state) (r:Restr) : Restr =
     | CpSets          => SOME CpSets
     | CpOn            => SOME CpOn
     | CpPower       t => Option.map CpPower (Class.Expression.simSubst (ssz:simSubst.state) t)
+    | CpIf (p, t1,t2) => (raise (excErr "work is in progress"))
     | CpImage (t1,t2) => (raise (excErr "work is in progress"))
+    | CpPair (t1,t2) => (raise (excErr "work is in progress"))
+    | CpValOf (t1,t2) => (raise (excErr "work is in progress"))
+    | CpBinUnion (t1,t2) => (raise (excErr "work is in progress"))
     | CpBinInter (t1,t2) => (raise (excErr "work is in progress"))
-    | CpInter       t => Option.map CpInter (Class.Expression.simSubst (ssz:simSubst.state) t)
+    | CpUnion      t => Option.map CpUnion (Class.Expression.simSubst (ssz:simSubst.state) t)
+    | CpInter      t => Option.map CpInter (Class.Expression.simSubst (ssz:simSubst.state) t)
     | CpCard       t => Option.map CpCard (Class.Expression.simSubst (ssz:simSubst.state) t)
   (*Option_map2 Image ((Class_Expression_simSubst acc rl t1),(Class_Expression_simSubst (ssz:simSubst.state) t2))*)
     | CpEnc        sva => Option.map (CpEnc) (Small.Obj.Expression.simSubst (ssz_cons ((*map TyVariable_meta*) acc) ((*map Restr_meta*) rl) (aqtcnt:Nat.t)) sva)
@@ -4970,7 +5083,10 @@ fun
       (Option.map PpFora (Fm_TyBound_simsubst ssz b_vty_B))
   | PpExis b_vty_B =>
       (Option.map PpExis (Fm_TyBound_simsubst ssz b_vty_B))
- 
+  | PpUniq b_vty_B =>
+      (Option.map PpUniq (Fm_TyBound_simsubst ssz b_vty_B))
+  | PpExisUniq b_vty_B =>
+      (Option.map PpExisUniq (Fm_TyBound_simsubst ssz b_vty_B))
 (*
   | PpFora (v, f) => va1 (Fora v) (v::acc) (clean_rl v rl) (aqtcnt:Nat.t) f
   | PpExis (v, f) => va1 (Exis v) (v::acc) (clean_rl v rl) (aqtcnt:Nat.t) f
@@ -4992,6 +5108,7 @@ fun
       (      LPredicate.simSubst (ssz:simSubst.state) p)
   )
   | PpSet       t => Option.map PpSet (Class.Expression.simSubst (ssz:simSubst.state) t)
+  | PpUniverse  t => Option.map PpUniverse (Class.Expression.simSubst (ssz:simSubst.state) t)
   | PpTrans       t => Option.map PpTrans (Class.Expression.simSubst (ssz:simSubst.state) t)
   | PpOrd       t => Option.map PpOrd (Class.Expression.simSubst (ssz:simSubst.state) t)
   | PpFunc      t => Option.map PpFunc(Class.Expression.simSubst (ssz:simSubst.state) t )
@@ -8263,8 +8380,8 @@ in
   print_endl ("");
   print_endl ("===================================");
   print_endl ("");
-  print_endl "Legacy variantions:";
-  print_endl "===================";  
+  print_endl "Legacy variant of definitions:";
+  print_endl "==============================";
   print_endl "";
 
   print_endl "Definitions:";
@@ -8317,9 +8434,9 @@ in
   print_endl "(U tight) <--> (forall (z subclass of U): (z smaller than U) <--> (z in U))";
 
   print_endl "Axiom of limitation of size:";
-  print_endl "(Sets tight)";
+  print_endl "(V tight)";
   Stmt.Expression.show (EInject (HA (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (Fm_EQuote (Impl (Neg (Set ctX)) (Exis (TyVariable_id (vT,TClass)) (And (Func ctT) (Sub Sets (Image ctT ctX))))))))));
-  print_endl "(Sets universe)";
+  print_endl "(V universe)";
   ()
   end
 );
@@ -9083,8 +9200,8 @@ fun example_Loeb () = (
       sLoeb ^ "'s theorem"
     );
 
-    val s1 = " partially unfolded version, for demonstration purposes";
-    val s2 = " in the most laconic higher-order notation";
+    val s1 = "partially unfolded version, for demonstration purposes";
+    val s2 = "in the most laconic higher-order notation";
 
     (*
     val _ = print_endl ("");
@@ -9198,7 +9315,7 @@ fun extensionality_axm () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The axiom of extensionality of membership relation"
+      "The axiom of extensionality of the membership relation"
     );
     val f_extensionality_axm : Prop.Expression = (
       (Fora (TyVariable_id (vX,TClass))
@@ -9358,6 +9475,187 @@ fun empty_set_def () = (
   end
 );
 
+fun uniq_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection
+      "A definition of the quantifier \"unique\" (WIP: add side conditions for variables in phi)"
+    ;
+
+    val ant = (
+      (EInject (HP (PpUniq 
+
+(Fm_TyBound_id (TyBound_id (AnyBind
+      (
+        (TyVariable_id (vz, TClass))
+      ,
+        (EVar vphi)
+      )
+)))
+
+      )))
+    );
+
+    val su1 = (
+      (EInject (HP (PpSubst
+
+(
+(Fm_TyBound_id (TyBound_id (AnyBind
+      (
+        (TyVariable_id (vz, TClass))
+      ,
+        (EVar vphi)
+      )
+)))
+,
+EVar vx
+)
+
+      )))
+    );
+
+    val su2 = (
+      (EInject (HP (PpSubst
+
+(
+(Fm_TyBound_id (TyBound_id (AnyBind
+      (
+        (TyVariable_id (vz, TClass))
+      ,
+        (EVar vphi)
+      )
+)))
+,
+EVar vy
+)
+
+      )))
+    );
+
+
+    val kon = (
+      (Fora (TyVariable_id (vx,TClass))
+      (Fora (TyVariable_id (vy,TClass))
+      (EInject (HP (PpImpl
+      (
+        (EInject (HP (PpAnd
+        (
+          su1
+        ,
+          su2
+        )
+        )))
+      ,
+        (EInject (HP (PpEq
+        (
+          (EVar vx)
+        ,
+          (EVar vy)
+        )
+        )))
+      )
+      )))
+      )
+      )
+    );
+
+    val f_uniq_def : Prop.Expression = (
+      Fora (TyVariable_id (vphi,TProp))
+      (EInject (HP (PpIff
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+    );
+
+
+    val _ = Prop.Expression.show f_uniq_def;
+  in
+    ()
+  end
+);
+
+
+fun exis_uniq_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection
+      "A definition of the quantifier \"exists and unique\""
+    ;
+
+    val ant = (
+      (EInject (HP (PpExisUniq 
+
+(Fm_TyBound_id (TyBound_id (AnyBind
+      (
+        (TyVariable_id (vx, TClass))
+      ,
+        (EVar vphi)
+      )
+)))
+
+      )))
+    );
+
+    val kon1 = (
+      (EInject (HP (PpExis
+
+(Fm_TyBound_id (TyBound_id (AnyBind
+      (
+        (TyVariable_id (vx, TClass))
+      ,
+        (EVar vphi)
+      )
+)))
+
+      )))
+    );
+
+    val kon2 = (
+      (EInject (HP (PpUniq 
+
+(Fm_TyBound_id (TyBound_id (AnyBind
+      (
+        (TyVariable_id (vx, TClass))
+      ,
+        (EVar vphi)
+      )
+)))
+
+      )))
+    );
+
+
+    val kon = (
+      (EInject (HP (PpAnd
+      (
+        kon1
+      ,
+        kon2
+      )
+      )))
+    );
+
+    val f_exis_uniq_def : Prop.Expression = (
+      Fora (TyVariable_id (vphi,TProp)) 
+      (EInject (HP (PpIff
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+    );
+
+
+    val _ = Prop.Expression.show f_exis_uniq_def;
+  in
+    ()
+  end
+);
+
 fun on_def () = (
   let
     open GlobVar;
@@ -9371,6 +9669,7 @@ fun on_def () = (
       )))
       ,
       (EInject (HC (CpKappa 
+
 (Fm_LBound_id (LBound_id (AnyBind
       (
         (LVariable_id vw)
@@ -9380,7 +9679,6 @@ fun on_def () = (
         )))
       )
 )))
-
 
       )))
       )
@@ -9571,7 +9869,7 @@ fun power_axm () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The axiom of regularity"
+      "The power class of a set is also a set axiom"
     );
 
     val ant =
@@ -9779,6 +10077,177 @@ fun card_def () = (
   end
 );
 
+fun value_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of evaluation" (*functional symbol*)
+    );
+
+    val ant = 
+            (EInject (HC (CpValOf
+            (
+              (EVar vF)
+            ,
+              (EVar va)
+            )
+            )))
+    ;
+
+    val con = (
+      Exis (TyVariable_id (vs,TClass)) 
+      (EInject (HP (PpIn
+      (
+        (EInject (HC (CpPair
+        (
+          (EVar va)
+        ,
+          (EVar vs)
+        )
+        )))
+      ,
+        (EVar vF)
+      )
+      )))   
+    );
+    
+    val valu = (
+        (EInject (HC (CpUnion
+        (EInject (HC (CpKappa 
+
+(Fm_LBound_id (LBound_id (AnyBind
+      (
+        (LVariable_id vs)
+      ,
+        (EInject (HP (PpIn
+        (
+          (EInject (HC (CpPair
+          (
+            (EVar va)
+          ,
+            (EVar vs)
+          )
+          )))
+        ,
+          (EVar vF)
+        )
+        )))
+      )
+)))
+        )))
+        )))
+    );
+
+    val kon = 
+            (EInject (HC (CpIf
+            (
+              con
+            ,
+              valu
+            ,
+              constV
+            )
+            )))
+    ;
+
+    val f_value_def : Prop.Expression = (
+      (Fora (TyVariable_id (vF,TClass))
+      (Fora (TyVariable_id (va,TClass))
+      (EInject (HP (PpEq
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+      )
+    );
+    val _ = Prop.Expression.show f_value_def;
+  in
+    ()
+  end
+);
+
+fun image_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of image"
+    );
+    val ant = 
+      (EInject (HC (CpImage
+      (
+        (EVar vf)
+      ,
+        (EVar vA)
+      )
+      )))
+    ;
+    
+    val kon = (
+      (EInject (HC (CpKappa
+      (
+(Fm_LBound_id (LBound_id (AnyBind
+      (
+        (LVariable_id vb)
+      ,
+        (Exis (TyVariable_id (va,TClass))
+        (EInject (HP (PpAnd
+        (
+          (EInject (HP (PpIn
+          (
+            (EVar va)
+          ,
+            (EVar vA)
+          )
+          )))
+        ,
+          (EInject (HP (PpEq
+          (
+            (EInject (HC (CpValOf
+            (
+              (EVar vf)
+            ,
+              (EVar va)
+            )
+            )))
+          ,
+            (EVar vb)
+          )
+          )))
+        )
+        )))
+        )
+      )
+)))
+
+      )
+      )))
+      )
+    ;
+
+    val f_image_def : Prop.Expression = (
+      (Fora (TyVariable_id (vf,TClass))
+      (Fora (TyVariable_id (vA,TClass))
+      (EInject (HP (PpEq
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+      )
+    );
+
+    val _ = Prop.Expression.show f_image_def;
+  in
+    ()
+  end
+);
+
+
 fun lesseq_def () = (
   let
     open GlobVar;
@@ -9891,6 +10360,69 @@ fun less_def () = (
 );
 
 
+fun tarski_axm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "Tarski's axiom"
+    );
+    val ant = 
+      (EInject (HP (PpSet
+      (
+        (EVar vX)
+      )
+      )))
+    ;
+    
+
+    val kona = (
+      (EInject (HP (PpUniverse
+        (EVar vU)        
+      )))
+    );
+
+    val konb = (
+      (EInject (HP (PpIn
+      (
+        (EVar vX)
+      ,
+        (EVar vU)
+      )
+      )))
+    );
+
+
+
+    val kon = (
+      (Exis (TyVariable_id (vU,TClass))
+      (EInject (HP (PpAnd
+      (
+        kona       
+      ,
+        konb
+      )
+      )))
+      )
+    );
+
+    val f_tarski : Prop.Expression = (
+      (Fora (TyVariable_id (vX,TClass))
+      (EInject (HP (PpImpl
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+    );
+
+    val _ = Prop.Expression.show f_tarski;
+  in
+    ()
+  end
+);
+
 fun size_limitation_axm () = (
   let
     open GlobVar;
@@ -9934,6 +10466,79 @@ fun size_limitation_axm () = (
   end
 );
 
+
+fun transitive_class_induction_thm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "Theorem: a general form of the induction principle on a transitive class"
+    );
+
+    val ant1 = (
+      (EInject (HC (CpBinInter
+      (
+        (EVar vK)
+      ,
+        (EInject (HC (CpPower
+          (EVar vA)
+        )))
+      )
+      )))
+    );    
+
+    val ant0 = (
+      (EInject (HP (PpSub
+      (
+        ant1
+      ,
+        (EVar vA)
+      )
+      )))
+    );    
+
+    val ant = (
+      (EInject (HP (PpAnd
+      (
+        (EInject (HP (PpTrans
+          (EVar vK)
+        )))
+      ,
+        ant0
+      )
+      )))
+    );
+    
+    val kon = (
+      (EInject (HP (PpSub
+      (
+        (EVar vK)       
+      ,
+        (EVar vA)
+      )
+      )))
+    );
+
+    val f011 : Prop.Expression = (
+      (Fora (TyVariable_id (vK,TClass))
+      (Fora (TyVariable_id (vA,TClass))
+      (EInject (HP (PpImpl
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+      )
+    );
+
+    val _ = Prop.Expression.show f011;
+  in
+    ()
+  end
+);
+
+
 fun example_set_theory () = (
   let
     open GlobVar;
@@ -9954,11 +10559,17 @@ fun example_set_theory () = (
     val _ = regularity_axm ();
     val _ = trans_def ();
     val _ = ord_def ();
-    val _ = on_def ();    
+    val _ = uniq_def ();
+    val _ = exis_uniq_def ();
+    val _ = on_def ();
+    val _ = value_def ();
+    val _ = image_def ();
     val _ = lesseq_def ();
     val _ = card_def ();
     val _ = less_def ();
     val _ = size_limitation_axm ();
+    val _ = tarski_axm ();    
+    val _ = transitive_class_induction_thm ();
     (***)
 
     val _ = (show_types:=show_types_saved);

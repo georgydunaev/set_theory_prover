@@ -440,7 +440,8 @@ datatype
     'Small_Obj_Expression,
     'Class,
     'Class_Prop_Fn,
-    'Value
+    'Value,
+    'Prop
   ) Class_p =
   (** 'Class means 'self here **)
   (** An arbitrary class constant(for demo): **)
@@ -454,12 +455,22 @@ datatype
   | CpOn
   (** Powerclass: **)
   | CpPower of 'Class
+  (** IF-THEN-ELSE: **)
+  | CpIf of ('Prop * 'Class * 'Class)
   (** Image of a functional class: **)
   | CpImage of ('Class * 'Class)
+  (** Unordered pair **)
+  | CpPair of ('Class * 'Class)
+  (** Value of a class-function/family: **)
+  | CpValOf of ('Class * 'Class)
   (** Binary intersection of a pair of classes: **)
   | CpBinInter of ('Class * 'Class)
+  (** Binary intersection of a pair of classes: **)
+  | CpBinUnion of ('Class * 'Class)
   (** Intersection of a class: **)
   | CpInter of 'Class
+  (** Union of a class: **)
+  | CpUnion of 'Class
   (** Cardinality of a class: **)
   | CpCard  of 'Class
   (* etc *)
@@ -524,6 +535,8 @@ datatype
 (* TODO: *)
   | PpFora  of 'K_Prop_Fn
   | PpExis  of 'K_Prop_Fn
+  | PpUniq  of 'K_Prop_Fn
+  | PpExisUniq  of 'K_Prop_Fn
 (* ----- *)
 (** For quantifiers, "type of variable" must be stated explicitly for variable binding. **)
 (*| FTruth  of 'Class * 'Class * 'Class *)
@@ -534,6 +547,7 @@ datatype
   (**===========TEMPORARY:==============**)
   | PpEq      of 'Class * 'Class
   | PpSet     of 'Class
+  | PpUniverse of 'Class
   | PpTrans   of 'Class
   | PpOrd     of 'Class
   | PpFunc    of 'Class
@@ -761,7 +775,8 @@ But then  it is not a memebership relation, but rather a typing relation. So kee
       (* or better *)
       Fm_LBound_t, (** as "'Class_Prop_Fn" **)
       (**)
-      Large_Obj_Expre sion (** as "'Value" **)
+      Large_Obj_Expre sion, (** as "'Value" **)
+      Prop_Expre sion (** as "'Prop" **)
     ) Class_p
 
 (**

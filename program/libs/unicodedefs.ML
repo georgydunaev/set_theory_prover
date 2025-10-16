@@ -26,8 +26,12 @@ val sLessEq = "\226\137\188";
 
 val sBinInter = "\226\136\169";
 (*∩,,"binary intersection", https://symbl.cc/en/2229/*)
+val sBinUnion = "\226\136\170";
+(*∪,,"binary union", https://symbl.cc/en/222A/*)
 val sInter = "\226\139\130";
 (*⋂,,"intersection", https://symbl.cc/en/22C2/*)
+val sUnion = "\226\139\131";
+(*⋃,,"union", https://symbl.cc/en/22C3/*)
 
 val sStar = addws "\226\152\133"; (*★, https://symbl.cc/en/collections/star-symbols/ , https://symbl.cc/en/2605/*)
 
