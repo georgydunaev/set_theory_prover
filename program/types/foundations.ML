@@ -718,6 +718,20 @@ fun big_domain_def () = (
       )))
     );
 
+    val efpa = (
+      (EInject (HP (PpExis
+
+(Fm_TyBound_id (TyBound_id (AnyBind
+      (
+        (TyVariable_id (vb, TClass))
+      ,
+        fpa
+      )
+)))
+
+      )))
+    );
+
     val rhs = (
        (EInject (HC (CpKappa 
 
@@ -725,7 +739,7 @@ fun big_domain_def () = (
       (
         (LVariable_id vx)
       ,
-        fpa
+        efpa
       )
 )))
 
