@@ -550,7 +550,10 @@ datatype
   | PpUniverse of 'Class
   | PpTrans   of 'Class
   | PpOrd     of 'Class
-  | PpFunc    of 'Class
+  | PpFamily  of 'Class
+  | PpSetValued of 'Class
+  | PpClassFunc of 'Class
+  | PpFunc    of 'Class 
   | PpSub     of 'Class * 'Class
   | PpLess    of 'Class * 'Class
   | PpLessEq  of 'Class * 'Class  

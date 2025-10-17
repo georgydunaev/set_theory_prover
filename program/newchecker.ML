@@ -3387,6 +3387,21 @@ DELETE LATER*******)
         (Class.Expression.dStr dsz t )(*^" trans"*)
         ))
       )
+    | PpFamily t =>
+      parenf flag (
+        (Class.Expression.dStr dsz t)
+        ^" family"
+      )
+    | PpSetValued t =>
+      parenf flag (
+        (Class.Expression.dStr dsz t)
+        ^" set-valued"
+      )
+    | PpClassFunc t =>
+      parenf flag (
+        (Class.Expression.dStr dsz t)
+        ^" class-function"
+      )
     | PpFunc t =>
       parenf flag (
         (Class.Expression.dStr dsz t)
@@ -4269,6 +4284,10 @@ fun Prop_Expre_isFree (ifz:isFree.state)(HP A:Prop.Expre): bool =
   | PpUniverse  t => (Class.Expression.isFree ifz t)
   | PpTrans  t => (Class.Expression.isFree ifz t)
   | PpOrd  t => (Class.Expression.isFree ifz t)
+
+  | PpFamily t => (Class.Expression.isFree ifz t)
+  | PpSetValued t => (Class.Expression.isFree ifz t)
+  | PpClassFunc t => (Class.Expression.isFree ifz t)
   | PpFunc t => (Class.Expression.isFree ifz t)
   | PpSub (t1,t2) => (
       (Class.Expression.isFree (ifz:isFree.state) t1)
@@ -5111,6 +5130,9 @@ fun
   | PpUniverse  t => Option.map PpUniverse (Class.Expression.simSubst (ssz:simSubst.state) t)
   | PpTrans       t => Option.map PpTrans (Class.Expression.simSubst (ssz:simSubst.state) t)
   | PpOrd       t => Option.map PpOrd (Class.Expression.simSubst (ssz:simSubst.state) t)
+  | PpFamily      t => Option.map PpFamily(Class.Expression.simSubst (ssz:simSubst.state) t )
+  | PpSetValued      t => Option.map PpSetValued(Class.Expression.simSubst (ssz:simSubst.state) t )
+  | PpClassFunc      t => Option.map PpClassFunc(Class.Expression.simSubst (ssz:simSubst.state) t )
   | PpFunc      t => Option.map PpFunc(Class.Expression.simSubst (ssz:simSubst.state) t )
   | PpSub (t1,t2) => (Option.map_pair PpSub ((Class.Expression.simSubst (ssz:simSubst.state) t1),(Class.Expression.simSubst (ssz:simSubst.state) t2)))
   | PpLess (t1,t2) => (Option.map_pair PpLess ((Class.Expression.simSubst (ssz:simSubst.state) t1),(Class.Expression.simSubst (ssz:simSubst.state) t2)))

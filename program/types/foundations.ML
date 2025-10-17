@@ -44,7 +44,7 @@ fun class_comprehension_axm () = (
     );
 
     val f_class_comprehension_axm : Prop.Expression = (
-      (Fora (TyVariable_id (vphi,TClass))
+      (Fora (TyVariable_id (vphi,TProp))
       (Fora (TyVariable_id (vx,TClass))
       (EInject (HP (PpIff
         (
@@ -545,9 +545,9 @@ fun uniq_def () = (
   let
     open GlobVar;
     val _ = newsubsection
-      "A definition of the quantifier \"unique\" (WIP: add side conditions for variables in phi)"
+      "A definition of the quantifier \"unique\" (WIP)"
     ;
-
+    (*" add side conditions for variables in phi"*)
     val ant = (
       (EInject (HP (PpUniq 
 
@@ -828,12 +828,356 @@ fun card_def () = (
     ()
   end
 );
+(*
+    val _ = singleton_def ();
+    val _ = concentrated_def ();
+    val _ = flat_def ();
+    val _ = family_def ();
+    val _ = class_function_def ();
+*)
+fun singleton_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of \"has exactly one element\" predicate"
+    );
+    (*
+    val ant = (
+          (EInject (HP (PpClassFunc
+            (EVar vf)
+          )))
+    );
+
+
+    val con1 = (
+          (EInject (HP (PpFamily
+            (EVar vf)
+          )))
+    );
+
+
+    val con2 = (
+          (EInject (HP (PpSetValued
+            (EVar vf)
+          )))
+    );
+
+    
+    val kon = (
+          (EInject (HP (PpAnd
+          (
+            con1
+          ,
+            con2
+          )
+          )))
+    );
+
+    val f_class_function_def : Prop.Expression = (
+      (Fora (TyVariable_id (vf,TClass))
+      (EInject (HP (PpIff
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+    );
+    val _ = Prop.Expression.show f_class_function_def;
+    *)
+  in
+    ()
+  end
+);
+
+fun concentrated_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of \"has concentrated set values\" predicate"
+    );
+    (*
+    val ant = (
+          (EInject (HP (PpClassFunc
+            (EVar vf)
+          )))
+    );
+
+
+    val con1 = (
+          (EInject (HP (PpFamily
+            (EVar vf)
+          )))
+    );
+
+
+    val con2 = (
+          (EInject (HP (PpSetValued
+            (EVar vf)
+          )))
+    );
+
+    
+    val kon = (
+          (EInject (HP (PpAnd
+          (
+            con1
+          ,
+            con2
+          )
+          )))
+    );
+
+    val f_class_function_def : Prop.Expression = (
+      (Fora (TyVariable_id (vf,TClass))
+      (EInject (HP (PpIff
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+    );
+    val _ = Prop.Expression.show f_class_function_def;
+    *)
+  in
+    ()
+  end
+);
+
+fun flat_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of \"has flat proper values\" predicate"
+    );
+    (*
+    val ant = (
+          (EInject (HP (PpClassFunc
+            (EVar vf)
+          )))
+    );
+
+
+    val con1 = (
+          (EInject (HP (PpFamily
+            (EVar vf)
+          )))
+    );
+
+
+    val con2 = (
+          (EInject (HP (PpSetValued
+            (EVar vf)
+          )))
+    );
+
+    
+    val kon = (
+          (EInject (HP (PpAnd
+          (
+            con1
+          ,
+            con2
+          )
+          )))
+    );
+
+    val f_class_function_def : Prop.Expression = (
+      (Fora (TyVariable_id (vf,TClass))
+      (EInject (HP (PpIff
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+    );
+    val _ = Prop.Expression.show f_class_function_def;
+    *)
+  in
+    ()
+  end
+);
+
+
+fun family_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of \"is a family\" predicate"
+    );
+    (*
+    val ant = (
+          (EInject (HP (PpClassFunc
+            (EVar vf)
+          )))
+    );
+
+
+    val con1 = (
+          (EInject (HP (PpFamily
+            (EVar vf)
+          )))
+    );
+
+
+    val con2 = (
+          (EInject (HP (PpSetValued
+            (EVar vf)
+          )))
+    );
+
+    
+    val kon = (
+          (EInject (HP (PpAnd
+          (
+            con1
+          ,
+            con2
+          )
+          )))
+    );
+
+    val f_class_function_def : Prop.Expression = (
+      (Fora (TyVariable_id (vf,TClass))
+      (EInject (HP (PpIff
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+    );
+    val _ = Prop.Expression.show f_class_function_def;
+    *)
+  in
+    ()
+  end
+);
+
+
+fun class_function_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of \"is a class-function\" predicate"
+    );
+
+    val ant = (
+          (EInject (HP (PpClassFunc
+            (EVar vf)
+          )))
+    );
+
+
+    val con1 = (
+          (EInject (HP (PpFamily
+            (EVar vf)
+          )))
+    );
+
+
+    val con2 = (
+          (EInject (HP (PpSetValued
+            (EVar vf)
+          )))
+    );
+
+    
+    val kon = (
+          (EInject (HP (PpAnd
+          (
+            con1
+          ,
+            con2
+          )
+          )))
+    );
+
+    val f_class_function_def : Prop.Expression = (
+      (Fora (TyVariable_id (vf,TClass))
+      (EInject (HP (PpIff
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+    );
+    val _ = Prop.Expression.show f_class_function_def;
+  in
+    ()
+  end
+);
+
+
+fun function_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of \"is a function\" predicate"
+    );
+
+    val ant = (
+          (EInject (HP (PpFunc
+            (EVar vf)
+          )))
+    );
+
+
+    val con1 = (
+          (EInject (HP (PpClassFunc
+            (EVar vf)
+          )))
+    );
+
+
+    val con2 = (
+          (EInject (HP (PpSet
+            (EVar vf)
+          )))
+    );
+
+    
+    val kon = (
+          (EInject (HP (PpAnd
+          (
+            con1
+          ,
+            con2
+          )
+          )))
+    );
+
+    val f_function_def : Prop.Expression = (
+      (Fora (TyVariable_id (vf,TClass))
+      (EInject (HP (PpIff
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+    );
+    val _ = Prop.Expression.show f_function_def;
+  in
+    ()
+  end
+);
+
 
 fun value_def () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The definition of evaluation" (*functional symbol*)
+      "The definition of evaluation (of a function/class-function/family)" (*functional symbol*)
     );
 
     val ant = 
@@ -1315,6 +1659,12 @@ fun example_set_theory () = (
     val _ = on_def ();
     val _ = uniq_def ();
     val _ = exis_uniq_def ();
+    val _ = singleton_def ();
+    val _ = concentrated_def ();
+    val _ = flat_def ();
+    val _ = family_def ();
+    val _ = class_function_def ();
+    val _ = function_def ();
     val _ = value_def ();
     val _ = image_def ();
     val _ = lesseq_def ();
