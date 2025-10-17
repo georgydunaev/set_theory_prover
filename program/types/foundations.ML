@@ -841,40 +841,36 @@ fun singleton_def () = (
     val _ = newsubsection (
       "The definition of \"has exactly one element\" predicate"
     );
-    (*
+
     val ant = (
-          (EInject (HP (PpClassFunc
-            (EVar vf)
+          (EInject (HP (PpSingleton
+            (EVar vs)
           )))
     );
 
 
-    val con1 = (
-          (EInject (HP (PpFamily
-            (EVar vf)
-          )))
-    );
-
-
-    val con2 = (
-          (EInject (HP (PpSetValued
-            (EVar vf)
-          )))
-    );
-
-    
     val kon = (
-          (EInject (HP (PpAnd
-          (
-            con1
-          ,
-            con2
-          )
-          )))
+      (EInject (HP (PpExisUniq
+
+(Fm_TyBound_id (TyBound_id (AnyBind
+      (
+        (TyVariable_id (vx, TClass))
+      ,
+        (EInject (HP (PpIn
+        (
+          (EVar vx)
+        ,
+          (EVar vs)
+        )
+        )))
+      )
+)))
+
+      )))
     );
 
-    val f_class_function_def : Prop.Expression = (
-      (Fora (TyVariable_id (vf,TClass))
+    val f_singleton_def : Prop.Expression = (
+      (Fora (TyVariable_id (vs,TClass))
       (EInject (HP (PpIff
       (
         ant
@@ -884,8 +880,8 @@ fun singleton_def () = (
       )))
       )
     );
-    val _ = Prop.Expression.show f_class_function_def;
-    *)
+    val _ = Prop.Expression.show f_singleton_def;
+
   in
     ()
   end
@@ -1010,23 +1006,23 @@ fun family_def () = (
     val _ = newsubsection (
       "The definition of \"is a family\" predicate"
     );
-    (*
+    
     val ant = (
-          (EInject (HP (PpClassFunc
-            (EVar vf)
-          )))
-    );
-
-
-    val con1 = (
           (EInject (HP (PpFamily
             (EVar vf)
           )))
     );
 
 
+    val con1 = (
+          (EInject (HP (PpConcentrated
+            (EVar vf)
+          )))
+    );
+
+
     val con2 = (
-          (EInject (HP (PpSetValued
+          (EInject (HP (PpFlat
             (EVar vf)
           )))
     );
@@ -1042,8 +1038,8 @@ fun family_def () = (
           )))
     );
 
-    val f_class_function_def : Prop.Expression = (
-      (Fora (TyVariable_id (vf,TClass))
+    val f_family_def : Prop.Expression = (
+      (Fora (TyVariable_id (vF,TClass))
       (EInject (HP (PpIff
       (
         ant
@@ -1053,8 +1049,8 @@ fun family_def () = (
       )))
       )
     );
-    val _ = Prop.Expression.show f_class_function_def;
-    *)
+    val _ = Prop.Expression.show f_family_def;
+
   in
     ()
   end
@@ -1070,21 +1066,21 @@ fun class_function_def () = (
 
     val ant = (
           (EInject (HP (PpClassFunc
-            (EVar vf)
+            (EVar vF)
           )))
     );
 
 
     val con1 = (
           (EInject (HP (PpFamily
-            (EVar vf)
+            (EVar vF)
           )))
     );
 
 
     val con2 = (
           (EInject (HP (PpSetValued
-            (EVar vf)
+            (EVar vF)
           )))
     );
 
@@ -1100,7 +1096,7 @@ fun class_function_def () = (
     );
 
     val f_class_function_def : Prop.Expression = (
-      (Fora (TyVariable_id (vf,TClass))
+      (Fora (TyVariable_id (vF,TClass))
       (EInject (HP (PpIff
       (
         ant

@@ -3387,6 +3387,21 @@ DELETE LATER*******)
         (Class.Expression.dStr dsz t )(*^" trans"*)
         ))
       )
+    | PpConcentrated t =>
+      parenf flag (
+        (Class.Expression.dStr dsz t)
+        ^" concentrated set values"
+      )
+    | PpSingleton t =>
+      parenf flag (
+        (Class.Expression.dStr dsz t)
+        ^" singleton"
+      )
+    | PpFlat t =>
+      parenf flag (
+        (Class.Expression.dStr dsz t)
+        ^" flat proper values"
+      )
     | PpFamily t =>
       parenf flag (
         (Class.Expression.dStr dsz t)
@@ -4285,6 +4300,9 @@ fun Prop_Expre_isFree (ifz:isFree.state)(HP A:Prop.Expre): bool =
   | PpTrans  t => (Class.Expression.isFree ifz t)
   | PpOrd  t => (Class.Expression.isFree ifz t)
 
+  | PpSingleton t => (Class.Expression.isFree ifz t)
+  | PpFlat t => (Class.Expression.isFree ifz t)
+  | PpConcentrated t => (Class.Expression.isFree ifz t)
   | PpFamily t => (Class.Expression.isFree ifz t)
   | PpSetValued t => (Class.Expression.isFree ifz t)
   | PpClassFunc t => (Class.Expression.isFree ifz t)
@@ -5130,6 +5148,9 @@ fun
   | PpUniverse  t => Option.map PpUniverse (Class.Expression.simSubst (ssz:simSubst.state) t)
   | PpTrans       t => Option.map PpTrans (Class.Expression.simSubst (ssz:simSubst.state) t)
   | PpOrd       t => Option.map PpOrd (Class.Expression.simSubst (ssz:simSubst.state) t)
+  | PpSingleton      t => Option.map PpSingleton (Class.Expression.simSubst (ssz:simSubst.state) t )
+  | PpFlat      t => Option.map PpFlat (Class.Expression.simSubst (ssz:simSubst.state) t )
+  | PpConcentrated      t => Option.map PpConcentrated (Class.Expression.simSubst (ssz:simSubst.state) t )
   | PpFamily      t => Option.map PpFamily(Class.Expression.simSubst (ssz:simSubst.state) t )
   | PpSetValued      t => Option.map PpSetValued(Class.Expression.simSubst (ssz:simSubst.state) t )
   | PpClassFunc      t => Option.map PpClassFunc(Class.Expression.simSubst (ssz:simSubst.state) t )

@@ -550,6 +550,9 @@ datatype
   | PpUniverse of 'Class
   | PpTrans   of 'Class
   | PpOrd     of 'Class
+  | PpSingleton  of 'Class
+  | PpFlat  of 'Class
+  | PpConcentrated  of 'Class
   | PpFamily  of 'Class
   | PpSetValued of 'Class
   | PpClassFunc of 'Class
