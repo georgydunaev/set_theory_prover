@@ -1,1 +1,4 @@
 *.out
+CONTENT.ML
+generated_getters.ML
+tmpTEST.ML
