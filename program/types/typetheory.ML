@@ -455,6 +455,8 @@ datatype
   | CpOn
   (** Powerclass: **)
   | CpPower of 'Class
+  (** Dom: **)
+  | CpDom of 'Class
   (** IF-THEN-ELSE: **)
   | CpIf of ('Prop * 'Class * 'Class)
   (** Image of a functional class: **)
@@ -547,6 +549,7 @@ datatype
   (**===========TEMPORARY:==============**)
   | PpEq      of 'Class * 'Class
   | PpSet     of 'Class
+  | PpProper  of 'Class
   | PpUniverse of 'Class
   | PpTrans   of 'Class
   | PpOrd     of 'Class

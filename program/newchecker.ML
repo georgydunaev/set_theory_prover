@@ -3000,6 +3000,11 @@ fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable
   | CpEmptySet    => Colorise_Func_Const sEmptySet
   | CpSets        => Colorise_Func_Const "V" (*"Sets"*)
   | CpOn          => Colorise_Func_Const "On"
+  | CpDom t     =>
+        (Colorise_Func_Symb "Dom")
+      ^ "("
+      ^ (Class.Expression.dStr (dsz:dStr.state) t)
+      ^ ")"
   | CpPower t     =>
         (Colorise_Func_Symb sPow)
       ^ "("
@@ -3370,6 +3375,10 @@ DELETE LATER*******)
     | PpSet t =>
       parenf flag (
         (Class.Expression.dStr dsz t )^" set"
+      )
+    | PpProper t =>
+      parenf flag (
+        (Class.Expression.dStr dsz t )^" proper"
       )
     | PpUniverse t =>
       parenf flag (
@@ -4165,6 +4174,7 @@ fun Class_Expre_isFree
     | CpAny  => false
 *)
     | CpEmptySet => false
+    | CpDom t  => Class.Expression.isFree (ifz:isFree.state) t
     | CpPower t  => Class.Expression.isFree (ifz:isFree.state) t
     | CpIf (p,t1,t2) => (
              (Class.Expression.isFree (ifz:isFree.state) t1)
@@ -4296,6 +4306,7 @@ fun Prop_Expre_isFree (ifz:isFree.state)(HP A:Prop.Expre): bool =
       (LPredicate.isFree (ifz:isFree.state) (p:LPredicate))
     )
   | PpSet  t => (Class.Expression.isFree ifz t)
+  | PpProper  t => (Class.Expression.isFree ifz t)
   | PpUniverse  t => (Class.Expression.isFree ifz t)
   | PpTrans  t => (Class.Expression.isFree ifz t)
   | PpOrd  t => (Class.Expression.isFree ifz t)
@@ -5035,6 +5046,7 @@ fun Restr_simSubst (ssz:simSubst.state) (r:Restr) : Restr =
     | CpEmptySet      => SOME CpEmptySet
     | CpSets          => SOME CpSets
     | CpOn            => SOME CpOn
+    | CpDom       t => Option.map CpDom (Class.Expression.simSubst (ssz:simSubst.state) t)
     | CpPower       t => Option.map CpPower (Class.Expression.simSubst (ssz:simSubst.state) t)
     | CpIf (p, t1,t2) => (raise (excErr "work is in progress"))
     | CpImage (t1,t2) => (raise (excErr "work is in progress"))
@@ -5145,6 +5157,7 @@ fun
       (      LPredicate.simSubst (ssz:simSubst.state) p)
   )
   | PpSet       t => Option.map PpSet (Class.Expression.simSubst (ssz:simSubst.state) t)
+  | PpProper       t => Option.map PpProper (Class.Expression.simSubst (ssz:simSubst.state) t)
   | PpUniverse  t => Option.map PpUniverse (Class.Expression.simSubst (ssz:simSubst.state) t)
   | PpTrans       t => Option.map PpTrans (Class.Expression.simSubst (ssz:simSubst.state) t)
   | PpOrd       t => Option.map PpOrd (Class.Expression.simSubst (ssz:simSubst.state) t)

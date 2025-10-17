@@ -96,6 +96,48 @@ fun isSet_def () = (
   end
 );
 
+fun isProper_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "A definition of the predicate \"is a proper class\""
+    );
+
+    val ant = (
+      (EInject (HP (PpProper
+      (
+        (EVar vK)
+      )
+      )))
+    );
+    
+    val kon = (
+      (EInject (HP (PpNeg
+      (EInject (HP (PpSet
+        (EVar vK)
+      )))
+      )))
+    );
+
+    val f_isProper_def : Prop.Expression = (
+      (Fora (TyVariable_id (vK,TClass))
+      (EInject (HP (PpIff
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+    );
+
+    val _ = Prop.Expression.show f_isProper_def;
+  in
+    ()
+  end
+);
+
+
 fun empty_set_def () = (
   let
     open GlobVar;
@@ -643,6 +685,72 @@ EVar vy
   end
 );
 
+fun big_domain_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection
+      "A definition of the [class-valued] domain:"
+    ;
+
+    val lhs = (
+      (EInject (HC (CpDom 
+        (EVar vF)
+      )))
+    );
+
+    val pa = (
+      (EInject (HC (CpPair
+      (
+        (EVar vx)
+      ,
+        (EVar vb)
+      )
+      )))
+    );
+
+    val fpa = (
+      (EInject (HP (PpIn
+      (
+        pa
+      ,
+        (EVar vF)
+      )
+      )))
+    );
+
+    val rhs = (
+       (EInject (HC (CpKappa 
+
+(Fm_LBound_id (LBound_id (AnyBind
+      (
+        (LVariable_id vx)
+      ,
+        fpa
+      )
+)))
+
+      )))
+ 
+    );
+
+    val f_big_domain_def : Prop.Expression = (
+      (Fora (TyVariable_id (vF,TClass)) 
+      (EInject (HP (PpEq
+      (
+        lhs
+      ,
+        rhs
+      )
+      )))
+      )
+    );
+
+
+    val _ = Prop.Expression.show f_big_domain_def;
+  in
+    ()
+  end
+);
 
 fun exis_uniq_def () = (
   let
@@ -1642,6 +1750,7 @@ fun example_set_theory () = (
     (***)
     val _ = class_comprehension_axm ();
     val _ = isSet_def ();
+    val _ = isProper_def ();
     val _ = empty_set_def ();
     val _ = universal_class_def ();
     val _ = empttyset_is_subclass_def ();
@@ -1653,6 +1762,7 @@ fun example_set_theory () = (
     val _ = trans_def ();
     val _ = ord_def ();
     val _ = on_def ();
+    val _ = big_domain_def ();
     val _ = uniq_def ();
     val _ = exis_uniq_def ();
     val _ = singleton_def ();
