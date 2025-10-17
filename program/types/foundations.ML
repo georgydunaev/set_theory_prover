@@ -1,0 +1,1266 @@
+fun isSet_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "A definition of the predicate \"is a set\""
+    );
+    val f_isSet_def : Prop.Expression = (
+      Fora (TyVariable_id (vX,TClass))
+      (EInject (HP (PpIff
+      (
+        (EInject (HP (PpSet
+          (EVar vX)
+        )))
+      ,
+        (
+          Exis
+          (TyVariable_id (vY,TClass))  
+          (EInject (HP (PpIn (
+            (EVar vX)
+          ,
+            (EVar vY)
+          ))))
+        )
+      )
+      )))
+    );
+    val _ = Prop.Expression.show f_isSet_def;
+  in
+    ()
+  end
+);
+
+fun empty_set_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection
+      "A definition of the empty set"
+    ;
+    val f009' : Prop.Expression = (
+      (EInject (HP (PpEq
+      (
+      (EInject (HC (CpEmptySet
+      )))
+      ,
+      (EInject (HC (CpKappa 
+(Fm_LBound_id (LBound_id (AnyBind
+      (
+        (LVariable_id vx)
+      ,
+        (EInject (HP (PpBot)))
+      )
+)))
+
+
+      )))
+      )
+      )))
+    );
+
+    val _ = Prop.Expression.show f009';
+  in
+    ()
+  end
+);
+
+fun universal_set_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection
+      "A definition of the universal class"
+    ;
+    
+    val f009 : Prop.Expression = (
+      (EInject (HP (PpEq
+      (
+      (EInject (HC (CpSets
+      )))
+      ,
+      (EInject (HC (CpKappa 
+(**
+(Fm_TyBound_id (TyBound_id (AnyBind
+      (
+        (TyVariable_id (vx,TClass))
+      ,
+        (EInject (HP (PpTop)))
+      )
+)))
+**)
+(Fm_LBound_id (LBound_id (AnyBind
+      (
+        (LVariable_id vx)
+      ,
+        (EInject (HP (PpTop)))
+      )
+)))
+
+
+      )))
+      )
+      )))
+    );
+
+    val _ = Prop.Expression.show f009;
+
+  in
+    ()
+  end
+);
+
+fun empttyset_is_subclass_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection
+      "A statement \"The empty class is a subclass of any class\""
+    ;
+    val emptysubx : Prop.Expression =
+      (EInject (HP (PpSub (
+        (EInject (HC (CpEmptySet)))
+      ,
+        (EVar vx)
+      ))))
+    ;
+    val f008 : Prop.Expression = (
+      Fora (TyVariable_id (vx,TClass))
+      emptysubx
+    )
+
+    (** Explanations:
+    val vx = Name "x": Variable;
+    val TClass
+            = (EInject (HLI OClass)) : Large_Col_Expre sion;
+    val ... = (EInject (HC (CpEmptySet))) : Class_Expre sion;
+    val ... = (EVar vx) : Class_Expre sion;
+    **)
+    ;
+    val _ = Prop.Expression.show f008;
+  in
+    ()
+  end
+);
+
+
+
+fun extensionality_axm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The axiom of extensionality of the membership relation"
+    );
+    val f_extensionality_axm : Prop.Expression = (
+      (Fora (TyVariable_id (vX,TClass))
+      (Fora (TyVariable_id (vY,TClass))
+      (EInject (HP (PpIff
+      (
+        (EInject (HP (PpEq
+        (
+          (EVar vX)
+        ,
+          (EVar vY)
+        )
+        )))
+      ,
+        (
+          (Fora (TyVariable_id (vZ,TClass))  
+      (EInject (HP (PpIff
+      (
+          (EInject (HP (PpIn (
+            (EVar vZ)
+          ,
+            (EVar vX)
+          ))))
+      ,
+          (EInject (HP (PpIn (
+            (EVar vZ)
+          ,
+            (EVar vY)
+          ))))
+      )
+      )))
+          )
+        )
+      )
+      )))
+      )
+      )
+    );
+    val _ = Prop.Expression.show f_extensionality_axm;
+  in
+    ()
+  end
+);
+
+fun equality_axm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The axiom of equality"
+    );
+    val f_equality_axm : Prop.Expression = (
+      (Fora (TyVariable_id (vX,TClass))
+      (Fora (TyVariable_id (vY,TClass))
+      (EInject (HP (PpIff
+      (
+        (EInject (HP (PpEq
+        (
+          (EVar vX)
+        ,
+          (EVar vY)
+        )
+        )))
+      ,
+        (
+          (Fora (TyVariable_id (vW,TClass))  
+      (EInject (HP (PpIff
+      (
+          (EInject (HP (PpIn (
+            (EVar vX)
+          ,
+            (EVar vW)
+          ))))
+      ,
+          (EInject (HP (PpIn (
+            (EVar vY)
+          ,
+            (EVar vW)
+          ))))
+      )
+      )))
+          )
+        )
+      )
+      )))
+      )
+      )
+    );
+    val _ = Prop.Expression.show f_equality_axm;
+  in
+    ()
+  end
+);
+
+fun heredity_axm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The hereditary axiom"
+    );
+
+    val ant =
+      (EInject (HP (PpAnd
+      (
+      (EInject (HP (PpSub
+      (
+        (EVar vA)
+      ,
+        (EVar vB)
+      )
+      )))
+      ,
+      (EInject (HP (PpSet
+        (EVar vB)
+      )))
+      )
+      )))
+    ;
+    
+    val kon =
+      (EInject (HP (PpSet
+        (EVar vA)
+      )))
+    ;
+    
+    val f_hereditary_axm : Prop.Expression = (
+      (Fora (TyVariable_id (vA,TClass))
+      (Fora (TyVariable_id (vB,TClass))
+      (EInject (HP (PpImpl
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+      )
+    );
+
+    val _ = Prop.Expression.show f_hereditary_axm;
+  in
+    ()
+  end
+);
+
+fun power_axm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The power class of a set is also a set axiom"
+    );
+
+    val ant =
+      (EInject (HP (PpSet
+        (EVar vX)
+      )))
+    ;
+    
+    val kon = 
+      (EInject (HP (PpSet
+        (Power (EVar vX))
+      )))
+    ;
+    
+    val f_power_axm : Prop.Expression = (
+      Fora (TyVariable_id (vX,TClass)) 
+      (EInject (HP (PpImpl
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+    );
+
+    val _ = Prop.Expression.show f_power_axm;
+  in
+    ()
+  end
+);
+
+
+fun regularity_axm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The axiom of regularity"
+    );
+
+    val ant = 
+      (EInject (HP (PpSub
+      (
+        (Power (EVar vX))
+      ,
+        (EVar vX)
+      )
+      )))
+    ;
+    
+    val kon = 
+      (EInject (HP (PpSub
+      (
+        constV 
+      ,
+        (EVar vX)
+      )
+      )))
+    ;
+    
+    val f010 : Prop.Expression = (
+      Fora (TyVariable_id (vX,TClass)) 
+      (EInject (HP (PpImpl
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+    );
+
+    val _ = Prop.Expression.show f010;
+  in
+    ()
+  end
+);
+
+
+fun trans_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of class transitivity predicate"
+    );
+
+    val kon : Prop.Expression = (
+      Fora (TyVariable_id (vB,TClass))
+      (EInject (HP (PpImpl
+      (
+        (EInject (HP (PpIn
+          (
+          (EVar vB)
+          ,
+          (EVar vA)
+          )
+        )))
+      ,
+        (EInject (HP (PpSub
+          (
+          (EVar vB)
+          ,
+          (EVar vA)
+          )
+        )))
+      )
+      )))
+
+    );
+    
+    val f_trans_def : Prop.Expression = (
+      Fora (TyVariable_id (vA,TClass)) 
+      (EInject (HP (PpIff
+      (
+        (EInject (HP (PpTrans
+          (EVar vA)
+        )))
+      ,
+        kon
+      )
+      )))
+    );
+    val _ = Prop.Expression.show f_trans_def;
+  in
+    ()
+  end
+);
+
+fun ord_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of class ordinality predicate"
+    );
+
+    val kon : Prop.Expression = (
+      (EInject (HP (PpAnd
+      (
+        (EInject (HP (PpTrans
+          (EVar vA)
+        )))
+      ,
+        Fora (TyVariable_id (vB,TClass))
+        (EInject (HP (PpImpl
+          (
+            (EInject (HP (PpIn
+              (
+                (EVar vB)
+              ,
+                (EVar vA)
+              )
+            )))
+          ,
+            (EInject (HP (PpTrans
+              (EVar vB)
+            )))
+          )
+        )))
+      )
+      )))
+
+    );
+    
+    val f_ord_def : Prop.Expression = (
+      Fora (TyVariable_id (vA,TClass)) 
+      (EInject (HP (PpIff
+      (
+        (EInject (HP (PpOrd
+          (EVar vA)
+        )))
+      ,
+        kon
+      )
+      )))
+    );
+    val _ = Prop.Expression.show f_ord_def;
+  in
+    ()
+  end
+);
+
+
+fun uniq_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection
+      "A definition of the quantifier \"unique\" (WIP: add side conditions for variables in phi)"
+    ;
+
+    val ant = (
+      (EInject (HP (PpUniq 
+
+(Fm_TyBound_id (TyBound_id (AnyBind
+      (
+        (TyVariable_id (vz, TClass))
+      ,
+        (EVar vphi)
+      )
+)))
+
+      )))
+    );
+
+    val su1 = (
+      (EInject (HP (PpSubst
+
+(
+(Fm_TyBound_id (TyBound_id (AnyBind
+      (
+        (TyVariable_id (vz, TClass))
+      ,
+        (EVar vphi)
+      )
+)))
+,
+EVar vx
+)
+
+      )))
+    );
+
+    val su2 = (
+      (EInject (HP (PpSubst
+
+(
+(Fm_TyBound_id (TyBound_id (AnyBind
+      (
+        (TyVariable_id (vz, TClass))
+      ,
+        (EVar vphi)
+      )
+)))
+,
+EVar vy
+)
+
+      )))
+    );
+
+
+    val kon = (
+      (Fora (TyVariable_id (vx,TClass))
+      (Fora (TyVariable_id (vy,TClass))
+      (EInject (HP (PpImpl
+      (
+        (EInject (HP (PpAnd
+        (
+          su1
+        ,
+          su2
+        )
+        )))
+      ,
+        (EInject (HP (PpEq
+        (
+          (EVar vx)
+        ,
+          (EVar vy)
+        )
+        )))
+      )
+      )))
+      )
+      )
+    );
+
+    val f_uniq_def : Prop.Expression = (
+      Fora (TyVariable_id (vphi,TProp))
+      (EInject (HP (PpIff
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+    );
+
+
+    val _ = Prop.Expression.show f_uniq_def;
+  in
+    ()
+  end
+);
+
+
+fun exis_uniq_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection
+      "A definition of the quantifier \"exists and unique\""
+    ;
+
+    val ant = (
+      (EInject (HP (PpExisUniq 
+
+(Fm_TyBound_id (TyBound_id (AnyBind
+      (
+        (TyVariable_id (vx, TClass))
+      ,
+        (EVar vphi)
+      )
+)))
+
+      )))
+    );
+
+    val kon1 = (
+      (EInject (HP (PpExis
+
+(Fm_TyBound_id (TyBound_id (AnyBind
+      (
+        (TyVariable_id (vx, TClass))
+      ,
+        (EVar vphi)
+      )
+)))
+
+      )))
+    );
+
+    val kon2 = (
+      (EInject (HP (PpUniq 
+
+(Fm_TyBound_id (TyBound_id (AnyBind
+      (
+        (TyVariable_id (vx, TClass))
+      ,
+        (EVar vphi)
+      )
+)))
+
+      )))
+    );
+
+
+    val kon = (
+      (EInject (HP (PpAnd
+      (
+        kon1
+      ,
+        kon2
+      )
+      )))
+    );
+
+    val f_exis_uniq_def : Prop.Expression = (
+      Fora (TyVariable_id (vphi,TProp)) 
+      (EInject (HP (PpIff
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+    );
+
+
+    val _ = Prop.Expression.show f_exis_uniq_def;
+  in
+    ()
+  end
+);
+
+fun on_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection
+      "A definition of the class of all ordinal sets"
+    ;
+    val f_on_def : Prop.Expression = (
+      (EInject (HP (PpEq
+      (
+      (EInject (HC (CpOn
+      )))
+      ,
+      (EInject (HC (CpKappa 
+
+(Fm_LBound_id (LBound_id (AnyBind
+      (
+        (LVariable_id vw)
+      ,
+        (EInject (HP (PpOrd
+          (EVar vw)
+        )))
+      )
+)))
+
+      )))
+      )
+      )))
+    );
+
+    val _ = Prop.Expression.show f_on_def;
+  in
+    ()
+  end
+);
+
+fun card_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of class cardinality functional symbol"
+    );
+
+    val ant = 
+      (EInject (HC (CpCard
+        (EVar vK)
+      )))
+    ;
+
+    val kon = 
+      (EInject (HC (CpBinInter
+      (
+        (EInject (HC (CpOn)))
+      ,
+        (EInject (HC (CpInter
+        (EInject (HC (CpKappa 
+
+(Fm_LBound_id (LBound_id (AnyBind
+      (
+        (LVariable_id va)
+      ,
+        (EInject (HP (PpAnd
+        (
+          (EInject (HP (PpIn
+          (
+            (EVar va)
+          ,
+            (EInject (HC (CpOn)))
+          )
+          )))
+        ,
+          (EInject (HP (PpLessEq
+          (
+            (EVar va)
+          ,
+            (EVar vK)
+          )
+          )))
+          (*(EInject (HP (PpTop)))TODO(EVar vK)*)
+        )
+        )))
+      )
+)))
+
+        )))
+        )))
+      )
+
+
+      )))
+    ;
+
+    val f_card_def : Prop.Expression = (
+      Fora (TyVariable_id (vK,TClass)) 
+      (EInject (HP (PpEq
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+    );
+    val _ = Prop.Expression.show f_card_def;
+  in
+    ()
+  end
+);
+
+fun value_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of evaluation" (*functional symbol*)
+    );
+
+    val ant = 
+            (EInject (HC (CpValOf
+            (
+              (EVar vF)
+            ,
+              (EVar va)
+            )
+            )))
+    ;
+
+    val con = (
+      Exis (TyVariable_id (vs,TClass)) 
+      (EInject (HP (PpIn
+      (
+        (EInject (HC (CpPair
+        (
+          (EVar va)
+        ,
+          (EVar vs)
+        )
+        )))
+      ,
+        (EVar vF)
+      )
+      )))   
+    );
+    
+    val valu = (
+        (EInject (HC (CpUnion
+        (EInject (HC (CpKappa 
+
+(Fm_LBound_id (LBound_id (AnyBind
+      (
+        (LVariable_id vs)
+      ,
+        (EInject (HP (PpIn
+        (
+          (EInject (HC (CpPair
+          (
+            (EVar va)
+          ,
+            (EVar vs)
+          )
+          )))
+        ,
+          (EVar vF)
+        )
+        )))
+      )
+)))
+        )))
+        )))
+    );
+
+    val kon = 
+            (EInject (HC (CpIf
+            (
+              con
+            ,
+              valu
+            ,
+              constV
+            )
+            )))
+    ;
+
+    val f_value_def : Prop.Expression = (
+      (Fora (TyVariable_id (vF,TClass))
+      (Fora (TyVariable_id (va,TClass))
+      (EInject (HP (PpEq
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+      )
+    );
+    val _ = Prop.Expression.show f_value_def;
+  in
+    ()
+  end
+);
+
+fun image_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of image"
+    );
+    val ant = 
+      (EInject (HC (CpImage
+      (
+        (EVar vf)
+      ,
+        (EVar vA)
+      )
+      )))
+    ;
+    
+    val kon = (
+      (EInject (HC (CpKappa
+      (
+(Fm_LBound_id (LBound_id (AnyBind
+      (
+        (LVariable_id vb)
+      ,
+        (Exis (TyVariable_id (va,TClass))
+        (EInject (HP (PpAnd
+        (
+          (EInject (HP (PpIn
+          (
+            (EVar va)
+          ,
+            (EVar vA)
+          )
+          )))
+        ,
+          (EInject (HP (PpEq
+          (
+            (EInject (HC (CpValOf
+            (
+              (EVar vf)
+            ,
+              (EVar va)
+            )
+            )))
+          ,
+            (EVar vb)
+          )
+          )))
+        )
+        )))
+        )
+      )
+)))
+
+      )
+      )))
+      )
+    ;
+
+    val f_image_def : Prop.Expression = (
+      (Fora (TyVariable_id (vf,TClass))
+      (Fora (TyVariable_id (vA,TClass))
+      (EInject (HP (PpEq
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+      )
+    );
+
+    val _ = Prop.Expression.show f_image_def;
+  in
+    ()
+  end
+);
+
+
+fun lesseq_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of \"not larger\" relation"
+    );
+    val ant = 
+      (EInject (HP (PpLessEq
+      (
+        (EVar vA)
+      ,
+        (EVar vB)
+      )
+      )))
+    ;
+    
+    val kon = 
+      (Exis (TyVariable_id (vf,TClass))
+      (EInject (HP (PpAnd
+      (
+        (EInject (HP (PpFunc
+          (EVar vf)
+        )))
+      ,
+        (EInject (HP (PpSub
+        (
+          (EInject (HC (CpImage
+            (
+              (EVar vf)
+            ,
+              (EVar vA)
+            )
+          )))
+        ,
+          (EVar vB)
+        )
+        )))
+      )
+      )))
+      )
+    ;
+
+    val f_less_eq_def : Prop.Expression = (
+      (Fora (TyVariable_id (vA,TClass))
+      (Fora (TyVariable_id (vB,TClass))
+      (EInject (HP (PpIff
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+      )
+    );
+
+    val _ = Prop.Expression.show f_less_eq_def;
+  in
+    ()
+  end
+);
+
+
+fun less_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of (strictly) \"smaller\" relation"
+    );
+    val ant = 
+      (EInject (HP (PpLess
+      (
+        (EVar vA)
+      ,
+        (EVar vB)
+      )
+      )))
+    ;
+    
+    val kon = 
+      (EInject (HP (PpNeg
+      (EInject (HP (PpLessEq
+      (
+        (EVar vB)
+      ,
+        (EVar vA)
+      )
+      )))
+      )))
+    ;
+
+    val f_less_def : Prop.Expression = (
+      (Fora (TyVariable_id (vA,TClass))
+      (Fora (TyVariable_id (vB,TClass))
+      (EInject (HP (PpIff
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+      )
+    );
+
+    val _ = Prop.Expression.show f_less_def;
+  in
+    ()
+  end
+);
+
+fun size_limitation_axm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The axiom of limitation of size"
+    );
+    val ant = 
+      (EInject (HP (PpIn
+      (
+        (EVar vX)
+      ,
+        constV
+      )
+      )))
+    ;
+    
+    val kon = 
+      (EInject (HP (PpLess
+      (
+        (CCard (EVar vX))        
+      ,
+        (CCard constV)
+      )
+      )))
+    ;
+
+    val f011 : Prop.Expression = (
+      Fora (TyVariable_id (vX,TClass)) 
+      (EInject (HP (PpIff
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+    );
+
+    val _ = Prop.Expression.show f011;
+  in
+    ()
+  end
+);
+
+
+fun tarski_axm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "Tarski's axiom"
+    );
+    val ant = 
+      (EInject (HP (PpSet
+      (
+        (EVar vX)
+      )
+      )))
+    ;
+    
+
+    val kona = (
+      (EInject (HP (PpUniverse
+        (EVar vU)        
+      )))
+    );
+
+    val konb = (
+      (EInject (HP (PpIn
+      (
+        (EVar vX)
+      ,
+        (EVar vU)
+      )
+      )))
+    );
+
+
+
+    val kon = (
+      (Exis (TyVariable_id (vU,TClass))
+      (EInject (HP (PpAnd
+      (
+        kona       
+      ,
+        konb
+      )
+      )))
+      )
+    );
+
+    val f_tarski : Prop.Expression = (
+      (Fora (TyVariable_id (vX,TClass))
+      (EInject (HP (PpImpl
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+    );
+
+    val _ = Prop.Expression.show f_tarski;
+  in
+    ()
+  end
+);
+
+fun transitive_class_induction_thm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "Theorem: a general form of the induction principle on a transitive class"
+    );
+
+    val ant1 = (
+      (EInject (HC (CpBinInter
+      (
+        (EVar vK)
+      ,
+        (EInject (HC (CpPower
+          (EVar vA)
+        )))
+      )
+      )))
+    );    
+
+    val ant0 = (
+      (EInject (HP (PpSub
+      (
+        ant1
+      ,
+        (EVar vA)
+      )
+      )))
+    );    
+
+    val ant = (
+      (EInject (HP (PpAnd
+      (
+        (EInject (HP (PpTrans
+          (EVar vK)
+        )))
+      ,
+        ant0
+      )
+      )))
+    );
+    
+    val kon = (
+      (EInject (HP (PpSub
+      (
+        (EVar vK)       
+      ,
+        (EVar vA)
+      )
+      )))
+    );
+
+    val f_transitive_class_induction_thm
+        : Prop.Expression = (
+      (Fora (TyVariable_id (vK,TClass))
+      (Fora (TyVariable_id (vA,TClass))
+      (EInject (HP (PpImpl
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+      )
+    );
+
+    val _ = Prop.Expression.show f_transitive_class_induction_thm;
+  in
+    ()
+  end
+);
+
+
+fun example_set_theory () = (
+  let
+    open GlobVar;
+    val show_types_saved = !show_types;
+    val _ = (show_types:=false);
+    val _ = newsection
+      "Set/class-theoretic foundations"
+    ;
+    (***)
+    val _ = isSet_def ();
+    val _ = empty_set_def ();
+    val _ = universal_set_def ();
+    val _ = empttyset_is_subclass_def ();
+    val _ = extensionality_axm ();
+    val _ = equality_axm ();
+    val _ = heredity_axm ();
+    val _ = power_axm ();
+    val _ = regularity_axm ();
+    val _ = trans_def ();
+    val _ = ord_def ();
+    val _ = on_def ();
+    val _ = uniq_def ();
+    val _ = exis_uniq_def ();
+    val _ = value_def ();
+    val _ = image_def ();
+    val _ = lesseq_def ();
+    val _ = card_def ();
+    val _ = less_def ();
+    val _ = size_limitation_axm ();
+    val _ = tarski_axm ();    
+    val _ = transitive_class_induction_thm ();
+    (***)
+
+    val _ = (show_types:=show_types_saved);
+  in
+    ()
+  end
+);
+
