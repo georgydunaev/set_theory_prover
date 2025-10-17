@@ -1,3 +1,68 @@
+fun class_comprehension_axm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection
+      "Class comprehension axiom schema"
+    ;
+    val lhs = (
+      (EInject (HP (PpIn
+      (
+        (EVar vx)
+      ,
+        (EInject (HC (CpKappa 
+          (Fm_LBound_id (LBound_id (AnyBind
+          (
+            (LVariable_id vx)
+          ,
+            (EVar vphi)
+          )
+          )))
+        )))
+      )
+      )))
+    );
+
+    val rhs1 = (
+      (EInject (HP (PpSet
+      (
+        (EVar vx)
+      )
+      )))    
+    );
+    val rhs2 = (
+      (EVar vphi)
+    );
+    
+    val rhs = (
+      (EInject (HP (PpAnd
+      (
+        rhs1
+      ,
+        rhs2
+      )
+      )))
+    );
+
+    val f_class_comprehension_axm : Prop.Expression = (
+      (Fora (TyVariable_id (vphi,TClass))
+      (Fora (TyVariable_id (vx,TClass))
+      (EInject (HP (PpIff
+        (
+          lhs
+        ,
+          rhs
+        )
+      )))
+      )
+      )
+    );
+
+    val _ = Prop.Expression.show f_class_comprehension_axm;
+  in
+    ()
+  end
+);
+
 fun isSet_def () = (
   let
     open GlobVar;
@@ -5,7 +70,7 @@ fun isSet_def () = (
       "A definition of the predicate \"is a set\""
     );
     val f_isSet_def : Prop.Expression = (
-      Fora (TyVariable_id (vX,TClass))
+      (Fora (TyVariable_id (vX,TClass))
       (EInject (HP (PpIff
       (
         (EInject (HP (PpSet
@@ -23,6 +88,7 @@ fun isSet_def () = (
         )
       )
       )))
+      )
     );
     val _ = Prop.Expression.show f_isSet_def;
   in
@@ -1234,6 +1300,7 @@ fun example_set_theory () = (
       "Set/class-theoretic foundations"
     ;
     (***)
+    val _ = class_comprehension_axm ();
     val _ = isSet_def ();
     val _ = empty_set_def ();
     val _ = universal_class_def ();
