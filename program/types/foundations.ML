@@ -36,7 +36,7 @@ fun empty_set_def () = (
     val _ = newsubsection
       "A definition of the empty set"
     ;
-    val f009' : Prop.Expression = (
+    val f_empty_set_def : Prop.Expression = (
       (EInject (HP (PpEq
       (
       (EInject (HC (CpEmptySet
@@ -57,20 +57,20 @@ fun empty_set_def () = (
       )))
     );
 
-    val _ = Prop.Expression.show f009';
+    val _ = Prop.Expression.show f_empty_set_def;
   in
     ()
   end
 );
 
-fun universal_set_def () = (
+fun universal_class_def () = (
   let
     open GlobVar;
     val _ = newsubsection
       "A definition of the universal class"
     ;
     
-    val f009 : Prop.Expression = (
+    val f_universal_class_def : Prop.Expression = (
       (EInject (HP (PpEq
       (
       (EInject (HC (CpSets
@@ -100,7 +100,7 @@ fun universal_set_def () = (
       )))
     );
 
-    val _ = Prop.Expression.show f009;
+    val _ = Prop.Expression.show f_universal_class_def;
 
   in
     ()
@@ -120,7 +120,7 @@ fun empttyset_is_subclass_def () = (
         (EVar vx)
       ))))
     ;
-    val f008 : Prop.Expression = (
+    val f_empttyset_is_subclass_def : Prop.Expression = (
       Fora (TyVariable_id (vx,TClass))
       emptysubx
     )
@@ -133,7 +133,7 @@ fun empttyset_is_subclass_def () = (
     val ... = (EVar vx) : Class_Expre sion;
     **)
     ;
-    val _ = Prop.Expression.show f008;
+    val _ = Prop.Expression.show f_empttyset_is_subclass_def;
   in
     ()
   end
@@ -354,7 +354,7 @@ fun regularity_axm () = (
       )))
     ;
     
-    val f010 : Prop.Expression = (
+    val f_regularity_axm : Prop.Expression = (
       Fora (TyVariable_id (vX,TClass)) 
       (EInject (HP (PpImpl
       (
@@ -365,7 +365,7 @@ fun regularity_axm () = (
       )))
     );
 
-    val _ = Prop.Expression.show f010;
+    val _ = Prop.Expression.show f_regularity_axm;
   in
     ()
   end
@@ -1071,7 +1071,7 @@ fun size_limitation_axm () = (
       )))
     ;
 
-    val f011 : Prop.Expression = (
+    val f_size_limitation_axm : Prop.Expression = (
       Fora (TyVariable_id (vX,TClass)) 
       (EInject (HP (PpIff
       (
@@ -1082,7 +1082,7 @@ fun size_limitation_axm () = (
       )))
     );
 
-    val _ = Prop.Expression.show f011;
+    val _ = Prop.Expression.show f_size_limitation_axm;
   in
     ()
   end
@@ -1236,7 +1236,7 @@ fun example_set_theory () = (
     (***)
     val _ = isSet_def ();
     val _ = empty_set_def ();
-    val _ = universal_set_def ();
+    val _ = universal_class_def ();
     val _ = empttyset_is_subclass_def ();
     val _ = extensionality_axm ();
     val _ = equality_axm ();

@@ -9412,7 +9412,7 @@ fun example_predicate_logic () = (
       )))))
     ;
 
-    val fgeneralisation : Prop.Expression = (
+    val f_generalisation : Prop.Expression = (
       (
         Fora
         (TyVariable_id (vphi,TProp_Expression))
@@ -9437,7 +9437,7 @@ fun example_predicate_logic () = (
     val _ = print_endl "\\forall (\\phi:\\Fm), (x is not free in G) ->";
     *)
 
-    val _ = Prop.Expression.show fgeneralisation;
+    val _ = Prop.Expression.show f_generalisation;
 
     val _ = ();
 
