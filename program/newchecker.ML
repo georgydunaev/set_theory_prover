@@ -3000,6 +3000,10 @@ fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable
   | CpEmptySet    => Colorise_Func_Const sEmptySet
   | CpSets        => Colorise_Func_Const "V" (*"Sets"*)
   | CpOn          => Colorise_Func_Const "On"
+  | CpSingleton t     =>
+        "{"
+      ^ (Class.Expression.dStr (dsz:dStr.state) t)
+      ^ "}"
   | CpDom t     =>
         (Colorise_Func_Symb "Dom")
       ^ "("
@@ -3041,9 +3045,9 @@ fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable
     )
   | CpImage (t1,t2) => (
         (Class.Expression.dStr (dsz:dStr.state) t1)
-      ^ "["
+      ^ (Colorise (ref IPurple) "[")
       ^ (Class.Expression.dStr (dsz:dStr.state) t2)
-      ^ "]"
+      ^ (Colorise (ref IPurple) "]")
     )
   | CpPair (t1,t2) => (
         (Colorise (ref IGreen) "(")
@@ -4174,6 +4178,7 @@ fun Class_Expre_isFree
     | CpAny  => false
 *)
     | CpEmptySet => false
+    | CpSingleton t  => Class.Expression.isFree (ifz:isFree.state) t
     | CpDom t  => Class.Expression.isFree (ifz:isFree.state) t
     | CpPower t  => Class.Expression.isFree (ifz:isFree.state) t
     | CpIf (p,t1,t2) => (
@@ -5046,6 +5051,7 @@ fun Restr_simSubst (ssz:simSubst.state) (r:Restr) : Restr =
     | CpEmptySet      => SOME CpEmptySet
     | CpSets          => SOME CpSets
     | CpOn            => SOME CpOn
+    | CpSingleton       t => Option.map CpSingleton (Class.Expression.simSubst (ssz:simSubst.state) t)
     | CpDom       t => Option.map CpDom (Class.Expression.simSubst (ssz:simSubst.state) t)
     | CpPower       t => Option.map CpPower (Class.Expression.simSubst (ssz:simSubst.state) t)
     | CpIf (p, t1,t2) => (raise (excErr "work is in progress"))

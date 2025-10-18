@@ -1015,40 +1015,108 @@ fun concentrated_def () = (
     val _ = newsubsection (
       "The definition of \"has concentrated set values\" predicate"
     );
-    (*
+
     val ant = (
-          (EInject (HP (PpClassFunc
-            (EVar vf)
+          (EInject (HP (PpConcentrated
+            (EVar vF)
           )))
     );
 
+
+    val con0 = (
+          (EInject (HP (PpIn
+          (
+            (EVar vx)
+          ,
+            (EInject (HC (CpDom
+              (EVar vF)
+            )))
+          )
+          )))
+    );
 
     val con1 = (
-          (EInject (HP (PpFamily
-            (EVar vf)
+          (EInject (HP (PpSet
+          (EInject (HC (CpValOf
+          (
+            (EVar vF)
+          ,
+            (EVar vx)
+          )
+          )))
           )))
     );
 
-
+(*** WRONG
     val con2 = (
-          (EInject (HP (PpSetValued
-            (EVar vf)
+          (EInject (HP (PpSingleton
+          (EInject (HC (CpImage
+          (
+            (EVar vF)
+          ,
+            (EInject (HC (CpSingleton
+              (EVar vx)
+            )))
+          )
+          )))
           )))
     );
+***)
+    val con2 = (
+        (
+(**          ExisUniq (TyVariable_id (vy,TClass)) **)
 
-    
+      (EInject (HP (PpExisUniq
+
+(Fm_TyBound_id (TyBound_id (AnyBind
+      (
+        (TyVariable_id (vy, TClass))
+      ,
+
+            (EInject (HP (PpIn
+            (
+              (EInject (HC (CpPair
+              (
+                (EVar vx)
+              ,
+                (EVar vy)
+              )
+              )))
+            ,
+              (EVar vF)
+            )
+            )))
+      )
+)))
+
+      )))
+
+
+        )
+    );
+
+
+
     val kon = (
-          (EInject (HP (PpAnd
+          (Fora (TyVariable_id (vx,TClass))
+          (EInject (HP (PpImpl
+          (
+            con0
+          ,
+          (EInject (HP (PpImpl
           (
             con1
           ,
             con2
           )
           )))
+          )
+          )))
+          )
     );
 
-    val f_class_function_def : Prop.Expression = (
-      (Fora (TyVariable_id (vf,TClass))
+    val f_concentrated_def : Prop.Expression = (
+      (Fora (TyVariable_id (vF,TClass))
       (EInject (HP (PpIff
       (
         ant
@@ -1058,8 +1126,8 @@ fun concentrated_def () = (
       )))
       )
     );
-    val _ = Prop.Expression.show f_class_function_def;
-    *)
+    val _ = Prop.Expression.show f_concentrated_def;
+
   in
     ()
   end
@@ -1071,40 +1139,88 @@ fun flat_def () = (
     val _ = newsubsection (
       "The definition of \"has flat proper values\" predicate"
     );
-    (*
+    
     val ant = (
-          (EInject (HP (PpClassFunc
-            (EVar vf)
+          (EInject (HP (PpFlat
+            (EVar vF)
           )))
     );
 
+    val con0 = (
+          (EInject (HP (PpIn
+          (
+            (EVar vx)
+          ,
+            (EInject (HC (CpDom
+              (EVar vF)
+            )))
+          )
+          )))
+    );
 
     val con1 = (
-          (EInject (HP (PpFamily
-            (EVar vf)
+          (EInject (HP (PpProper
+          (EInject (HC (CpValOf
+          (
+            (EVar vF)
+          ,
+            (EVar vx)
+          )
+          )))
           )))
     );
 
 
     val con2 = (
-          (EInject (HP (PpSetValued
-            (EVar vf)
+        (
+          Fora (TyVariable_id (vb,TClass))
+          (EInject (HP (PpImpl
+          (
+            (EInject (HP (PpIn
+            (
+              (EInject (HC (CpPair
+              (
+                (EVar vx)
+              ,
+                (EVar vb)
+              )
+              )))
+            ,
+              (EVar vF)
+            )
+            )))
+          ,
+            (EInject (HP (PpSingleton
+            (
+              (EVar vb)
+            )
+            )))
+          )
           )))
+        )
     );
 
-    
+
     val kon = (
-          (EInject (HP (PpAnd
+          (Fora (TyVariable_id (vx,TClass))
+          (EInject (HP (PpImpl
+          (
+            con0
+          ,
+          (EInject (HP (PpImpl
           (
             con1
           ,
             con2
           )
           )))
+          )
+          )))
+          )
     );
 
-    val f_class_function_def : Prop.Expression = (
-      (Fora (TyVariable_id (vf,TClass))
+    val f_flat_def : Prop.Expression = (
+      (Fora (TyVariable_id (vF,TClass))
       (EInject (HP (PpIff
       (
         ant
@@ -1114,8 +1230,8 @@ fun flat_def () = (
       )))
       )
     );
-    val _ = Prop.Expression.show f_class_function_def;
-    *)
+    val _ = Prop.Expression.show f_flat_def;
+
   in
     ()
   end
@@ -1131,21 +1247,21 @@ fun family_def () = (
     
     val ant = (
           (EInject (HP (PpFamily
-            (EVar vf)
+            (EVar vF)
           )))
     );
 
 
     val con1 = (
           (EInject (HP (PpConcentrated
-            (EVar vf)
+            (EVar vF)
           )))
     );
 
 
     val con2 = (
           (EInject (HP (PpFlat
-            (EVar vf)
+            (EVar vF)
           )))
     );
 

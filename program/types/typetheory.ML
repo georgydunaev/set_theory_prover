@@ -457,6 +457,8 @@ datatype
   | CpPower of 'Class
   (** Dom: **)
   | CpDom of 'Class
+  (** Singleton: **)
+  | CpSingleton of 'Class
   (** IF-THEN-ELSE: **)
   | CpIf of ('Prop * 'Class * 'Class)
   (** Image of a functional class: **)
