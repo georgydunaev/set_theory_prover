@@ -608,15 +608,18 @@ fun uniq_def () = (
       (EInject (HP (PpSubst
 
 (
-(Fm_TyBound_id (TyBound_id (AnyBind
+  (Fm_TyBound_id (TyBound_id (AnyBind
       (
         (TyVariable_id (vz, TClass))
       ,
         (EVar vphi)
       )
-)))
+  )))
 ,
-EVar vx
+  (** do not confuse with just (EVar vx) **)
+  (EInject (HLR (VClass
+    (EVar vx)
+  )))
 )
 
       )))
@@ -626,15 +629,18 @@ EVar vx
       (EInject (HP (PpSubst
 
 (
-(Fm_TyBound_id (TyBound_id (AnyBind
+  (Fm_TyBound_id (TyBound_id (AnyBind
       (
         (TyVariable_id (vz, TClass))
       ,
         (EVar vphi)
       )
-)))
+  )))
 ,
-EVar vy
+(*EVar vy*)
+  (EInject (HLR (VClass
+    (EVar vy)
+  )))
 )
 
       )))

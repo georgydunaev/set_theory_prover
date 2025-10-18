@@ -3467,11 +3467,11 @@ DELETE LATER*******)
       case vty of
         TyVariable_id (v,ty) => (
           parenf flag (
-            (Prop.Expression.dStr dsz pe)
+            (Prop.Expression.dStr (addbind vty dsz) pe)
             ^"["^
             (Large.Obj.Expression.dStr dsz loe)
             ^"/"^
-            (TyVariable.dStr dsz vty)
+            (TyVariable.dStr (mkbound dsz) vty)
             ^"]"
           )
         )
