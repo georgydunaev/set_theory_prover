@@ -710,12 +710,69 @@ fun tight_def () = (
   end
 );
 
+fun universe_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of \"is a universe\" predicate"
+    );
+
+    val kon : Prop.Expression = (
+      (EInject (HP (PpAnd
+      (
+        (EInject (HP (PpAnd
+          (
+            (EInject (HP (PpTrans
+              (EVar vU)
+            )))
+          ,
+            (EInject (HP (PpHereditary
+              (EVar vU)
+            )))
+          )
+        )))
+      ,
+        (EInject (HP (PpAnd
+          (
+            (EInject (HP (PpPowerful
+              (EVar vU)
+            )))
+          ,
+            (EInject (HP (PpTight
+              (EVar vU)
+            )))
+          )
+        )))
+      )
+      )))
+
+    );
+    
+    val f : Prop.Expression = (
+      Fora (TyVariable_id (vU,TClass)) 
+      (EInject (HP (PpIff
+      (
+        (EInject (HP (PpUniverse
+          (EVar vU)
+        )))
+      ,
+        kon
+      )
+      )))
+    );
+    val _ = Prop.Expression.show f;
+  in
+    ()
+  end
+);
+
+
 (*
 fun hereditary_def () = ();
 fun powerful_def () = ();
 fun tight_def () = ();
-*)
 fun universe_def () = ();
+*)
 
 fun ord_def () = (
   let
@@ -1083,6 +1140,25 @@ fun on_ord_thm () = (
       )))
     );
     val _ = Prop.Expression.show f_on_ord_thm;
+  in
+    ()
+  end
+);
+
+fun v_universe_thm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection
+      "Theorem: The class of all sets is a universe"
+    ;
+    val f : Prop.Expression = (
+      (EInject (HP (PpUniverse
+        (
+          (EInject (HC (CpSets  )))
+        )
+      )))
+    );
+    val _ = Prop.Expression.show f;
   in
     ()
   end
@@ -2296,6 +2372,7 @@ fun example_set_theory () = (
     val _ = powerful_def ();
     val _ = tight_def ();
     val _ = universe_def ();
+    val _ = v_universe_thm ();
     val _ = tarski_axm ();    
     val _ = transitive_class_induction_thm ();
     (***)
