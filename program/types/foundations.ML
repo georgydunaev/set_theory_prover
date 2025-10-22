@@ -1015,6 +1015,79 @@ fun singleton_def () = (
   end
 );
 
+fun set_valued_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of \"is set-valued\" predicate"
+    );
+
+    val ant = (
+          (EInject (HP (PpSetValued
+            (EVar vF)
+          )))
+    );
+
+
+    val con0 = (
+          (EInject (HP (PpIn
+          (
+            (EVar vx)
+          ,
+            (EInject (HC (CpDom
+              (EVar vF)
+            )))
+          )
+          )))
+    );
+
+    val con1 = (
+          (EInject (HP (PpSet
+          (EInject (HC (CpValOf
+          (
+            (EVar vF)
+          ,
+            (EVar vx)
+          )
+          )))
+          )))
+    );
+
+
+
+
+    val kon = (
+          (Fora (TyVariable_id (vx,TClass))
+          (EInject (HP (PpImpl
+          (
+            con0
+          ,
+            con1
+          )
+          )))
+          )
+    );
+
+    val f_set_valued_def : Prop.Expression = (
+      (Fora (TyVariable_id (vF,TClass))
+      (EInject (HP (PpIff
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+    );
+    val _ = Prop.Expression.show f_set_valued_def;
+
+  in
+    ()
+  end
+);
+
+
+
 fun concentrated_def () = (
   let
     open GlobVar;
@@ -1412,6 +1485,101 @@ fun function_def () = (
   end
 );
 
+fun if_then_else_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of if-then-else functional symbol(WIP:side conditions)" (*functional symbol*)
+    );
+
+    val ant = 
+            (EInject (HC (CpIf
+            (
+              (EVar vpsi)
+            ,
+              (EVar vA)
+            ,
+              (EVar vB)
+            )
+            )))
+    ;
+
+    val fir = (
+            (EInject (HP (PpAnd
+            (
+              (EVar vpsi)
+            ,
+              (EInject (HP (PpIn
+              (
+                (EVar vx)
+              ,
+                (EVar vA)
+              )
+              )))
+            )
+            )))
+    );
+
+
+    val sec = (
+          (EInject (HP (PpAnd
+          (
+            (EInject (HP (PpNeg
+              (EVar vpsi)
+            )))
+          ,
+            (EInject (HP (PpIn
+            (
+              (EVar vx)
+            ,
+              (EVar vB)
+            )
+            )))
+          )
+          )))
+    );
+
+    val kon = (
+          (EInject (HC (CpKappa 
+
+(Fm_LBound_id (LBound_id (AnyBind
+      (
+        (LVariable_id vx)
+      ,
+        (EInject (HP (PpOr
+        (
+          fir
+        ,
+          sec
+        )
+        )))
+      )
+)))
+          )))
+    );
+
+    val f_if_then_else_def : Prop.Expression = (
+      (Fora (TyVariable_id (vpsi,TProp))
+      (Fora (TyVariable_id (vA,TClass))
+      (Fora (TyVariable_id (vB,TClass))
+      (EInject (HP (PpEq
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+      )
+      )
+    );
+    val _ = Prop.Expression.show f_if_then_else_def;
+  in
+    ()
+  end
+);
+
+
 
 fun value_def () = (
   let
@@ -1604,7 +1772,7 @@ fun lesseq_def () = (
       (Exis (TyVariable_id (vf,TClass))
       (EInject (HP (PpAnd
       (
-        (EInject (HP (PpFunc
+        (EInject (HP (PpClassFunc
           (EVar vf)
         )))
       ,
@@ -1887,6 +2055,10 @@ fun example_set_theory () = (
     val _ = class_comprehension_axm ();
     val _ = isSet_def ();
     val _ = isProper_def ();
+    (*
+    val _ = unordered_pair_def ();
+    val _ = ordered_pair_def ();
+    *)
     val _ = empty_set_def ();
     val _ = universal_class_def ();
     val _ = empttyset_is_subclass_def ();
@@ -1899,16 +2071,18 @@ fun example_set_theory () = (
     val _ = ord_def ();
     val _ = on_def ();
     val _ = big_domain_def ();
+    val _ = if_then_else_def ();
+    val _ = value_def ();
+    val _ = image_def ();
     val _ = uniq_def ();
     val _ = exis_uniq_def ();
     val _ = singleton_def ();
+    val _ = set_valued_def ();
     val _ = concentrated_def ();
     val _ = flat_def ();
     val _ = family_def ();
     val _ = class_function_def ();
     val _ = function_def ();
-    val _ = value_def ();
-    val _ = image_def ();
     val _ = lesseq_def ();
     val _ = card_def ();
     val _ = less_def ();

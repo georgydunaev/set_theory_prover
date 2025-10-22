@@ -376,9 +376,10 @@ val sPhi = "\240\157\155\151";(*todo*)
 
 (** Better Greek math alphabeth symbols: **)
 val sphi = "\240\157\155\151"; (* Mathematical Bold Small Phi *)
-val spsi = "\240\157\155\147";
-val schi = "\240\157\155\146";
-
+val ssigma = "\240\157\155\147";(*?**)
+val spsi = "\240\157\155\153";
+val srho = "\240\157\155\146";
+val schi = "\\chi";
 
 (* italic, phi is too similar to emptyset
 val sphi = "\240\157\156\153";(*https://symbl.cc/en/1D719/*)

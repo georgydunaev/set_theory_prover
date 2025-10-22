@@ -158,9 +158,9 @@ and
 ;
 *)
 (****)
-(*
+(**
 For easier creation of datatypes' expressions, datatypes are given as polytypes
-*)
+**)
 datatype
   (
     'Col,
@@ -204,9 +204,9 @@ datatype
   | SYpLarge_TypeTerms of Large_Col_Expre sion
 *)
 
-| UList          of 'Col
-| UBinaryProduct of 'Col * 'Col
-| UExpression    of 'Large_Col (** special case **)
+  | UList          of 'Col
+  | UBinaryProduct of 'Col * 'Col
+  | UExpression    of 'Large_Col (** special case **)
 ;
 
 (** for the "Set" universe, and for "Set.Expression" type **)
@@ -248,26 +248,26 @@ datatype
     'LPredicate*)
   ) Large_Col_p =
     (**** Pre-defined conglomerates: ****)
-    OWIP (** temporary **)
-  | OProp (** corresponds to
+    OpWIP (** temporary **)
+  | OpProp (** corresponds to
       "(lam C, (C subset of { {} } ) )", 
       but may be better to keep underspecified
     **)
-    (** size of OProp is unspecified **)
-  | OSet 
+    (** size of OpProp is unspecified **)
+  | OpSet 
     (** corresponds to "(lam C, (C set))",
      a.k.a. "((lam C, exists Q, (C in Q) /\ (C nonempty))"
      **)
     (*? contains all Small.Col if subtyping is enabled *)
-    (** OSet has class size **)
-  | OClass
+    (** OpSet has class size **)
+  | OpClass
     (** corresponds to predicate "(lam C, \Top)" **)
-    (** OClass has conglomerate size **)
-  | OFamily
-    (** OFamily has a big definition (cf. the book),
+    (** OpClass has conglomerate size **)
+  | OpFamily
+    (** OpFamily has a big definition (cf. the book),
         it will be added later
      **)
-  (* OFamily has conglomerate size *)
+  (* OpFamily has conglomerate size *)
   (* OSubtype (TyBind (x,X) ) *)
   (*
   ('LPredicate, 'localPredicate) Large_Col_p
@@ -277,7 +277,7 @@ datatype
   (**
   Any small coollection is (automatically) also a large collection:
   **)
-  | OSmall of 'Small_Col (** OBSOLETE?:
+  | OpSmall of 'Small_Col (** OBSOLETE?:
    it can be defined now.
   **)
   | OConstructor of ('Large_Col,'Large_Col) Constructors
@@ -378,7 +378,7 @@ datatype ('Small_Col,'Class,'Ctx,'Theory,'Unit,'Bool,'String,'Prf, 'Restr, 'Stmt
 
 (**
 Later, the universes will be added, but for now:
-"SDpSmall_Col" just simply adds all small collections as small objects of type "OSet".
+"SDpSmall_Col" just simply adds all small collections as small objects of type "OpSet".
 (because any small collections is required to be a set)
 **)
   | SDpSmall_Col of 'Small_Col(* no modifictors *)
@@ -390,11 +390,11 @@ Later, the universes will be added, but for now:
 ;
 (**
 (1)
-  (smalltypeof (SDpSmall_Col so)) === OSet
+  (smalltypeof (SDpSmall_Col so)) === OpSet
 
 (2)
   (typeof (VSmall (so:Small_Obj))) ===
-    (OSmall (smalltypeof so))
+    (OpSmall (smalltypeof so))
 **)
 
 (************ OLDCODE , todo: update! *)
@@ -481,7 +481,7 @@ datatype
   (**===========PERMANENTLY:=============**)
   (** Class comprehension: **)
   | CpKappa of 'Class_Prop_Fn
-  (* in this case, it is automatically assumed that type of the binding variable is OClass *)
+  (* in this case, it is automatically assumed that type of the binding variable is OpClass *)
 (*CLam
   (** Lambda-abstraction: **)
   | CpLam   of Class_Expre sion LBound (* avoid using it, maybe delete it*)
@@ -505,7 +505,40 @@ Large_Col            ===          Conglomerate
 Large_Col_Expresaion === DefinableConglomerate
 *)
 
+(** (syntactic sugar)
+Printing style of a predicate symbol:
+**)
+datatype style =
+  StylePrefix
+| StyleApplication
+| StyleInfix
+| StylePostfix
+;
 
+
+
+type 'Type signa = 
+{
+  field_symbol_name : string,
+  field_style : style,
+  field_args : 'Type list
+  (*
+  field_resu : 'Type
+  *)
+};
+
+
+type ('Value,'Type) struc = 
+{
+  field_sign : 'Type signa,
+  field_args : 'Value list
+};
+
+(*
+val types = ref []; 
+
+ERROR "end";
+*)
 
 datatype
   (
@@ -548,6 +581,7 @@ datatype
   | PpIn      of 'Class * 'Class
   (** **)
   | PpIs      of 'Class * 'Class_Prop_Fn
+  | PpSymbol  of (string * bool * 'Value list)
   (**===========TEMPORARY:==============**)
   | PpEq      of 'Class * 'Class
   | PpSet     of 'Class
@@ -1226,22 +1260,22 @@ val SYpTheory = smaf UTheory;
 val SYpUn = smaf o UUn;
 
 
-val TWIP        = EInject (HLI OWIP);
-val TSet        = EInject (HLI OSet);
-val TProp       = EInject (HLI OProp);
-val TClass      = EInject (HLI OClass);
-val TFamily     = EInject (HLI OFamily);
+val TWIP        = EInject (HLI OpWIP);
+val TSet        = EInject (HLI OpSet);
+val TProp       = EInject (HLI OpProp);
+val TClass      = EInject (HLI OpClass);
+val TFamily     = EInject (HLI OpFamily);
 
 
 (***
-val OProp_Expression = OSmallType (SYpLarge_TypeTerms (Fm_EQuote OProp));
-val PProp_Expression = PEmb OProp_Expression;
-val PProp     = PEmb OProp;
+val OpProp_Expression = OpSmallType (SYpLarge_TypeTerms (Fm_EQuote OpProp));
+val PProp_Expression = PEmb OpProp_Expression;
+val PProp     = PEmb OpProp;
 ***)
 
 val TProp_Expression =
    EInject (HLI (OConstructor (UExpression TProp)));
-(*   OSmallType (SYpLarge_TypeTerms (Fm_EQuote OProp))*)
+(*   OpSmallType (SYpLarge_TypeTerms (Fm_EQuote OpProp))*)
 val TFm = TProp_Expression;
 
 
@@ -1475,7 +1509,7 @@ struct
   val a1 : Small_Col_Expre sion =
     (EInject (HSI (SYpList A.typ)));
   val a2 : Large_Col_Expre sion =
-    (EInject (HLI (OSmall a1)));
+    (EInject (HLI (OpSmall a1)));
   val small_type = a2;
   "**)
   val small_type_opt =
@@ -1541,7 +1575,7 @@ struct
 
   (** OR
   val large_type =
-    (EInject (HLI (OSmall small_type)));
+    (EInject (HLI (OpSmall small_type)));
   **)
   (*del
   structure Expre =
@@ -2138,7 +2172,7 @@ struct
   type     t = Nonstorable.t;
   type Expre = Class_Expre;
   val small_type_opt = NONE;
-  val large_type_opt = SOME (EInject (HLI OClass));
+  val large_type_opt = SOME (EInject (HLI OpClass));
 end;
 
 structure Class = MAKE(structure A_Base_0 = Class_Base_0);
@@ -2248,7 +2282,7 @@ struct
   type Expre = Small_Col_Expre;
   val small_type_opt = NONE;
   val large_type_opt =
-      SOME (EInject (HLI ( OSet ) ) );
+      SOME (EInject (HLI ( OpSet ) ) );
 end);
 
 structure Small_Col_Expression_Base = Expression(Small_Col_Base);

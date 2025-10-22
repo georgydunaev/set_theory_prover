@@ -1154,12 +1154,12 @@ val CELazy = CEInject o CHAntiquote;
 (*val CVal       = CEInject o CHVal;*)
 val CVal       = EVal;
 (*
-val OClass      = TLarge LClass;
+val OpClass      = TLarge LClass;
 *)
 
-(*val TyVariable = OSmallType SYpTypedVariable;*)
+(*val TyVariable = OpSmallType SYpTypedVariable;*)
 (*
-val TProp       = OSmallType SYpProp      ;
+val TProp       = OpSmallType SYpProp      ;
 *)
 
 
@@ -1170,11 +1170,11 @@ val PProp            =
   LPredicate_id (LPpEmb TProp);
 
 (*
-val TCtx        = OSmallType SYpCtx       ;
-val TTheory     = OSmallType SYpTheory    ;
-val TPrf        = OSmallType SYpPrf       ;
-val TRestr      = OSmallType SYpRestr     ;
-val TStmt       = OSmallType SYpStmt      ;
+val TCtx        = OpSmallType SYpCtx       ;
+val TTheory     = OpSmallType SYpTheory    ;
+val TPrf        = OpSmallType SYpPrf       ;
+val TRestr      = OpSmallType SYpRestr     ;
+val TStmt       = OpSmallType SYpStmt      ;
 *)
 
 (*val VVariable = VSet o SDpTypedVariable;*)
@@ -1903,9 +1903,9 @@ fun take_fresh (freshv:Variable list ref) : Variable =
     val ta = List.tl freshv;
 *)
 (*todo
-val TLarge_TypeTerms = OSmall_Type o SYpLarge_TypeTerms o EQuote;
-(* val SYpFm = SYpLarge_TypeTerms OProp; no need for it *)
-val TFm = TLarge_TypeTerms OProp;
+val TLarge_TypeTerms = OpSmall_Type o SYpLarge_TypeTerms o EQuote;
+(* val SYpFm = SYpLarge_TypeTerms OpProp; no need for it *)
+val TFm = TLarge_TypeTerms OpProp;
 *)
 
 val CEVar  = EVar;
@@ -1942,15 +1942,15 @@ in
   | EInject (HLI cy) => (
   case cy of
   (**  pre-defined conglomerates: **)
-    OProp => toPred2 (Bind v (Sub (CEVar v) EmptySetSingletone))
+    OpProp => toPred2 (Bind v (Sub (CEVar v) EmptySetSingletone))
 (*todo
-  | OSet =>  (Bind v (Exis (v2,OClass) ((In (CEVar v) (CEVar v2)))))
+  | OpSet =>  (Bind v (Exis (v2,OpClass) ((In (CEVar v) (CEVar v2)))))
 *)
    (* or: (Bind v (FSet (CEVar v)) *)
-  | OClass => toPred2 (Bind v Top)
-  | OFamily =>  raise(excErr "not yet implemented (OFamily)")
+  | OpClass => toPred2 (Bind v Top)
+  | OpFamily =>  raise(excErr "not yet implemented (OpFamily)")
 (*todo
-  | OSmall_Type (sety:Small_Type)  => raise(excErr "not yet implemented (OSmallType)")
+  | OpSmall_Type (sety:Small_Type)  => raise(excErr "not yet implemented (OpSmallType)")
 *)
   (** user-defined conglomerates: **)
 (*todo
@@ -2053,12 +2053,12 @@ fun Large_Type_color_freevar (x:Large_Col_Expre sion) = (
     (EInject (HLI ty)) => (
   case ty of
 (*todo
-  | OSmallType smty => Small_Type_color_freevar smty
+  | OpSmallType smty => Small_Type_color_freevar smty
 *)
-    OClass          => FREE_OBJ_VAR_COLOR
-  | OSet            => FREE_OBJ_VAR_COLOR
-  | OFamily         => FREE_OBJ_VAR_COLOR
-  | OProp           => FREE_FM_VAR_COLOR
+    OpClass          => FREE_OBJ_VAR_COLOR
+  | OpSet            => FREE_OBJ_VAR_COLOR
+  | OpFamily         => FREE_OBJ_VAR_COLOR
+  | OpProp           => FREE_FM_VAR_COLOR
   | _               => FREE_OBJ_VAR_COLOR (*TODO CHANGE COLOR*)
   )
   | _ => ERROR "match: Large_Type_color_freevar"
@@ -2084,12 +2084,12 @@ fun Small_Type_color_boundvar (x:Small_Col_Expre sion) = (
 fun Large_Type_color_boundvar ((EInject (HLI ty)):Large_Col_Expre sion) =
   case ty of
 (*todo
-  | OSmallType smty => Small_Type_color_boundvar smty
+  | OpSmallType smty => Small_Type_color_boundvar smty
 *)
-    OClass          => BOUND_OBJ_VAR_COLOR
-  | OSet            => BOUND_OBJ_VAR_COLOR
-  | OFamily         => BOUND_OBJ_VAR_COLOR
-  | OProp           => BOUND_FM_VAR_COLOR
+    OpClass          => BOUND_OBJ_VAR_COLOR
+  | OpSet            => BOUND_OBJ_VAR_COLOR
+  | OpFamily         => BOUND_OBJ_VAR_COLOR
+  | OpProp           => BOUND_FM_VAR_COLOR
   | _               => BOUND_OBJ_VAR_COLOR (*TODO CHANGE COLOR*)
 ;
 
@@ -2249,9 +2249,9 @@ fun Small_Type_pp (dsz:dStr.state) (smty:Small_Type) : string =
 *)
 
 (*
-val TLarge_TypeTerms = OSmallType o SYpLarge_TypeTerms;
-(* val SYpFm = SYpLarge_TypeTerms OProp; no need for it *)
-val TFm = TLarge_TypeTerms OProp;
+val TLarge_TypeTerms = OpSmallType o SYpLarge_TypeTerms;
+(* val SYpFm = SYpLarge_TypeTerms OpProp; no need for it *)
+val TFm = TLarge_TypeTerms OpProp;
 *)
 
 (****)
@@ -2262,7 +2262,7 @@ fun ExpressionTerm_pp (ty:Large.Type) (a_pp:dStr.state -> 'a expression -> strin
 (dsz:dStr.state) (at:'a ExpressionTerm) : string = (
 let
   (*
-  val tty = (OSmallType (SYpLarge_TypeTerms (Fm_EQuote ty))) (*MAYBE need attention*)
+  val tty = (OpSmallType (SYpLarge_TypeTerms (Fm_EQuote ty))) (*MAYBE need attention*)
   val att_dStr = ExpressionTerm_dStr tty a_dStr
   *)
 in
@@ -2279,7 +2279,7 @@ end
 fun Expression_pp (ty:Large.Type) (a_pp:dStr.state -> 'a -> string)
 (dsz:dStr.state) (at:'a expression) : string = (
 let
-  val tty = (OSmallType (SYpLarge_TypeTerms (Fm_EQuote ty)))
+  val tty = (OpSmallType (SYpLarge_TypeTerms (Fm_EQuote ty)))
   val att_dStr = Expression_dStr tty a_dStr
 in
   case at of
@@ -2294,7 +2294,7 @@ end
 fun isSmall (EInject (HLI ty):Large_Col_Expre sion) : bool =
   case ty of
 (*
-  | OSmallType smty    => true
+  | OpSmallType smty    => true
 *)
     (*TLarge _*) _     => false
 ;
@@ -2344,13 +2344,13 @@ Update to Large_Type_pp later.
     (HLI x) => (
   case x of
 (*todo
-  | OSmallType smty => (Small_Type_pp (dsz:dStr.state) smty) (* silent SML-subtyping *)
+  | OpSmallType smty => (Small_Type_pp (dsz:dStr.state) smty) (* silent SML-subtyping *)
 *)
-    OProp   => "Prop"
-  | OClass  => "Class"
-  | OSet    => "Set" (*this type has b*)
-  | OFamily => "Family"
-  | _       => "(Large.Type?)"
+    OpProp   => "Prop"
+  | OpClass  => "Class"
+  | OpSet    => "Set" (*this type has b*)
+  | OpFamily => "Family"
+  | _        => "(Large.Type?)"
   )
 and
   Large_Type_pp dsz li =
@@ -2445,14 +2445,14 @@ fun Large_Col_Expre_dStr dsz lch = (
   case lch of
     HLI lcp => (
   case lcp of
-    OWIP    => lco "LCEWIP"
-  | OProp   => lco "Prop"
-  | OSet    => lco "Set"
-  | OClass  => lco "Class"
-  | OFamily => lco "Family"
-  | OSmall (sce:Small.Col.Expression) =>
+    OpWIP    => lco "LCEWIP"
+  | OpProp   => lco "Prop"
+  | OpSet    => lco "Set"
+  | OpClass  => lco "Class"
+  | OpFamily => lco "Family"
+  | OpSmall (sce:Small.Col.Expression) =>
     (Small.Col.Expression.dStr dsz sce)
-    (** IS "OSmall" OBSOLETE? **)
+    (** IS "OpSmall" OBSOLETE? **)
   | OConstructor co =>
     Constructors_dStr_mk Large.Col.Expression.dStr dsz co
 (*  of ('Large_Col,'Large_Col) Constructors *)
@@ -2484,7 +2484,7 @@ let
   val s = (Large_Type_pp (dsz:dStr.state) ty)
 in
   case ty of
-    OSmallType smty    => Colorise SMALL_TYPE_COLOR s
+    OpSmallType smty    => Colorise SMALL_TYPE_COLOR s
   | (*TLarge _*) _     => Colorise       TYPE_COLOR s
 end
 ;
@@ -2492,7 +2492,7 @@ end
 (*
 fun Large_Type_dStr (dsz:dStr.state) (ty:Large.Type) : string =
   case ty of
-    OSmallType smty    => Colorise SMALL_TYPE_COLOR (Small_Type_pp (dsz:dStr.state) smty)
+    OpSmallType smty    => Colorise SMALL_TYPE_COLOR (Small_Type_pp (dsz:dStr.state) smty)
   | (*TLarge _*) _ => Colorise TYPE_COLOR ("(Class?)"                      )
 ;
 *)
@@ -2526,7 +2526,7 @@ fun smalltypeof (sva:Small.Obj.Expression) : Small.Col.Expression =
   | SDpProp    f => SYpProp
 *)
 (*
-  | VClass_Expression    t => OClass_Expression
+  | VClass_Expression    t => OpClass_Expression
 the next is better
 *)
 (*
@@ -2550,12 +2550,12 @@ fun
   | VClass    t => TClass
   (* Small types: *)
 (*todo:
-  | VSmall_Obj      s => OSmallType (smalltypeof s)
+  | VSmall_Obj      s => OpSmallType (smalltypeof s)
 *)
   (*
   | VVariable v => TVariable (*obsolete*)
   *)
-(*    OSmallType smty => (Small_Type_pp (dsz:dStr.state) smty) (*silent including*)*)
+(*    OpSmallType smty => (Small_Type_pp (dsz:dStr.state) smty) (*silent including*)*)
   | VProp     _ => TProp
 (*  | VFamily   _ => TFamily *)
   | VDec (t,ty) => ty (* is colored as an expected type *)
@@ -2733,7 +2733,7 @@ fun ExpressionTerm_dStr (ty:Large.Type) (a_dStr:dStr.state -> 'a expression -> s
 (dsz:dStr.state) (at:'a ExpressionTerm) : string = (
 let
   (*
-  val tty = (OSmallType (SYpLarge_TypeTerms (Fm_EQuote ty))) (*MAYBE need attention*)
+  val tty = (OpSmallType (SYpLarge_TypeTerms (Fm_EQuote ty))) (*MAYBE need attention*)
   val att_dStr = ExpressionTerm_dStr tty a_dStr
   *)
 in
@@ -2755,7 +2755,7 @@ end
 fun Expression_dStr (ty:Large.Type) (a_dStr:dStr.state -> 'a -> string)
 (dsz:dStr.state) (at:'a expression) : string = (
 let
-  val tty = (OSmallType (SYpLarge_TypeTerms (Fm_EQuote ty)))
+  val tty = (OpSmallType (SYpLarge_TypeTerms (Fm_EQuote ty)))
   val att_dStr = Expression_dStr tty a_dStr
 in
   case at of
@@ -2903,7 +2903,7 @@ fun
 );
 
 fun
- Prop_Expression_LBound_dStr dsz bvf = Prop_Expression_TyBound_dStr (EInject (HLI OClass)) dsz bvf
+ Prop_Expression_LBound_dStr dsz bvf = Prop_Expression_TyBound_dStr (EInject (HLI OpClass)) dsz bvf
 ;
 val _ = (Prop.Expression.LBound.dStr_ref := Prop_Expression_LBound_dStr);
 
@@ -2962,7 +2962,7 @@ fun Class_Expre_dStr (dsz:dStr.state) ((HC X):Class.Expre) : string =
   | CpAny  => Colorise_Const "Any"
 *)
   (* Control of the levels ? *)
-  (*| CpKappa (LBind (v,f)) => "{"^(Class.Expression.dStr [(v,OClass)] (CEVar v))^"|"^(Prop_Expression_dStr ((v,OClass)::bound) f)^"}"*)
+  (*| CpKappa (LBind (v,f)) => "{"^(Class.Expression.dStr [(v,OpClass)] (CEVar v))^"|"^(Prop_Expression_dStr ((v,OpClass)::bound) f)^"}"*)
 (**reminder
 
 fun fntmp v f = LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable_id v),f))))
@@ -2990,7 +2990,7 @@ fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable
         new_dsz
         (*
         (cur:Nat.t)
-        ((v,OClass)::bound)
+        ((v,OpClass)::bound)
         (cnt:int)
         *)
         f
@@ -3127,12 +3127,12 @@ Class.Expression.dStr_ref := Class_Expression_dStr;
 no longer needed(see above)
 fun     Class_Expression_dStr (dsz:dStr.state) (x:Class.Expression) : string =
   case x of
-    CEVar v     => TyVariableCond_toString dsz (TyVariable_id (v,OClass)) (*Class_ExpressionVarOc_toString false (dsz:dStr.state) v*)
+    CEVar v     => TyVariableCond_toString dsz (TyVariable_id (v,OpClass)) (*Class_ExpressionVarOc_toString false (dsz:dStr.state) v*)
   | CELazy ctt =>
 (* oudated:
   sLAntiquote (*"CELazy("*)^
 
-  (Class_Expression_Expression_dStr dsz ctt(*Term_dStr OClass (Class.Expression.dStr) dsz ctt*))
+  (Class_Expression_Expression_dStr dsz ctt(*Term_dStr OpClass (Class.Expression.dStr) dsz ctt*))
 
   ^sRAntiquote(*")"*)
 *)
@@ -3593,8 +3593,8 @@ fun
 (*DEPRECATED
   | FShift fs => Shift_dStr (Prop_Expression_dStr) (dsz:dStr.state) fs
 *)
-  | FAntiquote ptt => (*sLAntiquote(*"FAntiquote("*)^(Term_dStr OProp (Prop_Expression_dStr) dsz ptt)^sRAntiquote(*")"*)*)
-  string_termantiq (Term_dStr OProp (Prop.Expression.dStr) dsz ptt)
+  | FAntiquote ptt => (*sLAntiquote(*"FAntiquote("*)^(Term_dStr OpProp (Prop_Expression_dStr) dsz ptt)^sRAntiquote(*")"*)*)
+  string_termantiq (Term_dStr OpProp (Prop.Expression.dStr) dsz ptt)
 
   | FVar v =>
       TyVariableCond_toString dsz (TyVariable_id (v,TProp))
@@ -4089,11 +4089,11 @@ Small.Col.Expression.isFree_ref := Small_Col_Expression_isFree;
 
 fun Large_Col_Expre_isFree (ifz:isFree.state) (HLI ty:Large.Col.Expre) : bool =
   case ty of
-    OProp      => false
-  | OSet       => false
-  | OClass     => false
-  | OFamily    => false
-  | OSmall sty => Small.Col.Expression.isFree (ifz:isFree.state) sty
+    OpProp      => false
+  | OpSet       => false
+  | OpClass     => false
+  | OpFamily    => false
+  | OpSmall sty => Small.Col.Expression.isFree (ifz:isFree.state) sty
 (* ------- *)
 (**?
   | TValue => false
@@ -4237,7 +4237,7 @@ fun Class_Expression_isFree (ifz:isFree.state) (t:Class.Expression) : bool =
           val iq3     = (Nat.toInt q3)
         in
           case q2 of
-            OClass  => (Variable_eq (name q1) v)
+            OpClass  => (Variable_eq (name q1) v)
           | _ => false
         end
       )
@@ -4631,7 +4631,7 @@ fun Value2VClass (dsz:dStr.state) (va:Large.Obj.Expression) : Class.Expression =
   case va of
     (EInject (HLR (VClass f))) => f
 (**todo
-  | VDec ((EInject (HL (CpEnc va))), (EInject (HY OClass))) => Value2VClass (ifz:dStr.state) ((VSet va):Large.Obj.Expression)
+  | VDec ((EInject (HL (CpEnc va))), (EInject (HY OpClass))) => Value2VClass (ifz:dStr.state) ((VSet va):Large.Obj.Expression)
 **)
   | _ => raise(excErr (make_err (dsz:dStr.state) "Class" va) )
 ;
@@ -4641,7 +4641,7 @@ fun Value2VClass (dsz:dStr.state) (va:Large.Obj.Expression) : Class.Expression =
 fun Value2VProp (dsz:dStr.state) (va:Large.Obj.Expression) : Prop.Expression =
   case va of
     VSet sva => Small_Obj_Expression2SDpProp (dsz:dStr.state) (sva:Small_Obj_Expression)
-  | VDec ((CEInject (CHEnc va)), OSmallType SYpProp) => Value2VProp (dsz:dStr.state) ((VSet va):Large.Obj.Expression)
+  | VDec ((CEInject (CHEnc va)), OpSmallType SYpProp) => Value2VProp (dsz:dStr.state) ((VSet va):Large.Obj.Expression)
   | _ => raise(excErr (make_err (dsz:dStr.state) "Prop" va) )
 ;
 *)
@@ -4649,7 +4649,7 @@ fun Value2VProp (dsz:dStr.state) (va:Large.Obj.Expression) : Prop.Expression =
   case va of
     (EInject (HLR (VProp f)))  => f
 (*todo
-  | VDec ((CEInject (CHEnc va)), OProp) => Value2VProp (dsz:dStr.state) ((VSet va):Large.Obj.Expression)
+  | VDec ((CEInject (CHEnc va)), OpProp) => Value2VProp (dsz:dStr.state) ((VSet va):Large.Obj.Expression)
 *)
   | _ => raise(excErr (make_err (dsz:dStr.state) "Prop" va) )
 ;
@@ -4664,7 +4664,7 @@ val Class_Expression_spec : Class.Expression CongSpec =
   CongSpec_cons TClass Class.Expression.isFree (Value2VClass dStr_init) (EVar);
 
 (*?
-val OProp = OSmallType SYpProp;
+val OpProp = OpSmallType SYpProp;
 *)
 
 val Prop_Expression_spec : Prop.Expression CongSpec =
@@ -4682,7 +4682,7 @@ val Ctx_Expression_spec : Ctx.Expression CongSpec =
 
 (*
 val ClassVariable_simSubst =
-  Variable_simSubst OClass Class_Expression_isFree (Value2VClass dStr_init) (CEVar);
+  Variable_simSubst OpClass Class_Expression_isFree (Value2VClass dStr_init) (CEVar);
 *)
 
 fun
@@ -4743,7 +4743,7 @@ in
             )
           (* USDpFUL OR NOT? "type of variables"
           else if (vlvl = Nat.succ xlvl) andalso
-                  ((typeof va) = OSmallType (SYpVari a)) andalso
+                  ((typeof va) = OpSmallType (SYpVari a)) andalso
                   (xna=vna)
                then
                  case va of
@@ -4808,21 +4808,21 @@ end
 fun Small_Obj_Expression2VClass (dsz:dStr.state) (sva:Small_Obj_Expression) : Class.Expression =
   case sva of
     VClass f => f
-  | VDec ((CEnc sva), OClass) => Small_Obj_Expression2VClass (dsz:dStr.state) (sva:Small_Obj_Expression)
+  | VDec ((CEnc sva), OpClass) => Small_Obj_Expression2VClass (dsz:dStr.state) (sva:Small_Obj_Expression)
   | _ => raise(excErr (make_err (dsz:dStr.state) "Class" sva) )
 ;
 (*{cur =(cur:Nat.t), bound = bound, cnt=0}(dsz:dStr.state)*)
 fun Small_Obj_Expression2VProp_Expression (dsz:dStr.state) (sva:Small_Obj_Expression) : Prop.Expression =
   case sva of
     VSet sva => Small_Obj_Expression2SDpProp_Expression (dsz:dStr.state) (sva:Small_Obj_Expression)
-  | VDec ((CEInject (CHEnc va)), OSmallType SYpProp_Expression) => Small_Obj_Expression2VProp_Expression (dsz:dStr.state) (sva:Small_Obj_Expression)
+  | VDec ((CEInject (CHEnc va)), OpSmallType SYpProp_Expression) => Small_Obj_Expression2VProp_Expression (dsz:dStr.state) (sva:Small_Obj_Expression)
   | _ => raise(excErr (make_err (dsz:dStr.state) "Prop_Expression" va) )
 ;
 *)
 
 
 val Class_Expression_Variable_simSubst =
-  Variable_simSubst Class_Expression_spec;(*OClass Class_Expression_isFree (Value2VClass dStr_init) (CEVar);*)
+  Variable_simSubst Class_Expression_spec;(*OpClass Class_Expression_isFree (Value2VClass dStr_init) (CEVar);*)
 
 val  Prop_Expression_Variable_simSubst =
   Variable_simSubst Prop_Expression_spec;(*TProp Prop.Expression.isFree (Value2VProp_Expression dStr_init) (FVar);*)
@@ -4950,8 +4950,8 @@ fun Large_Type_simSubst
 ty
 (***todo
   case ty of
-    OClass          => TClass
-  | OSmallType sty  => OSmallType sty(*Option.map OSmallType
+    OpClass          => TClass
+  | OpSmallType sty  => OpSmallType sty(*Option.map OpSmallType
 (Small.Type.simSubst acc rl aqtccnt sty)*)
 ***)
   )
@@ -5268,7 +5268,7 @@ fun apply_synonym_new s = (
   let
     (*
     val typ_Prop_Expression =
-      EInject (HSI (OSmall (SYpConstructor (UExpression TProp)))) *)
+      EInject (HSI (OpSmall (SYpConstructor (UExpression TProp)))) *)
     val typ_Prop_Expression = TProp_Expression
     val str_Prop_Expression =
         Large.Col.Expression.dStr
@@ -7354,8 +7354,8 @@ fun ExisL (d:Thm) (A:Prop.Expression) (y:Variable) (x:Variable) : Thm =
 (**
 TODO LATER:
 A function from Large.Type to a constructor of variables of the corresponding type.
-OClass |-> VClass o CEVar
-OClass |-> VClass o CV
+OpClass |-> VClass o CEVar
+OpClass |-> VClass o CV
 
 Maybe to meta-something, like MetaProp_Expression?
 |->
@@ -9284,7 +9284,7 @@ fun example_Loeb () = (
     val f007 = Fora (TyVariable_id (vphi,TFm(*TProp*))) (Loeb newefphi);
     val _ = Prop.Expression.show f007;
     (*
-    val f007 = Fora (vphicode,OClass) (Impl (Is tphi PProp_Expression ) f006);
+    val f007 = Fora (vphicode,OpClass) (Impl (Is tphi PProp_Expression ) f006);
     *)
     val _ = (show_types:=show_types_saved);
   in
@@ -9317,7 +9317,7 @@ fun example_WIP_001 () = (
   let
   (****
     val f  = (QuoteProp_Expression (In (AntiquoteClass ctta) ctb));
-    val Prop_Expression_Expression_dStr = Expression_dStr (OProp:Large.Type) (Prop_Expression_dStr:dStr.state -> Prop.Expression -> string) dStr_init;
+    val Prop_Expression_Expression_dStr = Expression_dStr (OpProp:Large.Type) (Prop_Expression_dStr:dStr.state -> Prop.Expression -> string) dStr_init;
   fun InBold i j = (QuoteProp_Expression (In (AntiquoteClass i) (AntiquoteClass j)))
 
     val f2 = (InBold ctta (QuoteClass ctb));
