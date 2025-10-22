@@ -493,17 +493,17 @@ fun trans_def () = (
       (
         (EInject (HP (PpIn
           (
-          (EVar vB)
+            (EVar vB)
           ,
-          (EVar vA)
+            (EVar vA)
           )
         )))
       ,
         (EInject (HP (PpSub
           (
-          (EVar vB)
+            (EVar vB)
           ,
-          (EVar vA)
+            (EVar vA)
           )
         )))
       )
@@ -528,6 +528,194 @@ fun trans_def () = (
     ()
   end
 );
+
+fun hereditary_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of \"is hereditary\" predicate"
+    );
+
+    val kon : Prop.Expression = (
+      (Fora (TyVariable_id (vB,TClass))
+      (EInject (HP (PpImpl
+      (
+        (EInject (HP (PpIn
+          (
+            (EVar vB)
+          ,
+            (EVar vA)
+          )
+        )))
+      ,
+        (Fora (TyVariable_id (vX,TClass))
+        (EInject (HP (PpImpl
+        (
+          (EInject (HP (PpSub
+            (
+              (EVar vX)
+            ,
+              (EVar vB)
+            )
+          )))
+        ,
+          (EInject (HP (PpIn
+            (
+              (EVar vX)
+            ,
+              (EVar vA)
+            )
+          )))
+        )
+        )))
+        )
+      )
+      )))
+      )
+    );
+    
+    val f : Prop.Expression = (
+      Fora (TyVariable_id (vA,TClass)) 
+      (EInject (HP (PpIff
+      (
+        (EInject (HP (PpHereditary
+          (EVar vA)
+        )))
+      ,
+        kon
+      )
+      )))
+    );
+    val _ = Prop.Expression.show f;
+  in
+    ()
+  end
+);
+
+fun powerful_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of \"is powerful\" predicate"
+    );
+
+    val kon : Prop.Expression = (
+      (Fora (TyVariable_id (vB,TClass))
+      (EInject (HP (PpImpl
+      (
+        (EInject (HP (PpIn
+          (
+            (EVar vB)
+          ,
+            (EVar vU)
+          )
+        )))
+      ,
+        (EInject (HP (PpIn
+        (
+          (EInject (HC (CpPower
+            (
+              (EVar vB)
+            )
+          )))
+        ,
+          (EVar vU)
+        )
+        )))
+      )
+      )))
+      )
+    );
+    
+    val f : Prop.Expression = (
+      Fora (TyVariable_id (vU,TClass)) 
+      (EInject (HP (PpIff
+      (
+        (EInject (HP (PpPowerful
+          (EVar vU)
+        )))
+      ,
+        kon
+      )
+      )))
+    );
+    val _ = Prop.Expression.show f;
+  in
+    ()
+  end
+);
+
+fun tight_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of \"is tight\" predicate"
+    );
+
+    val kon : Prop.Expression = (
+      (Fora (TyVariable_id (vB,TClass))
+      (EInject (HP (PpImpl
+      (
+        (EInject (HP (PpSub
+          (
+            (EVar vB)
+          ,
+            (EVar vU)
+          )
+        )))
+      ,
+        (EInject (HP (PpIff
+        (
+
+        (EInject (HP (PpLess
+        (
+          (EVar vB)
+        ,
+          (EVar vU)
+        )
+        )))
+
+        ,
+
+        (EInject (HP (PpIn
+        (
+          (EVar vB)
+        ,
+          (EVar vU)
+        )
+        )))
+
+        )
+        )))
+      )
+      )))
+      )
+    );
+    
+    val f : Prop.Expression = (
+      Fora (TyVariable_id (vU,TClass)) 
+      (EInject (HP (PpIff
+      (
+        (EInject (HP (PpTight
+          (EVar vU)
+        )))
+      ,
+        kon
+      )
+      )))
+    );
+    val _ = Prop.Expression.show f;
+  in
+    ()
+  end
+);
+
+(*
+fun hereditary_def () = ();
+fun powerful_def () = ();
+fun tight_def () = ();
+*)
+fun universe_def () = ();
 
 fun ord_def () = (
   let
@@ -858,28 +1046,43 @@ fun on_def () = (
     ;
     val f_on_def : Prop.Expression = (
       (EInject (HP (PpEq
-      (
-      (EInject (HC (CpOn
-      )))
-      ,
-      (EInject (HC (CpKappa 
-
-(Fm_LBound_id (LBound_id (AnyBind
-      (
-        (LVariable_id vw)
-      ,
-        (EInject (HP (PpOrd
-          (EVar vw)
-        )))
-      )
-)))
-
-      )))
-      )
+        (
+          (EInject (HC (CpOn  )))
+        ,
+          (EInject (HC (CpKappa
+            (Fm_LBound_id (LBound_id (AnyBind
+              (
+                (LVariable_id vw)
+              ,
+                (EInject (HP (PpOrd
+                  (EVar vw)
+                )))
+              )
+            )))
+          )))
+        )
       )))
     );
-
     val _ = Prop.Expression.show f_on_def;
+  in
+    ()
+  end
+);
+
+fun on_ord_thm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection
+      "Theorem: The class of all ordinals is an ordinal class"
+    ;
+    val f_on_ord_thm : Prop.Expression = (
+      (EInject (HP (PpOrd
+        (
+          (EInject (HC (CpOn  )))
+        )
+      )))
+    );
+    val _ = Prop.Expression.show f_on_ord_thm;
   in
     ()
   end
@@ -2049,7 +2252,7 @@ fun example_set_theory () = (
     val show_types_saved = !show_types;
     val _ = (show_types:=false);
     val _ = newsection
-      "Set/class-theoretic foundations"
+      "Set/class-theoretic foundations of mathematics"
     ;
     (***)
     val _ = class_comprehension_axm ();
@@ -2065,11 +2268,13 @@ fun example_set_theory () = (
     val _ = extensionality_axm ();
     val _ = equality_axm ();
     val _ = heredity_axm ();
+
     val _ = power_axm ();
     val _ = regularity_axm ();
     val _ = trans_def ();
     val _ = ord_def ();
     val _ = on_def ();
+    val _ = on_ord_thm ();
     val _ = big_domain_def ();
     val _ = if_then_else_def ();
     val _ = value_def ();
@@ -2087,6 +2292,10 @@ fun example_set_theory () = (
     val _ = card_def ();
     val _ = less_def ();
     val _ = size_limitation_axm ();
+    val _ = hereditary_def ();
+    val _ = powerful_def ();
+    val _ = tight_def ();
+    val _ = universe_def ();
     val _ = tarski_axm ();    
     val _ = transitive_class_induction_thm ();
     (***)

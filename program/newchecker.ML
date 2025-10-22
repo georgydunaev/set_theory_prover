@@ -1531,10 +1531,10 @@ fun semantics (va:Large.Obj.Expression):Class.Expression =
 (*todo*)
 
 val boxedA_Expression =
-   EInject (HLI (OConstructor (UExpression (EVar GlobVar.vA))));
+   EInject (HLI (OpConstructor (UExpression (EVar GlobVar.vA))));
 
 val lazyboxedA_Expression =
-   EInject (HLI (OConstructor (UExpression (ELazy (EVar GlobVar.vA)))));
+   EInject (HLI (OpConstructor (UExpression (ELazy (EVar GlobVar.vA)))));
 
 
 fun Ctx_isEmpty ((XCtx l):Ctx) : bool = (List.null l);
@@ -2059,7 +2059,7 @@ fun Large_Type_color_freevar (x:Large_Col_Expre sion) = (
   | OpSet            => FREE_OBJ_VAR_COLOR
   | OpFamily         => FREE_OBJ_VAR_COLOR
   | OpProp           => FREE_FM_VAR_COLOR
-  | _               => FREE_OBJ_VAR_COLOR (*TODO CHANGE COLOR*)
+  | _                => FREE_OBJ_VAR_COLOR (*TODO CHANGE COLOR*)
   )
   | _ => ERROR "match: Large_Type_color_freevar"
 );
@@ -2453,7 +2453,7 @@ fun Large_Col_Expre_dStr dsz lch = (
   | OpSmall (sce:Small.Col.Expression) =>
     (Small.Col.Expression.dStr dsz sce)
     (** IS "OpSmall" OBSOLETE? **)
-  | OConstructor co =>
+  | OpConstructor co =>
     Constructors_dStr_mk Large.Col.Expression.dStr dsz co
 (*  of ('Large_Col,'Large_Col) Constructors *)
   | _ => ERROR "match: Large_Col_Expre_dStr"
@@ -3394,10 +3394,28 @@ DELETE LATER*******)
         (Class.Expression.dStr dsz t )(*^" trans"*)
         ))
       )
+    | PpHereditary t => (
+        (Colorise_Pred_Symb "Hereditary")
+      ^ (parenf true (
+        (Class.Expression.dStr dsz t )
+        ))
+      )
+    | PpPowerful t => (
+        (Colorise_Pred_Symb "Powerful")
+      ^ (parenf true (
+        (Class.Expression.dStr dsz t )
+        ))
+      )
+    | PpTight t => (
+        (Colorise_Pred_Symb "Tight")
+      ^ (parenf true (
+        (Class.Expression.dStr dsz t )
+        ))
+      )
     | PpOrd t => (
         (Colorise_Pred_Symb "Ord")
       ^ (parenf true (
-        (Class.Expression.dStr dsz t )(*^" trans"*)
+        (Class.Expression.dStr dsz t )
         ))
       )
     | PpConcentrated t =>
@@ -4314,6 +4332,9 @@ fun Prop_Expre_isFree (ifz:isFree.state)(HP A:Prop.Expre): bool =
   | PpProper  t => (Class.Expression.isFree ifz t)
   | PpUniverse  t => (Class.Expression.isFree ifz t)
   | PpTrans  t => (Class.Expression.isFree ifz t)
+  | PpHereditary  t => (Class.Expression.isFree ifz t)
+  | PpPowerful  t => (Class.Expression.isFree ifz t)
+  | PpTight  t => (Class.Expression.isFree ifz t)  
   | PpOrd  t => (Class.Expression.isFree ifz t)
 
   | PpSingleton t => (Class.Expression.isFree ifz t)
@@ -5166,6 +5187,9 @@ fun
   | PpProper       t => Option.map PpProper (Class.Expression.simSubst (ssz:simSubst.state) t)
   | PpUniverse  t => Option.map PpUniverse (Class.Expression.simSubst (ssz:simSubst.state) t)
   | PpTrans       t => Option.map PpTrans (Class.Expression.simSubst (ssz:simSubst.state) t)
+  | PpHereditary       t => Option.map PpHereditary (Class.Expression.simSubst (ssz:simSubst.state) t)
+  | PpPowerful       t => Option.map PpPowerful (Class.Expression.simSubst (ssz:simSubst.state) t)
+  | PpTight       t => Option.map PpTight (Class.Expression.simSubst (ssz:simSubst.state) t)
   | PpOrd       t => Option.map PpOrd (Class.Expression.simSubst (ssz:simSubst.state) t)
   | PpSingleton      t => Option.map PpSingleton (Class.Expression.simSubst (ssz:simSubst.state) t )
   | PpFlat      t => Option.map PpFlat (Class.Expression.simSubst (ssz:simSubst.state) t )

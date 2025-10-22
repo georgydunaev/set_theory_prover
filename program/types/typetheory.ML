@@ -210,9 +210,12 @@ datatype
 ;
 
 (** for the "Set" universe, and for "Set.Expression" type **)
-datatype ((*'Small_Type_LBound,*)
-'Large_Col(*_Expression*), 'Small_Col(** ~'SELF **)
-) Small_Col_p =
+datatype
+  (
+    (*'Small_Type_LBound,*)
+    'Large_Col(*_Expression*),
+    'Small_Col(** ~'SELF **)
+  ) Small_Col_p =
     SYpConstructor of ('Small_Col,'Large_Col) Constructors
   (** OBSOLETE
   | SYpList       of 'Small_Col
@@ -280,12 +283,12 @@ datatype
   | OpSmall of 'Small_Col (** OBSOLETE?:
    it can be defined now.
   **)
-  | OConstructor of ('Large_Col,'Large_Col) Constructors
-(** OConstructor is used instead of repeating
+  | OpConstructor of ('Large_Col,'Large_Col) Constructors
+(** OpConstructor is used instead of repeating
 small constructors.
 "
-  | OList        of 'Large_Col
-  | OExpression  of 'Large_Col
+  | OpList        of 'Large_Col
+  | OpExpression  of 'Large_Col
   ...
 "
 This is done so the type of an expression
@@ -363,7 +366,19 @@ datatype
 ;
 
 
-datatype ('Small_Col,'Class,'Ctx,'Theory,'Unit,'Bool,'String,'Prf, 'Restr, 'Stmt)  Small_Obj_p =
+datatype
+  (
+    'Small_Col,
+    'Class,
+    'Ctx,
+    'Theory,
+    'Unit,
+    'Bool,
+    'String,
+    'Prf,
+    'Restr,
+    'Stmt
+  )  Small_Obj_p =
     SDpCtx        of    'Ctx
   | SDpTheory     of 'Theory
   | SDpPrf        of    'Prf
@@ -515,8 +530,6 @@ datatype style =
 | StylePostfix
 ;
 
-
-
 type 'Type signa = 
 {
   field_symbol_name : string,
@@ -588,6 +601,11 @@ datatype
   | PpProper  of 'Class
   | PpUniverse of 'Class
   | PpTrans   of 'Class
+  
+  | PpHereditary  of 'Class
+  | PpPowerful    of 'Class
+  | PpTight       of 'Class
+    
   | PpOrd     of 'Class
   | PpSingleton  of 'Class
   | PpFlat  of 'Class
@@ -1240,7 +1258,7 @@ A variable must remember its type.
 (*** Type Constants ***)
 
 fun smaf smty = EInject (HSI (SYpConstructor smty));
-fun larf laty = EInject (HLI (  OConstructor laty));
+fun larf laty = EInject (HLI (  OpConstructor laty));
 
 val SYpVoid   = smaf UVoid;
 val SYpUnit   = smaf UUnit;
@@ -1274,7 +1292,7 @@ val PProp     = PEmb OpProp;
 ***)
 
 val TProp_Expression =
-   EInject (HLI (OConstructor (UExpression TProp)));
+   EInject (HLI (OpConstructor (UExpression TProp)));
 (*   OpSmallType (SYpLarge_TypeTerms (Fm_EQuote OpProp))*)
 val TFm = TProp_Expression;
 
@@ -1518,7 +1536,7 @@ struct
       A.small_type_opt
     ;
   val large_type_opt =
-    Option.map (fn lt => (EInject (HLI (OConstructor (UList lt))))) A.large_type_opt;
+    Option.map (fn lt => (EInject (HLI (OpConstructor (UList lt))))) A.large_type_opt;
 end);
 
 functor Expre (A:Type_Base_0) =
@@ -1571,7 +1589,7 @@ struct
 
 
   val large_type_opt =
-    Option.map (fn lt => (EInject (HLI (OConstructor (UExpression lt))))) A.large_type_opt;
+    Option.map (fn lt => (EInject (HLI (OpConstructor (UExpression lt))))) A.large_type_opt;
 
   (** OR
   val large_type =
@@ -1623,7 +1641,7 @@ struct
     (A.small_type_opt,B.small_type_opt);
   val large_type_opt =
     Option.map_pair (fn (ltA,ltB) => (EInject (HLI (
-      OConstructor (UBinaryProduct (ltA,ltB)))
+      OpConstructor (UBinaryProduct (ltA,ltB)))
     )))
     (A.large_type_opt,B.large_type_opt)
     ;
@@ -1642,7 +1660,7 @@ struct
   val small_type_opt =
     SOME (EInject (HSI (SYpConstructor U_WIP)));(*TODO*)
   val large_type_opt =
-    SOME (EInject (HLI (  OConstructor U_WIP)));(*TODO*)
+    SOME (EInject (HLI (  OpConstructor U_WIP)));(*TODO*)
 end);
 **)
 (** see below. OLD CODE)
@@ -1661,7 +1679,7 @@ struct
   val small_type_opt =
     SOME (EInject (HSI (SYpConstructor U_WIP)));(*TODO*)
   val large_type_opt =
-    SOME (EInject (HLI (  OConstructor U_WIP)));(*TODO*)
+    SOME (EInject (HLI (  OpConstructor U_WIP)));(*TODO*)
 end);
 *)
 type 'B_Expression LBound = 'B_Expression LBound_t;
@@ -1678,7 +1696,7 @@ struct
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor U_WIP)));
   val large_type_opt =
-      SOME (EInject (HLI (  OConstructor U_WIP)));
+      SOME (EInject (HLI (  OpConstructor U_WIP)));
 end);
 type 'B_Expression LBound = 'B_Expression LBound_t;
 
@@ -1714,7 +1732,7 @@ struct
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor U_WIP)));
   val large_type_opt =
-      SOME (EInject (HLI (  OConstructor U_WIP)));
+      SOME (EInject (HLI (  OpConstructor U_WIP)));
 end);
 
 
@@ -1878,7 +1896,7 @@ structure Void_Base =
     val small_type_opt =
       SOME (EInject (HSI (SYpConstructor UVoid)));
     val large_type_opt =
-      SOME (EInject (HLI (  OConstructor UVoid)));
+      SOME (EInject (HLI (  OpConstructor UVoid)));
   );
 
 structure Void =
@@ -1904,7 +1922,7 @@ structure Unit_Base_0 (*: Type_Base_0 *) =
     val small_type_opt =
       SOME (EInject (HSI (SYpConstructor UUnit)));
     val large_type_opt =
-      SOME (EInject (HLI (  OConstructor UUnit)));
+      SOME (EInject (HLI (  OpConstructor UUnit)));
   );
 
 structure Unit = MAKE(structure A_Base_0 = Unit_Base_0);
@@ -1919,7 +1937,7 @@ structure Bool_Base_0 (*: Type_Base_0 *) =
     val small_type_opt =
       SOME (EInject (HSI (SYpConstructor UBool)));
     val large_type_opt =
-      SOME (EInject (HLI (  OConstructor UBool)));
+      SOME (EInject (HLI (  OpConstructor UBool)));
   );
 structure Bool = MAKE(structure A_Base_0 = Bool_Base_0);
 type Bool = Bool.t;
@@ -1951,7 +1969,7 @@ struct
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor UNat)));
   val large_type_opt =
-      SOME (EInject (HLI (  OConstructor UNat)));
+      SOME (EInject (HLI (  OpConstructor UNat)));
 end;
 
 structure Nat =
@@ -1976,7 +1994,7 @@ struct
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor UChar)));
   val large_type_opt =
-      SOME (EInject (HLI (  OConstructor UChar)));
+      SOME (EInject (HLI (  OpConstructor UChar)));
 end);
 (*
 structure Char =
@@ -2025,7 +2043,7 @@ struct
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor UString)));
   val large_type_opt =
-      SOME (EInject (HLI (  OConstructor UString)));
+      SOME (EInject (HLI (  OpConstructor UString)));
 end);
 
 structure String_Expression_Base = Expression(String_Base);
@@ -2058,7 +2076,7 @@ struct
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor U_WIP)));
   val large_type_opt =
-      SOME (EInject (HLI (  OConstructor U_WIP)));
+      SOME (EInject (HLI (  OpConstructor U_WIP)));
 end);
 
 structure Variable_Expression_Base = Expression(Variable_Base);
@@ -2091,7 +2109,7 @@ struct
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor U_WIP)));
   val large_type_opt =
-      SOME (EInject (HLI (  OConstructor U_WIP)));
+      SOME (EInject (HLI (  OpConstructor U_WIP)));
 end);
 
 structure LVariable_Expression_Base = Expression(LVariable_Base);
@@ -2140,7 +2158,7 @@ struct
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor U_WIP)));
   val large_type_opt =
-      SOME (EInject (HLI (  OConstructor U_WIP)));
+      SOME (EInject (HLI (  OpConstructor U_WIP)));
 end);
 
 structure TyVariable =
@@ -2158,7 +2176,7 @@ struct
   type Expre = Prop_Expre;
   val small_type_opt = NONE;
   val large_type_opt = (**maybe "NONE"?**)
-      SOME (EInject (HLI (  OConstructor U_WIP)));
+      SOME (EInject (HLI (  OpConstructor U_WIP)));
 end;
 
 structure Prop = MAKE(structure A_Base_0 = Prop_Base_0);
@@ -2190,7 +2208,7 @@ struct
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor U_WIP)));
   val large_type_opt =
-      SOME (EInject (HLI (  OConstructor U_WIP)));
+      SOME (EInject (HLI (  OpConstructor U_WIP)));
 end;
 
 structure Theory = MAKE(structure A_Base_0 = Theory_Base_0);
@@ -2206,7 +2224,7 @@ struct
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor U_WIP)));
   val large_type_opt =
-      SOME (EInject (HLI (  OConstructor U_WIP)));
+      SOME (EInject (HLI (  OpConstructor U_WIP)));
 end;
 
 structure LPredicate = MAKE(structure A_Base_0 = LPredicate_Base_0);
@@ -2233,7 +2251,7 @@ struct
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor U_WIP)));
   val large_type_opt =
-      SOME (EInject (HLI (  OConstructor U_WIP)));
+      SOME (EInject (HLI (  OpConstructor U_WIP)));
 end;
 
 structure Ctx = MAKE(structure A_Base_0 = Ctx_Base_0);
@@ -2250,7 +2268,7 @@ struct
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor U_WIP)));
   val large_type_opt =
-      SOME (EInject (HLI (  OConstructor U_WIP)));
+      SOME (EInject (HLI (  OpConstructor U_WIP)));
 end;
 structure Restr = MAKE(structure A_Base_0 = Restr_Base_0);
 type Restr = Restr.t;
@@ -2266,7 +2284,7 @@ struct
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor U_WIP)));
   val large_type_opt =
-      SOME (EInject (HLI (  OConstructor U_WIP)));
+      SOME (EInject (HLI (  OpConstructor U_WIP)));
 end;
 
 structure Stmt = MAKE(structure A_Base_0 = Stmt_Base_0);
@@ -2513,7 +2531,7 @@ struct
   (*SIC!?*)
   val small_type_opt = NONE;
   val large_type_opt =
-      SOME (EInject (HLI (  OConstructor U_WIP)));
+      SOME (EInject (HLI (  OpConstructor U_WIP)));
 end;
 
 structure Small_Obj = MAKE(structure A_Base_0 = Small_Obj_Base_0);
@@ -2556,7 +2574,7 @@ struct
   type Expre = Large_Obj_Expre;
   val small_type_opt = NONE;
   val large_type_opt =
-      SOME (EInject (HLI (  OConstructor U_WIP)));
+      SOME (EInject (HLI (  OpConstructor U_WIP)));
 end;
 
 structure Large_Obj = MAKE(structure A_Base_0 = Large_Obj_Base_0);
