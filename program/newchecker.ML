@@ -3406,6 +3406,12 @@ DELETE LATER*******)
         (Class.Expression.dStr dsz t )
         ))
       )
+    | PpPairful t => (
+        (Colorise_Pred_Symb "Pairful")
+      ^ (parenf true (
+        (Class.Expression.dStr dsz t )
+        ))
+      )
     | PpTight t => (
         (Colorise_Pred_Symb "Tight")
       ^ (parenf true (
@@ -3442,6 +3448,11 @@ DELETE LATER*******)
       parenf flag (
         (Class.Expression.dStr dsz t)
         ^" set-valued"
+      )
+    | PpInjective t =>
+      parenf flag (
+        (Class.Expression.dStr dsz t)
+        ^" injective"
       )
     | PpClassFunc t =>
       parenf flag (
@@ -4334,6 +4345,7 @@ fun Prop_Expre_isFree (ifz:isFree.state)(HP A:Prop.Expre): bool =
   | PpTrans  t => (Class.Expression.isFree ifz t)
   | PpHereditary  t => (Class.Expression.isFree ifz t)
   | PpPowerful  t => (Class.Expression.isFree ifz t)
+  | PpPairful  t => (Class.Expression.isFree ifz t)
   | PpTight  t => (Class.Expression.isFree ifz t)  
   | PpOrd  t => (Class.Expression.isFree ifz t)
 
@@ -4342,6 +4354,7 @@ fun Prop_Expre_isFree (ifz:isFree.state)(HP A:Prop.Expre): bool =
   | PpConcentrated t => (Class.Expression.isFree ifz t)
   | PpFamily t => (Class.Expression.isFree ifz t)
   | PpSetValued t => (Class.Expression.isFree ifz t)
+  | PpInjective t => (Class.Expression.isFree ifz t)
   | PpClassFunc t => (Class.Expression.isFree ifz t)
   | PpFunc t => (Class.Expression.isFree ifz t)
   | PpSub (t1,t2) => (
@@ -5189,6 +5202,7 @@ fun
   | PpTrans       t => Option.map PpTrans (Class.Expression.simSubst (ssz:simSubst.state) t)
   | PpHereditary       t => Option.map PpHereditary (Class.Expression.simSubst (ssz:simSubst.state) t)
   | PpPowerful       t => Option.map PpPowerful (Class.Expression.simSubst (ssz:simSubst.state) t)
+  | PpPairful       t => Option.map PpPairful (Class.Expression.simSubst (ssz:simSubst.state) t)
   | PpTight       t => Option.map PpTight (Class.Expression.simSubst (ssz:simSubst.state) t)
   | PpOrd       t => Option.map PpOrd (Class.Expression.simSubst (ssz:simSubst.state) t)
   | PpSingleton      t => Option.map PpSingleton (Class.Expression.simSubst (ssz:simSubst.state) t )
@@ -5196,6 +5210,7 @@ fun
   | PpConcentrated      t => Option.map PpConcentrated (Class.Expression.simSubst (ssz:simSubst.state) t )
   | PpFamily      t => Option.map PpFamily(Class.Expression.simSubst (ssz:simSubst.state) t )
   | PpSetValued      t => Option.map PpSetValued(Class.Expression.simSubst (ssz:simSubst.state) t )
+  | PpInjective      t => Option.map PpInjective(Class.Expression.simSubst (ssz:simSubst.state) t )
   | PpClassFunc      t => Option.map PpClassFunc(Class.Expression.simSubst (ssz:simSubst.state) t )
   | PpFunc      t => Option.map PpFunc(Class.Expression.simSubst (ssz:simSubst.state) t )
   | PpSub (t1,t2) => (Option.map_pair PpSub ((Class.Expression.simSubst (ssz:simSubst.state) t1),(Class.Expression.simSubst (ssz:simSubst.state) t2)))

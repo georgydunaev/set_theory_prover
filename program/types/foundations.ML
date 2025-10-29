@@ -44,7 +44,7 @@ fun class_comprehension_axm () = (
     );
 
     val f_class_comprehension_axm : Prop.Expression = (
-      (Fora (TyVariable_id (vphi,TProp))
+      (Fora (TyVariable_id (vphi,TProp_Expression))
       (Fora (TyVariable_id (vx,TClass))
       (EInject (HP (PpIff
         (
@@ -645,6 +645,89 @@ fun powerful_def () = (
   end
 );
 
+fun pairful_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The definition of \"is powerful\" predicate"
+    );
+    
+    val ainu = (
+        (EInject (HP (PpIn
+          (
+            (EVar vA)
+          ,
+            (EVar vU)
+          )
+        )))
+    );
+
+    val binu = (
+        (EInject (HP (PpIn
+          (
+            (EVar vB)
+          ,
+            (EVar vU)
+          )
+        )))
+    );
+
+    
+    val together = (
+        (EInject (HP (PpAnd
+          (
+            ainu
+          ,
+            binu
+          )
+        )))
+    );
+
+    val kon : Prop.Expression = (
+      (Fora (TyVariable_id (vA,TClass))
+      (Fora (TyVariable_id (vB,TClass))
+      (EInject (HP (PpImpl
+      (
+        together
+      ,
+        (EInject (HP (PpIn
+        (
+          (EInject (HC (CpPair
+            (
+              (EVar vA)
+            ,
+              (EVar vB)
+            )
+          )))
+        ,
+          (EVar vU)
+        )
+        )))
+      )
+      )))
+      )
+      )
+    );
+    
+    val f : Prop.Expression = (
+      Fora (TyVariable_id (vU,TClass)) 
+      (EInject (HP (PpIff
+      (
+        (EInject (HP (PpPairful
+          (EVar vU)
+        )))
+      ,
+        kon
+      )
+      )))
+    );
+    val _ = Prop.Expression.show f;
+  in
+    ()
+  end
+);
+
+
 fun tight_def () = (
   let
     open GlobVar;
@@ -747,6 +830,20 @@ fun universe_def () = (
       )))
 
     );
+
+    val konnew : Prop.Expression = (
+      (EInject (HP (PpAnd
+      (
+          kon
+        ,
+          (EInject (HP (PpPairful
+            (EVar vU)
+          )))
+      )
+      )))
+
+    );
+
     
     val f : Prop.Expression = (
       Fora (TyVariable_id (vU,TClass)) 
@@ -756,7 +853,7 @@ fun universe_def () = (
           (EVar vU)
         )))
       ,
-        kon
+        konnew
       )
       )))
     );
@@ -935,6 +1032,99 @@ fun uniq_def () = (
     ()
   end
 );
+(**)
+fun unary_union_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection
+      "A definition of the union of the elements of a class:"
+    ;
+
+    val lhs = (
+      (EInject (HC (CpUnion 
+        (EVar vK)
+      )))
+    );
+
+    val xiny = (
+      (EInject (HP (PpIn
+      (
+        (EVar vx)
+      ,
+        (EVar vy)
+      )
+      )))
+    );
+
+    val yinK = (
+      (EInject (HP (PpIn
+      (
+        (EVar vy)
+      ,
+        (EVar vK)
+      )
+      )))
+    );
+
+    val fpa = (
+      (EInject (HP (PpAnd
+      (
+        yinK
+      ,
+        xiny
+      )
+      )))
+    );
+
+
+    val eyyinKxiny = (
+      (EInject (HP (PpExis
+
+(Fm_TyBound_id (TyBound_id (AnyBind
+      (
+        (TyVariable_id (vy, TClass))
+      ,
+        fpa
+      )
+)))
+
+      )))
+    );
+
+    val rhs = (
+       (EInject (HC (CpKappa 
+
+(Fm_LBound_id (LBound_id (AnyBind
+      (
+        (LVariable_id vx)
+      ,
+        eyyinKxiny
+      )
+)))
+
+      )))
+ 
+    );
+
+    val f : Prop.Expression = (
+      (Fora (TyVariable_id (vK,TClass)) 
+      (EInject (HP (PpEq
+      (
+        lhs
+      ,
+        rhs
+      )
+      )))
+      )
+    );
+
+
+    val _ = Prop.Expression.show f;
+  in
+    ()
+  end
+);
+(**)
 
 fun big_domain_def () = (
   let
@@ -1201,9 +1391,9 @@ fun card_def () = (
         ,
           (EInject (HP (PpLessEq
           (
-            (EVar va)
-          ,
             (EVar vK)
+          ,
+            (EVar va)
           )
           )))
           (*(EInject (HP (PpTop)))TODO(EVar vK)*)
@@ -1680,6 +1870,11 @@ fun class_function_def () = (
           )))
     );
 
+    val con3 = (
+          (EInject (HP (PpInjective
+            (EVar vF)
+          )))
+    );
     
     val kon = (
           (EInject (HP (PpAnd
@@ -1691,13 +1886,24 @@ fun class_function_def () = (
           )))
     );
 
+    val newkon = (
+          (EInject (HP (PpAnd
+          (
+            kon
+          ,
+            con3
+          )
+          )))
+    );
+
+
     val f_class_function_def : Prop.Expression = (
       (Fora (TyVariable_id (vF,TClass))
       (EInject (HP (PpIff
       (
         ant
       ,
-        kon
+        newkon
       )
       )))
       )
@@ -1838,7 +2044,7 @@ fun if_then_else_def () = (
     );
 
     val f_if_then_else_def : Prop.Expression = (
-      (Fora (TyVariable_id (vpsi,TProp))
+      (Fora (TyVariable_id (vpsi,TProp_Expression))
       (Fora (TyVariable_id (vA,TClass))
       (Fora (TyVariable_id (vB,TClass))
       (EInject (HP (PpEq
@@ -2217,10 +2423,14 @@ fun tarski_axm () = (
       )))
     );
 
+    val konc = (
+      (EInject (HP (PpSet
+        (EVar vU)        
+      )))
+    );
 
 
-    val kon = (
-      (Exis (TyVariable_id (vU,TClass))
+    val konab = (
       (EInject (HP (PpAnd
       (
         kona       
@@ -2228,8 +2438,20 @@ fun tarski_axm () = (
         konb
       )
       )))
+    );
+
+    val kon = (
+      (Exis (TyVariable_id (vU,TClass))
+      (EInject (HP (PpAnd
+      (
+        konab   
+      ,
+        konc
+      )
+      )))
       )
     );
+
 
     val f_tarski : Prop.Expression = (
       (Fora (TyVariable_id (vX,TClass))
@@ -2370,6 +2592,7 @@ fun example_set_theory () = (
     val _ = size_limitation_axm ();
     val _ = hereditary_def ();
     val _ = powerful_def ();
+    val _ = pairful_def ();
     val _ = tight_def ();
     val _ = universe_def ();
     val _ = v_universe_thm ();

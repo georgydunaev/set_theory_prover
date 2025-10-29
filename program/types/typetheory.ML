@@ -604,6 +604,7 @@ datatype
   
   | PpHereditary  of 'Class
   | PpPowerful    of 'Class
+  | PpPairful    of 'Class
   | PpTight       of 'Class
     
   | PpOrd     of 'Class
@@ -612,6 +613,7 @@ datatype
   | PpConcentrated  of 'Class
   | PpFamily  of 'Class
   | PpSetValued of 'Class
+  | PpInjective of 'Class
   | PpClassFunc of 'Class
   | PpFunc    of 'Class 
   | PpSub     of 'Class * 'Class
@@ -702,7 +704,11 @@ datatype ('K_Prop_Fn,'Large_Col) TyPredicate_p =
 | TyPpEmb of 'Large_Col
 ;
 
-datatype ('Class_Prop_Fn,'Large_Col) LPredicate_p =
+datatype
+  (
+    'Class_Prop_Fn,
+    'Large_Col
+  ) LPredicate_p =
   LPpDef of 'Class_Prop_Fn
 | LPpEmb of 'Large_Col
 ;
