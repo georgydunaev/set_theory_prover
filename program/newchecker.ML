@@ -1739,7 +1739,7 @@ fun Class v f = CKappa (LPredicate_id (LPpDef (LBind v f)));
 fun Eps   v f =   CEps (LPredicate_id (LPpDef (LBind v f)));
 fun Iota  v f =  CIota (LPredicate_id (LPpDef (LBind v f)));
 *)
-fun Class v f = CKappa (EInject (HInject (Fm_LBound_id (LBind v f))));
+fun Class v f = CKappa (EInject (HInject (Fm_LBound_id (LBind v (EInject (HInject f))))));
 fun Eps   v f =   CEps (Fm_LBound_id (LBind v f));
 fun Iota  v f =  CIota (Fm_LBound_id (LBind v f));
 
@@ -2986,7 +2986,7 @@ fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable
       )
     ^ "|"
     ^ (
-        Prop.Expression.dStr
+        Prop.Expression.Expression.dStr
         new_dsz
         (*
         (cur:Nat.t)
@@ -4161,7 +4161,7 @@ fun Fm_LBound_isFree
   (Fm_LBound_id pelb: Fm_LBound_t)
   : bool = (
     LBound_isFree
-    Prop.Expression.isFree
+    Prop.Expression.Expression.isFree
     (ifz:isFree.state)
     pelb
 );
@@ -5006,11 +5006,30 @@ fun Theory_Expression_simSubst
   )
 );
 
+(*Prop_Expression_LBound_simSubst*)
+(** OLD (todo:delete) **)
 fun Prop_Expression_LBound_simSubst
   (ssz:simSubst.state)
   bvf
   = (
     (LBound_simSubst Prop.Expression.simSubst) ssz bvf
+);
+(*
+fun Fm_LBound_simSubst
+  (ssz:simSubst.state)
+  (Fm_LBound_id pelb:Fm_LBound_t)
+  : Fm_LBound_t option = (
+    Option.map Fm_LBound_id 
+    (Prop_Expression_LBound_simSubst ssz pelb)
+);
+*)
+
+(** NEW **)
+fun Prop_Expression_Expression_LBound_simSubst
+  (ssz:simSubst.state)
+  bvf
+  = (
+    (LBound_simSubst Prop.Expression.Expression.simSubst) ssz bvf
 );
 
 fun Fm_LBound_simSubst
@@ -5018,7 +5037,7 @@ fun Fm_LBound_simSubst
   (Fm_LBound_id pelb:Fm_LBound_t)
   : Fm_LBound_t option = (
     Option.map Fm_LBound_id 
-    (Prop_Expression_LBound_simSubst ssz pelb)
+    (Prop_Expression_Expression_LBound_simSubst ssz pelb)
 );
 
 
@@ -6532,11 +6551,11 @@ It is assumed, that the user knows what he wants.
 (** (W in {W|phi}) <-> ((W set)/\(phi)) **)
 (*fun ComprAx_Stmt_Expression (W':LVariable)(phi:Prop.Expression) : Stmt.Expression =*)
 fun ComprAx_Stmt_Expression
-  (bphi:Prop.Expression LBound)
+  (bphi:Prop.Expression.Expression LBound)
   : Stmt.Expression =
   case bphi of
   (**fun  LBind x y = ( LBound_id (AnyBind (x,y))); *)
-    (LBound_id (AnyBind ((LVariable_id W'), phi))) =>
+    (LBound_id (AnyBind ((LVariable_id W'), (EInject (HInject phi))))) =>
   let
     val W = CEVar W';
     val f = (Iff (In W (CKappa (EInject (HInject (Fm_LBound_id bphi))))) (And (Set W) phi))
@@ -6734,7 +6753,7 @@ struct
   (* fun MP ((s1,p1):Thm) ((s2,p2):Thm) : Thm = (MP_Stmt_Expression s1 s2, MP_prf p1 p2); *)
   fun IffDef (A(*:Prop.Expression*))(B(*:Prop.Expression*)) : Thm = (IffDef_Stmt_Expression A B, IffDef_prf A B)
   fun EqDef (A':LVariable) (B':LVariable) : Thm = (EqDef_Stmt_Expression A' B', EqDef_prf A' B');
-  fun ComprAx (bphi:Prop.Expression LBound) : Thm = (ComprAx_Stmt_Expression bphi, ComprAx_prf bphi);
+  fun ComprAx (bphi:Prop.Expression.Expression LBound) : Thm = (ComprAx_Stmt_Expression bphi, ComprAx_prf bphi);
 
   fun EpsIndAx (K:Class.Expression) : Thm = (EpsIndAx_Stmt_Expression K, EpsIndAx_prf K);
   fun PowSetAx (A:Class.Expression) : Thm = (PowSetAx_Stmt_Expression A, PowSetAx_prf A);

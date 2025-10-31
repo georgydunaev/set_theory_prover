@@ -820,8 +820,10 @@ and TyPredicate_Expre =
 *)
 and Fm_TyBound_t =
   Fm_TyBound_id of Prop_Expre sion TyBound_t
-and Fm_LBound_t =
-  Fm_LBound_id of Prop_Expre sion LBound_t
+and Prop_LBound_t = (* not "Fm_LBound_t" *)(** TODO: delete it, because it is actually(i.e. in a theory of a proof assistant) an SML type representing propositions ("Prop"), which depends on a variable. (And it has a different meaning from what was intended.) **)
+  Prop_LBound_id of Prop_Expre sion LBound_t
+and Fm_LBound_t = (* not "Fm_LBound_Expression_t"*)
+  Fm_LBound_id of Prop_Expre sion expre sion LBound_t
 and Class_Expre =
   HC of
     (
@@ -985,7 +987,7 @@ and
       Class_Expre sion,
       LVariable_t,
       Prop_Expre sion expre sion,
-      Prop_Expre sion LBound_t
+      Prop_Expre sion expre sion LBound_t
     ) Prf_p
 and
   Prf_Expre =
@@ -1002,7 +1004,7 @@ and
       Class_Expre sion expre sion,
       LVariable_Expre sion,
       Prop_Expre sion expre sion expre sion,
-      Prop_Expre sion expre erpxE_LBound_Expre sion
+      Prop_Expre sion expre sion expre erpxE_LBound_Expre sion
     ) Prf_p
 (**)
 (*

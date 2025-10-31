@@ -30,7 +30,9 @@ fun class_comprehension_axm () = (
       )))    
     );
     val rhs2 = (
-      (EVar vphi)
+      (ELazy
+        (EVar vphi)
+      )
     );
     
     val rhs = (
@@ -156,7 +158,7 @@ fun empty_set_def () = (
       (
         (LVariable_id vx)
       ,
-        (EInject (HP (PpBot)))
+        (EInject (HInject (EInject (HP (PpBot)))))
       )
 )))
 
@@ -198,7 +200,7 @@ fun universal_class_def () = (
       (
         (LVariable_id vx)
       ,
-        (EInject (HP (PpTop)))
+        (EInject (HInject (EInject (HP (PpTop)))))
       )
 )))
 
@@ -1098,7 +1100,7 @@ fun unary_union_def () = (
       (
         (LVariable_id vx)
       ,
-        eyyinKxiny
+        (EInject (HInject eyyinKxiny))
       )
 )))
 
@@ -1180,7 +1182,7 @@ fun big_domain_def () = (
       (
         (LVariable_id vx)
       ,
-        efpa
+        (EInject (HInject efpa))
       )
 )))
 
@@ -1301,9 +1303,11 @@ fun on_def () = (
               (
                 (LVariable_id vw)
               ,
+                (EInject (HInject
                 (EInject (HP (PpOrd
                   (EVar vw)
                 )))
+                ))
               )
             )))
           )))))
@@ -1379,6 +1383,7 @@ fun card_def () = (
       (
         (LVariable_id va)
       ,
+        (EInject (HInject
         (EInject (HP (PpAnd
         (
           (EInject (HP (PpIn
@@ -1399,6 +1404,7 @@ fun card_def () = (
           (*(EInject (HP (PpTop)))TODO(EVar vK)*)
         )
         )))
+        ))
       )
 )))
 
@@ -2031,6 +2037,7 @@ fun if_then_else_def () = (
       (
         (LVariable_id vx)
       ,
+        (EInject (HInject
         (EInject (HP (PpOr
         (
           fir
@@ -2038,6 +2045,7 @@ fun if_then_else_def () = (
           sec
         )
         )))
+        ))
       )
 )))
           )))))
@@ -2108,6 +2116,7 @@ fun value_def () = (
       (
         (LVariable_id vs)
       ,
+        (EInject (HInject
         (EInject (HP (PpIn
         (
           (EInject (HC (CpPair
@@ -2121,6 +2130,7 @@ fun value_def () = (
           (EVar vF)
         )
         )))
+        ))
       )
 )))
         )))))
@@ -2181,6 +2191,7 @@ fun image_def () = (
       (
         (LVariable_id vb)
       ,
+        (EInject (HInject
         (Exis (TyVariable_id (va,TClass))
         (EInject (HP (PpAnd
         (
@@ -2208,6 +2219,7 @@ fun image_def () = (
         )
         )))
         )
+        ))
       )
 )))
 
@@ -2548,7 +2560,7 @@ fun example_set_theory () = (
   let
     open GlobVar;
     val show_types_saved = !show_types;
-    val _ = (show_types:=false);
+    (*val _ = (show_types:=false);*)
     val _ = newsection
       "Set/class-theoretic foundations of mathematics"
     ;
