@@ -9,7 +9,7 @@ fun class_comprehension_axm () = (
       (
         (EVar vx)
       ,
-        (EInject (HC (CpKappa 
+        (EInject (HC (CpKappa (EInject (HInject 
           (Fm_LBound_id (LBound_id (AnyBind
           (
             (LVariable_id vx)
@@ -17,7 +17,7 @@ fun class_comprehension_axm () = (
             (EVar vphi)
           )
           )))
-        )))
+        )))))
       )
       )))
     );
@@ -150,7 +150,8 @@ fun empty_set_def () = (
       (EInject (HC (CpEmptySet
       )))
       ,
-      (EInject (HC (CpKappa 
+      (EInject (HC (CpKappa (EInject (HInject
+      
 (Fm_LBound_id (LBound_id (AnyBind
       (
         (LVariable_id vx)
@@ -159,8 +160,7 @@ fun empty_set_def () = (
       )
 )))
 
-
-      )))
+      )))))
       )
       )))
     );
@@ -184,7 +184,7 @@ fun universal_class_def () = (
       (EInject (HC (CpSets
       )))
       ,
-      (EInject (HC (CpKappa 
+      (EInject (HC (CpKappa (EInject (HInject 
 (**
 (Fm_TyBound_id (TyBound_id (AnyBind
       (
@@ -203,7 +203,7 @@ fun universal_class_def () = (
 )))
 
 
-      )))
+      )))))
       )
       )))
     );
@@ -1092,7 +1092,7 @@ fun unary_union_def () = (
     );
 
     val rhs = (
-       (EInject (HC (CpKappa 
+       (EInject (HC (CpKappa (EInject (HInject 
 
 (Fm_LBound_id (LBound_id (AnyBind
       (
@@ -1102,7 +1102,7 @@ fun unary_union_def () = (
       )
 )))
 
-      )))
+      )))))
  
     );
 
@@ -1174,7 +1174,7 @@ fun big_domain_def () = (
     );
 
     val rhs = (
-       (EInject (HC (CpKappa 
+       (EInject (HC (CpKappa (EInject (HInject 
 
 (Fm_LBound_id (LBound_id (AnyBind
       (
@@ -1184,7 +1184,7 @@ fun big_domain_def () = (
       )
 )))
 
-      )))
+      )))))
  
     );
 
@@ -1296,7 +1296,7 @@ fun on_def () = (
         (
           (EInject (HC (CpOn  )))
         ,
-          (EInject (HC (CpKappa
+          (EInject (HC (CpKappa (EInject (HInject 
             (Fm_LBound_id (LBound_id (AnyBind
               (
                 (LVariable_id vw)
@@ -1306,7 +1306,7 @@ fun on_def () = (
                 )))
               )
             )))
-          )))
+          )))))
         )
       )))
     );
@@ -1373,7 +1373,7 @@ fun card_def () = (
         (EInject (HC (CpOn)))
       ,
         (EInject (HC (CpInter
-        (EInject (HC (CpKappa 
+        (EInject (HC (CpKappa (EInject (HInject 
 
 (Fm_LBound_id (LBound_id (AnyBind
       (
@@ -1402,7 +1402,7 @@ fun card_def () = (
       )
 )))
 
-        )))
+        )))))
         )))
       )
 
@@ -2025,7 +2025,7 @@ fun if_then_else_def () = (
     );
 
     val kon = (
-          (EInject (HC (CpKappa 
+          (EInject (HC (CpKappa (EInject (HInject 
 
 (Fm_LBound_id (LBound_id (AnyBind
       (
@@ -2040,7 +2040,7 @@ fun if_then_else_def () = (
         )))
       )
 )))
-          )))
+          )))))
     );
 
     val f_if_then_else_def : Prop.Expression = (
@@ -2102,7 +2102,7 @@ fun value_def () = (
     
     val valu = (
         (EInject (HC (CpUnion
-        (EInject (HC (CpKappa 
+        (EInject (HC (CpKappa (EInject (HInject 
 
 (Fm_LBound_id (LBound_id (AnyBind
       (
@@ -2123,7 +2123,7 @@ fun value_def () = (
         )))
       )
 )))
-        )))
+        )))))
         )))
     );
 
@@ -2175,7 +2175,7 @@ fun image_def () = (
     ;
     
     val kon = (
-      (EInject (HC (CpKappa
+      (EInject (HC (CpKappa (EInject (HInject 
       (
 (Fm_LBound_id (LBound_id (AnyBind
       (
@@ -2212,7 +2212,7 @@ fun image_def () = (
 )))
 
       )
-      )))
+      )))))
       )
     ;
 

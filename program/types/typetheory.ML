@@ -455,6 +455,7 @@ datatype
     'Small_Obj_Expression,
     'Class,
     'Class_Prop_Fn,
+    'Class_Prop_Fn_Expression,
     'Value,
     'Prop
   ) Class_p =
@@ -495,7 +496,7 @@ datatype
   (* etc *)
   (**===========PERMANENTLY:=============**)
   (** Class comprehension: **)
-  | CpKappa of 'Class_Prop_Fn
+  | CpKappa of 'Class_Prop_Fn_Expression
   (* in this case, it is automatically assumed that type of the binding variable is OpClass *)
 (*CLam
   (** Lambda-abstraction: **)
@@ -844,6 +845,7 @@ But then  it is not a memebership relation, but rather a typing relation. So kee
       (* or better *)
       Fm_LBound_t, (** as "'Class_Prop_Fn" **)
       (**)
+      Fm_LBound_t expre sion, (** as "'Class_Prop_Fn_Expression" **)
       Large_Obj_Expre sion, (** as "'Value" **)
       Prop_Expre sion (** as "'Prop" **)
     ) Class_p

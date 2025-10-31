@@ -1739,7 +1739,7 @@ fun Class v f = CKappa (LPredicate_id (LPpDef (LBind v f)));
 fun Eps   v f =   CEps (LPredicate_id (LPpDef (LBind v f)));
 fun Iota  v f =  CIota (LPredicate_id (LPpDef (LBind v f)));
 *)
-fun Class v f = CKappa (Fm_LBound_id (LBind v f));
+fun Class v f = CKappa (EInject (HInject (Fm_LBound_id (LBind v f))));
 fun Eps   v f =   CEps (Fm_LBound_id (LBind v f));
 fun Iota  v f =  CIota (Fm_LBound_id (LBind v f));
 
@@ -2970,7 +2970,7 @@ fun fntmp v f = LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable_id v),f)))
 fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable_id v),f)))) => (v,f)
 
 *)
-  | CpKappa (Fm_LBound_id (LBound_id (AnyBind (LVariable_id v,f)))) =>
+  | CpKappa (EInject (HInject (Fm_LBound_id (LBound_id (AnyBind (LVariable_id v,f)))))) =>
 (*
   | CpKappa (LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable_id v),f))))) =>
 *)
@@ -4195,7 +4195,7 @@ fun Class_Expre_isFree
 (**previous
     | CpKappa B => (LPredicate.isFree ifz B)
 **)
-    | CpKappa B => (Fm_LBound_isFree ifz B)
+    | CpKappa (EInject (HInject B)) => (Fm_LBound_isFree ifz B)
 
 
 (**LBound_isFree Prop.Expression.isFree (ifz:isFree.state) B**)
@@ -5048,8 +5048,8 @@ in
 (** previous
     | CpKappa B => Option.map CpKappa (LPredicate.simSubst (ssz:simSubst.state) B)
 **)
-    | CpKappa B => (
-        Option.map CpKappa (Fm_LBound_simSubst (ssz:simSubst.state) B)
+    | CpKappa (EInject (HInject B)) => (
+        Option.map (CpKappa o EInject o HInject) (Fm_LBound_simSubst (ssz:simSubst.state) B)
       )
 (*CLam
   | CLam   b => Option.map CLam   ((LBound_simSubst Class.Expression.simSubst) (ssz:simSubst.state) b) (* b - bound class*)
@@ -6539,7 +6539,7 @@ fun ComprAx_Stmt_Expression
     (LBound_id (AnyBind ((LVariable_id W'), phi))) =>
   let
     val W = CEVar W';
-    val f = (Iff (In W (CKappa (Fm_LBound_id bphi))) (And (Set W) phi))
+    val f = (Iff (In W (CKappa (EInject (HInject (Fm_LBound_id bphi))))) (And (Set W) phi))
   in
     Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote f)
   end
