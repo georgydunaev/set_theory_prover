@@ -207,6 +207,7 @@ datatype
   | UList          of 'Col
   | UBinaryProduct of 'Col * 'Col
   | UExpression    of 'Large_Col (** special case **)
+  | UVariable      of 'Large_Col (** special case **)
 ;
 
 (** for the "Set" universe, and for "Set.Expression" type **)
@@ -1306,6 +1307,10 @@ val TProp_Expression =
 (*   OpSmallType (SYpLarge_TypeTerms (Fm_EQuote OpProp))*)
 val TFm = TProp_Expression;
 
+val TTheory =
+   EInject (HLI (OpConstructor (UTheory)));
+
+
 
 (***)
 
@@ -2186,7 +2191,7 @@ struct
   type Expre = Prop_Expre;
   val small_type_opt = NONE;
   val large_type_opt = (**maybe "NONE"?**)
-      SOME (EInject (HLI (  OpConstructor U_WIP)));
+      SOME (EInject (HLI (  OpProp(*OpConstructor U_WIP*))));
 end;
 
 structure Prop = MAKE(structure A_Base_0 = Prop_Base_0);

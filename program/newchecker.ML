@@ -747,7 +747,8 @@ val show_types : bool ref = ref false;
 val show_types : bool ref = ref true;
 (**)
 
-fun TyVariable_dStr (dsz:dStr.state) (tyv:TyVariable) : string = (
+
+fun SyntacticTyVariable_dStr (dsz:dStr.state) (tyv:TyVariable) : string = (
 case tyv of
   TyVariable_id (v, ty) =>
   (
@@ -768,26 +769,84 @@ case tyv of
       Colorise col s
     end
     )
+    val pare_color = ref IRed
   in
-    if ((!show_types) orelse isBinder) then
-        "("
+
+    if ((!show_types) (*orelse isBinder*)) then
+        (Colorise pare_color "(")
       ^ t_str
-      ^ ":"
+      ^ (Colorise pare_color ":")
       ^ (
           Large.Col.Expression.dStr
           (flagoff (mkfree dsz))
           ty
         )
-      ^ ")"
+      ^ (Colorise pare_color ")")
     else
         t_str
   end
   )
 );
 
-TyVariable.dStr_ref := TyVariable_dStr;
-val TyVariable_dStr = ();
 
+fun SemanticTyVariable_dStr (dsz:dStr.state) (tyv:TyVariable) : string = (
+case tyv of
+  TyVariable_id (v, ty) =>
+  (
+  let
+    val isBinder = (#field_isBinder dsz)
+    val t_str = (
+    let
+      (*val s = (Variable.dStr dsz v);*)
+      val syn_v = TyVariable_id (v,  EInject (HLI (OpConstructor (UVariable ty))));
+      val s = (SyntacticTyVariable_dStr dsz syn_v);
+      
+      val b = (List.exists (fn x => x = tyv) (#field_bound dsz));
+      val col = 
+        (
+          if (b orelse isBinder) then
+            BOUND_OBJ_VAR_COLOR
+          else
+            FREE_OBJ_VAR_COLOR
+       )
+    in
+      Colorise col s
+    end
+    )
+    val pare_color = ref ICyan
+  in
+
+    if ((*(!show_types) orelse*) isBinder) then
+        (Colorise pare_color "(")
+      ^ t_str
+      ^ (Colorise pare_color ":")
+      ^ (
+          Large.Col.Expression.dStr
+          (flagoff (mkfree dsz))
+          ty
+        )
+      ^ (Colorise pare_color ")")
+    else
+        t_str
+  end
+  )
+);
+
+(**
+val  SemanticTyVariable_dStr = newTyVariable_dStr true;
+
+val SyntacticTyVariable_dStr = newTyVariable_dStr false;
+**)
+
+
+
+(**
+TyVariable.dStr_ref := TyVariable_dStr;
+**)
+TyVariable.dStr_ref := SemanticTyVariable_dStr;
+(*
+val TyVariable_dStr = ();
+*)
 (* DELETE
 fun Variable_Expre_dStr      (dsz:dStr.state) (_:Variable_Expre          ) : string = "todo later";
 
@@ -843,7 +902,7 @@ fun sion_dStr(*_hlp*)
       (
         alvafu (dsz:dStr.state) (
           (
-            TyVariable.dStr 
+            SemanticTyVariable_dStr 
             ((alqu (alva dsz)):dStr.state)
             (TyVariable_id (v,(#field_typ dsz)))
           )
@@ -2160,8 +2219,12 @@ fun TyVariable_toString (dsz:dStr.state) ((w,ty):TyVariable): string =
 ***)
 
 fun   VariabOc_toString dsz vy =   Variable.dStr dsz vy;
+(****
 fun TyVariable_toString dsz vy = TyVariable.dStr dsz vy;
 
+fun SemanticTyVariable_toString dsz vy = TyVariable.dStr dsz vy;
+fun SyntacticTyVariable_toString dsz vy = TyVariable.dStr dsz vy;
+****)
 (*
 type Judgement = TyVariable;
 val Judgement_toString = TyVariable_toString;
@@ -2184,7 +2247,7 @@ fun TyVariableCond_toString (dsz:dStr.state) (vty:TyVariable) : string =
   else
       VariabOc_toString
   *)
-  TyVariable_toString (dsz:dStr.state) (vty:TyVariable)
+  SemanticTyVariable_dStr (dsz:dStr.state) (vty:TyVariable)
 ;
 
 (*
@@ -2432,6 +2495,18 @@ fun Constructors_dStr_mk f_Large_Col_Expre_dStr dsz co =
        (sco "Expression")
      )
    )
+  | UVariable  (lce)  (*of 'Large_Col*) (** special case **)
+   =>
+   (
+     (*apply_synonym*)
+     (* todo? Keep 2 strings simulatenuously? *)
+     (
+       (Large.Col.Expression.dStr dsz lce)
+         ^"."^
+       (sco "Variable")
+     )
+   )
+
   | _ => ERROR "match: Constructors_dStr"
   end
 ;
@@ -2464,7 +2539,7 @@ Large.Col.Expre.dStr_ref := Large_Col_Expre_dStr;
 
 Large.Col.Expression.dStr_ref := 
 (fn dsz =>
-sion_dStr Large.Col.Expression.Expression.dStr(*_ref*) Large.Col.Expre.dStr (set_typ TWIP dsz));
+sion_dStr Large.Col.Expression.Expression.dStr(*_ref*) Large.Col.Expre.dStr (set_typ TWIP(*TWIP*)(*TTheory*) dsz));
 
 
 (**
@@ -2861,9 +2936,8 @@ fun Theory_Expre_dStr (dsz:dStr.state) (HI th:Theory.Expre) : string = (
 );
 Theory.Expre.dStr_ref := Theory_Expre_dStr;
 
-
 fun Theory_Expression_dStr (dsz:dStr.state) (eth:Theory.Expression) : string = (
-    sion_dStr Theory.Expression.Expression.dStr(*_ref*) Theory.Expre.dStr (set_typ TWIP dsz) eth
+    sion_dStr Theory.Expression.Expression.dStr(*_ref*) Theory.Expre.dStr (set_typ (*TWIP*)TTheory dsz) eth
 );
 Theory.Expression.dStr_ref := Theory_Expression_dStr;
 
@@ -2886,7 +2960,7 @@ fun
   case bvf of
     (AnyBind (LVariable_id v, f)) =>
       (
-        TyVariable_toString (dsz:dStr.state) (TyVariable_id (v,ty))
+        SemanticTyVariable_dStr (dsz:dStr.state) (TyVariable_id (v,ty))
       )
     ^ ","
     ^ (
@@ -2975,14 +3049,17 @@ fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable
   | CpKappa (LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable_id v),f))))) =>
 *)
   let
-    val vty = (TyVariable_id (v,TClass))
-    val new_dsz = (addbind vty dsz)
+    val  ty1 = (TClass)
+    val  ty2 = (EInject (HLI (OpConstructor (UVariable TClass))))
+    val vty1 = (TyVariable_id (v,ty1));
+    val vty2 = (TyVariable_id (v,ty2));
+    val new_dsz = (addbind vty1 dsz)
   in
       "{"
     ^ (
-        TyVariable_toString
+        SemanticTyVariable_dStr
         (mkbound dsz:dStr.state)
-        vty
+        vty1
       )
     ^ "|"
     ^ (
@@ -3278,7 +3355,7 @@ DELETE LATER*******)
       parenf flag (
           sFora
         ^ ""
-        ^ (TyVariable_toString (mkbound dsz:dStr.state) vty)
+        ^ (SemanticTyVariable_dStr (mkbound dsz:dStr.state) vty)
         ^ ","
         ^ (Prop.Expression.dStr (flagon (addbind vty dsz)) f)
       )
@@ -3290,7 +3367,7 @@ DELETE LATER*******)
       parenf flag (
           sExis
         ^ ""
-        ^ (TyVariable_toString (mkbound dsz:dStr.state) vty)
+        ^ (SemanticTyVariable_dStr (mkbound dsz:dStr.state) vty)
         ^ ","
         ^ (
           Prop.Expression.dStr(*.hlp*) 
@@ -3312,7 +3389,7 @@ DELETE LATER*******)
       parenf flag (
           "!"
         ^ ""
-        ^ (TyVariable_toString (mkbound dsz:dStr.state) vty)
+        ^ (SemanticTyVariable_dStr (mkbound dsz:dStr.state) vty)
         ^ ","
         ^ (
           Prop.Expression.dStr(*.hlp*) 
@@ -3335,7 +3412,7 @@ DELETE LATER*******)
           sExis
         ^ "!"
         ^ ""
-        ^ (TyVariable_toString (mkbound dsz:dStr.state) vty)
+        ^ (SemanticTyVariable_dStr (mkbound dsz:dStr.state) vty)
         ^ ","
         ^ (
           Prop.Expression.dStr(*.hlp*) 
@@ -3583,7 +3660,15 @@ sig
 (*  type u =
   sharing type Expre.t = (A_Expression.t expre);
   *)
+  (**val prnt_typ : Large_Col_Expre sion;**)
+  val large_type_opt : Large_Col_Expre sion option;
 end;
+
+fun defatyp yo = (
+  case yo of
+    SOME x => x
+  | NONe   => TWIP
+);
 
 (** FOR EXPRESSIONS ONLY! *)
 functor Assign1 (A_Expression:Assign1Sig) =
@@ -3592,7 +3677,8 @@ struct
   val _ = A_Expression.Expression.dStr_ref :=
     (
     fn dsz =>
-    sion_dStr A_Expression.Expression.Expression.dStr(*_ref*) A_Expression.Expre.dStr (set_typ TWIP dsz)
+    sion_dStr A_Expression.Expression.Expression.dStr(*_ref*) A_Expression.Expre.dStr
+    (set_typ (*TWIP*)(defatyp A_Expression.large_type_opt) (*.prnt_typ*) dsz)
     );
   (*
   val _ = print_endl "hi";
@@ -4086,6 +4172,8 @@ fun Constructors_isFree
   | UBinaryProduct ((co1,co2):'Col * 'Col) =>
     ((Col_isFree ifz co1) orelse (Col_isFree ifz co2))
   | UExpression (lco:'Large_Col) =>
+    (Large_Col_isFree ifz lco)
+  | UVariable (lco:'Large_Col) =>
     (Large_Col_isFree ifz lco)
 ;
 fun Small_Col_Expre_isFree (ifz:isFree.state) (HSI (SYpConstructor py):Small.Col.Expre) : bool =
@@ -9713,8 +9801,9 @@ val _ = main ();
 val _ = print_endl "";
 val _ = print_endl "IT WAS A SUCCESSFUL RUN: NOW QUITTING THE PROGRAM VIA EXCEPTION.";
 val _ = print_endl "";
+(*
 val _ : unit = ERROR "";
-
+*)
 (**END****)
 
 

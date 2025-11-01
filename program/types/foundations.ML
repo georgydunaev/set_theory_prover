@@ -2560,7 +2560,8 @@ fun example_set_theory () = (
   let
     open GlobVar;
     val show_types_saved = !show_types;
-    (*val _ = (show_types:=false);*)
+    (**)
+    val _ = (show_types:=false);
     val _ = newsection
       "Set/class-theoretic foundations of mathematics"
     ;
