@@ -1589,11 +1589,17 @@ fun semantics (va:Large.Obj.Expression):Class.Expression =
 **)
 (*todo*)
 
+(* STRANGE: *)
+val boxedA =
+  (EVar GlobVar.vA);
 val boxedA_Expression =
-   EInject (HLI (OpConstructor (UExpression (EVar GlobVar.vA))));
+  (EInject (HLI (OpConstructor (UExpression boxedA))));
 
+(* GOOD: *)
+val lazyboxedA =
+  (ELazy (EVar GlobVar.vA));
 val lazyboxedA_Expression =
-   EInject (HLI (OpConstructor (UExpression (ELazy (EVar GlobVar.vA)))));
+  (EInject (HLI (OpConstructor (UExpression lazyboxedA))));
 
 
 fun Ctx_isEmpty ((XCtx l):Ctx) : bool = (List.null l);
@@ -9619,8 +9625,16 @@ fun example_predicate_logic () = (
 
       )))))
     ;
+    val laty = lazyboxedA;
 
+    val latyvar =
+      (EInject (HLI (OpConstructor (UVariable laty))));
+    
     val f_generalisation : Prop.Expression = (
+      (
+        Fora
+        (TyVariable_id (vx,latyvar))
+        (
       (
         Fora
         (TyVariable_id (vphi,TProp_Expression))
@@ -9637,6 +9651,8 @@ fun example_predicate_logic () = (
       (
         f002
       )
+      )
+        )
       )
         )
       )

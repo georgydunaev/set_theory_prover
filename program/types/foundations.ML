@@ -4,10 +4,11 @@ fun class_comprehension_axm () = (
     val _ = newsubsection
       "Class comprehension axiom schema"
     ;
+    val vx' = vx;
     val lhs = (
       (EInject (HP (PpIn
       (
-        (EVar vx)
+        (EVar vx')
       ,
         (EInject (HC (CpKappa (EInject (HInject 
           (Fm_LBound_id (LBound_id (AnyBind
@@ -1018,7 +1019,7 @@ fun uniq_def () = (
     );
 
     val f_uniq_def : Prop.Expression = (
-      Fora (TyVariable_id (vphi,TProp))
+      Fora (TyVariable_id (vphi,TProp_Expression))
       (EInject (HP (PpIff
       (
         ant
