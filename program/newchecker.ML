@@ -2516,7 +2516,7 @@ fun Constructors_dStr_mk f_Large_Col_Expre_dStr dsz co =
    =>
    (
      (
-       (sco "Type")
+       (sco "Type_Expression")
      )
    )
 
@@ -3174,6 +3174,10 @@ fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable
   | CpEncFau => "FauCode"
   | CpEncTau => "TauCode"
 *)
+  | CpEnc x => (
+       (Colorise (ref ICyan) ("Enc"))
+      ^(Small.Obj.Expression.dStr dsz x)
+    )
 (**todo
   | CpEnc sva => (Colorise (ref ICyan) ("Enc"^(Small_Type_pp (dsz:dStr.state) (smalltypeof sva))) )
 **)
@@ -5264,7 +5268,7 @@ fun Large_Col_Expression_simSubst
 );
 
 (********)
-fun Fm_TyBound_simsubst
+fun Fm_TyBound_simSubst
     (ssz:simSubst.state)
     (b_vty_B:Fm_TyBound_t)
     : Fm_TyBound_t option = (
@@ -5323,13 +5327,13 @@ fun
       Option.map (fn q=>PpExis (ty,LPredicate_id (LPpDef q))) ((TLBound_simSubst ty Prop.Expression.simSubst) (ssz:simSubst.state) B)
 **)
   | PpFora b_vty_B =>
-      (Option.map PpFora (Fm_TyBound_simsubst ssz b_vty_B))
+      (Option.map PpFora (Fm_TyBound_simSubst ssz b_vty_B))
   | PpExis b_vty_B =>
-      (Option.map PpExis (Fm_TyBound_simsubst ssz b_vty_B))
+      (Option.map PpExis (Fm_TyBound_simSubst ssz b_vty_B))
   | PpUniq b_vty_B =>
-      (Option.map PpUniq (Fm_TyBound_simsubst ssz b_vty_B))
+      (Option.map PpUniq (Fm_TyBound_simSubst ssz b_vty_B))
   | PpExisUniq b_vty_B =>
-      (Option.map PpExisUniq (Fm_TyBound_simsubst ssz b_vty_B))
+      (Option.map PpExisUniq (Fm_TyBound_simSubst ssz b_vty_B))
 (*
   | PpFora (v, f) => va1 (Fora v) (v::acc) (clean_rl v rl) (aqtcnt:Nat.t) f
   | PpExis (v, f) => va1 (Exis v) (v::acc) (clean_rl v rl) (aqtcnt:Nat.t) f
@@ -9662,7 +9666,9 @@ fun example_predicate_logic () = (
             (EInject (HP (PpNeg
             (EInject (HP (PpIn
             (
-            EVar vx(**TODO FIX, IT MUST BE EMBEDDED!**)
+              (EInject (HC (CpEnc
+                (EVar vx)(**TODO FIX, IT MUST BE EMBEDDED!**)
+              )))
             (*(TyVariable_id (vx,EVar vA))*)
             ,
             (EInject (HC (CpFV
