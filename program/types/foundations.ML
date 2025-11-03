@@ -2556,6 +2556,50 @@ fun transitive_class_induction_thm () = (
   end
 );
 
+fun soundness_of_F_axm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The assumption of the soundness of the system F"
+    );
+
+    val ant = 
+      (EInject (HP (PpSub
+      (
+        (Power (EVar vX))
+      ,
+        (EVar vX)
+      )
+      )))
+    ;
+    
+    val kon = 
+      (EInject (HP (PpSub
+      (
+        constV 
+      ,
+        (EVar vX)
+      )
+      )))
+    ;
+    
+    val f_regularity_axm : Prop.Expression = (
+      Fora (TyVariable_id (vX,TClass)) 
+      (EInject (HP (PpImpl
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+    );
+
+    val _ = Prop.Expression.show f_regularity_axm;
+  in
+    ()
+  end
+);
+
 
 fun example_set_theory () = (
   let
@@ -2610,8 +2654,9 @@ fun example_set_theory () = (
     val _ = tight_def ();
     val _ = universe_def ();
     val _ = v_universe_thm ();
-    val _ = tarski_axm ();    
+    val _ = tarski_axm ();
     val _ = transitive_class_induction_thm ();
+    val _ = soundness_of_F_axm ();
     (***)
 
     val _ = (show_types:=show_types_saved);

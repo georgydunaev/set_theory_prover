@@ -208,6 +208,7 @@ datatype
   | UBinaryProduct of 'Col * 'Col
   | UExpression    of 'Large_Col (** special case **)
   | UVariable      of 'Large_Col (** special case **)
+  | UType (** the storable type of all availible large collections' expressions **)
 ;
 
 (** for the "Set" universe, and for "Set.Expression" type **)

@@ -2512,6 +2512,13 @@ fun Constructors_dStr_mk f_Large_Col_Expre_dStr dsz co =
        (sco "Variable")
      )
    )
+  | UType (** it is a small type, because it contains precisely the expressions of types of the CURRENT system **)
+   =>
+   (
+     (
+       (sco "Type")
+     )
+   )
 
   | _ => ERROR "match: Constructors_dStr"
   end
@@ -4181,6 +4188,7 @@ fun Constructors_isFree
     (Large_Col_isFree ifz lco)
   | UVariable (lco:'Large_Col) =>
     (Large_Col_isFree ifz lco)
+  | UType => false
 ;
 fun Small_Col_Expre_isFree (ifz:isFree.state) (HSI (SYpConstructor py):Small.Col.Expre) : bool =
   Constructors_isFree
@@ -4728,10 +4736,12 @@ in
 end;
 
 (*(TyVarList) -> (Restr list) -> nat*)
-fun TLBound_simSubst (et:Large.Type)
-(A_simSubst :  simSubst.state -> 'a -> 'a option)
-(ssz:simSubst.state)
-(B:'a LBound): ('a LBound) option =
+fun TLBound_simSubst
+  (et:Large.Type)
+  (A_simSubst :  simSubst.state -> 'a -> 'a option)
+  (ssz:simSubst.state)
+  (B:'a LBound)
+  : ('a LBound) option =
   case B of
     (LBound_id (AnyBind (LVariable_id vvm, ff))) =>
   let val mtvv = TyVariable_id (vvm,et) in
@@ -4822,10 +4832,12 @@ If, accidently, rl has 2 substitutions of the same variable, then only the 1st o
 **)
 (** todo: Is it possible to make
 a registry of types, which can contain a_isFree, conve, and ko? Probably no. **)
-Variable_simSubst (cs:''a CongSpec) (*(a:Large.Type) a_isFree (conve:Value->''a) (ko:Variable->''a)*)
+Variable_simSubst
+  (cs:''a CongSpec) (*(a:Large.Type) a_isFree (conve:Value->''a) (ko:Variable->''a)*)
 (*(acc : TyVarList) (rl:Restr list) (aqtcnt:Nat.t)*)
-(ssz:simSubst.state)
-(x:Variable) : ''a option =
+  (ssz:simSubst.state)
+  (x:Variable)
+  : ''a option =
 let (*CongSpec*) (*Class_spec*)
   val a        = (#field_a         cs): Large.Type
   val a_isFree = (#field_a_isFree  cs): isFree.state -> ''a -> bool
@@ -4910,7 +4922,12 @@ end
 *)
 (*(acc : TyVarList) (rl:Restr list) (aqtcnt:Nat.t)*)
 (*(X:Large.Type) A_simSubst (conve:Large.Obj.Expression->''a) (ko:Variable->''a)*)
-fun Expression_simSubst (cs:''a CongSpec) A_simSubst (ssz:simSubst.state) (at:''a expression) : (''a expression) option =
+fun Expression_simSubst
+  (cs:''a CongSpec)
+  A_simSubst
+  (ssz:simSubst.state)
+  (at:''a expression)
+  : (''a expression) option = (
 let
   val a        = (#field_a         cs): Large.Type
   val a_isFree = (#field_a_isFree  cs): isFree.state -> ''a -> bool
@@ -4931,7 +4948,7 @@ in
   | ELazy      att => (raise (excErr "not yet done"))(*ELazy (ATT_simSubst att)*)
 end
 end
-;
+);
 (*** AFTER RED
 fun Small_Obj_Expression2VClass (dsz:dStr.state) (sva:Small_Obj_Expression) : Class.Expression =
   case sva of
@@ -5220,6 +5237,30 @@ fun Restr_simSubst (ssz:simSubst.state) (r:Restr) : Restr =
 *)
   )
 end
+);
+(********)
+(*
+OpClass
+*)
+fun Large_Col_Expression_simSubst
+    (ssz:simSubst.state)
+    (lce:Large.Col.Expression)
+    : Large.Col.Expression option = (
+  case lce of
+    EVar x => ERROR "Large_Col_Expression_simSubst 1"
+  | ELazy x  => ERROR "Large_Col_Expression_simSubst 2"
+  | EInject (HLI q) => Option.map (EInject o HLI) ( 
+  case q of
+    OpWIP => SOME OpWIP
+  | OpProp => SOME OpProp
+  | OpSet => SOME OpSet
+  | OpClass => SOME OpClass
+  | OpFamily => SOME OpFamily
+  | OpSmall (x (*:'Small_Col*)) => ERROR "Large_Col_Expression_simSubst: OBSOLETE"
+  | OpConstructor
+    (w (*:('Large_Col,'Large_Col) Constructors*)) =>
+      SOME (OpConstructor w) (**TODO!**) 
+  )
 );
 
 (********)
@@ -9536,18 +9577,40 @@ fun example_predicate_logic () = (
     val show_types_saved = !show_types;
     val _ = (show_types:=false);
     val _ = newsection
-      "Logical laws"
+      "Metalogical laws"
     ;
+
+    val laty = lazyboxedA;
+
+    val latyvar =
+      (EInject (HLI (OpConstructor (UVariable laty))));
 
     val _ = newsubsection
       "Instantiation (WIP)"
     ;
     
+    (**
+    TType = Large_Col_Expression
+    **)
+    val TType =
+      (EInject (HLI (OpConstructor (UType))));
 
     val finst : Prop.Expression = (
       (
         Fora
+        (TyVariable_id (vA,TType))
+        (
+      (
+        Fora
+        (TyVariable_id (vphi,TProp_Expression))
+        (
+      (
+        Fora
         (TyVariable_id (vt,lazyboxedA_Expression))
+        (
+      (
+        Fora
+        (TyVariable_id (vx,latyvar))
         (
 
 
@@ -9579,18 +9642,21 @@ fun example_predicate_logic () = (
       ))))))
 
 
-))      
+))
+))
+))
+))   
 
-    )
+    );
     (*
     val _ = print_endl "(todo: add explicit substitutions)"
     *)
     val _ = Prop.Expression.show finst;
 
     
-    val _ = newsubsection
+    val _ = newsubsection (
       "Generalisation (WIP)"
-    ;
+    );
 
     val f000 = (
             (EInject (HP (PpNeg
@@ -9625,19 +9691,15 @@ fun example_predicate_logic () = (
 
       )))))
     ;
-    val laty = lazyboxedA;
-
-    val latyvar =
-      (EInject (HLI (OpConstructor (UVariable laty))));
     
     val f_generalisation : Prop.Expression = (
       (
         Fora
-        (TyVariable_id (vx,latyvar))
+        (TyVariable_id (vphi,TProp_Expression))
         (
       (
         Fora
-        (TyVariable_id (vphi,TProp_Expression))
+        (TyVariable_id (vx,latyvar))
         (
       Impl
       (
