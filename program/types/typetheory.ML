@@ -139,7 +139,10 @@ SYNONYMS
 ******)
 
 
-datatype ('AnyVariable, 'a_Expression) AnyBound_p =
+datatype (
+    'AnyVariable,
+   'a_Expression
+  ) AnyBound_p =
     AnyBind of 'AnyVariable * 'a_Expression
 ;
 
@@ -459,7 +462,8 @@ datatype
     'Class_Prop_Fn,
     'Class_Prop_Fn_Expression,
     'Value,
-    'Prop
+    'Prop,
+    'Class_Prop_Fn_Expression_new
   ) Class_p =
   (** 'Class means 'self here **)
   (** An arbitrary class constant(for demo): **)
@@ -499,6 +503,7 @@ datatype
   (**===========PERMANENTLY:=============**)
   (** Class comprehension: **)
   | CpKappa of 'Class_Prop_Fn_Expression
+  | CpKappa_new of 'Class_Prop_Fn_Expression_new
   (* in this case, it is automatically assumed that type of the binding variable is OpClass *)
 (*CLam
   (** Lambda-abstraction: **)
@@ -781,6 +786,13 @@ and 'a_Expression LBound_t =
         LVariable_t,
       'a_Expression
     ) AnyBound_p
+(*DEL
+and 'a_Expression_Expression LBound_Expre =
+  LBound_Expre_id of
+    (
+        LVariable_Expression,
+      'a_Expression_Expression
+    ) AnyBound_p*)
 and 'a_Expression_Expre erpxE_LBound_Expre =
   HLB of
     (
@@ -858,7 +870,8 @@ But then  it is not a memebership relation, but rather a typing relation. So kee
       (**)
       Fm_LBound_t expre sion, (** as "'Class_Prop_Fn_Expression" **)
       Large_Obj_Expre sion, (** as "'Value" **)
-      Prop_Expre sion (** as "'Prop" **)
+      Prop_Expre sion, (** as "'Prop" **)
+      Prop_Expre sion expre erpxE_LBound_Expre sion (** as "'Class_Prop_Fn_Expression_new" **)
     ) Class_p
 
 (**
@@ -1107,8 +1120,9 @@ and
      Name of String_t(*String_Expre sion*)
 and
   Variable_Expre =
-    HName of String_Expre sion
+      HName of String_Expre sion
     (*String_Expre sion expre sion*)
+   |  tmp_Variable_t of Variable_t
 and
   LVariable_t =
     LVariable_id of Variable_t

@@ -1804,7 +1804,31 @@ fun Class v f = CKappa (LPredicate_id (LPpDef (LBind v f)));
 fun Eps   v f =   CEps (LPredicate_id (LPpDef (LBind v f)));
 fun Iota  v f =  CIota (LPredicate_id (LPpDef (LBind v f)));
 *)
+(**older**)
 fun Class v f = CKappa (EInject (HInject (Fm_LBound_id (LBind v (EInject (HInject f))))));
+
+(*
+erpxE_LBound_Expre
+HLB
+*)
+(**newer**)
+fun Class_new v f = (
+  (EInject (HC (CpKappa_new
+  (EInject (HLB (AnyBind
+    (
+      (EInject
+        (LVariable_Expre_id
+          (*(HName ... )*)
+          (tmp_Variable_t v)        
+        )
+      )
+    , 
+      (EInject (HInject f))
+    )
+  )))
+  )))
+);
+
 fun Eps   v f =   CEps (Fm_LBound_id (LBind v f));
 fun Iota  v f =  CIota (Fm_LBound_id (LBind v f));
 
@@ -3057,6 +3081,23 @@ fun fntmp v f = LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable_id v),f)))
 fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable_id v),f)))) => (v,f)
 
 *)
+(** newer **)
+  | CpKappa_new (
+  (EInject (HLB (AnyBind
+    (
+      (EInject
+        (LVariable_Expre_id
+          (*(HName ... )*)
+          (tmp_Variable_t v)     
+        )
+      )
+    , 
+      f
+    )
+  )))
+  )
+ => "(todo: CpKappa_new)"
+(** older **)
   | CpKappa (EInject (HInject (Fm_LBound_id (LBound_id (AnyBind (LVariable_id v,f)))))) =>
 (*
   | CpKappa (LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable_id v),f))))) =>
@@ -4325,7 +4366,25 @@ fun Class_Expre_isFree
 (**previous
     | CpKappa B => (LPredicate.isFree ifz B)
 **)
+(**older**)
     | CpKappa (EInject (HInject B)) => (Fm_LBound_isFree ifz B)
+(**newer**)
+  | CpKappa_new (
+  (EInject (HLB (AnyBind
+    (
+      (EInject
+        (LVariable_Expre_id
+          (*(HName ... )*)
+          (tmp_Variable_t v)     
+        )
+      )
+    , 
+      f
+    )
+  )))
+  )
+ => false (**TODO!**)
+  
 
 
 (**LBound_isFree Prop.Expression.isFree (ifz:isFree.state) B**)
