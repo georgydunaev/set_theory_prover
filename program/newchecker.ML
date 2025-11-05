@@ -748,7 +748,7 @@ val show_types : bool ref = ref true;
 (**)
 
 
-fun SyntacticTyVariable_dStr (dsz:dStr.state) (tyv:TyVariable) : string = (
+fun SyntacticTyVariable_dStr (dsz:dStr.state) (tyv:TyVariable) (syn_v:TyVariable): string = (
 case tyv of
   TyVariable_id (v, ty) =>
   (
@@ -799,7 +799,7 @@ case tyv of
     let
       (*val s = (Variable.dStr dsz v);*)
       val syn_v = TyVariable_id (v,  EInject (HLI (OpConstructor (UVariable ty))));
-      val s = (SyntacticTyVariable_dStr dsz syn_v);
+      val s = (SyntacticTyVariable_dStr dsz tyv syn_v);
       
       val b = (List.exists (fn x => x = tyv) (#field_bound dsz));
       val col = 
@@ -3424,16 +3424,28 @@ fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string = (
 DELETE LATER*******)
     | PpFora (
        Fm_TyBound_id (
-         TyBound_id (AnyBind (vty, f))
+         TyBound_id (AnyBind (
+         (TyVariable_id (v,ty))(*vty*), f))
        )
       ) =>
+let
+    val  vty = (TyVariable_id (v,ty))
+(*
+    val  ty1 = (TClass)
+    val  ty2 = (EInject (HLI (OpConstructor (UVariable TClass))))
+    val vty1 = (TyVariable_id (v,ty1));
+    val vty2 = (TyVariable_id (v,ty2));
+*)
+    val new_dsz = (addbind vty dsz)
+in
       parenf flag (
           sFora
         ^ ""
         ^ (SemanticTyVariable_dStr (mkbound dsz:dStr.state) vty)
         ^ ","
-        ^ (Prop.Expression.dStr (flagon (addbind vty dsz)) f)
+        ^ (Prop.Expression.dStr (flagon new_dsz) f)
       )
+end
     | PpExis (
        Fm_TyBound_id (
          TyBound_id (AnyBind (vty, f))
