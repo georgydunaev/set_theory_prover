@@ -3753,12 +3753,36 @@ fun
 val _ = (Ctx.dStr_ref := Ctx_dStr);
 val Ctx_dStr = ();
 
-fun
-  Ctx_Expre_dStr (dsz:dStr.state) (hGamma : Ctx.Expre) =
+(**NEW**)
+fun Prop_Expression_List_Expre_dStr 
+  (dsz:dStr.state)
+  (HL q : Prop.Expression.List.Expre)
+  : string = (
+    case q of
+      LpNil => "[]"
+    | LpCons (a,b) => (
+         (Prop.Expression.Expression.dStr dsz a)
+        ^"::"
+        ^(Prop_Expression_List_Expression_dStr dsz b)
+      )
+)
+and Prop_Expression_List_Expression_dStr dsz b = (
+  sion_dStr (fn _ => (fn _ => "todo it later")) Prop_Expression_List_Expre_dStr dsz b
+);
+
+
+
+(*"(todo: Ctx_Expre_dStr)"*)
+
+fun Ctx_Expre_dStr
+  (dsz:dStr.state)
+  (hGamma : Ctx.Expre)
+  = (
     case hGamma of
-      Ctx_Expre_id (plh:Prop_Expre sion expre erpxE_List_Expre) => "(todo: Ctx_Expre_dStr)"
+      Ctx_Expre_id (plh:Prop_Expre sion expre erpxE_List_Expre) =>
+      (Prop_Expression_List_Expre_dStr dsz plh)  
     | Ctx_t2Expre_tmp xG => (*"!!!"^*)(Ctx.dStr dsz xG)
-;
+);
 (***********************************************************)
 Ctx.Expre.dStr_ref:=Ctx_Expre_dStr;
 val Ctx_Expre_dStr = ();

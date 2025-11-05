@@ -2556,35 +2556,47 @@ fun transitive_class_induction_thm () = (
   end
 );
 
-fun soundness_of_F_axm () = (
+val empctx =
+    (EInject (Ctx_Expre_id ((*EInject*) (HL (
+      LpNil
+    )))));
+
+fun soundness_def () = (
+  
+);
+
+fun soundness_of_T_axm () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The assumption of the soundness of the system F"
+      "The axiom of the soundness of the system T"
     );
+    
 
     val ant = 
-      (EInject (HP (PpSub
+      (EInject (HP (PpTruth
+      (EInject (HA (ApStmt
       (
-        (Power (EVar vX))
+        (*(EVar vF)*)
+        (EInject (HI (IpTau)))
       ,
-        (EVar vX)
+        (*(EVar vG)*)
+        empctx
+      ,
+        (EVar vphi)
       )
+      )))
       )))
     ;
     
     val kon = 
-      (EInject (HP (PpSub
-      (
-        constV 
-      ,
-        (EVar vX)
+      (ELazy 
+        (EVar vphi)
       )
-      )))
     ;
     
-    val f_regularity_axm : Prop.Expression = (
-      Fora (TyVariable_id (vX,TClass)) 
+    val f : Prop.Expression = (
+      Fora (TyVariable_id (vphi,TProp_Expression)) 
       (EInject (HP (PpImpl
       (
         ant
@@ -2594,7 +2606,101 @@ fun soundness_of_F_axm () = (
       )))
     );
 
-    val _ = Prop.Expression.show f_regularity_axm;
+    val _ = Prop.Expression.show f;
+  in
+    ()
+  end
+);
+
+
+fun soundness_of_F_axm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The axiom of the soundness of the system F"
+    );
+    
+
+    val ant = 
+      (EInject (HP (PpTruth
+      (EInject (HA (ApStmt
+      (
+        (*(EVar vF)*)
+        (EInject (HI (IpFau)))
+      ,
+        (*(EVar vG)*)
+        empctx
+      ,
+        (EVar vphi)
+      )
+      )))
+      )))
+    ;
+    
+    val kon = 
+      (ELazy 
+        (EVar vphi)
+      )
+    ;
+    
+    val f : Prop.Expression = (
+      Fora (TyVariable_id (vphi,TProp_Expression)) 
+      (EInject (HP (PpImpl
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+    );
+
+    val _ = Prop.Expression.show f;
+  in
+    ()
+  end
+);
+
+fun completeness_of_F_axm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "The axiom of the completeness of the system F"
+    );
+    
+    val kon = 
+      (EInject (HP (PpTruth
+      (EInject (HA (ApStmt
+      (
+        (*(EVar vF)*)
+        (EInject (HI (IpFau)))
+      ,
+        (*(EVar vG)*)
+        empctx
+      ,
+        (EVar vphi)
+      )
+      )))
+      )))
+    ;
+    
+    val ant = 
+      (ELazy 
+        (EVar vphi)
+      )
+    ;
+    
+    val f : Prop.Expression = (
+      Fora (TyVariable_id (vphi,TProp_Expression)) 
+      (EInject (HP (PpImpl
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+    );
+
+    val _ = Prop.Expression.show f;
   in
     ()
   end
@@ -2656,7 +2762,9 @@ fun example_set_theory () = (
     val _ = v_universe_thm ();
     val _ = tarski_axm ();
     val _ = transitive_class_induction_thm ();
+    val _ = soundness_of_T_axm ();
     val _ = soundness_of_F_axm ();
+    val _ = completeness_of_F_axm ();
     (***)
 
     val _ = (show_types:=show_types_saved);

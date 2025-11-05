@@ -641,8 +641,12 @@ datatype
   (* todo?: rename K_Prop_Fn into Value_Prop_Fn? *)
 ;
 
-datatype ('Theory, 'Ctx, 'Fm) Stmt_p =
-    ApStmt  of 'Theory * 'Ctx * 'Fm
+datatype (
+     'Theory,
+        'Ctx,
+         'Fm
+    ) Stmt_p =
+  ApStmt  of 'Theory * 'Ctx * 'Fm
 ;
 
 (* OBSOLETE?
@@ -661,7 +665,10 @@ datatype Theory_p =
 ;
 
 datatype
-  ('a,'self) List_p =
+  (
+    'a,
+    'self
+  ) List_p =
     LpNil
   | LpCons of 'a * 'self
 ;
