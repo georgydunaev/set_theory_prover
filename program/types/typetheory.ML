@@ -1528,7 +1528,7 @@ struct
     );
   structure This =
     AddBlanks(
-      val sName = (A.sName^"!")
+      val sName = (A.sName^".This")
       type t = A.t
     );
   open This;
@@ -2341,15 +2341,36 @@ struct
 end);
 
 structure Small_Col_Expression_Base = Expression(Small_Col_Base);
+structure Small_Col_Expression_Expression_Base = Expression(Small_Col_Expression_Base);
+structure Small_Col_Expression_Expression_Expression_Base = Expression(Small_Col_Expression_Expression_Base);
 
 structure Small_Col =
 struct
   open Small_Col_Base;
+
   structure Expression =
   struct
     open Small_Col_Expression_Base;
+
+    structure Expression =
+    struct
+      open Small_Col_Expression_Expression_Base;
+
+      structure Expression =
+      struct
+        open Small_Col_Expression_Expression_Expression_Base;
+
+      end;
+      type Expression = Expression.t;
+
+    end;
+    type Expression = Expression.t;
+
+
   end;
+
   type Expression = Expression.t;
+
 end;
 (** it is nonstorable anyway
 "type Small_Col = Small_Col.t;"

@@ -2914,6 +2914,21 @@ fun Small_Obj_Expre_dStr
 );
 val _ = (Small.Obj.Expre.dStr_ref := Small_Obj_Expre_dStr);
 
+val _ : unit =
+  (
+  (Small.Obj.Expression.dStr_ref : ((dStr.state) -> (Small.Obj.Expre sion) -> string) ref)
+  :=
+  (sion_dStr Small.Obj.Expression.Expression.dStr(*_ref*) Small.Obj.Expre.dStr)
+  );
+(***DEL
+  val _ = A_Expression.Expression.dStr_ref :=
+    (
+    fn dsz =>
+    sion_dStr A_Expression.Expression.Expression.dStr(*_ref*) A_Expression.Expre.dStr
+    (set_typ (*TWIP*)(defatyp A_Expression.large_type_opt) (*.prnt_typ*) dsz)
+    );
+***)
+
 fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLR va):Large.Obj.Expre) : string = (
 (*  (optbegin (makestr (dsz:dStr.state) va)) ^*)
   (
@@ -3217,7 +3232,9 @@ fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable
 *)
   | CpEnc x => (
        (Colorise (ref ICyan) ("Enc"))
-      ^(Small.Obj.Expression.dStr dsz x)
+      ^"("
+      ^(Small.Obj.Expression.dStr (flagon dsz) x)
+      ^")"
     )
 (**todo
   | CpEnc sva => (Colorise (ref ICyan) ("Enc"^(Small_Type_pp (dsz:dStr.state) (smalltypeof sva))) )
@@ -3725,7 +3742,7 @@ end;
 fun defatyp yo = (
   case yo of
     SOME x => x
-  | NONe   => TWIP
+  | NONE   => TWIP
 );
 
 (** FOR EXPRESSIONS ONLY! *)
@@ -3750,6 +3767,16 @@ structure tmp = Assign1(Prop.Expression);
 TODO!
 **)
 structure tmp = Assign1(Large.Col.Expression);
+(**
+It works, but isn't yet required:
+"
+structure tmp = Assign1(Small.Col.Expression);
+
+structure tmp = Assign1(Small.Obj.Expression);
+"
+Todo: maybe make sth like
+"structure tmp = Assign000(Small.Obj);"?
+**)
 (**
 ****)
 (*
