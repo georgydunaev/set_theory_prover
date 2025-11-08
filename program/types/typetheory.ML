@@ -384,17 +384,23 @@ datatype
     'Restr,
     'Stmt
   )  Small_Obj_p =
-    SDpCtx        of    'Ctx
-  | SDpTheory     of 'Theory
+  (**    U_WIP         of    unit  **)
+  (**  | SDpVoid       of    Void  **)
+    SDpUnit       of    'Unit
+  | SDpBool       of    'Bool
+  (**  | SDpNat       of    'Nat  **)
+  (**  | SDpChar      of    'Char **)
+  | SDpString     of  'String
+  
+  | SDpCtx        of    'Ctx
   | SDpPrf        of    'Prf
   | SDpRestr      of  'Restr
+
   | SDpStmt       of   'Stmt
+  | SDpTheory     of 'Theory
 (* ?
   | SDpProp       of   'Prop
-*)
-  | SDpUnit       of    'Unit
-  | SDpBool       of    'Bool
-  | SDpString     of  'String
+*) 
 
 (**
 Later, the universes will be added, but for now:
@@ -416,6 +422,51 @@ Later, the universes will be added, but for now:
   (typeof (VSmall (so:Small_Obj))) ===
     (OpSmall (smalltypeof so))
 **)
+(**********************************************TODO
+
+    U_WIP
+  | UVoid
+  | UUnit
+  | UBool
+  | UNat
+  | UChar
+  | UString
+  (*...*)
+  | UCtx
+  | UPrf
+  | URestr
+  (* etc... *)
+  (** non-storable: **)
+  | UStmt
+  | UTheory (*?*)
+  (*
+  | SYpProp
+  *)
+  (* This is a type of variables, it will be obsolete(for the best) after implementation of De Bruijn indices.
+  | SYVari of (*Small?*)Large_Type (* automatically labeled variables for each type. No implicit subtyping! *) (* [it will soon be obsolete!] *)
+  *)
+
+  (** NON-CONSTANT CONSTRUCTORS: **)
+(* see above
+  | SYpPi of 'Small_Type_LBound
+  | SYpPi of 'Family
+*)
+  (** It is here instead of "Expr LBound", since range must be a small type, not a function. **)
+  (**** Universes: (Assuming Tarski's axiom.) ****)
+  | UUn of Nat_t (** A simple variant of implementation. ToDo: index type for universes. **)
+  (** SYLarge_TypeTerms is a set-level type of terms of any particular conglomerate-level type. **)
+(* LATER
+  | SYpLarge_TypeTerms of Large_Col_Expre sion
+*)
+
+  | UList          of 'Col
+  | UBinaryProduct of 'Col * 'Col
+  | UExpression    of 'Large_Col (** special case **)
+  | UVariable      of 'Large_Col (** special case **)
+  | UType (** the storable type of all availible large collections' expressions **)
+
+****************************************************)
+
 
 (************ OLDCODE , todo: update! *)
 datatype

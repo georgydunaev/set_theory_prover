@@ -77,6 +77,20 @@ fun class_comprehension_axm () = (
             )))
           )))
           **)
+          (**
+          (EVar vk)
+          **)
+          (** ???
+            (EInject (HLR (VSmall_Obj
+            (EInject (HSR (VExpression
+            (EInject (HLR (VLarge_Obj
+            (EInject (HSR (VClass
+              (EVar vk) (* VClass_Expression *)
+            )))
+            )))
+            )))
+            )))
+          **)
           (EVar vk)
         ,
           ((*EInject*)EVar vx)
@@ -1985,6 +1999,8 @@ fun class_function_def () = (
           )
           )))
     );
+
+    val newkon = kon;
 
 
     val f_class_function_def : Prop.Expression = (
