@@ -572,7 +572,8 @@ datatype
     'K_Prop_Fn,
     'Value,
     'Prop_Expression,
-    'Variable
+    'Variable,
+    'Value_Expression
  (** "'K_Prop_Fn" is a (huge) collection of functions with from an arbitrary collection (which must be at most large) to Prop **)
   ) Prop_p =
 (** 'Prop means 'self here **)
@@ -653,6 +654,8 @@ datatype
   (** SEE ESubst
   | PpSubst of 'Prop_Expression * 'Value * 'Variable
   **)
+  | PpFFI    of 'Prop_Expression * 'Value_Expression * 'Variable
+  (**| PpFFI    of ('w_expression expre sion) * (Large_Obj_Expre sion expre sion) * (Variable_Expre sion)**)
   (* todo?: rename K_Prop_Fn into Value_Prop_Fn? *)
 ;
 
@@ -917,7 +920,8 @@ and Prop_Expre =
    (*(3)*) Fm_TyBound_t,         (** as 'K_Prop_Fn **)
            Large_Obj_Expre sion, (** as 'Value     **)
      Prop_Expre sion expre sion, (** as 'Prop_Expression **)
-            Variable_Expre sion  (** as 'Variable **)
+            Variable_Expre sion, (** as 'Variable **)
+Large_Obj_Expre sion expre sion  (** as 'Value_Expression **)
     ) Prop_p
 
 (***
@@ -1348,7 +1352,10 @@ val TFm = TProp_Expression;
 val TTheory =
    EInject (HLI (OpConstructor (UTheory)));
 
-
+val TClass_Variable =
+   EInject (HLI (OpConstructor (UVariable TClass)));
+val TClass_Expression =
+   EInject (HLI (OpConstructor (UExpression TClass)));
 
 (***)
 

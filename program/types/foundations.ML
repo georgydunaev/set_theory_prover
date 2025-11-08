@@ -4,11 +4,11 @@ fun class_comprehension_axm () = (
     val _ = newsubsection
       "Class comprehension axiom schema(WIP?)"
     ;
-    val vx' = vx;
+    (** val vx' = vx; This was a signal that sth's wrong. **)
     val lhs = (
       (EInject (HP (PpIn
       (
-        (EVar vx')
+        (ELazy (EVar vk))
       ,
         (EInject (HC (CpKappa (EInject (HInject 
           (Fm_LBound_id (LBound_id (AnyBind
@@ -26,13 +26,25 @@ fun class_comprehension_axm () = (
     val rhs1 = (
       (EInject (HP (PpSet
       (
-        (EVar vx)
+        (ELazy (EVar vk))
       )
       )))    
     );
+
     val rhs2 = (
       (ELazy
-        (EVar vphi)
+        (ESubst
+          (
+            (EVar vphi)
+          ,
+            (EInject (HLR (VClass
+              (EVar vk)
+            )))
+            (*(EInject (EVar vk))*)
+          ,
+            (vx)
+          )
+        )
       )
     );
     
@@ -48,7 +60,31 @@ fun class_comprehension_axm () = (
 
     val f_class_comprehension_axm : Prop.Expression = (
       (Fora (TyVariable_id (vphi,TProp_Expression))
-      (Fora (TyVariable_id (vx,TClass))
+      (Fora (TyVariable_id (vx,TClass_Variable))
+      (Fora (TyVariable_id (vk,TClass_Expression))
+
+      (EInject (HP (PpImpl
+        (
+        
+      (EInject (HP (PpFFI
+        (
+          ((*EInject*)EVar vphi)
+        ,
+          (**
+          (EInject (HInject (
+            (EInject (HLR (VClass
+              (EVar vk)
+            )))
+          )))
+          **)
+          (EVar vk)
+        ,
+          ((*EInject*)EVar vx)
+        )
+      )))
+
+        ,
+        
       (EInject (HP (PpIff
         (
           lhs
@@ -56,6 +92,11 @@ fun class_comprehension_axm () = (
           rhs
         )
       )))
+      
+        )
+      )))
+
+      )
       )
       )
     );

@@ -982,7 +982,7 @@ fun sion_dStr(*_hlp*)
               (*Prop.Expression.Expression.dStr ((*addbind vty*)dsz) fe*)
               iae_str
             ^ "["
-            ^ (Large.Obj.Expression.dStr dsz loe)
+            ^ (Large.Obj.Expression.dStr (flagoff dsz) loe)
             ^ "/"
             ^ (Variable.dStr (mkbound dsz) v)
             ^ "]"
@@ -3732,6 +3732,16 @@ end
         end
       )
     ***)
+    | PpFFI (fe, uee, ve) => (
+          "FFI"
+        ^ "("
+        ^ (Large.Obj.Expression.Expression.dStr dsz uee)
+        ^ ","
+        ^ (Variable.Expression.dStr ((*mkbound?*) dsz) ve)
+        ^ ","
+        ^ (Prop.Expression.Expression.dStr dsz fe)
+        ^ ")"
+      )
     | _ => "??1"
   end
 );
@@ -3841,16 +3851,19 @@ structure tmp = Assign1(Prop.Expression);
 TODO!
 **)
 structure tmp = Assign1(Large.Col.Expression);
+structure tmp = Assign1(Large.Obj.Expression);
+structure tmp = Assign1(Class.Expression);
 (**
 It works, but isn't yet required:
 "
 structure tmp = Assign1(Small.Col.Expression);
-
 structure tmp = Assign1(Small.Obj.Expression);
 "
 Todo: maybe make sth like
 "structure tmp = Assign000(Small.Obj);"?
 **)
+
+
 (**
 ****)
 (*
