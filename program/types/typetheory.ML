@@ -463,7 +463,8 @@ datatype
     'Class_Prop_Fn_Expression,
     'Value,
     'Prop,
-    'Class_Prop_Fn_Expression_new
+    'Class_Prop_Fn_Expression_new,
+    'Prop_Expression
   ) Class_p =
   (** 'Class means 'self here **)
   (** An arbitrary class constant(for demo): **)
@@ -482,7 +483,7 @@ datatype
   (** Singleton: **)
   | CpSingleton of 'Class
   (** IF-THEN-ELSE: **)
-  | CpIf of ('Prop * 'Class * 'Class)
+  | CpIf of ('Prop(*_Expression*) * 'Class * 'Class)
   (** Image of a functional class: **)
   | CpImage of ('Class * 'Class)
   (** Unordered pair **)
@@ -569,7 +570,9 @@ datatype
     'Class_Prop_Fn,
     'Class,
     'K_Prop_Fn,
-    'Value
+    'Value,
+    'Prop_Expression,
+    'Variable
  (** "'K_Prop_Fn" is a (huge) collection of functions with from an arbitrary collection (which must be at most large) to Prop **)
   ) Prop_p =
 (** 'Prop means 'self here **)
@@ -641,8 +644,13 @@ datatype
   (**========(Subst, Variant 2)=========**)
   | PpSubst of 'Prop.Expression * 'Class.Expression * Variable
   *)
-  (**========(Explicit Substituion, Variant 3)=========**)
-  | PpSubst of 'K_Prop_Fn * 'Value
+  (**========(Explicit Substituion, Variant 3)=========
+  | PpSubst3 of 'K_Prop_Fn * 'Value
+  **)
+  (**
+  A composition of substitution and evaluation of the result.
+  **)
+  | PpSubst of 'Prop_Expression * 'Variable * 'Value
   (* todo?: rename K_Prop_Fn into Value_Prop_Fn? *)
 ;
 
@@ -871,7 +879,8 @@ But then  it is not a memebership relation, but rather a typing relation. So kee
       Fm_LBound_t expre sion, (** as "'Class_Prop_Fn_Expression" **)
       Large_Obj_Expre sion, (** as "'Value" **)
       Prop_Expre sion, (** as "'Prop" **)
-      Prop_Expre sion expre erpxE_LBound_Expre sion (** as "'Class_Prop_Fn_Expression_new" **)
+      Prop_Expre sion expre erpxE_LBound_Expre sion, (** as "'Class_Prop_Fn_Expression_new" **)
+      Prop_Expre sion expre sion (** 'Prop_Expression **)
     ) Class_p
 
 (**
@@ -903,8 +912,10 @@ and Prop_Expre =
    (*(0) unit *)
    (*(1) (TyPredicate_t) *)
    (*(2) Prop_Expre sion TyBound_t *)
-   (*(3)*) Fm_TyBound_t,        (** as 'K_Prop_Fn **)
-           Large_Obj_Expre sion (** as 'Value     **)
+   (*(3)*) Fm_TyBound_t,         (** as 'K_Prop_Fn **)
+           Large_Obj_Expre sion, (** as 'Value     **)
+     Prop_Expre sion expre sion, (** as 'Prop_Expression **)
+            Variable_Expre sion  (** as 'Variable **)
     ) Prop_p
 
 (***

@@ -3654,7 +3654,8 @@ end
         ^ (Prop.Expression.dStr (flagon dsz) f)
         ^ ")"
       )
-    | PpSubst (bf,loe) => (*of 'K_Prop_Fn * 'Value*) (
+    (** OBSOLETE
+    | PpSubst3 (bf,loe) => (*of 'K_Prop_Fn * 'Value*) (
       case bf of
         Fm_TyBound_id (TyBound_id (AnyBind (vty, pe))) => (
       case vty of
@@ -3669,6 +3670,25 @@ end
           )
         )
         )
+      )
+    **)(**TODO!: Large.Obj.Expression.Expression.dStr**)
+    (*'Prop_Expression * 'Variable * 'Value *)
+    | PpSubst (fe,ve,loee) => (
+        let
+          (**
+          val  ty = ?
+          val vty = TyVariable_id (v,ty)
+          **)
+        in
+          parenf flag (
+             (Prop.Expression.Expression.dStr ((*addbind vty*)dsz) fe)
+            ^"["
+            ^(Large.Obj.Expression.dStr dsz loee)
+            ^"/"
+            ^(Variable.Expression.dStr (mkbound dsz) ve)
+            ^"]"
+          )
+        end
       )
     | _ => "??1"
   end
@@ -9716,6 +9736,21 @@ fun example_predicate_logic () = (
     ;
     
     (**
+    val OBSOLETE = 
+        (EInject (HP (PpSubst3   
+        (
+          (Fm_TyBound_id (TyBound_id (AnyBind (
+            (TyVariable_id (vx,EVar vA))
+            ,
+            (EVar vphi)
+          ))))
+        ,
+          (EVar vt)
+          (*(EInject (HLR (VClass (EVar vt))))*)
+        )
+      )))
+    **)
+    (**
     TType = Large_Col_Expression
     **)
     val TType =
@@ -9750,13 +9785,11 @@ fun example_predicate_logic () = (
       Fora (TyVariable_id (vx,EVar vA))
       (EVar vphi)      (*EInject (HP PpBot)*)
       )
-      (EInject (HP (PpSubst      
+      (EInject (HP (PpSubst  
         (
-          (Fm_TyBound_id (TyBound_id (AnyBind (
-            (TyVariable_id (vx,EVar vA))
-            ,
-            (EVar vphi)
-          ))))
+          (EVar vphi)
+        ,
+          (EVar(*Variable_id*) vx) (**TODO!**)
         ,
           (EVar vt)
           (*(EInject (HLR (VClass (EVar vt))))*)

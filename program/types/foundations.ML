@@ -2,7 +2,7 @@ fun class_comprehension_axm () = (
   let
     open GlobVar;
     val _ = newsubsection
-      "Class comprehension axiom schema"
+      "Class comprehension axiom schema(WIP?)"
     ;
     val vx' = vx;
     val lhs = (
@@ -949,15 +949,16 @@ fun uniq_def () = (
       )))
     );
 
+(** OBSOLETE
     val su1 = (
-      (EInject (HP (PpSubst
+      (EInject (HP (PpSubst3
 
 (
   (Fm_TyBound_id (TyBound_id (AnyBind
       (
         (TyVariable_id (vz, TClass))
       ,
-        (EVar vphi)
+        ((*ELazy*) (EVar vphi))
       )
   )))
 ,
@@ -966,7 +967,6 @@ fun uniq_def () = (
     (EVar vx)
   )))
 )
-
       )))
     );
 
@@ -978,7 +978,7 @@ fun uniq_def () = (
       (
         (TyVariable_id (vz, TClass))
       ,
-        (EVar vphi)
+        ((*ELazy*) (EVar vphi))
       )
   )))
 ,
@@ -988,6 +988,43 @@ fun uniq_def () = (
   )))
 )
 
+      )))
+    );
+
+
+**)
+    val su1 = (
+      (EInject (HP (PpSubst
+(
+  (EVar vphi)
+,
+  (*
+  (EInject (Name(*=Variable_id*) vz))
+  *)
+  EVar vz
+,
+  (** do not confuse with just (EVar vx) **)
+  (EInject (HLR (VClass
+    (EVar vx)
+  )))
+)
+      )))
+    );
+
+
+    val su2 = (
+      (EInject (HP (PpSubst
+(
+  (EVar vphi)
+,
+  (*(EInject (Name(*=Variable_id*) vz))*)
+  (EVar vz)
+,
+  (** do not confuse with just (EVar vx) **)
+  (EInject (HLR (VClass
+    (EVar vy)
+  )))
+)
       )))
     );
 
@@ -1987,7 +2024,7 @@ fun if_then_else_def () = (
     val ant = 
             (EInject (HC (CpIf
             (
-              (EVar vpsi)
+              (ELazy (EVar vpsi))
             ,
               (EVar vA)
             ,
@@ -1999,7 +2036,7 @@ fun if_then_else_def () = (
     val fir = (
             (EInject (HP (PpAnd
             (
-              (EVar vpsi)
+              (ELazy (EVar vpsi))
             ,
               (EInject (HP (PpIn
               (
@@ -2017,7 +2054,7 @@ fun if_then_else_def () = (
           (EInject (HP (PpAnd
           (
             (EInject (HP (PpNeg
-              (EVar vpsi)
+              (ELazy (EVar vpsi))
             )))
           ,
             (EInject (HP (PpIn
