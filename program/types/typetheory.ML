@@ -650,7 +650,9 @@ datatype
   (**
   A composition of substitution and evaluation of the result.
   **)
-  | PpSubst of 'Prop_Expression * 'Variable * 'Value
+  (** SEE ESubst
+  | PpSubst of 'Prop_Expression * 'Value * 'Variable
+  **)
   (* todo?: rename K_Prop_Fn into Value_Prop_Fn? *)
 ;
 
@@ -1161,6 +1163,7 @@ and
   (** It injects all constants of the type 'a_Expre. **)
   | ELazy   of 'a_expre sion expre sion
   | EVal    of Large_Obj_Expre sion
+  | ESubst  of ('a_expre sion) * (Large_Obj_Expre sion) * (Variable_t)
 and (* The type of semiexpression of the type of expressions of type 'a. *)
 (**
 An auxillary subtype; the type of the primitive expressions of expressions:
@@ -1174,6 +1177,8 @@ An auxillary subtype; the type of the primitive expressions of expressions:
   | HInject of 'w_expression (*Expre sion*) (*transparent?*)
   (** of 'b ? **)
   | HLazy   of 'w_expression expre sion expre sion
+  | HSubst  of ('w_expression expre sion) * (Large_Obj_Expre sion expre sion) * (Variable_Expre sion)
+
   (**
   !!!???
   Let

@@ -884,7 +884,6 @@ fun stillva (dsz:dStr.state) : dStr.state =
   if (#field_already_variable dsz) then dsz else nova dsz
 ;
 *)
-
 fun sion_dStr(*_hlp*)
   (*a_dStr:'a -> string*)
   (a_EE_dStr(*_ref*): (dStr.state -> ('a_Expre sion expre sion) -> string)(*ref*) )
@@ -970,6 +969,27 @@ fun sion_dStr(*_hlp*)
         (*^ "|]"*)
       )
   | EVal loe => Large.Obj.Expression.dStr dsz loe
+  | ESubst (iae,loe,v) => (
+      let
+        (**
+        val  ty = ?
+        val vty = TyVariable_id (v,ty)
+        **)
+        val iae_str = (sion_dStr a_EE_dStr a_Expre_dStr dsz iae)
+      in
+        (*parenf flag*) (
+          (*string_termantiq*) (  
+              (*Prop.Expression.Expression.dStr ((*addbind vty*)dsz) fe*)
+              iae_str
+            ^ "["
+            ^ (Large.Obj.Expression.dStr dsz loe)
+            ^ "/"
+            ^ (Variable.dStr (mkbound dsz) v)
+            ^ "]"
+          )
+        )
+      end
+    )
   | _ => ERROR "match: sion_dStr"
 )
 and Expression_Expre_dStr (*transparent*)
@@ -1001,6 +1021,24 @@ and Expression_Expre_dStr (*transparent*)
   in
     ""(*sion_dStr'' ae_dStr (Expre_dStr'' aeh_dStr)  ey*)
   end
+    | HSubst (iaee,loee,ve) => (
+      let
+        val iaee_str = "(t o d o)"
+        (** ~ (sion_dStr a_EE_dStr a_Expre_dStr dsz iae)**)
+      in
+        (*parenf flag*) (
+          (*string_termantiq*) (  
+              (*Prop.Expression.Expression.dStr ((*addbind vty*)dsz) fe*)
+              iaee_str
+            ^ "["
+            ^ (Large.Obj.Expression.Expression.dStr dsz loee)
+            ^ "/"
+            ^ (Variable.Expression.dStr (mkbound dsz) ve)
+            ^ "]"
+          )
+        )
+      end
+    )
   )
   (* ^">" *)
 )
@@ -3673,7 +3711,8 @@ end
       )
     **)(**TODO!: Large.Obj.Expression.Expression.dStr**)
     (*'Prop_Expression * 'Variable * 'Value *)
-    | PpSubst (fe,ve,loee) => (
+    (*** SEE ESubst
+    | PpSubst (fe,loee,ve) => (
         let
           (**
           val  ty = ?
@@ -3681,15 +3720,18 @@ end
           **)
         in
           parenf flag (
-             (Prop.Expression.Expression.dStr ((*addbind vty*)dsz) fe)
-            ^"["
-            ^(Large.Obj.Expression.dStr dsz loee)
-            ^"/"
-            ^(Variable.Expression.dStr (mkbound dsz) ve)
-            ^"]"
+            string_termantiq (  
+                (Prop.Expression.Expression.dStr ((*addbind vty*)dsz) fe)
+              ^ "["
+              ^ (Large.Obj.Expression.dStr dsz loee)
+              ^ "/"
+              ^ (Variable.Expression.dStr (mkbound dsz) ve)
+              ^ "]"
+            )
           )
         end
       )
+    ***)
     | _ => "??1"
   end
 );
@@ -9785,16 +9827,19 @@ fun example_predicate_logic () = (
       Fora (TyVariable_id (vx,EVar vA))
       (EVar vphi)      (*EInject (HP PpBot)*)
       )
-      (EInject (HP (PpSubst  
+      (** (EInject (HP (PpSubst **)
+      (ELazy (ESubst
         (
           (EVar vphi)
         ,
-          (EVar(*Variable_id*) vx) (**TODO!**)
-        ,
           (EVar vt)
           (*(EInject (HLR (VClass (EVar vt))))*)
+        ,
+          ((*EVar*)(*Variable_id*) vx) (**TODO!**)
         )
-      )))
+      ))
+      (** ))) **)
+      
       (*TODO*)
 
 

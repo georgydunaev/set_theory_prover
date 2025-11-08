@@ -994,38 +994,43 @@ fun uniq_def () = (
 
 **)
     val su1 = (
-      (EInject (HP (PpSubst
+      (** (EInject (HP (PpSubst **)
+      (ELazy (ESubst
 (
   (EVar vphi)
-,
-  (*
-  (EInject (Name(*=Variable_id*) vz))
-  *)
-  EVar vz
 ,
   (** do not confuse with just (EVar vx) **)
   (EInject (HLR (VClass
     (EVar vx)
   )))
+,
+  (*
+  (EInject (Name(*=Variable_id*) vz))
+  *)
+  (*EVar*) vz
 )
-      )))
+      ))
+      (** ))) **)
+
     );
 
 
     val su2 = (
-      (EInject (HP (PpSubst
+      (** (EInject (HP (PpSubst **)
+      (ELazy (ESubst
 (
   (EVar vphi)
-,
-  (*(EInject (Name(*=Variable_id*) vz))*)
-  (EVar vz)
 ,
   (** do not confuse with just (EVar vx) **)
   (EInject (HLR (VClass
     (EVar vy)
   )))
+,
+  (*(EInject (Name(*=Variable_id*) vz))*)
+  ((*EVar*) vz)
 )
-      )))
+      ))
+      (** ))) **)      
     );
 
 
