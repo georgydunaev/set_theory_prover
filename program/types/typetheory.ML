@@ -1406,13 +1406,19 @@ val TProp_Expression =
 val TFm = TProp_Expression;
 
 val TTheory =
-   EInject (HLI (OpConstructor (UTheory)));
+   (EInject (HLI (OpConstructor (UTheory))));
+
+val TCtx =
+   (EInject (HLI (OpConstructor (UCtx))));
 
 val TClass_Variable =
-   EInject (HLI (OpConstructor (UVariable TClass)));
+   (EInject (HLI (OpConstructor (UVariable TClass))));
+   
 val TClass_Expression =
-   EInject (HLI (OpConstructor (UExpression TClass)));
+   (EInject (HLI (OpConstructor (UExpression TClass))));
 
+val TCtx_Expression =
+   (EInject (HLI (OpConstructor (UExpression TCtx))));
 (***)
 
 

@@ -9914,6 +9914,10 @@ fun example_predicate_logic () = (
     val f_generalisation : Prop.Expression = (
       (
         Fora
+        (TyVariable_id (vG,TCtx_Expression))
+        (
+      (
+        Fora
         (TyVariable_id (vphi,TProp_Expression))
         (
       (
@@ -9932,6 +9936,8 @@ fun example_predicate_logic () = (
       (
         f002
       )
+      )
+        )
       )
         )
       )

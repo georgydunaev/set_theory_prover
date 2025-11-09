@@ -2817,6 +2817,68 @@ fun completeness_of_F_axm () = (
   end
 );
 
+fun in_T_then_in_F_axm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "If a formula is derivable in T, then it is derivable in F"
+    );
+    
+
+    val ant = 
+      (EInject (HP (PpTruth
+      (EInject (HA (ApStmt
+      (
+        (*(EVar vF)*)
+        (EInject (HI (IpTau)))
+      ,
+        (*(EVar vG)*)
+        (* empctx *)
+        (ELazy (EVar vG))
+      ,
+        (EVar vphi)
+      )
+      )))
+      )))
+    ;
+
+    val kon = 
+      (EInject (HP (PpTruth
+      (EInject (HA (ApStmt
+      (
+        (*(EVar vF)*)
+        (EInject (HI (IpFau)))
+      ,
+        (*(EVar vG)*)
+        (* empctx *)
+        (ELazy (EVar vG))
+      ,
+        (EVar vphi)
+      )
+      )))
+      )))
+    ;
+    
+    val f : Prop.Expression = (
+      (Fora (TyVariable_id (vG,TCtx_Expression))
+      (Fora (TyVariable_id (vphi,TProp_Expression))
+      (EInject (HP (PpImpl
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+      )
+    );
+
+    val _ = Prop.Expression.show f;
+  in
+    ()
+  end
+);
+
 
 fun example_set_theory () = (
   let
@@ -2877,6 +2939,7 @@ fun example_set_theory () = (
     val _ = soundness_of_T_axm ();
     val _ = soundness_of_F_axm ();
     val _ = completeness_of_F_axm ();
+    val _ = in_T_then_in_F_axm ();
     (***)
 
     val _ = (show_types:=show_types_saved);
