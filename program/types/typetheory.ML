@@ -624,8 +624,9 @@ datatype
     'Value,
     'Prop_Expression,
     'Variable,
-    'Value_Expression
+    'Value_Expression,
  (** "'K_Prop_Fn" is a (huge) collection of functions with from an arbitrary collection (which must be at most large) to Prop **)
+    'K_Prop_Fn_new
   ) Prop_p =
 (** 'Prop means 'self here **)
   (**===========NECESSARY:=============**)
@@ -648,7 +649,10 @@ datatype
 (* TODO: *)
   | PpFora  of 'K_Prop_Fn
   | PpExis  of 'K_Prop_Fn
-  | PpUniq  of 'K_Prop_Fn
+  | PpUniq  of 'K_Prop_Fn_new 
+    (**
+PpUniq of(TyVariable.Expression * Prop.Expression.Expression) 
+    **)
   | PpExisUniq  of 'K_Prop_Fn
 (* ----- *)
 (** For quantifiers, "type of variable" must be stated explicitly for variable binding. **)
@@ -972,7 +976,8 @@ and Prop_Expre =
            Large_Obj_Expre sion, (** as 'Value     **)
      Prop_Expre sion expre sion, (** as 'Prop_Expression **)
             Variable_Expre sion, (** as 'Variable **)
-Large_Obj_Expre sion expre sion  (** as 'Value_Expression **)
+Large_Obj_Expre sion expre sion, (** as 'Value_Expression **)
+           Fm_TyBound_t          (** as 'K_Prop_Fn_new **)
     ) Prop_p
 
 (***

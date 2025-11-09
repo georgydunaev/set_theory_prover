@@ -1,3 +1,8 @@
+val empctx =
+    (EInject (Ctx_Expre_id ((*EInject*) (HL (
+      LpNil
+    )))));
+
 fun class_comprehension_axm () = (
   let
     open GlobVar;
@@ -98,13 +103,24 @@ fun class_comprehension_axm () = (
       )))
 
         ,
-        
-      (EInject (HP (PpIff
+      (EInject (HP (PpTruth
+      (EInject (HA (ApStmt
+      (
+        (EInject (HI (IpTau)))
+      ,
+        empctx
+      ,
+        (EInject (HInject
+        (EInject (HP (PpIff
         (
           lhs
         ,
           rhs
         )
+        )))
+        ))
+      )
+      )))
       )))
       
         )
@@ -2655,10 +2671,6 @@ fun transitive_class_induction_thm () = (
   end
 );
 
-val empctx =
-    (EInject (Ctx_Expre_id ((*EInject*) (HL (
-      LpNil
-    )))));
 
 fun soundness_def () = (
   
