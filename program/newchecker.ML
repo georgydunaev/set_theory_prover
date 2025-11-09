@@ -2522,7 +2522,7 @@ fun Constructors_dStr_mk f_Large_Col_Expre_dStr dsz co =
     fun lco s = Colorise       TYPE_COLOR s
   in
   case co of
-    U_WIP   => "WIP"
+    U_WIP s  => ("WIP("^s^")")
     (** temporary "work in progress" type
               for debug purposes only **)
   (** storable: **)
@@ -4346,7 +4346,7 @@ fun Constructors_isFree
   case py of
  (** U_WIP is a temporary "work in progress"
   type for debug purposes only: **)
-    U_WIP         => false
+    U_WIP s       => false
   (** storable: **)
   | UVoid         => false
   | UUnit         => false
