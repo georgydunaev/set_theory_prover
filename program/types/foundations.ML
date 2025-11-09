@@ -62,7 +62,7 @@ fun class_comprehension_axm () = (
       )
       )))
     );
-
+    val VSmall_Obj' = VSmall_Obj;
     val f_class_comprehension_axm : Prop.Expression = (
       (Fora (TyVariable_id (vphi,TProp_Expression))
       (Fora (TyVariable_id (vx,TClass_Variable))
@@ -74,6 +74,9 @@ fun class_comprehension_axm () = (
       (EInject (HP (PpFFI
         (
           ((*EInject*)EVar vphi)
+          (*(EInject (HLR (VProp_Expression
+            (EVar vphi)
+          )))*)
         ,
           (**
           (EInject (HInject (
@@ -86,17 +89,30 @@ fun class_comprehension_axm () = (
           (EVar vk)
           **)
           (** ???
-            (EInject (HLR (VSmall_Obj
-            (EInject (HSR (VExpression
-            (EInject (HLR (VLarge_Obj
-            (EInject (HSR (VClass
+            (EInject (HLR (VSmall_Obj'
+            (EInject (HSR (SDpExpression
+            (* (EInject (HLR (VLarge_Obj *)
+            (EInject (HInject
+            (EInject (HLR (VClass
               (EVar vk) (* VClass_Expression *)
             )))
-            )))
+            ))
+            (* ))) *)
             )))
             )))
           **)
-          (EVar vk)
+          (*(EVar vk)*)
+          (EInject (HInject
+          (EInject (HLR (VSmall_Obj
+            (EInject (HSR (SDpExpression
+            (** (EInject (HInject **)
+            (EInject (HLR (VClass
+            (ELazy (EVar vk))
+            )))
+            (** )) **)
+            )))
+          )))
+          ))
         ,
           ((*EInject*)EVar vx)
         )
@@ -2886,7 +2902,7 @@ fun example_set_theory () = (
     val show_types_saved = !show_types;
     (**)
     val _ = (show_types:=false);
-    (*val _ = (show_types:=true);*)
+    val _ = (show_types:=true);
     val _ = newsection
       "Set/class-theoretic foundations of mathematics"
     ;

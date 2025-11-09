@@ -2937,6 +2937,11 @@ fun Small_Obj_Expre_dStr
   (*
   | SDpProp     f => (   Prop_Expression_dStr (dsz:dStr.state) f  )
   *)
+  | SDpExpression loe => (
+        ""(*"<|"*)
+      ^ (Large.Obj.Expression.dStr (dsz:dStr.state) loe)
+      ^ ""(*"|>"*)
+    )
   | SDpDec (t,ty) => (
         (
           Colorise
@@ -2973,8 +2978,9 @@ fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLR va):Large.Obj.Expre) : string = 
   case va of
     VProp     f => (   Prop.Expression.dStr (dsz:dStr.state) f  )
   | VClass    c => (  Class.Expression.dStr (dsz:dStr.state) c  )
-(*todo
-  | VSmall_Obj    sva => (   SmallTerm_dStr (dsz:dStr.state) sva)
+(*todo*)
+  | VSmall_Obj sva => ( Small.Obj.Expression.dStr (dsz:dStr.state) sva)
+(*
   | VSet ... => ...
 *)
   | VDec (t,ty) =>
@@ -4305,6 +4311,7 @@ in
   (*
   | SDpProp        f => ( Prop.Expression.isFree (ifz:isFree.state) f  )
   *)
+  | SDpExpression loe => (Large.Obj.Expression.isFree (ifz:isFree.state) loe)
   | SDpDec    (t,ty) => (Class.Expression.isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) t)
   (** andalso (Large_Type_isFree bovar x ((Nat.succ aqtcnt):Nat.t) ty) **)
 end
@@ -5245,6 +5252,7 @@ fun
   (*
   |   SDpProp       f => Option.map   SDpProp     (  Prop.Expression.simSubst  (ssz:simSubst.state) f )
   *)
+  | SDpExpression loe => Option.map    SDpExpression     (   Large.Obj.Expression.simSubst  (ssz:simSubst.state) loe )
   | SDpDec    (t,sty) =>
     Option.map SDpDec (
     Option.mymap2 (fn e1 => fn e2 => (e1,e2))
@@ -5273,6 +5281,7 @@ fun
   | _ => ERROR "Large_Obj_Expression_simSubst"
 ;
 
+(** BUG!!! TODO! **)
 fun Small_Type_simSubst
   (ssz:simSubst.state)
   (sty:Small.Type)

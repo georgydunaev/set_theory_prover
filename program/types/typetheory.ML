@@ -382,7 +382,9 @@ datatype
     'String,
     'Prf,
     'Restr,
-    'Stmt
+    'Stmt,
+    'Large_Obj,
+    'Large_Obj_Expression
   )  Small_Obj_p =
   (**    SDp_WIP       of    unit  **)
   (**  | SDpVoid       of    Void  **)
@@ -408,6 +410,8 @@ Later, the universes will be added, but for now:
 (because any small collections is required to be a set)
 **)
   | SDpSmall_Col of 'Small_Col(* no modifictors *)
+  
+  | SDpExpression of 'Large_Obj(*_Expression*)
 (*
   | SELarge_Type of 'Large_Type
 *)
@@ -481,6 +485,7 @@ datatype
     VClass      of  'Class
   | VSmall_Obj  of  'Small_Obj
   | VProp       of  'Prop
+(*| VProp_Expression       of  'Prop expre sion*)
   | VFamily     of  'Family
 (* "Value" = "AnyTerm", except from itself and other either technical or paradox-risky things: conglomerates, simulations, encoder-decoders, quotations-antiquotations *)
 (*
@@ -1277,7 +1282,9 @@ and
           String_Expre sion,
              Prf_Expre sion,
            Restr_Expre sion,
-            Stmt_Expre sion
+            Stmt_Expre sion,
+       Large_Obj_Expre sion,
+       Large_Obj_Expre sion expre sion
       ) Small_Obj_p
 and Family_Expre =
     FE_Id (* example: the identity class-function *)
@@ -2653,7 +2660,9 @@ type Small_Obj_Expre =
        Theory_Expre sion,
          Unit.Expre sion,
          Bool.Expre sion,
-       String_Expre sion)  Small_Obj_p;
+       String_Expre sion
+       
+       )  Small_Obj_p;
 *)
 
 (**
