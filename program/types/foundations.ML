@@ -1,7 +1,70 @@
-val empctx =
+val empctx = (
     (EInject (Ctx_Expre_id ((*EInject*) (HL (
       LpNil
-    )))));
+    )))))
+);
+
+val k_classterm0 = (
+  let
+    open GlobVar
+  in
+           (*(EInject (HInject*)
+          (EInject (HLR (VSmall_Obj
+            (EInject (HSR (SDpExpression
+            (** (EInject (HInject **)
+            (EInject (HLR (VClass
+            (ELazy (EVar vk))
+            )))
+            (** )) **)
+            )))
+          )))
+          (*))*)
+  end
+);
+
+val k_classterm1 = (
+  let
+    open GlobVar
+  in
+           (*(EInject (HInject*)
+          (EInject (HLR (VSmall_Obj
+            (EInject (HSR (SDpExpression
+          (EInject (HLR (VSmall_Obj
+            (EInject (HSR (SDpExpression
+
+            (EInject (HLR (VClass
+            (ELazy (EVar vk))
+            )))
+
+            )))
+          )))
+            )))
+          )))
+          (*))*)
+  end
+);
+
+val k_classterm = (
+  let
+    open GlobVar
+  in
+           (*(EInject (HInject*)
+          (EInject (HLR (VSmall_Obj
+            (EInject (HSR (SDpExpression
+          (EInject (HLR (VSmall_Obj
+            (EInject (HSR (SDpExpression
+
+            (*(EInject (HLR (VClass*)
+            (EVar vk)
+            (*)))*)
+
+            )))
+          )))
+            )))
+          )))
+          (*))*)
+  end
+);
 
 fun class_comprehension_axm () = (
   let
@@ -33,7 +96,7 @@ fun class_comprehension_axm () = (
       (
         (ELazy (EVar vk))
       )
-      )))    
+      )))
     );
 
     val rhs2 = (
@@ -42,9 +105,14 @@ fun class_comprehension_axm () = (
           (
             (EVar vphi)
           ,
+            (***
             (EInject (HLR (VClass
               (EVar vk)
             )))
+            ***)
+            (*(EInject (HInject *)
+            k_classterm
+            (*))*)
             (*(EInject (EVar vk))*)
           ,
             (vx)

@@ -884,6 +884,10 @@ fun stillva (dsz:dStr.state) : dStr.state =
   if (#field_already_variable dsz) then dsz else nova dsz
 ;
 *)
+
+val typeof_ref = ref (fn (va:Large.Obj.Expression) => ((ERROR "typeof: call is too early"): Large.Col.Expression));
+
+
 fun sion_dStr(*_hlp*)
   (*a_dStr:'a -> string*)
   (a_EE_dStr(*_ref*): (dStr.state -> ('a_Expre sion expre sion) -> string)(*ref*) )
@@ -975,16 +979,21 @@ fun sion_dStr(*_hlp*)
         val  ty = ?
         val vty = TyVariable_id (v,ty)
         **)
-        val iae_str = (sion_dStr a_EE_dStr a_Expre_dStr dsz iae)
+        val k_typ = TClass_Expression;
+        
+        val k_typ = ((!typeof_ref) loe);
+         
+        val dsz' = (set_typ k_typ dsz)
+        val iae_str = (sion_dStr a_EE_dStr a_Expre_dStr dsz' iae)
       in
         (*parenf flag*) (
           (*string_termantiq*) (  
               (*Prop.Expression.Expression.dStr ((*addbind vty*)dsz) fe*)
               iae_str
             ^ "["
-            ^ (Large.Obj.Expression.dStr (flagoff dsz) loe)
+            ^ (Large.Obj.Expression.dStr (flagoff dsz') loe)
             ^ "/"
-            ^ (Variable.dStr (mkbound dsz) v)
+            ^ (Variable.dStr (mkbound dsz') v)
             ^ "]"
           )
         )
@@ -2688,6 +2697,11 @@ the next is better
   | _  => (ERROR "typeof: not implemented yet")
 ;
 
+(*
+
+*)
+
+
 fun
  typeof (va:Large.Obj.Expression) : Large.Col.Expression =
   case va of
@@ -2717,6 +2731,7 @@ fun
       (ERROR "typeof: not implemented yet")
   (*| _       => (ERROR "typeof: ?") *)
 ;
+typeof_ref := typeof;
 
 val flag_print_code_decode : bool ref = ref false;
 
