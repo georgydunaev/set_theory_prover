@@ -885,7 +885,13 @@ fun stillva (dsz:dStr.state) : dStr.state =
 ;
 *)
 
-val typeof_ref = ref (fn (va:Large.Obj.Expression) => ((ERROR "typeof: call is too early"): Large.Col.Expression));
+val smalltypeof_ref = ref (fn (va:Small.Obj.Expression) => ((ERROR "smalltypeof: It is too early to call this function!"): Small.Col.Expression));
+
+fun smalltypeof va = ((!smalltypeof_ref) va);
+
+val typeof_ref = ref (fn (va:Large.Obj.Expression) => ((ERROR "typeof: It is too early to call this function!"): Large.Col.Expression));
+
+fun typeof va = ((!typeof_ref) va);
 
 
 fun sion_dStr(*_hlp*)
@@ -979,21 +985,23 @@ fun sion_dStr(*_hlp*)
         val  ty = ?
         val vty = TyVariable_id (v,ty)
         **)
-        val k_typ = TClass_Expression;
+        (*val k_typ = TClass_Expression;*)
         
-        val k_typ = ((!typeof_ref) loe);
-         
-        val dsz' = (set_typ k_typ dsz)
-        val iae_str = (sion_dStr a_EE_dStr a_Expre_dStr dsz' iae)
+        val k_typ = (typeof loe);
+        val k_dsz = (set_typ k_typ dsz)
+        
+        val v_typ = (EInject (HLI OpWIP));
+        val v_dsz = (set_typ k_typ dsz);
+        val iae_str = (sion_dStr a_EE_dStr a_Expre_dStr dsz iae)
       in
         (*parenf flag*) (
           (*string_termantiq*) (  
               (*Prop.Expression.Expression.dStr ((*addbind vty*)dsz) fe*)
               iae_str
             ^ "["
-            ^ (Large.Obj.Expression.dStr (flagoff dsz') loe)
+            ^ (Large.Obj.Expression.dStr (flagoff k_dsz) loe)
             ^ "/"
-            ^ (Variable.dStr (mkbound dsz') v)
+            ^ (Variable.dStr (mkbound v_dsz) v)
             ^ "]"
           )
         )
@@ -2204,15 +2212,21 @@ fun Small_Type_color_boundvar (x:Small_Col_Expre sion) = (
   case x of
     (EInject (HSI smty)) => (
   case smty of
+  (*** WRONG!
+  (*
+  SYpStmt = (smaf UStmt)
+          = (EInject (HSI (SYpConstructor UStmt)))
+  *)
     SYpCtx        => BOUND_OBJ_VAR_COLOR (*todo*)
   | SYpTheory     => BOUND_OBJ_VAR_COLOR
   | SYpPrf        => BOUND_OBJ_VAR_COLOR
   | SYpRestr      => BOUND_OBJ_VAR_COLOR
   | SYpStmt       => BOUND_OBJ_VAR_COLOR
+  ***)
 (*
   | SYpProp       => BOUND_FM_VAR_COLOR
 *)
-  | _            => BOUND_OBJ_VAR_COLOR (*TODO CHANGE COLOR*)
+    _            => BOUND_OBJ_VAR_COLOR (*TODO CHANGE COLOR*)
   )
   | _ => ERROR "match: Small_Type_color_boundvar"
 );
@@ -2455,8 +2469,10 @@ fun colfofx col (f:string) (x:string) : string =
 
 (** with term-to-type shift: **)
 fun Small_Type_pp (dsz:dStr.state)
-  ((EInject (HSI smty)):Small_Col_Expre sion) : string =
+  ((EInject (HSI smty)):Small_Col_Expre sion)
+  : string = (
   case smty of
+  (** BUG! TODO? OBSOLETE? 
     SYpCtx        => "Ctx"
   | SYpTheory     => "Theory"
   | SYpPrf        => "Prf"
@@ -2468,8 +2484,8 @@ fun Small_Type_pp (dsz:dStr.state)
 (*todo
   | SYpLarge_TypeTerms tty => Large_TypeTerm_pp dsz tty
 *)
-  | _       => "(Small_Type?)"
-
+  |*) _       => "(Small_Type?)"
+)
 (** with term-to-type shift: **)
 (* TODO: check that everything is okay with encoding-decoding of large types *)
 and
@@ -2681,6 +2697,12 @@ fun smalltypeof (sva:Small.Obj.Expression) : Small.Col.Expression =
   | SDpPrf     p => SYpPrf
   | SDpRestr   r => SYpRestr
   | SDpStmt    s => SYpStmt
+
+  | SDpSmall_Col x (*of 'Small_Col*) => (SYpUn (Nat_id (pZ)))
+  
+  | SDpExpression y (*of 'Large_Obj*) => (SYpExpression (typeof y))
+  
+
 (*
   | SDpProp    f => SYpProp
 *)
@@ -2701,21 +2723,25 @@ the next is better
 
 *)
 
-
 fun
- typeof (va:Large.Obj.Expression) : Large.Col.Expression =
-  case va of
-     EVar (v:Variable.t) =>
-     (ERROR "typeof: WIP. (Large.Col) or (pr2 vty) or error? (pr2 vty)? Because...? ")
-  | (EInject (HLR hva)) => (
+ half_typeof
+ (hva:Large.Obj.Expre)
+ : Large.Col.Expression = (
   case hva of
-  (* Large types: *)
+    HLR pva => (
+  case pva of
+  (** Large types: **)
     VFamily   _ => TFamily
-  | VClass    t => TClass
-  (* Small types: *)
-(*todo:
-  | VSmall_Obj      s => OpSmallType (smalltypeof s)
-*)
+  | VClass    _ => TClass
+  | VClass_Expression _ => TClass_Expression
+  (** Small types: **)
+(*todo:*)
+  | VSmall_Obj s => 
+    
+    (EInject (HLI (OpSmall(*Type*)
+      (smalltypeof s)
+    )))
+(**)
   (*
   | VVariable v => TVariable (*obsolete*)
   *)
@@ -2725,13 +2751,26 @@ fun
   | VDec (t,ty) => ty (* is colored as an expected type *)
   | _       => (ERROR "typeof: unknown Large.Type")
   )
+);
+
+fun
+ typeof_fn (va:Large.Obj.Expression) : Large.Col.Expression = (
+  case va of
+     EVar (v:Variable.t) =>
+     (*ERROR "typeof: WIP. (Large.Col) or (pr2 vty) or error? (pr2 vty)? Because...? "*)
+     (**(TWIP (*"typeof_fn"*))**)
+     (ERROR ("typeof: "^(Variable.dStr dStr_init v)^" is a variable for an arbitrary large object has no fixed large type"))
+  | (EInject hva) => half_typeof hva
   | ELazy  _(* :'a_expre sion expre sion*) =>
       (ERROR "typeof: not implemented yet")
   | EVal   _(* : Large_Obj_Expre sion*) =>
       (ERROR "typeof: not implemented yet")
   (*| _       => (ERROR "typeof: ?") *)
-;
-typeof_ref := typeof;
+);
+
+typeof_ref := typeof_fn;
+
+
 
 val flag_print_code_decode : bool ref = ref false;
 
@@ -2993,6 +3032,7 @@ fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLR va):Large.Obj.Expre) : string = 
   case va of
     VProp     f => (   Prop.Expression.dStr (dsz:dStr.state) f  )
   | VClass    c => (  Class.Expression.dStr (dsz:dStr.state) c  )
+  | VClass_Expression    ce => (  Class.Expression.Expression.dStr (dsz:dStr.state) ce  )
 (*todo*)
   | VSmall_Obj sva => ( Small.Obj.Expression.dStr (dsz:dStr.state) sva)
 (*
@@ -3754,14 +3794,27 @@ end
       )
     ***)
     | PpFFI (fe, uee, ve) => (
+      let
+        val phi_typ = TProp_Expression(*(typeof fe)*);
+        val phi_dsz = (set_typ phi_typ dsz);
+        
+        val k_typ = TClass_Expression(*(typeof uee)*);
+        val k_dsz = (set_typ k_typ dsz);
+        
+        val v_typ = (EInject (HLI (OpConstructor (UVariable TClass))));
+        val v_dsz = (set_typ v_typ dsz);
+      in
+        (
           "FFI"
         ^ "("
-        ^ (Large.Obj.Expression.Expression.dStr dsz uee)
+        ^ (Large.Obj.Expression.dStr k_dsz uee)
         ^ ","
-        ^ (Variable.Expression.dStr ((*mkbound?*) dsz) ve)
+        ^ (Variable.Expression.dStr ((*mkbound?*) v_dsz) ve)
         ^ ","
-        ^ (Prop.Expression.Expression.dStr dsz fe)
+        ^ (Prop.Expression.Expression.dStr phi_dsz fe)
         ^ ")"
+        )
+      end
       )
     | _ => "??1"
   end
@@ -9869,8 +9922,9 @@ fun example_predicate_logic () = (
         (
           (EVar vphi)
         ,
-          (EVar vt)
+          (*(EVar vt)*)
           (*(EInject (HLR (VClass (EVar vt))))*)
+          (EInject (HLR (VClass_Expression (EVar vt))))
         ,
           ((*EVar*)(*Variable_id*) vx) (**TODO!**)
         )

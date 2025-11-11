@@ -3,7 +3,7 @@ val empctx = (
       LpNil
     )))))
 );
-
+(*
 val k_classterm0 = (
   let
     open GlobVar
@@ -44,7 +44,7 @@ val k_classterm1 = (
   end
 );
 
-val k_classterm = (
+val k_classterm2 = (
   let
     open GlobVar
   in
@@ -63,6 +63,16 @@ val k_classterm = (
             )))
           )))
           (*))*)
+  end
+);
+*)
+val k_classterm = (
+  let
+    open GlobVar
+  in
+    (EInject (HLR (VClass_Expression
+      (EVar vk)
+    )))
   end
 );
 
@@ -170,6 +180,7 @@ fun class_comprehension_axm () = (
             )))
           **)
           (*(EVar vk)*)
+          (*
           (EInject (HInject
           (EInject (HLR (VSmall_Obj
             (EInject (HSR (SDpExpression
@@ -181,6 +192,8 @@ fun class_comprehension_axm () = (
             )))
           )))
           ))
+          *)
+          k_classterm
         ,
           ((*EInject*)EVar vx)
         )
@@ -2970,7 +2983,7 @@ fun example_set_theory () = (
     val show_types_saved = !show_types;
     (**)
     val _ = (show_types:=false);
-    val _ = (show_types:=true);
+    (*val _ = (show_types:=true);*)
     val _ = newsection
       "Set/class-theoretic foundations of mathematics"
     ;

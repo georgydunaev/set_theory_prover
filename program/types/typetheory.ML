@@ -479,14 +479,18 @@ datatype
     'Prop,
     'Family,
     'Large_Col,
-    'Small_Obj
+    'Small_Obj,
+    'Class_Expression
   ) Large_Obj_p =
   (**** Arbitrary, potentially large objects: ****)
-    VClass      of  'Class
+  (** Large types: **)
+    VFamily     of  'Family
+  | VClass      of  'Class
+  | VClass_Expression      of  'Class_Expression
+  (** Small types: **)
   | VSmall_Obj  of  'Small_Obj
   | VProp       of  'Prop
 (*| VProp_Expression       of  'Prop expre sion*)
-  | VFamily     of  'Family
 (* "Value" = "AnyTerm", except from itself and other either technical or paradox-risky things: conglomerates, simulations, encoder-decoders, quotations-antiquotations *)
 (*
 There are two typings:
@@ -714,7 +718,7 @@ PpUniq of(TyVariable.Expression * Prop.Expression.Expression)
   (** SEE ESubst
   | PpSubst of 'Prop_Expression * 'Value * 'Variable
   **)
-  | PpFFI    of 'Prop_Expression * 'Value_Expression * 'Variable
+  | PpFFI    of 'Prop_Expression * 'Value(*_Expression*) * 'Variable
   (**| PpFFI    of ('w_expression expre sion) * (Large_Obj_Expre sion expre sion) * (Variable_Expre sion)**)
   (* todo?: rename K_Prop_Fn into Value_Prop_Fn? *)
 ;
@@ -1267,7 +1271,8 @@ and Large_Obj_Expre = (* = Half of Value*)
              Prop_Expre sion,
            Family_Expre sion,
         Large_Col_Expre sion,
-        Small_Obj_Expre sion
+        Small_Obj_Expre sion,
+            Class_Expre sion expre sion
       ) Large_Obj_p
 and
   Small_Obj_Expre =
@@ -1392,7 +1397,7 @@ val SYpStmt   = smaf UStmt;
 val SYpTheory = smaf UTheory;
 
 val SYpUn = smaf o UUn;
-
+val SYpExpression = smaf o UExpression;
 
 val TWIP        = EInject (HLI OpWIP);
 val TSet        = EInject (HLI OpSet);
