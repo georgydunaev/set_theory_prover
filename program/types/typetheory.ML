@@ -658,7 +658,7 @@ datatype
 (* TODO: *)
   | PpFora  of 'K_Prop_Fn
   | PpExis  of 'K_Prop_Fn
-  | PpUniq  of 'K_Prop_Fn_new 
+  | PpUniq  of 'K_Prop_Fn_new (*same*)
     (**
 PpUniq of(TyVariable.Expression * Prop.Expression.Expression) 
     **)
@@ -791,7 +791,10 @@ Class_Prop_Fn_Expre =?= Fm_LBound
 type String_t = string; (* don't move it *)
 
 (*new:*)
-datatype ('K_Prop_Fn,'Large_Col) TyPredicate_p =
+datatype (
+    'K_Prop_Fn,
+    'Large_Col
+  ) TyPredicate_p =
   TyPpDef of 'K_Prop_Fn
 | TyPpEmb of 'Large_Col
 ;
@@ -918,6 +921,19 @@ and TyPredicate_Expre =
 *)
 and Fm_TyBound_t =
   Fm_TyBound_id of Prop_Expre sion TyBound_t
+(** the idea:*)
+and Fm_TyBound_Expre = (** NEWEST **)
+  H_Fm_TyBound of Prop_Expre sion expre erpxE_TyBound_Expre sion
+(*but it is too dependent on other definitions...*)
+(**)
+(** <NEW> **)
+(*
+and TyVar_Expre =
+  HBFm of (Variable_Expre sion) * (Large_Col_Expre sion)
+and BFm_Expre =
+  HBFm of (TyVar_Expre sion) * (Fm_Expre sion)
+*)
+(** </NEW> **)
 and Prop_LBound_t = (* not "Fm_LBound_t" *)(** TODO: delete it, because it is actually(i.e. in a theory of a proof assistant) an SML type representing propositions ("Prop"), which depends on a variable. (And it has a different meaning from what was intended.) **)
   Prop_LBound_id of Prop_Expre sion LBound_t
 and Fm_LBound_t = (* not "Fm_LBound_Expression_t"*)
@@ -931,7 +947,7 @@ and Class_Expre =
     MAYBE BETTER TO KEEP LPredicate?
 Kappa works not only for classes.
 It's better to Move it to "Value", so out of any type a subtype may be created.
-But then  it is not a memebership relation, but rather a typing relation. So keep LPredicate?
+But then  it is not a memebership relation, bFm_TyBound_tut rather a typing relation. So keep LPredicate?
 **)
       (*
       LPredicate_t, (** as "'Class_Prop_Fn" **)
@@ -986,7 +1002,7 @@ and Prop_Expre =
      Prop_Expre sion expre sion, (** as 'Prop_Expression **)
             Variable_Expre sion, (** as 'Variable **)
 Large_Obj_Expre sion expre sion, (** as 'Value_Expression **)
-           Fm_TyBound_t          (** as 'K_Prop_Fn_new **)
+          Fm_TyBound_Expre sion  (** as 'K_Prop_Fn_new **)
     ) Prop_p
 
 (***
@@ -1454,6 +1470,7 @@ type dStr_state =
   field_bound             : TyVarList, (* BoundVars*)
   field_isBinder          : bool,
   field_suppress_typ_once : bool
+  (* field_isInQuantifier    : bool  (** **) *)
 (*
   field_cur   : Nat.t,
   field_bound : BoundVars,
@@ -2284,7 +2301,8 @@ structure TyVariable_Base = BinaryProduct(
 );
 "
 **)
-structure TyVariable_Base = Display(
+structure TyVariable_Base_0 = 
+(**Display**)
 struct
   val sName  = ("TyVariable");
   type t     = TyVariable_t;
@@ -2293,13 +2311,18 @@ struct
       SOME (EInject (HSI (SYpConstructor (U_WIP "TyVariable_Base"))));
   val large_type_opt =
       SOME (EInject (HLI (  OpConstructor (U_WIP "TyVariable_Base"))));
-end);
-
+end;
+(**OLD
 structure TyVariable =
 struct
   open TyVariable_Base;
 end;
 type TyVariable = TyVariable.t;
+**)
+
+structure TyVariable = MAKE(structure A_Base_0 = TyVariable_Base_0);
+type TyVariable = TyVariable.t;
+
 
 (*********************)
 

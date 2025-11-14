@@ -3542,7 +3542,7 @@ in
         ^ ""
         ^ (SemanticTyVariable_dStr (mkbound dsz:dStr.state) vty)
         ^ ","
-        ^ (Prop.Expression.dStr (flagon new_dsz) f)
+        ^ (Prop.Expression.dStr (flagoff new_dsz) f)
       )
 end
     | PpExis (
@@ -3567,6 +3567,7 @@ end
           (*true*)
           )
       )
+    (** OLDCODE
     | PpUniq (
        Fm_TyBound_id (
          TyBound_id (AnyBind (vty, f))
@@ -3579,7 +3580,7 @@ end
         ^ ","
         ^ (
           Prop.Expression.dStr(*.hlp*) 
-          (flagon (addbind vty dsz))
+          (flagoff (addbind vty dsz))
           (*
           (cur:Nat.t)
           ((TyVariable_id (v,ty))::bound)
@@ -3589,6 +3590,38 @@ end
           (*true*)
           )
       )
+    **)
+    (** NEW: **)
+    | PpUniq (
+       (EInject (H_Fm_TyBound (
+       (EInject (HTyB (
+       AnyBind
+       (
+         evty
+       ,
+         ef
+       )
+       )))     
+       )))
+      ) =>
+      parenf flag (
+          "!"
+        ^ ""
+        ^ (TyVariable.Expression.dStr (mkbound dsz:dStr.state) evty)
+        ^ ","
+        ^ (
+          Prop.Expression.Expression.dStr(*.hlp*) 
+          (flagoff ((**sic! addbind vty **) dsz))
+          (*
+          (cur:Nat.t)
+          ((TyVariable_id (v,ty))::bound)
+          (cnt:int)
+          *)
+          ef
+          (*true*)
+          )
+      )
+      (**)
     | PpExisUniq (
        Fm_TyBound_id (
          TyBound_id (AnyBind (vty, f))
@@ -3602,7 +3635,7 @@ end
         ^ ","
         ^ (
           Prop.Expression.dStr(*.hlp*) 
-          (flagon (addbind vty dsz))
+          (flagoff (addbind vty dsz))
           (*
           (cur:Nat.t)
           ((TyVariable_id (v,ty))::bound)
@@ -5604,8 +5637,10 @@ fun
       (Option.map PpFora (Fm_TyBound_simSubst ssz b_vty_B))
   | PpExis b_vty_B =>
       (Option.map PpExis (Fm_TyBound_simSubst ssz b_vty_B))
-  | PpUniq b_vty_B =>
+  | PpUniq b_vty_B => SOME (PpUniq b_vty_B)
+      (**TODO!
       (Option.map PpUniq (Fm_TyBound_simSubst ssz b_vty_B))
+      **)
   | PpExisUniq b_vty_B =>
       (Option.map PpExisUniq (Fm_TyBound_simSubst ssz b_vty_B))
 (*
@@ -10180,8 +10215,10 @@ fun main() = (
 
 val _ = main ();
 val _ = print_endl "";
-val _ = print_endl "IT WAS A SUCCESSFUL RUN: NOW QUITTING THE PROGRAM VIA EXCEPTION.";
+(*
+val _ = print_endl "IT WAS A SUCCESSFUL RUN: NOW QUITTING THE PROGRAM VIA THE EXCEPTION.";
 val _ = print_endl "";
+*)
 (*
 val _ : unit = ERROR "";
 *)

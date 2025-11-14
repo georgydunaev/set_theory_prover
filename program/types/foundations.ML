@@ -76,6 +76,38 @@ val k_classterm = (
   end
 );
 
+
+    val evty = (EInject (HTyV (
+      (
+        (EInject (tmp_Variable_t GlobVar.vz))
+      ,
+        (EInject (HInject
+          TClass
+        ))
+      )
+    )));
+(* 
+    val ef =
+        (EInject (HInject (
+          (EVar GlobVar.vphi)
+        )));
+*)  
+    val ef = (EVar GlobVar.vphi);
+
+    val internal = (
+       (EInject (H_Fm_TyBound (
+       (EInject (HTyB (
+       AnyBind
+       (
+         evty
+       ,
+         ef
+       )
+       )))     
+       )))
+      );
+
+
 fun class_comprehension_axm () = (
   let
     open GlobVar;
@@ -1103,6 +1135,7 @@ fun uniq_def () = (
       "A definition of the quantifier \"unique\" (WIP)"
     ;
     (*" add side conditions for variables in phi"*)
+(**** GOOD, PREVIOUS VARIANT
     val ant = (
       (EInject (HP (PpUniq 
 
@@ -1116,7 +1149,21 @@ fun uniq_def () = (
 
       )))
     );
+****)
+    val ant = (
+      (EInject (HP (PpUniq 
 
+internal
+(*(Fm_TyBound_id (TyBound_id (AnyBind
+      (
+        (TyVariable_id (vz, TClass))
+      ,
+        (EVar vphi)
+      )
+)))*)
+
+      )))
+    );
 (** OBSOLETE
     val su1 = (
       (EInject (HP (PpSubst3
@@ -1457,7 +1504,8 @@ fun exis_uniq_def () = (
 
     val kon2 = (
       (EInject (HP (PpUniq 
-
+internal
+(*
 (Fm_TyBound_id (TyBound_id (AnyBind
       (
         (TyVariable_id (vx, TClass))
@@ -1465,7 +1513,7 @@ fun exis_uniq_def () = (
         (EVar vphi)
       )
 )))
-
+*)
       )))
     );
 
