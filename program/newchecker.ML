@@ -10059,6 +10059,10 @@ fun example_predicate_logic () = (
         (
       (
         Fora
+        (TyVariable_id (vG,TCtx_Expression))
+        (
+      (
+        Fora
         (TyVariable_id (vphi,TProp_Expression))
         (
       (
@@ -10104,7 +10108,8 @@ fun example_predicate_logic () = (
 ))
 ))
 ))
-))   
+))
+))
 
     );
     (*
@@ -10136,7 +10141,7 @@ fun example_predicate_logic () = (
     (*of 'Value*)
 
     val f001 = Truth
-      (EInject (HA (ApStmt (Wau, ELazy (EVar vG) (*ectx*), (Fm_EQuote 
+      (EInject (HA (ApStmt (Wau, ELazy (EVar vG) (*ectx*), ((*Fm_EQuote*)
         (EVar vphi)
       )))))
     ;
@@ -10147,13 +10152,17 @@ fun example_predicate_logic () = (
       (
         Fora
         (TyVariable_id (vx,EVar vA))
-        (EVar vphi)      (*EInject (HP PpBot)*)
+        (ELazy (EVar vphi))   (*EInject (HP PpBot)*)
       )
 
       )))))
     ;
     
     val f_generalisation : Prop.Expression = (
+      (
+        Fora
+        (TyVariable_id (vA,TType))
+        (
       (
         Fora
         (TyVariable_id (vG,TCtx_Expression))
@@ -10178,6 +10187,8 @@ fun example_predicate_logic () = (
       (
         f002
       )
+      )
+        )
       )
         )
       )
