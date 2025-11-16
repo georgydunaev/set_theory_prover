@@ -210,7 +210,8 @@ datatype
   | UList          of 'Col
   | UBinaryProduct of 'Col * 'Col
   | UExpression    of 'Large_Col (** special case **)
-  | UVariable      of 'Large_Col (** special case **)
+  | UVariable
+  | UTyVariable      of 'Large_Col (** special case **)
   | UType (** the storable type of all availible large collections' expressions **)
 ;
 
@@ -466,7 +467,7 @@ Later, the universes will be added, but for now:
   | UList          of 'Col
   | UBinaryProduct of 'Col * 'Col
   | UExpression    of 'Large_Col (** special case **)
-  | UVariable      of 'Large_Col (** special case **)
+  | UTyVariable      of 'Large_Col (** special case **)
   | UType (** the storable type of all availible large collections' expressions **)
 
 ****************************************************)
@@ -1440,13 +1441,16 @@ val TCtx =
    (EInject (HLI (OpConstructor (UCtx))));
 
 val TClass_Variable =
-   (EInject (HLI (OpConstructor (UVariable TClass))));
+   (EInject (HLI (OpConstructor (UTyVariable TClass))));
    
 val TClass_Expression =
    (EInject (HLI (OpConstructor (UExpression TClass))));
 
 val TCtx_Expression =
    (EInject (HLI (OpConstructor (UExpression TCtx))));
+   
+val TVariable =
+   (EInject (HLI (OpConstructor (UVariable))));
 (***)
 
 
@@ -1875,7 +1879,7 @@ LBound here is a functor, and not a structure.
 functor TyBound_Base (B:Type_Base_0) =
   BinaryProduct(structure A = TyVariable structure B = B);
 **)
-functor TyBound_Base (B_Expression:Type_Base_0) = Display(
+functor TyBound_Base (B_Expression:Type_Base_0) = (*Display*)
 struct
   val sName  = (B_Expression.sName ^" "^"TyBound");
   type t     = B_Expression.t TyBound;
@@ -1884,7 +1888,7 @@ struct
       SOME (EInject (HSI (SYpConstructor (U_WIP "TyBound_Base"))));
   val large_type_opt =
       SOME (EInject (HLI (  OpConstructor (U_WIP "TyBound_Base"))));
-end);
+end;
 
 
 functor TyBound (B_Expression:Type_Base_0) =
@@ -1892,6 +1896,11 @@ struct
   structure B_Expression_TyBound_Base = TyBound_Base(B_Expression);
   open B_Expression_TyBound_Base;
 end;
+
+(*
+structure TyBound = MAKE(structure A_Base_0 = TyBound_0);
+type TyBound = TyBound_t;
+*)
 
 (*********************)
 
@@ -2310,7 +2319,7 @@ struct
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor (U_WIP "TyVariable_Base"))));
   val large_type_opt =
-      SOME (EInject (HLI (  OpConstructor (U_WIP "TyVariable_Base"))));
+      SOME (EInject (HLI ( OpConstructor (U_WIP "TyVariable_Base"))));
 end;
 (**OLD
 structure TyVariable =

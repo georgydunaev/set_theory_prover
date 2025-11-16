@@ -736,6 +736,23 @@ fun Variable_dStr (dsz:dStr.state) (v:Variable) : string = (
 );
 Variable.dStr_ref := Variable_dStr;
 
+
+fun Variable_Expre_dStr (dsz:dStr.state) (hv:Variable.Expre) : string = (
+  case hv of
+    (HName (es:String.Expression)) => (
+  let
+     val s = String.Expression.dStr dsz es
+  in
+    (*
+    if (#field_already_variable dsz) then ("var("^s^")") else st
+    *)
+    s
+  end
+  )
+  |  tmp_Variable_t (v:Variable.t) => (Variable.dStr dsz v)
+);
+Variable.Expre.dStr_ref := Variable_Expre_dStr;
+
 (*del
 fun Variable_without_type_dStr 
 (dsz:dStr.state) (v:Variable) : string = (
@@ -798,7 +815,7 @@ case tyv of
     val t_str = (
     let
       (*val s = (Variable.dStr dsz v);*)
-      val syn_v = TyVariable_id (v,  EInject (HLI (OpConstructor (UVariable ty))));
+      val syn_v = TyVariable_id (v,  EInject (HLI (OpConstructor (UTyVariable ty))));
       val s = (SyntacticTyVariable_dStr dsz tyv syn_v);
       
       val b = (List.exists (fn x => x = tyv) (#field_bound dsz));
@@ -840,10 +857,64 @@ val SyntacticTyVariable_dStr = newTyVariable_dStr false;
 
 
 
+fun TyVariable_Expre_dStr (dsz:dStr.state) (tyvh:TyVariable.Expre) : string = (
+  case (tyvh:TyVariable.Expre) of
+    HTyV ((ve:Variable_Expre sion),(lcee:Large_Col_Expre sion expre sion)) =>
+  (
+  let
+    val isBinder = (#field_isBinder dsz)
+    val s = (Variable.Expression.dStr dsz ve);
+    val t_str = (
+    let
+      (*val s = (Variable.dStr dsz v);*)
+      (*
+      val syn_v = TyVariable_id (v,  EInject (HLI (OpConstructor (UTyVariable ty))));
+      val s = (SyntacticTyVariable_dStr dsz tyv syn_v);
+      
+      val b = (List.exists (fn x => x = tyv) (#field_bound dsz));
+      val col = 
+        (
+          if (b orelse isBinder) then
+            BOUND_OBJ_VAR_COLOR
+          else
+            FREE_OBJ_VAR_COLOR
+        )
+      *)
+    in
+      Colorise BOUND_OBJ_VAR_COLOR s
+    end
+    )
+
+    val pare_color = ref ICyan
+  in
+
+    if ((*(!show_types) orelse*) true (*isBinder*)) then
+        (Colorise pare_color "(")
+      ^ t_str
+      ^ (Colorise pare_color ":")
+      ^ (
+          Large.Col.Expression.Expression.dStr
+          (flagoff (mkfree dsz))
+          lcee (* tye *)
+        )
+      ^ (Colorise pare_color ")")
+    else
+        t_str
+  end
+  )
+
+);
+
+
+
 (**
 TyVariable.dStr_ref := TyVariable_dStr;
 **)
 TyVariable.dStr_ref := SemanticTyVariable_dStr;
+
+TyVariable.Expre.dStr_ref := TyVariable_Expre_dStr;
+  Variable.Expre.dStr_ref :=   Variable_Expre_dStr;
+
 (*
 val TyVariable_dStr = ();
 *)
@@ -892,6 +963,43 @@ fun smalltypeof va = ((!smalltypeof_ref) va);
 val typeof_ref = ref (fn (va:Large.Obj.Expression) => ((ERROR "typeof: It is too early to call this function!"): Large.Col.Expression));
 
 fun typeof va = ((!typeof_ref) va);
+
+(*structure ('a_Expre) xyz =*)
+(** ok, but may be unnecessary
+functor mk_sion (type a_Expre)  =
+struct
+(*type a_Expre = 'a_Expre;*)
+val sion_dStr_ref : (
+  ((*a_EE_dStr:*)(dStr.state -> (a_Expre sion expre sion) -> string)(*ref*) ) ->
+  ((*a_Expre_dStr:*)dStr.state -> a_Expre -> string) ->
+  ((*dsz:*)dStr.state) ->
+  ((*ae:*)a_Expre sion) ->
+  string 
+  ) ref = (ref
+  (fn _ =>
+  (fn _ =>
+  (fn _ =>
+  (fn _ =>
+    "blank sion_dStr_ref"  
+  )
+  )
+  )
+  )
+);
+
+fun sion_dStr x1 x2 x3 x4 = (!sion_dStr_ref) x1 x2 x3 x4;
+
+end;
+**)
+
+(**
+val id a = id true;
+**)
+(*
+val true = false;
+val false = a;
+*)
+
 
 
 fun sion_dStr(*_hlp*)
@@ -1008,8 +1116,11 @@ fun sion_dStr(*_hlp*)
       end
     )
   | _ => ERROR "match: sion_dStr"
-)
-and Expression_Expre_dStr (*transparent*)
+);
+
+
+fun
+(*and*) Expression_Expre_dStr (*transparent*)
  (ae_dStr:(dStr.state) -> 'a_Expression -> string)
  (dsz:dStr.state) (aeh:'a_Expression expre) : string = (
  (* ("<"^( *)
@@ -2588,7 +2699,8 @@ fun Constructors_dStr_mk f_Large_Col_Expre_dStr dsz co =
        (sco "Expression")
      )
    )
-  | UVariable  (lce)  (*of 'Large_Col*) (** special case **)
+  | UVariable => (sco "Variable")
+  | UTyVariable  (lce)  (*of 'Large_Col*) (** special case **)
    =>
    (
      (*apply_synonym*)
@@ -3092,6 +3204,19 @@ fun Theory_Expression_dStr (dsz:dStr.state) (eth:Theory.Expression) : string = (
 );
 Theory.Expression.dStr_ref := Theory_Expression_dStr;
 
+
+
+fun TyVariable_Expression_dStr (dsz:dStr.state) (eth:TyVariable.Expression) : string = (
+    sion_dStr TyVariable.Expression.Expression.dStr(*_ref*) TyVariable.Expre.dStr (set_typ (TWIP)(*TTyVariable*) dsz) eth
+);
+TyVariable.Expression.dStr_ref := TyVariable_Expression_dStr;
+
+fun Variable_Expression_dStr (dsz:dStr.state) (eth:Variable.Expression) : string = (
+    sion_dStr Variable.Expression.Expression.dStr(*_ref*) Variable.Expre.dStr (set_typ (TWIP)(*TTyVariable*) dsz) eth
+);
+Variable.Expression.dStr_ref := Variable_Expression_dStr;
+
+
 (*
 fun Theory_Expression_dStr (dsz:dStr.state) (th:Theory.Expression) : string = (
   case th of
@@ -3218,7 +3343,7 @@ fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable
 *)
   let
     val  ty1 = (TClass)
-    val  ty2 = (EInject (HLI (OpConstructor (UVariable TClass))))
+    val  ty2 = (EInject (HLI (OpConstructor (UTyVariable TClass))))
     val vty1 = (TyVariable_id (v,ty1));
     val vty2 = (TyVariable_id (v,ty2));
     val new_dsz = (addbind vty1 dsz)
@@ -3531,7 +3656,7 @@ let
     val  vty = (TyVariable_id (v,ty))
 (*
     val  ty1 = (TClass)
-    val  ty2 = (EInject (HLI (OpConstructor (UVariable TClass))))
+    val  ty2 = (EInject (HLI (OpConstructor (UTyVariable TClass))))
     val vty1 = (TyVariable_id (v,ty1));
     val vty2 = (TyVariable_id (v,ty2));
 *)
@@ -3834,7 +3959,7 @@ end
         val k_typ = TClass_Expression(*(typeof uee)*);
         val k_dsz = (set_typ k_typ dsz);
         
-        val v_typ = (EInject (HLI (OpConstructor (UVariable TClass))));
+        val v_typ = (EInject (HLI (OpConstructor (UTyVariable TClass))));
         val v_dsz = (set_typ v_typ dsz);
       in
         (
@@ -3960,6 +4085,9 @@ TODO!
 structure tmp = Assign1(Large.Col.Expression);
 structure tmp = Assign1(Large.Obj.Expression);
 structure tmp = Assign1(Class.Expression);
+
+structure tmp = Assign1(TyVariable.Expression); (*?*)
+structure tmp = Assign1(TyVariable.Expression.Expression); (*?*)
 (**
 It works, but isn't yet required:
 "
@@ -4477,7 +4605,8 @@ fun Constructors_isFree
     ((Col_isFree ifz co1) orelse (Col_isFree ifz co2))
   | UExpression (lco:'Large_Col) =>
     (Large_Col_isFree ifz lco)
-  | UVariable (lco:'Large_Col) =>
+  | UVariable => false
+  | UTyVariable (lco:'Large_Col) =>
     (Large_Col_isFree ifz lco)
   | UType => false
 ;
@@ -9896,7 +10025,7 @@ fun example_predicate_logic () = (
     val laty = lazyboxedA;
 
     val latyvar =
-      (EInject (HLI (OpConstructor (UVariable laty))));
+      (EInject (HLI (OpConstructor (UTyVariable laty))));
 
     val _ = newsubsection
       "Instantiation (WIP)"

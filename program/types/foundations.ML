@@ -175,7 +175,7 @@ fun class_comprehension_axm () = (
     val VSmall_Obj' = VSmall_Obj;
     val f_class_comprehension_axm : Prop.Expression = (
       (Fora (TyVariable_id (vphi,TProp_Expression))
-      (Fora (TyVariable_id (vx,TClass_Variable))
+      (Fora (TyVariable_id (vx,(*TClass_Variable*) TVariable))
       (Fora (TyVariable_id (vk,TClass_Expression))
 
       (EInject (HP (PpImpl
@@ -1529,7 +1529,7 @@ internal
     );
 
     val f_exis_uniq_def : Prop.Expression = (
-      Fora (TyVariable_id (vphi,TProp)) 
+      Fora (TyVariable_id (vphi,TProp_Expression)) 
       (EInject (HP (PpIff
       (
         ant
