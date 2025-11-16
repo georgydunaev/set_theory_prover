@@ -1099,6 +1099,8 @@ fun sion_dStr(*_hlp*)
         val k_dsz = (set_typ k_typ dsz)
         
         val v_typ = (EInject (HLI OpWIP));
+        val v_typ = (EInject (HLI (OpConstructor (UVariable )))); (*maybe add "expression"*)
+                
         val v_dsz = (set_typ k_typ dsz);
         val iae_str = (sion_dStr a_EE_dStr a_Expre_dStr dsz iae)
       in
@@ -3960,6 +3962,7 @@ end
         val k_dsz = (set_typ k_typ dsz);
         
         val v_typ = (EInject (HLI (OpConstructor (UTyVariable TClass))));
+        val v_typ = (EInject (HLI (OpConstructor (UVariable))));
         val v_dsz = (set_typ v_typ dsz);
       in
         (

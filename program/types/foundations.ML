@@ -3031,7 +3031,7 @@ fun example_set_theory () = (
     val show_types_saved = !show_types;
     (**)
     val _ = (show_types:=false);
-    (*val _ = (show_types:=true);*)
+    val _ = (show_types:=true);
     val _ = newsection
       "Set/class-theoretic foundations of mathematics"
     ;

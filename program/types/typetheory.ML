@@ -2,6 +2,45 @@
 (*
 PolyML.use "types/PreChar.ML";
 *)
+(**
+Q: Is "Predicate" syntactic or semantic?
+A: Semantic. There are notions like "Functional symbol", "Predicate symbol", therefore "predicate"="domain property".
+
+Def. "Property" is a function from something to Bool.
+Def. "Predicate" is a property (defined) on the domain of discourse.
+
+
+Idea 1:
+=======
+Large types(a.k.a. large collection expression) are just terms(i.e. expressions) for predicates on the conglomerate of all classes. (Syntactic sugar?)
+
+So a large collection is a predicate on the conglomerate of all classes.
+
+(forall (x:A), phi) 
+<->
+(forall (c:Class), [|A|](x) -> phi[Dec(A)(c)/x])
+
+
+"Class ~~~~~~ (fn _ => true)"
+
+Idea 2:
+=======
+
+Dependent type in the following sense:
+"(if b then 'a' else 0 fi) : (IF b THEN Char ELSE Nat FI)"
+
+Then if-then-else operator must be defined not only on large expressions, but also on large types.
+
+
+(IF b THEN Char ELSE Nat FI)
+===
+(fn x => (if b then isChar(x) else isNat(x) fi))
+
+
+
+
+
+**)
 
 datatype 'a Id =
   id of 'a;
