@@ -564,7 +564,8 @@ Therefore all large collections are required to be non-empty.
 
 datatype
   (
-    'Small_Obj_Expression,
+    'Small_Obj(*no _Expression*),
+    'Large_Obj_Expression,
     'Class,
     'Class_Prop_Fn,
     'Class_Prop_Fn_Expression,
@@ -623,11 +624,14 @@ datatype
   | CpIota  of 'Class_Prop_Fn
 (************)
   (** Modelling of an expression (simulation) **)
-  | CpEnc   of 'Small_Obj_Expression (* === 'SetTerm *)
+  | CpEnc   of 'Small_Obj(*no _Expression*) (* === 'SetTerm *)
   (** use only "Small.Obj.Expression" for this polytype **)
 (************)
   (** free variables of a large object explression **)
+  (* no
   | CpFV    of 'Value
+  *)
+  | CpFV    of 'Large_Obj_Expression
 ;
 
 
@@ -988,7 +992,12 @@ and Fm_LBound_t = (* not "Fm_LBound_Expression_t"*)
 and Class_Expre =
   HC of
     (
-      Small_Obj_Expre sion, (** as "'Small_Obj_Expression"**)
+      Small_Obj_Expre sion, (** as "'Small_Obj"**)
+      (*****
+      Large_Obj_Expression_Expre sion, (** as "'Large_Obj_Expression"**)
+      *****)
+      Large_Obj_Expre sion expre sion, (** as "'Large_Obj_Expression"**)
+      
           Class_Expre sion, (** as "'Class" **)
 (**
     MAYBE BETTER TO KEEP LPredicate?
@@ -1295,7 +1304,10 @@ and
   (** It injects all constants of the type 'a_Expre. **)
   | ELazy   of 'a_expre sion expre sion
   | EVal    of Large_Obj_Expre sion
+  (** EXPLICIT SUBSTITUTION **)
+  (*  round brackets: "phi(t/x)" *)
   | ESubst  of ('a_expre sion) * (Large_Obj_Expre sion) * (Variable_t)
+ (* *)
 and (* The type of semiexpression of the type of expressions of type 'a. *)
 (**
 An auxillary subtype; the type of the primitive expressions of expressions:
@@ -1309,6 +1321,8 @@ An auxillary subtype; the type of the primitive expressions of expressions:
   | HInject of 'w_expression (*Expre sion*) (*transparent?*)
   (** of 'b ? **)
   | HLazy   of 'w_expression expre sion expre sion
+  (** IMPLICIT SUBSTITUTION **)
+  (* square brackets: "phi[t/x]" *)
   | HSubst  of ('w_expression expre sion) * (Large_Obj_Expre sion expre sion) * (Variable_Expre sion)
 
   (**
@@ -1337,6 +1351,18 @@ and Large_Obj_Expre = (* = Half of Value*)
         Small_Obj_Expre sion,
             Class_Expre sion expre sion
       ) Large_Obj_p
+(**** No need! ("ELazy" works instead)
+and Large_Obj_Expression_Expre = (* = Half of Value_Expression*) (** VERY NEW **)
+    HELR of
+      (
+            Class_Expre sion expre sion,
+             Prop_Expre sion expre sion,
+           Family_Expre sion expre sion,
+        Large_Col_Expre sion expre sion,
+        Small_Obj_Expre sion expre sion,
+            Class_Expre sion expre sion expre sion
+      ) Large_Obj_p
+****)
 and
   Small_Obj_Expre =
     HSR of
@@ -1354,6 +1380,25 @@ and
        Large_Obj_Expre sion,
        Large_Obj_Expre sion expre sion
       ) Small_Obj_p
+(**** No need! ("ELazy" works instead)
+and
+  Small_Obj_Expression_Expre = (** VERY NEW **)
+    HESR of
+      (
+       Small_Col_Expre sion expre sion,
+           Class_Expre sion expre sion,
+             Ctx_Expre sion expre sion,
+          Theory_Expre sion expre sion,
+            Unit_Expre sion expre sion,
+            Bool_Expre sion expre sion,
+          String_Expre sion expre sion,
+             Prf_Expre sion expre sion,
+           Restr_Expre sion expre sion,
+            Stmt_Expre sion expre sion,
+       Large_Obj_Expre sion expre sion,
+       Large_Obj_Expre sion expre sion expre sion
+      ) Small_Obj_p
+****)
 and Family_Expre =
     FE_Id (* example: the identity class-function *)
 and

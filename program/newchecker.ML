@@ -1124,7 +1124,9 @@ fun sion_dStr(*_hlp*)
 fun
 (*and*) Expression_Expre_dStr (*transparent*)
  (ae_dStr:(dStr.state) -> 'a_Expression -> string)
- (dsz:dStr.state) (aeh:'a_Expression expre) : string = (
+ (dsz:dStr.state)
+ (aeh:'a_Expression expre)
+ : string = (
  (* ("<"^( *)
   Expression_surround (aqreset dsz) (
     case aeh of
@@ -1155,6 +1157,7 @@ fun
       let
         val iaee_str = "(t o d o)"
         (** ~ (sion_dStr a_EE_dStr a_Expre_dStr dsz iae)**)
+        (* val iaee_str = (a_EE_dStr dsz iae)*)
       in
         (*parenf flag*) (
           (*string_termantiq*) (  
@@ -1245,8 +1248,18 @@ fun Expression_Expression_dStr ? ? ? = ... ;
 
 
 (* (a_EE_dStr_ref : ('a_Expre sion expre sion -> string) ref ) *)
+
+(****)
+
+(**
+TODO: get rid of these functions, and use assign instead
+**)
+
 fun  first_dStr g a_Expre_dStr (dsz:dStr.state) ea = sion_dStr g           a_Expre_dStr (dsz:dStr.state) ea;
 fun higher_dStr XEER  XE = sion_dStr XEER (Expression_Expre_dStr XE);
+
+(****)
+
 fun NumQuote n = EInject (numeral n);
 
 PolyML.use "types/Nat.ML";
@@ -2734,7 +2747,7 @@ fun Large_Col_Expre_dStr dsz lch = (
   case lch of
     HLI lcp => (
   case lcp of
-    OpWoInPr    => lco "LCEWIP"
+    OpWoInPr => lco "LCEWIP"
   | OpProp   => lco "Prop"
   | OpSet    => lco "Set"
   | OpClass  => lco "Class"
@@ -3144,11 +3157,31 @@ fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLR va):Large.Obj.Expre) : string = 
 (*  (optbegin (makestr (dsz:dStr.state) va)) ^*)
   (
   case va of
-    VProp     f => (   Prop.Expression.dStr (dsz:dStr.state) f  )
-  | VClass    c => (  Class.Expression.dStr (dsz:dStr.state) c  )
-  | VClass_Expression    ce => (  Class.Expression.Expression.dStr (dsz:dStr.state) ce  )
+    VProp     f => 
+      (
+          "VProp("
+        ^ (Prop.Expression.dStr (dsz:dStr.state) f)
+        ^ ")"
+      )
+  | VClass    c =>
+      (
+          "VClass("
+        ^ (Class.Expression.dStr (dsz:dStr.state) c)
+        ^ ")"
+      )
+  | VClass_Expression    ce =>
+      (
+          "VClass_Expression("
+        ^ (Class.Expression.Expression.dStr (dsz:dStr.state) ce)
+        ^ ")"
+      )
 (*todo*)
-  | VSmall_Obj sva => ( Small.Obj.Expression.dStr (dsz:dStr.state) sva)
+  | VSmall_Obj sva =>
+      (
+          "VSmall_Obj("
+        ^ (Small.Obj.Expression.dStr (dsz:dStr.state) sva)
+        ^ ")"
+      )
 (*
   | VSet ... => ...
 *)
@@ -3441,7 +3474,7 @@ fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable
   | CpFV loe => (
         (Colorise_Func_Symb "FV")
       ^ ""
-      ^ (Large.Obj.Expression.dStr (flagon dsz) loe)
+      ^ (Large.Obj.Expression.Expression.dStr (flagon dsz) loe)
       ^ ""
     )
 (*
@@ -5695,9 +5728,9 @@ fun Large_Col_Expression_simSubst
   | EInject (HLI q) => Option.map (EInject o HLI) ( 
   case q of
     OpWoInPr => SOME OpWoInPr
-  | OpProp => SOME OpProp
-  | OpSet => SOME OpSet
-  | OpClass => SOME OpClass
+  | OpProp   => SOME OpProp
+  | OpSet    => SOME OpSet
+  | OpClass  => SOME OpClass
   | OpFamily => SOME OpFamily
   | OpSmall (x (*:'Small_Col*)) => ERROR "Large_Col_Expression_simSubst: OBSOLETE"
   | OpConstructor
@@ -10089,15 +10122,20 @@ fun example_predicate_logic () = (
       (EVar vphi)      (*EInject (HP PpBot)*)
       )
       (** (EInject (HP (PpSubst **)
-      (ELazy (ESubst
+      (ELazy ((*ESubst*) (EInject o HSubst)
+      
         (
           (EVar vphi)
         ,
           (*(EVar vt)*)
           (*(EInject (HLR (VClass (EVar vt))))*)
+          (EInject (HInject
           (EInject (HLR (VClass_Expression (EVar vt))))
+          ))
         ,
-          ((*EVar*)(*Variable_id*) vx) (**TODO!**)
+          
+          ((EVar)(*Variable_id*) vx) (**TODO!**)
+          
         )
       ))
       (** ))) **)
@@ -10135,7 +10173,9 @@ fun example_predicate_logic () = (
             (*(TyVariable_id (vx,EVar vA))*)
             ,
             (EInject (HC (CpFV
+            (EInject (HInject
             (EInject (HLR (VClass (EVar vG)))) (*TODO*)
+            ))
             )))
             )
             )))

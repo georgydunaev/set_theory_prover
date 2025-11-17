@@ -162,6 +162,32 @@ fun class_comprehension_axm () = (
         )
       )
     );
+    (***?
+    val rhs2 = (
+      (ELazy
+        (EInject
+        (HSubst
+          (
+            (EVar vphi)
+          ,
+            (***
+            (EInject (HLR (VClass
+              (EVar vk)
+            )))
+            ***)
+            (*(EInject (HInject *)
+            k_classterm
+            (*))*)
+            (*(EInject (EVar vk))*)
+          ,
+            (vx)
+          )
+        )
+        )
+      )
+    );
+    ***)
+
     
     val rhs = (
       (EInject (HP (PpAnd
@@ -3031,7 +3057,7 @@ fun example_set_theory () = (
     val show_types_saved = !show_types;
     (**)
     val _ = (show_types:=false);
-    val _ = (show_types:=true);
+    (*val _ = (show_types:=true);*)
     val _ = newsection
       "Set/class-theoretic foundations of mathematics"
     ;
