@@ -1098,7 +1098,7 @@ fun sion_dStr(*_hlp*)
         val k_typ = (typeof loe);
         val k_dsz = (set_typ k_typ dsz)
         
-        val v_typ = (EInject (HLI OpWIP));
+        val v_typ = (EInject (HLI OpWoInPr));
         val v_typ = (EInject (HLI (OpConstructor (UVariable )))); (*maybe add "expression"*)
                 
         val v_dsz = (set_typ k_typ dsz);
@@ -2734,7 +2734,7 @@ fun Large_Col_Expre_dStr dsz lch = (
   case lch of
     HLI lcp => (
   case lcp of
-    OpWIP    => lco "LCEWIP"
+    OpWoInPr    => lco "LCEWIP"
   | OpProp   => lco "Prop"
   | OpSet    => lco "Set"
   | OpClass  => lco "Class"
@@ -2753,7 +2753,7 @@ Large.Col.Expre.dStr_ref := Large_Col_Expre_dStr;
 
 Large.Col.Expression.dStr_ref := 
 (fn dsz =>
-sion_dStr Large.Col.Expression.Expression.dStr(*_ref*) Large.Col.Expre.dStr (set_typ TWIP(*TWIP*)(*TTheory*) dsz));
+sion_dStr Large.Col.Expression.Expression.dStr(*_ref*) Large.Col.Expre.dStr (set_typ TWoInPr(*TWoInPr*)(*TTheory*) dsz));
 
 
 (**
@@ -2872,7 +2872,7 @@ fun
   case va of
      EVar (v:Variable.t) =>
      (*ERROR "typeof: WIP. (Large.Col) or (pr2 vty) or error? (pr2 vty)? Because...? "*)
-     (**(TWIP (*"typeof_fn"*))**)
+     (**(TWoInPr (*"typeof_fn"*))**)
      (ERROR ("typeof: "^(Variable.dStr dStr_init v)^" is a variable for an arbitrary large object has no fixed large type"))
   | (EInject hva) => half_typeof hva
   | ELazy  _(* :'a_expre sion expre sion*) =>
@@ -3136,7 +3136,7 @@ val _ : unit =
     (
     fn dsz =>
     sion_dStr A_Expression.Expression.Expression.dStr(*_ref*) A_Expression.Expre.dStr
-    (set_typ (*TWIP*)(defatyp A_Expression.large_type_opt) (*.prnt_typ*) dsz)
+    (set_typ (*TWoInPr*)(defatyp A_Expression.large_type_opt) (*.prnt_typ*) dsz)
     );
 ***)
 
@@ -3202,19 +3202,19 @@ fun Theory_Expre_dStr (dsz:dStr.state) (HI th:Theory.Expre) : string = (
 Theory.Expre.dStr_ref := Theory_Expre_dStr;
 
 fun Theory_Expression_dStr (dsz:dStr.state) (eth:Theory.Expression) : string = (
-    sion_dStr Theory.Expression.Expression.dStr(*_ref*) Theory.Expre.dStr (set_typ (*TWIP*)TTheory dsz) eth
+    sion_dStr Theory.Expression.Expression.dStr(*_ref*) Theory.Expre.dStr (set_typ (*TWoInPr*)TTheory dsz) eth
 );
 Theory.Expression.dStr_ref := Theory_Expression_dStr;
 
 
 
 fun TyVariable_Expression_dStr (dsz:dStr.state) (eth:TyVariable.Expression) : string = (
-    sion_dStr TyVariable.Expression.Expression.dStr(*_ref*) TyVariable.Expre.dStr (set_typ (TWIP)(*TTyVariable*) dsz) eth
+    sion_dStr TyVariable.Expression.Expression.dStr(*_ref*) TyVariable.Expre.dStr (set_typ (TWoInPr)(*TTyVariable*) dsz) eth
 );
 TyVariable.Expression.dStr_ref := TyVariable_Expression_dStr;
 
 fun Variable_Expression_dStr (dsz:dStr.state) (eth:Variable.Expression) : string = (
-    sion_dStr Variable.Expression.Expression.dStr(*_ref*) Variable.Expre.dStr (set_typ (TWIP)(*TTyVariable*) dsz) eth
+    sion_dStr Variable.Expression.Expression.dStr(*_ref*) Variable.Expre.dStr (set_typ (TWoInPr)(*TTyVariable*) dsz) eth
 );
 Variable.Expression.dStr_ref := Variable_Expression_dStr;
 
@@ -4061,7 +4061,7 @@ end;
 fun defatyp yo = (
   case yo of
     SOME x => x
-  | NONE   => TWIP
+  | NONE   => TWoInPr
 );
 
 (** FOR EXPRESSIONS ONLY! *)
@@ -4072,7 +4072,7 @@ struct
     (
     fn dsz =>
     sion_dStr A_Expression.Expression.Expression.dStr(*_ref*) A_Expression.Expre.dStr
-    (set_typ (*TWIP*)(defatyp A_Expression.large_type_opt) (*.prnt_typ*) dsz)
+    (set_typ (*TWoInPr*)(defatyp A_Expression.large_type_opt) (*.prnt_typ*) dsz)
     );
   (*
   val _ = print_endl "hi";
@@ -5694,7 +5694,7 @@ fun Large_Col_Expression_simSubst
   | ELazy x  => ERROR "Large_Col_Expression_simSubst 2"
   | EInject (HLI q) => Option.map (EInject o HLI) ( 
   case q of
-    OpWIP => SOME OpWIP
+    OpWoInPr => SOME OpWoInPr
   | OpProp => SOME OpProp
   | OpSet => SOME OpSet
   | OpClass => SOME OpClass

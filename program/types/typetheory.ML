@@ -37,7 +37,14 @@ Then if-then-else operator must be defined not only on large expressions, but al
 (fn x => (if b then isChar(x) else isNat(x) fi))
 
 
+Idea 3:
+=======
 
+"Independent superlarge IF":
+IF : bool * 'a * 'a -> 'a
+
+"Dependent large if":
+if : bool * Value * Value -> Value
 
 
 **)
@@ -296,7 +303,7 @@ datatype
     'LPredicate*)
   ) Large_Col_p =
     (**** Pre-defined conglomerates: ****)
-    OpWIP (** temporary **)
+    OpWoInPr (** temporary **)
   | OpProp (** corresponds to
       "(lam C, (C subset of { {} } ) )", 
       but may be better to keep underspecified
@@ -1455,7 +1462,7 @@ val SYpTheory = smaf UTheory;
 val SYpUn = smaf o UUn;
 val SYpExpression = smaf o UExpression;
 
-val TWIP        = EInject (HLI OpWIP);
+val TWoInPr        = EInject (HLI OpWoInPr);
 val TSet        = EInject (HLI OpSet);
 val TProp       = EInject (HLI OpProp);
 val TClass      = EInject (HLI OpClass);
@@ -1526,7 +1533,7 @@ type dStr_state =
 
 val dStr_init : dStr_state =
 {
-  field_typ               = TWIP(*TClass*),
+  field_typ               = TWoInPr(*TClass*),
   field_already_quoted    = false,
   field_already_variable  = false,
   field_flag              = true,
