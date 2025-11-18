@@ -195,9 +195,9 @@ val eBadSimSubst = "Bad simultaneous substitution.";
 type 'a dStr_lens = (dStr.state, 'a) lens;
 
 val typLens : Large.Col.Expression option dStr_lens = {
-  field_get = fn p => #field_typ p,
+  field_get = fn p => #field_stored_typ p,
   field_set = fn new_typ => fn p => {
-    field_typ              = new_typ,
+    field_stored_typ       = new_typ,
     field_already_quoted   = #field_already_quoted p,
     field_already_variable = #field_already_variable p,
     field_flag             = #field_flag p,
@@ -216,7 +216,7 @@ val aqLens : bool dStr_lens = {
     field_bound = #field_bound p,
     field_cnt   = new_cnt
     *)
-    field_typ              = #field_typ p,
+    field_stored_typ       = #field_stored_typ p,
     field_already_quoted   = new_already_quoted,
     field_already_variable = #field_already_variable p,
     field_flag             = #field_flag p,
@@ -229,7 +229,7 @@ val aqLens : bool dStr_lens = {
 val avLens : bool dStr_lens = {
   field_get = fn p => #field_already_variable p,
   field_set = fn new_already_variable => fn p => {
-    field_typ              = #field_typ p,
+    field_stored_typ       = #field_stored_typ p,
     field_already_quoted   = #field_already_quoted p,
     field_already_variable = new_already_variable,
     field_flag             = #field_flag p,
@@ -242,7 +242,7 @@ val avLens : bool dStr_lens = {
 val flagLens : bool dStr_lens = {
   field_get = fn p => #field_flag p,
   field_set = fn new_flag => fn p => {
-    field_typ              = #field_typ p,
+    field_stored_typ       = #field_stored_typ p,
     field_already_quoted   = #field_already_quoted p,
     field_already_variable = #field_already_variable p,
     field_flag             = new_flag,
@@ -255,7 +255,7 @@ val flagLens : bool dStr_lens = {
 val boundLens : TyVarList dStr_lens = {
   field_get = fn p => #field_bound p,
   field_set = fn new_bound => fn p => {
-    field_typ              = #field_typ p,
+    field_stored_typ       = #field_stored_typ p,
     field_already_quoted   = #field_already_quoted p,
     field_already_variable = #field_already_variable p,
     field_flag             = #field_flag p,
@@ -268,7 +268,7 @@ val boundLens : TyVarList dStr_lens = {
 val isBinderLens : bool dStr_lens = {
   field_get = fn p => #field_isBinder p,
   field_set = fn new_isBinder => fn p => {
-    field_typ              = #field_typ p,
+    field_stored_typ       = #field_stored_typ p,
     field_already_quoted   = #field_already_quoted p,
     field_already_variable = #field_already_variable p,
     field_flag             = #field_flag p,
@@ -281,7 +281,7 @@ val isBinderLens : bool dStr_lens = {
 val suppress_typ_onceLens : bool dStr_lens = {
   field_get = fn p => #field_suppress_typ_once p,
   field_set = fn new_suppress_typ_once => fn p => {
-    field_typ              = #field_typ p,
+    field_stored_typ       = #field_stored_typ p,
     field_already_quoted   = #field_already_quoted p,
     field_already_variable = #field_already_variable p,
     field_flag             = #field_flag p,
@@ -1019,7 +1019,7 @@ fun sion_dStr(*_hlp*)
       (
         alvafu (dsz:dStr.state) (
           (
-            case (#field_typ dsz) of
+            case (#field_stored_typ dsz) of
               SOME ty => (
                 SemanticTyVariable_dStr 
                 ((alqu (alva dsz)):dStr.state)
@@ -3285,7 +3285,7 @@ fun Theory_Expression_dStr (dsz:dStr.state) (eth:Theory.Expression) : string = (
 );
 Theory.Expression.dStr_ref := Theory_Expression_dStr;
 
-fun get_typ_opt (dsz:dStr.state) = (#field_typ dsz);
+fun get_typ_opt (dsz:dStr.state) = (#field_stored_typ dsz);
 
 (*****
 A function that ".Expression" from the large type expression option.

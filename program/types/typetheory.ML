@@ -1573,10 +1573,16 @@ type ('s, 'a) lens = {
   field_set : 'a -> 's -> 's
 }
 
+(**
+field_stored_typ used to have meaning of the _displayed_ type,
+but it turns out that it is better to store _stored_ type
+and (seemingly) cut off part of it for displaying purposes.
 
+It is so, because otherwise the type can be lost if used as a large value which has no large type. (Large value expressions have large type.)
+**)
 type dStr_state =
 {
-  field_typ               : Large_Col_Expre sion option,
+  field_stored_typ        : Large_Col_Expre sion option,
   field_already_quoted    : bool,
   field_already_variable  : bool,
   field_flag              : bool,
@@ -1598,7 +1604,7 @@ type dStr_state =
 
 val dStr_init : dStr_state =
 {
-  field_typ               = (**NONE**) SOME TWoInPr(*TClass*),
+  field_stored_typ               = (**NONE**) SOME TWoInPr(*TClass*),
   field_already_quoted    = false,
   field_already_variable  = false,
   field_flag              = true,
