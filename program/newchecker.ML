@@ -292,7 +292,7 @@ val suppress_typ_onceLens : bool dStr_lens = {
 }
 
 
-fun set_typ ty dsz = (#field_set typLens) (ty) dsz;
+fun set_typ_opt ty_opt dsz = (#field_set typLens) (ty_opt) dsz;
 
 fun alqu    dsz = (#field_set aqLens) (true ) dsz;
 fun aqreset dsz = (#field_set aqLens) (false) dsz;(*change name*)
@@ -1103,12 +1103,12 @@ fun sion_dStr(*_hlp*)
         (*val k_typ = TClass_Expression;*)
         
         val k_typ = (typeof loe);
-        val k_dsz = (set_typ (SOME k_typ) dsz)
+        val k_dsz = (set_typ_opt (SOME k_typ) dsz)
         
         val v_typ = (EInject (HLI OpWoInPr));
         val v_typ = (EInject (HLI (OpConstructor (UVariable )))); (*maybe add "expression"*)
                 
-        val v_dsz = (set_typ (SOME v_typ) dsz);
+        val v_dsz = (set_typ_opt (SOME v_typ) dsz);
         val iae_str = (sion_dStr a_EE_dStr a_Expre_dStr dsz iae)
       in
         (*parenf flag*) (
@@ -2776,7 +2776,7 @@ Large.Col.Expre.dStr_ref := Large_Col_Expre_dStr;
 
 Large.Col.Expression.dStr_ref := 
 (fn dsz =>
-sion_dStr Large.Col.Expression.Expression.dStr(*_ref*) Large.Col.Expre.dStr (set_typ (NONE)(*TLarge_Col*)(*TWoInPr*)(*TTheory*) dsz));
+sion_dStr Large.Col.Expression.Expression.dStr(*_ref*) Large.Col.Expre.dStr (set_typ_opt (NONE)(*TLarge_Col*)(*TWoInPr*)(*TTheory*) dsz));
 
 
 (**
@@ -3120,19 +3120,55 @@ fun Small_Obj_Expre_dStr
   (
   case sva of
   (*|  VVariable v => "(todo Large.Obj.Expression.dStr)"*)
-    SDpCtx      c => (   Ctx.Expression.dStr (dsz:dStr.state) c  )
-  | SDpTheory  th => (Theory.Expression.dStr (dsz:dStr.state) th )
-  | SDpPrf      p => "(todo Prf_dStr)"(* Prf_dStr bound p *)
-  | SDpRestr    r => ( Restr.Expression.dStr (dsz:dStr.state) r  )
-  | SDpStmt    s' => (  Stmt.Expression.dStr (dsz:dStr.state) s' )
+    SDpCtx      c => 
+      (
+          "SDpCtx"
+        ^ "("
+        ^ (Ctx.Expression.dStr (dsz:dStr.state) c)
+        ^ ")"
+      )
+  | SDpTheory  th =>
+      (
+          "SDpTheory"
+        ^ "("
+        ^ (Theory.Expression.dStr (dsz:dStr.state) th)
+        ^ ")"
+      )
+
+  | SDpPrf      p =>(* Prf_dStr bound p *)
+      (
+          "SDpPrf"
+        ^ "("
+        ^ "(todo Prf_dStr)"
+        ^ ")"
+      )
+  | SDpRestr    r =>
+      (
+          "SDpRestr"
+        ^ "("
+        ^ (Restr.Expression.dStr (dsz:dStr.state) r)
+        ^ ")"
+      )
+
+  | SDpStmt    s' =>
+      (
+          "SDpStmt"
+        ^ "("
+        ^ (Stmt.Expression.dStr (dsz:dStr.state) s')
+        ^ ")"
+      )
   (*
   | SDpProp     f => (   Prop_Expression_dStr (dsz:dStr.state) f  )
   *)
-  | SDpExpression loe => (
-        ""(*"<|"*)
-      ^ (Large.Obj.Expression.dStr (dsz:dStr.state) loe)
-      ^ ""(*"|>"*)
-    )
+  | SDpExpression loe =>
+      (
+          "SDpExpression"
+        ^ "("
+        (*  ""(*"<|"*) *)
+        ^ (Large.Obj.Expression.dStr (dsz:dStr.state) loe)
+        (*^ ""(*"|>"*) *)
+        ^ ")"
+      )
   | SDpDec (t,ty) => (
         (
           Colorise
@@ -3159,7 +3195,7 @@ val _ : unit =
     (
     fn dsz =>
     sion_dStr A_Expression.Expression.Expression.dStr(*_ref*) A_Expression.Expre.dStr
-    (set_typ (*TWoInPr*)(defatyp A_Expression.large_type_opt) (*.prnt_typ*) dsz)
+    (set_typ_opt (*TWoInPr*)(defatyp A_Expression.large_type_opt) (*.prnt_typ*) dsz)
     );
 ***)
 
@@ -3245,7 +3281,7 @@ fun Theory_Expre_dStr (dsz:dStr.state) (HI th:Theory.Expre) : string = (
 Theory.Expre.dStr_ref := Theory_Expre_dStr;
 
 fun Theory_Expression_dStr (dsz:dStr.state) (eth:Theory.Expression) : string = (
-    sion_dStr Theory.Expression.Expression.dStr(*_ref*) Theory.Expre.dStr (set_typ (*TWoInPr*)(SOME TTheory) dsz) eth
+    sion_dStr Theory.Expression.Expression.dStr(*_ref*) Theory.Expre.dStr (set_typ_opt (*TWoInPr*)(SOME TTheory) dsz) eth
 );
 Theory.Expression.dStr_ref := Theory_Expression_dStr;
 
@@ -3253,24 +3289,44 @@ fun get_typ_opt (dsz:dStr.state) = (#field_typ dsz);
 
 (*****
 A function that ".Expression" from the large type expression option.
+
+(It is still a question whether it should be like this.)
 *****)
 fun cutoffexpr (dsz:dStr.state) : dStr.state = (
   let
-    val ty_opt = get_typ_opt dsz
+    val ty_opt     = get_typ_opt dsz
     val ty_opt_new = ty_opt; (**TODO!**)
+    
+    val ty_opt_new = (
+      case ty_opt of
+        NONE    => NONE
+      | SOME ty => (
+      case ty of
+        (EInject (HLI (OpConstructor (UExpression ty)))) =>
+          (SOME ty)
+      | _ => (
+         (*(ERROR "failed to determine the type")*)
+         NONE
+         (*
+           in case of any problems here, 
+           change to just <NONE>
+         *)
+         )
+      )
+      );
   in
-    (set_typ ty_opt_new dsz)
+    (set_typ_opt ty_opt_new dsz)
   end
 );
 
 
 fun TyVariable_Expression_dStr (dsz:dStr.state) (eth:TyVariable.Expression) : string = (
-    sion_dStr TyVariable.Expression.Expression.dStr(*_ref*) TyVariable.Expre.dStr (set_typ (SOME TWoInPr) (*(SOME TgenericTyVariable)*)(*TTyVariable*) dsz) eth
+    sion_dStr TyVariable.Expression.Expression.dStr(*_ref*) TyVariable.Expre.dStr (cutoffexpr dsz) (*(set_typ_opt (SOME TWoInPr) (*(SOME TgenericTyVariable)*)(*TTyVariable*) dsz)*) eth
 );
 TyVariable.Expression.dStr_ref := TyVariable_Expression_dStr;
 
 fun Variable_Expression_dStr (dsz:dStr.state) (eth:Variable.Expression) : string = (
-    sion_dStr Variable.Expression.Expression.dStr(*_ref*) Variable.Expre.dStr (set_typ (SOME TVariable)(*TTyVariable*) dsz) eth
+    sion_dStr Variable.Expression.Expression.dStr(*_ref*) Variable.Expre.dStr (set_typ_opt (SOME TVariable)(*TTyVariable*) dsz) eth
 );
 Variable.Expression.dStr_ref := Variable_Expression_dStr;
 
@@ -3552,7 +3608,7 @@ val _ : unit =
 *)
 
 fun Class_Expression_dStr (dsz:dStr.state) (eth:Class.Expression) : string = (
-    sion_dStr Class.Expression.Expression.dStr(*_ref*) Class.Expre.dStr (set_typ (SOME TClass) dsz) eth
+    sion_dStr Class.Expression.Expression.dStr(*_ref*) Class.Expre.dStr (set_typ_opt (SOME TClass) dsz) eth
 );
 Class.Expression.dStr_ref := Class_Expression_dStr;
 
@@ -4012,14 +4068,14 @@ end
     | PpFFI (fe, uee, ve) => (
       let
         val phi_typ = TProp_Expression(*(typeof fe)*);
-        val phi_dsz = (set_typ (SOME phi_typ) dsz);
+        val phi_dsz = (set_typ_opt (SOME phi_typ) dsz);
         
         val k_typ = TClass_Expression(*(typeof uee)*);
-        val k_dsz = (set_typ (SOME k_typ) dsz);
+        val k_dsz = (set_typ_opt (SOME k_typ) dsz);
         
         val v_typ = (EInject (HLI (OpConstructor (UTyVariable TClass))));
         val v_typ = (EInject (HLI (OpConstructor (UVariable))));
-        val v_dsz = (set_typ (SOME v_typ) dsz);
+        val v_dsz = (set_typ_opt (SOME v_typ) dsz);
       in
         (
           "FFI"
@@ -4052,7 +4108,7 @@ fun Prop_Expression_dStr (dsz:dStr.state) (eth:Prop.Expression) : string = (
     sion_dStr
     Prop.Expression.Expression.dStr(*_ref*)
     Prop.Expre.dStr
-    (set_typ (SOME TProp) dsz)
+    (set_typ_opt (SOME TProp) dsz)
     eth
 );
 
@@ -4130,7 +4186,7 @@ struct
     (
     fn dsz =>
     sion_dStr A_Expression.Expression.Expression.dStr(*_ref*) A_Expression.Expre.dStr
-    (set_typ (*TWoInPr*)((*defatyp*) A_Expression.large_type_opt) (*.prnt_typ*) dsz)
+    (set_typ_opt (*TWoInPr*)((*defatyp*) A_Expression.large_type_opt) (*.prnt_typ*) dsz)
     );
   (*
   val _ = print_endl "hi";
@@ -10078,7 +10134,7 @@ fun example_predicate_logic () = (
   let
     open GlobVar;
     val show_types_saved = !show_types;
-    val _ = (show_types:=false);
+    val _ = (show_types:=(not false));
     val _ = newsection
       "Metalogical laws"
     ;
@@ -10188,6 +10244,8 @@ fun example_predicate_logic () = (
       "Generalisation (WIP)"
     );
 
+    fun VCtx ce = VSmall_Obj (EInject (HSR (SDpCtx ce)));
+    
     val f000 = (
             (EInject (HP (PpNeg
             (EInject (HP (PpIn
@@ -10199,7 +10257,7 @@ fun example_predicate_logic () = (
             ,
             (EInject (HC (CpFV
             (EInject (HInject
-            (EInject (HLR (VClass (EVar vG)))) (*TODO*)
+            (EInject (HLR (VCtx (ELazy (EVar vG))))) (*TODO*)
             ))
             )))
             )
