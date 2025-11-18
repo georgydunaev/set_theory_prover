@@ -1543,6 +1543,11 @@ val TCtx_Expression =
 val TVariable =
    (EInject (HLI (OpConstructor (UVariable))));
 
+(** wrong?
+val TTyVariable =
+   (EInject (HLI (OpConstructor (UTyVariable))));
+**)
+
 (** wrong:
 "
 val TLarge_Col = TWoInPr;

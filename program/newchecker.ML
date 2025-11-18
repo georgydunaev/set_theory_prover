@@ -3249,15 +3249,28 @@ fun Theory_Expression_dStr (dsz:dStr.state) (eth:Theory.Expression) : string = (
 );
 Theory.Expression.dStr_ref := Theory_Expression_dStr;
 
+fun get_typ_opt (dsz:dStr.state) = (#field_typ dsz);
+
+(*****
+A function that ".Expression" from the large type expression option.
+*****)
+fun cutoffexpr (dsz:dStr.state) : dStr.state = (
+  let
+    val ty_opt = get_typ_opt dsz
+    val ty_opt_new = ty_opt; (**TODO!**)
+  in
+    (set_typ ty_opt_new dsz)
+  end
+);
 
 
 fun TyVariable_Expression_dStr (dsz:dStr.state) (eth:TyVariable.Expression) : string = (
-    sion_dStr TyVariable.Expression.Expression.dStr(*_ref*) TyVariable.Expre.dStr (set_typ (SOME TWoInPr)(*TTyVariable*) dsz) eth
+    sion_dStr TyVariable.Expression.Expression.dStr(*_ref*) TyVariable.Expre.dStr (set_typ (SOME TWoInPr) (*(SOME TgenericTyVariable)*)(*TTyVariable*) dsz) eth
 );
 TyVariable.Expression.dStr_ref := TyVariable_Expression_dStr;
 
 fun Variable_Expression_dStr (dsz:dStr.state) (eth:Variable.Expression) : string = (
-    sion_dStr Variable.Expression.Expression.dStr(*_ref*) Variable.Expre.dStr (set_typ (SOME TWoInPr)(*TTyVariable*) dsz) eth
+    sion_dStr Variable.Expression.Expression.dStr(*_ref*) Variable.Expre.dStr (set_typ (SOME TVariable)(*TTyVariable*) dsz) eth
 );
 Variable.Expression.dStr_ref := Variable_Expression_dStr;
 
