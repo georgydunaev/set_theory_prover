@@ -194,7 +194,7 @@ val eBadSimSubst = "Bad simultaneous substitution.";
 
 type 'a dStr_lens = (dStr.state, 'a) lens;
 
-val typLens : Large.Col.Expression dStr_lens = {
+val typLens : Large.Col.Expression option dStr_lens = {
   field_get = fn p => #field_typ p,
   field_set = fn new_typ => fn p => {
     field_typ              = new_typ,
@@ -1019,9 +1019,16 @@ fun sion_dStr(*_hlp*)
       (
         alvafu (dsz:dStr.state) (
           (
-            SemanticTyVariable_dStr 
-            ((alqu (alva dsz)):dStr.state)
-            (TyVariable_id (v,(#field_typ dsz)))
+            case (#field_typ dsz) of
+              SOME ty => (
+                SemanticTyVariable_dStr 
+                ((alqu (alva dsz)):dStr.state)
+                (TyVariable_id (v,ty))
+              )
+            | NONE => (
+                  (Variable.dStr dsz v)
+                ^ "(has no type)"
+              )
           )
         )
       )
@@ -1096,12 +1103,12 @@ fun sion_dStr(*_hlp*)
         (*val k_typ = TClass_Expression;*)
         
         val k_typ = (typeof loe);
-        val k_dsz = (set_typ k_typ dsz)
+        val k_dsz = (set_typ (SOME k_typ) dsz)
         
         val v_typ = (EInject (HLI OpWoInPr));
         val v_typ = (EInject (HLI (OpConstructor (UVariable )))); (*maybe add "expression"*)
                 
-        val v_dsz = (set_typ k_typ dsz);
+        val v_dsz = (set_typ (SOME v_typ) dsz);
         val iae_str = (sion_dStr a_EE_dStr a_Expre_dStr dsz iae)
       in
         (*parenf flag*) (
@@ -2764,9 +2771,12 @@ fun Large_Col_Expre_dStr dsz lch = (
 );
 Large.Col.Expre.dStr_ref := Large_Col_Expre_dStr;
 
+
+(** it used to be "val TLarge_Col = TWoInPr;" **)
+
 Large.Col.Expression.dStr_ref := 
 (fn dsz =>
-sion_dStr Large.Col.Expression.Expression.dStr(*_ref*) Large.Col.Expre.dStr (set_typ TWoInPr(*TWoInPr*)(*TTheory*) dsz));
+sion_dStr Large.Col.Expression.Expression.dStr(*_ref*) Large.Col.Expre.dStr (set_typ (NONE)(*TLarge_Col*)(*TWoInPr*)(*TTheory*) dsz));
 
 
 (**
@@ -3235,19 +3245,19 @@ fun Theory_Expre_dStr (dsz:dStr.state) (HI th:Theory.Expre) : string = (
 Theory.Expre.dStr_ref := Theory_Expre_dStr;
 
 fun Theory_Expression_dStr (dsz:dStr.state) (eth:Theory.Expression) : string = (
-    sion_dStr Theory.Expression.Expression.dStr(*_ref*) Theory.Expre.dStr (set_typ (*TWoInPr*)TTheory dsz) eth
+    sion_dStr Theory.Expression.Expression.dStr(*_ref*) Theory.Expre.dStr (set_typ (*TWoInPr*)(SOME TTheory) dsz) eth
 );
 Theory.Expression.dStr_ref := Theory_Expression_dStr;
 
 
 
 fun TyVariable_Expression_dStr (dsz:dStr.state) (eth:TyVariable.Expression) : string = (
-    sion_dStr TyVariable.Expression.Expression.dStr(*_ref*) TyVariable.Expre.dStr (set_typ (TWoInPr)(*TTyVariable*) dsz) eth
+    sion_dStr TyVariable.Expression.Expression.dStr(*_ref*) TyVariable.Expre.dStr (set_typ (SOME TWoInPr)(*TTyVariable*) dsz) eth
 );
 TyVariable.Expression.dStr_ref := TyVariable_Expression_dStr;
 
 fun Variable_Expression_dStr (dsz:dStr.state) (eth:Variable.Expression) : string = (
-    sion_dStr Variable.Expression.Expression.dStr(*_ref*) Variable.Expre.dStr (set_typ (TWoInPr)(*TTyVariable*) dsz) eth
+    sion_dStr Variable.Expression.Expression.dStr(*_ref*) Variable.Expre.dStr (set_typ (SOME TWoInPr)(*TTyVariable*) dsz) eth
 );
 Variable.Expression.dStr_ref := Variable_Expression_dStr;
 
@@ -3529,7 +3539,7 @@ val _ : unit =
 *)
 
 fun Class_Expression_dStr (dsz:dStr.state) (eth:Class.Expression) : string = (
-    sion_dStr Class.Expression.Expression.dStr(*_ref*) Class.Expre.dStr (set_typ TClass dsz) eth
+    sion_dStr Class.Expression.Expression.dStr(*_ref*) Class.Expre.dStr (set_typ (SOME TClass) dsz) eth
 );
 Class.Expression.dStr_ref := Class_Expression_dStr;
 
@@ -3989,14 +3999,14 @@ end
     | PpFFI (fe, uee, ve) => (
       let
         val phi_typ = TProp_Expression(*(typeof fe)*);
-        val phi_dsz = (set_typ phi_typ dsz);
+        val phi_dsz = (set_typ (SOME phi_typ) dsz);
         
         val k_typ = TClass_Expression(*(typeof uee)*);
-        val k_dsz = (set_typ k_typ dsz);
+        val k_dsz = (set_typ (SOME k_typ) dsz);
         
         val v_typ = (EInject (HLI (OpConstructor (UTyVariable TClass))));
         val v_typ = (EInject (HLI (OpConstructor (UVariable))));
-        val v_dsz = (set_typ v_typ dsz);
+        val v_dsz = (set_typ (SOME v_typ) dsz);
       in
         (
           "FFI"
@@ -4029,7 +4039,7 @@ fun Prop_Expression_dStr (dsz:dStr.state) (eth:Prop.Expression) : string = (
     sion_dStr
     Prop.Expression.Expression.dStr(*_ref*)
     Prop.Expre.dStr
-    (set_typ TProp dsz)
+    (set_typ (SOME TProp) dsz)
     eth
 );
 
@@ -4091,11 +4101,13 @@ sig
   val large_type_opt : Large_Col_Expre sion option;
 end;
 
+(** (no need anymore)
 fun defatyp yo = (
   case yo of
     SOME x => x
   | NONE   => TWoInPr
 );
+**)
 
 (** FOR EXPRESSIONS ONLY! *)
 functor Assign1 (A_Expression:Assign1Sig) =
@@ -4105,7 +4117,7 @@ struct
     (
     fn dsz =>
     sion_dStr A_Expression.Expression.Expression.dStr(*_ref*) A_Expression.Expre.dStr
-    (set_typ (*TWoInPr*)(defatyp A_Expression.large_type_opt) (*.prnt_typ*) dsz)
+    (set_typ (*TWoInPr*)((*defatyp*) A_Expression.large_type_opt) (*.prnt_typ*) dsz)
     );
   (*
   val _ = print_endl "hi";

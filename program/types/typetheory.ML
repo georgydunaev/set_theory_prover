@@ -1507,7 +1507,7 @@ val SYpTheory = smaf UTheory;
 val SYpUn = smaf o UUn;
 val SYpExpression = smaf o UExpression;
 
-val TWoInPr        = EInject (HLI OpWoInPr);
+val TWoInPr     = EInject (HLI OpWoInPr);
 val TSet        = EInject (HLI OpSet);
 val TProp       = EInject (HLI OpProp);
 val TClass      = EInject (HLI OpClass);
@@ -1542,6 +1542,21 @@ val TCtx_Expression =
    
 val TVariable =
    (EInject (HLI (OpConstructor (UVariable))));
+
+(** wrong:
+"
+val TLarge_Col = TWoInPr;
+"
+or
+"
+val TLarge_Col =
+   (EInject (HLI (OpConstructor (UTheory))));
+"
+Variables for arbitrary large collection must not have a large type due to Russel's paradox.
+
+(TODO: double check it)
+
+*)
 (***)
 
 
@@ -1556,7 +1571,7 @@ type ('s, 'a) lens = {
 
 type dStr_state =
 {
-  field_typ               : Large_Col_Expre sion,
+  field_typ               : Large_Col_Expre sion option,
   field_already_quoted    : bool,
   field_already_variable  : bool,
   field_flag              : bool,
@@ -1578,7 +1593,7 @@ type dStr_state =
 
 val dStr_init : dStr_state =
 {
-  field_typ               = TWoInPr(*TClass*),
+  field_typ               = (**NONE**) SOME TWoInPr(*TClass*),
   field_already_quoted    = false,
   field_already_variable  = false,
   field_flag              = true,
