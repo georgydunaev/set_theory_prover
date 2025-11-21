@@ -192,123 +192,8 @@ val ePropTermNotFound  = "Formula not found in ctx.";
 val eBadSimSubst = "Bad simultaneous substitution.";
 
 
-type 'a dStr_lens = (dStr.state, 'a) lens;
+PolyML.use "types/lense.ML";
 
-val typLens : Large.Col.Expression option dStr_lens = {
-  field_get = fn p => #field_stored_typ p,
-  field_set = fn new_typ => fn p => {
-    field_stored_typ       = new_typ,
-    field_already_quoted   = #field_already_quoted p,
-    field_already_variable = #field_already_variable p,
-    field_flag             = #field_flag p,
-    field_bound            = #field_bound p,
-    field_isBinder         = #field_isBinder p,
-    field_suppress_typ_once= #field_suppress_typ_once p
-  }
-}
-
-
-val aqLens : bool dStr_lens = {
-  field_get = fn p => #field_already_quoted p,
-  field_set = fn new_already_quoted => fn p => {
-    (*
-    field_cur   = #field_cur   p,
-    field_bound = #field_bound p,
-    field_cnt   = new_cnt
-    *)
-    field_stored_typ       = #field_stored_typ p,
-    field_already_quoted   = new_already_quoted,
-    field_already_variable = #field_already_variable p,
-    field_flag             = #field_flag p,
-    field_bound            = #field_bound p,
-    field_isBinder         = #field_isBinder p,
-    field_suppress_typ_once= #field_suppress_typ_once p
-  }
-}
-
-val avLens : bool dStr_lens = {
-  field_get = fn p => #field_already_variable p,
-  field_set = fn new_already_variable => fn p => {
-    field_stored_typ       = #field_stored_typ p,
-    field_already_quoted   = #field_already_quoted p,
-    field_already_variable = new_already_variable,
-    field_flag             = #field_flag p,
-    field_bound            = #field_bound p,
-    field_isBinder         = #field_isBinder p,
-    field_suppress_typ_once= #field_suppress_typ_once p
-  }
-}
-
-val flagLens : bool dStr_lens = {
-  field_get = fn p => #field_flag p,
-  field_set = fn new_flag => fn p => {
-    field_stored_typ       = #field_stored_typ p,
-    field_already_quoted   = #field_already_quoted p,
-    field_already_variable = #field_already_variable p,
-    field_flag             = new_flag,
-    field_bound            = #field_bound p,
-    field_isBinder         = #field_isBinder p,
-    field_suppress_typ_once= #field_suppress_typ_once p
-  }
-}
-
-val boundLens : TyVarList dStr_lens = {
-  field_get = fn p => #field_bound p,
-  field_set = fn new_bound => fn p => {
-    field_stored_typ       = #field_stored_typ p,
-    field_already_quoted   = #field_already_quoted p,
-    field_already_variable = #field_already_variable p,
-    field_flag             = #field_flag p,
-    field_bound            = new_bound,
-    field_isBinder         = #field_isBinder p,
-    field_suppress_typ_once= #field_suppress_typ_once p
-  }
-}
-
-val isBinderLens : bool dStr_lens = {
-  field_get = fn p => #field_isBinder p,
-  field_set = fn new_isBinder => fn p => {
-    field_stored_typ       = #field_stored_typ p,
-    field_already_quoted   = #field_already_quoted p,
-    field_already_variable = #field_already_variable p,
-    field_flag             = #field_flag p,
-    field_bound            = #field_bound p,
-    field_isBinder         = new_isBinder,
-    field_suppress_typ_once= #field_suppress_typ_once p
-  }
-}
-
-val suppress_typ_onceLens : bool dStr_lens = {
-  field_get = fn p => #field_suppress_typ_once p,
-  field_set = fn new_suppress_typ_once => fn p => {
-    field_stored_typ       = #field_stored_typ p,
-    field_already_quoted   = #field_already_quoted p,
-    field_already_variable = #field_already_variable p,
-    field_flag             = #field_flag p,
-    field_bound            = #field_bound p,
-    field_isBinder         = #field_isBinder p,
-    field_suppress_typ_once= new_suppress_typ_once
-  }
-}
-
-
-fun set_typ_opt ty_opt dsz = (#field_set typLens) (ty_opt) dsz;
-
-fun alqu    dsz = (#field_set aqLens) (true ) dsz;
-fun aqreset dsz = (#field_set aqLens) (false) dsz;(*change name*)
-
-fun alva    dsz = (#field_set avLens) (true ) dsz;
-fun nova    dsz = (#field_set avLens) (false) dsz;
-
-fun flagon   dsz = (#field_set flagLens) (true ) dsz;
-fun flagoff  dsz = (#field_set flagLens) (false) dsz;
-
-
-fun mkbound dsz = (#field_set isBinderLens) (true ) dsz;
-fun mkfree  dsz = (#field_set isBinderLens) (false) dsz;
-
-fun mksupp    dsz = (#field_set suppress_typ_onceLens) (true ) dsz;
-fun mkunsupp  dsz = (#field_set suppress_typ_onceLens) (false) dsz;
 
 
 fun addbound
@@ -765,8 +650,16 @@ val show_types : bool ref = ref true;
 (**)
 
 
-fun SyntacticTyVariable_dStr (dsz:dStr.state) (tyv:TyVariable) (syn_v:TyVariable): string = (
-case tyv of
+fun anotherexpr tyv = (
+  case tyv of
+    TyVariable_id (v, ty) => TyVariable_id (v, addexpr ty) 
+);
+
+(****
+OPTIONAL/RED/STORED/SYNTACTIC typed variable printer:
+****)
+fun SyntacticTyVariable_dStr (dsz:dStr.state) (tyv:TyVariable) (syn_tyv:TyVariable): string = (
+case syn_tyv of
   TyVariable_id (v, ty) =>
   (
   let
@@ -774,7 +667,11 @@ case tyv of
     val t_str = (
     let
       val s = (Variable.dStr dsz v);
-      val b = (List.exists (fn x => x = tyv) (#field_bound dsz));
+      val b = (List.exists (fn x => anotherexpr x = tyv) (#field_bound dsz));
+(*
+      val another_tyv = TyVariable_id (v, addexpr ty)
+      val b = (List.exists (fn x => x = another_tyv) (#field_bound dsz));
+*)
       val col = 
         (
           if (b orelse isBinder) then
@@ -805,6 +702,9 @@ case tyv of
   )
 );
 
+(****
+OBLIGATORY/BLUE/DISPLAYED/SEMANTIC typed variable printer:
+****)
 
 fun SemanticTyVariable_dStr (dsz:dStr.state) (tyv:TyVariable) : string = (
 case tyv of
@@ -815,10 +715,21 @@ case tyv of
     val t_str = (
     let
       (*val s = (Variable.dStr dsz v);*)
-      val syn_v = TyVariable_id (v,  EInject (HLI (OpConstructor (UTyVariable ty))));
-      val s = (SyntacticTyVariable_dStr dsz tyv syn_v);
+      val syn_tyv = 
+        TyVariable_id (v,  EInject (HLI (OpConstructor (
+        
+        (if isBinder then Us_Variable else UExpression)
+        
+        ty))));
       
-      val b = (List.exists (fn x => x = tyv) (#field_bound dsz));
+      
+      val s = (SyntacticTyVariable_dStr dsz tyv syn_tyv);
+      
+(*
+      val another_tyv = TyVariable_id (v, addexpr ty) 
+*)      
+      val b = (List.exists (fn x => anotherexpr x = tyv) (#field_bound dsz));
+
       val col = 
         (
           if (b orelse isBinder) then
@@ -868,7 +779,7 @@ fun TyVariable_Expre_dStr (dsz:dStr.state) (tyvh:TyVariable.Expre) : string = (
     let
       (*val s = (Variable.dStr dsz v);*)
       (*
-      val syn_v = TyVariable_id (v,  EInject (HLI (OpConstructor (UTyVariable ty))));
+      val syn_v = TyVariable_id (v,  EInject (HLI (OpConstructor (Us_Variable ty))));
       val s = (SyntacticTyVariable_dStr dsz tyv syn_v);
       
       val b = (List.exists (fn x => x = tyv) (#field_bound dsz));
@@ -1000,8 +911,11 @@ val true = false;
 val false = a;
 *)
 
-
-
+(**
+Store everything,
+the just cut off the last 
+".Expression" or ".Variable"
+**)
 fun sion_dStr(*_hlp*)
   (*a_dStr:'a -> string*)
   (a_EE_dStr(*_ref*): (dStr.state -> ('a_Expre sion expre sion) -> string)(*ref*) )
@@ -1009,6 +923,11 @@ fun sion_dStr(*_hlp*)
   (dsz:dStr.state)
   (ae:'a_Expre sion)
   : string = (
+  let
+    val orig_typ = (#field_stored_typ(*_opt*) dsz)
+    val orig_dsz = dsz
+    val dsz = set_stored_typ_opt (SOME TLOST) dsz
+  in 
 (* print <...> not here! *)
   case (ae:'a_Expre sion) of
     EVar    (v:Variable) =>
@@ -1019,10 +938,14 @@ fun sion_dStr(*_hlp*)
       (
         alvafu (dsz:dStr.state) (
           (
-            case (#field_stored_typ dsz) of
+            case orig_typ of
               SOME ty => (
                 SemanticTyVariable_dStr 
-                ((alqu (alva dsz)):dStr.state)
+                ((alqu (alva 
+                (**?set_stored_typ_opt (addvari orig_typ)**)
+                (**orig_dsz**)
+                dsz
+                )):dStr.state)
                 (TyVariable_id (v,ty))
               )
             | NONE => (
@@ -1084,7 +1007,16 @@ fun sion_dStr(*_hlp*)
             (
               (*!*)
               a_EE_dStr(*_ref*) 
-              ((*aqreset*) ((*nova*) dsz):dStr.state)
+              (
+                (set_stored_typ_opt (Option.map addexpr orig_typ)
+                ((*aqreset*)
+                ((*nova*) 
+                dsz
+                )
+                )
+                )
+                :dStr.state
+              )
               y
             )
           end
@@ -1103,12 +1035,15 @@ fun sion_dStr(*_hlp*)
         (*val k_typ = TClass_Expression;*)
         
         val k_typ = (typeof loe);
-        val k_dsz = (set_typ_opt (SOME k_typ) dsz)
+        val k_dsz = (set_stored_typ_opt  (SOME (addexpr k_typ)) dsz)
         
         val v_typ = (EInject (HLI OpWoInPr));
         val v_typ = (EInject (HLI (OpConstructor (UVariable )))); (*maybe add "expression"*)
                 
-        val v_dsz = (set_typ_opt (SOME v_typ) dsz);
+        val v_dsz = (set_stored_typ_opt  (SOME (addexpr v_typ)) dsz);
+        (**
+        val iae_typ = ?;
+        **)
         val iae_str = (sion_dStr a_EE_dStr a_Expre_dStr dsz iae)
       in
         (*parenf flag*) (
@@ -1125,6 +1060,7 @@ fun sion_dStr(*_hlp*)
       end
     )
   | _ => ERROR "match: sion_dStr"
+  end
 );
 
 
@@ -2722,7 +2658,7 @@ fun Constructors_dStr_mk f_Large_Col_Expre_dStr dsz co =
      )
    )
   | UVariable => (sco "Variable")
-  | UTyVariable  (lce)  (*of 'Large_Col*) (** special case **)
+  | Us_Variable  (lce)  (*of 'Large_Col*) (** special case **)
    =>
    (
      (*apply_synonym*)
@@ -2755,6 +2691,7 @@ fun Large_Col_Expre_dStr dsz lch = (
     HLI lcp => (
   case lcp of
     OpWoInPr => lco "LCEWIP"
+  | OpLOST   => lco "THE TYPE IS LOST!"
   | OpProp   => lco "Prop"
   | OpSet    => lco "Set"
   | OpClass  => lco "Class"
@@ -2776,7 +2713,7 @@ Large.Col.Expre.dStr_ref := Large_Col_Expre_dStr;
 
 Large.Col.Expression.dStr_ref := 
 (fn dsz =>
-sion_dStr Large.Col.Expression.Expression.dStr(*_ref*) Large.Col.Expre.dStr (set_typ_opt (NONE)(*TLarge_Col*)(*TWoInPr*)(*TTheory*) dsz));
+sion_dStr Large.Col.Expression.Expression.dStr(*_ref*) Large.Col.Expre.dStr (set_stored_typ_opt  (SOME TType)(*NONE*)(*TLarge_Col*)(*TWoInPr*)(*TTheory*) dsz));
 
 
 (**
@@ -3195,7 +3132,7 @@ val _ : unit =
     (
     fn dsz =>
     sion_dStr A_Expression.Expression.Expression.dStr(*_ref*) A_Expression.Expre.dStr
-    (set_typ_opt (*TWoInPr*)(defatyp A_Expression.large_type_opt) (*.prnt_typ*) dsz)
+    (set_stored_typ_opt  (*TWoInPr*)(defatyp A_Expression.large_type_opt) (*.prnt_typ*) dsz)
     );
 ***)
 
@@ -3281,12 +3218,13 @@ fun Theory_Expre_dStr (dsz:dStr.state) (HI th:Theory.Expre) : string = (
 Theory.Expre.dStr_ref := Theory_Expre_dStr;
 
 fun Theory_Expression_dStr (dsz:dStr.state) (eth:Theory.Expression) : string = (
-    sion_dStr Theory.Expression.Expression.dStr(*_ref*) Theory.Expre.dStr (set_typ_opt (*TWoInPr*)(SOME TTheory) dsz) eth
+    sion_dStr Theory.Expression.Expression.dStr(*_ref*) Theory.Expre.dStr (set_stored_typ_opt  (*TWoInPr*)(SOME (addexpr TTheory)) dsz) eth
 );
 Theory.Expression.dStr_ref := Theory_Expression_dStr;
-
+(**
+todo later:
 fun get_typ_opt (dsz:dStr.state) = (#field_stored_typ dsz);
-
+**)
 (*****
 A function that ".Expression" from the large type expression option.
 
@@ -3294,7 +3232,7 @@ A function that ".Expression" from the large type expression option.
 *****)
 fun cutoffexpr (dsz:dStr.state) : dStr.state = (
   let
-    val ty_opt     = get_typ_opt dsz
+    val ty_opt     = (#field_stored_typ dsz)(*get_typ_opt dsz*)
     val ty_opt_new = ty_opt; (**TODO!**)
     
     val ty_opt_new = (
@@ -3315,18 +3253,18 @@ fun cutoffexpr (dsz:dStr.state) : dStr.state = (
       )
       );
   in
-    (set_typ_opt ty_opt_new dsz)
+    (set_stored_typ_opt  ty_opt_new dsz)
   end
 );
 
 
 fun TyVariable_Expression_dStr (dsz:dStr.state) (eth:TyVariable.Expression) : string = (
-    sion_dStr TyVariable.Expression.Expression.dStr(*_ref*) TyVariable.Expre.dStr (cutoffexpr dsz) (*(set_typ_opt (SOME TWoInPr) (*(SOME TgenericTyVariable)*)(*TTyVariable*) dsz)*) eth
+    sion_dStr TyVariable.Expression.Expression.dStr(*_ref*) TyVariable.Expre.dStr ((**cutoffexpr NO NEED**) dsz) (*(set_stored_typ_opt  (SOME TWoInPr) (*(SOME TgenericTyVariable)*)(*TTyVariable*) dsz)*) eth
 );
 TyVariable.Expression.dStr_ref := TyVariable_Expression_dStr;
 
 fun Variable_Expression_dStr (dsz:dStr.state) (eth:Variable.Expression) : string = (
-    sion_dStr Variable.Expression.Expression.dStr(*_ref*) Variable.Expre.dStr (set_typ_opt (SOME TVariable)(*TTyVariable*) dsz) eth
+    sion_dStr Variable.Expression.Expression.dStr(*_ref*) Variable.Expre.dStr (set_stored_typ_opt  (SOME (addexpr TVariable))(*TTyVariable*) dsz) eth
 );
 Variable.Expression.dStr_ref := Variable_Expression_dStr;
 
@@ -3457,7 +3395,7 @@ fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable
 *)
   let
     val  ty1 = (TClass)
-    val  ty2 = (EInject (HLI (OpConstructor (UTyVariable TClass))))
+    val  ty2 = (EInject (HLI (OpConstructor (Us_Variable TClass))))
     val vty1 = (TyVariable_id (v,ty1));
     val vty2 = (TyVariable_id (v,ty2));
     val new_dsz = (addbind vty1 dsz)
@@ -3608,7 +3546,7 @@ val _ : unit =
 *)
 
 fun Class_Expression_dStr (dsz:dStr.state) (eth:Class.Expression) : string = (
-    sion_dStr Class.Expression.Expression.dStr(*_ref*) Class.Expre.dStr (set_typ_opt (SOME TClass) dsz) eth
+    sion_dStr Class.Expression.Expression.dStr(*_ref*) Class.Expre.dStr (set_stored_typ_opt  (SOME (addexpr TClass)) dsz) eth
 );
 Class.Expression.dStr_ref := Class_Expression_dStr;
 
@@ -3763,14 +3701,17 @@ DELETE LATER*******)
     | PpFora (
        Fm_TyBound_id (
          TyBound_id (AnyBind (
-         (TyVariable_id (v,ty))(*vty*), f))
+         (TyVariable_id (v, ty))(*vty*), f))
        )
       ) =>
 let
+    (**
+    val  vty_binder = (TyVariable_id (v,addvari ty))
+    **)
     val  vty = (TyVariable_id (v,ty))
 (*
     val  ty1 = (TClass)
-    val  ty2 = (EInject (HLI (OpConstructor (UTyVariable TClass))))
+    val  ty2 = (EInject (HLI (OpConstructor (Us_Variable TClass))))
     val vty1 = (TyVariable_id (v,ty1));
     val vty2 = (TyVariable_id (v,ty2));
 *)
@@ -3779,7 +3720,7 @@ in
       parenf flag (
           sFora
         ^ ""
-        ^ (SemanticTyVariable_dStr (mkbound dsz:dStr.state) vty)
+        ^ (SemanticTyVariable_dStr (mkbound dsz:dStr.state) vty(*_binder*))
         ^ ","
         ^ (Prop.Expression.dStr (flagoff new_dsz) f)
       )
@@ -4068,14 +4009,14 @@ end
     | PpFFI (fe, uee, ve) => (
       let
         val phi_typ = TProp_Expression(*(typeof fe)*);
-        val phi_dsz = (set_typ_opt (SOME phi_typ) dsz);
+        val phi_dsz = (set_stored_typ_opt  (SOME (addexpr phi_typ)) dsz);
         
         val k_typ = TClass_Expression(*(typeof uee)*);
-        val k_dsz = (set_typ_opt (SOME k_typ) dsz);
+        val k_dsz = (set_stored_typ_opt  (SOME (addexpr k_typ)) dsz);
         
-        val v_typ = (EInject (HLI (OpConstructor (UTyVariable TClass))));
+        val v_typ = (EInject (HLI (OpConstructor (Us_Variable TClass))));
         val v_typ = (EInject (HLI (OpConstructor (UVariable))));
-        val v_dsz = (set_typ_opt (SOME v_typ) dsz);
+        val v_dsz = (set_stored_typ_opt  (SOME (addexpr v_typ)) dsz);
       in
         (
           "FFI"
@@ -4108,7 +4049,7 @@ fun Prop_Expression_dStr (dsz:dStr.state) (eth:Prop.Expression) : string = (
     sion_dStr
     Prop.Expression.Expression.dStr(*_ref*)
     Prop.Expre.dStr
-    (set_typ_opt (SOME TProp) dsz)
+    (set_stored_typ_opt  (SOME (addexpr TProp)) dsz)
     eth
 );
 
@@ -4186,7 +4127,7 @@ struct
     (
     fn dsz =>
     sion_dStr A_Expression.Expression.Expression.dStr(*_ref*) A_Expression.Expre.dStr
-    (set_typ_opt (*TWoInPr*)((*defatyp*) A_Expression.large_type_opt) (*.prnt_typ*) dsz)
+    (set_stored_typ_opt  (*TWoInPr*)((*defatyp*) A_Expression.large_type_opt) (*.prnt_typ*) dsz)
     );
   (*
   val _ = print_endl "hi";
@@ -4723,7 +4664,7 @@ fun Constructors_isFree
   | UExpression (lco:'Large_Col) =>
     (Large_Col_isFree ifz lco)
   | UVariable => false
-  | UTyVariable (lco:'Large_Col) =>
+  | Us_Variable (lco:'Large_Col) =>
     (Large_Col_isFree ifz lco)
   | UType => false
 ;
@@ -5804,11 +5745,13 @@ fun Large_Col_Expression_simSubst
     (lce:Large.Col.Expression)
     : Large.Col.Expression option = (
   case lce of
-    EVar x => ERROR "Large_Col_Expression_simSubst 1"
+    EVar x   => ERROR "Large_Col_Expression_simSubst 1"
   | ELazy x  => ERROR "Large_Col_Expression_simSubst 2"
   | EInject (HLI q) => Option.map (EInject o HLI) ( 
   case q of
     OpWoInPr => SOME OpWoInPr
+  | OpLOST   => SOME OpLOST
+  (*-----------------------*)
   | OpProp   => SOME OpProp
   | OpSet    => SOME OpSet
   | OpClass  => SOME OpClass
@@ -10142,7 +10085,7 @@ fun example_predicate_logic () = (
     val laty = lazyboxedA;
 
     val latyvar =
-      (EInject (HLI (OpConstructor (UTyVariable laty))));
+      (EInject (HLI (OpConstructor (Us_Variable laty))));
 
     val _ = newsubsection
       "Instantiation (WIP)"
@@ -10166,8 +10109,6 @@ fun example_predicate_logic () = (
     (**
     TType = Large_Col_Expression
     **)
-    val TType =
-      (EInject (HLI (OpConstructor (UType))));
 
     val finst : Prop.Expression = (
       (

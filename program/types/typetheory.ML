@@ -2,6 +2,43 @@
 (*
 PolyML.use "types/PreChar.ML";
 *)
+(**** Currently:
+"
+forall (x:A), phi
+"
+
+(x:A) # TyVariable
+
+, but more recent:
+"
+!(x:A), phi
+"
+
+(x:A) # TyVariable.Expression
+phi # Fm.Expression
+
+       (EInject (HTyB (
+       AnyBind
+       (
+         evty
+       ,
+         ef
+       )
+       )))     
+
+
+  TyVariable_Expre =
+    HTyV of (Variable_Expre sion) * (Large_Col_Expre sion expre sion)
+
+x # Variable_Expre sion
+A # Large_Col_Expre sion expre sion
+
+
+Also low priority todo: "TyVariable_p".
+
+
+****)
+
 (**
 Q: Is "Predicate" syntactic or semantic?
 A: Semantic. There are notions like "Functional symbol", "Predicate symbol", therefore "predicate"="domain property".
@@ -257,7 +294,7 @@ datatype
   | UBinaryProduct of 'Col * 'Col
   | UExpression    of 'Large_Col (** special case **)
   | UVariable
-  | UTyVariable      of 'Large_Col (** special case **)
+  | Us_Variable      of 'Large_Col (** special case **)
   | UType (** the storable type of all availible large collections' expressions **)
 ;
 
@@ -304,6 +341,8 @@ datatype
   ) Large_Col_p =
     (**** Pre-defined conglomerates: ****)
     OpWoInPr (** temporary **)
+  | OpLOST (** for debug purposes **)
+  
   | OpProp (** corresponds to
       "(lam C, (C subset of { {} } ) )", 
       but may be better to keep underspecified
@@ -487,7 +526,7 @@ Later, the universes will be added, but for now:
   | UPrf
   | URestr
   (* etc... *)
-  (** non-storable: **)
+  (** non-storable: **)HTyB
   | UStmt
   | UTheory (*?*)
   (*
@@ -513,7 +552,7 @@ Later, the universes will be added, but for now:
   | UList          of 'Col
   | UBinaryProduct of 'Col * 'Col
   | UExpression    of 'Large_Col (** special case **)
-  | UTyVariable      of 'Large_Col (** special case **)
+  | Us_Variable      of 'Large_Col (** special case **)
   | UType (** the storable type of all availible large collections' expressions **)
 
 ****************************************************)
@@ -1508,6 +1547,7 @@ val SYpUn = smaf o UUn;
 val SYpExpression = smaf o UExpression;
 
 val TWoInPr     = EInject (HLI OpWoInPr);
+val TLOST       = EInject (HLI OpLOST);
 val TSet        = EInject (HLI OpSet);
 val TProp       = EInject (HLI OpProp);
 val TClass      = EInject (HLI OpClass);
@@ -1520,32 +1560,54 @@ val PProp_Expression = PEmb OpProp_Expression;
 val PProp     = PEmb OpProp;
 ***)
 
+fun addvari ty = (
+  EInject (HLI (OpConstructor (Us_Variable ty)))
+);
+
+fun addexpr ty = (
+  EInject (HLI (OpConstructor (UExpression ty)))
+);
+
+(**
+The following type is for type expressions.
+(Large) Types themselves do not have (large) types.
+**)
+val TType = (EInject (HLI (OpConstructor (UType))));
+
+
 val TProp_Expression =
    EInject (HLI (OpConstructor (UExpression TProp)));
 (*   OpSmallType (SYpLarge_TypeTerms (Fm_EQuote OpProp))*)
 val TFm = TProp_Expression;
+val TProp_Expression_Expression = addexpr TProp_Expression;
+
 
 val TTheory =
    (EInject (HLI (OpConstructor (UTheory))));
 
+val TTheory_Expression = addexpr TTheory;
+
 val TCtx =
    (EInject (HLI (OpConstructor (UCtx))));
+val TCtx_Expression = addexpr TCtx;
 
 val TClass_Variable =
-   (EInject (HLI (OpConstructor (UTyVariable TClass))));
-   
-val TClass_Expression =
-   (EInject (HLI (OpConstructor (UExpression TClass))));
+   (EInject (HLI (OpConstructor (Us_Variable TClass))));
+val TClass_Variable_Expression = addexpr TClass_Variable;
 
-val TCtx_Expression =
-   (EInject (HLI (OpConstructor (UExpression TCtx))));
-   
+val TClass_Expression = addexpr TClass;
+val TClass_Expression_Expression = addexpr TClass_Expression;
+
+val TCtx_Expression = addexpr TCtx;
+val TCtx_Expression_Expression = addexpr TCtx_Expression;
+  
 val TVariable =
    (EInject (HLI (OpConstructor (UVariable))));
+val TVariable_Expression = addexpr TVariable;
 
 (** wrong?
 val TTyVariable =
-   (EInject (HLI (OpConstructor (UTyVariable))));
+   (EInject (HLI (OpConstructor (Us_Variable))));
 **)
 
 (** wrong:
@@ -1582,6 +1644,10 @@ It is so, because otherwise the type can be lost if used as a large value which 
 **)
 type dStr_state =
 {
+(**
+Actually it is "field_stored_typ_opt"!
+But there is no needin option anymore.
+**)
   field_stored_typ        : Large_Col_Expre sion option,
   field_already_quoted    : bool,
   field_already_variable  : bool,
