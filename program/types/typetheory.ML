@@ -294,6 +294,7 @@ datatype
   | UBinaryProduct of 'Col * 'Col
   | UExpression    of 'Large_Col (** special case **)
   | UVariable
+  | UTyVariable
   | Us_Variable      of 'Large_Col (** special case **)
   | UType (** the storable type of all availible large collections' expressions **)
 ;

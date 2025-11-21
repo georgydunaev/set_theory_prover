@@ -655,6 +655,18 @@ fun anotherexpr tyv = (
     TyVariable_id (v, ty) => TyVariable_id (v, addexpr ty) 
 );
 
+fun redcover s1 s2 = (
+  let
+    val pare_color = ref IRed
+  in
+        (Colorise pare_color "(")
+      ^ s1
+      ^ (Colorise pare_color ":")
+      ^ s2
+      ^ (Colorise pare_color ")")
+  end
+);
+
 (****
 OPTIONAL/RED/STORED/SYNTACTIC typed variable printer:
 ****)
@@ -664,38 +676,35 @@ case syn_tyv of
   (
   let
     val isBinder = (#field_isBinder dsz)
-    val t_str = (
-    let
-      val s = (Variable.dStr dsz v);
-      val b = (List.exists (fn x => anotherexpr x = tyv) (#field_bound dsz));
+    val s = (Variable.dStr dsz v);
+    val b = (List.exists (fn x => anotherexpr x = tyv) (#field_bound dsz));
 (*
-      val another_tyv = TyVariable_id (v, addexpr ty)
-      val b = (List.exists (fn x => x = another_tyv) (#field_bound dsz));
+    val another_tyv = TyVariable_id (v, addexpr ty)
+    val b = (List.exists (fn x => x = another_tyv) (#field_bound dsz));
 *)
-      val col = 
-        (
-          if (b orelse isBinder) then
-            BOUND_OBJ_VAR_COLOR
-          else
-            FREE_OBJ_VAR_COLOR
-       )
-    in
-      Colorise col s
-    end
-    )
+    val col = 
+      (
+        if (b orelse isBinder) then
+          BOUND_OBJ_VAR_COLOR
+        else
+          FREE_OBJ_VAR_COLOR
+      )
+    val t_str = Colorise col s
     val pare_color = ref IRed
   in
 
     if ((!show_types) (*orelse isBinder*)) then
-        (Colorise pare_color "(")
-      ^ t_str
-      ^ (Colorise pare_color ":")
-      ^ (
+      (
+        redcover
+        (
+          t_str
+        )
+        (
           Large.Col.Expression.dStr
           (flagoff (mkfree dsz))
           ty
         )
-      ^ (Colorise pare_color ")")
+      )
     else
         t_str
   end
@@ -712,50 +721,91 @@ case tyv of
   (
   let
     val isBinder = (#field_isBinder dsz)
-    val t_str = (
-    let
-      (*val s = (Variable.dStr dsz v);*)
-      val syn_tyv = 
-        TyVariable_id (v,  EInject (HLI (OpConstructor (
+    (*val s = (Variable.dStr dsz v);*)
+    (***
+    val syn_tyv = 
+      TyVariable_id (v,  EInject (HLI (OpConstructor (
+      
+      (if isBinder then Us_Variable else UExpression)
+      
+      ty))));
+    ***)
+    val var_syn_tyv = 
+      TyVariable_id (v,  EInject (HLI (OpConstructor (
         
-        (if isBinder then Us_Variable else UExpression)
-        
-        ty))));
+      (
+        if isBinder then
+          UVariable (*UTyVariable ty*) 
+        else 
+          (UExpression ty)
+      )
       
-      
-      val s = (SyntacticTyVariable_dStr dsz tyv syn_tyv);
-      
-(*
-      val another_tyv = TyVariable_id (v, addexpr ty) 
-*)      
-      val b = (List.exists (fn x => anotherexpr x = tyv) (#field_bound dsz));
+      ))));
 
-      val col = 
-        (
-          if (b orelse isBinder) then
-            BOUND_OBJ_VAR_COLOR
-          else
-            FREE_OBJ_VAR_COLOR
-       )
-    in
-      Colorise col s
-    end
-    )
-    val pare_color = ref ICyan
-  in
-
-    if ((*(!show_types) orelse*) isBinder) then
-        (Colorise pare_color "(")
-      ^ t_str
-      ^ (Colorise pare_color ":")
-      ^ (
+      
+    val var_s = (SyntacticTyVariable_dStr dsz tyv var_syn_tyv);
+ 
+    val typ_s' = (
           Large.Col.Expression.dStr
           (flagoff (mkfree dsz))
           ty
         )
+
+    val typ_syn_ty =
+      (EInject (HLI (OpConstructor (
+      (
+          UType
+      )     
+      ))))
+(*
+    val typ_syn_tyv = 
+      TyExpression_id (typ, typ_syn_ty);
+
+    val typ_s = (SyntacticTyExpression_dStr dsz tyv var_syn_tyv);
+*)    
+    val typ_s = 
+      (
+        redcover
+        (
+          Large.Col.Expression.dStr
+          (flagoff (mkfree dsz))
+          ty
+        )
+        (
+          Large.Col.Expression.dStr
+          (flagoff (mkfree dsz))
+          typ_syn_ty
+        )
+      )
+    
+
+(*
+    val another_tyv = TyVariable_id (v, addexpr ty) 
+*)
+(***     
+    val b = (List.exists (fn x => anotherexpr x = tyv) (#field_bound dsz));
+
+    val col = 
+      (
+        if (b orelse isBinder) then
+          BOUND_OBJ_VAR_COLOR
+        else
+          FREE_OBJ_VAR_COLOR
+      )
+***)
+    (*val t_str = ((* Colorise col*) s)*)
+    val pare_color = ref ICyan
+    
+  in
+
+    if ((*(!show_types) orelse*) isBinder) then
+        (Colorise pare_color "(")
+      ^ (*t_str*) var_s
+      ^ (Colorise pare_color ":")
+      ^ typ_s
       ^ (Colorise pare_color ")")
     else
-        t_str
+        var_s
   end
   )
 );
@@ -1067,6 +1117,7 @@ fun sion_dStr(*_hlp*)
 fun
 (*and*) Expression_Expre_dStr (*transparent*)
  (ae_dStr:(dStr.state) -> 'a_Expression -> string)
+ (** (contain:'a_Expression expression -> Large_Obj_Expre sion) **)
  (dsz:dStr.state)
  (aeh:'a_Expression expre)
  : string = (
@@ -1099,6 +1150,25 @@ fun
     | HSubst (iaee,loee,ve) => (
       let
         val iaee_str = "(t o d o)"
+        (** just call itself again! **)
+(**"fun sion_dStr
+  (a_EE_dStr: (dStr.state -> ('a_Expre sion expre sion) -> string) )
+  (a_Expre_dStr  : dStr.state -> 'a_Expre -> string)
+  (dsz:dStr.state)
+  (ae:'a_Expre sion)
+  : string = (
+"**)
+
+        val iaee_str = 
+(
+sion_dStr 
+(fn _ => (fn _ => "todolater"))
+(Expression_Expre_dStr ae_dStr)
+dsz
+iaee
+)
+
+        (*(Large.Col.Expression.Expression.dStr dsz iaee) *)
         (** ~ (sion_dStr a_EE_dStr a_Expre_dStr dsz iae)**)
         (* val iaee_str = (a_EE_dStr dsz iae)*)
       in
@@ -2658,6 +2728,7 @@ fun Constructors_dStr_mk f_Large_Col_Expre_dStr dsz co =
      )
    )
   | UVariable => (sco "Variable")
+  | UTyVariable => (sco "TyVariable")
   | Us_Variable  (lce)  (*of 'Large_Col*) (** special case **)
    =>
    (
@@ -4664,6 +4735,7 @@ fun Constructors_isFree
   | UExpression (lco:'Large_Col) =>
     (Large_Col_isFree ifz lco)
   | UVariable => false
+  | UTyVariable => false
   | Us_Variable (lco:'Large_Col) =>
     (Large_Col_isFree ifz lco)
   | UType => false
