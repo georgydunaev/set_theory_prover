@@ -5,11 +5,13 @@ https://stackoverflow.com/questions/5947742/how-to-change-the-output-color-of-ec
 https://www.rapidtables.com/convert/number/octal-to-decimal.html
 \027 is \033, but in octal format
 **)
-
+(*
 datatype ColorCode =
-  coco  of string
+  CoCo  of string
 ;
-
+*)
+type ColorCode = string;
+type ColorCodeRef = string ref;
 
 (*# Reset *)
 val Color_Off="\027[0m"       (*# Text Reset*)
@@ -224,5 +226,50 @@ in
 makecolor (textcol:int) (bgcol:int) (textintense:bool) (bgintense:bool)
               (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool) (has_bg:bool)
 end;
+
+
+val         USUAL_COLOR = ref "";
+val BOUND_OBJ_VAR_COLOR = ref "";
+val  FREE_OBJ_VAR_COLOR = ref "";
+val  BOUND_FM_VAR_COLOR = ref "";
+val   FREE_FM_VAR_COLOR = ref "";
+
+val        FM_VAR_COLOR = ref ""; (*?*)
+
+val    SMALL_TYPE_COLOR = ref "";
+val          TYPE_COLOR = ref "";
+
+val                ENDL = ref "\n";
+
+val    PRED_SYMB_COLOR = ref "";
+val    FUNC_SYMB_COLOR = ref "";
+val    PRED_CONST_COLOR = ref "";
+val    FUNC_CONST_COLOR = ref "";
+
+fun use_color () =
+  USUAL_COLOR:=Color_Off(*NORMAL*);
+
+  BOUND_OBJ_VAR_COLOR:=IYellow(*YELLOW*);
+  FREE_OBJ_VAR_COLOR:=IRed(*RED*);
+
+  BOUND_FM_VAR_COLOR:=IBlue(*BLUE*);
+  FREE_FM_VAR_COLOR:=IPurple(*LBLUE*);
+
+  SMALL_TYPE_COLOR := IGreen ;
+        TYPE_COLOR := BGreen  ;
+
+  FM_VAR_COLOR:=Cyan(*LBLUE*);
+  
+  PRED_SYMB_COLOR:=predcolor;
+  FUNC_SYMB_COLOR:=funccolor;
+  PRED_CONST_COLOR:=(!PRED_SYMB_COLOR);
+  FUNC_CONST_COLOR:=(!FUNC_SYMB_COLOR);
+  ();
+
+use_color ();
+
+
+fun Colorise (COLORREF:string ref) (s:string) : string =
+  (!COLORREF) ^ (s) ^ (!USUAL_COLOR)
 
 

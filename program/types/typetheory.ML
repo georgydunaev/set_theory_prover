@@ -1622,6 +1622,10 @@ val TVariable_Expression = addexpr TVariable;
 val TTyVariable =
    (EInject (HLI (OpConstructor (Us_Variable))));
 **)
+val TTyVariable =
+   (EInject (HLI (OpConstructor (UTyVariable))));
+
+val TTyVariable_Expression = addexpr TTyVariable;
 
 (** wrong:
 "
@@ -1758,6 +1762,9 @@ sig
   eqtype Expre
   val small_type_opt : Small_Col_Expre sion option;
   val large_type_opt : Large_Col_Expre sion option;
+  (**** TODO!!!
+  val large_storable_type : Large_Col_Expre sion;
+  ****)
 end;
 
 signature Type_Base_1 =

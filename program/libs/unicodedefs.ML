@@ -166,10 +166,15 @@ fun UQS (aup:AUP) : QuotationSymbol =
 
 val QSAngle = LR (sLAngle, sRAngle);
 
-fun useQS (qs:QuotationSymbol) (s:string) : string =
+fun useQS (qs:QuotationSymbol) (col:ColorCodeRef) (s:string) : string = (
   case qs of
-    LR (sL, sR) => sL ^ s ^ sR
-;
+    LR (sL, sR) => (
+    (* sL ^ s ^ sR *)
+      (Colorise col sL)
+    ^ (s)
+    ^ (Colorise col sR)
+  )
+);
 
 (*
 
@@ -245,15 +250,15 @@ fun project (ce:CharacterEncodingName) =
 ;
 
 
-fun notyet (_:string) : string = "(the printing method is not yet chosen)";
+fun notyet (_:ColorCodeRef)(_:string) : string = "(the printing method is not yet chosen)";
 
-val string_paren_ref     : (string -> string) ref = ref notyet;
-val string_list_ref      : (string -> string) ref = ref notyet;
-val string_charquote_ref : (string -> string) ref = ref notyet;
-val string_textquote_ref : (string -> string) ref = ref notyet;
-val string_textantiq_ref : (string -> string) ref = ref notyet;
-val string_termquote_ref : (string -> string) ref = ref notyet;
-val string_termantiq_ref : (string -> string) ref = ref notyet;
+val string_paren_ref     : (ColorCodeRef -> string -> string) ref = ref notyet;
+val string_list_ref      : (ColorCodeRef -> string -> string) ref = ref notyet;
+val string_charquote_ref : (ColorCodeRef -> string -> string) ref = ref notyet;
+val string_textquote_ref : (ColorCodeRef -> string -> string) ref = ref notyet;
+val string_textantiq_ref : (ColorCodeRef -> string -> string) ref = ref notyet;
+val string_termquote_ref : (ColorCodeRef -> string -> string) ref = ref notyet;
+val string_termantiq_ref : (ColorCodeRef -> string -> string) ref = ref notyet;
 
 fun string_paren     s = (!string_paren_ref    ) s;
 fun string_list      s = (!string_list_ref     ) s;
@@ -268,13 +273,13 @@ fun string_termquote s = (!string_termquote_ref) s;
 fun string_termantiq s = (!string_termantiq_ref) s;
 
 type builtEncoding = {
-  field_string_paren_ref     : (string -> string) ref,
-  field_string_list_ref      : (string -> string) ref,
-  field_string_charquote_ref : (string -> string) ref,
-  field_string_textquote_ref : (string -> string) ref,
-  field_string_textantiq_ref : (string -> string) ref,
-  field_string_termquote_ref : (string -> string) ref,
-  field_string_termantiq_ref : (string -> string) ref
+  field_string_paren_ref     : (ColorCodeRef -> string -> string) ref,
+  field_string_list_ref      : (ColorCodeRef -> string -> string) ref,
+  field_string_charquote_ref : (ColorCodeRef -> string -> string) ref,
+  field_string_textquote_ref : (ColorCodeRef -> string -> string) ref,
+  field_string_textantiq_ref : (ColorCodeRef -> string -> string) ref,
+  field_string_termquote_ref : (ColorCodeRef -> string -> string) ref,
+  field_string_termantiq_ref : (ColorCodeRef -> string -> string) ref
 }
 
 (*
@@ -284,7 +289,7 @@ Building of the printing functions:
 fun build_encoding (ce:CharacterEncodingName) : builtEncoding =
   let
     val pr : AUP -> QuotationSymbol = (project ce)
-    fun useRAUP (r:AUP ref) : string -> string = (useQS (pr (!r)))
+    fun useRAUP (r:AUP ref) : ColorCodeRef -> string -> string = (useQS (pr (!r)))
   in
     {
       field_string_paren_ref     = ref (useRAUP AUP_Paren_ref    ),
@@ -507,55 +512,16 @@ val s28  ="\027(0\120\027(B"
 (* coloring constants *)
 
 
-val         USUAL_COLOR = ref "";
-val BOUND_OBJ_VAR_COLOR = ref "";
-val  FREE_OBJ_VAR_COLOR = ref "";
-val  BOUND_FM_VAR_COLOR = ref "";
-val   FREE_FM_VAR_COLOR = ref "";
 
-val        FM_VAR_COLOR = ref ""; (*?*)
 
-val    SMALL_TYPE_COLOR = ref "";
-val          TYPE_COLOR = ref "";
 
-val                ENDL = ref "\n";
-
-val    PRED_SYMB_COLOR = ref "";
-val    FUNC_SYMB_COLOR = ref "";
-val    PRED_CONST_COLOR = ref "";
-val    FUNC_CONST_COLOR = ref "";
-
-fun use_color () =
-  USUAL_COLOR:=Color_Off(*NORMAL*);
-
-  BOUND_OBJ_VAR_COLOR:=IYellow(*YELLOW*);
-  FREE_OBJ_VAR_COLOR:=IRed(*RED*);
-
-  BOUND_FM_VAR_COLOR:=IBlue(*BLUE*);
-  FREE_FM_VAR_COLOR:=IPurple(*LBLUE*);
-
-  SMALL_TYPE_COLOR := IGreen ;
-        TYPE_COLOR := BGreen  ;
-
-  FM_VAR_COLOR:=Cyan(*LBLUE*);
-  
-  PRED_SYMB_COLOR:=predcolor;
-  FUNC_SYMB_COLOR:=funccolor;
-  PRED_CONST_COLOR:=(!PRED_SYMB_COLOR);
-  FUNC_CONST_COLOR:=(!FUNC_SYMB_COLOR);
-  ();
-
-use_color ();
-
-fun Colorise (COLOR:string ref) (s:string) : string =
-  (!COLOR) ^ (s) ^ (!USUAL_COLOR)
   
   
   
 
 fun print_endl s = print (s^(!ENDL));
 
-fun parenf flag s = if flag then string_paren s else s;
+fun parenf flag s = (if flag then string_paren (ref Color_Off) s else s);
 
 
 (*
