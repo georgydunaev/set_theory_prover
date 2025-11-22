@@ -655,11 +655,11 @@ fun anotherexpr tyv = (
     TyVariable_id (v, ty) => TyVariable_id (v, addexpr ty) 
 );
 
-fun redcover s1 us2 = (
+fun colcover pare_color b s1 us2 = (
   let
-    val pare_color = ref IRed
+    (*val pare_color = ref IRed*)
   in
-    if ((!show_types)) then (
+    if b then (
         (Colorise pare_color "(")
       ^ s1
       ^ (Colorise pare_color ":")
@@ -670,6 +670,18 @@ fun redcover s1 us2 = (
     )
   end
 );
+
+fun redcover b s1 us2 = (
+  let
+    val colorref = (ref IRed)
+    val s1' = (string_termquote s1) (*string_termantiq*) (*Expression_surround*)
+  in
+    colcover colorref b s1' us2
+  end
+);
+
+fun cyancover b = colcover (ref ICyan) b;
+
 
 (****
 OPTIONAL/RED/STORED/SYNTACTIC typed variable printer:
@@ -696,10 +708,11 @@ case syn_tyv of
     val t_str = Colorise col s
     val pare_color = ref IRed
   in
-
-    if ((!show_types) (*orelse isBinder*)) then
       (
         redcover
+        (
+          (!show_types) (*orelse isBinder*) 
+        )
         (
           t_str
         )
@@ -709,8 +722,6 @@ case syn_tyv of
           ty
         ))
       )
-    else
-        t_str
   end
   )
 );
@@ -771,6 +782,9 @@ case tyv of
       (
         redcover
         (
+          (!show_types) (*orelse isBinder*) 
+        )
+        (
           Large.Col.Expression.dStr
           (flagoff (mkfree dsz))
           ty
@@ -802,6 +816,20 @@ case tyv of
     
   in
 
+      (
+        cyancover
+        (
+          ((*(!show_types) orelse*) isBinder) 
+        )
+        (
+          var_s
+        )
+        (fn () => (
+          typ_s
+        ))
+      )
+
+(*
     if ((*(!show_types) orelse*) isBinder) then
         (Colorise pare_color "(")
       ^ (*t_str*) var_s
@@ -810,6 +838,7 @@ case tyv of
       ^ (Colorise pare_color ")")
     else
         var_s
+*)
   end
   )
 );
@@ -1079,7 +1108,12 @@ fun sion_dStr(*_hlp*)
         ^ ""
         (*^ "|]"*)
       )
-  | EVal loe => Large.Obj.Expression.dStr dsz loe
+  | EVal loe =>
+      let
+        val loety = TTerm (** a.k.a. TLarge_Obj_Expression **)
+      in
+        Large.Obj.Expression.dStr (set_stored_typ_opt (SOME loety) dsz) loe
+      end
   | ESubst (iae,loe,v) => (
       let
         (**
@@ -1098,7 +1132,7 @@ fun sion_dStr(*_hlp*)
         (**
         val iae_typ = ?;
         **)
-        val iae_str = (sion_dStr a_EE_dStr a_Expre_dStr dsz iae)
+        val iae_str = (sion_dStr a_EE_dStr a_Expre_dStr orig_dsz iae)
       in
         (*parenf flag*) (
           (*string_termantiq*) (  
@@ -2748,7 +2782,14 @@ fun Constructors_dStr_mk f_Large_Col_Expre_dStr dsz co =
    =>
    (
      (
-       (sco "Type_Expression")
+       (sco "Type") (*not ""Type_Expression""*)
+     )
+   )
+  | UTerm (** it is a small type, because it contains precisely the expressions of terms of the CURRENT system **)
+   =>
+   (
+     (
+       (sco "Term") (*not ""Term_Expression""*)
      )
    )
 
@@ -3863,6 +3904,7 @@ end
           "!"
         ^ ""
         ^ (TyVariable.Expression.dStr (mkbound dsz:dStr.state) evty)
+        (*^ (SemanticTyVariable_Expression_dStr (mkbound dsz:dStr.state) evty)*)
         ^ ","
         ^ (
           Prop.Expression.Expression.dStr(*.hlp*) 
@@ -4743,6 +4785,7 @@ fun Constructors_isFree
   | Us_Variable (lco:'Large_Col) =>
     (Large_Col_isFree ifz lco)
   | UType => false
+  | UTerm => false
 ;
 fun Small_Col_Expre_isFree (ifz:isFree.state) (HSI (SYpConstructor py):Small.Col.Expre) : bool =
   Constructors_isFree

@@ -297,6 +297,7 @@ datatype
   | UTyVariable
   | Us_Variable      of 'Large_Col (** special case **)
   | UType (** the storable type of all availible large collections' expressions **)
+  | UTerm (** the storable type of all availible large terms' expressions **)
 ;
 
 (** for the "Set" universe, and for "Set.Expression" type **)
@@ -1555,6 +1556,11 @@ val TClass      = EInject (HLI OpClass);
 val TFamily     = EInject (HLI OpFamily);
 
 
+
+val TProp       = EInject (HLI OpProp);
+
+
+
 (***
 val OpProp_Expression = OpSmallType (SYpLarge_TypeTerms (Fm_EQuote OpProp));
 val PProp_Expression = PEmb OpProp_Expression;
@@ -1574,6 +1580,12 @@ The following type is for type expressions.
 (Large) Types themselves do not have (large) types.
 **)
 val TType = (EInject (HLI (OpConstructor (UType))));
+
+(**
+Generic large value expression type:
+TTerm === TLarge_Obj_Expression
+**)
+val TTerm = (EInject (HLI (OpConstructor (UTerm))));
 
 
 val TProp_Expression =

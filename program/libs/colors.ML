@@ -6,6 +6,11 @@ https://www.rapidtables.com/convert/number/octal-to-decimal.html
 \027 is \033, but in octal format
 **)
 
+datatype ColorCode =
+  coco  of string
+;
+
+
 (*# Reset *)
 val Color_Off="\027[0m"       (*# Text Reset*)
 
@@ -219,4 +224,5 @@ in
 makecolor (textcol:int) (bgcol:int) (textintense:bool) (bgintense:bool)
               (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool) (has_bg:bool)
 end;
+
 

@@ -444,7 +444,7 @@ fun universal_class_def () = (
   end
 );
 
-fun empttyset_is_subclass_def () = (
+fun emptyset_is_subclass_def () = (
   let
     open GlobVar;
     val _ = newsubsection
@@ -457,7 +457,7 @@ fun empttyset_is_subclass_def () = (
         (EVar vx)
       ))))
     ;
-    val f_empttyset_is_subclass_def : Prop.Expression = (
+    val f_emptyset_is_subclass_def : Prop.Expression = (
       Fora (TyVariable_id (vx,TClass))
       emptysubx
     )
@@ -470,7 +470,7 @@ fun empttyset_is_subclass_def () = (
     val ... = (EVar vx) : Class_Expre sion;
     **)
     ;
-    val _ = Prop.Expression.show f_empttyset_is_subclass_def;
+    val _ = Prop.Expression.show f_emptyset_is_subclass_def;
   in
     ()
   end
@@ -3055,7 +3055,7 @@ fun example_set_theory () = (
   let
     open GlobVar;
     val show_types_saved = !show_types;
-    val _ = (show_types:=((*not*) false));
+    val _ = (show_types:=((not) false));
     val _ = newsection
       "Set/class-theoretic foundations of mathematics"
     ;
@@ -3069,7 +3069,7 @@ fun example_set_theory () = (
     *)
     val _ = empty_set_def ();
     val _ = universal_class_def ();
-    val _ = empttyset_is_subclass_def ();
+    val _ = emptyset_is_subclass_def ();
     val _ = extensionality_axm ();
     val _ = equality_axm ();
     val _ = heredity_axm ();
