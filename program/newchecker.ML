@@ -655,15 +655,19 @@ fun anotherexpr tyv = (
     TyVariable_id (v, ty) => TyVariable_id (v, addexpr ty) 
 );
 
-fun redcover s1 s2 = (
+fun redcover s1 us2 = (
   let
     val pare_color = ref IRed
   in
+    if ((!show_types)) then (
         (Colorise pare_color "(")
       ^ s1
       ^ (Colorise pare_color ":")
-      ^ s2
+      ^ (us2 ())
       ^ (Colorise pare_color ")")
+    ) else (
+        s1
+    )
   end
 );
 
@@ -699,11 +703,11 @@ case syn_tyv of
         (
           t_str
         )
-        (
+        (fn () => (
           Large.Col.Expression.dStr
           (flagoff (mkfree dsz))
           ty
-        )
+        ))
       )
     else
         t_str
@@ -771,11 +775,11 @@ case tyv of
           (flagoff (mkfree dsz))
           ty
         )
-        (
+        (fn () => (
           Large.Col.Expression.dStr
           (flagoff (mkfree dsz))
           typ_syn_ty
-        )
+        ))
       )
     
 
