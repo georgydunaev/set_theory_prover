@@ -1665,7 +1665,7 @@ type dStr_state =
 Actually it is "field_storable_typ_opt"!
 But there is no needin option anymore.
 **)
-  field_storable_typ        : Large_Col_Expre sion option,
+  field_storable_typ      : Large_Col_Expre sion (*option*),
   field_already_quoted    : bool,
   field_already_variable  : bool,
   field_flag              : bool,
@@ -1687,7 +1687,7 @@ But there is no needin option anymore.
 
 val dStr_init : dStr_state =
 {
-  field_storable_typ               = (**NONE**) SOME TWoInPr(*TClass*),
+  field_storable_typ               = (**NONE**)(*SOME*) TWoInPr(*TClass*),
   field_already_quoted    = false,
   field_already_variable  = false,
   field_flag              = true,
