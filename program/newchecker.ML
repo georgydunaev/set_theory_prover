@@ -1012,9 +1012,9 @@ fun sion_dStr(*_hlp*)
   (ae:'a_Expre sion)
   : string = (
   let
-    val orig_typ = (#field_stored_typ(*_opt*) dsz)
+    val orig_typ = (#field_storable_typ(*_opt*) dsz)
     val orig_dsz = dsz
-    val dsz = set_stored_typ_opt (SOME TLOST) dsz
+    val dsz = set_storable_typ_opt (SOME TLOST) dsz
   in 
 (* print <...> not here! *)
   case (ae:'a_Expre sion) of
@@ -1030,7 +1030,7 @@ fun sion_dStr(*_hlp*)
               SOME ty => (
                 SemanticTyVariable_dStr 
                 ((alqu (alva 
-                (**?set_stored_typ_opt (addvari orig_typ)**)
+                (**?set_storable_typ_opt (addvari orig_typ)**)
                 (**orig_dsz**)
                 dsz
                 )):dStr.state)
@@ -1096,7 +1096,7 @@ fun sion_dStr(*_hlp*)
               (*!*)
               a_EE_dStr(*_ref*) 
               (
-                (set_stored_typ_opt (Option.map addexpr orig_typ)
+                (set_storable_typ_opt (Option.map addexpr orig_typ)
                 ((*aqreset*)
                 ((*nova*) 
                 dsz
@@ -1117,7 +1117,7 @@ fun sion_dStr(*_hlp*)
       let
         val loety = TTerm (** a.k.a. TLarge_Obj_Expression **)
       in
-        Large.Obj.Expression.dStr (set_stored_typ_opt (SOME loety) dsz) loe
+        Large.Obj.Expression.dStr (set_storable_typ_opt (SOME loety) dsz) loe
       end
   | ESubst (iae,loe,v) => (
       let
@@ -1128,12 +1128,12 @@ fun sion_dStr(*_hlp*)
         (*val k_typ = TClass_Expression;*)
         
         val k_typ = (typeof loe);
-        val k_dsz = (set_stored_typ_opt  (SOME (addexpr k_typ)) dsz)
+        val k_dsz = (set_storable_typ_opt  (SOME (addexpr k_typ)) dsz)
         
         val v_typ = (EInject (HLI OpWoInPr));
         val v_typ = (EInject (HLI (OpConstructor (UVariable )))); (*maybe add "expression"*)
                 
-        val v_dsz = (set_stored_typ_opt  (SOME (addexpr v_typ)) dsz);
+        val v_dsz = (set_storable_typ_opt  (SOME (addexpr v_typ)) dsz);
         (**
         val iae_typ = ?;
         **)
@@ -2834,7 +2834,7 @@ Large.Col.Expre.dStr_ref := Large_Col_Expre_dStr;
 
 Large.Col.Expression.dStr_ref := 
 (fn dsz =>
-sion_dStr Large.Col.Expression.Expression.dStr(*_ref*) Large.Col.Expre.dStr (set_stored_typ_opt  (SOME TType)(*NONE*)(*TLarge_Col*)(*TWoInPr*)(*TTheory*) dsz));
+sion_dStr Large.Col.Expression.Expression.dStr(*_ref*) Large.Col.Expre.dStr (set_storable_typ_opt  (SOME TType)(*NONE*)(*TLarge_Col*)(*TWoInPr*)(*TTheory*) dsz));
 
 
 (**
@@ -3253,7 +3253,7 @@ val _ : unit =
     (
     fn dsz =>
     sion_dStr A_Expression.Expression.Expression.dStr(*_ref*) A_Expression.Expre.dStr
-    (set_stored_typ_opt  (*TWoInPr*)(defatyp A_Expression.large_type_opt) (*.prnt_typ*) dsz)
+    (set_storable_typ_opt  (*TWoInPr*)(defatyp A_Expression.large_type_opt) (*.prnt_typ*) dsz)
     );
 ***)
 
@@ -3339,12 +3339,12 @@ fun Theory_Expre_dStr (dsz:dStr.state) (HI th:Theory.Expre) : string = (
 Theory.Expre.dStr_ref := Theory_Expre_dStr;
 
 fun Theory_Expression_dStr (dsz:dStr.state) (eth:Theory.Expression) : string = (
-    sion_dStr Theory.Expression.Expression.dStr(*_ref*) Theory.Expre.dStr (set_stored_typ_opt  (*TWoInPr*)(SOME (addexpr TTheory)) dsz) eth
+    sion_dStr Theory.Expression.Expression.dStr(*_ref*) Theory.Expre.dStr (set_storable_typ_opt  (*TWoInPr*)(SOME (addexpr TTheory)) dsz) eth
 );
 Theory.Expression.dStr_ref := Theory_Expression_dStr;
 (**
 todo later:
-fun get_typ_opt (dsz:dStr.state) = (#field_stored_typ dsz);
+fun get_typ_opt (dsz:dStr.state) = (#field_storable_typ dsz);
 **)
 (*****
 A function that ".Expression" from the large type expression option.
@@ -3353,7 +3353,7 @@ A function that ".Expression" from the large type expression option.
 *****)
 fun cutoffexpr (dsz:dStr.state) : dStr.state = (
   let
-    val ty_opt     = (#field_stored_typ dsz)(*get_typ_opt dsz*)
+    val ty_opt     = (#field_storable_typ dsz)(*get_typ_opt dsz*)
     val ty_opt_new = ty_opt; (**TODO!**)
     
     val ty_opt_new = (
@@ -3374,23 +3374,23 @@ fun cutoffexpr (dsz:dStr.state) : dStr.state = (
       )
       );
   in
-    (set_stored_typ_opt  ty_opt_new dsz)
+    (set_storable_typ_opt  ty_opt_new dsz)
   end
 );
 
 
 fun TyVariable_Expression_dStr (dsz:dStr.state) (eth:TyVariable.Expression) : string = (
     sion_dStr TyVariable.Expression.Expression.dStr(*_ref*) TyVariable.Expre.dStr 
-    (set_stored_typ_opt (SOME TTyVariable_Expression) dsz)
+    (set_storable_typ_opt (SOME TTyVariable_Expression) dsz)
     (*((**cutoffexpr NO NEED**) dsz)*)
-    (*(set_stored_typ_opt  (SOME TWoInPr)
+    (*(set_storable_typ_opt  (SOME TWoInPr)
     (*(SOME TgenericTyVariable)*)(*TTyVariable*) dsz)*)
     eth
 );
 TyVariable.Expression.dStr_ref := TyVariable_Expression_dStr;
 
 fun Variable_Expression_dStr (dsz:dStr.state) (eth:Variable.Expression) : string = (
-    sion_dStr Variable.Expression.Expression.dStr(*_ref*) Variable.Expre.dStr (set_stored_typ_opt  (SOME (addexpr TVariable))(*TTyVariable*) dsz) eth
+    sion_dStr Variable.Expression.Expression.dStr(*_ref*) Variable.Expre.dStr (set_storable_typ_opt  (SOME (addexpr TVariable))(*TTyVariable*) dsz) eth
 );
 Variable.Expression.dStr_ref := Variable_Expression_dStr;
 
@@ -3672,7 +3672,7 @@ val _ : unit =
 *)
 
 fun Class_Expression_dStr (dsz:dStr.state) (eth:Class.Expression) : string = (
-    sion_dStr Class.Expression.Expression.dStr(*_ref*) Class.Expre.dStr (set_stored_typ_opt  (SOME (addexpr TClass)) dsz) eth
+    sion_dStr Class.Expression.Expression.dStr(*_ref*) Class.Expre.dStr (set_storable_typ_opt  (SOME (addexpr TClass)) dsz) eth
 );
 Class.Expression.dStr_ref := Class_Expression_dStr;
 
@@ -4136,14 +4136,14 @@ end
     | PpFFI (fe, uee, ve) => (
       let
         val phi_typ = TProp_Expression(*(typeof fe)*);
-        val phi_dsz = (set_stored_typ_opt  (SOME (addexpr phi_typ)) dsz);
+        val phi_dsz = (set_storable_typ_opt  (SOME (addexpr phi_typ)) dsz);
         
         val k_typ = TClass_Expression(*(typeof uee)*);
-        val k_dsz = (set_stored_typ_opt  (SOME (addexpr k_typ)) dsz);
+        val k_dsz = (set_storable_typ_opt  (SOME (addexpr k_typ)) dsz);
         
         val v_typ = (EInject (HLI (OpConstructor (Us_Variable TClass))));
         val v_typ = (EInject (HLI (OpConstructor (UVariable))));
-        val v_dsz = (set_stored_typ_opt  (SOME (addexpr v_typ)) dsz);
+        val v_dsz = (set_storable_typ_opt  (SOME (addexpr v_typ)) dsz);
       in
         (
           "FFI"
@@ -4176,7 +4176,7 @@ fun Prop_Expression_dStr (dsz:dStr.state) (eth:Prop.Expression) : string = (
     sion_dStr
     Prop.Expression.Expression.dStr(*_ref*)
     Prop.Expre.dStr
-    (set_stored_typ_opt  (SOME (addexpr TProp)) dsz)
+    (set_storable_typ_opt  (SOME (addexpr TProp)) dsz)
     eth
 );
 
@@ -4236,6 +4236,7 @@ sig
   *)
   (**val prnt_typ : Large_Col_Expre sion;**)
   val large_type_opt : Large_Col_Expre sion option;
+  val storable_large_type : Large_Col_Expre sion;
 end;
 
 (** (no need anymore)
@@ -4254,7 +4255,10 @@ struct
     (
     fn dsz =>
     sion_dStr A_Expression.Expression.Expression.dStr(*_ref*) A_Expression.Expre.dStr
-    (set_stored_typ_opt  (*TWoInPr*)((*defatyp*) A_Expression.large_type_opt) (*.prnt_typ*) dsz)
+    (
+      set_storable_typ_opt  (*TWoInPr*)((*defatyp*) A_Expression.large_type_opt) (*.prnt_typ*) dsz
+    
+    )
     );
   (*
   val _ = print_endl "hi";

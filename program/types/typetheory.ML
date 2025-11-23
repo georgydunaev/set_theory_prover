@@ -1653,8 +1653,8 @@ type ('s, 'a) lens = {
 }
 
 (**
-field_stored_typ used to have meaning of the _displayed_ type,
-but it turns out that it is better to store _stored_ type
+field_storable_typ used to have meaning of the _displayed_ type,
+but it turns out that it is better to store _storable_ type
 and (seemingly) cut off part of it for displaying purposes.
 
 It is so, because otherwise the type can be lost if used as a large value which has no large type. (Large value expressions have large type.)
@@ -1662,10 +1662,10 @@ It is so, because otherwise the type can be lost if used as a large value which 
 type dStr_state =
 {
 (**
-Actually it is "field_stored_typ_opt"!
+Actually it is "field_storable_typ_opt"!
 But there is no needin option anymore.
 **)
-  field_stored_typ        : Large_Col_Expre sion option,
+  field_storable_typ        : Large_Col_Expre sion option,
   field_already_quoted    : bool,
   field_already_variable  : bool,
   field_flag              : bool,
@@ -1687,7 +1687,7 @@ But there is no needin option anymore.
 
 val dStr_init : dStr_state =
 {
-  field_stored_typ               = (**NONE**) SOME TWoInPr(*TClass*),
+  field_storable_typ               = (**NONE**) SOME TWoInPr(*TClass*),
   field_already_quoted    = false,
   field_already_variable  = false,
   field_flag              = true,
@@ -1761,10 +1761,10 @@ sig
   eqtype t
   eqtype Expre
   val small_type_opt : Small_Col_Expre sion option;
-  val large_type_opt : Large_Col_Expre sion option;
   (**** TODO!!! *)
   val storable_large_type : Large_Col_Expre sion;
   (*****)
+  val large_type_opt : Large_Col_Expre sion option;
 end;
 
 signature Type_Base_1 =
@@ -1869,8 +1869,9 @@ struct
   type t     = E;
   type Expre = E Enumeration_Expre;
   val small_type_opt = small_type_opt;
+  val storable_large_type : Large_Col_Expre sion = storable_large_type;
   val large_type_opt = large_type_opt;
-  val storable_large_type = storable_large_type;
+
 end;
 
 (* reminder
@@ -1895,11 +1896,13 @@ struct
       (fn x => (EInject (HSI (SYpConstructor (UList x)))))
       A.small_type_opt
     ;
+
+  val storable_large_type : Large_Col_Expre sion =
+    (fn lt => (EInject (HLI (OpConstructor (UList lt))))) A.storable_large_type;
+
   val large_type_opt =
     Option.map (fn lt => (EInject (HLI (OpConstructor (UList lt))))) A.large_type_opt;
 
-  val storable_large_type =
-    (fn lt => (EInject (HLI (OpConstructor (UList lt))))) A.storable_large_type;
 end);
 
 functor Expre (A:Type_Base_0) =
@@ -1951,11 +1954,12 @@ struct
     (EInject (HSI (SYpConstructor (UExpression lt))))) A.large_type_opt;
 
 
+  val storable_large_type : Large_Col_Expre sion =
+    (fn lt => (EInject (HLI (OpConstructor (UExpression lt))))) A.storable_large_type;
+
   val large_type_opt =
     Option.map (fn lt => (EInject (HLI (OpConstructor (UExpression lt))))) A.large_type_opt;
 
-  val storable_large_type =
-    (fn lt => (EInject (HLI (OpConstructor (UExpression lt))))) A.storable_large_type;
 
 
   (** OR
@@ -2006,6 +2010,14 @@ struct
       )
     )
     (A.small_type_opt,B.small_type_opt);
+
+  val storable_large_type : Large_Col_Expre sion =
+    (fn (ltA,ltB) => (EInject (HLI (
+      OpConstructor (UBinaryProduct (ltA,ltB)))
+    )))
+    (A.storable_large_type,B.storable_large_type)
+    ;
+
   val large_type_opt =
     Option.map_pair (fn (ltA,ltB) => (EInject (HLI (
       OpConstructor (UBinaryProduct (ltA,ltB)))
@@ -2013,12 +2025,6 @@ struct
     (A.large_type_opt,B.large_type_opt)
     ;
 
-  val storable_large_type =
-    (fn (ltA,ltB) => (EInject (HLI (
-      OpConstructor (UBinaryProduct (ltA,ltB)))
-    )))
-    (A.storable_large_type,B.storable_large_type)
-    ;
 end);
 
 
@@ -2071,7 +2077,7 @@ struct
       SOME (EInject (HSI (SYpConstructor (U_WIP "LBound_Base"))));
   val large_type_opt =
       SOME (EInject (HLI (  OpConstructor (U_WIP "LBound_Base"))));
-  val storable_large_type =
+  val storable_large_type : Large_Col_Expre sion =
       (EInject (HLI (  OpConstructor (U_WIP "LBound_Base"))));      
 end);
 type 'B_Expression LBound = 'B_Expression LBound_t;
@@ -2107,11 +2113,14 @@ struct
   type Expre = B_Expression.Expre erpxE_TyBound_Expre;
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor (U_WIP "TyBound_Base"))));
+
+  val storable_large_type : Large_Col_Expre sion =
+      (EInject (HLI (  OpConstructor (U_WIP "TyBound_Base"))));
+
+
   val large_type_opt =
       SOME (EInject (HLI (  OpConstructor (U_WIP "TyBound_Base"))));
 
-  val storable_large_type =
-      (EInject (HLI (  OpConstructor (U_WIP "TyBound_Base"))));
 
 end;
 
@@ -2280,11 +2289,10 @@ structure Void_Base =
     type E = PreVoid.t;
     val small_type_opt =
       SOME (EInject (HSI (SYpConstructor UVoid)));
+    val storable_large_type : Large_Col_Expre sion =
+      (EInject (HLI (  OpConstructor UVoid)));
     val large_type_opt =
       SOME (EInject (HLI (  OpConstructor UVoid)));
-
-    val storable_large_type =
-      (EInject (HLI (  OpConstructor UVoid)));
   );
 
 structure Void =
@@ -2309,10 +2317,10 @@ structure Unit_Base_0 (*: Type_Base_0 *) =
     type E = Unit_t
     val small_type_opt =
       SOME (EInject (HSI (SYpConstructor UUnit)));
+    val storable_large_type : Large_Col_Expre sion =
+      (EInject (HLI (  OpConstructor UUnit)));
     val large_type_opt =
       SOME (EInject (HLI (  OpConstructor UUnit)));
-    val storable_large_type =
-      (EInject (HLI (  OpConstructor UUnit)));
   );
 
 structure Unit = MAKE(structure A_Base_0 = Unit_Base_0);
@@ -2328,7 +2336,7 @@ structure Bool_Base_0 (*: Type_Base_0 *) =
       SOME (EInject (HSI (SYpConstructor UBool)));
     val large_type_opt =
       SOME (EInject (HLI (  OpConstructor UBool)));
-    val storable_large_type =
+    val storable_large_type : Large_Col_Expre sion =
       (EInject (HLI (  OpConstructor UBool)));
   );
 structure Bool = MAKE(structure A_Base_0 = Bool_Base_0);
@@ -2360,10 +2368,10 @@ struct
   type Expre = Nat_Expre;
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor UNat)));
+  val storable_large_type : Large_Col_Expre sion =
+      (EInject (HLI (  OpConstructor UNat)));
   val large_type_opt =
       SOME (EInject (HLI (  OpConstructor UNat)));
-  val storable_large_type =
-      (EInject (HLI (  OpConstructor UNat)));
 end;
 
 structure Nat =
@@ -2387,10 +2395,10 @@ struct
   type Expre = Char_Expre;
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor UChar)));
+  val storable_large_type : Large_Col_Expre sion =
+      (EInject (HLI (  OpConstructor UChar)));
   val large_type_opt =
       SOME (EInject (HLI (  OpConstructor UChar)));
-  val storable_large_type =
-      (EInject (HLI (  OpConstructor UChar)));
 end);
 (*
 structure Char =
@@ -2438,7 +2446,7 @@ struct
   type Expre = String_Expre;
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor UString)));
-  val storable_large_type =
+  val storable_large_type : Large_Col_Expre sion =
       (EInject (HLI (  OpConstructor UString)));
   val large_type_opt =
       SOME (EInject (HLI (  OpConstructor UString)));
@@ -2473,7 +2481,7 @@ struct
   type Expre = Variable_Expre;
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor (U_WIP "Variable_Base"))));
-  val storable_large_type =
+  val storable_large_type : Large_Col_Expre sion =
       (EInject (HLI (  OpConstructor UVariable)));
   val large_type_opt =
       SOME (EInject (HLI (  OpConstructor (U_WIP "Variable_Base"))));
@@ -2508,10 +2516,10 @@ struct
   type Expre = LVariable_Expre;
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor (U_WIP "LVariable_Base"))));
+  val storable_large_type : Large_Col_Expre sion =
+      (EInject (HLI (  OpConstructor (U_WIP "LVariable_Base"))));
   val large_type_opt =
       SOME (EInject (HLI (  OpConstructor (U_WIP "LVariable_Base"))));
-  val storable_large_type =
-      (EInject (HLI (  OpConstructor (U_WIP "LVariable_Base"))));
 
 end);
 
@@ -2561,10 +2569,11 @@ struct
   type Expre = TyVariable_Expre;
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor (U_WIP "TyVariable_Base"))));
+  val storable_large_type : Large_Col_Expre sion =
+      (EInject (HLI ( OpConstructor (U_WIP "TyVariable_Base"))));
+
   val large_type_opt =
       SOME (EInject (HLI ( OpConstructor (U_WIP "TyVariable_Base"))));
-  val storable_large_type =
-      (EInject (HLI ( OpConstructor (U_WIP "TyVariable_Base"))));
 end;
 
 (**OLD
@@ -2587,10 +2596,11 @@ struct
   type     t = Void.t;(** todo? **)
   type Expre = Prop_Expre;
   val small_type_opt = NONE;
+  val storable_large_type : Large_Col_Expre sion =
+      (EInject (HLI (  OpProp(*OpConstructor (U_WIP "")*))));
+
   val large_type_opt = (**maybe "NONE"?**)
       SOME (EInject (HLI (  OpProp(*OpConstructor (U_WIP "")*))));
-  val storable_large_type =
-      (EInject (HLI (  OpProp(*OpConstructor (U_WIP "")*))));
 end;
 
 structure Prop = MAKE(structure A_Base_0 = Prop_Base_0);
@@ -2604,8 +2614,8 @@ struct
   type     t = Nonstorable.t;
   type Expre = Class_Expre;
   val small_type_opt = NONE;
+  val storable_large_type : Large_Col_Expre sion = (EInject (HLI OpClass));
   val large_type_opt = SOME (EInject (HLI OpClass));
-  val storable_large_type = (EInject (HLI OpClass));
 end;
 
 structure Class = MAKE(structure A_Base_0 = Class_Base_0);
@@ -2624,7 +2634,7 @@ struct
       SOME (EInject (HSI (SYpConstructor (U_WIP "Theory_Base_0"))));
   val large_type_opt =
       SOME (EInject (HLI (  OpConstructor (U_WIP "Theory_Base_0"))));
-  val storable_large_type =
+  val storable_large_type : Large_Col_Expre sion =
       (EInject (HLI (  OpConstructor (U_WIP "Theory_Base_0"))));
 end;
 
@@ -2640,7 +2650,7 @@ struct
   type Expre = LPredicate_Expre;
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor (U_WIP "LPredicate_Base_0"))));
-  val storable_large_type =
+  val storable_large_type : Large_Col_Expre sion =
       (EInject (HLI (  OpConstructor (U_WIP "LPredicate_Base_0"))));
   val large_type_opt =
       SOME (EInject (HLI (  OpConstructor (U_WIP "LPredicate_Base_0"))));
@@ -2670,7 +2680,7 @@ struct
   type Expre = Ctx_Expre;(*Prop.Expression.List.Expre*);
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor UCtx(*U_WIP "Ctx_Base_0"*))));
-  val storable_large_type =
+  val storable_large_type : Large_Col_Expre sion =
       (EInject (HLI (  OpConstructor UCtx(*U_WIP "Ctx_Base_0"*))));
   val large_type_opt =
       SOME (EInject (HLI (  OpConstructor UCtx(*U_WIP "Ctx_Base_0"*))));
@@ -2690,7 +2700,7 @@ struct
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor (U_WIP "Restr_Base_0"))));
       
-  val storable_large_type =
+  val storable_large_type : Large_Col_Expre sion =
       (EInject (HLI (  OpConstructor (U_WIP "Restr_Base_0"))));
   val large_type_opt =
       SOME (EInject (HLI (  OpConstructor (U_WIP "Restr_Base_0"))));
@@ -2709,7 +2719,7 @@ struct
 
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor (U_WIP "Stmt_Base_0"))));
-  val storable_large_type =
+  val storable_large_type : Large_Col_Expre sion =
       (EInject (HLI (  OpConstructor (U_WIP "Stmt_Base_0"))));
   val large_type_opt =
       SOME (EInject (HLI (  OpConstructor (U_WIP "Stmt_Base_0"))));
@@ -2727,7 +2737,7 @@ struct
   type t     = Void.t(**todo: Small_Col_t**);
   type Expre = Small_Col_Expre;
   val small_type_opt = NONE;
-  val storable_large_type =
+  val storable_large_type : Large_Col_Expre sion =
       (EInject (HLI ( OpSet ) ) );
   val large_type_opt =
       SOME (EInject (HLI ( OpSet ) ) );
@@ -2780,7 +2790,7 @@ struct
   type t     = Nonstorable;(** not possible to implement **)
   type Expre = Large_Col_Expre;
   val small_type_opt = NONE;
-  val storable_large_type =
+  val storable_large_type : Large_Col_Expre sion =
       (EInject (HLI (  OpConstructor (UType))));
   val large_type_opt = NONE;
 
@@ -2986,7 +2996,7 @@ struct
   type Expre = Small_Obj_Expre;
   (*SIC!?*)
   val small_type_opt = NONE;
-  val storable_large_type =
+  val storable_large_type : Large_Col_Expre sion =
       (EInject (HLI (  OpConstructor (U_WIP "Small_Obj_Base_0"))));
   val large_type_opt =
       SOME (EInject (HLI (  OpConstructor (U_WIP "Small_Obj_Base_0"))));
@@ -3031,7 +3041,7 @@ struct
   type t     = Nonstorable;
   type Expre = Large_Obj_Expre;
   val small_type_opt = NONE;
-  val storable_large_type =
+  val storable_large_type : Large_Col_Expre sion =
       (EInject (HLI (  OpConstructor (UTerm))));
   val large_type_opt =
       SOME (EInject (HLI (  OpConstructor (U_WIP "Large_Obj_Base_0"))));
