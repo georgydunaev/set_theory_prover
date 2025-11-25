@@ -1,4 +1,4 @@
-val demo_show_types = ref ((not) false);
+val demo_show_types = ref ((*not*) false);
 
 val empctx = (
     (EInject (Ctx_Expre_id ((*EInject*) (HL (
@@ -73,7 +73,9 @@ val k_classterm = (
     open GlobVar
   in
     (EInject (HLR (VClass_Expression
-      (EVar vk)
+      (* (ELazy *)
+        (EVar vk)
+      (* ) *)
     )))
   end
 );
