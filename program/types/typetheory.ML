@@ -1663,7 +1663,7 @@ type dStr_state =
 {
 (**
 Actually it is "field_storable_typ_opt"!
-But there is no needin option anymore.
+But there is no need in this option anymore.
 **)
   field_storable_typ      : Large_Col_Expre sion (*option*),
   field_already_quoted    : bool,
