@@ -991,11 +991,18 @@ and 'a_Expression TyBound_t =
        TyVariable_t,
       'a_Expression
     ) AnyBound_p
-and 'a_Expression_Expre erpxE_TyBound_Expre =
+and 'a_Expression_Expre erpxE_TyBound_Expre = (**OBSOLETE**)
   HTyB of
     (
          TyVariable_Expre sion,
       'a_Expression_Expre sion
+    ) AnyBound_p
+and 'a_Expre erpxE_TB_Expre =
+(** both: a variable and a type are stored as expressions **)
+  HTB of
+    (
+         TV_Expre sion,
+         'a_Expre sion
     ) AnyBound_p
 and TyPredicate_t =
   TyPredicate_id of
@@ -1014,10 +1021,12 @@ and TyPredicate_Expre =
 and Fm_TyBound_t =
   Fm_TyBound_id of Prop_Expre sion TyBound_t
 (** the idea:*)
-and Fm_TyBound_Expre = (** NEWEST **)
+and Fm_TyBound_Expre = (** OBSOLETE **)
   H_Fm_TyBound of Prop_Expre sion expre erpxE_TyBound_Expre sion
 (*but it is too dependent on other definitions...*)
 (**)
+and Fm_TB_Expre = (** NEWEST **)
+  H_Fm_TB of Prop_Expre sion expre erpxE_TB_Expre 
 (** <NEW> **)
 (*
 and TyVar_Expre =
@@ -1100,6 +1109,9 @@ and Prop_Expre =
             Variable_Expre sion, (** as 'Variable **)
 Large_Obj_Expre sion expre sion, (** as 'Value_Expression **)
           Fm_TyBound_Expre sion  (** as 'K_Prop_Fn_new **)
+(*
+               Fm_TB_Expre sion  (** as 'K_Prop_Fn_new **)
+*)
     ) Prop_p
 
 (***
@@ -1330,6 +1342,9 @@ and
 and
   TyVariable_Expre =
     HTyV of (Variable_Expre sion) * (Large_Col_Expre sion expre sion)
+and
+  TV_Expre =
+    HTV of (Variable_Expre sion) * (Large_Col_Expre sion)
 and
   'a_expre sion = (** Type that adds variables and delayed computations. **)
   (*Variable: (EVar "х") represents (x:'a expression)*)
