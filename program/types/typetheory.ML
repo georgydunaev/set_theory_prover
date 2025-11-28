@@ -965,7 +965,7 @@ and 'a_Expression_Expression LBound_Expre =
         LVariable_Expression,
       'a_Expression_Expression
     ) AnyBound_p*)
-and 'a_Expression_Expre erpxE_LBound_Expre =
+and 'a_Expression_Expre erpxE_LBound_Expre = (**Del*)
   HLB of
     (
           LVariable_Expre sion,
@@ -974,7 +974,7 @@ and 'a_Expression_Expre erpxE_LBound_Expre =
 and LPredicate_t =
   LPredicate_id of
     (
-       Prop_Expre sion LBound_t,
+       Prop_Expre sion LBound_t,(** make expression *)
        Large_Col_Expre sion
     ) LPredicate_p
 and LPredicate_Expre =
@@ -988,7 +988,7 @@ and LPredicate_Expre =
 and 'a_Expression TyBound_t =
   TyBound_id of
     (
-       TyVariable_t,
+       TyVariable_t,(** make expression *)
       'a_Expression
     ) AnyBound_p
 and 'a_Expression_Expre erpxE_TyBound_Expre = (**OBSOLETE**)
@@ -1025,7 +1025,7 @@ and Fm_TyBound_Expre = (** OBSOLETE **)
   H_Fm_TyBound of Prop_Expre sion expre erpxE_TyBound_Expre sion
 (*but it is too dependent on other definitions...*)
 (**)
-and Fm_TB_Expre = (** NEWEST **)
+and Fm_TB_Expre = (** NEWEST **) (** NO -- use metavariables **)
   H_Fm_TB of Prop_Expre sion expre erpxE_TB_Expre 
 (** <NEW> **)
 (*
@@ -1288,7 +1288,7 @@ and
 and
   Char_Expre = char
 *)
-and
+
 (*
 Instead of it the one from the standard library is used:
   String =
@@ -1296,8 +1296,14 @@ Instead of it the one from the standard library is used:
 and
 "type String = string;"
 *)
+and
+(**********************BEST
   String_Expre  = (* transparent version *)
     SH_id of Char_Expre erpxE_List_Expre
+*************************)
+  String_Expre  = (* simpler version *)
+    HS of string
+
 (*
 and
   String_Expre  = (* visible version *)
@@ -1322,12 +1328,22 @@ and
     HEEl of (String_Expre sion)
             * (Large_Col_Expre sion Expre sion)
 **)
+(****** USUAL
 and
   Variable_t =
      Name of String_t(*String_Expre sion*)
 and
   Variable_Expre =
       HName of String_Expre sion
+    (*String_Expre sion expre sion*)
+   |  tmp_Variable_t of Variable_t
+******)
+and
+  Variable_t =
+     Name of String_Expre sion
+and
+  Variable_Expre =
+      HName of String_Expre sion expre sion
     (*String_Expre sion expre sion*)
    |  tmp_Variable_t of Variable_t
 and
@@ -2454,7 +2470,7 @@ type Char = Char.t;
 
 (*********************)
 
-structure String_Base (*: Type_Base_0*) = Display(
+structure String_Base_0 (*: Type_Base_0*) = (* Display( *)
 struct
   val sName  = ("String");
   type t     = String_t;
@@ -2465,8 +2481,17 @@ struct
       (EInject (HLI (  OpConstructor UString)));
   val large_type_opt =
       SOME (EInject (HLI (  OpConstructor UString)));
-end);
+end(* ) *);
 
+structure StringMy = MAKE(structure A_Base_0 = String_Base_0);
+
+structure String = 
+struct
+  open String
+  open StringMy
+end;
+
+(***
 structure String_Expression_Base = Expression(String_Base);
 structure String_Expression_Expression_Base = Expression(String_Expression_Base);
 
@@ -2485,6 +2510,7 @@ struct
   end;
   type Expression = Expression.t;
 end;
+***)
 type String = String.t;
 
 (*********************)

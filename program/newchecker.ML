@@ -219,6 +219,8 @@ WHAT: forbid the use of function HInject and type expre.
 fun EQuote (x:'a_Expre sion) : 'a_Expre sion expression = EInject (HInject x);
 *********)
 
+
+(****** USUAL
 fun AList_HInject (A_HInject:'Char -> 'Char_Expre)
 (cl: 'Char list) : 'Char_Expre erpxE_List_Expre = (
   case cl of
@@ -229,15 +231,20 @@ fun AList_HInject (A_HInject:'Char -> 'Char_Expre)
     ))
 );
 
-
 fun String_to_Expre (s:String.t) : String.Expre =
   (SH_id (AList_HInject numeral (explode s)));
+
+*******)
 
 (* (previous)
 fun vari (s:String) : String.Expression / Variable =
  noVariable_id (EInject (String_to_Expre s));
 *)
+(*** USUAL
 fun vari (s:String) : Variable = Name s;
+***)
+
+fun vari (s:String) : Variable = Name (EInject (HS s));
 
 val vx : Variable = vari "x";
 
@@ -539,6 +546,7 @@ fun String_dStr (dsz:dStr.state) (s:String.t) : string =
 ;
 String.dStr_ref := String_dStr;
 
+(********************* USUAL
 
 fun String_Expre_dStr (dsz:dStr.state) (sh:String_Expre) : string = (*transparent? no? yes or no?*)
   case sh of
@@ -566,6 +574,8 @@ fun String_Expre_dStr (dsz:dStr.state) (sh:String_Expre) : string = (*transparen
       (Char.List.Expre.dStr (alqu dsz) (EInject clh))
 *)
 ;
+
+*********************************************)
 (*
   case sh of
     HVar    (ev:Variable_Expression) => Variable_Expression_dStr (aqreset dsz:dStr.state) ev (
@@ -590,8 +600,19 @@ and String_Expre_dStr = Char_List
   | ELazy _ => "todo later222"
 ****)
 
+(**
+For simplicity, all strings are constants, not expessions.
+**)
+
+fun String_Expre_dStr (dsz:dStr.state) (sh:String_Expre) : string = (*transparent? no? yes or no?*)
+  case sh of
+    HS clh =>
+        (string_textquote (ref Color_Off) clh)
+;
+
 String.Expre.dStr_ref := String_Expre_dStr;
 val String_Expre_dStr = ();
+
 
 (**
 fun alvafu (dsz:dStr.state) (s:string) : string =
@@ -604,13 +625,18 @@ fun String2string s = s;
 (** TODO
 No type -- is a problem!
 **)
+
+(**** USUAL
 fun Variable_dStr (dsz:dStr.state) (v:Variable) : string = (
   case v of
     (Name (es:String(*_Expression*))) => (
   let
      val s = (*smart_*)(*String.Expression.dStr*)
      (*(String.dStr dsz es)*)
+
        (String2string es);
+
+       
      (* instead of (String_dStr dsz es) *)
   in
     (*
@@ -638,7 +664,36 @@ fun Variable_Expre_dStr (dsz:dStr.state) (hv:Variable.Expre) : string = (
   |  tmp_Variable_t (v:Variable.t) => (Variable.dStr dsz v)
 );
 Variable.Expre.dStr_ref := Variable_Expre_dStr;
+       *****)
+       
+fun Variable_dStr (dsz:dStr.state) (v:Variable) : string = (
+  case v of
+    (Name (es:String.Expression)) => (
+  let
+     val s = String.Expression.dStr dsz es;
+     (** it can be fine-tuned later to have more traditional view **)
+  in
+    s
+  end
+  )
+);
+Variable.dStr_ref := Variable_dStr;
 
+
+fun Variable_Expre_dStr (dsz:dStr.state) (hv:Variable.Expre) : string = (
+  case hv of
+    (HName (es:String.Expression.Expression)) => (
+  let
+     val s = String.Expression.Expression.dStr dsz es
+  in
+    s
+  end
+  )
+  |  tmp_Variable_t (v:Variable.t) => (Variable.dStr dsz v)
+);
+Variable.Expre.dStr_ref := Variable_Expre_dStr;
+       
+       
 (*del
 fun Variable_without_type_dStr 
 (dsz:dStr.state) (v:Variable) : string = (
@@ -1354,11 +1409,12 @@ fun Char_List2Char_List_Expre (cl:Char.List.t) : Char.List.Expre =
     []     => HL (LpNil)
   | he::ta => HL (LpCons (EInject (Char2Char_Expre he), EInject (Char_List2Char_List_Expre ta)))
 ;
-
+(**** USUAL
 fun String2String_Expre (s:String.t) : String.Expre =
   case (explode s) of
     (*stri*) cl => SH_id ((*!!!EInject*) (Char_List2Char_List_Expre cl))
 ;
+****)
 
 
 val  lc1 : Char.List            = String2Char_List s1;
@@ -1375,12 +1431,13 @@ val _ = meta_test "print (general_Char_List_Expression_dStr dStr_init elc1)";
 val es1 = EInject (HInject s1);
 *)
 PolyML.print_depth 1;
+(***** USUAL TODO
 val hs1 = String2String_Expre s1;
 val es1 = EInject hs1;
 PolyML.print_depth default_depth;
 
 val _   = meta_test "print (String.Expression.dStr dStr_init es1)";
-
+*****)
 
 
 (*
@@ -10055,7 +10112,7 @@ fun example_Loeb () = (
     namelvl (sphi^sCode, Nat.zero, SOME Nat.zero);
 **)
     val vphicode : Variable.t =
-      Name (sphi^sCode);
+      vari (sphi^sCode);
 
 (*    val vphicode = Variable_meta vphi;*)
     val tphi = CEVar (LVariable_id vphicode);
