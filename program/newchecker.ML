@@ -1218,7 +1218,29 @@ fun sion_dStr(*_hlp*)
   end
 );
 
+(**
+MAYBE TODO:
 
+and
+ 'a_Expression Quotation_Expre = 
+   HQuote of 'a_Expression
+
+!!!!!!!!
+**)
+
+fun Expression_Expre_dStr
+  (ae_dStr:(dStr.state) -> 'a_Expression -> string)
+  (dsz:dStr.state)
+  (aeh:'a_Expression expre)
+  : string = (
+    case aeh of
+      HInject (ec:'a_Expression) =>
+        Expression_surround (aqreset dsz) (
+          ae_dStr (dsz:dStr.state) ec
+        )
+);
+
+(******************************************************
 fun
 (*and*) Expression_Expre_dStr (*transparent*)
  (ae_dStr:(dStr.state) -> 'a_Expression -> string)
@@ -1229,8 +1251,28 @@ fun
  (* ("<"^( *)
   Expression_surround (aqreset dsz) (
     case aeh of
-      HVar    (ev:Variable.Expression) => Variable.Expression.dStr ((*aqreset*)(*alva*) dsz:dStr.state) ev (*sion_dStr'' Variable_dStr Variable_Expre_dStr ev*)
+      HVar    (ev:Variable.Expression) =>
+        (**)
+        Variable.Expression.dStr ((*aqreset*)(*alva*) dsz:dStr.state) ev (*sion_dStr'' Variable_dStr Variable_Expre_dStr ev*)
+        (**)
+      (**  Or, if get rid of Expression_surround above, **
+             "EVar"
+           ^ "("
+           ^ (Variable.Expression.dStr dsz ev)
+           ^ ")"
+      ** **)
     | HInject (ec:'a_Expression (*Expression*)) =>
+      (**  Or, if get rid of Expression_surround above, 
+             "EInject"
+           ^ "("
+           ^ (A.Expre.Expression.dStr dsz ahe)
+           ^ ")"
+      __No!__:
+      The whole idea is to avoid dealing with "half-expressions".
+      That is why "(ec:'a_Expression)": it continues to
+      print a normal-looking expresion inside quotation marks.
+      **)
+
       (
       let
         (*fun q x = sion_dStr (Expression_Expre_dStr ae_dStr) x*)
@@ -1303,7 +1345,7 @@ in
 end
 *)
 ;
-
+******************************************************)
 
 
 val _ : unit =
@@ -4719,19 +4761,21 @@ fun expre_isFree
   (a_expression_isFree:isFree.state->''a_expression->bool)(*new*)
   (ifz:isFree.state)
   (hec:''a_expression expre)
-  : bool =
+  : bool = (
   case (hec:''a_expression expre) of
-    HVar    ( ev : Variable_Expre sion) =>
-      ((sion_isFree Variable.Expre.isFree) ifz ev)
-  | HInject ( ei : ''a_expression) =>
+    HInject ( ei : ''a_expression) =>
       (a_expression_isFree ifz ei)
       (*sion_isFree Variable.Expre.isFree ifz ei*)
+(****
+  | HVar    ( ev : Variable_Expre sion) =>
+      ((sion_isFree Variable.Expre.isFree) ifz ev) 
   | HLazy   (eel : ''a_expression expre sion expre sion) =>
          (ERROR "expre_isFree: not yet implemented(1)")
 (*
   | _ => (ERROR "expre_isFree: not yet implemented(2)")
 *)
-;
+****)
+);
 
 fun Expression_isFree
   (a_expression_isFree:isFree.state->''a_expression-> bool)

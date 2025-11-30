@@ -3128,7 +3128,10 @@ fun example_predicate_logic () = (
       (EVar vphi)      (*EInject (HP PpBot)*)
       )
       (** (EInject (HP (PpSubst **)
-      (ELazy ((*ESubst*) (EInject o HSubst)
+      (EVar vchi)
+(***************************
+      (ELazy ((*ESubst*) 
+        (EInject o HSubst)
       
         (
           (EVar vphi)
@@ -3144,6 +3147,7 @@ fun example_predicate_logic () = (
           
         )
       ))
+***************************)
       (** ))) **)
       
       (*TODO*)

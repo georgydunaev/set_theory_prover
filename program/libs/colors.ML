@@ -228,7 +228,7 @@ makecolor (textcol:int) (bgcol:int) (textintense:bool) (bgintense:bool)
 end;
 
 
-val         USUAL_COLOR = ref "";
+val         USUAL_COLOR = ref Color_Off;
 val BOUND_OBJ_VAR_COLOR = ref "";
 val  FREE_OBJ_VAR_COLOR = ref "";
 val  BOUND_FM_VAR_COLOR = ref "";
@@ -270,6 +270,6 @@ use_color ();
 
 
 fun Colorise (COLORREF:string ref) (s:string) : string =
-  (!COLORREF) ^ (s) ^ (!USUAL_COLOR)
+  "" ^ (!COLORREF) ^ "" ^ (s) ^ "" ^ (!USUAL_COLOR) ^ ""
 
 

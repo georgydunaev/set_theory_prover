@@ -1380,6 +1380,10 @@ and
   (*  round brackets: "phi(t/x)" *)
   | ESubst  of ('a_expre sion) * (Large_Obj_Expre sion) * (Variable_t)
  (* *)
+and 
+  'w_expression expre =
+    HInject of 'w_expression
+(***************************************
 and (* The type of semiexpression of the type of expressions of type 'a. *)
 (**
 An auxillary subtype; the type of the primitive expressions of expressions:
@@ -1413,6 +1417,7 @@ An auxillary subtype; the type of the primitive expressions of expressions:
   (* this is optional:
  "| newHVal       of Value_Expre sion", but is an overcomplication
   *)
+*************************)
 and Large_Obj_Expre = (* = Half of Value*)
     HLR of
       (

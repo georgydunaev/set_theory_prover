@@ -170,9 +170,11 @@ fun useQS (qs:QuotationSymbol) (col:ColorCodeRef) (s:string) : string = (
   case qs of
     LR (sL, sR) => (
     (* sL ^ s ^ sR *)
-      (Colorise col sL)
+      ""
+    ^ (Colorise col sL)
     ^ (s)
     ^ (Colorise col sR)
+    ^ ""
   )
 );
 
