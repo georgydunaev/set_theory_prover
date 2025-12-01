@@ -1219,11 +1219,21 @@ Formally,
 <(if b then Nat else String)> : Type_Expression
 .
 (Since there is no type "Type".)
+-------------------
+(-:-) : Term * Type -> Bool.Expression
 
-(String:Type)
+Term = Large.Obj.Expression
+Type = Large.Col.Expression
+
+(Class : ?)
+
+(V : Class)
+
+-------------------
+Informally, (String:Type).
 (<String> : Type.Expression)
 
-[|A|]:Type
+Informally, [|A|]:Type.
 A:Type.Expression
 
 -------------------
@@ -1240,9 +1250,10 @@ A = <String>
 (it works very much like references in PolyML)
 -------------------
 
-String:Type
-<String> : Type_Expression
-Type_Expression : Type
+Informally, (String:Type).
+Formally, <String> : Type_Expression
+Informally, (Type_Expression : Type).
+Formally, <Type_Expression> : Type_Expression
 -------------------
 
 Def.1:  Evaluation assignment "as(-)" is a function that maps each pair (v,A) of type Variable * Type to A.Expression.
@@ -1262,12 +1273,14 @@ I don't want to have indexed type universe: there is only Type, which has meanin
 
 (Nat:Type0) and (String:Type0), therefore, if (if b then Nat else String) is allowed as a type then it should be of Type0 too.
 
-<(if b then Nat else String)> : Type.Expression
+<(if b then Nat else String)> : Type_Expression
 
 
 (Nat:Set) and (String:Set)
 (Nat:Class) and (String:Class)
-(Nat:Type) and (String:Type)
+(<Nat>:Type_Expression) and (<String>:Type_Expression)
+
+(<Type_Expression>:Type_Expression)
 
 Type0 =  
 Type1 = 
