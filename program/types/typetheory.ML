@@ -1206,10 +1206,71 @@ Notation:
 
 Prop <= Type
 
+Q:
 (if b then Nat else String) : Type
 or
 (if b then Nat else String) : Type.Expression
-?
+? 
+A: 
+Informally,
+(if b then Nat else String) : Type
+.
+Formally,
+<(if b then Nat else String)> : Type_Expression
+.
+(Since there is no type "Type".)
+
+(String:Type)
+(<String> : Type.Expression)
+
+[|A|]:Type
+A:Type.Expression
+
+-------------------
+After the operation
+A := String
+the state is
+A = <String>
+. 
+
+(i.e. a pair of type Variable * Type 
+("A", Type_Expression)
+(because (A:Type.Expression))
+ is associated with <String> in memory)
+(it works very much like references in PolyML)
+-------------------
+
+String:Type
+<String> : Type_Expression
+Type_Expression : Type
+-------------------
+
+Def.1:  Evaluation assignment "as(-)" is a function that maps each pair (v,A) of type Variable * Type to A.Expression.
+"as : Pi(A:Type), ((A.Variable) -> A)"
+(it looks like how bindings work)
+
+Def.2:  Evaluation map "ev(-)" or "[|-|]" is a function that maps each expression to its meaning in the current assignment.
+"ev : Pi(A:Type), ((A.Expression) -> A)"
+-------------------
+
+A.Variable is a subset of (String * Type), such that
+
+(if b then String else ) : Type
+
+
+I don't want to have indexed type universe: there is only Type, which has meaning of all: Type0, Type1, etc.
+
+(Nat:Type0) and (String:Type0), therefore, if (if b then Nat else String) is allowed as a type then it should be of Type0 too.
+
+<(if b then Nat else String)> : Type.Expression
+
+
+(Nat:Set) and (String:Set)
+(Nat:Class) and (String:Class)
+(Nat:Type) and (String:Type)
+
+Type0 =  
+Type1 = 
 
 Maybe
 Type =?= Large.Col
@@ -1222,9 +1283,19 @@ Void : Type
 Unit : Type
 Bool : Type
 Class : Type
+or
+Class : Large_Collection
+?
+In a sentence "(a:A)", a type "A" is a variable of a collection.
+
+(if b then 3 else 6) : Nat
+
+(fn b => (if b then 3 else 6)) : Bool -> Nat
+
+
 ===========================
-
-
+(x:Class), (y:Class)
+(x \in y) : Bool
 
 *)
 
