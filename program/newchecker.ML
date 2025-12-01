@@ -604,11 +604,25 @@ and String_Expre_dStr = Char_List
 For simplicity, all strings are constants, not expessions.
 **)
 
-fun String_Expre_dStr (dsz:dStr.state) (sh:String_Expre) : string = (*transparent? no? yes or no?*)
+fun String_Expre_dStr (dsz:dStr.state) (sh:String_Expre) : string = (
   case sh of
-    HS clh =>
-        (string_textquote (ref Color_Off) clh)
-;
+    HS clh => (
+      let
+        val s = (string_textquote (ref Color_Off) clh)
+      in
+      (**
+          "[|"
+        
+        ^ "EVar(Name(EInject(" (*"vari("*) (*"Name("*)
+        ^ s
+        ^ ")))"
+        ^ "|]"
+      **)
+          s
+      end
+    )
+);
+
 
 String.Expre.dStr_ref := String_Expre_dStr;
 val String_Expre_dStr = ();
@@ -672,6 +686,9 @@ fun Variable_dStr (dsz:dStr.state) (v:Variable) : string = (
   let
      val s = String.Expression.dStr dsz es;
      (** it can be fine-tuned later to have more traditional view **)
+     (** String_Expre_dStr
+     String_Expression_dStr
+      **)
   in
     s
   end
@@ -1076,7 +1093,7 @@ fun sion_dStr(*_hlp*)
     val orig_dsz = dsz
     val dsz = set_stored_typ (TLOST) dsz
   in 
-(* print <...> not here! *)
+(** print <...> not here! **)
   case (ae:'a_Expre sion) of
     EVar    (v:Variable) =>
       (*"var("^*)
@@ -1089,7 +1106,8 @@ fun sion_dStr(*_hlp*)
             case orig_typ of
               (**SOME**) ty => (
                 SemanticTyVariable_dStr 
-                ((alqu ( (** alva **) 
+                ((alqu  (**UNRELATED!**)
+                ( (** alva **) 
                 (**?set_stored_typ (addvari orig_typ)**)
                 (**orig_dsz**)
                 dsz

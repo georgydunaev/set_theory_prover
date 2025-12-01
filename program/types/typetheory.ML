@@ -1189,6 +1189,46 @@ and Stmt =
 and SetTerm_Expre =
   HS of ((*Small_Type(*_Expre sion*),*)Class_Expre sion, Ctx_Expre sion, Theory_Expre sion) pSetTerm
 *)
+
+(*
+
+Prop : Un
+Type : Un
+
+
+Type =?= Large.Col.Expression
+but
+Large.Col.Expression : Type 
+!!! (So Type:Type??)
+Notation: 
+(Type <= Type)
+(Large.Col.Expression <= Large.Col.Expression)
+
+Prop <= Type
+
+(if b then Nat else String) : Type
+or
+(if b then Nat else String) : Type.Expression
+?
+
+Maybe
+Type =?= Large.Col
+So a type Class has no type itself.
+
+NonThm:=Void : Prop
+   Thm:=Unit : Prop
+
+Void : Type
+Unit : Type
+Bool : Type
+Class : Type
+===========================
+
+
+
+*)
+
+
 (** there is no Stmt_t, since it's not stored **)
 and Stmt_Expre =
   (*HA of (Theory_Expre sion,Ctx_Expre sion,Fm_Expre sion) pStmt*)
