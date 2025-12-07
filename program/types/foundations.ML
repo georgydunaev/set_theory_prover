@@ -2655,7 +2655,7 @@ fun size_limitation_axm () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The axiom of limitation of size"
+      "A statement related to axiom of limitation of size."
     );
     val ant = 
       (EInject (HP (PpIn

@@ -604,6 +604,7 @@ and String_Expre_dStr = Char_List
 For simplicity, all strings are constants, not expessions.
 **)
 
+(** Normal **)
 fun String_Expre_dStr (dsz:dStr.state) (sh:String_Expre) : string = (
   case sh of
     HS clh => (
@@ -612,20 +613,35 @@ fun String_Expre_dStr (dsz:dStr.state) (sh:String_Expre) : string = (
       in
       (**
           "[|"
-        
-        ^ "EVar(Name(EInject(" (*"vari("*) (*"Name("*)
+        (** "EInject" unnecessary here! (since it is transparent, an invisible trick just for adding variables, evaluations and substitutions to types) **)
+        (** same about "EVar" and "Name"? 
+            NOT "EVar"! **)
+        (*^ "EVar(Name(EInject("*) (*"vari("*) (*"Name("*)
+        ^ "EVar("
         ^ s
-        ^ ")))"
+        ^ ")"
+        (*^ ")))"*)
         ^ "|]"
       **)
           s
       end
     )
 );
-
-
 String.Expre.dStr_ref := String_Expre_dStr;
 val String_Expre_dStr = ();
+
+
+fun without_String_Expre_dStr (dsz:dStr.state) (sh:String_Expre) : string = (
+  case sh of
+    HS clh => (
+      let
+        val s = ((*string_textquote (ref Color_Off)*) clh)
+      in
+          s
+      end
+    )
+);
+
 
 
 (**
@@ -679,16 +695,30 @@ fun Variable_Expre_dStr (dsz:dStr.state) (hv:Variable.Expre) : string = (
 );
 Variable.Expre.dStr_ref := Variable_Expre_dStr;
        *****)
+
+
        
 fun Variable_dStr (dsz:dStr.state) (v:Variable) : string = (
   case v of
     (Name (es:String.Expression)) => (
   let
-     val s = String.Expression.dStr dsz es;
-     (** it can be fine-tuned later to have more traditional view **)
-     (** String_Expre_dStr
-     String_Expression_dStr
-      **)
+    (** OPTION 1
+    val s = String.Expression.dStr dsz es;
+    **)
+     
+    (** it can be fine-tuned later to have more traditional view **)
+    (** String_Expre_dStr
+    String_Expression_dStr
+    **)
+    
+    (** OPTION 2 **)
+    val s = (
+      case es of
+        EVar w    => string_variantiq (ref Color_Off) (Variable.dStr dsz w)
+      | EInject hs => without_String_Expre_dStr dsz hs
+      | ELazy ees => string_variantiq (ref Color_Off) " later_unimportant1 "
+      | _         => string_variantiq (ref Color_Off) " later_unimportant2 "
+    )
   in
     s
   end

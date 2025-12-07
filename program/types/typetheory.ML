@@ -1067,10 +1067,16 @@ But then  it is not a memebership relation, bFm_TyBound_tut rather a typing rela
       (* or better *)
       Fm_LBound_t, (** as "'Class_Prop_Fn" **)
       (**)
-      Fm_LBound_t expre sion, (** as "'Class_Prop_Fn_Expression" **)
+      
+      Fm_LBound_t expre sion, 
+        (** as "'Class_Prop_Fn_Expression" **)
+      
       Large_Obj_Expre sion, (** as "'Value" **)
       Prop_Expre sion, (** as "'Prop" **)
-      Prop_Expre sion expre erpxE_LBound_Expre sion, (** as "'Class_Prop_Fn_Expression_new" **)
+      
+      Prop_Expre sion expre erpxE_LBound_Expre sion,
+        (** as "'Class_Prop_Fn_Expression_new" **)
+      
       Prop_Expre sion expre sion (** 'Prop_Expression **)
     ) Class_p
 
@@ -1254,6 +1260,9 @@ Informally, (String:Type).
 Formally, <String> : Type_Expression
 Informally, (Type_Expression : Type).
 Formally, <Type_Expression> : Type_Expression
+
+"Type is not a Type"
+"Type is an expression of a transfinite universe W_\omega"
 -------------------
 
 Def.1:  Evaluation assignment "as(-)" is a function that maps each pair (v,A) of type Variable * Type to A.Expression.
@@ -1261,12 +1270,14 @@ Def.1:  Evaluation assignment "as(-)" is a function that maps each pair (v,A) of
 (it looks like how bindings work)
 
 Def.2:  Evaluation map "ev(-)" or "[|-|]" is a function that maps each expression to its meaning in the current assignment.
-"ev : Pi(A:Type), ((A.Expression) -> A)"
+"ev_A : (([|eA|].Expression) -> I(A))"
+
+(** it is not "Pi(A:Type),...", because though true, it is not imlementable by own means   **)
 -------------------
 
 A.Variable is a subset of (String * Type), such that
 
-(if b then String else ) : Type
+<(if b then String else )> : Type_Expression
 
 
 I don't want to have indexed type universe: there is only Type, which has meaning of all: Type0, Type1, etc.

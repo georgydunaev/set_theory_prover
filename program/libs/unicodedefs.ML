@@ -76,6 +76,12 @@ val sRGuillemets = "\194\187"; (*https://symbl.cc/en/00BB/*) (* » *)
 
 
 *)
+
+val sLWCurly = "\226\166\131";  (*https://symbl.cc/en/2983/*) (* ⦃ *)
+val sRWCurly = "\226\166\132";  (*https://symbl.cc/en/2984/*) (* ⦄ *)
+
+
+
 val sLWSquare = "\226\159\166";  (*https://symbl.cc/en/27E6/  *) (* ⟦ *)
 val sRWSquare = "\226\159\167";  (*https://symbl.cc/en/27E6/  *) (* ⟧ *)
 
@@ -196,6 +202,7 @@ val QSA_Round      = LR ("("    , ")"   );
 val QSA_Brace      = LR ("["    , "]"   );
 val QSA_Angle      = LR ("<"    , ">"   );
 val QSA_Guillemets = LR ("<|"   , "|>"  ); (*because 'QSAGuillemets = LR ("<<",">>")' is confusing.*)
+val QSA_WCurly     = LR ("{|"   , "|}"  );
 val QSA_WSquare    = LR ("[|"   , "|]"  );
 val QSA_SiQu       = LR ("'"    , "'"   );
 val QSA_DoQu       = LR ("\""   , "\""  );
@@ -205,6 +212,7 @@ val QSU_Round      = QSA_Round;
 val QSU_Brace      = QSA_Brace;
 val QSU_Angle      = LR (sLAngle     , sRAngle     ); (* single angle *)
 val QSU_Guillemets = LR (sLGuillemets, sRGuillemets); (* double angle *)
+val QSU_WCurly     = LR (sLWCurly    , sRWCurly    ); (* white curly *)
 val QSU_WSquare    = LR (sLWSquare   , sRWSquare   ); (* white square *)
 val QSU_SiQu       = LR (sLQ1        , sRQ1        ); (* single mark  *)
 val QSU_DoQu       = LR (sLQ2        , sRQ2        ); (* double mark  *)
@@ -214,6 +222,7 @@ val AUP_Round      = AUPI (QSA_Round     , QSU_Round     );
 val AUP_Brace      = AUPI (QSA_Brace     , QSU_Brace     );
 val AUP_Angle      = AUPI (QSA_Angle     , QSU_Angle     );
 val AUP_Guillemets = AUPI (QSA_Guillemets, QSU_Guillemets);
+val AUP_WCurly     = AUPI (QSA_WCurly    , QSU_WCurly    );
 val AUP_WSquare    = AUPI (QSA_WSquare   , QSU_WSquare   );
 val AUP_SiQu       = AUPI (QSA_SiQu      , QSU_SiQu      );
 val AUP_DoQu       = AUPI (QSA_DoQu      , QSU_DoQu      );
@@ -235,7 +244,7 @@ val AUP_TextQuote_ref = ref AUP_DoQu   ;
 val AUP_TextAntiq_ref = ref AUP_InText ;
 val AUP_TermQuote_ref = ref AUP_Angle  ;
 val AUP_TermAntiq_ref = ref AUP_WSquare;
-
+val AUP_VariAntiq_ref = ref AUP_WCurly ;
 (*
 Choosing the encoding of all symbols:
 *)
@@ -261,6 +270,7 @@ val string_textquote_ref : (ColorCodeRef -> string -> string) ref = ref notyet;
 val string_textantiq_ref : (ColorCodeRef -> string -> string) ref = ref notyet;
 val string_termquote_ref : (ColorCodeRef -> string -> string) ref = ref notyet;
 val string_termantiq_ref : (ColorCodeRef -> string -> string) ref = ref notyet;
+val string_variantiq_ref : (ColorCodeRef -> string -> string) ref = ref notyet;
 
 fun string_paren     s = (!string_paren_ref    ) s;
 fun string_list      s = (!string_list_ref     ) s;
@@ -274,6 +284,8 @@ fun string_textantiq s = (!string_textantiq_ref) s;
 fun string_termquote s = (!string_termquote_ref) s;
 fun string_termantiq s = (!string_termantiq_ref) s;
 
+fun string_variantiq s = (!string_variantiq_ref) s;
+
 type builtEncoding = {
   field_string_paren_ref     : (ColorCodeRef -> string -> string) ref,
   field_string_list_ref      : (ColorCodeRef -> string -> string) ref,
@@ -281,7 +293,8 @@ type builtEncoding = {
   field_string_textquote_ref : (ColorCodeRef -> string -> string) ref,
   field_string_textantiq_ref : (ColorCodeRef -> string -> string) ref,
   field_string_termquote_ref : (ColorCodeRef -> string -> string) ref,
-  field_string_termantiq_ref : (ColorCodeRef -> string -> string) ref
+  field_string_termantiq_ref : (ColorCodeRef -> string -> string) ref,
+  field_string_variantiq_ref : (ColorCodeRef -> string -> string) ref
 }
 
 (*
@@ -300,7 +313,8 @@ fun build_encoding (ce:CharacterEncodingName) : builtEncoding =
       field_string_textquote_ref = ref (useRAUP AUP_TextQuote_ref),
       field_string_textantiq_ref = ref (useRAUP AUP_TextAntiq_ref),
       field_string_termquote_ref = ref (useRAUP AUP_TermQuote_ref),
-      field_string_termantiq_ref = ref (useRAUP AUP_TermAntiq_ref)
+      field_string_termantiq_ref = ref (useRAUP AUP_TermAntiq_ref),
+      field_string_variantiq_ref = ref (useRAUP AUP_VariAntiq_ref)
     }
   end
 
@@ -326,6 +340,7 @@ fun update_encoding () = (
     string_textantiq_ref := !(#field_string_textantiq_ref character_encoding);
     string_termquote_ref := !(#field_string_termquote_ref character_encoding);
     string_termantiq_ref := !(#field_string_termantiq_ref character_encoding);
+    string_variantiq_ref := !(#field_string_variantiq_ref character_encoding);
     ()
   end
 );
