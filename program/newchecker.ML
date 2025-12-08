@@ -1111,21 +1111,10 @@ Store everything,
 the just cut off the last 
 ".Expression" or ".Variable"
 **)
-fun sion_dStr(*_hlp*)
-  (*a_dStr:'a -> string*)
-  (a_EE_dStr(*_ref*): (dStr.state -> ('a_Expre sion expre sion) -> string)(*ref*) )
-  (a_Expre_dStr  : dStr.state -> 'a_Expre -> string)
-  (dsz:dStr.state)
-  (ae:'a_Expre sion)
-  : string = (
-  let
-    val orig_typ = (#field_stored_typ(*_opt*) dsz)
-    val orig_dsz = dsz
-    val dsz = set_stored_typ (TLOST) dsz
-  in 
-(** print <...> not here! **)
-  case (ae:'a_Expre sion) of
-    EVar    (v:Variable) =>
+
+
+
+fun EVar___sion_dStr orig_typ dsz (v:Variable) = (
       (*"var("^*)
       let
         val col = TYPE_COLOR
@@ -1156,7 +1145,13 @@ fun sion_dStr(*_hlp*)
       end
       (*^")"*)
       (*^":(_)sion" ,":Var)"*)
-  | EInject (c:'a_Expre) =>
+);
+
+fun EInject___sion_dStr
+  orig_typ
+  dsz
+  (a_Expre_dStr  : dStr.state -> 'a_Expre -> string)
+ (c:'a_Expre) = (
 (* OK
       condquote (dsz:dStr.state) (a_Expre_dStr ((*alqu*)(*aqreset*) dsz:dStr.state) c)
 *)
@@ -1191,7 +1186,15 @@ fun sion_dStr(*_hlp*)
           insides*)
       end
       (* print <...>, but not here! *)
-  | ELazy   (y:'a_Expre sion expre sion) =>
+
+);
+
+fun ELazy___sion_dStr
+  orig_typ
+  (a_EE_dStr(*_ref*): (dStr.state -> ('a_Expre sion expre sion) -> string)(*ref*) )
+  dsz
+
+(y:'a_Expre sion expre sion) = (
       (
           string_termantiq (ref Color_Off) (*"[|"^*) (
           let
@@ -1223,13 +1226,11 @@ fun sion_dStr(*_hlp*)
         ^ ""
         (*^ "|]"*)
       )
-  | EVal loe =>
-      let
-        val loety = TTerm (** a.k.a. TLarge_Obj_Expression **)
-      in
-        Large.Obj.Expression.dStr (set_stored_typ (loety) dsz) loe
-      end
-  | ESubst (iae,loe,v) => (
+);
+
+  
+fun ESubst__sion_dStr iae_str dsz (iae,loe,v) = (
+  (
       let
         (**
         val  ty = ?
@@ -1247,7 +1248,7 @@ fun sion_dStr(*_hlp*)
         (**
         val iae_typ = ?;
         **)
-        val iae_str = (sion_dStr a_EE_dStr a_Expre_dStr orig_dsz iae)
+
       in
         (*parenf flag*) (
           (*string_termantiq*) (  
@@ -1260,6 +1261,44 @@ fun sion_dStr(*_hlp*)
             ^ "]"
           )
         )
+      end
+    )
+);
+
+
+fun sion_dStr(*_hlp*)
+  (*a_dStr:'a -> string*)
+  (a_EE_dStr(*_ref*): (dStr.state -> ('a_Expre sion expre sion) -> string)(*ref*) )
+  (a_Expre_dStr  : dStr.state -> 'a_Expre -> string)
+  (dsz:dStr.state)
+  (ae:'a_Expre sion)
+  : string = (
+  let
+    val orig_typ = (#field_stored_typ(*_opt*) dsz)
+    val orig_dsz = dsz
+    val dsz = set_stored_typ (TLOST) dsz
+  in 
+(** print <...> not here! **)
+  case (ae:'a_Expre sion) of
+    EVar    (v:Variable) =>
+      (EVar___sion_dStr orig_typ dsz v)
+  | EInject (c:'a_Expre) =>
+      (EInject___sion_dStr orig_typ dsz a_Expre_dStr c)
+  | ELazy (y:'a_Expre sion expre sion) =>
+      (ELazy___sion_dStr orig_typ a_EE_dStr dsz y)
+  | EVal loe => (
+      let
+        val loety = TTerm
+          (** a.k.a. TLarge_Obj_Expression **)
+      in
+        Large.Obj.Expression.dStr (set_stored_typ (loety) dsz) loe
+      end
+    )
+  | ESubst (iae,loe,v) => (
+      let
+        val iae_str = (sion_dStr a_EE_dStr a_Expre_dStr orig_dsz iae)
+      in  
+        (ESubst__sion_dStr iae_str dsz (iae,loe,v))
       end
     )
   | _ => ERROR "match: sion_dStr"
