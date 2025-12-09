@@ -609,7 +609,13 @@ fun String_Expre_dStr (dsz:dStr.state) (sh:String_Expre) : string = (
   case sh of
     HS clh => (
       let
-        val s = (string_textquote (ref Color_Off) clh)
+        val fu = (
+          if (#field_flag dsz) then
+            (string_textquote (ref Color_Off))
+          else
+            (fn x => x)
+        )
+        val s = fu clh
       in
       (**
           "[|"
@@ -712,12 +718,26 @@ fun Variable_dStr (dsz:dStr.state) (v:Variable) : string = (
     **)
     
     (** OPTION 2 **)
+(****
     val s = (
       case es of
         EVar w    => string_variantiq (ref Color_Off) (Variable.dStr dsz w)
       | EInject hs => without_String_Expre_dStr dsz hs
       | ELazy ees => string_variantiq (ref Color_Off) " later_unimportant1 "
       | _         => string_variantiq (ref Color_Off) " later_unimportant2 "
+    )
+****)    
+    val s = (
+      case es of
+        EInject hs => (
+          (*without_String_Expre_dStr dsz hs*)
+          String.Expre.dStr (flagoff dsz) hs
+        )
+      | _          => (
+          string_variantiq (ref Color_Off) (
+            String.Expression.dStr dsz es
+          )
+        )
     )
   in
     s
@@ -794,18 +814,18 @@ fun old_redcover b s1 us2 = (
 fun  redcover b = colcover (ref IRed ) b;
 fun cyancover b = colcover (ref ICyan) b;
 
-
+(****************************************************)
 (****
 OPTIONAL/RED/STORED/SYNTACTIC typed variable printer:
 ****)
-fun SyntacticTyVariable_dStr (dsz:dStr.state) (tyv:TyVariable) (syn_tyv:TyVariable): string = (
+fun StoredTyVariable_dStr (dsz:dStr.state) (tyv:TyVariable) (syn_tyv:TyVariable): string = (
 case syn_tyv of
   TyVariable_id (v, ty) =>
   (
   let
     val isBinder = (#field_isBinder dsz)
     val s = (Variable.dStr dsz v);
-    val b = (List.exists (fn x => (anotherexpr) x = tyv) (#field_bound dsz));
+    val b = (List.exists (fn x => ((anotherexpr) x = (*syn_*)tyv)) (#field_bound dsz));
 (*
     val another_tyv = TyVariable_id (v, addexpr ty)
     val b = (List.exists (fn x => x = another_tyv) (#field_bound dsz));
@@ -860,7 +880,7 @@ case tyv of
 OBLIGATORY/BLUE/DISPLAYED/SEMANTIC typed variable printer:
 ****)
 
-fun SemanticTyVariable_dStr (dsz:dStr.state) (tyv:TyVariable) : string = (
+fun DisplayedTyVariable_dStr (dsz:dStr.state) (tyv:TyVariable) : string = (
 case tyv of
   TyVariable_id (v, ty) =>
   (
@@ -888,7 +908,7 @@ case tyv of
       ))));
 
       
-    val final_var_s = (SyntacticTyVariable_dStr dsz tyv var_syn_tyv);
+    val final_var_s = (StoredTyVariable_dStr dsz tyv var_syn_tyv);
  
     val typ_s' = (
           Large.Col.Expression.dStr
@@ -959,9 +979,32 @@ case tyv of
   end
   )
 );
+(*******************************************************)
+(****NEWWW: 
 
-
-
+fun DisplayedTyVariable_dStr (dsz:dStr.state) (tyv:TyVariable) : string = (
+case tyv of
+  TyVariable_id (v, ty) =>
+  (
+  let
+    val isBinder = (#field_isBinder dsz)
+  in
+      (
+        cyancover
+        (
+          (isBinder) 
+        )
+        (
+          final_var_s
+        )
+        (fn () => (
+          final_typ_s
+        ))
+      )
+  end
+  )
+);
+**)
 
 fun TyVariable_Expre_dStr (dsz:dStr.state) (tyvh:TyVariable.Expre) : string = (
   case (tyvh:TyVariable.Expre) of
@@ -975,7 +1018,7 @@ fun TyVariable_Expre_dStr (dsz:dStr.state) (tyvh:TyVariable.Expre) : string = (
       (*val s = (Variable.dStr dsz v);*)
       (*
       val syn_v = TyVariable_id (v,  EInject (HLI (OpConstructor (Us_Variable ty))));
-      val s = (SyntacticTyVariable_dStr dsz tyv syn_v);
+      val s = (StoredTyVariable_dStr dsz tyv syn_v);
       
       val b = (List.exists (fn x => x = tyv) (#field_bound dsz));
       val col = 
@@ -1016,7 +1059,7 @@ fun TyVariable_Expre_dStr (dsz:dStr.state) (tyvh:TyVariable.Expre) : string = (
 (**
 TyVariable.dStr_ref := TyVariable_dStr;
 **)
-TyVariable.dStr_ref := SemanticTyVariable_dStr;
+TyVariable.dStr_ref := DisplayedTyVariable_dStr;
 
 TyVariable.Expre.dStr_ref := TyVariable_Expre_dStr;
   Variable.Expre.dStr_ref :=   Variable_Expre_dStr;
@@ -1124,7 +1167,7 @@ fun EVar___sion_dStr orig_typ dsz (v:Variable) = (
           (
             case orig_typ of
               (**SOME**) ty => (
-                SemanticTyVariable_dStr 
+                DisplayedTyVariable_dStr 
                 ((alqu  (**UNRELATED!**)
                 ( (** alva **) 
                 (**?set_stored_typ (addvari orig_typ)**)
@@ -1244,7 +1287,7 @@ fun ESubst__sion_dStr iae_str dsz (iae,loe,v) = (
         val v_typ = (EInject (HLI OpWoInPr));
         val v_typ = (EInject (HLI (OpConstructor (UVariable )))); (*maybe add "expression"*)
                 
-        val v_dsz = (set_stored_typ  ( (addexpr v_typ)) dsz);
+        val v_dsz = (set_stored_typ  ( ((***addexpr***) v_typ)) dsz);
         (**
         val iae_typ = ?;
         **)
@@ -1305,6 +1348,20 @@ fun sion_dStr(*_hlp*)
   end
 );
 
+(**
+Function with the same signature, which does the same with following differences:
+1) it prints the injected halfexpression without corresponding parentheses if it the case of EInject,
+2) it prints curled whitespace brackets around the output in all other cases.
+**)
+(*
+fun hidden_sion_dStr
+  (a_EE_dStr(*_ref*): (dStr.state -> ('a_Expre sion expre sion) -> string)(*ref*) )
+  (a_Expre_dStr  : dStr.state -> 'a_Expre -> string)
+  (dsz:dStr.state)
+  (ae:'a_Expre sion)
+  : string = (
+);
+*)
 (**
 MAYBE TODO:
 
@@ -2713,7 +2770,7 @@ fun TyVariableCond_toString (dsz:dStr.state) (vty:TyVariable) : string =
   else
       VariabOc_toString
   *)
-  SemanticTyVariable_dStr (dsz:dStr.state) (vty:TyVariable)
+  DisplayedTyVariable_dStr (dsz:dStr.state) (vty:TyVariable)
 ;
 
 (*
@@ -3006,7 +3063,7 @@ fun Large_Col_Expre_dStr dsz lch = (
   case lcp of
     OpWoInPr => lco "LCEWIP"
   | OpLOST   => lco "THE TYPE IS LOST!"
-  | OpProp   => lco "Prop"
+  | OpProp   => sco "Bool"(* lco "Prop"*)
   | OpSet    => lco "Set"
   | OpClass  => lco "Class"
   | OpFamily => lco "Family"
@@ -3456,26 +3513,26 @@ fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLR va):Large.Obj.Expre) : string = 
   case va of
     VProp     f => 
       (
-          "VProp("
+          "VP(" (*"VProp("*)
         ^ (Prop.Expression.dStr (dsz:dStr.state) f)
         ^ ")"
       )
   | VClass    c =>
       (
-          "VClass("
+          "VC(" (*"VClass("*)
         ^ (Class.Expression.dStr (dsz:dStr.state) c)
         ^ ")"
       )
   | VClass_Expression    ce =>
       (
-          "VClass_Expression("
+          "VCE("(*"VClass_Expression"*)
         ^ (Class.Expression.Expression.dStr (dsz:dStr.state) ce)
         ^ ")"
       )
 (*todo*)
   | VSmall_Obj sva =>
       (
-          "VSmall_Obj("
+          "VSO(" (*"Small_Obj"*)
         ^ (Small.Obj.Expression.dStr (dsz:dStr.state) sva)
         ^ ")"
       )
@@ -3608,7 +3665,7 @@ fun
   case bvf of
     (AnyBind (LVariable_id v, f)) =>
       (
-        SemanticTyVariable_dStr (dsz:dStr.state) (TyVariable_id (v,ty))
+        DisplayedTyVariable_dStr (dsz:dStr.state) (TyVariable_id (v,ty))
       )
     ^ ","
     ^ (
@@ -3722,7 +3779,7 @@ fun fntmpinv q = case q of LPredicate_id (LPpDef (LBound_id (AnyBind ((LVariable
   in
       "{"
     ^ (
-        SemanticTyVariable_dStr
+        DisplayedTyVariable_dStr
         (mkbound dsz:dStr.state)
         vty1
       )
@@ -3925,7 +3982,7 @@ fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string = (
   let
     val Class_Expression_dStr_st     = Class.Expression.dStr     (dsz:dStr.state);
     val Restr_dStr_st  = Restr.dStr (dsz:dStr.state);
-    fun Prop_Expression_dStr_st_hlp b =  Prop.Expression.dStr ((if b then dsz else (flagon dsz)):dStr.state);
+    fun Prop_Expression_dStr_st_hlp b =  Prop.Expression.dStr (((if b then id else flagon) dsz):dStr.state);
     val flag = (#field_flag dsz);
   in
     case x of
@@ -4040,7 +4097,7 @@ in
       parenf flag (
           sFora
         ^ ""
-        ^ (SemanticTyVariable_dStr (mkbound dsz:dStr.state) vty(*_binder*))
+        ^ (DisplayedTyVariable_dStr (mkbound dsz:dStr.state) vty(*_binder*))
         ^ ","
         ^ (Prop.Expression.dStr (flagoff new_dsz) f)
       )
@@ -4053,7 +4110,7 @@ end
       parenf flag (
           sExis
         ^ ""
-        ^ (SemanticTyVariable_dStr (mkbound dsz:dStr.state) vty)
+        ^ (DisplayedTyVariable_dStr (mkbound dsz:dStr.state) vty)
         ^ ","
         ^ (
           Prop.Expression.dStr(*.hlp*) 
@@ -4076,7 +4133,7 @@ end
       parenf flag (
           "!"
         ^ ""
-        ^ (SemanticTyVariable_dStr (mkbound dsz:dStr.state) vty)
+        ^ (DisplayedTyVariable_dStr (mkbound dsz:dStr.state) vty)
         ^ ","
         ^ (
           Prop.Expression.dStr(*.hlp*) 
@@ -4132,7 +4189,7 @@ end
           sExis
         ^ "!"
         ^ ""
-        ^ (SemanticTyVariable_dStr (mkbound dsz:dStr.state) vty)
+        ^ (DisplayedTyVariable_dStr (mkbound dsz:dStr.state) vty)
         ^ ","
         ^ (
           Prop.Expression.dStr(*.hlp*) 

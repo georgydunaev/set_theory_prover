@@ -86,11 +86,13 @@ if : bool * Value * Value -> Value
 
 **)
 
-datatype 'a Id =
-  id of 'a;
+fun id x = x;
 
-datatype ('a,'b) BinaryProduct_t =
-  BinaryProduct_id of 'a * 'b;
+datatype 'a MyId =
+  myid of 'a;
+
+datatype ('a,'b) MyBinaryProduct_t =
+  MyBinaryProduct_id of 'a * 'b;
 
  (*
      The amount of places reserved for arguments of a instructor is called a "valency".
@@ -348,7 +350,9 @@ datatype
   | OpProp (** corresponds to
       "(lam C, (C subset of { {} } ) )", 
       but may be better to keep underspecified
-    **)
+    **) (***** TODO: REMOVE  
+    use "Bool.Expression" instead
+    *********) 
     (** size of OpProp is unspecified **)
   | OpSet 
     (** corresponds to "(lam C, (C set))",
@@ -1068,7 +1072,7 @@ But then  it is not a memebership relation, bFm_TyBound_tut rather a typing rela
       Fm_LBound_t, (** as "'Class_Prop_Fn" **)
       (**)
       
-      Fm_LBound_t expre sion, 
+      Fm_LBound_t expre sion, (** FIX HERE ***)
         (** as "'Class_Prop_Fn_Expression" **)
       
       Large_Obj_Expre sion, (** as "'Value" **)
@@ -1722,14 +1726,16 @@ val SYpExpression = smaf o UExpression;
 val TWoInPr     = EInject (HLI OpWoInPr);
 val TLOST       = EInject (HLI OpLOST);
 val TSet        = EInject (HLI OpSet);
-val TProp       = EInject (HLI OpProp);
+
+val TProp       = EInject (HLI OpProp);(**todo! --> Bool**)
+
 val TClass      = EInject (HLI OpClass);
 val TFamily     = EInject (HLI OpFamily);
 
 
-
+(*
 val TProp       = EInject (HLI OpProp);
-
+*)
 
 
 (***

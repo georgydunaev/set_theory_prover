@@ -1,4 +1,4 @@
-val demo_show_types = ref ((*not*) false);
+val demo_show_types = ref ((not) false);
 
 val empctx = (
     (EInject (Ctx_Expre_id ((*EInject*) (HL (
@@ -115,9 +115,9 @@ val k_classterm = (
 fun class_comprehension_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection
-      "Class comprehension axiom schema(WIP?)"
-    ;
+    val _ = newsubsection (
+      "Class comprehension axiom schema(WIP)"
+    );
     (** val vx' = vx; This was a signal that sth's wrong. **)
     val lhs = (
       (EInject (HP (PpIn
@@ -2271,7 +2271,7 @@ fun if_then_else_def () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The definition of if-then-else functional symbol(WIP:side conditions)" (*functional symbol*)
+      "The definition of if-then-else functional symbol(WIP:side conditions) for classes" (*functional symbol*)
     );
 
     val ant = 
