@@ -1325,17 +1325,21 @@ fun ESubst__sion_dStr iae_str dsz (iae,loe,v) = (
 );
 
 
-fun sion_dStr(*_hlp*)
+fun sion_dStr (*_hlp*)
   (*a_dStr:'a -> string*)
+  (stoty : Large_Col_Expre sion)
   (a_EE_dStr(*_ref*): (dStr.state -> ('a_Expre sion expre sion) -> string)(*ref*) )
   (a_Expre_dStr  : dStr.state -> 'a_Expre -> string)
   (dsz:dStr.state)
   (ae:'a_Expre sion)
   : string = (
   let
+    val dsz = (set_stored_typ stoty dsz)
     val orig_typ = (#field_stored_typ(*_opt*) dsz)
     val orig_dsz = dsz
-    (*val dsz = set_stored_typ (TLOST) dsz*)
+    (**
+    val dsz = set_stored_typ (TLOST) dsz
+    **)
   in 
 (** print <...> not here! **)
   case (ae:'a_Expre sion) of
@@ -1355,7 +1359,7 @@ fun sion_dStr(*_hlp*)
     )
   | ESubst (iae,loe,v) => (
       let
-        val iae_str = (sion_dStr a_EE_dStr a_Expre_dStr orig_dsz iae)
+        val iae_str = (sion_dStr stoty a_EE_dStr a_Expre_dStr orig_dsz iae)
       in  
         (ESubst__sion_dStr iae_str dsz (iae,loe,v))
       end
@@ -1512,28 +1516,28 @@ val _ : unit =
   (
   (general_Char_Expression_dStr_ref : ((dStr.state) -> (Char_Expre sion) -> string) ref)
   :=
-  (sion_dStr general_Char_Expression_Expression_dStr(*_ref*) general_Char_Expre_dStr)
+  (sion_dStr TWoInPr general_Char_Expression_Expression_dStr(*_ref*) general_Char_Expre_dStr)
   );
 
 val _ : unit =
   (
   (special_Char_Expression_dStr_ref : ((dStr.state) -> (Char_Expre sion) -> string) ref)
   :=
-  (sion_dStr special_Char_Expression_Expression_dStr(*_ref*) special_Char_Expre_dStr)
+  (sion_dStr TWoInPr special_Char_Expression_Expression_dStr(*_ref*) special_Char_Expre_dStr)
   );
 
 val _ : unit =
   (
   (general_Char_List_Expression_dStr_ref : ((dStr.state) -> (Char.List.Expre sion) -> string) ref)
   :=
-  (sion_dStr general_Char_List_Expression_Expression_dStr(*_ref*) general_Char_List_Expre_dStr)
+  (sion_dStr TWoInPr general_Char_List_Expression_Expression_dStr(*_ref*) general_Char_List_Expre_dStr)
   );
 
 val _ : unit =
   (
   (special_Char_List_Expression_dStr_ref : ((dStr.state) -> (Char.List.Expre sion) -> string) ref)
   :=
-  (sion_dStr special_Char_List_Expression_Expression_dStr(*_ref*) special_Char_List_Expre_dStr)
+  (sion_dStr TWoInPr special_Char_List_Expression_Expression_dStr(*_ref*) special_Char_List_Expre_dStr)
   );
 
 
@@ -1542,14 +1546,14 @@ val _ : unit =
   (
   (String.Expression.dStr_ref : ((dStr.state) -> (String_Expre sion) -> string) ref)
   :=
-  (sion_dStr String.Expression.Expression.dStr(*_ref*) String.Expre.dStr)
+  (sion_dStr TWoInPr String.Expression.Expression.dStr(*_ref*) String.Expre.dStr)
   );
 
 val _ : unit =
   (
   (Variable.Expression.dStr_ref : ((dStr.state) -> (Variable_Expre sion) -> string) ref)
   :=
-  (sion_dStr Variable.Expression.Expression.dStr(*_ref*) Variable.Expre.dStr)
+  (sion_dStr TWoInPr Variable.Expression.Expression.dStr(*_ref*) Variable.Expre.dStr)
   );
 
 (*
@@ -1575,8 +1579,8 @@ fun Expression_Expression_dStr ? ? ? = ... ;
 TODO: get rid of these functions, and use assign instead
 **)
 
-fun  first_dStr g a_Expre_dStr (dsz:dStr.state) ea = sion_dStr g           a_Expre_dStr (dsz:dStr.state) ea;
-fun higher_dStr XEER  XE = sion_dStr XEER (Expression_Expre_dStr XE);
+fun  first_dStr g a_Expre_dStr (dsz:dStr.state) ea = sion_dStr TWoInPr g           a_Expre_dStr (dsz:dStr.state) ea;
+fun higher_dStr XEER  XE = sion_dStr TWoInPr XEER (Expression_Expre_dStr XE);
 
 (****)
 
@@ -3079,7 +3083,7 @@ fun Large_Col_Expre_dStr dsz lch = (
   case lcp of
     OpWoInPr => lco "LCEWIP"
   | OpLOST   => lco "THE TYPE IS LOST!"
-  | OpProp   => sco "Bool"(* lco "Prop"*)
+  | OpProp   => sco "Truth"(*sco "Bool"*)(* lco "SProp"*)(*symbolic computation bool two bin *)
   | OpSet    => lco "Set"
   | OpClass  => lco "Class"
   | OpFamily => lco "Family"
@@ -3100,7 +3104,7 @@ Large.Col.Expre.dStr_ref := Large_Col_Expre_dStr;
 
 Large.Col.Expression.dStr_ref := 
 (fn dsz =>
-sion_dStr Large.Col.Expression.Expression.dStr(*_ref*) Large.Col.Expre.dStr (set_stored_typ  ( TType)(*NONE*)(*TLarge_Col*)(*TWoInPr*)(*TTheory*) dsz));
+sion_dStr TWoInPr Large.Col.Expression.Expression.dStr(*_ref*) Large.Col.Expre.dStr (set_stored_typ  ( TType)(*NONE*)(*TLarge_Col*)(*TWoInPr*)(*TTheory*) dsz));
 
 
 (**
@@ -3512,7 +3516,7 @@ val _ : unit =
   (
   (Small.Obj.Expression.dStr_ref : ((dStr.state) -> (Small.Obj.Expre sion) -> string) ref)
   :=
-  (sion_dStr Small.Obj.Expression.Expression.dStr(*_ref*) Small.Obj.Expre.dStr)
+  (sion_dStr TWoInPr Small.Obj.Expression.Expression.dStr(*_ref*) Small.Obj.Expre.dStr)
   );
 (***DEL
   val _ = A_Expression.Expression.dStr_ref :=
@@ -3585,7 +3589,7 @@ val _ : unit =
   (
   (Large.Obj.Expression.dStr_ref : ((dStr.state) -> (Large.Obj.Expre sion) -> string) ref)
   :=
-  (sion_dStr Large.Obj.Expression.Expression.dStr(*_ref*) Large.Obj.Expre.dStr)
+  (sion_dStr TWoInPr Large.Obj.Expression.Expression.dStr(*_ref*) Large.Obj.Expre.dStr)
   );
 
 
@@ -3605,7 +3609,7 @@ fun Theory_Expre_dStr (dsz:dStr.state) (HI th:Theory.Expre) : string = (
 Theory.Expre.dStr_ref := Theory_Expre_dStr;
 
 fun Theory_Expression_dStr (dsz:dStr.state) (eth:Theory.Expression) : string = (
-    sion_dStr Theory.Expression.Expression.dStr(*_ref*) Theory.Expre.dStr (set_stored_typ  (*TWoInPr*)( (addexpr TTheory)) dsz) eth
+    sion_dStr (addexpr TTheory) Theory.Expression.Expression.dStr(*_ref*) Theory.Expre.dStr dsz eth
 );
 Theory.Expression.dStr_ref := Theory_Expression_dStr;
 (**
@@ -3647,8 +3651,8 @@ fun cutoffexpr (dsz:dStr.state) : dStr.state = (
 ***)
 
 fun TyVariable_Expression_dStr (dsz:dStr.state) (eth:TyVariable.Expression) : string = (
-    sion_dStr TyVariable.Expression.Expression.dStr(*_ref*) TyVariable.Expre.dStr 
-    (set_stored_typ ( TTyVariable_Expression) dsz)
+    sion_dStr ( TTyVariable_Expression) TyVariable.Expression.Expression.dStr(*_ref*) TyVariable.Expre.dStr 
+    dsz
     (*((**cutoffexpr NO NEED**) dsz)*)
     (*(set_stored_typ  ( TWoInPr)
     (*(SOME TgenericTyVariable)*)(*TTyVariable*) dsz)*)
@@ -3657,7 +3661,7 @@ fun TyVariable_Expression_dStr (dsz:dStr.state) (eth:TyVariable.Expression) : st
 TyVariable.Expression.dStr_ref := TyVariable_Expression_dStr;
 
 fun Variable_Expression_dStr (dsz:dStr.state) (eth:Variable.Expression) : string = (
-    sion_dStr Variable.Expression.Expression.dStr(*_ref*) Variable.Expre.dStr (set_stored_typ  ( (addexpr TVariable))(*TTyVariable*) dsz) eth
+    sion_dStr (addexpr TVariable) Variable.Expression.Expression.dStr(*_ref*) Variable.Expre.dStr dsz eth
 );
 Variable.Expression.dStr_ref := Variable_Expression_dStr;
 
@@ -3939,7 +3943,7 @@ val _ : unit =
 *)
 
 fun Class_Expression_dStr (dsz:dStr.state) (eth:Class.Expression) : string = (
-    sion_dStr Class.Expression.Expression.dStr(*_ref*) Class.Expre.dStr (set_stored_typ  ( (addexpr TClass)) dsz) eth
+    sion_dStr (addexpr TClass) Class.Expression.Expression.dStr(*_ref*) Class.Expre.dStr dsz eth
 );
 Class.Expression.dStr_ref := Class_Expression_dStr;
 
@@ -3983,7 +3987,7 @@ val _ : unit =
   (
   (Restr.Expression.dStr_ref : ((dStr.state) -> (Restr.Expre sion) -> string) ref)
   :=
-  (sion_dStr Restr.Expression.Expression.dStr(*_ref*) Restr.Expre.dStr)
+  (sion_dStr TWoInPr Restr.Expression.Expression.dStr(*_ref*) Restr.Expre.dStr)
   );
 (**)
 (**todo
@@ -4440,10 +4444,11 @@ val _ : unit =
 *)
 
 fun Prop_Expression_dStr (dsz:dStr.state) (eth:Prop.Expression) : string = (
-    sion_dStr
+    sion_dStr 
+    (addexpr TProp)
     Prop.Expression.Expression.dStr(*_ref*)
     Prop.Expre.dStr
-    (set_stored_typ  ( (addexpr TProp)) dsz)
+    dsz
     eth
 );
 
@@ -4521,11 +4526,11 @@ struct
   val _ = A_Expression.Expression.dStr_ref :=
     (
     fn dsz =>
-    sion_dStr A_Expression.Expression.Expression.dStr(*_ref*) A_Expression.Expre.dStr
-    (
-      set_stored_typ  (*TWoInPr*)((*defatyp*) A_Expression.stored_large_type) (*.prnt_typ*) dsz
-    
-    )
+    sion_dStr 
+      (addexpr A_Expression.stored_large_type)
+      A_Expression.Expression.Expression.dStr(*_ref*) 
+      A_Expression.Expre.dStr
+      dsz
     );
   (*
   val _ = print_endl "hi";
@@ -4613,7 +4618,7 @@ fun Prop_Expression_List_Expre_dStr
       )
 )
 and Prop_Expression_List_Expression_dStr dsz b = (
-  sion_dStr (fn _ => (fn _ => "todo it later")) Prop_Expression_List_Expre_dStr dsz b
+  sion_dStr TWoInPr (fn _ => (fn _ => "todo it later")) Prop_Expression_List_Expre_dStr dsz b
 );
 
 
@@ -4630,10 +4635,15 @@ fun Ctx_Expre_dStr
     | Ctx_t2Expre_tmp xG => (*"!!!"^*)(Ctx.dStr dsz xG)
 );
 (***********************************************************)
+
+
+
 Ctx.Expre.dStr_ref:=Ctx_Expre_dStr;
 val Ctx_Expre_dStr = ();
 
+
 structure tmp = Assign1(Ctx.Expression);
+
 (*structure tmp = Assign1(Ctx.Expression.Expression);
   val _ = Prop.Expression.List.dStr_ref :=
   (fn x => (fn y => Ctx_dStr x (XCtx y)));
@@ -4641,7 +4651,20 @@ structure tmp = Assign1(Ctx.Expression);
   val _ = Ctx.Expression.dStr_ref :=
   (fn x => (fn y => "tyu"));
 *)
-  val _ = Ctx.Expression.dStr_ref := sion_dStr Ctx.Expression.Expression.dStr(*_ref*) Ctx.Expre.dStr;
+(****)
+  val _ = Ctx.Expression.dStr_ref := sion_dStr TCtx_Expression Ctx.Expression.Expression.dStr(*_ref*) Ctx.Expre.dStr;
+(*** example
+fun Stmt_Expression_dStr
+  (dsz:dStr.state)
+  (eth:Stmt.Expression)
+  : string = (
+(*print_endl "wqe";*)
+    sion_dStr Stmt.Expression.Expression.dStr(*_ref*) Stmt.Expre.dStr ((*flagoff*)set_stored_typ (TStmt_Expression) dsz) eth
+);
+****)
+(***
+((*flagoff*)set_stored_typ (TStmt_Expression) dsz)
+****)
 (*
   sion_dStr Ctx.Expression.Expression.Expression.dStr(*_ref*) Ctx.Expression.Expre.dStr;
 *)
@@ -4687,7 +4710,7 @@ fun Stmt_Expression_dStr
   (eth:Stmt.Expression)
   : string = (
 (*print_endl "wqe";*)
-    sion_dStr Stmt.Expression.Expression.dStr(*_ref*) Stmt.Expre.dStr ((*flagoff*) dsz) eth
+    sion_dStr TStmt_Expression Stmt.Expression.Expression.dStr(*_ref*) Stmt.Expre.dStr ((*flagoff*) dsz) eth
 );
 
 Stmt.Expression.dStr_ref := Stmt_Expression_dStr;

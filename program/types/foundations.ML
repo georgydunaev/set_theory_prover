@@ -1,4 +1,7 @@
-val demo_show_types = ref ((not) true);
+val asdfg = 1
+;
+
+val demo_show_types = ref (asdfg = 0);
 
 val empctx = (
     (EInject (Ctx_Expre_id ((*EInject*) (HL (
@@ -1501,7 +1504,7 @@ fun exis_uniq_def () = (
   let
     open GlobVar;
     val _ = newsubsection
-      "A definition of the quantifier \"exists and unique\""
+      "A definition of the quantifier \"exists and unique\"(WIP: add .Expression to phi in 'E!' and 'E', remove .Expression from phi in '!')"
     ;
 
     val ant = (

@@ -1731,6 +1731,8 @@ val SYpRestr = smaf URestr;
   (* etc... *)
   (** non-stored: **)
 val SYpStmt   = smaf UStmt;
+
+
 val SYpTheory = smaf UTheory;
 
 val SYpUn = smaf o UUn;
@@ -1744,6 +1746,7 @@ val TProp       = EInject (HLI OpProp);(**todo! --> Bool**)
 
 val TClass      = EInject (HLI OpClass);
 val TFamily     = EInject (HLI OpFamily);
+
 
 
 (*
@@ -1793,6 +1796,11 @@ val TTheory_Expression = addexpr TTheory;
 val TCtx =
    (EInject (HLI (OpConstructor (UCtx))));
 val TCtx_Expression = addexpr TCtx;
+
+val TStmt =
+   (EInject (HLI (OpConstructor (UStmt))));
+val TStmt_Expression = addexpr TStmt;
+
 
 val TClass_Variable =
    (EInject (HLI (OpConstructor (Us_Variable TClass))));

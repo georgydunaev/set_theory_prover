@@ -134,7 +134,7 @@ fun
   Nat_Expression_dStr_hlp (pp:dStr_state) ek = sion_dStr_hlp Nat_Expression_Expression_dStr(*_ref*)  Nat_Expre_dStr (pp:dStr_state) ek
 and
 *)
-  Nat_Expression_dStr     (pp:dStr_state) ek = sion_dStr     Nat.Expression.Expression.dStr(*_ref*)  Nat_Expre_dStr (pp:dStr_state) ek
+  Nat_Expression_dStr     (pp:dStr_state) ek = sion_dStr TWoInPr     Nat.Expression.Expression.dStr(*_ref*)  Nat_Expre_dStr (pp:dStr_state) ek
 ;
 Nat.Expression.dStr_ref := Nat_Expression_dStr;
 
