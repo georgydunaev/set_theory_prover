@@ -778,14 +778,14 @@ fun anotherexpr tyv = (
     TyVariable_id (v, ty) => TyVariable_id (v, addexpr ty) 
 );
 
-fun colcover pare_color b s1 us2 = (
+fun colcover mid pare_color b s1 us2 = (
   let
     (*val pare_color = ref IRed*)
   in
     if b then (
         (Colorise pare_color "(")
       ^ s1
-      ^ (Colorise pare_color ":")
+      ^ (Colorise pare_color mid) (*":"*)
       ^ (us2 ())
       ^ (Colorise pare_color ")")
     ) else (
@@ -807,12 +807,12 @@ fun old_redcover b s1 us2 = (
         s1
          (*string_termantiq*) (*Expression_surround*)
   in
-    colcover colorcoderef b s1' us2
+    colcover "?" colorcoderef b s1' us2
   end
 );
 
-fun  redcover b = colcover (ref IRed ) b;
-fun cyancover b = colcover (ref ICyan) b;
+fun  redcover b = colcover "@" (ref IRed ) b;
+fun cyancover b = colcover ":" (ref ICyan) b;
 
 (****************************************************)
 (****
@@ -886,6 +886,8 @@ case tyv of
   (
   let
     val isBinder = (#field_isBinder dsz)
+    
+    val stoty = (#field_stored_typ dsz)
     (*val s = (Variable.dStr dsz v);*)
     (***
     val syn_tyv = 
@@ -895,7 +897,8 @@ case tyv of
       
       ty))));
     ***)
-    val var_syn_tyv = 
+    (*
+    val var_syn_tyv =
       TyVariable_id (v,  EInject (HLI (OpConstructor (
         
       (
@@ -906,7 +909,20 @@ case tyv of
       )
       
       ))));
+    *)
+    (** var_stor_tyv **)
+    fun ha j = (EInject (HLI (OpConstructor (j))))
 
+    val var_stor_ty = 
+          (
+        if isBinder then
+          (ha UVariable)
+        else 
+          (*((*UExpression*) ty)*)
+          (stoty)
+      )
+
+    val var_syn_tyv = TyVariable_id (v, var_stor_ty);
       
     val final_var_s = (StoredTyVariable_dStr dsz tyv var_syn_tyv);
  
@@ -1319,7 +1335,7 @@ fun sion_dStr(*_hlp*)
   let
     val orig_typ = (#field_stored_typ(*_opt*) dsz)
     val orig_dsz = dsz
-    val dsz = set_stored_typ (TLOST) dsz
+    (*val dsz = set_stored_typ (TLOST) dsz*)
   in 
 (** print <...> not here! **)
   case (ae:'a_Expre sion) of

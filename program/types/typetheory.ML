@@ -656,8 +656,21 @@ datatype
   (* etc *)
   (**===========PERMANENTLY:=============**)
   (** Class comprehension: **)
+(**)
   | CpKappa of 'Class_Prop_Fn_Expression
   | CpKappa_new of 'Class_Prop_Fn_Expression_new
+(**)
+  (**
+  In the following "CpKappa" types are _stored_ ones.
+  i.e. 'stored_Class_Expression = 'Class = 'displayed_Class
+  **)
+(**
+  | CpKappa of 
+       'stored_Variable (** === 'stored_String_Expression **)
+     * 'stored_Large_Col_Expression
+     * 'stored_Bool_Expression_Expression
+**)
+
   (* in this case, it is automatically assumed that type of the binding variable is OpClass *)
 (*CLam
   (** Lambda-abstraction: **)

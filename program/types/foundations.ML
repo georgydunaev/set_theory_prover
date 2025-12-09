@@ -1,4 +1,4 @@
-val demo_show_types = ref ((not) false);
+val demo_show_types = ref ((not) true);
 
 val empctx = (
     (EInject (Ctx_Expre_id ((*EInject*) (HL (
