@@ -3012,7 +3012,7 @@ fun in_T_then_in_F_axm () = (
       ,
         (*(EVar vG)*)
         (* empctx *)
-        (ELazy (EVar vG))
+        ((***ELazy*) (EVar vG))
       ,
         (EVar vphi)
       )
@@ -3029,16 +3029,16 @@ fun in_T_then_in_F_axm () = (
       ,
         (*(EVar vG)*)
         (* empctx *)
-        (ELazy (EVar vG))
+        ((***ELazy*) (EVar vG))
       ,
         (EVar vphi)
       )
       )))
       )))
     ;
-    
+    (**  **)
     val f : Prop.Expression = (
-      (Fora (TyVariable_id (vG,TCtx_Expression))
+      (Fora (TyVariable_id (vG,TCtx(*_Expression*)))
       (Fora (TyVariable_id (vphi,TProp_Expression))
       (EInject (HP (PpImpl
       (
