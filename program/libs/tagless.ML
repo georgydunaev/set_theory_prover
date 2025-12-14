@@ -1,3 +1,4 @@
+(*https://okmij.org/ftp/tagless-final/course/lecture.pdf*)
 signature BASE = 
 sig
   type repr
@@ -100,18 +101,19 @@ struct
   structure MulExp = FinalADT_t (*sharing type repr = repr*)
 end
 
-functor fu (W:AddExp) = 
+functor example1 (W:AddExp) = 
 struct
   open W
   fun add r1 r2 = plus (r1,r2)
-  val tsi = add (lit 8) (neg (add (lit 1) (lit 2)))
+  val content = add (lit 8) (neg (add (lit 1) (lit 2)))
 end
 
 
-structure A = fu(AddString);
-structure B = fu(AddInt);
-structure C = fu(AddADT);
-A.tsi;
-B.tsi;
-C.tsi;
+structure example1_String = example1(AddString);
+structure example1_Int    = example1(AddInt   );
+structure example1_ADT    = example1(AddADT   );
+
+example1_String.content;
+example1_Int.content;
+example1_ADT.content;
 
