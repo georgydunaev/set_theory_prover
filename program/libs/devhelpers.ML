@@ -15,7 +15,7 @@ val _ = unmute ();
 fun print_endl s = print (s^"\n");
 (*******************************)
 
-
+(***** The following can be deleted  *****)
 val current_namespace = ref PolyML.globalNameSpace;
 
 fun goto_glob () = (current_namespace:=PolyML.globalNameSpace);

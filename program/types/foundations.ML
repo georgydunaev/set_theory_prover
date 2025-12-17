@@ -265,7 +265,7 @@ fun class_comprehension_axm () = (
       )))
 
         ,
-      (EInject (HP (PpTruth
+      (EInject (HP (PpHolds
       (EInject (HA (ApStmt
       (
         (EInject (HI (IpTau)))
@@ -2863,7 +2863,7 @@ fun soundness_of_T_axm () = (
     
 
     val ant = 
-      (EInject (HP (PpTruth
+      (EInject (HP (PpHolds
       (EInject (HA (ApStmt
       (
         (*(EVar vF)*)
@@ -2911,7 +2911,7 @@ fun soundness_of_F_axm () = (
     
 
     val ant = 
-      (EInject (HP (PpTruth
+      (EInject (HP (PpHolds
       (EInject (HA (ApStmt
       (
         (*(EVar vF)*)
@@ -2957,7 +2957,7 @@ fun completeness_of_F_axm () = (
     );
     
     val kon = 
-      (EInject (HP (PpTruth
+      (EInject (HP (PpHolds
       (EInject (HA (ApStmt
       (
         (*(EVar vF)*)
@@ -3004,7 +3004,7 @@ fun in_T_then_in_F_axm () = (
     
 
     val ant = 
-      (EInject (HP (PpTruth
+      (EInject (HP (PpHolds
       (EInject (HA (ApStmt
       (
         (*(EVar vF)*)
@@ -3021,7 +3021,7 @@ fun in_T_then_in_F_axm () = (
     ;
 
     val kon = 
-      (EInject (HP (PpTruth
+      (EInject (HP (PpHolds
       (EInject (HA (ApStmt
       (
         (*(EVar vF)*)
@@ -3120,7 +3120,7 @@ fun example_predicate_logic () = (
         (
 
 
-     Truth
+     Holds
       (EInject (HA (ApStmt (Wau, ELazy (EVar vG) (*ectx*), (Fm_EQuote (
 
 
@@ -3198,13 +3198,13 @@ fun example_predicate_logic () = (
     );
     (*of 'Value*)
 
-    val f001 = Truth
+    val f001 = Holds
       (EInject (HA (ApStmt (Wau, ELazy (EVar vG) (*ectx*), ((*Fm_EQuote*)
         (EVar vphi)
       )))))
     ;
 
-    val f002 = Truth
+    val f002 = Holds
       (EInject (HA (ApStmt (Wau, ELazy (EVar vG) (*ectx*), (Fm_EQuote 
       
       (

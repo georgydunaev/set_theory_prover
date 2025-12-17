@@ -2203,7 +2203,7 @@ val HP  : Prop.Expre = HP Pp;
 *)
 val HPFora   = HP o PpFora ;
 val HPExis   = HP o PpExis ;
-val HPTruth  = HP o PpTruth;
+val HPHolds  = HP o PpHolds;
 
 (* (1) *)
 val EPBot   = EInject HPBot;
@@ -2229,7 +2229,7 @@ val EP   = EInject o HP;
 *)
 val EPFora  = EInject o HPFora;
 val EPExis  = EInject o HPExis;
-val EPTruth = EInject o HPTruth;
+val EPHolds = EInject o HPHolds;
 
 (* (2) *)
 val FBot   = Fm_id EPBot;
@@ -2255,7 +2255,7 @@ val F   = Fm_id o EP;
 *)
 val FFora  = Fm_id o EPFora;
 val FExis  = Fm_id o EPExis;
-val FTruth = Fm_id o EPTruth;
+val FHolds = Fm_id o EPHolds;
 
 (*
 newchecker.ML:1400: error: Type error in function application.
@@ -2354,8 +2354,8 @@ fun Restr_toClass r = case r of RSubst (v,t) => t;
 (*val None = CNone;*)
 (*val Any  = CAny ;*)
 
-(*fun Truth t1 t2 t3 = FTruth (t1, t2, t3);*)
-fun Truth s = FTruth s;
+(*fun Holds t1 t2 t3 = FHolds (t1, t2, t3);*)
+fun Holds s = FHolds s;
 
 val Bot = FBot;
 val Top = FTop;
@@ -3349,7 +3349,7 @@ fun Class2CEnc bound (t:Class.Expression) : Large.Obj.Expression =   (*Class2CEn
 ;
 
 
-fun FTruthToStmt_Expression (cur:Nat.t) bound (eTh, eG, eF) : Stmt.Expression =
+fun FHoldsToStmt_Expression (cur:Nat.t) bound (eTh, eG, eF) : Stmt.Expression =
     let
       val th' = Value2VTheory_Expression (cur:Nat.t) bound (Class2CEnc bound eTh)
       val  g' = Value2VCtx    (cur:Nat.t) bound (Class2CEnc bound eG )
@@ -3361,16 +3361,16 @@ fun FTruthToStmt_Expression (cur:Nat.t) bound (eTh, eG, eF) : Stmt.Expression =
 
 DEPRECATED ****)
 
-(* fun Stmt_ExpressionToFTruth (s:Stmt.Expression) : Prop.Expression = CMetaProp_Expression (CEnc (VStmt_Expression s)); (* type mismatch! *) *)
+(* fun Stmt_ExpressionToFHolds (s:Stmt.Expression) : Prop.Expression = CMetaProp_Expression (CEnc (VStmt_Expression s)); (* type mismatch! *) *)
 
 (*
-fun Stmt_ExpressionToFTruth (ApStmt (th', g', f')) : Prop.Expression =
+fun Stmt_ExpressionToFHolds (ApStmt (th', g', f')) : Prop.Expression =
     let
       val eTh = (CEnc (VTheory_Expression th'))
       val eG  = (CEnc (VCtx g'))
       val eF  = (CEnc (VProp_Expression f'))
     in
-      FTruth (eTh, eG, eF)
+      FHolds (eTh, eG, eF)
     end
 ;
 
@@ -4009,9 +4009,9 @@ fun Prop_Expre_dStr (dsz:dStr.state) ((HP x):Prop.Expre) : string = (
       PpBot => Colorise_Pred_Const sBot
     | PpTop => Colorise_Pred_Const sTop
       (*Prop_ExpressionVarOc_toString false (dsz:dStr.state) v*)
-    | PpTruth s => (*(eTh, eG, eF)*)
+    | PpHolds s => (*(eTh, eG, eF)*)
         (Stmt.Expression.dStr ((*flagon*) dsz:dStr.state) s)
-        (*(PpTruthToStmt_Expression bound (eTh, eG, eF))*)
+        (*(PpHoldsToStmt_Expression bound (eTh, eG, eF))*)
 
 
   (*
@@ -5343,8 +5343,8 @@ fun Prop_Expre_isFree (ifz:isFree.state)(HP A:Prop.Expre): bool =
   | PpUnique t => (Class.Expression.isFree bovar x t)
 *)
 (*  | CQuoteProp_Expression t => Prop.Expression.isFree (Variable.meta x) t*)
-  | PpTruth s => Stmt.Expression.isFree (ifz:isFree.state) s   (* maybe add one meta? maybe better not *)
-    (*FTruth (eTh, eG, eF) =>
+  | PpHolds s => Stmt.Expression.isFree (ifz:isFree.state) s   (* maybe add one meta? maybe better not *)
+    (*FHolds (eTh, eG, eF) =>
     (
       (Class.Expression.isFree bovar x eTh)
         orelse
@@ -7418,7 +7418,7 @@ fun Credo_Stmt_Expression
         (
         if (l = []) then
           case FPrA of
-            PpTruth stm => stm
+            PpHolds stm => stm
           | _ =>  ERROR "Credo: the rule is not applicable for this formula."
         else
           ERROR "Credo: the context is not empty."
@@ -7433,13 +7433,13 @@ fun Credo_Stmt_Expression
 fun Omnis_Stmt_Expression
   (TGA:Stmt.Expression)
   : Stmt.Expression = (EInject (HA
-      (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (Fm_EQuote (FTruth TGA))))
+      (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (Fm_EQuote (FHolds TGA))))
       ))
 ;
 (*
   case GA of
     (ApStmt (Fau, G, A)) =>
-      (ApStmt (Fau, (XCtx []), FTruth (CEnc (VTheory_Expression Fau), CEnc (VCtx G), CEnc (VProp_Expression A))))
+      (ApStmt (Fau, (XCtx []), FHolds (CEnc (VTheory_Expression Fau), CEnc (VCtx G), CEnc (VProp_Expression A))))
 ;
 *)
 fun MP_Stmt_Expression
@@ -10356,23 +10356,23 @@ fun example_Loeb () = (
         val stm1 = Stmt_Expression Tau ectx efphi(*(Fm_EQuote fphi)*);
         val _ = Stmt.Expression.dStr dStr_init stm1;
     (*  val _ = print_endl ("03");*)
-        val f001 = Truth stm1;
+        val f001 = Holds stm1;
 
         val fphi : Prop.Expression = FAntiquote (efphi);
         val f002 = Impl f001 fphi;
-        val f003 = Truth (Stmt_Expression Tau ectx (Fm_EQuote f002));
+        val f003 = Holds (Stmt_Expression Tau ectx (Fm_EQuote f002));
         (**
         Idea:
         type depends on metalevel
         every type of every variable(?) becomes a class,
         **)
-        val f004 = Truth (Stmt_Expression Tau ectx efphi(*(Fm_EQuote fphi)*)); (*(CMetaProp_Expression tphi)*)
+        val f004 = Holds (Stmt_Expression Tau ectx efphi(*(Fm_EQuote fphi)*)); (*(CMetaProp_Expression tphi)*)
       (*
-  (**EERRRORORRR**)  val f004 = Truth (Stmt_Expression Tau ectx (*fphi*)(Val2VProp_Expression [] (VDec tphi)));(*(CMetaProp_Expression tphi)*)
+  (**EERRRORORRR**)  val f004 = Holds (Stmt_Expression Tau ectx (*fphi*)(Val2VProp_Expression [] (VDec tphi)));(*(CMetaProp_Expression tphi)*)
       *)
         val f005 = Impl f003 f004;
 
-        val f006 = Truth (Stmt_Expression Qau ectx (Fm_EQuote f005));
+        val f006 = Holds (Stmt_Expression Qau ectx (Fm_EQuote f005));
       in
         f006
       end
@@ -10415,14 +10415,14 @@ fun example_Loeb () = (
 
 fun example_incompleteness () = (
   let
-    val f001 = Truth
+    val f001 = Holds
       (EInject (HA (ApStmt (Tau, ectx, (Fm_EQuote Bot)))))
     ;
     val f002 = Neg f001;
-    val f003 = Truth (Stmt_Expression Tau ectx (Fm_EQuote f002));
-    val f004 = Truth (Stmt_Expression Tau ectx (Fm_EQuote Bot) );
+    val f003 = Holds (Stmt_Expression Tau ectx (Fm_EQuote f002));
+    val f004 = Holds (Stmt_Expression Tau ectx (Fm_EQuote Bot) );
     val f005 = Impl (Neg f004) (Neg f003);
-    val f006 = Truth (Stmt_Expression Qau ectx (Fm_EQuote f005));
+    val f006 = Holds (Stmt_Expression Qau ectx (Fm_EQuote f005));
     val _ = newsubsection (
       sGoedel^"'s second incompleteness theorem"
     );
@@ -10453,7 +10453,7 @@ fun example_WIP_001 () = (
     ****)
     (* TODO!!!: val _ = print_endl ((!Prop_Expression_pp (QuoteProp_Expression f))^"  "^ sIff ^"  "^(!Prop_Expression_pp (f2))); *)
     (*
-    val q = Fora vf (Truth (Impl (Is tf PProp_Expression )(CMetaProp_Expression tA));
+    val q = Fora vf (Holds (Impl (Is tf PProp_Expression )(CMetaProp_Expression tA));
     val q = Fora vf (Impl (Is tf PProp_Expression ) (CMetaProp_Expression A));
     val _ = Prop.Expression.show q;
     *)

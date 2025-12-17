@@ -774,7 +774,7 @@ PpUniq of(TyVariable.Expression * Prop.Expression.Expression)
   | PpExisUniq  of 'K_Prop_Fn
 (* ----- *)
 (** For quantifiers, "type of variable" must be stated explicitly for variable binding. **)
-(*| FTruth  of 'Class * 'Class * 'Class *)
+(*| FHolds  of 'Class * 'Class * 'Class *)
 
   | PpIn      of 'Class * 'Class
   (** **)
@@ -805,7 +805,7 @@ PpUniq of(TyVariable.Expression * Prop.Expression.Expression)
   | PpLess    of 'Class * 'Class
   | PpLessEq  of 'Class * 'Class  
   (**==============META:================**)
-  | PpTruth   of 'Stmt
+  | PpHolds   of 'Stmt
   (** Other names: "Der", "True", etc **)
   (** Closure operator (it just bounds all variables as universal quantifier)**)
   | PpClosure of 'Prop

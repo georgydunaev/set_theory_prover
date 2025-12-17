@@ -1,4 +1,14 @@
-(*https://okmij.org/ftp/tagless-final/course/lecture.pdf*)
+(* 
+Georgy Dunaev
+PUBLIC DOMAIN
+https://okmij.org/ftp/tagless-final/course/lecture.pdf
+*)
+val default_depth = 1000;
+
+fun   mute () = PolyML.print_depth 1;
+fun unmute () = PolyML.print_depth default_depth;
+val _ = unmute ();
+
 signature BASE = 
 sig
   type repr
@@ -16,7 +26,7 @@ end;
 signature MulExp =
 sig
   include BASE
-  val mul : (repr * repr -> repr)
+  val times : (repr * repr -> repr)
 end;
 
 
@@ -39,7 +49,7 @@ end
 structure MulString : MulExp =
 struct
   type repr = string;
-  fun mul ((r1:repr),(r2:repr)) =
+  fun times ((r1:repr),(r2:repr)) =
     ("(" ^ r1 ^ "*" ^ r2 ^ ")");
 end
 
@@ -51,7 +61,9 @@ struct
   (*open AddExp*)
 end
 
-
+(****
+Int
+****)
 structure AddInt : AddExp =
 struct
   type repr = int;
@@ -63,7 +75,14 @@ end
 structure MulInt : MulExp =
 struct
   type repr = int;
-  fun mul ((r1:repr),(r2:repr)) = (r1 * r2);
+  fun times ((r1:repr),(r2:repr)) = (r1 * r2);
+end
+
+structure FinalInt : FinalExp =
+struct
+  type repr = int;
+  structure AddExp = AddInt
+  structure MulExp = MulInt
 end
 
 
@@ -79,7 +98,7 @@ end
 structure MulADT : MulExp =
 struct
   datatype (*'a*)repr =
-    mul  of repr*repr
+    times  of repr*repr
 (*| con 'a*)
   ;
 end
@@ -90,7 +109,7 @@ struct
     lit  of int
   | neg  of repr
   | plus of repr*repr
-  | mul  of repr*repr
+  | times  of repr*repr
   ;
 end
 
@@ -101,19 +120,55 @@ struct
   structure MulExp = FinalADT_t (*sharing type repr = repr*)
 end
 
-functor example1 (W:AddExp) = 
+(****
+Tree
+****)
+  datatype Tree =
+    Leaf  of string
+  | Node  of string * (Tree list)
+  ;
+
+structure AddTree : AddExp =
 struct
-  open W
-  fun add r1 r2 = plus (r1,r2)
-  val content = add (lit 8) (neg (add (lit 1) (lit 2)))
+  type repr = Tree;
+  fun lit (n:int) = Node ("lit",[Leaf (Int.toString n)]);
+  fun neg (r:repr) = Node ("neg",[r]);
+  fun plus ((r1:repr),(r2:repr)) = Node ("plus",[r1, r2]);
+end
+
+structure MulTree : MulExp =
+struct
+  type repr = Tree;
+  fun times ((r1:repr),(r2:repr)) = Node ("times",[r1, r2]);
 end
 
 
-structure example1_String = example1(AddString);
-structure example1_Int    = example1(AddInt   );
-structure example1_ADT    = example1(AddADT   );
+structure FinalTree : FinalExp =
+struct
+  type repr = Tree;
+  structure AddExp = AddTree
+  structure MulExp = MulTree
+end
+
+
+functor example1 (W:FinalExp)(*(W:AddExp)*) = 
+struct
+  open W.AddExp
+  fun add r1 r2 = plus (r1,r2)
+  val content = add (lit 8) (neg (add (lit 1) (lit 2)))
+
+  open W.MulExp
+  fun mul r1 r2 = times (r1,r2)
+  val content = mul (lit 3) content
+end
+
+
+structure example1_String = example1(FinalString);
+structure example1_Int    = example1(FinalInt   );
+structure example1_ADT    = example1(FinalADT   );
+structure example1_Tree   = example1(FinalTree  );
 
 example1_String.content;
 example1_Int.content;
 example1_ADT.content;
-
+example1_Tree.content;
