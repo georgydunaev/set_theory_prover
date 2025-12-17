@@ -273,7 +273,7 @@ datatype
   | UStmt
   | UTheory (*?*)
   (*
-  | SYpProp
+  | SYpTruth
   *)
   (* This is a type of variables, it will be obsolete(for the best) after implementation of De Bruijn indices.
   | SYVari of (*Small?*)Large_Type (* automatically labeled variables for each type. No implicit subtyping! *) (* [it will soon be obsolete!] *)
@@ -347,13 +347,13 @@ datatype
     OpWoInPr (** temporary **)
   | OpLOST (** for debug purposes **)
   
-  | OpProp (** corresponds to
+  | OpTruth (** corresponds to
       "(lam C, (C subset of { {} } ) )", 
       but may be better to keep underspecified
     **) (***** TODO: REMOVE  
     use "Bool.Expression" instead
     *********) 
-    (** size of OpProp is unspecified **)
+    (** size of OpTruth is unspecified **)
   | OpSet 
     (** corresponds to "(lam C, (C set))",
      a.k.a. "((lam C, exists Q, (C in Q) /\ (C nonempty))"
@@ -403,7 +403,7 @@ additional calculations.
 datatype
   (
     'Stmt,
-    'Prop_Expression,
+    'Truth_Expression,
     'self,
     'Ctx_Expression,
     'Variable,
@@ -412,51 +412,51 @@ datatype
     'Large_Type,
     'Class_Expression,
     'LVariable,
-    'Prop_Expression_Expression,
-    'Prop_Expression_LBound
+    'Truth_Expression_Expression,
+    'Truth_Expression_LBound
   ) Prf_p
  =
         PCheat_prf  of 'Stmt
-  | PWeakening_prf  of 'Prop_Expression(*_Expression*) * 'self
+  | PWeakening_prf  of 'Truth_Expression(*_Expression*) * 'self
   |      PWeak_prf  of    ('Ctx_Expression) * 'self
   |     PInCtx_prf  of    ('Ctx_Expression) * 'self
   |        PA0_prf  of 'Variable
-  |        PS1_prf  of 'Theory_Expression * ('Ctx_Expression) * 'Prop_Expression * 'Large_Obj_Expression * 'Variable
+  |        PS1_prf  of 'Theory_Expression * ('Ctx_Expression) * 'Truth_Expression * 'Large_Obj_Expression * 'Variable
   |     PCredo_prf  of 'self
   |     POmnis_prf  of 'self
   |    PHenkin_prf  of 'self
 
   |        PMP_prf  of        'self * 'self
-  |     PIdent_prf  of 'Theory_Expression * 'Prop_Expression
+  |     PIdent_prf  of 'Theory_Expression * 'Truth_Expression
   |       PCut_prf  of        'self * 'self
 
-  |     PAnd1L_prf  of  'Prop_Expression_Expression * 'self
-  |     PAnd2L_prf  of  'Prop_Expression_Expression * 'self
+  |     PAnd1L_prf  of  'Truth_Expression_Expression * 'self
+  |     PAnd2L_prf  of  'Truth_Expression_Expression * 'self
   |      PAndR_prf  of        'self * 'self
 
-  |      POr1R_prf  of  'Prop_Expression_Expression * 'self
-  |      POr2R_prf  of  'Prop_Expression_Expression * 'self
+  |      POr1R_prf  of  'Truth_Expression_Expression * 'self
+  |      POr2R_prf  of  'Truth_Expression_Expression * 'self
   |       POrL_prf  of        'self * 'self
 
   |     PImplL_prf  of        'self * 'self
   |     PImplR_prf  of        'self
 
-  |      PNegL_prf  of  'Prop_Expression_Expression * 'self
+  |      PNegL_prf  of  'Truth_Expression_Expression * 'self
   |      PNegR_prf  of        'self
 
-  |     PForaL_prf  of  'Prop_Expression_Expression * 'Large_Obj_Expression    * 'Variable * 'self
-  |     PExisR_prf  of  'Prop_Expression_Expression * 'Large_Obj_Expression    * 'Variable * 'self
-  |     PForaR_prf  of  'Prop_Expression_Expression * 'Variable * 'Variable * 'Large_Type * 'self
-  |     PExisL_prf  of  'Prop_Expression_Expression * 'Variable * 'Variable * 'Large_Type * 'self
+  |     PForaL_prf  of  'Truth_Expression_Expression * 'Large_Obj_Expression    * 'Variable * 'self
+  |     PExisR_prf  of  'Truth_Expression_Expression * 'Large_Obj_Expression    * 'Variable * 'self
+  |     PForaR_prf  of  'Truth_Expression_Expression * 'Variable * 'Variable * 'Large_Type * 'self
+  |     PExisL_prf  of  'Truth_Expression_Expression * 'Variable * 'Variable * 'Large_Type * 'self
 
   |   PComprAx_prf  of
-    'Prop_Expression_LBound
-(*    ('LVariable, 'Prop_Expression) AnyBound_p *)
+    'Truth_Expression_LBound
+(*    ('LVariable, 'Truth_Expression) AnyBound_p *)
 
   |  PEpsIndAx_prf  of  'Class_Expression
   |  PPowSetAx_prf  of  'Class_Expression
   |     PEqDef_prf  of   'LVariable * 'LVariable
-  |    PIffDef_prf  of  'Prop_Expression * 'Prop_Expression
+  |    PIffDef_prf  of  'Truth_Expression * 'Truth_Expression
   |    PSubDef_prf  of   'LVariable * 'LVariable  * 'LVariable
   |    PSetDef_prf  of   'LVariable * 'LVariable
   |    PPowDef_prf  of   'LVariable * 'Class_Expression
@@ -493,7 +493,7 @@ datatype
   | SDpStmt       of   'Stmt
   | SDpTheory     of 'Theory
 (* ?
-  | SDpProp       of   'Prop
+  | SDpTruth       of   'Truth
 *) 
 
 (**
@@ -536,7 +536,7 @@ Later, the universes will be added, but for now:
   | UStmt
   | UTheory (*?*)
   (*
-  | SYpProp
+  | SYpTruth
   *)
   (* This is a type of variables, it will be obsolete(for the best) after implementation of De Bruijn indices.
   | SYVari of (*Small?*)Large_Type (* automatically labeled variables for each type. No implicit subtyping! *) (* [it will soon be obsolete!] *)
@@ -568,7 +568,7 @@ Later, the universes will be added, but for now:
 datatype
   (
     'Class,
-    'Prop,
+    'Truth,
     'Family,
     'Large_Col,
     'Small_Obj,
@@ -581,8 +581,8 @@ datatype
   | VClass_Expression      of  'Class_Expression
   (** Small types: **)
   | VSmall_Obj  of  'Small_Obj
-  | VProp       of  'Prop
-(*| VProp_Expression       of  'Prop expre sion*)
+  | VTruth       of  'Truth
+(*| VTruth_Expression       of  'Truth expre sion*)
 (* "Value" = "AnyTerm", except from itself and other either technical or paradox-risky things: conglomerates, simulations, encoder-decoders, quotations-antiquotations *)
 (*
 There are two typings:
@@ -612,12 +612,12 @@ datatype
     'Small_Obj(*no _Expression*),
     'Large_Obj_Expression,
     'Class,
-    'Class_Prop_Fn,
-    'Class_Prop_Fn_Expression,
+    'Class_Truth_Fn,
+    'Class_Truth_Fn_Expression,
     'Value,
-    'Prop,
-    'Class_Prop_Fn_Expression_new,
-    'Prop_Expression
+    'Truth,
+    'Class_Truth_Fn_Expression_new,
+    'Truth_Expression
   ) Class_p =
   (** 'Class means 'self here **)
   (** An arbitrary class constant(for demo): **)
@@ -636,7 +636,7 @@ datatype
   (** Singleton: **)
   | CpSingleton of 'Class
   (** IF-THEN-ELSE: **)
-  | CpIf of ('Prop(*_Expression*) * 'Class * 'Class)
+  | CpIf of ('Truth(*_Expression*) * 'Class * 'Class)
   (** Image of a functional class: **)
   | CpImage of ('Class * 'Class)
   (** Unordered pair **)
@@ -657,8 +657,8 @@ datatype
   (**===========PERMANENTLY:=============**)
   (** Class comprehension: **)
 (**)
-  | CpKappa of 'Class_Prop_Fn_Expression
-  | CpKappa_new of 'Class_Prop_Fn_Expression_new
+  | CpKappa of 'Class_Truth_Fn_Expression
+  | CpKappa_new of 'Class_Truth_Fn_Expression_new
 (**)
   (**
   In the following "CpKappa" types are _stored_ ones.
@@ -677,9 +677,9 @@ datatype
   | CpLam   of Class_Expre sion LBound (* avoid using it, maybe delete it*)
 *)
   (** Indefinite description: **)
-  | CpEps   of 'Class_Prop_Fn
+  | CpEps   of 'Class_Truth_Fn
   (** Definite description: **)
-  | CpIota  of 'Class_Prop_Fn
+  | CpIota  of 'Class_Truth_Fn
 (************)
   (** Modelling of an expression (simulation) **)
   | CpEnc   of 'Small_Obj(*no _Expression*) (* === 'SetTerm *)
@@ -734,102 +734,102 @@ ERROR "end";
 datatype
   (
     'Large_Col,
-    'Prop,
+    'Truth,
     'Stmt,
-    'Class_Prop_Fn,
+    'Class_Truth_Fn,
     'Class,
-    'K_Prop_Fn,
+    'K_Truth_Fn,
     'Value,
-    'Prop_Expression,
+    'Truth_Expression,
     'Variable,
     'Value_Expression,
- (** "'K_Prop_Fn" is a (huge) collection of functions with from an arbitrary collection (which must be at most large) to Prop **)
-    'K_Prop_Fn_new
-  ) Prop_p =
-(** 'Prop means 'self here **)
+ (** "'K_Truth_Fn" is a (huge) collection of functions with from an arbitrary collection (which must be at most large) to Truth **)
+    'K_Truth_Fn_new
+  ) Truth_p =
+(** 'Truth means 'self here **)
   (**===========NECESSARY:=============**)
-    PpBot
-  | PpTop
-  | PpNeg   of 'Prop
-  | PpImpl  of 'Prop * 'Prop
-  | PpIff   of 'Prop * 'Prop
-  | PpAnd   of 'Prop * 'Prop
-  | PpOr    of 'Prop * 'Prop
+    TpBot
+  | TpTop
+  | TpNeg   of 'Truth
+  | TpImpl  of 'Truth * 'Truth
+  | TpIff   of 'Truth * 'Truth
+  | TpAnd   of 'Truth * 'Truth
+  | TpOr    of 'Truth * 'Truth
   (* Simple variant of quantifiers don't need a type.
      For them "Class" is assumed to be the type of the bound variable.
-  | FSimpleFora of 'Class_Prop_Fn
-  | FSimpleExis of 'Class_Prop_Fn
+  | FSimpleFora of 'Class_Truth_Fn
+  | FSimpleExis of 'Class_Truth_Fn
   *)
 (**
-  | PpFora  of 'Large_Col * 'Class_Prop_Fn
-  | PpExis  of 'Large_Col * 'Class_Prop_Fn
+  | TpFora  of 'Large_Col * 'Class_Truth_Fn
+  | TpExis  of 'Large_Col * 'Class_Truth_Fn
 **)
 (* TODO: *)
-  | PpFora  of 'K_Prop_Fn
-  | PpExis  of 'K_Prop_Fn
-  | PpUniq  of 'K_Prop_Fn_new (*same*)
+  | TpFora  of 'K_Truth_Fn
+  | TpExis  of 'K_Truth_Fn
+  | TpUniq  of 'K_Truth_Fn_new (*same*)
     (**
-PpUniq of(TyVariable.Expression * Prop.Expression.Expression) 
+TpUniq of(TyVariable.Expression * Truth.Expression.Expression) 
     **)
-  | PpExisUniq  of 'K_Prop_Fn
+  | TpExisUniq  of 'K_Truth_Fn
 (* ----- *)
 (** For quantifiers, "type of variable" must be stated explicitly for variable binding. **)
 (*| FHolds  of 'Class * 'Class * 'Class *)
 
-  | PpIn      of 'Class * 'Class
+  | TpIn      of 'Class * 'Class
   (** **)
-  | PpIs      of 'Class * 'Class_Prop_Fn
-  | PpSymbol  of (string * bool * 'Value list)
+  | TpIs      of 'Class * 'Class_Truth_Fn
+  | TpSymbol  of (string * bool * 'Value list)
   (**===========TEMPORARY:==============**)
-  | PpEq      of 'Class * 'Class
-  | PpSet     of 'Class
-  | PpProper  of 'Class
-  | PpUniverse of 'Class
-  | PpTrans   of 'Class
+  | TpEq      of 'Class * 'Class
+  | TpSet     of 'Class
+  | TpProper  of 'Class
+  | TpUniverse of 'Class
+  | TpTrans   of 'Class
   
-  | PpHereditary  of 'Class
-  | PpPowerful    of 'Class
-  | PpPairful    of 'Class
-  | PpTight       of 'Class
+  | TpHereditary  of 'Class
+  | TpPowerful    of 'Class
+  | TpPairful    of 'Class
+  | TpTight       of 'Class
     
-  | PpOrd     of 'Class
-  | PpSingleton  of 'Class
-  | PpFlat  of 'Class
-  | PpConcentrated  of 'Class
-  | PpFamily  of 'Class
-  | PpSetValued of 'Class
-  | PpInjective of 'Class
-  | PpClassFunc of 'Class
-  | PpFunc    of 'Class 
-  | PpSub     of 'Class * 'Class
-  | PpLess    of 'Class * 'Class
-  | PpLessEq  of 'Class * 'Class  
+  | TpOrd     of 'Class
+  | TpSingleton  of 'Class
+  | TpFlat  of 'Class
+  | TpConcentrated  of 'Class
+  | TpFamily  of 'Class
+  | TpSetValued of 'Class
+  | TpInjective of 'Class
+  | TpClassFunc of 'Class
+  | TpFunc    of 'Class 
+  | TpSub     of 'Class * 'Class
+  | TpLess    of 'Class * 'Class
+  | TpLessEq  of 'Class * 'Class  
   (**==============META:================**)
-  | PpHolds   of 'Stmt
+  | TpHolds   of 'Stmt
   (** Other names: "Der", "True", etc **)
   (** Closure operator (it just bounds all variables as universal quantifier)**)
-  | PpClosure of 'Prop
-  | PpCF      of string (*temporary*)
+  | TpClosure of 'Truth
+  | TpCF      of string (*temporary*)
   (* 
   No good, since it mixes syntax and semantics!
   (** Experimental: **)
   (**========(Subst, Variant 1)=========**)
-  | PpSubst of 'Prop * 'Class * Variable
+  | TpSubst of 'Truth * 'Class * Variable
   (**========(Subst, Variant 2)=========**)
-  | PpSubst of 'Prop.Expression * 'Class.Expression * Variable
+  | TpSubst of 'Truth.Expression * 'Class.Expression * Variable
   *)
   (**========(Explicit Substituion, Variant 3)=========
-  | PpSubst3 of 'K_Prop_Fn * 'Value
+  | TpSubst3 of 'K_Truth_Fn * 'Value
   **)
   (**
   A composition of substitution and evaluation of the result.
   **)
   (** SEE ESubst
-  | PpSubst of 'Prop_Expression * 'Value * 'Variable
+  | TpSubst of 'Truth_Expression * 'Value * 'Variable
   **)
-  | PpFFI    of 'Prop_Expression * 'Value(*_Expression*) * 'Variable
-  (**| PpFFI    of ('w_expression expre sion) * (Large_Obj_Expre sion expre sion) * (Variable_Expre sion)**)
-  (* todo?: rename K_Prop_Fn into Value_Prop_Fn? *)
+  | TpFFI    of 'Truth_Expression * 'Value(*_Expression*) * 'Variable
+  (**| TpFFI    of ('w_expression expre sion) * (Large_Obj_Expre sion expre sion) * (Variable_Expre sion)**)
+  (* todo?: rename K_Truth_Fn into Value_Truth_Fn? *)
 ;
 
 datatype (
@@ -883,16 +883,16 @@ datatype Char_List =
 and Char_List_Expre =
   HCL of (Char_Expre sion, Char_List_Expre sion) List_p
 *)
-(* Fm === Prop_Expression *)
+(* Fm === Truth_Expression *)
 
 (**
 For the expression:
-"Fm_LBound"            as "'Class_Prop_Fn"
+"Fm_LBound"            as "'Class_Truth_Fn"
 "Large_Col_Expre sion" as "'Large_Col"
 (i.e.  ==="Large_Type" as "'Large_Col")
 
 "
-Class_Prop_Fn_Expre =?= Fm_LBound
+Class_Truth_Fn_Expre =?= Fm_LBound
                     === (LVariable_t * Fm)
 "
 **)
@@ -901,40 +901,40 @@ type String_t = string; (* don't move it *)
 
 (*new:*)
 datatype (
-    'K_Prop_Fn,
+    'K_Truth_Fn,
     'Large_Col
   ) TyPredicate_p =
-  TyPpDef of 'K_Prop_Fn
-| TyPpEmb of 'Large_Col
+  TyTpDef of 'K_Truth_Fn
+| TyTpEmb of 'Large_Col
 ;
 
 datatype
   (
-    'Class_Prop_Fn,
+    'Class_Truth_Fn,
     'Large_Col
   ) LPredicate_p =
-  LPpDef of 'Class_Prop_Fn
-| LPpEmb of 'Large_Col
+  LTpDef of 'Class_Truth_Fn
+| LTpEmb of 'Large_Col
 ;
 (**
 
 1)
-type Class_Prop_Fn =
-  (Class -> Prop);
+type Class_Truth_Fn =
+  (Class -> Truth);
 
 2)
-type Class_Prop_Fn_Expre =
-  (Prop.Expression LBound);
+type Class_Truth_Fn_Expre =
+  (Truth.Expression LBound);
 
 3)
-type Class_Prop_Fn_Expression_Expre =
-  (Prop.Expression.Expre erpxE_LBound_Expre);
+type Class_Truth_Fn_Expression_Expre =
+  (Truth.Expression.Expre erpxE_LBound_Expre);
 
 "predicate is a symbol that represents a property"
 
-"proposition" === Prop
-   "property" === Class_Prop_Fn
-  "predicate" === Class_Prop_Fn_Expression
+"proposition" === Truth
+   "property" === Class_Truth_Fn
+  "predicate" === Class_Truth_Fn_Expression
 
 Inverse Polish notation is used for the naming of types.
 **)
@@ -966,7 +966,7 @@ and Char_List_Expression =
 *)
 (*  HCL of Char_Expre erpxE_List_Expre *)
 (**
-    (LVariable_Expre sion) * (Prop_Expre sion)
+    (LVariable_Expre sion) * (Truth_Expre sion)
 **)
 (**1**)
 and 'a_Expression LBound_t =
@@ -991,16 +991,16 @@ and 'a_Expression_Expre erpxE_LBound_Expre = (**Del*)
 and LPredicate_t =
   LPredicate_id of
     (
-       Prop_Expre sion LBound_t,(** make expression *)
+       Truth_Expre sion LBound_t,(** make expression *)
        Large_Col_Expre sion
     ) LPredicate_p
 and LPredicate_Expre =
   HLD of
     (
-      Prop_Expre sion expre erpxE_LBound_Expre sion,
+      Truth_Expre sion expre erpxE_LBound_Expre sion,
                     Large_Col_Expre sion expre sion
     ) LPredicate_p
-  (** === ((Prop_Expre sion) LBound) **)
+  (** === ((Truth_Expre sion) LBound) **)
 (**2**)    
 and 'a_Expression TyBound_t =
   TyBound_id of
@@ -1024,26 +1024,26 @@ and 'a_Expre erpxE_TB_Expre =
 and TyPredicate_t =
   TyPredicate_id of
     (
-       Prop_Expre sion TyBound_t,
+       Truth_Expre sion TyBound_t,
        Large_Col_Expre sion
     ) TyPredicate_p
 (*
 and TyPredicate_Expre =
   HYD of
     (
-      Prop_Expre sion Expre erpxE_LBound_Expre sion,
+      Truth_Expre sion Expre erpxE_LBound_Expre sion,
        Large_Col_Expre sion
     ) TyPredicate_p
 *)
 and Fm_TyBound_t =
-  Fm_TyBound_id of Prop_Expre sion TyBound_t
+  Fm_TyBound_id of Truth_Expre sion TyBound_t
 (** the idea:*)
 and Fm_TyBound_Expre = (** OBSOLETE **)
-  H_Fm_TyBound of Prop_Expre sion expre erpxE_TyBound_Expre sion
+  H_Fm_TyBound of Truth_Expre sion expre erpxE_TyBound_Expre sion
 (*but it is too dependent on other definitions...*)
 (**)
 and Fm_TB_Expre = (** NEWEST **) (** NO -- use metavariables **)
-  H_Fm_TB of Prop_Expre sion expre erpxE_TB_Expre 
+  H_Fm_TB of Truth_Expre sion expre erpxE_TB_Expre 
 (** <NEW> **)
 (*
 and TyVar_Expre =
@@ -1052,10 +1052,10 @@ and BFm_Expre =
   HBFm of (TyVar_Expre sion) * (Fm_Expre sion)
 *)
 (** </NEW> **)
-and Prop_LBound_t = (* not "Fm_LBound_t" *)(** TODO: delete it, because it is actually(i.e. in a theory of a proof assistant) an SML type representing propositions ("Prop"), which depends on a variable. (And it has a different meaning from what was intended.) **)
-  Prop_LBound_id of Prop_Expre sion LBound_t
+and Truth_LBound_t = (* not "Fm_LBound_t" *)(** TODO: delete it, because it is actually(i.e. in a theory of a proof assistant) an SML type representing propositions ("Truth"), which depends on a variable. (And it has a different meaning from what was intended.) **)
+  Truth_LBound_id of Truth_Expre sion LBound_t
 and Fm_LBound_t = (* not "Fm_LBound_Expression_t"*)
-  Fm_LBound_id of Prop_Expre sion expre sion LBound_t
+  Fm_LBound_id of Truth_Expre sion expre sion LBound_t
 and Class_Expre =
   HC of
     (
@@ -1073,50 +1073,50 @@ It's better to Move it to "Value", so out of any type a subtype may be created.
 But then  it is not a memebership relation, bFm_TyBound_tut rather a typing relation. So keep LPredicate?
 **)
       (*
-      LPredicate_t, (** as "'Class_Prop_Fn" **)
+      LPredicate_t, (** as "'Class_Truth_Fn" **)
       *)
       (* or better
-      (LPredicate_Expre sion), (** as "'Class_Prop_Fn" **)?
+      (LPredicate_Expre sion), (** as "'Class_Truth_Fn" **)?
       *)
       (* or better
-      Fm_TyBound_t, (** as "'Class_Prop_Fn" **)
+      Fm_TyBound_t, (** as "'Class_Truth_Fn" **)
       *)
       (* or better *)
-      Fm_LBound_t, (** as "'Class_Prop_Fn" **)
+      Fm_LBound_t, (** as "'Class_Truth_Fn" **)
       (**)
       
       Fm_LBound_t expre sion, (** FIX HERE ***)
-        (** as "'Class_Prop_Fn_Expression" **)
+        (** as "'Class_Truth_Fn_Expression" **)
       
       Large_Obj_Expre sion, (** as "'Value" **)
-      Prop_Expre sion, (** as "'Prop" **)
+      Truth_Expre sion, (** as "'Truth" **)
       
-      Prop_Expre sion expre erpxE_LBound_Expre sion,
-        (** as "'Class_Prop_Fn_Expression_new" **)
+      Truth_Expre sion expre erpxE_LBound_Expre sion,
+        (** as "'Class_Truth_Fn_Expression_new" **)
       
-      Prop_Expre sion expre sion (** 'Prop_Expression **)
+      Truth_Expre sion expre sion (** 'Truth_Expression **)
     ) Class_p
 
 (**
 Ideologically,
-"LPredicate_t === (Class_Prop_Fn_Expression)", but
+"LPredicate_t === (Class_Truth_Fn_Expression)", but
 "LPredicate_Expre" must be something different than
-"Class_Prop_Fn_Expression expre", since the binding of a variable must be treated in a special way.
+"Class_Truth_Fn_Expression expre", since the binding of a variable must be treated in a special way.
 **)
 
-and Prop_Expre =
-  (** Meaning: "Fm = Prop.Expression" **)
+and Truth_Expre =
+  (** Meaning: "Fm = Truth.Expression" **)
   (**
     Q: Why not "Fm = Bool.Expression"?
-    A: Maybe because it may cause later in case one requires impredicative of both Prop and Set universes.
+    A: Maybe because it may cause later in case one requires impredicative of both Truth and Set universes.
     Confer to the following: https://proofassistants.stackexchange.com/questions/1551/why-not-have-prop-set-in-coq
   **)
   HP of
     (
        Large_Col_Expre sion, (** as 'Large_Col **)
-            Prop_Expre sion, (** as 'Prop      **)
+            Truth_Expre sion, (** as 'Truth      **)
             Stmt_Expre sion, (** as 'Stmt      **)
-      LPredicate_t,          (** as 'Class_Prop_Fn **)
+      LPredicate_t,          (** as 'Class_Truth_Fn **)
       (* Variants:
       LPredicate_Expre sion 
       (Or change to LBound_t?)
@@ -1125,41 +1125,41 @@ and Prop_Expre =
    (* Implementation: *)
    (*(0) unit *)
    (*(1) (TyPredicate_t) *)
-   (*(2) Prop_Expre sion TyBound_t *)
-   (*(3)*) Fm_TyBound_t,         (** as 'K_Prop_Fn **)
+   (*(2) Truth_Expre sion TyBound_t *)
+   (*(3)*) Fm_TyBound_t,         (** as 'K_Truth_Fn **)
            Large_Obj_Expre sion, (** as 'Value     **)
-     Prop_Expre sion expre sion, (** as 'Prop_Expression **)
+     Truth_Expre sion expre sion, (** as 'Truth_Expression **)
             Variable_Expre sion, (** as 'Variable **)
 Large_Obj_Expre sion expre sion, (** as 'Value_Expression **)
-          Fm_TyBound_Expre sion  (** as 'K_Prop_Fn_new **)
+          Fm_TyBound_Expre sion  (** as 'K_Truth_Fn_new **)
 (*
-               Fm_TB_Expre sion  (** as 'K_Prop_Fn_new **)
+               Fm_TB_Expre sion  (** as 'K_Truth_Fn_new **)
 *)
-    ) Prop_p
+    ) Truth_p
 
 (***
 The idea:
 ==============
 "
-and Prop_Expression_Expre =  (* Fm = Prop.Expression *)
+and Truth_Expression_Expre =  (* Fm = Truth.Expression *)
   HEPVar of Variable_Expre sion
 | HEP of
     (
        Large_Col_Expression_Expre sion,
-            Prop_Expression_Expre sion,
+            Truth_Expression_Expre sion,
             Stmt_Expression_Expre sion,
 LPredicate_Expression_t(* it may be wrong here, but it doesn't matter here*),
            Class_Expression_Expre sion,
            unit
-    ) Prop_p
+    ) Truth_p
 (*optional or not?*)
-| HLazy   of Prop_Expression_Expression_Expre sion
+| HLazy   of Truth_Expression_Expression_Expre sion
 | ...
 "
 ***)
 
 (*
- ('Large_Col,'Prop,'Stmt,'Class_Prop_Fn,'Class) Prop_p
+ ('Large_Col,'Truth,'Stmt,'Class_Truth_Fn,'Class) Truth_p
 and Small_Type =
   Small_Type_id of
     (
@@ -1197,7 +1197,7 @@ and Small_Type =(*temp*)
 and Fm =
   Fm_id of
 and Fm_Expression =
-     Prop_Expre sion expre sion
+     Truth_Expre sion expre sion
 *)
 (* The following cannot be defined without defining Theory.
 and Stmt =
@@ -1205,7 +1205,7 @@ and Stmt =
     (
       Theory,
       Ctx,
-      Prop_Expre sion
+      Truth_Expre sion
     ) pStmt
 *)
 (*
@@ -1215,7 +1215,7 @@ and SetTerm_Expre =
 
 (*
 
-Prop : Un
+Truth : Un
 Type : Un
 
 
@@ -1227,7 +1227,7 @@ Notation:
 (Type <= Type)
 (Large.Col.Expression <= Large.Col.Expression)
 
-Prop <= Type
+Truth <= Type
 
 Q:
 (if b then Nat else String) : Type
@@ -1317,8 +1317,8 @@ Maybe
 Type =?= Large.Col
 So a type Class has no type itself.
 
-NonThm:=Void : Prop
-   Thm:=Unit : Prop
+NonThm:=Void : Truth
+   Thm:=Unit : Truth
 
 Void : Type
 Unit : Type
@@ -1348,7 +1348,7 @@ and Stmt_Expre =
     (
       Theory_Expre sion,
          Ctx_Expre sion,
-        Prop_Expre sion expre sion
+        Truth_Expre sion expre sion
     ) Stmt_p
 (** there is no Theory_t, since it's not stored **)
 and Theory_Expre =
@@ -1358,7 +1358,7 @@ and
   Prf_id of
     (
       Stmt_Expre sion(*!*),
-      Prop_Expre sion,
+      Truth_Expre sion,
       Prf,
       Ctx_Expre sion,
       Variable_t,
@@ -1367,15 +1367,15 @@ and
       Large_Col_Expre sion,
       Class_Expre sion,
       LVariable_t,
-      Prop_Expre sion expre sion,
-      Prop_Expre sion expre sion LBound_t
+      Truth_Expre sion expre sion,
+      Truth_Expre sion expre sion LBound_t
     ) Prf_p
 and
   Prf_Expre =
   Prf_Expre_id of
     (
       Stmt_Expre sion,
-      Prop_Expre sion expre sion,
+      Truth_Expre sion expre sion,
       Prf_Expre sion,
       Ctx_Expre sion expre sion,
       Variable_Expre sion,
@@ -1384,8 +1384,8 @@ and
       Large_Col_Expre sion,
       Class_Expre sion expre sion,
       LVariable_Expre sion,
-      Prop_Expre sion expre sion expre sion,
-      Prop_Expre sion expre sion expre erpxE_LBound_Expre sion
+      Truth_Expre sion expre sion expre sion,
+      Truth_Expre sion expre sion expre erpxE_LBound_Expre sion
     ) Prf_p
 (**)
 (*
@@ -1397,9 +1397,9 @@ and
 and 'q expressionT =
  Expn of 'q expre sion
 *)
-(*****************************  Fm = Prop_Expression
+(*****************************  Fm = Truth_Expression
 and Fm =
-  Fm_id of Prop_Expre sion
+  Fm_id of Truth_Expre sion
 and Fm_Expre =
   HF of Fm expre sion
 ******************************)
@@ -1413,15 +1413,15 @@ and Ctx_Expre =
 *)
 (* OR better *)
 and Ctx_Expre = (* transparent version *)
-  Ctx_Expre_id of Prop_Expre sion expre erpxE_List_Expre (*= Fm_Expre erpxE_List_Expre *)
+  Ctx_Expre_id of Truth_Expre sion expre erpxE_List_Expre (*= Fm_Expre erpxE_List_Expre *)
 | Ctx_t2Expre_tmp of Ctx (** temporary **)
 (** NEW!
-"XCtx of Prop_Expre sion list"
+"XCtx of Truth_Expre sion list"
 or
 "EQuote of Ctx"
 **)
 and Ctx =
-  XCtx of Prop_Expre sion list
+  XCtx of Truth_Expre sion list
 (*
 and Ctx =
   XCtx of
@@ -1574,7 +1574,7 @@ and Large_Obj_Expre = (* = Half of Value*)
     HLR of
       (
             Class_Expre sion,
-             Prop_Expre sion,
+             Truth_Expre sion,
            Family_Expre sion,
         Large_Col_Expre sion,
         Small_Obj_Expre sion,
@@ -1585,7 +1585,7 @@ and Large_Obj_Expression_Expre = (* = Half of Value_Expression*) (** VERY NEW **
     HELR of
       (
             Class_Expre sion expre sion,
-             Prop_Expre sion expre sion,
+             Truth_Expre sion expre sion,
            Family_Expre sion expre sion,
         Large_Col_Expre sion expre sion,
         Small_Obj_Expre sion expre sion,
@@ -1652,8 +1652,8 @@ type 'at LBound_t = (LVariable, 'at) AnyBound_p;
 (************)
 
 (* Formulas *)
-type Fm       = Prop_Expre sion;
-type Fm_Expre = Prop_Expre sion expre; (* Fm_Expre = Fm expre; *)
+type Fm       = Truth_Expre sion;
+type Fm_Expre = Truth_Expre sion expre; (* Fm_Expre = Fm expre; *)
 fun Fm_id f = f;
 
 (*todo?
@@ -1742,7 +1742,7 @@ val TWoInPr     = EInject (HLI OpWoInPr);
 val TLOST       = EInject (HLI OpLOST);
 val TSet        = EInject (HLI OpSet);
 
-val TProp       = EInject (HLI OpProp);(**todo! --> Bool**)
+val TTruth       = EInject (HLI OpTruth);(**todo! --> Bool**)
 
 val TClass      = EInject (HLI OpClass);
 val TFamily     = EInject (HLI OpFamily);
@@ -1750,14 +1750,14 @@ val TFamily     = EInject (HLI OpFamily);
 
 
 (*
-val TProp       = EInject (HLI OpProp);
+val TTruth       = EInject (HLI OpTruth);
 *)
 
 
 (***
-val OpProp_Expression = OpSmallType (SYpLarge_TypeTerms (Fm_EQuote OpProp));
-val PProp_Expression = PEmb OpProp_Expression;
-val PProp     = PEmb OpProp;
+val OpTruth_Expression = OpSmallType (SYpLarge_TypeTerms (Fm_EQuote OpTruth));
+val PTruth_Expression = PEmb OpTruth_Expression;
+val PTruth     = PEmb OpTruth;
 ***)
 
 fun addvari ty = (
@@ -1781,11 +1781,11 @@ TTerm === TLarge_Obj_Expression
 val TTerm = (EInject (HLI (OpConstructor (UTerm))));
 
 
-val TProp_Expression =
-   EInject (HLI (OpConstructor (UExpression TProp)));
-(*   OpSmallType (SYpLarge_TypeTerms (Fm_EQuote OpProp))*)
-val TFm = TProp_Expression;
-val TProp_Expression_Expression = addexpr TProp_Expression;
+val TTruth_Expression =
+   EInject (HLI (OpConstructor (UExpression TTruth)));
+(*   OpSmallType (SYpLarge_TypeTerms (Fm_EQuote OpTruth))*)
+val TFm = TTruth_Expression;
+val TTruth_Expression_Expression = addexpr TTruth_Expression;
 
 
 val TTheory =
@@ -2027,7 +2027,7 @@ struct
     ref blank_simSubst;
   fun simSubst ssz ah = !simSubst_ref ssz ah;
 
-  (*Prop_Expression_Expression_subst va Nat.zero x tA*)
+  (*Truth_Expression_Expression_subst va Nat.zero x tA*)
 
   val eq_ref : ((*dStr_state ->*) t -> t -> bool) ref =
     ref (fn a1 => (fn a2 => (a1=a2)));
@@ -2118,7 +2118,7 @@ end;
 "
 fun apply_synonym s :=
   case s of
-    "Prop.Expression" => "Fm"
+    "Truth.Expression" => "Fm"
   | _ => s;
 "(pseudocode)
 **)
@@ -2135,7 +2135,7 @@ functor Expression (A:Type_Base_0) (*: Type_Base*) = Display(
 struct
   val sName =
     (*
-    if A.sName = "Prop" then
+    if A.sName = "Truth" then
       "Fm" (*Special Case*)
     else
     *)
@@ -2354,7 +2354,7 @@ end);
 type ('a, 'b) Fn       = ('a->'b);
 type ('a option, 'b) Fn_Expre = ('a->'b);
 **)
-(*datatype () Class_Prop_Fn_p =*)
+(*datatype () Class_Truth_Fn_p =*)
 
 (*********************)
 
@@ -2362,7 +2362,7 @@ type ('a option, 'b) Fn_Expre = ('a->'b);
   (** LATER **
   structure Expre =
   struct
-    (*open Prop_Expre_Base;*)
+    (*open Truth_Expre_Base;*)
     structure Sion =
     struct
     (*...*)
@@ -2798,21 +2798,21 @@ type TyVariable = TyVariable.t;
 
 (*********************)
 
-structure Prop_Base_0 (*: Type_Base_0 *) =
+structure Truth_Base_0 (*: Type_Base_0 *) =
 struct
-  val sName  = ("Prop");
+  val sName  = ("Truth");
   type     t = Void.t;(** todo? **)
-  type Expre = Prop_Expre;
+  type Expre = Truth_Expre;
   val small_type_opt = NONE;
   val stored_large_type : Large_Col_Expre sion =
-      (EInject (HLI (  OpProp(*OpConstructor (U_WIP "")*))));
+      (EInject (HLI (  OpTruth(*OpConstructor (U_WIP "")*))));
 
   val large_type_opt = (**maybe "NONE"?**)
-      SOME (EInject (HLI (  OpProp(*OpConstructor (U_WIP "")*))));
+      SOME (EInject (HLI (  OpTruth(*OpConstructor (U_WIP "")*))));
 end;
 
-structure Prop = MAKE(structure A_Base_0 = Prop_Base_0);
-type Prop = Prop.t;
+structure Truth = MAKE(structure A_Base_0 = Truth_Base_0);
+type Truth = Truth.t;
 
 (*********************)
 
@@ -2874,18 +2874,18 @@ type LPredicate = LPredicate.t;
 datatype Ctx =
   Ctx_id of Fm List;
 
-Ctx = Prop.Expression.List;
+Ctx = Truth.Expression.List;
 
 or even
 
-Ctx.Expre = Prop.Expression.List.Expre
+Ctx.Expre = Truth.Expression.List.Expre
 *)
 
 structure Ctx_Base_0 (*: Type_Base_0 *) =
 struct
   val sName  = ("Ctx");
-  type     t = Ctx(*Prop.Expression.List*)(*Fm List*);(*? todo*)
-  type Expre = Ctx_Expre;(*Prop.Expression.List.Expre*);
+  type     t = Ctx(*Truth.Expression.List*)(*Fm List*);(*? todo*)
+  type Expre = Ctx_Expre;(*Truth.Expression.List.Expre*);
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor UCtx(*U_WIP "Ctx_Base_0"*))));
   val stored_large_type : Large_Col_Expre sion =
@@ -2903,8 +2903,8 @@ type Ctx = Ctx.t;
 structure Restr_Base_0 (*: Type_Base_0 *) =
 struct
   val sName  = ("Restr");
-  type     t = Restr_t(*Prop.Expression.List*)(*Fm List*);(*? todo*)
-  type Expre = Restr_Expre;(*Prop.Expression.List.Expre*);
+  type     t = Restr_t(*Truth.Expression.List*)(*Fm List*);(*? todo*)
+  type Expre = Restr_Expre;(*Truth.Expression.List.Expre*);
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor (U_WIP "Restr_Base_0"))));
       

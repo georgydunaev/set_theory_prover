@@ -123,7 +123,7 @@ fun class_comprehension_axm () = (
     );
     (** val vx' = vx; This was a signal that sth's wrong. **)
     val lhs = (
-      (EInject (HP (PpIn
+      (EInject (HP (TpIn
       (
         (ELazy (EVar vk))
       ,
@@ -141,7 +141,7 @@ fun class_comprehension_axm () = (
     );
 
     val rhs1 = (
-      (EInject (HP (PpSet
+      (EInject (HP (TpSet
       (
         (ELazy (EVar vk))
       )
@@ -197,7 +197,7 @@ fun class_comprehension_axm () = (
 
     
     val rhs = (
-      (EInject (HP (PpAnd
+      (EInject (HP (TpAnd
       (
         rhs1
       ,
@@ -206,18 +206,18 @@ fun class_comprehension_axm () = (
       )))
     );
     val VSmall_Obj' = VSmall_Obj;
-    val f_class_comprehension_axm : Prop.Expression = (
-      (Fora (TyVariable_id (vphi,TProp_Expression))
+    val f_class_comprehension_axm : Truth.Expression = (
+      (Fora (TyVariable_id (vphi,TTruth_Expression))
       (Fora (TyVariable_id (vx,(*TClass_Variable*) TVariable))
       (Fora (TyVariable_id (vk,TClass_Expression))
 
-      (EInject (HP (PpImpl
+      (EInject (HP (TpImpl
         (
         
-      (EInject (HP (PpFFI
+      (EInject (HP (TpFFI
         (
           ((*EInject*)EVar vphi)
-          (*(EInject (HLR (VProp_Expression
+          (*(EInject (HLR (VTruth_Expression
             (EVar vphi)
           )))*)
         ,
@@ -265,7 +265,7 @@ fun class_comprehension_axm () = (
       )))
 
         ,
-      (EInject (HP (PpHolds
+      (EInject (HP (TpHolds
       (EInject (HA (ApStmt
       (
         (EInject (HI (IpTau)))
@@ -273,7 +273,7 @@ fun class_comprehension_axm () = (
         empctx
       ,
         (EInject (HInject
-        (EInject (HP (PpIff
+        (EInject (HP (TpIff
         (
           lhs
         ,
@@ -293,7 +293,7 @@ fun class_comprehension_axm () = (
       )
     );
 
-    val _ = Prop.Expression.show f_class_comprehension_axm;
+    val _ = Truth.Expression.show f_class_comprehension_axm;
   in
     ()
   end
@@ -305,18 +305,18 @@ fun isSet_def () = (
     val _ = newsubsection (
       "A definition of the predicate \"is a set\""
     );
-    val f_isSet_def : Prop.Expression = (
+    val f_isSet_def : Truth.Expression = (
       (Fora (TyVariable_id (vX,TClass))
-      (EInject (HP (PpIff
+      (EInject (HP (TpIff
       (
-        (EInject (HP (PpSet
+        (EInject (HP (TpSet
           (EVar vX)
         )))
       ,
         (
           Exis
           (TyVariable_id (vY,TClass))  
-          (EInject (HP (PpIn (
+          (EInject (HP (TpIn (
             (EVar vX)
           ,
             (EVar vY)
@@ -326,7 +326,7 @@ fun isSet_def () = (
       )))
       )
     );
-    val _ = Prop.Expression.show f_isSet_def;
+    val _ = Truth.Expression.show f_isSet_def;
   in
     ()
   end
@@ -340,7 +340,7 @@ fun isProper_def () = (
     );
 
     val ant = (
-      (EInject (HP (PpProper
+      (EInject (HP (TpProper
       (
         (EVar vK)
       )
@@ -348,16 +348,16 @@ fun isProper_def () = (
     );
     
     val kon = (
-      (EInject (HP (PpNeg
-      (EInject (HP (PpSet
+      (EInject (HP (TpNeg
+      (EInject (HP (TpSet
         (EVar vK)
       )))
       )))
     );
 
-    val f_isProper_def : Prop.Expression = (
+    val f_isProper_def : Truth.Expression = (
       (Fora (TyVariable_id (vK,TClass))
-      (EInject (HP (PpIff
+      (EInject (HP (TpIff
       (
         ant
       ,
@@ -367,7 +367,7 @@ fun isProper_def () = (
       )
     );
 
-    val _ = Prop.Expression.show f_isProper_def;
+    val _ = Truth.Expression.show f_isProper_def;
   in
     ()
   end
@@ -380,8 +380,8 @@ fun empty_set_def () = (
     val _ = newsubsection
       "A definition of the empty set"
     ;
-    val f_empty_set_def : Prop.Expression = (
-      (EInject (HP (PpEq
+    val f_empty_set_def : Truth.Expression = (
+      (EInject (HP (TpEq
       (
       (EInject (HC (CpEmptySet
       )))
@@ -392,7 +392,7 @@ fun empty_set_def () = (
       (
         (LVariable_id vx)
       ,
-        (EInject (HInject (EInject (HP (PpBot)))))
+        (EInject (HInject (EInject (HP (TpBot)))))
       )
 )))
 
@@ -401,7 +401,7 @@ fun empty_set_def () = (
       )))
     );
 
-    val _ = Prop.Expression.show f_empty_set_def;
+    val _ = Truth.Expression.show f_empty_set_def;
   in
     ()
   end
@@ -414,8 +414,8 @@ fun universal_class_def () = (
       "A definition of the universal class"
     ;
     
-    val f_universal_class_def : Prop.Expression = (
-      (EInject (HP (PpEq
+    val f_universal_class_def : Truth.Expression = (
+      (EInject (HP (TpEq
       (
       (EInject (HC (CpSets
       )))
@@ -426,7 +426,7 @@ fun universal_class_def () = (
       (
         (TyVariable_id (vx,TClass))
       ,
-        (EInject (HP (PpTop)))
+        (EInject (HP (TpTop)))
       )
 )))
 **)
@@ -434,7 +434,7 @@ fun universal_class_def () = (
       (
         (LVariable_id vx)
       ,
-        (EInject (HInject (EInject (HP (PpTop)))))
+        (EInject (HInject (EInject (HP (TpTop)))))
       )
 )))
 
@@ -444,7 +444,7 @@ fun universal_class_def () = (
       )))
     );
 
-    val _ = Prop.Expression.show f_universal_class_def;
+    val _ = Truth.Expression.show f_universal_class_def;
 
   in
     ()
@@ -457,14 +457,14 @@ fun emptyset_is_subclass_def () = (
     val _ = newsubsection
       "A statement \"The empty class is a subclass of any class\""
     ;
-    val emptysubx : Prop.Expression =
-      (EInject (HP (PpSub (
+    val emptysubx : Truth.Expression =
+      (EInject (HP (TpSub (
         (EInject (HC (CpEmptySet)))
       ,
         (EVar vx)
       ))))
     ;
-    val f_emptyset_is_subclass_def : Prop.Expression = (
+    val f_emptyset_is_subclass_def : Truth.Expression = (
       Fora (TyVariable_id (vx,TClass))
       emptysubx
     )
@@ -477,7 +477,7 @@ fun emptyset_is_subclass_def () = (
     val ... = (EVar vx) : Class_Expre sion;
     **)
     ;
-    val _ = Prop.Expression.show f_emptyset_is_subclass_def;
+    val _ = Truth.Expression.show f_emptyset_is_subclass_def;
   in
     ()
   end
@@ -491,12 +491,12 @@ fun extensionality_axm () = (
     val _ = newsubsection (
       "The axiom of extensionality of the membership relation"
     );
-    val f_extensionality_axm : Prop.Expression = (
+    val f_extensionality_axm : Truth.Expression = (
       (Fora (TyVariable_id (vX,TClass))
       (Fora (TyVariable_id (vY,TClass))
-      (EInject (HP (PpIff
+      (EInject (HP (TpIff
       (
-        (EInject (HP (PpEq
+        (EInject (HP (TpEq
         (
           (EVar vX)
         ,
@@ -506,15 +506,15 @@ fun extensionality_axm () = (
       ,
         (
           (Fora (TyVariable_id (vZ,TClass))  
-      (EInject (HP (PpIff
+      (EInject (HP (TpIff
       (
-          (EInject (HP (PpIn (
+          (EInject (HP (TpIn (
             (EVar vZ)
           ,
             (EVar vX)
           ))))
       ,
-          (EInject (HP (PpIn (
+          (EInject (HP (TpIn (
             (EVar vZ)
           ,
             (EVar vY)
@@ -528,7 +528,7 @@ fun extensionality_axm () = (
       )
       )
     );
-    val _ = Prop.Expression.show f_extensionality_axm;
+    val _ = Truth.Expression.show f_extensionality_axm;
   in
     ()
   end
@@ -540,12 +540,12 @@ fun equality_axm () = (
     val _ = newsubsection (
       "The axiom of equality"
     );
-    val f_equality_axm : Prop.Expression = (
+    val f_equality_axm : Truth.Expression = (
       (Fora (TyVariable_id (vX,TClass))
       (Fora (TyVariable_id (vY,TClass))
-      (EInject (HP (PpIff
+      (EInject (HP (TpIff
       (
-        (EInject (HP (PpEq
+        (EInject (HP (TpEq
         (
           (EVar vX)
         ,
@@ -555,15 +555,15 @@ fun equality_axm () = (
       ,
         (
           (Fora (TyVariable_id (vW,TClass))  
-      (EInject (HP (PpIff
+      (EInject (HP (TpIff
       (
-          (EInject (HP (PpIn (
+          (EInject (HP (TpIn (
             (EVar vX)
           ,
             (EVar vW)
           ))))
       ,
-          (EInject (HP (PpIn (
+          (EInject (HP (TpIn (
             (EVar vY)
           ,
             (EVar vW)
@@ -577,7 +577,7 @@ fun equality_axm () = (
       )
       )
     );
-    val _ = Prop.Expression.show f_equality_axm;
+    val _ = Truth.Expression.show f_equality_axm;
   in
     ()
   end
@@ -591,9 +591,9 @@ fun heredity_axm () = (
     );
 
     val ant =
-      (EInject (HP (PpAnd
+      (EInject (HP (TpAnd
       (
-      (EInject (HP (PpSub
+      (EInject (HP (TpSub
       (
         (EVar vA)
       ,
@@ -601,7 +601,7 @@ fun heredity_axm () = (
       )
       )))
       ,
-      (EInject (HP (PpSet
+      (EInject (HP (TpSet
         (EVar vB)
       )))
       )
@@ -609,15 +609,15 @@ fun heredity_axm () = (
     ;
     
     val kon =
-      (EInject (HP (PpSet
+      (EInject (HP (TpSet
         (EVar vA)
       )))
     ;
     
-    val f_hereditary_axm : Prop.Expression = (
+    val f_hereditary_axm : Truth.Expression = (
       (Fora (TyVariable_id (vA,TClass))
       (Fora (TyVariable_id (vB,TClass))
-      (EInject (HP (PpImpl
+      (EInject (HP (TpImpl
       (
         ant
       ,
@@ -628,7 +628,7 @@ fun heredity_axm () = (
       )
     );
 
-    val _ = Prop.Expression.show f_hereditary_axm;
+    val _ = Truth.Expression.show f_hereditary_axm;
   in
     ()
   end
@@ -642,20 +642,20 @@ fun power_axm () = (
     );
 
     val ant =
-      (EInject (HP (PpSet
+      (EInject (HP (TpSet
         (EVar vX)
       )))
     ;
     
     val kon = 
-      (EInject (HP (PpSet
+      (EInject (HP (TpSet
         (Power (EVar vX))
       )))
     ;
     
-    val f_power_axm : Prop.Expression = (
+    val f_power_axm : Truth.Expression = (
       Fora (TyVariable_id (vX,TClass)) 
-      (EInject (HP (PpImpl
+      (EInject (HP (TpImpl
       (
         ant
       ,
@@ -664,7 +664,7 @@ fun power_axm () = (
       )))
     );
 
-    val _ = Prop.Expression.show f_power_axm;
+    val _ = Truth.Expression.show f_power_axm;
   in
     ()
   end
@@ -679,7 +679,7 @@ fun regularity_axm () = (
     );
 
     val ant = 
-      (EInject (HP (PpSub
+      (EInject (HP (TpSub
       (
         (Power (EVar vX))
       ,
@@ -689,7 +689,7 @@ fun regularity_axm () = (
     ;
     
     val kon = 
-      (EInject (HP (PpSub
+      (EInject (HP (TpSub
       (
         constV 
       ,
@@ -698,9 +698,9 @@ fun regularity_axm () = (
       )))
     ;
     
-    val f_regularity_axm : Prop.Expression = (
+    val f_regularity_axm : Truth.Expression = (
       Fora (TyVariable_id (vX,TClass)) 
-      (EInject (HP (PpImpl
+      (EInject (HP (TpImpl
       (
         ant
       ,
@@ -709,7 +709,7 @@ fun regularity_axm () = (
       )))
     );
 
-    val _ = Prop.Expression.show f_regularity_axm;
+    val _ = Truth.Expression.show f_regularity_axm;
   in
     ()
   end
@@ -723,11 +723,11 @@ fun trans_def () = (
       "The definition of class transitivity predicate"
     );
 
-    val kon : Prop.Expression = (
+    val kon : Truth.Expression = (
       Fora (TyVariable_id (vB,TClass))
-      (EInject (HP (PpImpl
+      (EInject (HP (TpImpl
       (
-        (EInject (HP (PpIn
+        (EInject (HP (TpIn
           (
             (EVar vB)
           ,
@@ -735,7 +735,7 @@ fun trans_def () = (
           )
         )))
       ,
-        (EInject (HP (PpSub
+        (EInject (HP (TpSub
           (
             (EVar vB)
           ,
@@ -747,11 +747,11 @@ fun trans_def () = (
 
     );
     
-    val f_trans_def : Prop.Expression = (
+    val f_trans_def : Truth.Expression = (
       Fora (TyVariable_id (vA,TClass)) 
-      (EInject (HP (PpIff
+      (EInject (HP (TpIff
       (
-        (EInject (HP (PpTrans
+        (EInject (HP (TpTrans
           (EVar vA)
         )))
       ,
@@ -759,7 +759,7 @@ fun trans_def () = (
       )
       )))
     );
-    val _ = Prop.Expression.show f_trans_def;
+    val _ = Truth.Expression.show f_trans_def;
   in
     ()
   end
@@ -772,11 +772,11 @@ fun hereditary_def () = (
       "The definition of \"is hereditary\" predicate"
     );
 
-    val kon : Prop.Expression = (
+    val kon : Truth.Expression = (
       (Fora (TyVariable_id (vB,TClass))
-      (EInject (HP (PpImpl
+      (EInject (HP (TpImpl
       (
-        (EInject (HP (PpIn
+        (EInject (HP (TpIn
           (
             (EVar vB)
           ,
@@ -785,9 +785,9 @@ fun hereditary_def () = (
         )))
       ,
         (Fora (TyVariable_id (vX,TClass))
-        (EInject (HP (PpImpl
+        (EInject (HP (TpImpl
         (
-          (EInject (HP (PpSub
+          (EInject (HP (TpSub
             (
               (EVar vX)
             ,
@@ -795,7 +795,7 @@ fun hereditary_def () = (
             )
           )))
         ,
-          (EInject (HP (PpIn
+          (EInject (HP (TpIn
             (
               (EVar vX)
             ,
@@ -810,11 +810,11 @@ fun hereditary_def () = (
       )
     );
     
-    val f : Prop.Expression = (
+    val f : Truth.Expression = (
       Fora (TyVariable_id (vA,TClass)) 
-      (EInject (HP (PpIff
+      (EInject (HP (TpIff
       (
-        (EInject (HP (PpHereditary
+        (EInject (HP (TpHereditary
           (EVar vA)
         )))
       ,
@@ -822,7 +822,7 @@ fun hereditary_def () = (
       )
       )))
     );
-    val _ = Prop.Expression.show f;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -835,11 +835,11 @@ fun powerful_def () = (
       "The definition of \"is powerful\" predicate"
     );
 
-    val kon : Prop.Expression = (
+    val kon : Truth.Expression = (
       (Fora (TyVariable_id (vB,TClass))
-      (EInject (HP (PpImpl
+      (EInject (HP (TpImpl
       (
-        (EInject (HP (PpIn
+        (EInject (HP (TpIn
           (
             (EVar vB)
           ,
@@ -847,7 +847,7 @@ fun powerful_def () = (
           )
         )))
       ,
-        (EInject (HP (PpIn
+        (EInject (HP (TpIn
         (
           (EInject (HC (CpPower
             (
@@ -863,11 +863,11 @@ fun powerful_def () = (
       )
     );
     
-    val f : Prop.Expression = (
+    val f : Truth.Expression = (
       Fora (TyVariable_id (vU,TClass)) 
-      (EInject (HP (PpIff
+      (EInject (HP (TpIff
       (
-        (EInject (HP (PpPowerful
+        (EInject (HP (TpPowerful
           (EVar vU)
         )))
       ,
@@ -875,7 +875,7 @@ fun powerful_def () = (
       )
       )))
     );
-    val _ = Prop.Expression.show f;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -889,7 +889,7 @@ fun pairful_def () = (
     );
     
     val ainu = (
-        (EInject (HP (PpIn
+        (EInject (HP (TpIn
           (
             (EVar vA)
           ,
@@ -899,7 +899,7 @@ fun pairful_def () = (
     );
 
     val binu = (
-        (EInject (HP (PpIn
+        (EInject (HP (TpIn
           (
             (EVar vB)
           ,
@@ -910,7 +910,7 @@ fun pairful_def () = (
 
     
     val together = (
-        (EInject (HP (PpAnd
+        (EInject (HP (TpAnd
           (
             ainu
           ,
@@ -919,14 +919,14 @@ fun pairful_def () = (
         )))
     );
 
-    val kon : Prop.Expression = (
+    val kon : Truth.Expression = (
       (Fora (TyVariable_id (vA,TClass))
       (Fora (TyVariable_id (vB,TClass))
-      (EInject (HP (PpImpl
+      (EInject (HP (TpImpl
       (
         together
       ,
-        (EInject (HP (PpIn
+        (EInject (HP (TpIn
         (
           (EInject (HC (CpPair
             (
@@ -945,11 +945,11 @@ fun pairful_def () = (
       )
     );
     
-    val f : Prop.Expression = (
+    val f : Truth.Expression = (
       Fora (TyVariable_id (vU,TClass)) 
-      (EInject (HP (PpIff
+      (EInject (HP (TpIff
       (
-        (EInject (HP (PpPairful
+        (EInject (HP (TpPairful
           (EVar vU)
         )))
       ,
@@ -957,7 +957,7 @@ fun pairful_def () = (
       )
       )))
     );
-    val _ = Prop.Expression.show f;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -971,11 +971,11 @@ fun tight_def () = (
       "The definition of \"is tight\" predicate"
     );
 
-    val kon : Prop.Expression = (
+    val kon : Truth.Expression = (
       (Fora (TyVariable_id (vB,TClass))
-      (EInject (HP (PpImpl
+      (EInject (HP (TpImpl
       (
-        (EInject (HP (PpSub
+        (EInject (HP (TpSub
           (
             (EVar vB)
           ,
@@ -983,10 +983,10 @@ fun tight_def () = (
           )
         )))
       ,
-        (EInject (HP (PpIff
+        (EInject (HP (TpIff
         (
 
-        (EInject (HP (PpLess
+        (EInject (HP (TpLess
         (
           (EVar vB)
         ,
@@ -996,7 +996,7 @@ fun tight_def () = (
 
         ,
 
-        (EInject (HP (PpIn
+        (EInject (HP (TpIn
         (
           (EVar vB)
         ,
@@ -1011,11 +1011,11 @@ fun tight_def () = (
       )
     );
     
-    val f : Prop.Expression = (
+    val f : Truth.Expression = (
       Fora (TyVariable_id (vU,TClass)) 
-      (EInject (HP (PpIff
+      (EInject (HP (TpIff
       (
-        (EInject (HP (PpTight
+        (EInject (HP (TpTight
           (EVar vU)
         )))
       ,
@@ -1023,7 +1023,7 @@ fun tight_def () = (
       )
       )))
     );
-    val _ = Prop.Expression.show f;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -1036,28 +1036,28 @@ fun universe_def () = (
       "The definition of \"is a universe\" predicate"
     );
 
-    val kon : Prop.Expression = (
-      (EInject (HP (PpAnd
+    val kon : Truth.Expression = (
+      (EInject (HP (TpAnd
       (
-        (EInject (HP (PpAnd
+        (EInject (HP (TpAnd
           (
-            (EInject (HP (PpTrans
+            (EInject (HP (TpTrans
               (EVar vU)
             )))
           ,
-            (EInject (HP (PpHereditary
+            (EInject (HP (TpHereditary
               (EVar vU)
             )))
           )
         )))
       ,
-        (EInject (HP (PpAnd
+        (EInject (HP (TpAnd
           (
-            (EInject (HP (PpPowerful
+            (EInject (HP (TpPowerful
               (EVar vU)
             )))
           ,
-            (EInject (HP (PpTight
+            (EInject (HP (TpTight
               (EVar vU)
             )))
           )
@@ -1067,12 +1067,12 @@ fun universe_def () = (
 
     );
 
-    val konnew : Prop.Expression = (
-      (EInject (HP (PpAnd
+    val konnew : Truth.Expression = (
+      (EInject (HP (TpAnd
       (
           kon
         ,
-          (EInject (HP (PpPairful
+          (EInject (HP (TpPairful
             (EVar vU)
           )))
       )
@@ -1081,11 +1081,11 @@ fun universe_def () = (
     );
 
     
-    val f : Prop.Expression = (
+    val f : Truth.Expression = (
       Fora (TyVariable_id (vU,TClass)) 
-      (EInject (HP (PpIff
+      (EInject (HP (TpIff
       (
-        (EInject (HP (PpUniverse
+        (EInject (HP (TpUniverse
           (EVar vU)
         )))
       ,
@@ -1093,7 +1093,7 @@ fun universe_def () = (
       )
       )))
     );
-    val _ = Prop.Expression.show f;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -1114,17 +1114,17 @@ fun ord_def () = (
       "The definition of class ordinality predicate"
     );
 
-    val kon : Prop.Expression = (
-      (EInject (HP (PpAnd
+    val kon : Truth.Expression = (
+      (EInject (HP (TpAnd
       (
-        (EInject (HP (PpTrans
+        (EInject (HP (TpTrans
           (EVar vA)
         )))
       ,
         Fora (TyVariable_id (vB,TClass))
-        (EInject (HP (PpImpl
+        (EInject (HP (TpImpl
           (
-            (EInject (HP (PpIn
+            (EInject (HP (TpIn
               (
                 (EVar vB)
               ,
@@ -1132,7 +1132,7 @@ fun ord_def () = (
               )
             )))
           ,
-            (EInject (HP (PpTrans
+            (EInject (HP (TpTrans
               (EVar vB)
             )))
           )
@@ -1142,11 +1142,11 @@ fun ord_def () = (
 
     );
     
-    val f_ord_def : Prop.Expression = (
+    val f_ord_def : Truth.Expression = (
       Fora (TyVariable_id (vA,TClass)) 
-      (EInject (HP (PpIff
+      (EInject (HP (TpIff
       (
-        (EInject (HP (PpOrd
+        (EInject (HP (TpOrd
           (EVar vA)
         )))
       ,
@@ -1154,7 +1154,7 @@ fun ord_def () = (
       )
       )))
     );
-    val _ = Prop.Expression.show f_ord_def;
+    val _ = Truth.Expression.show f_ord_def;
   in
     ()
   end
@@ -1170,7 +1170,7 @@ fun uniq_def () = (
     (*" add side conditions for variables in phi"*)
 (**** GOOD, PREVIOUS VARIANT
     val ant = (
-      (EInject (HP (PpUniq 
+      (EInject (HP (TpUniq 
 
 (Fm_TyBound_id (TyBound_id (AnyBind
       (
@@ -1184,7 +1184,7 @@ fun uniq_def () = (
     );
 ****)
     val ant = (
-      (EInject (HP (PpUniq 
+      (EInject (HP (TpUniq 
 
 internal
 (*(Fm_TyBound_id (TyBound_id (AnyBind
@@ -1199,7 +1199,7 @@ internal
     );
 (** OBSOLETE
     val su1 = (
-      (EInject (HP (PpSubst3
+      (EInject (HP (TpSubst3
 
 (
   (Fm_TyBound_id (TyBound_id (AnyBind
@@ -1219,7 +1219,7 @@ internal
     );
 
     val su2 = (
-      (EInject (HP (PpSubst
+      (EInject (HP (TpSubst
 
 (
   (Fm_TyBound_id (TyBound_id (AnyBind
@@ -1242,7 +1242,7 @@ internal
 
 **)
     val su1 = (
-      (** (EInject (HP (PpSubst **)
+      (** (EInject (HP (TpSubst **)
       (ELazy (ESubst
 (
   (EVar vphi)
@@ -1264,7 +1264,7 @@ internal
 
 
     val su2 = (
-      (** (EInject (HP (PpSubst **)
+      (** (EInject (HP (TpSubst **)
       (ELazy (ESubst
 (
   (EVar vphi)
@@ -1285,9 +1285,9 @@ internal
     val kon = (
       (Fora (TyVariable_id (vx,TClass))
       (Fora (TyVariable_id (vy,TClass))
-      (EInject (HP (PpImpl
+      (EInject (HP (TpImpl
       (
-        (EInject (HP (PpAnd
+        (EInject (HP (TpAnd
         (
           su1
         ,
@@ -1295,7 +1295,7 @@ internal
         )
         )))
       ,
-        (EInject (HP (PpEq
+        (EInject (HP (TpEq
         (
           (EVar vx)
         ,
@@ -1308,9 +1308,9 @@ internal
       )
     );
 
-    val f_uniq_def : Prop.Expression = (
-      Fora (TyVariable_id (vphi,TProp_Expression))
-      (EInject (HP (PpIff
+    val f_uniq_def : Truth.Expression = (
+      Fora (TyVariable_id (vphi,TTruth_Expression))
+      (EInject (HP (TpIff
       (
         ant
       ,
@@ -1320,7 +1320,7 @@ internal
     );
 
 
-    val _ = Prop.Expression.show f_uniq_def;
+    val _ = Truth.Expression.show f_uniq_def;
   in
     ()
   end
@@ -1340,7 +1340,7 @@ fun unary_union_def () = (
     );
 
     val xiny = (
-      (EInject (HP (PpIn
+      (EInject (HP (TpIn
       (
         (EVar vx)
       ,
@@ -1350,7 +1350,7 @@ fun unary_union_def () = (
     );
 
     val yinK = (
-      (EInject (HP (PpIn
+      (EInject (HP (TpIn
       (
         (EVar vy)
       ,
@@ -1360,7 +1360,7 @@ fun unary_union_def () = (
     );
 
     val fpa = (
-      (EInject (HP (PpAnd
+      (EInject (HP (TpAnd
       (
         yinK
       ,
@@ -1371,7 +1371,7 @@ fun unary_union_def () = (
 
 
     val eyyinKxiny = (
-      (EInject (HP (PpExis
+      (EInject (HP (TpExis
 
 (Fm_TyBound_id (TyBound_id (AnyBind
       (
@@ -1399,9 +1399,9 @@ fun unary_union_def () = (
  
     );
 
-    val f : Prop.Expression = (
+    val f : Truth.Expression = (
       (Fora (TyVariable_id (vK,TClass)) 
-      (EInject (HP (PpEq
+      (EInject (HP (TpEq
       (
         lhs
       ,
@@ -1412,7 +1412,7 @@ fun unary_union_def () = (
     );
 
 
-    val _ = Prop.Expression.show f;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -1443,7 +1443,7 @@ fun big_domain_def () = (
     );
 
     val fpa = (
-      (EInject (HP (PpIn
+      (EInject (HP (TpIn
       (
         pa
       ,
@@ -1453,7 +1453,7 @@ fun big_domain_def () = (
     );
 
     val efpa = (
-      (EInject (HP (PpExis
+      (EInject (HP (TpExis
 
 (Fm_TyBound_id (TyBound_id (AnyBind
       (
@@ -1481,9 +1481,9 @@ fun big_domain_def () = (
  
     );
 
-    val f_big_domain_def : Prop.Expression = (
+    val f_big_domain_def : Truth.Expression = (
       (Fora (TyVariable_id (vF,TClass)) 
-      (EInject (HP (PpEq
+      (EInject (HP (TpEq
       (
         lhs
       ,
@@ -1494,7 +1494,7 @@ fun big_domain_def () = (
     );
 
 
-    val _ = Prop.Expression.show f_big_domain_def;
+    val _ = Truth.Expression.show f_big_domain_def;
   in
     ()
   end
@@ -1508,7 +1508,7 @@ fun exis_uniq_def () = (
     ;
 
     val ant = (
-      (EInject (HP (PpExisUniq 
+      (EInject (HP (TpExisUniq 
 
 (Fm_TyBound_id (TyBound_id (AnyBind
       (
@@ -1522,7 +1522,7 @@ fun exis_uniq_def () = (
     );
 
     val kon1 = (
-      (EInject (HP (PpExis
+      (EInject (HP (TpExis
 
 (Fm_TyBound_id (TyBound_id (AnyBind
       (
@@ -1536,7 +1536,7 @@ fun exis_uniq_def () = (
     );
 
     val kon2 = (
-      (EInject (HP (PpUniq 
+      (EInject (HP (TpUniq 
 internal
 (*
 (Fm_TyBound_id (TyBound_id (AnyBind
@@ -1552,7 +1552,7 @@ internal
 
 
     val kon = (
-      (EInject (HP (PpAnd
+      (EInject (HP (TpAnd
       (
         kon1
       ,
@@ -1561,9 +1561,9 @@ internal
       )))
     );
 
-    val f_exis_uniq_def : Prop.Expression = (
-      Fora (TyVariable_id (vphi,TProp_Expression)) 
-      (EInject (HP (PpIff
+    val f_exis_uniq_def : Truth.Expression = (
+      Fora (TyVariable_id (vphi,TTruth_Expression)) 
+      (EInject (HP (TpIff
       (
         ant
       ,
@@ -1573,7 +1573,7 @@ internal
     );
 
 
-    val _ = Prop.Expression.show f_exis_uniq_def;
+    val _ = Truth.Expression.show f_exis_uniq_def;
   in
     ()
   end
@@ -1585,8 +1585,8 @@ fun on_def () = (
     val _ = newsubsection
       "A definition of the class of all ordinal sets"
     ;
-    val f_on_def : Prop.Expression = (
-      (EInject (HP (PpEq
+    val f_on_def : Truth.Expression = (
+      (EInject (HP (TpEq
         (
           (EInject (HC (CpOn  )))
         ,
@@ -1596,7 +1596,7 @@ fun on_def () = (
                 (LVariable_id vw)
               ,
                 (EInject (HInject
-                (EInject (HP (PpOrd
+                (EInject (HP (TpOrd
                   (EVar vw)
                 )))
                 ))
@@ -1606,7 +1606,7 @@ fun on_def () = (
         )
       )))
     );
-    val _ = Prop.Expression.show f_on_def;
+    val _ = Truth.Expression.show f_on_def;
   in
     ()
   end
@@ -1618,14 +1618,14 @@ fun on_ord_thm () = (
     val _ = newsubsection
       "Theorem: The class of all ordinals is an ordinal class"
     ;
-    val f_on_ord_thm : Prop.Expression = (
-      (EInject (HP (PpOrd
+    val f_on_ord_thm : Truth.Expression = (
+      (EInject (HP (TpOrd
         (
           (EInject (HC (CpOn  )))
         )
       )))
     );
-    val _ = Prop.Expression.show f_on_ord_thm;
+    val _ = Truth.Expression.show f_on_ord_thm;
   in
     ()
   end
@@ -1637,14 +1637,14 @@ fun v_universe_thm () = (
     val _ = newsubsection
       "Theorem: The class of all sets is a universe"
     ;
-    val f : Prop.Expression = (
-      (EInject (HP (PpUniverse
+    val f : Truth.Expression = (
+      (EInject (HP (TpUniverse
         (
           (EInject (HC (CpSets  )))
         )
       )))
     );
-    val _ = Prop.Expression.show f;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -1676,9 +1676,9 @@ fun card_def () = (
         (LVariable_id va)
       ,
         (EInject (HInject
-        (EInject (HP (PpAnd
+        (EInject (HP (TpAnd
         (
-          (EInject (HP (PpIn
+          (EInject (HP (TpIn
           (
             (EVar va)
           ,
@@ -1686,14 +1686,14 @@ fun card_def () = (
           )
           )))
         ,
-          (EInject (HP (PpLessEq
+          (EInject (HP (TpLessEq
           (
             (EVar vK)
           ,
             (EVar va)
           )
           )))
-          (*(EInject (HP (PpTop)))TODO(EVar vK)*)
+          (*(EInject (HP (TpTop)))TODO(EVar vK)*)
         )
         )))
         ))
@@ -1708,9 +1708,9 @@ fun card_def () = (
       )))
     ;
 
-    val f_card_def : Prop.Expression = (
+    val f_card_def : Truth.Expression = (
       Fora (TyVariable_id (vK,TClass)) 
-      (EInject (HP (PpEq
+      (EInject (HP (TpEq
       (
         ant
       ,
@@ -1718,7 +1718,7 @@ fun card_def () = (
       )
       )))
     );
-    val _ = Prop.Expression.show f_card_def;
+    val _ = Truth.Expression.show f_card_def;
   in
     ()
   end
@@ -1738,20 +1738,20 @@ fun singleton_def () = (
     );
 
     val ant = (
-          (EInject (HP (PpSingleton
+          (EInject (HP (TpSingleton
             (EVar vs)
           )))
     );
 
 
     val kon = (
-      (EInject (HP (PpExisUniq
+      (EInject (HP (TpExisUniq
 
 (Fm_TyBound_id (TyBound_id (AnyBind
       (
         (TyVariable_id (vx, TClass))
       ,
-        (EInject (HP (PpIn
+        (EInject (HP (TpIn
         (
           (EVar vx)
         ,
@@ -1764,9 +1764,9 @@ fun singleton_def () = (
       )))
     );
 
-    val f_singleton_def : Prop.Expression = (
+    val f_singleton_def : Truth.Expression = (
       (Fora (TyVariable_id (vs,TClass))
-      (EInject (HP (PpIff
+      (EInject (HP (TpIff
       (
         ant
       ,
@@ -1775,7 +1775,7 @@ fun singleton_def () = (
       )))
       )
     );
-    val _ = Prop.Expression.show f_singleton_def;
+    val _ = Truth.Expression.show f_singleton_def;
 
   in
     ()
@@ -1790,14 +1790,14 @@ fun set_valued_def () = (
     );
 
     val ant = (
-          (EInject (HP (PpSetValued
+          (EInject (HP (TpSetValued
             (EVar vF)
           )))
     );
 
 
     val con0 = (
-          (EInject (HP (PpIn
+          (EInject (HP (TpIn
           (
             (EVar vx)
           ,
@@ -1809,7 +1809,7 @@ fun set_valued_def () = (
     );
 
     val con1 = (
-          (EInject (HP (PpSet
+          (EInject (HP (TpSet
           (EInject (HC (CpValOf
           (
             (EVar vF)
@@ -1825,7 +1825,7 @@ fun set_valued_def () = (
 
     val kon = (
           (Fora (TyVariable_id (vx,TClass))
-          (EInject (HP (PpImpl
+          (EInject (HP (TpImpl
           (
             con0
           ,
@@ -1835,9 +1835,9 @@ fun set_valued_def () = (
           )
     );
 
-    val f_set_valued_def : Prop.Expression = (
+    val f_set_valued_def : Truth.Expression = (
       (Fora (TyVariable_id (vF,TClass))
-      (EInject (HP (PpIff
+      (EInject (HP (TpIff
       (
         ant
       ,
@@ -1846,7 +1846,7 @@ fun set_valued_def () = (
       )))
       )
     );
-    val _ = Prop.Expression.show f_set_valued_def;
+    val _ = Truth.Expression.show f_set_valued_def;
 
   in
     ()
@@ -1863,14 +1863,14 @@ fun concentrated_def () = (
     );
 
     val ant = (
-          (EInject (HP (PpConcentrated
+          (EInject (HP (TpConcentrated
             (EVar vF)
           )))
     );
 
 
     val con0 = (
-          (EInject (HP (PpIn
+          (EInject (HP (TpIn
           (
             (EVar vx)
           ,
@@ -1882,7 +1882,7 @@ fun concentrated_def () = (
     );
 
     val con1 = (
-          (EInject (HP (PpSet
+          (EInject (HP (TpSet
           (EInject (HC (CpValOf
           (
             (EVar vF)
@@ -1895,7 +1895,7 @@ fun concentrated_def () = (
 
 (*** WRONG
     val con2 = (
-          (EInject (HP (PpSingleton
+          (EInject (HP (TpSingleton
           (EInject (HC (CpImage
           (
             (EVar vF)
@@ -1912,14 +1912,14 @@ fun concentrated_def () = (
         (
 (**          ExisUniq (TyVariable_id (vy,TClass)) **)
 
-      (EInject (HP (PpExisUniq
+      (EInject (HP (TpExisUniq
 
 (Fm_TyBound_id (TyBound_id (AnyBind
       (
         (TyVariable_id (vy, TClass))
       ,
 
-            (EInject (HP (PpIn
+            (EInject (HP (TpIn
             (
               (EInject (HC (CpPair
               (
@@ -1945,11 +1945,11 @@ fun concentrated_def () = (
 
     val kon = (
           (Fora (TyVariable_id (vx,TClass))
-          (EInject (HP (PpImpl
+          (EInject (HP (TpImpl
           (
             con0
           ,
-          (EInject (HP (PpImpl
+          (EInject (HP (TpImpl
           (
             con1
           ,
@@ -1961,9 +1961,9 @@ fun concentrated_def () = (
           )
     );
 
-    val f_concentrated_def : Prop.Expression = (
+    val f_concentrated_def : Truth.Expression = (
       (Fora (TyVariable_id (vF,TClass))
-      (EInject (HP (PpIff
+      (EInject (HP (TpIff
       (
         ant
       ,
@@ -1972,7 +1972,7 @@ fun concentrated_def () = (
       )))
       )
     );
-    val _ = Prop.Expression.show f_concentrated_def;
+    val _ = Truth.Expression.show f_concentrated_def;
 
   in
     ()
@@ -1987,13 +1987,13 @@ fun flat_def () = (
     );
     
     val ant = (
-          (EInject (HP (PpFlat
+          (EInject (HP (TpFlat
             (EVar vF)
           )))
     );
 
     val con0 = (
-          (EInject (HP (PpIn
+          (EInject (HP (TpIn
           (
             (EVar vx)
           ,
@@ -2005,7 +2005,7 @@ fun flat_def () = (
     );
 
     val con1 = (
-          (EInject (HP (PpProper
+          (EInject (HP (TpProper
           (EInject (HC (CpValOf
           (
             (EVar vF)
@@ -2020,9 +2020,9 @@ fun flat_def () = (
     val con2 = (
         (
           Fora (TyVariable_id (vb,TClass))
-          (EInject (HP (PpImpl
+          (EInject (HP (TpImpl
           (
-            (EInject (HP (PpIn
+            (EInject (HP (TpIn
             (
               (EInject (HC (CpPair
               (
@@ -2036,7 +2036,7 @@ fun flat_def () = (
             )
             )))
           ,
-            (EInject (HP (PpSingleton
+            (EInject (HP (TpSingleton
             (
               (EVar vb)
             )
@@ -2049,11 +2049,11 @@ fun flat_def () = (
 
     val kon = (
           (Fora (TyVariable_id (vx,TClass))
-          (EInject (HP (PpImpl
+          (EInject (HP (TpImpl
           (
             con0
           ,
-          (EInject (HP (PpImpl
+          (EInject (HP (TpImpl
           (
             con1
           ,
@@ -2065,9 +2065,9 @@ fun flat_def () = (
           )
     );
 
-    val f_flat_def : Prop.Expression = (
+    val f_flat_def : Truth.Expression = (
       (Fora (TyVariable_id (vF,TClass))
-      (EInject (HP (PpIff
+      (EInject (HP (TpIff
       (
         ant
       ,
@@ -2076,7 +2076,7 @@ fun flat_def () = (
       )))
       )
     );
-    val _ = Prop.Expression.show f_flat_def;
+    val _ = Truth.Expression.show f_flat_def;
 
   in
     ()
@@ -2092,28 +2092,28 @@ fun family_def () = (
     );
     
     val ant = (
-          (EInject (HP (PpFamily
+          (EInject (HP (TpFamily
             (EVar vF)
           )))
     );
 
 
     val con1 = (
-          (EInject (HP (PpConcentrated
+          (EInject (HP (TpConcentrated
             (EVar vF)
           )))
     );
 
 
     val con2 = (
-          (EInject (HP (PpFlat
+          (EInject (HP (TpFlat
             (EVar vF)
           )))
     );
 
     
     val kon = (
-          (EInject (HP (PpAnd
+          (EInject (HP (TpAnd
           (
             con1
           ,
@@ -2122,9 +2122,9 @@ fun family_def () = (
           )))
     );
 
-    val f_family_def : Prop.Expression = (
+    val f_family_def : Truth.Expression = (
       (Fora (TyVariable_id (vF,TClass))
-      (EInject (HP (PpIff
+      (EInject (HP (TpIff
       (
         ant
       ,
@@ -2133,7 +2133,7 @@ fun family_def () = (
       )))
       )
     );
-    val _ = Prop.Expression.show f_family_def;
+    val _ = Truth.Expression.show f_family_def;
 
   in
     ()
@@ -2149,33 +2149,33 @@ fun class_function_def () = (
     );
 
     val ant = (
-          (EInject (HP (PpClassFunc
+          (EInject (HP (TpClassFunc
             (EVar vF)
           )))
     );
 
 
     val con1 = (
-          (EInject (HP (PpFamily
+          (EInject (HP (TpFamily
             (EVar vF)
           )))
     );
 
 
     val con2 = (
-          (EInject (HP (PpSetValued
+          (EInject (HP (TpSetValued
             (EVar vF)
           )))
     );
 
     val con3 = (
-          (EInject (HP (PpInjective
+          (EInject (HP (TpInjective
             (EVar vF)
           )))
     );
     
     val kon = (
-          (EInject (HP (PpAnd
+          (EInject (HP (TpAnd
           (
             con1
           ,
@@ -2185,7 +2185,7 @@ fun class_function_def () = (
     );
 
     val newkon = (
-          (EInject (HP (PpAnd
+          (EInject (HP (TpAnd
           (
             kon
           ,
@@ -2197,9 +2197,9 @@ fun class_function_def () = (
     val newkon = kon;
 
 
-    val f_class_function_def : Prop.Expression = (
+    val f_class_function_def : Truth.Expression = (
       (Fora (TyVariable_id (vF,TClass))
-      (EInject (HP (PpIff
+      (EInject (HP (TpIff
       (
         ant
       ,
@@ -2208,7 +2208,7 @@ fun class_function_def () = (
       )))
       )
     );
-    val _ = Prop.Expression.show f_class_function_def;
+    val _ = Truth.Expression.show f_class_function_def;
   in
     ()
   end
@@ -2223,28 +2223,28 @@ fun function_def () = (
     );
 
     val ant = (
-          (EInject (HP (PpFunc
+          (EInject (HP (TpFunc
             (EVar vf)
           )))
     );
 
 
     val con1 = (
-          (EInject (HP (PpClassFunc
+          (EInject (HP (TpClassFunc
             (EVar vf)
           )))
     );
 
 
     val con2 = (
-          (EInject (HP (PpSet
+          (EInject (HP (TpSet
             (EVar vf)
           )))
     );
 
     
     val kon = (
-          (EInject (HP (PpAnd
+          (EInject (HP (TpAnd
           (
             con1
           ,
@@ -2253,9 +2253,9 @@ fun function_def () = (
           )))
     );
 
-    val f_function_def : Prop.Expression = (
+    val f_function_def : Truth.Expression = (
       (Fora (TyVariable_id (vf,TClass))
-      (EInject (HP (PpIff
+      (EInject (HP (TpIff
       (
         ant
       ,
@@ -2264,7 +2264,7 @@ fun function_def () = (
       )))
       )
     );
-    val _ = Prop.Expression.show f_function_def;
+    val _ = Truth.Expression.show f_function_def;
   in
     ()
   end
@@ -2290,11 +2290,11 @@ fun if_then_else_def () = (
     ;
 
     val fir = (
-            (EInject (HP (PpAnd
+            (EInject (HP (TpAnd
             (
               (ELazy (EVar vpsi))
             ,
-              (EInject (HP (PpIn
+              (EInject (HP (TpIn
               (
                 (EVar vx)
               ,
@@ -2307,13 +2307,13 @@ fun if_then_else_def () = (
 
 
     val sec = (
-          (EInject (HP (PpAnd
+          (EInject (HP (TpAnd
           (
-            (EInject (HP (PpNeg
+            (EInject (HP (TpNeg
               (ELazy (EVar vpsi))
             )))
           ,
-            (EInject (HP (PpIn
+            (EInject (HP (TpIn
             (
               (EVar vx)
             ,
@@ -2332,7 +2332,7 @@ fun if_then_else_def () = (
         (LVariable_id vx)
       ,
         (EInject (HInject
-        (EInject (HP (PpOr
+        (EInject (HP (TpOr
         (
           fir
         ,
@@ -2345,11 +2345,11 @@ fun if_then_else_def () = (
           )))))
     );
 
-    val f_if_then_else_def : Prop.Expression = (
-      (Fora (TyVariable_id (vpsi,TProp_Expression))
+    val f_if_then_else_def : Truth.Expression = (
+      (Fora (TyVariable_id (vpsi,TTruth_Expression))
       (Fora (TyVariable_id (vA,TClass))
       (Fora (TyVariable_id (vB,TClass))
-      (EInject (HP (PpEq
+      (EInject (HP (TpEq
       (
         ant
       ,
@@ -2360,7 +2360,7 @@ fun if_then_else_def () = (
       )
       )
     );
-    val _ = Prop.Expression.show f_if_then_else_def;
+    val _ = Truth.Expression.show f_if_then_else_def;
   in
     ()
   end
@@ -2387,7 +2387,7 @@ fun value_def () = (
 
     val con = (
       Exis (TyVariable_id (vs,TClass)) 
-      (EInject (HP (PpIn
+      (EInject (HP (TpIn
       (
         (EInject (HC (CpPair
         (
@@ -2411,7 +2411,7 @@ fun value_def () = (
         (LVariable_id vs)
       ,
         (EInject (HInject
-        (EInject (HP (PpIn
+        (EInject (HP (TpIn
         (
           (EInject (HC (CpPair
           (
@@ -2443,10 +2443,10 @@ fun value_def () = (
             )))
     ;
 
-    val f_value_def : Prop.Expression = (
+    val f_value_def : Truth.Expression = (
       (Fora (TyVariable_id (vF,TClass))
       (Fora (TyVariable_id (va,TClass))
-      (EInject (HP (PpEq
+      (EInject (HP (TpEq
       (
         ant
       ,
@@ -2456,7 +2456,7 @@ fun value_def () = (
       )
       )
     );
-    val _ = Prop.Expression.show f_value_def;
+    val _ = Truth.Expression.show f_value_def;
   in
     ()
   end
@@ -2487,9 +2487,9 @@ fun image_def () = (
       ,
         (EInject (HInject
         (Exis (TyVariable_id (va,TClass))
-        (EInject (HP (PpAnd
+        (EInject (HP (TpAnd
         (
-          (EInject (HP (PpIn
+          (EInject (HP (TpIn
           (
             (EVar va)
           ,
@@ -2497,7 +2497,7 @@ fun image_def () = (
           )
           )))
         ,
-          (EInject (HP (PpEq
+          (EInject (HP (TpEq
           (
             (EInject (HC (CpValOf
             (
@@ -2522,10 +2522,10 @@ fun image_def () = (
       )
     ;
 
-    val f_image_def : Prop.Expression = (
+    val f_image_def : Truth.Expression = (
       (Fora (TyVariable_id (vf,TClass))
       (Fora (TyVariable_id (vA,TClass))
-      (EInject (HP (PpEq
+      (EInject (HP (TpEq
       (
         ant
       ,
@@ -2536,7 +2536,7 @@ fun image_def () = (
       )
     );
 
-    val _ = Prop.Expression.show f_image_def;
+    val _ = Truth.Expression.show f_image_def;
   in
     ()
   end
@@ -2550,7 +2550,7 @@ fun lesseq_def () = (
       "The definition of \"not larger\" relation"
     );
     val ant = 
-      (EInject (HP (PpLessEq
+      (EInject (HP (TpLessEq
       (
         (EVar vA)
       ,
@@ -2561,13 +2561,13 @@ fun lesseq_def () = (
     
     val kon = 
       (Exis (TyVariable_id (vf,TClass))
-      (EInject (HP (PpAnd
+      (EInject (HP (TpAnd
       (
-        (EInject (HP (PpClassFunc
+        (EInject (HP (TpClassFunc
           (EVar vf)
         )))
       ,
-        (EInject (HP (PpSub
+        (EInject (HP (TpSub
         (
           (EInject (HC (CpImage
             (
@@ -2585,10 +2585,10 @@ fun lesseq_def () = (
       )
     ;
 
-    val f_less_eq_def : Prop.Expression = (
+    val f_less_eq_def : Truth.Expression = (
       (Fora (TyVariable_id (vA,TClass))
       (Fora (TyVariable_id (vB,TClass))
-      (EInject (HP (PpIff
+      (EInject (HP (TpIff
       (
         ant
       ,
@@ -2599,7 +2599,7 @@ fun lesseq_def () = (
       )
     );
 
-    val _ = Prop.Expression.show f_less_eq_def;
+    val _ = Truth.Expression.show f_less_eq_def;
   in
     ()
   end
@@ -2613,7 +2613,7 @@ fun less_def () = (
       "The definition of (strictly) \"smaller\" relation"
     );
     val ant = 
-      (EInject (HP (PpLess
+      (EInject (HP (TpLess
       (
         (EVar vA)
       ,
@@ -2623,8 +2623,8 @@ fun less_def () = (
     ;
     
     val kon = 
-      (EInject (HP (PpNeg
-      (EInject (HP (PpLessEq
+      (EInject (HP (TpNeg
+      (EInject (HP (TpLessEq
       (
         (EVar vB)
       ,
@@ -2634,10 +2634,10 @@ fun less_def () = (
       )))
     ;
 
-    val f_less_def : Prop.Expression = (
+    val f_less_def : Truth.Expression = (
       (Fora (TyVariable_id (vA,TClass))
       (Fora (TyVariable_id (vB,TClass))
-      (EInject (HP (PpIff
+      (EInject (HP (TpIff
       (
         ant
       ,
@@ -2648,7 +2648,7 @@ fun less_def () = (
       )
     );
 
-    val _ = Prop.Expression.show f_less_def;
+    val _ = Truth.Expression.show f_less_def;
   in
     ()
   end
@@ -2661,7 +2661,7 @@ fun size_limitation_axm () = (
       "A statement related to axiom of limitation of size."
     );
     val ant = 
-      (EInject (HP (PpIn
+      (EInject (HP (TpIn
       (
         (EVar vX)
       ,
@@ -2671,7 +2671,7 @@ fun size_limitation_axm () = (
     ;
     
     val kon = 
-      (EInject (HP (PpLess
+      (EInject (HP (TpLess
       (
         (CCard (EVar vX))        
       ,
@@ -2680,9 +2680,9 @@ fun size_limitation_axm () = (
       )))
     ;
 
-    val f_size_limitation_axm : Prop.Expression = (
+    val f_size_limitation_axm : Truth.Expression = (
       Fora (TyVariable_id (vX,TClass)) 
-      (EInject (HP (PpIff
+      (EInject (HP (TpIff
       (
         ant
       ,
@@ -2691,7 +2691,7 @@ fun size_limitation_axm () = (
       )))
     );
 
-    val _ = Prop.Expression.show f_size_limitation_axm;
+    val _ = Truth.Expression.show f_size_limitation_axm;
   in
     ()
   end
@@ -2705,7 +2705,7 @@ fun tarski_axm () = (
       "Tarski's axiom"
     );
     val ant = 
-      (EInject (HP (PpSet
+      (EInject (HP (TpSet
       (
         (EVar vX)
       )
@@ -2714,13 +2714,13 @@ fun tarski_axm () = (
     
 
     val kona = (
-      (EInject (HP (PpUniverse
+      (EInject (HP (TpUniverse
         (EVar vU)        
       )))
     );
 
     val konb = (
-      (EInject (HP (PpIn
+      (EInject (HP (TpIn
       (
         (EVar vX)
       ,
@@ -2730,14 +2730,14 @@ fun tarski_axm () = (
     );
 
     val konc = (
-      (EInject (HP (PpSet
+      (EInject (HP (TpSet
         (EVar vU)        
       )))
     );
 
 
     val konab = (
-      (EInject (HP (PpAnd
+      (EInject (HP (TpAnd
       (
         kona       
       ,
@@ -2748,7 +2748,7 @@ fun tarski_axm () = (
 
     val kon = (
       (Exis (TyVariable_id (vU,TClass))
-      (EInject (HP (PpAnd
+      (EInject (HP (TpAnd
       (
         konab   
       ,
@@ -2759,9 +2759,9 @@ fun tarski_axm () = (
     );
 
 
-    val f_tarski : Prop.Expression = (
+    val f_tarski : Truth.Expression = (
       (Fora (TyVariable_id (vX,TClass))
-      (EInject (HP (PpImpl
+      (EInject (HP (TpImpl
       (
         ant
       ,
@@ -2771,7 +2771,7 @@ fun tarski_axm () = (
       )
     );
 
-    val _ = Prop.Expression.show f_tarski;
+    val _ = Truth.Expression.show f_tarski;
   in
     ()
   end
@@ -2797,7 +2797,7 @@ fun transitive_class_induction_thm () = (
     );    
 
     val ant0 = (
-      (EInject (HP (PpSub
+      (EInject (HP (TpSub
       (
         ant1
       ,
@@ -2807,9 +2807,9 @@ fun transitive_class_induction_thm () = (
     );    
 
     val ant = (
-      (EInject (HP (PpAnd
+      (EInject (HP (TpAnd
       (
-        (EInject (HP (PpTrans
+        (EInject (HP (TpTrans
           (EVar vK)
         )))
       ,
@@ -2819,7 +2819,7 @@ fun transitive_class_induction_thm () = (
     );
     
     val kon = (
-      (EInject (HP (PpSub
+      (EInject (HP (TpSub
       (
         (EVar vK)       
       ,
@@ -2829,10 +2829,10 @@ fun transitive_class_induction_thm () = (
     );
 
     val f_transitive_class_induction_thm
-        : Prop.Expression = (
+        : Truth.Expression = (
       (Fora (TyVariable_id (vK,TClass))
       (Fora (TyVariable_id (vA,TClass))
-      (EInject (HP (PpImpl
+      (EInject (HP (TpImpl
       (
         ant
       ,
@@ -2843,7 +2843,7 @@ fun transitive_class_induction_thm () = (
       )
     );
 
-    val _ = Prop.Expression.show f_transitive_class_induction_thm;
+    val _ = Truth.Expression.show f_transitive_class_induction_thm;
   in
     ()
   end
@@ -2863,7 +2863,7 @@ fun soundness_of_T_axm () = (
     
 
     val ant = 
-      (EInject (HP (PpHolds
+      (EInject (HP (TpHolds
       (EInject (HA (ApStmt
       (
         (*(EVar vF)*)
@@ -2884,9 +2884,9 @@ fun soundness_of_T_axm () = (
       )
     ;
     
-    val f : Prop.Expression = (
-      Fora (TyVariable_id (vphi,TProp_Expression)) 
-      (EInject (HP (PpImpl
+    val f : Truth.Expression = (
+      Fora (TyVariable_id (vphi,TTruth_Expression)) 
+      (EInject (HP (TpImpl
       (
         ant
       ,
@@ -2895,7 +2895,7 @@ fun soundness_of_T_axm () = (
       )))
     );
 
-    val _ = Prop.Expression.show f;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -2911,7 +2911,7 @@ fun soundness_of_F_axm () = (
     
 
     val ant = 
-      (EInject (HP (PpHolds
+      (EInject (HP (TpHolds
       (EInject (HA (ApStmt
       (
         (*(EVar vF)*)
@@ -2932,9 +2932,9 @@ fun soundness_of_F_axm () = (
       )
     ;
     
-    val f : Prop.Expression = (
-      Fora (TyVariable_id (vphi,TProp_Expression)) 
-      (EInject (HP (PpImpl
+    val f : Truth.Expression = (
+      Fora (TyVariable_id (vphi,TTruth_Expression)) 
+      (EInject (HP (TpImpl
       (
         ant
       ,
@@ -2943,7 +2943,7 @@ fun soundness_of_F_axm () = (
       )))
     );
 
-    val _ = Prop.Expression.show f;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -2957,7 +2957,7 @@ fun completeness_of_F_axm () = (
     );
     
     val kon = 
-      (EInject (HP (PpHolds
+      (EInject (HP (TpHolds
       (EInject (HA (ApStmt
       (
         (*(EVar vF)*)
@@ -2978,9 +2978,9 @@ fun completeness_of_F_axm () = (
       )
     ;
     
-    val f : Prop.Expression = (
-      Fora (TyVariable_id (vphi,TProp_Expression)) 
-      (EInject (HP (PpImpl
+    val f : Truth.Expression = (
+      Fora (TyVariable_id (vphi,TTruth_Expression)) 
+      (EInject (HP (TpImpl
       (
         ant
       ,
@@ -2989,7 +2989,7 @@ fun completeness_of_F_axm () = (
       )))
     );
 
-    val _ = Prop.Expression.show f;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -3004,7 +3004,7 @@ fun in_T_then_in_F_axm () = (
     
 
     val ant = 
-      (EInject (HP (PpHolds
+      (EInject (HP (TpHolds
       (EInject (HA (ApStmt
       (
         (*(EVar vF)*)
@@ -3021,7 +3021,7 @@ fun in_T_then_in_F_axm () = (
     ;
 
     val kon = 
-      (EInject (HP (PpHolds
+      (EInject (HP (TpHolds
       (EInject (HA (ApStmt
       (
         (*(EVar vF)*)
@@ -3037,10 +3037,10 @@ fun in_T_then_in_F_axm () = (
       )))
     ;
     (**  **)
-    val f : Prop.Expression = (
+    val f : Truth.Expression = (
       (Fora (TyVariable_id (vG,TCtx(*_Expression*)))
-      (Fora (TyVariable_id (vphi,TProp_Expression))
-      (EInject (HP (PpImpl
+      (Fora (TyVariable_id (vphi,TTruth_Expression))
+      (EInject (HP (TpImpl
       (
         ant
       ,
@@ -3051,7 +3051,7 @@ fun in_T_then_in_F_axm () = (
       )
     );
 
-    val _ = Prop.Expression.show f;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -3080,7 +3080,7 @@ fun example_predicate_logic () = (
     
     (**
     val OBSOLETE = 
-        (EInject (HP (PpSubst3   
+        (EInject (HP (TpSubst3   
         (
           (Fm_TyBound_id (TyBound_id (AnyBind (
             (TyVariable_id (vx,EVar vA))
@@ -3097,7 +3097,7 @@ fun example_predicate_logic () = (
     TType = Large_Col_Expression
     **)
 
-    val finst : Prop.Expression = (
+    val finst : Truth.Expression = (
       (
         Fora
         (TyVariable_id (vA,TType))
@@ -3108,7 +3108,7 @@ fun example_predicate_logic () = (
         (
       (
         Fora
-        (TyVariable_id (vphi,TProp_Expression))
+        (TyVariable_id (vphi,TTruth_Expression))
         (
       (
         Fora
@@ -3128,9 +3128,9 @@ fun example_predicate_logic () = (
       Impl 
       (
       Fora (TyVariable_id (vx,EVar vA))
-      (EVar vphi)      (*EInject (HP PpBot)*)
+      (EVar vphi)      (*EInject (HP TpBot)*)
       )
-      (** (EInject (HP (PpSubst **)
+      (** (EInject (HP (TpSubst **)
       (EVar vchi)
 (***************************
       (ELazy ((*ESubst*) 
@@ -3169,7 +3169,7 @@ fun example_predicate_logic () = (
     (*
     val _ = print_endl "(todo: add explicit substitutions)"
     *)
-    val _ = Prop.Expression.show finst;
+    val _ = Truth.Expression.show finst;
 
     
     val _ = newsubsection (
@@ -3179,8 +3179,8 @@ fun example_predicate_logic () = (
     fun VCtx ce = VSmall_Obj (EInject (HSR (SDpCtx ce)));
     
     val f000 = (
-            (EInject (HP (PpNeg
-            (EInject (HP (PpIn
+            (EInject (HP (TpNeg
+            (EInject (HP (TpIn
             (
               (EInject (HC (CpEnc
                 (EVar vx)(**TODO FIX, IT MUST BE EMBEDDED!**)
@@ -3210,13 +3210,13 @@ fun example_predicate_logic () = (
       (
         Fora
         (TyVariable_id (vx,EVar vA))
-        (ELazy (EVar vphi))   (*EInject (HP PpBot)*)
+        (ELazy (EVar vphi))   (*EInject (HP TpBot)*)
       )
 
       )))))
     ;
     
-    val f_generalisation : Prop.Expression = (
+    val f_generalisation : Truth.Expression = (
       (
         Fora
         (TyVariable_id (vA,TType))
@@ -3227,7 +3227,7 @@ fun example_predicate_logic () = (
         (
       (
         Fora
-        (TyVariable_id (vphi,TProp_Expression))
+        (TyVariable_id (vphi,TTruth_Expression))
         (
       (
         Fora
@@ -3259,7 +3259,7 @@ fun example_predicate_logic () = (
     val _ = print_endl "\\forall (\\phi:\\Fm), (x is not free in G) ->";
     *)
 
-    val _ = Prop.Expression.show f_generalisation;
+    val _ = Truth.Expression.show f_generalisation;
 
     val _ = ();
 
@@ -3302,8 +3302,8 @@ fun example_WIP_004 () = (
     val _ = print
 ("\
 \Host functional symbols:\n\
-\(DecProp : Class.Expression -> Prop.Expression),\n\
-\(EncProp : Prop.Expression -> Class.Expression).\n\
+\(DecTruth : Class.Expression -> Truth.Expression),\n\
+\(EncTruth : Truth.Expression -> Class.Expression).\n\
 \ ");
 **)
   in
