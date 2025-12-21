@@ -240,11 +240,13 @@ fun String_to_Expre (s:String.t) : String.Expre =
 fun vari (s:String) : String.Expression / Variable =
  noVariable_id (EInject (String_to_Expre s));
 *)
-(*** USUAL
+(*** USUAL **)
 fun vari (s:String) : Variable = Name s;
-***)
+(** ***)
 
+(*** UNUSUAL **
 fun vari (s:String) : Variable = Name (EInject (HS s));
+ ** ***)
 
 val vx : Variable = vari "x";
 
@@ -662,7 +664,7 @@ fun String2string s = s;
 No type -- is a problem!
 **)
 
-(**** USUAL
+(**** USUAL **)
 fun Variable_dStr (dsz:dStr.state) (v:Variable) : string = (
   case v of
     (Name (es:String(*_Expression*))) => (
@@ -700,10 +702,10 @@ fun Variable_Expre_dStr (dsz:dStr.state) (hv:Variable.Expre) : string = (
   |  tmp_Variable_t (v:Variable.t) => (Variable.dStr dsz v)
 );
 Variable.Expre.dStr_ref := Variable_Expre_dStr;
-       *****)
+(** USUAL ENDS ****)
 
 
-       
+(**** UNUSUAL BEGINS **     
 fun Variable_dStr (dsz:dStr.state) (v:Variable) : string = (
   case v of
     (Name (es:String.Expression)) => (
@@ -759,8 +761,8 @@ fun Variable_Expre_dStr (dsz:dStr.state) (hv:Variable.Expre) : string = (
   |  tmp_Variable_t (v:Variable.t) => (Variable.dStr dsz v)
 );
 Variable.Expre.dStr_ref := Variable_Expre_dStr;
-       
-       
+
+ ** UNUSUAL ENDS ****)
 (*del
 fun Variable_without_type_dStr 
 (dsz:dStr.state) (v:Variable) : string = (
@@ -3805,6 +3807,9 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id (AnyBind ((LVariable
       )
     ^ "|"
     ^ (
+      (** THE FOLLOWING LINE IS A TEMPORARY FIX: **)
+      string_termantiq (ref IBlue(*Color_Off*))
+      (
         Truth.Expression.Expression.dStr
         new_dsz
         (*
@@ -3813,6 +3818,7 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id (AnyBind ((LVariable
         (cnt:int)
         *)
         f
+      )
       )
     ^ "}"
   end

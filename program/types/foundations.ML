@@ -1183,8 +1183,41 @@ fun uniq_def () = (
       )))
     );
 ****)
+    (*val evty = (EInject (HTyV (
+      (
+        (EInject (tmp_Variable_t GlobVar.vz))
+      ,
+        (EInject (HInject
+          TClass
+        ))
+      )
+    )));
+
+    val ef = (EVar GlobVar.vphi);
+
+    val internal = (
+       (EInject (H_Fm_TyBound (
+       (EInject (HTyB (
+       AnyBind
+       (
+         evty
+       ,
+         ef
+       )
+       )))     
+       )))
+      );
+
+
     val ant = (
-      (EInject (HP (TpUniq 
+      (EInject (HP (TpUniq
+      
+      )))
+    );*)
+
+(**** lll*)
+    val ant = (
+      (EInject (HP (TpUniq(*OLD*)
 
 internal
 (*(Fm_TyBound_id (TyBound_id (AnyBind
@@ -1197,6 +1230,7 @@ internal
 
       )))
     );
+(*****)
 (** OBSOLETE
     val su1 = (
       (EInject (HP (TpSubst3

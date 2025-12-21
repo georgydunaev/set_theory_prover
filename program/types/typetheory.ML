@@ -117,7 +117,7 @@ datatype ('a,'b) MyBinaryProduct_t =
 (** 1) Enumerations **)
 
 datatype 'a_enum Enumeration_Expre =
-  numeral of 'a_enum
+  numeral of 'a_enum  (** = "Const of 'a_enum" **)
 ;
 fun laremun (numeral x) = x;
 
@@ -581,7 +581,7 @@ datatype
   | VClass_Expression      of  'Class_Expression
   (** Small types: **)
   | VSmall_Obj  of  'Small_Obj
-  | VTruth       of  'Truth
+  | VTruth      of  'Truth
 (*| VTruth_Expression       of  'Truth expre sion*)
 (* "Value" = "AnyTerm", except from itself and other either technical or paradox-risky things: conglomerates, simulations, encoder-decoders, quotations-antiquotations *)
 (*
@@ -767,9 +767,19 @@ datatype
 (* TODO: *)
   | TpFora  of 'K_Truth_Fn
   | TpExis  of 'K_Truth_Fn
-  | TpUniq  of 'K_Truth_Fn_new (*same*)
+
+(*  | TpUniq  of 'String * 'Large_Col * 'Truth*)
+  (** a line
+  | TpUniq  of 'String * 'Large_Col * 'Truth
+  is stored as
+  String.Expression
+  Large_Col.Expression
+  Truth.Expression
+  **)
+  | TpUniq(*OLD*)  of 'K_Truth_Fn_new (*same*)
     (**
-TpUniq of(TyVariable.Expression * Truth.Expression.Expression) 
+
+TpUniqOLD of(TyVariable.Expression * Truth.Expression.Expression) 
     **)
   | TpExisUniq  of 'K_Truth_Fn
 (* ----- *)
@@ -778,25 +788,25 @@ TpUniq of(TyVariable.Expression * Truth.Expression.Expression)
 
   | TpIn      of 'Class * 'Class
   (** **)
-  | TpIs      of 'Class * 'Class_Truth_Fn
-  | TpSymbol  of (string * bool * 'Value list)
+  | TpIs       of 'Class * 'Class_Truth_Fn
+  | TpSymbol   of (string * bool * 'Value list)
   (**===========TEMPORARY:==============**)
-  | TpEq      of 'Class * 'Class
-  | TpSet     of 'Class
-  | TpProper  of 'Class
+  | TpEq       of 'Class * 'Class
+  | TpSet      of 'Class
+  | TpProper   of 'Class
   | TpUniverse of 'Class
-  | TpTrans   of 'Class
+  | TpTrans    of 'Class
   
-  | TpHereditary  of 'Class
-  | TpPowerful    of 'Class
+  | TpHereditary of 'Class
+  | TpPowerful   of 'Class
   | TpPairful    of 'Class
-  | TpTight       of 'Class
+  | TpTight      of 'Class
     
-  | TpOrd     of 'Class
+  | TpOrd        of 'Class
   | TpSingleton  of 'Class
-  | TpFlat  of 'Class
+  | TpFlat       of 'Class
   | TpConcentrated  of 'Class
-  | TpFamily  of 'Class
+  | TpFamily     of 'Class
   | TpSetValued of 'Class
   | TpInjective of 'Class
   | TpClassFunc of 'Class
@@ -1114,7 +1124,7 @@ and Truth_Expre =
   HP of
     (
        Large_Col_Expre sion, (** as 'Large_Col **)
-            Truth_Expre sion, (** as 'Truth      **)
+           Truth_Expre sion, (** as 'Truth      **)
             Stmt_Expre sion, (** as 'Stmt      **)
       LPredicate_t,          (** as 'Class_Truth_Fn **)
       (* Variants:
@@ -1128,7 +1138,7 @@ and Truth_Expre =
    (*(2) Truth_Expre sion TyBound_t *)
    (*(3)*) Fm_TyBound_t,         (** as 'K_Truth_Fn **)
            Large_Obj_Expre sion, (** as 'Value     **)
-     Truth_Expre sion expre sion, (** as 'Truth_Expression **)
+    Truth_Expre sion expre sion, (** as 'Truth_Expression **)
             Variable_Expre sion, (** as 'Variable **)
 Large_Obj_Expre sion expre sion, (** as 'Value_Expression **)
           Fm_TyBound_Expre sion  (** as 'K_Truth_Fn_new **)
@@ -1449,12 +1459,35 @@ and
 "type String = string;"
 *)
 and
-(**********************BEST
-  String_Expre  = (* transparent version *)
+(** 1) transparent version **)
+(**********************BEST?
+  String_Expre  =
     SH_id of Char_Expre erpxE_List_Expre
 *************************)
-  String_Expre  = (* simpler version *)
+(** 2) simpler version:
+  where all the string terms are just constants
+  rename to String_ConstExpre or String_Const? 
+  (or even CString)
+**)
+  String_Expre  =
     HS of string
+(*** Const of string ***)
+(*** Or, in general, 
+"
+and
+  A_Expre =
+    AConst of A
+"
+in case if A is storable    
+*)
+(**
+type String_Expre = String_t Enumeration_Expre
+**)
+(* Notions/Concepts:
+"literal string"
+"numeric string"
+"bit string"
+*)
 
 (*
 and
@@ -1480,24 +1513,26 @@ and
     HEEl of (String_Expre sion)
             * (Large_Col_Expre sion Expre sion)
 **)
-(****** USUAL
+(****** USUAL **)
 and
   Variable_t =
-     Name of String_t(*String_Expre sion*)
+     Name of String_t
 and
   Variable_Expre =
       HName of String_Expre sion
-    (*String_Expre sion expre sion*)
    |  tmp_Variable_t of Variable_t
-******)
+(** ******)
+
+(***** UNUSUAL
 and
   Variable_t =
      Name of String_Expre sion
 and
   Variable_Expre =
-      HName of String_Expre sion expre sion
+      HName of String_Expre sion expre sion (** TODO: RM **)
     (*String_Expre sion expre sion*)
    |  tmp_Variable_t of Variable_t
+******)
 and
   LVariable_t =
     LVariable_id of Variable_t
