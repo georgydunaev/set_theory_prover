@@ -403,70 +403,70 @@ additional calculations.
 datatype
   (
     'Stmt,
-    'Truth_Expression,
+    'Truth_Expression_EXPRESSION,
     'self,
     'Ctx_Expression,
     'Variable,
     'Theory_Expression,
     'Large_Obj_Expression,
     'Large_Type,
-    'Class_Expression,
+    'Class_Expression_EXPRESSION,
     'LVariable,
-    'Truth_Expression_Expression,
+    'Truth_Expression_Expression_EXPRESSION,
     'Truth_Expression_LBound
   ) Prf_p
  =
         PCheat_prf  of 'Stmt
-  | PWeakening_prf  of 'Truth_Expression(*_Expression*) * 'self
+  | PWeakening_prf  of 'Truth_Expression_EXPRESSION(*_Expression*) * 'self
   |      PWeak_prf  of    ('Ctx_Expression) * 'self
   |     PInCtx_prf  of    ('Ctx_Expression) * 'self
   |        PA0_prf  of 'Variable
-  |        PS1_prf  of 'Theory_Expression * ('Ctx_Expression) * 'Truth_Expression * 'Large_Obj_Expression * 'Variable
+  |        PS1_prf  of 'Theory_Expression * ('Ctx_Expression) * 'Truth_Expression_EXPRESSION * 'Large_Obj_Expression * 'Variable
   |     PCredo_prf  of 'self
   |     POmnis_prf  of 'self
   |    PHenkin_prf  of 'self
 
   |        PMP_prf  of        'self * 'self
-  |     PIdent_prf  of 'Theory_Expression * 'Truth_Expression
+  |     PIdent_prf  of 'Theory_Expression * 'Truth_Expression_EXPRESSION
   |       PCut_prf  of        'self * 'self
 
-  |     PAnd1L_prf  of  'Truth_Expression_Expression * 'self
-  |     PAnd2L_prf  of  'Truth_Expression_Expression * 'self
+  |     PAnd1L_prf  of  'Truth_Expression_Expression_EXPRESSION * 'self
+  |     PAnd2L_prf  of  'Truth_Expression_Expression_EXPRESSION * 'self
   |      PAndR_prf  of        'self * 'self
 
-  |      POr1R_prf  of  'Truth_Expression_Expression * 'self
-  |      POr2R_prf  of  'Truth_Expression_Expression * 'self
+  |      POr1R_prf  of  'Truth_Expression_Expression_EXPRESSION * 'self
+  |      POr2R_prf  of  'Truth_Expression_Expression_EXPRESSION * 'self
   |       POrL_prf  of        'self * 'self
 
   |     PImplL_prf  of        'self * 'self
   |     PImplR_prf  of        'self
 
-  |      PNegL_prf  of  'Truth_Expression_Expression * 'self
+  |      PNegL_prf  of  'Truth_Expression_Expression_EXPRESSION * 'self
   |      PNegR_prf  of        'self
 
-  |     PForaL_prf  of  'Truth_Expression_Expression * 'Large_Obj_Expression    * 'Variable * 'self
-  |     PExisR_prf  of  'Truth_Expression_Expression * 'Large_Obj_Expression    * 'Variable * 'self
-  |     PForaR_prf  of  'Truth_Expression_Expression * 'Variable * 'Variable * 'Large_Type * 'self
-  |     PExisL_prf  of  'Truth_Expression_Expression * 'Variable * 'Variable * 'Large_Type * 'self
+  |     PForaL_prf  of  'Truth_Expression_Expression_EXPRESSION * 'Large_Obj_Expression    * 'Variable * 'self
+  |     PExisR_prf  of  'Truth_Expression_Expression_EXPRESSION * 'Large_Obj_Expression    * 'Variable * 'self
+  |     PForaR_prf  of  'Truth_Expression_Expression_EXPRESSION * 'Variable * 'Variable * 'Large_Type * 'self
+  |     PExisL_prf  of  'Truth_Expression_Expression_EXPRESSION * 'Variable * 'Variable * 'Large_Type * 'self
 
   |   PComprAx_prf  of
     'Truth_Expression_LBound
-(*    ('LVariable, 'Truth_Expression) AnyBound_p *)
+(*    ('LVariable, 'Truth_Expression_EXPRESSION) AnyBound_p *)
 
-  |  PEpsIndAx_prf  of  'Class_Expression
-  |  PPowSetAx_prf  of  'Class_Expression
+  |  PEpsIndAx_prf  of  'Class_Expression_EXPRESSION
+  |  PPowSetAx_prf  of  'Class_Expression_EXPRESSION
   |     PEqDef_prf  of   'LVariable * 'LVariable
-  |    PIffDef_prf  of  'Truth_Expression * 'Truth_Expression
+  |    PIffDef_prf  of  'Truth_Expression_EXPRESSION * 'Truth_Expression_EXPRESSION
   |    PSubDef_prf  of   'LVariable * 'LVariable  * 'LVariable
   |    PSetDef_prf  of   'LVariable * 'LVariable
-  |    PPowDef_prf  of   'LVariable * 'Class_Expression
+  |    PPowDef_prf  of   'LVariable * 'Class_Expression_EXPRESSION
 ;
 
 
 datatype
   (
     'Small_Col,
-    'Class,
+    'Class_EXPRESSION,
     'Ctx,
     'Theory,
     'Unit,
@@ -508,7 +508,7 @@ Later, the universes will be added, but for now:
   | SELarge_Type of 'Large_Type
 *)
   (* Is SDpDec useful? *)
-  | SDpDec       of 'Class * 'Small_Col
+  | SDpDec       of 'Class_EXPRESSION * 'Small_Col
 ;
 (**
 (1)
@@ -567,20 +567,20 @@ Later, the universes will be added, but for now:
 (************ OLDCODE , todo: update! *)
 datatype
   (
-    'Class,
+    'Class_EXPRESSION,
     'Truth,
     'Family,
     'Large_Col,
-    'Small_Obj,
-    'Class_Expression
+    'Small_Obj_EXPRESSION,
+    'Class_Expression_EXPRESSION
   ) Large_Obj_p =
   (**** Arbitrary, potentially large objects: ****)
   (** Large types: **)
     VFamily     of  'Family
-  | VClass      of  'Class
-  | VClass_Expression      of  'Class_Expression
+  | VClass      of  'Class_EXPRESSION
+  | VClass_Expression      of  'Class_Expression_EXPRESSION
   (** Small types: **)
-  | VSmall_Obj  of  'Small_Obj
+  | VSmall_Obj  of  'Small_Obj_EXPRESSION
   | VTruth      of  'Truth
 (*| VTruth_Expression       of  'Truth expre sion*)
 (* "Value" = "AnyTerm", except from itself and other either technical or paradox-risky things: conglomerates, simulations, encoder-decoders, quotations-antiquotations *)
@@ -589,7 +589,7 @@ There are two typings:
 1) Typing of a SetTerms with a SetTerms, such that their the valueation of judgment is set-theoretically true. ("(ta:tA)" |-> "for any (v:Variable->Class), F |- < v(ta) in v(tA) >" )
 
 *)
-  | VDec        of ('Class) * ('Large_Col)
+  | VDec        of ('Class_EXPRESSION) * ('Large_Col)
   (**? No. Via expr. 
   | VValue of
   **)
@@ -609,17 +609,17 @@ Therefore all large collections are required to be non-empty.
 
 datatype
   (
-    'Small_Obj(*no _Expression*),
+    'Small_Obj_EXPRESSION(*no _Expression*),
     'Large_Obj_Expression,
-    'Class,
+    'Class_EXPRESSION,
     'Class_Truth_Fn,
     'Class_Truth_Fn_Expression,
     'Value,
     'Truth,
     'Class_Truth_Fn_Expression_new,
-    'Truth_Expression
+    'Truth_Expression_EXPRESSION
   ) Class_p =
-  (** 'Class means 'self here **)
+  (** 'Class_EXPRESSION means 'self here **)
   (** An arbitrary class constant(for demo): **)
     Cpc
   (**===========TEMPORARY:=============**)(*it can be deleted later*)
@@ -630,29 +630,29 @@ datatype
   (** The class of all ordinals: **)
   | CpOn
   (** Powerclass: **)
-  | CpPower of 'Class
+  | CpPower of 'Class_EXPRESSION
   (** Dom: **)
-  | CpDom of 'Class
+  | CpDom of 'Class_EXPRESSION
   (** Singleton: **)
-  | CpSingleton of 'Class
+  | CpSingleton of 'Class_EXPRESSION
   (** IF-THEN-ELSE: **)
-  | CpIf of ('Truth(*_Expression*) * 'Class * 'Class)
+  | CpIf of ('Truth(*_Expression*) * 'Class_EXPRESSION * 'Class_EXPRESSION)
   (** Image of a functional class: **)
-  | CpImage of ('Class * 'Class)
+  | CpImage of ('Class_EXPRESSION * 'Class_EXPRESSION)
   (** Unordered pair **)
-  | CpPair of ('Class * 'Class)
+  | CpPair of ('Class_EXPRESSION * 'Class_EXPRESSION)
   (** Value of a class-function/family: **)
-  | CpValOf of ('Class * 'Class)
+  | CpValOf of ('Class_EXPRESSION * 'Class_EXPRESSION)
   (** Binary intersection of a pair of classes: **)
-  | CpBinInter of ('Class * 'Class)
+  | CpBinInter of ('Class_EXPRESSION * 'Class_EXPRESSION)
   (** Binary intersection of a pair of classes: **)
-  | CpBinUnion of ('Class * 'Class)
+  | CpBinUnion of ('Class_EXPRESSION * 'Class_EXPRESSION)
   (** Intersection of a class: **)
-  | CpInter of 'Class
+  | CpInter of 'Class_EXPRESSION
   (** Union of a class: **)
-  | CpUnion of 'Class
+  | CpUnion of 'Class_EXPRESSION
   (** Cardinality of a class: **)
-  | CpCard  of 'Class
+  | CpCard  of 'Class_EXPRESSION
   (* etc *)
   (**===========PERMANENTLY:=============**)
   (** Class comprehension: **)
@@ -662,7 +662,7 @@ datatype
 (**)
   (**
   In the following "CpKappa" types are _stored_ ones.
-  i.e. 'stored_Class_Expression = 'Class = 'displayed_Class
+  i.e. 'stored_Class_Expression = 'Class_EXPRESSION = 'displayed_Class
   **)
 (**
   | CpKappa of 
@@ -682,7 +682,7 @@ datatype
   | CpIota  of 'Class_Truth_Fn
 (************)
   (** Modelling of an expression (simulation) **)
-  | CpEnc   of 'Small_Obj(*no _Expression*) (* === 'SetTerm *)
+  | CpEnc   of 'Small_Obj_EXPRESSION(*no _Expression*) (* === 'SetTerm *)
   (** use only "Small.Obj.Expression" for this polytype **)
 (************)
   (** free variables of a large object explression **)
@@ -737,10 +737,10 @@ datatype
     'Truth,
     'Stmt,
     'Class_Truth_Fn,
-    'Class,
+    'Class_EXPRESSION,
     'K_Truth_Fn,
     'Value,
-    'Truth_Expression,
+    'Truth_Expression_EXPRESSION,
     'Variable,
     'Value_Expression,
  (** "'K_Truth_Fn" is a (huge) collection of functions with from an arbitrary collection (which must be at most large) to Truth **)
@@ -784,36 +784,36 @@ TpUniqOLD of(TyVariable.Expression * Truth.Expression.Expression)
   | TpExisUniq  of 'K_Truth_Fn
 (* ----- *)
 (** For quantifiers, "type of variable" must be stated explicitly for variable binding. **)
-(*| FHolds  of 'Class * 'Class * 'Class *)
+(*| FHolds  of 'Class_EXPRESSION * 'Class_EXPRESSION * 'Class_EXPRESSION *)
 
-  | TpIn      of 'Class * 'Class
+  | TpIn      of 'Class_EXPRESSION * 'Class_EXPRESSION
   (** **)
-  | TpIs       of 'Class * 'Class_Truth_Fn
+  | TpIs       of 'Class_EXPRESSION * 'Class_Truth_Fn
   | TpSymbol   of (string * bool * 'Value list)
   (**===========TEMPORARY:==============**)
-  | TpEq       of 'Class * 'Class
-  | TpSet      of 'Class
-  | TpProper   of 'Class
-  | TpUniverse of 'Class
-  | TpTrans    of 'Class
+  | TpEq       of 'Class_EXPRESSION * 'Class_EXPRESSION
+  | TpSet      of 'Class_EXPRESSION
+  | TpProper   of 'Class_EXPRESSION
+  | TpUniverse of 'Class_EXPRESSION
+  | TpTrans    of 'Class_EXPRESSION
   
-  | TpHereditary of 'Class
-  | TpPowerful   of 'Class
-  | TpPairful    of 'Class
-  | TpTight      of 'Class
+  | TpHereditary of 'Class_EXPRESSION
+  | TpPowerful   of 'Class_EXPRESSION
+  | TpPairful    of 'Class_EXPRESSION
+  | TpTight      of 'Class_EXPRESSION
     
-  | TpOrd        of 'Class
-  | TpSingleton  of 'Class
-  | TpFlat       of 'Class
-  | TpConcentrated  of 'Class
-  | TpFamily     of 'Class
-  | TpSetValued of 'Class
-  | TpInjective of 'Class
-  | TpClassFunc of 'Class
-  | TpFunc    of 'Class 
-  | TpSub     of 'Class * 'Class
-  | TpLess    of 'Class * 'Class
-  | TpLessEq  of 'Class * 'Class  
+  | TpOrd        of 'Class_EXPRESSION
+  | TpSingleton  of 'Class_EXPRESSION
+  | TpFlat       of 'Class_EXPRESSION
+  | TpConcentrated  of 'Class_EXPRESSION
+  | TpFamily     of 'Class_EXPRESSION
+  | TpSetValued of 'Class_EXPRESSION
+  | TpInjective of 'Class_EXPRESSION
+  | TpClassFunc of 'Class_EXPRESSION
+  | TpFunc    of 'Class_EXPRESSION 
+  | TpSub     of 'Class_EXPRESSION * 'Class_EXPRESSION
+  | TpLess    of 'Class_EXPRESSION * 'Class_EXPRESSION
+  | TpLessEq  of 'Class_EXPRESSION * 'Class_EXPRESSION  
   (**==============META:================**)
   | TpHolds   of 'Stmt
   (** Other names: "Der", "True", etc **)
@@ -824,7 +824,7 @@ TpUniqOLD of(TyVariable.Expression * Truth.Expression.Expression)
   No good, since it mixes syntax and semantics!
   (** Experimental: **)
   (**========(Subst, Variant 1)=========**)
-  | TpSubst of 'Truth * 'Class * Variable
+  | TpSubst of 'Truth * 'Class_EXPRESSION * Variable
   (**========(Subst, Variant 2)=========**)
   | TpSubst of 'Truth.Expression * 'Class.Expression * Variable
   *)
@@ -835,9 +835,9 @@ TpUniqOLD of(TyVariable.Expression * Truth.Expression.Expression)
   A composition of substitution and evaluation of the result.
   **)
   (** SEE ESubst
-  | TpSubst of 'Truth_Expression * 'Value * 'Variable
+  | TpSubst of 'Truth_Expression_EXPRESSION * 'Value * 'Variable
   **)
-  | TpFFI    of 'Truth_Expression * 'Value(*_Expression*) * 'Variable
+  | TpFFI    of 'Truth_Expression_EXPRESSION * 'Value(*_Expression*) * 'Variable
   (**| TpFFI    of ('w_expression expre sion) * (Large_Obj_Expre sion expre sion) * (Variable_Expre sion)**)
   (* todo?: rename K_Truth_Fn into Value_Truth_Fn? *)
 ;
@@ -1069,13 +1069,13 @@ and Fm_LBound_t = (* not "Fm_LBound_Expression_t"*)
 and Class_Expre =
   HC of
     (
-      Small_Obj_Expre sion, (** as "'Small_Obj"**)
+      Small_Obj_Expre sion, (** as "'Small_Obj_EXPRESSION"**)
       (*****
       Large_Obj_Expression_Expre sion, (** as "'Large_Obj_Expression"**)
       *****)
       Large_Obj_Expre sion expre sion, (** as "'Large_Obj_Expression"**)
       
-          Class_Expre sion, (** as "'Class" **)
+          Class_Expre sion, (** as "'Class_EXPRESSION" **)
 (**
     MAYBE BETTER TO KEEP LPredicate?
 Kappa works not only for classes.
@@ -1104,7 +1104,7 @@ But then  it is not a memebership relation, bFm_TyBound_tut rather a typing rela
       Truth_Expre sion expre erpxE_LBound_Expre sion,
         (** as "'Class_Truth_Fn_Expression_new" **)
       
-      Truth_Expre sion expre sion (** 'Truth_Expression **)
+      Truth_Expre sion expre sion (** 'Truth_Expression_EXPRESSION **)
     ) Class_p
 
 (**
@@ -1131,14 +1131,14 @@ and Truth_Expre =
       LPredicate_Expre sion 
       (Or change to LBound_t?)
       *)
-           Class_Expre sion, (** as 'Class     **)
+           Class_Expre sion, (** as 'Class_EXPRESSION     **)
    (* Implementation: *)
    (*(0) unit *)
    (*(1) (TyPredicate_t) *)
    (*(2) Truth_Expre sion TyBound_t *)
    (*(3)*) Fm_TyBound_t,         (** as 'K_Truth_Fn **)
            Large_Obj_Expre sion, (** as 'Value     **)
-    Truth_Expre sion expre sion, (** as 'Truth_Expression **)
+    Truth_Expre sion expre sion, (** as 'Truth_Expression_EXPRESSION **)
             Variable_Expre sion, (** as 'Variable **)
 Large_Obj_Expre sion expre sion, (** as 'Value_Expression **)
           Fm_TyBound_Expre sion  (** as 'K_Truth_Fn_new **)
@@ -1156,7 +1156,7 @@ and Truth_Expression_Expre =  (* Fm = Truth.Expression *)
 | HEP of
     (
        Large_Col_Expression_Expre sion,
-            Truth_Expression_Expre sion,
+           Truth_Expression_Expre sion,
             Stmt_Expression_Expre sion,
 LPredicate_Expression_t(* it may be wrong here, but it doesn't matter here*),
            Class_Expression_Expre sion,
@@ -1169,7 +1169,7 @@ LPredicate_Expression_t(* it may be wrong here, but it doesn't matter here*),
 ***)
 
 (*
- ('Large_Col,'Truth,'Stmt,'Class_Truth_Fn,'Class) Truth_p
+ ('Large_Col,'Truth,'Stmt,'Class_Truth_Fn,'Class_EXPRESSION) Truth_p
 and Small_Type =
   Small_Type_id of
     (
@@ -1358,7 +1358,7 @@ and Stmt_Expre =
     (
       Theory_Expre sion,
          Ctx_Expre sion,
-        Truth_Expre sion expre sion
+       Truth_Expre sion expre sion
     ) Stmt_p
 (** there is no Theory_t, since it's not stored **)
 and Theory_Expre =
@@ -1466,8 +1466,8 @@ and
 *************************)
 (** 2) simpler version:
   where all the string terms are just constants
-  rename to String_ConstExpre or String_Const? 
-  (or even CString)
+  rename to "String_ConstExpre" or "String_Const"? 
+  (or even "CString"? No.)
 **)
   String_Expre  =
     HS of string
@@ -1477,7 +1477,7 @@ and
 and
   A_Expre =
     AConst of A
-"
+" ("of A" here is in "stored" sense! )
 in case if A is storable    
 *)
 (**
@@ -1609,7 +1609,7 @@ and Large_Obj_Expre = (* = Half of Value*)
     HLR of
       (
             Class_Expre sion,
-             Truth_Expre sion,
+            Truth_Expre sion,
            Family_Expre sion,
         Large_Col_Expre sion,
         Small_Obj_Expre sion,
@@ -1620,7 +1620,7 @@ and Large_Obj_Expression_Expre = (* = Half of Value_Expression*) (** VERY NEW **
     HELR of
       (
             Class_Expre sion expre sion,
-             Truth_Expre sion expre sion,
+            Truth_Expre sion expre sion,
            Family_Expre sion expre sion,
         Large_Col_Expre sion expre sion,
         Small_Obj_Expre sion expre sion,
