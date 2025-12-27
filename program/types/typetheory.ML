@@ -415,7 +415,7 @@ additional calculations.
 datatype
   (
     'Stmt_EXPRESSION,
-    'Truth_Expression_EXPRESSION,
+    'Truth_EXPRESSION,
     'Prf_EXPRESSION,
     'Ctx_Expression_EXPRESSION,
     'VARIABLE,
@@ -424,51 +424,53 @@ datatype
     'Large_Type,
     'Class_Expression_EXPRESSION,
     'LVariable,
-    'Truth_Expression_Expression_EXPRESSION,
+    'Truth_Expression_EXPRESSION,
     'Truth_Expression_LBound
   ) Prf_p
  =
         PCheat_prf  of 'Stmt_EXPRESSION
-  | PWeakening_prf  of 'Truth_Expression_EXPRESSION(*_Expression*) * 'Prf_EXPRESSION
+  | PWeakening_prf  of 
+  
+  'Truth_EXPRESSION(*_Expression*) * 'Prf_EXPRESSION
   |      PWeak_prf  of    ('Ctx_Expression_EXPRESSION) * 'Prf_EXPRESSION
   |     PInCtx_prf  of    ('Ctx_Expression_EXPRESSION) * 'Prf_EXPRESSION
   |        PA0_prf  of 'VARIABLE
-  |        PS1_prf  of 'Theory_Expression_EXPRESSION * ('Ctx_Expression_EXPRESSION) * 'Truth_Expression_EXPRESSION * 'Large_Obj_Expression_EXPRESSION * 'VARIABLE
+  |        PS1_prf  of 'Theory_Expression_EXPRESSION * ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Large_Obj_Expression_EXPRESSION * 'VARIABLE
   |     PCredo_prf  of 'Prf_EXPRESSION
   |     POmnis_prf  of 'Prf_EXPRESSION
   |    PHenkin_prf  of 'Prf_EXPRESSION
 
   |        PMP_prf  of        'Prf_EXPRESSION * 'Prf_EXPRESSION
-  |     PIdent_prf  of 'Theory_Expression_EXPRESSION * 'Truth_Expression_EXPRESSION
+  |     PIdent_prf  of 'Theory_Expression_EXPRESSION * 'Truth_EXPRESSION
   |       PCut_prf  of        'Prf_EXPRESSION * 'Prf_EXPRESSION
 
-  |     PAnd1L_prf  of  'Truth_Expression_Expression_EXPRESSION * 'Prf_EXPRESSION
-  |     PAnd2L_prf  of  'Truth_Expression_Expression_EXPRESSION * 'Prf_EXPRESSION
+  |     PAnd1L_prf  of  'Truth_Expression_EXPRESSION * 'Prf_EXPRESSION
+  |     PAnd2L_prf  of  'Truth_Expression_EXPRESSION * 'Prf_EXPRESSION
   |      PAndR_prf  of        'Prf_EXPRESSION * 'Prf_EXPRESSION
 
-  |      POr1R_prf  of  'Truth_Expression_Expression_EXPRESSION * 'Prf_EXPRESSION
-  |      POr2R_prf  of  'Truth_Expression_Expression_EXPRESSION * 'Prf_EXPRESSION
+  |      POr1R_prf  of  'Truth_Expression_EXPRESSION * 'Prf_EXPRESSION
+  |      POr2R_prf  of  'Truth_Expression_EXPRESSION * 'Prf_EXPRESSION
   |       POrL_prf  of        'Prf_EXPRESSION * 'Prf_EXPRESSION
 
   |     PImplL_prf  of        'Prf_EXPRESSION * 'Prf_EXPRESSION
   |     PImplR_prf  of        'Prf_EXPRESSION
 
-  |      PNegL_prf  of  'Truth_Expression_Expression_EXPRESSION * 'Prf_EXPRESSION
+  |      PNegL_prf  of  'Truth_Expression_EXPRESSION * 'Prf_EXPRESSION
   |      PNegR_prf  of        'Prf_EXPRESSION
 
-  |     PForaL_prf  of  'Truth_Expression_Expression_EXPRESSION * 'Large_Obj_Expression_EXPRESSION    * 'VARIABLE * 'Prf_EXPRESSION
-  |     PExisR_prf  of  'Truth_Expression_Expression_EXPRESSION * 'Large_Obj_Expression_EXPRESSION    * 'VARIABLE * 'Prf_EXPRESSION
-  |     PForaR_prf  of  'Truth_Expression_Expression_EXPRESSION * 'VARIABLE * 'VARIABLE * 'Large_Type * 'Prf_EXPRESSION
-  |     PExisL_prf  of  'Truth_Expression_Expression_EXPRESSION * 'VARIABLE * 'VARIABLE * 'Large_Type * 'Prf_EXPRESSION
+  |     PForaL_prf  of  'Truth_Expression_EXPRESSION * 'Large_Obj_Expression_EXPRESSION    * 'VARIABLE * 'Prf_EXPRESSION
+  |     PExisR_prf  of  'Truth_Expression_EXPRESSION * 'Large_Obj_Expression_EXPRESSION    * 'VARIABLE * 'Prf_EXPRESSION
+  |     PForaR_prf  of  'Truth_Expression_EXPRESSION * 'VARIABLE * 'VARIABLE * 'Large_Type * 'Prf_EXPRESSION
+  |     PExisL_prf  of  'Truth_Expression_EXPRESSION * 'VARIABLE * 'VARIABLE * 'Large_Type * 'Prf_EXPRESSION
 
   |   PComprAx_prf  of
     'Truth_Expression_LBound
-(*    ('LVariable, 'Truth_Expression_EXPRESSION) AnyBound_p *)
+(*    ('LVariable, 'Truth_EXPRESSION) AnyBound_p *)
 
   |  PEpsIndAx_prf  of  'Class_Expression_EXPRESSION
   |  PPowSetAx_prf  of  'Class_Expression_EXPRESSION
   |     PEqDef_prf  of   'LVariable * 'LVariable
-  |    PIffDef_prf  of  'Truth_Expression_EXPRESSION * 'Truth_Expression_EXPRESSION
+  |    PIffDef_prf  of  'Truth_EXPRESSION * 'Truth_EXPRESSION
   |    PSubDef_prf  of   'LVariable * 'LVariable  * 'LVariable
   |    PSetDef_prf  of   'LVariable * 'LVariable
   |    PPowDef_prf  of   'LVariable * 'Class_Expression_EXPRESSION
@@ -640,10 +642,10 @@ datatype
     'Large_Obj_Expression_EXPRESSION,
     'Class_EXPRESSION,
     'Class_Truth_FUNEX,
-    'Class_Truth_Fn_Expression_EXPRESSION,
+    'Class_Truth_Fn_Expression_EXPRESSION,(*DEPR*)
     'VALUE,
     'Truth_EXPRESSION,
-    'Class_Truth_Fn_Expression_EXPRESSION_new,
+    'Class_Truth_Fn_Expression_EXPRESSION_new,(*DEPR*)
     'Truth_Expression_EXPRESSION
   ) Class_p =
   (** An arbitrary class constant(for demo): **)
@@ -1093,10 +1095,17 @@ and BFm_Expre =
   HBFm of (TyVar_Expre sion) * (Fm_Expre sion)
 *)
 (** </NEW> **)
+(*** REJECTED3
 and Truth_LBound_t = (* not "Fm_LBound_t" *)(** TODO: delete it, because it is actually(i.e. in a theory of a proof assistant) an SML type representing propositions ("Truth"), which depends on a variable. (And it has a different meaning from what was intended.) **)
   Truth_LBound_id of Truth_Expre sion LBound_t
+***)
+(* REJECTED 4 (LAST)
 and Fm_LBound_t = (* not "Fm_LBound_Expression_t"*)
   Fm_LBound_id of Truth_Expre sion expre sion LBound_t
+*)
+and Fm_LBound_t = (* not "Fm_LBound_Expression_t"*)
+  Fm_LBound_id of Truth_Expre sion LBound_t
+
 and Class_Expre =
   HC of
     (
@@ -1126,13 +1135,13 @@ But then  it is not a memebership relation, bFm_TyBound_tut rather a typing rela
       Fm_LBound_t, (** as "'Class_Truth_FUNEX" **)
       (**)
       
-      Fm_LBound_t expre sion, (** DEPRECATED. FIX HERE ***)
+      Fm_LBound_t expre sion, (** DEPRECATED. FIX HERE(DELETE) ***)
         (** as "'Class_Truth_Fn_Expression_EXPRESSION" **)
       
       Large_Obj_Expre sion, (** as "'VALUE" **)
       Truth_Expre sion, (** as "'Truth_EXPRESSION" **)
       
-      Truth_Expre sion expre erpxE_LBound_Expre sion,
+      Truth_Expre sion expre erpxE_LBound_Expre sion,(*DEPR*)
         (** as "'Class_Truth_Fn_Expression_EXPRESSION_new" **)
       
       Truth_Expre sion expre sion (** 'Truth_Expression_EXPRESSION **)
@@ -1413,7 +1422,7 @@ and
       Class_Expre sion,
       LVariable_t, (**double check!**)
       Truth_Expre sion expre sion,
-      Truth_Expre sion expre sion LBound_t
+      Truth_Expre sion LBound_t
     ) Prf_p
 and
   Prf_Expre =

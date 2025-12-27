@@ -132,7 +132,9 @@ fun class_comprehension_axm () = (
           (
             (LVariable_id vx)
           ,
+            (ELazy
             (EVar vphi)
+            )
           )
           )))
         )))))
@@ -392,7 +394,7 @@ fun empty_set_def () = (
       (
         (LVariable_id vx)
       ,
-        (EInject (HInject (EInject (HP (TpBot)))))
+        (EInject ((*HInject*) ((*EInject*) (HP (TpBot)))))
       )
 )))
 
@@ -434,7 +436,7 @@ fun universal_class_def () = (
       (
         (LVariable_id vx)
       ,
-        (EInject (HInject (EInject (HP (TpTop)))))
+        (EInject ((*HInject*) ((*EInject*) (HP (TpTop)))))
       )
 )))
 
@@ -1425,7 +1427,7 @@ fun unary_union_def () = (
       (
         (LVariable_id vx)
       ,
-        (EInject (HInject eyyinKxiny))
+        ((*EInject*) ((*HInject*) eyyinKxiny))
       )
 )))
 
@@ -1507,7 +1509,7 @@ fun big_domain_def () = (
       (
         (LVariable_id vx)
       ,
-        (EInject (HInject efpa))
+        ((*EInject*) ((*HInject*) efpa))
       )
 )))
 
@@ -1629,7 +1631,7 @@ fun on_def () = (
               (
                 (LVariable_id vw)
               ,
-                (EInject (HInject
+                ((*EInject*) ((*HInject*)
                 (EInject (HP (TpOrd
                   (EVar vw)
                 )))
@@ -1709,7 +1711,7 @@ fun card_def () = (
       (
         (LVariable_id va)
       ,
-        (EInject (HInject
+        ((*EInject*) ((*HInject*)
         (EInject (HP (TpAnd
         (
           (EInject (HP (TpIn
@@ -2365,7 +2367,7 @@ fun if_then_else_def () = (
       (
         (LVariable_id vx)
       ,
-        (EInject (HInject
+        ((*EInject*) ((*HInject*)
         (EInject (HP (TpOr
         (
           fir
@@ -2444,7 +2446,7 @@ fun value_def () = (
       (
         (LVariable_id vs)
       ,
-        (EInject (HInject
+        ((*EInject*) ((*HInject*)
         (EInject (HP (TpIn
         (
           (EInject (HC (CpPair
@@ -2519,7 +2521,7 @@ fun image_def () = (
       (
         (LVariable_id vb)
       ,
-        (EInject (HInject
+        ((*EInject*) ((*HInject*)
         (Exis (TyVariable_id (va,TClass))
         (EInject (HP (TpAnd
         (

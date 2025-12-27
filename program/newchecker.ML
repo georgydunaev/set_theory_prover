@@ -2323,7 +2323,7 @@ fun Class v f = CKappa (EInject (HInject (Fm_LBound_id (LBind v (EInject (HInjec
 (**
 (for "'Class_Truth_FUNEX" variant of the implementation)
 **)
-fun Class v f = CKappa (Fm_LBound_id (LBind v (EInject (HInject f))));
+fun Class v f = CKappa (Fm_LBound_id (LBind v ((*EInject*) ((*HInject*) f))));
 
 (*
 erpxE_LBound_Expre
@@ -3823,10 +3823,13 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id (AnyBind ((LVariable
       )
     ^ "|"
     ^ (
+      (***
       (** THE FOLLOWING LINE IS A TEMPORARY FIX: **)
       string_termantiq (ref Color_Off(*IBlue*)(*Color_Off*))
+      ***)
       (
-        Truth.Expression.Expression.dStr
+        (*REJ4: Truth.Expression.Expression.dStr*)
+        Truth.Expression.dStr
         new_dsz
         (*
         (cur:Nat.t)
@@ -5188,7 +5191,8 @@ fun Fm_LBound_isFree
   (Fm_LBound_id pelb: Fm_LBound_t)
   : bool = (
     LBound_isFree
-    Truth.Expression.Expression.isFree
+    (*REJ4 Truth.Expression.Expression.isFree*)
+    Truth.Expression.isFree
     (ifz:isFree.state)
     pelb
 );
@@ -6097,7 +6101,12 @@ fun Fm_LBound_simSubst
   (Fm_LBound_id pelb:Fm_LBound_t)
   : Fm_LBound_t option = (
     Option.map Fm_LBound_id 
-    (Truth_Expression_Expression_LBound_simSubst ssz pelb)
+    (
+    (*REJ4 Truth_Expression_Expression_LBound_simSubst *)
+    Truth_Expression_LBound_simSubst 
+    ssz 
+    pelb
+    )
 );
 
 
@@ -7645,11 +7654,11 @@ It is assumed, that the user knows what he wants.
 (** (W in {W|phi}) <-> ((W set)/\(phi)) **)
 (*fun ComprAx_Stmt_Expression (W':LVariable)(phi:Truth.Expression) : Stmt.Expression =*)
 fun ComprAx_Stmt_Expression
-  (bphi:Truth.Expression.Expression LBound)
+  (bphi:Truth.Expression(*REJ4.Expression*) LBound)
   : Stmt.Expression =
   case bphi of
   (**fun  LBind x y = ( LBound_id (AnyBind (x,y))); *)
-    (LBound_id (AnyBind ((LVariable_id W'), (EInject (HInject phi))))) =>
+    (LBound_id (AnyBind ((LVariable_id W'), ((*EInject*) ((*HInject*) phi))))) =>
   let
     val W = CEVar W';
     val f = (Iff (In W (CKappa ((*EInject*) ((*HInject*) (Fm_LBound_id bphi))))) (And (Set W) phi))
@@ -7847,7 +7856,7 @@ struct
   (* fun MP ((s1,p1):Thm) ((s2,p2):Thm) : Thm = (MP_Stmt_Expression s1 s2, MP_prf p1 p2); *)
   fun IffDef (A(*:Truth.Expression*))(B(*:Truth.Expression*)) : Thm = (IffDef_Stmt_Expression A B, IffDef_prf A B)
   fun EqDef (A':LVariable) (B':LVariable) : Thm = (EqDef_Stmt_Expression A' B', EqDef_prf A' B');
-  fun ComprAx (bphi:Truth.Expression.Expression LBound) : Thm = (ComprAx_Stmt_Expression bphi, ComprAx_prf bphi);
+  fun ComprAx (bphi:Truth.Expression(*REJ4.Expression*) LBound) : Thm = (ComprAx_Stmt_Expression bphi, ComprAx_prf bphi);
 
   fun EpsIndAx (K:Class.Expression) : Thm = (EpsIndAx_Stmt_Expression K, EpsIndAx_prf K);
   fun PowSetAx (A:Class.Expression) : Thm = (PowSetAx_Stmt_Expression A, PowSetAx_prf A);
@@ -7870,11 +7879,12 @@ struct
     | CA1_prf (c,f1,f2) => A1_Stmt_Expression c f1 f2 (* Ctx.Expression * Truth.Expression * Truth_Expression*)
     | CA2_prf (c,f1,f2,f3) => A2_Stmt_Expression c f1 f2 f3 (* Ctx.Expression * Truth.Expression * Truth.Expression * Truth_Expression*)
   *)
-    | PCredo_prf     (p1) => Credo_Stmt_Expression (derive p1)
+    | _ => case p of
+      PCredo_prf     (p1) => Credo_Stmt_Expression (derive p1)
     | POmnis_prf     (p1) => Omnis_Stmt_Expression (derive p1)
 
     | PMP_prf (p1,p2) => MP_Stmt_Expression (derive p1) (derive p2)
-    | PIdent_prf (th,a) => Ident_Stmt_Expression th a
+    | _ => case p of PIdent_prf (th,a) => Ident_Stmt_Expression th a
     | PCut_prf (p1, p2) => Cut_Stmt_Expression (derive p1) (derive p2)
     | PImplL_prf (p1, p2) => ImplL_Stmt_Expression (derive p1) (derive p2)
     | PImplR_prf p => ImplR_Stmt_Expression (derive p)
@@ -7887,7 +7897,7 @@ struct
     | POr2R_prf (f,p)   => Or2R_Stmt_Expression f (derive p)
     | POrL_prf  (p1,p2) => OrL_Stmt_Expression  (derive p1) (derive p2)
 
-    | PNegR_prf  p    => NegR_Stmt_Expression (derive p)
+    | _ => case p of PNegR_prf  p    => NegR_Stmt_Expression (derive p)
     | PNegL_prf (f,p) => NegL_Stmt_Expression f (derive p)
 
     | PForaL_prf (A,va,x,p) => ForaL_Stmt_Expression A va x (derive p)
@@ -7895,17 +7905,18 @@ struct
     | PForaR_prf (A,y,x,ty,p) => ForaR_Stmt_Expression A y x ty (derive p)
     | PExisL_prf (A,y,x,ty,p) => ExisL_Stmt_Expression A y x ty (derive p)
     (** Axioms **)
-    |  PComprAx_prf bphi => ComprAx_Stmt_Expression bphi
-    | PEpsIndAx_prf K        => EpsIndAx_Stmt_Expression K
-    | PPowSetAx_prf A        => PowSetAx_Stmt_Expression A
+    | _ => case p of  PComprAx_prf bphi => ComprAx_Stmt_Expression bphi
+    | _ => case p of PEpsIndAx_prf K        => EpsIndAx_Stmt_Expression K
+    | _ => case p of PPowSetAx_prf A        => PowSetAx_Stmt_Expression A
 
     (** Definitions **)
-    | PEqDef_prf   (x,y) => EqDef_Stmt_Expression x y
+    | _ => case p of PEqDef_prf   (x,y) => EqDef_Stmt_Expression x y
     | PIffDef_prf  (A,B) => IffDef_Stmt_Expression A B
     | PSetDef_prf  (B,x) => SetDef_Stmt_Expression B x  (* forall B: ( (B set) <-> exists x: x in B) *)
     (* only if x is not free in B !!! *)
     | PSubDef_prf (A,B,x) => SubDef_Stmt_Expression A B x
     | PPowDef_prf (v,K) => PowDef_Stmt_Expression v K  (* Pow K = Class v (Sub v K) *)
+    
   ;
 
 
