@@ -3808,7 +3808,7 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id (AnyBind ((LVariable
     ^ "|"
     ^ (
       (** THE FOLLOWING LINE IS A TEMPORARY FIX: **)
-      string_termantiq (ref IBlue(*Color_Off*))
+      string_termantiq (ref Color_Off(*IBlue*)(*Color_Off*))
       (
         Truth.Expression.Expression.dStr
         new_dsz

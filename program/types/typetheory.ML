@@ -242,7 +242,7 @@ and
   Family =
   Family_id of Class.Expression.TyBound
 and
-  ... | SYpPi of 'Family
+  ... | SYpPi of 'Family_EXPRESSION
 ;
 *)
 (****)
@@ -282,7 +282,7 @@ datatype
   (** NON-CONSTANT CONSTRUCTORS: **)
 (* see above
   | SYpPi of 'Small_Type_LBound
-  | SYpPi of 'Family
+  | SYpPi of 'Family_EXPRESSION
 *)
   (** It is here instead of "Expr LBound", since range must be a small type, not a function. **)
   (**** Universes: (Assuming Tarski's axiom.) ****)
@@ -545,7 +545,7 @@ Later, the universes will be added, but for now:
   (** NON-CONSTANT CONSTRUCTORS: **)
 (* see above
   | SYpPi of 'Small_Type_LBound
-  | SYpPi of 'Family
+  | SYpPi of 'Family_EXPRESSION
 *)
   (** It is here instead of "Expr LBound", since range must be a small type, not a function. **)
   (**** Universes: (Assuming Tarski's axiom.) ****)
@@ -569,14 +569,14 @@ datatype
   (
     'Class_EXPRESSION,
     'Truth_EXPRESSION,
-    'Family,
+    'Family_EXPRESSION,
     'Large_Col_EXPRESSION,
     'Small_Obj_EXPRESSION,
     'Class_Expression_EXPRESSION
   ) Large_Obj_p =
   (**** Arbitrary, potentially large objects: ****)
   (** Large types: **)
-    VFamily     of  'Family
+    VFamily     of  'Family_EXPRESSION
   | VClass      of  'Class_EXPRESSION
   | VClass_Expression      of  'Class_Expression_EXPRESSION
   (** Small types: **)
@@ -616,7 +616,9 @@ All finite types are storable, but not vice versa.
 2) If the last "_EXPRESSION" is capitalised in the name, then it means that it is a storable type. (I.e. it is exactly what is supposed to be sent there as a type parameter.)
 "A_EXPRESSION" therefore "A" is displayed, and "A_EXPRESSION" is stored.
 
-3) Define: 'VALUE = 'Large_Object_EXPRESSION
+3) 'VALUE = 'Large_Object_EXPRESSION
+
+4) "FUNEX" ~ "expression of a function"
 
 **)
 
@@ -625,7 +627,7 @@ datatype
     'Small_Obj_EXPRESSION(*no _Expression*),
     'Large_Obj_Expression_EXPRESSION,
     'Class_EXPRESSION,
-    'Class_Truth_FUNEXPRESSION,
+    'Class_Truth_FUNEX,
     'Class_Truth_Fn_Expression_EXPRESSION,
     'VALUE,
     'Truth_EXPRESSION,
@@ -689,9 +691,9 @@ datatype
   | CpLam   of Class_Expre sion LBound (* avoid using it, maybe delete it*)
 *)
   (** Indefinite description: **)
-  | CpEps   of 'Class_Truth_FUNEXPRESSION
+  | CpEps   of 'Class_Truth_FUNEX
   (** Definite description: **)
-  | CpIota  of 'Class_Truth_FUNEXPRESSION
+  | CpIota  of 'Class_Truth_FUNEX
 (************)
   (** Modelling of an expression (simulation) **)
   | CpEnc   of 'Small_Obj_EXPRESSION(*no _Expression*) (* === 'SetTerm *)
@@ -748,15 +750,15 @@ datatype
     'Large_Col_EXPRESSION,
     'Truth_EXPRESSION,
     'Stmt_EXPRESSION,
-    'Class_Truth_FUNEXPRESSION,
+    'Class_Truth_FUNEX,
     'Class_EXPRESSION,
-    'K_Truth_FUNEXPRESSION,
+    'K_Truth_FUNEX,
     'VALUE,
     'Truth_Expression_EXPRESSION,
-    'VARIABLE,
+    'Variable_EXPRESSION,
 (*    'VALUE_Expression,del *)
- (** "'K_Truth_FUNEXPRESSION" is a (huge) collection of functions with from an arbitrary collection (which must be at most large) to Truth **)
-    'K_Truth_FUNEXPRESSION_new
+ (** "'K_Truth_FUNEX" is a (huge) collection of functions with from an arbitrary collection (which must be at most large) to Truth **)
+    'K_Truth_FUNEX_new
   ) Truth_p =
   (**===========NECESSARY:=============**)
     TpBot
@@ -768,16 +770,16 @@ datatype
   | TpOr    of 'Truth_EXPRESSION * 'Truth_EXPRESSION
   (* Simple variant of quantifiers don't need a type.
      For them "Class" is assumed to be the type of the bound variable.
-  | FSimpleFora of 'Class_Truth_FUNEXPRESSION
-  | FSimpleExis of 'Class_Truth_FUNEXPRESSION
+  | FSimpleFora of 'Class_Truth_FUNEX
+  | FSimpleExis of 'Class_Truth_FUNEX
   *)
 (**
-  | TpFora  of 'Large_Col_EXPRESSION * 'Class_Truth_FUNEXPRESSION
-  | TpExis  of 'Large_Col_EXPRESSION * 'Class_Truth_FUNEXPRESSION
+  | TpFora  of 'Large_Col_EXPRESSION * 'Class_Truth_FUNEX
+  | TpExis  of 'Large_Col_EXPRESSION * 'Class_Truth_FUNEX
 **)
 (* TODO: *)
-  | TpFora  of 'K_Truth_FUNEXPRESSION
-  | TpExis  of 'K_Truth_FUNEXPRESSION
+  | TpFora  of 'K_Truth_FUNEX
+  | TpExis  of 'K_Truth_FUNEX
 
 (*  | TpUniq  of 'String_EXPRESSION * 'Large_Col_EXPRESSION * 'Truth_EXPRESSION*)
   (** a line
@@ -787,19 +789,19 @@ datatype
   Large_Col.Expression
   Truth.Expression
   **)
-  | TpUniq(*OLD*)  of 'K_Truth_FUNEXPRESSION_new (*same*)
+  | TpUniq(*OLD*)  of 'K_Truth_FUNEX_new (*same*)
     (**
 
 TpUniqOLD of(TyVariable.Expression * Truth.Expression.Expression) 
     **)
-  | TpExisUniq  of 'K_Truth_FUNEXPRESSION
+  | TpExisUniq  of 'K_Truth_FUNEX
 (* ----- *)
 (** For quantifiers, "type of variable" must be stated explicitly for variable binding. **)
 (*| FHolds  of 'Class_EXPRESSION * 'Class_EXPRESSION * 'Class_EXPRESSION *)
 
   | TpIn      of 'Class_EXPRESSION * 'Class_EXPRESSION
   (** **)
-  | TpIs       of 'Class_EXPRESSION * 'Class_Truth_FUNEXPRESSION
+  | TpIs       of 'Class_EXPRESSION * 'Class_Truth_FUNEX
   | TpSymbol   of (string * bool * 'VALUE list)
   (**===========TEMPORARY:==============**)
   | TpEq       of 'Class_EXPRESSION * 'Class_EXPRESSION
@@ -840,7 +842,7 @@ TpUniqOLD of(TyVariable.Expression * Truth.Expression.Expression)
   | TpSubst of 'Truth.Expression * 'Class.Expression * Variable
   *)
   (**========(Explicit Substituion, Variant 3)=========
-  | TpSubst3 of 'K_Truth_FUNEXPRESSION * 'VALUE
+  | TpSubst3 of 'K_Truth_FUNEX * 'VALUE
   **)
   (**
   A composition of substitution and evaluation of the result.
@@ -848,9 +850,9 @@ TpUniqOLD of(TyVariable.Expression * Truth.Expression.Expression)
   (** SEE ESubst
   | TpSubst of 'Truth_Expression_EXPRESSION * 'VALUE * 'VARIABLE
   **)
-  | TpFFI    of 'Truth_Expression_EXPRESSION * 'VALUE(*_Expression*) * 'VARIABLE
+  | TpFFI    of 'Truth_Expression_EXPRESSION * 'VALUE(*_Expression*) * 'Variable_EXPRESSION
   (**| TpFFI    of ('w_expression expre sion) * (Large_Obj_Expre sion expre sion) * (Variable_Expre sion)**)
-  (* todo?: rename K_Truth_FUNEXPRESSION into Value_Truth_FUNEXPRESSION? *)
+  (* todo?: rename K_Truth_FUNEX into Value_Truth_FUNEX? *)
 ;
 
 datatype (
@@ -908,7 +910,7 @@ and Char_List_Expre =
 
 (**
 For the expression:
-"Fm_LBound"            as "'Class_Truth_FUNEXPRESSION"
+"Fm_LBound"            as "'Class_Truth_FUNEX"
 "Large_Col_Expre sion" as "'Large_Col_EXPRESSION"
 (i.e.  ==="Large_Type" as "'Large_Col_EXPRESSION")
 
@@ -922,19 +924,19 @@ type String_t = string; (* don't move it *)
 
 (*new:*)
 datatype (
-    'K_Truth_FUNEXPRESSION,
+    'K_Truth_FUNEX,
     'Large_Col_EXPRESSION
   ) TyPredicate_p =
-  TyTpDef of 'K_Truth_FUNEXPRESSION
+  TyTpDef of 'K_Truth_FUNEX
 | TyTpEmb of 'Large_Col_EXPRESSION
 ;
 
 datatype
   (
-    'Class_Truth_FUNEXPRESSION,
+    'Class_Truth_FUNEX,
     'Large_Col_EXPRESSION
   ) LPredicate_p =
-  LTpDef of 'Class_Truth_FUNEXPRESSION
+  LTpDef of 'Class_Truth_FUNEX
 | LTpEmb of 'Large_Col_EXPRESSION
 ;
 (**
@@ -1094,16 +1096,16 @@ It's better to Move it to "Value", so out of any type a subtype may be created.
 But then  it is not a memebership relation, bFm_TyBound_tut rather a typing relation. So keep LPredicate?
 **)
       (*
-      LPredicate_t, (** as "'Class_Truth_FUNEXPRESSION" **)
+      LPredicate_t, (** as "'Class_Truth_FUNEX" **)
       *)
       (* or better
-      (LPredicate_Expre sion), (** as "'Class_Truth_FUNEXPRESSION" **)?
+      (LPredicate_Expre sion), (** as "'Class_Truth_FUNEX" **)?
       *)
       (* or better
-      Fm_TyBound_t, (** as "'Class_Truth_FUNEXPRESSION" **)
+      Fm_TyBound_t, (** as "'Class_Truth_FUNEX" **)
       *)
       (* or better *)
-      Fm_LBound_t, (** as "'Class_Truth_FUNEXPRESSION" **)
+      Fm_LBound_t, (** as "'Class_Truth_FUNEX" **)
       (**)
       
       Fm_LBound_t expre sion, (** FIX HERE ***)
@@ -1137,7 +1139,7 @@ and Truth_Expre =
        Large_Col_Expre sion, (** as 'Large_Col_EXPRESSION **)
            Truth_Expre sion, (** as 'Truth_EXPRESSION      **)
             Stmt_Expre sion, (** as 'Stmt_EXPRESSION      **)
-      LPredicate_t,          (** as 'Class_Truth_FUNEXPRESSION **)
+      LPredicate_t,          (** as 'Class_Truth_FUNEX **)
       (* Variants:
       LPredicate_Expre sion 
       (Or change to LBound_t?)
@@ -1147,14 +1149,14 @@ and Truth_Expre =
    (*(0) unit *)
    (*(1) (TyPredicate_t) *)
    (*(2) Truth_Expre sion TyBound_t *)
-   (*(3)*) Fm_TyBound_t,         (** as 'K_Truth_FUNEXPRESSION **)
+   (*(3)*) Fm_TyBound_t,         (** as 'K_Truth_FUNEX **)
            Large_Obj_Expre sion, (** as 'VALUE     **)
     Truth_Expre sion expre sion, (** as 'Truth_Expression_EXPRESSION **)
-        (**BUG!!!*)    Variable_Expre sion, (** as 'VARIABLE **)
+            Variable_Expre sion, (** as 'Variable_EXPRESSION **)
 (*Large_Obj_Expre sion expre sion,*) (** DEL as 'VALUE_Expression **)
-          Fm_TyBound_Expre sion  (** as 'K_Truth_FUNEXPRESSION_new **)
+          Fm_TyBound_Expre sion  (** as 'K_Truth_FUNEX_new **)
 (*
-               Fm_TB_Expre sion  (** as 'K_Truth_FUNEXPRESSION_new **)
+               Fm_TB_Expre sion  (** as 'K_Truth_FUNEX_new **)
 *)
     ) Truth_p
 
@@ -1180,7 +1182,7 @@ LPredicate_Expression_t(* it may be wrong here, but it doesn't matter here*),
 ***)
 
 (*
- ('Large_Col_EXPRESSION,'Truth_EXPRESSION,'Stmt_EXPRESSION,'Class_Truth_FUNEXPRESSION,'Class_EXPRESSION) Truth_p
+ ('Large_Col_EXPRESSION,'Truth_EXPRESSION,'Stmt_EXPRESSION,'Class_Truth_FUNEX,'Class_EXPRESSION) Truth_p
 and Small_Type =
   Small_Type_id of
     (
@@ -1387,7 +1389,7 @@ and
       Large_Obj_Expre sion,
       Large_Col_Expre sion,
       Class_Expre sion,
-      LVariable_t,
+      LVariable_t, (**double check!**)
       Truth_Expre sion expre sion,
       Truth_Expre sion expre sion LBound_t
     ) Prf_p
