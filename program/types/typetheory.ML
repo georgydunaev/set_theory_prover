@@ -812,7 +812,10 @@ datatype
   Large_Col.Expression
   Truth.Expression
   **)
+  (**REJ
   | TpUniq(*OLD*)  of 'K_Truth_FUNEX_new (*same*)
+  **)
+  | TpUniq  of 'K_Truth_FUNEX
     (**
 
 TpUniqOLD of(TyVariable.Expression * Truth.Expression.Expression) 

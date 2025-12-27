@@ -4256,6 +4256,7 @@ end
           )
       )
     **)
+    (**REJ
     (** NEW: **)
     | TpUniq (
        (EInject (H_Fm_TyBound (
@@ -4288,6 +4289,24 @@ end
           )
       )
       (**)
+    **)
+    | TpUniq (
+       Fm_TyBound_id (
+         TyBound_id (AnyBind (vty, f))
+       )
+      ) =>
+      parenf flag (
+          "!"
+        ^ ""
+        ^ (DisplayedTyVariable_dStr (mkbound dsz:dStr.state) vty)
+        ^ ","
+        ^ (
+          Truth.Expression.dStr
+          (flagoff (addbind vty dsz))
+          f
+          )
+      )
+
     | TpExisUniq (
        Fm_TyBound_id (
          TyBound_id (AnyBind (vty, f))

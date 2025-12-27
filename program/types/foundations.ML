@@ -101,6 +101,7 @@ val k_classterm = (
 *)  
     val ef = (EVar GlobVar.vphi);
 
+(**REJ
     val internal = (
        (EInject (H_Fm_TyBound (
        (EInject (HTyB (
@@ -113,6 +114,7 @@ val k_classterm = (
        )))     
        )))
       );
+**)
 
 
 fun class_comprehension_axm () = (
@@ -1221,14 +1223,16 @@ fun uniq_def () = (
     val ant = (
       (EInject (HP (TpUniq(*OLD*)
 
-internal
-(*(Fm_TyBound_id (TyBound_id (AnyBind
+(**REJ internal **)
+(**)
+(Fm_TyBound_id (TyBound_id (AnyBind
       (
         (TyVariable_id (vz, TClass))
       ,
-        (EVar vphi)
+        (ELazy (EVar vphi))
       )
-)))*)
+)))
+(**)
 
       )))
     );
@@ -1587,21 +1591,38 @@ fun exis_uniq_def () = (
       )))
     );
 
+
     val kon2 = (
       (EInject (HP (TpUniq 
+(**REJ
 internal
-(*
+**)
+(**)
 (Fm_TyBound_id (TyBound_id (AnyBind
       (
         (TyVariable_id (vx, TClass))
       ,
-        (EVar vphi)
+        (ELazy (EVar vphi))
       )
 )))
-*)
+(**)
       )))
     );
+(**WORKING FM FROM OTHER EXAMPLE
+    val eyyinKxiny = (
+      (EInject (HP (TpUniq
 
+(Fm_TyBound_id (TyBound_id (AnyBind
+      (
+        (TyVariable_id (vy, TClass))
+      ,
+        fpa
+      )
+)))
+
+      )))
+    );
+**)
 
     val kon = (
       (EInject (HP (TpAnd
