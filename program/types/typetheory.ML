@@ -2,6 +2,18 @@
 (*
 PolyML.use "types/PreChar.ML";
 *)
+(*** Tasks: From High priority to low priority.
+
+[ ] Simplify type system.
+(too much "_Expression" in Kappa.)
+
+
+[ ] Make "IF" with VALUE as a stored type after "THEN" and "ELSE". It will add possibility of creating a "dependent IF".
+
+
+***)
+
+
 (**** Currently:
 "
 forall (x:A), phi
@@ -670,10 +682,12 @@ datatype
   (* etc *)
   (**===========PERMANENTLY:=============**)
   (** Class comprehension: **)
-(**)
+(**
   | CpKappa of 'Class_Truth_Fn_Expression_EXPRESSION
   | CpKappa_new of 'Class_Truth_Fn_Expression_EXPRESSION_new
-(**)
+  | CpKappa of 'Class_Truth_FUNEX_deprecated (*bad choice, since implemented via "LPredicat"*)
+**)
+  | CpKappa of 'Class_Truth_FUNEX
   (**
   In the following "CpKappa" types are _stored_ ones.
   i.e. 'stored_Class_Expression = 'Class_EXPRESSION = 'displayed_Class
@@ -750,7 +764,7 @@ datatype
     'Large_Col_EXPRESSION,
     'Truth_EXPRESSION,
     'Stmt_EXPRESSION,
-    'Class_Truth_FUNEX,
+    'Class_Truth_FUNEX_deprecated,
     'Class_EXPRESSION,
     'K_Truth_FUNEX,
     'VALUE,
@@ -770,12 +784,12 @@ datatype
   | TpOr    of 'Truth_EXPRESSION * 'Truth_EXPRESSION
   (* Simple variant of quantifiers don't need a type.
      For them "Class" is assumed to be the type of the bound variable.
-  | FSimpleFora of 'Class_Truth_FUNEX
-  | FSimpleExis of 'Class_Truth_FUNEX
+  | FSimpleFora of 'Class_Truth_FUNEX_deprecated
+  | FSimpleExis of 'Class_Truth_FUNEX_deprecated
   *)
 (**
-  | TpFora  of 'Large_Col_EXPRESSION * 'Class_Truth_FUNEX
-  | TpExis  of 'Large_Col_EXPRESSION * 'Class_Truth_FUNEX
+  | TpFora  of 'Large_Col_EXPRESSION * 'Class_Truth_FUNEX_deprecated
+  | TpExis  of 'Large_Col_EXPRESSION * 'Class_Truth_FUNEX_deprecated
 **)
 (* TODO: *)
   | TpFora  of 'K_Truth_FUNEX
@@ -801,7 +815,7 @@ TpUniqOLD of(TyVariable.Expression * Truth.Expression.Expression)
 
   | TpIn      of 'Class_EXPRESSION * 'Class_EXPRESSION
   (** **)
-  | TpIs       of 'Class_EXPRESSION * 'Class_Truth_FUNEX
+  | TpIs       of 'Class_EXPRESSION * 'Class_Truth_FUNEX_deprecated
   | TpSymbol   of (string * bool * 'VALUE list)
   (**===========TEMPORARY:==============**)
   | TpEq       of 'Class_EXPRESSION * 'Class_EXPRESSION
@@ -1014,10 +1028,13 @@ and 'a_Expression_Expre erpxE_LBound_Expre = (**Del*)
 and LPredicate_t =
   LPredicate_id of
     (
-       Truth_Expre sion LBound_t,(** make expression *)
+       Truth_Expre sion LBound_t,(** don't add expression *)
        Large_Col_Expre sion
     ) LPredicate_p
-and LPredicate_Expre =
+(************ DISCONTINUED*)
+and LPredicate_Expre = (** OVERCOMPLICATED, REMOVE
+Reason: Since LPredicate is already consists of expressions, it is possible to use "ELazy". If necessary, it's use can be hidden via the "display trick", like in Kappa, Descriptors, Quantifiers and other binders.
+ **)
   HLD of
     (
       Truth_Expre sion expre erpxE_LBound_Expre sion,
@@ -1025,6 +1042,7 @@ and LPredicate_Expre =
     ) LPredicate_p
   (** === ((Truth_Expre sion) LBound) **)
 (**2**)    
+(*DISCONTINUED **************)
 and 'a_Expression TyBound_t =
   TyBound_id of
     (
@@ -1096,10 +1114,10 @@ It's better to Move it to "Value", so out of any type a subtype may be created.
 But then  it is not a memebership relation, bFm_TyBound_tut rather a typing relation. So keep LPredicate?
 **)
       (*
-      LPredicate_t, (** as "'Class_Truth_FUNEX" **)
+      LPredicate_t, (** as "'Class_Truth_FUNEX_deprecated" **)
       *)
       (* or better
-      (LPredicate_Expre sion), (** as "'Class_Truth_FUNEX" **)?
+      (LPredicate_Expre sion), (** as "'Class_Truth_FUNEX_deprecated" **)?
       *)
       (* or better
       Fm_TyBound_t, (** as "'Class_Truth_FUNEX" **)
@@ -1108,7 +1126,7 @@ But then  it is not a memebership relation, bFm_TyBound_tut rather a typing rela
       Fm_LBound_t, (** as "'Class_Truth_FUNEX" **)
       (**)
       
-      Fm_LBound_t expre sion, (** FIX HERE ***)
+      Fm_LBound_t expre sion, (** DEPRECATED. FIX HERE ***)
         (** as "'Class_Truth_Fn_Expression_EXPRESSION" **)
       
       Large_Obj_Expre sion, (** as "'VALUE" **)
@@ -1128,7 +1146,11 @@ Ideologically,
 **)
 
 and Truth_Expre =
-  (** Meaning: "Fm = Truth.Expression" **)
+  (** Meaning: 
+    "Fm = Truth.Expression" 
+     FM = Truth_EXPRESSION
+     Fm_EXPRESSION = Truth_Expression_EXPRESSION
+  **)
   (**
     Q: Why not "Fm = Bool.Expression"?
     A: Maybe because it may cause later in case one requires impredicative of both Truth and Set universes.
@@ -1139,7 +1161,7 @@ and Truth_Expre =
        Large_Col_Expre sion, (** as 'Large_Col_EXPRESSION **)
            Truth_Expre sion, (** as 'Truth_EXPRESSION      **)
             Stmt_Expre sion, (** as 'Stmt_EXPRESSION      **)
-      LPredicate_t,          (** as 'Class_Truth_FUNEX **)
+      LPredicate_t,          (** as 'Class_Truth_FUNEX_deprecated **)
       (* Variants:
       LPredicate_Expre sion 
       (Or change to LBound_t?)

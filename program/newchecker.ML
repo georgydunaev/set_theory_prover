@@ -2313,13 +2313,24 @@ fun Class v f = CKappa (LPredicate_id (LTpDef (LBind v f)));
 fun Eps   v f =   CEps (LPredicate_id (LTpDef (LBind v f)));
 fun Iota  v f =  CIota (LPredicate_id (LTpDef (LBind v f)));
 *)
-(**older**)
+(** REJECTED
+(**
+(for "'Class_Truth_Fn_Expression_EXPRESSION" variant of the implementation)
+**)
 fun Class v f = CKappa (EInject (HInject (Fm_LBound_id (LBind v (EInject (HInject f))))));
+**)
+
+(**
+(for "'Class_Truth_FUNEX" variant of the implementation)
+**)
+fun Class v f = CKappa (Fm_LBound_id (LBind v (EInject (HInject f))));
 
 (*
 erpxE_LBound_Expre
 HLB
 *)
+(** REJECTED
+?
 (**newer**)
 fun Class_new v f = (
   (EInject (HC (CpKappa_new
@@ -2337,7 +2348,7 @@ fun Class_new v f = (
   )))
   )))
 );
-
+*)
 fun Eps   v f =   CEps (Fm_LBound_id (LBind v f));
 fun Iota  v f =  CIota (Fm_LBound_id (LBind v f));
 
@@ -3771,6 +3782,7 @@ fun fntmp v f = LPredicate_id (LTpDef (LBound_id (AnyBind ((LVariable_id v),f)))
 fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id (AnyBind ((LVariable_id v),f)))) => (v,f)
 
 *)
+(**REJECTED
 (** newer **)
   | CpKappa_new (
   (EInject (HLB (AnyBind
@@ -3787,8 +3799,12 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id (AnyBind ((LVariable
   )))
   )
  => "(todo: CpKappa_new)"
+**)
+(**REJECTED
 (** older **)
   | CpKappa (EInject (HInject (Fm_LBound_id (LBound_id (AnyBind (LVariable_id v,f)))))) =>
+**)
+  | CpKappa (Fm_LBound_id (LBound_id (AnyBind (LVariable_id v,f)))) =>
 (*
   | CpKappa (LPredicate_id (LTpDef (LBound_id (AnyBind ((LVariable_id v),f))))) =>
 *)
@@ -5206,8 +5222,12 @@ fun Class_Expre_isFree
 (**previous
     | CpKappa B => (LPredicate.isFree ifz B)
 **)
+(**REJECTED1
 (**older**)
     | CpKappa (EInject (HInject B)) => (Fm_LBound_isFree ifz B)
+**)
+    | CpKappa B => (Fm_LBound_isFree ifz B)
+(**REJECTED2
 (**newer**)
   | CpKappa_new (
   (EInject (HLB (AnyBind
@@ -5224,7 +5244,7 @@ fun Class_Expre_isFree
   )))
   )
  => false (**TODO!**)
-  
+**)
 
 
 (**LBound_isFree Truth.Expression.isFree (ifz:isFree.state) B**)
@@ -6107,9 +6127,15 @@ in
 (** previous
     | CpKappa B => Option.map CpKappa (LPredicate.simSubst (ssz:simSubst.state) B)
 **)
+(**REJECTED1
     | CpKappa (EInject (HInject B)) => (
         Option.map (CpKappa o EInject o HInject) (Fm_LBound_simSubst (ssz:simSubst.state) B)
       )
+**)
+    | CpKappa B => (
+        Option.map (CpKappa (*o EInject o HInject*)) (Fm_LBound_simSubst (ssz:simSubst.state) B)
+      )
+
 (*CLam
   | CLam   b => Option.map CLam   ((LBound_simSubst Class.Expression.simSubst) (ssz:simSubst.state) b) (* b - bound class*)
 *)
@@ -7626,7 +7652,7 @@ fun ComprAx_Stmt_Expression
     (LBound_id (AnyBind ((LVariable_id W'), (EInject (HInject phi))))) =>
   let
     val W = CEVar W';
-    val f = (Iff (In W (CKappa (EInject (HInject (Fm_LBound_id bphi))))) (And (Set W) phi))
+    val f = (Iff (In W (CKappa ((*EInject*) ((*HInject*) (Fm_LBound_id bphi))))) (And (Set W) phi))
   in
     Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote f)
   end
