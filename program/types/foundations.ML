@@ -1279,21 +1279,37 @@ internal
 **)
     val su1 = (
       (** (EInject (HP (TpSubst **)
-      (ELazy (ESubst
+      (ELazy (EInject (HSubst
 (
+  (* (EInject (HInject *)
   (EVar vphi)
+  (* )) *)
 ,
+  (*
   (** do not confuse with just (EVar vx) **)
   (EInject (HLR (VClass
     (EVar vx)
   )))
+  *)
+
+  (** better, but still not great
+  (EInject (HLR (VClass_Expression
+    (EInject (HInject (EVar vx)))
+  )))
+  **)
+  (EInject (HInject
+  (EInject (HLR (VClass(*_Expression*)
+    ((**EInject**) ((**HInject**) (EVar vx)))
+  )))
+  ))
 ,
   (*
   (EInject (Name(*=Variable_id*) vz))
   *)
-  (*EVar*) vz
+  (*(*EVar*) vz*)
+  EInject (tmp_Variable_t vz)
 )
-      ))
+      )))
       (** ))) **)
 
     );

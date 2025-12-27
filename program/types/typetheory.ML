@@ -4,9 +4,16 @@ PolyML.use "types/PreChar.ML";
 *)
 (*** Tasks: From High priority to low priority.
 
-[ ] Simplify type system.
+[Done] Simplify type system.
 (too much "_Expression" in Kappa.)
+
 [ ] Remove redundant "Truth" printings
+
+[ ] ???
+
+[ ] variable in substitution
+
+[ ] revert changes of "!" quantifier
 
 [ ] Make "IF" with VALUE as a stored type after "THEN" and "ELSE". It will add possibility of creating a "dependent IF".
 
@@ -1593,6 +1600,9 @@ and
   TV_Expre =
     HTV of (Variable_Expre sion) * (Large_Col_Expre sion)
 and
+  (*
+  The following type finalises the production of a type, by adding variables and lazy references.
+  *)
   'a_expre sion = (** Type that adds variables and delayed computations. **)
   (*Variable: (EVar "х") represents (x:'a expression)*)
     EVar    of Variable_t(* Variables for expressions! (not for 'a). NO! for 'a*)
@@ -1607,13 +1617,18 @@ and
   (** It injects all constants of the type 'a_Expre. **)
   | ELazy   of 'a_expre sion expre sion
   | EVal    of Large_Obj_Expre sion
-  (** EXPLICIT SUBSTITUTION **)
-  (*  round brackets: "phi(t/x)" *)
+  (** EXPLICIT SUBSTITUTION (weird one) **)
+  (*  round brackets: "phi(t/x)" TODO: REMOVE*)
   | ESubst  of ('a_expre sion) * (Large_Obj_Expre sion) * (Variable_t)
- (* *)
+ (* 
+ The following type is for results of functions which output is an expression.
+ *)
 and 
   'w_expression expre =
-    HInject of 'w_expression
+    HInject of 'w_expression (** RENAME TO "HQuote" **)
+  (** EXPLICIT SUBSTITUTION (unfinished better one) **)
+  (* square brackets: "phi[t/x]" *)
+  | HSubst  of ('w_expression expre sion) * (Large_Obj_Expre sion expre sion) * (Variable_Expre sion)
 (***************************************
 and (* The type of semiexpression of the type of expressions of type 'a. *)
 (**
@@ -1628,7 +1643,7 @@ An auxillary subtype; the type of the primitive expressions of expressions:
   | HInject of 'w_expression (*Expre sion*) (*transparent?*)
   (** of 'b ? **)
   | HLazy   of 'w_expression expre sion expre sion
-  (** IMPLICIT SUBSTITUTION **)
+  (** IMPLICIT? SUBSTITUTION **)
   (* square brackets: "phi[t/x]" *)
   | HSubst  of ('w_expression expre sion) * (Large_Obj_Expre sion expre sion) * (Variable_Expre sion)
 

@@ -1315,11 +1315,11 @@ fun ESubst__sion_dStr iae_str dsz (iae,loe,v) = (
           (*string_termantiq*) (  
               (*Truth.Expression.Expression.dStr ((*addbind vty*)dsz) fe*)
               iae_str
-            ^ "["
+            ^ "("
             ^ (Large.Obj.Expression.dStr (flagoff k_dsz) loe)
             ^ "/"
             ^ (Variable.dStr (mkbound v_dsz) v)
-            ^ "]"
+            ^ ")"
           )
         )
       end
@@ -1350,7 +1350,7 @@ fun sion_dStr (*_hlp*)
   | EInject (c:'a_Expre) =>
       (EInject___sion_dStr orig_typ dsz a_Expre_dStr c)
   | ELazy (y:'a_Expre sion expre sion) =>
-      (ELazy___sion_dStr orig_typ a_EE_dStr dsz y)
+      (ELazy___sion_dStr orig_typ a_EE_dStr (flagoff dsz) y)
   | EVal loe => (
       let
         val loety = TTerm
@@ -1395,6 +1395,7 @@ and
 **)
 
 fun Expression_Expre_dStr
+  (stoty : Large_Col_Expre sion)
   (ae_dStr:(dStr.state) -> 'a_Expression -> string)
   (dsz:dStr.state)
   (aeh:'a_Expression expre)
@@ -1404,6 +1405,60 @@ fun Expression_Expre_dStr
         Expression_surround (aqreset dsz) (
           ae_dStr (dsz:dStr.state) ec
         )
+  | HSubst 
+      (
+        (iaee:       'a_Expression expre sion)
+      , (loee:Large_Obj_Expre sion expre sion)
+      , (  ve:            Variable_Expre sion)
+      ) => (
+      let
+        val iaee_str = "(t o d o)"
+        (*
+        val iaee_str = (
+          Large.Obj.Expression.Expression.dStr dsz iaee
+        )
+        *)
+        (** just call itself again! no... **)
+(**"fun sion_dStr
+(stoty : Large_Col_Expre sion)
+  (a_EE_dStr: (dStr.state -> ('a_Expre sion expre sion) -> string) )
+  (a_Expre_dStr  : dStr.state -> 'a_Expre -> string)
+  (dsz:dStr.state)
+  (ae:'a_Expre sion)
+  : string = (
+"**)
+(**)
+        val iaee_str = 
+(
+sion_dStr 
+stoty (*(EVar (*GlobVar.vB*) (name "QQQ"))*)
+(fn _ => (fn _ => "todolater1"))
+(* (fn _ => (fn _ => "todolater2"))*)
+(Expression_Expre_dStr stoty ae_dStr)
+(** problem!!! (Expression_Expre_dStr stoty ae_dStr) **)
+dsz
+iaee
+)
+(**)
+        (*(Large.Col.Expression.Expression.dStr dsz iaee) *)
+        (** ~ (sion_dStr a_EE_dStr a_Expre_dStr dsz iae)**)
+        (* val iaee_str = (a_EE_dStr dsz iae)*)
+      in
+        (*parenf flag*) (
+          (*string_termantiq*) (  
+              (*Truth.Expression.Expression.dStr ((*addbind vty*)dsz) fe*)
+              iaee_str
+            ^ "["
+            ^ (Large.Obj.Expression.Expression.dStr dsz loee)
+            ^ "/"
+            ^ (Variable.Expression.dStr (mkbound dsz) ve)
+            ^ "]"
+          )
+        )
+      end
+  )
+      
+      
 );
 
 (******************************************************
@@ -1465,6 +1520,7 @@ fun
         val iaee_str = "(t o d o)"
         (** just call itself again! **)
 (**"fun sion_dStr
+  (stoty : Large_Col_Expre sion)
   (a_EE_dStr: (dStr.state -> ('a_Expre sion expre sion) -> string) )
   (a_Expre_dStr  : dStr.state -> 'a_Expre -> string)
   (dsz:dStr.state)
@@ -1582,7 +1638,7 @@ TODO: get rid of these functions, and use assign instead
 **)
 
 fun  first_dStr g a_Expre_dStr (dsz:dStr.state) ea = sion_dStr TWoInPr g           a_Expre_dStr (dsz:dStr.state) ea;
-fun higher_dStr XEER  XE = sion_dStr TWoInPr XEER (Expression_Expre_dStr XE);
+fun higher_dStr XEER  XE = sion_dStr TWoInPr XEER (Expression_Expre_dStr (EVar (name "NNN")) XE);
 
 (****)
 
@@ -3451,6 +3507,17 @@ end
 );
 *****)
 
+val print_value_details : bool ref = ref false;
+
+fun print_details (details:string) (body:string) : string =
+(
+  if (! print_value_details) then
+    (details ^ "(" ^ body ^ ")")
+  else
+    body
+);
+
+
 fun Small_Obj_Expre_dStr
   (dsz:dStr.state)
   ((HSR sva):Small_Obj_Expre)
@@ -3463,52 +3530,46 @@ fun Small_Obj_Expre_dStr
   (*|  VVariable v => "(todo Large.Obj.Expression.dStr)"*)
     SDpCtx      c => 
       (
-          "SDpCtx"
-        ^ "("
-        ^ (Ctx.Expression.dStr (dsz:dStr.state) c)
-        ^ ")"
+        print_details
+        "SDpCtx"
+        (Ctx.Expression.dStr (dsz:dStr.state) c)
       )
   | SDpTheory  th =>
       (
-          "SDpTheory"
-        ^ "("
-        ^ (Theory.Expression.dStr (dsz:dStr.state) th)
-        ^ ")"
+        print_details
+        "SDpTheory"
+        (Theory.Expression.dStr (dsz:dStr.state) th)
       )
 
   | SDpPrf      p =>(* Prf_dStr bound p *)
       (
-          "SDpPrf"
-        ^ "("
-        ^ "(todo Prf_dStr)"
-        ^ ")"
+        print_details
+        "SDpPrf"
+        "(todo: Prf_dStr)"
       )
   | SDpRestr    r =>
       (
-          "SDpRestr"
-        ^ "("
-        ^ (Restr.Expression.dStr (dsz:dStr.state) r)
-        ^ ")"
+        print_details
+        "SDpRestr"
+        (Restr.Expression.dStr (dsz:dStr.state) r)
       )
 
   | SDpStmt    s' =>
       (
-          "SDpStmt"
-        ^ "("
-        ^ (Stmt.Expression.dStr (dsz:dStr.state) s')
-        ^ ")"
+        print_details
+        "SDpStmt"
+        (Stmt.Expression.dStr (dsz:dStr.state) s')
       )
   (*
   | SDpTruth     f => (   Truth_Expression_dStr (dsz:dStr.state) f  )
   *)
   | SDpExpression loe =>
       (
-          "SDpExpression"
-        ^ "("
+        print_details
+        "SDpExpression"
         (*  ""(*"<|"*) *)
-        ^ (Large.Obj.Expression.dStr (dsz:dStr.state) loe)
+        (Large.Obj.Expression.dStr (dsz:dStr.state) loe)
         (*^ ""(*"|>"*) *)
-        ^ ")"
       )
   | SDpDec (t,ty) => (
         (
@@ -3540,40 +3601,42 @@ val _ : unit =
     );
 ***)
 
+
 fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLR va):Large.Obj.Expre) : string = (
 (*  (optbegin (makestr (dsz:dStr.state) va)) ^*)
   (
   case va of
     VTruth     f => 
       (
-          "VP(" (*"VTruth("*)
-        ^ (Truth.Expression.dStr (dsz:dStr.state) f)
-        ^ ")"
+        print_details
+        "VP" (*"VTruth"*)
+        (Truth.Expression.dStr (dsz:dStr.state) f)
       )
   | VClass    c =>
       (
-          "VC(" (*"VClass("*)
-        ^ (Class.Expression.dStr (dsz:dStr.state) c)
-        ^ ")"
+        print_details
+        "???VC" (*"VClass"*)
+        (Class.Expression.dStr (dsz:dStr.state) c)
       )
   | VClass_Expression    ce =>
       (
-          "VCE("(*"VClass_Expression"*)
-        ^ (Class.Expression.Expression.dStr (dsz:dStr.state) ce)
-        ^ ")"
+        print_details
+        "VCE" (*"VClass_Expression"*)
+        (Class.Expression.Expression.dStr (dsz:dStr.state) ce)
       )
 (*todo*)
   | VSmall_Obj sva =>
       (
-          "VSO(" (*"Small_Obj"*)
-        ^ (Small.Obj.Expression.dStr (dsz:dStr.state) sva)
-        ^ ")"
+        print_details
+        "VSO" (*"Small_Obj"*)
+        (Small.Obj.Expression.dStr (dsz:dStr.state) sva)
       )
 (*
   | VSet ... => ...
 *)
   | VDec (t,ty) =>
   (
+      (* Use print_details too ? *)
       (Colorise (ref ICyan) ("Dec")) (*Deec*)
     ^ "("
     ^ (
@@ -4547,7 +4610,12 @@ fun defatyp yo = (
 (** FOR EXPRESSIONS ONLY! *)
 functor Assign1 (A_Expression:Assign1Sig) =
 struct
-  val _ = A_Expression.Expre.dStr_ref := Expression_Expre_dStr A_Expression.dStr;
+  val _ = A_Expression.Expre.dStr_ref
+    :=
+    Expression_Expre_dStr
+     (*(EVar (*GlobVar.vB*) (name "QQQ"))*)
+     A_Expression.stored_large_type
+    A_Expression.dStr;
   val _ = A_Expression.Expression.dStr_ref :=
     (
     fn dsz =>
