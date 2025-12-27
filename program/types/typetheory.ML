@@ -6,7 +6,7 @@ PolyML.use "types/PreChar.ML";
 
 [ ] Simplify type system.
 (too much "_Expression" in Kappa.)
-
+[ ] Remove redundant "Truth" printings
 
 [ ] Make "IF" with VALUE as a stored type after "THEN" and "ELSE". It will add possibility of creating a "dependent IF".
 

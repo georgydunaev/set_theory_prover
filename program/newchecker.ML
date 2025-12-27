@@ -2967,7 +2967,7 @@ Update to Large_Type_pp later.
 (*todo
   | OpSmallType smty => (Small_Type_pp (dsz:dStr.state) smty) (* silent SML-subtyping *)
 *)
-    OpTruth   => "Truth"
+    OpTruth  => "Bool"(*"Truth"*)
   | OpClass  => "Class"
   | OpSet    => "Set" (*this type has b*)
   | OpFamily => "Family"
@@ -3096,7 +3096,7 @@ fun Large_Col_Expre_dStr dsz lch = (
   case lcp of
     OpWoInPr => lco "LCEWIP"
   | OpLOST   => lco "THE TYPE IS LOST!"
-  | OpTruth   => sco "Truth"(*sco "Bool"*)(* lco "STruth"*)(*symbolic computation bool two bin *)
+  | OpTruth  => sco "Bool"(*sco "Truth"*)(*sco "Bool"*)(* lco "STruth"*)(*symbolic computation bool two bin *)
   | OpSet    => lco "Set"
   | OpClass  => lco "Class"
   | OpFamily => lco "Family"

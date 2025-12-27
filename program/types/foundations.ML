@@ -1550,7 +1550,7 @@ fun exis_uniq_def () = (
       (
         (TyVariable_id (vx, TClass))
       ,
-        (EVar vphi)
+        (ELazy (EVar vphi))
       )
 )))
 
@@ -1564,7 +1564,7 @@ fun exis_uniq_def () = (
       (
         (TyVariable_id (vx, TClass))
       ,
-        (EVar vphi)
+        (ELazy (EVar vphi))
       )
 )))
 
