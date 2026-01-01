@@ -4,6 +4,79 @@ PolyML.use "types/PreChar.ML";
 *)
 (*** Tasks: From High priority to low priority.
 
+[ ] Get rid of AnyBound abstraction completely: it obscures the meaning.
+
+[ ] Instead of Variable_t from AnyBound, use Variable.Expression together with a panic mode: raise an exception if a type is needed, but it is impossible to deduct it. Maybe also a special color for variables for displaying of unknown type?
+Such approach may be called "hidden expressions", when some aeguments are expressions, but are in a sppecial way displayed as objectes.
+(
+This is specifically for the diplay of binders, substitution, and maybe even derivability! (and contexts!)
+)
+Meanwhile WISIWIG must be respected:
+what is displayed as an output must also be parsable.
+
+Moreover, Variables in that case must be treated even more nuanced: since they are typed in display, let's say with type Class, in order to avoid confusion, it should use different "escape brackets": "{| |}" instead of the usual "[| |]".
+
+Displayed:
+if
+(v:Variable) = <c> = <[|Name "c"|]> = (Name "c")
+then the following is the same:
+(c:Class)
+({|v|}:Class)
+
+That's why the quantification over the variables must be the outermost: otherwise when it is specified, the substitution function will raise exceptions.
+
+(------------------------------
+Probably, the change of the variables must really start working on quantifiers, when the quantifier being changed is "one level deeper"(i.e. there is exactly one(sure?) HInject somewhere between the quantifier and outer quantifier over variables).
+
+The field_aqtcnt of simSubst_state is responsible for keeping the track of the level.
+
+[ ] related advanced feature:
+=============================
+
+If 
+1) the substitution function meet an occurence of  avariable for a formula, and
+2) the difference of levels is exactly plus one (field_aqtcnt==1),
+then simSubst may, instead of panic, replace it with a term: a lexical simultaneous substitution of that formula. (not yet implemented)
+
+
+NONONONO: BETTER IDEA:
+Actually, the level difference should be ZERO.
+"hidden expressions" are not just hidden, they also don't increase a metalevel! (i.e. field_aqtcnt)
+
+
+How to protect the following dumm statetement from specification?
+
+forall (x:Class), (T |- <x in {x}>)
+(
+it is "dumm", because the binder "x" of the quantifier doesn't capture a variable occurence with the same name "x". The more meaningful "smart" one is
+
+forall (x:Variable), (T |- < {| x |} in { {| x |} } >)
+)
+
+( Note:
+Also do not confuse { |x| } with {| x |}:
+
+  related: ( {| (     x       : Variable ) |} : 'a    )
+unrelated: ( {  ( |(x:Class)| : Class    )  } : Class ) 
+
+)
+
+But it seems quite unnecessary to change all variables regardless of their type.
+Therefore the "trimming technique" of specifying a typed Variable may be useful:
+
+for "smart2":
+
+forall (x:Class.Variable), (T |- < {| x |} in { {| x |} } >)
+
+
+How the substitution function is supposed to behave then?
+What is the type of x inside {| x |}?
+
+
+----------------------------)
+
+
+
 [Done] Simplify type system.
 (too much "_Expression" in Kappa.)
 
@@ -486,7 +559,7 @@ datatype
 
 datatype
   (
-    'Small_Col,
+    'Small_Col_EXPRESSION,
     'Class_EXPRESSION,
     'Ctx_EXPRESSION,
     'Theory_EXPRESSION,
@@ -494,9 +567,9 @@ datatype
     'Bool_EXPRESSION,
     'String_EXPRESSION,
     'Prf_EXPRESSION,
-    'Restr,
+    'Restr_EXPRESSION,
     'Stmt_EXPRESSION,
-    'Large_Obj,
+    'Large_Obj_EXPRESSION,
     'Large_Obj_Expression_EXPRESSION
   )  Small_Obj_p =
   (**    SDp_WIP       of    unit  **)
@@ -509,7 +582,7 @@ datatype
   
   | SDpCtx        of    'Ctx_EXPRESSION
   | SDpPrf        of    'Prf_EXPRESSION
-  | SDpRestr      of  'Restr
+  | SDpRestr      of  'Restr_EXPRESSION
 
   | SDpStmt       of   'Stmt_EXPRESSION
   | SDpTheory     of 'Theory_EXPRESSION
@@ -522,14 +595,14 @@ Later, the universes will be added, but for now:
 "SDpSmall_Col" just simply adds all small collections as small objects of type "OpSet".
 (because any small collections is required to be a set)
 **)
-  | SDpSmall_Col of 'Small_Col(* no modifictors *)
+  | SDpSmall_Col of 'Small_Col_EXPRESSION(* no modifictors *)
   
-  | SDpExpression of 'Large_Obj(*_Expression*)
-(*
+  | SDpExpression of 'Large_Obj_EXPRESSION(*_Expression*)
+(* ?
   | SELarge_Type of 'Large_Type
 *)
   (* Is SDpDec useful? *)
-  | SDpDec       of 'Class_EXPRESSION * 'Small_Col
+  | SDpDec       of 'Class_EXPRESSION * 'Small_Col_EXPRESSION
 ;
 (**
 (1)
@@ -602,6 +675,23 @@ datatype
   | VClass_Expression      of  'Class_Expression_EXPRESSION
   (** Small types: **)
   | VSmall_Obj  of  'Small_Obj_EXPRESSION
+  (**
+  (**)
+  VLet IS INTERPRETED AS THE EMPTY SET 
+  (
+  it is used only for updating/changing
+  of the assignment function
+  "a:Variable -> Term"
+  where Term = Large.Obj.Expression
+  )
+  (**)
+  "| VLet of 'VARIABLE * 'Large_Obj_EXPRESSION * 'Large_Obj_EXPRESSION"
+  "| VUpd of 'VARIABLE * 'Large_Obj_EXPRESSION"
+  "| VSeq of 'Large_Obj_EXPRESSION list"
+  Basically, VSeq is a program which is used to define something. The idea is that it consists of VLet and other operatins, which make the definition simpler: it changes the local assignmen function or assignment table or assignment stack.
+  
+  It seems like computationally, VLet is just a combination of VUpd and VSeq.
+  **)
   | VTruth      of  'Truth_EXPRESSION
 (*| VTruth_Expression       of  'Truth_EXPRESSION expre sion*)
 (* "Value" = "AnyTerm", except from itself and other either technical or paradox-risky things: conglomerates, simulations, encoder-decoders, quotations-antiquotations *)
@@ -722,7 +812,7 @@ datatype
   | CpEnc   of 'Small_Obj_EXPRESSION(*no _Expression*) (* === 'SetTerm *)
   (** use only "Small.Obj.Expression" for this polytype **)
 (************)
-  (** free variables of a large object explression **)
+  (** free variables of a large object expression **)
   (* no
   | CpFV    of 'VALUE
   *)

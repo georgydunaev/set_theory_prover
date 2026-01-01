@@ -1431,10 +1431,10 @@ fun Expression_Expre_dStr
         val iaee_str = 
 (
 sion_dStr 
-stoty (*(EVar (*GlobVar.vB*) (name "QQQ"))*)
+(addexpr stoty) (*(EVar (*GlobVar.vB*) (name "QQQ"))*)
 (fn _ => (fn _ => "todolater1"))
 (* (fn _ => (fn _ => "todolater2"))*)
-(Expression_Expre_dStr stoty ae_dStr)
+(Expression_Expre_dStr (addexpr stoty) ae_dStr)
 (** problem!!! (Expression_Expre_dStr stoty ae_dStr) **)
 dsz
 iaee

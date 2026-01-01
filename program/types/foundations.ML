@@ -83,6 +83,17 @@ val k_classterm = (
   end
 );
 
+(**
+
+[| Subst (\phi:Fm) (<x>:Large.Obj.Expression) (<z>:Variable.Expression) |]
+===
+\phi[x/(z:[|typeof <x>|])]
+===
+\phi[x/(z:[|<Class>|])]
+===
+\phi[x/(z:Class)]
+
+**)
 
     val evty = (EInject (HTyV (
       (
@@ -3250,7 +3261,17 @@ fun example_predicate_logic () = (
     );
 
     fun VCtx ce = VSmall_Obj (EInject (HSR (SDpCtx ce)));
-    
+
+
+
+    fun VCtx_Expression ce =
+    (
+      let
+        val ce0 = (EInject (HLR (VCtx (ce))))
+      in
+        VSmall_Obj (EInject (HSR (SDpExpression ce0)))
+      end
+    );
     val f000 = (
             (EInject (HP (TpNeg
             (EInject (HP (TpIn
@@ -3261,9 +3282,16 @@ fun example_predicate_logic () = (
             (*(TyVariable_id (vx,EVar vA))*)
             ,
             (EInject (HC (CpFV
-            (EInject (HInject
+            (**) (EInject (HInject (**)
+            (*nogood
             (EInject (HLR (VCtx (ELazy (EVar vG))))) (*TODO*)
-            ))
+            *)
+            (EInject (HLR (VCtx_Expression 
+            
+            (ELazy (EVar vG))
+            
+            ))) (*TODO*)
+            (**) )) (**)
             )))
             )
             )))
