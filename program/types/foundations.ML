@@ -71,7 +71,7 @@ val k_classterm2 = (
   end
 );
 *)
-val k_classterm = (
+val k_classterm000 = (
   let
     open GlobVar
   in
@@ -81,7 +81,21 @@ val k_classterm = (
       (* ) *)
     )))
   end
+); (**DEPRECATED? No: see compregension scheme. **)
+
+val k_classterm001 = (
+  let
+    open GlobVar
+  in
+    (EInject (HLR (VClass
+      (ELazy 
+        (EVar vk)
+      )
+    )))
+  end
 );
+
+(*val k_classterm = k_classterm001;*)
 
 (**
 
@@ -164,10 +178,12 @@ fun class_comprehension_axm () = (
     );
 
     val rhs2 = (
-      (ELazy
+      ((*ELazy*)(**sic! let **)
         (ESubst
           (
+            (ELazy
             (EVar vphi)
+            )
           ,
             (***
             (EInject (HLR (VClass
@@ -175,7 +191,7 @@ fun class_comprehension_axm () = (
             )))
             ***)
             (*(EInject (HInject *)
-            k_classterm
+            k_classterm001
             (*))*)
             (*(EInject (EVar vk))*)
           ,
@@ -198,7 +214,7 @@ fun class_comprehension_axm () = (
             )))
             ***)
             (*(EInject (HInject *)
-            k_classterm
+            k_classterm001
             (*))*)
             (*(EInject (EVar vk))*)
           ,
@@ -273,7 +289,7 @@ fun class_comprehension_axm () = (
           )))
           ))
           *)
-          k_classterm
+          k_classterm000
         ,
           ((*EInject*)EVar vx)
         )
@@ -1322,7 +1338,14 @@ fun uniq_def () = (
   (EInject (Name(*=Variable_id*) vz))
   *)
   (*(*EVar*) vz*)
+  (***
   EInject (tmp_Variable_t vz)
+  ***)
+  (EInject (HName
+  (EInject (HS
+    "z"
+  ))  
+  ))
 )
       )))
       (** ))) **)
@@ -1332,9 +1355,11 @@ fun uniq_def () = (
 
     val su2 = (
       (** (EInject (HP (TpSubst **)
-      (ELazy (ESubst
+      (ESubst
 (
+      (ELazy
   (EVar vphi)
+      )
 ,
   (** do not confuse with just (EVar vx) **)
   (EInject (HLR (VClass
@@ -1344,7 +1369,9 @@ fun uniq_def () = (
   (*(EInject (Name(*=Variable_id*) vz))*)
   ((*EVar*) vz)
 )
-      ))
+      )
+      
+
       (** ))) **)      
     );
 
@@ -3211,11 +3238,29 @@ fun example_predicate_logic () = (
 
       Impl 
       (
-      Fora (TyVariable_id (vx,EVar vA))
-      (EVar vphi)      (*EInject (HP TpBot)*)
+      Fora (TyVariable_id (vx,ELazy (EVar vA)))
+      (ELazy (EVar vphi))      (*EInject (HP TpBot)*)
       )
+      
+      (** Maybe later *)
+
+      
+      (ESubst (
+
+      (ELazy 
+      (EVar vphi)
+      )
+
+      ,
+      (EInject (HLR (VClass (** TODO: approx "V[|A|] ..." **)
+      ((ELazy) (EVar vt))
+      )))
+      , 
+      vx))
+      
+
       (** (EInject (HP (TpSubst **)
-      (EVar vchi)
+      (** (EVar vchi) **)
 (***************************
       (ELazy ((*ESubst*) 
         (EInject o HSubst)
@@ -3310,7 +3355,7 @@ fun example_predicate_logic () = (
       
       (
         Fora
-        (TyVariable_id (vx,EVar vA))
+        (TyVariable_id (vx,ELazy (EVar vA)))
         (ELazy (EVar vphi))   (*EInject (HP TpBot)*)
       )
 

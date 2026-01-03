@@ -605,14 +605,17 @@ and String_Expre_dStr = Char_List
 (**
 For simplicity, all strings are constants, not expessions.
 **)
-
+(*String.Expression*)
 (** Normal **)
 fun String_Expre_dStr (dsz:dStr.state) (sh:String_Expre) : string = (
   case sh of
     HS clh => (
       let
         val fu = (
-          if (#field_flag dsz) then
+          if 
+            (*(#field_flag dsz)*)(** DEL!(since unrelated)*)
+            (not (#field_already_quoted dsz))
+          then
             (string_textquote (ref Color_Off))
           else
             (fn x => x)
@@ -1309,16 +1312,28 @@ fun ESubst__sion_dStr iae_str dsz (iae,loe,v) = (
         (**
         val iae_typ = ?;
         **)
-
+        val loe_str = (Large.Obj.Expression.dStr (flagoff k_dsz) loe)
+        val v_str = (Variable.dStr (mkbound v_dsz) v)
       in
         (*parenf flag*) (
           (*string_termantiq*) (  
               (*Truth.Expression.Expression.dStr ((*addbind vty*)dsz) fe*)
+            if false then
               iae_str
             ^ "("
-            ^ (Large.Obj.Expression.dStr (flagoff k_dsz) loe)
+            ^ loe_str
             ^ "/"
-            ^ (Variable.dStr (mkbound v_dsz) v)
+            ^ v_str
+            ^ ")"
+            else
+              "(let "
+            ^ v_str
+            ^ " = "
+         (* ^ "[|" temporary fast fix*)
+            ^ loe_str
+         (* ^ "|]" *)
+            ^" in "
+            ^ iae_str
             ^ ")"
           )
         )
@@ -3250,7 +3265,7 @@ the next is better
   | _       => (ERROR "Small.typeof: unknown Small_Type")
 (**   )))   *)
   )
-  | _  => (ERROR "typeof: not implemented yet")
+  | _  => (ERROR "smalltypeof: not implemented yet")
 ;
 
 (*
@@ -3268,6 +3283,9 @@ fun
     VFamily   _ => TFamily
   | VClass    _ => TClass
   | VClass_Expression _ => TClass_Expression
+  (**!
+  | VTyVa (ve,lce) => lce 
+  !**)
   (** Small types: **)
 (*todo:*)
   | VSmall_Obj s => 
@@ -3296,9 +3314,9 @@ fun
      (ERROR ("typeof: "^(Variable.dStr dStr_init v)^" is a variable for an arbitrary large object has no fixed large type"))
   | (EInject hva) => half_typeof hva
   | ELazy  _(* :'a_expre sion expre sion*) =>
-      (ERROR "typeof: not implemented yet")
+      (ERROR "typeof: ELazy (not implemented yet)")
   | EVal   _(* : Large_Obj_Expre sion*) =>
-      (ERROR "typeof: not implemented yet")
+      (ERROR "typeof: EVal (not implemented yet)")
   (*| _       => (ERROR "typeof: ?") *)
 );
 

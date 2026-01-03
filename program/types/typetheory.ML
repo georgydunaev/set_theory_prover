@@ -4,6 +4,16 @@ PolyML.use "types/PreChar.ML";
 *)
 (*** Tasks: From High priority to low priority.
 
+[ ] "isFree" is just a simplified version of a three-valued function "statusof"(to be implemented)
+
+datatype VarStatus =
+  FREE
+| BOUND  (* maybe add "of Large.Col.Expression" ? *)
+| UNKNOWN
+;
+
+[ ] (Maybe) Add "W, [] |- < ... >" after "\forall A:Type, " in the instantiation rule.
+
 [ ] Get rid of AnyBound abstraction completely: it obscures the meaning.
 
 [ ] Instead of Variable_t from AnyBound, use Variable.Expression together with a panic mode: raise an exception if a type is needed, but it is impossible to deduct it. Maybe also a special color for variables for displaying of unknown type?
@@ -675,6 +685,11 @@ datatype
   | VClass_Expression      of  'Class_Expression_EXPRESSION
   (** Small types: **)
   | VSmall_Obj  of  'Small_Obj_EXPRESSION
+  (**! idea
+  | VTyVa      of  'VARIABLE * 'Large_Col_EXPRESSION
+  or better:
+  | VTyVa      of  'Variable_EXPRESSION * 'Large_Col_EXPRESSION
+  !**)
   (**
   (**)
   VLet IS INTERPRETED AS THE EMPTY SET 
@@ -684,7 +699,9 @@ datatype
   "a:Variable -> Term"
   where Term = Large.Obj.Expression
   )
-  (**)
+  (*RSubst of Variable_t * Large_Obj_Expre sion*)
+  "| ULet of Variable_t * Large_Obj_Expre sion"
+  "| ELet of Restr_t * Large_Obj_Expre sion"
   "| VLet of 'VARIABLE * 'Large_Obj_EXPRESSION * 'Large_Obj_EXPRESSION"
   "| VUpd of 'VARIABLE * 'Large_Obj_EXPRESSION"
   "| VSeq of 'Large_Obj_EXPRESSION list"
@@ -869,7 +886,7 @@ datatype
     'VALUE,
     'Truth_Expression_EXPRESSION,
     'Variable_EXPRESSION,
-(*    'VALUE_Expression,del *)
+(*    'VALUE_Expression,del? *)
  (** "'K_Truth_FUNEX" is a (huge) collection of functions with from an arbitrary collection (which must be at most large) to Truth **)
     'K_Truth_FUNEX_new
   ) Truth_p =
@@ -966,7 +983,10 @@ TpUniqOLD of(TyVariable.Expression * Truth.Expression.Expression)
   (** SEE ESubst
   | TpSubst of 'Truth_Expression_EXPRESSION * 'VALUE * 'VARIABLE
   **)
-  | TpFFI    of 'Truth_Expression_EXPRESSION * 'VALUE(*_Expression*) * 'Variable_EXPRESSION
+  | TpFFI    of 
+      'Truth_Expression_EXPRESSION 
+    * 'VALUE(*_Expression*) (**'TERM **)
+    * 'Variable_EXPRESSION
   (**| TpFFI    of ('w_expression expre sion) * (Large_Obj_Expre sion expre sion) * (Variable_Expre sion)**)
   (* todo?: rename K_Truth_FUNEX into Value_Truth_FUNEX? *)
 ;
@@ -1284,7 +1304,7 @@ and Truth_Expre =
            Large_Obj_Expre sion, (** as 'VALUE     **)
     Truth_Expre sion expre sion, (** as 'Truth_Expression_EXPRESSION **)
             Variable_Expre sion, (** as 'Variable_EXPRESSION **)
-(*Large_Obj_Expre sion expre sion,*) (** DEL as 'VALUE_Expression **)
+(*Large_Obj_Expre sion expre sion,*) (** DEL? as 'VALUE_Expression **)
           Fm_TyBound_Expre sion  (** as 'K_Truth_FUNEX_new **)
 (*
                Fm_TB_Expre sion  (** as 'K_Truth_FUNEX_new **)
@@ -1710,9 +1730,31 @@ and
   (** It injects all constants of the type 'a_Expre. **)
   | ELazy   of 'a_expre sion expre sion
   | EVal    of Large_Obj_Expre sion
-  (** EXPLICIT SUBSTITUTION (weird one) **)
+  (** 
+  EXPLICIT SUBSTITUTION (weird one)
+  aka "let"
+  **)
   (*  round brackets: "phi(t/x)" TODO: REMOVE*)
-  | ESubst  of ('a_expre sion) * (Large_Obj_Expre sion) * (Variable_t)
+  | ESubst  of
+        ('a_expre sion)
+      * (Large_Obj_Expre sion)
+      * (Variable_t)(**TODO**)
+ (**
+ Technically "Variable_t" is the appropriate type here.
+ But it is not an expression type.
+ It prevents it from having anything metatheoretical.
+ Therefore "Variable_Expre sion" is used here instead
+ together with the "hidden expression technique".
+ Basically, it is for the expressiveness:
+ Variables are expressions too, but displayed as if not,
+ except where it matters:
+ there the special brackets "{| |}" are used.
+ It may be the case, that
+ "Everything is an expression."
+ here.
+ It is still good to keep Variable_t as a type
+ even if it will be unused, so the meaning is preserved.
+ **)
  (* 
  The following type is for results of functions which output is an expression.
  *)
@@ -1721,7 +1763,10 @@ and
     HInject of 'w_expression (** RENAME TO "HQuote" **)
   (** EXPLICIT SUBSTITUTION (unfinished better one) **)
   (* square brackets: "phi[t/x]" *)
-  | HSubst  of ('w_expression expre sion) * (Large_Obj_Expre sion expre sion) * (Variable_Expre sion)
+  | HSubst  of
+        ('w_expression expre sion)
+      * (Large_Obj_Expre sion expre sion)
+      * (Variable_Expre sion)
 (***************************************
 and (* The type of semiexpression of the type of expressions of type 'a. *)
 (**
