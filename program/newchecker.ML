@@ -616,7 +616,13 @@ fun String_Expre_dStr (dsz:dStr.state) (sh:String_Expre) : string = (
             (*(#field_flag dsz)*)(** DEL!(since unrelated)*)
             (not (#field_already_quoted dsz))
           then
-            (string_textquote (ref Color_Off))
+            (fn x => 
+              (
+              (** "Name(" ^  **) (**True, but too verbose.*) 
+              (string_textquote (ref Color_Off) x) 
+              (** ^ ")" **)
+              )
+            )
           else
             (fn x => x)
         )
@@ -634,6 +640,7 @@ fun String_Expre_dStr (dsz:dStr.state) (sh:String_Expre) : string = (
         (*^ ")))"*)
         ^ "|]"
       **)
+        
           s
       end
     )
@@ -1458,16 +1465,46 @@ iaee
         (*(Large.Col.Expression.Expression.dStr dsz iaee) *)
         (** ~ (sion_dStr a_EE_dStr a_Expre_dStr dsz iae)**)
         (* val iaee_str = (a_EE_dStr dsz iae)*)
+        val loee_str = (Large.Obj.Expression.Expression.dStr dsz loee)
+        val ve_str = (Variable.Expression.dStr (mkbound dsz) ve)
       in
         (*parenf flag*) (
           (*string_termantiq*) (  
               (*Truth.Expression.Expression.dStr ((*addbind vty*)dsz) fe*)
+            if false then
               iaee_str
             ^ "["
-            ^ (Large.Obj.Expression.Expression.dStr dsz loee)
+            ^ loee_str
             ^ "/"
-            ^ (Variable.Expression.dStr (mkbound dsz) ve)
+            ^ ve_str
             ^ "]"
+            else
+              (*Truth_Expression_subst*)
+              (*'a_Expression_subst*)
+              
+              (** fully polymorphic function call **)
+              "FPM"
+            ^ "."
+            ^ "Expression"
+            ^ "."
+            ^ "default_subst"
+            ^ "("
+            ^ "dsz_init"
+            ^ ","
+            ^ "("       
+            ^ loee_str
+            ^ ":"
+            ^ "LOE" 
+            ^ ")"
+            ^ ","
+            ^ "0"
+            ^ ","
+            ^ "Name("
+            ^ ve_str
+            ^ ")"
+            ^ ","
+            ^ iaee_str
+            ^ ")"
           )
         )
       end

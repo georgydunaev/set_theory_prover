@@ -1735,6 +1735,7 @@ and
   aka "let"
   **)
   (*  round brackets: "phi(t/x)" TODO: REMOVE*)
+  (** "capture-avoiding substitution" **)
   | ESubst  of
         ('a_expre sion)
       * (Large_Obj_Expre sion)
@@ -1761,8 +1762,22 @@ and
 and 
   'w_expression expre =
     HInject of 'w_expression (** RENAME TO "HQuote" **)
-  (** EXPLICIT SUBSTITUTION (unfinished better one) **)
-  (* square brackets: "phi[t/x]" *)
+  (** 
+  SUBSTITUTION
+  EXPLICIT(?)
+  (unfinished better(?) one)
+  "capture-non-avoiding substitution"(?)
+
+  Notation: square brackets? "\phi[t/v]" NO!
+  Notation: Rather "Subst(\phi,t,v)"!
+  where (v:Variable)
+  and
+  "
+  [|\phi|][b/c] === [| Subst(\phi,<b>,<c>) |]
+  "?
+  https://ncatlab.org/nlab/show/explicit+substitution
+  **)
+  
   | HSubst  of
         ('w_expression expre sion)
       * (Large_Obj_Expre sion expre sion)

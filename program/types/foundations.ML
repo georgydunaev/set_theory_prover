@@ -81,7 +81,7 @@ val k_classterm000 = (
       (* ) *)
     )))
   end
-); (**DEPRECATED? No: see compregension scheme. **)
+); (**DEPRECATED? NO! (see the compregension scheme) **)
 
 val k_classterm001 = (
   let
@@ -1598,7 +1598,8 @@ fun exis_uniq_def () = (
   let
     open GlobVar;
     val _ = newsubsection
-      "A definition of the quantifier \"exists and unique\"(WIP: add .Expression to phi in 'E!' and 'E', remove .Expression from phi in '!')"
+      "A definition of the quantifier \"exists and unique\"(WIP)"
+(*previously WIP: add .Expression to phi in 'E!' and 'E', remove .Expression from phi in '!'*)
     ;
 
     val ant = (
