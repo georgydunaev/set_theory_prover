@@ -1,5 +1,10 @@
-val asdfg = 1
-;
+(** non-unicode version with simple double quotes:
+fun strquote s = ("\"" ^ s ^ "\"");
+**)
+(** unicode smart quotation function: **)
+val strquote = string_textquote NONE;
+
+val asdfg = 1;
 
 val demo_show_types = ref (asdfg = 0);
 
@@ -81,7 +86,7 @@ val k_classterm000 = (
       (* ) *)
     )))
   end
-); (**DEPRECATED? NO! (see the compregension scheme) **)
+); (**DEPRECATED? NO! (see the comprehension scheme) **)
 
 val k_classterm001 = (
   let
@@ -334,7 +339,7 @@ fun isSet_def () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "A definition of the predicate \"is a set\""
+      "A definition of the predicate "^(strquote "is a set")
     );
     val f_isSet_def : Truth.Expression = (
       (Fora (TyVariable_id (vX,TClass))
@@ -367,7 +372,7 @@ fun isProper_def () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "A definition of the predicate \"is a proper class\""
+      "A definition of the predicate "^(strquote "is a proper class")
     );
 
     val ant = (
@@ -485,16 +490,16 @@ fun universal_class_def () = (
 fun emptyset_is_subclass_def () = (
   let
     open GlobVar;
-    val _ = newsubsection
-      "A statement \"The empty class is a subclass of any class\""
-    ;
-    val emptysubx : Truth.Expression =
+    val _ = newsubsection (
+      "A statement "^(strquote "The empty class is a subclass of any class")
+    );
+    val emptysubx : Truth.Expression = (
       (EInject (HP (TpSub (
         (EInject (HC (CpEmptySet)))
       ,
         (EVar vx)
       ))))
-    ;
+    );
     val f_emptyset_is_subclass_def : Truth.Expression = (
       Fora (TyVariable_id (vx,TClass))
       emptysubx
@@ -520,7 +525,7 @@ fun extensionality_axm () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The axiom of extensionality of the membership relation"
+      "The axiom of extensionality"
     );
     val f_extensionality_axm : Truth.Expression = (
       (Fora (TyVariable_id (vX,TClass))
@@ -618,7 +623,7 @@ fun heredity_axm () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The hereditary axiom"
+      "The axiom of heredity"
     );
 
     val ant =
@@ -800,7 +805,7 @@ fun hereditary_def () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The definition of \"is hereditary\" predicate"
+      "The definition of "^(strquote "is hereditary")^" predicate"
     );
 
     val kon : Truth.Expression = (
@@ -863,7 +868,7 @@ fun powerful_def () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The definition of \"is powerful\" predicate"
+      "The definition of "^(strquote "is powerful")^" predicate"
     );
 
     val kon : Truth.Expression = (
@@ -916,7 +921,7 @@ fun pairful_def () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The definition of \"is powerful\" predicate"
+      "The definition of "^(strquote "is powerful")^" predicate"
     );
     
     val ainu = (
@@ -999,7 +1004,7 @@ fun tight_def () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The definition of \"is tight\" predicate"
+      "The definition of "^(strquote "is tight")^" predicate"
     );
 
     val kon : Truth.Expression = (
@@ -1064,7 +1069,9 @@ fun universe_def () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The definition of \"is a universe\" predicate"
+        "The definition of "
+      ^ (string_textquote NONE "is a universe") (*"\"is a universe\""*)
+      ^ " predicate"
     );
 
     val kon : Truth.Expression = (
@@ -1195,9 +1202,11 @@ fun ord_def () = (
 fun uniq_def () = (
   let
     open GlobVar;
-    val _ = newsubsection
-      "A definition of the quantifier \"unique\" (WIP)"
-    ;
+    val _ = newsubsection (
+        "A definition of the quantifier "
+      ^ (string_textquote NONE "unique") (*"\"unique\""*)
+      ^ " (WIP)"
+    );
     (*" add side conditions for variables in phi"*)
 (**** GOOD, PREVIOUS VARIANT
     val ant = (
@@ -1423,9 +1432,9 @@ fun uniq_def () = (
 fun unary_union_def () = (
   let
     open GlobVar;
-    val _ = newsubsection
+    val _ = newsubsection (
       "A definition of the union of the elements of a class:"
-    ;
+    );
 
     val lhs = (
       (EInject (HC (CpUnion 
@@ -1516,9 +1525,9 @@ fun unary_union_def () = (
 fun big_domain_def () = (
   let
     open GlobVar;
-    val _ = newsubsection
+    val _ = newsubsection (
       "A definition of the [class-valued] domain:"
-    ;
+    );
 
     val lhs = (
       (EInject (HC (CpDom 
@@ -1597,10 +1606,10 @@ fun big_domain_def () = (
 fun exis_uniq_def () = (
   let
     open GlobVar;
-    val _ = newsubsection
-      "A definition of the quantifier \"exists and unique\"(WIP)"
+    val _ = newsubsection (
+      "A definition of the quantifier "^(strquote "exists and unique")^"(WIP)"
 (*previously WIP: add .Expression to phi in 'E!' and 'E', remove .Expression from phi in '!'*)
-    ;
+    );
 
     val ant = (
       (EInject (HP (TpExisUniq 
@@ -1672,20 +1681,57 @@ internal
       )
       )))
     );
-
-    val f_exis_uniq_def : Truth.Expression = (
-      Fora (TyVariable_id (vphi,TTruth_Expression)) 
+    
+    val f_iff_part = (
       (EInject (HP (TpIff
       (
         ant
       ,
         kon
       )
-      )))
+      )))    
     );
+    
+    val f_exis_uniq_def_DEPRECATED : Truth.Expression = (
+      Fora (TyVariable_id (vphi,TTruth_Expression))
+      f_iff_part
+    );
+    
+    val qqq_f = 
+      Fora (TyVariable_id (vphi,TTruth_Expression))
+      (EInject (HP (TpHolds
+      (EInject (HA (ApStmt
+      (
+        (*(EVar vF)*)
+        (EInject (HI (IpTau)))
+      ,
+        (*(EVar vG)*)
+        empctx
+      ,
+        (**(EVar vphi)**)
+        (EInject (HInject
+          f_iff_part
+        ))
+      )
+      )))
+      )))
+    ;
+    
+    (*val qqq_kon = 
+      (ELazy
+        (EVar vphi)
+      )
+    ;
+    val qqq_kon = 
+      (EInject (HInject
+        vphi
+      ))
+    ;**)
 
 
-    val _ = Truth.Expression.show f_exis_uniq_def;
+    val f = f_exis_uniq_def_DEPRECATED;
+    val f = qqq_f;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -1694,9 +1740,9 @@ internal
 fun on_def () = (
   let
     open GlobVar;
-    val _ = newsubsection
+    val _ = newsubsection (
       "A definition of the class of all ordinal sets"
-    ;
+    );
     val f_on_def : Truth.Expression = (
       (EInject (HP (TpEq
         (
@@ -1727,9 +1773,9 @@ fun on_def () = (
 fun on_ord_thm () = (
   let
     open GlobVar;
-    val _ = newsubsection
+    val _ = newsubsection (
       "Theorem: The class of all ordinals is an ordinal class"
-    ;
+    );
     val f_on_ord_thm : Truth.Expression = (
       (EInject (HP (TpOrd
         (
@@ -1746,9 +1792,9 @@ fun on_ord_thm () = (
 fun v_universe_thm () = (
   let
     open GlobVar;
-    val _ = newsubsection
+    val _ = newsubsection (
       "Theorem: The class of all sets is a universe"
-    ;
+    );
     val f : Truth.Expression = (
       (EInject (HP (TpUniverse
         (
@@ -1846,7 +1892,7 @@ fun singleton_def () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The definition of \"has exactly one element\" predicate"
+      "The definition of "^(strquote "has exactly one element")^" predicate"
     );
 
     val ant = (
@@ -1898,7 +1944,7 @@ fun set_valued_def () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The definition of \"is set-valued\" predicate"
+      "The definition of "^(strquote "is set-valued")^" predicate"
     );
 
     val ant = (
@@ -1971,7 +2017,7 @@ fun concentrated_def () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The definition of \"has concentrated set values\" predicate"
+      "The definition of "^(strquote "has concentrated set values")^" predicate"
     );
 
     val ant = (
@@ -2095,7 +2141,7 @@ fun flat_def () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The definition of \"has flat proper values\" predicate"
+      "The definition of "^(strquote "has flat proper values")^" predicate"
     );
     
     val ant = (
@@ -2200,7 +2246,7 @@ fun family_def () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The definition of \"is a family\" predicate"
+      "The definition of "^(strquote "is a family")^" predicate"
     );
     
     val ant = (
@@ -2257,7 +2303,7 @@ fun class_function_def () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The definition of \"is a class-function\" predicate"
+      "The definition of "^(strquote "is a class-function")^" predicate"
     );
 
     val ant = (
@@ -2331,7 +2377,7 @@ fun function_def () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The definition of \"is a function\" predicate"
+      "The definition of "^(strquote "is a function")^" predicate"
     );
 
     val ant = (
@@ -2386,7 +2432,7 @@ fun if_then_else_def () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The definition of if-then-else functional symbol(WIP:side conditions) for classes" (*functional symbol*)
+      "A semantic definition of class-specific IF-THEN-ELSE functional symbol(WIP:side conditions)" (*functional symbol*)
     );
 
     val ant = 
@@ -2458,6 +2504,7 @@ fun if_then_else_def () = (
     );
 
     val f_if_then_else_def : Truth.Expression = (
+      (Fora (TyVariable_id (vv,TVariable))
       (Fora (TyVariable_id (vpsi,TTruth_Expression))
       (Fora (TyVariable_id (vA,TClass))
       (Fora (TyVariable_id (vB,TClass))
@@ -2468,6 +2515,7 @@ fun if_then_else_def () = (
         kon
       )
       )))
+      )
       )
       )
       )
@@ -2659,7 +2707,7 @@ fun lesseq_def () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The definition of \"not larger\" relation"
+      "The definition of "^(strquote "not larger")^" relation"
     );
     val ant = 
       (EInject (HP (TpLessEq
@@ -2722,7 +2770,7 @@ fun less_def () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The definition of (strictly) \"smaller\" relation"
+      "The definition of (strictly) "^(strquote "smaller")^" relation"
     );
     val ant = 
       (EInject (HP (TpLess
@@ -2970,7 +3018,7 @@ fun soundness_of_T_axm () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The axiom of the soundness of the system T"
+      "The axiom of the soundness of the theory T"
     );
     
 
@@ -3018,7 +3066,7 @@ fun soundness_of_F_axm () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The axiom of the soundness of the system F"
+      "The axiom of the soundness of the theory F"
     );
     
 
@@ -3065,7 +3113,7 @@ fun completeness_of_F_axm () = (
   let
     open GlobVar;
     val _ = newsubsection (
-      "The axiom of the completeness of the system F"
+      "The axiom of the completeness of the theory F"
     );
     
     val kon = 
@@ -3177,18 +3225,18 @@ fun example_predicate_logic () = (
     val show_types_saved = !show_types;
     (*val _ = (show_types:=((*not *)false));*)
     val _ = (show_types:=(!demo_show_types));
-    val _ = newsection
+    val _ = newsection (
       "Metalogical laws"
-    ;
+    );
 
     val laty = lazyboxedA;
 
     val latyvar =
       (EInject (HLI (OpConstructor (Us_Variable laty))));
 
-    val _ = newsubsection
+    val _ = newsubsection (
       "Instantiation (WIP)"
-    ;
+    );
     
     (**
     val OBSOLETE = 
@@ -3318,6 +3366,7 @@ fun example_predicate_logic () = (
         VSmall_Obj (EInject (HSR (SDpExpression ce0)))
       end
     );
+
     val f000 = (
             (EInject (HP (TpNeg
             (EInject (HP (TpIn
@@ -3465,9 +3514,9 @@ fun example_set_theory () = (
     (*val _ = (show_types:=((not) false));*)
     val _ = (show_types:=(!demo_show_types));
     
-    val _ = newsection
+    val _ = newsection (
       "Set/class-theoretic foundations of mathematics"
-    ;
+    );
     (***)
     val _ = class_comprehension_axm ();
     val _ = isSet_def ();

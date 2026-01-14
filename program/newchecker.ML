@@ -298,9 +298,9 @@ fun surroundnew_dStr (f:string->string) (g:dStr.state->'a->string) (dsz:dStr.sta
   end
 );
 
-fun condquotenew dsz g a = surroundnew_dStr (string_termquote (ref Color_Off)) g dsz a;
+fun condquotenew dsz g a = surroundnew_dStr (string_termquote (SOME (ref Color_Off))) g dsz a;
 
-fun Expression_surround dsz g_dsz_a = sur0 (string_termquote(ref Color_Off)) dsz g_dsz_a;
+fun Expression_surround dsz g_dsz_a = sur0 (string_termquote(SOME (ref Color_Off))) dsz g_dsz_a;
 
 
 (* OK
@@ -504,7 +504,7 @@ fun Char_dStr (_:dStr.state) (c :Char.t    ) : string =
 ;
 
 fun general_Char_Expre_dStr (dsz:dStr.state) (ce:Char_Expre) : string =
-  surr (string_charquote (ref Color_Off)) str dsz ((*MyChar_to_char*) (laremun ce)) (*todo refact*)
+  surr (string_charquote (SOME (ref Color_Off))) str dsz ((*MyChar_to_char*) (laremun ce)) (*todo refact*)
 (*Char_dStr ((aqreset) dsz) ce*)
 ;
 (*
@@ -525,7 +525,7 @@ fun Char_List_dStr (dsz:dStr.state) (cl:Char.List.t) : string =
   let
     val sl  = (List.map (Char_dStr (aqreset dsz)) ((*MyList.to_list*) cl))
     val cct = (String.concatWith ";" sl)
-    val ret = (surr (string_list (ref Color_Off)) (fn x=>x) (aqreset dsz) cct) (*???*)
+    val ret = (surr (string_list (SOME (ref Color_Off))) (fn x=>x) (aqreset dsz) cct) (*???*)
     (*val ret = ("["^cct^"]")*)
   in
     ret
@@ -541,7 +541,7 @@ fun Char_List_to_string x = x;
 fun String_dStr (dsz:dStr.state) (s:String.t) : string =
   case s of
     (*stri*) cl => (*Char_List2string cl*)
-      ("("^(surr (string_textquote (ref Color_Off)) (Char_List_to_string) (aqreset dsz) cl)^":String)")
+      ("("^(surr (string_textquote (SOME (ref Color_Off))) (Char_List_to_string) (aqreset dsz) cl)^":String)")
 (*
       surroundnew_dStr string_textquote Char_List_dStr (alqu dsz) (EInject clh)  (*wrong!*)
 *)
@@ -555,7 +555,7 @@ fun String_Expre_dStr (dsz:dStr.state) (sh:String_Expre) : string = (*transparen
     SH_id clh =>
       (*cond dsz*)
       (* ("stri("^( *)  (*sic! stri, not SH_id. Yes or no? *)
-        surroundnew_dStr (string_textquote (ref Color_Off)) special_Char_List_Expression_dStr ((*alqu*) dsz) (EInject clh)
+        surroundnew_dStr (string_textquote (SOME (ref Color_Off))) special_Char_List_Expression_dStr ((*alqu*) dsz) (EInject clh)
       (* )^")") *)
 
 (* OK, but too verbose
@@ -569,7 +569,7 @@ fun String_Expre_dStr (dsz:dStr.state) (sh:String_Expre) : string = (*transparen
 
 
 (* OK
-      surround (string_termquote (ref Color_Off)) dsz between
+      surround (string_termquote (SOME (ref Color_Off))) dsz between
            (Char.List.Expre.dStr (alqu dsz) (EInject clh))
 *)
 (*
@@ -619,7 +619,7 @@ fun String_Expre_dStr (dsz:dStr.state) (sh:String_Expre) : string = (
             (fn x => 
               (
               (** "Name(" ^  **) (**True, but too verbose.*) 
-              (string_textquote (ref Color_Off) x) 
+              (string_textquote (SOME (ref Color_Off)) x) 
               (** ^ ")" **)
               )
             )
@@ -653,7 +653,7 @@ fun without_String_Expre_dStr (dsz:dStr.state) (sh:String_Expre) : string = (
   case sh of
     HS clh => (
       let
-        val s = ((*string_textquote (ref Color_Off)*) clh)
+        val s = ((*string_textquote (SOME (ref Color_Off))*) clh)
       in
           s
       end
@@ -733,10 +733,10 @@ fun Variable_dStr (dsz:dStr.state) (v:Variable) : string = (
 (****
     val s = (
       case es of
-        EVar w    => string_variantiq (ref Color_Off) (Variable.dStr dsz w)
+        EVar w    => string_variantiq (SOME (ref Color_Off)) (Variable.dStr dsz w)
       | EInject hs => without_String_Expre_dStr dsz hs
-      | ELazy ees => string_variantiq (ref Color_Off) " later_unimportant1 "
-      | _         => string_variantiq (ref Color_Off) " later_unimportant2 "
+      | ELazy ees => string_variantiq (SOME (ref Color_Off)) " later_unimportant1 "
+      | _         => string_variantiq (SOME (ref Color_Off)) " later_unimportant2 "
     )
 ****)    
     val s = (
@@ -746,7 +746,7 @@ fun Variable_dStr (dsz:dStr.state) (v:Variable) : string = (
           String.Expre.dStr (flagoff dsz) hs
         )
       | _          => (
-          string_variantiq (ref Color_Off) (
+          string_variantiq (SOME (ref Color_Off)) (
             String.Expression.dStr dsz es
           )
         )
@@ -790,16 +790,16 @@ fun anotherexpr tyv = (
     TyVariable_id (v, ty) => TyVariable_id (v, addexpr ty) 
 );
 
-fun colcover mid pare_color b s1 us2 = (
+fun colcover mid pare_color_opt b s1 us2 = (
   let
     (*val pare_color = ref IRed*)
   in
     if b then (
-        (Colorise pare_color "(")
+        (Colorise_opt pare_color_opt "(")
       ^ s1
-      ^ (Colorise pare_color mid) (*":"*)
+      ^ (Colorise_opt pare_color_opt mid) (*":"*)
       ^ (us2 ())
-      ^ (Colorise pare_color ")")
+      ^ (Colorise_opt pare_color_opt ")")
     ) else (
         s1
     )
@@ -814,17 +814,17 @@ fun old_redcover b s1 us2 = (
     val colorcoderef = (ref IRed)
     val s1' = 
       if b then
-        (string_termquote colorcoderef s1)
+        (string_termquote (SOME colorcoderef) s1)
       else 
         s1
          (*string_termantiq*) (*Expression_surround*)
   in
-    colcover "?" colorcoderef b s1' us2
+    colcover "?" (SOME colorcoderef) b s1' us2
   end
 );
 
-fun  redcover b = colcover "@" (ref IRed ) b;
-fun cyancover b = colcover ":" (ref ICyan) b;
+fun  redcover b = colcover "@" (SOME (ref IRed )) b;
+fun cyancover b = colcover ":" (SOME (ref ICyan)) b;
 
 (****************************************************)
 (****
@@ -1267,7 +1267,7 @@ fun ELazy___sion_dStr
 
 (y:'a_Expre sion expre sion) = (
       (
-          string_termantiq (ref Color_Off) (*"[|"^*) (
+          string_termantiq (SOME (ref Color_Off)) (*"[|"^*) (
           let
 (*
       fun a_Expression_dStr (**) b = sion_dStr_hlp (dsz:dStr.state) a_Expre_dStr b;
@@ -3882,6 +3882,77 @@ fun Colorise_Func_Symb s = (
   Colorise FUNC_SYMB_COLOR s
 );
 
+(** simple & unoptimized **)
+fun zipper_merge (sl1:'a list) (sl2:'a list) : 'a list = (
+  case sl1 of
+    []       => sl2
+  | he :: ta => (
+    he :: (zipper_merge sl2 ta)
+  )
+);
+
+fun annotate surstr (sl:string list) : string = (
+  (*
+  let    
+    val sl1    = (*(""::sl1)*) (* List.concat [sl,[""]] *)
+  in
+  *)
+    (* ListPair.mapEq sl1 surstr*)
+    if not
+      (
+        ((List.length sl) + 1) = (List.length surstr)
+      ) 
+    then
+      ERROR "Notation error: string list length"
+    else
+    (
+      "(" 
+    ^ (
+        String.concatWith " " (zipper_merge surstr sl)
+      )
+    ^ ")"
+    )
+  (*end*)
+);
+
+val mkstr_if = annotate ["if", "then", "else", "fi"];
+val mkstr_IF = annotate ["IF", "THEN", "ELSE", "FI"];
+
+
+(*
+fun mkstr_IF (sl:string list) : string = (
+  let
+    val surstr = ["IF", "THEN", "ELSE", "FI"]
+  in
+    annotate surstr sl
+  end
+);
+*)
+(*
+fun mkstr_IF (s1,s2,s3) = (
+    "(" 
+  ^ (
+      String.concatWith " "
+      ["IF", s1, "THEN", s2, "ELSE", s3, "FI"]
+    )
+  ^ ")" 
+);
+*)
+(*
+        "("
+      ^ "IF "
+      ^ 
+      ^ " THEN "
+      ^ 
+      ^ " ELSE "
+      ^ 
+      ^ " FI"
+      ^ ")"
+;
+(Truth.Expression.dStr (dsz:dStr.state) p)
+(Class.Expression.dStr (dsz:dStr.state) t1)
+(Class.Expression.dStr (dsz:dStr.state) t2)
+*)
 
 fun Class_Expre_dStr (dsz:dStr.state) ((HC X):Class.Expre) : string =
   case X of
@@ -3995,15 +4066,23 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id (AnyBind ((LVariable
       ^ (Class.Expression.dStr (dsz:dStr.state) t)
     )
   | CpIf (p,t1,t2) => (
+      mkstr_IF
+      [
+        (Truth.Expression.dStr (dsz:dStr.state) p ),
+        (Class.Expression.dStr (dsz:dStr.state) t1),
+        (Class.Expression.dStr (dsz:dStr.state) t2)
+      ]
+      (*
         "("
-      ^ "if "
+      ^ "IF "     (*"if "*)
       ^ (Truth.Expression.dStr (dsz:dStr.state) p)
-      ^ " then "
+      ^ " THEN "  (*" then "*)
       ^ (Class.Expression.dStr (dsz:dStr.state) t1)
-      ^ " else "
+      ^ " ELSE "  (*" else "*)
       ^ (Class.Expression.dStr (dsz:dStr.state) t2)
-      (*^ "fi"*)
+      ^ " FI"     (*" fi"*)
       ^ ")"
+      *)
     )
   | CpImage (t1,t2) => (
         (Class.Expression.dStr (dsz:dStr.state) t1)
@@ -4501,7 +4580,7 @@ end
         ^" function"
       )
     | TpSub (t1,t2) =>
-      parenf flag (
+      parenf (*true*) (flag) (
         (Class.Expression.dStr dsz t1)
           ^ sSub ^
         (Class.Expression.dStr dsz t2)

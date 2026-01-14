@@ -2,7 +2,23 @@
 (*
 PolyML.use "types/PreChar.ML";
 *)
+(**
+
+**)
 (*** Tasks: From High priority to low priority.
+[ ]
+
+typeof(<dependent_if b then [|t1|] else [|t2|] fi>)
+:=
+[| simple_if b then typeof(t1) else typeof(t2) fi |]
+
+
+[ ] Is the following true? 
+"
+class_if b then c1 else c2
+=
+simple_if b then (VClass c1) else (VClass c2) fi
+"
 
 [ ] "isFree" is just a simplified version of a three-valued function "statusof"(to be implemented)
 

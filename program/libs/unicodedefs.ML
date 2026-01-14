@@ -172,14 +172,20 @@ fun UQS (aup:AUP) : QuotationSymbol =
 
 val QSAngle = LR (sLAngle, sRAngle);
 
-fun useQS (qs:QuotationSymbol) (col:ColorCodeRef) (s:string) : string = (
+fun Colorise_opt colopt s = (
+  case colopt of
+    NONE     => s
+  | SOME col => (Colorise col s)
+);
+
+fun useQS (qs:QuotationSymbol) (colopt:ColorCodeRef option) (s:string) : string = (
   case qs of
     LR (sL, sR) => (
     (* sL ^ s ^ sR *)
       ""
-    ^ (Colorise col sL)
+    ^ (Colorise_opt colopt sL)
     ^ (s)
-    ^ (Colorise col sR)
+    ^ (Colorise_opt colopt sR)
     ^ ""
   )
 );
@@ -261,16 +267,16 @@ fun project (ce:CharacterEncodingName) =
 ;
 
 
-fun notyet (_:ColorCodeRef)(_:string) : string = "(the printing method is not yet chosen)";
+fun notyet (_:ColorCodeRef option)(_:string) : string = "(the printing method is not yet chosen)";
 
-val string_paren_ref     : (ColorCodeRef -> string -> string) ref = ref notyet;
-val string_list_ref      : (ColorCodeRef -> string -> string) ref = ref notyet;
-val string_charquote_ref : (ColorCodeRef -> string -> string) ref = ref notyet;
-val string_textquote_ref : (ColorCodeRef -> string -> string) ref = ref notyet;
-val string_textantiq_ref : (ColorCodeRef -> string -> string) ref = ref notyet;
-val string_termquote_ref : (ColorCodeRef -> string -> string) ref = ref notyet;
-val string_termantiq_ref : (ColorCodeRef -> string -> string) ref = ref notyet;
-val string_variantiq_ref : (ColorCodeRef -> string -> string) ref = ref notyet;
+val string_paren_ref     : (ColorCodeRef option -> string -> string) ref = ref notyet;
+val string_list_ref      : (ColorCodeRef option -> string -> string) ref = ref notyet;
+val string_charquote_ref : (ColorCodeRef option -> string -> string) ref = ref notyet;
+val string_textquote_ref : (ColorCodeRef option -> string -> string) ref = ref notyet;
+val string_textantiq_ref : (ColorCodeRef option -> string -> string) ref = ref notyet;
+val string_termquote_ref : (ColorCodeRef option -> string -> string) ref = ref notyet;
+val string_termantiq_ref : (ColorCodeRef option -> string -> string) ref = ref notyet;
+val string_variantiq_ref : (ColorCodeRef option -> string -> string) ref = ref notyet;
 
 fun string_paren     s = (!string_paren_ref    ) s;
 fun string_list      s = (!string_list_ref     ) s;
@@ -287,14 +293,14 @@ fun string_termantiq s = (!string_termantiq_ref) s;
 fun string_variantiq s = (!string_variantiq_ref) s;
 
 type builtEncoding = {
-  field_string_paren_ref     : (ColorCodeRef -> string -> string) ref,
-  field_string_list_ref      : (ColorCodeRef -> string -> string) ref,
-  field_string_charquote_ref : (ColorCodeRef -> string -> string) ref,
-  field_string_textquote_ref : (ColorCodeRef -> string -> string) ref,
-  field_string_textantiq_ref : (ColorCodeRef -> string -> string) ref,
-  field_string_termquote_ref : (ColorCodeRef -> string -> string) ref,
-  field_string_termantiq_ref : (ColorCodeRef -> string -> string) ref,
-  field_string_variantiq_ref : (ColorCodeRef -> string -> string) ref
+  field_string_paren_ref     : (ColorCodeRef option -> string -> string) ref,
+  field_string_list_ref      : (ColorCodeRef option -> string -> string) ref,
+  field_string_charquote_ref : (ColorCodeRef option -> string -> string) ref,
+  field_string_textquote_ref : (ColorCodeRef option -> string -> string) ref,
+  field_string_textantiq_ref : (ColorCodeRef option -> string -> string) ref,
+  field_string_termquote_ref : (ColorCodeRef option -> string -> string) ref,
+  field_string_termantiq_ref : (ColorCodeRef option -> string -> string) ref,
+  field_string_variantiq_ref : (ColorCodeRef option -> string -> string) ref
 }
 
 (*
@@ -304,7 +310,7 @@ Building of the printing functions:
 fun build_encoding (ce:CharacterEncodingName) : builtEncoding =
   let
     val pr : AUP -> QuotationSymbol = (project ce)
-    fun useRAUP (r:AUP ref) : ColorCodeRef -> string -> string = (useQS (pr (!r)))
+    fun useRAUP (r:AUP ref) : ColorCodeRef option -> string -> string = (useQS (pr (!r)))
   in
     {
       field_string_paren_ref     = ref (useRAUP AUP_Paren_ref    ),
@@ -538,7 +544,7 @@ val s28  ="\027(0\120\027(B"
 
 fun print_endl s = print (s^(!ENDL));
 
-fun parenf flag s = (if flag then string_paren (ref Color_Off) s else s);
+fun parenf flag s = (if flag then string_paren NONE(*SOME (ref Color_Off)*) s else s);
 
 
 (*
