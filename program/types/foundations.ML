@@ -4,6 +4,18 @@ fun strquote s = ("\"" ^ s ^ "\"");
 (** unicode smart quotation function: **)
 val strquote = string_textquote NONE;
 
+    fun VCtx ce = VSmall_Obj (EInject (HSR (SDpCtx ce)));
+
+    fun VCtx_Expression ce =
+    (
+      let
+        val ce0 = (EInject (HLR (VCtx (ce))))
+      in
+        VSmall_Obj (EInject (HSR (SDpExpression ce0)))
+      end
+    );
+
+
 val asdfg = 1;
 
 val demo_show_types = ref (asdfg = 0);
@@ -2446,6 +2458,32 @@ fun if_then_else_def () = (
             )
             )))
     ;
+    
+    
+    val fm_FV = (
+              (EInject (HC (CpFV
+                (EInject (HInject
+                  (EInject (HLR (VCtx_Expression             
+                    (ELazy (EVar vG))
+                  )))
+                ))
+              )))
+
+    );
+    
+    val x_notin_FV = (
+        (EInject (HP (TpNeg
+          (EInject (HP (TpIn
+          (
+            (EInject (HC (CpEnc
+              (EVar vx)(**TODO FIX, IT MUST BE EMBEDDED!**)
+            )))
+          ,
+            fm_FV
+          )
+          )))
+        )))
+    );
 
     val fir = (
             (EInject (HP (TpAnd
@@ -2521,6 +2559,8 @@ fun if_then_else_def () = (
       )
     );
     val _ = Truth.Expression.show f_if_then_else_def;
+    val _ = print_endl "(ToDo: Add \"typeof(if b then t1 else t2) := [| simple_if b then typeof(t1) else typeof(t2) fi |]\"; simple_if is an instance using polymorphic over one metatype variable; The expression inside [|-|] brackets has type Type.)";
+    
   in
     ()
   end
@@ -3354,19 +3394,6 @@ fun example_predicate_logic () = (
       "Generalisation (WIP)"
     );
 
-    fun VCtx ce = VSmall_Obj (EInject (HSR (SDpCtx ce)));
-
-
-
-    fun VCtx_Expression ce =
-    (
-      let
-        val ce0 = (EInject (HLR (VCtx (ce))))
-      in
-        VSmall_Obj (EInject (HSR (SDpExpression ce0)))
-      end
-    );
-
     val f000 = (
             (EInject (HP (TpNeg
             (EInject (HP (TpIn
@@ -3376,18 +3403,18 @@ fun example_predicate_logic () = (
               )))
             (*(TyVariable_id (vx,EVar vA))*)
             ,
-            (EInject (HC (CpFV
-            (**) (EInject (HInject (**)
+              (EInject (HC (CpFV
+                (EInject (HInject
             (*nogood
             (EInject (HLR (VCtx (ELazy (EVar vG))))) (*TODO*)
             *)
-            (EInject (HLR (VCtx_Expression 
+                  (EInject (HLR (VCtx_Expression 
             
-            (ELazy (EVar vG))
+                    (ELazy (EVar vG))
             
-            ))) (*TODO*)
-            (**) )) (**)
-            )))
+                  ))) (*TODO*)
+                ))
+              )))
             )
             )))
             )))
