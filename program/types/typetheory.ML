@@ -333,7 +333,7 @@ type 'Char_Expre erpxE_list_Expre =
 
 type String   = Char_Expre erpxE_list_Expre sion;
 
-type Variable_WEXPRESSION = String Expression;
+type Variable_WEXPRE sion = String Expression;
 *)
 
 (*****
@@ -710,8 +710,8 @@ datatype
   "a:Variable -> Term"
   where Term = Large.Obj.Expression
   )
-  (*RSubst of Variable_WEXPRESSION * Large_Obj_Expre sion*)
-  "| ULet of Variable_WEXPRESSION * Large_Obj_Expre sion"
+  (*RSubst of Variable_WEXPRE sion * Large_Obj_Expre sion*)
+  "| ULet of Variable_WEXPRE sion * Large_Obj_Expre sion"
   "| ELet of Restr_t * Large_Obj_Expre sion"
   "| VLet of 'VARIABLE * 'Large_Obj_EXPRESSION * 'Large_Obj_EXPRESSION"
   "| VUpd of 'VARIABLE * 'Large_Obj_EXPRESSION"
@@ -1063,7 +1063,7 @@ For the expression:
 
 "
 Class_Truth_Fn_Expre =?= Fm_LBound
-                    === (LVariable_WEXPRESSION * Fm)
+                    === (LVariable_WEXPRE sion * Fm)
 "
 **)
 
@@ -1546,7 +1546,7 @@ and
       Truth_Expre sion,
       Prf,
       Ctx_Expre sion,
-      Variable_WEXPRESSION,
+      Variable_WEXPRE sion,
       Theory_Expre sion,
       Large_Obj_Expre sion,
       Large_Col_Expre sion,
@@ -1695,12 +1695,12 @@ and
      Name of String_t
 and
 **)
-  Variable_WEXPRESSION =
+  Variable_WEXPRE (*sion*) =
      Name of String_t
 and
   Variable_Expre =
       HName of String_Expre sion
-   |  tmp_Variable_WEXPRESSION of Variable_WEXPRESSION
+   |  tmp_Variable_WEXPRESSION of Variable_WEXPRE sion
 (** ******)
 
 (***** UNUSUAL
@@ -1715,7 +1715,7 @@ and
 ******)
 and
   LVariable_WEXPRESSION =
-    LVariable_id of Variable_WEXPRESSION
+    LVariable_id of Variable_WEXPRE sion
 and
   LVariable_Expre =
     LVariable_Expre_id of Variable_Expre
@@ -1729,7 +1729,7 @@ DO NOT USE THIS:
 )
 ***)
   TyVariable_WEXPRESSION(*_old*) =
-    TyVariable_id of Variable_WEXPRESSION * (Large_Col_Expre sion)
+    TyVariable_id of (Variable_WEXPRE sion) * (Large_Col_Expre sion)
 and
 (**
   TyVariable_Expre = (**OK but no need**)
@@ -1747,7 +1747,7 @@ and
   *)
   'a_expre sion = (** Type that adds variables and delayed computations. **)
   (*Variable: (EVar "х") represents (x:'a expression)*)
-    EVar    of Variable_WEXPRESSION(* Variables for expressions! (not for 'a). NO! for 'a*)
+    EVar    of Variable_WEXPRE sion(* Variables for expressions! (not for 'a). NO! for 'a*)
 (**
     The displayed type of such variables must be "'a",
     because otherwise it is not in unison with a displayed
@@ -1768,7 +1768,7 @@ and
   | ESubst  of
         ('a_expre sion)
       * (Large_Obj_Expre sion)
-      * (Variable_WEXPRESSION)(**TODO**)
+      * (Variable_WEXPRE sion)(**TODO**)
  (**
  Technically "Variable_WEXPRESSION" is the appropriate type here.
  But it is not an expression type.
@@ -1909,7 +1909,7 @@ and Family_Expre =
 and
   (** Type of substitutions: (it is not part of the language) **)
   Restr_t =
-     RSubst of Variable_WEXPRESSION * Large_Obj_Expre sion
+     RSubst of Variable_WEXPRE sion * Large_Obj_Expre sion
 and
   Restr_Expre =
     HRSubst of (Variable_Expre sion)
@@ -1950,14 +1950,9 @@ type TyVarList = BoundVars;
 *)
 
 (*-----------------------------*)
-type   Variable   = Variable_WEXPRESSION;
+type   Variable   = Variable_WEXPRE sion;
 type Large_Type_t = Large_Col_Expre sion;
-(**0
-type TyVariable_WEXPRESSION = Variable * Large_Type_t;
 
-datatype 'at TyBound =
-  TyBind of TyVariable_WEXPRESSION * 'at;
-0**)
 type TyVariable = TyVariable_WEXPRESSION;
 type 'a_Expression TyBound = 'a_Expression TyBound_t;
 
@@ -2190,7 +2185,7 @@ type 'a CongSpec =
   field_a        : (*Large_Type*)Large_Col_Expre sion,
   field_a_isFree : isFree_state -> 'a -> bool,
   field_conve    : Large_Obj_Expre sion        -> 'a,
-  field_ko       : Variable_WEXPRESSION     -> 'a
+  field_ko       : Variable_WEXPRE sion     -> 'a
 };
 
 (*
@@ -2957,7 +2952,7 @@ type String = String.t;
 structure Variable_Base (*: Type_Base_0*) = Display(
 struct
   val sName  = ("Variable");
-  type t     = Variable_WEXPRESSION;
+  type t     = Variable_WEXPRE sion;
   type Expre = Variable_Expre;
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor (U_WIP "Variable_Base"))));

@@ -241,7 +241,7 @@ fun vari (s:String) : String.Expression / Variable =
  noVariable_id (EInject (String_to_Expre s));
 *)
 (*** USUAL **)
-fun vari (s:String) : Variable = Name s;
+fun vari (s:String) : Variable = (EInject (Name s));
 (** ***)
 
 (*** UNUSUAL **
@@ -677,7 +677,7 @@ No type -- is a problem!
 (**** USUAL **)
 fun Variable_dStr (dsz:dStr.state) (v:Variable) : string = (
   case v of
-    (Name (es:String(*_Expression*))) => (
+    (EInject (Name (es:String(*_Expression*)))) => (
   let
      val s = (*smart_*)(*String.Expression.dStr*)
      (*(String.dStr dsz es)*)
@@ -6032,10 +6032,10 @@ in
         RSubst (v, va) => (* change "VClass t" into "va" *)
       case v of
         (* namelvl (vna, vlvl,h) => *)
-        Name vna =>
+        (EInject (Name vna)) =>
       case x of
         (* namelvl (xna, xlvl,h) => *)
-        Name xna =>
+        (EInject (Name xna)) =>
       let
         val t = (conve va)
       in
