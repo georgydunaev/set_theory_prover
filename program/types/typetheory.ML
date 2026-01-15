@@ -30,7 +30,7 @@ datatype VarStatus =
 
 [ ] (Maybe) Add "W, [] |- < ... >" after "\forall A:Type, " in the instantiation rule.
 
-[ ] Get rid of AnyBound abstraction completely: it obscures the meaning.
+[Done] Get rid of AnyBound abstraction completely: it obscures the meaning.
 
 [ ] Instead of Variable_t from AnyBound, use Variable.Expression together with a panic mode: raise an exception if a type is needed, but it is impossible to deduct it. Maybe also a special color for variables for displaying of unknown type?
 Such approach may be called "hidden expressions", when some aeguments are expressions, but are in a sppecial way displayed as objectes.
@@ -341,14 +341,6 @@ SYNONYMS
 
 ******)
 
-
-datatype (
-    'AnyVariable,
-   'a_Expression
-  ) AnyBound_p =
-    AnyBind of 'AnyVariable * 'a_Expression
-;
-
 (****)
 (* TODO
 datatype Small_Type_LBound_Expre =
@@ -571,7 +563,7 @@ datatype
 
   |   PComprAx_prf  of
     'Truth_Expression_LBound
-(*    ('LVariable, 'Truth_EXPRESSION) AnyBound_p *)
+(*    ('LVariable * 'Truth_EXPRESSION)  *)
 
   |  PEpsIndAx_prf  of  'Class_Expression_EXPRESSION
   |  PPowSetAx_prf  of  'Class_Expression_EXPRESSION
@@ -1147,26 +1139,26 @@ and Char_List_Expression =
 and 'a_Expression LBound_t =
   LBound_id of
     (
-        LVariable_t,
+        LVariable_t *
       'a_Expression
-    ) AnyBound_p
+    )
 (*DEL
 and 'a_Expression_Expression LBound_Expre =
   LBound_Expre_id of
     (
-        LVariable_Expression,
+        LVariable_Expression *
       'a_Expression_Expression
-    ) AnyBound_p*)
+    ) *)
 and 'a_Expression_Expre erpxE_LBound_Expre = (**Del*)
   HLB of
     (
-          LVariable_Expre sion,
+          LVariable_Expre sion *
       'a_Expression_Expre sion
-    ) AnyBound_p
+    )
 and LPredicate_t =
   LPredicate_id of
     (
-       Truth_Expre sion LBound_t,(** don't add expression *)
+       Truth_Expre sion LBound_t,
        Large_Col_Expre sion
     ) LPredicate_p
 (************ DISCONTINUED*)
@@ -1184,22 +1176,22 @@ Reason: Since LPredicate is already consists of expressions, it is possible to u
 and 'a_Expression TyBound_t =
   TyBound_id of
     (
-       TyVariable_t,(** make expression *)
+       TyVariable_t * (** make this expression different: separately Variable, separately Type *)
       'a_Expression
-    ) AnyBound_p
+    )
 and 'a_Expression_Expre erpxE_TyBound_Expre = (**OBSOLETE**)
   HTyB of
     (
-         TyVariable_Expre sion,
+         TyVariable_Expre sion *
       'a_Expression_Expre sion
-    ) AnyBound_p
+    )
 and 'a_Expre erpxE_TB_Expre =
 (** both: a variable and a type are stored as expressions **)
   HTB of
     (
-         TV_Expre sion,
+         TV_Expre sion *
          'a_Expre sion
-    ) AnyBound_p
+    )
 and TyPredicate_t =
   TyPredicate_id of
     (
@@ -1906,10 +1898,6 @@ and
   Value === Large.Obj.Expression
 
   (Variable_Expre sion) * (Value_Expre sion)
-*)
-
-(*
-type 'at LBound_t = (LVariable, 'at) AnyBound_p;
 *)
 
 (************)

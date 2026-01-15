@@ -2257,8 +2257,8 @@ val  LBind :  LVariable * 'b -> ( LVariable, 'b) AnyBound_p
 val TyBind : TyVariable * 'b -> (TyVariable, 'b) AnyBound_p
  = AnyBind;
 **)
-fun  LBind x y = ( LBound_id (AnyBind (x,y)));
-fun TyBind x y = (TyBound_id (AnyBind (x,y)));
+fun  LBind x y = ( LBound_id ((**AnyBind**) (x,y)));
+fun TyBind x y = (TyBound_id ((**AnyBind**) (x,y)));
 
 
 fun Bind0 (v:Variable) (f:Truth.Expression)
@@ -2401,7 +2401,7 @@ fun Exis ((TyVariable_id (v,ty)):TyVariable) f =
 **)
 (*DELETE LATER
 (* monstrosity: *)
-fun fntmp v f = LPredicate_id (LTpDef (LBound_id (AnyBind ((LVariable_id v),f))))
+fun fntmp v f = LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVariable_id v),f))))
 
 fun Fora (TyVariable_id (v,ty):TyVariable) f =
   FFora (ty, (fntmp v f));
@@ -2410,9 +2410,9 @@ fun Exis (TyVariable_id (v,ty):TyVariable) f =
 *)
 
 fun Fora (vty:TyVariable) f =
-  FFora (Fm_TyBound_id (TyBound_id (AnyBind (vty, f))));
+  FFora (Fm_TyBound_id (TyBound_id ((**AnyBind**) (vty, f))));
 fun Exis (vty:TyVariable) f =
-  FExis (Fm_TyBound_id (TyBound_id (AnyBind (vty, f))));
+  FExis (Fm_TyBound_id (TyBound_id ((**AnyBind**) (vty, f))));
 
 (**)
 
@@ -3814,7 +3814,7 @@ fun
   ((LBound_id bvf):Truth.Expression LBound)
   : string = (
   case bvf of
-    (AnyBind (LVariable_id v, f)) =>
+    ((**AnyBind**) (LVariable_id v, f)) =>
       (
         DisplayedTyVariable_dStr (dsz:dStr.state) (TyVariable_id (v,ty))
       )
@@ -3966,9 +3966,9 @@ fun Class_Expre_dStr (dsz:dStr.state) ((HC X):Class.Expre) : string =
   (*| CpKappa (LBind (v,f)) => "{"^(Class.Expression.dStr [(v,OpClass)] (CEVar v))^"|"^(Truth_Expression_dStr ((v,OpClass)::bound) f)^"}"*)
 (**reminder
 
-fun fntmp v f = LPredicate_id (LTpDef (LBound_id (AnyBind ((LVariable_id v),f))))
+fun fntmp v f = LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVariable_id v),f))))
 
-fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id (AnyBind ((LVariable_id v),f)))) => (v,f)
+fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVariable_id v),f)))) => (v,f)
 
 *)
 (**REJECTED
@@ -3991,11 +3991,11 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id (AnyBind ((LVariable
 **)
 (**REJECTED
 (** older **)
-  | CpKappa (EInject (HInject (Fm_LBound_id (LBound_id (AnyBind (LVariable_id v,f)))))) =>
+  | CpKappa (EInject (HInject (Fm_LBound_id (LBound_id ((**AnyBind**) (LVariable_id v,f)))))) =>
 **)
-  | CpKappa (Fm_LBound_id (LBound_id (AnyBind (LVariable_id v,f)))) =>
+  | CpKappa (Fm_LBound_id (LBound_id ((**AnyBind**) (LVariable_id v,f)))) =>
 (*
-  | CpKappa (LPredicate_id (LTpDef (LBound_id (AnyBind ((LVariable_id v),f))))) =>
+  | CpKappa (LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVariable_id v),f))))) =>
 *)
   let
     val  ty1 = (TClass)
@@ -4291,9 +4291,9 @@ fun Truth_Expre_dStr (dsz:dStr.state) ((HP x):Truth.Expre) : string = (
 
 (LBind (v, f))
 =
-(LBound_id (AnyBind  ((LVariable_id v), f)))
+(LBound_id ((**AnyBind**)  ((LVariable_id v), f)))
 *)
-    | TpExis (ty, LPredicate_id (LTpDef (LBound_id (AnyBind  ((LVariable_id v), f))))) =>
+    | TpExis (ty, LPredicate_id (LTpDef (LBound_id ((**AnyBind**)  ((LVariable_id v), f))))) =>
   let
     val vty = (TyVariable_id (v,ty))
   in 
@@ -4308,7 +4308,7 @@ fun Truth_Expre_dStr (dsz:dStr.state) ((HP x):Truth.Expre) : string = (
 (*
  | TpYExis (
    TyPredicate_id (TyTpDef (
-     TyBound_id (AnyBind  ((TyVariable_id (v,ty)), f))
+     TyBound_id ((**AnyBind**)  ((TyVariable_id (v,ty)), f))
    ))
  ) =>
   let
@@ -4319,7 +4319,7 @@ fun Truth_Expre_dStr (dsz:dStr.state) ((HP x):Truth.Expre) : string = (
 DELETE LATER*******)
     | TpFora (
        Fm_TyBound_id (
-         TyBound_id (AnyBind (
+         TyBound_id ((**AnyBind**) (
          (TyVariable_id (v, ty))(*vty*), f))
        )
       ) =>
@@ -4346,7 +4346,7 @@ in
 end
     | TpExis (
        Fm_TyBound_id (
-         TyBound_id (AnyBind (vty, f))
+         TyBound_id ((**AnyBind**) (vty, f))
        )
       ) =>
       parenf flag (
@@ -4369,7 +4369,7 @@ end
     (** OLDCODE
     | TpUniq (
        Fm_TyBound_id (
-         TyBound_id (AnyBind (vty, f))
+         TyBound_id ((**AnyBind**) (vty, f))
        )
       ) =>
       parenf flag (
@@ -4426,7 +4426,7 @@ end
     **)
     | TpUniq (
        Fm_TyBound_id (
-         TyBound_id (AnyBind (vty, f))
+         TyBound_id ((**AnyBind**) (vty, f))
        )
       ) =>
       parenf flag (
@@ -4443,7 +4443,7 @@ end
 
     | TpExisUniq (
        Fm_TyBound_id (
-         TyBound_id (AnyBind (vty, f))
+         TyBound_id ((**AnyBind**) (vty, f))
        )
       ) =>
       parenf flag (
@@ -4608,7 +4608,7 @@ end
     (** OBSOLETE
     | TpSubst3 (bf,loe) => (*of 'K_Truth_Fn * 'Value*) (
       case bf of
-        Fm_TyBound_id (TyBound_id (AnyBind (vty, pe))) => (
+        Fm_TyBound_id (TyBound_id ((**AnyBind**) (vty, pe))) => (
       case vty of
         TyVariable_id (v,ty) => (
           parenf flag (
@@ -5137,8 +5137,8 @@ in
   (
   case B of
 (*    LBind (namelvl (v,no,h),f) => *)
-(* "(LBind ,,,)" === "(LBound_id (AnyBind ... ))"  *)
-    (LBound_id (AnyBind  ((LVariable_id v), f))) =>
+(* "(LBind ,,,)" === "(LBound_id ((**AnyBind**) ... ))"  *)
+    (LBound_id ((**AnyBind**)  ((LVariable_id v), f))) =>
 (
       if ((Variable_eq w v) andalso (et = ty)) then
         false
@@ -5915,7 +5915,7 @@ fun TLBound_simSubst
   (B:'a LBound)
   : ('a LBound) option =
   case B of
-    (LBound_id (AnyBind (LVariable_id vvm, ff))) =>
+    (LBound_id ((**AnyBind**) (LVariable_id vvm, ff))) =>
   let val mtvv = TyVariable_id (vvm,et) in
         (Option.map (LBind (LVariable_id vvm)) (A_simSubst (LBound_state mtvv ssz) ff))
   end
@@ -6456,7 +6456,7 @@ fun Fm_TyBound_simSubst
     (b_vty_B:Fm_TyBound_t)
     : Fm_TyBound_t option = (
   case b_vty_B of
-    Fm_TyBound_id (TyBound_id (AnyBind (vty, f))) => (
+    Fm_TyBound_id (TyBound_id ((**AnyBind**) (vty, f))) => (
   case vty of 
     TyVariable_id (v,ty) => (
   let
@@ -6465,7 +6465,7 @@ fun Fm_TyBound_simSubst
   in
     case newfopt of
       SOME newf => SOME (
-        Fm_TyBound_id (TyBound_id (AnyBind (wty, newf)))
+        Fm_TyBound_id (TyBound_id ((**AnyBind**) (wty, newf)))
       )
     | NONE => NONE
   end
@@ -7878,8 +7878,8 @@ fun ComprAx_Stmt_Expression
   (bphi:Truth.Expression(*REJ4.Expression*) LBound)
   : Stmt.Expression =
   case bphi of
-  (**fun  LBind x y = ( LBound_id (AnyBind (x,y))); *)
-    (LBound_id (AnyBind ((LVariable_id W'), ((*EInject*) ((*HInject*) phi))))) =>
+  (**fun  LBind x y = ( LBound_id ((**AnyBind**) (x,y))); *)
+    (LBound_id ((**AnyBind**) ((LVariable_id W'), ((*EInject*) ((*HInject*) phi))))) =>
   let
     val W = CEVar W';
     val f = (Iff (In W (CKappa ((*EInject*) ((*HInject*) (Fm_LBound_id bphi))))) (And (Set W) phi))
@@ -8605,10 +8605,10 @@ fun ForaR_tac (y:Variable)(*(ty:Large.Type)*)(g:Goal) : Goal list * Validation =
 
 
   (case Kon of
-    TpFora (Fm_TyBound_id (TyBound_id (AnyBind (TyVariable_id (x,ty), A)))) =>
+    TpFora (Fm_TyBound_id (TyBound_id ((**AnyBind**) (TyVariable_id (x,ty), A)))) =>
 (**DEL
   (case Kon of
-    TpFora (ty,(LPredicate_id (LTpDef (LBound_id (AnyBind (LVariable_id x,A)))))) =>
+    TpFora (ty,(LPredicate_id (LTpDef (LBound_id ((**AnyBind**) (LVariable_id x,A)))))) =>
 **)
   (
   if (disj_list (map (Truth.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) ( ((Fora (TyVariable_id (x,ty)) A)(*is it necessary?yes!*)::Ant)))) then
@@ -8764,10 +8764,10 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation =
 (**DEL
   (case ExA of
     (*TpExis (ty,(LBind (x,A))) =>*)
-    TpExis (ty, (LPredicate_id (LTpDef (LBound_id (AnyBind (LVariable_id x,A)))))) =>
+    TpExis (ty, (LPredicate_id (LTpDef (LBound_id ((**AnyBind**) (LVariable_id x,A)))))) =>
 **)
   (case ExA of
-    TpExis (Fm_TyBound_id (TyBound_id (AnyBind (TyVariable_id (x,ty), A)))) =>
+    TpExis (Fm_TyBound_id (TyBound_id ((**AnyBind**) (TyVariable_id (x,ty), A)))) =>
   (
   if (disj_list (map (Truth.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) ((EInject (HP B))::(EInject (HP ExA))::l))) then
     raise (excErr "ExisL_tac: a free variable chosen!")
@@ -8854,10 +8854,10 @@ fun ForaL_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
 (**DEL
   (case FxA of
    (*TpFora (ty,(LBind (x,A))) =>*)
-     TpFora (ty,(LPredicate_id (LTpDef (LBound_id (AnyBind (LVariable_id x,A)))))) =>
+     TpFora (ty,(LPredicate_id (LTpDef (LBound_id ((**AnyBind**) (LVariable_id x,A)))))) =>
 **)
   (case FxA of
-    TpFora (Fm_TyBound_id (TyBound_id (AnyBind (TyVariable_id (x,ty), A)))) =>
+    TpFora (Fm_TyBound_id (TyBound_id ((**AnyBind**) (TyVariable_id (x,ty), A)))) =>
 (
   let
     val Atx_opt = (Truth_Expression_subst va Nat.zero x A)
@@ -8915,10 +8915,10 @@ fun ExisR_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
     ))) =>
 (**DEL
   (case Kon of
-    TpExis (ty, (LPredicate_id (LTpDef (LBound_id (AnyBind (LVariable_id x,A)))))) => (
+    TpExis (ty, (LPredicate_id (LTpDef (LBound_id ((**AnyBind**) (LVariable_id x,A)))))) => (
 **)
   (case Kon of
-    TpExis (Fm_TyBound_id (TyBound_id (AnyBind (TyVariable_id (x,ty), A)))) => (
+    TpExis (Fm_TyBound_id (TyBound_id ((**AnyBind**) (TyVariable_id (x,ty), A)))) => (
 (*    FExis (ty,(LBind (x,A))) => *)
   let
     val Atx_opt = (Truth_Expression_subst va Nat.zero x A)
@@ -9738,10 +9738,10 @@ fun inst (va:Large.Obj.Expression)(th:Thm): Thm =
 (**DEL
           TpFora (
             ty,
-            (LPredicate_id (LTpDef (LBound_id (AnyBind  (LVariable_id x,B)))))
+            (LPredicate_id (LTpDef (LBound_id ((**AnyBind**)  (LVariable_id x,B)))))
           )
 **)
-    TpFora (Fm_TyBound_id (TyBound_id (AnyBind (TyVariable_id (x,ty), B))))
+    TpFora (Fm_TyBound_id (TyBound_id ((**AnyBind**) (TyVariable_id (x,ty), B))))
         )))))
       )
     ))) => (

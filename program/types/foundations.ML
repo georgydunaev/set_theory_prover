@@ -147,7 +147,7 @@ val k_classterm001 = (
     val internal = (
        (EInject (H_Fm_TyBound (
        (EInject (HTyB (
-       AnyBind
+       (**AnyBind**)
        (
          evty
        ,
@@ -172,7 +172,7 @@ fun class_comprehension_axm () = (
         (ELazy (EVar vk))
       ,
         (EInject (HC (CpKappa ((*EInject*) ((*HInject*) 
-          (Fm_LBound_id (LBound_id (AnyBind
+          (Fm_LBound_id (LBound_id ((**AnyBind**)
           (
             (LVariable_id vx)
           ,
@@ -436,7 +436,7 @@ fun empty_set_def () = (
       ,
       (EInject (HC (CpKappa ((*EInject*) ((*HInject*)
       
-(Fm_LBound_id (LBound_id (AnyBind
+(Fm_LBound_id (LBound_id ((**AnyBind**)
       (
         (LVariable_id vx)
       ,
@@ -470,7 +470,7 @@ fun universal_class_def () = (
       ,
       (EInject (HC (CpKappa ((*EInject*) ((*HInject*) 
 (**
-(Fm_TyBound_id (TyBound_id (AnyBind
+(Fm_TyBound_id (TyBound_id ((**AnyBind**)
       (
         (TyVariable_id (vx,TClass))
       ,
@@ -478,7 +478,7 @@ fun universal_class_def () = (
       )
 )))
 **)
-(Fm_LBound_id (LBound_id (AnyBind
+(Fm_LBound_id (LBound_id ((**AnyBind**)
       (
         (LVariable_id vx)
       ,
@@ -1224,7 +1224,7 @@ fun uniq_def () = (
     val ant = (
       (EInject (HP (TpUniq 
 
-(Fm_TyBound_id (TyBound_id (AnyBind
+(Fm_TyBound_id (TyBound_id ((**AnyBind**)
       (
         (TyVariable_id (vz, TClass))
       ,
@@ -1250,7 +1250,7 @@ fun uniq_def () = (
     val internal = (
        (EInject (H_Fm_TyBound (
        (EInject (HTyB (
-       AnyBind
+       (**AnyBind**)
        (
          evty
        ,
@@ -1273,7 +1273,7 @@ fun uniq_def () = (
 
 (**REJ internal **)
 (**)
-(Fm_TyBound_id (TyBound_id (AnyBind
+(Fm_TyBound_id (TyBound_id ((**AnyBind**)
       (
         (TyVariable_id (vz, TClass))
       ,
@@ -1290,7 +1290,7 @@ fun uniq_def () = (
       (EInject (HP (TpSubst3
 
 (
-  (Fm_TyBound_id (TyBound_id (AnyBind
+  (Fm_TyBound_id (TyBound_id ((**AnyBind**)
       (
         (TyVariable_id (vz, TClass))
       ,
@@ -1310,7 +1310,7 @@ fun uniq_def () = (
       (EInject (HP (TpSubst
 
 (
-  (Fm_TyBound_id (TyBound_id (AnyBind
+  (Fm_TyBound_id (TyBound_id ((**AnyBind**)
       (
         (TyVariable_id (vz, TClass))
       ,
@@ -1488,7 +1488,7 @@ fun unary_union_def () = (
     val eyyinKxiny = (
       (EInject (HP (TpExis
 
-(Fm_TyBound_id (TyBound_id (AnyBind
+(Fm_TyBound_id (TyBound_id ((**AnyBind**)
       (
         (TyVariable_id (vy, TClass))
       ,
@@ -1502,7 +1502,7 @@ fun unary_union_def () = (
     val rhs = (
        (EInject (HC (CpKappa ((*EInject*) ((*HInject*) 
 
-(Fm_LBound_id (LBound_id (AnyBind
+(Fm_LBound_id (LBound_id ((**AnyBind**)
       (
         (LVariable_id vx)
       ,
@@ -1570,7 +1570,7 @@ fun big_domain_def () = (
     val efpa = (
       (EInject (HP (TpExis
 
-(Fm_TyBound_id (TyBound_id (AnyBind
+(Fm_TyBound_id (TyBound_id ((**AnyBind**)
       (
         (TyVariable_id (vb, TClass))
       ,
@@ -1584,7 +1584,7 @@ fun big_domain_def () = (
     val rhs = (
        (EInject (HC (CpKappa ((*EInject*) ((*HInject*) 
 
-(Fm_LBound_id (LBound_id (AnyBind
+(Fm_LBound_id (LBound_id ((**AnyBind**)
       (
         (LVariable_id vx)
       ,
@@ -1626,7 +1626,7 @@ fun exis_uniq_def () = (
     val ant = (
       (EInject (HP (TpExisUniq 
 
-(Fm_TyBound_id (TyBound_id (AnyBind
+(Fm_TyBound_id (TyBound_id ((**AnyBind**)
       (
         (TyVariable_id (vx, TClass))
       ,
@@ -1640,7 +1640,7 @@ fun exis_uniq_def () = (
     val kon1 = (
       (EInject (HP (TpExis
 
-(Fm_TyBound_id (TyBound_id (AnyBind
+(Fm_TyBound_id (TyBound_id ((**AnyBind**)
       (
         (TyVariable_id (vx, TClass))
       ,
@@ -1658,7 +1658,7 @@ fun exis_uniq_def () = (
 internal
 **)
 (**)
-(Fm_TyBound_id (TyBound_id (AnyBind
+(Fm_TyBound_id (TyBound_id ((**AnyBind**)
       (
         (TyVariable_id (vx, TClass))
       ,
@@ -1672,7 +1672,7 @@ internal
     val eyyinKxiny = (
       (EInject (HP (TpUniq
 
-(Fm_TyBound_id (TyBound_id (AnyBind
+(Fm_TyBound_id (TyBound_id ((**AnyBind**)
       (
         (TyVariable_id (vy, TClass))
       ,
@@ -1761,7 +1761,7 @@ fun on_def () = (
           (EInject (HC (CpOn  )))
         ,
           (EInject (HC (CpKappa ((*EInject*) ((*HInject*) 
-            (Fm_LBound_id (LBound_id (AnyBind
+            (Fm_LBound_id (LBound_id ((**AnyBind**)
               (
                 (LVariable_id vw)
               ,
@@ -1841,7 +1841,7 @@ fun card_def () = (
         (EInject (HC (CpInter
         (EInject (HC (CpKappa ((*EInject*) ((*HInject*) 
 
-(Fm_LBound_id (LBound_id (AnyBind
+(Fm_LBound_id (LBound_id ((**AnyBind**)
       (
         (LVariable_id va)
       ,
@@ -1917,7 +1917,7 @@ fun singleton_def () = (
     val kon = (
       (EInject (HP (TpExisUniq
 
-(Fm_TyBound_id (TyBound_id (AnyBind
+(Fm_TyBound_id (TyBound_id ((**AnyBind**)
       (
         (TyVariable_id (vx, TClass))
       ,
@@ -2084,7 +2084,7 @@ fun concentrated_def () = (
 
       (EInject (HP (TpExisUniq
 
-(Fm_TyBound_id (TyBound_id (AnyBind
+(Fm_TyBound_id (TyBound_id ((**AnyBind**)
       (
         (TyVariable_id (vy, TClass))
       ,
@@ -2523,7 +2523,7 @@ fun if_then_else_def () = (
     val kon = (
           (EInject (HC (CpKappa ((*EInject*) ((*HInject*) 
 
-(Fm_LBound_id (LBound_id (AnyBind
+(Fm_LBound_id (LBound_id ((**AnyBind**)
       (
         (LVariable_id vx)
       ,
@@ -2606,7 +2606,7 @@ fun value_def () = (
         (EInject (HC (CpUnion
         (EInject (HC (CpKappa ((*EInject*) ((*HInject*) 
 
-(Fm_LBound_id (LBound_id (AnyBind
+(Fm_LBound_id (LBound_id ((**AnyBind**)
       (
         (LVariable_id vs)
       ,
@@ -2681,7 +2681,7 @@ fun image_def () = (
     val kon = (
       (EInject (HC (CpKappa ((*EInject*) ((*HInject*) 
       (
-(Fm_LBound_id (LBound_id (AnyBind
+(Fm_LBound_id (LBound_id ((**AnyBind**)
       (
         (LVariable_id vb)
       ,
@@ -3282,7 +3282,7 @@ fun example_predicate_logic () = (
     val OBSOLETE = 
         (EInject (HP (TpSubst3   
         (
-          (Fm_TyBound_id (TyBound_id (AnyBind (
+          (Fm_TyBound_id (TyBound_id ((**(**AnyBind**)**) (
             (TyVariable_id (vx,EVar vA))
             ,
             (EVar vphi)
