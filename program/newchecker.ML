@@ -709,7 +709,7 @@ fun Variable_Expre_dStr (dsz:dStr.state) (hv:Variable.Expre) : string = (
     s
   end
   )
-  |  tmp_Variable_t (v:Variable.t) => (Variable.dStr dsz v)
+  |  tmp_Variable_WEXPRESSION (v:Variable.t) => (Variable.dStr dsz v)
 );
 Variable.Expre.dStr_ref := Variable_Expre_dStr;
 (** USUAL ENDS ****)
@@ -768,7 +768,7 @@ fun Variable_Expre_dStr (dsz:dStr.state) (hv:Variable.Expre) : string = (
     s
   end
   )
-  |  tmp_Variable_t (v:Variable.t) => (Variable.dStr dsz v)
+  |  tmp_Variable_WEXPRESSION (v:Variable.t) => (Variable.dStr dsz v)
 );
 Variable.Expre.dStr_ref := Variable_Expre_dStr;
 
@@ -2447,7 +2447,7 @@ fun Class_new v f = (
       (EInject
         (LVariable_Expre_id
           (*(HName ... )*)
-          (tmp_Variable_t v)        
+          (tmp_Variable_WEXPRESSION v)        
         )
       )
     , 
@@ -3979,7 +3979,7 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
       (EInject
         (LVariable_Expre_id
           (*(HName ... )*)
-          (tmp_Variable_t v)     
+          (tmp_Variable_WEXPRESSION v)     
         )
       )
     , 
@@ -5158,7 +5158,7 @@ fun LBound_isFree ifz = TLBound_isFree TClass ifz;
 type isFree.state =
 {
   field_bovar : BoundVars,
-  field_x:TyVariable_t,
+  field_x:TyVariable_WEXPRESSION,
   field_aqtcnt:Nat_t
 };
 **)
@@ -5460,7 +5460,7 @@ fun Class_Expre_isFree
       (EInject
         (LVariable_Expre_id
           (*(HName ... )*)
-          (tmp_Variable_t v)     
+          (tmp_Variable_WEXPRESSION v)     
         )
       )
     , 
