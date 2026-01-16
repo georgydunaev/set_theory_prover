@@ -6,6 +6,17 @@ PolyML.use "types/PreChar.ML";
 
 **)
 (*** Tasks: From High priority to low priority.
+
+[ ]
+Add the only metarule which violates levels, because 
+1) it is believed to be true
+2) it cannot be expressed via other rules like MP while preserving the "levels agreement".(which is "There are no references to the same term from, different levels" or sth like that)
+
+F |- <F |- \phi >
+-----------------
+F |- \phi
+
+
 [ ]
 
 typeof(<dependent_if b then [|t1|] else [|t2|] fi>)
@@ -1719,19 +1730,28 @@ and
   Name_Expre (*sion*) =
      Name of String_t
 **)
-(**
+
 
 (**
+A type of "simple strings"(expressions: vars & consts only)
+==========================
 Here it is decided that all strings are stored as constants and it is not possible to do manipulation with strings for variable names, because it would be an antipattern.
 **)
+(**
+"
+type SimpleString_t     = string;
+type SimpleString_Expre = string Enumeration_Expre;
 
-type String_t     = string;
-type String_Expre = string Enumeration_Expre;
-
+type String_t     = SimpleString_t;
+type String_Expre = SimpleString_Expre;
+"
+(it is commented, because it may be interesting to use richer string expressions than currently, such that absolutely everythng is an expression)
 **)
 
 (**
-Here it is decided negatively, whether it is possible to use variable of type string for names. (simpler, bot any choice may be okay)
+A type of variables' names.
+===========================
+Here it is decided negatively, whether it is possible to use variable of type string for names. (simpler, byt any choice may be okay)
 **)
 
 and Name_t     = IName       of String_t
@@ -1742,8 +1762,9 @@ type Name_t     ~ String_t;
 type Name_Expre ~ String_t Enumeration_Expre;
 *)
 (**
-The naming of constructors is unusualm because Variable_t pretends to be a basic type, while it is actually an expression, which is hidden.
+The naming of constructors is unusual, because Variable_t pretends to be a basic type, while it is actually an expression, which is hidden.
 Here it is decided positively, whether it is possible to antiquote variables.
+("anti-?")
 **)
 
 and Variable_t     = IVariable_t     of Name_Expre sion
@@ -1821,7 +1842,7 @@ and
   | ESubst  of
         (       'a_expre sion)
       * (Large_Obj_Expre sion)
-      * (     Variable_t)(**TODO**)
+      * ( Variable_t         )(**TODO**)
  (**
  Technically "Variable_WEXPRESSION" is the appropriate type here.
  But it is not an expression type.
