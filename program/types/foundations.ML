@@ -2443,6 +2443,11 @@ fun function_def () = (
 fun if_then_else_def () = (
   let
     open GlobVar;
+
+    (**previously: 
+    val varused = vx; **)
+    val varused = (EVar vv);
+    
     val _ = newsubsection (
       "A semantic definition of class-specific IF-THEN-ELSE functional symbol(WIP:side conditions)" (*functional symbol*)
     );
@@ -2476,7 +2481,7 @@ fun if_then_else_def () = (
           (EInject (HP (TpIn
           (
             (EInject (HC (CpEnc
-              (EVar vx)(**TODO FIX, IT MUST BE EMBEDDED!**)
+              (EVar varused)(**TODO FIX, IT MUST BE EMBEDDED!**)
             )))
           ,
             fm_FV
@@ -2492,7 +2497,7 @@ fun if_then_else_def () = (
             ,
               (EInject (HP (TpIn
               (
-                (EVar vx)
+                (EVar varused)(*(EVar vx)*)
               ,
                 (EVar vA)
               )
@@ -2511,7 +2516,7 @@ fun if_then_else_def () = (
           ,
             (EInject (HP (TpIn
             (
-              (EVar vx)
+              (EVar varused)
             ,
               (EVar vB)
             )
@@ -2519,13 +2524,13 @@ fun if_then_else_def () = (
           )
           )))
     );
-
+        
     val kon = (
           (EInject (HC (CpKappa ((*EInject*) ((*HInject*) 
 
 (Fm_LBound_id (LBound_id ((**AnyBind**)
       (
-        (LVariable_id vx)
+        (LVariable_id varused)
       ,
         ((*EInject*) ((*HInject*)
         (EInject (HP (TpOr

@@ -668,6 +668,29 @@ fun alvafu (dsz:dStr.state) (s:string) : string =
 ;
 **)
 
+
+fun anotherexpr tyv = (
+  case tyv of
+    TyVariable_id (v, ty) => TyVariable_id (v, addexpr ty) 
+);
+
+fun choosecolor (dsz:dStr.state) (tyv:TyVariable) = (
+  let
+    val isBinder = (#field_isBinder dsz)
+    val b = (List.exists (fn x => ((anotherexpr) x = tyv)) (#field_bound dsz));
+    val col = 
+      (
+        if (b orelse isBinder) then
+          BOUND_OBJ_VAR_COLOR
+        else
+          FREE_OBJ_VAR_COLOR
+      )
+  in
+      col
+  end
+);
+
+
 fun String2string s = s;
 
 (** TODO
@@ -675,26 +698,103 @@ No type -- is a problem!
 **)
 
 (**** USUAL **)
-fun Variable_dStr (dsz:dStr.state) (v:Variable) : string = (
+(** It prints explicitly a term of a type "Variable" **)
+(**)
+
+
+fun Name_Expre_dStr (dsz:dStr.state) (hv:Name_Expre) : string = (
+  case hv of
+    (Name r) => r
+);
+
+fun Variable_dStr (dsz:dStr.state) (v:Name_Expre sion) : string = (
+  sion_dStr dsz Name_Expre v
+);
+Variable.dStr_ref := Variable_dStr NONE;
+(**)
+(*
+(**"fun sion_dStr
+(stoty : Large_Col_Expre sion)
+  (a_EE_dStr: (dStr.state -> ('a_Expre sion expre sion) -> string) )
+  (a_Expre_dStr  : dStr.state -> 'a_Expre -> string)
+  (dsz:dStr.state)
+  (ae:'a_Expre sion)
+  : string = (
+"**)
+(**)
+        val iaee_str = 
+(
+sion_dStr 
+(addexpr stoty) (*(EVar (*GlobVar.vB*) (name "QQQ"))*)
+(fn _ => (fn _ => "todolater1"))
+(* (fn _ => (fn _ => "todolater2"))*)
+(Expression_Expre_dStr (addexpr stoty) ae_dStr)
+(** problem!!! (Expression_Expre_dStr stoty ae_dStr) **)
+dsz
+iaee
+)
+*)
+(*
+type Variable = Name_Expre sion;
+*)
+(*type VARIABLE = Name_Expre sion;*)
+(*
+hidden_Variable
+*)
+fun Variable_dStr tyv_opt (dsz:dStr.state) (v:Name_Expre sion) : string = (
   case v of
-    (EInject (Name (es:String(*_Expression*)))) => (
+    (EInject r) => (
   let
-     val s = (*smart_*)(*String.Expression.dStr*)
-     (*(String.dStr dsz es)*)
 
-       (String2string es);
+     (*(Name (es:String(*_Expression*)))*)
+    (**
+    val s = (*smart_*)(*String.Expression.dStr*)
+    (*(String.dStr dsz es)*)
 
-       
-     (* instead of (String_dStr dsz es) *)
+      (String2string es);
+    (* instead of (String_dStr dsz es) *)
+    **)
+    val s = (case r of Name s => s)
+(*    
+    val col = choosecolor dsz tyv
+    val t_str = Colorise col s
+*)
   in
     (*
     if (#field_already_variable dsz) then ("var("^s^")") else st
     *)
-    s
+    case tyv_opt of
+      NONE => s
+    | SOME tyv =>
+       (Colorise (choosecolor dsz tyv) s)
   end
   )
+  | _ => (** TODO CHANGE NAME of string_variantiq because is unrelated to string_termantiq **)
+  string_variantiq NONE (*SOME (ref Color_Off)*)  ((*"{|" ^*)
+(*(Variable_dStr dsz v)*)
+(**
+(Variable.Expression.dStr dsz 
+(EInject (HName 
+
+(EInject (HS
+
+))
+))
+(*
+((*EInject o HInject*) EInject ((*tmp_Variable_WEXPRESSION*) v)))
+*)
+**)
+(****)
+  case v of (** yes, again v **)
+    EVar w    => (Variable_dStr (SOME (TyVariable_id (TVariale, w))) dsz w)
+  | ELazy eew => "TBD" (*Variable.Expression.dStr dsz eew*)
+  | EInject _ => "Impossible case."
+  | _ => "(to be implemented)"
+(****)
+  (*^"|}"*) )
+
 );
-Variable.dStr_ref := Variable_dStr;
+Variable.dStr_ref := (*hidden_Variable*)(*VARIABLE_dStr*)Variable_dStr NONE;
 
 
 fun Variable_Expre_dStr (dsz:dStr.state) (hv:Variable.Expre) : string = (
@@ -756,7 +856,7 @@ fun Variable_dStr (dsz:dStr.state) (v:Variable) : string = (
   end
   )
 );
-Variable.dStr_ref := Variable_dStr;
+Variable.dStr_ref := Variable_dStr NONE;
 
 
 fun Variable_Expre_dStr (dsz:dStr.state) (hv:Variable.Expre) : string = (
@@ -785,10 +885,7 @@ val show_types : bool ref = ref true;
 (**)
 
 
-fun anotherexpr tyv = (
-  case tyv of
-    TyVariable_id (v, ty) => TyVariable_id (v, addexpr ty) 
-);
+
 
 fun colcover mid pare_color_opt b s1 us2 = (
   let
@@ -826,6 +923,7 @@ fun old_redcover b s1 us2 = (
 fun  redcover b = colcover "@" (SOME (ref IRed )) b;
 fun cyancover b = colcover ":" (SOME (ref ICyan)) b;
 
+
 (****************************************************)
 (****
 OPTIONAL/RED/STORED/SYNTACTIC typed variable printer:
@@ -835,8 +933,9 @@ case syn_tyv of
   TyVariable_id (v, ty) =>
   (
   let
+
+(*************
     val isBinder = (#field_isBinder dsz)
-    val s = (Variable.dStr dsz v);
     val b = (List.exists (fn x => ((anotherexpr) x = (*syn_*)tyv)) (#field_bound dsz));
 (*
     val another_tyv = TyVariable_id (v, addexpr ty)
@@ -849,7 +948,11 @@ case syn_tyv of
         else
           FREE_OBJ_VAR_COLOR
       )
-    val t_str = Colorise col s
+
+    val s = (Variable.dStr dsz v);
+    val t_str = Colorise col s; (* use state instead of this *)
+************)
+    val t_str = (hidden_Variable_dStr (SOME tyv) dsz v);
     val pare_color = ref IRed
   in
       (
@@ -1657,6 +1760,13 @@ val _ : unit =
   (String.Expression.dStr_ref : ((dStr.state) -> (String_Expre sion) -> string) ref)
   :=
   (sion_dStr TWoInPr String.Expression.Expression.dStr(*_ref*) String.Expre.dStr)
+  );
+  
+val _ : unit =
+  (
+  (Name.Expression.dStr_ref : ((dStr.state) -> (Name_Expre sion) -> string) ref)
+  :=
+  (sion_dStr TWoInPr Name.Expression.Expression.dStr(*_ref*) Name.Expre.dStr)
   );
 
 val _ : unit =
@@ -6029,13 +6139,13 @@ in
     in
     (
       case he of
-        RSubst (v, va) => (* change "VClass t" into "va" *)
+        RSubst (v, va) => (  (* change "VClass t" into "va" *)
       case v of
         (* namelvl (vna, vlvl,h) => *)
-        (EInject (Name vna)) =>
+        (EInject (Name vna)) => (
       case x of
         (* namelvl (xna, xlvl,h) => *)
-        (EInject (Name xna)) =>
+        (EInject (Name xna)) => (        
       let
         val t = (conve va)
       in
@@ -6065,7 +6175,11 @@ in
           else
              defaultReturn
         )
-      end
+      end)
+      | _ => (ERROR "NOT IMPLEMENTED")
+      )
+      | _ => (ERROR "NOT IMPLEMENTED")
+      )
       | _ => defaultReturn
     )
     (* potential optimisation: (may not be useful)

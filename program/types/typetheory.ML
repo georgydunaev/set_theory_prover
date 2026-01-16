@@ -333,7 +333,7 @@ type 'Char_Expre erpxE_list_Expre =
 
 type String   = Char_Expre erpxE_list_Expre sion;
 
-type Variable_WEXPRE sion = String Expression;
+type Name_Expre sion = String Expression;
 *)
 
 (*****
@@ -710,8 +710,8 @@ datatype
   "a:Variable -> Term"
   where Term = Large.Obj.Expression
   )
-  (*RSubst of Variable_WEXPRE sion * Large_Obj_Expre sion*)
-  "| ULet of Variable_WEXPRE sion * Large_Obj_Expre sion"
+  (*RSubst of Name_Expre sion * Large_Obj_Expre sion*)
+  "| ULet of Name_Expre sion * Large_Obj_Expre sion"
   "| ELet of Restr_t * Large_Obj_Expre sion"
   "| VLet of 'VARIABLE * 'Large_Obj_EXPRESSION * 'Large_Obj_EXPRESSION"
   "| VUpd of 'VARIABLE * 'Large_Obj_EXPRESSION"
@@ -1063,7 +1063,7 @@ For the expression:
 
 "
 Class_Truth_Fn_Expre =?= Fm_LBound
-                    === (LVariable_WEXPRE sion * Fm)
+                    === (LName_Expre sion * Fm)
 "
 **)
 
@@ -1546,7 +1546,7 @@ and
       Truth_Expre sion,
       Prf,
       Ctx_Expre sion,
-      Variable_WEXPRE sion,
+      Name_Expre sion,
       Theory_Expre sion,
       Large_Obj_Expre sion,
       Large_Col_Expre sion,
@@ -1694,13 +1694,22 @@ and
   Variable_t =
      Name of String_t
 and
+
+
+
+   Variable   ~ String Enumeration_Expre sion
+   Name_Expre ~ String Enumeration_Expre
+   Name_Expre ~ String
+   Name_t     ~ String
+   Variable   = Name_Expre sion; 
+
 **)
-  Variable_WEXPRE (*sion*) =
+  Name_Expre (*sion*) =
      Name of String_t
 and
   Variable_Expre =
       HName of String_Expre sion
-   |  tmp_Variable_WEXPRESSION of Variable_WEXPRE sion
+   |  tmp_Name_EXPRESSION of Name_Expre sion
 (** ******)
 
 (***** UNUSUAL
@@ -1715,7 +1724,7 @@ and
 ******)
 and
   LVariable_WEXPRESSION =
-    LVariable_id of Variable_WEXPRE sion
+    LVariable_id of Name_Expre sion
 and
   LVariable_Expre =
     LVariable_Expre_id of Variable_Expre
@@ -1729,7 +1738,7 @@ DO NOT USE THIS:
 )
 ***)
   TyVariable_WEXPRESSION(*_old*) =
-    TyVariable_id of (Variable_WEXPRE sion) * (Large_Col_Expre sion)
+    TyVariable_id of (Name_Expre sion) * (Large_Col_Expre sion)
 and
 (**
   TyVariable_Expre = (**OK but no need**)
@@ -1747,7 +1756,7 @@ and
   *)
   'a_expre sion = (** Type that adds variables and delayed computations. **)
   (*Variable: (EVar "х") represents (x:'a expression)*)
-    EVar    of Variable_WEXPRE sion(* Variables for expressions! (not for 'a). NO! for 'a*)
+    EVar    of Name_Expre sion(* Variables for expressions! (not for 'a). NO! for 'a*)
 (**
     The displayed type of such variables must be "'a",
     because otherwise it is not in unison with a displayed
@@ -1766,9 +1775,9 @@ and
   (*  round brackets: "phi(t/x)" TODO: REMOVE*)
   (** "capture-avoiding substitution" **)
   | ESubst  of
-        ('a_expre sion)
+        (       'a_expre sion)
       * (Large_Obj_Expre sion)
-      * (Variable_WEXPRE sion)(**TODO**)
+      * (     Name_Expre sion)(**TODO**)
  (**
  Technically "Variable_WEXPRESSION" is the appropriate type here.
  But it is not an expression type.
@@ -1782,7 +1791,7 @@ and
  It may be the case, that
  "Everything is an expression."
  here.
- It is still good to keep Variable_WEXPRESSION as a type
+ It is still good to keep Name_Expression as a type
  even if it will be unused, so the meaning is preserved.
  **)
  (* 
@@ -1909,7 +1918,7 @@ and Family_Expre =
 and
   (** Type of substitutions: (it is not part of the language) **)
   Restr_t =
-     RSubst of Variable_WEXPRE sion * Large_Obj_Expre sion
+     RSubst of Name_Expre sion * Large_Obj_Expre sion
 and
   Restr_Expre =
     HRSubst of (Variable_Expre sion)
@@ -1938,7 +1947,7 @@ val XCtx l = l;
 (************)
 
 (*
-type TyVariable_WEXPRESSION = Variable_WEXPRESSION * ((*Large_Type*)Large_Col_Expre sion);
+type TyVariable_WEXPRESSION = Name_Expression * ((*Large_Type*)Large_Col_Expre sion);
 
 datatype 'at TyBound =
  TyBind of TyVariable_WEXPRESSION * 'at;
@@ -1950,7 +1959,7 @@ type TyVarList = BoundVars;
 *)
 
 (*-----------------------------*)
-type   Variable   = Variable_WEXPRE sion;
+type   Variable   =      Name_Expre sion;
 type Large_Type_t = Large_Col_Expre sion;
 
 type TyVariable = TyVariable_WEXPRESSION;
@@ -2184,8 +2193,8 @@ type 'a CongSpec =
 {
   field_a        : (*Large_Type*)Large_Col_Expre sion,
   field_a_isFree : isFree_state -> 'a -> bool,
-  field_conve    : Large_Obj_Expre sion        -> 'a,
-  field_ko       : Variable_WEXPRE sion     -> 'a
+  field_conve    : Large_Obj_Expre sion -> 'a,
+  field_ko       :      Name_Expre sion -> 'a
 };
 
 (*
@@ -2464,7 +2473,7 @@ functor BinaryProduct
                        structure B:Type_Base_0
                       ) = Display(
 struct
-  val sName  = (A.sName ^"*"^B.sName);
+  val sName  = (A.sName ^ "*" ^ B.sName);
   type t     =  A.t           *  B.t;
   type Expre = (A.Expre sion) * (B.Expre sion);
   val small_type_opt =
@@ -2949,10 +2958,35 @@ type String = String.t;
 
 (*********************)
 
+structure Name_Base_0 (*: Type_Base_0*) = (* Display( *)
+struct
+  val sName  = ("Name");
+  type t     = unit(*Name_t*);
+  type Expre = Name_Expre;
+  val small_type_opt =
+      SOME (EInject (HSI (SYpConstructor UString))); (**error, typo*)
+  val stored_large_type : Large_Col_Expre sion =
+      (EInject (HLI (  OpConstructor UString)));
+  val large_type_opt =
+      SOME (EInject (HLI (  OpConstructor UString)));
+end(* ) *);
+
+structure StringMy = MAKE(structure A_Base_0 = String_Base_0);
+
+structure String = 
+struct
+  open String
+  open StringMy
+end;
+
+type String = String.t;
+
+(*********************)
+
 structure Variable_Base (*: Type_Base_0*) = Display(
 struct
   val sName  = ("Variable");
-  type t     = Variable_WEXPRE sion;
+  type t     = Name_Expre sion;
   type Expre = Variable_Expre;
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor (U_WIP "Variable_Base"))));
