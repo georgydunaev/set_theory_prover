@@ -128,7 +128,7 @@ val k_classterm001 = (
 
     val evty = (EInject (HTyV (
       (
-        (EInject (tmp_Variable_WEXPRESSION GlobVar.vz))
+        (EInject (tmp_Name_EXPRESSION GlobVar.vz))
       ,
         (EInject (HInject
           TClass
@@ -1237,7 +1237,7 @@ fun uniq_def () = (
 ****)
     (*val evty = (EInject (HTyV (
       (
-        (EInject (tmp_Variable_WEXPRESSION GlobVar.vz))
+        (EInject (tmp_Name_EXPRESSION GlobVar.vz))
       ,
         (EInject (HInject
           TClass
@@ -1360,7 +1360,7 @@ fun uniq_def () = (
   *)
   (*(*EVar*) vz*)
   (***
-  EInject (tmp_Variable_WEXPRESSION vz)
+  EInject (tmp_Name_EXPRESSION vz)
   ***)
   (EInject (HName
   (EInject (HS

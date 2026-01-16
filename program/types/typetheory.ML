@@ -377,6 +377,7 @@ datatype
   | UNat
   | UChar
   | UString
+  | UName (* ok, but no need *)
   (*...*)
   | UCtx
   | UPrf
@@ -1646,6 +1647,15 @@ and
 **)
   String_Expre  =
     HS of string
+(****
+TODO: unify, use common approach:
+
+type  String_Expre  = string Enumeration_Expre;
+
+HS ~ numeral
+(but for strings only)
+****)
+
 (*** Const of string ***)
 (*** Or, in general, 
 "
@@ -1699,10 +1709,11 @@ and
 
    Variable   ~ String Enumeration_Expre sion
    Name_Expre ~ String Enumeration_Expre
-   Name_Expre ~ String
+   true but not good: Name_Expre ~ String
    Name_t     ~ String
    Variable   = Name_Expre sion; 
-
+  
+  Name_t = String_t
 **)
   Name_Expre (*sion*) =
      Name of String_t
@@ -2964,22 +2975,15 @@ struct
   type t     = unit(*Name_t*);
   type Expre = Name_Expre;
   val small_type_opt =
-      SOME (EInject (HSI (SYpConstructor UString))); (**error, typo*)
+      SOME (EInject (HSI (SYpConstructor UName))); (**error, typo*)
   val stored_large_type : Large_Col_Expre sion =
-      (EInject (HLI (  OpConstructor UString)));
+      (EInject (HLI (  OpConstructor UName)));
   val large_type_opt =
-      SOME (EInject (HLI (  OpConstructor UString)));
+      SOME (EInject (HLI (  OpConstructor UName)));
 end(* ) *);
 
-structure StringMy = MAKE(structure A_Base_0 = String_Base_0);
-
-structure String = 
-struct
-  open String
-  open StringMy
-end;
-
-type String = String.t;
+structure Name = MAKE(structure A_Base_0 = Name_Base_0);
+type Namw = Name.t;
 
 (*********************)
 

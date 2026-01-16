@@ -706,11 +706,14 @@ fun Name_Expre_dStr (dsz:dStr.state) (hv:Name_Expre) : string = (
   case hv of
     (Name r) => r
 );
+Name.Expre.dStr_ref := Name_Expre_dStr;
 
+(***** moved
 fun Variable_dStr (dsz:dStr.state) (v:Name_Expre sion) : string = (
   sion_dStr dsz Name_Expre v
 );
-Variable.dStr_ref := Variable_dStr NONE;
+Variable.dStr_ref := Variable_dStr (*NONE*);
+******)
 (**)
 (*
 (**"fun sion_dStr
@@ -781,12 +784,12 @@ fun Variable_dStr tyv_opt (dsz:dStr.state) (v:Name_Expre sion) : string = (
 ))
 ))
 (*
-((*EInject o HInject*) EInject ((*tmp_Variable_WEXPRESSION*) v)))
+((*EInject o HInject*) EInject ((*tmp_Name_EXPRESSION*) v)))
 *)
 **)
 (****)
   case v of (** yes, again v **)
-    EVar w    => (Variable_dStr (SOME (TyVariable_id (TVariale, w))) dsz w)
+    EVar w    => (Variable_dStr (SOME (TyVariable_id (w, TVariable))) dsz w)
   | ELazy eew => "TBD" (*Variable.Expression.dStr dsz eew*)
   | EInject _ => "Impossible case."
   | _ => "(to be implemented)"
@@ -809,7 +812,7 @@ fun Variable_Expre_dStr (dsz:dStr.state) (hv:Variable.Expre) : string = (
     s
   end
   )
-  |  tmp_Variable_WEXPRESSION (v:Variable.t) => (Variable.dStr dsz v)
+  |  tmp_Name_EXPRESSION (v:Variable.t) => (Variable.dStr dsz v)
 );
 Variable.Expre.dStr_ref := Variable_Expre_dStr;
 (** USUAL ENDS ****)
@@ -868,7 +871,7 @@ fun Variable_Expre_dStr (dsz:dStr.state) (hv:Variable.Expre) : string = (
     s
   end
   )
-  |  tmp_Variable_WEXPRESSION (v:Variable.t) => (Variable.dStr dsz v)
+  |  tmp_Name_EXPRESSION (v:Variable.t) => (Variable.dStr dsz v)
 );
 Variable.Expre.dStr_ref := Variable_Expre_dStr;
 
@@ -952,7 +955,7 @@ case syn_tyv of
     val s = (Variable.dStr dsz v);
     val t_str = Colorise col s; (* use state instead of this *)
 ************)
-    val t_str = (hidden_Variable_dStr (SOME tyv) dsz v);
+    val t_str = ((*hidden_*)Variable_dStr (SOME tyv) dsz v);
     val pare_color = ref IRed
   in
       (
@@ -1494,7 +1497,12 @@ fun sion_dStr (*_hlp*)
   | _ => ERROR "match: sion_dStr"
   end
 );
-
+(*** moved from above **)
+fun Variable_dStr (dsz:dStr.state) (v:Name_Expre sion) : string = (
+  sion_dStr TWoInPr Name.Expression.Expression.dStr Name.Expre.dStr dsz v
+);
+Variable.dStr_ref := Variable_dStr (*NONE*);
+(** **)
 (**
 Function with the same signature, which does the same with following differences:
 1) it prints the injected halfexpression without corresponding parentheses if it the case of EInject,
@@ -2557,7 +2565,7 @@ fun Class_new v f = (
       (EInject
         (LVariable_Expre_id
           (*(HName ... )*)
-          (tmp_Variable_WEXPRESSION v)        
+          (tmp_Name_EXPRESSION v)        
         )
       )
     , 
@@ -4089,7 +4097,7 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
       (EInject
         (LVariable_Expre_id
           (*(HName ... )*)
-          (tmp_Variable_WEXPRESSION v)     
+          (tmp_Name_EXPRESSION v)     
         )
       )
     , 
@@ -5570,7 +5578,7 @@ fun Class_Expre_isFree
       (EInject
         (LVariable_Expre_id
           (*(HName ... )*)
-          (tmp_Variable_WEXPRESSION v)     
+          (tmp_Name_EXPRESSION v)     
         )
       )
     , 
