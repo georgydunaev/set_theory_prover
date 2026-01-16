@@ -16,9 +16,9 @@ val strquote = string_textquote NONE;
     );
 
 
-val asdfg = 1;
+val asdfg = 0;
 
-val demo_show_types = ref (asdfg = 0);
+val demo_show_types = ref (asdfg = 1);
 
 val empctx = (
     (EInject (Ctx_Expre_id ((*EInject*) (HL (
@@ -125,16 +125,19 @@ val k_classterm001 = (
 \phi[x/(z:Class)]
 
 **)
-
+(**not used
     val evty = (EInject (HTyV (
       (
-        (EInject (tmp_Name_EXPRESSION GlobVar.vz))
+        (EInject (IVariable_Expre 
+        tmp_Name_EXPRESSION GlobVar.vz
+        ))
       ,
         (EInject (HInject
           TClass
         ))
       )
     )));
+**)
 (* 
     val ef =
         (EInject (HInject (
@@ -1362,10 +1365,12 @@ fun uniq_def () = (
   (***
   EInject (tmp_Name_EXPRESSION vz)
   ***)
-  (EInject (HName
-  (EInject (HS
+  (EInject (IVariable_Expre 
+  (HInject (EInject (IName_Expre
+  ((*EInject*) (HS
     "z"
   ))  
+  )))
   ))
 )
       )))
@@ -2446,7 +2451,7 @@ fun if_then_else_def () = (
 
     (**previously: 
     val varused = vx; **)
-    val varused = (EVar vv);
+    val varused = IVariable_t (EVar vv);
     
     val _ = newsubsection (
       "A semantic definition of class-specific IF-THEN-ELSE functional symbol(WIP:side conditions)" (*functional symbol*)

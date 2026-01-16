@@ -241,7 +241,7 @@ fun vari (s:String) : String.Expression / Variable =
  noVariable_id (EInject (String_to_Expre s));
 *)
 (*** USUAL **)
-fun vari (s:String) : Variable = (EInject (Name s));
+fun vari (s:String) : Variable = (IVariable_t (EInject (IName_Expre (HS s))));
 (** ***)
 
 (*** UNUSUAL **
@@ -538,6 +538,10 @@ fun Char_List_to_string x = x;
 (*SECOND: something related*)
 (*type String = Char.List; is too simple*)
 
+(******
+String
+******)
+
 fun String_dStr (dsz:dStr.state) (s:String.t) : string =
   case s of
     (*stri*) cl => (*Char_List2string cl*)
@@ -693,20 +697,22 @@ fun choosecolor (dsz:dStr.state) (tyv:TyVariable) = (
 
 fun String2string s = s;
 
-(** TODO
-No type -- is a problem!
-**)
-
-(**** USUAL **)
-(** It prints explicitly a term of a type "Variable" **)
-(**)
+(******
+Name
+******)
 
 
 fun Name_Expre_dStr (dsz:dStr.state) (hv:Name_Expre) : string = (
   case hv of
-    (Name r) => r
+    (IName_Expre (HS r)) => r
 );
 Name.Expre.dStr_ref := Name_Expre_dStr;
+
+
+
+(******
+Variable
+******)
 
 (***** moved
 fun Variable_dStr (dsz:dStr.state) (v:Name_Expre sion) : string = (
@@ -714,8 +720,41 @@ fun Variable_dStr (dsz:dStr.state) (v:Name_Expre sion) : string = (
 );
 Variable.dStr_ref := Variable_dStr (*NONE*);
 ******)
-(**)
-(*
+
+(**********************METAPROGRAMMING A COPY  
+
+All functions sion_dStr and Expression_Expre_dStr
+must be explicitly instantiated for (Name_Expre sion) parameter.
+
+**)
+(* instance of Expression_Expre_dStr 
+'a_Expression --> Variable / Name_Expre sion
+*)
+fun Name_Expression_Expre_dStr
+  (stoty : Large_Col_Expre sion)
+  (ae_dStr:(dStr.state) -> Name_Expre sion -> string)
+  (dsz:dStr.state)
+  (aeh: Name_Expre sion expre)
+  : string = (
+    case aeh of
+      HInject (ec:Name_Expre sion) =>
+        Expression_surround (aqreset dsz) (
+          ae_dStr (dsz:dStr.state) ec
+        )
+  | HSubst 
+      (
+        (iaee:     Name_Expre sion expre sion)
+      , (loee:Large_Obj_Expre sion expre sion)
+      , (  ve:            Variable_Expre sion)
+      ) => ( "metaprogram is not ready yet" (*** 
+      let
+        val iaee_str = "(t o d o)"
+        (*
+        val iaee_str = (
+          Large.Obj.Expression.Expression.dStr dsz iaee
+        )
+        *)
+        (** just call itself again! no... **)
 (**"fun sion_dStr
 (stoty : Large_Col_Expre sion)
   (a_EE_dStr: (dStr.state -> ('a_Expre sion expre sion) -> string) )
@@ -736,36 +775,67 @@ sion_dStr
 dsz
 iaee
 )
-*)
-(*
-type Variable = Name_Expre sion;
-*)
-(*type VARIABLE = Name_Expre sion;*)
-(*
-hidden_Variable
-*)
-fun Variable_dStr tyv_opt (dsz:dStr.state) (v:Name_Expre sion) : string = (
+(**)
+        (*(Large.Col.Expression.Expression.dStr dsz iaee) *)
+        (** ~ (sion_dStr a_EE_dStr a_Expre_dStr dsz iae)**)
+        (* val iaee_str = (a_EE_dStr dsz iae)*)
+        val loee_str = (Large.Obj.Expression.Expression.dStr dsz loee)
+        val ve_str = (Variable.Expression.dStr (mkbound dsz) ve)
+      in
+        (*parenf flag*) (
+          (*string_termantiq*) (  
+              (*Truth.Expression.Expression.dStr ((*addbind vty*)dsz) fe*)
+            if false then
+              iaee_str
+            ^ "["
+            ^ loee_str
+            ^ "/"
+            ^ ve_str
+            ^ "]"
+            else
+              (*Truth_Expression_subst*)
+              (*'a_Expression_subst*)
+              
+              (** fully polymorphic function call **)
+              "FPM"
+            ^ "."
+            ^ "Expression"
+            ^ "."
+            ^ "default_subst"
+            ^ "("
+            ^ "dsz_init"
+            ^ ","
+            ^ "("       
+            ^ loee_str
+            ^ ":"
+            ^ "LOE" 
+            ^ ")"
+            ^ ","
+            ^ "0"
+            ^ ","
+            ^ "Name("
+            ^ ve_str
+            ^ ")"
+            ^ ","
+            ^ iaee_str
+            ^ ")"
+          )
+        )
+      end
+  )
+      
+   ***************************************)  
+   ) 
+);
+
+
+
+fun Variable_dStr tyv_opt (dsz:dStr.state) (IVariable_t (v:Name_Expre sion)) : string = (
   case v of
     (EInject r) => (
   let
-
-     (*(Name (es:String(*_Expression*)))*)
-    (**
-    val s = (*smart_*)(*String.Expression.dStr*)
-    (*(String.dStr dsz es)*)
-
-      (String2string es);
-    (* instead of (String_dStr dsz es) *)
-    **)
-    val s = (case r of Name s => s)
-(*    
-    val col = choosecolor dsz tyv
-    val t_str = Colorise col s
-*)
+    val s = (case r of (IName_Expre (HS s)) => s)
   in
-    (*
-    if (#field_already_variable dsz) then ("var("^s^")") else st
-    *)
     case tyv_opt of
       NONE => s
     | SOME tyv =>
@@ -773,35 +843,25 @@ fun Variable_dStr tyv_opt (dsz:dStr.state) (v:Name_Expre sion) : string = (
   end
   )
   | _ => (** TODO CHANGE NAME of string_variantiq because is unrelated to string_termantiq **)
-  string_variantiq NONE (*SOME (ref Color_Off)*)  ((*"{|" ^*)
-(*(Variable_dStr dsz v)*)
-(**
-(Variable.Expression.dStr dsz 
-(EInject (HName 
-
-(EInject (HS
-
-))
-))
-(*
-((*EInject o HInject*) EInject ((*tmp_Name_EXPRESSION*) v)))
-*)
-**)
-(****)
+  string_variantiq NONE (*SOME (ref Color_Off)*) (
   case v of (** yes, again v **)
     EVar w    => (Variable_dStr (SOME (TyVariable_id (w, TVariable))) dsz w)
   | ELazy eew => "TBD" (*Variable.Expression.dStr dsz eew*)
   | EInject _ => "Impossible case."
   | _ => "(to be implemented)"
-(****)
-  (*^"|}"*) )
+  )
 
 );
 Variable.dStr_ref := (*hidden_Variable*)(*VARIABLE_dStr*)Variable_dStr NONE;
 
 
-fun Variable_Expre_dStr (dsz:dStr.state) (hv:Variable.Expre) : string = (
-  case hv of
+fun Variable_Expre_dStr (dsz:dStr.state) (IVariable_Expre hn:Variable.Expre) : string = (
+  Name.Expression.Expre.dStr dsz hn
+);
+
+(****
+fun Variable_Expre_dStr (dsz:dStr.state) (IVariable_Expre hn:Variable.Expre) : string = (
+  case hn of
     (HName (es:String.Expression)) => (
   let
      val s = String.Expression.dStr dsz es
@@ -814,6 +874,7 @@ fun Variable_Expre_dStr (dsz:dStr.state) (hv:Variable.Expre) : string = (
   )
   |  tmp_Name_EXPRESSION (v:Variable.t) => (Variable.dStr dsz v)
 );
+****)
 Variable.Expre.dStr_ref := Variable_Expre_dStr;
 (** USUAL ENDS ****)
 
@@ -1498,8 +1559,8 @@ fun sion_dStr (*_hlp*)
   end
 );
 (*** moved from above **)
-fun Variable_dStr (dsz:dStr.state) (v:Name_Expre sion) : string = (
-  sion_dStr TWoInPr Name.Expression.Expression.dStr Name.Expre.dStr dsz v
+fun Variable_dStr (dsz:dStr.state) (IVariable_t (ne:Name_Expre sion)) : string = (
+  sion_dStr TWoInPr Name.Expression.Expression.dStr Name.Expre.dStr dsz ne
 );
 Variable.dStr_ref := Variable_dStr (*NONE*);
 (** **)
@@ -6150,10 +6211,10 @@ in
         RSubst (v, va) => (  (* change "VClass t" into "va" *)
       case v of
         (* namelvl (vna, vlvl,h) => *)
-        (EInject (Name vna)) => (
+        (IVariable_t (EInject (IName_Expre (HS vna)))) => (
       case x of
         (* namelvl (xna, xlvl,h) => *)
-        (EInject (Name xna)) => (        
+        (IVariable_t (EInject (IName_Expre (HS xna)))) => (        
       let
         val t = (conve va)
       in

@@ -1547,7 +1547,7 @@ and
       Truth_Expre sion,
       Prf,
       Ctx_Expre sion,
-      Name_Expre sion,
+      Variable_t,
       Theory_Expre sion,
       Large_Obj_Expre sion,
       Large_Col_Expre sion,
@@ -1699,8 +1699,8 @@ and
             * (Large_Col_Expre sion Expre sion)
 **)
 (****** USUAL **)
-and
 (**
+and
   Variable_t =
      Name of String_t
 and
@@ -1711,16 +1711,49 @@ and
    Name_Expre ~ String Enumeration_Expre
    true but not good: Name_Expre ~ String
    Name_t     ~ String
-   Variable   = Name_Expre sion; 
+   Variable_t = Name_Expre sion; 
   
   Name_t = String_t
 **)
+(** DEL
   Name_Expre (*sion*) =
      Name of String_t
+**)
+(**
+
+(**
+Here it is decided that all strings are stored as constants and it is not possible to do manipulation with strings for variable names, because it would be an antipattern.
+**)
+
+type String_t     = string;
+type String_Expre = string Enumeration_Expre;
+
+**)
+
+(**
+Here it is decided negatively, whether it is possible to use variable of type string for names. (simpler, bot any choice may be okay)
+**)
+
+and Name_t     = IName       of String_t
+and Name_Expre = IName_Expre of String_Expre
+
+(*
+type Name_t     ~ String_t;
+type Name_Expre ~ String_t Enumeration_Expre;
+*)
+(**
+The naming of constructors is unusualm because Variable_t pretends to be a basic type, while it is actually an expression, which is hidden.
+Here it is decided positively, whether it is possible to antiquote variables.
+**)
+
+and Variable_t     = IVariable_t     of Name_Expre sion
+and Variable_Expre = IVariable_Expre of Name_Expre sion expre
+(*DEL
 and
   Variable_Expre =
       HName of String_Expre sion
    |  tmp_Name_EXPRESSION of Name_Expre sion
+*)
 (** ******)
 
 (***** UNUSUAL
@@ -1735,7 +1768,7 @@ and
 ******)
 and
   LVariable_WEXPRESSION =
-    LVariable_id of Name_Expre sion
+    LVariable_id of Variable_t
 and
   LVariable_Expre =
     LVariable_Expre_id of Variable_Expre
@@ -1749,7 +1782,7 @@ DO NOT USE THIS:
 )
 ***)
   TyVariable_WEXPRESSION(*_old*) =
-    TyVariable_id of (Name_Expre sion) * (Large_Col_Expre sion)
+    TyVariable_id of (Variable_t) * (Large_Col_Expre sion)
 and
 (**
   TyVariable_Expre = (**OK but no need**)
@@ -1767,7 +1800,7 @@ and
   *)
   'a_expre sion = (** Type that adds variables and delayed computations. **)
   (*Variable: (EVar "х") represents (x:'a expression)*)
-    EVar    of Name_Expre sion(* Variables for expressions! (not for 'a). NO! for 'a*)
+    EVar    of Variable_t(* Variables for expressions! (not for 'a). NO! for 'a*)
 (**
     The displayed type of such variables must be "'a",
     because otherwise it is not in unison with a displayed
@@ -1788,7 +1821,7 @@ and
   | ESubst  of
         (       'a_expre sion)
       * (Large_Obj_Expre sion)
-      * (     Name_Expre sion)(**TODO**)
+      * (     Variable_t)(**TODO**)
  (**
  Technically "Variable_WEXPRESSION" is the appropriate type here.
  But it is not an expression type.
@@ -1929,11 +1962,11 @@ and Family_Expre =
 and
   (** Type of substitutions: (it is not part of the language) **)
   Restr_t =
-     RSubst of Name_Expre sion * Large_Obj_Expre sion
+     RSubst of Variable_t * Large_Obj_Expre sion
 and
   Restr_Expre =
-    HRSubst of (Variable_Expre sion)
-               * (Large_Obj_Expre sion expre sion)
+    HRSubst of (            Variable_Expre sion)
+             * (Large_Obj_Expre sion expre sion)
 ;
 (*
   Value === Large.Obj.Expression
@@ -1970,7 +2003,7 @@ type TyVarList = BoundVars;
 *)
 
 (*-----------------------------*)
-type   Variable   =      Name_Expre sion;
+type   Variable   =      Variable_t;
 type Large_Type_t = Large_Col_Expre sion;
 
 type TyVariable = TyVariable_WEXPRESSION;
@@ -2205,7 +2238,7 @@ type 'a CongSpec =
   field_a        : (*Large_Type*)Large_Col_Expre sion,
   field_a_isFree : isFree_state -> 'a -> bool,
   field_conve    : Large_Obj_Expre sion -> 'a,
-  field_ko       :      Name_Expre sion -> 'a
+  field_ko       :      Variable_t -> 'a
 };
 
 (*
@@ -2990,7 +3023,7 @@ type Namw = Name.t;
 structure Variable_Base (*: Type_Base_0*) = Display(
 struct
   val sName  = ("Variable");
-  type t     = Name_Expre sion;
+  type t     = Variable_t;
   type Expre = Variable_Expre;
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor (U_WIP "Variable_Base"))));
