@@ -2088,6 +2088,7 @@ val TTruth       = EInject (HLI OpTruth);(**todo! --> Bool**)
 val TClass      = EInject (HLI OpClass);
 val TFamily     = EInject (HLI OpFamily);
 
+(*new:*)
 
 
 (*
@@ -2156,6 +2157,14 @@ val TCtx_Expression_Expression = addexpr TCtx_Expression;
 val TVariable =
    (EInject (HLI (OpConstructor (UVariable))));
 val TVariable_Expression = addexpr TVariable;
+
+val TName =
+   (EInject (HLI (OpConstructor (UName))));
+val TName_Expression = addexpr TName;
+
+val TString =
+   (EInject (HLI (OpConstructor (UString))));
+val TString_Expression = addexpr TString;
 
 (** wrong?
 val TTyVariable =
