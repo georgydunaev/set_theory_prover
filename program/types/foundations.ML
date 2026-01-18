@@ -2553,6 +2553,8 @@ fun if_then_else_def () = (
 
     val f_if_then_else_def : Truth.Expression = (
       (Fora (TyVariable_id (vv,TVariable))
+      ((*Fora (TyVariable_id (vv,TName(*_Expression*))) *)
+      ((*Fora (TyVariable_id (vv,TVariable_Expression)) *)
       (Fora (TyVariable_id (vpsi,TTruth_Expression))
       (Fora (TyVariable_id (vA,TClass))
       (Fora (TyVariable_id (vB,TClass))
@@ -2563,6 +2565,8 @@ fun if_then_else_def () = (
         kon
       )
       )))
+      )
+      )
       )
       )
       )

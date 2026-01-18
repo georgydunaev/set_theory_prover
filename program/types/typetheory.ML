@@ -251,6 +251,7 @@ datatype ('a,'b) MyBinaryProduct_t =
 datatype 'a_enum Enumeration_Expre =
   numeral of 'a_enum  (** = "Const of 'a_enum" **)
 ;
+
 fun laremun (numeral x) = x;
 
 (** 2) Unit **)
@@ -2161,6 +2162,7 @@ val TVariable_Expression = addexpr TVariable;
 val TName =
    (EInject (HLI (OpConstructor (UName))));
 val TName_Expression = addexpr TName;
+val TName_Expression_Expression = addexpr TName_Expression;
 
 val TString =
    (EInject (HLI (OpConstructor (UString))));
@@ -2213,15 +2215,15 @@ type dStr_state =
 Actually it is "field_stored_typ_opt"!
 But there is no need in this option anymore.
 **)
-  field_stored_typ      : Large_Col_Expre sion (*option*),
+  field_stored_typ        : Large_Col_Expre sion (*option*),
   field_already_quoted    : bool,
   (*field_already_variable  : bool,*)
   field_flag              : bool,
   (** If "field_flag" is set to be "true", then it means
   that an expression that is currently being printed with such state needs to have parentheses printed.  **)
   field_bound             : TyVarList, (* BoundVars*)
-  field_isBinder          : bool,
-  field_suppress_typ_once : bool
+  field_isBinder          : bool, (**DEPRECATED**)
+  field_suppress_typ_once : bool (**REMOVE!*)
   (* field_isInQuantifier    : bool  (** **) *)
 (*
   field_cur   : Nat.t,
@@ -2994,10 +2996,10 @@ struct
   type Expre = String_Expre;
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor UString)));
-  val stored_large_type : Large_Col_Expre sion =
-      (EInject (HLI (  OpConstructor UString)));
-  val large_type_opt =
-      SOME (EInject (HLI (  OpConstructor UString)));
+  val stored_large_type : Large_Col_Expre sion = TString;
+      (*(EInject (HLI (  OpConstructor UString)));*)
+  val large_type_opt = SOME TString
+      (*SOME (EInject (HLI (  OpConstructor UString)));*)
 end(* ) *);
 
 structure StringMy = MAKE(structure A_Base_0 = String_Base_0);
@@ -3038,11 +3040,11 @@ struct
   type t     = unit(*Name_t*);
   type Expre = Name_Expre;
   val small_type_opt =
-      SOME (EInject (HSI (SYpConstructor UName))); (**error, typo*)
-  val stored_large_type : Large_Col_Expre sion =
-      (EInject (HLI (  OpConstructor UName)));
-  val large_type_opt =
-      SOME (EInject (HLI (  OpConstructor UName)));
+      SOME (EInject (HSI (SYpConstructor UName)));
+  val stored_large_type : Large_Col_Expre sion = TName;
+      (*(EInject (HLI (  OpConstructor UName)));*)
+  val large_type_opt = SOME TName;
+      (*SOME (EInject (HLI (  OpConstructor UName)));*)
 end(* ) *);
 
 structure Name = MAKE(structure A_Base_0 = Name_Base_0);
