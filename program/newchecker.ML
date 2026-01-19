@@ -2588,7 +2588,7 @@ val boxedA_Expression =
 
 (* GOOD: *)
 val lazyboxedA =
-  (ELazy (EVar GlobVar.vA));
+  ((ELazy) (EVar GlobVar.vA));
 val lazyboxedA_Expression =
   (EInject (HLI (OpConstructor (UExpression lazyboxedA))));
 

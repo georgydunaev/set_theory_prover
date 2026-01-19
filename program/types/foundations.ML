@@ -16,7 +16,7 @@ val strquote = string_textquote NONE;
     );
 
 
-val asdfg = 1;
+val asdfg = 0;
 
 val demo_show_types = ref (asdfg = 1);
 
@@ -3329,7 +3329,7 @@ fun example_predicate_logic1 () = (
         (
       (
         Fora
-        (TyVariable_id (vt,lazyboxedA_Expression))
+        (TyVariable_id (vt,lazyboxedA_Expression)))
         (
       (
         Fora
@@ -3499,7 +3499,7 @@ fun example_predicate_logic2 () = (
           (**DEPR:vx**)
           (IVariable_t (EVar vv))
         ,
-          ELazy (EVar vA)
+          (ELazy) (EVar vA)
         )
         )
         (ELazy (EVar vphi))   (*EInject (HP TpBot)*)
