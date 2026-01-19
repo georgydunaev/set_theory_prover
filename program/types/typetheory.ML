@@ -245,7 +245,8 @@ datatype ('a,'b) MyBinaryProduct_t =
 
 
 
-(*** DATATYPES ***)
+
+(*** SIMPLE DATATYPES ***)
 (** 1) Enumerations **)
 
 datatype 'a_enum Enumeration_Expre =
@@ -253,6 +254,7 @@ datatype 'a_enum Enumeration_Expre =
 ;
 
 fun laremun (numeral x) = x;
+
 
 (** 2) Unit **)
 
@@ -299,6 +301,9 @@ datatype Nat_t =
   Nat_id of (Nat_t) Nat_p
 ;
 
+
+(** 6) String **)
+type String_t = string;
 
 
 (*********************)
@@ -1080,7 +1085,7 @@ Class_Truth_Fn_Expre =?= Fm_LBound
 "
 **)
 
-type String_t = string; (* don't move it *)
+
 
 (*new:*)
 datatype (
@@ -1647,6 +1652,11 @@ and
 "type String = string;"
 *)
 and
+  Nat_Expre =
+  HN of (Nat_Expre sion) Nat_p
+and
+  String_Expre =
+  HS of string
 (** 1) transparent version **)
 (**********************BEST?
   String_Expre  =
@@ -1657,8 +1667,10 @@ and
   rename to "String_ConstExpre" or "String_Const"? 
   (or even "CString"? No.)
 **)
+(******** CURRENT VERSION, ABOVE
   String_Expre  =
     HS of string
+*********)
 (****
 TODO: unify, use common approach:
 
@@ -1770,6 +1782,23 @@ Here it is decided positively, whether it is possible to antiquote variables.
 
 and Variable_t     = IVariable_t     of Name_Expre sion
 and Variable_Expre = IVariable_Expre of Name_Expre sion expre
+(**
+Alternative:
+
+Variable_t     =
+  VarName of String_t
+| VarRef  of Variable_Expre sion
+Variable_Expre =
+  HVarName of   String_Expre sion (* overcomplification? *)
+| HVarRef  of Variable_Expre sion expre sion
+**)
+
+
+
+
+
+
+
 (*DEL
 and
   Variable_Expre =
@@ -2454,6 +2483,7 @@ struct
     Option.map (fn lt => (EInject (HLI (OpConstructor (UList lt))))) A.large_type_opt;
 
 end);
+type 'a List_t = 'a list;
 
 functor Expre (A:Type_Base_0) =
 struct
@@ -2905,11 +2935,9 @@ datatype
 datatype Nat_t =
   Nat_id of (Nat_t) Nat_p
 ;
-*)
 
-datatype Nat_Expre =
-  HN of (Nat_Expre sion) Nat_p
-;
+
+*)
 
 structure Nat_Base_0 (*: Type_Base_0 *) =
 struct

@@ -179,11 +179,66 @@ The best use is to instantiate 'a with some primitive type.
 PolyML.use "types/typetheory.ML";
 
 
+
 val  Zero : Nat            = Nat_id pZ;
 fun  Succ (n:Nat) : Nat    = Nat_id (pS (n));
 val HZero : Nat.Expre      = HN pZ;
 val EZero : Nat.Expression = EInject HZero;
 fun ESucc (ne : Nat.Expression) : Nat.Expression = EInject (HN (pS ne));
+
+
+
+
+(**
+Idea: For each type should be definned a const function:
+**)
+
+fun 
+  Enumeration_const
+  (n : 'a)
+  : ('a Enumeration_Expre sion) =
+(
+  EInject (numeral n) 
+);
+
+fun Nat_const ((Nat_id n):Nat_t) : (Nat_Expre sion) = (
+  (EInject (HN (
+  case n of
+    pZ   => (pZ)
+  | pS q => (pS (Nat_const q))
+  )))
+);
+
+fun String_const (s : String_t) : (String_Expre sion) = (
+  EInject (HS s) 
+);
+
+(** reminder:
+datatype
+ 'a_Expre erpxE_List_Expre =
+  HL of
+    (
+      'a_Expre sion,
+      'a_Expre erpxE_List_Expre sion
+    ) List_p
+*)
+
+fun List_const 
+  (f : 'a -> 'a_Expre sion)
+  (l : 'a List_t)
+  : ('a_Expre erpxE_List_Expre sion) =
+(
+  (EInject (HL (
+  case l of
+    []     => LpNil
+  | he::ta => LpCons (f he, List_const f ta)
+  )))
+);
+
+
+(**
+val _ = (String.const.ref := String_const)
+**)
 
 
 
