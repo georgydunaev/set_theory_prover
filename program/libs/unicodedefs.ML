@@ -400,6 +400,9 @@ val sEps      =       "\201\155";
 val sSub      = addws "\226\138\134";
 val sPow      = addws "\240\157\146\171"; (*https://symbl.cc/en/1D4AB/*)
 
+
+val sGamma = "\206\147" (**Γ , https://symbl.cc/en/0393/ **)
+
 val sPhi = "\240\157\155\151";(*todo*)
 
 (** Better Greek math alphabeth symbols: **)

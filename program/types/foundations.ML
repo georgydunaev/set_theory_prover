@@ -16,7 +16,7 @@ val strquote = string_textquote NONE;
     );
 
 
-val asdfg = 0;
+val asdfg = 1;
 
 val demo_show_types = ref (asdfg = 1);
 
@@ -3212,9 +3212,12 @@ fun completeness_of_F_axm () = (
 fun in_T_then_in_F_axm () = (
   let
     open GlobVar;
+    
     val _ = newsubsection (
       "If a formula is derivable in T, then it is derivable in F"
     );
+    (** Local variables: **)
+    val localctxvar = vGamma;
     
 
     val ant = 
@@ -3226,7 +3229,7 @@ fun in_T_then_in_F_axm () = (
       ,
         (*(EVar vG)*)
         (* empctx *)
-        ((***ELazy*) (EVar vG))
+        ((***ELazy*) (EVar localctxvar))
       ,
         (EVar vphi)
       )
@@ -3243,7 +3246,7 @@ fun in_T_then_in_F_axm () = (
       ,
         (*(EVar vG)*)
         (* empctx *)
-        ((***ELazy*) (EVar vG))
+        ((***ELazy*) (EVar localctxvar))
       ,
         (EVar vphi)
       )
@@ -3252,7 +3255,7 @@ fun in_T_then_in_F_axm () = (
     ;
     (**  **)
     val f : Truth.Expression = (
-      (Fora (TyVariable_id (vG,TCtx(*_Expression*)))
+      (Fora (TyVariable_id (localctxvar,TCtx(*_Expression*)))
       (Fora (TyVariable_id (vphi,TTruth_Expression))
       (EInject (HP (TpImpl
       (
@@ -3273,7 +3276,7 @@ fun in_T_then_in_F_axm () = (
 
 
 
-fun example_predicate_logic () = (
+fun example_predicate_logic1 () = (
   let
     open GlobVar;
     val show_types_saved = !show_types;
@@ -3330,7 +3333,8 @@ fun example_predicate_logic () = (
         (
       (
         Fora
-        (TyVariable_id (vx,latyvar))
+        (** (TyVariable_id (vx,latyvar)) DEPRECATED: there should be only one type of variables. **)
+        (TyVariable_id (vv,TVariable))
         (
 
 
@@ -3341,7 +3345,11 @@ fun example_predicate_logic () = (
 
       Impl 
       (
-      Fora (TyVariable_id (vx,ELazy (EVar vA)))
+      Fora (TyVariable_id (
+      (** DEPR: vx **)
+      (**(IVariable_t (EVar vv))**)
+      vx
+      ,ELazy (EVar vA)))
       (ELazy (EVar vphi))      (*EInject (HP TpBot)*)
       )
       
@@ -3359,7 +3367,10 @@ fun example_predicate_logic () = (
       ((ELazy) (EVar vt))
       )))
       , 
-      vx))
+      (**DEPR:**)
+      vx
+      (**(IVariable_t (EVar vv))**)
+      ))
       
 
       (** (EInject (HP (TpSubst **)
@@ -3403,30 +3414,67 @@ fun example_predicate_logic () = (
     *)
     val _ = Truth.Expression.show finst;
 
-    
+    val _ = (show_types:=show_types_saved);
+  in
+    ()
+  end
+);
+
+fun example_predicate_logic2 () = (
+  let
+    open GlobVar;
+    val show_types_saved = !show_types;
+    (*val _ = (show_types:=((*not *)false));*)
+    val _ = (show_types:=(!demo_show_types));
+
+(*
+    val _ = newsection (
+      "Metalogical laws"
+    );
+
+    val laty = lazyboxedA;
+
+    val latyvar =
+      (EInject (HLI (OpConstructor (Us_Variable laty))));
+*)    
     val _ = newsubsection (
       "Generalisation (WIP)"
     );
-
+    
+    (**DEPR:val localctx = (ELazy (EVar vG))**)
+    val localctx = (EVar vGamma)
+    
     val f000 = (
             (EInject (HP (TpNeg
             (EInject (HP (TpIn
             (
               (EInject (HC (CpEnc
-                (EVar vx)(**TODO FIX, IT MUST BE EMBEDDED!**)
+                (**(EVar vx)**)
+      (** DEPR: vx **)
+      (EVar (IVariable_t (EVar vv)))
+      (**TODO FIX, IT MUST BE EMBEDDED!**)
               )))
             (*(TyVariable_id (vx,EVar vA))*)
             ,
               (EInject (HC (CpFV
                 (EInject (HInject
             (*nogood
-            (EInject (HLR (VCtx (ELazy (EVar vG))))) (*TODO*)
+            (EInject (HLR (VCtx localctx))) (*TODO*)
             *)
+                  (**DEPR:
                   (EInject (HLR (VCtx_Expression 
             
                     (ELazy (EVar vG))
             
-                  ))) (*TODO*)
+                  )))
+                  **)
+                  (EInject (HLR (VCtx
+            
+                    localctx
+            
+                  ))) 
+                  
+                  (*TODO*)
                 ))
               )))
             )
@@ -3436,17 +3484,24 @@ fun example_predicate_logic () = (
     (*of 'Value*)
 
     val f001 = Holds
-      (EInject (HA (ApStmt (Wau, ELazy (EVar vG) (*ectx*), ((*Fm_EQuote*)
+      (EInject (HA (ApStmt (Wau, localctx, ((*Fm_EQuote*)
         (EVar vphi)
       )))))
     ;
 
     val f002 = Holds
-      (EInject (HA (ApStmt (Wau, ELazy (EVar vG) (*ectx*), (Fm_EQuote 
+      (EInject (HA (ApStmt (Wau, localctx, (Fm_EQuote 
       
       (
         Fora
-        (TyVariable_id (vx,ELazy (EVar vA)))
+        (TyVariable_id 
+        (
+          (**DEPR:vx**)
+          (IVariable_t (EVar vv))
+        ,
+          ELazy (EVar vA)
+        )
+        )
         (ELazy (EVar vphi))   (*EInject (HP TpBot)*)
       )
 
@@ -3460,7 +3515,8 @@ fun example_predicate_logic () = (
         (
       (
         Fora
-        (TyVariable_id (vG,TCtx_Expression))
+        (**DEPR:(TyVariable_id (vG,TCtx_Expression))**)
+        (TyVariable_id (vGamma,TCtx))
         (
       (
         Fora
@@ -3468,7 +3524,8 @@ fun example_predicate_logic () = (
         (
       (
         Fora
-        (TyVariable_id (vx,latyvar))
+        (**DEPR:(TyVariable_id (vx,latyvar))**)
+        (TyVariable_id (vv,TVariable))
         (
       Impl
       (

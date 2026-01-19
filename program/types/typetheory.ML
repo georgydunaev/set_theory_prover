@@ -12,7 +12,7 @@ Add the only metarule which violates levels, because
 1) it is believed to be true
 2) it cannot be expressed via other rules like MP while preserving the "levels agreement".(which is "There are no references to the same term from, different levels" or sth like that)
 
-F |- <F |- \phi >
+F |- < F |- \phi >
 -----------------
 F |- \phi
 
@@ -62,6 +62,7 @@ if
 then the following is the same:
 (c:Class)
 ({|v|}:Class)
+({|(v:Variable)|}:Class)
 
 That's why the quantification over the variables must be the outermost: otherwise when it is specified, the substitution function will raise exceptions.
 
@@ -2118,9 +2119,10 @@ val TTruth       = EInject (HLI OpTruth);(**todo! --> Bool**)
 val TClass      = EInject (HLI OpClass);
 val TFamily     = EInject (HLI OpFamily);
 
-(*new:*)
 
-
+(**
+val TLarge_Col_Expression = TType;
+**)
 (*
 val TTruth       = EInject (HLI OpTruth);
 *)
@@ -2139,6 +2141,13 @@ fun addvari ty = (
 fun addexpr ty = (
   EInject (HLI (OpConstructor (UExpression ty)))
 );
+
+val TSmall_Obj_Expression = (
+  addexpr
+  (EInject (HLI (OpSet
+  )))
+);
+
 
 (**
 The following type is for type expressions.

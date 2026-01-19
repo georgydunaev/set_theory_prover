@@ -2476,6 +2476,14 @@ val vX = zero_name "X";
 val vY = zero_name "Y";
 val vZ = zero_name "Z";
 
+(** Small Greek letters as variables **)
+
+(** Capital Greek letters as variables **)
+
+val vGamma = zero_name sGamma;
+
+(** Class Variables **)
+
 fun CEwVar v = CEVar (LVariable_id v)
 val ctd = CEwVar vd;
 val cte = CEwVar ve;
@@ -3589,7 +3597,7 @@ Large.Col.Expre.dStr_ref := Large_Col_Expre_dStr;
 
 Large.Col.Expression.dStr_ref := 
 (fn dsz =>
-sion_dStr false TWoInPr Large.Col.Expression.Expression.dStr(*_ref*) Large.Col.Expre.dStr (set_stored_typ  ( TType)(*NONE*)(*TLarge_Col*)(*TWoInPr*)(*TTheory*) dsz));
+sion_dStr false (*TLarge_Col_Expression*)TType Large.Col.Expression.Expression.dStr(*_ref*) Large.Col.Expre.dStr (set_stored_typ  ( TType)(*NONE*)(*TLarge_Col*)(*TWoInPr*)(*TTheory*) dsz));
 
 
 (**
@@ -4009,7 +4017,7 @@ val _ : unit =
   (
   (Small.Obj.Expression.dStr_ref : ((dStr.state) -> (Small.Obj.Expre sion) -> string) ref)
   :=
-  (sion_dStr false TWoInPr Small.Obj.Expression.Expression.dStr(*_ref*) Small.Obj.Expre.dStr)
+  (sion_dStr false TSmall_Obj_Expression(*TWoInPr*) Small.Obj.Expression.Expression.dStr(*_ref*) Small.Obj.Expre.dStr)
   );
 (***DEL
   val _ = A_Expression.Expression.dStr_ref :=
@@ -4485,7 +4493,7 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
   | CpFV loe => (
         (Colorise_Func_Symb "FV")
       ^ ""
-      ^ (Large.Obj.Expression.Expression.dStr (flagon dsz) loe)
+      ^ (Large.Obj.Expression.Expression.dStr (flagon dsz) loe) (** todo: Make the hidden expression printing? **)
       ^ ""
     )
 (*
@@ -11174,7 +11182,8 @@ fun main_DEMO() = (
   
     (**********************)
 
-    val _ = example_predicate_logic ();
+    val _ = example_predicate_logic1 ();
+    val _ = example_predicate_logic2 ();
 
     (**********************)
 
