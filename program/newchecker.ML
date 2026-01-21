@@ -598,14 +598,19 @@ fun Char_List_to_string x = x;
 String
 ******)
 
-fun String_dStr (dsz:dStr.state) (s:String.t) : string =
+fun String_dStr (dsz:dStr.state) (s:String.t) : string = (
   case s of
     (*stri*) cl => (*Char_List2string cl*)
-      ("("^(surr (string_textquote (SOME (ref Color_Off))) (Char_List_to_string) (aqreset dsz) cl)^":String)")
+      (
+          "("
+        ^ (surr (string_textquote (SOME (ref Color_Off))) (Char_List_to_string) (aqreset dsz) cl)
+        ^ "@String"
+        ^ ")"
+      )
 (*
       surroundnew_dStr string_textquote Char_List_dStr (alqu dsz) (EInject clh)  (*wrong!*)
 *)
-;
+);
 String.dStr_ref := String_dStr;
 
 (********************* USUAL
@@ -1224,8 +1229,11 @@ case tyv of
   (
   let
     (*val isBinder = (#field_isBinder dsz)*)
-    
+    val stoty = ty
+    val dsz = mkfree dsz
+    (*****
     val stoty = (#field_stored_typ dsz)
+    *****)
     (*val s = (Variable.dStr dsz v);*)
     (***
     val syn_tyv = 
@@ -1257,19 +1265,22 @@ case tyv of
           (ha UVariable)
         else 
           (*((*UExpression*) ty)*)
+          (***)
           (stoty)
+          (***)
       )
 
     val var_syn_tyv = TyVariable_id (v, var_stor_ty);
       
     val final_var_s = (StoredTyVariable_dStr isBinder dsz tyv var_syn_tyv);
- 
+    
+    (* DEL
     val typ_s' = (
           Large.Col.Expression.dStr
           (flagoff (mkfree dsz))
           ty
         )
-
+    *)
     val typ_syn_ty =
       (EInject (HLI (OpConstructor (
       (
@@ -3691,7 +3702,9 @@ fun
   (** Large types: **)
     VFamily   _ => TFamily
   | VClass    _ => TClass
+  (***
   | VClass_Expression _ => TClass_Expression
+  ***)
   (**!
   | VTyVa (ve,lce) => lce 
   !**)
@@ -3935,6 +3948,7 @@ end
 *****)
 
 val print_value_details : bool ref = ref false;
+val print_value_details : bool ref = ref true;
 
 fun print_details (details:string) (body:string) : string =
 (
@@ -3944,6 +3958,7 @@ fun print_details (details:string) (body:string) : string =
     body
 );
 
+(* Large.Obj.Expression.dStr *)
 
 fun Small_Obj_Expre_dStr
   (dsz:dStr.state)
@@ -4042,15 +4057,19 @@ fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLR va):Large.Obj.Expre) : string = 
   | VClass    c =>
       (
         print_details
-        "???VC" (*"VClass"*)
+        (*"???"*)
+        "VC"
+        (*"VClass"*)
         (Class.Expression.dStr (dsz:dStr.state) c)
       )
+(***
   | VClass_Expression    ce =>
       (
         print_details
         "VCE" (*"VClass_Expression"*)
         (Class.Expression.Expression.dStr (dsz:dStr.state) ce)
       )
+***)
 (*todo*)
   | VSmall_Obj sva =>
       (
@@ -4871,7 +4890,9 @@ end
       (
   if false then
       parenf true (
-      (Class.Expression.dStr dsz t )^" "^(LPredicate.dStr dsz p)
+          (Class.Expression.dStr dsz t )
+        ^ " "
+        ^ (LPredicate.dStr dsz p)
     )
   else
     fofx (LPredicate.dStr dsz p) (Class.Expression.dStr dsz t)
@@ -5045,7 +5066,10 @@ end
         (
           "FFI"
         ^ "("
+        (**
         ^ (Large.Obj.Expression.dStr k_dsz uee)
+        **)
+        ^ (Large.Obj.Expression.Expression.dStr k_dsz uee)
         ^ ","
         ^ (Variable.Expression.dStr ((*mkbound?*) v_dsz) ve)
         ^ ","

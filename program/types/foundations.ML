@@ -88,6 +88,7 @@ val k_classterm2 = (
   end
 );
 *)
+(****
 val k_classterm000 = (
   let
     open GlobVar
@@ -99,7 +100,7 @@ val k_classterm000 = (
     )))
   end
 ); (**DEPRECATED? NO! (see the comprehension scheme) **)
-
+****)
 val k_classterm001 = (
   let
     open GlobVar
@@ -309,7 +310,16 @@ fun class_comprehension_axm () = (
           )))
           ))
           *)
+          (**LAST
           k_classterm000
+          **)
+          (EInject (HInject (
+            (EInject (HLR (VClass(*_Expression*)
+              (ELazy
+                (EVar vk)
+              )
+            )))
+          )))
         ,
           ((*EInject*)EVar vx)
         )
@@ -3286,6 +3296,8 @@ fun example_predicate_logic1 () = (
       "Metalogical laws"
     );
 
+    val quantifiertypeA = (ELazy (EVar vA));
+    val quantifiertypeA_Expression = addexpr quantifiertypeA;
     val laty = lazyboxedA;
 
     val latyvar =
@@ -3329,7 +3341,10 @@ fun example_predicate_logic1 () = (
         (
       (
         Fora
-        (TyVariable_id (vt,lazyboxedA_Expression)))
+        (TyVariable_id (vt,
+        quantifiertypeA_Expression
+        (*lazyboxedA_Expression*)
+        )))
         (
       (
         Fora
@@ -3339,7 +3354,11 @@ fun example_predicate_logic1 () = (
 
 
      Holds
-      (EInject (HA (ApStmt (Wau, ELazy (EVar vG) (*ectx*), (Fm_EQuote (
+      (EInject (HA (ApStmt 
+      (
+      Wau,
+      (ELazy (EVar vG)) (*ectx*), 
+      (Fm_EQuote (
 
 
 
@@ -3348,9 +3367,12 @@ fun example_predicate_logic1 () = (
       Fora (TyVariable_id (
       (** DEPR: vx **)
       (**(IVariable_t (EVar vv))**)
-      vx
-      ,ELazy (EVar vA)))
-      (ELazy (EVar vphi))      (*EInject (HP TpBot)*)
+        vx
+      ,
+        quantifiertypeA
+      )
+      )
+        (ELazy (EVar vphi))    (*EInject (HP TpBot)*)
       )
       
       (** Maybe later *)
@@ -3359,17 +3381,20 @@ fun example_predicate_logic1 () = (
       (ESubst (
 
       (ELazy 
-      (EVar vphi)
+        (EVar vphi)
       )
 
       ,
-      (EInject (HLR (VClass (** TODO: approx "V[|A|] ..." **)
-      ((ELazy) (EVar vt))
+        (EInject (HLR (VClass
+        (** TODO: approx "V[|A|] ..." **)
+        ((ELazy) (EVar vt))
       )))
       , 
       (**DEPR:**)
-      vx
-      (**(IVariable_t (EVar vv))**)
+      (*vx*)
+      (**)
+      (IVariable_t (ELazy (EVar vv))) (**todo?**)
+      (**)
       ))
       
 
@@ -3408,7 +3433,7 @@ fun example_predicate_logic1 () = (
 ))
 ))
 
-    );
+
     (*
     val _ = print_endl "(todo: add explicit substitutions)"
     *)
@@ -3499,7 +3524,7 @@ fun example_predicate_logic2 () = (
           (**DEPR:vx**)
           (IVariable_t (EVar vv))
         ,
-          (ELazy) (EVar vA)
+          ((*ELazy*) ((*ELazy*) (EVar vA)))
         )
         )
         (ELazy (EVar vphi))   (*EInject (HP TpBot)*)

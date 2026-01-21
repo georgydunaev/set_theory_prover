@@ -221,6 +221,17 @@ if : bool * Value * Value -> Value
 
 fun id x = x;
 
+datatype VarStatus =
+  FREE
+| BOUND
+| UNKNOWN
+;
+
+datatype IsBinder =
+  IsBinder of bool
+;
+
+
 datatype 'a MyId =
   myid of 'a;
 
@@ -705,14 +716,19 @@ datatype
     'Truth_EXPRESSION,
     'Family_EXPRESSION,
     'Large_Col_EXPRESSION,
-    'Small_Obj_EXPRESSION,
+    'Small_Obj_EXPRESSION
+(**
     'Class_Expression_EXPRESSION
+**)
   ) Large_Obj_p =
   (**** Arbitrary, potentially large objects: ****)
   (** Large types: **)
     VFamily     of  'Family_EXPRESSION
   | VClass      of  'Class_EXPRESSION
-  | VClass_Expression      of  'Class_Expression_EXPRESSION
+(** commented, because it has two expressions(?)
+  | VClass_Expression      
+                of  'Class_Expression_EXPRESSION
+**)
   (** Small types: **)
   | VSmall_Obj  of  'Small_Obj_EXPRESSION
   (**! idea
@@ -914,6 +930,7 @@ datatype
     'Class_EXPRESSION,
     'K_Truth_FUNEX,
     'VALUE,
+    'TERM,
     'Truth_Expression_EXPRESSION,
     'Variable_EXPRESSION,
 (*    'VALUE_Expression,del? *)
@@ -1013,9 +1030,14 @@ TpUniqOLD of(TyVariable.Expression * Truth.Expression.Expression)
   (** SEE ESubst
   | TpSubst of 'Truth_Expression_EXPRESSION * 'VALUE * 'VARIABLE
   **)
+  (***
+  Displayed:
+  FFI : forall 'a, Fm * 'a * Variable -> Bool
+  ***)
   | TpFFI    of 
       'Truth_Expression_EXPRESSION 
-    * 'VALUE(*_Expression*) (**'TERM **)
+    (** * 'VALUE(*_Expression*)**) (**'TERM **)
+    * 'TERM
     * 'Variable_EXPRESSION
   (**| TpFFI    of ('w_expression expre sion) * (Large_Obj_Expre sion expre sion) * (Variable_Expre sion)**)
   (* todo?: rename K_Truth_FUNEX into Value_Truth_FUNEX? *)
@@ -1332,6 +1354,7 @@ and Truth_Expre =
    (*(2) Truth_Expre sion TyBound_t *)
    (*(3)*) Fm_TyBound_t,         (** as 'K_Truth_FUNEX **)
            Large_Obj_Expre sion, (** as 'VALUE     **)
+Large_Obj_Expre sion expre sion, (** as 'TERM     **)
     Truth_Expre sion expre sion, (** as 'Truth_Expression_EXPRESSION **)
             Variable_Expre sion, (** as 'Variable_EXPRESSION **)
 (*Large_Obj_Expre sion expre sion,*) (** DEL? as 'VALUE_Expression **)
@@ -1958,10 +1981,12 @@ and Large_Obj_Expre = (* = Half of Value*)
             Truth_Expre sion,
            Family_Expre sion,
         Large_Col_Expre sion,
-        Small_Obj_Expre sion,
+        Small_Obj_Expre sion
+(**
             Class_Expre sion expre sion
+**)
       ) Large_Obj_p
-(**** No need! ("ELazy" works instead)
+(**** No need!? ("ELazy" works instead? NO) 
 and Large_Obj_Expression_Expre = (* = Half of Value_Expression*) (** VERY NEW **)
     HELR of
       (
@@ -1969,10 +1994,25 @@ and Large_Obj_Expression_Expre = (* = Half of Value_Expression*) (** VERY NEW **
             Truth_Expre sion expre sion,
            Family_Expre sion expre sion,
         Large_Col_Expre sion expre sion,
-        Small_Obj_Expre sion expre sion,
-            Class_Expre sion expre sion expre sion
+        Small_Obj_Expre sion expre sion
+(** Class_Expre sion expre sion expre sion **)
       ) Large_Obj_p
 ****)
+(** 
+Expressions of type "Large_Term" are more rich than Expressions of type "Large_Obj_Expression".
+
+(Maybe also a little bit different interpretation!)
+**)
+and Large_Term_Expre = 
+    HTerm of
+      (
+            Class_Expre sion expre sion,
+            Truth_Expre sion expre sion,
+           Family_Expre sion expre sion,
+        Large_Col_Expre sion expre sion,
+        Small_Obj_Expre sion expre sion
+(** Class_Expre sion expre sion expre sion **)
+      ) Large_Obj_p
 and
   Small_Obj_Expre =
     HSR of
