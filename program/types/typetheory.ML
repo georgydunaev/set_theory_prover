@@ -708,8 +708,17 @@ Later, the universes will be added, but for now:
 
 ****************************************************)
 
+(**
 
-(************ OLDCODE , todo: update! *)
+This type is for the storage 
+of any large object's expression.
+
+What for:
+1. Pretty printing
+2. Dec
+
+**)
+
 datatype
   (
     'Class_EXPRESSION,
@@ -799,6 +808,7 @@ All finite types are storable, but not vice versa.
 datatype
   (
     'Small_Obj_EXPRESSION(*no _Expression*),
+    'Large_Obj_EXPRESSION,
     'Large_Obj_Expression_EXPRESSION,
     'Class_EXPRESSION,
     'Class_Truth_FUNEX,
@@ -872,8 +882,10 @@ datatype
   | CpIota  of 'Class_Truth_FUNEX
 (************)
   (** Modelling of an expression (simulation) **)
-  | CpEnc   of 'Small_Obj_EXPRESSION(*no _Expression*) (* === 'SetTerm *)
-  (** use only "Small.Obj.Expression" for this polytype **)
+  | CpEnc   of 'Large_Obj_EXPRESSION(*no _Expression*) (* === 'SetTerm *)
+  (** REJECTED:
+"use only "Small.Obj.Expression" for this polytype"
+ **)
 (************)
   (** free variables of a large object expression **)
   (* no
@@ -1282,6 +1294,7 @@ and Class_Expre =
   HC of
     (
       Small_Obj_Expre sion, (** as "'Small_Obj_EXPRESSION"**)
+      Large_Obj_Expre sion, (** as "'Large_Obj_EXPRESSION"**)
       (*****
       Large_Obj_Expression_Expre sion, (** as "'Large_Obj_Expression_EXPRESSION"**)
       *****)

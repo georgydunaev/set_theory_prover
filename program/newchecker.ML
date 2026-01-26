@@ -4736,7 +4736,7 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
   | CpEnc x => (
        (Colorise (ref ICyan) ("Enc"))
       ^"("
-      ^(Small.Obj.Expression.dStr (flagon dsz) x)
+      ^(Large.Obj.Expression.dStr (flagon dsz) x)
       ^")"
     )
 (**todo
@@ -6131,7 +6131,7 @@ fun Class_Expre_isFree
     | CpSets     => false
     | CpOn       => false
   (** QUOTATION: Encoding the syntactic entities **)
-    | CpEnc va => (Small.Obj.Expression.isFree
+    | CpEnc va => (Large.Obj.Expression.isFree
   (isFree_cons bovar x aqtcnt) va
   )
   end;
@@ -7038,7 +7038,7 @@ fun Restr_simSubst (ssz:simSubst.state) (r:Restr) : Restr =
     | CpInter      t => Option.map CpInter (Class.Expression.simSubst (ssz:simSubst.state) t)
     | CpCard       t => Option.map CpCard (Class.Expression.simSubst (ssz:simSubst.state) t)
   (*Option_map2 Image ((Class_Expression_simSubst acc rl t1),(Class_Expression_simSubst (ssz:simSubst.state) t2))*)
-    | CpEnc        sva => Option.map (CpEnc) (Small.Obj.Expression.simSubst (ssz_cons ((*map TyVariable_meta*) acc) ((*map Restr_meta*) rl) (aqtcnt:Nat.t)) sva)
+    | CpEnc        sva => Option.map (CpEnc) (Large.Obj.Expression.simSubst (ssz_cons ((*map TyVariable_meta*) acc) ((*map Restr_meta*) rl) (aqtcnt:Nat.t)) sva)
 (*
   | CpEmb        ty => Option.map CEmb (Large_Type_simSubst (ssz_cons (map TyVariable_meta acc) (map Restr_meta rl) (aqtcnt:Nat.t)) ty)
 *)

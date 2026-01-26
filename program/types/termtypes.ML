@@ -6,6 +6,8 @@ It is needed, because FV and FFI are not defined on non-syntactic objects.
 
 Also this datatype is for storing the programs.
 
+Unit_Expression ~ Unit_Term
+
 **)
 
 datatype
@@ -47,6 +49,9 @@ datatype
 *)
 ;
 
+(**
+"LargeTerm"
+**)
 
 datatype
   (
@@ -59,7 +64,7 @@ datatype
     GMClassExpression    of   'Class_Expression_EXPRESSION
   | GMFamilyExpression   of  'Family_Expression_EXPRESSION
   | GMTruthExpression    of   'Truth_Expression_EXPRESSION
-  (** and special case, extension of a type: **)
+  (** The following case is specially treated: **)
   | GMSmallTerm          of         'Small_Term_EXPRESSION
 ;
 
