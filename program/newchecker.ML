@@ -3689,7 +3689,7 @@ the next is better
 ;
 
 (*
-
+ "<Set>"
 *)
 
 fun
@@ -3896,13 +3896,13 @@ fun makestr (dsz:dStr.state) (*(cur:Nat.t) (bound:BoundVars)*) (v:Large.Obj.Expr
   end
 ;
 ************)
-fun optbegin (s:string) : string =
-  (if !flag_print_code_decode then (s ^ "(") else "")
-;
+fun optbegin (s:string) : string = (
+  (if !flag_print_code_decode then (s ^ "(" ) else "" )
+);
 
-fun optend (s:string) : string =
-  (if !flag_print_code_decode then (")" ^ s) else "")
-;
+fun optend (s:string) : string = (
+  (if !flag_print_code_decode then ( ")" ^ s ) else "" )
+);
 
 
 (*!!!!!!!!!
@@ -3946,6 +3946,8 @@ in
 end
 );
 *****)
+(**
+**)
 
 val print_value_details : bool ref = ref false;
 val print_value_details : bool ref = ref true;
@@ -3957,8 +3959,212 @@ fun print_details (details:string) (body:string) : string =
   else
     body
 );
+(**
+
+In texts in natural languages about programming, names of collections ("int", "char", "string", etc) are usually highlighted or separated from the rest of the text via something: boldness, evironments, parentheses, color, etc.
+
+
+Moreover, if mixing of objects and collections is forbidden, then
+it is natural to require some kind of symbol which takes a collection and produces a corresponding object with the meaning "".
+
+t
+So 
+
+"n:int"
+"0:int"
+"<int>:Type"
+"int:---"
+"<Type>:Type"
+.
+
+Representation in memory:
+(n@Int.Expression)
+(<n>:Int.Expression)
+
+a type int === 
+
+"int" is a "type specifier", a piece of syntax
+So certain strings are type specifiers. =Name?
+
+=======================================================
+Sometimes a type of a term is specified, sometimes not.
+=======================================================
+
+":int" is an example of "type specification".
+specify : Term * Type -> ?....
+
+
+Examples of use
+
+1) "
+===Main types===
+The C language provides the four basic arithmetic type specifiers {{code|char}}, {{code|int}}, {{code|float}} and {{code|double}} (as well as the Boolean type {{code|bool}}), and the modifiers {{code|signed}}, {{code|unsigned}}, {{code|short}}, and {{code|long}}. The following table lists the permissible combinations in specifying a large set of storage size-specific declarations.
+"
+
+2) "
+... results in: 
+“error: cannot convert ‘std::string’ to ‘char’ ...”.
+"
+
+3)
+"
+std::vector<char> 
+"
+
+4)
+"
+int a[10][8];  // array of 10 elements, each of type 'array of 8 int elements'
+"
+
+5)
+https://stackoverflow.com/a/26389105/4944714
+https://stackoverflow.com/questions/1675351/typedef-struct-vs-struct-definitions
+**)
+
+(*
+"
+typedef (struct node_s {
+    int data;
+    ((struct node_s) * ) next; /* can't use just "node *next" here */
+}) node_t;
+"
+*)
+(**
+Nasty:
+"typedef : Type * Type_Name -> unit" (with side effect)
+"struct : Structure_Name -> Structure_Decl -> Type" (with side effect)
+"struct : Structure_Name -> Type" (s.e.)
+"_:Type -> (Variable_Name -> Arg)" (s.e.)
+(...)
+
+6)
+
+**)
+
 
 (* Large.Obj.Expression.dStr *)
+(**
+         Small_Col_Expression === Small_Type
+Type === Large_Col_Expression === Large_Type
+
+Types:
+
+(:Small.Obj)
+(:Small.Col)
+(:Large.Obj)
+
+(<Small.Obj>:Type)
+(<Small.Obj>:Large_Col_Expression)
+"(Small.Obj:Large_Col)" is problematic
+
+
+  Char:Small.Col
+<Char>:Small.Col.Expression
+<Char>:Small.Type
+
+"a type char"
+
+
+Not a type:
+":Large.Col"
+E.g. 
+"(Large.Col:?)" or "(<Large.Col>:?.Expression)" are problematic.
+
+
+Both types:
+(:Large.Obj)
+and
+(:Class)
+are modelled as
+"(fun (_:Class) => true)"
+predicate.
+
+Both types:
+(:Small.Obj)
+and
+(:Set)
+are modelled as
+"(fun (X:Class) => exists Y, (X in Y) )"
+predicate.
+
+
+(
+(if b then 1 else 'a')
+:
+[|if b then <Nat> else <Char>|]
+)
+
+(
+<(if b then 1 else 'a')>
+:
+[|(if b then <Nat> else <Char>)|].Expression
+)
+
+
+[|-|] is a functional symbol, not just a constant for a function, because it works also on the type Large.Col.Expression, with the output that is in Large.Col, which is not a type.
+
+A phrase "the type bool" looks like "<bool>"
+
+
+Question:
+Small.Obj === Set
+or
+Small.Obj =/= Set
+?
+
+Answer:
+incorrect?
+<Small.Obj> =/= <Set>
+.
+
+Is functinal symbol "typ" needed?
+(
+typ 
+@ 
+(Large.Col.Expression -> Large.Col.Expression.Expression)
+)
+
+usually:
+< > : A -> A.Expression
+
+But a collection is not supposed to have type.
+Different types may be modelled as the same collection.
+(Many-to-one correspondence)
+
+So "<nat>" seems to be problematic...?
+
+(< > : (A            -> A.Expression           ))
+(< > @ (A.Expression -> A.Expression.Expression))
+
+((_+1):(Nat           ->Nat           ))
+((_+1)@(Nat.Expression->Nat.Expression))
+
+
+
+When e.g. "isFree" or "typeof" function goes inside "<Set>" or "<nat>", it, maybe, needs to treat insides differently? (e.g. like constants)
+(because they don't have a displayed type!)
+Probably no...
+
+
+     V @     Class.Expression
+ VC(V) @ Large.Obj.Expression
+   Set @ Large.Col.Expression
+
+ Class @ Large.Col.Expression
+ 
+   V : Class
+ Set : ?????
+ 
+What if get rid of ":" completely what so ever?
+
+"(x @ Class.Expression) in (y @ Class.Expression)"
+
+"forall ((x @ Variable) : (Class @ Large.Col.Expression), (x @ Class.Expression) in (V @ Class.Expression)"
+
+"forall (x @ Class.Variable), (x @ Class.Expression) in (V @ Class.Expression)"
+
+**)
+
 
 fun Small_Obj_Expre_dStr
   (dsz:dStr.state)

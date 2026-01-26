@@ -3,6 +3,9 @@ A datatype for all syntactic objects, because
 It is needed, because FV and FFI are not defined on non-syntactic objects.
 
 "Term" 
+
+Also this datatype is for storing the programs.
+
 **)
 
 datatype
@@ -16,7 +19,7 @@ datatype
     'String_Expression_EXPRESSION,
     'Prf_Expression_EXPRESSION,
     'Restr_Expression_EXPRESSION,
-    'Stmt_Expression_EXPRESSION,
+    'Stmt_Expression_EXPRESSION
 (*    'Large_Obj_EXPRESSION,
     'Large_Obj_Expression_EXPRESSION
 *)
