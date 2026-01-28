@@ -3657,7 +3657,7 @@ smalltypeof === Small.Obj.Expression.typeof
 **)
 fun smalltypeof (sva:Small.Obj.Expression) : Small.Col.Expression =
   case sva of
-    (EInject (HSR hsva)) => (
+    (EInject (HSO hsva)) => (
 (**   (EInject (HSI (   **)
   case hsva of
  (* SDpVariable v i => SYpVariable *)
@@ -3697,7 +3697,7 @@ fun
  (hva:Large.Obj.Expre)
  : Large.Col.Expression = (
   case hva of
-    HLR pva => (
+    HLO pva => (
   case pva of
   (** Large types: **)
     VFamily   _ => TFamily
@@ -4168,10 +4168,10 @@ What if get rid of ":" completely what so ever?
 
 fun Small_Obj_Expre_dStr
   (dsz:dStr.state)
-  ((HSR sva):Small_Obj_Expre)
+  ((HSO sva):Small_Obj_Expre)
   : string = (
 (*
-  (optbegin (makestr (dsz:dStr.state) (*(cur:Nat.t) bound*) (EInject (HLR (VSmall_Obj (EInject (HSR sva))))))) ^
+  (optbegin (makestr (dsz:dStr.state) (*(cur:Nat.t) bound*) (EInject (HLO (VSmall_Obj (EInject (HSO sva))))))) ^
 *)
   (
   case sva of
@@ -4250,7 +4250,7 @@ val _ : unit =
 ***)
 
 
-fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLR va):Large.Obj.Expre) : string = (
+fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLO va):Large.Obj.Expre) : string = (
 (*  (optbegin (makestr (dsz:dStr.state) va)) ^*)
   (
   case va of
@@ -5872,7 +5872,7 @@ fun Stmt_Expression_isFree (ifz:isFree.state) es =
 
 Stmt.Expression.isFree_ref := Stmt_Expression_isFree;
 
-fun Small_Obj_Expre_isFree (ifz:isFree.state) (HSR sva:Small.Obj.Expre) : bool =
+fun Small_Obj_Expre_isFree (ifz:isFree.state) (HSO sva:Small.Obj.Expre) : bool =
 let
   val (bovar: BoundVars) = (#field_bovar  ifz)
   val (x:TyVariable) = (#field_x      ifz)
@@ -5902,7 +5902,7 @@ fun Small_Obj_Expression_isFree (ifz:isFree.state) es =
 Small.Obj.Expression.isFree_ref := Small_Obj_Expression_isFree;
 
 
-fun Large_Obj_Expre_isFree (ifz:isFree.state) (HLR va:Large.Obj.Expre) : bool =
+fun Large_Obj_Expre_isFree (ifz:isFree.state) (HLO va:Large.Obj.Expre) : bool =
 let
   val (bovar : BoundVars) = (#field_bovar ifz)
   val (x:TyVariable) = (#field_x ifz)
@@ -6560,7 +6560,7 @@ fun CongSpec_cons x0 x1 x2 x3 : ''a CongSpec =
 
 fun Value2VClass (dsz:dStr.state) (va:Large.Obj.Expression) : Class.Expression =
   case va of
-    (EInject (HLR (VClass f))) => f
+    (EInject (HLO (VClass f))) => f
 (**todo
   | VDec ((EInject (HL (CpEnc va))), (EInject (HY OpClass))) => Value2VClass (ifz:dStr.state) ((VSet va):Large.Obj.Expression)
 **)
@@ -6578,7 +6578,7 @@ fun Value2VTruth (dsz:dStr.state) (va:Large.Obj.Expression) : Truth.Expression =
 *)
 fun Value2VTruth (dsz:dStr.state) (va:Large.Obj.Expression) : Truth.Expression =
   case va of
-    (EInject (HLR (VTruth f)))  => f
+    (EInject (HLO (VTruth f)))  => f
 (*todo
   | VDec ((CEInject (CHEnc va)), OpTruth) => Value2VTruth (dsz:dStr.state) ((VSet va):Large.Obj.Expression)
 *)
@@ -6829,7 +6829,7 @@ Also not all sets are stored, so it is not possible to fully implement SML-type 
 fun
     Small_Obj_Expression_simSubst  (ssz:simSubst.state) (sva:Small.Obj.Expression) : Small.Obj.Expression option =
   case sva of
-    EInject (HSR phsva) => Option.map (EInject o HSR) (
+    EInject (HSO phsva) => Option.map (EInject o HSO) (
   case phsva of
     (*VVariable v => SOME (VVariable v) (* TODO! *)
   |*)
@@ -6855,7 +6855,7 @@ fun
 fun
     Large_Obj_Expression_simSubst  (ssz:simSubst.state) (va:Large.Obj.Expression) : Large.Obj.Expression option =
   case va of
-    EInject (HLR phva) => Option.map (EInject o HLR)  (
+    EInject (HLO phva) => Option.map (EInject o HLO)  (
   case phva of
     VClass    t => Option.map VClass (Class.Expression.simSubst  (ssz:simSubst.state) t  )
   | VSmall_Obj  sva => Option.map VSmall_Obj   ( Small.Obj.Expression.simSubst  (ssz:simSubst.state) sva) (*different*)
@@ -8006,7 +8006,7 @@ fun ForaR_Stmt_Expression
   (if ((*_Expression*)Truth_Expression_isFree local_isFree_state rhs) orelse (disj_list (map ((*_Expression*)Truth_Expression_isFree local_isFree_state) l)) then
     ERROR ("ForaR: " ^ "a free variable chosen.")
   else
-    (case (*_Expression*)Truth_Expression_subst (EInject (HLR (VClass (CEVar y)))) Nat.zero x tA of  (* по сути проверка, что все вхождения х свободны от y  ; used to be VClass*)
+    (case (*_Expression*)Truth_Expression_subst (EInject (HLO (VClass (CEVar y)))) Nat.zero x tA of  (* по сути проверка, что все вхождения х свободны от y  ; used to be VClass*)
       NONE => ERROR ("ForaR: " ^ eClassSubst) (*eVarSubst*)
     | SOME Ayx' => (
       if ((*.Expression*)Truth.Expression.eq Ayx Ayx') then
@@ -8053,7 +8053,7 @@ fun ExisL_Stmt_Expression
     (case tAyxl of
        []     => ERROR ("ExisL: not enough formulas in the context.")
      | tAyx::l =>
-    (case (*_Expression*)Truth_Expression_subst (EInject (HLR (VClass(*VClass*) (CEVar y)))) Nat.zero x tA of  (** double check it! *)
+    (case (*_Expression*)Truth_Expression_subst (EInject (HLO (VClass(*VClass*) (CEVar y)))) Nat.zero x tA of  (** double check it! *)
        NONE      => ERROR ("ExisL: " ^ eClassSubst) (*eVarSubst*)
      | SOME tAyx' =>
     (case (*.Expression*)Truth.Expression.eq tAyx tAyx' of
@@ -9239,7 +9239,7 @@ fun ForaR_tac (y:Variable)(*(ty:Large.Type)*)(g:Goal) : Goal list * Validation =
   if (disj_list (map (Truth.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) ( ((Fora (TyVariable_id (x,ty)) A)(*is it necessary?yes!*)::Ant)))) then
     raise (excErr "ForaR_tac: a free variable chosen.")
   else
-    case (Truth_Expression_subst (EInject (HLR (VClass(*VClass*) (CEVar y)))) Nat.zero x A) of
+    case (Truth_Expression_subst (EInject (HLO (VClass(*VClass*) (CEVar y)))) Nat.zero x A) of
       NONE =>
         (raise (excErr "ForaR_tac: such substitution is not possible!"))
     | SOME Ayx =>
@@ -9397,7 +9397,7 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation =
   if (disj_list (map (Truth.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) ((EInject (HP B))::(EInject (HP ExA))::l))) then
     raise (excErr "ExisL_tac: a free variable chosen!")
   else
-      case (Truth_Expression_subst (EInject (HLR (VClass(*VClass*) (CEVar y)))) Nat.zero x A) of
+      case (Truth_Expression_subst (EInject (HLO (VClass(*VClass*) (CEVar y)))) Nat.zero x A) of
         NONE => (raise (excErr "ExisL_tac: such substitution is not possible!"))
       | SOME Ayx => (
       let
@@ -9898,8 +9898,8 @@ fun shen_test () : unit = (
     ImplR_tac >>
     ForaR_tac va >>
     ExisL_tac vb >>
-    ForaL_tac (EInject (HLR (VClass cta))) >>
-    ExisR_tac (EInject (HLR (VClass ctb))) >>
+    ForaL_tac (EInject (HLO (VClass cta))) >>
+    ExisR_tac (EInject (HLO (VClass ctb))) >>
     Ident_tac
     );
 (*
@@ -9932,8 +9932,8 @@ fun shen_test () : unit = (
   (*([], (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY))) );*)
     val shen_tac0 = (
   (*  ExisL_tac vy >>*)
-    ForaL_tac (EInject (HLR (VClass ctx))) >>
-    ExisR_tac (EInject (HLR (VClass cty))) >>
+    ForaL_tac (EInject (HLO (VClass ctx))) >>
+    ExisR_tac (EInject (HLO (VClass cty))) >>
     Ident_tac
     );
   (*** Good, but no need:
@@ -10415,7 +10415,7 @@ if show_tests then
   val _ = print_endl "TEST: def_to_intro";
   val th1 = (SetDef lvB (LVariable_id vx));
   val _ = Thm_show th1;
-  val th2 = inst (EInject (HLR (VClass ctB))) th1; (* error here *)
+  val th2 = inst (EInject (HLO (VClass ctB))) th1; (* error here *)
   val _ = Thm_show th2;
   val inference = def_to_intro th2;
   val arg = cheat Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (Exis (TyVariable_id (vx,TClass)) (In ctB ctx)));
@@ -10474,7 +10474,7 @@ in
   print_endl "4. Epsilon induction axiom";
   Thm_show (check (EpsIndAx_prf tK));
 
-  (EInject (HLR
+  (EInject (HLO
 *)
   print_endl "5. Limitation of size axiom";
   Stmt.Expression.show (EInject (HA (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (Fm_EQuote (Iff (Neg (Set ctX)) (Exis (TyVariable_id (vT,TClass)) (And (Func ctT) (Sub Sets (Image ctT ctX))))))))));
@@ -11087,17 +11087,17 @@ fun copyContentBetweenMarkers inputFileName =
 fun CMetaTruth_Expression
     (t:Class.Expression)
     : Truth.Expression =
-    EVal (EInject (HLR (VDec (t,TTruth)))); (* == (DecTruth_Expression t) *)
+    EVal (EInject (HLO (VDec (t,TTruth)))); (* == (DecTruth_Expression t) *)
 
 fun CMetaClass
     (t:Class.Expression)
     : Class.Expression =
-    EVal (EInject (HLR (VDec (t,TClass)))); (* == (DecClass t)    *)
+    EVal (EInject (HLO (VDec (t,TClass)))); (* == (DecClass t)    *)
 
 fun CMetaTruth_Expression_Expression
     (t:Class.Expression)
     : Truth.Expression.Expression =
-    EVal (EInject (HLR (VDec (t,TTruth_Expression)))); (* == (DecTruth_Expression t) *)
+    EVal (EInject (HLO (VDec (t,TTruth_Expression)))); (* == (DecTruth_Expression t) *)
 
 val CDecTruth_Expression_Expression = CMetaTruth_Expression_Expression;
 val CDecTruth_Expression     = CMetaTruth_Expression;
@@ -11121,14 +11121,14 @@ fun example_elementary () = (
       "Elementary theorems"
     ;
   (*val pre_th5 = (Ident Fau ((*Fm_EQuote*) (In ctB ctx)));*)
-    val th5 = ExisR (Fm_EQuote (In ctB ctx)) (EInject (HLR (VClass ctx))) vx (Ident Fau ((*Fm_EQuote*) (In ctB ctx)));
+    val th5 = ExisR (Fm_EQuote (In ctB ctx)) (EInject (HLO (VClass ctx))) vx (Ident Fau ((*Fm_EQuote*) (In ctB ctx)));
     val _ = print "th5 : ";
     val _ = Thm_show th5;
 
     val th1 = Weak (Ctx_EQuote (XCtx [((*Fm_EQuote*) (In ctB ctx))])) (SetDef lvB (LVariable_id vx));
     val _ = print "th1 : ";
     val _ = Thm_show th1;
-    val th2 = inst (EInject (HLR (VClass ctB))) th1;
+    val th2 = inst (EInject (HLO (VClass ctB))) th1;
     val _ = print "th2 : ";
     val _ = Thm_show th2;
 

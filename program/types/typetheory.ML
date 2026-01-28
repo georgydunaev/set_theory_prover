@@ -715,8 +715,21 @@ of any large object's expression.
 
 What for:
 1. Pretty printing
-2. Dec
+2. Enc
+3. For the construction
+  (let x = t in ... end)
+(because e may be an expression of any type. 
 
+"(t @ Large.Obj.Expression)"
+"(t : 'a)"
+[|e|]
+"(e @ Large.Obj.Expression.Expression)"
+"(e : 'a.Expression)"
+
+
+)
+
+Constructors must NOT be displayed.
 **)
 
 datatype
@@ -729,7 +742,7 @@ datatype
 (**
     'Class_Expression_EXPRESSION
 **)
-  ) Large_Obj_p =
+  ) Large_Obj_p =  (** it is used twice **)
   (**** Arbitrary, potentially large objects: ****)
   (** Large types: **)
     VFamily     of  'Family_EXPRESSION
@@ -740,6 +753,10 @@ datatype
 **)
   (** Small types: **)
   | VSmall_Obj  of  'Small_Obj_EXPRESSION
+  (** Note:
+  VSmall_Obj is a transparent extension in case of Large_Obj_Expre, and
+  VSmall_Obj is a constructor in case of Large_Term_Expre
+  **)
   (**! idea
   | VTyVa      of  'VARIABLE * 'Large_Col_EXPRESSION
   or better:
@@ -802,6 +819,8 @@ All finite types are storable, but not vice versa.
 3) 'VALUE = 'Large_Object_EXPRESSION
 
 4) "FUNEX" ~ "expression of a function"
+
+
 
 **)
 
@@ -1988,7 +2007,11 @@ An auxillary subtype; the type of the primitive expressions of expressions:
   *)
 *************************)
 and Large_Obj_Expre = (* = Half of Value*)
-    HLR of
+    HLO of (** Transparent **)
+(*Maybe since it is transparent, it is not allowed
+to have variables?
+So later it may be redefined as Large_Obj_Expression
+*)
       (
             Class_Expre sion,
             Truth_Expre sion,
@@ -1998,7 +2021,7 @@ and Large_Obj_Expre = (* = Half of Value*)
 (**
             Class_Expre sion expre sion
 **)
-      ) Large_Obj_p
+      ) Large_Obj_p 
 (**** No need!? ("ELazy" works instead? NO) 
 and Large_Obj_Expression_Expre = (* = Half of Value_Expression*) (** VERY NEW **)
     HELR of
@@ -2028,7 +2051,7 @@ and Large_Term_Expre =
       ) Large_Obj_p
 and
   Small_Obj_Expre =
-    HSR of
+    HSO of
       (
        Small_Col_Expre sion,
            Class_Expre sion,
@@ -2043,9 +2066,9 @@ and
        Large_Obj_Expre sion,
        Large_Obj_Expre sion expre sion
       ) Small_Obj_p
-(**** No need! ("ELazy" works instead)
+(**** No need? ("ELazy" works instead?) NO, see Term.
 and
-  Small_Obj_Expression_Expre = (** VERY NEW **)
+  Small_Obj_Expression_Expre = (** never used **)
     HESR of
       (
        Small_Col_Expre sion expre sion,
@@ -2062,6 +2085,23 @@ and
        Large_Obj_Expre sion expre sion expre sion
       ) Small_Obj_p
 ****)
+and
+  Small_Term_Expre =
+    HESR of
+      (
+       Small_Col_Expre sion expre sion,
+           Class_Expre sion expre sion,
+             Ctx_Expre sion expre sion,
+          Theory_Expre sion expre sion,
+            Unit_Expre sion expre sion,
+            Bool_Expre sion expre sion,
+          String_Expre sion expre sion,
+             Prf_Expre sion expre sion,
+           Restr_Expre sion expre sion,
+            Stmt_Expre sion expre sion,
+       Large_Obj_Expre sion expre sion,
+       Large_Obj_Expre sion expre sion expre sion
+      ) Small_Obj_p
 and Family_Expre =
     FE_Id (* example: the identity class-function *)
 and
@@ -2137,6 +2177,9 @@ type TyVarList = BoundVars;
 A variable must remember its type.
 
 **)
+
+(*** Types of programms ***)
+PolyML.use "types/termtypes.ML";
 
 (*** Type Constants ***)
 
@@ -2898,6 +2941,8 @@ type A = A.t;
 end;
 
 type 'b expression = 'b expre sion;
+
+
 
 (***    STRUCTURES   ***)
 (***********************)

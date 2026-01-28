@@ -4,14 +4,14 @@ fun strquote s = ("\"" ^ s ^ "\"");
 (** unicode smart quotation function: **)
 val strquote = string_textquote NONE;
 
-    fun VCtx ce = VSmall_Obj (EInject (HSR (SDpCtx ce)));
+    fun VCtx ce = VSmall_Obj (EInject (HSO (SDpCtx ce)));
 
     fun VCtx_Expression ce =
     (
       let
-        val ce0 = (EInject (HLR (VCtx (ce))))
+        val ce0 = (EInject (HLO (VCtx (ce))))
       in
-        VSmall_Obj (EInject (HSR (SDpExpression ce0)))
+        VSmall_Obj (EInject (HSO (SDpExpression ce0)))
       end
     );
 
@@ -31,10 +31,10 @@ val k_classterm0 = (
     open GlobVar
   in
            (*(EInject (HInject*)
-          (EInject (HLR (VSmall_Obj
-            (EInject (HSR (SDpExpression
+          (EInject (HLO (VSmall_Obj
+            (EInject (HSO (SDpExpression
             (** (EInject (HInject **)
-            (EInject (HLR (VClass
+            (EInject (HLO (VClass
             (ELazy (EVar vk))
             )))
             (** )) **)
@@ -49,12 +49,12 @@ val k_classterm1 = (
     open GlobVar
   in
            (*(EInject (HInject*)
-          (EInject (HLR (VSmall_Obj
-            (EInject (HSR (SDpExpression
-          (EInject (HLR (VSmall_Obj
-            (EInject (HSR (SDpExpression
+          (EInject (HLO (VSmall_Obj
+            (EInject (HSO (SDpExpression
+          (EInject (HLO (VSmall_Obj
+            (EInject (HSO (SDpExpression
 
-            (EInject (HLR (VClass
+            (EInject (HLO (VClass
             (ELazy (EVar vk))
             )))
 
@@ -71,12 +71,12 @@ val k_classterm2 = (
     open GlobVar
   in
            (*(EInject (HInject*)
-          (EInject (HLR (VSmall_Obj
-            (EInject (HSR (SDpExpression
-          (EInject (HLR (VSmall_Obj
-            (EInject (HSR (SDpExpression
+          (EInject (HLO (VSmall_Obj
+            (EInject (HSO (SDpExpression
+          (EInject (HLO (VSmall_Obj
+            (EInject (HSO (SDpExpression
 
-            (*(EInject (HLR (VClass*)
+            (*(EInject (HLO (VClass*)
             (EVar vk)
             (*)))*)
 
@@ -93,7 +93,7 @@ val k_classterm000 = (
   let
     open GlobVar
   in
-    (EInject (HLR (VClass_Expression
+    (EInject (HLO (VClass_Expression
       (* (ELazy *)
         (EVar vk)
       (* ) *)
@@ -105,7 +105,7 @@ val k_classterm001 = (
   let
     open GlobVar
   in
-    (EInject (HLR (VClass
+    (EInject (HLO (VClass
       (ELazy 
         (EVar vk)
       )
@@ -207,7 +207,7 @@ fun class_comprehension_axm () = (
             )
           ,
             (***
-            (EInject (HLR (VClass
+            (EInject (HLO (VClass
               (EVar vk)
             )))
             ***)
@@ -230,7 +230,7 @@ fun class_comprehension_axm () = (
             (EVar vphi)
           ,
             (***
-            (EInject (HLR (VClass
+            (EInject (HLO (VClass
               (EVar vk)
             )))
             ***)
@@ -269,13 +269,13 @@ fun class_comprehension_axm () = (
       (EInject (HP (TpFFI
         (
           ((*EInject*)EVar vphi)
-          (*(EInject (HLR (VTruth_Expression
+          (*(EInject (HLO (VTruth_Expression
             (EVar vphi)
           )))*)
         ,
           (**
           (EInject (HInject (
-            (EInject (HLR (VClass
+            (EInject (HLO (VClass
               (EVar vk)
             )))
           )))
@@ -284,11 +284,11 @@ fun class_comprehension_axm () = (
           (EVar vk)
           **)
           (** ???
-            (EInject (HLR (VSmall_Obj'
-            (EInject (HSR (SDpExpression
-            (* (EInject (HLR (VLarge_Obj *)
+            (EInject (HLO (VSmall_Obj'
+            (EInject (HSO (SDpExpression
+            (* (EInject (HLO (VLarge_Obj *)
             (EInject (HInject
-            (EInject (HLR (VClass
+            (EInject (HLO (VClass
               (EVar vk) (* VClass_Expression *)
             )))
             ))
@@ -299,10 +299,10 @@ fun class_comprehension_axm () = (
           (*(EVar vk)*)
           (*
           (EInject (HInject
-          (EInject (HLR (VSmall_Obj
-            (EInject (HSR (SDpExpression
+          (EInject (HLO (VSmall_Obj
+            (EInject (HSO (SDpExpression
             (** (EInject (HInject **)
-            (EInject (HLR (VClass
+            (EInject (HLO (VClass
             (ELazy (EVar vk))
             )))
             (** )) **)
@@ -314,7 +314,7 @@ fun class_comprehension_axm () = (
           k_classterm000
           **)
           (EInject (HInject (
-            (EInject (HLR (VClass(*_Expression*)
+            (EInject (HLO (VClass(*_Expression*)
               (ELazy
                 (EVar vk)
               )
@@ -1312,7 +1312,7 @@ fun uniq_def () = (
   )))
 ,
   (** do not confuse with just (EVar vx) **)
-  (EInject (HLR (VClass
+  (EInject (HLO (VClass
     (EVar vx)
   )))
 )
@@ -1332,7 +1332,7 @@ fun uniq_def () = (
   )))
 ,
 (*EVar vy*)
-  (EInject (HLR (VClass
+  (EInject (HLO (VClass
     (EVar vy)
   )))
 )
@@ -1352,18 +1352,18 @@ fun uniq_def () = (
 ,
   (*
   (** do not confuse with just (EVar vx) **)
-  (EInject (HLR (VClass
+  (EInject (HLO (VClass
     (EVar vx)
   )))
   *)
 
   (** better, but still not great
-  (EInject (HLR (VClass_Expression
+  (EInject (HLO (VClass_Expression
     (EInject (HInject (EVar vx)))
   )))
   **)
   (EInject (HInject
-  (EInject (HLR (VClass(*_Expression*)
+  (EInject (HLO (VClass(*_Expression*)
     ((**EInject**) ((**HInject**) (EVar vx)))
   )))
   ))
@@ -1398,7 +1398,7 @@ fun uniq_def () = (
       )
 ,
   (** do not confuse with just (EVar vx) **)
-  (EInject (HLR (VClass
+  (EInject (HLO (VClass
     (EVar vy)
   )))
 ,
@@ -2483,7 +2483,7 @@ fun if_then_else_def () = (
     val fm_FV = (
               (EInject (HC (CpFV
                 (EInject (HInject
-                  (EInject (HLR (VCtx_Expression             
+                  (EInject (HLO (VCtx_Expression             
                     (ELazy (EVar vG))
                   )))
                 ))
@@ -3318,7 +3318,7 @@ fun example_predicate_logic1 () = (
           ))))
         ,
           (EVar vt)
-          (*(EInject (HLR (VClass (EVar vt))))*)
+          (*(EInject (HLO (VClass (EVar vt))))*)
         )
       )))
     **)
@@ -3385,7 +3385,7 @@ fun example_predicate_logic1 () = (
       )
 
       ,
-        (EInject (HLR (VClass
+        (EInject (HLO (VClass
         (** TODO: approx "V[|A|] ..." **)
         ((ELazy) (EVar vt))
       )))
@@ -3408,9 +3408,9 @@ fun example_predicate_logic1 () = (
           (EVar vphi)
         ,
           (*(EVar vt)*)
-          (*(EInject (HLR (VClass (EVar vt))))*)
+          (*(EInject (HLO (VClass (EVar vt))))*)
           (EInject (HInject
-          (EInject (HLR (VClass_Expression (EVar vt))))
+          (EInject (HLO (VClass_Expression (EVar vt))))
           ))
         ,
           
@@ -3484,16 +3484,16 @@ fun example_predicate_logic2 () = (
               (EInject (HC (CpFV
                 (EInject (HInject
             (*nogood
-            (EInject (HLR (VCtx localctx))) (*TODO*)
+            (EInject (HLO (VCtx localctx))) (*TODO*)
             *)
                   (**DEPR:
-                  (EInject (HLR (VCtx_Expression 
+                  (EInject (HLO (VCtx_Expression 
             
                     (ELazy (EVar vG))
             
                   )))
                   **)
-                  (EInject (HLR (VCtx
+                  (EInject (HLO (VCtx
             
                     localctx
             
