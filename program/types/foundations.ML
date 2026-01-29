@@ -310,9 +310,10 @@ fun class_comprehension_axm () = (
           )))
           ))
           *)
-          (**LAST
+          (**LAST-1
           k_classterm000
           **)
+          (**LAST
           (EInject (HInject (
             (EInject (HLO (VClass(*_Expression*)
               (ELazy
@@ -320,6 +321,10 @@ fun class_comprehension_axm () = (
               )
             )))
           )))
+          **)
+            (EInject (HLT (VClass(*_Expression*)
+                (EVar vk)
+            )))
         ,
           ((*EInject*)EVar vx)
         )

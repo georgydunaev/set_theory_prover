@@ -1386,7 +1386,7 @@ and Truth_Expre =
    (*(2) Truth_Expre sion TyBound_t *)
    (*(3)*) Fm_TyBound_t,         (** as 'K_Truth_FUNEX **)
            Large_Obj_Expre sion, (** as 'VALUE     **)
-Large_Obj_Expre sion expre sion, (** as 'TERM     **)
+          Large_Term_Expre sion, (** as 'TERM     **)
     Truth_Expre sion expre sion, (** as 'Truth_Expression_EXPRESSION **)
             Variable_Expre sion, (** as 'Variable_EXPRESSION **)
 (*Large_Obj_Expre sion expre sion,*) (** DEL? as 'VALUE_Expression **)
