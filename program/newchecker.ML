@@ -117,7 +117,7 @@ Inclusion relations between types:
 Small_Obj_Expression ⊆ Class.Expression ⊆ ConglomeateTerm
 
     Small_Type ⊆   Small_Obj_Expression ⊊        Class.Expression =
-= ClassType ⊆ Class.Expression ⊊ Large.Type
+= ClassType ⊆ Class.Expression ⊊ Large.Col.Expression(*Type*)
 
 (in general, "xxxType" is implementd as a SML-"subtype" of "xxf_Expression")
 
@@ -139,14 +139,14 @@ Rocq's "Type1"     is        (no name) (not present) (case for MK)
 Rocq's "Type2"     is        (no name) (not present) (for both MK and NBG)
 ...
 Rocq's "Type"      is        Class.Expression               (for MK)
-Rocq's "Typeclass" ~~ Large.Type               (for MK) (not sure)
+Rocq's "Typeclass" ~~ Large.Col.Expression(*Type*)               (for MK) (not sure)
 
 Typing relations:
 =================
 
  (:) :   Small_Obj_Expression *        Class.Expression ->   SetJudgement
 
-(⊑) : Class.Expression * Large.Type -> ClassJudgement
+(⊑) : Class.Expression * Large.Col.Expression(*Type*) -> ClassJudgement
 
 *)
 
@@ -1657,8 +1657,8 @@ fun ESubst__sion_dStr iae_str dsz (iae,loe,v) = (
         (**
         val iae_typ = ?;
         **)
-        val loe_str = (Large.Obj.Expression.dStr (flagoff k_dsz) loe)
-        val v_str = (Variable.dStr (mkbound v_dsz) v)
+        val loe_str = (Large.Obj.Expression.dStr ((flagoff) k_dsz) loe)
+        val v_str = (Variable.dStr (flagoff (mkbound v_dsz)) v)
       in
         (*parenf flag*) (
           (*string_termantiq*) (  
@@ -1694,7 +1694,7 @@ Difference:
 
 fun sion_dStr (*_hlp*)
   (*a_dStr:'a -> string*)
-  isBinder
+  (isBinder:bool)
   (stoty : Large_Col_Expre sion)
   (a_EE_dStr(*_ref*): (dStr.state -> ('a_Expre sion expre sion) -> string)(*ref*) )
   (a_Expre_dStr  : dStr.state -> 'a_Expre -> string)
@@ -1719,7 +1719,7 @@ fun sion_dStr (*_hlp*)
       (ELazy___sion_dStr orig_typ a_EE_dStr (flagoff dsz) y)
   | EVal loe => (
       let
-        val loety = TTerm
+        val loety = TLOE (*TTerm*) (**???**)
           (** a.k.a. TLarge_Obj_Expression **)
       in
         Large.Obj.Expression.dStr (set_stored_typ (loety) dsz) loe
@@ -2295,8 +2295,8 @@ sig
   val NegR : Thm -> Thm
   val ForaL : Truth.Expression expression -> Large.Obj.Expression -> Variable -> Thm -> Thm
   val ExisR : Truth.Expression expression -> Large.Obj.Expression -> Variable -> Thm -> Thm
-  val ForaR : Truth.Expression expression -> Variable -> Variable -> ((*Large.Type*)Large_Col_Expre sion) -> Thm -> Thm
-  val ExisL : Truth.Expression expression -> Variable -> Variable -> ((*Large.Type*)Large_Col_Expre sion) -> Thm -> Thm
+  val ForaR : Truth.Expression expression -> Variable -> Variable -> ((*Large.Col.Expression(*Type*)*)Large_Col_Expre sion) -> Thm -> Thm
+  val ExisL : Truth.Expression expression -> Variable -> Variable -> ((*Large.Col.Expression(*Type*)*)Large_Col_Expre sion) -> Thm -> Thm
   val SubDef : LVariable -> LVariable -> LVariable -> Thm
   val SetDef : LVariable -> LVariable -> Thm
 
@@ -2763,7 +2763,7 @@ newchecker.ML:1400: error: Type error in function application.
 Found near FFora (ty, (Bind v f))
 *)
 (*
-fun f1' (elty : Large.Type) : Large_Col_Expre sion =
+fun f1' (elty : Large.Col.Expression(*Type*)) : Large_Col_Expre sion =
   elty(*(EInject (LTpDef tyv))*);
 *)
 (** Curried constructors for classes **)
@@ -3024,8 +3024,8 @@ fun ghjk (pe : LPredicate_Expre sion) : Truth.Expression LBound  = (
   | EInject (HLD (LBound_id pelb)) => pelb
 );
 
-(**  Semantics of Large.Type **)
-fun sem (lte:(*Large.Type*)Large_Col_Expre sion) (freshv:Variable list ref)
+(**  Semantics of Large.Col.Expression(*Type*) **)
+fun sem (lte:(*Large.Col.Expression(*Type*)*)Large_Col_Expre sion) (freshv:Variable list ref)
 : LPredicate_Expre sion
 (*: Truth.Expression LBound *)
 =
@@ -3218,9 +3218,9 @@ val Large_Obj_Expression_dStr_ref : (dStr.state -> Large.Obj.Expression -> strin
 
 
 val Large_Type_dStr_ref  =
-  ref (fn (dsz:dStr.state) => fn (ty:Large.Type) => "[Large_Type_pp is defined later in the code]");
+  ref (fn (dsz:dStr.state) => fn (ty:Large.Col.Expression(*Type*)) => "[Large_Type_pp is defined later in the code]");
 
-(ty:Large.Type)
+(ty:Large.Col.Expression(*Type*))
 (EInject (HLI ty):Large_Col_Expre sion)
 *)
 (***todo
@@ -3278,11 +3278,11 @@ val Judgement_toString = TyVariable_toString;
 
 
 (*
-fun VarOc_toString (ty:Large.Type) (suppressz:bool) (dsz:dStr.state) (w:Variable) : string =
+fun VarOc_toString (ty:Large.Col.Expression(*Type*)) (suppressz:bool) (dsz:dStr.state) (w:Variable) : string =
   if suppress then
-    ( VariabOc_toString (ty:Large.Type) (dsz:dStr.state) (w:Variable))
+    ( VariabOc_toString (ty:Large.Col.Expression(*Type*)) (dsz:dStr.state) (w:Variable))
   else
-    (TyVariable_toString (dsz:dStr.state) (w:Variable) (ty:Large.Type))
+    (TyVariable_toString (dsz:dStr.state) (w:Variable) (ty:Large.Col.Expression(*Type*)))
 ;
 *)
 (**** DEPRECATED, UNUSED, DEL
@@ -3349,7 +3349,7 @@ fun Small_Type_pp (dsz:dStr.state) (smty:Small_Type) : string =
 (* ------- *)
 (*
   | TValue => "Value"
-  | OType => "Large.Type"
+  | OType => "Large.Col.Expression(*Type*)"
 *)
 (* del, use variable instead
   | CMetaType t => !Class_Expression_dStr_ref bound t
@@ -3368,7 +3368,7 @@ val TFm = TLarge_TypeTerms OpTruth;
 
 (*
 (* the difference is only in amount of "Term" *)
-fun ExpressionTerm_pp (ty:Large.Type) (a_pp:dStr.state -> 'a expression -> string)
+fun ExpressionTerm_pp (ty:Large.Col.Expression(*Type*)) (a_pp:dStr.state -> 'a expression -> string)
 (dsz:dStr.state) (at:'a ExpressionTerm) : string = (
 let
   (*
@@ -3386,7 +3386,7 @@ end
 );
 
 
-fun Expression_pp (ty:Large.Type) (a_pp:dStr.state -> 'a -> string)
+fun Expression_pp (ty:Large.Col.Expression(*Type*)) (a_pp:dStr.state -> 'a -> string)
 (dsz:dStr.state) (at:'a expression) : string = (
 let
   val tty = (OpSmallType (SYpLarge_TypeTerms (Fm_EQuote ty)))
@@ -3470,7 +3470,7 @@ Update to Large_Type_pp later.
   | OpClass  => "Class"
   | OpSet    => "Set" (*this type has b*)
   | OpFamily => "Family"
-  | _        => "(Large.Type?)"
+  | _        => "(Large.Col.Expression(*Type*)?)"
   )
 and
   Large_Type_pp dsz li =
@@ -3579,6 +3579,13 @@ fun Constructors_dStr_mk f_Large_Col_Expre_dStr dsz co =
        (sco "Term") (*not ""Term_Expression""*)
      )
    )
+  | ULOE (** it is a small type, because it contains precisely the expressions of terms of the CURRENT system **)
+   =>
+   (
+     (
+       (sco "LOE") (*not ""Term_Expression""*)
+     )
+   )
   | UName => (sco "Name")
   | _ => ERROR "match: Constructors_dStr"
   end
@@ -3631,7 +3638,7 @@ Large.Col.Expression.dStr_ref := Large_Col_Expression_dStr;
 val Large_Col_Expression_dStr = ();
 *)
 (*
-fun Large_Type_dStr (dsz:dStr.state) (ty:Large.Type) : string =
+fun Large_Type_dStr (dsz:dStr.state) (ty:Large.Col.Expression(*Type*)) : string =
 let
   val s = (Large_Type_pp (dsz:dStr.state) ty)
 in
@@ -3642,7 +3649,7 @@ end
 ;
 *)
 (*
-fun Large_Type_dStr (dsz:dStr.state) (ty:Large.Type) : string =
+fun Large_Type_dStr (dsz:dStr.state) (ty:Large.Col.Expression(*Type*)) : string =
   case ty of
     OpSmallType smty    => Colorise SMALL_TYPE_COLOR (Small_Type_pp (dsz:dStr.state) smty)
   | (*TLarge _*) _ => Colorise TYPE_COLOR ("(Class?)"                      )
@@ -3731,7 +3738,7 @@ fun
   | VTruth     _ => TTruth
 (*  | VFamily   _ => TFamily *)
   | VDec (t,ty) => ty (* is colored as an expected type *)
-  | _       => (ERROR "typeof: unknown Large.Type")
+  | _       => (ERROR "typeof: unknown Large.Col.Expression(*Type*)")
   )
 );
 
@@ -3794,7 +3801,7 @@ end);
 
 
 val smalltypes = [(*"Truth",*)(*"Class",*)
-"Ctx","Theory","Prf","Restr","Stmt.Expression"(*,"Value","Large.Type"*)];
+"Ctx","Theory","Prf","Restr","Stmt.Expression"(*,"Value","Large.Col.Expression(*Type*)"*)];
 
 
 val outstreamfilename = "tmp/generated_getters.ML";
@@ -3849,7 +3856,7 @@ fun get_Theory_Expression bound (v:Large.Obj.Expression) : Theory.Expression =
   | _ => raise(excErr (make_err bound "Theory" v) )
 ;
 (* ------- *)
-fun get_Large_Type bound (v:Large.Obj.Expression) : Large.Type =
+fun get_Large_Type bound (v:Large.Obj.Expression) : Large.Col.Expression(*Type*) =
   case v of
     VLarge_Type f => f
   | _ => raise(excErr (make_err bound "Typ" v) )
@@ -3915,7 +3922,7 @@ fun optend (s:string) : string = (
 
 (*!!!!!!!!!
 (* the difference is only in amount of "Term" *)
-fun ExpressionTerm_dStr (ty:Large.Type) (a_dStr:dStr.state -> 'a expression -> string)
+fun ExpressionTerm_dStr (ty:Large.Col.Expression(*Type*)) (a_dStr:dStr.state -> 'a expression -> string)
 (dsz:dStr.state) (at:'a ExpressionTerm) : string = (
 let
   (*
@@ -3938,7 +3945,7 @@ end
 );
 
 
-fun Expression_dStr (ty:Large.Type) (a_dStr:dStr.state -> 'a -> string)
+fun Expression_dStr (ty:Large.Col.Expression(*Type*)) (a_dStr:dStr.state -> 'a -> string)
 (dsz:dStr.state) (at:'a expression) : string = (
 let
   val tty = (OpSmallType (SYpLarge_TypeTerms (Fm_EQuote ty)))
@@ -4075,7 +4082,7 @@ Types:
 
   Char:Small.Col
 <Char>:Small.Col.Expression
-<Char>:Small.Type
+<Char>:Small.Col.Expression(*Type*)
 
 "a type char"
 
@@ -4248,6 +4255,14 @@ fun Small_Term_Expre_dStr
 (*  ^ (optend "")*)
 );
 
+val _ = (Small.Term.Expre.dStr_ref := Small_Term_Expre_dStr);
+val _ : unit =
+  (
+  (Small.Term.Expression.dStr_ref : ((dStr.state) -> (Small.Term.Expre sion) -> string) ref)
+  :=
+  (sion_dStr false TWoInPr Small.Term.Expression.Expression.dStr(*_ref*) Small.Term.Expre.dStr)
+  );
+
 fun Small_Obj_Expre_dStr
   (dsz:dStr.state)
   ((HSO sva):Small_Obj_Expre)
@@ -4305,7 +4320,7 @@ fun Small_Obj_Expre_dStr
         ( (*???*)
           Colorise
           (ref ICyan) 
-          ("Dec"^(Small_Type_pp (dsz:dStr.state) ty))
+          ("Dec"^(Small_Type_pp(*???*) (dsz:dStr.state) ty))
         )
       ^ "("
       ^ (Class.Expression.dStr (dsz:dStr.state) t)
@@ -4371,7 +4386,7 @@ fun Large_Term_Expre_dStr (dsz:dStr.state) ((HLT va):Large_Term_Expre) : string 
   | VDec (t,ty) =>
   (
       (* Use print_constructor too ? *)
-      (Colorise (ref ICyan) ("Dec")) (*Deec*)
+      (Colorise (ref ICyan) ("TermDec")) (*Deec*)
     ^ "("
     ^ (
         Large.Col.Expression.Expression.dStr
@@ -4393,6 +4408,15 @@ fun Large_Term_Expre_dStr (dsz:dStr.state) ((HLT va):Large_Term_Expre) : string 
   )
 (*  ^ (optend "")*)
 );
+
+val _ = (Large.Term.Expre.dStr_ref := Large_Term_Expre_dStr);
+val _ : unit =
+  (
+  (Large.Term.Expression.dStr_ref : ((dStr.state) -> (Large.Term.Expre sion) -> string) ref)
+  :=
+  (sion_dStr false TWoInPr Large.Term.Expression.Expression.dStr(*_ref*) Large.Term.Expre.dStr)
+  );
+
 
 fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLO va):Large.Obj.Expre) : string = (
 (*  (optbegin (makestr (dsz:dStr.state) va)) ^*)
@@ -4549,7 +4573,7 @@ fun Theory_Expression_dStr (dsz:dStr.state) (th:Theory.Expression) : string = (
 (*******************DEL?
 fun
   Truth_Expression_TyBound_dStr
-  (ty:Large.Type)
+  (ty:Large.Col.Expression(*Type*))
   (dsz:dStr.state)
   ((LBound_id bvf):Truth.Expression LBound)
   : string = (
@@ -5415,10 +5439,12 @@ end
         (
           "FFI"
         ^ "("
-        (**
+        (*DEL
         ^ (Large.Obj.Expression.dStr k_dsz uee)
-        **)
-        ^ "wip"(*(Large.Term.Expression.dStr k_dsz uee)*)
+        *)
+        ^ (Large.Term.Expression.dStr k_dsz uee)
+        (*^ "wip"*)
+        (*^(Large.Term.Expression.dStr k_dsz uee)*)
         ^ ","
         ^ (Variable.Expression.dStr ((*mkbound?*) v_dsz) ve)
         ^ ","
@@ -5878,7 +5904,7 @@ val isFree_init : isFree.state = ifz_cons [] [] Nat.zero;
 *)
 (* Double check: *)
 (* Polymorphic function: *)
-fun TLBound_isFree (et:Large.Type)(*expected type*)
+fun TLBound_isFree (et:Large.Col.Expression(*Type*))(*expected type*)
   (a_isFree : isFree.state -> ''a -> bool)
   (ifz:isFree.state)
 (*
@@ -6675,7 +6701,7 @@ end;
 
 (*(TyVarList) -> (Restr list) -> nat*)
 fun TLBound_simSubst
-  (et:Large.Type)
+  (et:Large.Col.Expression(*Type*))
   (A_simSubst :  simSubst.state -> 'a -> 'a option)
   (ssz:simSubst.state)
   (B:'a LBound)
@@ -6771,13 +6797,13 @@ If, accidently, rl has 2 substitutions of the same variable, then only the 1st o
 (** todo: Is it possible to make
 a registry of types, which can contain a_isFree, conve, and ko? Probably no. **)
 Variable_simSubst
-  (cs:''a CongSpec) (*(a:Large.Type) a_isFree (conve:Value->''a) (ko:Variable->''a)*)
+  (cs:''a CongSpec) (*(a:Large.Col.Expression(*Type*)) a_isFree (conve:Value->''a) (ko:Variable->''a)*)
 (*(acc : TyVarList) (rl:Restr list) (aqtcnt:Nat.t)*)
   (ssz:simSubst.state)
   (x:Variable)
   : ''a option =
 let (*CongSpec*) (*Class_spec*)
-  val a        = (#field_a         cs): Large.Type
+  val a        = (#field_a         cs): Large.Col.Expression(*Type*)
   val a_isFree = (#field_a_isFree  cs): isFree.state -> ''a -> bool
   val conve    = (#field_conve     cs): Large.Obj.Expression        -> ''a
   val ko       = (#field_ko        cs): Variable     -> ''a
@@ -6863,7 +6889,7 @@ end
 ;
 *)
 (*(acc : TyVarList) (rl:Restr list) (aqtcnt:Nat.t)*)
-(*(X:Large.Type) A_simSubst (conve:Large.Obj.Expression->''a) (ko:Variable->''a)*)
+(*(X:Large.Col.Expression(*Type*)) A_simSubst (conve:Large.Obj.Expression->''a) (ko:Variable->''a)*)
 fun Expression_simSubst
   (cs:''a CongSpec)
   A_simSubst
@@ -6871,7 +6897,7 @@ fun Expression_simSubst
   (at:''a expression)
   : (''a expression) option = (
 let
-  val a        = (#field_a         cs): Large.Type
+  val a        = (#field_a         cs): Large.Col.Expression(*Type*)
   val a_isFree = (#field_a_isFree  cs): isFree.state -> ''a -> bool
   val conve    = (#field_conve     cs): Large.Obj.Expression        -> ''a
   val ko       = (#field_ko        cs): Variable     -> ''a
@@ -6991,7 +7017,7 @@ fun
     Option.map SDpDec (
     Option.mymap2 (fn e1 => fn e2 => (e1,e2))
      (Class.Expression.simSubst  (ssz:simSubst.state) t  ) (*sic!*)
-     (  Small.Type.simSubst  (ssz:simSubst.state) sty)
+     (  Small.Col.Expression.simSubst  (ssz:simSubst.state) sty) (*not ".Term.si"!*)
     )
   )
   | _ => ERROR "Small_Obj_Expression_simSubst"
@@ -7009,20 +7035,20 @@ fun
     Option.map VDec (
     Option.mymap2 (fn e1 => fn e2 => (e1,e2))
      (Class.Expression.simSubst  (ssz:simSubst.state) t) (*sic!*)
-     (Large.Type.simSubst   (ssz:simSubst.state) ty) (*sic! just in case, types should not have free variables *)
+     (Large.Col.Expression.simSubst   (ssz:simSubst.state) ty) (*sic! just in case, types should not have free variables *)
     )
   )
   | _ => ERROR "Large_Obj_Expression_simSubst"
 ;
 
 (** BUG!!! TODO! **)
-fun Small_Type_simSubst
+fun Small_Col_Expression_simSubst
   (ssz:simSubst.state)
-  (sty:Small.Type)
-  : Small.Type option =
+  (sty:Small.Col.Expression)
+  : Small.Col.Expression option =
   (SOME (
   case sty of
-    TTruth   => TTruth
+    TTruth  => TTruth
   | TCtx    => TCtx
   | TTheory => TTheory
   | TPrf    => TPrf
@@ -7031,9 +7057,9 @@ fun Small_Type_simSubst
   ))
 ;
 
-fun Large_Type_simSubst
+fun Large_Col_Expression_simSubst
   (ssz:simSubst.state)
-  (ty:Large.Type)
+  (ty:Large.Col.Expression)
   : Large.Col.Expre sion option = (
   SOME (
 ty
@@ -7041,7 +7067,7 @@ ty
   case ty of
     OpClass          => TClass
   | OpSmallType sty  => OpSmallType sty(*Option.map OpSmallType
-(Small.Type.simSubst acc rl aqtccnt sty)*)
+(Small.Col.Expression(*Type*).simSubst acc rl aqtccnt sty)*)
 ***)
   )
 );
@@ -7346,7 +7372,7 @@ fun LPredicate_simSubst
   Option.map (LPredicate_id) (
   case p of
     LTpDef (bvf : Truth.Expression LBound) => Option.map LTpDef (Truth_Expression_LBound_simSubst ssz bvf)
-  | LTpEmb (ty  : Large.Col.Expre sion  ) => Option.map LTpEmb (      Large.Type.simSubst ssz ty )
+  | LTpEmb (ty  : Large.Col.Expre sion  ) => Option.map LTpEmb (      Large.Col.Expression.simSubst ssz ty )
 );
 (* old
 fun
@@ -8124,7 +8150,7 @@ fun ExisR_Stmt_Expression
 fun ForaR_Stmt_Expression
   (tAe:Truth.Expression.Expression)
   (y:Variable)(x:Variable)
-  (ty:Large.Type)
+  (ty:Large.Col.Expression(*Type*))
   (de:Stmt.Expression)
   : Stmt.Expression =
   (case de of
@@ -8178,7 +8204,7 @@ fun ExisL_Stmt_Expression
   (tAe:Truth.Expression.Expression)
   (y:Variable)
   (x:Variable)
-  (ty:Large.Type)
+  (ty:Large.Col.Expression(*Type*))
   (de:Stmt.Expression)
   : Stmt.Expression =
   (case de of
@@ -8394,11 +8420,11 @@ fun NegI (l:Ctx)(d:Thm) : Thm =
   | _ => ERROR "Not an imp to bot."
 ;
 
-fun Gen (l:Ctx)(x:Large.Type Variable) (phi:Truth.Expression) : Thm
+fun Gen (l:Ctx)(x:Large.Col.Expression(*Type*) Variable) (phi:Truth.Expression) : Thm
   = Stmt_Expression l (Fora x phi) cheat_prf
 ;
 
-fun B1(l:Ctx)(x:Large.Type Variable)(A:Truth.Expression)(B:Truth.Expression):Thm =
+fun B1(l:Ctx)(x:Large.Col.Expression(*Type*) Variable)(A:Truth.Expression)(B:Truth.Expression):Thm =
   if (Truth.Expression.isFree bovar x A) orelse (disj_list (map (Truth.Expression.isFree [] x) l)) then
     ERROR ("Bernay's rule 1: "^(Variable_toString x)^" is a free variable in A:="^(!Truth_Expression_pp A))
   else
@@ -9346,7 +9372,7 @@ fun NegR_tac (g:Goal) : Goal list * Validation = (
       (PROVED l (if (Truth.Expression.eq f Atx) then (Fora x A) else f) (ForaR_prf p A y x))
     )
   )*)
-fun ForaR_tac_val (A:Truth.Expression expression)(y:Variable)(x:Variable)(ty:Large.Type) : Validation = (
+fun ForaR_tac_val (A:Truth.Expression expression)(y:Variable)(x:Variable)(ty:Large.Col.Expression(*Type*)) : Validation = (
   fn (l:Thm list) => (
     case l of
       [th] => ForaR A y x ty th
@@ -9363,7 +9389,7 @@ Kon = Fora (x, A)
    todo: make smarter tactic, where A may be given.
    todo: check code
 *)
-fun ForaR_tac (y:Variable)(*(ty:Large.Type)*)(g:Goal) : Goal list * Validation = (
+fun ForaR_tac (y:Variable)(*(ty:Large.Col.Expression(*Type*))*)(g:Goal) : Goal list * Validation = (
   case g of
     (EInject (HA (ApStmt
     (
@@ -9431,7 +9457,7 @@ fun ExisL_tac_val
     (tA:Truth.Expression.Expression)
     (y:Variable)
     (x:Variable)
-    (ty:Large.Type)
+    (ty:Large.Col.Expression(*Type*))
     : Validation = (
       fn (l:Thm list) => (
         case l of
@@ -9507,7 +9533,7 @@ fun ExisL (d:Thm) (A:Truth.Expression) (y:Variable) (x:Variable) : Thm =
 
 (**
 TODO LATER:
-A function from Large.Type to a constructor of variables of the corresponding type.
+A function from Large.Col.Expression(*Type*) to a constructor of variables of the corresponding type.
 OpClass |-> VClass o CEVar
 OpClass |-> VClass o CV
 
@@ -10539,10 +10565,10 @@ l |- phi
 )
 **)
 (* For higher-order logic:
-datatype Large.Type =
+datatype Large.Col.Expression(*Type*) =
   i
 | o
-| imp of Large.Type * Typ
+| imp of Large.Col.Expression(*Type*) * Typ
 ;
 *)
 
@@ -11471,7 +11497,7 @@ fun example_WIP_001 () = (
   let
   (****
     val f  = (QuoteTruth_Expression (In (AntiquoteClass ctta) ctb));
-    val Truth_Expression_Expression_dStr = Expression_dStr (OpTruth:Large.Type) (Truth_Expression_dStr:dStr.state -> Truth.Expression -> string) dStr_init;
+    val Truth_Expression_Expression_dStr = Expression_dStr (OpTruth:Large.Col.Expression(*Type*)) (Truth_Expression_dStr:dStr.state -> Truth.Expression -> string) dStr_init;
   fun InBold i j = (QuoteTruth_Expression (In (AntiquoteClass i) (AntiquoteClass j)))
 
     val f2 = (InBold ctta (QuoteClass ctb));

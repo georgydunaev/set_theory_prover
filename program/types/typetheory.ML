@@ -443,6 +443,7 @@ datatype
   | Us_Variable      of 'Large_Col_EXPRESSION (** special case **)
   | UType (** the stored type of all availible large collections' expressions **)
   | UTerm (** the stored type of all availible large terms' expressions **)
+  | ULOE (** the stored type of all availible large objects' expressions **)
 ;
 
 (** for the "Set" universe, and for "Set.Expression" type **)
@@ -2255,10 +2256,11 @@ val TType = (EInject (HLI (OpConstructor (UType))));
 
 (**
 Generic large value expression type:
-TTerm === TLarge_Obj_Expression
+TLOE  === TLarge_Obj_Expression
+TTerm
 **)
 val TTerm = (EInject (HLI (OpConstructor (UTerm))));
-
+val TLOE  = (EInject (HLI (OpConstructor (ULOE ))));
 
 val TTruth_Expression =
    EInject (HLI (OpConstructor (UExpression TTruth)));
@@ -3337,6 +3339,37 @@ structure Class = MAKE(structure A_Base_0 = Class_Base_0);
 type Class = Class.t;
 
 (*********************)
+
+structure Small_Term_Base_0 (*: Type_Base_0 *) =
+struct
+  val sName  = ("Small_Term");
+  type     t = Nonstored.t; (** Large.Obj.Expression **)
+  type Expre = Small_Term_Expre;
+  val small_type_opt = NONE;
+  val stored_large_type : Large_Col_Expre sion = TTerm;(*???*)
+  val large_type_opt = SOME TTerm;(*???*)
+end;
+
+structure Small_Term = MAKE(structure A_Base_0 = Small_Term_Base_0);
+type Small_Term = Small_Term.t;
+
+(*********************)
+
+structure Large_Term_Base_0 (*: Type_Base_0 *) =
+struct
+  val sName  = ("Large_Term");
+  type     t = Nonstored.t; (** Large.Obj.Expression **)
+  type Expre = Large_Term_Expre;
+  val small_type_opt = NONE;
+  val stored_large_type : Large_Col_Expre sion = TTerm;
+  val large_type_opt = SOME TTerm;
+end;
+
+structure Large_Term = MAKE(structure A_Base_0 = Large_Term_Base_0);
+type Large_Term = Large_Term.t;
+
+
+(*********************)
 type Theory_t = Nonstored.t;
 (** because it's not possible to implement **)
 
@@ -3733,12 +3766,23 @@ struct
   structure Col = Small_Col;
   type Col = Small_Col.t;
 
+(*
+DEL
 
   structure Term = Small_Obj.Expression;
   type Term  = Small_Obj.Expression;
 
   structure Type = Small_Col.Expression;
   type Type  = Small_Col.Expression;
+*)
+  structure Term = Small_Term;
+  type Term  = Small_Term;
+
+(**
+  structure Type = Small_Type.Expression;
+  type Type  = Small_Col.Expression;
+
+**)
 (**
 Either
   "type Type = Small_Type;"
@@ -3757,7 +3801,7 @@ struct
   type Expre = Large_Obj_Expre;
   val small_type_opt = NONE;
   val stored_large_type : Large_Col_Expre sion =
-      (EInject (HLI (  OpConstructor (UTerm))));
+      (EInject (HLI (  OpConstructor (ULOE)))); (**ULOE**)
   val large_type_opt =
       SOME (EInject (HLI (  OpConstructor (U_WIP "Large_Obj_Base_0"))));
 end;
@@ -3774,12 +3818,15 @@ struct
 
   structure Col = Large_Col;
   type Col = Large_Col.t;
-
+(*DEL
   structure Term = Large_Obj.Expression;
   type Term  = Large_Obj.Expression;
 
   structure Type = Large_Col.Expression;
   type Type  = Large_Col.Expression;
+*)
+  structure Term = Large_Term;
+  type Term  = Large_Term;
 end;
 (**
 Todo(?):
