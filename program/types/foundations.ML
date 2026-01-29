@@ -203,7 +203,7 @@ fun class_comprehension_axm () = (
         (ESubst
           (
             (ELazy
-            (EVar vphi)
+              (EVar vphi)
             )
           ,
             (***
@@ -216,7 +216,14 @@ fun class_comprehension_axm () = (
             (*))*)
             (*(EInject (EVar vk))*)
           ,
-            (vx)
+            (**(vx)**)
+            (*(IVariable_t (EVar vx))*)
+            (IVariable_t 
+            (*(ELazy*)
+            (EVar vx)
+            (* )*)
+            )
+            
           )
         )
       )
@@ -260,7 +267,14 @@ fun class_comprehension_axm () = (
     val VSmall_Obj' = VSmall_Obj;
     val f_class_comprehension_axm : Truth.Expression = (
       (Fora (TyVariable_id (vphi,TTruth_Expression))
-      (Fora (TyVariable_id (vx,(*TClass_Variable*) TVariable))
+      (Fora 
+        (TyVariable_id (
+            vx
+          ,
+            (*TClass_Variable*) 
+            (**TVariable**)
+            (TName)
+        ))
       (Fora (TyVariable_id (vk,TClass_Expression))
 
       (EInject (HP (TpImpl
@@ -268,10 +282,14 @@ fun class_comprehension_axm () = (
         
       (EInject (HP (TpFFI
         (
-          ((*EInject*)EVar vphi)
+          (** ((*EInject*)EVar vphi) **)
           (*(EInject (HLO (VTruth_Expression
             (EVar vphi)
           )))*)
+            (EInject (HLT (VTruth(*_Expression*)
+                (EVar vphi)
+            )))
+
         ,
           (**
           (EInject (HInject (
@@ -326,7 +344,20 @@ fun class_comprehension_axm () = (
                 (EVar vk)
             )))
         ,
-          ((*EInject*)EVar vx)
+          (**((*EInject*)EVar vx)**)
+            (**(IVariable_t 
+            (*(ELazy*)
+            (EVar vx)
+            (* )*)
+            )**)
+            (EInject
+            (IVariable_Expre
+              (HInject
+              (EVar vx)
+              )
+            )
+            )
+          
         )
       )))
 

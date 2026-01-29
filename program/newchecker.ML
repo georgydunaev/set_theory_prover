@@ -5424,7 +5424,7 @@ end
         end
       )
     ***)
-    | TpFFI (fe, uee, ve) => (
+    | TpFFI (lte_fe, uee, ve) => (
       let
         val phi_typ = TTruth_Expression(*(typeof fe)*);
         val phi_dsz = (set_stored_typ  ( (addexpr phi_typ)) dsz);
@@ -5448,7 +5448,9 @@ end
         ^ ","
         ^ (Variable.Expression.dStr ((*mkbound?*) v_dsz) ve)
         ^ ","
-        ^ (Truth.Expression.Expression.dStr phi_dsz fe)
+        (** ^ (Truth.Expression.Expression.dStr phi_dsz fe) **)
+        ^ (Large.Term.Expression.dStr phi_dsz lte_fe)
+
         ^ ")"
         )
       end

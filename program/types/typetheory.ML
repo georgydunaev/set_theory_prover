@@ -1067,10 +1067,11 @@ TpUniqOLD of(TyVariable.Expression * Truth.Expression.Expression)
   FFI : forall 'a, Fm * 'a * Variable -> Bool
   ***)
   | TpFFI    of 
-      'Truth_Expression_EXPRESSION 
+      (**OK:'Truth_Expression_EXPRESSION , but there is better*)
+      'TERM (** SUBSTITUTE WHERE? **)  
     (** * 'VALUE(*_Expression*)**) (**'TERM **)
-    * 'TERM
-    * 'Variable_EXPRESSION
+    * 'TERM (** SUBSTITUTION WITH WHAT? **)
+    * 'Variable_EXPRESSION (** SUBSTITUTION OF WHAT? **)
   (**| TpFFI    of ('w_expression expre sion) * (Large_Obj_Expre sion expre sion) * (Variable_Expre sion)**)
   (* todo?: rename K_Truth_FUNEX into Value_Truth_FUNEX? *)
 ;
