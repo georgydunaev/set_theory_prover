@@ -2008,10 +2008,12 @@ An auxillary subtype; the type of the primitive expressions of expressions:
 *************************)
 and Large_Obj_Expre = (* = Half of Value*)
     HLO of (** Transparent **)
-(*Maybe since it is transparent, it is not allowed
+(**
+Maybe since it is transparent, it is not allowed
 to have variables?
-So later it may be redefined as Large_Obj_Expression
-*)
+So later it may be redefined as Large_Obj_Expression.
+(or "Large_Obj_NoVarExpression")
+**)
       (
             Class_Expre sion,
             Truth_Expre sion,
@@ -2040,7 +2042,7 @@ Expressions of type "Large_Term" are more rich than Expressions of type "Large_O
 (Maybe also a little bit different interpretation!)
 **)
 and Large_Term_Expre = 
-    HTerm of
+    HLT of
       (
             Class_Expre sion expre sion,
             Truth_Expre sion expre sion,
@@ -2069,7 +2071,7 @@ and
 (**** No need? ("ELazy" works instead?) NO, see Term.
 and
   Small_Obj_Expression_Expre = (** never used **)
-    HESR of
+    HSOE of
       (
        Small_Col_Expre sion expre sion,
            Class_Expre sion expre sion,
@@ -2087,7 +2089,7 @@ and
 ****)
 and
   Small_Term_Expre =
-    HESR of
+    HST of
       (
        Small_Col_Expre sion expre sion,
            Class_Expre sion expre sion,

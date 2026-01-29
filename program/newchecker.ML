@@ -3423,6 +3423,14 @@ fun colfofx col (f:string) (x:string) : string =
   fofx (Colorise col f) x
 ;
 
+fun Small_Type_Expression_pp (dsz:dStr.state)
+  (
+    (EInject (HInject
+      (EInject (HSI smty)
+    ))
+  ) : Small_Col_Expre sion expre sion)
+  : string = ("Small_Type_Expression_pp:WIP");
+
 (** with term-to-type shift: **)
 fun Small_Type_pp (dsz:dStr.state)
   ((EInject (HSI smty)):Small_Col_Expre sion)
@@ -3948,7 +3956,7 @@ end
 *****)
 (**
 **)
-
+(*DEL
 val print_value_details : bool ref = ref false;
 val print_value_details : bool ref = ref true;
 
@@ -3959,6 +3967,13 @@ fun print_details (details:string) (body:string) : string =
   else
     body
 );
+*)
+fun print_constructor (constructor:string) (body:string) : string =
+(
+    (constructor ^ "(" ^ body ^ ")")
+);
+
+
 (**
 
 In texts in natural languages about programming, names of collections ("int", "char", "string", etc) are usually highlighted or separated from the rest of the text via something: boldness, evironments, parentheses, color, etc.
@@ -4165,6 +4180,73 @@ What if get rid of ":" completely what so ever?
 
 **)
 
+fun Small_Term_Expre_dStr
+  (dsz:dStr.state)
+  ((HST sva):Small_Term_Expre)
+  : string = (
+(*
+  (optbegin (makestr (dsz:dStr.state) (*(cur:Nat.t) bound*) (EInject (HLO (VSmall_Obj (EInject (HSO sva))))))) ^
+*)
+  (
+  case sva of
+  (*|  VVariable v => "(todo Large.Term.Expression.dStr)"*)
+    SDpCtx      c => 
+      (
+        print_constructor
+        "SDpCtx"
+        (Ctx.Expression.Expression.dStr (dsz:dStr.state) c)
+      )
+  | SDpTheory  th =>
+      (
+        print_constructor
+        "SDpTheory"
+        (Theory.Expression.Expression.dStr (dsz:dStr.state) th)
+      )
+
+  | SDpPrf      p =>(* Prf_dStr bound p *)
+      (
+        print_constructor
+        "SDpPrf"
+        "(todo: Prf_dStr)"
+      )
+  | SDpRestr    r =>
+      (
+        print_constructor
+        "SDpRestr"
+        (Restr.Expression.Expression.dStr (dsz:dStr.state) r)
+      )
+
+  | SDpStmt    s' =>
+      (
+        print_constructor
+        "SDpStmt"
+        (Stmt.Expression.Expression.dStr (dsz:dStr.state) s')
+      )
+  (*
+  | SDpTruth     f => (   Truth_Expression_dStr (dsz:dStr.state) f  )
+  *)
+  | SDpExpression loe => 
+      (
+        print_constructor
+        "SDpExpression"
+        (*  ""(*"<|"*) *)
+        "wip:LTE.dStr"
+        (*(Large.Term.Expression.dStr (dsz:dStr.state) loe)*)
+        (*^ ""(*"|>"*) *)
+      )
+  | SDpDec (t,ty) => ( (**???**)
+        (
+          Colorise
+          (ref ICyan) 
+          ("Dec"^(Small_Type_Expression_pp (dsz:dStr.state) ty))
+        )
+      ^ "("
+      ^ (Class.Expression.Expression.dStr (dsz:dStr.state) t)
+      ^ ")"
+    )
+  )
+(*  ^ (optend "")*)
+);
 
 fun Small_Obj_Expre_dStr
   (dsz:dStr.state)
@@ -4178,34 +4260,34 @@ fun Small_Obj_Expre_dStr
   (*|  VVariable v => "(todo Large.Obj.Expression.dStr)"*)
     SDpCtx      c => 
       (
-        print_details
-        "SDpCtx"
+        (*print_constructor
+        "SDpCtx"*)
         (Ctx.Expression.dStr (dsz:dStr.state) c)
       )
   | SDpTheory  th =>
       (
-        print_details
-        "SDpTheory"
+        (*print_constructor
+        "SDpTheory"*)
         (Theory.Expression.dStr (dsz:dStr.state) th)
       )
 
   | SDpPrf      p =>(* Prf_dStr bound p *)
       (
-        print_details
-        "SDpPrf"
+        (*print_constructor
+        "SDpPrf"*)
         "(todo: Prf_dStr)"
       )
   | SDpRestr    r =>
       (
-        print_details
-        "SDpRestr"
+        (*print_constructor
+        "SDpRestr"*)
         (Restr.Expression.dStr (dsz:dStr.state) r)
       )
 
   | SDpStmt    s' =>
       (
-        print_details
-        "SDpStmt"
+        (*print_constructor
+        "SDpStmt"*)
         (Stmt.Expression.dStr (dsz:dStr.state) s')
       )
   (*
@@ -4213,14 +4295,14 @@ fun Small_Obj_Expre_dStr
   *)
   | SDpExpression loe =>
       (
-        print_details
-        "SDpExpression"
+        (*print_constructor
+        "SDpExpression"*)
         (*  ""(*"<|"*) *)
         (Large.Obj.Expression.dStr (dsz:dStr.state) loe)
         (*^ ""(*"|>"*) *)
       )
   | SDpDec (t,ty) => (
-        (
+        ( (*???*)
           Colorise
           (ref ICyan) 
           ("Dec"^(Small_Type_pp (dsz:dStr.state) ty))
@@ -4250,28 +4332,28 @@ val _ : unit =
 ***)
 
 
-fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLO va):Large.Obj.Expre) : string = (
+fun Large_Term_Expre_dStr (dsz:dStr.state) ((HLT va):Large_Term_Expre) : string = (
 (*  (optbegin (makestr (dsz:dStr.state) va)) ^*)
   (
   case va of
     VTruth     f => 
       (
-        print_details
+        print_constructor
         "VP" (*"VTruth"*)
-        (Truth.Expression.dStr (dsz:dStr.state) f)
+        (Truth.Expression.Expression.dStr (dsz:dStr.state) f)
       )
   | VClass    c =>
       (
-        print_details
+        print_constructor
         (*"???"*)
         "VC"
         (*"VClass"*)
-        (Class.Expression.dStr (dsz:dStr.state) c)
+        (Class.Expression.Expression.dStr (dsz:dStr.state) c)
       )
 (***
   | VClass_Expression    ce =>
       (
-        print_details
+        print_constructor
         "VCE" (*"VClass_Expression"*)
         (Class.Expression.Expression.dStr (dsz:dStr.state) ce)
       )
@@ -4279,16 +4361,77 @@ fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLO va):Large.Obj.Expre) : string = 
 (*todo*)
   | VSmall_Obj sva =>
       (
-        print_details
+        print_constructor
         "VSO" (*"Small_Obj"*)
-        (Small.Obj.Expression.dStr (dsz:dStr.state) sva)
+        (Small.Obj.Expression.Expression.dStr (dsz:dStr.state) sva)
       )
 (*
   | VSet ... => ...
 *)
   | VDec (t,ty) =>
   (
-      (* Use print_details too ? *)
+      (* Use print_constructor too ? *)
+      (Colorise (ref ICyan) ("Dec")) (*Deec*)
+    ^ "("
+    ^ (
+        Large.Col.Expression.Expression.dStr
+        ((*alqu*)(flagoff dsz):dStr.state)
+        ty
+      )
+    ^ ")"
+    ^ "("
+    ^ (
+        Class.Expression.Expression.dStr
+        ((*alqu*)(flagoff dsz):dStr.state)
+        t
+      )
+    ^ ")"
+  )
+  (*(
+  (Colorise (ref ICyan) ("Dec"^(Large_Type_pp (dsz:dStr.state) ty)))^"("^(Class.Expression.dStr (dsz:dStr.state) t)^")"
+  )*)
+  )
+(*  ^ (optend "")*)
+);
+
+fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLO va):Large.Obj.Expre) : string = (
+(*  (optbegin (makestr (dsz:dStr.state) va)) ^*)
+  (
+  case va of
+    VTruth     f => 
+      (
+        (*print_constructor
+        "VP" (*"VTruth"*)*)
+        (Truth.Expression.dStr (dsz:dStr.state) f)
+      )
+  | VClass    c =>
+      (
+        (*print_constructor
+        "VC"
+        (*"VClass"*)*)
+        (Class.Expression.dStr (dsz:dStr.state) c)
+      )
+(***
+  | VClass_Expression    ce =>
+      (
+        (*print_constructor
+        "VCE" (*"VClass_Expression"*)*)
+        (Class.Expression.Expression.dStr (dsz:dStr.state) ce)
+      )
+***)
+(*todo*)
+  | VSmall_Obj sva =>
+      (
+        (*(*print_constructor
+        "VSO" (*"Small_Obj"*)*)*)
+        (Small.Obj.Expression.dStr (dsz:dStr.state) sva)
+      )
+(*
+  | VSet ... => ...
+*)
+  | VDec (t,ty) => (*???*)
+  (
+      (* Use print_constructor too ? *)
       (Colorise (ref ICyan) ("Dec")) (*Deec*)
     ^ "("
     ^ (
@@ -5909,7 +6052,9 @@ let
   val (aqtcnt:Nat.t) = (#field_aqtcnt ifz)
 in
   case va of (* Value is a collection of all syntax and simultaneously a part of it. *)
-    VClass t => Class.Expression.isFree (ifz:isFree.state) t
+    VFamily g => (ERROR "LOE.isFree: wip1")
+  | VClass t => Class.Expression.isFree (ifz:isFree.state) t
+  | VSmall_Obj (soe:Small.Obj.Expression) => (ERROR "LOE.isFree: wip2")
   | VDec (t,ty) => (Class.Expression.isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) t)
   (** andalso (Large_Type_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) ty) **)
 end
