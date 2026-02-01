@@ -5364,6 +5364,12 @@ end
         (Class.Expression.dStr dsz t )
         ))
       )
+    | TpCard t => (
+        (Colorise_Pred_Symb "Card")
+      ^ (parenf true (
+        (Class.Expression.dStr dsz t )
+        ))
+      )
     | TpConcentrated t =>
       parenf flag (
         (Class.Expression.dStr dsz t)
@@ -6467,8 +6473,9 @@ fun Truth_Expre_isFree (ifz:isFree.state)(HP A:Truth.Expre): bool =
   | TpPowerful  t => (Class.Expression.isFree ifz t)
   | TpPairful  t => (Class.Expression.isFree ifz t)
   | TpTight  t => (Class.Expression.isFree ifz t)  
-  | TpInd  t => (Class.Expression.isFree ifz t)
-  | TpOrd  t => (Class.Expression.isFree ifz t)
+  | TpInd    t => (Class.Expression.isFree ifz t)
+  | TpOrd    t => (Class.Expression.isFree ifz t)
+  | TpCard   t => (Class.Expression.isFree ifz t)
   
 
   | TpSingleton t => (Class.Expression.isFree ifz t)
@@ -7403,6 +7410,7 @@ fun
   | TpTight       t => Option.map TpTight (Class.Expression.simSubst (ssz:simSubst.state) t)
   | TpInd       t => Option.map TpInd (Class.Expression.simSubst (ssz:simSubst.state) t)
   | TpOrd       t => Option.map TpOrd (Class.Expression.simSubst (ssz:simSubst.state) t)
+  | TpCard       t => Option.map TpCard (Class.Expression.simSubst (ssz:simSubst.state) t)
   | TpSingleton      t => Option.map TpSingleton (Class.Expression.simSubst (ssz:simSubst.state) t )
   | TpFlat      t => Option.map TpFlat (Class.Expression.simSubst (ssz:simSubst.state) t )
   | TpConcentrated      t => Option.map TpConcentrated (Class.Expression.simSubst (ssz:simSubst.state) t )
@@ -10024,30 +10032,73 @@ fun newsection s =
       ^ Color_Off
       ^ ":"
     ); (*UBlue*)
-
+    val _ = print_endl "";
   in
     ()
   end
 ;
 
 
-fun newsubsection s = (
+datatype Statements =
+  YDef
+| YAxm
+| YThm
+;
+
+val defcol = sectypecolor1;
+val axmcol = sectypecolor2;
+val thmcol = sectypecolor3;
+
+val xDef = "Def.";
+val xAxm = "Axm.";
+val xThm = "Thm.";
+val xEmp = "    ";
+(*
+val xDef = "Definition";
+val xAxm = "     Axiom";
+val xThm = "   Theorem";
+val xEmp = "          ";
+*)
+
+val yDef = SOME (defcol ^ xDef);
+val yAxm = SOME (axmcol ^ xAxm);
+val yThm = SOME (thmcol ^ xThm);
+
+
+fun newsubsection_adv yo s = (
   let
     (*val _ = print_endl ("");*)
     val _ = (subsectioncnt := ((!subsectioncnt)+1));
     val _ = print_endl (
         subsectioncolor
-      ^ (Int.toString ((!sectioncnt) - 1))
+      ^ (Int.toString ((!   sectioncnt) - 1))
       ^ "."
+      ^ (if ((!subsectioncnt) - 1) < 10 then "0" else "")
       ^ (Int.toString ((!subsectioncnt) - 1))
-      ^ ") "
+      ^ ")"
+      ^ " "
+      (*^ sectypecolor*)
+      ^ (case yo of NONE => "" | SOME q => q)
+      ^ namecol
+      (*^ subsectioncolor *)
+      ^ " "
       ^ s
       ^ Color_Off
       ^ ":"
     ); (*UBlue*)
+    val _ = 
+      (case yo of 
+         NONE => ()
+       | SOME q =>
+           print ("      "^xEmp^" ")
+      );
   in
     ()
   end
+);
+
+fun newsubsection s = (
+  newsubsection_adv NONE s
 );
 
 val subsubsectioncolor = subsectioncolor;

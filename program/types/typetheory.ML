@@ -1036,6 +1036,7 @@ TpUniqOLD of(TyVariable.Expression * Truth.Expression.Expression)
     
   | TpInd        of 'Class_EXPRESSION
   | TpOrd        of 'Class_EXPRESSION
+  | TpCard       of 'Class_EXPRESSION
   | TpSingleton  of 'Class_EXPRESSION
   | TpFlat       of 'Class_EXPRESSION
   | TpConcentrated  of 'Class_EXPRESSION

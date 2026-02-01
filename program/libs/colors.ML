@@ -159,10 +159,10 @@ val _ = print (text ^ "This is a test text." ^ Color_Off ^ "\n")
 *)
 val sectioncolor =
 let
-val textcol:int = CYAN;
-val bgcol:int = BLUE;
-val textintense:bool = true;
-val bgintense:bool = false;
+val textcol:int = BLACK(*RED*)(*CYAN*);
+val bgcol:int = WHITE(*BLUE*);
+val textintense:bool = true(*true*);
+val bgintense:bool = true;
 val bold:bool = true;
 val italic:bool = true;
 val crossed:bool = false;
@@ -190,6 +190,50 @@ in
 makecolor (textcol:int) (bgcol:int) (textintense:bool) (bgintense:bool)
               (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool) (has_bg:bool)
 end;
+
+val namecol =
+let
+val textcol:int = WHITE;
+val bgcol:int = PURPLE;
+val textintense:bool = true;
+val bgintense:bool = false;
+val bold:bool = true;
+val italic:bool = true;
+val crossed:bool = false;
+val underline:bool = false;
+val on:bool = false;
+val has_bg:bool = false;
+in
+makecolor (textcol:int) (bgcol:int) (textintense:bool) (bgintense:bool)
+              (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool) (has_bg:bool)
+end;
+
+
+fun sectypecolor_f w =
+let
+val textcol:int = w (*YELLOW*);
+val bgcol:int =  (BLUE);
+val textintense:bool = true;
+val bgintense:bool = false;
+val bold:bool = true;
+val italic:bool = true;
+val crossed:bool = false;
+val underline:bool = true;
+val on:bool = false;
+val has_bg:bool = true;
+in
+makecolor (textcol:int) (bgcol:int) (textintense:bool) (bgintense:bool)
+              (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool) (has_bg:bool)
+end;
+(*
+val sectypecolor1 = sectypecolor_f BLUE;
+val sectypecolor2 = sectypecolor_f RED;
+val sectypecolor3 = sectypecolor_f GREEN;
+*)
+
+val sectypecolor1 = sectypecolor_f YELLOW;
+val sectypecolor2 = sectypecolor_f PURPLE;
+val sectypecolor3 = sectypecolor_f WHITE (*CYAN*);
 
 
 val funccolor =

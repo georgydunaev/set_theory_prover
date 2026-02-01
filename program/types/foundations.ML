@@ -166,7 +166,7 @@ val k_classterm001 = (
 fun class_comprehension_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection (
+    val _ = newsubsection_adv yAxm (
       "Class comprehension axiom schema(WIP)"
     );
     (** val vx' = vx; This was a signal that sth's wrong. **)
@@ -396,11 +396,16 @@ fun class_comprehension_axm () = (
   end
 );
 
+
+
 fun isSet_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "A definition of the predicate "^(strquote "is a set")
+    val _ = newsubsection_adv yDef (
+      (*"A definition of"*)
+      (*"Predicate "*)""
+      ^ (strquote "Is a set")
+      ^ " predicate"
     );
     val f_isSet_def : Truth.Expression = (
       (Fora (TyVariable_id (vX,TClass))
@@ -432,8 +437,10 @@ fun isSet_def () = (
 fun isProper_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "A definition of the predicate "^(strquote "is a proper class")
+    val _ = newsubsection_adv yDef (
+      (*"Predicate "*)""
+      ^ (strquote "Is a proper class")
+      ^ " predicate"
     );
 
     val ant = (
@@ -474,8 +481,9 @@ fun isProper_def () = (
 fun empty_set_def () = (
   let
     open GlobVar;
-    val _ = newsubsection
-      "A definition of the empty set"
+    val _ = newsubsection_adv yDef
+      (*"A definition of the "*)
+      "Empty set"
     ;
     val f_empty_set_def : Truth.Expression = (
       (EInject (HP (TpEq
@@ -507,8 +515,9 @@ fun empty_set_def () = (
 fun universal_class_def () = (
   let
     open GlobVar;
-    val _ = newsubsection
-      "A definition of the universal class"
+    val _ = newsubsection_adv yDef
+      (*"A definition of the "*)
+      "Universal class"
     ;
     
     val f_universal_class_def : Truth.Expression = (
@@ -551,8 +560,10 @@ fun universal_class_def () = (
 fun emptyset_is_subclass_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "A statement "^(strquote "The empty class is a subclass of any class")
+    val _ = newsubsection_adv yThm (
+        (*"A statement "*)""
+      ^ (strquote "The empty class is a subclass of any class")
+      ^ " statement"
     );
     val emptysubx : Truth.Expression = (
       (EInject (HP (TpSub (
@@ -585,8 +596,8 @@ fun emptyset_is_subclass_def () = (
 fun extensionality_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The axiom of extensionality"
+    val _ = newsubsection_adv yAxm (
+      "Extensionality"
     );
     val f_extensionality_axm : Truth.Expression = (
       (Fora (TyVariable_id (vX,TClass))
@@ -634,8 +645,8 @@ fun extensionality_axm () = (
 fun equality_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The axiom of equality"
+    val _ = newsubsection_adv yAxm (
+      "Equality"
     );
     val f_equality_axm : Truth.Expression = (
       (Fora (TyVariable_id (vX,TClass))
@@ -683,8 +694,8 @@ fun equality_axm () = (
 fun heredity_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The axiom of heredity"
+    val _ = newsubsection_adv yAxm (
+      "Heredity"
     );
 
     val ant =
@@ -734,8 +745,8 @@ fun heredity_axm () = (
 fun power_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The power class of a set is also a set axiom"
+    val _ = newsubsection_adv yAxm (
+      "Power class of a set is also a set"
     );
 
     val ant =
@@ -771,8 +782,8 @@ fun power_axm () = (
 fun regularity_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The axiom of regularity"
+    val _ = newsubsection_adv yAxm (
+      "Regularity"
     );
 
     val ant = 
@@ -816,8 +827,9 @@ fun regularity_axm () = (
 fun trans_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The definition of class transitivity predicate"
+    val _ = newsubsection_adv yDef (
+        "Transitivity"
+      ^ " predicate"
     );
 
     val kon : Truth.Expression = (
@@ -865,8 +877,10 @@ fun trans_def () = (
 fun hereditary_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The definition of "^(strquote "is hereditary")^" predicate"
+    val _ = newsubsection_adv yDef (
+      (*"Predicate "*)""
+      ^ (strquote "Is hereditary")
+      ^ " predicate"
     );
 
     val kon : Truth.Expression = (
@@ -928,8 +942,11 @@ fun hereditary_def () = (
 fun powerful_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The definition of "^(strquote "is powerful")^" predicate"
+    val _ = newsubsection_adv yDef (
+      (*"Predicate "*)
+        ""
+      ^ (strquote "Is powerful")
+      ^ " predicate"
     );
 
     val kon : Truth.Expression = (
@@ -981,8 +998,10 @@ fun powerful_def () = (
 fun pairful_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The definition of "^(strquote "is powerful")^" predicate"
+    val _ = newsubsection_adv yDef (
+      (*"Predicate "*)""
+      ^ (strquote "Is powerful")
+      ^ " predicate"
     );
     
     val ainu = (
@@ -1064,8 +1083,10 @@ fun pairful_def () = (
 fun tight_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The definition of "^(strquote "is tight")^" predicate"
+    val _ = newsubsection_adv yDef (
+      (*"Predicate "*)""
+      ^ (strquote "Is tight")
+      ^ " predicate"
     );
 
     val kon : Truth.Expression = (
@@ -1127,13 +1148,15 @@ fun tight_def () = (
 );
 
 val eOmega = (EInject (HC (CpOmega)));
+val eOn = (EInject (HC (CpOn)));
+val eSets = (EInject (HC (CpSets)));
 
 fun universe_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-        "The definition of "
-      ^ (string_textquote NONE "is a universe") (*"\"is a universe\""*)
+    val _ = newsubsection_adv yDef (
+        (*"Predicate "*)""
+      ^ (string_textquote NONE "Is a universe") (*"\"Is a universe\""*)
       ^ " predicate"
     );
 
@@ -1222,8 +1245,8 @@ fun universe_def () = ();
 fun ord_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The definition of class ordinality predicate"
+    val _ = newsubsection_adv yDef (
+      "Ordinality predicate"
     );
 
     val kon : Truth.Expression = (
@@ -1276,10 +1299,10 @@ fun ord_def () = (
 fun uniq_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-        "A definition of the quantifier "
+    val _ = newsubsection_adv yDef (
+        "Quantifier "
       ^ (string_textquote NONE "unique") (*"\"unique\""*)
-      ^ " (WIP)"
+      ^ "(WIP)"
     );
     (*" add side conditions for variables in phi"*)
 (**** GOOD, PREVIOUS VARIANT
@@ -1508,8 +1531,8 @@ fun uniq_def () = (
 fun unary_union_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "A definition of the union of the elements of a class:"
+    val _ = newsubsection_adv yDef (
+      "Union of the elements of a class"
     );
 
     val lhs = (
@@ -1601,8 +1624,8 @@ fun unary_union_def () = (
 fun big_domain_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "A definition of the [class-valued] domain:"
+    val _ = newsubsection_adv yDef (
+      "Domain (includes arguments with proper class values)"
     );
 
     val lhs = (
@@ -1682,8 +1705,9 @@ fun big_domain_def () = (
 fun exis_uniq_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "A definition of the quantifier "^(strquote "exists and unique")^"(WIP)"
+    val _ = newsubsection_adv yDef (
+        "Quantifier "
+      ^ (strquote "exists and unique")^"(WIP)"
 (*previously WIP: add .Expression to phi in 'E!' and 'E', remove .Expression from phi in '!'*)
     );
 
@@ -1816,8 +1840,8 @@ internal
 fun on_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "A definition of the class of all ordinal sets"
+    val _ = newsubsection_adv yDef (
+      "Class of all ordinal sets(ordinal numbers)"(*"sets"*)
     );
     val f_on_def : Truth.Expression = (
       (EInject (HP (TpEq
@@ -1849,8 +1873,8 @@ fun on_def () = (
 fun on_ord_thm () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "Theorem: The class of all ordinals is an ordinal class"
+    val _ = newsubsection_adv yThm (
+      "The class of all ordinals is an ordinal class"
     );
     val f_on_ord_thm : Truth.Expression = (
       (EInject (HP (TpOrd
@@ -1868,8 +1892,8 @@ fun on_ord_thm () = (
 fun v_universe_thm () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "Theorem: The class of all sets is a universe"
+    val _ = newsubsection_adv yThm (
+      "The class of all sets is a universe"
     );
     val f : Truth.Expression = (
       (EInject (HP (TpUniverse
@@ -1887,8 +1911,8 @@ fun v_universe_thm () = (
 fun card_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The definition of class cardinality functional symbol"
+    val _ = newsubsection_adv yDef (
+      "Class cardinality" (* functional symbol*)
     );
 
     val ant = 
@@ -1967,8 +1991,11 @@ fun card_def () = (
 fun singleton_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The definition of "^(strquote "has exactly one element")^" predicate"
+    val _ = newsubsection_adv yDef (
+      (*"The definition of "*)
+      (*"Predicate "*)""
+      ^ (strquote "Has exactly one element")
+      ^ " predicate"
     );
 
     val ant = (
@@ -2019,8 +2046,8 @@ fun singleton_def () = (
 fun set_valued_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The definition of "^(strquote "is set-valued")^" predicate"
+    val _ = newsubsection_adv yDef (
+      (strquote "Is set-valued")^" predicate"
     );
 
     val ant = (
@@ -2092,8 +2119,10 @@ fun set_valued_def () = (
 fun concentrated_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The definition of "^(strquote "has concentrated set values")^" predicate"
+    val _ = newsubsection_adv yDef (
+      (*"Predicate "*)""
+      ^ (strquote "Has concentrated set values")
+      ^ " predicate"
     );
 
     val ant = (
@@ -2216,8 +2245,10 @@ fun concentrated_def () = (
 fun flat_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The definition of "^(strquote "has flat proper values")^" predicate"
+    val _ = newsubsection_adv yDef (
+      (*"Predicate "*)""
+      ^ (strquote "Has flat proper values")
+      ^ " predicate"
     );
     
     val ant = (
@@ -2321,8 +2352,10 @@ fun flat_def () = (
 fun family_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The definition of "^(strquote "is a family")^" predicate"
+    val _ = newsubsection_adv yDef (
+      (*"Predicate "*)""
+      ^ (strquote "Is a family")
+      ^ " predicate"
     );
     
     val ant = (
@@ -2378,8 +2411,10 @@ fun family_def () = (
 fun class_function_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The definition of "^(strquote "is a class-function")^" predicate"
+    val _ = newsubsection_adv yDef (
+      (*"Predicate "*)""
+      ^ (strquote "Is a class-function")
+      ^ " predicate"
     );
 
     val ant = (
@@ -2452,8 +2487,10 @@ fun class_function_def () = (
 fun function_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The definition of "^(strquote "is a function")^" predicate"
+    val _ = newsubsection_adv yDef (
+      (*"Predicate "*)""
+      ^ (strquote "Is a function")
+      ^ " predicate"
     );
 
     val ant = (
@@ -2512,8 +2549,8 @@ fun if_then_else_def () = (
     val varused = vx; **)
     val varused = IVariable_t (EVar vv);
     
-    val _ = newsubsection (
-      "A semantic definition of class-specific IF-THEN-ELSE functional symbol(WIP:side conditions)" (*functional symbol*)
+    val _ = newsubsection_adv yDef (
+      "IF-THEN-ELSE (semantic, Class-specific, WIP:side conditions)" (*functional symbol *)
     );
 
     val ant = 
@@ -2657,8 +2694,8 @@ fun if_then_else_def () = (
 fun value_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The definition of evaluation (of a function/class-function/family)" (*functional symbol*)
+    val _ = newsubsection_adv yDef (
+      "Evaluation (of a function/class-function/family)" (*functional symbol*)
     );
 
     val ant = 
@@ -2751,8 +2788,8 @@ fun value_def () = (
 fun image_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The definition of image"
+    val _ = newsubsection_adv yDef (
+      "Image class"
     );
     val ant = 
       (EInject (HC (CpImage
@@ -2832,8 +2869,8 @@ fun image_def () = (
 fun lesseq_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The definition of "^(strquote "not larger")^" relation"
+    val _ = newsubsection_adv yDef (
+      (strquote "Not larger")^" relation"
     );
     val ant = 
       (EInject (HP (TpLessEq
@@ -2895,8 +2932,8 @@ fun lesseq_def () = (
 fun less_def () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The definition of (strictly) "^(strquote "smaller")^" relation"
+    val _ = newsubsection_adv yDef (
+      ""^ (strquote "(Strictly) smaller")^" relation"
     );
     val ant = 
       (EInject (HP (TpLess
@@ -2943,8 +2980,9 @@ fun less_def () = (
 fun size_limitation_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "A statement related to axiom of limitation of size."
+    val _ = newsubsection_adv yAxm (
+      (*"A statement related to the axiom of limitation of size"*)
+      "Size limitation axiom-related statement"
     );
     val ant = 
       (EInject (HP (TpIn
@@ -2987,8 +3025,8 @@ fun size_limitation_axm () = (
 fun omega_set_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "Axiom: Omega is a set."
+    val _ = newsubsection_adv yAxm (
+      "Infinity(intersection of all inductive classes is a set)"
     );
     val f = 
       (EInject (HP (TpSet
@@ -3001,12 +3039,248 @@ fun omega_set_axm () = (
   in
     ()
   end
-
 );
+
+fun v_ind_thm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection_adv yThm (
+      "Class of all sets is inductive"
+    );
+    val f = 
+      (EInject (HP (TpInd
+      (
+        eSets
+      )
+      )))
+    ;
+    val _ = Truth.Expression.show f;
+  in
+    ()
+  end
+);
+
+fun omega_ind_thm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection_adv yThm (
+      "Intersection of all inductive classes is inductive itself"
+    );
+    val f = 
+      (EInject (HP (TpInd
+      (
+        eOmega
+      )
+      )))
+    ;
+    val _ = Truth.Expression.show f;
+  in
+    ()
+  end
+);
+
+fun on_ind_thm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection_adv yThm (
+      "Class of ordinal numbers is inductive"
+    );
+    val f = 
+      (EInject (HP (TpInd
+      (
+        eOn
+      )
+      )))
+    ;
+    val _ = Truth.Expression.show f;
+  in
+    ()
+  end
+);
+
+fun tr_omega_thm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection_adv yThm (
+      "Intersection of all inductive classes is transitive"
+    );
+    val f = 
+      (EInject (HP (TpTrans
+      (
+        eOmega
+      )
+      )))
+    ;
+    val _ = Truth.Expression.show f;
+  in
+    ()
+  end
+);
+
+fun ord_omega_thm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection_adv yThm (
+      "Intersection of all inductive classes is ordinal"
+    );
+    val f = 
+      (EInject (HP (TpOrd
+      (
+        eOmega
+      )
+      )))
+    ;
+    val _ = Truth.Expression.show f;
+  in
+    ()
+  end
+);
+
+fun omega_in_on_thm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection_adv yThm (
+      "Intersection of all inductive classes is an ordinal number"
+    );
+    val f = 
+      (EInject (HP (TpIn
+      (
+        eOmega
+      ,
+        eOn
+      )
+      )))
+    ;
+    val _ = Truth.Expression.show f;
+  in
+    ()
+  end
+);
+
+
+fun isCard_def () = (
+  let
+    open GlobVar;
+
+    val _ = newsubsection_adv yDef (
+      (*"Predicate "*)""
+      ^ (strquote "Is cardinal")
+      ^ " predicate"
+    );
+
+    val f1 = 
+      (EInject (HP (TpCard
+      (
+        (EVar vC)
+      )
+      )))
+    ;
+
+    val fq = 
+      (EInject (HC (CpCard
+      (
+        (EVar vK)
+      )
+      )))
+    ;
+
+    val f2 = 
+      (Exis (TyVariable_id (vK,TClass))
+      (EInject (HP (TpEq
+      (
+        fq   
+      ,
+        (EVar vC)
+      )
+      )))
+      )
+    ;
+
+    val f = (
+      (Fora (TyVariable_id (vC,TClass))
+      (EInject (HP (TpIff
+      (
+        f1
+      ,
+        f2
+      )
+      )))
+      )
+    );
+
+
+    val _ = Truth.Expression.show f;
+  in
+    ()
+  end
+);
+
+fun omega_card_thm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection_adv yThm (
+      ""^sOmega^" is cardinal"
+    );
+    val f = 
+      (EInject (HP (TpCard
+      (
+        eOmega
+      )
+      )))
+    ;
+    val _ = Truth.Expression.show f;
+  in
+    ()
+  end
+);
+
+fun on_card_thm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection_adv yThm (
+      "On is a cardinal class"
+    );
+    val f = 
+      (EInject (HP (TpCard
+      (
+        eOn
+      )
+      )))
+    ;
+    val _ = Truth.Expression.show f;
+  in
+    ()
+  end
+);
+
+fun v_not_card_thm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection_adv yThm (
+      "Class of all sets is not a cardinal class"
+    );
+    val f =
+      (EInject (HP (TpNeg
+      (
+      (EInject (HP (TpCard
+      (
+        eSets
+      )
+      )))
+      )
+      )))
+    ;
+    val _ = Truth.Expression.show f;
+  in
+    ()
+  end
+);
+
+
 fun tarski_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection (
+    val _ = newsubsection_adv yAxm (
       "Tarski's axiom"
     );
     val ant = 
@@ -3085,8 +3359,8 @@ fun tarski_axm () = (
 fun transitive_class_induction_thm () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "Theorem: a general form of the induction principle on a transitive class"
+    val _ = newsubsection_adv yThm (
+      "General form of the induction principle on a transitive class"
     );
 
     val ant1 = (
@@ -3162,8 +3436,8 @@ fun soundness_def () = (
 fun soundness_of_T_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The axiom of the soundness of the theory T"
+    val _ = newsubsection_adv yAxm (
+      "Soundness of the theory T"
     );
     
 
@@ -3210,8 +3484,8 @@ fun soundness_of_T_axm () = (
 fun soundness_of_F_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The axiom of the soundness of the theory F"
+    val _ = newsubsection_adv yAxm (
+      "Soundness of the theory F"
     );
     
 
@@ -3257,8 +3531,8 @@ fun soundness_of_F_axm () = (
 fun completeness_of_F_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection (
-      "The axiom of the completeness of the theory F"
+    val _ = newsubsection_adv yAxm (
+      "Completeness of the theory F"
     );
     
     val kon = 
@@ -3304,7 +3578,7 @@ fun in_T_then_in_F_axm () = (
   let
     open GlobVar;
     
-    val _ = newsubsection (
+    val _ = newsubsection_adv yAxm (
       "If a formula is derivable in T, then it is derivable in F"
     );
     (** Local variables: **)
@@ -3384,7 +3658,7 @@ fun example_predicate_logic1 () = (
     val latyvar =
       (EInject (HLI (OpConstructor (Us_Variable laty))));
 
-    val _ = newsubsection (
+    val _ = newsubsection_adv yAxm (
       "Instantiation (WIP)"
     );
     
@@ -3543,7 +3817,7 @@ fun example_predicate_logic2 () = (
     val latyvar =
       (EInject (HLI (OpConstructor (Us_Variable laty))));
 *)    
-    val _ = newsubsection (
+    val _ = newsubsection_adv yAxm (
       "Generalisation (WIP)"
     );
     
@@ -3747,6 +4021,11 @@ fun example_set_theory () = (
     val _ = newsection (
       "Set/class-theoretic foundations of mathematics"
     );
+    (*
+    val _ = print_endl 
+      "==================================================";
+    val _ = print_endl "";
+    *)
     (***)
     val _ = class_comprehension_axm ();
     val _ = isSet_def ();
@@ -3789,28 +4068,55 @@ fun example_set_theory () = (
     val _ = powerful_def ();
     val _ = pairful_def ();
     val _ = tight_def ();
-
+(**)
     val _ = print_endl ("Def.:   {a}  = {(x:Class) | (x=a)}");
     val _ = print_endl ("Def.:  {a,b} = {(x:Class) | (x=a) "^sOr^" (x=b)}");
-    val _ = print_endl ("Def.:  (x "^sBinUnion^" y) = "^sUnion^"{a,b}                               (bad def)");
-    val _ = print_endl ("Def.:  (A "^sBinUnion^" B) = {(z:Class) | (z "^sIn^" A) "^sOr^" (z "^sIn^" B)}      (good def)");
-    val _ = print_endl ("Def.:  Ind(X) <-> ( ("^sEmptySet^sIn^"X) "^sAnd^" ("^sFora^" a, (a "^sIn^" X) -> ((a"^sBinUnion^"{a}) "^sIn^" X))");
-    val _ = print_endl ("Def.:  "^sOmega^" = "^sInter^"{(q:Class) | Ind(q)}");
-    val _ = omega_set_axm ();
-(*
+    val _ = print_endl ("Def.:  (x "^sBinUnion^" y) = "^sUnion^"{a,b}                                       ( bad def)");
+    val _ = print_endl ("Def.:  (A "^sBinUnion^" B) = {(z:Class) | (z "^sIn^" A) "^sOr^" (z "^sIn^" B)}              (good def)");
+    val _ = print_endl ("Def.:  Ind(X) <-> (("^sEmptySet^sIn^"X) "^sAnd^" ("^sFora^" a, (a "^sIn^" X) -> ((a "^sBinUnion^" {a}) "^sIn^" X))");
+    val _ = print_endl ("Def.:  "^sOmega^" = "^sInter^"{(q:Class) | Ind(q)}                              ( bad def)");
+    val _ = print_endl ("Def.:  forall x, (x in "^sOmega^") <-> (forall Q, Ind(Q) -> (x in Q))  (good def)");
+(**
     val _ = print_endl ("Thm.:  ("^sOmega^" set)");
-*)
+**)
+    val _ = omega_set_axm ();
+    (**
     val _ = print_endl ("Thm.:  Ind(V)");
+    **)
+    val _ = v_ind_thm ();
+    (**
     val _ = print_endl ("Thm.:  Ind("^sOmega^")");
+    **)
+    val _ = omega_ind_thm ();
+(** 
     val _ = print_endl ("Thm.:  Ind(On)");
     val _ = print_endl ("Thm.:  Tr("^sOmega^")");
     val _ = print_endl ("Thm.:  Ord("^sOmega^")");
     val _ = print_endl ("Thm.:  ("^sOmega^sIn^"On)");
+**)
+    val _ = on_ind_thm ();
+    val _ = tr_omega_thm ();
+    val _ = ord_omega_thm ();
+    val _ = omega_in_on_thm ();
 
+    (**
     val _ = print_endl ("Def.:  Card(K) <-> ("^sExis^" C, |C| = K)");
+    **)
+    val _ = isCard_def ();
+
+    (**
     val _ = print_endl ("Thm.:  Card("^sOmega^")");
+    **)
+    val _ = omega_card_thm ();
+    (**
     val _ = print_endl ("Thm.:  Card(On)");
+    **)
+    val _ = on_card_thm ();
+    (**
     val _ = print_endl ("Thm.:  "^sNeg^"Card(V)");
+    **)
+    val _ = v_not_card_thm ();
+    
     val _ = universe_def ();
     val _ = v_universe_thm ();
     val _ = tarski_axm ();
