@@ -4814,6 +4814,7 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
   | CpEmptySet    => Colorise_Func_Const sEmptySet
   | CpSets        => Colorise_Func_Const "V" (*"Sets"*)
   | CpOn          => Colorise_Func_Const "On"
+  | CpOmega       => Colorise_Func_Const sOmega
   | CpSingleton t     =>
         "{"
       ^ (Class.Expression.dStr (dsz:dStr.state) t)
@@ -4871,7 +4872,14 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
       ^ (Class.Expression.dStr (dsz:dStr.state) t2)
       ^ (Colorise (ref IPurple) "]")
     )
-  | CpPair (t1,t2) => (
+  | CpUPair (t1,t2) => (
+        (Colorise (ref IGreen) "{")
+      ^ (Class.Expression.dStr (dsz:dStr.state) t1)
+      ^ (Colorise (ref IGreen) ",")
+      ^ (Class.Expression.dStr (dsz:dStr.state) t2)
+      ^ (Colorise (ref IGreen) "}")
+    )
+  | CpOPair (t1,t2) => (
         (Colorise (ref IGreen) "(")
       ^ (Class.Expression.dStr (dsz:dStr.state) t1)
       ^ (Colorise (ref IGreen) ",")
@@ -5340,6 +5348,12 @@ end
       )
     | TpTight t => (
         (Colorise_Pred_Symb "Tight")
+      ^ (parenf true (
+        (Class.Expression.dStr dsz t )
+        ))
+      )
+    | TpInd t => (
+        (Colorise_Pred_Symb "Ind")
       ^ (parenf true (
         (Class.Expression.dStr dsz t )
         ))
@@ -6320,7 +6334,10 @@ fun Class_Expre_isFree
     | CpImage (t1,t2) => (
              (Class.Expression.isFree (ifz:isFree.state) t1)
       orelse (Class.Expression.isFree (ifz:isFree.state) t2)       )
-    | CpPair (t1,t2) => (
+    | CpUPair (t1,t2) => (
+             (Class.Expression.isFree (ifz:isFree.state) t1)
+      orelse (Class.Expression.isFree (ifz:isFree.state) t2)       )
+    | CpOPair (t1,t2) => (
              (Class.Expression.isFree (ifz:isFree.state) t1)
       orelse (Class.Expression.isFree (ifz:isFree.state) t2)       )
     | CpValOf (t1,t2) => (
@@ -6337,6 +6354,7 @@ fun Class_Expre_isFree
     | CpCard t  => Class.Expression.isFree (ifz:isFree.state) t
     | CpSets     => false
     | CpOn       => false
+    | CpOmega    => false
   (** QUOTATION: Encoding the syntactic entities **)
     | CpEnc va => (Large.Obj.Expression.isFree
   (isFree_cons bovar x aqtcnt) va
@@ -6449,7 +6467,9 @@ fun Truth_Expre_isFree (ifz:isFree.state)(HP A:Truth.Expre): bool =
   | TpPowerful  t => (Class.Expression.isFree ifz t)
   | TpPairful  t => (Class.Expression.isFree ifz t)
   | TpTight  t => (Class.Expression.isFree ifz t)  
+  | TpInd  t => (Class.Expression.isFree ifz t)
   | TpOrd  t => (Class.Expression.isFree ifz t)
+  
 
   | TpSingleton t => (Class.Expression.isFree ifz t)
   | TpFlat t => (Class.Expression.isFree ifz t)
@@ -7232,12 +7252,14 @@ fun Restr_simSubst (ssz:simSubst.state) (r:Restr) : Restr =
     | CpEmptySet      => SOME CpEmptySet
     | CpSets          => SOME CpSets
     | CpOn            => SOME CpOn
+    | CpOmega         => SOME CpOmega
     | CpSingleton       t => Option.map CpSingleton (Class.Expression.simSubst (ssz:simSubst.state) t)
     | CpDom       t => Option.map CpDom (Class.Expression.simSubst (ssz:simSubst.state) t)
     | CpPower       t => Option.map CpPower (Class.Expression.simSubst (ssz:simSubst.state) t)
     | CpIf (p, t1,t2) => (raise (excErr "work is in progress"))
     | CpImage (t1,t2) => (raise (excErr "work is in progress"))
-    | CpPair (t1,t2) => (raise (excErr "work is in progress"))
+    | CpUPair (t1,t2) => (raise (excErr "work is in progress"))
+    | CpOPair (t1,t2) => (raise (excErr "work is in progress"))
     | CpValOf (t1,t2) => (raise (excErr "work is in progress"))
     | CpBinUnion (t1,t2) => (raise (excErr "work is in progress"))
     | CpBinInter (t1,t2) => (raise (excErr "work is in progress"))
@@ -7379,6 +7401,7 @@ fun
   | TpPowerful       t => Option.map TpPowerful (Class.Expression.simSubst (ssz:simSubst.state) t)
   | TpPairful       t => Option.map TpPairful (Class.Expression.simSubst (ssz:simSubst.state) t)
   | TpTight       t => Option.map TpTight (Class.Expression.simSubst (ssz:simSubst.state) t)
+  | TpInd       t => Option.map TpInd (Class.Expression.simSubst (ssz:simSubst.state) t)
   | TpOrd       t => Option.map TpOrd (Class.Expression.simSubst (ssz:simSubst.state) t)
   | TpSingleton      t => Option.map TpSingleton (Class.Expression.simSubst (ssz:simSubst.state) t )
   | TpFlat      t => Option.map TpFlat (Class.Expression.simSubst (ssz:simSubst.state) t )

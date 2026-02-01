@@ -1025,7 +1025,7 @@ fun pairful_def () = (
       ,
         (EInject (HP (TpIn
         (
-          (EInject (HC (CpPair
+          (EInject (HC (CpUPair
             (
               (EVar vA)
             ,
@@ -1126,6 +1126,8 @@ fun tight_def () = (
   end
 );
 
+val eOmega = (EInject (HC (CpOmega)));
+
 fun universe_def () = (
   let
     open GlobVar;
@@ -1136,6 +1138,16 @@ fun universe_def () = (
     );
 
     val kon : Truth.Expression = (
+    (EInject (HP (TpAnd
+    (
+      (EInject (HP (TpIn
+      (
+        eOmega (*(EInject (HC (CpOmega)))*)
+      ,
+        (EVar vU)
+      )
+      )))
+    ,
       (EInject (HP (TpAnd
       (
         (EInject (HP (TpAnd
@@ -1163,7 +1175,8 @@ fun universe_def () = (
         )))
       )
       )))
-
+    )
+    )))
     );
 
     val konnew : Truth.Expression = (
@@ -1599,7 +1612,7 @@ fun big_domain_def () = (
     );
 
     val pa = (
-      (EInject (HC (CpPair
+      (EInject (HC (CpOPair
       (
         (EVar vx)
       ,
@@ -2142,7 +2155,7 @@ fun concentrated_def () = (
 
             (EInject (HP (TpIn
             (
-              (EInject (HC (CpPair
+              (EInject (HC (CpOPair
               (
                 (EVar vx)
               ,
@@ -2245,7 +2258,7 @@ fun flat_def () = (
           (
             (EInject (HP (TpIn
             (
-              (EInject (HC (CpPair
+              (EInject (HC (CpOPair
               (
                 (EVar vx)
               ,
@@ -2662,7 +2675,7 @@ fun value_def () = (
       Exis (TyVariable_id (vs,TClass)) 
       (EInject (HP (TpIn
       (
-        (EInject (HC (CpPair
+        (EInject (HC (CpOPair
         (
           (EVar va)
         ,
@@ -2686,7 +2699,7 @@ fun value_def () = (
         ((*EInject*) ((*HInject*)
         (EInject (HP (TpIn
         (
-          (EInject (HC (CpPair
+          (EInject (HC (CpOPair
           (
             (EVar va)
           ,
@@ -2971,6 +2984,25 @@ fun size_limitation_axm () = (
 );
 
 
+fun omega_set_axm () = (
+  let
+    open GlobVar;
+    val _ = newsubsection (
+      "Axiom: Omega is a set."
+    );
+    val f = 
+      (EInject (HP (TpSet
+      (
+        eOmega
+      )
+      )))
+    ;
+    val _ = Truth.Expression.show f;
+  in
+    ()
+  end
+
+);
 fun tarski_axm () = (
   let
     open GlobVar;
@@ -3757,6 +3789,28 @@ fun example_set_theory () = (
     val _ = powerful_def ();
     val _ = pairful_def ();
     val _ = tight_def ();
+
+    val _ = print_endl ("Def.:   {a}  = {(x:Class) | (x=a)}");
+    val _ = print_endl ("Def.:  {a,b} = {(x:Class) | (x=a) "^sOr^" (x=b)}");
+    val _ = print_endl ("Def.:  (x "^sBinUnion^" y) = "^sUnion^"{a,b}                               (bad def)");
+    val _ = print_endl ("Def.:  (A "^sBinUnion^" B) = {(z:Class) | (z "^sIn^" A) "^sOr^" (z "^sIn^" B)}      (good def)");
+    val _ = print_endl ("Def.:  Ind(X) <-> ( ("^sEmptySet^sIn^"X) "^sAnd^" ("^sFora^" a, (a "^sIn^" X) -> ((a"^sBinUnion^"{a}) "^sIn^" X))");
+    val _ = print_endl ("Def.:  "^sOmega^" = "^sInter^"{(q:Class) | Ind(q)}");
+    val _ = omega_set_axm ();
+(*
+    val _ = print_endl ("Thm.:  ("^sOmega^" set)");
+*)
+    val _ = print_endl ("Thm.:  Ind(V)");
+    val _ = print_endl ("Thm.:  Ind("^sOmega^")");
+    val _ = print_endl ("Thm.:  Ind(On)");
+    val _ = print_endl ("Thm.:  Tr("^sOmega^")");
+    val _ = print_endl ("Thm.:  Ord("^sOmega^")");
+    val _ = print_endl ("Thm.:  ("^sOmega^sIn^"On)");
+
+    val _ = print_endl ("Def.:  Card(K) <-> ("^sExis^" C, |C| = K)");
+    val _ = print_endl ("Thm.:  Card("^sOmega^")");
+    val _ = print_endl ("Thm.:  Card(On)");
+    val _ = print_endl ("Thm.:  "^sNeg^"Card(V)");
     val _ = universe_def ();
     val _ = v_universe_thm ();
     val _ = tarski_axm ();

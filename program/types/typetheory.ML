@@ -849,6 +849,8 @@ datatype
   | CpSets
   (** The class of all ordinals: **)
   | CpOn
+  (** The class of all finite ordinals: **)
+  | CpOmega
   (** Powerclass: **)
   | CpPower of 'Class_EXPRESSION
   (** Dom: **)
@@ -860,7 +862,9 @@ datatype
   (** Image of a functional class: **)
   | CpImage of ('Class_EXPRESSION * 'Class_EXPRESSION)
   (** Unordered pair **)
-  | CpPair of ('Class_EXPRESSION * 'Class_EXPRESSION)
+  | CpUPair of ('Class_EXPRESSION * 'Class_EXPRESSION)
+  (** Ordered pair **)
+  | CpOPair of ('Class_EXPRESSION * 'Class_EXPRESSION)
   (** Value of a class-function/family: **)
   | CpValOf of ('Class_EXPRESSION * 'Class_EXPRESSION)
   (** Binary intersection of a pair of classes: **)
@@ -1030,6 +1034,7 @@ TpUniqOLD of(TyVariable.Expression * Truth.Expression.Expression)
   | TpPairful    of 'Class_EXPRESSION
   | TpTight      of 'Class_EXPRESSION
     
+  | TpInd        of 'Class_EXPRESSION
   | TpOrd        of 'Class_EXPRESSION
   | TpSingleton  of 'Class_EXPRESSION
   | TpFlat       of 'Class_EXPRESSION
@@ -1920,7 +1925,9 @@ and
   The following type finalises the production of a type, by adding variables and lazy references.
   *)
   'a_expre sion = (** Type that adds variables and delayed computations. **)
-  (*Variable: (EVar "х") represents (x:'a expression)*)
+  (** Constructor "EVar":
+  Variable: (EVar "х") represents (x:'a expression)
+  **)
     EVar    of Variable_t(* Variables for expressions! (not for 'a). NO! for 'a*)
 (**
     The displayed type of such variables must be "'a",
@@ -1928,23 +1935,46 @@ and
     type of other expressions, e.g. from EInject.
     The stored type is "'a_expre sion".
 **)
-  (* Transparent injection of expressions 'a *)
-  | EInject of 'a_expre 
+  (** Constructor "EInject":
+  Transparent injection of the other datatype
+  which has constructors of the "'a"-typed expressions.
+  **)
+  | EInject of ('a_expre) (* transparent *)
   (** It injects all constants of the type 'a_Expre. **)
+  (** Constructor "ELazy" **)
   | ELazy   of 'a_expre sion expre sion
+  (** Constructor "EVal":
+  simulates
+  **)
   | EVal    of Large_Obj_Expre sion
+  (** Constructor "ESubst": **)
   (** 
   EXPLICIT SUBSTITUTION (weird one)
-  aka "let"
+  a.k.a. "let"!
   **)
-  (*  round brackets: "phi(t/x)" TODO: REMOVE*)
+  (*  round brackets: "phi(t/x)" TODO?: REMOVE? no *)
   (** "capture-avoiding substitution" **)
   | ESubst  of
         (       'a_expre sion)
       * (Large_Obj_Expre sion)
       * ( Variable_t         )(**TODO**)
  (**
- Technically "Variable_WEXPRESSION" is the appropriate type here.
+ Technically "Variable_WEXPRESSION" is the appropriate type here. 
+ (TODO?: 
+ separate JUST formulas from the formulas where variables
+ can be expressions. 
+ Q: Why? A: For clarity.
+ 
+ Q: What is the difference between "Expression" and "Term".
+ A:?
+ 
+ There is a need for some kind of quotation, so the formulas with placeholders can be printed "very similar to the real ones".
+ 
+ Maybe one should think that each Term has no fancy things like [|-|], and it particular it cannot be abstract? I.e. it is just basic predicate logic's formula or classterm, or etc. 
+
+ So "(x in y)" is a term, but just "\phi" isn't?
+ 
+ )
  But it is not an expression type.
  It prevents it from having anything metatheoretical.
  Therefore "Variable_Expre sion" is used here instead

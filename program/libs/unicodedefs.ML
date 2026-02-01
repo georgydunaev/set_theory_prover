@@ -375,6 +375,9 @@ val sRSquiggle = "\226\135\157"; (*https://symbl.cc/en/21DD/*) (*⇝*)
 
 val sCode ="\225\182\156\225\181\146\225\181\136\225\181\137";
 
+(* ω , https://symbl.cc/en/03C9/ *)
+val sOmega    = "\207\137"
+
 
 val sIn       = addws "\226\136\136";
 val sBot      = addws "\226\138\165";
