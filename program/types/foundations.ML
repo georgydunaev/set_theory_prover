@@ -2515,7 +2515,7 @@ fun if_then_else_def () = (
             )))
     ;
     
-    
+    (** PREVIOUS
     val fm_FV = (
               (EInject (HC (CpFV
                 (EInject (HInject
@@ -2523,6 +2523,19 @@ fun if_then_else_def () = (
                     (ELazy (EVar vG))
                   )))
                 ))
+              )))
+
+    );
+    **)
+    val fm_FV = (
+              (EInject (HC (CpFV
+                (* (EInject (HInject *)
+                  (EInject (HLT ((*VCtx*)(*_Expression*)
+                    (VSmall_Obj (EInject (HST (SDpCtx
+                      ((*ELazy*) (EVar vG))
+                    ))))
+                  )))
+                (* )) *)
               )))
 
     );
@@ -3517,6 +3530,7 @@ fun example_predicate_logic2 () = (
               )))
             (*(TyVariable_id (vx,EVar vA))*)
             ,
+              (** PREVIOUS
               (EInject (HC (CpFV
                 (EInject (HInject
             (*nogood
@@ -3538,6 +3552,27 @@ fun example_predicate_logic2 () = (
                   (*TODO*)
                 ))
               )))
+              **)
+
+(**********
+              (EInject (HC (CpFV
+(EInject (HLT (
+                    (VSmall_Obj (EInject (HST (SDpCtx
+                      (EInject (HInject (EVar vGamma)))
+(** OR
+                      ((*ELazy*) (EVar vG))
+    OR
+                      ((*ELazy*) (EVar vGamma))
+    ?
+**)                      
+                    ))))
+)))
+              )))
+***********)
+              (EInject (HC (CpCtxFV
+                (EVar vGamma)
+              )))
+
             )
             )))
             )))
@@ -3576,8 +3611,12 @@ fun example_predicate_logic2 () = (
         (
       (
         Fora
-        (**DEPR:(TyVariable_id (vG,TCtx_Expression))**)
+        (**DEPR:
+        (TyVariable_id (vG,TCtx_Expression))
+        **)
+        (**)
         (TyVariable_id (vGamma,TCtx))
+        (**)
         (
       (
         Fora

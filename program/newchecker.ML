@@ -1574,7 +1574,7 @@ fun EInject___sion_dStr
             (*alqu*)
             (*aqreset*)
             ((** nova **)
-            (flagoff
+            ((***)flagoff(***)
             dsz
             ))
             :dStr.state
@@ -4200,33 +4200,33 @@ fun Small_Term_Expre_dStr
     SDpCtx      c => 
       (
         print_constructor
-        "SDpCtx"
+        "Ctx" (*"SDpCtx"*)
         (Ctx.Expression.Expression.dStr (dsz:dStr.state) c)
       )
   | SDpTheory  th =>
       (
         print_constructor
-        "SDpTheory"
+        "Theory" (*"SDpTheory"*)
         (Theory.Expression.Expression.dStr (dsz:dStr.state) th)
       )
 
   | SDpPrf      p =>(* Prf_dStr bound p *)
       (
         print_constructor
-        "SDpPrf"
+        "Prf" (*"SDpPrf"*)
         "(todo: Prf_dStr)"
       )
   | SDpRestr    r =>
       (
         print_constructor
-        "SDpRestr"
+        "Restr" (*"SDpRestr"*)
         (Restr.Expression.Expression.dStr (dsz:dStr.state) r)
       )
 
   | SDpStmt    s' =>
       (
         print_constructor
-        "SDpStmt"
+        "Stmt" (*"SDpStmt"*)
         (Stmt.Expression.Expression.dStr (dsz:dStr.state) s')
       )
   (*
@@ -4235,7 +4235,7 @@ fun Small_Term_Expre_dStr
   | SDpExpression loe => 
       (
         print_constructor
-        "SDpExpression"
+        "Expression" (*"SDpExpression"*)
         (*  ""(*"<|"*) *)
         "wip:LTE.dStr"
         (*(Large.Term.Expression.dStr (dsz:dStr.state) loe)*)
@@ -4245,7 +4245,7 @@ fun Small_Term_Expre_dStr
         (
           Colorise
           (ref ICyan) 
-          ("Dec"^(Small_Type_Expression_pp (dsz:dStr.state) ty))
+          ("MDec"^(Small_Type_Expression_pp (dsz:dStr.state) ty))
         )
       ^ "("
       ^ (Class.Expression.Expression.dStr (dsz:dStr.state) t)
@@ -4354,14 +4354,14 @@ fun Large_Term_Expre_dStr (dsz:dStr.state) ((HLT va):Large_Term_Expre) : string 
     VTruth     f => 
       (
         print_constructor
-        "VP" (*"VTruth"*)
+        "Bool" (*"VTruth"*)
         (Truth.Expression.Expression.dStr (dsz:dStr.state) f)
       )
   | VClass    c =>
       (
         print_constructor
         (*"???"*)
-        "VC"
+        "Class"
         (*"VClass"*)
         (Class.Expression.Expression.dStr (dsz:dStr.state) c)
       )
@@ -4376,9 +4376,15 @@ fun Large_Term_Expre_dStr (dsz:dStr.state) ((HLT va):Large_Term_Expre) : string 
 (*todo*)
   | VSmall_Obj sva =>
       (
+        (**
         print_constructor
-        "VSO" (*"Small_Obj"*)
+        "" transparent **)
+        (*"Small"*) (**OK, but better transparent**)
+        (*"VSO"*) (*"Small_Obj"*)
+        (*
         (Small.Obj.Expression.Expression.dStr (dsz:dStr.state) sva)
+        *)
+        (Small.Term.Expression.dStr (dsz:dStr.state) sva)
       )
 (*
   | VSet ... => ...
@@ -4386,7 +4392,7 @@ fun Large_Term_Expre_dStr (dsz:dStr.state) ((HLT va):Large_Term_Expre) : string 
   | VDec (t,ty) =>
   (
       (* Use print_constructor too ? *)
-      (Colorise (ref ICyan) ("TermDec")) (*Deec*)
+      (Colorise (ref ICyan) ("MDec")) (*Deec*)
     ^ "("
     ^ (
         Large.Col.Expression.Expression.dStr
@@ -4882,11 +4888,31 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
         "|"
       ^ (Class.Expression.dStr (dsz:dStr.state) t)
       ^ "|"
-  | CpFV loe => (
+  | CpFV 
+      (lme : Large_Term_Expre sion)
+       => (
         (Colorise_Func_Symb "FV")
       ^ ""
-      ^ (Large.Obj.Expression.Expression.dStr (flagon dsz) loe) (** todo: Make the hidden expression printing? **)
+      (*
+      ^ (Large.Obj.Expression.Expression.dStr (flagon dsz) loe)
+      (** todo?: Make the hidden expression printing? **)
+      *)
+      ^ (Large.Term.Expression.dStr (flagon dsz) lme)
+
       ^ ""
+    )
+  | CpCtxFV 
+      (xe : Ctx_Expre sion)
+       => (
+        (Colorise_Func_Symb "Ctx.FV")
+      ^ "("
+      (*
+      ^ (Large.Obj.Expression.Expression.dStr (flagon dsz) loe)
+      (** todo?: Make the hidden expression printing? **)
+      *)
+      ^ (Ctx.Expression.dStr (flagon dsz) xe)
+
+      ^ ")"
     )
 (*
   | CpTruth_Expression => "Truth_ExpressionCode"
@@ -4901,10 +4927,16 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
   | CpEncTau => "TauCode"
 *)
   | CpEnc x => (
-       (Colorise (ref ICyan) ("Enc"))
-      ^"("
-      ^(Large.Obj.Expression.dStr (flagon dsz) x)
-      ^")"
+        (Colorise (ref ICyan) ("Enc"))
+      ^ "("
+      (** **)
+      ^ (Large.Obj.Expression.dStr (flagon dsz) x)
+      (** **)
+      (*^ (Large.Term.dStr (flagon dsz) x) *)
+(* TODO:
+     "^ (Large.Obj.Term.dStr (flagon dsz) x)"
+*)
+      ^ ")"
     )
 (**todo
   | CpEnc sva => (Colorise (ref ICyan) ("Enc"^(Small_Type_pp (dsz:dStr.state) (smalltypeof sva))) )
@@ -5359,19 +5391,19 @@ end
         ^" function"
       )
     | TpSub (t1,t2) =>
-      parenf (*true*) (flag) (
+      parenf (true) (*flag*) (
         (Class.Expression.dStr dsz t1)
           ^ sSub ^
         (Class.Expression.dStr dsz t2)
       )
     | TpLess (t1,t2) =>
-      parenf flag (
+      parenf (true) (*flag*) (
         (Class.Expression.dStr dsz t1)
           ^ sLess ^
         (Class.Expression.dStr dsz t2)
       )
     | TpLessEq (t1,t2) =>
-      parenf flag (
+      parenf (true) (*flag*) (
         (Class.Expression.dStr dsz t1)
           ^ sLessEq ^
         (Class.Expression.dStr dsz t2)
@@ -5436,8 +5468,10 @@ end
         val v_typ = (EInject (HLI (OpConstructor (UVariable))));
         val v_dsz = (set_stored_typ  ( (addexpr v_typ)) dsz);
       in
-        (
-          "FFI"
+        ((*Colorise_Func_Symb*)
+          (Colorise_Pred_Symb 
+            "FFI"
+          )
         ^ "("
         (*DEL
         ^ (Large.Obj.Expression.dStr k_dsz uee)

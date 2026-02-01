@@ -836,7 +836,9 @@ datatype
     'VALUE,
     'Truth_EXPRESSION,
     'Class_Truth_Fn_Expression_EXPRESSION_new,(*DEPR*)
-    'Truth_Expression_EXPRESSION
+    'Truth_Expression_EXPRESSION,
+    'Ctx_EXPRESSION,
+    'Large_Obj_Term_EXPRESSION (**sic! new naming *)
   ) Class_p =
   (** An arbitrary class constant(for demo): **)
     Cpc
@@ -911,7 +913,8 @@ datatype
   (* no
   | CpFV    of 'VALUE
   *)
-  | CpFV    of 'Large_Obj_Expression_EXPRESSION
+  | CpFV    of 'Large_Obj_Term_EXPRESSION (* 'Large_Obj_Expression_EXPRESSION *)
+  | CpCtxFV of 'Ctx_EXPRESSION
 ;
 
 
@@ -1317,7 +1320,7 @@ and Class_Expre =
       Small_Obj_Expre sion, (** as "'Small_Obj_EXPRESSION"**)
       Large_Obj_Expre sion, (** as "'Large_Obj_EXPRESSION"**)
       (*****
-      Large_Obj_Expression_Expre sion, (** as "'Large_Obj_Expression_EXPRESSION"**)
+      Large_Obj_Expression_Expre sion, (** as "'Large_Obj_Expression_EXPRESSION"* *)
       *****)
       Large_Obj_Expre sion expre sion, (** as "'Large_Obj_Expression_EXPRESSION"**)
       
@@ -1350,7 +1353,10 @@ But then  it is not a memebership relation, bFm_TyBound_tut rather a typing rela
       Truth_Expre sion expre erpxE_LBound_Expre sion,(*DEPR*)
         (** as "'Class_Truth_Fn_Expression_EXPRESSION_new" **)
       
-      Truth_Expre sion expre sion (** 'Truth_Expression_EXPRESSION **)
+      Truth_Expre sion expre sion, (** as "'Truth_Expression_EXPRESSION" **)
+      Ctx_Expre sion, (** as "'Ctx_EXPRESSION" **)
+      Large_Term_Expre sion (** as "'Large_Obj_Term_EXPRESSION" **)
+      (** the name "Large_Obj_Term_Expre sion" may be much better, because term is not large, the object is! **)
     ) Class_p
 
 (**
@@ -1389,6 +1395,12 @@ and Truth_Expre =
    (*(3)*) Fm_TyBound_t,         (** as 'K_Truth_FUNEX **)
            Large_Obj_Expre sion, (** as 'VALUE     **)
           Large_Term_Expre sion, (** as 'TERM     **)
+(** consider some renamings using
+"Quot tion"
+ "Pro ram"
+"Ter inal"
+or something else. Because of the problem: .
+**)          
     Truth_Expre sion expre sion, (** as 'Truth_Expression_EXPRESSION **)
             Variable_Expre sion, (** as 'Variable_EXPRESSION **)
 (*Large_Obj_Expre sion expre sion,*) (** DEL? as 'VALUE_Expression **)
@@ -2050,7 +2062,10 @@ and Large_Term_Expre =
             Truth_Expre sion expre sion,
            Family_Expre sion expre sion,
         Large_Col_Expre sion expre sion,
+(*PREVIOUS
         Small_Obj_Expre sion expre sion
+*)
+        Small_Term_Expre sion (*EXTENSION*)
 (** Class_Expre sion expre sion expre sion **)
       ) Large_Obj_p
 and
@@ -2188,7 +2203,7 @@ PolyML.use "types/termtypes.ML";
 (*** Type Constants ***)
 
 fun smaf smty = EInject (HSI (SYpConstructor smty));
-fun larf laty = EInject (HLI (  OpConstructor laty));
+fun larf laty = EInject (HLI ( OpConstructor laty));
 
 val SYpVoid   = smaf UVoid;
 val SYpUnit   = smaf UUnit;
@@ -2214,7 +2229,7 @@ val TWoInPr     = EInject (HLI OpWoInPr);
 val TLOST       = EInject (HLI OpLOST);
 val TSet        = EInject (HLI OpSet);
 
-val TTruth       = EInject (HLI OpTruth);(**todo! --> Bool**)
+val TTruth      = EInject (HLI OpTruth);(**todo! --> Bool**)
 
 val TClass      = EInject (HLI OpClass);
 val TFamily     = EInject (HLI OpFamily);
@@ -2260,8 +2275,10 @@ Generic large value expression type:
 TLOE  === TLarge_Obj_Expression
 TTerm
 **)
-val TTerm = (EInject (HLI (OpConstructor (UTerm))));
-val TLOE  = (EInject (HLI (OpConstructor (ULOE ))));
+val siTerm = (EInject (HSI (SYpConstructor (UTerm))));
+
+val  TTerm = (EInject (HLI ( OpConstructor (UTerm))));
+val  TLOE  = (EInject (HLI ( OpConstructor (ULOE ))));
 
 val TTruth_Expression =
    EInject (HLI (OpConstructor (UExpression TTruth)));
