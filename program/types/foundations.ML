@@ -25,6 +25,17 @@ val empctx = (
       LpNil
     )))))
 );
+
+fun mkka vx cofo = (
+  (Fm_LBound_id (LBound_id (
+      (
+        (LVariable_id vx)
+      ,
+        cofo
+      )
+  )))
+);
+
 (*
 val k_classterm0 = (
   let
@@ -130,7 +141,7 @@ val k_classterm001 = (
     val evty = (EInject (HTyV (
       (
         (EInject (IVariable_Expre 
-        tmp_Name_EXPRESSION GlobVar.vz
+        tmp_Name_EXPRESSION vz
         ))
       ,
         (EInject (HInject
@@ -142,7 +153,7 @@ val k_classterm001 = (
 (* 
     val ef =
         (EInject (HInject (
-          (EVar GlobVar.vphi)
+          (EVar vphi)
         )));
 *)  
     val ef = (EVar GlobVar.vphi);
@@ -481,11 +492,11 @@ fun isProper_def () = (
 fun empty_set_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef
+    val _ = newsubsection_adv yDef (
       (*"A definition of the "*)
       "Empty set"
-    ;
-    val f_empty_set_def : Truth.Expression = (
+    );
+    val f : Truth.Expression = (
       (EInject (HP (TpEq
       (
       (EInject (HC (CpEmptySet
@@ -506,7 +517,7 @@ fun empty_set_def () = (
       )))
     );
 
-    val _ = Truth.Expression.show f_empty_set_def;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -515,12 +526,11 @@ fun empty_set_def () = (
 fun universal_class_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef
-      (*"A definition of the "*)
+    val _ = newsubsection_adv yDef (
       "Universal class"
-    ;
+    );
     
-    val f_universal_class_def : Truth.Expression = (
+    val f_def : Truth.Expression = (
       (EInject (HP (TpEq
       (
       (EInject (HC (CpSets
@@ -550,7 +560,7 @@ fun universal_class_def () = (
       )))
     );
 
-    val _ = Truth.Expression.show f_universal_class_def;
+    val _ = Truth.Expression.show f_def;
 
   in
     ()
@@ -572,10 +582,10 @@ fun emptyset_is_subclass_def () = (
         (EVar vx)
       ))))
     );
-    val f_emptyset_is_subclass_def : Truth.Expression = (
+    val f : Truth.Expression = (
       Fora (TyVariable_id (vx,TClass))
       emptysubx
-    )
+    );
 
     (** Explanations:
     val vx = Name "x": Variable;
@@ -584,8 +594,8 @@ fun emptyset_is_subclass_def () = (
     val ... = (EInject (HC (CpEmptySet))) : Class_Expre sion;
     val ... = (EVar vx) : Class_Expre sion;
     **)
-    ;
-    val _ = Truth.Expression.show f_emptyset_is_subclass_def;
+
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -597,9 +607,9 @@ fun extensionality_axm () = (
   let
     open GlobVar;
     val _ = newsubsection_adv yAxm (
-      "Extensionality"
+      "Extensionality"(*Equality*)
     );
-    val f_extensionality_axm : Truth.Expression = (
+    val f : Truth.Expression = (
       (Fora (TyVariable_id (vX,TClass))
       (Fora (TyVariable_id (vY,TClass))
       (EInject (HP (TpIff
@@ -636,7 +646,7 @@ fun extensionality_axm () = (
       )
       )
     );
-    val _ = Truth.Expression.show f_extensionality_axm;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -646,9 +656,9 @@ fun equality_axm () = (
   let
     open GlobVar;
     val _ = newsubsection_adv yAxm (
-      "Equality"
+      "Intensionality"
     );
-    val f_equality_axm : Truth.Expression = (
+    val f : Truth.Expression = (
       (Fora (TyVariable_id (vX,TClass))
       (Fora (TyVariable_id (vY,TClass))
       (EInject (HP (TpIff
@@ -685,7 +695,7 @@ fun equality_axm () = (
       )
       )
     );
-    val _ = Truth.Expression.show f_equality_axm;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -695,10 +705,10 @@ fun heredity_axm () = (
   let
     open GlobVar;
     val _ = newsubsection_adv yAxm (
-      "Heredity"
+      "Heredity(subclass of a set is also a set)"
     );
 
-    val ant =
+    val ant = (
       (EInject (HP (TpAnd
       (
       (EInject (HP (TpSub
@@ -714,15 +724,15 @@ fun heredity_axm () = (
       )))
       )
       )))
-    ;
+    );
     
-    val kon =
+    val kon = (
       (EInject (HP (TpSet
         (EVar vA)
       )))
-    ;
+    );
     
-    val f_hereditary_axm : Truth.Expression = (
+    val f : Truth.Expression = (
       (Fora (TyVariable_id (vA,TClass))
       (Fora (TyVariable_id (vB,TClass))
       (EInject (HP (TpImpl
@@ -736,7 +746,7 @@ fun heredity_axm () = (
       )
     );
 
-    val _ = Truth.Expression.show f_hereditary_axm;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -746,22 +756,22 @@ fun power_axm () = (
   let
     open GlobVar;
     val _ = newsubsection_adv yAxm (
-      "Power class of a set is also a set"
+      "Exponent(powerclass of a set is also a set)"
     );
 
-    val ant =
+    val ant = (
       (EInject (HP (TpSet
         (EVar vX)
       )))
-    ;
+    );
     
-    val kon = 
+    val kon = (
       (EInject (HP (TpSet
         (Power (EVar vX))
       )))
-    ;
+    );
     
-    val f_power_axm : Truth.Expression = (
+    val f : Truth.Expression = (
       Fora (TyVariable_id (vX,TClass)) 
       (EInject (HP (TpImpl
       (
@@ -772,7 +782,7 @@ fun power_axm () = (
       )))
     );
 
-    val _ = Truth.Expression.show f_power_axm;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -786,7 +796,7 @@ fun regularity_axm () = (
       "Regularity"
     );
 
-    val ant = 
+    val ant = (
       (EInject (HP (TpSub
       (
         (Power (EVar vX))
@@ -794,9 +804,9 @@ fun regularity_axm () = (
         (EVar vX)
       )
       )))
-    ;
+    );
     
-    val kon = 
+    val kon = (
       (EInject (HP (TpSub
       (
         constV 
@@ -804,9 +814,9 @@ fun regularity_axm () = (
         (EVar vX)
       )
       )))
-    ;
+    );
     
-    val f_regularity_axm : Truth.Expression = (
+    val f : Truth.Expression = (
       Fora (TyVariable_id (vX,TClass)) 
       (EInject (HP (TpImpl
       (
@@ -817,7 +827,7 @@ fun regularity_axm () = (
       )))
     );
 
-    val _ = Truth.Expression.show f_regularity_axm;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -856,7 +866,7 @@ fun trans_def () = (
 
     );
     
-    val f_trans_def : Truth.Expression = (
+    val f : Truth.Expression = (
       Fora (TyVariable_id (vA,TClass)) 
       (EInject (HP (TpIff
       (
@@ -868,7 +878,7 @@ fun trans_def () = (
       )
       )))
     );
-    val _ = Truth.Expression.show f_trans_def;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -1000,7 +1010,7 @@ fun pairful_def () = (
     open GlobVar;
     val _ = newsubsection_adv yDef (
       (*"Predicate "*)""
-      ^ (strquote "Is powerful")
+      ^ (strquote "Is pairful")
       ^ " predicate"
     );
     
@@ -1150,6 +1160,7 @@ fun tight_def () = (
 val eOmega = (EInject (HC (CpOmega)));
 val eOn = (EInject (HC (CpOn)));
 val eSets = (EInject (HC (CpSets)));
+val eEmptySet = (EInject (HC (CpEmptySet)));
 
 fun universe_def () = (
   let
@@ -1277,7 +1288,7 @@ fun ord_def () = (
 
     );
     
-    val f_ord_def : Truth.Expression = (
+    val f : Truth.Expression = (
       Fora (TyVariable_id (vA,TClass)) 
       (EInject (HP (TpIff
       (
@@ -1289,7 +1300,7 @@ fun ord_def () = (
       )
       )))
     );
-    val _ = Truth.Expression.show f_ord_def;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -1322,7 +1333,7 @@ fun uniq_def () = (
 ****)
     (*val evty = (EInject (HTyV (
       (
-        (EInject (tmp_Name_EXPRESSION GlobVar.vz))
+        (EInject (tmp_Name_EXPRESSION vz))
       ,
         (EInject (HInject
           TClass
@@ -1330,7 +1341,7 @@ fun uniq_def () = (
       )
     )));
 
-    val ef = (EVar GlobVar.vphi);
+    val ef = (EVar vphi);
 
     val internal = (
        (EInject (H_Fm_TyBound (
@@ -1510,7 +1521,7 @@ fun uniq_def () = (
       )
     );
 
-    val f_uniq_def : Truth.Expression = (
+    val f : Truth.Expression = (
       Fora (TyVariable_id (vphi,TTruth_Expression))
       (EInject (HP (TpIff
       (
@@ -1522,7 +1533,7 @@ fun uniq_def () = (
     );
 
 
-    val _ = Truth.Expression.show f_uniq_def;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -1683,7 +1694,7 @@ fun big_domain_def () = (
  
     );
 
-    val f_big_domain_def : Truth.Expression = (
+    val f : Truth.Expression = (
       (Fora (TyVariable_id (vF,TClass)) 
       (EInject (HP (TpEq
       (
@@ -1696,7 +1707,7 @@ fun big_domain_def () = (
     );
 
 
-    val _ = Truth.Expression.show f_big_domain_def;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -1797,7 +1808,7 @@ internal
       f_iff_part
     );
     
-    val qqq_f = 
+    val qqq_f = (
       Fora (TyVariable_id (vphi,TTruth_Expression))
       (EInject (HP (TpHolds
       (EInject (HA (ApStmt
@@ -1815,18 +1826,18 @@ internal
       )
       )))
       )))
-    ;
+    );
     
-    (*val qqq_kon = 
+    (*val qqq_kon = (
       (ELazy
         (EVar vphi)
       )
-    ;
-    val qqq_kon = 
+    );
+    val qqq_kon = (
       (EInject (HInject
         vphi
       ))
-    ;**)
+    );**)
 
 
     val f = f_exis_uniq_def_DEPRECATED;
@@ -1843,7 +1854,7 @@ fun on_def () = (
     val _ = newsubsection_adv yDef (
       "Class of all ordinal sets(ordinal numbers)"(*"sets"*)
     );
-    val f_on_def : Truth.Expression = (
+    val f : Truth.Expression = (
       (EInject (HP (TpEq
         (
           (EInject (HC (CpOn  )))
@@ -1864,7 +1875,7 @@ fun on_def () = (
         )
       )))
     );
-    val _ = Truth.Expression.show f_on_def;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -1876,14 +1887,14 @@ fun on_ord_thm () = (
     val _ = newsubsection_adv yThm (
       "The class of all ordinals is an ordinal class"
     );
-    val f_on_ord_thm : Truth.Expression = (
+    val f : Truth.Expression = (
       (EInject (HP (TpOrd
         (
           (EInject (HC (CpOn  )))
         )
       )))
     );
-    val _ = Truth.Expression.show f_on_ord_thm;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
@@ -1915,13 +1926,13 @@ fun card_def () = (
       "Class cardinality" (* functional symbol*)
     );
 
-    val ant = 
+    val ant = (
       (EInject (HC (CpCard
         (EVar vK)
       )))
-    ;
+    );
 
-    val kon = 
+    val kon = (
       (EInject (HC (CpBinInter
       (
         (EInject (HC (CpOn)))
@@ -1964,9 +1975,9 @@ fun card_def () = (
 
 
       )))
-    ;
+    );
 
-    val f_card_def : Truth.Expression = (
+    val f : Truth.Expression = (
       Fora (TyVariable_id (vK,TClass)) 
       (EInject (HP (TpEq
       (
@@ -1976,19 +1987,19 @@ fun card_def () = (
       )
       )))
     );
-    val _ = Truth.Expression.show f_card_def;
+    val _ = Truth.Expression.show f;
   in
     ()
   end
 );
 (*
-    val _ = singleton_def ();
-    val _ = concentrated_def ();
+    val _ = is_singleton_def ();
+    val _ = has_concentrated_def ();
     val _ = flat_def ();
     val _ = family_def ();
     val _ = class_function_def ();
 *)
-fun singleton_def () = (
+fun is_singleton_def () = (
   let
     open GlobVar;
     val _ = newsubsection_adv yDef (
@@ -2025,7 +2036,7 @@ fun singleton_def () = (
       )))
     );
 
-    val f_singleton_def : Truth.Expression = (
+    val f : Truth.Expression = (
       (Fora (TyVariable_id (vs,TClass))
       (EInject (HP (TpIff
       (
@@ -2036,14 +2047,14 @@ fun singleton_def () = (
       )))
       )
     );
-    val _ = Truth.Expression.show f_singleton_def;
+    val _ = Truth.Expression.show f;
 
   in
     ()
   end
 );
 
-fun set_valued_def () = (
+fun is_set_valued_def () = (
   let
     open GlobVar;
     val _ = newsubsection_adv yDef (
@@ -2116,7 +2127,7 @@ fun set_valued_def () = (
 
 
 
-fun concentrated_def () = (
+fun has_concentrated_def () = (
   let
     open GlobVar;
     val _ = newsubsection_adv yDef (
@@ -2553,7 +2564,7 @@ fun if_then_else_def () = (
       "IF-THEN-ELSE (semantic, Class-specific, WIP:side conditions)" (*functional symbol *)
     );
 
-    val ant = 
+    val ant = (
             (EInject (HC (CpIf
             (
               (ELazy (EVar vpsi))
@@ -2563,7 +2574,7 @@ fun if_then_else_def () = (
               (EVar vB)
             )
             )))
-    ;
+    );
     
     (** PREVIOUS
     val fm_FV = (
@@ -2698,7 +2709,7 @@ fun value_def () = (
       "Evaluation (of a function/class-function/family)" (*functional symbol*)
     );
 
-    val ant = 
+    val ant = (
             (EInject (HC (CpValOf
             (
               (EVar vF)
@@ -2706,7 +2717,7 @@ fun value_def () = (
               (EVar va)
             )
             )))
-    ;
+    );
 
     val con = (
       Exis (TyVariable_id (vs,TClass)) 
@@ -2754,7 +2765,7 @@ fun value_def () = (
         )))
     );
 
-    val kon = 
+    val kon = (
             (EInject (HC (CpIf
             (
               con
@@ -2764,7 +2775,7 @@ fun value_def () = (
               constV
             )
             )))
-    ;
+    );
 
     val f_value_def : Truth.Expression = (
       (Fora (TyVariable_id (vF,TClass))
@@ -2791,7 +2802,7 @@ fun image_def () = (
     val _ = newsubsection_adv yDef (
       "Image class"
     );
-    val ant = 
+    val ant = (
       (EInject (HC (CpImage
       (
         (EVar vf)
@@ -2799,7 +2810,7 @@ fun image_def () = (
         (EVar vA)
       )
       )))
-    ;
+    );
     
     val kon = (
       (EInject (HC (CpKappa ((*EInject*) ((*HInject*) 
@@ -2842,8 +2853,7 @@ fun image_def () = (
 
       )
       )))))
-      )
-    ;
+    );
 
     val f_image_def : Truth.Expression = (
       (Fora (TyVariable_id (vf,TClass))
@@ -2872,7 +2882,7 @@ fun lesseq_def () = (
     val _ = newsubsection_adv yDef (
       (strquote "Not larger")^" relation"
     );
-    val ant = 
+    val ant = (
       (EInject (HP (TpLessEq
       (
         (EVar vA)
@@ -2880,9 +2890,9 @@ fun lesseq_def () = (
         (EVar vB)
       )
       )))
-    ;
+    );
     
-    val kon = 
+    val kon = (
       (Exis (TyVariable_id (vf,TClass))
       (EInject (HP (TpAnd
       (
@@ -2906,7 +2916,7 @@ fun lesseq_def () = (
       )
       )))
       )
-    ;
+    );
 
     val f_less_eq_def : Truth.Expression = (
       (Fora (TyVariable_id (vA,TClass))
@@ -2935,7 +2945,7 @@ fun less_def () = (
     val _ = newsubsection_adv yDef (
       ""^ (strquote "(Strictly) smaller")^" relation"
     );
-    val ant = 
+    val ant = (
       (EInject (HP (TpLess
       (
         (EVar vA)
@@ -2943,9 +2953,9 @@ fun less_def () = (
         (EVar vB)
       )
       )))
-    ;
+    );
     
-    val kon = 
+    val kon = (
       (EInject (HP (TpNeg
       (EInject (HP (TpLessEq
       (
@@ -2955,7 +2965,7 @@ fun less_def () = (
       )
       )))
       )))
-    ;
+    );
 
     val f_less_def : Truth.Expression = (
       (Fora (TyVariable_id (vA,TClass))
@@ -2984,7 +2994,7 @@ fun size_limitation_axm () = (
       (*"A statement related to the axiom of limitation of size"*)
       "Size limitation axiom-related statement"
     );
-    val ant = 
+    val ant = (
       (EInject (HP (TpIn
       (
         (EVar vX)
@@ -2992,9 +3002,9 @@ fun size_limitation_axm () = (
         constV
       )
       )))
-    ;
+    );
     
-    val kon = 
+    val kon = (
       (EInject (HP (TpLess
       (
         (CCard (EVar vX))        
@@ -3002,7 +3012,7 @@ fun size_limitation_axm () = (
         (CCard constV)
       )
       )))
-    ;
+    );
 
     val f_size_limitation_axm : Truth.Expression = (
       Fora (TyVariable_id (vX,TClass)) 
@@ -3022,19 +3032,546 @@ fun size_limitation_axm () = (
 );
 
 
+fun ind_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection_adv yDef (
+        (strquote "Is inductive")
+      ^ " predicate"
+    );
+
+
+    val f_left = (
+      (EInject (HP (TpInd
+      (
+        (EVar vX)
+      )
+      )))
+    );
+
+    val f0 = (
+      (EInject (HP (TpIn
+      (
+        (eEmptySet)
+      ,
+        (EVar vX)
+      )
+      )))
+    );
+
+
+    val ainX = (
+      (EInject (HP (TpIn
+      (
+        (EVar va)
+      ,
+        (EVar vX)
+      )
+      )))
+    );
+
+    val sa = (
+      (EInject (HC (CpSingleton
+      (
+        (EVar va)
+      )
+      )))
+    );
+    
+    val ausa = (
+      (EInject (HC (CpBinUnion
+      (
+        (EVar va)
+      ,
+        sa
+      )
+      )))
+    );
+
+    val ausainX = (
+      (EInject (HP (TpIn
+      (
+        ausa
+      ,
+        (EVar vX)
+      )
+      )))
+    );
+    
+    val fS = (
+      (Fora (TyVariable_id (va,TClass))
+      (EInject (HP (TpImpl
+      (
+        ainX
+      ,
+        ausainX
+      )
+      )))
+      )
+    );
+
+
+    val f_right = (
+      (EInject (HP (TpAnd
+      (
+        f0
+      ,
+        fS
+      )
+      )))
+    );
+
+    
+    val f : Truth.Expression = (
+      (Fora (TyVariable_id (vX,TClass))
+      (EInject (HP (TpIff
+      (
+        f_left
+      ,
+        f_right
+      )
+      )))
+      )
+    );
+
+    val _ = Truth.Expression.show f;
+  in
+    ()
+  end
+);
+
+
+fun singleton_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection_adv yDef (
+      "Singleton set"
+    );
+    
+    val cofo = (
+      (EInject (HP (TpEq
+      (
+        (EVar vx)
+      ,
+        (EVar va)
+      )
+      )))
+    );
+    
+    val lhs = (
+      (EInject (HC (CpSingleton
+      (
+        (EVar va)
+      )
+      )))
+    );
+
+
+    val rhs = (
+      (EInject (HC (CpKappa
+      (mkka vx cofo)
+      )))
+      );
+    
+    val f : Truth.Expression = (
+      Fora (TyVariable_id (va,TClass))
+      (EInject (HP (TpEq
+      (
+        lhs
+      ,
+        rhs
+      )
+      )))
+    );
+
+    val _ = Truth.Expression.show f;
+
+  in
+    ()
+  end
+);
+
+fun upair_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection_adv yDef (
+      "Unordered pair"
+    );
+    
+    val cofo1 = (
+      (EInject (HP (TpEq
+      (
+        (EVar vx)
+      ,
+        (EVar va)
+      )
+      )))
+    );
+
+    val cofo2 = (
+      (EInject (HP (TpEq
+      (
+        (EVar vx)
+      ,
+        (EVar vb)
+      )
+      )))
+    );
+
+    val cofo = (
+      (EInject (HP (TpOr
+      (
+        cofo1
+      ,
+        cofo2
+      )
+      )))
+    );
+    
+    val lhs = (
+      (EInject (HC (CpUPair
+      (
+        (EVar va)
+      ,
+        (EVar vb)
+      )
+      )))
+    );
+
+    val rhs = (
+      (EInject (HC (CpKappa
+        (mkka vx cofo)
+      )))
+      );
+    
+    val f : Truth.Expression = (
+      (Fora (TyVariable_id (va,TClass))
+      (Fora (TyVariable_id (vb,TClass))
+      (EInject (HP (TpEq
+      (
+        lhs
+      ,
+        rhs
+      )
+      )))
+      )
+      )
+    );
+
+    val _ = Truth.Expression.show f;
+
+  in
+    ()
+  end
+);
+
+fun kuratowsky_opair_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection_adv yDef (
+      "Ordered pair (Kuratowsky's)"
+    );
+    
+    val cofo = (
+      (EInject (HP (TpEq
+      (
+        (EVar vx)
+      ,
+        (EVar va)
+      )
+      )))
+    );
+    
+    val lhs = (
+      (EInject (HC (CpOPair
+      (
+        (EVar va)
+      ,
+        (EVar vb)
+      )
+      )))
+    );
+
+
+    val p1 = (
+      (EInject (HC (CpUPair
+      (
+        (EVar va)
+      ,
+        (EVar va)
+      )
+      )))
+    );
+
+    val p2 = (
+      (EInject (HC (CpUPair
+      (
+        (EVar va)
+      ,
+        (EVar vb)
+      )
+      )))
+    );
+    
+    val rhs = (
+      (EInject (HC (CpUPair
+      (
+        p1
+      ,
+        p2
+      )
+      )))
+    );
+    
+    val f : Truth.Expression = (
+      (Fora (TyVariable_id (va,TClass))
+      (Fora (TyVariable_id (vb,TClass))
+      (EInject (HP (TpEq
+      (
+        lhs
+      ,
+        rhs
+      )
+      )))
+      )
+      )
+    );
+
+    val _ = Truth.Expression.show f;
+
+  in
+    ()
+  end
+);
+
+fun binunion_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection_adv yDef (
+      "Binary union"
+    );
+    
+    val cofo1 = (
+      (EInject (HP (TpIn
+      (
+        (EVar vx)
+      ,
+        (EVar vA)
+      )
+      )))
+    );
+
+    val cofo2 = (
+      (EInject (HP (TpIn
+      (
+        (EVar vx)
+      ,
+        (EVar vB)
+      )
+      )))
+    );
+
+    val cofo = (
+      (EInject (HP (TpOr
+      (
+        cofo1
+      ,
+        cofo2
+      )
+      )))
+    );
+    
+    val lhs = (
+      (EInject (HC (CpBinUnion
+      (
+        (EVar vA)
+      ,
+        (EVar vB)
+      )
+      )))
+    );
+
+    val rhs = (
+      (EInject (HC (CpKappa
+        (mkka vx cofo)
+      )))
+      );
+    
+    val f : Truth.Expression = (
+      (Fora (TyVariable_id (vA,TClass))
+      (Fora (TyVariable_id (vB,TClass))
+      (EInject (HP (TpEq
+      (
+        lhs
+      ,
+        rhs
+      )
+      )))
+      )
+      )
+    );
+
+    val _ = Truth.Expression.show f;
+
+  in
+    ()
+  end
+);
+
+fun bininter_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection_adv yDef (
+      "Binary intersection"
+    );
+    
+    val cofo1 = (
+      (EInject (HP (TpIn
+      (
+        (EVar vx)
+      ,
+        (EVar vA)
+      )
+      )))
+    );
+
+    val cofo2 = (
+      (EInject (HP (TpIn
+      (
+        (EVar vx)
+      ,
+        (EVar vB)
+      )
+      )))
+    );
+
+    val cofo = (
+      (EInject (HP (TpAnd
+      (
+        cofo1
+      ,
+        cofo2
+      )
+      )))
+    );
+    
+    val lhs = (
+      (EInject (HC (CpBinInter
+      (
+        (EVar vA)
+      ,
+        (EVar vB)
+      )
+      )))
+    );
+
+    val rhs = (
+      (EInject (HC (CpKappa
+        (mkka vx cofo)
+      )))
+      );
+    
+    val f : Truth.Expression = (
+      (Fora (TyVariable_id (vA,TClass))
+      (Fora (TyVariable_id (vB,TClass))
+      (EInject (HP (TpEq
+      (
+        lhs
+      ,
+        rhs
+      )
+      )))
+      )
+      )
+    );
+
+    val _ = Truth.Expression.show f;
+
+  in
+    ()
+  end
+);
+
+(** more general definition **)
+fun omega_def () = (
+  let
+    open GlobVar;
+    val _ = newsubsection_adv yDef (
+      "The intersection of all inductive classes is called omega"
+    );
+
+    val ant = (
+      (EInject (HP (TpIn
+      (
+        (EVar vx)
+      ,
+        eOmega (** maybe constOmega as constV? *)
+      )
+      )))
+    );
+
+    val ind_Q = (
+      (EInject (HP (TpInd
+      (
+        (EVar vQ)
+      )
+      )))
+    );
+
+    val x_in_Q = (
+      (EInject (HP (TpIn
+      (
+        (EVar vx)
+      ,
+        (EVar vQ)
+      )
+      )))
+    );
+        
+    val kon = (
+      (Fora (TyVariable_id (vQ,TClass))
+      (EInject (HP (TpImpl
+      (
+        ind_Q   
+      ,
+        x_in_Q
+      )
+      )))
+      )
+    );
+
+    val f : Truth.Expression = (
+      (Fora (TyVariable_id (vx,TClass))
+      (EInject (HP (TpIff
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+    );
+
+    val _ = Truth.Expression.show f;
+  in
+    ()
+  end
+);
+
+
 fun omega_set_axm () = (
   let
     open GlobVar;
     val _ = newsubsection_adv yAxm (
-      "Infinity(intersection of all inductive classes is a set)"
+      "Infinity(" ^ sOmega ^ " is a set)"
     );
-    val f = 
+    val f = (
       (EInject (HP (TpSet
       (
         eOmega
       )
       )))
-    ;
+    );
     val _ = Truth.Expression.show f;
   in
     ()
@@ -3047,13 +3584,13 @@ fun v_ind_thm () = (
     val _ = newsubsection_adv yThm (
       "Class of all sets is inductive"
     );
-    val f = 
+    val f = (
       (EInject (HP (TpInd
       (
         eSets
       )
       )))
-    ;
+    );
     val _ = Truth.Expression.show f;
   in
     ()
@@ -3066,13 +3603,13 @@ fun omega_ind_thm () = (
     val _ = newsubsection_adv yThm (
       "Intersection of all inductive classes is inductive itself"
     );
-    val f = 
+    val f = (
       (EInject (HP (TpInd
       (
         eOmega
       )
       )))
-    ;
+    );
     val _ = Truth.Expression.show f;
   in
     ()
@@ -3085,13 +3622,13 @@ fun on_ind_thm () = (
     val _ = newsubsection_adv yThm (
       "Class of ordinal numbers is inductive"
     );
-    val f = 
+    val f = (
       (EInject (HP (TpInd
       (
         eOn
       )
       )))
-    ;
+    );
     val _ = Truth.Expression.show f;
   in
     ()
@@ -3102,15 +3639,15 @@ fun tr_omega_thm () = (
   let
     open GlobVar;
     val _ = newsubsection_adv yThm (
-      "Intersection of all inductive classes is transitive"
+      sOmega ^ " is transitive"
     );
-    val f = 
+    val f = (
       (EInject (HP (TpTrans
       (
         eOmega
       )
       )))
-    ;
+    );
     val _ = Truth.Expression.show f;
   in
     ()
@@ -3121,15 +3658,15 @@ fun ord_omega_thm () = (
   let
     open GlobVar;
     val _ = newsubsection_adv yThm (
-      "Intersection of all inductive classes is ordinal"
+      sOmega ^ " is ordinal"
     );
-    val f = 
+    val f = (
       (EInject (HP (TpOrd
       (
         eOmega
       )
       )))
-    ;
+    );
     val _ = Truth.Expression.show f;
   in
     ()
@@ -3140,9 +3677,9 @@ fun omega_in_on_thm () = (
   let
     open GlobVar;
     val _ = newsubsection_adv yThm (
-      "Intersection of all inductive classes is an ordinal number"
+      sOmega ^ " is an ordinal number"
     );
-    val f = 
+    val f = (
       (EInject (HP (TpIn
       (
         eOmega
@@ -3150,7 +3687,7 @@ fun omega_in_on_thm () = (
         eOn
       )
       )))
-    ;
+    );
     val _ = Truth.Expression.show f;
   in
     ()
@@ -3168,23 +3705,23 @@ fun isCard_def () = (
       ^ " predicate"
     );
 
-    val f1 = 
+    val f1 = (
       (EInject (HP (TpCard
       (
         (EVar vC)
       )
       )))
-    ;
+    );
 
-    val fq = 
+    val fq = (
       (EInject (HC (CpCard
       (
         (EVar vK)
       )
       )))
-    ;
+    );
 
-    val f2 = 
+    val f2 = (
       (Exis (TyVariable_id (vK,TClass))
       (EInject (HP (TpEq
       (
@@ -3194,7 +3731,7 @@ fun isCard_def () = (
       )
       )))
       )
-    ;
+    );
 
     val f = (
       (Fora (TyVariable_id (vC,TClass))
@@ -3221,13 +3758,13 @@ fun omega_card_thm () = (
     val _ = newsubsection_adv yThm (
       ""^sOmega^" is cardinal"
     );
-    val f = 
+    val f = (
       (EInject (HP (TpCard
       (
         eOmega
       )
       )))
-    ;
+    );
     val _ = Truth.Expression.show f;
   in
     ()
@@ -3240,13 +3777,13 @@ fun on_card_thm () = (
     val _ = newsubsection_adv yThm (
       "On is a cardinal class"
     );
-    val f = 
+    val f = (
       (EInject (HP (TpCard
       (
         eOn
       )
       )))
-    ;
+    );
     val _ = Truth.Expression.show f;
   in
     ()
@@ -3259,7 +3796,7 @@ fun v_not_card_thm () = (
     val _ = newsubsection_adv yThm (
       "Class of all sets is not a cardinal class"
     );
-    val f =
+    val f = (
       (EInject (HP (TpNeg
       (
       (EInject (HP (TpCard
@@ -3269,7 +3806,7 @@ fun v_not_card_thm () = (
       )))
       )
       )))
-    ;
+    );
     val _ = Truth.Expression.show f;
   in
     ()
@@ -3283,13 +3820,13 @@ fun tarski_axm () = (
     val _ = newsubsection_adv yAxm (
       "Tarski's axiom"
     );
-    val ant = 
+    val ant = (
       (EInject (HP (TpSet
       (
         (EVar vX)
       )
       )))
-    ;
+    );
     
 
     val kona = (
@@ -3428,7 +3965,7 @@ fun transitive_class_induction_thm () = (
   end
 );
 
-
+(** TODO? **)
 fun soundness_def () = (
   
 );
@@ -3441,7 +3978,7 @@ fun soundness_of_T_axm () = (
     );
     
 
-    val ant = 
+    val ant = (
       (EInject (HP (TpHolds
       (EInject (HA (ApStmt
       (
@@ -3455,16 +3992,16 @@ fun soundness_of_T_axm () = (
       )
       )))
       )))
-    ;
+    );
     
-    val kon = 
+    val kon = (
       (ELazy 
         (EVar vphi)
       )
-    ;
+    );
     
     val f : Truth.Expression = (
-      Fora (TyVariable_id (vphi,TTruth_Expression)) 
+      (Fora (TyVariable_id (vphi,TTruth_Expression)) 
       (EInject (HP (TpImpl
       (
         ant
@@ -3472,6 +4009,7 @@ fun soundness_of_T_axm () = (
         kon
       )
       )))
+      )
     );
 
     val _ = Truth.Expression.show f;
@@ -3489,7 +4027,7 @@ fun soundness_of_F_axm () = (
     );
     
 
-    val ant = 
+    val ant = (
       (EInject (HP (TpHolds
       (EInject (HA (ApStmt
       (
@@ -3503,16 +4041,16 @@ fun soundness_of_F_axm () = (
       )
       )))
       )))
-    ;
+    );
     
-    val kon = 
+    val kon = (
       (ELazy 
         (EVar vphi)
       )
-    ;
+    );
     
     val f : Truth.Expression = (
-      Fora (TyVariable_id (vphi,TTruth_Expression)) 
+      (Fora (TyVariable_id (vphi,TTruth_Expression)) 
       (EInject (HP (TpImpl
       (
         ant
@@ -3520,6 +4058,7 @@ fun soundness_of_F_axm () = (
         kon
       )
       )))
+      )
     );
 
     val _ = Truth.Expression.show f;
@@ -3535,7 +4074,7 @@ fun completeness_of_F_axm () = (
       "Completeness of the theory F"
     );
     
-    val kon = 
+    val kon = (
       (EInject (HP (TpHolds
       (EInject (HA (ApStmt
       (
@@ -3549,16 +4088,16 @@ fun completeness_of_F_axm () = (
       )
       )))
       )))
-    ;
+    );
     
-    val ant = 
+    val ant = (
       (ELazy 
         (EVar vphi)
       )
-    ;
+    );
     
     val f : Truth.Expression = (
-      Fora (TyVariable_id (vphi,TTruth_Expression)) 
+      (Fora (TyVariable_id (vphi,TTruth_Expression)) 
       (EInject (HP (TpImpl
       (
         ant
@@ -3566,6 +4105,7 @@ fun completeness_of_F_axm () = (
         kon
       )
       )))
+      )
     );
 
     val _ = Truth.Expression.show f;
@@ -3585,7 +4125,7 @@ fun in_T_then_in_F_axm () = (
     val localctxvar = vGamma;
     
 
-    val ant = 
+    val ant = (
       (EInject (HP (TpHolds
       (EInject (HA (ApStmt
       (
@@ -3600,9 +4140,9 @@ fun in_T_then_in_F_axm () = (
       )
       )))
       )))
-    ;
+    );
 
-    val kon = 
+    val kon = (
       (EInject (HP (TpHolds
       (EInject (HA (ApStmt
       (
@@ -3617,7 +4157,7 @@ fun in_T_then_in_F_axm () = (
       )
       )))
       )))
-    ;
+    );
     (**  **)
     val f : Truth.Expression = (
       (Fora (TyVariable_id (localctxvar,TCtx(*_Expression*)))
@@ -3659,7 +4199,7 @@ fun example_predicate_logic1 () = (
       (EInject (HLI (OpConstructor (Us_Variable laty))));
 
     val _ = newsubsection_adv yAxm (
-      "Instantiation (WIP)"
+      "Instantiation(WIP)"
     );
     
     (**
@@ -3682,27 +4222,22 @@ fun example_predicate_logic1 () = (
     **)
 
     val finst : Truth.Expression = (
-      (
-        Fora
+      (Fora
         (TyVariable_id (vA,TType))
         (
-      (
-        Fora
+      (Fora
         (TyVariable_id (vG,TCtx_Expression))
         (
-      (
-        Fora
+      (Fora
         (TyVariable_id (vphi,TTruth_Expression))
         (
-      (
-        Fora
+      (Fora
         (TyVariable_id (vt,
         quantifiertypeA_Expression
         (*lazyboxedA_Expression*)
         )))
         (
-      (
-        Fora
+      (Fora
         (** (TyVariable_id (vx,latyvar)) DEPRECATED: there should be only one type of variables. **)
         (TyVariable_id (vv,TVariable))
         (
@@ -3719,15 +4254,17 @@ fun example_predicate_logic1 () = (
 
       Impl 
       (
-      Fora (TyVariable_id (
-      (** DEPR: vx **)
-      (**(IVariable_t (EVar vv))**)
-        vx
-      ,
-        quantifiertypeA
-      )
-      )
+        (Fora 
+        (TyVariable_id (
+        (** DEPR: vx **)
+        (**(IVariable_t (EVar vv))**)
+          vx
+        ,
+          quantifiertypeA
+        )
+        )
         (ELazy (EVar vphi))    (*EInject (HP TpBot)*)
+        )
       )
       
       (** Maybe later *)
@@ -3818,7 +4355,7 @@ fun example_predicate_logic2 () = (
       (EInject (HLI (OpConstructor (Us_Variable laty))));
 *)    
     val _ = newsubsection_adv yAxm (
-      "Generalisation (WIP)"
+      "Generalisation(WIP)"
     );
     
     (**DEPR:val localctx = (ELazy (EVar vG))**)
@@ -3885,13 +4422,15 @@ fun example_predicate_logic2 () = (
     );
     (*of 'Value*)
 
-    val f001 = Holds
+    val f001 = (
+      Holds
       (EInject (HA (ApStmt (Wau, localctx, ((*Fm_EQuote*)
         (EVar vphi)
       )))))
-    ;
+    );
 
-    val f002 = Holds
+    val f002 = (
+      Holds
       (EInject (HA (ApStmt (Wau, localctx, (Fm_EQuote 
       
       (
@@ -3908,7 +4447,7 @@ fun example_predicate_logic2 () = (
       )
 
       )))))
-    ;
+    );
     
     val f_generalisation : Truth.Expression = (
       (
@@ -4053,9 +4592,9 @@ fun example_set_theory () = (
     val _ = image_def ();
     val _ = uniq_def ();
     val _ = exis_uniq_def ();
-    val _ = singleton_def ();
-    val _ = set_valued_def ();
-    val _ = concentrated_def ();
+    val _ = is_singleton_def ();
+    val _ = is_set_valued_def ();
+    val _ = has_concentrated_def ();
     val _ = flat_def ();
     val _ = family_def ();
     val _ = class_function_def ();
@@ -4068,14 +4607,35 @@ fun example_set_theory () = (
     val _ = powerful_def ();
     val _ = pairful_def ();
     val _ = tight_def ();
-(**)
+(*!!!!*)
+    (**
     val _ = print_endl ("Def.:   {a}  = {(x:Class) | (x=a)}");
+    **)
+    val _ = singleton_def ();
+    (**
     val _ = print_endl ("Def.:  {a,b} = {(x:Class) | (x=a) "^sOr^" (x=b)}");
-    val _ = print_endl ("Def.:  (x "^sBinUnion^" y) = "^sUnion^"{a,b}                                       ( bad def)");
-    val _ = print_endl ("Def.:  (A "^sBinUnion^" B) = {(z:Class) | (z "^sIn^" A) "^sOr^" (z "^sIn^" B)}              (good def)");
+    **)
+    val _ =     upair_def ();
+    (** maybe todo change
+    val _ = print_endl ("Def.:  (a,b) = {{a,a},{a,b}}");
+    **)
+    val _ = kuratowsky_opair_def ();
+
+    val _ = print_endl ("Special Def.:  (x "^sBinUnion^" y) = "^sUnion^"{a,b}                                       ( bad def)");
+    val _ = print_endl ("General Def.:  (A "^sBinUnion^" B) = {(z:Class) | (z "^sIn^" A) "^sOr^" (z "^sIn^" B)}              (good def)");
+    val _ =  binunion_def ();
+    val _ =  bininter_def ();        
+
+
+    (**
     val _ = print_endl ("Def.:  Ind(X) <-> (("^sEmptySet^sIn^"X) "^sAnd^" ("^sFora^" a, (a "^sIn^" X) -> ((a "^sBinUnion^" {a}) "^sIn^" X))");
-    val _ = print_endl ("Def.:  "^sOmega^" = "^sInter^"{(q:Class) | Ind(q)}                              ( bad def)");
-    val _ = print_endl ("Def.:  forall x, (x in "^sOmega^") <-> (forall Q, Ind(Q) -> (x in Q))  (good def)");
+    **)
+    val _ = ind_def ();
+    
+    val _ = print_endl ("Special Def.:  "^sOmega^" = "^sInter^"{(q:Class) | Ind(q)}                              ( bad def)");
+    val _ = print_endl ("General Def.:  "^sFora^" x, (x "^sIn^" "^sOmega^") <-> ("^sFora^" Q, Ind(Q) -> (x "^sIn^" Q))              (good def)");
+    val _ = omega_def ();
+
 (**
     val _ = print_endl ("Thm.:  ("^sOmega^" set)");
 **)

@@ -4816,9 +4816,14 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
   | CpOn          => Colorise_Func_Const "On"
   | CpOmega       => Colorise_Func_Const sOmega
   | CpSingleton t     =>
+(**
         "{"
       ^ (Class.Expression.dStr (dsz:dStr.state) t)
       ^ "}"
+**)
+        (Colorise (ref IGreen) "{")
+      ^ (Class.Expression.dStr (dsz:dStr.state) t)
+      ^ (Colorise (ref IGreen) "}")
   | CpDom t     =>
         (Colorise_Func_Symb "Dom")
       ^ "("
@@ -4830,14 +4835,18 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
       ^ (Class.Expression.dStr (dsz:dStr.state) t)
       ^ ")"
   | CpBinUnion (t1,t2) => (
-        (Class.Expression.dStr (dsz:dStr.state) t1)
+        "("
+      ^ (Class.Expression.dStr (dsz:dStr.state) t1)
       ^ sBinUnion
       ^ (Class.Expression.dStr (dsz:dStr.state) t2)
+      ^ ")"
     )
   | CpBinInter (t1,t2) => (
-        (Class.Expression.dStr (dsz:dStr.state) t1)
+        "("
+      ^ (Class.Expression.dStr (dsz:dStr.state) t1)
       ^ sBinInter
       ^ (Class.Expression.dStr (dsz:dStr.state) t2)
+      ^ ")"
     )
   | CpUnion t     => (
         sUnion
@@ -10076,9 +10085,9 @@ fun newsubsection_adv yo s = (
       ^ (if ((!subsectioncnt) - 1) < 10 then "0" else "")
       ^ (Int.toString ((!subsectioncnt) - 1))
       ^ ")"
-      ^ " "
+      ^ Color_Off
       (*^ sectypecolor*)
-      ^ (case yo of NONE => "" | SOME q => q)
+      ^ (case yo of NONE => "" | SOME q => (" "^q))
       ^ namecol
       (*^ subsectioncolor *)
       ^ " "
