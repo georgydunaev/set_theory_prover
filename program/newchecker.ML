@@ -4784,14 +4784,14 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
     val vty3 = (TyVariable_id (v,ty3));
     val new_dsz = (addbind vty3 dsz) (*vty3*)
   in
-      "{"
+      (Colorise (ref IRed) "{")
     ^ (
         DisplayedTyVariable_dStr
         true (** ~ i.e. mkbound **)
         (mkbound (dsz:dStr.state))
         vty1
       )
-    ^ "|"
+    ^ (Colorise (ref IRed) "|")
     ^ (
       (***
       (** THE FOLLOWING LINE IS A TEMPORARY FIX: **)
@@ -4809,7 +4809,7 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
         f
       )
       )
-    ^ "}"
+    ^ (Colorise (ref IRed) "}")
   end
   | CpEmptySet    => Colorise_Func_Const sEmptySet
   | CpSets        => Colorise_Func_Const "V" (*"Sets"*)
@@ -5631,13 +5631,7 @@ struct
       A_Expression.Expre.dStr
       dsz
     );
-  (*
-  val _ = print_endl "hi";
-  *)
 end;
-(*
-val _ = print_endl "hi1";
-*)
 structure tmp = Assign1(Truth.Expression);
 (****
 TODO!
@@ -7496,7 +7490,7 @@ fun
 
 fun
   Ctx_Expression_simSubst  (ssz:simSubst.state) (tGamma:Ctx.Expression) : Ctx.Expression option =
-    (print_endl "WIP;Ctx_Expression_simSubst"; SOME tGamma)  (* TODO FIX *)
+    (print_endl ("WIP;Ctx_Expression_simSubst"); SOME tGamma)  (* TODO FIX *)
 (*
     Expression_simSubst 'Ctx' Ctx_simSubst ssz tGamma
 *)
@@ -7509,12 +7503,12 @@ fun
 
 fun
   Stmt_Expression_Expression_simSubst  (ssz:simSubst.state) (tS:Stmt.Expression.Expression) : Stmt.Expression.Expression option =
-    (print_endl "WIP;Stmt_Expression_Expression_simSubst"; SOME tS)
+    (print_endl ("WIP;Stmt_Expression_Expression_simSubst"); SOME tS)
 ;
 
 fun
   Truth_Expression_Expression_simSubst  (ssz:simSubst.state) (ttp:Truth.Expression.Expression) : Truth.Expression.Expression option =
-    (print_endl "WIP;Truth.Expression.Expression.simSubst"; SOME ttp)
+    (print_endl ("WIP;Truth.Expression.Expression.simSubst"); SOME ttp)
 ;
 
 (*** Avoid it! (PolyML is not good with such strings!)
@@ -7660,9 +7654,9 @@ fun Weak_Stmt_Expression
     )
   | _ => raise (excErr "WIP: Weak_Stmt_Expression")
   )
-  | _ => (print_endl "q2";ERROR "ghjk2")
+  | _ => (print_endl ("q2");ERROR "ghjk2")
   )
-  | _ => (print_endl "q1";ERROR "ghjk1")
+  | _ => (print_endl ("q1");ERROR "ghjk1")
   )
 ;
 
@@ -8600,20 +8594,20 @@ fun MP_Stmt_Expression
         if (Truth.Expression.eq eFA1 eFA2) then
           Stmt_Expression th (Ctx_EQuote (XCtx l)) (Fm_EQuote B) (*(MP_prf (proof A) (proof AtoB))*)
         else (
-          print_endl "qqqqq";
+          print_endl ("qqqqq");
          Truth.Expression.show eFA1;(*(!Truth_Expression_pp FA1)*)
-          print_endl "wwwww";
+          print_endl ("wwwww");
          Truth.Expression.show eFA2;
           ERROR ("MP: antecedental formula"^" is different from "^".")
         )
       else (
         Stmt.Expression.show A;
         Stmt.Expression.show AtoB;
-        ERROR "MP: contexts do not coincide."
+        ERROR("MP: contexts do not coincide.")
       )
     end
-  | _ => ERROR "MP: not even an implication."
-  else ERROR "MP: different theories."
+  | _ => ERROR("MP: not even an implication.")
+  else ERROR("MP: different theories.")
 ;
 
 (** Definition of equivalence:
@@ -10206,6 +10200,7 @@ fun shen_test () : unit = (
 ----------------------------------------------------
 (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY)))
 *)
+    val _ = print_endl ("");
     val _ = newsubsection
       "A simple theorem being proven using tactics"
     ;
@@ -11424,7 +11419,8 @@ fun example_elementary () = (
 
     val inference = (def_to_intro th2);
     val arg = th5;
-
+    val _ = print_endl ("");
+    
     val _ = newsubsection
       "An inference rule"
     ;
@@ -11436,7 +11432,8 @@ fun example_elementary () = (
     val _ = print "res : ";
     val _ = Thm_show res;
     val _ = print_endl ")))))))))";
-    
+    val _ = print_endl ("");
+
     val _ = newsubsection
       "An application of a deduction rule"
     ;
@@ -11460,10 +11457,10 @@ fun example_elementary () = (
     val _ = prf_show res2;
     **)
 
-  val res2 = Omnis res2;
-  val res2 = Credo res2;
+    val res2 = Omnis res2;
+    val res2 = Credo res2;
     val _ = (show_types:=show_types_saved);
-
+    (**val _ = print_endl ("");**)
   in
     ()
   end
@@ -11471,9 +11468,10 @@ fun example_elementary () = (
 
 fun example_theories () = (
   let
-    val _ = newsubsection (
+    val _ = newsubsection_adv yDef (
       "Theories"
     );
+    val _ = print_endl ("");
     val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Wau)^" be an arbitrary theory.");
     val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Qau)^" be Robinson's arithmetic.");
     val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Tau)^" be a recursively axiomatizable theory of classes. (The base theory of the proof assistant.)");
@@ -11482,6 +11480,7 @@ fun example_theories () = (
 \ and admits the reflection axiom.");
     val _ = print_endl ("The introducing of the types allows to hide both "^sGoedel^"'s encoding and decoding,"^(*\n*)""^" and to keep all variables on the same metalevel.");
   (*"The types are even more simple than \"simple\" types of STLC: they don't even have functions. "*)
+    val _ = print_endl ("");
   in
     ()
   end
@@ -11557,10 +11556,10 @@ fun example_Loeb () = (
       end
     );  
 
-    val _ = newsubsection (
+    val _ = newsubsection_adv yThm (
       sLoeb ^ "'s theorem"
     );
-
+    val _ = print_endl ("");
     val s1 = "partially unfolded version, for demonstration purposes";
     val s2 = "in the most laconic higher-order notation";
 
@@ -11582,6 +11581,7 @@ fun example_Loeb () = (
     val _ = newsubsubsection s2;
     val f007 = Fora (TyVariable_id (vphi,TFm(*TTruth*))) (Loeb newefphi);
     val _ = Truth.Expression.show f007;
+    val _ = print_endl ("");
     (*
     val f007 = Fora (vphicode,OpClass) (Impl (Is tphi PTruth_Expression ) f006);
     *)
@@ -11602,7 +11602,8 @@ fun example_incompleteness () = (
     val f004 = Holds (Stmt_Expression Tau ectx (Fm_EQuote Bot) );
     val f005 = Impl (Neg f004) (Neg f003);
     val f006 = Holds (Stmt_Expression Qau ectx (Fm_EQuote f005));
-    val _ = newsubsection (
+
+    val _ = newsubsection_adv yThm (
       sGoedel^"'s second incompleteness theorem"
     );
     val _ = Truth.Expression.show f006;
@@ -11701,14 +11702,19 @@ fun main_DEMO() = (
     val _ = example_set_theory ();
   
     (**********************)
+    val _ = newsection (
+      "Metalogical laws"
+    );
 
-    val _ = example_predicate_logic1 ();
-    val _ = example_predicate_logic2 ();
+    val _ =  instantiation_def ();
+    val _ = generalisation_def ();
+    val _ =  necessitation_def ();
 
     (**********************)
 
-    val _ = newsection
-     "Tactics and inference rules";
+    val _ = newsection (
+      "Tactics and inference rules"
+    );
 
     (**********************)
   
@@ -11716,8 +11722,9 @@ fun main_DEMO() = (
 
     (**********************)
     
-    val _ = newsection
-      "Incompleteness-related statements";
+    val _ = newsection (
+      "Incompleteness-related statements"
+    );
 
     (**********************)
 

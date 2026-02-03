@@ -451,7 +451,7 @@ val sTau   = fTheory "\240\157\154\187";(* https://symbl.cc/de/1D6BB/ *)
 (* DUPLICATES! *)
 (*fun parenf s flag = if flag then paren s else s*)
 val sImpl    = addws "\226\134\146"; (*→*)
-val sDerives = addws "\226\138\162";
+val sDerives = addws "\226\138\162"; (*⊢,https://symbl.cc/en/22A2/*)
 val sPi      =       "\226\136\143"; (*∏*)
 val sCoPi    =       "\226\136\144"; (*the symbol ∐ has non-standard view, and it is drawn poorly in terminal *)
 val sSi      =       "\226\136\145"; (*∑*)
