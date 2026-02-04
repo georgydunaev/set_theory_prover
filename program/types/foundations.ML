@@ -439,14 +439,9 @@ fun isSet_def_f () = (
   end
 );
 
-fun isProper_def () = (
+fun isProper_def_f () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv YDef (
-      (*"Predicate "*)""
-      ^ (strquote "Is a proper class")
-      ^ " predicate"
-    );
 
     val ant = (
       (EInject (HP (TpProper
@@ -464,7 +459,7 @@ fun isProper_def () = (
       )))
     );
 
-    val f_isProper_def : Truth.Expression = (
+    val f : Truth.Expression = (
       (Fora (TyVariable_id (vK,TClass))
       (EInject (HP (TpIff
       (
@@ -476,20 +471,16 @@ fun isProper_def () = (
       )
     );
 
-    val _ = Truth.Expression.show f_isProper_def;
   in
-    ()
+    f
   end
 );
 
 
-fun empty_set_def () = (
+fun empty_set_def_f () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv YDef (
-      (*"A definition of the "*)
-      "Empty set"
-    );
+
     val f : Truth.Expression = (
       (EInject (HP (TpEq
       (
@@ -511,9 +502,8 @@ fun empty_set_def () = (
       )))
     );
 
-    val _ = Truth.Expression.show f;
   in
-    ()
+    f
   end
 );
 
@@ -561,7 +551,7 @@ fun universal_class_def () = (
   end
 );
 
-fun emptyset_is_subclass_def () = (
+fun emptyset_is_subclass_thm () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YThm (
@@ -4661,7 +4651,7 @@ fun example_set_theory () = (
     *)
     val _ = empty_set_def ();
     val _ = universal_class_def ();
-    val _ = emptyset_is_subclass_def ();
+    val _ = emptyset_is_subclass_thm ();
     val _ = extensionality_axm ();
     val _ = equality_axm ();
     val _ = heredity_axm ();

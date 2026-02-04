@@ -31,8 +31,6 @@ fun isSet_def_entry () : Entry =
   field_cmd         = Unit_id
 };
 
-
-
 fun ord_def_entry () : Entry =
 {
   field_title       = "Ordinality predicate",
@@ -73,7 +71,71 @@ fun uniq_def () = (
   Entry.show (uniq_def_entry ())
 );
 
+fun isProper_def_entry () : Entry =
+{
+  field_title       = (
+        (strquote "Is a proper class")
+      ^ " predicate"
+    ),
+  field_yty         = YDef,
+  field_opt_f       = SOME (isProper_def_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
 
+fun isProper_def () = (Entry.show (isProper_def_entry ()));
+
+
+fun empty_set_def_entry () : Entry =
+{
+  field_title       = (
+      "Empty set"
+    ),
+  field_yty         = YDef,
+  field_opt_f       = SOME (empty_set_def_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun empty_set_def () = (Entry.show ( empty_set_def_entry ()));
+
+(*
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+
+
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+
+
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+
+*)
 (***
     val _ = class_comprehension_axm ();
     val _ = isSet_def ();
@@ -84,7 +146,7 @@ fun uniq_def () = (
     *)
     val _ = empty_set_def ();
     val _ = universal_class_def ();
-    val _ = emptyset_is_subclass_def ();
+    val _ = emptyset_is_subclass_thm ();
     val _ = extensionality_axm ();
     val _ = equality_axm ();
     val _ = heredity_axm ();
