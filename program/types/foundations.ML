@@ -1,3 +1,8 @@
+(***
+Verification of all theorem's proofs is too time consuming.
+Writing its statement formally is a reasonable compromise.
+***)
+
 (** non-unicode version with simple double quotes:
 fun strquote s = ("\"" ^ s ^ "\"");
 **)
@@ -713,7 +718,7 @@ fun heredity_axm () = (
         (strquote
         "Heredity"
         )
-      ^ "(subclass of a set is also a set)"
+      ^ "(a subclass of a set is also a set)"
     );
 
     val ant = (
@@ -764,7 +769,10 @@ fun power_axm () = (
   let
     open GlobVar;
     val _ = newsubsection_adv yAxm (
-      "Exponent(powerclass of a set is also a set)"
+      (strquote
+        "Exponent"
+      )
+      ^ "(powerclass of a set is also a set)"
     );
 
     val ant = (
@@ -1549,15 +1557,17 @@ fun uniq_def () = (
   end
 );
 (**)
-fun unary_union_def () = (
+
+fun unary_IU_def_f arCpU strname () = (
   let
     open GlobVar;
     val _ = newsubsection_adv yDef (
-      "Union of the elements of a class"
+        strname
+      ^ " of the elements of a class"
     );
 
     val lhs = (
-      (EInject (HC (CpUnion 
+      (EInject (HC (arCpU 
         (EVar vK)
       )))
     );
@@ -1640,7 +1650,15 @@ fun unary_union_def () = (
     ()
   end
 );
-(**)
+
+fun unary_union_def () = (
+  unary_IU_def_f CpUnion "Union"
+);
+
+fun unary_intersection_def () = (
+  unary_IU_def_f CpInter "Intersection"
+);
+
 
 fun big_domain_def () = (
   let
@@ -3403,7 +3421,7 @@ fun kuratowsky_opair_def () = (
   end
 );
 
-fun binunion_def () = (
+fun binary_union_def () = (
   let
     open GlobVar;
     val _ = newsubsection_adv yDef (
@@ -3477,7 +3495,7 @@ fun binunion_def () = (
   end
 );
 
-fun bininter_def () = (
+fun binary_inter_def () = (
   let
     open GlobVar;
     val _ = newsubsection_adv yDef (
@@ -3666,7 +3684,7 @@ fun omega_ind_thm () = (
   let
     open GlobVar;
     val _ = newsubsection_adv yThm (
-      "Intersection of all inductive classes is inductive itself"
+      "Intersection of all inductive classes is an inductive class itself"
     );
     val f = (
       (EInject (HP (TpInd
@@ -4668,6 +4686,8 @@ fun example_set_theory () = (
     val _ = ord_def ();
     val _ = on_def ();
     val _ = on_ord_thm ();
+    val _ = unary_union_def ()
+    val _ = unary_intersection_def ()
     val _ = big_domain_def ();
     val _ =     class_if_then_else_def ();
     val _ =    simple_if_then_else_def ();
@@ -4711,15 +4731,17 @@ fun example_set_theory () = (
     val _ = print_endl ("Def.:  ...");    
     val _ = print_endl ("General definition which works for proper classes: (TBI) ")
     val _ = print_endl ("Def.:  mark(A,n) = { {0,n} } "^sBinUnion^" { ( { {{a}} , n } : Class ) | (a "^sIn^" A)}");
-    val _ = print_endl ("Def.:  []    = "^sEmptySet);
-    val _ = print_endl ("Def.:  [A]   = mark(A,1)");
-    val _ = print_endl ("Def.:  [A,B] = mark(A,1) "^sBinUnion^" mark(B,2)");
+    val _ = print_endl ("Def.:      [] = "^sEmptySet);
+    val _ = print_endl ("Def.:     [A] = mark(A,1)");
+    val _ = print_endl ("Def.:   [A,B] = mark(A,1) "^sBinUnion^" mark(B,2)");
     val _ = print_endl ("Def.:  ...");
     val _ = print_endl ("Def.:  pr1(L) = {(a:Class) | ({{{a}},1} "^sIn^" L)}");
     val _ = print_endl ("Def.:  pr2(L) = {(b:Class) | ({{{b}},2} "^sIn^" L)}");
     val _ = print_endl ("Def.:  ...");
-    val _ = print_endl ("Def.:   nil   = []");
-    (*val _ = print_endl ("Def.:   nil   = []"); *)   
+    (*
+    val _ = print_endl ("Def.:     nil = []");    
+    val _ = print_endl ("Def.:     nil = []");
+    *)   
     val _ = print_endl ("Def.:  X :: L = write(push(L),X)");
     (** maybe todo change
     val _ = print_endl ("Def.:  (a,b) = {{a,a},{a,b}}");
@@ -4728,8 +4750,8 @@ fun example_set_theory () = (
 
     val _ = print_endl ("Special Def.:  (x "^sBinUnion^" y) = "^sUnion^"{a,b}                                       ( bad def)");
     val _ = print_endl ("General Def.:  (A "^sBinUnion^" B) = {(z:Class) | (z "^sIn^" A) "^sOr^" (z "^sIn^" B)}              (good def)");
-    val _ =  binunion_def ();
-    val _ =  bininter_def ();        
+    val _ =  binary_union_def ();
+    val _ =  binary_inter_def ();        
 
 
     (**

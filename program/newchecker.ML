@@ -1586,8 +1586,11 @@ fun EInject___sion_dStr
           "QWERTYUI"
         else
         (**)
-          if flag then
+          if flag andalso false then
+            (**
             "("^insides^")"
+            **)
+            (string_oparen insides)
           else
             insides
         (**)
@@ -4783,6 +4786,16 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
     *)
     val vty3 = (TyVariable_id (v,ty3));
     val new_dsz = (addbind vty3 dsz) (*vty3*)
+(**
+()   round parentheses
+[]  square brackets
+{}   curly braces
+<>   angle chevrons
+**)
+    fun orp s = ((Colorise (ref Color_Off) "(") ^ s ^ (Colorise (ref Color_Off) ")"));
+
+    fun rcb s = ((Colorise (ref IRed) "{") ^ s ^ (Colorise (ref IRed  ) "}"));
+    fun gcb s = ((Colorise (ref IRed) "{") ^ s ^ (Colorise (ref IGreen) "}"));
   in
       (Colorise (ref IRed) "{")
     ^ (

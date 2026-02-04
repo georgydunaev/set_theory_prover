@@ -2406,11 +2406,25 @@ But there is no need in this option anymore.
   field_already_quoted    : bool,
   (*field_already_variable  : bool,*)
   field_flag              : bool,
-  (** If "field_flag" is set to be "true", then it means
-  that an expression that is currently being printed with such state needs to have parentheses printed.  **)
+  (* DEL:
+  DEPR:If "field_flag" is set to be "true", then it means
+  that an expression that is currently being printed with such state needs to have parentheses printed.  
+  *)
+  (**
+  the new meaning of "field_flag" is
+    "field_parentheses_suppressing_allowed : bool,"
+  default flag = false(*so printing as less as possible"()"*)
+  flag is true, when it NOT ALLOWED to ommit "(...)"
+  WHY(GOALS): 
+  1) to avoid the outermost "(...)"
+  2) to avoid "(...)" or even ",(...)" when quantifiers are repeated.
+  (** low priority TODO later: add a memory of what a previous quanitier was, so they can be ommited too if desirable **)
+  3) to avoid "(...)" of the class construction's internal formula. "{x|(x<y)}" |-> "{x|x<y}"
+  MAIN GOAL: (#2)
+  **)
   field_bound             : TyVarList, (* BoundVars*)
   field_isBinder          : bool, (**DEPRECATED**)
-  field_suppress_typ_once : bool (**REMOVE!*)
+  field_suppress_typ_once : bool  (**REMOVE!*)
   (* field_isInQuantifier    : bool  (** **) *)
 (*
   field_cur   : Nat.t,
@@ -2420,7 +2434,43 @@ But there is no need in this option anymore.
 *)
 };
 
+(**
+Notation types:
+===============
+ Prefix: ⋂ _ , ...
+ Suffix: (_ + _), ...
+Postfix: (F family)
 
+Complex:
+"" a1 "(" a2 ")", no
+
+
+Either  "if" "then" "else" "fi",
+    or "(if" "then" "else" "fi)",
+    or "(if" "then" "else" ")".
+
+btw "<" ">" is also a notation. It allows parsup inside.
+
+Which groups DON'T need "(...)" outside of them:
+1) Variables,
+2) Constants,
+3) Prefix predicate symbols "Tr(X)",
+4) Prefix functional symbols "⋂X",
+5) ...
+(Which group is for "F(X)"?)
+
+Which groups definitely need "(...)" outside of them:
+"Wordy" predicate symbols. "(_ set)"
+"Wordy" functional symbols. (none is present yet)
+
+Some notations require outer parenthesis, some -- don't.
+
+
+
+
+TODO: function makes uppercase out of the text.
+
+**)
 
 val dStr_init : dStr_state =
 {

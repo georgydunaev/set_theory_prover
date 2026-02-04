@@ -278,6 +278,8 @@ val string_termquote_ref : (ColorCodeRef option -> string -> string) ref = ref n
 val string_termantiq_ref : (ColorCodeRef option -> string -> string) ref = ref notyet;
 val string_variantiq_ref : (ColorCodeRef option -> string -> string) ref = ref notyet;
 
+
+(** Optionally colored various quote functions **)
 fun string_paren     s = (!string_paren_ref    ) s;
 fun string_list      s = (!string_list_ref     ) s;
 fun string_charquote s = (!string_charquote_ref) s;
@@ -291,6 +293,16 @@ fun string_termquote s = (!string_termquote_ref) s;
 fun string_termantiq s = (!string_termantiq_ref) s;
 
 fun string_variantiq s = (!string_variantiq_ref) s;
+
+
+(** Transparent version **)
+fun string_tparen      s = string_paren     NONE s;
+fun string_ttermantiq  s = string_termantiq NONE s;
+
+(** Color_Off version **)
+fun string_oparen      s = string_paren     (SOME (ref Color_Off)) s;
+fun string_otermantiq  s = string_termantiq (SOME (ref Color_Off)) s;
+
 
 type builtEncoding = {
   field_string_paren_ref     : (ColorCodeRef option -> string -> string) ref,
