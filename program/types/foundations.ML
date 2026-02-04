@@ -507,14 +507,11 @@ fun empty_set_def_f () = (
   end
 );
 
-fun universal_class_def () = (
+fun universal_class_def_f () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv YDef (
-      "Universal class"
-    );
     
-    val f_def : Truth.Expression = (
+    val f : Truth.Expression = (
       (EInject (HP (TpEq
       (
       (EInject (HC (CpSets
@@ -544,21 +541,15 @@ fun universal_class_def () = (
       )))
     );
 
-    val _ = Truth.Expression.show f_def;
-
   in
-    ()
+    f
   end
 );
 
-fun emptyset_is_subclass_thm () = (
+fun emptyset_is_subclass_thm_f () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv YThm (
-        (*"A statement "*)""
-      ^ (strquote "The empty class is a subclass of any class")
-      ^ " statement"
-    );
+
     val emptysubx : Truth.Expression = (
       (EInject (HP (TpSub (
         (EInject (HC (CpEmptySet)))
@@ -579,23 +570,17 @@ fun emptyset_is_subclass_thm () = (
     val ... = (EVar vx) : Class_Expre sion;
     **)
 
-    val _ = Truth.Expression.show f;
   in
-    ()
+    f
   end
 );
 
 
 
-fun extensionality_axm () = (
+fun extensionality_axm_f () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv YAxm (
-      (strquote
-      "Extensionality"
-      )
-      (*Equality*)
-    );
+
     val f : Truth.Expression = (
       (Fora (TyVariable_id (vX,TClass))
       (Fora (TyVariable_id (vY,TClass))
@@ -632,21 +617,16 @@ fun extensionality_axm () = (
       )))
       )
       )
-    );
-    val _ = Truth.Expression.show f;
+    )
   in
-    ()
+    f
   end
 );
 
-fun equality_axm () = (
+fun intensionality_axm_f () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv YAxm (
-      (strquote
-      "Intensionality"
-      )
-    );
+
     val f : Truth.Expression = (
       (Fora (TyVariable_id (vX,TClass))
       (Fora (TyVariable_id (vY,TClass))
@@ -683,22 +663,15 @@ fun equality_axm () = (
       )))
       )
       )
-    );
-    val _ = Truth.Expression.show f;
+    )
   in
-    ()
+    f
   end
 );
 
-fun heredity_axm () = (
+fun heredity_axm_f () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv YAxm (
-        (strquote
-        "Heredity"
-        )
-      ^ "(a subclass of a set is also a set)"
-    );
 
     val ant = (
       (EInject (HP (TpAnd
@@ -738,21 +711,14 @@ fun heredity_axm () = (
       )
     );
 
-    val _ = Truth.Expression.show f;
   in
-    ()
+    f
   end
 );
 
-fun power_axm () = (
+fun power_axm_f () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv YAxm (
-      (strquote
-        "Exponent"
-      )
-      ^ "(powerclass of a set is also a set)"
-    );
 
     val ant = (
       (EInject (HP (TpSet
@@ -777,21 +743,15 @@ fun power_axm () = (
       )))
     );
 
-    val _ = Truth.Expression.show f;
   in
-    ()
+    f
   end
 );
 
 
-fun regularity_axm () = (
+fun regularity_axm_f () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv YAxm (
-      (strquote
-      "Regularity"
-      )
-    );
 
     val ant = (
       (EInject (HP (TpSub
@@ -824,20 +784,15 @@ fun regularity_axm () = (
       )))
     );
 
-    val _ = Truth.Expression.show f;
   in
-    ()
+    f
   end
 );
 
 
-fun trans_def () = (
+fun trans_def_f () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv YDef (
-        "Transitivity"
-      ^ " predicate"
-    );
 
     val kon : Truth.Expression = (
       Fora (TyVariable_id (vB,TClass))
@@ -874,21 +829,15 @@ fun trans_def () = (
         kon
       )
       )))
-    );
-    val _ = Truth.Expression.show f;
+    )
   in
-    ()
+    f
   end
 );
 
-fun hereditary_def () = (
+fun hereditary_def_f () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv YDef (
-      (*"Predicate "*)""
-      ^ (strquote "Is hereditary")
-      ^ " predicate"
-    );
 
     val kon : Truth.Expression = (
       (Fora (TyVariable_id (vB,TClass))
@@ -940,21 +889,14 @@ fun hereditary_def () = (
       )
       )))
     );
-    val _ = Truth.Expression.show f;
   in
-    ()
+    f
   end
 );
 
-fun powerful_def () = (
+fun powerful_def_f () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv YDef (
-      (*"Predicate "*)
-        ""
-      ^ (strquote "Is powerful")
-      ^ " predicate"
-    );
 
     val kon : Truth.Expression = (
       (Fora (TyVariable_id (vB,TClass))
@@ -996,21 +938,15 @@ fun powerful_def () = (
       )
       )))
     );
-    val _ = Truth.Expression.show f;
   in
-    ()
+    f
   end
 );
 
-fun pairful_def () = (
+fun pairful_def_f () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv YDef (
-      (*"Predicate "*)""
-      ^ (strquote "Is pairful")
-      ^ " predicate"
-    );
-    
+        
     val ainu = (
         (EInject (HP (TpIn
           (
@@ -1080,9 +1016,8 @@ fun pairful_def () = (
       )
       )))
     );
-    val _ = Truth.Expression.show f;
   in
-    ()
+    f
   end
 );
 
@@ -4653,7 +4588,7 @@ fun example_set_theory () = (
     val _ = universal_class_def ();
     val _ = emptyset_is_subclass_thm ();
     val _ = extensionality_axm ();
-    val _ = equality_axm ();
+    val _ = intensionality_axm ();
     val _ = heredity_axm ();
 
     val _ = power_axm ();

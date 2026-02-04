@@ -10,16 +10,21 @@ fun _entry () : Entry =
 
 fun  () = (Entry.show ( _entry ()));
 " **)
-fun class_comprehension_axm_entry () : Entry =
+fun class_comprehension_axm_entry () : Entry = (
 {
   field_title       = "Class comprehension axiom schema(WIP)",
   field_yty         = YAxm,
   field_opt_f       = SOME (class_comprehension_axm_f ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
-};
+});
 
-fun isSet_def_entry () : Entry =
+fun class_comprehension_axm () = (
+  Entry.show ( class_comprehension_axm_entry ())
+);
+
+
+fun isSet_def_entry () : Entry = (
 {
   field_title       = (
         (strquote "Is a set")
@@ -29,49 +34,13 @@ fun isSet_def_entry () : Entry =
   field_opt_f       = SOME (isSet_def_f ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
-};
-
-fun ord_def_entry () : Entry =
-{
-  field_title       = "Ordinality predicate",
-  field_yty         = YDef,
-  field_opt_f       = SOME (ord_def_f ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun uniq_def_entry () : Entry =
-{
-  field_title       = (
-        "Quantifier "
-      ^ (string_textquote NONE "unique")
-      ^ "(WIP)"
-    ),     (*" add side conditions for variables in phi"*)    
-  field_yty         = YDef,
-  field_opt_f       = SOME (uniq_def_f ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-
+});
 
 fun isSet_def () = (
   Entry.show ( isSet_def_entry ())
 );
 
-fun class_comprehension_axm () = (
-  Entry.show ( class_comprehension_axm_entry ())
-);
-
-fun  ord_def () = (
-  Entry.show ( ord_def_entry ())
-);
-
-fun uniq_def () = (
-  Entry.show (uniq_def_entry ())
-);
-
-fun isProper_def_entry () : Entry =
+fun isProper_def_entry () : Entry = (
 {
   field_title       = (
         (strquote "Is a proper class")
@@ -81,23 +50,194 @@ fun isProper_def_entry () : Entry =
   field_opt_f       = SOME (isProper_def_f ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
-};
+});
 
 fun isProper_def () = (Entry.show (isProper_def_entry ()));
 
 
-fun empty_set_def_entry () : Entry =
+fun empty_set_def_entry () : Entry = (
 {
-  field_title       = (
-      "Empty set"
-    ),
+  field_title       = "Empty set",
   field_yty         = YDef,
   field_opt_f       = SOME (empty_set_def_f ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
-};
+});
 
 fun empty_set_def () = (Entry.show ( empty_set_def_entry ()));
+
+
+fun universal_class_def_entry () : Entry =
+{
+  field_title       = "Universal class",
+  field_yty         = YDef,
+  field_opt_f       = SOME (universal_class_def_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun universal_class_def () = (Entry.show ( universal_class_def_entry ()));
+
+
+fun emptyset_is_subclass_thm_entry () : Entry =
+{
+  field_title       = (
+      (strquote "The empty class is a subclass of any class")
+    ^ " statement"
+    ),
+  field_yty         = YThm,
+  field_opt_f       = SOME (emptyset_is_subclass_thm_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun emptyset_is_subclass_thm () = (Entry.show ( emptyset_is_subclass_thm_entry ()));
+
+
+
+
+fun extensionality_axm_entry () : Entry =
+{
+  field_title       = (
+      (strquote
+      "Extensionality"
+      )
+    ),
+  field_yty         = YAxm,
+  field_opt_f       = SOME (extensionality_axm_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun extensionality_axm () = (Entry.show ( extensionality_axm_entry ()));
+
+
+fun heredity_axm_entry () : Entry =
+{
+  field_title       = (
+        (strquote
+        "Heredity"
+        )
+      ^ "(a subclass of a set is also a set)"
+    ),
+  field_yty         = YAxm,
+  field_opt_f       = SOME (heredity_axm_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun heredity_axm () = (Entry.show ( heredity_axm_entry ()));
+
+
+fun power_axm_entry () : Entry =
+{
+  field_title       = (
+      (strquote
+        "Exponent"
+      )
+      ^ "(powerclass of a set is also a set)"
+    ),
+  field_yty         = YAxm,
+  field_opt_f       = SOME (power_axm_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun power_axm () = (Entry.show ( power_axm_entry ()));
+
+
+fun regularity_axm_entry () : Entry =
+{
+  field_title       = (
+      (strquote
+      "Regularity"
+      )
+    ),
+  field_yty         = YAxm,
+  field_opt_f       = SOME (regularity_axm_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun regularity_axm () = (Entry.show ( regularity_axm_entry ()));
+
+
+fun trans_def_entry () : Entry =
+{
+  field_title       = (
+        "Transitivity"
+      ^ " predicate"
+    ),
+  field_yty         = YDef,
+  field_opt_f       = SOME (trans_def_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun trans_def () = (Entry.show ( trans_def_entry ()));
+
+
+fun hereditary_def_entry () : Entry =
+{
+  field_title       = (
+        (strquote "Is hereditary")
+      ^ " predicate"
+    ),
+  field_yty         = YDef,
+  field_opt_f       = SOME (hereditary_def_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun hereditary_def () = (Entry.show ( hereditary_def_entry ()));
+
+
+fun powerful_def_entry () : Entry =
+{
+  field_title       = (
+        (strquote "Is powerful")
+      ^ " predicate"
+    ),
+  field_yty         = YDef,
+  field_opt_f       = SOME (powerful_def_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun powerful_def () = (Entry.show ( powerful_def_entry ()));
+
+
+fun pairful_def_entry () : Entry =
+{
+  field_title       = (
+      (*"Predicate "*)""
+      ^ (strquote "Is pairful")
+      ^ " predicate"
+    ),
+  field_yty         = YDef,
+  field_opt_f       = SOME (pairful_def_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun pairful_def () = (Entry.show ( pairful_def_entry ()));
+
+
+
+fun intensionality_axm_entry () : Entry =
+{
+  field_title       = (
+      (strquote
+      "Intensionality"
+      )
+    ),
+  field_yty         = YAxm,
+  field_opt_f       = SOME (intensionality_axm_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun intensionality_axm () = (Entry.show ( intensionality_axm_entry ()));
 
 (*
 fun _entry () : Entry =
@@ -135,7 +275,298 @@ fun _entry () : Entry =
 
 fun  () = (Entry.show ( _entry ()));
 
+
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+
+
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+
+
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+
+
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+
+
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+
+
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+
+
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+
+
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+
+
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+
+
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+
+
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+
+
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+
+
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+
+
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+
+
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+
+
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+
+
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+
+
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+
+
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+
+
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+
+
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+
 *)
+
+
+
+
+fun ord_def_entry () : Entry =
+{
+  field_title       = "Ordinality predicate",
+  field_yty         = YDef,
+  field_opt_f       = SOME (ord_def_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  ord_def () = (
+  Entry.show ( ord_def_entry ())
+);
+
+
+
+fun uniq_def_entry () : Entry =
+{
+  field_title       = (
+        "Quantifier "
+      ^ (string_textquote NONE "unique")
+      ^ "(WIP)"
+    ),     (*" add side conditions for variables in phi"*)    
+  field_yty         = YDef,
+  field_opt_f       = SOME (uniq_def_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun uniq_def () = (
+  Entry.show (uniq_def_entry ())
+);
+
+
+
+
 (***
     val _ = class_comprehension_axm ();
     val _ = isSet_def ();
@@ -148,7 +579,7 @@ fun  () = (Entry.show ( _entry ()));
     val _ = universal_class_def ();
     val _ = emptyset_is_subclass_thm ();
     val _ = extensionality_axm ();
-    val _ = equality_axm ();
+    val _ = intensionality_axm ();
     val _ = heredity_axm ();
 
     val _ = power_axm ();

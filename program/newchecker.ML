@@ -10136,18 +10136,19 @@ val thmcol = sectypecolor3;
 
 structure LongSortnames =
 struct
-  val xDef = "Definition";
-  val xAxm = "     Axiom";
-  val xThm = "   Theorem";
   val xEmp = "          ";
+  val xAxm = "     Axiom";
+  val xDef = "Definition";
+  val xThm = "   Theorem";
+
 end;
 
 structure ShortSortnames =
 struct
-  val xDef = "Def.";
-  val xAxm = "Axm.";
-  val xThm = "Thm.";
   val xEmp = "    ";
+  val xAxm = "Axm.";
+  val xDef = "Def.";
+  val xThm = "Thm.";
 end;
 
 structure Sortnames = ShortSortnames;
@@ -10161,8 +10162,8 @@ fun EntryToStr1 (e:Entry_Sort) : string = (
         " "
       ^ (
         case e of
-          YAxm => (defcol ^ xDef)
-        | YDef => (axmcol ^ xAxm)
+          YAxm => (axmcol ^ xAxm)
+        | YDef => (defcol ^ xDef)
         | YThm => (thmcol ^ xThm)
         | _    => ("???")
       )
