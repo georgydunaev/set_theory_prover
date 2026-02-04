@@ -7,6 +7,7 @@ val typLens : Large.Col.Expression dStr_lens = {
     field_already_quoted   = #field_already_quoted p,
     (*field_already_variable = #field_already_variable p,*)
     field_flag             = #field_flag p,
+    field_innerflag        = #field_innerflag p,
     field_bound            = #field_bound p,
     field_isBinder         = #field_isBinder p,
     field_suppress_typ_once= #field_suppress_typ_once p
@@ -26,6 +27,7 @@ val aqLens : bool dStr_lens = {
     field_already_quoted   = new_already_quoted,
     (*field_already_variable = #field_already_variable p,*)
     field_flag             = #field_flag p,
+    field_innerflag        = #field_innerflag p,    
     field_bound            = #field_bound p,
     field_isBinder         = #field_isBinder p,
     field_suppress_typ_once= #field_suppress_typ_once p
@@ -48,10 +50,25 @@ val avLens : bool dStr_lens = {
 val flagLens : bool dStr_lens = {
   field_get = fn p => #field_flag p,
   field_set = fn new_flag => fn p => {
-    field_stored_typ     = #field_stored_typ p,
+    field_stored_typ       = #field_stored_typ p,
     field_already_quoted   = #field_already_quoted p,
     (*field_already_variable = #field_already_variable p,*)
     field_flag             = new_flag,
+    field_innerflag        = #field_innerflag p,
+    field_bound            = #field_bound p,
+    field_isBinder         = #field_isBinder p,
+    field_suppress_typ_once= #field_suppress_typ_once p
+  }
+}
+
+val innerflagLens : bool dStr_lens = {
+  field_get = fn p => #field_innerflag p,
+  field_set = fn new_innerflag => fn p => {
+    field_stored_typ       = #field_stored_typ p,
+    field_already_quoted   = #field_already_quoted p,
+    (*field_already_variable = #field_already_variable p,*)
+    field_flag             = #field_flag p,
+    field_innerflag        = new_innerflag,
     field_bound            = #field_bound p,
     field_isBinder         = #field_isBinder p,
     field_suppress_typ_once= #field_suppress_typ_once p
@@ -65,6 +82,7 @@ val boundLens : TyVarList dStr_lens = {
     field_already_quoted   = #field_already_quoted p,
     (*field_already_variable = #field_already_variable p,*)
     field_flag             = #field_flag p,
+    field_innerflag        = #field_innerflag p,
     field_bound            = new_bound,
     field_isBinder         = #field_isBinder p,
     field_suppress_typ_once= #field_suppress_typ_once p
@@ -78,6 +96,7 @@ val isBinderLens : bool dStr_lens = {
     field_already_quoted   = #field_already_quoted p,
     (*field_already_variable = #field_already_variable p,*)
     field_flag             = #field_flag p,
+    field_innerflag        = #field_innerflag p,
     field_bound            = #field_bound p,
     field_isBinder         = new_isBinder,
     field_suppress_typ_once= #field_suppress_typ_once p
@@ -91,6 +110,7 @@ val suppress_typ_onceLens : bool dStr_lens = {
     field_already_quoted   = #field_already_quoted p,
     (*field_already_variable = #field_already_variable p,*)
     field_flag             = #field_flag p,
+    field_innerflag        = #field_innerflag p,
     field_bound            = #field_bound p,
     field_isBinder         = #field_isBinder p,
     field_suppress_typ_once= new_suppress_typ_once
@@ -110,6 +130,9 @@ fun nova    dsz = (#field_set avLens) (false) dsz;
 
 fun flagon   dsz = (#field_set flagLens) (true ) dsz;
 fun flagoff  dsz = (#field_set flagLens) (false) dsz;
+
+fun innerflagon   dsz = (#field_set innerflagLens) (true ) dsz;
+fun innerflagoff  dsz = (#field_set innerflagLens) (false) dsz;
 
 
 fun mkbound dsz = (#field_set isBinderLens) (true ) dsz;

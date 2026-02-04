@@ -2406,14 +2406,19 @@ But there is no need in this option anymore.
   field_already_quoted    : bool,
   (*field_already_variable  : bool,*)
   field_flag              : bool,
+  field_innerflag         : bool,(*not yet used*)
   (* DEL:
   DEPR:If "field_flag" is set to be "true", then it means
   that an expression that is currently being printed with such state needs to have parentheses printed.  
+  old_meaning is:
+  field_parentheses_suppressing_required
   *)
   (**
   the new meaning of "field_flag" is
-    "field_parentheses_suppressing_allowed : bool,"
-  default flag = false(*so printing as less as possible"()"*)
+    "field_parentheses_suppressing_not_allowed : bool,"
+    
+    default flag state =  true (*better safe than sorry*)
+  desirable flag state = false (*so printing as less as possible"()"*)
   flag is true, when it NOT ALLOWED to ommit "(...)"
   WHY(GOALS): 
   1) to avoid the outermost "(...)"
@@ -2477,7 +2482,8 @@ val dStr_init : dStr_state =
   field_stored_typ               = (**NONE**)(*SOME*) TWoInPr(*TClass*),
   field_already_quoted    = false,
   (*field_already_variable  = false,*)
-  field_flag              = true,
+  field_flag              = true, (*100%*)
+  field_innerflag         = true (**actually, false, but for the beauty **), 
   field_bound             = [],
   field_isBinder          = false,
   field_suppress_typ_once = false

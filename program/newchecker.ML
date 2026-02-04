@@ -1566,7 +1566,9 @@ fun EInject___sion_dStr
 *)
       let (** todo: optimize later, via sending to state **)
         val aq = (#field_already_quoted dsz);
-        val flag = (#field_flag dsz);
+    val flag = (#field_flag dsz);
+    val innerflag = (#field_innerflag dsz);
+    (*val dsz = (innerflagon dsz);*)
         val insides = (
           (*condquotenew*)
           a_Expre_dStr
@@ -1574,7 +1576,7 @@ fun EInject___sion_dStr
             (*alqu*)
             (*aqreset*)
             ((** nova **)
-            ((***)flagoff(***)
+            ((*** flagoff ***)
             dsz
             ))
             :dStr.state
@@ -1582,11 +1584,13 @@ fun EInject___sion_dStr
           c
         )
       in
+        insides
+        (*
         if aq andalso false then
           "QWERTYUI"
         else
         (**)
-          if flag andalso false then
+          if flag (*andalso false*) then
             (**
             "("^insides^")"
             **)
@@ -1596,6 +1600,7 @@ fun EInject___sion_dStr
         (**)
          (* "("^insides^")"
           insides*)
+        *)
       end
       (* print <...>, but not here! *)
 
@@ -1774,7 +1779,7 @@ fun Expression_Expre_dStr
     case aeh of
       HInject (ec:'a_Expression) =>
         Expression_surround (aqreset dsz) (
-          ae_dStr (dsz:dStr.state) ec
+          ae_dStr (innerflagoff dsz:dStr.state) ec
         )
   | HSubst 
       (
@@ -4813,7 +4818,7 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
       (
         (*REJ4: Truth.Expression.Expression.dStr*)
         Truth.Expression.dStr
-        new_dsz
+        (flagoff (innerflagoff new_dsz))
         (*
         (cur:Nat.t)
         ((v,OpClass)::bound)
@@ -5059,17 +5064,23 @@ fun asd (LBound_id vty) = vty;
 
 fun Truth_Expre_dStr (dsz:dStr.state) ((HP x):Truth.Expre) : string = (
   let
+    val flag = (#field_flag dsz);
+    val innerflag = (#field_innerflag dsz);
+    val old_dsz = dsz;
+    val dsz = (innerflagon (flagon dsz));
     val Class_Expression_dStr_st     = Class.Expression.dStr     (dsz:dStr.state);
     val Restr_dStr_st  = Restr.dStr (dsz:dStr.state);
     fun Truth_Expression_dStr_st_hlp b =  Truth.Expression.dStr (((if b then id else flagon) dsz):dStr.state);
-    val flag = (#field_flag dsz);
+
   in
     case x of
       TpBot => Colorise_Pred_Const sBot
     | TpTop => Colorise_Pred_Const sTop
       (*Truth_ExpressionVarOc_toString false (dsz:dStr.state) v*)
     | TpHolds s => (*(eTh, eG, eF)*)
-        (Stmt.Expression.dStr ((*flagon*) dsz:dStr.state) s)
+        (* parenf (innerflag) ( *)
+          (Stmt.Expression.dStr old_dsz s)
+        (* ) *)
         (*(TpHoldsToStmt_Expression bound (eTh, eG, eF))*)
 
 
@@ -5086,35 +5097,35 @@ fun Truth_Expre_dStr (dsz:dStr.state) ((HP x):Truth.Expre) : string = (
     *)
 (*  ("Truth_ExpressionCodeToTruth_Expression("^(Class.Expression.dStr bound t)^")") (*Truth_Expression_decode, Truth_ExpressionCodeToTruth_Expression *) *)
     | TpNeg f => (
-          ""
-        ^ sNeg
+        parenf (innerflag) (
+          sNeg
         ^ ""
         ^ (Truth.Expression.dStr (flagon dsz) f)
-        ^ ""
+        )
       )
     | TpImpl (f1, f2) =>
-      parenf flag (
+      parenf (innerflag) (
           (Truth.Expression.dStr (flagon dsz) f1)
         ^ sImpl
         ^ (Truth.Expression.dStr (flagon dsz) f2)
       )
     | TpIff  (f1, f2) =>
-      parenf flag (
+      parenf (innerflag) (
           (Truth.Expression.dStr (flagon dsz) f1)
         ^ sIff
         ^ (Truth.Expression.dStr (flagon dsz) f2)
       )
     | TpAnd  (f1, f2) =>
-      parenf flag (
+      parenf (innerflag) (
           (Truth.Expression.dStr (flagon dsz) f1)
         ^ sAnd
         ^ (Truth.Expression.dStr (flagon dsz) f2)
       )
     | TpOr   (f1, f2) =>
-      parenf flag (
-          (Truth.Expression.dStr (flagon dsz) f1)
+      parenf (innerflag) (
+          (Truth.Expression.dStr dsz f1)
         ^ sOr
-        ^ (Truth.Expression.dStr (flagon dsz) f2)
+        ^ (Truth.Expression.dStr dsz f2)
       )
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
  (* (Class.Expression.dStr [(TyVariable_id (v,ty))] (CEVar v)) *)
@@ -5175,12 +5186,12 @@ let
 *)
     val new_dsz = (addbind vty3 dsz)
 in
-      parenf flag (
+      parenf (flag andalso (innerflag)) (
           sFora
         ^ ""
         ^ (DisplayedTyVariable_dStr true (mkbound dsz:dStr.state) vty(*_binder*))
         ^ ","
-        ^ (Truth.Expression.dStr (flagoff new_dsz) f)
+        ^ (Truth.Expression.dStr (innerflagon (flagoff new_dsz)) f)
       )
 end
     | TpExis (
@@ -5188,7 +5199,7 @@ end
          TyBound_id ((**AnyBind**) (vty, f))
        )
       ) =>
-      parenf flag (
+      parenf (flag andalso ((innerflag) )) (
           sExis
         ^ ""
         ^ (DisplayedTyVariable_dStr true (mkbound dsz:dStr.state) vty)
@@ -5268,7 +5279,7 @@ end
          TyBound_id ((**AnyBind**) (vty, f))
        )
       ) =>
-      parenf flag (
+      parenf (flag andalso ((innerflag) )) (
           "!"
         ^ ""
         ^ (DisplayedTyVariable_dStr true (mkbound dsz:dStr.state) vty)
@@ -5285,7 +5296,7 @@ end
          TyBound_id ((**AnyBind**) (vty, f))
        )
       ) =>
-      parenf flag (
+      parenf (flag andalso ((innerflag) )) (
           sExis
         ^ "!"
         ^ ""
@@ -5305,18 +5316,20 @@ end
       )
 
 (*****)
-    | TpEq (t1,t2) =>
-      (
+    | TpEq (t1,t2) => (
+        parenf ((innerflag) )
+        (
         (Class.Expression.dStr dsz t1)
           ^ "=" ^
         (Class.Expression.dStr dsz t2)
+        )
       )
 (*
     | TpExists t => paren(Class.Expression.dStr dsz t)^sExists
     | TpUnique t => paren(Class.Expression.dStr dsz t)^sUnique
 *)
     | TpIn (t1,t2) =>
-      parenf flag (
+      parenf (innerflag) (
         (Class.Expression.dStr dsz t1)
           ^ sIn ^
         (Class.Expression.dStr dsz t2)
@@ -5324,24 +5337,24 @@ end
     | TpIs  (t,p) =>
       (
   if false then
-      parenf true (
-          (Class.Expression.dStr dsz t )
-        ^ " "
-        ^ (LPredicate.dStr dsz p)
-    )
+        parenf true (
+            (Class.Expression.dStr dsz t )
+          ^ " "
+          ^ (LPredicate.dStr dsz p)
+        )
   else
     fofx (LPredicate.dStr dsz p) (Class.Expression.dStr dsz t)
       )
     | TpSet t =>
-      parenf flag (
+      parenf (innerflag) (
         (Class.Expression.dStr dsz t )^" set"
       )
     | TpProper t =>
-      parenf flag (
+      parenf (innerflag) (
         (Class.Expression.dStr dsz t )^" proper"
       )
     | TpUniverse t =>
-      parenf flag (
+      parenf (innerflag) (
         (Class.Expression.dStr dsz t )^" universe"
       )
     | TpTrans t => (
@@ -5393,59 +5406,59 @@ end
         ))
       )
     | TpConcentrated t =>
-      parenf flag (
+      parenf (innerflag) (
         (Class.Expression.dStr dsz t)
         ^" concentrated set values"
       )
     | TpSingleton t =>
-      parenf flag (
+      parenf (innerflag) (
         (Class.Expression.dStr dsz t)
         ^" singleton"
       )
     | TpFlat t =>
-      parenf flag (
+      parenf (innerflag) (
         (Class.Expression.dStr dsz t)
         ^" flat proper values"
       )
     | TpFamily t =>
-      parenf flag (
+      parenf (innerflag) (
         (Class.Expression.dStr dsz t)
         ^" family"
       )
     | TpSetValued t =>
-      parenf flag (
+      parenf (innerflag) (
         (Class.Expression.dStr dsz t)
         ^" set-valued"
       )
     | TpInjective t =>
-      parenf flag (
+      parenf (innerflag) (
         (Class.Expression.dStr dsz t)
         ^" injective"
       )
     | TpClassFunc t =>
-      parenf flag (
+      parenf (innerflag) (
         (Class.Expression.dStr dsz t)
         ^" class-function"
       )
     | TpFunc t =>
-      parenf flag (
-        (Class.Expression.dStr dsz t)
-        ^" function"
+      parenf (innerflag) (
+          (Class.Expression.dStr dsz t)
+        ^ " function"
       )
     | TpSub (t1,t2) =>
-      parenf (true) (*flag*) (
+      parenf (innerflag) (*flag*) (
         (Class.Expression.dStr dsz t1)
           ^ sSub ^
         (Class.Expression.dStr dsz t2)
       )
     | TpLess (t1,t2) =>
-      parenf (true) (*flag*) (
+      parenf (innerflag) (*flag*) (
         (Class.Expression.dStr dsz t1)
           ^ sLess ^
         (Class.Expression.dStr dsz t2)
       )
     | TpLessEq (t1,t2) =>
-      parenf (true) (*flag*) (
+      parenf (innerflag) (*flag*) (
         (Class.Expression.dStr dsz t1)
           ^ sLessEq ^
         (Class.Expression.dStr dsz t2)
@@ -5778,13 +5791,30 @@ fun Stmt_Expression_dStr
 *)
 
 
-
 fun
   Stmt_Expre_dStr (dsz:dStr.state) (HA A:Stmt.Expre) : string = ((* "("^( *)
+  let
+    val flag = (#field_flag dsz);
+    val innerflag = (#field_innerflag dsz);
+  in
+    parenf (innerflag) ( 
+  (
     case A of
       (ApStmt (th, tc, tf)) => (*=> Truth_ExpressionVarOc_toString false (dsz:dStr.state) v*)
-(Theory.Expression.dStr (dsz:dStr.state) th) ^ (
-  let
+      (Theory.Expression.dStr (dsz:dStr.state) th) 
+    ^ ","
+    ^ (Ctx.Expression.dStr (dsz:dStr.state) tc)
+    ^ sDerives 
+    ^ (Truth.Expression.Expression.dStr (dsz:dStr.state) tf)
+  )
+   )
+(* )^")" *)
+  end
+);
+val _ = (Stmt.Expre.dStr_ref := Stmt_Expre_dStr);
+
+(***  let
+  
     val ctxstri = (
   case tc of
     _ => (Ctx.Expression.dStr (dsz:dStr.state) tc)
@@ -5808,10 +5838,8 @@ fun
         end
     )*)
   end
-    ) ^ sDerives ^ (Truth.Expression.Expression.dStr (dsz:dStr.state) tf)
-(* )^")" *))
-;
-val _ = (Stmt.Expre.dStr_ref := Stmt_Expre_dStr);
+    )  ***)
+
 
 fun Stmt_Expression_dStr
   (dsz:dStr.state)

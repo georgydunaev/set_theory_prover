@@ -562,7 +562,7 @@ val s28  ="\027(0\120\027(B"
 
 fun print_endl s = print (s^(!ENDL));
 
-fun parenf flag s = (if flag then string_paren NONE(*SOME (ref Color_Off)*) s else s);
+fun parenf flag s = (if flag then string_oparen (*NONE*)(*SOME (ref Color_Off)*) s else s);
 
 
 (*
