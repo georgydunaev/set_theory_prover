@@ -10130,58 +10130,48 @@ type Entry = Entry.t;
 
 
 
-
-
-
-
 val defcol = sectypecolor1;
 val axmcol = sectypecolor2;
 val thmcol = sectypecolor3;
 
-val xDef = "Def.";
-val xAxm = "Axm.";
-val xThm = "Thm.";
-val xEmp = "    ";
-(*
-val xDef = "Definition";
-val xAxm = "     Axiom";
-val xThm = "   Theorem";
-val xEmp = "          ";
-*)
 
-val yDef = SOME (defcol ^ xDef ^ Color_Off);
-val yAxm = SOME (axmcol ^ xAxm ^ Color_Off);
-val yThm = SOME (thmcol ^ xThm ^ Color_Off);
+structure LongSortnames =
+struct
+  val xDef = "Definition";
+  val xAxm = "     Axiom";
+  val xThm = "   Theorem";
+  val xEmp = "          ";
+end;
 
+structure ShortSortnames =
+struct
+  val xDef = "Def.";
+  val xAxm = "Axm.";
+  val xThm = "Thm.";
+  val xEmp = "    ";
+end;
 
+structure Sortnames = ShortSortnames;
 
-fun EntryToStrOpt (e:Entry_Sort) : string option = (
-  case e of
-    YEmp => NONE
-  | YAxm => yAxm
-  | YDef => yDef
-  | YThm => yThm
-);
+open Sortnames;
 
 fun EntryToStr1 (e:Entry_Sort) : string = (
   case e of
     YEmp => ""
   | e => (
-  case e of
-    YAxm => (defcol ^ xDef ^ Color_Off)
-  | YDef => (axmcol ^ xAxm ^ Color_Off)
-  | YThm => (thmcol ^ xThm ^ Color_Off)
-  | _    => "???"
-  )
+        " "
+      ^ (
+        case e of
+          YAxm => (defcol ^ xDef)
+        | YDef => (axmcol ^ xAxm)
+        | YThm => (thmcol ^ xThm)
+        | _    => ("???")
+      )
+      ^ Color_Off
+    )
 );
 
-(** todo
-val yDef = YDef;
-val yAxm = YAxm;
-val yThm = YThm;
-*)
-
-fun newsubsection_adv yo s = (
+fun newsubsection_adv yty s = (
   let
     (*val _ = print_endl ("");*)
     val _ = (subsectioncnt := ((!subsectioncnt)+1));
@@ -10194,7 +10184,7 @@ fun newsubsection_adv yo s = (
       ^ ")"
       ^ Color_Off
       (*^ sectypecolor*)
-      ^ (case yo of NONE => "" | SOME q => (" "^q))
+      ^ (EntryToStr1 yty)
       ^ namecol
       (*^ subsectioncolor *)
       ^ " "
@@ -10202,10 +10192,11 @@ fun newsubsection_adv yo s = (
       ^ Color_Off
       ^ ":"
     ); (*UBlue*)
+
     val _ = 
-      (case yo of 
-         NONE => ()
-       | SOME q =>
+      (case yty of 
+         YEmp => ()
+       | _    =>
            print ("      "^xEmp^" ")
       );
   in
@@ -10214,7 +10205,7 @@ fun newsubsection_adv yo s = (
 );
 
 fun newsubsection s = (
-  newsubsection_adv NONE s
+  newsubsection_adv YEmp s
 );
 
 
@@ -10231,7 +10222,7 @@ fun Entry_show (entry:Entry) : unit = (
           let
             val _ =
               newsubsection_adv 
-              (EntryToStrOpt yty) 
+              ((**EntryToStrOpt**) yty) 
               (
                 title
               )
@@ -11650,7 +11641,7 @@ fun example_elementary () = (
 
 fun example_theories () = (
   let
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       "Theories"
     );
     val _ = print_endl ("");
@@ -11738,7 +11729,7 @@ fun example_Loeb () = (
       end
     );  
 
-    val _ = newsubsection_adv yThm (
+    val _ = newsubsection_adv YThm (
       sLoeb ^ "'s theorem"
     );
     val _ = print_endl ("");
@@ -11785,7 +11776,7 @@ fun example_incompleteness () = (
     val f005 = Impl (Neg f004) (Neg f003);
     val f006 = Holds (Stmt_Expression Qau ectx (Fm_EQuote f005));
 
-    val _ = newsubsection_adv yThm (
+    val _ = newsubsection_adv YThm (
       sGoedel^"'s second incompleteness theorem"
     );
     val _ = Truth.Expression.show f006;

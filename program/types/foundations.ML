@@ -182,7 +182,7 @@ val k_classterm001 = (
 fun class_comprehension_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yAxm (
+    val _ = newsubsection_adv YAxm (
       "Class comprehension axiom schema(WIP)"
     );
     (** val vx' = vx; This was a signal that sth's wrong. **)
@@ -417,7 +417,7 @@ fun class_comprehension_axm () = (
 fun isSet_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       (*"A definition of"*)
       (*"Predicate "*)""
       ^ (strquote "Is a set")
@@ -453,7 +453,7 @@ fun isSet_def () = (
 fun isProper_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       (*"Predicate "*)""
       ^ (strquote "Is a proper class")
       ^ " predicate"
@@ -497,7 +497,7 @@ fun isProper_def () = (
 fun empty_set_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       (*"A definition of the "*)
       "Empty set"
     );
@@ -531,7 +531,7 @@ fun empty_set_def () = (
 fun universal_class_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       "Universal class"
     );
     
@@ -575,7 +575,7 @@ fun universal_class_def () = (
 fun emptyset_is_subclass_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yThm (
+    val _ = newsubsection_adv YThm (
         (*"A statement "*)""
       ^ (strquote "The empty class is a subclass of any class")
       ^ " statement"
@@ -611,7 +611,7 @@ fun emptyset_is_subclass_def () = (
 fun extensionality_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yAxm (
+    val _ = newsubsection_adv YAxm (
       (strquote
       "Extensionality"
       )
@@ -663,7 +663,7 @@ fun extensionality_axm () = (
 fun equality_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yAxm (
+    val _ = newsubsection_adv YAxm (
       (strquote
       "Intensionality"
       )
@@ -714,7 +714,7 @@ fun equality_axm () = (
 fun heredity_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yAxm (
+    val _ = newsubsection_adv YAxm (
         (strquote
         "Heredity"
         )
@@ -768,7 +768,7 @@ fun heredity_axm () = (
 fun power_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yAxm (
+    val _ = newsubsection_adv YAxm (
       (strquote
         "Exponent"
       )
@@ -808,7 +808,7 @@ fun power_axm () = (
 fun regularity_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yAxm (
+    val _ = newsubsection_adv YAxm (
       (strquote
       "Regularity"
       )
@@ -855,7 +855,7 @@ fun regularity_axm () = (
 fun trans_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
         "Transitivity"
       ^ " predicate"
     );
@@ -905,7 +905,7 @@ fun trans_def () = (
 fun hereditary_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       (*"Predicate "*)""
       ^ (strquote "Is hereditary")
       ^ " predicate"
@@ -970,7 +970,7 @@ fun hereditary_def () = (
 fun powerful_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       (*"Predicate "*)
         ""
       ^ (strquote "Is powerful")
@@ -1026,7 +1026,7 @@ fun powerful_def () = (
 fun pairful_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       (*"Predicate "*)""
       ^ (strquote "Is pairful")
       ^ " predicate"
@@ -1111,7 +1111,7 @@ fun pairful_def () = (
 fun tight_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       (*"Predicate "*)""
       ^ (strquote "Is tight")
       ^ " predicate"
@@ -1183,7 +1183,7 @@ val eEmptySet = (EInject (HC (CpEmptySet)));
 fun universe_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
         (*"Predicate "*)""
       ^ (string_textquote NONE "Is a universe")
       ^ " predicate"
@@ -1337,7 +1337,7 @@ fun ord_def () = (Entry.show ord_def_entry);
 fun uniq_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
         "Quantifier "
       ^ (string_textquote NONE "unique")
       ^ "(WIP)"
@@ -1570,7 +1570,7 @@ fun uniq_def () = (
 fun unary_IU_def_f arCpU strname () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
         strname
       ^ " of the elements of a class"
     );
@@ -1672,7 +1672,7 @@ fun unary_intersection_def () = (
 fun big_domain_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       "Domain (includes arguments with proper class values)"
     );
 
@@ -1753,7 +1753,7 @@ fun big_domain_def () = (
 fun exis_uniq_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
         "Quantifier "
       ^ (strquote "exists and unique")^"(WIP)"
 (*previously WIP: add .Expression to phi in 'E!' and 'E', remove .Expression from phi in '!'*)
@@ -1888,7 +1888,7 @@ internal
 fun on_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       "Class of all ordinal sets(ordinal numbers)"(*"sets"*)
     );
     val f : Truth.Expression = (
@@ -1921,7 +1921,7 @@ fun on_def () = (
 fun on_ord_thm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yThm (
+    val _ = newsubsection_adv YThm (
       "The class of all ordinals is an ordinal class"
     );
     val f : Truth.Expression = (
@@ -1940,7 +1940,7 @@ fun on_ord_thm () = (
 fun v_universe_thm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yThm (
+    val _ = newsubsection_adv YThm (
       "The class of all sets is a universe"
     );
     val f : Truth.Expression = (
@@ -1959,7 +1959,7 @@ fun v_universe_thm () = (
 fun card_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       "Class cardinality" (* functional symbol*)
     );
 
@@ -2039,7 +2039,7 @@ fun card_def () = (
 fun is_singleton_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       (*"The definition of "*)
       (*"Predicate "*)""
       ^ (strquote "Has exactly one element")
@@ -2094,7 +2094,7 @@ fun is_singleton_def () = (
 fun is_set_valued_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       (strquote "Is set-valued")^" predicate"
     );
 
@@ -2167,7 +2167,7 @@ fun is_set_valued_def () = (
 fun has_concentrated_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       (*"Predicate "*)""
       ^ (strquote "Has concentrated set values")
       ^ " predicate"
@@ -2293,7 +2293,7 @@ fun has_concentrated_def () = (
 fun flat_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       (*"Predicate "*)""
       ^ (strquote "Has flat proper values")
       ^ " predicate"
@@ -2400,7 +2400,7 @@ fun flat_def () = (
 fun family_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       (*"Predicate "*)""
       ^ (strquote "Is a family")
       ^ " predicate"
@@ -2459,7 +2459,7 @@ fun family_def () = (
 fun class_function_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       (*"Predicate "*)""
       ^ (strquote "Is a class-function")
       ^ " predicate"
@@ -2535,7 +2535,7 @@ fun class_function_def () = (
 fun function_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       (*"Predicate "*)""
       ^ (strquote "Is a function")
       ^ " predicate"
@@ -2597,7 +2597,7 @@ fun class_if_then_else_def () = (
     val varused = vx; **)
     val varused = IVariable_t (EVar vv);
     
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       "IF-THEN-ELSE-FI (semantic, Class-specific, WIP:side conditions)" (*functional symbol *)
     );
 
@@ -2743,7 +2743,7 @@ fun simple_if_then_else_def () = (
     val varused = vx; **)
     val varused = IVariable_t (EVar vv);
     
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       "if-then-else-fi (syntactic, polymorphic over one type, non-dependent, WIP)" (* parametrically *)
     );
 
@@ -2765,7 +2765,7 @@ fun dependent_if_then_else_def () = (
     val varused = vx; **)
     val varused = IVariable_t (EVar vv);
     
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       "If-Then-Else-Fi (syntactic, polymorphic over one value, dependent, WIP)"
     );
 
@@ -2784,7 +2784,7 @@ fun dependent_if_then_else_def () = (
 fun value_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       "Evaluation (of a function/class-function/family)" (*functional symbol*)
     );
 
@@ -2878,7 +2878,7 @@ fun value_def () = (
 fun image_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       "Image class"
     );
     val ant = (
@@ -2958,7 +2958,7 @@ fun image_def () = (
 fun lesseq_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
         (strquote 
         "Not larger"
         )
@@ -3024,7 +3024,7 @@ fun lesseq_def () = (
 fun less_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
         ""
       ^ (strquote 
         "(Strictly) smaller"
@@ -3076,7 +3076,7 @@ fun less_def () = (
 fun size_limitation_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yAxm (
+    val _ = newsubsection_adv YAxm (
       (*"A statement related to the axiom of limitation of size"*)
       "Size limitation axiom-related statement"
     );
@@ -3121,7 +3121,7 @@ fun size_limitation_axm () = (
 fun ind_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
         (strquote "Is inductive")
       ^ " predicate"
     );
@@ -3230,7 +3230,7 @@ fun ind_def () = (
 fun singleton_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       "Singleton set"
     );
     
@@ -3280,7 +3280,7 @@ fun singleton_def () = (
 fun upair_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       "Unordered pair"
     );
     
@@ -3354,7 +3354,7 @@ fun upair_def () = (
 fun kuratowsky_opair_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       "Ordered pair (Kuratowsky's)"
     );
     
@@ -3433,7 +3433,7 @@ fun kuratowsky_opair_def () = (
 fun binary_union_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       "Binary union"
     );
     
@@ -3507,7 +3507,7 @@ fun binary_union_def () = (
 fun binary_inter_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       "Binary intersection"
     );
     
@@ -3582,7 +3582,7 @@ fun binary_inter_def () = (
 fun omega_def () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       "The intersection of all inductive classes is called omega"
     );
 
@@ -3648,7 +3648,7 @@ fun omega_def () = (
 fun omega_set_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yAxm (
+    val _ = newsubsection_adv YAxm (
         (strquote
           "Infinity"
         )
@@ -3673,7 +3673,7 @@ fun omega_set_axm () = (
 fun v_ind_thm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yThm (
+    val _ = newsubsection_adv YThm (
       "Class of all sets is inductive"
     );
     val f = (
@@ -3692,7 +3692,7 @@ fun v_ind_thm () = (
 fun omega_ind_thm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yThm (
+    val _ = newsubsection_adv YThm (
       "Intersection of all inductive classes is an inductive class itself"
     );
     val f = (
@@ -3711,7 +3711,7 @@ fun omega_ind_thm () = (
 fun on_ind_thm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yThm (
+    val _ = newsubsection_adv YThm (
       "Class of all ordinal numbers is inductive"
     );
     val f = (
@@ -3730,7 +3730,7 @@ fun on_ind_thm () = (
 fun tr_omega_thm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yThm (
+    val _ = newsubsection_adv YThm (
       sOmega ^ " is transitive"
     );
     val f = (
@@ -3749,7 +3749,7 @@ fun tr_omega_thm () = (
 fun ord_omega_thm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yThm (
+    val _ = newsubsection_adv YThm (
       sOmega ^ " is ordinal"
     );
     val f = (
@@ -3768,7 +3768,7 @@ fun ord_omega_thm () = (
 fun omega_in_on_thm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yThm (
+    val _ = newsubsection_adv YThm (
       sOmega ^ " is in a class of ordinal numbers"
     );
     val f = (
@@ -3791,7 +3791,7 @@ fun isCard_def () = (
   let
     open GlobVar;
 
-    val _ = newsubsection_adv yDef (
+    val _ = newsubsection_adv YDef (
       (*"Predicate "*)""
       ^ (strquote "Is cardinal")
       ^ " predicate"
@@ -3847,7 +3847,7 @@ fun isCard_def () = (
 fun omega_card_thm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yThm (
+    val _ = newsubsection_adv YThm (
       ""^sOmega^" is cardinal"
     );
     val f = (
@@ -3866,7 +3866,7 @@ fun omega_card_thm () = (
 fun on_card_thm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yThm (
+    val _ = newsubsection_adv YThm (
       "On is a cardinal class"
     );
     val f = (
@@ -3885,7 +3885,7 @@ fun on_card_thm () = (
 fun v_not_card_thm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yThm (
+    val _ = newsubsection_adv YThm (
       "Class of all sets is not a cardinal class"
     );
     val f = (
@@ -3909,7 +3909,7 @@ fun v_not_card_thm () = (
 fun tarski_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yAxm (
+    val _ = newsubsection_adv YAxm (
       (strquote
         "Tarski's axiom"
       )
@@ -3990,7 +3990,7 @@ fun tarski_axm () = (
 fun transitive_class_induction_thm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yThm (
+    val _ = newsubsection_adv YThm (
       "General form of the induction principle on a transitive class"
     );
 
@@ -4067,7 +4067,7 @@ fun soundness_def () = (
 fun soundness_of_T_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yAxm (
+    val _ = newsubsection_adv YAxm (
       "Soundness of the theory " ^ sTau
     );
 
@@ -4116,7 +4116,7 @@ fun soundness_of_T_axm () = (
 fun soundness_of_F_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yAxm (
+    val _ = newsubsection_adv YAxm (
       "Soundness of the theory " ^ sFau
     );
     
@@ -4164,7 +4164,7 @@ fun soundness_of_F_axm () = (
 fun completeness_of_F_axm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yAxm (
+    val _ = newsubsection_adv YAxm (
       "Completeness of the theory " ^ sFau
     );
     
@@ -4212,7 +4212,7 @@ fun in_T_then_in_F_axm () = (
   let
     open GlobVar;
     
-    val _ = newsubsection_adv yAxm (
+    val _ = newsubsection_adv YAxm (
       "If a formula is derivable in "^sTau^", then it is derivable in "^sFau^""
     );
     (** Local variables: **)
@@ -4289,7 +4289,7 @@ fun instantiation_def () = (
     val latyvar =
       (EInject (HLI (OpConstructor (Us_Variable laty))));
 
-    val _ = newsubsection_adv yAxm (
+    val _ = newsubsection_adv YAxm (
       "Instantiation(WIP)"
     );
     
@@ -4435,7 +4435,7 @@ fun generalisation_def () = (
     (*val _ = (show_types:=((*not *)false));*)
     val _ = (show_types:=(!demo_show_types));
 
-    val _ = newsubsection_adv yAxm (
+    val _ = newsubsection_adv YAxm (
       "Generalisation(WIP)"
     );
     
@@ -4605,7 +4605,7 @@ fun necessitation_def () = (
     (*val _ = (show_types:=((*not *)false));*)
     val _ = (show_types:=(!demo_show_types));
 
-    val _ = newsubsection_adv yAxm (
+    val _ = newsubsection_adv YAxm (
       "CoNecessitation rule(WIP)"
     );
     
