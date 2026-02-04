@@ -10082,12 +10082,57 @@ fun newsection s =
   end
 ;
 
+(***************************)
 
+(***
 datatype Statements =
   YDef
 | YAxm
 | YThm
 ;
+****)
+
+
+datatype Entry_Sort =
+  YEmp
+| YAxm
+| YDef
+| YThm
+;
+
+type Entry =
+{
+  field_title       :           string,
+  field_opt_yty     :       Entry_Sort option,
+  field_opt_f       : Truth.Expression option,
+  field_opt_comment :           string option,
+  field_opt_cmd     :     (unit->unit) option
+};
+
+
+
+
+signature Entry =
+sig
+  (**
+  type t
+  type Sort = Entry_Sort
+  **)
+  (* no need, since, it will be
+     ONE STRUCTURE FOR ALL ENTRIES
+  val entry : Entry
+  *)
+  val show  : Entry -> unit
+end;
+(**
+type Entry = Entry.t;
+**)
+
+
+
+
+
+
 
 val defcol = sectypecolor1;
 val axmcol = sectypecolor2;
@@ -10104,10 +10149,37 @@ val xThm = "   Theorem";
 val xEmp = "          ";
 *)
 
-val yDef = SOME (defcol ^ xDef);
-val yAxm = SOME (axmcol ^ xAxm);
-val yThm = SOME (thmcol ^ xThm);
+val yDef = SOME (defcol ^ xDef ^ Color_Off);
+val yAxm = SOME (axmcol ^ xAxm ^ Color_Off);
+val yThm = SOME (thmcol ^ xThm ^ Color_Off);
 
+
+
+fun EntryToStrOpt (e:Entry_Sort) : string option = (
+  case e of
+    YEmp => NONE
+  | YAxm => yAxm
+  | YDef => yDef
+  | YThm => yThm
+);
+
+fun EntryToStr1 (e:Entry_Sort) : string = (
+  case e of
+    YEmp => ""
+  | e => (
+  case e of
+    YAxm => (defcol ^ xDef ^ Color_Off)
+  | YDef => (axmcol ^ xAxm ^ Color_Off)
+  | YThm => (thmcol ^ xThm ^ Color_Off)
+  | _    => "???"
+  )
+);
+
+(** todo
+val yDef = YDef;
+val yAxm = YAxm;
+val yThm = YThm;
+*)
 
 fun newsubsection_adv yo s = (
   let
@@ -10144,6 +10216,75 @@ fun newsubsection_adv yo s = (
 fun newsubsection s = (
   newsubsection_adv NONE s
 );
+
+
+
+fun Entry_show (entry:Entry) : unit = (
+  let
+
+    val title = (#field_title entry);
+    
+    val _ = (
+      case (#field_opt_yty entry) of
+        NONE     => ()
+      | SOME yty => (
+          let
+            val _ =
+              newsubsection_adv 
+              (EntryToStrOpt yty) 
+              (
+                title
+              )
+          in
+            ()
+          end
+      )
+    );
+
+    val _ = (
+      case (#field_opt_f entry) of
+        NONE   => ()
+      | SOME f => (
+          let val _ = Truth.Expression.show (f) in () end
+      )
+    );
+       
+    val _ = (
+      case (#field_opt_comment entry) of
+        NONE         => ()
+      | SOME comment => (print_endl comment)
+    );
+
+  in
+
+    ()
+
+  end
+);
+
+structure Entry : Entry =
+struct
+  (**
+  type t = Entry
+  type Type = Entry_Sort
+  **)
+  val show = Entry_show
+end;
+
+(***************************)
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 val subsubsectioncolor = subsectioncolor;
 val subsubsectioncolor = Color_Off;

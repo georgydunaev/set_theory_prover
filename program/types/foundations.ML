@@ -1271,12 +1271,9 @@ fun tight_def () = ();
 fun universe_def () = ();
 *)
 
-fun ord_def () = (
+val ord_def_f = (
   let
     open GlobVar;
-    val _ = newsubsection_adv yDef (
-      "Ordinality predicate"
-    );
 
     val kon : Truth.Expression = (
       (EInject (HP (TpAnd
@@ -1318,12 +1315,24 @@ fun ord_def () = (
       )
       )))
     );
-    val _ = Truth.Expression.show f;
   in
-    ()
+    f
   end
 );
 
+
+
+
+val ord_def_entry = {
+  field_title       = "Ordinality predicate",
+  field_opt_yty     = SOME YDef,
+  field_opt_f       = SOME ord_def_f,
+  field_opt_comment = NONE,
+  field_opt_cmd     = NONE
+};
+
+
+fun ord_def () = (Entry.show ord_def_entry);
 
 fun uniq_def () = (
   let

@@ -2513,7 +2513,7 @@ type 'a CongSpec =
   field_a        : (*Large_Type*)Large_Col_Expre sion,
   field_a_isFree : isFree_state -> 'a -> bool,
   field_conve    : Large_Obj_Expre sion -> 'a,
-  field_ko       :      Variable_t -> 'a
+  field_ko       :        Variable_t -> 'a
 };
 
 (*
