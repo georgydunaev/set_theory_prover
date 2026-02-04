@@ -179,13 +179,10 @@ val k_classterm001 = (
 **)
 
 
-fun class_comprehension_axm () = (
+fun class_comprehension_axm_f () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv YAxm (
-      "Class comprehension axiom schema(WIP)"
-    );
-    (** val vx' = vx; This was a signal that sth's wrong. **)
+    
     val lhs = (
       (EInject (HP (TpIn
       (
@@ -244,6 +241,7 @@ fun class_comprehension_axm () = (
         )
       )
     );
+    
     (***?
     val rhs2 = (
       (ELazy
@@ -270,7 +268,6 @@ fun class_comprehension_axm () = (
     );
     ***)
 
-    
     val rhs = (
       (EInject (HP (TpAnd
       (
@@ -280,7 +277,9 @@ fun class_comprehension_axm () = (
       )
       )))
     );
+    
     val VSmall_Obj' = VSmall_Obj;
+    
     val f : Truth.Expression = (
       (Fora (TyVariable_id (vphi,TTruth_Expression))
       (Fora 
@@ -405,25 +404,16 @@ fun class_comprehension_axm () = (
       )
       )
     );
-
-    val _ = Truth.Expression.show f;
   in
-    ()
+    f
   end
 );
 
-
-
-fun isSet_def () = (
+fun isSet_def_f () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv YDef (
-      (*"A definition of"*)
-      (*"Predicate "*)""
-      ^ (strquote "Is a set")
-      ^ " predicate"
-    );
-    val f_isSet_def : Truth.Expression = (
+
+    val f : Truth.Expression = (
       (Fora (TyVariable_id (vX,TClass))
       (EInject (HP (TpIff
       (
@@ -443,10 +433,9 @@ fun isSet_def () = (
       )
       )))
       )
-    );
-    val _ = Truth.Expression.show f_isSet_def;
+    )
   in
-    ()
+    f
   end
 );
 
@@ -1271,7 +1260,7 @@ fun tight_def () = ();
 fun universe_def () = ();
 *)
 
-val ord_def_f = (
+fun ord_def_f () = (
   let
     open GlobVar;
 
@@ -1320,29 +1309,10 @@ val ord_def_f = (
   end
 );
 
-
-
-
-val ord_def_entry = {
-  field_title       = "Ordinality predicate",
-  field_opt_yty     = SOME YDef,
-  field_opt_f       = SOME ord_def_f,
-  field_opt_comment = NONE,
-  field_opt_cmd     = NONE
-};
-
-
-fun ord_def () = (Entry.show ord_def_entry);
-
-fun uniq_def () = (
+fun uniq_def_f () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv YDef (
-        "Quantifier "
-      ^ (string_textquote NONE "unique")
-      ^ "(WIP)"
-    );
-    (*" add side conditions for variables in phi"*)
+
 (**** GOOD, PREVIOUS VARIANT
     val ant = (
       (EInject (HP (TpUniq 
@@ -1559,13 +1529,15 @@ fun uniq_def () = (
       )))
     );
 
-
-    val _ = Truth.Expression.show f;
   in
-    ()
+    f
   end
 );
-(**)
+
+
+
+
+
 
 fun unary_IU_def_f arCpU strname () = (
   let
@@ -4657,6 +4629,11 @@ fun example_WIP_004 () = (
     ()
   end
 );
+
+(*
+val _ = PolyML.use "fformulas.ML";
+*)
+val _ = PolyML.use "types/entries.ML";
 
 fun example_set_theory () = (
   let

@@ -1,0 +1,225 @@
+(** Example: "
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_opt_f       = SOME (_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun  () = (Entry.show ( _entry ()));
+" **)
+fun class_comprehension_axm_entry () : Entry =
+{
+  field_title       = "Class comprehension axiom schema(WIP)",
+  field_yty         = YAxm,
+  field_opt_f       = SOME (class_comprehension_axm_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun isSet_def_entry () : Entry =
+{
+  field_title       = (
+        (strquote "Is a set")
+      ^ " predicate"
+    ),
+  field_yty         = YDef,
+  field_opt_f       = SOME (isSet_def_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+
+fun ord_def_entry () : Entry =
+{
+  field_title       = "Ordinality predicate",
+  field_yty         = YDef,
+  field_opt_f       = SOME (ord_def_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun uniq_def_entry () : Entry =
+{
+  field_title       = (
+        "Quantifier "
+      ^ (string_textquote NONE "unique")
+      ^ "(WIP)"
+    ),     (*" add side conditions for variables in phi"*)    
+  field_yty         = YDef,
+  field_opt_f       = SOME (uniq_def_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+
+fun isSet_def () = (
+  Entry.show ( isSet_def_entry ())
+);
+
+fun class_comprehension_axm () = (
+  Entry.show ( class_comprehension_axm_entry ())
+);
+
+fun  ord_def () = (
+  Entry.show ( ord_def_entry ())
+);
+
+fun uniq_def () = (
+  Entry.show (uniq_def_entry ())
+);
+
+
+(***
+    val _ = class_comprehension_axm ();
+    val _ = isSet_def ();
+    val _ = isProper_def ();
+    (*
+    val _ = unordered_pair_def ();
+    val _ = ordered_pair_def ();
+    *)
+    val _ = empty_set_def ();
+    val _ = universal_class_def ();
+    val _ = emptyset_is_subclass_def ();
+    val _ = extensionality_axm ();
+    val _ = equality_axm ();
+    val _ = heredity_axm ();
+
+    val _ = power_axm ();
+    val _ = regularity_axm ();
+    val _ = trans_def ();
+    val _ = ord_def ();
+    val _ = on_def ();
+    val _ = on_ord_thm ();
+    val _ = unary_union_def ()
+    val _ = unary_intersection_def ()
+    val _ = big_domain_def ();
+    val _ =     class_if_then_else_def ();
+    val _ =    simple_if_then_else_def ();
+    val _ = dependent_if_then_else_def ();
+    val _ = value_def ();
+    val _ = image_def ();
+    val _ = uniq_def ();
+    val _ = exis_uniq_def ();
+    val _ = is_singleton_def ();
+    val _ = is_set_valued_def ();
+    val _ = has_concentrated_def ();
+    val _ = flat_def ();
+    val _ = family_def ();
+    val _ = class_function_def ();
+    val _ = function_def ();
+    val _ = lesseq_def ();
+    val _ = card_def ();
+    val _ = less_def ();
+    val _ = size_limitation_axm ();
+    val _ = hereditary_def ();
+    val _ = powerful_def ();
+    val _ = pairful_def ();
+    val _ = tight_def ();
+(*!!!!*)
+    (**
+    val _ = print_endl ("Def.:   {a}  = {(x:Class) | (x=a)}");
+    **)
+    val _ = singleton_def ();
+    (**
+    val _ = print_endl ("Def.:  {a,b} = {(x:Class) | (x=a) "^sOr^" (x=b)}");
+    **)
+    val _ =     upair_def ();
+    val sc0 = sEmptySet;
+    val sc1 = "{"^sc0^"}";
+    val sc2 = "{"^sc0^","^sc1^"}";
+    val sc3 = "{"^sc0^","^sc1^","^sc2^"}";
+    val _ = print_endl ("Def.:  (0:Class) =  " ^ sc0);
+    val _ = print_endl ("Def.:  (1:Class) = "  ^ sc1);
+    val _ = print_endl ("Def.:  (2:Class) = "  ^ sc2);
+    val _ = print_endl ("Def.:  (3:Class) = "  ^ sc3);
+    val _ = print_endl ("Def.:  ...");    
+    val _ = print_endl ("General definition which works for proper classes: (TBI) ")
+    val _ = print_endl ("Def.:  mark(A,n) = { {0,n} } "^sBinUnion^" { ( { {{a}} , n } : Class ) | (a "^sIn^" A)}");
+    val _ = print_endl ("Def.:      [] = "^sEmptySet);
+    val _ = print_endl ("Def.:     [A] = mark(A,1)");
+    val _ = print_endl ("Def.:   [A,B] = mark(A,1) "^sBinUnion^" mark(B,2)");
+    val _ = print_endl ("Def.:  ...");
+    val _ = print_endl ("Def.:  pr1(L) = {(a:Class) | ({{{a}},1} "^sIn^" L)}");
+    val _ = print_endl ("Def.:  pr2(L) = {(b:Class) | ({{{b}},2} "^sIn^" L)}");
+    val _ = print_endl ("Def.:  ...");
+    (*
+    val _ = print_endl ("Def.:     nil = []");    
+    val _ = print_endl ("Def.:     nil = []");
+    *)   
+    val _ = print_endl ("Def.:  X :: L = write(push(L),X)");
+    (** maybe todo change
+    val _ = print_endl ("Def.:  (a,b) = {{a,a},{a,b}}");
+    **)    
+    val _ = kuratowsky_opair_def ();
+
+    val _ = print_endl ("Special Def.:  (x "^sBinUnion^" y) = "^sUnion^"{a,b}                                       ( bad def)");
+    val _ = print_endl ("General Def.:  (A "^sBinUnion^" B) = {(z:Class) | (z "^sIn^" A) "^sOr^" (z "^sIn^" B)}              (good def)");
+    val _ =  binary_union_def ();
+    val _ =  binary_inter_def ();        
+
+
+    (**
+    val _ = print_endl ("Def.:  Ind(X) <-> (("^sEmptySet^sIn^"X) "^sAnd^" ("^sFora^" a, (a "^sIn^" X) -> ((a "^sBinUnion^" {a}) "^sIn^" X))");
+    **)
+    val _ = ind_def ();
+    
+    val _ = print_endl ("Special Def.:  "^sOmega^" = "^sInter^"{(q:Class) | Ind(q)}                              ( bad def)");
+    val _ = print_endl ("General Def.:  "^sFora^" x, (x "^sIn^" "^sOmega^") "^sIff^" ("^sFora^" Q, Ind(Q) "^sImpl^" (x "^sIn^" Q))                 (good def)");
+    val _ = omega_def ();
+
+(**
+    val _ = print_endl ("Thm.:  ("^sOmega^" set)");
+**)
+    val _ = omega_set_axm ();
+    (**
+    val _ = print_endl ("Thm.:  Ind(V)");
+    **)
+    val _ = v_ind_thm ();
+    (**
+    val _ = print_endl ("Thm.:  Ind("^sOmega^")");
+    **)
+    val _ = omega_ind_thm ();
+(** 
+    val _ = print_endl ("Thm.:  Ind(On)");
+    val _ = print_endl ("Thm.:  Tr("^sOmega^")");
+    val _ = print_endl ("Thm.:  Ord("^sOmega^")");
+    val _ = print_endl ("Thm.:  ("^sOmega^sIn^"On)");
+**)
+    val _ = on_ind_thm ();
+    val _ = tr_omega_thm ();
+    val _ = ord_omega_thm ();
+    val _ = omega_in_on_thm ();
+
+    (**
+    val _ = print_endl ("Def.:  Card(K) <-> ("^sExis^" C, |C| = K)");
+    **)
+    val _ = isCard_def ();
+
+    (**
+    val _ = print_endl ("Thm.:  Card("^sOmega^")");
+    **)
+    val _ = omega_card_thm ();
+    (**
+    val _ = print_endl ("Thm.:  Card(On)");
+    **)
+    val _ = on_card_thm ();
+    (**
+    val _ = print_endl ("Thm.:  "^sNeg^"Card(V)");
+    **)
+    val _ = v_not_card_thm ();
+    
+    val _ = universe_def ();
+    val _ = v_universe_thm ();
+    val _ = tarski_axm ();
+    val _ = transitive_class_induction_thm ();
+    val _ = soundness_of_T_axm ();
+    val _ = soundness_of_F_axm ();
+    val _ = completeness_of_F_axm ();
+    val _ = in_T_then_in_F_axm ();
+***)
+

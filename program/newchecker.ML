@@ -10103,14 +10103,13 @@ datatype Entry_Sort =
 type Entry =
 {
   field_title       :           string,
-  field_opt_yty     :       Entry_Sort option,
+  field_yty         :       Entry_Sort,
   field_opt_f       : Truth.Expression option,
   field_opt_comment :           string option,
-  field_opt_cmd     :     (unit->unit) option
+  field_cmd         :     (unit->unit)
 };
 
-
-
+val Unit_id : unit -> unit = (fn () => ());
 
 signature Entry =
 sig
@@ -10214,7 +10213,10 @@ fun Entry_show (entry:Entry) : unit = (
   let
 
     val title = (#field_title entry);
-    
+    val yty   = (#field_yty entry);
+    val _     = (newsubsection_adv yty title);
+
+    (*DEL
     val _ = (
       case (#field_opt_yty entry) of
         NONE     => ()
@@ -10231,7 +10233,7 @@ fun Entry_show (entry:Entry) : unit = (
           end
       )
     );
-
+    *)
     val _ = (
       case (#field_opt_f entry) of
         NONE   => ()
@@ -10246,6 +10248,10 @@ fun Entry_show (entry:Entry) : unit = (
       | SOME comment => (print_endl comment)
     );
 
+    val _ = (
+      case (#field_cmd entry) of
+        cmd => (cmd ())
+    );
   in
 
     ()
