@@ -753,6 +753,61 @@ fun MP_rule () = (
   end
 );
 
+(***************************************************)
+
+
+val (
+   (FxA:Truth.Expression.t)
+  ,(ExA:Truth.Expression.t)
+  ,(Atx:Truth.Expression.t)
+) = (
+  let
+    open GlobVar;
+    val A  = (EVar vA);
+    val TX = (EVar vX);
+    val FxA = (
+      (Fora 
+        (TyVariable_id (
+            vx
+          ,
+            TX(*TClass*)
+        ))
+        A
+      )
+    );
+    val ExA = (
+      (Exis 
+        (TyVariable_id (
+            vx
+          ,
+            TX(*TClass*)
+        ))
+        A
+      )
+    )
+    val A = (EVar vA);
+    val t = (EVar vt);
+    val t' = (
+      (EInject (HLO (VClass(**TODO: !!! ???**)
+        t
+      )))
+    );
+    
+    val Atx = (
+      (ESubst
+        (
+          A   
+        ,
+          t'
+        ,
+          vx
+        )
+      )
+    );
+  in
+    (FxA, ExA, Atx)
+  end   
+);
 
 
 fun nonempty_axm () = (
@@ -812,19 +867,18 @@ fun Instantiation1_rule () = (
   let
     open GlobVar;
      
-    val A = (EVar vA);
-    val B = (EVar vB);
 
-    val AtoB = (
+
+    val FxA_to_Atx = (
       (EInject (HP (TpImpl
       (
-        A
+        FxA
       ,
-        B
+        Atx
       )
       )))
     );
-
+    val res = FxA_to_Atx;
     
     val _ = newsubsection_adv YRul (
       "Forall Instantiation"
@@ -833,8 +887,11 @@ fun Instantiation1_rule () = (
     val _ = print_endl ffistr;
     val _ = print_endl "------------------------------------------  (S1)";
     (*val res = (inference arg);*)
-    val _ = print "res : (forall (x:X), phi) -> phi(t/x)\n";
-    (*val _ = Truth.Expression.show B;*)
+    (***)
+    val _ = print_endl "res : (forall (x:X), [|phi|]) -> [|phi(t/x)|]";
+    (**)
+    val _ = print "res : ";
+    val _ = Truth.Expression.show res;
     (*val _ = Thm_show res;*)
     val _ = print_endl ")))))))))";
     val _ = print_endl ("");
@@ -870,7 +927,7 @@ fun Instantiation2_rule () = (
     val _ = print_endl ffistr;
     val _ = print_endl "------------------------------------------  (S2)";
     (*val res = (inference arg);*)
-    val _ = print "res : phi(t/x) -> (exists (x:X), phi) \n";
+    val _ = print "res : [|phi(t/x)|] -> (exists (x:X), [|phi|]) \n";
     (*val _ = Truth.Expression.show B;*)
     (*val _ = Thm_show res;*)
     val _ = print_endl ")))))))))";
@@ -961,9 +1018,25 @@ fun Bernays2_rule () = (
 );
 
 
+
+
+
 fun Generalisation_rule () = (
   let
     open GlobVar;
+    val A  = (EVar vA);
+    val TX = (EVar vX);
+    val FxA = (
+      (Fora 
+        (TyVariable_id (
+            vx
+          ,
+            TX(*TClass*)
+        ))
+        A
+      )
+    );
+
 (*
     val nfvstr = "[variable x of type X does not occure free in formula B]";
     val nfvstr = "[variable x does not occure free in context Gamma]"; stop.
@@ -972,15 +1045,21 @@ fun Generalisation_rule () = (
       "Generalisation (admissible rule)"
     );
     val _ = print_endl "(((((((((";
-    val _ = print_endl nfvstr;
+    (*NO val _ = print_endl nfvstr;*)
+    (*
     val _ = print_endl "asm : A";
+    *)
+    val _ = print "asm : ";
+    val _ = Truth.Expression.show A;
+
     val _ = print_endl "------------------------------------------  (Gen)";
-    (*val res = (inference arg);*)
+    (*
     val _ = print_endl "res : (forall (x:X), A)";
-(**
+    *)
+(**)
     val _ = print "res : ";
-    val _ = Truth.Expression.show B;
- **)
+    val _ = Truth.Expression.show FxA;
+(**)
     (*val _ = Thm_show res;*)
     val _ = print_endl ")))))))))";
     val _ = print_endl ("");
@@ -996,15 +1075,25 @@ fun class_comprehension_rule () = (
     val _ = newsubsection_adv YRul (
       "Class comprehension axiom scheme"
     );
+    
+    val res = (
+    
+    );
     val _ = print_endl "(((((((((";
+(*
     val _ = print_endl nfvstr;
     val _ = print_endl "asm : A";
-    val _ = print_endl "------------------------------------------  (Gen)";
+*)
+    val _ = print_endl "[phi is any formula]";
+    val _ = print_endl "[x is a class variable]";
+    val _ = print_endl "------------------------------------------  (CCR)";
     (*val res = (inference arg);*)
-    val _ = print_endl "res : (forall (x:X), A)";
+    val _ = print_endl (
+ "res : ((x in {(x:Class)|[|phi|]}) <-> ((x set)/\\ [|phi|]))"
+    );
 (**
     val _ = print "res : ";
-    val _ = Truth.Expression.show B;
+    val _ = Truth.Expression.show res;
  **)
     (*val _ = Thm_show res;*)
     val _ = print_endl ")))))))))";
@@ -3823,6 +3912,7 @@ fun less_def () = (
     );
 
     val _ = Truth.Expression.show f(*_less_def*);
+    val _ = print_endl ("");
   in
     ()
   end
@@ -4114,7 +4204,7 @@ fun kuratowsky_opair_def () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
-      "Ordered pair (Kuratowsky's)"
+      "Ordered pair(Kuratowsky's)"
     );
     
     val cofo = (
@@ -5360,8 +5450,8 @@ fun generalisation_def () = (
     *)
 
     val _ = Truth.Expression.show(f);
+    val _ = print_endl ("");
 
-    val _ = ();
 
     (*DEL
     val _ = print_endl ("1) Instantiation");
@@ -5379,7 +5469,9 @@ fun generalisation_def () = (
   end
 );
 
-fun necessitation_def () = (
+
+
+fun conecessitation_def () = (
   let
     open GlobVar;
     val show_types_saved = !show_types;
@@ -5393,8 +5485,10 @@ fun necessitation_def () = (
     (**DEPR:val localctx = (ELazy (EVar vG))**)
     val localctx = (EVar vGamma)
 
-    val _ = print_endl ("If a formula < "^sFau^","^sGamma^sDerives^sphi^"> is derived in "^sFau^" from the empty context, then the formula "^sphi^" is derived in "^sFau^" from the context "^sGamma^".")
-
+    val _ = print_endl (
+      "If a formula < "^sFau^","^sGamma^sDerives^sphi^"> is derived in "^sFau^" from the empty context, then the formula "^sphi^" is derived in "^sFau^" from the context "^sGamma^"."
+    );
+    val _ = print_endl ("");
     val _ = (show_types:=show_types_saved);
   in
     ()
@@ -5523,7 +5617,6 @@ fun example_set_theory () = (
     *)
     (***)
     val _ = class_comprehension_rule ();
-    val _ = class_comprehension_axm ();
     val _ = isSet_def ();
     val _ = isProper_def ();
     (*
@@ -5581,21 +5674,32 @@ fun example_set_theory () = (
     val sc1 = "{"^sc0^"}";
     val sc2 = "{"^sc0^","^sc1^"}";
     val sc3 = "{"^sc0^","^sc1^","^sc2^"}";
-    val _ = print_endl ("Def.:  (0:Class) =  " ^ sc0);
+
+    val _ = print_endl ("Set-theoretic model of natural numbers: (TBI)")
+    val _ = print_endl ("");
+    val _ = print_endl ("Def.:  (0:Class) =  " ^ sc0);(**ok*)
     val _ = print_endl ("Def.:  (1:Class) = "  ^ sc1);
     val _ = print_endl ("Def.:  (2:Class) = "  ^ sc2);
     val _ = print_endl ("Def.:  (3:Class) = "  ^ sc3);
     val _ = print_endl ("Def.:  ...");
     val _ = print_endl ("");
     
-    val _ = print_endl ("General definition which works for proper classes: (TBI) ")
+    val _ = print_endl ("General definitions which applicable for proper classes: (TBI)")
+    val _ = print_endl ("");
     val _ = print_endl ("Def.:  mark(A,n) = { {0,n} } "^sBinUnion^" { ( { {{a}} , n } : Class ) | (a "^sIn^" A)}");
     val _ = print_endl ("Def.:      [] = "^sEmptySet);
     val _ = print_endl ("Def.:     [A] = mark(A,1)");
     val _ = print_endl ("Def.:   [A,B] = mark(A,1) "^sBinUnion^" mark(B,2)");
     val _ = print_endl ("Def.:  ...");
     val _ = print_endl ("");
+
+    val _ = print_endl ("Ordered pair Dunaev's):");
+    val _ = print_endl ("");
+    val _ = print_endl ("Def.:   (A,B) = [A,B]");
+    val _ = print_endl ("");
     
+    val _ = print_endl ("Projections:")
+    val _ = print_endl ("");
     val _ = print_endl ("Def.:  pr1(L) = {(a:Class) | ({{{a}},1} "^sIn^" L)}");
     val _ = print_endl ("Def.:  pr2(L) = {(b:Class) | ({{{b}},2} "^sIn^" L)}");
     val _ = print_endl ("Def.:  ...");
@@ -5604,7 +5708,10 @@ fun example_set_theory () = (
     val _ = print_endl ("Def.:     nil = []");    
     val _ = print_endl ("Def.:     nil = []");
     *)   
+    (** TODO LATER
     val _ = print_endl ("Def.:  X :: L = write(push(L),X)");
+    **)
+
     val _ = print_endl ("");
     (** maybe todo change
     val _ = print_endl ("Def.:  (a,b) = {{a,a},{a,b}}");
@@ -5614,8 +5721,8 @@ fun example_set_theory () = (
     val _ = print_endl ("Special Def.:  (x "^sBinUnion^" y) = "^sUnion^"{a,b}                                       ( bad def)");
     val _ = print_endl ("General Def.:  (A "^sBinUnion^" B) = {(z:Class) | (z "^sIn^" A) "^sOr^" (z "^sIn^" B)}              (good def)");
     val _ = print_endl ("");
-    val _ =  binary_union_def ();
-    val _ =  binary_inter_def ();        
+    val _ = binary_union_def ();
+    val _ = binary_inter_def ();        
 
 
     (**
@@ -5625,6 +5732,7 @@ fun example_set_theory () = (
     
     val _ = print_endl ("Special Def.:  "^sOmega^" = "^sInter^"{(q:Class) | Ind(q)}                              ( bad def)");
     val _ = print_endl ("General Def.:  "^sFora^" x, (x "^sIn^" "^sOmega^") "^sIff^" ("^sFora^" Q, Ind(Q) "^sImpl^" (x "^sIn^" Q))                 (good def)");
+    val _ = print_endl ("");
     val _ = omega_def ();
 
 (**

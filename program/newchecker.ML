@@ -11896,10 +11896,19 @@ fun main_DEMO() = (
       "Metalogical laws"
     );
 
-    val _ =  instantiation_def ();
-    val _ = generalisation_def ();
-    val _ =  necessitation_def ();
+    val _ =   instantiation_def ();
+    val _ =  generalisation_def ();
+    val _ = conecessitation_def ();
 
+
+    val show_types_saved = !show_types;
+    val _ = (show_types:=(!demo_show_types));
+    
+    val _ = class_comprehension_axm ();
+   
+    val _ = (show_types:=show_types_saved);
+
+    
     (**********************)
 
     val _ = newsection (
@@ -11971,7 +11980,9 @@ thm: (A non-empty) --> (c(A) defined)
 fun main() = (
   use_color ();
   print_endl "";
+  (**
   print_axioms ();
+  **)
   main_DEMO ();
   ()
 );
