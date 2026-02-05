@@ -10,6 +10,187 @@ fun _entry () : Entry =
 
 fun  () = (Entry.show ( _entry ()));
 " **)
+
+fun A01_axm_entry () : Entry = (
+{
+  field_title       = "A01",
+  field_yty         = YAxm,
+  field_opt_f       = SOME (A01_axm_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+});
+
+fun A01_axm () = (
+  Entry.show ( A01_axm_entry ())
+);
+
+
+
+fun A02_axm_entry () : Entry = (
+{
+  field_title       = "A02",
+  field_yty         = YAxm,
+  field_opt_f       = SOME (A02_axm_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+});
+
+fun A02_axm () = (
+  Entry.show ( A02_axm_entry ())
+);
+
+
+
+fun A03_axm_entry () : Entry = (
+{
+  field_title       = "A03",
+  field_yty         = YAxm,
+  field_opt_f       = SOME (A03_axm_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+});
+
+fun A03_axm () = (
+  Entry.show ( A03_axm_entry ())
+);
+
+
+
+fun A04_axm_entry () : Entry = (
+{
+  field_title       = "A04",
+  field_yty         = YAxm,
+  field_opt_f       = SOME (A04_axm_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+});
+
+fun A04_axm () = (
+  Entry.show ( A04_axm_entry ())
+);
+
+
+
+fun A05_axm_entry () : Entry = (
+{
+  field_title       = "A05",
+  field_yty         = YAxm,
+  field_opt_f       = SOME (A05_axm_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+});
+
+fun A05_axm () = (
+  Entry.show ( A05_axm_entry ())
+);
+
+
+
+fun A06_axm_entry () : Entry = (
+{
+  field_title       = "A06",
+  field_yty         = YAxm,
+  field_opt_f       = SOME (A06_axm_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+});
+
+fun A06_axm () = (
+  Entry.show ( A06_axm_entry ())
+);
+
+
+
+fun A07_axm_entry () : Entry = (
+{
+  field_title       = "A07",
+  field_yty         = YAxm,
+  field_opt_f       = SOME (A07_axm_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+});
+
+fun A07_axm () = (
+  Entry.show ( A07_axm_entry ())
+);
+
+
+
+fun A08_axm_entry () : Entry = (
+{
+  field_title       = "A08",
+  field_yty         = YAxm,
+  field_opt_f       = SOME (A08_axm_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+});
+
+fun A08_axm () = (
+  Entry.show ( A08_axm_entry ())
+);
+
+
+
+fun A09_axm_entry () : Entry = (
+{
+  field_title       = "A09",
+  field_yty         = YAxm,
+  field_opt_f       = SOME (A09_axm_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+});
+
+fun A09_axm () = (
+  Entry.show ( A09_axm_entry ())
+);
+
+
+
+fun A10_axm_entry () : Entry = (
+{
+  field_title       = "A10",
+  field_yty         = YAxm,
+  field_opt_f       = SOME (A10_axm_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+});
+
+fun A10_axm () = (
+  Entry.show ( A10_axm_entry ())
+);
+
+
+
+fun A11_axm_entry () : Entry = (
+{
+  field_title       = "A11",
+  field_yty         = YAxm,
+  field_opt_f       = SOME (A11_axm_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+});
+
+fun A11_axm () = (
+  Entry.show ( A11_axm_entry ())
+);
+
+
+
+fun A12_axm_entry () : Entry = (
+{
+  field_title       = "A12",
+  field_yty         = YAxm,
+  field_opt_f       = SOME (A12_axm_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+});
+
+fun A12_axm () = (
+  Entry.show ( A12_axm_entry ())
+);
+
+
+
 fun class_comprehension_axm_entry () : Entry = (
 {
   field_title       = "Class comprehension axiom schema(WIP)",
@@ -39,6 +220,7 @@ fun isSet_def_entry () : Entry = (
 fun isSet_def () = (
   Entry.show ( isSet_def_entry ())
 );
+
 
 fun isProper_def_entry () : Entry = (
 {
@@ -95,7 +277,6 @@ fun emptyset_is_subclass_thm () = (Entry.show ( emptyset_is_subclass_thm_entry (
 
 
 
-
 fun extensionality_axm_entry () : Entry =
 {
   field_title       = (
@@ -110,6 +291,24 @@ fun extensionality_axm_entry () : Entry =
 };
 
 fun extensionality_axm () = (Entry.show ( extensionality_axm_entry ()));
+
+
+
+fun intensionality_axm_entry () : Entry =
+{
+  field_title       = (
+      (strquote
+      "Intensionality"
+      )
+    ),
+  field_yty         = YAxm,
+  field_opt_f       = SOME (intensionality_axm_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun intensionality_axm () = (Entry.show ( intensionality_axm_entry ()));
+
 
 
 fun heredity_axm_entry () : Entry =
@@ -129,7 +328,8 @@ fun heredity_axm_entry () : Entry =
 fun heredity_axm () = (Entry.show ( heredity_axm_entry ()));
 
 
-fun power_axm_entry () : Entry =
+
+fun exponent_axm_entry () : Entry =
 {
   field_title       = (
       (strquote
@@ -138,12 +338,13 @@ fun power_axm_entry () : Entry =
       ^ "(powerclass of a set is also a set)"
     ),
   field_yty         = YAxm,
-  field_opt_f       = SOME (power_axm_f ()),
+  field_opt_f       = SOME (exponent_axm_f ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
 
-fun power_axm () = (Entry.show ( power_axm_entry ()));
+fun exponent_axm () = (Entry.show ( exponent_axm_entry ()));
+
 
 
 fun regularity_axm_entry () : Entry =
@@ -160,6 +361,7 @@ fun regularity_axm_entry () : Entry =
 };
 
 fun regularity_axm () = (Entry.show ( regularity_axm_entry ()));
+
 
 
 fun trans_def_entry () : Entry =
@@ -223,34 +425,21 @@ fun pairful_def_entry () : Entry =
 fun pairful_def () = (Entry.show ( pairful_def_entry ()));
 
 
-
-fun intensionality_axm_entry () : Entry =
+fun tight_def_entry () : Entry =
 {
   field_title       = (
-      (strquote
-      "Intensionality"
-      )
+        (strquote "Is tight")
+      ^ " predicate"
     ),
-  field_yty         = YAxm,
-  field_opt_f       = SOME (intensionality_axm_f ()),
+  field_yty         = YDef,
+  field_opt_f       = SOME (tight_def_f ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
 
-fun intensionality_axm () = (Entry.show ( intensionality_axm_entry ()));
+fun tight_def () = (Entry.show ( tight_def_entry ()));
 
 (*
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun  () = (Entry.show ( _entry ()));
-
 
 fun _entry () : Entry =
 {

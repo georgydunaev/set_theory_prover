@@ -178,6 +178,542 @@ val k_classterm001 = (
       );
 **)
 
+fun A01_axm_f () = (
+  let
+    open GlobVar;
+     
+    val A = (EVar vA);
+    val B = (EVar vB);
+        
+    val BtoA = (
+      (EInject (HP (TpImpl
+      (
+        B
+      ,
+        A
+      )
+      )))
+    );
+
+    val f = (
+      (EInject (HP (TpImpl
+      (
+        A
+      ,
+        BtoA
+      )
+      )))
+    );
+
+  in
+    f
+  end
+);
+
+
+
+fun A02_axm_f () = (
+  let
+    open GlobVar;
+     
+    val A = (EVar vA);
+    val B = (EVar vB);
+    val C = (EVar vC);
+        
+    val BtoC = (
+      (EInject (HP (TpImpl
+      (
+        B
+      ,
+        C
+      )
+      )))
+    );
+
+    val AtoB = (
+      (EInject (HP (TpImpl
+      (
+        A
+      ,
+        B
+      )
+      )))
+    );
+
+    val AtoC = (
+      (EInject (HP (TpImpl
+      (
+        A
+      ,
+        C
+      )
+      )))
+    );
+
+    val AtoB_to_AtoC = (
+      (EInject (HP (TpImpl
+      (
+        AtoB
+      ,
+        AtoC
+      )
+      )))
+    );
+
+    val A_to_BtoC = (
+      (EInject (HP (TpImpl
+      (
+        A
+      ,
+        BtoC
+      )
+      )))
+    );
+
+    val f = (
+      (EInject (HP (TpImpl
+      (
+        A_to_BtoC
+      ,
+        AtoB_to_AtoC
+      )
+      )))
+    );
+
+  in
+    f
+  end
+);
+
+
+fun A03_axm_f () = (
+  let
+    open GlobVar;
+     
+    val A = (EVar vA);
+    val B = (EVar vB);
+        
+    val AandB = (
+      (EInject (HP (TpAnd
+      (
+        A
+      ,
+        B
+      )
+      )))
+    );
+
+    val f = (
+      (EInject (HP (TpImpl
+      (
+        AandB
+      ,
+        A
+      )
+      )))
+    );
+
+  in
+    f
+  end
+);
+
+
+
+fun A04_axm_f () = (
+  let
+    open GlobVar;
+     
+    val A = (EVar vA);
+    val B = (EVar vB);
+        
+    val AandB = (
+      (EInject (HP (TpAnd
+      (
+        A
+      ,
+        B
+      )
+      )))
+    );
+
+    val f = (
+      (EInject (HP (TpImpl
+      (
+        AandB
+      ,
+        B
+      )
+      )))
+    );
+
+  in
+    f
+  end
+);
+
+
+
+fun A05_axm_f () = (
+  let
+    open GlobVar;
+     
+    val A = (EVar vA);
+    val B = (EVar vB);
+        
+    val AandB = (
+      (EInject (HP (TpAnd
+      (
+        A
+      ,
+        B
+      )
+      )))
+    );
+
+    val B_to_AandB = (
+      (EInject (HP (TpImpl
+      (
+        B
+      ,
+        AandB
+      )
+      )))
+    );
+
+    val f = (
+      (EInject (HP (TpImpl
+      (
+        A
+      ,
+        B_to_AandB
+      )
+      )))
+    );
+
+  in
+    f
+  end
+);
+
+
+
+fun A06_axm_f () = (
+  let
+    open GlobVar;
+     
+    val A = (EVar vA);
+    val B = (EVar vB);
+        
+    val AorB = (
+      (EInject (HP (TpOr
+      (
+        A
+      ,
+        B
+      )
+      )))
+    );
+
+    val f = (
+      (EInject (HP (TpImpl
+      (
+        A
+      ,
+        AorB
+      )
+      )))
+    );
+
+  in
+    f
+  end
+);
+
+
+
+fun A07_axm_f () = (
+  let
+    open GlobVar;
+     
+    val A = (EVar vA);
+    val B = (EVar vB);
+        
+    val AorB = (
+      (EInject (HP (TpOr
+      (
+        A
+      ,
+        B
+      )
+      )))
+    );
+
+    val f = (
+      (EInject (HP (TpImpl
+      (
+        B
+      ,
+        AorB
+      )
+      )))
+    );
+
+  in
+    f
+  end
+);
+
+
+
+fun A08_axm_f () = (
+  let
+    open GlobVar;
+     
+    val A = (EVar vA);
+    val B = (EVar vB);
+    val C = (EVar vC);
+        
+    val AorB = (
+      (EInject (HP (TpOr
+      (
+        A
+      ,
+        B
+      )
+      )))
+    );
+
+    val AtoC = (
+      (EInject (HP (TpImpl
+      (
+        A
+      ,
+        C
+      )
+      )))
+    );
+
+    val BtoC = (
+      (EInject (HP (TpImpl
+      (
+        B
+      ,
+        C
+      )
+      )))
+    );
+
+    val AorB_to_C = (
+      (EInject (HP (TpImpl
+      (
+        AorB
+      ,
+        C
+      )
+      )))
+    );
+
+    val BtoC__to__AorB_to_C = (
+      (EInject (HP (TpImpl
+      (
+        BtoC
+      ,
+        AorB_to_C
+      )
+      )))
+    );
+
+    val f = (
+      (EInject (HP (TpImpl
+      (
+        AtoC
+      ,
+        BtoC__to__AorB_to_C
+      )
+      )))
+    );
+
+  in
+    f
+  end
+);
+
+
+
+
+
+fun A09_axm_f () = (
+  let
+    open GlobVar;
+     
+    val A = (EVar vA);
+
+    val Bot = (EInject (HP (TpBot)));
+
+    val negA = (
+      (EInject (HP (TpNeg
+      (
+        A
+      )
+      )))
+    );
+
+    val Atobot = (
+      (EInject (HP (TpImpl
+      (
+        A
+      ,
+        Bot
+      )
+      )))
+    );
+
+    val f = (
+      (EInject (HP (TpImpl
+      (
+        negA
+      ,
+        Atobot
+      )
+      )))
+    );
+
+  in
+    f
+  end
+);
+
+
+
+fun A10_axm_f () = (
+  let
+    open GlobVar;
+     
+    val A = (EVar vA);
+    val B = (EVar vB);
+    
+
+    val negA = (
+      (EInject (HP (TpNeg
+      (
+        A
+      )
+      )))
+    );
+
+    val negB = (
+      (EInject (HP (TpNeg
+      (
+        B
+      )
+      )))
+    );
+
+    val AtoB = (
+      (EInject (HP (TpImpl
+      (
+        A
+      ,
+        B
+      )
+      )))
+    );
+
+    val AtonegB = (
+      (EInject (HP (TpImpl
+      (
+        A
+      ,
+        negB
+      )
+      )))
+    );
+
+    val AtonegB_to_negA = (
+      (EInject (HP (TpImpl
+      (
+        AtonegB
+      ,
+        negA
+      )
+      )))
+    );
+
+    val f = (
+      (EInject (HP (TpImpl
+      (
+        AtoB
+      ,
+        AtonegB_to_negA
+      )
+      )))
+    );
+
+  in
+    f
+  end
+);
+
+
+
+
+
+fun A11_axm_f () = (
+  let
+    open GlobVar;
+
+    val Bot = (EInject (HP (TpBot)));
+         
+    val A = (EVar vA);
+
+    val f = (
+      (EInject (HP (TpImpl
+      (
+        Bot
+      ,
+        A
+      )
+      )))
+    );
+
+  in
+    f
+  end
+);
+
+
+
+fun A12_axm_f () = (
+  let
+    open GlobVar;
+         
+    val A = (EVar vA);
+
+    val negA = (
+      (EInject (HP (TpNeg
+      (
+        A
+      )
+      )))
+    );
+
+    val f = (
+      (EInject (HP (TpOr
+      (
+        A
+      ,
+        negA
+      )
+      )))
+    );
+
+  in
+    f
+  end
+);
+
+
 
 fun class_comprehension_axm_f () = (
   let
@@ -623,6 +1159,8 @@ fun extensionality_axm_f () = (
   end
 );
 
+
+
 fun intensionality_axm_f () = (
   let
     open GlobVar;
@@ -668,6 +1206,8 @@ fun intensionality_axm_f () = (
     f
   end
 );
+
+
 
 fun heredity_axm_f () = (
   let
@@ -716,7 +1256,9 @@ fun heredity_axm_f () = (
   end
 );
 
-fun power_axm_f () = (
+
+
+fun exponent_axm_f () = (
   let
     open GlobVar;
 
@@ -747,6 +1289,8 @@ fun power_axm_f () = (
     f
   end
 );
+
+
 
 
 fun regularity_axm_f () = (
@@ -1022,14 +1566,9 @@ fun pairful_def_f () = (
 );
 
 
-fun tight_def () = (
+fun tight_def_f () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv YDef (
-      (*"Predicate "*)""
-      ^ (strquote "Is tight")
-      ^ " predicate"
-    );
 
     val kon : Truth.Expression = (
       (Fora (TyVariable_id (vB,TClass))
@@ -1083,9 +1622,8 @@ fun tight_def () = (
       )
       )))
     );
-    val _ = Truth.Expression.show f;
   in
-    ()
+    f
   end
 );
 
@@ -4560,13 +5098,46 @@ val _ = PolyML.use "fformulas.ML";
 *)
 val _ = PolyML.use "types/entries.ML";
 
+fun example_propositional_logic () = (
+  let
+    val show_types_saved = !show_types;
+    (*val _ = (show_types:=((not) false));*)
+    val _ = (show_types:=(!demo_show_types));
+    
+    val _ = newsection (
+      "Propositional logic"
+    );
+
+    val _ = A01_axm ();
+    val _ = A02_axm ();
+    val _ = A03_axm ();
+    val _ = A04_axm ();
+    val _ = A05_axm ();
+    val _ = A06_axm ();
+    val _ = A07_axm ();
+    val _ = A08_axm ();
+    val _ = A09_axm ();
+    val _ = A10_axm ();
+    val _ = A11_axm ();
+    val _ = A12_axm ();
+        
+    val _ = (show_types:=show_types_saved);
+  in
+    ()
+  end
+);
+
 fun example_set_theory () = (
   let
     open GlobVar;
     val show_types_saved = !show_types;
     (*val _ = (show_types:=((not) false));*)
     val _ = (show_types:=(!demo_show_types));
-    
+
+
+    val _ = example_propositional_logic ();
+
+
     val _ = newsection (
       "Set/class-theoretic foundations of mathematics"
     );
@@ -4591,7 +5162,7 @@ fun example_set_theory () = (
     val _ = intensionality_axm ();
     val _ = heredity_axm ();
 
-    val _ = power_axm ();
+    val _ = exponent_axm ();
     val _ = regularity_axm ();
     val _ = trans_def ();
     val _ = ord_def ();
