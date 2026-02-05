@@ -5097,7 +5097,7 @@ fun Truth_Expre_dStr (dsz:dStr.state) ((HP x):Truth.Expre) : string = (
     *)
 (*  ("Truth_ExpressionCodeToTruth_Expression("^(Class.Expression.dStr bound t)^")") (*Truth_Expression_decode, Truth_ExpressionCodeToTruth_Expression *) *)
     | TpNeg f => (
-        parenf (innerflag) (
+        parenf (flag andalso innerflag) (
           sNeg
         ^ ""
         ^ (Truth.Expression.dStr (flagon dsz) f)
@@ -5105,9 +5105,9 @@ fun Truth_Expre_dStr (dsz:dStr.state) ((HP x):Truth.Expre) : string = (
       )
     | TpImpl (f1, f2) =>
       parenf (innerflag) (
-          (Truth.Expression.dStr (flagon dsz) f1)
+          (Truth.Expression.dStr (flagon  dsz) f1)
         ^ sImpl
-        ^ (Truth.Expression.dStr (flagon dsz) f2)
+        ^ (Truth.Expression.dStr (flagoff dsz) f2)
       )
     | TpIff  (f1, f2) =>
       parenf (innerflag) (
@@ -5117,15 +5117,15 @@ fun Truth_Expre_dStr (dsz:dStr.state) ((HP x):Truth.Expre) : string = (
       )
     | TpAnd  (f1, f2) =>
       parenf (innerflag) (
-          (Truth.Expression.dStr (flagon dsz) f1)
+          (Truth.Expression.dStr (flagon  dsz) f1)
         ^ sAnd
-        ^ (Truth.Expression.dStr (flagon dsz) f2)
+        ^ (Truth.Expression.dStr (flagoff dsz) f2)
       )
     | TpOr   (f1, f2) =>
       parenf (innerflag) (
-          (Truth.Expression.dStr dsz f1)
+          (Truth.Expression.dStr (flagon  dsz) f1)
         ^ sOr
-        ^ (Truth.Expression.dStr dsz f2)
+        ^ (Truth.Expression.dStr (flagoff dsz) f2)
       )
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
  (* (Class.Expression.dStr [(TyVariable_id (v,ty))] (CEVar v)) *)
@@ -10098,6 +10098,7 @@ datatype Entry_Sort =
 | YAxm
 | YDef
 | YThm
+| YRul
 ;
 
 type Entry =
@@ -10132,7 +10133,7 @@ type Entry = Entry.t;
 val defcol = sectypecolor1;
 val axmcol = sectypecolor2;
 val thmcol = sectypecolor3;
-
+val rulcol = sectypecolor2;(*TODO*)
 
 structure LongSortnames =
 struct
@@ -10140,7 +10141,7 @@ struct
   val xAxm = "     Axiom";
   val xDef = "Definition";
   val xThm = "   Theorem";
-
+  val xRul = "      Rule";
 end;
 
 structure ShortSortnames =
@@ -10149,6 +10150,7 @@ struct
   val xAxm = "Axm.";
   val xDef = "Def.";
   val xThm = "Thm.";
+  val xRul = "Rule";
 end;
 
 structure Sortnames = ShortSortnames;
@@ -10165,6 +10167,7 @@ fun EntryToStr1 (e:Entry_Sort) : string = (
           YAxm => (axmcol ^ xAxm)
         | YDef => (defcol ^ xDef)
         | YThm => (thmcol ^ xThm)
+        | YRul => (rulcol ^ xRul)
         | _    => ("???")
       )
       ^ Color_Off
@@ -10193,9 +10196,12 @@ fun newsubsection_adv yty s = (
       ^ ":"
     ); (*UBlue*)
 
+    val _ = print_endl ("");
+    
     val _ = 
       (case yty of 
          YEmp => ()
+       | YRul => ()
        | _    =>
            print ("      "^xEmp^" ")
       );
@@ -10253,6 +10259,8 @@ fun Entry_show (entry:Entry) : unit = (
       case (#field_cmd entry) of
         cmd => (cmd ())
     );
+    
+    val _ = print_endl("");
   in
 
     ()
@@ -10292,7 +10300,8 @@ fun newsubsubsection s = (
     (*val _ = print_endl ("");*)
     val _ = (subsubsectioncnt := ((!subsubsectioncnt)+1));
     val _ = print_endl (
-        subsubsectioncolor
+        "\r"
+      ^ subsubsectioncolor
       ^ (Int.toString ((!      sectioncnt) - 1))
       ^ "."
       ^ (Int.toString ((!   subsectioncnt) - 1))
@@ -11602,7 +11611,7 @@ fun example_elementary () = (
     val _ = print_endl ("");
     
     val _ = newsubsection
-      "An inference rule"
+      "An example of inference rule"
     ;
     val _ = print_endl "(((((((((";
     val _ = print "th5 : ";
@@ -11651,7 +11660,7 @@ fun example_theories () = (
     val _ = newsubsection_adv YDef (
       "Theories"
     );
-    val _ = print_endl ("");
+    val _ = print ("\r");
     val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Wau)^" be an arbitrary theory.");
     val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Qau)^" be Robinson's arithmetic.");
     val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Tau)^" be a recursively axiomatizable theory of classes. (The base theory of the proof assistant.)");
@@ -11739,7 +11748,7 @@ fun example_Loeb () = (
     val _ = newsubsection_adv YThm (
       sLoeb ^ "'s theorem"
     );
-    val _ = print_endl ("");
+    (*val _ = print_endl ("");*)
     val s1 = "partially unfolded version, for demonstration purposes";
     val s2 = "in the most laconic higher-order notation";
 
@@ -11752,6 +11761,7 @@ fun example_Loeb () = (
     val f007 = Fora (TyVariable_id (vphicode,TClass))
   (Impl (EInject (HP (TpIs (tphi,PTruth_Expression)))) (Loeb (efphicode)));
     val _ = Truth.Expression.show f007;
+    val _ = print_endl ("");
   (*val _ = print_endl ("");*)
   (*val _ = print_endl (subsectioncolor^sLoeb ^ "'s theorem"^Color_Off^" (in the most laconic higher-order notation):"^Color_Off);*)
     (*

@@ -193,7 +193,7 @@ fun A12_axm () = (
 
 fun class_comprehension_axm_entry () : Entry = (
 {
-  field_title       = "Class comprehension axiom schema(WIP)",
+  field_title       = "Class comprehension axiom schema(meta, WIP)",
   field_yty         = YAxm,
   field_opt_f       = SOME (class_comprehension_axm_f ()),
   field_opt_comment = NONE,
