@@ -11667,15 +11667,15 @@ fun example_elementary () = (
 
 fun example_theories () = (
   let
-    val _ = newsubsection_adv YDef (
+    val _ = newsubsection_adv YAxm (
       "Theories"
     );
     val _ = print ("\r");
     val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Wau)^" be an arbitrary theory.");
     val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Qau)^" be Robinson's arithmetic.");
     val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Tau)^" be a recursively axiomatizable theory of classes. (The base theory of the proof assistant.)");
-    val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Fau)^" be an extension(not recursively axiomatizable) of "^(Theory_Expression_dStr dStr_init Tau)^" (in the extension"^(*\n*)""^"\
-\ of the language that has all Henkin constants), which is complete,"^(*\n*)""^"\
+    val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Fau)^" be an extension(note: it is not recursively axiomatizable) of "^(Theory_Expression_dStr dStr_init Tau)^" (in the extension"^(*\n*)""^"\
+\ of the language that has all Henkin constants), which is complete"^(*\n*)""^"\
 \ and admits the reflection axiom.");
     val _ = print_endl ("The introducing of the types allows to hide both "^sGoedel^"'s encoding and decoding,"^(*\n*)""^" and to keep all variables on the same metalevel.");
   (*"The types are even more simple than \"simple\" types of STLC: they don't even have functions. "*)
@@ -11913,9 +11913,12 @@ fun main_DEMO() = (
 
     val show_types_saved = !show_types;
     val _ = (show_types:=(!demo_show_types));
+
+    val _ =      uniq_def ();
+    val _ = exis_uniq_def ();
     
     val _ = class_comprehension_axm ();
-   
+       
     val _ = (show_types:=show_types_saved);
 
     

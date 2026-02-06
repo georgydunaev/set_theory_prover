@@ -193,7 +193,7 @@ fun A12_axm () = (
 
 fun class_comprehension_axm_entry () : Entry = (
 {
-  field_title       = "Class comprehension axiom schema(meta, WIP)",
+  field_title       = "Class comprehension axiom schema(meta,WIP)",
   field_yty         = YAxm,
   field_opt_f       = SOME (class_comprehension_axm_f ()),
   field_opt_comment = NONE,
@@ -742,7 +742,7 @@ fun uniq_def_entry () : Entry =
   field_title       = (
         "Quantifier "
       ^ (string_textquote NONE "unique")
-      ^ "(WIP)"
+      ^ "(meta,WIP)"
     ),     (*" add side conditions for variables in phi"*)    
   field_yty         = YDef,
   field_opt_f       = SOME (uniq_def_f ()),

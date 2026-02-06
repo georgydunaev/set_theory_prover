@@ -1217,24 +1217,24 @@ fun class_comprehension_rule () = (
     val res = (
     
     );
-    val _ = print_endl "(((((((((";
+    val _ = print_endl ("(((((((((");
 (*
     val _ = print_endl nfvstr;
     val _ = print_endl "asm : A";
 *)
-    val _ = print_endl "[phi is any formula]";
-    val _ = print_endl "[x is a class variable]";
-    val _ = print_endl "------------------------------------------  (CCR)";
+    val _ = print_endl ("["^sphi^" is a formula]");
+    val _ = print_endl ("[x is a class variable]");
+    val _ = print_endl ("------------------------------------------  (CCR)");
     (*val res = (inference arg);*)
     val _ = print_endl (
- "res : ((x in {(x:Class)|[|phi|]}) <-> ((x set)/\\ [|phi|]))"
+ "res : ((x "^sIn^"{(x:Class)|[|"^sphi^"|]}) <-> ((x set)/\\ [|"^sphi^"|]))"
     );
 (**
     val _ = print "res : ";
     val _ = Truth.Expression.show res;
- **)
+**)
     (*val _ = Thm_show res;*)
-    val _ = print_endl ")))))))))";
+    val _ = print_endl (")))))))))");
     val _ = print_endl ("");
   in
     ()
@@ -2722,7 +2722,7 @@ fun exis_uniq_def () = (
     open GlobVar;
     val _ = newsubsection_adv YDef (
         "Quantifier "
-      ^ (strquote "exists and unique")^"(meta, WIP)"
+      ^ (strquote "exists and unique")^"(meta,WIP)"
 (*previously WIP: add .Expression to phi in 'E!' and 'E', remove .Expression from phi in '!'*)
     );
 
@@ -3574,7 +3574,7 @@ fun class_if_then_else_def () = (
     val varused = IVariable_t (EVar vv);
     
     val _ = newsubsection_adv YDef (
-      "IF-THEN-ELSE-FI (semantic, Class-specific, WIP:side conditions)" (*functional symbol *)
+      "IF-THEN-ELSE-FI(meta,semantic,Class-specific,WIP:side conditions)" (*functional symbol *)
     );
 
     val ant = (
@@ -3721,7 +3721,7 @@ fun simple_if_then_else_def () = (
     val varused = IVariable_t (EVar vv);
     
     val _ = newsubsection_adv YDef (
-      "if-then-else-fi (syntactic, polymorphic over one type, non-dependent, WIP)" (* parametrically *)
+      "if-then-else-fi(meta,syntactic,polymorphic over one type,non-dependent,TBI)" (* parametrically *)
     );
 
     val _ = print_endl (
@@ -3744,7 +3744,7 @@ fun dependent_if_then_else_def () = (
     val varused = IVariable_t (EVar vv);
     
     val _ = newsubsection_adv YDef (
-      "If-Then-Else-Fi (syntactic, polymorphic over one value, dependent, WIP)"
+      "If-Then-Else-Fi(meta,syntactic,polymorphic over one value,dependent,TBI)"
     );
 
     val _ = print_endl (
@@ -3764,7 +3764,7 @@ fun value_def () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
-      "Evaluation (of a function/class-function/family)" (*functional symbol*)
+      "Evaluation(of a function/class-function/family)" (*functional symbol*)
     );
 
     val ant = (
@@ -5616,8 +5616,8 @@ fun conecessitation_def () = (
     (*val _ = (show_types:=((*not *)false));*)
     val _ = (show_types:=(!demo_show_types));
 
-    val _ = newsubsection_adv YAxm (
-      "CoNecessitation rule(meta,WIP)"
+    val _ = newsubsection_adv YRul (
+      "CoNecessitation(meta,WIP)"
     );
     
     (**DEPR:val localctx = (ELazy (EVar vG))**)
@@ -5782,8 +5782,7 @@ fun example_set_theory () = (
     val _ = dependent_if_then_else_def ();
     val _ = value_def ();
     val _ = image_def ();
-    val _ = uniq_def ();
-    val _ = exis_uniq_def ();
+
     val _ = is_singleton_def ();
     val _ = is_set_valued_def ();
     val _ = has_concentrated_def ();
@@ -5813,8 +5812,15 @@ fun example_set_theory () = (
     val sc2 = "{"^sc0^","^sc1^"}";
     val sc3 = "{"^sc0^","^sc1^","^sc2^"}";
 
-    val _ = print_endl ("Set-theoretic model of natural numbers: (TBI)")
+    val stm = "Set-theoretic models of natural numbers(TBI)";
+    (**
+    val _ = print_endl (stm^":")
     val _ = print_endl ("");
+    **)
+    val _ = newsubsection_adv YDef (
+      stm
+    );
+    val _ = print ("\r");
     val _ = print_endl ("Def.:  (0:Class) =  " ^ sc0);(**ok*)
     val _ = print_endl ("Def.:  (1:Class) = "  ^ sc1);
     val _ = print_endl ("Def.:  (2:Class) = "  ^ sc2);
@@ -5822,8 +5828,15 @@ fun example_set_theory () = (
     val _ = print_endl ("Def.:  ...");
     val _ = print_endl ("");
     
-    val _ = print_endl ("General definitions which applicable for proper classes: (TBI)")
+    val cld = "General definition of lists of classes which applicable not only for sets, but for proper classes too(TBI)"
+    (**
+    val _ = print_endl (cld^":")
     val _ = print_endl ("");
+    **)
+    val _ = newsubsection_adv YDef (
+      cld
+    );
+    val _ = print ("\r");
     val _ = print_endl ("Def.:  mark(A,n) = { {0,n} } "^sBinUnion^" { ( { {{a}} , n } : Class ) | (a "^sIn^" A)}");
     val _ = print_endl ("Def.:      [] = "^sEmptySet);
     val _ = print_endl ("Def.:     [A] = mark(A,1)");
@@ -5831,13 +5844,27 @@ fun example_set_theory () = (
     val _ = print_endl ("Def.:  ...");
     val _ = print_endl ("");
 
-    val _ = print_endl ("Ordered pair(Dunaev's):");
+    val opd = "Ordered pair(Dunaev's)";
+    (**
+    val _ = print_endl (opd^":")
     val _ = print_endl ("");
+    **)
+    val _ = newsubsection_adv YDef (
+      opd
+    );
+    val _ = print ("\r");
     val _ = print_endl ("Def.:   (A,B) = [A,B]");
     val _ = print_endl ("");
     
-    val _ = print_endl ("Projections:")
+    val prjstr = "Projections";
+    (**
+    val _ = print_endl (prjstr^":")
     val _ = print_endl ("");
+    **)
+    val _ = newsubsection_adv YDef (
+      prjstr
+    );
+    val _ = print ("\r");
     val _ = print_endl ("Def.:  pr1(L) = {(a:Class) | ({{{a}},1} "^sIn^" L)}");
     val _ = print_endl ("Def.:  pr2(L) = {(b:Class) | ({{{b}},2} "^sIn^" L)}");
     val _ = print_endl ("Def.:  ...");
@@ -5848,9 +5875,10 @@ fun example_set_theory () = (
     *)   
     (** TODO LATER
     val _ = print_endl ("Def.:  X :: L = write(push(L),X)");
+    val _ = print_endl ("");
     **)
 
-    val _ = print_endl ("");
+
     (** maybe todo change
     val _ = print_endl ("Def.:  (a,b) = {{a,a},{a,b}}");
     **)    
