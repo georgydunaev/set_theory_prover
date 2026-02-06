@@ -1779,7 +1779,7 @@ fun Expression_Expre_dStr
     case aeh of
       HInject (ec:'a_Expression) =>
         Expression_surround (aqreset dsz) (
-          ae_dStr (innerflagoff dsz:dStr.state) ec
+          ae_dStr ((flagoff (innerflagoff dsz)):dStr.state) ec
         )
   | HSubst 
       (
@@ -3725,9 +3725,9 @@ fun
   (** Large types: **)
     VFamily   _ => TFamily
   | VClass    _ => TClass
-  (***
+  (***)
   | VClass_Expression _ => TClass_Expression
-  ***)
+  (***)
   (**!
   | VTyVa (ve,lce) => lce 
   !**)
@@ -4373,14 +4373,14 @@ fun Large_Term_Expre_dStr (dsz:dStr.state) ((HLT va):Large_Term_Expre) : string 
         (*"VClass"*)
         (Class.Expression.Expression.dStr (dsz:dStr.state) c)
       )
-(***
+(***)
   | VClass_Expression    ce =>
       (
         print_constructor
         "VCE" (*"VClass_Expression"*)
-        (Class.Expression.Expression.dStr (dsz:dStr.state) ce)
+        (Class.Expression.Expression.Expression.dStr (dsz:dStr.state) ce)
       )
-***)
+(***)
 (*todo*)
   | VSmall_Obj sva =>
       (
@@ -4449,14 +4449,14 @@ fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLO va):Large.Obj.Expre) : string = 
         (*"VClass"*)*)
         (Class.Expression.dStr (dsz:dStr.state) c)
       )
-(***
+(***)
   | VClass_Expression    ce =>
       (
         (*print_constructor
         "VCE" (*"VClass_Expression"*)*)
         (Class.Expression.Expression.dStr (dsz:dStr.state) ce)
       )
-***)
+(***)
 (*todo*)
   | VSmall_Obj sva =>
       (
@@ -5061,6 +5061,8 @@ fun Restr_Expression_dStr (dsz:dStr.state) (eth:Restr.Expression) : string = (
 Restr.Expression.dStr_ref := Restr_Expression_dStr;
 **)
 fun asd (LBound_id vty) = vty;
+val quacomma = ""(**","**)
+
 
 fun Truth_Expre_dStr (dsz:dStr.state) ((HP x):Truth.Expre) : string = (
   let
@@ -5190,7 +5192,7 @@ in
           sFora
         ^ ""
         ^ (DisplayedTyVariable_dStr true (mkbound dsz:dStr.state) vty(*_binder*))
-        ^ ","
+        ^ quacomma
         ^ (Truth.Expression.dStr (innerflagon (flagoff new_dsz)) f)
       )
 end
@@ -5203,10 +5205,12 @@ end
           sExis
         ^ ""
         ^ (DisplayedTyVariable_dStr true (mkbound dsz:dStr.state) vty)
-        ^ ","
+        ^ quacomma
         ^ (
           Truth.Expression.dStr(*.hlp*) 
-          (flagon (addbind (anotherexpr vty) dsz))
+          (innerflagon (flagoff
+          (addbind (anotherexpr vty) dsz)
+          ))
           (*
           (cur:Nat.t)
           ((TyVariable_id (v,ty))::bound)
@@ -5226,10 +5230,12 @@ end
           "!"
         ^ ""
         ^ (DisplayedTyVariable_dStr true (mkbound dsz:dStr.state) vty)
-        ^ ","
+        ^ quacomma
         ^ (
           Truth.Expression.dStr(*.hlp*) 
-          (flagoff (addbind vty dsz))
+          (innerflagon (flagoff
+          (addbind vty dsz)
+          ))
           (*
           (cur:Nat.t)
           ((TyVariable_id (v,ty))::bound)
@@ -5259,7 +5265,7 @@ end
         ^ ""
         ^ (TyVariable.Expression.dStr (mkbound dsz:dStr.state) evty)
         (*^ (SemanticTyVariable_Expression_dStr (mkbound dsz:dStr.state) evty)*)
-        ^ ","
+        ^ quacomma
         ^ (
           Truth.Expression.Expression.dStr(*.hlp*) 
           (flagoff ((**sic! addbind vty **) dsz))
@@ -5283,10 +5289,12 @@ end
           "!"
         ^ ""
         ^ (DisplayedTyVariable_dStr true (mkbound dsz:dStr.state) vty)
-        ^ ","
+        ^ quacomma
         ^ (
           Truth.Expression.dStr
-          (flagoff (addbind (anotherexpr vty) dsz))
+          (innerflagon (flagoff 
+            (addbind (anotherexpr vty) dsz)
+          ))
           f
           )
       )
@@ -5301,10 +5309,12 @@ end
         ^ "!"
         ^ ""
         ^ (DisplayedTyVariable_dStr true (mkbound dsz:dStr.state) vty)
-        ^ ","
+        ^ quacomma
         ^ (
           Truth.Expression.dStr(*.hlp*) 
-          (flagoff (addbind (anotherexpr vty) dsz))
+          (innerflagon (flagoff
+          (addbind (anotherexpr vty) dsz)
+          ))
           (*
           (cur:Nat.t)
           ((TyVariable_id (v,ty))::bound)
@@ -11893,7 +11903,7 @@ fun main_DEMO() = (
   
     (**********************)
     val _ = newsection (
-      "Metalogical laws"
+      "Metalogical laws(WIP)"
     );
 
     val _ =   instantiation_def ();

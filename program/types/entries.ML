@@ -264,6 +264,7 @@ fun universal_class_def () = (Entry.show ( universal_class_def_entry ()));
 fun emptyset_is_subclass_thm_entry () : Entry =
 {
   field_title       = (
+      "Example: " ^
       (strquote "The empty class is a subclass of any class")
     ^ " statement"
     ),

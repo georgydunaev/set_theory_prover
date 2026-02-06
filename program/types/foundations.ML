@@ -759,7 +759,7 @@ fun MP_rule () = (
 val (
    (FxA:Truth.Expression.t)
   ,(ExA:Truth.Expression.t)
-  ,(Atx:Truth.Expression.t)
+  ,(Atx_let:Truth.Expression.t)
 ) = (
   let
     open GlobVar;
@@ -793,7 +793,7 @@ val (
       )))
     );
     
-    val Atx = (
+    val Atx_let = (
       (ESubst
         (
           A   
@@ -805,7 +805,86 @@ val (
       )
     );
   in
-    (FxA, ExA, Atx)
+    (FxA, ExA, Atx_let)
+  end   
+);
+
+val (
+   (Fxphi:Truth.Expression.t)
+  ,(Exphi:Truth.Expression.t)
+  ,(phitx_let:Truth.Expression.t)
+  ,(phitx:Truth.Expression.t)
+) = (
+  let
+    open GlobVar;
+    val zphi  = (ELazy (EVar vphi));
+    val TX = (EVar vX);
+    val t  = (EVar vt);
+    val Fxphi = (
+      (Fora 
+        (TyVariable_id (
+            vx
+          ,
+            TX(*TClass*)
+        ))
+        zphi
+      )
+    );
+    val Exphi = (
+      (Exis 
+        (TyVariable_id (
+            vx
+          ,
+            TX(*TClass*)
+        ))
+        zphi
+      )
+    )
+
+    val t' = (
+      (EInject (HLO (VClass(**TODO: !!! ??? for _let **)
+        t
+      )))
+    );
+    
+    val t'' = (
+      (EInject (HLO (VClass_Expression(**TODO: !!! ???**)
+        (ELazy t)
+      )))
+    );
+    
+    val phitx_let = (
+      (ESubst
+        (
+          zphi   
+        ,
+          t'
+        ,
+          vx
+        )
+      )
+    );
+
+    val phitx = (
+      (ELazy (EInject
+      (HSubst
+        (
+          zphi   
+        ,
+          (EInject (HInject
+          t''
+          ))
+        ,
+          ((*ELazy*) (EVar
+          vx
+          ))
+        )
+      )
+      ))
+    );
+
+  in
+    (Fxphi, Exphi, phitx_let, phitx)
   end   
 );
 
@@ -868,17 +947,39 @@ fun Instantiation1_rule () = (
     open GlobVar;
      
 
+    val Fxphi_to_phitx = (
+      (EInject (HP (TpImpl
+      (
+        Fxphi
+      ,
+        phitx
+      )
+      )))
+    );
+    val res_phi = Fxphi_to_phitx;
 
-    val FxA_to_Atx = (
+
+    val FxA_to_Atx_let = (
       (EInject (HP (TpImpl
       (
         FxA
       ,
-        Atx
+        Atx_let
       )
       )))
     );
-    val res = FxA_to_Atx;
+    val res_Alet = FxA_to_Atx_let;
+    val FxA_to_phitx_let = (
+      (EInject (HP (TpImpl
+      (
+        FxA
+      ,
+        phitx_let
+      )
+      )))
+    );
+    val res_philet = FxA_to_phitx_let;
+    val res = res_phi
     
     val _ = newsubsection_adv YRul (
       "Forall Instantiation"
@@ -889,11 +990,18 @@ fun Instantiation1_rule () = (
     (*val res = (inference arg);*)
     (***)
     val _ = print_endl "res : (forall (x:X), [|phi|]) -> [|phi(t/x)|]";
-    (**)
-    val _ = print "res : ";
-    val _ = Truth.Expression.show res;
-    (*val _ = Thm_show res;*)
+    (***)
     val _ = print_endl ")))))))))";
+
+    val _ = print_endl "Alternatives(WIP):";
+    val _ = print "Either res1 : ";
+    val _ = Truth.Expression.show res;
+    val _ = print "    or res2 : ";
+    val _ = Truth.Expression.show res_philet;
+(**
+    val _ = print "    or res3 : bad";
+    val _ = Truth.Expression.show res_let;
+**)
     val _ = print_endl ("");
 
   in
@@ -958,6 +1066,15 @@ fun Bernays1_rule () = (
       )))
     );
 
+    val B_to_FxA = (
+      (EInject (HP (TpImpl
+      (
+        B
+      ,
+        FxA
+      )
+      )))
+    );
 
     val _ = newsubsection_adv YRul (
       "Forall Abstraction"
@@ -965,11 +1082,17 @@ fun Bernays1_rule () = (
     val _ = print_endl "(((((((((";
     val _ = print_endl nfvstr;
 (*    val _ = print "asm: (B -> A)\n";*)
-    (*val _ = Thm_show arg;*)
+    val _ = print "asm : ";
+    val _ = Truth.Expression.show BtoA;
     val _ = print_endl "------------------------------------------  (B1)";
     (*val res = (inference arg);*)
+    (**
     val _ = print_endl "res : (B -> (forall (x:X), A))";
-    (**val _ = Truth.Expression.show B;**)
+    **)
+    (**)
+    val _ = print("res : ");
+    val _ = Truth.Expression.show(B_to_FxA);
+    (**)
 
     val _ = print_endl ")))))))))";
     val _ = print_endl ("");
@@ -987,17 +1110,25 @@ fun Bernays2_rule () = (
     val A = (EVar vA);
     val B = (EVar vB);
 
-    val BtoA = (
+    val AtoB = (
       (EInject (HP (TpImpl
       (
-        B
-      ,
         A
+      ,
+        B
       )
       )))
     );
 
-
+    val ExA_to_B = (
+      (EInject (HP (TpImpl
+      (
+        ExA
+      ,
+        B
+      )
+      )))
+    );
 
 
     val _ = newsubsection_adv YRul (
@@ -1005,10 +1136,17 @@ fun Bernays2_rule () = (
     );
     val _ = print_endl "(((((((((";
     val _ = print_endl nfvstr;
+    val _ = print "asm : ";
+    val _ = Truth.Expression.show AtoB;
     val _ = print_endl "------------------------------------------  (B2)";
     (*val res = (inference arg);*)
+    (**
     val _ = print_endl "res : ((exists (x:X), A) -> B)";
-    (**val _ = Truth.Expression.show B;**)
+    **)
+    (**)
+    val _ = print "res : ";
+    val _ = Truth.Expression.show ExA_to_B;
+    (**)
 
     val _ = print_endl ")))))))))";
     val _ = print_endl ("");
@@ -5693,7 +5831,7 @@ fun example_set_theory () = (
     val _ = print_endl ("Def.:  ...");
     val _ = print_endl ("");
 
-    val _ = print_endl ("Ordered pair Dunaev's):");
+    val _ = print_endl ("Ordered pair(Dunaev's):");
     val _ = print_endl ("");
     val _ = print_endl ("Def.:   (A,B) = [A,B]");
     val _ = print_endl ("");

@@ -740,18 +740,26 @@ datatype
     'Family_EXPRESSION,
     'Large_Col_EXPRESSION,
     'Small_Obj_EXPRESSION
-(**
-    'Class_Expression_EXPRESSION
-**)
+(***)
+  , 'Class_Expression_EXPRESSION
+(***)
   ) Large_Obj_p =  (** it is used twice **)
   (**** Arbitrary, potentially large objects: ****)
   (** Large types: **)
     VFamily     of  'Family_EXPRESSION
   | VClass      of  'Class_EXPRESSION
-(** commented, because it has two expressions(?)
+(** commented, because it has two expressions(?) **)
   | VClass_Expression      
                 of  'Class_Expression_EXPRESSION
+(** **)
+(** TODO
+  | VClass_Term      
+                of  'Class_Term_EXPRESSION
+or even
+  | VTerm      
+                of  'Term_EXPRESSION
 **)
+
   (** Small types: **)
   | VSmall_Obj  of  'Small_Obj_EXPRESSION
   (** Note:
@@ -2065,9 +2073,9 @@ So later it may be redefined as Large_Obj_Expression.
            Family_Expre sion,
         Large_Col_Expre sion,
         Small_Obj_Expre sion
-(**
-            Class_Expre sion expre sion
-**)
+(***)
+          , Class_Expre sion expre sion
+(***)
       ) Large_Obj_p 
 (**** No need!? ("ELazy" works instead? NO) 
 and Large_Obj_Expression_Expre = (* = Half of Value_Expression*) (** VERY NEW **)
@@ -2097,7 +2105,9 @@ and Large_Term_Expre =
         Small_Obj_Expre sion expre sion
 *)
         Small_Term_Expre sion (*EXTENSION*)
-(** Class_Expre sion expre sion expre sion **)
+(***)
+, Class_Expre sion expre sion expre sion
+(***)
       ) Large_Obj_p
 and
   Small_Obj_Expre =
