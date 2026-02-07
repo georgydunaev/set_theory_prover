@@ -1760,15 +1760,6 @@ fun hidden_sion_dStr
   : string = (
 );
 *)
-(**
-MAYBE TODO:
-
-and
- 'a_Expression Quotation_Expre = 
-   HQuote of 'a_Expression
-
-!!!!!!!!
-**)
 
 fun Expression_Expre_dStr
   (stoty : Large_Col_Expre sion)
@@ -4734,7 +4725,16 @@ fun mkstr_IF (s1,s2,s3) = (
 (Class.Expression.dStr (dsz:dStr.state) t1)
 (Class.Expression.dStr (dsz:dStr.state) t2)
 *)
+(***
+fun Class_dStr_gen (Class_Expre_dStr) (dsz:dStr.state) ((HC X):Class.Expre) : string = (
 
+);
+
+fun Class_p_dStr_gen (Class_p_dStr) (dsz:dStr.state) ((HC X):Class.Expre) : string = (
+
+);
+
+***)
 fun Class_Expre_dStr (dsz:dStr.state) ((HC X):Class.Expre) : string =
   case X of
     Cpc     => (Colorise_Func_Const "c") (* letter of default color(white) means constant *)
@@ -4779,13 +4779,15 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
   | CpKappa (LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVariable_id v),f))))) =>
 *)
   let
-    val  ty1 = (TClass)
+    val  ty1  = (TClass)
+    val  just4display_ty1 = (TSet)
     (*
     val  ty2 = (EInject (HLI (OpConstructor (Us_Variable TClass))))
     *)
     val  ty3 = (TClass_Expression)
 
     val vty1 = (TyVariable_id (v,ty1));
+    val just4display_vty1 = (TyVariable_id (v,just4display_ty1));
     (*
     val vty2 = (TyVariable_id (v,ty2));
     *)
@@ -4807,7 +4809,7 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
         DisplayedTyVariable_dStr
         true (** ~ i.e. mkbound **)
         (mkbound (dsz:dStr.state))
-        vty1
+        just4display_vty1(**vty1**)
       )
     ^ (Colorise (ref IRed) "|")
     ^ (

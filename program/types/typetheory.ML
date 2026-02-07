@@ -2003,8 +2003,9 @@ and
  *)
 and 
   'w_expression expre =
-    HInject of 'w_expression (** RENAME TO "HQuote" **)
-  (** 
+    HCode   of 'w_expression (** It just codes an expression as an expression of an expression. **)
+  | HInject of 'w_expression (** RENAME TO "HQuote" **)
+  (** (HInject must be treated in a special way)
   SUBSTITUTION
   EXPLICIT(?)
   (unfinished better(?) one)
