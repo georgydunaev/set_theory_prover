@@ -5279,15 +5279,16 @@ fun soundness_of_T_axm () = (
       "Soundness of the theory " ^ sTau
     );
 
+    
+    val right_fm = (EVar vphi);
     (**
-    val wrong_fm = (EVar vphi);
-    **)
-    val right_fm =
+    val wrong_fm =
       (EAnti 
         (EInject (HCode 
           (EVar vphi)
         ))
       );
+    **)
     
     val ant = (
       (EInject (HP (TpHolds
@@ -5305,9 +5306,17 @@ fun soundness_of_T_axm () = (
       )))
       )))
     );
-    
-    val kon = (
-      (EAnti 
+
+    (**
+    val wrong_kon = (
+      (EAnti
+        (EVar vphi)
+      )
+    );
+    **)
+       
+    val eval_kon = (
+      (EEval
         (EVar vphi)
       )
     );
@@ -5318,7 +5327,7 @@ fun soundness_of_T_axm () = (
       (
         ant
       ,
-        kon
+        eval_kon
       )
       )))
       )
@@ -5357,7 +5366,7 @@ fun soundness_of_F_axm () = (
     );
     
     val kon = (
-      (EAnti 
+      (EEval
         (EVar vphi)
       )
     );
@@ -5405,7 +5414,7 @@ fun completeness_of_F_axm () = (
     );
     
     val ant = (
-      (EAnti 
+      (EEval 
         (EVar vphi)
       )
     );
@@ -5505,7 +5514,8 @@ fun instantiation_def () = (
     val _ = (show_types:=(!demo_show_types));
 
     val quantifiertypeA = (EAnti (EVar vA));
-    val quantifiertypeA_Expression = addexpr quantifiertypeA;
+    val       evaltypeA = (EEval (EVar vA));
+    val quantifiertypeA_Expression = addexpr evaltypeA;
     val laty = lazyboxedA;
 
     val latyvar =

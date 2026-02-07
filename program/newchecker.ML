@@ -1645,6 +1645,32 @@ fun EAnti___sion_dStr
       )
 );
 
+
+fun EEval___sion_dStr
+  orig_typ
+  (a_EE_dStr: (dStr.state -> ('a_Expre sion expre sion) -> string) )
+  dsz
+(y:'a_Expre sion expre sion) = (
+      (
+   "eval"
+ ^ "("  
+ ^ (
+            (
+              a_EE_dStr
+              (
+                (set_stored_typ (addexpr orig_typ)
+                dsz
+                )
+                :dStr.state
+              )
+              y
+            )
+   )
+ ^ ")"
+
+      )
+);
+
   
 fun ESubst__sion_dStr iae_str dsz (iae,loe,v) = (
   (
@@ -1725,6 +1751,8 @@ fun sion_dStr (*_hlp*)
       (EInject___sion_dStr orig_typ dsz a_Expre_dStr c)
   | EAnti (y:'a_Expre sion expre sion) =>
       (EAnti___sion_dStr orig_typ a_EE_dStr (flagoff dsz) y)
+  | EEval (y:'a_Expre sion expre sion) =>
+      (EEval___sion_dStr orig_typ a_EE_dStr (flagoff dsz) y)
   | ELOS loe => (
       let
         val loety = TLOE (*TTerm*) (**???**)
@@ -2170,7 +2198,8 @@ Principle:
 
 (*#$#$%$#$%$#$%*)
 val CEInject = EInject;
-val CEAnti = EAnti;
+val CEAnti   = EAnti;
+val CEEval   = EEval;
 (*val PEQuote = EInject o HQuote;*)
 (*val EQuote = EInject o HQuote;*)
 
@@ -3493,6 +3522,7 @@ and
   ( * string_termquote * ) (Large_Type_pp (cntinc dsz ) a ) ^ "Term"
   *)
     | EAnti att => (ERROR "WIP: Large_TypeTerm_pp: EAnti")
+    | EEval att => (ERROR "WIP: Large_TypeTerm_pp: EEval")
     | ELOS  va  => (ERROR "WIP: Large_TypeTerm_pp: ELOS")
   (*string_termantiq (TermTerm_dStr tty att_pp (cntdec dsz ) att )*)
 ;
@@ -3759,6 +3789,8 @@ fun
   | (EInject hva) => half_typeof hva
   | EAnti  _(* :'a_expre sion expre sion*) =>
       (ERROR "typeof: EAnti (not implemented yet)")
+  | EEval  _(* :'a_expre sion expre sion*) =>
+      (ERROR "typeof: EEval (not implemented yet)")
   | ELOS   _(* : Large_Obj_Expre sion*) =>
       (ERROR "typeof: ELOS (not implemented yet)")
   (*| _       => (ERROR "typeof: ?") *)
@@ -6092,9 +6124,11 @@ in
          (a_Expre_isFree ifz ha)
   | EAnti   (att:''a_expre sion expression) =>
          (ERROR "sion_isFree: not yet implemented(1)")
-(*| _ => (ERROR "sion_isFree: not yet implemented(2)")*)
+  | EEval   (att:''a_expre sion expression) =>
+         (ERROR "sion_isFree: not yet implemented(2)")
   | ELOS va =>
       (Large.Obj.Expression.isFree (ifz:isFree.state) va)
+(*| _ => (ERROR "sion_isFree: not yet implemented(3)")*)
 end;
 
 fun expre_isFree
@@ -7044,6 +7078,7 @@ in
 (**  Option.map EInject (A_simSubst ssz a) **)
 (* TODO: TYPES SHOULD CHANGE *)
   | EAnti      att => (raise (excErr "not yet done"))(*EAnti (ATT_simSubst att)*)
+  | EEval      att => (raise (excErr "not yet done"))(*EEval (ATT_simSubst att)*)
 end
 end
 );
@@ -7276,6 +7311,8 @@ in
     (*TODO(Class.Expression.Variable_simSubst (ssz:simSubst.state) v)*)
   | EAnti (ct:Class.Expression expression) =>
       Option.map CEAnti (Expression_simSubst  Class_Expression_spec Class.Expression.simSubst (ssz:simSubst.state) ct)
+  | EEval (ct:Class.Expression expression) =>
+      Option.map CEEval (Expression_simSubst  Class_Expression_spec Class.Expression.simSubst (ssz:simSubst.state) ct)
   | ELOS        va => Option.map ELOS  (Large.Obj.Expression.simSubst   (ssz:simSubst.state) va)
   | (EInject (HC hu)) => Option.map (EInject o HC) (
     case hu of
