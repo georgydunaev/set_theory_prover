@@ -494,10 +494,13 @@ datatype
   | OpTruth (** corresponds to
       "(lam C, (C subset of { {} } ) )", 
       but may be better to keep underspecified
-    **) (***** TODO: REMOVE  
+    **)
+    (***** TODO?: REMOVE  
     use "Bool.Expression" instead
-    *********) 
+    *********)
     (** size of OpTruth is unspecified **)
+  | OpFm (** TODO: move OpFm to small types **)
+
   | OpSet 
     (** corresponds to "(lam C, (C set))",
      a.k.a. "((lam C, exists Q, (C in Q) /\ (C nonempty))"
@@ -2184,7 +2187,7 @@ and
 *)
 
 (************)
-
+(*** TODO RM ***)
 (* Formulas *)
 type Fm       = Truth_Expre sion;
 type Fm_Expre = Truth_Expre sion expre; (* Fm_Expre = Fm expre; *)
@@ -2266,6 +2269,12 @@ val SYpStmt   = smaf UStmt;
 
 
 val SYpTheory = smaf UTheory;
+(**
+val SYpTruth  = smaf UTruth;
+**)
+(**
+val SYpFm  = smaf UFm;
+**)
 
 val SYpUn = smaf o UUn;
 val SYpExpression = smaf o UExpression;
@@ -2274,7 +2283,8 @@ val TWoInPr     = EInject (HLI OpWoInPr);
 val TLOST       = EInject (HLI OpLOST);
 val TSet        = EInject (HLI OpSet);
 
-val TTruth      = EInject (HLI OpTruth);(**todo! --> Bool**)
+val TTruth      = EInject (HLI OpTruth);
+(**todo! --> Bool**)
 
 val TClass      = EInject (HLI OpClass);
 val TFamily     = EInject (HLI OpFamily);
@@ -2328,10 +2338,14 @@ val  TLOE  = (EInject (HLI ( OpConstructor (ULOE ))));
 val TTruth_Expression =
    EInject (HLI (OpConstructor (UExpression TTruth)));
 (*   OpSmallType (SYpLarge_TypeTerms (Fm_EQuote OpTruth))*)
-val TFm = TTruth_Expression;
 val TTruth_Expression_Expression = addexpr TTruth_Expression;
-
-
+(**** not anymore*)
+val TFm = TTruth_Expression;
+(*****)
+(***
+val TFm =
+   (EInject (HLI (OpConstructor (UFm))));
+***)
 val TTheory =
    (EInject (HLI (OpConstructor (UTheory))));
 
@@ -3441,6 +3455,111 @@ end;
 
 structure Truth = MAKE(structure A_Base_0 = Truth_Base_0);
 type Truth = Truth.t;
+
+
+(*****TODO
+datatype Fm = 
+  IFm       of Truth_Expre sion
+;
+
+datatype Fm_Expre =
+  IFm_Expre of Truth_Expre sion expre
+;
+
+structure Fm =
+struct
+  val sName  = ("Fm");
+  type     t = Fm;
+  type Expre = Fm_Expre;
+  val small_type_opt = NONE;(**todo SOME TFm **)
+  val stored_large_type : Large_Col_Expre sion =
+      (EInject (HLI (  OpTruth(*OpConstructor (U_WIP "")*))))
+end
+*****)
+
+(**
+functor MAKE (structure A_Base_0:Type_Base_0) =
+struct
+
+structure A_Base = Display(A_Base_0);
+
+structure A_Expression_Base = Expression(A_Base);
+structure A_Expression_Expression_Base = Expression(A_Expression_Base);
+structure A_Expression_Expression_Expression_Base = Expression(A_Expression_Expression_Base);
+structure A_Expression_Expression_Expression_Expression_Base = Expression(A_Expression_Expression_Expression_Base);
+
+structure A_Expression_List_Base = List(A_Expression_Base);
+structure A_Expression_List_Expression_Base = Expression(A_Expression_List_Base);
+
+structure A_Expression_LBound_Base = LBound(A_Expression_Base);
+(*
+structure A =
+struct
+  open A_Base;
+*)
+  open A_Base;
+(*
+  structure A_Display = Display(A_Base);
+  open A_Display;
+*)
+  structure Expression =
+  struct
+    open A_Expression_Base;
+
+    structure Expression =
+    struct
+      open A_Expression_Expression_Base;
+
+      structure Expression =
+      struct
+        open A_Expression_Expression_Expression_Base;
+
+        structure Expression =
+        struct
+          open A_Expression_Expression_Expression_Expression_Base;
+
+        end;
+        type Expression = Expression.t;
+
+
+      end;
+      type Expression = Expression.t;
+
+    end;
+    type Expression = Expression.t;
+
+    structure List =
+    struct
+      open A_Expression_List_Base;
+
+      structure Expression =
+      struct
+        open A_Expression_List_Expression_Base
+
+      end;
+      type Expression = Expression.t;
+
+    end;
+    type List = List.t;
+
+    structure LBound =
+    struct
+      open A_Expression_LBound_Base;
+
+    end;
+    type LBound = LBound.t;
+
+  end;
+  type Expression = Expression.t;
+
+(*
+end;
+type A = A.t;
+*)
+end;
+
+type 'b expression = 'b expre sion;
+**)
 
 (*********************)
 

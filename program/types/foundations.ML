@@ -3964,7 +3964,7 @@ fun value_def () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
-      "Evaluation(of a function/class-function/family)" (*functional symbol*)
+      "Evaluation of a [function|class-function|family]" (*functional symbol*)
     );
 
     val ant = (
