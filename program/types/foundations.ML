@@ -46,10 +46,10 @@ val k_classterm0 = (
   let
     open GlobVar
   in
-           (*(EInject (HInject*)
+           (*(EInject (HQuote*)
           (EInject (HLO (VSmall_Obj
             (EInject (HSO (SDpExpression
-            (** (EInject (HInject **)
+            (** (EInject (HQuote **)
             (EInject (HLO (VClass
             (ELazy (EVar vk))
             )))
@@ -64,7 +64,7 @@ val k_classterm1 = (
   let
     open GlobVar
   in
-           (*(EInject (HInject*)
+           (*(EInject (HQuote*)
           (EInject (HLO (VSmall_Obj
             (EInject (HSO (SDpExpression
           (EInject (HLO (VSmall_Obj
@@ -86,7 +86,7 @@ val k_classterm2 = (
   let
     open GlobVar
   in
-           (*(EInject (HInject*)
+           (*(EInject (HQuote*)
           (EInject (HLO (VSmall_Obj
             (EInject (HSO (SDpExpression
           (EInject (HLO (VSmall_Obj
@@ -149,7 +149,7 @@ val k_classterm001 = (
         tmp_Name_EXPRESSION vz
         ))
       ,
-        (EInject (HInject
+        (EInject (HQuote
           TClass
         ))
       )
@@ -157,7 +157,7 @@ val k_classterm001 = (
 **)
 (* 
     val ef =
-        (EInject (HInject (
+        (EInject (HQuote (
           (EVar vphi)
         )));
 *)  
@@ -871,7 +871,7 @@ val (
         (
           zphi   
         ,
-          (EInject (HInject
+          (EInject (HQuote
           t''
           ))
         ,
@@ -1255,7 +1255,7 @@ fun class_comprehension_axm_f () = (
       (
         (ELazy (EVar vk))
       ,
-        (EInject (HC (CpKappa ((*EInject*) ((*HInject*) 
+        (EInject (HC (CpKappa ((*EInject*) ((*HQuote*) 
           (Fm_LBound_id (LBound_id ((**AnyBind**)
           (
             (LVariable_id vx)
@@ -1291,7 +1291,7 @@ fun class_comprehension_axm_f () = (
               (EVar vk)
             )))
             ***)
-            (*(EInject (HInject *)
+            (*(EInject (HQuote *)
             k_classterm001
             (*))*)
             (*(EInject (EVar vk))*)
@@ -1322,7 +1322,7 @@ fun class_comprehension_axm_f () = (
               (EVar vk)
             )))
             ***)
-            (*(EInject (HInject *)
+            (*(EInject (HQuote *)
             k_classterm001
             (*))*)
             (*(EInject (EVar vk))*)
@@ -1374,7 +1374,7 @@ fun class_comprehension_axm_f () = (
 
         ,
           (**
-          (EInject (HInject (
+          (EInject (HQuote (
             (EInject (HLO (VClass
               (EVar vk)
             )))
@@ -1387,7 +1387,7 @@ fun class_comprehension_axm_f () = (
             (EInject (HLO (VSmall_Obj'
             (EInject (HSO (SDpExpression
             (* (EInject (HLO (VLarge_Obj *)
-            (EInject (HInject
+            (EInject (HQuote
             (EInject (HLO (VClass
               (EVar vk) (* VClass_Expression *)
             )))
@@ -1398,10 +1398,10 @@ fun class_comprehension_axm_f () = (
           **)
           (*(EVar vk)*)
           (*
-          (EInject (HInject
+          (EInject (HQuote
           (EInject (HLO (VSmall_Obj
             (EInject (HSO (SDpExpression
-            (** (EInject (HInject **)
+            (** (EInject (HQuote **)
             (EInject (HLO (VClass
             (ELazy (EVar vk))
             )))
@@ -1414,7 +1414,7 @@ fun class_comprehension_axm_f () = (
           k_classterm000
           **)
           (**LAST
-          (EInject (HInject (
+          (EInject (HQuote (
             (EInject (HLO (VClass(*_Expression*)
               (ELazy
                 (EVar vk)
@@ -1434,7 +1434,7 @@ fun class_comprehension_axm_f () = (
             )**)
             (EInject
             (IVariable_Expre
-              (HInject
+              (HQuote
               (EVar vx)
               )
             )
@@ -1451,7 +1451,7 @@ fun class_comprehension_axm_f () = (
       ,
         empctx
       ,
-        (EInject (HInject
+        (EInject (HQuote
         (EInject (HP (TpIff
         (
           lhs
@@ -1554,13 +1554,13 @@ fun empty_set_def_f () = (
       (EInject (HC (CpEmptySet
       )))
       ,
-      (EInject (HC (CpKappa ((*EInject*) ((*HInject*)
+      (EInject (HC (CpKappa ((*EInject*) ((*HQuote*)
       
 (Fm_LBound_id (LBound_id ((**AnyBind**)
       (
         (LVariable_id vx)
       ,
-        (EInject ((*HInject*) ((*EInject*) (HP (TpBot)))))
+        (EInject ((*HQuote*) ((*EInject*) (HP (TpBot)))))
       )
 )))
 
@@ -1584,7 +1584,7 @@ fun universal_class_def_f () = (
       (EInject (HC (CpSets
       )))
       ,
-      (EInject (HC (CpKappa ((*EInject*) ((*HInject*) 
+      (EInject (HC (CpKappa ((*EInject*) ((*HQuote*) 
 (**
 (Fm_TyBound_id (TyBound_id ((**AnyBind**)
       (
@@ -1598,7 +1598,7 @@ fun universal_class_def_f () = (
       (
         (LVariable_id vx)
       ,
-        (EInject ((*HInject*) ((*EInject*) (HP (TpTop)))))
+        (EInject ((*HQuote*) ((*EInject*) (HP (TpTop)))))
       )
 )))
 
@@ -2525,7 +2525,7 @@ fun uniq_def_f () = (
       (
         (EInject (tmp_Name_EXPRESSION vz))
       ,
-        (EInject (HInject
+        (EInject (HQuote
           TClass
         ))
       )
@@ -2619,7 +2619,7 @@ fun uniq_def_f () = (
       (** (EInject (HP (TpSubst **)
       (ELazy (EInject (HSubst
 (
-  (* (EInject (HInject *)
+  (* (EInject (HQuote *)
   (EVar vphi)
   (* )) *)
 ,
@@ -2632,12 +2632,12 @@ fun uniq_def_f () = (
 
   (** better, but still not great
   (EInject (HLO (VClass_Expression
-    (EInject (HInject (EVar vx)))
+    (EInject (HQuote (EVar vx)))
   )))
   **)
-  (EInject (HInject
+  (EInject (HQuote
   (EInject (HLO (VClass(*_Expression*)
-    ((**EInject**) ((**HInject**) (EVar vx)))
+    ((**EInject**) ((**HQuote**) (EVar vx)))
   )))
   ))
 ,
@@ -2649,7 +2649,7 @@ fun uniq_def_f () = (
   EInject (tmp_Name_EXPRESSION vz)
   ***)
   (EInject (IVariable_Expre 
-  (HInject (EInject (IName_Expre
+  (HQuote (EInject (IName_Expre
   ((*EInject*) (HS
     "z"
   ))  
@@ -2792,13 +2792,13 @@ fun unary_IU_def_f arCpU strname () = (
     );
 
     val rhs = (
-       (EInject (HC (CpKappa ((*EInject*) ((*HInject*) 
+       (EInject (HC (CpKappa ((*EInject*) ((*HQuote*) 
 
 (Fm_LBound_id (LBound_id ((**AnyBind**)
       (
         (LVariable_id vx)
       ,
-        ((*EInject*) ((*HInject*) eyyinKxiny))
+        ((*EInject*) ((*HQuote*) eyyinKxiny))
       )
 )))
 
@@ -2883,13 +2883,13 @@ fun big_domain_def () = (
     );
 
     val rhs = (
-       (EInject (HC (CpKappa ((*EInject*) ((*HInject*) 
+       (EInject (HC (CpKappa ((*EInject*) ((*HQuote*) 
 
 (Fm_LBound_id (LBound_id ((**AnyBind**)
       (
         (LVariable_id vx)
       ,
-        ((*EInject*) ((*HInject*) efpa))
+        ((*EInject*) ((*HQuote*) efpa))
       )
 )))
 
@@ -3024,7 +3024,7 @@ internal
         empctx
       ,
         (**(EVar vphi)**)
-        (EInject (HInject
+        (EInject (HQuote
           f_iff_part
         ))
       )
@@ -3038,7 +3038,7 @@ internal
       )
     );
     val qqq_kon = (
-      (EInject (HInject
+      (EInject (HQuote
         vphi
       ))
     );**)
@@ -3064,12 +3064,12 @@ fun on_def () = (
         (
           (EInject (HC (CpOn  )))
         ,
-          (EInject (HC (CpKappa ((*EInject*) ((*HInject*) 
+          (EInject (HC (CpKappa ((*EInject*) ((*HQuote*) 
             (Fm_LBound_id (LBound_id ((**AnyBind**)
               (
                 (LVariable_id vw)
               ,
-                ((*EInject*) ((*HInject*)
+                ((*EInject*) ((*HQuote*)
                 (EInject (HP (TpOrd
                   (EVar vw)
                 )))
@@ -3146,13 +3146,13 @@ fun card_def () = (
         (EInject (HC (CpOn)))
       ,
         (EInject (HC (CpInter
-        (EInject (HC (CpKappa ((*EInject*) ((*HInject*) 
+        (EInject (HC (CpKappa ((*EInject*) ((*HQuote*) 
 
 (Fm_LBound_id (LBound_id ((**AnyBind**)
       (
         (LVariable_id va)
       ,
-        ((*EInject*) ((*HInject*)
+        ((*EInject*) ((*HQuote*)
         (EInject (HP (TpAnd
         (
           (EInject (HP (TpIn
@@ -3792,7 +3792,7 @@ fun class_if_then_else_def () = (
     (** PREVIOUS
     val fm_FV = (
               (EInject (HC (CpFV
-                (EInject (HInject
+                (EInject (HQuote
                   (EInject (HLO (VCtx_Expression             
                     (ELazy (EVar vG))
                   )))
@@ -3803,7 +3803,7 @@ fun class_if_then_else_def () = (
     **)
     val fm_FV = (
               (EInject (HC (CpFV
-                (* (EInject (HInject *)
+                (* (EInject (HQuote *)
                   (EInject (HLT ((*VCtx*)(*_Expression*)
                     (VSmall_Obj (EInject (HST (SDpCtx
                       ((*ELazy*) (EVar vG))
@@ -3864,13 +3864,13 @@ fun class_if_then_else_def () = (
     );
         
     val kon = (
-          (EInject (HC (CpKappa ((*EInject*) ((*HInject*) 
+          (EInject (HC (CpKappa ((*EInject*) ((*HQuote*) 
 
 (Fm_LBound_id (LBound_id ((**AnyBind**)
       (
         (LVariable_id varused)
       ,
-        ((*EInject*) ((*HInject*)
+        ((*EInject*) ((*HQuote*)
         (EInject (HP (TpOr
         (
           fir
@@ -3996,13 +3996,13 @@ fun value_def () = (
     
     val valu = (
         (EInject (HC (CpUnion
-        (EInject (HC (CpKappa ((*EInject*) ((*HInject*) 
+        (EInject (HC (CpKappa ((*EInject*) ((*HQuote*) 
 
 (Fm_LBound_id (LBound_id ((**AnyBind**)
       (
         (LVariable_id vs)
       ,
-        ((*EInject*) ((*HInject*)
+        ((*EInject*) ((*HQuote*)
         (EInject (HP (TpIn
         (
           (EInject (HC (CpOPair
@@ -4072,13 +4072,13 @@ fun image_def () = (
     );
     
     val kon = (
-      (EInject (HC (CpKappa ((*EInject*) ((*HInject*) 
+      (EInject (HC (CpKappa ((*EInject*) ((*HQuote*) 
       (
 (Fm_LBound_id (LBound_id ((**AnyBind**)
       (
         (LVariable_id vb)
       ,
-        ((*EInject*) ((*HInject*)
+        ((*EInject*) ((*HQuote*)
         (Exis (TyVariable_id (va,TClass))
         (EInject (HP (TpAnd
         (
@@ -5604,7 +5604,7 @@ fun instantiation_def () = (
         ,
           (*(EVar vt)*)
           (*(EInject (HLO (VClass (EVar vt))))*)
-          (EInject (HInject
+          (EInject (HQuote
           (EInject (HLO (VClass_Expression (EVar vt))))
           ))
         ,
@@ -5668,7 +5668,7 @@ fun generalisation_def () = (
             ,
               (** PREVIOUS
               (EInject (HC (CpFV
-                (EInject (HInject
+                (EInject (HQuote
             (*nogood
             (EInject (HLO (VCtx localctx))) (*TODO*)
             *)
@@ -5694,7 +5694,7 @@ fun generalisation_def () = (
               (EInject (HC (CpFV
 (EInject (HLT (
                     (VSmall_Obj (EInject (HST (SDpCtx
-                      (EInject (HInject (EVar vGamma)))
+                      (EInject (HQuote (EVar vGamma)))
 (** OR
                       ((*ELazy*) (EVar vG))
     OR

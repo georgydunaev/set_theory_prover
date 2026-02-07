@@ -67,7 +67,7 @@ then the following is the same:
 That's why the quantification over the variables must be the outermost: otherwise when it is specified, the substitution function will raise exceptions.
 
 (------------------------------
-Probably, the change of the variables must really start working on quantifiers, when the quantifier being changed is "one level deeper"(i.e. there is exactly one(sure?) HInject somewhere between the quantifier and outer quantifier over variables).
+Probably, the change of the variables must really start working on quantifiers, when the quantifier being changed is "one level deeper"(i.e. there is exactly one(sure?) HQuote somewhere between the quantifier and outer quantifier over variables).
 
 The field_aqtcnt of simSubst_state is responsible for keeping the track of the level.
 
@@ -2004,8 +2004,8 @@ and
 and 
   'w_expression expre =
     HCode   of 'w_expression (** It just codes an expression as an expression of an expression. **)
-  | HInject of 'w_expression (** RENAME TO "HQuote" **)
-  (** (HInject must be treated in a special way)
+  | HQuote of 'w_expression (** RENAME TO "HQuote" **)
+  (** (HQuote must be treated in a special way)
   SUBSTITUTION
   EXPLICIT(?)
   (unfinished better(?) one)
@@ -2036,7 +2036,7 @@ An auxillary subtype; the type of the primitive expressions of expressions:
  (* Q: All of its arguments must be expressions? A: Yes. *)
  (* Q: Can it see EInject?                       A: Yes. *)
     HVar    of  Variable_Expre sion
-  | HInject of 'w_expression (*Expre sion*) (*transparent?*)
+  | HQuote of 'w_expression (*Expre sion*) (*transparent?*)
   (** of 'b ? **)
   | HLazy   of 'w_expression expre sion expre sion
   (** IMPLICIT? SUBSTITUTION **)

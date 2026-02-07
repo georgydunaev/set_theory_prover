@@ -267,28 +267,28 @@ fun addbound
 
 (*
 TODO:
-WHAT: forbid the use of function HInject and type expre.
+WHAT: forbid the use of function HQuote and type expre.
  HOW: via Opaque signature
  WHY: the type 'a_Expression must be an expression for real.
 *)
 (*****BAD
-fun EQuote (x:'a_Expre sion) : 'a_Expre sion expression = EInject (HInject x);
+fun EQuote (x:'a_Expre sion) : 'a_Expre sion expression = EInject (HQuote x);
 *********)
 
 
 (****** USUAL
-fun AList_HInject (A_HInject:'Char -> 'Char_Expre)
+fun AList_HQuote (A_HQuote:'Char -> 'Char_Expre)
 (cl: 'Char list) : 'Char_Expre erpxE_List_Expre = (
   case cl of
       []   => HL (LpNil)
   | he::ta => HL (LpCons (
-      (EInject (A_HInject he)),
-      (EInject ((AList_HInject A_HInject) ta))
+      (EInject (A_HQuote he)),
+      (EInject ((AList_HQuote A_HQuote) ta))
     ))
 );
 
 fun String_to_Expre (s:String.t) : String.Expre =
-  (SH_id (AList_HInject numeral (explode s)));
+  (SH_id (AList_HQuote numeral (explode s)));
 
 *******)
 
@@ -398,7 +398,7 @@ list of chars has special printer.
 
 (*
     HVar w => "todo later111" (*a variable of a variable*)
-  | HInject ((*stri*) s) => (Char_List_toString s)
+  | HQuote ((*stri*) s) => (Char_List_toString s)
   | HLazy _ => "todo later222"
 
 fun Char_List_dStr (:Char_Expre sion) : string =
@@ -646,7 +646,7 @@ fun String_Expre_dStr (dsz:dStr.state) (sh:String_Expre) : string = (*transparen
 (*
   case sh of
     HVar    (ev:Variable_Expression) => Variable_Expression_dStr (aqreset dsz:dStr.state) ev (
-  | HInject (ec:'a_Expression (*Expression*)) =>
+  | HQuote (ec:'a_Expression (*Expression*)) =>
       (
         ae_dStr (dsz:dStr.state) ec
       )
@@ -799,7 +799,7 @@ fun Name_Expression_Expre_dStr
   (aeh: Name_Expre sion expre)
   : string = (
     case aeh of
-      HInject (ec:Name_Expre sion) =>
+      HQuote (ec:Name_Expre sion) =>
         Expression_surround (aqreset dsz) (
           ae_dStr (dsz:dStr.state) ec
         )
@@ -917,7 +917,7 @@ fun liftUpNameExpression
     (**
     case nh of 
       IName_Expre of sh =>
-        (EInject (IVariable_Expre (HInject )))
+        (EInject (IVariable_Expre (HQuote )))
     **)
   | ELazy (nee:Name_Expre sion expre sion) =>
     (ERROR "liftUpNameExpression: ELazy, WIP")
@@ -989,7 +989,7 @@ fun withtyp_variable_dStr
     Name.Expression.dStr (set_stored_typ (TName_Expression) dsz) ne
 **)
     (** works
-    Name.Expression.Expression.dStr (set_stored_typ (TName_Expression_Expression) dsz) (EInject (HInject ne))
+    Name.Expression.Expression.dStr (set_stored_typ (TName_Expression_Expression) dsz) (EInject (HQuote ne))
     **)
     
     (**)
@@ -1768,7 +1768,7 @@ fun Expression_Expre_dStr
   (aeh:'a_Expression expre)
   : string = (
     case aeh of
-      HInject (ec:'a_Expression) =>
+      HQuote (ec:'a_Expression) =>
         Expression_surround (aqreset dsz) (
           ae_dStr ((flagoff (innerflagoff dsz)):dStr.state) ec
         )
@@ -1880,7 +1880,7 @@ fun
            ^ (Variable.Expression.dStr dsz ev)
            ^ ")"
       ** **)
-    | HInject (ec:'a_Expression (*Expression*)) =>
+    | HQuote (ec:'a_Expression (*Expression*)) =>
       (**  Or, if get rid of Expression_surround above, 
              "EInject"
            ^ "("
@@ -2115,12 +2115,12 @@ val hlc1 : Char.List.Expre      = Char_List2Char_List_Expre lc1;
 val elc1 : Char.List.Expre sion = EInject hlc1;
 PolyML.print_depth default_depth;
 (*
-val ecl1 = EInject (HInject lc1);
+val ecl1 = EInject (HQuote lc1);
 *)
 val _ = meta_test "print (general_Char_List_Expression_dStr dStr_init elc1)";
 
 (* todo
-val es1 = EInject (HInject s1);
+val es1 = EInject (HQuote s1);
 *)
 PolyML.print_depth 1;
 (***** USUAL TODO
@@ -2163,8 +2163,8 @@ Principle:
 (*#$#$%$#$%$#$%*)
 val CEInject = EInject;
 val CELazy = ELazy;
-(*val PEQuote = EInject o HInject;*)
-(*val EQuote = EInject o HInject;*)
+(*val PEQuote = EInject o HQuote;*)
+(*val EQuote = EInject o HQuote;*)
 
 (* Constants: *)
 val CHc        : Class.Expre = HC Cpc       ;
@@ -2809,13 +2809,13 @@ fun Iota  v f =  CIota (LPredicate_id (LTpDef (LBind v f)));
 (**
 (for "'Class_Truth_Fn_Expression_EXPRESSION" variant of the implementation)
 **)
-fun Class v f = CKappa (EInject (HInject (Fm_LBound_id (LBind v (EInject (HInject f))))));
+fun Class v f = CKappa (EInject (HQuote (Fm_LBound_id (LBind v (EInject (HQuote f))))));
 **)
 
 (**
 (for "'Class_Truth_FUNEX" variant of the implementation)
 **)
-fun Class v f = CKappa (Fm_LBound_id (LBind v ((*EInject*) ((*HInject*) f))));
+fun Class v f = CKappa (Fm_LBound_id (LBind v ((*EInject*) ((*HQuote*) f))));
 
 (*
 erpxE_LBound_Expre
@@ -2835,7 +2835,7 @@ fun Class_new v f = (
         )
       )
     , 
-      (EInject (HInject f))
+      (EInject (HQuote f))
     )
   )))
   )))
@@ -3424,7 +3424,7 @@ fun colfofx col (f:string) (x:string) : string =
 
 fun Small_Type_Expression_pp (dsz:dStr.state)
   (
-    (EInject (HInject
+    (EInject (HQuote
       (EInject (HSI smty)
     ))
   ) : Small_Col_Expre sion expre sion)
@@ -4772,7 +4772,7 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
 **)
 (**REJECTED
 (** older **)
-  | CpKappa (EInject (HInject (Fm_LBound_id (LBound_id ((**AnyBind**) (LVariable_id v,f)))))) =>
+  | CpKappa (EInject (HQuote (Fm_LBound_id (LBound_id ((**AnyBind**) (LVariable_id v,f)))))) =>
 **)
   | CpKappa (Fm_LBound_id (LBound_id ((**AnyBind**) (LVariable_id v,f)))) =>
 (*
@@ -6094,7 +6094,7 @@ fun expre_isFree
   (hec:''a_expression expre)
   : bool = (
   case (hec:''a_expression expre) of
-    HInject ( ei : ''a_expression) =>
+    HQuote ( ei : ''a_expression) =>
       (a_expression_isFree ifz ei)
       (*sion_isFree Variable.Expre.isFree ifz ei*)
 (****
@@ -6353,7 +6353,7 @@ fun Class_Expre_isFree
 **)
 (**REJECTED1
 (**older**)
-    | CpKappa (EInject (HInject B)) => (Fm_LBound_isFree ifz B)
+    | CpKappa (EInject (HQuote B)) => (Fm_LBound_isFree ifz B)
 **)
     | CpKappa B => (Fm_LBound_isFree ifz B)
 (**REJECTED2
@@ -7273,12 +7273,12 @@ in
     | CpKappa B => Option.map CpKappa (LPredicate.simSubst (ssz:simSubst.state) B)
 **)
 (**REJECTED1
-    | CpKappa (EInject (HInject B)) => (
-        Option.map (CpKappa o EInject o HInject) (Fm_LBound_simSubst (ssz:simSubst.state) B)
+    | CpKappa (EInject (HQuote B)) => (
+        Option.map (CpKappa o EInject o HQuote) (Fm_LBound_simSubst (ssz:simSubst.state) B)
       )
 **)
     | CpKappa B => (
-        Option.map (CpKappa (*o EInject o HInject*)) (Fm_LBound_simSubst (ssz:simSubst.state) B)
+        Option.map (CpKappa (*o EInject o HQuote*)) (Fm_LBound_simSubst (ssz:simSubst.state) B)
       )
 
 (*CLam
@@ -7638,7 +7638,7 @@ fun Stmt_Expression th tGamma tB = (EInject (HA (ApStmt (th,tGamma,tB))));
 
 
 fun cheat_Stmt_Expression wau l f = (Stmt_Expression wau l f);
-fun Fm_EQuote pe = EInject (HInject pe);
+fun Fm_EQuote pe = EInject (HQuote pe);
 
 (** Rule: Weakening **)
 fun Weakening_Stmt_Expression (A:Truth.Expression(* expression*)) ((EInject (HA (ApStmt (th, tGamma, tB)))):Stmt.Expression) : Stmt.Expression =
@@ -7736,10 +7736,10 @@ fun Ident_Stmt_Expression
   (tA:Truth.Expression(* expression*)) : Stmt.Expression =
 (*
   case eeA of
-    (EInject (HInject tA)) =>
+    (EInject (HQuote tA)) =>
 *)
   let
-    val eeA = (EInject (HInject tA))
+    val eeA = (EInject (HQuote tA))
   in
     EInject (HA (ApStmt (th, Ctx_EQuote (XCtx [tA]), eeA)))
   end;
@@ -7770,7 +7770,7 @@ fun Cut_Stmt_Expression
   (case l2 of
     [] => ERROR "There are no assumptions in the Ctx.Expression of T2."
   | tA' :: C2 =>
-  (if not(Truth.Expression.Expression.eq tA (EInject (HInject tA'))) then
+  (if not(Truth.Expression.Expression.eq tA (EInject (HQuote tA'))) then
     ERROR "Formulas A and A' are different."
   else
     (EInject ( HA
@@ -7791,17 +7791,17 @@ fun ImplTerm (tA:Truth.Expression expression) (tB:Truth.Expression expression) :
 (*EInject (Ctx_t2Expre_tmp !*)
 
 fun liftNullary consta : Truth.Expression expression =
-  EInject (HInject consta);(*?*)
+  EInject (HQuote consta);(*?*)
 
 fun liftUnaryTerm oper (tA:Truth.Expression expression) : Truth.Expression expression =
   case tA of
-    EInject (HInject fA) => EInject (HInject (oper fA))
+    EInject (HQuote fA) => EInject (HQuote (oper fA))
   | _         => raise (excErr "WIP: liftUnaryTerm")
 ;
 
 fun liftBinaryTerm oper (tA:Truth.Expression expression) (tB:Truth.Expression expression) : Truth.Expression expression =
   case (tA,tB) of
-    (EInject (HInject fA), EInject (HInject fB)) => EInject (HInject (oper fA fB))
+    (EInject (HQuote fA), EInject (HQuote fB)) => EInject (HQuote (oper fA fB))
   | (_,_)                  => raise (excErr "WIP: liftBinaryTerm")
 ;
 (*
@@ -7818,7 +7818,7 @@ fun ExisTerm vty = liftUnaryTerm (Exis vty);
 
 fun Truth_Expression_Expression_subst (va:Large.Obj.Expression) (lvl:Nat.t) (xm:Variable) x =
   case x of
-    EInject (HInject fA) =>  Option.map (EInject o HInject) (Truth_Expression_subst va lvl xm fA)
+    EInject (HQuote fA) =>  Option.map (EInject o HQuote) (Truth_Expression_subst va lvl xm fA)
   | _         => raise (excErr "WIP: Truth_Expression_Expression_subst")
 ;
 
@@ -7840,7 +7840,7 @@ fun ImplL_Stmt_Expression
   (EInject (HA (ApStmt (Fau , tGamma1, eeA))):Stmt.Expression)
   (EInject (HA (ApStmt (Fau', tGamma2, eeC))):Stmt.Expression)
   : Stmt.Expression = (EInject (HA (
-  case eeA of (EInject (HInject tA)) =>
+  case eeA of (EInject (HQuote tA)) =>
   case (tGamma1, tGamma2) of
     (EInject (Ctx_t2Expre_tmp gamma1),
      EInject (Ctx_t2Expre_tmp gamma2)) => (
@@ -7879,7 +7879,7 @@ fun ImplR_Stmt_Expression
     [] => ERROR "ImplR: There are no assumptions in the Ctx."
   | tA :: l => (
   ApStmt (Fau, Ctx_EQuote (XCtx l),
-  (ImplTerm (EInject (HInject tA)) tB))))
+  (ImplTerm (EInject (HQuote tA)) tB))))
 )
   )))
 ;
@@ -7960,7 +7960,7 @@ fun OrL_Stmt_Expression
   (case g2 of
     (XCtx Ant2) =>
 
-  case eeA of (EInject (HInject tA)) =>
+  case eeA of (EInject (HQuote tA)) =>
   case (tGamma1, tGamma2) of
     (EInject (Ctx_t2Expre_tmp gamma1),
      EInject (Ctx_t2Expre_tmp gamma2)) => (
@@ -8005,7 +8005,7 @@ fun OrL_Stmt_Expression
 ((A /\ B), l |- C)
 **)
 fun And1L_Stmt_Expression
-  ((EInject (HInject tB)):Truth.Expression.Expression)
+  ((EInject (HQuote tB)):Truth.Expression.Expression)
   (s:Stmt.Expression)
   : Stmt.Expression =
   (case s of
@@ -8040,7 +8040,7 @@ fun And1L_Stmt_Expression
 ((A /\ B), l |- C)
 **)
 fun And2L_Stmt_Expression
-  ((EInject (HInject tA)):Truth.Expression.Expression)
+  ((EInject (HQuote tA)):Truth.Expression.Expression)
   (s:Stmt.Expression)
   : Stmt.Expression =
   (case s of
@@ -8127,10 +8127,10 @@ fun NegL_Stmt_Expression
   (case tGamma1 of
     (EInject (Ctx_t2Expre_tmp (XCtx Ant1))) =>
   (case tKon1 of
-    (EInject (HInject eA)) =>
+    (EInject (HQuote eA)) =>
   (*DEK
   case s of
-    (ApStmt (wau1, (Ctx_EQuote (XCtx Ant1)), (EInject (HInject tA)))) =>
+    (ApStmt (wau1, (Ctx_EQuote (XCtx Ant1)), (EInject (HQuote tA)))) =>
   *)
       Stmt_Expression wau1 (Ctx_EQuote (XCtx ((Neg(*Term*) eA)::Ant1))) tf
   ))))
@@ -8153,7 +8153,7 @@ fun NegR_Stmt_Expression
   (case tGamma1 of
     (EInject (Ctx_t2Expre_tmp (XCtx Ant1))) =>
   (case tKon1 of
-    (EInject (HInject eA)) =>
+    (EInject (HQuote eA)) =>
 (*
   (case s of
     (ApStmt (wau, (Ctx_EQuote (XCtx Ant)), (Fm_EQuote tKon))) =>
@@ -8163,7 +8163,7 @@ fun NegR_Stmt_Expression
     (case Ant1 of
       [] => ERROR "NegR: empty context!"
     | tA::l =>
-      Stmt_Expression wau1 (Ctx_EQuote (XCtx l)) (NegTerm (EInject (HInject tA)))
+      Stmt_Expression wau1 (Ctx_EQuote (XCtx l)) (NegTerm (EInject (HQuote tA)))
     )
   | _ => ERROR "NegR: not a contradiction!"
   )))))
@@ -8191,9 +8191,9 @@ fun ForaL_Stmt_Expression
   (case tGamma of
     (EInject (Ctx_t2Expre_tmp (XCtx Atxl))) =>
   (case tBe of
-    (EInject (HInject tB)) =>
+    (EInject (HQuote tB)) =>
   (case tAe of
-    (EInject (HInject tA)) =>
+    (EInject (HQuote tA)) =>
 (*
   case d of
     (ApStmt (wau, (Ctx_EQuote (XCtx Atxl)), tB)) =>
@@ -8243,9 +8243,9 @@ fun ExisR_Stmt_Expression
   (case tGamma of
     (EInject (Ctx_t2Expre_tmp (XCtx l))) =>
   (case tBe of
-    (EInject (HInject Atx)) =>
+    (EInject (HQuote Atx)) =>
   (case tAe of
-    (EInject (HInject tA)) =>
+    (EInject (HQuote tA)) =>
 (*
   case d of
     (ApStmt (wau, (Ctx_EQuote (XCtx l)), Atx)) =>
@@ -8283,9 +8283,9 @@ fun ForaR_Stmt_Expression
   (case tGamma of
     (EInject (Ctx_t2Expre_tmp (XCtx l))) =>
   (case tAyxe of
-    (EInject (HInject Ayx)) =>
+    (EInject (HQuote Ayx)) =>
   (case tAe of
-    (EInject (HInject tA)) =>
+    (EInject (HQuote tA)) =>
 (*
   case d of
     (ApStmt (wau, (Ctx_EQuote (XCtx l)), tAyx)) =>
@@ -8337,9 +8337,9 @@ fun ExisL_Stmt_Expression
   (case tGamma of
     (EInject (Ctx_t2Expre_tmp (XCtx tAyxl))) =>
   (case tBe of
-    (EInject (HInject tB)) =>
+    (EInject (HQuote tB)) =>
   (case tAe of
-    (EInject (HInject tA)) =>
+    (EInject (HQuote tA)) =>
 (*
     case d of
       (ApStmt (wau, (Ctx_EQuote (XCtx tAyxl)), tB)) =>
@@ -8593,7 +8593,7 @@ fun Credo_Stmt_Expression
   case GFPrA of
     (EInject (HA (ApStmt ps))) =>
   case ps of
-    (th, (EInject (Ctx_t2Expre_tmp (XCtx l))), (EInject (HInject (EInject (HP FPrA))))) =>
+    (th, (EInject (Ctx_t2Expre_tmp (XCtx l))), (EInject (HQuote (EInject (HP FPrA))))) =>
       (
       if (th = Fau) then
         (
@@ -8628,9 +8628,9 @@ fun MP_Stmt_Expression
   (AtoB:Stmt.Expression)
   : Stmt.Expression =
   case A of
-    (EInject (HA (ApStmt (th, (EInject (Ctx_t2Expre_tmp (XCtx l1))), (EInject (HInject eFA1)))))) =>
+    (EInject (HA (ApStmt (th, (EInject (Ctx_t2Expre_tmp (XCtx l1))), (EInject (HQuote eFA1)))))) =>
   case AtoB of
-    (EInject (HA (ApStmt (th1, (EInject (Ctx_t2Expre_tmp (XCtx l2))), (EInject (HInject eFAtoB )))))) =>
+    (EInject (HA (ApStmt (th1, (EInject (Ctx_t2Expre_tmp (XCtx l2))), (EInject (HQuote eFAtoB )))))) =>
   if th = th1 then
   case eFA1 of
     (EInject (HP FA1)) =>
@@ -8798,10 +8798,10 @@ fun ComprAx_Stmt_Expression
   : Stmt.Expression =
   case bphi of
   (**fun  LBind x y = ( LBound_id ((**AnyBind**) (x,y))); *)
-    (LBound_id ((**AnyBind**) ((LVariable_id W'), ((*EInject*) ((*HInject*) phi))))) =>
+    (LBound_id ((**AnyBind**) ((LVariable_id W'), ((*EInject*) ((*HQuote*) phi))))) =>
   let
     val W = CEVar W';
-    val f = (Iff (In W (CKappa ((*EInject*) ((*HInject*) (Fm_LBound_id bphi))))) (And (Set W) phi))
+    val f = (Iff (In W (CKappa ((*EInject*) ((*HQuote*) (Fm_LBound_id bphi))))) (And (Set W) phi))
   in
     Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote f)
   end
@@ -9372,7 +9372,7 @@ fun Ident_tac_va (x:Thm list) : Thm =
 
 fun Ident_tac ((EInject (HA (ApStmt (th,(EInject (Ctx_t2Expre_tmp (XCtx c))),tfe)))):Goal) : Goal list * Validation =
   case tfe of
-    (EInject (HInject tf)) =>
+    (EInject (HQuote tf)) =>
   if Truth.Expression.Expression.eq tfe (Fm_EQuote (hd c)) then
     ([],
       (
@@ -9418,7 +9418,7 @@ val ImplR_tac_val : Validation = (
 
 fun ImplR_tac (g:Goal) : Goal list * Validation = (
   case g of
-    (EInject (HA (ApStmt (th, (EInject (Ctx_t2Expre_tmp (XCtx Ant))), (EInject (HInject (EInject (HP Kon)))))))) => (
+    (EInject (HA (ApStmt (th, (EInject (Ctx_t2Expre_tmp (XCtx Ant))), (EInject (HQuote (EInject (HP Kon)))))))) => (
     case Kon of
       TpImpl (X,Y) => (
       [
@@ -9471,7 +9471,7 @@ fun NegR_tac (g:Goal) : Goal list * Validation = (
     (
       th,
       (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
-      (EInject (HInject (EInject (HP Kon))))
+      (EInject (HQuote (EInject (HP Kon))))
     )
     ))) => (
     case Kon of
@@ -9518,7 +9518,7 @@ fun ForaR_tac (y:Variable)(*(ty:Large.Col.Expression(*Type*))*)(g:Goal) : Goal l
     (
      th,
      (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
-     (EInject (HInject (EInject (HP Kon))))
+     (EInject (HQuote (EInject (HP Kon))))
     )
     ))) =>
 
@@ -9673,7 +9673,7 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation =
     (
       (th),
       (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
-      (EInject (HInject (EInject (HP B))))
+      (EInject (HQuote (EInject (HP B))))
     )
     ))) =>
   (case Ant of
@@ -9700,7 +9700,7 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation =
             (
               th,
               (Ctx_EQuote (XCtx (((*Fm_EQuote*) Ayx)::l))),
-              (EInject (HInject (EInject (HP B))))
+              (EInject (HQuote (EInject (HP B))))
             )
           )))
       in
@@ -9764,7 +9764,7 @@ fun ForaL_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
     (
       (th),
       (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
-      (EInject (HInject (EInject (HP Kon))))
+      (EInject (HQuote (EInject (HP Kon))))
     )
     ))) =>
   (case Ant of
@@ -9790,7 +9790,7 @@ fun ForaL_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
           (
             (th),
             (Ctx_EQuote (XCtx (((*Fm_EQuote*) Atx)::l))),
-            (EInject (HInject (EInject (HP Kon))))
+            (EInject (HQuote (EInject (HP Kon))))
           )
         )))
       in
@@ -9829,7 +9829,7 @@ fun ExisR_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
     (
       (th),
       (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
-      (EInject (HInject (EInject (HP Kon))))
+      (EInject (HQuote (EInject (HP Kon))))
     )
     ))) =>
 (**DEL
@@ -9881,7 +9881,7 @@ fun AndR_tac (g:Goal) : Goal list * Validation = (
     (
       (th),
       (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
-      (EInject (HInject (EInject (HP Kon))))
+      (EInject (HQuote (EInject (HP Kon))))
     )
     ))) => (
     case Kon of
@@ -10503,7 +10503,7 @@ fun ImplRE (t:Thm) : Thm =
       (
         th,
         l,
-        (EInject (HInject (EInject (HP (TpImpl (A,B))))))
+        (EInject (HQuote (EInject (HP (TpImpl (A,B))))))
       )
     ))) => (
   let
@@ -10654,7 +10654,7 @@ else
 
 fun and_elim1_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
-    (EInject (HA (ApStmt (theo, l, (EInject(HInject(EInject(HP(TpAnd (A,B)))))))))) =>
+    (EInject (HA (ApStmt (theo, l, (EInject(HQuote(EInject(HP(TpAnd (A,B)))))))))) =>
       impl_to_infer (InCtx (ctx_of th) (ImplR (And1L (Fm_EQuote B) (Ident theo ((*Fm_EQuote*) A)))) ) th
   | _ => raise (excErr "alert")
 ;
@@ -10684,7 +10684,7 @@ else
 
 fun and_elim2_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
-    (EInject (HA (ApStmt (theor, l, (EInject(HInject(EInject(HP (TpAnd (A,B)))))))))) =>
+    (EInject (HA (ApStmt (theor, l, (EInject(HQuote(EInject(HP (TpAnd (A,B)))))))))) =>
       impl_to_infer (InCtx l (ImplR (And2L (Fm_EQuote A) (Ident theor ((*Fm_EQuote*) B))))) th
   | _ => raise (excErr "alert")
 ;
@@ -10770,7 +10770,7 @@ l |- (phi --> psi)
 
 fun iff_elim_right_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
-    (EInject (HA (ApStmt (theor, l, (EInject(HInject(EInject(HP (TpIff (A,B)))))))))) =>
+    (EInject (HA (ApStmt (theor, l, (EInject(HQuote(EInject(HP (TpIff (A,B)))))))))) =>
       (and_elim1_I (impl_to_infer (Weak l (iff_elim2 A B)) th))
   | _ => raise (excErr "alert")
 ;
@@ -10806,7 +10806,7 @@ l |- (psi --> phi)
 (* later *)
 fun iff_elim_left_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
-    (EInject (HA (ApStmt (theor, tga, (EInject(HInject(EInject(HP (TpIff (A,B)))))))))) =>
+    (EInject (HA (ApStmt (theor, tga, (EInject(HQuote(EInject(HP (TpIff (A,B)))))))))) =>
       (and_elim2_I (impl_to_infer (Weak tga (iff_elim2 A B)) th))
   | _ => raise (excErr "alert")
 ;
@@ -10845,7 +10845,7 @@ fun inst (va:Large.Obj.Expression)(th:Thm): Thm =
       (
         theor,
         tga,
-        (EInject (HInject (EInject (HP (
+        (EInject (HQuote (EInject (HP (
 (**DEL
           TpFora (
             ty,

@@ -29,7 +29,7 @@ fun ESucc (en: Nat_Expression) : Nat_Expression = EInject (HSucc en);
 
 (* Avoid this:
 "
-val HEZero : Nat_Expression Expre      = HInject  EZero; (*transparent*)
+val HEZero : Nat_Expression Expre      = HQuote  EZero; (*transparent*)
 val EEZero : Nat_Expression_Expression = EInject HEZero;
 "
 Use "EQuote" instead.
@@ -66,7 +66,7 @@ val ev3plus1 : Nat_Expression      =  EVar (name "n_1");
 *)
 (*
 fun name (s:string) : Variable  =
-  vari (EInject (String_HInject (string2String s)));
+  vari (EInject (String_HQuote (string2String s)));
 
 *)
 (* </tests> *)
@@ -235,7 +235,7 @@ and
   Nat_t2Expression x = EInject (Nat_t2Expre x)
 ;
 
-fun Nat_EQuote n = EInject (HInject n);
+fun Nat_EQuote n = EInject (HQuote n);
 
 (**  For Every type afunction from an object to its expression **)
 

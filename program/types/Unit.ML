@@ -37,7 +37,7 @@ no need?
 val Unit_Expression_dStr_ref            :
    (Unit_Expression            -> string           ) ref = ref blank_dStr;
 *)
-fun Unit_EQuote n = EInject (HInject n);
+fun Unit_EQuote n = EInject (HQuote n);
 
 val Unit_Expression_Expression_dStr_ref :
    (dStr_state -> Unit.Expression.Expression -> string           ) ref =
