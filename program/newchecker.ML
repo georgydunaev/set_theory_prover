@@ -512,7 +512,7 @@ fun asdfg (x: (Char.List.Expre sion) ) : (Char.List.Expre sion) =
     EVar   (v:Variable) => EVar v
   | EInject (clh) =>  EInject (Char.List.Expre_id clh)
   | ELazy   u => ERROR "laterrr"
-  | EVal   (va:Large.Obj.Expression) => EVal va
+  | ELOS   (va:Large.Obj.Expression) => ELOS va
 ;
 *********************)
 
@@ -921,8 +921,8 @@ fun liftUpNameExpression
     **)
   | ELazy (nee:Name_Expre sion expre sion) =>
     (ERROR "liftUpNameExpression: ELazy, WIP")
-  | EVal  (loe:Large_Obj_Expre sion) =>
-    (ERROR "liftUpNameExpression: EVal, WIP")
+  | ELOS  (loe:Large_Obj_Expre sion) =>
+    (ERROR "liftUpNameExpression: ELOS, WIP")
   | ESubst (
         ( ne:     Name_Expre sion)
       , (loe:Large_Obj_Expre sion)
@@ -1725,7 +1725,7 @@ fun sion_dStr (*_hlp*)
       (EInject___sion_dStr orig_typ dsz a_Expre_dStr c)
   | ELazy (y:'a_Expre sion expre sion) =>
       (ELazy___sion_dStr orig_typ a_EE_dStr (flagoff dsz) y)
-  | EVal loe => (
+  | ELOS loe => (
       let
         val loety = TLOE (*TTerm*) (**???**)
           (** a.k.a. TLarge_Obj_Expression **)
@@ -2190,7 +2190,7 @@ val CHCard                = HC o CpCard;
 val CHEnc                 = HC o CpEnc  ;
 *)
 (* optional, it is not used:
-val CVal                  = HC o CpVal;
+val CLOS                  = HC o CpVal;
 *)
 (* Constants: *)
 val Cc        : Class.Expression = CEInject ( CHc       );
@@ -2211,8 +2211,8 @@ val CEnc   = CEInject o CHEnc  ;
 val CEVar       = CEInject o CHVar;
 val CELazy = CEInject o CHAntiquote;
 *)
-(*val CVal       = CEInject o CHVal;*)
-val CVal       = EVal;
+(*val CLOS       = CEInject o CHVal;*)
+val CLOS       = ELOS;
 (*
 val OpClass      = TLarge LClass;
 *)
@@ -3027,7 +3027,7 @@ fun ghjk (pe : LPredicate_Expre sion) : Truth.Expression LBound  = (
   case pe of
     EVar  (_:Variable) => ERROR "ghjk: error in EVar: not implemented"
   | ELazy (_: Large_Col_Expre sion expre sion) => ERROR "ghjk: error in ELazy: not implemented"
-  | EVal  (_: Large.Obj.Expression) => ERROR "ghjk: error in EVal: not implemented"
+  | ELOS  (_: Large.Obj.Expression) => ERROR "ghjk: error in ELOS: not implemented"
   | EInject (HLD (LBound_id pelb)) => pelb
 );
 
@@ -3047,7 +3047,7 @@ in
   case lte of
     EVar  (_:Variable) => ERROR "sem: error in EVar: not implemented"
   | ELazy (_: Large_Col_Expre sion expre sion) => ERROR "sem: error in ELazy: not implemented"
-  | EVal  (_: Large.Obj.Expression) => ERROR "sem: error in EVal: not implemented"
+  | ELOS  (_: Large.Obj.Expression) => ERROR "sem: error in ELOS: not implemented"
   | EInject (HLI cy) => (
   case cy of
   (**  pre-defined conglomerates: **)
@@ -3361,7 +3361,7 @@ fun Small_Type_pp (dsz:dStr.state) (smty:Small_Type) : string =
 (* del, use variable instead
   | CMetaType t => !Class_Expression_dStr_ref bound t
 *)
-(* todo | CVal2Type => *)
+(* todo | CLOS2Type => *)
 ;
 *)
 
@@ -3493,7 +3493,7 @@ and
   ( * string_termquote * ) (Large_Type_pp (cntinc dsz ) a ) ^ "Term"
   *)
     | ELazy att => (ERROR "WIP: Large_TypeTerm_pp: ELazy")
-    | EVal  va  => (ERROR "WIP: Large_TypeTerm_pp: EVal")
+    | ELOS  va  => (ERROR "WIP: Large_TypeTerm_pp: ELOS")
   (*string_termantiq (TermTerm_dStr tty att_pp (cntdec dsz ) att )*)
 ;
 
@@ -3759,8 +3759,8 @@ fun
   | (EInject hva) => half_typeof hva
   | ELazy  _(* :'a_expre sion expre sion*) =>
       (ERROR "typeof: ELazy (not implemented yet)")
-  | EVal   _(* : Large_Obj_Expre sion*) =>
-      (ERROR "typeof: EVal (not implemented yet)")
+  | ELOS   _(* : Large_Obj_Expre sion*) =>
+      (ERROR "typeof: ELOS (not implemented yet)")
   (*| _       => (ERROR "typeof: ?") *)
 );
 
@@ -3943,9 +3943,9 @@ in
 (*
 | EELazy att => string_termantiq (TermTermTerm_dStr tty att_dStr (cntdec dsz) att )
 *)
-  | EEVal       va  => colfofx (ref Cyan) ("EEVal") (!Large_Obj_Expression_dStr_ref dsz va)
+  | EELOS       va  => colfofx (ref Cyan) ("EELOS") (!Large_Obj_Expression_dStr_ref dsz va)
 (*
-    (Colorise (ref Cyan) ("EEVal"))
+    (Colorise (ref Cyan) ("EELOS"))
     ^"("^(!Large.Obj.Expression.dStr_ref dsz va)^")"
 *)
 end
@@ -3962,8 +3962,8 @@ in
     EVar       v   => TyVariableCond_toString dsz (TyVariable_id (v,ty)) (*(VarOc_toString ty false) (dsz:dStr.state) v*)
   | EInject (*todo!!!!   a*)   => string_termquote     (a_dStr (cntinc dsz) a )
   | ELazy att => string_termantiq (TermTerm_dStr tty att_dStr (cntdec dsz) att )
-  | EVal       va  =>
-    (Colorise (ref Cyan) ("EVal"))
+  | ELOS       va  =>
+    (Colorise (ref Cyan) ("ELOS"))
      ^"("^(!Large.Obj.Expression.dStr_ref dsz va)^")"
 end
 );
@@ -4999,7 +4999,7 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
   (*^(Large_Col_Expression_dStr bound (typeof va))*)
   (*^"("^(Large_Obj_Expression_dStr bound (TValue ty))^")"*)
 (**?
-  | CpVal va  => "CVal("^(Large_Obj_Expression_dStr (dsz:dStr.state) va)^")"
+  | CpVal va  => "CLOS("^(Large_Obj_Expression_dStr (dsz:dStr.state) va)^")"
 **)
 (*
   | CShift ts => Shift_dStr (Class.Expression.dStr) (dsz:dStr.state) ts
@@ -6093,7 +6093,7 @@ in
   | ELazy   (att:''a_expre sion expression) =>
          (ERROR "sion_isFree: not yet implemented(1)")
 (*| _ => (ERROR "sion_isFree: not yet implemented(2)")*)
-  | EVal va =>
+  | ELOS va =>
       (Large.Obj.Expression.isFree (ifz:isFree.state) va)
 end;
 
@@ -6467,7 +6467,7 @@ fun Class_Expression_isFree (ifz:isFree.state) (t:Class.Expression) : bool =
     Expression_isFree Class_Expression_isFree (ifz:isFree.state) ct
     | EInject ht =>
         Class_Expre_isFree (ifz:isFree.state) (HC ht:Class.Expre)
-    | EVal va  => Large_Obj_Expression_isFree (ifz:isFree.state) va
+    | ELOS va  => Large_Obj_Expression_isFree (ifz:isFree.state) va
     )
   end
 ;
@@ -7276,7 +7276,7 @@ in
     (*TODO(Class.Expression.Variable_simSubst (ssz:simSubst.state) v)*)
   | ELazy (ct:Class.Expression expression) =>
       Option.map CELazy (Expression_simSubst  Class_Expression_spec Class.Expression.simSubst (ssz:simSubst.state) ct)
-  | EVal        va => Option.map EVal  (Large.Obj.Expression.simSubst   (ssz:simSubst.state) va)
+  | ELOS        va => Option.map ELOS  (Large.Obj.Expression.simSubst   (ssz:simSubst.state) va)
   | (EInject (HC hu)) => Option.map (EInject o HC) (
     case hu of
       Cpc       => SOME Cpc
@@ -11584,17 +11584,17 @@ fun copyContentBetweenMarkers inputFileName =
 fun CMetaTruth_Expression
     (t:Class.Expression)
     : Truth.Expression =
-    EVal (EInject (HLO (VDec (t,TTruth)))); (* == (DecTruth_Expression t) *)
+    ELOS (EInject (HLO (VDec (t,TTruth)))); (* == (DecTruth_Expression t) *)
 
 fun CMetaClass
     (t:Class.Expression)
     : Class.Expression =
-    EVal (EInject (HLO (VDec (t,TClass)))); (* == (DecClass t)    *)
+    ELOS (EInject (HLO (VDec (t,TClass)))); (* == (DecClass t)    *)
 
 fun CMetaTruth_Expression_Expression
     (t:Class.Expression)
     : Truth.Expression.Expression =
-    EVal (EInject (HLO (VDec (t,TTruth_Expression)))); (* == (DecTruth_Expression t) *)
+    ELOS (EInject (HLO (VDec (t,TTruth_Expression)))); (* == (DecTruth_Expression t) *)
 
 val CDecTruth_Expression_Expression = CMetaTruth_Expression_Expression;
 val CDecTruth_Expression     = CMetaTruth_Expression;

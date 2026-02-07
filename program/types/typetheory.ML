@@ -1953,10 +1953,10 @@ and
   (** Constructor "ELazy" **)
   | ELazy   of 'a_expre sion expre sion (** rn to EAnti *)
   | EEval   of 'a_expre sion expre sion (** evaluates the expression under the current (local) assignement **)
-  (** Constructor "EVal":
+  (** Constructor "ELOS":
   simulates
   **)
-  | EVal    of Large_Obj_Expre sion (** ELOD "large object simulates"**)
+  | ELOS    of Large_Obj_Expre sion (** ELOD "large object simulates"**)
   (** Constructor "ESubst": **)
   (** 
   EXPLICIT SUBSTITUTION (weird one)
@@ -2035,7 +2035,7 @@ An auxillary subtype; the type of the primitive expressions of expressions:
 (reflection-related)
 **)
   'w_expression expre =
- (* This polytype must be a transformation of expre polytype, except for EVal. *)
+ (* This polytype must be a transformation of expre polytype, except for ELOS. *)
  (* Q: All of its arguments must be expressions? A: Yes. *)
  (* Q: Can it see EInject?                       A: Yes. *)
     HVar    of  Variable_Expre sion
