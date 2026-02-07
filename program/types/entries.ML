@@ -261,6 +261,26 @@ fun universal_class_def_entry () : Entry =
 fun universal_class_def () = (Entry.show ( universal_class_def_entry ()));
 
 
+
+
+
+
+
+fun subclass_def_entry () : Entry =
+{
+  field_title       = (
+      "Subclass relation"
+    ),
+  field_yty         = YDef,
+  field_opt_f       = SOME (subclass_def_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun subclass_def () = (Entry.show (subclass_def_entry ()));
+
+
+
 fun emptyset_is_subclass_thm_entry () : Entry =
 {
   field_title       = (
@@ -275,6 +295,43 @@ fun emptyset_is_subclass_thm_entry () : Entry =
 };
 
 fun emptyset_is_subclass_thm () = (Entry.show ( emptyset_is_subclass_thm_entry ()));
+
+
+
+fun in_sound_left_axm_entry () : Entry =
+{
+  field_title       = (
+      (strquote
+      "Membership respects equality from the left"
+      )
+    ),
+  field_yty         = YAxm,
+  field_opt_f       = SOME (in_sound_left_axm_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun in_sound_left_axm () = (Entry.show ( in_sound_left_axm_entry ()));
+
+
+
+fun in_sound_right_axm_entry () : Entry =
+{
+  field_title       = (
+      (strquote
+      "Membership respects equality from the right"
+      )
+    ),
+  field_yty         = YAxm,
+  field_opt_f       = SOME (in_sound_right_axm_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun in_sound_right_axm () = (Entry.show ( in_sound_right_axm_entry ()));
+
+
+
 
 
 
@@ -299,7 +356,7 @@ fun intensionality_axm_entry () : Entry =
 {
   field_title       = (
       (strquote
-      "Intensionality"
+      "Intensionality(admissible)"(**)
       )
     ),
   field_yty         = YAxm,

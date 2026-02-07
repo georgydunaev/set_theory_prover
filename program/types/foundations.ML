@@ -913,7 +913,7 @@ fun nonempty_axm () = (
     );
 
     val f = (
-      (Fora 
+      (Exis 
         (TyVariable_id (
             vx
           ,
@@ -1227,7 +1227,9 @@ fun class_comprehension_rule () = (
     val _ = print_endl ("------------------------------------------  (CCR)");
     (*val res = (inference arg);*)
     val _ = print_endl (
- "res : ((x "^sIn^"{(x:Class)|[|"^sphi^"|]}) <-> ((x set)/\\ [|"^sphi^"|]))"
+ "res : ((x"
+ ^sIn
+ ^"{(x:Class)|[|"^sphi^"|]}) <-> ((x set)/\\[|"^sphi^"|]))"
     );
 (**
     val _ = print "res : ";
@@ -1611,6 +1613,83 @@ fun universal_class_def_f () = (
   end
 );
 
+
+fun subclass_def_f () = (
+  let
+    open GlobVar;
+
+    val XsubY : Truth.Expression = (
+      (EInject (HP (TpSub (
+        (EVar vX)
+      ,
+        (EVar vY)
+      ))))
+    );
+
+    val ainX : Truth.Expression = (
+      (EInject (HP (TpIn (
+        (EVar va)
+      ,
+        (EVar vX)
+      ))))
+    );
+
+    val ainY : Truth.Expression = (
+      (EInject (HP (TpIn (
+        (EVar va)
+      ,
+        (EVar vY)
+      ))))
+    );
+
+    
+    val rhs : Truth.Expression = (
+      (Fora (TyVariable_id (va,TClass))
+      (EInject (HP (TpImpl (
+        ainX
+      ,
+        ainY
+      ))))
+      )
+    );
+    
+(*
+    val YsubX : Truth.Expression = (
+      (EInject (HP (TpSub (
+        (EVar vY)
+      ,
+        (EVar vX)
+      ))))
+    );
+
+    val XeqX : Truth.Expression = (
+      (EInject (HP (TpSub (
+        (EVar vY)
+      ,
+        (EVar vX)
+      ))))
+    );
+*)
+
+    val f : Truth.Expression = (
+      (Fora (TyVariable_id (vX,TClass))
+      (Fora (TyVariable_id (vY,TClass))
+      (EInject (HP (TpIff (
+        XsubY
+      ,
+        rhs
+      ))))
+
+      )
+      )
+    );
+  in
+    f
+  end
+);
+
+
+
 fun emptyset_is_subclass_thm_f () = (
   let
     open GlobVar;
@@ -1619,11 +1698,11 @@ fun emptyset_is_subclass_thm_f () = (
       (EInject (HP (TpSub (
         (EInject (HC (CpEmptySet)))
       ,
-        (EVar vx)
+        (EVar vX)
       ))))
     );
     val f : Truth.Expression = (
-      Fora (TyVariable_id (vx,TClass))
+      Fora (TyVariable_id (vX,TClass))
       emptysubx
     );
 
@@ -1642,14 +1721,14 @@ fun emptyset_is_subclass_thm_f () = (
 
 
 
-fun extensionality_axm_f () = (
+fun in_sound_left_axm_f () = (
   let
     open GlobVar;
-
+    val vZ = vz;
     val f : Truth.Expression = (
       (Fora (TyVariable_id (vX,TClass))
       (Fora (TyVariable_id (vY,TClass))
-      (EInject (HP (TpIff
+      (EInject (HP (TpImpl
       (
         (EInject (HP (TpEq
         (
@@ -1688,16 +1767,14 @@ fun extensionality_axm_f () = (
   end
 );
 
-
-
-fun intensionality_axm_f () = (
+fun in_sound_right_axm_f () = (
   let
     open GlobVar;
 
     val f : Truth.Expression = (
       (Fora (TyVariable_id (vX,TClass))
       (Fora (TyVariable_id (vY,TClass))
-      (EInject (HP (TpIff
+      (EInject (HP (TpImpl
       (
         (EInject (HP (TpEq
         (
@@ -1731,6 +1808,129 @@ fun intensionality_axm_f () = (
       )
       )
     )
+  in
+    f
+  end
+);
+
+
+fun extensionality_axm_f () = (
+  let
+    open GlobVar;
+    val vZ = vz;
+    val f : Truth.Expression = (
+      (Fora (TyVariable_id (vX,TClass))
+      (Fora (TyVariable_id (vY,TClass))
+      (EInject (HP (TpImpl
+      (
+        (
+          (Fora (TyVariable_id (vZ,TClass))  
+      (EInject (HP (TpIff
+      (
+          (EInject (HP (TpIn (
+            (EVar vZ)
+          ,
+            (EVar vX)
+          ))))
+      ,
+          (EInject (HP (TpIn (
+            (EVar vZ)
+          ,
+            (EVar vY)
+          ))))
+      )
+      )))
+          )
+        )
+      ,
+        (EInject (HP (TpEq
+        (
+          (EVar vX)
+        ,
+          (EVar vY)
+        )
+        )))
+
+      )
+      )))
+      )
+      )
+    )
+  in
+    f
+  end
+);
+
+
+
+fun intensionality_axm_f () = (
+  let
+    open GlobVar;
+
+    val f0 : Truth.Expression = ( 
+      (EInject (HP (TpImpl
+      (
+        (
+          (Fora (TyVariable_id (vW,TClass))  
+      (EInject (HP (TpIff
+      (
+          (EInject (HP (TpIn (
+            (EVar vX)
+          ,
+            (EVar vW)
+          ))))
+      ,
+          (EInject (HP (TpIn (
+            (EVar vY)
+          ,
+            (EVar vW)
+          ))))
+      )
+      )))
+          )
+        )
+      ,
+        (EInject (HP (TpEq
+        (
+          (EVar vX)
+        ,
+          (EVar vY)
+        )
+        )))
+
+      )
+      )))
+    );
+
+val f1 = (
+      (EInject (HP (TpAnd
+      (
+          (EInject (HP (TpSet (EVar vX))))
+      ,
+          (EInject (HP (TpSet (EVar vY))))
+      )
+      )))
+);
+
+
+val f2 = (
+      (EInject (HP (TpImpl
+      (
+      f1
+      ,
+      f0
+      )
+      )))
+);
+    
+    val f : Truth.Expression = (
+      (Fora (TyVariable_id (vX,TClass))
+      (Fora (TyVariable_id (vY,TClass))
+      f2
+      )
+      )
+    );
+
   in
     f
   end
@@ -4916,6 +5116,10 @@ fun tarski_axm () = (
         "Tarski's axiom"
       )
     );
+    
+    val vX = vx;
+    val vU = vu;
+        
     val ant = (
       (EInject (HP (TpSet
       (
@@ -5702,7 +5906,6 @@ fun example_propositional_logic () = (
 
     val _ = MP_rule ();
 
-            
     val _ = (show_types:=show_types_saved);
   in
     ()
@@ -5763,7 +5966,12 @@ fun example_set_theory () = (
     *)
     val _ = empty_set_def ();
     val _ = universal_class_def ();
+    val _ = subclass_def ();
     val _ = emptyset_is_subclass_thm ();
+
+    val _ = in_sound_left_axm  ();
+    val _ = in_sound_right_axm ();
+
     val _ = extensionality_axm ();
     val _ = intensionality_axm ();
     val _ = heredity_axm ();
@@ -5884,7 +6092,7 @@ fun example_set_theory () = (
     **)    
     val _ = kuratowsky_opair_def ();
 
-    val _ = print_endl ("Special Def.:  (x "^sBinUnion^" y) = "^sUnion^"{a,b}                                       ( bad def)");
+    val _ = print_endl ("Special Def.:  (x "^sBinUnion^" y) = "^sUnion^"{x,y}                                       ( bad def)");
     val _ = print_endl ("General Def.:  (A "^sBinUnion^" B) = {(z:Class) | (z "^sIn^" A) "^sOr^" (z "^sIn^" B)}              (good def)");
     val _ = print_endl ("");
     val _ = binary_union_def ();
