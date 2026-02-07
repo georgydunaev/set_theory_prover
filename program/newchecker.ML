@@ -1768,11 +1768,19 @@ fun Expression_Expre_dStr
   (aeh:'a_Expression expre)
   : string = (
     case aeh of
-      HQuote (ec:'a_Expression) =>
+      HCode  (ec:'a_Expression) => (
+          "code"
+        ^ "("
+        ^ (
+ae_dStr ((flagoff (innerflagoff dsz)):dStr.state) ec
+          )
+        ^ ")"
+        )
+    | HQuote (ec:'a_Expression) =>
         Expression_surround (aqreset dsz) (
           ae_dStr ((flagoff (innerflagoff dsz)):dStr.state) ec
         )
-  | HSubst 
+    | HSubst 
       (
         (iaee:       'a_Expression expre sion)
       , (loee:Large_Obj_Expre sion expre sion)
@@ -5671,6 +5679,7 @@ struct
     );
 end;
 structure tmp = Assign1(Truth.Expression);
+structure tmp = Assign1(Truth.Expression.Expression);
 (****
 TODO!
 **)
@@ -6094,7 +6103,9 @@ fun expre_isFree
   (hec:''a_expression expre)
   : bool = (
   case (hec:''a_expression expre) of
-    HQuote ( ei : ''a_expression) =>
+    HCode  ( ei : ''a_expression) =>
+      (a_expression_isFree ifz ei)
+  | HQuote ( ei : ''a_expression) =>
       (a_expression_isFree ifz ei)
       (*sion_isFree Variable.Expre.isFree ifz ei*)
 (****

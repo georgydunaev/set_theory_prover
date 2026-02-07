@@ -5279,7 +5279,16 @@ fun soundness_of_T_axm () = (
       "Soundness of the theory " ^ sTau
     );
 
-
+    (**
+    val wrong_fm = (EVar vphi);
+    **)
+    val right_fm =
+      (ELazy 
+        (EInject (HCode 
+          (EVar vphi)
+        ))
+      );
+    
     val ant = (
       (EInject (HP (TpHolds
       (EInject (HA (ApStmt
@@ -5290,7 +5299,8 @@ fun soundness_of_T_axm () = (
         (*(EVar vG)*)
         empctx
       ,
-        (EVar vphi)
+        right_fm
+        (***(EVar vphi)***)
       )
       )))
       )))

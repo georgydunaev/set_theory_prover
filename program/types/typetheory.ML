@@ -1951,11 +1951,12 @@ and
   | EInject of ('a_expre) (* transparent *)
   (** It injects all constants of the type 'a_Expre. **)
   (** Constructor "ELazy" **)
-  | ELazy   of 'a_expre sion expre sion
+  | ELazy   of 'a_expre sion expre sion (** rn to EAnti *)
+  | EEval   of 'a_expre sion expre sion (** evaluates the expression under the current (local) assignement **)
   (** Constructor "EVal":
   simulates
   **)
-  | EVal    of Large_Obj_Expre sion
+  | EVal    of Large_Obj_Expre sion (** ELOD "large object simulates"**)
   (** Constructor "ESubst": **)
   (** 
   EXPLICIT SUBSTITUTION (weird one)
@@ -2003,9 +2004,11 @@ and
  *)
 and 
   'w_expression expre =
-    HCode   of 'w_expression (** It just codes an expression as an expression of an expression. **)
-  | HQuote of 'w_expression (** RENAME TO "HQuote" **)
-  (** (HQuote must be treated in a special way)
+    HCode  of 'w_expression (** HCode codes an expression as an expression of an expression. **)
+  | HQuote of 'w_expression (** HQuote just indicates a shift in syntax **)
+  (**! (HQuote must be treated in a special way) !**)
+
+  (**
   SUBSTITUTION
   EXPLICIT(?)
   (unfinished better(?) one)
