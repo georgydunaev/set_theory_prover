@@ -1257,7 +1257,7 @@ and LPredicate_t =
     ) LPredicate_p
 (************ DISCONTINUED*)
 and LPredicate_Expre = (** OVERCOMPLICATED, REMOVE
-Reason: Since LPredicate is already consists of expressions, it is possible to use "ELazy". If necessary, it's use can be hidden via the "display trick", like in Kappa, Descriptors, Quantifiers and other binders.
+Reason: Since LPredicate is already consists of expressions, it is possible to use "EAnti". If necessary, it's use can be hidden via the "display trick", like in Kappa, Descriptors, Quantifiers and other binders.
  **)
   HLD of
     (
@@ -1950,8 +1950,8 @@ and
   **)
   | EInject of ('a_expre) (* transparent *)
   (** It injects all constants of the type 'a_Expre. **)
-  (** Constructor "ELazy" **)
-  | ELazy   of 'a_expre sion expre sion (** rn to EAnti *)
+  (** Constructor "EAnti" **)
+  | EAnti   of 'a_expre sion expre sion
   | EEval   of 'a_expre sion expre sion (** evaluates the expression under the current (local) assignement **)
   (** Constructor "ELOS":
   simulates
@@ -2056,7 +2056,7 @@ An auxillary subtype; the type of the primitive expressions of expressions:
   there is the following:
     EInject (HLazy _) of 'q_expre sion expre sion expre sion
     AND
-    ELazy             of 'q_expre sion expre sion expre sion
+    EAnti             of 'q_expre sion expre sion expre sion
   The same!??
   **)
   (* this is optional:
@@ -2081,7 +2081,7 @@ So later it may be redefined as Large_Obj_Expression.
           , Class_Expre sion expre sion
 (***)
       ) Large_Obj_p 
-(**** No need!? ("ELazy" works instead? NO) 
+(**** No need!? ("EAnti" works instead? NO) 
 and Large_Obj_Expression_Expre = (* = Half of Value_Expression*) (** VERY NEW **)
     HELR of
       (
@@ -2130,7 +2130,7 @@ and
        Large_Obj_Expre sion,
        Large_Obj_Expre sion expre sion
       ) Small_Obj_p
-(**** No need? ("ELazy" works instead?) NO, see Term.
+(**** No need? ("EAnti" works instead?) NO, see Term.
 and
   Small_Obj_Expression_Expre = (** never used **)
     HSOE of

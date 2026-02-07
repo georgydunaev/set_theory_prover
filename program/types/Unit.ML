@@ -124,9 +124,9 @@ val as1:Value = VInject (EInject (HVUnit (EAsterisk)));
 
 
 val    EEAsterisk = Unit_EQuote    EAsterisk;
-val   REEAsterisk = ELazy    EEAsterisk;
+val   REEAsterisk = EAnti    EEAsterisk;
 val  EREEAsterisk = Unit_EQuote  REEAsterisk;
-val REREEAsterisk = ELazy  EREEAsterisk;
+val REREEAsterisk = EAnti  EREEAsterisk;
 
 
 

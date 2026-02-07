@@ -58,7 +58,7 @@ val  ev3     : Variable_Expression =  EVar v3;
 (* todo *)
 val qwe      : Nat_Expression Expre      = HVar ev3;
 val rty      : Nat_Expression Expre sion = EInject qwe;
-val uio      : Nat_Expression            = ELazy rty;
+val uio      : Nat_Expression            = EAnti rty;
 
 (*
 val ev3      : Nat_Expression      =  EVar ( "v");
@@ -253,11 +253,11 @@ val _ = meta_test "print (Nat.Expression.dStr dStr_init EZero)";
 val _ = meta_test "print (Nat.Expression.Expression.dStr dStr_init EEZero)";
 
 PolyML.print_depth 1;
-val      REEZero =     ELazy        EEZero;
+val      REEZero =     EAnti        EEZero;
 val     EREEZero = Nat_EQuote      REEZero;
-val    REREEZero =     ELazy      EREEZero;
+val    REREEZero =     EAnti      EREEZero;
 val   EREREEZero = Nat_EQuote    REREEZero;
-val  REREREEZero =     ELazy    EREREEZero;
+val  REREREEZero =     EAnti    EREREEZero;
 val EREREREEZero = Nat_EQuote  REREREEZero;
 PolyML.print_depth default_depth;
 

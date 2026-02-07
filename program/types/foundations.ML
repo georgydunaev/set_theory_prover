@@ -51,7 +51,7 @@ val k_classterm0 = (
             (EInject (HSO (SDpExpression
             (** (EInject (HQuote **)
             (EInject (HLO (VClass
-            (ELazy (EVar vk))
+            (EAnti (EVar vk))
             )))
             (** )) **)
             )))
@@ -71,7 +71,7 @@ val k_classterm1 = (
             (EInject (HSO (SDpExpression
 
             (EInject (HLO (VClass
-            (ELazy (EVar vk))
+            (EAnti (EVar vk))
             )))
 
             )))
@@ -110,7 +110,7 @@ val k_classterm000 = (
     open GlobVar
   in
     (EInject (HLO (VClass_Expression
-      (* (ELazy *)
+      (* (EAnti *)
         (EVar vk)
       (* ) *)
     )))
@@ -122,7 +122,7 @@ val k_classterm001 = (
     open GlobVar
   in
     (EInject (HLO (VClass
-      (ELazy 
+      (EAnti 
         (EVar vk)
       )
     )))
@@ -817,7 +817,7 @@ val (
 ) = (
   let
     open GlobVar;
-    val zphi  = (ELazy (EVar vphi));
+    val zphi  = (EAnti (EVar vphi));
     val TX = (EVar vX);
     val t  = (EVar vt);
     val Fxphi = (
@@ -849,7 +849,7 @@ val (
     
     val t'' = (
       (EInject (HLO (VClass_Expression(**TODO: !!! ???**)
-        (ELazy t)
+        (EAnti t)
       )))
     );
     
@@ -866,7 +866,7 @@ val (
     );
 
     val phitx = (
-      (ELazy (EInject
+      (EAnti (EInject
       (HSubst
         (
           zphi   
@@ -875,7 +875,7 @@ val (
           t''
           ))
         ,
-          ((*ELazy*) (EVar
+          ((*EAnti*) (EVar
           vx
           ))
         )
@@ -1253,14 +1253,14 @@ fun class_comprehension_axm_f () = (
     val lhs = (
       (EInject (HP (TpIn
       (
-        (ELazy (EVar vk))
+        (EAnti (EVar vk))
       ,
         (EInject (HC (CpKappa ((*EInject*) ((*HQuote*) 
           (Fm_LBound_id (LBound_id ((**AnyBind**)
           (
             (LVariable_id vx)
           ,
-            (ELazy
+            (EAnti
             (EVar vphi)
             )
           )
@@ -1273,16 +1273,16 @@ fun class_comprehension_axm_f () = (
     val rhs1 = (
       (EInject (HP (TpSet
       (
-        (ELazy (EVar vk))
+        (EAnti (EVar vk))
       )
       )))
     );
 
     val rhs2 = (
-      ((*ELazy*)(**sic! let **)
+      ((*EAnti*)(**sic! let **)
         (ESubst
           (
-            (ELazy
+            (EAnti
               (EVar vphi)
             )
           ,
@@ -1299,7 +1299,7 @@ fun class_comprehension_axm_f () = (
             (**(vx)**)
             (*(IVariable_t (EVar vx))*)
             (IVariable_t 
-            (*(ELazy*)
+            (*(EAnti*)
             (EVar vx)
             (* )*)
             )
@@ -1311,7 +1311,7 @@ fun class_comprehension_axm_f () = (
     
     (***?
     val rhs2 = (
-      (ELazy
+      (EAnti
         (EInject
         (HSubst
           (
@@ -1403,7 +1403,7 @@ fun class_comprehension_axm_f () = (
             (EInject (HSO (SDpExpression
             (** (EInject (HQuote **)
             (EInject (HLO (VClass
-            (ELazy (EVar vk))
+            (EAnti (EVar vk))
             )))
             (** )) **)
             )))
@@ -1416,7 +1416,7 @@ fun class_comprehension_axm_f () = (
           (**LAST
           (EInject (HQuote (
             (EInject (HLO (VClass(*_Expression*)
-              (ELazy
+              (EAnti
                 (EVar vk)
               )
             )))
@@ -1428,7 +1428,7 @@ fun class_comprehension_axm_f () = (
         ,
           (**((*EInject*)EVar vx)**)
             (**(IVariable_t 
-            (*(ELazy*)
+            (*(EAnti*)
             (EVar vx)
             (* )*)
             )**)
@@ -2563,7 +2563,7 @@ fun uniq_def_f () = (
       (
         (TyVariable_id (vz, TClass))
       ,
-        (ELazy (EVar vphi))
+        (EAnti (EVar vphi))
       )
 )))
 (**)
@@ -2580,7 +2580,7 @@ fun uniq_def_f () = (
       (
         (TyVariable_id (vz, TClass))
       ,
-        ((*ELazy*) (EVar vphi))
+        ((*EAnti*) (EVar vphi))
       )
   )))
 ,
@@ -2600,7 +2600,7 @@ fun uniq_def_f () = (
       (
         (TyVariable_id (vz, TClass))
       ,
-        ((*ELazy*) (EVar vphi))
+        ((*EAnti*) (EVar vphi))
       )
   )))
 ,
@@ -2617,7 +2617,7 @@ fun uniq_def_f () = (
 **)
     val su1 = (
       (** (EInject (HP (TpSubst **)
-      (ELazy (EInject (HSubst
+      (EAnti (EInject (HSubst
 (
   (* (EInject (HQuote *)
   (EVar vphi)
@@ -2666,7 +2666,7 @@ fun uniq_def_f () = (
       (** (EInject (HP (TpSubst **)
       (ESubst
 (
-      (ELazy
+      (EAnti
   (EVar vphi)
       )
 ,
@@ -2933,7 +2933,7 @@ fun exis_uniq_def () = (
       (
         (TyVariable_id (vx, TClass))
       ,
-        (ELazy (EVar vphi))
+        (EAnti (EVar vphi))
       )
 )))
 
@@ -2947,7 +2947,7 @@ fun exis_uniq_def () = (
       (
         (TyVariable_id (vx, TClass))
       ,
-        (ELazy (EVar vphi))
+        (EAnti (EVar vphi))
       )
 )))
 
@@ -2965,7 +2965,7 @@ internal
       (
         (TyVariable_id (vx, TClass))
       ,
-        (ELazy (EVar vphi))
+        (EAnti (EVar vphi))
       )
 )))
 (**)
@@ -3033,7 +3033,7 @@ internal
     );
     
     (*val qqq_kon = (
-      (ELazy
+      (EAnti
         (EVar vphi)
       )
     );
@@ -3780,7 +3780,7 @@ fun class_if_then_else_def () = (
     val ant = (
             (EInject (HC (CpIf
             (
-              (ELazy (EVar vpsi))
+              (EAnti (EVar vpsi))
             ,
               (EVar vA)
             ,
@@ -3794,7 +3794,7 @@ fun class_if_then_else_def () = (
               (EInject (HC (CpFV
                 (EInject (HQuote
                   (EInject (HLO (VCtx_Expression             
-                    (ELazy (EVar vG))
+                    (EAnti (EVar vG))
                   )))
                 ))
               )))
@@ -3806,7 +3806,7 @@ fun class_if_then_else_def () = (
                 (* (EInject (HQuote *)
                   (EInject (HLT ((*VCtx*)(*_Expression*)
                     (VSmall_Obj (EInject (HST (SDpCtx
-                      ((*ELazy*) (EVar vG))
+                      ((*EAnti*) (EVar vG))
                     ))))
                   )))
                 (* )) *)
@@ -3831,7 +3831,7 @@ fun class_if_then_else_def () = (
     val fir = (
             (EInject (HP (TpAnd
             (
-              (ELazy (EVar vpsi))
+              (EAnti (EVar vpsi))
             ,
               (EInject (HP (TpIn
               (
@@ -3849,7 +3849,7 @@ fun class_if_then_else_def () = (
           (EInject (HP (TpAnd
           (
             (EInject (HP (TpNeg
-              (ELazy (EVar vpsi))
+              (EAnti (EVar vpsi))
             )))
           ,
             (EInject (HP (TpIn
@@ -5283,7 +5283,7 @@ fun soundness_of_T_axm () = (
     val wrong_fm = (EVar vphi);
     **)
     val right_fm =
-      (ELazy 
+      (EAnti 
         (EInject (HCode 
           (EVar vphi)
         ))
@@ -5307,7 +5307,7 @@ fun soundness_of_T_axm () = (
     );
     
     val kon = (
-      (ELazy 
+      (EAnti 
         (EVar vphi)
       )
     );
@@ -5357,7 +5357,7 @@ fun soundness_of_F_axm () = (
     );
     
     val kon = (
-      (ELazy 
+      (EAnti 
         (EVar vphi)
       )
     );
@@ -5405,7 +5405,7 @@ fun completeness_of_F_axm () = (
     );
     
     val ant = (
-      (ELazy 
+      (EAnti 
         (EVar vphi)
       )
     );
@@ -5449,7 +5449,7 @@ fun in_T_then_in_F_axm () = (
       ,
         (*(EVar vG)*)
         (* empctx *)
-        ((***ELazy*) (EVar localctxvar))
+        ((***EAnti*) (EVar localctxvar))
       ,
         (EVar vphi)
       )
@@ -5466,7 +5466,7 @@ fun in_T_then_in_F_axm () = (
       ,
         (*(EVar vG)*)
         (* empctx *)
-        ((***ELazy*) (EVar localctxvar))
+        ((***EAnti*) (EVar localctxvar))
       ,
         (EVar vphi)
       )
@@ -5504,7 +5504,7 @@ fun instantiation_def () = (
     (*val _ = (show_types:=((*not *)false));*)
     val _ = (show_types:=(!demo_show_types));
 
-    val quantifiertypeA = (ELazy (EVar vA));
+    val quantifiertypeA = (EAnti (EVar vA));
     val quantifiertypeA_Expression = addexpr quantifiertypeA;
     val laty = lazyboxedA;
 
@@ -5560,7 +5560,7 @@ fun instantiation_def () = (
       (EInject (HA (ApStmt 
       (
       Wau,
-      (ELazy (EVar vG)) (*ectx*), 
+      (EAnti (EVar vG)) (*ectx*), 
       (Fm_EQuote (
 
 
@@ -5576,7 +5576,7 @@ fun instantiation_def () = (
           quantifiertypeA
         )
         )
-        (ELazy (EVar vphi))    (*EInject (HP TpBot)*)
+        (EAnti (EVar vphi))    (*EInject (HP TpBot)*)
         )
       )
       
@@ -5585,20 +5585,20 @@ fun instantiation_def () = (
       
       (ESubst (
 
-      (ELazy 
+      (EAnti 
         (EVar vphi)
       )
 
       ,
         (EInject (HLO (VClass
         (** TODO: approx "V[|A|] ..." **)
-        ((ELazy) (EVar vt))
+        ((EAnti) (EVar vt))
       )))
       , 
       (**DEPR:**)
       (*vx*)
       (**)
-      (IVariable_t (ELazy (EVar vv))) (**todo?**)
+      (IVariable_t (EAnti (EVar vv))) (**todo?**)
       (**)
       ))
       
@@ -5606,7 +5606,7 @@ fun instantiation_def () = (
       (** (EInject (HP (TpSubst **)
       (** (EVar vchi) **)
 (***************************
-      (ELazy ((*ESubst*) 
+      (EAnti ((*ESubst*) 
         (EInject o HSubst)
       
         (
@@ -5661,7 +5661,7 @@ fun generalisation_def () = (
       "Generalisation(meta,WIP)"
     );
     
-    (**DEPR:val localctx = (ELazy (EVar vG))**)
+    (**DEPR:val localctx = (EAnti (EVar vG))**)
     val localctx = (EVar vGamma)
     
     val f000 = (
@@ -5685,7 +5685,7 @@ fun generalisation_def () = (
                   (**DEPR:
                   (EInject (HLO (VCtx_Expression 
             
-                    (ELazy (EVar vG))
+                    (EAnti (EVar vG))
             
                   )))
                   **)
@@ -5706,9 +5706,9 @@ fun generalisation_def () = (
                     (VSmall_Obj (EInject (HST (SDpCtx
                       (EInject (HQuote (EVar vGamma)))
 (** OR
-                      ((*ELazy*) (EVar vG))
+                      ((*EAnti*) (EVar vG))
     OR
-                      ((*ELazy*) (EVar vGamma))
+                      ((*EAnti*) (EVar vGamma))
     ?
 **)                      
                     ))))
@@ -5743,10 +5743,10 @@ fun generalisation_def () = (
           (**DEPR:vx**)
           (IVariable_t (EVar vv))
         ,
-          ((*ELazy*) ((*ELazy*) (EVar vA)))
+          ((*EAnti*) ((*EAnti*) (EVar vA)))
         )
         )
-        (ELazy (EVar vphi))   (*EInject (HP TpBot)*)
+        (EAnti (EVar vphi))   (*EInject (HP TpBot)*)
       )
 
       )))))
@@ -5834,7 +5834,7 @@ fun conecessitation_def () = (
       "CoNecessitation(meta,WIP)"
     );
     
-    (**DEPR:val localctx = (ELazy (EVar vG))**)
+    (**DEPR:val localctx = (EAnti (EVar vG))**)
     val localctx = (EVar vGamma)
 
     val _ = print_endl (

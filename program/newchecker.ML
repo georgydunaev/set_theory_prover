@@ -160,7 +160,7 @@ Due this limitation, even though it is possible to define the following type,"
 datatype 'a expression =
     EyVar       of Variable
   | EQuote     of 'a
-  | ELazy of 'a expression expression
+  | EAnti of 'a expression expression
 ;
 ", but the implementation of nested functions on it is signinficantly complicated
 by neccessity to have the maximal number of steps for ANY each such function,
@@ -315,9 +315,9 @@ fun name (s:string) : Variable  = vari s;
 val _ =
   let
     val    EVar_test1 :                  Variable  ->  'a sion        = EVar   ;
-    val   ELazy_test1 : ('a_Expre sion expression) -> ('a_Expre sion) = ELazy  ;
-    val   ELazy_test2 : ('a expre sion expression) -> ('a expre sion) = ELazy  ;
-    val   ELazy_test3 : ('a expression expression) -> ('a expression) = ELazy  ;
+    val   EAnti_test1 : ('a_Expre sion expression) -> ('a_Expre sion) = EAnti  ;
+    val   EAnti_test2 : ('a expre sion expression) -> ('a expre sion) = EAnti  ;
+    val   EAnti_test3 : ('a expression expression) -> ('a expression) = EAnti  ;
     val EInject_test1 :                  'a_Expre  ->  'a_Expre sion  = EInject;
     val EInject_test2 :                  'a expre  ->  'a expression  = EInject;
   in
@@ -511,7 +511,7 @@ fun asdfg (x: (Char.List.Expre sion) ) : (Char.List.Expre sion) =
   case x of
     EVar   (v:Variable) => EVar v
   | EInject (clh) =>  EInject (Char.List.Expre_id clh)
-  | ELazy   u => ERROR "laterrr"
+  | EAnti   u => ERROR "laterrr"
   | ELOS   (va:Large.Obj.Expression) => ELOS va
 ;
 *********************)
@@ -664,7 +664,7 @@ and String_Expre_dStr = Char_List
   case se of
     EVar w => "todo later111" (*a variable of a variable*)
   | EInject sh => (*condquote222 (dsz:dStr.state)*) (String_Expre_dStr ((*alqu*) dsz) sh)
-  | ELazy _ => "todo later222"
+  | EAnti _ => "todo later222"
 ****)
 
 (**
@@ -919,8 +919,8 @@ fun liftUpNameExpression
       IName_Expre of sh =>
         (EInject (IVariable_Expre (HQuote )))
     **)
-  | ELazy (nee:Name_Expre sion expre sion) =>
-    (ERROR "liftUpNameExpression: ELazy, WIP")
+  | EAnti (nee:Name_Expre sion expre sion) =>
+    (ERROR "liftUpNameExpression: EAnti, WIP")
   | ELOS  (loe:Large_Obj_Expre sion) =>
     (ERROR "liftUpNameExpression: ELOS, WIP")
   | ESubst (
@@ -1002,7 +1002,7 @@ fun withtyp_variable_dStr
 (**
   case v of (** yes, again v **)
     EVar w    => (Variable_dStr (SOME (TyVariable_id (w, TVariable))) dsz w)
-  | ELazy eew => "TBD" (*Variable.Expression.dStr dsz eew*)
+  | EAnti eew => "TBD" (*Variable.Expression.dStr dsz eew*)
   | EInject _ => "Impossible case."
   | _ => "(to be implemented)"
 
@@ -1063,7 +1063,7 @@ fun Variable_dStr (dsz:dStr.state) (v:Variable) : string = (
       case es of
         EVar w    => string_variantiq (SOME (ref Color_Off)) (Variable.dStr dsz w)
       | EInject hs => without_String_Expre_dStr dsz hs
-      | ELazy ees => string_variantiq (SOME (ref Color_Off)) " later_unimportant1 "
+      | EAnti ees => string_variantiq (SOME (ref Color_Off)) " later_unimportant1 "
       | _         => string_variantiq (SOME (ref Color_Off)) " later_unimportant2 "
     )
 ****)    
@@ -1606,7 +1606,7 @@ fun EInject___sion_dStr
 
 );
 
-fun ELazy___sion_dStr
+fun EAnti___sion_dStr
   orig_typ
   (a_EE_dStr(*_ref*): (dStr.state -> ('a_Expre sion expre sion) -> string)(*ref*) )
   dsz
@@ -1723,8 +1723,8 @@ fun sion_dStr (*_hlp*)
       (EVar___sion_dStr isBinder orig_typ dsz v)
   | EInject (c:'a_Expre) =>
       (EInject___sion_dStr orig_typ dsz a_Expre_dStr c)
-  | ELazy (y:'a_Expre sion expre sion) =>
-      (ELazy___sion_dStr orig_typ a_EE_dStr (flagoff dsz) y)
+  | EAnti (y:'a_Expre sion expre sion) =>
+      (EAnti___sion_dStr orig_typ a_EE_dStr (flagoff dsz) y)
   | ELOS loe => (
       let
         val loety = TLOE (*TTerm*) (**???**)
@@ -2170,7 +2170,7 @@ Principle:
 
 (*#$#$%$#$%$#$%*)
 val CEInject = EInject;
-val CELazy = ELazy;
+val CEAnti = EAnti;
 (*val PEQuote = EInject o HQuote;*)
 (*val EQuote = EInject o HQuote;*)
 
@@ -2209,7 +2209,7 @@ val CEnc   = CEInject o CHEnc  ;
 *)
 (*DEL
 val CEVar       = CEInject o CHVar;
-val CELazy = CEInject o CHAntiquote;
+val CEAnti = CEInject o CHAntiquote;
 *)
 (*val CLOS       = CEInject o CHVal;*)
 val CLOS       = ELOS;
@@ -2606,7 +2606,7 @@ val boxedA_Expression =
 
 (* GOOD: *)
 val lazyboxedA =
-  ((ELazy) (EVar GlobVar.vA));
+  ((EAnti) (EVar GlobVar.vA));
 val lazyboxedA_Expression =
   (EInject (HLI (OpConstructor (UExpression lazyboxedA))));
 
@@ -3026,7 +3026,7 @@ fun toPred2 x = x;
 fun ghjk (pe : LPredicate_Expre sion) : Truth.Expression LBound  = (
   case pe of
     EVar  (_:Variable) => ERROR "ghjk: error in EVar: not implemented"
-  | ELazy (_: Large_Col_Expre sion expre sion) => ERROR "ghjk: error in ELazy: not implemented"
+  | EAnti (_: Large_Col_Expre sion expre sion) => ERROR "ghjk: error in EAnti: not implemented"
   | ELOS  (_: Large.Obj.Expression) => ERROR "ghjk: error in ELOS: not implemented"
   | EInject (HLD (LBound_id pelb)) => pelb
 );
@@ -3046,7 +3046,7 @@ let
 in
   case lte of
     EVar  (_:Variable) => ERROR "sem: error in EVar: not implemented"
-  | ELazy (_: Large_Col_Expre sion expre sion) => ERROR "sem: error in ELazy: not implemented"
+  | EAnti (_: Large_Col_Expre sion expre sion) => ERROR "sem: error in EAnti: not implemented"
   | ELOS  (_: Large.Obj.Expression) => ERROR "sem: error in ELOS: not implemented"
   | EInject (HLI cy) => (
   case cy of
@@ -3387,7 +3387,7 @@ in
     EEVar       v   => (VarOc_toString ty false) (dsz:dStr.state) v
   | EEQuote     a   => string_termquote (a_pp (cntinc dsz) a )
 (*
-| EELazy att => string_termantiq (TermTermTerm_dStr tty att_dStr (cntdec dsz) att )
+| EEAnti att => string_termantiq (TermTermTerm_dStr tty att_dStr (cntdec dsz) att )
 *)
 end
 );
@@ -3402,7 +3402,7 @@ in
   case at of
     EVar       v   => (VarOc_toString ty false) (dsz:dStr.state) v
   | EQuote     a   => string_termquote     (a_pp (cntinc dsz) a )
-  | ELazy att => string_termantiq (TermTerm_dStr tty att_pp (cntdec dsz) att )
+  | EAnti att => string_termantiq (TermTerm_dStr tty att_pp (cntdec dsz) att )
 end
 );
 *)
@@ -3492,7 +3492,7 @@ and
   (*
   ( * string_termquote * ) (Large_Type_pp (cntinc dsz ) a ) ^ "Term"
   *)
-    | ELazy att => (ERROR "WIP: Large_TypeTerm_pp: ELazy")
+    | EAnti att => (ERROR "WIP: Large_TypeTerm_pp: EAnti")
     | ELOS  va  => (ERROR "WIP: Large_TypeTerm_pp: ELOS")
   (*string_termantiq (TermTerm_dStr tty att_pp (cntdec dsz ) att )*)
 ;
@@ -3757,8 +3757,8 @@ fun
      (**(TWoInPr (*"typeof_fn"*))**)
      (ERROR ("typeof: "^(Variable.dStr dStr_init v)^" is a variable for an arbitrary large object has no fixed large type"))
   | (EInject hva) => half_typeof hva
-  | ELazy  _(* :'a_expre sion expre sion*) =>
-      (ERROR "typeof: ELazy (not implemented yet)")
+  | EAnti  _(* :'a_expre sion expre sion*) =>
+      (ERROR "typeof: EAnti (not implemented yet)")
   | ELOS   _(* : Large_Obj_Expre sion*) =>
       (ERROR "typeof: ELOS (not implemented yet)")
   (*| _       => (ERROR "typeof: ?") *)
@@ -3941,7 +3941,7 @@ in
     EEyVar       v   => TyVariableCond_toString dsz (TyVariable_id (v,ty))(*(VarOc_toString ty false) (dsz:dStr.state) v*)
   | EEQuote     a   => string_termquote (a_dStr (cntinc dsz) a )
 (*
-| EELazy att => string_termantiq (TermTermTerm_dStr tty att_dStr (cntdec dsz) att )
+| EEAnti att => string_termantiq (TermTermTerm_dStr tty att_dStr (cntdec dsz) att )
 *)
   | EELOS       va  => colfofx (ref Cyan) ("EELOS") (!Large_Obj_Expression_dStr_ref dsz va)
 (*
@@ -3961,7 +3961,7 @@ in
   case at of
     EVar       v   => TyVariableCond_toString dsz (TyVariable_id (v,ty)) (*(VarOc_toString ty false) (dsz:dStr.state) v*)
   | EInject (*todo!!!!   a*)   => string_termquote     (a_dStr (cntinc dsz) a )
-  | ELazy att => string_termantiq (TermTerm_dStr tty att_dStr (cntdec dsz) att )
+  | EAnti att => string_termantiq (TermTerm_dStr tty att_dStr (cntdec dsz) att )
   | ELOS       va  =>
     (Colorise (ref Cyan) ("ELOS"))
      ^"("^(!Large.Obj.Expression.dStr_ref dsz va)^")"
@@ -5027,9 +5027,9 @@ no longer needed(see above)
 fun     Class_Expression_dStr (dsz:dStr.state) (x:Class.Expression) : string =
   case x of
     CEVar v     => TyVariableCond_toString dsz (TyVariable_id (v,OpClass)) (*Class_ExpressionVarOc_toString false (dsz:dStr.state) v*)
-  | CELazy ctt =>
+  | CEAnti ctt =>
 (* oudated:
-  sLAntiquote (*"CELazy("*)^
+  sLAntiquote (*"CEAnti("*)^
 
   (Class_Expression_Expression_dStr dsz ctt(*Term_dStr OpClass (Class.Expression.dStr) dsz ctt*))
 
@@ -5709,7 +5709,7 @@ val _ = print_endl "hi2";
 val _ = ERROR "STOP";
 *)
 
-fun FAntiquote x = ELazy x;
+fun FAntiquote x = EAnti x;
 (***
 fun
  Truth_Expression_dStr(*_hlp*) (dsz:dStr.state) (x:Truth.Expression) (*(flag:bool)*) : string =
@@ -6090,7 +6090,7 @@ in
          (ERROR "sion_isFree: the result is unknown.")
   | EInject (ha:''a_expre) =>
          (a_Expre_isFree ifz ha)
-  | ELazy   (att:''a_expre sion expression) =>
+  | EAnti   (att:''a_expre sion expression) =>
          (ERROR "sion_isFree: not yet implemented(1)")
 (*| _ => (ERROR "sion_isFree: not yet implemented(2)")*)
   | ELOS va =>
@@ -6138,7 +6138,7 @@ fun Expression_isFree (a_isFree : isFree.state -> ''a -> bool) (ifz:isFree.state
     EVar (v:Variable) => (raise (excErr "not yet implemented(1)"))
   | EInject (a:''a) => (a_isFree ifz a)
   (*(raise (excErr "not yet implemented(2)"))*)
-  | ELazy (att:''a expression expression) =>
+  | EAnti (att:''a expression expression) =>
          (ERROR "not yet implemented(3)")
   | _ => (ERROR "not yet implemented(4)")
 ;
@@ -6463,7 +6463,7 @@ fun Class_Expression_isFree (ifz:isFree.state) (t:Class.Expression) : bool =
           | _ => false
         end
       )
-    | ELazy ct =>
+    | EAnti ct =>
     Expression_isFree Class_Expression_isFree (ifz:isFree.state) ct
     | EInject ht =>
         Class_Expre_isFree (ifz:isFree.state) (HC ht:Class.Expre)
@@ -7013,7 +7013,7 @@ in
   case S of
     EyVar v       => EyVar (Variable_meta v)
   | EQuote     a =>     EQuote (A_meta a) (** no optimisation here! it must be predictable **)
-  | ELazy att => ELazy (ATT_meta att)
+  | EAnti att => EAnti (ATT_meta att)
 end
   )
 ;
@@ -7043,7 +7043,7 @@ in
   | EInject     a  => SOME (EInject a)
 (**  Option.map EInject (A_simSubst ssz a) **)
 (* TODO: TYPES SHOULD CHANGE *)
-  | ELazy      att => (raise (excErr "not yet done"))(*ELazy (ATT_simSubst att)*)
+  | EAnti      att => (raise (excErr "not yet done"))(*EAnti (ATT_simSubst att)*)
 end
 end
 );
@@ -7274,8 +7274,8 @@ in
   case u of
     EVar v   => SOME (EVar v)
     (*TODO(Class.Expression.Variable_simSubst (ssz:simSubst.state) v)*)
-  | ELazy (ct:Class.Expression expression) =>
-      Option.map CELazy (Expression_simSubst  Class_Expression_spec Class.Expression.simSubst (ssz:simSubst.state) ct)
+  | EAnti (ct:Class.Expression expression) =>
+      Option.map CEAnti (Expression_simSubst  Class_Expression_spec Class.Expression.simSubst (ssz:simSubst.state) ct)
   | ELOS        va => Option.map ELOS  (Large.Obj.Expression.simSubst   (ssz:simSubst.state) va)
   | (EInject (HC hu)) => Option.map (EInject o HC) (
     case hu of
@@ -7361,7 +7361,7 @@ fun Large_Col_Expression_simSubst
     : Large.Col.Expression option = (
   case lce of
     EVar x   => ERROR "Large_Col_Expression_simSubst 1"
-  | ELazy x  => ERROR "Large_Col_Expression_simSubst 2"
+  | EAnti x  => ERROR "Large_Col_Expression_simSubst 2"
   | EInject (HLI q) => Option.map (EInject o HLI) ( 
   case q of
     OpWoInPr => SOME OpWoInPr
