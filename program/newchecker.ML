@@ -1237,7 +1237,7 @@ case tyv of
     (*val s = (Variable.dStr dsz v);*)
     (***
     val syn_tyv = 
-      TyVariable_id (v,  EInject (HLI (OpConstructor (
+      TyVariable_id (v,  EInject (HHI (OpConstructor (
       
       (if isBinder then Us_Variable else UExpression)
       
@@ -1245,7 +1245,7 @@ case tyv of
     ***)
     (*
     val var_syn_tyv =
-      TyVariable_id (v,  EInject (HLI (OpConstructor (
+      TyVariable_id (v,  EInject (HHI (OpConstructor (
         
       (
         if isBinder then
@@ -1257,7 +1257,7 @@ case tyv of
       ))));
     *)
     (** var_stor_tyv **)
-    fun ha j = (EInject (HLI (OpConstructor (j))))
+    fun ha j = (EInject (HHI (OpConstructor (j))))
 
     val var_stor_ty = 
           (
@@ -1282,7 +1282,7 @@ case tyv of
         )
     *)
     val typ_syn_ty =
-      (EInject (HLI (OpConstructor (
+      (EInject (HHI (OpConstructor (
       (
           UType
       )     
@@ -1382,7 +1382,7 @@ fun TyVariable_Expre_dStr (dsz:dStr.state) (tyvh:TyVariable.Expre) : string = (
     let
       (*val s = (Variable.dStr dsz v);*)
       (*
-      val syn_v = TyVariable_id (v,  EInject (HLI (OpConstructor (Us_Variable ty))));
+      val syn_v = TyVariable_id (v,  EInject (HHI (OpConstructor (Us_Variable ty))));
       val s = (StoredTyVariable_dStr isBinder dsz tyv syn_v);
       
       val b = (List.exists (fn x => x = tyv) (#field_bound dsz));
@@ -1521,7 +1521,7 @@ the just cut off the last
 
 
 
-fun EVar___sion_dStr isBinder orig_typ dsz (v:Variable) = (
+fun EVar___sion_dStr isBinder typ_arg dsz (v:Variable) = (
       (*"var("^*)
       let
         (*val isBinder = (#field_isBinder dsz)*)
@@ -1530,13 +1530,13 @@ fun EVar___sion_dStr isBinder orig_typ dsz (v:Variable) = (
       (
         (** alvafu (dsz:dStr.state) **) (
           (
-            case orig_typ of
+            case typ_arg of
               (**SOME**) ty => (
                 DisplayedTyVariable_dStr
                 isBinder
                 ((alqu  (**UNRELATED!**)
                 ( (** alva **) 
-                (**?set_stored_typ (addvari orig_typ)**)
+                (**?set_stored_typ (addvari typ_arg)**)
                 (**orig_dsz**)
                 dsz
                 )):dStr.state)
@@ -1557,17 +1557,17 @@ fun EVar___sion_dStr isBinder orig_typ dsz (v:Variable) = (
 );
 
 fun EInject___sion_dStr
-  orig_typ
-  dsz
+  typ_arg
+  orig_dsz
   (a_Expre_dStr  : dStr.state -> 'a_Expre -> string)
  (c:'a_Expre) = (
 (* OK
       condquote (dsz:dStr.state) (a_Expre_dStr ((*alqu*)(*aqreset*) dsz:dStr.state) c)
 *)
       let (** todo: optimize later, via sending to state **)
-        val aq = (#field_already_quoted dsz);
-    val flag = (#field_flag dsz);
-    val innerflag = (#field_innerflag dsz);
+        val        aq = (#field_already_quoted orig_dsz);
+        val      flag = (#field_flag           orig_dsz);
+        val innerflag = (#field_innerflag      orig_dsz);
     (*val dsz = (innerflagon dsz);*)
         val insides = (
           (*condquotenew*)
@@ -1577,7 +1577,7 @@ fun EInject___sion_dStr
             (*aqreset*)
             ((** nova **)
             ((*** flagoff ***)
-            dsz
+            orig_dsz
             ))
             :dStr.state
           )
@@ -1607,9 +1607,9 @@ fun EInject___sion_dStr
 );
 
 fun EAnti___sion_dStr
-  orig_typ
+  typ_arg
   (a_EE_dStr(*_ref*): (dStr.state -> ('a_Expre sion expre sion) -> string)(*ref*) )
-  dsz
+  orig_dsz
 
 (y:'a_Expre sion expre sion) = (
       (
@@ -1626,10 +1626,10 @@ fun EAnti___sion_dStr
               (*!*)
               a_EE_dStr(*_ref*) 
               (
-                (set_stored_typ ( ((**BUG?no*) addexpr) orig_typ)
+                (set_stored_typ ( (**BUG?yes (addexpr)*) typ_arg)
                 ((*aqreset*)
                 ((*nova*) 
-                dsz
+                orig_dsz
                 )
                 )
                 )
@@ -1647,9 +1647,9 @@ fun EAnti___sion_dStr
 
 
 fun EEval___sion_dStr
-  orig_typ
+  typ_arg
   (a_EE_dStr: (dStr.state -> ('a_Expre sion expre sion) -> string) )
-  dsz
+  orig_dsz
 (y:'a_Expre sion expre sion) = (
       (
    "eval"
@@ -1658,8 +1658,8 @@ fun EEval___sion_dStr
             (
               a_EE_dStr
               (
-                (set_stored_typ ((**)addexpr(**) orig_typ)
-                dsz
+                (set_stored_typ ((**addexpr**) typ_arg)
+                orig_dsz
                 )
                 :dStr.state
               )
@@ -1684,8 +1684,8 @@ fun ESubst__sion_dStr iae_str dsz (iae,loe,v) = (
         val k_typ = (typeof loe);
         val k_dsz = (set_stored_typ  ((addexpr k_typ)) dsz)
         
-        val v_typ = (EInject (HLI OpWoInPr));
-        val v_typ = (EInject (HLI (OpConstructor (UVariable )))); (*maybe add "expression"*)
+        val v_typ = (EInject (HHI OpWoInPr));
+        val v_typ = (EInject (HHI (OpConstructor (UVariable )))); (*maybe add "expression"*)
                 
         val v_dsz = (set_stored_typ  ( ((***addexpr***) v_typ)) dsz);
         (**
@@ -1739,41 +1739,48 @@ fun sion_dStr (*_hlp*)
   (ae:'a_Expre sion)
   : string = (
   let
-(***)
-    val orig_typ = (#field_stored_typ(*_opt*) dsz)
+(*** DEL!!!
+    val typ_arg = (#field_stored_typ(*_opt*) dsz)
+***)
+
     val orig_dsz = dsz
-(***)
-
-
-    val dsz      = (   set_stored_typ   stoty dsz)
-
+    (*** don't use it
+    val  new_dsz = (set_stored_typ  stoty dsz)
+    ***)
+    val      dsz = ""
+(**DEL
+    val orig_typ = stoty  (** RN OR TODO CUT OF ONCE **)
+**)
     (**
     val dsz = set_stored_typ (TLOST) dsz
     **)
+    val typ_arg = stoty
   in 
 (** print <...> not here! **)
   case (ae:'a_Expre sion) of
     EVar    (v:Variable) =>
-      (EVar___sion_dStr isBinder orig_typ dsz v)
+      (EVar___sion_dStr isBinder typ_arg orig_dsz v)
   | EInject (c:'a_Expre) =>
-      (EInject___sion_dStr orig_typ dsz a_Expre_dStr c)
+      (EInject___sion_dStr typ_arg orig_dsz a_Expre_dStr c)
   | EAnti (y:'a_Expre sion expre sion) =>
-      (EAnti___sion_dStr orig_typ a_EE_dStr (flagoff dsz) y)
+      (EAnti___sion_dStr typ_arg a_EE_dStr (flagoff orig_dsz) y)
   | EEval (y:'a_Expre sion expre sion) =>
-      (EEval___sion_dStr orig_typ a_EE_dStr (flagoff dsz) y)
+      (EEval___sion_dStr typ_arg a_EE_dStr (flagoff orig_dsz) y)
   | ELOS loe => (
       let
         val loety = TLOE (*TTerm*) (**???**)
           (** a.k.a. TLarge_Obj_Expression **)
       in
-        Large.Obj.Expression.dStr (set_stored_typ (loety) dsz) loe
+        Large.Obj.Expression.dStr (set_stored_typ (loety) orig_dsz) loe
       end
     )
   | ESubst (iae,loe,v) => (
       let
-        val iae_str = (sion_dStr isBinder stoty a_EE_dStr a_Expre_dStr orig_dsz iae)
+        val iae_str = (
+          sion_dStr isBinder stoty a_EE_dStr a_Expre_dStr orig_dsz iae
+        )
       in  
-        (ESubst__sion_dStr iae_str dsz (iae,loe,v))
+        (ESubst__sion_dStr iae_str orig_dsz (iae,loe,v))
       end
     )
   | _ => ERROR "match: sion_dStr"
@@ -2639,13 +2646,13 @@ fun semantics (va:Large.Obj.Expression):Class.Expression =
 val boxedA =
   (EVar GlobVar.vA);
 val boxedA_Expression =
-  (EInject (HLI (OpConstructor (UExpression boxedA))));
+  (EInject (HHI (OpConstructor (UExpression boxedA))));
 
 (* GOOD: *)
 val lazyboxedA =
   ((EAnti) (EVar GlobVar.vA));
 val lazyboxedA_Expression =
-  (EInject (HLI (OpConstructor (UExpression lazyboxedA))));
+  (EInject (HHI (OpConstructor (UExpression lazyboxedA))));
 
 
 fun Ctx_isEmpty ((XCtx l):Ctx) : bool = (List.null l);
@@ -3085,7 +3092,7 @@ in
     EVar  (_:Variable) => ERROR "sem: error in EVar: not implemented"
   | EAnti (_: Huge_Col_Expre sion expre sion) => ERROR "sem: error in EAnti: not implemented"
   | ELOS  (_: Large.Obj.Expression) => ERROR "sem: error in ELOS: not implemented"
-  | EInject (HLI cy) => (
+  | EInject (HHI cy) => (
   case cy of
   (**  pre-defined conglomerates: **)
     OpTruth => toPred2 (Bind v (Sub (CEVar v) EmptySetSingletone))
@@ -3197,7 +3204,7 @@ fun Small_Type_color_freevar (x:Small_Col_Expre sion) = (
 
 fun Large_Type_color_freevar (x:Huge_Col_Expre sion) = (
   case x of
-    (EInject (HLI ty)) => (
+    (EInject (HHI ty)) => (
   case ty of
 (*todo
   | OpSmallType smty => Small_Type_color_freevar smty
@@ -3234,7 +3241,7 @@ fun Small_Type_color_boundvar (x:Small_Col_Expre sion) = (
   | _ => ERROR "match: Small_Type_color_boundvar"
 );
 
-fun Large_Type_color_boundvar ((EInject (HLI ty)):Huge_Col_Expre sion) =
+fun Large_Type_color_boundvar ((EInject (HHI ty)):Huge_Col_Expre sion) =
   case ty of
 (*todo
   | OpSmallType smty => Small_Type_color_boundvar smty
@@ -3266,7 +3273,7 @@ val Large_Type_dStr_ref  =
   ref (fn (dsz:dStr.state) => fn (ty:Huge.Col.Expression(*Type*)) => "[Large_Type_pp is defined later in the code]");
 
 (ty:Huge.Col.Expression(*Type*))
-(EInject (HLI ty):Huge_Col_Expre sion)
+(EInject (HHI ty):Huge_Col_Expre sion)
 *)
 (***todo
 fun VariabOc_toString (dsz:dStr.state) ((w,ltey):TyVariable) : string =
@@ -3446,7 +3453,7 @@ end
 *)
 (****)
 
-fun isSmall (EInject (HLI ty):Huge_Col_Expre sion) : bool =
+fun isSmall (EInject (HHI ty):Huge_Col_Expre sion) : bool =
   case ty of
 (*
   | OpSmallType smty    => true
@@ -3506,12 +3513,12 @@ Update to Large_Type_pp later.
     (dsz:dStr.state)
     (lih:Huge_Col_Expre) : string =
   case lih of
-    (HLI x) => (
+    (HHI x) => (
   case x of
 (*todo
   | OpSmallType smty => (Small_Type_pp (dsz:dStr.state) smty) (* silent SML-subtyping *)
 *)
-    OpConstructor UTruth  => "Bool"(*"Truth"*)
+    OpConstructor UTruth  => (*"Bool"*)("Truth")
   | OpClass  => "Class"
   | OpSet    => "Set" (*this type has b*)
   | OpFamily => "Family"
@@ -3553,8 +3560,10 @@ fun Huge_Col_Expression_dStr dsz ty =
 (** Naming? **)
 fun Constructors_dStr_mk f_Huge_Col_Expre_dStr dsz co =
   let
+(**DEL
     fun sco s = Colorise SMALL_TYPE_COLOR s
     fun lco s = Colorise       TYPE_COLOR s
+**)
   in
   case co of
     U_WIP s  => ("WIP("^s^")")
@@ -3564,6 +3573,10 @@ fun Constructors_dStr_mk f_Huge_Col_Expre_dStr dsz co =
   | UVoid   => sco "Void"
   | UUnit   => sco "Unit"
   | UBool   => sco "Bool"
+(**
+  | UTruth   => sco "Truth"
+  | UFm      => sco "Fm"
+**) 
   | UNat    => sco "Nat"
   | UChar   => sco "Char"
   | UString => sco "String"
@@ -3575,8 +3588,6 @@ fun Constructors_dStr_mk f_Huge_Col_Expre_dStr dsz co =
   (** non-stored: **)
   | UStmt   => sco "Stmt"
   | UTheory => sco "Theory"
-  | UTruth  => sco "Truth"
-  | UFm     => sco "Fm"
   | UUn (n:Nat_t) => sco ("U" ^ (Nat.dStr dsz n))
 
   | UList          (cole(*:'Col*)) =>
@@ -3642,18 +3653,24 @@ fun Constructors_dStr_mk f_Huge_Col_Expre_dStr dsz co =
 
 fun Huge_Col_Expre_dStr dsz lch = (
   let
+(**DEL
+    val LARGE_TYPE_COLOR = TYPE_COLOR
+    val  HUGE_TYPE_COLOR = TYPE_COLOR
+
     fun sco s = Colorise SMALL_TYPE_COLOR s
-    fun lco s = Colorise       TYPE_COLOR s
+    fun lco s = Colorise LARGE_TYPE_COLOR s
+    fun hco s = Colorise  HUGE_TYPE_COLOR s
+**)
   in
   case lch of
-    HLI lcp => (
+    HHI lcp => (
   case lcp of
     OpWoInPr => lco "LCEWIP"
   | OpLOST   => lco "THE TYPE IS LOST!"
-  | OpConstructor UTruth  => sco "Bool"(*sco "Truth"*)(*sco "Bool"*)(* lco "STruth"*)(*symbolic computation bool two bin *)
+  | OpConstructor UTruth  => (sco "Truth")(*sco "Truth"*)(*sco "Bool"*)(* lco "STruth"*)(*symbolic computation bool two bin *)
   | OpSet    => lco "Set"
-  | OpClass  => lco "Class"
-  | OpFamily => lco "Family"
+  | OpClass  => hco "Class"
+  | OpFamily => hco "Family"
   | OpSmall (sce:Small.Col.Expression) =>
     (Small.Col.Expression.dStr dsz sce)
     (** IS "OpSmall" OBSOLETE? **)
@@ -3680,7 +3697,7 @@ Huge.Col.Expression.Expression.dStr_ref := sion_dStr Huge.Col.Expression.Express
 
 (*DELDELDEL
 fun Huge_Col_Expression_dStr dsz lch = (
-HLI
+HHI
 Huge_Col_p
 Huge.Col.Expression.dStr_ref := Huge_Col_Expression_dStr;
 val Huge_Col_Expression_dStr = ();
@@ -3775,7 +3792,7 @@ fun
 (*todo:*)
   | VSmall_Obj s => 
     
-    (EInject (HLI (OpSmall(*Type*)
+    (EInject (HHI (OpSmall(*Type*)
       (smalltypeof s)
     )))
 (**)
@@ -3783,7 +3800,10 @@ fun
   | VVariable v => TVariable (*obsolete*)
   *)
 (*    OpSmallType smty => (Small_Type_pp (dsz:dStr.state) smty) (*silent including*)*)
+(**TODO*)
   | VTruth     _ => TTruth
+(***)
+
 (*  | VFamily   _ => TFamily *)
   | VDec (t,ty) => ty (* is colored as an expected type *)
   | _       => (ERROR "typeof: unknown Huge.Col.Expression(*Type*)")
@@ -4392,7 +4412,7 @@ val _ : unit =
     (
     fn dsz =>
     sion_dStr A_Expression.Expression.Expression.dStr(*_ref*) A_Expression.Expre.dStr
-    (set_stored_typ  (*TWoInPr*)(defatyp A_Expression.large_type_opt) (*.prnt_typ*) dsz)
+    (set_stored_typ  (*TWoInPr*)(defatyp A_Expression.huge_type_opt) (*.prnt_typ*) dsz)
     );
 ***)
 
@@ -4401,7 +4421,7 @@ fun Large_Term_Expre_dStr (dsz:dStr.state) ((HLT va):Large_Term_Expre) : string 
 (*  (optbegin (makestr (dsz:dStr.state) va)) ^*)
   (
   case va of
-    VTruth     f => 
+    VTruth     f => (** TODO: MOVE **)
       (
         print_constructor
         "Bool" (*"VTruth"*)
@@ -4583,7 +4603,7 @@ fun cutoffexpr (dsz:dStr.state) : dStr.state = (
         NONE    => NONE
       | SOME ty => (
       case ty of
-        (EInject (HLI (OpConstructor (UExpression ty)))) =>
+        (EInject (HHI (OpConstructor (UExpression ty)))) =>
           (SOME ty)
       | _ => (
          (*(ERROR "failed to determine the type")*)
@@ -4653,7 +4673,7 @@ fun
 );
 
 fun
- Truth_Expression_LBound_dStr dsz bvf = Truth_Expression_TyBound_dStr (EInject (HLI OpClass)) dsz bvf
+ Truth_Expression_LBound_dStr dsz bvf = Truth_Expression_TyBound_dStr (EInject (HHI OpClass)) dsz bvf
 ;
 val _ = (Truth.Expression.LBound.dStr_ref := Truth_Expression_LBound_dStr);
 
@@ -4833,7 +4853,7 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
     val  ty1  = (TClass)
     val  just4display_ty1 = (TSet)
     (*
-    val  ty2 = (EInject (HLI (OpConstructor (Us_Variable TClass))))
+    val  ty2 = (EInject (HHI (OpConstructor (Us_Variable TClass))))
     *)
     val  ty3 = (TClass_Expression)
 
@@ -5235,7 +5255,7 @@ let
     
 (*
     val  ty1 = (TClass)
-    val  ty2 = (EInject (HLI (OpConstructor (Us_Variable TClass))))
+    val  ty2 = (EInject (HHI (OpConstructor (Us_Variable TClass))))
     val vty1 = (TyVariable_id (v,ty1));
     val vty2 = (TyVariable_id (v,ty2));
 *)
@@ -5582,8 +5602,8 @@ end
         val k_typ = TClass_Expression(*(typeof uee)*);
         val k_dsz = (set_stored_typ  ( (addexpr k_typ)) dsz);
         
-        val v_typ = (EInject (HLI (OpConstructor (Us_Variable TClass))));
-        val v_typ = (EInject (HLI (OpConstructor (UVariable))));
+        val v_typ = (EInject (HHI (OpConstructor (Us_Variable TClass))));
+        val v_typ = (EInject (HHI (OpConstructor (UVariable))));
         val v_dsz = (set_stored_typ  ( (addexpr v_typ)) dsz);
       in
         ((*Colorise_Func_Symb*)
@@ -5686,8 +5706,8 @@ sig
   sharing type Expre.t = (A_Expression.t expre);
   *)
   (**val prnt_typ : Huge_Col_Expre sion;**)
-  val large_type_opt : Huge_Col_Expre sion option;
-  val storing_large_type : Huge_Col_Expre sion;
+  val  huge_type_opt : Huge_Col_Expre sion option;
+  val storing_huge_type : Huge_Col_Expre sion;
 end;
 
 (** (no need anymore)
@@ -5702,12 +5722,11 @@ fun defatyp yo = (
 functor Assign1 (A_Expression:Assign1Sig) =
 struct
   val _ = (
-    A_Expression.Expre.dStr_ref
-    :=
+          A_Expression.Expre.dStr_ref      :=
     (
     Expression_Expre_dStr
     (*(EVar (*GlobVar.vB*) (name "QQQ"))*)
-    A_Expression.storing_large_type
+    A_Expression.storing_huge_type
     A_Expression.dStr
     )
     );
@@ -5719,7 +5738,7 @@ struct
       (**NO addexpr! ?
       A_Expression is already a stored type?
       **)
-      addexpr A_Expression.storing_large_type)
+      (****BUGG addexpr***) A_Expression.storing_huge_type)
       A_Expression.Expression.Expression.dStr(*_ref*) 
       A_Expression.Expre.dStr
       dsz
@@ -5731,7 +5750,7 @@ structure tmp = Assign1(Truth.Expression.Expression);
 TODO! 
 OPTIMIZE
 **)
-structure tmp = Assign1(Huge.Col.Expression);
+structure tmp = Assign1( Huge.Col.Expression);
 structure tmp = Assign1(Large.Obj.Expression);
 structure tmp = Assign1(Class.Expression);
 
@@ -6332,7 +6351,7 @@ Small.Col.Expression.isFree_ref := Small_Col_Expression_isFree;
 
 
 
-fun Huge_Col_Expre_isFree (ifz:isFree.state) (HLI ty:Huge.Col.Expre) : bool =
+fun Huge_Col_Expre_isFree (ifz:isFree.state) (HHI ty:Huge.Col.Expre) : bool =
   case ty of
   (*OpTruth      => false |*)
     OpSet       => false
@@ -7226,17 +7245,19 @@ fun
 fun Small_Col_Expression_simSubst
   (ssz:simSubst.state)
   (sty:Small.Col.Expression)
-  : Small.Col.Expression option =
-  (SOME (
+  : Small.Col.Expression option = (
+  (SOME sty)
+  (*
   case sty of
-    TTruth  => TTruth
-  | TCtx    => TCtx
-  | TTheory => TTheory
-  | TPrf    => TPrf
-  | TRestr  => TRestr
-  | TStmt_Expression   => TStmt_Expression
-  ))
-;
+    TpTruth  => SOME TTruth
+  | TpCtx    => SOME TCtx
+  | TpTheory => SOME TTheory
+  | TpPrf    => SOME TPrf
+  | TpRestr  => SOME TRestr
+  | TpStmt_Expression   => SOME TStmt_Expression
+  | _ => NONE?
+  *)
+);
 
 fun Huge_Col_Expression_simSubst
   (ssz:simSubst.state)
@@ -7415,7 +7436,7 @@ fun Huge_Col_Expression_simSubst
   case lce of
     EVar x   => ERROR "Huge_Col_Expression_simSubst 1"
   | EAnti x  => ERROR "Huge_Col_Expression_simSubst 2"
-  | EInject (HLI q) => Option.map (EInject o HLI) ( 
+  | EInject (HHI q) => Option.map (EInject o HHI) ( 
   case q of
     OpWoInPr => SOME OpWoInPr
   | OpLOST   => SOME OpLOST

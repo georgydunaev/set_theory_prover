@@ -1709,7 +1709,7 @@ fun emptyset_is_subclass_thm_f () = (
     (** Explanations:
     val vx = Name "x": Variable;
     val TClass
-            = (EInject (HLI OClass)) : Huge_Col_Expre sion;
+            = (EInject (HHI OClass)) : Huge_Col_Expre sion;
     val ... = (EInject (HC (CpEmptySet))) : Class_Expre sion;
     val ... = (EVar vx) : Class_Expre sion;
     **)
@@ -5519,7 +5519,7 @@ fun instantiation_def () = (
     val laty = lazyboxedA;
 
     val latyvar =
-      (EInject (HLI (OpConstructor (Us_Variable laty))));
+      (EInject (HHI (OpConstructor (Us_Variable laty))));
 
     val _ = newsubsection_adv YAxm (
       "Instantiation(meta,WIP)"
@@ -5653,6 +5653,7 @@ fun instantiation_def () = (
     val _ = print_endl "(todo: add explicit substitutions)"
     *)
     val _ = Truth.Expression.show finst;
+    val _ = print_endl ("");    
 
     val _ = (show_types:=show_types_saved);
   in

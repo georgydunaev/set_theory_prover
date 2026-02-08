@@ -281,6 +281,9 @@ val   FREE_FM_VAR_COLOR = ref "";
 val        FM_VAR_COLOR = ref ""; (*?*)
 
 val    SMALL_TYPE_COLOR = ref "";
+val    LARGE_TYPE_COLOR = ref "";
+val     HUGE_TYPE_COLOR = ref "";
+
 val          TYPE_COLOR = ref "";
 
 val                ENDL = ref "\n";
@@ -299,9 +302,12 @@ fun use_color () =
   BOUND_FM_VAR_COLOR:=IBlue(*BLUE*);
   FREE_FM_VAR_COLOR:=IPurple(*LBLUE*);
 
-  SMALL_TYPE_COLOR := IGreen ;
-        TYPE_COLOR := BGreen  ;
+  SMALL_TYPE_COLOR :=  IGreen ;
+  LARGE_TYPE_COLOR :=  BGreen ;
+   HUGE_TYPE_COLOR := BIGreen ;
 
+        TYPE_COLOR := BICyan;
+        
   FM_VAR_COLOR:=Cyan(*LBLUE*);
   
   PRED_SYMB_COLOR:=predcolor;
@@ -316,4 +322,8 @@ use_color ();
 fun Colorise (COLORREF:string ref) (s:string) : string =
   "" ^ (!COLORREF) ^ "" ^ (s) ^ "" ^ (!USUAL_COLOR) ^ ""
 
+
+    fun sco s = Colorise SMALL_TYPE_COLOR s
+    fun lco s = Colorise LARGE_TYPE_COLOR s
+    fun hco s = Colorise  HUGE_TYPE_COLOR s
 
