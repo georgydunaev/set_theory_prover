@@ -4876,11 +4876,28 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
     fun gcb s = ((Colorise (ref IRed) "{") ^ s ^ (Colorise (ref IGreen) "}"));
   in
       (Colorise (ref IRed) "{")
+(**
     ^ (
         DisplayedTyVariable_dStr
         true (** ~ i.e. mkbound **)
         (mkbound (dsz:dStr.state))
         just4display_vty1(**vty1**)
+      )
+***)
+(***
+    ^ (
+        Truth.Expression.dStr (mkbound(*<- doesn't work here*) new_dsz)
+        (EInject (HP (TpIn 
+        (
+          (EVar v)
+        ,
+          (EInject (HC (CpSets)))
+        )
+        ))) 
+      )
+***)
+    ^ (
+        Class.Expression.dStr (mkbound new_dsz) (EVar v)
       )
     ^ (Colorise (ref IRed) "|")
     ^ (

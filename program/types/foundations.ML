@@ -21,7 +21,7 @@ val strquote = string_textquote NONE;
     );
 
 
-val asdfg = 1;
+val asdfg = 0;
 
 val demo_show_types = ref (asdfg = 1);
 
@@ -915,7 +915,7 @@ fun nonempty_axm () = (
     val f = (
       (Exis 
         (TyVariable_id (
-            vx
+            vX
           ,
             (TClass)
         ))
@@ -1229,7 +1229,7 @@ fun class_comprehension_rule () = (
     val _ = print_endl (
  "res : ((x"
  ^sIn
- ^"{(x:Class)|[|"^sphi^"|]}) <-> ((x set)/\\[|"^sphi^"|]))"
+ ^"{ x |[|"^sphi^"|]}) <-> ((x set)/\\[|"^sphi^"|]))"
     );
 (**
     val _ = print "res : ";
@@ -6029,11 +6029,11 @@ fun example_set_theory () = (
     val _ = tight_def ();
 (*!!!!*)
     (**
-    val _ = print_endl ("Def.:   {a}  = {(x:Class) | (x=a)}");
+    val _ = print_endl ("Def.:   {a}  = { x | (x=a)}");
     **)
     val _ = singleton_def ();
     (**
-    val _ = print_endl ("Def.:  {a,b} = {(x:Class) | (x=a) "^sOr^" (x=b)}");
+    val _ = print_endl ("Def.:  {a,b} = { x | (x=a) "^sOr^" (x=b)}");
     **)
     val _ =     upair_def ();
     val sc0 = sEmptySet;
@@ -6094,8 +6094,8 @@ fun example_set_theory () = (
       prjstr
     );
     val _ = print ("\r");
-    val _ = print_endl ("Def.:  pr1(L) = {(a:Class) | ({{{a}},1} "^sIn^" L)}");
-    val _ = print_endl ("Def.:  pr2(L) = {(b:Class) | ({{{b}},2} "^sIn^" L)}");
+    val _ = print_endl ("Def.:  pr1(L) = { a | ({{{a}},1} "^sIn^" L)}");
+    val _ = print_endl ("Def.:  pr2(L) = { b | ({{{b}},2} "^sIn^" L)}");
     val _ = print_endl ("Def.:  ...");
     val _ = print_endl ("");
     (*
@@ -6114,7 +6114,7 @@ fun example_set_theory () = (
     val _ = kuratowsky_opair_def ();
 
     val _ = print_endl ("Special Def.:  (x "^sBinUnion^" y) = "^sUnion^"{x,y}                                       ( bad def)");
-    val _ = print_endl ("General Def.:  (A "^sBinUnion^" B) = {(z:Class) | (z "^sIn^" A) "^sOr^" (z "^sIn^" B)}              (good def)");
+    val _ = print_endl ("General Def.:  (A "^sBinUnion^" B) = { z | (z "^sIn^" A) "^sOr^" (z "^sIn^" B)}                     (good def)");
     val _ = print_endl ("");
     val _ = binary_union_def ();
     val _ = binary_inter_def ();        
@@ -6125,7 +6125,7 @@ fun example_set_theory () = (
     **)
     val _ = ind_def ();
     
-    val _ = print_endl ("Special Def.:  "^sOmega^" = "^sInter^"{(q:Class) | Ind(q)}                              ( bad def)");
+    val _ = print_endl ("Special Def.:  "^sOmega^" = "^sInter^"{ q | Ind(q) }                                     ( bad def)");
     val _ = print_endl ("General Def.:  "^sFora^" x, (x "^sIn^" "^sOmega^") "^sIff^" ("^sFora^" Q, Ind(Q) "^sImpl^" (x "^sIn^" Q))                 (good def)");
     val _ = print_endl ("");
     val _ = omega_def ();
