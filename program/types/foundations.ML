@@ -1709,7 +1709,7 @@ fun emptyset_is_subclass_thm_f () = (
     (** Explanations:
     val vx = Name "x": Variable;
     val TClass
-            = (EInject (HLI OClass)) : Large_Col_Expre sion;
+            = (EInject (HLI OClass)) : Huge_Col_Expre sion;
     val ... = (EInject (HC (CpEmptySet))) : Class_Expre sion;
     val ... = (EVar vx) : Class_Expre sion;
     **)
@@ -5541,7 +5541,7 @@ fun instantiation_def () = (
       )))
     **)
     (**
-    TType = Large_Col_Expression
+    TType = Huge_Col_Expression
     **)
 
     val finst : Truth.Expression = (
