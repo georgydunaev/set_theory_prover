@@ -1626,7 +1626,7 @@ fun EAnti___sion_dStr
               (*!*)
               a_EE_dStr(*_ref*) 
               (
-                (set_stored_typ ( addexpr orig_typ)
+                (set_stored_typ ( ((**BUG?no*) addexpr) orig_typ)
                 ((*aqreset*)
                 ((*nova*) 
                 dsz
@@ -1658,7 +1658,7 @@ fun EEval___sion_dStr
             (
               a_EE_dStr
               (
-                (set_stored_typ (addexpr orig_typ)
+                (set_stored_typ ((**)addexpr(**) orig_typ)
                 dsz
                 )
                 :dStr.state
@@ -1725,10 +1725,13 @@ Difference:
 "state" is something for storing long-term, accumulating variables, etc.
 "parameters" are used once in that very function
 **)
-
+(*(addexpr)*)
 fun sion_dStr (*_hlp*)
   (*a_dStr:'a -> string*)
   (isBinder:bool)
+(**
+  (disty : Large_Col_Expre sion)
+**)
   (stoty : Large_Col_Expre sion)
   (a_EE_dStr(*_ref*): (dStr.state -> ('a_Expre sion expre sion) -> string)(*ref*) )
   (a_Expre_dStr  : dStr.state -> 'a_Expre -> string)
@@ -1736,9 +1739,14 @@ fun sion_dStr (*_hlp*)
   (ae:'a_Expre sion)
   : string = (
   let
-    val dsz = (set_stored_typ stoty dsz)
+(***)
     val orig_typ = (#field_stored_typ(*_opt*) dsz)
     val orig_dsz = dsz
+(***)
+
+
+    val dsz      = (   set_stored_typ   stoty dsz)
+
     (**
     val dsz = set_stored_typ (TLOST) dsz
     **)
@@ -1838,7 +1846,7 @@ false(*isBinder*)
 (addexpr stoty) (*(EVar (*GlobVar.vB*) (name "QQQ"))*)
 (fn _ => (fn _ => "todolater1"))
 (* (fn _ => (fn _ => "todolater2"))*)
-(Expression_Expre_dStr (addexpr stoty) ae_dStr)
+(Expression_Expre_dStr ((**BUG?yes! no need for "addexpr"**) stoty) ae_dStr)
 (** problem!!! (Expression_Expre_dStr stoty ae_dStr) **)
 dsz
 iaee
@@ -3171,17 +3179,18 @@ fun xcvb ( : Small_Type) : Small_Col_Expre =
 
 fun Small_Type_color_freevar (x:Small_Col_Expre sion) = (
   case x of
-    (EInject (HSI smty)) => (
+    (EInject (HSI (SYpConstructor smty))) => (
   case smty of
-    SYpCtx        => FREE_OBJ_VAR_COLOR (*todo*)
-  | SYpTheory     => FREE_OBJ_VAR_COLOR
-  | SYpPrf        => FREE_OBJ_VAR_COLOR
-  | SYpRestr      => FREE_OBJ_VAR_COLOR
-  | SYpStmt       => FREE_OBJ_VAR_COLOR
-(*
-  | SYpTruth       => FREE_FM_VAR_COLOR
-*)
-  | _            => FREE_OBJ_VAR_COLOR (*TODO CHANGE COLOR*)
+    UCtx        => FREE_OBJ_VAR_COLOR (*todo*)
+  | UTheory     => FREE_OBJ_VAR_COLOR
+  | UPrf        => FREE_OBJ_VAR_COLOR
+  | URestr      => FREE_OBJ_VAR_COLOR
+  | UStmt       => FREE_OBJ_VAR_COLOR
+(**)
+  | UTruth      => FREE_FM_VAR_COLOR
+  | UFm         => FREE_OBJ_VAR_COLOR
+(**)
+  | _           => FREE_OBJ_VAR_COLOR (*TODO CHANGE COLOR*)
   )
   | _ => ERROR "match: Small_Type_color_freevar"
 );
@@ -3196,7 +3205,7 @@ fun Large_Type_color_freevar (x:Large_Col_Expre sion) = (
     OpClass          => FREE_OBJ_VAR_COLOR
   | OpSet            => FREE_OBJ_VAR_COLOR
   | OpFamily         => FREE_OBJ_VAR_COLOR
-  | OpTruth           => FREE_FM_VAR_COLOR
+  | OpConstructor UTruth => FREE_FM_VAR_COLOR
   | _                => FREE_OBJ_VAR_COLOR (*TODO CHANGE COLOR*)
   )
   | _ => ERROR "match: Large_Type_color_freevar"
@@ -3230,10 +3239,10 @@ fun Large_Type_color_boundvar ((EInject (HLI ty)):Large_Col_Expre sion) =
 (*todo
   | OpSmallType smty => Small_Type_color_boundvar smty
 *)
-    OpClass          => BOUND_OBJ_VAR_COLOR
-  | OpSet            => BOUND_OBJ_VAR_COLOR
-  | OpFamily         => BOUND_OBJ_VAR_COLOR
-  | OpTruth           => BOUND_FM_VAR_COLOR
+    OpClass         => BOUND_OBJ_VAR_COLOR
+  | OpSet           => BOUND_OBJ_VAR_COLOR
+  | OpFamily        => BOUND_OBJ_VAR_COLOR
+  | OpConstructor UTruth => BOUND_FM_VAR_COLOR
   | _               => BOUND_OBJ_VAR_COLOR (*TODO CHANGE COLOR*)
 ;
 
@@ -3502,7 +3511,7 @@ Update to Large_Type_pp later.
 (*todo
   | OpSmallType smty => (Small_Type_pp (dsz:dStr.state) smty) (* silent SML-subtyping *)
 *)
-    OpTruth  => "Bool"(*"Truth"*)
+    OpConstructor UTruth  => "Bool"(*"Truth"*)
   | OpClass  => "Class"
   | OpSet    => "Set" (*this type has b*)
   | OpFamily => "Family"
@@ -3566,6 +3575,8 @@ fun Constructors_dStr_mk f_Large_Col_Expre_dStr dsz co =
   (** non-stored: **)
   | UStmt   => sco "Stmt"
   | UTheory => sco "Theory"
+  | UTruth  => sco "Truth"
+  | UFm     => sco "Fm"
   | UUn (n:Nat_t) => sco ("U" ^ (Nat.dStr dsz n))
 
   | UList          (cole(*:'Col*)) =>
@@ -3639,7 +3650,7 @@ fun Large_Col_Expre_dStr dsz lch = (
   case lcp of
     OpWoInPr => lco "LCEWIP"
   | OpLOST   => lco "THE TYPE IS LOST!"
-  | OpTruth  => sco "Bool"(*sco "Truth"*)(*sco "Bool"*)(* lco "STruth"*)(*symbolic computation bool two bin *)
+  | OpConstructor UTruth  => sco "Bool"(*sco "Truth"*)(*sco "Bool"*)(* lco "STruth"*)(*symbolic computation bool two bin *)
   | OpSet    => lco "Set"
   | OpClass  => lco "Class"
   | OpFamily => lco "Family"
@@ -5613,8 +5624,8 @@ val _ : unit =
 
 fun Truth_Expression_dStr (dsz:dStr.state) (eth:Truth.Expression) : string = (
     sion_dStr false
-    (addexpr TTruth)
-    Truth.Expression.Expression.dStr(*_ref*)
+    TTruth_Expression
+     Truth.Expression.Expression.dStr(*_ref*)
     Truth.Expre.dStr
     dsz
     eth
@@ -5676,7 +5687,7 @@ sig
   *)
   (**val prnt_typ : Large_Col_Expre sion;**)
   val large_type_opt : Large_Col_Expre sion option;
-  val stored_large_type : Large_Col_Expre sion;
+  val storing_large_type : Large_Col_Expre sion;
 end;
 
 (** (no need anymore)
@@ -5696,7 +5707,7 @@ struct
     (
     Expression_Expre_dStr
     (*(EVar (*GlobVar.vB*) (name "QQQ"))*)
-    A_Expression.stored_large_type
+    A_Expression.storing_large_type
     A_Expression.dStr
     )
     );
@@ -5704,7 +5715,11 @@ struct
     (
     fn dsz =>
     sion_dStr false
-      (addexpr A_Expression.stored_large_type)
+      (
+      (**NO addexpr! ?
+      A_Expression is already a stored type?
+      **)
+      addexpr A_Expression.storing_large_type)
       A_Expression.Expression.Expression.dStr(*_ref*) 
       A_Expression.Expre.dStr
       dsz
@@ -6318,8 +6333,8 @@ Small.Col.Expression.isFree_ref := Small_Col_Expression_isFree;
 
 fun Large_Col_Expre_isFree (ifz:isFree.state) (HLI ty:Large.Col.Expre) : bool =
   case ty of
-    OpTruth      => false
-  | OpSet       => false
+  (*OpTruth      => false |*)
+    OpSet       => false
   | OpClass     => false
   | OpFamily    => false
   | OpSmall sty => Small.Col.Expression.isFree (ifz:isFree.state) sty
@@ -7404,7 +7419,7 @@ fun Large_Col_Expression_simSubst
     OpWoInPr => SOME OpWoInPr
   | OpLOST   => SOME OpLOST
   (*-----------------------*)
-  | OpTruth   => SOME OpTruth
+(*| OpTruth  => SOME OpTruth*)
   | OpSet    => SOME OpSet
   | OpClass  => SOME OpClass
   | OpFamily => SOME OpFamily

@@ -21,7 +21,7 @@ val strquote = string_textquote NONE;
     );
 
 
-val asdfg = 0;
+val asdfg = 1;
 
 val demo_show_types = ref (asdfg = 1);
 
