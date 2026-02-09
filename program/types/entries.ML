@@ -411,6 +411,7 @@ fun regularity_axm_entry () : Entry =
       (strquote
       "Regularity"
       )
+      ^ "(only universal class is equal to its powerclass)"
     ),
   field_yty         = YAxm,
   field_opt_f       = SOME (regularity_axm_f ()),

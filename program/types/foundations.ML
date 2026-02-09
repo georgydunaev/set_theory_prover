@@ -3774,7 +3774,7 @@ fun class_if_then_else_def () = (
     val varused = IVariable_t (EVar vv);
     
     val _ = newsubsection_adv YDef (
-      "IF-THEN-ELSE-FI(meta,semantic,Class-specific,WIP:side conditions)" (*functional symbol *)
+      "IF-THEN-ELSE-FI(meta,semantic,Class-specific,WIP, TODO: add side condition that v is not free in psi, add (W,G|-<... = ... >)" (*functional symbol *)
     );
 
     val ant = (
