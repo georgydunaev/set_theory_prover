@@ -11,6 +11,9 @@ fun _entry () : Entry =
 fun  () = (Entry.show ( _entry ()));
 " **)
 
+
+(*** 1) Propositional logic ***)
+
 fun A01_axm_entry () : Entry = (
 {
   field_title       = "A01",
@@ -189,21 +192,74 @@ fun A12_axm () = (
   Entry.show ( A12_axm_entry ())
 );
 
+(*** 2) Predicate logic ***)
 
-
-fun class_comprehension_axm_entry () : Entry = (
+fun D1_axm_entry () : Entry =
 {
-  field_title       = "Class comprehension axiom schema(meta,WIP)",
+  field_title       = "Discourse domain is non-empty",
   field_yty         = YAxm,
-  field_opt_f       = SOME (class_comprehension_axm_f ()),
+  field_opt_f       = SOME (D1_axm_f ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
-});
+};
 
-fun class_comprehension_axm () = (
-  Entry.show ( class_comprehension_axm_entry ())
-);
+fun D1_axm () = (Entry.show ( D1_axm_entry ()));
 
+(**
+
+fun FI_rul_entry () : Entry =
+{
+  field_title       = "Forall Instantiation",
+  field_yty         = YRul,
+  field_opt_f       = SOME (FI_rul_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun FI_rul () = (Entry.show (FI_rul_entry ()));
+
+
+
+fun EI_rul_entry () : Entry =
+{
+  field_title       = "Exists Instantiation",
+  field_yty         = YRul,
+  field_opt_f       = SOME (EI_rul_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun EI_rul () = (Entry.show (EI_rul_entry ()));
+
+
+
+fun FA_rul_entry () : Entry =
+{
+  field_title       = "Forall Abstraction",
+  field_yty         = YRul,
+  field_opt_f       = SOME (FA_rul_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun FA_rul () = (Entry.show (FA_rul_entry ()));
+
+
+
+fun EA_rul_entry () : Entry =
+{
+  field_title       = "Exists Abstraction",
+  field_yty         = YRul,
+  field_opt_f       = SOME (EA_rul_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun EA_rul () = (Entry.show (EA_rul_entry ()));
+
+**)
+
+(*** 3) Set/class-theoretic foundations of mathematics ***)
 
 fun isSet_def_entry () : Entry = (
 {
@@ -423,19 +479,6 @@ fun regularity_axm () = (Entry.show ( regularity_axm_entry ()));
 
 
 
-fun trans_def_entry () : Entry =
-{
-  field_title       = (
-        "Transitivity"
-      ^ " predicate"
-    ),
-  field_yty         = YDef,
-  field_opt_f       = SOME (trans_def_f ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun trans_def () = (Entry.show ( trans_def_entry ()));
 
 
 fun hereditary_def_entry () : Entry =
@@ -780,6 +823,22 @@ fun  () = (Entry.show ( _entry ()));
 
 
 
+fun trans_def_entry () : Entry =
+{
+  field_title       = (
+        "Transitivity"
+      ^ " predicate"
+    ),
+  field_yty         = YDef,
+  field_opt_f       = SOME (trans_def_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun trans_def () = (Entry.show ( trans_def_entry ()));
+
+
+
 fun ord_def_entry () : Entry =
 {
   field_title       = "Ordinality predicate",
@@ -793,6 +852,22 @@ fun  ord_def () = (
   Entry.show ( ord_def_entry ())
 );
 
+
+
+
+(******META*****)
+fun class_comprehension_axm_entry () : Entry = (
+{
+  field_title       = "Class comprehension axiom schema(meta,WIP)",
+  field_yty         = YAxm,
+  field_opt_f       = SOME (class_comprehension_axm_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+});
+
+fun class_comprehension_axm () = (
+  Entry.show ( class_comprehension_axm_entry ())
+);
 
 
 fun uniq_def_entry () : Entry =

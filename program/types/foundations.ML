@@ -714,7 +714,7 @@ fun A12_axm_f () = (
 );
 
 
-fun MP_rule () = (
+fun MP_rul () = (
   let
     open GlobVar;
      
@@ -889,7 +889,7 @@ val (
 );
 
 
-fun nonempty_axm () = (
+fun D1_axm_f () = (
   let
     open GlobVar;
      
@@ -907,11 +907,11 @@ fun nonempty_axm () = (
       )))
     );
 
-    
+(*DEL    
     val _ = newsubsection_adv YAxm (
       "Discourse domain is non-empty"
     );
-
+*)
     val f = (
       (Exis 
         (TyVariable_id (
@@ -922,27 +922,28 @@ fun nonempty_axm () = (
         Top
       )
     );
-
+(*
     val _ = Truth.Expression.show f;
     val _ = print_endl ("");
-
+*)
   in
-    ()
+    f
   end
 );
-(**
-    val _ =       nonempty_axm ();
-    val _ = Instantiation1_rule ();
-    val _ = Instantiation2_rule ();
-    val _ =       Bernays1_rule ();
-    val _ =       Bernays2_rule ();
 
-    val _ = Generalisation_rule ();
+(**
+    val _ =       D1_axm ();
+    val _ = FI_rul ();
+    val _ = EI_rul ();
+    val _ =       Bernays1_rul ();
+    val _ =       Bernays2_rul ();
+
+    val _ = Generalisation_rul ();
 **)
 
 val ffistr = "[t is a term of type X which is free for substitution instead of all free occurences of the variable x in formula phi]";
 
-fun Instantiation1_rule () = (
+fun FI_rul () = (
   let
     open GlobVar;
      
@@ -1010,7 +1011,7 @@ fun Instantiation1_rule () = (
 );
 
 
-fun Instantiation2_rule () = (
+fun EI_rul () = (
   let
     open GlobVar;
      
@@ -1048,7 +1049,7 @@ fun Instantiation2_rule () = (
 
 val nfvstr = "[variable x of type X does not occure free in formula B]";
     
-fun Bernays1_rule () = (
+fun Bernays1_rul () = (
   let
     open GlobVar;
      
@@ -1102,7 +1103,7 @@ fun Bernays1_rule () = (
 );
 
 
-fun Bernays2_rule () = (
+fun Bernays2_rul () = (
   let
     open GlobVar;
      
@@ -1159,7 +1160,7 @@ fun Bernays2_rule () = (
 
 
 
-fun Generalisation_rule () = (
+fun Generalisation_rul () = (
   let
     open GlobVar;
     val A  = (EVar vA);
@@ -1207,7 +1208,7 @@ fun Generalisation_rule () = (
 );
 
 
-fun class_comprehension_rule () = (
+fun class_comprehension_rul () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YRul (
@@ -2062,52 +2063,6 @@ fun regularity_axm_f () = (
   end
 );
 
-
-fun trans_def_f () = (
-  let
-    open GlobVar;
-
-    val kon : Truth.Expression = (
-      Fora (TyVariable_id (vB,TClass))
-      (EInject (HP (TpImpl
-      (
-        (EInject (HP (TpIn
-          (
-            (EVar vB)
-          ,
-            (EVar vA)
-          )
-        )))
-      ,
-        (EInject (HP (TpSub
-          (
-            (EVar vB)
-          ,
-            (EVar vA)
-          )
-        )))
-      )
-      )))
-
-    );
-    
-    val f : Truth.Expression = (
-      Fora (TyVariable_id (vA,TClass)) 
-      (EInject (HP (TpIff
-      (
-        (EInject (HP (TpTrans
-          (EVar vA)
-        )))
-      ,
-        kon
-      )
-      )))
-    )
-  in
-    f
-  end
-);
-
 fun hereditary_def_f () = (
   let
     open GlobVar;
@@ -2452,6 +2407,55 @@ fun powerful_def () = ();
 fun tight_def () = ();
 fun universe_def () = ();
 *)
+
+
+
+fun trans_def_f () = (
+  let
+    open GlobVar;
+
+    val kon : Truth.Expression = (
+      Fora (TyVariable_id (vB,TClass))
+      (EInject (HP (TpImpl
+      (
+        (EInject (HP (TpIn
+          (
+            (EVar vB)
+          ,
+            (EVar vA)
+          )
+        )))
+      ,
+        (EInject (HP (TpSub
+          (
+            (EVar vB)
+          ,
+            (EVar vA)
+          )
+        )))
+      )
+      )))
+
+    );
+    
+    val f : Truth.Expression = (
+      Fora (TyVariable_id (vA,TClass)) 
+      (EInject (HP (TpIff
+      (
+        (EInject (HP (TpTrans
+          (EVar vA)
+        )))
+      ,
+        kon
+      )
+      )))
+    )
+  in
+    f
+  end
+);
+
+
 
 fun ord_def_f () = (
   let
@@ -5925,7 +5929,7 @@ fun example_propositional_logic () = (
     val _ = A12_axm ();
 
 
-    val _ = MP_rule ();
+    val _ = MP_rul ();
 
     val _ = (show_types:=show_types_saved);
   in
@@ -5943,13 +5947,13 @@ fun example_all_predicate_logic () = (
       "Predicate logic"
     );
 
-    val _ =       nonempty_axm ();
-    val _ = Instantiation1_rule ();
-    val _ = Instantiation2_rule ();
-    val _ =       Bernays1_rule ();
-    val _ =       Bernays2_rule ();
+    val _ =             D1_axm ();
+    val _ = FI_rul ();
+    val _ = EI_rul ();
+    val _ =       Bernays1_rul ();
+    val _ =       Bernays2_rul ();
 
-    val _ = Generalisation_rule ();
+    val _ = Generalisation_rul ();
   in
     ()
   end
@@ -5978,7 +5982,7 @@ fun example_set_theory () = (
     val _ = print_endl ("");
     *)
     (***)
-    val _ = class_comprehension_rule ();
+    val _ = class_comprehension_rul ();
     val _ = isSet_def ();
     val _ = isProper_def ();
     (*
@@ -6125,7 +6129,9 @@ fun example_set_theory () = (
     **)
     val _ = ind_def ();
     
-    val _ = print_endl ("Special Def.:  "^sOmega^" = "^sInter^"{ q | Ind(q) }                                     ( bad def)");
+    val _ = print_endl ("Special Def.:  "^sOmega^" = "^sInter^"{ q | Ind(q) }                                    ( bad def)");
+    
+    
     val _ = print_endl ("General Def.:  "^sFora^" x, (x "^sIn^" "^sOmega^") "^sIff^" ("^sFora^" Q, Ind(Q) "^sImpl^" (x "^sIn^" Q))                 (good def)");
     val _ = print_endl ("");
     val _ = omega_def ();
