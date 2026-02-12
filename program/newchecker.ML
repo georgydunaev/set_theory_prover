@@ -10219,7 +10219,7 @@ type Entry =
 {
   field_title       :           string,
   field_yty         :       Entry_Sort,
-  field_opt_f       : Truth.Expression option,
+  field_opt_fm      : Truth.Expression option,
   field_opt_comment :           string option,
   field_cmd         :     (unit->unit)
 };
@@ -10356,7 +10356,7 @@ fun Entry_show (entry:Entry) : unit = (
     );
     *)
     val _ = (
-      case (#field_opt_f entry) of
+      case (#field_opt_fm entry) of
         NONE   => ()
       | SOME f => (
           let val _ = Truth.Expression.show (f) in () end

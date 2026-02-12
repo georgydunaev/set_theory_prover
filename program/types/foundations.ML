@@ -178,7 +178,7 @@ val k_classterm001 = (
       );
 **)
 
-fun A01_axm_f () = (
+fun A01_axm_fm () = (
   let
     open GlobVar;
      
@@ -212,7 +212,7 @@ fun A01_axm_f () = (
 
 
 
-fun A02_axm_f () = (
+fun A02_axm_fm () = (
   let
     open GlobVar;
      
@@ -286,7 +286,7 @@ fun A02_axm_f () = (
 );
 
 
-fun A03_axm_f () = (
+fun A03_axm_fm () = (
   let
     open GlobVar;
      
@@ -320,7 +320,7 @@ fun A03_axm_f () = (
 
 
 
-fun A04_axm_f () = (
+fun A04_axm_fm () = (
   let
     open GlobVar;
      
@@ -354,7 +354,7 @@ fun A04_axm_f () = (
 
 
 
-fun A05_axm_f () = (
+fun A05_axm_fm () = (
   let
     open GlobVar;
      
@@ -398,7 +398,7 @@ fun A05_axm_f () = (
 
 
 
-fun A06_axm_f () = (
+fun A06_axm_fm () = (
   let
     open GlobVar;
      
@@ -432,7 +432,7 @@ fun A06_axm_f () = (
 
 
 
-fun A07_axm_f () = (
+fun A07_axm_fm () = (
   let
     open GlobVar;
      
@@ -466,7 +466,7 @@ fun A07_axm_f () = (
 
 
 
-fun A08_axm_f () = (
+fun A08_axm_fm () = (
   let
     open GlobVar;
      
@@ -543,7 +543,7 @@ fun A08_axm_f () = (
 
 
 
-fun A09_axm_f () = (
+fun A09_axm_fm () = (
   let
     open GlobVar;
      
@@ -586,7 +586,7 @@ fun A09_axm_f () = (
 
 
 
-fun A10_axm_f () = (
+fun A10_axm_fm () = (
   let
     open GlobVar;
      
@@ -659,7 +659,7 @@ fun A10_axm_f () = (
 
 
 
-fun A11_axm_f () = (
+fun A11_axm_fm () = (
   let
     open GlobVar;
 
@@ -684,7 +684,7 @@ fun A11_axm_f () = (
 
 
 
-fun A12_axm_f () = (
+fun A12_axm_fm () = (
   let
     open GlobVar;
          
@@ -889,7 +889,7 @@ val (
 );
 
 
-fun D1_axm_f () = (
+fun D1_axm_fm () = (
   let
     open GlobVar;
      
@@ -1249,7 +1249,7 @@ fun class_comprehension_rul () = (
 (*** 2) Predicate logic ***)
 
 
-fun class_comprehension_axm_f () = (
+fun class_comprehension_axm_fm () = (
   let
     open GlobVar;
     
@@ -1479,7 +1479,7 @@ fun class_comprehension_axm_f () = (
   end
 );
 
-fun isSet_def_f () = (
+fun isSet_def_fm () = (
   let
     open GlobVar;
 
@@ -1509,7 +1509,7 @@ fun isSet_def_f () = (
   end
 );
 
-fun isProper_def_f () = (
+fun isProper_def_fm () = (
   let
     open GlobVar;
 
@@ -1547,7 +1547,7 @@ fun isProper_def_f () = (
 );
 
 
-fun empty_set_def_f () = (
+fun empty_set_def_fm () = (
   let
     open GlobVar;
 
@@ -1577,7 +1577,7 @@ fun empty_set_def_f () = (
   end
 );
 
-fun universal_class_def_f () = (
+fun universal_class_def_fm () = (
   let
     open GlobVar;
     
@@ -1617,7 +1617,7 @@ fun universal_class_def_f () = (
 );
 
 
-fun subclass_def_f () = (
+fun subclass_def_fm () = (
   let
     open GlobVar;
 
@@ -1693,7 +1693,7 @@ fun subclass_def_f () = (
 
 
 
-fun emptyset_is_subclass_thm_f () = (
+fun emptyset_is_subclass_thm_fm () = (
   let
     open GlobVar;
 
@@ -1724,7 +1724,7 @@ fun emptyset_is_subclass_thm_f () = (
 
 
 
-fun left_in_sound_axm_f () = (
+fun left_in_sound_axm_fm () = (
   let
     open GlobVar;
     val vZ = vz;
@@ -1770,7 +1770,7 @@ fun left_in_sound_axm_f () = (
   end
 );
 
-fun right_in_sound_axm_f () = (
+fun right_in_sound_axm_fm () = (
   let
     open GlobVar;
 
@@ -1817,7 +1817,7 @@ fun right_in_sound_axm_f () = (
 );
 
 
-fun extensionality_axm_f () = (
+fun extensionality_axm_fm () = (
   let
     open GlobVar;
     val vZ = vz;
@@ -1866,7 +1866,7 @@ fun extensionality_axm_f () = (
 
 
 
-fun intensionality_axm_f () = (
+fun intensionality_axm_fm () = (
   let
     open GlobVar;
 
@@ -1941,7 +1941,7 @@ val f2 = (
 
 
 
-fun heredity_axm_f () = (
+fun heredity_axm_fm () = (
   let
     open GlobVar;
 
@@ -1990,7 +1990,7 @@ fun heredity_axm_f () = (
 
 
 
-fun exponent_axm_f () = (
+fun exponent_axm_fm () = (
   let
     open GlobVar;
 
@@ -2025,7 +2025,7 @@ fun exponent_axm_f () = (
 
 
 
-fun regularity_axm_f () = (
+fun regularity_axm_fm () = (
   let
     open GlobVar;
 
@@ -2065,7 +2065,7 @@ fun regularity_axm_f () = (
   end
 );
 
-fun hereditary_def_f () = (
+fun hereditary_def_fm () = (
   let
     open GlobVar;
 
@@ -2124,7 +2124,7 @@ fun hereditary_def_f () = (
   end
 );
 
-fun powerful_def_f () = (
+fun powerful_def_fm () = (
   let
     open GlobVar;
 
@@ -2173,7 +2173,7 @@ fun powerful_def_f () = (
   end
 );
 
-fun pairful_def_f () = (
+fun pairful_def_fm () = (
   let
     open GlobVar;
         
@@ -2252,7 +2252,7 @@ fun pairful_def_f () = (
 );
 
 
-fun tight_def_f () = (
+fun tight_def_fm () = (
   let
     open GlobVar;
 
@@ -2412,7 +2412,7 @@ fun universe_def_show () = ();
 
 
 
-fun trans_def_f () = (
+fun trans_def_fm () = (
   let
     open GlobVar;
 
@@ -2459,7 +2459,7 @@ fun trans_def_f () = (
 
 
 
-fun ord_def_f () = (
+fun ord_def_fm () = (
   let
     open GlobVar;
 
@@ -2508,7 +2508,7 @@ fun ord_def_f () = (
   end
 );
 
-fun uniq_def_f () = (
+fun uniq_def_fm () = (
   let
     open GlobVar;
 

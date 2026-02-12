@@ -3,7 +3,7 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
+  field_opt_fm      = SOME (_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -18,7 +18,7 @@ fun A01_axm_entry () : Entry = (
 {
   field_title       = "A01",
   field_yty         = YAxm,
-  field_opt_f       = SOME (A01_axm_f ()),
+  field_opt_fm      = SOME (A01_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -33,7 +33,7 @@ fun A02_axm_entry () : Entry = (
 {
   field_title       = "A02",
   field_yty         = YAxm,
-  field_opt_f       = SOME (A02_axm_f ()),
+  field_opt_fm      = SOME (A02_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -48,7 +48,7 @@ fun A03_axm_entry () : Entry = (
 {
   field_title       = "A03",
   field_yty         = YAxm,
-  field_opt_f       = SOME (A03_axm_f ()),
+  field_opt_fm      = SOME (A03_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -63,7 +63,7 @@ fun A04_axm_entry () : Entry = (
 {
   field_title       = "A04",
   field_yty         = YAxm,
-  field_opt_f       = SOME (A04_axm_f ()),
+  field_opt_fm      = SOME (A04_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -78,7 +78,7 @@ fun A05_axm_entry () : Entry = (
 {
   field_title       = "A05",
   field_yty         = YAxm,
-  field_opt_f       = SOME (A05_axm_f ()),
+  field_opt_fm      = SOME (A05_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -93,7 +93,7 @@ fun A06_axm_entry () : Entry = (
 {
   field_title       = "A06",
   field_yty         = YAxm,
-  field_opt_f       = SOME (A06_axm_f ()),
+  field_opt_fm      = SOME (A06_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -108,7 +108,7 @@ fun A07_axm_entry () : Entry = (
 {
   field_title       = "A07",
   field_yty         = YAxm,
-  field_opt_f       = SOME (A07_axm_f ()),
+  field_opt_fm      = SOME (A07_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -123,7 +123,7 @@ fun A08_axm_entry () : Entry = (
 {
   field_title       = "A08",
   field_yty         = YAxm,
-  field_opt_f       = SOME (A08_axm_f ()),
+  field_opt_fm      = SOME (A08_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -138,7 +138,7 @@ fun A09_axm_entry () : Entry = (
 {
   field_title       = "A09",
   field_yty         = YAxm,
-  field_opt_f       = SOME (A09_axm_f ()),
+  field_opt_fm      = SOME (A09_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -153,7 +153,7 @@ fun A10_axm_entry () : Entry = (
 {
   field_title       = "A10",
   field_yty         = YAxm,
-  field_opt_f       = SOME (A10_axm_f ()),
+  field_opt_fm      = SOME (A10_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -168,7 +168,7 @@ fun A11_axm_entry () : Entry = (
 {
   field_title       = "A11",
   field_yty         = YAxm,
-  field_opt_f       = SOME (A11_axm_f ()),
+  field_opt_fm      = SOME (A11_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -183,7 +183,7 @@ fun A12_axm_entry () : Entry = (
 {
   field_title       = "A12",
   field_yty         = YAxm,
-  field_opt_f       = SOME (A12_axm_f ()),
+  field_opt_fm      = SOME (A12_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -198,7 +198,7 @@ fun D1_axm_entry () : Entry =
 {
   field_title       = "Discourse domain is non-empty",
   field_yty         = YAxm,
-  field_opt_f       = SOME (D1_axm_f ()),
+  field_opt_fm      = SOME (D1_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -211,7 +211,7 @@ fun FI_rul_entry () : Entry =
 {
   field_title       = "Forall Instantiation",
   field_yty         = YRul,
-  field_opt_f       = SOME (FI_rul_f ()),
+  field_opt_fm      = SOME (FI_rul_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -224,7 +224,7 @@ fun EI_rul_entry () : Entry =
 {
   field_title       = "Exists Instantiation",
   field_yty         = YRul,
-  field_opt_f       = SOME (EI_rul_f ()),
+  field_opt_fm      = SOME (EI_rul_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -237,7 +237,7 @@ fun FA_rul_entry () : Entry =
 {
   field_title       = "Forall Abstraction",
   field_yty         = YRul,
-  field_opt_f       = SOME (FA_rul_f ()),
+  field_opt_fm      = SOME (FA_rul_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -250,7 +250,7 @@ fun EA_rul_entry () : Entry =
 {
   field_title       = "Exists Abstraction",
   field_yty         = YRul,
-  field_opt_f       = SOME (EA_rul_f ()),
+  field_opt_fm      = SOME (EA_rul_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -266,7 +266,7 @@ fun CCR_rul_entry () : Entry =
 {
   field_title       = "Class comprehension",
   field_yty         = YRul,
-  field_opt_f       = SOME (EA_rul_f ()),
+  field_opt_fm      = SOME (EA_rul_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -282,7 +282,7 @@ fun isSet_def_entry () : Entry = (
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_opt_f       = SOME (isSet_def_f ()),
+  field_opt_fm      = SOME (isSet_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -299,7 +299,7 @@ fun isProper_def_entry () : Entry = (
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_opt_f       = SOME (isProper_def_f ()),
+  field_opt_fm      = SOME (isProper_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -311,7 +311,7 @@ fun empty_set_def_entry () : Entry = (
 {
   field_title       = "Empty set",
   field_yty         = YDef,
-  field_opt_f       = SOME (empty_set_def_f ()),
+  field_opt_fm      = SOME (empty_set_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -323,7 +323,7 @@ fun universal_class_def_entry () : Entry =
 {
   field_title       = "Universal class",
   field_yty         = YDef,
-  field_opt_f       = SOME (universal_class_def_f ()),
+  field_opt_fm      = SOME (universal_class_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -342,7 +342,7 @@ fun subclass_def_entry () : Entry =
       "Subclass relation"
     ),
   field_yty         = YDef,
-  field_opt_f       = SOME (subclass_def_f ()),
+  field_opt_fm      = SOME (subclass_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -359,7 +359,7 @@ fun emptyset_is_subclass_thm_entry () : Entry =
     ^ " statement"
     ),
   field_yty         = YThm,
-  field_opt_f       = SOME (emptyset_is_subclass_thm_f ()),
+  field_opt_fm      = SOME (emptyset_is_subclass_thm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -376,7 +376,7 @@ fun left_in_sound_axm_entry () : Entry =
       )
     ),
   field_yty         = YAxm,
-  field_opt_f       = SOME (left_in_sound_axm_f ()),
+  field_opt_fm      = SOME (left_in_sound_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -393,7 +393,7 @@ fun right_in_sound_axm_entry () : Entry =
       )
     ),
   field_yty         = YAxm,
-  field_opt_f       = SOME (right_in_sound_axm_f ()),
+  field_opt_fm      = SOME (right_in_sound_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -413,7 +413,7 @@ fun extensionality_axm_entry () : Entry =
       )
     ),
   field_yty         = YAxm,
-  field_opt_f       = SOME (extensionality_axm_f ()),
+  field_opt_fm      = SOME (extensionality_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -430,7 +430,7 @@ fun intensionality_axm_entry () : Entry =
       )
     ),
   field_yty         = YAxm,
-  field_opt_f       = SOME (intensionality_axm_f ()),
+  field_opt_fm      = SOME (intensionality_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -448,7 +448,7 @@ fun heredity_axm_entry () : Entry =
       ^ "(a subclass of a set is also a set)"
     ),
   field_yty         = YAxm,
-  field_opt_f       = SOME (heredity_axm_f ()),
+  field_opt_fm      = SOME (heredity_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -466,7 +466,7 @@ fun exponent_axm_entry () : Entry =
       ^ "(powerclass of a set is also a set)"
     ),
   field_yty         = YAxm,
-  field_opt_f       = SOME (exponent_axm_f ()),
+  field_opt_fm      = SOME (exponent_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -484,7 +484,7 @@ fun regularity_axm_entry () : Entry =
       ^ "(only universal class is equal to its powerclass)"
     ),
   field_yty         = YAxm,
-  field_opt_f       = SOME (regularity_axm_f ()),
+  field_opt_fm      = SOME (regularity_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -502,7 +502,7 @@ fun hereditary_def_entry () : Entry =
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_opt_f       = SOME (hereditary_def_f ()),
+  field_opt_fm      = SOME (hereditary_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -517,7 +517,7 @@ fun powerful_def_entry () : Entry =
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_opt_f       = SOME (powerful_def_f ()),
+  field_opt_fm      = SOME (powerful_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -533,7 +533,7 @@ fun pairful_def_entry () : Entry =
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_opt_f       = SOME (pairful_def_f ()),
+  field_opt_fm      = SOME (pairful_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -548,7 +548,7 @@ fun tight_def_entry () : Entry =
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_opt_f       = SOME (tight_def_f ()),
+  field_opt_fm      = SOME (tight_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -561,7 +561,7 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
+  field_opt_fm      = SOME (_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -573,7 +573,7 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
+  field_opt_fm      = SOME (_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -585,7 +585,7 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
+  field_opt_fm      = SOME (_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -597,7 +597,7 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
+  field_opt_fm      = SOME (_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -609,7 +609,7 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
+  field_opt_fm      = SOME (_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -621,7 +621,7 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
+  field_opt_fm      = SOME (_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -633,7 +633,7 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
+  field_opt_fm      = SOME (_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -645,7 +645,7 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
+  field_opt_fm      = SOME (_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -657,7 +657,7 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
+  field_opt_fm      = SOME (_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -669,7 +669,7 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
+  field_opt_fm      = SOME (_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -681,7 +681,7 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
+  field_opt_fm      = SOME (_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -693,7 +693,7 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
+  field_opt_fm      = SOME (_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -705,7 +705,7 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
+  field_opt_fm      = SOME (_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -717,7 +717,7 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
+  field_opt_fm      = SOME (_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -729,7 +729,7 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
+  field_opt_fm      = SOME (_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -741,7 +741,7 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
+  field_opt_fm      = SOME (_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -753,7 +753,7 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
+  field_opt_fm      = SOME (_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -765,7 +765,7 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
+  field_opt_fm      = SOME (_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -777,7 +777,7 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
+  field_opt_fm      = SOME (_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -789,7 +789,7 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
+  field_opt_fm      = SOME (_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -801,7 +801,7 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
+  field_opt_fm      = SOME (_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -813,7 +813,7 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
+  field_opt_fm      = SOME (_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -825,7 +825,7 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_f       = SOME (_f ()),
+  field_opt_fm      = SOME (_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -844,7 +844,7 @@ fun trans_def_entry () : Entry =
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_opt_f       = SOME (trans_def_f ()),
+  field_opt_fm      = SOME (trans_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -857,7 +857,7 @@ fun ord_def_entry () : Entry =
 {
   field_title       = "Ordinality predicate",
   field_yty         = YDef,
-  field_opt_f       = SOME (ord_def_f ()),
+  field_opt_fm      = SOME (ord_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -875,7 +875,7 @@ fun class_comprehension_axm_entry () : Entry = (
 {
   field_title       = "Class comprehension axiom schema(meta,WIP)",
   field_yty         = YAxm,
-  field_opt_f       = SOME (class_comprehension_axm_f ()),
+  field_opt_fm      = SOME (class_comprehension_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -893,7 +893,7 @@ fun uniq_def_entry () : Entry =
       ^ "(meta,WIP)"
     ),     (*" add side conditions for variables in phi"*)    
   field_yty         = YDef,
-  field_opt_f       = SOME (uniq_def_f ()),
+  field_opt_fm      = SOME (uniq_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
