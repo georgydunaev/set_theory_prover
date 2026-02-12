@@ -261,6 +261,20 @@ fun EA_rul () = (Entry.show (EA_rul_entry ()));
 
 (*** 3) Set/class-theoretic foundations of mathematics ***)
 
+(**
+fun CCR_rul_entry () : Entry =
+{
+  field_title       = "Class comprehension",
+  field_yty         = YRul,
+  field_opt_f       = SOME (EA_rul_f ()),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun EA_rul () = (Entry.show (EA_rul_entry ()));
+
+**)
+
 fun isSet_def_entry () : Entry = (
 {
   field_title       = (
@@ -855,7 +869,8 @@ fun  ord_def () = (
 
 
 
-(******META*****)
+(*** 4) Metalogical laws(WIP) ***)
+
 fun class_comprehension_axm_entry () : Entry = (
 {
   field_title       = "Class comprehension axiom schema(meta,WIP)",
