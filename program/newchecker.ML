@@ -10215,11 +10215,26 @@ datatype Entry_Sort =
 | YRul
 ;
 
+datatype Side = (**WIP**)
+  FFI of unit
+| NFV of unit
+;
+
+type Rule = (Side list) * (Fm list) * (Fm);
+
+
+datatype Entry_Data =
+  DEmp
+| DFm   of Truth.Expression
+| DRul  of Rule
+| DShow of (unit->unit)  (*..._rul_show function, temporary*)
+;
+
 type Entry =
 {
   field_title       :           string,
   field_yty         :       Entry_Sort,
-  field_opt_fm      : Truth.Expression option,
+  field_data        :       Entry_Data,
   field_opt_comment :           string option,
   field_cmd         :     (unit->unit)
 };
@@ -10359,11 +10374,18 @@ fun Entry_show (entry:Entry) : unit = (
     );
     *)
     val _ = (
-      case (#field_opt_fm entry) of
-        NONE   => ()
-      | SOME f => (
+      case (#field_data entry) of
+        DEmp   => ()
+      | DFm f  => (
           let val _ = Truth.Expression.show (f) in () end
-      )
+        )
+      | DRul r  => (
+          (print_endl "TODO DRul")
+          (* TODO
+          let val _ = Truth.Expression.show (f) in () end
+          *)
+        )
+      | DShow ur  => (ur ())
     );
        
     val _ = (

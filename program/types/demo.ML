@@ -37,38 +37,25 @@ fun example_WIP_004 () = (
 );
 
 
+fun tovallist allU = (
+  List.map (fn f => f ()) (allU ())
+);
+
+fun ushowall allU = (List.map Entry.show (tovallist allU));
+
+
 fun example_AllPropositionalLogic () = (
   let
     val show_types_saved = !show_types;
-    (*val _ = (show_types:=((not) false));*)
     val _ = (show_types:=(!demo_show_types));
     
     val _ = newsection (
       "Propositional logic"
     );
-(*
-    val _ = A01_axm_show ();
-    val _ = A02_axm_show ();
-    val _ = A03_axm_show ();
-    val _ = A04_axm_show ();
-    val _ = A05_axm_show ();
-    val _ = A06_axm_show ();
-    val _ = A07_axm_show ();
-    val _ = A08_axm_show ();
-    val _ = A09_axm_show ();
-    val _ = A10_axm_show ();
-    val _ = A11_axm_show ();
-    val _ = A12_axm_show ();
-*)    
-    val allPropEntries = (
-      List.map (fn f => f ()) (allPropEntriesU ())
-    );
-    
-    val _ = List.map Entry.show allPropEntries;
-    
 
+    val _ = ushowall allPropEntriesU;
 
-    val _ = MP_rul ();
+    val _ = MP_rul_show ();
 
     val _ = (show_types:=show_types_saved);
   in
@@ -86,13 +73,16 @@ fun example_AllPredicateLogic () = (
       "Predicate logic"
     );
 
-    val _ =             D1_axm_show ();
-    val _ = FI_rul ();
-    val _ = EI_rul ();
-    val _ =       Bernays1_rul ();
-    val _ =       Bernays2_rul ();
+(*
+    val _ = D1_axm_show ();
+    val _ = FI_rul_show ();
+    val _ = EI_rul_show ();
+    val _ = FA_rul_show ();
+    val _ = EA_rul_show ();
 
-    val _ = Generalisation_rul ();
+    val _ = Generalisation_rul_show ();
+*)
+    val _ = ushowall allPredEntriesU;
   in
     ()
   end
@@ -127,6 +117,8 @@ fun example_AllClassTheory () = (
     val _ = newsection (
       "Set/class-theoretic foundations of mathematics"
     );
+
+    val _ = ushowall allClassEntriesU;
     (*
     val _ = print_endl (
       "=================================================="
@@ -134,216 +126,7 @@ fun example_AllClassTheory () = (
     val _ = print_endl ("");
     *)
     (***)
-    val _ = class_comprehension_rul ();
-    val _ = isSet_def_show ();
-    val _ = isProper_def_show ();
-    (*
-    val _ = unordered_pair_def_show ();
-    val _ = ordered_pair_def_show ();
-    *)
-    val _ = empty_set_def_show ();
-    val _ = universal_class_def_show ();
-    val _ = subclass_def_show ();
-    val _ = emptyset_is_subclass_thm_show ();
 
-    val _ =  left_in_sound_axm_show ();
-    val _ = right_in_sound_axm_show ();
-
-    val _ = extensionality_axm_show ();
-    val _ = intensionality_axm_show ();
- 
-    val _ =   heredity_axm_show ();
-
-    val _ =   exponent_axm_show ();
-    val _ = regularity_axm_show ();
-
-    val _ =      trans_def_show ();
-    val _ =        ord_def_show ();
-    val _ =         on_def_show ();
-    val _ =     on_ord_thm_show ();
-
-    val _ =            unary_union_def_show ();
-    val _ =     unary_intersection_def_show ();
-
-    val _ =             big_domain_def_show ();
-    val _ =     class_if_then_else_def_show ();
-    val _ =    simple_if_then_else_def_show ();
-    val _ = dependent_if_then_else_def_show ();
-
-    val _ = value_def_show ();
-    val _ = image_def_show ();
-
-    val _ =     is_singleton_def_show ();
-    val _ =    is_set_valued_def_show ();
-    val _ = has_concentrated_def_show ();
-    val _ =             flat_def_show ();
-    val _ =           family_def_show ();
-    val _ =   class_function_def_show ();
-    val _ =         function_def_show ();
-
-    val _ =           lesseq_def_show ();
-    val _ =             card_def_show ();
-    val _ =             less_def_show ();
-    val _ =  size_limitation_axm_show ();
-
-    val _ =       hereditary_def_show ();
-    val _ =         powerful_def_show ();
-    val _ =          pairful_def_show ();
-    val _ =            tight_def_show ();
-(*!!!!*)
-    (**
-    val _ = print_endl ("Def.:   {a}  = { x | (x=a)}");
-    **)
-    val _ = singleton_def_show ();
-    (**
-    val _ = print_endl ("Def.:  {a,b} = { x | (x=a) "^sOr^" (x=b)}");
-    **)
-    val _ =     upair_def_show ();
-    val sc0 = sEmptySet;
-    val sc1 = "{"^sc0^"}";
-    val sc2 = "{"^sc0^","^sc1^"}";
-    val sc3 = "{"^sc0^","^sc1^","^sc2^"}";
-
-    val stm = "Set-theoretic models of natural numbers(TBI)";
-    (**
-    val _ = print_endl (stm^":")
-    val _ = print_endl ("");
-    **)
-    val _ = newsubsection_adv YDef (
-      stm
-    );
-    val _ = print ("\r");
-    val _ = print_endl ("Def.:  (0:Class) =  " ^ sc0);(**ok*)
-    val _ = print_endl ("Def.:  (1:Class) = "  ^ sc1);
-    val _ = print_endl ("Def.:  (2:Class) = "  ^ sc2);
-    val _ = print_endl ("Def.:  (3:Class) = "  ^ sc3);
-    val _ = print_endl ("Def.:  ...");
-    val _ = print_endl ("");
-    
-    val cld = "General definition of lists of classes which applicable not only for sets, but for proper classes too(TBI)"
-    (**
-    val _ = print_endl (cld^":")
-    val _ = print_endl ("");
-    **)
-    val _ = newsubsection_adv YDef (
-      cld
-    );
-    val _ = print ("\r");
-    val _ = print_endl ("Def.:  mark(A,n) = { {0,n} } "^sBinUnion^" { ( { {{a}} , n } : Class ) | (a "^sIn^" A)}");
-    val _ = print_endl ("Def.:      [] = "^sEmptySet);
-    val _ = print_endl ("Def.:     [A] = mark(A,1)");
-    val _ = print_endl ("Def.:   [A,B] = mark(A,1) "^sBinUnion^" mark(B,2)");
-    val _ = print_endl ("Def.:  ...");
-    val _ = print_endl ("");
-
-    val opd = "Ordered pair(Dunaev's)";
-    (**
-    val _ = print_endl (opd^":")
-    val _ = print_endl ("");
-    **)
-    val _ = newsubsection_adv YDef (
-      opd
-    );
-    val _ = print ("\r");
-    val _ = print_endl ("Def.:   (A,B) = [A,B]");
-    val _ = print_endl ("");
-    
-    val prjstr = "Projections";
-    (**
-    val _ = print_endl (prjstr^":")
-    val _ = print_endl ("");
-    **)
-    val _ = newsubsection_adv YDef (
-      prjstr
-    );
-    val _ = print ("\r");
-    val _ = print_endl ("Def.:  pr1(L) = { a | ({{{a}},1} "^sIn^" L)}");
-    val _ = print_endl ("Def.:  pr2(L) = { b | ({{{b}},2} "^sIn^" L)}");
-    val _ = print_endl ("Def.:  ...");
-    val _ = print_endl ("");
-    (*
-    val _ = print_endl ("Def.:     nil = []");    
-    val _ = print_endl ("Def.:     nil = []");
-    *)   
-    (** TODO LATER
-    val _ = print_endl ("Def.:  X :: L = write(push(L),X)");
-    val _ = print_endl ("");
-    **)
-
-
-    (** maybe todo change
-    val _ = print_endl ("Def.:  (a,b) = {{a,a},{a,b}}");
-    **)    
-    val _ = kuratowsky_opair_def_show ();
-
-    val _ = print_endl ("Special Def.:  (x "^sBinUnion^" y) = "^sUnion^"{x,y}                                       ( bad def)");
-    val _ = print_endl ("General Def.:  (A "^sBinUnion^" B) = { z | (z "^sIn^" A) "^sOr^" (z "^sIn^" B)}                     (good def)");
-    val _ = print_endl ("");
-    val _ = binary_union_def_show ();
-    val _ = binary_inter_def_show ();        
-
-
-    (**
-    val _ = print_endl ("Def.:  Ind(X) <-> (("^sEmptySet^sIn^"X) "^sAnd^" ("^sFora^" a, (a "^sIn^" X) -> ((a "^sBinUnion^" {a}) "^sIn^" X))");
-    **)
-    val _ = ind_def_show ();
-    
-    val _ = print_endl ("Special Def.:  "^sOmega^" = "^sInter^"{ q | Ind(q) }                                    ( bad def)");
-    
-    
-    val _ = print_endl ("General Def.:  "^sFora^" x, (x "^sIn^" "^sOmega^") "^sIff^" ("^sFora^" Q, Ind(Q) "^sImpl^" (x "^sIn^" Q))                 (good def)");
-    val _ = print_endl ("");
-    val _ = omega_def_show ();
-
-(**
-    val _ = print_endl ("Thm.:  ("^sOmega^" set)");
-**)
-    val _ = omega_set_axm_show ();
-    (**
-    val _ = print_endl ("Thm.:  Ind(V)");
-    **)
-    val _ = v_ind_thm_show ();
-    (**
-    val _ = print_endl ("Thm.:  Ind("^sOmega^")");
-    **)
-    val _ = omega_ind_thm_show ();
-(** 
-    val _ = print_endl ("Thm.:  Ind(On)");
-    val _ = print_endl ("Thm.:  Tr("^sOmega^")");
-    val _ = print_endl ("Thm.:  Ord("^sOmega^")");
-    val _ = print_endl ("Thm.:  ("^sOmega^sIn^"On)");
-**)
-    val _ =      on_ind_thm_show ();
-    val _ =    tr_omega_thm_show ();
-    val _ =   ord_omega_thm_show ();
-    val _ = omega_in_on_thm_show ();
-
-    (**
-    val _ = print_endl ("Def.:  Card(K) <-> ("^sExis^" C, |C| = K)");
-    **)
-    val _ = isCard_def_show ();
-
-    (**
-    val _ = print_endl ("Thm.:  Card("^sOmega^")");
-    **)
-    val _ = omega_card_thm_show ();
-    (**
-    val _ = print_endl ("Thm.:  Card(On)");
-    **)
-    val _ = on_card_thm_show ();
-    (**
-    val _ = print_endl ("Thm.:  "^sNeg^"Card(V)");
-    **)
-    val _ = v_not_card_thm_show ();
-    
-    val _ =                   universe_def_show ();
-    val _ =                 v_universe_thm_show ();
-    val _ =                     tarski_axm_show ();
-    val _ = transitive_class_induction_thm_show ();
-    val _ =             soundness_of_T_axm_show ();
-    val _ =             soundness_of_F_axm_show ();
-    val _ =          completeness_of_F_axm_show ();
-    val _ =             in_T_then_in_F_axm_show ();
     (***)
 
     val _ = (show_types:=show_types_saved);
@@ -639,15 +422,7 @@ fun example_AllMetalogical () = (
       "Metalogical laws(WIP)"
     );
 
-    val _ =   instantiation_def_show ();
-    val _ =  generalisation_def_show ();
-    val _ = conecessitation_def_show ();
-
-
-    val _ =      uniq_def_show ();
-    val _ = exis_uniq_def_show ();
-    
-    val _ = class_comprehension_axm_show ();
+    val _ = ushowall allMetaEntriesU;
   in
     ()
   end

@@ -3,12 +3,11 @@ fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_fm      = SOME (_fm ()),
+  field_data        = DShow (_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
 
-fun  () = (Entry.show ( _entry ()));
 " **)
 
 
@@ -18,14 +17,10 @@ fun A01_axm_entry () : Entry = (
 {
   field_title       = "A01",
   field_yty         = YAxm,
-  field_opt_fm      = SOME (A01_axm_fm ()),
+  field_data        = DFm (A01_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
-
-fun A01_axm_show () = (
-  Entry.show ( A01_axm_entry ())
-);
 
 
 
@@ -33,14 +28,10 @@ fun A02_axm_entry () : Entry = (
 {
   field_title       = "A02",
   field_yty         = YAxm,
-  field_opt_fm      = SOME (A02_axm_fm ()),
+  field_data        = DFm (A02_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
-
-fun A02_axm_show () = (
-  Entry.show ( A02_axm_entry ())
-);
 
 
 
@@ -48,14 +39,10 @@ fun A03_axm_entry () : Entry = (
 {
   field_title       = "A03",
   field_yty         = YAxm,
-  field_opt_fm      = SOME (A03_axm_fm ()),
+  field_data        = DFm (A03_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
-
-fun A03_axm_show () = (
-  Entry.show ( A03_axm_entry ())
-);
 
 
 
@@ -63,14 +50,10 @@ fun A04_axm_entry () : Entry = (
 {
   field_title       = "A04",
   field_yty         = YAxm,
-  field_opt_fm      = SOME (A04_axm_fm ()),
+  field_data        = DFm (A04_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
-
-fun A04_axm_show () = (
-  Entry.show ( A04_axm_entry ())
-);
 
 
 
@@ -78,14 +61,10 @@ fun A05_axm_entry () : Entry = (
 {
   field_title       = "A05",
   field_yty         = YAxm,
-  field_opt_fm      = SOME (A05_axm_fm ()),
+  field_data        = DFm (A05_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
-
-fun A05_axm_show () = (
-  Entry.show ( A05_axm_entry ())
-);
 
 
 
@@ -93,14 +72,10 @@ fun A06_axm_entry () : Entry = (
 {
   field_title       = "A06",
   field_yty         = YAxm,
-  field_opt_fm      = SOME (A06_axm_fm ()),
+  field_data        = DFm (A06_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
-
-fun A06_axm_show () = (
-  Entry.show ( A06_axm_entry ())
-);
 
 
 
@@ -108,14 +83,10 @@ fun A07_axm_entry () : Entry = (
 {
   field_title       = "A07",
   field_yty         = YAxm,
-  field_opt_fm      = SOME (A07_axm_fm ()),
+  field_data        = DFm (A07_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
-
-fun A07_axm_show () = (
-  Entry.show ( A07_axm_entry ())
-);
 
 
 
@@ -123,14 +94,10 @@ fun A08_axm_entry () : Entry = (
 {
   field_title       = "A08",
   field_yty         = YAxm,
-  field_opt_fm      = SOME (A08_axm_fm ()),
+  field_data        = DFm (A08_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
-
-fun A08_axm_show () = (
-  Entry.show ( A08_axm_entry ())
-);
 
 
 
@@ -138,14 +105,10 @@ fun A09_axm_entry () : Entry = (
 {
   field_title       = "A09",
   field_yty         = YAxm,
-  field_opt_fm      = SOME (A09_axm_fm ()),
+  field_data        = DFm (A09_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
-
-fun A09_axm_show () = (
-  Entry.show ( A09_axm_entry ())
-);
 
 
 
@@ -153,14 +116,10 @@ fun A10_axm_entry () : Entry = (
 {
   field_title       = "A10",
   field_yty         = YAxm,
-  field_opt_fm      = SOME (A10_axm_fm ()),
+  field_data        = DFm (A10_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
-
-fun A10_axm_show () = (
-  Entry.show ( A10_axm_entry ())
-);
 
 
 
@@ -168,14 +127,10 @@ fun A11_axm_entry () : Entry = (
 {
   field_title       = "A11",
   field_yty         = YAxm,
-  field_opt_fm      = SOME (A11_axm_fm ()),
+  field_data        = DFm (A11_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
-
-fun A11_axm_show () = (
-  Entry.show ( A11_axm_entry ())
-);
 
 
 
@@ -183,14 +138,20 @@ fun A12_axm_entry () : Entry = (
 {
   field_title       = "A12",
   field_yty         = YAxm,
-  field_opt_fm      = SOME (A12_axm_fm ()),
+  field_data        = DFm (A12_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
 
-fun A12_axm_show () = (
-  Entry.show ( A12_axm_entry ())
-);
+
+fun MP_rul_entry () : Entry =
+{
+  field_title       = "Forall Instantiation",
+  field_yty         = YRul,
+  field_data        = DShow (MP_rul_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
 
 (*** 2) Predicate logic ***)
 
@@ -198,25 +159,21 @@ fun D1_axm_entry () : Entry =
 {
   field_title       = "Discourse domain is non-empty",
   field_yty         = YAxm,
-  field_opt_fm      = SOME (D1_axm_fm ()),
+  field_data        = DFm (D1_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
 
-fun D1_axm_show () = (Entry.show ( D1_axm_entry ()));
 
-(**
 
 fun FI_rul_entry () : Entry =
 {
   field_title       = "Forall Instantiation",
   field_yty         = YRul,
-  field_opt_fm      = SOME (FI_rul_fm ()),
+  field_data        = DShow (FI_rul_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
-
-fun FI_rul () = (Entry.show (FI_rul_entry ()));
 
 
 
@@ -224,12 +181,10 @@ fun EI_rul_entry () : Entry =
 {
   field_title       = "Exists Instantiation",
   field_yty         = YRul,
-  field_opt_fm      = SOME (EI_rul_fm ()),
+  field_data        = DShow (EI_rul_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
-
-fun EI_rul () = (Entry.show (EI_rul_entry ()));
 
 
 
@@ -237,12 +192,10 @@ fun FA_rul_entry () : Entry =
 {
   field_title       = "Forall Abstraction",
   field_yty         = YRul,
-  field_opt_fm      = SOME (FA_rul_fm ()),
+  field_data        = DShow (FA_rul_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
-
-fun FA_rul () = (Entry.show (FA_rul_entry ()));
 
 
 
@@ -250,30 +203,25 @@ fun EA_rul_entry () : Entry =
 {
   field_title       = "Exists Abstraction",
   field_yty         = YRul,
-  field_opt_fm      = SOME (EA_rul_fm ()),
+  field_data        = DShow (EA_rul_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
 
-fun EA_rul () = (Entry.show (EA_rul_entry ()));
 
-**)
 
 (*** 3) Set/class-theoretic foundations of mathematics ***)
 
-(**
-fun CCR_rul_entry () : Entry =
+
+fun class_comprehension_rul_entry () : Entry =
 {
   field_title       = "Class comprehension",
   field_yty         = YRul,
-  field_opt_fm      = SOME (EA_rul_fm ()),
+  field_data        = DShow (class_comprehension_rul_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
 
-fun EA_rul () = (Entry.show (EA_rul_entry ()));
-
-**)
 
 fun isSet_def_entry () : Entry = (
 {
@@ -282,14 +230,11 @@ fun isSet_def_entry () : Entry = (
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_opt_fm      = SOME (isSet_def_fm ()),
+  field_data        = DFm (isSet_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
 
-fun isSet_def_show () = (
-  Entry.show ( isSet_def_entry ())
-);
 
 
 fun isProper_def_entry () : Entry = (
@@ -299,36 +244,31 @@ fun isProper_def_entry () : Entry = (
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_opt_fm      = SOME (isProper_def_fm ()),
+  field_data        = DFm (isProper_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
-
-fun isProper_def_show () = (Entry.show (isProper_def_entry ()));
 
 
 fun empty_set_def_entry () : Entry = (
 {
   field_title       = "Empty set",
   field_yty         = YDef,
-  field_opt_fm      = SOME (empty_set_def_fm ()),
+  field_data        = DFm (empty_set_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
 
-fun empty_set_def_show () = (Entry.show ( empty_set_def_entry ()));
 
 
 fun universal_class_def_entry () : Entry =
 {
   field_title       = "Universal class",
   field_yty         = YDef,
-  field_opt_fm      = SOME (universal_class_def_fm ()),
+  field_data        = DFm (universal_class_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
-
-fun universal_class_def_show () = (Entry.show ( universal_class_def_entry ()));
 
 
 
@@ -342,12 +282,10 @@ fun subclass_def_entry () : Entry =
       "Subclass relation"
     ),
   field_yty         = YDef,
-  field_opt_fm      = SOME (subclass_def_fm ()),
+  field_data        = DFm (subclass_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
-
-fun subclass_def_show () = (Entry.show (subclass_def_entry ()));
 
 
 
@@ -359,12 +297,10 @@ fun emptyset_is_subclass_thm_entry () : Entry =
     ^ " statement"
     ),
   field_yty         = YThm,
-  field_opt_fm      = SOME (emptyset_is_subclass_thm_fm ()),
+  field_data        = DFm (emptyset_is_subclass_thm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
-
-fun emptyset_is_subclass_thm_show () = (Entry.show ( emptyset_is_subclass_thm_entry ()));
 
 
 
@@ -376,12 +312,10 @@ fun left_in_sound_axm_entry () : Entry =
       )
     ),
   field_yty         = YAxm,
-  field_opt_fm      = SOME (left_in_sound_axm_fm ()),
+  field_data        = DFm (left_in_sound_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
-
-fun left_in_sound_axm_show () = (Entry.show (left_in_sound_axm_entry ()));
 
 
 
@@ -393,12 +327,10 @@ fun right_in_sound_axm_entry () : Entry =
       )
     ),
   field_yty         = YAxm,
-  field_opt_fm      = SOME (right_in_sound_axm_fm ()),
+  field_data        = DFm (right_in_sound_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
-
-fun right_in_sound_axm_show () = (Entry.show (right_in_sound_axm_entry ()));
 
 
 
@@ -411,12 +343,10 @@ fun extensionality_axm_entry () : Entry =
       )
     ),
   field_yty         = YAxm,
-  field_opt_fm      = SOME (extensionality_axm_fm ()),
+  field_data        = DFm (extensionality_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
-
-fun extensionality_axm_show () = (Entry.show ( extensionality_axm_entry ()));
 
 
 
@@ -428,12 +358,10 @@ fun intensionality_axm_entry () : Entry =
       )
     ),
   field_yty         = YAxm,
-  field_opt_fm      = SOME (intensionality_axm_fm ()),
+  field_data        = DFm (intensionality_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
-
-fun intensionality_axm_show () = (Entry.show ( intensionality_axm_entry ()));
 
 
 
@@ -446,12 +374,10 @@ fun heredity_axm_entry () : Entry =
       ^ "(a subclass of a set is also a set)"
     ),
   field_yty         = YAxm,
-  field_opt_fm      = SOME (heredity_axm_fm ()),
+  field_data        = DFm (heredity_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
-
-fun heredity_axm_show () = (Entry.show ( heredity_axm_entry ()));
 
 
 
@@ -464,12 +390,11 @@ fun exponent_axm_entry () : Entry =
       ^ "(powerclass of a set is also a set)"
     ),
   field_yty         = YAxm,
-  field_opt_fm      = SOME (exponent_axm_fm ()),
+  field_data        = DFm (exponent_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
 
-fun exponent_axm_show () = (Entry.show ( exponent_axm_entry ()));
 
 
 
@@ -482,12 +407,11 @@ fun regularity_axm_entry () : Entry =
       ^ "(only universal class is equal to its powerclass)"
     ),
   field_yty         = YAxm,
-  field_opt_fm      = SOME (regularity_axm_fm ()),
+  field_data        = DFm (regularity_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
 
-fun regularity_axm_show () = (Entry.show ( regularity_axm_entry ()));
 
 
 
@@ -500,12 +424,11 @@ fun hereditary_def_entry () : Entry =
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_opt_fm      = SOME (hereditary_def_fm ()),
+  field_data        = DFm (hereditary_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
 
-fun hereditary_def_show () = (Entry.show ( hereditary_def_entry ()));
 
 
 fun powerful_def_entry () : Entry =
@@ -515,12 +438,11 @@ fun powerful_def_entry () : Entry =
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_opt_fm      = SOME (powerful_def_fm ()),
+  field_data        = DFm (powerful_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
 
-fun powerful_def_show () = (Entry.show ( powerful_def_entry ()));
 
 
 fun pairful_def_entry () : Entry =
@@ -531,12 +453,10 @@ fun pairful_def_entry () : Entry =
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_opt_fm      = SOME (pairful_def_fm ()),
+  field_data        = DFm (pairful_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
-
-fun pairful_def_show () = (Entry.show ( pairful_def_entry ()));
 
 
 fun tight_def_entry () : Entry =
@@ -546,289 +466,495 @@ fun tight_def_entry () : Entry =
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_opt_fm      = SOME (tight_def_fm ()),
+  field_data        = DFm (tight_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
 
-fun tight_def_show () = (Entry.show ( tight_def_entry ()));
 
+
+fun on_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (on_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun on_ord_thm_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (on_ord_thm_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun big_domain_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (big_domain_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+
+fun class_if_then_else_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (class_if_then_else_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun simple_if_then_else_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (simple_if_then_else_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+
+fun dependent_if_then_else_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (dependent_if_then_else_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun value_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (value_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun image_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (image_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun is_singleton_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (is_singleton_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun is_set_valued_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (is_set_valued_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun has_concentrated_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (has_concentrated_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun flat_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (flat_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun family_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (family_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun class_function_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (class_function_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun function_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (function_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+
+fun lesseq_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (lesseq_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun less_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (less_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun size_limitation_axm_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (size_limitation_axm_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun singleton_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (singleton_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun nat_num_models_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (nat_num_models_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun classlist_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (classlist_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun kuratowsky_opair_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (kuratowsky_opair_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun card_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (card_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+
+fun upair_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (upair_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+
+fun binary_union_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (binary_union_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+
+fun binary_inter_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (binary_inter_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+
+fun ind_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (ind_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+
+fun omega_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (omega_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun omega_set_axm_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (omega_set_axm_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun v_ind_thm_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (v_ind_thm_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun omega_ind_thm_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (omega_ind_thm_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun on_ind_thm_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (on_ind_thm_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun tr_omega_thm_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (tr_omega_thm_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun ord_omega_thm_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (ord_omega_thm_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun omega_in_on_thm_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (omega_in_on_thm_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun isCard_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (isCard_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun omega_card_thm_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (omega_card_thm_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun on_card_thm_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (on_card_thm_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun v_not_card_thm_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (v_not_card_thm_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun universe_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (universe_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun tarski_axm_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (tarski_axm_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun transitive_class_induction_thm_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (transitive_class_induction_thm_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun soundness_of_T_axm_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (soundness_of_T_axm_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun soundness_of_F_axm_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (soundness_of_F_axm_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun completeness_of_F_axm_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (completeness_of_F_axm_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun in_T_then_in_F_axm_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (in_T_then_in_F_axm_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun v_universe_thm_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (v_universe_thm_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
 (*
-
 fun _entry () : Entry =
 {
   field_title       = "",
   field_yty         = YDef,
-  field_opt_fm      = SOME (_fm ()),
+  field_data        = DShow (_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
-
-fun  () = (Entry.show ( _entry ()));
-
-
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_opt_fm      = SOME (_fm ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun  () = (Entry.show ( _entry ()));
-
-
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_opt_fm      = SOME (_fm ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun  () = (Entry.show ( _entry ()));
-
-
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_opt_fm      = SOME (_fm ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun  () = (Entry.show ( _entry ()));
-
-
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_opt_fm      = SOME (_fm ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun  () = (Entry.show ( _entry ()));
-
-
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_opt_fm      = SOME (_fm ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun  () = (Entry.show ( _entry ()));
-
-
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_opt_fm      = SOME (_fm ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun  () = (Entry.show ( _entry ()));
-
-
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_opt_fm      = SOME (_fm ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun  () = (Entry.show ( _entry ()));
-
-
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_opt_fm      = SOME (_fm ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun  () = (Entry.show ( _entry ()));
-
-
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_opt_fm      = SOME (_fm ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun  () = (Entry.show ( _entry ()));
-
-
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_opt_fm      = SOME (_fm ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun  () = (Entry.show ( _entry ()));
-
-
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_opt_fm      = SOME (_fm ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun  () = (Entry.show ( _entry ()));
-
-
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_opt_fm      = SOME (_fm ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun  () = (Entry.show ( _entry ()));
-
-
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_opt_fm      = SOME (_fm ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun  () = (Entry.show ( _entry ()));
-
-
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_opt_fm      = SOME (_fm ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun  () = (Entry.show ( _entry ()));
-
-
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_opt_fm      = SOME (_fm ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun  () = (Entry.show ( _entry ()));
-
-
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_opt_fm      = SOME (_fm ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun  () = (Entry.show ( _entry ()));
-
-
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_opt_fm      = SOME (_fm ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun  () = (Entry.show ( _entry ()));
-
-
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_opt_fm      = SOME (_fm ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun  () = (Entry.show ( _entry ()));
-
-
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_opt_fm      = SOME (_fm ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun  () = (Entry.show ( _entry ()));
-
-
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_opt_fm      = SOME (_fm ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun  () = (Entry.show ( _entry ()));
-
-
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_opt_fm      = SOME (_fm ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun  () = (Entry.show ( _entry ()));
-
-
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_opt_fm      = SOME (_fm ()),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-fun  () = (Entry.show ( _entry ()));
 
 *)
 
@@ -842,12 +968,10 @@ fun trans_def_entry () : Entry =
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_opt_fm      = SOME (trans_def_fm ()),
+  field_data        = DFm (trans_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
-
-fun trans_def_show () = (Entry.show ( trans_def_entry ()));
 
 
 
@@ -855,32 +979,24 @@ fun ord_def_entry () : Entry =
 {
   field_title       = "Ordinality predicate",
   field_yty         = YDef,
-  field_opt_fm      = SOME (ord_def_fm ()),
+  field_data        = DFm (ord_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
-
-fun  ord_def_show () = (
-  Entry.show ( ord_def_entry ())
-);
 
 
 
 
 (*** 4) Metalogical laws(WIP) ***)
 
-fun class_comprehension_axm_entry () : Entry = (
+fun class_comprehension_meta_axm_entry () : Entry = (
 {
   field_title       = "Class comprehension axiom schema(meta,WIP)",
   field_yty         = YAxm,
-  field_opt_fm      = SOME (class_comprehension_axm_fm ()),
+  field_data        = DFm (class_comprehension_meta_axm_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
-
-fun class_comprehension_axm_show () = (
-  Entry.show ( class_comprehension_axm_entry ())
-);
 
 
 fun uniq_def_entry () : Entry =
@@ -891,14 +1007,10 @@ fun uniq_def_entry () : Entry =
       ^ "(meta,WIP)"
     ),     (*" add side conditions for variables in phi"*)    
   field_yty         = YDef,
-  field_opt_fm      = SOME (uniq_def_fm ()),
+  field_data        = DFm (uniq_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
-
-fun uniq_def_show () = (
-  Entry.show (uniq_def_entry ())
-);
 
 
 
@@ -908,14 +1020,11 @@ fun unary_union_def_entry () : Entry =
         "Union of the elements of a class"
     ),   
   field_yty         = YDef,
-  field_opt_fm      = SOME (unary_union_def_fm ()),
+  field_data        = DFm (unary_union_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
 
-fun unary_union_def_show () = (
-  Entry.show (unary_union_def_entry ())
-);
 
 
 
@@ -925,14 +1034,78 @@ fun unary_intersection_def_entry () : Entry =
         "Intersection of the elements of a class"
     ),   
   field_yty         = YDef,
-  field_opt_fm      = SOME (unary_intersection_def_fm ()),
+  field_data        = DFm (unary_intersection_def_fm ()),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
 
-fun unary_intersection_def_show () = (
-  Entry.show (unary_intersection_def_entry ())
-);
+
+
+
+
+fun instantiation_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (instantiation_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun generalisation_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (generalisation_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun conecessitation_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (conecessitation_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun exis_uniq_def_entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (exis_uniq_def_entry_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+
+(*
+fun _entry () : Entry =
+{
+  field_title       = "",
+  field_yty         = YDef,
+  field_data        = DShow (_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+*)
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -952,4 +1125,172 @@ fun allPropEntriesU () : (unit -> Entry) list = (
     A12_axm_entry
   ]
 );
+
+
+fun allPredEntriesU () : (unit -> Entry) list = (
+  [
+    D1_axm_entry,
+    FI_rul_entry,
+    EI_rul_entry,
+    FA_rul_entry,
+    EA_rul_entry
+  ]
+);
+
+
+
+
+
+fun allClassEntriesU () : (unit -> Entry) list = (
+  [
+    class_comprehension_rul_entry,
+    isSet_def_entry,
+    isProper_def_entry,
+    (*
+    unordered_pair_def_entry,
+    ordered_pair_def_entry,
+    *)
+    empty_set_def_entry,
+    universal_class_def_entry,
+    subclass_def_entry,
+    emptyset_is_subclass_thm_entry,
+
+     left_in_sound_axm_entry,
+    right_in_sound_axm_entry,
+
+    extensionality_axm_entry,
+    intensionality_axm_entry,
+ 
+      heredity_axm_entry,
+
+      exponent_axm_entry,
+    regularity_axm_entry,
+
+         trans_def_entry,
+           ord_def_entry,
+            on_def_entry,
+        on_ord_thm_entry,
+
+               unary_union_def_entry,
+        unary_intersection_def_entry,
+
+                big_domain_def_entry,
+        class_if_then_else_def_entry,
+       simple_if_then_else_def_entry,
+    dependent_if_then_else_def_entry,
+
+    value_def_entry,
+    image_def_entry,
+
+        is_singleton_def_entry,
+       is_set_valued_def_entry,
+    has_concentrated_def_entry,
+                flat_def_entry,
+              family_def_entry,
+      class_function_def_entry,
+            function_def_entry,
+
+              lesseq_def_entry,
+                card_def_entry,
+                less_def_entry,
+     size_limitation_axm_entry,
+
+          hereditary_def_entry,
+            powerful_def_entry,
+             pairful_def_entry,
+               tight_def_entry,
+(*!!!!*)
+    (**
+    print_endl ("Def.:   {a}  = { x | (x=a)}");
+    **)
+    singleton_def_entry,
+    (**
+    print_endl ("Def.:  {a,b} = { x | (x=a) "^sOr^" (x=b)}");
+    **)
+        upair_def_entry,
+
+          nat_num_models_entry,
+               classlist_entry,
+
+    kuratowsky_opair_def_entry,
+
+
+    binary_union_def_entry,
+    binary_inter_def_entry,        
+
+
+    (**
+    val _ = print_endl ("Def.:  Ind(X) <-> (("^sEmptySet^sIn^"X) "^sAnd^" ("^sFora^" a, (a "^sIn^" X) -> ((a "^sBinUnion^" {a}) "^sIn^" X))");
+    **)
+    ind_def_entry,
+    
+
+    omega_def_entry,
+
+(**
+    val _ = print_endl ("Thm.:  ("^sOmega^" set)");
+**)
+    omega_set_axm_entry,
+    (**
+    print_endl ("Thm.:  Ind(V)");
+    **)
+    v_ind_thm_entry,
+    (**
+    print_endl ("Thm.:  Ind("^sOmega^")");
+    **)
+    omega_ind_thm_entry,
+(** 
+    val _ = print_endl ("Thm.:  Ind(On)");
+    val _ = print_endl ("Thm.:  Tr("^sOmega^")");
+    val _ = print_endl ("Thm.:  Ord("^sOmega^")");
+    val _ = print_endl ("Thm.:  ("^sOmega^sIn^"On)");
+**)
+         on_ind_thm_entry,
+       tr_omega_thm_entry,
+      ord_omega_thm_entry,
+    omega_in_on_thm_entry,
+
+    (**
+    val _ = print_endl ("Def.:  Card(K) <-> ("^sExis^" C, |C| = K)");
+    **)
+    isCard_def_entry,
+
+    (**
+    val _ = print_endl ("Thm.:  Card("^sOmega^")");
+    **)
+    omega_card_thm_entry,
+    (**
+    val _ = print_endl ("Thm.:  Card(On)");
+    **)
+    on_card_thm_entry,
+    (**
+    val _ = print_endl ("Thm.:  "^sNeg^"Card(V)");
+    **)
+    v_not_card_thm_entry,
+    
+                      universe_def_entry,
+                    v_universe_thm_entry,
+                        tarski_axm_entry,
+    transitive_class_induction_thm_entry,
+                soundness_of_T_axm_entry,
+                soundness_of_F_axm_entry,
+             completeness_of_F_axm_entry,
+                in_T_then_in_F_axm_entry
+  ]
+);
+
+
+fun allMetaEntriesU () : (unit -> Entry) list = (
+  [
+       instantiation_def_entry,
+      generalisation_def_entry,
+     conecessitation_def_entry,
+
+                uniq_def_entry,
+           exis_uniq_def_entry,
+    
+    class_comprehension_meta_axm_entry
+  ]
+);
+    
 

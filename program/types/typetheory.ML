@@ -1069,17 +1069,17 @@ datatype
   (**REJ
   | TpUniq(*OLD*)  of 'K_Truth_FUNEX_new (*same*)
   **)
-  | TpUniq  of 'K_Truth_FUNEX
+  | TpUniq     of 'K_Truth_FUNEX
     (**
 
 TpUniqOLD of(TyVariable.Expression * Truth.Expression.Expression) 
     **)
-  | TpExisUniq  of 'K_Truth_FUNEX
+  | TpExisUniq of 'K_Truth_FUNEX
 (* ----- *)
 (** For quantifiers, "type of variable" must be stated explicitly for variable binding. **)
 (*| FHolds  of 'Class_EXPRESSION * 'Class_EXPRESSION * 'Class_EXPRESSION *)
 
-  | TpIn      of 'Class_EXPRESSION * 'Class_EXPRESSION
+  | TpIn       of 'Class_EXPRESSION * 'Class_EXPRESSION
   (** **)
   | TpIs       of 'Class_EXPRESSION * 'Class_Truth_FUNEX_deprecated
   | TpSymbol   of (string * bool * 'VALUE list)
@@ -1102,19 +1102,19 @@ TpUniqOLD of(TyVariable.Expression * Truth.Expression.Expression)
   | TpFlat       of 'Class_EXPRESSION
   | TpConcentrated  of 'Class_EXPRESSION
   | TpFamily     of 'Class_EXPRESSION
-  | TpSetValued of 'Class_EXPRESSION
-  | TpInjective of 'Class_EXPRESSION
-  | TpClassFunc of 'Class_EXPRESSION
-  | TpFunc    of 'Class_EXPRESSION 
-  | TpSub     of 'Class_EXPRESSION * 'Class_EXPRESSION
-  | TpLess    of 'Class_EXPRESSION * 'Class_EXPRESSION
-  | TpLessEq  of 'Class_EXPRESSION * 'Class_EXPRESSION  
+  | TpSetValued  of 'Class_EXPRESSION
+  | TpInjective  of 'Class_EXPRESSION
+  | TpClassFunc  of 'Class_EXPRESSION
+  | TpFunc       of 'Class_EXPRESSION 
+  | TpSub        of 'Class_EXPRESSION * 'Class_EXPRESSION
+  | TpLess       of 'Class_EXPRESSION * 'Class_EXPRESSION
+  | TpLessEq     of 'Class_EXPRESSION * 'Class_EXPRESSION  
   (**==============META:================**)
-  | TpHolds   of 'Stmt_EXPRESSION
+  | TpHolds      of 'Stmt_EXPRESSION
   (** Other names: "Der", "True", etc **)
   (** Closure operator (it just bounds all variables as universal quantifier)**)
-  | TpClosure of 'Truth_EXPRESSION
-  | TpCF      of string (*temporary*)
+  | TpClosure    of 'Truth_EXPRESSION
+  | TpCF         of string (*temporary*)
   (* 
   No good, since it mixes syntax and semantics!
   (** Experimental: **)
