@@ -208,6 +208,17 @@ fun EA_rul_entry () : Entry =
   field_cmd         = Unit_id
 };
 
+fun Generalisation_rul_entry () : Entry =
+{
+  field_title       = (
+      "Generalisation (admissible rule)"
+    ),
+  field_yty         = YRul,
+  field_data        = DShow (Generalisation_rul_show),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
 
 
 (*** 3) Set/class-theoretic foundations of mathematics ***)
@@ -475,7 +486,9 @@ fun tight_def_entry () : Entry =
 
 fun on_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+      "Class of all ordinal sets(ordinal numbers)"(*"sets"*)
+    ),
   field_yty         = YDef,
   field_data        = DShow (on_def_entry_show),
   field_opt_comment = NONE,
@@ -485,8 +498,10 @@ fun on_def_entry () : Entry =
 
 fun on_ord_thm_entry () : Entry =
 {
-  field_title       = "",
-  field_yty         = YDef,
+  field_title       = (
+      "The class of all ordinals is an ordinal class"
+    ),
+  field_yty         = YThm,
   field_data        = DShow (on_ord_thm_entry_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
@@ -495,7 +510,9 @@ fun on_ord_thm_entry () : Entry =
 
 fun big_domain_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+      "Domain (includes arguments with proper class values)"
+    ),
   field_yty         = YDef,
   field_data        = DShow (big_domain_def_entry_show),
   field_opt_comment = NONE,
@@ -506,7 +523,9 @@ fun big_domain_def_entry () : Entry =
 
 fun class_if_then_else_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+      "IF-THEN-ELSE-FI(meta,semantic,Class-specific,WIP, TODO: add side condition that v is not free in psi, add (W,G|-<... = ... >)" (*functional symbol *)
+    ),
   field_yty         = YDef,
   field_data        = DShow (class_if_then_else_def_entry_show),
   field_opt_comment = NONE,
@@ -516,7 +535,9 @@ fun class_if_then_else_def_entry () : Entry =
 
 fun simple_if_then_else_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+      "if-then-else-fi(meta,syntactic,polymorphic over one type,non-dependent,TBI)" (* parametrically *)
+    ),
   field_yty         = YDef,
   field_data        = DShow (simple_if_then_else_def_entry_show),
   field_opt_comment = NONE,
@@ -527,7 +548,9 @@ fun simple_if_then_else_def_entry () : Entry =
 
 fun dependent_if_then_else_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+      "If-Then-Else-Fi(meta,syntactic,polymorphic over one value,dependent,TBI)"
+    ),
   field_yty         = YDef,
   field_data        = DShow (dependent_if_then_else_def_entry_show),
   field_opt_comment = NONE,
@@ -537,7 +560,9 @@ fun dependent_if_then_else_def_entry () : Entry =
 
 fun value_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+      "Evaluation of a [function|class-function|family]"
+    ),
   field_yty         = YDef,
   field_data        = DShow (value_def_entry_show),
   field_opt_comment = NONE,
@@ -547,7 +572,9 @@ fun value_def_entry () : Entry =
 
 fun image_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+      "Image class"
+    ),
   field_yty         = YDef,
   field_data        = DShow (image_def_entry_show),
   field_opt_comment = NONE,
@@ -557,7 +584,14 @@ fun image_def_entry () : Entry =
 
 fun is_singleton_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+       (strquote "Has exactly one element")
+      ^ " predicate"
+    )  
+  ,
+  (**("Is singleton"
+      (strquote "Is set-valued")^" predicate"
+    )*)
   field_yty         = YDef,
   field_data        = DShow (is_singleton_def_entry_show),
   field_opt_comment = NONE,
@@ -567,7 +601,9 @@ fun is_singleton_def_entry () : Entry =
 
 fun is_set_valued_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+      (strquote "Is set-valued")^" predicate"
+    ),
   field_yty         = YDef,
   field_data        = DShow (is_set_valued_def_entry_show),
   field_opt_comment = NONE,
@@ -577,7 +613,11 @@ fun is_set_valued_def_entry () : Entry =
 
 fun has_concentrated_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+      (*"Predicate "*)""
+      ^ (strquote "Has concentrated set values")
+      ^ " predicate"
+    ),
   field_yty         = YDef,
   field_data        = DShow (has_concentrated_def_entry_show),
   field_opt_comment = NONE,
@@ -587,7 +627,11 @@ fun has_concentrated_def_entry () : Entry =
 
 fun flat_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+      (*"Predicate "*)""
+      ^ (strquote "Has flat proper values")
+      ^ " predicate"
+    ),
   field_yty         = YDef,
   field_data        = DShow (flat_def_entry_show),
   field_opt_comment = NONE,
@@ -597,7 +641,11 @@ fun flat_def_entry () : Entry =
 
 fun family_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+      (*"Predicate "*)""
+      ^ (strquote "Is a family")
+      ^ " predicate"
+    ),
   field_yty         = YDef,
   field_data        = DShow (family_def_entry_show),
   field_opt_comment = NONE,
@@ -607,7 +655,11 @@ fun family_def_entry () : Entry =
 
 fun class_function_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+      (*"Predicate "*)""
+      ^ (strquote "Is a class-function")
+      ^ " predicate"
+    ),
   field_yty         = YDef,
   field_data        = DShow (class_function_def_entry_show),
   field_opt_comment = NONE,
@@ -617,7 +669,11 @@ fun class_function_def_entry () : Entry =
 
 fun function_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+      (*"Predicate "*)""
+      ^ (strquote "Is a function")
+      ^ " predicate"
+    ),
   field_yty         = YDef,
   field_data        = DShow (function_def_entry_show),
   field_opt_comment = NONE,
@@ -628,7 +684,12 @@ fun function_def_entry () : Entry =
 
 fun lesseq_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+        (strquote 
+          "Not larger"
+        )
+      ^ " relation"
+    ),
   field_yty         = YDef,
   field_data        = DShow (lesseq_def_entry_show),
   field_opt_comment = NONE,
@@ -638,7 +699,13 @@ fun lesseq_def_entry () : Entry =
 
 fun less_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+        ""
+      ^ (strquote 
+        "(Strictly) smaller"
+        )
+      ^ " relation"
+    ),
   field_yty         = YDef,
   field_data        = DShow (less_def_entry_show),
   field_opt_comment = NONE,
@@ -648,8 +715,11 @@ fun less_def_entry () : Entry =
 
 fun size_limitation_axm_entry () : Entry =
 {
-  field_title       = "",
-  field_yty         = YDef,
+  field_title       = (
+      (*"A statement related to the axiom of limitation of size"*)
+      "Size limitation axiom-related statement"
+    ),
+  field_yty         = YAxm,
   field_data        = DShow (size_limitation_axm_entry_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
@@ -658,7 +728,9 @@ fun size_limitation_axm_entry () : Entry =
 
 fun singleton_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+      "Singleton set"
+    ),
   field_yty         = YDef,
   field_data        = DShow (singleton_def_entry_show),
   field_opt_comment = NONE,
@@ -668,7 +740,7 @@ fun singleton_def_entry () : Entry =
 
 fun nat_num_models_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = "Set-theoretic models of natural numbers(TBI)",
   field_yty         = YDef,
   field_data        = DShow (nat_num_models_entry_show),
   field_opt_comment = NONE,
@@ -678,7 +750,7 @@ fun nat_num_models_entry () : Entry =
 
 fun classlist_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = "General definition of lists of classes which applicable not only for sets, but for proper classes too(TBI)",
   field_yty         = YDef,
   field_data        = DShow (classlist_entry_show),
   field_opt_comment = NONE,
@@ -688,7 +760,9 @@ fun classlist_entry () : Entry =
 
 fun kuratowsky_opair_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+      "Ordered pair(Kuratowsky's)"
+    ),
   field_yty         = YDef,
   field_data        = DShow (kuratowsky_opair_def_entry_show),
   field_opt_comment = NONE,
@@ -698,7 +772,9 @@ fun kuratowsky_opair_def_entry () : Entry =
 
 fun card_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+      "Class cardinality"
+    ),
   field_yty         = YDef,
   field_data        = DShow (card_def_entry_show),
   field_opt_comment = NONE,
@@ -709,7 +785,9 @@ fun card_def_entry () : Entry =
 
 fun upair_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+      "Unordered pair"
+    ),
   field_yty         = YDef,
   field_data        = DShow (upair_def_entry_show),
   field_opt_comment = NONE,
@@ -720,7 +798,9 @@ fun upair_def_entry () : Entry =
 
 fun binary_union_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+      "Binary union"
+    ),
   field_yty         = YDef,
   field_data        = DShow (binary_union_def_entry_show),
   field_opt_comment = NONE,
@@ -731,7 +811,9 @@ fun binary_union_def_entry () : Entry =
 
 fun binary_inter_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+      "Binary intersection"
+    ),
   field_yty         = YDef,
   field_data        = DShow (binary_inter_def_entry_show),
   field_opt_comment = NONE,
@@ -742,7 +824,10 @@ fun binary_inter_def_entry () : Entry =
 
 fun ind_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+        (strquote "Is inductive")
+      ^ " predicate"
+    ),
   field_yty         = YDef,
   field_data        = DShow (ind_def_entry_show),
   field_opt_comment = NONE,
@@ -753,7 +838,7 @@ fun ind_def_entry () : Entry =
 
 fun omega_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = "The intersection of all inductive classes is called omega",
   field_yty         = YDef,
   field_data        = DShow (omega_def_entry_show),
   field_opt_comment = NONE,
@@ -762,8 +847,16 @@ fun omega_def_entry () : Entry =
 
 fun omega_set_axm_entry () : Entry =
 {
-  field_title       = "",
-  field_yty         = YDef,
+  field_title       = (
+        (strquote
+          "Infinity"
+        )
+      ^ "(" 
+      ^ sOmega 
+      ^ " is a set"
+      ^ ")"
+    ),
+  field_yty         = YAxm,
   field_data        = DShow (omega_set_axm_entry_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
@@ -771,8 +864,10 @@ fun omega_set_axm_entry () : Entry =
 
 fun v_ind_thm_entry () : Entry =
 {
-  field_title       = "",
-  field_yty         = YDef,
+  field_title       = (
+      "Class of all sets is inductive"
+    ),
+  field_yty         = YThm,
   field_data        = DShow (v_ind_thm_entry_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
@@ -780,8 +875,10 @@ fun v_ind_thm_entry () : Entry =
 
 fun omega_ind_thm_entry () : Entry =
 {
-  field_title       = "",
-  field_yty         = YDef,
+  field_title       = (
+      "Intersection of all inductive classes is an inductive class itself"
+    ),
+  field_yty         = YThm,
   field_data        = DShow (omega_ind_thm_entry_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
@@ -790,8 +887,10 @@ fun omega_ind_thm_entry () : Entry =
 
 fun on_ind_thm_entry () : Entry =
 {
-  field_title       = "",
-  field_yty         = YDef,
+  field_title       = (
+      "Class of all ordinal numbers is inductive"
+    ),
+  field_yty         = YThm,
   field_data        = DShow (on_ind_thm_entry_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
@@ -800,8 +899,10 @@ fun on_ind_thm_entry () : Entry =
 
 fun tr_omega_thm_entry () : Entry =
 {
-  field_title       = "",
-  field_yty         = YDef,
+  field_title       = (
+      sOmega ^ " is transitive"
+    ),
+  field_yty         = YThm,
   field_data        = DShow (tr_omega_thm_entry_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
@@ -810,8 +911,10 @@ fun tr_omega_thm_entry () : Entry =
 
 fun ord_omega_thm_entry () : Entry =
 {
-  field_title       = "",
-  field_yty         = YDef,
+  field_title       = (
+      sOmega ^ " is ordinal"
+    ),
+  field_yty         = YThm,
   field_data        = DShow (ord_omega_thm_entry_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
@@ -820,8 +923,10 @@ fun ord_omega_thm_entry () : Entry =
 
 fun omega_in_on_thm_entry () : Entry =
 {
-  field_title       = "",
-  field_yty         = YDef,
+  field_title       = (
+      sOmega ^ " is in a class of ordinal numbers"
+    ),
+  field_yty         = YThm,
   field_data        = DShow (omega_in_on_thm_entry_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
@@ -830,8 +935,12 @@ fun omega_in_on_thm_entry () : Entry =
 
 fun isCard_def_entry () : Entry =
 {
-  field_title       = "",
-  field_yty         = YDef,
+  field_title       = (
+      (*"Predicate "*)""
+      ^ (strquote "Is cardinal")
+      ^ " predicate"
+    ),
+  field_yty         = YThm,
   field_data        = DShow (isCard_def_entry_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
@@ -840,8 +949,10 @@ fun isCard_def_entry () : Entry =
 
 fun omega_card_thm_entry () : Entry =
 {
-  field_title       = "",
-  field_yty         = YDef,
+  field_title       =  (
+      ""^sOmega^" is cardinal"
+    ),
+  field_yty         = YThm,
   field_data        = DShow (omega_card_thm_entry_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
@@ -850,8 +961,10 @@ fun omega_card_thm_entry () : Entry =
 
 fun on_card_thm_entry () : Entry =
 {
-  field_title       = "",
-  field_yty         = YDef,
+  field_title       = (
+      "On is a cardinal class"
+    ),
+  field_yty         = YThm,
   field_data        = DShow (on_card_thm_entry_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
@@ -860,8 +973,10 @@ fun on_card_thm_entry () : Entry =
 
 fun v_not_card_thm_entry () : Entry =
 {
-  field_title       = "",
-  field_yty         = YDef,
+  field_title       = (
+      "Class of all sets is not a cardinal class"
+    ),
+  field_yty         = YThm,
   field_data        = DShow (v_not_card_thm_entry_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
@@ -870,7 +985,10 @@ fun v_not_card_thm_entry () : Entry =
 
 fun universe_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+        (string_textquote NONE "Is a universe")
+      ^ " predicate"
+    ),
   field_yty         = YDef,
   field_data        = DShow (universe_def_entry_show),
   field_opt_comment = NONE,
@@ -880,8 +998,12 @@ fun universe_def_entry () : Entry =
 
 fun tarski_axm_entry () : Entry =
 {
-  field_title       = "",
-  field_yty         = YDef,
+  field_title       = (
+      (strquote
+        "Tarski's axiom"
+      )
+    ),
+  field_yty         = YAxm,
   field_data        = DShow (tarski_axm_entry_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
@@ -890,8 +1012,10 @@ fun tarski_axm_entry () : Entry =
 
 fun transitive_class_induction_thm_entry () : Entry =
 {
-  field_title       = "",
-  field_yty         = YDef,
+  field_title       = (
+      "General form of the induction principle on a transitive class"
+    ),
+  field_yty         = YThm,
   field_data        = DShow (transitive_class_induction_thm_entry_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
@@ -900,8 +1024,10 @@ fun transitive_class_induction_thm_entry () : Entry =
 
 fun soundness_of_T_axm_entry () : Entry =
 {
-  field_title       = "",
-  field_yty         = YDef,
+  field_title       = (
+      "Soundness of the theory " ^ sTau
+    ),
+  field_yty         = YAxm,
   field_data        = DShow (soundness_of_T_axm_entry_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
@@ -910,8 +1036,10 @@ fun soundness_of_T_axm_entry () : Entry =
 
 fun soundness_of_F_axm_entry () : Entry =
 {
-  field_title       = "",
-  field_yty         = YDef,
+  field_title       = (
+      "Soundness of the theory " ^ sFau
+    ),
+  field_yty         = YAxm,
   field_data        = DShow (soundness_of_F_axm_entry_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
@@ -920,7 +1048,9 @@ fun soundness_of_F_axm_entry () : Entry =
 
 fun completeness_of_F_axm_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+      "Completeness of the theory " ^ sFau
+    ),
   field_yty         = YDef,
   field_data        = DShow (completeness_of_F_axm_entry_show),
   field_opt_comment = NONE,
@@ -930,8 +1060,14 @@ fun completeness_of_F_axm_entry () : Entry =
 
 fun in_T_then_in_F_axm_entry () : Entry =
 {
-  field_title       = "",
-  field_yty         = YDef,
+  field_title       = (
+        "If a formula is derivable in "
+      ^ sTau
+      ^ ", then it is derivable in "
+      ^ sFau
+      ^ ""
+    ),
+  field_yty         = YAxm,
   field_data        = DShow (in_T_then_in_F_axm_entry_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
@@ -940,8 +1076,10 @@ fun in_T_then_in_F_axm_entry () : Entry =
 
 fun v_universe_thm_entry () : Entry =
 {
-  field_title       = "",
-  field_yty         = YDef,
+  field_title       = (
+      "The class of all sets is a universe"
+    ),
+  field_yty         = YThm,
   field_data        = DShow (v_universe_thm_entry_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
@@ -1045,8 +1183,10 @@ fun unary_intersection_def_entry () : Entry =
 
 fun instantiation_def_entry () : Entry =
 {
-  field_title       = "",
-  field_yty         = YDef,
+  field_title       = (
+      "Instantiation(meta,WIP)"
+    ),
+  field_yty         = YAxm,
   field_data        = DShow (instantiation_def_entry_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
@@ -1055,8 +1195,10 @@ fun instantiation_def_entry () : Entry =
 
 fun generalisation_def_entry () : Entry =
 {
-  field_title       = "",
-  field_yty         = YDef,
+  field_title       = (
+      "Generalisation(meta,WIP)"
+    ),
+  field_yty         = YAxm,
   field_data        = DShow (generalisation_def_entry_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
@@ -1064,8 +1206,10 @@ fun generalisation_def_entry () : Entry =
 
 fun conecessitation_def_entry () : Entry =
 {
-  field_title       = "",
-  field_yty         = YDef,
+  field_title       = (
+      "CoNecessitation(meta,WIP)"
+    ),
+  field_yty         = YRul,
   field_data        = DShow (conecessitation_def_entry_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
@@ -1074,7 +1218,12 @@ fun conecessitation_def_entry () : Entry =
 
 fun exis_uniq_def_entry () : Entry =
 {
-  field_title       = "",
+  field_title       = (
+        "Quantifier "
+      ^ (strquote "exists and unique")
+      ^ "(meta,WIP)"
+(*previously WIP: add .Expression to phi in 'E!' and 'E', remove .Expression from phi in '!'*)
+    ),
   field_yty         = YDef,
   field_data        = DShow (exis_uniq_def_entry_show),
   field_opt_comment = NONE,
@@ -1133,7 +1282,8 @@ fun allPredEntriesU () : (unit -> Entry) list = (
     FI_rul_entry,
     EI_rul_entry,
     FA_rul_entry,
-    EA_rul_entry
+    EA_rul_entry,
+    Generalisation_rul_entry
   ]
 );
 
