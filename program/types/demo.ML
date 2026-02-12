@@ -46,7 +46,7 @@ fun example_AllPropositionalLogic () = (
     val _ = newsection (
       "Propositional logic"
     );
-
+(*
     val _ = A01_axm_show ();
     val _ = A02_axm_show ();
     val _ = A03_axm_show ();
@@ -59,6 +59,13 @@ fun example_AllPropositionalLogic () = (
     val _ = A10_axm_show ();
     val _ = A11_axm_show ();
     val _ = A12_axm_show ();
+*)    
+    val allPropEntries = (
+      List.map (fn f => f ()) (allPropEntriesU ())
+    );
+    
+    val _ = List.map Entry.show allPropEntries;
+    
 
 
     val _ = MP_rul ();

@@ -980,7 +980,7 @@ fun withtyp_variable_dStr
   let
     val dsz = (mkfree dsz)
   in 
-  string_variantiq (*NONE*) (SOME (ref ICyan(*Color_Off*)))    (
+  string_variantiq (*NONE*) (SOME (ref IWhite(*ICyan*)(*Color_Off*)))    (
     
     (**
     Name.Expression.dStr (set_stored_typ (TVariable) dsz) ne
@@ -5824,7 +5824,7 @@ fun
   Ctx_dStr (dsz:dStr.state) (xGamma : Ctx) =
     case xGamma of
       (XCtx gamma) =>
-        ("["^ (String.concatWith ";" (List.map (Truth.Expression.dStr (aqreset (dsz:dStr.state))) gamma) )^"]")
+        ("["^ (String.concatWith ";" (List.map (Truth.Expression.dStr ((***!aqreset!***) (dsz:dStr.state))) gamma) )^"]")
 (*    | XVar v =>  ... (rn to Ctx.Expression, but mabe it is possible to make better 'a expression type?) *)
 ;
 val _ = (Ctx.dStr_ref := Ctx_dStr);
@@ -10328,7 +10328,10 @@ fun newsubsection s = (
   newsubsection_adv YEmp s
 );
 
-
+(**
+todo
+fun Entry_dStr (entry:Entry) : unit = ("");
+**)
 
 fun Entry_show (entry:Entry) : unit = (
   let
@@ -10382,13 +10385,19 @@ fun Entry_show (entry:Entry) : unit = (
   end
 );
 
+(* fun tofun x () = x;*)
+(* fun append f2 f1 () = f2 (f1 ()); *)
+
+
 structure Entry : Entry =
 struct
   (**
   type t = Entry
   type Type = Entry_Sort
   **)
-  val show = Entry_show
+  val show   =        Entry_show;
+(*val showa   =  append Entry_show;*)
+(*val showa f = (Entry_show o f);*)
 end;
 
 (***************************)

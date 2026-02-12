@@ -708,6 +708,18 @@ fun A12_axm_fm () = (
       )))
     );
 
+    (*
+    val f = (
+      (EInject (HP (TpOr
+      (
+        A
+      ,
+        f
+      )
+      )))
+    );
+    *)
+
   in
     f
   end
@@ -2405,9 +2417,9 @@ fun universe_def_show () = (
 
 (*
 fun hereditary_def_show () = ();
-fun powerful_def_show () = ();
-fun tight_def_show () = ();
-fun universe_def_show () = ();
+fun   powerful_def_show () = ();
+fun      tight_def_show () = ();
+fun   universe_def_show () = ();
 *)
 
 
@@ -2738,13 +2750,9 @@ fun uniq_def_fm () = (
 
 
 
-fun unary_IU_def_f arCpU strname () = (
+fun unary_IU_def_fm_f arCpU strname () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv YDef (
-        strname
-      ^ " of the elements of a class"
-    );
 
     val lhs = (
       (EInject (HC (arCpU 
@@ -2824,20 +2832,21 @@ fun unary_IU_def_f arCpU strname () = (
       )
     );
 
-
+(*
     val _ = Truth.Expression.show(f);
     val _ = print_endl ("");
+*)
   in
-    ()
+    f
   end
 );
 
-fun unary_union_def_show () = (
-  unary_IU_def_f CpUnion "Union"
+fun unary_union_def_fm () = (
+  unary_IU_def_fm_f CpUnion "Union" ()
 );
 
-fun unary_intersection_def_show () = (
-  unary_IU_def_f CpInter "Intersection"
+fun unary_intersection_def_fm () = (
+  unary_IU_def_fm_f CpInter "Intersection" ()
 );
 
 
@@ -2928,7 +2937,8 @@ fun exis_uniq_def_show () = (
     open GlobVar;
     val _ = newsubsection_adv YDef (
         "Quantifier "
-      ^ (strquote "exists and unique")^"(meta,WIP)"
+      ^ (strquote "exists and unique")
+      ^ "(meta,WIP)"
 (*previously WIP: add .Expression to phi in 'E!' and 'E', remove .Expression from phi in '!'*)
     );
 
@@ -5828,7 +5838,7 @@ fun generalisation_def_show () = (
     *)
 
     val _ = print_endl (
-      "(A theory "^sWau^" is assumed here to contain only formulas without free variables, so the variable x has no free occurences in any formula of a set of formulas [|Dec(Theory.Expression)(W)|].)"
+      "(A theory "^sWau^" is assumed here to contain only formulas without free variables, so the variable x has no free occurences in any formula of a set of formulas [|Dec(Theory.Expression)(W)|]. (Strictly: even if the type is different from X?) )"
     );
     val _ = print_endl ("");
 

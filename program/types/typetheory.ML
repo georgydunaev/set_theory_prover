@@ -2,10 +2,55 @@
 (*
 PolyML.use "types/PreChar.ML";
 *)
-(**
+(** Attempt of more standard notation:
+
+https://en.wikipedia.org/wiki/Diagonal_lemma
+
+"alpha :  Fm -> Nat"
+
+"numer : Nat -> Nat.Term"
+
+"S : Nat.Term -> Nat.Term"
+
+"((false andalso b) orelse b2):Bool"
+
+"( _ , _ |- _ ) : Theory * Ctx * Fm -> (Fm?) "
+
+
+" phi implies psi " (natural language, not best for displaying)
+
+"((psi->phi):Fm)"
+
+"((phi->(psi->phi)):Fm)"
+
+"((True((phi->(psi->phi)))):Prop)"
+True:Fm->Prop
+
+'True phi'
+
+
+
+\bot = code(false)
+
+"Fox any class x, the empty set is a subclass of x."
+(x:Variable)
+
+
+"Fox any class x, the empty set is a subclass of x."
+
 
 **)
+
+
 (*** Tasks: From High priority to low priority.
+
+[ ] instead of flags, previous constructoras parameter
+
+
+[ ] Fm_p?
+
+[ ] For texts: "base color" so it is possible to return to it after a special symbol.
+
 
 [ ]
 Add the only metarule which violates levels, because 
