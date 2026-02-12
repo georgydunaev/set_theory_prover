@@ -932,7 +932,7 @@ fun D1_axm_f () = (
 );
 
 (**
-    val _ =       D1_axm ();
+    val _ =       D1_axm_show ();
     val _ = FI_rul ();
     val _ = EI_rul ();
     val _ =       Bernays1_rul ();
@@ -1724,7 +1724,7 @@ fun emptyset_is_subclass_thm_f () = (
 
 
 
-fun in_sound_left_axm_f () = (
+fun left_in_sound_axm_f () = (
   let
     open GlobVar;
     val vZ = vz;
@@ -1770,7 +1770,7 @@ fun in_sound_left_axm_f () = (
   end
 );
 
-fun in_sound_right_axm_f () = (
+fun right_in_sound_axm_f () = (
   let
     open GlobVar;
 
@@ -2318,7 +2318,7 @@ val eOn = (EInject (HC (CpOn)));
 val eSets = (EInject (HC (CpSets)));
 val eEmptySet = (EInject (HC (CpEmptySet)));
 
-fun universe_def () = (
+fun universe_def_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
@@ -2404,10 +2404,10 @@ fun universe_def () = (
 
 
 (*
-fun hereditary_def () = ();
-fun powerful_def () = ();
-fun tight_def () = ();
-fun universe_def () = ();
+fun hereditary_def_show () = ();
+fun powerful_def_show () = ();
+fun tight_def_show () = ();
+fun universe_def_show () = ();
 *)
 
 
@@ -2832,16 +2832,16 @@ fun unary_IU_def_f arCpU strname () = (
   end
 );
 
-fun unary_union_def () = (
+fun unary_union_def_show () = (
   unary_IU_def_f CpUnion "Union"
 );
 
-fun unary_intersection_def () = (
+fun unary_intersection_def_show () = (
   unary_IU_def_f CpInter "Intersection"
 );
 
 
-fun big_domain_def () = (
+fun big_domain_def_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
@@ -2923,7 +2923,7 @@ fun big_domain_def () = (
   end
 );
 
-fun exis_uniq_def () = (
+fun exis_uniq_def_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
@@ -3059,7 +3059,7 @@ internal
   end
 );
 
-fun on_def () = (
+fun on_def_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
@@ -3093,7 +3093,7 @@ fun on_def () = (
   end
 );
 
-fun on_ord_thm () = (
+fun on_ord_thm_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YThm (
@@ -3113,7 +3113,7 @@ fun on_ord_thm () = (
   end
 );
 
-fun v_universe_thm () = (
+fun v_universe_thm_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YThm (
@@ -3133,7 +3133,7 @@ fun v_universe_thm () = (
   end
 );
 
-fun card_def () = (
+fun card_def_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
@@ -3208,13 +3208,13 @@ fun card_def () = (
   end
 );
 (*
-    val _ = is_singleton_def ();
-    val _ = has_concentrated_def ();
-    val _ = flat_def ();
-    val _ = family_def ();
-    val _ = class_function_def ();
+    val _ = is_singleton_def_show ();
+    val _ = has_concentrated_def_show ();
+    val _ = flat_def_show ();
+    val _ = family_def_show ();
+    val _ = class_function_def_show ();
 *)
-fun is_singleton_def () = (
+fun is_singleton_def_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
@@ -3270,7 +3270,7 @@ fun is_singleton_def () = (
   end
 );
 
-fun is_set_valued_def () = (
+fun is_set_valued_def_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
@@ -3344,7 +3344,7 @@ fun is_set_valued_def () = (
 
 
 
-fun has_concentrated_def () = (
+fun has_concentrated_def_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
@@ -3470,7 +3470,7 @@ fun has_concentrated_def () = (
   end
 );
 
-fun flat_def () = (
+fun flat_def_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
@@ -3577,7 +3577,7 @@ fun flat_def () = (
 );
 
 
-fun family_def () = (
+fun family_def_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
@@ -3636,7 +3636,7 @@ fun family_def () = (
 );
 
 
-fun class_function_def () = (
+fun class_function_def_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
@@ -3713,7 +3713,7 @@ fun class_function_def () = (
 );
 
 
-fun function_def () = (
+fun function_def_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
@@ -3771,7 +3771,7 @@ fun function_def () = (
   end
 );
 
-fun class_if_then_else_def () = (
+fun class_if_then_else_def_show () = (
   let
     open GlobVar;
 
@@ -3918,7 +3918,7 @@ fun class_if_then_else_def () = (
   end
 );
 
-fun simple_if_then_else_def () = (
+fun simple_if_then_else_def_show () = (
   let
     open GlobVar;
 
@@ -3941,7 +3941,7 @@ fun simple_if_then_else_def () = (
   end
 );
 
-fun dependent_if_then_else_def () = (
+fun dependent_if_then_else_def_show () = (
   let
     open GlobVar;
 
@@ -3966,7 +3966,7 @@ fun dependent_if_then_else_def () = (
 
 
 
-fun value_def () = (
+fun value_def_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
@@ -4061,7 +4061,7 @@ fun value_def () = (
   end
 );
 
-fun image_def () = (
+fun image_def_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
@@ -4142,7 +4142,7 @@ fun image_def () = (
 );
 
 
-fun lesseq_def () = (
+fun lesseq_def_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
@@ -4209,7 +4209,7 @@ fun lesseq_def () = (
 );
 
 
-fun less_def () = (
+fun less_def_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
@@ -4262,7 +4262,7 @@ fun less_def () = (
   end
 );
 
-fun size_limitation_axm () = (
+fun size_limitation_axm_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YAxm (
@@ -4308,7 +4308,7 @@ fun size_limitation_axm () = (
 );
 
 
-fun ind_def () = (
+fun ind_def_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
@@ -4418,7 +4418,7 @@ fun ind_def () = (
 );
 
 
-fun singleton_def () = (
+fun singleton_def_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
@@ -4469,7 +4469,7 @@ fun singleton_def () = (
   end
 );
 
-fun upair_def () = (
+fun upair_def_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
@@ -4544,7 +4544,7 @@ fun upair_def () = (
   end
 );
 
-fun kuratowsky_opair_def () = (
+fun kuratowsky_opair_def_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
@@ -4624,7 +4624,7 @@ fun kuratowsky_opair_def () = (
   end
 );
 
-fun binary_union_def () = (
+fun binary_union_def_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
@@ -4699,7 +4699,7 @@ fun binary_union_def () = (
   end
 );
 
-fun binary_inter_def () = (
+fun binary_inter_def_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
@@ -4775,7 +4775,7 @@ fun binary_inter_def () = (
 );
 
 (** more general definition **)
-fun omega_def () = (
+fun omega_def_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YDef (
@@ -4842,7 +4842,7 @@ fun omega_def () = (
 );
 
 
-fun omega_set_axm () = (
+fun omega_set_axm_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YAxm (
@@ -4868,7 +4868,7 @@ fun omega_set_axm () = (
   end
 );
 
-fun v_ind_thm () = (
+fun v_ind_thm_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YThm (
@@ -4888,7 +4888,7 @@ fun v_ind_thm () = (
   end
 );
 
-fun omega_ind_thm () = (
+fun omega_ind_thm_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YThm (
@@ -4908,7 +4908,7 @@ fun omega_ind_thm () = (
   end
 );
 
-fun on_ind_thm () = (
+fun on_ind_thm_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YThm (
@@ -4928,7 +4928,7 @@ fun on_ind_thm () = (
   end
 );
 
-fun tr_omega_thm () = (
+fun tr_omega_thm_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YThm (
@@ -4948,7 +4948,7 @@ fun tr_omega_thm () = (
   end
 );
 
-fun ord_omega_thm () = (
+fun ord_omega_thm_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YThm (
@@ -4968,7 +4968,7 @@ fun ord_omega_thm () = (
   end
 );
 
-fun omega_in_on_thm () = (
+fun omega_in_on_thm_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YThm (
@@ -4991,7 +4991,7 @@ fun omega_in_on_thm () = (
 );
 
 
-fun isCard_def () = (
+fun isCard_def_show () = (
   let
     open GlobVar;
 
@@ -5049,7 +5049,7 @@ fun isCard_def () = (
   end
 );
 
-fun omega_card_thm () = (
+fun omega_card_thm_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YThm (
@@ -5069,7 +5069,7 @@ fun omega_card_thm () = (
   end
 );
 
-fun on_card_thm () = (
+fun on_card_thm_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YThm (
@@ -5089,7 +5089,7 @@ fun on_card_thm () = (
   end
 );
 
-fun v_not_card_thm () = (
+fun v_not_card_thm_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YThm (
@@ -5114,7 +5114,7 @@ fun v_not_card_thm () = (
 );
 
 
-fun tarski_axm () = (
+fun tarski_axm_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YAxm (
@@ -5200,7 +5200,7 @@ fun tarski_axm () = (
   end
 );
 
-fun transitive_class_induction_thm () = (
+fun transitive_class_induction_thm_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YThm (
@@ -5274,11 +5274,11 @@ fun transitive_class_induction_thm () = (
 );
 
 (** TODO? **)
-fun soundness_def () = (
+fun soundness_def_show () = (
   
 );
 
-fun soundness_of_T_axm () = (
+fun soundness_of_T_axm_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YAxm (
@@ -5347,7 +5347,7 @@ fun soundness_of_T_axm () = (
 );
 
 
-fun soundness_of_F_axm () = (
+fun soundness_of_F_axm_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YAxm (
@@ -5396,7 +5396,7 @@ fun soundness_of_F_axm () = (
   end
 );
 
-fun completeness_of_F_axm () = (
+fun completeness_of_F_axm_show () = (
   let
     open GlobVar;
     val _ = newsubsection_adv YAxm (
@@ -5444,7 +5444,7 @@ fun completeness_of_F_axm () = (
   end
 );
 
-fun in_T_then_in_F_axm () = (
+fun in_T_then_in_F_axm_show () = (
   let
     open GlobVar;
     
@@ -5512,7 +5512,7 @@ fun in_T_then_in_F_axm () = (
 
 
 
-fun instantiation_def () = (
+fun instantiation_def_show () = (
   let
     open GlobVar;
     val show_types_saved = !show_types;
@@ -5667,7 +5667,7 @@ fun instantiation_def () = (
   end
 );
 
-fun generalisation_def () = (
+fun generalisation_def_show () = (
   let
     open GlobVar;
     val show_types_saved = !show_types;
@@ -5840,7 +5840,7 @@ fun generalisation_def () = (
 
 
 
-fun conecessitation_def () = (
+fun conecessitation_def_show () = (
   let
     open GlobVar;
     val show_types_saved = !show_types;

@@ -47,18 +47,18 @@ fun example_AllPropositionalLogic () = (
       "Propositional logic"
     );
 
-    val _ = A01_axm ();
-    val _ = A02_axm ();
-    val _ = A03_axm ();
-    val _ = A04_axm ();
-    val _ = A05_axm ();
-    val _ = A06_axm ();
-    val _ = A07_axm ();
-    val _ = A08_axm ();
-    val _ = A09_axm ();
-    val _ = A10_axm ();
-    val _ = A11_axm ();
-    val _ = A12_axm ();
+    val _ = A01_axm_show ();
+    val _ = A02_axm_show ();
+    val _ = A03_axm_show ();
+    val _ = A04_axm_show ();
+    val _ = A05_axm_show ();
+    val _ = A06_axm_show ();
+    val _ = A07_axm_show ();
+    val _ = A08_axm_show ();
+    val _ = A09_axm_show ();
+    val _ = A10_axm_show ();
+    val _ = A11_axm_show ();
+    val _ = A12_axm_show ();
 
 
     val _ = MP_rul ();
@@ -79,7 +79,7 @@ fun example_AllPredicateLogic () = (
       "Predicate logic"
     );
 
-    val _ =             D1_axm ();
+    val _ =             D1_axm_show ();
     val _ = FI_rul ();
     val _ = EI_rul ();
     val _ =       Bernays1_rul ();
@@ -128,63 +128,70 @@ fun example_AllClassTheory () = (
     *)
     (***)
     val _ = class_comprehension_rul ();
-    val _ = isSet_def ();
-    val _ = isProper_def ();
+    val _ = isSet_def_show ();
+    val _ = isProper_def_show ();
     (*
-    val _ = unordered_pair_def ();
-    val _ = ordered_pair_def ();
+    val _ = unordered_pair_def_show ();
+    val _ = ordered_pair_def_show ();
     *)
-    val _ = empty_set_def ();
-    val _ = universal_class_def ();
-    val _ = subclass_def ();
-    val _ = emptyset_is_subclass_thm ();
+    val _ = empty_set_def_show ();
+    val _ = universal_class_def_show ();
+    val _ = subclass_def_show ();
+    val _ = emptyset_is_subclass_thm_show ();
 
-    val _ = in_sound_left_axm  ();
-    val _ = in_sound_right_axm ();
+    val _ =  left_in_sound_axm_show ();
+    val _ = right_in_sound_axm_show ();
 
-    val _ = extensionality_axm ();
-    val _ = intensionality_axm ();
-    val _ = heredity_axm ();
+    val _ = extensionality_axm_show ();
+    val _ = intensionality_axm_show ();
+ 
+    val _ =   heredity_axm_show ();
 
-    val _ = exponent_axm ();
-    val _ = regularity_axm ();
-    val _ = trans_def ();
-    val _ = ord_def ();
-    val _ = on_def ();
-    val _ = on_ord_thm ();
-    val _ = unary_union_def ()
-    val _ = unary_intersection_def ()
-    val _ = big_domain_def ();
-    val _ =     class_if_then_else_def ();
-    val _ =    simple_if_then_else_def ();
-    val _ = dependent_if_then_else_def ();
-    val _ = value_def ();
-    val _ = image_def ();
+    val _ =   exponent_axm_show ();
+    val _ = regularity_axm_show ();
 
-    val _ = is_singleton_def ();
-    val _ = is_set_valued_def ();
-    val _ = has_concentrated_def ();
-    val _ = flat_def ();
-    val _ = family_def ();
-    val _ = class_function_def ();
-    val _ = function_def ();
-    val _ = lesseq_def ();
-    val _ = card_def ();
-    val _ = less_def ();
-    val _ = size_limitation_axm ();
-    val _ = hereditary_def ();
-    val _ = powerful_def ();
-    val _ = pairful_def ();
-    val _ = tight_def ();
+    val _ =      trans_def_show ();
+    val _ =        ord_def_show ();
+    val _ =         on_def_show ();
+    val _ =     on_ord_thm_show ();
+
+    val _ =            unary_union_def_show ();
+    val _ =     unary_intersection_def_show ();
+
+    val _ =             big_domain_def_show ();
+    val _ =     class_if_then_else_def_show ();
+    val _ =    simple_if_then_else_def_show ();
+    val _ = dependent_if_then_else_def_show ();
+
+    val _ = value_def_show ();
+    val _ = image_def_show ();
+
+    val _ =     is_singleton_def_show ();
+    val _ =    is_set_valued_def_show ();
+    val _ = has_concentrated_def_show ();
+    val _ =             flat_def_show ();
+    val _ =           family_def_show ();
+    val _ =   class_function_def_show ();
+    val _ =         function_def_show ();
+
+    val _ =           lesseq_def_show ();
+    val _ =             card_def_show ();
+    val _ =             less_def_show ();
+    val _ =  size_limitation_axm_show ();
+
+    val _ =       hereditary_def_show ();
+    val _ =         powerful_def_show ();
+    val _ =          pairful_def_show ();
+    val _ =            tight_def_show ();
 (*!!!!*)
     (**
     val _ = print_endl ("Def.:   {a}  = { x | (x=a)}");
     **)
-    val _ = singleton_def ();
+    val _ = singleton_def_show ();
     (**
     val _ = print_endl ("Def.:  {a,b} = { x | (x=a) "^sOr^" (x=b)}");
     **)
-    val _ =     upair_def ();
+    val _ =     upair_def_show ();
     val sc0 = sEmptySet;
     val sc1 = "{"^sc0^"}";
     val sc2 = "{"^sc0^","^sc1^"}";
@@ -260,76 +267,76 @@ fun example_AllClassTheory () = (
     (** maybe todo change
     val _ = print_endl ("Def.:  (a,b) = {{a,a},{a,b}}");
     **)    
-    val _ = kuratowsky_opair_def ();
+    val _ = kuratowsky_opair_def_show ();
 
     val _ = print_endl ("Special Def.:  (x "^sBinUnion^" y) = "^sUnion^"{x,y}                                       ( bad def)");
     val _ = print_endl ("General Def.:  (A "^sBinUnion^" B) = { z | (z "^sIn^" A) "^sOr^" (z "^sIn^" B)}                     (good def)");
     val _ = print_endl ("");
-    val _ = binary_union_def ();
-    val _ = binary_inter_def ();        
+    val _ = binary_union_def_show ();
+    val _ = binary_inter_def_show ();        
 
 
     (**
     val _ = print_endl ("Def.:  Ind(X) <-> (("^sEmptySet^sIn^"X) "^sAnd^" ("^sFora^" a, (a "^sIn^" X) -> ((a "^sBinUnion^" {a}) "^sIn^" X))");
     **)
-    val _ = ind_def ();
+    val _ = ind_def_show ();
     
     val _ = print_endl ("Special Def.:  "^sOmega^" = "^sInter^"{ q | Ind(q) }                                    ( bad def)");
     
     
     val _ = print_endl ("General Def.:  "^sFora^" x, (x "^sIn^" "^sOmega^") "^sIff^" ("^sFora^" Q, Ind(Q) "^sImpl^" (x "^sIn^" Q))                 (good def)");
     val _ = print_endl ("");
-    val _ = omega_def ();
+    val _ = omega_def_show ();
 
 (**
     val _ = print_endl ("Thm.:  ("^sOmega^" set)");
 **)
-    val _ = omega_set_axm ();
+    val _ = omega_set_axm_show ();
     (**
     val _ = print_endl ("Thm.:  Ind(V)");
     **)
-    val _ = v_ind_thm ();
+    val _ = v_ind_thm_show ();
     (**
     val _ = print_endl ("Thm.:  Ind("^sOmega^")");
     **)
-    val _ = omega_ind_thm ();
+    val _ = omega_ind_thm_show ();
 (** 
     val _ = print_endl ("Thm.:  Ind(On)");
     val _ = print_endl ("Thm.:  Tr("^sOmega^")");
     val _ = print_endl ("Thm.:  Ord("^sOmega^")");
     val _ = print_endl ("Thm.:  ("^sOmega^sIn^"On)");
 **)
-    val _ = on_ind_thm ();
-    val _ = tr_omega_thm ();
-    val _ = ord_omega_thm ();
-    val _ = omega_in_on_thm ();
+    val _ =      on_ind_thm_show ();
+    val _ =    tr_omega_thm_show ();
+    val _ =   ord_omega_thm_show ();
+    val _ = omega_in_on_thm_show ();
 
     (**
     val _ = print_endl ("Def.:  Card(K) <-> ("^sExis^" C, |C| = K)");
     **)
-    val _ = isCard_def ();
+    val _ = isCard_def_show ();
 
     (**
     val _ = print_endl ("Thm.:  Card("^sOmega^")");
     **)
-    val _ = omega_card_thm ();
+    val _ = omega_card_thm_show ();
     (**
     val _ = print_endl ("Thm.:  Card(On)");
     **)
-    val _ = on_card_thm ();
+    val _ = on_card_thm_show ();
     (**
     val _ = print_endl ("Thm.:  "^sNeg^"Card(V)");
     **)
-    val _ = v_not_card_thm ();
+    val _ = v_not_card_thm_show ();
     
-    val _ = universe_def ();
-    val _ = v_universe_thm ();
-    val _ = tarski_axm ();
-    val _ = transitive_class_induction_thm ();
-    val _ = soundness_of_T_axm ();
-    val _ = soundness_of_F_axm ();
-    val _ = completeness_of_F_axm ();
-    val _ = in_T_then_in_F_axm ();
+    val _ =                   universe_def_show ();
+    val _ =                 v_universe_thm_show ();
+    val _ =                     tarski_axm_show ();
+    val _ = transitive_class_induction_thm_show ();
+    val _ =             soundness_of_T_axm_show ();
+    val _ =             soundness_of_F_axm_show ();
+    val _ =          completeness_of_F_axm_show ();
+    val _ =             in_T_then_in_F_axm_show ();
     (***)
 
     val _ = (show_types:=show_types_saved);
@@ -625,15 +632,15 @@ fun example_AllMetalogical () = (
       "Metalogical laws(WIP)"
     );
 
-    val _ =   instantiation_def ();
-    val _ =  generalisation_def ();
-    val _ = conecessitation_def ();
+    val _ =   instantiation_def_show ();
+    val _ =  generalisation_def_show ();
+    val _ = conecessitation_def_show ();
 
 
-    val _ =      uniq_def ();
-    val _ = exis_uniq_def ();
+    val _ =      uniq_def_show ();
+    val _ = exis_uniq_def_show ();
     
-    val _ = class_comprehension_axm ();
+    val _ = class_comprehension_axm_show ();
   in
     ()
   end
