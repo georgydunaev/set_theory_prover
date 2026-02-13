@@ -895,16 +895,15 @@ All finite types are storable, but not vice versa.
 
 datatype
   (
-    'Small_Obj_EXPRESSION(*no _Expression*),
     'Large_Obj_EXPRESSION,
-    'Large_Obj_Expression_EXPRESSION,
     'Class_EXPRESSION,
     'Class_Truth_FUNEX,
-    'Class_Truth_Fn_Expression_EXPRESSION,(*DEPR*)
+
     'VALUE,
     'Truth_EXPRESSION,
-    'Class_Truth_Fn_Expression_EXPRESSION_new,(*DEPR*)
+(***
     'Truth_Expression_EXPRESSION,
+***)
     'Ctx_EXPRESSION,
     'Large_Obj_Term_EXPRESSION (**sic! new naming *)
   ) Class_p =
@@ -948,11 +947,6 @@ datatype
   (* etc *)
   (**===========PERMANENTLY:=============**)
   (** Class comprehension: **)
-(**
-  | CpKappa of 'Class_Truth_Fn_Expression_EXPRESSION
-  | CpKappa_new of 'Class_Truth_Fn_Expression_EXPRESSION_new
-  | CpKappa of 'Class_Truth_FUNEX_deprecated (*bad choice, since implemented via "LPredicat"*)
-**)
   | CpKappa of 'Class_Truth_FUNEX
   (**
   In the following "CpKappa" types are _stored_ ones.
@@ -976,7 +970,7 @@ datatype
   | CpIota  of 'Class_Truth_FUNEX
 (************)
   (** Modelling of an expression (simulation) **)
-  | CpEnc   of 'Large_Obj_EXPRESSION(*no _Expression*) (* === 'SetTerm *)
+  | CpEnc   of 'Large_Obj_EXPRESSION(*no _Expression*) (* === 'SetTerm? NO *)
   (** REJECTED:
 "use only "Small.Obj.Expression" for this polytype"
  **)
@@ -985,7 +979,7 @@ datatype
   (* no
   | CpFV    of 'VALUE
   *)
-  | CpFV    of 'Large_Obj_Term_EXPRESSION (* 'Large_Obj_Expression_EXPRESSION *)
+  | CpFV    of 'Large_Obj_Term_EXPRESSION (* not 'Large_Obj_Expression_EXPRESSION *)
   | CpCtxFV of 'Ctx_EXPRESSION
 ;
 
@@ -1037,8 +1031,7 @@ datatype
     'Class_EXPRESSION,
     'K_Truth_FUNEX,
     'VALUE,
-    'TERM,
-    'Truth_Expression_EXPRESSION,
+    'TERM, (** todo: it is actually "'ArbitraryTypedTerm_EXPRESSION" *)
     'Variable_EXPRESSION,
 (*    'VALUE_Expression,del? *)
  (** "'K_Truth_FUNEX" is a (huge) collection of functions with from an arbitrary collection (which must be at most large) to Truth **)
@@ -1391,13 +1384,7 @@ and Fm_LBound_t = (* not "Fm_LBound_Expression_t"*)
 and Class_Expre =
   HC of
     (
-      Small_Obj_Expre sion, (** as "'Small_Obj_EXPRESSION"**)
-      Large_Obj_Expre sion, (** as "'Large_Obj_EXPRESSION"**)
-      (*****
-      Large_Obj_Expression_Expre sion, (** as "'Large_Obj_Expression_EXPRESSION"* *)
-      *****)
-      Large_Obj_Expre sion expre sion, (** as "'Large_Obj_Expression_EXPRESSION"**)
-      
+      Large_Obj_Expre sion, (** as "'Large_Obj_EXPRESSION"**)      
           Class_Expre sion, (** as "'Class_EXPRESSION" **)
 (**
     MAYBE BETTER TO KEEP LPredicate?
@@ -1417,17 +1404,21 @@ But then  it is not a memebership relation, bFm_TyBound_tut rather a typing rela
       (* or better *)
       Fm_LBound_t, (** as "'Class_Truth_FUNEX" **)
       (**)
-      
+
+(***      
       Fm_LBound_t expre sion, (** DEPRECATED. FIX HERE(DELETE) ***)
         (** as "'Class_Truth_Fn_Expression_EXPRESSION" **)
-      
+***)      
       Large_Obj_Expre sion, (** as "'VALUE" **)
       Truth_Expre sion, (** as "'Truth_EXPRESSION" **)
-      
+
+(***      
       Truth_Expre sion expre erpxE_LBound_Expre sion,(*DEPR*)
         (** as "'Class_Truth_Fn_Expression_EXPRESSION_new" **)
-      
+***)      
+(***
       Truth_Expre sion expre sion, (** as "'Truth_Expression_EXPRESSION" **)
+***)
       Ctx_Expre sion, (** as "'Ctx_EXPRESSION" **)
       Large_Term_Expre sion (** as "'Large_Obj_Term_EXPRESSION" **)
       (** the name "Large_Obj_Term_Expre sion" may be much better, because term is not large, the object is! **)
@@ -1475,7 +1466,9 @@ and Truth_Expre =
 "Ter inal"
 or something else. Because of the problem: .
 **)          
+(***
     Truth_Expre sion expre sion, (** as 'Truth_Expression_EXPRESSION **)
+***)
             Variable_Expre sion, (** as 'Variable_EXPRESSION **)
 (*Large_Obj_Expre sion expre sion,*) (** DEL? as 'VALUE_Expression **)
           Fm_TyBound_Expre sion  (** as 'K_Truth_FUNEX_new **)
@@ -2158,10 +2151,23 @@ Expressions of type "Large_Term" are more rich than Expressions of type "Large_O
 
 (Maybe also a little bit different interpretation!)
 **)
+(* TODO
+and Class_Term_Expre =
+  (
+    'Large_Obj_EXPRESSION,
+    'Large_Obj_Expression_EXPRESSION,
+    'Class_EXPRESSION,
+    'Class_Truth_FUNEX,
+    'VALUE,
+    'Truth_EXPRESSION,
+    'Ctx_EXPRESSION,
+    'Large_Obj_Term_EXPRESSION (**sic! new naming *)
+  ) Class_p 
+*)
 and Large_Term_Expre = 
     HLT of
       (
-            Class_Expre sion expre sion,
+            Class_Expre sion expre sion, (** Class_Term_Expre sion**)
             Truth_Expre sion expre sion,
            Family_Expre sion expre sion,
         Huge_Col_Expre sion expre sion,
