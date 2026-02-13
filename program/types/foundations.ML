@@ -2304,7 +2304,7 @@ val eOn = (EInject (HC (CpOn)));
 val eSets = (EInject (HC (CpSets)));
 val eEmptySet = (EInject (HC (CpEmptySet)));
 
-fun universe_def_entry_show () = (
+fun universe_def_entry_fm () = (
   let
     open GlobVar;
 
@@ -2376,10 +2376,8 @@ fun universe_def_entry_show () = (
       )
       )))
     );
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
@@ -2814,7 +2812,7 @@ fun unary_intersection_def_fm () = (
 );
 
 
-fun big_domain_def_entry_show () = (
+fun big_domain_def_entry_fm () = (
   let
     open GlobVar;
 
@@ -2885,15 +2883,12 @@ fun big_domain_def_entry_show () = (
       )
     );
 
-
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
-fun exis_uniq_def_entry_show () = (
+fun exis_uniq_def_entry_fm () = (
   let
     open GlobVar;
 
@@ -3017,14 +3012,12 @@ internal
 
     val f = f_exis_uniq_def_DEPRECATED;
     val f = qqq_f;
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
-fun on_def_entry_show () = (
+fun on_def_entry_fm () = (
   let
     open GlobVar;
     val f : Truth.Expression = (
@@ -3048,14 +3041,12 @@ fun on_def_entry_show () = (
         )
       )))
     );
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
-fun on_ord_thm_entry_show () = (
+fun on_ord_thm_entry_fm () = (
   let
     open GlobVar;
     val f : Truth.Expression = (
@@ -3065,14 +3056,12 @@ fun on_ord_thm_entry_show () = (
         )
       )))
     );
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
-fun v_universe_thm_entry_show () = (
+fun v_universe_thm_entry_fm () = (
   let
     open GlobVar;
     val f : Truth.Expression = (
@@ -3082,14 +3071,12 @@ fun v_universe_thm_entry_show () = (
         )
       )))
     );
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
-fun card_def_entry_show () = (
+fun card_def_entry_fm () = (
   let
     open GlobVar;
 
@@ -3154,10 +3141,8 @@ fun card_def_entry_show () = (
       )
       )))
     );
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 (*
@@ -3167,7 +3152,7 @@ fun card_def_entry_show () = (
     val _ = family_def_entry_show ();
     val _ = class_function_def_entry_show ();
 *)
-fun is_singleton_def_entry_show () = (
+fun is_singleton_def_entry_fm () = (
   let
     open GlobVar;
 
@@ -3209,15 +3194,12 @@ fun is_singleton_def_entry_show () = (
       )))
       )
     );
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
-
   in
-    ()
+    f
   end
 );
 
-fun is_set_valued_def_entry_show () = (
+fun is_set_valued_def_entry_fm () = (
   let
     open GlobVar;
 
@@ -3278,20 +3260,16 @@ fun is_set_valued_def_entry_show () = (
       )))
       )
     );
-    val _ = Truth.Expression.show f;
-    val _ = print_endl ("");
-
   in
-    ()
+    f
   end
 );
 
 
 
-fun has_concentrated_def_entry_show () = (
+fun has_concentrated_def_entry_fm () = (
   let
     open GlobVar;
-
 
     val ant = (
           (EInject (HP (TpConcentrated
@@ -3403,14 +3381,12 @@ fun has_concentrated_def_entry_show () = (
       )))
       )
     );
-    val _ = Truth.Expression.show f;
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
-fun flat_def_entry_show () = (
+fun flat_def_entry_fm () = (
   let
     open GlobVar;
     
@@ -3504,15 +3480,13 @@ fun flat_def_entry_show () = (
       )))
       )
     );
-    val _ = Truth.Expression.show f;
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
 
-fun family_def_entry_show () = (
+fun family_def_entry_fm () = (
   let
     open GlobVar;
     
@@ -3558,15 +3532,13 @@ fun family_def_entry_show () = (
       )))
       )
     );
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
 
-fun class_function_def_entry_show () = (
+fun class_function_def_entry_fm () = (
   let
     open GlobVar;
 
@@ -3630,15 +3602,13 @@ fun class_function_def_entry_show () = (
       )))
       )
     );
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
 
-fun function_def_entry_show () = (
+fun function_def_entry_fm () = (
   let
     open GlobVar;
 
@@ -3684,14 +3654,12 @@ fun function_def_entry_show () = (
       )))
       )
     );
-    val _ = Truth.Expression.show f(*_function_def*);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
-fun class_if_then_else_def_entry_show () = (
+fun class_if_then_else_def_entry_fm () = (
   let
     open GlobVar;
 
@@ -3829,10 +3797,8 @@ fun class_if_then_else_def_entry_show () = (
       )
       )
     );
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");    
   in
-    ()
+    f
   end
 );
 
@@ -3877,7 +3843,7 @@ fun dependent_if_then_else_def_entry_show () = (
 
 
 
-fun value_def_entry_show () = (
+fun value_def_entry_fm () = (
   let
     open GlobVar;
 
@@ -3962,14 +3928,12 @@ fun value_def_entry_show () = (
       )
       )
     );
-    val _ = Truth.Expression.show f(*_value_def*);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
-fun image_def_entry_show () = (
+fun image_def_entry_fm () = (
   let
     open GlobVar;
 
@@ -4039,16 +4003,13 @@ fun image_def_entry_show () = (
       )
       )
     );
-
-    val _ = Truth.Expression.show f(*_image_def*);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
 
-fun lesseq_def_entry_show () = (
+fun lesseq_def_entry_fm () = (
   let
     open GlobVar;
 
@@ -4101,16 +4062,13 @@ fun lesseq_def_entry_show () = (
       )
       )
     );
-
-    val _ = Truth.Expression.show f(*_less_eq_def*);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
 
-fun less_def_entry_show () = (
+fun less_def_entry_fm () = (
   let
     open GlobVar;
     val ant = (
@@ -4148,15 +4106,12 @@ fun less_def_entry_show () = (
       )
       )
     );
-
-    val _ = Truth.Expression.show f(*_less_def*);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
-fun size_limitation_axm_entry_show () = (
+fun size_limitation_axm_entry_fm () = (
   let
     open GlobVar;
     val ant = (
@@ -4189,19 +4144,15 @@ fun size_limitation_axm_entry_show () = (
       )
       )))
     );
-
-    val _ = Truth.Expression.show f(*_size_limitation_axm*);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
 
-fun ind_def_entry_show () = (
+fun ind_def_entry_fm () = (
   let
     open GlobVar;
-
 
     val f_left = (
       (EInject (HP (TpInd
@@ -4296,15 +4247,13 @@ fun ind_def_entry_show () = (
       )
     );
 
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
 
-fun singleton_def_entry_show () = (
+fun singleton_def_entry_fm () = (
   let
     open GlobVar;
     
@@ -4344,15 +4293,12 @@ fun singleton_def_entry_show () = (
       )))
     );
 
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
-
   in
-    ()
+    f
   end
 );
 
-fun upair_def_entry_show () = (
+fun upair_def_entry_fm () = (
   let
     open GlobVar;
     
@@ -4416,11 +4362,8 @@ fun upair_def_entry_show () = (
       )
     );
 
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
-
   in
-    ()
+    f
   end
 );
 
@@ -4509,7 +4452,7 @@ fun classlist_entry_show () = (
 );
 
 
-fun kuratowsky_opair_def_entry_show () = (
+fun kuratowsky_opair_def_entry_fm () = (
   let
     open GlobVar;
     
@@ -4578,11 +4521,8 @@ fun kuratowsky_opair_def_entry_show () = (
       )
     );
 
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
-
   in
-    ()
+    f
   end
 );
 
@@ -4663,7 +4603,7 @@ fun binary_union_def_entry_show () = (
   end
 );
 
-fun binary_inter_def_entry_show () = (
+fun binary_inter_def_entry_fm () = (
   let
     open GlobVar;
     
@@ -4727,11 +4667,8 @@ fun binary_inter_def_entry_show () = (
       )
     );
 
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
-
   in
-    ()
+    f
   end
 );
 
@@ -4807,7 +4744,7 @@ fun omega_def_entry_show () = (
 );
 
 
-fun omega_set_axm_entry_show () = (
+fun omega_set_axm_entry_fm () = (
   let
     open GlobVar;
     val f = (
@@ -4817,14 +4754,12 @@ fun omega_set_axm_entry_show () = (
       )
       )))
     );
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
-fun v_ind_thm_entry_show () = (
+fun v_ind_thm_entry_fm () = (
   let
     open GlobVar;
     val f = (
@@ -4834,14 +4769,12 @@ fun v_ind_thm_entry_show () = (
       )
       )))
     );
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
-fun omega_ind_thm_entry_show () = (
+fun omega_ind_thm_entry_fm () = (
   let
     open GlobVar;
 
@@ -4852,14 +4785,12 @@ fun omega_ind_thm_entry_show () = (
       )
       )))
     );
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
-fun on_ind_thm_entry_show () = (
+fun on_ind_thm_entry_fm () = (
   let
     open GlobVar;
     val f = (
@@ -4869,17 +4800,14 @@ fun on_ind_thm_entry_show () = (
       )
       )))
     );
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
-fun tr_omega_thm_entry_show () = (
+fun tr_omega_thm_entry_fm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv YThm ;
     val f = (
       (EInject (HP (TpTrans
       (
@@ -4887,17 +4815,14 @@ fun tr_omega_thm_entry_show () = (
       )
       )))
     );
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
-fun ord_omega_thm_entry_show () = (
+fun ord_omega_thm_entry_fm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv YThm ;
     val f = (
       (EInject (HP (TpOrd
       (
@@ -4905,17 +4830,14 @@ fun ord_omega_thm_entry_show () = (
       )
       )))
     );
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
-fun omega_in_on_thm_entry_show () = (
+fun omega_in_on_thm_entry_fm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv YThm ;
     val f = (
       (EInject (HP (TpIn
       (
@@ -4925,20 +4847,15 @@ fun omega_in_on_thm_entry_show () = (
       )
       )))
     );
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
 
-fun isCard_def_entry_show () = (
+fun isCard_def_entry_fm () = (
   let
     open GlobVar;
-
-    val _ = newsubsection_adv YDef ;
-
     val f1 = (
       (EInject (HP (TpCard
       (
@@ -4978,19 +4895,14 @@ fun isCard_def_entry_show () = (
       )))
       )
     );
-
-
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
-fun omega_card_thm_entry_show () = (
+fun omega_card_thm_entry_fm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv YThm;
     val f = (
       (EInject (HP (TpCard
       (
@@ -4998,17 +4910,14 @@ fun omega_card_thm_entry_show () = (
       )
       )))
     );
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
-fun on_card_thm_entry_show () = (
+fun on_card_thm_entry_fm () = (
   let
     open GlobVar;
-    val _ = newsubsection_adv YThm ;
     val f = (
       (EInject (HP (TpCard
       (
@@ -5016,14 +4925,12 @@ fun on_card_thm_entry_show () = (
       )
       )))
     );
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
-fun v_not_card_thm_entry_show () = (
+fun v_not_card_thm_entry_fm () = (
   let
     open GlobVar;
     val f = (
@@ -5037,19 +4944,16 @@ fun v_not_card_thm_entry_show () = (
       )
       )))
     );
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
 
-fun tarski_axm_entry_show () = (
+fun tarski_axm_entry_fm () = (
   let
     open GlobVar;
-
-    
+ 
     val vX = vx;
     val vU = vu;
         
@@ -5120,17 +5024,14 @@ fun tarski_axm_entry_show () = (
       )
     );
 
-    val _ = Truth.Expression.show f(*_tarski*);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
-fun transitive_class_induction_thm_entry_show () = (
+fun transitive_class_induction_thm_entry_fm () = (
   let
     open GlobVar;
-
 
     val ant1 = (
       (EInject (HC (CpBinInter
@@ -5191,10 +5092,8 @@ fun transitive_class_induction_thm_entry_show () = (
       )
     );
 
-    val _ = Truth.Expression.show f(*_transitive_class_induction_thm*);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
@@ -5203,11 +5102,10 @@ fun soundness_def_entry_show () = (
   
 );
 
-fun soundness_of_T_axm_entry_show () = (
+fun soundness_of_T_axm_entry_fm () = (
   let
     open GlobVar;
 
-    
     val right_fm = (EVar vphi);
     (**
     val wrong_fm =
@@ -5261,19 +5159,15 @@ fun soundness_of_T_axm_entry_show () = (
       )
     );
 
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
 
-fun soundness_of_F_axm_entry_show () = (
+fun soundness_of_F_axm_entry_fm () = (
   let
     open GlobVar;
-    
-
     val ant = (
       (EInject (HP (TpHolds
       (EInject (HA (ApStmt
@@ -5308,14 +5202,12 @@ fun soundness_of_F_axm_entry_show () = (
       )
     );
 
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
-fun completeness_of_F_axm_entry_show () = (
+fun completeness_of_F_axm_entry_fm () = (
   let
     open GlobVar;
     
@@ -5352,15 +5244,12 @@ fun completeness_of_F_axm_entry_show () = (
       )))
       )
     );
-
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 
-fun in_T_then_in_F_axm_entry_show () = (
+fun in_T_then_in_F_axm_entry_fm () = (
   let
     open GlobVar;
     
@@ -5415,11 +5304,8 @@ fun in_T_then_in_F_axm_entry_show () = (
       )
       )
     );
-
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
   in
-    ()
+    f
   end
 );
 

@@ -17,7 +17,7 @@ fun A01_axm_entry () : Entry = (
 {
   field_title       = "A01",
   field_yty         = YAxm,
-  field_data        = DFm (A01_axm_fm ()),
+  field_data        = DFm (A01_axm_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -28,7 +28,7 @@ fun A02_axm_entry () : Entry = (
 {
   field_title       = "A02",
   field_yty         = YAxm,
-  field_data        = DFm (A02_axm_fm ()),
+  field_data        = DFm (A02_axm_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -39,7 +39,7 @@ fun A03_axm_entry () : Entry = (
 {
   field_title       = "A03",
   field_yty         = YAxm,
-  field_data        = DFm (A03_axm_fm ()),
+  field_data        = DFm (A03_axm_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -50,7 +50,7 @@ fun A04_axm_entry () : Entry = (
 {
   field_title       = "A04",
   field_yty         = YAxm,
-  field_data        = DFm (A04_axm_fm ()),
+  field_data        = DFm (A04_axm_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -61,7 +61,7 @@ fun A05_axm_entry () : Entry = (
 {
   field_title       = "A05",
   field_yty         = YAxm,
-  field_data        = DFm (A05_axm_fm ()),
+  field_data        = DFm (A05_axm_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -72,7 +72,7 @@ fun A06_axm_entry () : Entry = (
 {
   field_title       = "A06",
   field_yty         = YAxm,
-  field_data        = DFm (A06_axm_fm ()),
+  field_data        = DFm (A06_axm_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -83,7 +83,7 @@ fun A07_axm_entry () : Entry = (
 {
   field_title       = "A07",
   field_yty         = YAxm,
-  field_data        = DFm (A07_axm_fm ()),
+  field_data        = DFm (A07_axm_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -94,7 +94,7 @@ fun A08_axm_entry () : Entry = (
 {
   field_title       = "A08",
   field_yty         = YAxm,
-  field_data        = DFm (A08_axm_fm ()),
+  field_data        = DFm (A08_axm_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -105,7 +105,7 @@ fun A09_axm_entry () : Entry = (
 {
   field_title       = "A09",
   field_yty         = YAxm,
-  field_data        = DFm (A09_axm_fm ()),
+  field_data        = DFm (A09_axm_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -116,7 +116,7 @@ fun A10_axm_entry () : Entry = (
 {
   field_title       = "A10",
   field_yty         = YAxm,
-  field_data        = DFm (A10_axm_fm ()),
+  field_data        = DFm (A10_axm_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -127,7 +127,7 @@ fun A11_axm_entry () : Entry = (
 {
   field_title       = "A11",
   field_yty         = YAxm,
-  field_data        = DFm (A11_axm_fm ()),
+  field_data        = DFm (A11_axm_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -138,7 +138,7 @@ fun A12_axm_entry () : Entry = (
 {
   field_title       = "A12",
   field_yty         = YAxm,
-  field_data        = DFm (A12_axm_fm ()),
+  field_data        = DFm (A12_axm_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -159,7 +159,7 @@ fun D1_axm_entry () : Entry =
 {
   field_title       = "Discourse domain is non-empty",
   field_yty         = YAxm,
-  field_data        = DFm (D1_axm_fm ()),
+  field_data        = DFm (D1_axm_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -241,7 +241,7 @@ fun isSet_def_entry () : Entry = (
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_data        = DFm (isSet_def_fm ()),
+  field_data        = DFm (isSet_def_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -255,7 +255,7 @@ fun isProper_def_entry () : Entry = (
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_data        = DFm (isProper_def_fm ()),
+  field_data        = DFm (isProper_def_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -265,7 +265,7 @@ fun empty_set_def_entry () : Entry = (
 {
   field_title       = "Empty set",
   field_yty         = YDef,
-  field_data        = DFm (empty_set_def_fm ()),
+  field_data        = DFm (empty_set_def_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -276,7 +276,7 @@ fun universal_class_def_entry () : Entry =
 {
   field_title       = "Universal class",
   field_yty         = YDef,
-  field_data        = DFm (universal_class_def_fm ()),
+  field_data        = DFm (universal_class_def_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -293,7 +293,7 @@ fun subclass_def_entry () : Entry =
       "Subclass relation"
     ),
   field_yty         = YDef,
-  field_data        = DFm (subclass_def_fm ()),
+  field_data        = DFm (subclass_def_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -308,7 +308,7 @@ fun emptyset_is_subclass_thm_entry () : Entry =
     ^ " statement"
     ),
   field_yty         = YThm,
-  field_data        = DFm (emptyset_is_subclass_thm_fm ()),
+  field_data        = DFm (emptyset_is_subclass_thm_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -323,7 +323,7 @@ fun left_in_sound_axm_entry () : Entry =
       )
     ),
   field_yty         = YAxm,
-  field_data        = DFm (left_in_sound_axm_fm ()),
+  field_data        = DFm (left_in_sound_axm_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -338,7 +338,7 @@ fun right_in_sound_axm_entry () : Entry =
       )
     ),
   field_yty         = YAxm,
-  field_data        = DFm (right_in_sound_axm_fm ()),
+  field_data        = DFm (right_in_sound_axm_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -354,7 +354,7 @@ fun extensionality_axm_entry () : Entry =
       )
     ),
   field_yty         = YAxm,
-  field_data        = DFm (extensionality_axm_fm ()),
+  field_data        = DFm (extensionality_axm_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -369,7 +369,7 @@ fun intensionality_axm_entry () : Entry =
       )
     ),
   field_yty         = YAxm,
-  field_data        = DFm (intensionality_axm_fm ()),
+  field_data        = DFm (intensionality_axm_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -385,7 +385,7 @@ fun heredity_axm_entry () : Entry =
       ^ "(a subclass of a set is also a set)"
     ),
   field_yty         = YAxm,
-  field_data        = DFm (heredity_axm_fm ()),
+  field_data        = DFm (heredity_axm_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -401,7 +401,7 @@ fun exponent_axm_entry () : Entry =
       ^ "(powerclass of a set is also a set)"
     ),
   field_yty         = YAxm,
-  field_data        = DFm (exponent_axm_fm ()),
+  field_data        = DFm (exponent_axm_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -418,7 +418,7 @@ fun regularity_axm_entry () : Entry =
       ^ "(only universal class is equal to its powerclass)"
     ),
   field_yty         = YAxm,
-  field_data        = DFm (regularity_axm_fm ()),
+  field_data        = DFm (regularity_axm_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -435,7 +435,7 @@ fun hereditary_def_entry () : Entry =
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_data        = DFm (hereditary_def_fm ()),
+  field_data        = DFm (hereditary_def_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -449,7 +449,7 @@ fun powerful_def_entry () : Entry =
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_data        = DFm (powerful_def_fm ()),
+  field_data        = DFm (powerful_def_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -464,7 +464,7 @@ fun pairful_def_entry () : Entry =
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_data        = DFm (pairful_def_fm ()),
+  field_data        = DFm (pairful_def_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -477,7 +477,7 @@ fun tight_def_entry () : Entry =
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_data        = DFm (tight_def_fm ()),
+  field_data        = DFm (tight_def_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -490,7 +490,7 @@ fun on_def_entry () : Entry =
       "Class of all ordinal sets(ordinal numbers)"(*"sets"*)
     ),
   field_yty         = YDef,
-  field_data        = DShow (on_def_entry_show),
+  field_data        = DFm (on_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -502,7 +502,7 @@ fun on_ord_thm_entry () : Entry =
       "The class of all ordinals is an ordinal class"
     ),
   field_yty         = YThm,
-  field_data        = DShow (on_ord_thm_entry_show),
+  field_data        = DFm (on_ord_thm_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -514,7 +514,7 @@ fun big_domain_def_entry () : Entry =
       "Domain (includes arguments with proper class values)"
     ),
   field_yty         = YDef,
-  field_data        = DShow (big_domain_def_entry_show),
+  field_data        = DFm (big_domain_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -527,7 +527,7 @@ fun class_if_then_else_def_entry () : Entry =
       "IF-THEN-ELSE-FI(meta,semantic,Class-specific,WIP, TODO: add side condition that v is not free in psi, add (W,G|-<... = ... >)" (*functional symbol *)
     ),
   field_yty         = YDef,
-  field_data        = DShow (class_if_then_else_def_entry_show),
+  field_data        = DFm (class_if_then_else_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -564,7 +564,7 @@ fun value_def_entry () : Entry =
       "Evaluation of a [function|class-function|family]"
     ),
   field_yty         = YDef,
-  field_data        = DShow (value_def_entry_show),
+  field_data        = DFm (value_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -576,7 +576,7 @@ fun image_def_entry () : Entry =
       "Image class"
     ),
   field_yty         = YDef,
-  field_data        = DShow (image_def_entry_show),
+  field_data        = DFm (image_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -593,7 +593,7 @@ fun is_singleton_def_entry () : Entry =
       (strquote "Is set-valued")^" predicate"
     )*)
   field_yty         = YDef,
-  field_data        = DShow (is_singleton_def_entry_show),
+  field_data        = DFm (is_singleton_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -605,7 +605,7 @@ fun is_set_valued_def_entry () : Entry =
       (strquote "Is set-valued")^" predicate"
     ),
   field_yty         = YDef,
-  field_data        = DShow (is_set_valued_def_entry_show),
+  field_data        = DFm (is_set_valued_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -619,7 +619,7 @@ fun has_concentrated_def_entry () : Entry =
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_data        = DShow (has_concentrated_def_entry_show),
+  field_data        = DFm (has_concentrated_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -633,7 +633,7 @@ fun flat_def_entry () : Entry =
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_data        = DShow (flat_def_entry_show),
+  field_data        = DFm (flat_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -647,7 +647,7 @@ fun family_def_entry () : Entry =
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_data        = DShow (family_def_entry_show),
+  field_data        = DFm (family_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -661,7 +661,7 @@ fun class_function_def_entry () : Entry =
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_data        = DShow (class_function_def_entry_show),
+  field_data        = DFm (class_function_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -675,7 +675,7 @@ fun function_def_entry () : Entry =
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_data        = DShow (function_def_entry_show),
+  field_data        = DFm (function_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -691,7 +691,7 @@ fun lesseq_def_entry () : Entry =
       ^ " relation"
     ),
   field_yty         = YDef,
-  field_data        = DShow (lesseq_def_entry_show),
+  field_data        = DFm (lesseq_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -707,7 +707,7 @@ fun less_def_entry () : Entry =
       ^ " relation"
     ),
   field_yty         = YDef,
-  field_data        = DShow (less_def_entry_show),
+  field_data        = DFm (less_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -720,7 +720,7 @@ fun size_limitation_axm_entry () : Entry =
       "Size limitation axiom-related statement"
     ),
   field_yty         = YAxm,
-  field_data        = DShow (size_limitation_axm_entry_show),
+  field_data        = DFm (size_limitation_axm_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -732,7 +732,7 @@ fun singleton_def_entry () : Entry =
       "Singleton set"
     ),
   field_yty         = YDef,
-  field_data        = DShow (singleton_def_entry_show),
+  field_data        = DFm (singleton_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -764,7 +764,7 @@ fun kuratowsky_opair_def_entry () : Entry =
       "Ordered pair(Kuratowsky's)"
     ),
   field_yty         = YDef,
-  field_data        = DShow (kuratowsky_opair_def_entry_show),
+  field_data        = DFm (kuratowsky_opair_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -776,7 +776,7 @@ fun card_def_entry () : Entry =
       "Class cardinality"
     ),
   field_yty         = YDef,
-  field_data        = DShow (card_def_entry_show),
+  field_data        = DFm (card_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -789,7 +789,7 @@ fun upair_def_entry () : Entry =
       "Unordered pair"
     ),
   field_yty         = YDef,
-  field_data        = DShow (upair_def_entry_show),
+  field_data        = DFm (upair_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -815,7 +815,7 @@ fun binary_inter_def_entry () : Entry =
       "Binary intersection"
     ),
   field_yty         = YDef,
-  field_data        = DShow (binary_inter_def_entry_show),
+  field_data        = DFm (binary_inter_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -829,7 +829,7 @@ fun ind_def_entry () : Entry =
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_data        = DShow (ind_def_entry_show),
+  field_data        = DFm (ind_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -857,7 +857,7 @@ fun omega_set_axm_entry () : Entry =
       ^ ")"
     ),
   field_yty         = YAxm,
-  field_data        = DShow (omega_set_axm_entry_show),
+  field_data        = DFm (omega_set_axm_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -868,7 +868,7 @@ fun v_ind_thm_entry () : Entry =
       "Class of all sets is inductive"
     ),
   field_yty         = YThm,
-  field_data        = DShow (v_ind_thm_entry_show),
+  field_data        = DFm (v_ind_thm_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -879,7 +879,7 @@ fun omega_ind_thm_entry () : Entry =
       "Intersection of all inductive classes is an inductive class itself"
     ),
   field_yty         = YThm,
-  field_data        = DShow (omega_ind_thm_entry_show),
+  field_data        = DFm (omega_ind_thm_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -891,7 +891,7 @@ fun on_ind_thm_entry () : Entry =
       "Class of all ordinal numbers is inductive"
     ),
   field_yty         = YThm,
-  field_data        = DShow (on_ind_thm_entry_show),
+  field_data        = DFm (on_ind_thm_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -903,7 +903,7 @@ fun tr_omega_thm_entry () : Entry =
       sOmega ^ " is transitive"
     ),
   field_yty         = YThm,
-  field_data        = DShow (tr_omega_thm_entry_show),
+  field_data        = DFm (tr_omega_thm_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -915,7 +915,7 @@ fun ord_omega_thm_entry () : Entry =
       sOmega ^ " is ordinal"
     ),
   field_yty         = YThm,
-  field_data        = DShow (ord_omega_thm_entry_show),
+  field_data        = DFm (ord_omega_thm_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -927,7 +927,7 @@ fun omega_in_on_thm_entry () : Entry =
       sOmega ^ " is in a class of ordinal numbers"
     ),
   field_yty         = YThm,
-  field_data        = DShow (omega_in_on_thm_entry_show),
+  field_data        = DFm (omega_in_on_thm_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -941,7 +941,7 @@ fun isCard_def_entry () : Entry =
       ^ " predicate"
     ),
   field_yty         = YThm,
-  field_data        = DShow (isCard_def_entry_show),
+  field_data        = DFm (isCard_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -953,7 +953,7 @@ fun omega_card_thm_entry () : Entry =
       ""^sOmega^" is cardinal"
     ),
   field_yty         = YThm,
-  field_data        = DShow (omega_card_thm_entry_show),
+  field_data        = DFm (omega_card_thm_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -965,7 +965,7 @@ fun on_card_thm_entry () : Entry =
       "On is a cardinal class"
     ),
   field_yty         = YThm,
-  field_data        = DShow (on_card_thm_entry_show),
+  field_data        = DFm (on_card_thm_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -977,7 +977,7 @@ fun v_not_card_thm_entry () : Entry =
       "Class of all sets is not a cardinal class"
     ),
   field_yty         = YThm,
-  field_data        = DShow (v_not_card_thm_entry_show),
+  field_data        = DFm (v_not_card_thm_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -990,7 +990,7 @@ fun universe_def_entry () : Entry =
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_data        = DShow (universe_def_entry_show),
+  field_data        = DFm (universe_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -1004,7 +1004,7 @@ fun tarski_axm_entry () : Entry =
       )
     ),
   field_yty         = YAxm,
-  field_data        = DShow (tarski_axm_entry_show),
+  field_data        = DFm (tarski_axm_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -1016,7 +1016,7 @@ fun transitive_class_induction_thm_entry () : Entry =
       "General form of the induction principle on a transitive class"
     ),
   field_yty         = YThm,
-  field_data        = DShow (transitive_class_induction_thm_entry_show),
+  field_data        = DFm (transitive_class_induction_thm_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -1028,7 +1028,7 @@ fun soundness_of_T_axm_entry () : Entry =
       "Soundness of the theory " ^ sTau
     ),
   field_yty         = YAxm,
-  field_data        = DShow (soundness_of_T_axm_entry_show),
+  field_data        = DFm (soundness_of_T_axm_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -1040,7 +1040,7 @@ fun soundness_of_F_axm_entry () : Entry =
       "Soundness of the theory " ^ sFau
     ),
   field_yty         = YAxm,
-  field_data        = DShow (soundness_of_F_axm_entry_show),
+  field_data        = DFm (soundness_of_F_axm_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -1052,7 +1052,7 @@ fun completeness_of_F_axm_entry () : Entry =
       "Completeness of the theory " ^ sFau
     ),
   field_yty         = YDef,
-  field_data        = DShow (completeness_of_F_axm_entry_show),
+  field_data        = DFm (completeness_of_F_axm_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -1069,7 +1069,7 @@ fun in_T_then_in_F_axm_entry () : Entry =
       ^ ""
     ),
   field_yty         = YAxm,
-  field_data        = DShow (in_T_then_in_F_axm_entry_show),
+  field_data        = DFm (in_T_then_in_F_axm_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -1081,7 +1081,7 @@ fun v_universe_thm_entry () : Entry =
       "The class of all sets is a universe"
     ),
   field_yty         = YThm,
-  field_data        = DShow (v_universe_thm_entry_show),
+  field_data        = DFm (v_universe_thm_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -1107,7 +1107,7 @@ fun trans_def_entry () : Entry =
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_data        = DFm (trans_def_fm ()),
+  field_data        = DFm (trans_def_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -1118,7 +1118,7 @@ fun ord_def_entry () : Entry =
 {
   field_title       = "Ordinality predicate",
   field_yty         = YDef,
-  field_data        = DFm (ord_def_fm ()),
+  field_data        = DFm (ord_def_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -1132,7 +1132,7 @@ fun class_comprehension_meta_axm_entry () : Entry = (
 {
   field_title       = "Class comprehension axiom schema(meta,WIP)",
   field_yty         = YAxm,
-  field_data        = DFm (class_comprehension_meta_axm_fm ()),
+  field_data        = DFm (class_comprehension_meta_axm_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
@@ -1148,7 +1148,7 @@ fun uniq_def_entry () : Entry =
       ^ (toend "(meta,WIP)")
     ),     (*" add side conditions for variables in phi"*)    
   field_yty         = YDef,
-  field_data        = DFm (uniq_def_fm ()),
+  field_data        = DFm (uniq_def_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -1161,7 +1161,7 @@ fun unary_union_def_entry () : Entry =
         "Union of the elements of a class"
     ),   
   field_yty         = YDef,
-  field_data        = DFm (unary_union_def_fm ()),
+  field_data        = DFm (unary_union_def_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -1175,7 +1175,7 @@ fun unary_intersection_def_entry () : Entry =
         "Intersection of the elements of a class"
     ),   
   field_yty         = YDef,
-  field_data        = DFm (unary_intersection_def_fm ()),
+  field_data        = DFm (unary_intersection_def_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -1228,7 +1228,7 @@ fun exis_uniq_def_entry () : Entry =
 (*previously WIP: add .Expression to phi in 'E!' and 'E', remove .Expression from phi in '!'*)
     ),
   field_yty         = YDef,
-  field_data        = DShow (exis_uniq_def_entry_show),
+  field_data        = DFm (exis_uniq_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };

@@ -10225,8 +10225,8 @@ type Rule = (Side list) * (Fm list) * (Fm);
 
 datatype Entry_Data =
   DEmp
-| DFm   of Truth.Expression
-| DRul  of Rule
+| DFm   of (unit->Truth.Expression)
+| DRul  of (unit->Rule)
 | DShow of (unit->unit)  (*..._rul_show function, temporary*)
 ;
 
@@ -10420,7 +10420,7 @@ fun Entry_show (entry:Entry) : unit = (
       case (#field_data entry) of
         DEmp   => ()
       | DFm f  => (
-          let val _ = Truth.Expression.show (f) in () end
+          let val _ = Truth.Expression.show (f ()) in () end
         )
       | DRul r  => (
           (print_endl "TODO DRul")
