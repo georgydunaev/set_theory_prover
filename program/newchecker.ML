@@ -5434,6 +5434,7 @@ end
           ^ sIn ^
         (Class.Expression.dStr dsz t2)
       )
+(*****
     | TpIs  (t,p) =>
       (
   if false then
@@ -5445,6 +5446,7 @@ end
   else
     fofx (LPredicate.dStr dsz p) (Class.Expression.dStr dsz t)
       )
+*****)
     | TpSet t =>
       parenf (innerflag) (
         (Class.Expression.dStr dsz t )^" set"
@@ -6613,11 +6615,13 @@ fun Truth_Expre_isFree (ifz:isFree.state)(HP A:Truth.Expre): bool =
         orelse
       (Class.Expression.isFree (ifz:isFree.state) t2)
     )
+(*****
   | TpIs (t,p) => (
       (Class.Expression.isFree (ifz:isFree.state) t)
         orelse
       (LPredicate.isFree (ifz:isFree.state) (p:LPredicate))
     )
+*****)
   | TpSet  t => (Class.Expression.isFree ifz t)
   | TpProper  t => (Class.Expression.isFree ifz t)
   | TpUniverse  t => (Class.Expression.isFree ifz t)
@@ -7554,10 +7558,12 @@ fun
       (Class.Expression.simSubst (ssz:simSubst.state) t1),
       (Class.Expression.simSubst (ssz:simSubst.state) t2)
     )
+(*****
   | TpIs  (t ,p ) => Option.map_pair TpIs (
       (Class.Expression.simSubst (ssz:simSubst.state) t),
       (      LPredicate.simSubst (ssz:simSubst.state) p)
   )
+*****)
   | TpSet       t => Option.map TpSet (Class.Expression.simSubst (ssz:simSubst.state) t)
   | TpProper       t => Option.map TpProper (Class.Expression.simSubst (ssz:simSubst.state) t)
   | TpUniverse  t => Option.map TpUniverse (Class.Expression.simSubst (ssz:simSubst.state) t)

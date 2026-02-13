@@ -361,6 +361,7 @@ fun example_Loeb () = (
     val _ = newsubsection_adv YThm (
       sLoeb ^ "'s theorem"
     );
+(*****  SEE OLD SCREENSHOTS
     (*val _ = print_endl ("");*)
     val s1 = "partially unfolded version, for demonstration purposes";
     val s2 = "in the most laconic higher-order notation";
@@ -382,6 +383,8 @@ fun example_Loeb () = (
     val _ = print_endl ("(b) "^s2);
     *)
     val _ = newsubsubsection s2;
+*****)    
+
     val f007 = Fora (TyVariable_id (vphi,TFm(*TTruth*))) (Loeb newefphi);
     val _ = Truth.Expression.show f007;
     val _ = print_endl ("");

@@ -1027,7 +1027,9 @@ datatype
     'Huge_Col_EXPRESSION,
     'Truth_EXPRESSION,
     'Stmt_EXPRESSION,
+    (*****
     'Class_Truth_FUNEX_deprecated,
+    *****)
     'Class_EXPRESSION,
     'K_Truth_FUNEX,
     'VALUE,
@@ -1054,8 +1056,9 @@ datatype
 (*| FHolds  of 'Class_EXPRESSION * 'Class_EXPRESSION * 'Class_EXPRESSION *)
 
   | TpIn       of 'Class_EXPRESSION * 'Class_EXPRESSION
-  (** **)
+  (*****
   | TpIs       of 'Class_EXPRESSION * 'Class_Truth_FUNEX_deprecated
+  *****)
   | TpSymbol   of (string * bool * 'VALUE list)
   (**===========TEMPORARY:==============**)
   | TpEq       of 'Class_EXPRESSION * 'Class_EXPRESSION
@@ -1344,10 +1347,10 @@ and Class_Expre =
     (
       Large_Obj_Expre sion, (** as "'Large_Obj_EXPRESSION"**)      
           Class_Expre sion, (** as "'Class_EXPRESSION" **)
-      Fm_LBound_t, (** as "'Class_Truth_FUNEX" **)
+      Fm_LBound_t,          (** as "'Class_Truth_FUNEX" **)
       Large_Obj_Expre sion, (** as "'VALUE" **)
           Truth_Expre sion, (** as "'Truth_EXPRESSION" **)
-      Ctx_Expre sion, (** as "'Ctx_EXPRESSION" **)
+      Ctx_Expre sion,       (** as "'Ctx_EXPRESSION" **)
       Large_Term_Expre sion (** as "'Large_Obj_Term_EXPRESSION" **)
       (** the name "Large_Obj_Term_Expre sion" may be much better, because term is not large, the object is! **)
     ) Class_p
@@ -1372,10 +1375,12 @@ and Truth_Expre =
   **)
   HP of
     (
-       Huge_Col_Expre sion, (** as 'Huge_Col_EXPRESSION **)
-           Truth_Expre sion, (** as 'Truth_EXPRESSION      **)
-            Stmt_Expre sion, (** as 'Stmt_EXPRESSION      **)
+        Huge_Col_Expre sion, (** as 'Huge_Col_EXPRESSION **)
+           Truth_Expre sion, (** as    'Truth_EXPRESSION **)
+            Stmt_Expre sion, (** as     'Stmt_EXPRESSION **)
+      (*****
       LPredicate_t,          (** as 'Class_Truth_FUNEX_deprecated **)
+      *****)
       (* Variants:
       LPredicate_Expre sion 
       (Or change to LBound_t?)
@@ -1385,9 +1390,10 @@ and Truth_Expre =
    (*(0) unit *)
    (*(1) (TyPredicate_t) *)
    (*(2) Truth_Expre sion TyBound_t *)
-   (*(3)*) Fm_TyBound_t,         (** as 'K_Truth_FUNEX **)
-           Large_Obj_Expre sion, (** as 'VALUE     **)
-          Large_Term_Expre sion, (** as 'TERM     **)
+   (*(3)*) 
+      Fm_TyBound_t,          (** as 'K_Truth_FUNEX **)
+       Large_Obj_Expre sion, (** as 'VALUE     **)
+      Large_Term_Expre sion, (** as 'TERM     **)
 (** consider some renamings using
 "Quot tion"
  "Pro ram"
@@ -4145,32 +4151,8 @@ struct
   structure Col = Small_Col;
   type Col = Small_Col.t;
 
-(*
-DEL
-
-  structure Term = Small_Obj.Expression;
-  type Term  = Small_Obj.Expression;
-
-  structure Type = Small_Col.Expression;
-  type Type  = Small_Col.Expression;
-*)
   structure Term = Small_Term;
   type Term  = Small_Term;
-
-(**
-  structure Type = Small_Type.Expression;
-  type Type  = Small_Col.Expression;
-
-**)
-(**
-Either
-  "type Type = Small_Type;"
-or better
-  "type Type_Expression = Small_Col_Expression;"
-.
-Also
-"SmallTT."
-**)
 end;
 
 structure Large_Obj_Base_0 (*: Type_Base_0*) =
@@ -4199,23 +4181,10 @@ struct
 
   structure Col = Huge_Col;
   type Col = Huge_Col.t;
-(*DEL
-  structure Term = Large_Obj.Expression;
-  type Term  = Large_Obj.Expression;
 
-  structure Type = Huge_Col.Expression;
-  type Type  = Huge_Col.Expression;
-*)
   structure Term = Large_Term;
   type Term  = Large_Term;
 end;
-(**
-Todo(?):
-type Large = Large.Obj; (*= Large.t*)
-**)
-(*****
-type Value = Large.Obj.Expression;
-******)
 
 
 structure Huge_Obj = Void;
