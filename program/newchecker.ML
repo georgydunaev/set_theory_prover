@@ -10298,12 +10298,53 @@ fun EntryToStr1 (e:Entry_Sort) : string = (
         | YThm => (thmcol ^ xThm)
         | YRul => (rulcol ^ xRul)
         | _    => ("???")
-      )
+        )
       ^ Color_Off
     )
 );
+(** TODO
+const: A -> A.Term
+
+datatype Class_Term_Expre =
+...
+;
+
+**)
 
 
+(*** TODO approx
+type Styl = BGHalf * FGHalf;
+
+datatype Text =
+  TextStri of string
+| TextStyl of Style * Text
+| TextList of (Text list)
+;
+
+
+TextStyl
+(
+  innersty,
+  TextList
+  [
+    (
+      TextStyl 
+      (
+        bordersty, 
+        TextStri "<"
+      )
+    ),
+    s,
+    (
+      TextStyl
+      (
+        bordersty,
+        TextStri ">"
+      )
+    )
+  ]
+)
+**)
 
 fun newsubsection_adv yty s = (
   let

@@ -1063,7 +1063,7 @@ fun in_T_then_in_F_axm_entry () : Entry =
   field_title       = (
         "If a formula is derivable in "
       ^ sTau
-      ^ namecol (** TODO: FIX **)
+      ^ namecol (** TODO: FIX , "col"|->"style" **)
       ^ ", then it is derivable in "
       ^ sFau
       ^ ""
