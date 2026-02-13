@@ -10303,6 +10303,8 @@ fun EntryToStr1 (e:Entry_Sort) : string = (
     )
 );
 
+
+
 fun newsubsection_adv yty s = (
   let
     (*val _ = print_endl ("");*)

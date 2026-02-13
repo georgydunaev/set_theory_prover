@@ -318,6 +318,15 @@ type builtEncoding = {
 (*
 Building of the printing functions:
 *)
+type QuotationSettings = {
+       bgcol : ColorCodeRef option,
+   insidecol : ColorCodeRef option,
+  betweencol : ColorCodeRef option,  
+  outsidecol : ColorCodeRef option
+};
+
+
+
 
 fun build_encoding (ce:CharacterEncodingName) : builtEncoding =
   let
