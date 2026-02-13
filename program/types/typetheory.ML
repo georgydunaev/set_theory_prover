@@ -1045,35 +1045,9 @@ datatype
   | TpIff   of 'Truth_EXPRESSION * 'Truth_EXPRESSION
   | TpAnd   of 'Truth_EXPRESSION * 'Truth_EXPRESSION
   | TpOr    of 'Truth_EXPRESSION * 'Truth_EXPRESSION
-  (* Simple variant of quantifiers don't need a type.
-     For them "Class" is assumed to be the type of the bound variable.
-  | FSimpleFora of 'Class_Truth_FUNEX_deprecated
-  | FSimpleExis of 'Class_Truth_FUNEX_deprecated
-  *)
-(**
-  | TpFora  of 'Huge_Col_EXPRESSION * 'Class_Truth_FUNEX_deprecated
-  | TpExis  of 'Huge_Col_EXPRESSION * 'Class_Truth_FUNEX_deprecated
-**)
-(* TODO: *)
   | TpFora  of 'K_Truth_FUNEX
-  | TpExis  of 'K_Truth_FUNEX
-
-(*  | TpUniq  of 'String_EXPRESSION * 'Huge_Col_EXPRESSION * 'Truth_EXPRESSION*)
-  (** a line
-  | TpUniq  of 'String_EXPRESSION * 'Huge_Col_EXPRESSION * 'Truth_EXPRESSION
-  is stored as
-  String.Expression
-  Huge_Col.Expression
-  Truth.Expression
-  **)
-  (**REJ
-  | TpUniq(*OLD*)  of 'K_Truth_FUNEX_new (*same*)
-  **)
+  | TpExis     of 'K_Truth_FUNEX
   | TpUniq     of 'K_Truth_FUNEX
-    (**
-
-TpUniqOLD of(TyVariable.Expression * Truth.Expression.Expression) 
-    **)
   | TpExisUniq of 'K_Truth_FUNEX
 (* ----- *)
 (** For quantifiers, "type of variable" must be stated explicitly for variable binding. **)
@@ -1362,22 +1336,6 @@ and Fm_TyBound_Expre = (** OBSOLETE **)
 (**)
 and Fm_TB_Expre = (** NEWEST **) (** NO -- use metavariables **)
   H_Fm_TB of Truth_Expre sion expre erpxE_TB_Expre 
-(** <NEW> **)
-(*
-and TyVar_Expre =
-  HBFm of (Variable_Expre sion) * (Huge_Col_Expre sion)
-and BFm_Expre =
-  HBFm of (TyVar_Expre sion) * (Fm_Expre sion)
-*)
-(** </NEW> **)
-(*** REJECTED3
-and Truth_LBound_t = (* not "Fm_LBound_t" *)(** TODO: delete it, because it is actually(i.e. in a theory of a proof assistant) an SML type representing propositions ("Truth"), which depends on a variable. (And it has a different meaning from what was intended.) **)
-  Truth_LBound_id of Truth_Expre sion LBound_t
-***)
-(* REJECTED 4 (LAST)
-and Fm_LBound_t = (* not "Fm_LBound_Expression_t"*)
-  Fm_LBound_id of Truth_Expre sion expre sion LBound_t
-*)
 and Fm_LBound_t = (* not "Fm_LBound_Expression_t"*)
   Fm_LBound_id of Truth_Expre sion LBound_t
 
@@ -1386,39 +1344,9 @@ and Class_Expre =
     (
       Large_Obj_Expre sion, (** as "'Large_Obj_EXPRESSION"**)      
           Class_Expre sion, (** as "'Class_EXPRESSION" **)
-(**
-    MAYBE BETTER TO KEEP LPredicate?
-Kappa works not only for classes.
-It's better to Move it to "Value", so out of any type a subtype may be created.
-But then  it is not a memebership relation, bFm_TyBound_tut rather a typing relation. So keep LPredicate?
-**)
-      (*
-      LPredicate_t, (** as "'Class_Truth_FUNEX_deprecated" **)
-      *)
-      (* or better
-      (LPredicate_Expre sion), (** as "'Class_Truth_FUNEX_deprecated" **)?
-      *)
-      (* or better
-      Fm_TyBound_t, (** as "'Class_Truth_FUNEX" **)
-      *)
-      (* or better *)
       Fm_LBound_t, (** as "'Class_Truth_FUNEX" **)
-      (**)
-
-(***      
-      Fm_LBound_t expre sion, (** DEPRECATED. FIX HERE(DELETE) ***)
-        (** as "'Class_Truth_Fn_Expression_EXPRESSION" **)
-***)      
       Large_Obj_Expre sion, (** as "'VALUE" **)
-      Truth_Expre sion, (** as "'Truth_EXPRESSION" **)
-
-(***      
-      Truth_Expre sion expre erpxE_LBound_Expre sion,(*DEPR*)
-        (** as "'Class_Truth_Fn_Expression_EXPRESSION_new" **)
-***)      
-(***
-      Truth_Expre sion expre sion, (** as "'Truth_Expression_EXPRESSION" **)
-***)
+          Truth_Expre sion, (** as "'Truth_EXPRESSION" **)
       Ctx_Expre sion, (** as "'Ctx_EXPRESSION" **)
       Large_Term_Expre sion (** as "'Large_Obj_Term_EXPRESSION" **)
       (** the name "Large_Obj_Term_Expre sion" may be much better, because term is not large, the object is! **)
@@ -1470,11 +1398,7 @@ or something else. Because of the problem: .
     Truth_Expre sion expre sion, (** as 'Truth_Expression_EXPRESSION **)
 ***)
             Variable_Expre sion, (** as 'Variable_EXPRESSION **)
-(*Large_Obj_Expre sion expre sion,*) (** DEL? as 'VALUE_Expression **)
           Fm_TyBound_Expre sion  (** as 'K_Truth_FUNEX_new **)
-(*
-               Fm_TB_Expre sion  (** as 'K_Truth_FUNEX_new **)
-*)
     ) Truth_p
 
 (***
@@ -3811,7 +3735,7 @@ structure Theory = MAKE(structure A_Base_0 = Theory_Base_0);
 type Theory = Theory.t;
 
 (*********************)
-
+(***)
 structure LPredicate_Base_0 (*: Type_Base_0 *) =
 struct
   val sName  = ("LPredicate");
@@ -3827,7 +3751,7 @@ end;
 
 structure LPredicate = MAKE(structure A_Base_0 = LPredicate_Base_0);
 type LPredicate = LPredicate.t;
-
+(***)
 (*********************)
 (*new*)
 (*

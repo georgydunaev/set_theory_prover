@@ -934,10 +934,6 @@ fun D1_axm_fm () = (
         Top
       )
     );
-(*
-    val _ = Truth.Expression.show f;
-    val _ = print_endl ("");
-*)
   in
     f
   end
