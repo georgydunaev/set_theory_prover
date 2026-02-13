@@ -769,8 +769,8 @@ fun MP_rul_show () = (
 
 
 val (
-   (FxA:Truth.Expression.t)
-  ,(ExA:Truth.Expression.t)
+   (FxA    :Truth.Expression.t)
+  ,(ExA    :Truth.Expression.t)
   ,(Atx_let:Truth.Expression.t)
 ) = (
   let
@@ -2717,7 +2717,7 @@ fun uniq_def_fm () = (
 
 
 
-fun unary_IU_def_fm_f arCpU strname () = (
+fun unary_IU_def_fm_f arCpU arTpE arTpAnd strname () = (
   let
     open GlobVar;
 
@@ -2748,7 +2748,7 @@ fun unary_IU_def_fm_f arCpU strname () = (
     );
 
     val fpa = (
-      (EInject (HP (TpAnd
+      (EInject (HP (arTpAnd
       (
         yinK
       ,
@@ -2759,7 +2759,7 @@ fun unary_IU_def_fm_f arCpU strname () = (
 
 
     val eyyinKxiny = (
-      (EInject (HP (TpExis
+      (EInject (HP (arTpE
 
 (Fm_TyBound_id (TyBound_id ((**AnyBind**)
       (
@@ -2804,11 +2804,11 @@ fun unary_IU_def_fm_f arCpU strname () = (
 );
 
 fun unary_union_def_fm () = (
-  unary_IU_def_fm_f CpUnion "Union" ()
+  unary_IU_def_fm_f CpUnion TpExis TpAnd  "Union"        ()
 );
 
 fun unary_intersection_def_fm () = (
-  unary_IU_def_fm_f CpInter "Intersection" ()
+  unary_IU_def_fm_f CpInter TpFora TpImpl "Intersection" ()
 );
 
 
@@ -2978,7 +2978,7 @@ internal
       f_iff_part
     );
     
-    val qqq_f = (
+    val qqq_fm = (
       Fora (TyVariable_id (vphi,TTruth_Expression))
       (EInject (HP (TpHolds
       (EInject (HA (ApStmt
@@ -3011,7 +3011,7 @@ internal
 
 
     val f = f_exis_uniq_def_DEPRECATED;
-    val f = qqq_f;
+    val f = qqq_fm;
   in
     f
   end
@@ -4526,7 +4526,7 @@ fun kuratowsky_opair_def_entry_fm () = (
   end
 );
 
-fun binary_union_def_entry_show () = (
+fun binary_union_def_entry_fm () = (
   let
     open GlobVar;
     
@@ -4590,18 +4590,21 @@ fun binary_union_def_entry_show () = (
       )
     );
 
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
+  in
+    f
+  end
+);
 
-
+fun binary_union_def_entry_cmd () = (
+  let
     val _ = print_endl ("Special Def.:  (x "^sBinUnion^" y) = "^sUnion^"{x,y}                                       ( bad def)");
     val _ = print_endl ("General Def.:  (A "^sBinUnion^" B) = { z | (z "^sIn^" A) "^sOr^" (z "^sIn^" B)}                     (good def)");
     val _ = print_endl ("");
-
   in
     ()
   end
 );
+
 
 fun binary_inter_def_entry_fm () = (
   let
@@ -4673,7 +4676,7 @@ fun binary_inter_def_entry_fm () = (
 );
 
 (** more general definition **)
-fun omega_def_entry_show () = (
+fun omega_def_entry_fm () = (
   let
     open GlobVar;    
     
@@ -4728,20 +4731,25 @@ fun omega_def_entry_show () = (
       )))
       )
     );
+  in
+    f
+  end
+);
 
-    val _ = Truth.Expression.show(f);
-    val _ = print_endl ("");
 
-    val _ = print_endl ("Special Def.:  "^sOmega^" = "^sInter^"{ q | Ind(q) }                                    ( bad def)");
+fun omega_def_entry_cmd () = (
+  let
+    val _ = print_endl ("Special Def.:            "^sOmega^"  =  "^sInter^"{ q | Ind(q) }                        ( bad def)");
     
     
-    val _ = print_endl ("General Def.:  "^sFora^" x, (x "^sIn^" "^sOmega^") "^sIff^" ("^sFora^" Q, Ind(Q) "^sImpl^" (x "^sIn^" Q))                 (good def)");
+    val _ = print_endl ("General Def.:  "^sFora^" x, (x "^sIn^" "^sOmega^") "^sIff^" ("^sFora^"  Q,  Ind(Q) "^sImpl^" (x "^sIn^" Q))               (good def)");
     val _ = print_endl ("");
 
   in
     ()
   end
 );
+
 
 
 fun omega_set_axm_entry_fm () = (
@@ -4758,6 +4766,8 @@ fun omega_set_axm_entry_fm () = (
     f
   end
 );
+
+
 
 fun v_ind_thm_entry_fm () = (
   let
@@ -5311,13 +5321,14 @@ fun in_T_then_in_F_axm_entry_fm () = (
 
 
 
-fun instantiation_def_entry_show () = (
+fun instantiation_def_entry_fm () = (
   let
     open GlobVar;
+(**
     val show_types_saved = !show_types;
     (*val _ = (show_types:=((*not *)false));*)
     val _ = (show_types:=(!demo_show_types));
-
+**)
     val quantifiertypeA = (EAnti (EVar vA));
     val       evaltypeA = (EEval (EVar vA));
     val quantifiertypeA_Expression = addexpr evaltypeA;
@@ -5454,12 +5465,14 @@ fun instantiation_def_entry_show () = (
     (*
     val _ = print_endl "(todo: add explicit substitutions)"
     *)
+(**
     val _ = Truth.Expression.show finst;
     val _ = print_endl ("");    
 
     val _ = (show_types:=show_types_saved);
+**)
   in
-    ()
+    finst
   end
 );
 

@@ -802,9 +802,9 @@ fun binary_union_def_entry () : Entry =
       "Binary union"
     ),
   field_yty         = YDef,
-  field_data        = DShow (binary_union_def_entry_show),
+  field_data        = DFm (binary_union_def_entry_fm),
   field_opt_comment = NONE,
-  field_cmd         = Unit_id
+  field_cmd         = binary_union_def_entry_cmd
 };
 
 
@@ -838,12 +838,25 @@ fun ind_def_entry () : Entry =
 
 fun omega_def_entry () : Entry =
 {
-  field_title       = "The intersection of all inductive classes is called omega",
+  field_title       = "The intersection class of all inductive classes is called omega",
   field_yty         = YDef,
-  field_data        = DShow (omega_def_entry_show),
+  field_data        = DFm (omega_def_entry_fm),
+  field_opt_comment = NONE,
+  field_cmd         = omega_def_entry_cmd
+};
+
+
+
+(**
+fun special_omega_def_entry () : Entry =
+{
+  field_title       = "(DRY RUN) The intersection class of all inductive sets is called omega",
+  field_yty         = YDef,
+  field_data        = DFm (special_omega_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
+**)
 
 fun omega_set_axm_entry () : Entry =
 {
@@ -1190,7 +1203,7 @@ fun instantiation_def_entry () : Entry =
       "Instantiation(meta,WIP)"
     ),
   field_yty         = YAxm,
-  field_data        = DShow (instantiation_def_entry_show),
+  field_data        = DFm (instantiation_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };

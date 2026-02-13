@@ -42,7 +42,14 @@ True:Fm->Prop
 **)
 
 
-(*** Tasks: From High priority to low priority.
+(***
+======
+Tasks:
+======
+
+[ ] Show "new symbols of the definion/axiom". (For the theorem it is an error.)
+
+
 
 [ ] instead of flags, previous constructoras parameter
 
