@@ -258,42 +258,49 @@ end;
 
 
 
-val namecol =
+val namecol = (
 let
+  val fgcol    :int  = WHITE;
+  val bgcol    :int  = PURPLE;
+  val fgintense:bool = true;
+  val bgintense:bool = false;
 
-val fgcol:int = WHITE;
-val bgcol:int = PURPLE;
-val fgintense:bool = true;
-val bgintense:bool = false;
+  val bold     :bool = true;
+  val italic   :bool = true;
+  val crossed  :bool = false;
+  val underline:bool = false;
 
-val bold:bool = true;
-val italic:bool = true;
-val crossed:bool = false;
-val underline:bool = false;
-
-val on:bool = false;
-val has_bg:bool = false;
-
+  val on       :bool = false;
+  val has_bg   :bool = false;
 in
-makecolor (fgcol:int) (bgcol:int) (fgintense:bool) (bgintense:bool)
-              (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool) (has_bg:bool)
-end;
+  makecolor 
+  (fgcol:int) 
+  (bgcol:int) 
+  (fgintense:bool) 
+  (bgintense:bool)
+  (bold:bool)
+  (italic:bool)
+  (crossed:bool)
+  (underline:bool)
+  (on:bool)
+  (has_bg:bool)
+end);
 
 
 fun sectypecolor_f w =
 let
-val fgcol:int = w (*YELLOW*);
-val bgcol:int =  (BLUE);
-val fgintense:bool = true;
-val bgintense:bool = false;
-val bold:bool = true;
-val italic:bool = true;
-val crossed:bool = false;
-val underline:bool = true;
-val on:bool = false;
-val has_bg:bool = true;
+  val fgcol    :int = w (*YELLOW*);
+  val bgcol    :int = (BLUE);
+  val fgintense:bool = true;
+  val bgintense:bool = false;
+  val bold     :bool = true;
+  val italic   :bool = true;
+  val crossed  :bool = false;
+  val underline:bool = true;
+  val on       :bool = false;
+  val has_bg   :bool = true;
 in
-makecolor (fgcol:int) (bgcol:int) (fgintense:bool) (bgintense:bool)
+  makecolor (fgcol:int) (bgcol:int) (fgintense:bool) (bgintense:bool)
               (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool) (has_bg:bool)
 end;
 (*
@@ -307,38 +314,39 @@ val sectypecolor2 = sectypecolor_f PURPLE;
 val sectypecolor3 = sectypecolor_f WHITE (*CYAN*);
 
 
-val funccolor =
+val funccolor = (
 let
-val fgcol:int = YELLOW;
-val bgcol:int = BLACK;
-val fgintense:bool = true;
-val bgintense:bool = false;
-val bold:bool = true;
-val italic:bool = false;
-val crossed:bool = false;
-val underline:bool = false;
-val on:bool = false;
-val has_bg:bool = false;
+  val fgcol    :int  = YELLOW;
+  val bgcol    :int  = BLACK;
+  val fgintense:bool = true;
+  val bgintense:bool = false;
+  val bold     :bool = true;
+  val italic   :bool = false;
+  val crossed  :bool = false;
+  val underline:bool = false;
+  val on       :bool = false;
+  val has_bg   :bool = false;
 in
-makecolor (fgcol:int) (bgcol:int) (fgintense:bool) (bgintense:bool)
+  makecolor (fgcol:int) (bgcol:int) (fgintense:bool) (bgintense:bool)
               (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool) (has_bg:bool)
-end;
+end
+);
 
 
 val predcolor =
 let
-val fgcol:int = BLUE(*YELLOW*);
-val bgcol:int = BLACK;
-val fgintense:bool = true;
-val bgintense:bool = false;
-val bold:bool = true;
-val italic:bool = false;
-val crossed:bool = false;
-val underline:bool = false;
-val on:bool = false;
-val has_bg:bool = false;
+  val fgcol:int = BLUE(*YELLOW*);
+  val bgcol:int = BLACK;
+  val fgintense:bool = true;
+  val bgintense:bool = false;
+  val bold:bool = true;
+  val italic:bool = false;
+  val crossed:bool = false;
+  val underline:bool = false;
+  val on:bool = false;
+  val has_bg:bool = false;
 in
-makecolor (fgcol:int) (bgcol:int) (fgintense:bool) (bgintense:bool)
+  makecolor (fgcol:int) (bgcol:int) (fgintense:bool) (bgintense:bool)
               (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool) (has_bg:bool)
 end;
 
@@ -368,14 +376,14 @@ fun use_color () =
   USUAL_COLOR:=Color_Off(*NORMAL*);
 
   BOUND_OBJ_VAR_COLOR:=IYellow(*YELLOW*);
-  FREE_OBJ_VAR_COLOR:=IRed(*RED*);
+   FREE_OBJ_VAR_COLOR:=IRed(*RED*);
 
   BOUND_FM_VAR_COLOR:=IBlue(*BLUE*);
-  FREE_FM_VAR_COLOR:=IPurple(*LBLUE*);
+   FREE_FM_VAR_COLOR:=IPurple(*LBLUE*);
 
-  SMALL_TYPE_COLOR :=  IGreen ;
-  LARGE_TYPE_COLOR :=  BGreen ;
-   HUGE_TYPE_COLOR := BIGreen ;
+  SMALL_TYPE_COLOR :=  IGreen;
+  LARGE_TYPE_COLOR :=  BGreen;
+   HUGE_TYPE_COLOR := BIGreen;
 
         TYPE_COLOR := BICyan;
         
@@ -391,10 +399,11 @@ use_color ();
 
 
 fun Colorise (COLORREF:string ref) (s:string) : string =
+(
   "" ^ (!COLORREF) ^ "" ^ (s) ^ "" ^ (!USUAL_COLOR) ^ ""
+);
 
-
-    fun sco s = Colorise SMALL_TYPE_COLOR s
-    fun lco s = Colorise LARGE_TYPE_COLOR s
-    fun hco s = Colorise  HUGE_TYPE_COLOR s
+fun sco s = Colorise SMALL_TYPE_COLOR s;
+fun lco s = Colorise LARGE_TYPE_COLOR s;
+fun hco s = Colorise  HUGE_TYPE_COLOR s;
 

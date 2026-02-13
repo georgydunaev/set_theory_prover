@@ -1138,12 +1138,14 @@ fun class_comprehension_meta_axm_entry () : Entry = (
 });
 
 
+fun toend s = s;
+
 fun uniq_def_entry () : Entry =
 {
   field_title       = (
         "Quantifier "
       ^ (string_textquote NONE "unique")
-      ^ "(meta,WIP)"
+      ^ (toend "(meta,WIP)")
     ),     (*" add side conditions for variables in phi"*)    
   field_yty         = YDef,
   field_data        = DFm (uniq_def_fm ()),
