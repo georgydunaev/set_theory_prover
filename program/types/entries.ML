@@ -192,7 +192,7 @@ fun FA_rul_entry () : Entry =
 {
   field_title       = "Forall Abstraction",
   field_yty         = YRul,
-  field_data        = DShow (FA_rul_show),
+  field_data        = DRul (FA_rul),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -203,7 +203,7 @@ fun EA_rul_entry () : Entry =
 {
   field_title       = "Exists Abstraction",
   field_yty         = YRul,
-  field_data        = DShow (EA_rul_show),
+  field_data        = DRul (EA_rul),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -214,7 +214,7 @@ fun Generalisation_rul_entry () : Entry =
       "Generalisation (admissible rule)"
     ),
   field_yty         = YRul,
-  field_data        = DShow (Generalisation_rul_show),
+  field_data        = DRul (Generalisation_rul),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };

@@ -10221,12 +10221,44 @@ datatype Entry_Sort =
 | YRul
 ;
 
-datatype Side = (**WIP**)
+datatype SideCond = (**WIP**)
   FFI of unit
 | NFV of unit
 ;
 
-type Rule = (Side list) * (Fm list) * (Fm);
+val ffistr = "[t is a term of type X which is free for substitution instead of all free occurences of the variable x in formula phi]";
+val nfvstr = "[variable x of type X does not occure free in formula B]";
+
+
+fun (**WIP**) SideCond_dStr (sc:SideCond) : string = (
+  case sc of
+    FFI () => ffistr
+  | NFV () => nfvstr
+);
+
+fun SideCond_show (sc:SideCond) : unit = (
+  print_endl(SideCond_dStr sc)
+);
+
+
+type Rule = string * (SideCond list) * (Fm list) * (Fm);
+
+fun Rule_show (r:Rule) : unit = (
+  case r of
+    (srnm, scl, fml, fm) => (
+  let
+    val _ = print_endl("(((((((((");
+    val _ = List.map SideCond_show scl;
+    val _ = List.map Truth.Expression.show fml;
+    val _ = print_endl("------------------------------------------  (" ^ srnm ^ ")");
+    val _ = ((**print("res : ");**) Truth.Expression.show fm);
+    val _ = print_endl(")))))))))");
+    val _ = print_endl("");
+  in
+    ()
+  end
+  )
+);
 
 
 datatype Entry_Data =
@@ -10428,13 +10460,12 @@ fun Entry_show (entry:Entry) : unit = (
       | DFm f  => (
           let val _ = Truth.Expression.show (f ()) in () end
         )
-      | DRul r  => (
-          (print_endl "TODO DRul")
-          (* TODO
-          let val _ = Truth.Expression.show (f) in () end
-          *)
+      | DRul ur  => (
+          (Rule_show (ur ()))
         )
-      | DShow ur  => (ur ())
+      | DShow uw  => (
+          uw ()
+        )
     );
        
     val _ = (

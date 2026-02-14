@@ -1,275 +1,4 @@
-(* Loading alphabet: *)
-(*
-PolyML.use "types/PreChar.ML";
-*)
-(** Attempt of more standard notation:
 
-https://en.wikipedia.org/wiki/Diagonal_lemma
-
-"alpha :  Fm -> Nat"
-
-"numer : Nat -> Nat.Term"
-
-"S : Nat.Term -> Nat.Term"
-
-"((false andalso b) orelse b2):Bool"
-
-"( _ , _ |- _ ) : Theory * Ctx * Fm -> (Fm?) "
-
-
-" phi implies psi " (natural language, not best for displaying)
-
-"((psi->phi):Fm)"
-
-"((phi->(psi->phi)):Fm)"
-
-"((True((phi->(psi->phi)))):Prop)"
-True:Fm->Prop
-
-'True phi'
-
-
-
-\bot = code(false)
-
-"Fox any class x, the empty set is a subclass of x."
-(x:Variable)
-
-
-"Fox any class x, the empty set is a subclass of x."
-
-
-**)
-
-
-(***
-======
-Tasks:
-======
-
-[ ] Show "new symbols of the definion/axiom". (For the theorem it is an error.)
-
-
-
-[ ] instead of flags, previous constructoras parameter
-
-
-[ ] Fm_p?
-
-[ ] For texts: "base color" so it is possible to return to it after a special symbol.
-
-
-[ ]
-Add the only metarule which violates levels, because 
-1) it is believed to be true
-2) it cannot be expressed via other rules like MP while preserving the "levels agreement".(which is "There are no references to the same term from, different levels" or sth like that)
-
-F |- < F |- \phi >
------------------
-F |- \phi
-
-
-[ ]
-
-typeof(<dependent_if b then [|t1|] else [|t2|] fi>)
-:=
-[| simple_if b then typeof(t1) else typeof(t2) fi |]
-
-
-[ ] Is the following true? 
-"
-class_if b then c1 else c2
-=
-simple_if b then (VClass c1) else (VClass c2) fi
-"
-
-[ ] "isFree" is just a simplified version of a three-valued function "statusof"(to be implemented)
-
-datatype VarStatus =
-  FREE
-| BOUND  (* maybe add "of Huge.Col.Expression" ? *)
-| UNKNOWN
-;
-
-[ ] (Maybe) Add "W, [] |- < ... >" after "\forall A:Type, " in the instantiation rule.
-
-[Done] Get rid of AnyBound abstraction completely: it obscures the meaning.
-[ ] Get rid of TyVariable_WEXPRESSION abstraction completely: it obscures the meaning. Because everything must be an expression, even variables. So actually, a "Type" must be displayed an understood as "Huge.Col" and stored as Huge.Col.Expression.
-
-
-
-[ ] Instead of Variable_WEXPRESSION from AnyBound, use Variable.Expression together with a panic mode: raise an exception if a type is needed, but it is impossible to deduct it. Maybe also a special color for variables for displaying of unknown type?
-Such approach may be called "hidden expressions", when some aeguments are expressions, but are in a sppecial way displayed as objectes.
-(
-This is specifically for the diplay of binders, substitution, and maybe even derivability! (and contexts!)
-)
-Meanwhile WISIWIG must be respected:
-what is displayed as an output must also be parsable.
-
-Moreover, Variables in that case must be treated even more nuanced: since they are typed in display, let's say with type Class, in order to avoid confusion, it should use different "escape brackets": "{| |}" instead of the usual "[| |]".
-
-Displayed:
-if
-(v:Variable) = <c> = <[|Name "c"|]> = (Name "c")
-then the following is the same:
-(c:Class)
-({|v|}:Class)
-({|(v:Variable)|}:Class)
-
-That's why the quantification over the variables must be the outermost: otherwise when it is specified, the substitution function will raise exceptions.
-
-(------------------------------
-Probably, the change of the variables must really start working on quantifiers, when the quantifier being changed is "one level deeper"(i.e. there is exactly one(sure?) HQuote somewhere between the quantifier and outer quantifier over variables).
-
-The field_aqtcnt of simSubst_state is responsible for keeping the track of the level.
-
-[ ] related advanced feature:
-=============================
-
-If 
-1) the substitution function meet an occurence of  avariable for a formula, and
-2) the difference of levels is exactly plus one (field_aqtcnt==1),
-then simSubst may, instead of panic, replace it with a term: a lexical simultaneous substitution of that formula. (not yet implemented)
-
-
-NONONONO: BETTER IDEA:
-Actually, the level difference should be ZERO.
-"hidden expressions" are not just hidden, they also don't increase a metalevel! (i.e. field_aqtcnt)
-
-
-How to protect the following dumm statetement from specification?
-
-forall (x:Class), (T |- <x in {x}>)
-(
-it is "dumm", because the binder "x" of the quantifier doesn't capture a variable occurence with the same name "x". The more meaningful "smart" one is
-
-forall (x:Variable), (T |- < {| x |} in { {| x |} } >)
-)
-
-( Note:
-Also do not confuse { |x| } with {| x |}:
-
-  related: ( {| (     x       : Variable ) |} : 'a    )
-unrelated: ( {  ( |(x:Class)| : Class    )  } : Class ) 
-
-)
-
-But it seems quite unnecessary to change all variables regardless of their type.
-Therefore the "trimming technique" of specifying a typed Variable may be useful:
-
-for "smart2":
-
-forall (x:Class.Variable), (T |- < {| x |} in { {| x |} } >)
-
-
-How the substitution function is supposed to behave then?
-What is the type of x inside {| x |}?
-
-
-----------------------------)
-
-
-
-[Done] Simplify type system.
-(too much "_Expression" in Kappa.)
-
-[ ] Remove redundant "Truth" printings
-
-[ ] ???
-
-[ ] variable in substitution
-
-[ ] revert changes of "!" quantifier
-
-[ ] Make "IF" with VALUE as a stored type after "THEN" and "ELSE". It will add possibility of creating a "dependent IF".
-
-
-***)
-
-
-(**** Currently:
-"
-forall (x:A), phi
-"
-
-(x:A) # TyVariable
-
-, but more recent:
-"
-!(x:A), phi
-"
-
-(x:A) # TyVariable.Expression
-phi # Fm.Expression
-
-       (EInject (HTyB (
-       AnyBind
-       (
-         evty
-       ,
-         ef
-       )
-       )))     
-
-
-  TyVariable_Expre =
-    HTyV of (Variable_Expre sion) * (Huge_Col_Expre sion expre sion)
-
-x # Variable_Expre sion
-A # Huge_Col_Expre sion expre sion
-
-
-Also low priority todo: "TyVariable_p".
-
-
-****)
-
-(**
-Q: Is "Predicate" syntactic or semantic?
-A: Semantic. There are notions like "Functional symbol", "Predicate symbol", therefore "predicate"="domain property".
-
-Def. "Property" is a function from something to Bool.
-Def. "Predicate" is a property (defined) on the domain of discourse.
-
-
-Idea 1:
-=======
-Large types(a.k.a. large collection expression) are just terms(i.e. expressions) for predicates on the conglomerate of all classes. (Syntactic sugar?)
-
-So a large collection is a predicate on the conglomerate of all classes.
-
-(forall (x:A), phi) 
-<->
-(forall (c:Class), [|A|](x) -> phi[Dec(A)(c)/x])
-
-
-"Class ~~~~~~ (fn _ => true)"
-
-Idea 2:
-=======
-
-Dependent type in the following sense:
-"(if b then 'a' else 0 fi) : (IF b THEN Char ELSE Nat FI)"
-
-Then if-then-else operator must be defined not only on large expressions, but also on large types.
-
-
-(IF b THEN Char ELSE Nat FI)
-===
-(fn x => (if b then isChar(x) else isNat(x) fi))
-
-
-Idea 3:
-=======
-
-"Independent superlarge IF":
-IF : bool * 'a * 'a -> 'a
-
-"Dependent large if":
-if : bool * Value * Value -> Value
-
-
-**)
 
 fun id x = x;
 
@@ -290,22 +19,6 @@ datatype 'a MyId =
 datatype ('a,'b) MyBinaryProduct_t =
   MyBinaryProduct_id of 'a * 'b;
 
- (*
-     The amount of places reserved for arguments of a instructor is called a "valency".
-     A constructor of zero valency is called a "constant constructor".
-     An inductive type with only constant constructors is called a "scoped enumeration".
-     (It is effectively the same as "enum class" from C++11.)
-     It is called just "enumeration" or even "enum" for brevity.
-     If a is an enumeration, then the type a_Expre of primitive expressions of 'a
-     is equivalent to a. So to avoid the repetition of the code,
-      the following polytype is introduced.
-     The naming of the type variables:
-     "'a_enum" means that it is expected to be an enumeration,
-     "'a_expression" requires it to be an expression,
-     "'a_expre"      requires it to be "semiexpression".
-    *)
-
-(*********************)
 
 
 
@@ -373,73 +86,6 @@ type String_t = string;
 (*********************)
 
 
-(**** NO NEED ANYMORE, DUE TO EXTENSION OF THE STANDARD LIBRARY
-structure Y =
-struct
-  open Y_Digit;
-end
-(* It is possible to import same-named structure: *)
-structure Y =
-struct
-  open Y;
-****)
-
-(*  open Y_Digit;*)
-(*  open PreChar;
-*)
-(******
-  type Char       = MyChar.t
-  type Char_Expre = MyChar.expre
-******)
-(*
-
-This definition is different from others in the following sense:
-constructors "Inject" are used trasparently: it is pretended that the type has all constructors
-from the type which is being injected.
-It is done in this way, because otherwise with each additional suffix "-Expression" the amount
-of constructors would have grown parabolically: k, k+2, k+5, k+8, ... , k + (3m - 1), ... .
-
-The idea is to pretend that code of this program is written a bit differently, without
-actually writing lots of duplicating code for every possible amount of the suffix "-Expression".
-
-There is no type xxxExpre in the theory of the proof assistant, it exists only in implementation.
-Such invisible types and functions are called "transparent".
-There are only simulated types in the theory: xxxExpression, xxxExpressionExpression, ... .
-*)
-
-(*
-type 'Char_Expre erpxE_list_Expre =
-  ('Char_Expre sion, 'Char_Expre erpxE_list_Expre sion) Pre_erpxE_list_Expre
-;
-
-type String   = Char_Expre erpxE_list_Expre sion;
-
-type Name_Expre sion = String Expression;
-*)
-
-(*****
-========
-SYNONYMS
-========
-
-
-******)
-
-(****)
-(* TODO
-datatype Small_Type_LBound_Expre =
-   HSYLB
-and
- 'a_Expre erpxE_List_Expre =
-  HL of ('a_Expre sion, 'a_Expre erpxE_List_Expre sion) List_p
-and
-  Family =
-  Family_id of Class.Expression.TyBound
-and
-  ... | SYpPi of 'Family_EXPRESSION
-;
-*)
-(****)
 (**
 For easier creation of datatypes' expressions, datatypes are given as polytypes
 **)
@@ -470,20 +116,7 @@ datatype
   (* etc... *)
   (** non-stored: **)
   | UStmt
-  | UTheory (*?*)
-  (*
-  | SYpTruth
-  *)
-  (* This is a type of variables, it will be obsolete(for the best) after implementation of De Bruijn indices.
-  | SYVari of (*Small?*)Large_Type (* automatically labeled variables for each type. No implicit subtyping! *) (* [it will soon be obsolete!] *)
-  *)
-
-  (** NON-CONSTANT CONSTRUCTORS: **)
-(* see above
-  | SYpPi of 'Small_Type_LBound
-  | SYpPi of 'Family_EXPRESSION
-*)
-  (** It is here instead of "Expr LBound", since range must be a small type, not a function. **)
+  | UTheory
   (**** Universes: (Assuming Tarski's axiom.) ****)
   | UUn of Nat_t (** A simple variant of implementation. ToDo: index type for universes. **)
   (** SYLarge_TypeTerms is a set-level type of terms of any particular conglomerate-level type. **)
@@ -510,31 +143,6 @@ datatype
     'Small_Col(** ~'SELF **)
   ) Small_Col_p =
     SYpConstructor of ('Small_Col,'Huge_Col_EXPRESSION) Constructors
-  (** OBSOLETE
-  | SYpList       of 'Small_Col
-  | SYpExpression of 'Huge_Col_EXPRESSION(*_Expression*)
-  **)
-  (** (1)
-  There are TWO types for lists: one is for small collections, the other is for large collections.
-
-  A type structure models a definable conglomerate.
-
-  "SYpList of 'Small_Col" is because, for example, the list of proper classes is not a set?
-  **)
-  (** (2) "SYpExpression of 'Huge_Col_EXPRESSION"
-  is because, an expression is a syntactic object, so the collection of expressionsis at most countable, therefore definitely not a proper class.
-  **)
-  (**
-  In order to avoid potential type duplications,
-  like two lists for small and for large collections,
-  there may be a function that determines at runtime,
-  whether a type is small or large.
-  **)
-(*| SYFun        of Type*Type (*independent functiions*)*)
-(*
-  | SYpLBound     of Type
-  | SYpTyBound    of Type
-*)
 ;
 
 datatype
@@ -716,59 +324,6 @@ Later, the universes will be added, but for now:
   (* Is SDpDec useful? *)
   | SDpDec       of 'Class_EXPRESSION * 'Small_Col_EXPRESSION
 ;
-(**
-(1)
-  (smalltypeof (SDpSmall_Col so)) === OpSet
-
-(2)
-  (typeof (VSmall (so:Small_Obj))) ===
-    (OpSmall (smalltypeof so))
-**)
-(**********************************************TODO
-
-    U_WIP of string
-  | UVoid
-  | UUnit
-  | UBool
-  | UNat
-  | UChar
-  | UString
-  (*...*)
-  | UCtx
-  | UPrf
-  | URestr
-  (* etc... *)
-  (** non-stored: **)HTyB
-  | UStmt
-  | UTheory (*?*)
-  (*
-  | SYpTruth
-  *)
-  (* This is a type of variables, it will be obsolete(for the best) after implementation of De Bruijn indices.
-  | SYVari of (*Small?*)Large_Type (* automatically labeled variables for each type. No implicit subtyping! *) (* [it will soon be obsolete!] *)
-  *)
-
-  (** NON-CONSTANT CONSTRUCTORS: **)
-(* see above
-  | SYpPi of 'Small_Type_LBound
-  | SYpPi of 'Family_EXPRESSION
-*)
-  (** It is here instead of "Expr LBound", since range must be a small type, not a function. **)
-  (**** Universes: (Assuming Tarski's axiom.) ****)
-  | UUn of Nat_t (** A simple variant of implementation. ToDo: index type for universes. **)
-  (** SYLarge_TypeTerms is a set-level type of terms of any particular conglomerate-level type. **)
-(* LATER
-  | SYpLarge_TypeTerms of Huge_Col_Expre sion
-*)
-
-  | UList          of 'Col
-  | UBinaryProduct of 'Col * 'Col
-  | UExpression    of 'Huge_Col_EXPRESSION (** special case **)
-  | Us_Variable      of 'Huge_Col_EXPRESSION (** special case **)
-  | UType (** the stored type of all availible large collections' expressions **)
-
-****************************************************)
-
 (**
 
 This type is for the storage 
@@ -1091,7 +646,7 @@ datatype
   (** Other names: "Der", "True", etc **)
   (** Closure operator (it just bounds all variables as universal quantifier)**)
   | TpClosure    of 'Truth_EXPRESSION
-  | TpCF         of string (*temporary*)
+  | TpCF         of string (*temporary*) (*TODO: remove *)
   (* 
   No good, since it mixes syntax and semantics!
   (** Experimental: **)
@@ -1319,8 +874,8 @@ and 'a_Expre erpxE_TB_Expre =
 and TyPredicate_t =
   TyPredicate_id of
     (
-       Truth_Expre sion TyBound_t,
-       Huge_Col_Expre sion
+           Truth_Expre sion TyBound_t,
+        Huge_Col_Expre sion
     ) TyPredicate_p
 (*
 and TyPredicate_Expre =
@@ -1386,68 +941,13 @@ and Truth_Expre =
       (Or change to LBound_t?)
       *)
            Class_Expre sion, (** as 'Class_EXPRESSION     **)
-   (* Implementation: *)
-   (*(0) unit *)
-   (*(1) (TyPredicate_t) *)
-   (*(2) Truth_Expre sion TyBound_t *)
-   (*(3)*) 
+
       Fm_TyBound_t,          (** as 'K_Truth_FUNEX **)
        Large_Obj_Expre sion, (** as 'VALUE     **)
       Large_Term_Expre sion, (** as 'TERM     **)
-(** consider some renamings using
-"Quot tion"
- "Pro ram"
-"Ter inal"
-or something else. Because of the problem: .
-**)          
-(***
-    Truth_Expre sion expre sion, (** as 'Truth_Expression_EXPRESSION **)
-***)
             Variable_Expre sion, (** as 'Variable_EXPRESSION **)
           Fm_TyBound_Expre sion  (** as 'K_Truth_FUNEX_new **)
     ) Truth_p
-
-(***
-The idea:
-==============
-"
-and Truth_Expression_Expre =  (* Fm = Truth.Expression *)
-  HEPVar of Variable_Expre sion
-| HEP of
-    (
-       Huge_Col_Expression_Expre sion,
-           Truth_Expression_Expre sion,
-            Stmt_Expression_Expre sion,
-LPredicate_Expression_t(* it may be wrong here, but it doesn't matter here*),
-           Class_Expression_Expre sion,
-           unit
-    ) Truth_p
-(*optional or not?*)
-| HLazy   of Truth_Expression_Expression_Expre sion
-| ...
-"
-***)
-
-(*
- ('Huge_Col_EXPRESSION,'Truth_EXPRESSION,'Stmt_EXPRESSION,'Class_Truth_FUNEX,'Class_EXPRESSION) Truth_p
-and Small_Type =
-  Small_Type_id of
-    (
-      Small_Type LBound,
-      Large_Type,
-      Small_Type
-    ) Small_Col_p
-and Large_Type =
-  Large_Type_id of
-    (
-      LPredicate_t
-    ) Huge_Col_p
-and Huge_Col =
-  Huge_Col_id of
-    (
-      LPredicate_t
-    ) Huge_Col_p
-*)
 and Small_Col_Expre =
   HSI of
     (
@@ -1462,155 +962,7 @@ and Huge_Col_Expre =
     (
       Huge_Col_Expre sion,
       Small_Col_Expre sion
-    ) Huge_Col_p(*
-and Small_Type =(*temp*)
-and Fm =
-  Fm_id of
-and Fm_Expression =
-     Truth_Expre sion expre sion
-*)
-(* The following cannot be defined without defining Theory.
-and Stmt =
-  HA of
-    (
-      Theory,
-      Ctx,
-      Truth_Expre sion
-    ) pStmt
-*)
-(*
-and SetTerm_Expre =
-  HS of ((*Small_Type(*_Expre sion*),*)Class_Expre sion, Ctx_Expre sion, Theory_Expre sion) pSetTerm
-*)
-
-(*
-
-Truth : Un
-Type : Un
-
-
-Type =?= Huge.Col.Expression
-but
-Huge.Col.Expression : Type 
-!!! (So Type:Type??)
-Notation: 
-(Type <= Type)
-(Huge.Col.Expression <= Huge.Col.Expression)
-
-Truth <= Type
-
-Q:
-(if b then Nat else String) : Type
-or
-(if b then Nat else String) : Type.Expression
-? 
-A: 
-Informally,
-(if b then Nat else String) : Type
-.
-Formally,
-<(if b then Nat else String)> : Type_Expression
-.
-(Since there is no type "Type".)
--------------------
-(-:-) : Term * Type -> Bool.Expression
-
-Term = Large.Obj.Expression
-Type = Huge.Col.Expression
-
-(Class : ?)
-
-(V : Class)
-
--------------------
-Informally, (String:Type).
-(<String> : Type.Expression)
-
-Informally, [|A|]:Type.
-A:Type.Expression
-
--------------------
-After the operation
-A := String
-the state is
-A = <String>
-. 
-
-(i.e. a pair of type Variable * Type 
-("A", Type_Expression)
-(because (A:Type.Expression))
- is associated with <String> in memory)
-(it works very much like references in PolyML)
--------------------
-
-Informally, (String:Type).
-Formally, <String> : Type_Expression
-Informally, (Type_Expression : Type).
-Formally, <Type_Expression> : Type_Expression
-
-"Type is not a Type"
-"Type is an expression of a transfinite universe W_\omega"
--------------------
-
-Def.1:  Evaluation assignment "as(-)" is a function that maps each pair (v,A) of type Variable * Type to A.Expression.
-"as : Pi(A:Type), ((A.Variable) -> A)"
-(it looks like how bindings work)
-
-Def.2:  Evaluation map "ev(-)" or "[|-|]" is a function that maps each expression to its meaning in the current assignment.
-"ev_A : (([|eA|].Expression) -> I(A))"
-
-(** it is not "Pi(A:Type),...", because though true, it is not imlementable by own means   **)
--------------------
-
-A.Variable is a subset of (String * Type), such that
-
-<(if b then String else )> : Type_Expression
-
-
-I don't want to have indexed type universe: there is only Type, which has meaning of all: Type0, Type1, etc.
-
-(Nat:Type0) and (String:Type0), therefore, if (if b then Nat else String) is allowed as a type then it should be of Type0 too.
-
-<(if b then Nat else String)> : Type_Expression
-
-
-(Nat:Set) and (String:Set)
-(Nat:Class) and (String:Class)
-(<Nat>:Type_Expression) and (<String>:Type_Expression)
-
-(<Type_Expression>:Type_Expression)
-
-Type0 =  
-Type1 = 
-
-Maybe
-Type =?= Huge.Col
-So a type Class has no type itself.
-
-NonThm:=Void : Truth
-   Thm:=Unit : Truth
-
-Void : Type
-Unit : Type
-Bool : Type
-Class : Type
-or
-Class : Huge_Collection
-?
-In a sentence "(a:A)", a type "A" is a variable of a collection.
-
-(if b then 3 else 6) : Nat
-
-(fn b => (if b then 3 else 6)) : Bool -> Nat
-
-
-===========================
-(x:Class), (y:Class)
-(x \in y) : Bool
-
-*)
-
-
+    ) Huge_Col_p
 (** there is no Stmt_t, since it's not stored **)
 and Stmt_Expre =
   (*HA of (Theory_Expre sion,Ctx_Expre sion,Fm_Expre sion) pStmt*)
@@ -1896,7 +1248,7 @@ and
 DO NOT USE THIS:
 (
 Переменная должна быть тоже выражением, для выразительности.
-
+НЕ ДОЛЖНА.
 )
 ***)
   TyVariable_WEXPRESSION(*_old*) =
@@ -1950,115 +1302,24 @@ and
   | ESubst  of
         (       'a_expre sion)
       * (Large_Obj_Expre sion)
-      * ( Variable_t         )(**TODO**)
- (**
- Technically "Variable_WEXPRESSION" is the appropriate type here. 
- (TODO?: 
- separate JUST formulas from the formulas where variables
- can be expressions. 
- Q: Why? A: For clarity.
- 
- Q: What is the difference between "Expression" and "Term".
- A:?
- 
- There is a need for some kind of quotation, so the formulas with placeholders can be printed "very similar to the real ones".
- 
- Maybe one should think that each Term has no fancy things like [|-|], and it particular it cannot be abstract? I.e. it is just basic predicate logic's formula or classterm, or etc. 
-
- So "(x in y)" is a term, but just "\phi" isn't?
- 
- )
- But it is not an expression type.
- It prevents it from having anything metatheoretical.
- Therefore "Variable_Expre sion" is used here instead
- together with the "hidden expression technique".
- Basically, it is for the expressiveness:
- Variables are expressions too, but displayed as if not,
- except where it matters:
- there the special brackets "{| |}" are used.
- It may be the case, that
- "Everything is an expression."
- here.
- It is still good to keep Name_Expression as a type
- even if it will be unused, so the meaning is preserved.
- **)
- (* 
- The following type is for results of functions which output is an expression.
- *)
+      * ( Variable_t         )
 and 
-  'w_expression expre =
+  'w_expression expre =     (** This type is a simplified version of W_Term_Expre, because it can't deal with variables. **)
     HCode  of 'w_expression (** HCode codes an expression as an expression of an expression. **)
   | HQuote of 'w_expression (** HQuote just indicates a shift in syntax **)
   (**! (HQuote must be treated in a special way) !**)
-
-  (**
-  SUBSTITUTION
-  EXPLICIT(?)
-  (unfinished better(?) one)
-  "capture-non-avoiding substitution"(?)
-
-  Notation: square brackets? "\phi[t/v]" NO!
-  Notation: Rather "Subst(\phi,t,v)"!
-  where (v:Variable)
-  and
-  "
-  [|\phi|][b/c] === [| Subst(\phi,<b>,<c>) |]
-  "?
-  https://ncatlab.org/nlab/show/explicit+substitution
-  **)
   
   | HSubst  of
         ('w_expression expre sion)
       * (Large_Obj_Expre sion expre sion)
       * (Variable_Expre sion)
-(***************************************
-and (* The type of semiexpression of the type of expressions of type 'a. *)
-(**
-An auxillary subtype; the type of the primitive expressions of expressions:
-(reflection-related)
-**)
-  'w_expression expre =
- (* This polytype must be a transformation of expre polytype, except for ELOS. *)
- (* Q: All of its arguments must be expressions? A: Yes. *)
- (* Q: Can it see EInject?                       A: Yes. *)
-    HVar    of  Variable_Expre sion
-  | HQuote of 'w_expression (*Expre sion*) (*transparent?*)
-  (** of 'b ? **)
-  | HLazy   of 'w_expression expre sion expre sion
-  (** IMPLICIT? SUBSTITUTION **)
-  (* square brackets: "phi[t/x]" *)
-  | HSubst  of ('w_expression expre sion) * (Large_Obj_Expre sion expre sion) * (Variable_Expre sion)
-
-  (**
-  !!!???
-  Let
-  'a_expre      := 'q_expre sion expre
-  'w_expression := 'q_expre sion
-  So in
-  'q_expre sion expre sion
-  there is the following:
-    EInject (HLazy _) of 'q_expre sion expre sion expre sion
-    AND
-    EAnti             of 'q_expre sion expre sion expre sion
-  The same!??
-  **)
-  (* this is optional:
- "| newHVal       of Value_Expre sion", but is an overcomplication
-  *)
-*************************)
 and Large_Obj_Expre = (* = Half of Value*)
     HLO of (** Transparent **)
-(**
-Maybe since it is transparent, it is not allowed
-to have variables?
-So later it may be redefined as Large_Obj_Expression.
-(or "Large_Obj_NoVarExpression")
-**)
       (
             Class_Expre sion,
             Truth_Expre sion,
            Family_Expre sion,
-        Huge_Col_Expre sion,
+         Huge_Col_Expre sion,
         Small_Obj_Expre sion
 (***)
           , Class_Expre sion expre sion
@@ -2071,7 +1332,7 @@ and Large_Obj_Expression_Expre = (* = Half of Value_Expression*) (** VERY NEW **
             Class_Expre sion expre sion,
             Truth_Expre sion expre sion,
            Family_Expre sion expre sion,
-        Huge_Col_Expre sion expre sion,
+         Huge_Col_Expre sion expre sion,
         Small_Obj_Expre sion expre sion
 (** Class_Expre sion expre sion expre sion **)
       ) Large_Obj_p
@@ -2081,26 +1342,30 @@ Expressions of type "Large_Term" are more rich than Expressions of type "Large_O
 
 (Maybe also a little bit different interpretation!)
 **)
-(* TODO
+(**** PLAN:
 and Class_Term_Expre =
-  (
-    'Large_Obj_EXPRESSION,
-    'Large_Obj_Expression_EXPRESSION,
-    'Class_EXPRESSION,
-    'Class_Truth_FUNEX,
-    'VALUE,
-    'Truth_EXPRESSION,
-    'Ctx_EXPRESSION,
-    'Large_Obj_Term_EXPRESSION (**sic! new naming *)
-  ) Class_p 
+  HCM of
+    (
+      Large_Obj_Term_Expre sion, (** as "'Large_Obj_EXPRESSION"**)      
+          Class_Term_Expre sion, (** as "'Class_EXPRESSION" **)
+      Fm_LBound_Term_t,          (** as "'Class_Truth_FUNEX" **)
+      Large_Obj_Term_Expre sion, (** as "'VALUE" **)
+          Truth_Term_Expre sion, (** as "'Truth_EXPRESSION" **)
+            Ctx_Term_Expre sion, (** as "'Ctx_EXPRESSION" **)
+ Large_Obj_Term_Term_Expre sion  (** as "'Large_Obj_Term_EXPRESSION" **)
+    ) Class_p
+(*
+GET RID OF EMB?
 *)
-and Large_Term_Expre = 
+
+****)
+and Large_Term_Expre =  (** todo: rename to Large_Expression_Expre **)
     HLT of
       (
             Class_Expre sion expre sion, (** Class_Term_Expre sion**)
             Truth_Expre sion expre sion,
            Family_Expre sion expre sion,
-        Huge_Col_Expre sion expre sion,
+         Huge_Col_Expre sion expre sion,
 (*PREVIOUS
         Small_Obj_Expre sion expre sion
 *)
@@ -2186,57 +1451,16 @@ type Fm       = Truth_Expre sion;
 type Fm_Expre = Truth_Expre sion expre; (* Fm_Expre = Fm expre; *)
 fun Fm_id f = f;
 
-(*todo?
-(* Contexts *)
-type Ctx         = Fm list;
-type Ctx_Expre   = Fm_Expre erpxE_List_Expre;
-val XCtx l = l;
-*)
 
-(************)
-
-(*
-type TyVariable_WEXPRESSION = Name_Expression * ((*Large_Type*)Huge_Col_Expre sion);
-
-datatype 'at TyBound =
- TyBind of TyVariable_WEXPRESSION * 'at;
-
-type BoundVars = TyVariable_WEXPRESSION list;
-type TyVarList = BoundVars;
-
-(*open Y.common_Expre;*)
-*)
-
-(*-----------------------------*)
 type   Variable   =      Variable_t;
 type Large_Type_t = Huge_Col_Expre sion;
 
 type TyVariable = TyVariable_WEXPRESSION;
 type 'a_Expression TyBound = 'a_Expression TyBound_t;
 
-
-(*
-
-and 'a_Expression TyBound_t =
-  TyBound_id of
-    (TyVariable_WEXPRESSION, 'a_Expression) TyBound_p
-and 'a_Expression_Expre erpxE_LBound_Expre =
-  HLB of
-    (TyVariable_Expre sion, 'a_Expression_Expre sion) TyBound_p
-*)
-
 type BoundVars = TyVariable_WEXPRESSION list;
 type TyVarList = BoundVars;
 
-(** Ideas:
-
-"Large.Obj.Variable" ~~~
-~~~ "Variable" or "TyVariable"? Neither!
-
-"Class.Variable" ~~~ "LVariable"
-A variable must remember its type.
-
-**)
 
 (*** Types of programms ***)
 PolyML.use "types/termtypes.ML";
@@ -3896,36 +3120,6 @@ struct
   val  huge_type_opt = NONE;
   val storing_huge_type : Huge_Col_Expre sion =
       (addexpr (EInject (HHI (  OpConstructor (UType)))));
-(** 
-THuge_Col_Expression = (EInject (HHI (  OpConstructor (UType))))
-THuge_Col_Expression = hugf UType
-TType =  THuge_Col_Expression
-
-
-Here: storing_huge_type = TType
-In general: storing_huge_type === "TExpre sion"
-
-" huge_type_opt = NONE" ,  because "Huge_Col" is huge.
-
-This is the reason why it should be fixed everewhere similarl as in structure "Truth".
-
-
-1) There should be +1 difference beween (...)
-
-2) a function that produces  huge_type_opt  out of storing_huge_type must be implemented
-
-fun calcLargeType (a :Huge.Col.Expression) = (
-  (EVar _) => (ERROR "???") (CONTINUE HERE)
-| (EInject (HHI (OpConstructor (UExpression ty)))) => SOME ty
-| (EInject (HHI (OpConstructor (UType         )))) => NONE
-);
-
-3) fix "__" functions accrdingly, get rid of "orig_typ", 
-use only "storing" or "displaying".
-
-**)
-
-
 
 end);
 
@@ -3992,136 +3186,6 @@ type Variable = Variable.t;
 
 (*********************)
 
-
-(*
-structure Variable =
-struct
-  type t     = Variable;(*todo?*)
-  type Expre = Huge_Col_Expre;
-  val
-end;
-*)
-(*structure Unit_Expression_Base            = Expression(Unit_Base);*)
-
-(*********************)
-
-
-
-(*****************************************************)
-(**        TWO TYPE THEORIES: SMALL AND LARGE       **)
-(*****************************************************)
-
-(* Again, datatypes can be defined mutually above,
-  but then they should be added to structures. *)
-(**
-1) ANY SMALL OBJECT IS ALSO A LARGE OBJECT
-
-"Small" means a set in a certain defined collection,
-which must also be a set.
-"Large" means not necessarily small.
-
-"Small" < "Set" < "Large" < "Class"
-**)
-(*
-There are two groups of terms:
-1) "Value"/"Large_TypedObj" (~"Class.Expression"), arbitrary class-level terms, which types are conglomerates.
-2) "SetTypedObj" (which is good for the modeling of depended types)
-
-SetSizeTypedValue
-"InSet"    vs. "InCong"
-"InDefSet" vs. "InDefCong"
-
-(TinyValue) ~ (InDefSet.Expression)
-(TinyType) ~ (DefSet.Expression)
-
-(Value) ~ (InDefCong.Expression)
-(Large_Type) ~ (DefCong.Expression)
-
-SetSem ~ DefSet   ~ SetDomain
-SetSyn ~ InDefSet ~ IInSetDomain
-
-CongSem ~ DefCong
-CongSyn ~ InDefCong
-
-ClassSizeValue
-
-
-Term ---> Object  ---> Object
-Type ---> Domain  ---> Collection
-
-Obj.Tiny
-Domain.Tiny
-
-Small_Term = Small_Obj.Expression
-Small_Type = Small_Col.Expression
-
-Small_Type C SmallTerm
-
-SmallTT.Type2Term : SmallTT.Type -> SmallTT.Term
-SmallTT.typeOf : SmallTT.Term -> SmallTT.Type
-Large.Type2Term : Large.Type -> Large.Term
-Large.typeOf : Large.Term -> Large.Type
-
-
-Value = Large_Obj
-"An Expression is just one of constructors of the small terms' types."
-*)
-(** it is impossible to use it, due to innate open-endedness
-signature TypeSig =
-sig
-
-end;
-
-signature TypeTheorySig =
-sig
-  structure Obj:TypeSig;
-  type Obj;
-  structure Col:TypeSig;
-  type Col;
-
-  type Term;
-  type Type;
-(*todo: add
-
-  val typeOf : Term -> Type;
-*)
-end;
-
-signature DependentTypeTheorySig =
-sig
-  include TypeTheorySig;
-(*todo: add
-  val Type2Term : Type -> Term;
-*)
-end;
-**)
-
-(**
-todo: add to datatypes
-**)
-(*DEL
-type Small_Obj_Expre =
-  (Small_Col_Expre sion,
-        Class_Expre sion,
-          Ctx_Expre sion,
-       Theory_Expre sion,
-         Unit.Expre sion,
-         Bool.Expre sion,
-       String_Expre sion
-       
-       )  Small_Obj_p;
-*)
-
-(**
-type SmallTT_Term = Small_Obj_Expre sion;
-**)
-
-(**
-Small Obj Term
-
-"Small_Obj_Term === Small_Obj.Expression"
-
-**)
 structure Small_Obj_Base_0 (*: Type_Base_0*) =
 struct
   val sName  = ("Small_Obj");

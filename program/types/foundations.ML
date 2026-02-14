@@ -941,7 +941,7 @@ fun D1_axm_fm () = (
 
 
 
-val ffistr = "[t is a term of type X which is free for substitution instead of all free occurences of the variable x in formula phi]";
+
 
 fun FI_rul_show () = (
   let
@@ -1007,6 +1007,8 @@ fun FI_rul_show () = (
 );
 
 
+
+
 fun EI_rul_show () = (
   let
     open GlobVar;
@@ -1040,9 +1042,9 @@ fun EI_rul_show () = (
 );
 
 
-val nfvstr = "[variable x of type X does not occure free in formula B]";
+
     
-fun FA_rul_show () = (
+fun FA_rul () : Rule = (
   let
     open GlobVar;
      
@@ -1069,31 +1071,14 @@ fun FA_rul_show () = (
       )
       )))
     );
-
-    val _ = print_endl "(((((((((";
-    val _ = print_endl nfvstr;
-(*    val _ = print "asm: (B -> A)\n";*)
-    val _ = print "asm : ";
-    val _ = Truth.Expression.show BtoA;
-    val _ = print_endl "------------------------------------------  (B1)";
-    (*val res = (inference arg);*)
-    (**
-    val _ = print_endl "res : (B -> (forall (x:X), A))";
-    **)
-    (**)
-    val _ = print("res : ");
-    val _ = Truth.Expression.show(B_to_FxA);
-    (**)
-
-    val _ = print_endl ")))))))))";
-    val _ = print_endl ("");
+    val ur = ("B1", [NFV ()], [BtoA], B_to_FxA);
   in
-    ()
+    ur
   end
 );
 
 
-fun EA_rul_show () = (
+fun EA_rul () : Rule = (
   let
     open GlobVar;
      
@@ -1120,26 +1105,9 @@ fun EA_rul_show () = (
       )
       )))
     );
-
-
-    val _ = print_endl "(((((((((";
-    val _ = print_endl nfvstr;
-    val _ = print "asm : ";
-    val _ = Truth.Expression.show AtoB;
-    val _ = print_endl "------------------------------------------  (B2)";
-    (*val res = (inference arg);*)
-    (**
-    val _ = print_endl "res : ((exists (x:X), A) -> B)";
-    **)
-    (**)
-    val _ = print "res : ";
-    val _ = Truth.Expression.show ExA_to_B;
-    (**)
-
-    val _ = print_endl ")))))))))";
-    val _ = print_endl ("");
+    val ur = ("B1", [NFV ()], [AtoB], ExA_to_B);
   in
-    ()
+    ur
   end
 );
 
@@ -1147,7 +1115,7 @@ fun EA_rul_show () = (
 
 
 
-fun Generalisation_rul_show () = (
+fun Generalisation_rul () : Rule = (
   let
     open GlobVar;
     val A  = (EVar vA);
@@ -1167,7 +1135,7 @@ fun Generalisation_rul_show () = (
     val nfvstr = "[variable x of type X does not occure free in formula B]";
     val nfvstr = "[variable x does not occure free in context Gamma]"; stop.
 *)
-
+(*
     val _ = print_endl "(((((((((";
     (*NO val _ = print_endl nfvstr;*)
     (*
@@ -1187,8 +1155,10 @@ fun Generalisation_rul_show () = (
     (*val _ = Thm_show res;*)
     val _ = print_endl ")))))))))";
     val _ = print_endl ("");
+    *)
+    val ur = ("Gen", [(*NFV ()*)], [A], FxA);
   in
-    ()
+    ur
   end
 );
 
