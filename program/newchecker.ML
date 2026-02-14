@@ -9250,7 +9250,7 @@ struct
   ;
 
 
-fun prev_proofs (Prf_id p:Prf) : Prf list =
+  fun prev_proofs (Prf_id p:Prf) : Prf list = (
   case p of
     PCheat_prf (EInject (HA (ApStmt (Fau, l,A)))) => []
   | PWeakening_prf (A, p1) => [p1]
@@ -9293,7 +9293,7 @@ fun prev_proofs (Prf_id p:Prf) : Prf list =
   | PSetDef_prf   (B,x) => []
   | PSubDef_prf (A,B,x) => []
   | PPowDef_prf   (v,K) => []
-;
+ );
 
 (* old
 fun Thm_toPrf (thm:Thm) : Prf =
@@ -9305,55 +9305,53 @@ fun Thm_toPrf (thm:Thm) : Prf =
 
 (*val li : Prf ref;*)
 
-fun linearize (n:int) (p:Prf) : (int*Prf) list = (
-  (n,p)::(List.concat (map (linearize (n+1)) (prev_proofs p)))
-);
+  fun linearize (n:int) (p:Prf) : (int*Prf) list = (
+    (n,p)::(List.concat (map (linearize (n+1)) (prev_proofs p)))
+  );
 
-fun prf_show' (t:Thm) = (
- (*
- Thm_show t;
- map (prf_show' o check) (prev_proofs (Thm.prf t));
- *)
- ()
-)
-;
+  fun prf_show' (t:Thm) = (
+   (*
+   Thm_show t;
+   map (prf_show' o check) (prev_proofs (Thm.prf t));
+   *)
+   ()
+  );
 
-fun print_line_of_proof (n:int) (p:Prf) : unit = (
-  print (concat (List.tabulate (n, fn _ => "|")));
-  (*print "*";*)
-  (Thm_show o check) p;
-  ()
-);
+  fun print_line_of_proof (n:int) (p:Prf) : unit = (
+    print (concat (List.tabulate (n, fn _ => "|")));
+    (*print "*";*)
+    (Thm_show o check) p;
+    ()
+  );
 
-fun prf_show (th:Thm) = (
- (*li := [];*)
- (*prf_show' t*)
- let
-   val li = (linearize 0 (prf th));
- in
-   map (fn (n,p) => print_line_of_proof n p) (List.rev li)
- end;
- ()
-)
-;
+  fun prf_show (th:Thm) = (
+   (*li := [];*)
+   (*prf_show' t*)
+   let
+     val li = (linearize 0 (prf th));
+   in
+     map (fn (n,p) => print_line_of_proof n p) (List.rev li)
+   end;
+   ()
+  );
 
-(** Everything connected with various printings of Theorems & Proofs **)
+  (** Everything connected with various printings of Theorems & Proofs **)
 
-fun calcPlusT (acc:int) (p:Prf) (ln:int)
+  fun calcPlusT (acc:int) (p:Prf) (ln:int)
   (ForaL_f: (Truth.Expression expression) -> Large.Obj.Expression -> Variable -> Thm -> Thm) A (va:Large.Obj.Expression) x =
     let
       val (oldthm, h) = (checkPlus acc (p) ln)
       val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
       val newthm = (ForaL_f A va x oldthm)
     in (newthm, (acc,oldthm,oldln+ln+1)::h) end
-and calcPlusV (acc:int) (p:Prf) (ln:int)
+  and calcPlusV (acc:int) (p:Prf) (ln:int)
   (ForaR_f: (Truth.Expression expression) -> Variable -> Variable -> Huge_Col_Expre sion-> Thm -> Thm) A (y: Variable) x ty =
     let
       val (oldthm, h) = (checkPlus acc p ln)
       val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
       val newthm = (ForaR_f A y x ty oldthm)
     in (newthm, (acc,oldthm,oldln+ln+1)::h) end
-and checkPlus (acc:int) (Prf_id p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
+  and checkPlus (acc:int) (Prf_id p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
   case p of
     PCheat_prf (EInject (HA (ApStmt (Fau, l, A))))  => raise (excErr "checkPlus: ")
   | PA0_prf l => raise (excErr "checkPlus: ")
@@ -9366,12 +9364,14 @@ and checkPlus (acc:int) (Prf_id p:Prf) (ln:int): Thm * ((int * Thm * int) list) 
   | PCut_prf (p1, p2) => Cut (checkPlus (acc+1) p1) (checkPlus (acc+1) p2)
   | PImplL_prf (p1, p2) => ImplL (checkPlus (acc+1) p1) (checkPlus (acc+1) p2)
 *)
-  | PImplR_prf p =>
+  | PImplR_prf p => (
     let
       val (oldthm, h) = (checkPlus acc p ln)
       val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
       val newthm = ImplR oldthm
-    in (newthm, (acc,oldthm, oldln+ln+1)::h) end
+    in
+      (newthm, (acc,oldthm, oldln+ln+1)::h) 
+    end)
   | PAnd1L_prf (f,p) => raise (excErr "checkPlus: ")
   | PAnd2L_prf (f,p) => raise (excErr "checkPlus: ")
   | PAndR_prf (p1,p2) => raise (excErr "checkPlus: ")
@@ -9390,23 +9390,23 @@ and checkPlus (acc:int) (Prf_id p:Prf) (ln:int): Thm * ((int * Thm * int) list) 
   | _ => raise (excErr "checkPlus _")
 ;
 
-(*List.last ((0,oldthm,0)::h)*)
+  (*List.last ((0,oldthm,0)::h)*)
       (*List.hd (List.concat [h, [(0,oldthm,0)]])*)
-(* of Stmt_Expression * Prf *)
-(* for printing purposes *)
-datatype PrePrint =
-  CStage of int * Stmt.Expression (* уровень сложенности и выражение*)
-;
+  (* of Stmt_Expression * Prf *)
+  (* for printing purposes *)
+  datatype PrePrint =
+    CStage of int * Stmt.Expression (* уровень сложенности и выражение*)
+  ;
 
-fun repeat f n x =
+  fun repeat f n x = (
   case n of
     0 => x
   | n => repeat f (n-1) (f x)
-;
+  );
 
 
 
-fun show_proof shen_test_thm : unit =
+  fun show_proof shen_test_thm : unit = (
   let
     val shen_prf:Prf = (prf shen_test_thm);
     val (tmp_th, li) = (checkPlus 0 shen_prf 0);
@@ -9418,13 +9418,13 @@ fun show_proof shen_test_thm : unit =
       in
         Thm_show t
       end
-    ) li) in
-  ()
+    ) li)
+  in
+    ()
   end
-;
+  );
 
-end
-;
+end; (**struct**)
 
 structure Thm = struct
   open ThmWithPrf;
@@ -9433,10 +9433,12 @@ end;
 open Thm;
 
 (* some additional pretty printing, because it was not possible to define beforehand *)
-fun Thm_dStr (A:Thm) : string =
+fun Thm_dStr (A:Thm) : string = (
   Stmt_Expression_dStr dStr_init (Thm.Stmt_Expression A)
-;
+);
+
 val  Thm_pp = ref  Thm_dStr;
+
 (* show theorem *)
 fun Thm_show (te:Thm) = print_endl (!Thm_pp te);
 
