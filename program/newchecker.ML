@@ -1826,7 +1826,7 @@ ae_dStr ((flagoff (innerflagoff dsz)):dStr.state) ec
     | HSubst 
       (
         (iaee:       'a_Expression expre sion)
-      , (loee:Large_Obj_Expre sion expre sion)
+      , ( lte:          Large_Term_Expre sion)(*(loee:Large_Obj_Expre sion expre sion)*)
       , (  ve:            Variable_Expre sion)
       ) => (
       let
@@ -1845,33 +1845,36 @@ ae_dStr ((flagoff (innerflagoff dsz)):dStr.state) ec
   (ae:'a_Expre sion)
   : string = (
 "**)
-(**)
+(**LAST*)
         val iaee_str = 
 (
-sion_dStr 
-false(*isBinder*)
-(addexpr stoty) (*(EVar (*GlobVar.vB*) (name "QQQ"))*)
-(fn _ => (fn _ => "todolater1"))
-(* (fn _ => (fn _ => "todolater2"))*)
-(Expression_Expre_dStr ((**BUG?yes! no need for "addexpr"**) stoty) ae_dStr)
-(** problem!!! (Expression_Expre_dStr stoty ae_dStr) **)
-dsz
-iaee
+  sion_dStr 
+  false(*isBinder*)
+  ((**addexpr**) stoty) (*(EVar (*GlobVar.vB*) (name "QQQ"))*)
+  (fn _ => (fn _ => "todolater1"))
+  (* (fn _ => (fn _ => "todolater2"))*)
+  (Expression_Expre_dStr ((**BUG?yes! no need for "addexpr"**) stoty) ae_dStr)
+  (** problem!!! (Expression_Expre_dStr stoty ae_dStr) **)
+  dsz
+  iaee
 )
 (**)
+
         (*(Huge.Col.Expression.Expression.dStr dsz iaee) *)
         (** ~ (sion_dStr a_EE_dStr a_Expre_dStr dsz iae)**)
         (* val iaee_str = (a_EE_dStr dsz iae)*)
-        val loee_str = (Large.Obj.Expression.Expression.dStr dsz loee)
+        (**val loee_str = (Large.Obj.Expression.Expression.dStr dsz loee)**)
+        val lte_str = (Large.Term.Expression.dStr dsz lte)
+        
         val ve_str = (Variable.Expression.dStr (mkbound dsz) ve)
       in
         (*parenf flag*) (
           (*string_termantiq*) (  
               (*Truth.Expression.Expression.dStr ((*addbind vty*)dsz) fe*)
-            if false then
+            if true then
               iaee_str
             ^ "["
-            ^ loee_str
+            ^ lte_str (*loee_str*)
             ^ "/"
             ^ ve_str
             ^ "]"
@@ -1889,7 +1892,7 @@ iaee
             ^ "dsz_init"
             ^ ","
             ^ "("       
-            ^ loee_str
+            ^ lte_str
             ^ ":"
             ^ "LOE" 
             ^ ")"
@@ -3782,12 +3785,13 @@ fun
   (** Large types: **)
     VFamily   _ => TFamily
   | VClass    _ => TClass
+  (**)
+  | VTyVa (ve,hce) => hce
+  (**)
+
   (***)
   | VClass_Expression _ => TClass_Expression
   (***)
-  (**!
-  | VTyVa (ve,lce) => lce 
-  !**)
   (** Small types: **)
 (*todo:*)
   | VSmall_Obj s => 
@@ -4047,7 +4051,8 @@ fun print_details (details:string) (body:string) : string =
 *)
 fun print_constructor (constructor:string) (body:string) : string =
 (
-    (constructor ^ "(" ^ body ^ ")")
+  (*(constructor ^ "(" ^ body ^ ")")*)
+    ("(" ^ body ^ ":" ^ constructor ^ ")")    
 );
 
 
@@ -4435,6 +4440,14 @@ fun Large_Term_Expre_dStr (dsz:dStr.state) ((HLT va):Large_Term_Expre) : string 
         (*"VClass"*)
         (Class.Expression.Expression.dStr (dsz:dStr.state) c)
       )
+  | VTyVa (ve,hce) =>
+      (
+        print_constructor
+        (*"???"*)
+        (Huge.Col.Expression.dStr (dsz:dStr.state) hce)
+        (*"VClass"*)
+        (Variable.Expression.dStr (dsz:dStr.state) ve)
+      )
 (***)
   | VClass_Expression    ce =>
       (
@@ -4510,6 +4523,16 @@ fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLO va):Large.Obj.Expre) : string = 
         "VC"
         (*"VClass"*)*)
         (Class.Expression.dStr (dsz:dStr.state) c)
+      )
+  | VTyVa   (v,hce) =>
+      (
+        (*
+        print_constructor
+        "VC"
+        (*"VClass"*)
+        *)
+        "???"
+        (*Class.Expression.dStr (dsz:dStr.state) c*)
       )
 (***)
   | VClass_Expression    ce =>
@@ -5772,6 +5795,7 @@ OPTIMIZE
 structure tmp = Assign1( Huge.Col.Expression);
 structure tmp = Assign1(Large.Obj.Expression);
 structure tmp = Assign1(Class.Expression);
+structure tmp = Assign1(Class.Expression.Expression);
 
 structure tmp = Assign1(TyVariable.Expression); (*?*)
 structure tmp = Assign1(TyVariable.Expression.Expression); (*?*)
@@ -6291,6 +6315,7 @@ in
   case va of (* Value is a collection of all syntax and simultaneously a part of it. *)
     VFamily g => (ERROR "LOE.isFree: wip1")
   | VClass t => Class.Expression.isFree (ifz:isFree.state) t
+  | VTyVa g => (ERROR "LOE.isFree: VTyVa")
   | VSmall_Obj (soe:Small.Obj.Expression) => (ERROR "LOE.isFree: wip2")
   | VDec (t,ty) => (Class.Expression.isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) t)
   (** andalso (Large_Type_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) ty) **)
@@ -10247,12 +10272,16 @@ fun Rule_show (r:Rule) : unit = (
   case r of
     (srnm, scl, fml, fm) => (
   let
+    (*
     val _ = print_endl("(((((((((");
+    *)
     val _ = List.map SideCond_show scl;
     val _ = List.map Truth.Expression.show fml;
     val _ = print_endl("------------------------------------------  (" ^ srnm ^ ")");
     val _ = ((**print("res : ");**) Truth.Expression.show fm);
+    (*
     val _ = print_endl(")))))))))");
+    *)
     val _ = print_endl("");
   in
     ()

@@ -350,10 +350,12 @@ Constructors must NOT be displayed.
 
 datatype
   (
+    'Variable, (*special*)
     'Class_EXPRESSION,
     'Truth_EXPRESSION,
     'Family_EXPRESSION,
     'Huge_Col_EXPRESSION,
+    'TyVa__Huge_Col_EXPRESSION, (*special*)
     'Small_Obj_EXPRESSION
 (***)
   , 'Class_Expression_EXPRESSION
@@ -363,6 +365,12 @@ datatype
   (** Large types: **)
     VFamily     of  'Family_EXPRESSION
   | VClass      of  'Class_EXPRESSION
+  | VTyVa       of  'Variable * 'TyVa__Huge_Col_EXPRESSION
+(**
+  | VX of 'Large_Obj_EXPRESSION
+  | VX of 'Large_Term_EXPRESSION
+
+**)
 (** commented, because it has two expressions(?) **)
   | VClass_Expression      
                 of  'Class_Expression_EXPRESSION
@@ -1311,14 +1319,20 @@ and
   
   | HSubst  of
         ('w_expression expre sion)
+ 
+(**
       * (Large_Obj_Expre sion expre sion)
+**)
+      * (Large_Term_Expre sion)
       * (Variable_Expre sion)
 and Large_Obj_Expre = (* = Half of Value*)
     HLO of (** Transparent **)
       (
+         Variable_t         ,
             Class_Expre sion,
             Truth_Expre sion,
            Family_Expre sion,
+         Huge_Col_Expre sion,
          Huge_Col_Expre sion,
         Small_Obj_Expre sion
 (***)
@@ -1329,10 +1343,12 @@ and Large_Obj_Expre = (* = Half of Value*)
 and Large_Obj_Expression_Expre = (* = Half of Value_Expression*) (** VERY NEW **)
     HELR of
       (
+         Variable_t
             Class_Expre sion expre sion,
             Truth_Expre sion expre sion,
            Family_Expre sion expre sion,
          Huge_Col_Expre sion expre sion,
+         Huge_Col_Expre sion           ,
         Small_Obj_Expre sion expre sion
 (** Class_Expre sion expre sion expre sion **)
       ) Large_Obj_p
@@ -1362,10 +1378,12 @@ GET RID OF EMB?
 and Large_Term_Expre =  (** todo: rename to Large_Expression_Expre **)
     HLT of
       (
+         Variable_Expre sion,
             Class_Expre sion expre sion, (** Class_Term_Expre sion**)
             Truth_Expre sion expre sion,
            Family_Expre sion expre sion,
          Huge_Col_Expre sion expre sion,
+         Huge_Col_Expre sion           , (**for TyVa *)
 (*PREVIOUS
         Small_Obj_Expre sion expre sion
 *)

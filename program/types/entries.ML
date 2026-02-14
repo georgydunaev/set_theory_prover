@@ -146,9 +146,9 @@ fun A12_axm_entry () : Entry = (
 
 fun MP_rul_entry () : Entry =
 {
-  field_title       = "Forall Instantiation",
+  field_title       = "Modus Ponens",
   field_yty         = YRul,
-  field_data        = DShow (MP_rul_show),
+  field_data        = DRul (MP_rul),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -170,7 +170,7 @@ fun FI_rul_entry () : Entry =
 {
   field_title       = "Forall Instantiation",
   field_yty         = YRul,
-  field_data        = DShow (FI_rul_show),
+  field_data        = DRul (FI_rul),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -181,7 +181,7 @@ fun EI_rul_entry () : Entry =
 {
   field_title       = "Exists Instantiation",
   field_yty         = YRul,
-  field_data        = DShow (EI_rul_show),
+  field_data        = DRul (EI_rul),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -1287,7 +1287,8 @@ fun allPropEntriesU () : (unit -> Entry) list = (
     A09_axm_entry,
     A10_axm_entry,
     A11_axm_entry,
-    A12_axm_entry
+    A12_axm_entry,
+     MP_rul_entry
   ]
 );
 

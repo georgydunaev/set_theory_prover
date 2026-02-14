@@ -726,7 +726,7 @@ fun A12_axm_fm () = (
 );
 
 
-fun MP_rul_show () = (
+fun MP_rul () : Rule = (
   let
     open GlobVar;
      
@@ -743,7 +743,7 @@ fun MP_rul_show () = (
       )))
     );
 
-
+(*
     val _ = newsubsection_adv YRul (
       "Modus Ponens"
     );
@@ -760,8 +760,10 @@ fun MP_rul_show () = (
     (*val _ = Thm_show res;*)
     val _ = print_endl ")))))))))";
     val _ = print_endl ("");
+*)
+    val ur = ("MP", [], [A, AtoB], B);
   in
-    ()
+    ur
   end
 );
 
@@ -829,7 +831,7 @@ val (
 ) = (
   let
     open GlobVar;
-    val zphi  = (EAnti (EVar vphi));
+    val zphi  = (EVar vphi);
     val TX = (EVar vX);
     val t  = (EVar vt);
     val Fxphi = (
@@ -839,7 +841,7 @@ val (
           ,
             TX(*TClass*)
         ))
-        zphi
+        (EAnti zphi)
       )
     );
     val Exphi = (
@@ -849,7 +851,7 @@ val (
           ,
             TX(*TClass*)
         ))
-        zphi
+        (EAnti zphi)
       )
     )
 
@@ -861,14 +863,14 @@ val (
     
     val t'' = (
       (EInject (HLO (VClass_Expression(**TODO: !!! ???**)
-        (EAnti t)
+        ((EAnti) t)
       )))
     );
     
     val phitx_let = (
       (ESubst
         (
-          zphi   
+          (EAnti zphi)
         ,
           t'
         ,
@@ -883,9 +885,23 @@ val (
         (
           zphi   
         ,
+          (*loe
           (EInject (HQuote
           t''
           ))
+          *)
+          (***
+          (EInject (HLT (VClass    (** i.e. a class-term is given **)
+          (EVar vt)
+          )))
+          ***)
+          (EInject (HLT (VTyVa    (** i.e. a class-term is given **)
+          (
+            (EVar vt)
+          ,
+            (EVar vX)
+          )          
+          )))
         ,
           ((*EAnti*) (EVar
           vx
@@ -941,13 +957,10 @@ fun D1_axm_fm () = (
 
 
 
-
-
-fun FI_rul_show () = (
-  let
+structure PREDICATE_FORMULAS =
+struct
     open GlobVar;
-     
-
+    
     val Fxphi_to_phitx = (
       (EInject (HP (TpImpl
       (
@@ -957,8 +970,21 @@ fun FI_rul_show () = (
       )
       )))
     );
-    val res_phi = Fxphi_to_phitx;
 
+    val phitx_to_Exphi = (
+      (EInject (HP (TpImpl
+      (
+        phitx
+      ,
+        Exphi
+      )
+      )))
+    );
+
+(*    val res_phi = Fxphi_to_phitx; *)
+
+
+(**)
     val FxA_to_Atx_let = (
       (EInject (HP (TpImpl
       (
@@ -978,12 +1004,22 @@ fun FI_rul_show () = (
       )
       )))
     );
+
     val res_philet = FxA_to_phitx_let;
-    val res = res_phi
     
+    
+(*    val res = res_phi *)
+
+end
+
+fun FI_rul () : Rule = (
+  let
+    open GlobVar;
+     
+    (** 
     val _ = print_endl "(((((((((";
     val _ = print_endl ffistr;
-    val _ = print_endl "------------------------------------------  (S1)";
+    val _ = print_endl "------------------------------------------  (FI)";(*S1*)
     (*val res = (inference arg);*)
     (***)
     val _ = print_endl "res : (forall (x:X), [|phi|]) -> [|phi(t/x)|]";
@@ -992,27 +1028,35 @@ fun FI_rul_show () = (
 
     val _ = print_endl "Alternatives(WIP):";
     val _ = print "Either res1 : ";
-    val _ = Truth.Expression.show res;
+    val _ = Truth.Expression.show PREDICATE_FORMULAS.res;
     val _ = print "    or res2 : ";
-    val _ = Truth.Expression.show res_philet;
+    val _ = Truth.Expression.show PREDICATE_FORMULAS.res_philet;
 (**
     val _ = print "    or res3 : bad";
     val _ = Truth.Expression.show res_let;
 **)
     val _ = print_endl ("");
-
+    **)
+    val ur = ("FI", [FFI ()], [], PREDICATE_FORMULAS.Fxphi_to_phitx);
   in
-    ()
+    ur
   end
 );
+(*
+fun unused_FI_cmd () : Rule = (
+    val _ = print_endl "Alternatives(WIP):";
+    val _ = print "Either res1 : ";
+    (*val _ = print_endl "res : (forall (x:X), [|phi|]) -> [|phi(t/x)|]";*)
+    val _ = Truth.Expression.show PREDICATE_FORMULAS.res;
+    val _ = print "    or res2 : ";
+    val _ = Truth.Expression.show PREDICATE_FORMULAS.res_philet;
+);
+*)
 
-
-
-
-fun EI_rul_show () = (
+fun EI_rul () : Rule = (
   let
     open GlobVar;
-     
+(*     
     val A = (EVar vA);
     val B = (EVar vB);
 
@@ -1026,18 +1070,19 @@ fun EI_rul_show () = (
       )))
     );
 
-
     val _ = print_endl "(((((((((";
     val _ = print_endl ffistr;
-    val _ = print_endl "------------------------------------------  (S2)";
+    val _ = print_endl "------------------------------------------  (EI)"; (*S2*)
     (*val res = (inference arg);*)
     val _ = print "res : [|phi(t/x)|] -> (exists (x:X), [|phi|]) \n";
     (*val _ = Truth.Expression.show B;*)
     (*val _ = Thm_show res;*)
     val _ = print_endl ")))))))))";
     val _ = print_endl ("");
+*)
+    val ur = ("EI", [FFI ()], [], PREDICATE_FORMULAS.phitx_to_Exphi);
   in
-    ()
+    ur
   end
 );
 
@@ -1071,7 +1116,8 @@ fun FA_rul () : Rule = (
       )
       )))
     );
-    val ur = ("B1", [NFV ()], [BtoA], B_to_FxA);
+    (*B1*)
+    val ur = ("FA", [NFV ()], [BtoA], B_to_FxA);
   in
     ur
   end
@@ -1105,7 +1151,8 @@ fun EA_rul () : Rule = (
       )
       )))
     );
-    val ur = ("B1", [NFV ()], [AtoB], ExA_to_B);
+    (*B2*)
+    val ur = ("EA", [NFV ()], [AtoB], ExA_to_B);
   in
     ur
   end
@@ -2586,11 +2633,16 @@ fun uniq_def_fm () = (
     (EInject (HQuote (EVar vx)))
   )))
   **)
+  (***
   (EInject (HQuote
   (EInject (HLO (VClass(*_Expression*)
     ((**EInject**) ((**HQuote**) (EVar vx)))
   )))
   ))
+  **)
+  (EInject (HLT (VClass
+  (EVar vq)
+  )))
 ,
   (*
   (EInject (Name(*=Variable_id*) vz))
@@ -5637,6 +5689,271 @@ fun conecessitation_def_entry_show () = (
 
 
 
+(*********************************************************)
+
+
+    open GlobVar;
+
+
+    val th1 = Weak (Ctx_EQuote (XCtx [((*Fm_EQuote*) (In ctB ctx))])) (SetDef lvB (LVariable_id vx));
+    val th2 = inst (EInject (HLO (VClass ctB))) th1;
+
+  (*val pre_th5 = (Ident Fau ((*Fm_EQuote*) (In ctB ctx)));*)
+
+    val inference = (def_to_intro th2);
+    val th5 = ExisR (Fm_EQuote (In ctB ctx)) (EInject (HLO (VClass ctx))) vx (Ident Fau ((*Fm_EQuote*) (In ctB ctx)));
+    val arg = th5;
+
+
+fun example_Feature_elementary () = (
+  let
+    open GlobVar;
+    val show_types_saved = !show_types;
+    val _ = (show_types:=false);
+
+    val _ = newsubsection (
+      "Elementary theorems"
+    );
+
+    val _ = print "th5 : ";
+    val _ = Thm_show th5;
+
+
+    val _ = print "th1 : ";
+    val _ = Thm_show th1;
+    val _ = print "th2 : ";
+    val _ = Thm_show th2;
+    val _ = print_endl ("");
+    val _ = (show_types:=show_types_saved);
+    (**val _ = print_endl ("");**)
+  in
+    ()
+  end
+);
+
+
+fun example_Feature_inference () = (
+  let
+    open GlobVar;
+    val show_types_saved = !show_types;
+    val _ = (show_types:=false);
+
+    
+    val _ = newsubsection (
+      "An example of inference rule"
+    );
+
+
+    val _ = print_endl "(((((((((";
+    val _ = print "th5 : ";
+    val _ = Thm_show arg;
+    val _ = print_endl "------------------------------------------  (def_to_intro th2)";
+    val res = (inference arg);
+    val _ = print "res : ";
+    val _ = Thm_show res;
+    val _ = print_endl ")))))))))";
+    val _ = print_endl ("");
+    val _ = (show_types:=show_types_saved);
+    (**val _ = print_endl ("");**)
+  in
+    ()
+  end
+);
+
+
+fun example_Feature_deduction () = (
+  let
+    open GlobVar;
+    val show_types_saved = !show_types;
+    val _ = (show_types:=false);
+
+    val _ = newsubsection (
+      "An application of a deduction rule"
+    );
+
+    val res = (inference arg);
+    val res2 = ImplR res;
+    val _ = print "res2 : ";
+    val _ = Thm_show res2;
+
+    val res2 = Omnis res2;
+    val res2 = Credo res2;
+
+    (** GOOD: **)
+    (*?
+    val _ = print_endl "Using: shen_test ();";
+    *)
+    val _ = shen_test ();
+    (**)
+    (**
+    (** VERY GOOD:*)
+    val _ = print_endl "Using: prf_show res2;";
+    val _ = prf_show res2;
+    **)
+
+    val res2 = Omnis res2;
+    val res2 = Credo res2;
+    val _ = (show_types:=show_types_saved);
+    (**val _ = print_endl ("");**)
+  in
+    ()
+  end
+);
+
+
+
+
+
+
+fun example_theories () = (
+  let
+    val _ = newsubsection_adv YAxm (
+      "Theories"
+    );
+    val _ = print ("\r");
+    val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Wau)^" be an arbitrary theory.");
+    val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Qau)^" be Robinson's arithmetic.");
+    val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Tau)^" be a recursively axiomatizable theory of classes. (The base theory of the proof assistant.)");
+    val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Fau)^" be an extension(note: it is not recursively axiomatizable) of "^(Theory_Expression_dStr dStr_init Tau)^" (in the extension"^(*\n*)""^"\
+\ of the language that has all Henkin constants), which is complete"^(*\n*)""^"\
+\ and admits the reflection axiom.");
+    val _ = print_endl ("The introducing of the types allows to hide both "^sGoedel^"'s encoding and decoding,"^(*\n*)""^" and to keep all variables on the same metalevel.");
+  (*"The types are even more simple than \"simple\" types of STLC: they don't even have functions. "*)
+    val _ = print_endl ("");
+  in
+    ()
+  end
+);
+
+
+
+fun example_Loeb () = (
+  let
+    open GlobVar;
+    val show_types_saved = !show_types;
+    val _ = (show_types:=false);
+
+   (* val CTruth_Expression = CEnc (VLarge_Type TTruth); *)
+  (**! may not be true, but interesting:
+  "
+  val CTruth_Expression = CEmb TTruth;
+  "
+  now it should be something like
+  "
+  val CTruth_Expression = CKappa (PEmb TTruth);
+  "
+  PEmb = sem ???!!!
+  **)
+
+    (*
+    val CEncTau = CEnc (VTheory_Expression Tau);
+    val CEncFau = CEnc (VTheory_Expression Fau);
+    val CEncQau = CEnc (VTheory_Expression Qau);
+    *)
+  (*(CMetaTruth_Expression (CMetaClass ))*)
+(**
+    val vphicode =
+    namelvl (sphi^sCode, Nat.zero, SOME Nat.zero);
+**)
+    val vphicode : Variable.t =
+      vari (sphi^sCode);
+
+(*    val vphicode = Variable_meta vphi;*)
+    val tphi = CEVar (LVariable_id vphicode);
+    val fphi = (FVar vphi);
+    val fphicode = (CDecTruth_Expression (CEVar (LVariable_id vphicode))); (*DEPRECATED*)
+    val efphicode = (CDecTruth_Expression_Expression (CEVar (LVariable_id vphicode)));
+    val newefphi = (EVar vphi): Truth.Expression expression;
+    val newfphi : Truth.Expression = FAntiquote (newefphi);
+
+
+    fun Loeb (efphi:Truth.Expression expression) : Truth.Expression = (  (*(fphi:Truth.Expression)*)
+      let
+      (*val stm1 = Stmt_Expression Tau ectx (CMetaTruth_Expression (CMetaClass tphi));*)
+        val stm1 = Stmt_Expression Tau ectx efphi(*(Fm_EQuote fphi)*);
+        val _ = Stmt.Expression.dStr dStr_init stm1;
+    (*  val _ = print_endl ("03");*)
+        val f001 = Holds stm1;
+
+        val fphi : Truth.Expression = FAntiquote (efphi);
+        val f002 = Impl f001 fphi;
+        val f003 = Holds (Stmt_Expression Tau ectx (Fm_EQuote f002));
+        (**
+        Idea:
+        type depends on metalevel
+        every type of every variable(?) becomes a class,
+        **)
+        val f004 = Holds (Stmt_Expression Tau ectx efphi(*(Fm_EQuote fphi)*)); (*(CMetaTruth_Expression tphi)*)
+      (*
+  (**EERRRORORRR**)  val f004 = Holds (Stmt_Expression Tau ectx (*fphi*)(Val2VTruth_Expression [] (VDec tphi)));(*(CMetaTruth_Expression tphi)*)
+      *)
+        val f005 = Impl f003 f004;
+
+        val f006 = Holds (Stmt_Expression Qau ectx (Fm_EQuote f005));
+      in
+        f006
+      end
+    );  
+
+    val _ = newsubsection_adv YThm (
+      sLoeb ^ "'s theorem"
+    );
+(*****  SEE OLD SCREENSHOTS
+    (*val _ = print_endl ("");*)
+    val s1 = "partially unfolded version, for demonstration purposes";
+    val s2 = "in the most laconic higher-order notation";
+
+    (*
+    val _ = print_endl ("");
+    val _ = print_endl ("(a) "^s1);
+    *)
+    val _ = newsubsubsection s1;
+
+    val f007 = Fora (TyVariable_id (vphicode,TClass))
+  (Impl (EInject (HP (TpIs (tphi,PTruth_Expression)))) (Loeb (efphicode)));
+    val _ = Truth.Expression.show f007;
+    val _ = print_endl ("");
+  (*val _ = print_endl ("");*)
+  (*val _ = print_endl (subsectioncolor^sLoeb ^ "'s theorem"^Color_Off^" (in the most laconic higher-order notation):"^Color_Off);*)
+    (*
+    val _ = print_endl ("");
+    val _ = print_endl ("(b) "^s2);
+    *)
+    val _ = newsubsubsection s2;
+*****)    
+
+    val f007 = Fora (TyVariable_id (vphi,TFm(*TTruth*))) (Loeb newefphi);
+    val _ = Truth.Expression.show f007;
+    val _ = print_endl ("");
+    (*
+    val f007 = Fora (vphicode,OpClass) (Impl (Is tphi PTruth_Expression ) f006);
+    *)
+    val _ = (show_types:=show_types_saved);
+  in
+    ()
+  end
+);
+
+
+fun example_SecondIncompleteness () = (
+  let
+    val f001 = Holds
+      (EInject (HA (ApStmt (Tau, ectx, (Fm_EQuote Bot)))))
+    ;
+    val f002 = Neg f001;
+    val f003 = Holds (Stmt_Expression Tau ectx (Fm_EQuote f002));
+    val f004 = Holds (Stmt_Expression Tau ectx (Fm_EQuote Bot) );
+    val f005 = Impl (Neg f004) (Neg f003);
+    val f006 = Holds (Stmt_Expression Qau ectx (Fm_EQuote f005));
+
+    val _ = newsubsection_adv YThm (
+      sGoedel^"'s second incompleteness theorem"
+    );
+    val _ = Truth.Expression.show f006;
+  in
+    ()
+  end
+);
 
 
 
