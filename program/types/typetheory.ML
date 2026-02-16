@@ -210,7 +210,6 @@ additional calculations.
 ;
 
 
-
 (* " PCheat_tree" *)
 datatype
   (
@@ -584,6 +583,25 @@ val types = ref [];
 
 ERROR "end";
 *)
+
+(**
+(**** EXPERIMENT BEGIN ****)
+signature TYPE =
+sig
+  type t
+  type Expression
+end;
+
+functor FunTo (Y:TYPE) =
+struct
+  type t    = Variable.t * Huge.Col.t * Y.Term
+  type Term = 
+        Variable.Expression *
+        Huge.Col.Expression *
+          Y.Term.Expression
+end;
+(**** EXPERIMENT END ****)
+**)
 
 datatype
   (

@@ -10253,7 +10253,19 @@ datatype SideCond = (**WIP**)
 | NFV of unit
 ;
 
-val ffistr = "[t is a term of type X which is free for substitution instead of all free occurences of the variable x in formula phi]";
+val ffistr = (
+    "[(typeof(t) = X)]\n"
+  ^ "[t is free for substitution instead of all free occurences of the variable x in formula phi]"
+);
+(**
+"[term t is free for variable x in formula phi]"
+"[t is free for substitution of variable x in formula phi]"
+"[t is free for substitution instead of all free occurences of the variable x in formula phi]"
+"[FFI(t,x,phi)]"
+"[(typeof(t) = X)]"
+"[t is a term of type X]"
+"[t is a term of type X which is free for substitution instead of all free occurences of the variable x in formula phi]"
+**)
 val nfvstr = "[variable x of type X does not occure free in formula B]";
 
 
