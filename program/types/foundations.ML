@@ -7,6 +7,7 @@ Writing its statement formally is a reasonable compromise.
 fun strquote s = ("\"" ^ s ^ "\"");
 **)
 (** unicode smart quotation function: **)
+
 val strquote = string_textquote NONE;
 
     fun VCtx ce = VSmall_Obj (EInject (HSO (SDpCtx ce)));
@@ -21,9 +22,6 @@ val strquote = string_textquote NONE;
     );
 
 
-val asdfg = 0;
-
-val demo_show_types = ref (asdfg = 1);
 
 val empctx = (
     (EInject (Ctx_Expre_id ((*EInject*) (HL (
@@ -5691,7 +5689,7 @@ fun conecessitation_def_entry_show () = (
 
 (*********************************************************)
 
-
+mute();
     open GlobVar;
 
 
@@ -5703,7 +5701,7 @@ fun conecessitation_def_entry_show () = (
     val inference = (def_to_intro th2);
     val th5 = ExisR (Fm_EQuote (In ctB ctx)) (EInject (HLO (VClass ctx))) vx (Ident Fau ((*Fm_EQuote*) (In ctB ctx)));
     val arg = th5;
-
+unmute();
 
 fun example_Feature_elementary () = (
   let

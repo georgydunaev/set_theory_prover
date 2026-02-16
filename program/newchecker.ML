@@ -11895,12 +11895,6 @@ val CDecClass        = CMetaClass;
 
 val constV = (EInject (HC (CpSets)));
     
-val _ = PolyML.use "types/foundations.ML";
-(*
-val _ = PolyML.use "fformulas.ML";
-*)
-
-val _ = PolyML.use "types/entries.ML";
 
 val _ = PolyML.use "types/demo.ML";
 

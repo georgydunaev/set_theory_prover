@@ -1,3 +1,14 @@
+val asdfg = 0;
+
+val demo_show_types = ref (asdfg = 1);
+
+val _ = PolyML.use "types/foundations.ML";
+(*
+val _ = PolyML.use "fformulas.ML";
+*)
+val _ = PolyML.use "types/entries.ML";
+
+
 
 
 fun example_WIP_003 () = (
