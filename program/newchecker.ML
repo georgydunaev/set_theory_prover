@@ -1739,6 +1739,9 @@ fun sion_dStr (*_hlp*)
   (ae:'a_Expre sion)
   : string = (
   let
+    (** good, but not possible to use
+    val f_self = sion_dStr isBinder stoty a_EE_dStr a_Expre_dStr dsz;
+    **)
 (*** DEL!!!
     val typ_arg = (#field_stored_typ(*_opt*) dsz)
 ***)
@@ -1760,6 +1763,10 @@ fun sion_dStr (*_hlp*)
   case (ae:'a_Expre sion) of
     EVar    (v:Variable) =>
       (EVar___sion_dStr isBinder typ_arg orig_dsz v)
+  (**
+ "| EInject (HQuote w) => f_self w"
+  **)    
+  
   | EInject (c:'a_Expre) =>
       (EInject___sion_dStr typ_arg orig_dsz a_Expre_dStr c)
   | EAnti (y:'a_Expre sion expre sion) =>
@@ -5851,6 +5858,30 @@ fun
     case xGamma of
       (XCtx gamma) =>
         ("["^ (String.concatWith ";" (List.map (Truth.Expression.dStr ((***!aqreset!***) (dsz:dStr.state))) gamma) )^"]")
+
+fun
+  Ctx_dStr2 (dsz:dStr.state) (xGamma : Ctx) =
+    case xGamma of
+      (XCtx gamma) =>
+        (
+    "["
+  ^ (String.concatWith ";" 
+      (List.map 
+      (
+        fn te =>
+        (
+        Truth.Expression.Expression.dStr 
+        ((*aqreset*) (dsz:dStr.state))
+          (EInject (HQuote        
+            te
+          ))
+        )
+      ) gamma) )
+  ^ "]" 
+         )
+
+
+
 (*    | XVar v =>  ... (rn to Ctx.Expression, but mabe it is possible to make better 'a expression type?) *)
 ;
 val _ = (Ctx.dStr_ref := Ctx_dStr);
@@ -5884,7 +5915,13 @@ fun Ctx_Expre_dStr
     case hGamma of
       Ctx_Expre_id (plh:Truth_Expre sion expre erpxE_List_Expre) =>
       (Truth_Expression_List_Expre_dStr dsz plh)  
-    | Ctx_t2Expre_tmp xG => (*"!!!"^*)(Ctx.dStr dsz xG)
+    | Ctx_t2Expre_tmp xG => (
+      (*TODO: get rid of it*)
+      (*DO NOT: string_termquote (SOME (ref Color_Off)) *)
+      (
+        (Ctx_dStr2 dsz xG)
+      )
+      )
 );
 (***********************************************************)
 
@@ -10124,9 +10161,14 @@ datatype GoalTree =
 
 
 val InXY : Truth.Expression = In GlobVar.ctx GlobVar.cty;
-val InXY : Truth.Expression = EVar GlobVar.vphi;
+val InXY : Truth.Expression = (
+  (EAnti (EVar 
+    GlobVar.vphi
+  ))
+);
 
 mute();
+
 val p_AtoA_goal : Goal =
   (EInject (HA (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (Fm_EQuote (InXY --> InXY))))));
 
