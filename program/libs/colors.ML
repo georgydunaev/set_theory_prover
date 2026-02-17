@@ -225,10 +225,10 @@ val sectioncolor =
 let
 val fgcol    :int  = BLACK(*RED*)(*CYAN*);
 val bgcol    :int  = WHITE(*BLUE*);
-val fgintense:bool = true(*true*);
-val bgintense:bool = true;
+val fgintense:bool = false(*true*)(*true*);
+val bgintense:bool = false(*true*);
 val bold     :bool = true;
-val italic   :bool = true;
+val italic   :bool = false(*true*);
 val crossed  :bool = false;
 val underline:bool = true;
 val on       :bool = false;

@@ -716,6 +716,8 @@ fun MP_rul () : Rule = (
 
 (***************************************************)
 
+    val TX = (EAnti (EVar GlobVar.vX));
+    val myvx = IVariable_t (EVar vx);
 
 val (
    (FxA    :Truth.Expression.t)
@@ -725,11 +727,11 @@ val (
   let
     open GlobVar;
     (*val A  = (EVar vA);*)
-    val TX = (EVar vX);
+
     val FxA = (
       (Fora 
         (TyVariable_id (
-            vx
+            myvx
           ,
             TX(*TClass*)
         ))
@@ -739,7 +741,7 @@ val (
     val ExA = (
       (Exis 
         (TyVariable_id (
-            vx
+            myvx
           ,
             TX(*TClass*)
         ))
@@ -761,7 +763,7 @@ val (
         ,
           t'
         ,
-          vx
+          myvx
         )
       )
     );
@@ -779,12 +781,15 @@ val (
   let
     open GlobVar;
     val zphi  = (EVar vphi);
+(*
     val TX = (EVar vX);
+*)
     val t  = (EVar vt);
+
     val Fxphi = (
       (Fora 
         (TyVariable_id (
-            vx
+            myvx
           ,
             TX(*TClass*)
         ))
@@ -794,7 +799,7 @@ val (
     val Exphi = (
       (Exis 
         (TyVariable_id (
-            vx
+            myvx
           ,
             TX(*TClass*)
         ))
@@ -821,7 +826,7 @@ val (
         ,
           t'
         ,
-          vx
+          GlobVar.vx
         )
       )
     );
@@ -846,12 +851,12 @@ val (
           (
             (EVar vt)
           ,
-            (EVar vX)
+            (*TX*) ((EVar vX))
           )          
           )))
         ,
           ((*EAnti*) (EVar
-          vx
+          GlobVar.vx
           ))
         )
       )
@@ -872,7 +877,7 @@ fun D1_axm_fm () = (
     val f = (
       (Exis 
         (TyVariable_id (
-            vX
+            vK
           ,
             (TClass)
         ))
@@ -951,7 +956,7 @@ fun FI_rul () : Rule = (
     val _ = print_endl "------------------------------------------  (FI)";(*S1*)
     (*val res = (inference arg);*)
     (***)
-    val _ = print_endl "res : (forall (x:X), [|phi|]) -> [|phi(t/x)|]";
+    val _ = print_endl "res : (forall ({|x|}:[|X|]), [|phi|]) -> [|phi(t/x)|]";
     (***)
     val _ = print_endl ")))))))))";
 
@@ -975,7 +980,7 @@ fun FI_rul () : Rule = (
 fun unused_FI_cmd () : Rule = (
     val _ = print_endl "Alternatives(WIP):";
     val _ = print "Either res1 : ";
-    (*val _ = print_endl "res : (forall (x:X), [|phi|]) -> [|phi(t/x)|]";*)
+    (*val _ = print_endl "res : (forall ({|x|}:[|X|]), [|phi|]) -> [|phi(t/x)|]";*)
     val _ = Truth.Expression.show PREDICATE_FORMULAS.res;
     val _ = print "    or res2 : ";
     val _ = Truth.Expression.show PREDICATE_FORMULAS.res_philet;
@@ -1096,12 +1101,13 @@ fun Generalisation_rul () : Rule = (
     open GlobVar;
 (*
     val A  = (EVar vA);
-*)
     val TX = (EAnti (EVar vX));
+*)
+
     val FxA = (
       (Fora 
         (TyVariable_id (
-            vx
+            myvx
           ,
             TX(*TClass*)
         ))

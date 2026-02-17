@@ -82,10 +82,20 @@ val (q2:bool) = (Truth.top = Truth.bot);
 exit();
 **)
 **)
+(**
+val oldOut = !PolyML.Compiler.output;
+val oldErr = !PolyML.Compiler.error_output;
+
+
+PolyML.Compiler.output := (fn _ => ());
+PolyML.Compiler.error_output := (fn _ => ());
+**)
 
 PolyML.Compiler.reportUnreferencedIds := true;
 PolyML.Compiler.reportDiscardFunction := true;
 PolyML.Compiler.reportDiscardNonUnit  := true;
+
+
 
 val eClassSubst  = "Variables in the class are bounded by a quantifier.";
 val eTruth_ExpressionNotFound  = "Formula not found in ctx.";
@@ -10304,10 +10314,11 @@ datatype SideCond = (**WIP**)
 | NFV of unit
 ;
 
-val ffistr = (
-    "[(typeof(t) = X)]\n"
-  ^ "[t is free for substitution instead of all free occurences of the variable x in formula phi]"
+fun ffistr (str_t,str_X,str_x,str_phi) = (
+    "[(typeof(" ^ str_t ^ ") = " ^ str_X ^ ")]\n"
+  ^ "[" ^ str_t ^ " is free for substitution instead of all free occurences of the variable " ^ str_x ^ " in formula " ^ str_phi ^ "]"
 );
+
 (**
 "[term t is free for variable x in formula phi]"
 "[t is free for substitution of variable x in formula phi]"
@@ -10317,13 +10328,29 @@ val ffistr = (
 "[t is a term of type X]"
 "[t is a term of type X which is free for substitution instead of all free occurences of the variable x in formula phi]"
 **)
-val nfvstr = "[variable x of type X does not occure free in formula B]";
+
+fun nfvstr ((*str_t,*) str_X, str_x, str_B) = (
+  "[variable " ^ str_x ^ " of type " ^ str_X ^ " does not occure free in formula " ^ str_B ^ "]"
+);
 
 
 fun (**WIP**) SideCond_dStr (sc:SideCond) : string = (
+let
+  val FFI_str_tuple = ("t","X","x","phi")
+  val NFV_str_tuple = ("X", "x", "beta")
+  open GlobVar
+  val str_X = Huge.Col.Expression.dStr dStr_init (EVar vX);
+  val str_t = Class.Expression.Expression.dStr dStr_init (EVar vt);
+  val str_x = Variable.Expression.dStr dStr_init (EVar vx);
+  val str_phi = Truth.Expression.Expression.dStr dStr_init (EVar vphi);
+  val str_beta = Truth.Expression.Expression.dStr dStr_init (EVar vbeta);
+  val FFI_str_tuple = (str_t,str_X,str_x,str_phi)
+  val NFV_str_tuple = (str_X, str_x, str_beta)
+in
   case sc of
-    FFI () => ffistr
-  | NFV () => nfvstr
+    FFI () => ffistr FFI_str_tuple
+  | NFV () => nfvstr NFV_str_tuple
+end
 );
 
 fun SideCond_show (sc:SideCond) : unit = (
@@ -11909,24 +11936,33 @@ val _ = PolyML.use "types/demo.ML";
 
 
 fun main() = (
-  use_color ();
-  print_endl "";
+
   (**
+  use_color ();
+
   print_axioms ();
   **)
   main_DEMO ();
   ()
 );
-
+(*
+PolyML.Compiler.output := oldOut;
+PolyML.Compiler.error_output := oldErr;
+**)
+(**
+ print_endl "";
+print_endl ("");
 val _ = main ();
 val _ = print_endl "";
-(*
+(*val _ : unit = ERROR "(end of demonstration)";*)
+**)
+(**
+https://askubuntu.com/questions/647805/how-to-print-the-output-of-tree-to-pdf-without-losing-the-color
 val _ = print_endl "IT WAS A SUCCESSFUL RUN: NOW QUITTING THE PROGRAM VIA THE EXCEPTION.";
 val _ = print_endl "";
-*)
-(*
-val _ : unit = ERROR "";
-*)
+**)
+(**)
+(**)
 (**END****)
 
 
