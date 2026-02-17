@@ -175,13 +175,35 @@ val k_classterm001 = (
        )))
       );
 **)
+(***********)
+    val A = (EAnti (EVar GlobVar.valpha));
+    val B = (EAnti (EVar GlobVar.vbeta));
+    val C = (EAnti (EVar GlobVar.vgamma));
+    val AtoB = (
+      (EInject (HP (TpImpl
+      (
+        A
+      ,
+        B
+      )
+      )))
+    );
 
+    val Bot = (EInject (HP (TpBot)));
+    val negA = (
+      (EInject (HP (TpNeg
+      (
+        A
+      )
+      )))
+    );
+
+
+   
 fun A01_axm_fm () = (
   let
     open GlobVar;
      
-    val A = (EVar vA);
-    val B = (EVar vB);
         
     val BtoA = (
       (EInject (HP (TpImpl
@@ -214,9 +236,6 @@ fun A02_axm_fm () = (
   let
     open GlobVar;
      
-    val A = (EVar vA);
-    val B = (EVar vB);
-    val C = (EVar vC);
         
     val BtoC = (
       (EInject (HP (TpImpl
@@ -287,10 +306,7 @@ fun A02_axm_fm () = (
 fun A03_axm_fm () = (
   let
     open GlobVar;
-     
-    val A = (EVar vA);
-    val B = (EVar vB);
-        
+             
     val AandB = (
       (EInject (HP (TpAnd
       (
@@ -321,9 +337,6 @@ fun A03_axm_fm () = (
 fun A04_axm_fm () = (
   let
     open GlobVar;
-     
-    val A = (EVar vA);
-    val B = (EVar vB);
         
     val AandB = (
       (EInject (HP (TpAnd
@@ -355,10 +368,7 @@ fun A04_axm_fm () = (
 fun A05_axm_fm () = (
   let
     open GlobVar;
-     
-    val A = (EVar vA);
-    val B = (EVar vB);
-        
+             
     val AandB = (
       (EInject (HP (TpAnd
       (
@@ -399,10 +409,7 @@ fun A05_axm_fm () = (
 fun A06_axm_fm () = (
   let
     open GlobVar;
-     
-    val A = (EVar vA);
-    val B = (EVar vB);
-        
+             
     val AorB = (
       (EInject (HP (TpOr
       (
@@ -433,10 +440,7 @@ fun A06_axm_fm () = (
 fun A07_axm_fm () = (
   let
     open GlobVar;
-     
-    val A = (EVar vA);
-    val B = (EVar vB);
-        
+             
     val AorB = (
       (EInject (HP (TpOr
       (
@@ -468,9 +472,6 @@ fun A08_axm_fm () = (
   let
     open GlobVar;
      
-    val A = (EVar vA);
-    val B = (EVar vB);
-    val C = (EVar vC);
         
     val AorB = (
       (EInject (HP (TpOr
@@ -545,17 +546,8 @@ fun A09_axm_fm () = (
   let
     open GlobVar;
      
-    val A = (EVar vA);
 
-    val Bot = (EInject (HP (TpBot)));
 
-    val negA = (
-      (EInject (HP (TpNeg
-      (
-        A
-      )
-      )))
-    );
 
     val Atobot = (
       (EInject (HP (TpImpl
@@ -588,17 +580,7 @@ fun A10_axm_fm () = (
   let
     open GlobVar;
      
-    val A = (EVar vA);
-    val B = (EVar vB);
     
-
-    val negA = (
-      (EInject (HP (TpNeg
-      (
-        A
-      )
-      )))
-    );
 
     val negB = (
       (EInject (HP (TpNeg
@@ -608,15 +590,6 @@ fun A10_axm_fm () = (
       )))
     );
 
-    val AtoB = (
-      (EInject (HP (TpImpl
-      (
-        A
-      ,
-        B
-      )
-      )))
-    );
 
     val AtonegB = (
       (EInject (HP (TpImpl
@@ -661,10 +634,6 @@ fun A11_axm_fm () = (
   let
     open GlobVar;
 
-    val Bot = (EInject (HP (TpBot)));
-         
-    val A = (EVar vA);
-
     val f = (
       (EInject (HP (TpImpl
       (
@@ -686,15 +655,6 @@ fun A12_axm_fm () = (
   let
     open GlobVar;
          
-    val A = (EVar vA);
-
-    val negA = (
-      (EInject (HP (TpNeg
-      (
-        A
-      )
-      )))
-    );
 
     val f = (
       (EInject (HP (TpOr
@@ -728,18 +688,7 @@ fun MP_rul () : Rule = (
   let
     open GlobVar;
      
-    val A = (EVar vA);
-    val B = (EVar vB);
 
-    val AtoB = (
-      (EInject (HP (TpImpl
-      (
-        A
-      ,
-        B
-      )
-      )))
-    );
 
 (*
     val _ = newsubsection_adv YRul (
@@ -775,7 +724,7 @@ val (
 ) = (
   let
     open GlobVar;
-    val A  = (EVar vA);
+    (*val A  = (EVar vA);*)
     val TX = (EVar vX);
     val FxA = (
       (Fora 
@@ -797,7 +746,7 @@ val (
         A
       )
     )
-    val A = (EVar vA);
+    (*val A = (EVar vA);*)
     val t = (EVar vt);
     val t' = (
       (EInject (HLO (VClass(**TODO: !!! ???**)
@@ -914,30 +863,12 @@ val (
   end   
 );
 
-
+   val Top = (EInject (HP (TpTop)));
+   
 fun D1_axm_fm () = (
   let
     open GlobVar;
-     
-    val A = (EVar vA);
-    val B = (EVar vB);
-    val Top = (EInject (HP (TpTop)));
 
-    val AtoB = (
-      (EInject (HP (TpImpl
-      (
-        A
-      ,
-        B
-      )
-      )))
-    );
-
-(*DEL    
-    val _ = newsubsection_adv YAxm (
-      "Discourse domain is non-empty"
-    );
-*)
     val f = (
       (Exis 
         (TyVariable_id (
@@ -1091,10 +1022,10 @@ fun FA_rul () : Rule = (
   let
     open GlobVar;
      
-
+(*
     val A = (EVar vA);
     val B = (EVar vB);
-
+*)
     val BtoA = (
       (EInject (HP (TpImpl
       (
@@ -1126,7 +1057,7 @@ fun EA_rul () : Rule = (
   let
     open GlobVar;
      
-
+(*
     val A = (EVar vA);
     val B = (EVar vB);
 
@@ -1139,7 +1070,7 @@ fun EA_rul () : Rule = (
       )
       )))
     );
-
+*)
     val ExA_to_B = (
       (EInject (HP (TpImpl
       (
@@ -1163,8 +1094,10 @@ fun EA_rul () : Rule = (
 fun Generalisation_rul () : Rule = (
   let
     open GlobVar;
+(*
     val A  = (EVar vA);
-    val TX = (EVar vX);
+*)
+    val TX = (EAnti (EVar vX));
     val FxA = (
       (Fora 
         (TyVariable_id (
@@ -5894,7 +5827,7 @@ fun example_Loeb () = (
     );  
 
     val _ = newsubsection_adv YThm (
-      sLoeb ^ "'s theorem"
+      sLoeb ^ "'s theorem(WIP)"
     );
 (*****  SEE OLD SCREENSHOTS
     (*val _ = print_endl ("");*)
@@ -5945,7 +5878,7 @@ fun example_SecondIncompleteness () = (
     val f006 = Holds (Stmt_Expression Qau ectx (Fm_EQuote f005));
 
     val _ = newsubsection_adv YThm (
-      sGoedel^"'s second incompleteness theorem"
+      sGoedel^"'s second incompleteness theorem(WIP)"
     );
     val _ = Truth.Expression.show f006;
   in

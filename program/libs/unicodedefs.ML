@@ -432,6 +432,12 @@ val sPhi = "\240\157\155\151";(*todo*)
 (** Better Greek math alphabeth symbols: **)
 val sphi = "\240\157\155\151"; (* Mathematical Bold Small Phi *)
 val ssigma = "\240\157\155\147";(*?**)
+
+(** bold greek*)
+val salpha = "\240\157\155\130" (** 𝛂, "\\alpha", https://symbl.cc/en/1D6C2/ **)
+val sbeta  = "\240\157\155\131" (** 𝛃, "\\beta" , https://symbl.cc/en/1D6C3/ **)
+val sgamma = "\240\157\155\132" (** 𝛄, "\\gamma", https://symbl.cc/en/1D6C4/ **)
+
 val spsi = "\240\157\155\153"; (** 𝛙 , "\\psi" , https://symbl.cc/en/1D6D9/ **)
 val srho = "\240\157\155\146";
 val schi = "\240\157\155\152"; (** 𝛘 , "\\chi" , https://symbl.cc/en/1D6D8/ **)

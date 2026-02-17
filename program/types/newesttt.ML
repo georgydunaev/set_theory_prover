@@ -15,6 +15,22 @@ It seems like, there is no need in
 **)
 ;
 
+
+(**
+Names for small collections, which can be defined in StandardML.
+Even Col itself?
+It must not contain variables, so it is always clear what type of variable is being used.
+**)
+datatype Col = 
+  TCm
+| TFm
+| TBool
+| TString
+| TTerm of Col
+;
+
+
+
 datatype 
   Cm =
   CVar   of Variable
@@ -28,8 +44,8 @@ and
 (*| FTop*)
 | FImpl of Fm * Fm
 | FIn   of Cm * Cm
-| FFora of Variable * Fm
-| FExis of Variable * Fm
+| FFora of Variable * Col * Fm
+| FExis of Variable * Col * Fm
 | FDef  of string (* unit -> Fm *)
 ;
 
@@ -136,6 +152,14 @@ structure Variable =
     type t = Variable
   );
 
+
+structure Col =
+  AddBlanks(
+    val sName = ("Col")
+    type t = Col
+  );
+
+
 structure Cm =
   AddBlanks(
     val sName = ("Cm")
@@ -149,9 +173,13 @@ structure Fm =
   );
   
   
-val FTop : Fm = (FmStorage.save sTop (FImpl  (FBot, FBot)));
+
+  
 val vx   : Variable = (VName "x");
-val CV   : Cm = (CmStorage.save "V"   (CKappa (vx,FTop)));
+val C0   : Cm       = (CmStorage.save sEmptySet   (CKappa (vx,FBot)));
+val FTop : Fm       = (FmStorage.save sTop (FImpl  (FBot, FBot)));
+val CV   : Cm       = (CmStorage.save "V"   (CKappa (vx,FTop)));
+
 (**Colorise_Func_Const "V"**)
 
 
@@ -161,24 +189,40 @@ fun Variable_dStr () v : string = (
 );
 Variable.dStr_ref := Variable_dStr;
 
+
+fun Col_dStr () t : string = (
+  case t of
+    TCm     => "Cm"
+  | TFm     => "Fm"
+  | TBool   => "Bool"
+  | TString => "String"
+  | TTerm (co:Col)
+            => ((Col.dStr () co) ^ "." ^ "Term")
+  (** 
+  Later if needed:
+  | TDef  nm      => (nm)
+  **)
+);
+Col.dStr_ref := Col_dStr;
+
 fun Cm_dStr () t : string = (
   case t of
     CVar v        => (Variable.dStr () v)
   | CKappa (v,f)  => ("{" ^ (Variable.dStr () v) ^ "|" ^ (Fm.dStr () f) ^ "}")
   | CDef  nm      => (nm)
-  | _ => "(todo)"
+  | _             => "(todo)"
 );
 Cm.dStr_ref := Cm_dStr;
 
 
 fun Fm_dStr () f : string = (
   case f of
-    FBot          => sBot
-  | FImpl (f1,f2) => "("^(Fm.dStr () f1)^sImpl^(Fm.dStr () f2)^")"
-  | FIn   (t1,t2) => "("^(Cm.dStr () t1)^sIn  ^(Cm.dStr () t2)^")"
-  | FFora (v,f)  => ("(" ^ sFora ^ (Variable.dStr () v) ^ "," ^ (Fm.dStr () f) ^ ")")
-  | FExis (v,f)  => ("(" ^ sExis ^ (Variable.dStr () v) ^ "," ^ (Fm.dStr () f) ^ ")")
-  | FDef  nm      => nm  
+    FBot           => (sBot)
+  | FImpl (f1,f2)  => ("(" ^ (Fm.dStr () f1) ^ sImpl ^ (Fm.dStr () f2) ^ ")")
+  | FIn   (t1,t2)  => ("(" ^ (Cm.dStr () t1) ^ sIn   ^ (Cm.dStr () t2) ^ ")")
+  | FFora (v,co,f) => ("(" ^ sFora ^ (Variable.dStr () v) ^ (Col.dStr () co) ^ "," ^ (Fm.dStr () f) ^ ")")
+  | FExis (v,co,f) => ("(" ^ sExis ^ (Variable.dStr () v) ^ (Col.dStr () co) ^ "," ^ (Fm.dStr () f) ^ ")")
+  | FDef  nm      => (nm)
 );
 Fm.dStr_ref := Fm_dStr;
 

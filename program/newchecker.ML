@@ -1115,22 +1115,25 @@ val show_types : bool ref = ref true;
 
 
 
-fun colcover mid pare_color_opt b s1 us2 = (
+fun colcover_hlp le ra mid pare_color_opt b s1 us2 = (
   let
     (*val pare_color = ref IRed*)
   in
     if b then (
-        (Colorise_opt pare_color_opt "(")
+        (Colorise_opt pare_color_opt le )
       ^ s1
       ^ (Colorise_opt pare_color_opt mid) (*":"*)
       ^ (us2 ())
-      ^ (Colorise_opt pare_color_opt ")")
+      ^ (Colorise_opt pare_color_opt ra)
     ) else (
         s1
     )
   end
 );
 
+
+val colcover    = colcover_hlp "(" ")"
+val colcover_sq = colcover_hlp "[" "]"
 (***
 Displaying with adding termquotes... Not very good.
 ***)
@@ -1148,7 +1151,7 @@ fun old_redcover b s1 us2 = (
   end
 );
 
-fun  redcover b = colcover "@" (SOME (ref IBlue )) b;
+fun  redcover b = colcover_sq "@" (SOME (ref BIBlue )) b;
 fun cyancover b = colcover ":" (SOME (ref ICyan)) b;
 
 
@@ -2413,6 +2416,10 @@ struct
 (** (1) Untyped variables: **)
 
 (** Greek lower-case variables for formulas **)
+val valpha:Variable = zero_name salpha;
+val vbeta :Variable = zero_name sbeta ;
+val vgamma:Variable = zero_name sgamma;
+
 val vphi:Variable = zero_name sphi;
 val vpsi:Variable = zero_name spsi;
 val vchi:Variable = zero_name schi;
@@ -2463,6 +2470,8 @@ val ctC : Class.Expression = (CEVar lvC);
 
 (** Formulas **)
 fun FVar v = EVar v;
+
+
 val fphi : Truth.Expression = (FVar vphi);(*???p1,p2,p3?*)
 val fpsi : Truth.Expression = (FVar vpsi);
 val fchi : Truth.Expression = (FVar vchi);

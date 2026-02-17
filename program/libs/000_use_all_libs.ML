@@ -4,6 +4,7 @@
 (* This file just loads all libraries for the development. *)
 (* the order is important *)
 PolyML.use "libs/devhelpers.ML";
+PolyML.use "libs/sort.ML";
 
 PolyML.use "libs/extended_option.ML";
 PolyML.use "libs/fun.ML";
