@@ -269,9 +269,12 @@ fun main_DEMO() = (
   print_endl ("===================================");
 *)
   print_endl ("====================================================================");
-  print_endl ("Demonstration of the [yet unnamed] Proof Assistant's output.");
-  print_endl ("(work in progress version of higher-order type theory)");
-  print_endl ("(Author: Georgy Dunaev, 17 Feb 2026, 13:32. All rights reserved.(c))");
+  print_endl ("Demonstration of the [yet unnamed] Proof Assistant.");
+  print_endl ("Variant: higher-order type theory");
+  print_endl (" Author: Georgy Dunaev");
+  print_endl ("  Email: georgedunaev@gmail.com");
+  print_endl ("   Date: 18 Feb 2026.");
+  print_endl ("License: All rights reserved.(c)");
   print_endl ("====================================================================");
   (*
   show class (Class va (In ta tb));

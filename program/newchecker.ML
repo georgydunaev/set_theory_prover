@@ -10308,15 +10308,46 @@ datatype Entry_Sort =
 | YThm
 | YRul
 ;
+(**
+("["^sphi^" is a formula]")
+("["^ste^":"^sty^"]")
+    val _ = print_endl ("[x is a class variable]");
+**)
 
 datatype SideCond = (**WIP**)
-  FFI of unit
-| NFV of unit
+  FFI of (Class.Expression.Expression * Huge.Col.Expression * Variable.Expression * Truth.Expression.Expression)
+| NFV of (Huge.Col.Expression * Variable.Expression * Truth.Expression.Expression)
+| varIsOf of (Variable.Expression * Huge.Col.Expression)
+| termIsOf of (Large.Term.Expression * Huge.Col.Expression)
 ;
 
+fun varIsOfstr (str_ve,str_lte) = (
+    "["
+  ^ "("
+  ^ ( str_ve)
+  ^ ":"
+  ^ (str_lte)
+  ^ ")"
+  ^ "]"
+);
+
+(*
+fun nfvstr (str_X, str_x, str_beta) = (
+**)
+fun termIsOfstr (str_lte,str_hce) = (
+    "["
+  ^ "("
+  ^ str_lte
+  ^ ":"
+  ^ str_hce
+  ^ ")"
+  ^ "]"
+);
+
 fun ffistr (str_t,str_X,str_x,str_phi) = (
-    "[(typeof(" ^ str_t ^ ") = " ^ str_X ^ ")]\n"
-  ^ "[" ^ str_t ^ " is free for substitution instead of all free occurences of the variable " ^ str_x ^ " in formula " ^ str_phi ^ "]"
+  (* "[(typeof(" ^ str_t ^ ") = " ^ str_X ^ ")]\n"
+  ^ *)
+    "[" ^ str_t ^ " is free for substitution instead of all free occurences of the variable " ^ str_x ^ " in formula " ^ str_phi ^ "]"
 );
 
 (**
@@ -10329,15 +10360,75 @@ fun ffistr (str_t,str_X,str_x,str_phi) = (
 "[t is a term of type X which is free for substitution instead of all free occurences of the variable x in formula phi]"
 **)
 
-fun nfvstr ((*str_t,*) str_X, str_x, str_B) = (
-  "[variable " ^ str_x ^ " of type " ^ str_X ^ " does not occure free in formula " ^ str_B ^ "]"
+fun nfvstr (str_X, str_x, str_beta) = (
+    "[variable "
+  ^ str_x 
+  ^ " of type "
+  ^ str_X 
+  ^ " does not occure free in formula "
+  ^ str_beta
+  ^ "]"
+);
+(*
+Class.Expression.Expression * Huge.Col.Expression * Variable.Expression * Truth.Expression.Expression
+
+*)
+(**
+FFI_fu ((EVar GlobVar.vt),(EVar GlobVar.vX),(EVar GlobVar.vx),(EVar GlobVar.vphi))
+**)
+fun FFI_fu (evt,evX,evx,evphi) : string = (
+  let 
+    val str_t = Class.Expression.Expression.dStr dStr_init evt;
+    val str_X = Huge.Col.Expression.dStr dStr_init evX;
+    val str_x = Variable.Expression.dStr dStr_init evx;
+    val str_phi = Truth.Expression.Expression.dStr dStr_init evphi;
+    val FFI_str_tuple = (str_t,str_X,str_x,str_phi)
+  in
+    ffistr FFI_str_tuple
+  end
 );
 
+(**
+NFV_fu ((EVar GlobVar.vX),(EVar GlobVar.vx),(EVar GlobVar.vbeta))
+**)
+fun NFV_fu (evX,evx,evbeta) : string = (
+  let 
+    val str_X    =         Huge.Col.Expression.dStr dStr_init evX;
+    val str_x    =         Variable.Expression.dStr dStr_init evx;
+    val str_beta = Truth.Expression.Expression.dStr dStr_init evbeta;
+    val NFV_str_tuple = (str_X, str_x, str_beta)
+  in
+    nfvstr NFV_str_tuple
+  end
+);
+
+fun varIsOf_fu (evx,evX) : string = (
+  let 
+    val str_x    =         Variable.Expression.dStr dStr_init evx;
+    val str_X    =         Huge.Col.Expression.dStr dStr_init evX;
+    val varIsOf_str_tuple = (str_x, str_X)
+  in
+    varIsOfstr varIsOf_str_tuple
+  end
+);
+
+fun termIsOf_fu (et,evX) : string = (
+  let 
+    val str_et    =       Large.Term.Expression.dStr dStr_init et;
+    val str_X    =         Huge.Col.Expression.dStr dStr_init evX;
+    val termIsOf_str_tuple = (str_et, str_X)
+  in
+    termIsOfstr termIsOf_str_tuple
+  end
+);
 
 fun (**WIP**) SideCond_dStr (sc:SideCond) : string = (
 let
+  (**
   val FFI_str_tuple = ("t","X","x","phi")
   val NFV_str_tuple = ("X", "x", "beta")
+  **)
+  (**
   open GlobVar
   val str_X = Huge.Col.Expression.dStr dStr_init (EVar vX);
   val str_t = Class.Expression.Expression.dStr dStr_init (EVar vt);
@@ -10346,10 +10437,13 @@ let
   val str_beta = Truth.Expression.Expression.dStr dStr_init (EVar vbeta);
   val FFI_str_tuple = (str_t,str_X,str_x,str_phi)
   val NFV_str_tuple = (str_X, str_x, str_beta)
+  **)
 in
   case sc of
-    FFI () => ffistr FFI_str_tuple
-  | NFV () => nfvstr NFV_str_tuple
+    FFI tupl3 => FFI_fu tupl3 (**(ffistr FFI_str_tuple)**)
+  | NFV tupl4 => NFV_fu tupl4 (**(nfvstr NFV_str_tuple)**)
+  |  varIsOf tupl2 =>  varIsOf_fu tupl2
+  | termIsOf tupl2 => termIsOf_fu tupl2
 end
 );
 
@@ -10374,7 +10468,7 @@ fun Rule_show (r:Rule) : unit = (
     (*
     val _ = print_endl(")))))))))");
     *)
-    val _ = print_endl("");
+    (*val _ = print_endl("");*)
   in
     ()
   end

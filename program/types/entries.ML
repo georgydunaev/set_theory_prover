@@ -224,7 +224,7 @@ fun Generalisation_rul_entry () : Entry =
 (*** 3) Set/class-theoretic foundations of mathematics ***)
 
 
-fun class_comprehension_rul_entry () : Entry =
+fun class_comprehension_rul_entry1 () : Entry =
 {
   field_title       = "Class comprehension",
   field_yty         = YRul,
@@ -233,6 +233,14 @@ fun class_comprehension_rul_entry () : Entry =
   field_cmd         = Unit_id
 };
 
+fun class_comprehension_rul_entry2 () : Entry =
+{
+  field_title       = "Class comprehension",
+  field_yty         = YRul,
+  field_data        = DRul (class_comprehension_rul),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
 
 fun isSet_def_entry () : Entry = (
 {
@@ -1310,7 +1318,8 @@ fun allPredEntriesU () : (unit -> Entry) list = (
 
 fun allClassEntriesU () : (unit -> Entry) list = (
   [
-    class_comprehension_rul_entry,
+(*  class_comprehension_rul_entry1,*)
+    class_comprehension_rul_entry2,
     isSet_def_entry,
     isProper_def_entry,
     (*

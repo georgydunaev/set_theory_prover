@@ -1,7 +1,21 @@
 PolyML.print_depth 1000;
+
 fun print_endl s = print (s^"\n")
+
 exception excErr of string
+
 fun ERROR s = (raise (excErr s));
+
+fun runSafely f x = (
+   SOME (f x)
+   handle e =>
+     (
+       print ("Exception Name = " ^ General.exnName e ^ "\n");
+       print ("Exception: " ^ General.exnMessage e ^ "\n");
+       NONE
+     )
+);
+
 
 (*-----------------------------*)
 (*-----------------------------*)

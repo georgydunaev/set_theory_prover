@@ -946,6 +946,39 @@ struct
 
 end
 
+val sidconFFI = (FFI ((EVar GlobVar.vt),(EVar GlobVar.vX),(EVar GlobVar.vx),(EVar GlobVar.vphi)));
+
+val sidconNFV = (NFV ((EVar GlobVar.vX),(EVar GlobVar.vx),(EVar GlobVar.vbeta)));
+
+(* *)
+
+(** orig
+val sidconxvar = (varIsOf
+   (
+     (EVar GlobVar.vx),
+     TVariable
+     (*(EVar GlobVar.vX)*)
+   )
+);
+**)
+
+val sidconxvar = (termIsOf 
+  (
+    (EVar GlobVar.vx), 
+    TVariable
+  )
+);
+
+
+val sidconphifm = (termIsOf 
+  (
+    (EVar GlobVar.vphi), 
+    TFm
+  )
+);
+
+(* *)
+
 fun FI_rul () : Rule = (
   let
     open GlobVar;
@@ -971,7 +1004,7 @@ fun FI_rul () : Rule = (
 **)
     val _ = print_endl ("");
     **)
-    val ur = ("FI", [FFI ()], [], PREDICATE_FORMULAS.Fxphi_to_phitx);
+    val ur = ("FI", [sidconFFI], [], PREDICATE_FORMULAS.Fxphi_to_phitx);
   in
     ur
   end
@@ -1013,8 +1046,9 @@ fun EI_rul () : Rule = (
     (*val _ = Thm_show res;*)
     val _ = print_endl ")))))))))";
     val _ = print_endl ("");
-*)
-    val ur = ("EI", [FFI ()], [], PREDICATE_FORMULAS.phitx_to_Exphi);
+*)  
+
+    val ur = ("EI", [sidconFFI], [], PREDICATE_FORMULAS.phitx_to_Exphi);
   in
     ur
   end
@@ -1051,7 +1085,7 @@ fun FA_rul () : Rule = (
       )))
     );
     (*B1*)
-    val ur = ("FA", [NFV ()], [BtoA], B_to_FxA);
+    val ur = ("FA", [sidconNFV], [BtoA], B_to_FxA);
   in
     ur
   end
@@ -1086,7 +1120,7 @@ fun EA_rul () : Rule = (
       )))
     );
     (*B2*)
-    val ur = ("EA", [NFV ()], [AtoB], ExA_to_B);
+    val ur = ("EA", [sidconNFV], [AtoB], ExA_to_B);
   in
     ur
   end
@@ -1147,14 +1181,105 @@ fun Generalisation_rul () : Rule = (
 );
 
 
+fun class_comprehension_rul () = (
+  let
+    open GlobVar
+
+    val xinccxphi : Truth.Expression = (
+      (EInject (HP (TpIn
+      (
+        (EVar 
+          (IVariable_t 
+            (EVar
+              GlobVar.vx
+            )
+          )
+        )
+      (*
+      (EInject (HC (CpSets
+      )))
+      *)
+      ,
+        (EInject (HC (CpKappa ((*EInject*) ((*HQuote*) 
+(**
+(Fm_TyBound_id (TyBound_id ((**AnyBind**)
+      (
+        (TyVariable_id (vx,TClass))
+      ,
+        (EInject (HP (TpTop)))
+      )
+)))
+**)
+(Fm_LBound_id (LBound_id ((**AnyBind**)
+      (
+        (*(LVariable_id vx)*)
+        (LVariable_id (IVariable_t (EVar vx)))
+      ,
+        (*
+        (EInject ((*HQuote*) ((*EInject*) (HP (TpTop)))))
+        *)
+        (EAnti 
+          (EVar
+            GlobVar.vphi
+          )
+        )
+      )
+)))
+
+
+        )))))
+      )
+      )))
+    );
+    
+    val anvxset = (
+      (EInject (HP (TpSet
+      (
+        (*(EAnti (EVar GlobVar.vphi))*)
+        (EVar (IVariable_t (EVar 
+          GlobVar.vx
+        )))
+      )
+      )))
+    );
+    
+    val con = (
+      (EInject (HP (TpAnd
+      (
+        anvxset
+      ,
+        (EAnti (EVar GlobVar.vphi))
+      )
+      )))
+    );
+
+    val f = (
+      (EInject (HP (TpIff
+      (
+        xinccxphi
+      ,
+        con
+      )
+      )))
+    );
+
+    val ur =
+      ("CCR", [sidconxvar, sidconphifm], [], f);
+  in
+    ur
+  end
+);
+
 fun class_comprehension_rul_show () = (
   let
     open GlobVar;
+
+
     
     val res = (
     
     );
-    val _ = print_endl ("(((((((((");
+    (*val _ = print_endl ("(((((((((");*)
 (*
     val _ = print_endl nfvstr;
     val _ = print_endl "asm : A";
@@ -1164,17 +1289,17 @@ fun class_comprehension_rul_show () = (
     val _ = print_endl ("------------------------------------------  (CCR)");
     (*val res = (inference arg);*)
     val _ = print_endl (
- "res : ((x"
+ "(({|x|}"
  ^sIn
- ^"{ x |[|"^sphi^"|]}) <-> ((x set)/\\[|"^sphi^"|]))"
+ ^"{ {|x|} |[|"^sphi^"|]}) <-> (({|x|} set)/\\[|"^sphi^"|]))"
     );
 (**
     val _ = print "res : ";
     val _ = Truth.Expression.show res;
 **)
     (*val _ = Thm_show res;*)
-    val _ = print_endl (")))))))))");
-    val _ = print_endl ("");
+    (*val _ = print_endl (")))))))))");*)
+    (*val _ = print_endl ("");*)
   in
     ()
   end
@@ -3766,11 +3891,12 @@ fun simple_if_then_else_def_entry_show () = (
     val varused = IVariable_t (EVar vv);
 
     val _ = print_endl (
-        "(ToDo: "
+        "\r"
+      ^ "(ToDo: "
       ^ (strquote "simple_if")
       ^ ", a non-dependent type-theoretic verison of the conditional, which works not only for Class, but also for any other type)"
     );
-    val _ = print_endl ("");
+    (*val _ = print_endl ("");*)
   in
     ()
   end
@@ -3786,11 +3912,12 @@ fun dependent_if_then_else_def_entry_show () = (
     
 
     val _ = print_endl (
-        "(ToDo: Add "
+        "\r"
+      ^ "(ToDo: Add "
       ^ (strquote "typeof(if b then t1 else t2) := [| simple_if b then typeof(t1) else typeof(t2) fi |]")
       ^ "; simple_if is an instance using polymorphic over one metatype variable; The expression inside [|-|] brackets has type Type.)"
     );
-    val _ = print_endl ("");
+    (*val _ = print_endl ("");*)
   in
     ()
   end
@@ -3870,7 +3997,7 @@ fun value_def_entry_fm () = (
             )))
     );
 
-    val f(*_value_def*) : Truth.Expression = (
+    val f : Truth.Expression = (
       (Fora (TyVariable_id (vF,TClass))
       (Fora (TyVariable_id (va,TClass))
       (EInject (HP (TpEq
@@ -4340,7 +4467,7 @@ fun nat_num_models_entry_show () = (
     val _ = print_endl ("Def.:  (2:Class) = "  ^ sc2);
     val _ = print_endl ("Def.:  (3:Class) = "  ^ sc3);
     val _ = print_endl ("Def.:  ...");
-    val _ = print_endl ("");
+    (*val _ = print_endl ("");*)
 
   in
     ()
@@ -4385,22 +4512,20 @@ fun classlist_entry_show () = (
     val _ = print_endl ("Def.:  pr1(L) = { a | ({{{a}},1} "^sIn^" L)}");
     val _ = print_endl ("Def.:  pr2(L) = { b | ({{{b}},2} "^sIn^" L)}");
     val _ = print_endl ("Def.:  ...");
-    val _ = print_endl ("");
     (*
     val _ = print_endl ("Def.:     nil = []");    
     val _ = print_endl ("Def.:     nil = []");
     *)   
     (** TODO LATER
-    val _ = print_endl ("Def.:  X :: L = write(push(L),X)");
     val _ = print_endl ("");
+    val _ = print_endl ("Def.:  X :: L = write(push(L),X)");
+
     **)
 
-
     (** maybe todo change
-    val _ = print_endl ("Def.:  (a,b) = {{a,a},{a,b}}");
     val _ = print_endl ("");
-    **)    
-
+    val _ = print_endl ("Def.:  (a,b) = {{a,a},{a,b}}");
+    **)
   in
     ()
   end
@@ -4552,9 +4677,9 @@ fun binary_union_def_entry_fm () = (
 
 fun binary_union_def_entry_cmd () = (
   let
+    val _ = print_endl ("");
     val _ = print_endl ("Special Def.:  (x "^sBinUnion^" y) = "^sUnion^"{x,y}                                       ( bad def)");
     val _ = print_endl ("General Def.:  (A "^sBinUnion^" B) = { z | (z "^sIn^" A) "^sOr^" (z "^sIn^" B)}                     (good def)");
-    val _ = print_endl ("");
   in
     ()
   end
@@ -4694,12 +4819,9 @@ fun omega_def_entry_fm () = (
 
 fun omega_def_entry_cmd () = (
   let
-    val _ = print_endl ("Special Def.:            "^sOmega^"  =  "^sInter^"{ q | Ind(q) }                        ( bad def)");
-    
-    
-    val _ = print_endl ("General Def.:  "^sFora^" x, (x "^sIn^" "^sOmega^") "^sIff^" ("^sFora^"  Q,  Ind(Q) "^sImpl^" (x "^sIn^" Q))               (good def)");
     val _ = print_endl ("");
-
+    val _ = print_endl ("Special Def.:            "^sOmega^"  =  "^sInter^"{ q | Ind(q) }                        ( bad def)");
+    val _ = print_endl ("General Def.:  "^sFora^" x, (x "^sIn^" "^sOmega^") "^sIff^" ("^sFora^"  Q,  Ind(Q) "^sImpl^" (x "^sIn^" Q))               (good def)");
   in
     ()
   end
@@ -5511,7 +5633,7 @@ fun generalisation_def_entry_show () = (
     );
 
     val f002 = (
-      Holds
+      (Holds
       (EInject (HA (ApStmt (Wau, localctx, (Fm_EQuote 
       
       (
@@ -5528,6 +5650,7 @@ fun generalisation_def_entry_show () = (
       )
 
       )))))
+      )
     );
     
     val f : Truth.Expression = (
@@ -5591,7 +5714,7 @@ fun generalisation_def_entry_show () = (
     val _ = print_endl (
       "(A theory "^sWau^" is assumed here to contain only formulas without free variables, so the variable x has no free occurences in any formula of a set of formulas [|Dec(Theory.Expression)(W)|]. (Strictly: even if the type is different from X?) )"
     );
-    val _ = print_endl ("");
+    (*val _ = print_endl ("");*)
 
     val _ = (show_types:=show_types_saved);
   in
@@ -5614,7 +5737,7 @@ fun conecessitation_def_entry_show () = (
     val _ = print_endl (
       "If a formula < "^sFau^","^sGamma^sDerives^sphi^"> is derived in "^sFau^" from the empty context, then the formula "^sphi^" is derived in "^sFau^" from the context "^sGamma^"."
     );
-    val _ = print_endl ("");
+    (*val _ = print_endl ("");*)
     val _ = (show_types:=show_types_saved);
   in
     ()
@@ -5874,9 +5997,9 @@ fun example_Loeb () = (
 
 fun example_SecondIncompleteness () = (
   let
-    val f001 = Holds
+    val f001 = Holds (
       (EInject (HA (ApStmt (Tau, ectx, (Fm_EQuote Bot)))))
-    ;
+    );
     val f002 = Neg f001;
     val f003 = Holds (Stmt_Expression Tau ectx (Fm_EQuote f002));
     val f004 = Holds (Stmt_Expression Tau ectx (Fm_EQuote Bot) );
