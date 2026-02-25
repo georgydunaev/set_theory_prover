@@ -716,8 +716,10 @@ fun MP_rul () : Rule = (
 
 (***************************************************)
 
+(*** 2) Predicate logic ***)
+
     val TX = (EAnti (EVar GlobVar.vX));
-    val myvx = IVariable_t (EVar vx);
+    val myvx = (IVariable_t (EVar vx));
 
 val (
    (FxA    :Truth.Expression.t)
@@ -965,7 +967,7 @@ val sidconxvar = (varIsOf
 val sidconxvar = (termIsOf 
   (
     (EVar GlobVar.vx), 
-    TVariable
+    TName(*TVariable*)
   )
 );
 
@@ -1270,6 +1272,7 @@ fun class_comprehension_rul () = (
   end
 );
 
+(***
 fun class_comprehension_rul_show () = (
   let
     open GlobVar;
@@ -1303,11 +1306,11 @@ fun class_comprehension_rul_show () = (
   in
     ()
   end
-
 );
+***)
 
 
-(*** 2) Predicate logic ***)
+
 
 
 fun class_comprehension_meta_axm_fm () = (

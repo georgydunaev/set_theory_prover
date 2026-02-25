@@ -223,15 +223,16 @@ fun Generalisation_rul_entry () : Entry =
 
 (*** 3) Set/class-theoretic foundations of mathematics ***)
 
-
+(**
 fun class_comprehension_rul_entry1 () : Entry =
 {
   field_title       = "Class comprehension",
   field_yty         = YRul,
-  field_data        = DShow (class_comprehension_rul_show),
+  field_data        = DShow ( ? class_comprehension_rul_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
+**)
 
 fun class_comprehension_rul_entry2 () : Entry =
 {
@@ -372,9 +373,10 @@ fun extensionality_axm_entry () : Entry =
 fun intensionality_axm_entry () : Entry =
 {
   field_title       = (
-      (strquote
-      "Intensionality(admissible)"(**)
-      )
+        (strquote
+         "Intensionality"
+        )
+      ^ "(admissible)"
     ),
   field_yty         = YAxm,
   field_data        = DFm (intensionality_axm_fm),
@@ -710,9 +712,9 @@ fun less_def_entry () : Entry =
   field_title       = (
         ""
       ^ (strquote 
-        "(Strictly) smaller"
+        "Is (strictly) smaller"
         )
-      ^ " relation"
+      ^ " binary relation"
     ),
   field_yty         = YDef,
   field_data        = DFm (less_def_entry_fm),
@@ -945,7 +947,7 @@ fun ord_omega_thm_entry () : Entry =
 fun omega_in_on_thm_entry () : Entry =
 {
   field_title       = (
-      sOmega ^ " is in a class of ordinal numbers"
+      sOmega ^ " is in the class of all ordinal numbers(=sets)"
     ),
   field_yty         = YThm,
   field_data        = DFm (omega_in_on_thm_entry_fm),

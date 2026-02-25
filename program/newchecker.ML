@@ -3634,11 +3634,22 @@ fun Constructors_dStr_mk f_Huge_Col_Expre_dStr dsz co =
    (
      (*apply_synonym*)
      (* todo? Keep 2 strings simulatenuously? *)
-     (
-       (Huge.Col.Expression.dStr dsz lce)
+     let
+       val s1 = (Huge.Col.Expression.dStr dsz lce)
+       val s2 = (sco "Expression")
+     in
+       if 
+         (lce = TTruth)
+       then
+         (sco "Fm")
+       else
+       (
+         s1
          ^"."^
-       (sco "Expression")
-     )
+         s2
+       )
+       
+     end
    )
   | UVariable => (sco "Variable")
   | UTyVariable => (sco "TyVariable")
@@ -10131,8 +10142,8 @@ fun THENL (t1:Tactic)(tali:Tactic list) : Tactic = (
     val (gl, va) : Goal list * Validation = (t1 g)
     val resl : (Goal list * Validation) list =
       map (fn (x,y)=> (x y)) (ListPair.zipEq (tali,gl))
-    val gls : Goal list list = map fst resl
-    val vs : Validation list = map snd resl
+    val gls   : Goal list list = map fst resl
+    val vs    : Validation list = map snd resl
     val retgl : Goal list = flatten gls
     val retva : Validation = THENL_construct_validation va gls vs
   in
@@ -10151,6 +10162,7 @@ fun THEN (t1:Tactic)(t2:Tactic) : Tactic = (
   end
 );
 *)
+
 val op >| = (fn (x,y) => THENL x y);
 infix >|
 
@@ -10315,39 +10327,64 @@ datatype Entry_Sort =
 **)
 
 datatype SideCond = (**WIP**)
-  FFI of (Class.Expression.Expression * Huge.Col.Expression * Variable.Expression * Truth.Expression.Expression)
-| NFV of (Huge.Col.Expression * Variable.Expression * Truth.Expression.Expression)
-| varIsOf of (Variable.Expression * Huge.Col.Expression)
-| termIsOf of (Large.Term.Expression * Huge.Col.Expression)
+  FFI      of (
+                 Class.Expression.Expression 
+               * Huge.Col.Expression
+               * Variable.Expression
+               * Truth.Expression.Expression
+              )
+| NFV      of (
+                  Huge.Col.Expression
+                * Variable.Expression
+                * Truth.Expression.Expression
+              )
+| varIsOf  of (
+                  Variable.Expression
+                * Huge.Col.Expression
+              )
+| termIsOf of (
+                  Large.Term.Expression
+                * Huge.Col.Expression
+              )
 ;
 
+fun sideconbrackets s = (string_termantiq (SOME (ref Color_Off)) s);
+
 fun varIsOfstr (str_ve,str_lte) = (
-    "["
-  ^ "("
-  ^ ( str_ve)
-  ^ ":"
-  ^ (str_lte)
-  ^ ")"
-  ^ "]"
+  let
+    val s = (str_ve ^ ":" ^ str_lte)
+    val s = (  "("  ^  s  ^  ")"   )
+    (*del
+    val s =  "[" ^ s ^ "]"
+    *)
+    val s = sideconbrackets s
+  in
+    s
+  end
 );
 
 (*
 fun nfvstr (str_X, str_x, str_beta) = (
 **)
 fun termIsOfstr (str_lte,str_hce) = (
-    "["
-  ^ "("
-  ^ str_lte
-  ^ ":"
-  ^ str_hce
-  ^ ")"
-  ^ "]"
+  let
+    val s = (str_lte ^ ":" ^ str_hce)
+    val s = (   "("  ^  s  ^  ")"   )
+    val s = sideconbrackets s
+  in
+    s
+  end
 );
 
 fun ffistr (str_t,str_X,str_x,str_phi) = (
   (* "[(typeof(" ^ str_t ^ ") = " ^ str_X ^ ")]\n"
   ^ *)
-    "[" ^ str_t ^ " is free for substitution instead of all free occurences of the variable " ^ str_x ^ " in formula " ^ str_phi ^ "]"
+  let
+    val s = (str_t ^ " is free for substitution instead of all free occurences of the variable " ^ str_x ^ " in formula " ^ str_phi)
+    val s = sideconbrackets s
+  in
+    s
+  end
 );
 
 (**
@@ -10361,13 +10398,19 @@ fun ffistr (str_t,str_X,str_x,str_phi) = (
 **)
 
 fun nfvstr (str_X, str_x, str_beta) = (
-    "[variable "
+  let
+    val s = (
+    "variable "
   ^ str_x 
   ^ " of type "
   ^ str_X 
   ^ " does not occure free in formula "
   ^ str_beta
-  ^ "]"
+    )
+    val s = sideconbrackets s
+  in
+    s
+  end
 );
 (*
 Class.Expression.Expression * Huge.Col.Expression * Variable.Expression * Truth.Expression.Expression
@@ -10414,7 +10457,7 @@ fun varIsOf_fu (evx,evX) : string = (
 
 fun termIsOf_fu (et,evX) : string = (
   let 
-    val str_et    =       Large.Term.Expression.dStr dStr_init et;
+    val str_et   =       Large.Term.Expression.dStr dStr_init et;
     val str_X    =         Huge.Col.Expression.dStr dStr_init evX;
     val termIsOf_str_tuple = (str_et, str_X)
   in

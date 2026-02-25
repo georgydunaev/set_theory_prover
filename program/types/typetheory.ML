@@ -18,7 +18,13 @@ datatype 'a MyId =
 
 datatype ('a,'b) MyBinaryProduct_t =
   MyBinaryProduct_id of 'a * 'b;
+  
+(**
+Functions for arbitrarily deep nested expressions?
+Q |- < T |- < (T |- phi) -> [|phi|] > -> (T |- phi) >
 
+
+**)
 
 
 
