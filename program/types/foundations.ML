@@ -21,7 +21,12 @@ val strquote = string_textquote NONE;
       end
     );
 
-
+    val locavari = 
+          (IVariable_t 
+            (EVar
+              GlobVar.vx
+            )
+          )
 
 val empctx = (
     (EInject (Ctx_Expre_id ((*EInject*) (HL (
@@ -849,6 +854,8 @@ val (
           (EVar vt)
           )))
           ***)
+          
+          (*** REJECTED?: NO TYPE NEEDED?
           (EInject (HLT (VTyVa    (** i.e. a class-term is given **)
           (
             (EVar vt)
@@ -856,6 +863,9 @@ val (
             (*TX*) ((EVar vX))
           )          
           )))
+          ***)
+          (EVar vt)
+          
         ,
           ((*EAnti*) (EVar
           GlobVar.vx
@@ -1187,15 +1197,12 @@ fun class_comprehension_rul () = (
   let
     open GlobVar
 
+   
     val xinccxphi : Truth.Expression = (
       (EInject (HP (TpIn
       (
-        (EVar 
-          (IVariable_t 
-            (EVar
-              GlobVar.vx
-            )
-          )
+        (EVar
+          locavari
         )
       (*
       (EInject (HC (CpSets
@@ -1215,7 +1222,8 @@ fun class_comprehension_rul () = (
 (Fm_LBound_id (LBound_id ((**AnyBind**)
       (
         (*(LVariable_id vx)*)
-        (LVariable_id (IVariable_t (EVar vx)))
+        (*(LVariable_id (IVariable_t (EVar vx)))*)
+        (LVariable_id locavari)
       ,
         (*
         (EInject ((*HQuote*) ((*EInject*) (HP (TpTop)))))
@@ -1325,10 +1333,13 @@ fun class_comprehension_meta_axm_fm () = (
         (EInject (HC (CpKappa ((*EInject*) ((*HQuote*) 
           (Fm_LBound_id (LBound_id ((**AnyBind**)
           (
+            (*
             (LVariable_id vx)
+            *)
+            (LVariable_id locavari)
           ,
             (EAnti
-            (EVar vphi)
+              (EVar vphi)
             )
           )
           )))
@@ -1928,7 +1939,9 @@ fun extensionality_axm_fm () = (
   end
 );
 
-
+fun EIn p = (EInject (HP (TpIn p )));
+fun EEq p = (EInject (HP (TpEq p )));
+(*...*)
 
 fun intensionality_axm_fm () = (
   let
@@ -1941,11 +1954,13 @@ fun intensionality_axm_fm () = (
           (Fora (TyVariable_id (vW,TClass))  
       (EInject (HP (TpIff
       (
-          (EInject (HP (TpIn (
+          (EInject (HP (TpIn
+          (
             (EVar vX)
           ,
             (EVar vW)
-          ))))
+          )
+          )))
       ,
           (EInject (HP (TpIn (
             (EVar vY)
@@ -5715,7 +5730,7 @@ fun generalisation_def_entry_show () = (
     *)
 
     val _ = print_endl (
-      "(A theory "^sWau^" is assumed here to contain only formulas without free variables, so the variable x has no free occurences in any formula of a set of formulas [|Dec(Theory.Expression)(W)|]. (Strictly: even if the type is different from X?) )"
+      "(A theory " ^ sWau ^ " is assumed here to contain only formulas without free variables, so the variable x has no free occurences in any formula of a set of formulas [|Dec(Theory.Expression)(W)|]. (Strictly: even if the type is different from X?) )"
     );
     (*val _ = print_endl ("");*)
 
@@ -5777,14 +5792,18 @@ fun example_Feature_elementary () = (
     val _ = newsubsection (
       "Elementary theorems"
     );
-
+    (**OK
     val _ = print "th5 : ";
+    **)
     val _ = Thm_show th5;
 
-
+    (**OK
     val _ = print "th1 : ";
+    **)
     val _ = Thm_show th1;
+    (**OK
     val _ = print "th2 : ";
+    **)
     val _ = Thm_show th2;
     val _ = print_endl ("");
     val _ = (show_types:=show_types_saved);
@@ -5806,15 +5825,20 @@ fun example_Feature_inference () = (
       "An example of inference rule"
     );
 
-
+    (**OK
     val _ = print_endl "(((((((((";
     val _ = print "th5 : ";
+    **)
     val _ = Thm_show arg;
     val _ = print_endl "------------------------------------------  (def_to_intro th2)";
     val res = (inference arg);
+    (**OK
     val _ = print "res : ";
+    **)
     val _ = Thm_show res;
+    (**OK
     val _ = print_endl ")))))))))";
+    **)
     val _ = print_endl ("");
     val _ = (show_types:=show_types_saved);
     (**val _ = print_endl ("");**)
@@ -5836,7 +5860,9 @@ fun example_Feature_deduction () = (
 
     val res = (inference arg);
     val res2 = ImplR res;
+    (**OK
     val _ = print "res2 : ";
+    **)
     val _ = Thm_show res2;
 
     val res2 = Omnis res2;

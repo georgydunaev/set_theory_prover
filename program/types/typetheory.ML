@@ -138,7 +138,7 @@ datatype
   | Us_Variable      of 'Huge_Col_EXPRESSION (** special case **)
   | UType (** the stored type of all availible large collections' expressions **)
   | UTerm (** the stored type of all availible large terms' expressions **)
-  | ULOE (** the stored type of all availible large objects' expressions **)
+  | ULOE  (** the stored type of all availible large objects' expressions **)
 ;
 
 (** for the "Set" universe, and for "Set.Expression" type **)
@@ -160,9 +160,14 @@ datatype
     (**** Pre-defined conglomerates: ****)
     OpWoInPr (** temporary **)
   | OpLOST (** for debug purposes **)
-  
+(**
+here ? or better to "Huge_Type"? (same as Large_Obj vs Large_Term)
+  | OpTypeOf of Large_Obj_EXPRESSION
+
+**)
 (**** DELETED, KEPT FOR INFO
-  | OpTruth (** corresponds to
+  | OpTruth
+    (** corresponds to
       "(lam C, (C subset of { {} } ) )", 
       but may be better to keep underspecified
     **)
@@ -370,6 +375,7 @@ datatype
   (** Large types: **)
     VFamily     of  'Family_EXPRESSION
   | VClass      of  'Class_EXPRESSION
+  (***!!! TODO: RM VTyVa !!!***)
   | VTyVa       of  'Variable * 'TyVa__Huge_Col_EXPRESSION
 (**
   | VX of 'Large_Obj_EXPRESSION

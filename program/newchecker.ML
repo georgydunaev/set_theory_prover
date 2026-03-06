@@ -10380,7 +10380,18 @@ fun ffistr (str_t,str_X,str_x,str_phi) = (
   (* "[(typeof(" ^ str_t ^ ") = " ^ str_X ^ ")]\n"
   ^ *)
   let
-    val s = (str_t ^ " is free for substitution instead of all free occurences of the variable " ^ str_x ^ " in formula " ^ str_phi)
+    val s = (
+        "term"
+      ^ " "
+      ^ str_t
+      ^ " "
+      ^ "is free for substitution instead of"
+      ^ " all samely typed free occurences of the variable "
+      ^ str_x
+      ^ " "
+      ^ "in the formula"
+      ^ " "
+      ^ str_phi)
     val s = sideconbrackets s
   in
     s
@@ -10399,14 +10410,30 @@ fun ffistr (str_t,str_X,str_x,str_phi) = (
 
 fun nfvstr (str_X, str_x, str_beta) = (
   let
+    (*
     val s = (
-    "variable "
-  ^ str_x 
-  ^ " of type "
-  ^ str_X 
-  ^ " does not occure free in formula "
-  ^ str_beta
+        "variable "
+      ^ str_x 
+      ^ " of type "
+      ^ str_X 
+      ^ " does not occure free in formula "
+      ^ str_beta
     )
+    *)
+    val s = (
+        "name"
+      ^ " "
+      ^ str_x 
+      ^ " "
+      ^ "does not occure free as a variable of type"
+      ^ " "
+      ^ str_X 
+      ^ " "
+      ^ "in formula"
+      ^ " "
+      ^ str_beta
+    )
+
     val s = sideconbrackets s
   in
     s
@@ -10421,9 +10448,9 @@ FFI_fu ((EVar GlobVar.vt),(EVar GlobVar.vX),(EVar GlobVar.vx),(EVar GlobVar.vphi
 **)
 fun FFI_fu (evt,evX,evx,evphi) : string = (
   let 
-    val str_t = Class.Expression.Expression.dStr dStr_init evt;
-    val str_X = Huge.Col.Expression.dStr dStr_init evX;
-    val str_x = Variable.Expression.dStr dStr_init evx;
+    val str_t   = Class.Expression.Expression.dStr dStr_init evt;
+    val str_X   =         Huge.Col.Expression.dStr dStr_init evX;
+    val str_x   =         Variable.Expression.dStr dStr_init evx;
     val str_phi = Truth.Expression.Expression.dStr dStr_init evphi;
     val FFI_str_tuple = (str_t,str_X,str_x,str_phi)
   in
@@ -10473,10 +10500,10 @@ let
   **)
   (**
   open GlobVar
-  val str_X = Huge.Col.Expression.dStr dStr_init (EVar vX);
-  val str_t = Class.Expression.Expression.dStr dStr_init (EVar vt);
-  val str_x = Variable.Expression.dStr dStr_init (EVar vx);
-  val str_phi = Truth.Expression.Expression.dStr dStr_init (EVar vphi);
+  val str_X    =         Huge.Col.Expression.dStr dStr_init (EVar vX);
+  val str_t    = Class.Expression.Expression.dStr dStr_init (EVar vt);
+  val str_x    =         Variable.Expression.dStr dStr_init (EVar vx);
+  val str_phi  = Truth.Expression.Expression.dStr dStr_init (EVar vphi);
   val str_beta = Truth.Expression.Expression.dStr dStr_init (EVar vbeta);
   val FFI_str_tuple = (str_t,str_X,str_x,str_phi)
   val NFV_str_tuple = (str_X, str_x, str_beta)

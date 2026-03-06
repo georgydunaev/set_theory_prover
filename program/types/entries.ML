@@ -374,11 +374,11 @@ fun intensionality_axm_entry () : Entry =
 {
   field_title       = (
         (strquote
-         "Intensionality"
+          "Intensionality"
         )
       ^ "(admissible)"
     ),
-  field_yty         = YAxm,
+  field_yty         = YThm(**YAxm**),
   field_data        = DFm (intensionality_axm_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
@@ -405,9 +405,9 @@ fun heredity_axm_entry () : Entry =
 fun exponent_axm_entry () : Entry =
 {
   field_title       = (
-      (strquote
-        "Exponent"
-      )
+        (strquote
+          "Exponent"
+        )
       ^ "(powerclass of a set is also a set)"
     ),
   field_yty         = YAxm,
@@ -422,9 +422,9 @@ fun exponent_axm_entry () : Entry =
 fun regularity_axm_entry () : Entry =
 {
   field_title       = (
-      (strquote
-      "Regularity"
-      )
+        (strquote
+          "Regularity"
+        )
       ^ "(only universal class is equal to its powerclass)"
     ),
   field_yty         = YAxm,
@@ -612,7 +612,8 @@ fun is_singleton_def_entry () : Entry =
 fun is_set_valued_def_entry () : Entry =
 {
   field_title       = (
-      (strquote "Is set-valued")^" predicate"
+        (strquote "Is set-valued")
+      ^ " predicate"
     ),
   field_yty         = YDef,
   field_data        = DFm (is_set_valued_def_entry_fm),
@@ -727,7 +728,7 @@ fun size_limitation_axm_entry () : Entry =
 {
   field_title       = (
       (*"A statement related to the axiom of limitation of size"*)
-      "Size limitation axiom-related statement"
+      "Size limitation axiom related statement"
     ),
   field_yty         = YAxm,
   field_data        = DFm (size_limitation_axm_entry_fm),
