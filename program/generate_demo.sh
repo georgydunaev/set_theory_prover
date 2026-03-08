@@ -6,5 +6,6 @@ rlwrap polyc newchecker.ML
 ./a.out | aha --black --title "Demo" -w > htmloutput.html
 wkhtmltopdf htmloutput.html "pdfoutput.pdf"
 # wkhtmltopdf output.html "${QWSAQ}.pdf"
-cp htmloutput.html ../../georgydunaev.github.io/htmloutput.html
-#cp output.html ../../georgydunaev.github.io/index000.html
+# NO cp htmloutput.html ../../georgydunaev.github.io/htmloutput.html
+# NO cp pdfoutput.pdf ../../georgydunaev.github.io/pdfoutput.pdf
+# NO cp output.html ../../georgydunaev.github.io/index000.html
