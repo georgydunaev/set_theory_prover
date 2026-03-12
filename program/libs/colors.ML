@@ -261,7 +261,7 @@ end;
 val namecol = (
 let
   val fgcol    :int  = WHITE;
-  val bgcol    :int  = PURPLE;
+  val bgcol    :int  = BLUE;
   val fgintense:bool = true;
   val bgintense:bool = false;
 
@@ -271,7 +271,7 @@ let
   val underline:bool = false;
 
   val on       :bool = false;
-  val has_bg   :bool = false;
+  val has_bg   :bool = true;
 in
   makecolor 
   (fgcol:int) 
@@ -311,7 +311,7 @@ val sectypecolor3 = sectypecolor_f GREEN;
 
 val sectypecolor1 = sectypecolor_f YELLOW;
 val sectypecolor2 = sectypecolor_f PURPLE;
-val sectypecolor3 = sectypecolor_f WHITE (*CYAN*);
+val sectypecolor3 = sectypecolor_f GREEN (*CYAN*);
 
 
 val funccolor = (

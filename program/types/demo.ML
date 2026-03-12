@@ -162,7 +162,7 @@ fun example_AllMetalogical () = (
   let
     (**********************)
     val _ = newsection (
-      "Metalogical laws(WIP: don't trust this section: there are too much known errors here)"
+      "Metalogical laws(WIP: too much known errors in this section)"
     );
 
     val _ = ushowall allMetaEntriesU;

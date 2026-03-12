@@ -10616,10 +10616,10 @@ fun EntryToStr1 (e:Entry_Sort) : string = (
         " "
       ^ (
         case e of
-          YAxm => (axmcol ^ xAxm)
-        | YDef => (defcol ^ xDef)
-        | YThm => (thmcol ^ xThm)
-        | YRul => (rulcol ^ xRul)
+          YAxm => (axmcol ^ xAxm ^ Color_Off)
+        | YDef => (defcol ^ xDef ^ Color_Off)
+        | YThm => (thmcol ^ xThm ^ Color_Off)
+        | YRul => (rulcol ^ xRul ^ Color_Off)
         | _    => ("???")
         )
       ^ Color_Off
@@ -10683,9 +10683,9 @@ fun newsubsection_adv yty s = (
       ^ Color_Off
       (*^ sectypecolor*)
       ^ (EntryToStr1 yty)
+      ^ " "
       ^ namecol
       (*^ subsectioncolor *)
-      ^ " "
       ^ s
       ^ Color_Off
       ^ ":"
