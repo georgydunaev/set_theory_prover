@@ -223,7 +223,7 @@ val _ = print (text ^ "This is a test text." ^ Color_Off ^ "\n")
 *)
 val sectioncolor =
 let
-val fgcol    :int  = BLACK(*RED*)(*CYAN*);
+val fgcol    :int  = BLUE(*BLACK*)(*RED*)(*CYAN*);
 val bgcol    :int  = WHITE(*BLUE*);
 val fgintense:bool = false(*true*)(*true*);
 val bgintense:bool = false(*true*);

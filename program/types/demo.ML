@@ -162,7 +162,7 @@ fun example_AllMetalogical () = (
   let
     (**********************)
     val _ = newsection (
-      "Metalogical laws(WIP)"
+      "Metalogical laws(WIP: don't trust this section: there are too much known errors here)"
     );
 
     val _ = ushowall allMetaEntriesU;
@@ -267,6 +267,7 @@ fun main_DEMO() = (
         val timeanddate = Date.toString(Date.fromTimeLocal(Time.now()));
         val sCopyright = "(c)";
         val sCopyright = "\194\169";
+        val stripaname = "Obelisk";
     in
   use_color(); (**)
 (*
@@ -275,7 +276,7 @@ fun main_DEMO() = (
   print_endl ("===================================");
 *)
   print_endl ("====================================================================");
-  print_endl ("Demonstration of the [yet unnamed] proof assistant.");
+  print_endl ("Demonstration of the " ^ (strquote stripaname) ^ " proof assistant.");
   print_endl ("Variant: higher-order logic");
   print_endl (" Author: Georgy Dunaev");
 (*
