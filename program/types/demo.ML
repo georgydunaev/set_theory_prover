@@ -176,7 +176,7 @@ fun example_AllMetalogical () = (
 fun example_AllIncompletenessRelated () = (
   let
     val _ = newsection (
-      "Incompleteness-related statements"
+      "Incompleteness-related statements(WIP: too much known errors in this section)"
     );
 
     (**********************)

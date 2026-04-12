@@ -697,9 +697,9 @@ fun lesseq_def_entry () : Entry =
 {
   field_title       = (
         (strquote 
-          "Not larger"
+          "Is not strictly larger than"
         )
-      ^ " relation"
+      ^ " binary relation"
     ),
   field_yty         = YDef,
   field_data        = DFm (lesseq_def_entry_fm),
@@ -713,7 +713,7 @@ fun less_def_entry () : Entry =
   field_title       = (
         ""
       ^ (strquote 
-        "Is (strictly) smaller"
+        "Is strictly smaller than"
         )
       ^ " binary relation"
     ),

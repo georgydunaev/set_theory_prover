@@ -1,4 +1,22 @@
+(**
 
+Q: What is a consistency strength of the theory F?
+A: It is quite strong: (in the second inequality: < or ≤ ?)
+1) strength(ZFC) < strength(MK) ≤ strength(ZFC + one universe)
+2) T = MK ∪ {axGroth}  
+3) using HOL implies addition of countable amount of universes
+
+  ordstrength(T) = 
+= ordstrength( MK ∪ {axGroth))
+≤ ordstrength( MK ∪ {axGroth))
+≤ ordstrength(ZFC ∪ {axGroth)) + 1
+≤ (ordstrength(ZFC) + ω) + 1
+
+cardstrength(T) = | ordstrength(T)|
+    strength(T) =  cardstrength(T)
+
+
+**)
 
 fun id x = x;
 
