@@ -677,6 +677,21 @@ fun class_function_def_entry () : Entry =
   field_cmd         = Unit_id
 };
 
+(**injective**)
+
+fun injective_def_entry () : Entry =
+{
+  field_title       = (
+      (*"Predicate "*)""
+      ^ (strquote "Is injective")
+      ^ " predicate"
+    ),
+  field_yty         = YDef,
+  field_data        = DFm (injective_def_entry_fm),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
 
 fun function_def_entry () : Entry =
 {
@@ -1367,6 +1382,7 @@ fun allClassEntriesU () : (unit -> Entry) list = (
                 flat_def_entry,
               family_def_entry,
       class_function_def_entry,
+           injective_def_entry,
             function_def_entry,
 
               lesseq_def_entry,

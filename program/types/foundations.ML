@@ -3706,6 +3706,76 @@ fun class_function_def_entry_fm () = (
 );
 
 
+fun injective_def_entry_fm () = (
+  let
+    open GlobVar;
+
+    val ant = (
+          (EInject (HP (TpClassFunc
+            (EVar vF)
+          )))
+    );
+
+
+    val con1 = (
+          (EInject (HP (TpFamily
+            (EVar vF)
+          )))
+    );
+
+
+    val con2 = (
+          (EInject (HP (TpSetValued
+            (EVar vF)
+          )))
+    );
+
+    val con3 = (
+          (EInject (HP (TpInjective
+            (EVar vF)
+          )))
+    );
+    
+    val kon = (
+          (EInject (HP (TpAnd
+          (
+            con1
+          ,
+            con2
+          )
+          )))
+    );
+
+    val newkon = (
+          (EInject (HP (TpAnd
+          (
+            kon
+          ,
+            con3
+          )
+          )))
+    );
+
+    val newkon = kon;
+
+
+    val f(*_class_function_def*) : Truth.Expression = (
+      (Fora (TyVariable_id (vF,TClass))
+      (EInject (HP (TpIff
+      (
+        ant
+      ,
+        newkon
+      )
+      )))
+      )
+    );
+  in
+    f
+  end
+);
+
+
 fun function_def_entry_fm () = (
   let
     open GlobVar;

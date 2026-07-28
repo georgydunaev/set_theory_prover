@@ -281,8 +281,9 @@ fun main_DEMO() = (
   print_endl (" Author: Georgy Dunaev");
 (*
   print_endl ("  Email: georgedu***v@gm**l.com");
-*)
   print_endl ("  Email: georgedunaev@gmail.com");
+*)
+  print_endl ("  Email: contact@obelisk.mozmail.com");
   print_endl ("   Date: " ^ timeanddate ^ "");
   print_endl ("License: All rights reserved." ^ sCopyright ^ ""); (* "(c)" "&copy;" *)
   print_endl ("====================================================================");
