@@ -3659,12 +3659,6 @@ fun class_function_def_entry_fm () = (
             (EVar vF)
           )))
     );
-
-    val con3 = (
-          (EInject (HP (TpInjective
-            (EVar vF)
-          )))
-    );
     
     val kon = (
           (EInject (HP (TpAnd
@@ -3673,6 +3667,12 @@ fun class_function_def_entry_fm () = (
           ,
             con2
           )
+          )))
+    );
+(* no need here
+    val con3 = (
+          (EInject (HP (TpInjective
+            (EVar vF)
           )))
     );
 
@@ -3685,7 +3685,7 @@ fun class_function_def_entry_fm () = (
           )
           )))
     );
-
+*)
     val newkon = kon;
 
 
@@ -3711,7 +3711,7 @@ fun injective_def_entry_fm () = (
     open GlobVar;
 
     val ant = (
-          (EInject (HP (TpClassFunc
+          (EInject (HP (TpInjective
             (EVar vF)
           )))
     );
@@ -4192,9 +4192,8 @@ fun lesseq_def_entry_fm () = (
       )
       )))
     );
-    
+
     val kon = (
-      (Exis (TyVariable_id (vf,TClass))
       (EInject (HP (TpAnd
       (
         (EInject (HP (TpClassFunc
@@ -4216,8 +4215,32 @@ fun lesseq_def_entry_fm () = (
         )))
       )
       )))
+    );
+
+    val con3 = (
+          (EInject (HP (TpInjective
+            (EVar vf)
+          )))
+    );
+
+    val newkon = (
+          (EInject (HP (TpAnd
+          (
+            kon
+          ,
+            con3
+          )
+          )))
+    );
+
+    
+    val whole = (
+      (Exis (TyVariable_id (vf,TClass))
+        newkon
       )
     );
+
+
 
     val f(*_less_eq_def*) : Truth.Expression = (
       (Fora (TyVariable_id (vA,TClass))
@@ -4226,7 +4249,7 @@ fun lesseq_def_entry_fm () = (
       (
         ant
       ,
-        kon
+        whole(*newkon*)
       )
       )))
       )
@@ -4262,6 +4285,7 @@ fun less_def_entry_fm () = (
       )))
       )))
     );
+
 
     val f(*_less_def*) : Truth.Expression = (
       (Fora (TyVariable_id (vA,TClass))

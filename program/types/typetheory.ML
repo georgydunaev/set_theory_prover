@@ -691,8 +691,8 @@ datatype
   | TpConcentrated  of 'Class_EXPRESSION
   | TpFamily     of 'Class_EXPRESSION
   | TpSetValued  of 'Class_EXPRESSION
-  | TpInjective  of 'Class_EXPRESSION
   | TpClassFunc  of 'Class_EXPRESSION
+  | TpInjective  of 'Class_EXPRESSION
   | TpFunc       of 'Class_EXPRESSION 
   | TpSub        of 'Class_EXPRESSION * 'Class_EXPRESSION
   | TpLess       of 'Class_EXPRESSION * 'Class_EXPRESSION
