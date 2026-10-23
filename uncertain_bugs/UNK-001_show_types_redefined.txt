@@ -1,0 +1,13 @@
+UNK-001: `show_types` defined twice
+--------------------------------------
+File: program/newchecker.ML lines 1120 and 1122
+  val show_types : bool ref = ref false;   (* line 1120 *)
+  val show_types : bool ref = ref true;    (* line 1122 *)
+Observation: The second binding shadows the first, so the effective
+value is `true`. The first (`ref false`) appears to be dead code.
+Uncertainty: Was the first line meant to be removed, or is the
+redefinition intentional (e.g. a toggle left in by mistake)? I did not
+remove or change either line.
+Risk of changing: Low, but could flip a printing behavior somewhere
+(!show_types is read at lines 1202, 1313, 1348, 1418, 3372).
+Action: Decide whether to delete line 1120.

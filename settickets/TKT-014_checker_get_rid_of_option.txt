@@ -1,0 +1,10 @@
+TKT-014: checker.ML — get rid of option / todo:check
+-----------------------------------------------------
+File: program/checker.ML lines 1172, 1176
+Context:
+    (* todo: get rid of option *)
+    | _ => NONE (*todo:check*)
+Work: Review the function returning `option` at line ~1172; decide
+whether `option` can be eliminated and verify the `NONE` branch.
+Priority: Low.
+Status: Open.

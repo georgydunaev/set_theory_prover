@@ -1,0 +1,11 @@
+UNK-003: Unclear which `main()` is the real entry point
+-------------------------------------------------------
+Files:
+  program/newchecker.ML line 12102: fun main() = ( ... main_DEMO () ... )
+  program/demo_newchecker.ML line 4565 and 8020: two `fun main()` defs
+Observation: newchecker.ML's `main()` is commented out at the very end
+(`(* val _ = main () *)`), so nothing actually runs `main()` on load.
+There appear to be multiple `main` definitions across files.
+Uncertainty: Which file is the actual entry point, and how is the prover
+supposed to be started? (`rlwrap poly --use newchecker.ML` per comments.)
+Action: Do not change entry points without owner confirmation.

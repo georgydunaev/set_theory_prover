@@ -1,0 +1,13 @@
+TKT-001: Prover tactic AndR is unfinished (raises exception)
+--------------------------------------------------------------
+File: program/newchecker.ML  (around line 2504; also DEPRECATED copy at
+program/DEPRECATED/newchecker_discontinued_higherorderversion.ML ~2844)
+Context: program/checker.ML line 2504 has
+    val AndR = raise (exc "wiwiwi")(*AndR_stmt*); (** WIP UNFINISHED **)
+Issue: The right-conjunction introduction rule (AndR) is not implemented;
+calling it raises an exception with message "wiwiwi".
+Work: Implement AndR_stmt and wire it into the prover/tactic dispatcher.
+Priority: High (blocks proving conjunctions).
+Status: Open.
+Notes: Do not edit DEPRECATED/ copies. Verify against checker.ML equivalent
+which may contain the reference implementation.

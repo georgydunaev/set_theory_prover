@@ -1,0 +1,12 @@
+TKT-003: CImage case raises "work is in progress"
+--------------------------------------------------
+File: program/checker.ML line 1608
+Context:
+    | CImage (t1,t2) => (raise (excErr "work is in progress"))
+Issue: The image-of-a-set term constructor `CImage` is not implemented;
+any term involving image hits this raise.
+Work: Implement `CImage` simultaneous substitution (the commented-out
+line shows the intended shape: Option_map2 Image ...) and any related
+evaluation/printing.
+Priority: Medium.
+Status: Open.

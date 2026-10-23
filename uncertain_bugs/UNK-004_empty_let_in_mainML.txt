@@ -1,0 +1,18 @@
+UNK-004: Empty `let ... in () end` in main.ML
+------------------------------------------------
+File: program/libs/main.ML lines 3-5
+  fun main() = (
+    print_endl "main_begin";
+    (let
+    in
+      ()
+    end) handle
+      excErr msg => print ("Caught exception: " ^ msg ^ "\n");
+    print_endl "main_end";
+    ()
+  );
+Observation: The `let ... in () end` is an empty binding block; the
+`handle` is attached to the whole `(let...)`. It looks like leftover
+scaffolding.
+Uncertainty: Intentional placeholder or removable dead code? Harmless
+as-is. I did not change it.

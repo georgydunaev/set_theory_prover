@@ -1,0 +1,13 @@
+TKT-007: CClass / CEps acc-check return false (todo)
+-----------------------------------------------------
+File: program/checker.ML lines 1445 and 1447 (inside a commented-out
+`Term_acc_check`, but the pattern is mirrored elsewhere)
+Context:
+    | CClass (v, f) => false (* todo *)
+    | CEps (v, f) => false (* todo: "Fm_acc_check filter acc"*)
+Issue: Accumulator/free-variable checks for class and epsilon terms
+unconditionally return false and are marked todo.
+Work: Implement proper `acc`-checking for CClass and CEps so free
+variables inside bound scopes are tracked correctly.
+Priority: Medium.
+Status: Open.

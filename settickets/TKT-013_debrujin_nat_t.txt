@@ -1,0 +1,8 @@
+TKT-013: debrujin.ML — replace nat with Nat.t
+-----------------------------------------------
+File: program/debrujin.ML line 19
+Context: `Var of nat  (*todo: Nat.t*)`
+Work: Change the de Bruijn index representation from raw `nat` to the
+project's `Nat.t` abstraction for consistency.
+Priority: Low.
+Status: Open.

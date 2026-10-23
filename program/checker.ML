@@ -2501,7 +2501,7 @@ struct
   val OrL = OrL_stmt;
   val And1L = And1L_stmt;
   val And2L = And2L_stmt;
-  val AndR = raise (exc "wiwiwi")(*AndR_stmt*); (** WIP UNFINISHED **)
+  val AndR = raise (excErr "wiwiwi")(*AndR_stmt*); (** WIP UNFINISHED **)
 
   val NegL = NegL_stmt;
   val NegR = NegR_stmt;

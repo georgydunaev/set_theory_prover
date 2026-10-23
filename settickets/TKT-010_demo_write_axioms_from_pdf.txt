@@ -1,0 +1,8 @@
+TKT-010: demo_newchecker.ML — write all axioms from the PDF
+------------------------------------------------------------
+File: program/demo_newchecker.ML line 1041
+Context: `Todo: just write all axioms from the PDF here.`
+Work: Encode the Morse-Kelley set theory axioms (from the project PDF)
+into the prover as demonstrable theorems.
+Priority: Medium.
+Status: Open.

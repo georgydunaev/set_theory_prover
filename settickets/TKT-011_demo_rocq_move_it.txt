@@ -1,0 +1,8 @@
+TKT-011: demo_newchecker.ML — Rocq-related code needs to be moved
+------------------------------------------------------------------
+File: program/demo_newchecker.ML line 819
+Context: `(**** Rocq-related things (* TODO: MOVE IT*)`
+Work: Move the Rocq/Coq-related definitions out of demo_newchecker.ML
+into a proper location (or into program/roqc/).
+Priority: Low.
+Status: Open.

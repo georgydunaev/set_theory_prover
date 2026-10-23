@@ -1,0 +1,17 @@
+TKT-002: Simultaneous substitution may not be successful for terms
+--------------------------------------------------------------------
+File: program/checker.ML  (around lines 1477-1481 and 1508-1608)
+Context: comment block:
+    !!!!
+    todo: simultaneous substitution may not be successful for terms!!!
+    Remark: consider situation with several substitution of the same
+    variable!!! (might be forbidden)
+Issue: `Term_simsubst` / `Variable_simsubst` handle simultaneous
+substitution, but the comment warns it may fail when several
+substitutions of the same variable exist, or when bound-variable scopes
+interact with the substitution list.
+Work: Review `clean_rl`, `Bound_simsubst`, `Term_simsubst`,
+`Variable_simsubst` for correctness; either make simultaneous
+substitution sound or document/reject the forbidden cases.
+Priority: High (soundness of the core substitution engine).
+Status: Open.

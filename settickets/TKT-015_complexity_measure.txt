@@ -1,0 +1,9 @@
+TKT-015: Measure definition complexity (depth / constructor count)
+-------------------------------------------------------------------
+File: program/checker.ML line 4542
+Context: `Todo: measure the complexity of the definition in depth of
+amount of constructors/connectives`
+Work: Implement a complexity/size metric for formulas/definitions to
+support termination and pretty-printing heuristics.
+Priority: Low.
+Status: Open.

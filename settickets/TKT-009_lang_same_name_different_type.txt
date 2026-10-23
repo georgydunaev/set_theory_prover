@@ -1,0 +1,9 @@
+TKT-009: lang.ML — raise if variables of different type share a name
+---------------------------------------------------------------------
+File: program/lang.ML line 61
+Context: `(* todo: raise exception if variables of different type have
+    the same name *)`
+Work: Implement the name-clash check across differently-typed variables
+in the language frontend.
+Priority: Low.
+Status: Open.

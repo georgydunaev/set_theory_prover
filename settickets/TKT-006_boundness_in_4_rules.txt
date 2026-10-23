@@ -1,0 +1,10 @@
+TKT-006: Four rules need to process boundness
+-----------------------------------------------
+File: program/checker.ML line 1893 (and DEPRECATED copy at 2179)
+Context: `(* todo: make these 4 rules process the boundness ??* )`
+Issue: Four inference rules do not currently account for bound-variable
+processing, which can break alpha-equivalence / capture-avoiding
+substitution.
+Work: Identify the four rules and add boundness processing.
+Priority: Medium.
+Status: Open.

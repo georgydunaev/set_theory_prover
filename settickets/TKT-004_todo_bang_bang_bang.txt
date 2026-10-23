@@ -1,0 +1,9 @@
+TKT-004: Investigate (*TODO!!!*) marker in newchecker.ML
+---------------------------------------------------------
+File: program/newchecker.ML around line 3098 (checker.ML has the same
+marker at line 3098)
+Context: a bare `(*TODO!!!*)` comment with no further description.
+Work: Determine what this marker referred to, resolve it, or convert it
+into a properly described ticket.
+Priority: Low (investigation).
+Status: Open.
