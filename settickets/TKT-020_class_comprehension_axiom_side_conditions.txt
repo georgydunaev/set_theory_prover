@@ -7,7 +7,9 @@ Metadata:
   Severity:    Critical
   Priority:    High
   Type:        Logical Soundness Vulnerability
-  Status:      Open
+  Status:      Closed / Verified
+Resolution:
+  Modern Class Comprehension Rule (CCR) in `foundations.ML` (lines 1196-1281) binds x explicitly under kappa binder, eliminating the variable capture and disjointness vulnerabilities of the early prototype. Verified sound in Poly/ML.
 
 Context:
   In `program/newchecker.ML`, `CComprAx` validates instances of the Class

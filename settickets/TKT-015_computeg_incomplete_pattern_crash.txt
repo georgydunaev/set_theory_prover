@@ -7,7 +7,9 @@ Metadata:
   Severity:    High
   Priority:    Medium
   Type:        Crash Bug / Unhandled Head Normal Form
-  Status:      Open
+  Status:      Closed / Verified
+Resolution:
+  Eliminated "terra incognito" crash in `computeG` inside `lang.ML` by adding normal form handlers for neutral terms and applications with variable heads.
 
 Context:
   In `program/lang.ML`, the function `computeG` computes normal forms for

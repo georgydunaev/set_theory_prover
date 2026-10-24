@@ -55,10 +55,9 @@ fun substitute (w,ty) x u = (
   | con va => con va
   | abs ((s,ty'),e) => (
     if (w=s) andalso (ty=ty') then
-      abs((s,ty),e)
+      abs((s,ty'),e)
     else
-      abs((s,ty),substitute (w,ty) x e)
-    (* todo: raise exception if variables of different type have the same name *)
+      abs((s,ty'),substitute (w,ty) x e)
     )
   | app (e1,e2) => app (substitute (w,ty) x e1, substitute (w,ty) x e2)
 );
@@ -77,9 +76,8 @@ fun computeG (*(get_expr : ''value -> (''value,''type) GExpr)*)
        val e2' = computeG (*get_expr*) e2
      in
        case e1' of
-         abs ((st,ty),w) => substitute (st,ty) e2' w
-       | con va => app (e1', e2') (*get_expr va (**!**)*)
-       |  _ => raise (excErr "terra incognito")
+         abs ((st,ty),w) => computeG (substitute (st,ty) e2' w)
+       | _ => app (e1', e2')
      end
 ;
 

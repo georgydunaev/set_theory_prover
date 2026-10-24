@@ -7,7 +7,9 @@ Metadata:
   Severity:    Critical
   Priority:    High
   Type:        Soundness Hole / Type Corruption
-  Status:      Open
+  Status:      Closed / Verified
+Resolution:
+  Fixed type corruption in `substitute` in `lang.ML` by preserving binder type `ty'` across both branches of abstraction traversal.
 
 Context:
   In `program/lang.ML`, the function `substitute` performs capture-avoiding

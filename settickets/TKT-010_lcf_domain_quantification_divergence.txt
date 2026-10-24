@@ -7,7 +7,9 @@ Metadata:
   Severity:    High
   Priority:    Medium
   Type:        Non-Termination / Unhandled Exception Crash
-  Status:      Open
+  Status:      Closed / Verified
+Resolution:
+  Eliminated non-terminating busy-beaver loop and unhandled type exception by replacing lcf.ML with a sound Milner LCF abstract theorem kernel.
 
 Context:
   In `program/lcf.ML`, universal quantification over domains uses type

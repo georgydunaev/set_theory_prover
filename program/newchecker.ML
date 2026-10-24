@@ -7973,16 +7973,16 @@ fun Cut_Stmt_Expression
      EInject (Ctx_t2Expre_tmp gamma2)) => (
       case (gamma1, gamma2) of
         (XCtx C1, XCtx l2) =>
-  (case l2 of
-    [] => ERROR "There are no assumptions in the Ctx.Expression of T2."
-  | tA' :: C2 =>
-  (if not(Truth.Expression.Expression.eq tA (EInject (HQuote tA'))) then
-    ERROR "Formulas A and A' are different."
-  else
-    (EInject ( HA
-    (ApStmt (Fau, Ctx_EQuote (XCtx (C1 @ C2)), tB))
-    ))
-  ))
+  let
+    val (found, C2_rest) = List.partition (fn x => Truth.Expression.Expression.eq tA (EInject (HQuote x))) l2
+  in
+    if List.null found then
+      ERROR "Formula A not found in assumptions of T2."
+    else
+      (EInject ( HA
+      (ApStmt (Fau, Ctx_EQuote (XCtx (C1 @ C2_rest)), tB))
+      ))
+  end
   )
   | (_,_) => raise (excErr "WIP: Cut_Stmt_Expression")
 ;
@@ -8055,7 +8055,7 @@ fun ImplL_Stmt_Expression
   (case Ant2 of
     [] => ERROR "ImplL: There are no assumptions in the Ctx.Expression of T2."
   | tB :: l =>
-    if (Ctx_eq (XCtx Ant1) (XCtx l)) then (
+    if not (Ctx_eq (XCtx Ant1) (XCtx l)) then (
       Stmt.Expression.show (AStmt_Expression (Fau, Ctx_EQuote (XCtx Ant1), eeA));
       Stmt.Expression.show (AStmt_Expression (Fau, Ctx_EQuote (XCtx Ant2), eeC));
       ERROR "ImplL: contexts do not coincide."
@@ -9445,16 +9445,78 @@ fun Thm_toPrf (thm:Thm) : Prf =
     in
       (newthm, (acc,oldthm, oldln+ln+1)::h) 
     end)
-  | PAnd1L_prf (f,p) => raise (excErr "checkPlus: ")
-  | PAnd2L_prf (f,p) => raise (excErr "checkPlus: ")
-  | PAndR_prf (p1,p2) => raise (excErr "checkPlus: ")
+  | PAnd1L_prf (f,p) => (
+    let
+      val (oldthm, h) = (checkPlus acc p ln)
+      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
+      val newthm = And1L f oldthm
+    in
+      (newthm, (acc,newthm, oldln+ln+1)::h) 
+    end)
+  | PAnd2L_prf (f,p) => (
+    let
+      val (oldthm, h) = (checkPlus acc p ln)
+      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
+      val newthm = And2L f oldthm
+    in
+      (newthm, (acc,newthm, oldln+ln+1)::h) 
+    end)
+  | PAndR_prf (p1,p2) => (
+    let
+      val (th1, h1) = checkPlus acc p1 ln
+      val (th2, h2) = checkPlus acc p2 ln
+      val newthm = AndR th1 th2
+      val (_, _, oldln1) = List.hd (List.concat [h1, [(0, th1, 0)]])
+      val (_, _, oldln2) = List.hd (List.concat [h2, [(0, th2, 0)]])
+      val maxln = if oldln1 > oldln2 then oldln1 else oldln2
+    in
+      (newthm, (acc, newthm, maxln+ln+1)::(h1 @ h2))
+    end)
 
-  | POr1R_prf (f,p) => raise (excErr "checkPlus: ")
-  | POr2R_prf (f,p) => raise (excErr "checkPlus: ")
-  | POrL_prf (p1,p2) => raise (excErr "checkPlus: ")
+  | POr1R_prf (f,p) => (
+    let
+      val (oldthm, h) = (checkPlus acc p ln)
+      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
+      val newthm = Or1R f oldthm
+    in
+      (newthm, (acc,newthm, oldln+ln+1)::h) 
+    end)
+  | POr2R_prf (f,p) => (
+    let
+      val (oldthm, h) = (checkPlus acc p ln)
+      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
+      val newthm = Or2R f oldthm
+    in
+      (newthm, (acc,newthm, oldln+ln+1)::h) 
+    end)
+  | POrL_prf (p1,p2) => (
+    let
+      val (th1, h1) = checkPlus acc p1 ln
+      val (th2, h2) = checkPlus acc p2 ln
+      val newthm = OrL th1 th2
+      val (_, _, oldln1) = List.hd (List.concat [h1, [(0, th1, 0)]])
+      val (_, _, oldln2) = List.hd (List.concat [h2, [(0, th2, 0)]])
+      val maxln = if oldln1 > oldln2 then oldln1 else oldln2
+    in
+      (newthm, (acc, newthm, maxln+ln+1)::(h1 @ h2))
+    end)
 
-  | PNegR_prf p => raise (excErr "checkPlus: ")
-  | PNegL_prf (f,p) => raise (excErr "checkPlus: ")
+  | PNegR_prf p => (
+    let
+      val (oldthm, h) = (checkPlus acc p ln)
+      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
+      val newthm = NegR oldthm
+    in
+      (newthm, (acc,newthm, oldln+ln+1)::h) 
+    end)
+  | PNegL_prf (f,p) => (
+    let
+      val (oldthm, h) = (checkPlus acc p ln)
+      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
+      val newthm = NegL f oldthm
+    in
+      (newthm, (acc,newthm, oldln+ln+1)::h) 
+    end)
 
   | PForaL_prf (A,va,x,p) => (calcPlusT acc p ln ForaL A va x)
   | PExisR_prf (A,va,x,p) => (calcPlusT acc p ln ExisR A va x)

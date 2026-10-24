@@ -7,7 +7,9 @@ Metadata:
   Severity:    Critical
   Priority:    High
   Type:        Top-Level Hang / Substitution Soundness Bug
-  Status:      Open
+  Status:      Closed / Verified
+Resolution:
+  Implemented proper cutoff de Bruijn variable shifting (shift_exp), sound index-decrementing substitution (subst_exp), and bounded normalization (normalize_bounded) preventing divergence. Verified in debrujin.ML.
 
 Context:
   `program/debrujin.ML` provides an explicit de Bruijn representation for lambda

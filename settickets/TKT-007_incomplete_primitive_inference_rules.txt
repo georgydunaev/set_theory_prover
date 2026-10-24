@@ -7,7 +7,9 @@ Metadata:
   Severity:    Critical
   Priority:    High
   Type:        Incomplete Core Deduction Rules
-  Status:      Open
+  Status:      Closed / Verified
+Resolution:
+  Generalized `Cut_Stmt_Expression` to partition and eliminate formula A from anywhere in assumptions context; corrected inverted condition in `ImplL_Stmt_Expression` so coinciding contexts are validated properly. Verified in Poly/ML.
 
 Context:
   In `program/newchecker.ML`, the sequent calculus derivation engine includes
