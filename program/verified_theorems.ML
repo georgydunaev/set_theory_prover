@@ -86,7 +86,7 @@ struct
     ("plan_extensionality", Forall "X" TClass (Forall "Y" TClass (Impl (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))
                                                                                                 (Impl (In (Var "z") (Var "Y")) (In (Var "z") (Var "X")))))
                                                                         (Eq (Var "X") (Var "Y"))))),
-    ("plan_heredity", Forall "x" TClass (Forall "y" TClass (Impl (And (In (Var "x") (Var "y")) (IsSet (Var "y"))) (IsSet (Var "x"))))),
+    ("plan_heredity", Forall "A" TClass (Forall "B" TClass (Impl (And (Subset (Var "A") (Var "B")) (IsSet (Var "B"))) (IsSet (Var "A"))))),
     ("plan_exponent", Forall "x" TClass (Impl (IsSet (Var "x")) (IsSet (Power (Var "x"))))),
     ("plan_regularity", Forall "X" TClass (Impl (Subset (Power (Var "X")) (Var "X")) (Subset UnivV (Var "X")))),
     ("plan_ord_def", Forall "A" TClass (And (Impl (Ord (Var "A")) (And (Trans (Var "A")) (Forall "B" TClass (Impl (In (Var "B") (Var "A")) (Trans (Var "B"))))))
@@ -507,11 +507,11 @@ struct
     proofProgram = Const "plan_extensionality"
   }
 
-  (* 28. Heredity Axiom: forall x y. x in y /\ Set(y) -> Set(x) *)
+  (* 28. Heredity Axiom (foundations.ML:2023): forall A B. A subset B /\ Set(B) -> Set(A) *)
   val thm_28_ax_heredity : TheoremRecord = {
     id = 28,
     name = "ax_heredity",
-    statement = Forall "x" TClass (Forall "y" TClass (Impl (And (In (Var "x") (Var "y")) (IsSet (Var "y"))) (IsSet (Var "x")))),
+    statement = Forall "A" TClass (Forall "B" TClass (Impl (And (Subset (Var "A") (Var "B")) (IsSet (Var "B"))) (IsSet (Var "A")))),
     proofProgram = Const "plan_heredity"
   }
 

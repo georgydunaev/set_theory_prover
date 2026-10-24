@@ -153,12 +153,12 @@ struct
       )
     )
 
-  (* Heredity Axiom: forall x y. x in y /\ Set(y) -> Set(x) *)
+  (* Heredity Axiom (foundations.ML:2023): forall A B. A subset B /\ Set(B) -> Set(A) *)
   val type_heredity_axm : Term =
-    Forall "x" TClass (
-      Forall "y" TClass (
-        Impl (And (In (Var "x") (Var "y")) (IsSet (Var "y")))
-             (IsSet (Var "x"))
+    Forall "A" TClass (
+      Forall "B" TClass (
+        Impl (And (Subset (Var "A") (Var "B")) (IsSet (Var "B")))
+             (IsSet (Var "A"))
       )
     )
 

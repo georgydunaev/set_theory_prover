@@ -461,7 +461,7 @@ def get_base_context():
     ctx["plan_extensionality"] = Pi("X", TClass(), Pi("Y", TClass(), Impl(Pi("z", TClass(), And(Impl(In(Var("z"), Var("X")), In(Var("z"), Var("Y"))),
                                                                                                  Impl(In(Var("z"), Var("Y")), In(Var("z"), Var("X"))))),
                                                                            Eq(Var("X"), Var("Y")))))
-    ctx["plan_heredity"] = Pi("x", TClass(), Pi("y", TClass(), Impl(And(In(Var("x"), Var("y")), IsSet(Var("y"))), IsSet(Var("x")))))
+    ctx["plan_heredity"] = Pi("A", TClass(), Pi("B", TClass(), Impl(And(Subset(Var("A"), Var("B")), IsSet(Var("B"))), IsSet(Var("A")))))
     ctx["plan_exponent"] = Pi("x", TClass(), Impl(IsSet(Var("x")), IsSet(Power(Var("x")))))
     ctx["plan_regularity"] = Pi("X", TClass(), Impl(Subset(Power(Var("X")), Var("X")), Subset(Const("V"), Var("X"))))
     ctx["plan_ord_def"] = Pi("A", TClass(), And(Impl(Ord(Var("A")), And(Trans(Var("A")), Pi("B", TClass(), Impl(In(Var("B"), Var("A")), Trans(Var("B")))))),

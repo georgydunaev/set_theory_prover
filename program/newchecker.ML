@@ -6383,7 +6383,7 @@ in
     VFamily g => (ERROR "LOE.isFree: wip1")
   | VClass t => Class.Expression.isFree (ifz:isFree.state) t
   | VTyVa g => (ERROR "LOE.isFree: VTyVa")
-  | VSmall_Obj (soe:Small.Obj.Expression) => (ERROR "LOE.isFree: wip2")
+  | VSmall_Obj (soe:Small.Obj.Expression) => Small.Obj.Expression.isFree ifz soe
   | VDec (t,ty) => (Class.Expression.isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) t)
   (** andalso (Large_Type_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) ty) **)
 end
@@ -6663,7 +6663,12 @@ fun TLPredicate_isFree ty
 ;
 
 
-fun Fm_TyBound_isFree _ _ = false;(*ToDo*)
+fun Fm_TyBound_isFree (ifz:isFree.state) (b_vty_B:Fm_TyBound_t) : bool =
+  case b_vty_B of
+    Fm_TyBound_id (TyBound_id (vty, f)) =>
+      if vty = (#field_x ifz) then false
+      else Truth.Expression.isFree ifz f
+;
 (*as in (TLPredicate_isFree ty (ifz:isFree.state) B)*)
 
 fun Truth_Expre_isFree (ifz:isFree.state)(HP A:Truth.Expre): bool =
@@ -7517,13 +7522,13 @@ fun Restr_simSubst (ssz:simSubst.state) (r:Restr) : Restr =
     | CpSingleton       t => Option.map CpSingleton (Class.Expression.simSubst (ssz:simSubst.state) t)
     | CpDom       t => Option.map CpDom (Class.Expression.simSubst (ssz:simSubst.state) t)
     | CpPower       t => Option.map CpPower (Class.Expression.simSubst (ssz:simSubst.state) t)
-    | CpIf (p, t1,t2) => (raise (excErr "work is in progress"))
-    | CpImage (t1,t2) => (raise (excErr "work is in progress"))
-    | CpUPair (t1,t2) => (raise (excErr "work is in progress"))
-    | CpOPair (t1,t2) => (raise (excErr "work is in progress"))
-    | CpValOf (t1,t2) => (raise (excErr "work is in progress"))
-    | CpBinUnion (t1,t2) => (raise (excErr "work is in progress"))
-    | CpBinInter (t1,t2) => (raise (excErr "work is in progress"))
+    | CpIf (p, t1,t2) => Option.mymap3 (fn q => fn a => fn b => CpIf (q, a, b)) (Truth.Expression.simSubst ssz p) (Class.Expression.simSubst ssz t1) (Class.Expression.simSubst ssz t2)
+    | CpImage (t1,t2) => Option.mymap2 (curry CpImage) (Class.Expression.simSubst ssz t1) (Class.Expression.simSubst ssz t2)
+    | CpUPair (t1,t2) => Option.mymap2 (curry CpUPair) (Class.Expression.simSubst ssz t1) (Class.Expression.simSubst ssz t2)
+    | CpOPair (t1,t2) => Option.mymap2 (curry CpOPair) (Class.Expression.simSubst ssz t1) (Class.Expression.simSubst ssz t2)
+    | CpValOf (t1,t2) => Option.mymap2 (curry CpValOf) (Class.Expression.simSubst ssz t1) (Class.Expression.simSubst ssz t2)
+    | CpBinUnion (t1,t2) => Option.mymap2 (curry CpBinUnion) (Class.Expression.simSubst ssz t1) (Class.Expression.simSubst ssz t2)
+    | CpBinInter (t1,t2) => Option.mymap2 (curry CpBinInter) (Class.Expression.simSubst ssz t1) (Class.Expression.simSubst ssz t2)
     | CpUnion      t => Option.map CpUnion (Class.Expression.simSubst (ssz:simSubst.state) t)
     | CpInter      t => Option.map CpInter (Class.Expression.simSubst (ssz:simSubst.state) t)
     | CpCard       t => Option.map CpCard (Class.Expression.simSubst (ssz:simSubst.state) t)
