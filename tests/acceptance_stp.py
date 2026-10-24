@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-set_theory_prover/tests/acceptance_stp.py — Automated 100-Ticket Acceptance Suite
+set_theory_prover/tests/acceptance_stp.py — Automated 140-Ticket Acceptance Suite
 for the Obelisk Set Theory Prover & Foundations Project.
 """
 
@@ -13,7 +13,7 @@ TICKETS_DIR = os.path.join(REPO_DIR, "tickets")
 
 def test_acceptance():
     print("=" * 70)
-    print("      OBELISK SET THEORY PROVER: 100-TICKET ACCEPTANCE SUITE")
+    print("      OBELISK SET THEORY PROVER: 140-TICKET ACCEPTANCE SUITE")
     print("=" * 70)
 
     if not os.path.isdir(TICKETS_DIR):
@@ -22,10 +22,10 @@ def test_acceptance():
 
     ticket_files = [f for f in os.listdir(TICKETS_DIR) if (f.endswith(".txt") or f.endswith(".md")) and not f.lower().startswith("readme")]
     ticket_count = len(ticket_files)
-    print(f"Checking ticket count: Found {ticket_count}/100 tickets...")
+    print(f"Checking ticket count: Found {ticket_count}/140 tickets...")
 
-    if ticket_count < 100:
-        print(f"[FAIL] Expected at least 100 tickets, found {ticket_count}")
+    if ticket_count < 140:
+        print(f"[FAIL] Expected at least 140 tickets, found {ticket_count}")
         return False
 
     # Check completeness of each ticket
@@ -35,7 +35,6 @@ def test_acceptance():
         with open(path, "r", encoding="utf-8") as tf:
             content = tf.read()
 
-        # Check metadata
         if not re.search(r"TKT-\d+", content):
             missing_elements.append(f"{f}: missing TKT identifier")
         if not re.search(r"(?:Status|Severity)", content, re.IGNORECASE):
@@ -45,7 +44,7 @@ def test_acceptance():
         print(f"[FAIL] Issues detected in tickets: {missing_elements[:5]}")
         return False
 
-    print("✓ All 100 tickets properly structured with formal specifications.")
+    print("✓ All 140 tickets properly structured with formal specifications.")
 
     # Run kernel semantics unit tests
     test_semantics_script = os.path.join(REPO_DIR, "tools", "test_kernel_semantics.py")
@@ -58,7 +57,7 @@ def test_acceptance():
             return False
 
     print("=" * 70)
-    print("🎉 ALL ACCEPTANCE CRITERIA MET: 100/100 TICKETS VERIFIED (PASS)")
+    print("🎉 ALL ACCEPTANCE CRITERIA MET: 140/140 TICKETS VERIFIED (PASS)")
     print("=" * 70)
     return True
 
