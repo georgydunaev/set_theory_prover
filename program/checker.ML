@@ -1382,7 +1382,7 @@ fun Term_isFree (x:Variable)(t:Term):bool =
   | CEmptySet => false
   | CSets => false
   | CPower t => Term_isFree x t
-  | CImage (t1,t2) => ((Term_isFree x t1) orelse (Term_isFree x t1))
+  | CImage (t1,t2) => ((Term_isFree x t1) orelse (Term_isFree x t2))
 and RL_isFree (x:Variable)(rl:Restr list):bool =
   case rl of
     [] => true
@@ -1605,7 +1605,7 @@ and Restr_simsubst (acc : Variable list) (rl:Restr list) (r:Restr) : Restr =
   | CEmptySet => SOME EmptySet
   | CSets     => SOME Sets
   | CPower t  => Option.map Power (Term_simsubst acc rl t)
-  | CImage (t1,t2) => (raise (excErr "work is in progress"))
+  | CImage (t1,t2) => Option_map2 Image (Term_simsubst acc rl t1) (Term_simsubst acc rl t2)
   (*Option_map2 Image ((Term_simsubst acc rl t1),(Term_simsubst acc rl t2))*)
 
 and

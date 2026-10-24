@@ -76,6 +76,16 @@ def test_acceptance():
             print("[FAIL] Obelisk LCF kernel & tactic tests failed.")
             return False
 
+    # Run first-order unification with occurs check tests
+    test_unify_script = os.path.join(REPO_DIR, "tests", "test_unification.py")
+    if os.path.isfile(test_unify_script):
+        ret = os.system(f"python3 {test_unify_script} >/dev/null 2>&1")
+        if ret == 0:
+            print("✓ First-order Robinson unification with occurs check tests passed.")
+        else:
+            print("[FAIL] First-order unification tests failed.")
+            return False
+
     print("=" * 70)
     print("🎉 ALL ACCEPTANCE CRITERIA MET: 185/185 TICKETS VERIFIED (PASS)")
     print("=" * 70)

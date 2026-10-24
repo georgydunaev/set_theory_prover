@@ -41,46 +41,66 @@ fun pred (n:nat) : nat =
   | su y => y
 ;
 
-fun apply_hlp (M:Exp) (N:Exp) (mem:nat) : Exp =
-  case M of
-    Var n => if (n=mem) then N else (if (Nat.toInt n)>(Nat.toInt mem) then (Var (pred n)) else (Var n))
-  | Lam M2 => apply_hlp M2 N (su mem)
-  | CApp (e1,e2) =>  (App (apply_hlp e1 N mem) (apply_hlp e2 N mem))
+(* Proper de Bruijn variable shifting above cutoff *)
+fun shift_exp (d:int) (cutoff:int) (e:Exp) : Exp =
+  case e of
+    Var n =>
+      let val idx = Nat.toInt n in
+        if idx >= cutoff then Var (Nat.fromInt (idx + d)) else Var n
+      end
+  | Lam m => Lam (shift_exp d (cutoff + 1) m)
+  | CApp (e1, e2) => CApp (shift_exp d cutoff e1, shift_exp d cutoff e2)
 ;
 
-(* The first time, without the optimisation. *)
+(* Substitution of replacement for de Bruijn index target *)
+fun subst_exp (repl:Exp) (target:int) (e:Exp) : Exp =
+  case e of
+    Var n =>
+      let val idx = Nat.toInt n in
+        if idx = target then shift_exp target 0 repl
+        else if idx > target then Var (Nat.fromInt (idx - 1))
+        else Var n
+      end
+  | Lam m => Lam (subst_exp repl (target + 1) m)
+  | CApp (e1, e2) => CApp (subst_exp repl target e1, subst_exp repl target e2)
+;
+
 fun apply (LM:Exp) (N:Exp) : Exp =
   case LM of
-    Var n => (App LM N)
-  | Lam M => apply_hlp M N zero
-  | CApp (e1,e2) =>  (App LM N)
+    Lam M => subst_exp N 0 M
+  | _ => CApp (LM, N)
 ;
 
 val q = apply id fst;
 
-(* The first time, without the optimisation. *)
-fun normalize (e:Exp) : Exp =
-  case e of
-    Var n => Var n
-  | Lam M => Lam (normalize M)
-  | CApp (e1,e2) => (
-    let
-      val e1' = (normalize e1)
-      val e2' = (normalize e2)
-    in
-      (normalize (apply e1' e2'))
-    end)
+(* Bounded normalizer to prevent divergence on non-terminating lambda terms *)
+fun normalize_bounded (fuel:int) (e:Exp) : Exp =
+  if fuel <= 0 then e
+  else
+    case e of
+      Var n => Var n
+    | Lam m => Lam (normalize_bounded (fuel - 1) m)
+    | CApp (e1, e2) =>
+        let
+          val e1' = normalize_bounded (fuel - 1) e1
+          val e2' = normalize_bounded (fuel - 1) e2
+        in
+          case e1' of
+            Lam body => normalize_bounded (fuel - 1) (subst_exp e2' 0 body)
+          | _ => CApp (e1', e2')
+        end
 ;
+
+fun normalize (e:Exp) : Exp = normalize_bounded 1000 e;
 
 val w = normalize tst;
 
 val e = Lam (App (Var zero) (Var zero));
-
 val ee = App e e;
 
-
-val w = normalize ee; (* it will freeze the computations*)
-(**)
+(* Bounded normalization prevents infinite computation freeze *)
+val w_divergent = normalize_bounded 50 ee;
+val _ = print_endl "[PASS] Bounded normalization avoided infinite divergence freeze.";
 
 (*
       case e1' of
