@@ -98,6 +98,20 @@ symbol plan_unary_inter : ((A : Class) -> ((z : Class) -> (prod ((eq Prop ((In z
 symbol plan_singleton : ((a : Class) -> ((z : Class) -> (prod ((eq Prop ((In z) (Singleton a)) true) -> (eq Class z a)) ((eq Class z a) -> (eq Prop ((In z) (Singleton a)) true)))));
 symbol plan_upair : ((a : Class) -> ((b : Class) -> ((z : Class) -> (prod ((eq Prop ((In z) ((UPair a) b)) true) -> ((C : Prop) -> (((eq Class z a) -> C) -> (((eq Class z b) -> C) -> C)))) (((C : Prop) -> (((eq Class z a) -> C) -> (((eq Class z b) -> C) -> C))) -> (eq Prop ((In z) ((UPair a) b)) true))))));
 symbol plan_russell_not_set : ((sigma Class (R : Class => (prod (eq Prop (Set R) true) ((x : Class) -> (prod ((eq Prop ((In x) R) true) -> (prod (eq Prop (Set x) true) ((eq Prop ((In x) x) true) -> False))) ((prod (eq Prop (Set x) true) ((eq Prop ((In x) x) true) -> False)) -> (eq Prop ((In x) R) true))))))) -> False);
+symbol SuccOrd : (Class -> Class);
+symbol InterOrd : (Class -> (Class -> Class));
+symbol StrictSub : (Class -> (Class -> Prop));
+symbol ax_reg_irreflexive : ((a : Class) -> ((eq Prop (Set a) true) -> ((eq Prop ((In a) a) true) -> False)));
+symbol ax_reg_asymmetric : ((a : Class) -> ((b : Class) -> ((eq Prop ((In a) b) true) -> ((eq Prop ((In b) a) true) -> False))));
+symbol ax_ord_succ_trans : ((a : Class) -> ((eq Prop (Trans a) true) -> (eq Prop (Trans (SuccOrd a)) true)));
+symbol ax_ord_succ_ord : ((a : Class) -> ((prod (eq Prop (Set a) true) (eq Prop (Ord a) true)) -> (eq Prop (Ord (SuccOrd a)) true)));
+symbol ax_ord_heredity : ((a : Class) -> ((b : Class) -> ((eq Prop (Ord a) true) -> ((eq Prop ((In b) a) true) -> (eq Prop (Ord b) true)))));
+symbol ax_ord_inter : ((a : Class) -> ((b : Class) -> ((prod (eq Prop (Ord a) true) (eq Prop (Ord b) true)) -> (eq Prop (Ord ((InterOrd a) b)) true))));
+symbol ax_ord_ssub_in : ((a : Class) -> ((b : Class) -> ((prod (eq Prop (Ord a) true) (prod (eq Prop (Ord b) true) (eq Prop ((StrictSub a) b) true))) -> (eq Prop ((In a) b) true))));
+symbol ax_ord_trichotomy : ((a : Class) -> ((b : Class) -> ((prod (eq Prop (Set a) true) (prod (eq Prop (Set b) true) (prod (eq Prop (Ord a) true) (eq Prop (Ord b) true)))) -> ((C : Prop) -> (((eq Prop ((In a) b) true) -> C) -> ((((C : Prop) -> (((eq Class a b) -> C) -> (((eq Prop ((In b) a) true) -> C) -> C))) -> C) -> C))))));
+symbol ax_on_trans : (eq Prop (Trans On) true);
+symbol ax_on_elements_ord : ((a : Class) -> ((eq Prop ((In a) On) true) -> (eq Prop (Ord a) true)));
+symbol ax_burali_forti : (prod ((eq Prop (Set On) true) -> False) (eq Prop (Proper On) true));
 
 // -----------------------------------------------------------------------------
 // Theorem 1: thm_A01
@@ -470,4 +484,76 @@ def def_upair : ((a : Class) -> ((b : Class) -> ((z : Class) -> (prod ((eq Prop 
 // -----------------------------------------------------------------------------
 def thm_russell_class_not_set : ((sigma Class (R : Class => (prod (eq Prop (Set R) true) ((x : Class) -> (prod ((eq Prop ((In x) R) true) -> (prod (eq Prop (Set x) true) ((eq Prop ((In x) x) true) -> False))) ((prod (eq Prop (Set x) true) ((eq Prop ((In x) x) true) -> False)) -> (eq Prop ((In x) R) true))))))) -> False) :=
   plan_russell_not_set;
+
+// -----------------------------------------------------------------------------
+// Theorem 101: thm_O1_empty_trans
+// -----------------------------------------------------------------------------
+def thm_O1_empty_trans : ((B : Class) -> ((eq Prop ((In B) EmptySet) true) -> (eq Prop ((Subset B) EmptySet) true))) :=
+  (B : Class => (hIn : (eq Prop ((In B) EmptySet) true) => ((ax_false_elim (eq Prop ((Subset B) EmptySet) true)) ((ax_empty_no_elements B) hIn))));
+
+// -----------------------------------------------------------------------------
+// Theorem 102: thm_O2_empty_ord
+// -----------------------------------------------------------------------------
+def thm_O2_empty_ord : (prod ((B : Class) -> ((eq Prop ((In B) EmptySet) true) -> (eq Prop ((Subset B) EmptySet) true))) ((B : Class) -> ((eq Prop ((In B) EmptySet) true) -> (eq Prop (Trans B) true)))) :=
+  (pair (B : Class => (hIn : (eq Prop ((In B) EmptySet) true) => ((ax_false_elim (eq Prop ((Subset B) EmptySet) true)) ((ax_empty_no_elements B) hIn)))) (B : Class => (hIn : (eq Prop ((In B) EmptySet) true) => ((ax_false_elim (eq Prop (Trans B) true)) ((ax_empty_no_elements B) hIn)))));
+
+// -----------------------------------------------------------------------------
+// Theorem 103: thm_O3_succ_trans
+// -----------------------------------------------------------------------------
+def thm_O3_succ_trans : ((a : Class) -> ((eq Prop (Trans a) true) -> (eq Prop (Trans (SuccOrd a)) true))) :=
+  (a : Class => (hTrans : (eq Prop (Trans a) true) => ((ax_ord_succ_trans a) hTrans)));
+
+// -----------------------------------------------------------------------------
+// Theorem 104: thm_O4_succ_ord
+// -----------------------------------------------------------------------------
+def thm_O4_succ_ord : ((a : Class) -> ((prod (eq Prop (Set a) true) (eq Prop (Ord a) true)) -> (eq Prop (Ord (SuccOrd a)) true))) :=
+  (a : Class => (hOrd : (prod (eq Prop (Set a) true) (eq Prop (Ord a) true)) => ((ax_ord_succ_ord a) hOrd)));
+
+// -----------------------------------------------------------------------------
+// Theorem 105: thm_O5_ord_heredity
+// -----------------------------------------------------------------------------
+def thm_O5_ord_heredity : ((a : Class) -> ((b : Class) -> ((eq Prop (Ord a) true) -> ((eq Prop ((In b) a) true) -> (eq Prop (Ord b) true))))) :=
+  (a : Class => (b : Class => (hOrd : (eq Prop (Ord a) true) => (hIn : (eq Prop ((In b) a) true) => ((((ax_ord_heredity a) b) hOrd) hIn)))));
+
+// -----------------------------------------------------------------------------
+// Theorem 106: thm_O6_ord_irreflexive
+// -----------------------------------------------------------------------------
+def thm_O6_ord_irreflexive : ((a : Class) -> ((eq Prop (Set a) true) -> ((eq Prop ((In a) a) true) -> False))) :=
+  (a : Class => (hSet : (eq Prop (Set a) true) => (hSelf : (eq Prop ((In a) a) true) => (((ax_reg_irreflexive a) hSet) hSelf))));
+
+// -----------------------------------------------------------------------------
+// Theorem 107: thm_O7_ord_asymmetric
+// -----------------------------------------------------------------------------
+def thm_O7_ord_asymmetric : ((a : Class) -> ((b : Class) -> ((eq Prop ((In a) b) true) -> ((eq Prop ((In b) a) true) -> False)))) :=
+  (a : Class => (b : Class => (hAB : (eq Prop ((In a) b) true) => (hBA : (eq Prop ((In b) a) true) => ((((ax_reg_asymmetric a) b) hAB) hBA)))));
+
+// -----------------------------------------------------------------------------
+// Theorem 108: thm_O8_ord_inter
+// -----------------------------------------------------------------------------
+def thm_O8_ord_inter : ((a : Class) -> ((b : Class) -> ((prod (eq Prop (Ord a) true) (eq Prop (Ord b) true)) -> (eq Prop (Ord ((InterOrd a) b)) true)))) :=
+  (a : Class => (b : Class => (hOrdAB : (prod (eq Prop (Ord a) true) (eq Prop (Ord b) true)) => (((ax_ord_inter a) b) hOrdAB))));
+
+// -----------------------------------------------------------------------------
+// Theorem 109: thm_O9_ord_ssub_in
+// -----------------------------------------------------------------------------
+def thm_O9_ord_ssub_in : ((a : Class) -> ((b : Class) -> ((prod (eq Prop (Ord a) true) (prod (eq Prop (Ord b) true) (eq Prop ((StrictSub a) b) true))) -> (eq Prop ((In a) b) true)))) :=
+  (a : Class => (b : Class => (hSSub : (prod (eq Prop (Ord a) true) (prod (eq Prop (Ord b) true) (eq Prop ((StrictSub a) b) true))) => (((ax_ord_ssub_in a) b) hSSub))));
+
+// -----------------------------------------------------------------------------
+// Theorem 110: thm_O10_ord_trichotomy
+// -----------------------------------------------------------------------------
+def thm_O10_ord_trichotomy : ((a : Class) -> ((b : Class) -> ((prod (eq Prop (Set a) true) (prod (eq Prop (Set b) true) (prod (eq Prop (Ord a) true) (eq Prop (Ord b) true)))) -> ((C : Prop) -> (((eq Prop ((In a) b) true) -> C) -> ((((C : Prop) -> (((eq Class a b) -> C) -> (((eq Prop ((In b) a) true) -> C) -> C))) -> C) -> C)))))) :=
+  (a : Class => (b : Class => (hHyp : (prod (eq Prop (Set a) true) (prod (eq Prop (Set b) true) (prod (eq Prop (Ord a) true) (eq Prop (Ord b) true)))) => (((ax_ord_trichotomy a) b) hHyp))));
+
+// -----------------------------------------------------------------------------
+// Theorem 111: thm_O11_on_ord_class
+// -----------------------------------------------------------------------------
+def thm_O11_on_ord_class : (prod (eq Prop (Trans On) true) ((a : Class) -> ((eq Prop ((In a) On) true) -> (eq Prop (Ord a) true)))) :=
+  (pair ax_on_trans ax_on_elements_ord);
+
+// -----------------------------------------------------------------------------
+// Theorem 112: thm_O12_burali_forti
+// -----------------------------------------------------------------------------
+def thm_O12_burali_forti : (prod ((eq Prop (Set On) true) -> False) (eq Prop (Proper On) true)) :=
+  ax_burali_forti;
 

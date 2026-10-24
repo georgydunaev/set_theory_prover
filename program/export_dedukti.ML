@@ -109,7 +109,7 @@ struct
     let
       val corePrims = ["Nat", "Prop", "Set", "Class", "True", "False", "true", "false"]
       fun isPrim name = List.exists (fn p => p = name) corePrims
-      val nonPrimCtx = List.filter (fn (name, _) => not (isPrim name)) globalTheoremContext
+      val nonPrimCtx = List.filter (fn (name, _) => not (isPrim name)) OrdinalTheorems.ordinalContext
       val symLines = List.map (fn (name, ty) =>
         "symbol " ^ sanitize name ^ " : " ^ termToDedukti ty ^ ";\n"
       ) nonPrimCtx
@@ -129,7 +129,8 @@ struct
   (* Generate complete Dedukti document for all certified theorems *)
   fun generateDeduktiDocument () : string =
     let
-      val thmEntries = List.map theoremToDedukti allTheorems
+      val allThms = allTheorems @ OrdinalTheorems.allOrdinalTheorems
+      val thmEntries = List.map theoremToDedukti allThms
     in
       deduktiHeader ^ generateContextSymbols () ^ String.concat thmEntries
     end

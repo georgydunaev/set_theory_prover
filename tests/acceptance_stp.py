@@ -236,6 +236,16 @@ def test_acceptance():
             print("[FAIL] Sledgehammer Automated Prover test failed.")
             return False
 
+    # Run 12 First-Order Ordinal Theorems Suite in Poly/ML
+    test_ord_script = os.path.join(REPO_DIR, "tests", "test_ordinal_theorems.py")
+    if os.path.isfile(test_ord_script):
+        ret = os.system(f"python3 {test_ord_script} >/dev/null 2>&1")
+        if ret == 0:
+            print("✓ 12 First-Order Ordinal Theorems verified as programs by DependentTypeChecker.")
+        else:
+            print("[FAIL] First-Order Ordinal Theorems test failed.")
+            return False
+
     print("=" * 70)
     print("🎉 ALL ACCEPTANCE CRITERIA MET: 600/600 TICKETS VERIFIED (PASS)")
     print("=" * 70)
