@@ -283,8 +283,8 @@ Every theorem listed above is mapped to an exact, type-checked proof term in Pol
 | `thm_46_omega_ind` | `Ind(omega)` | `Const "plan_omega_ind"` |
 | `thm_47_tr_omega` | `Trans(omega)` | `Const "plan_tr_omega"` |
 | `thm_48_ord_omega` | `Ord(omega)` | `Const "plan_ord_omega"` |
-| `thm_49_omega_in_on` | `omega in On` | `Const "plan_omega_in_on"` |
-| `thm_50_on_ind` | `Ind(On)` | `Const "plan_on_ind"` |
+| `thm_49_omega_in_on` | `omega in On` | `App (App (Const "ax_on_intro", Omega), Pair (plan_omega_set, plan_ord_omega))` |
+| `thm_50_on_ind` | `Ind(On)` | `Pair (emptyInOn, succInOn)` via `ax_on_intro` and successor ordinality |
 | `thm_51_isCard_def` | `Forall C. Card(C) <-> exists K. |K| = C` | `Const "plan_card_def"` |
 | `thm_52_omega_card` | `Card(omega)` | `Const "plan_omega_card"` |
 | `thm_53_on_card` | `Card(On)` | `Const "plan_on_card"` |
@@ -296,6 +296,6 @@ Every theorem listed above is mapped to an exact, type-checked proof term in Pol
 | `thm_59_unary_inter_def` | `Forall A z. z in Inter(A) <-> forall y. y in A -> z in y` | `Const "plan_unary_inter"` |
 | `thm_60_singleton_def` | `Forall a z. z in {a} <-> z = a` | `Const "plan_singleton"` |
 | `thm_61_upair_def` | `Forall a b z. z in {a, b} <-> z = a \/ z = b` | `Const "plan_upair"` |
-| `thm_62_russell_not_set`| `~ exists R. Set(R) /\ (forall x. x in R <-> Set(x) /\ ~ x in x)` | `Const "plan_russell_not_set"` |
+| `thm_62_russell_not_set`| `~ exists R. Set(R) /\ (forall x. x in R <-> Set(x) /\ ~ x in x)` | `Lam ("hExists", ..., App (App (App (ax_russell_diagonal, R), hSet), hDefInst))` |
 
 All 62 terms are certified terminating, capture-avoiding, and sound under `program/types/foundations.ML` and `dist/obelisk_unfolded.ML`. Dedukti proof certificates independently verified under the de Bruijn criterion (`export/obelisk_theorems.lp`).
