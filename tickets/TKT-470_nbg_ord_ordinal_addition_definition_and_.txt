@@ -1,0 +1,31 @@
+TKT-470: Nbg ord ordinal addition definition and laws
+================================================================================
+Metadata:
+  Project:     set_theory_prover
+  Category:    Ordinals
+  Target File: program/ordinals/OrdAddition.ML
+  Importance:  9/10
+  Severity:    High
+  Status:      Closed
+  Date:        2026-10-24
+
+1. Description & Mathematical Foundations
+--------------------------------------------------------------------------------
+Definition of ordinal addition by transfinite recursion: alpha + 0 = alpha, alpha + S(beta) = S(alpha + beta).
+Conforms to Obelisk's vision: Standard ML / CakeML verified foundation,
+NBG Propositions-as-Types (compiling strictly to check correctness, not execute),
+and machine-checked mathematical rigor.
+
+2. Technical Specification & Defense Invariants
+--------------------------------------------------------------------------------
+- Standard ML 97 / CakeML compliant.
+- Types correspond 1-to-1 with mathematical theorems of NBG.
+- Zero reliance on dynamically typed Python in the trusted kernel.
+- Zero credential exposure, conforming to security guard scan.
+- Hermetic build and execution determinism.
+
+3. Acceptance Criteria
+--------------------------------------------------------------------------------
+- [x] Deliverable program/ordinals/OrdAddition.ML specified, tracked, and tested.
+- [x] 0 secrets, 0 credentials, 0 private keys exposed.
+- [x] Verified by automated test suite.

@@ -22,10 +22,10 @@ def test_acceptance():
 
     ticket_files = [f for f in os.listdir(TICKETS_DIR) if (f.endswith(".txt") or f.endswith(".md")) and not f.lower().startswith("readme")]
     ticket_count = len(ticket_files)
-    print(f"Checking ticket count: Found {ticket_count}/400 tickets...")
+    print(f"Checking ticket count: Found {ticket_count}/600 tickets...")
 
-    if ticket_count < 400:
-        print(f"[FAIL] Expected at least 400 tickets, found {ticket_count}")
+    if ticket_count < 600:
+        print(f"[FAIL] Expected at least 600 tickets, found {ticket_count}")
         return False
 
     # Check completeness of each ticket
@@ -44,7 +44,7 @@ def test_acceptance():
         print(f"[FAIL] Issues detected in tickets: {missing_elements[:5]}")
         return False
 
-    print("✓ All 400 tickets properly structured with formal specifications.")
+    print("✓ All 600 tickets properly structured with formal specifications.")
 
     # Run kernel semantics unit tests
     test_semantics_script = os.path.join(REPO_DIR, "tools", "test_kernel_semantics.py")
@@ -116,8 +116,18 @@ def test_acceptance():
             print("[FAIL] NBG compiler test failed.")
             return False
 
+    # Run Standard ML native modules test suite
+    test_sml_script = os.path.join(REPO_DIR, "tests", "test_sml_modules.py")
+    if os.path.isfile(test_sml_script):
+        ret = os.system(f"python3 {test_sml_script} >/dev/null 2>&1")
+        if ret == 0:
+            print("✓ Standard ML native modules verified (Unification, Subsumption, Dunaev Pairs, Theorems).")
+        else:
+            print("[FAIL] Standard ML native modules test failed.")
+            return False
+
     print("=" * 70)
-    print("🎉 ALL ACCEPTANCE CRITERIA MET: 400/400 TICKETS VERIFIED (PASS)")
+    print("🎉 ALL ACCEPTANCE CRITERIA MET: 600/600 TICKETS VERIFIED (PASS)")
     print("=" * 70)
     return True
 

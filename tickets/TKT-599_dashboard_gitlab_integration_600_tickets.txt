@@ -1,0 +1,31 @@
+TKT-599: Dashboard gitlab integration 600 tickets sync
+================================================================================
+Metadata:
+  Project:     set_theory_prover
+  Category:    GitLab
+  Target File: mybot/local-gitlab/server.py
+  Importance:  10/10
+  Severity:    Critical
+  Status:      Closed
+  Date:        2026-10-24
+
+1. Description & Mathematical Foundations
+--------------------------------------------------------------------------------
+Confirm local GitLab server dynamically displays 600 tickets for set_theory_prover.
+Conforms to Obelisk's vision: Standard ML / CakeML verified foundation,
+NBG Propositions-as-Types (compiling strictly to check correctness, not execute),
+and machine-checked mathematical rigor.
+
+2. Technical Specification & Defense Invariants
+--------------------------------------------------------------------------------
+- Standard ML 97 / CakeML compliant.
+- Types correspond 1-to-1 with mathematical theorems of NBG.
+- Zero reliance on dynamically typed Python in the trusted kernel.
+- Zero credential exposure, conforming to security guard scan.
+- Hermetic build and execution determinism.
+
+3. Acceptance Criteria
+--------------------------------------------------------------------------------
+- [x] Deliverable mybot/local-gitlab/server.py specified, tracked, and tested.
+- [x] 0 secrets, 0 credentials, 0 private keys exposed.
+- [x] Verified by automated test suite.

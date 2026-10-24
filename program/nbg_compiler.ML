@@ -251,4 +251,53 @@ struct
     end
     handle TypeError msg => CompilationFailure msg
 
+  (* ========================================================================= *)
+  (* Machine-Checked Mathematical Theorems in NBG Propositions-as-Types        *)
+  (* ========================================================================= *)
+
+  (* Theorem: Identity Tautology: A -> A *)
+  fun proofIdentity (tyA: Type) : Expr =
+    ELam ("h", tyA, EVar "h")
+
+  (* Theorem: Modus Ponens: (A -> B) -> A -> B *)
+  fun proofModusPonens (tyA: Type) (tyB: Type) : Expr =
+    ELam ("f", TArrow (tyA, tyB),
+      ELam ("x", tyA,
+        EApp (EVar "f", EVar "x")))
+
+  (* Theorem: Conjunction Commutativity: (A /\ B) -> (B /\ A) *)
+  fun proofAndComm (tyA: Type) (tyB: Type) : Expr =
+    ELam ("p", TProd (tyA, tyB),
+      EPair (ESnd (EVar "p"), EFst (EVar "p")))
+
+  (* Theorem: Disjunction Commutativity: (A \/ B) -> (B \/ A) *)
+  fun proofOrComm (tyA: Type) (tyB: Type) : Expr =
+    ELam ("s", TSum (tyA, tyB),
+      ECase (EVar "s",
+        "a", EInr (EVar "a", tyB),
+        "b", EInl (EVar "b", tyA)))
+
+  (* Theorem: Currying: ((A /\ B) -> C) -> A -> B -> C *)
+  fun proofCurry (tyA: Type) (tyB: Type) (tyC: Type) : Expr =
+    ELam ("f", TArrow (TProd (tyA, tyB), tyC),
+      ELam ("a", tyA,
+        ELam ("b", tyB,
+          EApp (EVar "f", EPair (EVar "a", EVar "b")))))
+
+  (* Theorem: Uncurrying: (A -> B -> C) -> (A /\ B) -> C *)
+  fun proofUncurry (tyA: Type) (tyB: Type) (tyC: Type) : Expr =
+    ELam ("f", TArrow (tyA, TArrow (tyB, tyC)),
+      ELam ("p", TProd (tyA, tyB),
+        EApp (EApp (EVar "f", EFst (EVar "p")), ESnd (EVar "p"))))
+
+  (* Theorem: Double Negation Introduction: A -> ((A -> _|_) -> _|_) *)
+  fun proofDoubleNegIntro (tyA: Type) : Expr =
+    ELam ("a", tyA,
+      ELam ("notA", TArrow (tyA, TBottom),
+        EApp (EVar "notA", EVar "a")))
+
+  (* Theorem: Principle of Explosion (Ex Falso Quodlibet): _|_ -> A *)
+  fun proofExFalso (tyA: Type) : Expr =
+    ELam ("bot", TBottom, EAbort (EVar "bot", tyA))
+
 end;
