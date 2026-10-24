@@ -66,6 +66,16 @@ def test_acceptance():
             print("[FAIL] Resolution refutation unit tests failed.")
             return False
 
+    # Run Obelisk core engine & tactic tests
+    test_obelisk_script = os.path.join(REPO_DIR, "tests", "test_obelisk_engine.py")
+    if os.path.isfile(test_obelisk_script):
+        ret = os.system(f"python3 {test_obelisk_script} >/dev/null 2>&1")
+        if ret == 0:
+            print("✓ Obelisk LCF kernel & interactive tactic tests passed.")
+        else:
+            print("[FAIL] Obelisk LCF kernel & tactic tests failed.")
+            return False
+
     print("=" * 70)
     print("🎉 ALL ACCEPTANCE CRITERIA MET: 185/185 TICKETS VERIFIED (PASS)")
     print("=" * 70)
