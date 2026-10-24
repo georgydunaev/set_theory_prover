@@ -3,6 +3,10 @@
 % Proves no surjection exists from a set X to its power set Power(X)
 %------------------------------------------------------------------------------
 
+fof(subset_def, axiom,
+    ! [A, B] :
+      ( subset(A, B) <=> ! [Z] : ( in(Z, A) => in(Z, B) ) ) ).
+
 fof(cantors_theorem, conjecture,
     ! [X] :
       ( is_set(X)

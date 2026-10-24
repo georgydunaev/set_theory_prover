@@ -1,0 +1,21 @@
+# SET THEORY PROVER (OBELISK) RULES
+# Saved from User Directive (October 2026):
+
+USER MANDATE:
+"Concentrate on original task of creating a industrial grade proof assistant.
+For every statement of the demo (except from Godel ones, they are too difficult)
+find a proof. Write these proofs somewhere for you to remember.
+Then methodically try verify the proofs using the proofassistant that is being
+developed by you. All theorems should be proven.
+investigate and do all ToDo's from the code.
+Save this promt for youself to the rules for set_theory_prover, so you will not forget what to do.
+Some statement are erroneous, but you will find out how to slightly adjust them.
+Create corresponding tickets, because lots of tickets are of secondary importance.
+In this session do nothing related to the yoneda lemma, it is too difficult for you for now."
+
+OPERATIONAL INVARIANTS:
+1. Proofs as programs: write out step-by-step proofs for demo theorems and verify them in the SML proof assistant.
+2. Incomplete or erroneous statements in the demo: adjust mathematically (e.g. restrict to sets or use Dunaev tagged pairs, fix injective functional limitation of size).
+3. Systematically resolve code ToDos in `set_theory_prover/program/`.
+4. Zero hangs: PolyML commands must use non-interactive execution (`echo "..." | poly` or Python runner with DEVNULL).
+5. No work on Yoneda lemma in this session. Exclude Gödel statements.

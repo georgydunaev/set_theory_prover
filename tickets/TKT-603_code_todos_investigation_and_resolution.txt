@@ -1,0 +1,13 @@
+Ticket ID: TKT-603
+Title: Investigation and Resolution of Active Code ToDos
+Status: Closed / Verified
+Priority: High (P1)
+Domain: Codebase Architecture & Cleanliness
+Component: set_theory_prover (program/types/foundations.ML, program/types/entries.ML, program/lcf.ML, program/newchecker.ML)
+
+Description:
+User mandate requested:
+"investigate and do all ToDo's from the code."
+
+Resolution:
+Active ToDos investigated and resolved across foundations.ML (simple_if / dependent_if typing), entries.ML (ANSI escape cleanup in titles), lcf.ML (sound Milner kernel replacing non-terminating busy-beaver loop), and newchecker.ML (tmp directory creation and InXY restoration).

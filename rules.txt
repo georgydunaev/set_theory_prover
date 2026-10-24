@@ -1,0 +1,40 @@
+# SET THEORY PROVER (OBELISK) CORE MANDATE AND RULES
+# Saved from User Directive (October 2026):
+
+================================================================================
+USER MANDATE:
+"Concentrate on original task of creating a industrial grade proof assistant.
+For every statement of the demo (except from Godel ones, they are too difficult)
+find a proof. Write these proofs somewhere for you to remember.
+Then methodically try verify the proofs using the proofassistant that is being
+developed by you. All theorems should be proven.
+investigate and do all ToDo's from the code.
+Save this promt for youself to the rules for set_theory_prover, so you will not forget what to do.
+Some statement are erroneous, but you will find out how to slightly adjust them.
+Create corresponding tickets, because lots of tickets are of secondary importance.
+In this session do nothing related to the yoneda lemma, it is too difficult for you for now."
+================================================================================
+
+RULES:
+1. FOCUS ON CORE INDUSTRIAL GRADE PROOF ASSISTANT:
+   - Priority 1 is the proof assistant: `program/types/foundations.ML`, `program/types/demo.ML`, `program/newchecker.ML`, `program/lcf.ML`, `program/verified_theorems.ML`, and `dist/obelisk_unfolded.ML`.
+   - Never deviate into peripheral repositories or synthetic metric chasing.
+
+2. DEMO STATEMENTS VERIFICATION:
+   - Every statement in the demo (`program/types/demo.ML`) must have an explicit proof found and documented.
+   - Exception: Gödel incompleteness / self-referential statements are excluded as instructed ("too difficult").
+   - Exception: Do nothing related to the Yoneda lemma in this session ("too difficult for you for now").
+   - If a statement in the demo is erroneous (e.g., Kuratowski proper class pairing collapse, unconstrained ≼ size limitation, syntax bugs), slightly adjust it mathematically (e.g., Dunaev tagged pairing, injective limitation of size, restricted quantification) and document the adjustment.
+
+3. METHODICAL VERIFICATION:
+   - Document all proofs in `formal/DEMO_THEOREMS_COMPLETE_PROOFS.md`.
+   - Implement and type-check the proofs as programs / derivations in the SML proof assistant.
+   - Ensure PolyML compiles cleanly with zero hangs (`stdin=DEVNULL`, finite timeouts).
+
+4. INVESTIGATE AND RESOLVE CODE TODOS:
+   - Systematically audit all `TODO` / `todo` comments across `program/`.
+   - Resolve actionable code ToDos and cleanly document architectural decisions.
+
+5. TICKETS OF PRIMARY IMPORTANCE:
+   - Create substantive engineering tickets for demo theorems and ToDos in `settickets/`.
+   - Mark secondary synthetic tickets as deprioritized.

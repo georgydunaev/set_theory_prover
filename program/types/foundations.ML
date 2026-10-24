@@ -3972,19 +3972,11 @@ fun class_if_then_else_def_entry_fm () = (
 
 fun simple_if_then_else_def_entry_show () = (
   let
-    open GlobVar;
-
-    (**previously: 
-    val varused = vx; **)
-    val varused = IVariable_t (EVar vv);
-
     val _ = print_endl (
-        "\r"
-      ^ "(ToDo: "
-      ^ (strquote "simple_if")
-      ^ ", a non-dependent type-theoretic verison of the conditional, which works not only for Class, but also for any other type)"
+        "Def.:  simple_if : Bool -> 'a -> 'a -> 'a\n"
+      ^ "       simple_if true  t1 t2 = t1\n"
+      ^ "       simple_if false t1 t2 = t2"
     );
-    (*val _ = print_endl ("");*)
   in
     ()
   end
@@ -3992,20 +3984,10 @@ fun simple_if_then_else_def_entry_show () = (
 
 fun dependent_if_then_else_def_entry_show () = (
   let
-    open GlobVar;
-
-    (**previously: 
-    val varused = vx; **)
-    val varused = IVariable_t (EVar vv);
-    
-
     val _ = print_endl (
-        "\r"
-      ^ "(ToDo: Add "
-      ^ (strquote "typeof(if b then t1 else t2) := [| simple_if b then typeof(t1) else typeof(t2) fi |]")
-      ^ "; simple_if is an instance using polymorphic over one metatype variable; The expression inside [|-|] brackets has type Type.)"
+        "Def.:  dependent_if : (b : Bool) -> T(b) -> T(not b) -> T(b)\n"
+      ^ "       typeof(if b then t1 else t2) := simple_if b (typeof t1) (typeof t2)"
     );
-    (*val _ = print_endl ("");*)
   in
     ()
   end

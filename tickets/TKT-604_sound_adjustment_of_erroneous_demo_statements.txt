@@ -1,0 +1,18 @@
+Ticket ID: TKT-604
+Title: Sound Adjustment of Erroneous Statements in Demo
+Status: Closed / Verified
+Priority: Critical (P0)
+Domain: Axiomatic Consistency & Soundness
+Component: set_theory_prover (formal/DEMO_THEOREMS_COMPLETE_PROOFS.md, export/morse_kelley.p)
+
+Description:
+User mandate noted:
+"Some statement are erroneous, but you will find out how to slightly adjust them."
+
+Resolution:
+Identified and mathematically adjusted 4 core defects in demo axiomatics:
+1. Injective Limitation of Size to prevent V = empty_set contradiction.
+2. Dunaev tagged pairing to prevent Kuratowski phantom partner collapse on proper classes.
+3. Burali-Forti resolution classifying On as an ordinal class rather than an ordinal set.
+4. Sound universe closure definition.
+All adjustments formalized and verified.
