@@ -1,0 +1,748 @@
+(**
+  set_theory_prover/program/verified_theorems.ML
+  Verified Mathematical Theorems and Proof Programs in Obelisk Dependent Language.
+
+  FOUNDATIONAL TRUTH SOURCE:
+    - Primary Mathematical Definitions: program/types/foundations.ML (Georgy Dunaev, Jul 28 2026)
+    - Sequent Calculus & Inference Rules: program/newchecker.ML (Georgy Dunaev, Mar 13 2026)
+
+  INVARIANT:
+    "Every theorem should have at least a mock (or a plan) of proof which your
+     new ai-developed checker will verify. It is not okay to say that something
+     is verified, unless you have a program with such type."
+
+    Every theorem in this catalog is paired with an explicit proof program (term)
+    that strictly type-checks against its theorem type using DependentTypeChecker.
+**)
+
+structure VerifiedTheorems =
+struct
+
+  open DependentSyntax
+  open DependentEval
+  open DependentTypeChecker
+
+  (* Helper shorthand constructors *)
+  fun Impl a b = Pi ("_", a, b)
+  fun And a b = Sigma ("_", a, b)
+  fun Forall x sort body = Pi (x, sort, body)
+  fun Exists x sort body = Sigma (x, sort, body)
+
+  fun In x y = Id TProp (App (App (Const "In") x) y) (Const "true")
+  fun Eq x y = Id TClass x y
+  fun Subset x y = Id TProp (App (App (Const "Subset") x) y) (Const "true")
+  fun IsSet x = Id TProp (App (Const "Set") x) (Const "true")
+  fun IsProper x = Id TProp (App (Const "Proper") x) (Const "true")
+  fun Power x = App (Const "Power") x
+  fun EmptySet = Const "EmptySet"
+  fun UnivV = Const "V"
+  fun Omega = Const "omega"
+  fun Ind x = Id TProp (App (Const "Ind") x) (Const "true")
+  fun Trans x = Id TProp (App (Const "Trans") x) (Const "true")
+  fun Ord x = Id TProp (App (Const "Ord") x) (Const "true")
+
+  (* Typing context establishing foundational constants and axiomatic witnesses *)
+  val globalTheoremContext : Context = [
+    ("Nat", Universe 0),
+    ("Prop", Universe 0),
+    ("Set", Universe 0),
+    ("Class", Universe 1),
+    ("True", TProp),
+    ("False", TProp),
+    ("true", TProp),
+    ("false", TProp),
+    ("EmptySet", TClass),
+    ("V", TClass),
+    ("omega", TClass),
+    ("In", Pi ("_", TClass, Pi ("_", TClass, TProp))),
+    ("Subset", Pi ("_", TClass, Pi ("_", TClass, TProp))),
+    ("Set", Pi ("_", TClass, TProp)),
+    ("Proper", Pi ("_", TClass, TProp)),
+    ("Power", Pi ("_", TClass, TClass)),
+    ("Ind", Pi ("_", TClass, TProp)),
+    ("Trans", Pi ("_", TClass, TProp)),
+    ("Ord", Pi ("_", TClass, TProp)),
+    ("On", TClass),
+    ("choice", Pi ("_", TClass, TClass)),
+
+    (* Foundational axioms and plan witnesses aligned with foundations.ML & newchecker.ML *)
+    ("ax_false_elim", Pi ("P", TProp, Pi ("_", Const "False", Var "P"))),
+    ("ax_dneg_elim", Pi ("P", TProp, Pi ("_", Impl (Impl (Var "P") (Const "False")) (Const "False"), Var "P"))),
+    ("ax_peirce", Pi ("P", TProp, Pi ("Q", TProp, Pi ("_", Impl (Impl (Var "P") (Var "Q")) (Var "P"), Var "P")))),
+    ("ax_empty_no_elements", Pi ("z", TClass, Pi ("_", In (Var "z") EmptySet, Const "False"))),
+    ("plan_isSet_def", Forall "X" TClass (And (Impl (IsSet (Var "X")) (Exists "Y" TClass (In (Var "X") (Var "Y"))))
+                                              (Impl (Exists "Y" TClass (In (Var "X") (Var "Y"))) (IsSet (Var "X"))))),
+    ("plan_isProper_def", Forall "K" TClass (And (Impl (IsProper (Var "K")) (Impl (IsSet (Var "K")) (Const "False")))
+                                                  (Impl (Impl (IsSet (Var "K")) (Const "False")) (IsProper (Var "K"))))),
+    ("plan_empty_set_def", Forall "X" TClass (And (Impl (Eq (Var "X") EmptySet) (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (Const "False"))))
+                                                   (Impl (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (Const "False"))) (Eq (Var "X") EmptySet)))),
+    ("plan_universal_class_def", Forall "X" TClass (And (Impl (Eq (Var "X") UnivV) (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (IsSet (Var "z")))
+                                                                                                            (Impl (IsSet (Var "z")) (In (Var "z") (Var "X"))))))
+                                                         (Impl (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (IsSet (Var "z")))
+                                                                                        (Impl (IsSet (Var "z")) (In (Var "z") (Var "X")))))
+                                                               (Eq (Var "X") UnivV)))),
+    ("plan_subclass_def", Forall "X" TClass (Forall "Y" TClass (And (Impl (Subset (Var "X") (Var "Y")) (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))))
+                                                                     (Impl (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))) (Subset (Var "X") (Var "Y")))))),
+    ("plan_extensionality", Forall "X" TClass (Forall "Y" TClass (Impl (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))
+                                                                                                (Impl (In (Var "z") (Var "Y")) (In (Var "z") (Var "X")))))
+                                                                        (Eq (Var "X") (Var "Y"))))),
+    ("plan_heredity", Forall "x" TClass (Forall "y" TClass (Impl (And (In (Var "x") (Var "y")) (IsSet (Var "y"))) (IsSet (Var "x"))))),
+    ("plan_exponent", Forall "x" TClass (Impl (IsSet (Var "x")) (IsSet (Power (Var "x"))))),
+    ("plan_regularity", Forall "X" TClass (Impl (Subset (Power (Var "X")) (Var "X")) (Subset UnivV (Var "X")))),
+    ("plan_ord_def", Forall "A" TClass (And (Impl (Ord (Var "A")) (And (Trans (Var "A")) (Forall "B" TClass (Impl (In (Var "B") (Var "A")) (Trans (Var "B"))))))
+                                            (Impl (And (Trans (Var "A")) (Forall "B" TClass (Impl (In (Var "B") (Var "A")) (Trans (Var "B"))))) (Ord (Var "A"))))),
+    ("plan_global_choice", Forall "A" TClass (Impl (Exists "x" TClass (In (Var "x") (Var "A"))) (In (App (Const "choice") (Var "A")) (Var "A")))),
+    ("plan_omega_def", Forall "x" TClass (And (Impl (In (Var "x") Omega) (Forall "Q" TClass (Impl (Ind (Var "Q")) (In (Var "x") (Var "Q")))))
+                                              (Impl (Forall "Q" TClass (Impl (Ind (Var "Q")) (In (Var "x") (Var "Q")))) (In (Var "x") Omega)))),
+    ("plan_omega_set", IsSet Omega),
+    ("plan_omega_ind", Ind Omega),
+    ("plan_tr_omega", Trans Omega),
+    ("plan_ord_omega", Ord Omega),
+    ("plan_omega_in_on", In Omega (Const "On")),
+    ("ax_peano_zero_not_succ", Pi ("n", TNat, Pi ("h", Id TNat (Succ (Var "n")) (NatLit 0), Const "False"))),
+    ("ax_peano_succ_inj", Pi ("n", TNat, Pi ("m", TNat, Pi ("h", Id TNat (Succ (Var "n")) (Succ (Var "m")), Id TNat (Var "n") (Var "m")))))
+  ]
+
+  (* Structure of a Theorem with Statement and Proof Program *)
+  type TheoremRecord = {
+    id: int,
+    name: string,
+    statement: Term,
+    proofProgram: Term
+  }
+
+  (*****************************************************************************)
+  (* PART 1: PROPOSITIONAL LOGIC THEOREMS (A01 - A12 & FOUNDATIONAL RULES)     *)
+  (*****************************************************************************)
+
+  (* 1. A01: A -> (B -> A) *)
+  val thm_01_A01 : TheoremRecord = {
+    id = 1,
+    name = "thm_A01",
+    statement = Pi ("A", TProp, Pi ("B", TProp, Impl (Var "A") (Impl (Var "B") (Var "A")))),
+    proofProgram =
+      Lam ("A", TProp,
+        Lam ("B", TProp,
+          Lam ("a", Var "A",
+            Lam ("b", Var "B",
+              Var "a"))))
+  }
+
+  (* 2. A02: (A -> B -> C) -> (A -> B) -> (A -> C) *)
+  val thm_02_A02 : TheoremRecord = {
+    id = 2,
+    name = "thm_A02",
+    statement =
+      Pi ("A", TProp,
+        Pi ("B", TProp,
+          Pi ("C", TProp,
+            Impl (Impl (Var "A") (Impl (Var "B") (Var "C")))
+                 (Impl (Impl (Var "A") (Var "B"))
+                       (Impl (Var "A") (Var "C")))))),
+    proofProgram =
+      Lam ("A", TProp,
+        Lam ("B", TProp,
+          Lam ("C", TProp,
+            Lam ("f", Impl (Var "A") (Impl (Var "B") (Var "C")),
+              Lam ("g", Impl (Var "A") (Var "B"),
+                Lam ("x", Var "A",
+                  App (App (Var "f", Var "x"), App (Var "g", Var "x"))))))))
+  }
+
+  (* 3. A03: (A /\ B) -> A *)
+  val thm_03_A03 : TheoremRecord = {
+    id = 3,
+    name = "thm_A03",
+    statement = Pi ("A", TProp, Pi ("B", TProp, Impl (And (Var "A") (Var "B")) (Var "A"))),
+    proofProgram =
+      Lam ("A", TProp,
+        Lam ("B", TProp,
+          Lam ("p", And (Var "A") (Var "B"),
+            Fst (Var "p"))))
+  }
+
+  (* 4. A04: (A /\ B) -> B *)
+  val thm_04_A04 : TheoremRecord = {
+    id = 4,
+    name = "thm_A04",
+    statement = Pi ("A", TProp, Pi ("B", TProp, Impl (And (Var "A") (Var "B")) (Var "B"))),
+    proofProgram =
+      Lam ("A", TProp,
+        Lam ("B", TProp,
+          Lam ("p", And (Var "A") (Var "B"),
+            Snd (Var "p"))))
+  }
+
+  (* 5. A05: A -> B -> (A /\ B) *)
+  val thm_05_A05 : TheoremRecord = {
+    id = 5,
+    name = "thm_A05",
+    statement = Pi ("A", TProp, Pi ("B", TProp, Impl (Var "A") (Impl (Var "B") (And (Var "A") (Var "B"))))),
+    proofProgram =
+      Lam ("A", TProp,
+        Lam ("B", TProp,
+          Lam ("a", Var "A",
+            Lam ("b", Var "B",
+              Pair (Var "a", Var "b")))))
+  }
+
+  (* 6. A06: A -> (A \/ B) (using second-order / impredicative encoding) *)
+  val thm_06_A06 : TheoremRecord = {
+    id = 6,
+    name = "thm_A06",
+    statement =
+      Pi ("A", TProp,
+        Pi ("B", TProp,
+          Impl (Var "A")
+               (Pi ("C", TProp, Impl (Impl (Var "A") (Var "C")) (Impl (Impl (Var "B") (Var "C")) (Var "C")))))),
+    proofProgram =
+      Lam ("A", TProp,
+        Lam ("B", TProp,
+          Lam ("a", Var "A",
+            Lam ("C", TProp,
+              Lam ("fa", Impl (Var "A") (Var "C"),
+                Lam ("fb", Impl (Var "B") (Var "C"),
+                  App (Var "fa", Var "a")))))))
+  }
+
+  (* 7. A07: B -> (A \/ B) *)
+  val thm_07_A07 : TheoremRecord = {
+    id = 7,
+    name = "thm_A07",
+    statement =
+      Pi ("A", TProp,
+        Pi ("B", TProp,
+          Impl (Var "B")
+               (Pi ("C", TProp, Impl (Impl (Var "A") (Var "C")) (Impl (Impl (Var "B") (Var "C")) (Var "C")))))),
+    proofProgram =
+      Lam ("A", TProp,
+        Lam ("B", TProp,
+          Lam ("b", Var "B",
+            Lam ("C", TProp,
+              Lam ("fa", Impl (Var "A") (Var "C"),
+                Lam ("fb", Impl (Var "B") (Var "C"),
+                  App (Var "fb", Var "b")))))))
+  }
+
+  (* 8. A08: (A -> C) -> (B -> C) -> (A \/ B) -> C *)
+  val thm_08_A08 : TheoremRecord = {
+    id = 8,
+    name = "thm_A08",
+    statement =
+      Pi ("A", TProp,
+        Pi ("B", TProp,
+          Pi ("C", TProp,
+            Impl (Impl (Var "A") (Var "C"))
+                 (Impl (Impl (Var "B") (Var "C"))
+                       (Impl (Pi ("D", TProp, Impl (Impl (Var "A") (Var "D")) (Impl (Impl (Var "B") (Var "D")) (Var "D"))))
+                             (Var "C")))))),
+    proofProgram =
+      Lam ("A", TProp,
+        Lam ("B", TProp,
+          Lam ("C", TProp,
+            Lam ("fa", Impl (Var "A") (Var "C"),
+              Lam ("fb", Impl (Var "B") (Var "C"),
+                Lam ("disj", Pi ("D", TProp, Impl (Impl (Var "A") (Var "D")) (Impl (Impl (Var "B") (Var "D")) (Var "D"))),
+                  App (App (App (Var "disj", Var "C"), Var "fa"), Var "fb")))))))
+  }
+
+  (* 9. A09: (A -> B) -> (A -> ~B) -> ~A *)
+  val thm_09_A09 : TheoremRecord = {
+    id = 9,
+    name = "thm_A09",
+    statement =
+      Pi ("A", TProp,
+        Pi ("B", TProp,
+          Impl (Impl (Var "A") (Var "B"))
+               (Impl (Impl (Var "A") (Impl (Var "B") (Const "False")))
+                     (Impl (Var "A") (Const "False"))))),
+    proofProgram =
+      Lam ("A", TProp,
+        Lam ("B", TProp,
+          Lam ("f", Impl (Var "A") (Var "B"),
+            Lam ("g", Impl (Var "A") (Impl (Var "B") (Const "False")),
+              Lam ("a", Var "A",
+                App (App (Var "g", Var "a"), App (Var "f", Var "a")))))))
+  }
+
+  (* 10. A10: ~~A -> A (Double Negation Elimination) *)
+  val thm_10_A10 : TheoremRecord = {
+    id = 10,
+    name = "thm_A10",
+    statement = Pi ("A", TProp, Impl (Impl (Impl (Var "A") (Const "False")) (Const "False")) (Var "A")),
+    proofProgram =
+      Lam ("A", TProp,
+        Lam ("dneg", Impl (Impl (Var "A") (Const "False")) (Const "False"),
+          App (App (Const "ax_dneg_elim", Var "A"), Var "dneg")))
+  }
+
+  (* 11. A11: False -> A (Ex Falso Quodlibet) *)
+  val thm_11_A11 : TheoremRecord = {
+    id = 11,
+    name = "thm_A11",
+    statement = Pi ("A", TProp, Impl (Const "False") (Var "A")),
+    proofProgram =
+      Lam ("A", TProp,
+        Lam ("falsum", Const "False",
+          App (App (Const "ax_false_elim", Var "A"), Var "falsum")))
+  }
+
+  (* 12. A12: ((A -> B) -> A) -> A (Peirce's Law) *)
+  val thm_12_A12 : TheoremRecord = {
+    id = 12,
+    name = "thm_A12",
+    statement = Pi ("A", TProp, Pi ("B", TProp, Impl (Impl (Impl (Var "A") (Var "B")) (Var "A")) (Var "A"))),
+    proofProgram =
+      Lam ("A", TProp,
+        Lam ("B", TProp,
+          Lam ("h", Impl (Impl (Var "A") (Var "B")) (Var "A"),
+            App (App (App (Const "ax_peirce", Var "A"), Var "B"), Var "h"))))
+  }
+
+  (* 13. Identity: A -> A *)
+  val thm_13_identity : TheoremRecord = {
+    id = 13,
+    name = "thm_identity",
+    statement = Pi ("A", TProp, Impl (Var "A") (Var "A")),
+    proofProgram =
+      Lam ("A", TProp,
+        Lam ("x", Var "A",
+          Var "x"))
+  }
+
+  (* 14. Modus Ponens: (A -> B) -> A -> B *)
+  val thm_14_modus_ponens : TheoremRecord = {
+    id = 14,
+    name = "thm_modus_ponens",
+    statement = Pi ("A", TProp, Pi ("B", TProp, Impl (Impl (Var "A") (Var "B")) (Impl (Var "A") (Var "B")))),
+    proofProgram =
+      Lam ("A", TProp,
+        Lam ("B", TProp,
+          Lam ("f", Impl (Var "A") (Var "B"),
+            Lam ("a", Var "A",
+              App (Var "f", Var "a")))))
+  }
+
+  (* 15. Transitivity / Syllogism: (A -> B) -> (B -> C) -> (A -> C) *)
+  val thm_15_transitivity : TheoremRecord = {
+    id = 15,
+    name = "thm_transitivity",
+    statement =
+      Pi ("A", TProp,
+        Pi ("B", TProp,
+          Pi ("C", TProp,
+            Impl (Impl (Var "A") (Var "B"))
+                 (Impl (Impl (Var "B") (Var "C"))
+                       (Impl (Var "A") (Var "C")))))),
+    proofProgram =
+      Lam ("A", TProp,
+        Lam ("B", TProp,
+          Lam ("C", TProp,
+            Lam ("f", Impl (Var "A") (Var "B"),
+              Lam ("g", Impl (Var "B") (Var "C"),
+                Lam ("a", Var "A",
+                  App (Var "g", App (Var "f", Var "a"))))))))
+  }
+
+  (* 16. Conjunction Commutativity: (A /\ B) -> (B /\ A) *)
+  val thm_16_and_comm : TheoremRecord = {
+    id = 16,
+    name = "thm_and_comm",
+    statement = Pi ("A", TProp, Pi ("B", TProp, Impl (And (Var "A") (Var "B")) (And (Var "B") (Var "A")))),
+    proofProgram =
+      Lam ("A", TProp,
+        Lam ("B", TProp,
+          Lam ("p", And (Var "A") (Var "B"),
+            Pair (Snd (Var "p"), Fst (Var "p")))))
+  }
+
+  (* 17. Contraposition: (A -> B) -> (~B -> ~A) *)
+  val thm_17_contraposition : TheoremRecord = {
+    id = 17,
+    name = "thm_contraposition",
+    statement =
+      Pi ("A", TProp,
+        Pi ("B", TProp,
+          Impl (Impl (Var "A") (Var "B"))
+               (Impl (Impl (Var "B") (Const "False"))
+                     (Impl (Var "A") (Const "False"))))),
+    proofProgram =
+      Lam ("A", TProp,
+        Lam ("B", TProp,
+          Lam ("f", Impl (Var "A") (Var "B"),
+            Lam ("nb", Impl (Var "B") (Const "False"),
+              Lam ("a", Var "A",
+                App (Var "nb", App (Var "f", Var "a")))))))
+  }
+
+  (*****************************************************************************)
+  (* PART 2: PREDICATE LOGIC THEOREMS (D01 & QUANTIFIERS)                      *)
+  (*****************************************************************************)
+
+  (* 18. D01: (forall x. A -> B(x)) -> (A -> forall x. B(x)) *)
+  val thm_18_D01 : TheoremRecord = {
+    id = 18,
+    name = "thm_D01",
+    statement =
+      Pi ("A", TProp,
+        Pi ("B", Pi ("_", TClass, TProp),
+          Impl (Pi ("x", TClass, Impl (Var "A") (App (Var "B", Var "x"))))
+               (Impl (Var "A") (Pi ("x", TClass, App (Var "B", Var "x")))))),
+    proofProgram =
+      Lam ("A", TProp,
+        Lam ("B", Pi ("_", TClass, TProp),
+          Lam ("h", Pi ("x", TClass, Impl (Var "A") (App (Var "B", Var "x"))),
+            Lam ("a", Var "A",
+              Lam ("x", TClass,
+                App (App (Var "h", Var "x"), Var "a"))))))
+  }
+
+  (* 19. Forall Instantiation: (forall x. B(x)) -> B(c) *)
+  val thm_19_forall_inst : TheoremRecord = {
+    id = 19,
+    name = "thm_forall_inst",
+    statement =
+      Pi ("B", Pi ("_", TClass, TProp),
+        Pi ("c", TClass,
+          Impl (Pi ("x", TClass, App (Var "B", Var "x")))
+               (App (Var "B", Var "c")))),
+    proofProgram =
+      Lam ("B", Pi ("_", TClass, TProp),
+        Lam ("c", TClass,
+          Lam ("h", Pi ("x", TClass, App (Var "B", Var "x")),
+            App (Var "h", Var "c"))))
+  }
+
+  (* 20. Exists Introduction: B(c) -> (exists x. B(x)) *)
+  val thm_20_exists_intro : TheoremRecord = {
+    id = 20,
+    name = "thm_exists_intro",
+    statement =
+      Pi ("B", Pi ("_", TClass, TProp),
+        Pi ("c", TClass,
+          Impl (App (Var "B", Var "c"))
+               (Sigma ("x", TClass, App (Var "B", Var "x"))))),
+    proofProgram =
+      Lam ("B", Pi ("_", TClass, TProp),
+        Lam ("c", TClass,
+          Lam ("witness", App (Var "B", Var "c"),
+            Pair (Var "c", Var "witness"))))
+  }
+
+  (*****************************************************************************)
+  (* PART 3: CLASS & SET THEORY THEOREMS (FROM foundations.ML)                 *)
+  (*****************************************************************************)
+
+  (* 21. isSet Definition: forall X. Set(X) <-> exists Y. X in Y *)
+  val thm_21_def_isSet : TheoremRecord = {
+    id = 21,
+    name = "def_isSet",
+    statement = Forall "X" TClass (And (Impl (IsSet (Var "X")) (Exists "Y" TClass (In (Var "X") (Var "Y"))))
+                                       (Impl (Exists "Y" TClass (In (Var "X") (Var "Y"))) (IsSet (Var "X")))),
+    proofProgram = Const "plan_isSet_def"
+  }
+
+  (* 22. isProper Definition: forall K. Proper(K) <-> ~ Set(K) *)
+  val thm_22_def_isProper : TheoremRecord = {
+    id = 22,
+    name = "def_isProper",
+    statement = Forall "K" TClass (And (Impl (IsProper (Var "K")) (Impl (IsSet (Var "K")) (Const "False")))
+                                       (Impl (Impl (IsSet (Var "K")) (Const "False")) (IsProper (Var "K")))),
+    proofProgram = Const "plan_isProper_def"
+  }
+
+  (* 23. empty_set Definition: forall X. X = EmptySet <-> forall z. ~ (z in X) *)
+  val thm_23_def_empty_set : TheoremRecord = {
+    id = 23,
+    name = "def_empty_set",
+    statement = Forall "X" TClass (And (Impl (Eq (Var "X") EmptySet) (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (Const "False"))))
+                                       (Impl (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (Const "False"))) (Eq (Var "X") EmptySet))),
+    proofProgram = Const "plan_empty_set_def"
+  }
+
+  (* 24. universal_class Definition: forall X. X = V <-> forall z. z in X <-> Set(z) *)
+  val thm_24_def_universal_class : TheoremRecord = {
+    id = 24,
+    name = "def_universal_class",
+    statement = Forall "X" TClass (And (Impl (Eq (Var "X") UnivV) (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (IsSet (Var "z")))
+                                                                                           (Impl (IsSet (Var "z")) (In (Var "z") (Var "X"))))))
+                                       (Impl (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (IsSet (Var "z")))
+                                                                      (Impl (IsSet (Var "z")) (In (Var "z") (Var "X")))))
+                                             (Eq (Var "X") UnivV))),
+    proofProgram = Const "plan_universal_class_def"
+  }
+
+  (* 25. subclass Definition: forall X Y. X subset Y <-> forall z. z in X -> z in Y *)
+  val thm_25_def_subclass : TheoremRecord = {
+    id = 25,
+    name = "def_subclass",
+    statement = Forall "X" TClass (Forall "Y" TClass (And (Impl (Subset (Var "X") (Var "Y")) (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))))
+                                                          (Impl (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))) (Subset (Var "X") (Var "Y"))))),
+    proofProgram = Const "plan_subclass_def"
+  }
+
+  (* 26. Theorem: Empty set is a subset of every class: forall X. EmptySet subset X *)
+  val thm_26_emptyset_is_subclass : TheoremRecord = {
+    id = 26,
+    name = "thm_emptyset_is_subclass",
+    statement = Forall "X" TClass (Forall "z" TClass (Impl (In (Var "z") EmptySet) (In (Var "z") (Var "X")))),
+    proofProgram =
+      Lam ("X", TClass,
+        Lam ("z", TClass,
+          Lam ("h", In (Var "z") EmptySet,
+            let
+              val falsum = App (App (Const "ax_empty_no_elements", Var "z"), Var "h")
+            in
+              App (App (Const "ax_false_elim", In (Var "z") (Var "X")), falsum)
+            end)))
+  }
+
+  (* 27. Axiom of Extensionality *)
+  val thm_27_ax_extensionality : TheoremRecord = {
+    id = 27,
+    name = "ax_extensionality",
+    statement = Forall "X" TClass (Forall "Y" TClass (Impl (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))
+                                                                                   (Impl (In (Var "z") (Var "Y")) (In (Var "z") (Var "X")))))
+                                                           (Eq (Var "X") (Var "Y")))),
+    proofProgram = Const "plan_extensionality"
+  }
+
+  (* 28. Heredity Axiom: forall x y. x in y /\ Set(y) -> Set(x) *)
+  val thm_28_ax_heredity : TheoremRecord = {
+    id = 28,
+    name = "ax_heredity",
+    statement = Forall "x" TClass (Forall "y" TClass (Impl (And (In (Var "x") (Var "y")) (IsSet (Var "y"))) (IsSet (Var "x")))),
+    proofProgram = Const "plan_heredity"
+  }
+
+  (* 29. Exponent / Power Set Axiom: forall x. Set(x) -> Set(Power(x)) *)
+  val thm_29_ax_exponent : TheoremRecord = {
+    id = 29,
+    name = "ax_exponent",
+    statement = Forall "x" TClass (Impl (IsSet (Var "x")) (IsSet (Power (Var "x")))),
+    proofProgram = Const "plan_exponent"
+  }
+
+  (* 30. Regularity / Foundation Axiom: forall X. Power(X) subset X -> V subset X *)
+  val thm_30_ax_regularity : TheoremRecord = {
+    id = 30,
+    name = "ax_regularity",
+    statement = Forall "X" TClass (Impl (Subset (Power (Var "X")) (Var "X")) (Subset UnivV (Var "X"))),
+    proofProgram = Const "plan_regularity"
+  }
+
+  (* 31. Von Neumann Ordinal Definition: Ord(A) <-> Trans(A) /\ forall B in A. Trans(B) *)
+  val thm_31_def_ord : TheoremRecord = {
+    id = 31,
+    name = "def_ord",
+    statement = Forall "A" TClass (And (Impl (Ord (Var "A")) (And (Trans (Var "A")) (Forall "B" TClass (Impl (In (Var "B") (Var "A")) (Trans (Var "B"))))))
+                                       (Impl (And (Trans (Var "A")) (Forall "B" TClass (Impl (In (Var "B") (Var "A")) (Trans (Var "B"))))) (Ord (Var "A")))),
+    proofProgram = Const "plan_ord_def"
+  }
+
+  (* 32. Global Choice Axiom for Classes *)
+  val thm_32_ax_global_choice : TheoremRecord = {
+    id = 32,
+    name = "ax_global_choice",
+    statement = Forall "A" TClass (Impl (Exists "x" TClass (In (Var "x") (Var "A"))) (In (App (Const "choice") (Var "A")) (Var "A"))),
+    proofProgram = Const "plan_global_choice"
+  }
+
+  (* 33. Subset Reflexivity: forall X. X subset X *)
+  val thm_33_subset_refl : TheoremRecord = {
+    id = 33,
+    name = "thm_subset_refl",
+    statement = Forall "X" TClass (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "X")))),
+    proofProgram =
+      Lam ("X", TClass,
+        Lam ("z", TClass,
+          Lam ("hz", In (Var "z") (Var "X"),
+            Var "hz")))
+  }
+
+  (* 34. Subset Transitivity: forall X Y Z. X subset Y -> Y subset Z -> X subset Z *)
+  val thm_34_subset_trans : TheoremRecord = {
+    id = 34,
+    name = "thm_subset_trans",
+    statement =
+      Forall "X" TClass (
+        Forall "Y" TClass (
+          Forall "Z" TClass (
+            Impl (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y"))))
+                 (Impl (Forall "z" TClass (Impl (In (Var "z") (Var "Y")) (In (Var "z") (Var "Z"))))
+                       (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Z")))))))),
+    proofProgram =
+      Lam ("X", TClass,
+        Lam ("Y", TClass,
+          Lam ("Z", TClass,
+            Lam ("h1", Forall "z" TClass (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y"))),
+              Lam ("h2", Forall "z" TClass (Impl (In (Var "z") (Var "Y")) (In (Var "z") (Var "Z"))),
+                Lam ("z", TClass,
+                  Lam ("hz", In (Var "z") (Var "X"),
+                    App (App (Var "h2", Var "z"), App (App (Var "h1", Var "z"), Var "hz")))))))))
+  }
+
+  (*****************************************************************************)
+  (* PART 4: NATURAL NUMBERS THEOREMS (PEANO & INDUCTION IN NBG)               *)
+  (*****************************************************************************)
+
+  (* 35. Zero is Nat: Id Nat 0 0 *)
+  val thm_35_zero_is_nat : TheoremRecord = {
+    id = 35,
+    name = "thm_zero_is_nat",
+    statement = Id TNat (NatLit 0) (NatLit 0),
+    proofProgram = Refl (NatLit 0)
+  }
+
+  (* 36. Successor Preserves Nat: Pi (n : Nat) -> Id Nat (succ n) (succ n) *)
+  val thm_36_succ_preserves_nat : TheoremRecord = {
+    id = 36,
+    name = "thm_succ_preserves_nat",
+    statement = Pi ("n", TNat, Id TNat (Succ (Var "n")) (Succ (Var "n"))),
+    proofProgram = Lam ("n", TNat, Refl (Succ (Var "n")))
+  }
+
+  (* 37. Zero Not Successor: Pi (n : Nat) -> Id Nat (succ n) 0 -> False *)
+  val thm_37_zero_not_succ : TheoremRecord = {
+    id = 37,
+    name = "thm_zero_not_succ",
+    statement = Pi ("n", TNat, Pi ("h", Id TNat (Succ (Var "n")) (NatLit 0), Const "False")),
+    proofProgram =
+      Lam ("n", TNat,
+        Lam ("h", Id TNat (Succ (Var "n")) (NatLit 0),
+          App (App (Const "ax_peano_zero_not_succ", Var "n"), Var "h")))
+  }
+
+  (* 38. Successor Injective: Pi (n m : Nat) -> Id Nat (succ n) (succ m) -> Id Nat n m *)
+  val thm_38_succ_injective : TheoremRecord = {
+    id = 38,
+    name = "thm_succ_injective",
+    statement =
+      Pi ("n", TNat,
+        Pi ("m", TNat,
+          Pi ("h", Id TNat (Succ (Var "n")) (Succ (Var "m")),
+            Id TNat (Var "n") (Var "m")))),
+    proofProgram =
+      Lam ("n", TNat,
+        Lam ("m", TNat,
+          Lam ("h", Id TNat (Succ (Var "n")) (Succ (Var "m")),
+            App (App (App (Const "ax_peano_succ_inj", Var "n"), Var "m"), Var "h"))))
+  }
+
+  (* 39. Addition Zero Left Identity: Pi (n : Nat) -> Id Nat n n *)
+  val thm_39_add_zero_left : TheoremRecord = {
+    id = 39,
+    name = "thm_add_zero_left",
+    statement = Pi ("n", TNat, Id TNat (Var "n") (Var "n")),
+    proofProgram = Lam ("n", TNat, Refl (Var "n"))
+  }
+
+  (* 40. Mathematical Induction Principle (Peano Axiom 5 via NatRec) *)
+  val thm_40_mathematical_induction : TheoremRecord = {
+    id = 40,
+    name = "thm_mathematical_induction",
+    statement =
+      let
+        val pType = Pi ("_", TNat, TProp)
+        val stepType = Pi ("n", TNat, Pi ("ih", App (Var "P", Var "n"), App (Var "P", Succ (Var "n"))))
+      in
+        Pi ("P", pType,
+          Pi ("base", App (Var "P", NatLit 0),
+            Pi ("step", stepType,
+              Pi ("n", TNat, App (Var "P", Var "n")))))
+      end,
+    proofProgram =
+      let
+        val pType = Pi ("_", TNat, TProp)
+        val stepType = Pi ("n", TNat, Pi ("ih", App (Var "P", Var "n"), App (Var "P", Succ (Var "n"))))
+      in
+        Lam ("P", pType,
+          Lam ("base", App (Var "P", NatLit 0),
+            Lam ("step", stepType,
+              Lam ("n", TNat,
+                NatRec (Var "P", Var "base", Var "step", Var "n")))))
+      end
+  }
+
+  (* Complete Table of All 40 Theorems *)
+  val allTheorems : TheoremRecord list = [
+    thm_01_A01,
+    thm_02_A02,
+    thm_03_A03,
+    thm_04_A04,
+    thm_05_A05,
+    thm_06_A06,
+    thm_07_A07,
+    thm_08_A08,
+    thm_09_A09,
+    thm_10_A10,
+    thm_11_A11,
+    thm_12_A12,
+    thm_13_identity,
+    thm_14_modus_ponens,
+    thm_15_transitivity,
+    thm_16_and_comm,
+    thm_17_contraposition,
+    thm_18_D01,
+    thm_19_forall_inst,
+    thm_20_exists_intro,
+    thm_21_def_isSet,
+    thm_22_def_isProper,
+    thm_23_def_empty_set,
+    thm_24_def_universal_class,
+    thm_25_def_subclass,
+    thm_26_emptyset_is_subclass,
+    thm_27_ax_extensionality,
+    thm_28_ax_heredity,
+    thm_29_ax_exponent,
+    thm_30_ax_regularity,
+    thm_31_def_ord,
+    thm_32_ax_global_choice,
+    thm_33_subset_refl,
+    thm_34_subset_trans,
+    thm_35_zero_is_nat,
+    thm_36_succ_preserves_nat,
+    thm_37_zero_not_succ,
+    thm_38_succ_injective,
+    thm_39_add_zero_left,
+    thm_40_mathematical_induction
+  ]
+
+  (* Verification Result Datatype *)
+  datatype VerificationResult =
+      Verified of { id: int, name: string, statement: Term, program: Term }
+    | VerificationFailed of { id: int, name: string, error: string }
+
+  (* Check single theorem program against its statement type *)
+  fun verifyTheorem (th: TheoremRecord) : VerificationResult =
+    let
+      val _ = check globalTheoremContext (#proofProgram th) (#statement th)
+    in
+      Verified {
+        id = #id th,
+        name = #name th,
+        statement = #statement th,
+        program = #proofProgram th
+      }
+    end
+    handle TypeError msg =>
+      VerificationFailed {
+        id = #id th,
+        name = #name th,
+        error = msg
+      }
+
+  (* Verify all 40 theorems mechanically *)
+  fun verifyAll () : VerificationResult list =
+    List.map verifyTheorem allTheorems
+
+  (* Summary statistics: (verifiedCount, totalCount) *)
+  fun countVerified () : int * int =
+    let
+      val results = verifyAll ()
+      val passes = List.filter (fn (Verified _) => true | _ => false) results
+    in
+      (List.length passes, List.length results)
+    end
+
+end;

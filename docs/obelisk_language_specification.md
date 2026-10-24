@@ -101,3 +101,15 @@ The compiler modules are implemented in pure Standard ML 97 targeting CakeML:
 4. [`program/dependent_eval.ML`](file:///botworkspace/set_theory_prover/program/dependent_eval.ML): Evaluator and definitional conversion checker ($\beta$-reduction of terms inside types).
 5. [`program/dependent_typechecker.ML`](file:///botworkspace/set_theory_prover/program/dependent_typechecker.ML): Bidirectional type checker for value-dependent types.
 6. [`program/obelisk_compiler.ML`](file:///botworkspace/set_theory_prover/program/obelisk_compiler.ML): Top-level compiler driver emitting `CompileSuccess` or diagnostic `CompileError`.
+7. [`program/verified_theorems.ML`](file:///botworkspace/set_theory_prover/program/verified_theorems.ML): Verified catalog of 40 formal theorems and proof programs.
+
+---
+
+## 5. PolyML Source Unfolding & Compilation Target
+
+A core architectural tenet of Obelisk (as designed by Georgy Dunaev):
+> *"A program written in a new language, should unfold itself as a big source code file for PolyML and then be compiled."*
+
+1. **Unfolding Pipeline**: An Obelisk program (`.odl`) undergoes elaboration where high-level dependent expressions are unfolded into a single large Standard ML source file targeting PolyML.
+2. **Repeating Pattern Elimination**: The unfolder abstracts repetitive AST injection wrappers (`EInject (HP ...)`, `EInject (HA ...)`), sequent context unwrapping, and formula entry boilerplates identified in `program/types/foundations.ML` and `program/newchecker.ML`.
+3. **Pure Compile-to-Check**: The resulting PolyML source is passed to PolyML / CakeML strictly to verify that every theorem type is inhabited by a valid proof program, emitting zero runtime bytecode.

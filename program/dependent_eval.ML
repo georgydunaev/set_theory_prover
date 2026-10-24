@@ -127,13 +127,58 @@ struct
   fun normalize (env: Env) (t: Term) : Term =
     eval env t
 
+  (* Alpha equivalence check *)
+  fun alphaEq (t1: Term) (t2: Term) : bool =
+    case (t1, t2) of
+      (Universe i, Universe j) => i = j
+    | (TProp, TProp) => true
+    | (TSet, TSet) => true
+    | (TClass, TClass) => true
+    | (TNat, TNat) => true
+    | (NatLit n1, NatLit n2) => n1 = n2
+    | (Succ n1, Succ n2) => alphaEq n1 n2
+    | (Var x, Var y) => x = y
+    | (Const c1, Const c2) => c1 = c2
+    | (Pi (x, a1, b1), Pi (y, a2, b2)) =>
+        alphaEq a1 a2 andalso
+        (if x = y then alphaEq b1 b2
+         else alphaEq b1 (subst y (Var x) b2))
+    | (Sigma (x, a1, b1), Sigma (y, a2, b2)) =>
+        alphaEq a1 a2 andalso
+        (if x = y then alphaEq b1 b2
+         else alphaEq b1 (subst y (Var x) b2))
+    | (Id (a1, u1, v1), Id (a2, u2, v2)) =>
+        alphaEq a1 a2 andalso alphaEq u1 u2 andalso alphaEq v1 v2
+    | (Refine (x, a1, p1), Refine (y, a2, p2)) =>
+        alphaEq a1 a2 andalso
+        (if x = y then alphaEq p1 p2
+         else alphaEq p1 (subst y (Var x) p2))
+    | (Lam (x, a1, b1), Lam (y, a2, b2)) =>
+        alphaEq a1 a2 andalso
+        (if x = y then alphaEq b1 b2
+         else alphaEq b1 (subst y (Var x) b2))
+    | (App (f1, a1), App (f2, a2)) =>
+        alphaEq f1 f2 andalso alphaEq a1 a2
+    | (Pair (a1, b1), Pair (a2, b2)) =>
+        alphaEq a1 a2 andalso alphaEq b1 b2
+    | (Fst e1, Fst e2) => alphaEq e1 e2
+    | (Snd e1, Snd e2) => alphaEq e1 e2
+    | (Refl v1, Refl v2) => alphaEq v1 v2
+    | (NatRec (p1, b1, s1, t1), NatRec (p2, b2, s2, t2)) =>
+        alphaEq p1 p2 andalso alphaEq b1 b2 andalso alphaEq s1 s2 andalso alphaEq t1 t2
+    | (Let (x, ty1, e1a, e1b), Let (y, ty2, e2a, e2b)) =>
+        alphaEq ty1 ty2 andalso alphaEq e1a e2a andalso
+        (if x = y then alphaEq e1b e2b
+         else alphaEq e1b (subst y (Var x) e2b))
+    | _ => false
+
   (* Definitional conversion checker *)
   fun conv (env: Env) (t1: Term) (t2: Term) : bool =
     let
       val n1 = normalize env t1
       val n2 = normalize env t2
     in
-      n1 = n2
+      n1 = n2 orelse alphaEq n1 n2
     end
 
 end;

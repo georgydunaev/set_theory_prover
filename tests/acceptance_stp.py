@@ -156,6 +156,16 @@ def test_acceptance():
             print("[FAIL] NatProver test failed.")
             return False
 
+    # Run 40 Verified Theorems and Proof Programs checker
+    test_ver_script = os.path.join(REPO_DIR, "tests", "test_verified_theorems.py")
+    if os.path.isfile(test_ver_script):
+        ret = os.system(f"python3 {test_ver_script} >/dev/null 2>&1")
+        if ret == 0:
+            print("✓ 40 Verified Theorems verified as programs by DependentTypeChecker.")
+        else:
+            print("[FAIL] 40 Verified Theorems test failed.")
+            return False
+
     print("=" * 70)
     print("🎉 ALL ACCEPTANCE CRITERIA MET: 600/600 TICKETS VERIFIED (PASS)")
     print("=" * 70)

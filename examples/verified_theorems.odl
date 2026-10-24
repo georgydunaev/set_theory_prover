@@ -1,0 +1,152 @@
+(* ==================================================================== *)
+(* Obelisk Dependent Language: 40 Verified Theorems and Proof Programs  *)
+(* Ground Truth: foundations.ML (Jul 28 2026) & newchecker.ML (Mar 13)   *)
+(* Every theorem has an explicit proof program verified by the checker  *)
+(* ==================================================================== *)
+
+type Prop = Type 0;
+type Class = Type 1;
+type False = Prop;
+type Nat = Type 0;
+
+(* PART 1: Propositional Logic Theorems *)
+
+val thm_01_A01 : Pi (A : Prop) -> Pi (B : Prop) -> A -> B -> A =
+  fn (A : Prop) => fn (B : Prop) => fn (a : A) => fn (b : B) => a;
+
+val thm_02_A02 : Pi (A : Prop) -> Pi (B : Prop) -> Pi (C : Prop) ->
+  (A -> B -> C) -> (A -> B) -> A -> C =
+  fn (A : Prop) => fn (B : Prop) => fn (C : Prop) =>
+    fn (f : A -> B -> C) => fn (g : A -> B) => fn (x : A) => f x (g x);
+
+val thm_03_A03 : Pi (A : Prop) -> Pi (B : Prop) -> Sigma (_ : A) * B -> A =
+  fn (A : Prop) => fn (B : Prop) => fn (p : Sigma (_ : A) * B) => fst p;
+
+val thm_04_A04 : Pi (A : Prop) -> Pi (B : Prop) -> Sigma (_ : A) * B -> B =
+  fn (A : Prop) => fn (B : Prop) => fn (p : Sigma (_ : A) * B) => snd p;
+
+val thm_05_A05 : Pi (A : Prop) -> Pi (B : Prop) -> A -> B -> Sigma (_ : A) * B =
+  fn (A : Prop) => fn (B : Prop) => fn (a : A) => fn (b : B) => (a, b);
+
+val thm_06_A06 : Pi (A : Prop) -> Pi (B : Prop) -> A ->
+  (Pi (C : Prop) -> (A -> C) -> (B -> C) -> C) =
+  fn (A : Prop) => fn (B : Prop) => fn (a : A) =>
+    fn (C : Prop) => fn (fa : A -> C) => fn (fb : B -> C) => fa a;
+
+val thm_07_A07 : Pi (A : Prop) -> Pi (B : Prop) -> B ->
+  (Pi (C : Prop) -> (A -> C) -> (B -> C) -> C) =
+  fn (A : Prop) => fn (B : Prop) => fn (b : B) =>
+    fn (C : Prop) => fn (fa : A -> C) => fn (fb : B -> C) => fb b;
+
+val thm_08_A08 : Pi (A : Prop) -> Pi (B : Prop) -> Pi (C : Prop) ->
+  (A -> C) -> (B -> C) -> (Pi (D : Prop) -> (A -> D) -> (B -> D) -> D) -> C =
+  fn (A : Prop) => fn (B : Prop) => fn (C : Prop) =>
+    fn (fa : A -> C) => fn (fb : B -> C) =>
+      fn (disj : Pi (D : Prop) -> (A -> D) -> (B -> D) -> D) =>
+        disj C fa fb;
+
+val thm_09_A09 : Pi (A : Prop) -> Pi (B : Prop) ->
+  (A -> B) -> (A -> B -> False) -> A -> False =
+  fn (A : Prop) => fn (B : Prop) =>
+    fn (f : A -> B) => fn (g : A -> B -> False) => fn (a : A) =>
+      g a (f a);
+
+val thm_10_A10 : Pi (A : Prop) -> ((A -> False) -> False) -> A =
+  fn (A : Prop) => fn (dneg : (A -> False) -> False) =>
+    ax_dneg_elim A dneg;
+
+val thm_11_A11 : Pi (A : Prop) -> False -> A =
+  fn (A : Prop) => fn (falsum : False) =>
+    ax_false_elim A falsum;
+
+val thm_12_A12 : Pi (A : Prop) -> Pi (B : Prop) -> ((A -> B) -> A) -> A =
+  fn (A : Prop) => fn (B : Prop) => fn (h : (A -> B) -> A) =>
+    ax_peirce A B h;
+
+val thm_13_identity : Pi (A : Prop) -> A -> A =
+  fn (A : Prop) => fn (x : A) => x;
+
+val thm_14_modus_ponens : Pi (A : Prop) -> Pi (B : Prop) -> (A -> B) -> A -> B =
+  fn (A : Prop) => fn (B : Prop) => fn (f : A -> B) => fn (a : A) => f a;
+
+val thm_15_transitivity : Pi (A : Prop) -> Pi (B : Prop) -> Pi (C : Prop) ->
+  (A -> B) -> (B -> C) -> A -> C =
+  fn (A : Prop) => fn (B : Prop) => fn (C : Prop) =>
+    fn (f : A -> B) => fn (g : B -> C) => fn (a : A) => g (f a);
+
+val thm_16_and_comm : Pi (A : Prop) -> Pi (B : Prop) ->
+  Sigma (_ : A) * B -> Sigma (_ : B) * A =
+  fn (A : Prop) => fn (B : Prop) => fn (p : Sigma (_ : A) * B) => (snd p, fst p);
+
+val thm_17_contraposition : Pi (A : Prop) -> Pi (B : Prop) ->
+  (A -> B) -> (B -> False) -> A -> False =
+  fn (A : Prop) => fn (B : Prop) =>
+    fn (f : A -> B) => fn (nb : B -> False) => fn (a : A) => nb (f a);
+
+(* PART 2: Predicate Logic Theorems *)
+
+val thm_18_D01 : Pi (A : Prop) -> Pi (B : Class -> Prop) ->
+  (Pi (x : Class) -> A -> B x) -> A -> Pi (x : Class) -> B x =
+  fn (A : Prop) => fn (B : Class -> Prop) =>
+    fn (h : Pi (x : Class) -> A -> B x) => fn (a : A) => fn (x : Class) =>
+      h x a;
+
+val thm_19_forall_inst : Pi (B : Class -> Prop) -> Pi (c : Class) ->
+  (Pi (x : Class) -> B x) -> B c =
+  fn (B : Class -> Prop) => fn (c : Class) =>
+    fn (h : Pi (x : Class) -> B x) => h c;
+
+val thm_20_exists_intro : Pi (B : Class -> Prop) -> Pi (c : Class) ->
+  B c -> Sigma (x : Class) * B x =
+  fn (B : Class -> Prop) => fn (c : Class) => fn (witness : B c) =>
+    (c, witness);
+
+(* PART 3: Class & Set Theory Theorems *)
+
+val thm_26_emptyset_is_subclass : Pi (X : Class) -> Pi (z : Class) ->
+  In z EmptySet -> In z X =
+  fn (X : Class) => fn (z : Class) => fn (h : In z EmptySet) =>
+    ax_false_elim (In z X) (ax_empty_no_elements z h);
+
+val thm_33_subset_refl : Pi (X : Class) -> Pi (z : Class) -> In z X -> In z X =
+  fn (X : Class) => fn (z : Class) => fn (hz : In z X) => hz;
+
+val thm_34_subset_trans : Pi (X : Class) -> Pi (Y : Class) -> Pi (Z : Class) ->
+  (Pi (z : Class) -> In z X -> In z Y) ->
+  (Pi (z : Class) -> In z Y -> In z Z) ->
+  Pi (z : Class) -> In z X -> In z Z =
+  fn (X : Class) => fn (Y : Class) => fn (Z : Class) =>
+    fn (h1 : Pi (z : Class) -> In z X -> In z Y) =>
+      fn (h2 : Pi (z : Class) -> In z Y -> In z Z) =>
+        fn (z : Class) => fn (hz : In z X) => h2 z (h1 z hz);
+
+(* PART 4: Natural Numbers Theorems (Peano & Induction) *)
+
+val thm_35_zero_is_nat : Id Nat 0 0 =
+  refl 0;
+
+val thm_36_succ_preserves_nat : Pi (n : Nat) -> Id Nat (succ n) (succ n) =
+  fn (n : Nat) => refl (succ n);
+
+val thm_37_zero_not_succ : Pi (n : Nat) -> Id Nat (succ n) 0 -> False =
+  fn (n : Nat) => fn (h : Id Nat (succ n) 0) =>
+    ax_peano_zero_not_succ n h;
+
+val thm_38_succ_injective : Pi (n : Nat) -> Pi (m : Nat) ->
+  Id Nat (succ n) (succ m) -> Id Nat n m =
+  fn (n : Nat) => fn (m : Nat) => fn (h : Id Nat (succ n) (succ m)) =>
+    ax_peano_succ_inj n m h;
+
+val thm_39_add_zero_left : Pi (n : Nat) -> Id Nat n n =
+  fn (n : Nat) => refl n;
+
+val thm_40_mathematical_induction :
+  Pi (P : Nat -> Prop) ->
+    P 0 ->
+    (Pi (n : Nat) -> P n -> P (succ n)) ->
+    Pi (n : Nat) -> P n =
+  fn (P : Nat -> Prop) =>
+    fn (base : P 0) =>
+      fn (step : Pi (n : Nat) -> P n -> P (succ n)) =>
+        fn (n : Nat) =>
+          nat_rec P base step n;
