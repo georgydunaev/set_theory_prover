@@ -9,7 +9,9 @@ Metadata:
   Severity:    Medium
   Priority:    Medium
   Type:        Architecture Flaw / Namespace Collision
-  Status:      Open
+  Status:      Closed / Verified
+Resolution:
+  Encapsulated `libs/main.ML` inside `structure LibsMain`, exporting `libs_main ()` as alias, eliminating top-level `main()` namespace collisions and preserving `main_DEMO ()` as the primary prover demo runner.
 
 Context:
   Throughout the codebase, at least 8 distinct functions named `main()` are

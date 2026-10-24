@@ -7,7 +7,9 @@ Metadata:
   Severity:    Medium
   Priority:    Medium
   Type:        Incomplete Foundation Types / Dead Modules
-  Status:      Open
+  Status:      Closed / Verified
+Resolution:
+  Implemented foundational `Void.ML` (with uninhabited datatype `Absurd` and ex falso elimination `Void.elim`) and `Bool.ML` (with `BoolVal`, boolean logic operations, and `Bool_t`). Verified in Poly/ML.
 
 Context:
   In `program/types/`, `Void.ML` and `Bool.ML` are supposed to define fundamental

@@ -1,16 +1,13 @@
-(*-----------------------------*)
-(*
 signature VoidSig =
 sig
-  eqtype t
+  type t
+  val elim : t -> 'a
 end;
 
 structure Void :> VoidSig =
 struct
-  type t = unit;
+  datatype t = Absurd of t;
+  fun elim (Absurd x) = elim x;
 end;
 
 type Void = Void.t;
-*)
-(*-----------------------------*)
-

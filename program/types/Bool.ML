@@ -1,22 +1,14 @@
-(*
-(*-----------------------------*)
-
-(* Bool *)
-datatype Bool =
-  False
-| True
+datatype BoolVal =
+  BFalse
+| BTrue
 ;
 
-datatype Bool_Expre = (*transparent*)
-  HFalse
-| HTrue
-;
+structure BoolModule =
+struct
+  type t = bool;
+  fun not b = if b then false else true;
+  fun andb (a, b) = a andalso b;
+  fun orb (a, b) = a orelse b;
+end;
 
-(*type BoolExpr = (Bool, Bool_Expre) Expr;*)
-type Bool_Expression                       = Bool_Expre sion                      ;
-type Bool_Expression_Expression            = Bool_Expression Expression           ;
-type Bool_Expression_Expression_Expression = Bool_Expression_Expression Expression;
-(*...*)
-
-(*-----------------------------*)
-*)
+type Bool_t = bool;
