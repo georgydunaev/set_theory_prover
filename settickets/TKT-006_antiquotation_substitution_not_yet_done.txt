@@ -1,0 +1,44 @@
+TKT-006: Antiquotation and Evaluation Substitutions Raise "not yet done"
+================================================================================
+Metadata:
+  Component:   Metatheory / Quotation & Antiquotation System
+  File:        program/newchecker.ML
+  Lines:       7227-7230
+  Severity:    High
+  Priority:    Medium
+  Type:        Incomplete Metatheory Implementation / Runtime Exception
+  Status:      Open
+
+Context:
+  In `program/newchecker.ML`, the prover provides a multi-level syntactic
+  reflection mechanism for quoted formulas, statements, and metamathematical
+  reasoning (e.g. Gödel incompleteness formulations and Loeb's theorem). In the
+  substitution handler for quoted expressions, antiquotations and evaluations
+  raise exceptions:
+
+    (* TODO: TYPES SHOULD CHANGE *)
+    | EAnti att => (raise (excErr "not yet done"))(*EAnti (ATT_simSubst att)*)
+    | EEval att => (raise (excErr "not yet done"))(*EEval (ATT_simSubst att)*)
+
+Root Cause Analysis:
+  Antiquotation `EAnti` allows unquoting subterms inside syntactic quotations,
+  and `EEval` evaluates terms during reflection. When applying substitutions to
+  quoted formulas or meta-level statements containing antiquotations, the
+  evaluator immediately crashes with `excErr "not yet done"`. This breaks
+  all demonstrations and proof scripts that exercise meta-reflection,
+  including `demo_newchecker.ML` and `types/demo.ML`.
+
+Proposed Fix / Technical Specification:
+  1. Uncomment and implement `ATT_simSubst` for antiquoted terms:
+     - Apply substitution to the enclosed expression `att` at the appropriate
+       quotation depth (decrementing quotation level counter).
+     - Ensure type preservation: when substituting inside an antiquoted term,
+       verify that the term's type remains consistent with its outer splice.
+  2. For `EEval att`:
+     - Apply substitution to `att` and propagate the evaluation context.
+  3. Wrap successful transformations in `SOME (EAnti ...)` and `SOME (EEval ...)`.
+
+Edge Cases & Soundness Verification:
+  - Deeply nested quotation/antiquotation pairs (`<... ~(... <...>) ...>`).
+  - Correct quotation level tracking: substitutions directed at outer variables
+    must not mistakenly alter bound variables inside deeper quotation brackets.

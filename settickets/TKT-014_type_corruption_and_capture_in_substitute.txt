@@ -1,0 +1,63 @@
+TKT-014: Type Substitution Corruption and Variable Capture in lang.ML
+================================================================================
+Metadata:
+  Component:   AST Transformation / Lambda Engine
+  File:        program/lang.ML
+  Lines:       53-64 (inside substitute function)
+  Severity:    Critical
+  Priority:    High
+  Type:        Soundness Hole / Type Corruption
+  Status:      Open
+
+Context:
+  In `program/lang.ML`, the function `substitute` performs capture-avoiding
+  substitution of term `x` for variable `(w, ty)` within expression `u`:
+
+    fun substitute (w,ty) x u = (
+      case u of
+        var (s,ty') => if (w=s) andalso (ty=ty') then x else var (s,ty')
+      | con va => con va
+      | abs ((s,ty'),e) => (
+        if (w=s) andalso (ty=ty') then
+          abs((s,ty),e)
+        else
+          abs((s,ty),substitute (w,ty) x e)
+        (* todo: raise exception if variables of different type have the same name *)
+        )
+      | app (e1,e2) => app (substitute (w,ty) x e1, substitute (w,ty) x e2)
+    );
+
+Root Cause Analysis:
+  There are two major bugs in the `abs` branch:
+  1. Type Corruption Bug:
+     When traversing into `abs ((s, ty'), e)` where `w <> s`, the function
+     reconstructs the abstraction using `abs ((s, ty), substitute (w, ty) x e)`.
+     Notice that it replaces the binder's original type `ty'` with `ty` (the type
+     of the target variable `w`)!
+     For example, substituting into $\lambda (y : \text{Bool}).\ y$ when searching
+     for $(x : \text{Nat})$ corrupts the lambda into $\lambda (y : \text{Nat}).\ y$!
+  2. Variable Capture Soundness Bug:
+     If the replacement term `x` contains a free occurrence of `s`, substituting
+     `x` under `abs ((s, ty'), e)` captures the free variable without any
+     alpha-renaming or fresh variable generation.
+
+Proposed Fix / Technical Specification:
+  1. Fix type corruption:
+     Preserve `ty'` in both branches of `abs`:
+       if (w=s) andalso (ty=ty') then
+         abs((s,ty'), e)
+       else
+         abs((s,ty'), substitute (w,ty) x e)
+  2. Implement capture avoidance:
+     Check whether `s` is a free variable of `x`. If `s \in FV(x)`, generate a
+     fresh variable name $s'$, rename $s \mapsto s'$ inside $e$, and then proceed
+     with substitution.
+  3. Validate variable names:
+     Implement the commented TODO to reject or distinguish homonymous variables
+     with different types in the same environment.
+
+Edge Cases & Soundness Verification:
+  - Test substituting $(x : \text{Nat})$ into an unrelated abstraction
+    $\lambda (y : \text{String}).\ y$: the binder type must remain `String`.
+  - Test capture: substituting $(y)$ into $\lambda y.\ x$: must rename to
+    $\lambda y'.\ y$, preventing capture of the substituted variable $y$.

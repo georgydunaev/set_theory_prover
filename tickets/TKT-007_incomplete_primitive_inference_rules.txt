@@ -1,0 +1,55 @@
+TKT-007: Incomplete Primitive Inference Rules in Sequent Calculus Engine
+================================================================================
+Metadata:
+  Component:   Deduction Kernel / Sequent Calculus Primitive Rules
+  File:        program/newchecker.ML
+  Lines:       7857, 7908, 7925, 7981, 7988, 8059, 8193, 8232
+  Severity:    Critical
+  Priority:    High
+  Type:        Incomplete Core Deduction Rules
+  Status:      Open
+
+Context:
+  In `program/newchecker.ML`, the sequent calculus derivation engine includes
+  definitions for fundamental logical rules. Several pattern matches across
+  core inference rules terminate in `raise (excErr "WIP: ...")` or `ERROR`:
+
+    Line 7857: | _ => raise (excErr "WIP: Weakening_Stmt_Expression")
+    Line 7908: | _ => raise (excErr "WIP: Weak_Stmt_Expression")
+    Line 7925: | _ => raise (excErr "WIP: InCtx_Stmt_Expression")
+    Line 7981: | (_,_) => raise (excErr "WIP: Cut_Stmt_Expression")
+    Line 7988: | (_,_) => raise (excErr "WIP: ImplTerm")
+    Line 8059: | (_,_) => raise (excErr "WIP: ImplL_Stmt_Expression")
+    Line 8193: | (_,_) => raise (excErr "WIP: OrL_Stmt_Expression")
+    Line 8232: | _ => ERROR "WIP: And1L_Stmt_Expression"
+
+Root Cause Analysis:
+  A sequent calculus proof engine must support structural rules (Weakening,
+  Cut) and left-introduction rules (Implication-Left, Disjunction-Left,
+  Conjunction-Left) for full completeness. Currently, whenever non-trivial
+  argument combinations or sequent shapes are passed to these functions, the
+  wildcard catch-all clauses raise unhandled exceptions rather than either:
+  1. Correctly validating and constructing the deduced sequent, or
+  2. Providing meaningful structural error messages when premises do not match
+     the required inference pattern.
+  In particular, the Cut rule (`Cut_Stmt_Expression`) is incomplete, preventing
+  lemma composition and modular proof engineering.
+
+Proposed Fix / Technical Specification:
+  1. Complete the implementation of `Cut_Stmt_Expression`:
+     - Given $\Gamma \vdash A$ and $\Gamma, A \vdash B$, ensure hypotheses align,
+       eliminate the cut formula $A$, and yield $\Gamma \vdash B$.
+  2. Complete `ImplL_Stmt_Expression`:
+     - Given $\Gamma \vdash A$ and $\Gamma, B \vdash C$, produce
+       $\Gamma, A \to B \vdash C$.
+  3. Complete `OrL_Stmt_Expression`:
+     - Given $\Gamma, A \vdash C$ and $\Gamma, B \vdash C$, produce
+       $\Gamma, A \lor B \vdash C$.
+  4. Complete `And1L_Stmt_Expression` and `And2L_Stmt_Expression`:
+     - From $\Gamma, A \vdash C$, derive $\Gamma, A \land B \vdash C$.
+  5. Replace uninformative "WIP" exceptions with precise diagnostic reporting.
+
+Edge Cases & Soundness Verification:
+  - Verify proof object generation for all implemented rules.
+  - Verify permutation invariance of hypotheses in $\Gamma$ when applying Cut.
+  - Test classic syllogisms and propositional tautologies using these tactics.

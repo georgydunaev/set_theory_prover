@@ -1,0 +1,63 @@
+TKT-013: OCaml Syntax in Standard ML Library: topological.ML Fails
+================================================================================
+Metadata:
+  Component:   Utility Libraries / Dependency Sorting
+  File:        program/libs/topological.ML
+  Lines:       1-58
+  Severity:    High
+  Priority:    High
+  Type:        Language Dialect Incompatibility / Syntax Error
+  Status:      Open
+
+Context:
+  In `program/libs/topological.ML`, a topological sorting algorithm is included
+  for ordering theory and module dependencies.
+  Lines 5 to 58 are written entirely in OCaml syntax:
+    let dep_libs = [ ... ]
+    let dep_libs =
+      let f (lib, deps) = ... in
+      List.map f dep_libs
+    let rev_unique =
+      List.fold_left (fun acc x -> ...) []
+    let get_deps lib =
+      try (List.assoc lib dep_libs)
+      with Not_found -> []
+    let res =
+      let rec aux acc later todo progress =
+      match todo, later with
+      ...
+    let () =
+      print_string "result: \n ";
+      print_endline (String.concat ", " res);
+    ;;
+
+Root Cause Analysis:
+  `topological.ML` was copied directly from Rosetta Code's OCaml example into
+  the `.ML` directory of a Standard ML project.
+  In Standard ML:
+  - Top-level bindings use `val` or `fun`, not `let ... =`.
+  - Pattern matching uses `case ... of`, not `match ... with`.
+  - Anonymous functions use `fn x => ...`, not `fun x -> ...`.
+  - Exception catching uses `handle ... =>`, not `try ... with ...`.
+  - `List.fold_left` is `List.foldl`, and `List.assoc` does not exist in the
+    SML standard Basis library.
+  Because of this language clash, attempting to use or load `topological.ML` in
+  Poly/ML causes immediate fatal syntax errors, which is why it was omitted
+  from `000_use_all_libs.ML`.
+
+Proposed Fix / Technical Specification:
+  1. Translate `topological.ML` to idiomatic Standard ML:
+     - Use `val dep_libs = [ ... ]`.
+     - Implement an SML association lookup helper:
+         fun assoc key [] = NONE
+           | assoc key ((k, v)::rest) = if k = key then SOME v else assoc key rest;
+     - Implement the recursive topological sort using `fun aux acc later todo progress = case (todo, later) of ...`.
+     - Replace OCaml `print_string` and `print_endline` with SML `TextIO.print (s ^ "\n")`.
+  2. Add `PolyML.use "libs/topological.ML";` to `program/libs/000_use_all_libs.ML`
+     so that module dependency resolution is available across the system.
+
+Edge Cases & Soundness Verification:
+  - Cyclic dependencies: verify that cyclic graphs trigger an exception or
+    return an error rather than hanging.
+  - Disconnected graphs: verify that nodes with zero dependencies sort correctly.
+  - Ensure the file loads cleanly without errors under `poly --use topological.ML`.

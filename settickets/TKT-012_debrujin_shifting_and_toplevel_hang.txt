@@ -1,0 +1,57 @@
+TKT-012: Top-Level Divergence and Missing De Bruijn Shifting in debrujin.ML
+================================================================================
+Metadata:
+  Component:   De Bruijn Core / Lambda Calculus Normalizer
+  File:        program/debrujin.ML
+  Lines:       44-49, 77-82
+  Severity:    Critical
+  Priority:    High
+  Type:        Top-Level Hang / Substitution Soundness Bug
+  Status:      Open
+
+Context:
+  `program/debrujin.ML` provides an explicit de Bruijn representation for lambda
+  terms to avoid nominal alpha-conversion issues.
+  1. Lines 44-49 implement substitution:
+       fun apply_hlp (M:Exp) (N:Exp) (mem:nat) : Exp =
+         case M of
+           Var n => if (n=mem) then N else (if (Nat.toInt n)>(Nat.toInt mem)
+                    then (Var (pred n)) else (Var n))
+         | Lam M2 => apply_hlp M2 N (su mem)
+         | CApp (e1,e2) => (App (apply_hlp e1 N mem) (apply_hlp e2 N mem))
+  2. Lines 77-82 define the classic non-terminating combinator $\Omega = (\lambda x. x\ x)(\lambda x. x\ x)$
+     and immediately normalize it at top level:
+       val e = Lam (App (Var zero) (Var zero));
+       val ee = App e e;
+       val w = normalize ee; (* it will freeze the computations*)
+
+Root Cause Analysis:
+  Issue A (Top-Level Hang):
+    When `PolyML.use "debrujin.ML"` is called (e.g. from an automated test,
+    build script, or interactive repl), line 82 immediately evaluates
+    `normalize ee`. Because $\Omega$ has no normal form, the evaluation enters
+    an infinite loop, freezing Poly/ML and preventing any subsequent code from
+    loading.
+  Issue B (Missing De Bruijn Lifting/Shifting):
+    When substituting term $N$ into an abstraction `Lam M2`, `apply_hlp` increments
+    the target binder index `mem` (`su mem`), but it fails to shift (lift) the
+    free variable indices within $N$. If $N$ contains free variables, descending
+    under `Lam M2` causes those free variables to be captured by `Lam M2`.
+    Sound de Bruijn substitution requires shifting free variables in $N$ by 1
+    upon entering each lambda binder.
+
+Proposed Fix / Technical Specification:
+  1. Fix the top-level hang:
+     Remove or wrap the evaluation of `normalize ee` inside a lazy closure or
+     test harness function:
+       fun test_omega () = normalize ee;
+  2. Implement proper de Bruijn shifting:
+     Define a lifting function `shift (cutoff: nat) (amount: nat) (e: Exp) : Exp`
+     that increments variables with index $\ge \text{cutoff}$.
+     In `apply_hlp`, when descending into `Lam M2`, replace $N$ with `shift zero (su ze) N`:
+       | Lam M2 => Lam (apply_hlp M2 (shift zero (su ze) N) (su mem))
+
+Edge Cases & Soundness Verification:
+  - Loading `debrujin.ML` in PolyML must complete instantly without hanging.
+  - Test $(\lambda. \lambda. 1)\ (0)$ (i.e. $(\lambda y. \lambda x. y)\ x$):
+    result must be $\lambda. 1$ (i.e. $\lambda z. x$), avoiding capture of free $x$.

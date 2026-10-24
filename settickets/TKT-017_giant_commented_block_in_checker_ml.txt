@@ -1,0 +1,41 @@
+TKT-017: Giant Commented-Out Core in checker.ML Creates Divergence
+================================================================================
+Metadata:
+  Component:   Codebase Hygiene / Repository Maintenance
+  File:        program/checker.ML
+  Lines:       233-5173
+  Severity:    Medium
+  Priority:    Medium
+  Type:        Dead Code / Repository Divergence
+  Status:      Open
+
+Context:
+  In `program/checker.ML`, line 233 begins a block comment:
+    (******************** TO THE END!
+  This block comment remains unclosed until line 5173 (`**********)`).
+  Out of 5,176 total lines in `checker.ML`, exactly 4,941 lines (over 95% of
+  the file) are completely commented out and never executed by Poly/ML.
+  Meanwhile, `newchecker.ML` contains a fork/continuation of this code expanded
+  to 12,132 lines.
+
+Root Cause Analysis:
+  Keeping a 5,000-line ghost copy of the codebase:
+  1. Severely misleads developers, contributors, and automated tooling (for
+     instance, opencode previously generated 15 tickets and "bugfixes" on
+     `checker.ML` without realizing the entire file was dead commented code).
+  2. Creates divergence where bug fixes applied to `checker.ML` have zero effect
+     on the actual active prover in `newchecker.ML`.
+  3. Clutters search results (grep, ripgrep, IDE symbol lookups).
+
+Proposed Fix / Technical Specification:
+  1. Explicitly move `checker.ML` into `program/DEPRECATED/checker_legacy.ML`
+     or delete the commented-out dead code from lines 233 to 5173.
+  2. If any historical logic in `checker.ML` has not yet been ported to
+     `newchecker.ML`, extract and merge only those specific algorithmic delta
+     chunks into `newchecker.ML`.
+  3. Add a clear header to `checker.ML` warning future developers that
+     `newchecker.ML` is the authoritative active implementation.
+
+Edge Cases & Soundness Verification:
+  - Diff `checker.ML` against `newchecker.ML` to ensure no unique, unported
+    lemmas or tactic implementations are lost before archiving.

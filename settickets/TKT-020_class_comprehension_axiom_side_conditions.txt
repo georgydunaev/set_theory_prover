@@ -1,0 +1,59 @@
+TKT-020: Incomplete Variable-Disjointness Check in Class Comprehension
+================================================================================
+Metadata:
+  Component:   Axiom Schema Verifier / Set-Theoretic Comprehension
+  File:        program/newchecker.ML
+  Lines:       8970-8980 (inside CComprAx)
+  Severity:    Critical
+  Priority:    High
+  Type:        Logical Soundness Vulnerability
+  Status:      Open
+
+Context:
+  In `program/newchecker.ML`, `CComprAx` validates instances of the Class
+  Comprehension Axiom Schema:
+    $\exists Y.\ \forall x.\ (x \in Y \iff \phi(x) \land x \in W)$
+  Lines 8975 to 8980 implement the side-condition checks:
+
+    val phixW = case phixW_opt of SOME f => f
+                | NONE => (raise (excErr "CComprAx: subst1"))
+    val phiYW = case phiYW_opt of SOME f => f
+                | NONE => (raise (excErr "CComprAx: subst2"))
+    val _ = if (isFree [] Y' phi)
+            then raise (excErr ("'Y' should not be free in 'phi'")) else ()
+    val _ = if (isFree [] Y' phixW)
+            then raise (excErr ("'Y' should not be free in 'phi[x/W]'")) else ()
+
+  An author's note at line 2319 / 8970 notes:
+    "What prevents Y to be A???"
+
+Root Cause Analysis:
+  The comprehension axiom schema requires strict side conditions to prevent
+  Russell-like antinomies:
+  1. Variable $Y$ (the comprehension class) must be strictly fresh and not occur
+     free in $\phi$.
+  2. In addition, $x$ must not occur free in $W$ (the bounding set), otherwise
+     self-referential conditions $x \in x$ can be constructed.
+  3. The current check verifies that $Y'$ is not free in $\phi$ and $\phi[x/W]$,
+     but does not ensure that $Y$ is distinct from free variables in $W$ or
+     distinguish between bound and free instances when $W$ itself contains $Y$.
+  Without strict freshness and non-interference conditions on $Y$ and $W$,
+  inconsistent classes can be instantiated, leading to contradictions.
+
+Proposed Fix / Technical Specification:
+  1. Check that $Y$ is not free in $W$:
+       val _ = if (isFree [] Y' W)
+               then raise (excErr "'Y' must not occur free in bounding term 'W'")
+               else ()
+  2. Check that $x$ is not free in $W$:
+       val _ = if (isFree [] x' W)
+               then raise (excErr "'x' must not occur free in bounding term 'W'")
+               else ()
+  3. Formally verify the bi-implication structure of the conclusion formula to
+     guarantee the instance strictly adheres to the schema:
+       $\forall x.\ (x \in \{x \in W \mid \phi\} \iff x \in W \land \phi)$
+
+Edge Cases & Soundness Verification:
+  - Russell class test: attempting comprehension $\{x \in W \mid x \notin x\}$
+    with $W = Y$ must be strictly rejected.
+  - Test valid comprehension: $\{x \in A \mid x = a\}$ must be accepted.

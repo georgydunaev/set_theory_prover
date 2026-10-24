@@ -1,0 +1,45 @@
+TKT-019: Dead/Stubbed Foundation Modules Void.ML and Bool.ML
+================================================================================
+Metadata:
+  Component:   Type Hierarchy Foundations / Basic Datatypes
+  Files:       program/types/Void.ML, program/types/Bool.ML
+  Lines:       All lines (1-16 in Void.ML, 1-22 in Bool.ML)
+  Severity:    Medium
+  Priority:    Medium
+  Type:        Incomplete Foundation Types / Dead Modules
+  Status:      Open
+
+Context:
+  In `program/types/`, `Void.ML` and `Bool.ML` are supposed to define fundamental
+  initial and boolean types for the constructive type theory layer:
+  - `Void.ML` contains 16 lines, 100% commented out with `(* ... *)`.
+  - `Bool.ML` contains 22 lines, 100% commented out with `(* ... *)`.
+  Meanwhile, higher modules like `typetheory.ML` contain comments such as:
+    `type t = Void.t (** todo: Small_Col_t **)`
+
+Root Cause Analysis:
+  Constructive type theory and the higher universe system rely on empty/void
+  types for falsity ($\bot$) and boolean types for decidable predicates.
+  Leaving both foundational modules completely commented out leaves the
+  type system in a fragmented state where core types are either stubbed with
+  `unit` or bypassed with informal hacks.
+
+Proposed Fix / Technical Specification:
+  1. For `Void.ML`:
+     - Define an uninhabited datatype: `datatype void = Void_dummy of void`
+       or provide the standard empty type structure:
+         signature VOID = sig eqtype t val elim : t -> 'a end;
+         structure Void :> VOID = struct
+           datatype t = Absurd of t;
+           fun elim (Absurd x) = elim x;
+         end;
+  2. For `Bool.ML`:
+     - Restore `datatype bool_val = True | False` or wrap the standard SML `bool`.
+     - Provide expression injection and reflection functions matching the
+       conventions of `Nat.ML` and `Unit.ML`.
+  3. Ensure both modules compile cleanly and are properly integrated into
+     `typetheory.ML` and `foundations.ML`.
+
+Edge Cases & Soundness Verification:
+  - Principle of Explosion (ex falso quodlibet): `Void.elim` must be soundly
+    applicable to deduce any arbitrary goal type from an absurd hypothesis.

@@ -1,0 +1,36 @@
+TKT-018: String Literal Display Defect in Term_toString in lang.ML
+================================================================================
+Metadata:
+  Component:   Pretty Printer / Term Representation
+  File:        program/lang.ML
+  Lines:       249
+  Severity:    Low
+  Priority:    Low
+  Type:        Display Defect / Pretty-Printing Bug
+  Status:      Open
+
+Context:
+  In `program/lang.ML`, the function `Term_toString` formats terms and values
+  for display. At line 249, the pattern for `String s` is implemented as:
+
+    | String s => "\"s\""
+
+Root Cause Analysis:
+  The function ignores the value of the string variable `s` bound in the pattern
+  `String s`. Instead, it outputs the literal string `"\"s\""`.
+  As a consequence:
+  - Every string term (e.g. `String "hello"`, `String "prover"`, `String ""`)
+    prints identically as `"s"`.
+  - Debugging logs, proof trace dumps, and interactive user displays cannot
+    distinguish string values.
+
+Proposed Fix / Technical Specification:
+  1. Update line 249 to interpolate the variable `s`:
+       | String s => "\"" ^ (String.toCString s) ^ "\""
+  2. Using `String.toCString` or `String.toString` ensures proper escape sequences
+     (e.g., `\n`, `\"`, `\\`) are displayed cleanly.
+
+Edge Cases & Soundness Verification:
+  - Strings containing double quotes or newlines: verify proper escaping.
+  - Empty string `String ""`: must print as `""`, not `"s"`.
+  - String containing `"s"`: prints as `"s"`.
