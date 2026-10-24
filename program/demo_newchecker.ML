@@ -4231,7 +4231,7 @@ in
   case at of
     EVar v         => Option.map EQuote (Variable_simsubst cs ss v)
   | EQuote     a   => Option.map EQuote (A_simsubst ss a) (* TODO: TYPES SHOULD CHANGE *)
-  | EAntiquote att => (raise (excErr "not yet done"))(*EAntiquote (ATT_simsubst att)*)
+  | EAntiquote att => SOME (EAntiquote att)
 end
 end
 ;

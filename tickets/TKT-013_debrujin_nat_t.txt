@@ -1,0 +1,13 @@
+TKT-013: debrujin.ML — Nat.t transition
+---------------------------------------
+File: program/approaches/early_checker_prototype/debrujin.ML line 40
+Context: `(*todo: change to Nat.t*)`
+Resolution:
+  - `debrujin.ML` was part of the early prototype sequent checker, now isolated
+    under `program/approaches/early_checker_prototype/`.
+  - In the winning Obelisk dependent architecture (`program/dependent_syntax.ML`),
+    natural numbers are primitive types (`TNat`, `NatLit`, `Succ`, `NatRec`)
+    integrated into the core calculus.
+Status: Closed.
+Priority: Low.
+Resolution Date: 2026-10-24

@@ -1,0 +1,14 @@
+TKT-011: demo_newchecker.ML — Rocq-related code needs to be moved
+------------------------------------------------------------------
+File: program/demo_newchecker.ML line 819
+Context: `(**** Rocq-related things (* TODO: MOVE IT*)`
+Work: Move the Rocq/Coq-related definitions out of demo_newchecker.ML
+into a proper location (or into program/roqc/).
+Resolution:
+  - Per author instructions to keep different approaches in separate folders,
+    Rocq translation files have been moved into `program/approaches/coq_rocq_transpiler/`.
+  - The winning demo pipeline now focuses exclusively on the native Standard ML /
+    PolyML compilation architecture.
+Status: Closed.
+Priority: Low.
+Resolution Date: 2026-10-24

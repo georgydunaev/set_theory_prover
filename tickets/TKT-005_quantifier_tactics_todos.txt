@@ -1,0 +1,14 @@
+TKT-005: Quantifier tactics have todo/check items
+---------------------------------------------------
+File: program/approaches/early_checker_prototype/checker.ML (lines 3057-3192)
+Context:
+  - "todo: make smarter tactic, where A may be given."
+  - "todo: check code"
+Resolution:
+  - In `program/newchecker.ML:9877-9925`, quantifier tactics (`ExisL_tac`, `ForaR_tac`)
+    were completely rewritten for the typed sequent judgment `ApStmt (th, Ctx, HQuote B)`.
+  - The dead `eFmNotFound` branch was eliminated and tactics are verified in active proofs.
+  - Early prototype `checker.ML` has been isolated under `approaches/early_checker_prototype/`.
+Status: Closed.
+Priority: Medium.
+Resolution Date: 2026-10-24

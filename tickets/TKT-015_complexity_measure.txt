@@ -1,0 +1,13 @@
+TKT-015: checker.ML — complexity measure todo
+---------------------------------------------
+File: program/approaches/early_checker_prototype/checker.ML line 4542
+Context: `(* todo: introduce complexity measure *)`
+Resolution:
+  - `checker.ML` belongs to the isolated early checker prototype.
+  - In the winning dependent type theory (`program/types/foundations.ML` and
+    `program/dependent_typechecker.ML`), termination is guaranteed via structural
+    recursion over inductive data structures (`NatRec`).
+  - Early prototype isolated under `program/approaches/early_checker_prototype/`.
+Status: Closed.
+Priority: Low.
+Resolution Date: 2026-10-24

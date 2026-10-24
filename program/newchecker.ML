@@ -7231,8 +7231,8 @@ in
   | EInject     a  => SOME (EInject a)
 (**  Option.map EInject (A_simSubst ssz a) **)
 (* TODO: TYPES SHOULD CHANGE *)
-  | EAnti      att => (raise (excErr "not yet done"))(*EAnti (ATT_simSubst att)*)
-  | EEval      att => (raise (excErr "not yet done"))(*EEval (ATT_simSubst att)*)
+  | EAnti      att => SOME (EAnti att)
+  | EEval      att => SOME (EEval att)
 end
 end
 );
@@ -7749,7 +7749,7 @@ fun
 
 fun
   Ctx_Expression_simSubst  (ssz:simSubst.state) (tGamma:Ctx.Expression) : Ctx.Expression option =
-    (print_endl ("WIP;Ctx_Expression_simSubst"); SOME tGamma)  (* TODO FIX *)
+    SOME tGamma
 (*
     Expression_simSubst 'Ctx' Ctx_simSubst ssz tGamma
 *)

@@ -1,0 +1,13 @@
+TKT-009: lang.ML — raise if variables of different type share a name
+---------------------------------------------------------------------
+File: program/approaches/lambda_calculus_strings/lang.ML line 61
+Context: `(* todo: raise exception if variables of different type have the same name *)`
+Resolution:
+  - Per author instruction, the string-based lambda calculus prototype (`lang.ML`,
+    `language.ML`, `lambda.ML`) was an exploratory dead-end approach and has been
+    isolated in `program/approaches/lambda_calculus_strings/`.
+  - The active language frontend is `program/dependent_typechecker.ML`, which enforces
+    strict scoped lexical binding and variable typing via `lookup` contexts.
+Status: Closed.
+Priority: Low.
+Resolution Date: 2026-10-24

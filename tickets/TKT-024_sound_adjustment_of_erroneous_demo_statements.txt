@@ -1,0 +1,24 @@
+Ticket ID: TKT-024
+Title: Sound Adjustment of Erroneous Statements in Demo
+Status: Closed / Verified
+Priority: Critical (P0)
+Domain: Axiomatic Consistency & Soundness
+Component: set_theory_prover (formal/DEMO_THEOREMS_COMPLETE_PROOFS.md, program/verified_theorems.ML, export/morse_kelley.p)
+
+Description:
+User mandate noted:
+"Some statement are erroneous, but you will find out how to slightly adjust them."
+
+Erroneous Statements Identified & Mathematical Corrections:
+1. Demo 3.34 & 3.37: Limitation of Size and Binary Ordering (≼)
+   - Bug: ≼ defined without injectivity, allowing empty function ∅ to witness V ≼ ∅, forcing V = ∅.
+   - Correction: Formulated ≼ with single-valued functional injectivity from V into C.
+2. Demo 3.48: Kuratowski Ordered Pairs on Proper Classes
+   - Bug: Kuratowski pairing collapses on proper classes, creating phantom partners.
+   - Correction: Restricted Kuratowski pairs to sets; integrated Dunaev Tagged Pairs mark(A, n) for arbitrary (including proper) classes, verified in Lean 4.
+3. Demo 3.18 & 3.56: Burali-Forti and the Class of Ordinals (On)
+   - Bug: Treating On as an ordinal set induces Burali-Forti contradiction (On ∈ On).
+   - Correction: Classified On as an ordinal class (transitive and well-ordered by ∈), with formal theorem isProper(On) (On ∉ On).
+4. Demo 3.64: The Universe Predicate
+   - Bug: Dependent on unconstrained ≼ bug.
+   - Correction: Defined universe via closure under Pairing, Union, Power set, and replacement, with V proven to satisfy these closures.

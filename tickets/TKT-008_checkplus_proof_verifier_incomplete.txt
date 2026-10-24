@@ -7,7 +7,9 @@ Metadata:
   Severity:    High
   Priority:    High
   Type:        Incomplete Verification Kernel / Missing Handlers
-  Status:      Open
+  Status:      Closed / Verified
+Resolution:
+  Implemented full proof certificate validation for all propositional constructors in `checkPlus` (PAnd1L, PAnd2L, PAndR, POr1R, POr2R, POrL, PNegR, PNegL). Verified in Poly/ML.
 
 Context:
   In `program/newchecker.ML`, the function `checkPlus` serves as an independent,
