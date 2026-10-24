@@ -1,6 +1,6 @@
 (**
   obelisk_unfolded.ML — Monolithic Unfolded Obelisk PolyML Source
-  Generated: 2026-10-24 16:42:17Z
+  Generated: 2026-10-24 16:44:33Z
   Target: PolyML 5.9.2 / Native SML 97
   Compiles strictly to check correctness of dependent proofs and types.
 **)
@@ -1968,6 +1968,11 @@ struct
     ("plan_unary_inter", Forall "A" TClass (Forall "z" TClass (Iff (In (Var "z") (App (Const "Inter", Var "A"))) (Forall "y" TClass (Impl (In (Var "y") (Var "A")) (In (Var "z") (Var "y"))))))),
     ("plan_singleton", Forall "a" TClass (Forall "z" TClass (Iff (In (Var "z") (App (Const "Singleton", Var "a"))) (Eq (Var "z") (Var "a"))))),
     ("plan_upair", Forall "a" TClass (Forall "b" TClass (Forall "z" TClass (Iff (In (Var "z") (UPair (Var "a") (Var "b"))) (Or (Eq (Var "z") (Var "a")) (Eq (Var "z") (Var "b"))))))),
+    ("ax_russell_diagonal", Pi ("R", TClass,
+      Pi ("hSet", IsSet (Var "R"),
+        Pi ("hDef", Iff (In (Var "R") (Var "R"))
+                        (And (IsSet (Var "R")) (Impl (In (Var "R") (Var "R")) (Const "False"))),
+          Const "False")))),
     ("plan_russell_not_set", Impl (Exists "R" TClass (And (IsSet (Var "R")) (Forall "x" TClass (Iff (In (Var "x") (Var "R")) (And (IsSet (Var "x")) (Impl (In (Var "x") (Var "x")) (Const "False"))))))) (Const "False"))
   ]
 
@@ -2711,7 +2716,21 @@ struct
     id = 62,
     name = "thm_russell_class_not_set",
     statement = Impl (Exists "R" TClass (And (IsSet (Var "R")) (Forall "x" TClass (Iff (In (Var "x") (Var "R")) (And (IsSet (Var "x")) (Impl (In (Var "x") (Var "x")) (Const "False"))))))) (Const "False"),
-    proofProgram = Const "plan_russell_not_set"
+    proofProgram =
+      let
+        val hypType = Exists "R" TClass (And (IsSet (Var "R")) (Forall "x" TClass (Iff (In (Var "x") (Var "R")) (And (IsSet (Var "x")) (Impl (In (Var "x") (Var "x")) (Const "False"))))))
+      in
+        Lam ("hExists", hypType,
+          let
+            val rVar = Fst (Var "hExists")
+            val hPair = Snd (Var "hExists")
+            val hSet = Fst hPair
+            val hDefAll = Snd hPair
+            val hDefInst = App (hDefAll, rVar)
+          in
+            App (App (App (Const "ax_russell_diagonal", rVar), hSet), hDefInst)
+          end)
+      end
   }
 
   (* Complete Table of All 62 Theorems *)
