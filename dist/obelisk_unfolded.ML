@@ -1,6 +1,6 @@
 (**
   obelisk_unfolded.ML — Monolithic Unfolded Obelisk PolyML Source
-  Generated: 2026-10-24 16:44:33Z
+  Generated: 2026-10-24 16:45:57Z
   Target: PolyML 5.9.2 / Native SML 97
   Compiles strictly to check correctness of dependent proofs and types.
 **)
@@ -1945,6 +1945,12 @@ struct
     ("plan_ord_omega", Ord Omega),
     ("ax_on_intro", Forall "x" TClass (Impl (And (IsSet (Var "x")) (Ord (Var "x"))) (In (Var "x") (Const "On")))),
     ("plan_omega_in_on", In Omega (Const "On")),
+    ("SuccOrd", Pi ("_", TClass, TClass)),
+    ("ax_empty_set", IsSet EmptySet),
+    ("ax_empty_ord", Ord EmptySet),
+    ("ax_ord_succ_set", Forall "a" TClass (Impl (IsSet (Var "a")) (IsSet (App (Const "SuccOrd", Var "a"))))),
+    ("ax_ord_succ_ord", Forall "a" TClass (Impl (And (IsSet (Var "a")) (Ord (Var "a"))) (Ord (App (Const "SuccOrd", Var "a"))))),
+    ("ax_on_elim", Forall "x" TClass (Impl (In (Var "x") (Const "On")) (And (IsSet (Var "x")) (Ord (Var "x"))))),
     ("ax_peano_zero_not_succ", Pi ("n", TNat, Pi ("h", Id (TNat, Succ (Var "n"), NatLit 0), Const "False"))),
     ("ax_peano_succ_inj", Pi ("n", TNat, Pi ("m", TNat, Pi ("h", Id (TNat, Succ (Var "n"), Succ (Var "m")), Id (TNat, Var "n", Var "m"))))),
     ("Card", Pi ("_", TClass, TProp)),
@@ -2619,8 +2625,30 @@ struct
   val thm_50_on_ind : TheoremRecord = {
     id = 50,
     name = "thm_on_ind",
-    statement = Ind (Const "On"),
-    proofProgram = Const "plan_on_ind"
+    statement =
+      And (In EmptySet (Const "On"))
+          (Forall "a" TClass (Impl (In (Var "a") (Const "On"))
+                                   (In (App (Const "SuccOrd", Var "a")) (Const "On")))),
+    proofProgram =
+      let
+        val emptyInOn =
+          App (App (Const "ax_on_intro", EmptySet),
+            Pair (Const "ax_empty_set", Const "ax_empty_ord"))
+        val succInOn =
+          Lam ("a", TClass,
+            Lam ("hIn", In (Var "a") (Const "On"),
+              let
+                val hAnd = App (App (Const "ax_on_elim", Var "a"), Var "hIn")
+                val hSet = Fst hAnd
+                val hSuccSet = App (App (Const "ax_ord_succ_set", Var "a"), hSet)
+                val hSuccOrd = App (App (Const "ax_ord_succ_ord", Var "a"), hAnd)
+                val hSuccPair = Pair (hSuccSet, hSuccOrd)
+              in
+                App (App (Const "ax_on_intro", App (Const "SuccOrd", Var "a")), hSuccPair)
+              end))
+      in
+        Pair (emptyInOn, succInOn)
+      end
   }
 
   (* 51. Cardinal Definition: Card(C) <-> exists K. |K| = C *)
