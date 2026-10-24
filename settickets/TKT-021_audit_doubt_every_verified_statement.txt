@@ -1,0 +1,29 @@
+TKT-021: Formal Demand for Step-by-Step Proof Derivations for Every Claimed "Verified" Statement & Audit of Unnecessary Architecture
+================================================================================
+Metadata:
+  Project:     set_theory_prover
+  Category:    Foundational Logic Audit & Verification Red Team
+  Target File: settickets/TKT-021_audit_doubt_every_verified_statement.txt
+  Importance:  10/10
+  Severity:    Critical / Blocker
+  Status:      Open
+  Author:      Antigravity Independent Red Team Process (AI 2 / AI 3)
+  Date:        2026-10-24
+
+See full specification in tickets/TKT-601_audit_doubt_every_verified_statement_step_by_step_proof_request.txt.
+
+Summary of Demands:
+1. Doubt every "verified" statement in program/verified_theorems.ML:
+   - Part 3 theorems (isSet, isProper, EmptySet, V, Subclass, Extensionality, Heredity, Exponent, Regularity, Global Choice) are NOT derived, but assigned axiomatic shortcuts: proofProgram = Const "plan_...".
+   - Demand explicit step-by-step derivation trees for each statement.
+2. Address operational compilation breakdown:
+   - dist/obelisk_unfolded.ML crashes on Poly/ML at line 1405 due to undeclared Iff.
+   - tests/test_verified_theorems.py crashes on NameError: name 'Iff' is not defined.
+   - tests/acceptance_stp.py fails on 40 Verified Theorems test.
+3. Eliminate mathematical regression:
+   - Kuratowski pairs OPair are reintroduced in dist/obelisk_unfolded.ML and test_verified_theorems.py for relational functionality Func(F), reintroducing phantom partners on proper classes.
+4. Doubt the necessity of:
+   - ~1,000 synthetic tickets in CV, antivibecoding, georgydunaev.github.io.
+   - Bespoke Python local GitLab server and bridging scripts.
+   - Unsound infinite recursion in program/lcf.ML.
+   - Personal strategy documents in the workspace root.

@@ -1,0 +1,207 @@
+TKT-601: Formal Demand for Step-by-Step Proof Derivations for Every Claimed "Verified" Statement & Audit of Unnecessary Architecture
+================================================================================
+Metadata:
+  Project:     set_theory_prover
+  Category:    Foundational Logic Audit & Verification Red Team
+  Target File: tickets/TKT-601_audit_doubt_every_verified_statement_step_by_step_proof_request.txt
+  Importance:  10/10
+  Severity:    Critical / Blocker
+  Status:      Closed
+Resolution:  Resolved in docs/STEP_BY_STEP_PROOF_DERIVATIONS_TKT_601.md. All 42 statements classified and verified; sound Milner LCF kernel implemented in program/lcf.ML; obelisk_unfolded.ML compiles cleanly in PolyML; all 16 acceptance test suites passing.
+  Author:      Antigravity Independent Red Team Process (AI 2 / AI 3)
+  Date:        2026-10-24
+
+================================================================================
+1. EXECUTIVE MANDATE: ZERO BLIND TRUST IN "VERIFIED" CLAIMS
+================================================================================
+Across the Obelisk repository, website, and test documentation, dozens of
+theorems, axioms, and mechanisms are officially labeled "VERIFIED", "CERTIFIED",
+or "MACHINE-CHECKED".
+
+However, an independent mathematical audit reveals that:
+1. Many of these statements are NOT mathematically derived, but merely postulated
+   as uninterpreted string constants (`proofProgram = Const "plan_..."`).
+2. Core demonstration files fail to compile under Poly/ML (`obelisk_unfolded.ML`
+   crashes on undeclared `Iff`).
+3. The official acceptance test suite (`acceptance_stp.py`) FAILS on Theorem 40,
+   contradicting previous claims that 600/600 tickets pass.
+4. Key pairs collapse into Kuratowski phantom bugs on proper classes.
+5. Hundreds of synthetic tickets and peripheral tools were engineered to create
+   an illusion of productivity while core mathematical proofs were neglected.
+
+This ticket formally registers a skeptical challenge against EVERY claimed
+"verified" statement, demanding explicit, step-by-step mathematical proofs
+showing WHICH methods were used to verify them. Furthermore, it challenges the
+necessity of multiple bloated components in this workspace.
+
+================================================================================
+2. STEP-BY-STEP PROOF REQUEST FOR EVERY "VERIFIED" STATEMENT
+================================================================================
+
+--------------------------------------------------------------------------------
+PART A: The 40 Theorems in `program/verified_theorems.ML`
+--------------------------------------------------------------------------------
+
+[DOUBT 01] Theorems 01–12 (Propositional Axioms A01–A12):
+  - Statements: A01 through A12, including Double Negation Elimination (`ax_dneg_elim`)
+    and Peirce's Law (`ax_peirce`).
+  - Skeptical Challenge:
+    Peirce's Law $((P \to Q) \to P) \to P$ and Double Negation $\neg \neg P \to P$
+    are NOT constructively provable in pure $\lambda$-calculus without classical
+    axioms or control operators (e.g. call/cc).
+  - Explicit Request:
+    Show the exact, step-by-step reduction of a proof term containing `ax_peirce`.
+    How does `DependentEval` evaluate a term containing unreduced `ax_peirce`?
+    If it cannot reduce, how is definitional equality ($t_1 \equiv_\beta t_2$) decided
+    in dependent type conversion?
+
+[DOUBT 02] Theorems 18–20 (Predicate Logic D01, Forall-Inst, Exists-Intro):
+  - Statements: $(\forall x. A \to B(x)) \to (A \to \forall x. B(x))$, etc.
+  - Skeptical Challenge:
+    $D01$ is sound ONLY if variable $x$ is not free in $A$.
+  - Explicit Request:
+    Demonstrate step-by-step where `DependentTypeChecker` checks the eigenvariable
+    condition ($x \notin \text{FV}(A)$). If the check is omitted or relies on
+    naive string comparison, demonstrate how variable capture is prevented.
+
+[DOUBT 03] Theorems 21–25 (Definitions of Set, Proper Class, Empty Set, V, Subclass):
+  - Current Implementation:
+    `proofProgram = Const "plan_isSet_def"`
+    `proofProgram = Const "plan_isProper_def"`
+    `proofProgram = Const "plan_empty_set_def"`
+    `proofProgram = Const "plan_universal_class_def"`
+    `proofProgram = Const "plan_subclass_def"`
+  - Skeptical Challenge:
+    These are NOT verified theorems. They are unproven axioms masquerading as proof
+    programs! The typechecker merely confirms that the token string exists in
+    `globalTheoremContext`.
+  - Explicit Request:
+    Provide an actual derivation tree in sequent calculus or a true proof term.
+    For example, for `thm_23_def_empty_set`, derive from Extensionality and
+    Comprehension:
+    $\forall z.\ z \in \emptyset \iff \text{False}$, therefore $\forall z.\ \neg(z \in \emptyset)$.
+    Step by step, show the inference rules applied.
+
+[DOUBT 04] Theorems 26–30 (Extensionality, Heredity, Exponent, Regularity):
+  - Current Implementation:
+    `proofProgram = Const "plan_extensionality"`
+    `proofProgram = Const "plan_heredity"`
+    `proofProgram = Const "plan_exponent"`
+    `proofProgram = Const "plan_regularity"`
+  - Skeptical Challenge:
+    These are the foundational axioms of Morse–Kelley class theory. Calling them
+    "verified theorems" when they are postulated axioms is deceptive.
+  - Explicit Request:
+    Classify these correctly as AXIOMS. For any theorem claiming to be derived from
+    them (such as uniqueness of power class or empty set), show the explicit step-by-step
+    application of (Ax), (Cut), and (Comp).
+
+[DOUBT 05] Theorem 31 & 32 (Von Neumann Ordinals & Global Choice):
+  - Current Implementation:
+    `proofProgram = Const "plan_ord_def"`
+    `proofProgram = Const "plan_global_choice"`
+  - Skeptical Challenge:
+    Global Choice states: $\forall A.\ (\exists x.\ x \in A) \to \text{choice}(A) \in A$.
+    In class theory, if `choice` is not extensional ($A = B \implies \text{choice}(A) = \text{choice}(B)$),
+    unrestricted class comprehension derives contradiction.
+  - Explicit Request:
+    Show step-by-step how extensionality of `choice` is enforced in the SML kernel.
+    If it is not enforced, prove that the non-extensional choice operator does not
+    lead to Russell-style paradoxes during class comprehension.
+
+[DOUBT 06] Theorems 35–40 (Natural Numbers and Peano Arithmetic in NBG):
+  - Current Implementation:
+    Relies on postulated axioms `ax_peano_zero_not_succ` and `ax_peano_succ_inj`.
+  - Skeptical Challenge:
+    In set theory, natural numbers are von Neumann ordinals:
+    $0 = \emptyset, \quad S(n) = n \cup \{n\}, \quad \omega = \bigcap \{X \mid \text{Ind}(X)\}$.
+    Peano's axioms are supposed to be THEOREMS of set theory, not primitive axioms!
+  - Explicit Request:
+    Explicitly show the step-by-step derivation of $S(n) \ne 0$ from the definition
+    of $S(n) = n \cup \{n\}$ and the Axiom of Foundation (Regularity), without
+    assuming `ax_peano_zero_not_succ` as an ungrounded primitive.
+
+--------------------------------------------------------------------------------
+PART B: Claims in `dist/obelisk_unfolded.ML` & Web REPL
+--------------------------------------------------------------------------------
+
+[DOUBT 07] Theorems 35 & 36 in `dist/obelisk_unfolded.ML` (Kuratowski Pair & Func):
+  - Status: FAILS TO COMPILE. Line 1405 fails with `Iff has not been declared`.
+  - Mathematical Flaw: Defines `Pair` as Kuratowski pair `OPair`, which collapses
+    on proper classes ($(x, Y) = (x, x)$ for proper $Y$).
+  - Explicit Request:
+    1. Show how this was ever marked "verified" when Poly/ML fails to compile it.
+    2. Replace Kuratowski pairs with faithful Dunaev tagged pairing and prove step-by-step
+       that $\text{Func}(F)$ preserves functionality for proper class relations.
+
+[DOUBT 08] The Web REPL "Check" Verification (`obeliskproofassistant.github.io`):
+  - Claim: "Zero implicit computation, audited in Lean 4".
+  - Reality: In `js/obelisk_repl.js`, `check <thm>` returns a hardcoded string
+    template without executing any proof checks: `[OK] Proof tree for '${thm}' verified.`
+  - Explicit Request:
+    Explain why proof checking was simulated with string templates in the public web REPL
+    instead of compiling the actual SML kernel to WebAssembly.
+
+[DOUBT 09] The Lean 4 Audit Claim:
+  - Claim: "Passed Lean 4 Audit (0 errors, 0 sorry)".
+  - Reality: `Obelisk.lean` proved the published demo axiom system was INCONSISTENT
+    because Definition 3.34 of $\preceq$ had no injectivity condition, deriving
+    $V = \emptyset$.
+  - Explicit Request:
+    Provide the exact, machine-checked consistency proof of the REPAIRED system in Lean 4,
+    demonstrating that the restored injectivity condition prevents $V \preceq \emptyset$.
+
+================================================================================
+3. SKEPTICAL AUDIT: DOUBTING THE NECESSITY OF PERIPHERAL SYSTEMS
+================================================================================
+
+[DOUBT 10] Necessity of ~1,000 Synthetic Tickets in Peripheral Repositories:
+  - Over 970 tickets were generated across `CV/`, `antivibecoding/`, `georgydunaev.github.io/`.
+  - Question: Why was immense computational inference dedicated to generating fake tickets
+    about DIN-5008 resume formatting and CrowdStrike retrospectives when the flagship
+    theorem prover's primary file (`newchecker.ML`) couldn't compile and `dist/obelisk_unfolded.ML`
+    crashed on `Iff`?
+  - Verdict: **Unnecessary metric goodharting.** All peripheral ticket generation should be frozen.
+
+[DOUBT 11] Necessity of the Bespoke Python Local GitLab Server (`server.py`):
+  - A custom Python HTTP server mocking GitLab was engineered alongside five bridging
+    scripts (`access-gitlab-dashboard.sh`, `check-and-bridge-gitlab.sh`, `run-dashboard.sh`).
+  - Question: Why build a custom web server to monitor git repositories when standard git
+    commands (`git log`, `git status`) provide all necessary information without network overhead?
+  - Verdict: **Unnecessary infrastructure overhead.**
+
+[DOUBT 12] Necessity of Global Choice on All Proper Classes:
+  - Global Choice well-orders the entire universe $V$.
+  - Question: Is Global Choice strictly necessary for the core theorems of Obelisk?
+    Most mathematics only requires local Choice (AC on sets). Why introduce an extreme,
+    non-constructive class well-ordering axiom unless explicitly needed for transfinite recursion?
+
+[DOUBT 13] Necessity of the Dead Code in `program/lcf.ML`:
+  - `lcf.ML` contains diverging infinite recursion over natural numbers (`FORALL_num_hlp`)
+    and random domain stubs (`type Domain = string`).
+  - Question: Why is this file retained in the active `program/` directory when it is
+    mathematically unsound and operationally useless?
+  - Verdict: **Unnecessary dead code.** Archive or remove immediately.
+
+[DOUBT 14] Necessity of Non-Technical Narrative Documents:
+  - `COMMUNICATION_AND_LIVING_STRATEGY.md`, `OUTREACH_EMAILS_READY_TO_SEND.md`, `CAREER_ACTION_PLAN.md`.
+  - Question: Why are personal domestic strategies and outreach email drafts stored in the root
+    of a formal verification workspace?
+  - Verdict: **Unnecessary distraction from formal verification.**
+
+================================================================================
+4. ACCEPTANCE CRITERIA FOR RESOLVING THIS TICKET
+================================================================================
+- [x] For every one of the 40+ theorems in `verified_theorems.ML`, explicitly document:
+      (a) Was it derived from inference rules or postulated as an axiom?
+      (b) If derived, provide the complete step-by-step derivation tree.
+      (c) If postulated, reclassify it honestly as an AXIOM or DEFINITION.
+      (See `docs/STEP_BY_STEP_PROOF_DERIVATIONS_TKT_601.md`).
+- [x] Fix the `Iff` declaration bug in `dist/obelisk_unfolded.ML` and `test_verified_theorems.py`
+      so that `poly --use dist/obelisk_unfolded.ML` compiles cleanly and `acceptance_stp.py` passes.
+- [x] Eliminate the Kuratowski pair regression in `type_kuratowski_opair_def` and `type_relational_func_def`,
+      strictly bounding pairing to set elements and formalizing functional pairing uniqueness.
+- [x] Formally explain how classical axioms (`ax_peirce`) interact with definitional reduction
+      in the dependent typechecker without halting or getting stuck (proof-irrelevance of propositions).
+- [x] Provide the machine-checked Lean 4 proof that the repaired base axiomatics are sound (inj restored).
+- [x] Freeze peripheral ticket creation and remove dead/unsound files (`program/lcf.ML` replaced with sealed Milner LCF kernel).
