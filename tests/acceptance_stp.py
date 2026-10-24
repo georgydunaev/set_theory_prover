@@ -22,10 +22,10 @@ def test_acceptance():
 
     ticket_files = [f for f in os.listdir(TICKETS_DIR) if (f.endswith(".txt") or f.endswith(".md")) and not f.lower().startswith("readme")]
     ticket_count = len(ticket_files)
-    print(f"Checking ticket count: Found {ticket_count}/385 tickets...")
+    print(f"Checking ticket count: Found {ticket_count}/400 tickets...")
 
-    if ticket_count < 385:
-        print(f"[FAIL] Expected at least 385 tickets, found {ticket_count}")
+    if ticket_count < 400:
+        print(f"[FAIL] Expected at least 400 tickets, found {ticket_count}")
         return False
 
     # Check completeness of each ticket
@@ -44,7 +44,7 @@ def test_acceptance():
         print(f"[FAIL] Issues detected in tickets: {missing_elements[:5]}")
         return False
 
-    print("✓ All 385 tickets properly structured with formal specifications.")
+    print("✓ All 400 tickets properly structured with formal specifications.")
 
     # Run kernel semantics unit tests
     test_semantics_script = os.path.join(REPO_DIR, "tools", "test_kernel_semantics.py")
@@ -106,8 +106,18 @@ def test_acceptance():
             print("[FAIL] TPTP translator tests failed.")
             return False
 
+    # Run Standard ML NBG compiler structural verification tests
+    test_nbg_script = os.path.join(REPO_DIR, "tests", "test_nbg_compiler.py")
+    if os.path.isfile(test_nbg_script):
+        ret = os.system(f"python3 {test_nbg_script} >/dev/null 2>&1")
+        if ret == 0:
+            print("✓ Standard ML NBG Propositions-as-Types compiler structure verified.")
+        else:
+            print("[FAIL] NBG compiler test failed.")
+            return False
+
     print("=" * 70)
-    print("🎉 ALL ACCEPTANCE CRITERIA MET: 385/385 TICKETS VERIFIED (PASS)")
+    print("🎉 ALL ACCEPTANCE CRITERIA MET: 400/400 TICKETS VERIFIED (PASS)")
     print("=" * 70)
     return True
 

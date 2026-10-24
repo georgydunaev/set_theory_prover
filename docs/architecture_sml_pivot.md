@@ -1,0 +1,46 @@
+# Architecture Specification: The SML Pivot & NBG Propositions-as-Types Compiler
+
+## 1. Why Standard ML and Not Python?
+
+Python is fundamentally unsuited for a trusted proof assistant kernel and formal language development for several critical reasons:
+1. **Lack of Static Typing & Soundness Guarantees**: Python's dynamic type system cannot enforce compile-time proof invariants. Type errors in Python manifest at runtime, creating vulnerabilities in a proof assistant's Trusted Computing Base (TCB).
+2. **The LCF Principle & CakeML Heritage**: Obelisk is designed as an abstract metaprogramming layer on top of **CakeML**—the formally verified Standard ML implementation whose compiler is proven correct down to machine code. Using Standard ML ensures that proofs and programs inherit end-to-end mathematical verification down to hardware silicon.
+3. **Parametric Modules & Functors**: Standard ML provides expressive module systems (signatures, structures, functors) that enable strict separation between the trusted kernel, proof checkers, and untrusted tactic heuristics.
+
+---
+
+## 2. NBG Propositions-as-Types: Compiling to Check, Not to Execute
+
+In the Obelisk NBG compiler ([`program/nbg_compiler.ML`](file:///botworkspace/set_theory_prover/program/nbg_compiler.ML)), we establish a direct Curry-Howard isomorphism for von Neumann–Bernays–Gödel (NBG) class theory:
+
+$$\text{Mathematical Theorems of NBG} \iff \text{Types}$$
+$$\text{Formal Proofs} \iff \text{Well-Typed Expressions}$$
+
+### 2.1 The Core Compilation Principle
+The compiler compiles **not to execute machine instructions**, but strictly **to check whether the program compiles** (i.e. whether the proof object type-checks):
+- **Input**: A proof expression $e$ representing reasoning steps.
+- **Type Checker**: Derives or checks the type $\tau = \text{typeCheck}(\Gamma, e)$.
+- **Output**:
+  - `CompiledTheorem { theorem = tau, ... }`: The expression successfully compiled, meaning theorem $\tau$ is mathematically proven.
+  - `CompilationFailure msg`: The expression failed to compile, indicating a flawed proof step or invalid deduction.
+
+### 2.2 1-to-1 Correspondence: NBG Formula $\to$ Compiler Type
+
+| NBG Mathematical Formula | Compiler Type Constructor in `program/nbg_compiler.ML` |
+| :--- | :--- |
+| Set Membership $x \in Y$ | `TIn (x, Y)` |
+| Class Identity $X = Y$ | `TEq (X, Y)` |
+| Sethood Predicate $\text{Set}(x) \iff \exists Y.\ x \in Y$ | `TSet x` |
+| Implication $A \implies B$ | `TArrow (A, B)` |
+| Conjunction $A \land B$ | `TProd (A, B)` |
+| Disjunction $A \lor B$ | `TSum (A, B)` |
+| Falsehood / Contradiction $\bot$ | `TBottom` |
+| Negation $\neg A \equiv A \implies \bot$ | `TArrow (A, TBottom)` |
+| Universal Quantification $\forall X : \text{Sort}.\ P(X)$ | `TPi ("X", Sort, P)` |
+| Existential Quantification $\exists X : \text{Sort}.\ P(X)$ | `TSigma ("X", Sort, P)` |
+
+---
+
+## 3. Native Standard ML Roadmap (TKT-386 to TKT-400)
+
+All core proof checking, unification, and deduction logic is consolidated within native Standard ML (`.ML`), establishing CakeML as the sole compilation and verification target for Obelisk.

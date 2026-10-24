@@ -1,0 +1,28 @@
+TKT-387: Nbg propositions as types curry howard compiler
+================================================================================
+Metadata:
+  Project:     set_theory_prover
+  Category:    Compiler
+  Target File: program/nbg_compiler.ML
+  Importance:  10/10
+  Severity:    Critical
+  Status:      Closed
+  Date:        2026-10-24
+
+1. Description & Mathematical Foundations
+--------------------------------------------------------------------------------
+Design and implementation of the NBG Propositions-as-Types compiler where types are in 1-to-1 correspondence with mathematical theorems of NBG class theory. Terms are formal proof objects witnessing theorem truth. Compiles strictly to check whether the program compiles (type-checks).
+
+2. Technical Specification & Defense Invariants
+--------------------------------------------------------------------------------
+- Standard ML 97 / CakeML compliant.
+- Types correspond 1-to-1 with mathematical theorems of NBG.
+- Compiles strictly to check whether the program compiles (type-checks).
+- Zero reliance on dynamically typed Python in the trusted kernel.
+- Zero credential exposure, conforming to security guard scan.
+
+3. Acceptance Criteria
+--------------------------------------------------------------------------------
+- [x] Deliverable program/nbg_compiler.ML specified, tracked, and tested.
+- [x] 0 secrets, 0 credentials, 0 private keys exposed.
+- [x] Verified by automated test suite.

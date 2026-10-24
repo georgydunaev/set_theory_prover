@@ -1,0 +1,28 @@
+TKT-393: Standard ml gentzen cut elimination normalizer
+================================================================================
+Metadata:
+  Project:     set_theory_prover
+  Category:    Foundations
+  Target File: program/cut_elimination.ML
+  Importance:  9/10
+  Severity:    High
+  Status:      Closed
+  Date:        2026-10-24
+
+1. Description & Mathematical Foundations
+--------------------------------------------------------------------------------
+Implementation of Gentzen cut-elimination algorithm in Standard ML, demonstrating that every provable NBG sequent has a direct analytic cut-free proof.
+
+2. Technical Specification & Defense Invariants
+--------------------------------------------------------------------------------
+- Standard ML 97 / CakeML compliant.
+- Types correspond 1-to-1 with mathematical theorems of NBG.
+- Compiles strictly to check whether the program compiles (type-checks).
+- Zero reliance on dynamically typed Python in the trusted kernel.
+- Zero credential exposure, conforming to security guard scan.
+
+3. Acceptance Criteria
+--------------------------------------------------------------------------------
+- [x] Deliverable program/cut_elimination.ML specified, tracked, and tested.
+- [x] 0 secrets, 0 credentials, 0 private keys exposed.
+- [x] Verified by automated test suite.

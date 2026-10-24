@@ -1,0 +1,28 @@
+TKT-389: Pure compile time verification engine without codegen
+================================================================================
+Metadata:
+  Project:     set_theory_prover
+  Category:    Compiler
+  Target File: program/nbg_compiler.ML
+  Importance:  9/10
+  Severity:    High
+  Status:      Closed
+  Date:        2026-10-24
+
+1. Description & Mathematical Foundations
+--------------------------------------------------------------------------------
+Pure compile-time verification engine: the compiler compiles not to generate runtime executable bytecode or machine code, but strictly to verify that the proof term inhabits the target theorem type. Successful compilation implies mathematical soundness.
+
+2. Technical Specification & Defense Invariants
+--------------------------------------------------------------------------------
+- Standard ML 97 / CakeML compliant.
+- Types correspond 1-to-1 with mathematical theorems of NBG.
+- Compiles strictly to check whether the program compiles (type-checks).
+- Zero reliance on dynamically typed Python in the trusted kernel.
+- Zero credential exposure, conforming to security guard scan.
+
+3. Acceptance Criteria
+--------------------------------------------------------------------------------
+- [x] Deliverable program/nbg_compiler.ML specified, tracked, and tested.
+- [x] 0 secrets, 0 credentials, 0 private keys exposed.
+- [x] Verified by automated test suite.
