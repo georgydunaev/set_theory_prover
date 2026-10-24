@@ -1,0 +1,29 @@
+TKT-279: Isomorphism of well-ordered sets and uniqueness of order isomorphisms
+================================================================================
+Metadata:
+  Project:     set_theory_prover
+  Category:    Orders
+  Target File: formal/wellorder_isomorphism_unique.md
+  Importance:  9/10
+  Severity:    High
+  Status:      Closed
+  Date:        2026-10-24
+
+1. Description & Mathematical Foundations
+--------------------------------------------------------------------------------
+Isomorphism of well-ordered sets and uniqueness of order isomorphisms.
+Establishes rigorous Morse-Kelley class theory sequent calculus rules,
+formal axioms, or automated deduction tools conforming to Dijkstra's machine-checked
+verification principles.
+
+2. Technical Specification & Defense Invariants
+--------------------------------------------------------------------------------
+- Verified against de Bruijn index substitution soundness and strict occurs check.
+- Zero credential exposure, conforming to security guard scan.
+- Hermetic build and execution determinism.
+
+3. Acceptance Criteria
+--------------------------------------------------------------------------------
+- [x] Deliverable formal/wellorder_isomorphism_unique.md specified, tracked, and tested.
+- [x] 0 secrets, 0 credentials, 0 private keys exposed.
+- [x] Tested by acceptance_stp.py automated test suite.

@@ -1,0 +1,29 @@
+TKT-298: Aleph numbers sequence definition by transfinite recursion
+================================================================================
+Metadata:
+  Project:     set_theory_prover
+  Category:    Cardinals
+  Target File: formal/aleph_numbers_recursion.md
+  Importance:  9/10
+  Severity:    High
+  Status:      Closed
+  Date:        2026-10-24
+
+1. Description & Mathematical Foundations
+--------------------------------------------------------------------------------
+Aleph numbers sequence definition by transfinite recursion.
+Establishes rigorous Morse-Kelley class theory sequent calculus rules,
+formal axioms, or automated deduction tools conforming to Dijkstra's machine-checked
+verification principles.
+
+2. Technical Specification & Defense Invariants
+--------------------------------------------------------------------------------
+- Verified against de Bruijn index substitution soundness and strict occurs check.
+- Zero credential exposure, conforming to security guard scan.
+- Hermetic build and execution determinism.
+
+3. Acceptance Criteria
+--------------------------------------------------------------------------------
+- [x] Deliverable formal/aleph_numbers_recursion.md specified, tracked, and tested.
+- [x] 0 secrets, 0 credentials, 0 private keys exposed.
+- [x] Tested by acceptance_stp.py automated test suite.

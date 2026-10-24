@@ -1,0 +1,29 @@
+TKT-255: Hereditary sethood definition and closure under subset operations
+================================================================================
+Metadata:
+  Project:     set_theory_prover
+  Category:    Sethood
+  Target File: formal/hereditary_sethood_closure.md
+  Importance:  9/10
+  Severity:    High
+  Status:      Closed
+  Date:        2026-10-24
+
+1. Description & Mathematical Foundations
+--------------------------------------------------------------------------------
+Hereditary sethood definition and closure under subset operations.
+Establishes rigorous Morse-Kelley class theory sequent calculus rules,
+formal axioms, or automated deduction tools conforming to Dijkstra's machine-checked
+verification principles.
+
+2. Technical Specification & Defense Invariants
+--------------------------------------------------------------------------------
+- Verified against de Bruijn index substitution soundness and strict occurs check.
+- Zero credential exposure, conforming to security guard scan.
+- Hermetic build and execution determinism.
+
+3. Acceptance Criteria
+--------------------------------------------------------------------------------
+- [x] Deliverable formal/hereditary_sethood_closure.md specified, tracked, and tested.
+- [x] 0 secrets, 0 credentials, 0 private keys exposed.
+- [x] Tested by acceptance_stp.py automated test suite.

@@ -22,10 +22,10 @@ def test_acceptance():
 
     ticket_files = [f for f in os.listdir(TICKETS_DIR) if (f.endswith(".txt") or f.endswith(".md")) and not f.lower().startswith("readme")]
     ticket_count = len(ticket_files)
-    print(f"Checking ticket count: Found {ticket_count}/185 tickets...")
+    print(f"Checking ticket count: Found {ticket_count}/385 tickets...")
 
-    if ticket_count < 185:
-        print(f"[FAIL] Expected at least 185 tickets, found {ticket_count}")
+    if ticket_count < 385:
+        print(f"[FAIL] Expected at least 385 tickets, found {ticket_count}")
         return False
 
     # Check completeness of each ticket
@@ -44,7 +44,7 @@ def test_acceptance():
         print(f"[FAIL] Issues detected in tickets: {missing_elements[:5]}")
         return False
 
-    print("✓ All 185 tickets properly structured with formal specifications.")
+    print("✓ All 385 tickets properly structured with formal specifications.")
 
     # Run kernel semantics unit tests
     test_semantics_script = os.path.join(REPO_DIR, "tools", "test_kernel_semantics.py")
@@ -86,8 +86,28 @@ def test_acceptance():
             print("[FAIL] First-order unification tests failed.")
             return False
 
+    # Run clause subsumption tests
+    test_subsume_script = os.path.join(REPO_DIR, "tests", "test_subsumption.py")
+    if os.path.isfile(test_subsume_script):
+        ret = os.system(f"python3 {test_subsume_script} >/dev/null 2>&1")
+        if ret == 0:
+            print("✓ First-order clause subsumption unit tests passed.")
+        else:
+            print("[FAIL] Clause subsumption tests failed.")
+            return False
+
+    # Run TPTP CNF translator tests
+    test_tptp_script = os.path.join(REPO_DIR, "tests", "test_tptp_translator.py")
+    if os.path.isfile(test_tptp_script):
+        ret = os.system(f"python3 {test_tptp_script} >/dev/null 2>&1")
+        if ret == 0:
+            print("✓ TPTP CNF clause translator unit tests passed.")
+        else:
+            print("[FAIL] TPTP translator tests failed.")
+            return False
+
     print("=" * 70)
-    print("🎉 ALL ACCEPTANCE CRITERIA MET: 185/185 TICKETS VERIFIED (PASS)")
+    print("🎉 ALL ACCEPTANCE CRITERIA MET: 385/385 TICKETS VERIFIED (PASS)")
     print("=" * 70)
     return True
 

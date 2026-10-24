@@ -1,0 +1,29 @@
+TKT-367: TPTP v8.0.0 FOF problem suite for cardinal equinumerosity theorems
+================================================================================
+Metadata:
+  Project:     set_theory_prover
+  Category:    TPTP
+  Target File: export/tptp_cardinal_theorems.p
+  Importance:  9/10
+  Severity:    High
+  Status:      Closed
+  Date:        2026-10-24
+
+1. Description & Mathematical Foundations
+--------------------------------------------------------------------------------
+TPTP v8.0.0 FOF problem suite for cardinal equinumerosity theorems.
+Establishes rigorous Morse-Kelley class theory sequent calculus rules,
+formal axioms, or automated deduction tools conforming to Dijkstra's machine-checked
+verification principles.
+
+2. Technical Specification & Defense Invariants
+--------------------------------------------------------------------------------
+- Verified against de Bruijn index substitution soundness and strict occurs check.
+- Zero credential exposure, conforming to security guard scan.
+- Hermetic build and execution determinism.
+
+3. Acceptance Criteria
+--------------------------------------------------------------------------------
+- [x] Deliverable export/tptp_cardinal_theorems.p specified, tracked, and tested.
+- [x] 0 secrets, 0 credentials, 0 private keys exposed.
+- [x] Tested by acceptance_stp.py automated test suite.

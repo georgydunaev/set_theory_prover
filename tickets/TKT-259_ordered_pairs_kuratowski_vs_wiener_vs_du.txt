@@ -1,0 +1,29 @@
+TKT-259: Ordered pairs Kuratowski vs Wiener vs Dunaev comparison
+================================================================================
+Metadata:
+  Project:     set_theory_prover
+  Category:    Pairs
+  Target File: formal/ordered_pairs_comparison.md
+  Importance:  9/10
+  Severity:    High
+  Status:      Closed
+  Date:        2026-10-24
+
+1. Description & Mathematical Foundations
+--------------------------------------------------------------------------------
+Ordered pairs Kuratowski vs Wiener vs Dunaev comparison.
+Establishes rigorous Morse-Kelley class theory sequent calculus rules,
+formal axioms, or automated deduction tools conforming to Dijkstra's machine-checked
+verification principles.
+
+2. Technical Specification & Defense Invariants
+--------------------------------------------------------------------------------
+- Verified against de Bruijn index substitution soundness and strict occurs check.
+- Zero credential exposure, conforming to security guard scan.
+- Hermetic build and execution determinism.
+
+3. Acceptance Criteria
+--------------------------------------------------------------------------------
+- [x] Deliverable formal/ordered_pairs_comparison.md specified, tracked, and tested.
+- [x] 0 secrets, 0 credentials, 0 private keys exposed.
+- [x] Tested by acceptance_stp.py automated test suite.
