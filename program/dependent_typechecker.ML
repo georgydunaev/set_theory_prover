@@ -146,8 +146,8 @@ struct
           val pSort = eval [] (infer ctx p)
           val _ =
             case pSort of
-              Pi ("_", TNat, Universe _) => ()
-            | Pi ("_", TNat, TProp) => ()
+              Pi (_, TNat, Universe _) => ()
+            | Pi (_, TNat, TProp) => ()
             | _ => raise TypeError ("NatRec expects predicate P : Nat -> Type/Prop, got: " ^ termToString pSort)
           val expectedBase = eval [] (App (p, NatLit 0))
           val _ = check ctx base expectedBase

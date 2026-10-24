@@ -1,6 +1,6 @@
 Ticket ID: TKT-027
 Title: Definitional Class Comprehension Reduction in Dependent Evaluator
-Status: Claimed / In-Progress
+Status: Closed / Verified
 Assignee: Antigravity-bot0001
 Bot-Number: bot0001
 Worker-Host: bot0001-worker (172.22.0.3)
@@ -8,6 +8,14 @@ Process-ID: 17472
 Agent-Hash: 2cff81ad (2cff81ad-6184-4e74-9c49-11b47a38899d)
 Claimed-At: 2026-10-24T15:43:43Z
 Priority: Critical (P0)
+Resolution:
+  Implemented definitional reduction for class membership in `program/dependent_eval.ML`:
+  - `In t {x : A | P(x)}` reduces to `isSet(t) /\ P(t)`
+  - `In t EmptySet` reduces to `False`
+  - `In t V` reduces to `isSet(t)`
+  - `In t (A Inter B)` reduces to `In t A /\ In t B`
+  - `In t (A Union B)` reduces to `In t A \/ In t B`
+  Verified by `tests/test_comprehension_reduction.py` and Poly/ML monolithic compiler.
 Domain: Type Theory & Definitional Conversion
 Component: set_theory_prover (program/dependent_eval.ML, program/types/foundations.ML)
 

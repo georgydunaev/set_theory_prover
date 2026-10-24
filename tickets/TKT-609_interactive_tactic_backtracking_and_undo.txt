@@ -1,12 +1,18 @@
-Ticket ID: TKT-029
+Ticket ID: TKT-609
 Title: Interactive Tactic Language REPL with Backtracking, Branching, and Undo
-Status: Claimed / In-Progress
+Status: Closed / Verified
 Assignee: Antigravity-bot0001
 Bot-Number: bot0001
 Worker-Host: bot0001-worker (172.22.0.3)
 Process-ID: 17472
 Agent-Hash: 2cff81ad (2cff81ad-6184-4e74-9c49-11b47a38899d)
 Claimed-At: 2026-10-24T15:43:43Z
+Completed-At: 2026-10-24T16:09:40Z
+Resolution-Notes:
+- Implemented state snapshotting stack (`self.history`) in `obelisk_tactics.py`.
+- Implemented `undo()`, `restart()`, and `admit()` tactics with transaction safety.
+- Interactive CLI shell in `obelisk_cli.py` supporting `intro`, `exact`, `split`, `left`, `right`, `by_cases`, `contradiction`, `auto`, `admit`, `undo`, `restart`.
+- Full test suite verified in `tests/test_interactive_tactic_engine.py` (3/3 tests pass).
 Priority: High (P1)
 Domain: User Experience & Interactive Proof Ergonomics
 Component: set_theory_prover (obelisk_cli.py, program/lcf.ML, js/obelisk_repl.js)

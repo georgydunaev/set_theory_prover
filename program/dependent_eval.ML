@@ -190,6 +190,21 @@ struct
             case e1' of
               Lam (x, _, body) =>
                 evalFuel (fuel - 1) env (subst x e2' body)
+            | App (Const "In", t) =>
+                (case e2' of
+                  Refine (x, _, p) =>
+                    evalFuel (fuel - 1) env (App (App (Const "And", App (Const "isSet", t)), subst x t p))
+                | Const "EmptySet" => Const "False"
+                | Const "V" => evalFuel (fuel - 1) env (App (Const "isSet", t))
+                | App (App (Const "Inter", a), b) =>
+                    evalFuel (fuel - 1) env (App (App (Const "And", App (App (Const "In", t), a)), App (App (Const "In", t), b)))
+                | App (App (Const "Union", a), b) =>
+                    evalFuel (fuel - 1) env (App (App (Const "Or", App (App (Const "In", t), a)), App (App (Const "In", t), b)))
+                | _ => App (e1', e2'))
+            | App (Const "And", Const "True") => e2'
+            | App (Const "And", Const "False") => Const "False"
+            | App (Const "Or", Const "False") => e2'
+            | App (Const "Or", Const "True") => Const "True"
             | _ => App (e1', e2')
           end
 

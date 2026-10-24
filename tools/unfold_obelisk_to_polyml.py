@@ -37,6 +37,9 @@ ORDERED_MODULES = [
     "demo_types.ML",
     "nat_prover.ML",
     "verified_theorems.ML",
+    "export_dedukti.ML",
+    "dunaev_tagged_pairs_proof.ML",
+    "peano_inductive_recursion.ML",
     "unification.ML",
     "subsumption.ML",
     "dunaev_pairs.ML",
@@ -98,11 +101,15 @@ struct
       val natResults = NatProver.proveAll ()
       val natCount = List.length natResults
 
-      (* 2. Verify 40 Theorems in VerifiedTheorems *)
+      (* 2. Verify 42 Theorems in VerifiedTheorems *)
       val thmCount = List.length VerifiedTheorems.allTheorems
+      val _ = DunaevTaggedPairProofs.runVerification ()
+      val _ = PeanoInductiveRecursion.runVerification ()
 
       val _ = print ("  [+] Verified " ^ Int.toString natCount ^ " NatProver proofs as programs.\\n")
       val _ = print ("  [+] Verified " ^ Int.toString thmCount ^ " Mathematical Theorems in Obelisk.\\n")
+      val _ = print ("  [+] Verified Dunaev Tagged Pair Theorems.\\n")
+      val _ = print ("  [+] Verified Dedekind-Peano Inductive Recursion Theorems.\\n")
       val _ = print "======================================================================\\n"
       val _ = print "[SUCCESS] Monolithic PolyML Unfolding Verified Completely Sound!\\n"
       val _ = print "======================================================================\\n"

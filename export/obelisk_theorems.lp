@@ -1,0 +1,331 @@
+// =============================================================================
+// OBELISK PROOF ASSISTANT: DEDUKTI / LAMBDAPI CERTIFICATE EXPORT
+// Target: Dedukti 2.7 / Lambdapi (Morse-Kelley & NBG Class Theory Embeddings)
+// Verification Standard: de Bruijn Criterion (Independent Minimal Kernel)
+// =============================================================================
+
+// Core Sorts & Universes
+symbol Prop : TYPE;
+symbol Set : TYPE;
+symbol Class : TYPE;
+symbol Nat : TYPE;
+
+// Truth & Proof Reflection
+symbol proof : Prop -> TYPE;
+symbol True : Prop;
+symbol False : Prop;
+symbol true : proof True;
+
+// Natural Numbers Constructors & Recursor
+symbol zero : Nat;
+symbol succ : Nat -> Nat;
+symbol nat_rec : (Nat -> TYPE) -> (A : (Nat -> TYPE) => A zero) ->
+                 (n : Nat -> ih : (n : Nat => TYPE) -> TYPE) ->
+                 (target : Nat) -> TYPE;
+
+// Equality and Reflexivity
+symbol eq : (A : TYPE) -> A -> A -> Prop;
+symbol refl : (A : TYPE) -> (x : A) -> proof (eq A x x);
+
+// Products and Dependent Pairs
+symbol prod : TYPE -> TYPE -> TYPE;
+symbol pair : (A : TYPE) -> (B : TYPE) -> A -> B -> prod A B;
+symbol fst : (A : TYPE) -> (B : TYPE) -> prod A B -> A;
+symbol snd : (A : TYPE) -> (B : TYPE) -> prod A B -> B;
+symbol sigma : (A : TYPE) -> (A -> TYPE) -> TYPE;
+symbol refinement : (A : TYPE) -> (A -> Prop) -> TYPE;
+
+// Foundational Mathematical Constants & Axiomatic Witnesses
+symbol EmptySet : Class;
+symbol V : Class;
+symbol omega : Class;
+symbol In : (Class -> (Class -> Prop));
+symbol Subset : (Class -> (Class -> Prop));
+symbol Proper : (Class -> Prop);
+symbol Power : (Class -> Class);
+symbol Ind : (Class -> Prop);
+symbol Trans : (Class -> Prop);
+symbol Ord : (Class -> Prop);
+symbol Func : (Class -> Prop);
+symbol On : Class;
+symbol choice : (Class -> Class);
+symbol UPair : (Class -> (Class -> Class));
+symbol Pair : (Class -> (Class -> Class));
+symbol ax_false_elim : ((P : Prop) -> (False -> P));
+symbol ax_dneg_elim : ((P : Prop) -> (((P -> False) -> False) -> P));
+symbol ax_peirce : ((P : Prop) -> ((Q : Prop) -> (((P -> Q) -> P) -> P)));
+symbol ax_empty_no_elements : ((z : Class) -> ((eq Prop ((In z) EmptySet) true) -> False));
+symbol plan_isSet_def : ((X : Class) -> (prod ((eq Prop (Set X) true) -> (sigma Class (Y : Class => (eq Prop ((In X) Y) true)))) ((sigma Class (Y : Class => (eq Prop ((In X) Y) true))) -> (eq Prop (Set X) true))));
+symbol plan_isProper_def : ((K : Class) -> (prod ((eq Prop (Proper K) true) -> ((eq Prop (Set K) true) -> False)) (((eq Prop (Set K) true) -> False) -> (eq Prop (Proper K) true))));
+symbol plan_empty_set_def : ((X : Class) -> (prod ((eq Class X EmptySet) -> ((z : Class) -> ((eq Prop ((In z) X) true) -> False))) (((z : Class) -> ((eq Prop ((In z) X) true) -> False)) -> (eq Class X EmptySet))));
+symbol plan_universal_class_def : ((X : Class) -> (prod ((eq Class X V) -> ((z : Class) -> (prod ((eq Prop ((In z) X) true) -> (eq Prop (Set z) true)) ((eq Prop (Set z) true) -> (eq Prop ((In z) X) true))))) (((z : Class) -> (prod ((eq Prop ((In z) X) true) -> (eq Prop (Set z) true)) ((eq Prop (Set z) true) -> (eq Prop ((In z) X) true)))) -> (eq Class X V))));
+symbol plan_subclass_def : ((X : Class) -> ((Y : Class) -> (prod ((eq Prop ((Subset X) Y) true) -> ((z : Class) -> ((eq Prop ((In z) X) true) -> (eq Prop ((In z) Y) true)))) (((z : Class) -> ((eq Prop ((In z) X) true) -> (eq Prop ((In z) Y) true))) -> (eq Prop ((Subset X) Y) true)))));
+symbol plan_extensionality : ((X : Class) -> ((Y : Class) -> (((z : Class) -> (prod ((eq Prop ((In z) X) true) -> (eq Prop ((In z) Y) true)) ((eq Prop ((In z) Y) true) -> (eq Prop ((In z) X) true)))) -> (eq Class X Y))));
+symbol plan_heredity : ((A : Class) -> ((B : Class) -> ((prod (eq Prop ((Subset A) B) true) (eq Prop (Set B) true)) -> (eq Prop (Set A) true))));
+symbol plan_exponent : ((x : Class) -> ((eq Prop (Set x) true) -> (eq Prop (Set (Power x)) true)));
+symbol plan_regularity : ((X : Class) -> ((eq Prop ((Subset (Power X)) X) true) -> (eq Prop ((Subset V) X) true)));
+symbol plan_ord_def : ((A : Class) -> (prod ((eq Prop (Ord A) true) -> (prod (eq Prop (Trans A) true) ((B : Class) -> ((eq Prop ((In B) A) true) -> (eq Prop (Trans B) true))))) ((prod (eq Prop (Trans A) true) ((B : Class) -> ((eq Prop ((In B) A) true) -> (eq Prop (Trans B) true)))) -> (eq Prop (Ord A) true))));
+symbol plan_global_choice : ((A : Class) -> ((sigma Class (x : Class => (eq Prop ((In x) A) true))) -> (eq Prop ((In (choice A)) A) true)));
+symbol plan_kuratowski_opair_def : ((a : Class) -> ((b : Class) -> (eq Class ((Pair a) b) ((UPair ((UPair a) a)) ((UPair a) b)))));
+symbol plan_relational_func_def : ((F : Class) -> (prod ((eq Prop (Func F) true) -> ((x : Class) -> ((y : Class) -> ((z : Class) -> ((prod (eq Prop ((In ((UPair ((UPair x) x)) ((UPair x) y))) F) true) (eq Prop ((In ((UPair ((UPair x) x)) ((UPair x) z))) F) true)) -> (eq Class y z)))))) (((x : Class) -> ((y : Class) -> ((z : Class) -> ((prod (eq Prop ((In ((UPair ((UPair x) x)) ((UPair x) y))) F) true) (eq Prop ((In ((UPair ((UPair x) x)) ((UPair x) z))) F) true)) -> (eq Class y z))))) -> (eq Prop (Func F) true))));
+symbol plan_omega_def : ((x : Class) -> (prod ((eq Prop ((In x) omega) true) -> ((Q : Class) -> ((eq Prop (Ind Q) true) -> (eq Prop ((In x) Q) true)))) (((Q : Class) -> ((eq Prop (Ind Q) true) -> (eq Prop ((In x) Q) true))) -> (eq Prop ((In x) omega) true))));
+symbol plan_omega_set : (eq Prop (Set omega) true);
+symbol plan_omega_ind : (eq Prop (Ind omega) true);
+symbol plan_tr_omega : (eq Prop (Trans omega) true);
+symbol plan_ord_omega : (eq Prop (Ord omega) true);
+symbol plan_omega_in_on : (eq Prop ((In omega) On) true);
+symbol ax_peano_zero_not_succ : ((n : Nat) -> ((h : (eq Nat (succ n) zero)) -> False));
+symbol ax_peano_succ_inj : ((n : Nat) -> ((m : Nat) -> ((h : (eq Nat (succ n) (succ m))) -> (eq Nat n m))));
+
+// -----------------------------------------------------------------------------
+// Theorem 1: thm_A01
+// -----------------------------------------------------------------------------
+def thm_A01 : ((A : Prop) -> ((B : Prop) -> (A -> (B -> A)))) :=
+  (A : Prop => (B : Prop => (a : A => (b : B => a))));
+
+// -----------------------------------------------------------------------------
+// Theorem 2: thm_A02
+// -----------------------------------------------------------------------------
+def thm_A02 : ((A : Prop) -> ((B : Prop) -> ((C : Prop) -> ((A -> (B -> C)) -> ((A -> B) -> (A -> C)))))) :=
+  (A : Prop => (B : Prop => (C : Prop => (f : (A -> (B -> C)) => (g : (A -> B) => (x : A => ((f x) (g x))))))));
+
+// -----------------------------------------------------------------------------
+// Theorem 3: thm_A03
+// -----------------------------------------------------------------------------
+def thm_A03 : ((A : Prop) -> ((B : Prop) -> ((prod A B) -> A))) :=
+  (A : Prop => (B : Prop => (p : (prod A B) => (fst p))));
+
+// -----------------------------------------------------------------------------
+// Theorem 4: thm_A04
+// -----------------------------------------------------------------------------
+def thm_A04 : ((A : Prop) -> ((B : Prop) -> ((prod A B) -> B))) :=
+  (A : Prop => (B : Prop => (p : (prod A B) => (snd p))));
+
+// -----------------------------------------------------------------------------
+// Theorem 5: thm_A05
+// -----------------------------------------------------------------------------
+def thm_A05 : ((A : Prop) -> ((B : Prop) -> (A -> (B -> (prod A B))))) :=
+  (A : Prop => (B : Prop => (a : A => (b : B => (pair a b)))));
+
+// -----------------------------------------------------------------------------
+// Theorem 6: thm_A06
+// -----------------------------------------------------------------------------
+def thm_A06 : ((A : Prop) -> ((B : Prop) -> (A -> ((C : Prop) -> ((A -> C) -> ((B -> C) -> C)))))) :=
+  (A : Prop => (B : Prop => (a : A => (C : Prop => (fa : (A -> C) => (fb : (B -> C) => (fa a)))))));
+
+// -----------------------------------------------------------------------------
+// Theorem 7: thm_A07
+// -----------------------------------------------------------------------------
+def thm_A07 : ((A : Prop) -> ((B : Prop) -> (B -> ((C : Prop) -> ((A -> C) -> ((B -> C) -> C)))))) :=
+  (A : Prop => (B : Prop => (b : B => (C : Prop => (fa : (A -> C) => (fb : (B -> C) => (fb b)))))));
+
+// -----------------------------------------------------------------------------
+// Theorem 8: thm_A08
+// -----------------------------------------------------------------------------
+def thm_A08 : ((A : Prop) -> ((B : Prop) -> ((C : Prop) -> ((A -> C) -> ((B -> C) -> (((D : Prop) -> ((A -> D) -> ((B -> D) -> D))) -> C)))))) :=
+  (A : Prop => (B : Prop => (C : Prop => (fa : (A -> C) => (fb : (B -> C) => (disj : ((D : Prop) -> ((A -> D) -> ((B -> D) -> D))) => (((disj C) fa) fb)))))));
+
+// -----------------------------------------------------------------------------
+// Theorem 9: thm_A09
+// -----------------------------------------------------------------------------
+def thm_A09 : ((A : Prop) -> ((B : Prop) -> ((A -> B) -> ((A -> (B -> False)) -> (A -> False))))) :=
+  (A : Prop => (B : Prop => (f : (A -> B) => (g : (A -> (B -> False)) => (a : A => ((g a) (f a)))))));
+
+// -----------------------------------------------------------------------------
+// Theorem 10: thm_A10
+// -----------------------------------------------------------------------------
+def thm_A10 : ((A : Prop) -> (((A -> False) -> False) -> A)) :=
+  (A : Prop => (dneg : ((A -> False) -> False) => ((ax_dneg_elim A) dneg)));
+
+// -----------------------------------------------------------------------------
+// Theorem 11: thm_A11
+// -----------------------------------------------------------------------------
+def thm_A11 : ((A : Prop) -> (False -> A)) :=
+  (A : Prop => (falsum : False => ((ax_false_elim A) falsum)));
+
+// -----------------------------------------------------------------------------
+// Theorem 12: thm_A12
+// -----------------------------------------------------------------------------
+def thm_A12 : ((A : Prop) -> ((B : Prop) -> (((A -> B) -> A) -> A))) :=
+  (A : Prop => (B : Prop => (h : ((A -> B) -> A) => (((ax_peirce A) B) h))));
+
+// -----------------------------------------------------------------------------
+// Theorem 13: thm_identity
+// -----------------------------------------------------------------------------
+def thm_identity : ((A : Prop) -> (A -> A)) :=
+  (A : Prop => (x : A => x));
+
+// -----------------------------------------------------------------------------
+// Theorem 14: thm_modus_ponens
+// -----------------------------------------------------------------------------
+def thm_modus_ponens : ((A : Prop) -> ((B : Prop) -> ((A -> B) -> (A -> B)))) :=
+  (A : Prop => (B : Prop => (f : (A -> B) => (a : A => (f a)))));
+
+// -----------------------------------------------------------------------------
+// Theorem 15: thm_transitivity
+// -----------------------------------------------------------------------------
+def thm_transitivity : ((A : Prop) -> ((B : Prop) -> ((C : Prop) -> ((A -> B) -> ((B -> C) -> (A -> C)))))) :=
+  (A : Prop => (B : Prop => (C : Prop => (f : (A -> B) => (g : (B -> C) => (a : A => (g (f a))))))));
+
+// -----------------------------------------------------------------------------
+// Theorem 16: thm_and_comm
+// -----------------------------------------------------------------------------
+def thm_and_comm : ((A : Prop) -> ((B : Prop) -> ((prod A B) -> (prod B A)))) :=
+  (A : Prop => (B : Prop => (p : (prod A B) => (pair (snd p) (fst p)))));
+
+// -----------------------------------------------------------------------------
+// Theorem 17: thm_contraposition
+// -----------------------------------------------------------------------------
+def thm_contraposition : ((A : Prop) -> ((B : Prop) -> ((A -> B) -> ((B -> False) -> (A -> False))))) :=
+  (A : Prop => (B : Prop => (f : (A -> B) => (nb : (B -> False) => (a : A => (nb (f a)))))));
+
+// -----------------------------------------------------------------------------
+// Theorem 18: thm_D01
+// -----------------------------------------------------------------------------
+def thm_D01 : ((A : Prop) -> ((B : (Class -> Prop)) -> (((x : Class) -> (A -> (B x))) -> (A -> ((x : Class) -> (B x)))))) :=
+  (A : Prop => (B : (Class -> Prop) => (h : ((x : Class) -> (A -> (B x))) => (a : A => (x : Class => ((h x) a))))));
+
+// -----------------------------------------------------------------------------
+// Theorem 19: thm_forall_inst
+// -----------------------------------------------------------------------------
+def thm_forall_inst : ((B : (Class -> Prop)) -> ((c : Class) -> (((x : Class) -> (B x)) -> (B c)))) :=
+  (B : (Class -> Prop) => (c : Class => (h : ((x : Class) -> (B x)) => (h c))));
+
+// -----------------------------------------------------------------------------
+// Theorem 20: thm_exists_intro
+// -----------------------------------------------------------------------------
+def thm_exists_intro : ((B : (Class -> Prop)) -> ((c : Class) -> ((B c) -> (sigma Class (x : Class => (B x)))))) :=
+  (B : (Class -> Prop) => (c : Class => (witness : (B c) => (pair c witness))));
+
+// -----------------------------------------------------------------------------
+// Theorem 21: def_isSet
+// -----------------------------------------------------------------------------
+def def_isSet : ((X : Class) -> (prod ((eq Prop (Set X) true) -> (sigma Class (Y : Class => (eq Prop ((In X) Y) true)))) ((sigma Class (Y : Class => (eq Prop ((In X) Y) true))) -> (eq Prop (Set X) true)))) :=
+  plan_isSet_def;
+
+// -----------------------------------------------------------------------------
+// Theorem 22: def_isProper
+// -----------------------------------------------------------------------------
+def def_isProper : ((K : Class) -> (prod ((eq Prop (Proper K) true) -> ((eq Prop (Set K) true) -> False)) (((eq Prop (Set K) true) -> False) -> (eq Prop (Proper K) true)))) :=
+  plan_isProper_def;
+
+// -----------------------------------------------------------------------------
+// Theorem 23: def_empty_set
+// -----------------------------------------------------------------------------
+def def_empty_set : ((X : Class) -> (prod ((eq Class X EmptySet) -> ((z : Class) -> ((eq Prop ((In z) X) true) -> False))) (((z : Class) -> ((eq Prop ((In z) X) true) -> False)) -> (eq Class X EmptySet)))) :=
+  plan_empty_set_def;
+
+// -----------------------------------------------------------------------------
+// Theorem 24: def_universal_class
+// -----------------------------------------------------------------------------
+def def_universal_class : ((X : Class) -> (prod ((eq Class X V) -> ((z : Class) -> (prod ((eq Prop ((In z) X) true) -> (eq Prop (Set z) true)) ((eq Prop (Set z) true) -> (eq Prop ((In z) X) true))))) (((z : Class) -> (prod ((eq Prop ((In z) X) true) -> (eq Prop (Set z) true)) ((eq Prop (Set z) true) -> (eq Prop ((In z) X) true)))) -> (eq Class X V)))) :=
+  plan_universal_class_def;
+
+// -----------------------------------------------------------------------------
+// Theorem 25: def_subclass
+// -----------------------------------------------------------------------------
+def def_subclass : ((X : Class) -> ((Y : Class) -> (prod ((eq Prop ((Subset X) Y) true) -> ((z : Class) -> ((eq Prop ((In z) X) true) -> (eq Prop ((In z) Y) true)))) (((z : Class) -> ((eq Prop ((In z) X) true) -> (eq Prop ((In z) Y) true))) -> (eq Prop ((Subset X) Y) true))))) :=
+  plan_subclass_def;
+
+// -----------------------------------------------------------------------------
+// Theorem 26: thm_emptyset_is_subclass
+// -----------------------------------------------------------------------------
+def thm_emptyset_is_subclass : ((X : Class) -> ((z : Class) -> ((eq Prop ((In z) EmptySet) true) -> (eq Prop ((In z) X) true)))) :=
+  (X : Class => (z : Class => (h : (eq Prop ((In z) EmptySet) true) => ((ax_false_elim (eq Prop ((In z) X) true)) ((ax_empty_no_elements z) h)))));
+
+// -----------------------------------------------------------------------------
+// Theorem 27: ax_extensionality
+// -----------------------------------------------------------------------------
+def ax_extensionality : ((X : Class) -> ((Y : Class) -> (((z : Class) -> (prod ((eq Prop ((In z) X) true) -> (eq Prop ((In z) Y) true)) ((eq Prop ((In z) Y) true) -> (eq Prop ((In z) X) true)))) -> (eq Class X Y)))) :=
+  plan_extensionality;
+
+// -----------------------------------------------------------------------------
+// Theorem 28: ax_heredity
+// -----------------------------------------------------------------------------
+def ax_heredity : ((A : Class) -> ((B : Class) -> ((prod (eq Prop ((Subset A) B) true) (eq Prop (Set B) true)) -> (eq Prop (Set A) true)))) :=
+  plan_heredity;
+
+// -----------------------------------------------------------------------------
+// Theorem 29: ax_exponent
+// -----------------------------------------------------------------------------
+def ax_exponent : ((x : Class) -> ((eq Prop (Set x) true) -> (eq Prop (Set (Power x)) true))) :=
+  plan_exponent;
+
+// -----------------------------------------------------------------------------
+// Theorem 30: ax_regularity
+// -----------------------------------------------------------------------------
+def ax_regularity : ((X : Class) -> ((eq Prop ((Subset (Power X)) X) true) -> (eq Prop ((Subset V) X) true))) :=
+  plan_regularity;
+
+// -----------------------------------------------------------------------------
+// Theorem 31: def_ord
+// -----------------------------------------------------------------------------
+def def_ord : ((A : Class) -> (prod ((eq Prop (Ord A) true) -> (prod (eq Prop (Trans A) true) ((B : Class) -> ((eq Prop ((In B) A) true) -> (eq Prop (Trans B) true))))) ((prod (eq Prop (Trans A) true) ((B : Class) -> ((eq Prop ((In B) A) true) -> (eq Prop (Trans B) true)))) -> (eq Prop (Ord A) true)))) :=
+  plan_ord_def;
+
+// -----------------------------------------------------------------------------
+// Theorem 32: ax_global_choice
+// -----------------------------------------------------------------------------
+def ax_global_choice : ((A : Class) -> ((sigma Class (x : Class => (eq Prop ((In x) A) true))) -> (eq Prop ((In (choice A)) A) true))) :=
+  plan_global_choice;
+
+// -----------------------------------------------------------------------------
+// Theorem 33: thm_subset_refl
+// -----------------------------------------------------------------------------
+def thm_subset_refl : ((X : Class) -> ((z : Class) -> ((eq Prop ((In z) X) true) -> (eq Prop ((In z) X) true)))) :=
+  (X : Class => (z : Class => (hz : (eq Prop ((In z) X) true) => hz)));
+
+// -----------------------------------------------------------------------------
+// Theorem 34: thm_subset_trans
+// -----------------------------------------------------------------------------
+def thm_subset_trans : ((X : Class) -> ((Y : Class) -> ((Z : Class) -> (((z : Class) -> ((eq Prop ((In z) X) true) -> (eq Prop ((In z) Y) true))) -> (((z : Class) -> ((eq Prop ((In z) Y) true) -> (eq Prop ((In z) Z) true))) -> ((z : Class) -> ((eq Prop ((In z) X) true) -> (eq Prop ((In z) Z) true)))))))) :=
+  (X : Class => (Y : Class => (Z : Class => (h1 : ((z : Class) -> ((eq Prop ((In z) X) true) -> (eq Prop ((In z) Y) true))) => (h2 : ((z : Class) -> ((eq Prop ((In z) Y) true) -> (eq Prop ((In z) Z) true))) => (z : Class => (hz : (eq Prop ((In z) X) true) => ((h2 z) ((h1 z) hz)))))))));
+
+// -----------------------------------------------------------------------------
+// Theorem 35: def_kuratowski_opair
+// -----------------------------------------------------------------------------
+def def_kuratowski_opair : ((a : Class) -> ((b : Class) -> (eq Class ((Pair a) b) ((UPair ((UPair a) a)) ((UPair a) b))))) :=
+  plan_kuratowski_opair_def;
+
+// -----------------------------------------------------------------------------
+// Theorem 36: def_relational_func
+// -----------------------------------------------------------------------------
+def def_relational_func : ((F : Class) -> (prod ((eq Prop (Func F) true) -> ((x : Class) -> ((y : Class) -> ((z : Class) -> ((prod (eq Prop ((In ((UPair ((UPair x) x)) ((UPair x) y))) F) true) (eq Prop ((In ((UPair ((UPair x) x)) ((UPair x) z))) F) true)) -> (eq Class y z)))))) (((x : Class) -> ((y : Class) -> ((z : Class) -> ((prod (eq Prop ((In ((UPair ((UPair x) x)) ((UPair x) y))) F) true) (eq Prop ((In ((UPair ((UPair x) x)) ((UPair x) z))) F) true)) -> (eq Class y z))))) -> (eq Prop (Func F) true)))) :=
+  plan_relational_func_def;
+
+// -----------------------------------------------------------------------------
+// Theorem 37: thm_zero_is_nat
+// -----------------------------------------------------------------------------
+def thm_zero_is_nat : (eq Nat zero zero) :=
+  (refl zero);
+
+// -----------------------------------------------------------------------------
+// Theorem 38: thm_succ_preserves_nat
+// -----------------------------------------------------------------------------
+def thm_succ_preserves_nat : ((n : Nat) -> (eq Nat (succ n) (succ n))) :=
+  (n : Nat => (refl (succ n)));
+
+// -----------------------------------------------------------------------------
+// Theorem 39: thm_zero_not_succ
+// -----------------------------------------------------------------------------
+def thm_zero_not_succ : ((n : Nat) -> ((h : (eq Nat (succ n) zero)) -> False)) :=
+  (n : Nat => (h : (eq Nat (succ n) zero) => ((ax_peano_zero_not_succ n) h)));
+
+// -----------------------------------------------------------------------------
+// Theorem 40: thm_succ_injective
+// -----------------------------------------------------------------------------
+def thm_succ_injective : ((n : Nat) -> ((m : Nat) -> ((h : (eq Nat (succ n) (succ m))) -> (eq Nat n m)))) :=
+  (n : Nat => (m : Nat => (h : (eq Nat (succ n) (succ m)) => (((ax_peano_succ_inj n) m) h))));
+
+// -----------------------------------------------------------------------------
+// Theorem 41: thm_add_zero_left
+// -----------------------------------------------------------------------------
+def thm_add_zero_left : ((n : Nat) -> (eq Nat n n)) :=
+  (n : Nat => (refl n));
+
+// -----------------------------------------------------------------------------
+// Theorem 42: thm_mathematical_induction
+// -----------------------------------------------------------------------------
+def thm_mathematical_induction : ((P : (Nat -> Prop)) -> ((base : (P zero)) -> ((step : ((n : Nat) -> ((ih : (P n)) -> (P (succ n))))) -> ((n : Nat) -> (P n))))) :=
+  (P : (Nat -> Prop) => (base : (P zero) => (step : ((n : Nat) -> ((ih : (P n)) -> (P (succ n)))) => (n : Nat => (nat_rec P base step n)))));
+
