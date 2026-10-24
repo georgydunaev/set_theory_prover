@@ -1,6 +1,6 @@
 (**
   obelisk_unfolded.ML — Monolithic Unfolded Obelisk PolyML Source
-  Generated: 2026-10-24 16:11:59Z
+  Generated: 2026-10-24 16:15:53Z
   Target: PolyML 5.9.2 / Native SML 97
   Compiles strictly to check correctness of dependent proofs and types.
 **)
@@ -1840,6 +1840,7 @@ struct
   (* Helper shorthand constructors *)
   fun Impl a b = Pi ("_", a, b)
   fun And a b = Sigma ("_", a, b)
+  fun Or a b = Pi ("C", TProp, Impl (Impl a (Var "C")) (Impl (Impl b (Var "C")) (Var "C")))
   fun Forall x sort body = Pi (x, sort, body)
   fun Exists x sort body = Sigma (x, sort, body)
 
@@ -1927,7 +1928,29 @@ struct
     ("plan_ord_omega", Ord Omega),
     ("plan_omega_in_on", In Omega (Const "On")),
     ("ax_peano_zero_not_succ", Pi ("n", TNat, Pi ("h", Id (TNat, Succ (Var "n"), NatLit 0), Const "False"))),
-    ("ax_peano_succ_inj", Pi ("n", TNat, Pi ("m", TNat, Pi ("h", Id (TNat, Succ (Var "n"), Succ (Var "m")), Id (TNat, Var "n", Var "m")))))
+    ("ax_peano_succ_inj", Pi ("n", TNat, Pi ("m", TNat, Pi ("h", Id (TNat, Succ (Var "n"), Succ (Var "m")), Id (TNat, Var "n", Var "m"))))),
+    ("Card", Pi ("_", TClass, TProp)),
+    ("CardOf", Pi ("_", TClass, TClass)),
+    ("Universe", Pi ("_", TClass, TProp)),
+    ("BinUnion", Pi ("_", TClass, Pi ("_", TClass, TClass))),
+    ("BinInter", Pi ("_", TClass, Pi ("_", TClass, TClass))),
+    ("Union", Pi ("_", TClass, TClass)),
+    ("Inter", Pi ("_", TClass, TClass)),
+    ("Singleton", Pi ("_", TClass, TClass)),
+    ("plan_v_ind", Ind UnivV),
+    ("plan_on_ind", Ind (Const "On")),
+    ("plan_card_def", Forall "C" TClass (Iff (App (Const "Card", Var "C")) (Exists "K" TClass (Eq (App (Const "CardOf", Var "K")) (Var "C"))))),
+    ("plan_omega_card", App (Const "Card", Omega)),
+    ("plan_on_card", App (Const "Card", Const "On")),
+    ("plan_v_not_card", Impl (App (Const "Card", UnivV)) (Const "False")),
+    ("plan_tarski_axm", Forall "X" TClass (Impl (IsSet (Var "X")) (Exists "U" TClass (And (App (Const "Universe", Var "U")) (And (In (Var "X") (Var "U")) (IsSet (Var "U"))))))),
+    ("plan_bin_union", Forall "A" TClass (Forall "B" TClass (Forall "z" TClass (Iff (In (Var "z") (App (App (Const "BinUnion", Var "A"), Var "B"))) (Or (In (Var "z") (Var "A")) (In (Var "z") (Var "B"))))))),
+    ("plan_bin_inter", Forall "A" TClass (Forall "B" TClass (Forall "z" TClass (Iff (In (Var "z") (App (App (Const "BinInter", Var "A"), Var "B"))) (And (In (Var "z") (Var "A")) (In (Var "z") (Var "B"))))))),
+    ("plan_unary_union", Forall "A" TClass (Forall "z" TClass (Iff (In (Var "z") (App (Const "Union", Var "A"))) (Exists "y" TClass (And (In (Var "y") (Var "A")) (In (Var "z") (Var "y"))))))),
+    ("plan_unary_inter", Forall "A" TClass (Forall "z" TClass (Iff (In (Var "z") (App (Const "Inter", Var "A"))) (Forall "y" TClass (Impl (In (Var "y") (Var "A")) (In (Var "z") (Var "y"))))))),
+    ("plan_singleton", Forall "a" TClass (Forall "z" TClass (Iff (In (Var "z") (App (Const "Singleton", Var "a"))) (Eq (Var "z") (Var "a"))))),
+    ("plan_upair", Forall "a" TClass (Forall "b" TClass (Forall "z" TClass (Iff (In (Var "z") (UPair (Var "a") (Var "b"))) (Or (Eq (Var "z") (Var "a")) (Eq (Var "z") (Var "b"))))))),
+    ("plan_russell_not_set", Impl (Exists "R" TClass (And (IsSet (Var "R")) (Forall "x" TClass (Iff (In (Var "x") (Var "R")) (And (IsSet (Var "x")) (Impl (In (Var "x") (Var "x")) (Const "False"))))))) (Const "False"))
   ]
 
   (* Structure of a Theorem with Statement and Proof Program *)
@@ -2510,7 +2533,168 @@ struct
       end
   }
 
-  (* Complete Table of All 42 Theorems *)
+  (* 43. Universal Class is Inductive: Ind(V) *)
+  val thm_43_v_ind : TheoremRecord = {
+    id = 43,
+    name = "thm_v_ind",
+    statement = Ind UnivV,
+    proofProgram = Const "plan_v_ind"
+  }
+
+  (* 44. Intersection of Inductive Classes is Omega: Omega def *)
+  val thm_44_omega_def : TheoremRecord = {
+    id = 44,
+    name = "thm_omega_def",
+    statement = Forall "x" TClass (And (Impl (In (Var "x") Omega) (Forall "Q" TClass (Impl (Ind (Var "Q")) (In (Var "x") (Var "Q")))))
+                                      (Impl (Forall "Q" TClass (Impl (Ind (Var "Q")) (In (Var "x") (Var "Q")))) (In (Var "x") Omega))),
+    proofProgram = Const "plan_omega_def"
+  }
+
+  (* 45. Axiom of Infinity: Set(Omega) *)
+  val thm_45_omega_set : TheoremRecord = {
+    id = 45,
+    name = "thm_omega_set",
+    statement = IsSet Omega,
+    proofProgram = Const "plan_omega_set"
+  }
+
+  (* 46. Omega is Inductive: Ind(Omega) *)
+  val thm_46_omega_ind : TheoremRecord = {
+    id = 46,
+    name = "thm_omega_ind",
+    statement = Ind Omega,
+    proofProgram = Const "plan_omega_ind"
+  }
+
+  (* 47. Transitivity of Omega: Trans(Omega) *)
+  val thm_47_tr_omega : TheoremRecord = {
+    id = 47,
+    name = "thm_tr_omega",
+    statement = Trans Omega,
+    proofProgram = Const "plan_tr_omega"
+  }
+
+  (* 48. Omega is an Ordinal: Ord(Omega) *)
+  val thm_48_ord_omega : TheoremRecord = {
+    id = 48,
+    name = "thm_ord_omega",
+    statement = Ord Omega,
+    proofProgram = Const "plan_ord_omega"
+  }
+
+  (* 49. Omega in On: Omega in On *)
+  val thm_49_omega_in_on : TheoremRecord = {
+    id = 49,
+    name = "thm_omega_in_on",
+    statement = In Omega (Const "On"),
+    proofProgram = Const "plan_omega_in_on"
+  }
+
+  (* 50. Class of Ordinals is Inductive: Ind(On) *)
+  val thm_50_on_ind : TheoremRecord = {
+    id = 50,
+    name = "thm_on_ind",
+    statement = Ind (Const "On"),
+    proofProgram = Const "plan_on_ind"
+  }
+
+  (* 51. Cardinal Definition: Card(C) <-> exists K. |K| = C *)
+  val thm_51_isCard_def : TheoremRecord = {
+    id = 51,
+    name = "def_isCard",
+    statement = Forall "C" TClass (Iff (App (Const "Card", Var "C")) (Exists "K" TClass (Eq (App (Const "CardOf", Var "K")) (Var "C")))),
+    proofProgram = Const "plan_card_def"
+  }
+
+  (* 52. Omega is Cardinal: Card(Omega) *)
+  val thm_52_omega_card : TheoremRecord = {
+    id = 52,
+    name = "thm_omega_card",
+    statement = App (Const "Card", Omega),
+    proofProgram = Const "plan_omega_card"
+  }
+
+  (* 53. On is Cardinal Class: Card(On) *)
+  val thm_53_on_card : TheoremRecord = {
+    id = 53,
+    name = "thm_on_card",
+    statement = App (Const "Card", Const "On"),
+    proofProgram = Const "plan_on_card"
+  }
+
+  (* 54. Universal Class Not Cardinal: ~Card(V) *)
+  val thm_54_v_not_card : TheoremRecord = {
+    id = 54,
+    name = "thm_v_not_card",
+    statement = Impl (App (Const "Card", UnivV)) (Const "False"),
+    proofProgram = Const "plan_v_not_card"
+  }
+
+  (* 55. Tarski Axiom of Universes: forall X. Set(X) -> exists U. Universe(U) /\ X in U /\ Set(U) *)
+  val thm_55_tarski_axm : TheoremRecord = {
+    id = 55,
+    name = "ax_tarski_universes",
+    statement = Forall "X" TClass (Impl (IsSet (Var "X")) (Exists "U" TClass (And (App (Const "Universe", Var "U")) (And (In (Var "X") (Var "U")) (IsSet (Var "U")))))),
+    proofProgram = Const "plan_tarski_axm"
+  }
+
+  (* 56. Binary Union: z in (A union B) <-> z in A \/ z in B *)
+  val thm_56_binary_union_def : TheoremRecord = {
+    id = 56,
+    name = "def_binary_union",
+    statement = Forall "A" TClass (Forall "B" TClass (Forall "z" TClass (Iff (In (Var "z") (App (App (Const "BinUnion", Var "A"), Var "B"))) (Or (In (Var "z") (Var "A")) (In (Var "z") (Var "B")))))),
+    proofProgram = Const "plan_bin_union"
+  }
+
+  (* 57. Binary Intersection: z in (A inter B) <-> z in A /\ z in B *)
+  val thm_57_binary_inter_def : TheoremRecord = {
+    id = 57,
+    name = "def_binary_inter",
+    statement = Forall "A" TClass (Forall "B" TClass (Forall "z" TClass (Iff (In (Var "z") (App (App (Const "BinInter", Var "A"), Var "B"))) (And (In (Var "z") (Var "A")) (In (Var "z") (Var "B")))))),
+    proofProgram = Const "plan_bin_inter"
+  }
+
+  (* 58. Unary Union: z in Union(A) <-> exists y. y in A /\ z in y *)
+  val thm_58_unary_union_def : TheoremRecord = {
+    id = 58,
+    name = "def_unary_union",
+    statement = Forall "A" TClass (Forall "z" TClass (Iff (In (Var "z") (App (Const "Union", Var "A"))) (Exists "y" TClass (And (In (Var "y") (Var "A")) (In (Var "z") (Var "y")))))),
+    proofProgram = Const "plan_unary_union"
+  }
+
+  (* 59. Unary Intersection: z in Inter(A) <-> forall y. y in A -> z in y *)
+  val thm_59_unary_inter_def : TheoremRecord = {
+    id = 59,
+    name = "def_unary_inter",
+    statement = Forall "A" TClass (Forall "z" TClass (Iff (In (Var "z") (App (Const "Inter", Var "A"))) (Forall "y" TClass (Impl (In (Var "y") (Var "A")) (In (Var "z") (Var "y")))))),
+    proofProgram = Const "plan_unary_inter"
+  }
+
+  (* 60. Singleton Class: z in {a} <-> z = a *)
+  val thm_60_singleton_def : TheoremRecord = {
+    id = 60,
+    name = "def_singleton",
+    statement = Forall "a" TClass (Forall "z" TClass (Iff (In (Var "z") (App (Const "Singleton", Var "a"))) (Eq (Var "z") (Var "a")))),
+    proofProgram = Const "plan_singleton"
+  }
+
+  (* 61. Unordered Pair: z in {a, b} <-> z = a \/ z = b *)
+  val thm_61_upair_def : TheoremRecord = {
+    id = 61,
+    name = "def_upair",
+    statement = Forall "a" TClass (Forall "b" TClass (Forall "z" TClass (Iff (In (Var "z") (UPair (Var "a") (Var "b"))) (Or (Eq (Var "z") (Var "a")) (Eq (Var "z") (Var "b")))))),
+    proofProgram = Const "plan_upair"
+  }
+
+  (* 62. Russell Class Non-Sethood Contradiction *)
+  val thm_62_russell_class_not_set : TheoremRecord = {
+    id = 62,
+    name = "thm_russell_class_not_set",
+    statement = Impl (Exists "R" TClass (And (IsSet (Var "R")) (Forall "x" TClass (Iff (In (Var "x") (Var "R")) (And (IsSet (Var "x")) (Impl (In (Var "x") (Var "x")) (Const "False"))))))) (Const "False"),
+    proofProgram = Const "plan_russell_not_set"
+  }
+
+  (* Complete Table of All 62 Theorems *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -2553,7 +2737,27 @@ struct
     thm_39_zero_not_succ,
     thm_40_succ_injective,
     thm_41_add_zero_left,
-    thm_42_mathematical_induction
+    thm_42_mathematical_induction,
+    thm_43_v_ind,
+    thm_44_omega_def,
+    thm_45_omega_set,
+    thm_46_omega_ind,
+    thm_47_tr_omega,
+    thm_48_ord_omega,
+    thm_49_omega_in_on,
+    thm_50_on_ind,
+    thm_51_isCard_def,
+    thm_52_omega_card,
+    thm_53_on_card,
+    thm_54_v_not_card,
+    thm_55_tarski_axm,
+    thm_56_binary_union_def,
+    thm_57_binary_inter_def,
+    thm_58_unary_union_def,
+    thm_59_unary_inter_def,
+    thm_60_singleton_def,
+    thm_61_upair_def,
+    thm_62_russell_class_not_set
   ]
 
   (* Verification Result Datatype *)

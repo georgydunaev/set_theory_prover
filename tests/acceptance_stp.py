@@ -196,6 +196,46 @@ def test_acceptance():
             print("[FAIL] Soundness Audit test failed.")
             return False
 
+    # Run Definitional Comprehension Reduction Evaluator Suite
+    test_comp_script = os.path.join(REPO_DIR, "tests", "test_comprehension_reduction.py")
+    if os.path.isfile(test_comp_script):
+        ret = os.system(f"python3 {test_comp_script} >/dev/null 2>&1")
+        if ret == 0:
+            print("✓ Definitional Class Comprehension Reduction suite verified.")
+        else:
+            print("[FAIL] Definitional Class Comprehension Reduction test failed.")
+            return False
+
+    # Run Interactive Tactic Backtracking and Undo Suite
+    test_tac_script = os.path.join(REPO_DIR, "tests", "test_interactive_tactic_engine.py")
+    if os.path.isfile(test_tac_script):
+        ret = os.system(f"python3 {test_tac_script} >/dev/null 2>&1")
+        if ret == 0:
+            print("✓ Interactive Tactic Engine backtracking and undo suite verified.")
+        else:
+            print("[FAIL] Interactive Tactic Engine test failed.")
+            return False
+
+    # Run Independent Dedukti / Lambdapi Certificate Verifier (de Bruijn criterion)
+    test_dedukti_script = os.path.join(REPO_DIR, "tools", "verify_dedukti_certificates.py")
+    if os.path.isfile(test_dedukti_script):
+        ret = os.system(f"python3 {test_dedukti_script} >/dev/null 2>&1")
+        if ret == 0:
+            print("✓ Independent Dedukti Certificate Verifier (de Bruijn criterion) passed.")
+        else:
+            print("[FAIL] Dedukti Certificate Verifier test failed.")
+            return False
+
+    # Run Sledgehammer Automated First-Order Prover Bridge & Reconstruction Suite
+    test_hammer_script = os.path.join(REPO_DIR, "tools", "sledgehammer.py")
+    if os.path.isfile(test_hammer_script):
+        ret = os.system(f"python3 {test_hammer_script} >/dev/null 2>&1")
+        if ret == 0:
+            print("✓ Sledgehammer Automated Prover Bridge & Refutation Reconstruction verified.")
+        else:
+            print("[FAIL] Sledgehammer Automated Prover test failed.")
+            return False
+
     print("=" * 70)
     print("🎉 ALL ACCEPTANCE CRITERIA MET: 600/600 TICKETS VERIFIED (PASS)")
     print("=" * 70)

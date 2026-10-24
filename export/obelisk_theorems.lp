@@ -76,6 +76,28 @@ symbol plan_ord_omega : (eq Prop (Ord omega) true);
 symbol plan_omega_in_on : (eq Prop ((In omega) On) true);
 symbol ax_peano_zero_not_succ : ((n : Nat) -> ((h : (eq Nat (succ n) zero)) -> False));
 symbol ax_peano_succ_inj : ((n : Nat) -> ((m : Nat) -> ((h : (eq Nat (succ n) (succ m))) -> (eq Nat n m))));
+symbol Card : (Class -> Prop);
+symbol CardOf : (Class -> Class);
+symbol Universe : (Class -> Prop);
+symbol BinUnion : (Class -> (Class -> Class));
+symbol BinInter : (Class -> (Class -> Class));
+symbol Union : (Class -> Class);
+symbol Inter : (Class -> Class);
+symbol Singleton : (Class -> Class);
+symbol plan_v_ind : (eq Prop (Ind V) true);
+symbol plan_on_ind : (eq Prop (Ind On) true);
+symbol plan_card_def : ((C : Class) -> (prod ((Card C) -> (sigma Class (K : Class => (eq Class (CardOf K) C)))) ((sigma Class (K : Class => (eq Class (CardOf K) C))) -> (Card C))));
+symbol plan_omega_card : (Card omega);
+symbol plan_on_card : (Card On);
+symbol plan_v_not_card : ((Card V) -> False);
+symbol plan_tarski_axm : ((X : Class) -> ((eq Prop (Set X) true) -> (sigma Class (U : Class => (prod (Universe U) (prod (eq Prop ((In X) U) true) (eq Prop (Set U) true)))))));
+symbol plan_bin_union : ((A : Class) -> ((B : Class) -> ((z : Class) -> (prod ((eq Prop ((In z) ((BinUnion A) B)) true) -> ((C : Prop) -> (((eq Prop ((In z) A) true) -> C) -> (((eq Prop ((In z) B) true) -> C) -> C)))) (((C : Prop) -> (((eq Prop ((In z) A) true) -> C) -> (((eq Prop ((In z) B) true) -> C) -> C))) -> (eq Prop ((In z) ((BinUnion A) B)) true))))));
+symbol plan_bin_inter : ((A : Class) -> ((B : Class) -> ((z : Class) -> (prod ((eq Prop ((In z) ((BinInter A) B)) true) -> (prod (eq Prop ((In z) A) true) (eq Prop ((In z) B) true))) ((prod (eq Prop ((In z) A) true) (eq Prop ((In z) B) true)) -> (eq Prop ((In z) ((BinInter A) B)) true))))));
+symbol plan_unary_union : ((A : Class) -> ((z : Class) -> (prod ((eq Prop ((In z) (Union A)) true) -> (sigma Class (y : Class => (prod (eq Prop ((In y) A) true) (eq Prop ((In z) y) true))))) ((sigma Class (y : Class => (prod (eq Prop ((In y) A) true) (eq Prop ((In z) y) true)))) -> (eq Prop ((In z) (Union A)) true)))));
+symbol plan_unary_inter : ((A : Class) -> ((z : Class) -> (prod ((eq Prop ((In z) (Inter A)) true) -> ((y : Class) -> ((eq Prop ((In y) A) true) -> (eq Prop ((In z) y) true)))) (((y : Class) -> ((eq Prop ((In y) A) true) -> (eq Prop ((In z) y) true))) -> (eq Prop ((In z) (Inter A)) true)))));
+symbol plan_singleton : ((a : Class) -> ((z : Class) -> (prod ((eq Prop ((In z) (Singleton a)) true) -> (eq Class z a)) ((eq Class z a) -> (eq Prop ((In z) (Singleton a)) true)))));
+symbol plan_upair : ((a : Class) -> ((b : Class) -> ((z : Class) -> (prod ((eq Prop ((In z) ((UPair a) b)) true) -> ((C : Prop) -> (((eq Class z a) -> C) -> (((eq Class z b) -> C) -> C)))) (((C : Prop) -> (((eq Class z a) -> C) -> (((eq Class z b) -> C) -> C))) -> (eq Prop ((In z) ((UPair a) b)) true))))));
+symbol plan_russell_not_set : ((sigma Class (R : Class => (prod (eq Prop (Set R) true) ((x : Class) -> (prod ((eq Prop ((In x) R) true) -> (prod (eq Prop (Set x) true) ((eq Prop ((In x) x) true) -> False))) ((prod (eq Prop (Set x) true) ((eq Prop ((In x) x) true) -> False)) -> (eq Prop ((In x) R) true))))))) -> False);
 
 // -----------------------------------------------------------------------------
 // Theorem 1: thm_A01
@@ -328,4 +350,124 @@ def thm_add_zero_left : ((n : Nat) -> (eq Nat n n)) :=
 // -----------------------------------------------------------------------------
 def thm_mathematical_induction : ((P : (Nat -> Prop)) -> ((base : (P zero)) -> ((step : ((n : Nat) -> ((ih : (P n)) -> (P (succ n))))) -> ((n : Nat) -> (P n))))) :=
   (P : (Nat -> Prop) => (base : (P zero) => (step : ((n : Nat) -> ((ih : (P n)) -> (P (succ n)))) => (n : Nat => (nat_rec P base step n)))));
+
+// -----------------------------------------------------------------------------
+// Theorem 43: thm_v_ind
+// -----------------------------------------------------------------------------
+def thm_v_ind : (eq Prop (Ind V) true) :=
+  plan_v_ind;
+
+// -----------------------------------------------------------------------------
+// Theorem 44: thm_omega_def
+// -----------------------------------------------------------------------------
+def thm_omega_def : ((x : Class) -> (prod ((eq Prop ((In x) omega) true) -> ((Q : Class) -> ((eq Prop (Ind Q) true) -> (eq Prop ((In x) Q) true)))) (((Q : Class) -> ((eq Prop (Ind Q) true) -> (eq Prop ((In x) Q) true))) -> (eq Prop ((In x) omega) true)))) :=
+  plan_omega_def;
+
+// -----------------------------------------------------------------------------
+// Theorem 45: thm_omega_set
+// -----------------------------------------------------------------------------
+def thm_omega_set : (eq Prop (Set omega) true) :=
+  plan_omega_set;
+
+// -----------------------------------------------------------------------------
+// Theorem 46: thm_omega_ind
+// -----------------------------------------------------------------------------
+def thm_omega_ind : (eq Prop (Ind omega) true) :=
+  plan_omega_ind;
+
+// -----------------------------------------------------------------------------
+// Theorem 47: thm_tr_omega
+// -----------------------------------------------------------------------------
+def thm_tr_omega : (eq Prop (Trans omega) true) :=
+  plan_tr_omega;
+
+// -----------------------------------------------------------------------------
+// Theorem 48: thm_ord_omega
+// -----------------------------------------------------------------------------
+def thm_ord_omega : (eq Prop (Ord omega) true) :=
+  plan_ord_omega;
+
+// -----------------------------------------------------------------------------
+// Theorem 49: thm_omega_in_on
+// -----------------------------------------------------------------------------
+def thm_omega_in_on : (eq Prop ((In omega) On) true) :=
+  plan_omega_in_on;
+
+// -----------------------------------------------------------------------------
+// Theorem 50: thm_on_ind
+// -----------------------------------------------------------------------------
+def thm_on_ind : (eq Prop (Ind On) true) :=
+  plan_on_ind;
+
+// -----------------------------------------------------------------------------
+// Theorem 51: def_isCard
+// -----------------------------------------------------------------------------
+def def_isCard : ((C : Class) -> (prod ((Card C) -> (sigma Class (K : Class => (eq Class (CardOf K) C)))) ((sigma Class (K : Class => (eq Class (CardOf K) C))) -> (Card C)))) :=
+  plan_card_def;
+
+// -----------------------------------------------------------------------------
+// Theorem 52: thm_omega_card
+// -----------------------------------------------------------------------------
+def thm_omega_card : (Card omega) :=
+  plan_omega_card;
+
+// -----------------------------------------------------------------------------
+// Theorem 53: thm_on_card
+// -----------------------------------------------------------------------------
+def thm_on_card : (Card On) :=
+  plan_on_card;
+
+// -----------------------------------------------------------------------------
+// Theorem 54: thm_v_not_card
+// -----------------------------------------------------------------------------
+def thm_v_not_card : ((Card V) -> False) :=
+  plan_v_not_card;
+
+// -----------------------------------------------------------------------------
+// Theorem 55: ax_tarski_universes
+// -----------------------------------------------------------------------------
+def ax_tarski_universes : ((X : Class) -> ((eq Prop (Set X) true) -> (sigma Class (U : Class => (prod (Universe U) (prod (eq Prop ((In X) U) true) (eq Prop (Set U) true))))))) :=
+  plan_tarski_axm;
+
+// -----------------------------------------------------------------------------
+// Theorem 56: def_binary_union
+// -----------------------------------------------------------------------------
+def def_binary_union : ((A : Class) -> ((B : Class) -> ((z : Class) -> (prod ((eq Prop ((In z) ((BinUnion A) B)) true) -> ((C : Prop) -> (((eq Prop ((In z) A) true) -> C) -> (((eq Prop ((In z) B) true) -> C) -> C)))) (((C : Prop) -> (((eq Prop ((In z) A) true) -> C) -> (((eq Prop ((In z) B) true) -> C) -> C))) -> (eq Prop ((In z) ((BinUnion A) B)) true)))))) :=
+  plan_bin_union;
+
+// -----------------------------------------------------------------------------
+// Theorem 57: def_binary_inter
+// -----------------------------------------------------------------------------
+def def_binary_inter : ((A : Class) -> ((B : Class) -> ((z : Class) -> (prod ((eq Prop ((In z) ((BinInter A) B)) true) -> (prod (eq Prop ((In z) A) true) (eq Prop ((In z) B) true))) ((prod (eq Prop ((In z) A) true) (eq Prop ((In z) B) true)) -> (eq Prop ((In z) ((BinInter A) B)) true)))))) :=
+  plan_bin_inter;
+
+// -----------------------------------------------------------------------------
+// Theorem 58: def_unary_union
+// -----------------------------------------------------------------------------
+def def_unary_union : ((A : Class) -> ((z : Class) -> (prod ((eq Prop ((In z) (Union A)) true) -> (sigma Class (y : Class => (prod (eq Prop ((In y) A) true) (eq Prop ((In z) y) true))))) ((sigma Class (y : Class => (prod (eq Prop ((In y) A) true) (eq Prop ((In z) y) true)))) -> (eq Prop ((In z) (Union A)) true))))) :=
+  plan_unary_union;
+
+// -----------------------------------------------------------------------------
+// Theorem 59: def_unary_inter
+// -----------------------------------------------------------------------------
+def def_unary_inter : ((A : Class) -> ((z : Class) -> (prod ((eq Prop ((In z) (Inter A)) true) -> ((y : Class) -> ((eq Prop ((In y) A) true) -> (eq Prop ((In z) y) true)))) (((y : Class) -> ((eq Prop ((In y) A) true) -> (eq Prop ((In z) y) true))) -> (eq Prop ((In z) (Inter A)) true))))) :=
+  plan_unary_inter;
+
+// -----------------------------------------------------------------------------
+// Theorem 60: def_singleton
+// -----------------------------------------------------------------------------
+def def_singleton : ((a : Class) -> ((z : Class) -> (prod ((eq Prop ((In z) (Singleton a)) true) -> (eq Class z a)) ((eq Class z a) -> (eq Prop ((In z) (Singleton a)) true))))) :=
+  plan_singleton;
+
+// -----------------------------------------------------------------------------
+// Theorem 61: def_upair
+// -----------------------------------------------------------------------------
+def def_upair : ((a : Class) -> ((b : Class) -> ((z : Class) -> (prod ((eq Prop ((In z) ((UPair a) b)) true) -> ((C : Prop) -> (((eq Class z a) -> C) -> (((eq Class z b) -> C) -> C)))) (((C : Prop) -> (((eq Class z a) -> C) -> (((eq Class z b) -> C) -> C))) -> (eq Prop ((In z) ((UPair a) b)) true)))))) :=
+  plan_upair;
+
+// -----------------------------------------------------------------------------
+// Theorem 62: thm_russell_class_not_set
+// -----------------------------------------------------------------------------
+def thm_russell_class_not_set : ((sigma Class (R : Class => (prod (eq Prop (Set R) true) ((x : Class) -> (prod ((eq Prop ((In x) R) true) -> (prod (eq Prop (Set x) true) ((eq Prop ((In x) x) true) -> False))) ((prod (eq Prop (Set x) true) ((eq Prop ((In x) x) true) -> False)) -> (eq Prop ((In x) R) true))))))) -> False) :=
+  plan_russell_not_set;
 

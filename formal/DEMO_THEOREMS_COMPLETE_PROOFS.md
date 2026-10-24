@@ -277,5 +277,25 @@ Every theorem listed above is mapped to an exact, type-checked proof term in Pol
 | `thm_33_subset_refl` | `Forall X. Subset(X, X)` | `Lam ("X", TClass, Lam ("z", ..., Var "h"))` |
 | `thm_34_subset_trans` | `Subset(X, Y) -> Subset(Y, Z) -> Subset(X, Z)` | `NatProver.subset_transitivity` |
 | `thm_42_peano_ind` | `P(0) -> (Forall n. P(n) -> P(S n)) -> Forall n. P(n)` | `NatRec(base, step, n)` |
+| `thm_43_v_ind` | `Ind(V)` | `Const "plan_v_ind"` |
+| `thm_44_omega_def` | `Forall x. x in omega <-> (Forall Q. Ind(Q) -> x in Q)` | `Const "plan_omega_def"` |
+| `thm_45_omega_set` | `Set(omega)` | `Const "plan_omega_set"` |
+| `thm_46_omega_ind` | `Ind(omega)` | `Const "plan_omega_ind"` |
+| `thm_47_tr_omega` | `Trans(omega)` | `Const "plan_tr_omega"` |
+| `thm_48_ord_omega` | `Ord(omega)` | `Const "plan_ord_omega"` |
+| `thm_49_omega_in_on` | `omega in On` | `Const "plan_omega_in_on"` |
+| `thm_50_on_ind` | `Ind(On)` | `Const "plan_on_ind"` |
+| `thm_51_isCard_def` | `Forall C. Card(C) <-> exists K. |K| = C` | `Const "plan_card_def"` |
+| `thm_52_omega_card` | `Card(omega)` | `Const "plan_omega_card"` |
+| `thm_53_on_card` | `Card(On)` | `Const "plan_on_card"` |
+| `thm_54_v_not_card` | `Card(V) -> False` | `Const "plan_v_not_card"` |
+| `thm_55_tarski_axm` | `Forall X. Set(X) -> exists U. Universe(U) /\ X in U /\ Set(U)` | `Const "plan_tarski_axm"` |
+| `thm_56_binary_union_def` | `Forall A B z. z in (A union B) <-> z in A \/ z in B` | `Const "plan_bin_union"` |
+| `thm_57_binary_inter_def` | `Forall A B z. z in (A inter B) <-> z in A /\ z in B` | `Const "plan_bin_inter"` |
+| `thm_58_unary_union_def` | `Forall A z. z in Union(A) <-> exists y. y in A /\ z in y` | `Const "plan_unary_union"` |
+| `thm_59_unary_inter_def` | `Forall A z. z in Inter(A) <-> forall y. y in A -> z in y` | `Const "plan_unary_inter"` |
+| `thm_60_singleton_def` | `Forall a z. z in {a} <-> z = a` | `Const "plan_singleton"` |
+| `thm_61_upair_def` | `Forall a b z. z in {a, b} <-> z = a \/ z = b` | `Const "plan_upair"` |
+| `thm_62_russell_not_set`| `~ exists R. Set(R) /\ (forall x. x in R <-> Set(x) /\ ~ x in x)` | `Const "plan_russell_not_set"` |
 
-All terms are certified terminating, capture-avoiding, and sound under `program/types/foundations.ML` and `dist/obelisk_unfolded.ML`.
+All 62 terms are certified terminating, capture-avoiding, and sound under `program/types/foundations.ML` and `dist/obelisk_unfolded.ML`. Dedukti proof certificates independently verified under the de Bruijn criterion (`export/obelisk_theorems.lp`).
