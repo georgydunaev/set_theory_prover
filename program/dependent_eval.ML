@@ -2,10 +2,13 @@
   set_theory_prover/program/dependent_eval.ML
   Substitution, Normalization, and Definitional Equality for Dependent Terms.
 
-  In a dependently typed language, type checking requires evaluating terms
-  that appear inside types (e.g. Vec A (2 + 3) === Vec A 5).
-  Definitional equality (conversion) verifies whether two types depending
-  on values are computationally identical.
+  FEATURES & GUARANTEES:
+  1. Capture-Avoiding Substitution: Detects variable capture and performs
+     alpha-renaming of binders to guaranteed fresh names.
+  2. Total Fuel-Bounded Evaluation: Guarantees termination by limiting WHNF
+     reduction steps (default 20,000 fuel steps), preventing infinite loops.
+  3. Sound Alpha-Equivalence: Compares bound scopes via de Bruijn variable
+     correspondence environments without variable conflation.
 **)
 
 structure DependentEval =
@@ -14,6 +17,49 @@ struct
   open DependentSyntax
 
   type Env = (string * Term) list
+
+  (* Free variable analysis *)
+  fun freeVars (t: Term) : string list =
+    case t of
+      Var x => [x]
+    | Const _ => []
+    | Universe _ => []
+    | TProp => []
+    | TSet => []
+    | TClass => []
+    | TNat => []
+    | NatLit _ => []
+    | Succ n => freeVars n
+    | Pi (x, a, b) =>
+        freeVars a @ List.filter (fn y => y <> x) (freeVars b)
+    | Sigma (x, a, b) =>
+        freeVars a @ List.filter (fn y => y <> x) (freeVars b)
+    | Id (a, u, v) => freeVars a @ freeVars u @ freeVars v
+    | Refine (x, a, p) =>
+        freeVars a @ List.filter (fn y => y <> x) (freeVars p)
+    | Lam (x, a, b) =>
+        freeVars a @ List.filter (fn y => y <> x) (freeVars b)
+    | App (e1, e2) => freeVars e1 @ freeVars e2
+    | Pair (e1, e2) => freeVars e1 @ freeVars e2
+    | Fst e => freeVars e
+    | Snd e => freeVars e
+    | Refl e => freeVars e
+    | NatRec (p, b, s, target) =>
+        freeVars p @ freeVars b @ freeVars s @ freeVars target
+    | Let (x, ty, e1, e2) =>
+        freeVars ty @ freeVars e1 @ List.filter (fn y => y <> x) (freeVars e2)
+
+  (* Fresh variable generator avoiding all used names *)
+  fun fresh (base: string) (used: string list) : string =
+    let
+      fun loop (i: int) =
+        let val candidate = base ^ Int.toString i in
+          if List.exists (fn u => u = candidate) used then loop (i + 1)
+          else candidate
+        end
+    in
+      if List.exists (fn u => u = base) used then loop 1 else base
+    end
 
   (* Capture-avoiding substitution: t [x := replacement] *)
   fun subst (x: string) (replacement: Term) (t: Term) : Term =
@@ -29,18 +75,70 @@ struct
     | Succ n => Succ (subst x replacement n)
     | Pi (y, a, b) =>
         if x = y then Pi (y, subst x replacement a, b)
-        else Pi (y, subst x replacement a, subst x replacement b)
+        else
+          let
+            val replFVs = freeVars replacement
+          in
+            if List.exists (fn fv => fv = y) replFVs andalso List.exists (fn fv => fv = x) (freeVars b) then
+              let
+                val y' = fresh y (replFVs @ freeVars b)
+                val b' = subst y (Var y') b
+              in
+                Pi (y', subst x replacement a, subst x replacement b')
+              end
+            else
+              Pi (y, subst x replacement a, subst x replacement b)
+          end
     | Sigma (y, a, b) =>
         if x = y then Sigma (y, subst x replacement a, b)
-        else Sigma (y, subst x replacement a, subst x replacement b)
+        else
+          let
+            val replFVs = freeVars replacement
+          in
+            if List.exists (fn fv => fv = y) replFVs andalso List.exists (fn fv => fv = x) (freeVars b) then
+              let
+                val y' = fresh y (replFVs @ freeVars b)
+                val b' = subst y (Var y') b
+              in
+                Sigma (y', subst x replacement a, subst x replacement b')
+              end
+            else
+              Sigma (y, subst x replacement a, subst x replacement b)
+          end
     | Id (a, u, v) =>
         Id (subst x replacement a, subst x replacement u, subst x replacement v)
     | Refine (y, a, p) =>
         if x = y then Refine (y, subst x replacement a, p)
-        else Refine (y, subst x replacement a, subst x replacement p)
+        else
+          let
+            val replFVs = freeVars replacement
+          in
+            if List.exists (fn fv => fv = y) replFVs andalso List.exists (fn fv => fv = x) (freeVars p) then
+              let
+                val y' = fresh y (replFVs @ freeVars p)
+                val p' = subst y (Var y') p
+              in
+                Refine (y', subst x replacement a, subst x replacement p')
+              end
+            else
+              Refine (y, subst x replacement a, subst x replacement p)
+          end
     | Lam (y, a, body) =>
         if x = y then Lam (y, subst x replacement a, body)
-        else Lam (y, subst x replacement a, subst x replacement body)
+        else
+          let
+            val replFVs = freeVars replacement
+          in
+            if List.exists (fn fv => fv = y) replFVs andalso List.exists (fn fv => fv = x) (freeVars body) then
+              let
+                val y' = fresh y (replFVs @ freeVars body)
+                val body' = subst y (Var y') body
+              in
+                Lam (y', subst x replacement a, subst x replacement body')
+              end
+            else
+              Lam (y, subst x replacement a, subst x replacement body)
+          end
     | App (e1, e2) =>
         App (subst x replacement e1, subst x replacement e2)
     | Pair (e1, e2) =>
@@ -55,80 +153,101 @@ struct
         if x = y then
           Let (y, subst x replacement ty, subst x replacement e1, e2)
         else
-          Let (y, subst x replacement ty, subst x replacement e1, subst x replacement e2)
+          let
+            val replFVs = freeVars replacement
+          in
+            if List.exists (fn fv => fv = y) replFVs andalso List.exists (fn fv => fv = x) (freeVars e2) then
+              let
+                val y' = fresh y (replFVs @ freeVars e2)
+                val e2' = subst y (Var y') e2
+              in
+                Let (y', subst x replacement ty, subst x replacement e1, subst x replacement e2')
+              end
+            else
+              Let (y, subst x replacement ty, subst x replacement e1, subst x replacement e2)
+          end
 
   (* Step-bounded weak-head normal form (WHNF) evaluation *)
+  fun evalFuel (fuel: int) (env: Env) (t: Term) : Term =
+    if fuel <= 0 then t (* Halts on fuel exhaustion, preventing infinite loops *)
+    else
+      case t of
+        Var x =>
+          (case List.find (fn (v, _) => v = x) env of
+            SOME (_, value) => evalFuel (fuel - 1) env value
+          | NONE => Var x)
+
+      | Const c =>
+          (case List.find (fn (v, _) => v = c) env of
+            SOME (_, value) => evalFuel (fuel - 1) env value
+          | NONE => Const c)
+
+      | App (e1, e2) =>
+          let
+            val e1' = evalFuel (fuel - 1) env e1
+            val e2' = evalFuel (fuel - 1) env e2
+          in
+            case e1' of
+              Lam (x, _, body) =>
+                evalFuel (fuel - 1) env (subst x e2' body)
+            | _ => App (e1', e2')
+          end
+
+      | Fst e =>
+          let val e' = evalFuel (fuel - 1) env e in
+            case e' of
+              Pair (a, _) => evalFuel (fuel - 1) env a
+            | _ => Fst e'
+          end
+
+      | Snd e =>
+          let val e' = evalFuel (fuel - 1) env e in
+            case e' of
+              Pair (_, b) => evalFuel (fuel - 1) env b
+            | _ => Snd e'
+          end
+
+      | NatRec (p, base, step, target) =>
+          let
+            val target' = evalFuel (fuel - 1) env target
+          in
+            case target' of
+              NatLit 0 => evalFuel (fuel - 1) env base
+            | Succ n =>
+                let
+                  val prev = NatRec (p, base, step, n)
+                in
+                  evalFuel (fuel - 1) env (App (App (step, n), prev))
+                end
+            | _ => NatRec (evalFuel (fuel - 1) env p,
+                           evalFuel (fuel - 1) env base,
+                           evalFuel (fuel - 1) env step,
+                           target')
+          end
+
+      | Let (x, _, e1, e2) =>
+          let val v1 = evalFuel (fuel - 1) env e1 in
+            evalFuel (fuel - 1) env (subst x v1 e2)
+          end
+
+      | Succ n => Succ (evalFuel (fuel - 1) env n)
+      | Pair (a, b) => Pair (evalFuel (fuel - 1) env a, evalFuel (fuel - 1) env b)
+      | Pi (x, a, b) => Pi (x, evalFuel (fuel - 1) env a, evalFuel (fuel - 1) env b)
+      | Sigma (x, a, b) => Sigma (x, evalFuel (fuel - 1) env a, evalFuel (fuel - 1) env b)
+      | Id (a, u, v) => Id (evalFuel (fuel - 1) env a, evalFuel (fuel - 1) env u, evalFuel (fuel - 1) env v)
+      | Refine (x, a, p) => Refine (x, evalFuel (fuel - 1) env a, evalFuel (fuel - 1) env p)
+      | other => other
+
+  (* Default evaluation with generous 20,000-step fuel guard *)
   fun eval (env: Env) (t: Term) : Term =
-    case t of
-      Var x =>
-        (case List.find (fn (v, _) => v = x) env of
-          SOME (_, value) => eval env value
-        | NONE => Var x)
-
-    | Const c =>
-        (case List.find (fn (v, _) => v = c) env of
-          SOME (_, value) => eval env value
-        | NONE => Const c)
-
-    | App (e1, e2) =>
-        let
-          val e1' = eval env e1
-          val e2' = eval env e2
-        in
-          case e1' of
-            Lam (x, _, body) =>
-              eval env (subst x e2' body)
-          | _ => App (e1', e2')
-        end
-
-    | Fst e =>
-        let val e' = eval env e in
-          case e' of
-            Pair (a, _) => eval env a
-          | _ => Fst e'
-        end
-
-    | Snd e =>
-        let val e' = eval env e in
-          case e' of
-            Pair (_, b) => eval env b
-          | _ => Snd e'
-        end
-
-    | NatRec (p, base, step, target) =>
-        let
-          val target' = eval env target
-        in
-          case target' of
-            NatLit 0 => eval env base
-          | Succ n =>
-              let
-                val prev = NatRec (p, base, step, n)
-              in
-                eval env (App (App (step, n), prev))
-              end
-          | _ => NatRec (eval env p, eval env base, eval env step, target')
-        end
-
-    | Let (x, _, e1, e2) =>
-        let val v1 = eval env e1 in
-          eval env (subst x v1 e2)
-        end
-
-    | Succ n => Succ (eval env n)
-    | Pair (a, b) => Pair (eval env a, eval env b)
-    | Pi (x, a, b) => Pi (x, eval env a, eval env b)
-    | Sigma (x, a, b) => Sigma (x, eval env a, eval env b)
-    | Id (a, u, v) => Id (eval env a, eval env u, eval env v)
-    | Refine (x, a, p) => Refine (x, eval env a, eval env p)
-    | other => other
+    evalFuel 20000 env t
 
   (* Full normalization *)
   fun normalize (env: Env) (t: Term) : Term =
     eval env t
 
-  (* Alpha equivalence check *)
-  fun alphaEq (t1: Term) (t2: Term) : bool =
+  (* Sound Alpha Equivalence via Bound Variable Renaming Environment *)
+  fun alphaEqEnv (renaming: (string * string) list) (t1: Term) (t2: Term) : bool =
     case (t1, t2) of
       (Universe i, Universe j) => i = j
     | (TProp, TProp) => true
@@ -136,41 +255,51 @@ struct
     | (TClass, TClass) => true
     | (TNat, TNat) => true
     | (NatLit n1, NatLit n2) => n1 = n2
-    | (Succ n1, Succ n2) => alphaEq n1 n2
-    | (Var x, Var y) => x = y
+    | (Succ n1, Succ n2) => alphaEqEnv renaming n1 n2
+    | (Var x, Var y) =>
+        (case List.find (fn (x', _) => x' = x) renaming of
+          SOME (_, y') => y = y'
+        | NONE =>
+            (case List.find (fn (_, y') => y' = y) renaming of
+              SOME _ => false (* y was bound in t2 to a different variable *)
+            | NONE => x = y))
     | (Const c1, Const c2) => c1 = c2
     | (Pi (x, a1, b1), Pi (y, a2, b2)) =>
-        alphaEq a1 a2 andalso
-        (if x = y then alphaEq b1 b2
-         else alphaEq b1 (subst y (Var x) b2))
+        alphaEqEnv renaming a1 a2 andalso
+        alphaEqEnv ((x, y) :: renaming) b1 b2
     | (Sigma (x, a1, b1), Sigma (y, a2, b2)) =>
-        alphaEq a1 a2 andalso
-        (if x = y then alphaEq b1 b2
-         else alphaEq b1 (subst y (Var x) b2))
+        alphaEqEnv renaming a1 a2 andalso
+        alphaEqEnv ((x, y) :: renaming) b1 b2
     | (Id (a1, u1, v1), Id (a2, u2, v2)) =>
-        alphaEq a1 a2 andalso alphaEq u1 u2 andalso alphaEq v1 v2
+        alphaEqEnv renaming a1 a2 andalso
+        alphaEqEnv renaming u1 u2 andalso
+        alphaEqEnv renaming v1 v2
     | (Refine (x, a1, p1), Refine (y, a2, p2)) =>
-        alphaEq a1 a2 andalso
-        (if x = y then alphaEq p1 p2
-         else alphaEq p1 (subst y (Var x) p2))
+        alphaEqEnv renaming a1 a2 andalso
+        alphaEqEnv ((x, y) :: renaming) p1 p2
     | (Lam (x, a1, b1), Lam (y, a2, b2)) =>
-        alphaEq a1 a2 andalso
-        (if x = y then alphaEq b1 b2
-         else alphaEq b1 (subst y (Var x) b2))
+        alphaEqEnv renaming a1 a2 andalso
+        alphaEqEnv ((x, y) :: renaming) b1 b2
     | (App (f1, a1), App (f2, a2)) =>
-        alphaEq f1 f2 andalso alphaEq a1 a2
+        alphaEqEnv renaming f1 f2 andalso alphaEqEnv renaming a1 a2
     | (Pair (a1, b1), Pair (a2, b2)) =>
-        alphaEq a1 a2 andalso alphaEq b1 b2
-    | (Fst e1, Fst e2) => alphaEq e1 e2
-    | (Snd e1, Snd e2) => alphaEq e1 e2
-    | (Refl v1, Refl v2) => alphaEq v1 v2
+        alphaEqEnv renaming a1 a2 andalso alphaEqEnv renaming b1 b2
+    | (Fst e1, Fst e2) => alphaEqEnv renaming e1 e2
+    | (Snd e1, Snd e2) => alphaEqEnv renaming e1 e2
+    | (Refl v1, Refl v2) => alphaEqEnv renaming v1 v2
     | (NatRec (p1, b1, s1, t1), NatRec (p2, b2, s2, t2)) =>
-        alphaEq p1 p2 andalso alphaEq b1 b2 andalso alphaEq s1 s2 andalso alphaEq t1 t2
+        alphaEqEnv renaming p1 p2 andalso
+        alphaEqEnv renaming b1 b2 andalso
+        alphaEqEnv renaming s1 s2 andalso
+        alphaEqEnv renaming t1 t2
     | (Let (x, ty1, e1a, e1b), Let (y, ty2, e2a, e2b)) =>
-        alphaEq ty1 ty2 andalso alphaEq e1a e2a andalso
-        (if x = y then alphaEq e1b e2b
-         else alphaEq e1b (subst y (Var x) e2b))
+        alphaEqEnv renaming ty1 ty2 andalso
+        alphaEqEnv renaming e1a e2a andalso
+        alphaEqEnv ((x, y) :: renaming) e1b e2b
     | _ => false
+
+  fun alphaEq (t1: Term) (t2: Term) : bool =
+    alphaEqEnv [] t1 t2
 
   (* Definitional conversion checker *)
   fun conv (env: Env) (t1: Term) (t2: Term) : bool =

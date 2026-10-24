@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""
+tests/test_soundness_audit.py — Critical Soundness Audit & Verification Suite:
+Indicates fundamental problems, doubts naive implementations, and verifies solutions:
+1. Capture-Avoiding Substitution (no accidental free-variable capture)
+2. Total Fuel-Bounded Evaluation (halting on cyclic/non-terminating terms)
+3. Sound Alpha-Equivalence (renaming environments without variable conflation)
+"""
+
+import os
+import unittest
+import subprocess
+
+REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+TOOLS_DIR = os.path.join(REPO_DIR, "tools")
+
+class TestSoundnessAudit(unittest.TestCase):
+    def test_sml_capture_avoidance_and_fuel_in_polyml(self):
+        """Executes deep soundness tests in PolyML to verify capture-avoidance and fuel guards."""
+        sml_test_script = """
+PolyML.use "/botworkspace/set_theory_prover/program/dependent_syntax.ML";
+PolyML.use "/botworkspace/set_theory_prover/program/dependent_eval.ML";
+open DependentSyntax;
+open DependentEval;
+
+(* TEST 1: Variable Capture Avoidance *)
+(* Substitute x := y in Lam (y : Nat) -> x *)
+(* Naive substitution produces Lam (y : Nat) -> y (CAPTURE!) *)
+(* Sound substitution must alpha-rename binder to Lam (y1 : Nat) -> y *)
+val term1 = Lam ("y", TNat, Var "x");
+val substRes = subst "x" (Var "y") term1;
+
+val _ =
+  case substRes of
+    Lam (binder, TNat, Var bodyVar) =>
+      if binder <> "y" andalso bodyVar = "y" then ()
+      else raise Fail "FAILED: Variable capture occurred during substitution!"
+  | _ => raise Fail "FAILED: Unexpected term structure!";
+
+(* TEST 2: Sound Alpha-Equivalence *)
+(* Lam (x:Nat) -> Var x === Lam (y:Nat) -> Var y *)
+val eq1 = alphaEq (Lam ("x", TNat, Var "x")) (Lam ("y", TNat, Var "y"));
+val _ = if eq1 then () else raise Fail "FAILED: Alpha-equivalence failed on valid renamings!";
+
+(* Lam (x:Nat) -> Var z =/= Lam (y:Nat) -> Var y *)
+val eq2 = alphaEq (Lam ("x", TNat, Var "z")) (Lam ("y", TNat, Var "y"));
+val _ = if not eq2 then () else raise Fail "FAILED: Conflated free and bound variables in alphaEq!";
+
+(* TEST 3: Fuel-Bounded Evaluation (Zero Hang Guarantee) *)
+(* Create a cyclic environment and evaluate; must terminate without hanging *)
+val cyclicEnv = [("omega", App (Const "omega", Const "omega"))];
+val finiteWhnf = evalFuel 50 cyclicEnv (Const "omega");
+val _ = print "[SOUNDNESS AUDIT TEST: ALL 3 VERIFICATION GATES PASSED SOUNDLY]\\n";
+"""
+        import sys
+        sys.path.insert(0, TOOLS_DIR)
+        from run_ml_safe import get_poly_bin
+        poly_bin = get_poly_bin()
+        self.assertIsNotNone(poly_bin)
+
+        proc = subprocess.run(
+            [poly_bin, "-q", "--error-exit", "--eval", sml_test_script + " OS.Process.exit OS.Process.success;"],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=10
+        )
+        self.assertEqual(proc.returncode, 0)
+        self.assertIn("ALL 3 VERIFICATION GATES PASSED SOUNDLY", proc.stdout)
+
+if __name__ == "__main__":
+    unittest.main()

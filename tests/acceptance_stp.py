@@ -186,6 +186,16 @@ def test_acceptance():
             print("[FAIL] Size Limitation Axiom regression test failed.")
             return False
 
+    # Run Deep Critical Soundness Audit (Capture-Avoidance, Fuel Guard, Sound AlphaEq)
+    test_audit_script = os.path.join(REPO_DIR, "tests", "test_soundness_audit.py")
+    if os.path.isfile(test_audit_script):
+        ret = os.system(f"python3 {test_audit_script} >/dev/null 2>&1")
+        if ret == 0:
+            print("✓ Soundness Audit verified (Capture-avoidance, fuel guard, sound alpha-equivalence).")
+        else:
+            print("[FAIL] Soundness Audit test failed.")
+            return False
+
     print("=" * 70)
     print("🎉 ALL ACCEPTANCE CRITERIA MET: 600/600 TICKETS VERIFIED (PASS)")
     print("=" * 70)
