@@ -9098,7 +9098,7 @@ struct
   val OrL = OrL_Stmt_Expression;
   val And1L = And1L_Stmt_Expression;
   val And2L = And2L_Stmt_Expression;
-  val AndR = raise (exc "wiwiwi")(*AndR_Stmt_Expression*); (** WIP UNFINISHED **)
+  val AndR = AndR_Stmt_Expression;
 
   val NegL = NegL_Stmt_Expression;
   val NegR = NegR_Stmt_Expression;

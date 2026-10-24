@@ -53,7 +53,13 @@ fun en (x:num) = raise Exc;
 fun FORALL_list (f:'a->prop) (l:'a list) : prop =
   case l of
     [] => true
-  | he::ta => ((f he) orelse (FORALL_list f ta))
+  | he::ta => ((f he) andalso (FORALL_list f ta))
+;
+
+fun EXISTS_list (f:'a->prop) (l:'a list) : prop =
+  case l of
+    [] => false
+  | he::ta => ((f he) orelse (EXISTS_list f ta))
 ;
 fun FORALL_num_hlp (f:'a->bool) (e:num -> 'a) (n:num): prop = if (f (e n)) then (FORALL_num_hlp f e (Succ n)) else false;
 fun FORALL_num (f:'a->bool) (e:num -> 'a) : prop = (FORALL_num_hlp f e Zero);

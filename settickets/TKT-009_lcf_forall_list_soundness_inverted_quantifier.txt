@@ -7,7 +7,7 @@ Metadata:
   Severity:    Critical
   Priority:    High
   Type:        Logical Soundness Bug / Inverted Truth Condition
-  Status:      Open
+  Status:      Closed
 
 Context:
   In `program/lcf.ML`, a model-theoretic LCF prototype evaluates whether a

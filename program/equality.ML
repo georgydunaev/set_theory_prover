@@ -109,10 +109,6 @@ struct
   fun isEq (x:''a) (y:''a) : bool = (
     (x=y)
   );
-  fun isEq (x:'a) (y:'a) : bool = (
-    false
-  );
-
 
   val refl = (fn a => (a,a));
   val sym = (fn (x,y) => (y,x));

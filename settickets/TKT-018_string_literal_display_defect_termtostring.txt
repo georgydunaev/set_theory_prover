@@ -7,7 +7,7 @@ Metadata:
   Severity:    Low
   Priority:    Low
   Type:        Display Defect / Pretty-Printing Bug
-  Status:      Open
+  Status:      Closed
 
 Context:
   In `program/lang.ML`, the function `Term_toString` formats terms and values

@@ -7,7 +7,7 @@ Metadata:
   Severity:    High
   Priority:    High
   Type:        Language Dialect Incompatibility / Syntax Error
-  Status:      Open
+  Status:      Closed
 
 Context:
   In `program/libs/topological.ML`, a topological sorting algorithm is included

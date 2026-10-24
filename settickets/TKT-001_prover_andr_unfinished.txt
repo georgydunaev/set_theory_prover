@@ -7,7 +7,7 @@ Metadata:
   Severity:    Critical
   Priority:    High
   Type:        Unimplemented Core Feature / Type Mismatch Runtime Failure
-  Status:      Open
+  Status:      Closed
 
 Context:
   In the active theorem prover kernel `program/newchecker.ML`, the tactic

@@ -245,7 +245,7 @@ and Term_toString (t:Type) : string = (
   (** Values: **)
   | Unit => "()"
   | Bool b => (if b then "true" else "false")
-  | String s => "\"s\""
+  | String s => "\"" ^ (String.toString s) ^ "\""
   | Fun e => Expr_toString e
 
 );
