@@ -9,12 +9,18 @@ Python is fundamentally unsuited for a trusted proof assistant kernel and formal
 
 ---
 
-## 2. NBG Propositions-as-Types: Compiling to Check, Not to Execute
+## 2. Morse-Kelley (MK) Propositions-as-Types: Compiling to Check, Not to Execute
 
-In the Obelisk NBG compiler ([`program/nbg_compiler.ML`](file:///botworkspace/set_theory_prover/program/nbg_compiler.ML)), we establish a direct Curry-Howard isomorphism for von Neumann–Bernays–Gödel (NBG) class theory:
+In the Obelisk class theory compiler ([`program/nbg_compiler.ML`](file:///botworkspace/set_theory_prover/program/nbg_compiler.ML)), we establish a direct Curry-Howard isomorphism for **Morse-Kelley (MK) Impredicative Class Theory**:
 
-$$\text{Mathematical Theorems of NBG} \iff \text{Types}$$
+$$\text{Mathematical Theorems of Morse-Kelley} \iff \text{Types}$$
 $$\text{Formal Proofs} \iff \text{Well-Typed Expressions}$$
+
+### 2.1 The Foundational Synthesis: MK and Higher-Order Logic
+A common question in the literature is why the original Obelisk demonstration was subtitled `Variant: higher-order logic`.
+In Morse-Kelley class theory, the class comprehension schema:
+$$\exists X.\ \forall z.\ \Big( z \in X \iff \text{Set}(z) \land \phi(z) \Big)$$
+permits the formula $\phi$ to quantify over **arbitrary proper classes**. Because classes represent arbitrary collections of sets, quantification over classes provides the full proof-theoretic strength of second-order and higher-order logic over sets. Thus, Obelisk achieves higher-order expressive power while retaining the simplicity of first-order sequent calculus deduction without type-theoretic paradoxes. Von Neumann–Bernays–Gödel (NBG) set theory is the conservative predicative sub-theory where $\phi$ is restricted to set quantifiers.
 
 ### 2.1 The Core Compilation Principle
 The compiler compiles **not to execute machine instructions**, but strictly **to check whether the program compiles** (i.e. whether the proof object type-checks):
