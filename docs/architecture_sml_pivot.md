@@ -22,8 +22,11 @@ In Morse-Kelley class theory, the class comprehension schema:
 $$\exists X.\ \forall z.\ \Big( z \in X \iff \text{Set}(z) \land \phi(z) \Big)$$
 permits the formula $\phi$ to quantify over **arbitrary proper classes**. Because classes represent arbitrary collections of sets, quantification over classes provides the full proof-theoretic strength of second-order and higher-order logic over sets. Thus, Obelisk achieves higher-order expressive power while retaining the simplicity of first-order sequent calculus deduction without type-theoretic paradoxes. Von Neumann–Bernays–Gödel (NBG) set theory is the conservative predicative sub-theory where $\phi$ is restricted to set quantifiers.
 
-### 2.1 The Core Compilation Principle
-The compiler compiles **not to execute machine instructions**, but strictly **to check whether the program compiles** (i.e. whether the proof object type-checks):
+### 2.1 The Core Compilation Principle: Check Only, Bytecode is Never Produced
+The compiler compiles **not to execute machine instructions or generate bytecode**, but strictly **to check whether the program compiles** (i.e. whether the proof object type-checks):
+- **The Semantics is Non-Computational:** Obelisk formalizes classical set theory with the Axiom of Global Choice (`ax_global_choice`) and full classical logic. Its semantics is declarative, not constructive/computational.
+- **Why Choice is Mandatory:** As stated by the author: *"Technically it may be computational if without choice axiom. But we need choice, we need everything classical."* Classical set theory fundamentally requires Choice and Classical Logic. Choice functions are non-constructive oracles without computational step rules; proof terms are static derivation witnesses, never evaluated as runtime code.
+- **Zero Bytecode Emission:** Bytecode is **never produced**. There is no bytecode VM, no JIT, and no binary execution target.
 - **Input**: A proof expression $e$ representing reasoning steps.
 - **Type Checker**: Derives or checks the type $\tau = \text{typeCheck}(\Gamma, e)$.
 - **Output**:

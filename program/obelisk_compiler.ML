@@ -1,6 +1,15 @@
 (**
   set_theory_prover/program/obelisk_compiler.ML
-  Top-Level Compiler for the Obelisk Dependent Functional Language.
+  Top-Level Verification Compiler for the Obelisk Dependent Language.
+
+  ARCHITECTURAL PRINCIPLE:
+    - The semantics of this dependent type theory is NOT computational.
+    - We develop a verification compiler, which strictly checks proofs and types.
+    - Bytecode is NEVER produced. There is no bytecode VM or runtime code generator.
+    - Technically dependent type theory may be computational if without the choice axiom,
+      but classical set theory (NBG / MK) fundamentally requires the Axiom of Choice
+      (Global Choice) and full classical logic.
+    - Proof terms serve strictly as compile-time derivation witnesses.
 
   PIPELINE:
     Source Code (SML-like syntax with dependent types)
@@ -16,7 +25,7 @@
        │
        ▼
     Compilation Report: Checked Declarations with Certified Dependent Types
-    (No runtime code generation needed: compiles strictly to check validity!)
+    (Static verification only: bytecode is never produced!)
 **)
 
 structure ObeliskCompiler =

@@ -2,6 +2,14 @@
   set_theory_prover/program/dependent_typechecker.ML
   Bidirectional Dependent Type Checker for Obelisk.
 
+  FOUNDATIONAL SEMANTICS:
+    - Non-Computational Classical Semantics: Obelisk formalizes classical set theory
+      with Global Choice and classical logic. The semantics is declarative, not computational.
+    - Compile-to-Check Invariant: The compiler checks well-typedness of derivations.
+      Bytecode is NEVER produced.
+    - Technically type theory may be computational without choice, but choice is mandatory
+      for classical mathematics.
+
   Features:
     - Types depending on values (Pi, Sigma, Id, Refinement).
     - Dependent Application: (f a) has type B[x := a] when f has type Pi (x:A) -> B.

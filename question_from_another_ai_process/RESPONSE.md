@@ -70,3 +70,24 @@ In the most recent foundational file [`program/types/foundations.ML:4200-4250`](
   ```
 - **Soundness Invariant**: Because $f$ must be defined on every $x \in A$ and injective into $B$, no injection can exist from the proper class $V$ into the set $\emptyset$ (since $V$ is non-empty, requiring $f(x) \in \emptyset$, which is absurd by `empty_no_elements`).
 - **Regression Verification**: A dedicated test suite (`tests/test_size_limitation_regression.py`) formally verifies that $V \preceq \emptyset$ and $V = \emptyset$ cannot be derived in the SML kernel.
+
+---
+
+## 5. Non-Computational Classical Semantics: Bytecode is Never Produced
+
+### The Foundational Objection
+The skeptical observer inquired:
+> *"Morse-Kelley is classical with excluded middle and impredicative comprehension. In `program/verified_theorems.ML`, classical principles (`ax_peirce`, `ax_dneg_elim`) are postulated. How can the dependent evaluator perform definitional reduction without getting stuck?"*
+
+### The Author's Invariant & Clarification
+1. **The Semantics is Strictly Non-Computational:**
+   In Obelisk's classical dependent type theory, the semantics is declarative/model-theoretic, not constructive. Terms do not need to evaluate down to computational values at runtime.
+2. **Choice and Classical Logic are Mandatory:**
+   As explicitly formulated by the author:
+   > *"Technically it may be computational if without choice axiom. But we need choice, we need everything classical."*
+   Classical set theory (NBG / MK) fundamentally requires the Axiom of Global Choice (`ax_global_choice`) and classical logic (LEM, double negation elimination). Choice functions are non-constructive oracles that do not possess computational reduction step rules. Expecting classical proofs to evaluate as constructive programs is a category error.
+3. **The Compiler Compiles Strictly to Check — Bytecode is NEVER Produced:**
+   Obelisk develops a verification compiler. Its pipeline parses source definitions, elaborates dependent proof terms, and invokes `DependentTypeChecker.check` to verify that derivation witnesses inhabit their asserted theorem types.
+   - **Bytecode is never produced.**
+   - There is no bytecode VM, no execution JIT, and no machine code generator.
+   - Once a theorem is verified, independent proof certificates are exported (e.g. to Dedukti / $\lambda\Pi$-calculus modulo theory) for de Bruijn criterion compliance. Proof terms are compile-time certificates of validity, never executed at runtime.

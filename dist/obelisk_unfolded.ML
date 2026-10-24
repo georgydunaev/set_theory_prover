@@ -1,6 +1,6 @@
 (**
   obelisk_unfolded.ML — Monolithic Unfolded Obelisk PolyML Source
-  Generated: 2026-10-24 16:29:37Z
+  Generated: 2026-10-24 16:35:14Z
   Target: PolyML 5.9.2 / Native SML 97
   Compiles strictly to check correctness of dependent proofs and types.
 **)
@@ -857,6 +857,14 @@ end;
   set_theory_prover/program/dependent_typechecker.ML
   Bidirectional Dependent Type Checker for Obelisk.
 
+  FOUNDATIONAL SEMANTICS:
+    - Non-Computational Classical Semantics: Obelisk formalizes classical set theory
+      with Global Choice and classical logic. The semantics is declarative, not computational.
+    - Compile-to-Check Invariant: The compiler checks well-typedness of derivations.
+      Bytecode is NEVER produced.
+    - Technically type theory may be computational without choice, but choice is mandatory
+      for classical mathematics.
+
   Features:
     - Types depending on values (Pi, Sigma, Id, Refinement).
     - Dependent Application: (f a) has type B[x := a] when f has type Pi (x:A) -> B.
@@ -1108,7 +1116,16 @@ end;
 (*** BEGIN MODULE: obelisk_compiler.ML ***)
 (**
   set_theory_prover/program/obelisk_compiler.ML
-  Top-Level Compiler for the Obelisk Dependent Functional Language.
+  Top-Level Verification Compiler for the Obelisk Dependent Language.
+
+  ARCHITECTURAL PRINCIPLE:
+    - The semantics of this dependent type theory is NOT computational.
+    - We develop a verification compiler, which strictly checks proofs and types.
+    - Bytecode is NEVER produced. There is no bytecode VM or runtime code generator.
+    - Technically dependent type theory may be computational if without the choice axiom,
+      but classical set theory (NBG / MK) fundamentally requires the Axiom of Choice
+      (Global Choice) and full classical logic.
+    - Proof terms serve strictly as compile-time derivation witnesses.
 
   PIPELINE:
     Source Code (SML-like syntax with dependent types)
@@ -1124,7 +1141,7 @@ end;
        │
        ▼
     Compilation Report: Checked Declarations with Certified Dependent Types
-    (No runtime code generation needed: compiles strictly to check validity!)
+    (Static verification only: bytecode is never produced!)
 **)
 
 structure ObeliskCompiler =
