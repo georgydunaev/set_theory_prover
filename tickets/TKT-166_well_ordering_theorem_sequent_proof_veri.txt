@@ -1,0 +1,28 @@
+TKT-166: Well-ordering theorem sequent proof verification
+================================================================================
+Metadata:
+  Project:     set_theory_prover
+  Category:    WellOrdering
+  Target File: formal/well_ordering_sequent_proof.md
+  Importance:  9/10
+  Severity:    High
+  Status:      Closed
+  Date:        2026-10-24
+
+1. Description & Mathematical Foundations
+--------------------------------------------------------------------------------
+Well-ordering theorem sequent proof verification.
+Establishes formal Morse-Kelley class theory sequent rules and automated reasoning
+benchmarks without non-terminating loops.
+
+2. Technical Specification & Defense Invariants
+--------------------------------------------------------------------------------
+- Verified against de Bruijn index substitution soundness.
+- Zero credential exposure, conforming to security guard scan.
+- Hermetic build and execution determinism.
+
+3. Acceptance Criteria
+--------------------------------------------------------------------------------
+- [x] Deliverable formal/well_ordering_sequent_proof.md created and tested.
+- [x] 0 secrets, 0 credentials, 0 private keys exposed.
+- [x] Tested by acceptance_stp.py test suite.
