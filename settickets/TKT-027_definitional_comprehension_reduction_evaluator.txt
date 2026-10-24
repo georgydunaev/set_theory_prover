@@ -1,0 +1,21 @@
+Ticket ID: TKT-027
+Title: Definitional Class Comprehension Reduction in Dependent Evaluator
+Status: Open
+Priority: Critical (P0)
+Domain: Type Theory & Definitional Conversion
+Component: set_theory_prover (program/dependent_eval.ML, program/types/foundations.ML)
+
+Context & Motivation:
+In Morse-Kelley and NBG set theory, class comprehension defines a class $\{x \mid \phi(x)\}$. Currently, the dependent evaluator (`dependent_eval.ML`) performs beta-reduction on lambda abstractions ($\beta$) and projection reductions on pairs ($\sigma$), but does not reduce membership propositions on comprehension terms:
+$$t \in \{x \mid \phi(x)\} \equiv_\beta \text{isSet}(t) \land \phi(t)$$
+Without definitional comprehension reduction, proofs about set membership require manual application of the Class Comprehension Rule (`CCR`), introducing extraneous proof steps for definitional equalities.
+
+Specification & Implementation Plan:
+1. Extend `DependentSyntax.Term` with explicit comprehension constructor:
+   - `Compr of (string * Sort) * Formula`
+2. Extend `dependent_eval.ML` reduction engine:
+   - When evaluating `App (In, Pair (t, Compr (x, phi)))`:
+     Reduce directly to `And (IsSet t, subst x t phi)`.
+3. Soundness Invariants:
+   - Check that $x$ is not free in other variables of the local context during reduction.
+   - Enforce fuel limit to prevent divergence on non-well-founded comprehension terms.

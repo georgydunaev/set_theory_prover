@@ -1,0 +1,21 @@
+Ticket ID: TKT-028
+Title: Inductive Datatypes & Well-Founded Recursion Package in NBG
+Status: Open
+Priority: High (P1)
+Domain: Inductive Foundations & Recursion
+Component: set_theory_prover (program/nat_prover.ML, program/types/foundations.ML)
+
+Context & Motivation:
+To be practically usable for verified software, smart contracts, and computational mathematics, Obelisk must allow users to define recursive datatypes (lists, trees, abstract syntax trees) and recursive functions (addition, multiplication, evaluation) with automated termination proofs.
+In NBG set theory, all inductive datatypes are modeled as initial algebras on subsets of the universal class $V$, and recursive definitions are justified by the Dedekind-Mostowski-Hrbacek Transfinite Recursion Theorem.
+
+Specification & Implementation Plan:
+1. Recursive Function Package:
+   - Command `fun_def f (args) : ReturnType = match ...`
+   - Automated well-founded measure extraction (e.g. natural number argument decreasing under $<$ on $\omega$).
+   - Proof obligation generator: emit lemmas demonstrating argument reduction at each recursive call.
+2. Inductive Datatype Elaborator:
+   - Encode datatype constructors into Dunaev tagged lists $\text{mark}(A, n)$.
+   - Generate structural induction principle and disjointness of constructors automatically.
+3. Verification:
+   - Prove Peano addition commutativity ($n + m = m + n$) and multiplication associativity ($n \cdot (m \cdot k) = (n \cdot m) \cdot k$) using the recursion package.

@@ -1,0 +1,22 @@
+Ticket ID: TKT-026
+Title: Automated First-Order Prover Bridge (TPTP Vampire/E-Prover) with Proof Reconstruction
+Status: Open
+Priority: High (P1)
+Domain: Automation & Hammer Infrastructure
+Component: set_theory_prover (tools/sledgehammer.py, program/unification.ML, program/subsumption.ML)
+
+Context & Motivation:
+In modern interactive theorem provers (Isabelle/Sledgehammer, Lean/Aesop, Coq/Hammer), users cannot manually prove every first-order lemma by writing explicit inference terms. An industrial proof assistant requires an automated tactic (`auto` / `hammer`) that translates the current goal and relevant local hypotheses to TPTP FOF format, invokes a high-performance external solver (Vampire, E-Prover), and reconstructs the resolution refutation back into internal Obelisk proof terms.
+
+Specification & Implementation Plan:
+1. Sledgehammer Goal Translation:
+   - Convert active sequent $\Gamma \vdash G$ into TPTP problem file `problem.p`.
+   - Axiomatize local hypotheses $\Gamma$ and relevant NBG foundational axioms.
+   - Negate goal $G$ as conjecture `fof(goal, conjecture, G)`.
+2. External Prover Invocation:
+   - Call external ATP via non-blocking sub-process with bounded timeout (5 seconds).
+   - Capture proof output in TSTP (Thousands of Solutions for Theorem Provers) format.
+3. Proof Reconstruction:
+   - Parse TSTP refutation steps (resolution, factoring, paramodulation).
+   - Map resolution steps into `ResolutionProver.resolve` and `LCFKernel.mp` inference calls.
+   - Reconstruct a certified proof term inhabiting $G$ without adding the external ATP to the trusted computing base.

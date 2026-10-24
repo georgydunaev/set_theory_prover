@@ -1,0 +1,25 @@
+Ticket ID: TKT-029
+Title: Interactive Tactic Language REPL with Backtracking, Branching, and Undo
+Status: Open
+Priority: High (P1)
+Domain: User Experience & Interactive Proof Ergonomics
+Component: set_theory_prover (obelisk_cli.py, program/lcf.ML, js/obelisk_repl.js)
+
+Context & Motivation:
+Interactive theorem proving requires exploration. Provers like Coq, Isabelle, and Lean maintain an undo history and proof tree stack allowing users to backtrack when a tactic tactic branch fails, try alternative tactics, and inspect subgoals at any prior step.
+Currently, the Obelisk interactive tactic engine executes sequentially and lacks a transactional undo stack.
+
+Specification & Implementation Plan:
+1. Proof State Stack:
+   - Structure `ProofStateStack`:
+     ```sml
+     type Stack = (Goal list * Validation * string) list
+     ```
+   - Store immutable snapshot of goals, validation closures, and tactic command string at each step.
+2. Tactic Commands:
+   - `undo`: Pop state from stack, restoring previous subgoals.
+   - `restart`: Revert to initial theorem statement.
+   - `admit`: Temporarily close subgoal with an explicit admitting stub for exploratory top-down proof development.
+3. Serialization & Export:
+   - Output completed proof as an idiomatic declarative Obelisk script or SML proof term.
+   - Sync interactive CLI (`obelisk_cli.py`) and browser REPL (`obelisk_repl.js`).
