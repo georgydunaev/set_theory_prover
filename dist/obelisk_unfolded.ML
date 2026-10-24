@@ -1,6 +1,6 @@
 (**
   obelisk_unfolded.ML — Monolithic Unfolded Obelisk PolyML Source
-  Generated: 2026-10-24 16:35:14Z
+  Generated: 2026-10-24 16:42:17Z
   Target: PolyML 5.9.2 / Native SML 97
   Compiles strictly to check correctness of dependent proofs and types.
 **)
@@ -1943,6 +1943,7 @@ struct
     ("plan_omega_ind", Ind Omega),
     ("plan_tr_omega", Trans Omega),
     ("plan_ord_omega", Ord Omega),
+    ("ax_on_intro", Forall "x" TClass (Impl (And (IsSet (Var "x")) (Ord (Var "x"))) (In (Var "x") (Const "On")))),
     ("plan_omega_in_on", In Omega (Const "On")),
     ("ax_peano_zero_not_succ", Pi ("n", TNat, Pi ("h", Id (TNat, Succ (Var "n"), NatLit 0), Const "False"))),
     ("ax_peano_succ_inj", Pi ("n", TNat, Pi ("m", TNat, Pi ("h", Id (TNat, Succ (Var "n"), Succ (Var "m")), Id (TNat, Var "n", Var "m"))))),
@@ -2604,7 +2605,9 @@ struct
     id = 49,
     name = "thm_omega_in_on",
     statement = In Omega (Const "On"),
-    proofProgram = Const "plan_omega_in_on"
+    proofProgram =
+      App (App (Const "ax_on_intro", Omega),
+        Pair (Const "plan_omega_set", Const "plan_ord_omega"))
   }
 
   (* 50. Class of Ordinals is Inductive: Ind(On) *)
