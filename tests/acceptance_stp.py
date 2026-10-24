@@ -126,6 +126,16 @@ def test_acceptance():
             print("[FAIL] Standard ML native modules test failed.")
             return False
 
+    # Run Obelisk Dependent Language full compiler pipeline tests
+    test_dep_script = os.path.join(REPO_DIR, "tests", "test_dependent_compiler.py")
+    if os.path.isfile(test_dep_script):
+        ret = os.system(f"python3 {test_dep_script} >/dev/null 2>&1")
+        if ret == 0:
+            print("✓ Obelisk Dependent Language verified (SML Syntax, Dependent Types, Compiler).")
+        else:
+            print("[FAIL] Dependent compiler pipeline test failed.")
+            return False
+
     print("=" * 70)
     print("🎉 ALL ACCEPTANCE CRITERIA MET: 600/600 TICKETS VERIFIED (PASS)")
     print("=" * 70)

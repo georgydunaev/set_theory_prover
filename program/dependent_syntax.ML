@@ -1,0 +1,79 @@
+(**
+  set_theory_prover/program/dependent_syntax.ML
+  Abstract Syntax Tree for the Obelisk Dependent Functional Language.
+
+  A functional programming language with Standard ML concrete syntax,
+  where types can depend on other types and on values:
+    - Pi types:   Pi (x : A) -> B(x)    (Dependent function type)
+    - Sigma types: Sigma (x : A) * B(x)   (Dependent pair type)
+    - Equality:   Id A x y              (Type depending on values x and y)
+    - Refinements:{ x : A | P(x) }      (Types filtered by value predicates)
+    - Universes:  Type i, Set, Class, Prop
+**)
+
+structure DependentSyntax =
+struct
+
+  datatype Term =
+      Universe of int                        (* Type 0, Type 1, ... *)
+    | TProp                                  (* Universe of propositions *)
+    | TSet                                   (* Sort of sets *)
+    | TClass                                 (* Sort of classes *)
+    | TNat                                   (* Primitive natural numbers type *)
+    | Var of string                          (* Variable reference: x, y, z *)
+    | Const of string                        (* Constant / Axiom witness *)
+    | NatLit of int                          (* Numeric literal value: 0, 1, 2, ... *)
+    | Succ of Term                           (* Successor value: succ n *)
+    | Pi of string * Term * Term             (* Pi (x : A) -> B(x) *)
+    | Sigma of string * Term * Term          (* Sigma (x : A) * B(x) *)
+    | Id of Term * Term * Term               (* Id A x y (Type depending on values x and y!) *)
+    | Refine of string * Term * Term         (* { x : A | P(x) } *)
+    | Lam of string * Term * Term            (* fn (x : A) => e *)
+    | App of Term * Term                     (* e1 e2 *)
+    | Pair of Term * Term                    (* pair e1 e2 or (e1, e2) *)
+    | Fst of Term                            (* fst p *)
+    | Snd of Term                            (* snd p *)
+    | Refl of Term                           (* refl x : Id A x x *)
+    | Let of string * Term * Term * Term     (* let val x : ty = e1 in e2 end *)
+
+  datatype Decl =
+      ValDecl of string * Term * Term        (* val x : ty = e; *)
+    | FunDecl of string * (string * Term) list * Term * Term (* fun f (x:A) (y:B) : ret = body; *)
+    | TypeDecl of string * (string * Term) list * Term       (* type T (x:A) = body; *)
+
+  type Program = Decl list
+
+  (* Pretty printer *)
+  fun termToString (t: Term) : string =
+    case t of
+      Universe i => "Type " ^ Int.toString i
+    | TProp => "Prop"
+    | TSet => "Set"
+    | TClass => "Class"
+    | TNat => "Nat"
+    | Var x => x
+    | Const c => c
+    | NatLit n => Int.toString n
+    | Succ n => "(succ " ^ termToString n ^ ")"
+    | Pi (x, a, b) =>
+        "(Pi (" ^ x ^ " : " ^ termToString a ^ ") -> " ^ termToString b ^ ")"
+    | Sigma (x, a, b) =>
+        "(Sigma (" ^ x ^ " : " ^ termToString a ^ ") * " ^ termToString b ^ ")"
+    | Id (a, x, y) =>
+        "(Id " ^ termToString a ^ " " ^ termToString x ^ " " ^ termToString y ^ ")"
+    | Refine (x, a, p) =>
+        "{" ^ x ^ " : " ^ termToString a ^ " | " ^ termToString p ^ "}"
+    | Lam (x, a, body) =>
+        "(fn (" ^ x ^ " : " ^ termToString a ^ ") => " ^ termToString body ^ ")"
+    | App (e1, e2) =>
+        "(" ^ termToString e1 ^ " " ^ termToString e2 ^ ")"
+    | Pair (e1, e2) =>
+        "(" ^ termToString e1 ^ ", " ^ termToString e2 ^ ")"
+    | Fst e => "(fst " ^ termToString e ^ ")"
+    | Snd e => "(snd " ^ termToString e ^ ")"
+    | Refl x => "(refl " ^ termToString x ^ ")"
+    | Let (x, ty, e1, e2) =>
+        "let val " ^ x ^ " : " ^ termToString ty ^ " = " ^ termToString e1 ^
+        " in " ^ termToString e2 ^ " end"
+
+end;
