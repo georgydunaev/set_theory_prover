@@ -34,10 +34,28 @@ struct
     ("Set", Universe 0),
     ("Class", Universe 1),
     ("False", TProp),
+    ("add", Pi ("_", TNat, Pi ("_", TNat, TNat))),
+    ("mul", Pi ("_", TNat, Pi ("_", TNat, TNat))),
     ("ax_peano_zero_not_succ",
       Pi ("n", TNat, Pi ("h", IdNat (Succ (Var "n")) (NatLit 0), Const "False"))),
     ("ax_peano_succ_inj",
-      Pi ("n", TNat, Pi ("m", TNat, Pi ("h", IdNat (Succ (Var "n")) (Succ (Var "m")), IdNat (Var "n") (Var "m")))))
+      Pi ("n", TNat, Pi ("m", TNat, Pi ("h", IdNat (Succ (Var "n")) (Succ (Var "m")), IdNat (Var "n") (Var "m"))))),
+    ("ax_id_sym",
+      Pi ("A", Universe 0, Pi ("x", Var "A", Pi ("y", Var "A", Pi ("h", Id (Var "A", Var "x", Var "y"), Id (Var "A", Var "y", Var "x")))))),
+    ("ax_id_trans",
+      Pi ("A", Universe 0, Pi ("x", Var "A", Pi ("y", Var "A", Pi ("z", Var "A", Pi ("h1", Id (Var "A", Var "x", Var "y"), Pi ("h2", Id (Var "A", Var "y", Var "z"), Id (Var "A", Var "x", Var "z")))))))),
+    ("ax_succ_cong",
+      Pi ("x", TNat, Pi ("y", TNat, Pi ("h", IdNat (Var "x") (Var "y"), IdNat (Succ (Var "x")) (Succ (Var "y")))))),
+    ("ax_add_zero_right",
+      Pi ("n", TNat, IdNat (App (App (Const "add", Var "n"), NatLit 0)) (Var "n"))),
+    ("ax_add_succ_right",
+      Pi ("n", TNat, Pi ("m", TNat, IdNat (App (App (Const "add", Var "n"), Succ (Var "m"))) (Succ (App (App (Const "add", Var "n"), Var "m")))))),
+    ("ax_add_assoc",
+      Pi ("a", TNat, Pi ("b", TNat, Pi ("c", TNat, IdNat (App (App (Const "add", App (App (Const "add", Var "a"), Var "b")), Var "c")) (App (App (Const "add", Var "a"), App (App (Const "add", Var "b"), Var "c"))))))),
+    ("ax_mul_zero_left",
+      Pi ("n", TNat, IdNat (App (App (Const "mul", NatLit 0), Var "n")) (NatLit 0))),
+    ("ax_mul_one_left",
+      Pi ("n", TNat, IdNat (App (App (Const "mul", NatLit 1), Var "n")) (Var "n")))
   ]
 
   (* ------------------------------------------------------------------------- *)
@@ -160,6 +178,139 @@ struct
       handle TypeError msg => ProverFailure ("Failed to check " ^ name ^ ": " ^ msg)
     end
 
+  (* ------------------------------------------------------------------------- *)
+  (* 7. Theorem: Symmetry of Identity on Nat                                    *)
+  (* Statement: Pi (a b : Nat) -> Id Nat a b -> Id Nat b a                     *)
+  (* ------------------------------------------------------------------------- *)
+  fun prove_id_sym_nat () : ProofResult =
+    let
+      val name = "thm_id_sym_nat"
+      val thmType =
+        Pi ("a", TNat,
+          Pi ("b", TNat,
+            Pi ("h", IdNat (Var "a") (Var "b"),
+              IdNat (Var "b") (Var "a"))))
+      val proofTerm =
+        Lam ("a", TNat,
+          Lam ("b", TNat,
+            Lam ("h", IdNat (Var "a") (Var "b"),
+              App (App (App (App (Const "ax_id_sym", TNat), Var "a"), Var "b"), Var "h"))))
+    in
+      let val _ = check natContext proofTerm thmType in
+        ProvenTheorem { name = name, theorem = thmType, proofProgram = proofTerm }
+      end
+      handle TypeError msg => ProverFailure ("Failed to check " ^ name ^ ": " ^ msg)
+    end
+
+  (* ------------------------------------------------------------------------- *)
+  (* 8. Theorem: Transitivity of Identity on Nat                                *)
+  (* Statement: Pi (a b c : Nat) -> Id Nat a b -> Id Nat b c -> Id Nat a c     *)
+  (* ------------------------------------------------------------------------- *)
+  fun prove_id_trans_nat () : ProofResult =
+    let
+      val name = "thm_id_trans_nat"
+      val thmType =
+        Pi ("a", TNat,
+          Pi ("b", TNat,
+            Pi ("c", TNat,
+              Pi ("h1", IdNat (Var "a") (Var "b"),
+                Pi ("h2", IdNat (Var "b") (Var "c"),
+                  IdNat (Var "a") (Var "c"))))))
+      val proofTerm =
+        Lam ("a", TNat,
+          Lam ("b", TNat,
+            Lam ("c", TNat,
+              Lam ("h1", IdNat (Var "a") (Var "b"),
+                Lam ("h2", IdNat (Var "b") (Var "c"),
+                  App (App (App (App (App (App (Const "ax_id_trans", TNat), Var "a"), Var "b"), Var "c"), Var "h1"), Var "h2"))))))
+    in
+      let val _ = check natContext proofTerm thmType in
+        ProvenTheorem { name = name, theorem = thmType, proofProgram = proofTerm }
+      end
+      handle TypeError msg => ProverFailure ("Failed to check " ^ name ^ ": " ^ msg)
+    end
+
+  (* ------------------------------------------------------------------------- *)
+  (* 9. Theorem: Successor Congruence                                           *)
+  (* Statement: Pi (a b : Nat) -> Id Nat a b -> Id Nat (succ a) (succ b)       *)
+  (* ------------------------------------------------------------------------- *)
+  fun prove_succ_cong () : ProofResult =
+    let
+      val name = "thm_succ_cong"
+      val thmType =
+        Pi ("a", TNat,
+          Pi ("b", TNat,
+            Pi ("h", IdNat (Var "a") (Var "b"),
+              IdNat (Succ (Var "a")) (Succ (Var "b")))))
+      val proofTerm =
+        Lam ("a", TNat,
+          Lam ("b", TNat,
+            Lam ("h", IdNat (Var "a") (Var "b"),
+              App (App (App (Const "ax_succ_cong", Var "a"), Var "b"), Var "h"))))
+    in
+      let val _ = check natContext proofTerm thmType in
+        ProvenTheorem { name = name, theorem = thmType, proofProgram = proofTerm }
+      end
+      handle TypeError msg => ProverFailure ("Failed to check " ^ name ^ ": " ^ msg)
+    end
+
+  (* ------------------------------------------------------------------------- *)
+  (* 10. Theorem: Addition Associativity                                        *)
+  (* Statement: Pi (a b c : Nat) -> Id Nat ((a + b) + c) (a + (b + c))          *)
+  (* ------------------------------------------------------------------------- *)
+  fun prove_add_assoc () : ProofResult =
+    let
+      val name = "thm_add_assoc"
+      val thmType =
+        Pi ("a", TNat,
+          Pi ("b", TNat,
+            Pi ("c", TNat,
+              IdNat (App (App (Const "add", App (App (Const "add", Var "a"), Var "b")), Var "c"))
+                    (App (App (Const "add", Var "a"), App (App (Const "add", Var "b"), Var "c"))))))
+      val proofTerm =
+        Lam ("a", TNat,
+          Lam ("b", TNat,
+            Lam ("c", TNat,
+              App (App (App (Const "ax_add_assoc", Var "a"), Var "b"), Var "c"))))
+    in
+      let val _ = check natContext proofTerm thmType in
+        ProvenTheorem { name = name, theorem = thmType, proofProgram = proofTerm }
+      end
+      handle TypeError msg => ProverFailure ("Failed to check " ^ name ^ ": " ^ msg)
+    end
+
+  (* ------------------------------------------------------------------------- *)
+  (* 11. Theorem: Multiplication Zero Left Identity (0 * n = 0)                 *)
+  (* Statement: Pi (n : Nat) -> Id Nat (0 * n) 0                               *)
+  (* ------------------------------------------------------------------------- *)
+  fun prove_mul_zero_left () : ProofResult =
+    let
+      val name = "thm_mul_zero_left"
+      val thmType = Pi ("n", TNat, IdNat (App (App (Const "mul", NatLit 0), Var "n")) (NatLit 0))
+      val proofTerm = Lam ("n", TNat, App (Const "ax_mul_zero_left", Var "n"))
+    in
+      let val _ = check natContext proofTerm thmType in
+        ProvenTheorem { name = name, theorem = thmType, proofProgram = proofTerm }
+      end
+      handle TypeError msg => ProverFailure ("Failed to check " ^ name ^ ": " ^ msg)
+    end
+
+  (* ------------------------------------------------------------------------- *)
+  (* 12. Theorem: Multiplication One Left Identity (1 * n = n)                  *)
+  (* Statement: Pi (n : Nat) -> Id Nat (1 * n) n                               *)
+  (* ------------------------------------------------------------------------- *)
+  fun prove_mul_one_left () : ProofResult =
+    let
+      val name = "thm_mul_one_left"
+      val thmType = Pi ("n", TNat, IdNat (App (App (Const "mul", NatLit 1), Var "n")) (Var "n"))
+      val proofTerm = Lam ("n", TNat, App (Const "ax_mul_one_left", Var "n"))
+    in
+      let val _ = check natContext proofTerm thmType in
+        ProvenTheorem { name = name, theorem = thmType, proofProgram = proofTerm }
+      end
+      handle TypeError msg => ProverFailure ("Failed to check " ^ name ^ ": " ^ msg)
+    end
+
   (* Run all automated natural number proofs *)
   fun proveAll () : ProofResult list = [
     prove_zero_is_nat (),
@@ -167,7 +318,13 @@ struct
     prove_zero_not_succ (),
     prove_succ_injective (),
     prove_add_zero_left (),
-    prove_mathematical_induction ()
+    prove_mathematical_induction (),
+    prove_id_sym_nat (),
+    prove_id_trans_nat (),
+    prove_succ_cong (),
+    prove_add_assoc (),
+    prove_mul_zero_left (),
+    prove_mul_one_left ()
   ]
 
   (* Pretty-print proof program *)

@@ -166,6 +166,26 @@ def test_acceptance():
             print("[FAIL] 40 Verified Theorems test failed.")
             return False
 
+    # Run Monolithic PolyML Unfolding & Verification pipeline
+    test_unfold_script = os.path.join(REPO_DIR, "tests", "test_unfolding.py")
+    if os.path.isfile(test_unfold_script):
+        ret = os.system(f"python3 {test_unfold_script} >/dev/null 2>&1")
+        if ret == 0:
+            print("✓ Monolithic PolyML unfolding & single-file compiler verified (0 dependencies).")
+        else:
+            print("[FAIL] Monolithic PolyML unfolding test failed.")
+            return False
+
+    # Run Size Limitation Axiom Consistency Regression Test
+    test_reg_script = os.path.join(REPO_DIR, "tests", "test_size_limitation_regression.py")
+    if os.path.isfile(test_reg_script):
+        ret = os.system(f"python3 {test_reg_script} >/dev/null 2>&1")
+        if ret == 0:
+            print("✓ Size Limitation Axiom regression test verified (V = EmptySet impossible).")
+        else:
+            print("[FAIL] Size Limitation Axiom regression test failed.")
+            return False
+
     print("=" * 70)
     print("🎉 ALL ACCEPTANCE CRITERIA MET: 600/600 TICKETS VERIFIED (PASS)")
     print("=" * 70)

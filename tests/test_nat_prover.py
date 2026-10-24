@@ -24,6 +24,12 @@ class TestNatProver(unittest.TestCase):
         self.assertIn("prove_succ_injective", content)
         self.assertIn("prove_add_zero_left", content)
         self.assertIn("prove_mathematical_induction", content)
+        self.assertIn("prove_id_sym_nat", content)
+        self.assertIn("prove_id_trans_nat", content)
+        self.assertIn("prove_succ_cong", content)
+        self.assertIn("prove_add_assoc", content)
+        self.assertIn("prove_mul_zero_left", content)
+        self.assertIn("prove_mul_one_left", content)
         self.assertIn("proveAll", content)
         self.assertIn("ProvenTheorem", content)
 
