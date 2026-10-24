@@ -26,14 +26,17 @@ struct
   fun Forall x sort body = Pi (x, sort, body)
   fun Exists x sort body = Sigma (x, sort, body)
 
-  fun In x y = Id TProp (App (App (Const "In") x) y) (Const "true")
-  fun Eq x y = Id TClass x y
-  fun Subset x y = Id TProp (App (App (Const "Subset") x) y) (Const "true")
-  fun IsSet x = Id TProp (App (Const "Set") x) (Const "true")
-  fun IsProper x = Id TProp (App (Const "Proper") x) (Const "true")
-  fun Power x = App (Const "Power") x
-  fun EmptySet = Const "EmptySet"
-  fun UnivV = Const "V"
+  fun App2 f x y = App (App (f, x), y)
+  fun In x y = Id (TProp, App2 (Const "In") x y, Const "true")
+  fun Eq x y = Id (TClass, x, y)
+  fun Subset x y = Id (TProp, App2 (Const "Subset") x y, Const "true")
+  fun IsSet x = Id (TProp, App (Const "Set", x), Const "true")
+  fun IsProper x = Id (TProp, App (Const "Proper", x), Const "true")
+  fun Power x = App (Const "Power", x)
+  fun Ord x = Id (TProp, App (Const "Ord", x), Const "true")
+  fun Trans x = Id (TProp, App (Const "Trans", x), Const "true")
+  val EmptySet = Const "EmptySet"
+  val UnivV = Const "V"
 
   (* ========================================================================= *)
   (* 1. PROPOSITIONAL LOGIC AXIOMS AS TYPES (A01 - A12)                        *)
@@ -179,21 +182,21 @@ struct
   (* Von Neumann Ordinal Definition: forall A. Ord(A) <-> Trans(A) /\ forall B in A. Trans(B) *)
   val type_ord_def : Term =
     Forall "A" TClass (
-      And (Impl (Id TProp (App (Const "Ord") (Var "A")) (Const "true"))
-                (And (Id TProp (App (Const "Trans") (Var "A")) (Const "true"))
+      And (Impl (Ord (Var "A"))
+                (And (Trans (Var "A"))
                      (Forall "B" TClass (Impl (In (Var "B") (Var "A"))
-                                              (Id TProp (App (Const "Trans") (Var "B")) (Const "true"))))))
-          (Impl (And (Id TProp (App (Const "Trans") (Var "A")) (Const "true"))
+                                              (Trans (Var "B"))))))
+          (Impl (And (Trans (Var "A"))
                      (Forall "B" TClass (Impl (In (Var "B") (Var "A"))
-                                              (Id TProp (App (Const "Trans") (Var "B")) (Const "true")))))
-                (Id TProp (App (Const "Ord") (Var "A")) (Const "true")))
+                                              (Trans (Var "B")))))
+                (Ord (Var "A")))
     )
 
   (* Global Choice Axiom for Classes: forall A. NonEmpty(A) -> c(A) in A *)
   val type_global_choice_axm : Term =
     Forall "A" TClass (
       Impl (Exists "x" TClass (In (Var "x") (Var "A")))
-           (In (App (Const "choice") (Var "A")) (Var "A"))
+           (In (App (Const "choice", Var "A")) (Var "A"))
     )
 
   (* Table of all demonstration types *)

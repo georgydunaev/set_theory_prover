@@ -105,7 +105,7 @@ struct
               let
                 val prev = NatRec (p, base, step, n)
               in
-                eval env (App (App step n) prev)
+                eval env (App (App (step, n), prev))
               end
           | _ => NatRec (eval env p, eval env base, eval env step, target')
         end

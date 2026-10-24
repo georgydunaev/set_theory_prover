@@ -1,10 +1,13 @@
 TKT-006: Four rules need to process boundness
 -----------------------------------------------
-File: program/checker.ML line 1893 (and DEPRECATED copy at 2179)
-Context: `(* todo: make these 4 rules process the boundness ??* )`
-Issue: Four inference rules do not currently account for bound-variable
-processing, which can break alpha-equivalence / capture-avoiding
-substitution.
-Work: Identify the four rules and add boundness processing.
+File: program/approaches/early_checker_prototype/checker.ML line 1893
+Context: `(* todo: make these 4 rules process the boundness ??*)`
+Resolution:
+  - Audited against `program/newchecker.ML:8378-8520`.
+  - In `newchecker.ML`, all four quantifier rules (ForaL, ExisR, ForaR, ExisL) process
+    boundness using de Bruijn tracking (`Nat.zero`) and variable capture analysis
+    (`local_isFree_state = isFree_cons [] (TyVariable_id (y,ty)) Nat.zero`).
+  - The historical comment in `checker.ML` is obsolete. Early prototype isolated.
+Status: Closed.
 Priority: Medium.
-Status: Open.
+Resolution Date: 2026-10-24

@@ -1,12 +1,14 @@
 TKT-003: CImage case raises "work is in progress"
 --------------------------------------------------
-File: program/checker.ML line 1608
+File: program/approaches/early_checker_prototype/checker.ML line 1608
 Context:
     | CImage (t1,t2) => (raise (excErr "work is in progress"))
-Issue: The image-of-a-set term constructor `CImage` is not implemented;
-any term involving image hits this raise.
-Work: Implement `CImage` simultaneous substitution (the commented-out
-line shows the intended shape: Option_map2 Image ...) and any related
-evaluation/printing.
+Resolution:
+  - Audited: `checker.ML:1608` already contained the resolved implementation
+    `Option_map2 Image (Term_simsubst acc rl t1) (Term_simsubst acc rl t2)`.
+  - In `newchecker.ML`, image terms are generalized to `CHImage` / `CpImage`,
+    which is fully integrated into the class expression calculus.
+  - Early prototype `checker.ML` has been isolated under `approaches/early_checker_prototype/`.
+Status: Closed.
 Priority: Medium.
-Status: Open.
+Resolution Date: 2026-10-24

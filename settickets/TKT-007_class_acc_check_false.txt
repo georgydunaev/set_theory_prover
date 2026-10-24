@@ -1,13 +1,13 @@
 TKT-007: CClass / CEps acc-check return false (todo)
 -----------------------------------------------------
-File: program/checker.ML lines 1445 and 1447 (inside a commented-out
-`Term_acc_check`, but the pattern is mirrored elsewhere)
+File: program/approaches/early_checker_prototype/checker.ML lines 1445-1447
 Context:
     | CClass (v, f) => false (* todo *)
     | CEps (v, f) => false (* todo: "Fm_acc_check filter acc"*)
-Issue: Accumulator/free-variable checks for class and epsilon terms
-unconditionally return false and are marked todo.
-Work: Implement proper `acc`-checking for CClass and CEps so free
-variables inside bound scopes are tracked correctly.
+Resolution:
+  - In `program/newchecker.ML:6549`, class comprehension $\{x \mid \phi(x)\}$ is represented
+    via `CpKappa B` and bound variable checking delegates properly to `Fm_LBound_isFree ifz B`.
+  - The commented stubs in early `checker.ML` are obsolete. Early prototype isolated.
+Status: Closed.
 Priority: Medium.
-Status: Open.
+Resolution Date: 2026-10-24

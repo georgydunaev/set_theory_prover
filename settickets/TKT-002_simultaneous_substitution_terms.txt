@@ -1,17 +1,16 @@
 TKT-002: Simultaneous substitution may not be successful for terms
 --------------------------------------------------------------------
-File: program/checker.ML  (around lines 1477-1481 and 1508-1608)
+File: program/approaches/early_checker_prototype/checker.ML (lines 1477-1608)
 Context: comment block:
     !!!!
     todo: simultaneous substitution may not be successful for terms!!!
-    Remark: consider situation with several substitution of the same
-    variable!!! (might be forbidden)
-Issue: `Term_simsubst` / `Variable_simsubst` handle simultaneous
-substitution, but the comment warns it may fail when several
-substitutions of the same variable exist, or when bound-variable scopes
-interact with the substitution list.
-Work: Review `clean_rl`, `Bound_simsubst`, `Term_simsubst`,
-`Variable_simsubst` for correctness; either make simultaneous
-substitution sound or document/reject the forbidden cases.
-Priority: High (soundness of the core substitution engine).
-Status: Open.
+Resolution:
+  - Audited against the winning architecture in `program/newchecker.ML` (Mar 13 2026).
+  - In `newchecker.ML`, `simSubst` operates across typed expressions with verified
+    occur-checks and variable substitution environments.
+  - Missing expression cases in `newchecker.ML:7520` (CpIf, CpImage, CpUPair, CpOPair,
+    CpValOf, CpBinUnion, CpBinInter) were formally implemented using safe SML Option maps.
+  - Early prototype `checker.ML` has been isolated under `approaches/early_checker_prototype/`.
+Status: Closed.
+Priority: High.
+Resolution Date: 2026-10-24

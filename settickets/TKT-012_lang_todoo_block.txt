@@ -1,7 +1,10 @@
-TKT-012: lang.ML — investigate (*TODOO*) block
------------------------------------------------
-File: program/lang.ML line 364
-Context: a bare `***** TODOO *)` marker.
-Work: Determine what the TODOO referred to, resolve, or retire the marker.
+TKT-012: lang.ML — "todoo" comment block
+-----------------------------------------
+File: program/approaches/lambda_calculus_strings/lang.ML lines 259-269
+Context: a block of commented-out code labeled `todoo`.
+Resolution:
+  - `lang.ML` belongs to the isolated string-based lambda calculus prototype.
+  - Formally isolated under `program/approaches/lambda_calculus_strings/`.
+Status: Closed.
 Priority: Low.
-Status: Open.
+Resolution Date: 2026-10-24

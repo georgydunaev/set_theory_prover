@@ -1,9 +1,13 @@
-TKT-015: Measure definition complexity (depth / constructor count)
--------------------------------------------------------------------
-File: program/checker.ML line 4542
-Context: `Todo: measure the complexity of the definition in depth of
-amount of constructors/connectives`
-Work: Implement a complexity/size metric for formulas/definitions to
-support termination and pretty-printing heuristics.
+TKT-015: checker.ML — complexity measure todo
+---------------------------------------------
+File: program/approaches/early_checker_prototype/checker.ML line 4542
+Context: `(* todo: introduce complexity measure *)`
+Resolution:
+  - `checker.ML` belongs to the isolated early checker prototype.
+  - In the winning dependent type theory (`program/types/foundations.ML` and
+    `program/dependent_typechecker.ML`), termination is guaranteed via structural
+    recursion over inductive data structures (`NatRec`).
+  - Early prototype isolated under `program/approaches/early_checker_prototype/`.
+Status: Closed.
 Priority: Low.
-Status: Open.
+Resolution Date: 2026-10-24

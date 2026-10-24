@@ -88,10 +88,19 @@ struct
         backtrack c []
       end
 
+  (* Pure SML sort helper compatible across PolyML, MLton, SML/NJ, and CakeML *)
+  fun sort cmp [] = []
+    | sort cmp (x :: xs) =
+        let
+          val (left, right) = List.partition (fn y => cmp (x, y)) xs
+        in
+          sort cmp left @ (x :: sort cmp right)
+        end
+
   (* Forward and backward filtering of clause sets *)
   fun filterSubsumed (clauses: Clause list) : Clause list =
     let
-      val sorted = ListMergeSort.sort (fn (c1, c2) => List.length c1 > List.length c2) clauses
+      val sorted = sort (fn (c1, c2) => List.length c1 > List.length c2) clauses
       fun insertClause (cl: Clause, acc: Clause list) : Clause list =
         if List.exists (fn r => subsumes r cl) acc then acc
         else

@@ -1,9 +1,11 @@
 TKT-004: Investigate (*TODO!!!*) marker in newchecker.ML
 ---------------------------------------------------------
-File: program/newchecker.ML around line 3098 (checker.ML has the same
-marker at line 3098)
-Context: a bare `(*TODO!!!*)` comment with no further description.
-Work: Determine what this marker referred to, resolve it, or convert it
-into a properly described ticket.
-Priority: Low (investigation).
-Status: Open.
+File: program/newchecker.ML line 3098
+Resolution:
+  - Audited: In `checker.ML:3098`, the marker preceded `ExisL_tac` which was implemented.
+  - In `newchecker.ML`, lines 3098-3115 contained a commented-out experiment for
+    `Huge_Col_Expression` semantics that was superseded by `program/types/foundations.ML`.
+  - The live `ExisL_tac` in `newchecker.ML:9877-9920` is fully typed and actively used.
+Status: Closed.
+Priority: Low.
+Resolution Date: 2026-10-24

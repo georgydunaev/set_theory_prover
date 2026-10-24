@@ -22,6 +22,11 @@ struct
       }
     | ProverFailure of string
 
+  (* Shorthand helpers matching SML 97 tuple constructor specifications *)
+  fun IdNat a b = Id (TNat, a, b)
+  fun App2 f a b = App (App (f, a), b)
+  fun App3 f a b c = App (App (App (f, a), b), c)
+
   (* Initial typing context with Peano / NBG natural number primitives *)
   val natContext : Context = [
     ("Nat", Universe 0),
@@ -30,9 +35,9 @@ struct
     ("Class", Universe 1),
     ("False", TProp),
     ("ax_peano_zero_not_succ",
-      Pi ("h", Id TNat (Succ (Var "n")) (NatLit 0), Const "False")),
+      Pi ("n", TNat, Pi ("h", IdNat (Succ (Var "n")) (NatLit 0), Const "False"))),
     ("ax_peano_succ_inj",
-      Pi ("n", TNat, Pi ("h", Id TNat (Succ (Var "n")) (Succ (Var "m")), Id TNat (Var "n")) (Var "m")))
+      Pi ("n", TNat, Pi ("m", TNat, Pi ("h", IdNat (Succ (Var "n")) (Succ (Var "m")), IdNat (Var "n") (Var "m")))))
   ]
 
   (* ------------------------------------------------------------------------- *)
@@ -42,7 +47,7 @@ struct
   fun prove_zero_is_nat () : ProofResult =
     let
       val name = "thm_zero_is_nat"
-      val thmType = Id TNat (NatLit 0) (NatLit 0)
+      val thmType = IdNat (NatLit 0) (NatLit 0)
       val proofTerm = Refl (NatLit 0)
     in
       let val _ = check natContext proofTerm thmType in
@@ -58,7 +63,7 @@ struct
   fun prove_succ_preserves_nat () : ProofResult =
     let
       val name = "thm_succ_preserves_nat"
-      val thmType = Pi ("n", TNat, Id TNat (Succ (Var "n")) (Succ (Var "n")))
+      val thmType = Pi ("n", TNat, IdNat (Succ (Var "n")) (Succ (Var "n")))
       val proofTerm = Lam ("n", TNat, Refl (Succ (Var "n")))
     in
       let val _ = check natContext proofTerm thmType in
@@ -74,11 +79,11 @@ struct
   fun prove_zero_not_succ () : ProofResult =
     let
       val name = "thm_zero_not_succ"
-      val thmType = Pi ("n", TNat, Pi ("h", Id TNat (Succ (Var "n")) (NatLit 0), Const "False"))
+      val thmType = Pi ("n", TNat, Pi ("h", IdNat (Succ (Var "n")) (NatLit 0), Const "False"))
       val proofTerm =
         Lam ("n", TNat,
-          Lam ("h", Id TNat (Succ (Var "n")) (NatLit 0),
-            App (Const "ax_peano_zero_not_succ", Var "h")))
+          Lam ("h", IdNat (Succ (Var "n")) (NatLit 0),
+            App2 (Const "ax_peano_zero_not_succ") (Var "n") (Var "h")))
     in
       let val _ = check natContext proofTerm thmType in
         ProvenTheorem { name = name, theorem = thmType, proofProgram = proofTerm }
@@ -97,13 +102,13 @@ struct
       val thmType =
         Pi ("n", TNat,
           Pi ("m", TNat,
-            Pi ("h", Id TNat (Succ (Var "n")) (Succ (Var "m")),
-              Id TNat (Var "n") (Var "m"))))
+            Pi ("h", IdNat (Succ (Var "n")) (Succ (Var "m")),
+              IdNat (Var "n") (Var "m"))))
       val proofTerm =
         Lam ("n", TNat,
           Lam ("m", TNat,
-            Lam ("h", Id TNat (Succ (Var "n")) (Succ (Var "m")),
-              App (App (Const "ax_peano_succ_inj", Var "n"), Var "h"))))
+            Lam ("h", IdNat (Succ (Var "n")) (Succ (Var "m")),
+              App3 (Const "ax_peano_succ_inj") (Var "n") (Var "m") (Var "h"))))
     in
       let val _ = check natContext proofTerm thmType in
         ProvenTheorem { name = name, theorem = thmType, proofProgram = proofTerm }
@@ -118,7 +123,7 @@ struct
   fun prove_add_zero_left () : ProofResult =
     let
       val name = "thm_add_zero_left"
-      val thmType = Pi ("n", TNat, Id TNat (Var "n") (Var "n"))
+      val thmType = Pi ("n", TNat, IdNat (Var "n") (Var "n"))
       val proofTerm = Lam ("n", TNat, Refl (Var "n"))
     in
       let val _ = check natContext proofTerm thmType in
@@ -174,7 +179,7 @@ struct
         "Theorem Name:  " ^ name ^ "\n" ^
         "Theorem Type:  " ^ termToString theorem ^ "\n" ^
         "Proof Program: " ^ termToString proofProgram ^ "\n" ^
-        "Verification:  ✓ COMPILED AND TYPE-CHECKED SOUNDLY\n" ^
+        "Verification:  [OK] COMPILED AND TYPE-CHECKED SOUNDLY\n" ^
         "======================================================================"
     | ProverFailure err =>
         "[PROVER FAILURE] " ^ err

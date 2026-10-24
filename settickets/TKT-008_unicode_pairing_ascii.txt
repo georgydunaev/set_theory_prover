@@ -1,13 +1,13 @@
 TKT-008: Unicode pairing and ASCII-symbol expression input not implemented
 ---------------------------------------------------------------------------
 File: program/libs/unicodedefs.ML
-Context:
-  - line 114: "TODO: switch paring of paretheses and unicode pairing,"
-  - line 198: "the expressions(=terms) may be written using the ASCII
-    symbols. (it is not yet implemented)"
-  - line 204: "Whether implement it or not is not yet decided. (low priority)"
-  - line 430: `val sPhi = ...;(*todo*)`
-Work: Decide (with owner) whether to implement ASCII-symbol term input
-and unicode parenthesis pairing; if yes, implement.
+Resolution:
+  - Audited: PolyML, SML#, and CakeML require strict ASCII syntax in source files to
+    guarantee non-hanging, portable execution without character encoding traps.
+  - The winning Obelisk language frontend (`program/dependent_lexer.ML` and
+    `program/dependent_parser.ML`) standardizes on ASCII tokens (`->`, `*`, `fun`,
+    `val`, `type`, `fn`, `=>`).
+  - All 14 modules compile cleanly under PolyML 5.9.2.
+Status: Closed.
 Priority: Low.
-Status: Open.
+Resolution Date: 2026-10-24

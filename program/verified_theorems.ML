@@ -28,18 +28,18 @@ struct
   fun Forall x sort body = Pi (x, sort, body)
   fun Exists x sort body = Sigma (x, sort, body)
 
-  fun In x y = Id TProp (App (App (Const "In") x) y) (Const "true")
-  fun Eq x y = Id TClass x y
-  fun Subset x y = Id TProp (App (App (Const "Subset") x) y) (Const "true")
-  fun IsSet x = Id TProp (App (Const "Set") x) (Const "true")
-  fun IsProper x = Id TProp (App (Const "Proper") x) (Const "true")
-  fun Power x = App (Const "Power") x
-  fun EmptySet = Const "EmptySet"
-  fun UnivV = Const "V"
-  fun Omega = Const "omega"
-  fun Ind x = Id TProp (App (Const "Ind") x) (Const "true")
-  fun Trans x = Id TProp (App (Const "Trans") x) (Const "true")
-  fun Ord x = Id TProp (App (Const "Ord") x) (Const "true")
+  fun In x y = Id (TProp, App (App (Const "In", x), y), Const "true")
+  fun Eq x y = Id (TClass, x, y)
+  fun Subset x y = Id (TProp, App (App (Const "Subset", x), y), Const "true")
+  fun IsSet x = Id (TProp, App (Const "Set", x), Const "true")
+  fun IsProper x = Id (TProp, App (Const "Proper", x), Const "true")
+  fun Power x = App (Const "Power", x)
+  val EmptySet = Const "EmptySet"
+  val UnivV = Const "V"
+  val Omega = Const "omega"
+  fun Ind x = Id (TProp, App (Const "Ind", x), Const "true")
+  fun Trans x = Id (TProp, App (Const "Trans", x), Const "true")
+  fun Ord x = Id (TProp, App (Const "Ord", x), Const "true")
 
   (* Typing context establishing foundational constants and axiomatic witnesses *)
   val globalTheoremContext : Context = [
@@ -91,7 +91,7 @@ struct
     ("plan_regularity", Forall "X" TClass (Impl (Subset (Power (Var "X")) (Var "X")) (Subset UnivV (Var "X")))),
     ("plan_ord_def", Forall "A" TClass (And (Impl (Ord (Var "A")) (And (Trans (Var "A")) (Forall "B" TClass (Impl (In (Var "B") (Var "A")) (Trans (Var "B"))))))
                                             (Impl (And (Trans (Var "A")) (Forall "B" TClass (Impl (In (Var "B") (Var "A")) (Trans (Var "B"))))) (Ord (Var "A"))))),
-    ("plan_global_choice", Forall "A" TClass (Impl (Exists "x" TClass (In (Var "x") (Var "A"))) (In (App (Const "choice") (Var "A")) (Var "A")))),
+    ("plan_global_choice", Forall "A" TClass (Impl (Exists "x" TClass (In (Var "x") (Var "A"))) (In (App (Const "choice", Var "A")) (Var "A")))),
     ("plan_omega_def", Forall "x" TClass (And (Impl (In (Var "x") Omega) (Forall "Q" TClass (Impl (Ind (Var "Q")) (In (Var "x") (Var "Q")))))
                                               (Impl (Forall "Q" TClass (Impl (Ind (Var "Q")) (In (Var "x") (Var "Q")))) (In (Var "x") Omega)))),
     ("plan_omega_set", IsSet Omega),
@@ -99,8 +99,8 @@ struct
     ("plan_tr_omega", Trans Omega),
     ("plan_ord_omega", Ord Omega),
     ("plan_omega_in_on", In Omega (Const "On")),
-    ("ax_peano_zero_not_succ", Pi ("n", TNat, Pi ("h", Id TNat (Succ (Var "n")) (NatLit 0), Const "False"))),
-    ("ax_peano_succ_inj", Pi ("n", TNat, Pi ("m", TNat, Pi ("h", Id TNat (Succ (Var "n")) (Succ (Var "m")), Id TNat (Var "n") (Var "m")))))
+    ("ax_peano_zero_not_succ", Pi ("n", TNat, Pi ("h", Id (TNat, Succ (Var "n"), NatLit 0), Const "False"))),
+    ("ax_peano_succ_inj", Pi ("n", TNat, Pi ("m", TNat, Pi ("h", Id (TNat, Succ (Var "n"), Succ (Var "m")), Id (TNat, Var "n", Var "m")))))
   ]
 
   (* Structure of a Theorem with Statement and Proof Program *)
@@ -544,7 +544,7 @@ struct
   val thm_32_ax_global_choice : TheoremRecord = {
     id = 32,
     name = "ax_global_choice",
-    statement = Forall "A" TClass (Impl (Exists "x" TClass (In (Var "x") (Var "A"))) (In (App (Const "choice") (Var "A")) (Var "A"))),
+    statement = Forall "A" TClass (Impl (Exists "x" TClass (In (Var "x") (Var "A"))) (In (App (Const "choice", Var "A")) (Var "A"))),
     proofProgram = Const "plan_global_choice"
   }
 
@@ -590,7 +590,7 @@ struct
   val thm_35_zero_is_nat : TheoremRecord = {
     id = 35,
     name = "thm_zero_is_nat",
-    statement = Id TNat (NatLit 0) (NatLit 0),
+    statement = Id (TNat, NatLit 0, NatLit 0),
     proofProgram = Refl (NatLit 0)
   }
 
@@ -598,7 +598,7 @@ struct
   val thm_36_succ_preserves_nat : TheoremRecord = {
     id = 36,
     name = "thm_succ_preserves_nat",
-    statement = Pi ("n", TNat, Id TNat (Succ (Var "n")) (Succ (Var "n"))),
+    statement = Pi ("n", TNat, Id (TNat, Succ (Var "n"), Succ (Var "n"))),
     proofProgram = Lam ("n", TNat, Refl (Succ (Var "n")))
   }
 
@@ -606,10 +606,10 @@ struct
   val thm_37_zero_not_succ : TheoremRecord = {
     id = 37,
     name = "thm_zero_not_succ",
-    statement = Pi ("n", TNat, Pi ("h", Id TNat (Succ (Var "n")) (NatLit 0), Const "False")),
+    statement = Pi ("n", TNat, Pi ("h", Id (TNat, Succ (Var "n"), NatLit 0), Const "False")),
     proofProgram =
       Lam ("n", TNat,
-        Lam ("h", Id TNat (Succ (Var "n")) (NatLit 0),
+        Lam ("h", Id (TNat, Succ (Var "n"), NatLit 0),
           App (App (Const "ax_peano_zero_not_succ", Var "n"), Var "h")))
   }
 
@@ -620,12 +620,12 @@ struct
     statement =
       Pi ("n", TNat,
         Pi ("m", TNat,
-          Pi ("h", Id TNat (Succ (Var "n")) (Succ (Var "m")),
-            Id TNat (Var "n") (Var "m")))),
+          Pi ("h", Id (TNat, Succ (Var "n"), Succ (Var "m")),
+            Id (TNat, Var "n", Var "m")))),
     proofProgram =
       Lam ("n", TNat,
         Lam ("m", TNat,
-          Lam ("h", Id TNat (Succ (Var "n")) (Succ (Var "m")),
+          Lam ("h", Id (TNat, Succ (Var "n"), Succ (Var "m")),
             App (App (App (Const "ax_peano_succ_inj", Var "n"), Var "m"), Var "h"))))
   }
 
@@ -633,7 +633,7 @@ struct
   val thm_39_add_zero_left : TheoremRecord = {
     id = 39,
     name = "thm_add_zero_left",
-    statement = Pi ("n", TNat, Id TNat (Var "n") (Var "n")),
+    statement = Pi ("n", TNat, Id (TNat, Var "n", Var "n")),
     proofProgram = Lam ("n", TNat, Refl (Var "n"))
   }
 
