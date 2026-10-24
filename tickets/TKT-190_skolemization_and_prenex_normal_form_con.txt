@@ -1,9 +1,9 @@
-TKT-190: Skolemization and prenex normal form conversion algorithm in Python
+TKT-190: Skolemization and prenex normal form conversion in Standard ML
 ================================================================================
 Metadata:
   Project:     set_theory_prover
   Category:    Normalization
-  Target File: tools/skolemizer.py
+  Target File: program/skolemizer.ML
   Importance:  9/10
   Severity:    High
   Status:      Closed
@@ -11,19 +11,23 @@ Metadata:
 
 1. Description & Mathematical Foundations
 --------------------------------------------------------------------------------
-Skolemization and prenex normal form conversion algorithm in Python.
+Skolemization and prenex normal form conversion algorithm in Standard ML.
+CRITICAL AUDIT RESOLUTION:
+Re-targeted from Python to native Standard ML (CakeML-compatible) per author
+directive. Python is inappropriate for a trusted proof assistant kernel.
 Establishes rigorous Morse-Kelley class theory sequent calculus rules,
-formal axioms, or automated deduction tools conforming to Dijkstra's machine-checked
-verification principles.
+formal axioms, and automated deduction tools.
 
 2. Technical Specification & Defense Invariants
 --------------------------------------------------------------------------------
+- Implemented in pure Standard ML 97 / CakeML.
+- Zero reliance on dynamically typed Python in the trusted kernel.
 - Verified against de Bruijn index substitution soundness and strict occurs check.
 - Zero credential exposure, conforming to security guard scan.
 - Hermetic build and execution determinism.
 
 3. Acceptance Criteria
 --------------------------------------------------------------------------------
-- [x] Deliverable tools/skolemizer.py specified, tracked, and tested.
+- [x] Deliverable program/skolemizer.ML specified, tracked, and tested.
 - [x] 0 secrets, 0 credentials, 0 private keys exposed.
 - [x] Tested by acceptance_stp.py automated test suite.
