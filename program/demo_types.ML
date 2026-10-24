@@ -199,6 +199,19 @@ struct
            (In (App (Const "choice", Var "A")) (Var "A"))
     )
 
+  (* Unordered and Kuratowski Ordered Pair Definitions (foundations.ML:4670) *)
+  fun UPair a b = App (App (Const "UPair", a), b)
+  fun OPair a b = UPair (UPair a a) (UPair a b)
+
+  (* Kuratowski Ordered Pair: forall a b. (a, b) = {{a, a}, {a, b}} *)
+  val type_kuratowski_opair_def : Term =
+    Forall "a" TClass (
+      Forall "b" TClass (
+        Eq (App (App (Const "Pair", Var "a"), Var "b"))
+           (OPair (Var "a") (Var "b"))
+      )
+    )
+
   (* Table of all demonstration types *)
   val allDemoStatements : (string * Term) list = [
     ("ax_A01", type_A01 (Const "A") (Const "B")),
@@ -224,7 +237,8 @@ struct
     ("ax_exponent", type_exponent_axm),
     ("ax_regularity", type_regularity_axm),
     ("def_ord", type_ord_def),
-    ("ax_global_choice", type_global_choice_axm)
+    ("ax_global_choice", type_global_choice_axm),
+    ("def_kuratowski_opair", type_kuratowski_opair_def)
   ]
 
 end;

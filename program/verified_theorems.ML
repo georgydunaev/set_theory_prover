@@ -64,6 +64,8 @@ struct
     ("Ord", Pi ("_", TClass, TProp)),
     ("On", TClass),
     ("choice", Pi ("_", TClass, TClass)),
+    ("UPair", Pi ("_", TClass, Pi ("_", TClass, TClass))),
+    ("Pair", Pi ("_", TClass, Pi ("_", TClass, TClass))),
 
     (* Foundational axioms and plan witnesses aligned with foundations.ML & newchecker.ML *)
     ("ax_false_elim", Pi ("P", TProp, Pi ("_", Const "False", Var "P"))),
