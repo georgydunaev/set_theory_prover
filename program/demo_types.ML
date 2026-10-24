@@ -1,0 +1,227 @@
+(**
+  set_theory_prover/program/demo_types.ML
+  Axioms, Definitions, and Theorems from the Obelisk Demonstration as Types.
+
+  Source: Demonstration of the “Obelisk” proof assistant
+          Variant: higher-order logic
+          Author: Georgy Dunaev
+          Date: Tue Sep 29 10:46:56 2026
+          program/types/demo.ML & program/types/foundations.ML
+
+  In the Obelisk Dependent Functional Language, all formal statements from the
+  demonstration are encoded as TYPES OF OBJECTS. A proof or axiom is an object
+  whose type is the mathematical statement.
+**)
+
+structure DemoTypes =
+struct
+
+  open DependentSyntax
+  open DependentEval
+  open DependentTypeChecker
+
+  (* Helper constructors *)
+  fun Impl a b = Pi ("_", a, b)
+  fun And a b = Sigma ("_", a, b)
+  fun Forall x sort body = Pi (x, sort, body)
+  fun Exists x sort body = Sigma (x, sort, body)
+
+  fun In x y = Id TProp (App (App (Const "In") x) y) (Const "true")
+  fun Eq x y = Id TClass x y
+  fun Subset x y = Id TProp (App (App (Const "Subset") x) y) (Const "true")
+  fun IsSet x = Id TProp (App (Const "Set") x) (Const "true")
+  fun IsProper x = Id TProp (App (Const "Proper") x) (Const "true")
+  fun Power x = App (Const "Power") x
+  fun EmptySet = Const "EmptySet"
+  fun UnivV = Const "V"
+
+  (* ========================================================================= *)
+  (* 1. PROPOSITIONAL LOGIC AXIOMS AS TYPES (A01 - A12)                        *)
+  (* ========================================================================= *)
+
+  (* A01: A -> (B -> A) *)
+  fun type_A01 (A: Term) (B: Term) : Term =
+    Impl A (Impl B A)
+
+  (* A02: (A -> B -> C) -> (A -> B) -> (A -> C) *)
+  fun type_A02 (A: Term) (B: Term) (C: Term) : Term =
+    Impl (Impl A (Impl B C)) (Impl (Impl A B) (Impl A C))
+
+  (* A03: (A /\ B) -> A *)
+  fun type_A03 (A: Term) (B: Term) : Term =
+    Impl (And A B) A
+
+  (* A04: (A /\ B) -> B *)
+  fun type_A04 (A: Term) (B: Term) : Term =
+    Impl (And A B) B
+
+  (* A05: A -> B -> (A /\ B) *)
+  fun type_A05 (A: Term) (B: Term) : Term =
+    Impl A (Impl B (And A B))
+
+  (* A06: A -> (A \/ B) *)
+  fun type_A06 (A: Term) (B: Term) : Term =
+    Impl A (Pi ("C", TProp, Impl (Impl A (Var "C")) (Impl (Impl B (Var "C")) (Var "C"))))
+
+  (* A07: B -> (A \/ B) *)
+  fun type_A07 (A: Term) (B: Term) : Term =
+    Impl B (Pi ("C", TProp, Impl (Impl A (Var "C")) (Impl (Impl B (Var "C")) (Var "C"))))
+
+  (* A08: (A -> C) -> (B -> C) -> (A \/ B) -> C *)
+  fun type_A08 (A: Term) (B: Term) (C: Term) : Term =
+    Impl (Impl A C) (Impl (Impl B C) (Impl (Pi ("D", TProp, Impl (Impl A (Var "D")) (Impl (Impl B (Var "D")) (Var "D")))) C))
+
+  (* A09: (A -> B) -> (A -> ~B) -> ~A *)
+  fun type_A09 (A: Term) (B: Term) : Term =
+    Impl (Impl A B) (Impl (Impl A (Impl B (Const "False"))) (Impl A (Const "False")))
+
+  (* A10: ~~A -> A (Double Negation Elimination) *)
+  fun type_A10 (A: Term) : Term =
+    Impl (Impl (Impl A (Const "False")) (Const "False")) A
+
+  (* A11: False -> A (Ex Falso Quodlibet) *)
+  fun type_A11 (A: Term) : Term =
+    Impl (Const "False") A
+
+  (* A12: ((A -> B) -> A) -> A (Peirce's Law) *)
+  fun type_A12 (A: Term) (B: Term) : Term =
+    Impl (Impl (Impl A B) A) A
+
+  (* ========================================================================= *)
+  (* 2. PREDICATE LOGIC AXIOM AS TYPE (D1)                                     *)
+  (* ========================================================================= *)
+
+  (* D01: (forall x. A -> B(x)) -> (A -> forall x. B(x)) where x not in FV(A) *)
+  fun type_D01 (A: Term) (B_body: Term) : Term =
+    Impl (Forall "x" TClass (Impl A B_body)) (Impl A (Forall "x" TClass B_body))
+
+  (* ========================================================================= *)
+  (* 3. CLASS & SET THEORY AXIOMS AND DEFINITIONS AS TYPES                     *)
+  (* ========================================================================= *)
+
+  (* isSet Definition: forall X. Set(X) <-> exists Y. X in Y *)
+  val type_isSet_def : Term =
+    Forall "X" TClass (
+      And (Impl (IsSet (Var "X")) (Exists "Y" TClass (In (Var "X") (Var "Y"))))
+          (Impl (Exists "Y" TClass (In (Var "X") (Var "Y"))) (IsSet (Var "X")))
+    )
+
+  (* isProper Definition: forall K. Proper(K) <-> ~ Set(K) *)
+  val type_isProper_def : Term =
+    Forall "K" TClass (
+      And (Impl (IsProper (Var "K")) (Impl (IsSet (Var "K")) (Const "False")))
+          (Impl (Impl (IsSet (Var "K")) (Const "False")) (IsProper (Var "K")))
+    )
+
+  (* empty_set Definition: forall X. X = EmptySet <-> forall z. ~ (z in X) *)
+  val type_empty_set_def : Term =
+    Forall "X" TClass (
+      And (Impl (Eq (Var "X") EmptySet) (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (Const "False"))))
+          (Impl (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (Const "False"))) (Eq (Var "X") EmptySet))
+    )
+
+  (* universal_class Definition: forall X. X = V <-> forall z. z in X <-> Set(z) *)
+  val type_universal_class_def : Term =
+    Forall "X" TClass (
+      And (Impl (Eq (Var "X") UnivV) (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (IsSet (Var "z")))
+                                                               (Impl (IsSet (Var "z")) (In (Var "z") (Var "X"))))))
+          (Impl (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (IsSet (Var "z")))
+                                         (Impl (IsSet (Var "z")) (In (Var "z") (Var "X")))))
+                (Eq (Var "X") UnivV))
+    )
+
+  (* subclass Definition: forall X Y. X subset Y <-> forall z. z in X -> z in Y *)
+  val type_subclass_def : Term =
+    Forall "X" TClass (
+      Forall "Y" TClass (
+        And (Impl (Subset (Var "X") (Var "Y")) (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))))
+            (Impl (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))) (Subset (Var "X") (Var "Y")))
+      )
+    )
+
+  (* Theorem: Empty set is a subset of every class *)
+  val type_emptyset_is_subclass_thm : Term =
+    Forall "X" TClass (Subset EmptySet (Var "X"))
+
+  (* Axiom of Extensionality: forall X Y. (forall z. z in X <-> z in Y) -> X = Y *)
+  val type_extensionality_axm : Term =
+    Forall "X" TClass (
+      Forall "Y" TClass (
+        Impl (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))
+                                     (Impl (In (Var "z") (Var "Y")) (In (Var "z") (Var "X")))))
+             (Eq (Var "X") (Var "Y"))
+      )
+    )
+
+  (* Heredity Axiom: forall x y. x in y /\ Set(y) -> Set(x) *)
+  val type_heredity_axm : Term =
+    Forall "x" TClass (
+      Forall "y" TClass (
+        Impl (And (In (Var "x") (Var "y")) (IsSet (Var "y")))
+             (IsSet (Var "x"))
+      )
+    )
+
+  (* Power Set / Exponent Axiom: forall x. Set(x) -> Set(Power(x)) *)
+  val type_exponent_axm : Term =
+    Forall "x" TClass (
+      Impl (IsSet (Var "x"))
+           (IsSet (Power (Var "x")))
+    )
+
+  (* Regularity / Foundation Axiom: forall X. Power(X) subset X -> V subset X *)
+  val type_regularity_axm : Term =
+    Forall "X" TClass (
+      Impl (Subset (Power (Var "X")) (Var "X"))
+           (Subset UnivV (Var "X"))
+    )
+
+  (* Von Neumann Ordinal Definition: forall A. Ord(A) <-> Trans(A) /\ forall B in A. Trans(B) *)
+  val type_ord_def : Term =
+    Forall "A" TClass (
+      And (Impl (Id TProp (App (Const "Ord") (Var "A")) (Const "true"))
+                (And (Id TProp (App (Const "Trans") (Var "A")) (Const "true"))
+                     (Forall "B" TClass (Impl (In (Var "B") (Var "A"))
+                                              (Id TProp (App (Const "Trans") (Var "B")) (Const "true"))))))
+          (Impl (And (Id TProp (App (Const "Trans") (Var "A")) (Const "true"))
+                     (Forall "B" TClass (Impl (In (Var "B") (Var "A"))
+                                              (Id TProp (App (Const "Trans") (Var "B")) (Const "true")))))
+                (Id TProp (App (Const "Ord") (Var "A")) (Const "true")))
+    )
+
+  (* Global Choice Axiom for Classes: forall A. NonEmpty(A) -> c(A) in A *)
+  val type_global_choice_axm : Term =
+    Forall "A" TClass (
+      Impl (Exists "x" TClass (In (Var "x") (Var "A")))
+           (In (App (Const "choice") (Var "A")) (Var "A"))
+    )
+
+  (* Table of all demonstration types *)
+  val allDemoStatements : (string * Term) list = [
+    ("ax_A01", type_A01 (Const "A") (Const "B")),
+    ("ax_A02", type_A02 (Const "A") (Const "B") (Const "C")),
+    ("ax_A03", type_A03 (Const "A") (Const "B")),
+    ("ax_A04", type_A04 (Const "A") (Const "B")),
+    ("ax_A05", type_A05 (Const "A") (Const "B")),
+    ("ax_A06", type_A06 (Const "A") (Const "B")),
+    ("ax_A07", type_A07 (Const "A") (Const "B")),
+    ("ax_A08", type_A08 (Const "A") (Const "B") (Const "C")),
+    ("ax_A09", type_A09 (Const "A") (Const "B")),
+    ("ax_A10", type_A10 (Const "A")),
+    ("ax_A11", type_A11 (Const "A")),
+    ("ax_A12", type_A12 (Const "A") (Const "B")),
+    ("def_isSet", type_isSet_def),
+    ("def_isProper", type_isProper_def),
+    ("def_empty_set", type_empty_set_def),
+    ("def_universal_class", type_universal_class_def),
+    ("def_subclass", type_subclass_def),
+    ("thm_emptyset_is_subclass", type_emptyset_is_subclass_thm),
+    ("ax_extensionality", type_extensionality_axm),
+    ("ax_heredity", type_heredity_axm),
+    ("ax_exponent", type_exponent_axm),
+    ("ax_regularity", type_regularity_axm),
+    ("def_ord", type_ord_def),
+    ("ax_global_choice", type_global_choice_axm)
+  ]
+
+end;

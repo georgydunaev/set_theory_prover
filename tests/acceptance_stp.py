@@ -136,6 +136,16 @@ def test_acceptance():
             print("[FAIL] Dependent compiler pipeline test failed.")
             return False
 
+    # Run Demonstration Statements as Types verification
+    test_demo_script = os.path.join(REPO_DIR, "tests", "test_demo_types.py")
+    if os.path.isfile(test_demo_script):
+        ret = os.system(f"python3 {test_demo_script} >/dev/null 2>&1")
+        if ret == 0:
+            print("✓ Demonstration axioms, definitions, and theorems verified as types of objects.")
+        else:
+            print("[FAIL] Demonstration types test failed.")
+            return False
+
     print("=" * 70)
     print("🎉 ALL ACCEPTANCE CRITERIA MET: 600/600 TICKETS VERIFIED (PASS)")
     print("=" * 70)

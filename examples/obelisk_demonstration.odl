@@ -1,0 +1,89 @@
+(* ==================================================================== *)
+(* Demonstration of the “Obelisk” proof assistant.                      *)
+(* Variant: higher-order logic                                          *)
+(* Author: Georgy Dunaev                                                *)
+(* Email: contact@obelisk.mozmail.com                                   *)
+(* Date: Tue Sep 29 10:46:56 2026                                       *)
+(* License: All rights reserved.©                                       *)
+(* ==================================================================== *)
+(* All statements of axioms, definitions, and theorems from the         *)
+(* demonstration encoded as TYPES OF OBJECTS in the Obelisk language.   *)
+
+(* --- Primitive Sorts and Types --- *)
+type Class = Type 1;
+type Set = Type 0;
+type Prop = Type 0;
+
+(* --- Propositional Logic Axioms as Types --- *)
+
+(* A01: A -> (B -> A) *)
+val ax_A01 : Pi (A : Prop) -> Pi (B : Prop) -> A -> B -> A =
+  fn (A : Prop) => fn (B : Prop) => fn (a : A) => fn (b : B) => a;
+
+(* A02: (A -> B -> C) -> (A -> B) -> (A -> C) *)
+val ax_A02 : Pi (A : Prop) -> Pi (B : Prop) -> Pi (C : Prop) ->
+  (A -> B -> C) -> (A -> B) -> A -> C =
+  fn (A : Prop) => fn (B : Prop) => fn (C : Prop) =>
+    fn (f : A -> B -> C) => fn (g : A -> B) => fn (x : A) =>
+      f x (g x);
+
+(* A03: (A /\ B) -> A *)
+val ax_A03 : Pi (A : Prop) -> Pi (B : Prop) -> (A * B) -> A =
+  fn (A : Prop) => fn (B : Prop) => fn (p : A * B) => fst p;
+
+(* A04: (A /\ B) -> B *)
+val ax_A04 : Pi (A : Prop) -> Pi (B : Prop) -> (A * B) -> B =
+  fn (A : Prop) => fn (B : Prop) => fn (p : A * B) => snd p;
+
+(* A05: A -> B -> (A /\ B) *)
+val ax_A05 : Pi (A : Prop) -> Pi (B : Prop) -> A -> B -> (A * B) =
+  fn (A : Prop) => fn (B : Prop) => fn (a : A) => fn (b : B) => pair a b;
+
+(* --- Class Theory Predicates and Operations --- *)
+type In (x : Class) (y : Class) = Prop;
+type Eq (x : Class) (y : Class) = Prop;
+type SetPred (x : Class) = Prop;
+type Proper (x : Class) = Prop;
+type Subclass (x : Class) (y : Class) = Prop;
+
+val EmptySet : Class = EmptySet_witness;
+val V : Class = V_witness;
+
+(* isSet Definition: Set(X) <-> exists Y. X in Y *)
+type Def_isSet = Pi (X : Class) ->
+  (SetPred X -> (Sigma (Y : Class) * In X Y)) *
+  ((Sigma (Y : Class) * In X Y) -> SetPred X);
+
+(* isProper Definition: Proper(K) <-> ~ Set(K) *)
+type Def_isProper = Pi (K : Class) ->
+  (Proper K -> (SetPred K -> Prop)) *
+  ((SetPred K -> Prop) -> Proper K);
+
+(* empty_set Definition: X = EmptySet <-> forall z. ~ (z in X) *)
+type Def_empty_set = Pi (X : Class) ->
+  (Eq X EmptySet -> (Pi (z : Class) -> In z X -> Prop)) *
+  ((Pi (z : Class) -> In z X -> Prop) -> Eq X EmptySet);
+
+(* subclass Definition: X subset Y <-> forall z. z in X -> z in Y *)
+type Def_subclass = Pi (X : Class) -> Pi (Y : Class) ->
+  (Subclass X Y -> (Pi (z : Class) -> In z X -> In z Y)) *
+  ((Pi (z : Class) -> In z X -> In z Y) -> Subclass X Y);
+
+(* Theorem: Empty set is a subclass of every class *)
+type Thm_emptyset_is_subclass = Pi (X : Class) -> Subclass EmptySet X;
+
+(* Axiom of Extensionality: (forall z. z in X <-> z in Y) -> X = Y *)
+type Ax_extensionality = Pi (X : Class) -> Pi (Y : Class) ->
+  (Pi (z : Class) -> (In z X -> In z Y) * (In z Y -> In z X)) -> Eq X Y;
+
+(* Heredity Axiom: x in y /\ Set(y) -> Set(x) *)
+type Ax_heredity = Pi (x : Class) -> Pi (y : Class) ->
+  (In x y * SetPred y) -> SetPred x;
+
+(* Regularity / Foundation: Power(X) subset X -> V subset X *)
+type Ax_regularity = Pi (X : Class) -> Subclass (Power X) X -> Subclass V X;
+
+(* Von Neumann Ordinal Definition: Ord(A) <-> Trans(A) /\ forall B in A. Trans(B) *)
+type Def_ord = Pi (A : Class) ->
+  (Ord A -> (Trans A * (Pi (B : Class) -> In B A -> Trans B))) *
+  ((Trans A * (Pi (B : Class) -> In B A -> Trans B)) -> Ord A);
