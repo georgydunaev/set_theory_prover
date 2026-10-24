@@ -1924,7 +1924,9 @@ fun print_endl s = print (s^(!ENDL));
 (*
 fun paren s = "("^s^")";
 *)
+(*
 fun parenf s flag = if flag then string_paren s else s;
+*)
 
 fun display_metalevel (s:string) (l:nat) : string =
   s ^ (String.concat (List.tabulate ((Nat.toInt l), fn _ => "'")))
@@ -2239,7 +2241,7 @@ fun VariabOc_toString (st:pp_state) ((w,ty):TyVariable) : string =
 
 fun TyVariable_toString (st:pp_state) ((w,ty):TyVariable): string =
   case w of (namelvl (na,lvl,h)) =>
-  string_paren (
+  string_oparen (
   (
   VariabOc_toString (st:pp_state) ((w,ty):TyVariable)
   )
@@ -2578,6 +2580,7 @@ val smalltypes = [(*"Prop",*)(*"Class",*)
 "Ctx","Theory","Prf","Restr","Stmt"(*,"Value","CongType"*)];
 
 
+val _ = (OS.FileSys.mkDir "tmp" handle _ => ());
 val outstreamfilename = "tmp/generated_getters.ML";
 
 	val out_stream = TextIO.openOut(outstreamfilename);

@@ -413,6 +413,9 @@ def Trans(x):
 def Ord(x):
     return Id(TProp(), App(Const("Ord"), x), Const("true"))
 
+def Iff(a, b):
+    return And(Impl(a, b), Impl(b, a))
+
 
 def get_base_context():
     ctx = {
@@ -467,6 +470,18 @@ def get_base_context():
     ctx["plan_ord_def"] = Pi("A", TClass(), And(Impl(Ord(Var("A")), And(Trans(Var("A")), Pi("B", TClass(), Impl(In(Var("B"), Var("A")), Trans(Var("B")))))),
                                                 Impl(And(Trans(Var("A")), Pi("B", TClass(), Impl(In(Var("B"), Var("A")), Trans(Var("B"))))), Ord(Var("A")))))
     ctx["plan_global_choice"] = Pi("A", TClass(), Impl(Sigma("x", TClass(), In(Var("x"), Var("A"))), In(App(Const("choice"), Var("A")), Var("A"))))
+    def UPair(a, b):
+        return App(App(Const("UPair"), a), b)
+    def OPair(a, b):
+        return UPair(UPair(a, a), UPair(a, b))
+    ctx["Pair"] = Pi("_", TClass(), Pi("_", TClass(), TClass()))
+    ctx["Func"] = Pi("_", TClass(), TProp())
+    ctx["plan_kuratowski_opair_def"] = Pi("a", TClass(), Pi("b", TClass(), Eq(App(App(Const("Pair"), Var("a")), Var("b")), OPair(Var("a"), Var("b")))))
+    ctx["plan_relational_func_def"] = Pi("F", TClass(), Iff(App(Const("Func"), Var("F")),
+                                                            Pi("x", TClass(), Pi("y", TClass(), Pi("z", TClass(),
+                                                               Impl(And(In(OPair(Var("x"), Var("y")), Var("F")),
+                                                                        In(OPair(Var("x"), Var("z")), Var("F"))),
+                                                                    Eq(Var("y"), Var("z"))))))))
     return ctx
 
 
@@ -685,35 +700,53 @@ class TestVerifiedTheorems(unittest.TestCase):
                         Lam("z", TClass(), Lam("hz", In(Var("z"), Var("X")),
                             App(App(Var("h2"), Var("z")), App(App(Var("h1"), Var("z")), Var("hz"))))))))))),
 
-            # 35. zero is nat
-            (35, "thm_zero_is_nat",
+            # 35. Kuratowski Ordered Pair Definition: (a, b) = {{a, a}, {a, b}}
+            (35, "def_kuratowski_opair",
+             Pi("a", TClass(), Pi("b", TClass(), Eq(App(App(Const("Pair"), Var("a")), Var("b")),
+                                                    App(App(Const("UPair"), App(App(Const("UPair"), Var("a")), Var("a"))),
+                                                        App(App(Const("UPair"), Var("a")), Var("b")))))),
+             Const("plan_kuratowski_opair_def")),
+
+            # 36. Relational Function Application Definition (Question #7 Resolution)
+            (36, "def_relational_func",
+             Pi("F", TClass(), Iff(App(Const("Func"), Var("F")),
+                                   Pi("x", TClass(), Pi("y", TClass(), Pi("z", TClass(),
+                                      Impl(And(In(App(App(Const("UPair"), App(App(Const("UPair"), Var("x")), Var("x"))),
+                                                         App(App(Const("UPair"), Var("x")), Var("y"))), Var("F")),
+                                               In(App(App(Const("UPair"), App(App(Const("UPair"), Var("x")), Var("x"))),
+                                                         App(App(Const("UPair"), Var("x")), Var("z"))), Var("F"))),
+                                           Eq(Var("y"), Var("z")))))))),
+             Const("plan_relational_func_def")),
+
+            # 37. zero is nat
+            (37, "thm_zero_is_nat",
              Id(TNat(), NatLit(0), NatLit(0)),
              Refl(NatLit(0))),
 
-            # 36. succ preserves nat
-            (36, "thm_succ_preserves_nat",
+            # 38. succ preserves nat
+            (38, "thm_succ_preserves_nat",
              Pi("n", TNat(), Id(TNat(), Succ(Var("n")), Succ(Var("n")))),
              Lam("n", TNat(), Refl(Succ(Var("n"))))),
 
-            # 37. zero not succ
-            (37, "thm_zero_not_succ",
+            # 39. zero not succ
+            (39, "thm_zero_not_succ",
              Pi("n", TNat(), Pi("h", Id(TNat(), Succ(Var("n")), NatLit(0)), Const("False"))),
              Lam("n", TNat(), Lam("h", Id(TNat(), Succ(Var("n")), NatLit(0)),
                 App(App(Const("ax_peano_zero_not_succ"), Var("n")), Var("h"))))),
 
-            # 38. succ injective
-            (38, "thm_succ_injective",
+            # 40. succ injective
+            (40, "thm_succ_injective",
              Pi("n", TNat(), Pi("m", TNat(), Pi("h", Id(TNat(), Succ(Var("n")), Succ(Var("m"))), Id(TNat(), Var("n"), Var("m"))))),
              Lam("n", TNat(), Lam("m", TNat(), Lam("h", Id(TNat(), Succ(Var("n")), Succ(Var("m"))),
                 App(App(App(Const("ax_peano_succ_inj"), Var("n")), Var("m")), Var("h")))))),
 
-            # 39. add zero left
-            (39, "thm_add_zero_left",
+            # 41. add zero left
+            (41, "thm_add_zero_left",
              Pi("n", TNat(), Id(TNat(), Var("n"), Var("n"))),
              Lam("n", TNat(), Refl(Var("n")))),
 
-            # 40. mathematical induction
-            (40, "thm_mathematical_induction",
+            # 42. mathematical induction
+            (42, "thm_mathematical_induction",
              Pi("P", Pi("_", TNat(), TProp()),
                 Pi("base", App(Var("P"), NatLit(0)),
                    Pi("step", Pi("n", TNat(), Pi("ih", App(Var("P"), Var("n")), App(Var("P"), Succ(Var("n"))))),
@@ -725,7 +758,7 @@ class TestVerifiedTheorems(unittest.TestCase):
                          NatRec(Var("P"), Var("base"), Var("step"), Var("n")))))))
         ]
 
-        self.assertEqual(len(theorems), 40)
+        self.assertEqual(len(theorems), 42)
         verified_count = 0
         for tid, name, stmt, proof in theorems:
             try:
@@ -734,8 +767,8 @@ class TestVerifiedTheorems(unittest.TestCase):
             except TypeError as e:
                 self.fail(f"Theorem #{tid} ({name}) failed type checking: {e}")
 
-        self.assertEqual(verified_count, 40)
-        print(f"\n[PASS] Verified {verified_count}/40 theorems strictly as programs via DependentTypeChecker.")
+        self.assertEqual(verified_count, 42)
+        print(f"\n[PASS] Verified {verified_count}/42 theorems strictly as programs via DependentTypeChecker.")
 
     def test_checker_soundness_rejects_bogus_proof(self):
         """Checker must reject invalid programs that don't match the theorem type."""

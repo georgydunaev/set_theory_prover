@@ -11,11 +11,11 @@ fof(ax_extensionality, axiom,
       ( ! [Z] : ( in(Z, X) <=> in(Z, Y) )
      => X = Y ) ).
 
-% Axiom of Class Comprehension (Morse-Kelley allows quantified class variables)
+% Axiom of Class Comprehension (Parametrized schema for property predicate phi)
 fof(ax_class_comprehension, axiom,
     ! [P] :
       ? [C] :
-        ! [X] : ( in(X, C) <=> ( is_set(X) & phi(X) ) ) ).
+        ! [X] : ( in(X, C) <=> ( is_set(X) & phi(X, P) ) ) ).
 
 % Axiom of Pairing
 fof(ax_pairing, axiom,

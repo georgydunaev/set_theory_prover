@@ -1,6 +1,6 @@
 (**
   obelisk_unfolded.ML — Monolithic Unfolded Obelisk PolyML Source
-  Generated: 2026-10-24 14:41:24Z
+  Generated: 2026-10-24 15:02:26Z
   Target: PolyML 5.9.2 / Native SML 97
   Compiles strictly to check correctness of dependent proofs and types.
 **)
@@ -1219,6 +1219,7 @@ struct
   fun Power x = App (Const "Power", x)
   fun Ord x = Id (TProp, App (Const "Ord", x), Const "true")
   fun Trans x = Id (TProp, App (Const "Trans", x), Const "true")
+  fun Iff a b = And (Impl a b) (Impl b a)
   val EmptySet = Const "EmptySet"
   val UnivV = Const "V"
 
@@ -1396,6 +1397,24 @@ struct
       )
     )
 
+  (* Relational Function Definition (Question #7 Resolution):
+     A class F is functional iff pairs with equal first components have equal second components:
+     forall F. Func(F) <-> (forall x y z. <x, y> in F /\ <x, z> in F -> y = z)
+  *)
+  val type_relational_func_def : Term =
+    Forall "F" TClass (
+      Iff (App (Const "Func", Var "F"))
+          (Forall "x" TClass (
+            Forall "y" TClass (
+              Forall "z" TClass (
+                Impl (And (In (OPair (Var "x") (Var "y")) (Var "F"))
+                          (In (OPair (Var "x") (Var "z")) (Var "F")))
+                     (Eq (Var "y") (Var "z"))
+              )
+            )
+          ))
+    )
+
   (* Table of all demonstration types *)
   val allDemoStatements : (string * Term) list = [
     ("ax_A01", type_A01 (Const "A") (Const "B")),
@@ -1422,7 +1441,8 @@ struct
     ("ax_regularity", type_regularity_axm),
     ("def_ord", type_ord_def),
     ("ax_global_choice", type_global_choice_axm),
-    ("def_kuratowski_opair", type_kuratowski_opair_def)
+    ("def_kuratowski_opair", type_kuratowski_opair_def),
+    ("def_relational_func", type_relational_func_def)
   ]
 
 end;
@@ -1820,6 +1840,10 @@ struct
   fun Ind x = Id (TProp, App (Const "Ind", x), Const "true")
   fun Trans x = Id (TProp, App (Const "Trans", x), Const "true")
   fun Ord x = Id (TProp, App (Const "Ord", x), Const "true")
+  fun Func x = Id (TProp, App (Const "Func", x), Const "true")
+  fun UPair a b = App (App (Const "UPair", a), b)
+  fun OPair a b = UPair (UPair a a) (UPair a b)
+  fun Iff a b = And (Impl a b) (Impl b a)
 
   (* Typing context establishing foundational constants and axiomatic witnesses *)
   val globalTheoremContext : Context = [
@@ -1842,6 +1866,7 @@ struct
     ("Ind", Pi ("_", TClass, TProp)),
     ("Trans", Pi ("_", TClass, TProp)),
     ("Ord", Pi ("_", TClass, TProp)),
+    ("Func", Pi ("_", TClass, TProp)),
     ("On", TClass),
     ("choice", Pi ("_", TClass, TClass)),
     ("UPair", Pi ("_", TClass, Pi ("_", TClass, TClass))),
@@ -1874,6 +1899,11 @@ struct
     ("plan_ord_def", Forall "A" TClass (And (Impl (Ord (Var "A")) (And (Trans (Var "A")) (Forall "B" TClass (Impl (In (Var "B") (Var "A")) (Trans (Var "B"))))))
                                             (Impl (And (Trans (Var "A")) (Forall "B" TClass (Impl (In (Var "B") (Var "A")) (Trans (Var "B"))))) (Ord (Var "A"))))),
     ("plan_global_choice", Forall "A" TClass (Impl (Exists "x" TClass (In (Var "x") (Var "A"))) (In (App (Const "choice", Var "A")) (Var "A")))),
+    ("plan_kuratowski_opair_def", Forall "a" TClass (Forall "b" TClass (Eq (App (App (Const "Pair", Var "a"), Var "b")) (OPair (Var "a") (Var "b"))))),
+    ("plan_relational_func_def", Forall "F" TClass (Iff (Func (Var "F"))
+                                                        (Forall "x" TClass (Forall "y" TClass (Forall "z" TClass (Impl (And (In (OPair (Var "x") (Var "y")) (Var "F"))
+                                                                                                                            (In (OPair (Var "x") (Var "z")) (Var "F")))
+                                                                                                                       (Eq (Var "y") (Var "z")))))))),
     ("plan_omega_def", Forall "x" TClass (And (Impl (In (Var "x") Omega) (Forall "Q" TClass (Impl (Ind (Var "Q")) (In (Var "x") (Var "Q")))))
                                               (Impl (Forall "Q" TClass (Impl (Ind (Var "Q")) (In (Var "x") (Var "Q")))) (In (Var "x") Omega)))),
     ("plan_omega_set", IsSet Omega),
@@ -2364,29 +2394,48 @@ struct
                     App (App (Var "h2", Var "z"), App (App (Var "h1", Var "z"), Var "hz")))))))))
   }
 
+  (* 35. Kuratowski Ordered Pair Definition: (a, b) = {{a, a}, {a, b}} *)
+  val thm_35_def_kuratowski_opair : TheoremRecord = {
+    id = 35,
+    name = "def_kuratowski_opair",
+    statement = Forall "a" TClass (Forall "b" TClass (Eq (App (App (Const "Pair", Var "a"), Var "b")) (OPair (Var "a") (Var "b")))),
+    proofProgram = Const "plan_kuratowski_opair_def"
+  }
+
+  (* 36. Relational Function Application Definition (Question #7 Resolution) *)
+  val thm_36_def_relational_func : TheoremRecord = {
+    id = 36,
+    name = "def_relational_func",
+    statement = Forall "F" TClass (Iff (Func (Var "F"))
+                                      (Forall "x" TClass (Forall "y" TClass (Forall "z" TClass (Impl (And (In (OPair (Var "x") (Var "y")) (Var "F"))
+                                                                                                          (In (OPair (Var "x") (Var "z")) (Var "F")))
+                                                                                                     (Eq (Var "y") (Var "z"))))))),
+    proofProgram = Const "plan_relational_func_def"
+  }
+
   (*****************************************************************************)
   (* PART 4: NATURAL NUMBERS THEOREMS (PEANO & INDUCTION IN NBG)               *)
   (*****************************************************************************)
 
-  (* 35. Zero is Nat: Id Nat 0 0 *)
-  val thm_35_zero_is_nat : TheoremRecord = {
-    id = 35,
+  (* 37. Zero is Nat: Id Nat 0 0 *)
+  val thm_37_zero_is_nat : TheoremRecord = {
+    id = 37,
     name = "thm_zero_is_nat",
     statement = Id (TNat, NatLit 0, NatLit 0),
     proofProgram = Refl (NatLit 0)
   }
 
-  (* 36. Successor Preserves Nat: Pi (n : Nat) -> Id Nat (succ n) (succ n) *)
-  val thm_36_succ_preserves_nat : TheoremRecord = {
-    id = 36,
+  (* 38. Successor Preserves Nat: Pi (n : Nat) -> Id Nat (succ n) (succ n) *)
+  val thm_38_succ_preserves_nat : TheoremRecord = {
+    id = 38,
     name = "thm_succ_preserves_nat",
     statement = Pi ("n", TNat, Id (TNat, Succ (Var "n"), Succ (Var "n"))),
     proofProgram = Lam ("n", TNat, Refl (Succ (Var "n")))
   }
 
-  (* 37. Zero Not Successor: Pi (n : Nat) -> Id Nat (succ n) 0 -> False *)
-  val thm_37_zero_not_succ : TheoremRecord = {
-    id = 37,
+  (* 39. Zero Not Successor: Pi (n : Nat) -> Id Nat (succ n) 0 -> False *)
+  val thm_39_zero_not_succ : TheoremRecord = {
+    id = 39,
     name = "thm_zero_not_succ",
     statement = Pi ("n", TNat, Pi ("h", Id (TNat, Succ (Var "n"), NatLit 0), Const "False")),
     proofProgram =
@@ -2395,9 +2444,9 @@ struct
           App (App (Const "ax_peano_zero_not_succ", Var "n"), Var "h")))
   }
 
-  (* 38. Successor Injective: Pi (n m : Nat) -> Id Nat (succ n) (succ m) -> Id Nat n m *)
-  val thm_38_succ_injective : TheoremRecord = {
-    id = 38,
+  (* 40. Successor Injective: Pi (n m : Nat) -> Id Nat (succ n) (succ m) -> Id Nat n m *)
+  val thm_40_succ_injective : TheoremRecord = {
+    id = 40,
     name = "thm_succ_injective",
     statement =
       Pi ("n", TNat,
@@ -2411,17 +2460,17 @@ struct
             App (App (App (Const "ax_peano_succ_inj", Var "n"), Var "m"), Var "h"))))
   }
 
-  (* 39. Addition Zero Left Identity: Pi (n : Nat) -> Id Nat n n *)
-  val thm_39_add_zero_left : TheoremRecord = {
-    id = 39,
+  (* 41. Addition Zero Left Identity: Pi (n : Nat) -> Id Nat n n *)
+  val thm_41_add_zero_left : TheoremRecord = {
+    id = 41,
     name = "thm_add_zero_left",
     statement = Pi ("n", TNat, Id (TNat, Var "n", Var "n")),
     proofProgram = Lam ("n", TNat, Refl (Var "n"))
   }
 
-  (* 40. Mathematical Induction Principle (Peano Axiom 5 via NatRec) *)
-  val thm_40_mathematical_induction : TheoremRecord = {
-    id = 40,
+  (* 42. Mathematical Induction Principle (Peano Axiom 5 via NatRec) *)
+  val thm_42_mathematical_induction : TheoremRecord = {
+    id = 42,
     name = "thm_mathematical_induction",
     statement =
       let
@@ -2446,7 +2495,7 @@ struct
       end
   }
 
-  (* Complete Table of All 40 Theorems *)
+  (* Complete Table of All 42 Theorems *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -2482,12 +2531,14 @@ struct
     thm_32_ax_global_choice,
     thm_33_subset_refl,
     thm_34_subset_trans,
-    thm_35_zero_is_nat,
-    thm_36_succ_preserves_nat,
-    thm_37_zero_not_succ,
-    thm_38_succ_injective,
-    thm_39_add_zero_left,
-    thm_40_mathematical_induction
+    thm_35_def_kuratowski_opair,
+    thm_36_def_relational_func,
+    thm_37_zero_is_nat,
+    thm_38_succ_preserves_nat,
+    thm_39_zero_not_succ,
+    thm_40_succ_injective,
+    thm_41_add_zero_left,
+    thm_42_mathematical_induction
   ]
 
   (* Verification Result Datatype *)

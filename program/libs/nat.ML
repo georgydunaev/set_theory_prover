@@ -29,5 +29,6 @@ datatype nat_t =
 end;
 
 type nat = nat.t;
+structure Nat = nat;
 
 

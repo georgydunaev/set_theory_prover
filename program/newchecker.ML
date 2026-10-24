@@ -3915,6 +3915,7 @@ val smalltypes = [(*"Truth",*)(*"Class",*)
 "Ctx","Theory","Prf","Restr","Stmt.Expression"(*,"Value","Huge.Col.Expression(*Type*)"*)];
 
 
+val _ = (OS.FileSys.mkDir "tmp" handle _ => ());
 val outstreamfilename = "tmp/generated_getters.ML";
 
 	val out_stream = TextIO.openOut(outstreamfilename);
@@ -10197,11 +10198,13 @@ datatype GoalTree =
 
 
 val InXY : Truth.Expression = In GlobVar.ctx GlobVar.cty;
+(* Outdated experiment: overwrote InXY with EAnti which broke tactic proof
 val InXY : Truth.Expression = (
   (EAnti (EVar 
     GlobVar.vphi
   ))
 );
+*)
 
 mute();
 

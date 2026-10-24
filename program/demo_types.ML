@@ -35,6 +35,7 @@ struct
   fun Power x = App (Const "Power", x)
   fun Ord x = Id (TProp, App (Const "Ord", x), Const "true")
   fun Trans x = Id (TProp, App (Const "Trans", x), Const "true")
+  fun Iff a b = And (Impl a b) (Impl b a)
   val EmptySet = Const "EmptySet"
   val UnivV = Const "V"
 
@@ -212,6 +213,24 @@ struct
       )
     )
 
+  (* Relational Function Definition (Question #7 Resolution):
+     A class F is functional iff pairs with equal first components have equal second components:
+     forall F. Func(F) <-> (forall x y z. <x, y> in F /\ <x, z> in F -> y = z)
+  *)
+  val type_relational_func_def : Term =
+    Forall "F" TClass (
+      Iff (App (Const "Func", Var "F"))
+          (Forall "x" TClass (
+            Forall "y" TClass (
+              Forall "z" TClass (
+                Impl (And (In (OPair (Var "x") (Var "y")) (Var "F"))
+                          (In (OPair (Var "x") (Var "z")) (Var "F")))
+                     (Eq (Var "y") (Var "z"))
+              )
+            )
+          ))
+    )
+
   (* Table of all demonstration types *)
   val allDemoStatements : (string * Term) list = [
     ("ax_A01", type_A01 (Const "A") (Const "B")),
@@ -238,7 +257,8 @@ struct
     ("ax_regularity", type_regularity_axm),
     ("def_ord", type_ord_def),
     ("ax_global_choice", type_global_choice_axm),
-    ("def_kuratowski_opair", type_kuratowski_opair_def)
+    ("def_kuratowski_opair", type_kuratowski_opair_def),
+    ("def_relational_func", type_relational_func_def)
   ]
 
 end;
