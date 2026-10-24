@@ -1,6 +1,12 @@
 Ticket ID: TKT-025
 Title: Independent Proof Certificate Export (Dedukti / CakeML Verified Kernel)
-Status: Open
+Status: Claimed / In-Progress
+Assignee: Antigravity-bot0001
+Bot-Number: bot0001
+Worker-Host: bot0001-worker (172.22.0.3)
+Process-ID: 17472
+Agent-Hash: 2cff81ad (2cff81ad-6184-4e74-9c49-11b47a38899d)
+Claimed-At: 2026-10-24T15:43:43Z
 Priority: Critical (P0)
 Domain: Independent Verification & Soundness
 Component: set_theory_prover (export/certificate_exporter.ML, program/dependent_typechecker.ML)

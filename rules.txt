@@ -12,7 +12,8 @@ investigate and do all ToDo's from the code.
 Save this promt for youself to the rules for set_theory_prover, so you will not forget what to do.
 Some statement are erroneous, but you will find out how to slightly adjust them.
 Create corresponding tickets, because lots of tickets are of secondary importance.
-In this session do nothing related to the yoneda lemma, it is too difficult for you for now."
+In this session do nothing related to the yoneda lemma, it is too difficult for you for now.
+When you take a ticket you should add to it your unique hash or name or process number or bot number, or better all together, so other ai agents will know that you are doing it."
 ================================================================================
 
 RULES:
@@ -38,3 +39,13 @@ RULES:
 5. TICKETS OF PRIMARY IMPORTANCE:
    - Create substantive engineering tickets for demo theorems and ToDos in `settickets/`.
    - Mark secondary synthetic tickets as deprioritized.
+
+6. MULTI-AI TICKET CLAIMING & OWNERSHIP PROTOCOL:
+   When taking or working on a ticket, you MUST add your unique identity metadata to the ticket header so other AI processes know you are actively working on it:
+   - Assignee: Antigravity-bot0001
+   - Bot-Number: bot0001
+   - Worker-Host: bot0001-worker (172.22.0.3)
+   - Process-ID: <PID>
+   - Agent-Hash: <short hash> (<full conversation ID>)
+   - Claimed-At: <ISO timestamp>
+   - Status: In-Progress / Claimed

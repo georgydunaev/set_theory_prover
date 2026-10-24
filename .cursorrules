@@ -11,7 +11,8 @@ investigate and do all ToDo's from the code.
 Save this promt for youself to the rules for set_theory_prover, so you will not forget what to do.
 Some statement are erroneous, but you will find out how to slightly adjust them.
 Create corresponding tickets, because lots of tickets are of secondary importance.
-In this session do nothing related to the yoneda lemma, it is too difficult for you for now."
+In this session do nothing related to the yoneda lemma, it is too difficult for you for now.
+When you take a ticket you should add to it your unique hash or name or process number or bot number, or better all together, so other ai agents will know that you are doing it."
 
 OPERATIONAL INVARIANTS:
 1. Proofs as programs: write out step-by-step proofs for demo theorems and verify them in the SML proof assistant.
@@ -19,3 +20,4 @@ OPERATIONAL INVARIANTS:
 3. Systematically resolve code ToDos in `set_theory_prover/program/`.
 4. Zero hangs: PolyML commands must use non-interactive execution (`echo "..." | poly` or Python runner with DEVNULL).
 5. No work on Yoneda lemma in this session. Exclude Gödel statements.
+6. Multi-AI Ticket Ownership: Always claim tickets with Agent Hash, Name, Bot Number, Host, and Process ID to prevent collisions.

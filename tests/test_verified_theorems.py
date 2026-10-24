@@ -470,6 +470,8 @@ def get_base_context():
     ctx["plan_ord_def"] = Pi("A", TClass(), And(Impl(Ord(Var("A")), And(Trans(Var("A")), Pi("B", TClass(), Impl(In(Var("B"), Var("A")), Trans(Var("B")))))),
                                                 Impl(And(Trans(Var("A")), Pi("B", TClass(), Impl(In(Var("B"), Var("A")), Trans(Var("B"))))), Ord(Var("A")))))
     ctx["plan_global_choice"] = Pi("A", TClass(), Impl(Sigma("x", TClass(), In(Var("x"), Var("A"))), In(App(Const("choice"), Var("A")), Var("A"))))
+    def Iff(a, b):
+        return And(Impl(a, b), Impl(b, a))
     def UPair(a, b):
         return App(App(Const("UPair"), a), b)
     def OPair(a, b):
