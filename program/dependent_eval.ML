@@ -48,6 +48,9 @@ struct
     | Fst e => Fst (subst x replacement e)
     | Snd e => Snd (subst x replacement e)
     | Refl v => Refl (subst x replacement v)
+    | NatRec (p, b, s, target) =>
+        NatRec (subst x replacement p, subst x replacement b,
+                subst x replacement s, subst x replacement target)
     | Let (y, ty, e1, e2) =>
         if x = y then
           Let (y, subst x replacement ty, subst x replacement e1, e2)
@@ -90,6 +93,21 @@ struct
           case e' of
             Pair (_, b) => eval env b
           | _ => Snd e'
+        end
+
+    | NatRec (p, base, step, target) =>
+        let
+          val target' = eval env target
+        in
+          case target' of
+            NatLit 0 => eval env base
+          | Succ n =>
+              let
+                val prev = NatRec (p, base, step, n)
+              in
+                eval env (App (App step n) prev)
+              end
+          | _ => NatRec (eval env p, eval env base, eval env step, target')
         end
 
     | Let (x, _, e1, e2) =>

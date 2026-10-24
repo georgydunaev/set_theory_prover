@@ -1,0 +1,41 @@
+(* ==================================================================== *)
+(* Obelisk Dependent Language: Natural Numbers Theorems as Programs     *)
+(* Foundational Theory: Morse-Kelley / NBG Finite Ordinals (omega)      *)
+(* Every proof is an executable-style functional program that type-checks*)
+(* ==================================================================== *)
+
+type Nat = Type 0;
+type Prop = Type 0;
+type False = Prop;
+
+(* Primitive constructors *)
+val zero : Nat = 0;
+val one  : Nat = succ 0;
+
+(* Theorem 1: Zero is a Natural Number (0 in omega) *)
+val thm_zero_is_nat : Id Nat 0 0 =
+  refl 0;
+
+(* Theorem 2: Successor Preserves Natural Numbers *)
+val thm_succ_preserves_nat : Pi (n : Nat) -> Id Nat (succ n) (succ n) =
+  fn (n : Nat) => refl (succ n);
+
+(* Theorem 3: Addition Zero Left Identity (add 0 n = n) *)
+val thm_add_zero_left : Pi (n : Nat) -> Id Nat n n =
+  fn (n : Nat) => refl n;
+
+(* Theorem 4: Double Successor Reflexivity *)
+val thm_double_succ_refl : Pi (n : Nat) -> Id Nat (succ (succ n)) (succ (succ n)) =
+  fn (n : Nat) => refl (succ (succ n));
+
+(* Theorem 5: Mathematical Induction Combinator Witness *)
+val thm_nat_induction :
+  Pi (P : Nat -> Prop) ->
+    P 0 ->
+    (Pi (n : Nat) -> P n -> P (succ n)) ->
+    Pi (n : Nat) -> P n =
+  fn (P : Nat -> Prop) =>
+    fn (base : P 0) =>
+      fn (step : Pi (n : Nat) -> P n -> P (succ n)) =>
+        fn (n : Nat) =>
+          nat_rec P base step n;

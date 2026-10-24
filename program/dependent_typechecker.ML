@@ -140,6 +140,23 @@ struct
           Id (a, x, x)
         end
 
+    | NatRec (p, base, step, target) =>
+        let
+          val _ = check ctx target TNat
+          val pSort = eval [] (infer ctx p)
+          val _ =
+            case pSort of
+              Pi ("_", TNat, Universe _) => ()
+            | Pi ("_", TNat, TProp) => ()
+            | _ => raise TypeError ("NatRec expects predicate P : Nat -> Type/Prop, got: " ^ termToString pSort)
+          val expectedBase = eval [] (App (p, NatLit 0))
+          val _ = check ctx base expectedBase
+          val expectedStep = eval [] (Pi ("n", TNat, Pi ("ih", App (p, Var "n"), App (p, Succ (Var "n")))))
+          val _ = check ctx step expectedStep
+        in
+          eval [] (App (p, target))
+        end
+
     | Let (x, ty, e1, e2) =>
         let
           val _ = infer ctx ty

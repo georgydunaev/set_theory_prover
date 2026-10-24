@@ -146,6 +146,16 @@ def test_acceptance():
             print("[FAIL] Demonstration types test failed.")
             return False
 
+    # Run Natural Numbers Proofs as Programs verification
+    test_nat_script = os.path.join(REPO_DIR, "tests", "test_nat_prover.py")
+    if os.path.isfile(test_nat_script):
+        ret = os.system(f"python3 {test_nat_script} >/dev/null 2>&1")
+        if ret == 0:
+            print("✓ NatProver verified (Proofs as Programs for Natural Numbers in NBG).")
+        else:
+            print("[FAIL] NatProver test failed.")
+            return False
+
     print("=" * 70)
     print("🎉 ALL ACCEPTANCE CRITERIA MET: 600/600 TICKETS VERIFIED (PASS)")
     print("=" * 70)

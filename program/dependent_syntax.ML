@@ -34,6 +34,7 @@ struct
     | Fst of Term                            (* fst p *)
     | Snd of Term                            (* snd p *)
     | Refl of Term                           (* refl x : Id A x x *)
+    | NatRec of Term * Term * Term * Term     (* nat_rec P base step target *)
     | Let of string * Term * Term * Term     (* let val x : ty = e1 in e2 end *)
 
   datatype Decl =
@@ -72,6 +73,9 @@ struct
     | Fst e => "(fst " ^ termToString e ^ ")"
     | Snd e => "(snd " ^ termToString e ^ ")"
     | Refl x => "(refl " ^ termToString x ^ ")"
+    | NatRec (p, b, s, t) =>
+        "(nat_rec " ^ termToString p ^ " " ^ termToString b ^ " " ^
+        termToString s ^ " " ^ termToString t ^ ")"
     | Let (x, ty, e1, e2) =>
         "let val " ^ x ^ " : " ^ termToString ty ^ " = " ^ termToString e1 ^
         " in " ^ termToString e2 ^ " end"
