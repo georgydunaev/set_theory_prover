@@ -22,13 +22,13 @@
 # Environment:
 #   GITLAB_URL   base URL of local GitLab (default http://host.docker.internal:8929)
 #   GITLAB_TOKEN personal access token for GitLab API/push
-#                (default glpat-aibotssecrettoken123 from GITLAB.md)
+#                (read from environment or secure config)
 #
 set -u
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GITLAB_URL="${GITLAB_URL:-http://host.docker.internal:8929}"
-GITLAB_TOKEN="${GITLAB_TOKEN:-glpat-aibotssecrettoken123}"
+GITLAB_TOKEN="${GITLAB_TOKEN:-}"
 GITLAB_REMOTE="${GITLAB_REMOTE:-gitlab}"
 BRANCH="bot0001"
 PROJECT_PATH="bot0001/personal"
