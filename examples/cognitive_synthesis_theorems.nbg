@@ -53,3 +53,34 @@ theorem subclass_contraposition :
           fn (hNotB : x in B -> Bot) =>
             fn (hInA : x in A) =>
               hNotB (hSub hInA);
+
+(* 5. Binary Class Union Associativity *)
+theorem union_assoc_elements :
+  forall (A : Class). forall (B : Class). forall (C : Class). forall (x : Class).
+    ((x in A \/ (x in B \/ x in C)) -> ((x in A \/ x in B) \/ x in C))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (C : Class) =>
+        Lam (x : Class) =>
+          fn (h : x in A \/ (x in B \/ x in C)) =>
+            case h of
+              inl hA => inl(inl(hA, x in B), x in C)
+            | inr hBC => case hBC of
+                           inl hB => inl(inr(hB, x in A), x in C)
+                         | inr hC => inr(hC, (x in A \/ x in B));
+
+(* 6. Class Intersection Distributivity over Union *)
+theorem inter_distrib_union :
+  forall (A : Class). forall (B : Class). forall (C : Class). forall (x : Class).
+    ((x in A /\ (x in B \/ x in C)) -> ((x in A /\ x in B) \/ (x in A /\ x in C)))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (C : Class) =>
+        Lam (x : Class) =>
+          fn (h : x in A /\ (x in B \/ x in C)) =>
+            case snd(h) of
+              inl hB => inl(pair(fst(h), hB), (x in A /\ x in C))
+            | inr hC => inr(pair(fst(h), hC), (x in A /\ x in B));
+
