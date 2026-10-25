@@ -1717,4 +1717,38 @@ struct
             EApp (ESnd compr, EPair (hSetZ, disj))
           end)))
 
+  (* Theorem (Russell's Paradox — Non-Set-hood of the Russell Class):          *)
+  (*   forall r:Class. r = { x | x in x -> _|_ } -> Set(r) -> _|_              *)
+  (*   Deduces in pure NBG that the Russell class is strictly a proper class.  *)
+  val proofRussellProper : Expr =
+    let
+      val phi = TArrow (TIn (FVar "x", FVar "x"), TBottom)
+      val russellClass = CKappa ("x", phi)
+      val r = FVar "r"
+      val rInR = TIn (r, r)
+      val compr = EAxCompr ("x", phi, r)
+    in
+      ETLam ("r", ClassSort,
+        ELam ("hDef", TEq (r, russellClass),
+          ELam ("hSetR", TSet r,
+            let
+              val prfNotRInR =
+                ELam ("hIn", rInR,
+                  let
+                    val hInKappa =
+                      ERewrite (EVar "hDef", "c", TIn (r, FVar "c"), EVar "hIn")
+                    val unpacked = EApp (EFst compr, hInKappa)
+                    val notSelf = ESnd unpacked
+                  in
+                    EApp (notSelf, EVar "hIn")
+                  end)
+              val prfInKappa =
+                EApp (ESnd compr, EPair (EVar "hSetR", prfNotRInR))
+              val prfInR =
+                ERewrite (ESym (EVar "hDef"), "c", TIn (r, FVar "c"), prfInKappa)
+            in
+              EApp (prfNotRInR, prfInR)
+            end)))
+    end
+
 end;

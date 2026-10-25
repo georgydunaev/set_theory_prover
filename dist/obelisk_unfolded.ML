@@ -1,6 +1,6 @@
 (**
   obelisk_unfolded.ML — Monolithic Unfolded Obelisk PolyML Source
-  Generated: 2026-10-25 10:19:14Z
+  Generated: 2026-10-25 14:11:38Z
   Target: PolyML 5.9.2 / Native SML 97
   Compiles strictly to check correctness of dependent proofs and types.
 **)
@@ -3439,13 +3439,14 @@ struct
   (* -------------------------------------------------------------------------
      Theorem 3 (pair_injective):
      forall A B C D. pair A B = pair C D -> (A = C /\ B = D)
-     Proof:
+     Constructive Proof:
      Given H : pair A B = pair C D.
-     By Leibniz congruence on pr1: pr1 (pair A B) = pr1 (pair C D).
-     By pr1_pair: A = pr1 (pair A B) and C = pr1 (pair C D), so A = C.
-     By Leibniz congruence on pr2: pr2 (pair A B) = pr2 (pair C D).
-     By pr2_pair: B = pr2 (pair A B) and D = pr2 (pair C D), so B = D.
-     Hence (A = C /\ B = D). Q.E.D.
+     1. Congruence on pr1 gives pr1 (pair A B) = pr1 (pair C D).
+     2. Symmetry on pr1_pair (A, B) gives A = pr1 (pair A B).
+     3. Transitivity with (1) gives A = pr1 (pair C D).
+     4. Transitivity with pr1_pair (C, D) gives A = C.
+     5. Symmetrically for pr2, B = D.
+     6. Pairing yields (A = C /\ B = D) without auxiliary injectivity axioms.
      ------------------------------------------------------------------------- *)
   val pair_inj_prop =
     Pi ("A", tyClass,
@@ -3457,19 +3458,35 @@ struct
               PropAnd (ClassEq (Var "A") (Var "C"))
                       (ClassEq (Var "B") (Var "D")))))))
 
+  val pairAB = App (App (Const "pair", Var "A"), Var "B")
+  val pairCD = App (App (Const "pair", Var "C"), Var "D")
+  val pr1AB = App (Const "pr1", pairAB)
+  val pr1CD = App (Const "pr1", pairCD)
+  val pr2AB = App (Const "pr2", pairAB)
+  val pr2CD = App (Const "pr2", pairCD)
+
+  val pr1_ab = App (App (Const "ax_dunaev_extensional_pr1", Var "A"), Var "B")
+  val pr1_cd = App (App (Const "ax_dunaev_extensional_pr1", Var "C"), Var "D")
+  val pr2_ab = App (App (Const "ax_dunaev_extensional_pr2", Var "A"), Var "B")
+  val pr2_cd = App (App (Const "ax_dunaev_extensional_pr2", Var "C"), Var "D")
+
+  val cong_pr1 = App (App (App (App (Const "eq_cong", pairAB), pairCD), Const "pr1"), Var "h_eq")
+  val sym_pr1_ab = App (App (App (Const "eq_sym", pr1AB), Var "A"), pr1_ab)
+  val step1 = App (App (App (App (App (Const "eq_trans", Var "A"), pr1AB), pr1CD), sym_pr1_ab), cong_pr1)
+  val proof_AC = App (App (App (App (App (Const "eq_trans", Var "A"), pr1CD), Var "C"), step1), pr1_cd)
+
+  val cong_pr2 = App (App (App (App (Const "eq_cong", pairAB), pairCD), Const "pr2"), Var "h_eq")
+  val sym_pr2_ab = App (App (App (Const "eq_sym", pr2AB), Var "B"), pr2_ab)
+  val step2 = App (App (App (App (App (Const "eq_trans", Var "B"), pr2AB), pr2CD), sym_pr2_ab), cong_pr2)
+  val proof_BD = App (App (App (App (App (Const "eq_trans", Var "B"), pr2CD), Var "D"), step2), pr2_cd)
+
   val pair_inj_proof =
     Lam ("A", tyClass,
       Lam ("B", tyClass,
         Lam ("C", tyClass,
           Lam ("D", tyClass,
-            Lam ("h_eq", ClassEq (App (App (Const "pair", Var "A"), Var "B"))
-                                 (App (App (Const "pair", Var "C"), Var "D")),
-              Pair (
-                (* Proof of A = C via pr1 *)
-                App (App (App (App (App (Const "ax_dunaev_inj_left", Var "A"), Var "B"), Var "C"), Var "D"), Var "h_eq"),
-                (* Proof of B = D via pr2 *)
-                App (App (App (App (App (Const "ax_dunaev_inj_right", Var "A"), Var "B"), Var "C"), Var "D"), Var "h_eq")
-              ))))))
+            Lam ("h_eq", ClassEq pairAB pairCD,
+              Pair (proof_AC, proof_BD))))))
 
   (* -------------------------------------------------------------------------
      Theorem 4 (singleton_list_nonempty):
@@ -3490,11 +3507,17 @@ struct
   fun runVerification () =
     let
       val testCtx = [
+        (* Primitives and Equality Foundation *)
+        ("eq_cong", Pi ("X", tyClass, Pi ("Y", tyClass, Pi ("f", Pi ("Z", tyClass, tyClass), Pi ("eq", ClassEq (Var "X") (Var "Y"), ClassEq (App (Var "f", Var "X")) (App (Var "f", Var "Y"))))))),
+        ("eq_sym", Pi ("X", tyClass, Pi ("Y", tyClass, Pi ("eq", ClassEq (Var "X") (Var "Y"), ClassEq (Var "Y") (Var "X"))))),
+        ("eq_trans", Pi ("X", tyClass, Pi ("Y", tyClass, Pi ("Z", tyClass, Pi ("eq1", ClassEq (Var "X") (Var "Y"), Pi ("eq2", ClassEq (Var "Y") (Var "Z"), ClassEq (Var "X") (Var "Z"))))))),
+
+        (* Dunaev Extensional Projections *)
         ("ax_dunaev_extensional_pr1", Pi ("A", tyClass, Pi ("B", tyClass, ClassEq (App (Const "pr1", App (App (Const "pair", Var "A"), Var "B"))) (Var "A")))),
         ("ax_dunaev_extensional_pr2", Pi ("A", tyClass, Pi ("B", tyClass, ClassEq (App (Const "pr2", App (App (Const "pair", Var "A"), Var "B"))) (Var "B")))),
-        ("ax_dunaev_inj_left", Pi ("A", tyClass, Pi ("B", tyClass, Pi ("C", tyClass, Pi ("D", tyClass, Pi ("h", ClassEq (App (App (Const "pair", Var "A"), Var "B")) (App (App (Const "pair", Var "C"), Var "D")), ClassEq (Var "A") (Var "C"))))))),
-        ("ax_dunaev_inj_right", Pi ("A", tyClass, Pi ("B", tyClass, Pi ("C", tyClass, Pi ("D", tyClass, Pi ("h", ClassEq (App (App (Const "pair", Var "A"), Var "B")) (App (App (Const "pair", Var "C"), Var "D")), ClassEq (Var "B") (Var "D"))))))),
         ("ax_dunaev_marker_witness", Pi ("A", tyClass, App (Const "Not", ClassEq (App (Const "singleton_list", Var "A")) (Const "EmptySet")))),
+
+        (* Signature declarations *)
         ("pr1", Pi ("L", tyClass, tyClass)),
         ("pr2", Pi ("L", tyClass, tyClass)),
         ("pair", Pi ("A", tyClass, Pi ("B", tyClass, tyClass))),
@@ -4127,6 +4150,8 @@ structure LCFKernel :> sig
   val impl_intro : form -> thm -> thm
   val gen    : string -> thm -> thm
   val inst   : thm -> string -> form -> thm
+  val spec   : thm -> form -> thm
+  val subst_free : string -> form -> thm -> thm
   val concl  : thm -> form
   val hyps   : thm -> form list
 end =
@@ -4150,6 +4175,14 @@ struct
     | string_of_form (Impl (a, b)) = "(" ^ string_of_form a ^ " -> " ^ string_of_form b ^ ")"
     | string_of_form (Fora (x, a)) = "(forall " ^ x ^ ". " ^ string_of_form a ^ ")"
 
+  fun free_vars (Var y) = [y]
+    | free_vars (In (a, b)) = (free_vars a) @ (free_vars b)
+    | free_vars (Impl (a, b)) = (free_vars a) @ (free_vars b)
+    | free_vars (Fora (y, a)) = List.filter (fn v => v <> y) (free_vars a)
+
+  fun free_in_hyps x hyps =
+    List.exists (fn h => List.exists (fn v => v = x) (free_vars h)) hyps
+
   fun mk_var x = Var x
   fun mk_in a b = In (a, b)
   fun mk_impl a b = Impl (a, b)
@@ -4168,17 +4201,55 @@ struct
   fun impl_intro p (Thm (h, q)) =
       Thm (List.filter (fn x => not (form_eq (x, p))) h, Impl (p, q))
 
+  (* Sound Generalization: Eigenvariable condition prevents unsound quantification *)
   fun gen x (Thm (h, p)) =
-      Thm (h, Fora (x, p))
+      if free_in_hyps x h then
+        raise Fail ("LCFKernel.gen: eigenvariable condition violated: " ^ x ^ " is free in hypotheses")
+      else
+        Thm (h, Fora (x, p))
 
+  fun fresh_var base used =
+    let
+      fun loop i =
+        let val cand = base ^ Int.toString i in
+          if List.exists (fn u => u = cand) used then loop (i + 1) else cand
+        end
+    in
+      if List.exists (fn u => u = base) used then loop 1 else base
+    end
+
+  (* Capture-avoiding substitution *)
   fun subst_form (Var y) x t = if x = y then t else Var y
     | subst_form (In (a, b)) x t = In (subst_form a x t, subst_form b x t)
     | subst_form (Impl (a, b)) x t = Impl (subst_form a x t, subst_form b x t)
-    | subst_form (Fora (y, a)) x t = if x = y then Fora (y, a) else Fora (y, subst_form a x t)
+    | subst_form (Fora (y, a)) x t =
+        if x = y then Fora (y, a)
+        else
+          let val fv_t = free_vars t in
+            if List.exists (fn v => v = y) fv_t andalso List.exists (fn v => v = x) (free_vars a) then
+              let
+                val yprime = fresh_var y (fv_t @ free_vars a)
+                val a_renamed = subst_form a y (Var yprime)
+              in
+                Fora (yprime, subst_form a_renamed x t)
+              end
+            else
+              Fora (y, subst_form a x t)
+          end
 
   fun inst (Thm (h, Fora (x, p))) y t =
-      Thm (h, subst_form p x t)
+      if x = y then
+        Thm (h, subst_form p x t)
+      else
+        raise Fail ("LCFKernel.inst: variable mismatch: quantifier binds '" ^ x ^ "', but inst requested '" ^ y ^ "'")
     | inst _ _ _ = raise Fail "LCFKernel.inst: expected forall theorem"
+
+  fun spec (Thm (h, Fora (x, p))) t =
+      Thm (h, subst_form p x t)
+    | spec _ _ = raise Fail "LCFKernel.spec: expected forall theorem"
+
+  fun subst_free x t (Thm (h, p)) =
+      Thm (List.map (fn hyp => subst_form hyp x t) h, subst_form p x t)
 
   fun concl (Thm (_, c)) = c
   fun hyps (Thm (h, _)) = h
@@ -5905,6 +5976,40 @@ struct
           in
             EApp (ESnd compr, EPair (hSetZ, disj))
           end)))
+
+  (* Theorem (Russell's Paradox — Non-Set-hood of the Russell Class):          *)
+  (*   forall r:Class. r = { x | x in x -> _|_ } -> Set(r) -> _|_              *)
+  (*   Deduces in pure NBG that the Russell class is strictly a proper class.  *)
+  val proofRussellProper : Expr =
+    let
+      val phi = TArrow (TIn (FVar "x", FVar "x"), TBottom)
+      val russellClass = CKappa ("x", phi)
+      val r = FVar "r"
+      val rInR = TIn (r, r)
+      val compr = EAxCompr ("x", phi, r)
+    in
+      ETLam ("r", ClassSort,
+        ELam ("hDef", TEq (r, russellClass),
+          ELam ("hSetR", TSet r,
+            let
+              val prfNotRInR =
+                ELam ("hIn", rInR,
+                  let
+                    val hInKappa =
+                      ERewrite (EVar "hDef", "c", TIn (r, FVar "c"), EVar "hIn")
+                    val unpacked = EApp (EFst compr, hInKappa)
+                    val notSelf = ESnd unpacked
+                  in
+                    EApp (notSelf, EVar "hIn")
+                  end)
+              val prfInKappa =
+                EApp (ESnd compr, EPair (EVar "hSetR", prfNotRInR))
+              val prfInR =
+                ERewrite (ESym (EVar "hDef"), "c", TIn (r, FVar "c"), prfInKappa)
+            in
+              EApp (prfNotRInR, prfInR)
+            end)))
+    end
 
 end;
 (*** END MODULE: nbg_compiler.ML ***)

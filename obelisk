@@ -1,1 +1,6 @@
-/botworkspace/set_theory_prover/obelisk_cli.py
+#!/usr/bin/env bash
+#
+# obelisk — CLI Entry point for Obelisk Proof Assistant & NBG Compiler
+#
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec python3 "${SCRIPT_DIR}/obelisk_cli.py" "$@"

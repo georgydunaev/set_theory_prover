@@ -1,0 +1,55 @@
+(* ========================================================================== *)
+(* examples/cognitive_synthesis_theorems.nbg                                  *)
+(* Constructive Synthesis Proofs in Obelisk NBG Surface Language.             *)
+(* Formally Verified under Native Poly/ML 5.7.1.                              *)
+(* ========================================================================== *)
+
+theory NBG_Predicative;
+
+(* 1. Double Negation Introduction for Sets *)
+theorem double_negation_intro_sets :
+  forall (A : Class).
+    (Set(A) -> ((Set(A) -> Bot) -> Bot))
+=
+  Lam (A : Class) =>
+    fn (a : Set(A)) =>
+      fn (notA : Set(A) -> Bot) =>
+        notA a;
+
+(* 2. Binary Class Intersection Commutativity *)
+theorem inter_comm_elements :
+  forall (A : Class). forall (B : Class). forall (x : Class).
+    ((x in A /\ x in B) -> (x in B /\ x in A))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (x : Class) =>
+        fn (h : x in A /\ x in B) =>
+          pair(snd(h), fst(h));
+
+(* 3. Binary Class Intersection Associativity *)
+theorem inter_assoc_elements :
+  forall (A : Class). forall (B : Class). forall (C : Class). forall (x : Class).
+    (((x in A /\ x in B) /\ x in C) -> (x in A /\ (x in B /\ x in C)))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (C : Class) =>
+        Lam (x : Class) =>
+          fn (h : (x in A /\ x in B) /\ x in C) =>
+            pair(fst(fst(h)), pair(snd(fst(h)), snd(h)));
+
+(* 4. Class Inclusion Contraposition *)
+theorem subclass_contraposition :
+  forall (A : Class). forall (B : Class). forall (x : Class).
+    ((x in A -> x in B) ->
+     ((x in B -> Bot) ->
+      (x in A -> Bot)))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (x : Class) =>
+        fn (hSub : x in A -> x in B) =>
+          fn (hNotB : x in B -> Bot) =>
+            fn (hInA : x in A) =>
+              hNotB (hSub hInA);

@@ -19,6 +19,8 @@ structure LCFKernel :> sig
   val impl_intro : form -> thm -> thm
   val gen    : string -> thm -> thm
   val inst   : thm -> string -> form -> thm
+  val spec   : thm -> form -> thm
+  val subst_free : string -> form -> thm -> thm
   val concl  : thm -> form
   val hyps   : thm -> form list
 end =
@@ -42,6 +44,14 @@ struct
     | string_of_form (Impl (a, b)) = "(" ^ string_of_form a ^ " -> " ^ string_of_form b ^ ")"
     | string_of_form (Fora (x, a)) = "(forall " ^ x ^ ". " ^ string_of_form a ^ ")"
 
+  fun free_vars (Var y) = [y]
+    | free_vars (In (a, b)) = (free_vars a) @ (free_vars b)
+    | free_vars (Impl (a, b)) = (free_vars a) @ (free_vars b)
+    | free_vars (Fora (y, a)) = List.filter (fn v => v <> y) (free_vars a)
+
+  fun free_in_hyps x hyps =
+    List.exists (fn h => List.exists (fn v => v = x) (free_vars h)) hyps
+
   fun mk_var x = Var x
   fun mk_in a b = In (a, b)
   fun mk_impl a b = Impl (a, b)
@@ -60,17 +70,55 @@ struct
   fun impl_intro p (Thm (h, q)) =
       Thm (List.filter (fn x => not (form_eq (x, p))) h, Impl (p, q))
 
+  (* Sound Generalization: Eigenvariable condition prevents unsound quantification *)
   fun gen x (Thm (h, p)) =
-      Thm (h, Fora (x, p))
+      if free_in_hyps x h then
+        raise Fail ("LCFKernel.gen: eigenvariable condition violated: " ^ x ^ " is free in hypotheses")
+      else
+        Thm (h, Fora (x, p))
 
+  fun fresh_var base used =
+    let
+      fun loop i =
+        let val cand = base ^ Int.toString i in
+          if List.exists (fn u => u = cand) used then loop (i + 1) else cand
+        end
+    in
+      if List.exists (fn u => u = base) used then loop 1 else base
+    end
+
+  (* Capture-avoiding substitution *)
   fun subst_form (Var y) x t = if x = y then t else Var y
     | subst_form (In (a, b)) x t = In (subst_form a x t, subst_form b x t)
     | subst_form (Impl (a, b)) x t = Impl (subst_form a x t, subst_form b x t)
-    | subst_form (Fora (y, a)) x t = if x = y then Fora (y, a) else Fora (y, subst_form a x t)
+    | subst_form (Fora (y, a)) x t =
+        if x = y then Fora (y, a)
+        else
+          let val fv_t = free_vars t in
+            if List.exists (fn v => v = y) fv_t andalso List.exists (fn v => v = x) (free_vars a) then
+              let
+                val yprime = fresh_var y (fv_t @ free_vars a)
+                val a_renamed = subst_form a y (Var yprime)
+              in
+                Fora (yprime, subst_form a_renamed x t)
+              end
+            else
+              Fora (y, subst_form a x t)
+          end
 
   fun inst (Thm (h, Fora (x, p))) y t =
-      Thm (h, subst_form p x t)
+      if x = y then
+        Thm (h, subst_form p x t)
+      else
+        raise Fail ("LCFKernel.inst: variable mismatch: quantifier binds '" ^ x ^ "', but inst requested '" ^ y ^ "'")
     | inst _ _ _ = raise Fail "LCFKernel.inst: expected forall theorem"
+
+  fun spec (Thm (h, Fora (x, p))) t =
+      Thm (h, subst_form p x t)
+    | spec _ _ = raise Fail "LCFKernel.spec: expected forall theorem"
+
+  fun subst_free x t (Thm (h, p)) =
+      Thm (List.map (fn hyp => subst_form hyp x t) h, subst_form p x t)
 
   fun concl (Thm (_, c)) = c
   fun hyps (Thm (h, _)) = h

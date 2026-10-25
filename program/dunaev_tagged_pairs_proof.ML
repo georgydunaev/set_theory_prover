@@ -76,13 +76,14 @@ struct
   (* -------------------------------------------------------------------------
      Theorem 3 (pair_injective):
      forall A B C D. pair A B = pair C D -> (A = C /\ B = D)
-     Proof:
+     Constructive Proof:
      Given H : pair A B = pair C D.
-     By Leibniz congruence on pr1: pr1 (pair A B) = pr1 (pair C D).
-     By pr1_pair: A = pr1 (pair A B) and C = pr1 (pair C D), so A = C.
-     By Leibniz congruence on pr2: pr2 (pair A B) = pr2 (pair C D).
-     By pr2_pair: B = pr2 (pair A B) and D = pr2 (pair C D), so B = D.
-     Hence (A = C /\ B = D). Q.E.D.
+     1. Congruence on pr1 gives pr1 (pair A B) = pr1 (pair C D).
+     2. Symmetry on pr1_pair (A, B) gives A = pr1 (pair A B).
+     3. Transitivity with (1) gives A = pr1 (pair C D).
+     4. Transitivity with pr1_pair (C, D) gives A = C.
+     5. Symmetrically for pr2, B = D.
+     6. Pairing yields (A = C /\ B = D) without auxiliary injectivity axioms.
      ------------------------------------------------------------------------- *)
   val pair_inj_prop =
     Pi ("A", tyClass,
@@ -94,19 +95,35 @@ struct
               PropAnd (ClassEq (Var "A") (Var "C"))
                       (ClassEq (Var "B") (Var "D")))))))
 
+  val pairAB = App (App (Const "pair", Var "A"), Var "B")
+  val pairCD = App (App (Const "pair", Var "C"), Var "D")
+  val pr1AB = App (Const "pr1", pairAB)
+  val pr1CD = App (Const "pr1", pairCD)
+  val pr2AB = App (Const "pr2", pairAB)
+  val pr2CD = App (Const "pr2", pairCD)
+
+  val pr1_ab = App (App (Const "ax_dunaev_extensional_pr1", Var "A"), Var "B")
+  val pr1_cd = App (App (Const "ax_dunaev_extensional_pr1", Var "C"), Var "D")
+  val pr2_ab = App (App (Const "ax_dunaev_extensional_pr2", Var "A"), Var "B")
+  val pr2_cd = App (App (Const "ax_dunaev_extensional_pr2", Var "C"), Var "D")
+
+  val cong_pr1 = App (App (App (App (Const "eq_cong", pairAB), pairCD), Const "pr1"), Var "h_eq")
+  val sym_pr1_ab = App (App (App (Const "eq_sym", pr1AB), Var "A"), pr1_ab)
+  val step1 = App (App (App (App (App (Const "eq_trans", Var "A"), pr1AB), pr1CD), sym_pr1_ab), cong_pr1)
+  val proof_AC = App (App (App (App (App (Const "eq_trans", Var "A"), pr1CD), Var "C"), step1), pr1_cd)
+
+  val cong_pr2 = App (App (App (App (Const "eq_cong", pairAB), pairCD), Const "pr2"), Var "h_eq")
+  val sym_pr2_ab = App (App (App (Const "eq_sym", pr2AB), Var "B"), pr2_ab)
+  val step2 = App (App (App (App (App (Const "eq_trans", Var "B"), pr2AB), pr2CD), sym_pr2_ab), cong_pr2)
+  val proof_BD = App (App (App (App (App (Const "eq_trans", Var "B"), pr2CD), Var "D"), step2), pr2_cd)
+
   val pair_inj_proof =
     Lam ("A", tyClass,
       Lam ("B", tyClass,
         Lam ("C", tyClass,
           Lam ("D", tyClass,
-            Lam ("h_eq", ClassEq (App (App (Const "pair", Var "A"), Var "B"))
-                                 (App (App (Const "pair", Var "C"), Var "D")),
-              Pair (
-                (* Proof of A = C via pr1 *)
-                App (App (App (App (App (Const "ax_dunaev_inj_left", Var "A"), Var "B"), Var "C"), Var "D"), Var "h_eq"),
-                (* Proof of B = D via pr2 *)
-                App (App (App (App (App (Const "ax_dunaev_inj_right", Var "A"), Var "B"), Var "C"), Var "D"), Var "h_eq")
-              ))))))
+            Lam ("h_eq", ClassEq pairAB pairCD,
+              Pair (proof_AC, proof_BD))))))
 
   (* -------------------------------------------------------------------------
      Theorem 4 (singleton_list_nonempty):
@@ -127,11 +144,17 @@ struct
   fun runVerification () =
     let
       val testCtx = [
+        (* Primitives and Equality Foundation *)
+        ("eq_cong", Pi ("X", tyClass, Pi ("Y", tyClass, Pi ("f", Pi ("Z", tyClass, tyClass), Pi ("eq", ClassEq (Var "X") (Var "Y"), ClassEq (App (Var "f", Var "X")) (App (Var "f", Var "Y"))))))),
+        ("eq_sym", Pi ("X", tyClass, Pi ("Y", tyClass, Pi ("eq", ClassEq (Var "X") (Var "Y"), ClassEq (Var "Y") (Var "X"))))),
+        ("eq_trans", Pi ("X", tyClass, Pi ("Y", tyClass, Pi ("Z", tyClass, Pi ("eq1", ClassEq (Var "X") (Var "Y"), Pi ("eq2", ClassEq (Var "Y") (Var "Z"), ClassEq (Var "X") (Var "Z"))))))),
+
+        (* Dunaev Extensional Projections *)
         ("ax_dunaev_extensional_pr1", Pi ("A", tyClass, Pi ("B", tyClass, ClassEq (App (Const "pr1", App (App (Const "pair", Var "A"), Var "B"))) (Var "A")))),
         ("ax_dunaev_extensional_pr2", Pi ("A", tyClass, Pi ("B", tyClass, ClassEq (App (Const "pr2", App (App (Const "pair", Var "A"), Var "B"))) (Var "B")))),
-        ("ax_dunaev_inj_left", Pi ("A", tyClass, Pi ("B", tyClass, Pi ("C", tyClass, Pi ("D", tyClass, Pi ("h", ClassEq (App (App (Const "pair", Var "A"), Var "B")) (App (App (Const "pair", Var "C"), Var "D")), ClassEq (Var "A") (Var "C"))))))),
-        ("ax_dunaev_inj_right", Pi ("A", tyClass, Pi ("B", tyClass, Pi ("C", tyClass, Pi ("D", tyClass, Pi ("h", ClassEq (App (App (Const "pair", Var "A"), Var "B")) (App (App (Const "pair", Var "C"), Var "D")), ClassEq (Var "B") (Var "D"))))))),
         ("ax_dunaev_marker_witness", Pi ("A", tyClass, App (Const "Not", ClassEq (App (Const "singleton_list", Var "A")) (Const "EmptySet")))),
+
+        (* Signature declarations *)
         ("pr1", Pi ("L", tyClass, tyClass)),
         ("pr2", Pi ("L", tyClass, tyClass)),
         ("pair", Pi ("A", tyClass, Pi ("B", tyClass, tyClass))),

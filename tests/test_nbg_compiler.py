@@ -73,6 +73,7 @@ class TestNBGCompiler(unittest.TestCase):
         val _ = typeCheck [] proofSelfInSingleton;
         val _ = typeCheck [] proofSelfInSucc;
         val _ = typeCheck [] proofSubSucc;
+        val _ = typeCheck [] proofRussellProper;
 
         (* 1. Soundness: eqType rejects swapped quantifiers *)
         val f_xy = TPi ("x", SetSort, TPi ("y", SetSort, TIn (FVar "x", FVar "y")));
