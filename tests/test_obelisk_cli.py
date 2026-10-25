@@ -72,6 +72,60 @@ class TestObeliskCLI(unittest.TestCase):
         self.assertNotEqual(proc_fail.returncode, 0)
         self.assertIn("STRATIFICATION", proc_fail.stderr)
 
+    def test_cli_status_and_version(self):
+        proc_ver = subprocess.run(
+            [sys.executable, OBELISK_CLI, "--version"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        self.assertEqual(proc_ver.returncode, 0)
+        self.assertIn("Obelisk Proof Assistant", proc_ver.stdout)
+
+        proc_stat = subprocess.run(
+            [sys.executable, OBELISK_CLI, "status", "--json"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        self.assertEqual(proc_stat.returncode, 0)
+        data = json.loads(proc_stat.stdout)
+        self.assertIn("polyml", data)
+        self.assertGreaterEqual(data["theorems_certified"], 30)
+        self.assertEqual(data["stage3_schemas"], 7)
+
+    def test_cli_fuzzy_theorem_resolution(self):
+        # Querying 'cantor' should resolve to 'proofCantorDiagonal'
+        proc = subprocess.run(
+            [sys.executable, OBELISK_CLI, "theorem", "cantor"],
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        self.assertEqual(proc.returncode, 0)
+        self.assertIn("proofCantorDiagonal", proc.stdout)
+
+    def test_cli_welcome_and_verify_alias(self):
+        proc_none = subprocess.run(
+            [sys.executable, OBELISK_CLI],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        self.assertEqual(proc_none.returncode, 0)
+        self.assertIn("Core Commands:", proc_none.stdout)
+
+        proc_ver = subprocess.run(
+            [sys.executable, OBELISK_CLI, "verify", NBG_PROGRAMS, "--json"],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        self.assertEqual(proc_ver.returncode, 0)
+        data = json.loads(proc_ver.stdout)
+        self.assertEqual(data["status"], "PASS")
+
 
 if __name__ == "__main__":
     unittest.main()

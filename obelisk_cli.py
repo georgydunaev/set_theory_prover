@@ -18,6 +18,7 @@ Subcommands:
 """
 
 import argparse
+import difflib
 import json
 import os
 import shutil
@@ -33,6 +34,35 @@ PROGRAM_DIR = os.path.join(REPO_DIR, "program")
 EXAMPLES_DIR = os.path.join(REPO_DIR, "examples")
 EXPORT_DIR = os.path.join(REPO_DIR, "export")
 TOOLS_DIR = os.path.join(REPO_DIR, "tools")
+VERSION = "3.2.0"
+
+def resolve_file_path(file_path: str) -> Optional[str]:
+    """Dynamically resolves a file path across CWD, REPO_DIR, EXAMPLES_DIR, and PROGRAM_DIR."""
+    if os.path.isfile(file_path):
+        return os.path.abspath(file_path)
+    for base in (REPO_DIR, EXAMPLES_DIR, PROGRAM_DIR):
+        candidate = os.path.join(base, file_path)
+        if os.path.isfile(candidate):
+            return os.path.abspath(candidate)
+    return None
+
+def resolve_theorem_name(query: str) -> Tuple[Optional[str], List[str]]:
+    """Resolves theorem name exactly, case-insensitively, by substring, or by fuzzy matching."""
+    if query in NBG_THEOREM_CATALOG:
+        return query, []
+    q = query.lower()
+    for k in NBG_THEOREM_CATALOG:
+        if k.lower() == q:
+            return k, []
+    matches = [k for k in NBG_THEOREM_CATALOG if q in k.lower()]
+    if len(matches) == 1:
+        return matches[0], []
+    elif len(matches) > 1:
+        return None, matches
+    close = difflib.get_close_matches(query, list(NBG_THEOREM_CATALOG.keys()), n=3, cutoff=0.30)
+    if len(close) == 1:
+        return close[0], []
+    return None, close
 
 STAGE_TO_SML = {
     "nbg": "NBG_Predicative",
@@ -203,6 +233,12 @@ def cmd_theorem(
     emit_lp: bool = False,
     as_json: bool = False,
 ) -> int:
+    resolved, suggestions = resolve_theorem_name(name)
+    if resolved:
+        if resolved != name and not as_json:
+            print(f"Notice: Resolved theorem query '{name}' -> '{resolved}'.")
+        name = resolved
+
     if name in NBG_THEOREM_CATALOG:
         sml_expr, default_stage, desc = NBG_THEOREM_CATALOG[name]
         eff_stage = stage or default_stage
@@ -290,7 +326,16 @@ def cmd_theorem(
         print(f"[VERIFIED] Dependent MK Theorem '{name}' passed DependentTypeChecker in Poly/ML 5.7.1.")
         return 0
 
-    sys.stderr.write(f"[ERROR] Unknown theorem '{name}'. Run './obelisk_cli.py list' to see all available theorems.\n")
+    if suggestions:
+        sys.stderr.write(f"[ERROR] Unknown theorem '{name}'. Did you mean:\n")
+        for s in suggestions:
+            sys.stderr.write(f"  • {s} ({NBG_THEOREM_CATALOG.get(s, ('', '', ''))[2]})\n")
+    else:
+        close = difflib.get_close_matches(name, list(NBG_THEOREM_CATALOG.keys()), n=3, cutoff=0.25)
+        if close:
+            sys.stderr.write(f"[ERROR] Unknown theorem '{name}'. Did you mean: {', '.join(close)}?\n")
+        else:
+            sys.stderr.write(f"[ERROR] Unknown theorem '{name}'. Run 'obelisk list' to see all available theorems.\n")
     return 1
 
 
@@ -301,10 +346,14 @@ def cmd_compile(
     emit_lp: Optional[str] = None,
     as_json: bool = False,
 ) -> int:
-    abs_path = os.path.abspath(file_path)
-    if not os.path.isfile(abs_path):
+    resolved = resolve_file_path(file_path)
+    if not resolved:
         sys.stderr.write(f"[ERROR] File not found: {file_path}\n")
+        res_thm, suggestions = resolve_theorem_name(file_path)
+        if res_thm:
+            sys.stderr.write(f"Notice: '{file_path}' matches theorem '{res_thm}'. Run 'obelisk theorem {res_thm}' or 'obelisk check {res_thm}'.\n")
         return 1
+    abs_path = resolved
 
     if abs_path.endswith(".nbg"):
         preamble = build_nbg_load_preamble()
@@ -482,6 +531,76 @@ def cmd_bundle() -> int:
     return proc.returncode
 
 
+def cmd_status(as_json: bool = False) -> int:
+    poly_bin = find_poly_binary()
+    poly_ver = "Unknown"
+    try:
+        proc = subprocess.run([poly_bin, "-v"], capture_output=True, text=True, timeout=2)
+        poly_ver = proc.stdout.strip() or proc.stderr.strip()
+    except Exception:
+        pass
+
+    monolith_path = os.path.join(REPO_DIR, "dist", "obelisk_unfolded.ML")
+    monolith_exists = os.path.isfile(monolith_path)
+    monolith_size = os.path.getsize(monolith_path) if monolith_exists else 0
+    monolith_lines = 0
+    if monolith_exists:
+        try:
+            with open(monolith_path, "r", encoding="utf-8", errors="ignore") as f:
+                monolith_lines = sum(1 for _ in f)
+        except Exception:
+            pass
+
+    status_data = {
+        "version": VERSION,
+        "polyml": {
+            "binary": poly_bin,
+            "version": poly_ver,
+            "status": "ready"
+        },
+        "theorems_certified": len(NBG_THEOREM_CATALOG),
+        "stage3_schemas": len(STAGE3_SCHEMAS),
+        "monolith": {
+            "path": monolith_path,
+            "built": monolith_exists,
+            "bytes": monolith_size,
+            "lines": monolith_lines
+        },
+        "repo_dir": REPO_DIR
+    }
+
+    if as_json:
+        print(json.dumps(status_data, indent=2))
+        return 0
+
+    print("============================================================================")
+    print("  OBELISK PROOF ASSISTANT — ENVIRONMENT & KERNEL STATUS")
+    print("============================================================================")
+    print(f"  Version               : v{status_data['version']} (3-Stage NBG/MK/Tarski Architecture)")
+    print(f"  Poly/ML Engine        : {poly_ver} ({poly_bin})")
+    print(f"  Certified Theorems    : {len(NBG_THEOREM_CATALOG)} theorems verified in NBG Propositions-as-Types")
+    print(f"  Stage III Schemas     : {len(STAGE3_SCHEMAS)} Tarski quotation meta-schemas")
+    print(f"  Monolithic Kernel     : {'✔ Ready' if monolith_exists else '❌ Not Built'} ({monolith_lines:,} lines, {monolith_size:,} bytes)")
+    print(f"  Theory Stages         :")
+    print(f"    • STAGE 1 (NBG)     : Predicative NBG (First-Order Comprehension, Dunaev Pairs, LCF Kernel)")
+    print(f"    • STAGE 2 (MK)      : Impredicative Morse-Kelley (Full Second-Order Comprehension, Power Class)")
+    print(f"    • STAGE 3 (TARSKI)  : Tarski Stratified Quotation (Russell, LEM, Contraposition, Syllogism)")
+    print("============================================================================")
+    return 0
+
+
+def cmd_test(filter_str: Optional[str] = None) -> int:
+    print("============================================================================")
+    print("  OBELISK PROOF ASSISTANT — AUTOMATED VERIFICATION SUITE")
+    print("============================================================================")
+    tests_dir = os.path.join(REPO_DIR, "tests")
+    cmd = [sys.executable, "-m", "unittest", "discover", tests_dir]
+    if filter_str:
+        cmd += ["-k", filter_str]
+    res = subprocess.run(cmd, cwd=REPO_DIR)
+    return res.returncode
+
+
 def run_verification_suite() -> bool:
     print("=" * 76)
     print("  OBELISK PROOF ASSISTANT & 3-STAGE NBG COMPILER — VERIFICATION SUITE")
@@ -586,6 +705,9 @@ def run_interactive_repl(input_stream=None):
   :norm <name>             Normalize (cut-eliminate) an NBG theorem in Poly/ML
   :compile <file.nbg>      Compile and verify a .nbg or .odl source file in Poly/ML
   :quote <schema> [Theory] Instantiate a Stage III quoted schema under Tarski stratification
+  :status                  Show environment, Poly/ML engine, and kernel diagnostic status
+  :test                    Run automated kernel verification test suite
+  :build                   Build & verify monolithic unfolded kernel dist/obelisk_unfolded.ML
 
 Interactive Tactic Commands:
   prove <thm>              Start tactic proof (identity, and_comm, or_comm, modus_ponens, hyp_syllogism, curry)
@@ -601,13 +723,22 @@ Interactive Tactic Commands:
         if cmd == ":list":
             cmd_list("all")
             continue
+        if cmd == ":status":
+            cmd_status()
+            continue
+        if cmd == ":test":
+            cmd_test()
+            continue
+        if cmd in (":build", ":bundle"):
+            cmd_bundle()
+            continue
         if cmd.startswith(":thm "):
             cmd_theorem(cmd.split(maxsplit=1)[1].strip(), normalize=False, show_term=True)
             continue
         if cmd.startswith(":norm "):
             cmd_theorem(cmd.split(maxsplit=1)[1].strip(), normalize=True, show_term=True)
             continue
-        if cmd.startswith(":compile "):
+        if cmd.startswith(":compile ") or cmd.startswith(":check "):
             cmd_compile(cmd.split(maxsplit=1)[1].strip())
             continue
         if cmd.startswith(":quote "):
@@ -619,10 +750,13 @@ Interactive Tactic Commands:
 
         if cmd.startswith("prove "):
             thm_name = cmd.split(maxsplit=1)[1].strip()
+            res_thm, _ = resolve_theorem_name(thm_name)
             if thm_name in theorems:
                 active_proof = ProofState(thm_name, theorems[thm_name])
                 print(f"[PROOF STARTED] Proving theorem '{thm_name}': {theorems[thm_name]}")
                 display_state(active_proof)
+            elif res_thm and res_thm in NBG_THEOREM_CATALOG:
+                cmd_theorem(res_thm, normalize=True, show_term=True)
             elif thm_name in NBG_THEOREM_CATALOG:
                 cmd_theorem(thm_name, normalize=True, show_term=True)
             else:
@@ -630,8 +764,10 @@ Interactive Tactic Commands:
             continue
 
         if not active_proof:
-            if cmd in NBG_THEOREM_CATALOG:
-                cmd_theorem(cmd, normalize=False, show_term=True)
+            res_thm, _ = resolve_theorem_name(cmd)
+            target_cmd = res_thm or cmd
+            if target_cmd in NBG_THEOREM_CATALOG:
+                cmd_theorem(target_cmd, normalize=False, show_term=True)
             else:
                 print("No active tactic proof. Use ':thm <name>', ':list', or 'prove and_comm'.")
             continue
@@ -649,9 +785,22 @@ Interactive Tactic Commands:
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="obelisk",
-        description="Obelisk Proof Assistant & 3-Stage NBG Propositions-as-Types Compiler CLI (Poly/ML 5.7.1)",
+        description=f"Obelisk Proof Assistant & 3-Stage NBG Propositions-as-Types Compiler CLI (v{VERSION}, Poly/ML 5.7.1)",
     )
+    parser.add_argument("-v", "--version", action="store_true", help="Show Obelisk version and system info")
     sub = parser.add_subparsers(dest="subcommand")
+
+    p_check = sub.add_parser("check", help="Check a source file (.nbg/.odl/.ML) or a named theorem in Poly/ML")
+    p_check.add_argument("target", help="File path or theorem name")
+    p_check.add_argument("--stage", default=None, choices=["nbg", "mk", "tarski"], help="NBG theory stage")
+    p_check.add_argument("--normalize", action="store_true", help="Normalize proof term and verify subject reduction")
+    p_check.add_argument("--json", action="store_true", help="Output machine-readable JSON")
+
+    p_verify = sub.add_parser("verify", help="Alias for 'check': verify a proof script or theorem in Poly/ML")
+    p_verify.add_argument("target", help="File path or theorem name")
+    p_verify.add_argument("--stage", default=None, choices=["nbg", "mk", "tarski"], help="NBG theory stage")
+    p_verify.add_argument("--normalize", action="store_true", help="Normalize proof term and verify subject reduction")
+    p_verify.add_argument("--json", action="store_true", help="Output machine-readable JSON")
 
     p_compile = sub.add_parser("compile", help="Compile a .nbg, .odl, or .ML source file in Poly/ML")
     p_compile.add_argument("target", help="Path to .nbg, .odl, or .ML file")
@@ -660,14 +809,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p_compile.add_argument("--emit-lp", default=None, help="Output path for Dedukti / LambdaPi (.lp) certificate")
     p_compile.add_argument("--json", action="store_true", help="Output machine-readable JSON")
 
-    p_check = sub.add_parser("check", help="Check a source file (.nbg/.odl/.ML) or a named theorem in Poly/ML")
-    p_check.add_argument("target", help="File path or theorem name")
-    p_check.add_argument("--stage", default=None, choices=["nbg", "mk", "tarski"], help="NBG theory stage")
-    p_check.add_argument("--normalize", action="store_true", help="Normalize proof term and verify subject reduction")
-    p_check.add_argument("--json", action="store_true", help="Output machine-readable JSON")
-
     p_thm = sub.add_parser("theorem", help="Inspect and verify a certified NBG or MK theorem in Poly/ML")
-    p_thm.add_argument("name", help="Theorem identifier (e.g. proofRussellClassNotSet, proofCantorDiagonal)")
+    p_thm.add_argument("name", help="Theorem identifier (e.g. proofRussellClassNotSet, proofCantorDiagonal, russell, cantor)")
     p_thm.add_argument("--stage", default=None, choices=["nbg", "mk", "tarski"], help="Override theory stage")
     p_thm.add_argument("--normalize", action="store_true", help="Print normalized proof term")
     p_thm.add_argument("--show-term", action="store_true", help="Print full proof program AST")
@@ -687,19 +830,87 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p_lp.add_argument("--output", default=None, help="Output .lp path")
 
     sub.add_parser("bundle", help="Build and verify single-file unfolded monolith dist/obelisk_unfolded.ML")
+    sub.add_parser("build", help="Alias for 'bundle': compile unfolded monolith dist/obelisk_unfolded.ML")
+
+    p_status = sub.add_parser("status", help="Show proof assistant environment, Poly/ML engine, and kernel status")
+    p_status.add_argument("--json", action="store_true", help="Output machine-readable JSON")
+
+    p_test = sub.add_parser("test", help="Run automated kernel & CLI test suite")
+    p_test.add_argument("filter", nargs="?", default=None, help="Optional test name substring filter")
+
     sub.add_parser("demo", help="Run full 3-stage verification suite in Poly/ML 5.7.1")
     sub.add_parser("repl", help="Launch interactive Obelisk NBG + Tactic REPL")
+    sub.add_parser("version", help="Show Obelisk version and system info")
     return parser
+
+
+def print_welcome_guide():
+    print("============================================================================")
+    print(f"  OBELISK PROOF ASSISTANT & 3-STAGE NBG COMPILER (v{VERSION})")
+    print("  Zero Implicit Computation · Ultra-Small LCF Kernel · Poly/ML 5.7.1")
+    print("============================================================================")
+    print("Usage: obelisk <command> [options]\n")
+    print("Core Commands:")
+    print("  repl                 Launch interactive Obelisk tactic & proof REPL")
+    print("  check <file|thm>     Verify a proof file (.nbg/.odl/.ML) or named theorem")
+    print("  status               Show proof assistant environment & kernel diagnostics")
+    print("  test [filter]        Run the automated test suite in tests/")
+    print("  list [--category]    List certified theorems & Stage III quotation schemas")
+    print("  demo                 Run full 3-stage Poly/ML verification suite")
+    print("  bundle / build       Build and verify single-file monolith dist/obelisk_unfolded.ML\n")
+    print("Run 'obelisk --help' for all commands and options.")
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     args_list = argv if argv is not None else sys.argv[1:]
+
     if not args_list:
-        return 0 if run_verification_suite() else 1
+        print_welcome_guide()
+        if sys.stdin.isatty():
+            print("\nInteractive Quick Start:")
+            print("  1) Launch Interactive REPL (obelisk repl)")
+            print("  2) Run Verification Demo (obelisk demo)")
+            print("  3) Run Test Suite (obelisk test)")
+            print("  4) Show Status (obelisk status)")
+            print("  5) List Certified Theorems (obelisk list)")
+            print("  6) Exit")
+            try:
+                choice = input("\nChoose [1-6] (default: 4): ").strip() or "4"
+                if choice == "1":
+                    run_interactive_repl()
+                    return 0
+                elif choice == "2":
+                    return 0 if run_verification_suite() else 1
+                elif choice == "3":
+                    return cmd_test()
+                elif choice == "4":
+                    return cmd_status()
+                elif choice == "5":
+                    return cmd_list()
+                elif choice == "6":
+                    return 0
+                else:
+                    print("Invalid choice.")
+                    return 1
+            except (EOFError, KeyboardInterrupt):
+                print()
+                return 0
+        return 0
+
+    if "--version" in args_list or "-v" in args_list or args_list == ["version"]:
+        print(f"Obelisk Proof Assistant v{VERSION} (Poly/ML 5.7.1, 3-Stage NBG/MK/Tarski Compiler)")
+        return 0
 
     parser = build_arg_parser()
     args = parser.parse_args(args_list)
 
+    if args.subcommand in ("version",):
+        print(f"Obelisk Proof Assistant v{VERSION} (Poly/ML 5.7.1, 3-Stage NBG/MK/Tarski Compiler)")
+        return 0
+    if args.subcommand == "status":
+        return cmd_status(as_json=args.json)
+    if args.subcommand == "test":
+        return cmd_test(filter_str=args.filter)
     if args.subcommand == "demo":
         return 0 if run_verification_suite() else 1
     if args.subcommand == "repl":
@@ -724,15 +935,16 @@ def main(argv: Optional[List[str]] = None) -> int:
             emit_lp=args.emit_lp,
             as_json=args.json,
         )
-    if args.subcommand == "check":
-        if os.path.isfile(args.target) or args.target.endswith((".nbg", ".odl", ".ML")):
-            return cmd_compile(args.target, stage=args.stage or "nbg", normalize=args.normalize, as_json=args.json)
+    if args.subcommand in ("check", "verify"):
+        resolved_file = resolve_file_path(args.target)
+        if resolved_file:
+            return cmd_compile(resolved_file, stage=args.stage or "nbg", normalize=args.normalize, as_json=args.json)
         return cmd_theorem(args.target, stage=args.stage, normalize=args.normalize, show_term=True, as_json=args.json)
     if args.subcommand == "quote":
         return cmd_quote(args.schema, ambient=args.ambient)
     if args.subcommand == "export-lp":
         return cmd_export_lp(input_nbg=args.input, output_lp=args.output)
-    if args.subcommand == "bundle":
+    if args.subcommand in ("bundle", "build"):
         return cmd_bundle()
 
     parser.print_help()

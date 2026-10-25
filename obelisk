@@ -1,6 +1,37 @@
 #!/usr/bin/env bash
 #
-# obelisk — CLI Entry point for Obelisk Proof Assistant & NBG Compiler
+# obelisk — Universal CLI Wrapper for Obelisk Proof Assistant & 3-Stage NBG Compiler
+# Works reliably both inside container (/botworkspace) and on host (~/botworkspaces/bot0003)
 #
+set -euo pipefail
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-exec python3 "${SCRIPT_DIR}/obelisk_cli.py" "$@"
+
+# Search candidate locations for obelisk_cli.py
+CANDIDATES=(
+    "${SCRIPT_DIR}/obelisk_cli.py"
+    "${SCRIPT_DIR}/../set_theory_prover/obelisk_cli.py"
+    "${SCRIPT_DIR}/set_theory_prover/obelisk_cli.py"
+    "/botworkspace/set_theory_prover/obelisk_cli.py"
+    "$(pwd)/set_theory_prover/obelisk_cli.py"
+    "$(pwd)/obelisk_cli.py"
+)
+
+CLI_TARGET=""
+for candidate in "${CANDIDATES[@]}"; do
+    if [ -f "${candidate}" ]; then
+        CLI_TARGET="$(cd "$(dirname "${candidate}")" && pwd)/$(basename "${candidate}")"
+        break
+    fi
+done
+
+if [ -z "${CLI_TARGET}" ]; then
+    echo "❌ Error: Could not locate obelisk_cli.py." >&2
+    echo "Searched locations:" >&2
+    for candidate in "${CANDIDATES[@]}"; do
+        echo "  - ${candidate}" >&2
+    done
+    exit 1
+fi
+
+exec python3 "${CLI_TARGET}" "$@"
