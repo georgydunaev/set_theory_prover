@@ -30,7 +30,9 @@ class TestDemoTypes(unittest.TestCase):
             "type_universal_class_def", "type_subclass_def",
             "type_emptyset_is_subclass_thm", "type_extensionality_axm",
             "type_heredity_axm", "type_exponent_axm", "type_regularity_axm",
-            "type_ord_def", "type_global_choice_axm", "allDemoStatements"
+            "type_ord_def", "type_global_choice_axm", "type_relational_func_def",
+            "type_cif_semantics_def", "type_fif_semantics_def",
+            "mkCIf", "mkFIf", "Sem", "allDemoStatements"
         ]
         for name in expected:
             self.assertIn(name, content, f"Missing {name}")
@@ -60,6 +62,8 @@ class TestDemoTypes(unittest.TestCase):
         self.assertIn("type Ax_heredity", content)
         self.assertIn("type Ax_regularity", content)
         self.assertIn("type Def_ord", content)
+        self.assertIn("type Def_cif_semantics", content)
+        self.assertIn("type Def_fif_semantics", content)
 
 if __name__ == "__main__":
     unittest.main()

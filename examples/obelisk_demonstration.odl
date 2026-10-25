@@ -87,3 +87,16 @@ type Ax_regularity = Pi (X : Class) -> Subclass (Power X) X -> Subclass V X;
 type Def_ord = Pi (A : Class) ->
   (Ord A -> (Trans A * (Pi (B : Class) -> In B A -> Trans B))) *
   ((Trans A * (Pi (B : Class) -> In B A -> Trans B)) -> Ord A);
+
+(* Syntactic Conditional Term Semantics (Question #7 & #10):
+   Sem(CIf P A B) = { x : Class | (Sem P /\ x in A) \/ (~ Sem P /\ x in B) }
+*)
+type Def_cif_semantics = Pi (P : Prop) -> Pi (A : Class) -> Pi (B : Class) ->
+  Eq (Sem (CIf P A B)) (Compr "x" (Class) (Or (Sem P * In (Var "x") A) ((Sem P -> Prop) * In (Var "x") B)));
+
+(* Syntactic Conditional Formula Semantics:
+   Sem(FIf P Q R) <-> (Sem P -> Sem Q) * (~ Sem P -> Sem R)
+*)
+type Def_fif_semantics = Pi (P : Prop) -> Pi (Q : Prop) -> Pi (R : Prop) ->
+  (Sem (FIf P Q R) -> ((Sem P -> Sem Q) * ((Sem P -> Prop) -> Sem R))) *
+  (((Sem P -> Sem Q) * ((Sem P -> Prop) -> Sem R)) -> Sem (FIf P Q R));
