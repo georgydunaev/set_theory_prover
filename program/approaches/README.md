@@ -23,8 +23,8 @@ This directory isolates the historical and exploratory proof assistant approache
 
 ## 2. Isolated Approaches in this Directory
 1. [`early_checker_prototype/`](./early_checker_prototype/):
-   - First-generation classical sequent calculus engine (`checker.ML`, `debrujin.ML`, `copy_content.ML`).
-   - Contains 4,941 lines commented out in dead block comments; completely superseded by `newchecker.ML`.
+   - First-generation classical Morse–Kelley sequent calculus engine (`checker.ML`, `debrujin.ML`, `copy_content.ML`).
+   - **Important Note (Oct 25 User Directive — Problem 7):** The 4,941-line block in `checker.ML` (lines 233–5173) is **good, valuable working code** that had been temporarily commented out for simplicity of development while testing short scratch snippets (`Theory_sig` and `STLC`). It has now been restored (uncommented). In general, the largest commented-out chunks of code in `.ML` files (`checker.ML`, `DEPRECATED/computation-free.ML`, `types/PreChar.ML`, `newchecker.ML`) are good code temporarily commented out during development — never treat them as dead code or delete them.
 2. [`lambda_calculus_strings/`](./lambda_calculus_strings/):
    - Untyped and simply-typed lambda calculus with string AST manipulation (`lang.ML`, `language.ML`, `lambda.ML`, `untyped_lam.ML`, `program.ML`, `QUOTE_SML_DEADEND.ML`, etc.).
    - Explicitly marked as dead-ends / obsolete prototypes prior to the dependent type system.

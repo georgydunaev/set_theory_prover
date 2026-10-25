@@ -38,6 +38,7 @@ fn (A:Type) => (fn x => x) : forall A. A -> A
 
 **)
 
+(* [TEMPORARY SCRATCH EXPERIMENT — commented out to restore the main 4,941-line Morse-Kelley checker body below]
 val q = ref (fn x => x);
 
 fun polyRec x = if x = 0 then [] else polyRec (x - 1);  (* Invalid due to type mismatch in recursive calls *)
@@ -228,9 +229,9 @@ fun main() = (
 
   ()
 );
+*)
 
-
-(******************** TO THE END!
+(* [RESTORED MAIN MORSE-KELLEY SEQUENT CALCULUS CHECKER BODY (4,941 lines) — previously commented out to the end of the file] *)
 
 (**
 l - это аксиомы теории множеств + все текущие предпосылки.
@@ -353,7 +354,7 @@ small experiment END
 **)
 
 
-(***************************************************************************************
+(* [RESTORED FORMATION SECTION OF MORSE-KELLEY SEQUENT CALCULUS CHECKER] *)
 (*** FORMATION ***)
 datatype Variable =
   name of string
@@ -469,8 +470,8 @@ val EmptySet    = CEmptySet   ;
 fun Power t     = CPower t    ;
 fun Image t1 t2 = CImage (t1, t2);
 val Sets        = CSets       ;
-***************************************************************************************)
 
+(* [TEMPORARY STLC EXPERIMENT — commented out to restore the main Morse-Kelley checker body below]
 (** potential future implementation **)
 
 (** Typed variable **)
@@ -670,8 +671,9 @@ fun main() = (
   print_endl "main_end";
   ()
 );
+*)
 
-(************************** TILL THE END
+(* [RESTORED MAIN MORSE-KELLEY SEQUENT CALCULUS CHECKER IMPLEMENTATION (lines 676-5166)] *)
 fun Term_eq (t1:Term) (t2:Term) : bool = (t1 = t2)
 fun   Fm_eq (f1:Fm  ) (f2:Fm  ) : bool = (f1 = f2)
 
@@ -5162,7 +5164,6 @@ thm: (A non-empty) --> (c(A) defined)
 **)
 
 (* (begin of comment was line 4181) *)
-**********)
 
 fun main() = (
   use_color();
@@ -5170,7 +5171,7 @@ fun main() = (
   ()
 );
 
-**********)
+(* End of restored Morse-Kelley sequent calculus checker body *)
 
 
 

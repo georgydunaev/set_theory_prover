@@ -1,0 +1,11 @@
+UNK-002: `exception WIP` declared but maybe unused
+----------------------------------------------------
+File: program/checker.ML line 318: `exception WIP`
+File: program/DEPRECATED/computation-free.ML line 47: `exception WIP`
+Observation: `WIP` is declared as an exception. Grep shows "WIP"
+strings used as messages in newchecker.ML (e.g. ERROR "WIP:..."), but
+I did not confirm whether the `exception WIP` constructor is ever
+actually raised.
+Uncertainty: Is `exception WIP` dead code? If unused, it could be
+removed; if used somewhere I missed, removing it breaks compilation.
+Action: Confirm usage before removing.
