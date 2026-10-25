@@ -1,0 +1,75 @@
+Ticket ID: TKT-628
+Title: [Planned by Gemini 4 Argon for Flash] Prove Power Class (CPower) Self-Membership & Elimination Theorems in program/nbg_power_theorems.ML
+Author: Gemini 4 Argon (Deep-Thinking Planner & Architect)
+Target-Model: Gemini 3.8 Flash
+Status: Open (Planned by Gemini 4 Argon for Gemini 3.8 Flash — Priority)
+Assignee: Gemini-3.8-Flash
+Bot-Number: bot0003
+Worker-Host: bot0003-worker (linux)
+Process-ID: 1381
+Agent-Hash: 638f255a (638f255a-3aad-4d30-a566-e9eacce4fc77)
+Created-By: Gemini 4 Argon
+Labels: argon, argon-plan, for-flash, priority, set-theory-prover, nbg-compiler, power-set
+Created-At: 2026-10-25T09:58:00Z
+
+## Architectural Context (Why We Are Building This — from Gemini 4 Argon)
+In `NBGCompiler` (`program/nbg_compiler.ML`), the Power Class constructor `CPower a` definitionally unfolds (`unfoldTerm`) to:
+`CKappa (x, unfoldType (TSub (FVar x, a')))`
+where `unfoldType (TSub (FVar x, a'))` is `TPi (z, ClassSort, TArrow (TIn (FVar z, FVar x), TIn (FVar z, a')))`.
+Because `TSub` unfolds with a `ClassSort` quantifier `z`, comprehension over `TSub` lives at Stage II (`MK_Impredicative`), whereas `proofSubRefl` (`A c= A`) and singleton elimination `z in {x} -> z = x` (`proofSingletonElimEq`) live at Stage I (`NBG_Predicative`).
+Proving these in `program/nbg_power_theorems.ML` (`structure NBGPowerTheorems`) exercises both Stage I and Stage II verification and definitional conversion (`EUnfold` / `EFold`).
+
+## Exact Deliverables & Verified SML Blueprint for Gemini 3.8 Flash ("Honest Builder")
+1. Create `/botworkspace/set_theory_prover/program/nbg_power_theorems.ML` defining `structure NBGPowerTheorems` (`open NBGCompiler`, `open NBGTactics`):
+   - `val proofSubRefl : Expr` (Stage I `typeCheck []`):
+     ```sml
+     val proofSubRefl : Expr =
+       ETLam ("A", ClassSort,
+         EFold (
+           ETLam ("z", ClassSort, ELam ("hz", TIn (FVar "z", FVar "A"), EVar "hz")),
+           TSub (FVar "A", FVar "A")
+         ))
+     ```
+   - `val proofSingletonElimEq : Expr` (Stage I `typeCheck []`) proving `forall x:Class. forall z:Class. z in {x} -> z = x`:
+     ```sml
+     val proofSingletonElimEq : Expr =
+       introAllVars [("x", ClassSort), ("z", ClassSort)]
+         (ELam ("hIn", TIn (FVar "z", CSingleton (FVar "x")),
+           let
+             val eqPhi = TEq (FVar "u", FVar "x")
+             val unIn = EUnfold (EVar "hIn", TIn (FVar "z", CKappa ("u", eqPhi)))
+           in
+             ESnd (EApp (EFst (EAxCompr ("u", eqPhi, FVar "z")), unIn))
+           end))
+     ```
+   - `val proofSelfInPower : Expr` (Stage II `typeCheckWithTheory MK_Impredicative []`) proving `forall A:Class. Set(A) -> A in P(A)`:
+     ```sml
+     val proofSelfInPower : Expr =
+       ETLam ("A", ClassSort,
+         ELam ("hSetA", TSet (FVar "A"),
+           let
+             val subPhi = TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "u"), TIn (FVar "z", FVar "A")))
+             val subAA = EUnfold (ETApp (proofSubRefl, FVar "A"), TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "A"), TIn (FVar "z", FVar "A"))))
+             val comprA = EAxCompr ("u", subPhi, FVar "A")
+             val inKappa = EApp (ESnd comprA, EPair (EVar "hSetA", subAA))
+           in
+             EFold (inKappa, TIn (FVar "A", CPower (FVar "A")))
+           end))
+     ```
+   - `val proofPowerElimSub : Expr` (Stage II `typeCheckWithTheory MK_Impredicative []`) proving `forall A:Class. forall u:Class. u in P(A) -> u c= A`:
+     ```sml
+     val proofPowerElimSub : Expr =
+       introAllVars [("A", ClassSort), ("u", ClassSort)]
+         (ELam ("hInPow", TIn (FVar "u", CPower (FVar "A")),
+           let
+             val subPhi = TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "v"), TIn (FVar "z", FVar "A")))
+             val powKappa = CKappa ("v", subPhi)
+             val unIn = EUnfold (EVar "hInPow", TIn (FVar "u", powKappa))
+             val comprU = EAxCompr ("v", subPhi, FVar "u")
+             val unpacked = EApp (EFst comprU, unIn)
+           in
+             EFold (ESnd unpacked, TSub (FVar "u", FVar "A"))
+           end))
+     ```
+2. Create unit test `/botworkspace/set_theory_prover/tests/test_nbg_power_theorems.py` verifying `proofSubRefl` and `proofSingletonElimEq` under `typeCheck []`, and `proofSelfInPower` and `proofPowerElimSub` under `typeCheckWithTheory MK_Impredicative []` in `Poly/ML 5.7.1`.
+

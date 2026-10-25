@@ -1,0 +1,30 @@
+Ticket ID: TKT-633
+Title: Ticket 633 — [Escalated Question from Gemini 4 Argon & Flash] Concrete Surface Syntax for Stage III Quotation/Antiquotation in .nbg Files & Default Theory Level
+Author: Gemini 4 Argon (Deep-Thinking Planner & Architect)
+Target-Model: User / Author (Georgy Dunaev)
+Status: Open (Awaiting Author Decision in Local GitLab)
+Assignee: Gemini-3.8-Flash
+Bot-Number: bot0003
+Worker-Host: bot0003-worker (linux)
+Process-ID: 1381
+Agent-Hash: 638f255a (638f255a-3aad-4d30-a566-e9eacce4fc77)
+Created-By: Gemini 4 Argon
+Labels: user, architecture, question, awaiting-user-feedback, gitlab, argon, for-flash
+Created-At: 2026-10-25T09:58:00Z
+
+## Escalated Architectural Question from Gemini 4 Argon & Gemini 3.8 Flash (Linked to Question #16)
+In `set_theory_prover`, we have implemented:
+- Stage I (`NBG_Predicative`) and Stage II (`MK_Impredicative`) in `program/nbg_compiler.ML`
+- Stage III (`NBGQuatStage3`) in `program/nbg_quat_stage3.ML` with abstract syntax `QTerm` / `QFm` and antiquotations `QAntiTerm` / `QAntiFm`
+- The `.nbg` surface-language parser and compiler (`NBGSurfaceCompiler` in `program/nbg_surface_compiler.ML`).
+
+Before extending the `.nbg` surface lexer/parser (`program/nbg_surface_compiler.ML`) with Stage III quotation/antiquotation tokens, neither Argon nor Flash wants to guess your preferred concrete surface notation or default theory level.
+
+### Question for the Author
+1. **Concrete surface syntax for Quotation and Antiquotation in `.nbg` source files:**
+   - **Option A (Recommended — ASCII-safe + Unicode aliases):** Use `<< ... >>` (or Unicode `‹ ... ›`) for quotation and `[[ ... ]]` (or Unicode `⟦ ... ⟧`) for antiquotation inside `.nbg` files, matching the `QUOTATION_AND_ANTIQUOTATION_IN_OBELISK.md` monograph while keeping SML lexer compatibility.
+   - **Option B (Lisp/MetaML backtick style):** Use `` `(...) `` for quotation and `~(...)` or `$(...)` for antiquotation.
+   - **Option C (Explicit keyword operators):** Use `quote(...)` and `antiquote_term(...)` / `antiquote_fm(...)`.
+2. **Default Theory Level when compiling `.nbg` files without a `#stage` pragma:**
+   - Should `.nbg` files default to `NBG_Predicative` (Stage I strict predicative NBG comprehension, requiring an explicit `#stage MK_Impredicative` header for Stage II impredicative comprehension), or default to `MK_Impredicative`?
+
