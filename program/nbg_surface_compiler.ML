@@ -904,4 +904,23 @@ struct
       compileSurfaceString content
     end
 
+  val compileFile = compileSurfaceFile
+
+  fun extractVerifiedTheoremTerms (path: string) : (string * Expr) list =
+    let
+      val inStream = TextIO.openIn path
+      val content = TextIO.inputAll inStream
+      val _ = TextIO.closeIn inStream
+      val toks = tokenize content
+      val decls = parseProgram toks
+      fun collect [] acc = List.rev acc
+        | collect (TheoryDirective _ :: ds) acc = collect ds acc
+        | collect (TheoremDecl { name, proofTerm, ... } :: ds) acc =
+            collect ds ((name, proofTerm) :: acc)
+    in
+      case compileSurfaceString content of
+        SurfaceCompileSuccess _ => collect decls []
+      | SurfaceCompileFailure err => raise TypeError err
+    end
+
 end;

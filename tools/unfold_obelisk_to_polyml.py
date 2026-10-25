@@ -46,9 +46,13 @@ ORDERED_MODULES = [
     "dunaev_pairs.ML",
     "lcf.ML",
     "nbg_compiler.ML",
-    "nbg_quat_stage3.ML",
-    "nbg_surface_compiler.ML",
     "nbg_tactics.ML",
+    "nbg_functions.ML",
+    "nbg_power_theorems.ML",
+    "nbg_regularity.ML",
+    "nbg_quat_stage3.ML",
+    "nbg_quat_ext.ML",
+    "nbg_surface_compiler.ML",
     "nbg_dedukti_exporter.ML"
 ]
 

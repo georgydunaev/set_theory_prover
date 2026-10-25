@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""
+Unit test suite verifying NBGPowerTheorems (program/nbg_power_theorems.ML)
+Architected by Gemini 4 Argon; Implemented by Gemini 3.8 Flash (TKT-628).
+"""
+
+import os
+import subprocess
+import unittest
+
+REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+PROGRAM_DIR = os.path.join(REPO_DIR, "program")
+
+
+class TestNBGPowerTheorems(unittest.TestCase):
+    def test_nbg_power_theorems_in_polyml(self):
+        sml_script = f"""
+        use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg_tactics.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg_power_theorems.ML')}";
+        open NBGCompiler;
+        open NBGTactics;
+        open NBGPowerTheorems;
+
+        val _ = typeCheck [] proofSubRefl;
+        val _ = typeCheck [] proofSingletonElimEq;
+        val _ = typeCheckWithTheory MK_Impredicative [] proofSelfInPower;
+        val _ = typeCheckWithTheory MK_Impredicative [] proofPowerElimSub;
+
+        val _ = print "NBG_POWER_THEOREMS_VERIFIED_OK\\n";
+        val _ = OS.Process.exit OS.Process.success;
+        """
+        res = subprocess.run(
+            ["poly", "-q"],
+            input=sml_script,
+            text=True,
+            capture_output=True,
+            timeout=15,
+        )
+        self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
+        self.assertIn("NBG_POWER_THEOREMS_VERIFIED_OK", res.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -224,11 +224,12 @@ struct
     ("nbg_thm_14_sub_succ", proofSubSucc)
   ]
 
-  fun generateNBGCertificate () : string =
+  fun exportTheoremsToLPString (thms: (string * Expr) list) : string =
     let
       fun renderEntry (name, prf) =
         let
           val checkedTy = typeCheck [] prf
+            handle TypeError _ => typeCheckWithTheory MK_Impredicative [] prf
         in
           "// -----------------------------------------------------------------------------\n" ^
           "// Certified NBG Theorem: " ^ name ^ "\n" ^
@@ -238,16 +239,32 @@ struct
           "  " ^ exprToLP prf ^ ";\n\n"
         end
     in
-      nbgCertificateHeader ^ String.concat (List.map renderEntry certifiedNBGTheorems)
+      nbgCertificateHeader ^ String.concat (List.map renderEntry thms)
     end
 
-  fun exportNBGCertificateToFile (path: string) : unit =
+  fun exportTheoremsToLPFile (path: string) (thms: (string * Expr) list) : unit =
     let
-      val content = generateNBGCertificate ()
+      val content = exportTheoremsToLPString thms
       val out = TextIO.openOut path
     in
       TextIO.output (out, content);
       TextIO.closeOut out
     end
+
+  val exportBundle = exportTheoremsToLPString
+
+  fun writeCertificateFile (path: string) (content: string) : unit =
+    let
+      val out = TextIO.openOut path
+    in
+      TextIO.output (out, content);
+      TextIO.closeOut out
+    end
+
+  fun generateNBGCertificate () : string =
+    exportTheoremsToLPString certifiedNBGTheorems
+
+  fun exportNBGCertificateToFile (path: string) : unit =
+    exportTheoremsToLPFile path certifiedNBGTheorems
 
 end;

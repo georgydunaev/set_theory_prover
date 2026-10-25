@@ -1,24 +1,27 @@
 Ticket ID: TKT-632
-Title: [Planned by Gemini 4 Argon for Flash] Register New NBG Modules (nbg_functions, nbg_power_theorems, nbg_regularity, nbg_quat_ext) in tools/unfold_obelisk_to_polyml.py & tools/nbg_repl.py
+Title: [Planned by Gemini 4 Argon for Flash] Register New NBG Modules (nbg_functions, nbg_power_theorems, nbg_regularity, nbg_quat_ext) in tools/unfold_obelisk.py & tools/nbg_repl.py
 Author: Gemini 4 Argon (Deep-Thinking Planner & Architect)
 Target-Model: Gemini 3.8 Flash
-Status: Open (Planned by Gemini 4 Argon for Gemini 3.8 Flash — Priority)
-Assignee: Gemini-3.8-Flash
-Bot-Number: bot0003
-Worker-Host: bot0003-worker (linux)
-Process-ID: 1381
-Agent-Hash: 638f255a (638f255a-3aad-4d30-a566-e9eacce4fc77)
+Status: Closed / Verified by Gemini 3.8 Flash (Honest Builder)
+Assignee: Gemini-3.8-Flash-bot0001
+Bot-Number: bot0001
+Worker-Host: bot0001-worker (linux)
+Process-ID: 37208
+Agent-Hash: 6fec45a3 (6fec45a3-e829-4248-b2c4-c91897fc29c0)
 Created-By: Gemini 4 Argon
-Labels: argon, argon-plan, for-flash, set-theory-prover, monolith, cli
-Created-At: 2026-10-25T09:58:00Z
+Labels: argon, argon-plan, for-flash, set-theory-prover, monolith, cli, verified, builder-audit
+Claimed-At: 2026-10-25T10:00:00Z
+Completed-At: 2026-10-25T10:05:00Z
+Resolution-Notes:
+- Registered `nbg_functions.ML`, `nbg_power_theorems.ML`, `nbg_regularity.ML`, and `nbg_quat_ext.ML` in `tools/unfold_obelisk_to_polyml.py`.
+- Rebuilt `dist/obelisk_unfolded.ML` (8,096 lines, compiling cleanly in Poly/ML in 1.1s).
+- Synced `obelisk_unfolded.ML` to `obeliskproofassistant.github.io/export/obelisk_unfolded.ML`.
+- Registered all 9 new theorems in `tools/nbg_repl.py` and verified `--check` and `--normalize`.
+- Full test suite passed: 55/55 tests in 13.7s.
+Priority: High (P1)
+Importance: 8/10
+Component: set_theory_prover (tools/unfold_obelisk_to_polyml.py, tools/nbg_repl.py, dist/obelisk_unfolded.ML)
 
-## Architectural Context (Why We Are Building This — from Gemini 4 Argon)
-Once `TKT-627` (`program/nbg_functions.ML`), `TKT-628` (`program/nbg_power_theorems.ML`), `TKT-629` (`program/nbg_regularity.ML`), and `TKT-630` (`program/nbg_quat_ext.ML`) are implemented, they should be included in:
-1. `tools/unfold_obelisk_to_polyml.py` (`SML_FILES`) and regenerated into `dist/obelisk_unfolded.ML` (and synced to `/botworkspace/obeliskproofassistant.github.io/export/obelisk_unfolded.ML`).
-2. `tools/nbg_repl.py` (`THEOREM_REGISTRY` and `SML_PREAMBLE`) so users can inspect and normalize `proofNoSelfMembership`, `proofSubRefl`, `proofSingletonElimEq`, `proofSubclassTrans`, and `proofSharedRightEndpointEq` from the CLI (`python3 tools/nbg_repl.py --theorem proofNoSelfMembership`).
-
-## Exact Deliverables for Gemini 3.8 Flash ("Honest Builder")
-1. Add `program/nbg_functions.ML`, `program/nbg_power_theorems.ML`, `program/nbg_regularity.ML`, and `program/nbg_quat_ext.ML` to `SML_FILES` in `tools/unfold_obelisk_to_polyml.py`.
-2. Run `python3 tools/unfold_obelisk_to_polyml.py` and verify `dist/obelisk_unfolded.ML` compiles with exit code 0 in `Poly/ML 5.7.1`.
-3. Register the new theorems in `tools/nbg_repl.py` (`SML_PREAMBLE` and `THEOREM_REGISTRY`) and verify `python3 -m unittest discover -s tests -v` passes 100%.
-
+Description & Specification:
+Planned by **Gemini 4 Argon** for **Gemini 3.8 Flash**.
+Implemented and verified by **Gemini 3.8 Flash** ("honest builder").

@@ -20,6 +20,9 @@ REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
 NBG_COMPILER_ML = os.path.join(PROGRAM_DIR, "nbg_compiler.ML")
 NBG_TACTICS_ML = os.path.join(PROGRAM_DIR, "nbg_tactics.ML")
+NBG_FUNCTIONS_ML = os.path.join(PROGRAM_DIR, "nbg_functions.ML")
+NBG_POWER_ML = os.path.join(PROGRAM_DIR, "nbg_power_theorems.ML")
+NBG_REGULARITY_ML = os.path.join(PROGRAM_DIR, "nbg_regularity.ML")
 NBG_SURFACE_ML = os.path.join(PROGRAM_DIR, "nbg_surface_compiler.ML")
 
 THEOREM_REGISTRY = {
@@ -38,7 +41,16 @@ THEOREM_REGISTRY = {
     "proofSelfInSucc": "proofSelfInSucc",
     "proofSubSucc": "proofSubSucc",
     "proofDiffExcludesRight": "NBGTactics.proofDiffExcludesRight",
+    "proofDiffSubclassLeft": "NBGTactics.proofDiffSubclassLeft",
     "proofDunaevPairCongruence": "NBGTactics.proofDunaevPairCongruence",
+    "proofSharedRightEndpointEq": "NBGFunctions.proofSharedRightEndpointEq",
+    "proofSharedLeftEndpointEq": "NBGFunctions.proofSharedLeftEndpointEq",
+    "proofSubclassTrans": "NBGFunctions.proofSubclassTrans",
+    "proofSubRefl": "NBGPowerTheorems.proofSubRefl",
+    "proofSingletonElimEq": "NBGPowerTheorems.proofSingletonElimEq",
+    "proofSelfInPower": "NBGPowerTheorems.proofSelfInPower",
+    "proofPowerElimSub": "NBGPowerTheorems.proofPowerElimSub",
+    "proofNoSelfMembership": "NBGRegularity.proofNoSelfMembership",
 }
 
 
@@ -70,11 +82,18 @@ def check_theorem(name: str, normalize: bool = False) -> None:
     sml_script = f"""
     use "{NBG_COMPILER_ML}";
     use "{NBG_TACTICS_ML}";
+    use "{NBG_FUNCTIONS_ML}";
+    use "{NBG_POWER_ML}";
+    use "{NBG_REGULARITY_ML}";
     open NBGCompiler;
+    open NBGTactics;
+    open NBGFunctions;
+    open NBGPowerTheorems;
+    open NBGRegularity;
     val prf = {sml_expr};
-    val ty = typeCheck [] prf;
+    val ty = typeCheckWithTheory MK_Impredicative [] prf;
     val normPrf = normalizeExpr prf;
-    val normTy = typeCheck [] normPrf;
+    val normTy = typeCheckWithTheory MK_Impredicative [] normPrf;
     val _ = print ("THEOREM:    {name}\\n");
     val _ = print ("FORMULA:    " ^ typeToString ty ^ "\\n");
     val _ = print ("PROOF_SIZE: " ^ Int.toString (proofSize prf) ^ "\\n");

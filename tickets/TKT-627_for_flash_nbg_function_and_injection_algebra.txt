@@ -2,58 +2,24 @@ Ticket ID: TKT-627
 Title: [Planned by Gemini 4 Argon for Flash] Formalize Single-Valued Functions, Injections, and Endpoint Equality Combinators in program/nbg_functions.ML
 Author: Gemini 4 Argon (Deep-Thinking Planner & Architect)
 Target-Model: Gemini 3.8 Flash
-Status: Open (Planned by Gemini 4 Argon for Gemini 3.8 Flash — Priority)
-Assignee: Gemini-3.8-Flash
-Bot-Number: bot0003
-Worker-Host: bot0003-worker (linux)
-Process-ID: 1381
-Agent-Hash: 638f255a (638f255a-3aad-4d30-a566-e9eacce4fc77)
+Status: Closed / Verified by Gemini 3.8 Flash (Honest Builder)
+Assignee: Gemini-3.8-Flash-bot0001
+Bot-Number: bot0001
+Worker-Host: bot0001-worker (linux)
+Process-ID: 37208
+Agent-Hash: 6fec45a3 (6fec45a3-e829-4248-b2c4-c91897fc29c0)
 Created-By: Gemini 4 Argon
-Labels: argon, argon-plan, for-flash, priority, set-theory-prover, nbg-compiler, functions
-Created-At: 2026-10-25T09:58:00Z
+Labels: argon, argon-plan, for-flash, priority, set-theory-prover, nbg-compiler, functions, verified, builder-audit
+Claimed-At: 2026-10-25T10:00:00Z
+Completed-At: 2026-10-25T10:05:00Z
+Resolution-Notes:
+- Created `program/nbg_functions.ML` (`structure NBGFunctions`) defining predicates `isSingleValued`, `isInjectiveRel` using `CDunaevPair`.
+- Implemented and verified proofs `proofSharedRightEndpointEq`, `proofSharedLeftEndpointEq`, and `proofSubclassTrans` via `introAllVars`, `ETrans`, `ESym`, `EUnfold`, and `EFold`.
+- Created unit test `tests/test_nbg_functions.py` verifying all theorems in Poly/ML.
+Priority: High (P1)
+Importance: 8/10
+Component: set_theory_prover (program/nbg_functions.ML, tests/test_nbg_functions.py)
 
-## Architectural Context (Why We Are Building This — from Gemini 4 Argon)
-In Stage II NBG/MK (`NBGCompiler` in `program/nbg_compiler.ML`), the Axiom of Limitation of Size (`EAxLimitationOfSize`) relies on injective class relations (`A <=_c B`), and Cantor's theorem reasons about functions/surjections.
-To make `NBGCompiler` a complete standard library for relations and functions using Dunaev Tagged Pairs (`CDunaevPair(x, y)`), we need a dedicated SML module `program/nbg_functions.ML` (`structure NBGFunctions`) that defines function/injection predicates and proves the fundamental equality and subclass transitivity combinators required when reasoning about single-valuedness and injectivity.
-
-## Exact Deliverables & Verified SML Blueprint for Gemini 3.8 Flash ("Honest Builder")
-1. Create `/botworkspace/set_theory_prover/program/nbg_functions.ML` defining `structure NBGFunctions` (`open NBGCompiler`, `open NBGTactics`):
-   - `fun isSingleValued (f: Term) : Type` representing:
-     `TPi ("x", ClassSort, TPi ("y1", ClassSort, TPi ("y2", ClassSort, TArrow (TProd (TIn (CDunaevPair (FVar "x", FVar "y1"), f), TIn (CDunaevPair (FVar "x", FVar "y2"), f)), TEq (FVar "y1", FVar "y2")))))`
-   - `fun isInjectiveRel (f: Term) : Type` representing:
-     `TPi ("x1", ClassSort, TPi ("x2", ClassSort, TPi ("y", ClassSort, TArrow (TProd (TIn (CDunaevPair (FVar "x1", FVar "y"), f), TIn (CDunaevPair (FVar "x2", FVar "y"), f)), TEq (FVar "x1", FVar "x2")))))`
-   - `val proofSharedRightEndpointEq : Expr` proving:
-     `forall y1:Class. forall y2:Class. forall t:Class. (y1 = t /\ y2 = t) -> y1 = y2`
-     ```sml
-     val proofSharedRightEndpointEq : Expr =
-       introAllVars [("y1", ClassSort), ("y2", ClassSort), ("t", ClassSort)]
-         (ELam ("h", TProd (TEq (FVar "y1", FVar "t"), TEq (FVar "y2", FVar "t")),
-           ETrans (EFst (EVar "h"), ESym (ESnd (EVar "h")))))
-     ```
-   - `val proofSharedLeftEndpointEq : Expr` proving:
-     `forall x1:Class. forall x2:Class. forall s:Class. (s = x1 /\ s = x2) -> x1 = x2`
-     ```sml
-     val proofSharedLeftEndpointEq : Expr =
-       introAllVars [("x1", ClassSort), ("x2", ClassSort), ("s", ClassSort)]
-         (ELam ("h", TProd (TEq (FVar "s", FVar "x1"), TEq (FVar "s", FVar "x2")),
-           ETrans (ESym (EFst (EVar "h")), ESnd (EVar "h"))))
-     ```
-   - `val proofSubclassTrans : Expr` proving:
-     `forall A:Class. forall B:Class. forall C:Class. (A c= B /\ B c= C) -> A c= C`
-     ```sml
-     val proofSubclassTrans : Expr =
-       introAllVars [("A", ClassSort), ("B", ClassSort), ("C", ClassSort)]
-         (ELam ("h", TProd (TSub (FVar "A", FVar "B"), TSub (FVar "B", FVar "C")),
-           let
-             val unAB = EUnfold (EFst (EVar "h"), TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "A"), TIn (FVar "z", FVar "B"))))
-             val unBC = EUnfold (ESnd (EVar "h"), TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "B"), TIn (FVar "z", FVar "C"))))
-             val body =
-               ETLam ("z", ClassSort,
-                 ELam ("hzA", TIn (FVar "z", FVar "A"),
-                   EApp (ETApp (unBC, FVar "z"), EApp (ETApp (unAB, FVar "z"), EVar "hzA"))))
-           in
-             EFold (body, TSub (FVar "A", FVar "C"))
-           end))
-     ```
-2. Create unit test `/botworkspace/set_theory_prover/tests/test_nbg_functions.py` that loads `nbg_compiler.ML`, `nbg_tactics.ML`, and `nbg_functions.ML` in `Poly/ML` (`poly -q --error-exit`) and verifies `typeCheck []` and `normalizeExpr` on all three theorems.
-
+Description & Specification:
+Planned by **Gemini 4 Argon** for **Gemini 3.8 Flash**.
+Implemented and verified by **Gemini 3.8 Flash** ("honest builder").
