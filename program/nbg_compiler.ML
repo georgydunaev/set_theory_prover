@@ -1751,4 +1751,50 @@ struct
             end)))
     end
 
+  (* Theorem (Subclass Antisymmetry via Extensionality):                       *)
+  (*   forall X:Class. forall Y:Class.                                         *)
+  (*     (forall z:Set. z in X -> z in Y) ->                                   *)
+  (*     (forall z:Set. z in Y -> z in X) -> X = Y                             *)
+  val proofSubclassAntisym : Expr =
+    ETLam ("X", ClassSort,
+      ETLam ("Y", ClassSort,
+        ELam ("hSubXY", TPi ("z", SetSort, TArrow (TIn (FVar "z", FVar "X"), TIn (FVar "z", FVar "Y"))),
+          ELam ("hSubYX", TPi ("z", SetSort, TArrow (TIn (FVar "z", FVar "Y"), TIn (FVar "z", FVar "X"))),
+            let
+              val axExt = EAxiom ("ax_extensionality", axExtensionality)
+              val extXY = ETApp (ETApp (axExt, FVar "X"), FVar "Y")
+              val prem =
+                ETLam ("z", SetSort,
+                  EPair (
+                    ETApp (EVar "hSubXY", FVar "z"),
+                    ETApp (EVar "hSubYX", FVar "z")
+                  ))
+            in
+              EApp (extXY, prem)
+            end))))
+
+  (* Theorem (Empty Set Uniqueness via Extensionality):                        *)
+  (*   forall e1:Class. forall e2:Class.                                       *)
+  (*     (forall z:Set. z in e1 -> _|_) ->                                     *)
+  (*     (forall z:Set. z in e2 -> _|_) -> e1 = e2                             *)
+  val proofEmptySetUnique : Expr =
+    ETLam ("e1", ClassSort,
+      ETLam ("e2", ClassSort,
+        ELam ("hEmp1", TPi ("z", SetSort, TArrow (TIn (FVar "z", FVar "e1"), TBottom)),
+          ELam ("hEmp2", TPi ("z", SetSort, TArrow (TIn (FVar "z", FVar "e2"), TBottom)),
+            let
+              val axExt = EAxiom ("ax_extensionality", axExtensionality)
+              val extE1E2 = ETApp (ETApp (axExt, FVar "e1"), FVar "e2")
+              val prem =
+                ETLam ("z", SetSort,
+                  EPair (
+                    ELam ("hIn1", TIn (FVar "z", FVar "e1"),
+                      EAbort (EApp (ETApp (EVar "hEmp1", FVar "z"), EVar "hIn1"), TIn (FVar "z", FVar "e2"))),
+                    ELam ("hIn2", TIn (FVar "z", FVar "e2"),
+                      EAbort (EApp (ETApp (EVar "hEmp2", FVar "z"), EVar "hIn2"), TIn (FVar "z", FVar "e1")))
+                  ))
+            in
+              EApp (extE1E2, prem)
+            end))))
+
 end;
