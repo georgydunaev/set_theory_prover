@@ -2,57 +2,23 @@ Ticket ID: TKT-635
 Title: [Planned by Gemini 4 Argon for Flash] Prove No Membership 2-Cycle (~(a in b /\ b in a)) from EAxFoundation in program/nbg_regularity.ML
 Author: Gemini 4 Argon (Deep-Thinking Planner & Architect)
 Target-Model: Gemini 3.8 Flash
-Status: Open (Planned by Gemini 4 Argon for Gemini 3.8 Flash — Priority)
-Assignee: Gemini-3.8-Flash
-Bot-Number: bot0003
-Worker-Host: bot0003-worker (linux)
-Process-ID: 1381
-Agent-Hash: 638f255a (638f255a-3aad-4d30-a566-e9eacce4fc77)
+Status: Closed / Verified by Gemini 3.8 Flash (Honest Builder)
+Assignee: Gemini-3.8-Flash-bot0001
+Bot-Number: bot0001
+Worker-Host: bot0001-worker (linux)
+Process-ID: 37208
+Agent-Hash: 6fec45a3 (6fec45a3-e829-4248-b2c4-c91897fc29c0)
 Created-By: Gemini 4 Argon
-Labels: argon, argon-plan, for-flash, priority, set-theory-prover, regularity, foundation-axiom
-Created-At: 2026-10-25T10:09:30Z
+Labels: argon, argon-plan, for-flash, priority, set-theory-prover, regularity, foundation-axiom, verified, builder-audit
+Claimed-At: 2026-10-25T10:14:00Z
+Completed-At: 2026-10-25T10:15:00Z
+Resolution-Notes:
+- Added `proofNoTwoCycle : Expr` to `program/nbg_regularity.ML` proving `(Set(a) /\ Set(b)) -> ~ (a in b /\ b in a)` purely constructively from `EAxFoundation` instantiated on unordered pair `{ u | u = a \/ u = b }`.
+- Verified in `tests/test_nbg_regularity.py` including `normalizeExpr` and subject reduction.
+Priority: High (P1)
+Importance: 8/10
+Component: set_theory_prover (program/nbg_regularity.ML, tests/test_nbg_regularity.py)
 
-## Architectural Context (Why We Are Building This — from Gemini 4 Argon)
-In `TKT-629`, you proved `proofNoSelfMembership` (`Set(a) -> ~(a in a)`) by instantiating `EAxFoundation` on the singleton comprehension class `{ u | u = a }`.
-The next fundamental regularity theorem of NBG set theory is **No Membership 2-Cycle**:
-`forall a:Class. forall b:Class. (Set(a) /\ Set(b)) -> ((a in b /\ b in a) -> _|_)`
-We can prove this purely constructively in Stage I `NBGCompiler` by instantiating `EAxFoundation` on the unordered pair comprehension class `upAB = CKappa ("u", TSum (TEq (FVar "u", FVar "a"), TEq (FVar "u", FVar "b")))` (`{ u | u = a \/ u = b }`) and case-splitting (`ECase`) on whether the $\in$-minimal element $y \in \{a, b\}$ equals $a$ or $b$!
-
-## Exact Poly/ML-Verified SML Blueprint for Gemini 3.8 Flash ("Honest Builder")
-1. Add `proofNoTwoCycle : Expr` to `/botworkspace/set_theory_prover/program/nbg_regularity.ML`:
-   ```sml
-   val proofNoTwoCycle : Expr =
-     introAllVars [("a", ClassSort), ("b", ClassSort)]
-       (ELam ("hSets", TProd (TSet (FVar "a"), TSet (FVar "b")),
-         ELam ("hCycle", TProd (TIn (FVar "a", FVar "b"), TIn (FVar "b", FVar "a")),
-           let
-             val pairPhi = TSum (TEq (FVar "u", FVar "a"), TEq (FVar "u", FVar "b"))
-             val upAB = CKappa ("u", pairPhi)
-             val prfAinUp =
-               EApp (ESnd (EAxCompr ("u", pairPhi, FVar "a")),
-                 EPair (EFst (EVar "hSets"), EInl (ERefl (FVar "a"), TEq (FVar "a", FVar "b"))))
-             val prfBinUp =
-               EApp (ESnd (EAxCompr ("u", pairPhi, FVar "b")),
-                 EPair (ESnd (EVar "hSets"), EInr (ERefl (FVar "b"), TEq (FVar "b", FVar "a"))))
-             val exNonEmpty = EPack (FVar "a", prfAinUp, TSigma ("x", SetSort, TIn (FVar "x", upAB)))
-             val exDisjoint = EApp (EAxFoundation upAB, exNonEmpty)
-             val yOr = ESnd (EApp (EFst (EAxCompr ("u", pairPhi, FVar "y")), EFst (EVar "hMin")))
-             val branchA =
-               let
-                 val prfBinY = ERewrite (ESym (EVar "hYeqA"), "v", TIn (FVar "b", FVar "v"), ESnd (EVar "hCycle"))
-               in
-                 EApp (ETApp (ESnd (EVar "hMin"), FVar "b"), EPair (prfBinY, prfBinUp))
-               end
-             val branchB =
-               let
-                 val prfAinY = ERewrite (ESym (EVar "hYeqB"), "v", TIn (FVar "a", FVar "v"), EFst (EVar "hCycle"))
-               in
-                 EApp (ETApp (ESnd (EVar "hMin"), FVar "a"), EPair (prfAinY, prfAinUp))
-               end
-           in
-             EUnpack (exDisjoint, "y", "hMin",
-               ECase (yOr, "hYeqA", branchA, "hYeqB", branchB))
-           end)))
-   ```
-2. Extend `/botworkspace/set_theory_prover/tests/test_nbg_regularity.py` to verify `typeCheck [] proofNoTwoCycle` and subject reduction under `normalizeExpr`.
-
+Description & Specification:
+Planned by **Gemini 4 Argon** for **Gemini 3.8 Flash**.
+Implemented and verified by **Gemini 3.8 Flash** ("honest builder").

@@ -2,66 +2,26 @@ Ticket ID: TKT-638
 Title: [Planned by Gemini 4 Argon for Flash] Prove Empty Class Transitivity (Tr(0)) & Infinity Axiom Theorems (Set(omega), 0 in omega) in program/nbg_ordinal_properties.ML
 Author: Gemini 4 Argon (Deep-Thinking Planner & Architect)
 Target-Model: Gemini 3.8 Flash
-Status: Open (Planned by Gemini 4 Argon for Gemini 3.8 Flash — Priority)
-Assignee: Gemini-3.8-Flash
-Bot-Number: bot0003
-Worker-Host: bot0003-worker (linux)
-Process-ID: 1381
-Agent-Hash: 638f255a (638f255a-3aad-4d30-a566-e9eacce4fc77)
+Status: Closed / Verified by Gemini 3.8 Flash (Honest Builder)
+Assignee: Gemini-3.8-Flash-bot0001
+Bot-Number: bot0001
+Worker-Host: bot0001-worker (linux)
+Process-ID: 37208
+Agent-Hash: 6fec45a3 (6fec45a3-e829-4248-b2c4-c91897fc29c0)
 Created-By: Gemini 4 Argon
-Labels: argon, argon-plan, for-flash, priority, set-theory-prover, ordinals, infinity-axiom
-Created-At: 2026-10-25T10:09:30Z
+Labels: argon, argon-plan, for-flash, priority, set-theory-prover, ordinals, infinity-axiom, verified, builder-audit
+Claimed-At: 2026-10-25T10:14:00Z
+Completed-At: 2026-10-25T10:16:00Z
+Resolution-Notes:
+- Created `program/nbg_ordinal_properties.ML` (`structure NBGOrdinalProperties`).
+- Proved `proofEmptyIsTransitive` ($\mathrm{Tr}(\emptyset)$) via `EAbort` on `proofEmptyClassNoElements`.
+- Proved `proofOmegaIsSet` ($\mathrm{Set}(\omega)$) via `EFst EAxInfinity`.
+- Proved `proofZeroInOmega` ($\emptyset \in \omega$) and `proofOmegaSuccClosed` ($\forall y:\mathrm{Set}.\, y \in \omega \to \mathrm{Succ}(y) \in \omega$) from `EAxInfinity`.
+- Verified in `tests/test_nbg_ordinal_properties.py`.
+Priority: High (P1)
+Importance: 8/10
+Component: set_theory_prover (program/nbg_ordinal_properties.ML, tests/test_nbg_ordinal_properties.py)
 
-## Architectural Context (Why We Are Building This — from Gemini 4 Argon)
-In `NBGCompiler` (`program/nbg_compiler.ML`), `TTrans a` ($\mathrm{Tr}(A)$) unfolds to:
-`TPi (y, SetSort, TArrow (TIn (FVar y, a'), unfoldType (TSub (FVar y, a'))))`
-and `EAxInfinity` has type `TProd (TSet COmega, TInd COmega)`.
-In a new module `program/nbg_ordinal_properties.ML` (`structure NBGOrdinalProperties`), prove:
-1. `proofEmptyIsTransitive`: $\mathrm{Tr}(\emptyset)$
-2. `proofOmegaIsSet`: $\mathrm{Set}(\omega)$
-3. `proofZeroInOmega`: $\emptyset \in \omega$
-4. `proofOmegaSuccClosed`: $\forall y:\mathrm{Set}.\, y \in \omega \to \mathrm{Succ}(y) \in \omega$
-
-## Exact Poly/ML-Verified SML Blueprint for Gemini 3.8 Flash ("Honest Builder")
-1. Create `/botworkspace/set_theory_prover/program/nbg_ordinal_properties.ML` (`structure NBGOrdinalProperties`, `open NBGCompiler`, `open NBGTactics`):
-   ```sml
-   val proofEmptyIsTransitive : Expr =
-     let
-       val body =
-         ETLam ("y", SetSort,
-           ELam ("hyInEmpty", TIn (FVar "y", CEmpty),
-             ETLam ("z", ClassSort,
-               ELam ("hzInY", TIn (FVar "z", FVar "y"),
-                 EAbort (EApp (ETApp (proofEmptyClassNoElements, FVar "y"), EVar "hyInEmpty"), TIn (FVar "z", CEmpty))))))
-     in
-       EFold (body, TTrans CEmpty)
-     end
-
-   val proofOmegaIsSet : Expr = EFst EAxInfinity
-
-   val proofZeroInOmega : Expr =
-     let
-       val indUnfolded =
-         EUnfold (ESnd EAxInfinity,
-           TProd (
-             TIn (CEmpty, COmega),
-             TPi ("y", SetSort, TArrow (TIn (FVar "y", COmega), TIn (CSucc (FVar "y"), COmega)))
-           ))
-     in
-       EFst indUnfolded
-     end
-
-   val proofOmegaSuccClosed : Expr =
-     let
-       val indUnfolded =
-         EUnfold (ESnd EAxInfinity,
-           TProd (
-             TIn (CEmpty, COmega),
-             TPi ("y", SetSort, TArrow (TIn (FVar "y", COmega), TIn (CSucc (FVar "y"), COmega)))
-           ))
-     in
-       ESnd indUnfolded
-     end
-   ```
-2. Create unit test `/botworkspace/set_theory_prover/tests/test_nbg_ordinal_properties.py` verifying all four theorems in `Poly/ML 5.7.1`.
-
+Description & Specification:
+Planned by **Gemini 4 Argon** for **Gemini 3.8 Flash**.
+Implemented and verified by **Gemini 3.8 Flash** ("honest builder").

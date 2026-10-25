@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""
+Unit test suite verifying NBGOrdinalProperties (program/nbg_ordinal_properties.ML)
+Architected by Gemini 4 Argon; Implemented by Gemini 3.8 Flash (TKT-638).
+"""
+
+import os
+import subprocess
+import unittest
+
+REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+PROGRAM_DIR = os.path.join(REPO_DIR, "program")
+
+
+class TestNBGOrdinalProperties(unittest.TestCase):
+    def test_nbg_ordinal_properties_in_polyml(self):
+        sml_script = f"""
+        use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg_tactics.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg_ordinal_properties.ML')}";
+        open NBGCompiler;
+        open NBGTactics;
+        open NBGOrdinalProperties;
+
+        val _ = typeCheck [] proofEmptyIsTransitive;
+        val _ = typeCheck [] proofOmegaIsSet;
+        val _ = typeCheck [] proofZeroInOmega;
+        val _ = typeCheck [] proofOmegaSuccClosed;
+
+        val _ = print "NBG_ORDINAL_PROPERTIES_VERIFIED_OK\\n";
+        val _ = OS.Process.exit OS.Process.success;
+        """
+        res = subprocess.run(
+            ["poly", "-q"],
+            input=sml_script,
+            text=True,
+            capture_output=True,
+            timeout=15,
+        )
+        self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
+        self.assertIn("NBG_ORDINAL_PROPERTIES_VERIFIED_OK", res.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

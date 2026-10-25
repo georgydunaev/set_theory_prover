@@ -1,6 +1,6 @@
 (**
   obelisk_unfolded.ML — Monolithic Unfolded Obelisk PolyML Source
-  Generated: 2026-10-25 10:05:10Z
+  Generated: 2026-10-25 10:19:14Z
   Target: PolyML 5.9.2 / Native SML 97
   Compiles strictly to check correctness of dependent proofs and types.
 **)
@@ -6299,8 +6299,191 @@ struct
               EApp (ETApp (ESnd (EVar "hMin"), FVar "a"), EPair (prfAinY, prfAinSing)))
           end)))
 
+  (* Theorem: No Membership 2-Cycle: (Set(a) /\ Set(b)) -> ~ (a in b /\ b in a) *)
+  (* Derived constructively by instantiating EAxFoundation on { u | u = a \/ u = b } *)
+  val proofNoTwoCycle : Expr =
+    introAllVars [("a", ClassSort), ("b", ClassSort)]
+      (ELam ("hSets", TProd (TSet (FVar "a"), TSet (FVar "b")),
+        ELam ("hCycle", TProd (TIn (FVar "a", FVar "b"), TIn (FVar "b", FVar "a")),
+          let
+            val pairPhi = TSum (TEq (FVar "u", FVar "a"), TEq (FVar "u", FVar "b"))
+            val upAB = CKappa ("u", pairPhi)
+            val prfAinUp =
+              EApp (ESnd (EAxCompr ("u", pairPhi, FVar "a")),
+                EPair (EFst (EVar "hSets"), EInl (ERefl (FVar "a"), TEq (FVar "a", FVar "b"))))
+            val prfBinUp =
+              EApp (ESnd (EAxCompr ("u", pairPhi, FVar "b")),
+                EPair (ESnd (EVar "hSets"), EInr (ERefl (FVar "b"), TEq (FVar "b", FVar "a"))))
+            val exNonEmpty = EPack (FVar "a", prfAinUp, TSigma ("x", SetSort, TIn (FVar "x", upAB)))
+            val exDisjoint = EApp (EAxFoundation upAB, exNonEmpty)
+            val yOr = ESnd (EApp (EFst (EAxCompr ("u", pairPhi, FVar "y")), EFst (EVar "hMin")))
+            val branchA =
+              let
+                val prfBinY = ERewrite (ESym (EVar "hYeqA"), "v", TIn (FVar "b", FVar "v"), ESnd (EVar "hCycle"))
+              in
+                EApp (ETApp (ESnd (EVar "hMin"), FVar "b"), EPair (prfBinY, prfBinUp))
+              end
+            val branchB =
+              let
+                val prfAinY = ERewrite (ESym (EVar "hYeqB"), "v", TIn (FVar "a", FVar "v"), EFst (EVar "hCycle"))
+              in
+                EApp (ETApp (ESnd (EVar "hMin"), FVar "a"), EPair (prfAinY, prfAinUp))
+              end
+          in
+            EUnpack (exDisjoint, "y", "hMin",
+              ECase (yOr, "hYeqA", branchA, "hYeqB", branchB))
+          end)))
+
 end;
 (*** END MODULE: nbg_regularity.ML ***)
+
+
+(*** BEGIN MODULE: nbg_choice_theorems.ML ***)
+(**
+  set_theory_prover/program/nbg_choice_theorems.ML
+  Global Choice (Hilbert Epsilon) and Definite Description Theorems in NBG.
+  Architected by Gemini 4 Argon; Implemented by Gemini 3.8 Flash (Ticket TKT-636).
+**)
+
+structure NBGChoiceTheorems =
+struct
+
+  open NBGCompiler
+  open NBGTactics
+
+  (* Theorem: Global Choice selects a set element from any non-empty class *)
+  (* forall A:Class. forall z:Class. z in A -> (Set(eps x. x in A) /\ (eps x. x in A) in A) *)
+  val proofChoiceFromNonEmptyClass : Expr =
+    introAllVars [("A", ClassSort), ("z", ClassSort)]
+      (ELam ("hzInA", TIn (FVar "z", FVar "A"),
+        let
+          val exWitness = EPack (FVar "z", EVar "hzInA", TSigma ("x", SetSort, TIn (FVar "x", FVar "A")))
+        in
+          EApp (EAxGlobalChoice ("x", TIn (FVar "x", FVar "A")), exWitness)
+        end))
+
+  (* Theorem: Global Choice on singleton equality is the identical element *)
+  (* forall a:Class. (eps x. x = a) = a *)
+  val proofSingletonChoiceEq : Expr =
+    ETLam ("a", ClassSort,
+      let
+        val exWitness = EPack (FVar "a", ERefl (FVar "a"), TSigma ("x", SetSort, TEq (FVar "x", FVar "a")))
+      in
+        ESnd (EApp (EAxGlobalChoice ("x", TEq (FVar "x", FVar "a")), exWitness))
+      end)
+
+end;
+(*** END MODULE: nbg_choice_theorems.ML ***)
+
+
+(*** BEGIN MODULE: nbg_limitation_of_size.ML ***)
+(**
+  set_theory_prover/program/nbg_limitation_of_size.ML
+  Von Neumann's Axiom of Limitation of Size & Russell Injection Theorems.
+  Architected by Gemini 4 Argon; Implemented by Gemini 3.8 Flash (Ticket TKT-637).
+**)
+
+structure NBGLimitationOfSize =
+struct
+
+  open NBGCompiler
+  open NBGTactics
+
+  (* Theorem: Von Neumann's Theorem for Russell Class: *)
+  (* The Russell class R = { x | x notin x } injects the Universal Class V: exists F. Injective(F, V, R) *)
+  val proofRussellInjectsUniv : Expr =
+    let
+      val rClass = CKappa ("x", TArrow (TIn (FVar "x", FVar "x"), TBottom))
+      val prfProperR = EFold (proofRussellClassNotSet, TProper rClass)
+      val fwdR =
+        EFst (EUnfold (EAxLimitationOfSize rClass,
+          TProd (
+            TArrow (TProper rClass, TSigma ("_F", ClassSort, TInjective (FVar "_F", CUniv, rClass))),
+            TArrow (TSigma ("_F", ClassSort, TInjective (FVar "_F", CUniv, rClass)), TProper rClass)
+          )))
+    in
+      EApp (fwdR, prfProperR)
+    end
+
+  (* Theorem: Converse Limitation of Size: Any class into which V injects cannot be a set *)
+  (* forall X:Class. (exists F:Class. Injective(F, V, X)) -> (Set(X) -> _|_) *)
+  val proofUnivInjectionImpliesNotSet : Expr =
+    ETLam ("X", ClassSort,
+      ELam ("hInj", TSigma ("F", ClassSort, TInjective (FVar "F", CUniv, FVar "X")),
+        let
+          val losX = EAxLimitationOfSize (FVar "X")
+          val unfoldedLos =
+            EUnfold (losX,
+              TProd (
+                TArrow (TProper (FVar "X"), TSigma ("F", ClassSort, TInjective (FVar "F", CUniv, FVar "X"))),
+                TArrow (TSigma ("F", ClassSort, TInjective (FVar "F", CUniv, FVar "X")), TProper (FVar "X"))
+              ))
+          val prfProperX = EApp (ESnd unfoldedLos, EVar "hInj")
+        in
+          EUnfold (prfProperX, TArrow (TSet (FVar "X"), TBottom))
+        end))
+
+end;
+(*** END MODULE: nbg_limitation_of_size.ML ***)
+
+
+(*** BEGIN MODULE: nbg_ordinal_properties.ML ***)
+(**
+  set_theory_prover/program/nbg_ordinal_properties.ML
+  Empty Class Transitivity & Infinity Axiom Omega Properties in NBG.
+  Architected by Gemini 4 Argon; Implemented by Gemini 3.8 Flash (Ticket TKT-638).
+**)
+
+structure NBGOrdinalProperties =
+struct
+
+  open NBGCompiler
+  open NBGTactics
+
+  (* Theorem: Empty Class is Transitive: Tr(0) *)
+  val proofEmptyIsTransitive : Expr =
+    let
+      val body =
+        ETLam ("y", SetSort,
+          ELam ("hyInEmpty", TIn (FVar "y", CEmpty),
+            ETLam ("z", ClassSort,
+              ELam ("hzInY", TIn (FVar "z", FVar "y"),
+                EAbort (EApp (ETApp (proofEmptyClassNoElements, FVar "y"), EVar "hyInEmpty"), TIn (FVar "z", CEmpty))))))
+    in
+      EFold (body, TTrans CEmpty)
+    end
+
+  (* Theorem: Omega is a Set: Set(omega) *)
+  val proofOmegaIsSet : Expr = EFst EAxInfinity
+
+  (* Theorem: Empty set is an element of omega: 0 in omega *)
+  val proofZeroInOmega : Expr =
+    let
+      val indUnfolded =
+        EUnfold (ESnd EAxInfinity,
+          TProd (
+            TIn (CEmpty, COmega),
+            TPi ("y", SetSort, TArrow (TIn (FVar "y", COmega), TIn (CSucc (FVar "y"), COmega)))
+          ))
+    in
+      EFst indUnfolded
+    end
+
+  (* Theorem: Omega is closed under successor: forall y:Set. y in omega -> Succ(y) in omega *)
+  val proofOmegaSuccClosed : Expr =
+    let
+      val indUnfolded =
+        EUnfold (ESnd EAxInfinity,
+          TProd (
+            TIn (CEmpty, COmega),
+            TPi ("y", SetSort, TArrow (TIn (FVar "y", COmega), TIn (CSucc (FVar "y"), COmega)))
+          ))
+    in
+      ESnd indUnfolded
+    end
+
+end;
+(*** END MODULE: nbg_ordinal_properties.ML ***)
 
 
 (*** BEGIN MODULE: nbg_quat_stage3.ML ***)

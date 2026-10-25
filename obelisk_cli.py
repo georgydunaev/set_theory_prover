@@ -72,6 +72,15 @@ NBG_THEOREM_CATALOG: Dict[str, Tuple[str, str, str]] = {
     "proofSelfInPower": ("NBGPowerTheorems.proofSelfInPower", "mk", "Self-membership in Power Class: Set(A) -> A in P(A)"),
     "proofPowerElimSub": ("NBGPowerTheorems.proofPowerElimSub", "mk", "Power Class elimination: u in P(A) -> u c= A"),
     "proofNoSelfMembership": ("NBGRegularity.proofNoSelfMembership", "nbg", "Irreflexivity of membership from Foundation: Set(a) -> ~(a in a)"),
+    "proofNoTwoCycle": ("NBGRegularity.proofNoTwoCycle", "nbg", "No membership 2-cycle from Foundation: (Set(a) /\\ Set(b)) -> ~(a in b /\\ b in a)"),
+    "proofChoiceFromNonEmptyClass": ("NBGChoiceTheorems.proofChoiceFromNonEmptyClass", "nbg", "Global choice selects set from non-empty class: z in A -> (Set(eps x. x in A) /\\ (eps x. x in A) in A)"),
+    "proofSingletonChoiceEq": ("NBGChoiceTheorems.proofSingletonChoiceEq", "nbg", "Global choice definite description on singletons: (eps x. x = a) = a"),
+    "proofRussellInjectsUniv": ("NBGLimitationOfSize.proofRussellInjectsUniv", "nbg", "Russell class injects Universal Class V: exists F. Injective(F, V, R)"),
+    "proofUnivInjectionImpliesNotSet": ("NBGLimitationOfSize.proofUnivInjectionImpliesNotSet", "nbg", "Any class into which V injects is not a set: (exists F. Injective(F, V, X)) -> ~Set(X)"),
+    "proofEmptyIsTransitive": ("NBGOrdinalProperties.proofEmptyIsTransitive", "nbg", "Empty class is transitive: Tr(0)"),
+    "proofOmegaIsSet": ("NBGOrdinalProperties.proofOmegaIsSet", "nbg", "Omega ordinal is a set: Set(omega)"),
+    "proofZeroInOmega": ("NBGOrdinalProperties.proofZeroInOmega", "nbg", "Empty set in omega: 0 in omega"),
+    "proofOmegaSuccClosed": ("NBGOrdinalProperties.proofOmegaSuccClosed", "nbg", "Omega successor closure: forall y:Set. y in omega -> Succ(y) in omega"),
 }
 
 STAGE3_SCHEMAS: Dict[str, Tuple[str, str]] = {
@@ -123,6 +132,9 @@ def build_nbg_load_preamble() -> str:
         "nbg_functions.ML",
         "nbg_power_theorems.ML",
         "nbg_regularity.ML",
+        "nbg_choice_theorems.ML",
+        "nbg_limitation_of_size.ML",
+        "nbg_ordinal_properties.ML",
         "nbg_quat_ext.ML",
     ]
     lines = []

@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""
+Unit test suite verifying NBGLimitationOfSize (program/nbg_limitation_of_size.ML)
+Architected by Gemini 4 Argon; Implemented by Gemini 3.8 Flash (TKT-637).
+"""
+
+import os
+import subprocess
+import unittest
+
+REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+PROGRAM_DIR = os.path.join(REPO_DIR, "program")
+
+
+class TestNBGLimitationOfSize(unittest.TestCase):
+    def test_nbg_limitation_of_size_in_polyml(self):
+        sml_script = f"""
+        use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg_tactics.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg_limitation_of_size.ML')}";
+        open NBGCompiler;
+        open NBGTactics;
+        open NBGLimitationOfSize;
+
+        val _ = typeCheck [] proofRussellInjectsUniv;
+        val _ = typeCheck [] proofUnivInjectionImpliesNotSet;
+
+        val _ = print "NBG_LIMITATION_OF_SIZE_VERIFIED_OK\\n";
+        val _ = OS.Process.exit OS.Process.success;
+        """
+        res = subprocess.run(
+            ["poly", "-q"],
+            input=sml_script,
+            text=True,
+            capture_output=True,
+            timeout=15,
+        )
+        self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
+        self.assertIn("NBG_LIMITATION_OF_SIZE_VERIFIED_OK", res.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

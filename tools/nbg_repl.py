@@ -23,6 +23,9 @@ NBG_TACTICS_ML = os.path.join(PROGRAM_DIR, "nbg_tactics.ML")
 NBG_FUNCTIONS_ML = os.path.join(PROGRAM_DIR, "nbg_functions.ML")
 NBG_POWER_ML = os.path.join(PROGRAM_DIR, "nbg_power_theorems.ML")
 NBG_REGULARITY_ML = os.path.join(PROGRAM_DIR, "nbg_regularity.ML")
+NBG_CHOICE_ML = os.path.join(PROGRAM_DIR, "nbg_choice_theorems.ML")
+NBG_LIMITATION_ML = os.path.join(PROGRAM_DIR, "nbg_limitation_of_size.ML")
+NBG_ORDINAL_ML = os.path.join(PROGRAM_DIR, "nbg_ordinal_properties.ML")
 NBG_SURFACE_ML = os.path.join(PROGRAM_DIR, "nbg_surface_compiler.ML")
 
 THEOREM_REGISTRY = {
@@ -51,6 +54,15 @@ THEOREM_REGISTRY = {
     "proofSelfInPower": "NBGPowerTheorems.proofSelfInPower",
     "proofPowerElimSub": "NBGPowerTheorems.proofPowerElimSub",
     "proofNoSelfMembership": "NBGRegularity.proofNoSelfMembership",
+    "proofNoTwoCycle": "NBGRegularity.proofNoTwoCycle",
+    "proofChoiceFromNonEmptyClass": "NBGChoiceTheorems.proofChoiceFromNonEmptyClass",
+    "proofSingletonChoiceEq": "NBGChoiceTheorems.proofSingletonChoiceEq",
+    "proofRussellInjectsUniv": "NBGLimitationOfSize.proofRussellInjectsUniv",
+    "proofUnivInjectionImpliesNotSet": "NBGLimitationOfSize.proofUnivInjectionImpliesNotSet",
+    "proofEmptyIsTransitive": "NBGOrdinalProperties.proofEmptyIsTransitive",
+    "proofOmegaIsSet": "NBGOrdinalProperties.proofOmegaIsSet",
+    "proofZeroInOmega": "NBGOrdinalProperties.proofZeroInOmega",
+    "proofOmegaSuccClosed": "NBGOrdinalProperties.proofOmegaSuccClosed",
 }
 
 
@@ -85,11 +97,17 @@ def check_theorem(name: str, normalize: bool = False) -> None:
     use "{NBG_FUNCTIONS_ML}";
     use "{NBG_POWER_ML}";
     use "{NBG_REGULARITY_ML}";
+    use "{NBG_CHOICE_ML}";
+    use "{NBG_LIMITATION_ML}";
+    use "{NBG_ORDINAL_ML}";
     open NBGCompiler;
     open NBGTactics;
     open NBGFunctions;
     open NBGPowerTheorems;
     open NBGRegularity;
+    open NBGChoiceTheorems;
+    open NBGLimitationOfSize;
+    open NBGOrdinalProperties;
     val prf = {sml_expr};
     val ty = typeCheckWithTheory MK_Impredicative [] prf;
     val normPrf = normalizeExpr prf;
