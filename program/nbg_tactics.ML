@@ -26,6 +26,10 @@ struct
   fun introImpls (hyps: (string * Type) list) (body: Expr) : Expr =
     List.foldr (fn ((h, ty), acc) => ELam (h, ty, acc)) body hyps
 
+  (* Construct an instance of NBG comprehension schema z in {x | phi} <-> (Set(z) /\ phi[x:=z]) *)
+  fun proveFromComprehension (x: string) (phi: Type) (z: Term) : Expr =
+    EAxCompr (x, phi, z)
+
   (* ========================================================================= *)
   (* 2. Biconditional & De Morgan Algebra Combinators                          *)
   (* ========================================================================= *)
@@ -95,6 +99,25 @@ struct
             val notInB = ESnd (ESnd unpacked)
           in
             EApp (notInB, ESnd (EVar "h"))
+          end)
+      end)
+
+  (* Theorem: Class Difference Subclass Left Law:                               *)
+  (*   forall A:Class. forall B:Class. forall z:Class.                         *)
+  (*     z in { x | x in A /\ (x in B -> _|_) } -> z in A                      *)
+  val proofDiffSubclassLeft : Expr =
+    introAllVars [("A", ClassSort), ("B", ClassSort), ("z", ClassSort)]
+      (let
+        val diffPhi = TProd (TIn (FVar "x", FVar "A"), TArrow (TIn (FVar "x", FVar "B"), TBottom))
+        val diffClass = CKappa ("x", diffPhi)
+        val compr = EAxCompr ("x", diffPhi, FVar "z")
+      in
+        ELam ("hInDiff", TIn (FVar "z", diffClass),
+          let
+            val unpacked = EApp (EFst compr, EVar "hInDiff")
+            val inA_and_notInB = ESnd unpacked
+          in
+            EFst inA_and_notInB
           end)
       end)
 

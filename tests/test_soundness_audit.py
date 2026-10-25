@@ -150,6 +150,20 @@ val liarRejected =
   handle StratificationError _ => true;
 val _ = if liarRejected then () else raise Fail "FAILED: Liar self-reference was not rejected!";
 
+(* 4. Test Stage III Quoted Schemas: Contraposition and Binary Intersection Commutativity *)
+val (prfCp, tyCp) = instantiateContrapositionSchema Fau (TSet (FVar "A")) (TSet (FVar "B"));
+val _ = typeCheck [] prfCp;
+
+val (prfBi, tyBi) = instantiateBinaryInterSchema Fau (FVar "A") (FVar "B") (FVar "z");
+val _ = typeCheck [] prfBi;
+
+(* 5. Stratification rejects Holds(Fau, ...) inside Fau *)
+val liarFau = QHolds (Fau, QIn (QVar "x", QVar "x"));
+val liarFauRejected =
+  (evalQuoteFm Fau emptyMetaEnv liarFau; false)
+  handle StratificationError _ => true;
+val _ = if liarFauRejected then () else raise Fail "FAILED: Holds(Fau, ...) was not rejected in Fau!";
+
 val _ = print "[STAGE III QUOTATION & TARSKI STRATIFICATION: PASSED SOUNDLY]\\n";
 """
         proc = subprocess.run(

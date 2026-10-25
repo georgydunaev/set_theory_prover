@@ -37,6 +37,9 @@ class TestNBGReplAndDedukti(unittest.TestCase):
         val _ = typeCheck [] (proofDeMorganNotOr pA pB);
         val _ = typeCheck [] (proofDeMorganAndNotToNotOr pA pB);
         val _ = typeCheck [] proofDiffExcludesRight;
+        val _ = typeCheck [] proofDiffSubclassLeft;
+        val cPrf = proveFromComprehension "x" (TIn (FVar "x", FVar "A")) (FVar "z");
+        val _ = typeCheck [] cPrf;
         val _ = typeCheck [] proofDunaevPairCongruence;
 
         val cart = mkDunaevCartesian (FVar "A", FVar "B");
