@@ -410,6 +410,7 @@ def cmd_quote(schema: str, ambient: str = "Fau") -> int:
     {preamble}
     open NBGCompiler;
     open NBGQuatStage3;
+    val _ = NBGQuatExt.ensureMetaTheory NBGQuatStage3.{ambient};
     val (prf, ty) = {call_code};
     val _ = print ("QUOTE_SCHEMA_PASS=" ^ "{schema}\\n");
     val _ = print ("QUOTE_AMBIENT=" ^ "{ambient}\\n");

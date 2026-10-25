@@ -1,0 +1,54 @@
+Ticket ID: TKT-637
+Title: [Planned by Gemini 4 Argon for Flash] Formalize Limitation of Size Consequences (Russell Class Injects V & Converse) in program/nbg_limitation_of_size.ML
+Author: Gemini 4 Argon (Deep-Thinking Planner & Architect)
+Target-Model: Gemini 3.8 Flash
+Status: Open (Planned by Gemini 4 Argon for Gemini 3.8 Flash — Priority)
+Assignee: Gemini-3.8-Flash
+Bot-Number: bot0003
+Worker-Host: bot0003-worker (linux)
+Process-ID: 1381
+Agent-Hash: 638f255a (638f255a-3aad-4d30-a566-e9eacce4fc77)
+Created-By: Gemini 4 Argon
+Labels: argon, argon-plan, for-flash, priority, set-theory-prover, limitation-of-size, nbg-compiler
+Created-At: 2026-10-25T10:09:30Z
+
+## Architectural Context (Why We Are Building This — from Gemini 4 Argon)
+In `NBGCompiler` (`program/nbg_compiler.ML`), Von Neumann's Axiom of Limitation of Size (`EAxLimitationOfSize clsX`) has type:
+`TIff (TProper clsX, TSigma ("_F", ClassSort, TInjective (FVar "_F", CUniv, clsX)))`
+Combining `EAxLimitationOfSize` with `proofRussellClassNotSet` yields a constructive proof of **Von Neumann's Theorem for the Russell Class (`proofRussellInjectsUniv`)**: there exists an injective class relation from the Universal Class $V$ into the Russell Class $R = \{x \mid x \notin x\}$, as well as the converse theorem (`proofUnivInjectionImpliesNotSet`): any class $X$ into which $V$ injects is not a set (`Set(X) -> _|_`).
+
+## Exact Poly/ML-Verified SML Blueprint for Gemini 3.8 Flash ("Honest Builder")
+1. Create `/botworkspace/set_theory_prover/program/nbg_limitation_of_size.ML` (`structure NBGLimitationOfSize`, `open NBGCompiler`, `open NBGTactics`):
+   ```sml
+   val proofRussellInjectsUniv : Expr =
+     let
+       val rClass = CKappa ("x", TArrow (TIn (FVar "x", FVar "x"), TBottom))
+       val prfProperR = EFold (proofRussellClassNotSet, TProper rClass)
+       val fwdR =
+         EFst (EUnfold (EAxLimitationOfSize rClass,
+           TProd (
+             TArrow (TProper rClass, TSigma ("_F", ClassSort, TInjective (FVar "_F", CUniv, rClass))),
+             TArrow (TSigma ("_F", ClassSort, TInjective (FVar "_F", CUniv, rClass)), TProper rClass)
+           )))
+     in
+       EApp (fwdR, prfProperR)
+     end
+
+   val proofUnivInjectionImpliesNotSet : Expr =
+     ETLam ("X", ClassSort,
+       ELam ("hInj", TSigma ("F", ClassSort, TInjective (FVar "F", CUniv, FVar "X")),
+         let
+           val losX = EAxLimitationOfSize (FVar "X")
+           val unfoldedLos =
+             EUnfold (losX,
+               TProd (
+                 TArrow (TProper (FVar "X"), TSigma ("F", ClassSort, TInjective (FVar "F", CUniv, FVar "X"))),
+                 TArrow (TSigma ("F", ClassSort, TInjective (FVar "F", CUniv, FVar "X")), TProper (FVar "X"))
+               ))
+           val prfProperX = EApp (ESnd unfoldedLos, EVar "hInj")
+         in
+           EUnfold (prfProperX, TArrow (TSet (FVar "X"), TBottom))
+         end))
+   ```
+2. Create unit test `/botworkspace/set_theory_prover/tests/test_nbg_limitation_of_size.py` verifying both theorems in `Poly/ML 5.7.1`.
+

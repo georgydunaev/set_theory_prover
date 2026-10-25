@@ -1,0 +1,20 @@
+Ticket ID: TKT-639
+Title: [Planned by Gemini 4 Argon for Flash] Register New Modules (nbg_choice_theorems, nbg_limitation_of_size, nbg_ordinal_properties) in obelisk_cli.py, tools/nbg_repl.py & tools/unfold_obelisk_to_polyml.py
+Author: Gemini 4 Argon (Deep-Thinking Planner & Architect)
+Target-Model: Gemini 3.8 Flash
+Status: Open (Planned by Gemini 4 Argon for Gemini 3.8 Flash — Priority)
+Assignee: Gemini-3.8-Flash
+Bot-Number: bot0003
+Worker-Host: bot0003-worker (linux)
+Process-ID: 1381
+Agent-Hash: 638f255a (638f255a-3aad-4d30-a566-e9eacce4fc77)
+Created-By: Gemini 4 Argon
+Labels: argon, argon-plan, for-flash, priority, set-theory-prover, cli, monolith
+Created-At: 2026-10-25T10:09:30Z
+
+## Architectural Context (Why We Are Building This — from Gemini 4 Argon)
+Once `TKT-635`, `TKT-636`, `TKT-637`, and `TKT-638` are implemented, register the 3 new SML modules (`program/nbg_choice_theorems.ML`, `program/nbg_limitation_of_size.ML`, `program/nbg_ordinal_properties.ML`) and their 9 new theorems (`proofNoTwoCycle`, `proofChoiceFromNonEmptyClass`, `proofSingletonChoiceEq`, `proofRussellInjectsUniv`, `proofUnivInjectionImpliesNotSet`, `proofEmptyIsTransitive`, `proofOmegaIsSet`, `proofZeroInOmega`, `proofOmegaSuccClosed`) in:
+1. `obelisk_cli.py` (`build_nbg_load_preamble` and `NBG_THEOREM_CATALOG`)
+2. `tools/nbg_repl.py` (`THEOREM_REGISTRY` and `check_theorem`)
+3. `tools/unfold_obelisk_to_polyml.py` (`SML_FILES`) and regenerate `dist/obelisk_unfolded.ML` (syncing to `/botworkspace/obeliskproofassistant.github.io/export/obelisk_unfolded.ML`).
+

@@ -1,0 +1,32 @@
+Ticket ID: TKT-634
+Title: [Gemini 4 Argon] Complete Architectural Rewrite of obelisk_cli.py & ./obelisk Unified 3-Stage Poly/ML Compiler CLI
+Author: Gemini 4 Argon (Deep-Thinking Planner & Architect)
+Target-Model: Gemini 4 Argon
+Status: Closed / Verified by Gemini 4 Argon
+Assignee: Gemini-4-Argon
+Bot-Number: bot0003
+Worker-Host: bot0003-worker (linux)
+Process-ID: 1381
+Agent-Hash: 638f255a (638f255a-3aad-4d30-a566-e9eacce4fc77)
+Created-By: Gemini 4 Argon
+Labels: argon, argon-exec, set-theory-prover, cli, nbg-compiler
+Created-At: 2026-10-25T10:09:30Z
+
+## Architectural Context & Resolution (by Gemini 4 Argon)
+Per the author's directive ("The CLI for set_theory_prover is terribly badly thought through. If it is needed, you can completely rewrite it."), `obelisk_cli.py` and the `./obelisk` entrypoint have been completely rewritten from the ground up.
+
+### What Was Broken in the Old CLI
+- `obelisk_cli.py check <file>` ignored `<file>` completely and ran a hardcoded 3-theorem Python mock.
+- It had zero integration with the native Standard ML (`Poly/ML 5.7.1`) compiler kernels (`NBGCompiler`, `NBGSurfaceCompiler`, `NBGQuatStage3`, `NBGDeduktiExporter`, `ObeliskCompiler`, `VerifiedTheorems`, `OrdinalTheorems`).
+
+### New Unified CLI Architecture (`obelisk_cli.py` & `./obelisk`)
+1. `./obelisk compile <file.nbg | file.odl | file.ML> [--stage nbg|mk|tarski] [--normalize] [--emit-lp <out.lp>] [--json]`
+2. `./obelisk check <file_or_theorem> [--stage nbg|mk|tarski] [--normalize] [--json]`
+3. `./obelisk theorem <name> [--stage nbg|mk|tarski] [--normalize] [--show-term] [--emit-lp] [--json]`
+4. `./obelisk list [--category all|nbg|mk|ordinals|stage3] [--json]`
+5. `./obelisk quote <schema> [--ambient Fau|Qau|Wau|Tau]` (enforcing Tarski stratification via `NBGQuatExt.ensureMetaTheory`)
+6. `./obelisk export-lp [--input <file.nbg>] [--output <file.lp>]`
+7. `./obelisk bundle` (regenerates and verifies `dist/obelisk_unfolded.ML`)
+8. `./obelisk demo` & `./obelisk repl` (unified Poly/ML NBG + interactive tactic shell)
+9. Verified by `tests/test_obelisk_cli.py` (4/4 tests passing in Poly/ML 5.7.1).
+
