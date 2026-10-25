@@ -1,6 +1,6 @@
 (**
   obelisk_unfolded.ML — Monolithic Unfolded Obelisk PolyML Source
-  Generated: 2026-10-25 20:13:22Z
+  Generated: 2026-10-25 20:30:34Z
   Target: PolyML 5.9.2 / Native SML 97
   Compiles strictly to check correctness of dependent proofs and types.
 **)
@@ -6702,6 +6702,65 @@ struct
           ))
     in
       ESnd indUnfolded
+    end
+
+  (* Theorem: Successor Preserves Transitivity:                                *)
+  (*   forall x:Class. Tr(x) -> Tr({ u | u in x \/ u = x })                    *)
+  (*   Core von Neumann ordinal lemma: any transitive class has a transitive successor.*)
+  val proofSuccPreservesTrans : Expr =
+    let
+      val phi = TSum (TIn (FVar "u", FVar "x"), TEq (FVar "u", FVar "x"))
+      val sX = CKappa ("u", phi)
+    in
+      ETLam ("x", ClassSort,
+        ELam ("hTrX", TTrans (FVar "x"),
+          let
+            val trUnfolded =
+              EUnfold (EVar "hTrX",
+                TPi ("_y", SetSort,
+                  TArrow (TIn (FVar "_y", FVar "x"),
+                    TPi ("_z", ClassSort,
+                      TArrow (TIn (FVar "_z", FVar "_y"), TIn (FVar "_z", FVar "x"))))))
+
+            val subSuccInst = ETApp (proofSubSucc, FVar "x")
+
+            val body =
+              ETLam ("_y", SetSort,
+                ELam ("hyInSucc", TIn (FVar "_y", sX),
+                  let
+                    val comprY = EAxCompr ("u", phi, FVar "_y")
+                    val unpackY = EApp (EFst comprY, EVar "hyInSucc")
+                    val disjY = ESnd unpackY
+
+                    val branchIn =
+                      ELam ("hYInX", TIn (FVar "_y", FVar "x"),
+                        let
+                          val ySubX = EApp (ETApp (trUnfolded, FVar "_y"), EVar "hYInX")
+                        in
+                          ETLam ("_z", ClassSort,
+                            ELam ("hZInY", TIn (FVar "_z", FVar "_y"),
+                              let
+                                val zInX = EApp (ETApp (ySubX, FVar "_z"), EVar "hZInY")
+                              in
+                                EApp (ETApp (subSuccInst, FVar "_z"), zInX)
+                              end))
+                        end)
+
+                    val branchEq =
+                      ELam ("hYEqX", TEq (FVar "_y", FVar "x"),
+                        ETLam ("_z", ClassSort,
+                          ELam ("hZInY", TIn (FVar "_z", FVar "_y"),
+                            let
+                              val zInX = ERewrite (EVar "hYEqX", "c", TIn (FVar "_z", FVar "c"), EVar "hZInY")
+                            in
+                              EApp (ETApp (subSuccInst, FVar "_z"), zInX)
+                            end)))
+                  in
+                    ECase (disjY, "hYInX", EApp (branchIn, EVar "hYInX"), "hYEqX", EApp (branchEq, EVar "hYEqX"))
+                  end))
+          in
+            EFold (body, TTrans sX)
+          end))
     end
 
 end;

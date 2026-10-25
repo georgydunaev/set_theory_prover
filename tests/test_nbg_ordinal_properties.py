@@ -27,6 +27,12 @@ class TestNBGOrdinalProperties(unittest.TestCase):
         val _ = typeCheck [] proofZeroInOmega;
         val _ = typeCheck [] proofOmegaSuccClosed;
 
+        val origTy = typeCheck [] proofSuccPreservesTrans;
+        val normPrf = normalizeExpr proofSuccPreservesTrans;
+        val normTy = typeCheck [] normPrf;
+        val _ = if convType (origTy, normTy) then ()
+                else OS.Process.exit OS.Process.failure;
+
         val _ = print "NBG_ORDINAL_PROPERTIES_VERIFIED_OK\\n";
         val _ = OS.Process.exit OS.Process.success;
         """
