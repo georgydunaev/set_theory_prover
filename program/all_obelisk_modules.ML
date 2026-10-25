@@ -45,15 +45,21 @@ val _ = PolyML.use "dunaev_pairs.ML";
 val _ = print "[13/14] Compiling LCF Model Checker Core...\n";
 val _ = PolyML.use "lcf.ML";
 
-val _ = print "[14/16] Compiling NBG Propositions-as-Types Compiler (Stages I & II)...\n";
+val _ = print "[14/18] Compiling NBG Propositions-as-Types Compiler (Stages I & II)...\n";
 val _ = PolyML.use "nbg_compiler.ML";
 
-val _ = print "[15/16] Compiling Stage III Staged Quotation & Antiquotation Engine...\n";
+val _ = print "[15/18] Compiling Stage III Staged Quotation & Antiquotation Engine...\n";
 val _ = PolyML.use "nbg_quat_stage3.ML";
 
-val _ = print "[16/16] Compiling NBG Surface-Language Lexer, Parser & Verification Compiler...\n";
+val _ = print "[16/18] Compiling NBG Surface-Language Lexer, Parser & Verification Compiler...\n";
 val _ = PolyML.use "nbg_surface_compiler.ML";
 
+val _ = print "[17/18] Compiling NBG Tactics, De Morgan & Dunaev Relational Algebra...\n";
+val _ = PolyML.use "nbg_tactics.ML";
+
+val _ = print "[18/18] Compiling NBG Dedukti / Lambdapi Proof Certificate Exporter...\n";
+val _ = PolyML.use "nbg_dedukti_exporter.ML";
+
 val _ = print "\n======================================================================\n";
-val _ = print "[SUCCESS] ALL 16 OBELISK STANDARD ML MODULES COMPILED CLEANLY IN POLYML!\n";
+val _ = print "[SUCCESS] ALL 18 OBELISK STANDARD ML MODULES COMPILED CLEANLY IN POLYML!\n";
 val _ = print "======================================================================\n";

@@ -1,0 +1,182 @@
+(**
+  set_theory_prover/program/nbg_tactics.ML
+  First-Order Tactic Combinators, Boolean Algebra & Dunaev Relational Algebra
+  built on top of `NBGCompiler` (Stages I & II).
+  Architected & Implemented by Gemini 4 Argon (Ticket TKT-625).
+**)
+
+structure NBGTactics =
+struct
+
+  open NBGCompiler
+
+  (* ========================================================================= *)
+  (* 1. Tactical Proof-Building Combinators                                    *)
+  (* ========================================================================= *)
+
+  (* Wrap a proof body in nested universal introductions /\(x1:s1).../\(xn:sn) *)
+  fun introAllVars (vars: (string * Sort) list) (body: Expr) : Expr =
+    List.foldr (fn ((x, s), acc) => ETLam (x, s, acc)) body vars
+
+  (* Instantiate a universal proof with a sequence of class/set terms          *)
+  fun elimAllVars (prf: Expr) (terms: Term list) : Expr =
+    List.foldl (fn (t, acc) => ETApp (acc, t)) prf terms
+
+  (* Wrap a proof body in nested implication introductions \(h1:T1)...\(hn:Tn) *)
+  fun introImpls (hyps: (string * Type) list) (body: Expr) : Expr =
+    List.foldr (fn ((h, ty), acc) => ELam (h, ty, acc)) body hyps
+
+  (* ========================================================================= *)
+  (* 2. Biconditional & De Morgan Algebra Combinators                          *)
+  (* ========================================================================= *)
+
+  (* Theorem: Biconditional Reflexivity: A <-> A *)
+  fun proofIffRefl (tyA: Type) : Expr =
+    EIffIntro (proofIdentity tyA, proofIdentity tyA)
+
+  (* Theorem: Biconditional Symmetry: (A <-> B) -> (B <-> A) *)
+  fun proofIffSym (tyA: Type) (tyB: Type) : Expr =
+    ELam ("hIff", TIff (tyA, tyB),
+      EIffIntro (EIffElimR (EVar "hIff"), EIffElimL (EVar "hIff")))
+
+  (* Theorem: Biconditional Transitivity: ((A <-> B) /\ (B <-> C)) -> (A <-> C) *)
+  fun proofIffTrans (tyA: Type) (tyB: Type) (tyC: Type) : Expr =
+    let
+      val premTy = TProd (TIff (tyA, tyB), TIff (tyB, tyC))
+      val ab = EFst (EVar "h")
+      val bc = ESnd (EVar "h")
+      val fwd =
+        ELam ("x", tyA,
+          EApp (EIffElimL bc, EApp (EIffElimL ab, EVar "x")))
+      val bwd =
+        ELam ("z", tyC,
+          EApp (EIffElimR ab, EApp (EIffElimR bc, EVar "z")))
+    in
+      ELam ("h", premTy, EIffIntro (fwd, bwd))
+    end
+
+  (* Theorem: Contraposition: (A -> B) -> ((B -> _|_) -> (A -> _|_)) *)
+  fun proofContraposition (tyA: Type) (tyB: Type) : Expr =
+    ELam ("f", TArrow (tyA, tyB),
+      ELam ("notB", TArrow (tyB, TBottom),
+        ELam ("a", tyA,
+          EApp (EVar "notB", EApp (EVar "f", EVar "a")))))
+
+  (* Theorem: Constructive De Morgan 1: ((A \/ B) -> _|_) -> ((A -> _|_) /\ (B -> _|_)) *)
+  fun proofDeMorganNotOr (tyA: Type) (tyB: Type) : Expr =
+    ELam ("notOr", TArrow (TSum (tyA, tyB), TBottom),
+      EPair (
+        ELam ("a", tyA, EApp (EVar "notOr", EInl (EVar "a", tyB))),
+        ELam ("b", tyB, EApp (EVar "notOr", EInr (EVar "b", tyA)))
+      ))
+
+  (* Theorem: Constructive De Morgan 2: ((A -> _|_) /\ (B -> _|_)) -> ((A \/ B) -> _|_) *)
+  fun proofDeMorganAndNotToNotOr (tyA: Type) (tyB: Type) : Expr =
+    ELam ("p", TProd (TArrow (tyA, TBottom), TArrow (tyB, TBottom)),
+      ELam ("disj", TSum (tyA, tyB),
+        ECase (EVar "disj",
+          "a", EApp (EFst (EVar "p"), EVar "a"),
+          "b", EApp (ESnd (EVar "p"), EVar "b"))))
+
+  (* Theorem: Class Difference Exclusion Law:                                  *)
+  (*   forall A:Class. forall B:Class. forall z:Class.                         *)
+  (*     (z in { x | x in A /\ (x in B -> _|_) } /\ z in B) -> _|_             *)
+  val proofDiffExcludesRight : Expr =
+    introAllVars [("A", ClassSort), ("B", ClassSort), ("z", ClassSort)]
+      (let
+        val diffPhi = TProd (TIn (FVar "x", FVar "A"), TArrow (TIn (FVar "x", FVar "B"), TBottom))
+        val diffClass = CKappa ("x", diffPhi)
+        val compr = EAxCompr ("x", diffPhi, FVar "z")
+        val premTy = TProd (TIn (FVar "z", diffClass), TIn (FVar "z", FVar "B"))
+      in
+        ELam ("h", premTy,
+          let
+            val unpacked = EApp (EFst compr, EFst (EVar "h"))
+            val notInB = ESnd (ESnd unpacked)
+          in
+            EApp (notInB, ESnd (EVar "h"))
+          end)
+      end)
+
+  (* ========================================================================= *)
+  (* 3. Dunaev Tagged-Pair Relational Algebra (Stage I Predicative Verified!)  *)
+  (* ========================================================================= *)
+
+  (* Cartesian Product A x_D B = { p | exists u:Set. exists v:Set. (u in A /\ v in B) /\ p = [u, v]_D } *)
+  fun mkDunaevCartesian (a: Term, b: Term) : Term =
+    let
+      val avoid = unionVars (freeVarsTerm a) (freeVarsTerm b)
+      val p = freshVar "p" avoid
+      val u = freshVar "u" (p :: avoid)
+      val v = freshVar "v" (u :: p :: avoid)
+    in
+      CKappa (p,
+        TSigma (u, SetSort,
+          TSigma (v, SetSort,
+            TProd (
+              TProd (TIn (FVar u, a), TIn (FVar v, b)),
+              TEq (FVar p, CDunaevPair (FVar u, FVar v))
+            ))))
+    end
+
+  (* Converse Relation R^-1 = { p | exists u:Set. exists v:Set. [v, u]_D in R /\ p = [u, v]_D } *)
+  fun mkConverseRel (r: Term) : Term =
+    let
+      val avoid = freeVarsTerm r
+      val p = freshVar "p" avoid
+      val u = freshVar "u" (p :: avoid)
+      val v = freshVar "v" (u :: p :: avoid)
+    in
+      CKappa (p,
+        TSigma (u, SetSort,
+          TSigma (v, SetSort,
+            TProd (
+              TIn (CDunaevPair (FVar v, FVar u), r),
+              TEq (FVar p, CDunaevPair (FVar u, FVar v))
+            ))))
+    end
+
+  (* Relational Composition S o R = { p | exists u:Set. exists v:Set. exists w:Set. ([u, v]_D in R /\ [v, w]_D in S) /\ p = [u, w]_D } *)
+  fun mkRelComp (sRel: Term, rRel: Term) : Term =
+    let
+      val avoid = unionVars (freeVarsTerm sRel) (freeVarsTerm rRel)
+      val p = freshVar "p" avoid
+      val u = freshVar "u" (p :: avoid)
+      val v = freshVar "v" (u :: p :: avoid)
+      val w = freshVar "w" (v :: u :: p :: avoid)
+    in
+      CKappa (p,
+        TSigma (u, SetSort,
+          TSigma (v, SetSort,
+            TSigma (w, SetSort,
+              TProd (
+                TProd (TIn (CDunaevPair (FVar u, FVar v), rRel), TIn (CDunaevPair (FVar v, FVar w), sRel)),
+                TEq (FVar p, CDunaevPair (FVar u, FVar w))
+              )))))
+    end
+
+  (* Theorem: Dunaev Pair Congruence under Class Equality:                     *)
+  (*   forall A1 A2 B1 B2:Class. (A1 = A2 /\ B1 = B2) -> [A1, B1]_D = [A2, B2]_D *)
+  val proofDunaevPairCongruence : Expr =
+    introAllVars [("A1", ClassSort), ("A2", ClassSort), ("B1", ClassSort), ("B2", ClassSort)]
+      (ELam ("hEqs", TProd (TEq (FVar "A1", FVar "A2"), TEq (FVar "B1", FVar "B2")),
+        let
+          (* Step 1: rewrite A1 -> A2 in [A1, B1]_D = [u, B1]_D starting from refl([A1, B1]_D) *)
+          val step1 =
+            ERewrite (
+              EFst (EVar "hEqs"),
+              "u",
+              TEq (CDunaevPair (FVar "A1", FVar "B1"), CDunaevPair (FVar "u", FVar "B1")),
+              ERefl (CDunaevPair (FVar "A1", FVar "B1"))
+            )
+          (* Step 2: rewrite B1 -> B2 in [A1, B1]_D = [A2, v]_D starting from step1 *)
+        in
+          ERewrite (
+            ESnd (EVar "hEqs"),
+            "v",
+            TEq (CDunaevPair (FVar "A1", FVar "B1"), CDunaevPair (FVar "A2", FVar "v")),
+            step1
+          )
+        end))
+
+end;

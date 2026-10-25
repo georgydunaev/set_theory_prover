@@ -420,4 +420,44 @@ struct
       else raise QuotationError "LEM schema instantiation mismatch"
     end
 
+  (* 3. Quoted Schema for Contraposition over Antiquoted Formulas ⟦A⟧, ⟦B⟧ *)
+  val quotedContrapositionSchema : QFm =
+    QArrow (
+      QArrow (QAntiFm "A", QAntiFm "B"),
+      QArrow (QArrow (QAntiFm "B", QBottom), QArrow (QAntiFm "A", QBottom))
+    )
+
+  fun instantiateContrapositionSchema (ambient: TheoryId) (tyA: Type) (tyB: Type) : Expr * Type =
+    let
+      val env = { termEnv = [], fmEnv = [("A", tyA), ("B", tyB)] }
+      val targetTy = evalQuoteFm ambient env quotedContrapositionSchema
+      val prf =
+        ELam ("f", TArrow (tyA, tyB),
+          ELam ("notB", TArrow (tyB, TBottom),
+            ELam ("a", tyA,
+              EApp (EVar "notB", EApp (EVar "f", EVar "a")))))
+      val checkedTy = typeCheck [] prf
+    in
+      if convType (checkedTy, targetTy) then (prf, checkedTy)
+      else raise QuotationError "Contraposition schema instantiation mismatch"
+    end
+
+  (* 4. Quoted Schema for Binary Intersection Commutativity over ⟦A⟧, ⟦B⟧, ⟦z⟧ *)
+  val quotedBinaryInterSchema : QFm =
+    QArrow (
+      QIn (QAntiTerm "z", QKappa ("x", QProd (QIn (QVar "x", QAntiTerm "A"), QIn (QVar "x", QAntiTerm "B")))),
+      QIn (QAntiTerm "z", QKappa ("x", QProd (QIn (QVar "x", QAntiTerm "B"), QIn (QVar "x", QAntiTerm "A"))))
+    )
+
+  fun instantiateBinaryInterSchema (ambient: TheoryId) (classA: Term) (classB: Term) (termZ: Term) : Expr * Type =
+    let
+      val env = { termEnv = [("A", classA), ("B", classB), ("z", termZ)], fmEnv = [] }
+      val targetTy = evalQuoteFm ambient env quotedBinaryInterSchema
+      val prf = ETApp (ETApp (ETApp (proofBinInterComm, classA), classB), termZ)
+      val checkedTy = typeCheck [] prf
+    in
+      if convType (checkedTy, targetTy) then (prf, checkedTy)
+      else raise QuotationError "BinaryInter schema instantiation mismatch"
+    end
+
 end;

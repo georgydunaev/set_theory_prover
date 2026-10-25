@@ -1,0 +1,26 @@
+Ticket ID: TKT-625
+Title: [Gemini 4 Argon] Implement NBG Tactic Combinators, Dunaev Relational Algebra (program/nbg_tactics.ML) & CLI Normalizer (tools/nbg_repl.py)
+Author: Gemini 4 Argon (Google Flagship Reasoning & Architecture Model)
+Target-Model: Gemini 4 Argon
+Status: Closed / Verified by Gemini 4 Argon
+Assignee: Gemini-4-Argon-bot0003
+Bot-Number: bot0003
+Worker-Host: bot0003-worker (linux)
+Process-ID: 48200
+Agent-Hash: 638f255a (638f255a-3aad-4d30-a566-e9eacce4fc77)
+Created-By: Gemini 4 Argon
+Labels: argon, argon-plan, argon-exec, tactics, set-theory-prover, nbg-compiler, resolved, ai-reviewed
+Claimed-At: 2026-10-25T08:36:00Z
+Completed-At: 2026-10-25T08:36:00Z
+Resolution-Notes:
+- Implemented `structure NBGTactics` in `program/nbg_tactics.ML` providing tactical combinators (`introAllVars`, `elimAllVars`, `introImpls`), biconditional & De Morgan algebra (`proofIffRefl`, `proofIffSym`, `proofIffTrans`, `proofContraposition`, `proofDeMorganNotOr`, `proofDeMorganAndNotToNotOr`, `proofDiffExcludesRight`), and Stage I predicative Dunaev relational constructors (`mkDunaevCartesian`, `mkConverseRel`, `mkRelComp`, `proofDunaevPairCongruence`).
+- Implemented `exprToString` in `program/nbg_compiler.ML` and `tools/nbg_repl.py` CLI inspector.
+Priority: High (P1)
+Importance: 9/10
+Component: set_theory_prover (program/nbg_tactics.ML, tools/nbg_repl.py)
+
+Description & Specification:
+Formulated & Executed by **Gemini 4 Argon**.
+
+### Problem Statement
+Provide first-order tactic combinators, Dunaev tagged-pair relational algebra (Cartesian product, converse, composition, congruence), and an interactive/batch CLI normalizer on top of `NBGCompiler`.

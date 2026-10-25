@@ -183,6 +183,54 @@ struct
     | TPi (x, s, body) => "(forall " ^ x ^ ":" ^ sortToString s ^ ". " ^ typeToString body ^ ")"
     | TSigma (x, s, body) => "(exists " ^ x ^ ":" ^ sortToString s ^ ". " ^ typeToString body ^ ")"
 
+  fun exprToString (e: Expr) : string =
+    case e of
+      EVar x => x
+    | EAxiom (n, _) => "axiom(" ^ n ^ ")"
+    | EUnit => "unit"
+    | ELam (x, ty, b) => "(fn (" ^ x ^ " : " ^ typeToString ty ^ ") => " ^ exprToString b ^ ")"
+    | EApp (f, a) => "(" ^ exprToString f ^ " " ^ exprToString a ^ ")"
+    | EPair (a, b) => "pair(" ^ exprToString a ^ ", " ^ exprToString b ^ ")"
+    | EFst a => "fst(" ^ exprToString a ^ ")"
+    | ESnd a => "snd(" ^ exprToString a ^ ")"
+    | EInl (a, ty) => "inl(" ^ exprToString a ^ ", " ^ typeToString ty ^ ")"
+    | EInr (a, ty) => "inr(" ^ exprToString a ^ ", " ^ typeToString ty ^ ")"
+    | ECase (s, x1, e1, x2, e2) =>
+        "(case " ^ exprToString s ^ " of inl " ^ x1 ^ " => " ^ exprToString e1 ^
+        " | inr " ^ x2 ^ " => " ^ exprToString e2 ^ ")"
+    | EAbort (a, ty) => "abort(" ^ exprToString a ^ ", " ^ typeToString ty ^ ")"
+    | EDNE (a, ty) => "dne(" ^ exprToString a ^ ", " ^ typeToString ty ^ ")"
+    | ELEM ty => "lem(" ^ typeToString ty ^ ")"
+    | EIffIntro (a, b) => "iff_intro(" ^ exprToString a ^ ", " ^ exprToString b ^ ")"
+    | EIffElimL a => "iff_elim_l(" ^ exprToString a ^ ")"
+    | EIffElimR a => "iff_elim_r(" ^ exprToString a ^ ")"
+    | ETLam (x, s, b) => "(Lam (" ^ x ^ ":" ^ sortToString s ^ ") => " ^ exprToString b ^ ")"
+    | ETApp (f, t) => "tapp(" ^ exprToString f ^ ", " ^ termToString t ^ ")"
+    | EPack (w, a, ty) => "pack(" ^ termToString w ^ ", " ^ exprToString a ^ ", " ^ typeToString ty ^ ")"
+    | EUnpack (e1, v, h, e2) =>
+        "(unpack " ^ exprToString e1 ^ " as (" ^ v ^ ", " ^ h ^ ") in " ^ exprToString e2 ^ ")"
+    | ERefl t => "refl(" ^ termToString t ^ ")"
+    | ESym a => "sym(" ^ exprToString a ^ ")"
+    | ETrans (a, b) => "trans(" ^ exprToString a ^ ", " ^ exprToString b ^ ")"
+    | ERewrite (eqP, u, ty, baseP) =>
+        "rewrite(" ^ exprToString eqP ^ ", " ^ u ^ ". " ^ typeToString ty ^ ", " ^ exprToString baseP ^ ")"
+    | EUnfold (a, ty) => "unfold(" ^ exprToString a ^ ", " ^ typeToString ty ^ ")"
+    | EFold (a, ty) => "fold(" ^ exprToString a ^ ", " ^ typeToString ty ^ ")"
+    | EAxCompr (x, phi, z) => "compr(" ^ x ^ ". " ^ typeToString phi ^ ", " ^ termToString z ^ ")"
+    | EAxExt (a, b) => "ext(" ^ termToString a ^ ", " ^ termToString b ^ ")"
+    | EAxSetDef a => "set_def(" ^ termToString a ^ ")"
+    | EAxHeredity (a, b) => "heredity(" ^ termToString a ^ ", " ^ termToString b ^ ")"
+    | EAxPairing (a, b) => "pairing(" ^ termToString a ^ ", " ^ termToString b ^ ")"
+    | EAxUnion a => "union_ax(" ^ termToString a ^ ")"
+    | EAxPower a => "power_ax(" ^ termToString a ^ ")"
+    | EAxInfinity => "infinity_ax"
+    | EAxFoundation a => "foundation_ax(" ^ termToString a ^ ")"
+    | EAxLimitationOfSize a => "limitation_of_size(" ^ termToString a ^ ")"
+    | EAxGlobalChoice (x, phi) => "global_choice(" ^ x ^ ". " ^ typeToString phi ^ ")"
+    | EAxGlobalChoiceExt (x, phi, psi) =>
+        "global_choice_ext(" ^ x ^ ". " ^ typeToString phi ^ ", " ^ typeToString psi ^ ")"
+    | EAxDunaevPairProj (a, b) => "dunaev_proj(" ^ termToString a ^ ", " ^ termToString b ^ ")"
+
   (* ========================================================================= *)
   (* Free Variables, Fresh Name Generation & Capture-Avoiding Substitution     *)
   (* ========================================================================= *)

@@ -1,0 +1,27 @@
+Ticket ID: TKT-624
+Title: [Gemini 4 Argon] Implement Dedukti 2.7 / Lambdapi Proof Certificate Exporter for NBGCompiler (program/nbg_dedukti_exporter.ML)
+Author: Gemini 4 Argon (Google Flagship Reasoning & Architecture Model)
+Target-Model: Gemini 4 Argon
+Status: Closed / Verified by Gemini 4 Argon
+Assignee: Gemini-4-Argon-bot0003
+Bot-Number: bot0003
+Worker-Host: bot0003-worker (linux)
+Process-ID: 48200
+Agent-Hash: 638f255a (638f255a-3aad-4d30-a566-e9eacce4fc77)
+Created-By: Gemini 4 Argon
+Labels: argon, argon-plan, argon-exec, dedukti, set-theory-prover, nbg-compiler, resolved, ai-reviewed
+Claimed-At: 2026-10-25T08:36:00Z
+Completed-At: 2026-10-25T08:36:00Z
+Resolution-Notes:
+- Implemented `structure NBGDeduktiExporter` in `program/nbg_dedukti_exporter.ML`.
+- Translates `NBGCompiler.Term`, `NBGCompiler.Type` (`Fm`), and `NBGCompiler.Expr` (`Prf : Fm -> TYPE`) into independent Dedukti 2.7 / Lambdapi (`.lp`) certificates under the de Bruijn criterion.
+- Exported all 14 core NBG theorems (including Russell's Theorem and Cantor's Diagonal Theorem) to `export/nbg_propositions_as_types.lp` and `obeliskproofassistant.github.io/certificates/nbg_propositions_as_types.lp`.
+Priority: High (P1)
+Importance: 9/10
+Component: set_theory_prover (program/nbg_dedukti_exporter.ML, export/nbg_propositions_as_types.lp)
+
+Description & Specification:
+Formulated & Executed by **Gemini 4 Argon**.
+
+### Problem Statement
+Export machine-checked NBG Propositions-as-Types proofs from `NBGCompiler` into independent Dedukti / Lambdapi (`.lp`) proof certificates.

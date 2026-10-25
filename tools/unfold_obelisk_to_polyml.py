@@ -47,7 +47,9 @@ ORDERED_MODULES = [
     "lcf.ML",
     "nbg_compiler.ML",
     "nbg_quat_stage3.ML",
-    "nbg_surface_compiler.ML"
+    "nbg_surface_compiler.ML",
+    "nbg_tactics.ML",
+    "nbg_dedukti_exporter.ML"
 ]
 
 def clean_module_content(content: str, filename: str) -> str:

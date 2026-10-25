@@ -1,6 +1,6 @@
 (**
   obelisk_unfolded.ML — Monolithic Unfolded Obelisk PolyML Source
-  Generated: 2026-10-25 08:19:30Z
+  Generated: 2026-10-25 08:36:19Z
   Target: PolyML 5.9.2 / Native SML 97
   Compiles strictly to check correctness of dependent proofs and types.
 **)
@@ -4372,6 +4372,54 @@ struct
     | TPi (x, s, body) => "(forall " ^ x ^ ":" ^ sortToString s ^ ". " ^ typeToString body ^ ")"
     | TSigma (x, s, body) => "(exists " ^ x ^ ":" ^ sortToString s ^ ". " ^ typeToString body ^ ")"
 
+  fun exprToString (e: Expr) : string =
+    case e of
+      EVar x => x
+    | EAxiom (n, _) => "axiom(" ^ n ^ ")"
+    | EUnit => "unit"
+    | ELam (x, ty, b) => "(fn (" ^ x ^ " : " ^ typeToString ty ^ ") => " ^ exprToString b ^ ")"
+    | EApp (f, a) => "(" ^ exprToString f ^ " " ^ exprToString a ^ ")"
+    | EPair (a, b) => "pair(" ^ exprToString a ^ ", " ^ exprToString b ^ ")"
+    | EFst a => "fst(" ^ exprToString a ^ ")"
+    | ESnd a => "snd(" ^ exprToString a ^ ")"
+    | EInl (a, ty) => "inl(" ^ exprToString a ^ ", " ^ typeToString ty ^ ")"
+    | EInr (a, ty) => "inr(" ^ exprToString a ^ ", " ^ typeToString ty ^ ")"
+    | ECase (s, x1, e1, x2, e2) =>
+        "(case " ^ exprToString s ^ " of inl " ^ x1 ^ " => " ^ exprToString e1 ^
+        " | inr " ^ x2 ^ " => " ^ exprToString e2 ^ ")"
+    | EAbort (a, ty) => "abort(" ^ exprToString a ^ ", " ^ typeToString ty ^ ")"
+    | EDNE (a, ty) => "dne(" ^ exprToString a ^ ", " ^ typeToString ty ^ ")"
+    | ELEM ty => "lem(" ^ typeToString ty ^ ")"
+    | EIffIntro (a, b) => "iff_intro(" ^ exprToString a ^ ", " ^ exprToString b ^ ")"
+    | EIffElimL a => "iff_elim_l(" ^ exprToString a ^ ")"
+    | EIffElimR a => "iff_elim_r(" ^ exprToString a ^ ")"
+    | ETLam (x, s, b) => "(Lam (" ^ x ^ ":" ^ sortToString s ^ ") => " ^ exprToString b ^ ")"
+    | ETApp (f, t) => "tapp(" ^ exprToString f ^ ", " ^ termToString t ^ ")"
+    | EPack (w, a, ty) => "pack(" ^ termToString w ^ ", " ^ exprToString a ^ ", " ^ typeToString ty ^ ")"
+    | EUnpack (e1, v, h, e2) =>
+        "(unpack " ^ exprToString e1 ^ " as (" ^ v ^ ", " ^ h ^ ") in " ^ exprToString e2 ^ ")"
+    | ERefl t => "refl(" ^ termToString t ^ ")"
+    | ESym a => "sym(" ^ exprToString a ^ ")"
+    | ETrans (a, b) => "trans(" ^ exprToString a ^ ", " ^ exprToString b ^ ")"
+    | ERewrite (eqP, u, ty, baseP) =>
+        "rewrite(" ^ exprToString eqP ^ ", " ^ u ^ ". " ^ typeToString ty ^ ", " ^ exprToString baseP ^ ")"
+    | EUnfold (a, ty) => "unfold(" ^ exprToString a ^ ", " ^ typeToString ty ^ ")"
+    | EFold (a, ty) => "fold(" ^ exprToString a ^ ", " ^ typeToString ty ^ ")"
+    | EAxCompr (x, phi, z) => "compr(" ^ x ^ ". " ^ typeToString phi ^ ", " ^ termToString z ^ ")"
+    | EAxExt (a, b) => "ext(" ^ termToString a ^ ", " ^ termToString b ^ ")"
+    | EAxSetDef a => "set_def(" ^ termToString a ^ ")"
+    | EAxHeredity (a, b) => "heredity(" ^ termToString a ^ ", " ^ termToString b ^ ")"
+    | EAxPairing (a, b) => "pairing(" ^ termToString a ^ ", " ^ termToString b ^ ")"
+    | EAxUnion a => "union_ax(" ^ termToString a ^ ")"
+    | EAxPower a => "power_ax(" ^ termToString a ^ ")"
+    | EAxInfinity => "infinity_ax"
+    | EAxFoundation a => "foundation_ax(" ^ termToString a ^ ")"
+    | EAxLimitationOfSize a => "limitation_of_size(" ^ termToString a ^ ")"
+    | EAxGlobalChoice (x, phi) => "global_choice(" ^ x ^ ". " ^ typeToString phi ^ ")"
+    | EAxGlobalChoiceExt (x, phi, psi) =>
+        "global_choice_ext(" ^ x ^ ". " ^ typeToString phi ^ ", " ^ typeToString psi ^ ")"
+    | EAxDunaevPairProj (a, b) => "dunaev_proj(" ^ termToString a ^ ", " ^ termToString b ^ ")"
+
   (* ========================================================================= *)
   (* Free Variables, Fresh Name Generation & Capture-Avoiding Substitution     *)
   (* ========================================================================= *)
@@ -6285,6 +6333,46 @@ struct
       else raise QuotationError "LEM schema instantiation mismatch"
     end
 
+  (* 3. Quoted Schema for Contraposition over Antiquoted Formulas ⟦A⟧, ⟦B⟧ *)
+  val quotedContrapositionSchema : QFm =
+    QArrow (
+      QArrow (QAntiFm "A", QAntiFm "B"),
+      QArrow (QArrow (QAntiFm "B", QBottom), QArrow (QAntiFm "A", QBottom))
+    )
+
+  fun instantiateContrapositionSchema (ambient: TheoryId) (tyA: Type) (tyB: Type) : Expr * Type =
+    let
+      val env = { termEnv = [], fmEnv = [("A", tyA), ("B", tyB)] }
+      val targetTy = evalQuoteFm ambient env quotedContrapositionSchema
+      val prf =
+        ELam ("f", TArrow (tyA, tyB),
+          ELam ("notB", TArrow (tyB, TBottom),
+            ELam ("a", tyA,
+              EApp (EVar "notB", EApp (EVar "f", EVar "a")))))
+      val checkedTy = typeCheck [] prf
+    in
+      if convType (checkedTy, targetTy) then (prf, checkedTy)
+      else raise QuotationError "Contraposition schema instantiation mismatch"
+    end
+
+  (* 4. Quoted Schema for Binary Intersection Commutativity over ⟦A⟧, ⟦B⟧, ⟦z⟧ *)
+  val quotedBinaryInterSchema : QFm =
+    QArrow (
+      QIn (QAntiTerm "z", QKappa ("x", QProd (QIn (QVar "x", QAntiTerm "A"), QIn (QVar "x", QAntiTerm "B")))),
+      QIn (QAntiTerm "z", QKappa ("x", QProd (QIn (QVar "x", QAntiTerm "B"), QIn (QVar "x", QAntiTerm "A"))))
+    )
+
+  fun instantiateBinaryInterSchema (ambient: TheoryId) (classA: Term) (classB: Term) (termZ: Term) : Expr * Type =
+    let
+      val env = { termEnv = [("A", classA), ("B", classB), ("z", termZ)], fmEnv = [] }
+      val targetTy = evalQuoteFm ambient env quotedBinaryInterSchema
+      val prf = ETApp (ETApp (ETApp (proofBinInterComm, classA), classB), termZ)
+      val checkedTy = typeCheck [] prf
+    in
+      if convType (checkedTy, targetTy) then (prf, checkedTy)
+      else raise QuotationError "BinaryInter schema instantiation mismatch"
+    end
+
 end;
 (*** END MODULE: nbg_quat_stage3.ML ***)
 
@@ -7198,6 +7286,449 @@ struct
 
 end;
 (*** END MODULE: nbg_surface_compiler.ML ***)
+
+
+(*** BEGIN MODULE: nbg_tactics.ML ***)
+(**
+  set_theory_prover/program/nbg_tactics.ML
+  First-Order Tactic Combinators, Boolean Algebra & Dunaev Relational Algebra
+  built on top of `NBGCompiler` (Stages I & II).
+  Architected & Implemented by Gemini 4 Argon (Ticket TKT-625).
+**)
+
+structure NBGTactics =
+struct
+
+  open NBGCompiler
+
+  (* ========================================================================= *)
+  (* 1. Tactical Proof-Building Combinators                                    *)
+  (* ========================================================================= *)
+
+  (* Wrap a proof body in nested universal introductions /\(x1:s1).../\(xn:sn) *)
+  fun introAllVars (vars: (string * Sort) list) (body: Expr) : Expr =
+    List.foldr (fn ((x, s), acc) => ETLam (x, s, acc)) body vars
+
+  (* Instantiate a universal proof with a sequence of class/set terms          *)
+  fun elimAllVars (prf: Expr) (terms: Term list) : Expr =
+    List.foldl (fn (t, acc) => ETApp (acc, t)) prf terms
+
+  (* Wrap a proof body in nested implication introductions \(h1:T1)...\(hn:Tn) *)
+  fun introImpls (hyps: (string * Type) list) (body: Expr) : Expr =
+    List.foldr (fn ((h, ty), acc) => ELam (h, ty, acc)) body hyps
+
+  (* ========================================================================= *)
+  (* 2. Biconditional & De Morgan Algebra Combinators                          *)
+  (* ========================================================================= *)
+
+  (* Theorem: Biconditional Reflexivity: A <-> A *)
+  fun proofIffRefl (tyA: Type) : Expr =
+    EIffIntro (proofIdentity tyA, proofIdentity tyA)
+
+  (* Theorem: Biconditional Symmetry: (A <-> B) -> (B <-> A) *)
+  fun proofIffSym (tyA: Type) (tyB: Type) : Expr =
+    ELam ("hIff", TIff (tyA, tyB),
+      EIffIntro (EIffElimR (EVar "hIff"), EIffElimL (EVar "hIff")))
+
+  (* Theorem: Biconditional Transitivity: ((A <-> B) /\ (B <-> C)) -> (A <-> C) *)
+  fun proofIffTrans (tyA: Type) (tyB: Type) (tyC: Type) : Expr =
+    let
+      val premTy = TProd (TIff (tyA, tyB), TIff (tyB, tyC))
+      val ab = EFst (EVar "h")
+      val bc = ESnd (EVar "h")
+      val fwd =
+        ELam ("x", tyA,
+          EApp (EIffElimL bc, EApp (EIffElimL ab, EVar "x")))
+      val bwd =
+        ELam ("z", tyC,
+          EApp (EIffElimR ab, EApp (EIffElimR bc, EVar "z")))
+    in
+      ELam ("h", premTy, EIffIntro (fwd, bwd))
+    end
+
+  (* Theorem: Contraposition: (A -> B) -> ((B -> _|_) -> (A -> _|_)) *)
+  fun proofContraposition (tyA: Type) (tyB: Type) : Expr =
+    ELam ("f", TArrow (tyA, tyB),
+      ELam ("notB", TArrow (tyB, TBottom),
+        ELam ("a", tyA,
+          EApp (EVar "notB", EApp (EVar "f", EVar "a")))))
+
+  (* Theorem: Constructive De Morgan 1: ((A \/ B) -> _|_) -> ((A -> _|_) /\ (B -> _|_)) *)
+  fun proofDeMorganNotOr (tyA: Type) (tyB: Type) : Expr =
+    ELam ("notOr", TArrow (TSum (tyA, tyB), TBottom),
+      EPair (
+        ELam ("a", tyA, EApp (EVar "notOr", EInl (EVar "a", tyB))),
+        ELam ("b", tyB, EApp (EVar "notOr", EInr (EVar "b", tyA)))
+      ))
+
+  (* Theorem: Constructive De Morgan 2: ((A -> _|_) /\ (B -> _|_)) -> ((A \/ B) -> _|_) *)
+  fun proofDeMorganAndNotToNotOr (tyA: Type) (tyB: Type) : Expr =
+    ELam ("p", TProd (TArrow (tyA, TBottom), TArrow (tyB, TBottom)),
+      ELam ("disj", TSum (tyA, tyB),
+        ECase (EVar "disj",
+          "a", EApp (EFst (EVar "p"), EVar "a"),
+          "b", EApp (ESnd (EVar "p"), EVar "b"))))
+
+  (* Theorem: Class Difference Exclusion Law:                                  *)
+  (*   forall A:Class. forall B:Class. forall z:Class.                         *)
+  (*     (z in { x | x in A /\ (x in B -> _|_) } /\ z in B) -> _|_             *)
+  val proofDiffExcludesRight : Expr =
+    introAllVars [("A", ClassSort), ("B", ClassSort), ("z", ClassSort)]
+      (let
+        val diffPhi = TProd (TIn (FVar "x", FVar "A"), TArrow (TIn (FVar "x", FVar "B"), TBottom))
+        val diffClass = CKappa ("x", diffPhi)
+        val compr = EAxCompr ("x", diffPhi, FVar "z")
+        val premTy = TProd (TIn (FVar "z", diffClass), TIn (FVar "z", FVar "B"))
+      in
+        ELam ("h", premTy,
+          let
+            val unpacked = EApp (EFst compr, EFst (EVar "h"))
+            val notInB = ESnd (ESnd unpacked)
+          in
+            EApp (notInB, ESnd (EVar "h"))
+          end)
+      end)
+
+  (* ========================================================================= *)
+  (* 3. Dunaev Tagged-Pair Relational Algebra (Stage I Predicative Verified!)  *)
+  (* ========================================================================= *)
+
+  (* Cartesian Product A x_D B = { p | exists u:Set. exists v:Set. (u in A /\ v in B) /\ p = [u, v]_D } *)
+  fun mkDunaevCartesian (a: Term, b: Term) : Term =
+    let
+      val avoid = unionVars (freeVarsTerm a) (freeVarsTerm b)
+      val p = freshVar "p" avoid
+      val u = freshVar "u" (p :: avoid)
+      val v = freshVar "v" (u :: p :: avoid)
+    in
+      CKappa (p,
+        TSigma (u, SetSort,
+          TSigma (v, SetSort,
+            TProd (
+              TProd (TIn (FVar u, a), TIn (FVar v, b)),
+              TEq (FVar p, CDunaevPair (FVar u, FVar v))
+            ))))
+    end
+
+  (* Converse Relation R^-1 = { p | exists u:Set. exists v:Set. [v, u]_D in R /\ p = [u, v]_D } *)
+  fun mkConverseRel (r: Term) : Term =
+    let
+      val avoid = freeVarsTerm r
+      val p = freshVar "p" avoid
+      val u = freshVar "u" (p :: avoid)
+      val v = freshVar "v" (u :: p :: avoid)
+    in
+      CKappa (p,
+        TSigma (u, SetSort,
+          TSigma (v, SetSort,
+            TProd (
+              TIn (CDunaevPair (FVar v, FVar u), r),
+              TEq (FVar p, CDunaevPair (FVar u, FVar v))
+            ))))
+    end
+
+  (* Relational Composition S o R = { p | exists u:Set. exists v:Set. exists w:Set. ([u, v]_D in R /\ [v, w]_D in S) /\ p = [u, w]_D } *)
+  fun mkRelComp (sRel: Term, rRel: Term) : Term =
+    let
+      val avoid = unionVars (freeVarsTerm sRel) (freeVarsTerm rRel)
+      val p = freshVar "p" avoid
+      val u = freshVar "u" (p :: avoid)
+      val v = freshVar "v" (u :: p :: avoid)
+      val w = freshVar "w" (v :: u :: p :: avoid)
+    in
+      CKappa (p,
+        TSigma (u, SetSort,
+          TSigma (v, SetSort,
+            TSigma (w, SetSort,
+              TProd (
+                TProd (TIn (CDunaevPair (FVar u, FVar v), rRel), TIn (CDunaevPair (FVar v, FVar w), sRel)),
+                TEq (FVar p, CDunaevPair (FVar u, FVar w))
+              )))))
+    end
+
+  (* Theorem: Dunaev Pair Congruence under Class Equality:                     *)
+  (*   forall A1 A2 B1 B2:Class. (A1 = A2 /\ B1 = B2) -> [A1, B1]_D = [A2, B2]_D *)
+  val proofDunaevPairCongruence : Expr =
+    introAllVars [("A1", ClassSort), ("A2", ClassSort), ("B1", ClassSort), ("B2", ClassSort)]
+      (ELam ("hEqs", TProd (TEq (FVar "A1", FVar "A2"), TEq (FVar "B1", FVar "B2")),
+        let
+          (* Step 1: rewrite A1 -> A2 in [A1, B1]_D = [u, B1]_D starting from refl([A1, B1]_D) *)
+          val step1 =
+            ERewrite (
+              EFst (EVar "hEqs"),
+              "u",
+              TEq (CDunaevPair (FVar "A1", FVar "B1"), CDunaevPair (FVar "u", FVar "B1")),
+              ERefl (CDunaevPair (FVar "A1", FVar "B1"))
+            )
+          (* Step 2: rewrite B1 -> B2 in [A1, B1]_D = [A2, v]_D starting from step1 *)
+        in
+          ERewrite (
+            ESnd (EVar "hEqs"),
+            "v",
+            TEq (CDunaevPair (FVar "A1", FVar "B1"), CDunaevPair (FVar "A2", FVar "v")),
+            step1
+          )
+        end))
+
+end;
+(*** END MODULE: nbg_tactics.ML ***)
+
+
+(*** BEGIN MODULE: nbg_dedukti_exporter.ML ***)
+(**
+  set_theory_prover/program/nbg_dedukti_exporter.ML
+  Independent Dedukti 2.7 / Lambdapi (.lp) Proof Certificate Exporter for
+  the Obelisk Stage I/II NBG Propositions-as-Types Compiler (`NBGCompiler`).
+  Architected & Implemented by Gemini 4 Argon (Ticket TKT-624).
+
+  MATHEMATICAL DESIGN (de Bruijn Criterion via LF / Lambda-Pi Modulo):
+  Every object-level NBG formula `phi : NBGCompiler.Type` is translated to a
+  term of sort `Fm`, and lifted to a Dedukti type via `Prf : Fm -> TYPE`.
+  Every proof expression `e : NBGCompiler.Expr` is first type-checked by
+  `NBGCompiler.typeCheck` and then emitted as an explicit Lambda-Pi proof term
+  inhabiting `Prf (translateType phi)`.
+**)
+
+structure NBGDeduktiExporter =
+struct
+
+  open NBGCompiler
+
+  fun sanitize (s: string) : string =
+    let
+      fun cleanChar c =
+        if Char.isAlphaNum c orelse c = #"_" then String.str c
+        else if c = #"'" then "_p"
+        else "_"
+    in
+      String.translate cleanChar s
+    end
+
+  fun sortToLP (s: Sort) : string =
+    case s of
+      SetSort => "SetSort"
+    | ClassSort => "ClassSort"
+
+  fun termToLP (t: Term) : string =
+    case t of
+      Const c => sanitize c
+    | BVar i => "bvar_" ^ Int.toString i
+    | FVar x => sanitize x
+    | Fn (f, []) => sanitize f
+    | Fn (f, args) => "(" ^ sanitize f ^ " " ^ String.concatWith " " (List.map termToLP args) ^ ")"
+    | CKappa (x, phi) => "(kappa (" ^ sanitize x ^ " : Class => " ^ typeToLP phi ^ "))"
+    | CEps (x, phi) => "(eps (" ^ sanitize x ^ " : Class => " ^ typeToLP phi ^ "))"
+    | CIota (x, phi) => "(iota (" ^ sanitize x ^ " : Class => " ^ typeToLP phi ^ "))"
+    | CEmpty => "empty_class"
+    | CUniv => "univ_class"
+    | CSingleton a => "(singleton " ^ termToLP a ^ ")"
+    | CUPair (a, b) => "(upair " ^ termToLP a ^ " " ^ termToLP b ^ ")"
+    | COPair (a, b) => "(kuratowski_pair " ^ termToLP a ^ " " ^ termToLP b ^ ")"
+    | CDunaevPair (a, b) => "(dunaev_pair " ^ termToLP a ^ " " ^ termToLP b ^ ")"
+    | CPr1 p => "(dunaev_pr1 " ^ termToLP p ^ ")"
+    | CPr2 p => "(dunaev_pr2 " ^ termToLP p ^ ")"
+    | CBinUnion (a, b) => "(bin_union " ^ termToLP a ^ " " ^ termToLP b ^ ")"
+    | CBinInter (a, b) => "(bin_inter " ^ termToLP a ^ " " ^ termToLP b ^ ")"
+    | CDiff (a, b) => "(class_diff " ^ termToLP a ^ " " ^ termToLP b ^ ")"
+    | CUnion a => "(unary_union " ^ termToLP a ^ ")"
+    | CInter a => "(unary_inter " ^ termToLP a ^ ")"
+    | CPower a => "(power_class " ^ termToLP a ^ ")"
+    | CSucc a => "(succ_class " ^ termToLP a ^ ")"
+    | COmega => "omega_set"
+    | COn => "on_class"
+
+  and typeToLP (ty: Type) : string =
+    case ty of
+      TProp => "top_fm"
+    | TIn (a, b) => "(in_fm " ^ termToLP a ^ " " ^ termToLP b ^ ")"
+    | TEq (a, b) => "(eq_fm " ^ termToLP a ^ " " ^ termToLP b ^ ")"
+    | TSet a => "(isset_fm " ^ termToLP a ^ ")"
+    | TSub (a, b) => "(sub_fm " ^ termToLP a ^ " " ^ termToLP b ^ ")"
+    | TProper a => "(proper_fm " ^ termToLP a ^ ")"
+    | TTrans a => "(trans_fm " ^ termToLP a ^ ")"
+    | TOrd a => "(ord_fm " ^ termToLP a ^ ")"
+    | TInd a => "(ind_fm " ^ termToLP a ^ ")"
+    | TFunc (f, a, b) => "(func_fm " ^ termToLP f ^ " " ^ termToLP a ^ " " ^ termToLP b ^ ")"
+    | TInjective (f, a, b) => "(inj_fm " ^ termToLP f ^ " " ^ termToLP a ^ " " ^ termToLP b ^ ")"
+    | TArrow (a, b) => "(imp_fm " ^ typeToLP a ^ " " ^ typeToLP b ^ ")"
+    | TProd (a, b) => "(and_fm " ^ typeToLP a ^ " " ^ typeToLP b ^ ")"
+    | TSum (a, b) => "(or_fm " ^ typeToLP a ^ " " ^ typeToLP b ^ ")"
+    | TBottom => "bot_fm"
+    | TTop => "top_fm"
+    | TNeg a => "(imp_fm " ^ typeToLP a ^ " bot_fm)"
+    | TIff (a, b) => "(and_fm (imp_fm " ^ typeToLP a ^ " " ^ typeToLP b ^ ") (imp_fm " ^ typeToLP b ^ " " ^ typeToLP a ^ "))"
+    | TPi (x, s, body) =>
+        "(forall_fm " ^ sortToLP s ^ " (" ^ sanitize x ^ " : Class => " ^ typeToLP body ^ "))"
+    | TSigma (x, s, body) =>
+        "(exists_fm " ^ sortToLP s ^ " (" ^ sanitize x ^ " : Class => " ^ typeToLP body ^ "))"
+
+  fun exprToLP (e: Expr) : string =
+    case e of
+      EVar x => sanitize x
+    | EAxiom (name, _) => sanitize name
+    | EUnit => "top_intro"
+    | ELam (x, argTy, body) =>
+        "(imp_intro (" ^ sanitize x ^ " : Prf " ^ typeToLP argTy ^ " => " ^ exprToLP body ^ "))"
+    | EApp (f, a) =>
+        "(imp_elim " ^ exprToLP f ^ " " ^ exprToLP a ^ ")"
+    | EPair (a, b) =>
+        "(and_intro " ^ exprToLP a ^ " " ^ exprToLP b ^ ")"
+    | EFst a =>
+        "(and_elim_l " ^ exprToLP a ^ ")"
+    | ESnd a =>
+        "(and_elim_r " ^ exprToLP a ^ ")"
+    | EInl (a, rTy) =>
+        "(or_intro_l " ^ exprToLP a ^ " " ^ typeToLP rTy ^ ")"
+    | EInr (a, lTy) =>
+        "(or_intro_r " ^ typeToLP lTy ^ " " ^ exprToLP a ^ ")"
+    | ECase (s, x1, e1, x2, e2) =>
+        "(or_elim " ^ exprToLP s ^
+        " (" ^ sanitize x1 ^ " => " ^ exprToLP e1 ^ ")" ^
+        " (" ^ sanitize x2 ^ " => " ^ exprToLP e2 ^ "))"
+    | EAbort (a, ty) =>
+        "(bot_elim " ^ exprToLP a ^ " " ^ typeToLP ty ^ ")"
+    | EDNE (a, ty) =>
+        "(dne_elim " ^ exprToLP a ^ " " ^ typeToLP ty ^ ")"
+    | ELEM ty =>
+        "(lem_ax " ^ typeToLP ty ^ ")"
+    | EIffIntro (a, b) =>
+        "(and_intro " ^ exprToLP a ^ " " ^ exprToLP b ^ ")"
+    | EIffElimL a =>
+        "(and_elim_l " ^ exprToLP a ^ ")"
+    | EIffElimR a =>
+        "(and_elim_r " ^ exprToLP a ^ ")"
+    | ETLam (x, s, body) =>
+        "(forall_intro " ^ sortToLP s ^ " (" ^ sanitize x ^ " : Class => " ^ exprToLP body ^ "))"
+    | ETApp (f, t) =>
+        "(forall_elim " ^ exprToLP f ^ " " ^ termToLP t ^ ")"
+    | EPack (w, a, sigTy) =>
+        "(exists_intro " ^ termToLP w ^ " " ^ exprToLP a ^ " " ^ typeToLP sigTy ^ ")"
+    | EUnpack (e1, v, h, e2) =>
+        "(exists_elim " ^ exprToLP e1 ^
+        " (" ^ sanitize v ^ " : Class => " ^ sanitize h ^ " => " ^ exprToLP e2 ^ "))"
+    | ERefl t =>
+        "(eq_refl " ^ termToLP t ^ ")"
+    | ESym a =>
+        "(eq_sym " ^ exprToLP a ^ ")"
+    | ETrans (a, b) =>
+        "(eq_trans " ^ exprToLP a ^ " " ^ exprToLP b ^ ")"
+    | ERewrite (eqPrf, u, tmpl, basePrf) =>
+        "(eq_rewrite " ^ exprToLP eqPrf ^
+        " (" ^ sanitize u ^ " : Class => " ^ typeToLP tmpl ^ ") " ^ exprToLP basePrf ^ ")"
+    | EUnfold (a, ty) =>
+        "(conv_unfold " ^ exprToLP a ^ " " ^ typeToLP ty ^ ")"
+    | EFold (a, ty) =>
+        "(conv_fold " ^ exprToLP a ^ " " ^ typeToLP ty ^ ")"
+    | EAxCompr (x, phi, z) =>
+        "(nbg_ax_compr (" ^ sanitize x ^ " : Class => " ^ typeToLP phi ^ ") " ^ termToLP z ^ ")"
+    | EAxExt (a, b) =>
+        "(nbg_ax_ext " ^ termToLP a ^ " " ^ termToLP b ^ ")"
+    | EAxSetDef a =>
+        "(nbg_ax_setdef " ^ termToLP a ^ ")"
+    | EAxHeredity (a, b) =>
+        "(nbg_ax_heredity " ^ termToLP a ^ " " ^ termToLP b ^ ")"
+    | EAxPairing (a, b) =>
+        "(nbg_ax_pairing " ^ termToLP a ^ " " ^ termToLP b ^ ")"
+    | EAxUnion a =>
+        "(nbg_ax_union " ^ termToLP a ^ ")"
+    | EAxPower a =>
+        "(nbg_ax_power " ^ termToLP a ^ ")"
+    | EAxInfinity =>
+        "nbg_ax_infinity"
+    | EAxFoundation a =>
+        "(nbg_ax_foundation " ^ termToLP a ^ ")"
+    | EAxLimitationOfSize a =>
+        "(nbg_ax_limitation_of_size " ^ termToLP a ^ ")"
+    | EAxGlobalChoice (x, phi) =>
+        "(nbg_ax_choice (" ^ sanitize x ^ " : Class => " ^ typeToLP phi ^ "))"
+    | EAxGlobalChoiceExt (x, phi, psi) =>
+        "(nbg_ax_choice_ext (" ^ sanitize x ^ " : Class => " ^ typeToLP phi ^ ") (" ^
+        sanitize x ^ " : Class => " ^ typeToLP psi ^ "))"
+    | EAxDunaevPairProj (a, b) =>
+        "(nbg_ax_dunaev_pair_proj " ^ termToLP a ^ " " ^ termToLP b ^ ")"
+
+  val nbgCertificateHeader : string =
+    "// =============================================================================\n" ^
+    "// OBELISK NBG PROPOSITIONS-AS-TYPES: DEDUKTI / LAMBDAPI PROOF CERTIFICATE\n" ^
+    "// Architected & Exported by Gemini 4 Argon (Ticket TKT-624)\n" ^
+    "// Verification Standard: de Bruijn Criterion (LF / Lambda-Pi Modulo)\n" ^
+    "// =============================================================================\n\n" ^
+    "symbol Class : TYPE;\n" ^
+    "symbol SortTag : TYPE;\n" ^
+    "symbol SetSort : SortTag;\n" ^
+    "symbol ClassSort : SortTag;\n" ^
+    "symbol Fm : TYPE;\n" ^
+    "symbol Prf : Fm -> TYPE;\n\n" ^
+    "// NBG Class & Set Constructors\n" ^
+    "symbol kappa : (Class -> Fm) -> Class;\n" ^
+    "symbol eps : (Class -> Fm) -> Class;\n" ^
+    "symbol iota : (Class -> Fm) -> Class;\n" ^
+    "symbol empty_class : Class;\n" ^
+    "symbol univ_class : Class;\n" ^
+    "symbol singleton : Class -> Class;\n" ^
+    "symbol upair : Class -> Class -> Class;\n" ^
+    "symbol kuratowski_pair : Class -> Class -> Class;\n" ^
+    "symbol dunaev_pair : Class -> Class -> Class;\n" ^
+    "symbol dunaev_pr1 : Class -> Class;\n" ^
+    "symbol dunaev_pr2 : Class -> Class;\n\n" ^
+    "// NBG Formula Constructors (Types of Programming Language Objects)\n" ^
+    "symbol in_fm : Class -> Class -> Fm;\n" ^
+    "symbol eq_fm : Class -> Class -> Fm;\n" ^
+    "symbol isset_fm : Class -> Fm;\n" ^
+    "symbol sub_fm : Class -> Class -> Fm;\n" ^
+    "symbol imp_fm : Fm -> Fm -> Fm;\n" ^
+    "symbol and_fm : Fm -> Fm -> Fm;\n" ^
+    "symbol or_fm : Fm -> Fm -> Fm;\n" ^
+    "symbol bot_fm : Fm;\n" ^
+    "symbol top_fm : Fm;\n" ^
+    "symbol forall_fm : SortTag -> (Class -> Fm) -> Fm;\n" ^
+    "symbol exists_fm : SortTag -> (Class -> Fm) -> Fm;\n\n"
+
+  val certifiedNBGTheorems : (string * Expr) list = [
+    ("nbg_thm_01_empty_class_no_elements", proofEmptyClassNoElements),
+    ("nbg_thm_02_empty_set_subclass", proofEmptySetSubclass),
+    ("nbg_thm_03_universal_class_char", proofUniversalClassChar),
+    ("nbg_thm_04_russell_class_not_set", proofRussellClassNotSet),
+    ("nbg_thm_05_binary_inter_comm", proofBinInterComm),
+    ("nbg_thm_06_binary_union_comm", proofBinUnionComm),
+    ("nbg_thm_07_eq_sym", proofEqSym),
+    ("nbg_thm_08_eq_trans", proofEqTrans),
+    ("nbg_thm_09_quantifier_swap", proofQuantifierSwap),
+    ("nbg_thm_10_dunaev_pair_projections", proofDunaevPairProjections),
+    ("nbg_thm_11_cantor_diagonal", proofCantorDiagonal),
+    ("nbg_thm_12_self_in_singleton", proofSelfInSingleton),
+    ("nbg_thm_13_self_in_succ", proofSelfInSucc),
+    ("nbg_thm_14_sub_succ", proofSubSucc)
+  ]
+
+  fun generateNBGCertificate () : string =
+    let
+      fun renderEntry (name, prf) =
+        let
+          val checkedTy = typeCheck [] prf
+        in
+          "// -----------------------------------------------------------------------------\n" ^
+          "// Certified NBG Theorem: " ^ name ^ "\n" ^
+          "// Formula (Type): " ^ typeToString checkedTy ^ "\n" ^
+          "// -----------------------------------------------------------------------------\n" ^
+          "def " ^ sanitize name ^ " : Prf " ^ typeToLP checkedTy ^ " :=\n" ^
+          "  " ^ exprToLP prf ^ ";\n\n"
+        end
+    in
+      nbgCertificateHeader ^ String.concat (List.map renderEntry certifiedNBGTheorems)
+    end
+
+  fun exportNBGCertificateToFile (path: string) : unit =
+    let
+      val content = generateNBGCertificate ()
+      val out = TextIO.openOut path
+    in
+      TextIO.output (out, content);
+      TextIO.closeOut out
+    end
+
+end;
+(*** END MODULE: nbg_dedukti_exporter.ML ***)
 
 
 (*** ================================================================= ***)
