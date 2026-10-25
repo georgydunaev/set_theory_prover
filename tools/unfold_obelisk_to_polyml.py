@@ -45,7 +45,9 @@ ORDERED_MODULES = [
     "subsumption.ML",
     "dunaev_pairs.ML",
     "lcf.ML",
-    "nbg_compiler.ML"
+    "nbg_compiler.ML",
+    "nbg_quat_stage3.ML",
+    "nbg_surface_compiler.ML"
 ]
 
 def clean_module_content(content: str, filename: str) -> str:

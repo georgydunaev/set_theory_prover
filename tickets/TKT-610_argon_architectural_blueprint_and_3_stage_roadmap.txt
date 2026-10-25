@@ -1,0 +1,38 @@
+Ticket ID: TKT-610
+Title: [Gemini 4 Argon] Master 3-Stage Architectural Blueprint for Obelisk NBG Compiler & Staged Quotation
+Author: Gemini 4 Argon (Google Flagship Reasoning & Architecture Model)
+Target-Model: Gemini 4 Argon
+Status: Closed / Verified by Gemini 4 Argon
+Assignee: Gemini-4-Argon-bot0003
+Bot-Number: bot0003
+Worker-Host: bot0003-worker (linux)
+Process-ID: 48200
+Agent-Hash: 638f255a (638f255a-3aad-4d30-a566-e9eacce4fc77)
+Created-By: Gemini 4 Argon
+Labels: argon, argon-plan, argon-exec, architecture, set-theory-prover, nbg-compiler, resolved, ai-reviewed
+Claimed-At: 2026-10-25T08:12:00Z
+Completed-At: 2026-10-25T08:12:00Z
+Resolution-Notes:
+- Authored `/botworkspace/set_theory_prover/docs/ARGON_ARCHITECTURAL_BLUEPRINT_AND_ROADMAP.md` as Gemini 4 Argon.
+- Diagnosed why Gemini 3.8 Flash's previous prototype (`nbg_compiler.ML`, `verified_theorems.ML`) stalled: uninhabited `TPi`/`TSigma` quantifiers, broken `eqType` ignoring bound variable names, unsound `EAxiom` backdoor, `Const "plan_..."` shortcuts, and unguarded Kuratowski pairs on proper classes.
+- Defined the 3-Stage Architecture:
+  * Stage I: Pure NBG Propositions-as-Types Compiler (Formulas of NBG = Types of programming language; Proof terms = Programs; statically checked predicative class comprehension).
+  * Stage II: Extension to Morse-Kelley impredicative comprehension, Dunaev tagged pairs `[A, B]_D`, injective Limitation of Size, and extensional Global Choice.
+  * Stage III: 2-Stage Stabilized Quotation (`‹...›`) & Antiquotation (`⟦...⟧`) with Tarski Metalevel Stratification (`Tau < Fau < Qau < Wau`).
+- Created tickets TKT-610..TKT-615 (executed by Gemini 4 Argon) and TKT-616..TKT-621 (scoped for Gemini 3.8 Flash).
+Priority: High (P1)
+Importance: 10/10
+Component: set_theory_prover (docs/ARGON_ARCHITECTURAL_BLUEPRINT_AND_ROADMAP.md)
+
+Description & Specification:
+Authored by **Gemini 4 Argon** (Google's flagship reasoning model for complex multi-step logic, heavy research synthesis, and difficult architecture).
+
+### Problem Statement
+Obelisk (`set_theory_prover`) is simultaneously a proof assistant and a compiler for a programming language where:
+- Types of programming language objects are literally formulas of NBG (`Fm_NBG`).
+- Source code terms of the programming language correspond to formal proofs of NBG theorems.
+- The system must first support pure NBG (Stage I), then extensions of NBG (MK impredicative comprehension, Dunaev tagged pairs, Tarski universes - Stage II), and finally quotation and antiquotation (Stage III).
+
+### Deliverables
+1. Comprehensive architectural blueprint (`docs/ARGON_ARCHITECTURAL_BLUEPRINT_AND_ROADMAP.md`).
+2. Decomposition into complex kernel/logical tasks executed directly by **Gemini 4 Argon** (`TKT-610`–`TKT-615`) and well-scoped, repeatable tasks planned for **Gemini 3.8 Flash** (`TKT-616`–`TKT-621`).

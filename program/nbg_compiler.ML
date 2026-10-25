@@ -1,19 +1,29 @@
 (**
   set_theory_prover/program/nbg_compiler.ML
-  The Obelisk NBG Propositions-as-Types Compiler & Type Checker.
+  The Obelisk NBG Propositions-as-Types Compiler & Type Checker (Stages I & II).
+  Architected & Implemented by Gemini 4 Argon.
 
   ARCHITECTURAL PRINCIPLE:
   Standard ML is the foundational language of Obelisk, targeting verified CakeML.
   The compiler takes expressions in a rich type theory where:
-    - Types correspond 1-to-1 with mathematical theorems of NBG Class Theory.
-    - Terms are formal proof objects witnessing the truth of theorems.
-    - The compiler compiles NOT to execute machine instructions at runtime,
-      but strictly to check whether the program type-checks.
-    - Successful compilation = Verified Mathematical Theorem.
+    - Types correspond 1-to-1 with mathematical formulas of NBG / MK Class Theory.
+    - Terms of the programming language (`Expr`) are formal proof objects witnessing
+      the truth of NBG theorems.
+    - Class/Set object terms (`Term`) include comprehension `{x | phi(x)}`, choice
+      `eps x. phi(x)`, Dunaev tagged pairs `[A, B]_D`, and standard set constructors.
+    - In `NBG_Predicative` (Stage I) mode, the Comprehension Axiom Schema statically
+      enforces NBG predicativity (bound quantifiers inside `phi(x)` must range over
+      `SetSort`). In `MK_Impredicative` (Stage II) mode, class quantifiers are permitted.
+    - Successful compilation = Machine-Verified Mathematical Theorem.
 **)
 
 structure NBGCompiler =
 struct
+
+  datatype TheoryLevel =
+      NBG_Predicative
+    | MK_Impredicative
+    | MK_TarskiUniverses
 
   datatype Sort =
       SetSort
@@ -24,25 +34,56 @@ struct
     | BVar of int
     | FVar of string
     | Fn of string * Term list
+    | CKappa of string * Type                (* { x | phi(x) } class comprehension *)
+    | CEps of string * Type                  (* eps x. phi(x) Hilbert global choice *)
+    | CIota of string * Type                 (* iota x. phi(x) definite description *)
+    | CEmpty                                 (* Empty set/class {} *)
+    | CUniv                                  (* Universal class V *)
+    | CSingleton of Term                     (* {a} *)
+    | CUPair of Term * Term                  (* {a, b} *)
+    | COPair of Term * Term                  (* <a, b>_K Kuratowski pair (for sets) *)
+    | CDunaevPair of Term * Term             (* [A, B]_D Dunaev tagged pair (for all classes) *)
+    | CPr1 of Term                           (* pr1(P) Dunaev first projection *)
+    | CPr2 of Term                           (* pr2(P) Dunaev second projection *)
+    | CBinUnion of Term * Term               (* A u B *)
+    | CBinInter of Term * Term               (* A n B *)
+    | CDiff of Term * Term                   (* A \ B *)
+    | CUnion of Term                         (* U A *)
+    | CInter of Term                         (* () A *)
+    | CPower of Term                         (* P(A) *)
+    | CSucc of Term                          (* Succ(x) = x u {x} *)
+    | COmega                                 (* omega *)
+    | COn                                    (* On (Class of all ordinals) *)
 
-  datatype Type =
+  and Type =
       TProp                                  (* Universe of propositions *)
     | TIn of Term * Term                     (* x in Y *)
     | TEq of Term * Term                     (* X = Y *)
     | TSet of Term                           (* Set(x) <-> exists Y. x in Y *)
+    | TSub of Term * Term                    (* X c= Y *)
+    | TProper of Term                        (* ProperClass(X) <-> ~Set(X) *)
+    | TTrans of Term                         (* Tr(X) <-> forall y:Set. y in X -> y c= X *)
+    | TOrd of Term                           (* Ord(X) *)
+    | TInd of Term                           (* Ind(X) *)
+    | TFunc of Term * Term * Term            (* Func(F, A, B) *)
+    | TInjective of Term * Term * Term       (* Injective(F, A, B) *)
     | TArrow of Type * Type                  (* A -> B (Implication) *)
     | TProd of Type * Type                   (* A * B (Conjunction) *)
     | TSum of Type * Type                    (* A + B (Disjunction) *)
     | TBottom                                (* False / Contradiction *)
+    | TTop                                   (* True / Unit *)
+    | TNeg of Type                           (* ~A (Negation) *)
+    | TIff of Type * Type                    (* A <-> B (Biconditional) *)
     | TPi of string * Sort * Type            (* forall (x: Sort). P(x) *)
     | TSigma of string * Sort * Type         (* exists (x: Sort). P(x) *)
 
   (* Proof expressions (programs whose types are NBG theorems) *)
   datatype Expr =
       EVar of string                         (* Hypothesis reference *)
-    | EAxiom of string * Type                (* Postulated NBG axiom witness *)
-    | ELam of string * Type * Expr           (* Implication / Universal proof abstraction *)
-    | EApp of Expr * Expr                    (* Modus Ponens / Instantiation *)
+    | EAxiom of string * Type                (* Verified context/NBG axiom reference *)
+    | EUnit                                  (* Top introduction *)
+    | ELam of string * Type * Expr           (* Implication introduction *)
+    | EApp of Expr * Expr                    (* Modus Ponens / Implication elimination *)
     | EPair of Expr * Expr                   (* Conjunction introduction *)
     | EFst of Expr                           (* Conjunction elimination left *)
     | ESnd of Expr                           (* Conjunction elimination right *)
@@ -50,12 +91,43 @@ struct
     | EInr of Expr * Type                    (* Disjunction introduction right *)
     | ECase of Expr * string * Expr * string * Expr (* Disjunction elimination *)
     | EAbort of Expr * Type                  (* Ex falso quodlibet *)
+    | EDNE of Expr * Type                    (* Classical Double Negation Elimination *)
+    | ELEM of Type                           (* Classical Law of Excluded Middle: A \/ (A -> _|_) *)
+    | EIffIntro of Expr * Expr               (* Biconditional introduction *)
+    | EIffElimL of Expr                      (* Biconditional elimination left (A -> B) *)
+    | EIffElimR of Expr                      (* Biconditional elimination right (B -> A) *)
+    | ETLam of string * Sort * Expr          (* Universal introduction: /\(x:Sort). e *)
+    | ETApp of Expr * Term                   (* Universal elimination: e [t] *)
+    | EPack of Term * Expr * Type            (* Existential introduction: pack <t, e> as exists x. P(x) *)
+    | EUnpack of Expr * string * string * Expr (* Existential elimination: unpack e1 as <x, h> in e2 *)
+    | ERefl of Term                          (* Equality reflexivity: t = t *)
+    | ESym of Expr                           (* Equality symmetry: t1 = t2 -> t2 = t1 *)
+    | ETrans of Expr * Expr                  (* Equality transitivity: t1 = t2 -> t2 = t3 -> t1 = t3 *)
+    | ERewrite of Expr * string * Type * Expr (* Leibniz substitution: t1 = t2 -> P[x:=t1] -> P[x:=t2] *)
+    | EUnfold of Expr * Type                 (* Definitional unfolding / conversion *)
+    | EFold of Expr * Type                   (* Definitional folding / conversion *)
+    | EAxCompr of string * Type * Term       (* NBG Comprehension schema: z in {x | phi(x)} <-> Set(z) /\ phi(z) *)
+    | EAxExt of Term * Term                  (* Extensionality axiom instance for classes A, B *)
+    | EAxSetDef of Term                      (* Set(x) <-> exists Y:Class. x in Y *)
+    | EAxHeredity of Term * Term             (* x in Y -> Set(x) *)
+    | EAxPairing of Term * Term              (* Set(a) /\ Set(b) -> Set({a,b}) /\ forall z. z in {a,b} <-> z=a \/ z=b *)
+    | EAxUnion of Term                       (* Set(a) -> Set(U a) *)
+    | EAxPower of Term                       (* Set(a) -> Set(P(a)) *)
+    | EAxInfinity                            (* Set(omega) /\ Ind(omega) *)
+    | EAxFoundation of Term                  (* Foundation axiom instance for class X *)
+    | EAxLimitationOfSize of Term            (* ProperClass(X) <-> exists F:Class. Injective(F, V, X) *)
+    | EAxGlobalChoice of string * Type       (* (exists x:Set. phi(x)) -> Set(eps x. phi) /\ phi[x := eps x. phi] *)
+    | EAxGlobalChoiceExt of string * Type * Type (* (forall x:Set. phi(x) <-> psi(x)) -> eps x. phi = eps x. psi *)
+    | EAxDunaevPairProj of Term * Term       (* pr1([A, B]_D) = A /\ pr2([A, B]_D) = B *)
 
   type Context = (string * Type) list
 
   exception TypeError of string
 
-  (* Pretty-printing types *)
+  (* ========================================================================= *)
+  (* Pretty-Printing                                                           *)
+  (* ========================================================================= *)
+
   fun sortToString s =
     case s of
       SetSort => "Set"
@@ -67,34 +139,527 @@ struct
     | BVar i => "#" ^ Int.toString i
     | FVar x => x
     | Fn (f, args) => f ^ "(" ^ String.concatWith ", " (List.map termToString args) ^ ")"
+    | CKappa (x, phi) => "{ " ^ x ^ " | " ^ typeToString phi ^ " }"
+    | CEps (x, phi) => "(eps " ^ x ^ ". " ^ typeToString phi ^ ")"
+    | CIota (x, phi) => "(iota " ^ x ^ ". " ^ typeToString phi ^ ")"
+    | CEmpty => "0"
+    | CUniv => "V"
+    | CSingleton a => "{" ^ termToString a ^ "}"
+    | CUPair (a, b) => "{" ^ termToString a ^ ", " ^ termToString b ^ "}"
+    | COPair (a, b) => "<" ^ termToString a ^ ", " ^ termToString b ^ ">_K"
+    | CDunaevPair (a, b) => "[" ^ termToString a ^ ", " ^ termToString b ^ "]_D"
+    | CPr1 p => "pr1(" ^ termToString p ^ ")"
+    | CPr2 p => "pr2(" ^ termToString p ^ ")"
+    | CBinUnion (a, b) => "(" ^ termToString a ^ " u " ^ termToString b ^ ")"
+    | CBinInter (a, b) => "(" ^ termToString a ^ " n " ^ termToString b ^ ")"
+    | CDiff (a, b) => "(" ^ termToString a ^ " \\ " ^ termToString b ^ ")"
+    | CUnion a => "U(" ^ termToString a ^ ")"
+    | CInter a => "Inter(" ^ termToString a ^ ")"
+    | CPower a => "P(" ^ termToString a ^ ")"
+    | CSucc a => "Succ(" ^ termToString a ^ ")"
+    | COmega => "omega"
+    | COn => "On"
 
-  fun typeToString ty =
+  and typeToString ty =
     case ty of
       TProp => "Prop"
     | TIn (x, y) => termToString x ^ " in " ^ termToString y
     | TEq (x, y) => termToString x ^ " = " ^ termToString y
     | TSet x => "Set(" ^ termToString x ^ ")"
+    | TSub (x, y) => termToString x ^ " c= " ^ termToString y
+    | TProper x => "ProperClass(" ^ termToString x ^ ")"
+    | TTrans x => "Tr(" ^ termToString x ^ ")"
+    | TOrd x => "Ord(" ^ termToString x ^ ")"
+    | TInd x => "Ind(" ^ termToString x ^ ")"
+    | TFunc (f, a, b) => "Func(" ^ termToString f ^ ", " ^ termToString a ^ ", " ^ termToString b ^ ")"
+    | TInjective (f, a, b) => "Injective(" ^ termToString f ^ ", " ^ termToString a ^ ", " ^ termToString b ^ ")"
     | TArrow (t1, t2) => "(" ^ typeToString t1 ^ " -> " ^ typeToString t2 ^ ")"
     | TProd (t1, t2) => "(" ^ typeToString t1 ^ " /\\ " ^ typeToString t2 ^ ")"
     | TSum (t1, t2) => "(" ^ typeToString t1 ^ " \\/ " ^ typeToString t2 ^ ")"
     | TBottom => "_|_"
+    | TTop => "Top"
+    | TNeg a => "(~" ^ typeToString a ^ ")"
+    | TIff (a, b) => "(" ^ typeToString a ^ " <-> " ^ typeToString b ^ ")"
     | TPi (x, s, body) => "(forall " ^ x ^ ":" ^ sortToString s ^ ". " ^ typeToString body ^ ")"
     | TSigma (x, s, body) => "(exists " ^ x ^ ":" ^ sortToString s ^ ". " ^ typeToString body ^ ")"
 
-  (* Syntactic equality for types *)
-  fun eqType (t1: Type, t2: Type) : bool =
+  (* ========================================================================= *)
+  (* Free Variables, Fresh Name Generation & Capture-Avoiding Substitution     *)
+  (* ========================================================================= *)
+
+  fun member (x: string) (xs: string list) : bool =
+    List.exists (fn y => x = y) xs
+
+  fun unionVars (xs: string list) (ys: string list) : string list =
+    List.foldl (fn (x, acc) => if member x acc then acc else x :: acc) ys xs
+
+  fun removeVar (x: string) (xs: string list) : string list =
+    List.filter (fn y => y <> x) xs
+
+  fun freeVarsTerm (t: Term) : string list =
+    case t of
+      Const _ => []
+    | BVar _ => []
+    | FVar x => [x]
+    | Fn (_, args) => List.foldl (fn (a, acc) => unionVars (freeVarsTerm a) acc) [] args
+    | CKappa (x, phi) => removeVar x (freeVarsType phi)
+    | CEps (x, phi) => removeVar x (freeVarsType phi)
+    | CIota (x, phi) => removeVar x (freeVarsType phi)
+    | CEmpty => []
+    | CUniv => []
+    | CSingleton a => freeVarsTerm a
+    | CUPair (a, b) => unionVars (freeVarsTerm a) (freeVarsTerm b)
+    | COPair (a, b) => unionVars (freeVarsTerm a) (freeVarsTerm b)
+    | CDunaevPair (a, b) => unionVars (freeVarsTerm a) (freeVarsTerm b)
+    | CPr1 p => freeVarsTerm p
+    | CPr2 p => freeVarsTerm p
+    | CBinUnion (a, b) => unionVars (freeVarsTerm a) (freeVarsTerm b)
+    | CBinInter (a, b) => unionVars (freeVarsTerm a) (freeVarsTerm b)
+    | CDiff (a, b) => unionVars (freeVarsTerm a) (freeVarsTerm b)
+    | CUnion a => freeVarsTerm a
+    | CInter a => freeVarsTerm a
+    | CPower a => freeVarsTerm a
+    | CSucc a => freeVarsTerm a
+    | COmega => []
+    | COn => []
+
+  and freeVarsType (ty: Type) : string list =
+    case ty of
+      TProp => []
+    | TIn (a, b) => unionVars (freeVarsTerm a) (freeVarsTerm b)
+    | TEq (a, b) => unionVars (freeVarsTerm a) (freeVarsTerm b)
+    | TSet a => freeVarsTerm a
+    | TSub (a, b) => unionVars (freeVarsTerm a) (freeVarsTerm b)
+    | TProper a => freeVarsTerm a
+    | TTrans a => freeVarsTerm a
+    | TOrd a => freeVarsTerm a
+    | TInd a => freeVarsTerm a
+    | TFunc (f, a, b) => unionVars (freeVarsTerm f) (unionVars (freeVarsTerm a) (freeVarsTerm b))
+    | TInjective (f, a, b) => unionVars (freeVarsTerm f) (unionVars (freeVarsTerm a) (freeVarsTerm b))
+    | TArrow (a, b) => unionVars (freeVarsType a) (freeVarsType b)
+    | TProd (a, b) => unionVars (freeVarsType a) (freeVarsType b)
+    | TSum (a, b) => unionVars (freeVarsType a) (freeVarsType b)
+    | TBottom => []
+    | TTop => []
+    | TNeg a => freeVarsType a
+    | TIff (a, b) => unionVars (freeVarsType a) (freeVarsType b)
+    | TPi (x, _, body) => removeVar x (freeVarsType body)
+    | TSigma (x, _, body) => removeVar x (freeVarsType body)
+
+  fun freeVarsContext (ctx: Context) : string list =
+    List.foldl (fn ((_, ty), acc) => unionVars (freeVarsType ty) acc) [] ctx
+
+  fun freeExprVars (e: Expr) : string list =
+    case e of
+      EVar x => [x]
+    | EAxiom _ => []
+    | EUnit => []
+    | ELam (x, _, b) => removeVar x (freeExprVars b)
+    | EApp (f, a) => unionVars (freeExprVars f) (freeExprVars a)
+    | EPair (a, b) => unionVars (freeExprVars a) (freeExprVars b)
+    | EFst a => freeExprVars a
+    | ESnd a => freeExprVars a
+    | EInl (a, _) => freeExprVars a
+    | EInr (a, _) => freeExprVars a
+    | ECase (s, x1, e1, x2, e2) =>
+        unionVars (freeExprVars s)
+          (unionVars (removeVar x1 (freeExprVars e1)) (removeVar x2 (freeExprVars e2)))
+    | EAbort (a, _) => freeExprVars a
+    | EDNE (a, _) => freeExprVars a
+    | ELEM _ => []
+    | EIffIntro (a, b) => unionVars (freeExprVars a) (freeExprVars b)
+    | EIffElimL a => freeExprVars a
+    | EIffElimR a => freeExprVars a
+    | ETLam (_, _, b) => freeExprVars b
+    | ETApp (f, _) => freeExprVars f
+    | EPack (_, a, _) => freeExprVars a
+    | EUnpack (e1, _, h, e2) => unionVars (freeExprVars e1) (removeVar h (freeExprVars e2))
+    | ERefl _ => []
+    | ESym a => freeExprVars a
+    | ETrans (a, b) => unionVars (freeExprVars a) (freeExprVars b)
+    | ERewrite (a, _, _, b) => unionVars (freeExprVars a) (freeExprVars b)
+    | EUnfold (a, _) => freeExprVars a
+    | EFold (a, _) => freeExprVars a
+    | _ => []
+
+  fun activeContextVars (ctx: Context) (usedHyps: string list) : string list =
+    List.foldl
+      (fn ((h, ty), acc) => if member h usedHyps then unionVars (freeVarsType ty) acc else acc)
+      []
+      ctx
+
+  fun freshVar (base: string) (avoid: string list) : string =
+    let
+      fun loop n =
+        let
+          val cand = base ^ "_" ^ Int.toString n
+        in
+          if member cand avoid then loop (n + 1) else cand
+        end
+    in
+      if not (member base avoid) then base else loop 1
+    end
+
+  fun substTermInTerm (x: string) (rep: Term) (target: Term) : Term =
+    case target of
+      Const c => Const c
+    | BVar i => BVar i
+    | FVar y => if x = y then rep else FVar y
+    | Fn (f, args) => Fn (f, List.map (substTermInTerm x rep) args)
+    | CKappa (y, phi) =>
+        if x = y then CKappa (y, phi)
+        else if member y (freeVarsTerm rep) then
+          let
+            val avoid = unionVars [x] (unionVars (freeVarsTerm rep) (freeVarsType phi))
+            val z = freshVar y avoid
+            val phiRenamed = substTermInType y (FVar z) phi
+          in
+            CKappa (z, substTermInType x rep phiRenamed)
+          end
+        else CKappa (y, substTermInType x rep phi)
+    | CEps (y, phi) =>
+        if x = y then CEps (y, phi)
+        else if member y (freeVarsTerm rep) then
+          let
+            val avoid = unionVars [x] (unionVars (freeVarsTerm rep) (freeVarsType phi))
+            val z = freshVar y avoid
+            val phiRenamed = substTermInType y (FVar z) phi
+          in
+            CEps (z, substTermInType x rep phiRenamed)
+          end
+        else CEps (y, substTermInType x rep phi)
+    | CIota (y, phi) =>
+        if x = y then CIota (y, phi)
+        else if member y (freeVarsTerm rep) then
+          let
+            val avoid = unionVars [x] (unionVars (freeVarsTerm rep) (freeVarsType phi))
+            val z = freshVar y avoid
+            val phiRenamed = substTermInType y (FVar z) phi
+          in
+            CIota (z, substTermInType x rep phiRenamed)
+          end
+        else CIota (y, substTermInType x rep phi)
+    | CEmpty => CEmpty
+    | CUniv => CUniv
+    | CSingleton a => CSingleton (substTermInTerm x rep a)
+    | CUPair (a, b) => CUPair (substTermInTerm x rep a, substTermInTerm x rep b)
+    | COPair (a, b) => COPair (substTermInTerm x rep a, substTermInTerm x rep b)
+    | CDunaevPair (a, b) => CDunaevPair (substTermInTerm x rep a, substTermInTerm x rep b)
+    | CPr1 p => CPr1 (substTermInTerm x rep p)
+    | CPr2 p => CPr2 (substTermInTerm x rep p)
+    | CBinUnion (a, b) => CBinUnion (substTermInTerm x rep a, substTermInTerm x rep b)
+    | CBinInter (a, b) => CBinInter (substTermInTerm x rep a, substTermInTerm x rep b)
+    | CDiff (a, b) => CDiff (substTermInTerm x rep a, substTermInTerm x rep b)
+    | CUnion a => CUnion (substTermInTerm x rep a)
+    | CInter a => CInter (substTermInTerm x rep a)
+    | CPower a => CPower (substTermInTerm x rep a)
+    | CSucc a => CSucc (substTermInTerm x rep a)
+    | COmega => COmega
+    | COn => COn
+
+  and substTermInType (x: string) (rep: Term) (ty: Type) : Type =
+    case ty of
+      TProp => TProp
+    | TIn (a, b) => TIn (substTermInTerm x rep a, substTermInTerm x rep b)
+    | TEq (a, b) => TEq (substTermInTerm x rep a, substTermInTerm x rep b)
+    | TSet a => TSet (substTermInTerm x rep a)
+    | TSub (a, b) => TSub (substTermInTerm x rep a, substTermInTerm x rep b)
+    | TProper a => TProper (substTermInTerm x rep a)
+    | TTrans a => TTrans (substTermInTerm x rep a)
+    | TOrd a => TOrd (substTermInTerm x rep a)
+    | TInd a => TInd (substTermInTerm x rep a)
+    | TFunc (f, a, b) =>
+        TFunc (substTermInTerm x rep f, substTermInTerm x rep a, substTermInTerm x rep b)
+    | TInjective (f, a, b) =>
+        TInjective (substTermInTerm x rep f, substTermInTerm x rep a, substTermInTerm x rep b)
+    | TArrow (a, b) => TArrow (substTermInType x rep a, substTermInType x rep b)
+    | TProd (a, b) => TProd (substTermInType x rep a, substTermInType x rep b)
+    | TSum (a, b) => TSum (substTermInType x rep a, substTermInType x rep b)
+    | TBottom => TBottom
+    | TTop => TTop
+    | TNeg a => TNeg (substTermInType x rep a)
+    | TIff (a, b) => TIff (substTermInType x rep a, substTermInType x rep b)
+    | TPi (y, s, body) =>
+        if x = y then TPi (y, s, body)
+        else if member y (freeVarsTerm rep) then
+          let
+            val avoid = unionVars [x] (unionVars (freeVarsTerm rep) (freeVarsType body))
+            val z = freshVar y avoid
+            val bodyRenamed = substTermInType y (FVar z) body
+          in
+            TPi (z, s, substTermInType x rep bodyRenamed)
+          end
+        else TPi (y, s, substTermInType x rep body)
+    | TSigma (y, s, body) =>
+        if x = y then TSigma (y, s, body)
+        else if member y (freeVarsTerm rep) then
+          let
+            val avoid = unionVars [x] (unionVars (freeVarsTerm rep) (freeVarsType body))
+            val z = freshVar y avoid
+            val bodyRenamed = substTermInType y (FVar z) body
+          in
+            TSigma (z, s, substTermInType x rep bodyRenamed)
+          end
+        else TSigma (y, s, substTermInType x rep body)
+
+  (* ========================================================================= *)
+  (* Definitional Unfolding & Alpha-Equivalence                                *)
+  (* ========================================================================= *)
+
+  fun unfoldTerm (t: Term) : Term =
+    case t of
+      CEmpty => CKappa ("_u", TBottom)
+    | CUniv => CKappa ("_u", TTop)
+    | CSingleton a =>
+        let val a' = unfoldTerm a
+            val v = freshVar "_u" (freeVarsTerm a')
+        in CKappa (v, TEq (FVar v, a')) end
+    | CUPair (a, b) =>
+        let val a' = unfoldTerm a
+            val b' = unfoldTerm b
+            val v = freshVar "_u" (unionVars (freeVarsTerm a') (freeVarsTerm b'))
+        in CKappa (v, TSum (TEq (FVar v, a'), TEq (FVar v, b'))) end
+    | COPair (a, b) =>
+        unfoldTerm (CUPair (CSingleton a, CUPair (a, b)))
+    | CBinUnion (a, b) =>
+        let val a' = unfoldTerm a
+            val b' = unfoldTerm b
+            val v = freshVar "_u" (unionVars (freeVarsTerm a') (freeVarsTerm b'))
+        in CKappa (v, TSum (TIn (FVar v, a'), TIn (FVar v, b'))) end
+    | CBinInter (a, b) =>
+        let val a' = unfoldTerm a
+            val b' = unfoldTerm b
+            val v = freshVar "_u" (unionVars (freeVarsTerm a') (freeVarsTerm b'))
+        in CKappa (v, TProd (TIn (FVar v, a'), TIn (FVar v, b'))) end
+    | CDiff (a, b) =>
+        let val a' = unfoldTerm a
+            val b' = unfoldTerm b
+            val v = freshVar "_u" (unionVars (freeVarsTerm a') (freeVarsTerm b'))
+        in CKappa (v, TProd (TIn (FVar v, a'), TArrow (TIn (FVar v, b'), TBottom))) end
+    | CUnion a =>
+        let val a' = unfoldTerm a
+            val x = freshVar "_x" (freeVarsTerm a')
+            val y = freshVar "_y" (unionVars [x] (freeVarsTerm a'))
+        in CKappa (x, TSigma (y, SetSort, TProd (TIn (FVar x, FVar y), TIn (FVar y, a')))) end
+    | CInter a =>
+        let val a' = unfoldTerm a
+            val x = freshVar "_x" (freeVarsTerm a')
+            val y = freshVar "_y" (unionVars [x] (freeVarsTerm a'))
+        in CKappa (x, TPi (y, SetSort, TArrow (TIn (FVar y, a'), TIn (FVar x, FVar y)))) end
+    | CPower a =>
+        let val a' = unfoldTerm a
+            val x = freshVar "_x" (freeVarsTerm a')
+        in CKappa (x, unfoldType (TSub (FVar x, a'))) end
+    | CSucc a =>
+        unfoldTerm (CBinUnion (a, CSingleton a))
+    | CKappa (x, phi) => CKappa (x, unfoldType phi)
+    | CEps (x, phi) => CEps (x, unfoldType phi)
+    | CIota (x, phi) => CIota (x, unfoldType phi)
+    | Fn (f, args) => Fn (f, List.map unfoldTerm args)
+    | CDunaevPair (a, b) => CDunaevPair (unfoldTerm a, unfoldTerm b)
+    | CPr1 p => CPr1 (unfoldTerm p)
+    | CPr2 p => CPr2 (unfoldTerm p)
+    | other => other
+
+  and unfoldType (ty: Type) : Type =
+    case ty of
+      TProp => TProp
+    | TIn (a, b) => TIn (unfoldTerm a, unfoldTerm b)
+    | TEq (a, b) => TEq (unfoldTerm a, unfoldTerm b)
+    | TSet a => TSet (unfoldTerm a)
+    | TSub (a, b) =>
+        let val a' = unfoldTerm a
+            val b' = unfoldTerm b
+            val z = freshVar "_z" (unionVars (freeVarsTerm a') (freeVarsTerm b'))
+        in TPi (z, ClassSort, TArrow (TIn (FVar z, a'), TIn (FVar z, b'))) end
+    | TProper a =>
+        TArrow (TSet (unfoldTerm a), TBottom)
+    | TTrans a =>
+        let val a' = unfoldTerm a
+            val y = freshVar "_y" (freeVarsTerm a')
+        in TPi (y, SetSort, TArrow (TIn (FVar y, a'), unfoldType (TSub (FVar y, a')))) end
+    | TOrd a =>
+        let val a' = unfoldTerm a
+            val y = freshVar "_y" (freeVarsTerm a')
+        in TProd (unfoldType (TTrans a'), TPi (y, SetSort, TArrow (TIn (FVar y, a'), unfoldType (TTrans (FVar y))))) end
+    | TInd a =>
+        let val a' = unfoldTerm a
+            val y = freshVar "_y" (freeVarsTerm a')
+        in TProd (
+             TIn (unfoldTerm CEmpty, a'),
+             TPi (y, SetSort, TArrow (TIn (FVar y, a'), TIn (unfoldTerm (CSucc (FVar y)), a')))
+           )
+        end
+    | TFunc (f, a, b) =>
+        let val f' = unfoldTerm f
+            val a' = unfoldTerm a
+            val b' = unfoldTerm b
+            val x = freshVar "_x" (unionVars (freeVarsTerm f') (unionVars (freeVarsTerm a') (freeVarsTerm b')))
+            val y = freshVar "_y" (unionVars [x] (unionVars (freeVarsTerm f') (unionVars (freeVarsTerm a') (freeVarsTerm b'))))
+        in TPi (x, SetSort, TArrow (TIn (FVar x, a'), TSigma (y, SetSort, TProd (TIn (FVar y, b'), TIn (CDunaevPair (FVar x, FVar y), f'))))) end
+    | TInjective (f, a, b) =>
+        let val f' = unfoldTerm f
+            val a' = unfoldTerm a
+            val b' = unfoldTerm b
+            val x1 = freshVar "_x1" (unionVars (freeVarsTerm f') (unionVars (freeVarsTerm a') (freeVarsTerm b')))
+            val x2 = freshVar "_x2" (unionVars [x1] (freeVarsTerm f'))
+            val y = freshVar "_y" (unionVars [x1, x2] (freeVarsTerm f'))
+        in TProd (
+             unfoldType (TFunc (f', a', b')),
+             TPi (x1, SetSort, TPi (x2, SetSort, TPi (y, SetSort,
+               TArrow (
+                 TProd (TIn (CDunaevPair (FVar x1, FVar y), f'), TIn (CDunaevPair (FVar x2, FVar y), f')),
+                 TEq (FVar x1, FVar x2)
+               ))))
+           )
+        end
+    | TArrow (a, b) => TArrow (unfoldType a, unfoldType b)
+    | TProd (a, b) => TProd (unfoldType a, unfoldType b)
+    | TSum (a, b) => TSum (unfoldType a, unfoldType b)
+    | TBottom => TBottom
+    | TTop => TTop
+    | TNeg a => TArrow (unfoldType a, TBottom)
+    | TIff (a, b) =>
+        let val a' = unfoldType a
+            val b' = unfoldType b
+        in TProd (TArrow (a', b'), TArrow (b', a')) end
+    | TPi (x, s, body) => TPi (x, s, unfoldType body)
+    | TSigma (x, s, body) => TSigma (x, s, unfoldType body)
+
+  (* Sound Alpha-Equivalence on Terms and Types *)
+  fun alphaEqTerm (t1: Term, t2: Term) : bool =
+    case (t1, t2) of
+      (Const c1, Const c2) => c1 = c2
+    | (BVar i1, BVar i2) => i1 = i2
+    | (FVar x1, FVar x2) => x1 = x2
+    | (Fn (f1, a1), Fn (f2, a2)) =>
+        f1 = f2 andalso List.length a1 = List.length a2 andalso
+        ListPair.all alphaEqTerm (a1, a2)
+    | (CKappa (x1, p1), CKappa (x2, p2)) =>
+        let val z = freshVar "_alpha" (unionVars [x1, x2] (unionVars (freeVarsType p1) (freeVarsType p2)))
+        in alphaEqType (substTermInType x1 (FVar z) p1, substTermInType x2 (FVar z) p2) end
+    | (CEps (x1, p1), CEps (x2, p2)) =>
+        let val z = freshVar "_alpha" (unionVars [x1, x2] (unionVars (freeVarsType p1) (freeVarsType p2)))
+        in alphaEqType (substTermInType x1 (FVar z) p1, substTermInType x2 (FVar z) p2) end
+    | (CIota (x1, p1), CIota (x2, p2)) =>
+        let val z = freshVar "_alpha" (unionVars [x1, x2] (unionVars (freeVarsType p1) (freeVarsType p2)))
+        in alphaEqType (substTermInType x1 (FVar z) p1, substTermInType x2 (FVar z) p2) end
+    | (CEmpty, CEmpty) => true
+    | (CUniv, CUniv) => true
+    | (CSingleton a1, CSingleton a2) => alphaEqTerm (a1, a2)
+    | (CUPair (a1, b1), CUPair (a2, b2)) => alphaEqTerm (a1, a2) andalso alphaEqTerm (b1, b2)
+    | (COPair (a1, b1), COPair (a2, b2)) => alphaEqTerm (a1, a2) andalso alphaEqTerm (b1, b2)
+    | (CDunaevPair (a1, b1), CDunaevPair (a2, b2)) => alphaEqTerm (a1, a2) andalso alphaEqTerm (b1, b2)
+    | (CPr1 p1, CPr1 p2) => alphaEqTerm (p1, p2)
+    | (CPr2 p1, CPr2 p2) => alphaEqTerm (p1, p2)
+    | (CBinUnion (a1, b1), CBinUnion (a2, b2)) => alphaEqTerm (a1, a2) andalso alphaEqTerm (b1, b2)
+    | (CBinInter (a1, b1), CBinInter (a2, b2)) => alphaEqTerm (a1, a2) andalso alphaEqTerm (b1, b2)
+    | (CDiff (a1, b1), CDiff (a2, b2)) => alphaEqTerm (a1, a2) andalso alphaEqTerm (b1, b2)
+    | (CUnion a1, CUnion a2) => alphaEqTerm (a1, a2)
+    | (CInter a1, CInter a2) => alphaEqTerm (a1, a2)
+    | (CPower a1, CPower a2) => alphaEqTerm (a1, a2)
+    | (CSucc a1, CSucc a2) => alphaEqTerm (a1, a2)
+    | (COmega, COmega) => true
+    | (COn, COn) => true
+    | _ => false
+
+  and alphaEqType (t1: Type, t2: Type) : bool =
     case (t1, t2) of
       (TProp, TProp) => true
-    | (TIn (x1, y1), TIn (x2, y2)) => (x1 = x2 andalso y1 = y2)
-    | (TEq (x1, y1), TEq (x2, y2)) => (x1 = x2 andalso y1 = y2)
-    | (TSet x1, TSet x2) => (x1 = x2)
-    | (TArrow (a1, b1), TArrow (a2, b2)) => eqType (a1, a2) andalso eqType (b1, b2)
-    | (TProd (a1, b1), TProd (a2, b2)) => eqType (a1, a2) andalso eqType (b1, b2)
-    | (TSum (a1, b1), TSum (a2, b2)) => eqType (a1, a2) andalso eqType (b1, b2)
+    | (TIn (x1, y1), TIn (x2, y2)) => alphaEqTerm (x1, x2) andalso alphaEqTerm (y1, y2)
+    | (TEq (x1, y1), TEq (x2, y2)) => alphaEqTerm (x1, x2) andalso alphaEqTerm (y1, y2)
+    | (TSet x1, TSet x2) => alphaEqTerm (x1, x2)
+    | (TSub (x1, y1), TSub (x2, y2)) => alphaEqTerm (x1, x2) andalso alphaEqTerm (y1, y2)
+    | (TProper x1, TProper x2) => alphaEqTerm (x1, x2)
+    | (TTrans x1, TTrans x2) => alphaEqTerm (x1, x2)
+    | (TOrd x1, TOrd x2) => alphaEqTerm (x1, x2)
+    | (TInd x1, TInd x2) => alphaEqTerm (x1, x2)
+    | (TFunc (f1, a1, b1), TFunc (f2, a2, b2)) =>
+        alphaEqTerm (f1, f2) andalso alphaEqTerm (a1, a2) andalso alphaEqTerm (b1, b2)
+    | (TInjective (f1, a1, b1), TInjective (f2, a2, b2)) =>
+        alphaEqTerm (f1, f2) andalso alphaEqTerm (a1, a2) andalso alphaEqTerm (b1, b2)
+    | (TArrow (a1, b1), TArrow (a2, b2)) => alphaEqType (a1, a2) andalso alphaEqType (b1, b2)
+    | (TProd (a1, b1), TProd (a2, b2)) => alphaEqType (a1, a2) andalso alphaEqType (b1, b2)
+    | (TSum (a1, b1), TSum (a2, b2)) => alphaEqType (a1, a2) andalso alphaEqType (b1, b2)
     | (TBottom, TBottom) => true
-    | (TPi (x1, s1, b1), TPi (x2, s2, b2)) => (s1 = s2 andalso eqType (b1, b2))
-    | (TSigma (x1, s1, b1), TSigma (x2, s2, b2)) => (s1 = s2 andalso eqType (b1, b2))
+    | (TTop, TTop) => true
+    | (TNeg a1, TNeg a2) => alphaEqType (a1, a2)
+    | (TIff (a1, b1), TIff (a2, b2)) => alphaEqType (a1, a2) andalso alphaEqType (b1, b2)
+    | (TPi (x1, s1, b1), TPi (x2, s2, b2)) =>
+        s1 = s2 andalso
+        let val z = freshVar "_alpha" (unionVars [x1, x2] (unionVars (freeVarsType b1) (freeVarsType b2)))
+        in alphaEqType (substTermInType x1 (FVar z) b1, substTermInType x2 (FVar z) b2) end
+    | (TSigma (x1, s1, b1), TSigma (x2, s2, b2)) =>
+        s1 = s2 andalso
+        let val z = freshVar "_alpha" (unionVars [x1, x2] (unionVars (freeVarsType b1) (freeVarsType b2)))
+        in alphaEqType (substTermInType x1 (FVar z) b1, substTermInType x2 (FVar z) b2) end
     | _ => false
+
+  (* Definitional + Alpha Equivalence *)
+  fun convType (t1: Type, t2: Type) : bool =
+    alphaEqType (t1, t2) orelse alphaEqType (unfoldType t1, unfoldType t2)
+
+  (* Syntactic / Alpha equality for types (fixing the bound-variable bug) *)
+  fun eqType (t1: Type, t2: Type) : bool =
+    alphaEqType (t1, t2)
+
+  (* ========================================================================= *)
+  (* NBG Predicativity Checker (Stage I vs Stage II)                           *)
+  (* ========================================================================= *)
+
+  (* In pure NBG (Stage I), a comprehension formula phi(x) is predicative iff  *)
+  (* all bound quantifiers inside phi(x) range over SetSort (no ClassSort).    *)
+  fun isPredicativeTerm (t: Term) : bool =
+    case t of
+      Const _ => true
+    | BVar _ => true
+    | FVar _ => true
+    | Fn (_, args) => List.all isPredicativeTerm args
+    | CKappa (_, phi) => isPredicativeFormula phi
+    | CEps (_, phi) => isPredicativeFormula phi
+    | CIota (_, phi) => isPredicativeFormula phi
+    | CEmpty => true
+    | CUniv => true
+    | CSingleton a => isPredicativeTerm a
+    | CUPair (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | COPair (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | CDunaevPair (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | CPr1 p => isPredicativeTerm p
+    | CPr2 p => isPredicativeTerm p
+    | CBinUnion (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | CBinInter (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | CDiff (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | CUnion a => isPredicativeTerm a
+    | CInter a => isPredicativeTerm a
+    | CPower a => isPredicativeTerm a
+    | CSucc a => isPredicativeTerm a
+    | COmega => true
+    | COn => true
+
+  and isPredicativeFormula (ty: Type) : bool =
+    case ty of
+      TProp => true
+    | TIn (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | TEq (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | TSet a => isPredicativeTerm a
+    | TSub (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | TProper _ => false (* ProperClass(X) unfolds to ~Set(X) which quantifies over ClassSort *)
+    | TTrans a => isPredicativeTerm a
+    | TOrd a => isPredicativeTerm a
+    | TInd a => isPredicativeTerm a
+    | TFunc (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
+    | TInjective (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
+    | TArrow (a, b) => isPredicativeFormula a andalso isPredicativeFormula b
+    | TProd (a, b) => isPredicativeFormula a andalso isPredicativeFormula b
+    | TSum (a, b) => isPredicativeFormula a andalso isPredicativeFormula b
+    | TBottom => true
+    | TTop => true
+    | TNeg a => isPredicativeFormula a
+    | TIff (a, b) => isPredicativeFormula a andalso isPredicativeFormula b
+    | TPi (_, SetSort, body) => isPredicativeFormula body
+    | TPi (_, ClassSort, _) => false
+    | TSigma (_, SetSort, body) => isPredicativeFormula body
+    | TSigma (_, ClassSort, _) => false
 
   (* Context lookup *)
   fun lookup (ctx: Context, x: string) : Type option =
@@ -102,7 +667,10 @@ struct
       SOME (_, ty) => SOME ty
     | NONE => NONE
 
-  (* NBG Axiomatic Witnesses *)
+  (* ========================================================================= *)
+  (* NBG Axiomatic Basis                                                       *)
+  (* ========================================================================= *)
+
   val axExtensionality : Type =
     TPi ("X", ClassSort,
       TPi ("Y", ClassSort,
@@ -150,39 +718,87 @@ struct
       )
     )
 
+  val axUnion : Type =
+    TPi ("x", SetSort,
+      TArrow (TSet (FVar "x"), TSet (CUnion (FVar "x")))
+    )
+
+  val axPower : Type =
+    TPi ("x", SetSort,
+      TArrow (TSet (FVar "x"), TSet (CPower (FVar "x")))
+    )
+
+  val axInfinity : Type =
+    TProd (TSet COmega, TInd COmega)
+
+  val axLimitationOfSize : Type =
+    TPi ("X", ClassSort,
+      TIff (
+        TProper (FVar "X"),
+        TSigma ("F", ClassSort, TInjective (FVar "F", CUniv, FVar "X"))
+      )
+    )
+
   (* Standard NBG Initial Context *)
   val initialNBGContext : Context = [
     ("ax_extensionality", axExtensionality),
     ("ax_pairing", axPairing),
-    ("ax_foundation", axFoundation)
+    ("ax_foundation", axFoundation),
+    ("ax_union", axUnion),
+    ("ax_power", axPower),
+    ("ax_infinity", axInfinity),
+    ("ax_limitation_of_size", axLimitationOfSize)
   ]
 
-  (* Type checker: "compiles" strictly to verify validity *)
-  fun typeCheck (ctx: Context) (e: Expr) : Type =
+  (* ========================================================================= *)
+  (* Type Checker (Parameterized by TheoryLevel: Stage I NBG vs Stage II MK)   *)
+  (* ========================================================================= *)
+
+  fun typeCheckWithTheory (theory: TheoryLevel) (ctx: Context) (e: Expr) : Type =
     case e of
       EVar x =>
         (case lookup (ctx, x) of
           SOME ty => ty
         | NONE => raise TypeError ("Unbound hypothesis/variable: " ^ x))
 
-    | EAxiom (name, ty) => ty
+    | EAxiom (name, ty) =>
+        (case lookup (ctx, name) of
+          SOME expected =>
+            if convType (ty, expected) then ty
+            else raise TypeError ("Axiom '" ^ name ^ "' type mismatch with context:\n  Expected: " ^
+                                  typeToString expected ^ "\n  Claimed:  " ^ typeToString ty)
+        | NONE =>
+            (case lookup (initialNBGContext, name) of
+              SOME expected =>
+                if convType (ty, expected) then ty
+                else raise TypeError ("Axiom '" ^ name ^ "' type mismatch with initialNBGContext:\n  Expected: " ^
+                                      typeToString expected ^ "\n  Claimed:  " ^ typeToString ty)
+            | NONE =>
+                raise TypeError ("Unverified axiom '" ^ name ^ "' is not present in context or initialNBGContext")))
+
+    | EUnit => TTop
 
     | ELam (x, argTy, body) =>
         let
-          val bodyTy = typeCheck ((x, argTy) :: ctx) body
+          val bodyTy = typeCheckWithTheory theory ((x, argTy) :: ctx) body
         in
           TArrow (argTy, bodyTy)
         end
 
     | EApp (f, arg) =>
         let
-          val fTy = typeCheck ctx f
-          val argTy = typeCheck ctx arg
+          val fTy = typeCheckWithTheory theory ctx f
+          val argTy = typeCheckWithTheory theory ctx arg
         in
           case fTy of
             TArrow (expected, res) =>
-              if eqType (expected, argTy) then res
+              if convType (expected, argTy) then res
               else raise TypeError ("Type mismatch in application:\n  Expected: " ^
+                                   typeToString expected ^ "\n  Actual:   " ^
+                                   typeToString argTy)
+          | TNeg expected =>
+              if convType (expected, argTy) then TBottom
+              else raise TypeError ("Type mismatch in negation application:\n  Expected: " ^
                                    typeToString expected ^ "\n  Actual:   " ^
                                    typeToString argTy)
           | _ => raise TypeError ("Attempt to apply non-function/implication: " ^ typeToString fTy)
@@ -190,70 +806,553 @@ struct
 
     | EPair (e1, e2) =>
         let
-          val t1 = typeCheck ctx e1
-          val t2 = typeCheck ctx e2
+          val t1 = typeCheckWithTheory theory ctx e1
+          val t2 = typeCheckWithTheory theory ctx e2
         in
           TProd (t1, t2)
         end
 
-    | EFst e =>
-        (case typeCheck ctx e of
+    | EFst e1 =>
+        (case typeCheckWithTheory theory ctx e1 of
           TProd (t1, _) => t1
+        | TIff (t1, t2) => TArrow (t1, t2)
         | ty => raise TypeError ("EFst expects product/conjunction type, got: " ^ typeToString ty))
 
-    | ESnd e =>
-        (case typeCheck ctx e of
+    | ESnd e1 =>
+        (case typeCheckWithTheory theory ctx e1 of
           TProd (_, t2) => t2
+        | TIff (t1, t2) => TArrow (t2, t1)
         | ty => raise TypeError ("ESnd expects product/conjunction type, got: " ^ typeToString ty))
 
-    | EInl (e, rightTy) =>
+    | EInl (e1, rightTy) =>
         let
-          val leftTy = typeCheck ctx e
+          val leftTy = typeCheckWithTheory theory ctx e1
         in
           TSum (leftTy, rightTy)
         end
 
-    | EInr (e, leftTy) =>
+    | EInr (e1, leftTy) =>
         let
-          val rightTy = typeCheck ctx e
+          val rightTy = typeCheckWithTheory theory ctx e1
         in
           TSum (leftTy, rightTy)
         end
 
     | ECase (scrut, x1, e1, x2, e2) =>
-        (case typeCheck ctx scrut of
+        (case typeCheckWithTheory theory ctx scrut of
           TSum (t1, t2) =>
             let
-              val res1 = typeCheck ((x1, t1) :: ctx) e1
-              val res2 = typeCheck ((x2, t2) :: ctx) e2
+              val res1 = typeCheckWithTheory theory ((x1, t1) :: ctx) e1
+              val res2 = typeCheckWithTheory theory ((x2, t2) :: ctx) e2
             in
-              if eqType (res1, res2) then res1
+              if convType (res1, res2) then res1
               else raise TypeError ("Branch type mismatch in case analysis:\n  Left:  " ^
                                    typeToString res1 ^ "\n  Right: " ^ typeToString res2)
             end
         | ty => raise TypeError ("ECase expects sum/disjunction type, got: " ^ typeToString ty))
 
-    | EAbort (e, targetTy) =>
-        (case typeCheck ctx e of
+    | EAbort (e1, targetTy) =>
+        (case typeCheckWithTheory theory ctx e1 of
           TBottom => targetTy
         | ty => raise TypeError ("EAbort expects contradiction (_|_), got: " ^ typeToString ty))
+
+    | EDNE (e1, targetTy) =>
+        let
+          val ty = typeCheckWithTheory theory ctx e1
+          val expected1 = TArrow (TArrow (targetTy, TBottom), TBottom)
+          val expected2 = TNeg (TNeg targetTy)
+        in
+          if convType (ty, expected1) orelse convType (ty, expected2) then targetTy
+          else raise TypeError ("EDNE expects double negation of " ^ typeToString targetTy ^
+                                ", got: " ^ typeToString ty)
+        end
+
+    | ELEM targetTy =>
+        TSum (targetTy, TArrow (targetTy, TBottom))
+
+    | EIffIntro (eLR, eRL) =>
+        let
+          val tLR = typeCheckWithTheory theory ctx eLR
+          val tRL = typeCheckWithTheory theory ctx eRL
+        in
+          case (tLR, tRL) of
+            (TArrow (a1, b1), TArrow (b2, a2)) =>
+              if convType (a1, a2) andalso convType (b1, b2) then TIff (a1, b1)
+              else raise TypeError ("EIffIntro directional mismatch: " ^
+                                    typeToString tLR ^ " vs " ^ typeToString tRL)
+          | _ => raise TypeError ("EIffIntro expects two implications, got: " ^
+                                  typeToString tLR ^ " and " ^ typeToString tRL)
+        end
+
+    | EIffElimL e1 =>
+        (case typeCheckWithTheory theory ctx e1 of
+          TIff (a, b) => TArrow (a, b)
+        | TProd (TArrow (a, b), _) => TArrow (a, b)
+        | ty => raise TypeError ("EIffElimL expects biconditional, got: " ^ typeToString ty))
+
+    | EIffElimR e1 =>
+        (case typeCheckWithTheory theory ctx e1 of
+          TIff (a, b) => TArrow (b, a)
+        | TProd (_, TArrow (b, a)) => TArrow (b, a)
+        | ty => raise TypeError ("EIffElimR expects biconditional, got: " ^ typeToString ty))
+
+    (* Universal Introduction: /\(x:Sort). body *)
+    (* Eigenvariable condition: x must NOT occur free in any active hypothesis of body *)
+    | ETLam (x, s, body) =>
+        let
+          val activeFVs = activeContextVars ctx (freeExprVars body)
+        in
+          if member x activeFVs then
+            raise TypeError ("Eigenvariable freshness violation in ETLam: variable '" ^ x ^
+                             "' occurs free in open hypotheses")
+          else
+            let
+              val bodyTy = typeCheckWithTheory theory ctx body
+            in
+              TPi (x, s, bodyTy)
+            end
+        end
+
+    (* Universal Elimination: f [t] *)
+    | ETApp (f, t) =>
+        (case typeCheckWithTheory theory ctx f of
+          TPi (x, _, bodyTy) => substTermInType x t bodyTy
+        | ty => raise TypeError ("ETApp expects universal (TPi) type, got: " ^ typeToString ty))
+
+    (* Existential Introduction: pack <witnessTerm, proofExpr> as TSigma(x, s, bodyTy) *)
+    | EPack (witness, prf, targetSigma) =>
+        (case targetSigma of
+          TSigma (x, _, bodyTy) =>
+            let
+              val expected = substTermInType x witness bodyTy
+              val actual = typeCheckWithTheory theory ctx prf
+            in
+              if convType (expected, actual) then targetSigma
+              else raise TypeError ("EPack witness proof mismatch:\n  Expected: " ^
+                                    typeToString expected ^ "\n  Actual:   " ^
+                                    typeToString actual)
+            end
+        | _ => raise TypeError ("EPack target annotation must be TSigma, got: " ^ typeToString targetSigma))
+
+    (* Existential Elimination: unpack e1 as <witnessVar, hypName> in e2 *)
+    (* Eigenvariable condition: witnessVar must not occur free in active ctx of e2 or in result type *)
+    | EUnpack (e1, witnessVar, hypName, e2) =>
+        (case typeCheckWithTheory theory ctx e1 of
+          TSigma (x, _, bodyTy) =>
+            let
+              val activeFVs = activeContextVars ctx (removeVar hypName (freeExprVars e2))
+            in
+              if member witnessVar activeFVs then
+                raise TypeError ("Eigenvariable violation in EUnpack: '" ^ witnessVar ^
+                                 "' is free in open hypotheses")
+              else
+                let
+                  val openedTy = substTermInType x (FVar witnessVar) bodyTy
+                  val resTy = typeCheckWithTheory theory ((hypName, openedTy) :: ctx) e2
+                in
+                  if member witnessVar (freeVarsType resTy) then
+                    raise TypeError ("Eigenvariable escape in EUnpack: witness variable '" ^
+                                     witnessVar ^ "' escapes into result type " ^ typeToString resTy)
+                  else resTy
+                end
+            end
+        | ty => raise TypeError ("EUnpack expects existential (TSigma) type, got: " ^ typeToString ty))
+
+    (* Equality Rules *)
+    | ERefl t => TEq (t, t)
+
+    | ESym e1 =>
+        (case typeCheckWithTheory theory ctx e1 of
+          TEq (t1, t2) => TEq (t2, t1)
+        | ty => raise TypeError ("ESym expects equality TEq, got: " ^ typeToString ty))
+
+    | ETrans (e1, e2) =>
+        (case (typeCheckWithTheory theory ctx e1, typeCheckWithTheory theory ctx e2) of
+          (TEq (t1, t2), TEq (t2', t3)) =>
+            if alphaEqTerm (t2, t2') orelse alphaEqTerm (unfoldTerm t2, unfoldTerm t2') then
+              TEq (t1, t3)
+            else raise TypeError ("ETrans middle term mismatch: " ^
+                                  termToString t2 ^ " vs " ^ termToString t2')
+        | (ty1, ty2) => raise TypeError ("ETrans expects two equalities, got: " ^
+                                         typeToString ty1 ^ " and " ^ typeToString ty2))
+
+    | ERewrite (eqPrf, x, templateTy, basePrf) =>
+        (case typeCheckWithTheory theory ctx eqPrf of
+          TEq (t1, t2) =>
+            let
+              val expectedBase = substTermInType x t1 templateTy
+              val actualBase = typeCheckWithTheory theory ctx basePrf
+            in
+              if convType (expectedBase, actualBase) then
+                substTermInType x t2 templateTy
+              else
+                raise TypeError ("ERewrite base proof mismatch:\n  Expected: " ^
+                                 typeToString expectedBase ^ "\n  Actual:   " ^
+                                 typeToString actualBase)
+            end
+        | ty => raise TypeError ("ERewrite expects equality proof as first argument, got: " ^ typeToString ty))
+
+    | EUnfold (e1, targetTy) =>
+        let
+          val actualTy = typeCheckWithTheory theory ctx e1
+        in
+          if convType (actualTy, targetTy) then targetTy
+          else raise TypeError ("EUnfold conversion failed:\n  From: " ^
+                                typeToString actualTy ^ "\n  To:   " ^ typeToString targetTy)
+        end
+
+    | EFold (e1, targetTy) =>
+        let
+          val actualTy = typeCheckWithTheory theory ctx e1
+        in
+          if convType (actualTy, targetTy) then targetTy
+          else raise TypeError ("EFold conversion failed:\n  From: " ^
+                                typeToString actualTy ^ "\n  To:   " ^ typeToString targetTy)
+        end
+
+    (* Kernel-Checked NBG Comprehension Axiom Schema:                          *)
+    (*   z in { x | phi(x) } <-> (Set(z) /\ phi[x := z])                       *)
+    | EAxCompr (x, phi, z) =>
+        let
+          val _ =
+            case theory of
+              NBG_Predicative =>
+                if isPredicativeFormula phi then ()
+                else raise TypeError ("NBG Predicative Comprehension violation: formula '" ^
+                                      typeToString phi ^
+                                      "' quantifies over ClassSort (requires MK_Impredicative mode)")
+            | _ => ()
+          val kappa = CKappa (x, phi)
+          val lhs = TIn (z, kappa)
+          val rhs = TProd (TSet z, substTermInType x z phi)
+        in
+          TProd (TArrow (lhs, rhs), TArrow (rhs, lhs))
+        end
+
+    | EAxExt (a, b) =>
+        let
+          val z = freshVar "_z" (unionVars (freeVarsTerm a) (freeVarsTerm b))
+        in
+          TArrow (
+            TPi (z, SetSort,
+              TProd (
+                TArrow (TIn (FVar z, a), TIn (FVar z, b)),
+                TArrow (TIn (FVar z, b), TIn (FVar z, a))
+              )
+            ),
+            TEq (a, b)
+          )
+        end
+
+    | EAxSetDef t =>
+        let
+          val y = freshVar "_Y" (freeVarsTerm t)
+          val lhs = TSet t
+          val rhs = TSigma (y, ClassSort, TIn (t, FVar y))
+        in
+          TProd (TArrow (lhs, rhs), TArrow (rhs, lhs))
+        end
+
+    | EAxHeredity (x, y) =>
+        TArrow (TIn (x, y), TSet x)
+
+    | EAxPairing (a, b) =>
+        let
+          val z = freshVar "_z" (unionVars (freeVarsTerm a) (freeVarsTerm b))
+          val up = CUPair (a, b)
+          val memEqv =
+            TPi (z, SetSort,
+              TProd (
+                TArrow (TIn (FVar z, up), TSum (TEq (FVar z, a), TEq (FVar z, b))),
+                TArrow (TSum (TEq (FVar z, a), TEq (FVar z, b)), TIn (FVar z, up))
+              )
+            )
+        in
+          TArrow (TProd (TSet a, TSet b), TProd (TSet up, memEqv))
+        end
+
+    | EAxUnion a =>
+        TArrow (TSet a, TSet (CUnion a))
+
+    | EAxPower a =>
+        TArrow (TSet a, TSet (CPower a))
+
+    | EAxInfinity =>
+        axInfinity
+
+    | EAxFoundation x =>
+        substTermInType "X" x
+          (TArrow (
+            TSigma ("x", SetSort, TIn (FVar "x", FVar "X")),
+            TSigma ("y", SetSort,
+              TProd (
+                TIn (FVar "y", FVar "X"),
+                TPi ("z", SetSort,
+                  TArrow (
+                    TProd (TIn (FVar "z", FVar "y"), TIn (FVar "z", FVar "X")),
+                    TBottom
+                  )
+                )
+              )
+            )
+          ))
+
+    | EAxLimitationOfSize x =>
+        let
+          val f = freshVar "_F" (freeVarsTerm x)
+        in
+          TIff (
+            TProper x,
+            TSigma (f, ClassSort, TInjective (FVar f, CUniv, x))
+          )
+        end
+
+    | EAxGlobalChoice (x, phi) =>
+        let
+          val epsTerm = CEps (x, phi)
+        in
+          TArrow (
+            TSigma (x, SetSort, phi),
+            TProd (TSet epsTerm, substTermInType x epsTerm phi)
+          )
+        end
+
+    | EAxGlobalChoiceExt (x, phi, psi) =>
+        TArrow (
+          TPi (x, SetSort, TIff (phi, psi)),
+          TEq (CEps (x, phi), CEps (x, psi))
+        )
+
+    | EAxDunaevPairProj (a, b) =>
+        let
+          val p = CDunaevPair (a, b)
+        in
+          TProd (TEq (CPr1 p, a), TEq (CPr2 p, b))
+        end
+
+  (* Default typeCheck uses Stage I pure NBG predicative comprehension *)
+  fun typeCheck (ctx: Context) (e: Expr) : Type =
+    typeCheckWithTheory NBG_Predicative ctx e
+
+  (* ========================================================================= *)
+  (* Proof Size & Cut-Elimination / Proof Normalization                        *)
+  (* ========================================================================= *)
+
+  fun proofSize (e: Expr) : int =
+    case e of
+      EVar _ => 1
+    | EAxiom _ => 1
+    | EUnit => 1
+    | ELam (_, _, b) => 1 + proofSize b
+    | EApp (f, a) => 1 + proofSize f + proofSize a
+    | EPair (a, b) => 1 + proofSize a + proofSize b
+    | EFst a => 1 + proofSize a
+    | ESnd a => 1 + proofSize a
+    | EInl (a, _) => 1 + proofSize a
+    | EInr (a, _) => 1 + proofSize a
+    | ECase (s, _, e1, _, e2) => 1 + proofSize s + proofSize e1 + proofSize e2
+    | EAbort (a, _) => 1 + proofSize a
+    | EDNE (a, _) => 1 + proofSize a
+    | ELEM _ => 1
+    | EIffIntro (a, b) => 1 + proofSize a + proofSize b
+    | EIffElimL a => 1 + proofSize a
+    | EIffElimR a => 1 + proofSize a
+    | ETLam (_, _, b) => 1 + proofSize b
+    | ETApp (f, _) => 1 + proofSize f
+    | EPack (_, a, _) => 1 + proofSize a
+    | EUnpack (a, _, _, b) => 1 + proofSize a + proofSize b
+    | ERefl _ => 1
+    | ESym a => 1 + proofSize a
+    | ETrans (a, b) => 1 + proofSize a + proofSize b
+    | ERewrite (a, _, _, b) => 1 + proofSize a + proofSize b
+    | EUnfold (a, _) => 1 + proofSize a
+    | EFold (a, _) => 1 + proofSize a
+    | EAxCompr _ => 1
+    | EAxExt _ => 1
+    | EAxSetDef _ => 1
+    | EAxHeredity _ => 1
+    | EAxPairing _ => 1
+    | EAxUnion _ => 1
+    | EAxPower _ => 1
+    | EAxInfinity => 1
+    | EAxFoundation _ => 1
+    | EAxLimitationOfSize _ => 1
+    | EAxGlobalChoice _ => 1
+    | EAxGlobalChoiceExt _ => 1
+    | EAxDunaevPairProj _ => 1
+
+  fun substExpr (x: string) (rep: Expr) (target: Expr) : Expr =
+    case target of
+      EVar y => if x = y then rep else EVar y
+    | EAxiom (n, ty) => EAxiom (n, ty)
+    | EUnit => EUnit
+    | ELam (y, ty, b) => if x = y then ELam (y, ty, b) else ELam (y, ty, substExpr x rep b)
+    | EApp (f, a) => EApp (substExpr x rep f, substExpr x rep a)
+    | EPair (a, b) => EPair (substExpr x rep a, substExpr x rep b)
+    | EFst a => EFst (substExpr x rep a)
+    | ESnd a => ESnd (substExpr x rep a)
+    | EInl (a, ty) => EInl (substExpr x rep a, ty)
+    | EInr (a, ty) => EInr (substExpr x rep a, ty)
+    | ECase (s, x1, e1, x2, e2) =>
+        ECase (
+          substExpr x rep s,
+          x1, (if x = x1 then e1 else substExpr x rep e1),
+          x2, (if x = x2 then e2 else substExpr x rep e2)
+        )
+    | EAbort (a, ty) => EAbort (substExpr x rep a, ty)
+    | EDNE (a, ty) => EDNE (substExpr x rep a, ty)
+    | ELEM ty => ELEM ty
+    | EIffIntro (a, b) => EIffIntro (substExpr x rep a, substExpr x rep b)
+    | EIffElimL a => EIffElimL (substExpr x rep a)
+    | EIffElimR a => EIffElimR (substExpr x rep a)
+    | ETLam (y, s, b) => ETLam (y, s, substExpr x rep b)
+    | ETApp (f, t) => ETApp (substExpr x rep f, t)
+    | EPack (t, a, ty) => EPack (t, substExpr x rep a, ty)
+    | EUnpack (e1, v, h, e2) =>
+        EUnpack (substExpr x rep e1, v, h, if x = h then e2 else substExpr x rep e2)
+    | ERefl t => ERefl t
+    | ESym a => ESym (substExpr x rep a)
+    | ETrans (a, b) => ETrans (substExpr x rep a, substExpr x rep b)
+    | ERewrite (a, v, ty, b) => ERewrite (substExpr x rep a, v, ty, substExpr x rep b)
+    | EUnfold (a, ty) => EUnfold (substExpr x rep a, ty)
+    | EFold (a, ty) => EFold (substExpr x rep a, ty)
+    | other => other
+
+  fun substTermInExpr (x: string) (t: Term) (e: Expr) : Expr =
+    case e of
+      EVar y => EVar y
+    | EAxiom (n, ty) => EAxiom (n, substTermInType x t ty)
+    | EUnit => EUnit
+    | ELam (y, ty, b) => ELam (y, substTermInType x t ty, substTermInExpr x t b)
+    | EApp (f, a) => EApp (substTermInExpr x t f, substTermInExpr x t a)
+    | EPair (a, b) => EPair (substTermInExpr x t a, substTermInExpr x t b)
+    | EFst a => EFst (substTermInExpr x t a)
+    | ESnd a => ESnd (substTermInExpr x t a)
+    | EInl (a, ty) => EInl (substTermInExpr x t a, substTermInType x t ty)
+    | EInr (a, ty) => EInr (substTermInExpr x t a, substTermInType x t ty)
+    | ECase (s, x1, e1, x2, e2) =>
+        ECase (substTermInExpr x t s, x1, substTermInExpr x t e1, x2, substTermInExpr x t e2)
+    | EAbort (a, ty) => EAbort (substTermInExpr x t a, substTermInType x t ty)
+    | EDNE (a, ty) => EDNE (substTermInExpr x t a, substTermInType x t ty)
+    | ELEM ty => ELEM (substTermInType x t ty)
+    | EIffIntro (a, b) => EIffIntro (substTermInExpr x t a, substTermInExpr x t b)
+    | EIffElimL a => EIffElimL (substTermInExpr x t a)
+    | EIffElimR a => EIffElimR (substTermInExpr x t a)
+    | ETLam (y, s, b) => if x = y then ETLam (y, s, b) else ETLam (y, s, substTermInExpr x t b)
+    | ETApp (f, argT) => ETApp (substTermInExpr x t f, substTermInTerm x t argT)
+    | EPack (w, a, ty) => EPack (substTermInTerm x t w, substTermInExpr x t a, substTermInType x t ty)
+    | EUnpack (e1, v, h, e2) =>
+        EUnpack (
+          substTermInExpr x t e1,
+          v, h,
+          if x = v then e2 else substTermInExpr x t e2
+        )
+    | ERefl argT => ERefl (substTermInTerm x t argT)
+    | ESym a => ESym (substTermInExpr x t a)
+    | ETrans (a, b) => ETrans (substTermInExpr x t a, substTermInExpr x t b)
+    | ERewrite (a, v, ty, b) =>
+        ERewrite (
+          substTermInExpr x t a,
+          v,
+          (if x = v then ty else substTermInType x t ty),
+          substTermInExpr x t b
+        )
+    | EUnfold (a, ty) => EUnfold (substTermInExpr x t a, substTermInType x t ty)
+    | EFold (a, ty) => EFold (substTermInExpr x t a, substTermInType x t ty)
+    | EAxCompr (v, phi, z) =>
+        EAxCompr (v, (if x = v then phi else substTermInType x t phi), substTermInTerm x t z)
+    | EAxExt (a, b) => EAxExt (substTermInTerm x t a, substTermInTerm x t b)
+    | EAxSetDef a => EAxSetDef (substTermInTerm x t a)
+    | EAxHeredity (a, b) => EAxHeredity (substTermInTerm x t a, substTermInTerm x t b)
+    | EAxPairing (a, b) => EAxPairing (substTermInTerm x t a, substTermInTerm x t b)
+    | EAxUnion a => EAxUnion (substTermInTerm x t a)
+    | EAxPower a => EAxPower (substTermInTerm x t a)
+    | EAxInfinity => EAxInfinity
+    | EAxFoundation a => EAxFoundation (substTermInTerm x t a)
+    | EAxLimitationOfSize a => EAxLimitationOfSize (substTermInTerm x t a)
+    | EAxGlobalChoice (v, phi) =>
+        EAxGlobalChoice (v, if x = v then phi else substTermInType x t phi)
+    | EAxGlobalChoiceExt (v, phi, psi) =>
+        EAxGlobalChoiceExt (
+          v,
+          (if x = v then phi else substTermInType x t phi),
+          (if x = v then psi else substTermInType x t psi)
+        )
+    | EAxDunaevPairProj (a, b) =>
+        EAxDunaevPairProj (substTermInTerm x t a, substTermInTerm x t b)
+
+  fun normalizeExpr (e: Expr) : Expr =
+    case e of
+      ELam (x, ty, b) => ELam (x, ty, normalizeExpr b)
+    | EApp (f, a) =>
+        let
+          val f' = normalizeExpr f
+          val a' = normalizeExpr a
+        in
+          case f' of
+            ELam (x, _, body) => normalizeExpr (substExpr x a' body)
+          | _ => EApp (f', a')
+        end
+    | EPair (a, b) => EPair (normalizeExpr a, normalizeExpr b)
+    | EFst a =>
+        (case normalizeExpr a of
+          EPair (x, _) => x
+        | a' => EFst a')
+    | ESnd a =>
+        (case normalizeExpr a of
+          EPair (_, y) => y
+        | a' => ESnd a')
+    | EInl (a, ty) => EInl (normalizeExpr a, ty)
+    | EInr (a, ty) => EInr (normalizeExpr a, ty)
+    | ECase (s, x1, e1, x2, e2) =>
+        (case normalizeExpr s of
+          EInl (v, _) => normalizeExpr (substExpr x1 v e1)
+        | EInr (v, _) => normalizeExpr (substExpr x2 v e2)
+        | s' => ECase (s', x1, normalizeExpr e1, x2, normalizeExpr e2))
+    | EIffIntro (a, b) => EIffIntro (normalizeExpr a, normalizeExpr b)
+    | EIffElimL a =>
+        (case normalizeExpr a of
+          EIffIntro (lr, _) => lr
+        | EPair (lr, _) => lr
+        | a' => EIffElimL a')
+    | EIffElimR a =>
+        (case normalizeExpr a of
+          EIffIntro (_, rl) => rl
+        | EPair (_, rl) => rl
+        | a' => EIffElimR a')
+    | ETLam (x, s, b) => ETLam (x, s, normalizeExpr b)
+    | ETApp (f, t) =>
+        (case normalizeExpr f of
+          ETLam (x, _, body) => normalizeExpr (substTermInExpr x t body)
+        | f' => ETApp (f', t))
+    | EPack (t, a, ty) => EPack (t, normalizeExpr a, ty)
+    | EUnpack (e1, x, h, e2) =>
+        (case normalizeExpr e1 of
+          EPack (t, v, _) => normalizeExpr (substExpr h v (substTermInExpr x t e2))
+        | e1' => EUnpack (e1', x, h, normalizeExpr e2))
+    | other => other
 
   (* Compile function: compiles NOT to produce machine code, but to verify correctness *)
   datatype CompilationResult =
       CompiledTheorem of { theorem: Type, proofSize: int }
     | CompilationFailure of string
 
-  fun compile (ctx: Context) (proof: Expr) : CompilationResult =
+  fun compileWithTheory (theory: TheoryLevel) (ctx: Context) (proof: Expr) : CompilationResult =
     let
-      val thm = typeCheck ctx proof
+      val thm = typeCheckWithTheory theory ctx proof
     in
-      CompiledTheorem { theorem = thm, proofSize = 1 }
+      CompiledTheorem { theorem = thm, proofSize = proofSize proof }
     end
     handle TypeError msg => CompilationFailure msg
+
+  fun compile (ctx: Context) (proof: Expr) : CompilationResult =
+    compileWithTheory NBG_Predicative ctx proof
 
   (* ========================================================================= *)
   (* Machine-Checked Mathematical Theorems in NBG Propositions-as-Types        *)
   (* ========================================================================= *)
+
+  (* 1. Propositional / Combinator Basis *)
 
   (* Theorem: Identity Tautology: A -> A *)
   fun proofIdentity (tyA: Type) : Expr =
@@ -299,5 +1398,275 @@ struct
   (* Theorem: Principle of Explosion (Ex Falso Quodlibet): _|_ -> A *)
   fun proofExFalso (tyA: Type) : Expr =
     ELam ("bot", TBottom, EAbort (EVar "bot", tyA))
+
+  (* Theorem: No-Fixed-Point Combinator for Negation: ((P -> (P -> _|_)) /\ ((P -> _|_) -> P)) -> _|_ *)
+  fun proofNoFixedPointNegIff (tyP: Type) : Expr =
+    let
+      val notP = TArrow (tyP, TBottom)
+      val iffTy = TProd (TArrow (tyP, notP), TArrow (notP, tyP))
+      (* Given h : (P -> ~P) /\ (~P -> P), build np : ~P = \p:P. (fst h) p p *)
+      val npProof =
+        ELam ("p", tyP,
+          EApp (EApp (EFst (EVar "h"), EVar "p"), EVar "p"))
+    in
+      ELam ("h", iffTy,
+        EApp (
+          npProof,
+          EApp (ESnd (EVar "h"), npProof)
+        ))
+    end
+
+  (* ========================================================================= *)
+  (* 2. Genuine First-Order & NBG Set/Class-Theoretic Theorems                 *)
+  (*    (Derived from Comprehension, Equality, and Quantifier Rules!)          *)
+  (* ========================================================================= *)
+
+  (* Theorem (Russell's Theorem in Pure NBG):                                  *)
+  (*   Let R = { x | x in x -> _|_ }.                                          *)
+  (*   Then Set(R) -> _|_  (i.e. Russell's class R is a Proper Class!)         *)
+  (*   Derived purely from `EAxCompr` instantiated at z := R, with ZERO        *)
+  (*   ad-hoc diagonal axiom!                                                  *)
+  val russellFormula : Type = TArrow (TIn (FVar "x", FVar "x"), TBottom)
+  val russellClass : Term = CKappa ("x", russellFormula)
+
+  val proofRussellClassNotSet : Expr =
+    let
+      val rInR = TIn (russellClass, russellClass)
+      val notRInR = TArrow (rInR, TBottom)
+      (* Comprehension instance at z := R:                                     *)
+      (* compr : (R in R -> Set(R) /\ (R in R -> _|_)) /\                      *)
+      (*         ((Set(R) /\ (R in R -> _|_)) -> R in R)                       *)
+      val compr = EAxCompr ("x", russellFormula, russellClass)
+      (* Under hypothesis hSetR : Set(R):                                      *)
+      (* 1. Forward direction: rInR -> notRInR                                 *)
+      val fwd =
+        ELam ("hIn", rInR,
+          ESnd (EApp (EFst compr, EVar "hIn")))
+      (* 2. Backward direction: notRInR -> rInR                                *)
+      val bwd =
+        ELam ("hNotIn", notRInR,
+          EApp (ESnd compr, EPair (EVar "hSetR", EVar "hNotIn")))
+    in
+      ELam ("hSetR", TSet russellClass,
+        EApp (proofNoFixedPointNegIff rInR, EPair (fwd, bwd)))
+    end
+
+  (* Theorem: Empty Class Characterization:                                    *)
+  (*   forall z:Class. z in { x | _|_ } -> _|_                                 *)
+  val emptyComprehension : Term = CKappa ("x", TBottom)
+
+  val proofEmptyClassNoElements : Expr =
+    ETLam ("z", ClassSort,
+      ELam ("hIn", TIn (FVar "z", emptyComprehension),
+        ESnd (EApp (EFst (EAxCompr ("x", TBottom, FVar "z")), EVar "hIn"))))
+
+  (* Theorem: Empty Class is Subclass of Every Class:                          *)
+  (*   forall X:Class. forall z:Class. z in { x | _|_ } -> z in X              *)
+  val proofEmptySetSubclass : Expr =
+    ETLam ("X", ClassSort,
+      ETLam ("z", ClassSort,
+        ELam ("hIn", TIn (FVar "z", emptyComprehension),
+          EAbort (
+            EApp (ETApp (proofEmptyClassNoElements, FVar "z"), EVar "hIn"),
+            TIn (FVar "z", FVar "X")
+          ))))
+
+  (* Theorem: Universal Class Characterization:                                *)
+  (*   forall z:Class. (z in { x | Top } -> Set(z)) /\ (Set(z) -> z in { x | Top }) *)
+  val univComprehension : Term = CKappa ("x", TTop)
+
+  val proofUniversalClassChar : Expr =
+    ETLam ("z", ClassSort,
+      let
+        val compr = EAxCompr ("x", TTop, FVar "z")
+      in
+        EPair (
+          ELam ("hIn", TIn (FVar "z", univComprehension),
+            EFst (EApp (EFst compr, EVar "hIn"))),
+          ELam ("hSet", TSet (FVar "z"),
+            EApp (ESnd compr, EPair (EVar "hSet", EUnit)))
+        )
+      end)
+
+  (* Theorem: Binary Intersection Commutativity via Comprehension:             *)
+  (*   forall A:Class. forall B:Class. forall z:Class.                         *)
+  (*     z in { x | x in A /\ x in B } -> z in { x | x in B /\ x in A }        *)
+  val proofBinInterComm : Expr =
+    ETLam ("A", ClassSort,
+      ETLam ("B", ClassSort,
+        ETLam ("z", ClassSort,
+          let
+            val phiAB = TProd (TIn (FVar "x", FVar "A"), TIn (FVar "x", FVar "B"))
+            val phiBA = TProd (TIn (FVar "x", FVar "B"), TIn (FVar "x", FVar "A"))
+            val interAB = CKappa ("x", phiAB)
+            val comprAB = EAxCompr ("x", phiAB, FVar "z")
+            val comprBA = EAxCompr ("x", phiBA, FVar "z")
+          in
+            ELam ("hInAB", TIn (FVar "z", interAB),
+              let
+                val unpacked = EApp (EFst comprAB, EVar "hInAB")
+                val hSetZ = EFst unpacked
+                val hConj = ESnd unpacked
+                val hSwapped = EPair (ESnd hConj, EFst hConj)
+              in
+                EApp (ESnd comprBA, EPair (hSetZ, hSwapped))
+              end)
+          end)))
+
+  (* Theorem: Binary Union Commutativity via Comprehension:                    *)
+  (*   forall A:Class. forall B:Class. forall z:Class.                         *)
+  (*     z in { x | x in A \/ x in B } -> z in { x | x in B \/ x in A }        *)
+  val proofBinUnionComm : Expr =
+    ETLam ("A", ClassSort,
+      ETLam ("B", ClassSort,
+        ETLam ("z", ClassSort,
+          let
+            val phiAB = TSum (TIn (FVar "x", FVar "A"), TIn (FVar "x", FVar "B"))
+            val phiBA = TSum (TIn (FVar "x", FVar "B"), TIn (FVar "x", FVar "A"))
+            val unionAB = CKappa ("x", phiAB)
+            val comprAB = EAxCompr ("x", phiAB, FVar "z")
+            val comprBA = EAxCompr ("x", phiBA, FVar "z")
+          in
+            ELam ("hInAB", TIn (FVar "z", unionAB),
+              let
+                val unpacked = EApp (EFst comprAB, EVar "hInAB")
+                val hSetZ = EFst unpacked
+                val hDisj = ESnd unpacked
+                val hSwapped =
+                  ECase (hDisj,
+                    "hA", EInr (EVar "hA", TIn (FVar "z", FVar "B")),
+                    "hB", EInl (EVar "hB", TIn (FVar "z", FVar "A")))
+              in
+                EApp (ESnd comprBA, EPair (hSetZ, hSwapped))
+              end)
+          end)))
+
+  (* Theorem: Equality Symmetry derived from Reflexivity + Leibniz Rewrite:    *)
+  (*   forall X:Class. forall Y:Class. X = Y -> Y = X                          *)
+  val proofEqSym : Expr =
+    ETLam ("X", ClassSort,
+      ETLam ("Y", ClassSort,
+        ELam ("hEq", TEq (FVar "X", FVar "Y"),
+          ERewrite (
+            EVar "hEq",
+            "u",
+            TEq (FVar "u", FVar "X"),
+            ERefl (FVar "X")
+          ))))
+
+  (* Theorem: Equality Transitivity derived from Leibniz Rewrite:              *)
+  (*   forall X:Class. forall Y:Class. forall Z:Class. (X = Y /\ Y = Z) -> X = Z *)
+  val proofEqTrans : Expr =
+    ETLam ("X", ClassSort,
+      ETLam ("Y", ClassSort,
+        ETLam ("Z", ClassSort,
+          ELam ("hConj", TProd (TEq (FVar "X", FVar "Y"), TEq (FVar "Y", FVar "Z")),
+            ERewrite (
+              ESnd (EVar "hConj"),
+              "u",
+              TEq (FVar "X", FVar "u"),
+              EFst (EVar "hConj")
+            )))))
+
+  (* Theorem: First-Order Quantifier Swap:                                     *)
+  (*   (exists y:Set. forall x:Set. x in y) -> (forall x:Set. exists y:Set. x in y) *)
+  val proofQuantifierSwap : Expr =
+    let
+      val premTy = TSigma ("y", SetSort, TPi ("x", SetSort, TIn (FVar "x", FVar "y")))
+      val targetEx = TSigma ("y", SetSort, TIn (FVar "x", FVar "y"))
+    in
+      ELam ("hEx", premTy,
+        ETLam ("x", SetSort,
+          EUnpack (
+            EVar "hEx",
+            "y0",
+            "hAllX",
+            EPack (
+              FVar "y0",
+              ETApp (EVar "hAllX", FVar "x"),
+              targetEx
+            ))))
+    end
+
+  (* Theorem: Dunaev Tagged Pair First & Second Projections:                   *)
+  (*   forall A:Class. forall B:Class. pr1([A, B]_D) = A /\ pr2([A, B]_D) = B  *)
+  val proofDunaevPairProjections : Expr =
+    ETLam ("A", ClassSort,
+      ETLam ("B", ClassSort,
+        EAxDunaevPairProj (FVar "A", FVar "B")))
+
+  (* Theorem (Cantor's Diagonal Theorem in Pure NBG with Dunaev Pairs):        *)
+  (*   For any relation R:Class and any index c:Set with Set(c),               *)
+  (*   let D_R = { x | [x, x]_D in R -> _|_ }.                                 *)
+  (*   Then D_R cannot be coextensional with the fiber R[c] at c:              *)
+  (*     ((c in D_R -> [c, c]_D in R) /\ ([c, c]_D in R -> c in D_R)) -> _|_   *)
+  val proofCantorDiagonal : Expr =
+    ETLam ("R", ClassSort,
+      ETLam ("c", SetSort,
+        let
+          val diagPhi = TArrow (TIn (CDunaevPair (FVar "x", FVar "x"), FVar "R"), TBottom)
+          val diagClass = CKappa ("x", diagPhi)
+          val cInD = TIn (FVar "c", diagClass)
+          val ccInR = TIn (CDunaevPair (FVar "c", FVar "c"), FVar "R")
+          val notCCInR = TArrow (ccInR, TBottom)
+          val equivTy = TProd (TArrow (cInD, ccInR), TArrow (ccInR, cInD))
+          val compr = EAxCompr ("x", diagPhi, FVar "c")
+          val prfNotCCInR =
+            ELam ("hCC", ccInR,
+              let
+                val hCInD = EApp (ESnd (EVar "hEqv"), EVar "hCC")
+                val hUnpack = EApp (EFst compr, hCInD)
+              in
+                EApp (ESnd hUnpack, EVar "hCC")
+              end)
+          val prfCInD =
+            EApp (ESnd compr, EPair (EVar "hSetC", prfNotCCInR))
+          val prfCCInR =
+            EApp (EFst (EVar "hEqv"), prfCInD)
+        in
+          ELam ("hSetC", TSet (FVar "c"),
+            ELam ("hEqv", equivTy,
+              EApp (prfNotCCInR, prfCCInR)))
+        end))
+
+  (* Theorem: Self-Membership in Singleton Class:                              *)
+  (*   forall x:Class. Set(x) -> x in { u | u = x }                            *)
+  val proofSelfInSingleton : Expr =
+    ETLam ("x", ClassSort,
+      ELam ("hSetX", TSet (FVar "x"),
+        let
+          val phi = TEq (FVar "u", FVar "x")
+          val compr = EAxCompr ("u", phi, FVar "x")
+        in
+          EApp (ESnd compr, EPair (EVar "hSetX", ERefl (FVar "x")))
+        end))
+
+  (* Theorem: Self-Membership in Ordinal Successor Class:                      *)
+  (*   forall x:Class. Set(x) -> x in { u | u in x \/ u = x }                  *)
+  val proofSelfInSucc : Expr =
+    ETLam ("x", ClassSort,
+      ELam ("hSetX", TSet (FVar "x"),
+        let
+          val phi = TSum (TIn (FVar "u", FVar "x"), TEq (FVar "u", FVar "x"))
+          val compr = EAxCompr ("u", phi, FVar "x")
+          val disj = EInr (ERefl (FVar "x"), TIn (FVar "x", FVar "x"))
+        in
+          EApp (ESnd compr, EPair (EVar "hSetX", disj))
+        end))
+
+  (* Theorem: Every Class is a Subclass of its Successor (via Heredity!):      *)
+  (*   forall x:Class. forall z:Class. z in x -> z in { u | u in x \/ u = x }  *)
+  val proofSubSucc : Expr =
+    ETLam ("x", ClassSort,
+      ETLam ("z", ClassSort,
+        ELam ("hInX", TIn (FVar "z", FVar "x"),
+          let
+            val phi = TSum (TIn (FVar "u", FVar "x"), TEq (FVar "u", FVar "x"))
+            val compr = EAxCompr ("u", phi, FVar "z")
+            val hSetZ = EApp (EAxHeredity (FVar "z", FVar "x"), EVar "hInX")
+            val disj = EInl (EVar "hInX", TEq (FVar "z", FVar "x"))
+          in
+            EApp (ESnd compr, EPair (hSetZ, disj))
+          end)))
 
 end;

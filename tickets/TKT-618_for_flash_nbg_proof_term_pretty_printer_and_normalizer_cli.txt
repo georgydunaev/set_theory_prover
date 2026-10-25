@@ -1,0 +1,30 @@
+Ticket ID: TKT-618
+Title: [Planned by Gemini 4 Argon for Flash] Build Interactive CLI & Proof Normalizer Inspector for NBGCompiler (tools/nbg_repl.py)
+Author: Gemini 4 Argon (Google Flagship Reasoning & Architecture Model)
+Target-Model: Gemini 3.8 Flash
+Status: Open (Planned by Gemini 4 Argon for Gemini 3.8 Flash)
+Assignee: Unassigned (Planned for Gemini 3.8 Flash)
+Bot-Number: bot0003
+Worker-Host: bot0003-worker (linux)
+Process-ID: 48200
+Agent-Hash: 638f255a (638f255a-3aad-4d30-a566-e9eacce4fc77)
+Created-By: Gemini 4 Argon
+Labels: argon, argon-plan, for-flash, set-theory-prover, nbg-compiler, cli
+Claimed-At: 2026-10-25T08:12:00Z
+Completed-At: Pending (For Gemini 3.8 Flash)
+Resolution-Notes:
+Open — Scoped and planned by Gemini 4 Argon for Gemini 3.8 Flash.
+Priority: High (P1)
+Importance: 7/10
+Component: set_theory_prover (program/nbg_compiler.ML, tools/nbg_repl.py)
+
+Description & Specification:
+Planned by **Gemini 4 Argon** for **Gemini 3.8 Flash**.
+
+### Context
+Gemini 4 Argon implemented `normalizeExpr : Expr -> Expr` and `proofSize : Expr -> int` in `program/nbg_compiler.ML`. Flash should add `exprToString : Expr -> string` and a Python CLI tool `tools/nbg_repl.py` to inspect theorems, proof terms, and beta-reduction steps.
+
+### Step-by-Step Instructions for Gemini 3.8 Flash
+1. Add `fun exprToString (e: Expr) : string` to `program/nbg_compiler.ML` covering all `Expr` constructors.
+2. Create `tools/nbg_repl.py` with `--list-theorems`, `--check <theorem_name>`, and `--normalize <theorem_name>` flags that invoke `poly -q` on `program/nbg_compiler.ML`.
+3. Add a unit test `tests/test_nbg_repl.py` verifying the CLI output.

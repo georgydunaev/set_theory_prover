@@ -9522,6 +9522,87 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | PExisR_prf (A,va,x,p) => (calcPlusT acc p ln ExisR A va x)
   | PForaR_prf (A,y,x,ty,p) => (calcPlusV acc p ln ForaR A y x ty)
   | PExisL_prf (A,y,x,ty,p) => (calcPlusV acc p ln ExisL A y x ty)
+  | PWeakening_prf (A, p1) => (
+    let
+      val (oldthm, h) = checkPlus acc p1 ln
+      val (_, _, oldln) = List.hd (List.concat [h, [(0, oldthm, 0)]])
+      val newthm = Weakening A oldthm
+    in
+      (newthm, (acc, newthm, oldln+ln+1)::h)
+    end)
+  | PWeak_prf (l, p1) => (
+    let
+      val (oldthm, h) = checkPlus acc p1 ln
+      val (_, _, oldln) = List.hd (List.concat [h, [(0, oldthm, 0)]])
+      val newthm = Weak l oldthm
+    in
+      (newthm, (acc, newthm, oldln+ln+1)::h)
+    end)
+  | PInCtx_prf (l, p1) => (
+    let
+      val (oldthm, h) = checkPlus acc p1 ln
+      val (_, _, oldln) = List.hd (List.concat [h, [(0, oldthm, 0)]])
+      val newthm = InCtx l oldthm
+    in
+      (newthm, (acc, newthm, oldln+ln+1)::h)
+    end)
+  | POmnis_prf p1 => (
+    let
+      val (oldthm, h) = checkPlus acc p1 ln
+      val (_, _, oldln) = List.hd (List.concat [h, [(0, oldthm, 0)]])
+      val newthm = Omnis oldthm
+    in
+      (newthm, (acc, newthm, oldln+ln+1)::h)
+    end)
+  | PCredo_prf p1 => (
+    let
+      val (oldthm, h) = checkPlus acc p1 ln
+      val (_, _, oldln) = List.hd (List.concat [h, [(0, oldthm, 0)]])
+      val newthm = Credo oldthm
+    in
+      (newthm, (acc, newthm, oldln+ln+1)::h)
+    end)
+  | PMP_prf (p1, p2) => (
+    let
+      val (th1, h1) = checkPlus acc p1 ln
+      val (th2, h2) = checkPlus acc p2 ln
+      val newthm = MP th1 th2
+      val (_, _, oldln1) = List.hd (List.concat [h1, [(0, th1, 0)]])
+      val (_, _, oldln2) = List.hd (List.concat [h2, [(0, th2, 0)]])
+      val maxln = if oldln1 > oldln2 then oldln1 else oldln2
+    in
+      (newthm, (acc, newthm, maxln+ln+1)::(h1 @ h2))
+    end)
+  | PCut_prf (p1, p2) => (
+    let
+      val (th1, h1) = checkPlus acc p1 ln
+      val (th2, h2) = checkPlus acc p2 ln
+      val newthm = Cut th1 th2
+      val (_, _, oldln1) = List.hd (List.concat [h1, [(0, th1, 0)]])
+      val (_, _, oldln2) = List.hd (List.concat [h2, [(0, th2, 0)]])
+      val maxln = if oldln1 > oldln2 then oldln1 else oldln2
+    in
+      (newthm, (acc, newthm, maxln+ln+1)::(h1 @ h2))
+    end)
+  | PImplL_prf (p1, p2) => (
+    let
+      val (th1, h1) = checkPlus acc p1 ln
+      val (th2, h2) = checkPlus acc p2 ln
+      val newthm = ImplL th1 th2
+      val (_, _, oldln1) = List.hd (List.concat [h1, [(0, th1, 0)]])
+      val (_, _, oldln2) = List.hd (List.concat [h2, [(0, th2, 0)]])
+      val maxln = if oldln1 > oldln2 then oldln1 else oldln2
+    in
+      (newthm, (acc, newthm, maxln+ln+1)::(h1 @ h2))
+    end)
+  | PComprAx_prf bphi => (ComprAx bphi, [])
+  | PEpsIndAx_prf K => (EpsIndAx K, [])
+  | PPowSetAx_prf A => (PowSetAx A, [])
+  | PEqDef_prf (x, y) => (EqDef x y, [])
+  | PIffDef_prf (A, B) => (IffDef A B, [])
+  | PSetDef_prf (B, x) => (SetDef B x, [])
+  | PSubDef_prf (A, B, x) => (SubDef A B x, [])
+  | PPowDef_prf (v, K) => (PowDef v K, [])
   | _ => raise (excErr "checkPlus _")
 ;
 

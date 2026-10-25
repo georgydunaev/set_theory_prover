@@ -117,5 +117,50 @@ val _ = print "[NON-COMPUTATIONAL CLASSICAL VERIFICATION: PASSED (ZERO BYTECODE)
         self.assertEqual(proc.returncode, 0, f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}")
         self.assertIn("NON-COMPUTATIONAL CLASSICAL VERIFICATION: PASSED (ZERO BYTECODE)", proc.stdout)
 
+    def test_stage3_quotation_antiquotation_and_tarski_stratification_in_polyml(self):
+        """Verifies Gemini 4 Argon's Stage III Staged Quotation & Antiquotation Engine (NBGQuatStage3):
+        1. Capture-avoiding splicing of antiquoted terms into quoted comprehension binders.
+        2. Tarski metalevel stratification (Tau < Fau < Qau < Wau) allowing Fau -> Tau Holds
+           while statically rejecting self-referential Tau -> Tau Liar paradoxes.
+        """
+        import sys
+        sys.path.insert(0, TOOLS_DIR)
+        from run_ml_safe import get_poly_bin
+        poly_bin = get_poly_bin()
+
+        sml_test_script = """
+PolyML.use "/botworkspace/set_theory_prover/program/nbg_compiler.ML";
+PolyML.use "/botworkspace/set_theory_prover/program/nbg_quat_stage3.ML";
+
+open NBGCompiler;
+open NBGQuatStage3;
+
+(* 1. Capture-avoiding antiquotation splicing into quoted comprehension *)
+val (_, ty1) = instantiateSeparationRussellProof Fau (FVar "M");
+val (_, ty2) = instantiateSeparationRussellProof Fau (FVar "x");
+
+(* 2. Stratified Holds(Tau, <<...>>) in Fau is allowed *)
+val validMeta = QHolds (Tau, QPi ("z", SetSort, QArrow (QIn (QVar "z", QEmpty), QBottom)));
+val _ = evalQuoteFm Fau emptyMetaEnv validMeta;
+
+(* 3. Self-referential Holds(Tau, <<...>>) in Tau (Liar paradox) is rejected *)
+val liarFm = QNeg (QHolds (Tau, QIn (QVar "x", QVar "x")));
+val liarRejected =
+  (evalQuoteFm Tau emptyMetaEnv liarFm; false)
+  handle StratificationError _ => true;
+val _ = if liarRejected then () else raise Fail "FAILED: Liar self-reference was not rejected!";
+
+val _ = print "[STAGE III QUOTATION & TARSKI STRATIFICATION: PASSED SOUNDLY]\\n";
+"""
+        proc = subprocess.run(
+            [poly_bin, "-q", "--error-exit", "--eval", sml_test_script + " OS.Process.exit OS.Process.success;"],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=10
+        )
+        self.assertEqual(proc.returncode, 0, f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}")
+        self.assertIn("STAGE III QUOTATION & TARSKI STRATIFICATION: PASSED SOUNDLY", proc.stdout)
+
 if __name__ == "__main__":
     unittest.main()

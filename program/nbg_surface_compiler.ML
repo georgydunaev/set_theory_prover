@@ -1,0 +1,907 @@
+(**
+  set_theory_prover/program/nbg_surface_compiler.ML
+  The Obelisk NBG Surface-Language Lexer, Parser & Verification Compiler.
+  Architected & Implemented by Gemini 4 Argon (Ticket TKT-622).
+
+  ARCHITECTURAL PRINCIPLE:
+  In this programming language:
+    1. Types of programming language objects are literally formulas of NBG (`NBGCompiler.Type`).
+    2. Source code terms (`val` / `theorem` definitions) are literally formal proof objects
+       (`NBGCompiler.Expr`) of NBG theorems.
+    3. Each verified declaration `theorem name : Formula = ProofTerm;` is added to the
+       typing environment so subsequent programs can compose previously proven theorems
+       as typed library functions/lemmas!
+    4. Supports switching between Stage I (`theory NBG_Predicative;`) and Stage II
+       (`theory MK_Impredicative;`).
+**)
+
+structure NBGSurfaceCompiler =
+struct
+
+  open NBGCompiler
+
+  datatype Token =
+      TokVal
+    | TokTheorem
+    | TokTheory
+    | TokForall
+    | TokExists
+    | TokFn
+    | TokLam
+    | TokTApp
+    | TokPack
+    | TokUnpack
+    | TokAs
+    | TokInKw
+    | TokPair
+    | TokFst
+    | TokSnd
+    | TokInl
+    | TokInr
+    | TokCase
+    | TokOf
+    | TokAbort
+    | TokDNE
+    | TokLEM
+    | TokUnit
+    | TokRefl
+    | TokSym
+    | TokTrans
+    | TokRewrite
+    | TokUnfold
+    | TokFold
+    | TokCompr
+    | TokExt
+    | TokHeredity
+    | TokDunaevProj
+    | TokSetPred
+    | TokProperPred
+    | TokPr1
+    | TokPr2
+    | TokPower
+    | TokUnion
+    | TokSucc
+    | TokTop
+    | TokBot
+    | TokInRel
+    | TokSubRel
+    | TokArrow
+    | TokFatArrow
+    | TokIff
+    | TokAnd
+    | TokOr
+    | TokNeg
+    | TokEq
+    | TokColon
+    | TokSemi
+    | TokComma
+    | TokDot
+    | TokBar
+    | TokLParen
+    | TokRParen
+    | TokLBrace
+    | TokRBrace
+    | TokLBrack
+    | TokRBrack
+    | TokIdent of string
+    | TokEOF
+
+  exception LexError of string
+  exception ParseError of string
+
+  fun isAlphaNumOrUnder c =
+    Char.isAlphaNum c orelse c = #"_" orelse c = #"'"
+
+  fun classifyWord (w: string) : Token =
+    case w of
+      "val" => TokVal
+    | "theorem" => TokTheorem
+    | "theory" => TokTheory
+    | "forall" => TokForall
+    | "exists" => TokExists
+    | "fn" => TokFn
+    | "Lam" => TokLam
+    | "tapp" => TokTApp
+    | "pack" => TokPack
+    | "unpack" => TokUnpack
+    | "as" => TokAs
+    | "in_let" => TokInKw
+    | "pair" => TokPair
+    | "fst" => TokFst
+    | "snd" => TokSnd
+    | "inl" => TokInl
+    | "inr" => TokInr
+    | "case" => TokCase
+    | "of" => TokOf
+    | "abort" => TokAbort
+    | "dne" => TokDNE
+    | "lem" => TokLEM
+    | "unit" => TokUnit
+    | "refl" => TokRefl
+    | "sym" => TokSym
+    | "trans" => TokTrans
+    | "rewrite" => TokRewrite
+    | "unfold" => TokUnfold
+    | "fold" => TokFold
+    | "compr" => TokCompr
+    | "ext" => TokExt
+    | "heredity" => TokHeredity
+    | "dunaev_proj" => TokDunaevProj
+    | "Set" => TokSetPred
+    | "ProperClass" => TokProperPred
+    | "pr1" => TokPr1
+    | "pr2" => TokPr2
+    | "P" => TokPower
+    | "U" => TokUnion
+    | "Succ" => TokSucc
+    | "Top" => TokTop
+    | "Bot" => TokBot
+    | "in" => TokInRel
+    | "c=" => TokSubRel
+    | _ => TokIdent w
+
+  fun tokenize (src: string) : Token list =
+    let
+      val chars = String.explode src
+      fun skipLineComment [] = []
+        | skipLineComment (#"\n" :: cs) = cs
+        | skipLineComment (_ :: cs) = skipLineComment cs
+
+      fun skipBlockComment [] = raise LexError "Unterminated block comment (* ... *)"
+        | skipBlockComment (#"*" :: #")" :: cs) = cs
+        | skipBlockComment (_ :: cs) = skipBlockComment cs
+
+      fun readIdent acc [] = (String.implode (List.rev acc), [])
+        | readIdent acc (c :: cs) =
+            if isAlphaNumOrUnder c then readIdent (c :: acc) cs
+            else (String.implode (List.rev acc), c :: cs)
+
+      fun loop [] acc = List.rev (TokEOF :: acc)
+        | loop (c :: cs) acc =
+            if Char.isSpace c then loop cs acc
+            else if c = #"#" then loop (skipLineComment cs) acc
+            else if c = #"(" andalso (case cs of #"*" :: _ => true | _ => false) then
+              loop (skipBlockComment (List.tl cs)) acc
+            else
+              case (c, cs) of
+                (#"-", #">" :: rest) => loop rest (TokArrow :: acc)
+              | (#"=", #">" :: rest) => loop rest (TokFatArrow :: acc)
+              | (#"<", #"-" :: #">" :: rest) => loop rest (TokIff :: acc)
+              | (#"/", #"\\" :: rest) => loop rest (TokAnd :: acc)
+              | (#"\\", #"/" :: rest) => loop rest (TokOr :: acc)
+              | (#"c", #"=" :: rest) => loop rest (TokSubRel :: acc)
+              | (#"~", rest) => loop rest (TokNeg :: acc)
+              | (#"=", rest) => loop rest (TokEq :: acc)
+              | (#":", rest) => loop rest (TokColon :: acc)
+              | (#";", rest) => loop rest (TokSemi :: acc)
+              | (#",", rest) => loop rest (TokComma :: acc)
+              | (#".", rest) => loop rest (TokDot :: acc)
+              | (#"|", rest) => loop rest (TokBar :: acc)
+              | (#"(", rest) => loop rest (TokLParen :: acc)
+              | (#")", rest) => loop rest (TokRParen :: acc)
+              | (#"{", rest) => loop rest (TokLBrace :: acc)
+              | (#"}", rest) => loop rest (TokRBrace :: acc)
+              | (#"[", rest) => loop rest (TokLBrack :: acc)
+              | (#"]", rest) => loop rest (TokRBrack :: acc)
+              | _ =>
+                  if isAlphaNumOrUnder c then
+                    let
+                      val (w, rest) = readIdent [c] cs
+                    in
+                      loop rest (classifyWord w :: acc)
+                    end
+                  else raise LexError ("Unexpected character: " ^ String.str c)
+    in
+      loop chars []
+    end
+
+  fun tokenToString tok =
+    case tok of
+      TokVal => "val"
+    | TokTheorem => "theorem"
+    | TokTheory => "theory"
+    | TokForall => "forall"
+    | TokExists => "exists"
+    | TokFn => "fn"
+    | TokLam => "Lam"
+    | TokTApp => "tapp"
+    | TokPack => "pack"
+    | TokUnpack => "unpack"
+    | TokAs => "as"
+    | TokInKw => "in_let"
+    | TokPair => "pair"
+    | TokFst => "fst"
+    | TokSnd => "snd"
+    | TokInl => "inl"
+    | TokInr => "inr"
+    | TokCase => "case"
+    | TokOf => "of"
+    | TokAbort => "abort"
+    | TokDNE => "dne"
+    | TokLEM => "lem"
+    | TokUnit => "unit"
+    | TokRefl => "refl"
+    | TokSym => "sym"
+    | TokTrans => "trans"
+    | TokRewrite => "rewrite"
+    | TokUnfold => "unfold"
+    | TokFold => "fold"
+    | TokCompr => "compr"
+    | TokExt => "ext"
+    | TokHeredity => "heredity"
+    | TokDunaevProj => "dunaev_proj"
+    | TokSetPred => "Set"
+    | TokProperPred => "ProperClass"
+    | TokPr1 => "pr1"
+    | TokPr2 => "pr2"
+    | TokPower => "P"
+    | TokUnion => "U"
+    | TokSucc => "Succ"
+    | TokTop => "Top"
+    | TokBot => "Bot"
+    | TokInRel => "in"
+    | TokSubRel => "c="
+    | TokArrow => "->"
+    | TokFatArrow => "=>"
+    | TokIff => "<->"
+    | TokAnd => "/\\"
+    | TokOr => "\\/"
+    | TokNeg => "~"
+    | TokEq => "="
+    | TokColon => ":"
+    | TokSemi => ";"
+    | TokComma => ","
+    | TokDot => "."
+    | TokBar => "|"
+    | TokLParen => "("
+    | TokRParen => ")"
+    | TokLBrace => "{"
+    | TokRBrace => "}"
+    | TokLBrack => "["
+    | TokRBrack => "]"
+    | TokIdent s => "Ident(" ^ s ^ ")"
+    | TokEOF => "EOF"
+
+  fun expect (expected: Token) (toks: Token list) : Token list =
+    case toks of
+      t :: rest =>
+        if t = expected then rest
+        else raise ParseError ("Expected '" ^ tokenToString expected ^ "', got '" ^ tokenToString t ^ "'")
+    | [] => raise ParseError ("Unexpected end of input, expected '" ^ tokenToString expected ^ "'")
+
+  fun expectIdent (toks: Token list) : string * Token list =
+    case toks of
+      TokIdent s :: rest => (s, rest)
+    | TokSetPred :: rest => ("Set", rest)
+    | t :: _ => raise ParseError ("Expected identifier, got '" ^ tokenToString t ^ "'")
+    | [] => raise ParseError "Unexpected end of input, expected identifier"
+
+  fun parseSort (toks: Token list) : Sort * Token list =
+    case toks of
+      TokSetPred :: rest => (SetSort, rest)
+    | TokIdent "Class" :: rest => (ClassSort, rest)
+    | t :: _ => raise ParseError ("Expected sort 'Set' or 'Class', got '" ^ tokenToString t ^ "'")
+    | [] => raise ParseError "Unexpected EOF parsing sort"
+
+  (* ========================================================================= *)
+  (* Recursive-Descent Parser for NBG Terms, Formulas (Types), and Proofs      *)
+  (* ========================================================================= *)
+
+  fun parseTerm (toks: Token list) : Term * Token list =
+    case toks of
+      TokIdent "0" :: rest => (CEmpty, rest)
+    | TokIdent "Empty" :: rest => (CEmpty, rest)
+    | TokIdent "V" :: rest => (CUniv, rest)
+    | TokIdent "omega" :: rest => (COmega, rest)
+    | TokIdent "On" :: rest => (COn, rest)
+    | TokPr1 :: TokLParen :: rest =>
+        let
+          val (p, rest1) = parseTerm rest
+          val rest2 = expect TokRParen rest1
+        in
+          (CPr1 p, rest2)
+        end
+    | TokPr2 :: TokLParen :: rest =>
+        let
+          val (p, rest1) = parseTerm rest
+          val rest2 = expect TokRParen rest1
+        in
+          (CPr2 p, rest2)
+        end
+    | TokPower :: TokLParen :: rest =>
+        let
+          val (a, rest1) = parseTerm rest
+          val rest2 = expect TokRParen rest1
+        in
+          (CPower a, rest2)
+        end
+    | TokUnion :: TokLParen :: rest =>
+        let
+          val (a, rest1) = parseTerm rest
+          val rest2 = expect TokRParen rest1
+        in
+          (CUnion a, rest2)
+        end
+    | TokSucc :: TokLParen :: rest =>
+        let
+          val (a, rest1) = parseTerm rest
+          val rest2 = expect TokRParen rest1
+        in
+          (CSucc a, rest2)
+        end
+    | TokLBrack :: rest =>
+        (* Dunaev tagged pair: [A, B] *)
+        let
+          val (a, rest1) = parseTerm rest
+          val rest2 = expect TokComma rest1
+          val (b, rest3) = parseTerm rest2
+          val rest4 = expect TokRBrack rest3
+        in
+          (CDunaevPair (a, b), rest4)
+        end
+    | TokLBrace :: TokIdent x :: TokBar :: rest =>
+        (* Comprehension term: { x | Formula } *)
+        let
+          val (phi, rest1) = parseFormula rest
+          val rest2 = expect TokRBrace rest1
+        in
+          (CKappa (x, phi), rest2)
+        end
+    | TokLBrace :: rest =>
+        (* Singleton {a} or Unordered Pair {a, b} *)
+        let
+          val (a, rest1) = parseTerm rest
+        in
+          case rest1 of
+            TokRBrace :: rest2 => (CSingleton a, rest2)
+          | TokComma :: rest2 =>
+              let
+                val (b, rest3) = parseTerm rest2
+                val rest4 = expect TokRBrace rest3
+              in
+                (CUPair (a, b), rest4)
+              end
+          | t :: _ => raise ParseError ("Expected '}' or ',' in brace term, got " ^ tokenToString t)
+          | [] => raise ParseError "Unexpected EOF in brace term"
+        end
+    | TokLParen :: rest =>
+        let
+          val (a, rest1) = parseTerm rest
+        in
+          case rest1 of
+            TokIdent "u" :: rest2 =>
+              let
+                val (b, rest3) = parseTerm rest2
+                val rest4 = expect TokRParen rest3
+              in
+                (CBinUnion (a, b), rest4)
+              end
+          | TokIdent "n" :: rest2 =>
+              let
+                val (b, rest3) = parseTerm rest2
+                val rest4 = expect TokRParen rest3
+              in
+                (CBinInter (a, b), rest4)
+              end
+          | TokRParen :: rest2 => (a, rest2)
+          | t :: _ => raise ParseError ("Unexpected token in parenthesized term: " ^ tokenToString t)
+          | [] => raise ParseError "Unexpected EOF in parenthesized term"
+        end
+    | TokIdent x :: rest => (FVar x, rest)
+    | t :: _ => raise ParseError ("Expected NBG class/set term, got '" ^ tokenToString t ^ "'")
+    | [] => raise ParseError "Unexpected EOF parsing term"
+
+  and parseFormula (toks: Token list) : Type * Token list =
+    parseIffFormula toks
+
+  and parseIffFormula (toks: Token list) : Type * Token list =
+    let
+      val (lhs, rest1) = parseArrowFormula toks
+    in
+      case rest1 of
+        TokIff :: rest2 =>
+          let val (rhs, rest3) = parseIffFormula rest2
+          in (TIff (lhs, rhs), rest3) end
+      | _ => (lhs, rest1)
+    end
+
+  and parseArrowFormula (toks: Token list) : Type * Token list =
+    let
+      val (lhs, rest1) = parseOrFormula toks
+    in
+      case rest1 of
+        TokArrow :: rest2 =>
+          let val (rhs, rest3) = parseArrowFormula rest2
+          in (TArrow (lhs, rhs), rest3) end
+      | _ => (lhs, rest1)
+    end
+
+  and parseOrFormula (toks: Token list) : Type * Token list =
+    let
+      val (lhs, rest1) = parseAndFormula toks
+    in
+      case rest1 of
+        TokOr :: rest2 =>
+          let val (rhs, rest3) = parseOrFormula rest2
+          in (TSum (lhs, rhs), rest3) end
+      | _ => (lhs, rest1)
+    end
+
+  and parseAndFormula (toks: Token list) : Type * Token list =
+    let
+      val (lhs, rest1) = parseAtomFormula toks
+    in
+      case rest1 of
+        TokAnd :: rest2 =>
+          let val (rhs, rest3) = parseAndFormula rest2
+          in (TProd (lhs, rhs), rest3) end
+      | _ => (lhs, rest1)
+    end
+
+  and parseAtomFormula (toks: Token list) : Type * Token list =
+    case toks of
+      TokTop :: rest => (TTop, rest)
+    | TokBot :: rest => (TBottom, rest)
+    | TokNeg :: rest =>
+        let val (sub, rest1) = parseAtomFormula rest
+        in (TArrow (sub, TBottom), rest1) end
+    | TokSetPred :: TokLParen :: rest =>
+        let
+          val (t, rest1) = parseTerm rest
+          val rest2 = expect TokRParen rest1
+        in
+          (TSet t, rest2)
+        end
+    | TokProperPred :: TokLParen :: rest =>
+        let
+          val (t, rest1) = parseTerm rest
+          val rest2 = expect TokRParen rest1
+        in
+          (TProper t, rest2)
+        end
+    | TokForall :: TokLParen :: rest =>
+        let
+          val (v, rest1) = expectIdent rest
+          val rest2 = expect TokColon rest1
+          val (s, rest3) = parseSort rest2
+          val rest4 = expect TokRParen rest3
+          val rest5 = expect TokDot rest4
+          val (body, rest6) = parseFormula rest5
+        in
+          (TPi (v, s, body), rest6)
+        end
+    | TokExists :: TokLParen :: rest =>
+        let
+          val (v, rest1) = expectIdent rest
+          val rest2 = expect TokColon rest1
+          val (s, rest3) = parseSort rest2
+          val rest4 = expect TokRParen rest3
+          val rest5 = expect TokDot rest4
+          val (body, rest6) = parseFormula rest5
+        in
+          (TSigma (v, s, body), rest6)
+        end
+    | TokLParen :: rest =>
+        let
+          val (phi, rest1) = parseFormula rest
+          val rest2 = expect TokRParen rest1
+        in
+          (phi, rest2)
+        end
+    | _ =>
+        let
+          val (t1, rest1) = parseTerm toks
+        in
+          case rest1 of
+            TokInRel :: rest2 =>
+              let val (t2, rest3) = parseTerm rest2
+              in (TIn (t1, t2), rest3) end
+          | TokEq :: rest2 =>
+              let val (t2, rest3) = parseTerm rest2
+              in (TEq (t1, t2), rest3) end
+          | TokSubRel :: rest2 =>
+              let val (t2, rest3) = parseTerm rest2
+              in (TSub (t1, t2), rest3) end
+          | t :: _ => raise ParseError ("Expected relation ('in', '=', 'c=') after term, got '" ^ tokenToString t ^ "'")
+          | [] => raise ParseError "Unexpected EOF after term in formula"
+        end
+
+  fun isAtomExprStart (tok: Token) : bool =
+    case tok of
+      TokIdent _ => true
+    | TokLParen => true
+    | TokUnit => true
+    | TokFst => true
+    | TokSnd => true
+    | TokPair => true
+    | TokTApp => true
+    | TokPack => true
+    | TokRefl => true
+    | TokSym => true
+    | TokTrans => true
+    | TokRewrite => true
+    | TokCompr => true
+    | TokExt => true
+    | TokHeredity => true
+    | TokDunaevProj => true
+    | TokInl => true
+    | TokInr => true
+    | TokAbort => true
+    | TokDNE => true
+    | TokLEM => true
+    | TokUnfold => true
+    | TokFold => true
+    | _ => false
+
+  (* Parse Proof Expressions *)
+  fun parseExpr (toks: Token list) : Expr * Token list =
+    parseAppExpr toks
+
+  and parseAppExpr (toks: Token list) : Expr * Token list =
+    let
+      val (head, rest1) = parseAtomExpr toks
+      fun loopApps acc ts =
+        case ts of
+          t :: _ =>
+            if isAtomExprStart t then
+              let
+                val (arg, rest2) = parseAtomExpr ts
+              in
+                loopApps (EApp (acc, arg)) rest2
+              end
+            else (acc, ts)
+        | [] => (acc, [])
+    in
+      loopApps head rest1
+    end
+
+  and parseAtomExpr (toks: Token list) : Expr * Token list =
+    case toks of
+      TokUnit :: rest => (EUnit, rest)
+    | TokFn :: TokLParen :: rest =>
+        let
+          val (x, rest1) = expectIdent rest
+          val rest2 = expect TokColon rest1
+          val (argTy, rest3) = parseFormula rest2
+          val rest4 = expect TokRParen rest3
+          val rest5 = expect TokFatArrow rest4
+          val (body, rest6) = parseExpr rest5
+        in
+          (ELam (x, argTy, body), rest6)
+        end
+    | TokLam :: TokLParen :: rest =>
+        let
+          val (x, rest1) = expectIdent rest
+          val rest2 = expect TokColon rest1
+          val (s, rest3) = parseSort rest2
+          val rest4 = expect TokRParen rest3
+          val rest5 = expect TokFatArrow rest4
+          val (body, rest6) = parseExpr rest5
+        in
+          (ETLam (x, s, body), rest6)
+        end
+    | TokTApp :: TokLParen :: rest =>
+        let
+          val (f, rest1) = parseExpr rest
+          val rest2 = expect TokComma rest1
+          val (t, rest3) = parseTerm rest2
+          val rest4 = expect TokRParen rest3
+        in
+          (ETApp (f, t), rest4)
+        end
+    | TokPack :: TokLParen :: rest =>
+        let
+          val (w, rest1) = parseTerm rest
+          val rest2 = expect TokComma rest1
+          val (prf, rest3) = parseExpr rest2
+          val rest4 = expect TokComma rest3
+          val (sigTy, rest5) = parseFormula rest4
+          val rest6 = expect TokRParen rest5
+        in
+          (EPack (w, prf, sigTy), rest6)
+        end
+    | TokUnpack :: rest =>
+        let
+          val (e1, rest1) = parseExpr rest
+          val rest2 = expect TokAs rest1
+          val rest3 = expect TokLParen rest2
+          val (v, rest4) = expectIdent rest3
+          val rest5 = expect TokComma rest4
+          val (h, rest6) = expectIdent rest5
+          val rest7 = expect TokRParen rest6
+          val rest8 = expect TokInKw rest7
+          val (e2, rest9) = parseExpr rest8
+        in
+          (EUnpack (e1, v, h, e2), rest9)
+        end
+    | TokPair :: TokLParen :: rest =>
+        let
+          val (e1, rest1) = parseExpr rest
+          val rest2 = expect TokComma rest1
+          val (e2, rest3) = parseExpr rest2
+          val rest4 = expect TokRParen rest3
+        in
+          (EPair (e1, e2), rest4)
+        end
+    | TokFst :: TokLParen :: rest =>
+        let
+          val (e1, rest1) = parseExpr rest
+          val rest2 = expect TokRParen rest1
+        in
+          (EFst e1, rest2)
+        end
+    | TokSnd :: TokLParen :: rest =>
+        let
+          val (e1, rest1) = parseExpr rest
+          val rest2 = expect TokRParen rest1
+        in
+          (ESnd e1, rest2)
+        end
+    | TokInl :: TokLParen :: rest =>
+        let
+          val (e1, rest1) = parseExpr rest
+          val rest2 = expect TokComma rest1
+          val (rTy, rest3) = parseFormula rest2
+          val rest4 = expect TokRParen rest3
+        in
+          (EInl (e1, rTy), rest4)
+        end
+    | TokInr :: TokLParen :: rest =>
+        let
+          val (e1, rest1) = parseExpr rest
+          val rest2 = expect TokComma rest1
+          val (lTy, rest3) = parseFormula rest2
+          val rest4 = expect TokRParen rest3
+        in
+          (EInr (e1, lTy), rest4)
+        end
+    | TokCase :: rest =>
+        let
+          val (scrut, rest1) = parseExpr rest
+          val rest2 = expect TokOf rest1
+          val rest3 = expect TokInl rest2
+          val (x1, rest4) = expectIdent rest3
+          val rest5 = expect TokFatArrow rest4
+          val (e1, rest6) = parseExpr rest5
+          val rest7 = expect TokBar rest6
+          val rest8 = expect TokInr rest7
+          val (x2, rest9) = expectIdent rest8
+          val rest10 = expect TokFatArrow rest9
+          val (e2, rest11) = parseExpr rest10
+        in
+          (ECase (scrut, x1, e1, x2, e2), rest11)
+        end
+    | TokAbort :: TokLParen :: rest =>
+        let
+          val (e1, rest1) = parseExpr rest
+          val rest2 = expect TokComma rest1
+          val (ty, rest3) = parseFormula rest2
+          val rest4 = expect TokRParen rest3
+        in
+          (EAbort (e1, ty), rest4)
+        end
+    | TokDNE :: TokLParen :: rest =>
+        let
+          val (e1, rest1) = parseExpr rest
+          val rest2 = expect TokComma rest1
+          val (ty, rest3) = parseFormula rest2
+          val rest4 = expect TokRParen rest3
+        in
+          (EDNE (e1, ty), rest4)
+        end
+    | TokLEM :: TokLParen :: rest =>
+        let
+          val (ty, rest1) = parseFormula rest
+          val rest2 = expect TokRParen rest1
+        in
+          (ELEM ty, rest2)
+        end
+    | TokRefl :: TokLParen :: rest =>
+        let
+          val (t, rest1) = parseTerm rest
+          val rest2 = expect TokRParen rest1
+        in
+          (ERefl t, rest2)
+        end
+    | TokSym :: TokLParen :: rest =>
+        let
+          val (e1, rest1) = parseExpr rest
+          val rest2 = expect TokRParen rest1
+        in
+          (ESym e1, rest2)
+        end
+    | TokTrans :: TokLParen :: rest =>
+        let
+          val (e1, rest1) = parseExpr rest
+          val rest2 = expect TokComma rest1
+          val (e2, rest3) = parseExpr rest2
+          val rest4 = expect TokRParen rest3
+        in
+          (ETrans (e1, e2), rest4)
+        end
+    | TokRewrite :: TokLParen :: rest =>
+        let
+          val (eqPrf, rest1) = parseExpr rest
+          val rest2 = expect TokComma rest1
+          val (uVar, rest3) = expectIdent rest2
+          val rest4 = expect TokDot rest3
+          val (tmplTy, rest5) = parseFormula rest4
+          val rest6 = expect TokComma rest5
+          val (basePrf, rest7) = parseExpr rest6
+          val rest8 = expect TokRParen rest7
+        in
+          (ERewrite (eqPrf, uVar, tmplTy, basePrf), rest8)
+        end
+    | TokUnfold :: TokLParen :: rest =>
+        let
+          val (e1, rest1) = parseExpr rest
+          val rest2 = expect TokComma rest1
+          val (ty, rest3) = parseFormula rest2
+          val rest4 = expect TokRParen rest3
+        in
+          (EUnfold (e1, ty), rest4)
+        end
+    | TokFold :: TokLParen :: rest =>
+        let
+          val (e1, rest1) = parseExpr rest
+          val rest2 = expect TokComma rest1
+          val (ty, rest3) = parseFormula rest2
+          val rest4 = expect TokRParen rest3
+        in
+          (EFold (e1, ty), rest4)
+        end
+    | TokCompr :: TokLParen :: rest =>
+        let
+          val (xVar, rest1) = expectIdent rest
+          val rest2 = expect TokDot rest1
+          val (phi, rest3) = parseFormula rest2
+          val rest4 = expect TokComma rest3
+          val (zTerm, rest5) = parseTerm rest4
+          val rest6 = expect TokRParen rest5
+        in
+          (EAxCompr (xVar, phi, zTerm), rest6)
+        end
+    | TokExt :: TokLParen :: rest =>
+        let
+          val (a, rest1) = parseTerm rest
+          val rest2 = expect TokComma rest1
+          val (b, rest3) = parseTerm rest2
+          val rest4 = expect TokRParen rest3
+        in
+          (EAxExt (a, b), rest4)
+        end
+    | TokHeredity :: TokLParen :: rest =>
+        let
+          val (x, rest1) = parseTerm rest
+          val rest2 = expect TokComma rest1
+          val (y, rest3) = parseTerm rest2
+          val rest4 = expect TokRParen rest3
+        in
+          (EAxHeredity (x, y), rest4)
+        end
+    | TokDunaevProj :: TokLParen :: rest =>
+        let
+          val (a, rest1) = parseTerm rest
+          val rest2 = expect TokComma rest1
+          val (b, rest3) = parseTerm rest2
+          val rest4 = expect TokRParen rest3
+        in
+          (EAxDunaevPairProj (a, b), rest4)
+        end
+    | TokLParen :: rest =>
+        let
+          val (e1, rest1) = parseExpr rest
+          val rest2 = expect TokRParen rest1
+        in
+          (e1, rest2)
+        end
+    | TokIdent x :: rest => (EVar x, rest)
+    | t :: _ => raise ParseError ("Expected proof expression, got '" ^ tokenToString t ^ "'")
+    | [] => raise ParseError "Unexpected EOF parsing proof expression"
+
+  datatype SurfaceDecl =
+      TheoryDirective of TheoryLevel
+    | TheoremDecl of { name: string, expectedFormula: Type, proofTerm: Expr }
+
+  fun parseProgram (toks: Token list) : SurfaceDecl list =
+    let
+      fun loop (TokEOF :: _) acc = List.rev acc
+        | loop [] acc = List.rev acc
+        | loop (TokTheory :: rest) acc =
+            let
+              val (thName, rest1) = expectIdent rest
+              val rest2 = expect TokSemi rest1
+              val lvl =
+                case thName of
+                  "NBG_Predicative" => NBG_Predicative
+                | "MK_Impredicative" => MK_Impredicative
+                | "MK_TarskiUniverses" => MK_TarskiUniverses
+                | _ => raise ParseError ("Unknown theory level: " ^ thName)
+            in
+              loop rest2 (TheoryDirective lvl :: acc)
+            end
+        | loop (TokTheorem :: rest) acc =
+            let
+              val (name, rest1) = expectIdent rest
+              val rest2 = expect TokColon rest1
+              val (expectedFormula, rest3) = parseFormula rest2
+              val rest4 = expect TokEq rest3
+              val (proofTerm, rest5) = parseExpr rest4
+              val rest6 = expect TokSemi rest5
+            in
+              loop rest6 (TheoremDecl { name = name, expectedFormula = expectedFormula, proofTerm = proofTerm } :: acc)
+            end
+        | loop (TokVal :: rest) acc =
+            let
+              val (name, rest1) = expectIdent rest
+              val rest2 = expect TokColon rest1
+              val (expectedFormula, rest3) = parseFormula rest2
+              val rest4 = expect TokEq rest3
+              val (proofTerm, rest5) = parseExpr rest4
+              val rest6 = expect TokSemi rest5
+            in
+              loop rest6 (TheoremDecl { name = name, expectedFormula = expectedFormula, proofTerm = proofTerm } :: acc)
+            end
+        | loop (t :: _) _ =
+            raise ParseError ("Expected 'theory', 'theorem', or 'val' declaration, got '" ^ tokenToString t ^ "'")
+    in
+      loop toks []
+    end
+
+  datatype CheckedProgramReport =
+      SurfaceCompileSuccess of {
+        theory: TheoryLevel,
+        verifiedTheorems: { name: string, formula: Type, proofSize: int, normalizedSize: int } list
+      }
+    | SurfaceCompileFailure of string
+
+  fun compileSurfaceString (src: string) : CheckedProgramReport =
+    let
+      val toks = tokenize src
+      val decls = parseProgram toks
+      fun step [] curTheory _ acc =
+            SurfaceCompileSuccess { theory = curTheory, verifiedTheorems = List.rev acc }
+        | step (TheoryDirective newTh :: ds) _ ctx acc =
+            step ds newTh ctx acc
+        | step (TheoremDecl { name, expectedFormula, proofTerm } :: ds) curTheory ctx acc =
+            let
+              val actualTy = typeCheckWithTheory curTheory ctx proofTerm
+            in
+              if convType (expectedFormula, actualTy) then
+                let
+                  val normPrf = normalizeExpr proofTerm
+                  val normTy = typeCheckWithTheory curTheory ctx normPrf
+                  val _ =
+                    if convType (expectedFormula, normTy) then ()
+                    else raise TypeError ("Subject reduction failure after normalization in '" ^ name ^ "'")
+                  val info = {
+                    name = name,
+                    formula = expectedFormula,
+                    proofSize = proofSize proofTerm,
+                    normalizedSize = proofSize normPrf
+                  }
+                in
+                  step ds curTheory ((name, expectedFormula) :: ctx) (info :: acc)
+                end
+              else
+                raise TypeError ("Theorem '" ^ name ^ "' proof type mismatch:\n  Claimed: " ^
+                                 typeToString expectedFormula ^ "\n  Proved:  " ^
+                                 typeToString actualTy)
+            end
+    in
+      step decls NBG_Predicative initialNBGContext []
+    end
+    handle LexError msg => SurfaceCompileFailure ("LexError: " ^ msg)
+         | ParseError msg => SurfaceCompileFailure ("ParseError: " ^ msg)
+         | TypeError msg => SurfaceCompileFailure ("TypeError: " ^ msg)
+
+  fun compileSurfaceFile (path: string) : CheckedProgramReport =
+    let
+      val inStream = TextIO.openIn path
+      val content = TextIO.inputAll inStream
+      val _ = TextIO.closeIn inStream
+    in
+      compileSurfaceString content
+    end
+
+end;

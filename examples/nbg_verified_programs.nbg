@@ -1,0 +1,174 @@
+(* ========================================================================== *)
+(* examples/nbg_verified_programs.nbg                                         *)
+(* Source Code Programs in the Obelisk NBG Propositions-as-Types Language.    *)
+(* Every type is a formula of NBG; every program term is a formal NBG proof.  *)
+(* Authored & Machine-Verified by Gemini 4 Argon (Ticket TKT-622).            *)
+(* ========================================================================== *)
+
+theory NBG_Predicative;
+
+(* 1. Empty Class Has No Elements: forall z:Class. z in { x | Bot } -> Bot *)
+theorem empty_class_no_elements :
+  forall (z : Class). (z in { x | Bot } -> Bot)
+=
+  Lam (z : Class) =>
+    fn (hIn : z in { x | Bot }) =>
+      snd(fst(compr(x. Bot, z)) hIn);
+
+(* 2. Empty Class is a Subclass of Every Class (calls lemma empty_class_no_elements!) *)
+theorem empty_class_is_subclass :
+  forall (X : Class). forall (z : Class). (z in { x | Bot } -> z in X)
+=
+  Lam (X : Class) =>
+    Lam (z : Class) =>
+      fn (hIn : z in { x | Bot }) =>
+        abort(tapp(empty_class_no_elements, z) hIn, z in X);
+
+(* 3. Universal Class V = { x | Top } Characterization *)
+theorem universal_class_characterization :
+  forall (z : Class). ((z in { x | Top } -> Set(z)) /\ (Set(z) -> z in { x | Top }))
+=
+  Lam (z : Class) =>
+    pair(
+      fn (hIn : z in { x | Top }) => fst(fst(compr(x. Top, z)) hIn),
+      fn (hSet : Set(z)) => snd(compr(x. Top, z)) pair(hSet, unit)
+    );
+
+(* 4. Russell's Theorem in Pure NBG: Set({ x | x in x -> Bot }) -> Bot *)
+theorem russell_class_is_not_a_set :
+  Set({ x | x in x -> Bot }) -> Bot
+=
+  fn (hSetR : Set({ x | x in x -> Bot })) =>
+    (fn (hNotRInR : { x | x in x -> Bot } in { x | x in x -> Bot } -> Bot) =>
+       hNotRInR (snd(compr(x. (x in x -> Bot), { x | x in x -> Bot })) pair(hSetR, hNotRInR)))
+    (fn (hInR : { x | x in x -> Bot } in { x | x in x -> Bot }) =>
+       snd(fst(compr(x. (x in x -> Bot), { x | x in x -> Bot })) hInR) hInR);
+
+(* 5. Binary Intersection Commutativity via NBG Comprehension *)
+theorem binary_inter_comm :
+  forall (A : Class). forall (B : Class). forall (z : Class).
+    (z in { x | x in A /\ x in B } -> z in { x | x in B /\ x in A })
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (z : Class) =>
+        fn (hIn : z in { x | x in A /\ x in B }) =>
+          snd(compr(x. (x in B /\ x in A), z))
+            pair(
+              fst(fst(compr(x. (x in A /\ x in B), z)) hIn),
+              pair(
+                snd(snd(fst(compr(x. (x in A /\ x in B), z)) hIn)),
+                fst(snd(fst(compr(x. (x in A /\ x in B), z)) hIn))
+              )
+            );
+
+(* 6. Binary Union Commutativity via NBG Comprehension *)
+theorem binary_union_comm :
+  forall (A : Class). forall (B : Class). forall (z : Class).
+    (z in { x | x in A \/ x in B } -> z in { x | x in B \/ x in A })
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (z : Class) =>
+        fn (hIn : z in { x | x in A \/ x in B }) =>
+          snd(compr(x. (x in B \/ x in A), z))
+            pair(
+              fst(fst(compr(x. (x in A \/ x in B), z)) hIn),
+              case snd(fst(compr(x. (x in A \/ x in B), z)) hIn) of
+                inl hA => inr(hA, z in B)
+              | inr hB => inl(hB, z in A)
+            );
+
+(* 7. Class Difference Subclass Law: z in (A \ B) -> z in A *)
+theorem class_diff_subclass_left :
+  forall (A : Class). forall (B : Class). forall (z : Class).
+    (z in { x | x in A /\ (x in B -> Bot) } -> z in A)
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (z : Class) =>
+        fn (hIn : z in { x | x in A /\ (x in B -> Bot) }) =>
+          fst(snd(fst(compr(x. (x in A /\ (x in B -> Bot)), z)) hIn));
+
+(* 8. Equality Symmetry via Reflexivity and Leibniz Rewriting *)
+theorem class_eq_sym :
+  forall (X : Class). forall (Y : Class). (X = Y -> Y = X)
+=
+  Lam (X : Class) =>
+    Lam (Y : Class) =>
+      fn (hEq : X = Y) =>
+        rewrite(hEq, u. u = X, refl(X));
+
+(* 9. Equality Transitivity via Leibniz Rewriting *)
+theorem class_eq_trans :
+  forall (X : Class). forall (Y : Class). forall (Z : Class).
+    ((X = Y /\ Y = Z) -> X = Z)
+=
+  Lam (X : Class) =>
+    Lam (Y : Class) =>
+      Lam (Z : Class) =>
+        fn (hConj : X = Y /\ Y = Z) =>
+          rewrite(snd(hConj), u. X = u, fst(hConj));
+
+(* 10. First-Order Quantifier Swap: (exists y:Set. forall x:Set. x in y) -> (forall x:Set. exists y:Set. x in y) *)
+theorem quantifier_swap :
+  (exists (y : Set). forall (x : Set). x in y) -> (forall (x : Set). exists (y : Set). x in y)
+=
+  fn (hEx : exists (y : Set). forall (x : Set). x in y) =>
+    Lam (x : Set) =>
+      unpack hEx as (y0, hAllX) in_let
+        pack(y0, tapp(hAllX, x), exists (y : Set). x in y);
+
+(* 11. Dunaev Tagged Pair Projections for Arbitrary Classes *)
+theorem dunaev_tagged_pair_projections :
+  forall (A : Class). forall (B : Class).
+    (pr1([A, B]) = A /\ pr2([A, B]) = B)
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      dunaev_proj(A, B);
+
+(* 12. Cantor's Diagonal Theorem in Pure NBG with Dunaev Tagged Pairs *)
+theorem cantor_diagonal_theorem :
+  forall (R : Class). forall (c : Set).
+    (Set(c) ->
+      (((c in { x | ([x, x] in R -> Bot) } -> [c, c] in R) /\
+        ([c, c] in R -> c in { x | ([x, x] in R -> Bot) })) -> Bot))
+=
+  Lam (R : Class) =>
+    Lam (c : Set) =>
+      fn (hSetC : Set(c)) =>
+        fn (hEqv : (c in { x | ([x, x] in R -> Bot) } -> [c, c] in R) /\
+                   ([c, c] in R -> c in { x | ([x, x] in R -> Bot) })) =>
+          (fn (hNotCC : [c, c] in R -> Bot) =>
+             hNotCC (fst(hEqv) (snd(compr(x. ([x, x] in R -> Bot), c)) pair(hSetC, hNotCC))))
+          (fn (hCC : [c, c] in R) =>
+             snd(fst(compr(x. ([x, x] in R -> Bot), c)) (snd(hEqv) hCC)) hCC);
+
+(* 13. Self-Membership in Singleton Class: forall x:Class. Set(x) -> x in { u | u = x } *)
+theorem self_in_singleton :
+  forall (x : Class). (Set(x) -> x in { u | u = x })
+=
+  Lam (x : Class) =>
+    fn (hSetX : Set(x)) =>
+      snd(compr(u. u = x, x)) pair(hSetX, refl(x));
+
+(* 14. Self-Membership in Ordinal Successor: forall x:Class. Set(x) -> x in { u | u in x \/ u = x } *)
+theorem self_in_succ :
+  forall (x : Class). (Set(x) -> x in { u | u in x \/ u = x })
+=
+  Lam (x : Class) =>
+    fn (hSetX : Set(x)) =>
+      snd(compr(u. (u in x \/ u = x), x)) pair(hSetX, inr(refl(x), x in x));
+
+(* 15. Every Class is a Subclass of its Successor (via NBG Heredity + Comprehension) *)
+theorem class_sub_succ :
+  forall (x : Class). forall (z : Class).
+    (z in x -> z in { u | u in x \/ u = x })
+=
+  Lam (x : Class) =>
+    Lam (z : Class) =>
+      fn (hInX : z in x) =>
+        snd(compr(u. (u in x \/ u = x), z))
+          pair(heredity(z, x) hInX, inl(hInX, z = x));
+

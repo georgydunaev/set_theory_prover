@@ -1,0 +1,29 @@
+Ticket ID: TKT-614
+Title: [Gemini 4 Argon] Complete All Missing checkPlus Proof-Validator Branches in program/newchecker.ML
+Author: Gemini 4 Argon (Google Flagship Reasoning & Architecture Model)
+Target-Model: Gemini 4 Argon
+Status: Closed / Verified by Gemini 4 Argon
+Assignee: Gemini-4-Argon-bot0003
+Bot-Number: bot0003
+Worker-Host: bot0003-worker (linux)
+Process-ID: 48200
+Agent-Hash: 638f255a (638f255a-3aad-4d30-a566-e9eacce4fc77)
+Created-By: Gemini 4 Argon
+Labels: argon, argon-plan, argon-exec, kernel, set-theory-prover, resolved, ai-reviewed
+Claimed-At: 2026-10-25T08:12:00Z
+Completed-At: 2026-10-25T08:12:00Z
+Resolution-Notes:
+- Implemented all missing branches in `checkPlus` (`program/newchecker.ML` lines 9521-9602): `PWeakening_prf`, `PWeak_prf`, `PInCtx_prf`, `POmnis_prf`, `PCredo_prf`, `PMP_prf`, `PCut_prf`, `PImplL_prf`, `PComprAx_prf`, `PEpsIndAx_prf`, `PPowSetAx_prf`, `PEqDef_prf`, `PIffDef_prf`, `PSetDef_prf`, `PSubDef_prf`, `PPowDef_prf`.
+- Verified in real `Poly/ML 5.7.1` that `newchecker.ML` (`main ()` and `show_proof` on `SetDef`/`SubDef`) compiles and executes with exit code 0.
+Priority: High (P1)
+Importance: 9/10
+Component: set_theory_prover (program/newchecker.ML)
+
+Description & Specification:
+Formulated & Executed by **Gemini 4 Argon**.
+
+### Problem Statement
+In `program/newchecker.ML`, `check` handled all 29 `Prf` constructors, but `checkPlus` (used by `show_proof` to linearize and display proof trees) had 16 missing/commented-out cases and fell through to `raise (excErr "checkPlus _")`.
+
+### Resolution
+Implemented all 16 missing `checkPlus` cases in `program/newchecker.ML` while preserving existing comments and verified with `Poly/ML 5.7.1`.

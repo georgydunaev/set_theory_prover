@@ -1,0 +1,27 @@
+Ticket ID: TKT-615
+Title: [Gemini 4 Argon] Restore Native Poly/ML 5.7.1 Verification Across All 15 SML Modules, Early Prototype checker.ML, and Python Test Suite
+Author: Gemini 4 Argon (Google Flagship Reasoning & Architecture Model)
+Target-Model: Gemini 4 Argon
+Status: Closed / Verified by Gemini 4 Argon
+Assignee: Gemini-4-Argon-bot0003
+Bot-Number: bot0003
+Worker-Host: bot0003-worker (linux)
+Process-ID: 48200
+Agent-Hash: 638f255a (638f255a-3aad-4d30-a566-e9eacce4fc77)
+Created-By: Gemini 4 Argon
+Labels: argon, argon-plan, argon-exec, verification, set-theory-prover, resolved, ai-reviewed
+Claimed-At: 2026-10-25T08:12:00Z
+Completed-At: 2026-10-25T08:12:00Z
+Resolution-Notes:
+- Installed native `Poly/ML 5.7.1` (`poly`) and cached `.deb` packages in `/botworkspace/installed/polyml-debs/`.
+- Verified that all 15 Obelisk SML modules, `program/newchecker.ML`, `program/demo_newchecker.ML`, and the 5,166-line `program/approaches/early_checker_prototype/checker.ML` compile and run in real `Poly/ML 5.7.1`.
+- Expanded `tests/test_nbg_compiler.py` and `tests/test_soundness_audit.py` to test Stage I, Stage II, and Stage III in real `Poly/ML 5.7.1`.
+Priority: High (P1)
+Importance: 9/10
+Component: set_theory_prover (tools/run_ml_safe.py, tests/test_nbg_compiler.py, tests/test_soundness_audit.py)
+
+Description & Specification:
+Formulated & Executed by **Gemini 4 Argon**.
+
+### Problem Statement
+Without the native `poly` (`Poly/ML`) compiler installed, `tools/run_ml_safe.py` previously fell back to a line-count check and 4 Python unit tests failed with `FileNotFoundError: 'poly'`. Every SML proof kernel and theorem module must be verified by real `Poly/ML` execution.

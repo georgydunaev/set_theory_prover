@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """
-Unit test verifying the structural integrity and NBG Propositions-as-Types
-specification of program/nbg_compiler.ML.
+Unit test verifying the structural integrity, soundness, and real Poly/ML execution
+of the Stage I & II NBG Propositions-as-Types Compiler in program/nbg_compiler.ML.
+Architected & Verified by Gemini 4 Argon.
 """
 
 import os
-import re
+import subprocess
 import unittest
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 NBG_COMPILER_PATH = os.path.join(REPO_DIR, "program", "nbg_compiler.ML")
+
 
 class TestNBGCompiler(unittest.TestCase):
     def setUp(self):
@@ -20,17 +22,21 @@ class TestNBGCompiler(unittest.TestCase):
     def test_propositions_as_types_constructors(self):
         """Verifies that rich types for NBG are properly defined."""
         expected_types = [
-            "TProp", "TIn", "TEq", "TSet", "TArrow",
-            "TProd", "TSum", "TBottom", "TPi", "TSigma"
+            "TProp", "TIn", "TEq", "TSet", "TSub", "TProper",
+            "TArrow", "TProd", "TSum", "TBottom", "TTop", "TNeg", "TIff",
+            "TPi", "TSigma"
         ]
         for ty in expected_types:
             self.assertIn(ty, self.content, f"Missing type constructor: {ty}")
 
     def test_proof_expression_constructors(self):
-        """Verifies proof term expression constructors."""
+        """Verifies propositional, quantifier, equality, and NBG axiom schema constructors."""
         expected_exprs = [
-            "EVar", "EAxiom", "ELam", "EApp",
-            "EPair", "EFst", "ESnd", "EInl", "EInr", "ECase", "EAbort"
+            "EVar", "EAxiom", "EUnit", "ELam", "EApp",
+            "EPair", "EFst", "ESnd", "EInl", "EInr", "ECase", "EAbort",
+            "ETLam", "ETApp", "EPack", "EUnpack",
+            "ERefl", "ESym", "ETrans", "ERewrite",
+            "EUnfold", "EFold", "EAxCompr", "EAxDunaevPairProj"
         ]
         for exp in expected_exprs:
             self.assertIn(exp, self.content, f"Missing expression constructor: {exp}")
@@ -40,12 +46,107 @@ class TestNBGCompiler(unittest.TestCase):
         self.assertIn("axExtensionality", self.content)
         self.assertIn("axPairing", self.content)
         self.assertIn("axFoundation", self.content)
+        self.assertIn("axLimitationOfSize", self.content)
 
     def test_compilation_verification_semantics(self):
         """Verifies compile function compiles strictly to check, not execute."""
         self.assertIn("CompiledTheorem", self.content)
         self.assertIn("CompilationFailure", self.content)
         self.assertIn("typeCheck", self.content)
+
+    def test_polyml_nbg_theorems_and_soundness_guards(self):
+        """Executes NBGCompiler in real Poly/ML 5.7.1 to verify proofs and soundness guards."""
+        sml_script = f"""
+        use "{NBG_COMPILER_PATH}";
+        open NBGCompiler;
+
+        val _ = typeCheck [] proofRussellClassNotSet;
+        val _ = typeCheck [] proofEmptySetSubclass;
+        val _ = typeCheck [] proofUniversalClassChar;
+        val _ = typeCheck [] proofBinInterComm;
+        val _ = typeCheck [] proofBinUnionComm;
+        val _ = typeCheck [] proofEqSym;
+        val _ = typeCheck [] proofEqTrans;
+        val _ = typeCheck [] proofQuantifierSwap;
+        val _ = typeCheck [] proofDunaevPairProjections;
+        val _ = typeCheck [] proofCantorDiagonal;
+        val _ = typeCheck [] proofSelfInSingleton;
+        val _ = typeCheck [] proofSelfInSucc;
+        val _ = typeCheck [] proofSubSucc;
+
+        (* 1. Soundness: eqType rejects swapped quantifiers *)
+        val f_xy = TPi ("x", SetSort, TPi ("y", SetSort, TIn (FVar "x", FVar "y")));
+        val f_yx = TPi ("y", SetSort, TPi ("x", SetSort, TIn (FVar "x", FVar "y")));
+        val _ = if eqType (f_xy, f_yx) then OS.Process.exit OS.Process.failure else ();
+
+        (* 2. Soundness: NBG_Predicative rejects impredicative comprehension *)
+        val impredPhi = TPi ("Y", ClassSort, TIn (FVar "x", FVar "Y"));
+        val impredExpr = EAxCompr ("x", impredPhi, FVar "z");
+        val rejectedImpred =
+          (typeCheckWithTheory NBG_Predicative [] impredExpr; false)
+          handle TypeError _ => true;
+        val _ = if rejectedImpred then () else OS.Process.exit OS.Process.failure;
+
+        (* 3. Soundness: ETLam rejects non-fresh eigenvariable *)
+        val badEigen = ELam ("h", TSet (FVar "x"), ETLam ("x", SetSort, EVar "h"));
+        val rejectedEigen =
+          (typeCheck [] badEigen; false)
+          handle TypeError _ => true;
+        val _ = if rejectedEigen then () else OS.Process.exit OS.Process.failure;
+
+        (* 4. Soundness: EAxiom rejects unverified axiom *)
+        val badAx = EAxiom ("bogus", TBottom);
+        val rejectedBogus =
+          (typeCheck [] badAx; false)
+          handle TypeError _ => true;
+        val _ = if rejectedBogus then () else OS.Process.exit OS.Process.failure;
+
+        val _ = print "ALL_NBG_COMPILER_CHECKS_PASSED\\n";
+        val _ = OS.Process.exit OS.Process.success;
+        """
+        res = subprocess.run(
+            ["poly", "-q"],
+            input=sml_script,
+            text=True,
+            capture_output=True,
+            timeout=15
+        )
+        self.assertEqual(res.returncode, 0, f"Poly/ML failed: {res.stdout}\n{res.stderr}")
+        self.assertIn("ALL_NBG_COMPILER_CHECKS_PASSED", res.stdout)
+
+    def test_nbg_surface_compiler_and_verified_programs_in_polyml(self):
+        """Verifies NBGSurfaceCompiler compiles all 15 source-code NBG programs in examples/nbg_verified_programs.nbg."""
+        surface_compiler_path = os.path.join(REPO_DIR, "program", "nbg_surface_compiler.ML")
+        programs_path = os.path.join(REPO_DIR, "examples", "nbg_verified_programs.nbg")
+        self.assertTrue(os.path.isfile(surface_compiler_path))
+        self.assertTrue(os.path.isfile(programs_path))
+
+        sml_script = f"""
+        use "{NBG_COMPILER_PATH}";
+        use "{surface_compiler_path}";
+        open NBGCompiler;
+        open NBGSurfaceCompiler;
+
+        val report = compileSurfaceFile "{programs_path}";
+        val _ =
+          case report of
+            SurfaceCompileSuccess {{ verifiedTheorems, ... }} =>
+              if List.length verifiedTheorems = 15 then
+                print "ALL_15_NBG_SURFACE_PROGRAMS_VERIFIED\\n"
+              else OS.Process.exit OS.Process.failure
+          | SurfaceCompileFailure _ => OS.Process.exit OS.Process.failure;
+        val _ = OS.Process.exit OS.Process.success;
+        """
+        res = subprocess.run(
+            ["poly", "-q"],
+            input=sml_script,
+            text=True,
+            capture_output=True,
+            timeout=15
+        )
+        self.assertEqual(res.returncode, 0, f"Poly/ML failed: {res.stdout}\n{res.stderr}")
+        self.assertIn("ALL_15_NBG_SURFACE_PROGRAMS_VERIFIED", res.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,27 @@
+Ticket ID: TKT-623
+Title: [Gemini 4 Argon] Prove Cantor's Diagonal Theorem (with Dunaev Pairs) & Ordinal Successor Subclass Theorems in Pure NBG
+Author: Gemini 4 Argon (Google Flagship Reasoning & Architecture Model)
+Target-Model: Gemini 4 Argon
+Status: Closed / Verified by Gemini 4 Argon
+Assignee: Gemini-4-Argon-bot0003
+Bot-Number: bot0003
+Worker-Host: bot0003-worker (linux)
+Process-ID: 48200
+Agent-Hash: 638f255a (638f255a-3aad-4d30-a566-e9eacce4fc77)
+Created-By: Gemini 4 Argon
+Labels: argon, argon-plan, argon-exec, proofs, set-theory-prover, nbg-compiler, resolved, ai-reviewed
+Claimed-At: 2026-10-25T08:19:00Z
+Completed-At: 2026-10-25T08:19:00Z
+Resolution-Notes:
+- Formulated and machine-checked `proofCantorDiagonal` (`cantor_diagonal_theorem`) in pure Stage I NBG using Dunaev tagged pairs `[x, x]_D` and predicative comprehension `{ x | [x, x]_D in R -> Bot }`.
+- Formulated and machine-checked `proofSelfInSingleton`, `proofSelfInSucc`, and `proofSubSucc` (`forall x z:Class. z in x -> z in Succ(x)` derived via NBG Heredity `EAxHeredity` + `EAxCompr`).
+- Verified all proofs and their beta-normalized forms in `Poly/ML 5.7.1`.
+Priority: High (P1)
+Importance: 9/10
+Component: set_theory_prover (program/nbg_compiler.ML, examples/nbg_verified_programs.nbg)
+
+Description & Specification:
+Formulated & Executed by **Gemini 4 Argon**.
+
+### Problem Statement
+Prove Cantor's Diagonal Theorem for any relation `R : Class` and index set `c : Set` in Stage I predicative NBG using Dunaev tagged pairs `[x, x]_D`, and prove ordinal successor inclusion `z in x -> z in Succ(x)` for arbitrary classes using NBG Heredity (`z in x -> Set(z)`).
