@@ -3,244 +3,934 @@
 <head>
   <meta charset="utf-8">
   <title>Obelisk Proof Assistant — Verified Theorem Catalog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --primary: #0366d6;
+      --primary-hover: #0255b3;
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --border-color: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --code-bg: #f1f5f9;
+      --side-cond-bg: #fef3c7;
+      --side-cond-border: #d97706;
+      --side-cond-text: #92400e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       line-height: 1.6;
-      color: #1a1a1a;
-      max-width: 1000px;
+      color: var(--text-main);
+      max-width: 1050px;
       margin: 0 auto;
-      padding: 2rem 1rem;
-      background: #fdfdfd;
+      padding: 2rem 1.25rem;
+      background: var(--bg-page);
     }
     header {
-      border-bottom: 2px solid #e1e4e8;
+      border-bottom: 2px solid var(--border-color);
       padding-bottom: 1.5rem;
       margin-bottom: 2rem;
     }
-    h1 { color: #0366d6; margin-bottom: 0.5rem; }
+    h1 { color: var(--primary); margin-bottom: 0.5rem; font-size: 2.1rem; }
     .badge {
-      background: #28a745;
+      background: #10b981;
       color: white;
-      padding: 0.2rem 0.6rem;
+      padding: 0.25rem 0.65rem;
       border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-block;
+      margin-top: 4px;
+    }
+    
+    /* Syntax Switcher Controls */
+    .syntax-control-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      padding: 8px 14px;
+      border-radius: 8px;
+      margin: 1.5rem 0 2rem 0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      flex-wrap: wrap;
+    }
+    .syntax-toggle-btn {
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
       font-size: 0.85rem;
       font-weight: 600;
+      transition: all 0.2s ease;
     }
+    .syntax-toggle-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    .syntax-toggle-btn:hover:not(.active) {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
     .section-title {
-      color: #24292e;
-      border-bottom: 1px solid #eaecef;
-      padding-bottom: 0.3rem;
-      margin-top: 2rem;
+      color: #1e293b;
+      border-bottom: 2px solid #cbd5e1;
+      padding-bottom: 0.4rem;
+      margin-top: 2.2rem;
+      margin-bottom: 1rem;
+      font-size: 1.35rem;
     }
     .theorem-card {
-      background: #ffffff;
-      border: 1px solid #e1e4e8;
-      border-radius: 6px;
-      padding: 1rem 1.25rem;
-      margin-bottom: 1rem;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.1rem 1.35rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      transition: box-shadow 0.2s ease;
+    }
+    .theorem-card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.07);
     }
     .thm-name {
       font-weight: 700;
-      color: #24292e;
-      font-size: 1.05rem;
-      margin-bottom: 0.5rem;
+      color: #0f172a;
+      font-size: 1.1rem;
     }
     .code-block {
-      background: #f6f8fa;
-      border-radius: 4px;
-      padding: 0.6rem 0.8rem;
-      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-      font-size: 0.9rem;
+      background: var(--code-bg);
+      border-radius: 6px;
+      padding: 0.65rem 0.9rem;
+      font-family: 'JetBrains Mono', "SFMono-Regular", Consolas, monospace;
+      font-size: 0.88rem;
       overflow-x: auto;
-      margin: 0.3rem 0;
+      margin: 0.35rem 0;
+      border: 1px solid #e2e8f0;
     }
     .label {
       font-weight: 600;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       text-transform: uppercase;
-      color: #586069;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+      margin-top: 6px;
     }
+
+    /* Side Condition Callout */
+    .side-cond-box {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      background: var(--side-cond-bg);
+      color: var(--side-cond-text);
+      border-left: 3px solid var(--side-cond-border);
+      padding: 4px 10px;
+      border-radius: 0 4px 4px 0;
+      line-height: 1.4;
+    }
+    .side-cond-uncond {
+      display: inline-block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 2px 6px;
+    }
+
+    /* Copy Button */
+    .copy-btn {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: var(--text-muted);
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 0.76rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .copy-btn:hover {
+      background: #f1f5f9;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .copy-btn.copied {
+      background: #dcfce7 !important;
+      color: #166534 !important;
+      border-color: #22c55e !important;
+    }
+
+    /* Toast */
+    #copy-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    #copy-toast.show { opacity: 1; }
+
     footer {
-      margin-top: 3rem;
-      border-top: 1px solid #eaecef;
-      padding-top: 1rem;
-      color: #586069;
+      margin-top: 3.5rem;
+      border-top: 1px solid var(--border-color);
+      padding-top: 1.5rem;
+      color: var(--text-muted);
       font-size: 0.85rem;
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>Obelisk Proof Assistant</h1>
+    <h1>Obelisk Proof Assistant — Verified Theorem Catalog</h1>
     <p><strong>Foundational Theory:</strong> Morse-Kelley (MK) &amp; NBG Class Theory | <strong>Compilation Target:</strong> Pure Standard ML 97 / PolyML 5.9.2</p>
-    <span class="badge">Verified Sound</span>
-    <span class="badge" style="background: #0366d6;">100% Declarative Proofs-as-Programs</span>
+    <div style="margin-top: 6px; display: flex; gap: 8px;">
+      <span class="badge">Verified Sound</span>
+      <span class="badge" style="background: var(--primary);">100% Declarative Proofs-as-Programs</span>
+      <span class="badge" style="background: #7c3aed;">Explicit Side Conditions Audited</span>
+    </div>
   </header>
 
+  <!-- Global Syntax Switcher -->
+  <div class="syntax-control-bar">
+    <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; margin-right: 4px;">Syntax Display Mode:</span>
+    <button type="button" class="syntax-toggle-btn active" id="btn-u-mode" onclick="toggleSyntaxMode('unicode')">✨ Mathematical Unicode / Notation</button>
+    <button type="button" class="syntax-toggle-btn" id="btn-c-mode" onclick="toggleSyntaxMode('concrete')">💻 Concrete SML / Obelisk Syntax</button>
+    <span style="margin-left: auto; font-size: 0.8rem; color: var(--text-muted);">Use 📋 Copy Stmt / 📜 Copy Proof for verification</span>
+  </div>
+
   <main>
-    <h2 class="section-title">Foundational Logic &amp; Peano Axioms</h2>
-    <div class="theorem-card">
-      <div class="thm-name">A01: Law of Identity</div>
+<h2 class="section-title">Foundational Logic &amp; Peano Axioms</h2>
+
+    <div class="theorem-card" id="thm-1">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">A01: Law of Identity</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-1')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-1')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
       <div class="label">Formal Type / Statement:</div>
-      <div class="code-block">Pi (A : Prop) -&gt; Id Prop A A</div>
+      <div class="code-block stmt-unicode" id="stmt-1-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">∀ (A : Prop). A = A</div>
+      <div class="code-block stmt-concrete" id="stmt-1-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">Pi (A : Prop) -&gt; Id Prop A A</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-uncond"><strong>Side Condition:</strong> None (Unconditional)</span>
+      </div>
+
+      <!-- Certified Proof Term -->
       <div class="label">Certified Proof Program (Inhabitant):</div>
-      <div class="code-block" style="color: #032f62;">refl A</div>
+      <div class="code-block prf-block" id="prf-1" style="color: #032f62; background: #f0f4f8;">refl A</div>
     </div>
-    <div class="theorem-card">
-      <div class="thm-name">A02: Modus Ponens</div>
+
+
+    <div class="theorem-card" id="thm-2">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">A02: Modus Ponens</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-2')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-2')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
       <div class="label">Formal Type / Statement:</div>
-      <div class="code-block">Pi (A B : Prop) -&gt; (A -&gt; B) -&gt; A -&gt; B</div>
+      <div class="code-block stmt-unicode" id="stmt-2-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">∀ (A B : Prop). (A → B) → A → B</div>
+      <div class="code-block stmt-concrete" id="stmt-2-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">Pi (A B : Prop) -&gt; (A -&gt; B) -&gt; A -&gt; B</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-uncond"><strong>Side Condition:</strong> None (Unconditional)</span>
+      </div>
+
+      <!-- Certified Proof Term -->
       <div class="label">Certified Proof Program (Inhabitant):</div>
-      <div class="code-block" style="color: #032f62;">fn (h : A -&gt; B) =&gt; fn (a : A) =&gt; h a</div>
+      <div class="code-block prf-block" id="prf-2" style="color: #032f62; background: #f0f4f8;">fn (h : A -&gt; B) =&gt; fn (a : A) =&gt; h a</div>
     </div>
-    <div class="theorem-card">
-      <div class="thm-name">A10: Double Negation Elimination</div>
+
+
+    <div class="theorem-card" id="thm-3">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">A03: Universal Generalization (∀-Intro)</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-3')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-3')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
       <div class="label">Formal Type / Statement:</div>
-      <div class="code-block">Pi (A : Prop) -&gt; ~~A -&gt; A</div>
+      <div class="code-block stmt-unicode" id="stmt-3-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">Γ ⊢ φ(x) ⟹ Γ ⊢ ∀ x. φ(x)</div>
+      <div class="code-block stmt-concrete" id="stmt-3-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">rule_gen x thm_phi</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-box"><strong>Side Condition:</strong> x ∉ FV(Γ) [Eigenvariable x must not be free in active hypotheses Γ]</span>
+      </div>
+
+      <!-- Certified Proof Term -->
       <div class="label">Certified Proof Program (Inhabitant):</div>
-      <div class="code-block" style="color: #032f62;">ax_dneg_elim A</div>
+      <div class="code-block prf-block" id="prf-3" style="color: #032f62; background: #f0f4f8;">fn x =&gt; thm_phi</div>
     </div>
-    <div class="theorem-card">
-      <div class="thm-name">Peano 1: Zero is Nat</div>
+
+
+    <div class="theorem-card" id="thm-4">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">A04: Existential Elimination (∃-Elim)</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-4')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-4')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
       <div class="label">Formal Type / Statement:</div>
-      <div class="code-block">Id Nat 0 0</div>
+      <div class="code-block stmt-unicode" id="stmt-4-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">Γ ⊢ ∃ x. φ(x)  ∧  Δ, φ(y) ⊢ ψ ⟹ Γ ∪ Δ ⊢ ψ</div>
+      <div class="code-block stmt-concrete" id="stmt-4-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">rule_exists_elim thm_ex y thm_psi</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-box"><strong>Side Condition:</strong> y ∉ FV(Δ ∪ {∃ x. φ(x), ψ}) [Fresh witness y must not escape scope]</span>
+      </div>
+
+      <!-- Certified Proof Term -->
       <div class="label">Certified Proof Program (Inhabitant):</div>
-      <div class="code-block" style="color: #032f62;">refl 0</div>
+      <div class="code-block prf-block" id="prf-4" style="color: #032f62; background: #f0f4f8;">fn (ex : Sigma x. phi x) =&gt; fn h =&gt; unpack ex h</div>
     </div>
-    <div class="theorem-card">
-      <div class="thm-name">Peano 2: Successor Preserves Nat</div>
+
+
+    <div class="theorem-card" id="thm-5">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">A10: Double Negation Elimination</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-5')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-5')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
       <div class="label">Formal Type / Statement:</div>
-      <div class="code-block">Pi (n : Nat) -&gt; Id Nat (succ n) (succ n)</div>
+      <div class="code-block stmt-unicode" id="stmt-5-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">∀ (A : Prop). ¬¬A → A</div>
+      <div class="code-block stmt-concrete" id="stmt-5-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">Pi (A : Prop) -&gt; ~~A -&gt; A</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-box"><strong>Side Condition:</strong> Classical logic axiom (Law of Excluded Middle)</span>
+      </div>
+
+      <!-- Certified Proof Term -->
       <div class="label">Certified Proof Program (Inhabitant):</div>
-      <div class="code-block" style="color: #032f62;">fn (n : Nat) =&gt; refl (succ n)</div>
+      <div class="code-block prf-block" id="prf-5" style="color: #032f62; background: #f0f4f8;">ax_dneg_elim A</div>
     </div>
-    <div class="theorem-card">
-      <div class="thm-name">Peano 3: Successor Injective</div>
+
+
+    <div class="theorem-card" id="thm-6">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">Peano 1: Zero is Nat</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-6')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-6')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
       <div class="label">Formal Type / Statement:</div>
-      <div class="code-block">Pi (n m : Nat) -&gt; Id Nat (succ n) (succ m) -&gt; Id Nat n m</div>
+      <div class="code-block stmt-unicode" id="stmt-6-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">0 = 0 ∈ ℕ</div>
+      <div class="code-block stmt-concrete" id="stmt-6-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">Id Nat 0 0</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-uncond"><strong>Side Condition:</strong> None (Unconditional)</span>
+      </div>
+
+      <!-- Certified Proof Term -->
       <div class="label">Certified Proof Program (Inhabitant):</div>
-      <div class="code-block" style="color: #032f62;">ax_peano_succ_inj n m</div>
+      <div class="code-block prf-block" id="prf-6" style="color: #032f62; background: #f0f4f8;">refl 0</div>
     </div>
-    <div class="theorem-card">
-      <div class="thm-name">Peano 4: Zero Not Successor</div>
+
+
+    <div class="theorem-card" id="thm-7">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">Peano 2: Successor Preserves Nat</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-7')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-7')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
       <div class="label">Formal Type / Statement:</div>
-      <div class="code-block">Pi (n : Nat) -&gt; Id Nat (succ n) 0 -&gt; False</div>
+      <div class="code-block stmt-unicode" id="stmt-7-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">∀ (n : ℕ). succ(n) = succ(n)</div>
+      <div class="code-block stmt-concrete" id="stmt-7-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">Pi (n : Nat) -&gt; Id Nat (succ n) (succ n)</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-box"><strong>Side Condition:</strong> n ∈ ℕ (Nat well-typedness)</span>
+      </div>
+
+      <!-- Certified Proof Term -->
       <div class="label">Certified Proof Program (Inhabitant):</div>
-      <div class="code-block" style="color: #032f62;">ax_peano_zero_not_succ n</div>
+      <div class="code-block prf-block" id="prf-7" style="color: #032f62; background: #f0f4f8;">fn (n : Nat) =&gt; refl (succ n)</div>
     </div>
-    <div class="theorem-card">
-      <div class="thm-name">Peano 5: Mathematical Induction</div>
+
+
+    <div class="theorem-card" id="thm-8">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">Peano 3: Successor Injective</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-8')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-8')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
       <div class="label">Formal Type / Statement:</div>
-      <div class="code-block">Pi (P : Nat -&gt; Prop) -&gt; P 0 -&gt; (Pi n. P n -&gt; P (succ n)) -&gt; Pi n. P n</div>
+      <div class="code-block stmt-unicode" id="stmt-8-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">∀ (n m : ℕ). succ(n) = succ(m) → n = m</div>
+      <div class="code-block stmt-concrete" id="stmt-8-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">Pi (n m : Nat) -&gt; Id Nat (succ n) (succ m) -&gt; Id Nat n m</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-box"><strong>Side Condition:</strong> n, m ∈ ℕ</span>
+      </div>
+
+      <!-- Certified Proof Term -->
       <div class="label">Certified Proof Program (Inhabitant):</div>
-      <div class="code-block" style="color: #032f62;">fn P =&gt; fn base =&gt; fn step =&gt; fn n =&gt; nat_rec P base step n</div>
+      <div class="code-block prf-block" id="prf-8" style="color: #032f62; background: #f0f4f8;">ax_peano_succ_inj n m</div>
     </div>
-    <h2 class="section-title">Set Theory Axioms &amp; Definitions (NBG / Morse-Kelley)</h2>
-    <div class="theorem-card">
-      <div class="thm-name">Extensionality Axiom</div>
+
+
+    <div class="theorem-card" id="thm-9">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">Peano 4: Zero Not Successor</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-9')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-9')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
       <div class="label">Formal Type / Statement:</div>
-      <div class="code-block">Forall X Y : Class. (Forall z : Class. z in X &lt;-&gt; z in Y) -&gt; X = Y</div>
+      <div class="code-block stmt-unicode" id="stmt-9-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">∀ (n : ℕ). succ(n) = 0 → ⊥</div>
+      <div class="code-block stmt-concrete" id="stmt-9-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">Pi (n : Nat) -&gt; Id Nat (succ n) 0 -&gt; False</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-box"><strong>Side Condition:</strong> n ∈ ℕ</span>
+      </div>
+
+      <!-- Certified Proof Term -->
       <div class="label">Certified Proof Program (Inhabitant):</div>
-      <div class="code-block" style="color: #032f62;">plan_extensionality</div>
+      <div class="code-block prf-block" id="prf-9" style="color: #032f62; background: #f0f4f8;">ax_peano_zero_not_succ n</div>
     </div>
-    <div class="theorem-card">
-      <div class="thm-name">Heredity Axiom (Subclass Sethood)</div>
+
+
+    <div class="theorem-card" id="thm-10">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">Peano 5: Mathematical Induction</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-10')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-10')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
       <div class="label">Formal Type / Statement:</div>
-      <div class="code-block">Forall A B : Class. (A subset B /\ Set(B)) -&gt; Set(A)</div>
+      <div class="code-block stmt-unicode" id="stmt-10-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">∀ (P : ℕ → Prop). P(0) → (∀ n. P(n) → P(succ(n))) → ∀ n. P(n)</div>
+      <div class="code-block stmt-concrete" id="stmt-10-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">Pi (P : Nat -&gt; Prop) -&gt; P 0 -&gt; (Pi n. P n -&gt; P (succ n)) -&gt; Pi n. P n</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-box"><strong>Side Condition:</strong> P is a well-formed predicate on ℕ</span>
+      </div>
+
+      <!-- Certified Proof Term -->
       <div class="label">Certified Proof Program (Inhabitant):</div>
-      <div class="code-block" style="color: #032f62;">plan_heredity</div>
+      <div class="code-block prf-block" id="prf-10" style="color: #032f62; background: #f0f4f8;">fn P =&gt; fn base =&gt; fn step =&gt; fn n =&gt; nat_rec P base step n</div>
     </div>
-    <div class="theorem-card">
-      <div class="thm-name">Power Class Axiom</div>
+
+<h2 class="section-title">Set Theory Axioms &amp; Definitions (NBG / Morse-Kelley)</h2>
+
+    <div class="theorem-card" id="thm-11">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">Extensionality Axiom</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-11')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-11')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
       <div class="label">Formal Type / Statement:</div>
-      <div class="code-block">Forall x : Class. Set(x) -&gt; Set(Power(x))</div>
+      <div class="code-block stmt-unicode" id="stmt-11-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">∀ (X Y : Class). (∀ z : Class. z ∈ X ↔ z ∈ Y) → X = Y</div>
+      <div class="code-block stmt-concrete" id="stmt-11-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">Forall X Y : Class. (Forall z : Class. z in X &lt;-&gt; z in Y) -&gt; X = Y</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-box"><strong>Side Condition:</strong> X, Y ∈ Class (Holds uniformly for proper classes and sets)</span>
+      </div>
+
+      <!-- Certified Proof Term -->
       <div class="label">Certified Proof Program (Inhabitant):</div>
-      <div class="code-block" style="color: #032f62;">plan_exponent</div>
+      <div class="code-block prf-block" id="prf-11" style="color: #032f62; background: #f0f4f8;">plan_extensionality</div>
     </div>
-    <div class="theorem-card">
-      <div class="thm-name">Regularity Axiom (Super-inductive)</div>
+
+
+    <div class="theorem-card" id="thm-12">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">Impredicative Comprehension</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-12')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-12')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
       <div class="label">Formal Type / Statement:</div>
-      <div class="code-block">Forall X : Class. Power(X) subset X -&gt; V subset X</div>
+      <div class="code-block stmt-unicode" id="stmt-12-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">∃ (C : Class). ∀ (x : Class). x ∈ C ↔ isSet(x) ∧ φ(x)</div>
+      <div class="code-block stmt-concrete" id="stmt-12-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">Exists C : Class. Forall x. (x in C &lt;-&gt; isSet(x) /\ phi(x))</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-box"><strong>Side Condition:</strong> C ∉ FV(φ) [Comprehension class parameter C cannot occur free in φ]</span>
+      </div>
+
+      <!-- Certified Proof Term -->
       <div class="label">Certified Proof Program (Inhabitant):</div>
-      <div class="code-block" style="color: #032f62;">plan_regularity</div>
+      <div class="code-block prf-block" id="prf-12" style="color: #032f62; background: #f0f4f8;">plan_comprehension</div>
     </div>
-    <div class="theorem-card">
-      <div class="thm-name">Global Choice Axiom</div>
+
+
+    <div class="theorem-card" id="thm-13">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">Heredity Axiom (Subclass Sethood)</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-13')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-13')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
       <div class="label">Formal Type / Statement:</div>
-      <div class="code-block">Forall A : Class. NonEmpty(A) -&gt; choice(A) in A</div>
+      <div class="code-block stmt-unicode" id="stmt-13-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">∀ (A B : Class). (A ⊆ B ∧ isSet(B)) → isSet(A)</div>
+      <div class="code-block stmt-concrete" id="stmt-13-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">Forall A B : Class. (A subset B /\ Set(B)) -&gt; Set(A)</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-box"><strong>Side Condition:</strong> A, B ∈ Class ∧ isSet(B) [Bounding class B must be a verified set]</span>
+      </div>
+
+      <!-- Certified Proof Term -->
       <div class="label">Certified Proof Program (Inhabitant):</div>
-      <div class="code-block" style="color: #032f62;">plan_global_choice</div>
+      <div class="code-block prf-block" id="prf-13" style="color: #032f62; background: #f0f4f8;">plan_heredity</div>
     </div>
-    <div class="theorem-card">
-      <div class="thm-name">Kuratowski Ordered Pair</div>
+
+
+    <div class="theorem-card" id="thm-14">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">Power Class Axiom</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-14')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-14')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
       <div class="label">Formal Type / Statement:</div>
-      <div class="code-block">Forall a b : Class. Pair(a, b) = {{a, a}, {a, b}}</div>
+      <div class="code-block stmt-unicode" id="stmt-14-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">∀ (x : Class). isSet(x) → isSet(𝒫(x))</div>
+      <div class="code-block stmt-concrete" id="stmt-14-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">Forall x : Class. Set(x) -&gt; Set(Power(x))</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-box"><strong>Side Condition:</strong> isSet(x) [Exponentiation applies to sets; power of proper class is proper]</span>
+      </div>
+
+      <!-- Certified Proof Term -->
       <div class="label">Certified Proof Program (Inhabitant):</div>
-      <div class="code-block" style="color: #032f62;">plan_kuratowski_opair</div>
+      <div class="code-block prf-block" id="prf-14" style="color: #032f62; background: #f0f4f8;">plan_exponent</div>
     </div>
-    <div class="theorem-card">
-      <div class="thm-name">Transitive Ordinal Class</div>
+
+
+    <div class="theorem-card" id="thm-15">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">Regularity Axiom (∈-Induction)</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-15')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-15')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
       <div class="label">Formal Type / Statement:</div>
-      <div class="code-block">Forall A : Class. Ord(A) &lt;-&gt; Trans(A) /\ (Forall B in A. Trans(B))</div>
+      <div class="code-block stmt-unicode" id="stmt-15-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">∀ (X : Class). (𝒫(X) ⊆ X) → (V ⊆ X)</div>
+      <div class="code-block stmt-concrete" id="stmt-15-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">Forall X : Class. Power(X) subset X -&gt; V subset X</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-box"><strong>Side Condition:</strong> X ≠ ∅ [Foundation / ∈-well-foundedness of membership relation]</span>
+      </div>
+
+      <!-- Certified Proof Term -->
       <div class="label">Certified Proof Program (Inhabitant):</div>
-      <div class="code-block" style="color: #032f62;">plan_ord_def</div>
+      <div class="code-block prf-block" id="prf-15" style="color: #032f62; background: #f0f4f8;">plan_regularity</div>
     </div>
-    <h2 class="section-title">Verified Arithmetic Theorems as Programs</h2>
-    <div class="theorem-card">
-      <div class="thm-name">Addition Left Identity</div>
+
+
+    <div class="theorem-card" id="thm-16">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">Global Choice Axiom</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-16')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-16')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
       <div class="label">Formal Type / Statement:</div>
-      <div class="code-block">Pi (n : Nat) -&gt; Id Nat (add 0 n) n</div>
+      <div class="code-block stmt-unicode" id="stmt-16-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">∀ (A : Class). NonEmpty(A) → choice(A) ∈ A</div>
+      <div class="code-block stmt-concrete" id="stmt-16-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">Forall A : Class. NonEmpty(A) -&gt; choice(A) in A</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-box"><strong>Side Condition:</strong> A ≠ ∅ [Uniform choice selector on non-empty classes]</span>
+      </div>
+
+      <!-- Certified Proof Term -->
       <div class="label">Certified Proof Program (Inhabitant):</div>
-      <div class="code-block" style="color: #032f62;">fn n =&gt; refl n</div>
+      <div class="code-block prf-block" id="prf-16" style="color: #032f62; background: #f0f4f8;">plan_global_choice</div>
     </div>
-    <div class="theorem-card">
-      <div class="thm-name">Addition Associativity</div>
+
+
+    <div class="theorem-card" id="thm-17">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">Tagged Pair Construction &amp; Projections</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-17')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-17')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
       <div class="label">Formal Type / Statement:</div>
-      <div class="code-block">Pi (a b c : Nat) -&gt; Id Nat (add (add a b) c) (add a (add b c))</div>
+      <div class="code-block stmt-unicode" id="stmt-17-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">⟨A, B⟩_tag := inj₁(A) ∪ inj₂(B)  ∧  π₁(⟨A, B⟩) = A  ∧  π₂(⟨A, B⟩) = B</div>
+      <div class="code-block stmt-concrete" id="stmt-17-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">Pair(A, B) = inj1(A) union inj2(B); fst(Pair(A,B)) = A; snd(Pair(A,B)) = B</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-box"><strong>Side Condition:</strong> ran(inj₁) ∩ ran(inj₂) = ∅ [Disjointness of injection fibers; works on proper classes]</span>
+      </div>
+
+      <!-- Certified Proof Term -->
       <div class="label">Certified Proof Program (Inhabitant):</div>
-      <div class="code-block" style="color: #032f62;">fn a =&gt; fn b =&gt; fn c =&gt; ax_add_assoc a b c</div>
+      <div class="code-block prf-block" id="prf-17" style="color: #032f62; background: #f0f4f8;">plan_tagged_opair</div>
     </div>
-    <div class="theorem-card">
-      <div class="thm-name">Multiplication Zero Left</div>
+
+
+    <div class="theorem-card" id="thm-18">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">Russell Paradox Resolution: Universal Class</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-18')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-18')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
       <div class="label">Formal Type / Statement:</div>
-      <div class="code-block">Pi (n : Nat) -&gt; Id Nat (mul 0 n) 0</div>
+      <div class="code-block stmt-unicode" id="stmt-18-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">¬ isSet(V) [Universal class V := {x | isSet(x)} is a proper class]</div>
+      <div class="code-block stmt-concrete" id="stmt-18-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">Not (Set V)</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-box"><strong>Side Condition:</strong> V is defined via impredicative comprehension; self-membership is false</span>
+      </div>
+
+      <!-- Certified Proof Term -->
       <div class="label">Certified Proof Program (Inhabitant):</div>
-      <div class="code-block" style="color: #032f62;">fn n =&gt; ax_mul_zero_left n</div>
+      <div class="code-block prf-block" id="prf-18" style="color: #032f62; background: #f0f4f8;">proof_russell_resolved</div>
     </div>
-    <div class="theorem-card">
-      <div class="thm-name">Multiplication One Left</div>
+
+
+    <div class="theorem-card" id="thm-19">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">Transitive Ordinal Class</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-19')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-19')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
       <div class="label">Formal Type / Statement:</div>
-      <div class="code-block">Pi (n : Nat) -&gt; Id Nat (mul 1 n) n</div>
+      <div class="code-block stmt-unicode" id="stmt-19-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">∀ (A : Class). Ord(A) ↔ Trans(A) ∧ (∀ B ∈ A. Trans(B))</div>
+      <div class="code-block stmt-concrete" id="stmt-19-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">Forall A : Class. Ord(A) &lt;-&gt; Trans(A) /\ (Forall B in A. Trans(B))</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-box"><strong>Side Condition:</strong> A ∈ Class (von Neumann ordinals are transitive sets of transitive sets)</span>
+      </div>
+
+      <!-- Certified Proof Term -->
       <div class="label">Certified Proof Program (Inhabitant):</div>
-      <div class="code-block" style="color: #032f62;">fn n =&gt; ax_mul_one_left n</div>
+      <div class="code-block prf-block" id="prf-19" style="color: #032f62; background: #f0f4f8;">plan_ord_def</div>
     </div>
-    <div class="theorem-card">
-      <div class="thm-name">Successor Congruence</div>
+
+<h2 class="section-title">Verified Arithmetic Theorems as Programs</h2>
+
+    <div class="theorem-card" id="thm-20">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">Addition Left Identity</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-20')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-20')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
       <div class="label">Formal Type / Statement:</div>
-      <div class="code-block">Pi (a b : Nat) -&gt; Id Nat a b -&gt; Id Nat (succ a) (succ b)</div>
+      <div class="code-block stmt-unicode" id="stmt-20-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">∀ (n : ℕ). 0 + n = n</div>
+      <div class="code-block stmt-concrete" id="stmt-20-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">Pi (n : Nat) -&gt; Id Nat (add 0 n) n</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-box"><strong>Side Condition:</strong> n ∈ ℕ</span>
+      </div>
+
+      <!-- Certified Proof Term -->
       <div class="label">Certified Proof Program (Inhabitant):</div>
-      <div class="code-block" style="color: #032f62;">fn a =&gt; fn b =&gt; fn h =&gt; ax_succ_cong a b h</div>
+      <div class="code-block prf-block" id="prf-20" style="color: #032f62; background: #f0f4f8;">fn n =&gt; refl n</div>
     </div>
-    <div class="theorem-card">
-      <div class="thm-name">Identity Symmetry on Nat</div>
+
+
+    <div class="theorem-card" id="thm-21">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">Addition Associativity</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-21')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-21')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
       <div class="label">Formal Type / Statement:</div>
-      <div class="code-block">Pi (a b : Nat) -&gt; Id Nat a b -&gt; Id Nat b a</div>
+      <div class="code-block stmt-unicode" id="stmt-21-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">∀ (a b c : ℕ). (a + b) + c = a + (b + c)</div>
+      <div class="code-block stmt-concrete" id="stmt-21-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">Pi (a b c : Nat) -&gt; Id Nat (add (add a b) c) (add a (add b c))</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-box"><strong>Side Condition:</strong> a, b, c ∈ ℕ</span>
+      </div>
+
+      <!-- Certified Proof Term -->
       <div class="label">Certified Proof Program (Inhabitant):</div>
-      <div class="code-block" style="color: #032f62;">fn a =&gt; fn b =&gt; fn h =&gt; ax_id_sym Nat a b h</div>
+      <div class="code-block prf-block" id="prf-21" style="color: #032f62; background: #f0f4f8;">fn a =&gt; fn b =&gt; fn c =&gt; ax_add_assoc a b c</div>
     </div>
-    <div class="theorem-card">
-      <div class="thm-name">Identity Transitivity on Nat</div>
+
+
+    <div class="theorem-card" id="thm-22">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">Multiplication Zero Left</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-22')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-22')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
       <div class="label">Formal Type / Statement:</div>
-      <div class="code-block">Pi (a b c : Nat) -&gt; Id Nat a b -&gt; Id Nat b c -&gt; Id Nat a c</div>
+      <div class="code-block stmt-unicode" id="stmt-22-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">∀ (n : ℕ). 0 × n = 0</div>
+      <div class="code-block stmt-concrete" id="stmt-22-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">Pi (n : Nat) -&gt; Id Nat (mul 0 n) 0</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-box"><strong>Side Condition:</strong> n ∈ ℕ</span>
+      </div>
+
+      <!-- Certified Proof Term -->
       <div class="label">Certified Proof Program (Inhabitant):</div>
-      <div class="code-block" style="color: #032f62;">fn a =&gt; fn b =&gt; fn c =&gt; fn h1 =&gt; fn h2 =&gt; ax_id_trans Nat a b c h1 h2</div>
+      <div class="code-block prf-block" id="prf-22" style="color: #032f62; background: #f0f4f8;">fn n =&gt; ax_mul_zero_left n</div>
     </div>
+
+
+    <div class="theorem-card" id="thm-23">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">Multiplication One Left</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-23')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-23')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
+      <div class="label">Formal Type / Statement:</div>
+      <div class="code-block stmt-unicode" id="stmt-23-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">∀ (n : ℕ). 1 × n = n</div>
+      <div class="code-block stmt-concrete" id="stmt-23-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">Pi (n : Nat) -&gt; Id Nat (mul 1 n) n</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-box"><strong>Side Condition:</strong> n ∈ ℕ</span>
+      </div>
+
+      <!-- Certified Proof Term -->
+      <div class="label">Certified Proof Program (Inhabitant):</div>
+      <div class="code-block prf-block" id="prf-23" style="color: #032f62; background: #f0f4f8;">fn n =&gt; ax_mul_one_left n</div>
+    </div>
+
+
+    <div class="theorem-card" id="thm-24">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">Successor Congruence</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-24')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-24')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
+      <div class="label">Formal Type / Statement:</div>
+      <div class="code-block stmt-unicode" id="stmt-24-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">∀ (a b : ℕ). a = b → succ(a) = succ(b)</div>
+      <div class="code-block stmt-concrete" id="stmt-24-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">Pi (a b : Nat) -&gt; Id Nat a b -&gt; Id Nat (succ a) (succ b)</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-box"><strong>Side Condition:</strong> a, b ∈ ℕ ∧ h : a = b</span>
+      </div>
+
+      <!-- Certified Proof Term -->
+      <div class="label">Certified Proof Program (Inhabitant):</div>
+      <div class="code-block prf-block" id="prf-24" style="color: #032f62; background: #f0f4f8;">fn a =&gt; fn b =&gt; fn h =&gt; ax_succ_cong a b h</div>
+    </div>
+
+
+    <div class="theorem-card" id="thm-25">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">Identity Symmetry on Nat</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-25')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-25')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
+      <div class="label">Formal Type / Statement:</div>
+      <div class="code-block stmt-unicode" id="stmt-25-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">∀ (a b : ℕ). a = b → b = a</div>
+      <div class="code-block stmt-concrete" id="stmt-25-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">Pi (a b : Nat) -&gt; Id Nat a b -&gt; Id Nat b a</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-box"><strong>Side Condition:</strong> a, b ∈ ℕ ∧ h : a = b</span>
+      </div>
+
+      <!-- Certified Proof Term -->
+      <div class="label">Certified Proof Program (Inhabitant):</div>
+      <div class="code-block prf-block" id="prf-25" style="color: #032f62; background: #f0f4f8;">fn a =&gt; fn b =&gt; fn h =&gt; ax_id_sym Nat a b h</div>
+    </div>
+
+
+    <div class="theorem-card" id="thm-26">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+        <div class="thm-name">Identity Transitivity on Nat</div>
+        <div style="display: flex; gap: 6px;">
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'stmt-26')" title="Copy Statement to Clipboard">📋 Copy Stmt</button>
+          <button class="copy-btn" onclick="copyCardSnippet(this, 'prf-26')" title="Copy Proof Term to Clipboard">📜 Copy Proof</button>
+        </div>
+      </div>
+
+      <!-- Formal Statement -->
+      <div class="label">Formal Type / Statement:</div>
+      <div class="code-block stmt-unicode" id="stmt-26-u" style="font-size: 0.95rem; color: #0284c7; font-weight: 500;">∀ (a b c : ℕ). a = b → b = c → a = c</div>
+      <div class="code-block stmt-concrete" id="stmt-26-c" style="display: none; font-size: 0.88rem; color: #7c3aed;">Pi (a b c : Nat) -&gt; Id Nat a b -&gt; Id Nat b c -&gt; Id Nat a c</div>
+
+      <!-- Explicit Side Conditions -->
+      <div style="margin: 8px 0 10px 0;">
+        <span class="side-cond-box"><strong>Side Condition:</strong> a, b, c ∈ ℕ ∧ h₁ : a = b ∧ h₂ : b = c</span>
+      </div>
+
+      <!-- Certified Proof Term -->
+      <div class="label">Certified Proof Program (Inhabitant):</div>
+      <div class="code-block prf-block" id="prf-26" style="color: #032f62; background: #f0f4f8;">fn a =&gt; fn b =&gt; fn c =&gt; fn h1 =&gt; fn h2 =&gt; ax_id_trans Nat a b c h1 h2</div>
+    </div>
+
   </main>
+
   <footer>
-    <p>Generated automatically on 2026-10-24 14:36:26Z by <code>tools/generate_html_documentation.py</code>.</p>
+    <p>Generated automatically on 2026-10-25 15:55:54Z by <code>tools/generate_html_documentation.py</code>.</p>
     <p>All theorems verified by <code>DependentTypeChecker</code> in <code>program/all_obelisk_modules.ML</code>.</p>
   </footer>
+
+  <div id="copy-toast">✓ Copied to clipboard!</div>
+
+  <script>
+    let currentMode = 'unicode';
+
+    function toggleSyntaxMode(mode) {
+      currentMode = mode;
+      const btnU = document.getElementById('btn-u-mode');
+      const btnC = document.getElementById('btn-c-mode');
+
+      if (mode === 'unicode') {
+        btnU.classList.add('active');
+        btnC.classList.remove('active');
+        document.querySelectorAll('.stmt-unicode').forEach(el => el.style.display = 'block');
+        document.querySelectorAll('.stmt-concrete').forEach(el => el.style.display = 'none');
+      } else {
+        btnC.classList.add('active');
+        btnU.classList.remove('active');
+        document.querySelectorAll('.stmt-unicode').forEach(el => el.style.display = 'none');
+        document.querySelectorAll('.stmt-concrete').forEach(el => el.style.display = 'block');
+      }
+    }
+
+    function copyCardSnippet(btn, elementBaseId) {
+      let targetId = elementBaseId;
+      if (elementBaseId.startsWith('stmt-')) {
+        targetId = (currentMode === 'unicode') ? (elementBaseId + '-u') : (elementBaseId + '-c');
+      }
+
+      const targetEl = document.getElementById(targetId);
+      if (!targetEl) return;
+
+      const text = targetEl.innerText || targetEl.textContent;
+      navigator.clipboard.writeText(text.trim()).then(() => {
+        showToast();
+        btn.classList.add('copied');
+        const orig = btn.innerText;
+        btn.innerText = '✓ Copied!';
+        setTimeout(() => {
+          btn.innerText = orig;
+          btn.classList.remove('copied');
+        }, 1800);
+      }).catch(err => {
+        console.error('Failed to copy text: ', err);
+      });
+    }
+
+    function showToast() {
+      const toast = document.getElementById('copy-toast');
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 1600);
+    }
+  </script>
 </body>
 </html>
