@@ -34,6 +34,12 @@ class TestNBGRegularity(unittest.TestCase):
         val _ = if convType (origTy2, normTy2) then ()
                 else OS.Process.exit OS.Process.failure;
 
+        val origTy3 = typeCheck [] proofUniversalClassNotSet;
+        val normPrf3 = normalizeExpr proofUniversalClassNotSet;
+        val normTy3 = typeCheck [] normPrf3;
+        val _ = if convType (origTy3, normTy3) then ()
+                else OS.Process.exit OS.Process.failure;
+
         val _ = print "NBG_REGULARITY_VERIFIED_OK\\n";
         val _ = OS.Process.exit OS.Process.success;
         """

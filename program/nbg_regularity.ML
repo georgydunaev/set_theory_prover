@@ -65,4 +65,24 @@ struct
               ECase (yOr, "hYeqA", branchA, "hYeqB", branchB))
           end)))
 
+  (* Theorem: Universal Class Non-Sethood (TKT-436)                            *)
+  (*   forall V:Class. V = { x | Top } -> Set(V) -> _|_                        *)
+  (*   Deduces that the Universal Class is strictly a proper class by combining *)
+  (*   the Universal Class Characterization and Foundation (No Self-Membership).*)
+  val proofUniversalClassNotSet : Expr =
+    ETLam ("V", ClassSort,
+      ELam ("hDefV", TEq (FVar "V", CKappa ("x", TTop)),
+        ELam ("hSetV", TSet (FVar "V"),
+          let
+            val V_term = FVar "V"
+            val charV = ETApp (proofUniversalClassChar, V_term)
+            val bwd = ESnd charV
+            val vInUniv = EApp (bwd, EVar "hSetV")
+            val vInV = ERewrite (ESym (EVar "hDefV"), "c", TIn (V_term, FVar "c"), vInUniv)
+            val noSelfV = ETApp (proofNoSelfMembership, V_term)
+            val notVInV = EApp (noSelfV, EVar "hSetV")
+          in
+            EApp (notVInV, vInV)
+          end)))
+
 end;
