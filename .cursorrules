@@ -21,3 +21,4 @@ OPERATIONAL INVARIANTS:
 4. Zero hangs: PolyML commands must use non-interactive execution (`echo "..." | poly` or Python runner with DEVNULL).
 5. No work on Yoneda lemma in this session. Exclude Gödel statements.
 6. Multi-AI Ticket Ownership: Always claim tickets with Agent Hash, Name, Bot Number, Host, and Process ID to prevent collisions.
+7. Multi-Approach Subprojects Mandate (User Directive #15): You are allowed to create subprojects and copy code across set_theory_prover. All approaches (foundations.ML, newchecker.ML, restored checker.ML) are actively implemented and maintained in parallel.

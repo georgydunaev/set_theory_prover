@@ -1,0 +1,10 @@
+TKT-023: Dedukti Export Axiom Mapping & AST Validator
+
+Objective:
+Verify that axiom quotation rules in program/approaches/dedukti/ properly map NBG/MK axioms into well-formed Dedukti syntax terms without unbound identifier warnings.
+
+Acceptance Criteria:
+1. Implement tools/validate_dedukti_export.py that reads generated .dk files and checks syntactic consistency.
+2. Verify class comprehension and pairing axiom exports produce valid dependent function types.
+3. Add tests in tests/test_dedukti_validator.py checking positive and negative Dedukti term cases.
+4. Ensure compatibility with both Dedukti 2.7 syntax and Lambdapi conventions.
