@@ -13,6 +13,10 @@
   whose type is the mathematical statement.
 **)
 
+val _ = PolyML.use "dependent_syntax.ML";
+val _ = PolyML.use "dependent_eval.ML";
+val _ = PolyML.use "dependent_typechecker.ML";
+
 structure DemoTypes =
 struct
 
