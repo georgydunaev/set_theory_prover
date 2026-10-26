@@ -76,4 +76,5 @@ Verification:
   python3 -m unittest tests.test_commented_blocks_audit \
       tests.test_andr_tactic tests.test_sml_modules \
       tests.test_verified_theorems -v                           -> 13 tests OK
+  python3 -m unittest discover -s tests -p 'test_*.py'         -> 75 tests OK
   Poly/ML loads `program/newchecker.ML` cleanly (exit 0).

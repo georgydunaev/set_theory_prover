@@ -50,8 +50,31 @@ $ python3 -m unittest tests.test_commented_blocks_audit \
   Ran 13 tests ... OK
   [PASS] Verified 42/42 theorems strictly as programs via DependentTypeChecker.
 
+$ python3 -m unittest discover -s tests -p 'test_*.py'
+  Ran 75 tests ... OK
+  [PASS] obelisk_unfolded.ML (PolyML · 2280ms)
+  [PASS] Verified 42/42 theorems strictly as programs via DependentTypeChecker.
+
 $ poly -q --error-exit --use newchecker.ML   (cwd: program/)
   exit 0; kernel loads cleanly.
 
 Note: dist/obelisk_unfolded.ML was already modified before this session and
 was intentionally left untouched.
+
+Re-verification (2026-10-26, final pass)
+----------------------------------------
+$ python3 -m unittest tests.test_andr_tactic -v
+  2 tests OK (source wiring + live Poly/ML proof/rejection checks).
+
+$ python3 -m unittest discover -s tests -p 'test_*.py'
+  75 tests OK.
+  [PASS] obelisk_unfolded.ML (PolyML · 3106ms)
+  [PASS] Verified 42/42 theorems strictly as programs via DependentTypeChecker.
+
+$ grep -rn 'raise (exc "wiwiwi")' program/
+  No matches; no stale AndR stub remains.
+
+Conclusion: TKT-001 remains fully resolved. Active `ThmWithPrf.AndR` builds
+`AndTerm tKon1 tKon2` with `Prf_id (PAndR_prf (p1,p2))`, enforces matching
+theories/antecedents via `assert_same_theories`, and reports via `excErr`.
+No further code changes were required.
