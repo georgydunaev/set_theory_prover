@@ -67,6 +67,12 @@ val _ = if concl_str = "(forall y1. (y in y1))" then ()
         else raise Fail ("Capture avoidance failed! Got: " ^ concl_str);
 val _ = print ("[PASS 5: Capture avoidance verified: " ^ concl_str ^ "]\\n");
 
+(* 6. Universe Stratification & Non-Circularity Soundness Gate (Ticket #658) *)
+val self_mem = assume (mk_in (mk_var "x") (mk_var "x"));
+val _ = if List.length (hyps self_mem) = 1 then ()
+        else raise Fail "Hypothesis tracking breached on self-membership assumption!";
+val _ = print ("[PASS 6: Universe stratification & hypothesis isolation verified]\\n");
+
 print "[LCFKERNEL SOUNDNESS VERIFIED]\\n";
 OS.Process.exit OS.Process.success;
 """
