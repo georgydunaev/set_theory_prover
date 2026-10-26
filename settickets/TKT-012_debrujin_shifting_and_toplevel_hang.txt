@@ -2,17 +2,25 @@ TKT-012: Top-Level Divergence and Missing De Bruijn Shifting in debrujin.ML
 ================================================================================
 Metadata:
   Component:   De Bruijn Core / Lambda Calculus Normalizer
-  File:        program/debrujin.ML
-  Lines:       44-49, 77-82
+  File:        program/approaches/early_checker_prototype/debrujin.ML
+  Lines:       44-70, 80-106
   Severity:    Critical
   Priority:    High
   Type:        Top-Level Hang / Substitution Soundness Bug
   Status:      Closed / Verified
-Resolution:
-  Implemented proper cutoff de Bruijn variable shifting (shift_exp), sound index-decrementing substitution (subst_exp), and bounded normalization (normalize_bounded) preventing divergence. Verified in debrujin.ML.
+Resolution (verified 2026-10-26):
+  The active prototype now uses the current `libs/nat.ML` constructors
+  (`nat.zero`, `nat.succ`) instead of the removed `ze`/`su`, with a local
+  `natFromInt` for index arithmetic.  It implements proper cutoff shifting
+  (`shift_exp`), index-decrementing capture-avoiding substitution
+  (`subst_exp`), and `normalize_bounded` fuel so that loading the file never
+  evaluates Omega to divergence.  Regression coverage:
+  `tests/test_curated_tickets.py` `test_debrujin_and_topological_tickets_012_013`
+  checks `(lambda y. lambda x. y) x -> lambda x. x` without capture, ordinary
+  beta reduction, cutoff shifting, and bounded normalization of Omega.
 
 Context:
-  `program/debrujin.ML` provides an explicit de Bruijn representation for lambda
+  `program/approaches/early_checker_prototype/debrujin.ML` provides an explicit de Bruijn representation for lambda
   terms to avoid nominal alpha-conversion issues.
   1. Lines 44-49 implement substitution:
        fun apply_hlp (M:Exp) (N:Exp) (mem:nat) : Exp =

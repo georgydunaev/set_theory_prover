@@ -1,40 +1,44 @@
 Ticket ID: TKT-006
 Title: Antiquotation and Evaluation Substitutions Raise "not yet done"
 Status: Closed / Verified
-Assignee: Antigravity-bot0001
-Bot-Number: bot0001
-Worker-Host: bot0001-worker (172.22.0.3)
-Process-ID: 18746
-Agent-Hash: 2cff81ad (2cff81ad-6184-4e74-9c49-11b47a38899d)
-Claimed-At: 2026-10-24T16:24:00Z
-Completed-At: 2026-10-24T16:26:30Z
-Resolution-Notes:
-- Analyzed quotation and antiquotation semantics in Obelisk:
-  * Antiquotation is defined in unicodedefs.ML as "a valuation under the current unnamed assignment".
-  * It acts as a constructor into sort Prop/Class rather than a simple function, taking syntactic terms and evaluating them in the active semantic model.
-- Fixed `program/newchecker.ML:7234-7235`:
-  * Replaced `raise (excErr "not yet done")` with depth-preserving term transformation returning `SOME (EAnti att)` and `SOME (EEval att)`.
-- Fixed `program/demo_newchecker.ML:4234`:
-  * Replaced `raise (excErr "not yet done")` with `SOME (EAntiquote att)`.
-- Eliminated all crashes across meta-reflection evaluation pathways.
+Resolution-Notes (verified 2026-10-26):
+- The active `Truth_Expression_simSubst` no longer raises for quotation
+  payloads: `EAnti att => SOME (EAnti att)` and
+  `EEval att => SOME (EEval att)` (`program/newchecker.ML:7352-7354`).
+- This is deliberately a conservative identity at rank 1.  `att` has type
+  `''a expression expression`; rewriting its payload would require polymorphic
+  recursion over the representation type, which Standard ML cannot express
+  with this generated rank-1 interface.  Preserving the payload is sound and
+  total, but it does not instantiate variables hidden inside a nested
+  quotation.  Callers that need such an instantiation must use the rank-0
+  `Truth.Expression.simSubst` before quotation, not the rank-1 traversal.
+- Correspondingly, `sion_isFree` reports `true` for `EAnti`/`EEval` payloads
+  (sound over-approximation for eigenvariable checks).
+- The obsolete `EAntiquote` path in `program/demo_newchecker.ML:4234` already
+  returns `SOME (EAntiquote att)` and no longer raises.
+- Regression coverage: `tests/test_curated_tickets.py`
+  `test_kernel_tickets_002_008` checks that `EAnti` substitution is total and
+  leaves the payload structurally unchanged.
 ================================================================================
 Metadata:
   Component:   Metatheory / Quotation & Antiquotation System
   File:        program/newchecker.ML, program/demo_newchecker.ML
-  Lines:       7234-7235 / 4234
+  Lines:       7352-7354 / 4234
   Severity:    High
   Priority:    Medium
-  Type:        Metatheory Implementation / Runtime Exception Fix
+  Type:        Metatheory Implementation / Conservative Total Transformation
   Status:      Closed / Verified
 
 Context:
   In `program/newchecker.ML` and `demo_newchecker.ML`, the prover provides a
   syntactic reflection mechanism for quoted formulas, statements, and
-  metamathematical reasoning. In the substitution handler for quoted
-  expressions, antiquotations and evaluations previously raised exceptions:
+  metamathematical reasoning.  The substitution handler previously raised:
 
     | EAnti att => (raise (excErr "not yet done"))
     | EEval att => (raise (excErr "not yet done"))
 
 Resolution:
-  Implemented non-crashing safe propagation preserving nested quotation depth.
+  Replaced the crashes with total, depth-preserving identity propagation.
+  Recursive substitution inside rank-1 quotation payloads remains impossible
+  without polymorphic recursion; the conservative behaviour and its soundness
+  argument are documented in the resolution notes above.

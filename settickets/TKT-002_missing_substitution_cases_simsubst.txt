@@ -3,12 +3,19 @@ TKT-002: Missing Substitution Cases for Core Set Operations in simSubst
 Metadata:
   Component:   Substitution Engine / Set Theory Syntax Core
   File:        program/newchecker.ML
-  Lines:       7520-7526 (inside Class.Expression.simSubst)
+  Lines:       7682-7688 (inside Class.Expression.simSubst)
   Severity:    Critical
   Priority:    High
   Type:        Incomplete Core Feature / Runtime Exception
   Status:      Closed
-  Resolution:  Implemented recursive simSubst using Option.mymap2 and Option.mymap3 for CpIf, CpImage, CpUPair, CpOPair, CpValOf, CpBinUnion, CpBinInter.
+  Resolution (verified 2026-10-26):
+               All seven constructors now recurse through
+               `Class.Expression.simSubst` and `Truth.Expression.simSubst`
+               using `Option.mymap2`/`Option.mymap3` at
+               `newchecker.ML:7682-7688`; any failed sub-substitution yields
+               `NONE`.  Covered by `tests/test_curated_tickets.py`
+               `test_kernel_tickets_002_008` for `CpIf`, `CpImage`, `CpUPair`,
+               `CpOPair`, `CpValOf`, `CpBinUnion`, and `CpBinInter`.
 
 Context:
   In `program/newchecker.ML`, the function `Class.Expression.simSubst` implements

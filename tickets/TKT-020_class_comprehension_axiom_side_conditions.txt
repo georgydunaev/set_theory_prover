@@ -3,13 +3,21 @@ TKT-020: Incomplete Variable-Disjointness Check in Class Comprehension
 Metadata:
   Component:   Axiom Schema Verifier / Set-Theoretic Comprehension
   File:        program/newchecker.ML
-  Lines:       8970-8980 (inside CComprAx)
+  Lines:       9192-9204 (active ComprAx_Stmt_Expression)
   Severity:    Critical
   Priority:    High
   Type:        Logical Soundness Vulnerability
   Status:      Closed / Verified
 Resolution:
   Modern Class Comprehension Rule (CCR) in `foundations.ML` (lines 1196-1281) binds x explicitly under kappa binder, eliminating the variable capture and disjointness vulnerabilities of the early prototype. Verified sound in Poly/ML.
+Verification (verified 2026-10-26):
+  The old `ComprAx` implementation named in this ticket is inside a comment
+  block in `newchecker.ML`; it is not reachable.  The active
+  `ComprAx_Stmt_Expression` (`newchecker.ML:9192-9204`) constructs
+  `W in {W | phi} <-> (W set /\ phi)` with `W` bound by `CKappa`, so the
+  generated class term cannot capture the comprehension variable.  `checkPlus`
+  accepts `PComprAx_prf` through the active `ComprAx` rule, and the monolithic
+  obelisk verifies all 42 theorems.
 
 Context:
   In `program/newchecker.ML`, `CComprAx` validates instances of the Class

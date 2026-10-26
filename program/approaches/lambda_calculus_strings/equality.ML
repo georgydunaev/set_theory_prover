@@ -16,7 +16,7 @@ sig
   type 'a t
   val refl : 'a -> 'a t;
   val sym  : 'a t -> 'a t;
-  val trans  : 'a t -> 'a t -> 'a t;
+  val trans  : ''a t -> ''a t -> ''a t;
   structure EqFn: lol;
 (*
   val r : 'a -> 'a;
@@ -112,9 +112,8 @@ struct
 
   val refl = (fn a => (a,a));
   val sym = (fn (x,y) => (y,x));
-  val trans = (fn (x,y1) => fn (y2,z) =>
-    if isEq y1 y2 then (x,z) else raise errPaths
-  );
+  fun trans ((x,y1):''a t) ((y2,z):''a t) : ''a t =
+    if isEq y1 y2 then (x,z) else raise errPaths;
 
   fun ap (f:'x->'y) (p:'x t) : 'y t = case p of (x1,x2) => (f x1, f x2);
 

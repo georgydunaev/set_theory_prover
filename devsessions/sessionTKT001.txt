@@ -33,7 +33,8 @@ Changes
      theory guard is in place.
    - Poly/ML runtime check: proves `A |- A /\ A` with AndR, verifies the
      statement and `Prf_id (PAndR_prf (p1, p2))` proof object, exercises
-     AndR_tac end-to-end, and confirms mismatched antecedents raise excErr.
+     AndR_tac end-to-end, and confirms mismatched antecedents and theories
+     raise excErr.
 
 4. tickets/TKT-001_prover_andr_unfinished.txt and
    settickets/TKT-001_prover_andr_unfinished.txt
@@ -64,17 +65,22 @@ was intentionally left untouched.
 Re-verification (2026-10-26, final pass)
 ----------------------------------------
 $ python3 -m unittest tests.test_andr_tactic -v
-  2 tests OK (source wiring + live Poly/ML proof/rejection checks).
+  2 tests OK (source wiring + live Poly/ML proof/rejection checks, including
+  mismatched antecedents and mismatched theories).
 
 $ python3 -m unittest discover -s tests -p 'test_*.py'
   75 tests OK.
-  [PASS] obelisk_unfolded.ML (PolyML · 3106ms)
+  [PASS] obelisk_unfolded.ML (PolyML · 3032ms)
   [PASS] Verified 42/42 theorems strictly as programs via DependentTypeChecker.
 
 $ grep -rn 'raise (exc "wiwiwi")' program/
   No matches; no stale AndR stub remains.
 
+$ poly -q --error-exit --use newchecker.ML   (cwd: program/)
+  exit 0; kernel loads cleanly.
+
 Conclusion: TKT-001 remains fully resolved. Active `ThmWithPrf.AndR` builds
 `AndTerm tKon1 tKon2` with `Prf_id (PAndR_prf (p1,p2))`, enforces matching
 theories/antecedents via `assert_same_theories`, and reports via `excErr`.
-No further code changes were required.
+Kernel source required no further changes; this pass extended the regression
+test to cover the theory-mismatch guard.

@@ -12,6 +12,10 @@ Resolution-Notes:
 - Archived the obsolete prototype `checker.ML` into `program/approaches/early_checker_prototype/checker.ML`.
 - Preserved historical code without polluting active prover namespace or confusing developers/tools.
 - Authoritative active checker remains `program/newchecker.ML` and `program/dependent_typechecker.ML`.
+Verification (2026-10-26):
+- No active build or test loads `approaches/early_checker_prototype/checker.ML`;
+  `newchecker.ML` compiles and the monolithic obelisk verifies 42/42 theorems.
+- `tests/test_commented_blocks_audit.py` and `tests/test_sml_modules.py` pass.
 ================================================================================
 Metadata:
   Component:   Codebase Hygiene / Repository Maintenance

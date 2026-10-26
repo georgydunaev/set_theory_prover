@@ -2,15 +2,24 @@ TKT-011: Equality Transitivity Broken by Function Shadowing in equality.ML
 ================================================================================
 Metadata:
   Component:   Equational Logic Kernel / Type Equality Structure
-  File:        program/equality.ML
-  Lines:       109-121 (inside structure Eq :> EQ)
+  File:        program/approaches/lambda_calculus_strings/equality.ML
+  Lines:       98-119 (inside structure Eq :> EQ)
   Severity:    Critical
   Priority:    High
   Type:        Language Semantics Bug / Unconditional Failure
   Status:      Closed
+Resolution (verified 2026-10-26):
+  The shadowing `fun isEq (x:'a) ... = false` was removed.  The structure now
+  has a single equality-type implementation and a matching signature:
+  `fun trans ((x,y1):''a t) ((y2,z):''a t) : ''a t` returns `(x,z)` when
+  `y1 = y2` and raises `errPaths` otherwise.  Covered by
+  `tests/test_curated_tickets.py`
+  `test_language_and_equality_tickets_011_015_018`:
+  `trans (refl 1) (refl 1)` succeeds; `trans (refl 1) (refl 2)` raises
+  `excErr` with the "common endpoint" message.
 
 Context:
-  In `program/equality.ML`, the structure `Eq` defines equality evidence and
+  In `program/approaches/lambda_calculus_strings/equality.ML`, the structure `Eq` defines equality evidence and
   path operations (`refl`, `sym`, `trans`). Inside `Eq`, equality test helpers
   are declared as follows:
 

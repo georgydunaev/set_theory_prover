@@ -2,15 +2,21 @@ TKT-018: String Literal Display Defect in Term_toString in lang.ML
 ================================================================================
 Metadata:
   Component:   Pretty Printer / Term Representation
-  File:        program/lang.ML
-  Lines:       249
+  File:        program/approaches/lambda_calculus_strings/lang.ML
+  Lines:       292
   Severity:    Low
   Priority:    Low
   Type:        Display Defect / Pretty-Printing Bug
-  Status:      Closed
+  Status:      Closed / Verified
+Resolution (verified 2026-10-26):
+  The pattern is now `| String s => "\"" ^ (String.toString s) ^ "\""`.
+  `String.toString` escapes quotes, backslashes, and control characters, so
+  every string term prints its actual value.  Regression coverage:
+  `tests/test_curated_tickets.py` `test_language_and_equality_tickets_011_015_018`
+  checks that `String "a\"b"` prints as a quoted, escaped literal.
 
 Context:
-  In `program/lang.ML`, the function `Term_toString` formats terms and values
+  In `program/approaches/lambda_calculus_strings/lang.ML`, the function `Term_toString` formats terms and values
   for display. At line 249, the pattern for `String s` is implemented as:
 
     | String s => "\"s\""

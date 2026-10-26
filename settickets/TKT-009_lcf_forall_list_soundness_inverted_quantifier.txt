@@ -8,6 +8,14 @@ Metadata:
   Priority:    High
   Type:        Logical Soundness Bug / Inverted Truth Condition
   Status:      Closed
+Resolution (verified 2026-10-26):
+  `program/lcf.ML` no longer contains the finite-list evaluator with the
+  inverted `orelse`; it was replaced by `structure LCFKernel`, a sound Milner
+  LCF kernel with abstract `thm`, capture-avoiding substitution, an
+  eigenvariable check in `gen`, and total inference rules.  The unsound
+  existential-as-universal behaviour is therefore unreachable.  Regression
+  coverage: `tests/test_lcf_kernel_soundness.py` and the full suite
+  (`python3 -m unittest discover -s tests -p 'test_*.py'`).
 
 Context:
   In `program/lcf.ML`, a model-theoretic LCF prototype evaluates whether a

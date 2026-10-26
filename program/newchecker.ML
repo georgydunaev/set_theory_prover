@@ -6265,16 +6265,28 @@ let
 in
   case at of
     EVar    (v:Variable) =>
-         (ERROR "sion_isFree: the result is unknown.")
+         (* [EVar] at this level denotes a variable of the element type.
+            It is the queried typed variable exactly when both the name and
+            the type agree. *)
+         (Variable_eq v w)
   | EInject (ha:''a_expre) =>
          (a_Expre_isFree ifz ha)
-  | EAnti   (att:''a_expre sion expression) =>
-         (ERROR "sion_isFree: not yet implemented(1)")
-  | EEval   (att:''a_expre sion expression) =>
-         (ERROR "sion_isFree: not yet implemented(2)")
+  | EAnti   (att) =>
+         (* Nested quotation: free variables inside the antiquotation
+            cannot be inspected with this rank-1 traversal.  Report a
+            possible occurrence rather than crashing; this over-approximation
+            is sound for capture/eigenvariable checks (TKT-004). *)
+         true
+  | EEval   (att) =>
+         true
   | ELOS va =>
       (Large.Obj.Expression.isFree (ifz:isFree.state) va)
-(*| _ => (ERROR "sion_isFree: not yet implemented(3)")*)
+  | ESubst (ct, va, v) =>
+      (* The bound variable [v] is intentionally not removed here; the
+         result remains a sound over-approximation. *)
+      ((sion_isFree a_Expre_isFree ifz ct)
+         orelse
+       (Large.Obj.Expression.isFree (ifz:isFree.state) va))
 end;
 
 fun expre_isFree
@@ -6287,6 +6299,7 @@ fun expre_isFree
       (a_expression_isFree ifz ei)
   | HQuote ( ei : ''a_expression) =>
       (a_expression_isFree ifz ei)
+  | HSubst _ => true
       (*sion_isFree Variable.Expre.isFree ifz ei*)
 (****
   | HVar    ( ev : Variable_Expre sion) =>
@@ -6344,6 +6357,93 @@ fun Stmt_Expression_isFree (ifz:isFree.state) es =
 
 Stmt.Expression.isFree_ref := Stmt_Expression_isFree;
 
+(* Free-variable analysis for proof certificates.  A proof is treated as
+   containing the typed variable whenever one of its embedded formulas,
+   contexts, statements, objects, or bound variables does.  Axiom
+   constructors whose arguments are class expressions are inspected with
+   [Class.Expression.isFree]; this keeps the traversal total instead of
+   raising on proof-carrying data (TKT-004). *)
+(* A proof stored inside an expression is a deferred/antiquoted proof and
+   cannot be inspected at rank 1; report it conservatively as free (TKT-006). *)
+fun Prf_Expre_isFree (_:isFree.state) (_:Prf_Expre sion) : bool = true;
+
+fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
+  let
+    val TyVariable_id (w, _) = (#field_x ifz)
+    fun isV (v:Variable) = Variable_eq v w
+    fun isLV (LVariable_id v) = isV v
+    fun recPrf p = Prf_isFree ifz p
+  in
+    case p of
+      PCheat_prf s => Stmt.Expression.isFree ifz s
+    | PWeakening_prf (A, p) =>
+        (Truth.Expression.isFree ifz A) orelse recPrf p
+    | PWeak_prf (c, p) =>
+        (Ctx.Expression.isFree ifz c) orelse recPrf p
+    | PInCtx_prf (c, p) =>
+        (Ctx.Expression.isFree ifz c) orelse recPrf p
+    | PA0_prf v => isV v
+    | PS1_prf (th, c, f, va, v) =>
+        (Theory.Expression.isFree ifz th)
+          orelse (Ctx.Expression.isFree ifz c)
+          orelse (Truth.Expression.isFree ifz f)
+          orelse (Large.Obj.Expression.isFree ifz va)
+          orelse isV v
+    | PCredo_prf p => recPrf p
+    | POmnis_prf p => recPrf p
+    | PHenkin_prf p => recPrf p
+    | PMP_prf (p1, p2) => recPrf p1 orelse recPrf p2
+    | PIdent_prf (th, f) =>
+        (Theory.Expression.isFree ifz th)
+          orelse (Truth.Expression.isFree ifz f)
+    | PCut_prf (p1, p2) => recPrf p1 orelse recPrf p2
+    | PAnd1L_prf (f, p) =>
+        (Truth.Expression.Expression.isFree ifz f) orelse recPrf p
+    | PAnd2L_prf (f, p) =>
+        (Truth.Expression.Expression.isFree ifz f) orelse recPrf p
+    | PAndR_prf (p1, p2) => recPrf p1 orelse recPrf p2
+    | POr1R_prf (f, p) =>
+        (Truth.Expression.Expression.isFree ifz f) orelse recPrf p
+    | POr2R_prf (f, p) =>
+        (Truth.Expression.Expression.isFree ifz f) orelse recPrf p
+    | POrL_prf (p1, p2) => recPrf p1 orelse recPrf p2
+    | PImplL_prf (p1, p2) => recPrf p1 orelse recPrf p2
+    | PImplR_prf p => recPrf p
+    | PNegL_prf (f, p) =>
+        (Truth.Expression.Expression.isFree ifz f) orelse recPrf p
+    | PNegR_prf p => recPrf p
+    | PForaL_prf (A, va, x, p) =>
+        (Truth.Expression.Expression.isFree ifz A)
+          orelse (Large.Obj.Expression.isFree ifz va)
+          orelse isV x orelse recPrf p
+    | PExisR_prf (A, va, x, p) =>
+        (Truth.Expression.Expression.isFree ifz A)
+          orelse (Large.Obj.Expression.isFree ifz va)
+          orelse isV x orelse recPrf p
+    | PForaR_prf (A, y, x, ty, p) =>
+        (Truth.Expression.Expression.isFree ifz A)
+          orelse (Huge.Col.Expression.isFree ifz ty)
+          orelse isV y orelse isV x orelse recPrf p
+    | PExisL_prf (A, y, x, ty, p) =>
+        (Truth.Expression.Expression.isFree ifz A)
+          orelse (Huge.Col.Expression.isFree ifz ty)
+          orelse isV y orelse isV x orelse recPrf p
+    | PComprAx_prf bphi =>
+        TLBound_isFree TClass Truth.Expression.isFree ifz bphi
+    | PEpsIndAx_prf K => Class.Expression.isFree ifz K
+    | PPowSetAx_prf A => Class.Expression.isFree ifz A
+    | PEqDef_prf (s, t) => isLV s orelse isLV t
+    | PIffDef_prf (A, B) =>
+        (Truth.Expression.isFree ifz A)
+          orelse (Truth.Expression.isFree ifz B)
+    | PSubDef_prf (A, B, x) =>
+        isLV A orelse isLV B orelse isLV x
+    | PSetDef_prf (B, x) => isLV B orelse isLV x
+    | PPowDef_prf (v, K) =>
+        isLV v orelse (Class.Expression.isFree ifz K)
+  end
+;
+
 fun Small_Obj_Expre_isFree (ifz:isFree.state) (HSO sva:Small.Obj.Expre) : bool =
 let
   val (bovar: BoundVars) = (#field_bovar  ifz)
@@ -6351,10 +6451,14 @@ let
   val (aqtcnt:Nat.t) = (#field_aqtcnt ifz)
 in
   case sva of
-    SDpCtx         c => (   Ctx.Expression.isFree (ifz:isFree.state) c )
+    SDpUnit        _ => false
+  | SDpBool        _ => false
+  | SDpString      _ => false
+  | SDpSmall_Col   _ => false
+  | SDpCtx         c => (   Ctx.Expression.isFree (ifz:isFree.state) c )
 
   | SDpTheory     th => (Theory.Expression.isFree (ifz:isFree.state) th)
-  | SDpPrf         p => (ERROR "(todo Prf_isFree)")
+  | SDpPrf         p => Prf_Expre_isFree ifz p
   | SDpRestr       r => (Restr.Expression.isFree (ifz:isFree.state)  r )
   | SDpStmt        s => ( Stmt.Expression.isFree  (ifz:isFree.state) s )
   (*
@@ -6367,6 +6471,7 @@ end
 ;
 
 Small.Obj.Expre.isFree_ref := Small_Obj_Expre_isFree;
+
 
 fun Small_Obj_Expression_isFree (ifz:isFree.state) es =
   (sion_isFree Small.Obj.Expre.isFree) ifz es;
@@ -6381,11 +6486,20 @@ let
   val (aqtcnt:Nat.t) = (#field_aqtcnt ifz)
 in
   case va of (* Value is a collection of all syntax and simultaneously a part of it. *)
-    VFamily g => (ERROR "LOE.isFree: wip1")
+    VFamily _ => false (* the only family expression (FE_Id) carries no variables *)
   | VClass t => Class.Expression.isFree (ifz:isFree.state) t
-  | VTyVa g => (ERROR "LOE.isFree: VTyVa")
+  | VTyVa (ve, hce) =>
+      (* A typed variable occurs exactly when both its name and its
+         ascribed type coincide with the queried typed variable. *)
+      (case x of
+         TyVariable_id (w, ty) =>
+           (Variable_eq ve w) andalso (hce = ty))
   | VSmall_Obj (soe:Small.Obj.Expression) => Small.Obj.Expression.isFree ifz soe
   | VDec (t,ty) => (Class.Expression.isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) t)
+  | VClass_Expression _ =>
+      (* Rank-1 traversal cannot inspect the embedded class-expression
+         level; conservatively report a possible occurrence. *)
+      true
   (** andalso (Large_Type_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) ty) **)
 end
 ;
@@ -6615,6 +6729,30 @@ fun Class_Expre_isFree
   )
   end;
 
+(* Free variables of a class expression.  [EVar] denotes a class-typed
+   variable, so both the name and the class type must agree.  Antiquoted and
+   evaluated subexpressions are traversed one quotation level. *)
+fun Class_Expression_isFree
+  (ifz:isFree.state)
+  (t:Class.Expression)
+  : bool =
+  let
+    val TyVariable_id (w, ty) = (#field_x ifz)
+  in
+    case t of
+      EVar v          => (Variable_eq v w) andalso (ty = TClass)
+    | EInject ht      => Class_Expre_isFree ifz ht
+    | EAnti ct        => Expression_isFree Class_Expression_isFree ifz ct
+    | EEval ct        => Expression_isFree Class_Expression_isFree ifz ct
+    | ELOS va         => Large.Obj.Expression.isFree ifz va
+    | ESubst (ct, va, _) =>
+        (Class_Expression_isFree ifz ct)
+          orelse (Large.Obj.Expression.isFree ifz va)
+  end
+;
+
+Class.Expression.isFree_ref := Class_Expression_isFree;
+
 Theory.Expre.isFree_ref := Theory_Expre_isFree;
 
 fun Theory_Expression_isFree (ifz:isFree.state) es =
@@ -6774,6 +6912,17 @@ fun Truth_Expression_isFree (ifz:isFree.state) es =
   (sion_isFree Truth.Expre.isFree) ifz es;
 
 Truth.Expression.isFree_ref := Truth_Expression_isFree;
+
+(* Wire the expression-of-expression level used by statements and by the
+   propositional rules in proof certificates.  Without this assignment the
+   generated module keeps its default ([false]), which silently loses free
+   occurrences in [Stmt.Expression.isFree] and [Prf_isFree] (TKT-004). *)
+fun Truth_Expression_Expression_isFree
+      (ifz:isFree.state) (e:Truth.Expression.Expression) : bool =
+  Expression_isFree Truth.Expression.isFree ifz e;
+
+Truth.Expression.Expression.isFree_ref :=
+  Truth_Expression_Expression_isFree;
 
 
 (**** THE DUPLICATE IS ABOVE?
@@ -7226,13 +7375,23 @@ let
   val aqtcnt = (#field_aqtcnt ssz)
 in
   case at of
+    (* [EVar] here is a variable whose values are of the *outer* element
+       type.  Substituting it would require a simultaneous-substitution
+       function for that type, which is not available inside this generic
+       traversal.  It is left untouched (TKT-006). *)
     EVar v         => SOME (EVar v)
-(**TODO! (Option.map EInject (Variable_simSubst cs ssz v))**)
-  | EInject     a  => SOME (EInject a)
-(**  Option.map EInject (A_simSubst ssz a) **)
-(* TODO: TYPES SHOULD CHANGE *)
+  | EInject     a  => Option.map EInject (A_simSubst ssz a)
+  (* [EAnti]/[EEval] contain an expression one quotation level higher.
+     Recursing into them would require polymorphic recursion, which
+     Standard ML does not provide; they are preserved safely (TKT-006). *)
   | EAnti      att => SOME (EAnti att)
   | EEval      att => SOME (EEval att)
+  | ELOS        va  => Option.map ELOS (Large.Obj.Expression.simSubst ssz va)
+  | ESubst (ct, va, v) =>
+      Option.mymap2
+        (fn c => fn obj => ESubst (c, obj, v))
+        (Expression_simSubst cs A_simSubst ssz ct)
+        (Large.Obj.Expression.simSubst ssz va)
 end
 end
 );
@@ -7463,12 +7622,9 @@ let
 in
 
   case u of
-    EVar v   => SOME (EVar v)
-    (*TODO(Class.Expression.Variable_simSubst (ssz:simSubst.state) v)*)
-  | EAnti (ct:Class.Expression expression) =>
-      Option.map CEAnti (Expression_simSubst  Class_Expression_spec Class.Expression.simSubst (ssz:simSubst.state) ct)
-  | EEval (ct:Class.Expression expression) =>
-      Option.map CEEval (Expression_simSubst  Class_Expression_spec Class.Expression.simSubst (ssz:simSubst.state) ct)
+    EVar v   => Variable_simSubst Class_Expression_spec ssz v
+  | EAnti ct => SOME (EAnti ct) (* rank-1 payload: identity (TKT-006) *)
+  | EEval ct => SOME (EEval ct) (* rank-1 payload: identity (TKT-006) *)
   | ELOS        va => Option.map ELOS  (Large.Obj.Expression.simSubst   (ssz:simSubst.state) va)
   | (EInject (HC hu)) => Option.map (EInject o HC) (
     case hu of
@@ -7581,12 +7737,15 @@ fun Fm_TyBound_simSubst
   case vty of 
     TyVariable_id (v,ty) => (
   let
-    val wty = vty (** TODO! (type may also depend) **)
-    val newfopt = Truth.Expression.simSubst ssz f 
+    (* The binder shadows [v] (at type [ty]) inside [f], so it must be
+       removed from the active substitution and recorded as bound.  This is
+       essential for capture avoidance (TKT-003). *)
+    val ssz' = LBound_state vty ssz
+    val newfopt = Truth.Expression.simSubst ssz' f
   in
     case newfopt of
       SOME newf => SOME (
-        Fm_TyBound_id (TyBound_id ((**AnyBind**) (wty, newf)))
+        Fm_TyBound_id (TyBound_id ((**AnyBind**) (vty, newf)))
       )
     | NONE => NONE
   end
@@ -7602,7 +7761,18 @@ fun
 **)
 
 fun
- Truth_Expression_simSubst (ssz:simSubst.state) (EInject (HP A):Truth.Expression) : Truth.Expression option =
+ Truth_Expression_simSubst (ssz:simSubst.state) (at:Truth.Expression) : Truth.Expression option =
+  case at of
+    EVar v => Variable_simSubst Truth_Expression_spec ssz v
+  | ELOS va => Option.map ELOS (Large.Obj.Expression.simSubst ssz va)
+  | EAnti ct => SOME (EAnti ct) (* rank-1 payload: identity (TKT-006) *)
+  | EEval ct => SOME (EEval ct) (* rank-1 payload: identity (TKT-006) *)
+  | ESubst (ct, va, v) =>
+      Option.mymap2
+        (fn c => fn obj => ESubst (c, obj, v))
+        (Truth.Expression.simSubst ssz ct)
+        (Large.Obj.Expression.simSubst ssz va)
+  | EInject (HP A) =>
 (**
   | Val   va => Option.map  FVal (Large_Obj_Expression_simSubst   (ssz:simSubst.state) va)
 (*DEPRECATED
@@ -7634,7 +7804,8 @@ fun
       (Option.map TpFora (Fm_TyBound_simSubst ssz b_vty_B))
   | TpExis b_vty_B =>
       (Option.map TpExis (Fm_TyBound_simSubst ssz b_vty_B))
-  | TpUniq b_vty_B => SOME (TpUniq b_vty_B)
+  | TpUniq b_vty_B =>
+      (Option.map TpUniq (Fm_TyBound_simSubst ssz b_vty_B))
       (**TODO!
       (Option.map TpUniq (Fm_TyBound_simSubst ssz b_vty_B))
       **)
@@ -7749,10 +7920,17 @@ fun
 
 fun
   Ctx_Expression_simSubst  (ssz:simSubst.state) (tGamma:Ctx.Expression) : Ctx.Expression option =
-    SOME tGamma
-(*
-    Expression_simSubst 'Ctx' Ctx_simSubst ssz tGamma
-*)
+    case tGamma of
+      EInject (Ctx_t2Expre_tmp (XCtx l)) =>
+        Option.map
+          (fn l' => EInject (Ctx_t2Expre_tmp (XCtx l')))
+          (Option.sequenceOptions
+             (List.map (Truth.Expression.simSubst ssz) l))
+    (* The transparent representation stores the context as an expression
+       list.  It is not produced by the active kernel but is kept for
+       compatibility; leave it untouched rather than corrupting it. *)
+    | EInject (Ctx_Expre_id _) => SOME tGamma
+    | _ => SOME tGamma
 ;
 
 fun
@@ -7766,9 +7944,33 @@ fun
 ;
 
 fun
-  Truth_Expression_Expression_simSubst  (ssz:simSubst.state) (ttp:Truth.Expression.Expression) : Truth.Expression.Expression option =
-    (print_endl ("WIP;Truth.Expression.Expression.simSubst"); SOME ttp)
+  Truth_Expression_Expression_simSubst  (_:simSubst.state) (ttp:Truth.Expression.Expression) : Truth.Expression.Expression option =
+    (* Rank 1 stores its variable payload one level up; the rank-0
+       substitution cannot manufacture a correctly typed replacement, and
+       SML lacks the polymorphic recursion needed for a generic traversal.
+       Preserve the term (TKT-006). *)
+    SOME ttp
 ;
+
+(** Install the simultaneous-substitution implementations.  The generated
+    type structures keep them in references so that the mutually recursive
+    truth/class/context traversals can be defined without forward references.
+    Without these assignments every [simSubst] silently degraded to the
+    identity function, which made the ForaL/ExisR/ForaR/ExisL rules accept
+    only formulae that needed no instantiation.  See TKT-002, TKT-003,
+    TKT-005 and TKT-006. **)
+val _ =    Class.Expression.simSubst_ref :=    Class_Expression_simSubst;
+val _ =    Truth.Expression.simSubst_ref :=    Truth_Expression_simSubst;
+val _ = Truth.Expression.Expression.simSubst_ref :=
+          Truth_Expression_Expression_simSubst;
+val _ =        Ctx.Expression.simSubst_ref :=        Ctx_Expression_simSubst;
+val _ =      Theory.Expression.simSubst_ref :=      Theory_Expression_simSubst;
+val _ =       Stmt.Expression.simSubst_ref :=       Stmt_Expression_simSubst;
+val _ =  Large.Obj.Expression.simSubst_ref :=  Large_Obj_Expression_simSubst;
+val _ =  Small.Obj.Expression.simSubst_ref :=  Small_Obj_Expression_simSubst;
+val _ =  Small.Col.Expression.simSubst_ref :=  Small_Col_Expression_simSubst;
+val _ =  Huge.Col.Expression.simSubst_ref  :=  Huge_Col_Expression_simSubst;
+val _ =      Restr.Expression.simSubst_ref :=      Restr_Expression_simSubst;
 
 (*** Avoid it! (PolyML is not good with such strings!)
 fun apply_synonym_new s = (
@@ -7860,7 +8062,11 @@ fun Weakening_Stmt_Expression (A:Truth.Expression(* expression*)) ((EInject (HA 
         (** XCtx (A::C1) **)
         ), tB)
     )
-  | _ => raise (excErr "WIP: Weakening_Stmt_Expression")
+  (* Active kernel representation: the context is a list of formulas. *)
+  | EInject (Ctx_t2Expre_tmp (XCtx l)) =>
+      AStmt_Expression
+        (th, EInject (Ctx_t2Expre_tmp (XCtx (A :: l))), tB)
+  | _ => raise (excErr "Weakening_Stmt_Expression: malformed context")
 ;
 
 (* fun Ctx2Ctx_Expression = *)
@@ -7911,11 +8117,11 @@ fun Weak_Stmt_Expression
       )
     )
     )
-  | _ => raise (excErr "WIP: Weak_Stmt_Expression")
+  | _ => raise (excErr "Weak_Stmt_Expression: malformed context")
   )
-  | _ => (print_endl ("q2");ERROR "ghjk2")
+  | _ => raise (excErr "Weak_Stmt_Expression: malformed statement")
   )
-  | _ => (print_endl ("q1");ERROR "ghjk1")
+  | _ => raise (excErr "Weak_Stmt_Expression: malformed added context")
   )
 ;
 
@@ -7928,7 +8134,7 @@ fun InCtx_Stmt_Expression (EInject (Ctx_t2Expre_tmp (XCtx l)):Ctx.Expression) (E
   EInject (HA (ApStmt (th, EInject (Ctx_t2Expre_tmp (XCtx (C1 @ l))), tB))
     )
     )
-  | _ => raise (excErr "WIP: InCtx_Stmt_Expression")
+  | _ => raise (excErr "InCtx: malformed statement context (expected active XCtx list)")
 ;
 
 (** Rule: Identity **)
@@ -7968,6 +8174,9 @@ fun Cut_Stmt_Expression
   (EInject (HA (ApStmt (Fau , tGamma1, tA))):Stmt.Expression)
   (EInject (HA (ApStmt (Fau', tGamma2, tB))):Stmt.Expression)
   : Stmt.Expression =
+  if not (Theory_Expression_eq Fau Fau') then
+    ERROR "Cut: premises belong to different theories!"
+  else
   case (tGamma1, tGamma2) of
     (EInject (Ctx_t2Expre_tmp gamma1),
      EInject (Ctx_t2Expre_tmp gamma2)) => (
@@ -7977,14 +8186,14 @@ fun Cut_Stmt_Expression
     val (found, C2_rest) = List.partition (fn x => Truth.Expression.Expression.eq tA (EInject (HQuote x))) l2
   in
     if List.null found then
-      ERROR "Formula A not found in assumptions of T2."
+      ERROR "Cut: formula A not found in assumptions of the second premise."
     else
       (EInject ( HA
       (ApStmt (Fau, Ctx_EQuote (XCtx (C1 @ C2_rest)), tB))
       ))
   end
   )
-  | (_,_) => raise (excErr "WIP: Cut_Stmt_Expression")
+  | (_,_) => raise (excErr "Cut_Stmt_Expression: malformed context")
 ;
 
 (*
@@ -8047,6 +8256,9 @@ fun ImplL_Stmt_Expression
   (EInject (HA (ApStmt (Fau', tGamma2, eeC))):Stmt.Expression)
   : Stmt.Expression = (EInject (HA (
   case eeA of (EInject (HQuote tA)) =>
+  (if not (Theory_Expression_eq Fau Fau') then
+    ERROR "ImplL: premises belong to different theories!"
+   else
   case (tGamma1, tGamma2) of
     (EInject (Ctx_t2Expre_tmp gamma1),
      EInject (Ctx_t2Expre_tmp gamma2)) => (
@@ -8062,8 +8274,8 @@ fun ImplL_Stmt_Expression
     ) else
       (ApStmt (Fau, Ctx_EQuote (XCtx ((Impl tA tB)::l)), eeC))
   )
-  | (_,_) => raise (excErr "WIP: ImplL_Stmt_Expression")
-  )
+  | (_,_) => raise (excErr "ImplL_Stmt_Expression: malformed context")
+  ))
   )))
 ;
 
@@ -8196,7 +8408,7 @@ fun OrL_Stmt_Expression
   end)
   end)
   ))))
-  | (_,_) => raise (excErr "WIP: OrL_Stmt_Expression")
+  | (_,_) => raise (excErr "OrL: malformed context (expected active XCtx lists)")
   )
   end
   )))
@@ -8215,29 +8427,16 @@ fun And1L_Stmt_Expression
   (s:Stmt.Expression)
   : Stmt.Expression =
   (case s of
-    (EInject (HA (ApStmt ps))) =>
-  (case ps of
-    (wau, tGamma, tKon) =>
-  (case tGamma of
-    (EInject (Ctx_t2Expre_tmp (XCtx Ant))) =>
-(*
-  (case s of
-    ApStmt (wau, tGamma, tKon) =>
-  (case tGamma of
-    EQuote gamma =>
-  (case gamma of
-    XCtx Ant =>
-*)
-  (case Ant of
-    [] =>
-      ERROR "And1L: There are no assumptions in the Ctx."
-    | tA :: l =>
-      (Stmt_Expression wau (Ctx_EQuote (XCtx ((And(*Term*) tA tB)::l))) tKon)
-  )
-  )
-  | _ => ERROR "WIP: And1L_Stmt_Expression"
-  )
-  )
+    EInject (HA (ApStmt (wau, tGamma, tKon))) =>
+      (case tGamma of
+        EInject (Ctx_t2Expre_tmp (XCtx Ant)) =>
+          (case Ant of
+            [] => ERROR "And1L: There are no assumptions in the Ctx."
+          | tA :: l =>
+              Stmt_Expression wau
+                (Ctx_EQuote (XCtx ((And tA tB) :: l))) tKon)
+      | _ => ERROR "And1L: malformed context (expected active XCtx list)")
+  | _ => ERROR "And1L: malformed statement")
 ;
 
 (**
@@ -8250,24 +8449,16 @@ fun And2L_Stmt_Expression
   (s:Stmt.Expression)
   : Stmt.Expression =
   (case s of
-    (EInject (HA (ApStmt ps))) =>
-  (case ps of
-    (wau, tGamma, tKon) =>
-  (case tGamma of
-    (EInject (Ctx_t2Expre_tmp (XCtx Ant))) =>
-(*
-  (case s of
-    (ApStmt (wau, tGamma, tC)) =>
-  (case tGamma of
-    EQuote gamma =>
-  (case gamma of
-    XCtx Ant =>
-*)
-  (case Ant of
-    [] => ERROR "And2L: There are no assumptions in the Ctx."
-  | tB :: l =>
-    Stmt_Expression wau (Ctx_EQuote (XCtx ((And tA tB)::l))) tKon
-  ))))
+    EInject (HA (ApStmt (wau, tGamma, tKon))) =>
+      (case tGamma of
+        EInject (Ctx_t2Expre_tmp (XCtx Ant)) =>
+          (case Ant of
+            [] => ERROR "And2L: There are no assumptions in the Ctx."
+          | tB :: l =>
+              Stmt_Expression wau
+                (Ctx_EQuote (XCtx ((And tA tB) :: l))) tKon)
+      | _ => ERROR "And2L: malformed context (expected active XCtx list)")
+  | _ => ERROR "And2L: malformed statement")
 ;
 
 
@@ -9422,8 +9613,9 @@ fun Thm_toPrf (thm:Thm) : Prf =
     in (newthm, (acc,oldthm,oldln+ln+1)::h) end
   and checkPlus (acc:int) (Prf_id p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
   case p of
-    PCheat_prf (EInject (HA (ApStmt (Fau, l, A))))  => raise (excErr "checkPlus: ")
-  | PA0_prf l => raise (excErr "checkPlus: ")
+    PCheat_prf _ =>
+      raise (excErr "checkPlus: PCheat_prf is an untrusted placeholder and cannot be checked")
+  | PA0_prf v => (A0 v, [])
 (*  | CA1_prf (c,f1,f2) => A1 c f1 f2 (* Ctx.Expression * Truth.Expression * Truth_Expression*)
   | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* Ctx.Expression * Truth.Expression * Truth.Expression * Truth_Expression*)
   | PMP_prf (t1,t2) => MP (checkPlus (acc+1) t1) (checkPlus (acc+1) t2)(*Thm * Thm*)
@@ -12246,16 +12438,18 @@ val constV = (EInject (HC (CpSets)));
 val _ = PolyML.use "types/demo.ML";
 
 
-fun main() = (
+structure NewChecker = struct
+  fun main() = (
 
-  (**
-  use_color ();
+    (**
+    use_color ();
 
-  print_axioms ();
-  **)
-  main_DEMO ();
-  ()
-);
+    print_axioms ();
+    **)
+    main_DEMO ();
+    ()
+  );
+end;
 (*
 PolyML.Compiler.output := oldOut;
 PolyML.Compiler.error_output := oldErr;

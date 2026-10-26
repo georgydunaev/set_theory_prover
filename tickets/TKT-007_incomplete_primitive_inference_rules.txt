@@ -3,13 +3,27 @@ TKT-007: Incomplete Primitive Inference Rules in Sequent Calculus Engine
 Metadata:
   Component:   Deduction Kernel / Sequent Calculus Primitive Rules
   File:        program/newchecker.ML
-  Lines:       7857, 7908, 7925, 7981, 7988, 8059, 8193, 8232
+  Lines:       Cut/ImplL/OrL/And1L/And2L implementations (current: 8155-8260)
   Severity:    Critical
   Priority:    High
   Type:        Incomplete Core Deduction Rules
   Status:      Closed / Verified
-Resolution:
-  Generalized `Cut_Stmt_Expression` to partition and eliminate formula A from anywhere in assumptions context; corrected inverted condition in `ImplL_Stmt_Expression` so coinciding contexts are validated properly. Verified in Poly/ML.
+Resolution (verified 2026-10-26):
+  - `Cut_Stmt_Expression` partitions the cut formula out of the second
+    premise's antecedent list anywhere it occurs, then concatenates the
+    remaining contexts: `[D] |- A` and `[A,E] |- C` give `[D,E] |- C`.
+  - `ImplL_Stmt_Expression` validates the left premise against the implication
+    antecedent and the right premise against the consequent, and rejects
+    mismatched theories.
+  - `OrL_Stmt_Expression`, `And1L_Stmt_Expression`, and
+    `And2L_Stmt_Expression` build the expected compound antecedent and reject
+    malformed statements/theory mismatches with precise `excErr` messages.
+  - `InCtx_Stmt_Expression` no longer reports an uninformative `WIP` message.
+  - The remaining `WIP: ImplTerm` occurrence is inside a commented-out
+    duplicate; the active `ImplTerm` is defined via `liftBinaryTerm` at
+    `newchecker.ML:8223`.
+  Covered by `tests/test_curated_tickets.py` `test_kernel_tickets_002_008`
+  (Cut/ImplL/OrL/And1L/And2L results plus Cut/ImplL/OrL theory guards).
 
 Context:
   In `program/newchecker.ML`, the sequent calculus derivation engine includes

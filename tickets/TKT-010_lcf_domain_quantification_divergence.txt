@@ -10,6 +10,12 @@ Metadata:
   Status:      Closed / Verified
 Resolution:
   Eliminated non-terminating busy-beaver loop and unhandled type exception by replacing lcf.ML with a sound Milner LCF abstract theorem kernel.
+Verification (verified 2026-10-26):
+  `program/lcf.ML` now defines `LCFKernel` with no `get_type`, `default`,
+  `FORALL_num`, or infinite enumeration.  Generalization is guarded by the
+  eigenvariable condition, substitution is capture-avoiding, and the signature
+  keeps `thm` abstract.  `tests/test_lcf_kernel_soundness.py` passes, and the
+  file loads cleanly with the colors prelude in Poly/ML.
 
 Context:
   In `program/lcf.ML`, universal quantification over domains uses type

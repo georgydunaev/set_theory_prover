@@ -68,13 +68,13 @@ Resolution (verified 2026-10-26):
   4. Added `tests/test_andr_tactic.py`, which checks the active wiring and
      exercises Poly/ML directly: it proves `A |- A /\ A` with `AndR`,
      confirms the result is `Prf_id (PAndR_prf (p1, p2))`, exercises
-     `AndR_tac` end-to-end, and verifies that differing antecedents raise
-     `excErr`.
+     `AndR_tac` end-to-end, and verifies that differing antecedents and
+     theories raise `excErr`.
 
 Verification:
   python3 -m unittest tests.test_andr_tactic -v                 -> 2 tests OK
   python3 -m unittest tests.test_commented_blocks_audit \
       tests.test_andr_tactic tests.test_sml_modules \
       tests.test_verified_theorems -v                           -> 13 tests OK
-  python3 -m unittest discover -s tests -p 'test_*.py'         -> 75 tests OK
+  python3 -m unittest discover -s tests -p 'test_*.py'         -> 79 tests OK
   Poly/ML loads `program/newchecker.ML` cleanly (exit 0).

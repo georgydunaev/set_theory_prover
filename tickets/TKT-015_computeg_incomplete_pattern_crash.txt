@@ -2,17 +2,22 @@ TKT-015: Incomplete Pattern Coverage in computeG Normalization Engine
 ================================================================================
 Metadata:
   Component:   Evaluation Engine / Beta Normalization
-  File:        program/lang.ML
-  Lines:       67-84
+  File:        program/approaches/lambda_calculus_strings/lang.ML
+  Lines:       112-128
   Severity:    High
   Priority:    Medium
   Type:        Crash Bug / Unhandled Head Normal Form
   Status:      Closed / Verified
-Resolution:
-  Eliminated "terra incognito" crash in `computeG` inside `lang.ML` by adding normal form handlers for neutral terms and applications with variable heads.
+Resolution (verified 2026-10-26):
+  `computeG` now reduces beta-redexes recursively and treats every other head
+  (variables, constructors, and neutral applications) as a normal form:
+  `| _ => app (e1', e2')`.  The "terra incognito" exception is gone.
+  Regression coverage: `tests/test_curated_tickets.py`
+  `test_language_and_equality_tickets_011_015_018` evaluates the open term
+  `(f x) y` and checks that it remains neutral.
 
 Context:
-  In `program/lang.ML`, the function `computeG` computes normal forms for
+  In `program/approaches/lambda_calculus_strings/lang.ML`, the function `computeG` computes normal forms for
   expressions in the generalized expression type `GExpr`:
 
     fun computeG (e: (''value,''type) GExpr) : (''value,''type) GExpr =

@@ -3,12 +3,18 @@ TKT-003: Unsound Variable Capture: Fm_TyBound_isFree Stub Returns False
 Metadata:
   Component:   Free Variable Analyzer / Type Variable Binding
   File:        program/newchecker.ML
-  Lines:       6666
+  Lines:       6805-6810
   Severity:    Critical
   Priority:    High
   Type:        Soundness Vulnerability / Incomplete Logic
   Status:      Closed
-  Resolution:  Implemented Fm_TyBound_isFree with variable shadowing check against #field_x ifz.
+  Resolution (verified 2026-10-26):
+               `Fm_TyBound_isFree` at `newchecker.ML:6805-6810` returns
+               `false` when the binder's typed variable equals `#field_x ifz`
+               (shadowing) and otherwise traverses the body with
+               `Truth.Expression.isFree`.  Covered by
+               `tests/test_curated_tickets.py` `test_kernel_tickets_002_008`
+               (bound `x` hides `x`, while bound `z` does not hide `x`).
 
 Context:
   In `program/newchecker.ML` at line 6666, the function checking whether a type

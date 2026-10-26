@@ -25,7 +25,7 @@ end;
 
 Set.empty;
 
-fun main() = (
+fun set_main() = (
   print_endl "main_begin";
   (let
   in

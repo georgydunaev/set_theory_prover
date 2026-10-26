@@ -18,6 +18,13 @@ This directory contains 20 comprehensive, verified tickets (`TKT-001` through `T
    - Sequent substitution no-op in `Ctx_Expression_simSubst` violating deduction soundness.
 
 ## Index of Tickets
+All twenty tickets below were re-audited against the active tree and closed on
+2026-10-26.  Each ticket file ends with the exact regression test or Poly/ML
+command used for verification; the consolidated suite is
+`tests/test_curated_tickets.py`.  Full run:
+`python3 -m unittest discover -s tests -p 'test_*.py'` -> 79 tests OK, and the
+monolithic obelisk verifies 42/42 theorems.
+
 - **TKT-001**: Unimplemented `AndR` Prover Tactic and Type Mismatch in Active Checker (`newchecker.ML:9101`)
 - **TKT-002**: Missing Substitution Cases for Core Set Operations in `simSubst` (`newchecker.ML:7520-7526`)
 - **TKT-003**: Unsound Variable Capture: `Fm_TyBound_isFree` Stub Returns False (`newchecker.ML:6666`)

@@ -13,7 +13,8 @@ The test also verifies that:
   * the exported proof object is `Prf_id (PAndR_prf (p1, p2))`,
   * the `AndR_tac` tactic produces the two expected subgoals and validates
     them back into the conjunction goal,
-  * mismatched antecedents are rejected with `excErr`,
+  * mismatched antecedents and mismatched theories are rejected with
+    `excErr`,
   * no stale `raise (exc "wiwiwi")` stub remains in the active checker or
     its historical mirrors.
 """
@@ -111,6 +112,14 @@ val rejected =
   handle excErr _ => true;
 val _ = if rejected then ()
         else raise Fail "AndR accepted premises with different contexts";
+
+(* Same antecedent, different theory: the theory guard must reject it. *)
+val thQau = Ident (EInject (HI IpQau)) A;
+val rejectedTheory =
+  (AndR thA thQau; false)
+  handle excErr _ => true;
+val _ = if rejectedTheory then ()
+        else raise Fail "AndR accepted premises from different theories";
 
 print "[ANDR_TKT_001_VERIFIED]\n";
 OS.Process.exit OS.Process.success;

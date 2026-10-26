@@ -3,13 +3,25 @@ TKT-008: Incomplete Proof Reconstruction and Extended Checker (checkPlus)
 Metadata:
   Component:   Independent Proof Certificate Validator / Kernel Verification
   File:        program/newchecker.ML
-  Lines:       9422-9457 (in checkPlus)
+  Lines:       9614-9795 (in checkPlus)
   Severity:    High
   Priority:    High
   Type:        Incomplete Verification Kernel / Missing Handlers
   Status:      Closed / Verified
-Resolution:
-  Implemented full proof certificate validation for all propositional constructors in `checkPlus` (PAnd1L, PAnd2L, PAndR, POr1R, POr2R, POrL, PNegR, PNegL). Verified in Poly/ML.
+Resolution (verified 2026-10-26):
+  `checkPlus` at `newchecker.ML:9614-9795` now dispatches every constructor
+  listed in this ticket:
+  - `PA0_prf v => (A0 v, [])`;
+  - `PAnd1L_prf`, `PAnd2L_prf`, `PAndR_prf`, `POr1R_prf`, `POr2R_prf`,
+    `POrL_prf`, `PNegR_prf`, `PNegL_prf` are checked recursively and rebuilt
+    through the corresponding trusted rule;
+  - `PCheat_prf` is explicitly rejected as an untrusted placeholder
+    (`excErr "checkPlus: PCheat_prf is an untrusted placeholder and cannot be checked"`).
+  Structural rules (`PMP`, `PCut`, `PImplL`), quantifier rules, and the
+  remaining axiom constructors are also wired; the final `_` only catches
+  genuinely unknown constructors.
+  Covered by `tests/test_curated_tickets.py` `test_kernel_tickets_002_008`
+  (valid `A0` proof accepted, `PCheat_prf` rejected).
 
 Context:
   In `program/newchecker.ML`, the function `checkPlus` serves as an independent,

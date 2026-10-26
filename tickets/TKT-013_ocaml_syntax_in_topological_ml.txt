@@ -8,6 +8,15 @@ Metadata:
   Priority:    High
   Type:        Language Dialect Incompatibility / Syntax Error
   Status:      Closed
+Resolution (verified 2026-10-26):
+  `program/libs/topological.ML` is now idiomatic Standard ML: `val`/`fun`
+  bindings, `case ... of`, `fn`, `handle`, `List.foldl`, and an SML association
+  lookup.  `toposort ()` raises on cyclic input and returns a reversed
+  dependency order otherwise.  `program/libs/000_use_all_libs.ML` loads the
+  file.  Covered by `tests/test_curated_tickets.py`
+  `test_debrujin_and_topological_tickets_012_013`, which calls `toposort ()`
+  and checks 15 unique nodes.  (The sample graph contains self-dependencies,
+  removed by `remove_self`, so the result is acyclic.)
 
 Context:
   In `program/libs/topological.ML`, a topological sorting algorithm is included

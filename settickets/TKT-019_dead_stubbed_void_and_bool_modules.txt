@@ -10,6 +10,11 @@ Metadata:
   Status:      Closed / Verified
 Resolution:
   Implemented foundational `Void.ML` (with uninhabited datatype `Absurd` and ex falso elimination `Void.elim`) and `Bool.ML` (with `BoolVal`, boolean logic operations, and `Bool_t`). Verified in Poly/ML.
+Verification (verified 2026-10-26):
+  `poly --use types/Void.ML --use types/Bool.ML` (run from `program/`) exits 0.
+  `Void` is sealed by `VoidSig` (`type t`, `val elim : t -> 'a`) and is
+  uninhabited up to its recursive constructor; `BoolModule` provides total
+  `not`, `andb`, and `orb`.  The full Python regression suite also passes.
 
 Context:
   In `program/types/`, `Void.ML` and `Bool.ML` are supposed to define fundamental

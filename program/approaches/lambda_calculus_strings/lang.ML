@@ -49,6 +49,41 @@ datatype ('value,'type) GExpr =
 | app of (('value,'type) GExpr) * (('value,'type) GExpr)
 ;
 
+(* All variable/binder names occurring in a term.  Used only to choose a
+   fresh name, so over-approximating is harmless. *)
+fun namesG (e:('value,'type) GExpr) : Name list =
+  case e of
+    var (s,_) => [s]
+  | con _ => []
+  | abs ((s,_),body) => s :: namesG body
+  | app (e1,e2) => namesG e1 @ namesG e2
+;
+
+(* Free typed variables of a term.  A binder removes only the occurrences
+   with the same name *and* the same type. *)
+fun freeVarsG (e:(''value,''type) GExpr) : (''type Vari) list =
+  case e of
+    var (s,ty) => [(s,ty)]
+  | con _ => []
+  | abs ((s,ty),body) =>
+      List.filter
+        (fn (n,t) => not (n=s andalso t=ty))
+        (freeVarsG body)
+  | app (e1,e2) => freeVarsG e1 @ freeVarsG e2
+;
+
+fun freshName (base:string) (avoid:Name list) : Name =
+  let
+    fun loop i =
+      let val n = base ^ Int.toString i
+      in
+        if List.exists (fn m => m = n) avoid then loop (i+1) else n
+      end
+  in
+    loop 0
+  end
+;
+
 fun substitute (w,ty) x u = (
   case u of
     var (s,ty') => if (w=s) andalso (ty=ty') then x else var (s,ty')
@@ -56,6 +91,17 @@ fun substitute (w,ty) x u = (
   | abs ((s,ty'),e) => (
     if (w=s) andalso (ty=ty') then
       abs((s,ty'),e)
+    else if List.exists (fn (n,t) => n=s andalso t=ty') (freeVarsG x) then
+      (* [x] has a free occurrence of the binder, so renaming is needed to
+         avoid capturing it.  The fresh name avoids every name in both the
+         replacement and the whole term. *)
+      let
+        val avoid = namesG x @ namesG u
+        val s' = freshName (s ^ "'") avoid
+        val e' = substitute (s,ty') (var (s',ty')) e
+      in
+        abs((s',ty'), substitute (w,ty) x e')
+      end
     else
       abs((s,ty'),substitute (w,ty) x e)
     )

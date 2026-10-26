@@ -1,6 +1,7 @@
 (** rlwrap poly --use newchecker.ML **)
 PolyML.use "fun";
 PolyML.use "errorhandling";
+PolyML.use "colors";
 PolyML.use "unicodedefs";
 PolyML.use "nat";
 PolyML.use "main";
@@ -23,9 +24,12 @@ datatype Exp =
 
 fun App x y = CApp (x,y);
 
-val zero = ze;
-val one = su zero;
-val two = su one;
+val zero = nat.zero;
+val one = nat.succ zero;
+val two = nat.succ one;
+
+fun natFromInt (n:int) : nat =
+  if n <= 0 then zero else nat.succ (natFromInt (n - 1));
 
 val id  = Lam (Var zero);
 val fst = Lam (Lam (Var one));
@@ -37,8 +41,8 @@ val tst = App id fst;
 
 fun pred (n:nat) : nat =
   case n of
-    ze => raise (excErr "Nat: zero minus one?")
-  | su y => y
+    nat.zero => raise (excErr "Nat: zero minus one?")
+  | nat.succ y => y
 ;
 
 (* Proper de Bruijn variable shifting above cutoff *)
@@ -46,7 +50,7 @@ fun shift_exp (d:int) (cutoff:int) (e:Exp) : Exp =
   case e of
     Var n =>
       let val idx = Nat.toInt n in
-        if idx >= cutoff then Var (Nat.fromInt (idx + d)) else Var n
+        if idx >= cutoff then Var (natFromInt (idx + d)) else Var n
       end
   | Lam m => Lam (shift_exp d (cutoff + 1) m)
   | CApp (e1, e2) => CApp (shift_exp d cutoff e1, shift_exp d cutoff e2)
@@ -58,7 +62,7 @@ fun subst_exp (repl:Exp) (target:int) (e:Exp) : Exp =
     Var n =>
       let val idx = Nat.toInt n in
         if idx = target then shift_exp target 0 repl
-        else if idx > target then Var (Nat.fromInt (idx - 1))
+        else if idx > target then Var (natFromInt (idx - 1))
         else Var n
       end
   | Lam m => Lam (subst_exp repl (target + 1) m)

@@ -2,17 +2,24 @@ TKT-014: Type Substitution Corruption and Variable Capture in lang.ML
 ================================================================================
 Metadata:
   Component:   AST Transformation / Lambda Engine
-  File:        program/lang.ML
-  Lines:       53-64 (inside substitute function)
+  File:        program/approaches/lambda_calculus_strings/lang.ML
+  Lines:       45-110 (inside substitute function)
   Severity:    Critical
   Priority:    High
   Type:        Soundness Hole / Type Corruption
   Status:      Closed / Verified
-Resolution:
-  Fixed type corruption in `substitute` in `lang.ML` by preserving binder type `ty'` across both branches of abstraction traversal.
+Resolution (verified 2026-10-26):
+  `substitute` now preserves the binder's own type `ty'` on both branches and
+  performs capture-avoiding substitution: it computes `freeVarsG`/`namesG`,
+  generates a fresh name when the replacement contains the binder, alpha-renames
+  the bound variable, and then substitutes.  Regression coverage:
+  `tests/test_curated_tickets.py` `test_language_and_equality_tickets_011_015_018`
+  checks binder-type preservation, alpha-renaming for
+  `(\y. x)[x := y] -> (\y'. y)`, and ordinary substitution under an unrelated
+  binder.
 
 Context:
-  In `program/lang.ML`, the function `substitute` performs capture-avoiding
+  In `program/approaches/lambda_calculus_strings/lang.ML`, the function `substitute` performs capture-avoiding
   substitution of term `x` for variable `(w, ty)` within expression `u`:
 
     fun substitute (w,ty) x u = (

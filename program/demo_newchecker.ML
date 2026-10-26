@@ -8020,12 +8020,14 @@ val Fau = CEncFau;
 *)
 
 
-fun main() = (
-  use_color();
-  (*main_DEMO ();*)
+structure DemoNewChecker = struct
+  fun main() = (
+    use_color();
+    (*main_DEMO ();*)
 
-  ()
-);
+    ()
+  );
+end;
 
 (* *********************)
 
