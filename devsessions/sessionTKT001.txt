@@ -1,0 +1,57 @@
+TKT-001 COMPLETION SUMMARY — AndR prover tactic / checker verification
+======================================================================
+Date:     2026-10-26
+Ticket:   tickets/TKT-001_prover_andr_unfinished.txt (Status: Closed)
+Area:     Proof Engine / Core Sequent Calculus Tactics
+
+Result
+------
+RESOLVED AND VERIFIED.  The live ThmWithPrf checker already exported AndR
+via `app o app (AndR_Stmt_Expression, AndR_prf)`; the reported
+`raise (exc "wiwiwi")` line belonged to the preserved, commented
+ThmWithoutPrf prototype.  The remaining stale markers/stubs and missing
+theory-consistency check have now been cleaned up.
+
+Changes
+-------
+1. program/newchecker.ML
+   - AndR_Stmt_Expression now calls
+     `assert_same_theories "AndR" wau1 wau2;`
+     before requiring identical antecedents.
+   - Removed the stale `(*** UNFINISHED!!! ***)` marker.
+   - Keeps the required conclusion `AndTerm tKon1 tKon2`; errors are
+     reported through `ERROR` (raises `excErr`).
+
+2. program/demo_newchecker.ML
+   program/DEPRECATED/newchecker_discontinued_higherorderversion.ML
+   program/approaches/early_checker_prototype/checker.ML
+   - Replaced the obsolete `wiwiwi` stubs with the local `AndR_stmt`
+     implementations so historical mirrors are internally consistent.
+
+3. tests/test_andr_tactic.py (new)
+   - Static check: no `wiwiwi` remains, active wiring is present, and the
+     theory guard is in place.
+   - Poly/ML runtime check: proves `A |- A /\ A` with AndR, verifies the
+     statement and `Prf_id (PAndR_prf (p1, p2))` proof object, exercises
+     AndR_tac end-to-end, and confirms mismatched antecedents raise excErr.
+
+4. tickets/TKT-001_prover_andr_unfinished.txt and
+   settickets/TKT-001_prover_andr_unfinished.txt
+   - Appended the resolution and verification record.
+
+Verification commands and results
+---------------------------------
+$ python3 -m unittest tests.test_andr_tactic -v
+  Ran 2 tests ... OK
+
+$ python3 -m unittest tests.test_commented_blocks_audit \
+      tests.test_andr_tactic tests.test_sml_modules \
+      tests.test_verified_theorems -v
+  Ran 13 tests ... OK
+  [PASS] Verified 42/42 theorems strictly as programs via DependentTypeChecker.
+
+$ poly -q --error-exit --use newchecker.ML   (cwd: program/)
+  exit 0; kernel loads cleanly.
+
+Note: dist/obelisk_unfolded.ML was already modified before this session and
+was intentionally left untouched.

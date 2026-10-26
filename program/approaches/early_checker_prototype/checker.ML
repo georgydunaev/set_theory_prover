@@ -2503,7 +2503,7 @@ struct
   val OrL = OrL_stmt;
   val And1L = And1L_stmt;
   val And2L = And2L_stmt;
-  val AndR = raise (excErr "wiwiwi")(*AndR_stmt*); (** WIP UNFINISHED **)
+  val AndR = AndR_stmt; (* TKT-001: wired, see AndR_stmt above *)
 
   val NegL = NegL_stmt;
   val NegR = NegR_stmt;

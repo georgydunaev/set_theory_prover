@@ -8278,7 +8278,8 @@ fun And2L_Stmt_Expression
 (l |- (A /\ B))
 **)
 
-(*** UNFINISHED!!! ***)
+(** Implemented; see TKT-001.  Both premises must live in the same theory
+    and have syntactically identical antecedents. **)
 fun AndR_Stmt_Expression
   (s1:Stmt.Expression)
   (s2:Stmt.Expression)
@@ -8298,13 +8299,8 @@ fun AndR_Stmt_Expression
   (case tGamma2 of
     (EInject (Ctx_t2Expre_tmp (XCtx Ant2))) =>
 
-(*
-  (case s1 of
-    (ApStmt (Fau, EQuote (XCtx l ), tA)) =>
-  (case s2 of
-    (ApStmt (Fau, EQuote (XCtx l'), tB)) =>
-*)
   (
+    assert_same_theories "AndR" wau1 wau2;
     if (Ant1=Ant2) then
       (Stmt_Expression wau1 (Ctx_EQuote (XCtx Ant1)) (AndTerm tKon1 tKon2))
     else

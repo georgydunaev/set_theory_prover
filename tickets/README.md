@@ -6,7 +6,7 @@ This directory contains 20 comprehensive, verified tickets (`TKT-001` through `T
 1. **Targeting Dead Commented Code**:
    OpenCode targeted `program/checker.ML` (e.g. lines 1172, 1445, 1478, 1608, 1893, 2504). In reality, lines 233 to 5173 (4,941 out of 5,176 lines) of `checker.ML` are enclosed in a single giant comment block `(******************** TO THE END! ... **********)` and are completely ignored by Poly/ML.
 2. **False Bug Fixes**:
-   OpenCode claimed to fix a bug in `checker.ML:2504`, but the active implementation is in `program/newchecker.ML`, where line 9101 still has `val AndR = raise (exc "wiwiwi")`.
+   OpenCode claimed to fix a bug in `checker.ML:2504`, but the active implementation was in `program/newchecker.ML`, where the old prototype line had `val AndR = raise (exc "wiwiwi")`. That ticket is now resolved and verified: `ThmWithPrf.AndR` is wired to `AndR_Stmt_Expression` (see TKT-001 resolution note and `tests/test_andr_tactic.py`).
 3. **Superficiality**:
    OpenCode produced 10-line stubs that missed severe logic and soundness bugs, including:
    - Inverted quantifier logic in `lcf.ML` (`orelse` instead of `andalso` in `FORALL_list`).
