@@ -23,12 +23,27 @@ symbol kuratowski_pair : Class -> Class -> Class;
 symbol dunaev_pair : Class -> Class -> Class;
 symbol dunaev_pr1 : Class -> Class;
 symbol dunaev_pr2 : Class -> Class;
+symbol bin_union : Class -> Class -> Class;
+symbol bin_inter : Class -> Class -> Class;
+symbol class_diff : Class -> Class -> Class;
+symbol unary_union : Class -> Class;
+symbol unary_inter : Class -> Class;
+symbol power_class : Class -> Class;
+symbol succ_class : Class -> Class;
+symbol omega_set : Class;
+symbol on_class : Class;
 
 // NBG Formula Constructors (Types of Programming Language Objects)
 symbol in_fm : Class -> Class -> Fm;
 symbol eq_fm : Class -> Class -> Fm;
 symbol isset_fm : Class -> Fm;
 symbol sub_fm : Class -> Class -> Fm;
+symbol proper_fm : Class -> Fm;
+symbol trans_fm : Class -> Fm;
+symbol ord_fm : Class -> Fm;
+symbol ind_fm : Class -> Fm;
+symbol func_fm : Class -> Class -> Class -> Fm;
+symbol inj_fm : Class -> Class -> Class -> Fm;
 symbol imp_fm : Fm -> Fm -> Fm;
 symbol and_fm : Fm -> Fm -> Fm;
 symbol or_fm : Fm -> Fm -> Fm;
@@ -36,6 +51,45 @@ symbol bot_fm : Fm;
 symbol top_fm : Fm;
 symbol forall_fm : SortTag -> (Class -> Fm) -> Fm;
 symbol exists_fm : SortTag -> (Class -> Fm) -> Fm;
+
+// Proof Term Constructors & Logical Inference Rules
+symbol top_intro : Prf top_fm;
+symbol imp_intro : (A : Fm) -> (B : Fm) -> (Prf A -> Prf B) -> Prf (imp_fm A B);
+symbol imp_elim : (A : Fm) -> (B : Fm) -> Prf (imp_fm A B) -> Prf A -> Prf B;
+symbol and_intro : (A : Fm) -> (B : Fm) -> Prf A -> Prf B -> Prf (and_fm A B);
+symbol and_elim_l : (A : Fm) -> (B : Fm) -> Prf (and_fm A B) -> Prf A;
+symbol and_elim_r : (A : Fm) -> (B : Fm) -> Prf (and_fm A B) -> Prf B;
+symbol or_intro_l : (A : Fm) -> Prf A -> (B : Fm) -> Prf (or_fm A B);
+symbol or_intro_r : (A : Fm) -> (B : Fm) -> Prf B -> Prf (or_fm A B);
+symbol or_elim : (A : Fm) -> (B : Fm) -> (C : Fm) -> Prf (or_fm A B) -> (Prf A -> Prf C) -> (Prf B -> Prf C) -> Prf C;
+symbol bot_elim : Prf bot_fm -> (A : Fm) -> Prf A;
+symbol dne_elim : (A : Fm) -> Prf (imp_fm (imp_fm A bot_fm) bot_fm) -> Fm -> Prf A;
+symbol lem_ax : (A : Fm) -> Prf (or_fm A (imp_fm A bot_fm));
+symbol forall_intro : (s : SortTag) -> (P : Class -> Fm) -> ((x : Class) -> Prf (P x)) -> Prf (forall_fm s P);
+symbol forall_elim : (s : SortTag) -> (P : Class -> Fm) -> Prf (forall_fm s P) -> (t : Class) -> Prf (P t);
+symbol exists_intro : (s : SortTag) -> (P : Class -> Fm) -> (w : Class) -> Prf (P w) -> Fm -> Prf (exists_fm s P);
+symbol exists_elim : (s : SortTag) -> (P : Class -> Fm) -> (C : Fm) -> Prf (exists_fm s P) -> ((x : Class) -> Prf (P x) -> Prf C) -> Prf C;
+symbol eq_refl : (t : Class) -> Prf (eq_fm t t);
+symbol eq_sym : (a : Class) -> (b : Class) -> Prf (eq_fm a b) -> Prf (eq_fm b a);
+symbol eq_trans : (a : Class) -> (b : Class) -> (c : Class) -> Prf (eq_fm a b) -> Prf (eq_fm b c) -> Prf (eq_fm a c);
+symbol eq_rewrite : (a : Class) -> (b : Class) -> Prf (eq_fm a b) -> (P : Class -> Fm) -> Prf (P a) -> Prf (P b);
+symbol conv_unfold : (A : Fm) -> Prf A -> (B : Fm) -> Prf B;
+symbol conv_fold : (A : Fm) -> Prf A -> (B : Fm) -> Prf B;
+
+// NBG Set & Class Theory Axiom Constructors
+symbol nbg_ax_compr : (phi : Class -> Fm) -> (z : Class) -> Prf (and_fm (imp_fm (in_fm z (kappa phi)) (and_fm (isset_fm z) (phi z))) (imp_fm (and_fm (isset_fm z) (phi z)) (in_fm z (kappa phi))));
+symbol nbg_ax_ext : (A : Class) -> (B : Class) -> Prf (imp_fm (forall_fm SetSort (z : Class => and_fm (imp_fm (in_fm z A) (in_fm z B)) (imp_fm (in_fm z B) (in_fm z A)))) (eq_fm A B));
+symbol nbg_ax_setdef : (A : Class) -> Prf (and_fm (imp_fm (isset_fm A) (exists_fm ClassSort (C : Class => in_fm A C))) (imp_fm (exists_fm ClassSort (C : Class => in_fm A C)) (isset_fm A)));
+symbol nbg_ax_heredity : (A : Class) -> (B : Class) -> Prf (imp_fm (and_fm (sub_fm A B) (isset_fm B)) (isset_fm A));
+symbol nbg_ax_pairing : (a : Class) -> (b : Class) -> Prf (imp_fm (and_fm (isset_fm a) (isset_fm b)) (isset_fm (upair a b)));
+symbol nbg_ax_union : (a : Class) -> Prf (imp_fm (isset_fm a) (isset_fm (unary_union a)));
+symbol nbg_ax_power : (a : Class) -> Prf (imp_fm (isset_fm a) (isset_fm (power_class a)));
+symbol nbg_ax_infinity : Prf (and_fm (isset_fm omega_set) (ind_fm omega_set));
+symbol nbg_ax_foundation : (A : Class) -> Prf (imp_fm (exists_fm SetSort (x : Class => in_fm x A)) (exists_fm SetSort (y : Class => and_fm (in_fm y A) (forall_fm SetSort (z : Class => imp_fm (and_fm (in_fm z y) (in_fm z A)) bot_fm)))));
+symbol nbg_ax_limitation_of_size : (K : Class) -> Prf (and_fm (imp_fm (proper_fm K) (exists_fm ClassSort (F : Class => and_fm (func_fm F K univ_class) (inj_fm F K univ_class)))) (imp_fm (exists_fm ClassSort (F : Class => and_fm (func_fm F univ_class K) (inj_fm F univ_class K))) (proper_fm K)));
+symbol nbg_ax_choice : (phi : Class -> Fm) -> Prf (imp_fm (exists_fm SetSort phi) (and_fm (isset_fm (eps phi)) (phi (eps phi))));
+symbol nbg_ax_choice_ext : (phi : Class -> Fm) -> (psi : Class -> Fm) -> Prf (imp_fm (forall_fm SetSort (x : Class => and_fm (imp_fm (phi x) (psi x)) (imp_fm (psi x) (phi x)))) (eq_fm (eps phi) (eps psi)));
+symbol nbg_ax_dunaev_pair_proj : (A : Class) -> (B : Class) -> Prf (and_fm (eq_fm (dunaev_pr1 (dunaev_pair A B)) A) (eq_fm (dunaev_pr2 (dunaev_pair A B)) B));
 
 // -----------------------------------------------------------------------------
 // Certified NBG Theorem: nbg_thm_01_empty_class_no_elements

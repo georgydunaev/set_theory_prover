@@ -193,19 +193,71 @@ struct
     "symbol kuratowski_pair : Class -> Class -> Class;\n" ^
     "symbol dunaev_pair : Class -> Class -> Class;\n" ^
     "symbol dunaev_pr1 : Class -> Class;\n" ^
-    "symbol dunaev_pr2 : Class -> Class;\n\n" ^
+    "symbol dunaev_pr2 : Class -> Class;\n" ^
+    "symbol bin_union : Class -> Class -> Class;\n" ^
+    "symbol bin_inter : Class -> Class -> Class;\n" ^
+    "symbol class_diff : Class -> Class -> Class;\n" ^
+    "symbol unary_union : Class -> Class;\n" ^
+    "symbol unary_inter : Class -> Class;\n" ^
+    "symbol power_class : Class -> Class;\n" ^
+    "symbol succ_class : Class -> Class;\n" ^
+    "symbol omega_set : Class;\n" ^
+    "symbol on_class : Class;\n\n" ^
     "// NBG Formula Constructors (Types of Programming Language Objects)\n" ^
     "symbol in_fm : Class -> Class -> Fm;\n" ^
     "symbol eq_fm : Class -> Class -> Fm;\n" ^
     "symbol isset_fm : Class -> Fm;\n" ^
     "symbol sub_fm : Class -> Class -> Fm;\n" ^
+    "symbol proper_fm : Class -> Fm;\n" ^
+    "symbol trans_fm : Class -> Fm;\n" ^
+    "symbol ord_fm : Class -> Fm;\n" ^
+    "symbol ind_fm : Class -> Fm;\n" ^
+    "symbol func_fm : Class -> Class -> Class -> Fm;\n" ^
+    "symbol inj_fm : Class -> Class -> Class -> Fm;\n" ^
     "symbol imp_fm : Fm -> Fm -> Fm;\n" ^
     "symbol and_fm : Fm -> Fm -> Fm;\n" ^
     "symbol or_fm : Fm -> Fm -> Fm;\n" ^
     "symbol bot_fm : Fm;\n" ^
     "symbol top_fm : Fm;\n" ^
     "symbol forall_fm : SortTag -> (Class -> Fm) -> Fm;\n" ^
-    "symbol exists_fm : SortTag -> (Class -> Fm) -> Fm;\n\n"
+    "symbol exists_fm : SortTag -> (Class -> Fm) -> Fm;\n\n" ^
+    "// Proof Term Constructors & Logical Inference Rules\n" ^
+    "symbol top_intro : Prf top_fm;\n" ^
+    "symbol imp_intro : (A : Fm) -> (B : Fm) -> (Prf A -> Prf B) -> Prf (imp_fm A B);\n" ^
+    "symbol imp_elim : (A : Fm) -> (B : Fm) -> Prf (imp_fm A B) -> Prf A -> Prf B;\n" ^
+    "symbol and_intro : (A : Fm) -> (B : Fm) -> Prf A -> Prf B -> Prf (and_fm A B);\n" ^
+    "symbol and_elim_l : (A : Fm) -> (B : Fm) -> Prf (and_fm A B) -> Prf A;\n" ^
+    "symbol and_elim_r : (A : Fm) -> (B : Fm) -> Prf (and_fm A B) -> Prf B;\n" ^
+    "symbol or_intro_l : (A : Fm) -> Prf A -> (B : Fm) -> Prf (or_fm A B);\n" ^
+    "symbol or_intro_r : (A : Fm) -> (B : Fm) -> Prf B -> Prf (or_fm A B);\n" ^
+    "symbol or_elim : (A : Fm) -> (B : Fm) -> (C : Fm) -> Prf (or_fm A B) -> (Prf A -> Prf C) -> (Prf B -> Prf C) -> Prf C;\n" ^
+    "symbol bot_elim : Prf bot_fm -> (A : Fm) -> Prf A;\n" ^
+    "symbol dne_elim : (A : Fm) -> Prf (imp_fm (imp_fm A bot_fm) bot_fm) -> Fm -> Prf A;\n" ^
+    "symbol lem_ax : (A : Fm) -> Prf (or_fm A (imp_fm A bot_fm));\n" ^
+    "symbol forall_intro : (s : SortTag) -> (P : Class -> Fm) -> ((x : Class) -> Prf (P x)) -> Prf (forall_fm s P);\n" ^
+    "symbol forall_elim : (s : SortTag) -> (P : Class -> Fm) -> Prf (forall_fm s P) -> (t : Class) -> Prf (P t);\n" ^
+    "symbol exists_intro : (s : SortTag) -> (P : Class -> Fm) -> (w : Class) -> Prf (P w) -> Fm -> Prf (exists_fm s P);\n" ^
+    "symbol exists_elim : (s : SortTag) -> (P : Class -> Fm) -> (C : Fm) -> Prf (exists_fm s P) -> ((x : Class) -> Prf (P x) -> Prf C) -> Prf C;\n" ^
+    "symbol eq_refl : (t : Class) -> Prf (eq_fm t t);\n" ^
+    "symbol eq_sym : (a : Class) -> (b : Class) -> Prf (eq_fm a b) -> Prf (eq_fm b a);\n" ^
+    "symbol eq_trans : (a : Class) -> (b : Class) -> (c : Class) -> Prf (eq_fm a b) -> Prf (eq_fm b c) -> Prf (eq_fm a c);\n" ^
+    "symbol eq_rewrite : (a : Class) -> (b : Class) -> Prf (eq_fm a b) -> (P : Class -> Fm) -> Prf (P a) -> Prf (P b);\n" ^
+    "symbol conv_unfold : (A : Fm) -> Prf A -> (B : Fm) -> Prf B;\n" ^
+    "symbol conv_fold : (A : Fm) -> Prf A -> (B : Fm) -> Prf B;\n\n" ^
+    "// NBG Set & Class Theory Axiom Constructors\n" ^
+    "symbol nbg_ax_compr : (phi : Class -> Fm) -> (z : Class) -> Prf (and_fm (imp_fm (in_fm z (kappa phi)) (and_fm (isset_fm z) (phi z))) (imp_fm (and_fm (isset_fm z) (phi z)) (in_fm z (kappa phi))));\n" ^
+    "symbol nbg_ax_ext : (A : Class) -> (B : Class) -> Prf (imp_fm (forall_fm SetSort (z : Class => and_fm (imp_fm (in_fm z A) (in_fm z B)) (imp_fm (in_fm z B) (in_fm z A)))) (eq_fm A B));\n" ^
+    "symbol nbg_ax_setdef : (A : Class) -> Prf (and_fm (imp_fm (isset_fm A) (exists_fm ClassSort (C : Class => in_fm A C))) (imp_fm (exists_fm ClassSort (C : Class => in_fm A C)) (isset_fm A)));\n" ^
+    "symbol nbg_ax_heredity : (A : Class) -> (B : Class) -> Prf (imp_fm (and_fm (sub_fm A B) (isset_fm B)) (isset_fm A));\n" ^
+    "symbol nbg_ax_pairing : (a : Class) -> (b : Class) -> Prf (imp_fm (and_fm (isset_fm a) (isset_fm b)) (isset_fm (upair a b)));\n" ^
+    "symbol nbg_ax_union : (a : Class) -> Prf (imp_fm (isset_fm a) (isset_fm (unary_union a)));\n" ^
+    "symbol nbg_ax_power : (a : Class) -> Prf (imp_fm (isset_fm a) (isset_fm (power_class a)));\n" ^
+    "symbol nbg_ax_infinity : Prf (and_fm (isset_fm omega_set) (ind_fm omega_set));\n" ^
+    "symbol nbg_ax_foundation : (A : Class) -> Prf (imp_fm (exists_fm SetSort (x : Class => in_fm x A)) (exists_fm SetSort (y : Class => and_fm (in_fm y A) (forall_fm SetSort (z : Class => imp_fm (and_fm (in_fm z y) (in_fm z A)) bot_fm)))));\n" ^
+    "symbol nbg_ax_limitation_of_size : (K : Class) -> Prf (and_fm (imp_fm (proper_fm K) (exists_fm ClassSort (F : Class => and_fm (func_fm F K univ_class) (inj_fm F K univ_class)))) (imp_fm (exists_fm ClassSort (F : Class => and_fm (func_fm F univ_class K) (inj_fm F univ_class K))) (proper_fm K)));\n" ^
+    "symbol nbg_ax_choice : (phi : Class -> Fm) -> Prf (imp_fm (exists_fm SetSort phi) (and_fm (isset_fm (eps phi)) (phi (eps phi))));\n" ^
+    "symbol nbg_ax_choice_ext : (phi : Class -> Fm) -> (psi : Class -> Fm) -> Prf (imp_fm (forall_fm SetSort (x : Class => and_fm (imp_fm (phi x) (psi x)) (imp_fm (psi x) (phi x)))) (eq_fm (eps phi) (eps psi)));\n" ^
+    "symbol nbg_ax_dunaev_pair_proj : (A : Class) -> (B : Class) -> Prf (and_fm (eq_fm (dunaev_pr1 (dunaev_pair A B)) A) (eq_fm (dunaev_pr2 (dunaev_pair A B)) B));\n\n"
 
   val certifiedNBGTheorems : (string * Expr) list = [
     ("nbg_thm_01_empty_class_no_elements", proofEmptyClassNoElements),

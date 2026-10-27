@@ -1,0 +1,13 @@
+TKT-025: Implement Standard Library NBG Set Algebra Lemmas (`program/nbg_set_algebra.ML`)
+Status: OPEN (Delegated to Tier 2/3 Model)
+
+Objective:
+Extend the Stage I/II NBG Propositions-as-Types standard library with boolean class algebra lemmas in `program/nbg_set_algebra.ML` and unit tests in `tests/test_nbg_set_algebra.py`.
+
+Acceptance Criteria:
+1. Prove idempotence of binary intersection (`x in (A cap A) <-> x in A`) and binary union (`x in (A cup A) <-> x in A`) using `NBGCompiler` proof terms.
+2. Prove absorption/inclusion (`(A cap B) subset A` and `A subset (A cup B)`).
+3. Verify all proof terms typecheck cleanly in Poly/ML via `NBGCompiler.typeCheck []`.
+
+Verification Command:
+`python3 -m unittest /botworkspace/set_theory_prover/tests/test_nbg_set_algebra.py`

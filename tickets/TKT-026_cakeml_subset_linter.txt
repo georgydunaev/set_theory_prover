@@ -1,0 +1,13 @@
+TKT-026: Implement CakeML Pure Subset Compatibility Linter (`tools/check_cakeml_subset.py`)
+Status: OPEN (Delegated to Tier 2/3 Model)
+
+Objective:
+Create a static analyzer `tools/check_cakeml_subset.py` that inspects kernel `.ML` files (`dependent_syntax.ML`, `dependent_eval.ML`, `dunaev_pairs.ML`, `verified_theorems.ML`) for CakeML compatibility.
+
+Acceptance Criteria:
+1. Detect non-CakeML FFI or unsafe constructs (`Unsafe.`, `Foreign.`, `Socket.`, `Posix.`) while allowing pure Standard ML datatypes, functions, and local `ref` budgets.
+2. Output a JSON compatibility report with `--json`.
+3. Add unit tests in `tests/test_cakeml_subset.py`.
+
+Verification Command:
+`python3 -m unittest /botworkspace/set_theory_prover/tests/test_cakeml_subset.py`

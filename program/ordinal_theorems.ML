@@ -30,7 +30,6 @@ struct
 
   (* Context establishing witnesses for ordinal theorems *)
   val ordinalContext : Context = globalTheoremContext @ [
-    ("SuccOrd", Pi ("_", TClass, TClass)),
     ("InterOrd", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("StrictSub", Pi ("_", TClass, Pi ("_", TClass, TProp))),
 
@@ -38,7 +37,6 @@ struct
     ("ax_reg_irreflexive", Forall "a" TClass (Impl (IsSet (Var "a")) (Impl (In (Var "a") (Var "a")) (Const "False")))),
     ("ax_reg_asymmetric", Forall "a" TClass (Forall "b" TClass (Impl (In (Var "a") (Var "b")) (Impl (In (Var "b") (Var "a")) (Const "False"))))),
     ("ax_ord_succ_trans", Forall "a" TClass (Impl (Trans (Var "a")) (Trans (App (Const "SuccOrd", Var "a"))))),
-    ("ax_ord_succ_ord", Forall "a" TClass (Impl (And (IsSet (Var "a")) (Ord (Var "a"))) (Ord (App (Const "SuccOrd", Var "a"))))),
     ("ax_ord_heredity", Forall "a" TClass (Forall "b" TClass (Impl (Ord (Var "a")) (Impl (In (Var "b") (Var "a")) (Ord (Var "b")))))),
     ("ax_ord_inter", Forall "a" TClass (Forall "b" TClass (Impl (And (Ord (Var "a")) (Ord (Var "b"))) (Ord (App (App (Const "InterOrd", Var "a"), Var "b")))))),
     ("ax_ord_ssub_in", Forall "a" TClass (Forall "b" TClass (Impl (And (Ord (Var "a")) (And (Ord (Var "b")) (Id (TProp, App (App (Const "StrictSub", Var "a"), Var "b"), Const "true"))))

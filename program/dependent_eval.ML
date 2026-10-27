@@ -169,89 +169,99 @@ struct
 
   (* Step-bounded weak-head normal form (WHNF) evaluation *)
   fun evalFuel (fuel: int) (env: Env) (t: Term) : Term =
-    if fuel <= 0 then t (* Halts on fuel exhaustion, preventing infinite loops *)
-    else
-      case t of
-        Var x =>
-          (case List.find (fn (v, _) => v = x) env of
-            SOME (_, value) => evalFuel (fuel - 1) env value
-          | NONE => Var x)
-
-      | Const c =>
-          (case List.find (fn (v, _) => v = c) env of
-            SOME (_, value) => evalFuel (fuel - 1) env value
-          | NONE => Const c)
-
-      | App (e1, e2) =>
+    let
+      val budget = ref fuel
+      fun step (cur: Term) : Term =
+        if !budget <= 0 then cur (* Halts on fuel exhaustion, preventing infinite loops *)
+        else
           let
-            val e1' = evalFuel (fuel - 1) env e1
-            val e2' = evalFuel (fuel - 1) env e2
+            val _ = budget := !budget - 1
           in
-            case e1' of
-              Lam (x, _, body) =>
-                evalFuel (fuel - 1) env (subst x e2' body)
-            | App (Const "In", t) =>
-                (case e2' of
-                  Refine (x, _, p) =>
-                    evalFuel (fuel - 1) env (App (App (Const "And", App (Const "isSet", t)), subst x t p))
-                | Const "EmptySet" => Const "False"
-                | Const "V" => evalFuel (fuel - 1) env (App (Const "isSet", t))
-                | App (App (Const "Inter", a), b) =>
-                    evalFuel (fuel - 1) env (App (App (Const "And", App (App (Const "In", t), a)), App (App (Const "In", t), b)))
-                | App (App (Const "Union", a), b) =>
-                    evalFuel (fuel - 1) env (App (App (Const "Or", App (App (Const "In", t), a)), App (App (Const "In", t), b)))
-                | _ => App (e1', e2'))
-            | App (Const "And", Const "True") => e2'
-            | App (Const "And", Const "False") => Const "False"
-            | App (Const "Or", Const "False") => e2'
-            | App (Const "Or", Const "True") => Const "True"
-            | _ => App (e1', e2')
-          end
+            case cur of
+              Var x =>
+                (case List.find (fn (v, _) => v = x) env of
+                  SOME (_, value) => step value
+                | NONE => Var x)
 
-      | Fst e =>
-          let val e' = evalFuel (fuel - 1) env e in
-            case e' of
-              Pair (a, _) => evalFuel (fuel - 1) env a
-            | _ => Fst e'
-          end
+            | Const c =>
+                (case List.find (fn (v, _) => v = c) env of
+                  SOME (_, value) => step value
+                | NONE => Const c)
 
-      | Snd e =>
-          let val e' = evalFuel (fuel - 1) env e in
-            case e' of
-              Pair (_, b) => evalFuel (fuel - 1) env b
-            | _ => Snd e'
-          end
-
-      | NatRec (p, base, step, target) =>
-          let
-            val target' = evalFuel (fuel - 1) env target
-          in
-            case target' of
-              NatLit 0 => evalFuel (fuel - 1) env base
-            | Succ n =>
+            | App (e1, e2) =>
                 let
-                  val prev = NatRec (p, base, step, n)
+                  val e1' = step e1
+                  val e2' = step e2
                 in
-                  evalFuel (fuel - 1) env (App (App (step, n), prev))
+                  case e1' of
+                    Lam (x, _, body) =>
+                      step (subst x e2' body)
+                  | App (Const "In", t) =>
+                      (case e2' of
+                        Refine (x, _, p) =>
+                          step (App (App (Const "And", App (Const "isSet", t)), subst x t p))
+                      | Const "EmptySet" => Const "False"
+                      | Const "V" => step (App (Const "isSet", t))
+                      | App (App (Const "Inter", a), b) =>
+                          step (App (App (Const "And", App (App (Const "In", t), a)), App (App (Const "In", t), b)))
+                      | App (App (Const "Union", a), b) =>
+                          step (App (App (Const "Or", App (App (Const "In", t), a)), App (App (Const "In", t), b)))
+                      | _ => App (e1', e2'))
+                  | App (Const "And", Const "True") => e2'
+                  | App (Const "And", Const "False") => Const "False"
+                  | App (Const "Or", Const "False") => e2'
+                  | App (Const "Or", Const "True") => Const "True"
+                  | _ => App (e1', e2')
                 end
-            | _ => NatRec (evalFuel (fuel - 1) env p,
-                           evalFuel (fuel - 1) env base,
-                           evalFuel (fuel - 1) env step,
-                           target')
-          end
 
-      | Let (x, _, e1, e2) =>
-          let val v1 = evalFuel (fuel - 1) env e1 in
-            evalFuel (fuel - 1) env (subst x v1 e2)
-          end
+            | Fst e =>
+                let val e' = step e in
+                  case e' of
+                    Pair (a, _) => step a
+                  | _ => Fst e'
+                end
 
-      | Succ n => Succ (evalFuel (fuel - 1) env n)
-      | Pair (a, b) => Pair (evalFuel (fuel - 1) env a, evalFuel (fuel - 1) env b)
-      | Pi (x, a, b) => Pi (x, evalFuel (fuel - 1) env a, evalFuel (fuel - 1) env b)
-      | Sigma (x, a, b) => Sigma (x, evalFuel (fuel - 1) env a, evalFuel (fuel - 1) env b)
-      | Id (a, u, v) => Id (evalFuel (fuel - 1) env a, evalFuel (fuel - 1) env u, evalFuel (fuel - 1) env v)
-      | Refine (x, a, p) => Refine (x, evalFuel (fuel - 1) env a, evalFuel (fuel - 1) env p)
-      | other => other
+            | Snd e =>
+                let val e' = step e in
+                  case e' of
+                    Pair (_, b) => step b
+                  | _ => Snd e'
+                end
+
+            | NatRec (p, base, stepFn, target) =>
+                let
+                  val target' = step target
+                in
+                  case target' of
+                    NatLit 0 => step base
+                  | Succ n =>
+                      let
+                        val prev = NatRec (p, base, stepFn, n)
+                      in
+                        step (App (App (stepFn, n), prev))
+                      end
+                  | _ => NatRec (step p,
+                                 step base,
+                                 step stepFn,
+                                 target')
+                end
+
+            | Let (x, _, e1, e2) =>
+                let val v1 = step e1 in
+                  step (subst x v1 e2)
+                end
+
+            | Succ n => Succ (step n)
+            | Pair (a, b) => Pair (step a, step b)
+            | Pi (x, a, b) => Pi (x, step a, step b)
+            | Sigma (x, a, b) => Sigma (x, step a, step b)
+            | Id (a, u, v) => Id (step a, step u, step v)
+            | Refine (x, a, p) => Refine (x, step a, step p)
+            | other => other
+          end
+    in
+      step t
+    end
 
   (* Default evaluation with generous 20,000-step fuel guard *)
   fun eval (env: Env) (t: Term) : Term =

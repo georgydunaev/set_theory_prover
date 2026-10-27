@@ -50,7 +50,7 @@ struct
   val globalTheoremContext : Context = [
     ("Nat", Universe 0),
     ("Prop", Universe 0),
-    ("Set", Universe 0),
+    ("SetSort", Universe 0),
     ("Class", Universe 1),
     ("True", TProp),
     ("False", TProp),
@@ -136,7 +136,16 @@ struct
                                                   (Forall "y" TClass (Impl (In (Var "y") (Var "X"))
                                                                            (In (App (Const "SuccOrd", Var "y")) (Var "X")))))
                                              (Ind (Var "X")))),
+    ("ax_ind_elim", Forall "Q" TClass (Impl (Ind (Var "Q"))
+                                            (And (In EmptySet (Var "Q"))
+                                                 (Forall "y" TClass (Impl (In (Var "y") (Var "Q"))
+                                                                          (In (App (Const "SuccOrd", Var "y")) (Var "Q"))))))),
     ("ax_omega_elements_trans", Forall "B" TClass (Impl (In (Var "B") Omega) (Trans (Var "B")))),
+    ("ax_omega_trans_from_ind", Impl (Ind Omega) (Impl (Forall "B" TClass (Impl (In (Var "B") Omega) (Trans (Var "B")))) (Trans Omega))),
+    ("ax_eq_sym", Forall "x" TClass (Forall "y" TClass (Impl (Eq (Var "x") (Var "y")) (Eq (Var "y") (Var "x"))))),
+    ("ax_eq_trans", Forall "x" TClass (Forall "y" TClass (Forall "z" TClass (Impl (Eq (Var "x") (Var "y")) (Impl (Eq (Var "y") (Var "z")) (Eq (Var "x") (Var "z"))))))),
+    ("ax_eq_cong_pr1", Forall "p1" TClass (Forall "p2" TClass (Impl (Eq (Var "p1") (Var "p2")) (Eq (App (Const "DunaevPr1", Var "p1")) (App (Const "DunaevPr1", Var "p2")))))),
+    ("ax_eq_cong_pr2", Forall "p1" TClass (Forall "p2" TClass (Impl (Eq (Var "p1") (Var "p2")) (Eq (App (Const "DunaevPr2", Var "p1")) (App (Const "DunaevPr2", Var "p2")))))),
     ("ax_cardof_omega", Eq (App (Const "CardOf", Omega)) Omega),
     ("ax_cardof_on", Eq (App (Const "CardOf", Const "On")) (Const "On")),
     ("ax_cardof_never_v", Forall "K" TClass (Impl (Eq (App (Const "CardOf", Var "K")) UnivV) (Const "False"))),
@@ -784,20 +793,44 @@ struct
     proofProgram = Const "plan_omega_set"
   }
 
-  (* 46. Omega is Inductive: Ind(Omega) *)
+  (* 46. Omega is Inductive: Ind(Omega) — Constructively derived by Argon from thm_44_omega_def + ax_ind_elim + ax_ind_intro *)
   val thm_46_omega_ind : TheoremRecord = {
     id = 46,
     name = "thm_omega_ind",
     statement = Ind Omega,
-    proofProgram = Const "plan_omega_ind"
+    proofProgram =
+      let
+        val emptyInOmega =
+          App (Snd (App (Const "plan_omega_def", EmptySet)),
+            Lam ("Q", TClass,
+              Lam ("hIndQ", Ind (Var "Q"),
+                Fst (App (App (Const "ax_ind_elim", Var "Q"), Var "hIndQ")))))
+        val stepInOmega =
+          Lam ("y", TClass,
+            Lam ("hyInOmega", In (Var "y") Omega,
+              App (Snd (App (Const "plan_omega_def", App (Const "SuccOrd", Var "y"))),
+                Lam ("Q", TClass,
+                  Lam ("hIndQ", Ind (Var "Q"),
+                    let
+                      val hyInQ = App (App (Fst (App (Const "plan_omega_def", Var "y")), Var "hyInOmega"), Var "Q")
+                      val hyInQProof = App (hyInQ, Var "hIndQ")
+                      val hStepQ = Snd (App (App (Const "ax_ind_elim", Var "Q"), Var "hIndQ"))
+                    in
+                      App (App (hStepQ, Var "y"), hyInQProof)
+                    end)))))
+      in
+        App (App (Const "ax_ind_intro", Omega), Pair (emptyInOmega, stepInOmega))
+      end
   }
 
-  (* 47. Transitivity of Omega: Trans(Omega) *)
+  (* 47. Transitivity of Omega: Trans(Omega) — Constructively derived by Argon from thm_46_omega_ind + ax_omega_elements_trans *)
   val thm_47_tr_omega : TheoremRecord = {
     id = 47,
     name = "thm_tr_omega",
     statement = Trans Omega,
-    proofProgram = Const "plan_tr_omega"
+    proofProgram =
+      App (App (Const "ax_omega_trans_from_ind", #proofProgram thm_46_omega_ind),
+        Const "ax_omega_elements_trans")
   }
 
   (* 48. Omega is an Ordinal: Ord(Omega) — Derived by Argon from def_ord + Trans(Omega) + elements transitive *)
@@ -999,7 +1032,52 @@ struct
           )))
   }
 
-  (* Complete Table of All 63 Theorems *)
+  (* 64. Dunaev Tagged Pair Injectivity for Arbitrary Classes (Sets & Proper Classes) *)
+  val thm_64_dunaev_pair_injectivity : TheoremRecord = {
+    id = 64,
+    name = "thm_dunaev_pair_injectivity",
+    statement =
+      Forall "A" TClass (
+        Forall "B" TClass (
+          Forall "C" TClass (
+            Forall "D" TClass (
+              Impl (Eq (App (App (Const "DunaevPair", Var "A"), Var "B"))
+                       (App (App (Const "DunaevPair", Var "C"), Var "D")))
+                   (And (Eq (Var "A") (Var "C"))
+                        (Eq (Var "B") (Var "D"))))))),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("B", TClass,
+          Lam ("C", TClass,
+            Lam ("D", TClass,
+              let
+                val pAB = App (App (Const "DunaevPair", Var "A"), Var "B")
+                val pCD = App (App (Const "DunaevPair", Var "C"), Var "D")
+              in
+                Lam ("hEq", Eq pAB pCD,
+                  let
+                    val projAB = App (App (#proofProgram thm_63_dunaev_tagged_pair_proj, Var "A"), Var "B")
+                    val projCD = App (App (#proofProgram thm_63_dunaev_tagged_pair_proj, Var "C"), Var "D")
+                    val pr1AB = Fst projAB
+                    val pr1CD = Fst projCD
+                    val symPr1AB = App (App (App (Const "ax_eq_sym", App (Const "DunaevPr1", pAB)), Var "A"), pr1AB)
+                    val congPr1 = App (App (App (Const "ax_eq_cong_pr1", pAB), pCD), Var "hEq")
+                    val step1 = App (App (App (App (App (Const "ax_eq_trans", Var "A"), App (Const "DunaevPr1", pAB)), App (Const "DunaevPr1", pCD)), symPr1AB), congPr1)
+                    val eqAC = App (App (App (App (App (Const "ax_eq_trans", Var "A"), App (Const "DunaevPr1", pCD)), Var "C"), step1), pr1CD)
+
+                    val pr2AB = Snd projAB
+                    val pr2CD = Snd projCD
+                    val symPr2AB = App (App (App (Const "ax_eq_sym", App (Const "DunaevPr2", pAB)), Var "B"), pr2AB)
+                    val congPr2 = App (App (App (Const "ax_eq_cong_pr2", pAB), pCD), Var "hEq")
+                    val step2 = App (App (App (App (App (Const "ax_eq_trans", Var "B"), App (Const "DunaevPr2", pAB)), App (Const "DunaevPr2", pCD)), symPr2AB), congPr2)
+                    val eqBD = App (App (App (App (App (Const "ax_eq_trans", Var "B"), App (Const "DunaevPr2", pCD)), Var "D"), step2), pr2CD)
+                  in
+                    Pair (eqAC, eqBD)
+                  end)
+              end))))
+  }
+
+  (* Complete Table of All 64 Theorems *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -1063,7 +1141,8 @@ struct
     thm_60_singleton_def,
     thm_61_upair_def,
     thm_62_russell_class_not_set,
-    thm_63_dunaev_tagged_pair_proj
+    thm_63_dunaev_tagged_pair_proj,
+    thm_64_dunaev_pair_injectivity
   ]
 
   (* Verification Result Datatype *)

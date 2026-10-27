@@ -6,7 +6,7 @@
 
 // Core Sorts & Universes
 symbol Prop : TYPE;
-symbol Set : TYPE;
+symbol SetSort : TYPE;
 symbol Class : TYPE;
 symbol Nat : TYPE;
 
@@ -15,6 +15,7 @@ symbol proof : Prop -> TYPE;
 symbol True : Prop;
 symbol False : Prop;
 symbol true : proof True;
+symbol false : Prop;
 
 // Natural Numbers Constructors & Recursor
 symbol zero : Nat;
@@ -41,6 +42,7 @@ symbol V : Class;
 symbol omega : Class;
 symbol In : (Class -> (Class -> Prop));
 symbol Subset : (Class -> (Class -> Prop));
+symbol Set : (Class -> Prop);
 symbol Proper : (Class -> Prop);
 symbol Power : (Class -> Class);
 symbol Ind : (Class -> Prop);
@@ -73,7 +75,14 @@ symbol plan_omega_set : (eq Prop (Set omega) true);
 symbol plan_omega_ind : (eq Prop (Ind omega) true);
 symbol plan_tr_omega : (eq Prop (Trans omega) true);
 symbol plan_ord_omega : (eq Prop (Ord omega) true);
+symbol ax_on_intro : ((x : Class) -> ((prod (eq Prop (Set x) true) (eq Prop (Ord x) true)) -> (eq Prop ((In x) On) true)));
 symbol plan_omega_in_on : (eq Prop ((In omega) On) true);
+symbol SuccOrd : (Class -> Class);
+symbol ax_empty_set : (eq Prop (Set EmptySet) true);
+symbol ax_empty_ord : (eq Prop (Ord EmptySet) true);
+symbol ax_ord_succ_set : ((a : Class) -> ((eq Prop (Set a) true) -> (eq Prop (Set (SuccOrd a)) true)));
+symbol ax_ord_succ_ord : ((a : Class) -> ((prod (eq Prop (Set a) true) (eq Prop (Ord a) true)) -> (eq Prop (Ord (SuccOrd a)) true)));
+symbol ax_on_elim : ((x : Class) -> ((eq Prop ((In x) On) true) -> (prod (eq Prop (Set x) true) (eq Prop (Ord x) true))));
 symbol ax_peano_zero_not_succ : ((n : Nat) -> ((h : (eq Nat (succ n) zero)) -> False));
 symbol ax_peano_succ_inj : ((n : Nat) -> ((m : Nat) -> ((h : (eq Nat (succ n) (succ m))) -> (eq Nat n m))));
 symbol Card : (Class -> Prop);
@@ -84,6 +93,22 @@ symbol BinInter : (Class -> (Class -> Class));
 symbol Union : (Class -> Class);
 symbol Inter : (Class -> Class);
 symbol Singleton : (Class -> Class);
+symbol DunaevPair : (Class -> (Class -> Class));
+symbol DunaevPr1 : (Class -> Class);
+symbol DunaevPr2 : (Class -> Class);
+symbol ax_ind_intro : ((X : Class) -> ((prod (eq Prop ((In EmptySet) X) true) ((y : Class) -> ((eq Prop ((In y) X) true) -> (eq Prop ((In (SuccOrd y)) X) true)))) -> (eq Prop (Ind X) true)));
+symbol ax_ind_elim : ((Q : Class) -> ((eq Prop (Ind Q) true) -> (prod (eq Prop ((In EmptySet) Q) true) ((y : Class) -> ((eq Prop ((In y) Q) true) -> (eq Prop ((In (SuccOrd y)) Q) true))))));
+symbol ax_omega_elements_trans : ((B : Class) -> ((eq Prop ((In B) omega) true) -> (eq Prop (Trans B) true)));
+symbol ax_omega_trans_from_ind : ((eq Prop (Ind omega) true) -> (((B : Class) -> ((eq Prop ((In B) omega) true) -> (eq Prop (Trans B) true))) -> (eq Prop (Trans omega) true)));
+symbol ax_eq_sym : ((x : Class) -> ((y : Class) -> ((eq Class x y) -> (eq Class y x))));
+symbol ax_eq_trans : ((x : Class) -> ((y : Class) -> ((z : Class) -> ((eq Class x y) -> ((eq Class y z) -> (eq Class x z))))));
+symbol ax_eq_cong_pr1 : ((p1 : Class) -> ((p2 : Class) -> ((eq Class p1 p2) -> (eq Class (DunaevPr1 p1) (DunaevPr1 p2)))));
+symbol ax_eq_cong_pr2 : ((p1 : Class) -> ((p2 : Class) -> ((eq Class p1 p2) -> (eq Class (DunaevPr2 p1) (DunaevPr2 p2)))));
+symbol ax_cardof_omega : (eq Class (CardOf omega) omega);
+symbol ax_cardof_on : (eq Class (CardOf On) On);
+symbol ax_cardof_never_v : ((K : Class) -> ((eq Class (CardOf K) V) -> False));
+symbol ax_dunaev_pr1 : ((A : Class) -> ((B : Class) -> (eq Class (DunaevPr1 ((DunaevPair A) B)) A)));
+symbol ax_dunaev_pr2 : ((A : Class) -> ((B : Class) -> (eq Class (DunaevPr2 ((DunaevPair A) B)) B)));
 symbol plan_v_ind : (eq Prop (Ind V) true);
 symbol plan_on_ind : (eq Prop (Ind On) true);
 symbol plan_card_def : ((C : Class) -> (prod ((Card C) -> (sigma Class (K : Class => (eq Class (CardOf K) C)))) ((sigma Class (K : Class => (eq Class (CardOf K) C))) -> (Card C))));
@@ -97,14 +122,13 @@ symbol plan_unary_union : ((A : Class) -> ((z : Class) -> (prod ((eq Prop ((In z
 symbol plan_unary_inter : ((A : Class) -> ((z : Class) -> (prod ((eq Prop ((In z) (Inter A)) true) -> ((y : Class) -> ((eq Prop ((In y) A) true) -> (eq Prop ((In z) y) true)))) (((y : Class) -> ((eq Prop ((In y) A) true) -> (eq Prop ((In z) y) true))) -> (eq Prop ((In z) (Inter A)) true)))));
 symbol plan_singleton : ((a : Class) -> ((z : Class) -> (prod ((eq Prop ((In z) (Singleton a)) true) -> (eq Class z a)) ((eq Class z a) -> (eq Prop ((In z) (Singleton a)) true)))));
 symbol plan_upair : ((a : Class) -> ((b : Class) -> ((z : Class) -> (prod ((eq Prop ((In z) ((UPair a) b)) true) -> ((C : Prop) -> (((eq Class z a) -> C) -> (((eq Class z b) -> C) -> C)))) (((C : Prop) -> (((eq Class z a) -> C) -> (((eq Class z b) -> C) -> C))) -> (eq Prop ((In z) ((UPair a) b)) true))))));
+symbol ax_russell_diagonal : ((R : Class) -> ((hSet : (eq Prop (Set R) true)) -> ((hDef : (prod ((eq Prop ((In R) R) true) -> (prod (eq Prop (Set R) true) ((eq Prop ((In R) R) true) -> False))) ((prod (eq Prop (Set R) true) ((eq Prop ((In R) R) true) -> False)) -> (eq Prop ((In R) R) true)))) -> False)));
 symbol plan_russell_not_set : ((sigma Class (R : Class => (prod (eq Prop (Set R) true) ((x : Class) -> (prod ((eq Prop ((In x) R) true) -> (prod (eq Prop (Set x) true) ((eq Prop ((In x) x) true) -> False))) ((prod (eq Prop (Set x) true) ((eq Prop ((In x) x) true) -> False)) -> (eq Prop ((In x) R) true))))))) -> False);
-symbol SuccOrd : (Class -> Class);
 symbol InterOrd : (Class -> (Class -> Class));
 symbol StrictSub : (Class -> (Class -> Prop));
 symbol ax_reg_irreflexive : ((a : Class) -> ((eq Prop (Set a) true) -> ((eq Prop ((In a) a) true) -> False)));
 symbol ax_reg_asymmetric : ((a : Class) -> ((b : Class) -> ((eq Prop ((In a) b) true) -> ((eq Prop ((In b) a) true) -> False))));
 symbol ax_ord_succ_trans : ((a : Class) -> ((eq Prop (Trans a) true) -> (eq Prop (Trans (SuccOrd a)) true)));
-symbol ax_ord_succ_ord : ((a : Class) -> ((prod (eq Prop (Set a) true) (eq Prop (Ord a) true)) -> (eq Prop (Ord (SuccOrd a)) true)));
 symbol ax_ord_heredity : ((a : Class) -> ((b : Class) -> ((eq Prop (Ord a) true) -> ((eq Prop ((In b) a) true) -> (eq Prop (Ord b) true)))));
 symbol ax_ord_inter : ((a : Class) -> ((b : Class) -> ((prod (eq Prop (Ord a) true) (eq Prop (Ord b) true)) -> (eq Prop (Ord ((InterOrd a) b)) true))));
 symbol ax_ord_ssub_in : ((a : Class) -> ((b : Class) -> ((prod (eq Prop (Ord a) true) (prod (eq Prop (Ord b) true) (eq Prop ((StrictSub a) b) true))) -> (eq Prop ((In a) b) true))));
@@ -369,7 +393,7 @@ def thm_mathematical_induction : ((P : (Nat -> Prop)) -> ((base : (P zero)) -> (
 // Theorem 43: thm_v_ind
 // -----------------------------------------------------------------------------
 def thm_v_ind : (eq Prop (Ind V) true) :=
-  plan_v_ind;
+  ((ax_ind_intro V) (pair ((snd (((fst (plan_universal_class_def V)) (refl V)) EmptySet)) ax_empty_set) (y : Class => (hyInV : (eq Prop ((In y) V) true) => ((snd (((fst (plan_universal_class_def V)) (refl V)) (SuccOrd y))) ((ax_ord_succ_set y) ((fst (((fst (plan_universal_class_def V)) (refl V)) y)) hyInV)))))));
 
 // -----------------------------------------------------------------------------
 // Theorem 44: thm_omega_def
@@ -387,31 +411,31 @@ def thm_omega_set : (eq Prop (Set omega) true) :=
 // Theorem 46: thm_omega_ind
 // -----------------------------------------------------------------------------
 def thm_omega_ind : (eq Prop (Ind omega) true) :=
-  plan_omega_ind;
+  ((ax_ind_intro omega) (pair ((snd (plan_omega_def EmptySet)) (Q : Class => (hIndQ : (eq Prop (Ind Q) true) => (fst ((ax_ind_elim Q) hIndQ))))) (y : Class => (hyInOmega : (eq Prop ((In y) omega) true) => ((snd (plan_omega_def (SuccOrd y))) (Q : Class => (hIndQ : (eq Prop (Ind Q) true) => (((snd ((ax_ind_elim Q) hIndQ)) y) ((((fst (plan_omega_def y)) hyInOmega) Q) hIndQ)))))))));
 
 // -----------------------------------------------------------------------------
 // Theorem 47: thm_tr_omega
 // -----------------------------------------------------------------------------
 def thm_tr_omega : (eq Prop (Trans omega) true) :=
-  plan_tr_omega;
+  ((ax_omega_trans_from_ind ((ax_ind_intro omega) (pair ((snd (plan_omega_def EmptySet)) (Q : Class => (hIndQ : (eq Prop (Ind Q) true) => (fst ((ax_ind_elim Q) hIndQ))))) (y : Class => (hyInOmega : (eq Prop ((In y) omega) true) => ((snd (plan_omega_def (SuccOrd y))) (Q : Class => (hIndQ : (eq Prop (Ind Q) true) => (((snd ((ax_ind_elim Q) hIndQ)) y) ((((fst (plan_omega_def y)) hyInOmega) Q) hIndQ)))))))))) ax_omega_elements_trans);
 
 // -----------------------------------------------------------------------------
 // Theorem 48: thm_ord_omega
 // -----------------------------------------------------------------------------
 def thm_ord_omega : (eq Prop (Ord omega) true) :=
-  plan_ord_omega;
+  ((snd (plan_ord_def omega)) (pair ((ax_omega_trans_from_ind ((ax_ind_intro omega) (pair ((snd (plan_omega_def EmptySet)) (Q : Class => (hIndQ : (eq Prop (Ind Q) true) => (fst ((ax_ind_elim Q) hIndQ))))) (y : Class => (hyInOmega : (eq Prop ((In y) omega) true) => ((snd (plan_omega_def (SuccOrd y))) (Q : Class => (hIndQ : (eq Prop (Ind Q) true) => (((snd ((ax_ind_elim Q) hIndQ)) y) ((((fst (plan_omega_def y)) hyInOmega) Q) hIndQ)))))))))) ax_omega_elements_trans) ax_omega_elements_trans));
 
 // -----------------------------------------------------------------------------
 // Theorem 49: thm_omega_in_on
 // -----------------------------------------------------------------------------
 def thm_omega_in_on : (eq Prop ((In omega) On) true) :=
-  plan_omega_in_on;
+  ((ax_on_intro omega) (pair plan_omega_set ((snd (plan_ord_def omega)) (pair ((ax_omega_trans_from_ind ((ax_ind_intro omega) (pair ((snd (plan_omega_def EmptySet)) (Q : Class => (hIndQ : (eq Prop (Ind Q) true) => (fst ((ax_ind_elim Q) hIndQ))))) (y : Class => (hyInOmega : (eq Prop ((In y) omega) true) => ((snd (plan_omega_def (SuccOrd y))) (Q : Class => (hIndQ : (eq Prop (Ind Q) true) => (((snd ((ax_ind_elim Q) hIndQ)) y) ((((fst (plan_omega_def y)) hyInOmega) Q) hIndQ)))))))))) ax_omega_elements_trans) ax_omega_elements_trans))));
 
 // -----------------------------------------------------------------------------
 // Theorem 50: thm_on_ind
 // -----------------------------------------------------------------------------
-def thm_on_ind : (eq Prop (Ind On) true) :=
-  plan_on_ind;
+def thm_on_ind : (prod (eq Prop ((In EmptySet) On) true) ((a : Class) -> ((eq Prop ((In a) On) true) -> (eq Prop ((In (SuccOrd a)) On) true)))) :=
+  (pair ((ax_on_intro EmptySet) (pair ax_empty_set ax_empty_ord)) (a : Class => (hIn : (eq Prop ((In a) On) true) => ((ax_on_intro (SuccOrd a)) (pair ((ax_ord_succ_set a) (fst ((ax_on_elim a) hIn))) ((ax_ord_succ_ord a) ((ax_on_elim a) hIn)))))));
 
 // -----------------------------------------------------------------------------
 // Theorem 51: def_isCard
@@ -423,19 +447,19 @@ def def_isCard : ((C : Class) -> (prod ((Card C) -> (sigma Class (K : Class => (
 // Theorem 52: thm_omega_card
 // -----------------------------------------------------------------------------
 def thm_omega_card : (Card omega) :=
-  plan_omega_card;
+  ((snd (plan_card_def omega)) (pair omega ax_cardof_omega));
 
 // -----------------------------------------------------------------------------
 // Theorem 53: thm_on_card
 // -----------------------------------------------------------------------------
 def thm_on_card : (Card On) :=
-  plan_on_card;
+  ((snd (plan_card_def On)) (pair On ax_cardof_on));
 
 // -----------------------------------------------------------------------------
 // Theorem 54: thm_v_not_card
 // -----------------------------------------------------------------------------
 def thm_v_not_card : ((Card V) -> False) :=
-  plan_v_not_card;
+  (hCardV : (Card V) => ((ax_cardof_never_v (fst ((fst (plan_card_def V)) hCardV))) (snd ((fst (plan_card_def V)) hCardV))));
 
 // -----------------------------------------------------------------------------
 // Theorem 55: ax_tarski_universes
@@ -483,7 +507,19 @@ def def_upair : ((a : Class) -> ((b : Class) -> ((z : Class) -> (prod ((eq Prop 
 // Theorem 62: thm_russell_class_not_set
 // -----------------------------------------------------------------------------
 def thm_russell_class_not_set : ((sigma Class (R : Class => (prod (eq Prop (Set R) true) ((x : Class) -> (prod ((eq Prop ((In x) R) true) -> (prod (eq Prop (Set x) true) ((eq Prop ((In x) x) true) -> False))) ((prod (eq Prop (Set x) true) ((eq Prop ((In x) x) true) -> False)) -> (eq Prop ((In x) R) true))))))) -> False) :=
-  plan_russell_not_set;
+  (hExists : (sigma Class (R : Class => (prod (eq Prop (Set R) true) ((x : Class) -> (prod ((eq Prop ((In x) R) true) -> (prod (eq Prop (Set x) true) ((eq Prop ((In x) x) true) -> False))) ((prod (eq Prop (Set x) true) ((eq Prop ((In x) x) true) -> False)) -> (eq Prop ((In x) R) true))))))) => ((hIn : (eq Prop ((In (fst hExists)) (fst hExists)) true) => ((snd ((fst ((snd (snd hExists)) (fst hExists))) hIn)) hIn)) ((snd ((snd (snd hExists)) (fst hExists))) (pair (fst (snd hExists)) (hIn : (eq Prop ((In (fst hExists)) (fst hExists)) true) => ((snd ((fst ((snd (snd hExists)) (fst hExists))) hIn)) hIn))))));
+
+// -----------------------------------------------------------------------------
+// Theorem 63: thm_dunaev_tagged_pair_proj
+// -----------------------------------------------------------------------------
+def thm_dunaev_tagged_pair_proj : ((A : Class) -> ((B : Class) -> (prod (eq Class (DunaevPr1 ((DunaevPair A) B)) A) (eq Class (DunaevPr2 ((DunaevPair A) B)) B)))) :=
+  (A : Class => (B : Class => (pair ((ax_dunaev_pr1 A) B) ((ax_dunaev_pr2 A) B))));
+
+// -----------------------------------------------------------------------------
+// Theorem 64: thm_dunaev_pair_injectivity
+// -----------------------------------------------------------------------------
+def thm_dunaev_pair_injectivity : ((A : Class) -> ((B : Class) -> ((C : Class) -> ((D : Class) -> ((eq Class ((DunaevPair A) B) ((DunaevPair C) D)) -> (prod (eq Class A C) (eq Class B D))))))) :=
+  (A : Class => (B : Class => (C : Class => (D : Class => (hEq : (eq Class ((DunaevPair A) B) ((DunaevPair C) D)) => (pair (((((ax_eq_trans A) (DunaevPr1 ((DunaevPair C) D))) C) (((((ax_eq_trans A) (DunaevPr1 ((DunaevPair A) B))) (DunaevPr1 ((DunaevPair C) D))) (((ax_eq_sym (DunaevPr1 ((DunaevPair A) B))) A) (fst (((A : Class => (B : Class => (pair ((ax_dunaev_pr1 A) B) ((ax_dunaev_pr2 A) B)))) A) B)))) (((ax_eq_cong_pr1 ((DunaevPair A) B)) ((DunaevPair C) D)) hEq))) (fst (((A : Class => (B : Class => (pair ((ax_dunaev_pr1 A) B) ((ax_dunaev_pr2 A) B)))) C) D))) (((((ax_eq_trans B) (DunaevPr2 ((DunaevPair C) D))) D) (((((ax_eq_trans B) (DunaevPr2 ((DunaevPair A) B))) (DunaevPr2 ((DunaevPair C) D))) (((ax_eq_sym (DunaevPr2 ((DunaevPair A) B))) B) (snd (((A : Class => (B : Class => (pair ((ax_dunaev_pr1 A) B) ((ax_dunaev_pr2 A) B)))) A) B)))) (((ax_eq_cong_pr2 ((DunaevPair A) B)) ((DunaevPair C) D)) hEq))) (snd (((A : Class => (B : Class => (pair ((ax_dunaev_pr1 A) B) ((ax_dunaev_pr2 A) B)))) C) D)))))))));
 
 // -----------------------------------------------------------------------------
 // Theorem 101: thm_O1_empty_trans

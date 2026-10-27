@@ -35,7 +35,7 @@ struct
     case t of
       Universe _ => "TYPE"
     | TProp => "Prop"
-    | TSet => "Set"
+    | TSet => "SetSort"
     | TClass => "Class"
     | TNat => "Nat"
     | Var x => sanitize x
@@ -79,14 +79,15 @@ struct
     "// =============================================================================\n\n" ^
     "// Core Sorts & Universes\n" ^
     "symbol Prop : TYPE;\n" ^
-    "symbol Set : TYPE;\n" ^
+    "symbol SetSort : TYPE;\n" ^
     "symbol Class : TYPE;\n" ^
     "symbol Nat : TYPE;\n\n" ^
     "// Truth & Proof Reflection\n" ^
     "symbol proof : Prop -> TYPE;\n" ^
     "symbol True : Prop;\n" ^
     "symbol False : Prop;\n" ^
-    "symbol true : proof True;\n\n" ^
+    "symbol true : proof True;\n" ^
+    "symbol false : Prop;\n\n" ^
     "// Natural Numbers Constructors & Recursor\n" ^
     "symbol zero : Nat;\n" ^
     "symbol succ : Nat -> Nat;\n" ^
@@ -107,11 +108,21 @@ struct
   (* Generate symbol declarations for contextual constants/axioms *)
   fun generateContextSymbols () : string =
     let
-      val corePrims = ["Nat", "Prop", "Set", "Class", "True", "False", "true", "false"]
+      val corePrims = ["Nat", "Prop", "SetSort", "Class", "True", "False", "true", "false"]
       fun isPrim name = List.exists (fn p => p = name) corePrims
-      val nonPrimCtx = List.filter (fn (name, _) => not (isPrim name)) OrdinalTheorems.ordinalContext
-      val symLines = List.map (fn (name, ty) =>
-        "symbol " ^ sanitize name ^ " : " ^ termToDedukti ty ^ ";\n"
+      fun dedup [] _ = []
+        | dedup ((name, ty) :: rest) seen =
+            let
+              val sname = sanitize name
+            in
+              if isPrim sname orelse List.exists (fn x => x = sname) seen then
+                dedup rest seen
+              else
+                (sname, ty) :: dedup rest (sname :: seen)
+            end
+      val nonPrimCtx = dedup OrdinalTheorems.ordinalContext []
+      val symLines = List.map (fn (sname, ty) =>
+        "symbol " ^ sname ^ " : " ^ termToDedukti ty ^ ";\n"
       ) nonPrimCtx
     in
       "// Foundational Mathematical Constants & Axiomatic Witnesses\n" ^

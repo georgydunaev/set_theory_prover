@@ -1,0 +1,14 @@
+TKT-024: Convert UNK-001..004 Uncertain Bug Reports into Automated Regression Suite
+Status: OPEN (Delegated to Tier 2/3 Model)
+
+Objective:
+Convert the four audited reports in `uncertain_bugs/UNK-001..004*.txt` into a dedicated automated regression test suite `tests/test_uncertain_bugs_regression.py`.
+
+Acceptance Criteria:
+1. Test UNK-001: Capture-avoiding substitution under nested `Lam`/`Pi`/`Sigma` in `DependentEval.subst`.
+2. Test UNK-002: De Bruijn index shifting on open terms in `newchecker.ML`.
+3. Test UNK-003: Termination of `DependentEval.evalFuel` on cyclic environment definitions.
+4. Test UNK-004: Universe hierarchy level checks (`Universe 0` vs `Universe 1`) in `DependentTypeChecker`.
+
+Verification Command:
+`python3 -m unittest /botworkspace/set_theory_prover/tests/test_uncertain_bugs_regression.py`

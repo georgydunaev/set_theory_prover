@@ -146,9 +146,13 @@ STAGE3_SCHEMAS: Dict[str, Tuple[str, str]] = {
 
 
 def find_poly_binary() -> str:
-    for candidate in ("/botworkspace/installed/poly", shutil.which("poly"), "/usr/bin/poly"):
+    for candidate in ("/botworkspace/installed/poly", shutil.which("poly"), "/usr/local/bin/poly", "/usr/bin/poly"):
         if candidate and os.path.isfile(candidate) and os.access(candidate, os.X_OK):
             return candidate
+    from tools.run_ml_safe import get_poly_bin
+    recovered = get_poly_bin()
+    if recovered:
+        return recovered
     raise RuntimeError("Poly/ML binary ('poly') not found on PATH or /botworkspace/installed/poly")
 
 

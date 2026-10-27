@@ -18,8 +18,38 @@ import subprocess
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
 
+def _ensure_local_poly() -> str | None:
+    wrapper = "/botworkspace/installed/poly"
+    root_dir = "/botworkspace/installed/polyml-root"
+    deb_dir = "/botworkspace/installed/polyml-debs"
+    if os.path.isfile(wrapper) and os.access(wrapper, os.X_OK):
+        return wrapper
+    if os.path.isdir(deb_dir):
+        try:
+            os.makedirs(root_dir, exist_ok=True)
+            for fname in sorted(os.listdir(deb_dir)):
+                if fname.endswith(".deb"):
+                    subprocess.run(["dpkg-deb", "-x", os.path.join(deb_dir, fname), root_dir], check=True)
+            script = (
+                "#!/bin/sh\n"
+                f'export LD_LIBRARY_PATH="{root_dir}/usr/lib/x86_64-linux-gnu${{LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}}"\n'
+                f'exec "{root_dir}/usr/bin/poly" "$@"\n'
+            )
+            tmp = wrapper + ".staged"
+            with open(tmp, "w", encoding="utf-8") as f:
+                f.write(script)
+            os.chmod(tmp, 0o755)
+            os.replace(tmp, wrapper)
+            return wrapper
+        except Exception:
+            pass
+    return None
+
 def get_poly_bin():
-    return shutil.which("poly") or ("/usr/local/bin/poly" if os.path.exists("/usr/local/bin/poly") else None)
+    for candidate in ("/botworkspace/installed/poly", shutil.which("poly"), "/usr/local/bin/poly", "/usr/bin/poly"):
+        if candidate and os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+            return candidate
+    return _ensure_local_poly()
 
 def get_smlsharp_bin():
     return shutil.which("smlsharp")

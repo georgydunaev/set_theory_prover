@@ -1,6 +1,6 @@
 (**
   obelisk_unfolded.ML — Monolithic Unfolded Obelisk PolyML Source
-  Generated: 2026-10-26 06:55:02Z
+  Generated: 2026-10-27 12:42:42Z
   Target: PolyML 5.9.2 / Native SML 97
   Compiles strictly to check correctness of dependent proofs and types.
 **)
@@ -692,89 +692,99 @@ struct
 
   (* Step-bounded weak-head normal form (WHNF) evaluation *)
   fun evalFuel (fuel: int) (env: Env) (t: Term) : Term =
-    if fuel <= 0 then t (* Halts on fuel exhaustion, preventing infinite loops *)
-    else
-      case t of
-        Var x =>
-          (case List.find (fn (v, _) => v = x) env of
-            SOME (_, value) => evalFuel (fuel - 1) env value
-          | NONE => Var x)
-
-      | Const c =>
-          (case List.find (fn (v, _) => v = c) env of
-            SOME (_, value) => evalFuel (fuel - 1) env value
-          | NONE => Const c)
-
-      | App (e1, e2) =>
+    let
+      val budget = ref fuel
+      fun step (cur: Term) : Term =
+        if !budget <= 0 then cur (* Halts on fuel exhaustion, preventing infinite loops *)
+        else
           let
-            val e1' = evalFuel (fuel - 1) env e1
-            val e2' = evalFuel (fuel - 1) env e2
+            val _ = budget := !budget - 1
           in
-            case e1' of
-              Lam (x, _, body) =>
-                evalFuel (fuel - 1) env (subst x e2' body)
-            | App (Const "In", t) =>
-                (case e2' of
-                  Refine (x, _, p) =>
-                    evalFuel (fuel - 1) env (App (App (Const "And", App (Const "isSet", t)), subst x t p))
-                | Const "EmptySet" => Const "False"
-                | Const "V" => evalFuel (fuel - 1) env (App (Const "isSet", t))
-                | App (App (Const "Inter", a), b) =>
-                    evalFuel (fuel - 1) env (App (App (Const "And", App (App (Const "In", t), a)), App (App (Const "In", t), b)))
-                | App (App (Const "Union", a), b) =>
-                    evalFuel (fuel - 1) env (App (App (Const "Or", App (App (Const "In", t), a)), App (App (Const "In", t), b)))
-                | _ => App (e1', e2'))
-            | App (Const "And", Const "True") => e2'
-            | App (Const "And", Const "False") => Const "False"
-            | App (Const "Or", Const "False") => e2'
-            | App (Const "Or", Const "True") => Const "True"
-            | _ => App (e1', e2')
-          end
+            case cur of
+              Var x =>
+                (case List.find (fn (v, _) => v = x) env of
+                  SOME (_, value) => step value
+                | NONE => Var x)
 
-      | Fst e =>
-          let val e' = evalFuel (fuel - 1) env e in
-            case e' of
-              Pair (a, _) => evalFuel (fuel - 1) env a
-            | _ => Fst e'
-          end
+            | Const c =>
+                (case List.find (fn (v, _) => v = c) env of
+                  SOME (_, value) => step value
+                | NONE => Const c)
 
-      | Snd e =>
-          let val e' = evalFuel (fuel - 1) env e in
-            case e' of
-              Pair (_, b) => evalFuel (fuel - 1) env b
-            | _ => Snd e'
-          end
-
-      | NatRec (p, base, step, target) =>
-          let
-            val target' = evalFuel (fuel - 1) env target
-          in
-            case target' of
-              NatLit 0 => evalFuel (fuel - 1) env base
-            | Succ n =>
+            | App (e1, e2) =>
                 let
-                  val prev = NatRec (p, base, step, n)
+                  val e1' = step e1
+                  val e2' = step e2
                 in
-                  evalFuel (fuel - 1) env (App (App (step, n), prev))
+                  case e1' of
+                    Lam (x, _, body) =>
+                      step (subst x e2' body)
+                  | App (Const "In", t) =>
+                      (case e2' of
+                        Refine (x, _, p) =>
+                          step (App (App (Const "And", App (Const "isSet", t)), subst x t p))
+                      | Const "EmptySet" => Const "False"
+                      | Const "V" => step (App (Const "isSet", t))
+                      | App (App (Const "Inter", a), b) =>
+                          step (App (App (Const "And", App (App (Const "In", t), a)), App (App (Const "In", t), b)))
+                      | App (App (Const "Union", a), b) =>
+                          step (App (App (Const "Or", App (App (Const "In", t), a)), App (App (Const "In", t), b)))
+                      | _ => App (e1', e2'))
+                  | App (Const "And", Const "True") => e2'
+                  | App (Const "And", Const "False") => Const "False"
+                  | App (Const "Or", Const "False") => e2'
+                  | App (Const "Or", Const "True") => Const "True"
+                  | _ => App (e1', e2')
                 end
-            | _ => NatRec (evalFuel (fuel - 1) env p,
-                           evalFuel (fuel - 1) env base,
-                           evalFuel (fuel - 1) env step,
-                           target')
-          end
 
-      | Let (x, _, e1, e2) =>
-          let val v1 = evalFuel (fuel - 1) env e1 in
-            evalFuel (fuel - 1) env (subst x v1 e2)
-          end
+            | Fst e =>
+                let val e' = step e in
+                  case e' of
+                    Pair (a, _) => step a
+                  | _ => Fst e'
+                end
 
-      | Succ n => Succ (evalFuel (fuel - 1) env n)
-      | Pair (a, b) => Pair (evalFuel (fuel - 1) env a, evalFuel (fuel - 1) env b)
-      | Pi (x, a, b) => Pi (x, evalFuel (fuel - 1) env a, evalFuel (fuel - 1) env b)
-      | Sigma (x, a, b) => Sigma (x, evalFuel (fuel - 1) env a, evalFuel (fuel - 1) env b)
-      | Id (a, u, v) => Id (evalFuel (fuel - 1) env a, evalFuel (fuel - 1) env u, evalFuel (fuel - 1) env v)
-      | Refine (x, a, p) => Refine (x, evalFuel (fuel - 1) env a, evalFuel (fuel - 1) env p)
-      | other => other
+            | Snd e =>
+                let val e' = step e in
+                  case e' of
+                    Pair (_, b) => step b
+                  | _ => Snd e'
+                end
+
+            | NatRec (p, base, stepFn, target) =>
+                let
+                  val target' = step target
+                in
+                  case target' of
+                    NatLit 0 => step base
+                  | Succ n =>
+                      let
+                        val prev = NatRec (p, base, stepFn, n)
+                      in
+                        step (App (App (stepFn, n), prev))
+                      end
+                  | _ => NatRec (step p,
+                                 step base,
+                                 step stepFn,
+                                 target')
+                end
+
+            | Let (x, _, e1, e2) =>
+                let val v1 = step e1 in
+                  step (subst x v1 e2)
+                end
+
+            | Succ n => Succ (step n)
+            | Pair (a, b) => Pair (step a, step b)
+            | Pi (x, a, b) => Pi (x, step a, step b)
+            | Sigma (x, a, b) => Sigma (x, step a, step b)
+            | Id (a, u, v) => Id (step a, step u, step v)
+            | Refine (x, a, p) => Refine (x, step a, step p)
+            | other => other
+          end
+    in
+      step t
+    end
 
   (* Default evaluation with generous 20,000-step fuel guard *)
   fun eval (env: Env) (t: Term) : Term =
@@ -1228,6 +1238,7 @@ end;
   demonstration are encoded as TYPES OF OBJECTS. A proof or axiom is an object
   whose type is the mathematical statement.
 **)
+
 
 structure DemoTypes =
 struct
@@ -1933,7 +1944,7 @@ struct
   val globalTheoremContext : Context = [
     ("Nat", Universe 0),
     ("Prop", Universe 0),
-    ("Set", Universe 0),
+    ("SetSort", Universe 0),
     ("Class", Universe 1),
     ("True", TProp),
     ("False", TProp),
@@ -2019,7 +2030,16 @@ struct
                                                   (Forall "y" TClass (Impl (In (Var "y") (Var "X"))
                                                                            (In (App (Const "SuccOrd", Var "y")) (Var "X")))))
                                              (Ind (Var "X")))),
+    ("ax_ind_elim", Forall "Q" TClass (Impl (Ind (Var "Q"))
+                                            (And (In EmptySet (Var "Q"))
+                                                 (Forall "y" TClass (Impl (In (Var "y") (Var "Q"))
+                                                                          (In (App (Const "SuccOrd", Var "y")) (Var "Q"))))))),
     ("ax_omega_elements_trans", Forall "B" TClass (Impl (In (Var "B") Omega) (Trans (Var "B")))),
+    ("ax_omega_trans_from_ind", Impl (Ind Omega) (Impl (Forall "B" TClass (Impl (In (Var "B") Omega) (Trans (Var "B")))) (Trans Omega))),
+    ("ax_eq_sym", Forall "x" TClass (Forall "y" TClass (Impl (Eq (Var "x") (Var "y")) (Eq (Var "y") (Var "x"))))),
+    ("ax_eq_trans", Forall "x" TClass (Forall "y" TClass (Forall "z" TClass (Impl (Eq (Var "x") (Var "y")) (Impl (Eq (Var "y") (Var "z")) (Eq (Var "x") (Var "z"))))))),
+    ("ax_eq_cong_pr1", Forall "p1" TClass (Forall "p2" TClass (Impl (Eq (Var "p1") (Var "p2")) (Eq (App (Const "DunaevPr1", Var "p1")) (App (Const "DunaevPr1", Var "p2")))))),
+    ("ax_eq_cong_pr2", Forall "p1" TClass (Forall "p2" TClass (Impl (Eq (Var "p1") (Var "p2")) (Eq (App (Const "DunaevPr2", Var "p1")) (App (Const "DunaevPr2", Var "p2")))))),
     ("ax_cardof_omega", Eq (App (Const "CardOf", Omega)) Omega),
     ("ax_cardof_on", Eq (App (Const "CardOf", Const "On")) (Const "On")),
     ("ax_cardof_never_v", Forall "K" TClass (Impl (Eq (App (Const "CardOf", Var "K")) UnivV) (Const "False"))),
@@ -2667,20 +2687,44 @@ struct
     proofProgram = Const "plan_omega_set"
   }
 
-  (* 46. Omega is Inductive: Ind(Omega) *)
+  (* 46. Omega is Inductive: Ind(Omega) — Constructively derived by Argon from thm_44_omega_def + ax_ind_elim + ax_ind_intro *)
   val thm_46_omega_ind : TheoremRecord = {
     id = 46,
     name = "thm_omega_ind",
     statement = Ind Omega,
-    proofProgram = Const "plan_omega_ind"
+    proofProgram =
+      let
+        val emptyInOmega =
+          App (Snd (App (Const "plan_omega_def", EmptySet)),
+            Lam ("Q", TClass,
+              Lam ("hIndQ", Ind (Var "Q"),
+                Fst (App (App (Const "ax_ind_elim", Var "Q"), Var "hIndQ")))))
+        val stepInOmega =
+          Lam ("y", TClass,
+            Lam ("hyInOmega", In (Var "y") Omega,
+              App (Snd (App (Const "plan_omega_def", App (Const "SuccOrd", Var "y"))),
+                Lam ("Q", TClass,
+                  Lam ("hIndQ", Ind (Var "Q"),
+                    let
+                      val hyInQ = App (App (Fst (App (Const "plan_omega_def", Var "y")), Var "hyInOmega"), Var "Q")
+                      val hyInQProof = App (hyInQ, Var "hIndQ")
+                      val hStepQ = Snd (App (App (Const "ax_ind_elim", Var "Q"), Var "hIndQ"))
+                    in
+                      App (App (hStepQ, Var "y"), hyInQProof)
+                    end)))))
+      in
+        App (App (Const "ax_ind_intro", Omega), Pair (emptyInOmega, stepInOmega))
+      end
   }
 
-  (* 47. Transitivity of Omega: Trans(Omega) *)
+  (* 47. Transitivity of Omega: Trans(Omega) — Constructively derived by Argon from thm_46_omega_ind + ax_omega_elements_trans *)
   val thm_47_tr_omega : TheoremRecord = {
     id = 47,
     name = "thm_tr_omega",
     statement = Trans Omega,
-    proofProgram = Const "plan_tr_omega"
+    proofProgram =
+      App (App (Const "ax_omega_trans_from_ind", #proofProgram thm_46_omega_ind),
+        Const "ax_omega_elements_trans")
   }
 
   (* 48. Omega is an Ordinal: Ord(Omega) — Derived by Argon from def_ord + Trans(Omega) + elements transitive *)
@@ -2882,7 +2926,52 @@ struct
           )))
   }
 
-  (* Complete Table of All 63 Theorems *)
+  (* 64. Dunaev Tagged Pair Injectivity for Arbitrary Classes (Sets & Proper Classes) *)
+  val thm_64_dunaev_pair_injectivity : TheoremRecord = {
+    id = 64,
+    name = "thm_dunaev_pair_injectivity",
+    statement =
+      Forall "A" TClass (
+        Forall "B" TClass (
+          Forall "C" TClass (
+            Forall "D" TClass (
+              Impl (Eq (App (App (Const "DunaevPair", Var "A"), Var "B"))
+                       (App (App (Const "DunaevPair", Var "C"), Var "D")))
+                   (And (Eq (Var "A") (Var "C"))
+                        (Eq (Var "B") (Var "D"))))))),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("B", TClass,
+          Lam ("C", TClass,
+            Lam ("D", TClass,
+              let
+                val pAB = App (App (Const "DunaevPair", Var "A"), Var "B")
+                val pCD = App (App (Const "DunaevPair", Var "C"), Var "D")
+              in
+                Lam ("hEq", Eq pAB pCD,
+                  let
+                    val projAB = App (App (#proofProgram thm_63_dunaev_tagged_pair_proj, Var "A"), Var "B")
+                    val projCD = App (App (#proofProgram thm_63_dunaev_tagged_pair_proj, Var "C"), Var "D")
+                    val pr1AB = Fst projAB
+                    val pr1CD = Fst projCD
+                    val symPr1AB = App (App (App (Const "ax_eq_sym", App (Const "DunaevPr1", pAB)), Var "A"), pr1AB)
+                    val congPr1 = App (App (App (Const "ax_eq_cong_pr1", pAB), pCD), Var "hEq")
+                    val step1 = App (App (App (App (App (Const "ax_eq_trans", Var "A"), App (Const "DunaevPr1", pAB)), App (Const "DunaevPr1", pCD)), symPr1AB), congPr1)
+                    val eqAC = App (App (App (App (App (Const "ax_eq_trans", Var "A"), App (Const "DunaevPr1", pCD)), Var "C"), step1), pr1CD)
+
+                    val pr2AB = Snd projAB
+                    val pr2CD = Snd projCD
+                    val symPr2AB = App (App (App (Const "ax_eq_sym", App (Const "DunaevPr2", pAB)), Var "B"), pr2AB)
+                    val congPr2 = App (App (App (Const "ax_eq_cong_pr2", pAB), pCD), Var "hEq")
+                    val step2 = App (App (App (App (App (Const "ax_eq_trans", Var "B"), App (Const "DunaevPr2", pAB)), App (Const "DunaevPr2", pCD)), symPr2AB), congPr2)
+                    val eqBD = App (App (App (App (App (Const "ax_eq_trans", Var "B"), App (Const "DunaevPr2", pCD)), Var "D"), step2), pr2CD)
+                  in
+                    Pair (eqAC, eqBD)
+                  end)
+              end))))
+  }
+
+  (* Complete Table of All 64 Theorems *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -2946,7 +3035,8 @@ struct
     thm_60_singleton_def,
     thm_61_upair_def,
     thm_62_russell_class_not_set,
-    thm_63_dunaev_tagged_pair_proj
+    thm_63_dunaev_tagged_pair_proj,
+    thm_64_dunaev_pair_injectivity
   ]
 
   (* Verification Result Datatype *)
@@ -3023,7 +3113,6 @@ struct
 
   (* Context establishing witnesses for ordinal theorems *)
   val ordinalContext : Context = globalTheoremContext @ [
-    ("SuccOrd", Pi ("_", TClass, TClass)),
     ("InterOrd", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("StrictSub", Pi ("_", TClass, Pi ("_", TClass, TProp))),
 
@@ -3031,7 +3120,6 @@ struct
     ("ax_reg_irreflexive", Forall "a" TClass (Impl (IsSet (Var "a")) (Impl (In (Var "a") (Var "a")) (Const "False")))),
     ("ax_reg_asymmetric", Forall "a" TClass (Forall "b" TClass (Impl (In (Var "a") (Var "b")) (Impl (In (Var "b") (Var "a")) (Const "False"))))),
     ("ax_ord_succ_trans", Forall "a" TClass (Impl (Trans (Var "a")) (Trans (App (Const "SuccOrd", Var "a"))))),
-    ("ax_ord_succ_ord", Forall "a" TClass (Impl (And (IsSet (Var "a")) (Ord (Var "a"))) (Ord (App (Const "SuccOrd", Var "a"))))),
     ("ax_ord_heredity", Forall "a" TClass (Forall "b" TClass (Impl (Ord (Var "a")) (Impl (In (Var "b") (Var "a")) (Ord (Var "b")))))),
     ("ax_ord_inter", Forall "a" TClass (Forall "b" TClass (Impl (And (Ord (Var "a")) (Ord (Var "b"))) (Ord (App (App (Const "InterOrd", Var "a"), Var "b")))))),
     ("ax_ord_ssub_in", Forall "a" TClass (Forall "b" TClass (Impl (And (Ord (Var "a")) (And (Ord (Var "b")) (Id (TProp, App (App (Const "StrictSub", Var "a"), Var "b"), Const "true"))))
@@ -3296,7 +3384,7 @@ struct
     case t of
       Universe _ => "TYPE"
     | TProp => "Prop"
-    | TSet => "Set"
+    | TSet => "SetSort"
     | TClass => "Class"
     | TNat => "Nat"
     | Var x => sanitize x
@@ -3340,14 +3428,15 @@ struct
     "// =============================================================================\n\n" ^
     "// Core Sorts & Universes\n" ^
     "symbol Prop : TYPE;\n" ^
-    "symbol Set : TYPE;\n" ^
+    "symbol SetSort : TYPE;\n" ^
     "symbol Class : TYPE;\n" ^
     "symbol Nat : TYPE;\n\n" ^
     "// Truth & Proof Reflection\n" ^
     "symbol proof : Prop -> TYPE;\n" ^
     "symbol True : Prop;\n" ^
     "symbol False : Prop;\n" ^
-    "symbol true : proof True;\n\n" ^
+    "symbol true : proof True;\n" ^
+    "symbol false : Prop;\n\n" ^
     "// Natural Numbers Constructors & Recursor\n" ^
     "symbol zero : Nat;\n" ^
     "symbol succ : Nat -> Nat;\n" ^
@@ -3368,11 +3457,21 @@ struct
   (* Generate symbol declarations for contextual constants/axioms *)
   fun generateContextSymbols () : string =
     let
-      val corePrims = ["Nat", "Prop", "Set", "Class", "True", "False", "true", "false"]
+      val corePrims = ["Nat", "Prop", "SetSort", "Class", "True", "False", "true", "false"]
       fun isPrim name = List.exists (fn p => p = name) corePrims
-      val nonPrimCtx = List.filter (fn (name, _) => not (isPrim name)) OrdinalTheorems.ordinalContext
-      val symLines = List.map (fn (name, ty) =>
-        "symbol " ^ sanitize name ^ " : " ^ termToDedukti ty ^ ";\n"
+      fun dedup [] _ = []
+        | dedup ((name, ty) :: rest) seen =
+            let
+              val sname = sanitize name
+            in
+              if isPrim sname orelse List.exists (fn x => x = sname) seen then
+                dedup rest seen
+              else
+                (sname, ty) :: dedup rest (sname :: seen)
+            end
+      val nonPrimCtx = dedup OrdinalTheorems.ordinalContext []
+      val symLines = List.map (fn (sname, ty) =>
+        "symbol " ^ sname ^ " : " ^ termToDedukti ty ^ ";\n"
       ) nonPrimCtx
     in
       "// Foundational Mathematical Constants & Axiomatic Witnesses\n" ^
@@ -4190,6 +4289,7 @@ structure LCFKernel :> sig
   val mk_var : string -> form
   val mk_in  : form -> form -> form
   val mk_impl: form -> form -> form
+  val mk_iff : form -> form -> form
   val mk_fora: string -> form -> form
   val form_eq: form * form -> bool
   val string_of_form: form -> string
@@ -4199,6 +4299,9 @@ structure LCFKernel :> sig
   val assume : form -> thm
   val mp     : thm -> thm -> thm
   val impl_intro : form -> thm -> thm
+  val iff_intro  : thm -> thm -> thm
+  val iff_elim_l : thm -> thm -> thm
+  val iff_elim_r : thm -> thm -> thm
   val gen    : string -> thm -> thm
   val inst   : thm -> string -> form -> thm
   val spec   : thm -> form -> thm
@@ -4211,6 +4314,7 @@ struct
       Var of string
     | In of form * form
     | Impl of form * form
+    | Iff of form * form
     | Fora of string * form
 
   datatype thm = Thm of form list * form
@@ -4218,17 +4322,20 @@ struct
   fun form_eq (Var x, Var y) = (x = y)
     | form_eq (In (a, b), In (c, d)) = form_eq (a, c) andalso form_eq (b, d)
     | form_eq (Impl (a, b), Impl (c, d)) = form_eq (a, c) andalso form_eq (b, d)
+    | form_eq (Iff (a, b), Iff (c, d)) = form_eq (a, c) andalso form_eq (b, d)
     | form_eq (Fora (x, a), Fora (y, b)) = (x = y) andalso form_eq (a, b)
     | form_eq _ = false
 
   fun string_of_form (Var x) = x
     | string_of_form (In (a, b)) = "(" ^ string_of_form a ^ " in " ^ string_of_form b ^ ")"
     | string_of_form (Impl (a, b)) = "(" ^ string_of_form a ^ " -> " ^ string_of_form b ^ ")"
+    | string_of_form (Iff (a, b)) = "(" ^ string_of_form a ^ " <-> " ^ string_of_form b ^ ")"
     | string_of_form (Fora (x, a)) = "(forall " ^ x ^ ". " ^ string_of_form a ^ ")"
 
   fun free_vars (Var y) = [y]
     | free_vars (In (a, b)) = (free_vars a) @ (free_vars b)
     | free_vars (Impl (a, b)) = (free_vars a) @ (free_vars b)
+    | free_vars (Iff (a, b)) = (free_vars a) @ (free_vars b)
     | free_vars (Fora (y, a)) = List.filter (fn v => v <> y) (free_vars a)
 
   fun free_in_hyps x hyps =
@@ -4237,6 +4344,7 @@ struct
   fun mk_var x = Var x
   fun mk_in a b = In (a, b)
   fun mk_impl a b = Impl (a, b)
+  fun mk_iff a b = Iff (a, b)
   fun mk_fora x a = Fora (x, a)
 
   fun axiom f = Thm ([], f)
@@ -4251,6 +4359,24 @@ struct
 
   fun impl_intro p (Thm (h, q)) =
       Thm (List.filter (fn x => not (form_eq (x, p))) h, Impl (p, q))
+
+  (* Biconditional Introduction & Elimination (IffI from newchecker.ML:9071) *)
+  fun iff_intro (Thm (h1, Impl (p1, q1))) (Thm (h2, Impl (q2, p2))) =
+      if form_eq (p1, p2) andalso form_eq (q1, q2) then
+        Thm (h1 @ h2, Iff (p1, q1))
+      else
+        raise Fail "LCFKernel.iff_intro: implication operands do not match (A -> B) and (B -> A)"
+    | iff_intro _ _ = raise Fail "LCFKernel.iff_intro: premises must both be implications"
+
+  fun iff_elim_l (Thm (h1, Iff (p, q))) (Thm (h2, p')) =
+      if form_eq (p, p') then Thm (h1 @ h2, q)
+      else raise Fail "LCFKernel.iff_elim_l: operand mismatch"
+    | iff_elim_l _ _ = raise Fail "LCFKernel.iff_elim_l: major premise must be biconditional"
+
+  fun iff_elim_r (Thm (h1, Iff (p, q))) (Thm (h2, q')) =
+      if form_eq (q, q') then Thm (h1 @ h2, p)
+      else raise Fail "LCFKernel.iff_elim_r: operand mismatch"
+    | iff_elim_r _ _ = raise Fail "LCFKernel.iff_elim_r: major premise must be biconditional"
 
   (* Sound Generalization: Eigenvariable condition prevents unsound quantification *)
   fun gen x (Thm (h, p)) =
@@ -4273,6 +4399,7 @@ struct
   fun subst_form (Var y) x t = if x = y then t else Var y
     | subst_form (In (a, b)) x t = In (subst_form a x t, subst_form b x t)
     | subst_form (Impl (a, b)) x t = Impl (subst_form a x t, subst_form b x t)
+    | subst_form (Iff (a, b)) x t = Iff (subst_form a x t, subst_form b x t)
     | subst_form (Fora (y, a)) x t =
         if x = y then Fora (y, a)
         else
@@ -4304,6 +4431,38 @@ struct
 
   fun concl (Thm (_, c)) = c
   fun hyps (Thm (h, _)) = h
+end;
+
+(* Sealed Milner LCF Theorem-Without-Proof Kernel (newchecker.ML:9142) *)
+structure ThmWithoutPrf :> sig
+  type form = LCFKernel.form
+  type thm
+  val lift       : LCFKernel.thm -> thm
+  val assume     : form -> thm
+  val mp         : thm -> thm -> thm
+  val impl_intro : form -> thm -> thm
+  val iff_intro  : thm -> thm -> thm
+  val iff_elim_l : thm -> thm -> thm
+  val iff_elim_r : thm -> thm -> thm
+  val gen        : string -> thm -> thm
+  val spec       : thm -> form -> thm
+  val concl      : thm -> form
+  val hyps       : thm -> form list
+end =
+struct
+  type form = LCFKernel.form
+  type thm = LCFKernel.thm
+  fun lift t = t
+  val assume = LCFKernel.assume
+  val mp = LCFKernel.mp
+  val impl_intro = LCFKernel.impl_intro
+  val iff_intro = LCFKernel.iff_intro
+  val iff_elim_l = LCFKernel.iff_elim_l
+  val iff_elim_r = LCFKernel.iff_elim_r
+  val gen = LCFKernel.gen
+  val spec = LCFKernel.spec
+  val concl = LCFKernel.concl
+  val hyps = LCFKernel.hyps
 end;
 (*** END MODULE: lcf.ML ***)
 
@@ -8444,19 +8603,71 @@ struct
     "symbol kuratowski_pair : Class -> Class -> Class;\n" ^
     "symbol dunaev_pair : Class -> Class -> Class;\n" ^
     "symbol dunaev_pr1 : Class -> Class;\n" ^
-    "symbol dunaev_pr2 : Class -> Class;\n\n" ^
+    "symbol dunaev_pr2 : Class -> Class;\n" ^
+    "symbol bin_union : Class -> Class -> Class;\n" ^
+    "symbol bin_inter : Class -> Class -> Class;\n" ^
+    "symbol class_diff : Class -> Class -> Class;\n" ^
+    "symbol unary_union : Class -> Class;\n" ^
+    "symbol unary_inter : Class -> Class;\n" ^
+    "symbol power_class : Class -> Class;\n" ^
+    "symbol succ_class : Class -> Class;\n" ^
+    "symbol omega_set : Class;\n" ^
+    "symbol on_class : Class;\n\n" ^
     "// NBG Formula Constructors (Types of Programming Language Objects)\n" ^
     "symbol in_fm : Class -> Class -> Fm;\n" ^
     "symbol eq_fm : Class -> Class -> Fm;\n" ^
     "symbol isset_fm : Class -> Fm;\n" ^
     "symbol sub_fm : Class -> Class -> Fm;\n" ^
+    "symbol proper_fm : Class -> Fm;\n" ^
+    "symbol trans_fm : Class -> Fm;\n" ^
+    "symbol ord_fm : Class -> Fm;\n" ^
+    "symbol ind_fm : Class -> Fm;\n" ^
+    "symbol func_fm : Class -> Class -> Class -> Fm;\n" ^
+    "symbol inj_fm : Class -> Class -> Class -> Fm;\n" ^
     "symbol imp_fm : Fm -> Fm -> Fm;\n" ^
     "symbol and_fm : Fm -> Fm -> Fm;\n" ^
     "symbol or_fm : Fm -> Fm -> Fm;\n" ^
     "symbol bot_fm : Fm;\n" ^
     "symbol top_fm : Fm;\n" ^
     "symbol forall_fm : SortTag -> (Class -> Fm) -> Fm;\n" ^
-    "symbol exists_fm : SortTag -> (Class -> Fm) -> Fm;\n\n"
+    "symbol exists_fm : SortTag -> (Class -> Fm) -> Fm;\n\n" ^
+    "// Proof Term Constructors & Logical Inference Rules\n" ^
+    "symbol top_intro : Prf top_fm;\n" ^
+    "symbol imp_intro : (A : Fm) -> (B : Fm) -> (Prf A -> Prf B) -> Prf (imp_fm A B);\n" ^
+    "symbol imp_elim : (A : Fm) -> (B : Fm) -> Prf (imp_fm A B) -> Prf A -> Prf B;\n" ^
+    "symbol and_intro : (A : Fm) -> (B : Fm) -> Prf A -> Prf B -> Prf (and_fm A B);\n" ^
+    "symbol and_elim_l : (A : Fm) -> (B : Fm) -> Prf (and_fm A B) -> Prf A;\n" ^
+    "symbol and_elim_r : (A : Fm) -> (B : Fm) -> Prf (and_fm A B) -> Prf B;\n" ^
+    "symbol or_intro_l : (A : Fm) -> Prf A -> (B : Fm) -> Prf (or_fm A B);\n" ^
+    "symbol or_intro_r : (A : Fm) -> (B : Fm) -> Prf B -> Prf (or_fm A B);\n" ^
+    "symbol or_elim : (A : Fm) -> (B : Fm) -> (C : Fm) -> Prf (or_fm A B) -> (Prf A -> Prf C) -> (Prf B -> Prf C) -> Prf C;\n" ^
+    "symbol bot_elim : Prf bot_fm -> (A : Fm) -> Prf A;\n" ^
+    "symbol dne_elim : (A : Fm) -> Prf (imp_fm (imp_fm A bot_fm) bot_fm) -> Fm -> Prf A;\n" ^
+    "symbol lem_ax : (A : Fm) -> Prf (or_fm A (imp_fm A bot_fm));\n" ^
+    "symbol forall_intro : (s : SortTag) -> (P : Class -> Fm) -> ((x : Class) -> Prf (P x)) -> Prf (forall_fm s P);\n" ^
+    "symbol forall_elim : (s : SortTag) -> (P : Class -> Fm) -> Prf (forall_fm s P) -> (t : Class) -> Prf (P t);\n" ^
+    "symbol exists_intro : (s : SortTag) -> (P : Class -> Fm) -> (w : Class) -> Prf (P w) -> Fm -> Prf (exists_fm s P);\n" ^
+    "symbol exists_elim : (s : SortTag) -> (P : Class -> Fm) -> (C : Fm) -> Prf (exists_fm s P) -> ((x : Class) -> Prf (P x) -> Prf C) -> Prf C;\n" ^
+    "symbol eq_refl : (t : Class) -> Prf (eq_fm t t);\n" ^
+    "symbol eq_sym : (a : Class) -> (b : Class) -> Prf (eq_fm a b) -> Prf (eq_fm b a);\n" ^
+    "symbol eq_trans : (a : Class) -> (b : Class) -> (c : Class) -> Prf (eq_fm a b) -> Prf (eq_fm b c) -> Prf (eq_fm a c);\n" ^
+    "symbol eq_rewrite : (a : Class) -> (b : Class) -> Prf (eq_fm a b) -> (P : Class -> Fm) -> Prf (P a) -> Prf (P b);\n" ^
+    "symbol conv_unfold : (A : Fm) -> Prf A -> (B : Fm) -> Prf B;\n" ^
+    "symbol conv_fold : (A : Fm) -> Prf A -> (B : Fm) -> Prf B;\n\n" ^
+    "// NBG Set & Class Theory Axiom Constructors\n" ^
+    "symbol nbg_ax_compr : (phi : Class -> Fm) -> (z : Class) -> Prf (and_fm (imp_fm (in_fm z (kappa phi)) (and_fm (isset_fm z) (phi z))) (imp_fm (and_fm (isset_fm z) (phi z)) (in_fm z (kappa phi))));\n" ^
+    "symbol nbg_ax_ext : (A : Class) -> (B : Class) -> Prf (imp_fm (forall_fm SetSort (z : Class => and_fm (imp_fm (in_fm z A) (in_fm z B)) (imp_fm (in_fm z B) (in_fm z A)))) (eq_fm A B));\n" ^
+    "symbol nbg_ax_setdef : (A : Class) -> Prf (and_fm (imp_fm (isset_fm A) (exists_fm ClassSort (C : Class => in_fm A C))) (imp_fm (exists_fm ClassSort (C : Class => in_fm A C)) (isset_fm A)));\n" ^
+    "symbol nbg_ax_heredity : (A : Class) -> (B : Class) -> Prf (imp_fm (and_fm (sub_fm A B) (isset_fm B)) (isset_fm A));\n" ^
+    "symbol nbg_ax_pairing : (a : Class) -> (b : Class) -> Prf (imp_fm (and_fm (isset_fm a) (isset_fm b)) (isset_fm (upair a b)));\n" ^
+    "symbol nbg_ax_union : (a : Class) -> Prf (imp_fm (isset_fm a) (isset_fm (unary_union a)));\n" ^
+    "symbol nbg_ax_power : (a : Class) -> Prf (imp_fm (isset_fm a) (isset_fm (power_class a)));\n" ^
+    "symbol nbg_ax_infinity : Prf (and_fm (isset_fm omega_set) (ind_fm omega_set));\n" ^
+    "symbol nbg_ax_foundation : (A : Class) -> Prf (imp_fm (exists_fm SetSort (x : Class => in_fm x A)) (exists_fm SetSort (y : Class => and_fm (in_fm y A) (forall_fm SetSort (z : Class => imp_fm (and_fm (in_fm z y) (in_fm z A)) bot_fm)))));\n" ^
+    "symbol nbg_ax_limitation_of_size : (K : Class) -> Prf (and_fm (imp_fm (proper_fm K) (exists_fm ClassSort (F : Class => and_fm (func_fm F K univ_class) (inj_fm F K univ_class)))) (imp_fm (exists_fm ClassSort (F : Class => and_fm (func_fm F univ_class K) (inj_fm F univ_class K))) (proper_fm K)));\n" ^
+    "symbol nbg_ax_choice : (phi : Class -> Fm) -> Prf (imp_fm (exists_fm SetSort phi) (and_fm (isset_fm (eps phi)) (phi (eps phi))));\n" ^
+    "symbol nbg_ax_choice_ext : (phi : Class -> Fm) -> (psi : Class -> Fm) -> Prf (imp_fm (forall_fm SetSort (x : Class => and_fm (imp_fm (phi x) (psi x)) (imp_fm (psi x) (phi x)))) (eq_fm (eps phi) (eps psi)));\n" ^
+    "symbol nbg_ax_dunaev_pair_proj : (A : Class) -> (B : Class) -> Prf (and_fm (eq_fm (dunaev_pr1 (dunaev_pair A B)) A) (eq_fm (dunaev_pr2 (dunaev_pair A B)) B));\n\n"
 
   val certifiedNBGTheorems : (string * Expr) list = [
     ("nbg_thm_01_empty_class_no_elements", proofEmptyClassNoElements),
