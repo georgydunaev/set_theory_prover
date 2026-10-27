@@ -1,0 +1,162 @@
+(* ========================================================================= *)
+(* OBELISK COMPILER GUIDE: FORMULAS ARE TYPES, PROOFS ARE KERNEL TERMS       *)
+(* ========================================================================= *)
+(*
+   FUNDAMENTAL PRINCIPLE (Curry-Howard / HOL4 LCF Architecture):
+   1. A Formula of NBG / Morse-Kelley is a TYPE (NBGCompiler.Type).
+      Defining a formula via `formula <Name> = <Formula>;` defines a TYPE.
+      Even a mathematically FALSE formula (such as `Set({ x | x in x -> Bot })`
+      or `V in V`) is a syntactically well-formed TYPE — namely an EMPTY type
+      (isomorphic to Bottom). Defining a formula NEVER proves anything!
+
+   2. A Proof is a TERM (NBGCompiler.Expr) constructed exclusively from the
+      kernel's closed set of primitive inference rules and NBG/MK axiom
+      constructors (`compr`, `fn`, `Lam`, `tapp`, `pack`, `unpack`, `pair`,
+      `fst`, `snd`, `inl`, `inr`, `case`, `abort`, `refl`, `sym`, `trans`,
+      `rewrite`, `heredity`, `dunaev_proj`).
+      We do NOT generate machine code or execute programs from `.nbg` files;
+      COMPILING (typechecking) a `theorem` declaration IS verifying its proof!
+
+   DUNAEV TAGGED ORDERED PAIRS ([A, B]_D):
+   In Morse-Kelley / NBG as implemented here, `[A, B]_D` (Dunaev Tagged
+   Ordered Pair, see `program/dunaev_pairs.ML` and the `EAxDunaevPairProj`
+   kernel axiom constructor) is a tagged-marker CLASS built directly from
+   its components, so it is well-formed for ARBITRARY classes A and B —
+   including proper classes — without ever needing a `Set(A)` / `Set(B)`
+   SetSort witness. Contrast this with Kuratowski-style pairing, which
+   nests its components inside sets and thus cannot even be stated for
+   arbitrary classes without sort obligations. Concretely:
+     - `formula` declarations may mention `[A, B]_D` freely (a formula is
+       just a TYPE); see `DunaevPairProjSpec` in Part I.
+     - the kernel constructor `dunaev_proj(A, B)` yields a closed proof
+       term of `pr1([A, B]_D) = A /\ pr2([A, B]_D) = B` for arbitrary
+       classes; see `thm_dunaev_proj` in Part II.
+     - attempts to pack `[A, B]_D` (for class variables A, B) into a
+       SetSort existential are rejected by the SetSort guard; see Part III,
+       REJECTED #5.
+*)
+
+theory NBG_Predicative;
+
+(* ------------------------------------------------------------------------- *)
+(* PART I: WELL-FORMED FORMULA DEFINITIONS (TYPES — TRUE AND FALSE ALIKE)    *)
+(* ------------------------------------------------------------------------- *)
+
+(* Defining a TRUE formula as a Type: *)
+formula EmptyHasNoElements = forall (z:Class). z in { x | Bot } -> Bot;
+
+(* Defining FALSE (uninhabited) formulas as Types is 100% legal! *)
+(* They are well-formed Types, NOT theorems: *)
+formula False_RussellIsSet     = Set({ x | x in x -> Bot });
+formula False_EveryClassIsSet  = forall (X:Class). Set(X);
+formula False_UnivInUniv       = { x | Top } in { x | Top };
+formula False_MembershipSym    = forall (A:Class). forall (B:Class). A in B -> B in A;
+
+(* A WELL-FORMED formula mentioning Dunaev Tagged Ordered Pairs. This is the
+   projection SPEC (the statement later proven by `thm_dunaev_proj`). Whether
+   true or not, defining it only creates a TYPE, never a proof. Note that
+   `[A, B]_D` needs no SetSort witnesses for A or B, and `pr1`, `pr2` are the
+   projection terms (CDunaevPair / CPr1 / CPr2): no Kuratowski nesting. *)
+formula DunaevPairProjSpec =
+  forall (A:Class). forall (B:Class). pr1([A, B]_D) = A /\ pr2([A, B]_D) = B;
+
+(* ------------------------------------------------------------------------- *)
+(* PART II: TRUE NBG/MK STATEMENTS (CONSTRUCTIVE PROOF TERMS COMPILE)        *)
+(* ------------------------------------------------------------------------- *)
+
+(* Theorem 1: Empty Class Has No Elements *)
+theorem thm_empty_no_elements : forall (z:Class). z in { x | Bot } -> Bot =
+  Lam (z:Class) =>
+    fn (hIn : z in { x | Bot }) =>
+      snd((fst(compr(x. Bot, z)) hIn));
+
+(* Theorem 2: Empty Class is a Subclass of Every Class (Ex Falso Quodlibet) *)
+theorem thm_empty_subclass : forall (X:Class). forall (z:Class). z in { x | Bot } -> z in X =
+  Lam (X:Class) =>
+    Lam (z:Class) =>
+      fn (hIn : z in { x | Bot }) =>
+        abort((tapp(thm_empty_no_elements, z) hIn), z in X);
+
+(* Theorem 3: Russell's Class R = { x | x in x -> Bot } is NOT a Set *)
+theorem thm_russell_not_set : Set({ x | x in x -> Bot }) -> Bot =
+  fn (hSetR : Set({ x | x in x -> Bot })) =>
+    ((fn (hNotIn : { x | x in x -> Bot } in { x | x in x -> Bot } -> Bot) =>
+       (hNotIn (snd(compr(x. x in x -> Bot, { x | x in x -> Bot })) pair(hSetR, hNotIn))))
+     (fn (hIn : { x | x in x -> Bot } in { x | x in x -> Bot }) =>
+       (snd((fst(compr(x. x in x -> Bot, { x | x in x -> Bot })) hIn)) hIn)));
+
+(* Theorem 4: Dunaev Tagged Ordered Pair Projections for Any Classes A, B
+   (the proof term of `DunaevPairProjSpec` from Part I).
+
+   WHY NO SetSort WITNESS IS NEEDED: `[A, B]_D` is a Dunaev Tagged Ordered
+   Pair — an axiom of the kernel (`EAxDunaevPairProj`), see also
+   `program/dunaev_pairs.ML` and `export/nbg_propositions_as_types.lp`
+   (`nbg_ax_dunaev_pair_proj`). The kernel constructor `dunaev_proj` accepts
+   ARBITRARY classes A and B and directly returns the conjunction
+   `pr1([A, B]_D) = A /\ pr2([A, B]_D) = B`. No Kuratowski-style SetSort
+   obligation (like `Set(A)`, `Set(B)`, or packing into an
+   `exists y:Set. ...`) is ever produced or required. Compare with Part III,
+   REJECTED #5, where the compiler rejects the Kuratowski-flavored attempt
+   to treat `[A, B]_D` on class variables as a Set. *)
+theorem thm_dunaev_proj : forall (A:Class). forall (B:Class). pr1([A, B]_D) = A /\ pr2([A, B]_D) = B =
+  Lam (A:Class) =>
+    Lam (B:Class) =>
+      dunaev_proj(A, B);
+
+(* Theorem 5: Stage II Morse-Kelley Impredicative Comprehension *)
+theory MK_Impredicative;
+
+theorem thm_mk_impredicative_compr :
+  forall (z:Class). (z in { x | forall (Y:Class). x in Y -> x in Y } ->
+    (Set(z) /\ (forall (Y:Class). z in Y -> z in Y))) =
+  Lam (z:Class) =>
+    fst(compr(x. forall (Y:Class). x in Y -> x in Y, z));
+
+(* ------------------------------------------------------------------------- *)
+(* PART III: FALSE STATEMENTS DETERMINISTICALLY REJECTED BY THE COMPILER     *)
+(* (Tested automatically in `tests/test_true_vs_false_mk_statements.py`)     *)
+(* ------------------------------------------------------------------------- *)
+(*
+   [REJECTED #1] Using a formula definition name as if it were a proof term:
+     theorem bad_1 : Set({ x | x in x -> Bot }) = False_RussellIsSet;
+     --> REJECTED: TypeError: Cannot use formula definition 'False_RussellIsSet'
+         as a proof term! Defining a formula only defines a TYPE.
+
+   [REJECTED #2] Packing Russell's Proper Class into a SetSort existential:
+     theorem bad_2 : exists (y:Set). y = { x | x in x -> Bot } =
+       pack({ x | x in x -> Bot }, refl({ x | x in x -> Bot }),
+            exists (y:Set). y = { x | x in x -> Bot });
+     --> REJECTED: TypeError: EPack witness `{ x | (x in x -> Bot) }` for
+         SetSort existential `exists y:Set. ...` is a general Class term,
+         not a verified Set!
+
+   [REJECTED #3] Instantiating a SetSort quantifier with an arbitrary Class X:
+     theorem bad_3 : (forall (x:Set). x = x) -> (forall (X:Class). X = X) =
+       fn (h : forall (x:Set). x = x) => Lam (X:Class) => tapp(h, X);
+     --> REJECTED: TypeError: ETApp sort violation: quantifier requires a `Set`
+         term (`forall x:Set. ...`), but argument `X` is a general Class and
+         not proven to satisfy `Set(X)` in context.
+
+   [REJECTED #4] Claiming V in V ({ x | Top } in { x | Top }) without Set(V):
+     theorem bad_4 : { x | Top } in { x | Top } =
+       snd(compr(x. Top, { x | Top })) ();
+     --> REJECTED: TypeError: EApp argument type mismatch: expected
+         (Set({ x | Top }) /\ Top), got Top.
+
+   [REJECTED #5] Packing a Dunaev Tagged Ordered Pair of ARBITRARY classes
+     into a SetSort existential (the Kuratowski-flavored move): the
+     components A and B are general Class variables with no Set proof, so
+     the pair is not a verified Set either:
+       theorem bad_5 : forall (A:Class). forall (B:Class).
+                 exists (y:Set). y = [A, B]_D =
+         Lam (A:Class) =>
+           Lam (B:Class) =>
+             pack([A, B]_D, refl([A, B]_D), exists (y:Set). y = [A, B]_D);
+     --> REJECTED: TypeError: Sort violation in EPack: cannot pack ClassSort
+         witness '[A, B]_D' into SetSort existential 'exists y:Set' without
+         Set([A, B]_D) proof in context.
+     This is exactly why `thm_dunaev_proj` (Part II, Theorem 4) needs no
+     SetSort witnesses: projections on `[A, B]_D` are class-level identities
+     provable by the kernel axiom `dunaev_proj(A, B)` for arbitrary classes,
+     WITHOUT any attempt to place `[A, B]_D` inside the universe of sets.
+*)
