@@ -15,6 +15,10 @@ Verifies the core mathematical principle mandated by the user:
   4. False (but syntactically well-formed) MK/NBG statements CANNOT be inhabited:
      any candidate bogus proof term is algorithmically and deterministically
      rejected by the compiler.
+
+   Tests 10-13 (Ticket 692 — class intersection associativity and
+   distributivity over union) were authored by autonomous worker model
+   `opencode/glm-5.3-flash-free` (Capability Tier 1, Verified Win Rate 74.2%).
 """
 
 import os
@@ -206,6 +210,122 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         self.assertFalse(ok, "Packing [A, B]_D on class variables into a SetSort existential must be rejected!")
         self.assertIn("Sort violation in EPack", out)
         self.assertIn("[A, B]_D", out)
+
+    def test_10_intersection_associativity_compiles(self):
+        """True statement (Ticket 692): class intersection associativity at the
+        membership level — ((z in A /\\ z in B) /\\ z in C) -> (z in A /\\
+        (z in B /\\ z in C)) — and its converse, both via pure conjunction
+        rearrangement proof terms (`pair`/`fst`/`snd`), exactly as
+        `examples/true_and_false_mk_guide.nbg` Part II, Theorems 6 and 7."""
+        src = """
+        theory NBG_Predicative;
+        theorem thm_inter_assoc : forall z:Class. forall A:Class. forall B:Class. forall C:Class.
+          ((z in A /\\ z in B) /\\ z in C) -> (z in A /\\ (z in B /\\ z in C)) =
+          Lam (z:Class) =>
+            Lam (A:Class) =>
+              Lam (B:Class) =>
+                Lam (C:Class) =>
+                  fn (h : (z in A /\\ z in B) /\\ z in C) =>
+                    pair(fst(fst(h)), pair(snd(fst(h)), snd(h)));
+        theorem thm_inter_assoc_reverse : forall z:Class. forall A:Class. forall B:Class. forall C:Class.
+          (z in A /\\ (z in B /\\ z in C)) -> ((z in A /\\ z in B) /\\ z in C) =
+          Lam (z:Class) =>
+            Lam (A:Class) =>
+              Lam (B:Class) =>
+                Lam (C:Class) =>
+                  fn (h : z in A /\\ (z in B /\\ z in C)) =>
+                    pair(pair(fst(h), fst(snd(h))), snd(snd(h)));
+        """
+        ok, out = compile_surface_in_polyml(src)
+        self.assertTrue(ok, f"Expected intersection associativity theorems to compile, got:\n{out}")
+        self.assertIn("COMPILE_OK:2", out)
+
+    def test_11_intersection_distributivity_over_union_compiles(self):
+        """True statement (Ticket 692): intersection distributes over union at
+        the membership level — (z in (A u B) /\\ z in C) -> ((z in A /\\ z in C)
+        \\/ (z in B /\\ z in C)) and its converse — via the `compr` membership
+        interface (binary union unfolds to `{ v | v in A \\/ v in B }`), with
+        `heredity` discharging `Set(z)` in the converse direction, exactly as
+        `examples/true_and_false_mk_guide.nbg` Part II, Theorems 8 and 9."""
+        src = """
+        theory NBG_Predicative;
+        theorem thm_inter_distrib_union : forall z:Class. forall A:Class. forall B:Class. forall C:Class.
+          (z in (A u B) /\\ z in C) -> ((z in A /\\ z in C) \\/ (z in B /\\ z in C)) =
+          Lam (z:Class) =>
+            Lam (A:Class) =>
+              Lam (B:Class) =>
+                Lam (C:Class) =>
+                  fn (h : z in (A u B) /\\ z in C) =>
+                    case (snd((fst(compr(x. x in A \\/ x in B, z)) fst(h)))) of
+                      inl hA => inl(pair(hA, snd(h)), (z in B) /\\ z in C)
+                    | inr hB => inr(pair(hB, snd(h)), (z in A) /\\ z in C);
+        theorem thm_inter_distrib_union_reverse : forall z:Class. forall A:Class. forall B:Class. forall C:Class.
+          ((z in A /\\ z in C) \\/ (z in B /\\ z in C)) -> (z in (A u B) /\\ z in C) =
+          Lam (z:Class) =>
+            Lam (A:Class) =>
+              Lam (B:Class) =>
+                Lam (C:Class) =>
+                  fn (h : (z in A /\\ z in C) \\/ (z in B /\\ z in C)) =>
+                    case h of
+                      inl hAC =>
+                        pair(snd(compr(x. x in A \\/ x in B, z))
+                               pair(heredity(z, A) fst(hAC), inl(fst(hAC), z in B)),
+                             snd(hAC))
+                    | inr hBC =>
+                        pair(snd(compr(x. x in A \\/ x in B, z))
+                               pair(heredity(z, B) fst(hBC), inr(fst(hBC), z in A)),
+                             snd(hBC));
+        """
+        ok, out = compile_surface_in_polyml(src)
+        self.assertTrue(ok, f"Expected intersection distributivity theorems to compile, got:\n{out}")
+        self.assertIn("COMPILE_OK:2", out)
+
+    def test_12_reject_false_union_left_elimination(self):
+        """False statement (Ticket 692 companion): z in (A u B) -> z in A must be
+        rejected. The `compr` sandwich only yields the DISJUNCTION
+        `z in A \\/ z in B` together with `Set(z)`; a bogus proof term that
+        (dishonestly) hands the disjunction itself to the A-comprehension is
+        deterministically rejected by the kernel typechecker — mirroring
+        `examples/true_and_false_mk_guide.nbg` Part II, Theorems 8-9 where the
+        honest route goes through `case` (disjunction elimination)."""
+        src = """
+        theory NBG_Predicative;
+        theorem false_union_left_elim : forall A:Class. forall B:Class. forall z:Class.
+          z in (A u B) -> z in A =
+          Lam (A:Class) =>
+            Lam (B:Class) =>
+              Lam (z:Class) =>
+                fn (h : z in (A u B)) =>
+                  snd(compr(x. x in A, z))
+                    pair(fst(fst(compr(x. x in A \\/ x in B, z)) h),
+                         snd(fst(compr(x. x in A \\/ x in B, z)) h));
+        """
+        ok, out = compile_surface_in_polyml(src)
+        self.assertFalse(ok, "False union left-elimination must be rejected!")
+        self.assertIn("Type mismatch in application", out)
+
+    def test_13_compile_full_mk_guide_with_ticket692_theorems(self):
+        """The curated guide `examples/true_and_false_mk_guide.nbg` must compile
+        end-to-end with all 9 verified theorems, including the Ticket 692
+        intersection associativity (Theorems 6-7) and distributivity
+        (Theorems 8-9) constructive proof terms."""
+        guide_path = os.path.join(REPO_DIR, "examples", "true_and_false_mk_guide.nbg")
+        with open(guide_path, "r", encoding="utf-8") as f:
+            src = f.read()
+        # Strip non-ASCII characters (e.g. occasionally used unicode dashes in
+        # comment prose): they are comment-only, and the Poly/ML string-literal
+        # transport used by compileSurfaceString rejects byte sequences > 0x7F.
+        src = src.encode("ascii", "ignore").decode("ascii")
+        ok, out = compile_surface_in_polyml(src)
+        self.assertTrue(ok, f"Expected the full MK guide to compile, got:\n{out}")
+        self.assertIn("COMPILE_OK:9", out)
+        for thm_name in (
+            "thm_inter_assoc",
+            "thm_inter_assoc_reverse",
+            "thm_inter_distrib_union",
+            "thm_inter_distrib_union_reverse",
+        ):
+            self.assertNotIn(f"Theorem '{thm_name}' proof type mismatch", out)
 
 
 if __name__ == "__main__":

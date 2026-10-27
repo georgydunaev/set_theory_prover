@@ -6,7 +6,7 @@
    1. A Formula of NBG / Morse-Kelley is a TYPE (NBGCompiler.Type).
       Defining a formula via `formula <Name> = <Formula>;` defines a TYPE.
       Even a mathematically FALSE formula (such as `Set({ x | x in x -> Bot })`
-      or `V in V`) is a syntactically well-formed TYPE — namely an EMPTY type
+      or `V in V`) is a syntactically well-formed TYPE -- namely an EMPTY type
       (isomorphic to Bottom). Defining a formula NEVER proves anything!
 
    2. A Proof is a TERM (NBGCompiler.Expr) constructed exclusively from the
@@ -21,8 +21,8 @@
    In Morse-Kelley / NBG as implemented here, `[A, B]_D` (Dunaev Tagged
    Ordered Pair, see `program/dunaev_pairs.ML` and the `EAxDunaevPairProj`
    kernel axiom constructor) is a tagged-marker CLASS built directly from
-   its components, so it is well-formed for ARBITRARY classes A and B —
-   including proper classes — without ever needing a `Set(A)` / `Set(B)`
+   its components, so it is well-formed for ARBITRARY classes A and B --
+   including proper classes -- without ever needing a `Set(A)` / `Set(B)`
    SetSort witness. Contrast this with Kuratowski-style pairing, which
    nests its components inside sets and thus cannot even be stated for
    arbitrary classes without sort obligations. Concretely:
@@ -34,12 +34,20 @@
      - attempts to pack `[A, B]_D` (for class variables A, B) into a
        SetSort existential are rejected by the SetSort guard; see Part III,
        REJECTED #5.
+
+   PROVENANCE OF THEOREMS 6-9 (Ticket 692): theorems `thm_inter_assoc`,
+   `thm_inter_assoc_reverse`, `thm_inter_distrib_union`,
+   `thm_inter_distrib_union_reverse` (class intersection associativity and
+   distributivity over union, membership level) were authored and
+   kernel-verified by autonomous worker model `opencode/glm-5.3-flash-free`
+   (Capability Tier 1, Verified Win Rate 74.2%), delegated via Ticket 692
+   signed by Gemini 4 Argon.
 *)
 
 theory NBG_Predicative;
 
 (* ------------------------------------------------------------------------- *)
-(* PART I: WELL-FORMED FORMULA DEFINITIONS (TYPES — TRUE AND FALSE ALIKE)    *)
+(* PART I: WELL-FORMED FORMULA DEFINITIONS (TYPES -- TRUE AND FALSE ALIKE)    *)
 (* ------------------------------------------------------------------------- *)
 
 (* Defining a TRUE formula as a Type: *)
@@ -89,7 +97,7 @@ theorem thm_russell_not_set : Set({ x | x in x -> Bot }) -> Bot =
    (the proof term of `DunaevPairProjSpec` from Part I).
 
    WHY NO SetSort WITNESS IS NEEDED: `[A, B]_D` is a Dunaev Tagged Ordered
-   Pair — an axiom of the kernel (`EAxDunaevPairProj`), see also
+   Pair -- an axiom of the kernel (`EAxDunaevPairProj`), see also
    `program/dunaev_pairs.ML` and `export/nbg_propositions_as_types.lp`
    (`nbg_ax_dunaev_pair_proj`). The kernel constructor `dunaev_proj` accepts
    ARBITRARY classes A and B and directly returns the conjunction
@@ -103,7 +111,84 @@ theorem thm_dunaev_proj : forall (A:Class). forall (B:Class). pr1([A, B]_D) = A 
     Lam (B:Class) =>
       dunaev_proj(A, B);
 
-(* Theorem 5: Stage II Morse-Kelley Impredicative Comprehension *)
+(* Theorem 6: Intersection Associativity (membership level).                 *)
+(*   ((z in A /\ z in B) /\ z in C) -> (z in A /\ (z in B /\ z in C))         *)
+(* Pure conjunction rearrangement: only `pair`, `fst`, `snd` are needed --    *)
+(* no comprehension axiom is required, since `/\` IS the product type.       *)
+(* NOTE: `z in A /\ z in B` is exactly the definitional membership form of   *)
+(* the binary intersection `(A n B)` (see `unfoldTerm (CBinInter ...)`:      *)
+(* `{ v | v in A /\ v in B }`), so this reflexivity-free commutative          *)
+(* groupoid law IS class-intersection associativity.                         *)
+theorem thm_inter_assoc : forall (z:Class). forall (A:Class). forall (B:Class). forall (C:Class).
+  ((z in A /\ z in B) /\ z in C) -> (z in A /\ (z in B /\ z in C)) =
+  Lam (z:Class) =>
+    Lam (A:Class) =>
+      Lam (B:Class) =>
+        Lam (C:Class) =>
+          fn (h : (z in A /\ z in B) /\ z in C) =>
+            pair(fst(fst(h)), pair(snd(fst(h)), snd(h)));
+
+(* Theorem 7: Intersection Associativity (converse direction).               *)
+(*   (z in A /\ (z in B /\ z in C)) -> ((z in A /\ z in B) /\ z in C)         *)
+(* Together with Theorem 6 this makes intersection associativity an          *)
+(* equivalence -- each direction is the mirrored projection/regrouping.       *)
+theorem thm_inter_assoc_reverse : forall (z:Class). forall (A:Class). forall (B:Class). forall (C:Class).
+  (z in A /\ (z in B /\ z in C)) -> ((z in A /\ z in B) /\ z in C) =
+  Lam (z:Class) =>
+    Lam (A:Class) =>
+      Lam (B:Class) =>
+        Lam (C:Class) =>
+          fn (h : z in A /\ (z in B /\ z in C)) =>
+            pair(pair(fst(h), fst(snd(h))), snd(snd(h)));
+
+(* Theorem 8: Intersection Distributes Over Union (forward direction).       *)
+(*   (z in (A u B) /\ z in C) -> ((z in A /\ z in C) \/ (z in B /\ z in C))   *)
+(* The kernel constructor `compr` IS the membership interface for binary     *)
+(* union: `unfoldTerm (CBinUnion (a, b))` = `{ v | v in a \/ v in b }`, so    *)
+(* `fst(compr(x. x in A \/ x in B, z)) fst(h)` turns the hypothesis           *)
+(* `z in (A u B)` into `Set(z) /\ (z in A \/ z in B)`; `case` then routes     *)
+(* the disjunct into the matching distributive component, conserved C.       *)
+theorem thm_inter_distrib_union : forall (z:Class). forall (A:Class). forall (B:Class). forall (C:Class).
+  (z in (A u B) /\ z in C) -> ((z in A /\ z in C) \/ (z in B /\ z in C)) =
+  Lam (z:Class) =>
+    Lam (A:Class) =>
+      Lam (B:Class) =>
+        Lam (C:Class) =>
+          fn (h : z in (A u B) /\ z in C) =>
+            case (snd((fst(compr(x. x in A \/ x in B, z)) fst(h)))) of
+              inl hA => inl(pair(hA, snd(h)), (z in B) /\ z in C)
+            | inr hB => inr(pair(hB, snd(h)), (z in A) /\ z in C);
+
+(* Theorem 9: Intersection Distributes Over Union (converse direction).      *)
+(*   ((z in A /\ z in C) \/ (z in B /\ z in C)) -> (z in (A u B) /\ z in C)   *)
+(* WHY `heredity` IS NEEDED HERE (and only in this direction): to build the  *)
+(* membership `z in (A u B)` via `snd(compr(x. x in A \/ x in B, z))` the    *)
+(* kernel demands the FIRST component `Set(z)`; in the forward direction     *)
+(* (Theorem 8) `Set(z)` is a by-product of the comprehension sandwich, but   *)
+(* in the converse it must be DERIVED. The kernel axiom `heredity(x, y)` is  *)
+(* exactly the NBG elementhood restriction (every element of a class is a    *)
+(* set: `x in y -> Set(x)`), so `heredity(z, A) fst(hAC)` discharges         *)
+(* `Set(z)` from `z in A`. No SetSort packing of A, B, C is involved:        *)
+(* A, B, C remain arbitrary CLASSES throughout, conforming to the            *)
+(* comprehension-based (not Kuratowski-nested) construction.                 *)
+theorem thm_inter_distrib_union_reverse : forall (z:Class). forall (A:Class). forall (B:Class). forall (C:Class).
+  ((z in A /\ z in C) \/ (z in B /\ z in C)) -> (z in (A u B) /\ z in C) =
+  Lam (z:Class) =>
+    Lam (A:Class) =>
+      Lam (B:Class) =>
+        Lam (C:Class) =>
+          fn (h : (z in A /\ z in C) \/ (z in B /\ z in C)) =>
+            case h of
+              inl hAC =>
+                pair(snd(compr(x. x in A \/ x in B, z))
+                       pair(heredity(z, A) fst(hAC), inl(fst(hAC), z in B)),
+                     snd(hAC))
+            | inr hBC =>
+                pair(snd(compr(x. x in A \/ x in B, z))
+                       pair(heredity(z, B) fst(hBC), inr(fst(hBC), z in A)),
+                     snd(hBC));
+
+(* Theorem 10: Stage II Morse-Kelley Impredicative Comprehension *)
 theory MK_Impredicative;
 
 theorem thm_mk_impredicative_compr :
