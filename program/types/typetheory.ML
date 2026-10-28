@@ -1920,7 +1920,7 @@ end;
 fun blank_dStr (nm:string) : 'dStr_state -> 'a -> string =
   (fn _ => (fn _ => "(todo: assign dStr for "^nm^")"));
 
-fun blank_isFree (_:isFree_state) (e:'s) : bool =
+fun blank_isFree (_:isFree_state) (_:'s) : bool =
   false;
 
 fun blank_simSubst (_:simSubst_state) (e:'s) : 's option =
@@ -2068,7 +2068,7 @@ struct
   type t     = A.Expre sion      ;
   type Expre = A.Expre sion expre;
 
-  fun mktyp ty = (SYpConstructor (UExpression ty));
+  (* fun mktyp ty = (SYpConstructor (UExpression ty)); *)
 
 
   val small_type_opt = (** special case: A.large_type is used **)

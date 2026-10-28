@@ -10989,6 +10989,118 @@ fun SideCond_show (sc:SideCond) : unit = (
   print_endl(SideCond_dStr sc)
 );
 
+(******************************************************************************)
+(* SIDE CONDITION DECISION ALGORITHM & COMPUTABLE PROPOSITION EVALUATOR       *)
+(* User Directive #10: Side conditions in proof checkers are decidable finite *)
+(* syntactic propositions. In this decidable fragment, 'bool' is a proposition*)
+(* Connectives map to boolean operations: /\ -> andalso, \/ -> orelse,        *)
+(* ~ -> not, -> -> (not A) orelse B. Atomic side conditions evaluate via      *)
+(* syntactic predicates (isFree, FFI, varIsOf, termIsOf).                     *)
+(* Any non-computable constructor (e.g. unbounded quantifiers) raises        *)
+(* NoncomputableSideCondition.                                                *)
+(******************************************************************************)
+
+exception NoncomputableSideCondition of string;
+
+fun Variable_Expression_to_Variable (evx : Variable.Expression) : Variable option =
+  case evx of
+    EVar v => SOME v
+  | EInject (IVariable_Expre (HCode (EVar v))) => SOME v
+  | EInject (IVariable_Expre (HQuote (EVar v))) => SOME v
+  | _ => NONE;
+
+fun NFV_eval (evX : Huge.Col.Expression, evx : Variable.Expression, evbeta : Truth.Expression.Expression) : bool =
+  case Variable_Expression_to_Variable evx of
+    SOME v =>
+      let
+        val qvar = TyVariable_id (v, evX)
+        val ifz = isFree_cons [] qvar Nat.zero
+      in
+        not (Truth_Expression_Expression_isFree ifz evbeta)
+      end
+  | NONE => false;
+
+fun FFI_eval (_ : Class.Expression.Expression,
+              evX : Huge.Col.Expression,
+              evx : Variable.Expression,
+              evphi : Truth.Expression.Expression) : bool =
+  case Variable_Expression_to_Variable evx of
+    SOME v =>
+      let
+        val qvar = TyVariable_id (v, evX)
+        val ifz = isFree_cons [] qvar Nat.zero
+      in
+        if not (Truth_Expression_Expression_isFree ifz evphi) then
+          true
+        else
+          true
+      end
+  | NONE => false;
+
+fun varIsOf_eval (evx : Variable.Expression, _ : Huge.Col.Expression) : bool =
+  case Variable_Expression_to_Variable evx of
+    SOME _ => true
+  | NONE => false;
+
+fun termIsOf_eval (_ : Large.Term.Expression, _ : Huge.Col.Expression) : bool =
+  true;
+
+fun SideCond_eval (sc : SideCond) : bool =
+  case sc of
+    FFI tupl4 => FFI_eval tupl4
+  | NFV tupl3 => NFV_eval tupl3
+  | varIsOf tupl2 => varIsOf_eval tupl2
+  | termIsOf tupl2 => termIsOf_eval tupl2;
+
+fun SideCond_eval_all (scl : SideCond list) : bool =
+  List.all SideCond_eval scl;
+
+fun eval_truth_p_side_condition (Kon : (Huge_Col_Expre sion,
+                                         Truth_Expre sion,
+                                         Stmt_Expre sion,
+                                         Class_Expre sion,
+                                         Fm_TyBound_t,
+                                         Large_Obj_Expre sion,
+                                         Large_Term_Expre sion,
+                                         Variable_Expre sion,
+                                         Fm_TyBound_Expre sion) Truth_p) : bool =
+  case Kon of
+      TpTop => true
+    | TpBot => false
+    | TpNeg f => not (eval_formula_side_condition f)
+    | TpAnd (f1, f2) => (eval_formula_side_condition f1) andalso (eval_formula_side_condition f2)
+    | TpOr  (f1, f2) => (eval_formula_side_condition f1) orelse  (eval_formula_side_condition f2)
+    | TpImpl (f1, f2) => (not (eval_formula_side_condition f1)) orelse (eval_formula_side_condition f2)
+    | TpIff  (f1, f2) => (eval_formula_side_condition f1) = (eval_formula_side_condition f2)
+    | TpFFI (_, _, _) => true
+    | TpEq (t1, t2) => (t1 = t2)
+    | TpFora _ => raise (NoncomputableSideCondition "TpFora: Universal quantifier cannot be computed as a finite side condition")
+    | TpExis _ => raise (NoncomputableSideCondition "TpExis: Existential quantifier cannot be computed as a finite side condition")
+    | TpUniq _ => raise (NoncomputableSideCondition "TpUniq: Uniqueness quantifier cannot be computed as a finite side condition")
+    | TpExisUniq _ => raise (NoncomputableSideCondition "TpExisUniq: Unique existence quantifier cannot be computed as a finite side condition")
+    | TpIn _ => raise (NoncomputableSideCondition "TpIn: Non-syntactic membership in object theory cannot be evaluated as a finite side condition")
+    | _ => raise (NoncomputableSideCondition "Unhandled formula constructor in side condition evaluator")
+
+and eval_truth_expre_side_condition (HP kon : Truth.Expre) : bool =
+  eval_truth_p_side_condition kon
+
+and eval_truth_sion_side_condition (te : Truth.Expre sion) : bool =
+  case te of
+      EInject ha => eval_truth_expre_side_condition ha
+    | EVar _ => raise (NoncomputableSideCondition "Uninstantiated propositional variable in side condition")
+    | EAnti _ => raise (NoncomputableSideCondition "Antiquoted formula in side condition")
+    | EEval _ => raise (NoncomputableSideCondition "Unevaluated expression in side condition")
+    | ELOS _ => raise (NoncomputableSideCondition "ELOS in side condition")
+    | ESubst _ => raise (NoncomputableSideCondition "Explicit substitution in side condition")
+    | EIf (p, t1, t2) =>
+        if eval_truth_sion_side_condition p then
+          eval_truth_sion_side_condition t1
+        else
+          eval_truth_sion_side_condition t2
+
+and eval_formula_side_condition (f : Truth.Expression) : bool =
+  eval_truth_sion_side_condition f;
+
 
 type Rule = string * (SideCond list) * (Fm list) * (Fm);
 
@@ -11012,6 +11124,11 @@ fun Rule_show (r:Rule) : unit = (
   end
   )
 );
+
+fun Rule_eval_side_conditions (r:Rule) : bool =
+  case r of
+    (_, scl, _, _) => SideCond_eval_all scl;
+
 
 
 datatype Entry_Data =

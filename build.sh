@@ -170,6 +170,7 @@ python3 -m unittest discover -s "${REPO_DIR}/tests" -p "test_sml_modules.py"
 python3 -m unittest discover -s "${REPO_DIR}/tests" -p "test_commented_blocks_audit.py"
 python3 -m unittest discover -s "${REPO_DIR}/tests" -p "test_soundness_audit.py"
 python3 -m unittest discover -s "${REPO_DIR}/tests" -p "test_cakeml_compatibility.py"
+python3 -m unittest discover -s "${REPO_DIR}/tests" -p "test_side_condition_evaluator.py"
 
 echo -e "  ✓ Core unit tests: \PASS"
 # ------------------------------------------------------------------------------

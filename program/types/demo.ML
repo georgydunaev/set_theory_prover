@@ -92,6 +92,7 @@ fun example_AllPredicateLogic () = (
     val _ = Generalisation_rul_show ();
 *)
     val _ = ushowall allPredEntriesU;
+    val _ = (show_types:=show_types_saved);
   in
     ()
   end
@@ -263,9 +264,8 @@ fun example_WIP_002 () = (
 
 fun main_DEMO() = (
     let
-        val args = CommandLine.arguments()
+        val _ = CommandLine.arguments();
         val timeanddate = Date.toString(Date.fromTimeLocal(Time.now()));
-        val sCopyright = "(c)";
         val sCopyright = "\194\169";
         val stripaname = "Obelisk";
     in
