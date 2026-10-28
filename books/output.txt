@@ -118,15 +118,19 @@ License: All rights reserved.©
            Side condition: NFV(v_v, ψ) : Bool ∧ NFV(v_v, Γ) : Bool
 
 3.23) Def. simple_if (polymorphic non-dependent conditional over arbitrary Type):
-           simple_if : ∏(α : Type). Bool → α → α → α   (⟦simple_if α true t1 t2⟧ = ⟦t1⟧, ⟦simple_if α false t1 t2⟧ = ⟦t2⟧)
+           simple_if : ∏(α : Type). Bool → α → α → α
+           ⟦simple_if α true t1 t2⟧ = ⟦t1⟧,   ⟦simple_if α false t1 t2⟧ = ⟦t2⟧
            Side condition: α : Type, t1, t2 : α
 
 3.24) Def. dependent_if (polymorphic dependent conditional with type computation):
-           dependent_if : ∏(T : Bool → Type) (b : Bool). T(true) → T(false) → T(b)   (typeof(⟦if b then t1 else t2⟧) := ⟦simple_if Type b (typeof t1) (typeof t2)⟧, ⟦if true then t1 else t2⟧ = ⟦t1⟧, ⟦if false then t1 else t2⟧ = ⟦t2⟧)
+           dependent_if : ∏(T : Bool → Type) (b : Bool). T(true) → T(false) → T(b)
+           typeof(⟦if b then t1 else t2⟧) := ⟦simple_if Type b (typeof t1) (typeof t2)⟧
+           ⟦if true then t1 else t2⟧ = ⟦t1⟧,   ⟦if false then t1 else t2⟧ = ⟦t2⟧
            Side condition: T : Bool → Type, t1 : T(true), t2 : T(false)
 
 3.32) Thm. Ordinal Induction (∈-Ind):
-           (∀(α : Class) (α ∈ On → (∀(β : Class) (β ∈ α → φ(β)) → φ(α)))) → ∀(α : Class) (α ∈ On → φ(α))
+           (∀(α : Class) (α ∈ On → (∀(β : Class) (β ∈ α → φ(β)) → φ(α))))
+           → ∀(α : Class) (α ∈ On → φ(α))
            Side condition: On : Class, WF(∈, On) : Bool
 
 3.34) Axm. Power Class Axiom:
