@@ -1800,7 +1800,7 @@ struct
             EApp (ESnd compr, EPair (hSetZ, disj))
           end)))
 
-  (* Theorem (Russell's Paradox — Non-Set-hood of the Russell Class):          *)
+  (* Theorem (Russell's Paradox -- Non-Set-hood of the Russell Class):          *)
   (*   forall r:Class. r = { x | x in x -> _|_ } -> Set(r) -> _|_              *)
   (*   Deduces in pure NBG that the Russell class is strictly a proper class.  *)
   val proofRussellProper : Expr =

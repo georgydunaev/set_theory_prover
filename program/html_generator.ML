@@ -93,6 +93,36 @@ struct
     | YRul => ("Inference Rule", "badge-rule")
     | YEmp => ("Statement", "badge-def");
 
+  (* Pure SML string replacement *)
+  fun replace_all (needle: string, replacement: string, haystack: string) : string =
+    let
+      val nlen = String.size needle
+      fun loop (s: string) (acc: string list) : string =
+        if String.size s < nlen then
+          String.concat (List.rev (s :: acc))
+        else if String.substring (s, 0, nlen) = needle then
+          loop (String.extract (s, nlen, NONE)) (replacement :: acc)
+        else
+          loop (String.extract (s, 1, NONE)) (String.substring (s, 0, 1) :: acc)
+    in
+      loop haystack []
+    end;
+
+  (* Applies dual typing/membership dialect wrappers *)
+  fun apply_dual_notation (s: string) : string =
+    let
+      val colon_dual = "<span class=\"view-typing\">:</span><span class=\"view-membership\" style=\"display:none;\">&isin;</span>"
+      val s1 = replace_all ("<span class=\"math-conn\">:</span>", "<span class=\"math-conn\">" ^ colon_dual ^ "</span>", s)
+      val s2 = replace_all (": Class", colon_dual ^ " Class", s1)
+      val s3 = replace_all (": Type", colon_dual ^ " Type", s2)
+      val s4 = replace_all (": Theory", colon_dual ^ " Theory", s3)
+      val s5 = replace_all (": Fm", colon_dual ^ " Fm", s4)
+      val s6 = replace_all (": Variable", colon_dual ^ " Variable", s5)
+      val s7 = replace_all (": Ctx", colon_dual ^ " Ctx", s6)
+    in
+      s7
+    end;
+
   (* Format Entry_Data to HTML *)
   fun format_data (d: Entry_Data) : (string * string) =
     case d of
@@ -100,8 +130,9 @@ struct
         let
           val raw = (Truth.Expression.dStr dStr_init (fm_fn ())) handle _ => "(formula)"
           val colored = ansi_to_html raw
+          val dual_colored = apply_dual_notation colored
         in
-          (colored, "")
+          (dual_colored, "")
         end
     | DRul rul_fn =>
         let
@@ -111,8 +142,10 @@ struct
           val fml_str = String.concatWith ", " (List.map (fn fm => (Truth.Expression.dStr dStr_init fm) handle _ => "") fml)
           val premise_part = if fml_str = "" then "" else fml_str ^ " &#8866; "
           val full_math = premise_part ^ concl_raw
+          val dual_full = apply_dual_notation (ansi_to_html full_math)
+          val dual_scl = apply_dual_notation (ansi_to_html scl_str)
         in
-          (ansi_to_html full_math, if scl_str = "" then "" else ansi_to_html scl_str)
+          (dual_full, if scl_str = "" then "" else dual_scl)
         end
     | DShow show_fn =>
         ( "<span>(Evaluated Rule Definition)</span>", "" )
@@ -162,9 +195,22 @@ struct
     "    .badge-verified-strong { background: rgba(16, 185, 129, 0.25); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.5); }\n" ^
     "    .anchor-link { color: #f1f5f9; text-decoration: none; font-weight: 700; }\n" ^
     "    .anchor-link:hover { color: var(--accent-blue); text-decoration: underline; }\n" ^
+    "    .dialect-switch-wrap { display: flex; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.85); border: 1px solid var(--card-border); padding: 4px 8px; border-radius: 6px; }\n" ^
+    "    .dialect-switch-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }\n" ^
+    "    .dialect-btn { background: transparent; border: 1px solid transparent; color: #94a3b8; border-radius: 4px; padding: 3px 8px; cursor: pointer; font-size: 0.78rem; font-weight: 600; transition: all 0.2s; }\n" ^
+    "    .dialect-btn.active { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); box-shadow: 0 0 8px rgba(56, 189, 248, 0.2); }\n" ^
+    "    body.mode-membership .view-typing { display: none !important; }\n" ^
+    "    body.mode-membership .view-membership { display: inline !important; }\n" ^
+    "    body:not(.mode-membership) .view-typing { display: inline !important; }\n" ^
+    "    body:not(.mode-membership) .view-membership { display: none !important; }\n" ^
     "  </style>\n</head>\n<body>\n" ^
     "  <header class=\"full-width-container\">\n" ^
     "    <div class=\"logo\">OBELISK <span>PROOF ASSISTANT</span></div>\n" ^
+    "    <div class=\"dialect-switch-wrap\">\n" ^
+    "      <span class=\"dialect-switch-label\">Notation Dialect:</span>\n" ^
+    "      <button id=\"btn-dialect-typing\" class=\"dialect-btn active\" onclick=\"setDialectMode('typing')\">Typing <code>(x : Class)</code></button>\n" ^
+    "      <button id=\"btn-dialect-membership\" class=\"dialect-btn\" onclick=\"setDialectMode('membership')\">Membership <code>(x &isin; Class)</code></button>\n" ^
+    "    </div>\n" ^
     "    <nav>\n" ^
     "      <a href=\"manual.html\" class=\"active\">Theory Manual</a>\n" ^
     "      <a href=\"metatheory.html\">Metatheory &amp; Side Conditions</a>\n" ^
@@ -178,6 +224,30 @@ struct
   (* Footer HTML *)
   fun html_foot () : string =
     "  </div>\n" ^
+    "  <script>\n" ^
+    "    function setDialectMode(mode) {\n" ^
+    "      if (mode === 'membership') {\n" ^
+    "        document.body.classList.add('mode-membership');\n" ^
+    "        var bM = document.getElementById('btn-dialect-membership');\n" ^
+    "        var bT = document.getElementById('btn-dialect-typing');\n" ^
+    "        if (bM) bM.classList.add('active');\n" ^
+    "        if (bT) bT.classList.remove('active');\n" ^
+    "      } else {\n" ^
+    "        document.body.classList.remove('mode-membership');\n" ^
+    "        var bM = document.getElementById('btn-dialect-membership');\n" ^
+    "        var bT = document.getElementById('btn-dialect-typing');\n" ^
+    "        if (bT) bT.classList.add('active');\n" ^
+    "        if (bM) bM.classList.remove('active');\n" ^
+    "      }\n" ^
+    "      localStorage.setItem('obelisk_notation_mode', mode);\n" ^
+    "    }\n" ^
+    "    document.addEventListener('DOMContentLoaded', function() {\n" ^
+    "      var saved = localStorage.getItem('obelisk_notation_mode');\n" ^
+    "      if (saved === 'membership') {\n" ^
+    "        setDialectMode('membership');\n" ^
+    "      }\n" ^
+    "    });\n" ^
+    "  </script>\n" ^
     "  <footer style=\"background: #0f172a; border-top: 1px solid rgba(56, 189, 248, 0.18); padding: 1.5rem 24px; text-align: center; color: #94a3b8; font-size: 0.9rem;\">\n" ^
     "    <p>Obelisk Proof Assistant &bull; Native Standard ML Kernel Generator &bull; Morse&ndash;Kelley Foundations &bull; &copy; 2026</p>\n" ^
     "  </footer>\n</body>\n</html>\n";

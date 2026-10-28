@@ -169,6 +169,7 @@ python3 -m unittest discover -s "${REPO_DIR}/tests" -p "test_demo_types.py"
 python3 -m unittest discover -s "${REPO_DIR}/tests" -p "test_sml_modules.py"
 python3 -m unittest discover -s "${REPO_DIR}/tests" -p "test_commented_blocks_audit.py"
 python3 -m unittest discover -s "${REPO_DIR}/tests" -p "test_soundness_audit.py"
+python3 -m unittest discover -s "${REPO_DIR}/tests" -p "test_cakeml_compatibility.py"
 
 echo -e "  ✓ Core unit tests: \PASS"
 # ------------------------------------------------------------------------------
@@ -180,6 +181,7 @@ SECURITY_FILES=(
     "${REPO_DIR}/program/types/foundations.ML"
     "${REPO_DIR}/program/types/entries.ML"
     "${REPO_DIR}/program/html_generator.ML"
+    "${REPO_DIR}/CAKEML_POLYML_GUIDE.md"
     "${SITE_DIR}/data/theory_database.json"
     "${SITE_DIR}/manual.html"
     "${SITE_DIR}/manual_polyml.html"
