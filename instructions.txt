@@ -1,0 +1,310 @@
+================================================================================
+OBELISK PROOF ASSISTANT — OPERATIONAL, MATHEMATICAL & SYSTEM MANUAL
+Author Guide: Self-Instructions for Future Development Sessions
+Date: 2026-10-28
+================================================================================
+
+TABLE OF CONTENTS:
+--------------------------------------------------------------------------------
+1. CORE EPISTEMIC & MATHEMATICAL FOUNDATIONS
+   1.1 The Decoupling: Object-Level Semantics vs. Metalevel Syntax
+   1.2 Morse–Kelley Class Theory: The Single Atomic Type Invariant
+   1.3 The Metatheory Invariant: MK Reification & Constant Identifiers
+   1.4 Theorem Schemata vs. Statement Schemata
+   1.5 Conditional Expressions (Class-Level, Simple, and Dependent)
+2. SML / POLYML IMPLEMENTATION TRAPS & SOLUTIONS
+   2.1 Working Directory and Relative Include Paths
+   2.2 Non-Interactive PolyML Invocation & Stdin Hanging
+   2.3 String Literals, Multi-Line Continuation & Escapes
+   2.4 High-Byte Unicode & SML'97 Character Constraints
+3. PDF TYPOGRAPHY & SYMBOL RENDERING DISCOVERIES
+   3.1 The SMP Missing Glyph Trap (U+1D400 - U+1D7FF)
+   3.2 Normalization to Standard BMP Unicode
+   3.3 ReportLab Two-Pass Canvas Architecture & Flowable Guarding
+4. SYSTEMATIC DATA-DRIVEN ARCHITECTURE (SINGLE SOURCE OF TRUTH)
+   4.1 The Role of data/theory_database.json
+   4.2 Pipeline Flow: DB -> HTML -> PDF -> ML Mirroring
+5. STEP-BY-STEP REPRODUCIBILITY CHEATSHEET
+================================================================================
+
+
+================================================================================
+1. CORE EPISTEMIC & MATHEMATICAL FOUNDATIONS
+================================================================================
+
+1.1 The Decoupling: Object-Level Semantics vs. Metalevel Syntax
+--------------------------------------------------------------
+The most crucial conceptual pitfall encountered in Obelisk was mixing object-level
+propositions with metatheoretic side conditions:
+
+- SEMANTIC COLUMN (Morse–Kelley Object Theory):
+  Formulates mathematical statements about objects in the mathematical universe.
+  The universe of discourse consists exclusively of the atomic type "Class".
+  Sets are NOT an atomic type; a set is merely a class that is an element of
+  another class:
+      isSet(x) ⟷ ∃(y : Class) (x ∈ y)
+  CRITICAL RULE: Any condition regarding MEANING (e.g., sethood isSet(B), non-emptiness
+  X ≠ ∅, injectivity Inj(f), transitivity Tr(K)) MUST be formulated directly within
+  the formula of the statement itself (as an antecedent P → Q, a bounded quantifier,
+  or a conjunct). Never exile meaning to a side condition!
+
+- SYNTAX COLUMN (Ambient Type Theory):
+  Formulates statements about language expressions, AST terms, and variables.
+  Side conditions are NOT arbitrary informal prose; they are checkable formulas
+  in an ambient type theory (e.g., NFV(v_C, φ) : Bool, FFI(t, v_x, φ) : Bool).
+  They govern syntactic hygiene:
+    - NFV(v_x, ψ): Eigenvariable condition (variable v_x not free in formula ψ).
+    - NFV(v_x, Γ): Context hygiene (variable v_x not free in active assumptions).
+    - FFI(t, v_x, φ): Substitution safety (term t is free for substitution for
+      variable v_x in formula φ without capturing bound quantifiers).
+    - Fresh(v_Y, v_X): Variable distinctness (v_Y ≠ v_X).
+
+1.2 Morse–Kelley Class Theory: The Single Atomic Type Invariant
+--------------------------------------------------------------
+A common mistake was treating On (the class of ordinals), V (the universal class),
+or ω (the natural numbers) as syntactic types (e.g. thinking "α : On").
+IN OBELISK:
+  - There is exactly ONE atomic object type: "Class".
+  - On, V, and ω are TERMS of type Class:
+      On : Class
+      V  : Class
+      ω  : Class
+  - Quantification over ordinals is object-level bounded quantification:
+      ∀(α : Class) (α ∈ On → φ(α))
+  - Never introduce On as a syntactic type in the type theory.
+
+1.3 The Metatheory Invariant: MK Reification & Constant Identifiers
+------------------------------------------------------------------
+The secret of Obelisk's metatheory is that the metatheory is the SAME Morse–Kelley
+theory as the object theory:
+  - When an object-level variable x is referenced inside a syntactic side condition,
+    it reifies as an unspecified constant identifier v_x : Variable in the metatheory.
+    We know that distinct variables produce distinct constants (v_x ≠ v_y).
+  - A side condition is a formula in the metatheory. It is NOT an axiom or theorem;
+    it is an ordinary formula whose truth value may be evaluated or checked.
+  - When navigating from the manual to metatheory.html:
+    * The side condition moves to the SEMANTIC column (it is now the formula under study).
+    * The SYNTAX column at the metalevel now contains "side-side conditions"
+      (e.g., AST structural induction termination, context finiteness, typing).
+
+1.4 Theorem Schemata vs. Statement Schemata
+-------------------------------------------
+Do NOT confuse Statement Schemata with Theorem Schemata:
+  - STATEMENT SCHEMA: A collection or family of formulas (e.g., Class Comprehension
+    Axiom Schema, Replacement Axiom Schema). It asserts a family of axioms.
+  - THEOREM SCHEMA: A family of proven statements (e.g., Ordinal Induction ∈-Ind, 3.32)
+    which implies the existence of a machine-checked PROOF PROGRAM term inhabiting
+    the schema:
+      Program: let rec ord_ind (p : Prog) (a : Class) : Prf = ...
+    Every Theorem Schema must be accompanied by its witness proof program.
+
+1.5 Conditional Expressions (Class-Level, Simple, and Dependent)
+----------------------------------------------------------------
+Three distinct forms of the conditional exist in Obelisk and must not be conflated:
+
+1. CLASS-LEVEL CONDITIONAL (3.22, class_if_then_else_def_entry):
+   Semantic conditional over Class objects defined via class comprehension:
+     IF ψ THEN A ELSE B FI = { v | (ψ ∧ v ∈ A) ∨ (¬ψ ∧ v ∈ B) }
+   Soundness requires:
+     - Side condition: v ∉ FV(ψ) and v ∉ Ctx.FV(Γ) (NFV side condition) to prevent
+       Russell capture when binding v in the comprehension.
+     - Context turnstile: W, Γ ⊢ ‹... = ...›
+
+2. SIMPLE CONDITIONAL (3.23, simple_if_then_else_def_entry):
+   Polymorphic non-dependent conditional working parametrically across ANY type
+   in the ambient type hierarchy, not restricted to Class:
+     simple_if : ∏(α : Type). Bool → α → α → α
+     simple_if α true  t1 t2 = t1
+     simple_if α false t1 t2 = t2
+
+3. DEPENDENT CONDITIONAL (3.24, dependent_if_then_else_def_entry):
+   Polymorphic dependent conditional where branch types depend on a boolean value:
+     dependent_if : ∏(T : Bool → Type) (b : Bool). T(true) → T(false) → T(b)
+   With type computation rule:
+     typeof(if b then t1 else t2) := simple_if Type b (typeof t1) (typeof t2)
+
+
+================================================================================
+2. SML / POLYML IMPLEMENTATION TRAPS & SOLUTIONS
+================================================================================
+
+2.1 Working Directory and Relative Include Paths
+-----------------------------------------------
+Trap: Running poly from root `/botworkspace` fails with:
+  "Io SysErr: No such file or directory: TextIO.openIn 'types/foundations.ML'"
+Fix: `newchecker.ML` and `demo.ML` use relative includes (`use "types/foundations.ML"`).
+Always change working directory to `/botworkspace/set_theory_prover/program` before
+invoking poly:
+  cd /botworkspace/set_theory_prover/program && /botworkspace/installed/poly ...
+
+2.2 Non-Interactive PolyML Invocation & Stdin Hanging
+----------------------------------------------------
+Trap: Running `poly -q --use newchecker.ML` leaves the REPL listening to stdin.
+Commands get backgrounded as zombie tasks that never terminate.
+Fix: Always append an explicit exit call:
+  echo "main_DEMO(); OS.Process.exit(OS.Process.success);" | /botworkspace/installed/poly -q --use newchecker.ML
+Note: `PolyML.quit()` does not exist in standard PolyML; use `OS.Process.exit(OS.Process.success)`.
+
+2.3 String Literals, Multi-Line Continuation & Escapes
+------------------------------------------------------
+Trap: In SML'97, string literals CANNOT contain raw unescaped newlines:
+  val s = "line 1
+           line 2"   (* ERROR: no matching quote / unexpected character *)
+Fix: Use SML line continuation syntax `\ ... \` or concatenate with `\n`:
+  val s = "line 1\n" ^ "line 2\n";
+When writing SML code generators in Python, be cautious: `\n` in a python multiline
+string writes a literal byte 10 unless escaped as `\\n`! Alternatively, use
+distinct `print_endl` calls for each line.
+
+2.4 High-Byte Unicode & SML'97 Character Constraints
+----------------------------------------------------
+Trap: PolyML's lexical analyzer throws:
+  "error: unprintable character \206 found in string"
+when raw UTF-8 multi-byte characters (byte values > 127) appear inside string literals.
+Fix:
+  - For Greek/math characters in SML source, use the pre-defined constants in
+    `program/libs/unicodedefs.ML`:
+      sPi      = "\226\136\143"  (* ∏ *)
+      sImpl    = "\226\134\146"  (* → *)
+      sDerives = "\226\138\162"  (* ⊢ *)
+      sAlpha, sBeta, sGamma, etc.
+  - Concatenate these constants instead of pasting raw UTF-8 inside literal strings:
+      val msg = "simple_if : " ^ sPi ^ "(alpha : Type)..."
+
+
+================================================================================
+3. PDF TYPOGRAPHY & SYMBOL RENDERING DISCOVERIES
+================================================================================
+
+3.1 The SMP Missing Glyph Trap (U+1D400 - U+1D7FF)
+--------------------------------------------------
+Trap: The legacy wkhtmltopdf pipeline produced empty spaces (⟦ ⟧) for variables in
+`output.pdf` because the demo output used Mathematical Alphanumeric Unicode symbols
+(U+1D6C2 𝛂, U+1D6D9 𝛙, U+1D61E 𝘞).
+Standard system fonts (including DejaVu Sans and Liberation Sans) do NOT contain
+glyphs for the SMP (Supplementary Multilingual Plane) mathematical blocks.
+
+3.2 Normalization to Standard BMP Unicode
+-----------------------------------------
+Fix: Normalize all SMP characters to standard Basic Multilingual Plane (BMP)
+Greek and Latin characters before PDF rendering:
+  𝛂 (U+1D6C2) -> α (U+03B1)
+  𝛙 (U+1D6D9) -> ψ (U+03C8)
+  𝘞 (U+1D61E) -> W (U+0057)
+  𝘛 (U+1D61B) -> T (U+0054)
+  𝘍 (U+1D60D) -> F (U+0046)
+DejaVu Sans has 100% complete glyph coverage for BMP Greek (α, β, γ, φ, ψ, Γ, Π),
+logic operators (∀, ∃, ∈, ⊆, ⊢, ⊥, ⊤, ∧, ∨, →, ↔), and brackets (⟦, ⟧, ‹, ›).
+Zero missing character boxes occur when normalized!
+
+3.3 ReportLab Two-Pass Canvas Architecture & Flowable Guarding
+--------------------------------------------------------------
+Architecture:
+  - Register DejaVuSans and DejaVuSans-Bold from `/usr/share/fonts/truetype/dejavu/`.
+  - Use a custom two-pass canvas (`CustomThemeCanvas`) that overrides `showPage()`
+    and `save()` to calculate the exact total page count for running footers
+    ("Page X of Y") and draws page backgrounds cleanly.
+  - Wrap multi-line item formulas with `KeepTogether([header, formula, side_condition])`
+    to guarantee that no statement or proof rule is split awkwardly across page breaks.
+
+
+================================================================================
+4. SYSTEMATIC DATA-DRIVEN ARCHITECTURE (SINGLE SOURCE OF TRUTH)
+================================================================================
+
+4.1 The Role of data/theory_database.json
+-----------------------------------------
+Never manually edit `manual.html`, `metatheory.html`, or `output.html`!
+All theories, theorems, schemata, semantic formulas, syntactic side conditions,
+and reflected metatheory entries are stored in:
+  /botworkspace/obeliskproofassistant.github.io/data/theory_database.json
+(mirrored at /botworkspace/set_theory_prover/data/theory_database.json).
+
+Schema Structure:
+  {
+    "project": { ... },
+    "sections": [
+      {
+        "id": "sec-1", "num": 1, "title": "...", "description": "...",
+        "entries": [
+          {
+            "id": "item-3-22-class-if",
+            "num": "3.22",
+            "type": "Def.",
+            "classification": "Definition",
+            "title": "...",
+            "semantic": "...",
+            "semantic_latex": "...",
+            "syntax": "...",
+            "syntax_latex": "...",
+            "syntax_link": "metatheory.html#nfv-vv-psi",
+            "status": "Verified",
+            "notes": "..."
+          }
+        ]
+      }
+    ],
+    "metatheory_entries": [
+      {
+        "id": "nfv-vv-psi",
+        "condition": "NFV(v_v, ψ)",
+        "semantic_statement": "v_v ∉ FV(ψ) : Bool",
+        "kind": "Syntactic Predicate (Checkable)",
+        "origin": "Class Conditional Definition (3.22)",
+        "origin_link": "manual.html#item-3-22-class-if",
+        "side_side_condition": "v_v : Variable ∧ ψ : Fm ∧ Γ : Ctx",
+        "computable": true
+      }
+    ]
+  }
+
+4.2 Pipeline Flow: DB -> HTML -> PDF -> ML Mirroring
+----------------------------------------------------
+Running `/botworkspace/tools/systematic_catalog_generator.py` (or `./build.sh`):
+  1. Reads `theory_database.json`.
+  2. Generates `manual.html` with decoupled Semantic/Syntax columns and clickable links.
+  3. Generates `metatheory.html` with reflected side conditions in Semantic column.
+  4. Generates `output.html` (terminal ANSI/HTML demonstration view).
+  5. Generates `output.txt` (raw text demonstration).
+  6. Generates `output.pdf` (Dark publication theme).
+  7. Generates `output_white.pdf` (Light publication theme).
+  8. Mirrors `output.pdf` and `output.txt` into `set_theory_prover/books/`.
+
+
+================================================================================
+5. STEP-BY-STEP REPRODUCIBILITY CHEATSHEET
+================================================================================
+
+1. Check railway interlocking:
+   bash /botworkspace/tools/railway.sh status
+   bash /botworkspace/tools/railway.sh acquire --track set_theory_prover --task "<task>"
+
+2. Edit database:
+   Modify /botworkspace/obeliskproofassistant.github.io/data/theory_database.json
+
+3. Regenerate all website and PDF assets:
+   python3 /botworkspace/tools/systematic_catalog_generator.py
+
+4. Verify PolyML compilation:
+   cd /botworkspace/set_theory_prover/program && \
+   echo "main_DEMO(); OS.Process.exit(OS.Process.success);" | /botworkspace/installed/poly -q --use newchecker.ML
+
+5. Verify bidirectional HTML anchors:
+   python3 -c "
+   import re
+   m = open('/botworkspace/obeliskproofassistant.github.io/manual.html').read()
+   t = open('/botworkspace/obeliskproofassistant.github.io/metatheory.html').read()
+   for l in re.findall(r'href=\"metatheory\.html#([^\"]+)\"', m):
+       assert f'id=\"{l}\"' in t, f'Missing anchor in metatheory: {l}'
+   print('Links verified sound.')"
+
+6. Scan security guard (Zero committed secrets):
+   python3 /botworkspace/tools/security_guard.py scan <modified_file>
+
+7. Commit to local git (author configured) & release railway track:
+   git commit -m "..."
+   bash /botworkspace/tools/railway.sh release --session <session-id>
+
+================================================================================
+END OF INSTRUCTIONS
+================================================================================
