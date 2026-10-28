@@ -4991,6 +4991,28 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
       )
     ^ (Colorise (ref IRed) "}")
   end
+  | CpEps (Fm_LBound_id (LBound_id ((**AnyBind**) (LVariable_id v,f)))) =>
+  let
+    val ty3 = (TClass_Expression)
+    val vty3 = (TyVariable_id (v,ty3))
+    val new_dsz = (addbind vty3 dsz)
+  in
+      (Colorise (ref IPurple) sEps)
+    ^ (Class.Expression.dStr (mkbound new_dsz) (EVar v))
+    ^ (Colorise (ref IRed) ".")
+    ^ (Truth.Expression.dStr (flagoff (innerflagoff new_dsz)) f)
+  end
+  | CpIota (Fm_LBound_id (LBound_id ((**AnyBind**) (LVariable_id v,f)))) =>
+  let
+    val ty3 = (TClass_Expression)
+    val vty3 = (TyVariable_id (v,ty3))
+    val new_dsz = (addbind vty3 dsz)
+  in
+      (Colorise (ref IPurple) "iota ")
+    ^ (Class.Expression.dStr (mkbound new_dsz) (EVar v))
+    ^ (Colorise (ref IRed) ".")
+    ^ (Truth.Expression.dStr (flagoff (innerflagoff new_dsz)) f)
+  end
   | CpEmptySet    => Colorise_Func_Const sEmptySet
   | CpSets        => Colorise_Func_Const "V" (*"Sets"*)
   | CpOn          => Colorise_Func_Const "On"
@@ -6296,11 +6318,16 @@ in
   | ELOS va =>
       (Large.Obj.Expression.isFree (ifz:isFree.state) va)
   | ESubst (ct, va, v) =>
-      (* The bound variable [v] is intentionally not removed here; the
-         result remains a sound over-approximation. *)
-      ((sion_isFree a_Expre_isFree ifz ct)
+      (* In [ESubst (ct, va, v)], [v] (at type TClass) is bound in [ct] and
+         substituted with [va]. Therefore, [w] is free in the substitution if
+         and only if [w] occurs free in [va], or [w] occurs free in [ct]
+         without being shadowed by [v]. *)
+      ((Large.Obj.Expression.isFree (ifz:isFree.state) va)
          orelse
-       (Large.Obj.Expression.isFree (ifz:isFree.state) va))
+       (if (Variable_eq w v) andalso (ty = TClass) then
+          false
+        else
+          sion_isFree a_Expre_isFree ifz ct))
   | EIf (p, t1, t2) =>
       ((Truth.Expression.isFree ifz p)
          orelse
@@ -6648,7 +6675,7 @@ fun Fm_LBound_isFree
     pelb
 );
 
-fun LPrediacte_isFree
+fun LPredicate_isFree
   (ifz:isFree.state)
   (LPredicate_id lr:LPredicate.t)
   : bool =
@@ -6658,6 +6685,7 @@ fun LPrediacte_isFree
   | LTpEmb (b:Huge_Col_Expre sion) =>
       Huge.Col.Expression.isFree (ifz:isFree.state) b
 ;
+val LPrediacte_isFree = LPredicate_isFree; (* typo alias *)
 
 
 
@@ -6682,6 +6710,8 @@ fun Class_Expre_isFree
     | CpKappa (EInject (HQuote B)) => (Fm_LBound_isFree ifz B)
 **)
     | CpKappa B => (Fm_LBound_isFree ifz B)
+    | CpEps B   => (Fm_LBound_isFree ifz B)
+    | CpIota B  => (Fm_LBound_isFree ifz B)
 (**REJECTED2
 (**newer**)
   | CpKappa_new (
@@ -6747,6 +6777,8 @@ fun Class_Expre_isFree
     | CpEnc va => (Large.Obj.Expression.isFree
   (isFree_cons bovar x aqtcnt) va
   )
+    | CpFV lme => (Large.Term.Expression.isFree ifz lme)
+    | CpCtxFV xe => (Ctx.Expression.isFree ifz xe)
   end;
 
 (* Free variables of a class expression.  [EVar] denotes a class-typed
@@ -6765,9 +6797,13 @@ fun Class_Expression_isFree
     | EAnti ct        => Expression_isFree Class_Expression_isFree ifz ct
     | EEval ct        => Expression_isFree Class_Expression_isFree ifz ct
     | ELOS va         => Large.Obj.Expression.isFree ifz va
-    | ESubst (ct, va, _) =>
-        (Class_Expression_isFree ifz ct)
-          orelse (Large.Obj.Expression.isFree ifz va)
+    | ESubst (ct, va, v) =>
+        (Large.Obj.Expression.isFree ifz va)
+          orelse
+        (if (Variable_eq w v) andalso (ty = TClass) then
+           false
+         else
+           Class_Expression_isFree ifz ct)
     | EIf (p, t1, t2) =>
         (Truth.Expression.isFree ifz p)
           orelse (Class_Expression_isFree ifz t1)
@@ -6919,6 +6955,14 @@ fun Truth_Expre_isFree (ifz:isFree.state)(HP A:Truth.Expre): bool =
       (Class.Expression.isFree (ifz:isFree.state) t2)
     )
   | TpCF      n => false
+  | TpFFI (t1, t2, ve) =>
+      ((Large.Term.Expression.isFree ifz t1)
+        orelse
+       (Large.Term.Expression.isFree ifz t2)
+        orelse
+       (Variable.Expression.isFree ifz ve))
+  | TpSymbol (_, _, vals) =>
+      List.exists (fn v => Large.Obj.Expression.isFree ifz v) vals
   | TpClosure _ => false (** Sic! closure of formula. CLosure of Class is also possible!
   closure works only on the level, so it must be either fixed or deleted!
   **)
@@ -7662,6 +7706,15 @@ in
         (Truth.Expression.simSubst ssz p)
         (Class.Expression.simSubst ssz t1)
         (Class.Expression.simSubst ssz t2)
+  | ESubst (ct, va, v) =>
+      let
+        val ssz' = LBound_state (TyVariable_id (v, TClass)) ssz
+      in
+        Option.mymap2
+          (fn c => fn obj => ESubst (c, obj, v))
+          (Class.Expression.simSubst ssz' ct)
+          (Large.Obj.Expression.simSubst ssz va)
+      end
   | (EInject (HC hu)) => Option.map (EInject o HC) (
     case hu of
       Cpc       => SOME Cpc
@@ -7675,6 +7728,12 @@ in
 **)
     | CpKappa B => (
         Option.map (CpKappa (*o EInject o HQuote*)) (Fm_LBound_simSubst (ssz:simSubst.state) B)
+      )
+    | CpEps B => (
+        Option.map CpEps (Fm_LBound_simSubst (ssz:simSubst.state) B)
+      )
+    | CpIota B => (
+        Option.map CpIota (Fm_LBound_simSubst (ssz:simSubst.state) B)
       )
 
 (*CLam
@@ -7727,6 +7786,8 @@ fun Restr_simSubst (ssz:simSubst.state) (r:Restr) : Restr =
     | CpCard       t => Option.map CpCard (Class.Expression.simSubst (ssz:simSubst.state) t)
   (*Option_map2 Image ((Class_Expression_simSubst acc rl t1),(Class_Expression_simSubst (ssz:simSubst.state) t2))*)
     | CpEnc        sva => Option.map (CpEnc) (Large.Obj.Expression.simSubst (ssz_cons ((*map TyVariable_meta*) acc) ((*map Restr_meta*) rl) (aqtcnt:Nat.t)) sva)
+    | CpFV         lme => Option.map CpFV (Large.Term.Expression.simSubst ssz lme)
+    | CpCtxFV      xe  => Option.map CpCtxFV (Ctx.Expression.simSubst ssz xe)
 (*
   | CpEmb        ty => Option.map CEmb (Large_Type_simSubst (ssz_cons (map TyVariable_meta acc) (map Restr_meta rl) (aqtcnt:Nat.t)) ty)
 *)
@@ -7804,10 +7865,14 @@ fun
   | EAnti ct => SOME (EAnti ct) (* rank-1 payload: identity (TKT-006) *)
   | EEval ct => SOME (EEval ct) (* rank-1 payload: identity (TKT-006) *)
   | ESubst (ct, va, v) =>
-      Option.mymap2
-        (fn c => fn obj => ESubst (c, obj, v))
-        (Truth.Expression.simSubst ssz ct)
-        (Large.Obj.Expression.simSubst ssz va)
+      let
+        val ssz' = LBound_state (TyVariable_id (v, TClass)) ssz
+      in
+        Option.mymap2
+          (fn c => fn obj => ESubst (c, obj, v))
+          (Truth.Expression.simSubst ssz' ct)
+          (Large.Obj.Expression.simSubst ssz va)
+      end
   | EIf (p, t1, t2) =>
       Option.mymap3
         (fn q => fn a => fn b => EIf (q, a, b))
@@ -7900,8 +7965,16 @@ fun
 
   (*del : *)
   | TpCF        n => SOME (TpCF n)
-
   | TpClosure   f => SOME (TpClosure f)
+  | TpHolds     s => Option.map TpHolds (Stmt.Expression.simSubst ssz s)
+  | TpFFI (t1, t2, ve) =>
+      Option.mymap3
+        (fn a => fn b => fn c => TpFFI (a, b, c))
+        (Large.Term.Expression.simSubst ssz t1)
+        (Large.Term.Expression.simSubst ssz t2)
+        (Variable.Expression.simSubst ssz ve)
+  | TpSymbol (s, b, vals) =>
+      SOME (TpSymbol (s, b, vals))
   )
 ;
 
@@ -9954,17 +10027,33 @@ fun Ident_tac_va (x:Thm list) : Thm =
 fun Ident_tac ((EInject (HA (ApStmt (th,(EInject (Ctx_t2Expre_tmp (XCtx c))),tfe)))):Goal) : Goal list * Validation =
   case tfe of
     (EInject (HQuote tf)) =>
-  if Truth.Expression.Expression.eq tfe (Fm_EQuote (hd c)) then
-    ([],
-      (
-        fn (l:Thm list) =>
-          case l of
-            [] => (Ident th tf)
-          | _  => (ERROR "validation error")
-      )
-    )
-  else
-    (err_tac_result "Ident_tac: Goal !")
+  let
+    fun find_match [] _ = NONE
+      | find_match (h::t) idx =
+          if Truth.Expression.eq tf h then SOME (idx, h)
+          else find_match t (idx + 1)
+  in
+    case find_match c 0 of
+      SOME (idx, _) =>
+        let
+          val left = List.take (c, idx)
+          val right = List.drop (c, idx + 1)
+          val va : Validation = fn (l:Thm list) =>
+            case l of
+              [] =>
+                let
+                  val base = Ident th tf
+                  val with_left = if null left then base else Weak (Ctx_EQuote (XCtx left)) base
+                  val with_right = if null right then with_left else InCtx (Ctx_EQuote (XCtx right)) with_left
+                in
+                  with_right
+                end
+            | _ => ERROR "validation error"
+        in
+          ([], va)
+        end
+    | NONE => (err_tac_result "Ident_tac: Formula not found in context!")
+  end
 
 (** Cut_tac A n**)
 val Cut_tac_val : Validation = (
@@ -10530,23 +10619,21 @@ fun THENL (t1:Tactic)(tali:Tactic list) : Tactic = (
   end
 );
 
-(* IT HAS BUG
-fun THEN (t1:Tactic)(t2:Tactic) : Tactic = (
+fun op THEN (t1:Tactic, t2:Tactic) : Tactic = (
   fn g:Goal =>
   let
-    val (gl, va) : Goal list * Validation = (t1 g)
+    val (gl, _) = (t1 g)
     val tali = List.tabulate ((length gl), fn _ => t2)
   in
     (THENL t1 tali) g
   end
 );
-*)
+infix THEN;
 
 val op >| = (fn (x,y) => THENL x y);
 infix >|
 
-(*val op >> = (fn (x,y) => THEN x y);*)
-val op >> = (fn (x,y) => THENL x [y]);
+val op >> = (fn (x,y) => x THEN y);
 infix >>
 (*wsx*)
 

@@ -69,29 +69,29 @@ License: All rights reserved.©
 
 2.02) Rule Forall Instantiation (FI):
            (∀(x : Class) φ) → φ[t/x]
-           Side condition: FFI(t, v_x, φ) : Bool
+           Side condition: FFI(t, v_x, φ)
 
 2.03) Rule Exists Instantiation (EI):
            φ[t/x] → ∃(x : Class) φ
-           Side condition: FFI(t, v_x, φ) : Bool
+           Side condition: FFI(t, v_x, φ)
 
 2.04) Rule Forall Abstraction (FA / Bernays):
            (ψ → φ) ⊢ (ψ → ∀(x : Class) φ)
-           Side condition: NFV(v_x, ψ) : Bool ∧ NFV(v_x, Γ) : Bool
+           Side condition: NFV(v_x, ψ) ∧ NFV(v_x, Γ)
 
 2.05) Rule Exists Abstraction (EA / Bernays):
            (φ → ψ) ⊢ (∃(x : Class) φ → ψ)
-           Side condition: NFV(v_x, ψ) : Bool ∧ NFV(v_x, Γ) : Bool
+           Side condition: NFV(v_x, ψ) ∧ NFV(v_x, Γ)
 
 2.06) Rule Generalisation (Gen):
            φ ⊢ ∀(x : Class) φ
-           Side condition: NFV(v_x, Γ) : Bool
+           Side condition: NFV(v_x, Γ)
 
 3) Set/class-theoretic foundations of mathematics:
 
 3.01) Axm. Class Comprehension Axiom:
            ∀(X : Class) (X ∈ {x | φ(x)} ⟷ (isSet(X) ∧ φ(X)))
-           Side condition: NFV(v_C, φ) : Bool
+           Side condition: NFV(v_C, φ)
 
 3.02) Axm. Extensionality Axiom:
            ∀(A, B : Class) ((∀(x : Class) (x ∈ A ⟷ x ∈ B)) → A = B)
@@ -115,7 +115,7 @@ License: All rights reserved.©
 
 3.22) Def. IF-THEN-ELSE-FI (Class conditional with NFV side condition and context turnstile):
            W, Γ ⊢ ⟦IF ψ THEN A ELSE B FI⟧ = { v | (ψ ∧ v ∈ A) ∨ (¬ψ ∧ v ∈ B) }
-           Side condition: NFV(v_v, ψ) : Bool ∧ NFV(v_v, Γ) : Bool
+           Side condition: NFV(v_v, ψ) ∧ NFV(v_v, Γ)
 
 3.23) Def. simple_if (polymorphic non-dependent conditional over arbitrary Type):
            simple_if : ∏(α : Type). Bool → α → α → α
@@ -126,12 +126,12 @@ License: All rights reserved.©
            dependent_if : ∏(T : Bool → Type) (b : Bool). T(true) → T(false) → T(b)
            typeof(⟦if b then t1 else t2⟧) := ⟦simple_if Type b (typeof t1) (typeof t2)⟧
            ⟦if true then t1 else t2⟧ = ⟦t1⟧,   ⟦if false then t1 else t2⟧ = ⟦t2⟧
-           Side condition: T : Bool → Type, t1 : T(true), t2 : T(false)
+           Side condition: T : Bool → Type, t1 ∈ T(true), t2 ∈ T(false)
 
 3.32) Thm. Ordinal Induction (∈-Ind):
            (∀(α : Class) (α ∈ On → (∀(β : Class) (β ∈ α → φ(β)) → φ(α))))
            → ∀(α : Class) (α ∈ On → φ(α))
-           Side condition: On : Class, WF(∈, On) : Bool
+           Side condition: On : Class, WF(∈, On)
 
 3.34) Axm. Power Class Axiom:
            ∀(a : Class) (isSet(a) → isSet(𝒫(a)))
@@ -169,11 +169,11 @@ License: All rights reserved.©
 
 4.02) Axm. Generalisation Axiom:
            ∀(A : Type) ∀(Γ : Ctx) ∀(φ : Fm) ∀(v : Variable) (¬(Enc(v) ∈ Ctx.FV(Γ)) → ((W, Γ ⊢ φ) → (W, Γ ⊢ ∀(v : A) φ)))
-           Side condition: NFV(v, Γ) : Bool
+           Side condition: NFV(v, Γ)
 
 4.03) Rule CoNecessitation:
            (F, [] ⊢ ‹F, Γ ⊢ φ›) ⊢ (F, Γ ⊢ φ)
-           Side condition: F : Theory, Γ : Ctx, φ : Fm
+           Side condition: F ∈ Theory, Γ ∈ Ctx, φ : Fm
 
 4.04) Def. Quantifier Unique (!):
            ∀(φ : Fm) ((!(z : Class) φ) ⟷ ∀(x, y : Class) ((φ[x/z] ∧ φ[y/z]) → x = y))
@@ -181,11 +181,11 @@ License: All rights reserved.©
 
 4.05) Def. Quantifier Exists and Unique (∃!):
            ∀(φ : Fm) (T, [] ⊢ (∃!(x : Class) φ) ⟷ ((∃(x : Class) φ) ∧ !(x : Class) φ))
-           Side condition: x : Variable, φ : Fm
+           Side condition: x ∈ Variable, φ : Fm
 
 4.06) Axm. Class Comprehension Axiom (Metatheory):
            ∀(φ : Fm) ∀(x : Name) ∀(k : Class.Expr) (FFI(k, x, φ) → (T, [] ⊢ (k ∈ {x | φ}) ⟷ (isSet(k) ∧ φ[k/x])))
-           Side condition: FFI(k, x, φ) : Bool
+           Side condition: FFI(k, x, φ)
 
 5) Tactics and inference rules:
 

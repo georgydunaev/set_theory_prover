@@ -1,6 +1,6 @@
 (**
   obelisk_unfolded.ML — Monolithic Unfolded Obelisk PolyML Source
-  Generated: 2026-10-27 12:42:42Z
+  Generated: 2026-10-28 15:59:50Z
   Target: PolyML 5.9.2 / Native SML 97
   Compiles strictly to check correctness of dependent proofs and types.
 **)
@@ -4598,6 +4598,12 @@ struct
   (* Pretty-Printing                                                           *)
   (* ========================================================================= *)
 
+  fun theoryLevelToString lvl =
+    case lvl of
+      NBG_Predicative => "NBG_Predicative"
+    | MK_Impredicative => "MK_Impredicative"
+    | MK_TarskiUniverses => "MK_TarskiUniverses"
+
   fun sortToString s =
     case s of
       SetSort => "Set"
@@ -5269,10 +5275,63 @@ struct
   ]
 
   (* ========================================================================= *)
+  (* Sort Verification: SetSort vs ClassSort Guard for Quantifiers             *)
+  (* ========================================================================= *)
+
+  type SortContext = (string * Sort) list
+
+  fun lookupSort (sctx: SortContext, x: string) : Sort option =
+    case List.find (fn (k, _) => k = x) sctx of
+      SOME (_, s) => SOME s
+    | NONE => NONE
+
+  fun hypProvesSet (hypTy: Type) (t: Term) : bool =
+    let
+      val ut = unfoldTerm t
+    in
+      case hypTy of
+        TSet s => alphaEqTerm (t, s) orelse alphaEqTerm (ut, unfoldTerm s)
+      | TIn (s, _) => alphaEqTerm (t, s) orelse alphaEqTerm (ut, unfoldTerm s)
+      | TProd (a, b) => hypProvesSet a t orelse hypProvesSet b t
+      | _ => false
+    end
+
+  fun ctxProvesSet (ctx: Context) (t: Term) : bool =
+    List.exists (fn (_, hTy) => hypProvesSet hTy t orelse hypProvesSet (unfoldType hTy) t) ctx
+
+  fun isKnownSetTerm (sctx: SortContext) (ctx: Context) (t: Term) : bool =
+    if ctxProvesSet ctx t then true
+    else
+      case t of
+        CEmpty => true
+      | COmega => true
+      | CUniv => false
+      | COn => false
+      | CKappa _ => false
+      | FVar v =>
+          (case lookupSort (sctx, v) of
+            SOME SetSort => true
+          | SOME ClassSort => false
+          | NONE => true)
+      | CSingleton a => isKnownSetTerm sctx ctx a
+      | CUPair (a, b) => isKnownSetTerm sctx ctx a andalso isKnownSetTerm sctx ctx b
+      | COPair (a, b) => isKnownSetTerm sctx ctx a andalso isKnownSetTerm sctx ctx b
+      | CPower a => isKnownSetTerm sctx ctx a
+      | CUnion a => isKnownSetTerm sctx ctx a
+      | CSucc a => isKnownSetTerm sctx ctx a
+      | CBinInter (a, b) => isKnownSetTerm sctx ctx a orelse isKnownSetTerm sctx ctx b
+      | CBinUnion (a, b) => isKnownSetTerm sctx ctx a andalso isKnownSetTerm sctx ctx b
+      | CDiff (a, _) => isKnownSetTerm sctx ctx a
+      | _ => false
+
+  (* ========================================================================= *)
   (* Type Checker (Parameterized by TheoryLevel: Stage I NBG vs Stage II MK)   *)
   (* ========================================================================= *)
 
-  fun typeCheckWithTheory (theory: TheoryLevel) (ctx: Context) (e: Expr) : Type =
+  fun typeCheckWithSortAndTheory (theory: TheoryLevel) (sctx: SortContext) (ctx: Context) (e: Expr) : Type =
+    let
+      fun tc curSctx curCtx expr = typeCheckWithSortAndTheory theory curSctx curCtx expr
+    in
     case e of
       EVar x =>
         (case lookup (ctx, x) of
@@ -5298,15 +5357,15 @@ struct
 
     | ELam (x, argTy, body) =>
         let
-          val bodyTy = typeCheckWithTheory theory ((x, argTy) :: ctx) body
+          val bodyTy = tc sctx ((x, argTy) :: ctx) body
         in
           TArrow (argTy, bodyTy)
         end
 
     | EApp (f, arg) =>
         let
-          val fTy = typeCheckWithTheory theory ctx f
-          val argTy = typeCheckWithTheory theory ctx arg
+          val fTy = tc sctx ctx f
+          val argTy = tc sctx ctx arg
         in
           case fTy of
             TArrow (expected, res) =>
@@ -5324,44 +5383,44 @@ struct
 
     | EPair (e1, e2) =>
         let
-          val t1 = typeCheckWithTheory theory ctx e1
-          val t2 = typeCheckWithTheory theory ctx e2
+          val t1 = tc sctx ctx e1
+          val t2 = tc sctx ctx e2
         in
           TProd (t1, t2)
         end
 
     | EFst e1 =>
-        (case typeCheckWithTheory theory ctx e1 of
+        (case tc sctx ctx e1 of
           TProd (t1, _) => t1
         | TIff (t1, t2) => TArrow (t1, t2)
         | ty => raise TypeError ("EFst expects product/conjunction type, got: " ^ typeToString ty))
 
     | ESnd e1 =>
-        (case typeCheckWithTheory theory ctx e1 of
+        (case tc sctx ctx e1 of
           TProd (_, t2) => t2
         | TIff (t1, t2) => TArrow (t2, t1)
         | ty => raise TypeError ("ESnd expects product/conjunction type, got: " ^ typeToString ty))
 
     | EInl (e1, rightTy) =>
         let
-          val leftTy = typeCheckWithTheory theory ctx e1
+          val leftTy = tc sctx ctx e1
         in
           TSum (leftTy, rightTy)
         end
 
     | EInr (e1, leftTy) =>
         let
-          val rightTy = typeCheckWithTheory theory ctx e1
+          val rightTy = tc sctx ctx e1
         in
           TSum (leftTy, rightTy)
         end
 
     | ECase (scrut, x1, e1, x2, e2) =>
-        (case typeCheckWithTheory theory ctx scrut of
+        (case tc sctx ctx scrut of
           TSum (t1, t2) =>
             let
-              val res1 = typeCheckWithTheory theory ((x1, t1) :: ctx) e1
-              val res2 = typeCheckWithTheory theory ((x2, t2) :: ctx) e2
+              val res1 = tc sctx ((x1, t1) :: ctx) e1
+              val res2 = tc sctx ((x2, t2) :: ctx) e2
             in
               if convType (res1, res2) then res1
               else raise TypeError ("Branch type mismatch in case analysis:\n  Left:  " ^
@@ -5370,13 +5429,13 @@ struct
         | ty => raise TypeError ("ECase expects sum/disjunction type, got: " ^ typeToString ty))
 
     | EAbort (e1, targetTy) =>
-        (case typeCheckWithTheory theory ctx e1 of
+        (case tc sctx ctx e1 of
           TBottom => targetTy
         | ty => raise TypeError ("EAbort expects contradiction (_|_), got: " ^ typeToString ty))
 
     | EDNE (e1, targetTy) =>
         let
-          val ty = typeCheckWithTheory theory ctx e1
+          val ty = tc sctx ctx e1
           val expected1 = TArrow (TArrow (targetTy, TBottom), TBottom)
           val expected2 = TNeg (TNeg targetTy)
         in
@@ -5390,8 +5449,8 @@ struct
 
     | EIffIntro (eLR, eRL) =>
         let
-          val tLR = typeCheckWithTheory theory ctx eLR
-          val tRL = typeCheckWithTheory theory ctx eRL
+          val tLR = tc sctx ctx eLR
+          val tRL = tc sctx ctx eRL
         in
           case (tLR, tRL) of
             (TArrow (a1, b1), TArrow (b2, a2)) =>
@@ -5403,13 +5462,13 @@ struct
         end
 
     | EIffElimL e1 =>
-        (case typeCheckWithTheory theory ctx e1 of
+        (case tc sctx ctx e1 of
           TIff (a, b) => TArrow (a, b)
         | TProd (TArrow (a, b), _) => TArrow (a, b)
         | ty => raise TypeError ("EIffElimL expects biconditional, got: " ^ typeToString ty))
 
     | EIffElimR e1 =>
-        (case typeCheckWithTheory theory ctx e1 of
+        (case tc sctx ctx e1 of
           TIff (a, b) => TArrow (b, a)
         | TProd (_, TArrow (b, a)) => TArrow (b, a)
         | ty => raise TypeError ("EIffElimR expects biconditional, got: " ^ typeToString ty))
@@ -5425,7 +5484,7 @@ struct
                              "' occurs free in open hypotheses")
           else
             let
-              val bodyTy = typeCheckWithTheory theory ctx body
+              val bodyTy = tc ((x, s) :: sctx) ctx body
             in
               TPi (x, s, bodyTy)
             end
@@ -5433,17 +5492,37 @@ struct
 
     (* Universal Elimination: f [t] *)
     | ETApp (f, t) =>
-        (case typeCheckWithTheory theory ctx f of
-          TPi (x, _, bodyTy) => substTermInType x t bodyTy
+        (case tc sctx ctx f of
+          TPi (x, s, bodyTy) =>
+            let
+              val _ =
+                case s of
+                  SetSort =>
+                    if isKnownSetTerm sctx ctx t then ()
+                    else raise TypeError ("Sort violation in ETApp: cannot instantiate SetSort quantifier 'forall " ^
+                                          x ^ ":Set' with ClassSort term '" ^ termToString t ^
+                                          "' without Set(" ^ termToString t ^ ") proof in context")
+                | ClassSort => ()
+            in
+              substTermInType x t bodyTy
+            end
         | ty => raise TypeError ("ETApp expects universal (TPi) type, got: " ^ typeToString ty))
 
     (* Existential Introduction: pack <witnessTerm, proofExpr> as TSigma(x, s, bodyTy) *)
     | EPack (witness, prf, targetSigma) =>
         (case targetSigma of
-          TSigma (x, _, bodyTy) =>
+          TSigma (x, s, bodyTy) =>
             let
+              val _ =
+                case s of
+                  SetSort =>
+                    if isKnownSetTerm sctx ctx witness then ()
+                    else raise TypeError ("Sort violation in EPack: cannot pack ClassSort witness '" ^
+                                          termToString witness ^ "' into SetSort existential 'exists " ^
+                                          x ^ ":Set' without Set(" ^ termToString witness ^ ") proof in context")
+                | ClassSort => ()
               val expected = substTermInType x witness bodyTy
-              val actual = typeCheckWithTheory theory ctx prf
+              val actual = tc sctx ctx prf
             in
               if convType (expected, actual) then targetSigma
               else raise TypeError ("EPack witness proof mismatch:\n  Expected: " ^
@@ -5455,8 +5534,8 @@ struct
     (* Existential Elimination: unpack e1 as <witnessVar, hypName> in e2 *)
     (* Eigenvariable condition: witnessVar must not occur free in active ctx of e2 or in result type *)
     | EUnpack (e1, witnessVar, hypName, e2) =>
-        (case typeCheckWithTheory theory ctx e1 of
-          TSigma (x, _, bodyTy) =>
+        (case tc sctx ctx e1 of
+          TSigma (x, s, bodyTy) =>
             let
               val activeFVs = activeContextVars ctx (removeVar hypName (freeExprVars e2))
             in
@@ -5466,7 +5545,7 @@ struct
               else
                 let
                   val openedTy = substTermInType x (FVar witnessVar) bodyTy
-                  val resTy = typeCheckWithTheory theory ((hypName, openedTy) :: ctx) e2
+                  val resTy = tc ((witnessVar, s) :: sctx) ((hypName, openedTy) :: ctx) e2
                 in
                   if member witnessVar (freeVarsType resTy) then
                     raise TypeError ("Eigenvariable escape in EUnpack: witness variable '" ^
@@ -5480,12 +5559,12 @@ struct
     | ERefl t => TEq (t, t)
 
     | ESym e1 =>
-        (case typeCheckWithTheory theory ctx e1 of
+        (case tc sctx ctx e1 of
           TEq (t1, t2) => TEq (t2, t1)
         | ty => raise TypeError ("ESym expects equality TEq, got: " ^ typeToString ty))
 
     | ETrans (e1, e2) =>
-        (case (typeCheckWithTheory theory ctx e1, typeCheckWithTheory theory ctx e2) of
+        (case (tc sctx ctx e1, tc sctx ctx e2) of
           (TEq (t1, t2), TEq (t2', t3)) =>
             if alphaEqTerm (t2, t2') orelse alphaEqTerm (unfoldTerm t2, unfoldTerm t2') then
               TEq (t1, t3)
@@ -5495,11 +5574,11 @@ struct
                                          typeToString ty1 ^ " and " ^ typeToString ty2))
 
     | ERewrite (eqPrf, x, templateTy, basePrf) =>
-        (case typeCheckWithTheory theory ctx eqPrf of
+        (case tc sctx ctx eqPrf of
           TEq (t1, t2) =>
             let
               val expectedBase = substTermInType x t1 templateTy
-              val actualBase = typeCheckWithTheory theory ctx basePrf
+              val actualBase = tc sctx ctx basePrf
             in
               if convType (expectedBase, actualBase) then
                 substTermInType x t2 templateTy
@@ -5512,7 +5591,7 @@ struct
 
     | EUnfold (e1, targetTy) =>
         let
-          val actualTy = typeCheckWithTheory theory ctx e1
+          val actualTy = tc sctx ctx e1
         in
           if convType (actualTy, targetTy) then targetTy
           else raise TypeError ("EUnfold conversion failed:\n  From: " ^
@@ -5521,7 +5600,7 @@ struct
 
     | EFold (e1, targetTy) =>
         let
-          val actualTy = typeCheckWithTheory theory ctx e1
+          val actualTy = tc sctx ctx e1
         in
           if convType (actualTy, targetTy) then targetTy
           else raise TypeError ("EFold conversion failed:\n  From: " ^
@@ -5647,6 +5726,10 @@ struct
         in
           TProd (TEq (CPr1 p, a), TEq (CPr2 p, b))
         end
+    end
+
+  fun typeCheckWithTheory (theory: TheoryLevel) (ctx: Context) (e: Expr) : Type =
+    typeCheckWithSortAndTheory theory [] ctx e
 
   (* Default typeCheck uses Stage I pure NBG predicative comprehension *)
   fun typeCheck (ctx: Context) (e: Expr) : Type =
@@ -7503,6 +7586,7 @@ struct
   datatype Token =
       TokVal
     | TokTheorem
+    | TokFormula
     | TokTheory
     | TokForall
     | TokExists
@@ -7576,6 +7660,8 @@ struct
     case w of
       "val" => TokVal
     | "theorem" => TokTheorem
+    | "formula" => TokFormula
+    | "type" => TokFormula
     | "theory" => TokTheory
     | "forall" => TokForall
     | "exists" => TokExists
@@ -7679,6 +7765,7 @@ struct
     case tok of
       TokVal => "val"
     | TokTheorem => "theorem"
+    | TokFormula => "formula"
     | TokTheory => "theory"
     | TokForall => "forall"
     | TokExists => "exists"
@@ -7810,14 +7897,18 @@ struct
           (CSucc a, rest2)
         end
     | TokLBrack :: rest =>
-        (* Dunaev tagged pair: [A, B] *)
+        (* Dunaev tagged pair: [A, B] or [A, B]_D *)
         let
           val (a, rest1) = parseTerm rest
           val rest2 = expect TokComma rest1
           val (b, rest3) = parseTerm rest2
           val rest4 = expect TokRBrack rest3
+          val rest5 =
+            case rest4 of
+              TokIdent "_D" :: r => r
+            | r => r
         in
-          (CDunaevPair (a, b), rest4)
+          (CDunaevPair (a, b), rest5)
         end
     | TokLBrace :: TokIdent x :: TokBar :: rest =>
         (* Comprehension term: { x | Formula } *)
@@ -7950,6 +8041,16 @@ struct
         in
           (TPi (v, s, body), rest6)
         end
+    | TokForall :: rest =>
+        let
+          val (v, rest1) = expectIdent rest
+          val rest2 = expect TokColon rest1
+          val (s, rest3) = parseSort rest2
+          val rest4 = expect TokDot rest3
+          val (body, rest5) = parseFormula rest4
+        in
+          (TPi (v, s, body), rest5)
+        end
     | TokExists :: TokLParen :: rest =>
         let
           val (v, rest1) = expectIdent rest
@@ -7960,6 +8061,16 @@ struct
           val (body, rest6) = parseFormula rest5
         in
           (TSigma (v, s, body), rest6)
+        end
+    | TokExists :: rest =>
+        let
+          val (v, rest1) = expectIdent rest
+          val rest2 = expect TokColon rest1
+          val (s, rest3) = parseSort rest2
+          val rest4 = expect TokDot rest3
+          val (body, rest5) = parseFormula rest4
+        in
+          (TSigma (v, s, body), rest5)
         end
     | TokLParen :: rest =>
         let
@@ -7977,13 +8088,28 @@ struct
               let val (t2, rest3) = parseTerm rest2
               in (TIn (t1, t2), rest3) end
           | TokEq :: rest2 =>
-              let val (t2, rest3) = parseTerm rest2
-              in (TEq (t1, t2), rest3) end
+              (case t1 of
+                 FVar aliasName =>
+                   ((let val (t2, rest3) = parseTerm rest2
+                     in (TEq (t1, t2), rest3) end)
+                    handle ParseError _ =>
+                      (TEq (Const ("__FORMULA_ALIAS__:" ^ aliasName), Const "__FORMULA_ALIAS__"), rest1))
+               | _ =>
+                   let val (t2, rest3) = parseTerm rest2
+                   in (TEq (t1, t2), rest3) end)
           | TokSubRel :: rest2 =>
               let val (t2, rest3) = parseTerm rest2
               in (TSub (t1, t2), rest3) end
-          | t :: _ => raise ParseError ("Expected relation ('in', '=', 'c=') after term, got '" ^ tokenToString t ^ "'")
-          | [] => raise ParseError "Unexpected EOF after term in formula"
+          | t :: _ =>
+              (case t1 of
+                 FVar aliasName =>
+                   (TEq (Const ("__FORMULA_ALIAS__:" ^ aliasName), Const "__FORMULA_ALIAS__"), rest1)
+               | _ => raise ParseError ("Expected relation ('in', '=', 'c=') after term, got '" ^ tokenToString t ^ "'"))
+          | [] =>
+              (case t1 of
+                 FVar aliasName =>
+                   (TEq (Const ("__FORMULA_ALIAS__:" ^ aliasName), Const "__FORMULA_ALIAS__"), rest1)
+               | _ => raise ParseError "Unexpected EOF after term in formula")
         end
 
   fun isAtomExprStart (tok: Token) : bool =
@@ -8049,6 +8175,16 @@ struct
         in
           (ELam (x, argTy, body), rest6)
         end
+    | TokFn :: rest =>
+        let
+          val (x, rest1) = expectIdent rest
+          val rest2 = expect TokColon rest1
+          val (argTy, rest3) = parseFormula rest2
+          val rest4 = expect TokFatArrow rest3
+          val (body, rest5) = parseExpr rest4
+        in
+          (ELam (x, argTy, body), rest5)
+        end
     | TokLam :: TokLParen :: rest =>
         let
           val (x, rest1) = expectIdent rest
@@ -8059,6 +8195,16 @@ struct
           val (body, rest6) = parseExpr rest5
         in
           (ETLam (x, s, body), rest6)
+        end
+    | TokLam :: rest =>
+        let
+          val (x, rest1) = expectIdent rest
+          val rest2 = expect TokColon rest1
+          val (s, rest3) = parseSort rest2
+          val rest4 = expect TokFatArrow rest3
+          val (body, rest5) = parseExpr rest4
+        in
+          (ETLam (x, s, body), rest5)
         end
     | TokTApp :: TokLParen :: rest =>
         let
@@ -8281,6 +8427,7 @@ struct
 
   datatype SurfaceDecl =
       TheoryDirective of TheoryLevel
+    | FormulaDecl of { name: string, formula: Type }
     | TheoremDecl of { name: string, expectedFormula: Type, proofTerm: Expr }
 
   fun parseProgram (toks: Token list) : SurfaceDecl list =
@@ -8299,6 +8446,20 @@ struct
                 | _ => raise ParseError ("Unknown theory level: " ^ thName)
             in
               loop rest2 (TheoryDirective lvl :: acc)
+            end
+        | loop (TokFormula :: rest) acc =
+            let
+              val (name, rest1) = expectIdent rest
+              val rest2 =
+                case rest1 of
+                  TokEq :: r => r
+                | TokColon :: TokIdent "Fm" :: TokEq :: r => r
+                | TokColon :: TokIdent "Prop" :: TokEq :: r => r
+                | _ => expect TokEq rest1
+              val (fTy, rest3) = parseFormula rest2
+              val rest4 = expect TokSemi rest3
+            in
+              loop rest4 (FormulaDecl { name = name, formula = fTy } :: acc)
             end
         | loop (TokTheorem :: rest) acc =
             let
@@ -8323,7 +8484,7 @@ struct
               loop rest6 (TheoremDecl { name = name, expectedFormula = expectedFormula, proofTerm = proofTerm } :: acc)
             end
         | loop (t :: _) _ =
-            raise ParseError ("Expected 'theory', 'theorem', or 'val' declaration, got '" ^ tokenToString t ^ "'")
+            raise ParseError ("Expected 'theory', 'formula', 'theorem', or 'val' declaration, got '" ^ tokenToString t ^ "'")
     in
       loop toks []
     end
@@ -8339,37 +8500,109 @@ struct
     let
       val toks = tokenize src
       val decls = parseProgram toks
-      fun step [] curTheory _ acc =
-            SurfaceCompileSuccess { theory = curTheory, verifiedTheorems = List.rev acc }
-        | step (TheoryDirective newTh :: ds) _ ctx acc =
-            step ds newTh ctx acc
-        | step (TheoremDecl { name, expectedFormula, proofTerm } :: ds) curTheory ctx acc =
+      fun checkFormulaNotUsedAsProof fNames (e: Expr) : unit =
+        let
+          val fvs = freeExprVars e
+        in
+          case List.find (fn (fnName, _) => member fnName fvs) fNames of
+            SOME (fnName, fTy) =>
+              raise TypeError (
+                "Cannot use formula definition '" ^ fnName ^ " = " ^ typeToString fTy ^
+                "' as a proof term! Defining a formula only defines a TYPE; to prove it, " ^
+                "you must construct a proof term inhabiting '" ^ typeToString fTy ^
+                "' using kernel primitives."
+              )
+          | NONE => ()
+        end
+      fun resolveFormulaAliases fNames (ty: Type) : Type =
+        case ty of
+          TEq (Const s, Const "__FORMULA_ALIAS__") =>
             let
-              val actualTy = typeCheckWithTheory curTheory ctx proofTerm
+              val prefix = "__FORMULA_ALIAS__:"
+              val aliasName =
+                if String.isPrefix prefix s then
+                  String.extract (s, String.size prefix, NONE)
+                else s
             in
-              if convType (expectedFormula, actualTy) then
+              case List.find (fn (n, _) => n = aliasName) fNames of
+                SOME (_, fTy) => fTy
+              | NONE =>
+                  raise ParseError ("Expected relation ('in', '=', 'c=') after term '" ^ aliasName ^ "', or a defined formula name")
+            end
+        | TArrow (a, b) => TArrow (resolveFormulaAliases fNames a, resolveFormulaAliases fNames b)
+        | TProd (a, b) => TProd (resolveFormulaAliases fNames a, resolveFormulaAliases fNames b)
+        | TSum (a, b) => TSum (resolveFormulaAliases fNames a, resolveFormulaAliases fNames b)
+        | TNeg a => TNeg (resolveFormulaAliases fNames a)
+        | TIff (a, b) => TIff (resolveFormulaAliases fNames a, resolveFormulaAliases fNames b)
+        | TPi (v, s, body) => TPi (v, s, resolveFormulaAliases fNames body)
+        | TSigma (v, s, body) => TSigma (v, s, resolveFormulaAliases fNames body)
+        | _ => ty
+
+      fun resolveExprAliases fNames (e: Expr) : Expr =
+        case e of
+          ELam (v, ty, body) => ELam (v, resolveFormulaAliases fNames ty, resolveExprAliases fNames body)
+        | EApp (e1, e2) => EApp (resolveExprAliases fNames e1, resolveExprAliases fNames e2)
+        | EPair (e1, e2) => EPair (resolveExprAliases fNames e1, resolveExprAliases fNames e2)
+        | EFst e1 => EFst (resolveExprAliases fNames e1)
+        | ESnd e1 => ESnd (resolveExprAliases fNames e1)
+        | EInl (e1, ty) => EInl (resolveExprAliases fNames e1, resolveFormulaAliases fNames ty)
+        | EInr (e1, ty) => EInr (resolveExprAliases fNames e1, resolveFormulaAliases fNames ty)
+        | ECase (s, x1, e1, x2, e2) => ECase (resolveExprAliases fNames s, x1, resolveExprAliases fNames e1, x2, resolveExprAliases fNames e2)
+        | EAbort (e1, ty) => EAbort (resolveExprAliases fNames e1, resolveFormulaAliases fNames ty)
+        | EDNE (e1, ty) => EDNE (resolveExprAliases fNames e1, resolveFormulaAliases fNames ty)
+        | ELEM ty => ELEM (resolveFormulaAliases fNames ty)
+        | ETLam (v, s, body) => ETLam (v, s, resolveExprAliases fNames body)
+        | ETApp (e1, t) => ETApp (resolveExprAliases fNames e1, t)
+        | EPack (w, e1, ty) => EPack (w, resolveExprAliases fNames e1, resolveFormulaAliases fNames ty)
+        | EUnpack (e1, v, h, e2) => EUnpack (resolveExprAliases fNames e1, v, h, resolveExprAliases fNames e2)
+        | ESym e1 => ESym (resolveExprAliases fNames e1)
+        | ETrans (e1, e2) => ETrans (resolveExprAliases fNames e1, resolveExprAliases fNames e2)
+        | ERewrite (eq, u, ty, b) => ERewrite (resolveExprAliases fNames eq, u, resolveFormulaAliases fNames ty, resolveExprAliases fNames b)
+        | EUnfold (e1, ty) => EUnfold (resolveExprAliases fNames e1, resolveFormulaAliases fNames ty)
+        | EFold (e1, ty) => EFold (resolveExprAliases fNames e1, resolveFormulaAliases fNames ty)
+        | EAxCompr (x, ty, z) => EAxCompr (x, resolveFormulaAliases fNames ty, z)
+        | _ => e
+
+      fun step [] curTheory _ _ acc =
+            SurfaceCompileSuccess { theory = curTheory, verifiedTheorems = List.rev acc }
+        | step (TheoryDirective newTh :: ds) _ ctx fNames acc =
+            step ds newTh ctx fNames acc
+        | step (FormulaDecl { name, formula } :: ds) curTheory ctx fNames acc =
+            let
+              val resolvedF = resolveFormulaAliases fNames formula
+            in
+              step ds curTheory ctx ((name, resolvedF) :: fNames) acc
+            end
+        | step (TheoremDecl { name, expectedFormula, proofTerm } :: ds) curTheory ctx fNames acc =
+            let
+              val _ = checkFormulaNotUsedAsProof fNames proofTerm
+              val resolvedExpected = resolveFormulaAliases fNames expectedFormula
+              val resolvedProof = resolveExprAliases fNames proofTerm
+              val actualTy = typeCheckWithTheory curTheory ctx resolvedProof
+            in
+              if convType (resolvedExpected, actualTy) then
                 let
-                  val normPrf = normalizeExpr proofTerm
+                  val normPrf = normalizeExpr resolvedProof
                   val normTy = typeCheckWithTheory curTheory ctx normPrf
                   val _ =
-                    if convType (expectedFormula, normTy) then ()
+                    if convType (resolvedExpected, normTy) then ()
                     else raise TypeError ("Subject reduction failure after normalization in '" ^ name ^ "'")
                   val info = {
                     name = name,
-                    formula = expectedFormula,
-                    proofSize = proofSize proofTerm,
+                    formula = resolvedExpected,
+                    proofSize = proofSize resolvedProof,
                     normalizedSize = proofSize normPrf
                   }
                 in
-                  step ds curTheory ((name, expectedFormula) :: ctx) (info :: acc)
+                  step ds curTheory ((name, resolvedExpected) :: ctx) fNames (info :: acc)
                 end
               else
                 raise TypeError ("Theorem '" ^ name ^ "' proof type mismatch:\n  Claimed: " ^
-                                 typeToString expectedFormula ^ "\n  Proved:  " ^
+                                 typeToString resolvedExpected ^ "\n  Proved:  " ^
                                  typeToString actualTy)
             end
     in
-      step decls NBG_Predicative initialNBGContext []
+      step decls NBG_Predicative initialNBGContext [] []
     end
     handle LexError msg => SurfaceCompileFailure ("LexError: " ^ msg)
          | ParseError msg => SurfaceCompileFailure ("ParseError: " ^ msg)
@@ -8395,6 +8628,7 @@ struct
       val decls = parseProgram toks
       fun collect [] acc = List.rev acc
         | collect (TheoryDirective _ :: ds) acc = collect ds acc
+        | collect (FormulaDecl _ :: ds) acc = collect ds acc
         | collect (TheoremDecl { name, proofTerm, ... } :: ds) acc =
             collect ds ((name, proofTerm) :: acc)
     in
@@ -8402,6 +8636,23 @@ struct
         SurfaceCompileSuccess _ => collect decls []
       | SurfaceCompileFailure err => raise TypeError err
     end
+
+  fun extractDefinedFormulas (path: string) : (string * Type) list =
+    let
+      val inStream = TextIO.openIn path
+      val content = TextIO.inputAll inStream
+      val _ = TextIO.closeIn inStream
+      val toks = tokenize content
+      val decls = parseProgram toks
+      fun collect [] acc = List.rev acc
+        | collect (TheoryDirective _ :: ds) acc = collect ds acc
+        | collect (FormulaDecl { name, formula } :: ds) acc =
+            collect ds ((name, formula) :: acc)
+        | collect (TheoremDecl _ :: ds) acc = collect ds acc
+    in
+      collect decls []
+    end
+    handle _ => []
 
 end;
 (*** END MODULE: nbg_surface_compiler.ML ***)

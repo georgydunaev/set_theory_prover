@@ -128,6 +128,12 @@ struct
   (* Pretty-Printing                                                           *)
   (* ========================================================================= *)
 
+  fun theoryLevelToString lvl =
+    case lvl of
+      NBG_Predicative => "NBG_Predicative"
+    | MK_Impredicative => "MK_Impredicative"
+    | MK_TarskiUniverses => "MK_TarskiUniverses"
+
   fun sortToString s =
     case s of
       SetSort => "Set"
@@ -799,10 +805,63 @@ struct
   ]
 
   (* ========================================================================= *)
+  (* Sort Verification: SetSort vs ClassSort Guard for Quantifiers             *)
+  (* ========================================================================= *)
+
+  type SortContext = (string * Sort) list
+
+  fun lookupSort (sctx: SortContext, x: string) : Sort option =
+    case List.find (fn (k, _) => k = x) sctx of
+      SOME (_, s) => SOME s
+    | NONE => NONE
+
+  fun hypProvesSet (hypTy: Type) (t: Term) : bool =
+    let
+      val ut = unfoldTerm t
+    in
+      case hypTy of
+        TSet s => alphaEqTerm (t, s) orelse alphaEqTerm (ut, unfoldTerm s)
+      | TIn (s, _) => alphaEqTerm (t, s) orelse alphaEqTerm (ut, unfoldTerm s)
+      | TProd (a, b) => hypProvesSet a t orelse hypProvesSet b t
+      | _ => false
+    end
+
+  fun ctxProvesSet (ctx: Context) (t: Term) : bool =
+    List.exists (fn (_, hTy) => hypProvesSet hTy t orelse hypProvesSet (unfoldType hTy) t) ctx
+
+  fun isKnownSetTerm (sctx: SortContext) (ctx: Context) (t: Term) : bool =
+    if ctxProvesSet ctx t then true
+    else
+      case t of
+        CEmpty => true
+      | COmega => true
+      | CUniv => false
+      | COn => false
+      | CKappa _ => false
+      | FVar v =>
+          (case lookupSort (sctx, v) of
+            SOME SetSort => true
+          | SOME ClassSort => false
+          | NONE => true)
+      | CSingleton a => isKnownSetTerm sctx ctx a
+      | CUPair (a, b) => isKnownSetTerm sctx ctx a andalso isKnownSetTerm sctx ctx b
+      | COPair (a, b) => isKnownSetTerm sctx ctx a andalso isKnownSetTerm sctx ctx b
+      | CPower a => isKnownSetTerm sctx ctx a
+      | CUnion a => isKnownSetTerm sctx ctx a
+      | CSucc a => isKnownSetTerm sctx ctx a
+      | CBinInter (a, b) => isKnownSetTerm sctx ctx a orelse isKnownSetTerm sctx ctx b
+      | CBinUnion (a, b) => isKnownSetTerm sctx ctx a andalso isKnownSetTerm sctx ctx b
+      | CDiff (a, _) => isKnownSetTerm sctx ctx a
+      | _ => false
+
+  (* ========================================================================= *)
   (* Type Checker (Parameterized by TheoryLevel: Stage I NBG vs Stage II MK)   *)
   (* ========================================================================= *)
 
-  fun typeCheckWithTheory (theory: TheoryLevel) (ctx: Context) (e: Expr) : Type =
+  fun typeCheckWithSortAndTheory (theory: TheoryLevel) (sctx: SortContext) (ctx: Context) (e: Expr) : Type =
+    let
+      fun tc curSctx curCtx expr = typeCheckWithSortAndTheory theory curSctx curCtx expr
+    in
     case e of
       EVar x =>
         (case lookup (ctx, x) of
@@ -828,15 +887,15 @@ struct
 
     | ELam (x, argTy, body) =>
         let
-          val bodyTy = typeCheckWithTheory theory ((x, argTy) :: ctx) body
+          val bodyTy = tc sctx ((x, argTy) :: ctx) body
         in
           TArrow (argTy, bodyTy)
         end
 
     | EApp (f, arg) =>
         let
-          val fTy = typeCheckWithTheory theory ctx f
-          val argTy = typeCheckWithTheory theory ctx arg
+          val fTy = tc sctx ctx f
+          val argTy = tc sctx ctx arg
         in
           case fTy of
             TArrow (expected, res) =>
@@ -854,44 +913,44 @@ struct
 
     | EPair (e1, e2) =>
         let
-          val t1 = typeCheckWithTheory theory ctx e1
-          val t2 = typeCheckWithTheory theory ctx e2
+          val t1 = tc sctx ctx e1
+          val t2 = tc sctx ctx e2
         in
           TProd (t1, t2)
         end
 
     | EFst e1 =>
-        (case typeCheckWithTheory theory ctx e1 of
+        (case tc sctx ctx e1 of
           TProd (t1, _) => t1
         | TIff (t1, t2) => TArrow (t1, t2)
         | ty => raise TypeError ("EFst expects product/conjunction type, got: " ^ typeToString ty))
 
     | ESnd e1 =>
-        (case typeCheckWithTheory theory ctx e1 of
+        (case tc sctx ctx e1 of
           TProd (_, t2) => t2
         | TIff (t1, t2) => TArrow (t2, t1)
         | ty => raise TypeError ("ESnd expects product/conjunction type, got: " ^ typeToString ty))
 
     | EInl (e1, rightTy) =>
         let
-          val leftTy = typeCheckWithTheory theory ctx e1
+          val leftTy = tc sctx ctx e1
         in
           TSum (leftTy, rightTy)
         end
 
     | EInr (e1, leftTy) =>
         let
-          val rightTy = typeCheckWithTheory theory ctx e1
+          val rightTy = tc sctx ctx e1
         in
           TSum (leftTy, rightTy)
         end
 
     | ECase (scrut, x1, e1, x2, e2) =>
-        (case typeCheckWithTheory theory ctx scrut of
+        (case tc sctx ctx scrut of
           TSum (t1, t2) =>
             let
-              val res1 = typeCheckWithTheory theory ((x1, t1) :: ctx) e1
-              val res2 = typeCheckWithTheory theory ((x2, t2) :: ctx) e2
+              val res1 = tc sctx ((x1, t1) :: ctx) e1
+              val res2 = tc sctx ((x2, t2) :: ctx) e2
             in
               if convType (res1, res2) then res1
               else raise TypeError ("Branch type mismatch in case analysis:\n  Left:  " ^
@@ -900,13 +959,13 @@ struct
         | ty => raise TypeError ("ECase expects sum/disjunction type, got: " ^ typeToString ty))
 
     | EAbort (e1, targetTy) =>
-        (case typeCheckWithTheory theory ctx e1 of
+        (case tc sctx ctx e1 of
           TBottom => targetTy
         | ty => raise TypeError ("EAbort expects contradiction (_|_), got: " ^ typeToString ty))
 
     | EDNE (e1, targetTy) =>
         let
-          val ty = typeCheckWithTheory theory ctx e1
+          val ty = tc sctx ctx e1
           val expected1 = TArrow (TArrow (targetTy, TBottom), TBottom)
           val expected2 = TNeg (TNeg targetTy)
         in
@@ -920,8 +979,8 @@ struct
 
     | EIffIntro (eLR, eRL) =>
         let
-          val tLR = typeCheckWithTheory theory ctx eLR
-          val tRL = typeCheckWithTheory theory ctx eRL
+          val tLR = tc sctx ctx eLR
+          val tRL = tc sctx ctx eRL
         in
           case (tLR, tRL) of
             (TArrow (a1, b1), TArrow (b2, a2)) =>
@@ -933,13 +992,13 @@ struct
         end
 
     | EIffElimL e1 =>
-        (case typeCheckWithTheory theory ctx e1 of
+        (case tc sctx ctx e1 of
           TIff (a, b) => TArrow (a, b)
         | TProd (TArrow (a, b), _) => TArrow (a, b)
         | ty => raise TypeError ("EIffElimL expects biconditional, got: " ^ typeToString ty))
 
     | EIffElimR e1 =>
-        (case typeCheckWithTheory theory ctx e1 of
+        (case tc sctx ctx e1 of
           TIff (a, b) => TArrow (b, a)
         | TProd (_, TArrow (b, a)) => TArrow (b, a)
         | ty => raise TypeError ("EIffElimR expects biconditional, got: " ^ typeToString ty))
@@ -955,7 +1014,7 @@ struct
                              "' occurs free in open hypotheses")
           else
             let
-              val bodyTy = typeCheckWithTheory theory ctx body
+              val bodyTy = tc ((x, s) :: sctx) ctx body
             in
               TPi (x, s, bodyTy)
             end
@@ -963,17 +1022,37 @@ struct
 
     (* Universal Elimination: f [t] *)
     | ETApp (f, t) =>
-        (case typeCheckWithTheory theory ctx f of
-          TPi (x, _, bodyTy) => substTermInType x t bodyTy
+        (case tc sctx ctx f of
+          TPi (x, s, bodyTy) =>
+            let
+              val _ =
+                case s of
+                  SetSort =>
+                    if isKnownSetTerm sctx ctx t then ()
+                    else raise TypeError ("Sort violation in ETApp: cannot instantiate SetSort quantifier 'forall " ^
+                                          x ^ ":Set' with ClassSort term '" ^ termToString t ^
+                                          "' without Set(" ^ termToString t ^ ") proof in context")
+                | ClassSort => ()
+            in
+              substTermInType x t bodyTy
+            end
         | ty => raise TypeError ("ETApp expects universal (TPi) type, got: " ^ typeToString ty))
 
     (* Existential Introduction: pack <witnessTerm, proofExpr> as TSigma(x, s, bodyTy) *)
     | EPack (witness, prf, targetSigma) =>
         (case targetSigma of
-          TSigma (x, _, bodyTy) =>
+          TSigma (x, s, bodyTy) =>
             let
+              val _ =
+                case s of
+                  SetSort =>
+                    if isKnownSetTerm sctx ctx witness then ()
+                    else raise TypeError ("Sort violation in EPack: cannot pack ClassSort witness '" ^
+                                          termToString witness ^ "' into SetSort existential 'exists " ^
+                                          x ^ ":Set' without Set(" ^ termToString witness ^ ") proof in context")
+                | ClassSort => ()
               val expected = substTermInType x witness bodyTy
-              val actual = typeCheckWithTheory theory ctx prf
+              val actual = tc sctx ctx prf
             in
               if convType (expected, actual) then targetSigma
               else raise TypeError ("EPack witness proof mismatch:\n  Expected: " ^
@@ -985,8 +1064,8 @@ struct
     (* Existential Elimination: unpack e1 as <witnessVar, hypName> in e2 *)
     (* Eigenvariable condition: witnessVar must not occur free in active ctx of e2 or in result type *)
     | EUnpack (e1, witnessVar, hypName, e2) =>
-        (case typeCheckWithTheory theory ctx e1 of
-          TSigma (x, _, bodyTy) =>
+        (case tc sctx ctx e1 of
+          TSigma (x, s, bodyTy) =>
             let
               val activeFVs = activeContextVars ctx (removeVar hypName (freeExprVars e2))
             in
@@ -996,7 +1075,7 @@ struct
               else
                 let
                   val openedTy = substTermInType x (FVar witnessVar) bodyTy
-                  val resTy = typeCheckWithTheory theory ((hypName, openedTy) :: ctx) e2
+                  val resTy = tc ((witnessVar, s) :: sctx) ((hypName, openedTy) :: ctx) e2
                 in
                   if member witnessVar (freeVarsType resTy) then
                     raise TypeError ("Eigenvariable escape in EUnpack: witness variable '" ^
@@ -1010,12 +1089,12 @@ struct
     | ERefl t => TEq (t, t)
 
     | ESym e1 =>
-        (case typeCheckWithTheory theory ctx e1 of
+        (case tc sctx ctx e1 of
           TEq (t1, t2) => TEq (t2, t1)
         | ty => raise TypeError ("ESym expects equality TEq, got: " ^ typeToString ty))
 
     | ETrans (e1, e2) =>
-        (case (typeCheckWithTheory theory ctx e1, typeCheckWithTheory theory ctx e2) of
+        (case (tc sctx ctx e1, tc sctx ctx e2) of
           (TEq (t1, t2), TEq (t2', t3)) =>
             if alphaEqTerm (t2, t2') orelse alphaEqTerm (unfoldTerm t2, unfoldTerm t2') then
               TEq (t1, t3)
@@ -1025,11 +1104,11 @@ struct
                                          typeToString ty1 ^ " and " ^ typeToString ty2))
 
     | ERewrite (eqPrf, x, templateTy, basePrf) =>
-        (case typeCheckWithTheory theory ctx eqPrf of
+        (case tc sctx ctx eqPrf of
           TEq (t1, t2) =>
             let
               val expectedBase = substTermInType x t1 templateTy
-              val actualBase = typeCheckWithTheory theory ctx basePrf
+              val actualBase = tc sctx ctx basePrf
             in
               if convType (expectedBase, actualBase) then
                 substTermInType x t2 templateTy
@@ -1042,7 +1121,7 @@ struct
 
     | EUnfold (e1, targetTy) =>
         let
-          val actualTy = typeCheckWithTheory theory ctx e1
+          val actualTy = tc sctx ctx e1
         in
           if convType (actualTy, targetTy) then targetTy
           else raise TypeError ("EUnfold conversion failed:\n  From: " ^
@@ -1051,7 +1130,7 @@ struct
 
     | EFold (e1, targetTy) =>
         let
-          val actualTy = typeCheckWithTheory theory ctx e1
+          val actualTy = tc sctx ctx e1
         in
           if convType (actualTy, targetTy) then targetTy
           else raise TypeError ("EFold conversion failed:\n  From: " ^
@@ -1177,6 +1256,10 @@ struct
         in
           TProd (TEq (CPr1 p, a), TEq (CPr2 p, b))
         end
+    end
+
+  fun typeCheckWithTheory (theory: TheoryLevel) (ctx: Context) (e: Expr) : Type =
+    typeCheckWithSortAndTheory theory [] ctx e
 
   (* Default typeCheck uses Stage I pure NBG predicative comprehension *)
   fun typeCheck (ctx: Context) (e: Expr) : Type =
