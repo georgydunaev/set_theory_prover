@@ -213,6 +213,7 @@ struct
     "    </div>\n" ^
     "    <nav>\n" ^
     "      <a href=\"manual.html\" class=\"active\">Theory Manual</a>\n" ^
+    "      <a href=\"proofs.html\">Proofs Gallery</a>\n" ^
     "      <a href=\"metatheory.html\">Metatheory &amp; Side Conditions</a>\n" ^
     "      <a href=\"output.html\">Terminal REPL Demo</a>\n" ^
     "      <a href=\"output.pdf\" target=\"_blank\">Publication PDF (Dark)</a>\n" ^
