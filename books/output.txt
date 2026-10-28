@@ -89,7 +89,7 @@ License: All rights reserved.©
 
 3) Set/class-theoretic foundations of mathematics:
 
-3.01) Axm. Class Comprehension Axiom Schema:
+3.01) Axm. Class Comprehension Axiom:
            ∀(X : Class) (X ∈ {x | φ(x)} ⟷ (isSet(X) ∧ φ(X)))
            Side condition: NFV(v_C, φ) : Bool
 
@@ -125,7 +125,7 @@ License: All rights reserved.©
            dependent_if : ∏(T : Bool → Type) (b : Bool). T(true) → T(false) → T(b)   (typeof(⟦if b then t1 else t2⟧) := ⟦simple_if Type b (typeof t1) (typeof t2)⟧, ⟦if true then t1 else t2⟧ = ⟦t1⟧, ⟦if false then t1 else t2⟧ = ⟦t2⟧)
            Side condition: T : Bool → Type, t1 : T(true), t2 : T(false)
 
-3.32) Thm. Ordinal Induction (∈-Ind) Theorem Schema:
+3.32) Thm. Ordinal Induction (∈-Ind):
            (∀(α : Class) (α ∈ On → (∀(β : Class) (β ∈ α → φ(β)) → φ(α)))) → ∀(α : Class) (α ∈ On → φ(α))
            Side condition: On : Class, WF(∈, On) : Bool
 
@@ -133,7 +133,7 @@ License: All rights reserved.©
            ∀(a : Class) (isSet(a) → isSet(𝒫(a)))
            Side condition: a : Class
 
-3.37) Axm. Replacement / Limitation of Size Axiom Schema:
+3.37) Axm. Replacement / Limitation of Size Axiom:
            ∀(F, A : Class) ((isClassFunction(F) ∧ isSet(A)) → isSet(F[A]))
            Side condition: F, A : Class
 
@@ -159,11 +159,11 @@ License: All rights reserved.©
 
 4) Metalogical laws:
 
-4.01) Axm. Instantiation Schema:
+4.01) Axm. Instantiation Axiom:
            ∀(A : Type) ∀(G : Ctx) ∀(φ : Fm) ∀(t : eval(A)) ∀(v : Variable) (W, G ⊢ (∀(x : A) φ) → (let v = t in φ))
            Side condition: t : eval(A), v : Variable
 
-4.02) Axm. Generalisation Schema:
+4.02) Axm. Generalisation Axiom:
            ∀(A : Type) ∀(Γ : Ctx) ∀(φ : Fm) ∀(v : Variable) (¬(Enc(v) ∈ Ctx.FV(Γ)) → ((W, Γ ⊢ φ) → (W, Γ ⊢ ∀(v : A) φ)))
            Side condition: NFV(v, Γ) : Bool
 
@@ -179,7 +179,7 @@ License: All rights reserved.©
            ∀(φ : Fm) (T, [] ⊢ (∃!(x : Class) φ) ⟷ ((∃(x : Class) φ) ∧ !(x : Class) φ))
            Side condition: x : Variable, φ : Fm
 
-4.06) Axm. Class Comprehension Axiom Schema (Metatheory):
+4.06) Axm. Class Comprehension Axiom (Metatheory):
            ∀(φ : Fm) ∀(x : Name) ∀(k : Class.Expr) (FFI(k, x, φ) → (T, [] ⊢ (k ∈ {x | φ}) ⟷ (isSet(k) ∧ φ[k/x])))
            Side condition: FFI(k, x, φ) : Bool
 

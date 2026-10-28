@@ -10,8 +10,9 @@ TABLE OF CONTENTS:
    1.1 The Decoupling: Object-Level Semantics vs. Metalevel Syntax
    1.2 Morse–Kelley Class Theory: The Single Atomic Type Invariant
    1.3 The Metatheory Invariant: MK Reification & Constant Identifiers
-   1.4 Theorem Schemata vs. Statement Schemata
+   1.4 Formula Taxonomy & Style: "Non-Schematic" vs. "Formula" vs. "Schema"
    1.5 Conditional Expressions (Class-Level, Simple, and Dependent)
+   1.6 Architectural Insight: Decoupling Conditionals into 'a_expre sion (EIf)
 2. SML / POLYML IMPLEMENTATION TRAPS & SOLUTIONS
    2.1 Working Directory and Relative Include Paths
    2.2 Non-Interactive PolyML Invocation & Stdin Hanging
@@ -21,6 +22,7 @@ TABLE OF CONTENTS:
    3.1 The SMP Missing Glyph Trap (U+1D400 - U+1D7FF)
    3.2 Normalization to Standard BMP Unicode
    3.3 ReportLab Two-Pass Canvas Architecture & Flowable Guarding
+   3.4 Web MathJax / LaTeX Typesetting & Delimiter Hygiene
 4. SYSTEMATIC DATA-DRIVEN ARCHITECTURE (SINGLE SOURCE OF TRUTH)
    4.1 The Role of data/theory_database.json
    4.2 Pipeline Flow: DB -> HTML -> PDF -> ML Mirroring
@@ -87,16 +89,36 @@ theory as the object theory:
     * The SYNTAX column at the metalevel now contains "side-side conditions"
       (e.g., AST structural induction termination, context finiteness, typing).
 
-1.4 Theorem Schemata vs. Statement Schemata
--------------------------------------------
-Do NOT confuse Statement Schemata with Theorem Schemata:
-  - STATEMENT SCHEMA: A collection or family of formulas (e.g., Class Comprehension
-    Axiom Schema, Replacement Axiom Schema). It asserts a family of axioms.
-  - THEOREM SCHEMA: A family of proven statements (e.g., Ordinal Induction ∈-Ind, 3.32)
-    which implies the existence of a machine-checked PROOF PROGRAM term inhabiting
-    the schema:
-      Program: let rec ord_ind (p : Prog) (a : Class) : Prf = ...
-    Every Theorem Schema must be accompanied by its witness proof program.
+1.4 Formula Taxonomy & Style: "Non-Schematic" vs. "Formula" vs. "Schema"
+-----------------------------------------------------------------------
+A critical epistemic and stylistic correction:
+Do NOT call every formula with variables a "Schema"!
+In mathematical logic, almost every interesting formula contains variables (e.g.,
+x, y, A, B, α). If having variables made a formula "schematic", then virtually
+all of mathematics would be "schemata", rendering the word meaningless and
+producing an awkward, pedantic style.
+
+In Morse–Kelley (MK) class theory:
+  - Classes are first-class mathematical entities.
+  - Unlike first-order ZFC—where Replacement and Comprehension require infinite
+    syntactic schemata because proper classes cannot be quantified over—Morse–Kelley
+    axiomatizes Replacement as a single finitely quantified formula:
+        ∀(F, A : Class) ((isClassFunction(F) ∧ isSet(A)) → isSet(F[A]))
+  - Similarly, Ordinal Induction (∈-Ind) is an ordinary Theorem (formula) quantified
+    over ordinals and classes, NOT an infinite syntactic schema:
+        ∀(α : Class) (α ∈ On → (∀(β : Class) (β ∈ α → φ(β)) → φ(α))) → ∀(α : Class) (α ∈ On → φ(α))
+
+Strict Taxonomy:
+  1. NON-SCHEMATIC FORMULA:
+     A concrete, ground closed proposition containing NO metavariables
+     (e.g., ∅ ⊆ ∅, isSet(ω), ω ∈ On).
+  2. FORMULA:
+     Standard mathematical statements, theorems, axioms, and definitions containing
+     free or bound variables (e.g., Theorem, Axiom, Definition).
+  3. SCHEMA:
+     Strictly reserved for metalevel families of statements parameterized by syntactic
+     meta-substitutions of formulas or terms where the underlying object language
+     lacks quantification over those concepts.
 
 1.5 Conditional Expressions (Class-Level, Simple, and Dependent)
 ----------------------------------------------------------------
@@ -138,6 +160,34 @@ where the double brackets denote semantic evaluation / valuation into the semant
      typeof([[ if b then t1 else t2 ]]) := [[ simple_if Type b (typeof t1) (typeof t2) ]]
      [[ if true  then t1 else t2 ]] = [[ t1 ]]
      [[ if false then t1 else t2 ]] = [[ t2 ]]
+
+1.6 Architectural Insight: Decoupling Conditionals into 'a_expre sion (EIf)
+--------------------------------------------------------------------------
+Historical Architectural Flaw in CpIf:
+  - `CpIf` was historically embedded inside `Class_p` (typetheory.ML:520) alongside
+    primitive class operators (`CpUnion`, `CpPower`, `CpDom`).
+  - This had three serious conceptual defects:
+    1. Artificially restricted conditionals to `Class`, even though conditionals
+       naturally operate across all types (Truth, Set, Small_Obj, Prf).
+    2. Forced conditional formulas to be wrapped inside `EAnti` (antiquotations),
+       coupling basic if-expressions with term antiquotation machinery:
+           CpIf (EAnti (EVar vpsi), EVar vA, EVar vB)
+    3. Confused AST term constructors with domain-specific semantic operations.
+
+The Proper Home: `'a_expre sion`:
+  - `'a_expre sion` in `typetheory.ML` (line 1327) is the universal functor/wrapper
+    that equips any expression type `'a` with:
+      * `EVar` (Variables)
+      * `EInject` (Injection of primitive constants)
+      * `ESubst` (Explicit substitution)
+      * `EEval` (Evaluation)
+  - Adding `EIf` to `'a_expre sion`:
+      `| EIf of (Truth_Expre sion * 'a_expre sion * 'a_expre sion)`
+    (or parametrised by condition type) cleanly decouples `if-then-else` from
+    `termantiq` and `Class_p`.
+  - It works uniformly for all types `'a`, eliminating the need for `EAnti`
+    wrappers and aligning directly with the semantic valuation brackets
+    `[[ if b then t1 else t2 ]]`.
 
 
 ================================================================================
@@ -222,6 +272,30 @@ Architecture:
     ("Page X of Y") and draws page backgrounds cleanly.
   - Wrap multi-line item formulas with `KeepTogether([header, formula, side_condition])`
     to guarantee that no statement or proof rule is split awkwardly across page breaks.
+
+3.4 Web MathJax / LaTeX Typesetting & Delimiter Hygiene
+-------------------------------------------------------
+Trap: Seeing raw uncompiled LaTeX code like `\mathcal{W}, \Gamma \vdash ...` on
+the published website (`manual.html`, `metatheory.html`).
+Causes and Fixes:
+  1. DOUBLE-BACKSLASH BUG IN PYTHON GENERATORS:
+     In Python string generation, writing `\\\\(` produces literal `\\(` in the
+     generated HTML DOM. MathJax looks for single-backslash delimiters `\(` and `\)`.
+     When it encounters `\\(`, it treats the backslash as escaped and fails to match
+     the formula!
+     Fix: In generator scripts, define `L_INLINE = "\\("` and `R_INLINE = "\\)"` so
+     the emitted HTML contains exact single backslashes `\(...\)`.
+  2. MISSING MATHJAX 3 CONFIGURATION BLOCK:
+     MathJax v3 requires an inline configuration object `window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } }`
+     defined BEFORE loading `tex-mml-chtml.js`. Without this, inline math delimiters
+     are ignored by default.
+  3. COMPROMISED / BLOCKED POLYFILL SCRIPT:
+     Never include `https://polyfill.io/...`! The polyfill.io domain was compromised
+     and is blocked by modern networks and security filters, which stalls script execution.
+  4. UNICODE DUALITY & ACCESSIBILITY:
+     Every formula cell must store the clean Unicode representation in `data-unicode="..."`
+     and provide a clean fallback. Even if MathJax or CDN scripts fail to load, the
+     entire theory remains 100% human-readable.
 
 
 ================================================================================
