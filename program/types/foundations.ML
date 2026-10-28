@@ -3831,139 +3831,34 @@ fun class_if_then_else_def_entry_fm () = (
   let
     open GlobVar;
 
-    (**previously: 
-    val varused = vx; **)
     val varused = IVariable_t (EVar vv);
     
-
-
-    val ant = (
-            (EInject (HC (CpIf
-            (
-              (EAnti (EVar vpsi))
-            ,
-              (EVar vA)
-            ,
-              (EVar vB)
-            )
-            )))
-    );
+    val ant = EInject (HC (CpIf (EAnti (EVar vpsi), EVar vA, EVar vB)));
     
-    (** PREVIOUS
-    val fm_FV = (
-              (EInject (HC (CpFV
-                (EInject (HQuote
-                  (EInject (HLO (VCtx_Expression             
-                    (EAnti (EVar vG))
-                  )))
-                ))
-              )))
+    val fir = EInject (HP (TpAnd (EAnti (EVar vpsi), EInject (HP (TpIn (EVar varused, EVar vA))))));
 
-    );
-    **)
-    val fm_FV = (
-              (EInject (HC (CpFV
-                (* (EInject (HQuote *)
-                  (EInject (HLT ((*VCtx*)(*_Expression*)
-                    (VSmall_Obj (EInject (HST (SDpCtx
-                      ((*EAnti*) (EVar vG))
-                    ))))
-                  )))
-                (* )) *)
-              )))
-
-    );
-    
-    val x_notin_FV = (
-        (EInject (HP (TpNeg
-          (EInject (HP (TpIn
-          (
-            (EInject (HC (CpEnc
-              (EVar varused)(**TODO FIX, IT MUST BE EMBEDDED!**)
-            )))
-          ,
-            fm_FV
-          )
-          )))
-        )))
-    );
-
-    val fir = (
-            (EInject (HP (TpAnd
-            (
-              (EAnti (EVar vpsi))
-            ,
-              (EInject (HP (TpIn
-              (
-                (EVar varused)(*(EVar vx)*)
-              ,
-                (EVar vA)
-              )
-              )))
-            )
-            )))
-    );
-
-
-    val sec = (
-          (EInject (HP (TpAnd
-          (
-            (EInject (HP (TpNeg
-              (EAnti (EVar vpsi))
-            )))
-          ,
-            (EInject (HP (TpIn
-            (
-              (EVar varused)
-            ,
-              (EVar vB)
-            )
-            )))
-          )
-          )))
-    );
+    val sec = EInject (HP (TpAnd (EInject (HP (TpNeg (EAnti (EVar vpsi)))), EInject (HP (TpIn (EVar varused, EVar vB))))));
         
-    val kon = (
-          (EInject (HC (CpKappa ((*EInject*) ((*HQuote*) 
+    val kon = EInject (HC (CpKappa (Fm_LBound_id (LBound_id (LVariable_id varused, EInject (HP (TpOr (fir, sec))))))));
 
-(Fm_LBound_id (LBound_id ((**AnyBind**)
-      (
-        (LVariable_id varused)
-      ,
-        ((*EInject*) ((*HQuote*)
-        (EInject (HP (TpOr
-        (
-          fir
-        ,
-          sec
-        )
-        )))
-        ))
-      )
-)))
-          )))))
-    );
+    val v_notin_FV_psi = EInject (HP (TpNeg (EInject (HP (TpIn (EInject (HC (CpEnc (EVar varused))), EInject (HC (CpFV (EInject (HLT (VTruth (EVar vpsi))))))))))));
+
+    val eq_stmt = EInject (HP (TpEq (ant, kon)));
+
+    val localctx = EVar vGamma;
+
+    val holds_stmt = Holds (EInject (HA (ApStmt (Wau, localctx, Fm_EQuote eq_stmt))));
+
+    val body = Impl v_notin_FV_psi holds_stmt;
 
     val f : Truth.Expression = (
-      (Fora (TyVariable_id (vv,TVariable))
-      ((*Fora (TyVariable_id (vv,TName(*_Expression*))) *)
-      ((*Fora (TyVariable_id (vv,TVariable_Expression)) *)
-      (Fora (TyVariable_id (vpsi,TTruth_Expression))
-      (Fora (TyVariable_id (vA,TClass))
-      (Fora (TyVariable_id (vB,TClass))
-      (EInject (HP (TpEq
-      (
-        ant
-      ,
-        kon
-      )
-      )))
-      )
-      )
-      )
-      )
-      )
-      )
+      Fora (TyVariable_id (vGamma, TCtx)) (
+      Fora (TyVariable_id (vv, TVariable)) (
+      Fora (TyVariable_id (vpsi, TTruth_Expression)) (
+      Fora (TyVariable_id (vA, TClass)) (
+      Fora (TyVariable_id (vB, TClass)) (
+        body
+      )))))
     );
   in
     f
@@ -3972,11 +3867,9 @@ fun class_if_then_else_def_entry_fm () = (
 
 fun simple_if_then_else_def_entry_show () = (
   let
-    val _ = print_endl (
-        "Def.:  simple_if : Bool -> 'a -> 'a -> 'a\n"
-      ^ "       simple_if true  t1 t2 = t1\n"
-      ^ "       simple_if false t1 t2 = t2"
-    );
+    val _ = print_endl ("Def.:  simple_if : " ^ sPi ^ "(alpha : Type). Bool -> alpha -> alpha -> alpha");
+    val _ = print_endl ("       simple_if alpha true  t1 t2 = t1");
+    val _ = print_endl ("       simple_if alpha false t1 t2 = t2");
   in
     ()
   end
@@ -3984,15 +3877,12 @@ fun simple_if_then_else_def_entry_show () = (
 
 fun dependent_if_then_else_def_entry_show () = (
   let
-    val _ = print_endl (
-        "Def.:  dependent_if : (b : Bool) -> T(b) -> T(not b) -> T(b)\n"
-      ^ "       typeof(if b then t1 else t2) := simple_if b (typeof t1) (typeof t2)"
-    );
+    val _ = print_endl ("Def.:  dependent_if : " ^ sPi ^ "(T : Bool -> Type) (b : Bool). T(true) -> T(false) -> T(b)");
+    val _ = print_endl ("       typeof(if b then t1 else t2) := simple_if Type b (typeof t1) (typeof t2)");
   in
     ()
   end
 );
-
 
 
 fun value_def_entry_fm () = (

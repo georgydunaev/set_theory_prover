@@ -534,7 +534,7 @@ fun big_domain_def_entry () : Entry =
 fun class_if_then_else_def_entry () : Entry =
 {
   field_title       = (
-      "IF-THEN-ELSE-FI(meta,semantic,Class-specific,WIP, TODO: add side condition that v is not free in psi, add (W,G|-<... = ... >)" (*functional symbol *)
+      "IF-THEN-ELSE-FI (Class conditional with NFV side condition and context turnstile)"
     ),
   field_yty         = YDef,
   field_data        = DFm (class_if_then_else_def_entry_fm),
@@ -546,7 +546,7 @@ fun class_if_then_else_def_entry () : Entry =
 fun simple_if_then_else_def_entry () : Entry =
 {
   field_title       = (
-      "if-then-else-fi(meta,syntactic,polymorphic over one type,non-dependent,TBI)" (* parametrically *)
+      "simple_if (polymorphic non-dependent conditional over arbitrary Type)"
     ),
   field_yty         = YDef,
   field_data        = DShow (simple_if_then_else_def_entry_show),
@@ -559,7 +559,7 @@ fun simple_if_then_else_def_entry () : Entry =
 fun dependent_if_then_else_def_entry () : Entry =
 {
   field_title       = (
-      "If-Then-Else-Fi(meta,syntactic,polymorphic over one value,dependent,TBI)"
+      "dependent_if (polymorphic dependent conditional with type computation)"
     ),
   field_yty         = YDef,
   field_data        = DShow (dependent_if_then_else_def_entry_show),
