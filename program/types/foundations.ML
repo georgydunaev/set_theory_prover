@@ -3948,17 +3948,8 @@ fun value_def_entry_fm () = (
         )))
     );
 
-    val kon = (
-            (EInject (HC (CpIf
-            (
-              con
-            ,
-              valu
-            ,
-              constV
-            )
-            )))
-    );
+    (* Upgraded to first-class decoupled 'a_expression constructor EIf *)
+    val kon = EIf (con, valu, constV);
 
     val f : Truth.Expression = (
       (Fora (TyVariable_id (vF,TClass))
