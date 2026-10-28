@@ -1803,6 +1803,17 @@ fun sion_dStr (*_hlp*)
         (ESubst__sion_dStr iae_str orig_dsz (iae,loe,v))
       end
     )
+  | EIf (p, t1, t2) => (
+      let
+        val p_str  = Truth.Expression.dStr orig_dsz p
+        val t1_str = sion_dStr isBinder stoty a_EE_dStr a_Expre_dStr orig_dsz t1
+        val t2_str = sion_dStr isBinder stoty a_EE_dStr a_Expre_dStr orig_dsz t2
+      in
+        string_termantiq (SOME (ref Color_Off)) (
+          "IF " ^ p_str ^ " THEN " ^ t1_str ^ " ELSE " ^ t2_str ^ " FI"
+        )
+      end
+    )
   | _ => ERROR "match: sion_dStr"
   end
 );
@@ -6290,6 +6301,12 @@ in
       ((sion_isFree a_Expre_isFree ifz ct)
          orelse
        (Large.Obj.Expression.isFree (ifz:isFree.state) va))
+  | EIf (p, t1, t2) =>
+      ((Truth.Expression.isFree ifz p)
+         orelse
+       (sion_isFree a_Expre_isFree ifz t1)
+         orelse
+       (sion_isFree a_Expre_isFree ifz t2))
 end;
 
 fun expre_isFree
@@ -6751,6 +6768,10 @@ fun Class_Expression_isFree
     | ESubst (ct, va, _) =>
         (Class_Expression_isFree ifz ct)
           orelse (Large.Obj.Expression.isFree ifz va)
+    | EIf (p, t1, t2) =>
+        (Truth.Expression.isFree ifz p)
+          orelse (Class_Expression_isFree ifz t1)
+          orelse (Class_Expression_isFree ifz t2)
   end
 ;
 
@@ -7395,6 +7416,12 @@ in
         (fn c => fn obj => ESubst (c, obj, v))
         (Expression_simSubst cs A_simSubst ssz ct)
         (Large.Obj.Expression.simSubst ssz va)
+  | EIf (p, t1, t2) =>
+      Option.mymap3
+        (fn q => fn a => fn b => EIf (q, a, b))
+        (Truth.Expression.simSubst ssz p)
+        (Expression_simSubst cs A_simSubst ssz t1)
+        (Expression_simSubst cs A_simSubst ssz t2)
 end
 end
 );
@@ -7629,6 +7656,12 @@ in
   | EAnti ct => SOME (EAnti ct) (* rank-1 payload: identity (TKT-006) *)
   | EEval ct => SOME (EEval ct) (* rank-1 payload: identity (TKT-006) *)
   | ELOS        va => Option.map ELOS  (Large.Obj.Expression.simSubst   (ssz:simSubst.state) va)
+  | EIf (p, t1, t2) =>
+      Option.mymap3
+        (fn q => fn a => fn b => EIf (q, a, b))
+        (Truth.Expression.simSubst ssz p)
+        (Class.Expression.simSubst ssz t1)
+        (Class.Expression.simSubst ssz t2)
   | (EInject (HC hu)) => Option.map (EInject o HC) (
     case hu of
       Cpc       => SOME Cpc
@@ -7775,6 +7808,12 @@ fun
         (fn c => fn obj => ESubst (c, obj, v))
         (Truth.Expression.simSubst ssz ct)
         (Large.Obj.Expression.simSubst ssz va)
+  | EIf (p, t1, t2) =>
+      Option.mymap3
+        (fn q => fn a => fn b => EIf (q, a, b))
+        (Truth.Expression.simSubst ssz p)
+        (Truth.Expression.simSubst ssz t1)
+        (Truth.Expression.simSubst ssz t2)
   | EInject (HP A) =>
 (**
   | Val   va => Option.map  FVal (Large_Obj_Expression_simSubst   (ssz:simSubst.state) va)

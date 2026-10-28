@@ -134,6 +134,9 @@ val pIn = EInject (HP (TpIn (cx, cy)));
 val _ = checkClass "CpIf"
   (Class.Expression.simSubst ssz (EInject (HC (CpIf (pIn, cx, cy)))))
   (EInject (HC (CpIf (EInject (HP (TpIn (cy, cy))), cy, cy))));
+val _ = checkClass "EIf"
+  (Class.Expression.simSubst ssz (EIf (pIn, cx, cy)))
+  (EIf (EInject (HP (TpIn (cy, cy))), cy, cy));
 
 (* TKT-005: context substitution rewrites the active representation. *)
 val ctxIn = EInject (Ctx_t2Expre_tmp (XCtx [pIn]));

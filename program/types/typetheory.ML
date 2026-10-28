@@ -1359,6 +1359,10 @@ and
         (       'a_expre sion)
       * (Large_Obj_Expre sion)
       * ( Variable_t         )
+  (** Constructor "EIf":
+  Conditional expression decoupled from termantiq and polymorphic over expression type 'a.
+  **)
+  | EIf     of (Truth_Expre sion * 'a_expre sion * 'a_expre sion)
 and 
   'w_expression expre =     (** This type is a simplified version of W_Term_Expre, because it can't deal with variables. **)
     HCode  of 'w_expression (** HCode codes an expression as an expression of an expression. **)

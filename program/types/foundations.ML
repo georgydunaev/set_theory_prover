@@ -3833,7 +3833,8 @@ fun class_if_then_else_def_entry_fm () = (
 
     val varused = IVariable_t (EVar vv);
     
-    val ant = EInject (HC (CpIf (EAnti (EVar vpsi), EVar vA, EVar vB)));
+    (* EIf decoupled from termantiq and Class_p into 'a_expression *)
+    val ant = EIf (EAnti (EVar vpsi), EVar vA, EVar vB);
     
     val fir = EInject (HP (TpAnd (EAnti (EVar vpsi), EInject (HP (TpIn (EVar varused, EVar vA))))));
 

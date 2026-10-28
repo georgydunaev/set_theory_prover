@@ -189,6 +189,19 @@ The Proper Home: `'a_expre sion`:
     wrappers and aligning directly with the semantic valuation brackets
     `[[ if b then t1 else t2 ]]`.
 
+Implementation Traversal & Kernel Integration Checklist:
+  1. `types/typetheory.ML:1360`: Added constructor `| EIf of (Truth_Expre sion * 'a_expre sion * 'a_expre sion)`.
+  2. `newchecker.ML:1805`: Added pretty-printer arm to `sion_dStr`:
+     `| EIf (p, t1, t2) => string_termantiq (SOME (ref Color_Off)) ("IF " ^ p_str ^ " THEN " ^ t1_str ^ " ELSE " ^ t2_str ^ " FI")`.
+  3. `newchecker.ML:6295`: Added freeness check to `sion_isFree`:
+     recursively checks `Truth.Expression.isFree ifz p` and `sion_isFree` on `t1` and `t2`.
+  4. `newchecker.ML:6768`: Added freeness check to `Class_Expression_isFree`.
+  5. `newchecker.ML:7415`: Added substitution traversal to `sion_simSubst`:
+     `Option.mymap3 (fn q => fn a => fn b => EIf (q, a, b)) (Truth.Expression.simSubst ssz p) ...`.
+  6. `newchecker.ML:7658` & `7808`: Added substitution cases to `Class_Expression_simSubst` and `Truth_Expression_simSubst`.
+  7. `types/foundations.ML:3836`: Updated `class_if_then_else_def_entry_fm` to construct `EIf (EAnti (EVar vpsi), EVar vA, EVar vB)` directly as an `'a_expre sion` constructor without `EInject (HC ...)`.
+  8. `tests/test_curated_tickets.py:136`: Added verification test `checkClass "EIf"` verifying simultaneous substitution on `EIf`.
+
 
 ================================================================================
 2. SML / POLYML IMPLEMENTATION TRAPS & SOLUTIONS
@@ -296,6 +309,27 @@ Causes and Fixes:
      Every formula cell must store the clean Unicode representation in `data-unicode="..."`
      and provide a clean fallback. Even if MathJax or CDN scripts fail to load, the
      entire theory remains 100% human-readable.
+  5. THE \llbracket / \rrbracket / \rrbracket RED ERROR TEXT TRAP:
+     In standard LaTeX, double brackets \llbracket and \rrbracket require the `stmaryrd` package.
+     MathJax 3 does not include `stmaryrd` by default. When MathJax encounters unrecognized commands like \llbracket or \rrbracket, it creates a syntax error element (<merror><mtext>\llbracket</mtext></merror>) displayed as red text with a red backslash!
+     Fix: Define custom macros in `window.MathJax.tex.macros` before loading tex-mml-chtml.js:
+     ```javascript
+     macros: {
+       llbracket: ["\\unicode{x27E6}"],
+       rrbracket: ["\\unicode{x27E7}"],
+       rrbracket: ["\\unicode{x27E7}"],
+       llbracket: ["\\unicode{x27E6}"],
+       rrbracket: ["\\unicode{x27E7}"],
+       lsemantic: ["\\unicode{x27E6}"],
+       rsemantic: ["\\unicode{x27E7}"]
+     }
+     ```
+     Defining both `rrbracket` and `rrbracket` ensures neither spelling ever triggers a TeX parsing error.
+     Additionally, provide CSS fallback rules:
+     ```css
+     mjx-c.mjx-c27E6::before, mjx-c[c="27E6"]::before { content: "⟦"; font-family: "DejaVu Sans", "STIX Two Math", "Cambria Math", sans-serif; }
+     mjx-c.mjx-c27E7::before, mjx-c[c="27E7"]::before { content: "⟧"; font-family: "DejaVu Sans", "STIX Two Math", "Cambria Math", sans-serif; }
+     ```
 
 
 ================================================================================
