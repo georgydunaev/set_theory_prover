@@ -3868,8 +3868,8 @@ fun class_if_then_else_def_entry_fm () = (
 fun simple_if_then_else_def_entry_show () = (
   let
     val _ = print_endl ("Def.:  simple_if : " ^ sPi ^ "(alpha : Type). Bool -> alpha -> alpha -> alpha");
-    val _ = print_endl ("       simple_if alpha true  t1 t2 = t1");
-    val _ = print_endl ("       simple_if alpha false t1 t2 = t2");
+    val _ = print_endl ("       [[ simple_if alpha true  t1 t2 ]] = [[ t1 ]]");
+    val _ = print_endl ("       [[ simple_if alpha false t1 t2 ]] = [[ t2 ]]");
   in
     ()
   end
@@ -3878,7 +3878,9 @@ fun simple_if_then_else_def_entry_show () = (
 fun dependent_if_then_else_def_entry_show () = (
   let
     val _ = print_endl ("Def.:  dependent_if : " ^ sPi ^ "(T : Bool -> Type) (b : Bool). T(true) -> T(false) -> T(b)");
-    val _ = print_endl ("       typeof(if b then t1 else t2) := simple_if Type b (typeof t1) (typeof t2)");
+    val _ = print_endl ("       typeof([[ if b then t1 else t2 ]]) := [[ simple_if Type b (typeof t1) (typeof t2) ]]");
+    val _ = print_endl ("       [[ if true  then t1 else t2 ]] = [[ t1 ]]");
+    val _ = print_endl ("       [[ if false then t1 else t2 ]] = [[ t2 ]]");
   in
     ()
   end

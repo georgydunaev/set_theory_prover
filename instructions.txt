@@ -100,28 +100,44 @@ Do NOT confuse Statement Schemata with Theorem Schemata:
 
 1.5 Conditional Expressions (Class-Level, Simple, and Dependent)
 ----------------------------------------------------------------
-Three distinct forms of the conditional exist in Obelisk and must not be conflated:
+Three distinct forms of the conditional exist in Obelisk and must not be conflated.
+Crucially, all versions ("if", "If", "IF") are SYNTACTIC CONSTRUCTORS OF TERMS,
+not classes in themselves. However, their meaning/semantics/valuation IS in fact
+a class (or typed value), because after "then" and "else" there is an expression
+whose meaning is a class.
+
+Therefore, we must NEVER write bare:
+    (if _ then _ else _ ) = ...
+or:
+    (IF ψ THEN A ELSE B FI) = ...
+Instead, we MUST always write:
+    [[ if _ then _ else _ ]] = ...
+or in Unicode / LaTeX:
+    ⟦ IF ψ THEN A ELSE B FI ⟧ = ...    (\llbracket \mathrm{IF} \dots \rrbracket = \dots)
+where the double brackets denote semantic evaluation / valuation into the semantic domain!
 
 1. CLASS-LEVEL CONDITIONAL (3.22, class_if_then_else_def_entry):
    Semantic conditional over Class objects defined via class comprehension:
-     IF ψ THEN A ELSE B FI = { v | (ψ ∧ v ∈ A) ∨ (¬ψ ∧ v ∈ B) }
+     W, Γ ⊢ ⟦IF ψ THEN A ELSE B FI⟧ = { v | (ψ ∧ v ∈ A) ∨ (¬ψ ∧ v ∈ B) }
    Soundness requires:
      - Side condition: v ∉ FV(ψ) and v ∉ Ctx.FV(Γ) (NFV side condition) to prevent
        Russell capture when binding v in the comprehension.
-     - Context turnstile: W, Γ ⊢ ‹... = ...›
+     - Context turnstile: W, Γ ⊢ ‹⟦IF ψ THEN A ELSE B FI⟧ = { ... }›
 
 2. SIMPLE CONDITIONAL (3.23, simple_if_then_else_def_entry):
    Polymorphic non-dependent conditional working parametrically across ANY type
    in the ambient type hierarchy, not restricted to Class:
      simple_if : ∏(α : Type). Bool → α → α → α
-     simple_if α true  t1 t2 = t1
-     simple_if α false t1 t2 = t2
+     [[ simple_if α true  t1 t2 ]] = [[ t1 ]]
+     [[ simple_if α false t1 t2 ]] = [[ t2 ]]
 
 3. DEPENDENT CONDITIONAL (3.24, dependent_if_then_else_def_entry):
    Polymorphic dependent conditional where branch types depend on a boolean value:
      dependent_if : ∏(T : Bool → Type) (b : Bool). T(true) → T(false) → T(b)
-   With type computation rule:
-     typeof(if b then t1 else t2) := simple_if Type b (typeof t1) (typeof t2)
+   With type computation rule and branch valuations:
+     typeof([[ if b then t1 else t2 ]]) := [[ simple_if Type b (typeof t1) (typeof t2) ]]
+     [[ if true  then t1 else t2 ]] = [[ t1 ]]
+     [[ if false then t1 else t2 ]] = [[ t2 ]]
 
 
 ================================================================================

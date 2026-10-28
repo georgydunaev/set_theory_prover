@@ -5026,12 +5026,15 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
       ^ (Class.Expression.dStr (dsz:dStr.state) t)
     )
   | CpIf (p,t1,t2) => (
-      mkstr_IF
-      [
-        (Truth.Expression.dStr (dsz:dStr.state) p ),
-        (Class.Expression.dStr (dsz:dStr.state) t1),
-        (Class.Expression.dStr (dsz:dStr.state) t2)
-      ]
+      string_termantiq (SOME (ref Color_Off)) (
+        "IF "
+      ^ (Truth.Expression.dStr (dsz:dStr.state) p)
+      ^ " THEN "
+      ^ (Class.Expression.dStr (dsz:dStr.state) t1)
+      ^ " ELSE "
+      ^ (Class.Expression.dStr (dsz:dStr.state) t2)
+      ^ " FI"
+      )
       (*
         "("
       ^ "IF "     (*"if "*)
