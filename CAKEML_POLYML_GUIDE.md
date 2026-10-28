@@ -51,21 +51,42 @@ To ensure 100% cross-compilation between CakeML and Poly/ML, adhere to the follo
 
 ---
 
-## 3. Dual-Notation Representation Standard (Typing vs. Membership)
+## 3. The Dual Interpretation Standard & Epistemic Rule
 
-When referring to classes, theories, and syntactic sorts in metatheory and documentation:
+When analyzing formulas, side-conditions, and types, never rely on superficial notation. Consult `program/types/typetheory.ML`. Distinguish clearly between the two foundational interpretations:
 
-1. **Typing Judgment Notation (Metalanguage & Programming)**:
-   - When viewing $\mathsf{Class}$, $\mathsf{Theory}$, $\mathsf{Fm}$, $\mathsf{Type}$ as types in a metalanguage:
-     $$\forall(x : \mathsf{Class}),\quad \forall(A, B : \mathsf{Class}),\quad \forall(\mathcal{W} : \mathsf{Theory}),\quad \forall(\phi : \mathsf{Fm}),\quad \Pi(\alpha : \mathsf{Type})$$
-   - This avoids Russell's paradox by ensuring $\mathsf{Class}$ is not an element of the object-universe.
+### Interpretation 1: Meaning IN MODEL INSIDE NBG (Semantic Universe)
+- **Mathematical Universe**: Represents truth in a model $\mathcal{M} = (V, \mathcal{C}, \in)$ of Morse-Kelley (MK) or Von Neumann-Bernays-Gödel (NBG) set theory.
+- **Domain of Discourse**: All entities in the domain of discourse are classes ($X, Y \subseteq V$). Sets are those classes that belong to another class: $\mathrm{isSet}(X) \iff \exists Y.\, X \in Y \iff X \in V$.
+- **Quantification**:
+  - Class quantification: $\forall X$, $\exists X$ (or $\forall X \subseteq V$).
+  - Set quantification: $\forall (x \in V)$, $\exists (x \in V)$ (or $\forall x.\, \mathrm{isSet}(x) \implies \dots$).
+- **Strict Avoidance of Category Errors**:
+  - There is NO class of all classes (Russell's paradox). Writing $X \in \mathsf{Class}$ is mathematically ill-formed.
+  - Theories $\mathcal{W}$ and contexts $\Gamma$ are metatheoretic deduction structures ($\mathcal{T} \vdash \phi$), NEVER elements of a set. Writing $\mathcal{W} \in \mathsf{Theory}$ or $\Gamma \in \mathsf{Ctx}$ is strictly forbidden.
+  - Variables are object-language syntactic symbols, not sets in the universe: writing $x \in \mathsf{Variable}$ is forbidden.
 
-2. **Membership Notation (Set/Class Collections)**:
-   - When viewing $\mathsf{Class}$ or $\mathsf{Theory}$ as collections or universes:
-     $$\forall(x \in \mathsf{Class}),\quad \forall(A, B \in \mathsf{Class}),\quad \forall(\mathcal{W} \in \mathsf{Theory}),\quad \forall(\phi \in \mathsf{Fm}),\quad \Pi(\alpha \in \mathsf{Type})$$
+### Interpretation 2: CHECKABLE OR EXECUTABLE CODE IN CakeML and PolyML (Metalanguage SML'97 AST)
+- **Metalanguage Types**: In SML, types classify abstract syntax trees (ASTs) manipulated by the proof assistant kernel.
+- **The "Off-by-One" Level Rule**:
+  - It is impossible for Standard ML to have a type of all classes, or a type of all sets (they are too large).
+  - In `typetheory.ML` (lines 470–486, 1020–1035, 2900–2960):
+    - `Class_Base_0.type t = Nonstored.t` (uninhabited / nonstored).
+    - `Theory_t = Nonstored.t` (not possible to implement as a stored object).
+    - What SML stores are **expressions**: `Class_Expre` (constructed via `Class_p`), `Fm_Expre`, `Theory_Expre`, `Ctx`.
+  - Thus, an SML typing judgment $t : \mathsf{Class\_Expre}$ classifies a syntactic term representing a class expression, NOT a class itself.
+- **Decidable Side Conditions as Executable SML Code**:
+  - If a side condition is decidable (e.g., "$x$ not free in $\phi$", "variable $v_1 \ne v_2$", "term $t$ free for $x$ in $\phi$"), it is implemented as a **computable, testable boolean function** in SML:
+    - `Truth.Expression.isFree : Variable_t * Truth_Expre -> bool`
+    - `Truth.Expression.isFreeFor : Large_Term_Expre * Variable_t * Truth_Expre -> bool`
+    - `Variable.eq : Variable_t * Variable_t -> bool`
+    - `DependentIfTypeCheck : ... -> bool`
+  - These conditions are easily tested by executing CakeML or Poly/ML directly.
 
-3. **Web Toggle Invariant**:
-   - The interactive documentation (`manual.html`, `metatheory.html`, `manual_polyml.html`) provides a user-facing toggle button allowing the reader to switch between **Typing Mode** `(x : Class)` and **Membership Mode** `(x ∈ Class)` with zero page reloads and state persisted via `localStorage`.
+### 3. Web Presentation: Switchable Dual Views
+- The web documentation (`manual.html`, `metatheory.html`, `manual_polyml.html`) provides a user-facing toggle between:
+  1. **NBG Model Semantics**: Clean set-theoretic formulas inside the NBG model ($\forall X$, $\forall (x \in V)$, $\mathrm{isSet}(x)$).
+  2. **Executable SML Code**: The AST representation and executable decidability checks in CakeML/PolyML (`t : Class_Expre`, `\phi : Fm_Expre`, `\mathcal{W} : Theory_Expre`).
 
 ---
 

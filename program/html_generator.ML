@@ -207,9 +207,9 @@ struct
     "  <header class=\"full-width-container\">\n" ^
     "    <div class=\"logo\">OBELISK <span>PROOF ASSISTANT</span></div>\n" ^
     "    <div class=\"dialect-switch-wrap\">\n" ^
-    "      <span class=\"dialect-switch-label\">Notation Dialect:</span>\n" ^
-    "      <button id=\"btn-dialect-typing\" class=\"dialect-btn active\" onclick=\"setDialectMode('typing')\">Typing <code>(x : Class)</code></button>\n" ^
-    "      <button id=\"btn-dialect-membership\" class=\"dialect-btn\" onclick=\"setDialectMode('membership')\">Membership <code>(x &isin; Class)</code></button>\n" ^
+    "      <span class=\"dialect-switch-label\">Interpretation:</span>\n" ^
+    "      <button id=\"btn-dialect-membership\" class=\"dialect-btn active\" onclick=\"setDialectMode('membership')\">NBG Model</button>\n" ^
+    "      <button id=\"btn-dialect-typing\" class=\"dialect-btn\" onclick=\"setDialectMode('typing')\">Executable SML</button>\n" ^
     "    </div>\n" ^
     "    <nav>\n" ^
     "      <a href=\"manual.html\" class=\"active\">Theory Manual</a>\n" ^

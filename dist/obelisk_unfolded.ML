@@ -1,6 +1,6 @@
 (**
   obelisk_unfolded.ML — Monolithic Unfolded Obelisk PolyML Source
-  Generated: 2026-10-28 15:59:50Z
+  Generated: 2026-10-28 16:27:26Z
   Target: PolyML 5.9.2 / Native SML 97
   Compiles strictly to check correctness of dependent proofs and types.
 **)
@@ -6270,7 +6270,7 @@ struct
             EApp (ESnd compr, EPair (hSetZ, disj))
           end)))
 
-  (* Theorem (Russell's Paradox — Non-Set-hood of the Russell Class):          *)
+  (* Theorem (Russell's Paradox -- Non-Set-hood of the Russell Class):          *)
   (*   forall r:Class. r = { x | x in x -> _|_ } -> Set(r) -> _|_              *)
   (*   Deduces in pure NBG that the Russell class is strictly a proper class.  *)
   val proofRussellProper : Expr =
