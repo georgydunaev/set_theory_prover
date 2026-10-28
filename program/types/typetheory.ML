@@ -516,7 +516,7 @@ datatype
   | CpDom of 'Class_EXPRESSION
   (** Singleton: **)
   | CpSingleton of 'Class_EXPRESSION
-  (** IF-THEN-ELSE: **)
+  (** IF-THEN-ELSE: (DEPRECATED: prefer polymorphic constructor 'EIf' in 'a_expre sion at line 1365) **)
   | CpIf of ('Truth_EXPRESSION(*_Expression*) * 'Class_EXPRESSION * 'Class_EXPRESSION)
   (** Image of a functional class: **)
   | CpImage of ('Class_EXPRESSION * 'Class_EXPRESSION)
@@ -1667,7 +1667,7 @@ val TClass_Variable_Expression = addexpr TClass_Variable;
 val TClass_Expression = addexpr TClass;
 val TClass_Expression_Expression = addexpr TClass_Expression;
 
-val TCtx_Expression = addexpr TCtx;
+(** TCtx_Expression defined at line 1653 **)
 val TCtx_Expression_Expression = addexpr TCtx_Expression;
   
 val TVariable = (hugf UVariable);
@@ -2617,7 +2617,8 @@ struct
 end(* ) *);
 
 structure Name = MAKE(structure A_Base_0 = Name_Base_0);
-type Namw = Name.t;
+type Name = Name.t;
+type Namw = Name; (** backwards-compatibility alias for historical typo *)
 
 (*********************)
 
@@ -2795,8 +2796,23 @@ A type of expressions which meaning is at most of class size.
 
 Therefore the abstract "Large.Obj" is of a conglomerate size.
 
-Important:
-":" is used instead of "\in", because it is a relation between a class and a conglomerate, and that class can be a proper class.
+(**
+Foundational Morse–Kelley Semantics (User Directive):
+=====================================================
+There is NO uninterpreted colon (":") relation in the object theory or metatheory.
+Everything has genuine set/class-theoretic semantics:
+1. Types are sets or classes (e.g. Bool = {True, False}, Class is the universe of all classes).
+2. The foundational relation is MEMBERSHIP ("\in"):
+   - "x \in Class" (x is a class)
+   - "\alpha \in Bool" (\alpha is a truth value)
+   - "v_x \in Variable" (v_x is a variable identifier in metatheory)
+3. A side condition is also an ordinary formula:
+   - It is decidable in the ambient type theory.
+   - Instead of object variables, it contains constant identifiers (v_x, v_y, v_C)
+     representing those variables in the metatheory.
+   - Visual distinction: Object variables (italicized) vs Metatheoretic constants
+     (upright bold / distinct color) must never be conflated.
+**)
 
 
 
@@ -2874,88 +2890,8 @@ struct
 end
 *****)
 
-(**
-functor MAKE (structure A_Base_0:Type_Base_0) =
-struct
-
-structure A_Base = Display(A_Base_0);
-
-structure A_Expression_Base = Expression(A_Base);
-structure A_Expression_Expression_Base = Expression(A_Expression_Base);
-structure A_Expression_Expression_Expression_Base = Expression(A_Expression_Expression_Base);
-structure A_Expression_Expression_Expression_Expression_Base = Expression(A_Expression_Expression_Expression_Base);
-
-structure A_Expression_List_Base = List(A_Expression_Base);
-structure A_Expression_List_Expression_Base = Expression(A_Expression_List_Base);
-
-structure A_Expression_LBound_Base = LBound(A_Expression_Base);
-(*
-structure A =
-struct
-  open A_Base;
-*)
-  open A_Base;
-(*
-  structure A_Display = Display(A_Base);
-  open A_Display;
-*)
-  structure Expression =
-  struct
-    open A_Expression_Base;
-
-    structure Expression =
-    struct
-      open A_Expression_Expression_Base;
-
-      structure Expression =
-      struct
-        open A_Expression_Expression_Expression_Base;
-
-        structure Expression =
-        struct
-          open A_Expression_Expression_Expression_Expression_Base;
-
-        end;
-        type Expression = Expression.t;
-
-
-      end;
-      type Expression = Expression.t;
-
-    end;
-    type Expression = Expression.t;
-
-    structure List =
-    struct
-      open A_Expression_List_Base;
-
-      structure Expression =
-      struct
-        open A_Expression_List_Expression_Base
-
-      end;
-      type Expression = Expression.t;
-
-    end;
-    type List = List.t;
-
-    structure LBound =
-    struct
-      open A_Expression_LBound_Base;
-
-    end;
-    type LBound = LBound.t;
-
-  end;
-  type Expression = Expression.t;
-
-(*
-end;
-type A = A.t;
-*)
-end;
-
-type 'b expression = 'b expre sion;
+(** Note: functor MAKE is defined above at line 2297.
+    Duplicate commented copy removed for clarity.
 **)
 
 (*********************)
@@ -3233,25 +3169,9 @@ structure Large_Type = Huge_Col.Expression;
 
 
 
-structure Variable_Expression_Base = Expression(Variable_Base);
-structure Variable_Expression_Expression_Base = Expression(Variable_Expression_Base);
-
-structure Variable =
-struct
-  (* structure Q = Display(Variable_Base); open Q; *)
-  open Variable_Base;
-  structure Expression =
-  struct
-    open Variable_Expression_Base;
-    structure Expression =
-    struct
-      open Variable_Expression_Expression_Base;
-    end;
-    type Expression = Expression.t;
-  end;
-  type Expression = Expression.t;
-end;
-type Variable = Variable.t;
+(** Note: structure Variable and type Variable are defined above at line 2637.
+    Redundant duplicate definition removed to prevent signature shadowing.
+**)
 
 
 (*********************)

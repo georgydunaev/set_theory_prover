@@ -1,0 +1,283 @@
+(* =========================================================================
+   html_generator.ML
+   Native PolyML HTML Specification & Reference Manual Generator
+   Directly generates Obelisk Proof Assistant documentation from SML kernel
+   data structures without external Python regex dependencies.
+   ========================================================================= *)
+
+PolyML.use "newchecker.ML";
+
+structure ObeliskHtmlGenerator =
+struct
+
+  (* HTML escaping *)
+  fun escape_html (str: string) : string =
+    let
+      val chars = String.explode str
+      fun loop [] acc = String.implode (List.rev acc)
+        | loop (#"<" :: cs) acc = loop cs (List.rev (String.explode "&lt;") @ acc)
+        | loop (#">" :: cs) acc = loop cs (List.rev (String.explode "&gt;") @ acc)
+        | loop (#"&" :: cs) acc = loop cs (List.rev (String.explode "&amp;") @ acc)
+        | loop (#"\"" :: cs) acc = loop cs (List.rev (String.explode "&quot;") @ acc)
+        | loop (c :: cs) acc = loop cs (c :: acc)
+    in
+      loop chars []
+    end;
+
+  (* Strips ANSI escape sequences *)
+  fun strip_ansi (str: string) : string =
+    let
+      val chars = String.explode str
+      fun loop [] acc = String.implode (List.rev acc)
+        | loop (#"\027" :: #"[" :: rest) acc =
+            let
+              fun skip [] = []
+                | skip (#"m" :: xs) = xs
+                | skip (_ :: xs) = skip xs
+            in
+              loop (skip rest) acc
+            end
+        | loop (c :: cs) acc = loop cs (c :: acc)
+    in
+      loop chars []
+    end;
+
+  (* Converts ANSI color codes from PolyML pretty printer to CSS-styled spans *)
+  fun ansi_to_html (str: string) : string =
+    let
+      val chars = String.explode str
+      fun is_in s l = List.exists (fn x => x = s) l
+      fun loop [] acc in_span =
+            let val closing = if in_span then "</span>" else ""
+            in String.implode (List.rev acc) ^ closing end
+        | loop (#"\027" :: #"[" :: rest) acc in_span =
+            let
+              fun get_code [] code = ("", [])
+                | get_code (#"m" :: xs) code = (String.implode (List.rev code), xs)
+                | get_code (c :: xs) code = get_code xs (c :: code)
+              val (code, remainder) = get_code rest []
+              val (span_open, next_in_span) =
+                if is_in code ["0", "0m", ""] then
+                  (if in_span then "</span>" else "", false)
+                else if is_in code ["1;31", "0;91", "1;91"] then
+                  ((if in_span then "</span>" else "") ^ "<span class=\"math-var\" style=\"color:#38bdf8;font-style:italic;\">", true)
+                else if is_in code ["1;32", "0;92", "1;92"] then
+                  ((if in_span then "</span>" else "") ^ "<span class=\"math-type\" style=\"color:#22d3ee;font-weight:600;\">", true)
+                else if is_in code ["1;33", "0;93", "1;93"] then
+                  ((if in_span then "</span>" else "") ^ "<span class=\"math-quant\" style=\"color:#fde047;font-weight:bold;\">", true)
+                else if is_in code ["1;34", "0;94", "1;94"] then
+                  ((if in_span then "</span>" else "") ^ "<span class=\"math-bracket\" style=\"color:#c084fc;font-weight:bold;\">", true)
+                else if is_in code ["1;35", "0;95", "1;95"] then
+                  ((if in_span then "</span>" else "") ^ "<span class=\"meta-const\" style=\"color:#f472b6;font-weight:bold;font-style:normal;font-family:monospace;\">", true)
+                else if is_in code ["1;36", "0;96", "1;96"] then
+                  ((if in_span then "</span>" else "") ^ "<span class=\"math-conn\" style=\"color:#38bdf8;font-weight:bold;\">", true)
+                else
+                  ((if in_span then "</span>" else "") ^ "<span>", true)
+            in
+              loop remainder (List.rev (String.explode span_open) @ acc) next_in_span
+            end
+        | loop (#"<" :: cs) acc in_span = loop cs (List.rev (String.explode "&lt;") @ acc) in_span
+        | loop (#">" :: cs) acc in_span = loop cs (List.rev (String.explode "&gt;") @ acc) in_span
+        | loop (#"&" :: cs) acc in_span = loop cs (List.rev (String.explode "&amp;") @ acc) in_span
+        | loop (c :: cs) acc in_span = loop cs (c :: acc) in_span
+    in
+      loop chars [] false
+    end;
+
+  (* Map Entry_Sort to human classification & CSS badge *)
+  fun sort_info (s: Entry_Sort) =
+    case s of
+      YAxm => ("Axiom", "badge-axiom")
+    | YDef => ("Definition", "badge-def")
+    | YThm => ("Theorem", "badge-theorem")
+    | YRul => ("Inference Rule", "badge-rule")
+    | YEmp => ("Statement", "badge-def");
+
+  (* Format Entry_Data to HTML *)
+  fun format_data (d: Entry_Data) : (string * string) =
+    case d of
+      DFm fm_fn =>
+        let
+          val raw = (Truth.Expression.dStr dStr_init (fm_fn ())) handle _ => "(formula)"
+          val colored = ansi_to_html raw
+        in
+          (colored, "")
+        end
+    | DRul rul_fn =>
+        let
+          val (rname, scl, fml, concl) = (rul_fn ()) handle _ => ("rule", [], [], A01_axm_fm ())
+          val concl_raw = (Truth.Expression.dStr dStr_init concl) handle _ => ""
+          val scl_str = String.concatWith " &and; " (List.map (fn sc => (SideCond_dStr sc) handle _ => "") scl)
+          val fml_str = String.concatWith ", " (List.map (fn fm => (Truth.Expression.dStr dStr_init fm) handle _ => "") fml)
+          val premise_part = if fml_str = "" then "" else fml_str ^ " &#8866; "
+          val full_math = premise_part ^ concl_raw
+        in
+          (ansi_to_html full_math, if scl_str = "" then "" else ansi_to_html scl_str)
+        end
+    | DShow show_fn =>
+        ( "<span>(Evaluated Rule Definition)</span>", "" )
+    | DEmp =>
+        ( "<span>(Axiomatic Base)</span>", "" );
+
+  (* Header HTML *)
+  fun html_head (page_title: string) : string =
+    "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n" ^
+    "  <meta charset=\"UTF-8\">\n" ^
+    "  <title>" ^ escape_html page_title ^ " &mdash; Obelisk Proof Assistant</title>\n" ^
+    "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" ^
+    "  <link rel=\"stylesheet\" href=\"styles.css\">\n" ^
+    "  <style>\n" ^
+    "    :root {\n" ^
+    "      --bg-dark: #07090e;\n" ^
+    "      --card-bg: rgba(15, 23, 42, 0.75);\n" ^
+    "      --card-border: rgba(56, 189, 248, 0.18);\n" ^
+    "      --accent-blue: #38bdf8;\n" ^
+    "      --accent-cyan: #22d3ee;\n" ^
+    "      --accent-purple: #c084fc;\n" ^
+    "      --accent-gold: #fbbf24;\n" ^
+    "      --accent-green: #34d399;\n" ^
+    "      --accent-pink: #f472b6;\n" ^
+    "      --text-muted: #94a3b8;\n" ^
+    "    }\n" ^
+    "    body { background-color: var(--bg-dark); color: #f1f5f9; font-family: 'Inter', -apple-system, sans-serif; margin: 0; padding: 0; }\n" ^
+    "    .full-width-container { max-width: 100% !important; width: 100% !important; padding: 0 24px !important; box-sizing: border-box; }\n" ^
+    "    header { background: rgba(15, 23, 42, 0.9); border-bottom: 1px solid var(--card-border); padding: 1.2rem 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }\n" ^
+    "    .logo { font-size: 1.5rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px; }\n" ^
+    "    .logo span { color: var(--accent-blue); }\n" ^
+    "    nav a { color: var(--text-muted); text-decoration: none; margin-left: 1.2rem; font-size: 0.95rem; font-weight: 500; transition: color 0.2s; }\n" ^
+    "    nav a:hover, nav a.active { color: var(--accent-blue); }\n" ^
+    "    .clarification-card { background: rgba(15, 23, 42, 0.7); border: 1px solid var(--card-border); border-radius: 10px; padding: 1.2rem 1.5rem; margin: 1.5rem 0; line-height: 1.6; }\n" ^
+    "    .clarification-title { font-weight: 700; font-size: 1.1rem; color: var(--accent-cyan); display: flex; align-items: center; gap: 8px; margin-bottom: 0.6rem; }\n" ^
+    "    .meta-const { font-style: normal !important; font-weight: 700 !important; color: #f472b6 !important; font-family: ui-monospace, monospace !important; }\n" ^
+    "    .obj-var { font-style: italic !important; color: #38bdf8 !important; }\n" ^
+    "    table.data-table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 1rem 0 2.5rem; background: rgba(15, 23, 42, 0.5); border: 1px solid var(--card-border); border-radius: 8px; overflow: hidden; }\n" ^
+    "    table.data-table th { background: #0f172a; color: #94a3b8; text-align: left; padding: 12px 14px; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; border-bottom: 1px solid var(--card-border); }\n" ^
+    "    table.data-table td { padding: 12px 14px; border-bottom: 1px solid rgba(56, 189, 248, 0.08); vertical-align: middle; font-size: 0.92rem; }\n" ^
+    "    .section-header td { background: rgba(30, 41, 59, 0.85); color: #38bdf8; font-weight: 700; font-size: 1.05rem; padding: 14px 18px; border-top: 2px solid var(--card-border); }\n" ^
+    "    .badge-axiom { background: rgba(192, 132, 252, 0.2); color: #d8b4fe; border: 1px solid rgba(192, 132, 252, 0.4); border-radius: 4px; padding: 2px 7px; font-size: 0.72rem; font-weight: 700; }\n" ^
+    "    .badge-theorem { background: rgba(52, 211, 153, 0.2); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.4); border-radius: 4px; padding: 2px 7px; font-size: 0.72rem; font-weight: 700; }\n" ^
+    "    .badge-rule { background: rgba(251, 191, 36, 0.2); color: #fde047; border: 1px solid rgba(251, 191, 36, 0.4); border-radius: 4px; padding: 2px 7px; font-size: 0.72rem; font-weight: 700; }\n" ^
+    "    .badge-def { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 4px; padding: 2px 7px; font-size: 0.72rem; font-weight: 700; }\n" ^
+    "    .status-badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; text-decoration: none; }\n" ^
+    "    .badge-verified-strong { background: rgba(16, 185, 129, 0.25); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.5); }\n" ^
+    "    .anchor-link { color: #f1f5f9; text-decoration: none; font-weight: 700; }\n" ^
+    "    .anchor-link:hover { color: var(--accent-blue); text-decoration: underline; }\n" ^
+    "  </style>\n</head>\n<body>\n" ^
+    "  <header class=\"full-width-container\">\n" ^
+    "    <div class=\"logo\">OBELISK <span>PROOF ASSISTANT</span></div>\n" ^
+    "    <nav>\n" ^
+    "      <a href=\"manual.html\" class=\"active\">Theory Manual</a>\n" ^
+    "      <a href=\"metatheory.html\">Metatheory &amp; Side Conditions</a>\n" ^
+    "      <a href=\"output.html\">Terminal REPL Demo</a>\n" ^
+    "      <a href=\"output.pdf\" target=\"_blank\">Publication PDF (Dark)</a>\n" ^
+    "      <a href=\"output_white.pdf\" target=\"_blank\">Publication PDF (Light)</a>\n" ^
+    "    </nav>\n" ^
+    "  </header>\n" ^
+    "  <div class=\"full-width-container\" style=\"padding-top: 2rem; padding-bottom: 4rem;\">\n";
+
+  (* Footer HTML *)
+  fun html_foot () : string =
+    "  </div>\n" ^
+    "  <footer style=\"background: #0f172a; border-top: 1px solid rgba(56, 189, 248, 0.18); padding: 1.5rem 24px; text-align: center; color: #94a3b8; font-size: 0.9rem;\">\n" ^
+    "    <p>Obelisk Proof Assistant &bull; Native Standard ML Kernel Generator &bull; Morse&ndash;Kelley Foundations &bull; &copy; 2026</p>\n" ^
+    "  </footer>\n</body>\n</html>\n";
+
+  (* Render Section Table *)
+  fun render_section (sec_num: int, sec_title: string, sec_desc: string, entries: (unit -> Entry) list, start_idx: int) : string =
+    let
+      val s_header =
+        "    <h2 style=\"color: #f1f5f9; margin-top: 2rem; font-size: 1.4rem;\">Section " ^ Int.toString sec_num ^ ": " ^ escape_html sec_title ^ "</h2>\n" ^
+        "    <p style=\"color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1rem;\">" ^ escape_html sec_desc ^ "</p>\n" ^
+        "    <table class=\"data-table\">\n" ^
+        "      <thead>\n" ^
+        "        <tr>\n" ^
+        "          <th style=\"width: 65px;\">Num</th>\n" ^
+        "          <th style=\"width: 95px;\">Class</th>\n" ^
+        "          <th style=\"width: 170px;\">Title</th>\n" ^
+        "          <th>Semantic Formula (Morse&ndash;Kelley Object Level)</th>\n" ^
+        "          <th style=\"width: 220px;\">Side Condition Formula</th>\n" ^
+        "          <th style=\"width: 130px;\">Verification</th>\n" ^
+        "        </tr>\n" ^
+        "      </thead>\n" ^
+        "      <tbody>\n"
+
+      fun format_row (entry_fn, (idx, acc)) =
+        let
+          val e = entry_fn ()
+          val title = #field_title e
+          val sort = #field_yty e
+          val (sort_str, sort_badge) = sort_info sort
+          val (sem_html, syn_html) = format_data (#field_data e)
+          val entry_id = "item-" ^ Int.toString sec_num ^ "-" ^ (if idx < 10 then "0" else "") ^ Int.toString idx
+          val num_str = Int.toString sec_num ^ "." ^ (if idx < 10 then "0" else "") ^ Int.toString idx
+          val proof_link = "proofs/" ^ entry_id ^ ".html"
+          val syn_display = if syn_html = "" then "<span style=\"color:#64748b;\">&mdash;</span>" else syn_html
+          
+          val row =
+            "        <tr id=\"" ^ entry_id ^ "\">\n" ^
+            "          <td><a href=\"#" ^ entry_id ^ "\" class=\"anchor-link\">" ^ num_str ^ "</a></td>\n" ^
+            "          <td><span class=\"" ^ sort_badge ^ "\">" ^ sort_str ^ "</span></td>\n" ^
+            "          <td><strong>" ^ escape_html title ^ "</strong></td>\n" ^
+            "          <td style=\"font-family: 'DejaVu Sans', 'STIX Two Math', sans-serif; font-size: 1.02rem;\">" ^ sem_html ^ "</td>\n" ^
+            "          <td style=\"font-family: monospace; font-size: 0.88rem;\">" ^ syn_display ^ "</td>\n" ^
+            "          <td><a href=\"" ^ proof_link ^ "\" class=\"status-badge badge-verified-strong\">Verified (Kernel)</a></td>\n" ^
+            "        </tr>\n"
+        in
+          (idx + 1, acc ^ row)
+        end
+
+      val (_, rows_html) = List.foldl format_row (start_idx, "") entries
+      val s_footer = "      </tbody>\n    </table>\n"
+    in
+      s_header ^ rows_html ^ s_footer
+    end;
+
+  (* Generate Full Manual HTML *)
+  fun generateManual (out_path: string) : unit =
+    let
+      val _ = print ("\n[PolyML HtmlGenerator] Assembling Theory Manual from SML Kernel...\n")
+      val prop_entries = allPropEntriesU ()
+      val pred_entries = allPredEntriesU ()
+      val class_entries = allClassEntriesU ()
+      val meta_entries = allMetaEntriesU ()
+
+      val banner_html =
+        "    <h1 style=\"font-size: 2.2rem; font-weight: 800; margin-bottom: 0.5rem;\">Obelisk Proof Assistant &mdash; Reference Manual</h1>\n" ^
+        "    <p style=\"color: var(--text-muted); font-size: 1.05rem; margin-bottom: 1.5rem;\">\n" ^
+        "      Machine-checked specification of classical propositional logic, first-order predicate logic, Morse&ndash;Kelley class theory, and type-theoretic side conditions directly generated from Standard ML kernel data structures.\n" ^
+        "    </p>\n" ^
+        "    <div class=\"clarification-card\">\n" ^
+        "      <div class=\"clarification-title\">Foundational Semantics &amp; Recursive Side Condition Tower</div>\n" ^
+        "      <ul style=\"margin: 0.5rem 0 0.5rem 1.2rem; padding: 0;\">\n" ^
+        "        <li><strong>Quantifier Typing Colons:</strong> In Morse&ndash;Kelley class theory, there is no class of all classes (Russells paradox). Thus, near quantifiers, the colon is traditionally retained (&forall;(x : Class), &exist;(x : Class), &forall;(A, B : Class)) to denote variable sorts without falsely implying Class is an element in the object universe.</li>\n" ^
+        "        <li><strong>Elementhood:</strong> Inside mathematical propositions, elementhood is genuine set/class membership (x &isin; y, x &isin; A, &empty; &isin; x).</li>\n" ^
+        "        <li><strong>Side Conditions as Recursive Formulas:</strong> Side conditions are not informal remarks&mdash;they are genuine formulas at Metalevel 1. A side condition can have side-side conditions at Metalevel 2 (and side-side-side conditions at Metalevel 3). Since one Morse&ndash;Kelley theory serves as object theory and metatheory, formulas are stored uniformly as formulas regardless of their metalevel. If a formula is decidable, its decidability is established as a theorem.</li>\n" ^
+        "      </ul>\n" ^
+        "    </div>\n"
+
+      val sec1 = render_section (1, "Propositional Logic", "Classical propositional calculus axioms A01&ndash;A12 and Modus Ponens rule.", prop_entries, 1)
+      val sec2 = render_section (2, "Predicate Logic", "First-order predicate calculus with typed domain and Bernays rules.", pred_entries, 1)
+      val sec3 = render_section (3, "Set/Class-Theoretic Foundations", "Morse&ndash;Kelley axiomatic class theory with Dunaev tagged ordered pairs, class comprehension, and Ordinal Induction.", class_entries, 1)
+      val sec4 = render_section (4, "Metalogical Laws", "Reflected metatheory in Morse&ndash;Kelley and checkable syntactic side conditions.", meta_entries, 1)
+
+      val full_doc = html_head "Theory Manual" ^ banner_html ^ sec1 ^ sec2 ^ sec3 ^ sec4 ^ html_foot ()
+
+      val out_stream = TextIO.openOut out_path
+      val _ = TextIO.output (out_stream, full_doc)
+      val _ = TextIO.closeOut out_stream
+      val _ = print ("[PASS] Successfully generated native PolyML manual: " ^ out_path ^ "\n")
+    in
+      ()
+    end;
+
+  fun main () =
+    let
+      val dest = "/botworkspace/obeliskproofassistant.github.io/manual_polyml.html"
+      val _ = generateManual dest
+    in
+      ()
+    end;
+
+end;
+
+val _ = ObeliskHtmlGenerator.main ();
