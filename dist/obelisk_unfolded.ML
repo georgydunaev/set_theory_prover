@@ -1,6 +1,6 @@
 (**
   obelisk_unfolded.ML — Monolithic Unfolded Obelisk PolyML Source
-  Generated: 2026-10-30 14:48:53Z
+  Generated: 2026-10-30 15:07:55Z
   Target: PolyML 5.9.2 / Native SML 97
   Compiles strictly to check correctness of dependent proofs and types.
 **)
@@ -1427,22 +1427,25 @@ struct
            (In (App (Const "choice", Var "A")) (Var "A"))
     )
 
-  (* Unordered and Kuratowski Ordered Pair Definitions (foundations.ML:4670) *)
+  (* Ordered Pair Definitions: Kuratowski for set-level encodings, Dunaev for
+     arbitrary classes. The general `Pair` constructor is Dunaev-tagged. *)
   fun UPair a b = App (App (Const "UPair", a), b)
   fun OPair a b = UPair (UPair a a) (UPair a b)
+  fun DunaevPair a b = App (App (Const "DunaevPair", a), b)
 
-  (* Kuratowski Ordered Pair: forall a b. (a, b) = {{a, a}, {a, b}} *)
-  val type_kuratowski_opair_def : Term =
+  (* Dunaev Tagged Ordered Pair: forall a b. (a, b) = [a, b]_D *)
+  val type_dunaev_opair_def : Term =
     Forall "a" TClass (
       Forall "b" TClass (
         Eq (App (App (Const "Pair", Var "a"), Var "b"))
-           (OPair (Var "a") (Var "b"))
+           (DunaevPair (Var "a") (Var "b"))
       )
     )
 
   (* Relational Function Definition (Question #7 Resolution):
-     A class F is functional iff pairs with equal first components have equal second components:
-     forall F. Func(F) <-> (forall x y z. <x, y> in F /\ <x, z> in F -> y = z)
+     A class F is functional iff Dunaev pairs with equal first components have
+     equal second components:
+     forall F. Func(F) <-> (forall x y z. [x, y]_D in F /\ [x, z]_D in F -> y = z)
   *)
   val type_relational_func_def : Term =
     Forall "F" TClass (
@@ -1450,8 +1453,8 @@ struct
           (Forall "x" TClass (
             Forall "y" TClass (
               Forall "z" TClass (
-                Impl (And (In (OPair (Var "x") (Var "y")) (Var "F"))
-                          (In (OPair (Var "x") (Var "z")) (Var "F")))
+                Impl (And (In (DunaevPair (Var "x") (Var "y")) (Var "F"))
+                          (In (DunaevPair (Var "x") (Var "z")) (Var "F")))
                      (Eq (Var "y") (Var "z"))
               )
             )
@@ -1533,7 +1536,7 @@ struct
     ("ax_regularity", type_regularity_axm),
     ("def_ord", type_ord_def),
     ("ax_global_choice", type_global_choice_axm),
-    ("def_kuratowski_opair", type_kuratowski_opair_def),
+    ("def_dunaev_opair", type_dunaev_opair_def),
     ("def_relational_func", type_relational_func_def),
     ("def_cif_semantics", type_cif_semantics_def),
     ("def_fif_semantics", type_fif_semantics_def)
@@ -1944,6 +1947,8 @@ struct
   fun Ord x = Id (TProp, App (Const "Ord", x), Const "true")
   fun Func x = Id (TProp, App (Const "Func", x), Const "true")
   fun UPair a b = App (App (Const "UPair", a), b)
+  (* Kuratowski encoding, retained only for explicit set-level calculations.
+     The general class pair below is Dunaev-tagged and must not use this. *)
   fun OPair a b = UPair (UPair a a) (UPair a b)
   fun Iff a b = And (Impl a b) (Impl b a)
 
@@ -1973,6 +1978,9 @@ struct
     ("choice", Pi ("_", TClass, TClass)),
     ("UPair", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("Pair", Pi ("_", TClass, Pi ("_", TClass, TClass))),
+    ("DunaevPair", Pi ("_", TClass, Pi ("_", TClass, TClass))),
+    ("DunaevPr1", Pi ("_", TClass, TClass)),
+    ("DunaevPr2", Pi ("_", TClass, TClass)),
 
     (* Foundational axioms and plan witnesses aligned with foundations.ML & newchecker.ML *)
     ("ax_false_elim", Pi ("P", TProp, Pi ("_", Const "False", Var "P"))),
@@ -2001,11 +2009,11 @@ struct
     ("plan_ord_def", Forall "A" TClass (And (Impl (Ord (Var "A")) (And (Trans (Var "A")) (Forall "B" TClass (Impl (In (Var "B") (Var "A")) (Trans (Var "B"))))))
                                             (Impl (And (Trans (Var "A")) (Forall "B" TClass (Impl (In (Var "B") (Var "A")) (Trans (Var "B"))))) (Ord (Var "A"))))),
     ("plan_global_choice", Forall "A" TClass (Impl (Exists "x" TClass (In (Var "x") (Var "A"))) (In (App (Const "choice", Var "A")) (Var "A")))),
-    ("plan_kuratowski_opair_def", Forall "a" TClass (Forall "b" TClass (Eq (App (App (Const "Pair", Var "a"), Var "b")) (OPair (Var "a") (Var "b"))))),
+    ("def_dunaev_opair_witness", Forall "a" TClass (Forall "b" TClass (Eq (App (App (Const "Pair", Var "a"), Var "b")) (App (App (Const "DunaevPair", Var "a"), Var "b"))))),
     ("plan_relational_func_def", Forall "F" TClass (Iff (Func (Var "F"))
-                                                        (Forall "x" TClass (Forall "y" TClass (Forall "z" TClass (Impl (And (In (OPair (Var "x") (Var "y")) (Var "F"))
-                                                                                                                            (In (OPair (Var "x") (Var "z")) (Var "F")))
-                                                                                                                       (Eq (Var "y") (Var "z")))))))),
+                                                       (Forall "x" TClass (Forall "y" TClass (Forall "z" TClass (Impl (And (In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "F"))
+                                                                                                                                   (In (App (App (Const "DunaevPair", Var "x"), Var "z")) (Var "F")))
+                                                                                                                              (Eq (Var "y") (Var "z")))))))),
     ("plan_omega_def", Forall "x" TClass (And (Impl (In (Var "x") Omega) (Forall "Q" TClass (Impl (Ind (Var "Q")) (In (Var "x") (Var "Q")))))
                                               (Impl (Forall "Q" TClass (Impl (Ind (Var "Q")) (In (Var "x") (Var "Q")))) (In (Var "x") Omega)))),
     ("plan_omega_set", IsSet Omega),
@@ -2030,9 +2038,6 @@ struct
     ("Union", Pi ("_", TClass, TClass)),
     ("Inter", Pi ("_", TClass, TClass)),
     ("Singleton", Pi ("_", TClass, TClass)),
-    ("DunaevPair", Pi ("_", TClass, Pi ("_", TClass, TClass))),
-    ("DunaevPr1", Pi ("_", TClass, TClass)),
-    ("DunaevPr2", Pi ("_", TClass, TClass)),
     ("ax_ind_intro", Forall "X" TClass (Impl (And (In EmptySet (Var "X"))
                                                   (Forall "y" TClass (Impl (In (Var "y") (Var "X"))
                                                                            (In (App (Const "SuccOrd", Var "y")) (Var "X")))))
@@ -2552,21 +2557,25 @@ struct
                     App (App (Var "h2", Var "z"), App (App (Var "h1", Var "z"), Var "hz")))))))))
   }
 
-  (* 35. Kuratowski Ordered Pair Definition: (a, b) = {{a, a}, {a, b}} *)
-  val thm_35_def_kuratowski_opair : TheoremRecord = {
+  (* 35. Dunaev Tagged Ordered Pair Definition for arbitrary classes:
+         Pair(A, B) = [A, B]_D = mark(A,1) u mark(B,2).
+         Unlike Kuratowski pairs, this is injective on proper classes. *)
+  val thm_35_def_dunaev_opair : TheoremRecord = {
     id = 35,
-    name = "def_kuratowski_opair",
-    statement = Forall "a" TClass (Forall "b" TClass (Eq (App (App (Const "Pair", Var "a"), Var "b")) (OPair (Var "a") (Var "b")))),
-    proofProgram = Const "plan_kuratowski_opair_def"
+    name = "def_dunaev_opair",
+    statement = Forall "a" TClass (Forall "b" TClass (Eq (App (App (Const "Pair", Var "a"), Var "b")) (App (App (Const "DunaevPair", Var "a"), Var "b")))),
+    proofProgram = Const "def_dunaev_opair_witness"
   }
 
-  (* 36. Relational Function Application Definition (Question #7 Resolution) *)
+  (* 36. Relational Function Definition (Question #7 Resolution):
+         Func(F) is checked on Dunaev tagged pairs [x, y]_D, so it remains
+         meaningful when x or y is a proper class. *)
   val thm_36_def_relational_func : TheoremRecord = {
     id = 36,
     name = "def_relational_func",
     statement = Forall "F" TClass (Iff (Func (Var "F"))
-                                      (Forall "x" TClass (Forall "y" TClass (Forall "z" TClass (Impl (And (In (OPair (Var "x") (Var "y")) (Var "F"))
-                                                                                                          (In (OPair (Var "x") (Var "z")) (Var "F")))
+                                      (Forall "x" TClass (Forall "y" TClass (Forall "z" TClass (Impl (And (In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "F"))
+                                                                                                          (In (App (App (Const "DunaevPair", Var "x"), Var "z")) (Var "F")))
                                                                                                      (Eq (Var "y") (Var "z"))))))),
     proofProgram = Const "plan_relational_func_def"
   }
@@ -3014,7 +3023,7 @@ struct
     thm_32_ax_global_choice,
     thm_33_subset_refl,
     thm_34_subset_trans,
-    thm_35_def_kuratowski_opair,
+    thm_35_def_dunaev_opair,
     thm_36_def_relational_func,
     thm_37_zero_is_nat,
     thm_38_succ_preserves_nat,
@@ -3070,7 +3079,7 @@ struct
     "plan_universal_class_def",
     "plan_subclass_def",
     "plan_ord_def",
-    "plan_kuratowski_opair_def",
+    "def_dunaev_opair_witness",
     "plan_relational_func_def",
     "plan_omega_def",
     "plan_card_def",
@@ -3098,6 +3107,9 @@ struct
   fun startsWithPlan (c: string) : bool =
     String.size c >= 5 andalso String.substring (c, 0, 5) = "plan_"
 
+  fun startsWithDef (c: string) : bool =
+    String.size c >= 4 andalso String.substring (c, 0, 4) = "def_"
+
   fun proofKind (th: TheoremRecord) : ProofKind =
     case #proofProgram th of
       Const c =>
@@ -3120,7 +3132,7 @@ struct
       fun collect (th: TheoremRecord, acc: (string * string) list) =
         case #proofProgram th of
           Const c =>
-            if startsWithPlan c andalso not (nameIn allWitnesses c)
+            if (startsWithPlan c orelse startsWithDef c) andalso not (nameIn allWitnesses c)
             then (#name th, c) :: acc
             else acc
         | _ => acc
@@ -3132,7 +3144,7 @@ struct
     case unclassifiedWitnesses () of
       [] => ()
     | missing =>
-        raise Fail ("Unclassified plan_* proof witnesses: " ^
+        raise Fail ("Unclassified definition/plan proof witnesses: " ^
                     String.concatWith ", "
                       (List.map (fn (n, c) => n ^ " (" ^ c ^ ")") missing))
 

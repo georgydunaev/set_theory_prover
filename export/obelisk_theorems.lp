@@ -53,6 +53,9 @@ symbol On : Class;
 symbol choice : (Class -> Class);
 symbol UPair : (Class -> (Class -> Class));
 symbol Pair : (Class -> (Class -> Class));
+symbol DunaevPair : (Class -> (Class -> Class));
+symbol DunaevPr1 : (Class -> Class);
+symbol DunaevPr2 : (Class -> Class);
 symbol ax_false_elim : ((P : Prop) -> (False -> P));
 symbol ax_dneg_elim : ((P : Prop) -> (((P -> False) -> False) -> P));
 symbol ax_peirce : ((P : Prop) -> ((Q : Prop) -> (((P -> Q) -> P) -> P)));
@@ -68,8 +71,8 @@ symbol plan_exponent : ((x : Class) -> ((eq Prop (Set x) true) -> (eq Prop (Set 
 symbol plan_regularity : ((X : Class) -> ((eq Prop ((Subset (Power X)) X) true) -> (eq Prop ((Subset V) X) true)));
 symbol plan_ord_def : ((A : Class) -> (prod ((eq Prop (Ord A) true) -> (prod (eq Prop (Trans A) true) ((B : Class) -> ((eq Prop ((In B) A) true) -> (eq Prop (Trans B) true))))) ((prod (eq Prop (Trans A) true) ((B : Class) -> ((eq Prop ((In B) A) true) -> (eq Prop (Trans B) true)))) -> (eq Prop (Ord A) true))));
 symbol plan_global_choice : ((A : Class) -> ((sigma Class (x : Class => (eq Prop ((In x) A) true))) -> (eq Prop ((In (choice A)) A) true)));
-symbol plan_kuratowski_opair_def : ((a : Class) -> ((b : Class) -> (eq Class ((Pair a) b) ((UPair ((UPair a) a)) ((UPair a) b)))));
-symbol plan_relational_func_def : ((F : Class) -> (prod ((eq Prop (Func F) true) -> ((x : Class) -> ((y : Class) -> ((z : Class) -> ((prod (eq Prop ((In ((UPair ((UPair x) x)) ((UPair x) y))) F) true) (eq Prop ((In ((UPair ((UPair x) x)) ((UPair x) z))) F) true)) -> (eq Class y z)))))) (((x : Class) -> ((y : Class) -> ((z : Class) -> ((prod (eq Prop ((In ((UPair ((UPair x) x)) ((UPair x) y))) F) true) (eq Prop ((In ((UPair ((UPair x) x)) ((UPair x) z))) F) true)) -> (eq Class y z))))) -> (eq Prop (Func F) true))));
+symbol def_dunaev_opair_witness : ((a : Class) -> ((b : Class) -> (eq Class ((Pair a) b) ((DunaevPair a) b))));
+symbol plan_relational_func_def : ((F : Class) -> (prod ((eq Prop (Func F) true) -> ((x : Class) -> ((y : Class) -> ((z : Class) -> ((prod (eq Prop ((In ((DunaevPair x) y)) F) true) (eq Prop ((In ((DunaevPair x) z)) F) true)) -> (eq Class y z)))))) (((x : Class) -> ((y : Class) -> ((z : Class) -> ((prod (eq Prop ((In ((DunaevPair x) y)) F) true) (eq Prop ((In ((DunaevPair x) z)) F) true)) -> (eq Class y z))))) -> (eq Prop (Func F) true))));
 symbol plan_omega_def : ((x : Class) -> (prod ((eq Prop ((In x) omega) true) -> ((Q : Class) -> ((eq Prop (Ind Q) true) -> (eq Prop ((In x) Q) true)))) (((Q : Class) -> ((eq Prop (Ind Q) true) -> (eq Prop ((In x) Q) true))) -> (eq Prop ((In x) omega) true))));
 symbol plan_omega_set : (eq Prop (Set omega) true);
 symbol plan_omega_ind : (eq Prop (Ind omega) true);
@@ -93,9 +96,6 @@ symbol BinInter : (Class -> (Class -> Class));
 symbol Union : (Class -> Class);
 symbol Inter : (Class -> Class);
 symbol Singleton : (Class -> Class);
-symbol DunaevPair : (Class -> (Class -> Class));
-symbol DunaevPr1 : (Class -> Class);
-symbol DunaevPr2 : (Class -> Class);
 symbol ax_ind_intro : ((X : Class) -> ((prod (eq Prop ((In EmptySet) X) true) ((y : Class) -> ((eq Prop ((In y) X) true) -> (eq Prop ((In (SuccOrd y)) X) true)))) -> (eq Prop (Ind X) true)));
 symbol ax_ind_elim : ((Q : Class) -> ((eq Prop (Ind Q) true) -> (prod (eq Prop ((In EmptySet) Q) true) ((y : Class) -> ((eq Prop ((In y) Q) true) -> (eq Prop ((In (SuccOrd y)) Q) true))))));
 symbol ax_omega_elements_trans : ((B : Class) -> ((eq Prop ((In B) omega) true) -> (eq Prop (Trans B) true)));
@@ -342,15 +342,15 @@ def thm_subset_trans : ((X : Class) -> ((Y : Class) -> ((Z : Class) -> (((z : Cl
   (X : Class => (Y : Class => (Z : Class => (h1 : ((z : Class) -> ((eq Prop ((In z) X) true) -> (eq Prop ((In z) Y) true))) => (h2 : ((z : Class) -> ((eq Prop ((In z) Y) true) -> (eq Prop ((In z) Z) true))) => (z : Class => (hz : (eq Prop ((In z) X) true) => ((h2 z) ((h1 z) hz)))))))));
 
 // -----------------------------------------------------------------------------
-// Theorem 35: def_kuratowski_opair
+// Theorem 35: def_dunaev_opair
 // -----------------------------------------------------------------------------
-def def_kuratowski_opair : ((a : Class) -> ((b : Class) -> (eq Class ((Pair a) b) ((UPair ((UPair a) a)) ((UPair a) b))))) :=
-  plan_kuratowski_opair_def;
+def def_dunaev_opair : ((a : Class) -> ((b : Class) -> (eq Class ((Pair a) b) ((DunaevPair a) b)))) :=
+  def_dunaev_opair_witness;
 
 // -----------------------------------------------------------------------------
 // Theorem 36: def_relational_func
 // -----------------------------------------------------------------------------
-def def_relational_func : ((F : Class) -> (prod ((eq Prop (Func F) true) -> ((x : Class) -> ((y : Class) -> ((z : Class) -> ((prod (eq Prop ((In ((UPair ((UPair x) x)) ((UPair x) y))) F) true) (eq Prop ((In ((UPair ((UPair x) x)) ((UPair x) z))) F) true)) -> (eq Class y z)))))) (((x : Class) -> ((y : Class) -> ((z : Class) -> ((prod (eq Prop ((In ((UPair ((UPair x) x)) ((UPair x) y))) F) true) (eq Prop ((In ((UPair ((UPair x) x)) ((UPair x) z))) F) true)) -> (eq Class y z))))) -> (eq Prop (Func F) true)))) :=
+def def_relational_func : ((F : Class) -> (prod ((eq Prop (Func F) true) -> ((x : Class) -> ((y : Class) -> ((z : Class) -> ((prod (eq Prop ((In ((DunaevPair x) y)) F) true) (eq Prop ((In ((DunaevPair x) z)) F) true)) -> (eq Class y z)))))) (((x : Class) -> ((y : Class) -> ((z : Class) -> ((prod (eq Prop ((In ((DunaevPair x) y)) F) true) (eq Prop ((In ((DunaevPair x) z)) F) true)) -> (eq Class y z))))) -> (eq Prop (Func F) true)))) :=
   plan_relational_func_def;
 
 // -----------------------------------------------------------------------------

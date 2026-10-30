@@ -69,8 +69,8 @@ In response to ticket `TKT-601` and user directives (*"Look globally, decide wha
 | **32** | `ax_global_choice` | **Primitive NBG Axiom** | $\exists x. x \in A \to \text{choice}(A) \in A$ | Postulate |
 | **33** | `thm_subset_refl` | **Derived Theorem** | $\lambda X. \lambda z. \lambda hz. hz$ | Verified |
 | **34** | `thm_subset_trans` | **Derived Theorem** | $\lambda X Y Z. \lambda h_1 h_2. \lambda z. \lambda hz. h_2 z (h_1 z hz)$ | Verified |
-| **35** | `def_kuratowski_opair` | **Syntactic Definition** | $\langle a, b \rangle = \{\{a, a\}, \{a, b\}\}$ | Defined |
-| **36** | `def_relational_func` | **Syntactic Definition** | $\text{Func}(F) \iff \forall x y z. (\langle x, y \rangle \in F \land \langle x, z \rangle \in F \to y = z)$ | Defined |
+| **35** | `def_dunaev_opair` | **Syntactic Definition** | $\langle A, B \rangle_D = [A, B]_D$ (Dunaev tagged pair) | Defined |
+| **36** | `def_relational_func` | **Syntactic Definition** | $\text{Func}(F) \iff \forall x y z. ([x, y]_D \in F \land [x, z]_D \in F \to y = z)$ | Defined |
 | **37** | `thm_zero_is_nat` | **Derived Theorem** | $\text{Refl}(0) : \text{Id}(\text{Nat}, 0, 0)$ | Verified |
 | **38** | `thm_succ_preserves_nat` | **Derived Theorem** | $\lambda n. \text{Refl}(S(n))$ | Verified |
 | **39** | `thm_zero_not_succ` | **Derived Theorem** | $\lambda n. \lambda h. \text{ax\_peano\_zero\_not\_succ}(n, h)$ | Verified |

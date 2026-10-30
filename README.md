@@ -42,3 +42,17 @@ classification test with:
 ```bash
 python3 -m unittest /botworkspace/set_theory_prover/tests/test_verified_theorems.py
 ```
+
+## Dunaev Tagged Ordered Pairs
+
+The general class-level pair is the Dunaev tagged pair, not the Kuratowski
+encoding:
+
+- `Pair(A, B) = [A, B]_D`
+- `Func(F)` is stated with `[x, y]_D` membership
+- `NBGTactics.proofDunaevPairInjectivity` proves
+  `[A,B]_D = [C,D]_D -> (A = C /\ B = D)`
+- `examples/nbg_verified_programs.nbg` contains the surface proof
+  `dunaev_pair_injective`
+
+Kuratowski `OPair` remains available only as a set-level encoding helper.

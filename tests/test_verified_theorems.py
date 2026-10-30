@@ -483,12 +483,14 @@ def get_base_context():
     def OPair(a, b):
         return UPair(UPair(a, a), UPair(a, b))
     ctx["Pair"] = Pi("_", TClass(), Pi("_", TClass(), TClass()))
+    ctx["DunaevPair"] = Pi("_", TClass(), Pi("_", TClass(), TClass()))
     ctx["Func"] = Pi("_", TClass(), TProp())
-    ctx["plan_kuratowski_opair_def"] = Pi("a", TClass(), Pi("b", TClass(), Eq(App(App(Const("Pair"), Var("a")), Var("b")), OPair(Var("a"), Var("b")))))
+    ctx["def_dunaev_opair_witness"] = Pi("a", TClass(), Pi("b", TClass(), Eq(App(App(Const("Pair"), Var("a")), Var("b")),
+                                                                           App(App(Const("DunaevPair"), Var("a")), Var("b")))))
     ctx["plan_relational_func_def"] = Pi("F", TClass(), Iff(App(Const("Func"), Var("F")),
                                                             Pi("x", TClass(), Pi("y", TClass(), Pi("z", TClass(),
-                                                               Impl(And(In(OPair(Var("x"), Var("y")), Var("F")),
-                                                                        In(OPair(Var("x"), Var("z")), Var("F"))),
+                                                               Impl(And(In(App(App(Const("DunaevPair"), Var("x")), Var("y")), Var("F")),
+                                                                        In(App(App(Const("DunaevPair"), Var("x")), Var("z")), Var("F"))),
                                                                     Eq(Var("y"), Var("z"))))))))
     return ctx
 
@@ -512,9 +514,9 @@ class TestVerifiedTheorems(unittest.TestCase):
     def test_plan_witness_classification_is_exhaustive(self):
         """Axioms, definitions, and derived theorems must be counted separately.
 
-        `proofProgram = Const "plan_*"` is not a derivation.  The ML catalog
-        classifies every such witness as either Definitional or Axiomatic and
-        refuses to load if a new unclassified plan_* witness is introduced.
+        `proofProgram = Const "plan_*"` or `Const "def_*"` is not a derivation.
+        The ML catalog classifies every such witness as either Definitional or
+        Axiomatic and refuses to load if a new unclassified witness is introduced.
         """
         poly_bin = get_poly_bin()
         if not poly_bin:
@@ -754,21 +756,18 @@ class TestVerifiedTheorems(unittest.TestCase):
                         Lam("z", TClass(), Lam("hz", In(Var("z"), Var("X")),
                             App(App(Var("h2"), Var("z")), App(App(Var("h1"), Var("z")), Var("hz"))))))))))),
 
-            # 35. Kuratowski Ordered Pair Definition: (a, b) = {{a, a}, {a, b}}
-            (35, "def_kuratowski_opair",
+            # 35. Dunaev Tagged Ordered Pair Definition: (a, b) = [a, b]_D
+            (35, "def_dunaev_opair",
              Pi("a", TClass(), Pi("b", TClass(), Eq(App(App(Const("Pair"), Var("a")), Var("b")),
-                                                    App(App(Const("UPair"), App(App(Const("UPair"), Var("a")), Var("a"))),
-                                                        App(App(Const("UPair"), Var("a")), Var("b")))))),
-             Const("plan_kuratowski_opair_def")),
+                                                    App(App(Const("DunaevPair"), Var("a")), Var("b"))))),
+             Const("def_dunaev_opair_witness")),
 
             # 36. Relational Function Application Definition (Question #7 Resolution)
             (36, "def_relational_func",
              Pi("F", TClass(), Iff(App(Const("Func"), Var("F")),
                                    Pi("x", TClass(), Pi("y", TClass(), Pi("z", TClass(),
-                                      Impl(And(In(App(App(Const("UPair"), App(App(Const("UPair"), Var("x")), Var("x"))),
-                                                         App(App(Const("UPair"), Var("x")), Var("y"))), Var("F")),
-                                               In(App(App(Const("UPair"), App(App(Const("UPair"), Var("x")), Var("x"))),
-                                                         App(App(Const("UPair"), Var("x")), Var("z"))), Var("F"))),
+                                      Impl(And(In(App(App(Const("DunaevPair"), Var("x")), Var("y")), Var("F")),
+                                               In(App(App(Const("DunaevPair"), Var("x")), Var("z")), Var("F"))),
                                            Eq(Var("y"), Var("z")))))))),
              Const("plan_relational_func_def")),
 

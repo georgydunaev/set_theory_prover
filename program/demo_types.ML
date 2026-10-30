@@ -204,22 +204,25 @@ struct
            (In (App (Const "choice", Var "A")) (Var "A"))
     )
 
-  (* Unordered and Kuratowski Ordered Pair Definitions (foundations.ML:4670) *)
+  (* Ordered Pair Definitions: Kuratowski for set-level encodings, Dunaev for
+     arbitrary classes. The general `Pair` constructor is Dunaev-tagged. *)
   fun UPair a b = App (App (Const "UPair", a), b)
   fun OPair a b = UPair (UPair a a) (UPair a b)
+  fun DunaevPair a b = App (App (Const "DunaevPair", a), b)
 
-  (* Kuratowski Ordered Pair: forall a b. (a, b) = {{a, a}, {a, b}} *)
-  val type_kuratowski_opair_def : Term =
+  (* Dunaev Tagged Ordered Pair: forall a b. (a, b) = [a, b]_D *)
+  val type_dunaev_opair_def : Term =
     Forall "a" TClass (
       Forall "b" TClass (
         Eq (App (App (Const "Pair", Var "a"), Var "b"))
-           (OPair (Var "a") (Var "b"))
+           (DunaevPair (Var "a") (Var "b"))
       )
     )
 
   (* Relational Function Definition (Question #7 Resolution):
-     A class F is functional iff pairs with equal first components have equal second components:
-     forall F. Func(F) <-> (forall x y z. <x, y> in F /\ <x, z> in F -> y = z)
+     A class F is functional iff Dunaev pairs with equal first components have
+     equal second components:
+     forall F. Func(F) <-> (forall x y z. [x, y]_D in F /\ [x, z]_D in F -> y = z)
   *)
   val type_relational_func_def : Term =
     Forall "F" TClass (
@@ -227,8 +230,8 @@ struct
           (Forall "x" TClass (
             Forall "y" TClass (
               Forall "z" TClass (
-                Impl (And (In (OPair (Var "x") (Var "y")) (Var "F"))
-                          (In (OPair (Var "x") (Var "z")) (Var "F")))
+                Impl (And (In (DunaevPair (Var "x") (Var "y")) (Var "F"))
+                          (In (DunaevPair (Var "x") (Var "z")) (Var "F")))
                      (Eq (Var "y") (Var "z"))
               )
             )
@@ -310,7 +313,7 @@ struct
     ("ax_regularity", type_regularity_axm),
     ("def_ord", type_ord_def),
     ("ax_global_choice", type_global_choice_axm),
-    ("def_kuratowski_opair", type_kuratowski_opair_def),
+    ("def_dunaev_opair", type_dunaev_opair_def),
     ("def_relational_func", type_relational_func_def),
     ("def_cif_semantics", type_cif_semantics_def),
     ("def_fif_semantics", type_fif_semantics_def)

@@ -35,24 +35,30 @@ and to surface the three counts in the CLI/catalog summary instead of a single
 
 ---
 
-## P1 — Legacy Kuratowski pairs in the dependent-checker approach
+## P1 — Dunaev vs Kuratowski pairs in the dependent-checker approach
 
-`program/verified_theorems.ML` still declares:
+**Status (2026-10-30): RESOLVED for the active catalog.**
+
+`program/verified_theorems.ML` previously declared:
 
 - `thm_35_def_kuratowski_opair` — `Pair(a,b) = {{a},{a,b}}`
 - `thm_36_def_relational_func` — `Func(F)` defined using Kuratowski `OPair`
 
-This is the historical "Approach A" dependent checker. The active NBG/MK kernel
-(`program/nbg_compiler.ML`) uses `CDunaevPair` everywhere and now has a machine
-checked injectivity theorem:
+These used Kuratowski pairs for arbitrary classes, which collapse on proper
+classes. The catalog now uses Dunaev tagged pairs throughout the general pair
+and function interface:
 
-```
-NBGTactics.proofDunaevPairInjectivity :
-  forall A B C D:Class. [A,B]_D = [C,D]_D -> (A = C /\ B = D)
-```
+- `thm_35_def_dunaev_opair` — `Pair(A,B) = [A,B]_D`
+- `thm_36_def_relational_func` — `Func(F)` is defined with `[x,y]_D`
+- `program/demo_types.ML` mirrors the same Dunaev definitions.
+- `export/obelisk_theorems.lp` was regenerated and revalidated in the correct
+  symbol order.
+- The NBG kernel already had `proofDunaevPairInjectivity`
+  (`[A,B]_D = [C,D]_D -> A = C /\ B = D`), and the surface theorem
+  `dunaev_pair_injective` is in `examples/nbg_verified_programs.nbg`.
 
-and the corresponding surface theorem in `examples/nbg_verified_programs.nbg`
-(`dunaev_pair_injective`).
+Kuratowski `OPair` remains only as a set-level encoding helper, never as the
+general class pair.
 
 **Next action:** keep the historical approach intact (multi-approach mandate) but
 add an explicit `DunaevPair` counterpart and mark the Kuratowski entry as
