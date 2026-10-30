@@ -3,7 +3,7 @@
 **Audit date:** 2026-10-30  
 **Baseline verified in this session:**
 
-- `python3 -m unittest discover -s tests -p 'test_*.py'` → **113 tests OK**
+- `python3 -m unittest discover -s tests -p 'test_*.py'` → **114 tests OK**
 - `bash build.sh` → **all six stages PASS** (PolyML kernel, HTML/PDF catalog, anchors, tests, secret scan)
 - `python3 tests/acceptance_stp.py` → **all acceptance gates PASS** (676 tickets checked)
 - `dist/obelisk_unfolded.ML` → **42/42 dependent theorems**, monolith compiles in Poly/ML
@@ -117,7 +117,7 @@ authoritative checker.
 
 - **7511** — modularize `newchecker.ML` into syntactic verification, typing, and
   axiom-discharge passes. This is a large refactor; do it behind a preserved
-  `newchecker.prev` and with the full 113-test suite.
+  `newchecker.prev` and with the full 114-test suite.
 - **7441** — proof timing telemetry in `obelisk_cli.py` (low mathematical value,
   useful for performance regressions).
 - **7528** — split the 9,000-line `mybot/local-gitlab/server.py` monolith (fleet

@@ -1,6 +1,6 @@
 (**
   obelisk_unfolded.ML — Monolithic Unfolded Obelisk PolyML Source
-  Generated: 2026-10-30 15:07:55Z
+  Generated: 2026-10-30 15:14:05Z
   Target: PolyML 5.9.2 / Native SML 97
   Compiles strictly to check correctness of dependent proofs and types.
 **)
@@ -1430,6 +1430,7 @@ struct
   (* Ordered Pair Definitions: Kuratowski for set-level encodings, Dunaev for
      arbitrary classes. The general `Pair` constructor is Dunaev-tagged. *)
   fun UPair a b = App (App (Const "UPair", a), b)
+  (* Set-level helper only; the general class pair below is Dunaev-tagged. *)
   fun OPair a b = UPair (UPair a a) (UPair a b)
   fun DunaevPair a b = App (App (Const "DunaevPair", a), b)
 

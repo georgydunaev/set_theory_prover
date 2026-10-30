@@ -207,6 +207,7 @@ struct
   (* Ordered Pair Definitions: Kuratowski for set-level encodings, Dunaev for
      arbitrary classes. The general `Pair` constructor is Dunaev-tagged. *)
   fun UPair a b = App (App (Const "UPair", a), b)
+  (* Set-level helper only; the general class pair below is Dunaev-tagged. *)
   fun OPair a b = UPair (UPair a a) (UPair a b)
   fun DunaevPair a b = App (App (Const "DunaevPair", a), b)
 

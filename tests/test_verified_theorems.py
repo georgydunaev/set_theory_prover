@@ -563,6 +563,28 @@ class TestVerifiedTheorems(unittest.TestCase):
         self.assertIn("thm_01_A01", content)
         self.assertIn("thm_40_mathematical_induction", content)
 
+    def test_general_pair_and_func_use_dunaev_not_kuratowski(self):
+        """The class-level Pair/Func interface must not use Kuratowski pairs."""
+        for filename, expected, forbidden in [
+            ("verified_theorems.ML", "def_dunaev_opair", "def_kuratowski_opair"),
+            ("demo_types.ML", "type_dunaev_opair_def", "type_kuratowski_opair_def"),
+        ]:
+            path = os.path.join(REPO_DIR, "program", filename)
+            with open(path, "r", encoding="utf-8") as f:
+                content = f.read()
+            self.assertIn(expected, content)
+            self.assertNotIn(forbidden, content)
+
+        path = os.path.join(REPO_DIR, "program", "verified_theorems.ML")
+        with open(path, "r", encoding="utf-8") as f:
+            content = f.read()
+        thm35_start = content.index("val thm_35_def_dunaev_opair")
+        thm35_end = content.index("val thm_36_def_relational_func")
+        thm36_end = content.index("PART 4:", thm35_end)
+        class_pair_block = content[thm35_start:thm36_end]
+        self.assertIn("DunaevPair", class_pair_block)
+        self.assertNotIn("OPair", class_pair_block)
+
     def test_all_42_theorem_records_typecheck(self):
         """Mechanically type-check the 42 historical theorem records against their proof programs."""
         theorems = [
