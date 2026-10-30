@@ -28,7 +28,7 @@ green test suite for full foundational completeness.
 
 **Status (2026-10-30):** the catalog now classifies every plan witness as
 `Definitional` or `Axiomatic` via `VerifiedTheorems.proofKind`. `countProofKinds()`
-reports **41 derived / 16 definitional / 7 axiomatic / 64 total**, and the module
+reports **42 derived / 16 definitional / 7 axiomatic / 65 total**, and the module
 refuses to load an unclassified `plan_*` witness. The new regression test
 `test_plan_witness_classification_is_exhaustive` locks these counts. The remaining
 work is to derive any definitional entries that can be eliminated by a delta rule,

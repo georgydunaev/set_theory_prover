@@ -26,12 +26,12 @@ python3 -m unittest discover -s /botworkspace/set_theory_prover/tests -p "test_*
 
 ## Epistemic Status of the Theorem Catalog
 
-`program/verified_theorems.ML` contains 64 theorem records. They are **not all
+`program/verified_theorems.ML` contains 65 theorem records. They are **not all
 derived proofs**, and the kernel now says so explicitly (counts as of 2026-10-30):
 
 | Kind | Count | Meaning |
 |---|---:|---|
-| Derived | 41 | Closed proof terms checked by `DependentTypeChecker`. |
+| Derived | 42 | Closed proof terms checked by `DependentTypeChecker`. |
 | Definitional | 16 | Conservative definitions (`Set`, `Ord`, `EmptySet`, pairs, union, ...), represented by `plan_*` witnesses. |
 | Axiomatic | 7 | Irreducible Morse–Kelley axioms (Extensionality, Heredity, Power, Regularity, Global Choice, Infinity, Tarski universes). |
 

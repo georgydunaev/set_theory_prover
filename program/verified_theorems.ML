@@ -1090,7 +1090,34 @@ struct
               end))))
   }
 
-  (* Complete Table of All 64 Theorems *)
+  (* 65. Empty Set Elimination via Extensionality:
+         forall X. (forall z. z in X -> False) -> X = EmptySet.
+         The converse direction is the definitional plan_empty_set_def; this
+         derived direction is the useful elimination rule for proving equality
+         to the empty class. *)
+  val thm_65_empty_set_elim : TheoremRecord = {
+    id = 65,
+    name = "thm_empty_set_elim",
+    statement =
+      Forall "X" TClass (
+        Impl (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (Const "False")))
+             (Eq (Var "X") EmptySet)),
+    proofProgram =
+      Lam ("X", TClass,
+        Lam ("h", Forall "z" TClass (Impl (In (Var "z") (Var "X")) (Const "False")),
+          App (App (App (Const "plan_extensionality", Var "X"), EmptySet),
+            Lam ("z", TClass,
+              Pair (
+                Lam ("hz", In (Var "z") (Var "X"),
+                  App (App (Const "ax_false_elim", In (Var "z") EmptySet),
+                       App (App (Var "h", Var "z"), Var "hz"))),
+                Lam ("hz", In (Var "z") EmptySet,
+                  App (App (Const "ax_false_elim", In (Var "z") (Var "X")),
+                       App (App (Const "ax_empty_no_elements", Var "z"), Var "hz")))
+              )))))
+  }
+
+  (* Complete Table of All 65 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -1155,7 +1182,8 @@ struct
     thm_61_upair_def,
     thm_62_russell_class_not_set,
     thm_63_dunaev_tagged_pair_proj,
-    thm_64_dunaev_pair_injectivity
+    thm_64_dunaev_pair_injectivity,
+    thm_65_empty_set_elim
   ]
 
   (* Verification Result Datatype *)

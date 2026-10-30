@@ -8,7 +8,7 @@ Foundational Invariants:
   - "It is not okay, to say that something is verified, unless you have a program with such type."
   - Independent bidirectional dependent type checker mechanically checks the 42
     historical theorem records; the ML catalog additionally separates genuinely
-    derived proofs (41) from conservative definitions (16) and MK axioms (7).
+    derived proofs (42) from conservative definitions (16) and MK axioms (7).
 """
 
 import os
@@ -536,6 +536,10 @@ class TestVerifiedTheorems(unittest.TestCase):
                        Int.toString (#axiomatic c) ^ " " ^
                        Int.toString (#total c) ^ "\\n");
         val _ =
+          case verifyTheorem thm_65_empty_set_elim of
+            Verified _ => print "THM65_OK\\n"
+          | VerificationFailed {{ error, ... }} => raise Fail ("thm_65 failed: " ^ error);
+        val _ =
           if List.null (unclassifiedWitnesses ()) andalso
              #total c = List.length allTheorems andalso
              #derived c + #definitional c + #axiomatic c = #total c
@@ -553,7 +557,8 @@ class TestVerifiedTheorems(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0, f"PolyML failed:\n{proc.stdout}\n{proc.stderr}")
         self.assertIn("KIND_CLASSIFICATION_OK", proc.stdout)
-        self.assertIn("KIND_COUNTS 41 16 7 64", proc.stdout)
+        self.assertIn("THM65_OK", proc.stdout)
+        self.assertIn("KIND_COUNTS 42 16 7 65", proc.stdout)
 
     def test_verified_theorems_odl_exists(self):
         path = os.path.join(REPO_DIR, "examples", "verified_theorems.odl")

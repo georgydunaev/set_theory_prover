@@ -522,6 +522,12 @@ def thm_dunaev_pair_injectivity : ((A : Class) -> ((B : Class) -> ((C : Class) -
   (A : Class => (B : Class => (C : Class => (D : Class => (hEq : (eq Class ((DunaevPair A) B) ((DunaevPair C) D)) => (pair (((((ax_eq_trans A) (DunaevPr1 ((DunaevPair C) D))) C) (((((ax_eq_trans A) (DunaevPr1 ((DunaevPair A) B))) (DunaevPr1 ((DunaevPair C) D))) (((ax_eq_sym (DunaevPr1 ((DunaevPair A) B))) A) (fst (((A : Class => (B : Class => (pair ((ax_dunaev_pr1 A) B) ((ax_dunaev_pr2 A) B)))) A) B)))) (((ax_eq_cong_pr1 ((DunaevPair A) B)) ((DunaevPair C) D)) hEq))) (fst (((A : Class => (B : Class => (pair ((ax_dunaev_pr1 A) B) ((ax_dunaev_pr2 A) B)))) C) D))) (((((ax_eq_trans B) (DunaevPr2 ((DunaevPair C) D))) D) (((((ax_eq_trans B) (DunaevPr2 ((DunaevPair A) B))) (DunaevPr2 ((DunaevPair C) D))) (((ax_eq_sym (DunaevPr2 ((DunaevPair A) B))) B) (snd (((A : Class => (B : Class => (pair ((ax_dunaev_pr1 A) B) ((ax_dunaev_pr2 A) B)))) A) B)))) (((ax_eq_cong_pr2 ((DunaevPair A) B)) ((DunaevPair C) D)) hEq))) (snd (((A : Class => (B : Class => (pair ((ax_dunaev_pr1 A) B) ((ax_dunaev_pr2 A) B)))) C) D)))))))));
 
 // -----------------------------------------------------------------------------
+// Theorem 65: thm_empty_set_elim
+// -----------------------------------------------------------------------------
+def thm_empty_set_elim : ((X : Class) -> (((z : Class) -> ((eq Prop ((In z) X) true) -> False)) -> (eq Class X EmptySet))) :=
+  (X : Class => (h : ((z : Class) -> ((eq Prop ((In z) X) true) -> False)) => (((plan_extensionality X) EmptySet) (z : Class => (pair (hz : (eq Prop ((In z) X) true) => ((ax_false_elim (eq Prop ((In z) EmptySet) true)) ((h z) hz))) (hz : (eq Prop ((In z) EmptySet) true) => ((ax_false_elim (eq Prop ((In z) X) true)) ((ax_empty_no_elements z) hz))))))));
+
+// -----------------------------------------------------------------------------
 // Theorem 101: thm_O1_empty_trans
 // -----------------------------------------------------------------------------
 def thm_O1_empty_trans : ((B : Class) -> ((eq Prop ((In B) EmptySet) true) -> (eq Prop ((Subset B) EmptySet) true))) :=
