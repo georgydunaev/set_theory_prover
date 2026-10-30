@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""
+tests/test_nbg_kernel_soundness_bounds.py
+
+Regression tests for the NBG/MK kernel's sort boundaries and the Dunaev pair
+foundation:
+
+  1. Dunaev Tagged Pair injectivity for arbitrary classes:
+       [A, B]_D = [C, D]_D -> A = C /\\ B = D
+     This is exactly the property that Kuratowski pairs lose when a component
+     is a proper class.
+  2. A proper class (specifically `On`) cannot instantiate a SetSort
+     quantifier (`ETApp`) or be packed into a SetSort existential (`EPack`).
+  3. The surface compiler rejects the same illegal SetSort instantiations of
+     `On` for the right reason (not a parser error).
+  4. NBG_Predicative comprehension rejects bound ClassSort quantifiers while
+     SetSort quantifiers are accepted; MK_Impredicative accepts both.
+
+Tickets: 693 (negative On tests), 7442 (comprehension quantifier bounds),
+7510 (strict Dunaev pair foundation).
+"""
+
+import os
+import subprocess
+import sys
+import unittest
+
+REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+PROGRAM_DIR = os.path.join(REPO_DIR, "program")
+TOOLS_DIR = os.path.join(REPO_DIR, "tools")
+
+sys.path.insert(0, TOOLS_DIR)
+from run_ml_safe import get_poly_bin  # noqa: E402
+
+
+class TestNBGKernelSoundnessBounds(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.poly_bin = get_poly_bin()
+        if cls.poly_bin is None:
+            raise unittest.SkipTest("PolyML binary is not available")
+
+    def run_sml(self, script: str, timeout: int = 30) -> subprocess.CompletedProcess:
+        proc = subprocess.run(
+            [self.poly_bin, "-q", "--error-exit", "--eval", script],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            cwd=PROGRAM_DIR,
+        )
+        self.assertEqual(
+            proc.returncode,
+            0,
+            f"PolyML failed:\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}",
+        )
+        return proc
+
+    def test_dunaev_pair_injectivity_kernel_proof(self):
+        script = f"""
+use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
+use "{os.path.join(PROGRAM_DIR, 'nbg_tactics.ML')}";
+open NBGCompiler;
+open NBGTactics;
+
+val ty = typeCheck [] proofDunaevPairInjectivity;
+val rendered = typeToString ty;
+val _ = print ("DUNAEV_INJECTIVITY_TYPE:" ^ rendered ^ "\\n");
+
+val pAB = CDunaevPair (FVar "A", FVar "B");
+val pCD = CDunaevPair (FVar "C", FVar "D");
+val expected =
+  TPi ("A", ClassSort,
+    TPi ("B", ClassSort,
+      TPi ("C", ClassSort,
+        TPi ("D", ClassSort,
+          TArrow (TEq (pAB, pCD), TProd (TEq (FVar "A", FVar "C"), TEq (FVar "B", FVar "D")))))));
+val _ =
+  if alphaEqType (ty, expected) then print "DUNAEV_INJECTIVITY_ALPHA_EQ_OK\\n"
+  else raise Fail ("Type mismatch:\\n  actual:   " ^ typeToString ty ^ "\\n  expected: " ^ typeToString expected);
+
+OS.Process.exit OS.Process.success;
+"""
+        proc = self.run_sml(script)
+        self.assertIn("DUNAEV_INJECTIVITY_TYPE:", proc.stdout)
+        self.assertIn("DUNAEV_INJECTIVITY_ALPHA_EQ_OK", proc.stdout)
+
+    def test_proper_class_on_cannot_instantiate_set_quantifiers(self):
+        script = f"""
+use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
+open NBGCompiler;
+
+(* ETApp: (forall (x:Set). x = x) cannot be instantiated with On. *)
+val setInst = ETApp (ETLam ("x", SetSort, ERefl (FVar "x")), COn);
+val setBlocked =
+  (typeCheck [] setInst; false)
+  handle TypeError msg => String.isSubstring "Sort violation in ETApp" msg;
+
+(* EPack: On cannot be packed as an existential witness of sort Set. *)
+val packOn = EPack (COn, ERefl COn, TSigma ("y", SetSort, TEq (FVar "y", COn)));
+val packBlocked =
+  (typeCheck [] packOn; false)
+  handle TypeError msg => String.isSubstring "Sort violation in EPack" msg;
+
+val _ =
+  if setBlocked andalso packBlocked then print "ON_SORT_GUARDS_OK\\n"
+  else raise Fail ("On escaped the SetSort boundary: ETApp=" ^ Bool.toString setBlocked ^
+                   ", EPack=" ^ Bool.toString packBlocked);
+
+OS.Process.exit OS.Process.success;
+"""
+        proc = self.run_sml(script)
+        self.assertIn("ON_SORT_GUARDS_OK", proc.stdout)
+
+    def test_surface_compiler_rejects_on_set_instantiations(self):
+        sources = {
+            "on_set": (
+                "theory NBG_Predicative;\n"
+                "theorem bad_on_set : forall (x:Set). x = x =\n"
+                "  tapp(Lam (z:Set) => refl(z), On);"
+            ),
+            "on_pack": (
+                "theory NBG_Predicative;\n"
+                "theorem bad_on_pack : exists (y:Set). y = On =\n"
+                "  pack(On, refl(On), exists (y:Set). y = On);"
+            ),
+        }
+        for name, src in sources.items():
+            escaped = src.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+            script = f"""
+use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
+use "{os.path.join(PROGRAM_DIR, 'nbg_surface_compiler.ML')}";
+open NBGCompiler;
+open NBGSurfaceCompiler;
+
+val result = compileSurfaceString "{escaped}";
+val _ =
+  case result of
+    SurfaceCompileFailure msg =>
+      if String.isSubstring "Sort violation" msg then print "REJECTED_FOR_SORT_REASON\\n"
+      else raise Fail ("Wrong rejection reason: " ^ msg)
+  | SurfaceCompileSuccess _ => raise Fail "Illegal SetSort instantiation was accepted";
+
+OS.Process.exit OS.Process.success;
+"""
+            proc = self.run_sml(script)
+            self.assertIn(
+                "REJECTED_FOR_SORT_REASON",
+                proc.stdout,
+                f"Surface case {name} was not rejected for the expected sort reason",
+            )
+
+    def test_comprehension_quantifier_bounds_nbg_vs_mk(self):
+        script = f"""
+use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
+open NBGCompiler;
+
+val phiSet = TPi ("z", SetSort, TIn (FVar "z", FVar "A"));
+val phiClass = TPi ("Z", ClassSort, TIn (FVar "Z", FVar "A"));
+val setCompr = EAxCompr ("x", phiSet, FVar "x");
+val classCompr = EAxCompr ("x", phiClass, FVar "x");
+
+(* SetSort-bounded comprehension is allowed in Stage I NBG. *)
+val setComprType = typeCheckWithTheory NBG_Predicative [] setCompr;
+
+(* ClassSort-bounded comprehension is rejected in Stage I NBG ... *)
+val nbgRejects =
+  (typeCheckWithTheory NBG_Predicative [] classCompr; false)
+  handle TypeError msg => String.isSubstring "Predicative Comprehension violation" msg;
+
+(* ... but accepted in Stage II MK. *)
+val mkAccepts =
+  (typeCheckWithTheory MK_Impredicative [] classCompr; true)
+  handle TypeError _ => false;
+
+val _ =
+  if nbgRejects andalso mkAccepts then print "COMPREHENSION_BOUNDS_OK\\n"
+  else raise Fail ("Comprehension bounds failed: NBG rejected=" ^ Bool.toString nbgRejects ^
+                   ", MK accepted=" ^ Bool.toString mkAccepts);
+
+OS.Process.exit OS.Process.success;
+"""
+        proc = self.run_sml(script)
+        self.assertIn("COMPREHENSION_BOUNDS_OK", proc.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

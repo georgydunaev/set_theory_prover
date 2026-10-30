@@ -164,8 +164,7 @@ print(f'  ✓ Bidirectional integrity verified: {len(forward)} forward links, {l
 # ------------------------------------------------------------------------------
 # Stage 5: Unit Test Suite Execution
 # ------------------------------------------------------------------------------
-echo -e "
-\[Stage 5/6] Running Formal Unit Tests..."
+echo -e "\n${BOLD}[Stage 5/6] Running Formal Unit Tests...${RESET}"
 
 python3 -m unittest discover -s "${REPO_DIR}/tests" -p "test_demo_types.py"
 python3 -m unittest discover -s "${REPO_DIR}/tests" -p "test_sml_modules.py"
@@ -173,9 +172,10 @@ python3 -m unittest discover -s "${REPO_DIR}/tests" -p "test_commented_blocks_au
 python3 -m unittest discover -s "${REPO_DIR}/tests" -p "test_soundness_audit.py"
 python3 -m unittest discover -s "${REPO_DIR}/tests" -p "test_cakeml_compatibility.py"
 python3 -m unittest discover -s "${REPO_DIR}/tests" -p "test_side_condition_evaluator.py"
+python3 -m unittest discover -s "${REPO_DIR}/tests" -p "test_nbg_kernel_soundness_bounds.py"
 python3 "${SITE_DIR}/tests/test_proof_regression.py"
 
-echo -e "  ✓ Core unit tests: \PASS"
+echo -e "  ${GREEN}✓ Core unit tests: PASS${RESET}"
 # ------------------------------------------------------------------------------
 # Stage 6: Security Guard Zero-Secret Audit
 # ------------------------------------------------------------------------------

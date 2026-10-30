@@ -88,6 +88,7 @@ NBG_THEOREM_CATALOG: Dict[str, Tuple[str, str, str]] = {
     "proofEqTrans": ("NBGCompiler.proofEqTrans", "nbg", "Transitivity of class equality: (x = y /\\ y = z) -> x = z"),
     "proofQuantifierSwap": ("NBGCompiler.proofQuantifierSwap", "nbg", "Universal quantifier permutation: (forall x y. x in y) -> (forall y x. x in y)"),
     "proofDunaevPairProjections": ("NBGCompiler.proofDunaevPairProjections", "nbg", "Dunaev Tagged Pair projections: pr1([A,B]_D) = A /\\ pr2([A,B]_D) = B"),
+    "proofDunaevPairInjectivity": ("NBGTactics.proofDunaevPairInjectivity", "nbg", "Dunaev Tagged Pair injectivity: [A,B]_D = [C,D]_D -> (A = C /\\ B = D)"),
     "proofSelfInSingleton": ("NBGCompiler.proofSelfInSingleton", "nbg", "Self-membership in singleton: Set(x) -> x in {x}"),
     "proofSelfInSucc": ("NBGCompiler.proofSelfInSucc", "nbg", "Self-membership in ordinal successor: Set(x) -> x in Succ(x)"),
     "proofSubSucc": ("NBGCompiler.proofSubSucc", "nbg", "Subclass in ordinal successor: Set(x) -> x c= Succ(x)"),

@@ -202,4 +202,43 @@ struct
           )
         end))
 
+  (* Theorem: Dunaev Tagged Pair Injectivity for Arbitrary Classes:            *)
+  (*   forall A B C D:Class. [A, B]_D = [C, D]_D -> (A = C /\ B = D)           *)
+  (* Derived from the projection axioms plus Leibniz rewriting; this is the   *)
+  (* property that Kuratowski pairs lose on proper classes.                   *)
+  val proofDunaevPairInjectivity : Expr =
+    ETLam ("A", ClassSort,
+      ETLam ("B", ClassSort,
+        ETLam ("C", ClassSort,
+          ETLam ("D", ClassSort,
+            ELam ("h",
+              TEq (CDunaevPair (FVar "A", FVar "B"),
+                   CDunaevPair (FVar "C", FVar "D")),
+              let
+                val pAB = CDunaevPair (FVar "A", FVar "B")
+                val pCD = CDunaevPair (FVar "C", FVar "D")
+                val projAB = EAxDunaevPairProj (FVar "A", FVar "B")
+                val projCD = EAxDunaevPairProj (FVar "C", FVar "D")
+                (* A = pr1([A,B]) = pr1([C,D]) = C *)
+                val eqA =
+                  ETrans (
+                    ESym (EFst projAB),
+                    ETrans (
+                      ERewrite (EVar "h", "u",
+                        TEq (CPr1 pAB, CPr1 (FVar "u")),
+                        ERefl (CPr1 pAB)),
+                      EFst projCD))
+                (* B = pr2([A,B]) = pr2([C,D]) = D *)
+                val eqB =
+                  ETrans (
+                    ESym (ESnd projAB),
+                    ETrans (
+                      ERewrite (EVar "h", "u",
+                        TEq (CPr2 pAB, CPr2 (FVar "u")),
+                        ERefl (CPr2 pAB)),
+                      ESnd projCD))
+              in
+                EPair (eqA, eqB)
+              end)))))
+
 end;
