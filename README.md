@@ -57,6 +57,10 @@ encoding:
 
 Kuratowski `OPair` remains available only as a set-level encoding helper.
 
+The generated web manual includes all 16 surface theorems in its
+**NBG Propositions-as-Types** appendix, and the publication PDFs contain the
+same table.
+
 ## Trusted Checker
 
 The `newchecker.ML` public path rejects the untrusted `PCheat_prf` placeholder:
