@@ -9525,6 +9525,10 @@ struct
     case p of
       PCheat_prf _ =>
         raise (excErr "derive: PCheat_prf is an untrusted placeholder and cannot be checked")
+    | PS1_prf _ =>
+        raise (excErr "derive: PS1_prf is an unsupported legacy constructor")
+    | PHenkin_prf _ =>
+        raise (excErr "derive: PHenkin_prf is an unsupported legacy constructor")
     | PWeakening_prf (A,p1) => Weakening_Stmt_Expression A (derive p1)
     | PWeak_prf      (l,p1) => Weak_Stmt_Expression      l (derive p1)
     | PInCtx_prf     (l,p1) => InCtx_Stmt_Expression     l (derive p1)
@@ -9582,6 +9586,10 @@ struct
     case p of
       PCheat_prf _ =>
         raise (excErr "slow_check: PCheat_prf is an untrusted placeholder and cannot be checked")
+    | PS1_prf _ =>
+        raise (excErr "slow_check: PS1_prf is an unsupported legacy constructor")
+    | PHenkin_prf _ =>
+        raise (excErr "slow_check: PHenkin_prf is an unsupported legacy constructor")
     | PWeakening_prf (A,p1) => Weakening A (check p1)
     | PWeak_prf      (l,p1) => Weak      l (check p1)
     | PInCtx_prf     (l,p1) => InCtx     l (check p1)
@@ -9734,6 +9742,10 @@ fun Thm_toPrf (thm:Thm) : Prf =
   case p of
     PCheat_prf _ =>
       raise (excErr "checkPlus: PCheat_prf is an untrusted placeholder and cannot be checked")
+  | PS1_prf _ =>
+      raise (excErr "checkPlus: PS1_prf is an unsupported legacy constructor")
+  | PHenkin_prf _ =>
+      raise (excErr "checkPlus: PHenkin_prf is an unsupported legacy constructor")
   | PA0_prf v => (A0 v, [])
 (*  | CA1_prf (c,f1,f2) => A1 c f1 f2 (* Ctx.Expression * Truth.Expression * Truth_Expression*)
   | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* Ctx.Expression * Truth.Expression * Truth.Expression * Truth_Expression*)

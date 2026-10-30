@@ -124,6 +124,11 @@ val _ = (let val _ = ThmWithPrf.cheat Fau ctx0 (EInject (HQuote top))
          in raise Fail "cheat produced a theorem" end)
         handle excErr _ => ();
 
+(* Unsupported legacy constructor must fail explicitly, not with Match. *)
+val _ = (let val _ = ThmWithPrf.derive (Prf_id (PHenkin_prf (Prf_id (PA0_prf x))))
+         in raise Fail "derive accepted PHenkin_prf" end)
+        handle excErr _ => ();
+
 (* TKT-002: substitution through every core set constructor. *)
 fun checkClass name actual expected =
   case actual of

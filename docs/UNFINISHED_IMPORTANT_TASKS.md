@@ -78,7 +78,9 @@ completeness.
 **Status (2026-10-30): the `PCheat_prf` escape hatch is closed.** `ThmWithPrf.cheat`
 now raises, and `derive`, `check`, `slow_check`, and `checkPlus` all reject
 `PCheat_prf` with an explicit untrusted-placeholder error. TKT-008's regression
-test covers all four entry points.
+test covers all four entry points. The unsupported legacy constructors
+`PS1_prf` and `PHenkin_prf` are also rejected explicitly instead of crashing with
+a non-exhaustive `Match`.
 
 **Next action:** audit which of the remaining WIP branches are reachable from the
 active surface pipeline; either implement or make the failure explicit and ticket
