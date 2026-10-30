@@ -199,3 +199,15 @@ theorem dunaev_pair_injective :
                 )
               )
             );
+
+(* 17. Dunaev Cartesian Product Elimination *)
+theorem dunaev_cartesian_elim :
+  forall (A : Class). forall (B : Class). forall (p : Class).
+    (p in { q | exists (u : Set). exists (v : Set). (u in A /\ v in B) /\ q = [u, v]_D } ->
+     exists (u : Set). exists (v : Set). (u in A /\ v in B) /\ p = [u, v]_D)
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (p : Class) =>
+        fn (h : p in { q | exists (u : Set). exists (v : Set). (u in A /\ v in B) /\ q = [u, v]_D }) =>
+          snd(fst(compr(q. exists (u : Set). exists (v : Set). (u in A /\ v in B) /\ q = [u, v]_D, p)) h);

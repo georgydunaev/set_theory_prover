@@ -286,3 +286,7 @@ class_sub_succ:
 dunaev_pair_injective:
     (forall A:Class. (forall B:Class. (forall C:Class. (forall D:Class. ([A, B]_D = [C, D]_D -> (A = C /\ B = D))))))
     proof AST size: 26 (normalized: 26)
+
+dunaev_cartesian_elim:
+    (forall A:Class. (forall B:Class. (forall p:Class. (p in { q | (exists u:Set. (exists v:Set. ((u in A /\ v in B) /\ q = [u, v]_D))) } -> (exists u:Set. (exists v:Set. ((u in A /\ v in B) /\ p = [u, v]_D)))))))
+    proof AST size: 9 (normalized: 9)
