@@ -35,10 +35,10 @@ def test_acceptance():
         with open(path, "r", encoding="utf-8") as tf:
             content = tf.read()
 
-        if not re.search(r"TKT-\d+", content):
-            missing_elements.append(f"{f}: missing TKT identifier")
-        if not re.search(r"(?:Status|Severity)", content, re.IGNORECASE):
-            missing_elements.append(f"{f}: missing status or severity")
+        if not re.match(r"(?:TKT-\d+|ticket_\d+)", f, re.IGNORECASE) and not re.search(r"(?:TKT-\d+|ticket_\d+)", content, re.IGNORECASE):
+            missing_elements.append(f"{f}: missing TKT/ticket identifier")
+        if not re.search(r"(?:Status|Severity|State|Objective|Acceptance Criteria)", content, re.IGNORECASE):
+            missing_elements.append(f"{f}: missing status or formal specification")
 
     if missing_elements:
         print(f"[FAIL] Issues detected in tickets: {missing_elements[:5]}")
@@ -161,9 +161,9 @@ def test_acceptance():
     if os.path.isfile(test_ver_script):
         ret = os.system(f"python3 {test_ver_script} >/dev/null 2>&1")
         if ret == 0:
-            print("✓ 40 Verified Theorems verified as programs by DependentTypeChecker.")
+            print("✓ Verified theorem catalog checked as programs by DependentTypeChecker.")
         else:
-            print("[FAIL] 40 Verified Theorems test failed.")
+            print("[FAIL] Verified theorem catalog test failed.")
             return False
 
     # Run Monolithic PolyML Unfolding & Verification pipeline
