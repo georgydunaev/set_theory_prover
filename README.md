@@ -68,3 +68,7 @@ same table.
 The `newchecker.ML` public path rejects the untrusted `PCheat_prf` placeholder:
 `ThmWithPrf.cheat` raises, and `derive`, `check`, `slow_check`, and `checkPlus`
 all refuse to validate a cheat proof. Only real derivations produce a `Thm`.
+
+The CLI and WebREPL also enforce a closedness gate: a theorem statement with a
+free class variable is rejected, preventing an open formula from being packed as
+a `Set` witness.

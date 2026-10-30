@@ -3,7 +3,7 @@
 **Audit date:** 2026-10-30  
 **Baseline verified in this session:**
 
-- `python3 -m unittest discover -s tests -p 'test_*.py'` → **114 tests OK**
+- `python3 -m unittest discover -s tests -p 'test_*.py'` → **115 tests OK**
 - `bash build.sh` → **all six stages PASS** (PolyML kernel, HTML/PDF catalog, anchors, tests, secret scan)
 - `python3 tests/acceptance_stp.py` → **all acceptance gates PASS** (676 tickets checked)
 - `dist/obelisk_unfolded.ML` → **42/42 dependent theorems**, monolith compiles in Poly/ML
@@ -90,6 +90,23 @@ it.
 
 ---
 
+## P1 — Kernel free-variable set heuristic (mitigated at the API boundary)
+
+`NBGCompiler.isKnownSetTerm` treats an unbound `FVar` as a set:
+
+```sml
+| NONE => true
+```
+
+That is unsound for an open formula: a free class variable `Y` could be a proper
+class, yet `ETApp`/`EPack` may accept it as a `Set` witness. The CLI and WebREPL
+now enforce a closedness gate on every verified theorem formula (and therefore
+reject the known exploit), but direct callers of `NBGSurfaceCompiler` remain
+exposed. The clean fix is a Tier-1 kernel edit changing the fallback to `false`
+and relying on `ctxProvesSet` for genuine set facts.
+
+---
+
 ## P2 — Incompleteness section (Löb / Gödel II)
 
 `program/types/demo.ML:166` and `:180` still mark the metalogical and
@@ -122,7 +139,7 @@ authoritative checker.
 
 - **7511** — modularize `newchecker.ML` into syntactic verification, typing, and
   axiom-discharge passes. This is a large refactor; do it behind a preserved
-  `newchecker.prev` and with the full 114-test suite.
+  `newchecker.prev` and with the full 115-test suite.
 - **7441** — proof timing telemetry in `obelisk_cli.py` (low mathematical value,
   useful for performance regressions).
 - **7528** — split the 9,000-line `mybot/local-gitlab/server.py` monolith (fleet

@@ -379,12 +379,24 @@ def cmd_compile(
           case rep of
             SurfaceCompileSuccess {{ theory, verifiedTheorems }} => (
               print ("SURFACE_COMPILE_SUCCESS=" ^ Int.toString (List.length verifiedTheorems) ^ "\\n");
-              List.app (fn {{ name, formula, proofSize, normalizedSize }} =>
-                print ("VERIFIED_ENTRY=" ^ name ^ "|" ^ Int.toString proofSize ^ "|" ^
-                       Int.toString normalizedSize ^ "|" ^ typeToString formula ^ "\\n")
-              ) verifiedTheorems;
-              {lp_snippet}
-              ()
+              let
+                val openTheorems =
+                  List.filter (fn {{ formula, ... }} => not (List.null (freeVarsType formula)))
+                    verifiedTheorems;
+              in
+                if List.null openTheorems then ()
+                else (
+                  List.app (fn {{ name, ... }} => print ("OPEN_THEOREM=" ^ name ^ "\\n")) openTheorems;
+                  print ("SURFACE_CLOSEDNESS_FAILURE=Theorem statement contains free class variables; a theorem must be a closed formula\\n");
+                  OS.Process.exit OS.Process.failure
+                );
+                List.app (fn {{ name, formula, proofSize, normalizedSize }} =>
+                  print ("VERIFIED_ENTRY=" ^ name ^ "|" ^ Int.toString proofSize ^ "|" ^
+                         Int.toString normalizedSize ^ "|" ^ typeToString formula ^ "\\n")
+                ) verifiedTheorems;
+                {lp_snippet}
+                ()
+              end
             )
           | SurfaceCompileFailure err => (
               print ("SURFACE_COMPILE_FAILURE=" ^ err ^ "\\n");
@@ -394,6 +406,9 @@ def cmd_compile(
         rc, out, err = run_polyml(sml_code)
         if rc != 0:
             for line in out.splitlines():
+                if line.startswith("SURFACE_CLOSEDNESS_FAILURE="):
+                    sys.stderr.write(f"[COMPILE ERROR] {line.split('=', 1)[1]}\n")
+                    return 1
                 if line.startswith("SURFACE_COMPILE_FAILURE="):
                     sys.stderr.write(f"[COMPILE ERROR] {line.split('=', 1)[1]}\n")
                     return 1

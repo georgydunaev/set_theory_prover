@@ -23,6 +23,7 @@ Tickets: 693 (negative On tests), 7442 (comprehension quantifier bounds),
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -149,6 +150,35 @@ OS.Process.exit OS.Process.success;
                 proc.stdout,
                 f"Surface case {name} was not rejected for the expected sort reason",
             )
+
+    def test_closedness_gate_rejects_free_class_variables(self):
+        """A theorem statement with a free class variable must not compile.
+
+        `Y` below is a free class variable; packing it as an existential Set
+        witness is unsound because `Y` could be a proper class.  The CLI gate
+        rejects the open theorem even though the kernel's older sort heuristic
+        would accept the raw term.
+        """
+        src = """
+theory NBG_Predicative;
+theorem bad_free_set : exists (y:Set). y = Y =
+  pack(Y, refl(Y), exists (y:Set). y = Y);
+"""
+        with tempfile.NamedTemporaryFile("w", suffix=".nbg", delete=False, encoding="utf-8") as f:
+            f.write(src)
+            path = f.name
+        try:
+            proc = subprocess.run(
+                [sys.executable, "obelisk_cli.py", "compile", path, "--json"],
+                cwd=REPO_DIR,
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+        finally:
+            os.unlink(path)
+        self.assertNotEqual(proc.returncode, 0, "Open theorem was accepted by the CLI")
+        self.assertIn("free class variables", proc.stderr + proc.stdout)
 
     def test_comprehension_quantifier_bounds_nbg_vs_mk(self):
         script = f"""
