@@ -48,7 +48,9 @@ python3 -m unittest /botworkspace/set_theory_prover/tests/test_verified_theorems
 The general class-level pair is the Dunaev tagged pair, not the Kuratowski
 encoding:
 
-- `Pair(A, B) = [A, B]_D`
+- `Pair(A, B) = [A, B]_D`, where
+  `[A,B]_D = mark(A,1) ∪ mark(B,2)` and the tags `1`, `2` are fixed
+  constants (not a bound variable).
 - `Func(F)` is stated with `[x, y]_D` membership
 - `NBGTactics.proofDunaevPairInjectivity` proves
   `[A,B]_D = [C,D]_D -> (A = C /\ B = D)`
