@@ -60,11 +60,6 @@ and function interface:
 Kuratowski `OPair` remains only as a set-level encoding helper, never as the
 general class pair.
 
-**Next action:** keep the historical approach intact (multi-approach mandate) but
-add an explicit `DunaevPair` counterpart and mark the Kuratowski entry as
-"set-only / deprecated for proper classes", or gate it behind a `Set(a) /\ Set(b)`
-precondition. Do not silently claim it works for arbitrary classes.
-
 ---
 
 ## P1 — `newchecker.ML` incomplete expression paths
@@ -80,8 +75,14 @@ The current test suite exercises the quoted paths, so these do not fail today.
 They matter for the multi-approach checker and for antiquotation/substitution
 completeness.
 
-**Next action:** audit which of these are reachable from the active surface
-pipeline; either implement or make the failure explicit and ticket it.
+**Status (2026-10-30): the `PCheat_prf` escape hatch is closed.** `ThmWithPrf.cheat`
+now raises, and `derive`, `check`, `slow_check`, and `checkPlus` all reject
+`PCheat_prf` with an explicit untrusted-placeholder error. TKT-008's regression
+test covers all four entry points.
+
+**Next action:** audit which of the remaining WIP branches are reachable from the
+active surface pipeline; either implement or make the failure explicit and ticket
+it.
 
 ---
 

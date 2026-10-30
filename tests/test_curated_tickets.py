@@ -113,6 +113,17 @@ val _ = (let val _ = ThmWithPrf.checkPlus 0
          in raise Fail "checkPlus accepted PCheat_prf" end)
         handle excErr _ => ();
 
+(* The public derive/check/cheat path must reject the same placeholder. *)
+val _ = (let val _ = ThmWithPrf.derive (Prf_id (PCheat_prf cheatStmt))
+         in raise Fail "derive accepted PCheat_prf" end)
+        handle excErr _ => ();
+val _ = (let val _ = ThmWithPrf.check (Prf_id (PCheat_prf cheatStmt))
+         in raise Fail "check accepted PCheat_prf" end)
+        handle excErr _ => ();
+val _ = (let val _ = ThmWithPrf.cheat Fau ctx0 (EInject (HQuote top))
+         in raise Fail "cheat produced a theorem" end)
+        handle excErr _ => ();
+
 (* TKT-002: substitution through every core set constructor. *)
 fun checkClass name actual expected =
   case actual of

@@ -56,3 +56,9 @@ encoding:
   `dunaev_pair_injective`
 
 Kuratowski `OPair` remains available only as a set-level encoding helper.
+
+## Trusted Checker
+
+The `newchecker.ML` public path rejects the untrusted `PCheat_prf` placeholder:
+`ThmWithPrf.cheat` raises, and `derive`, `check`, `slow_check`, and `checkPlus`
+all refuse to validate a cheat proof. Only real derivations produce a `Thm`.

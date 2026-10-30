@@ -9465,7 +9465,12 @@ struct
 (*  fun last ((s,p):Thm) = (s,Prf_id p);*)
   (*fun app4 (fs,fp) ((s,p):Thm) = ((fs a1 a2 a3 s),(fp p)); NO, IDEA IS FUTILE*)
 (*GOOD*)
-  fun cheat wau l f : Thm = (cheat_Stmt_Expression wau l f, cheat_prf wau l f);
+  (* The untrusted development escape hatch is disabled.  A theorem may only
+     be obtained through a real derivation; `PCheat_prf` is rejected by
+     `derive`, `check`, `slow_check`, and `checkPlus`. *)
+  fun cheat (_ : Theory.Expression) (_ : Ctx.Expression)
+            (_ : Truth.Expression expression) : Thm =
+    raise (excErr "ThmWithPrf.cheat: untrusted development rule is disabled")
 (*  freezes!
   val cheat = par3 (cheat_Stmt_Expression, cheat_prf);
 *)
@@ -9518,7 +9523,8 @@ struct
   (* derivation *)
   fun derive (Prf_id p:Prf) : Stmt.Expression =
     case p of
-      PCheat_prf (EInject (HA (ApStmt (wau, l, f)))) => (print_endl "cheater"; cheat_Stmt_Expression wau l f) (*raise (excErr "PCheat_prf")*)
+      PCheat_prf _ =>
+        raise (excErr "derive: PCheat_prf is an untrusted placeholder and cannot be checked")
     | PWeakening_prf (A,p1) => Weakening_Stmt_Expression A (derive p1)
     | PWeak_prf      (l,p1) => Weak_Stmt_Expression      l (derive p1)
     | PInCtx_prf     (l,p1) => InCtx_Stmt_Expression     l (derive p1)
@@ -9574,10 +9580,8 @@ struct
   (** OLD DEFINITION OF "check": **)
   fun slow_check (Prf_id p:Prf) : Thm =
     case p of
-      PCheat_prf (EInject (HA (ApStmt (Fau, l, A)))) => (
-        print_endl "cheater";
-        cheat Fau l A
-      ) (*raise (excErr "PCheat_prf")*)
+      PCheat_prf _ =>
+        raise (excErr "slow_check: PCheat_prf is an untrusted placeholder and cannot be checked")
     | PWeakening_prf (A,p1) => Weakening A (check p1)
     | PWeak_prf      (l,p1) => Weak      l (check p1)
     | PInCtx_prf     (l,p1) => InCtx     l (check p1)
