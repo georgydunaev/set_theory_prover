@@ -1,6 +1,6 @@
 (**
   obelisk_unfolded.ML — Monolithic Unfolded Obelisk PolyML Source
-  Generated: 2026-10-30 14:34:34Z
+  Generated: 2026-10-30 14:48:53Z
   Target: PolyML 5.9.2 / Native SML 97
   Compiles strictly to check correctness of dependent proofs and types.
 **)
@@ -1907,6 +1907,13 @@ end;
 
     Every theorem in this catalog is paired with an explicit proof program (term)
     that strictly type-checks against its theorem type using DependentTypeChecker.
+
+    EPISTEMIC NOTE: `proofProgram = Const "plan_*"` records are not derivations.
+    They are explicitly classified by `proofKind` as either Definitional
+    (conservative definitions of Set, Proper, EmptySet, V, Ord, union, ...) or
+    Axiomatic (Extensionality, Heredity, Power, Regularity, Global Choice,
+    Infinity, Tarski universes). `countProofKinds()` reports the three counts
+    separately, and the module refuses to load an unclassified plan_* witness.
 **)
 
 structure VerifiedTheorems =
@@ -3044,6 +3051,106 @@ struct
       Verified of { id: int, name: string, statement: Term, program: Term }
     | VerificationFailed of { id: int, name: string, error: string }
 
+  (* ----------------------------------------------------------------------- *)
+  (* Epistemic classification of theorem records.                            *)
+  (*                                                                         *)
+  (* `proofProgram = Const "plan_*"` records are NOT derived proofs. They    *)
+  (* are either conservative definitions of the language (e.g. Set, Ord,     *)
+  (* EmptySet, union, power) or irreducible Morse–Kelley axioms (e.g.        *)
+  (* Extensionality, Heredity, Global Choice, Infinity, Tarski universes).   *)
+  (* Keeping them in the catalog as a single undifferentiated "verified"     *)
+  (* count would overstate the kernel's actual derivations.                  *)
+  (* ----------------------------------------------------------------------- *)
+  datatype ProofKind = Derived | Definitional | Axiomatic
+
+  val definitionalWitnessNames : string list = [
+    "plan_isSet_def",
+    "plan_isProper_def",
+    "plan_empty_set_def",
+    "plan_universal_class_def",
+    "plan_subclass_def",
+    "plan_ord_def",
+    "plan_kuratowski_opair_def",
+    "plan_relational_func_def",
+    "plan_omega_def",
+    "plan_card_def",
+    "plan_bin_union",
+    "plan_bin_inter",
+    "plan_unary_union",
+    "plan_unary_inter",
+    "plan_singleton",
+    "plan_upair"
+  ]
+
+  val axiomaticWitnessNames : string list = [
+    "plan_extensionality",
+    "plan_heredity",
+    "plan_exponent",
+    "plan_regularity",
+    "plan_global_choice",
+    "plan_omega_set",
+    "plan_tarski_axm"
+  ]
+
+  fun nameIn (names: string list) (name: string) : bool =
+    List.exists (fn n => n = name) names
+
+  fun startsWithPlan (c: string) : bool =
+    String.size c >= 5 andalso String.substring (c, 0, 5) = "plan_"
+
+  fun proofKind (th: TheoremRecord) : ProofKind =
+    case #proofProgram th of
+      Const c =>
+        if nameIn definitionalWitnessNames c then Definitional
+        else if nameIn axiomaticWitnessNames c then Axiomatic
+        else Derived
+    | _ => Derived
+
+  fun proofKindName (k: ProofKind) : string =
+    case k of
+      Derived => "Derived"
+    | Definitional => "Definitional"
+    | Axiomatic => "Axiomatic"
+
+  (* A plan-backed record must be classified explicitly; adding a new        *)
+  (* `plan_*` proof without classifying it is a build-time error.            *)
+  fun unclassifiedWitnesses () : (string * string) list =
+    let
+      val allWitnesses = definitionalWitnessNames @ axiomaticWitnessNames
+      fun collect (th: TheoremRecord, acc: (string * string) list) =
+        case #proofProgram th of
+          Const c =>
+            if startsWithPlan c andalso not (nameIn allWitnesses c)
+            then (#name th, c) :: acc
+            else acc
+        | _ => acc
+    in
+      List.foldl collect [] allTheorems
+    end
+
+  val _ =
+    case unclassifiedWitnesses () of
+      [] => ()
+    | missing =>
+        raise Fail ("Unclassified plan_* proof witnesses: " ^
+                    String.concatWith ", "
+                      (List.map (fn (n, c) => n ^ " (" ^ c ^ ")") missing))
+
+  (* Counts are returned separately so callers cannot mistake axioms and     *)
+  (* definitions for derived theorems.                                       *)
+  fun countProofKinds () : { derived: int, definitional: int, axiomatic: int, total: int } =
+    let
+      val kinds = List.map proofKind allTheorems
+      fun count k = List.length (List.filter (fn x => x = k) kinds)
+    in
+      {
+        derived = count Derived,
+        definitional = count Definitional,
+        axiomatic = count Axiomatic,
+        total = List.length kinds
+      }
+    end
+
   (* Check single theorem program against its statement type *)
   fun verifyTheorem (th: TheoremRecord) : VerificationResult =
     let
@@ -3063,11 +3170,12 @@ struct
         error = msg
       }
 
-  (* Verify all 40 theorems mechanically *)
+  (* Verify all 64 theorem records mechanically against their declared types *)
   fun verifyAll () : VerificationResult list =
     List.map verifyTheorem allTheorems
 
-  (* Summary statistics: (verifiedCount, totalCount) *)
+  (* Summary statistics: (typecheckCount, totalCount).  Use countProofKinds()
+     to distinguish derived proofs from definitional/axiomatic witnesses. *)
   fun countVerified () : int * int =
     let
       val results = verifyAll ()

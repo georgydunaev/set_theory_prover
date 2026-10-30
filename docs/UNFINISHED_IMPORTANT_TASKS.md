@@ -3,7 +3,7 @@
 **Audit date:** 2026-10-30  
 **Baseline verified in this session:**
 
-- `python3 -m unittest discover -s tests -p 'test_*.py'` → **112 tests OK**
+- `python3 -m unittest discover -s tests -p 'test_*.py'` → **113 tests OK**
 - `bash build.sh` → **all six stages PASS** (PolyML kernel, HTML/PDF catalog, anchors, tests, secret scan)
 - `python3 tests/acceptance_stp.py` → **all acceptance gates PASS** (676 tickets checked)
 - `dist/obelisk_unfolded.ML` → **42/42 dependent theorems**, monolith compiles in Poly/ML
@@ -17,32 +17,21 @@ green test suite for full foundational completeness.
 
 ## P1 — Epistemic soundness of `program/verified_theorems.ML`
 
-`globalTheoremContext` still contains **23 `plan_*` entries** used as proof programs:
+`globalTheoremContext` contains **23 `plan_*` entries**. They are a mixture of:
 
-```
-plan_isSet_def, plan_isProper_def, plan_empty_set_def, plan_universal_class_def,
-plan_subclass_def, plan_extensionality, plan_heredity, plan_exponent,
-plan_regularity, plan_ord_def, plan_global_choice,
-plan_kuratowski_opair_def, plan_relational_func_def,
-plan_omega_def, plan_omega_set, plan_card_def, plan_tarski_axm,
-plan_bin_union, plan_bin_inter, plan_unary_union, plan_unary_inter,
-plan_singleton, plan_upair
-```
-
-They are a mixture of:
-
-- **Definitional axioms** (`isSet`, `Proper`, `EmptySet`, `V`, `Subset`, `Ord`,
-  `Card`, pair/union/intersection/singleton operations, `omega` definition).
-  These cannot be derived without a definitional unfolding environment (delta
-  rules) for the dependent checker; they should be labelled as definitions.
+- **Conservative definitions** (`isSet`, `Proper`, `EmptySet`, `V`, `Subset`,
+  `Ord`, `Card`, pair/union/intersection/singleton operations, `omega`).
 - **Genuine MK axioms** (Extensionality, Heredity, Power/Exponent, Regularity,
-  Global Choice, Infinity, Tarski universe). These are legitimate assumptions but
-  must be named `ax_*` and labelled as axioms, never displayed as "verified
-  theorems".
+  Global Choice, Infinity, Tarski universe).
 
-**Next action:** add a `kind` field (`Definition | Axiom | Theorem`) to
-`TheoremRecord`, classify all 23 entries, and make the CLI/catalog summary report
-the three counts separately. This is a truthfulness fix, not a proof search.
+**Status (2026-10-30):** the catalog now classifies every plan witness as
+`Definitional` or `Axiomatic` via `VerifiedTheorems.proofKind`. `countProofKinds()`
+reports **41 derived / 16 definitional / 7 axiomatic / 64 total**, and the module
+refuses to load an unclassified `plan_*` witness. The new regression test
+`test_plan_witness_classification_is_exhaustive` locks these counts. The remaining
+work is to derive any definitional entries that can be eliminated by a delta rule,
+and to surface the three counts in the CLI/catalog summary instead of a single
+"verified" number.
 
 ---
 
@@ -122,7 +111,7 @@ authoritative checker.
 
 - **7511** — modularize `newchecker.ML` into syntactic verification, typing, and
   axiom-discharge passes. This is a large refactor; do it behind a preserved
-  `newchecker.prev` and with the full 112-test suite.
+  `newchecker.prev` and with the full 113-test suite.
 - **7441** — proof timing telemetry in `obelisk_cli.py` (low mathematical value,
   useful for performance regressions).
 - **7528** — split the 9,000-line `mybot/local-gitlab/server.py` monolith (fleet

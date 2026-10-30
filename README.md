@@ -23,3 +23,22 @@ bash /botworkspace/set_theory_prover/build.sh
 # Run unit tests
 python3 -m unittest discover -s /botworkspace/set_theory_prover/tests -p "test_*.py"
 ```
+
+## Epistemic Status of the Theorem Catalog
+
+`program/verified_theorems.ML` contains 64 theorem records. They are **not all
+derived proofs**, and the kernel now says so explicitly (counts as of 2026-10-30):
+
+| Kind | Count | Meaning |
+|---|---:|---|
+| Derived | 41 | Closed proof terms checked by `DependentTypeChecker`. |
+| Definitional | 16 | Conservative definitions (`Set`, `Ord`, `EmptySet`, pairs, union, ...), represented by `plan_*` witnesses. |
+| Axiomatic | 7 | Irreducible Morse–Kelley axioms (Extensionality, Heredity, Power, Regularity, Global Choice, Infinity, Tarski universes). |
+
+`VerifiedTheorems.countProofKinds()` returns these counts, and the module refuses
+to load if a new `plan_*` proof witness is not classified. Run the exhaustive
+classification test with:
+
+```bash
+python3 -m unittest /botworkspace/set_theory_prover/tests/test_verified_theorems.py
+```

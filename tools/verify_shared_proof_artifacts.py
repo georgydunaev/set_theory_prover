@@ -29,7 +29,7 @@ def verify_theorems_ml():
     if len(thm_defs) < 40:
         return False, f"Expected at least 40 theorems in verified_theorems.ML, found {len(thm_defs)}"
 
-    return True, f"Found {len(thm_defs)} formal theorem records strictly verified as programs."
+    return True, f"Found {len(thm_defs)} formal theorem records (derived proofs plus classified definitional/axiomatic witnesses)."
 
 def verify_site_theorems():
     if not os.path.isdir(SITE_ROOT):

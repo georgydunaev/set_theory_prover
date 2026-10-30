@@ -173,6 +173,7 @@ python3 -m unittest discover -s "${REPO_DIR}/tests" -p "test_soundness_audit.py"
 python3 -m unittest discover -s "${REPO_DIR}/tests" -p "test_cakeml_compatibility.py"
 python3 -m unittest discover -s "${REPO_DIR}/tests" -p "test_side_condition_evaluator.py"
 python3 -m unittest discover -s "${REPO_DIR}/tests" -p "test_nbg_kernel_soundness_bounds.py"
+python3 -m unittest discover -s "${REPO_DIR}/tests" -p "test_verified_theorems.py"
 python3 "${SITE_DIR}/tests/test_proof_regression.py"
 
 echo -e "  ${GREEN}✓ Core unit tests: PASS${RESET}"

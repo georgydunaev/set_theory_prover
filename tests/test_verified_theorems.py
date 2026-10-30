@@ -1,18 +1,24 @@
 #!/usr/bin/env python3
 """
-tests/test_verified_theorems.py — Automated Verification of 40 Theorems as Programs.
+tests/test_verified_theorems.py — Automated Verification of Theorem Records as Programs.
 
 Foundational Invariants:
   - Ground truth: program/types/foundations.ML & program/newchecker.ML
   - Every theorem must have a program (proof term) that type-checks.
   - "It is not okay, to say that something is verified, unless you have a program with such type."
-  - Independent bidirectional dependent type checker mechanically checks all 40 theorems.
+  - Independent bidirectional dependent type checker mechanically checks the 42
+    historical theorem records; the ML catalog additionally separates genuinely
+    derived proofs (41) from conservative definitions (16) and MK axioms (7).
 """
 
 import os
+import subprocess
+import sys
 import unittest
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(REPO_DIR, "tools"))
+from run_ml_safe import get_poly_bin  # noqa: E402
 
 # =============================================================================
 # Python Semantic Model of DependentSyntax & DependentTypeChecker
@@ -500,6 +506,52 @@ class TestVerifiedTheorems(unittest.TestCase):
         self.assertIn("allTheorems", content)
         self.assertIn("verifyAll", content)
         self.assertIn("countVerified", content)
+        self.assertIn("countProofKinds", content)
+        self.assertIn("datatype ProofKind", content)
+
+    def test_plan_witness_classification_is_exhaustive(self):
+        """Axioms, definitions, and derived theorems must be counted separately.
+
+        `proofProgram = Const "plan_*"` is not a derivation.  The ML catalog
+        classifies every such witness as either Definitional or Axiomatic and
+        refuses to load if a new unclassified plan_* witness is introduced.
+        """
+        poly_bin = get_poly_bin()
+        if not poly_bin:
+            self.skipTest("PolyML binary is not available")
+
+        script = f"""
+        use "{os.path.join(REPO_DIR, 'program', 'dependent_syntax.ML')}";
+        use "{os.path.join(REPO_DIR, 'program', 'dependent_lexer.ML')}";
+        use "{os.path.join(REPO_DIR, 'program', 'dependent_parser.ML')}";
+        use "{os.path.join(REPO_DIR, 'program', 'dependent_eval.ML')}";
+        use "{os.path.join(REPO_DIR, 'program', 'dependent_typechecker.ML')}";
+        use "{os.path.join(REPO_DIR, 'program', 'verified_theorems.ML')}";
+        open VerifiedTheorems;
+        val c = countProofKinds ();
+        val _ = print ("KIND_COUNTS " ^ Int.toString (#derived c) ^ " " ^
+                       Int.toString (#definitional c) ^ " " ^
+                       Int.toString (#axiomatic c) ^ " " ^
+                       Int.toString (#total c) ^ "\\n");
+        val _ =
+          if List.null (unclassifiedWitnesses ()) andalso
+             #total c = List.length allTheorems andalso
+             #derived c + #definitional c + #axiomatic c = #total c
+          then print "KIND_CLASSIFICATION_OK\\n"
+          else raise Fail "unclassified or inconsistent proof kinds";
+        OS.Process.exit OS.Process.success;
+        """
+        proc = subprocess.run(
+            [poly_bin, "-q", "--error-exit", "--eval", script],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=30,
+            cwd=REPO_DIR,
+        )
+        self.assertEqual(proc.returncode, 0, f"PolyML failed:\n{proc.stdout}\n{proc.stderr}")
+        self.assertIn("KIND_CLASSIFICATION_OK", proc.stdout)
+        self.assertIn("KIND_COUNTS 41 16 7 64", proc.stdout)
 
     def test_verified_theorems_odl_exists(self):
         path = os.path.join(REPO_DIR, "examples", "verified_theorems.odl")
@@ -509,8 +561,8 @@ class TestVerifiedTheorems(unittest.TestCase):
         self.assertIn("thm_01_A01", content)
         self.assertIn("thm_40_mathematical_induction", content)
 
-    def test_all_40_theorems_pass_checker(self):
-        """Mechanically check every single one of the 40 theorems against its proof program."""
+    def test_all_42_theorem_records_typecheck(self):
+        """Mechanically type-check the 42 historical theorem records against their proof programs."""
         theorems = [
             # 1. A01
             (1, "thm_A01",
@@ -770,7 +822,8 @@ class TestVerifiedTheorems(unittest.TestCase):
                 self.fail(f"Theorem #{tid} ({name}) failed type checking: {e}")
 
         self.assertEqual(verified_count, 42)
-        print(f"\n[PASS] Verified {verified_count}/42 theorems strictly as programs via DependentTypeChecker.")
+        print(f"\n[PASS] Type-checked {verified_count}/42 historical theorem records "
+              f"(29 derived here; 13 are separately classified definition/axiom witnesses in the ML catalog).")
 
     def test_checker_soundness_rejects_bogus_proof(self):
         """Checker must reject invalid programs that don't match the theorem type."""
