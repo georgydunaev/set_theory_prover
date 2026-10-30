@@ -218,3 +218,71 @@ License: All rights reserved.©
 6.03) Thm. Gödel's Second Incompleteness Theorem:
            Q, [] ⊢ ¬(T, [] ⊢ ⊥) → ¬(T, [] ⊢ ¬(T, [] ⊢ ⊥))
            Side condition: T, Q : Theory
+
+
+Appendix: NBG Propositions-as-Types Standard Library
+====================================================================
+
+empty_class_no_elements:
+    (forall z:Class. (z in { x | _|_ } -> _|_))
+    proof AST size: 7 (normalized: 7)
+
+empty_class_is_subclass:
+    (forall X:Class. (forall z:Class. (z in { x | _|_ } -> z in X)))
+    proof AST size: 8 (normalized: 8)
+
+universal_class_characterization:
+    (forall z:Class. ((z in { x | Top } -> Set(z)) /\ (Set(z) -> z in { x | Top })))
+    proof AST size: 15 (normalized: 15)
+
+russell_class_is_not_a_set:
+    (Set({ x | (x in x -> _|_) }) -> _|_)
+    proof AST size: 19 (normalized: 32)
+
+binary_inter_comm:
+    (forall A:Class. (forall B:Class. (forall z:Class. (z in { x | (x in A /\ x in B) } -> z in { x | (x in B /\ x in A) }))))
+    proof AST size: 26 (normalized: 26)
+
+binary_union_comm:
+    (forall A:Class. (forall B:Class. (forall z:Class. (z in { x | (x in A \/ x in B) } -> z in { x | (x in B \/ x in A) }))))
+    proof AST size: 23 (normalized: 23)
+
+class_diff_subclass_left:
+    (forall A:Class. (forall B:Class. (forall z:Class. (z in { x | (x in A /\ (x in B -> _|_)) } -> z in A))))
+    proof AST size: 10 (normalized: 10)
+
+class_eq_sym:
+    (forall X:Class. (forall Y:Class. (X = Y -> Y = X)))
+    proof AST size: 6 (normalized: 6)
+
+class_eq_trans:
+    (forall X:Class. (forall Y:Class. (forall Z:Class. ((X = Y /\ Y = Z) -> X = Z))))
+    proof AST size: 9 (normalized: 9)
+
+quantifier_swap:
+    ((exists y:Set. (forall x:Set. x in y)) -> (forall x:Set. (exists y:Set. x in y)))
+    proof AST size: 7 (normalized: 7)
+
+dunaev_tagged_pair_projections:
+    (forall A:Class. (forall B:Class. (pr1([A, B]_D) = A /\ pr2([A, B]_D) = B)))
+    proof AST size: 3 (normalized: 3)
+
+cantor_diagonal_theorem:
+    (forall R:Class. (forall c:Set. (Set(c) -> (((c in { x | ([x, x]_D in R -> _|_) } -> [c, c]_D in R) /\ ([c, c]_D in R -> c in { x | ([x, x]_D in R -> _|_) })) -> _|_))))
+    proof AST size: 28 (normalized: 50)
+
+self_in_singleton:
+    (forall x:Class. (Set(x) -> x in { u | u = x }))
+    proof AST size: 8 (normalized: 8)
+
+self_in_succ:
+    (forall x:Class. (Set(x) -> x in { u | (u in x \/ u = x) }))
+    proof AST size: 9 (normalized: 9)
+
+class_sub_succ:
+    (forall x:Class. (forall z:Class. (z in x -> z in { u | (u in x \/ u = x) })))
+    proof AST size: 12 (normalized: 12)
+
+dunaev_pair_injective:
+    (forall A:Class. (forall B:Class. (forall C:Class. (forall D:Class. ([A, B]_D = [C, D]_D -> (A = C /\ B = D))))))
+    proof AST size: 26 (normalized: 26)

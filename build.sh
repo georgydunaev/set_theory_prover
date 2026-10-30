@@ -106,6 +106,7 @@ fi
 # Runs the automated generator to compile theory_database.json into HTML & PDFs.
 echo -e "\n${BOLD}[Stage 3/6] Compiling HTML Manual, Metatheory, and PDFs...${RESET}"
 
+python3 "${TOOLS_DIR}/generate_nbg_library.py"
 python3 "${TOOLS_DIR}/systematic_catalog_generator.py"
 
 # Verify all generated artifacts exist on disk
