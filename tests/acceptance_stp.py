@@ -13,7 +13,7 @@ TICKETS_DIR = os.path.join(REPO_DIR, "tickets")
 
 def test_acceptance():
     print("=" * 70)
-    print("      OBELISK SET THEORY PROVER: 185-TICKET ACCEPTANCE SUITE")
+    print("      OBELISK SET THEORY PROVER: FULL ACCEPTANCE SUITE")
     print("=" * 70)
 
     if not os.path.isdir(TICKETS_DIR):
@@ -44,7 +44,7 @@ def test_acceptance():
         print(f"[FAIL] Issues detected in tickets: {missing_elements[:5]}")
         return False
 
-    print("✓ All 600 tickets properly structured with formal specifications.")
+    print(f"✓ All {ticket_count} tickets properly structured with formal specifications.")
 
     # Run kernel semantics unit tests
     test_semantics_script = os.path.join(REPO_DIR, "tools", "test_kernel_semantics.py")
@@ -247,7 +247,7 @@ def test_acceptance():
             return False
 
     print("=" * 70)
-    print("🎉 ALL ACCEPTANCE CRITERIA MET: 600/600 TICKETS VERIFIED (PASS)")
+    print(f"🎉 ALL ACCEPTANCE CRITERIA MET: {ticket_count} TICKETS CHECKED (PASS)")
     print("=" * 70)
     return True
 
