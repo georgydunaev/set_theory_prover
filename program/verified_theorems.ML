@@ -814,18 +814,18 @@ struct
     proofProgram =
       let
         val emptyInOmega =
-          App (Snd (App (Const "plan_omega_def", EmptySet)),
+          App (Snd (App (#proofProgram thm_44_omega_def, EmptySet)),
             Lam ("Q", TClass,
               Lam ("hIndQ", Ind (Var "Q"),
                 Fst (App (App (Const "ax_ind_elim", Var "Q"), Var "hIndQ")))))
         val stepInOmega =
           Lam ("y", TClass,
             Lam ("hyInOmega", In (Var "y") Omega,
-              App (Snd (App (Const "plan_omega_def", App (Const "SuccOrd", Var "y"))),
+              App (Snd (App (#proofProgram thm_44_omega_def, App (Const "SuccOrd", Var "y"))),
                 Lam ("Q", TClass,
                   Lam ("hIndQ", Ind (Var "Q"),
                     let
-                      val hyInQ = App (App (Fst (App (Const "plan_omega_def", Var "y")), Var "hyInOmega"), Var "Q")
+                      val hyInQ = App (App (Fst (App (#proofProgram thm_44_omega_def, Var "y")), Var "hyInOmega"), Var "Q")
                       val hyInQProof = App (hyInQ, Var "hIndQ")
                       val hStepQ = Snd (App (App (Const "ax_ind_elim", Var "Q"), Var "hIndQ"))
                     in
@@ -1105,7 +1105,7 @@ struct
     proofProgram =
       Lam ("X", TClass,
         Lam ("h", Forall "z" TClass (Impl (In (Var "z") (Var "X")) (Const "False")),
-          App (App (App (Const "plan_extensionality", Var "X"), EmptySet),
+          App (App (App (#proofProgram thm_27_ax_extensionality, Var "X"), EmptySet),
             Lam ("z", TClass,
               Pair (
                 Lam ("hz", In (Var "z") (Var "X"),
