@@ -528,6 +528,66 @@ def thm_empty_set_elim : ((X : Class) -> (((z : Class) -> ((eq Prop ((In z) X) t
   (X : Class => (h : ((z : Class) -> ((eq Prop ((In z) X) true) -> False)) => (((plan_extensionality X) EmptySet) (z : Class => (pair (hz : (eq Prop ((In z) X) true) => ((ax_false_elim (eq Prop ((In z) EmptySet) true)) ((h z) hz))) (hz : (eq Prop ((In z) EmptySet) true) => ((ax_false_elim (eq Prop ((In z) X) true)) ((ax_empty_no_elements z) hz))))))));
 
 // -----------------------------------------------------------------------------
+// Theorem 66: thm_every_set_in_v
+// -----------------------------------------------------------------------------
+def thm_every_set_in_v : ((x : Class) -> ((eq Prop (Set x) true) -> (eq Prop ((In x) V) true))) :=
+  (x : Class => (snd (((fst (plan_universal_class_def V)) (refl V)) x)));
+
+// -----------------------------------------------------------------------------
+// Theorem 67: thm_in_v_is_set
+// -----------------------------------------------------------------------------
+def thm_in_v_is_set : ((x : Class) -> ((eq Prop ((In x) V) true) -> (eq Prop (Set x) true))) :=
+  (x : Class => (fst (((fst (plan_universal_class_def V)) (refl V)) x)));
+
+// -----------------------------------------------------------------------------
+// Theorem 68: thm_emptyset_in_v
+// -----------------------------------------------------------------------------
+def thm_emptyset_in_v : (eq Prop ((In EmptySet) V) true) :=
+  (((x : Class => (snd (((fst (plan_universal_class_def V)) (refl V)) x))) EmptySet) ax_empty_set);
+
+// -----------------------------------------------------------------------------
+// Theorem 69: thm_omega_in_v
+// -----------------------------------------------------------------------------
+def thm_omega_in_v : (eq Prop ((In omega) V) true) :=
+  (((x : Class => (snd (((fst (plan_universal_class_def V)) (refl V)) x))) omega) plan_omega_set);
+
+// -----------------------------------------------------------------------------
+// Theorem 70: thm_power_omega_is_set
+// -----------------------------------------------------------------------------
+def thm_power_omega_is_set : (eq Prop (Set (Power omega)) true) :=
+  ((plan_exponent omega) plan_omega_set);
+
+// -----------------------------------------------------------------------------
+// Theorem 71: thm_singleton_self_in
+// -----------------------------------------------------------------------------
+def thm_singleton_self_in : ((a : Class) -> (eq Prop ((In a) (Singleton a)) true)) :=
+  (a : Class => ((snd ((plan_singleton a) a)) (refl a)));
+
+// -----------------------------------------------------------------------------
+// Theorem 72: thm_upair_left_in
+// -----------------------------------------------------------------------------
+def thm_upair_left_in : ((a : Class) -> ((b : Class) -> (eq Prop ((In a) ((UPair a) b)) true))) :=
+  (a : Class => (b : Class => ((snd (((plan_upair a) b) a)) (C : Prop => (fa : ((eq Class a a) -> C) => (fb : ((eq Class a b) -> C) => (fa (refl a))))))));
+
+// -----------------------------------------------------------------------------
+// Theorem 73: thm_upair_right_in
+// -----------------------------------------------------------------------------
+def thm_upair_right_in : ((a : Class) -> ((b : Class) -> (eq Prop ((In b) ((UPair a) b)) true))) :=
+  (a : Class => (b : Class => ((snd (((plan_upair a) b) b)) (C : Prop => (fa : ((eq Class b a) -> C) => (fb : ((eq Class b b) -> C) => (fb (refl b))))))));
+
+// -----------------------------------------------------------------------------
+// Theorem 74: thm_inter_subset_left
+// -----------------------------------------------------------------------------
+def thm_inter_subset_left : ((A : Class) -> ((B : Class) -> (eq Prop ((Subset ((BinInter A) B)) A) true))) :=
+  (A : Class => (B : Class => ((snd ((plan_subclass_def ((BinInter A) B)) A)) (z : Class => (hz : (eq Prop ((In z) ((BinInter A) B)) true) => (fst ((fst (((plan_bin_inter A) B) z)) hz)))))));
+
+// -----------------------------------------------------------------------------
+// Theorem 75: thm_inter_subset_right
+// -----------------------------------------------------------------------------
+def thm_inter_subset_right : ((A : Class) -> ((B : Class) -> (eq Prop ((Subset ((BinInter A) B)) B) true))) :=
+  (A : Class => (B : Class => ((snd ((plan_subclass_def ((BinInter A) B)) B)) (z : Class => (hz : (eq Prop ((In z) ((BinInter A) B)) true) => (snd ((fst (((plan_bin_inter A) B) z)) hz)))))));
+
+// -----------------------------------------------------------------------------
 // Theorem 101: thm_O1_empty_trans
 // -----------------------------------------------------------------------------
 def thm_O1_empty_trans : ((B : Class) -> ((eq Prop ((In B) EmptySet) true) -> (eq Prop ((Subset B) EmptySet) true))) :=

@@ -23,17 +23,17 @@ class TestDeduktiExportValidator(unittest.TestCase):
         res = validate_lp_file(lp_path)
         self.assertTrue(res["valid"], f"Validation errors in obelisk_theorems.lp: {res['errors']}")
         self.assertGreaterEqual(res["symbol_count"], 80)
-        self.assertGreaterEqual(res["def_count"], 76)  # 64 MK + 12 Ordinal theorems
+        self.assertGreaterEqual(res["def_count"], 87)  # 75 MK + 12 Ordinal theorems
 
     def test_nbg_compiler_certificates_lp_is_valid(self):
-        for fname in ("nbg_propositions_as_types.lp", "nbg_advanced_theorems.lp"):
+        for fname, min_defs in (("nbg_propositions_as_types.lp", 20), ("nbg_advanced_theorems.lp", 5)):
             lp_path = os.path.join(REPO_DIR, "export", fname)
             res = validate_lp_file(lp_path)
             self.assertTrue(
                 res["valid"], f"Validation errors in {fname}: {res['errors']}"
             )
             self.assertGreaterEqual(res["symbol_count"], 15)
-            self.assertGreaterEqual(res["def_count"], 5)
+            self.assertGreaterEqual(res["def_count"], min_defs)
 
     def test_detects_duplicate_symbols_and_undeclared_identifiers(self):
         bad_lp = """

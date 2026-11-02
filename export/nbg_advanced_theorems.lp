@@ -90,6 +90,13 @@ symbol nbg_ax_limitation_of_size : (K : Class) -> Prf (and_fm (imp_fm (proper_fm
 symbol nbg_ax_choice : (phi : Class -> Fm) -> Prf (imp_fm (exists_fm SetSort phi) (and_fm (isset_fm (eps phi)) (phi (eps phi))));
 symbol nbg_ax_choice_ext : (phi : Class -> Fm) -> (psi : Class -> Fm) -> Prf (imp_fm (forall_fm SetSort (x : Class => and_fm (imp_fm (phi x) (psi x)) (imp_fm (psi x) (phi x)))) (eq_fm (eps phi) (eps psi)));
 symbol nbg_ax_dunaev_pair_proj : (A : Class) -> (B : Class) -> Prf (and_fm (eq_fm (dunaev_pr1 (dunaev_pair A B)) A) (eq_fm (dunaev_pr2 (dunaev_pair A B)) B));
+symbol ax_extensionality : Prf (forall_fm ClassSort (X : Class => (forall_fm ClassSort (Y : Class => (imp_fm (forall_fm SetSort (z : Class => (and_fm (imp_fm (in_fm z X) (in_fm z Y)) (imp_fm (in_fm z Y) (in_fm z X))))) (eq_fm X Y))))));
+symbol ax_pairing : Prf (forall_fm SetSort (x : Class => (forall_fm SetSort (y : Class => (exists_fm SetSort (p : Class => (forall_fm SetSort (z : Class => (and_fm (imp_fm (in_fm z p) (or_fm (eq_fm z x) (eq_fm z y))) (imp_fm (or_fm (eq_fm z x) (eq_fm z y)) (in_fm z p)))))))))));
+symbol ax_foundation : Prf (forall_fm ClassSort (X : Class => (imp_fm (exists_fm SetSort (x : Class => (in_fm x X))) (exists_fm SetSort (y : Class => (and_fm (in_fm y X) (forall_fm SetSort (z : Class => (imp_fm (and_fm (in_fm z y) (in_fm z X)) bot_fm)))))))));
+symbol ax_union : Prf (forall_fm SetSort (x : Class => (imp_fm (isset_fm x) (isset_fm (unary_union x)))));
+symbol ax_power : Prf (forall_fm SetSort (x : Class => (imp_fm (isset_fm x) (isset_fm (power_class x)))));
+symbol ax_infinity : Prf (and_fm (isset_fm omega_set) (ind_fm omega_set));
+symbol ax_limitation_of_size : Prf (forall_fm ClassSort (X : Class => (and_fm (imp_fm (proper_fm X) (exists_fm ClassSort (F : Class => (inj_fm F univ_class X)))) (imp_fm (exists_fm ClassSort (F : Class => (inj_fm F univ_class X))) (proper_fm X)))));
 
 // -----------------------------------------------------------------------------
 // Certified NBG Theorem: syllogism_sets

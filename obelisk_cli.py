@@ -119,6 +119,12 @@ NBG_THEOREM_CATALOG: Dict[str, Tuple[str, str, str]] = {
     "proofInterSubRight": ("NBGSetAlgebra.proofInterSubRight", "nbg", "Binary intersection right inclusion: (A n B) c= B"),
     "proofUnionSubLeft": ("NBGSetAlgebra.proofUnionSubLeft", "nbg", "Binary union left inclusion: A c= (A u B)"),
     "proofUnionSubRight": ("NBGSetAlgebra.proofUnionSubRight", "nbg", "Binary union right inclusion: B c= (A u B)"),
+    "proofRussellProper": ("NBGCompiler.proofRussellProper", "nbg", "Russell class R = {x | x notin x} is strictly a proper class"),
+    "proofSubclassAntisym": ("NBGCompiler.proofSubclassAntisym", "nbg", "Subclass antisymmetry via Extensionality: (A c= B /\\ B c= A) -> A = B"),
+    "proofEmptySetUnique": ("NBGCompiler.proofEmptySetUnique", "nbg", "Uniqueness of empty class via Extensionality: (forall z. ~(z in e1)) -> (forall z. ~(z in e2)) -> e1 = e2"),
+    "proofBinInterSubLeft": ("NBGCompiler.proofBinInterSubLeft", "nbg", "Comprehension binary intersection left inclusion: z in {u | u in A /\\ u in B} -> z in A"),
+    "proofBinInterSubRight": ("NBGCompiler.proofBinInterSubRight", "nbg", "Comprehension binary intersection right inclusion: z in {u | u in A /\\ u in B} -> z in B"),
+    "proofBinUnionSubLeft": ("NBGCompiler.proofBinUnionSubLeft", "nbg", "Comprehension binary union left inclusion: z in A -> z in {u | u in A \\/ u in B}"),
 }
 
 STAGE3_SCHEMAS: Dict[str, Tuple[str, str]] = {
@@ -232,9 +238,9 @@ def cmd_list(category: str = "all", as_json: bool = False) -> int:
             print(f"  {idx:2d}. {name:<28} [TARSKI] {desc}")
     if category in ("all", "mk", "ordinals"):
         print("\n[Dependent MK & Ordinal Arithmetic Suites]")
-        print("  - program/verified_theorems.ML : 63/63 Morse-Kelley & Dunaev Tagged Pair theorems")
+        print("  - program/verified_theorems.ML : 75/75 Morse-Kelley & Dunaev Tagged Pair theorems")
         print("  - program/ordinal_theorems.ML  : 12/12 Transfinite Ordinal Arithmetic theorems")
-        print("  - examples/nbg_verified_programs.nbg : 15/15 Surface .nbg theorem programs")
+        print("  - examples/nbg_verified_programs.nbg : 20/20 Surface .nbg theorem programs")
     return 0
 
 

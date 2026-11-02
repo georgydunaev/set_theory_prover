@@ -2091,4 +2091,56 @@ struct
               EApp (extE1E2, prem)
             end))))
 
+  (* Theorem (Binary Intersection Left Inclusion via Comprehension):           *)
+  (*   forall A:Class. forall B:Class. forall z:Class.                         *)
+  (*     z in { u | u in A /\ u in B } -> z in A                               *)
+  val proofBinInterSubLeft : Expr =
+    ETLam ("A", ClassSort,
+      ETLam ("B", ClassSort,
+        ETLam ("z", ClassSort,
+          let
+            val phiAB = TProd (TIn (FVar "u", FVar "A"), TIn (FVar "u", FVar "B"))
+            val interAB = CKappa ("u", phiAB)
+            val comprAB = EAxCompr ("u", phiAB, FVar "z")
+          in
+            ELam ("hInAB", TIn (FVar "z", interAB),
+              EFst (ESnd (EApp (EFst comprAB, EVar "hInAB"))))
+          end)))
+
+  (* Theorem (Binary Intersection Right Inclusion via Comprehension):          *)
+  (*   forall A:Class. forall B:Class. forall z:Class.                         *)
+  (*     z in { u | u in A /\ u in B } -> z in B                               *)
+  val proofBinInterSubRight : Expr =
+    ETLam ("A", ClassSort,
+      ETLam ("B", ClassSort,
+        ETLam ("z", ClassSort,
+          let
+            val phiAB = TProd (TIn (FVar "u", FVar "A"), TIn (FVar "u", FVar "B"))
+            val interAB = CKappa ("u", phiAB)
+            val comprAB = EAxCompr ("u", phiAB, FVar "z")
+          in
+            ELam ("hInAB", TIn (FVar "z", interAB),
+              ESnd (ESnd (EApp (EFst comprAB, EVar "hInAB"))))
+          end)))
+
+  (* Theorem (Binary Union Left Inclusion via Heredity + Comprehension):       *)
+  (*   forall A:Class. forall B:Class. forall z:Class.                         *)
+  (*     z in A -> z in { u | u in A \/ u in B }                               *)
+  val proofBinUnionSubLeft : Expr =
+    ETLam ("A", ClassSort,
+      ETLam ("B", ClassSort,
+        ETLam ("z", ClassSort,
+          let
+            val phiAB = TSum (TIn (FVar "u", FVar "A"), TIn (FVar "u", FVar "B"))
+            val comprAB = EAxCompr ("u", phiAB, FVar "z")
+          in
+            ELam ("hInA", TIn (FVar "z", FVar "A"),
+              let
+                val hSetZ = EApp (EAxHeredity (FVar "z", FVar "A"), EVar "hInA")
+                val disj = EInl (EVar "hInA", TIn (FVar "z", FVar "B"))
+              in
+                EApp (ESnd comprAB, EPair (hSetZ, disj))
+              end)
+          end)))
+
 end;

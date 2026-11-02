@@ -1,7 +1,7 @@
 {
   "scanned_files": 90,
-  "total_top_level_bindings": 1808,
-  "total_theorem_bindings": 138,
+  "total_top_level_bindings": 1811,
+  "total_theorem_bindings": 141,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -153,6 +153,27 @@
       "structure": "NBGCompiler",
       "name": "proofEmptySetUnique",
       "line": 2074,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_compiler.ML",
+      "structure": "NBGCompiler",
+      "name": "proofBinInterSubLeft",
+      "line": 2097,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_compiler.ML",
+      "structure": "NBGCompiler",
+      "name": "proofBinInterSubRight",
+      "line": 2113,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_compiler.ML",
+      "structure": "NBGCompiler",
+      "name": "proofBinUnionSubLeft",
+      "line": 2129,
       "is_theorem": true
     },
     {
