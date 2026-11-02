@@ -784,6 +784,36 @@ fun classlist_entry () : Entry =
 };
 
 
+fun dunaev_opair_def_entry () : Entry =
+{
+  field_title       = "Ordered pair(Dunaev's tagged class pair)",
+  field_yty         = YDef,
+  field_data        = DFm (dunaev_opair_def_entry_fm),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun dunaev_pr1_thm_entry () : Entry =
+{
+  field_title       = "First projection of Dunaev's tagged ordered pair",
+  field_yty         = YThm,
+  field_data        = DFm (dunaev_pr1_def_entry_fm),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun dunaev_pr2_thm_entry () : Entry =
+{
+  field_title       = "Second projection of Dunaev's tagged ordered pair",
+  field_yty         = YThm,
+  field_data        = DFm (dunaev_pr2_def_entry_fm),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
 fun kuratowsky_opair_def_entry () : Entry =
 {
   field_title       = (
@@ -1240,8 +1270,11 @@ fun generalisation_def_entry () : Entry =
       "Generalisation(meta,WIP)"
     ),
   field_yty         = YAxm,
-  field_data        = DShow (generalisation_def_entry_show),
-  field_opt_comment = NONE,
+  (** field_data    = DShow (generalisation_def_entry_show), **)
+  field_data        = DFm (generalisation_def_entry_fm),
+  field_opt_comment = SOME (
+      "(A theory " ^ sWau ^ " is assumed here to contain only formulas without free variables, so the variable x has no free occurences in any formula of a set of formulas [|Dec(Theory.Expression)(W)|]. (Strictly: even if the type is different from X?) )"
+    ),
   field_cmd         = Unit_id
 };
 
@@ -1251,7 +1284,34 @@ fun conecessitation_def_entry () : Entry =
       "CoNecessitation(meta,WIP)"
     ),
   field_yty         = YRul,
-  field_data        = DShow (conecessitation_def_entry_show),
+  (** field_data    = DShow (conecessitation_def_entry_show), **)
+  field_data        = DFm (conecessitation_def_entry_fm),
+  field_opt_comment = SOME (
+      "If a formula < " ^ sFau ^ "," ^ sGamma ^ sDerives ^ sphi ^ "> is derived in " ^ sFau ^ " from the empty context, then the formula " ^ sphi ^ " is derived in " ^ sFau ^ " from the context " ^ sGamma ^ "."
+    ),
+  field_cmd         = Unit_id
+};
+
+
+fun loeb_thm_entry () : Entry =
+{
+  field_title       = (
+      sLoeb ^ "'s theorem(WIP)"
+    ),
+  field_yty         = YThm,
+  field_data        = DFm (loeb_thm_entry_fm),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+fun second_incompleteness_thm_entry () : Entry =
+{
+  field_title       = (
+      sGoedel ^ "'s second incompleteness theorem(WIP)"
+    ),
+  field_yty         = YThm,
+  field_data        = DFm (second_incompleteness_thm_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
@@ -1484,6 +1544,13 @@ fun allMetaEntriesU () : (unit -> Entry) list = (
            exis_uniq_def_entry,
     
     class_comprehension_meta_axm_entry
+  ]
+);
+
+fun allIncompletenessEntriesU () : (unit -> Entry) list = (
+  [
+    loeb_thm_entry,
+    second_incompleteness_thm_entry
   ]
 );
     

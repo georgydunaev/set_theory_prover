@@ -332,4 +332,13 @@ struct
   fun exportNBGCertificateToFile (path: string) : unit =
     exportTheoremsToLPFile path certifiedNBGTheorems
 
+  fun verifyAll () : (string * Type) list =
+    List.map (fn (name, prf) =>
+      let
+        val checkedTy = typeCheck [] prf
+          handle TypeError _ => typeCheckWithTheory MK_Impredicative [] prf
+      in
+        (name, checkedTy)
+      end) certifiedNBGTheorems
+
 end;

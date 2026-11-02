@@ -81,7 +81,19 @@ PolyML.print_depth 1000;
 fun print_endl s = print (s^"\n");
 
 
+(*
 PolyML.use "half.ML";
+*)
+
+val string_paren     = string_paren     (SOME (ref Color_Off));
+val string_list      = string_list      (SOME (ref Color_Off));
+val string_charquote = string_charquote (SOME (ref Color_Off));
+val string_textquote = string_textquote (SOME (ref Color_Off));
+val string_textantiq = string_textantiq (SOME (ref Color_Off));
+val string_termquote = string_termquote (SOME (ref Color_Off));
+val string_termantiq = string_termantiq (SOME (ref Color_Off));
+val string_variantiq = string_variantiq (SOME (ref Color_Off));
+fun parenf s flag = if flag then string_paren s else s;
 
 
 (*

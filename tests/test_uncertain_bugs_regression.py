@@ -290,10 +290,18 @@ val _ = if eq_empty_empty andalso (not eq_empty_singleton) andalso (not eq_singl
 else
   raise Fail "Ctx_eq length soundness check failed";
 
+open GlobVar;
+val _ = show_types := false;
 val s_loeb = Truth.Expression.dStr dStr_init (loeb_thm_entry_fm ());
 val s_goedel2 = Truth.Expression.dStr dStr_init (second_incompleteness_thm_entry_fm ());
+val s_dop = Truth.Expression.dStr dStr_init (dunaev_opair_def_entry_fm ());
+val s_dpr1 = Truth.Expression.dStr dStr_init (dunaev_pr1_def_entry_fm ());
+val s_dpr2 = Truth.Expression.dStr dStr_init (dunaev_pr2_def_entry_fm ());
 val _ = print ("LOEB_STR=" ^ s_loeb ^ "\\n");
 val _ = print ("GOEDEL2_STR=" ^ s_goedel2 ^ "\\n");
+val _ = print ("DOP_STR=" ^ s_dop ^ "\\n");
+val _ = print ("DPR1_STR=" ^ s_dpr1 ^ "\\n");
+val _ = print ("DPR2_STR=" ^ s_dpr2 ^ "\\n");
 """
         out = _run_poly_sml(sml)
         clean_out = re.sub(r"\x1b\[[0-9;]*m", "", out)
@@ -301,6 +309,26 @@ val _ = print ("GOEDEL2_STR=" ^ s_goedel2 ^ "\\n");
         self.assertIn("LOEB_STR=", clean_out)
         self.assertIn("GOEDEL2_STR=", clean_out)
         self.assertIn("⊥", clean_out)
+        self.assertIn("DOP_STR=", clean_out)
+        self.assertIn("DPR1_STR=", clean_out)
+        self.assertIn("DPR2_STR=", clean_out)
+        self.assertIn("(A,B)=", clean_out)
+        self.assertIn("{a|{{{{a}}},{∅}}∈(A,B)}=A", clean_out)
+        self.assertIn("{b|{{{{b}}},{∅,{∅}}}∈(A,B)}=B", clean_out)
+
+    def test_demo_newchecker_compiles_and_executes_main_demo(self):
+        """Regression test verifying demo_newchecker.ML compiles cleanly and executes main_DEMO ()."""
+        sml = f"""
+val old_dir = OS.FileSys.getDir ();
+val _ = OS.FileSys.chDir "{REPO_ROOT / 'program'}";
+val _ = PolyML.use "demo_newchecker.ML";
+val _ = main_DEMO ();
+val _ = OS.FileSys.chDir old_dir;
+val _ = print "DEMO_NEWCHECKER_OK\\n";
+"""
+        out = _run_poly_sml(sml)
+        self.assertIn("DEMO_NEWCHECKER_OK", out)
+        self.assertIn("Q.E.D.", out)
 
 
 if __name__ == "__main__":

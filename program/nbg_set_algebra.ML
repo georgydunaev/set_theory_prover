@@ -167,4 +167,57 @@ struct
         EFold (body, TSub (FVar "B", CBinUnion (FVar "A", FVar "B")))
       end)
 
+  (* ========================================================================= *)
+  (* 7. Empty Class Intersection Absorption                                    *)
+  (*    forall A:Class. forall x:Class. x in (A n 0) -> _|_                    *)
+  (* ========================================================================= *)
+  val proofInterEmptyRight : Expr =
+    introAllVars [("A", ClassSort), ("x", ClassSort)]
+      (let
+        val interPhi = TProd (TIn (FVar "_u", FVar "A"), TIn (FVar "_u", CEmpty))
+        val interKappa = CKappa ("_u", interPhi)
+        val comprX = EAxCompr ("_u", interPhi, FVar "x")
+      in
+        ELam ("hInInter", TIn (FVar "x", CBinInter (FVar "A", CEmpty)),
+          let
+            val unIn = EUnfold (EVar "hInInter", TIn (FVar "x", interKappa))
+            val unpacked = EApp (EFst comprX, unIn)
+            val hInEmpty = ESnd (ESnd unpacked)
+          in
+            EApp (ETApp (proofEmptyClassNoElements, FVar "x"), hInEmpty)
+          end)
+      end)
+
+  (* ========================================================================= *)
+  (* 8. Empty Class Union Identity                                             *)
+  (*    forall A:Class. forall x:Class. x in (A u 0) <-> x in A                *)
+  (* ========================================================================= *)
+  val proofUnionEmptyRight : Expr =
+    introAllVars [("A", ClassSort), ("x", ClassSort)]
+      (let
+        val unionPhi = TSum (TIn (FVar "_u", FVar "A"), TIn (FVar "_u", CEmpty))
+        val unionKappa = CKappa ("_u", unionPhi)
+        val comprX = EAxCompr ("_u", unionPhi, FVar "x")
+        val fwd =
+          ELam ("hInUnion", TIn (FVar "x", CBinUnion (FVar "A", CEmpty)),
+            let
+              val unIn = EUnfold (EVar "hInUnion", TIn (FVar "x", unionKappa))
+              val unpacked = EApp (EFst comprX, unIn)
+              val absR = EAbort (EApp (ETApp (proofEmptyClassNoElements, FVar "x"), EVar "hR"), TIn (FVar "x", FVar "A"))
+            in
+              ECase (ESnd unpacked, "hL", EVar "hL", "hR", absR)
+            end)
+        val bwd =
+          ELam ("hInA", TIn (FVar "x", FVar "A"),
+            let
+              val hSetX = EApp (EAxHeredity (FVar "x", FVar "A"), EVar "hInA")
+              val disjInA = EInl (EVar "hInA", TIn (FVar "x", CEmpty))
+              val inKappa = EApp (ESnd comprX, EPair (hSetX, disjInA))
+            in
+              EFold (inKappa, TIn (FVar "x", CBinUnion (FVar "A", CEmpty)))
+            end)
+      in
+        EIffIntro (fwd, bwd)
+      end)
+
 end;

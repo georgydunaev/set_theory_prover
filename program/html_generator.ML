@@ -319,6 +319,7 @@ struct
       val pred_entries = allPredEntriesU ()
       val class_entries = allClassEntriesU ()
       val meta_entries = allMetaEntriesU ()
+      val incomp_entries = allIncompletenessEntriesU ()
 
       val banner_html =
         "    <h1 style=\"font-size: 2.2rem; font-weight: 800; margin-bottom: 0.5rem;\">Obelisk Proof Assistant &mdash; Reference Manual</h1>\n" ^
@@ -338,8 +339,9 @@ struct
       val sec2 = render_section (2, "Predicate Logic", "First-order predicate calculus with typed domain and Bernays rules.", pred_entries, 1)
       val sec3 = render_section (3, "Set/Class-Theoretic Foundations", "Morse&ndash;Kelley axiomatic class theory with Dunaev tagged ordered pairs, class comprehension, and Ordinal Induction.", class_entries, 1)
       val sec4 = render_section (4, "Metalogical Laws", "Reflected metatheory in Morse&ndash;Kelley and checkable syntactic side conditions.", meta_entries, 1)
+      val sec5 = render_section (5, "Incompleteness-Related Statements", "Goedel-Loeb provability logic and Second Incompleteness formalized over Robinson arithmetic Q and base class theory T.", incomp_entries, 1)
 
-      val full_doc = html_head "Theory Manual" ^ banner_html ^ sec1 ^ sec2 ^ sec3 ^ sec4 ^ html_foot ()
+      val full_doc = html_head "Theory Manual" ^ banner_html ^ sec1 ^ sec2 ^ sec3 ^ sec4 ^ sec5 ^ html_foot ()
 
       val out_stream = TextIO.openOut out_path
       val _ = TextIO.output (out_stream, full_doc)

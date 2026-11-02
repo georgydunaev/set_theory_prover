@@ -1,7 +1,7 @@
 {
   "scanned_files": 90,
-  "total_top_level_bindings": 1811,
-  "total_theorem_bindings": 141,
+  "total_top_level_bindings": 1819,
+  "total_theorem_bindings": 149,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -198,6 +198,20 @@
       "is_theorem": true
     },
     {
+      "file": "program/nbg_functions.ML",
+      "structure": "NBGFunctions",
+      "name": "proofSingleValuedElim",
+      "line": 73,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_functions.ML",
+      "structure": "NBGFunctions",
+      "name": "proofInjectiveRelElim",
+      "line": 84,
+      "is_theorem": true
+    },
+    {
       "file": "program/nbg_limitation_of_size.ML",
       "structure": "NBGLimitationOfSize",
       "name": "proofRussellInjectsUniv",
@@ -275,6 +289,20 @@
       "is_theorem": true
     },
     {
+      "file": "program/nbg_power_theorems.ML",
+      "structure": "NBGPowerTheorems",
+      "name": "proofPowerIntroSub",
+      "line": 70,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_power_theorems.ML",
+      "structure": "NBGPowerTheorems",
+      "name": "proofEmptyInPower",
+      "line": 84,
+      "is_theorem": true
+    },
+    {
       "file": "program/nbg_regularity.ML",
       "structure": "NBGRegularity",
       "name": "proofNoSelfMembership",
@@ -293,6 +321,20 @@
       "structure": "NBGRegularity",
       "name": "proofUniversalClassNotSet",
       "line": 72,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_regularity.ML",
+      "structure": "NBGRegularity",
+      "name": "proofMembershipIrrefl",
+      "line": 90,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_regularity.ML",
+      "structure": "NBGRegularity",
+      "name": "proofMembershipAsym",
+      "line": 102,
       "is_theorem": true
     },
     {
@@ -335,6 +377,20 @@
       "structure": "NBGSetAlgebra",
       "name": "proofUnionSubRight",
       "line": 151,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_set_algebra.ML",
+      "structure": "NBGSetAlgebra",
+      "name": "proofInterEmptyRight",
+      "line": 174,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_set_algebra.ML",
+      "structure": "NBGSetAlgebra",
+      "name": "proofUnionEmptyRight",
+      "line": 195,
       "is_theorem": true
     },
     {

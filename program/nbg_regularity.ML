@@ -85,4 +85,30 @@ struct
             EApp (notVInV, vInV)
           end)))
 
+  (* Theorem: Unconditional Membership Irreflexivity (via Heredity + Foundation) *)
+  (*   forall a:Class. a in a -> _|_                                             *)
+  val proofMembershipIrrefl : Expr =
+    ETLam ("a", ClassSort,
+      ELam ("hInAA", TIn (FVar "a", FVar "a"),
+        let
+          val hSetA = EApp (EAxHeredity (FVar "a", FVar "a"), EVar "hInAA")
+          val notInAA = EApp (ETApp (proofNoSelfMembership, FVar "a"), hSetA)
+        in
+          EApp (notInAA, EVar "hInAA")
+        end))
+
+  (* Theorem: Unconditional Membership Asymmetry (via Heredity + Foundation)     *)
+  (*   forall a:Class. forall b:Class. a in b -> b in a -> _|_                   *)
+  val proofMembershipAsym : Expr =
+    introAllVars [("a", ClassSort), ("b", ClassSort)]
+      (ELam ("hInAB", TIn (FVar "a", FVar "b"),
+        ELam ("hInBA", TIn (FVar "b", FVar "a"),
+          let
+            val hSetA = EApp (EAxHeredity (FVar "a", FVar "b"), EVar "hInAB")
+            val hSetB = EApp (EAxHeredity (FVar "b", FVar "a"), EVar "hInBA")
+            val no2 = ETApp (ETApp (proofNoTwoCycle, FVar "a"), FVar "b")
+          in
+            EApp (EApp (no2, EPair (hSetA, hSetB)), EPair (EVar "hInAB", EVar "hInBA"))
+          end)))
+
 end;

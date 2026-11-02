@@ -65,4 +65,35 @@ struct
           EFold (ESnd unpacked, TSub (FVar "u", FVar "A"))
         end))
 
+  (* Theorem: Power class introduction from sethood and subclass *)
+  (* forall A:Class. forall u:Class. (Set(u) /\ u c= A) -> u in P(A) *)
+  val proofPowerIntroSub : Expr =
+    introAllVars [("A", ClassSort), ("u", ClassSort)]
+      (ELam ("hSetSub", TProd (TSet (FVar "u"), TSub (FVar "u", FVar "A")),
+        let
+          val subPhi = TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "v"), TIn (FVar "z", FVar "A")))
+          val unSub = EUnfold (ESnd (EVar "hSetSub"), TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "u"), TIn (FVar "z", FVar "A"))))
+          val comprU = EAxCompr ("v", subPhi, FVar "u")
+          val inKappa = EApp (ESnd comprU, EPair (EFst (EVar "hSetSub"), unSub))
+        in
+          EFold (inKappa, TIn (FVar "u", CPower (FVar "A")))
+        end))
+
+  (* Theorem: Empty set is an element of every power class *)
+  (* forall A:Class. Set(0) -> 0 in P(A) *)
+  val proofEmptyInPower : Expr =
+    ETLam ("A", ClassSort,
+      ELam ("hSet0", TSet CEmpty,
+        let
+          val subPhi = TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "v"), TIn (FVar "z", FVar "A")))
+          val sub0A =
+            ETLam ("z", ClassSort,
+              ELam ("hzIn0", TIn (FVar "z", CEmpty),
+                EAbort (EApp (ETApp (proofEmptyClassNoElements, FVar "z"), EVar "hzIn0"), TIn (FVar "z", FVar "A"))))
+          val compr0 = EAxCompr ("v", subPhi, CEmpty)
+          val inKappa = EApp (ESnd compr0, EPair (EVar "hSet0", sub0A))
+        in
+          EFold (inKappa, TIn (CEmpty, CPower (FVar "A")))
+        end))
+
 end;

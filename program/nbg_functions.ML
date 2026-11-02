@@ -68,4 +68,26 @@ struct
           EFold (body, TSub (FVar "A", FVar "C"))
         end))
 
+  (* Theorem: Single-valuedness curried elimination *)
+  (* forall f:Class. isSingleValued(f) -> forall x:Class. forall y1:Class. forall y2:Class. [x, y1]_D in f -> [x, y2]_D in f -> y1 = y2 *)
+  val proofSingleValuedElim : Expr =
+    ETLam ("f", ClassSort,
+      ELam ("hSV", isSingleValued (FVar "f"),
+        introAllVars [("x", ClassSort), ("y1", ClassSort), ("y2", ClassSort)]
+          (ELam ("h1", TIn (CDunaevPair (FVar "x", FVar "y1"), FVar "f"),
+            ELam ("h2", TIn (CDunaevPair (FVar "x", FVar "y2"), FVar "f"),
+              EApp (ETApp (ETApp (ETApp (EVar "hSV", FVar "x"), FVar "y1"), FVar "y2"),
+                    EPair (EVar "h1", EVar "h2")))))))
+
+  (* Theorem: Injective relation curried elimination *)
+  (* forall f:Class. isInjectiveRel(f) -> forall x1:Class. forall x2:Class. forall y:Class. [x1, y]_D in f -> [x2, y]_D in f -> x1 = x2 *)
+  val proofInjectiveRelElim : Expr =
+    ETLam ("f", ClassSort,
+      ELam ("hInj", isInjectiveRel (FVar "f"),
+        introAllVars [("x1", ClassSort), ("x2", ClassSort), ("y", ClassSort)]
+          (ELam ("h1", TIn (CDunaevPair (FVar "x1", FVar "y"), FVar "f"),
+            ELam ("h2", TIn (CDunaevPair (FVar "x2", FVar "y"), FVar "f"),
+              EApp (ETApp (ETApp (ETApp (EVar "hInj", FVar "x1"), FVar "x2"), FVar "y"),
+                    EPair (EVar "h1", EVar "h2")))))))
+
 end;

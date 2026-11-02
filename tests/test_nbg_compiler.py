@@ -153,6 +153,33 @@ class TestNBGCompiler(unittest.TestCase):
         self.assertEqual(res.returncode, 0, f"Poly/ML failed: {res.stdout}\n{res.stderr}")
         self.assertIn("ALL_20_NBG_SURFACE_PROGRAMS_VERIFIED", res.stdout)
 
+    def test_nbg_standard_library_modules_in_polyml(self):
+        """Verifies the expanded NBG standard library modules (regularity, set algebra, power, functions)."""
+        unfolded_path = os.path.join(REPO_DIR, "dist", "obelisk_unfolded.ML")
+        self.assertTrue(os.path.isfile(unfolded_path))
+        sml_script = f"""
+        use "{unfolded_path}";
+        val _ = NBGCompiler.typeCheck [] NBGRegularity.proofMembershipIrrefl;
+        val _ = NBGCompiler.typeCheck [] NBGRegularity.proofMembershipAsym;
+        val _ = NBGCompiler.typeCheck [] NBGSetAlgebra.proofInterEmptyRight;
+        val _ = NBGCompiler.typeCheck [] NBGSetAlgebra.proofUnionEmptyRight;
+        val _ = NBGCompiler.typeCheck [] NBGPowerTheorems.proofPowerIntroSub;
+        val _ = NBGCompiler.typeCheck [] NBGPowerTheorems.proofEmptyInPower;
+        val _ = NBGCompiler.typeCheck [] NBGFunctions.proofSingleValuedElim;
+        val _ = NBGCompiler.typeCheck [] NBGFunctions.proofInjectiveRelElim;
+        val _ = print "NBG_STDLIB_EXPANDED_OK\\n";
+        val _ = OS.Process.exit OS.Process.success;
+        """
+        res = subprocess.run(
+            ["poly", "-q"],
+            input=sml_script,
+            text=True,
+            capture_output=True,
+            timeout=20
+        )
+        self.assertEqual(res.returncode, 0, f"Poly/ML failed: {res.stdout}\n{res.stderr}")
+        self.assertIn("NBG_STDLIB_EXPANDED_OK", res.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

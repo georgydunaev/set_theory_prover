@@ -114,17 +114,20 @@ struct
       val natResults = NatProver.proveAll ()
       val natCount = List.length natResults
 
-      (* 2. Verify 62 Theorems in VerifiedTheorems *)
+      (* 2. Verify 75 Theorems in VerifiedTheorems *)
       val thmCount = List.length VerifiedTheorems.allTheorems
       val (ordPassed, ordTotal, ordFails) = OrdinalTheorems.runVerification ()
       val _ = DunaevTaggedPairProofs.runVerification ()
       val _ = PeanoInductiveRecursion.runVerification ()
+      val nbgCerts = NBGDeduktiExporter.verifyAll ()
+      val nbgCertCount = List.length nbgCerts
 
       val _ = print ("  [+] Verified " ^ Int.toString natCount ^ " NatProver proofs as programs.\\n")
       val _ = print ("  [+] Verified " ^ Int.toString thmCount ^ " Mathematical Theorems in Obelisk.\\n")
       val _ = print ("  [+] Verified " ^ Int.toString ordPassed ^ " / " ^ Int.toString ordTotal ^ " First-Order Ordinal Theorems in Obelisk.\\n")
       val _ = print ("  [+] Verified Dunaev Tagged Pair Theorems.\\n")
       val _ = print ("  [+] Verified Dedekind-Peano Inductive Recursion Theorems.\\n")
+      val _ = print ("  [+] Verified " ^ Int.toString nbgCertCount ^ " NBG Dedukti/Lambdapi Proof Certificates.\\n")
       val _ = print "======================================================================\\n"
       val _ = print "[SUCCESS] Monolithic PolyML Unfolding Verified Completely Sound!\\n"
       val _ = print "======================================================================\\n"

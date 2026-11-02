@@ -4572,6 +4572,76 @@ fun classlist_entry_show () = (
   end
 );
 
+fun mark_class_term (cA : Class.Expression, cn : Class.Expression) : Class.Expression = (
+  let
+    open GlobVar
+    val c0 = EInject (HC CpEmptySet)
+    fun sng t = EInject (HC (CpSingleton t))
+    fun up (t1, t2) = EInject (HC (CpUPair (t1, t2)))
+    val hdr = sng (up (c0, cn))
+    val tagged_elem = up (sng (sng (sng (EVar va))), cn)
+    val cofo =
+      Exis (TyVariable_id (va, TClass))
+        (EInject (HP (TpAnd (
+          EInject (HP (TpIn (EVar va, cA))),
+          EInject (HP (TpEq (EVar vx, tagged_elem)))
+        ))))
+    val body_set = EInject (HC (CpKappa (mkka vx cofo)))
+  in
+    EInject (HC (CpBinUnion (hdr, body_set)))
+  end
+);
+
+fun dunaev_opair_def_entry_fm () : Truth.Expression = (
+  let
+    open GlobVar
+    val c0 = EInject (HC CpEmptySet)
+    val c1 = EInject (HC (CpSingleton c0))
+    val c2 = EInject (HC (CpUPair (c0, c1)))
+    val lhs = EInject (HC (CpOPair (EVar vA, EVar vB)))
+    val rhs = EInject (HC (CpBinUnion (mark_class_term (EVar vA, c1), mark_class_term (EVar vB, c2))))
+  in
+    Fora (TyVariable_id (vA, TClass))
+      (Fora (TyVariable_id (vB, TClass))
+        (EInject (HP (TpEq (lhs, rhs)))))
+  end
+);
+
+fun dunaev_pr1_def_entry_fm () : Truth.Expression = (
+  let
+    open GlobVar
+    val c0 = EInject (HC CpEmptySet)
+    val c1 = EInject (HC (CpSingleton c0))
+    fun sng t = EInject (HC (CpSingleton t))
+    fun up (t1, t2) = EInject (HC (CpUPair (t1, t2)))
+    val pairAB = EInject (HC (CpOPair (EVar vA, EVar vB)))
+    val cofo = EInject (HP (TpIn (up (sng (sng (sng (EVar va))), c1), pairAB)))
+    val pr1_pair = EInject (HC (CpKappa (mkka va cofo)))
+  in
+    Fora (TyVariable_id (vA, TClass))
+      (Fora (TyVariable_id (vB, TClass))
+        (EInject (HP (TpEq (pr1_pair, EVar vA)))))
+  end
+);
+
+fun dunaev_pr2_def_entry_fm () : Truth.Expression = (
+  let
+    open GlobVar
+    val c0 = EInject (HC CpEmptySet)
+    val c1 = EInject (HC (CpSingleton c0))
+    val c2 = EInject (HC (CpUPair (c0, c1)))
+    fun sng t = EInject (HC (CpSingleton t))
+    fun up (t1, t2) = EInject (HC (CpUPair (t1, t2)))
+    val pairAB = EInject (HC (CpOPair (EVar vA, EVar vB)))
+    val cofo = EInject (HP (TpIn (up (sng (sng (sng (EVar vb))), c2), pairAB)))
+    val pr2_pair = EInject (HC (CpKappa (mkka vb cofo)))
+  in
+    Fora (TyVariable_id (vA, TClass))
+      (Fora (TyVariable_id (vB, TClass))
+        (EInject (HP (TpEq (pr2_pair, EVar vB)))))
+  end
+);
+
 
 fun kuratowsky_opair_def_entry_fm () = (
   let
