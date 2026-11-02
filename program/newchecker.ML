@@ -8124,6 +8124,7 @@ fun Truth_Expression_Expression_eq (c1:Truth.Expression.Expression) (c2:Truth.Ex
 
 (* variant2 *)
 fun Ctx_eq ((XCtx c1):Ctx) ((XCtx c2):Ctx) : bool =
+  (List.length c1 = List.length c2) andalso
   conj_list (map (fn (x,y) => Truth.Expression.eq x y) (ListPair.zip (c1, c2)));
 
 fun Ctx_Expression_eq (c1:Ctx.Expression) (c2:Ctx.Expression) : bool = (c1=c2);

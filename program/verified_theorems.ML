@@ -1174,7 +1174,93 @@ struct
       App (App (#proofProgram thm_29_ax_exponent, Omega), #proofProgram thm_45_omega_set)
   }
 
-  (* Complete Table of All 70 Theorem Records *)
+  (* 71. Every class belongs to its Singleton Class:
+         forall a. a in Singleton(a)
+         Derived from thm_60_singleton_def and Refl. *)
+  val thm_71_singleton_self_in : TheoremRecord = {
+    id = 71,
+    name = "thm_singleton_self_in",
+    statement = Forall "a" TClass (In (Var "a") (App (Const "Singleton", Var "a"))),
+    proofProgram =
+      Lam ("a", TClass,
+        App (Snd (App (App (#proofProgram thm_60_singleton_def, Var "a"), Var "a")), Refl (Var "a")))
+  }
+
+  (* 72. Left Element Membership in Unordered Pair:
+         forall a b. a in {a, b}
+         Derived from thm_61_upair_def and Refl. *)
+  val thm_72_upair_left_in : TheoremRecord = {
+    id = 72,
+    name = "thm_upair_left_in",
+    statement = Forall "a" TClass (Forall "b" TClass (In (Var "a") (UPair (Var "a") (Var "b")))),
+    proofProgram =
+      Lam ("a", TClass,
+        Lam ("b", TClass,
+          App (Snd (App (App (App (#proofProgram thm_61_upair_def, Var "a"), Var "b"), Var "a")),
+               Lam ("C", TProp,
+                 Lam ("fa", Impl (Eq (Var "a") (Var "a")) (Var "C"),
+                   Lam ("fb", Impl (Eq (Var "a") (Var "b")) (Var "C"),
+                     App (Var "fa", Refl (Var "a"))))))))
+  }
+
+  (* 73. Right Element Membership in Unordered Pair:
+         forall a b. b in {a, b}
+         Derived from thm_61_upair_def and Refl. *)
+  val thm_73_upair_right_in : TheoremRecord = {
+    id = 73,
+    name = "thm_upair_right_in",
+    statement = Forall "a" TClass (Forall "b" TClass (In (Var "b") (UPair (Var "a") (Var "b")))),
+    proofProgram =
+      Lam ("a", TClass,
+        Lam ("b", TClass,
+          App (Snd (App (App (App (#proofProgram thm_61_upair_def, Var "a"), Var "b"), Var "b")),
+               Lam ("C", TProp,
+                 Lam ("fa", Impl (Eq (Var "b") (Var "a")) (Var "C"),
+                   Lam ("fb", Impl (Eq (Var "b") (Var "b")) (Var "C"),
+                     App (Var "fb", Refl (Var "b"))))))))
+  }
+
+  (* 74. Binary Intersection is a Subclass of Left Operand:
+         forall A B. Subset(BinInter(A, B), A)
+         Derived from thm_25_def_subclass and thm_57_binary_inter_def. *)
+  val thm_74_inter_subset_left : TheoremRecord = {
+    id = 74,
+    name = "thm_inter_subset_left",
+    statement = Forall "A" TClass (Forall "B" TClass (Subset (App (App (Const "BinInter", Var "A"), Var "B")) (Var "A"))),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("B", TClass,
+          let
+            val interAB = App (App (Const "BinInter", Var "A"), Var "B")
+          in
+            App (Snd (App (App (#proofProgram thm_25_def_subclass, interAB), Var "A")),
+                 Lam ("z", TClass,
+                   Lam ("hz", In (Var "z") interAB,
+                     Fst (App (Fst (App (App (App (#proofProgram thm_57_binary_inter_def, Var "A"), Var "B"), Var "z")), Var "hz")))))
+          end))
+  }
+
+  (* 75. Binary Intersection is a Subclass of Right Operand:
+         forall A B. Subset(BinInter(A, B), B)
+         Derived from thm_25_def_subclass and thm_57_binary_inter_def. *)
+  val thm_75_inter_subset_right : TheoremRecord = {
+    id = 75,
+    name = "thm_inter_subset_right",
+    statement = Forall "A" TClass (Forall "B" TClass (Subset (App (App (Const "BinInter", Var "A"), Var "B")) (Var "B"))),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("B", TClass,
+          let
+            val interAB = App (App (Const "BinInter", Var "A"), Var "B")
+          in
+            App (Snd (App (App (#proofProgram thm_25_def_subclass, interAB), Var "B")),
+                 Lam ("z", TClass,
+                   Lam ("hz", In (Var "z") interAB,
+                     Snd (App (Fst (App (App (App (#proofProgram thm_57_binary_inter_def, Var "A"), Var "B"), Var "z")), Var "hz")))))
+          end))
+  }
+
+  (* Complete Table of All 75 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -1245,7 +1331,12 @@ struct
     thm_67_in_v_is_set,
     thm_68_emptyset_in_v,
     thm_69_omega_in_v,
-    thm_70_power_omega_is_set
+    thm_70_power_omega_is_set,
+    thm_71_singleton_self_in,
+    thm_72_upair_left_in,
+    thm_73_upair_right_in,
+    thm_74_inter_subset_left,
+    thm_75_inter_subset_right
   ]
 
   (* Verification Result Datatype *)

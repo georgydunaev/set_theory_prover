@@ -51,7 +51,7 @@ class TestObeliskCLI(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         data = json.loads(proc.stdout)
         self.assertEqual(data["status"], "PASS")
-        self.assertEqual(data["count"], 17)
+        self.assertEqual(data["count"], 20)
 
     def test_cli_quote_stage3_and_stratification_rejection(self):
         proc_ok = subprocess.run(

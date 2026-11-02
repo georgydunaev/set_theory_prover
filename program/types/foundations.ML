@@ -6008,6 +6008,41 @@ fun example_theories () = (
 
 
 
+fun loeb_thm_entry_fm () : Truth.Expression =
+  let
+    open GlobVar
+    val newefphi = (EVar vphi) : Truth.Expression expression
+    fun Loeb (efphi:Truth.Expression expression) : Truth.Expression =
+      let
+        val stm1 = Stmt_Expression Tau ectx efphi
+        val f001 = Holds stm1
+        val fphi : Truth.Expression = FAntiquote (efphi)
+        val f002 = Impl f001 fphi
+        val f003 = Holds (Stmt_Expression Tau ectx (Fm_EQuote f002))
+        val f004 = Holds (Stmt_Expression Tau ectx efphi)
+        val f005 = Impl f003 f004
+        val f006 = Holds (Stmt_Expression Qau ectx (Fm_EQuote f005))
+      in
+        f006
+      end
+  in
+    Fora (TyVariable_id (vphi,TFm(*TTruth*))) (Loeb newefphi)
+  end;
+
+fun second_incompleteness_thm_entry_fm () : Truth.Expression =
+  let
+    val f001 = Holds (
+      (EInject (HA (ApStmt (Tau, ectx, (Fm_EQuote Bot)))))
+    )
+    val f002 = Neg f001
+    val f003 = Holds (Stmt_Expression Tau ectx (Fm_EQuote f002))
+    val f004 = Holds (Stmt_Expression Tau ectx (Fm_EQuote Bot) )
+    val f005 = Impl (Neg f004) (Neg f003)
+    val f006 = Holds (Stmt_Expression Qau ectx (Fm_EQuote f005))
+  in
+    f006
+  end;
+
 fun example_Loeb () = (
   let
     open GlobVar;

@@ -1,7 +1,7 @@
 {
   "scanned_files": 90,
-  "total_top_level_bindings": 1803,
-  "total_theorem_bindings": 133,
+  "total_top_level_bindings": 1808,
+  "total_theorem_bindings": 138,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -348,21 +348,21 @@
       "file": "program/newchecker.ML",
       "structure": "<top-level>",
       "name": "thmcol",
-      "line": 11188,
+      "line": 11189,
       "is_theorem": true
     },
     {
       "file": "program/newchecker.ML",
       "structure": "LongSortnames",
       "name": "xThm",
-      "line": 11196,
+      "line": 11197,
       "is_theorem": true
     },
     {
       "file": "program/newchecker.ML",
       "structure": "ShortSortnames",
       "name": "xThm",
-      "line": 11205,
+      "line": 11206,
       "is_theorem": true
     },
     {
@@ -937,6 +937,41 @@
       "structure": "VerifiedTheorems",
       "name": "thm_70_power_omega_is_set",
       "line": 1169,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_71_singleton_self_in",
+      "line": 1180,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_72_upair_left_in",
+      "line": 1192,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_73_upair_right_in",
+      "line": 1209,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_74_inter_subset_left",
+      "line": 1226,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_75_inter_subset_right",
+      "line": 1246,
       "is_theorem": true
     }
   ]

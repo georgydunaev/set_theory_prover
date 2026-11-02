@@ -211,3 +211,37 @@ theorem dunaev_cartesian_elim :
       Lam (p : Class) =>
         fn (h : p in { q | exists (u : Set). exists (v : Set). (u in A /\ v in B) /\ q = [u, v]_D }) =>
           snd(fst(compr(q. exists (u : Set). exists (v : Set). (u in A /\ v in B) /\ q = [u, v]_D, p)) h);
+
+(* 18. Binary Intersection Left Inclusion *)
+theorem inter_sub_left :
+  forall (A : Class). forall (B : Class). forall (z : Class).
+    (z in { u | u in A /\ u in B } -> z in A)
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (z : Class) =>
+        fn (h : z in { u | u in A /\ u in B }) =>
+          fst(snd(fst(compr(u. (u in A /\ u in B), z)) h));
+
+(* 19. Binary Intersection Right Inclusion *)
+theorem inter_sub_right :
+  forall (A : Class). forall (B : Class). forall (z : Class).
+    (z in { u | u in A /\ u in B } -> z in B)
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (z : Class) =>
+        fn (h : z in { u | u in A /\ u in B }) =>
+          snd(snd(fst(compr(u. (u in A /\ u in B), z)) h));
+
+(* 20. Binary Union Left Inclusion (via NBG Heredity + Comprehension) *)
+theorem union_sub_left :
+  forall (A : Class). forall (B : Class). forall (z : Class).
+    (z in A -> z in { u | u in A \/ u in B })
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (z : Class) =>
+        fn (hInA : z in A) =>
+          snd(compr(u. (u in A \/ u in B), z))
+            pair(heredity(z, A) hInA, inl(hInA, z in B));

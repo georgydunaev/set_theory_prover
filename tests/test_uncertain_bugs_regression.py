@@ -262,13 +262,45 @@ PolyML.use "{REPO_ROOT / 'dist' / 'obelisk_unfolded.ML'}";
 val counts = VerifiedTheorems.countProofKinds ();
 val results = VerifiedTheorems.verifyAll ();
 val allOk = List.all (fn r => case r of VerifiedTheorems.Verified _ => true | _ => false) results;
-val _ = if #total counts = 70 andalso #derived counts = 47 andalso #definitional counts = 16 andalso #axiomatic counts = 7 andalso allOk then
-  print "VERIFIED_70_OK\\n"
+val _ = if #total counts = 75 andalso #derived counts = 52 andalso #definitional counts = 16 andalso #axiomatic counts = 7 andalso allOk then
+  print "VERIFIED_75_OK\\n"
 else
   raise Fail ("VerifiedTheorems counts/status mismatch: total=" ^ Int.toString (#total counts) ^ ", derived=" ^ Int.toString (#derived counts));
 """
         out_vt = _run_poly_sml(sml_vt)
-        self.assertIn("VERIFIED_70_OK", out_vt)
+        self.assertIn("VERIFIED_75_OK", out_vt)
+
+    def test_ctx_eq_length_soundness_and_metatheorems(self):
+        """Regression test for Ctx_eq length-truncation bug and Loeb/Goedel II formulas."""
+        sml = f"""
+val old_dir = OS.FileSys.getDir ();
+val _ = OS.FileSys.chDir "{REPO_ROOT / 'program'}";
+val _ = PolyML.use "newchecker.ML";
+val _ = OS.FileSys.chDir old_dir;
+
+val fTop = EInject (HP TpTop);
+val fBot = EInject (HP TpBot);
+val eq_empty_empty = Ctx_eq (XCtx []) (XCtx []);
+val eq_empty_singleton = Ctx_eq (XCtx []) (XCtx [fTop]);
+val eq_singleton_empty = Ctx_eq (XCtx [fTop]) (XCtx []);
+val eq_singleton_same = Ctx_eq (XCtx [fTop]) (XCtx [fTop]);
+val eq_singleton_diff = Ctx_eq (XCtx [fTop]) (XCtx [fBot]);
+val _ = if eq_empty_empty andalso (not eq_empty_singleton) andalso (not eq_singleton_empty) andalso eq_singleton_same andalso (not eq_singleton_diff) then
+  print "CTX_EQ_SOUND_OK\\n"
+else
+  raise Fail "Ctx_eq length soundness check failed";
+
+val s_loeb = Truth.Expression.dStr dStr_init (loeb_thm_entry_fm ());
+val s_goedel2 = Truth.Expression.dStr dStr_init (second_incompleteness_thm_entry_fm ());
+val _ = print ("LOEB_STR=" ^ s_loeb ^ "\\n");
+val _ = print ("GOEDEL2_STR=" ^ s_goedel2 ^ "\\n");
+"""
+        out = _run_poly_sml(sml)
+        clean_out = re.sub(r"\x1b\[[0-9;]*m", "", out)
+        self.assertIn("CTX_EQ_SOUND_OK", clean_out)
+        self.assertIn("LOEB_STR=", clean_out)
+        self.assertIn("GOEDEL2_STR=", clean_out)
+        self.assertIn("⊥", clean_out)
 
 
 if __name__ == "__main__":

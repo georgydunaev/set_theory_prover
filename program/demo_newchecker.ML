@@ -4532,6 +4532,7 @@ fun PropTermTerm_eq (c1:PropTermTerm) (c2:PropTermTerm) : bool = (c1=c2);
 
 (* variant2 *)
 fun Ctx_eq ((XCtx c1):Ctx) ((XCtx c2):Ctx) : bool =
+  (List.length c1 = List.length c2) andalso
   conj_list (map (fn (x,y) => PropTermTerm_eq x y) (ListPair.zip (c1, c2)));
 
 fun CtxTerm_eq (c1:CtxTerm) (c2:CtxTerm) : bool = (c1=c2);
@@ -4742,7 +4743,7 @@ fun ImplL_stmt ((AStmt (Fau, tGamma1, tA)):Stmt) ((AStmt (Fau, tGamma2, tC)):Stm
   (case Ant2 of
     [] => ERROR "ImplL: There are no assumptions in the CtxTerm of T2."
   | tB :: l =>
-    if (Ctx_eq (XCtx Ant1) (XCtx l)) then (
+    if not (Ctx_eq (XCtx Ant1) (XCtx l)) then (
       Stmt_show (AStmt (Fau, EQuote (XCtx Ant1), tA));
       Stmt_show (AStmt (Fau, EQuote (XCtx Ant2), tC));
       ERROR "ImplL: contexts do not coincide."

@@ -1660,6 +1660,7 @@ fun Ctx_eq (c1:Ctx) (c2:Ctx) : bool = (c1=c2)
 
 (* variant2 *)
 fun Ctx_eq (c1:Ctx) (c2:Ctx) : bool =
+  (List.length c1 = List.length c2) andalso
   conj_list (map (fn (x,y) => Fm_eq x y) (ListPair.zip (c1, c2)))
 ;
 
@@ -1735,7 +1736,7 @@ fun ImplL_stmt ((Ant1, A):Stmt) ((Ant2, C):Stmt) : Stmt =
   (case Ant2 of
     [] => ERROR "ImplL: There are no assumptions in the Ctx of T2."
   | B :: l =>
-    if (Ctx_eq Ant1 l) then (
+    if not (Ctx_eq Ant1 l) then (
       Stmt_show (Ant1, A);
       Stmt_show (Ant2, C);
       ERROR "ImplL: contexts do not coincide."
