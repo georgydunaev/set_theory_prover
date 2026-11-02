@@ -131,7 +131,7 @@ License: All rights reserved.©
 3.32) Thm. Ordinal Induction (∈-Ind):
            (∀(α : Class) (α ∈ On → (∀(β : Class) (β ∈ α → φ(β)) → φ(α))))
            → ∀(α : Class) (α ∈ On → φ(α))
-           Side condition: On : Class, WF(∈, On)
+           Side condition: WF(∈, On)
 
 3.34) Axm. Power Class Axiom:
            ∀(a : Class) (isSet(a) → isSet(𝒫(a)))
@@ -207,6 +207,26 @@ License: All rights reserved.©
            ∀(Γ : Ctx) ∀(φ : Fm) ((T, Γ ⊢ φ) → (F, Γ ⊢ φ))
            Side condition: T, F : Theory, Γ : Ctx, φ : Fm
 
+4.09) Def. Syntactic Encoding Operator (Enc):
+           ∀(T : Type) ∀(s : T) (isSet(Enc(s)) ∧ (Enc(s) ∈ Emb(T)))
+           Side condition: T : Type, s : T
+
+4.10) Def. Syntactic Decoding & Roundtrip Law (Dec):
+           ∀(T : Type) ∀(s : T) ((Dec(Enc(s), Emb(T)) : T) = (s : T))
+           Side condition: T : Type, s : T
+
+4.11) Def. Dual Type Embedding Operator (Emb):
+           ∀(X : Class) ((Emb(Class)(X) ⟷ ⊤) ∧ (Emb(Set)(X) ⟷ isSet(X)))
+           Side condition: X : Class
+
+4.12) Def. Proof-Object Class Family (ProofsOf):
+           ∀(s : Stmt) ∀(p : Prf) ((Enc(p) ∈ ProofsOf(Enc(s))) ⟷ CheckProof(p, s))
+           Side condition: s : Stmt, p : Prf
+
+4.13) Def. Class of Provable Statements (Theorems):
+           ∀(s : Stmt) ((Enc(s) ∈ Theorems) ⟷ (∃(p : Class) (p ∈ ProofsOf(Enc(s)))))
+           Side condition: s : Stmt, p : Class
+
 5) Tactics and inference rules:
 
 5.01) Thm. Elementary Theorems:
@@ -240,85 +260,85 @@ License: All rights reserved.©
            Side condition: T, Q : Theory
 
 
-Appendix: NBG Propositions-as-Types Standard Library
+Appendix: NBG Formulas-as-Types Standard Library
 ====================================================================
 
 empty_class_no_elements:
-    (forall z:Class. (z in { x | _|_ } -> _|_))
+    (∀(z : Class)  (z ∈ { x | ⊥ } → ⊥))
     proof AST size: 7 (normalized: 7)
 
 empty_class_is_subclass:
-    (forall X:Class. (forall z:Class. (z in { x | _|_ } -> z in X)))
+    (∀(X : Class)  (∀(z : Class)  (z ∈ { x | ⊥ } → z ∈ X)))
     proof AST size: 8 (normalized: 8)
 
 universal_class_characterization:
-    (forall z:Class. ((z in { x | Top } -> Set(z)) /\ (Set(z) -> z in { x | Top })))
+    (∀(z : Class)  ((z ∈ { x | ⊤ } → isSet(z)) ∧ (isSet(z) → z ∈ { x | ⊤ })))
     proof AST size: 15 (normalized: 15)
 
 russell_class_is_not_a_set:
-    (Set({ x | (x in x -> _|_) }) -> _|_)
+    (isSet({ x | (x ∈ x → ⊥) }) → ⊥)
     proof AST size: 19 (normalized: 32)
 
 binary_inter_comm:
-    (forall A:Class. (forall B:Class. (forall z:Class. (z in { x | (x in A /\ x in B) } -> z in { x | (x in B /\ x in A) }))))
+    (∀(A : Class)  (∀(B : Class)  (∀(z : Class)  (z ∈ { x | (x ∈ A ∧ x ∈ B) } → z ∈ { x | (x ∈ B ∧ x ∈ A) }))))
     proof AST size: 26 (normalized: 26)
 
 binary_union_comm:
-    (forall A:Class. (forall B:Class. (forall z:Class. (z in { x | (x in A \/ x in B) } -> z in { x | (x in B \/ x in A) }))))
+    (∀(A : Class)  (∀(B : Class)  (∀(z : Class)  (z ∈ { x | (x ∈ A ∨ x ∈ B) } → z ∈ { x | (x ∈ B ∨ x ∈ A) }))))
     proof AST size: 23 (normalized: 23)
 
 class_diff_subclass_left:
-    (forall A:Class. (forall B:Class. (forall z:Class. (z in { x | (x in A /\ (x in B -> _|_)) } -> z in A))))
+    (∀(A : Class)  (∀(B : Class)  (∀(z : Class)  (z ∈ { x | (x ∈ A ∧ (x ∈ B → ⊥)) } → z ∈ A))))
     proof AST size: 10 (normalized: 10)
 
 class_eq_sym:
-    (forall X:Class. (forall Y:Class. (X = Y -> Y = X)))
+    (∀(X : Class)  (∀(Y : Class)  (X = Y → Y = X)))
     proof AST size: 6 (normalized: 6)
 
 class_eq_trans:
-    (forall X:Class. (forall Y:Class. (forall Z:Class. ((X = Y /\ Y = Z) -> X = Z))))
+    (∀(X : Class)  (∀(Y : Class)  (∀(Z : Class)  ((X = Y ∧ Y = Z) → X = Z))))
     proof AST size: 9 (normalized: 9)
 
 quantifier_swap:
-    ((exists y:Set. (forall x:Set. x in y)) -> (forall x:Set. (exists y:Set. x in y)))
+    ((∃(y : Set)  (∀(x : Set)  x ∈ y)) → (∀(x : Set)  (∃(y : Set)  x ∈ y)))
     proof AST size: 7 (normalized: 7)
 
 dunaev_tagged_pair_projections:
-    (forall A:Class. (forall B:Class. (pr1([A, B]_D) = A /\ pr2([A, B]_D) = B)))
+    (∀(A : Class)  (∀(B : Class)  (π₁([A, B]_D) = A ∧ π₂([A, B]_D) = B)))
     proof AST size: 3 (normalized: 3)
 
 cantor_diagonal_theorem:
-    (forall R:Class. (forall c:Set. (Set(c) -> (((c in { x | ([x, x]_D in R -> _|_) } -> [c, c]_D in R) /\ ([c, c]_D in R -> c in { x | ([x, x]_D in R -> _|_) })) -> _|_))))
+    (∀(R : Class)  (∀(c : Set)  (isSet(c) → (((c ∈ { x | ([x, x](_D ∈ R) → ⊥) } → [c, c]_D ∈ R) ∧ ([c, c](_D ∈ R) → c ∈ { x | ([x, x](_D ∈ R) → ⊥) })) → ⊥))))
     proof AST size: 28 (normalized: 50)
 
 self_in_singleton:
-    (forall x:Class. (Set(x) -> x in { u | u = x }))
+    (∀(x : Class)  (isSet(x) → x ∈ { u | u = x }))
     proof AST size: 8 (normalized: 8)
 
 self_in_succ:
-    (forall x:Class. (Set(x) -> x in { u | (u in x \/ u = x) }))
+    (∀(x : Class)  (isSet(x) → x ∈ { u | (u ∈ x ∨ u = x) }))
     proof AST size: 9 (normalized: 9)
 
 class_sub_succ:
-    (forall x:Class. (forall z:Class. (z in x -> z in { u | (u in x \/ u = x) })))
+    (∀(x : Class)  (∀(z : Class)  (z ∈ x → z ∈ { u | (u ∈ x ∨ u = x) })))
     proof AST size: 12 (normalized: 12)
 
 dunaev_pair_injective:
-    (forall A:Class. (forall B:Class. (forall C:Class. (forall D:Class. ([A, B]_D = [C, D]_D -> (A = C /\ B = D))))))
+    (∀(A : Class)  (∀(B : Class)  (∀(C : Class)  (∀(D : Class)  ([A, B]_D = [C, D]_D → (A = C ∧ B = D))))))
     proof AST size: 26 (normalized: 26)
 
 dunaev_cartesian_elim:
-    (forall A:Class. (forall B:Class. (forall p:Class. (p in { q | (exists u:Set. (exists v:Set. ((u in A /\ v in B) /\ q = [u, v]_D))) } -> (exists u:Set. (exists v:Set. ((u in A /\ v in B) /\ p = [u, v]_D)))))))
+    (∀(A : Class)  (∀(B : Class)  (∀(p : Class)  (p ∈ { q | (∃(u : Set)  (∃(v : Set)  ((u ∈ A ∧ v ∈ B) ∧ q = [u, v]_D))) } → (∃(u : Set)  (∃(v : Set)  ((u ∈ A ∧ v ∈ B) ∧ p = [u, v]_D)))))))
     proof AST size: 9 (normalized: 9)
 
 inter_sub_left:
-    (forall A:Class. (forall B:Class. (forall z:Class. (z in { u | (u in A /\ u in B) } -> z in A))))
+    (∀(A : Class)  (∀(B : Class)  (∀(z : Class)  (z ∈ { u | (u ∈ A ∧ u ∈ B) } → z ∈ A))))
     proof AST size: 10 (normalized: 10)
 
 inter_sub_right:
-    (forall A:Class. (forall B:Class. (forall z:Class. (z in { u | (u in A /\ u in B) } -> z in B))))
+    (∀(A : Class)  (∀(B : Class)  (∀(z : Class)  (z ∈ { u | (u ∈ A ∧ u ∈ B) } → z ∈ B))))
     proof AST size: 10 (normalized: 10)
 
 union_sub_left:
-    (forall A:Class. (forall B:Class. (forall z:Class. (z in A -> z in { u | (u in A \/ u in B) }))))
+    (∀(A : Class)  (∀(B : Class)  (∀(z : Class)  (z ∈ A → z ∈ { u | (u ∈ A ∨ u ∈ B) }))))
     proof AST size: 13 (normalized: 13)

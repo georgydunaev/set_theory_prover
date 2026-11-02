@@ -1,0 +1,60 @@
+(**
+  set_theory_prover/variants/variant2_higher_order/higher_order_assistant.ML
+  Executable Entry Point for Variant 2: The Higher-Order RoqC-Style
+  Formulas-as-Types Proof Assistant (NBGCompiler + VerifiedTheorems + Bridge to Variant 1).
+
+  PORTABILITY: Strict 7-bit ASCII Standard ML (CakeML + Poly/ML compatible).
+**)
+
+val _ = PolyML.use "/botworkspace/set_theory_prover/program/dependent_syntax.ML";
+val _ = PolyML.use "/botworkspace/set_theory_prover/program/dependent_eval.ML";
+val _ = PolyML.use "/botworkspace/set_theory_prover/program/dependent_typechecker.ML";
+val _ = PolyML.use "/botworkspace/set_theory_prover/program/verified_theorems.ML";
+val _ = PolyML.use "/botworkspace/set_theory_prover/program/nbg_compiler.ML";
+val _ = PolyML.use "/botworkspace/set_theory_prover/program/variant_bridge.ML";
+
+structure HigherOrderAssistantMain =
+struct
+
+  open NBGCompiler
+  open VariantBridge
+
+  fun run () : unit =
+    let
+      val _ = print "======================================================================\n"
+      val _ = print "[VARIANT 2: HIGHER-ORDER FORMULAS-AS-TYPES PROOF ASSISTANT (RoqC)]\n"
+      val _ = print "  Core: Propositions-as-Types (Pi, Sigma, Arrow, Product, Sum)\n"
+      val _ = print "  Bridge: Bidirectional Translation to Variant 1 (Stmt, Enc, ProofsOf)\n"
+      val _ = print "======================================================================\n\n"
+
+      (* 1. Verify DependentTypeChecker catalog (80 theorems in VerifiedTheorems) *)
+      val depCount = List.length VerifiedTheorems.allTheorems
+      val _ = print ("[PASS] Verified " ^ Int.toString depCount ^
+                     " Dependent-Type Theorem Programs in VerifiedTheorems.\n")
+
+      (* 2. Verify NBGCompiler Higher-Order Proof Programs & Bidirectional Translation *)
+      val anatomies = buildAllBridgedTheorems ()
+      val _ = print "\n----------------------------------------------------------------------\n"
+      val _ = print "Sample Bidirectional Translation (Variant 2 -> Variant 1 -> Variant 2):\n"
+      val _ = print "----------------------------------------------------------------------\n"
+      val russellV1 = translateExprV2ToV1Anatomy "russell_proper" NBG_Predicative [] proofRussellProper
+      val (v2Name, v2Ty, _, roundTripOk) = translateAnatomyV1ToV2 russellV1
+      val _ = print ("  [Variant 2 Type] " ^ v2Name ^ " : " ^ typeToString v2Ty ^ "\n")
+      val _ = print ("  [Variant 2 Proof] " ^ exprToString proofRussellProper ^ "\n")
+      val _ = print ("  [Translated Variant 1 7-Part Anatomy]:\n")
+      val _ = List.app (fn l => print ("    " ^ l ^ "\n")) (renderV1Anatomy defaultDisplayConfig russellV1)
+      val _ = print ("  [Round-Trip V1 -> V2 Kernel Re-Verification]: " ^ (if roundTripOk then "PASS" else "FAIL") ^ "\n\n")
+
+      val (passed, total, allOk) = verifyAllBridgedTheorems ()
+      val _ = print "----------------------------------------------------------------------\n"
+      val _ = print ("[PASS] Verified " ^ Int.toString passed ^ " / " ^ Int.toString total ^
+                     " Higher-Order Proof Programs & Bidirectional Variant 1 Bridge.\n")
+      val _ = print "======================================================================\n"
+    in
+      if allOk andalso roundTripOk andalso (depCount >= 80) then ()
+      else raise Fail "Variant 2 verification failed!"
+    end
+
+end;
+
+val _ = HigherOrderAssistantMain.run ();

@@ -57,7 +57,8 @@ ORDERED_MODULES = [
     "nbg_quat_stage3.ML",
     "nbg_quat_ext.ML",
     "nbg_surface_compiler.ML",
-    "nbg_dedukti_exporter.ML"
+    "nbg_dedukti_exporter.ML",
+    "variant_bridge.ML"
 ]
 
 def clean_module_content(content: str, filename: str) -> str:
@@ -121,6 +122,8 @@ struct
       val _ = PeanoInductiveRecursion.runVerification ()
       val nbgCerts = NBGDeduktiExporter.verifyAll ()
       val nbgCertCount = List.length nbgCerts
+      val (bridgePassed, bridgeTotal, bridgeOk) = VariantBridge.verifyAllBridgedTheorems ()
+      val _ = if bridgeOk then () else raise Fail "VariantBridge verification failed"
 
       val _ = print ("  [+] Verified " ^ Int.toString natCount ^ " NatProver proofs as programs.\\n")
       val _ = print ("  [+] Verified " ^ Int.toString thmCount ^ " Mathematical Theorems in Obelisk.\\n")
@@ -128,6 +131,7 @@ struct
       val _ = print ("  [+] Verified Dunaev Tagged Pair Theorems.\\n")
       val _ = print ("  [+] Verified Dedekind-Peano Inductive Recursion Theorems.\\n")
       val _ = print ("  [+] Verified " ^ Int.toString nbgCertCount ^ " NBG Dedukti/Lambdapi Proof Certificates.\\n")
+      val _ = print ("  [+] Verified " ^ Int.toString bridgePassed ^ " / " ^ Int.toString bridgeTotal ^ " Bidirectional Variant 1 <-> Variant 2 Bridged Theorems & Dual Semantics.\\n")
       val _ = print "======================================================================\\n"
       val _ = print "[SUCCESS] Monolithic PolyML Unfolding Verified Completely Sound!\\n"
       val _ = print "======================================================================\\n"

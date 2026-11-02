@@ -1,7 +1,7 @@
 {
-  "scanned_files": 90,
-  "total_top_level_bindings": 1832,
-  "total_theorem_bindings": 154,
+  "scanned_files": 91,
+  "total_top_level_bindings": 1836,
+  "total_theorem_bindings": 155,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -524,6 +524,13 @@
       "structure": "OrdinalTheorems",
       "name": "thm_O12_burali_forti",
       "line": 217,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "thmRussellClosedAnatomy",
+      "line": 745,
       "is_theorem": true
     },
     {

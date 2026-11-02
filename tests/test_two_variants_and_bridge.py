@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""
+Unit tests for the Two Proof Assistant Variants (Variant 1: 1st-Order NBG/MK
+and Variant 2: Higher-Order Formulas-as-Types), the Dual Semantics of typetheory.ML,
+the Decoupled Operators (Enc, Dec, Emb vs <|...|>, [|...|]), and the Bidirectional
+Translation Bridge (program/variant_bridge.ML).
+"""
+
+import os
+import subprocess
+import unittest
+
+REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+V1_DIR = os.path.join(REPO_DIR, "variants", "variant1_first_order")
+V2_DIR = os.path.join(REPO_DIR, "variants", "variant2_higher_order")
+BRIDGE_ML = os.path.join(REPO_DIR, "program", "variant_bridge.ML")
+
+
+class TestTwoVariantsAndBridge(unittest.TestCase):
+
+    def test_variant_folders_and_readmes_exist(self):
+        v1_readme = os.path.join(V1_DIR, "README.md")
+        v2_readme = os.path.join(V2_DIR, "README.md")
+        v1_ml = os.path.join(V1_DIR, "first_order_assistant.ML")
+        v2_ml = os.path.join(V2_DIR, "higher_order_assistant.ML")
+
+        for path in (v1_readme, v2_readme, v1_ml, v2_ml, BRIDGE_ML):
+            self.assertTrue(os.path.isfile(path), f"Missing required file: {path}")
+
+        with open(v1_readme, "r", encoding="utf-8") as f:
+            v1_text = f.read()
+        self.assertIn("Enc(s)", v1_text)
+        self.assertIn("Dec(c, T)", v1_text)
+        self.assertIn("Emb(T)", v1_text)
+        self.assertIn("ProofsOf", v1_text)
+        self.assertIn("Theorems", v1_text)
+        self.assertIn("typetheory.ML", v1_text)
+
+        with open(v2_readme, "r", encoding="utf-8") as f:
+            v2_text = f.read()
+        self.assertIn("Formulas-as-Types", v2_text)
+        self.assertIn("ProofsOf", v2_text)
+        self.assertIn("translateExprV2ToV1Anatomy", v2_text)
+        self.assertIn("translateAnatomyV1ToV2", v2_text)
+
+    def test_strict_ascii_in_ml_files(self):
+        ml_files = [
+            BRIDGE_ML,
+            os.path.join(V1_DIR, "first_order_assistant.ML"),
+            os.path.join(V2_DIR, "higher_order_assistant.ML"),
+        ]
+        for path in ml_files:
+            with open(path, "rb") as f:
+                data = f.read()
+            non_ascii = [b for b in data if b > 127]
+            self.assertEqual(
+                len(non_ascii),
+                0,
+                f"Found non-ASCII bytes in SML file {path} (violates CakeML/PolyML portability)",
+            )
+
+    def test_variant1_first_order_assistant_polyml(self):
+        v1_ml = os.path.join(V1_DIR, "first_order_assistant.ML")
+        proc = subprocess.run(
+            ["poly", "-q", "--use", v1_ml],
+            input=b"",
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=20,
+            check=False,
+        )
+        out = proc.stdout.decode("utf-8", errors="replace")
+        err = proc.stderr.decode("utf-8", errors="replace")
+        self.assertEqual(proc.returncode, 0, f"Variant 1 failed:\n{out}\n{err}")
+        self.assertIn("[PASS] Dual Semantics of typetheory.ML verified", out)
+        self.assertIn("(fm_A1((alpha:Fm), (beta:Fm)):Fm)", out)
+        self.assertIn("(fm_russell_not_set:Fm)", out)
+        self.assertIn("ProofsOf(Enc(thm_russell_not_set))", out)
+        self.assertIn("(Enc(thm_russell_not_set) \\in Theorems)", out)
+        self.assertIn("[PASS] Verified 16 / 16 Constructive NBG/MK Theorems in Variant 1", out)
+
+    def test_variant2_higher_order_assistant_polyml(self):
+        v2_ml = os.path.join(V2_DIR, "higher_order_assistant.ML")
+        proc = subprocess.run(
+            ["poly", "-q", "--use", v2_ml],
+            input=b"",
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=20,
+            check=False,
+        )
+        out = proc.stdout.decode("utf-8", errors="replace")
+        err = proc.stderr.decode("utf-8", errors="replace")
+        self.assertEqual(proc.returncode, 0, f"Variant 2 failed:\n{out}\n{err}")
+        self.assertIn("[PASS] Verified 80 Dependent-Type Theorem Programs in VerifiedTheorems.", out)
+        self.assertIn("[Round-Trip V1 -> V2 Kernel Re-Verification]: PASS", out)
+        self.assertIn("[PASS] Verified 16 / 16 Higher-Order Proof Programs & Bidirectional Variant 1 Bridge.", out)
+
+
+if __name__ == "__main__":
+    unittest.main()

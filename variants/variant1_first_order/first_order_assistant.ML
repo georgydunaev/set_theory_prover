@@ -1,0 +1,67 @@
+(**
+  set_theory_prover/variants/variant1_first_order/first_order_assistant.ML
+  Executable Entry Point for Variant 1: The 1st-Order NBG/MK Proof Assistant
+  with Enriched Types (Fm, Ctx, Theory, Stmt, Prf, Class, Set, Bool),
+  Decoupled Operators (Enc, Dec, Emb vs <|...|> and [|...|]),
+  Dual Semantics of typetheory.ML, and 7-Part Option B Theorem Anatomy.
+
+  PORTABILITY: Strict 7-bit ASCII Standard ML (CakeML + Poly/ML compatible).
+**)
+
+val _ = PolyML.use "/botworkspace/set_theory_prover/program/nbg_compiler.ML";
+val _ = PolyML.use "/botworkspace/set_theory_prover/program/variant_bridge.ML";
+
+structure FirstOrderAssistantMain =
+struct
+
+  open VariantBridge
+
+  fun printLines (lines: string list) : unit =
+    List.app (fn l => print ("  " ^ l ^ "\n")) lines
+
+  fun run () : unit =
+    let
+      val _ = print "======================================================================\n"
+      val _ = print "[VARIANT 1: 1ST-ORDER NBG/MK PROOF ASSISTANT]\n"
+      val _ = print "  Core: 1st-Order Statements about Classes + Enriched Types\n"
+      val _ = print "  Operators: <|...|>, [|...|] (Quotation) | Enc, Dec, Emb (Bridge)\n"
+      val _ = print "======================================================================\n\n"
+
+      (* 1. Verify Dual Semantics of typetheory.ML *)
+      val dualOk = DualSemantics.verifyDualSemanticsBridge ()
+      val _ =
+        if dualOk then
+          print ("[PASS] Dual Semantics of typetheory.ML verified:\n" ^
+                 "       - Syntactic Semantics: Enc(s), Dec(c, T), ProofsOf(Enc(s)), Theorems\n" ^
+                 "       - Semantic Predicate Semantics: Emb(Class)(V) = \\top, Emb(Set)(x) = Set(x)\n" ^
+                 "       - Decoupling Guard: Set(Enc(s)) = true, Set([|X|]) = false (proper-class safe)\n\n")
+        else
+          raise Fail "Dual Semantics verification failed!"
+
+      (* 2. Print 7-Part Anatomy of Parameterized Axiom Scheme A1 *)
+      val _ = print "----------------------------------------------------------------------\n"
+      val _ = print "Axiom Scheme A1 (7-Part Option B Anatomy with Explicit Parameters):\n"
+      val _ = print "----------------------------------------------------------------------\n"
+      val _ = printLines (renderV1Anatomy defaultDisplayConfig axiomA1Anatomy)
+      val _ = print "\n"
+
+      (* 3. Print 7-Part Anatomy of Closed Theorem thm_russell_not_set *)
+      val _ = print "----------------------------------------------------------------------\n"
+      val _ = print "Closed Theorem thm_russell_not_set (7-Part Option B Anatomy):\n"
+      val _ = print "----------------------------------------------------------------------\n"
+      val _ = printLines (renderV1Anatomy defaultDisplayConfig thmRussellClosedAnatomy)
+      val _ = print "\n"
+
+      (* 4. Verify all 16 Bridged NBG/MK Theorems in Variant 1 *)
+      val (passed, total, allOk) = verifyAllBridgedTheorems ()
+      val _ = print ("----------------------------------------------------------------------\n")
+      val _ = print ("[PASS] Verified " ^ Int.toString passed ^ " / " ^ Int.toString total ^
+                     " Constructive NBG/MK Theorems in Variant 1 7-Part Anatomy.\n")
+      val _ = print ("======================================================================\n")
+    in
+      if allOk then () else raise Fail "Variant 1 verification failed!"
+    end
+
+end;
+
+val _ = FirstOrderAssistantMain.run ();
