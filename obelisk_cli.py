@@ -24,6 +24,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from typing import Dict, List, Optional, Tuple
 
 from obelisk_kernel import And, FreeVar, Imp, Or
@@ -112,6 +113,12 @@ NBG_THEOREM_CATALOG: Dict[str, Tuple[str, str, str]] = {
     "proofOmegaIsSet": ("NBGOrdinalProperties.proofOmegaIsSet", "nbg", "Omega ordinal is a set: Set(omega)"),
     "proofZeroInOmega": ("NBGOrdinalProperties.proofZeroInOmega", "nbg", "Empty set in omega: 0 in omega"),
     "proofOmegaSuccClosed": ("NBGOrdinalProperties.proofOmegaSuccClosed", "nbg", "Omega successor closure: forall y:Set. y in omega -> Succ(y) in omega"),
+    "proofInterIdemp": ("NBGSetAlgebra.proofInterIdemp", "nbg", "Idempotence of binary class intersection: x in (A n A) <-> x in A"),
+    "proofUnionIdemp": ("NBGSetAlgebra.proofUnionIdemp", "nbg", "Idempotence of binary class union: x in (A u A) <-> x in A"),
+    "proofInterSubLeft": ("NBGSetAlgebra.proofInterSubLeft", "nbg", "Binary intersection left inclusion: (A n B) c= A"),
+    "proofInterSubRight": ("NBGSetAlgebra.proofInterSubRight", "nbg", "Binary intersection right inclusion: (A n B) c= B"),
+    "proofUnionSubLeft": ("NBGSetAlgebra.proofUnionSubLeft", "nbg", "Binary union left inclusion: A c= (A u B)"),
+    "proofUnionSubRight": ("NBGSetAlgebra.proofUnionSubRight", "nbg", "Binary union right inclusion: B c= (A u B)"),
 }
 
 STAGE3_SCHEMAS: Dict[str, Tuple[str, str]] = {
@@ -161,6 +168,7 @@ def build_nbg_load_preamble() -> str:
     modules = [
         "nbg_compiler.ML",
         "nbg_tactics.ML",
+        "nbg_set_algebra.ML",
         "nbg_quat_stage3.ML",
         "nbg_surface_compiler.ML",
         "nbg_dedukti_exporter.ML",
@@ -956,10 +964,36 @@ def main(argv: Optional[List[str]] = None) -> int:
             as_json=args.json,
         )
     if args.subcommand in ("check", "verify"):
+        t0 = time.monotonic()
         resolved_file = resolve_file_path(args.target)
         if resolved_file:
-            return cmd_compile(resolved_file, stage=args.stage or "nbg", normalize=args.normalize, as_json=args.json)
-        return cmd_theorem(args.target, stage=args.stage, normalize=args.normalize, show_term=True, as_json=args.json)
+            rc = cmd_compile(resolved_file, stage=args.stage or "nbg", normalize=args.normalize, as_json=args.json)
+        else:
+            rc = cmd_theorem(args.target, stage=args.stage, normalize=args.normalize, show_term=True, as_json=args.json)
+        elapsed = round(max(0.0, time.monotonic() - t0), 6)
+        telemetry_record = {
+            "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "theorem_name": args.target,
+            "target": resolved_file or args.target,
+            "stage": args.stage or "nbg",
+            "seconds": elapsed,
+            "duration_sec": elapsed,
+            "success": (rc == 0),
+            "status": "PASS" if rc == 0 else "FAIL",
+        }
+        telemetry_dirs = [os.path.join(REPO_DIR, "devsessions")]
+        ws_dev = "/botworkspace/devsessions"
+        if os.path.isdir("/botworkspace") and os.path.abspath(ws_dev) != os.path.abspath(telemetry_dirs[0]):
+            telemetry_dirs.append(ws_dev)
+        for tdir in telemetry_dirs:
+            try:
+                os.makedirs(tdir, exist_ok=True)
+                tpath = os.path.join(tdir, "proof_telemetry.jsonl")
+                with open(tpath, "a", encoding="utf-8") as tf:
+                    tf.write(json.dumps(telemetry_record) + "\n")
+            except OSError:
+                pass
+        return rc
     if args.subcommand == "quote":
         return cmd_quote(args.schema, ambient=args.ambient)
     if args.subcommand == "export-lp":

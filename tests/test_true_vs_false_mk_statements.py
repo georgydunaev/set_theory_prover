@@ -327,6 +327,31 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         ):
             self.assertNotIn(f"Theorem '{thm_name}' proof type mismatch", out)
 
+    def test_14_reject_ordinal_class_on_in_set_sort_quantifiers(self):
+        """Ticket 693: Reject instantiating SetSort quantifiers (ETApp / EPack)
+        with proper class On (the class of all ordinals, Burali-Forti paradox)."""
+        src_etapp = """
+        theory NBG_Predicative;
+        theorem bad_on_forall_inst :
+          (forall (x:Set). x = x) -> On = On =
+          fn (h : forall (x:Set). x = x) => tapp(h, On);
+        """
+        ok1, out1 = compile_surface_in_polyml(src_etapp)
+        self.assertFalse(ok1, "Compiler must reject SetSort universal instantiation with On (ETApp)")
+        self.assertIn("Sort violation in ETApp", out1)
+        self.assertIn("On", out1)
+
+        src_epack = """
+        theory NBG_Predicative;
+        theorem bad_on_exists_pack :
+          exists (y:Set). y = On =
+          pack(On, refl(On), exists (y:Set). y = On);
+        """
+        ok2, out2 = compile_surface_in_polyml(src_epack)
+        self.assertFalse(ok2, "Compiler must reject SetSort existential packing with On (EPack)")
+        self.assertIn("Sort violation in EPack", out2)
+        self.assertIn("On", out2)
+
 
 if __name__ == "__main__":
     unittest.main()

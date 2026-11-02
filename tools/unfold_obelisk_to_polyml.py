@@ -47,6 +47,7 @@ ORDERED_MODULES = [
     "lcf.ML",
     "nbg_compiler.ML",
     "nbg_tactics.ML",
+    "nbg_set_algebra.ML",
     "nbg_functions.ML",
     "nbg_power_theorems.ML",
     "nbg_regularity.ML",

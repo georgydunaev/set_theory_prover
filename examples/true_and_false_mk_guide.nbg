@@ -244,4 +244,15 @@ theorem thm_mk_impredicative_compr :
      SetSort witnesses: projections on `[A, B]_D` are class-level identities
      provable by the kernel axiom `dunaev_proj(A, B)` for arbitrary classes,
      WITHOUT any attempt to place `[A, B]_D` inside the universe of sets.
+
+   [REJECTED #6] Burali-Forti Paradox - Instantiating a SetSort quantifier
+     (ETApp or EPack) with On (the proper class of all ordinals):
+       theorem bad_6a : (forall (x:Set). x = x) -> On = On =
+         fn (h : forall (x:Set). x = x) => tapp(h, On);
+       theorem bad_6b : exists (y:Set). y = On =
+         pack(On, refl(On), exists (y:Set). y = On);
+     --> REJECTED: TypeError: Sort violation in ETApp / EPack: On is the
+         proper class of all ordinals (isKnownSetTerm COn = false), so it
+         cannot be substituted into a SetSort quantifier without an explicit
+         Set(On) proof in context (which would induce Burali-Forti's paradox).
 *)

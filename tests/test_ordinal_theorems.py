@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""
+r"""
 set_theory_prover/tests/test_ordinal_theorems.py
 Automated Verification Suite for the 12 Core Theorems on Ordinals in Poly/ML.
 

@@ -57,9 +57,12 @@ val _ = PolyML.use "nbg_surface_compiler.ML";
 val _ = print "[17/18] Compiling NBG Tactics, De Morgan & Dunaev Relational Algebra...\n";
 val _ = PolyML.use "nbg_tactics.ML";
 
-val _ = print "[18/18] Compiling NBG Dedukti / Lambdapi Proof Certificate Exporter...\n";
+val _ = print "[18/19] Compiling NBG Dedukti / Lambdapi Proof Certificate Exporter...\n";
 val _ = PolyML.use "nbg_dedukti_exporter.ML";
 
+val _ = print "[19/19] Compiling NBG Set & Class Boolean Algebra Standard Library...\n";
+val _ = PolyML.use "nbg_set_algebra.ML";
+
 val _ = print "\n======================================================================\n";
-val _ = print "[SUCCESS] ALL 18 OBELISK STANDARD ML MODULES COMPILED CLEANLY IN POLYML!\n";
+val _ = print "[SUCCESS] ALL 19 OBELISK STANDARD ML MODULES COMPILED CLEANLY IN POLYML!\n";
 val _ = print "======================================================================\n";
