@@ -2721,7 +2721,8 @@ fun uniq_def_fm () = (
   ))
   **)
   (EInject (HLT (VClass
-  (EVar vq)
+  (* (EVar vq) *)
+  (EVar vx)
   )))
 ,
   (*
@@ -5520,7 +5521,8 @@ fun instantiation_def_entry_fm () = (
         (TyVariable_id (
         (** DEPR: vx **)
         (**(IVariable_t (EVar vv))**)
-          vx
+          (* vx *)
+          (IVariable_t (EVar vv))
         ,
           quantifiertypeA
         )
@@ -5602,14 +5604,9 @@ fun instantiation_def_entry_fm () = (
   end
 );
 
-fun generalisation_def_entry_show () = (
+fun generalisation_def_entry_fm () : Truth.Expression = (
   let
     open GlobVar;
-    val show_types_saved = !show_types;
-    (*val _ = (show_types:=((*not *)false));*)
-    val _ = (show_types:=(!demo_show_types));
-
-    
     (**DEPR:val localctx = (EAnti (EVar vG))**)
     val localctx = (EVar vGamma)
     
@@ -5747,6 +5744,18 @@ fun generalisation_def_entry_show () = (
         )
       )
     );
+  in
+    f
+  end
+);
+
+fun generalisation_def_entry_show () = (
+  let
+    open GlobVar;
+    val show_types_saved = !show_types;
+    (*val _ = (show_types:=((*not *)false));*)
+    val _ = (show_types:=(!demo_show_types));
+    val f : Truth.Expression = generalisation_def_entry_fm ();
     (*
     val _ = print_endl ("\\forall (\\phi:\\Fm), (x is not free in G) ->");
     *)
@@ -5773,6 +5782,55 @@ fun generalisation_def_entry_show () = (
 
 
 
+fun conecessitation_def_entry_fm () : Truth.Expression = (
+  let
+    open GlobVar;
+    val localctx = (EVar vGamma);
+    val inner_stmt = (
+      (EInject (HP (TpHolds
+      (EInject (HA (ApStmt
+      (
+        (EInject (HI (IpFau)))
+      ,
+        localctx
+      ,
+        (EVar vphi)
+      )
+      )))
+      )))
+    );
+    val ant = (
+      (EInject (HP (TpHolds
+      (EInject (HA (ApStmt
+      (
+        (EInject (HI (IpFau)))
+      ,
+        empctx
+      ,
+        (Fm_EQuote inner_stmt)
+      )
+      )))
+      )))
+    );
+    val kon = inner_stmt;
+    val f : Truth.Expression = (
+      (Fora (TyVariable_id (vGamma,TCtx))
+      (Fora (TyVariable_id (vphi,TTruth_Expression))
+      (EInject (HP (TpImpl
+      (
+        ant
+      ,
+        kon
+      )
+      )))
+      )
+      )
+    );
+  in
+    f
+  end
+);
+
 fun conecessitation_def_entry_show () = (
   let
     open GlobVar;
@@ -5782,6 +5840,9 @@ fun conecessitation_def_entry_show () = (
     
     (**DEPR:val localctx = (EAnti (EVar vG))**)
     val localctx = (EVar vGamma)
+    val f : Truth.Expression = conecessitation_def_entry_fm ();
+    val _ = Truth.Expression.show(f);
+    val _ = print_endl ("");
 
     val _ = print_endl (
       "If a formula < "^sFau^","^sGamma^sDerives^sphi^"> is derived in "^sFau^" from the empty context, then the formula "^sphi^" is derived in "^sFau^" from the context "^sGamma^"."

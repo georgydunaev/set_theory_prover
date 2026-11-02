@@ -16,6 +16,7 @@ and program/newchecker.ML:
              DependentTypeChecker.
 """
 
+import re
 import subprocess
 import unittest
 from pathlib import Path
@@ -227,6 +228,47 @@ val _ = case NBGSurfaceCompiler.compileSurfaceString src of
         out = _run_poly_sml(sml)
         self.assertIn("SIDE_CONDITIONS_OK", out)
         self.assertIn("STAGE3_SURFACE_QUOTE_OK", out)
+
+    def test_metalogical_laws_and_verified_theorems_70(self):
+        """Verify Section 4 metalogical formulas in foundations.ML and all 70 theorems in VerifiedTheorems."""
+        sml = f"""
+PolyML.use "{REPO_ROOT / 'program' / 'newchecker.ML'}";
+open GlobVar;
+val _ = show_types := false;
+
+val s_uniq = Truth.Expression.dStr dStr_init (uniq_def_fm ());
+val s_inst = Truth.Expression.dStr dStr_init (instantiation_def_entry_fm ());
+val s_gen = Truth.Expression.dStr dStr_init (generalisation_def_entry_fm ());
+val s_conec = Truth.Expression.dStr dStr_init (conecessitation_def_entry_fm ());
+val _ = print ("UNIQ_STR=" ^ s_uniq ^ "\\n");
+val _ = print ("INST_STR=" ^ s_inst ^ "\\n");
+val _ = print ("GEN_STR=" ^ s_gen ^ "\\n");
+val _ = print ("CONEC_STR=" ^ s_conec ^ "\\n");
+"""
+        out = _run_poly_sml(sml)
+        clean_out = re.sub(r"\x1b\[[0-9;]*m", "", out)
+        self.assertIn("UNIQ_STR=", clean_out)
+        self.assertIn("[(x:Class)/‹z›]", clean_out)
+        self.assertNotIn("[(q:Class)/‹z›]", clean_out)
+        self.assertIn("INST_STR=", clean_out)
+        self.assertIn("(∀(⦃v⦄:⟦A⟧)⟦𝛗⟧)→(let ⟦v⟧ = ⟦t⟧ in ⟦𝛗⟧)", clean_out)
+        self.assertIn("GEN_STR=", clean_out)
+        self.assertIn("Enc(⦃v⦄)∈Ctx.FV(Γ)", clean_out)
+        self.assertIn("CONEC_STR=", clean_out)
+        self.assertIn("(𝘍,[]⊢‹𝘍,Γ⊢𝛗›)→(𝘍,Γ⊢𝛗)", clean_out)
+
+        sml_vt = f"""
+PolyML.use "{REPO_ROOT / 'dist' / 'obelisk_unfolded.ML'}";
+val counts = VerifiedTheorems.countProofKinds ();
+val results = VerifiedTheorems.verifyAll ();
+val allOk = List.all (fn r => case r of VerifiedTheorems.Verified _ => true | _ => false) results;
+val _ = if #total counts = 70 andalso #derived counts = 47 andalso #definitional counts = 16 andalso #axiomatic counts = 7 andalso allOk then
+  print "VERIFIED_70_OK\\n"
+else
+  raise Fail ("VerifiedTheorems counts/status mismatch: total=" ^ Int.toString (#total counts) ^ ", derived=" ^ Int.toString (#derived counts));
+"""
+        out_vt = _run_poly_sml(sml_vt)
+        self.assertIn("VERIFIED_70_OK", out_vt)
 
 
 if __name__ == "__main__":

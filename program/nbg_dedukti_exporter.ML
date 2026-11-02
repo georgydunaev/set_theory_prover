@@ -273,7 +273,10 @@ struct
     ("nbg_thm_11_cantor_diagonal", proofCantorDiagonal),
     ("nbg_thm_12_self_in_singleton", proofSelfInSingleton),
     ("nbg_thm_13_self_in_succ", proofSelfInSucc),
-    ("nbg_thm_14_sub_succ", proofSubSucc)
+    ("nbg_thm_14_sub_succ", proofSubSucc),
+    ("nbg_thm_15_russell_proper", proofRussellProper),
+    ("nbg_thm_16_subclass_antisym", proofSubclassAntisym),
+    ("nbg_thm_17_empty_set_unique", proofEmptySetUnique)
   ]
 
   fun exportTheoremsToLPString (thms: (string * Expr) list) : string =

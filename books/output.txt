@@ -164,7 +164,7 @@ License: All rights reserved.©
 4) Metalogical laws:
 
 4.01) Axm. Instantiation Axiom:
-           ∀(A : Type) ∀(G : Ctx) ∀(φ : Fm) ∀(t : eval(A)) ∀(v : Variable) (W, G ⊢ (∀(x : A) φ) → (let v = t in φ))
+           ∀(A : Type) ∀(G : Ctx) ∀(φ : Fm) ∀(t : eval(A)) ∀(v : Variable) (W, G ⊢ (∀(v : A) φ) → (let v = t in φ))
            Side condition: t : eval(A), v : Variable
 
 4.02) Axm. Generalisation Axiom:
@@ -186,6 +186,14 @@ License: All rights reserved.©
 4.06) Axm. Class Comprehension Axiom (Metatheory):
            ∀(φ : Fm) ∀(x : Name) ∀(k : Class.Expr) (FFI(k, x, φ) → (T, [] ⊢ (k ∈ {x | φ}) ⟷ (isSet(k) ∧ φ[k/x])))
            Side condition: FFI(k, x, φ)
+
+4.07) Axm. Soundness / Reflection Axiom:
+           ∀(φ : Fm) (⟦φ⟧ → (F, [] ⊢ φ))
+           Side condition: φ : Fm, F : Theory
+
+4.08) Axm. Theory Inclusion (T ⊆ F):
+           ∀(Γ : Ctx) ∀(φ : Fm) ((T, Γ ⊢ φ) → (F, Γ ⊢ φ))
+           Side condition: T, F : Theory, Γ : Ctx, φ : Fm
 
 5) Tactics and inference rules:
 

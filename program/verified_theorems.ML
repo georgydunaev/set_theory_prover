@@ -1117,7 +1117,64 @@ struct
               )))))
   }
 
-  (* Complete Table of All 65 Theorem Records *)
+  (* 66. Every set belongs to the Universal Class V:
+         forall x. Set(x) -> x in V
+         Derived from universal_class definition (thm_24) instantiated at X := V and Refl V. *)
+  val thm_66_every_set_in_v : TheoremRecord = {
+    id = 66,
+    name = "thm_every_set_in_v",
+    statement = Forall "x" TClass (Impl (IsSet (Var "x")) (In (Var "x") UnivV)),
+    proofProgram =
+      Lam ("x", TClass,
+        Snd (App (App (Fst (App (#proofProgram thm_24_def_universal_class, UnivV)), Refl UnivV), Var "x")))
+  }
+
+  (* 67. Every element of the Universal Class V is a set:
+         forall x. x in V -> Set(x)
+         Derived from universal_class definition (thm_24) instantiated at X := V and Refl V. *)
+  val thm_67_in_v_is_set : TheoremRecord = {
+    id = 67,
+    name = "thm_in_v_is_set",
+    statement = Forall "x" TClass (Impl (In (Var "x") UnivV) (IsSet (Var "x"))),
+    proofProgram =
+      Lam ("x", TClass,
+        Fst (App (App (Fst (App (#proofProgram thm_24_def_universal_class, UnivV)), Refl UnivV), Var "x")))
+  }
+
+  (* 68. The Empty Set belongs to the Universal Class V:
+         EmptySet in V
+         Derived from thm_66_every_set_in_v and ax_empty_set. *)
+  val thm_68_emptyset_in_v : TheoremRecord = {
+    id = 68,
+    name = "thm_emptyset_in_v",
+    statement = In EmptySet UnivV,
+    proofProgram =
+      App (App (#proofProgram thm_66_every_set_in_v, EmptySet), Const "ax_empty_set")
+  }
+
+  (* 69. Omega belongs to the Universal Class V:
+         omega in V
+         Derived from thm_66_every_set_in_v and thm_45_omega_set. *)
+  val thm_69_omega_in_v : TheoremRecord = {
+    id = 69,
+    name = "thm_omega_in_v",
+    statement = In Omega UnivV,
+    proofProgram =
+      App (App (#proofProgram thm_66_every_set_in_v, Omega), #proofProgram thm_45_omega_set)
+  }
+
+  (* 70. The Powerset of Omega is a Set:
+         Set(Power(omega))
+         Derived from thm_29_ax_exponent and thm_45_omega_set. *)
+  val thm_70_power_omega_is_set : TheoremRecord = {
+    id = 70,
+    name = "thm_power_omega_is_set",
+    statement = IsSet (Power Omega),
+    proofProgram =
+      App (App (#proofProgram thm_29_ax_exponent, Omega), #proofProgram thm_45_omega_set)
+  }
+
+  (* Complete Table of All 70 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -1183,7 +1240,12 @@ struct
     thm_62_russell_class_not_set,
     thm_63_dunaev_tagged_pair_proj,
     thm_64_dunaev_pair_injectivity,
-    thm_65_empty_set_elim
+    thm_65_empty_set_elim,
+    thm_66_every_set_in_v,
+    thm_67_in_v_is_set,
+    thm_68_emptyset_in_v,
+    thm_69_omega_in_v,
+    thm_70_power_omega_is_set
   ]
 
   (* Verification Result Datatype *)

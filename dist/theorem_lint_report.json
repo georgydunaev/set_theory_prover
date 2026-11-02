@@ -1,7 +1,7 @@
 {
-  "scanned_files": 89,
-  "total_top_level_bindings": 1760,
-  "total_theorem_bindings": 128,
+  "scanned_files": 90,
+  "total_top_level_bindings": 1803,
+  "total_theorem_bindings": 133,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -902,6 +902,41 @@
       "structure": "VerifiedTheorems",
       "name": "thm_65_empty_set_elim",
       "line": 1098,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_66_every_set_in_v",
+      "line": 1123,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_67_in_v_is_set",
+      "line": 1135,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_68_emptyset_in_v",
+      "line": 1147,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_69_omega_in_v",
+      "line": 1158,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_70_power_omega_is_set",
+      "line": 1169,
       "is_theorem": true
     }
   ]
