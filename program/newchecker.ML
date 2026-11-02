@@ -7363,11 +7363,11 @@ in
       case x of
         (* namelvl (xna, xlvl,h) => *)
         (IVariable_t (EInject (IName_Expre (HS xna)))) => (        
+      if ((Variable_eq v x)) andalso ((typeof va) = a) then   (*andalso (lvl = Nat.zero) ? no... double check*)
       let
         val t = (conve va)
       in
         (
-          if ((Variable_eq v x)) then   (*andalso (lvl = Nat.zero) ? no... double check*)
             (if (t = (ko v)) then
               SOME t  (*just an optimisation *)
             else(*(isFree_cons bovar v (aqtcnt:Nat.t)) *)
@@ -7380,6 +7380,8 @@ in
               else
                 SOME t)
             )
+        )
+      end
           (* USDpFUL OR NOT? "type of variables"
           else if (vlvl = Nat.succ xlvl) andalso
                   ((typeof va) = OpSmallType (SYpVari a)) andalso
@@ -7389,10 +7391,8 @@ in
                    VSet (SDpVari newvar) => SOME (ko newvar)
                  | _                      => defaultReturn
           *)
-          else
-             defaultReturn
-        )
-      end)
+      else
+        defaultReturn)
       | _ => (ERROR "NOT IMPLEMENTED")
       )
       | _ => (ERROR "NOT IMPLEMENTED")
@@ -8778,6 +8778,13 @@ fun ExisR_Stmt_Expression
 ------------------- [(y is free for x in A) & (y is not free in (Fora x A),l)]
 (l |- (Fora x A))
 **)
+fun mk_tyvar_large_obj (ty:Huge.Col.Expression(*Type*)) (y:Variable) : Large.Obj.Expression =
+  if ty = TTruth then
+    (EInject (HLO (VTruth (EVar y))))
+  else
+    (EInject (HLO (VClass (CEVar y))))
+;
+
 fun ForaR_Stmt_Expression
   (tAe:Truth.Expression.Expression)
   (y:Variable)(x:Variable)
@@ -8808,7 +8815,7 @@ fun ForaR_Stmt_Expression
   (if ((*_Expression*)Truth_Expression_isFree local_isFree_state rhs) orelse (disj_list (map ((*_Expression*)Truth_Expression_isFree local_isFree_state) l)) then
     ERROR ("ForaR: " ^ "a free variable chosen.")
   else
-    (case (*_Expression*)Truth_Expression_subst (EInject (HLO (VClass (CEVar y)))) Nat.zero x tA of  (* по сути проверка, что все вхождения х свободны от y  ; used to be VClass*)
+    (case (*_Expression*)Truth_Expression_subst (mk_tyvar_large_obj ty y) (*(EInject (HLO (VClass (CEVar y))))*) Nat.zero x tA of  (* по сути проверка, что все вхождения х свободны от y  ; used to be VClass*)
       NONE => ERROR ("ForaR: " ^ eClassSubst) (*eVarSubst*)
     | SOME Ayx' => (
       if ((*.Expression*)Truth.Expression.eq Ayx Ayx') then
@@ -8855,7 +8862,7 @@ fun ExisL_Stmt_Expression
     (case tAyxl of
        []     => ERROR ("ExisL: not enough formulas in the context.")
      | tAyx::l =>
-    (case (*_Expression*)Truth_Expression_subst (EInject (HLO (VClass(*VClass*) (CEVar y)))) Nat.zero x tA of  (** double check it! *)
+    (case (*_Expression*)Truth_Expression_subst (mk_tyvar_large_obj ty y) (*(EInject (HLO (VClass(*VClass*) (CEVar y))))*) Nat.zero x tA of  (** double check it! *)
        NONE      => ERROR ("ExisL: " ^ eClassSubst) (*eVarSubst*)
      | SOME tAyx' =>
     (case (*.Expression*)Truth.Expression.eq tAyx tAyx' of
@@ -10219,7 +10226,7 @@ fun ForaR_tac (y:Variable)(*(ty:Huge.Col.Expression(*Type*))*)(g:Goal) : Goal li
   if (disj_list (map (Truth.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) ( ((Fora (TyVariable_id (x,ty)) A)(*is it necessary?yes!*)::Ant)))) then
     raise (excErr "ForaR_tac: a free variable chosen.")
   else
-    case (Truth_Expression_subst (EInject (HLO (VClass(*VClass*) (CEVar y)))) Nat.zero x A) of
+    case (Truth_Expression_subst (mk_tyvar_large_obj ty y) (*(EInject (HLO (VClass(*VClass*) (CEVar y))))*) Nat.zero x A) of
       NONE =>
         (raise (excErr "ForaR_tac: such substitution is not possible!"))
     | SOME Ayx =>
@@ -10377,7 +10384,7 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation =
   if (disj_list (map (Truth.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) ((EInject (HP B))::(EInject (HP ExA))::l))) then
     raise (excErr "ExisL_tac: a free variable chosen!")
   else
-      case (Truth_Expression_subst (EInject (HLO (VClass(*VClass*) (CEVar y)))) Nat.zero x A) of
+      case (Truth_Expression_subst (mk_tyvar_large_obj ty y) (*(EInject (HLO (VClass(*VClass*) (CEVar y))))*) Nat.zero x A) of
         NONE => (raise (excErr "ExisL_tac: such substitution is not possible!"))
       | SOME Ayx => (
       let

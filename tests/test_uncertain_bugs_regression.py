@@ -152,6 +152,82 @@ else
         self.assertIn("UNK004_INFER_LEVELS_OK", out)
         self.assertIn("UNK004_REJECT_LARGE_CLASS_AS_U0_OK", out)
 
+    def test_newchecker_mixed_type_substitution_and_injective_def(self):
+        """Verify Variable_simSubst mixed-type safety (TClass vs TTruth), ForaR/ExisL with TTruth, and injective_def_entry_fm."""
+        sml = f"""
+PolyML.use "{REPO_ROOT / 'program' / 'newchecker.ML'}";
+open GlobVar;
+
+(* 1. Verify injective_def_entry_fm () is no longer identical to class_function_def_entry_fm () *)
+val f_cf = class_function_def_entry_fm ();
+val f_inj = injective_def_entry_fm ();
+val _ = if Truth.Expression.eq f_cf f_inj then
+  raise Fail "injective_def_entry_fm should not equal class_function_def_entry_fm"
+else
+  print "INJECTIVE_DEF_DISTINCT_OK\\n";
+
+(* 2. Verify mixed-type substitution in Truth_Expression_subst:
+      Formula contains BOTH a Class variable (vx in vy) and a Truth variable (vphi).
+      Substituting vphi := Top (a TTruth value) or vx := vy (a TClass value) must not crash! *)
+val mixedFm = Impl (In (EVar vx) (EVar vy)) (EVar vphi);
+val subTruth = Truth_Expression_subst (EInject (HLO (VTruth Top))) Nat.zero vphi mixedFm;
+val subClass = Truth_Expression_subst (EInject (HLO (VClass (EVar vz)))) Nat.zero vx mixedFm;
+val _ = case (subTruth, subClass) of
+    (SOME _, SOME _) => print "MIXED_TYPE_SUBST_OK\\n"
+  | _ => raise Fail "Mixed-type substitution returned NONE";
+
+(* 3. Verify mk_tyvar_large_obj produces TTruth for TTruth and TClass for TClass *)
+val objTruth = mk_tyvar_large_obj TTruth vphi;
+val objClass = mk_tyvar_large_obj TClass vx;
+val _ = if typeof objTruth = TTruth andalso typeof objClass = TClass then
+  print "MK_TYVAR_LARGE_OBJ_OK\\n"
+else
+  raise Fail "mk_tyvar_large_obj typeof mismatch";
+"""
+        out = _run_poly_sml(sml)
+        self.assertIn("INJECTIVE_DEF_DISTINCT_OK", out)
+        self.assertIn("MIXED_TYPE_SUBST_OK", out)
+        self.assertIn("MK_TYVAR_LARGE_OBJ_OK", out)
+
+    def test_nbg_compiler_decidable_side_conditions_and_meta_quotation(self):
+        """Verify NBGCompiler.check_nfv, check_ffi, eval_side_condition, and NBGSurfaceCompiler << ... >> / Holds."""
+        sml = f"""
+PolyML.use "{REPO_ROOT / 'dist' / 'obelisk_unfolded.ML'}";
+open NBGCompiler;
+
+(* 1. check_nfv & check_ffi *)
+val phi = TPi ("y", SetSort, TIn (FVar "x", FVar "y"));
+val nfvX = check_nfv "x" phi;
+val nfvY = check_nfv "y" phi;
+val ffiSafe = check_ffi (FVar "z") "x" phi;
+val ffiCaptured = check_ffi (FVar "y") "x" phi;
+val sc1 = eval_side_condition (SC_NotFreeInFormula ("y", phi));
+val sc2 = eval_side_condition (SC_FreeForInFormula (FVar "y", "x", phi));
+
+val _ = if (not nfvX) andalso nfvY andalso ffiSafe andalso (not ffiCaptured) andalso sc1 andalso (not sc2) then
+  print "SIDE_CONDITIONS_OK\\n"
+else
+  raise Fail "Side condition check mismatch";
+
+(* 2. Stage III Meta-Quotation surface syntax << ... >>, [[ ... ]], and Holds(...) *)
+val src = String.concatWith "\\n" [
+  "theory StageIII_MetaQuotation;",
+  "theorem quote_refl : << x = y >> = << x = y >> = refl(<< x = y >>);",
+  "theorem holds_imp : Holds(Tau, << Top >>) -> Holds(Tau, << Top >>) = fn (h : Holds(Tau, << Top >>)) => h;"
+];
+val _ = case NBGSurfaceCompiler.compileSurfaceString src of
+    NBGSurfaceCompiler.SurfaceCompileSuccess rep =>
+      if #theory rep = StageIII_MetaQuotation andalso List.length (#verifiedTheorems rep) = 2 then
+        print "STAGE3_SURFACE_QUOTE_OK\\n"
+      else
+        raise Fail "Unexpected theorem count or theory level"
+  | NBGSurfaceCompiler.SurfaceCompileFailure err =>
+      raise Fail ("Surface compile failed: " ^ err);
+"""
+        out = _run_poly_sml(sml)
+        self.assertIn("SIDE_CONDITIONS_OK", out)
+        self.assertIn("STAGE3_SURFACE_QUOTE_OK", out)
+
 
 if __name__ == "__main__":
     unittest.main()

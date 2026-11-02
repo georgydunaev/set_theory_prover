@@ -24,6 +24,7 @@ struct
       NBG_Predicative
     | MK_Impredicative
     | MK_TarskiUniverses
+    | StageIII_MetaQuotation
 
   datatype Sort =
       SetSort
@@ -133,6 +134,7 @@ struct
       NBG_Predicative => "NBG_Predicative"
     | MK_Impredicative => "MK_Impredicative"
     | MK_TarskiUniverses => "MK_TarskiUniverses"
+    | StageIII_MetaQuotation => "StageIII_MetaQuotation"
 
   fun sortToString s =
     case s of
@@ -341,6 +343,215 @@ struct
       (fn ((h, ty), acc) => if member h usedHyps then unionVars (freeVarsType ty) acc else acc)
       []
       ctx
+
+  (* ========================================================================= *)
+  (* Decidable Side-Condition Boolean Functions (NFV & FFI)                    *)
+  (* ========================================================================= *)
+
+  (* check_nfv_term x t: true iff variable x has NO free occurrences in term t *)
+  fun check_nfv_term (x: string) (t: Term) : bool =
+    not (member x (freeVarsTerm t))
+
+  (* check_nfv x phi: true iff variable x has NO free occurrences in formula phi *)
+  fun check_nfv (x: string) (phi: Type) : bool =
+    not (member x (freeVarsType phi))
+
+  (* check_ffi_term t x target: true iff term t is free for x in term target *)
+  fun check_ffi_term (t: Term) (x: string) (target: Term) : bool =
+    let
+      val fvsT = freeVarsTerm t
+      fun okTerm bound tm =
+        case tm of
+          Const _ => true
+        | BVar _ => true
+        | FVar y =>
+            if x = y andalso not (member x bound) then
+              not (List.exists (fn fv => member fv bound) fvsT)
+            else true
+        | Fn (_, args) => List.all (okTerm bound) args
+        | CKappa (v, body) =>
+            if x = v then true else okType (v :: bound) body
+        | CEps (v, body) =>
+            if x = v then true else okType (v :: bound) body
+        | CIota (v, body) =>
+            if x = v then true else okType (v :: bound) body
+        | CEmpty => true
+        | CUniv => true
+        | CSingleton a => okTerm bound a
+        | CUPair (a, b) => okTerm bound a andalso okTerm bound b
+        | COPair (a, b) => okTerm bound a andalso okTerm bound b
+        | CDunaevPair (a, b) => okTerm bound a andalso okTerm bound b
+        | CPr1 p => okTerm bound p
+        | CPr2 p => okTerm bound p
+        | CBinUnion (a, b) => okTerm bound a andalso okTerm bound b
+        | CBinInter (a, b) => okTerm bound a andalso okTerm bound b
+        | CDiff (a, b) => okTerm bound a andalso okTerm bound b
+        | CUnion a => okTerm bound a
+        | CInter a => okTerm bound a
+        | CPower a => okTerm bound a
+        | CSucc a => okTerm bound a
+        | COmega => true
+        | COn => true
+      and okType bound ty =
+        case ty of
+          TProp => true
+        | TIn (a, b) => okTerm bound a andalso okTerm bound b
+        | TEq (a, b) => okTerm bound a andalso okTerm bound b
+        | TSet a => okTerm bound a
+        | TSub (a, b) => okTerm bound a andalso okTerm bound b
+        | TProper a => okTerm bound a
+        | TTrans a => okTerm bound a
+        | TOrd a => okTerm bound a
+        | TInd a => okTerm bound a
+        | TFunc (f, a, b) => okTerm bound f andalso okTerm bound a andalso okTerm bound b
+        | TInjective (f, a, b) => okTerm bound f andalso okTerm bound a andalso okTerm bound b
+        | TArrow (a, b) => okType bound a andalso okType bound b
+        | TProd (a, b) => okType bound a andalso okType bound b
+        | TSum (a, b) => okType bound a andalso okType bound b
+        | TBottom => true
+        | TTop => true
+        | TNeg a => okType bound a
+        | TIff (a, b) => okType bound a andalso okType bound b
+        | TPi (v, _, body) =>
+            if x = v then true else okType (v :: bound) body
+        | TSigma (v, _, body) =>
+            if x = v then true else okType (v :: bound) body
+    in
+      okTerm [] target
+    end
+
+  (* check_ffi t x phi: true iff term t is free for x in formula phi (no free var of t captured) *)
+  fun check_ffi (t: Term) (x: string) (phi: Type) : bool =
+    let
+      val fvsT = freeVarsTerm t
+      fun okTerm bound tm =
+        case tm of
+          Const _ => true
+        | BVar _ => true
+        | FVar y =>
+            if x = y andalso not (member x bound) then
+              not (List.exists (fn fv => member fv bound) fvsT)
+            else true
+        | Fn (_, args) => List.all (okTerm bound) args
+        | CKappa (v, body) =>
+            if x = v then true else okType (v :: bound) body
+        | CEps (v, body) =>
+            if x = v then true else okType (v :: bound) body
+        | CIota (v, body) =>
+            if x = v then true else okType (v :: bound) body
+        | CEmpty => true
+        | CUniv => true
+        | CSingleton a => okTerm bound a
+        | CUPair (a, b) => okTerm bound a andalso okTerm bound b
+        | COPair (a, b) => okTerm bound a andalso okTerm bound b
+        | CDunaevPair (a, b) => okTerm bound a andalso okTerm bound b
+        | CPr1 p => okTerm bound p
+        | CPr2 p => okTerm bound p
+        | CBinUnion (a, b) => okTerm bound a andalso okTerm bound b
+        | CBinInter (a, b) => okTerm bound a andalso okTerm bound b
+        | CDiff (a, b) => okTerm bound a andalso okTerm bound b
+        | CUnion a => okTerm bound a
+        | CInter a => okTerm bound a
+        | CPower a => okTerm bound a
+        | CSucc a => okTerm bound a
+        | COmega => true
+        | COn => true
+      and okType bound ty =
+        case ty of
+          TProp => true
+        | TIn (a, b) => okTerm bound a andalso okTerm bound b
+        | TEq (a, b) => okTerm bound a andalso okTerm bound b
+        | TSet a => okTerm bound a
+        | TSub (a, b) => okTerm bound a andalso okTerm bound b
+        | TProper a => okTerm bound a
+        | TTrans a => okTerm bound a
+        | TOrd a => okTerm bound a
+        | TInd a => okTerm bound a
+        | TFunc (f, a, b) => okTerm bound f andalso okTerm bound a andalso okTerm bound b
+        | TInjective (f, a, b) => okTerm bound f andalso okTerm bound a andalso okTerm bound b
+        | TArrow (a, b) => okType bound a andalso okType bound b
+        | TProd (a, b) => okType bound a andalso okType bound b
+        | TSum (a, b) => okType bound a andalso okType bound b
+        | TBottom => true
+        | TTop => true
+        | TNeg a => okType bound a
+        | TIff (a, b) => okType bound a andalso okType bound b
+        | TPi (v, _, body) =>
+            if x = v then true else okType (v :: bound) body
+        | TSigma (v, _, body) =>
+            if x = v then true else okType (v :: bound) body
+    in
+      okType [] phi
+    end
+
+  datatype SideCondition =
+      SC_NotFreeInFormula of string * Type
+    | SC_NotFreeInTerm of string * Term
+    | SC_NotFreeInContext of string * Context
+    | SC_FreeForInFormula of Term * string * Type
+    | SC_FreeForInTerm of Term * string * Term
+    | SC_Predicative of Type
+
+  fun eval_side_condition (sc: SideCondition) : bool =
+    case sc of
+      SC_NotFreeInFormula (x, phi) => check_nfv x phi
+    | SC_NotFreeInTerm (x, t) => check_nfv_term x t
+    | SC_NotFreeInContext (x, ctx) => not (member x (freeVarsContext ctx))
+    | SC_FreeForInFormula (t, x, phi) => check_ffi t x phi
+    | SC_FreeForInTerm (t, x, target) => check_ffi_term t x target
+    | SC_Predicative phi => isPredicativeFormula phi
+
+  and isPredicativeTerm (t: Term) : bool =
+    case t of
+      Const _ => true
+    | BVar _ => true
+    | FVar _ => true
+    | Fn (_, args) => List.all isPredicativeTerm args
+    | CKappa (_, phi) => isPredicativeFormula phi
+    | CEps (_, phi) => isPredicativeFormula phi
+    | CIota (_, phi) => isPredicativeFormula phi
+    | CEmpty => true
+    | CUniv => true
+    | CSingleton a => isPredicativeTerm a
+    | CUPair (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | COPair (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | CDunaevPair (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | CPr1 p => isPredicativeTerm p
+    | CPr2 p => isPredicativeTerm p
+    | CBinUnion (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | CBinInter (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | CDiff (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | CUnion a => isPredicativeTerm a
+    | CInter a => isPredicativeTerm a
+    | CPower a => isPredicativeTerm a
+    | CSucc a => isPredicativeTerm a
+    | COmega => true
+    | COn => true
+
+  and isPredicativeFormula (ty: Type) : bool =
+    case ty of
+      TProp => true
+    | TIn (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | TEq (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | TSet a => isPredicativeTerm a
+    | TSub (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | TProper _ => false
+    | TTrans a => isPredicativeTerm a
+    | TOrd a => isPredicativeTerm a
+    | TInd a => isPredicativeTerm a
+    | TFunc (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
+    | TInjective (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
+    | TArrow (a, b) => isPredicativeFormula a andalso isPredicativeFormula b
+    | TProd (a, b) => isPredicativeFormula a andalso isPredicativeFormula b
+    | TSum (a, b) => isPredicativeFormula a andalso isPredicativeFormula b
+    | TBottom => true
+    | TTop => true
+    | TNeg a => isPredicativeFormula a
+    | TIff (a, b) => isPredicativeFormula a andalso isPredicativeFormula b
+    | TPi (_, SetSort, body) => isPredicativeFormula body
+    | TPi (_, ClassSort, _) => false
+    | TSigma (_, SetSort, body) => isPredicativeFormula body
+    | TSigma (_, ClassSort, _) => false
 
   fun freshVar (base: string) (avoid: string list) : string =
     let

@@ -84,6 +84,11 @@ struct
     | TokRBrace
     | TokLBrack
     | TokRBrack
+    | TokLQuote
+    | TokRQuote
+    | TokLAnti
+    | TokRAnti
+    | TokHolds
     | TokIdent of string
     | TokEOF
 
@@ -139,6 +144,7 @@ struct
     | "Succ" => TokSucc
     | "Top" => TokTop
     | "Bot" => TokBot
+    | "Holds" => TokHolds
     | "in" => TokInRel
     | "c=" => TokSubRel
     | _ => TokIdent w
@@ -170,6 +176,10 @@ struct
                 (#"-", #">" :: rest) => loop rest (TokArrow :: acc)
               | (#"=", #">" :: rest) => loop rest (TokFatArrow :: acc)
               | (#"<", #"-" :: #">" :: rest) => loop rest (TokIff :: acc)
+              | (#"<", #"<" :: rest) => loop rest (TokLQuote :: acc)
+              | (#">", #">" :: rest) => loop rest (TokRQuote :: acc)
+              | (#"[", #"[" :: rest) => loop rest (TokLAnti :: acc)
+              | (#"]", #"]" :: rest) => loop rest (TokRAnti :: acc)
               | (#"/", #"\\" :: rest) => loop rest (TokAnd :: acc)
               | (#"\\", #"/" :: rest) => loop rest (TokOr :: acc)
               | (#"c", #"=" :: rest) => loop rest (TokSubRel :: acc)
@@ -263,6 +273,11 @@ struct
     | TokRBrace => "}"
     | TokLBrack => "["
     | TokRBrack => "]"
+    | TokLQuote => "<<"
+    | TokRQuote => ">>"
+    | TokLAnti => "[["
+    | TokRAnti => "]]"
+    | TokHolds => "Holds"
     | TokIdent s => "Ident(" ^ s ^ ")"
     | TokEOF => "EOF"
 
@@ -291,6 +306,61 @@ struct
   (* Recursive-Descent Parser for NBG Terms, Formulas (Types), and Proofs      *)
   (* ========================================================================= *)
 
+  fun encodeQuotedTerm (t: Term) : Term =
+    case t of
+      Fn ("__ANTIQUOTE_TERM__", [inner]) => inner
+    | FVar x => CDunaevPair (Const "Q_FVar", Const x)
+    | Const c => CDunaevPair (Const "Q_Const", Const c)
+    | BVar i => CDunaevPair (Const "Q_BVar", Const (Int.toString i))
+    | CEmpty => CDunaevPair (Const "Q_Empty", CEmpty)
+    | CUniv => CDunaevPair (Const "Q_Univ", CEmpty)
+    | COmega => CDunaevPair (Const "Q_Omega", CEmpty)
+    | COn => CDunaevPair (Const "Q_On", CEmpty)
+    | CSingleton a => CDunaevPair (Const "Q_Singleton", encodeQuotedTerm a)
+    | CUPair (a, b) => CDunaevPair (Const "Q_UPair", CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b))
+    | COPair (a, b) => CDunaevPair (Const "Q_OPair", CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b))
+    | CDunaevPair (a, b) => CDunaevPair (Const "Q_DunaevPair", CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b))
+    | CPr1 p => CDunaevPair (Const "Q_Pr1", encodeQuotedTerm p)
+    | CPr2 p => CDunaevPair (Const "Q_Pr2", encodeQuotedTerm p)
+    | CBinUnion (a, b) => CDunaevPair (Const "Q_BinUnion", CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b))
+    | CBinInter (a, b) => CDunaevPair (Const "Q_BinInter", CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b))
+    | CDiff (a, b) => CDunaevPair (Const "Q_Diff", CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b))
+    | CUnion a => CDunaevPair (Const "Q_Union", encodeQuotedTerm a)
+    | CInter a => CDunaevPair (Const "Q_Inter", encodeQuotedTerm a)
+    | CPower a => CDunaevPair (Const "Q_Power", encodeQuotedTerm a)
+    | CSucc a => CDunaevPair (Const "Q_Succ", encodeQuotedTerm a)
+    | CKappa (x, phi) => CDunaevPair (Const "Q_Kappa", CDunaevPair (Const x, encodeQuotedFormula phi))
+    | CEps (x, phi) => CDunaevPair (Const "Q_Eps", CDunaevPair (Const x, encodeQuotedFormula phi))
+    | CIota (x, phi) => CDunaevPair (Const "Q_Iota", CDunaevPair (Const x, encodeQuotedFormula phi))
+    | Fn (f, args) =>
+        CDunaevPair (Const ("Q_Fn:" ^ f), List.foldr CDunaevPair CEmpty (List.map encodeQuotedTerm args))
+
+  and encodeQuotedFormula (ty: Type) : Term =
+    case ty of
+      TProp => CDunaevPair (Const "Q_Prop", CEmpty)
+    | TTop => CDunaevPair (Const "Q_Top", CEmpty)
+    | TBottom => CDunaevPair (Const "Q_Bot", CEmpty)
+    | TIn (a, b) => CDunaevPair (Const "Q_In", CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b))
+    | TEq (Fn ("__ANTIQUOTE_FORMULA__", [inner]), Const "__ANTIQUOTE_FORMULA__") => inner
+    | TEq (a, b) => CDunaevPair (Const "Q_Eq", CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b))
+    | TSub (a, b) => CDunaevPair (Const "Q_Sub", CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b))
+    | TSet a => CDunaevPair (Const "Q_Set", encodeQuotedTerm a)
+    | TProper a => CDunaevPair (Const "Q_Proper", encodeQuotedTerm a)
+    | TTrans a => CDunaevPair (Const "Q_Trans", encodeQuotedTerm a)
+    | TOrd a => CDunaevPair (Const "Q_Ord", encodeQuotedTerm a)
+    | TInd a => CDunaevPair (Const "Q_Ind", encodeQuotedTerm a)
+    | TFunc (f, a, b) => CDunaevPair (Const "Q_Func", CDunaevPair (encodeQuotedTerm f, CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b)))
+    | TInjective (f, a, b) => CDunaevPair (Const "Q_Injective", CDunaevPair (encodeQuotedTerm f, CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b)))
+    | TArrow (a, b) => CDunaevPair (Const "Q_Impl", CDunaevPair (encodeQuotedFormula a, encodeQuotedFormula b))
+    | TProd (a, b) => CDunaevPair (Const "Q_And", CDunaevPair (encodeQuotedFormula a, encodeQuotedFormula b))
+    | TSum (a, b) => CDunaevPair (Const "Q_Or", CDunaevPair (encodeQuotedFormula a, encodeQuotedFormula b))
+    | TNeg a => CDunaevPair (Const "Q_Neg", encodeQuotedFormula a)
+    | TIff (a, b) => CDunaevPair (Const "Q_Iff", CDunaevPair (encodeQuotedFormula a, encodeQuotedFormula b))
+    | TPi (x, s, body) =>
+        CDunaevPair (Const "Q_Forall", CDunaevPair (Const (x ^ ":" ^ sortToString s), encodeQuotedFormula body))
+    | TSigma (x, s, body) =>
+        CDunaevPair (Const "Q_Exists", CDunaevPair (Const (x ^ ":" ^ sortToString s), encodeQuotedFormula body))
+
   fun parseTerm (toks: Token list) : Term * Token list =
     case toks of
       TokIdent "0" :: rest => (CEmpty, rest)
@@ -298,6 +368,33 @@ struct
     | TokIdent "V" :: rest => (CUniv, rest)
     | TokIdent "omega" :: rest => (COmega, rest)
     | TokIdent "On" :: rest => (COn, rest)
+    | TokLQuote :: rest =>
+        (* Stage III Quotation << Formula >> or << Term >> *)
+        ((let
+            val (phi, rest1) = parseFormula rest
+            val _ =
+              case phi of
+                TEq (Const _, Const "__FORMULA_ALIAS__") => raise ParseError "Bare term in quote"
+              | _ => ()
+            val rest2 = expect TokRQuote rest1
+          in
+            (encodeQuotedFormula phi, rest2)
+          end)
+         handle ParseError _ =>
+           let
+             val (tm, rest1) = parseTerm rest
+             val rest2 = expect TokRQuote rest1
+           in
+             (encodeQuotedTerm tm, rest2)
+           end)
+    | TokLAnti :: rest =>
+        (* Stage III Antiquotation [[ Term ]] *)
+        let
+          val (tm, rest1) = parseTerm rest
+          val rest2 = expect TokRAnti rest1
+        in
+          (Fn ("__ANTIQUOTE_TERM__", [tm]), rest2)
+        end
     | TokPr1 :: TokLParen :: rest =>
         let
           val (p, rest1) = parseTerm rest
@@ -466,6 +563,34 @@ struct
           val rest2 = expect TokRParen rest1
         in
           (TProper t, rest2)
+        end
+    | TokHolds :: TokLParen :: rest =>
+        let
+          val (thTerm, rest1) = parseTerm rest
+          val rest2 = expect TokComma rest1
+          val (arg2, rest3) = parseTerm rest2
+        in
+          case rest3 of
+            TokComma :: rest4 =>
+              let
+                val (fmTerm, rest5) = parseTerm rest4
+                val rest6 = expect TokRParen rest5
+              in
+                (TIn (CDunaevPair (arg2, fmTerm), thTerm), rest6)
+              end
+          | _ =>
+              let
+                val rest4 = expect TokRParen rest3
+              in
+                (TIn (CDunaevPair (CEmpty, arg2), thTerm), rest4)
+              end
+        end
+    | TokLAnti :: rest =>
+        let
+          val (tm, rest1) = parseTerm rest
+          val rest2 = expect TokRAnti rest1
+        in
+          (TEq (Fn ("__ANTIQUOTE_FORMULA__", [tm]), Const "__ANTIQUOTE_FORMULA__"), rest2)
         end
     | TokForall :: TokLParen :: rest =>
         let
@@ -880,6 +1005,7 @@ struct
                   "NBG_Predicative" => NBG_Predicative
                 | "MK_Impredicative" => MK_Impredicative
                 | "MK_TarskiUniverses" => MK_TarskiUniverses
+                | "StageIII_MetaQuotation" => StageIII_MetaQuotation
                 | _ => raise ParseError ("Unknown theory level: " ^ thName)
             in
               loop rest2 (TheoryDirective lvl :: acc)

@@ -3730,10 +3730,72 @@ fun injective_def_entry_fm () = (
           )))
     );
 
+    (**
     val con3 = (
           (EInject (HP (TpInjective
             (EVar vF)
           )))
+    );
+    **)
+    val con3 = (
+      (Fora (TyVariable_id (vx,TClass))
+      (Fora (TyVariable_id (vy,TClass))
+      (EInject (HP (TpImpl
+      (
+        (EInject (HP (TpAnd
+        (
+          (EInject (HP (TpAnd
+          (
+            (EInject (HP (TpIn
+            (
+              (EVar vx)
+            ,
+              (EInject (HC (CpDom (EVar vF))))
+            )
+            )))
+          ,
+            (EInject (HP (TpIn
+            (
+              (EVar vy)
+            ,
+              (EInject (HC (CpDom (EVar vF))))
+            )
+            )))
+          )
+          )))
+        ,
+          (EInject (HP (TpEq
+          (
+            (EInject (HC (CpValOf
+            (
+              (EVar vF)
+            ,
+              (EVar vx)
+            )
+            )))
+          ,
+            (EInject (HC (CpValOf
+            (
+              (EVar vF)
+            ,
+              (EVar vy)
+            )
+            )))
+          )
+          )))
+        )
+        )))
+      ,
+        (EInject (HP (TpEq
+        (
+          (EVar vx)
+        ,
+          (EVar vy)
+        )
+        )))
+      )
+      )))
+      ))
     );
     
     val kon = (
@@ -3756,7 +3818,7 @@ fun injective_def_entry_fm () = (
           )))
     );
 
-    val newkon = kon;
+    (* val newkon = kon; *)
 
 
     val f(*_class_function_def*) : Truth.Expression = (
@@ -5269,6 +5331,15 @@ fun soundness_of_F_axm_entry_fm () = (
 
   in
     f
+  end
+);
+
+fun soundness_def_entry_show () = (
+  let
+    val _ = Truth.Expression.show (soundness_of_T_axm_entry_fm ());
+    val _ = Truth.Expression.show (soundness_of_F_axm_entry_fm ());
+  in
+    ()
   end
 );
 
