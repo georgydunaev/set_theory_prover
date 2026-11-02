@@ -141,6 +141,18 @@ License: All rights reserved.©
            ∀(F, A : Class) ((isClassFunction(F) ∧ isSet(A)) → isSet(F[A]))
            Side condition: F, A : Class
 
+3.40) Def. Dunaev Tagged Ordered Pair:
+           ∀(A, B : Class) ([A, B]_D = {z | ∃(a ∈ A) (z = {{{{a}}}, {∅}}) ∨ ∃(b ∈ B) (z = {{{{b}}}, {∅, {∅}}})})
+           Side condition: A, B : Class
+
+3.41) Thm. First Projection of Dunaev Tagged Ordered Pair:
+           ∀(A, B : Class) ({a | {{{{a}}}, {∅}} ∈ [A, B]_D} = A)
+           Side condition: A, B : Class
+
+3.42) Thm. Second Projection of Dunaev Tagged Ordered Pair:
+           ∀(A, B : Class) ({b | {{{{b}}}, {∅, {∅}}} ∈ [A, B]_D} = B)
+           Side condition: A, B : Class
+
 3.45) Axm. Infinity Axiom:
            ∃(x : Class) (isSet(x) ∧ ∅ ∈ x ∧ ∀(y : Class) (y ∈ x → y ∪ {y} ∈ x))
            Side condition: x, y : Class

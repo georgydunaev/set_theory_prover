@@ -123,29 +123,59 @@ struct
       s7
     end;
 
-  (* Format Entry_Data to HTML *)
+  (* Evaluate a thunk with show_types temporarily set to flag *)
+  fun with_show_types (flag: bool) (f: unit -> string) : string =
+    let
+      val prev = !show_types
+      val _ = show_types := flag
+      val res = (f ()) handle _ => ""
+      val _ = show_types := prev
+    in
+      res
+    end;
+
+  (* Format Entry_Data to HTML with dual NBG Model (untyped) & Executable SML (typed) spans *)
   fun format_data (d: Entry_Data) : (string * string) =
     case d of
       DFm fm_fn =>
         let
-          val raw = (Truth.Expression.dStr dStr_init (fm_fn ())) handle _ => "(formula)"
-          val colored = ansi_to_html raw
-          val dual_colored = apply_dual_notation colored
+          val raw_untyped = with_show_types false (fn () => (Truth.Expression.dStr dStr_init (fm_fn ())) handle _ => "(formula)")
+          val raw_typed = with_show_types true (fn () => (Truth.Expression.dStr dStr_init (fm_fn ())) handle _ => "(formula)")
+          val html_untyped = ansi_to_html raw_untyped
+          val html_typed = ansi_to_html raw_typed
+          val dual_colored =
+            "<span class=\"view-membership\">" ^ html_untyped ^ "</span>" ^
+            "<span class=\"view-typing\">" ^ html_typed ^ "</span>"
         in
           (dual_colored, "")
         end
     | DRul rul_fn =>
         let
           val (rname, scl, fml, concl) = (rul_fn ()) handle _ => ("rule", [], [], A01_axm_fm ())
-          val concl_raw = (Truth.Expression.dStr dStr_init concl) handle _ => ""
-          val scl_str = String.concatWith " &and; " (List.map (fn sc => (SideCond_dStr sc) handle _ => "") scl)
-          val fml_str = String.concatWith ", " (List.map (fn fm => (Truth.Expression.dStr dStr_init fm) handle _ => "") fml)
-          val premise_part = if fml_str = "" then "" else fml_str ^ " &#8866; "
-          val full_math = premise_part ^ concl_raw
-          val dual_full = apply_dual_notation (ansi_to_html full_math)
-          val dual_scl = apply_dual_notation (ansi_to_html scl_str)
+          fun render_rul_math () =
+            let
+              val concl_raw = (Truth.Expression.dStr dStr_init concl) handle _ => ""
+              val fml_str = String.concatWith ", " (List.map (fn fm => (Truth.Expression.dStr dStr_init fm) handle _ => "") fml)
+              val premise_part = if fml_str = "" then "" else fml_str ^ " &#8866; "
+            in
+              premise_part ^ concl_raw
+            end
+          fun render_scl () =
+            String.concatWith " &and; " (List.map (fn sc => (SideCond_dStr sc) handle _ => "") scl)
+          val math_untyped = ansi_to_html (with_show_types false render_rul_math)
+          val math_typed = ansi_to_html (with_show_types true render_rul_math)
+          val scl_untyped = ansi_to_html (with_show_types false render_scl)
+          val scl_typed = ansi_to_html (with_show_types true render_scl)
+          val dual_full =
+            "<span class=\"view-membership\">" ^ math_untyped ^ "</span>" ^
+            "<span class=\"view-typing\">" ^ math_typed ^ "</span>"
+          val dual_scl =
+            if scl_untyped = "" andalso scl_typed = "" then ""
+            else
+              "<span class=\"view-membership\">" ^ scl_untyped ^ "</span>" ^
+              "<span class=\"view-typing\">" ^ scl_typed ^ "</span>"
         in
-          (dual_full, if scl_str = "" then "" else dual_scl)
+          (dual_full, dual_scl)
         end
     | DShow show_fn =>
         ( "<span>(Evaluated Rule Definition)</span>", "" )
@@ -203,7 +233,7 @@ struct
     "    body.mode-membership .view-membership { display: inline !important; }\n" ^
     "    body:not(.mode-membership) .view-typing { display: inline !important; }\n" ^
     "    body:not(.mode-membership) .view-membership { display: none !important; }\n" ^
-    "  </style>\n</head>\n<body>\n" ^
+    "  </style>\n</head>\n<body class=\"mode-membership\">\n" ^
     "  <header class=\"full-width-container\">\n" ^
     "    <div class=\"logo\">OBELISK <span>PROOF ASSISTANT</span></div>\n" ^
     "    <div class=\"dialect-switch-wrap\">\n" ^
@@ -252,7 +282,9 @@ struct
     "    }\n" ^
     "    document.addEventListener('DOMContentLoaded', function() {\n" ^
     "      var saved = localStorage.getItem('obelisk_notation_mode');\n" ^
-    "      if (saved === 'membership') {\n" ^
+    "      if (saved === 'typing') {\n" ^
+    "        setDialectMode('typing');\n" ^
+    "      } else {\n" ^
     "        setDialectMode('membership');\n" ^
     "      }\n" ^
     "    });\n" ^
@@ -296,7 +328,7 @@ struct
             "        <tr id=\"" ^ entry_id ^ "\">\n" ^
             "          <td><a href=\"#" ^ entry_id ^ "\" class=\"anchor-link\">" ^ num_str ^ "</a></td>\n" ^
             "          <td><span class=\"" ^ sort_badge ^ "\">" ^ sort_str ^ "</span></td>\n" ^
-            "          <td><strong>" ^ escape_html title ^ "</strong></td>\n" ^
+            "          <td><strong>" ^ ansi_to_html title ^ "</strong></td>\n" ^
             "          <td style=\"font-family: 'DejaVu Sans', 'STIX Two Math', sans-serif; font-size: 1.02rem;\">" ^ sem_html ^ "</td>\n" ^
             "          <td style=\"font-family: monospace; font-size: 0.88rem;\">" ^ syn_display ^ "</td>\n" ^
             "          <td><a href=\"" ^ proof_link ^ "\" class=\"status-badge badge-verified-strong\">Verified (Kernel)</a></td>\n" ^

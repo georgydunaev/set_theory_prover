@@ -1,6 +1,6 @@
 (**
   obelisk_unfolded.ML — Monolithic Unfolded Obelisk PolyML Source
-  Generated: 2026-11-02 13:21:41Z
+  Generated: 2026-11-02 13:57:14Z
   Target: PolyML 5.9.2 / Native SML 97
   Compiles strictly to check correctness of dependent proofs and types.
 **)
@@ -3158,7 +3158,98 @@ struct
           end))
   }
 
-  (* Complete Table of All 75 Theorem Records *)
+  (* 76. Left Operand is a Subclass of Binary Union:
+         forall A B. Subset(A, BinUnion(A, B))
+         Derived from thm_25_def_subclass and thm_56_binary_union_def. *)
+  val thm_76_union_subset_left : TheoremRecord = {
+    id = 76,
+    name = "thm_union_subset_left",
+    statement = Forall "A" TClass (Forall "B" TClass (Subset (Var "A") (App (App (Const "BinUnion", Var "A"), Var "B")))),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("B", TClass,
+          let
+            val unionAB = App (App (Const "BinUnion", Var "A"), Var "B")
+          in
+            App (Snd (App (App (#proofProgram thm_25_def_subclass, Var "A"), unionAB)),
+                 Lam ("z", TClass,
+                   Lam ("hz", In (Var "z") (Var "A"),
+                     App (Snd (App (App (App (#proofProgram thm_56_binary_union_def, Var "A"), Var "B"), Var "z")),
+                          Lam ("C", TProp,
+                            Lam ("fa", Impl (In (Var "z") (Var "A")) (Var "C"),
+                              Lam ("fb", Impl (In (Var "z") (Var "B")) (Var "C"),
+                                App (Var "fa", Var "hz"))))))))
+          end))
+  }
+
+  (* 77. Right Operand is a Subclass of Binary Union:
+         forall A B. Subset(B, BinUnion(A, B))
+         Derived from thm_25_def_subclass and thm_56_binary_union_def. *)
+  val thm_77_union_subset_right : TheoremRecord = {
+    id = 77,
+    name = "thm_union_subset_right",
+    statement = Forall "A" TClass (Forall "B" TClass (Subset (Var "B") (App (App (Const "BinUnion", Var "A"), Var "B")))),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("B", TClass,
+          let
+            val unionAB = App (App (Const "BinUnion", Var "A"), Var "B")
+          in
+            App (Snd (App (App (#proofProgram thm_25_def_subclass, Var "B"), unionAB)),
+                 Lam ("z", TClass,
+                   Lam ("hz", In (Var "z") (Var "B"),
+                     App (Snd (App (App (App (#proofProgram thm_56_binary_union_def, Var "A"), Var "B"), Var "z")),
+                          Lam ("C", TProp,
+                            Lam ("fa", Impl (In (Var "z") (Var "A")) (Var "C"),
+                              Lam ("fb", Impl (In (Var "z") (Var "B")) (Var "C"),
+                                App (Var "fb", Var "hz"))))))))
+          end))
+  }
+
+  (* 78. Self-Intersection is a Subclass of Self:
+         forall A. Subset(BinInter(A, A), A)
+         Derived from thm_74_inter_subset_left. *)
+  val thm_78_inter_idem_subset : TheoremRecord = {
+    id = 78,
+    name = "thm_inter_idem_subset",
+    statement = Forall "A" TClass (Subset (App (App (Const "BinInter", Var "A"), Var "A")) (Var "A")),
+    proofProgram =
+      Lam ("A", TClass,
+        App (App (#proofProgram thm_74_inter_subset_left, Var "A"), Var "A"))
+  }
+
+  (* 79. Self is a Subclass of Self-Union:
+         forall A. Subset(A, BinUnion(A, A))
+         Derived from thm_76_union_subset_left. *)
+  val thm_79_union_idem_subset : TheoremRecord = {
+    id = 79,
+    name = "thm_union_idem_subset",
+    statement = Forall "A" TClass (Subset (Var "A") (App (App (Const "BinUnion", Var "A"), Var "A"))),
+    proofProgram =
+      Lam ("A", TClass,
+        App (App (#proofProgram thm_76_union_subset_left, Var "A"), Var "A"))
+  }
+
+  (* 80. Intersection of a Set with Any Class is a Set:
+         forall A B. Set(A) -> Set(BinInter(A, B))
+         Derived from thm_28_ax_heredity and thm_74_inter_subset_left. *)
+  val thm_80_inter_set_left : TheoremRecord = {
+    id = 80,
+    name = "thm_inter_set_left",
+    statement = Forall "A" TClass (Forall "B" TClass (Impl (IsSet (Var "A")) (IsSet (App (App (Const "BinInter", Var "A"), Var "B"))))),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("B", TClass,
+          Lam ("hSetA", IsSet (Var "A"),
+            let
+              val interAB = App (App (Const "BinInter", Var "A"), Var "B")
+            in
+              App (App (App (#proofProgram thm_28_ax_heredity, interAB), Var "A"),
+                   Pair (App (App (#proofProgram thm_74_inter_subset_left, Var "A"), Var "B"), Var "hSetA"))
+            end)))
+  }
+
+  (* Complete Table of All 80 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -3234,7 +3325,12 @@ struct
     thm_72_upair_left_in,
     thm_73_upair_right_in,
     thm_74_inter_subset_left,
-    thm_75_inter_subset_right
+    thm_75_inter_subset_right,
+    thm_76_union_subset_left,
+    thm_77_union_subset_right,
+    thm_78_inter_idem_subset,
+    thm_79_union_idem_subset,
+    thm_80_inter_set_left
   ]
 
   (* Verification Result Datatype *)
@@ -10058,7 +10154,7 @@ struct
       val natResults = NatProver.proveAll ()
       val natCount = List.length natResults
 
-      (* 2. Verify 75 Theorems in VerifiedTheorems *)
+      (* 2. Verify 80 Theorems in VerifiedTheorems *)
       val thmCount = List.length VerifiedTheorems.allTheorems
       val (ordPassed, ordTotal, ordFails) = OrdinalTheorems.runVerification ()
       val _ = DunaevTaggedPairProofs.runVerification ()

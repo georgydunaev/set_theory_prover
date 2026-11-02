@@ -114,7 +114,7 @@ struct
       val natResults = NatProver.proveAll ()
       val natCount = List.length natResults
 
-      (* 2. Verify 75 Theorems in VerifiedTheorems *)
+      (* 2. Verify 80 Theorems in VerifiedTheorems *)
       val thmCount = List.length VerifiedTheorems.allTheorems
       val (ordPassed, ordTotal, ordFails) = OrdinalTheorems.runVerification ()
       val _ = DunaevTaggedPairProofs.runVerification ()

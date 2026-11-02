@@ -1,7 +1,7 @@
 {
   "scanned_files": 90,
-  "total_top_level_bindings": 1819,
-  "total_theorem_bindings": 149,
+  "total_top_level_bindings": 1832,
+  "total_theorem_bindings": 154,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -1049,6 +1049,41 @@
       "structure": "VerifiedTheorems",
       "name": "thm_75_inter_subset_right",
       "line": 1246,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_76_union_subset_left",
+      "line": 1266,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_77_union_subset_right",
+      "line": 1290,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_78_inter_idem_subset",
+      "line": 1314,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_79_union_idem_subset",
+      "line": 1326,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_80_inter_set_left",
+      "line": 1338,
       "is_theorem": true
     }
   ]
