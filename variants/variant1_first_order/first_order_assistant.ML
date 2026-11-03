@@ -3,7 +3,8 @@
   Executable Entry Point for Variant 1: The 1st-Order NBG/MK Proof Assistant
   with Enriched Types (Fm, Ctx, Theory, Stmt, Prf, Class, Set, Bool),
   Decoupled Operators (Enc, Dec, Emb vs <|...|> and [|...|]),
-  Dual Semantics of typetheory.ML, and 7-Part Option B Theorem Anatomy.
+  Dual Semantics of typetheory.ML, 7-Part Option B Theorem Anatomy,
+  and Architectural Hypothesis Suite (H1-H5).
 
   PORTABILITY: Strict 7-bit ASCII Standard ML (CakeML + Poly/ML compatible).
 **)
@@ -38,28 +39,43 @@ struct
         else
           raise Fail "Dual Semantics verification failed!"
 
-      (* 2. Print 7-Part Anatomy of Parameterized Axiom Scheme A1 *)
+      (* 2. Verify all 5 Architectural Hypotheses (H1-H5) *)
+      val hyps = ArchitecturalHypotheses.runAllHypotheses ()
       val _ = print "----------------------------------------------------------------------\n"
-      val _ = print "Axiom Scheme A1 (7-Part Option B Anatomy with Explicit Parameters):\n"
+      val _ = print "Architectural Hypothesis Suite (H1 - H5):\n"
+      val _ = print "----------------------------------------------------------------------\n"
+      val _ = List.app (fn (name, ok) =>
+        print ("  [" ^ (if ok then "PASS" else "FAIL") ^ "] " ^ name ^ "\n")
+      ) hyps
+      val _ = print "\n"
+
+      (* 3. Verify and display the 7 Canonical Axiom Schemes *)
+      val axioms = buildAllCanonicalAxioms ()
+      val _ = print "----------------------------------------------------------------------\n"
+      val _ = print ("Canonical Axiom Schemes (" ^ Int.toString (List.length axioms) ^
+                     " schemes: A1..A5, Extensionality, Comprehension):\n")
       val _ = print "----------------------------------------------------------------------\n"
       val _ = printLines (renderV1Anatomy defaultDisplayConfig axiomA1Anatomy)
       val _ = print "\n"
 
-      (* 3. Print 7-Part Anatomy of Closed Theorem thm_russell_not_set *)
+      (* 4. Print 7-Part Anatomy of Closed Theorem thm_russell_not_set *)
       val _ = print "----------------------------------------------------------------------\n"
       val _ = print "Closed Theorem thm_russell_not_set (7-Part Option B Anatomy):\n"
       val _ = print "----------------------------------------------------------------------\n"
       val _ = printLines (renderV1Anatomy defaultDisplayConfig thmRussellClosedAnatomy)
       val _ = print "\n"
 
-      (* 4. Verify all 16 Bridged NBG/MK Theorems in Variant 1 *)
+      (* 5. Verify all 23 Bridged NBG/MK Theorems in Variant 1 *)
       val (passed, total, allOk) = verifyAllBridgedTheorems ()
       val _ = print ("----------------------------------------------------------------------\n")
-      val _ = print ("[PASS] Verified " ^ Int.toString passed ^ " / " ^ Int.toString total ^
+      val _ = print ("[PASS] Verified " ^ Int.toString (List.length axioms) ^
+                     " Canonical Axiom Schemes & " ^
+                     Int.toString passed ^ " / " ^ Int.toString total ^
                      " Constructive NBG/MK Theorems in Variant 1 7-Part Anatomy.\n")
       val _ = print ("======================================================================\n")
     in
-      if allOk then () else raise Fail "Variant 1 verification failed!"
+      if allOk andalso ArchitecturalHypotheses.allHypothesesHold () then ()
+      else raise Fail "Variant 1 verification failed!"
     end
 
 end;

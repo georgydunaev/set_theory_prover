@@ -1,7 +1,8 @@
 (**
   set_theory_prover/variants/variant2_higher_order/higher_order_assistant.ML
   Executable Entry Point for Variant 2: The Higher-Order RoqC-Style
-  Formulas-as-Types Proof Assistant (NBGCompiler + VerifiedTheorems + Bridge to Variant 1).
+  Formulas-as-Types Proof Assistant (NBGCompiler + NBGSurfaceCompiler +
+  VerifiedTheorems + Bidirectional Bridge to Variant 1).
 
   PORTABILITY: Strict 7-bit ASCII Standard ML (CakeML + Poly/ML compatible).
 **)
@@ -11,6 +12,7 @@ val _ = PolyML.use "/botworkspace/set_theory_prover/program/dependent_eval.ML";
 val _ = PolyML.use "/botworkspace/set_theory_prover/program/dependent_typechecker.ML";
 val _ = PolyML.use "/botworkspace/set_theory_prover/program/verified_theorems.ML";
 val _ = PolyML.use "/botworkspace/set_theory_prover/program/nbg_compiler.ML";
+val _ = PolyML.use "/botworkspace/set_theory_prover/program/nbg_surface_compiler.ML";
 val _ = PolyML.use "/botworkspace/set_theory_prover/program/variant_bridge.ML";
 
 structure HigherOrderAssistantMain =
@@ -24,6 +26,7 @@ struct
       val _ = print "======================================================================\n"
       val _ = print "[VARIANT 2: HIGHER-ORDER FORMULAS-AS-TYPES PROOF ASSISTANT (RoqC)]\n"
       val _ = print "  Core: Propositions-as-Types (Pi, Sigma, Arrow, Product, Sum)\n"
+      val _ = print "  Surface: ProofsOf(<| phi |>), (t : T) Inline Typing, Robust LaTeX\n"
       val _ = print "  Bridge: Bidirectional Translation to Variant 1 (Stmt, Enc, ProofsOf)\n"
       val _ = print "======================================================================\n\n"
 
@@ -32,8 +35,22 @@ struct
       val _ = print ("[PASS] Verified " ^ Int.toString depCount ^
                      " Dependent-Type Theorem Programs in VerifiedTheorems.\n")
 
-      (* 2. Verify NBGCompiler Higher-Order Proof Programs & Bidirectional Translation *)
-      val anatomies = buildAllBridgedTheorems ()
+      (* 2. Compile & Verify Enriched ProofsOf(<| phi |>) Surface File *)
+      val surfacePath = "/botworkspace/set_theory_prover/variants/variant2_higher_order/verified_proofs_of.nbg"
+      val surfaceOk =
+        case NBGSurfaceCompiler.compileFile surfacePath of
+          NBGSurfaceCompiler.SurfaceCompileSuccess { verifiedTheorems, ... } =>
+            let
+              val n = List.length verifiedTheorems
+              val _ = print ("[PASS] Compiled & Kernel-Verified " ^ Int.toString n ^
+                             " ProofsOf(<| phi |>) Theorems from verified_proofs_of.nbg.\n")
+            in
+              n >= 5
+            end
+        | NBGSurfaceCompiler.SurfaceCompileFailure msg =>
+            (print ("[FAIL] verified_proofs_of.nbg compilation failed: " ^ msg ^ "\n"); false)
+
+      (* 3. Verify NBGCompiler Higher-Order Proof Programs & Bidirectional Translation *)
       val _ = print "\n----------------------------------------------------------------------\n"
       val _ = print "Sample Bidirectional Translation (Variant 2 -> Variant 1 -> Variant 2):\n"
       val _ = print "----------------------------------------------------------------------\n"
@@ -51,7 +68,7 @@ struct
                      " Higher-Order Proof Programs & Bidirectional Variant 1 Bridge.\n")
       val _ = print "======================================================================\n"
     in
-      if allOk andalso roundTripOk andalso (depCount >= 80) then ()
+      if allOk andalso surfaceOk andalso roundTripOk andalso (depCount >= 80) then ()
       else raise Fail "Variant 2 verification failed!"
     end
 

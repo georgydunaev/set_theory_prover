@@ -1,0 +1,60 @@
+(* ========================================================================== *)
+(* Variant 2 (Higher-Order Formulas-as-Types):                                *)
+(* Curry-Howard ProofsOf(<| phi |>) & Parenthesized (t : T) Surface Library   *)
+(* ========================================================================== *)
+(* Demonstrates:                                                              *)
+(*   1. ProofsOf(<| phi |>) & ProofsOf(Enc(<| phi |>)) type family            *)
+(*   2. Robust LaTeX escape sequences (\in, \subseteq, \Bot, \Top, \forall)   *)
+(*   3. Parenthesized inline type annotations (t : T) for terms, formulas,    *)
+(*      and proof subterms                                                    *)
+(*   4. Definitional equality presentation:                                   *)
+(*      Formula (name : Fm) := (<| (phi : Bool) |> : Fm);                     *)
+(* ========================================================================== *)
+
+Theory NBG_Predicative;
+
+Formula (fm_russell_not_set : Fm) :=
+  (<| ((Set({ x | (x \in x) -> \Bot }) -> \Bot) : Bool) |> : Fm);
+
+Theorem thm_russell_not_set : ProofsOf(<| Set({ x | (x \in x) -> \Bot }) -> \Bot |>) =
+  fn (hSetR : ProofsOf(<| Set({ x | (x \in x) -> \Bot }) |>)) =>
+    ((fn (hNotIn : ProofsOf(<| ({ x | (x \in x) -> \Bot } \in { x | (x \in x) -> \Bot }) -> \Bot |>)) =>
+       (hNotIn ((snd(compr(x. (x \in x) -> \Bot, { x | (x \in x) -> \Bot }))
+                 pair(hSetR, hNotIn))
+                : ProofsOf(<| { x | (x \in x) -> \Bot } \in { x | (x \in x) -> \Bot } |>))))
+     (fn (hIn : ProofsOf(<| { x | (x \in x) -> \Bot } \in { x | (x \in x) -> \Bot } |>)) =>
+       (snd((fst(compr(x. (x \in x) -> \Bot, { x | (x \in x) -> \Bot })) hIn)) hIn)));
+
+Formula (fm_empty_subset_every_class : Fm) :=
+  (<| (\forall (A : Class). \forall (x : Class). ((x \in \emptyset) -> (x \in A))) : Bool |> : Fm);
+
+Theorem thm_empty_subset_every_class : ProofsOf(Enc(<| \forall (A : Class). \forall (x : Class). ((x \in \emptyset) -> (x \in A)) |>)) =
+  lam (A : Class) =>
+    lam (x : Class) =>
+      fn (hInEmpty : ProofsOf(<| (x : Class) \in \emptyset |>)) =>
+        abort(snd((fst(compr(u. \Bot, x)) hInEmpty)), ProofsOf(<| (x : Class) \in (A : Class) |>));
+
+Theorem thm_universal_contains_all_sets : ProofsOf(<| \forall (x : Class). (Set(x) -> (x \in V)) |>) =
+  lam (x : Class) =>
+    fn (hSetX : ProofsOf(<| Set(x) |>)) =>
+      ((snd(compr(u. \Top, x)) pair(hSetX, (unit : ProofsOf(<| \Top |>))))
+       : ProofsOf(<| x \in V |>));
+
+Theorem thm_dunaev_pair_injective : ProofsOf(<| \forall (A : Class). \forall (B : Class). \forall (C : Class). \forall (D : Class). (([A, B]_D = [C, D]_D) -> ((A = C) /\ (B = D))) |>) =
+  lam (A : Class) =>
+    lam (B : Class) =>
+      lam (C : Class) =>
+        lam (D : Class) =>
+          fn (hEq : ProofsOf(<| [A, B]_D = [C, D]_D |>)) =>
+            pair(
+              trans(sym(fst(dunaev_proj(A, B))),
+                trans(rewrite(hEq, pPair. dunaev_fst([A, B]_D) = dunaev_fst(pPair), refl(dunaev_fst([A, B]_D))),
+                      fst(dunaev_proj(C, D)))),
+              trans(sym(snd(dunaev_proj(A, B))),
+                trans(rewrite(hEq, pPair. dunaev_snd([A, B]_D) = dunaev_snd(pPair), refl(dunaev_snd([A, B]_D))),
+                      snd(dunaev_proj(C, D))))
+            );
+
+Theorem thm_russell_not_in_V : ProofsOf(<| ({ x | (x \in x) -> \Bot } \in V) -> \Bot |>) =
+  fn (hInV : ProofsOf(<| { x | (x \in x) -> \Bot } \in V |>)) =>
+    (thm_russell_not_set (heredity({ x | (x \in x) -> \Bot }, V) hInV));

@@ -77,7 +77,9 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
         self.assertIn("(fm_russell_not_set:Fm)", out)
         self.assertIn("ProofsOf(Enc(thm_russell_not_set))", out)
         self.assertIn("(Enc(thm_russell_not_set) \\in Theorems)", out)
-        self.assertIn("[PASS] Verified 16 / 16 Constructive NBG/MK Theorems in Variant 1", out)
+        self.assertIn("[PASS] H1_DecoupledBracketsSafety", out)
+        self.assertIn("[PASS] H5_SemanticPredicateNoParadox", out)
+        self.assertIn("[PASS] Verified 7 Canonical Axiom Schemes & 22 / 22 Constructive NBG/MK Theorems in Variant 1", out)
 
     def test_variant2_higher_order_assistant_polyml(self):
         v2_ml = os.path.join(V2_DIR, "higher_order_assistant.ML")
@@ -93,8 +95,9 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
         err = proc.stderr.decode("utf-8", errors="replace")
         self.assertEqual(proc.returncode, 0, f"Variant 2 failed:\n{out}\n{err}")
         self.assertIn("[PASS] Verified 80 Dependent-Type Theorem Programs in VerifiedTheorems.", out)
+        self.assertIn("[PASS] Compiled & Kernel-Verified 5 ProofsOf(<| phi |>) Theorems from verified_proofs_of.nbg.", out)
         self.assertIn("[Round-Trip V1 -> V2 Kernel Re-Verification]: PASS", out)
-        self.assertIn("[PASS] Verified 16 / 16 Higher-Order Proof Programs & Bidirectional Variant 1 Bridge.", out)
+        self.assertIn("[PASS] Verified 22 / 22 Higher-Order Proof Programs & Bidirectional Variant 1 Bridge.", out)
 
 
 if __name__ == "__main__":

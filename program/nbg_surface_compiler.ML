@@ -101,14 +101,20 @@ struct
   fun classifyWord (w: string) : Token =
     case w of
       "val" => TokVal
+    | "Val" => TokVal
     | "theorem" => TokTheorem
+    | "Theorem" => TokTheorem
     | "formula" => TokFormula
+    | "Formula" => TokFormula
     | "type" => TokFormula
+    | "Type" => TokFormula
     | "theory" => TokTheory
+    | "Theory" => TokTheory
     | "forall" => TokForall
     | "exists" => TokExists
     | "fn" => TokFn
     | "Lam" => TokLam
+    | "lam" => TokLam
     | "tapp" => TokTApp
     | "pack" => TokPack
     | "unpack" => TokUnpack
@@ -139,7 +145,10 @@ struct
     | "ProperClass" => TokProperPred
     | "pr1" => TokPr1
     | "pr2" => TokPr2
+    | "dunaev_fst" => TokPr1
+    | "dunaev_snd" => TokPr2
     | "P" => TokPower
+    | "Pow" => TokPower
     | "U" => TokUnion
     | "Succ" => TokSucc
     | "Top" => TokTop
@@ -148,6 +157,31 @@ struct
     | "in" => TokInRel
     | "c=" => TokSubRel
     | _ => TokIdent w
+
+  fun classifyLatexEscape (w: string) : Token =
+    case w of
+      "in" => TokInRel
+    | "subseteq" => TokSubRel
+    | "cup" => TokIdent "u"
+    | "cap" => TokIdent "n"
+    | "Bot" => TokBot
+    | "bot" => TokBot
+    | "Top" => TokTop
+    | "top" => TokTop
+    | "forall" => TokForall
+    | "exists" => TokExists
+    | "iff" => TokIff
+    | "leftrightarrow" => TokIff
+    | "to" => TokArrow
+    | "rightarrow" => TokArrow
+    | "neg" => TokNeg
+    | "lnot" => TokNeg
+    | "land" => TokAnd
+    | "lor" => TokOr
+    | "emptyset" => TokIdent "0"
+    | "omega" => TokIdent "omega"
+    | "Pow" => TokPower
+    | _ => raise LexError ("Unknown LaTeX escape command: \\" ^ w)
 
   fun tokenize (src: string) : Token list =
     let
@@ -178,10 +212,22 @@ struct
               | (#"<", #"-" :: #">" :: rest) => loop rest (TokIff :: acc)
               | (#"<", #"<" :: rest) => loop rest (TokLQuote :: acc)
               | (#">", #">" :: rest) => loop rest (TokRQuote :: acc)
+              | (#"<", #"|" :: rest) => loop rest (TokLQuote :: acc)
+              | (#"|", #">" :: rest) => loop rest (TokRQuote :: acc)
               | (#"[", #"[" :: rest) => loop rest (TokLAnti :: acc)
               | (#"]", #"]" :: rest) => loop rest (TokRAnti :: acc)
+              | (#"[", #"|" :: rest) => loop rest (TokLAnti :: acc)
+              | (#"|", #"]" :: rest) => loop rest (TokRAnti :: acc)
               | (#"/", #"\\" :: rest) => loop rest (TokAnd :: acc)
               | (#"\\", #"/" :: rest) => loop rest (TokOr :: acc)
+              | (#"\\", d :: rest) =>
+                  if Char.isAlpha d then
+                    let
+                      val (w, rest2) = readIdent [d] rest
+                    in
+                      loop rest2 (classifyLatexEscape w :: acc)
+                    end
+                  else raise LexError ("Unexpected character after '\\': " ^ String.str d)
               | (#"c", #"=" :: rest) => loop rest (TokSubRel :: acc)
               | (#"~", rest) => loop rest (TokNeg :: acc)
               | (#"=", rest) => loop rest (TokEq :: acc)
@@ -488,6 +534,8 @@ struct
               in
                 (CBinInter (a, b), rest4)
               end
+          | TokColon :: TokIdent "Class" :: TokRParen :: rest2 => (a, rest2)
+          | TokColon :: TokSetPred :: TokRParen :: rest2 => (a, rest2)
           | TokRParen :: rest2 => (a, rest2)
           | t :: _ => raise ParseError ("Unexpected token in parenthesized term: " ^ tokenToString t)
           | [] => raise ParseError "Unexpected EOF in parenthesized term"
@@ -564,6 +612,93 @@ struct
         in
           (TProper t, rest2)
         end
+    | TokIdent "ProofsOf" :: TokLParen :: rest =>
+        let
+          val (innerRest, hasEnc) =
+            case rest of
+              TokIdent "Enc" :: TokLParen :: r => (r, true)
+            | _ => (rest, false)
+          val (innerRest2, hasQuote) =
+            case innerRest of
+              TokLQuote :: r => (r, true)
+            | _ => (innerRest, false)
+          val (phi, rest1) = parseFormula innerRest2
+          val rest2 = if hasQuote then expect TokRQuote rest1 else rest1
+          val rest3 = if hasEnc then expect TokRParen rest2 else rest2
+          val rest4 = expect TokRParen rest3
+        in
+          (phi, rest4)
+        end
+    | TokIdent "Proved" :: TokLParen :: rest =>
+        let
+          val (innerRest, hasQuote) =
+            case rest of
+              TokLQuote :: r => (r, true)
+            | _ => (rest, false)
+          val (phi, rest1) = parseFormula innerRest
+          val rest2 = if hasQuote then expect TokRQuote rest1 else rest1
+          val rest3 = expect TokRParen rest2
+        in
+          (phi, rest3)
+        end
+    | TokLQuote :: rest =>
+        ((let
+            val (phi, rest1) = parseFormula rest
+            val rest1' =
+              case rest1 of
+                TokColon :: TokIdent "Bool" :: r => r
+              | TokColon :: TokIdent "Fm" :: r => r
+              | TokColon :: TokIdent "Prop" :: r => r
+              | _ => rest1
+            val rest2 = expect TokRQuote rest1'
+          in
+            case rest2 of
+              TokInRel :: rest3 =>
+                let
+                  val t1 = encodeQuotedFormula phi
+                  val (t2, rest4) = parseTerm rest3
+                in
+                  (TIn (t1, t2), rest4)
+                end
+            | TokSubRel :: rest3 =>
+                let
+                  val t1 = encodeQuotedFormula phi
+                  val (t2, rest4) = parseTerm rest3
+                in
+                  (TSub (t1, t2), rest4)
+                end
+            | TokEq :: rest3 =>
+                ((let
+                    val t1 = encodeQuotedFormula phi
+                    val (t2, rest4) = parseTerm rest3
+                    val isTermEq =
+                      case (rest3, rest4) of
+                        (TokLQuote :: _, _) => true
+                      | (_, TokSemi :: _) => false
+                      | _ => true
+                  in
+                    if isTermEq then (TEq (t1, t2), rest4)
+                    else (phi, rest2)
+                  end)
+                 handle ParseError _ => (phi, rest2))
+            | _ => (phi, rest2)
+          end)
+         handle ParseError _ =>
+           let
+             val (t1, rest1) = parseTerm toks
+           in
+             case rest1 of
+               TokInRel :: rest2 =>
+                 let val (t2, rest3) = parseTerm rest2
+                 in (TIn (t1, t2), rest3) end
+             | TokEq :: rest2 =>
+                 let val (t2, rest3) = parseTerm rest2
+                 in (TEq (t1, t2), rest3) end
+             | TokSubRel :: rest2 =>
+                 let val (t2, rest3) = parseTerm rest2
+                 in (TSub (t1, t2), rest3) end
+             | _ => raise ParseError "Expected relation ('in', '=', 'c=') after quoted term"
+           end)
     | TokHolds :: TokLParen :: rest =>
         let
           val (thTerm, rest1) = parseTerm rest
@@ -635,12 +770,33 @@ struct
           (TSigma (v, s, body), rest5)
         end
     | TokLParen :: rest =>
-        let
-          val (phi, rest1) = parseFormula rest
-          val rest2 = expect TokRParen rest1
-        in
-          (phi, rest2)
-        end
+        ((let
+            val (phi, rest1) = parseFormula rest
+          in
+            case rest1 of
+              TokColon :: TokIdent "Bool" :: TokRParen :: rest2 => (phi, rest2)
+            | TokColon :: TokIdent "Fm" :: TokRParen :: rest2 => (phi, rest2)
+            | TokColon :: TokIdent "Prop" :: TokRParen :: rest2 => (phi, rest2)
+            | _ =>
+                let val rest2 = expect TokRParen rest1
+                in (phi, rest2) end
+          end)
+         handle ParseError _ =>
+           let
+             val (t1, rest1) = parseTerm toks
+           in
+             case rest1 of
+               TokInRel :: rest2 =>
+                 let val (t2, rest3) = parseTerm rest2
+                 in (TIn (t1, t2), rest3) end
+             | TokEq :: rest2 =>
+                 let val (t2, rest3) = parseTerm rest2
+                 in (TEq (t1, t2), rest3) end
+             | TokSubRel :: rest2 =>
+                 let val (t2, rest3) = parseTerm rest2
+                 in (TSub (t1, t2), rest3) end
+             | _ => raise ParseError "Expected relation ('in', '=', 'c=') after parenthesized term"
+           end)
     | _ =>
         let
           val (t1, rest1) = parseTerm toks
@@ -979,9 +1135,21 @@ struct
     | TokLParen :: rest =>
         let
           val (e1, rest1) = parseExpr rest
-          val rest2 = expect TokRParen rest1
         in
-          (e1, rest2)
+          case rest1 of
+            TokColon :: rest2 =>
+              let
+                val (annTy, rest3) = parseFormula rest2
+                val rest4 = expect TokRParen rest3
+              in
+                (EFold (e1, annTy), rest4)
+              end
+          | _ =>
+              let
+                val rest2 = expect TokRParen rest1
+              in
+                (e1, rest2)
+              end
         end
     | TokIdent x :: rest => (EVar x, rest)
     | t :: _ => raise ParseError ("Expected proof expression, got '" ^ tokenToString t ^ "'")
@@ -991,6 +1159,12 @@ struct
       TheoryDirective of TheoryLevel
     | FormulaDecl of { name: string, formula: Type }
     | TheoremDecl of { name: string, expectedFormula: Type, proofTerm: Expr }
+
+  fun expectAssignEq (toks: Token list) : Token list =
+    case toks of
+      TokEq :: r => r
+    | TokColon :: TokEq :: r => r
+    | _ => expect TokEq toks
 
   fun parseProgram (toks: Token list) : SurfaceDecl list =
     let
@@ -1012,13 +1186,27 @@ struct
             end
         | loop (TokFormula :: rest) acc =
             let
-              val (name, rest1) = expectIdent rest
+              val (name, rest1) =
+                case rest of
+                  TokLParen :: r0 =>
+                    let
+                      val (nm, r1) = expectIdent r0
+                      val r2 = expect TokColon r1
+                      val (_, r3) = expectIdent r2
+                      val r4 = expect TokRParen r3
+                    in
+                      (nm, r4)
+                    end
+                | _ => expectIdent rest
               val rest2 =
                 case rest1 of
                   TokEq :: r => r
+                | TokColon :: TokEq :: r => r
                 | TokColon :: TokIdent "Fm" :: TokEq :: r => r
+                | TokColon :: TokIdent "Fm" :: TokColon :: TokEq :: r => r
                 | TokColon :: TokIdent "Prop" :: TokEq :: r => r
-                | _ => expect TokEq rest1
+                | TokColon :: TokIdent "Prop" :: TokColon :: TokEq :: r => r
+                | _ => expectAssignEq rest1
               val (fTy, rest3) = parseFormula rest2
               val rest4 = expect TokSemi rest3
             in
@@ -1029,7 +1217,7 @@ struct
               val (name, rest1) = expectIdent rest
               val rest2 = expect TokColon rest1
               val (expectedFormula, rest3) = parseFormula rest2
-              val rest4 = expect TokEq rest3
+              val rest4 = expectAssignEq rest3
               val (proofTerm, rest5) = parseExpr rest4
               val rest6 = expect TokSemi rest5
             in
@@ -1040,7 +1228,7 @@ struct
               val (name, rest1) = expectIdent rest
               val rest2 = expect TokColon rest1
               val (expectedFormula, rest3) = parseFormula rest2
-              val rest4 = expect TokEq rest3
+              val rest4 = expectAssignEq rest3
               val (proofTerm, rest5) = parseExpr rest4
               val rest6 = expect TokSemi rest5
             in
