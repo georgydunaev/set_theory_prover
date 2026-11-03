@@ -4108,6 +4108,310 @@ fun image_def_entry_fm () = (
 );
 
 
+(* ========================================================================== *)
+(* Dependent Type & Family Evaluation Models (Foundations ch. 110 & 130)      *)
+(* ========================================================================== *)
+
+(* Semi-singleton predicate:
+   forall s x y : Class. ((x in s) /\ (y in s)) -> (x = y) *)
+fun semi_singleton_def_entry_fm () = (
+  let
+    open GlobVar;
+    val f = (
+      Fora (TyVariable_id (vs, TClass))
+      (
+      Fora (TyVariable_id (vx, TClass))
+      (
+      Fora (TyVariable_id (vy, TClass))
+      (
+      (EInject (HP (TpImpl
+      (
+        (EInject (HP (TpAnd
+        (
+          (EInject (HP (TpIn (EVar vx, EVar vs))))
+        ,
+          (EInject (HP (TpIn (EVar vy, EVar vs))))
+        )
+        )))
+      ,
+        (EInject (HP (TpEq (EVar vx, EVar vy))))
+      )
+      )))
+      )
+      )
+      )
+    );
+  in
+    f
+  end
+);
+
+
+(* Semi-singleton subset (s sss A):
+   forall s A : Class. (s c= A) /\ (forall x y : Class. ((x in s) /\ (y in s)) -> (x = y)) *)
+fun sss_def_entry_fm () = (
+  let
+    open GlobVar;
+    val f = (
+      Fora (TyVariable_id (vs, TClass))
+      (
+      Fora (TyVariable_id (vA, TClass))
+      (
+      (EInject (HP (TpAnd
+      (
+        (EInject (HP (TpSub (EVar vs, EVar vA))))
+      ,
+        (
+          Fora (TyVariable_id (vx, TClass))
+          (
+          Fora (TyVariable_id (vy, TClass))
+          (
+          (EInject (HP (TpImpl
+          (
+            (EInject (HP (TpAnd
+            (
+              (EInject (HP (TpIn (EVar vx, EVar vs))))
+            ,
+              (EInject (HP (TpIn (EVar vy, EVar vs))))
+            )
+            )))
+          ,
+            (EInject (HP (TpEq (EVar vx, EVar vy))))
+          )
+          )))
+          )
+          )
+        )
+      )
+      )))
+      )
+      )
+    );
+  in
+    f
+  end
+);
+
+
+(* Family Evaluation Theorem (Foundations ch. 110, Theorem [evaluation of family]):
+   For a family F = (Lambda x. t) = { (x, s) | s sss t },
+   evaluating F(x) = U { s | (x, s) in F } recovers t[x]. *)
+fun family_eval_thm_entry_fm () = (
+  let
+    open GlobVar;
+    val f = (
+      Fora (TyVariable_id (vF, TClass))
+      (
+      Fora (TyVariable_id (vx, TClass))
+      (
+      (EInject (HP (TpImpl
+      (
+        (EInject (HP (TpFamily (EVar vF))))
+      ,
+        (EInject (HP (TpEq
+        (
+          (EInject (HC (CpValOf (EVar vF, EVar vx))))
+        ,
+          (EInject (HC (CpUnion
+          (
+            (EInject (HC (CpKappa
+            (Fm_LBound_id (LBound_id
+            (
+              (LVariable_id vs)
+            ,
+              (EInject (HP (TpIn
+              (
+                (EInject (HC (CpOPair (EVar vx, EVar vs))))
+              ,
+                (EVar vF)
+              )
+              )))
+            )
+            ))
+            )))
+          )
+          )))
+        )
+        )))
+      )
+      )))
+      )
+      )
+    );
+  in
+    f
+  end
+);
+
+
+(* Dependent Sum (Sigma-Type) Model (Foundations ch. 130):
+   Sigma(B) = { (x, y) | (x in dom(B)) /\ (y in B(x)) } *)
+fun sigma_model_def_entry_fm () = (
+  let
+    open GlobVar;
+    val f = (
+      Fora (TyVariable_id (vB, TClass))
+      (
+      Fora (TyVariable_id (vx, TClass))
+      (
+      Fora (TyVariable_id (vy, TClass))
+      (
+      (EInject (HP (TpImpl
+      (
+        (EInject (HP (TpFamily (EVar vB))))
+      ,
+        (EInject (HP (TpIff
+        (
+          (EInject (HP (TpAnd
+          (
+            (EInject (HP (TpIn
+            (
+              (EVar vx)
+            ,
+              (EInject (HC (CpDom (EVar vB))))
+            )
+            )))
+          ,
+            (EInject (HP (TpIn
+            (
+              (EVar vy)
+            ,
+              (EInject (HC (CpValOf (EVar vB, EVar vx))))
+            )
+            )))
+          )
+          )))
+        ,
+          (EInject (HP (TpIn
+          (
+            (EInject (HC (CpOPair (EVar vx, EVar vy))))
+          ,
+            (EInject (HC (CpKappa
+            (Fm_LBound_id (LBound_id
+            (
+              (LVariable_id vs)
+            ,
+              (Exis (TyVariable_id (va, TClass))
+              (Exis (TyVariable_id (vb, TClass))
+              (EInject (HP (TpAnd
+              (
+                (EInject (HP (TpEq
+                (
+                  (EVar vs)
+                ,
+                  (EInject (HC (CpOPair (EVar va, EVar vb))))
+                )
+                )))
+              ,
+                (EInject (HP (TpAnd
+                (
+                  (EInject (HP (TpIn
+                  (
+                    (EVar va)
+                  ,
+                    (EInject (HC (CpDom (EVar vB))))
+                  )
+                  )))
+                ,
+                  (EInject (HP (TpIn
+                  (
+                    (EVar vb)
+                  ,
+                    (EInject (HC (CpValOf (EVar vB, EVar va))))
+                  )
+                  )))
+                )
+                )))
+              )
+              )))
+              )
+              )
+            )
+            ))
+            )))
+          )
+          )))
+        )
+        )))
+      )
+      )))
+      )
+      )
+      )
+    );
+  in
+    f
+  end
+);
+
+
+(* Dependent Product (Pi-Type) Predicate & Section Model (Foundations ch. 130):
+   (f : Pi(B)) <-> ((Family(f) /\ (dom(f) = dom(B))) /\ (forall x : Class. (x in dom(B)) -> (f(x) in B(x)))) *)
+fun pi_predicate_model_def_entry_fm () = (
+  let
+    open GlobVar;
+    val f = (
+      Fora (TyVariable_id (vB, TClass))
+      (
+      Fora (TyVariable_id (vf, TClass))
+      (
+      (EInject (HP (TpImpl
+      (
+        (EInject (HP (TpAnd
+        (
+          (EInject (HP (TpFamily (EVar vB))))
+        ,
+          (EInject (HP (TpAnd
+          (
+            (EInject (HP (TpFamily (EVar vf))))
+          ,
+            (EInject (HP (TpEq
+            (
+              (EInject (HC (CpDom (EVar vf))))
+            ,
+              (EInject (HC (CpDom (EVar vB))))
+            )
+            )))
+          )
+          )))
+        )
+        )))
+      ,
+        (
+          Fora (TyVariable_id (vx, TClass))
+          (
+          (EInject (HP (TpImpl
+          (
+            (EInject (HP (TpIn
+            (
+              (EVar vx)
+            ,
+              (EInject (HC (CpDom (EVar vB))))
+            )
+            )))
+          ,
+            (EInject (HP (TpIn
+            (
+              (EInject (HC (CpValOf (EVar vf, EVar vx))))
+            ,
+              (EInject (HC (CpValOf (EVar vB, EVar vx))))
+            )
+            )))
+          )
+          )))
+          )
+        )
+      )
+      )))
+      )
+      )
+    );
+  in
+    f
+  end
+);
+
+
 fun lesseq_def_entry_fm () = (
   let
     open GlobVar;

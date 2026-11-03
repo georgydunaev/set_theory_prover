@@ -245,3 +245,52 @@ theorem union_sub_left :
         fn (hInA : z in A) =>
           snd(compr(u. (u in A \/ u in B), z))
             pair(heredity(z, A) hInA, inl(hInA, z in B));
+
+(* 21. Semi-Singleton Subset Uniqueness & Inclusion (Foundations ch. 110) *)
+theorem semi_singleton_sub_elim :
+  forall (s : Class). forall (A : Class). forall (x : Class). forall (y : Class).
+    (((forall (u : Class). (u in s -> u in A)) /\
+      (forall (u : Class). forall (v : Class). ((u in s /\ v in s) -> u = v))) ->
+     ((x in s /\ y in s) -> (x in A /\ x = y)))
+=
+  Lam (s : Class) =>
+    Lam (A : Class) =>
+      Lam (x : Class) =>
+        Lam (y : Class) =>
+          fn (hSSS : (forall (u : Class). (u in s -> u in A)) /\
+                     (forall (u : Class). forall (v : Class). ((u in s /\ v in s) -> u = v))) =>
+            fn (hXY : x in s /\ y in s) =>
+              pair(tapp(fst(hSSS), x) (fst(hXY)), tapp(tapp(snd(hSSS), x), y) hXY);
+
+(* 22. Family Value Fiber Comprehension Characterization (Foundations ch. 110) *)
+theorem family_fiber_char :
+  forall (A : Class). forall (s : Class).
+    (s in { u | u c= A } -> (Set(s) /\ s c= A))
+=
+  Lam (A : Class) =>
+    Lam (s : Class) =>
+      fn (h : s in { u | u c= A }) =>
+        fst(compr(u. (u c= A), s)) h;
+
+(* 23. Dependent Sum (Sigma-Type) Fiber Witness Introduction (Foundations ch. 130) *)
+theorem sigma_dependent_sum_intro :
+  forall (D : Class). forall (Fiber : Class). forall (x : Class). forall (y : Class).
+    ((Set(x) /\ (x in D /\ y in Fiber)) -> x in { u | u in D /\ y in Fiber })
+=
+  Lam (D : Class) =>
+    Lam (Fiber : Class) =>
+      Lam (x : Class) =>
+        Lam (y : Class) =>
+          fn (h : Set(x) /\ (x in D /\ y in Fiber)) =>
+            snd(compr(u. (u in D /\ y in Fiber), x)) h;
+
+(* 24. Dependent Product (Pi-Type) Section Evaluation Elimination (Foundations ch. 130) *)
+theorem pi_dependent_product_elim :
+  forall (D : Class). forall (B : Class). forall (x : Class).
+    (((forall (u : Class). (u in D -> u in B)) /\ x in D) -> x in B)
+=
+  Lam (D : Class) =>
+    Lam (B : Class) =>
+      Lam (x : Class) =>
+        fn (h : (forall (u : Class). (u in D -> u in B)) /\ x in D) =>
+          tapp(fst(h), x) (snd(h));

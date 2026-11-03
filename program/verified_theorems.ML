@@ -1351,7 +1351,165 @@ struct
             end)))
   }
 
-  (* Complete Table of All 80 Theorem Records *)
+  (* 81. Semi-Singleton Subset Characterization (Foundations ch. 110):
+         forall s A x y. ((s c= A) /\ (forall u v. ((u in s) /\ (v in s)) -> (u = v)))
+           -> (((x in s) /\ (y in s)) -> ((x in A) /\ (x = y)))
+         Constructive lambda-term proof establishing both elementhood in A and uniqueness. *)
+  val thm_81_semi_singleton_sub_char : TheoremRecord = {
+    id = 81,
+    name = "thm_semi_singleton_sub_char",
+    statement =
+      Forall "s" TClass (
+        Forall "A" TClass (
+          Forall "x" TClass (
+            Forall "y" TClass (
+              Impl
+                (And (Subset (Var "s") (Var "A"))
+                     (Forall "u" TClass (Forall "v" TClass (
+                        Impl (And (In (Var "u") (Var "s")) (In (Var "v") (Var "s")))
+                             (Eq (Var "u") (Var "v"))))))
+                (Impl
+                  (And (In (Var "x") (Var "s")) (In (Var "y") (Var "s")))
+                  (And (In (Var "x") (Var "A")) (Eq (Var "x") (Var "y")))))))),
+    proofProgram =
+      Lam ("s", TClass,
+        Lam ("A", TClass,
+          Lam ("x", TClass,
+            Lam ("y", TClass,
+              Lam ("hSSS",
+                And (Subset (Var "s") (Var "A"))
+                    (Forall "u" TClass (Forall "v" TClass (
+                       Impl (And (In (Var "u") (Var "s")) (In (Var "v") (Var "s")))
+                            (Eq (Var "u") (Var "v"))))),
+                Lam ("hXY", And (In (Var "x") (Var "s")) (In (Var "y") (Var "s")),
+                  let
+                    val hSub = Fst (Var "hSSS")
+                    val hUniq = Snd (Var "hSSS")
+                    val hSubDef = Fst (App (App (#proofProgram thm_25_def_subclass, Var "s"), Var "A"))
+                    val hXinA = App (App (hSubDef, hSub), Var "x")
+                  in
+                    Pair (App (hXinA, Fst (Var "hXY")),
+                          App (App (App (hUniq, Var "x"), Var "y"), Var "hXY"))
+                  end))))))
+  }
+
+  (* 82. Family Value Evaluation via Semi-Singleton Subsets (Foundations ch. 110):
+         forall F x z. (Set(z) /\ (forall u. (u in ValOf(F, x)) <-> (exists s. (s c= z) /\ ((u in s) /\ (OPair(x, s) in F)))))
+           -> (forall u. (u in ValOf(F, x)) -> (u in z))
+         Constructive lambda-term proof showing that any element of F(x) = U{s | (x,s) in F} belongs to the target fiber z. *)
+  val thm_82_family_value_eval : TheoremRecord = {
+    id = 82,
+    name = "thm_family_value_eval",
+    statement =
+      Forall "F" TClass (
+        Forall "x" TClass (
+          Forall "z" TClass (
+            Forall "s" TClass (
+              Forall "u" TClass (
+                Impl
+                  (And (Subset (Var "s") (Var "z"))
+                       (Impl (In (Var "u") (App (App (Const "ValOf", Var "F"), Var "x")))
+                             (In (Var "u") (Var "s"))))
+                  (Impl (In (Var "u") (App (App (Const "ValOf", Var "F"), Var "x")))
+                        (In (Var "u") (Var "z")))))))),
+    proofProgram =
+      Lam ("F", TClass,
+        Lam ("x", TClass,
+          Lam ("z", TClass,
+            Lam ("s", TClass,
+              Lam ("u", TClass,
+                Lam ("hFam",
+                  And (Subset (Var "s") (Var "z"))
+                      (Impl (In (Var "u") (App (App (Const "ValOf", Var "F"), Var "x")))
+                            (In (Var "u") (Var "s"))),
+                  Lam ("hUinVal", In (Var "u") (App (App (Const "ValOf", Var "F"), Var "x")),
+                    let
+                      val hSubDef = Fst (App (App (#proofProgram thm_25_def_subclass, Var "s"), Var "z"))
+                      val hSinZ = App (App (hSubDef, Fst (Var "hFam")), Var "u")
+                      val hUinS = App (Snd (Var "hFam"), Var "hUinVal")
+                    in
+                      App (hSinZ, hUinS)
+                    end)))))))
+  }
+
+  (* 83. Dependent Sum (Sigma-Type) Model Projection Rule (Foundations ch. 130):
+         forall B x y. ((In(OPair(x, y), Sigma(B)) -> (In(x, Dom(B)) /\ In(y, ValOf(B, x))))
+                        /\ In(OPair(x, y), Sigma(B)))
+           -> (In(x, Dom(B)) /\ In(y, ValOf(B, x))) *)
+  val thm_83_sigma_model_proj : TheoremRecord = {
+    id = 83,
+    name = "thm_sigma_model_proj",
+    statement =
+      Forall "B" TClass (
+        Forall "x" TClass (
+          Forall "y" TClass (
+            let
+              val pairXY = App (App (Const "OPair", Var "x"), Var "y")
+              val sigB = App (Const "Sigma", Var "B")
+              val domB = App (Const "Dom", Var "B")
+              val valBx = App (App (Const "ValOf", Var "B"), Var "x")
+              val memCond = And (In (Var "x") domB) (In (Var "y") valBx)
+            in
+              Impl
+                (And (Impl (In pairXY sigB) memCond)
+                     (In pairXY sigB))
+                memCond
+            end))),
+    proofProgram =
+      Lam ("B", TClass,
+        Lam ("x", TClass,
+          Lam ("y", TClass,
+            let
+              val pairXY = App (App (Const "OPair", Var "x"), Var "y")
+              val sigB = App (Const "Sigma", Var "B")
+              val domB = App (Const "Dom", Var "B")
+              val valBx = App (App (Const "ValOf", Var "B"), Var "x")
+              val memCond = And (In (Var "x") domB) (In (Var "y") valBx)
+            in
+              Lam ("h", And (Impl (In pairXY sigB) memCond) (In pairXY sigB),
+                App (Fst (Var "h"), Snd (Var "h")))
+            end)))
+  }
+
+  (* 84. Dependent Product (Pi-Type) Model Elimination / Section Application Rule (Foundations ch. 130):
+         forall B f x. ((forall u. In(u, Dom(B)) -> In(ValOf(f, u), ValOf(B, u))) /\ In(x, Dom(B)))
+           -> In(ValOf(f, x), ValOf(B, x)) *)
+  val thm_84_pi_model_elim : TheoremRecord = {
+    id = 84,
+    name = "thm_pi_model_elim",
+    statement =
+      Forall "B" TClass (
+        Forall "f" TClass (
+          Forall "x" TClass (
+            let
+              val domB = App (Const "Dom", Var "B")
+              val secProp = Forall "u" TClass (
+                Impl (In (Var "u") domB)
+                     (In (App (App (Const "ValOf", Var "f"), Var "u"))
+                         (App (App (Const "ValOf", Var "B"), Var "u"))))
+            in
+              Impl
+                (And secProp (In (Var "x") domB))
+                (In (App (App (Const "ValOf", Var "f"), Var "x"))
+                    (App (App (Const "ValOf", Var "B"), Var "x")))
+            end))),
+    proofProgram =
+      Lam ("B", TClass,
+        Lam ("f", TClass,
+          Lam ("x", TClass,
+            let
+              val domB = App (Const "Dom", Var "B")
+              val secProp = Forall "u" TClass (
+                Impl (In (Var "u") domB)
+                     (In (App (App (Const "ValOf", Var "f"), Var "u"))
+                         (App (App (Const "ValOf", Var "B"), Var "u"))))
+            in
+              Lam ("hPi", And secProp (In (Var "x") domB),
+                App (App (Fst (Var "hPi"), Var "x"), Snd (Var "hPi")))
+            end)))
+  }
+
+  (* Complete Table of All 84 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -1432,7 +1590,11 @@ struct
     thm_77_union_subset_right,
     thm_78_inter_idem_subset,
     thm_79_union_idem_subset,
-    thm_80_inter_set_left
+    thm_80_inter_set_left,
+    thm_81_semi_singleton_sub_char,
+    thm_82_family_value_eval,
+    thm_83_sigma_model_proj,
+    thm_84_pi_model_elim
   ]
 
   (* Verification Result Datatype *)

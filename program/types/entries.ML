@@ -708,6 +708,77 @@ fun function_def_entry () : Entry =
 
 
 
+fun semi_singleton_def_entry () : Entry =
+{
+  field_title       = (
+      (strquote "Semi-singleton")
+      ^ " predicate"
+    ),
+  field_yty         = YDef,
+  field_data        = DFm (semi_singleton_def_entry_fm),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+
+fun sss_def_entry () : Entry =
+{
+  field_title       = (
+      (strquote "Semi-singleton subset")
+      ^ " relation (s sss A)"
+    ),
+  field_yty         = YDef,
+  field_data        = DFm (sss_def_entry_fm),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+
+fun family_eval_thm_entry () : Entry =
+{
+  field_title       = (
+      "Evaluation of "
+      ^ (strquote "Family Value")
+      ^ " via semi-singleton subsets"
+    ),
+  field_yty         = YThm,
+  field_data        = DFm (family_eval_thm_entry_fm),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+
+fun sigma_model_def_entry () : Entry =
+{
+  field_title       = (
+      (strquote "Dependent Sum (Sigma-Type)")
+      ^ " model over a family"
+    ),
+  field_yty         = YDef,
+  field_data        = DFm (sigma_model_def_entry_fm),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+
+fun pi_predicate_model_def_entry () : Entry =
+{
+  field_title       = (
+      (strquote "Dependent Product (Pi-Type)")
+      ^ " predicate and section model"
+    ),
+  field_yty         = YThm,
+  field_data        = DFm (pi_predicate_model_def_entry_fm),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+
+
 fun lesseq_def_entry () : Entry =
 {
   field_title       = (
@@ -1443,6 +1514,11 @@ fun allClassEntriesU () : (unit -> Entry) list = (
       class_function_def_entry,
            injective_def_entry,
             function_def_entry,
+      semi_singleton_def_entry,
+                 sss_def_entry,
+         family_eval_thm_entry,
+         sigma_model_def_entry,
+  pi_predicate_model_def_entry,
 
               lesseq_def_entry,
                 card_def_entry,
