@@ -1,7 +1,7 @@
 {
   "scanned_files": 91,
-  "total_top_level_bindings": 1836,
-  "total_theorem_bindings": 155,
+  "total_top_level_bindings": 1846,
+  "total_theorem_bindings": 157,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -530,7 +530,21 @@
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "thmRussellClosedAnatomy",
-      "line": 745,
+      "line": 971,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofDunaevPairInjectivity",
+      "line": 991,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofMKImpredicativeBigInter",
+      "line": 1033,
       "is_theorem": true
     },
     {
