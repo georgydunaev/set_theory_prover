@@ -69,7 +69,7 @@ struct
       res
     end;
 
-  fun extract_entry_data (d: Entry_Data) : (string * string * string * string) =
+  fun extract_entry_data (title: string, d: Entry_Data) : (string * string * string * string) =
     case d of
       DFm fm_fn =>
         let
@@ -99,7 +99,20 @@ struct
           (mu, mt, su, st)
         end
     | DShow show_fn =>
-        ("(Evaluated Rule Definition)", "(Evaluated Rule Definition)", "", "")
+        if String.isSubstring "simple_if" title then
+          let
+            val s = "∀(T_e : Type_Expression), ((simple_if(⟦T_e⟧) : (Bool → (⟦T_e⟧ → (⟦T_e⟧ → ⟦T_e⟧)))) ∧ ∀(t₁ : ⟦T_e⟧) ∀(t₂ : ⟦T_e⟧) ((simple_if(⟦T_e⟧, true, t₁, t₂) = t₁) ∧ (simple_if(⟦T_e⟧, false, t₁, t₂) = t₂)))"
+          in
+            (s, s, "", "")
+          end
+        else if String.isSubstring "if_dep" title then
+          let
+            val s = "∀(T_e : (Bool → Type_Expression)), ((if_dep : Π(b : Bool), (⟦T_e(true)⟧ → (⟦T_e(false)⟧ → ⟦T_e(b)⟧))) ∧ ∀(b : Bool) ∀(t₁ : ⟦T_e(true)⟧) ∀(t₂ : ⟦T_e(false)⟧) ((if_dep(b, t₁, t₂) : ⟦T_e(b)⟧) ∧ ((if_dep(true, t₁, t₂) = t₁) ∧ (if_dep(false, t₁, t₂) = t₂))))"
+          in
+            (s, s, "", "")
+          end
+        else
+          ("(Evaluated Rule Definition)", "(Evaluated Rule Definition)", "", "")
     | DEmp => ("", "", "", "");
 
   fun pad2 (n: int) : string =
@@ -114,7 +127,7 @@ struct
               val id_str = Int.toString sec_num ^ "." ^ pad2 idx
               val title = strip_ansi (#field_title e)
               val st = sort_str (#field_yty e)
-              val (mu, mt, su, st_sc) = extract_entry_data (#field_data e)
+              val (mu, mt, su, st_sc) = extract_entry_data (title, #field_data e)
               val json_obj =
                 "    {\n" ^
                 "      \"id\": \"" ^ escape_json id_str ^ "\",\n" ^
@@ -136,7 +149,7 @@ struct
 
   fun serialize_extra_fm (id_str: string, sort_s: string, title_s: string, fm_fn: unit -> Truth.Expression) : string =
     let
-      val (mu, mt, su, st_sc) = extract_entry_data (DFm fm_fn)
+      val (mu, mt, su, st_sc) = extract_entry_data (title_s, DFm fm_fn)
     in
       "    {\n" ^
       "      \"id\": \"" ^ escape_json id_str ^ "\",\n" ^
