@@ -101,13 +101,17 @@ struct
     | DShow show_fn =>
         if String.isSubstring "simple_if" title then
           let
-            val s = "∀(T_e : Type_Expression), ((simple_if(⟦T_e⟧) : (Bool → (⟦T_e⟧ → (⟦T_e⟧ → ⟦T_e⟧)))) ∧ ∀(t₁ : ⟦T_e⟧) ∀(t₂ : ⟦T_e⟧) ((simple_if(⟦T_e⟧, true, t₁, t₂) = t₁) ∧ (simple_if(⟦T_e⟧, false, t₁, t₂) = t₂)))"
+            val te = sLWSquare ^ "T_e" ^ sRWSquare
+            val s = sFora ^ "(T_e : Type_Expression), ((simple_if(" ^ te ^ ") : (Bool " ^ sImplies ^ " (" ^ te ^ " " ^ sImplies ^ " (" ^ te ^ " " ^ sImplies ^ " " ^ te ^ ")))) " ^ sAnd ^ " " ^ sFora ^ "(t1 : " ^ te ^ ") " ^ sFora ^ "(t2 : " ^ te ^ ") ((simple_if(" ^ te ^ ", true, t1, t2) = t1) " ^ sAnd ^ " (simple_if(" ^ te ^ ", false, t1, t2) = t2)))"
           in
             (s, s, "", "")
           end
         else if String.isSubstring "if_dep" title then
           let
-            val s = "∀(T_e : (Bool → Type_Expression)), ((if_dep : Π(b : Bool), (⟦T_e(true)⟧ → (⟦T_e(false)⟧ → ⟦T_e(b)⟧))) ∧ ∀(b : Bool) ∀(t₁ : ⟦T_e(true)⟧) ∀(t₂ : ⟦T_e(false)⟧) ((if_dep(b, t₁, t₂) : ⟦T_e(b)⟧) ∧ ((if_dep(true, t₁, t₂) = t₁) ∧ (if_dep(false, t₁, t₂) = t₂))))"
+            val te_t = sLWSquare ^ "T_e(true)" ^ sRWSquare
+            val te_f = sLWSquare ^ "T_e(false)" ^ sRWSquare
+            val te_b = sLWSquare ^ "T_e(b)" ^ sRWSquare
+            val s = sFora ^ "(T_e : (Bool " ^ sImplies ^ " Type_Expression)), ((if_dep : " ^ sPi ^ "(b : Bool), (" ^ te_t ^ " " ^ sImplies ^ " (" ^ te_f ^ " " ^ sImplies ^ " " ^ te_b ^ "))) " ^ sAnd ^ " " ^ sFora ^ "(b : Bool) " ^ sFora ^ "(t1 : " ^ te_t ^ ") " ^ sFora ^ "(t2 : " ^ te_f ^ ") ((if_dep(b, t1, t2) : " ^ te_b ^ ") " ^ sAnd ^ " ((if_dep(true, t1, t2) = t1) " ^ sAnd ^ " (if_dep(false, t1, t2) = t2))))"
           in
             (s, s, "", "")
           end
