@@ -410,3 +410,5 @@ struct
 end;
 
 val _ = ObeliskHtmlGenerator.main ();
+val _ = OS.Process.exit OS.Process.success;
+
