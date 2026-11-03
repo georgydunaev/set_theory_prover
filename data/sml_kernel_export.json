@@ -458,8 +458,8 @@
       "index": 23,
       "sort": "Def.",
       "title": "simple_if (polymorphic non-dependent conditional over Type_Expression)",
-      "sml_math_untyped": "(Evaluated Rule Definition)",
-      "sml_math_typed": "(Evaluated Rule Definition)",
+      "sml_math_untyped": "∀(T_e : Type_Expression), ((simple_if(⟦T_e⟧) : (Bool → (⟦T_e⟧ → (⟦T_e⟧ → ⟦T_e⟧)))) ∧ ∀(t1 : ⟦T_e⟧) ∀(t2 : ⟦T_e⟧) ((simple_if(⟦T_e⟧, true, t1, t2) = t1) ∧ (simple_if(⟦T_e⟧, false, t1, t2) = t2)))",
+      "sml_math_typed": "∀(T_e : Type_Expression), ((simple_if(⟦T_e⟧) : (Bool → (⟦T_e⟧ → (⟦T_e⟧ → ⟦T_e⟧)))) ∧ ∀(t1 : ⟦T_e⟧) ∀(t2 : ⟦T_e⟧) ((simple_if(⟦T_e⟧, true, t1, t2) = t1) ∧ (simple_if(⟦T_e⟧, false, t1, t2) = t2)))",
       "sml_side_untyped": "",
       "sml_side_typed": ""
     },
@@ -469,8 +469,8 @@
       "index": 24,
       "sort": "Def.",
       "title": "if_dep (if_{dep}: dependent conditional over (Bool -> Type_Expression))",
-      "sml_math_untyped": "(Evaluated Rule Definition)",
-      "sml_math_typed": "(Evaluated Rule Definition)",
+      "sml_math_untyped": "∀(T_e : (Bool → Type_Expression)), ((if_dep : ∏(b : Bool), (⟦T_e(true)⟧ → (⟦T_e(false)⟧ → ⟦T_e(b)⟧))) ∧ ∀(b : Bool) ∀(t1 : ⟦T_e(true)⟧) ∀(t2 : ⟦T_e(false)⟧) ((if_dep(b, t1, t2) : ⟦T_e(b)⟧) ∧ ((if_dep(true, t1, t2) = t1) ∧ (if_dep(false, t1, t2) = t2))))",
+      "sml_math_typed": "∀(T_e : (Bool → Type_Expression)), ((if_dep : ∏(b : Bool), (⟦T_e(true)⟧ → (⟦T_e(false)⟧ → ⟦T_e(b)⟧))) ∧ ∀(b : Bool) ∀(t1 : ⟦T_e(true)⟧) ∀(t2 : ⟦T_e(false)⟧) ((if_dep(b, t1, t2) : ⟦T_e(b)⟧) ∧ ((if_dep(true, t1, t2) = t1) ∧ (if_dep(false, t1, t2) = t2))))",
       "sml_side_untyped": "",
       "sml_side_typed": ""
     },

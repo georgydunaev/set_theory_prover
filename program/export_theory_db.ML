@@ -102,7 +102,7 @@ struct
         if String.isSubstring "simple_if" title then
           let
             val te = sLWSquare ^ "T_e" ^ sRWSquare
-            val s = sFora ^ "(T_e : Type_Expression), ((simple_if(" ^ te ^ ") : (Bool " ^ sImplies ^ " (" ^ te ^ " " ^ sImplies ^ " (" ^ te ^ " " ^ sImplies ^ " " ^ te ^ ")))) " ^ sAnd ^ " " ^ sFora ^ "(t1 : " ^ te ^ ") " ^ sFora ^ "(t2 : " ^ te ^ ") ((simple_if(" ^ te ^ ", true, t1, t2) = t1) " ^ sAnd ^ " (simple_if(" ^ te ^ ", false, t1, t2) = t2)))"
+            val s = sFora ^ "(T_e : Type_Expression), ((simple_if(" ^ te ^ ") : (Bool " ^ sImpl ^ " (" ^ te ^ " " ^ sImpl ^ " (" ^ te ^ " " ^ sImpl ^ " " ^ te ^ ")))) " ^ sAnd ^ " " ^ sFora ^ "(t1 : " ^ te ^ ") " ^ sFora ^ "(t2 : " ^ te ^ ") ((simple_if(" ^ te ^ ", true, t1, t2) = t1) " ^ sAnd ^ " (simple_if(" ^ te ^ ", false, t1, t2) = t2)))"
           in
             (s, s, "", "")
           end
@@ -111,7 +111,7 @@ struct
             val te_t = sLWSquare ^ "T_e(true)" ^ sRWSquare
             val te_f = sLWSquare ^ "T_e(false)" ^ sRWSquare
             val te_b = sLWSquare ^ "T_e(b)" ^ sRWSquare
-            val s = sFora ^ "(T_e : (Bool " ^ sImplies ^ " Type_Expression)), ((if_dep : " ^ sPi ^ "(b : Bool), (" ^ te_t ^ " " ^ sImplies ^ " (" ^ te_f ^ " " ^ sImplies ^ " " ^ te_b ^ "))) " ^ sAnd ^ " " ^ sFora ^ "(b : Bool) " ^ sFora ^ "(t1 : " ^ te_t ^ ") " ^ sFora ^ "(t2 : " ^ te_f ^ ") ((if_dep(b, t1, t2) : " ^ te_b ^ ") " ^ sAnd ^ " ((if_dep(true, t1, t2) = t1) " ^ sAnd ^ " (if_dep(false, t1, t2) = t2))))"
+            val s = sFora ^ "(T_e : (Bool " ^ sImpl ^ " Type_Expression)), ((if_dep : " ^ sPi ^ "(b : Bool), (" ^ te_t ^ " " ^ sImpl ^ " (" ^ te_f ^ " " ^ sImpl ^ " " ^ te_b ^ "))) " ^ sAnd ^ " " ^ sFora ^ "(b : Bool) " ^ sFora ^ "(t1 : " ^ te_t ^ ") " ^ sFora ^ "(t2 : " ^ te_f ^ ") ((if_dep(b, t1, t2) : " ^ te_b ^ ") " ^ sAnd ^ " ((if_dep(true, t1, t2) = t1) " ^ sAnd ^ " (if_dep(false, t1, t2) = t2))))"
           in
             (s, s, "", "")
           end
