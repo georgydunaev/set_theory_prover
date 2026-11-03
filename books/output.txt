@@ -1,3 +1,13 @@
+# AUTO-GENERATED FILE — DO NOT EDIT MANUALLY
+#   Target: books/output.txt
+#   Generator: /botworkspace/tools/systematic_catalog_generator.py
+#   Data Sources:
+#     - /ramdisk/obeliskproofassistant.github.io/data/theory_database.json (built by /botworkspace/tools/build_theory_database.py)
+#     - /ramdisk/obeliskproofassistant.github.io/data/nbg_library.json (compiled from set_theory_prover/examples/nbg_verified_programs.nbg)
+#     - /ramdisk/set_theory_prover/program/types/foundations.ML & program/verified_theorems.ML
+#   Regenerate Command:
+#     python3 /botworkspace/tools/build_theory_database.py && python3 /botworkspace/tools/systematic_catalog_generator.py
+
 ====================================================================
 Demonstration of the “Obelisk” proof assistant.
 Variant: higher-order logic
@@ -169,8 +179,28 @@ License: All rights reserved.©
            Side condition: A, x : Class
 
 3.66) Axm. Tarski's Axiom of Universes:
-           ∀(x : Class) (isSet(x) → ∃(u : Class) (isUniverse(u) ∧ ((x ∈ u) ∧ isSet(u))))
+           ∀(x : Class) (isSet(x) → ∃(u : Class) ((isUniverse(u) ∧ (x ∈ u)) ∧ isSet(u)))
            Side condition: x, u : Class
+
+3.67) Def. Semi-Singleton Class Predicate (semi_singleton):
+           (semi_singleton(x) ⟷ ∀(u : Class) ∀(v : Class) (((u ∈ x) ∧ (v ∈ x)) → (u = v)))
+           Side condition: x, u, v : Class
+
+3.68) Def. Value Extraction via Semi-Singleton Subclasses (sss / Value):
+           (sss(x) = ⋃({ z | ((z ⊆ x) ∧ semi_singleton(z)) }))
+           Side condition: x, z : Class
+
+3.69) Thm. Theorem of Evaluation of a Family ((Λx, t)(z) = t[z/x]):
+           ∀(z : Class) ((isSet(z) ∧ isSet(t[z/x])) → (((Λ(x : Class), t))(z) = t[z/x]))
+           Side condition: (t : Class.Expression), (v_x : Variable), (z : Class)
+
+3.70) Def. Set-Theoretic Model of Dependent Sum (ΣB / Sigma Model):
+           (Σ(B) = { p | ∃(x : Class) ∃(y : Class) (((x ∈ Dom(B)) ∧ (y ∈ B(x))) ∧ (p = [x, y]_D)) })
+           Side condition: B, p, x, y : Class
+
+3.71) Def. Set-Theoretic Model of Dependent Product (ΠB / Pi Model):
+           (Π(B) = { f | ((isClassFunction(f) ∧ (Dom(f) = Dom(B))) ∧ ∀(x : Class) ((x ∈ Dom(B)) → (f(x) ∈ B(x)))) })
+           Side condition: B, f, x : Class
 
 4) Metalogical laws:
 
@@ -341,3 +371,19 @@ inter_sub_right:
 union_sub_left:
     (∀(A : Class) (∀(B : Class) (∀(z : Class) ((z ∈ A) → (z ∈ { u | ((u ∈ A) ∨ (u ∈ B)) })))))
     proof AST size: 13 (normalized: 13)
+
+semi_singleton_sub_elim:
+    (∀(X : Class) (∀(z : Class) ((z ∈ { w | ((w ∈ X) ∧ (∀(u : Class) (∀(v : Class) (((u ∈ X) ∧ (v ∈ X)) → (u = v))))) }) → (z ∈ X))))
+    proof AST size: 9 (normalized: 9)
+
+family_fiber_char:
+    (∀(B : Class) (∀(x : Class) (∀(y : Class) ((y ∈ { w | ([x, w]_D ∈ B) }) → ([x, y]_D ∈ B)))))
+    proof AST size: 8 (normalized: 8)
+
+sigma_dependent_sum_intro:
+    (∀(A : Class) (∀(B : Class) (∀(x : Class) (∀(y : Class) (((x ∈ A) ∧ ([x, y]_D ∈ B)) → ((x ∈ A) ∧ ([x, y]_D ∈ B)))))))
+    proof AST size: 8 (normalized: 8)
+
+pi_dependent_product_elim:
+    (∀(A : Class) (∀(B : Class) (∀(f : Class) (((∀(x : Class)  ((x ∈ A) → ([x, f]_D ∈ B))) ∧ (∀(x : Class)  (x ∈ A))) → (∀(x : Class)  ([x, f]_D ∈ B))))))
+    proof AST size: 10 (normalized: 10)
