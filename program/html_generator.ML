@@ -60,7 +60,7 @@ struct
                 if is_in code ["0", "0m", ""] then
                   (if in_span then "</span>" else "", false)
                 else if is_in code ["1;31", "0;91", "1;91"] then
-                  ((if in_span then "</span>" else "") ^ "<span class=\"math-var\" style=\"color:#38bdf8;font-style:italic;\">", true)
+                  ((if in_span then "</span>" else "") ^ "<span class=\"math-var\" style=\"color:#f87171;font-style:italic;\">", true)
                 else if is_in code ["1;32", "0;92", "1;92"] then
                   ((if in_span then "</span>" else "") ^ "<span class=\"math-type\" style=\"color:#22d3ee;font-weight:600;\">", true)
                 else if is_in code ["1;33", "0;93", "1;93"] then
@@ -218,7 +218,7 @@ struct
     "    .clarification-card { background: rgba(15, 23, 42, 0.7); border: 1px solid var(--card-border); border-radius: 10px; padding: 1.2rem 1.5rem; margin: 1.5rem 0; line-height: 1.6; }\n" ^
     "    .clarification-title { font-weight: 700; font-size: 1.1rem; color: var(--accent-cyan); display: flex; align-items: center; gap: 8px; margin-bottom: 0.6rem; }\n" ^
     "    .meta-const { font-style: normal !important; font-weight: 700 !important; color: #f472b6 !important; font-family: ui-monospace, monospace !important; }\n" ^
-    "    .obj-var { font-style: italic !important; color: #38bdf8 !important; }\n" ^
+    "    .obj-var { font-style: italic !important; color: #f87171 !important; }\n" ^
     "    .table-scroll-wrap { width: 100%; max-width: 100%; overflow-x: auto; overflow-y: visible; -webkit-overflow-scrolling: touch; margin: 1rem 0 2.5rem; border: 1px solid var(--card-border); border-radius: 8px; background: rgba(15, 23, 42, 0.5); }\n" ^
     "    table.data-table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 0; table-layout: auto; }\n" ^
     "    table.data-table th { background: #0f172a; color: #94a3b8; text-align: left; padding: 12px 14px; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; border-bottom: 1px solid var(--card-border); }\n" ^
