@@ -279,7 +279,7 @@ class_eq_trans:
     proof AST size: 9 (normalized: 9)
 
 quantifier_swap:
-    ((∃(y : Set)  (∀(x : Set) (x ∈ y))) → (∀(x : Set)  (∃(y : Set) (x ∈ y))))
+    ((∃(y : Set)  (∀(x : Set)  (x ∈ y))) → (∀(x : Set)  (∃(y : Set)  (x ∈ y))))
     proof AST size: 7 (normalized: 7)
 
 dunaev_tagged_pair_projections:
@@ -287,7 +287,7 @@ dunaev_tagged_pair_projections:
     proof AST size: 3 (normalized: 3)
 
 cantor_diagonal_theorem:
-    (∀(R : Class) (∀(c : Set) (isSet(c) → ((((c ∈ { x | ([x, x](_D ∈ R) → ⊥) }) → ([c, c]_D ∈ R)) ∧ ([c, c](_D ∈ R) → (c ∈ { x | ([x, x](_D ∈ R) → ⊥) }))) → ⊥))))
+    (∀(R : Class) (∀(c : Set) (isSet(c) → ((((c ∈ { x | (([x, x]_D ∈ R) → ⊥) }) → ([c, c]_D ∈ R)) ∧ (([c, c]_D ∈ R) → (c ∈ { x | (([x, x]_D ∈ R) → ⊥) }))) → ⊥))))
     proof AST size: 28 (normalized: 50)
 
 self_in_singleton:
@@ -323,17 +323,41 @@ union_sub_left:
     proof AST size: 13 (normalized: 13)
 
 semi_singleton_sub_elim:
-    (∀(X : Class) (∀(z : Class) ((z ∈ { w | ((w ∈ X) ∧ (∀(u : Class) (∀(v : Class) (((u ∈ X) ∧ (v ∈ X)) → (u = v))))) }) → (z ∈ X))))
-    proof AST size: 9 (normalized: 9)
+    (∀(s : Class) (∀(A : Class) (∀(x : Class) (∀(y : Class) (((∀(u : Class)  ((u ∈ s) → (u ∈ A))) ∧ (∀(u : Class) (∀(v : Class) (((u ∈ s) ∧ (v ∈ s)) → (u = v))))) → (((x ∈ s) ∧ (y ∈ s)) → ((x ∈ A) ∧ (x = y))))))))
+    proof AST size: 19 (normalized: 19)
 
 family_fiber_char:
-    (∀(B : Class) (∀(x : Class) (∀(y : Class) ((y ∈ { w | ([x, w]_D ∈ B) }) → ([x, y]_D ∈ B)))))
-    proof AST size: 8 (normalized: 8)
+    (∀(A : Class) (∀(s : Class) ((s ∈ { u | (u c = A) }) → (isSet(s) ∧ (s c = A)))))
+    proof AST size: 7 (normalized: 7)
 
 sigma_dependent_sum_intro:
-    (∀(A : Class) (∀(B : Class) (∀(x : Class) (∀(y : Class) (((x ∈ A) ∧ ([x, y]_D ∈ B)) → ((x ∈ A) ∧ ([x, y]_D ∈ B)))))))
-    proof AST size: 8 (normalized: 8)
+    (∀(D : Class) (∀(Fiber : Class) (∀(x : Class) (∀(y : Class) ((isSet(x) ∧ ((x ∈ D) ∧ (y ∈ Fiber))) → (x ∈ { u | ((u ∈ D) ∧ (y ∈ Fiber)) }))))))
+    proof AST size: 9 (normalized: 9)
 
 pi_dependent_product_elim:
-    (∀(A : Class) (∀(B : Class) (∀(f : Class) (((∀(x : Class)  ((x ∈ A) → ([x, f]_D ∈ B))) ∧ (∀(x : Class)  (x ∈ A))) → (∀(x : Class)  ([x, f]_D ∈ B))))))
+    (∀(D : Class) (∀(B : Class) (∀(x : Class) (((∀(u : Class)  ((u ∈ D) → (u ∈ B))) ∧ (x ∈ D)) → (x ∈ B)))))
     proof AST size: 10 (normalized: 10)
+
+union_sub_right:
+    (∀(A : Class) (∀(B : Class) (∀(z : Class) ((z ∈ B) → (z ∈ { u | ((u ∈ A) ∨ (u ∈ B)) })))))
+    proof AST size: 13 (normalized: 13)
+
+model_stratification_trans:
+    (∀(MW : Class) (∀(MQ : Class) (∀(MT : Class) (∀(MF : Class) (((∀(z : Class)  ((z ∈ MW) → (z ∈ MQ))) ∧ ((∀(z : Class)  ((z ∈ MQ) → (z ∈ MT))) ∧ (∀(z : Class)  ((z ∈ MT) → (z ∈ MF))))) → (∀(z : Class)  ((z ∈ MW) → (z ∈ MF))))))))
+    proof AST size: 22 (normalized: 22)
+
+if_dep_true_elim:
+    (∀(A : Class) (∀(T1 : Class) (∀(T2 : Class) (∀(x : Class) (((((x ∈ A) → (x ∈ T1)) ∧ (((x ∈ A) → ⊥) → (x ∈ T2))) ∧ (x ∈ A)) → (x ∈ T1))))))
+    proof AST size: 11 (normalized: 11)
+
+if_dep_false_elim:
+    (∀(A : Class) (∀(T1 : Class) (∀(T2 : Class) (∀(x : Class) (((((x ∈ A) → (x ∈ T1)) ∧ (((x ∈ A) → ⊥) → (x ∈ T2))) ∧ ((x ∈ A) → ⊥)) → (x ∈ T2))))))
+    proof AST size: 11 (normalized: 11)
+
+inter_idempotent_elim:
+    (∀(A : Class) (∀(z : Class) ((z ∈ { u | ((u ∈ A) ∧ (u ∈ A)) }) → (z ∈ A))))
+    proof AST size: 9 (normalized: 9)
+
+singleton_membership_eq:
+    (∀(a : Class) (∀(z : Class) ((z ∈ { u | (u = a) }) → (z = a))))
+    proof AST size: 8 (normalized: 8)

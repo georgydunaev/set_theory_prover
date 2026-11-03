@@ -294,3 +294,80 @@ theorem pi_dependent_product_elim :
       Lam (x : Class) =>
         fn (h : (forall (u : Class). (u in D -> u in B)) /\ x in D) =>
           tapp(fst(h), x) (snd(h));
+
+(* 25. Binary Union Right Inclusion (via NBG Heredity + Comprehension) *)
+theorem union_sub_right :
+  forall (A : Class). forall (B : Class). forall (z : Class).
+    (z in B -> z in { u | u in A \/ u in B })
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (z : Class) =>
+        fn (hInB : z in B) =>
+          snd(compr(u. (u in A \/ u in B), z))
+            pair(heredity(z, B) hInB, inr(hInB, z in A));
+
+(* 26. Subclass Transitivity on Model Classes (Entry 6.01 Metalevel Stratification) *)
+theorem model_stratification_trans :
+  forall (MW : Class). forall (MQ : Class). forall (MT : Class). forall (MF : Class).
+    (((forall (z : Class). (z in MW -> z in MQ)) /\
+      ((forall (z : Class). (z in MQ -> z in MT)) /\
+       (forall (z : Class). (z in MT -> z in MF)))) ->
+     (forall (z : Class). (z in MW -> z in MF)))
+=
+  Lam (MW : Class) =>
+    Lam (MQ : Class) =>
+      Lam (MT : Class) =>
+        Lam (MF : Class) =>
+          fn (h : (forall (z : Class). (z in MW -> z in MQ)) /\
+                  ((forall (z : Class). (z in MQ -> z in MT)) /\
+                   (forall (z : Class). (z in MT -> z in MF)))) =>
+            Lam (z : Class) =>
+              fn (hz : z in MW) =>
+                tapp(snd(snd(h)), z)
+                  (tapp(fst(snd(h)), z)
+                    (tapp(fst(h), z) hz));
+
+(* 27. Dependent Conditional True-Branch Elimination (if_dep / Entry 3.24) *)
+theorem if_dep_true_elim :
+  forall (A : Class). forall (T1 : Class). forall (T2 : Class). forall (x : Class).
+    ((((x in A -> x in T1) /\ ((x in A -> Bot) -> x in T2)) /\ x in A) -> x in T1)
+=
+  Lam (A : Class) =>
+    Lam (T1 : Class) =>
+      Lam (T2 : Class) =>
+        Lam (x : Class) =>
+          fn (h : ((x in A -> x in T1) /\ ((x in A -> Bot) -> x in T2)) /\ x in A) =>
+            fst(fst(h)) (snd(h));
+
+(* 28. Dependent Conditional False-Branch Elimination (if_dep / Entry 3.24) *)
+theorem if_dep_false_elim :
+  forall (A : Class). forall (T1 : Class). forall (T2 : Class). forall (x : Class).
+    ((((x in A -> x in T1) /\ ((x in A -> Bot) -> x in T2)) /\ (x in A -> Bot)) -> x in T2)
+=
+  Lam (A : Class) =>
+    Lam (T1 : Class) =>
+      Lam (T2 : Class) =>
+        Lam (x : Class) =>
+          fn (h : ((x in A -> x in T1) /\ ((x in A -> Bot) -> x in T2)) /\ (x in A -> Bot)) =>
+            snd(fst(h)) (snd(h));
+
+(* 29. Binary Intersection Idempotence Left-to-Right *)
+theorem inter_idempotent_elim :
+  forall (A : Class). forall (z : Class).
+    (z in { u | u in A /\ u in A } -> z in A)
+=
+  Lam (A : Class) =>
+    Lam (z : Class) =>
+      fn (h : z in { u | u in A /\ u in A }) =>
+        fst(snd(fst(compr(u. (u in A /\ u in A), z)) h));
+
+(* 30. Singleton Membership Uniqueness *)
+theorem singleton_membership_eq :
+  forall (a : Class). forall (z : Class).
+    (z in { u | u = a } -> z = a)
+=
+  Lam (a : Class) =>
+    Lam (z : Class) =>
+      fn (h : z in { u | u = a }) =>
+        snd(fst(compr(u. (u = a), z)) h);
