@@ -127,16 +127,16 @@ License: All rights reserved.©
            W, Γ ⊢ (⟦IF ψ THEN A ELSE B FI⟧ = { v | ((ψ ∧ (v ∈ A)) ∨ (¬ψ ∧ (v ∈ B))) })
            Side condition: (NFV(v_v, ψ) ∧ NFV(v_v, Γ))
 
-3.23) Def. simple_if (polymorphic non-dependent conditional over arbitrary Type):
-           simple_if : ∏(α : Type). (Bool → (α → (α → α)))
-           (⟦simple_if(α, true, t₁, t₂)⟧ = ⟦t₁⟧), (⟦simple_if(α, false, t₁, t₂)⟧ = ⟦t₂⟧)
-           Side condition: α : Type, t₁ : α, t₂ : α
+3.23) Def. simple_if (metalevel conditional over Type_Expression):
+           ∀(T_e : Type_Expression), ◁ (simple_if(T_e) : (Bool → (⟦T_e⟧ → (⟦T_e⟧ → ⟦T_e⟧)))) ▷
+           ∀(T_e : Type_Expression), ◁ ((⟦simple_if(T_e, true, t₁, t₂)⟧ = ⟦t₁⟧) ∧ (⟦simple_if(T_e, false, t₁, t₂)⟧ = ⟦t₂⟧)) ▷
+           Side condition: T_e : Type_Expression, t₁ : ⟦T_e⟧, t₂ : ⟦T_e⟧
 
-3.24) Def. dependent_if (polymorphic dependent conditional with type computation):
-           dependent_if : ∏(T : (Bool → Type)) (b : Bool). (T(true) → (T(false) → T(b)))
-           (typeof(⟦dependent_if(T, b, t₁, t₂)⟧) := ⟦simple_if(Type, b, typeof(t₁), typeof(t₂))⟧)
-           (⟦dependent_if(T, true, t₁, t₂)⟧ = ⟦t₁⟧), (⟦dependent_if(T, false, t₁, t₂)⟧ = ⟦t₂⟧)
-           Side condition: T : (Bool → Type), b : Bool, t₁ : T(true), t₂ : T(false)
+3.24) Def. dependent_if (dependent conditional over Bool → Type_Expression):
+           ∀(T_e : (Bool → Type_Expression)), ◁ (dependent_if(T_e) : ∏(b : Bool). (⟦T_e(true)⟧ → (⟦T_e(false)⟧ → ⟦T_e(b)⟧))) ▷
+           ◁ (typeof(⟦dependent_if(T_e, b, t₁, t₂)⟧) := ⟦simple_if(Type_Expression, b, typeof(t₁), typeof(t₂))⟧) ▷
+           ◁ ((⟦dependent_if(T_e, true, t₁, t₂)⟧ = ⟦t₁⟧) ∧ (⟦dependent_if(T_e, false, t₁, t₂)⟧ = ⟦t₂⟧)) ▷
+           Side condition: T_e : (Bool → Type_Expression), b : Bool, t₁ : ⟦T_e(true)⟧, t₂ : ⟦T_e(false)⟧
 
 3.32) Thm. Ordinal Induction (∈-Ind):
            ((∀(α : Class) ((α ∈ On) → ((∀(β : Class) ((β ∈ α) → φ(β))) → φ(α)))) → ∀(α : Class) ((α ∈ On) → φ(α)))
@@ -199,22 +199,22 @@ License: All rights reserved.©
            Side condition: (t : Class.Expression), (v_x : Variable), (z : Class)
 
 3.70) Def. Set-Theoretic Model of Dependent Sum (ΣB / Sigma Model):
-           (Σ(B) = { p | ∃(x : Class) ∃(y : Class) (((x ∈ Dom(B)) ∧ (y ∈ B(x))) ∧ (p = [x, y]_D)) })
+           (ΣB = { p | ∃(x : Class) ∃(y : Class) (((x ∈ Dom(B)) ∧ (y ∈ B(x))) ∧ (p = [x, y]_D)) })
            Side condition: B, p, x, y : Class
 
 3.71) Def. Set-Theoretic Model of Dependent Product (ΠB / Pi Model):
-           (Π(B) = { f | ((isClassFunction(f) ∧ (Dom(f) = Dom(B))) ∧ ∀(x : Class) ((x ∈ Dom(B)) → (f(x) ∈ B(x)))) })
+           (ΠB = { f | ((isClassFunction(f) ∧ (Dom(f) = Dom(B))) ∧ ∀(x : Class) ((x ∈ Dom(B)) → (f(x) ∈ B(x)))) })
            Side condition: B, f, x : Class
 
 4) Metalogical laws:
 
 4.01) Axm. Instantiation Axiom:
-           ∀(A : Type) ∀(G : Ctx) ∀(φ : Fm) ∀(t : eval(A)) ∀(v : Variable) (W, G ⊢ ((∀(v : A) φ) → (let v = t in φ)))
-           Side condition: t : eval(A), v : Variable
+           ∀(T_e : Type_Expression), ◁ ∀(G : Ctx) ∀(φ : Fm) ∀(t : ⟦T_e⟧) ∀(v : Variable) ((W, G ⊢ (∀(v : ⟦T_e⟧) φ)) → (W, G ⊢ (let v = t in φ))) ▷
+           Side condition: T_e : Type_Expression, t : ⟦T_e⟧, v : Variable
 
 4.02) Axm. Generalisation Axiom:
-           ∀(A : Type) ∀(Γ : Ctx) ∀(φ : Fm) ∀(v : Variable) (¬(Enc(v) ∈ Ctx.FV(Γ)) → ((W, Γ ⊢ φ) → (W, Γ ⊢ ∀(v : A) φ)))
-           Side condition: NFV(v, Γ)
+           ∀(T_e : Type_Expression), ◁ ∀(Γ : Ctx) ∀(φ : Fm) ∀(v : Variable) (¬(Enc(v) ∈ Ctx.FV(Γ)) → ((W, Γ ⊢ φ) → (W, Γ ⊢ ∀(v : ⟦T_e⟧) φ))) ▷
+           Side condition: NFV(v, Γ), T_e : Type_Expression
 
 4.03) Rule CoNecessitation:
            (F, [] ⊢ ‹›, Γ ⊢ φ›) ⊢ (F, Γ ⊢ φ)
