@@ -68,20 +68,20 @@ License: All rights reserved.©
            Side condition: K : Class
 
 2.02) Rule Forall Instantiation (FI):
-           (∀(x : Class) φ) → φ[t/x]
+           ((∀(x : Class) φ) → φ[t/x])
            Side condition: FFI(t, v_x, φ)
 
 2.03) Rule Exists Instantiation (EI):
-           φ[t/x] → ∃(x : Class) φ
+           (φ[t/x] → ∃(x : Class) φ)
            Side condition: FFI(t, v_x, φ)
 
 2.04) Rule Forall Abstraction (FA / Bernays):
            (ψ → φ) ⊢ (ψ → ∀(x : Class) φ)
-           Side condition: NFV(v_x, ψ) ∧ NFV(v_x, Γ)
+           Side condition: (NFV(v_x, ψ) ∧ NFV(v_x, Γ))
 
 2.05) Rule Exists Abstraction (EA / Bernays):
-           (φ → ψ) ⊢ (∃(x : Class) φ → ψ)
-           Side condition: NFV(v_x, ψ) ∧ NFV(v_x, Γ)
+           (φ → ψ) ⊢ (∃(x : Class) (φ → ψ))
+           Side condition: (NFV(v_x, ψ) ∧ NFV(v_x, Γ))
 
 2.06) Rule Generalisation (Gen):
            φ ⊢ ∀(x : Class) φ
@@ -90,19 +90,19 @@ License: All rights reserved.©
 3) Set/class-theoretic foundations of mathematics:
 
 3.01) Axm. Class Comprehension Axiom:
-           ∀(X : Class) (X ∈ {x | φ(x)} ⟷ (isSet(X) ∧ φ(X)))
+           ∀(X : Class) ((X ∈ { x | φ(x) }) ⟷ (isSet(X) ∧ φ(X)))
            Side condition: NFV(v_C, φ)
 
 3.02) Axm. Extensionality Axiom:
-           ∀(A, B : Class) ((∀(x : Class) (x ∈ A ⟷ x ∈ B)) → A = B)
+           ∀(A, B : Class) ((∀(x : Class) ((x ∈ A) ⟷ (x ∈ B))) → (A = B))
            Side condition: A, B, x : Class
 
 3.08) Axm. Heredity Axiom (Subclasses of Sets are Sets):
-           ∀(A, B : Class) ((isSet(B) ∧ A ⊆ B) → isSet(A))
+           ∀(A, B : Class) ((isSet(B) ∧ (A ⊆ B)) → isSet(A))
            Side condition: A, B : Class
 
 3.12) Axm. Regularity (Foundation) Axiom:
-           ∀(A : Class) (A ≠ ∅ → ∃(x : Class) (x ∈ A ∧ x ∩ A = ∅))
+           ∀(A : Class) ((A ≠ ∅) → ∃(x : Class) ((x ∈ A) ∧ ((x ∩ A) = ∅)))
            Side condition: A, x : Class
 
 3.13) Axm. Pairing Axiom:
@@ -114,24 +114,23 @@ License: All rights reserved.©
            Side condition: A : Class
 
 3.22) Def. IF-THEN-ELSE-FI (Class conditional with NFV side condition and context turnstile):
-           W, Γ ⊢ ⟦IF ψ THEN A ELSE B FI⟧ = { v | (ψ ∧ v ∈ A) ∨ (¬ψ ∧ v ∈ B) }
-           Side condition: NFV(v_v, ψ) ∧ NFV(v_v, Γ)
+           W, Γ ⊢ (⟦IF ψ THEN A ELSE B FI⟧ = { v | ((ψ ∧ (v ∈ A)) ∨ (¬ψ ∧ (v ∈ B))) })
+           Side condition: (NFV(v_v, ψ) ∧ NFV(v_v, Γ))
 
 3.23) Def. simple_if (polymorphic non-dependent conditional over arbitrary Type):
-           simple_if : ∏(α : Type). Bool → α → α → α
-           ⟦simple_if α true t1 t2⟧ = ⟦t1⟧,   ⟦simple_if α false t1 t2⟧ = ⟦t2⟧
+           simple_if : ∏(α : Type). (Bool → (α → (α → α)))
+           (⟦simple_if α true t1 t2⟧ = ⟦t1⟧), (⟦simple_if α false t1 t2⟧ = ⟦t2⟧)
            Side condition: α : Type, t1, t2 : α
 
 3.24) Def. dependent_if (polymorphic dependent conditional with type computation):
-           dependent_if : ∏(T : Bool → Type) (b : Bool). T(true) → T(false) → T(b)
-           typeof(⟦if b then t1 else t2⟧) := ⟦simple_if Type b (typeof t1) (typeof t2)⟧
-           ⟦if true then t1 else t2⟧ = ⟦t1⟧,   ⟦if false then t1 else t2⟧ = ⟦t2⟧
-           Side condition: T : Bool → Type, t1 : T(true), t2 : T(false)
+           dependent_if : ∏(T : Bool → Type) (b : Bool). (T(true) → (T(false) → T(b)))
+           (typeof(⟦if b then t1 else t2⟧) := ⟦simple_if Type b (typeof t1) (typeof t2)⟧)
+           (⟦if true then t1 else t2⟧ = ⟦t1⟧), (⟦if false then t1 else t2⟧ = ⟦t2⟧)
+           Side condition: T : (Bool → Type), t1 : T(true), t2 : T(false)
 
 3.32) Thm. Ordinal Induction (∈-Ind):
-           (∀(α : Class) (α ∈ On → (∀(β : Class) (β ∈ α → φ(β)) → φ(α))))
-           → ∀(α : Class) (α ∈ On → φ(α))
-           Side condition: WF(∈, On)
+           ((∀(α : Class) ((α ∈ On) → ((∀(β : Class) ((β ∈ α) → φ(β))) → φ(α)))) → ∀(α : Class) ((α ∈ On) → φ(α)))
+           Side condition: On : Class, WF(∈, On)
 
 3.34) Axm. Power Class Axiom:
            ∀(a : Class) (isSet(a) → isSet(𝒫(a)))
@@ -142,41 +141,41 @@ License: All rights reserved.©
            Side condition: F, A : Class
 
 3.40) Def. Dunaev Tagged Ordered Pair:
-           ∀(A, B : Class) ([A, B]_D = {z | ∃(a ∈ A) (z = {{{{a}}}, {∅}}) ∨ ∃(b ∈ B) (z = {{{{b}}}, {∅, {∅}}})})
+           ∀(A, B : Class) ([A, B]_D = { z | ∃(a ∈ A) (z = {{{{a}}}, {∅}}) ∨ ∃(b ∈ B) (z = {{{{b}}}, {∅, {∅}}}) })
            Side condition: A, B : Class
 
 3.41) Thm. First Projection of Dunaev Tagged Ordered Pair:
-           ∀(A, B : Class) ({a | {{{{a}}}, {∅}} ∈ [A, B]_D} = A)
+           ∀(A, B : Class) ({ a | ({{{{a}}}, {∅}} ∈ [A, B]_D) } = A)
            Side condition: A, B : Class
 
 3.42) Thm. Second Projection of Dunaev Tagged Ordered Pair:
-           ∀(A, B : Class) ({b | {{{{b}}}, {∅, {∅}}} ∈ [A, B]_D} = B)
+           ∀(A, B : Class) ({ b | ({{{{b}}}, {∅, {∅}}} ∈ [A, B]_D) } = B)
            Side condition: A, B : Class
 
 3.45) Axm. Infinity Axiom:
-           ∃(x : Class) (isSet(x) ∧ ∅ ∈ x ∧ ∀(y : Class) (y ∈ x → y ∪ {y} ∈ x))
+           ∃(x : Class) (isSet(x) ∧ ((∅ ∈ x) ∧ ∀(y : Class) ((y ∈ x) → ((y ∪ {y}) ∈ x))))
            Side condition: x, y : Class
 
 3.46) Axm. Global Choice Axiom:
-           ∃(c : Class) (isClassFunction(c) ∧ ∀(x : Class) ((isSet(x) ∧ x ≠ ∅) → c(x) ∈ x))
+           ∃(c : Class) (isClassFunction(c) ∧ ∀(x : Class) ((isSet(x) ∧ (x ≠ ∅)) → (c(x) ∈ x)))
            Side condition: c, x : Class
 
 3.47) Def. Universal Class (V):
-           V = {x | x = x}
+           (V = { x | (x = x) })
            Side condition: V : Class
 
 3.53) Def. Transitive Class Predicate:
-           Tr(A) ⟷ ∀(x : Class) (x ∈ A → x ⊆ A)
+           (Tr(A) ⟷ ∀(x : Class) ((x ∈ A) → (x ⊆ A)))
            Side condition: A, x : Class
 
 3.66) Axm. Tarski's Axiom of Universes:
-           ∀(x : Class) (isSet(x) → ∃(u : Class) (isUniverse(u) ∧ x ∈ u ∧ isSet(u)))
+           ∀(x : Class) (isSet(x) → ∃(u : Class) (isUniverse(u) ∧ ((x ∈ u) ∧ isSet(u))))
            Side condition: x, u : Class
 
 4) Metalogical laws:
 
 4.01) Axm. Instantiation Axiom:
-           ∀(A : Type) ∀(G : Ctx) ∀(φ : Fm) ∀(t : eval(A)) ∀(v : Variable) (W, G ⊢ (∀(v : A) φ) → (let v = t in φ))
+           ∀(A : Type) ∀(G : Ctx) ∀(φ : Fm) ∀(t : eval(A)) ∀(v : Variable) (W, G ⊢ ((∀(v : A) φ) → (let v = t in φ)))
            Side condition: t : eval(A), v : Variable
 
 4.02) Axm. Generalisation Axiom:
@@ -184,19 +183,19 @@ License: All rights reserved.©
            Side condition: NFV(v, Γ)
 
 4.03) Rule CoNecessitation:
-           (F, [] ⊢ ‹F, Γ ⊢ φ›) ⊢ (F, Γ ⊢ φ)
+           (F, [] ⊢ ‹›, Γ ⊢ φ›) ⊢ (F, Γ ⊢ φ)
            Side condition: F : Theory, Γ : Ctx, φ : Fm
 
 4.04) Def. Quantifier Unique (!):
-           ∀(φ : Fm) ((!(z : Class) φ) ⟷ ∀(x, y : Class) ((φ[x/z] ∧ φ[y/z]) → x = y))
+           ∀(φ : Fm) ((!(z : Class) φ) ⟷ ∀(x, y : Class) ((φ[x/z] ∧ φ[y/z]) → (x = y)))
            Side condition: z, x, y : Variable
 
 4.05) Def. Quantifier Exists and Unique (∃!):
-           ∀(φ : Fm) (T, [] ⊢ (∃!(x : Class) φ) ⟷ ((∃(x : Class) φ) ∧ !(x : Class) φ))
+           ∀(φ : Fm) (T, [] ⊢ ((∃!(x : Class) φ) ⟷ ((∃(x : Class) φ) ∧ !(x : Class) φ)))
            Side condition: x : Variable, φ : Fm
 
 4.06) Axm. Class Comprehension Axiom (Metatheory):
-           ∀(φ : Fm) ∀(x : Name) ∀(k : Class.Expr) (FFI(k, x, φ) → (T, [] ⊢ (k ∈ {x | φ}) ⟷ (isSet(k) ∧ φ[k/x])))
+           ∀(φ : Fm) ∀(x : Name) ∀(k : Class.Expr) (FFI(k, x, φ) → (T, [] ⊢ ((k ∈ { x | φ }) ⟷ (isSet(k) ∧ φ[k/x]))))
            Side condition: FFI(k, x, φ)
 
 4.07) Axm. Soundness / Reflection Axiom:
@@ -230,33 +229,33 @@ License: All rights reserved.©
 5) Tactics and inference rules:
 
 5.01) Thm. Elementary Theorems:
-           (F, [B ∈ x] ⊢ ∃(x : Class) (B ∈ x)) ∧ (F, [B ∈ x] ⊢ isSet(B))
+           ((F, [(B ∈ x)] ⊢ ∃(x : Class) (B ∈ x)) ∧ (F, [(B ∈ x)] ⊢ isSet(B)))
            Side condition: B, x : Class
 
 5.02) Rule Definition to Introduction Rule:
-           (F, [B ∈ x] ⊢ ∃(x : Class) (B ∈ x)) ⊢ (F, [B ∈ x] ⊢ isSet(B))
+           (F, [(B ∈ x)] ⊢ ∃(x : Class) (B ∈ x)) ⊢ (F, [(B ∈ x)] ⊢ isSet(B))
            Side condition: B, x : Class
 
 5.03) Rule Deduction Rule Application:
-           (F, [] ⊢ (B ∈ x) → isSet(B))
+           (F, [] ⊢ ((B ∈ x) → isSet(B)))
            Side condition: B, x : Class
 
 5.04) Thm. Tactics Proof Example:
-           F, [] ⊢ (∃(y : Class) ∀(x : Class) (x ∈ y)) → ∀(x : Class) ∃(y : Class) (x ∈ y)
+           F, [] ⊢ ((∃(y : Class) ∀(x : Class) (x ∈ y)) → ∀(x : Class) ∃(y : Class) (x ∈ y))
            Side condition: x, y : Class
 
 6) Incompleteness-related statements:
 
 6.01) Axm. Theories (Metalevel Stratification):
-           W ⊆ Q ⊆ T ⊆ F (Tarski hierarchy of theories with Henkin constants)
+           ((W ⊆ Q) ∧ ((Q ⊆ T) ∧ (T ⊆ F)))
            Side condition: W, Q, T, F : Theory
 
 6.02) Thm. Löb's Theorem:
-           ∀(φ : Fm) (Q, [] ⊢ (T, [] ⊢ (T, [] ⊢ φ) → φ) → (T, [] ⊢ φ))
+           ∀(φ : Fm) (Q, [] ⊢ ((T, [] ⊢ ((T, [] ⊢ φ) → φ)) → (T, [] ⊢ φ)))
            Side condition: φ : Fm
 
 6.03) Thm. Gödel's Second Incompleteness Theorem:
-           Q, [] ⊢ ¬(T, [] ⊢ ⊥) → ¬(T, [] ⊢ ¬(T, [] ⊢ ⊥))
+           Q, [] ⊢ (¬(T, [] ⊢ ⊥) → ¬(T, [] ⊢ ¬(T, [] ⊢ ⊥)))
            Side condition: T, Q : Theory
 
 
@@ -264,81 +263,81 @@ Appendix: NBG Formulas-as-Types Standard Library
 ====================================================================
 
 empty_class_no_elements:
-    (∀(z : Class)  (z ∈ { x | ⊥ } → ⊥))
+    (∀(z : Class)  ((z ∈ { x | ⊥ }) → ⊥))
     proof AST size: 7 (normalized: 7)
 
 empty_class_is_subclass:
-    (∀(X : Class)  (∀(z : Class)  (z ∈ { x | ⊥ } → z ∈ X)))
+    (∀(X : Class) (∀(z : Class)  ((z ∈ { x | ⊥ }) → (z ∈ X))))
     proof AST size: 8 (normalized: 8)
 
 universal_class_characterization:
-    (∀(z : Class)  ((z ∈ { x | ⊤ } → isSet(z)) ∧ (isSet(z) → z ∈ { x | ⊤ })))
+    (∀(z : Class) (((z ∈ { x | ⊤ }) → isSet(z)) ∧ (isSet(z) → (z ∈ { x | ⊤ }))))
     proof AST size: 15 (normalized: 15)
 
 russell_class_is_not_a_set:
-    (isSet({ x | (x ∈ x → ⊥) }) → ⊥)
+    (isSet({ x | ((x ∈ x) → ⊥) }) → ⊥)
     proof AST size: 19 (normalized: 32)
 
 binary_inter_comm:
-    (∀(A : Class)  (∀(B : Class)  (∀(z : Class)  (z ∈ { x | (x ∈ A ∧ x ∈ B) } → z ∈ { x | (x ∈ B ∧ x ∈ A) }))))
+    (∀(A : Class) (∀(B : Class) (∀(z : Class) ((z ∈ { x | ((x ∈ A) ∧ (x ∈ B)) }) → (z ∈ { x | ((x ∈ B) ∧ (x ∈ A)) })))))
     proof AST size: 26 (normalized: 26)
 
 binary_union_comm:
-    (∀(A : Class)  (∀(B : Class)  (∀(z : Class)  (z ∈ { x | (x ∈ A ∨ x ∈ B) } → z ∈ { x | (x ∈ B ∨ x ∈ A) }))))
+    (∀(A : Class) (∀(B : Class) (∀(z : Class) ((z ∈ { x | ((x ∈ A) ∨ (x ∈ B)) }) → (z ∈ { x | ((x ∈ B) ∨ (x ∈ A)) })))))
     proof AST size: 23 (normalized: 23)
 
 class_diff_subclass_left:
-    (∀(A : Class)  (∀(B : Class)  (∀(z : Class)  (z ∈ { x | (x ∈ A ∧ (x ∈ B → ⊥)) } → z ∈ A))))
+    (∀(A : Class) (∀(B : Class) (∀(z : Class) ((z ∈ { x | ((x ∈ A) ∧ ((x ∈ B) → ⊥)) }) → (z ∈ A)))))
     proof AST size: 10 (normalized: 10)
 
 class_eq_sym:
-    (∀(X : Class)  (∀(Y : Class)  (X = Y → Y = X)))
+    (∀(X : Class) (∀(Y : Class)  ((X = Y) → (Y = X))))
     proof AST size: 6 (normalized: 6)
 
 class_eq_trans:
-    (∀(X : Class)  (∀(Y : Class)  (∀(Z : Class)  ((X = Y ∧ Y = Z) → X = Z))))
+    (∀(X : Class) (∀(Y : Class) (∀(Z : Class) (((X = Y) ∧ (Y = Z)) → (X = Z)))))
     proof AST size: 9 (normalized: 9)
 
 quantifier_swap:
-    ((∃(y : Set)  (∀(x : Set)  x ∈ y)) → (∀(x : Set)  (∃(y : Set)  x ∈ y)))
+    ((∃(y : Set)  (∀(x : Set) (x ∈ y))) → (∀(x : Set)  (∃(y : Set) (x ∈ y))))
     proof AST size: 7 (normalized: 7)
 
 dunaev_tagged_pair_projections:
-    (∀(A : Class)  (∀(B : Class)  (π₁([A, B]_D) = A ∧ π₂([A, B]_D) = B)))
+    (∀(A : Class) (∀(B : Class) ((π₁([A, B]_D) = A) ∧ (π₂([A, B]_D) = B))))
     proof AST size: 3 (normalized: 3)
 
 cantor_diagonal_theorem:
-    (∀(R : Class)  (∀(c : Set)  (isSet(c) → (((c ∈ { x | ([x, x](_D ∈ R) → ⊥) } → [c, c]_D ∈ R) ∧ ([c, c](_D ∈ R) → c ∈ { x | ([x, x](_D ∈ R) → ⊥) })) → ⊥))))
+    (∀(R : Class) (∀(c : Set) (isSet(c) → ((((c ∈ { x | ([x, x](_D ∈ R) → ⊥) }) → ([c, c]_D ∈ R)) ∧ ([c, c](_D ∈ R) → (c ∈ { x | ([x, x](_D ∈ R) → ⊥) }))) → ⊥))))
     proof AST size: 28 (normalized: 50)
 
 self_in_singleton:
-    (∀(x : Class)  (isSet(x) → x ∈ { u | u = x }))
+    (∀(x : Class) (isSet(x) → (x ∈ { u | (u = x) })))
     proof AST size: 8 (normalized: 8)
 
 self_in_succ:
-    (∀(x : Class)  (isSet(x) → x ∈ { u | (u ∈ x ∨ u = x) }))
+    (∀(x : Class) (isSet(x) → (x ∈ { u | ((u ∈ x) ∨ (u = x)) })))
     proof AST size: 9 (normalized: 9)
 
 class_sub_succ:
-    (∀(x : Class)  (∀(z : Class)  (z ∈ x → z ∈ { u | (u ∈ x ∨ u = x) })))
+    (∀(x : Class) (∀(z : Class) ((z ∈ x) → (z ∈ { u | ((u ∈ x) ∨ (u = x)) }))))
     proof AST size: 12 (normalized: 12)
 
 dunaev_pair_injective:
-    (∀(A : Class)  (∀(B : Class)  (∀(C : Class)  (∀(D : Class)  ([A, B]_D = [C, D]_D → (A = C ∧ B = D))))))
+    (∀(A : Class) (∀(B : Class) (∀(C : Class) (∀(D : Class) (([A, B]_D = [C, D]_D) → ((A = C) ∧ (B = D)))))))
     proof AST size: 26 (normalized: 26)
 
 dunaev_cartesian_elim:
-    (∀(A : Class)  (∀(B : Class)  (∀(p : Class)  (p ∈ { q | (∃(u : Set)  (∃(v : Set)  ((u ∈ A ∧ v ∈ B) ∧ q = [u, v]_D))) } → (∃(u : Set)  (∃(v : Set)  ((u ∈ A ∧ v ∈ B) ∧ p = [u, v]_D)))))))
+    (∀(A : Class) (∀(B : Class) (∀(p : Class) ((p ∈ { q | (∃(u : Set) (∃(v : Set) (((u ∈ A) ∧ (v ∈ B)) ∧ (q = [u, v]_D)))) }) → (∃(u : Set) (∃(v : Set) (((u ∈ A) ∧ (v ∈ B)) ∧ (p = [u, v]_D))))))))
     proof AST size: 9 (normalized: 9)
 
 inter_sub_left:
-    (∀(A : Class)  (∀(B : Class)  (∀(z : Class)  (z ∈ { u | (u ∈ A ∧ u ∈ B) } → z ∈ A))))
+    (∀(A : Class) (∀(B : Class) (∀(z : Class) ((z ∈ { u | ((u ∈ A) ∧ (u ∈ B)) }) → (z ∈ A)))))
     proof AST size: 10 (normalized: 10)
 
 inter_sub_right:
-    (∀(A : Class)  (∀(B : Class)  (∀(z : Class)  (z ∈ { u | (u ∈ A ∧ u ∈ B) } → z ∈ B))))
+    (∀(A : Class) (∀(B : Class) (∀(z : Class) ((z ∈ { u | ((u ∈ A) ∧ (u ∈ B)) }) → (z ∈ B)))))
     proof AST size: 10 (normalized: 10)
 
 union_sub_left:
-    (∀(A : Class)  (∀(B : Class)  (∀(z : Class)  (z ∈ A → z ∈ { u | (u ∈ A ∨ u ∈ B) }))))
+    (∀(A : Class) (∀(B : Class) (∀(z : Class) ((z ∈ A) → (z ∈ { u | ((u ∈ A) ∨ (u ∈ B)) })))))
     proof AST size: 13 (normalized: 13)

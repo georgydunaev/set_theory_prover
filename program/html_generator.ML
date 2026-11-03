@@ -158,7 +158,7 @@ struct
               val fml_str = String.concatWith ", " (List.map (fn fm => (Truth.Expression.dStr dStr_init fm) handle _ => "") fml)
               val premise_part = if fml_str = "" then "" else fml_str ^ " &#8866; "
             in
-              premise_part ^ concl_raw
+              if fml_str = "" then concl_raw else "(" ^ premise_part ^ concl_raw ^ ")"
             end
           fun render_scl () =
             String.concatWith " &and; " (List.map (fn sc => (SideCond_dStr sc) handle _ => "") scl)
@@ -213,9 +213,12 @@ struct
     "    .clarification-title { font-weight: 700; font-size: 1.1rem; color: var(--accent-cyan); display: flex; align-items: center; gap: 8px; margin-bottom: 0.6rem; }\n" ^
     "    .meta-const { font-style: normal !important; font-weight: 700 !important; color: #f472b6 !important; font-family: ui-monospace, monospace !important; }\n" ^
     "    .obj-var { font-style: italic !important; color: #38bdf8 !important; }\n" ^
-    "    table.data-table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 1rem 0 2.5rem; background: rgba(15, 23, 42, 0.5); border: 1px solid var(--card-border); border-radius: 8px; overflow: hidden; }\n" ^
+    "    .table-scroll-wrap { width: 100%; max-width: 100%; overflow-x: auto; overflow-y: visible; -webkit-overflow-scrolling: touch; margin: 1rem 0 2.5rem; border: 1px solid var(--card-border); border-radius: 8px; background: rgba(15, 23, 42, 0.5); }\n" ^
+    "    table.data-table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 0; table-layout: auto; }\n" ^
     "    table.data-table th { background: #0f172a; color: #94a3b8; text-align: left; padding: 12px 14px; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; border-bottom: 1px solid var(--card-border); }\n" ^
-    "    table.data-table td { padding: 12px 14px; border-bottom: 1px solid rgba(56, 189, 248, 0.08); vertical-align: middle; font-size: 0.92rem; }\n" ^
+    "    table.data-table td { padding: 12px 14px; border-bottom: 1px solid rgba(56, 189, 248, 0.08); vertical-align: top; font-size: 0.92rem; overflow-wrap: anywhere; word-break: break-word; }\n" ^
+    "    .formula-cell, .syntax-cell { overflow-x: auto; max-width: 100%; }\n" ^
+    "    mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; }\n" ^
     "    .section-header td { background: rgba(30, 41, 59, 0.85); color: #38bdf8; font-weight: 700; font-size: 1.05rem; padding: 14px 18px; border-top: 2px solid var(--card-border); }\n" ^
     "    .badge-axiom { background: rgba(192, 132, 252, 0.2); color: #d8b4fe; border: 1px solid rgba(192, 132, 252, 0.4); border-radius: 4px; padding: 2px 7px; font-size: 0.72rem; font-weight: 700; }\n" ^
     "    .badge-theorem { background: rgba(52, 211, 153, 0.2); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.4); border-radius: 4px; padding: 2px 7px; font-size: 0.72rem; font-weight: 700; }\n" ^
@@ -242,7 +245,10 @@ struct
     "      <button id=\"btn-dialect-typing\" class=\"dialect-btn\" onclick=\"setDialectMode('typing')\">Executable SML</button>\n" ^
     "    </div>\n" ^
     "    <nav>\n" ^
-    "      <a href=\"manual.html\" class=\"active\">Theory Manual</a>\n" ^
+    "      <a href=\"manual.html\" class=\"active\">Unified Manual</a>\n" ^
+    "      <a href=\"variant1.html\">Variant 1 (1st-Order)</a>\n" ^
+    "      <a href=\"variant2.html\">Variant 2 (Higher-Order)</a>\n" ^
+    "      <a href=\"nbg_library.html\">NBG Library</a>\n" ^
     "      <a href=\"proofs.html\">Proofs Gallery</a>\n" ^
     "      <a href=\"metatheory.html\">Metatheory &amp; Side Conditions</a>\n" ^
     "      <a href=\"output.html\">Terminal REPL Demo</a>\n" ^
@@ -299,6 +305,7 @@ struct
       val s_header =
         "    <h2 style=\"color: #f1f5f9; margin-top: 2rem; font-size: 1.4rem;\">Section " ^ Int.toString sec_num ^ ": " ^ escape_html sec_title ^ "</h2>\n" ^
         "    <p style=\"color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1rem;\">" ^ escape_html sec_desc ^ "</p>\n" ^
+        "    <div class=\"table-scroll-wrap\">\n" ^
         "    <table class=\"data-table\">\n" ^
         "      <thead>\n" ^
         "        <tr>\n" ^
@@ -329,8 +336,8 @@ struct
             "          <td><a href=\"#" ^ entry_id ^ "\" class=\"anchor-link\">" ^ num_str ^ "</a></td>\n" ^
             "          <td><span class=\"" ^ sort_badge ^ "\">" ^ sort_str ^ "</span></td>\n" ^
             "          <td><strong>" ^ ansi_to_html title ^ "</strong></td>\n" ^
-            "          <td style=\"font-family: 'DejaVu Sans', 'STIX Two Math', sans-serif; font-size: 1.02rem;\">" ^ sem_html ^ "</td>\n" ^
-            "          <td style=\"font-family: monospace; font-size: 0.88rem;\">" ^ syn_display ^ "</td>\n" ^
+            "          <td class=\"formula-cell\" style=\"font-family: 'DejaVu Sans', 'STIX Two Math', sans-serif; font-size: 1.02rem;\">" ^ sem_html ^ "</td>\n" ^
+            "          <td class=\"syntax-cell\" style=\"font-family: monospace; font-size: 0.88rem;\">" ^ syn_display ^ "</td>\n" ^
             "          <td><a href=\"" ^ proof_link ^ "\" class=\"status-badge badge-verified-strong\">Verified (Kernel)</a></td>\n" ^
             "        </tr>\n"
         in
@@ -338,7 +345,7 @@ struct
         end
 
       val (_, rows_html) = List.foldl format_row (start_idx, "") entries
-      val s_footer = "      </tbody>\n    </table>\n"
+      val s_footer = "      </tbody>\n    </table>\n    </div>\n"
     in
       s_header ^ rows_html ^ s_footer
     end;

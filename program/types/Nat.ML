@@ -252,14 +252,14 @@ val _ = meta_test "print (Nat.Expression.dStr dStr_init en1plus2)";
 val _ = meta_test "print (Nat.Expression.dStr dStr_init EZero)";
 val _ = meta_test "print (Nat.Expression.Expression.dStr dStr_init EEZero)";
 
-PolyML.print_depth 1;
+mute (); (* PolyML.print_depth 1; *)
 val      REEZero =     EAnti        EEZero;
 val     EREEZero = Nat_EQuote      REEZero;
 val    REREEZero =     EAnti      EREEZero;
 val   EREREEZero = Nat_EQuote    REREEZero;
 val  REREREEZero =     EAnti    EREREEZero;
 val EREREREEZero = Nat_EQuote  REREREEZero;
-PolyML.print_depth default_depth;
+unmute (); (* PolyML.print_depth default_depth; *)
 
 
 (*
