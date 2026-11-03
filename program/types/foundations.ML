@@ -3931,24 +3931,23 @@ fun class_if_then_else_def_entry_fm () = (
 
 fun simple_if_then_else_def_entry_show () = (
   let
-    val _ = print_endl ("Def.:  simple_if : " ^ sPi ^ "(alpha : Type). Bool -> alpha -> alpha -> alpha");
-    val _ = print_endl ("       [[ simple_if alpha true  t1 t2 ]] = [[ t1 ]]");
-    val _ = print_endl ("       [[ simple_if alpha false t1 t2 ]] = [[ t2 ]]");
+    val _ = print_endl ("Def.:  simple_if : " ^ sPi ^ "(T_e : Type_Expression), <| " ^ sPi ^ "(b : Bool) (t1 : [| T_e |]) (t2 : [| T_e |]). [| T_e |] |>");
+    val _ = print_endl ("       ((simple_if(T_e, true,  t1, t2) = t1) /\\ (simple_if(T_e, false, t1, t2) = t2))");
   in
     ()
   end
 );
 
-fun dependent_if_then_else_def_entry_show () = (
+fun if_dep_def_entry_show () = (
   let
-    val _ = print_endl ("Def.:  dependent_if : " ^ sPi ^ "(T : Bool -> Type) (b : Bool). T(true) -> T(false) -> T(b)");
-    val _ = print_endl ("       typeof([[ if b then t1 else t2 ]]) := [[ simple_if Type b (typeof t1) (typeof t2) ]]");
-    val _ = print_endl ("       [[ if true  then t1 else t2 ]] = [[ t1 ]]");
-    val _ = print_endl ("       [[ if false then t1 else t2 ]] = [[ t2 ]]");
+    val _ = print_endl ("Def.:  if_dep (if_{dep}) : " ^ sPi ^ "(T_e : (Bool -> Type_Expression)), <| " ^ sPi ^ "(b : Bool) (t1 : [| T_e(true) |]) (t2 : [| T_e(false) |]). [| T_e(b) |] |>");
+    val _ = print_endl ("       ((if_dep(b, t1, t2) : [| T_e(b) |]) /\\ ((if_dep(true, t1, t2) = t1) /\\ (if_dep(false, t1, t2) = t2)))");
   in
     ()
   end
 );
+
+val dependent_if_then_else_def_entry_show = if_dep_def_entry_show;
 
 
 fun value_def_entry_fm () = (

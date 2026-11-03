@@ -100,7 +100,7 @@ License: All rights reserved.©
 3) Set/class-theoretic foundations of mathematics:
 
 3.01) Axm. Class Comprehension Axiom:
-           ∀(X : Class) ((X ∈ { x | φ(x) }) ⟷ (isSet(X) ∧ φ(X)))
+           ∀(x : Class) ((x ∈ { y | φ(y) }) ⟷ (isSet(x) ∧ φ(x)))
            Side condition: NFV(v_C, φ)
 
 3.02) Axm. Extensionality Axiom:
@@ -108,8 +108,8 @@ License: All rights reserved.©
            Side condition: A, B, x : Class
 
 3.08) Axm. Heredity Axiom (Subclasses of Sets are Sets):
-           ∀(A, B : Class) ((isSet(B) ∧ (A ⊆ B)) → isSet(A))
-           Side condition: A, B : Class
+           ∀(A, b : Class) ((isSet(b) ∧ (A ⊆ b)) → isSet(A))
+           Side condition: A, b : Class
 
 3.12) Axm. Regularity (Foundation) Axiom:
            ∀(A : Class) ((A ≠ ∅) → ∃(x : Class) ((x ∈ A) ∧ ((x ∩ A) = ∅)))
@@ -120,39 +120,38 @@ License: All rights reserved.©
            Side condition: a, b : Class
 
 3.14) Axm. Union Axiom:
-           ∀(A : Class) (isSet(A) → isSet(⋃ A))
-           Side condition: A : Class
+           ∀(a : Class) (isSet(a) → isSet(⋃ a))
+           Side condition: a : Class
 
 3.22) Def. IF-THEN-ELSE-FI (Class conditional with NFV side condition and context turnstile):
            W, Γ ⊢ (⟦IF ψ THEN A ELSE B FI⟧ = { v | ((ψ ∧ (v ∈ A)) ∨ (¬ψ ∧ (v ∈ B))) })
            Side condition: (NFV(v_v, ψ) ∧ NFV(v_v, Γ))
 
 3.23) Def. simple_if (metalevel conditional over Type_Expression):
-           ∀(T_e : Type_Expression), ◁ (simple_if(T_e) : (Bool → (⟦T_e⟧ → (⟦T_e⟧ → ⟦T_e⟧)))) ▷
-           ∀(T_e : Type_Expression), ◁ ((⟦simple_if(T_e, true, t₁, t₂)⟧ = ⟦t₁⟧) ∧ (⟦simple_if(T_e, false, t₁, t₂)⟧ = ⟦t₂⟧)) ▷
+           ∀(T_e : Type_Expression), ◁ (simple_if(⟦T_e⟧) : (Bool → (⟦T_e⟧ → (⟦T_e⟧ → ⟦T_e⟧)))) ▷
+           ∀(T_e : Type_Expression), ◁ ∀(t₁ : ⟦T_e⟧) ∀(t₂ : ⟦T_e⟧) ((simple_if(⟦T_e⟧, true, t₁, t₂) = t₁) ∧ (simple_if(⟦T_e⟧, false, t₁, t₂) = t₂)) ▷
            Side condition: T_e : Type_Expression, t₁ : ⟦T_e⟧, t₂ : ⟦T_e⟧
 
-3.24) Def. dependent_if (dependent conditional over Bool → Type_Expression):
-           ∀(T_e : (Bool → Type_Expression)), ◁ (dependent_if(T_e) : ∏(b : Bool). (⟦T_e(true)⟧ → (⟦T_e(false)⟧ → ⟦T_e(b)⟧))) ▷
-           ◁ (typeof(⟦dependent_if(T_e, b, t₁, t₂)⟧) := ⟦simple_if(Type_Expression, b, typeof(t₁), typeof(t₂))⟧) ▷
-           ◁ ((⟦dependent_if(T_e, true, t₁, t₂)⟧ = ⟦t₁⟧) ∧ (⟦dependent_if(T_e, false, t₁, t₂)⟧ = ⟦t₂⟧)) ▷
+3.24) Def. if_dep (dependent conditional over Bool → Type_Expression):
+           ∀(T_e : (Bool → Type_Expression)), ◁ (if_dep : Π(b : Bool), ⟦T_e(true)⟧ → (⟦T_e(false)⟧ → ⟦T_e(b)⟧)) ▷
+           ∀(T_e : (Bool → Type_Expression)), ◁ ∀(b : Bool) ∀(t₁ : ⟦T_e(true)⟧) ∀(t₂ : ⟦T_e(false)⟧) ((if_dep(b, t₁, t₂) : ⟦T_e(b)⟧) ∧ ((if_dep(true, t₁, t₂) = t₁) ∧ (if_dep(false, t₁, t₂) = t₂))) ▷
            Side condition: T_e : (Bool → Type_Expression), b : Bool, t₁ : ⟦T_e(true)⟧, t₂ : ⟦T_e(false)⟧
 
 3.32) Thm. Ordinal Induction (∈-Ind):
-           ((∀(α : Class) ((α ∈ On) → ((∀(β : Class) ((β ∈ α) → φ(β))) → φ(α)))) → ∀(α : Class) ((α ∈ On) → φ(α)))
-           Side condition: (Fresh(v_β, v_α) ∧ NFV(v_β, φ(α)))
+           ((∀(x : Class) ((x ∈ On) → ((∀(y : Class) ((y ∈ x) → φ(y))) → φ(x)))) → ∀(x : Class) ((x ∈ On) → φ(x)))
+           Side condition: (Fresh(v_y, v_x) ∧ NFV(v_y, φ(x)))
 
-3.33) Def. Power Class Definition (𝒫(a)):
-           ∀(a, x : Class) ((x ∈ 𝒫(a)) ⟷ (isSet(x) ∧ (x ⊆ a)))
-           Side condition: Fresh(v_x, v_a)
+3.33) Def. Power Class Definition (𝒫(A)):
+           ∀(A, x : Class) ((x ∈ 𝒫(A)) ⟷ (isSet(x) ∧ (x ⊆ A)))
+           Side condition: Fresh(v_x, v_A)
 
 3.34) Axm. Power Set Axiom (Power Class of a Set is a Set):
            ∀(a : Class) (isSet(a) → isSet(𝒫(a)))
            Side condition: a : Class
 
 3.37) Axm. Replacement / Limitation of Size Axiom:
-           ∀(F, A : Class) ((isClassFunction(F) ∧ isSet(A)) → isSet(F[A]))
-           Side condition: F, A : Class
+           ∀(F, a : Class) ((isClassFunction(F) ∧ isSet(a)) → isSet(F[a]))
+           Side condition: F, a : Class
 
 3.40) Def. Dunaev Tagged Ordered Pair:
            ∀(A, B : Class) ([A, B]_D = { z | ∃(a ∈ A) (z = {{{{a}}}, {∅}}) ∨ ∃(b ∈ B) (z = {{{{b}}}, {∅, {∅}}}) })
@@ -171,8 +170,8 @@ License: All rights reserved.©
            Side condition: x, y : Class
 
 3.46) Axm. Global Choice Axiom:
-           ∃(c : Class) (isClassFunction(c) ∧ ∀(x : Class) ((isSet(x) ∧ (x ≠ ∅)) → (c(x) ∈ x)))
-           Side condition: c, x : Class
+           ∃(F : Class) (isClassFunction(F) ∧ ∀(x : Class) ((isSet(x) ∧ (x ≠ ∅)) → (F(x) ∈ x)))
+           Side condition: F, x : Class
 
 3.47) Def. Universal Class (V):
            (V = { x | (x = x) })
@@ -187,12 +186,12 @@ License: All rights reserved.©
            Side condition: x, u : Class
 
 3.67) Def. Semi-Singleton Class Predicate (semi_singleton):
-           (semi_singleton(x) ⟷ ∀(u : Class) ∀(v : Class) (((u ∈ x) ∧ (v ∈ x)) → (u = v)))
-           Side condition: x, u, v : Class
+           (semi_singleton(X) ⟷ ∀(u : Class) ∀(v : Class) (((u ∈ X) ∧ (v ∈ X)) → (u = v)))
+           Side condition: X, u, v : Class
 
 3.68) Def. Value Extraction via Semi-Singleton Subclasses (sss / Value):
-           (sss(x) = ⋃({ z | ((z ⊆ x) ∧ semi_singleton(z)) }))
-           Side condition: x, z : Class
+           (sss(X) = ⋃({ z | ((z ⊆ X) ∧ semi_singleton(z)) }))
+           Side condition: X, z : Class
 
 3.69) Thm. Theorem of Evaluation of a Family ((Λx, t)(z) = t[z/x]):
            ∀(z : Class) ((isSet(z) ∧ isSet(t[z/x])) → (((Λ(x : Class), t))(z) = t[z/x]))
@@ -217,7 +216,7 @@ License: All rights reserved.©
            Side condition: NFV(v, Γ), T_e : Type_Expression
 
 4.03) Rule CoNecessitation:
-           (F, [] ⊢ ‹›, Γ ⊢ φ›) ⊢ (F, Γ ⊢ φ)
+           (F, [] ⊢ ‹F, Γ ⊢ φ›) ⊢ (F, Γ ⊢ φ)
            Side condition: F : Theory, Γ : Ctx, φ : Fm
 
 4.04) Def. Quantifier Unique (!):
@@ -241,12 +240,12 @@ License: All rights reserved.©
            Side condition: T, F : Theory, Γ : Ctx, φ : Fm
 
 4.09) Def. Syntactic Encoding Operator (Enc):
-           ∀(T : Type) ∀(s : T) (isSet(Enc(s)) ∧ (Enc(s) ∈ Emb(T)))
-           Side condition: T : Type, s : T
+           ∀(T_e : Type_Expression), ◁ ∀(s : ⟦T_e⟧) (isSet(Enc(s)) ∧ (Enc(s) ∈ Emb(⟦T_e⟧))) ▷
+           Side condition: T_e : Type_Expression, s : ⟦T_e⟧
 
 4.10) Def. Syntactic Decoding & Roundtrip Law (Dec):
-           ∀(T : Type) ∀(s : T) ((Dec(Enc(s), Emb(T)) : T) = (s : T))
-           Side condition: T : Type, s : T
+           ∀(T_e : Type_Expression), ◁ ∀(s : ⟦T_e⟧) ((Dec(Enc(s), Emb(⟦T_e⟧)) : ⟦T_e⟧) = (s : ⟦T_e⟧)) ▷
+           Side condition: T_e : Type_Expression, s : ⟦T_e⟧
 
 4.11) Def. Dual Type Embedding Operator (Emb):
            ∀(X : Class) ((Emb(Class)(X) ⟷ ⊤) ∧ (Emb(Set)(X) ⟷ isSet(X)))
@@ -263,20 +262,20 @@ License: All rights reserved.©
 5) Tactics and inference rules:
 
 5.01) Thm. Elementary Theorems:
-           ((F, [(B ∈ x)] ⊢ ∃(x : Class) (B ∈ x)) ∧ (F, [(B ∈ x)] ⊢ isSet(B)))
-           Side condition: B, x : Class
+           ((F, [(b ∈ X)] ⊢ ∃(X : Class) (b ∈ X)) ∧ (F, [(b ∈ X)] ⊢ isSet(b)))
+           Side condition: b, X : Class
 
 5.02) Rule Definition to Introduction Rule:
-           (F, [(B ∈ x)] ⊢ ∃(x : Class) (B ∈ x)) ⊢ (F, [(B ∈ x)] ⊢ isSet(B))
-           Side condition: B, x : Class
+           (F, [(b ∈ X)] ⊢ ∃(X : Class) (b ∈ X)) ⊢ (F, [(b ∈ X)] ⊢ isSet(b))
+           Side condition: b, X : Class
 
 5.03) Rule Deduction Rule Application:
-           (F, [] ⊢ ((B ∈ x) → isSet(B)))
-           Side condition: B, x : Class
+           (F, [] ⊢ ((b ∈ X) → isSet(b)))
+           Side condition: b, X : Class
 
 5.04) Thm. Tactics Proof Example:
-           F, [] ⊢ ((∃(y : Class) ∀(x : Class) (x ∈ y)) → ∀(x : Class) ∃(y : Class) (x ∈ y))
-           Side condition: x, y : Class
+           F, [] ⊢ ((∃(Y : Class) ∀(x : Class) (x ∈ Y)) → ∀(x : Class) ∃(Y : Class) (x ∈ Y))
+           Side condition: x, Y : Class
 
 6) Incompleteness-related statements:
 

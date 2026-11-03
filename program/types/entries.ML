@@ -546,7 +546,7 @@ fun class_if_then_else_def_entry () : Entry =
 fun simple_if_then_else_def_entry () : Entry =
 {
   field_title       = (
-      "simple_if (polymorphic non-dependent conditional over arbitrary Type)"
+      "simple_if (polymorphic non-dependent conditional over Type_Expression)"
     ),
   field_yty         = YDef,
   field_data        = DShow (simple_if_then_else_def_entry_show),
@@ -556,16 +556,18 @@ fun simple_if_then_else_def_entry () : Entry =
 
 
 
-fun dependent_if_then_else_def_entry () : Entry =
+fun if_dep_def_entry () : Entry =
 {
   field_title       = (
-      "dependent_if (polymorphic dependent conditional with type computation)"
+      "if_dep (if_{dep}: dependent conditional over (Bool -> Type_Expression))"
     ),
   field_yty         = YDef,
-  field_data        = DShow (dependent_if_then_else_def_entry_show),
+  field_data        = DShow (if_dep_def_entry_show),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
+
+val dependent_if_then_else_def_entry = if_dep_def_entry;
 
 
 fun value_def_entry () : Entry =
