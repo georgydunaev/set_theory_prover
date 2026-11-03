@@ -1,6 +1,6 @@
 (**
   obelisk_unfolded.ML — Monolithic Unfolded Obelisk PolyML Source
-  Generated: 2026-11-03 05:15:49Z
+  Generated: 2026-11-03 08:43:46Z
   Target: PolyML 5.9.2 / Native SML 97
   Compiles strictly to check correctness of dependent proofs and types.
 **)
@@ -5039,10 +5039,10 @@ struct
   and typeToString ty =
     case ty of
       TProp => "Prop"
-    | TIn (x, y) => termToString x ^ " in " ^ termToString y
-    | TEq (x, y) => termToString x ^ " = " ^ termToString y
+    | TIn (x, y) => "(" ^ termToString x ^ " in " ^ termToString y ^ ")"
+    | TEq (x, y) => "(" ^ termToString x ^ " = " ^ termToString y ^ ")"
     | TSet x => "Set(" ^ termToString x ^ ")"
-    | TSub (x, y) => termToString x ^ " c= " ^ termToString y
+    | TSub (x, y) => "(" ^ termToString x ^ " c= " ^ termToString y ^ ")"
     | TProper x => "ProperClass(" ^ termToString x ^ ")"
     | TTrans x => "Tr(" ^ termToString x ^ ")"
     | TOrd x => "Ord(" ^ termToString x ^ ")"

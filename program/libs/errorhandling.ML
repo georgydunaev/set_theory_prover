@@ -1,4 +1,4 @@
-PolyML.print_depth 1000;
+(* PolyML.print_depth 1000; *)
 
 fun print_endl s = print (s^"\n")
 

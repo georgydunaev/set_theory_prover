@@ -5,8 +5,8 @@ https://okmij.org/ftp/tagless-final/course/lecture.pdf
 *)
 val default_depth = 1000;
 
-fun   mute () = PolyML.print_depth 1;
-fun unmute () = PolyML.print_depth default_depth;
+fun   mute () = (); (* PolyML.print_depth 1; *)
+fun unmute () = (); (* PolyML.print_depth default_depth; *)
 val _ = unmute ();
 
 signature BASE = 

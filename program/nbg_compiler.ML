@@ -171,10 +171,10 @@ struct
   and typeToString ty =
     case ty of
       TProp => "Prop"
-    | TIn (x, y) => termToString x ^ " in " ^ termToString y
-    | TEq (x, y) => termToString x ^ " = " ^ termToString y
+    | TIn (x, y) => "(" ^ termToString x ^ " in " ^ termToString y ^ ")"
+    | TEq (x, y) => "(" ^ termToString x ^ " = " ^ termToString y ^ ")"
     | TSet x => "Set(" ^ termToString x ^ ")"
-    | TSub (x, y) => termToString x ^ " c= " ^ termToString y
+    | TSub (x, y) => "(" ^ termToString x ^ " c= " ^ termToString y ^ ")"
     | TProper x => "ProperClass(" ^ termToString x ^ ")"
     | TTrans x => "Tr(" ^ termToString x ^ ")"
     | TOrd x => "Ord(" ^ termToString x ^ ")"
