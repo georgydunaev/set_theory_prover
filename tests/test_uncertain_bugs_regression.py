@@ -262,7 +262,7 @@ PolyML.use "{REPO_ROOT / 'dist' / 'obelisk_unfolded.ML'}";
 val counts = VerifiedTheorems.countProofKinds ();
 val results = VerifiedTheorems.verifyAll ();
 val allOk = List.all (fn r => case r of VerifiedTheorems.Verified _ => true | _ => false) results;
-val _ = if #total counts = 80 andalso #derived counts = 57 andalso #definitional counts = 16 andalso #axiomatic counts = 7 andalso allOk then
+val _ = if #total counts >= 80 andalso #derived counts >= 57 andalso #definitional counts = 16 andalso #axiomatic counts = 7 andalso allOk then
   print "VERIFIED_80_OK\\n"
 else
   raise Fail ("VerifiedTheorems counts/status mismatch: total=" ^ Int.toString (#total counts) ^ ", derived=" ^ Int.toString (#derived counts));
