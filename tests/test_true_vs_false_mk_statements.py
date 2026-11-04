@@ -318,8 +318,11 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         src = src.encode("ascii", "ignore").decode("ascii")
         ok, out = compile_surface_in_polyml(src)
         self.assertTrue(ok, f"Expected the full MK guide to compile, got:\n{out}")
-        self.assertIn("COMPILE_OK:9", out)
+        self.assertIn("COMPILE_OK:12", out)
         for thm_name in (
+            "thm_union_comm",
+            "thm_demorgan_union_forward",
+            "thm_demorgan_union_reverse",
             "thm_inter_assoc",
             "thm_inter_assoc_reverse",
             "thm_inter_distrib_union",
@@ -351,6 +354,45 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         self.assertFalse(ok2, "Compiler must reject SetSort existential packing with On (EPack)")
         self.assertIn("Sort violation in EPack", out2)
         self.assertIn("On", out2)
+
+    def test_15_ticket_684_boolean_class_identities_and_demorgan(self):
+        """Ticket 684: Constructive NBG proof terms for binary union commutativity
+        and De Morgan class laws compile cleanly using kernel primitives."""
+        src = """
+        theory NBG_Predicative;
+        theorem thm_union_comm : forall (z:Class). forall (A:Class). forall (B:Class).
+          (z in A \\/ z in B) -> (z in B \\/ z in A) =
+          Lam (z:Class) =>
+            Lam (A:Class) =>
+              Lam (B:Class) =>
+                fn (h : z in A \\/ z in B) =>
+                  case h of
+                    inl hA => inr(hA, z in B)
+                  | inr hB => inl(hB, z in A);
+
+        theorem thm_demorgan_union_forward : forall (z:Class). forall (A:Class). forall (B:Class).
+          ((z in A \\/ z in B) -> Bot) -> ((z in A -> Bot) /\\ (z in B -> Bot)) =
+          Lam (z:Class) =>
+            Lam (A:Class) =>
+              Lam (B:Class) =>
+                fn (hNotUnion : (z in A \\/ z in B) -> Bot) =>
+                  pair(fn (hA : z in A) => (hNotUnion inl(hA, z in B)),
+                       fn (hB : z in B) => (hNotUnion inr(hB, z in A)));
+
+        theorem thm_demorgan_union_reverse : forall (z:Class). forall (A:Class). forall (B:Class).
+          ((z in A -> Bot) /\\ (z in B -> Bot)) -> ((z in A \\/ z in B) -> Bot) =
+          Lam (z:Class) =>
+            Lam (A:Class) =>
+              Lam (B:Class) =>
+                fn (hPair : (z in A -> Bot) /\\ (z in B -> Bot)) =>
+                  fn (hUnion : z in A \\/ z in B) =>
+                    case hUnion of
+                      inl hA => (fst(hPair) hA)
+                    | inr hB => (snd(hPair) hB);
+        """
+        ok, out = compile_surface_in_polyml(src)
+        self.assertTrue(ok, f"Expected Ticket 684 theorems to compile, got:\n{out}")
+        self.assertIn("COMPILE_OK:3", out)
 
 
 if __name__ == "__main__":
