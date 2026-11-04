@@ -122,14 +122,22 @@ fun ansi_to_html s =
       end
 
     val codes = [
+      ("\027[1;30m", "<span class=\"ansi-gray\">"),
       ("\027[1;31m", "<span class=\"ansi-bold-red\">"),
       ("\027[1;32m", "<span class=\"ansi-bold-green\">"),
       ("\027[1;33m", "<span class=\"ansi-bold-yellow\">"),
       ("\027[1;34m", "<span class=\"ansi-bold-blue\">"),
       ("\027[1;35m", "<span class=\"ansi-bold-magenta\">"),
       ("\027[1;36m", "<span class=\"ansi-bold-cyan\">"),
+      ("\027[1;37m", "<span class=\"ansi-bold-white\">"),
+      ("\027[0;30m", "<span class=\"ansi-gray\">"),
+      ("\027[0;31m", "<span class=\"ansi-light-red\">"),
+      ("\027[0;32m", "<span class=\"ansi-light-green\">"),
       ("\027[0;33m", "<span class=\"ansi-yellow\">"),
+      ("\027[0;34m", "<span class=\"ansi-light-blue\">"),
+      ("\027[0;35m", "<span class=\"ansi-light-magenta\">"),
       ("\027[0;36m", "<span class=\"ansi-cyan\">"),
+      ("\027[0;37m", "<span class=\"ansi-white\">"),
       ("\027[0;90m", "<span class=\"ansi-gray\">"),
       ("\027[0;91m", "<span class=\"ansi-light-red\">"),
       ("\027[0;92m", "<span class=\"ansi-light-green\">"),
@@ -137,6 +145,15 @@ fun ansi_to_html s =
       ("\027[0;94m", "<span class=\"ansi-light-blue\">"),
       ("\027[0;95m", "<span class=\"ansi-light-magenta\">"),
       ("\027[0;96m", "<span class=\"ansi-light-cyan\">"),
+      ("\027[0;97m", "<span class=\"ansi-white\">"),
+      ("\027[1;90m", "<span class=\"ansi-gray\">"),
+      ("\027[1;91m", "<span class=\"ansi-bold-red\">"),
+      ("\027[1;92m", "<span class=\"ansi-bold-green\">"),
+      ("\027[1;93m", "<span class=\"ansi-bold-yellow\">"),
+      ("\027[1;94m", "<span class=\"ansi-bold-blue\">"),
+      ("\027[1;95m", "<span class=\"ansi-bold-magenta\">"),
+      ("\027[1;96m", "<span class=\"ansi-bold-cyan\">"),
+      ("\027[1;97m", "<span class=\"ansi-bold-white\">"),
       ("\027[44m",   "<span class=\"ansi-bg-blue\">")
     ]
 
@@ -148,6 +165,11 @@ fun ansi_to_html s =
           if match_prefix code i then SOME (String.size code, tag)
           else find_code i rest
 
+    fun skip_esc i =
+      if i >= len then i
+      else if String.sub(s, i) = #"m" then i + 1
+      else skip_esc (i + 1)
+
     fun loop i open_spans acc =
       if i >= len then
         String.concat (List.rev (close_all open_spans acc))
@@ -158,7 +180,7 @@ fun ansi_to_html s =
       else if String.sub(s, i) = #"\027" then
         case find_code i codes of
             SOME (clen, tag) => loop (i + clen) (open_spans + 1) (tag :: acc)
-          | NONE => loop (i + 1) open_spans acc
+          | NONE => loop (skip_esc (i + 1)) open_spans acc
       else if String.sub(s, i) = #"\r" then
         loop (i + 1) open_spans acc
       else
@@ -920,12 +942,18 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "    .ansi-light-blue { color: #93c5fd; }\n" ^
 "    .ansi-light-magenta { color: #f0abfc; }\n" ^
 "    .ansi-light-cyan { color: #a5f3fc; }\n" ^
+"    .ansi-white { color: #f8fafc; }\n" ^
+"    .ansi-bold-white { color: #ffffff; font-weight: 700; }\n" ^
 "    .ansi-bg-blue { background-color: rgba(37, 99, 235, 0.35); padding: 0 0.2rem; border-radius: 0.2rem; }\n" ^
-"    /* Mode Toggles: Unicode is Default */\n" ^
+"    /* Mode Toggles: Unicode & Membership are Default even when embedded via innerHTML */\n" ^
+"    .rel-colon { display: none; }\n" ^
+"    .rel-in { display: inline; color: #f87171; font-weight: 700; }\n" ^
 "    body.mode-membership .rel-colon { display: none; }\n" ^
 "    body.mode-membership .rel-in { display: inline; color: #f87171; font-weight: 700; }\n" ^
 "    body.mode-typing .rel-colon { display: inline; }\n" ^
 "    body.mode-typing .rel-in { display: none; }\n" ^
+"    .formula-unicode { display: block; }\n" ^
+"    .formula-latex { display: none; }\n" ^
 "    body.mode-unicode .formula-unicode { display: block; }\n" ^
 "    body.mode-unicode .formula-latex { display: none; }\n" ^
 "    body.mode-latex .formula-unicode { display: none; }\n" ^

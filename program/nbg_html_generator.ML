@@ -684,10 +684,14 @@ val _ =
       "    a.sym-link:hover {\n" ^
       "      background: rgba(56, 189, 248, 0.22); text-decoration-style: solid; text-decoration-color: #38bdf8;\n" ^
       "    }\n" ^
+      "    .rel-colon { display: none; }\n" ^
+      "    .rel-in { display: inline; color: #f87171; font-weight: 700; }\n" ^
       "    body.mode-membership .rel-colon { display: none; }\n" ^
       "    body.mode-membership .rel-in { display: inline; color: #f87171; font-weight: 700; }\n" ^
       "    body.mode-typing .rel-colon { display: inline; }\n" ^
       "    body.mode-typing .rel-in { display: none; }\n" ^
+      "    .formula-unicode { display: block; }\n" ^
+      "    .formula-latex { display: none; }\n" ^
       "    body.mode-unicode .formula-unicode { display: block; }\n" ^
       "    body.mode-unicode .formula-latex { display: none; }\n" ^
       "    body.mode-latex .formula-unicode { display: none; }\n" ^
