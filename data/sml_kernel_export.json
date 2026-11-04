@@ -645,8 +645,8 @@
       "index": 40,
       "sort": "Def.",
       "title": "“Is not strictly larger than” binary relation",
-      "sml_math_untyped": "(∀(A:Class)∀(B:Class)((A≼B)⟷(∃(f:Class)(((f class-function)∧(f[A]⊆B))∧(f injective)))))",
-      "sml_math_typed": "(∀([A@Variable]:[Class@Type])∀([B@Variable]:[Class@Type])(([A@Class.Expression]≼[B@Class.Expression])⟷(∃([f@Variable]:[Class@Type])((([f@Class.Expression] class-function)∧([f@Class.Expression][[A@Class.Expression]]⊆[B@Class.Expression]))∧([f@Class.Expression] injective)))))",
+      "sml_math_untyped": "(∀(A:Class)∀(B:Class)((A≼B)⟷(∃(f:Class)((((f class-function)∧(A⊆Dom(f)))∧(f[A]⊆B))∧(f injective)))))",
+      "sml_math_typed": "(∀([A@Variable]:[Class@Type])∀([B@Variable]:[Class@Type])(([A@Class.Expression]≼[B@Class.Expression])⟷(∃([f@Variable]:[Class@Type])(((([f@Class.Expression] class-function)∧([A@Class.Expression]⊆Dom([f@Class.Expression])))∧([f@Class.Expression][[A@Class.Expression]]⊆[B@Class.Expression]))∧([f@Class.Expression] injective)))))",
       "sml_side_untyped": "",
       "sml_side_typed": ""
     },
@@ -1036,7 +1036,7 @@
       "sml_side_typed": ""
     },
     {
-      "id": "3.63",
+      "id": "3.76",
       "section": 3,
       "index": 0,
       "sort": "Def.",
@@ -1047,7 +1047,7 @@
       "sml_side_typed": ""
     },
     {
-      "id": "3.64",
+      "id": "3.77",
       "section": 3,
       "index": 0,
       "sort": "Def.",
@@ -1058,7 +1058,7 @@
       "sml_side_typed": ""
     },
     {
-      "id": "3.65",
+      "id": "3.78",
       "section": 3,
       "index": 0,
       "sort": "Def.",

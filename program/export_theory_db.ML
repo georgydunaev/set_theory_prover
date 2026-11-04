@@ -197,9 +197,9 @@ struct
       val sec2 = serialize_section (2, allPredEntriesU ())
       val sec3 = serialize_section (3, allClassEntriesU ())
       val sec3_dunaev = [
-        serialize_extra_fm ("3.63", "Def.", "Dunaev Tagged Ordered Pair", dunaev_opair_def_entry_fm),
-        serialize_extra_fm ("3.64", "Def.", "First Projection of Dunaev Pair (pi_1)", dunaev_pr1_def_entry_fm),
-        serialize_extra_fm ("3.65", "Def.", "Second Projection of Dunaev Pair (pi_2)", dunaev_pr2_def_entry_fm)
+        serialize_extra_fm ("3.76", "Def.", "Dunaev Tagged Ordered Pair", dunaev_opair_def_entry_fm),
+        serialize_extra_fm ("3.77", "Def.", "First Projection of Dunaev Pair (pi_1)", dunaev_pr1_def_entry_fm),
+        serialize_extra_fm ("3.78", "Def.", "Second Projection of Dunaev Pair (pi_2)", dunaev_pr2_def_entry_fm)
       ]
       val sec4 = serialize_section (4, allMetaEntriesU ())
       val sec5 = serialize_section (5, allIncompletenessEntriesU ())

@@ -4428,8 +4428,22 @@ fun lesseq_def_entry_fm () = (
     val kon = (
       (EInject (HP (TpAnd
       (
-        (EInject (HP (TpClassFunc
-          (EVar vf)
+        (EInject (HP (TpAnd
+        (
+          (EInject (HP (TpClassFunc
+            (EVar vf)
+          )))
+        ,
+          (EInject (HP (TpSub
+          (
+            (EVar vA)
+          ,
+            (EInject (HC (CpDom
+              (EVar vf)
+            )))
+          )
+          )))
+        )
         )))
       ,
         (EInject (HP (TpSub

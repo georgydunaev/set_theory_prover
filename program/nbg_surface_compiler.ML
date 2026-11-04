@@ -540,6 +540,22 @@ struct
           | t :: _ => raise ParseError ("Unexpected token in parenthesized term: " ^ tokenToString t)
           | [] => raise ParseError "Unexpected EOF in parenthesized term"
         end
+    | TokIdent f :: TokLParen :: rest =>
+        let
+          fun parseArgs acc r =
+            let
+              val (arg, r1) = parseTerm r
+            in
+              case r1 of
+                TokComma :: r2 => parseArgs (arg :: acc) r2
+              | TokRParen :: r2 => (List.rev (arg :: acc), r2)
+              | t :: _ => raise ParseError ("Expected ',' or ')' in function term " ^ f ^ "(...), got " ^ tokenToString t)
+              | [] => raise ParseError ("Unexpected EOF in function term " ^ f ^ "(...)")
+            end
+          val (args, restAfter) = parseArgs [] rest
+        in
+          (Fn (f, args), restAfter)
+        end
     | TokIdent x :: rest => (FVar x, rest)
     | t :: _ => raise ParseError ("Expected NBG class/set term, got '" ^ tokenToString t ^ "'")
     | [] => raise ParseError "Unexpected EOF parsing term"

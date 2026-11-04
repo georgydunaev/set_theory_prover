@@ -124,11 +124,23 @@ License: All rights reserved.©
            ∀(A, x : Class) ((x ∈ 𝒫(A)) ⟷ (isSet(x) ∧ (x ⊆ A)))
            Side condition: Fresh(v_x, v_A)
 
-3.34) Axm. Power Set Axiom (Power Class of a Set is a Set):
+3.34) Axm. Power Set / Exponent Axiom (Power Class of a Set is a Set):
            ∀(a : Class) (isSet(a) → isSet(𝒫(a)))
 
-3.37) Axm. Replacement / Limitation of Size Axiom:
+3.35) Def. Size Comparison Relation (A ⪯ B / lesseq):
+           ∀(A : Class) ∀(B : Class) ((A ⪯ B) ⟷ ∃(f : Class) (((isClassFunction(f) ∧ (A ⊆ Dom(f))) ∧ (f[A] ⊆ B)) ∧ isInjective(f)))
+
+3.36) Def. Class Cardinality (|K|):
+           ∀(K : Class) (|K| = (On ∩ ⋂({ a | ((a ∈ On) ∧ (K ⪯ a)) })))
+
+3.37) Axm. Image / Replacement Axiom (isSet(F[a])):
            ∀(F, a : Class) ((isClassFunction(F) ∧ isSet(a)) → isSet(F[a]))
+
+3.38) Def. Strictly Smaller Size Relation (A ≺ B):
+           ∀(A : Class) ∀(B : Class) ((A ≺ B) ⟷ ¬(B ⪯ A))
+
+3.39) Axm. Limitation of Size Axiom ((X ∈ V) ⟷ (|X| ≺ |V|)):
+           ∀(X : Class) ((X ∈ V) ⟷ (|X| ≺ |V|))
 
 3.40) Def. Dunaev Tagged Ordered Pair:
            ∀(A, B : Class) ([A, B]_D = { z | ∃(a ∈ A) (z = {{{{a}}}, {∅}}) ∨ ∃(b ∈ B) (z = {{{{b}}}, {∅, {∅}}}) })
@@ -155,20 +167,20 @@ License: All rights reserved.©
            ∀(x : Class) (isSet(x) → ∃(u : Class) ((isUniverse(u) ∧ (x ∈ u)) ∧ isSet(u)))
 
 3.67) Def. Semi-Singleton Class Predicate (semi_singleton):
-           (semi_singleton(X) ⟷ ∀(u : Class) ∀(v : Class) (((u ∈ X) ∧ (v ∈ X)) → (u = v)))
+           (semi_singleton(s) ⟷ ∀(x : Class) ∀(y : Class) (((x ∈ s) ∧ (y ∈ s)) → (x = y)))
 
-3.68) Def. Value Extraction via Semi-Singleton Subclasses (sss / Value):
-           (sss(X) = ⋃({ z | ((z ⊆ X) ∧ semi_singleton(z)) }))
+3.68) Def. Semi-Singleton Subset Relation (s sss A):
+           ∀(s : Class) ∀(A : Class) ((s sss A) ⟷ ((s ⊆ A) ∧ ∀(x : Class) ∀(y : Class) (((x ∈ s) ∧ (y ∈ s)) → (x = y))))
 
-3.69) Thm. Theorem of Evaluation of a Family ((Λx, t)(z) = t[z/x]):
-           ∀(z : Class) ((isSet(z) ∧ isSet(t[z/x])) → (((Λ(x : Class), t))(z) = t[z/x]))
+3.69) Thm. Theorem of Evaluation of a Family (F(x) = ⋃{ s | [x, s]_D ∈ F } and (Λx, t)(z) = t[z/x]):
+           ∀(F : Class) ∀(x : Class) (isFamily(F) → (F(x) = ⋃({ s | ([x, s]_D ∈ F) })))
            Side condition: FFI(z, v_x, t)
 
 3.70) Def. Set-Theoretic Model of Dependent Sum (ΣB / Sigma Model):
-           (ΣB = { p | ∃(x : Class) ∃(y : Class) (((x ∈ Dom(B)) ∧ (y ∈ B(x))) ∧ (p = [x, y]_D)) })
+           ∀(B : Class) ∀(x : Class) ∀(y : Class) (isFamily(B) → (((x ∈ Dom(B)) ∧ (y ∈ B(x))) ⟷ ([x, y]_D ∈ { s | ∃(a : Class) ∃(b : Class) ((s = [a, b]_D) ∧ ((a ∈ Dom(B)) ∧ (b ∈ B(a)))) })))
 
-3.71) Def. Set-Theoretic Model of Dependent Product (ΠB / Pi Model):
-           (ΠB = { f | ((isClassFunction(f) ∧ (Dom(f) = Dom(B))) ∧ ∀(x : Class) ((x ∈ Dom(B)) → (f(x) ∈ B(x)))) })
+3.71) Def. Set-Theoretic Model of Dependent Product (ΠB / Pi Predicate & Set-Section Models):
+           ∀(B : Class) ∀(f : Class) ((isFamily(B) ∧ (isFamily(f) ∧ (Dom(f) = Dom(B)))) → ∀(x : Class) ((x ∈ Dom(B)) → (f(x) ∈ B(x))))
 
 4) Metalogical laws:
 
@@ -192,8 +204,8 @@ License: All rights reserved.©
            ∀(φ : Fm) ∀(x : Name) ∀(k : Class.Expr) (FFI(k, x, φ) → (T, [] ⊢ ((k ∈ { x | φ }) ⟷ (isSet(k) ∧ φ[k/x]))))
            Side condition: FFI(k, x, φ)
 
-4.07) Axm. Soundness / Reflection Axiom:
-           ∀(φ : Fm) (⟦φ⟧ → (F, [] ⊢ φ))
+4.07) Axm. Completeness / Reflection & Soundness of Full Theory F:
+           ∀(φ : Fm) (((F, [] ⊢ φ) → ⟦φ⟧) ∧ (⟦φ⟧ → (F, [] ⊢ φ)))
 
 4.08) Axm. Theory Inclusion (T ⊆ F):
            ∀(Γ : Ctx) ∀(φ : Fm) ((T, Γ ⊢ φ) → (F, Γ ⊢ φ))
@@ -279,16 +291,16 @@ class_eq_trans:
     proof AST size: 9 (normalized: 9)
 
 quantifier_swap:
-    ((∃(y : Set)  (∀(x : Set)  (x ∈ y))) → (∀(x : Set)  (∃(y : Set)  (x ∈ y))))
-    proof AST size: 7 (normalized: 7)
+    (∀(R : Class) ((∃(y : Set)  (∀(x : Set)  ([x, y]_D ∈ R))) → (∀(x : Set)  (∃(y : Set)  ([x, y]_D ∈ R)))))
+    proof AST size: 8 (normalized: 8)
 
 dunaev_tagged_pair_projections:
     (∀(A : Class) (∀(B : Class) ((π₁([A, B]_D) = A) ∧ (π₂([A, B]_D) = B))))
     proof AST size: 3 (normalized: 3)
 
 cantor_diagonal_theorem:
-    (∀(R : Class) (∀(c : Set) (isSet(c) → ((((c ∈ { x | (([x, x]_D ∈ R) → ⊥) }) → ([c, c]_D ∈ R)) ∧ (([c, c]_D ∈ R) → (c ∈ { x | (([x, x]_D ∈ R) → ⊥) }))) → ⊥))))
-    proof AST size: 28 (normalized: 50)
+    (∀(S : Class) (∀(R : Class) (∀(c : Class) ((c ∈ S) → ((((c ∈ { x | ((x ∈ S) ∧ (([x, x]_D ∈ R) → ⊥)) }) → ([c, c]_D ∈ R)) ∧ (([c, c]_D ∈ R) → (c ∈ { x | ((x ∈ S) ∧ (([x, x]_D ∈ R) → ⊥)) }))) → ⊥)))))
+    proof AST size: 34 (normalized: 62)
 
 self_in_singleton:
     (∀(x : Class) (isSet(x) → (x ∈ { u | (u = x) })))
@@ -303,7 +315,7 @@ class_sub_succ:
     proof AST size: 12 (normalized: 12)
 
 dunaev_pair_injective:
-    (∀(A : Class) (∀(B : Class) (∀(C : Class) (∀(D : Class) (([A, B]_D = [C, D]_D) → ((A = C) ∧ (B = D)))))))
+    (∀(A : Class) (∀(B : Class) (∀(C : Class) (∀(E : Class) (([A, B]_D = [C, E]_D) → ((A = C) ∧ (B = E)))))))
     proof AST size: 26 (normalized: 26)
 
 dunaev_cartesian_elim:
@@ -327,15 +339,15 @@ semi_singleton_sub_elim:
     proof AST size: 19 (normalized: 19)
 
 family_fiber_char:
-    (∀(A : Class) (∀(s : Class) ((s ∈ { u | (u c = A) }) → (isSet(s) ∧ (s c = A)))))
+    (∀(A : Class) (∀(s : Class) ((s ∈ { u | (u ⊆ A) }) → (isSet(s) ∧ (s ⊆ A)))))
     proof AST size: 7 (normalized: 7)
 
 sigma_dependent_sum_intro:
-    (∀(D : Class) (∀(Fiber : Class) (∀(x : Class) (∀(y : Class) ((isSet(x) ∧ ((x ∈ D) ∧ (y ∈ Fiber))) → (x ∈ { u | ((u ∈ D) ∧ (y ∈ Fiber)) }))))))
-    proof AST size: 9 (normalized: 9)
+    (∀(B : Class) (∀(x : Set) (∀(y : Set) ((isSet([x, y]_D) ∧ ((x ∈ Dom(B)) ∧ (y ∈ ValOf(B, x)))) → ([x, y]_D ∈ { p | (∃(a : Set) (∃(b : Set) (((a ∈ Dom(B)) ∧ (b ∈ ValOf(B, a))) ∧ (p = [a, b]_D)))) })))))
+    proof AST size: 16 (normalized: 16)
 
 pi_dependent_product_elim:
-    (∀(D : Class) (∀(B : Class) (∀(x : Class) (((∀(u : Class)  ((u ∈ D) → (u ∈ B))) ∧ (x ∈ D)) → (x ∈ B)))))
+    (∀(B : Class) (∀(f : Class) (∀(x : Class) (((∀(u : Class) ((u ∈ Dom(B)) → (ValOf(f, u) ∈ ValOf(B, u)))) ∧ (x ∈ Dom(B))) → (ValOf(f, x) ∈ ValOf(B, x))))))
     proof AST size: 10 (normalized: 10)
 
 union_sub_right:
@@ -343,16 +355,16 @@ union_sub_right:
     proof AST size: 13 (normalized: 13)
 
 model_stratification_trans:
-    (∀(MW : Class) (∀(MQ : Class) (∀(MT : Class) (∀(MF : Class) (((∀(z : Class)  ((z ∈ MW) → (z ∈ MQ))) ∧ ((∀(z : Class)  ((z ∈ MQ) → (z ∈ MT))) ∧ (∀(z : Class)  ((z ∈ MT) → (z ∈ MF))))) → (∀(z : Class)  ((z ∈ MW) → (z ∈ MF))))))))
+    (∀(W : Class) (∀(Q : Class) (∀(T : Class) (∀(F : Class) (((∀(z : Class) ((z ∈ Model(W)) → (z ∈ Model(Q)))) ∧ ((∀(z : Class) ((z ∈ Model(Q)) → (z ∈ Model(T)))) ∧ (∀(z : Class) ((z ∈ Model(T)) → (z ∈ Model(F)))))) → (∀(z : Class) ((z ∈ Model(W)) → (z ∈ Model(F)))))))))
     proof AST size: 22 (normalized: 22)
 
 if_dep_true_elim:
-    (∀(A : Class) (∀(T1 : Class) (∀(T2 : Class) (∀(x : Class) (((((x ∈ A) → (x ∈ T1)) ∧ (((x ∈ A) → ⊥) → (x ∈ T2))) ∧ (x ∈ A)) → (x ∈ T1))))))
-    proof AST size: 11 (normalized: 11)
+    (∀(A : Class) (∀(T1 : Class) (∀(T2 : Class) (∀(x : Class) (∀(z : Class) (((((x ∈ A) → (if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T1, x))) ∧ (((x ∈ A) → ⊥) → (if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T2, x)))) ∧ ((x ∈ A) ∧ (z ∈ if_dep(x, A, ValOf(T1, x), ValOf(T2, x))))) → (z ∈ ValOf(T1, x))))))))
+    proof AST size: 17 (normalized: 17)
 
 if_dep_false_elim:
-    (∀(A : Class) (∀(T1 : Class) (∀(T2 : Class) (∀(x : Class) (((((x ∈ A) → (x ∈ T1)) ∧ (((x ∈ A) → ⊥) → (x ∈ T2))) ∧ ((x ∈ A) → ⊥)) → (x ∈ T2))))))
-    proof AST size: 11 (normalized: 11)
+    (∀(A : Class) (∀(T1 : Class) (∀(T2 : Class) (∀(x : Class) (∀(z : Class) (((((x ∈ A) → (if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T1, x))) ∧ (((x ∈ A) → ⊥) → (if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T2, x)))) ∧ (((x ∈ A) → ⊥) ∧ (z ∈ if_dep(x, A, ValOf(T1, x), ValOf(T2, x))))) → (z ∈ ValOf(T2, x))))))))
+    proof AST size: 17 (normalized: 17)
 
 inter_idempotent_elim:
     (∀(A : Class) (∀(z : Class) ((z ∈ { u | ((u ∈ A) ∧ (u ∈ A)) }) → (z ∈ A))))

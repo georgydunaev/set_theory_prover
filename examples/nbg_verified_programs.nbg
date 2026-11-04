@@ -110,19 +110,22 @@ theorem class_eq_trans :
         fn (hConj : X = Y /\ Y = Z) =>
           rewrite(snd(hConj), u. X = u, fst(hConj));
 
-(* 10. First-Order Quantifier Swap: (exists y:Set. forall x:Set. x in y) -> (forall x:Set. exists y:Set. x in y) *)
+(* 10. First-Order Quantifier Swap: forall R:Class. ((exists y:Set. forall x:Set. [x, y]_D in R) -> (forall x:Set. exists y:Set. [x, y]_D in R)) *)
 theorem quantifier_swap :
-  (exists (y : Set). forall (x : Set). x in y) -> (forall (x : Set). exists (y : Set). x in y)
+  forall (R : Class).
+    ((exists (y : Set). forall (x : Set). [x, y]_D in R) ->
+     (forall (x : Set). exists (y : Set). [x, y]_D in R))
 =
-  fn (hEx : exists (y : Set). forall (x : Set). x in y) =>
-    Lam (x : Set) =>
-      unpack hEx as (y0, hAllX) in_let
-        pack(y0, tapp(hAllX, x), exists (y : Set). x in y);
+  Lam (R : Class) =>
+    fn (hEx : exists (y : Set). forall (x : Set). [x, y]_D in R) =>
+      Lam (x : Set) =>
+        unpack hEx as (y0, hAllX) in_let
+          pack(y0, tapp(hAllX, x), exists (y : Set). [x, y]_D in R);
 
 (* 11. Dunaev Tagged Pair Projections for Arbitrary Classes *)
 theorem dunaev_tagged_pair_projections :
   forall (A : Class). forall (B : Class).
-    (pr1([A, B]) = A /\ pr2([A, B]) = B)
+    (pr1([A, B]_D) = A /\ pr2([A, B]_D) = B)
 =
   Lam (A : Class) =>
     Lam (B : Class) =>
@@ -130,20 +133,22 @@ theorem dunaev_tagged_pair_projections :
 
 (* 12. Cantor's Diagonal Theorem in Pure NBG with Dunaev Tagged Pairs *)
 theorem cantor_diagonal_theorem :
-  forall (R : Class). forall (c : Set).
-    (Set(c) ->
-      (((c in { x | ([x, x] in R -> Bot) } -> [c, c] in R) /\
-        ([c, c] in R -> c in { x | ([x, x] in R -> Bot) })) -> Bot))
+  forall (S : Class). forall (R : Class). forall (c : Class).
+    (c in S ->
+      (((c in { x | x in S /\ ([x, x]_D in R -> Bot) } -> [c, c]_D in R) /\
+        ([c, c]_D in R -> c in { x | x in S /\ ([x, x]_D in R -> Bot) })) -> Bot))
 =
-  Lam (R : Class) =>
-    Lam (c : Set) =>
-      fn (hSetC : Set(c)) =>
-        fn (hEqv : (c in { x | ([x, x] in R -> Bot) } -> [c, c] in R) /\
-                   ([c, c] in R -> c in { x | ([x, x] in R -> Bot) })) =>
-          (fn (hNotCC : [c, c] in R -> Bot) =>
-             hNotCC (fst(hEqv) (snd(compr(x. ([x, x] in R -> Bot), c)) pair(hSetC, hNotCC))))
-          (fn (hCC : [c, c] in R) =>
-             snd(fst(compr(x. ([x, x] in R -> Bot), c)) (snd(hEqv) hCC)) hCC);
+  Lam (S : Class) =>
+    Lam (R : Class) =>
+      Lam (c : Class) =>
+        fn (hInS : c in S) =>
+          fn (hEqv : (c in { x | x in S /\ ([x, x]_D in R -> Bot) } -> [c, c]_D in R) /\
+                     ([c, c]_D in R -> c in { x | x in S /\ ([x, x]_D in R -> Bot) })) =>
+            (fn (hNotCC : [c, c]_D in R -> Bot) =>
+               hNotCC (fst(hEqv) (snd(compr(x. (x in S /\ ([x, x]_D in R -> Bot)), c))
+                 pair(heredity(c, S) hInS, pair(hInS, hNotCC)))))
+            (fn (hCC : [c, c]_D in R) =>
+               snd(snd(fst(compr(x. (x in S /\ ([x, x]_D in R -> Bot)), c)) (snd(hEqv) hCC))) hCC);
 
 (* 13. Self-Membership in Singleton Class: forall x:Class. Set(x) -> x in { u | u = x } *)
 theorem self_in_singleton :
@@ -175,27 +180,27 @@ theorem class_sub_succ :
 
 (* 16. Dunaev Tagged Pair Injectivity for Arbitrary Classes *)
 theorem dunaev_pair_injective :
-  forall (A : Class). forall (B : Class). forall (C : Class). forall (D : Class).
-    ([A, B]_D = [C, D]_D -> (A = C /\ B = D))
+  forall (A : Class). forall (B : Class). forall (C : Class). forall (E : Class).
+    ([A, B]_D = [C, E]_D -> (A = C /\ B = E))
 =
   Lam (A : Class) =>
     Lam (B : Class) =>
       Lam (C : Class) =>
-        Lam (D : Class) =>
-          fn (h : [A, B]_D = [C, D]_D) =>
+        Lam (E : Class) =>
+          fn (h : [A, B]_D = [C, E]_D) =>
             pair(
               trans(
                 sym(fst(dunaev_proj(A, B))),
                 trans(
                   rewrite(h, u. pr1([A, B]_D) = pr1(u), refl(pr1([A, B]_D))),
-                  fst(dunaev_proj(C, D))
+                  fst(dunaev_proj(C, E))
                 )
               ),
               trans(
                 sym(snd(dunaev_proj(A, B))),
                 trans(
                   rewrite(h, u. pr2([A, B]_D) = pr2(u), refl(pr2([A, B]_D))),
-                  snd(dunaev_proj(C, D))
+                  snd(dunaev_proj(C, E))
                 )
               )
             );
@@ -274,25 +279,38 @@ theorem family_fiber_char :
 
 (* 23. Dependent Sum (Sigma-Type) Fiber Witness Introduction (Foundations ch. 130) *)
 theorem sigma_dependent_sum_intro :
-  forall (D : Class). forall (Fiber : Class). forall (x : Class). forall (y : Class).
-    ((Set(x) /\ (x in D /\ y in Fiber)) -> x in { u | u in D /\ y in Fiber })
+  forall (B : Class). forall (x : Set). forall (y : Set).
+    ((Set([x, y]_D) /\ (x in Dom(B) /\ y in ValOf(B, x))) ->
+     [x, y]_D in { p | exists (a : Set). exists (b : Set). ((a in Dom(B) /\ b in ValOf(B, a)) /\ p = [a, b]_D) })
 =
-  Lam (D : Class) =>
-    Lam (Fiber : Class) =>
-      Lam (x : Class) =>
-        Lam (y : Class) =>
-          fn (h : Set(x) /\ (x in D /\ y in Fiber)) =>
-            snd(compr(u. (u in D /\ y in Fiber), x)) h;
+  Lam (B : Class) =>
+    Lam (x : Set) =>
+      Lam (y : Set) =>
+        fn (h : Set([x, y]_D) /\ (x in Dom(B) /\ y in ValOf(B, x))) =>
+          snd(compr(p. exists (a : Set). exists (b : Set). ((a in Dom(B) /\ b in ValOf(B, a)) /\ p = [a, b]_D), [x, y]_D))
+            pair(
+              fst(h),
+              pack(
+                x,
+                pack(
+                  y,
+                  pair(snd(h), refl([x, y]_D)),
+                  exists (b : Set). ((x in Dom(B) /\ b in ValOf(B, x)) /\ [x, y]_D = [x, b]_D)
+                ),
+                exists (a : Set). exists (b : Set). ((a in Dom(B) /\ b in ValOf(B, a)) /\ [x, y]_D = [a, b]_D)
+              )
+            );
 
 (* 24. Dependent Product (Pi-Type) Section Evaluation Elimination (Foundations ch. 130) *)
 theorem pi_dependent_product_elim :
-  forall (D : Class). forall (B : Class). forall (x : Class).
-    (((forall (u : Class). (u in D -> u in B)) /\ x in D) -> x in B)
+  forall (B : Class). forall (f : Class). forall (x : Class).
+    (((forall (u : Class). (u in Dom(B) -> ValOf(f, u) in ValOf(B, u))) /\ x in Dom(B)) ->
+     ValOf(f, x) in ValOf(B, x))
 =
-  Lam (D : Class) =>
-    Lam (B : Class) =>
+  Lam (B : Class) =>
+    Lam (f : Class) =>
       Lam (x : Class) =>
-        fn (h : (forall (u : Class). (u in D -> u in B)) /\ x in D) =>
+        fn (h : (forall (u : Class). (u in Dom(B) -> ValOf(f, u) in ValOf(B, u))) /\ x in Dom(B)) =>
           tapp(fst(h), x) (snd(h));
 
 (* 25. Binary Union Right Inclusion (via NBG Heredity + Comprehension) *)
@@ -309,48 +327,60 @@ theorem union_sub_right :
 
 (* 26. Subclass Transitivity on Model Classes (Entry 6.01 Metalevel Stratification) *)
 theorem model_stratification_trans :
-  forall (MW : Class). forall (MQ : Class). forall (MT : Class). forall (MF : Class).
-    (((forall (z : Class). (z in MW -> z in MQ)) /\
-      ((forall (z : Class). (z in MQ -> z in MT)) /\
-       (forall (z : Class). (z in MT -> z in MF)))) ->
-     (forall (z : Class). (z in MW -> z in MF)))
+  forall (W : Class). forall (Q : Class). forall (T : Class). forall (F : Class).
+    (((forall (z : Class). (z in Model(W) -> z in Model(Q))) /\
+      ((forall (z : Class). (z in Model(Q) -> z in Model(T))) /\
+       (forall (z : Class). (z in Model(T) -> z in Model(F))))) ->
+     (forall (z : Class). (z in Model(W) -> z in Model(F))))
 =
-  Lam (MW : Class) =>
-    Lam (MQ : Class) =>
-      Lam (MT : Class) =>
-        Lam (MF : Class) =>
-          fn (h : (forall (z : Class). (z in MW -> z in MQ)) /\
-                  ((forall (z : Class). (z in MQ -> z in MT)) /\
-                   (forall (z : Class). (z in MT -> z in MF)))) =>
+  Lam (W : Class) =>
+    Lam (Q : Class) =>
+      Lam (T : Class) =>
+        Lam (F : Class) =>
+          fn (h : (forall (z : Class). (z in Model(W) -> z in Model(Q))) /\
+                  ((forall (z : Class). (z in Model(Q) -> z in Model(T))) /\
+                   (forall (z : Class). (z in Model(T) -> z in Model(F))))) =>
             Lam (z : Class) =>
-              fn (hz : z in MW) =>
+              fn (hz : z in Model(W)) =>
                 tapp(snd(snd(h)), z)
                   (tapp(fst(snd(h)), z)
                     (tapp(fst(h), z) hz));
 
 (* 27. Dependent Conditional True-Branch Elimination (if_dep / Entry 3.24) *)
 theorem if_dep_true_elim :
-  forall (A : Class). forall (T1 : Class). forall (T2 : Class). forall (x : Class).
-    ((((x in A -> x in T1) /\ ((x in A -> Bot) -> x in T2)) /\ x in A) -> x in T1)
+  forall (A : Class). forall (T1 : Class). forall (T2 : Class). forall (x : Class). forall (z : Class).
+    ((((x in A -> if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T1, x)) /\
+       ((x in A -> Bot) -> if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T2, x))) /\
+      (x in A /\ z in if_dep(x, A, ValOf(T1, x), ValOf(T2, x)))) ->
+     z in ValOf(T1, x))
 =
   Lam (A : Class) =>
     Lam (T1 : Class) =>
       Lam (T2 : Class) =>
         Lam (x : Class) =>
-          fn (h : ((x in A -> x in T1) /\ ((x in A -> Bot) -> x in T2)) /\ x in A) =>
-            fst(fst(h)) (snd(h));
+          Lam (z : Class) =>
+            fn (h : ((x in A -> if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T1, x)) /\
+                     ((x in A -> Bot) -> if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T2, x))) /\
+                    (x in A /\ z in if_dep(x, A, ValOf(T1, x), ValOf(T2, x)))) =>
+              rewrite(fst(fst(h)) (fst(snd(h))), u. z in u, snd(snd(h)));
 
 (* 28. Dependent Conditional False-Branch Elimination (if_dep / Entry 3.24) *)
 theorem if_dep_false_elim :
-  forall (A : Class). forall (T1 : Class). forall (T2 : Class). forall (x : Class).
-    ((((x in A -> x in T1) /\ ((x in A -> Bot) -> x in T2)) /\ (x in A -> Bot)) -> x in T2)
+  forall (A : Class). forall (T1 : Class). forall (T2 : Class). forall (x : Class). forall (z : Class).
+    ((((x in A -> if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T1, x)) /\
+       ((x in A -> Bot) -> if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T2, x))) /\
+      ((x in A -> Bot) /\ z in if_dep(x, A, ValOf(T1, x), ValOf(T2, x)))) ->
+     z in ValOf(T2, x))
 =
   Lam (A : Class) =>
     Lam (T1 : Class) =>
       Lam (T2 : Class) =>
         Lam (x : Class) =>
-          fn (h : ((x in A -> x in T1) /\ ((x in A -> Bot) -> x in T2)) /\ (x in A -> Bot)) =>
-            snd(fst(h)) (snd(h));
+          Lam (z : Class) =>
+            fn (h : ((x in A -> if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T1, x)) /\
+                     ((x in A -> Bot) -> if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T2, x))) /\
+                    ((x in A -> Bot) /\ z in if_dep(x, A, ValOf(T1, x), ValOf(T2, x)))) =>
+              rewrite(snd(fst(h)) (fst(snd(h))), u. z in u, snd(snd(h)));
 
 (* 29. Binary Intersection Idempotence Left-to-Right *)
 theorem inter_idempotent_elim :
