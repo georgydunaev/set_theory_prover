@@ -862,7 +862,7 @@ fun dunaev_opair_def_entry () : Entry =
   field_title       = "Ordered pair(Dunaev's tagged class pair)",
   field_yty         = YDef,
   field_data        = DFm (dunaev_opair_def_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Dunaev tagged class ordered pair (A,B) = mark(A,1) \226\136\170 mark(B,2), sound for arbitrary proper classes.",
   field_cmd         = Unit_id
 };
 
@@ -872,7 +872,7 @@ fun dunaev_pr1_thm_entry () : Entry =
   field_title       = "First projection of Dunaev's tagged ordered pair",
   field_yty         = YThm,
   field_data        = DFm (dunaev_pr1_def_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Recovers A from (A,B) via tag 1 without requiring A or B to be sets.",
   field_cmd         = Unit_id
 };
 
@@ -882,7 +882,7 @@ fun dunaev_pr2_thm_entry () : Entry =
   field_title       = "Second projection of Dunaev's tagged ordered pair",
   field_yty         = YThm,
   field_data        = DFm (dunaev_pr2_def_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Recovers B from (A,B) via tag 2 without requiring A or B to be sets.",
   field_cmd         = Unit_id
 };
 
@@ -1607,7 +1607,10 @@ fun allClassEntriesU () : (unit -> Entry) list = (
                 soundness_of_T_axm_entry,
                 soundness_of_F_axm_entry,
              completeness_of_F_axm_entry,
-                in_T_then_in_F_axm_entry
+                in_T_then_in_F_axm_entry,
+                  dunaev_opair_def_entry,
+                    dunaev_pr1_thm_entry,
+                    dunaev_pr2_thm_entry
   ]
 );
 

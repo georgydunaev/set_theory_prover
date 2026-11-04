@@ -506,7 +506,9 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
     val latex_side = to_latex_linked_base base_href side_cond
     val clean_comment = clean_plain_text comment_str
     val html_comment = linkify_unicode_html_base base_href (ansi_to_html comment_str)
-    val html_proof = ansi_to_html proof_status
+    val rel_root = if String.isPrefix "../" base_href then "../" else ""
+    val cert_href = rel_root ^ "proofs/item-" ^ clean_num ^ ".html"
+    val html_proof = ansi_to_html proof_status ^ " &middot; <a href=\"" ^ cert_href ^ "\" class=\"sym-link\">Standalone Entry (" ^ clean_num ^ ") &rarr;</a>"
     val side_row =
       if clean_side = "" then ""
       else
@@ -1243,20 +1245,6 @@ val all_kernel_entries =
   build_section_entries (1, allPropEntriesU ()) @
   build_section_entries (2, allPredEntriesU ()) @
   build_section_entries (3, allClassEntriesU ()) @
-  [
-    (("3.76", "Dunaev Tagged Ordered Pair", "Definition",
-      wrap_binder_colons (with_show_types false (fn () => (Truth.Expression.dStr dStr_init (dunaev_opair_def_entry_fm ())) handle _ => "")), "",
-      "Dunaev tagged class ordered pair (A,B) = mark(A,1) \226\136\170 mark(B,2), sound for arbitrary proper classes."),
-     "Definitional (Kernel AST)"),
-    (("3.77", "First Projection of Dunaev Pair", "Definition",
-      wrap_binder_colons (with_show_types false (fn () => (Truth.Expression.dStr dStr_init (dunaev_pr1_def_entry_fm ())) handle _ => "")), "",
-      "Recovers A from (A,B) via tag 1 without requiring A or B to be sets."),
-     "Definitional (Kernel AST)"),
-    (("3.78", "Second Projection of Dunaev Pair", "Definition",
-      wrap_binder_colons (with_show_types false (fn () => (Truth.Expression.dStr dStr_init (dunaev_pr2_def_entry_fm ())) handle _ => "")), "",
-      "Recovers B from (A,B) via tag 2 without requiring A or B to be sets."),
-     "Definitional (Kernel AST)")
-  ] @
   build_section_entries (4, allMetaEntriesU ()) @
   build_section_entries (5, allIncompletenessEntriesU ());
 
@@ -1337,10 +1325,93 @@ fun render_symbols_page () =
     hdr ^ body ^ html_footer
   end;
 
+(* Render ML-Generated Directory Index Page (generated/index.html) *)
+fun render_generated_index_page () =
+  let
+    val files = [
+      ("01", "manual.html", "Complete Entity Database (1.01-5.02)", "HTML Catalog", "html_generator.ML <- newchecker.ML", "All 105 1st-order kernel axioms, inference rules, definitions, and theorems with clickable Unicode & LaTeX formulas."),
+      ("02", "variant1.html", "Variant 1: 1st-Order Syntactical Proof Assistant", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Dedicated Variant 1 reference catalog (Fm, Stmt, Ctx, Theory, Prf, Class, Set)."),
+      ("03", "variant2.html", "Variant 2: Higher-Order NBG Formulas-as-Types", "HTML Catalog", "nbg_html_generator.ML <- verified_theorems.ML", "Dedicated Variant 2 reference catalog (100 mechanically type-checked records: 77 Derived + 16 Definitions + 7 Axioms)."),
+      ("04", "nbg_library.html", "Variant 2 NBG Library Catalog", "HTML Catalog", "nbg_html_generator.ML <- verified_theorems.ML", "Complete Variant 2 constructive lambda-term library with proof term sizes and clickable formulas."),
+      ("05", "proofs.html", "Verified Theorems & Inference Rules Gallery", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Filtered gallery of all kernel-verified theorems and primitive/derived inference rules."),
+      ("06", "dependent_types.html", "Dependent Types, Families, Sigma/Pi & Universes", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Entries 3.21-3.46 and 3.67-3.71 with exact kernel numbering."),
+      ("07", "metatheory.html", "Metatheory, Explicit Substitution & Incompleteness", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Entries 3.72-3.75, 4.01-4.06, and 5.01-5.02."),
+      ("08", "symbols.html", "Algorithmic Symbol, Operator & Type Registry", "HTML Catalog", "html_generator.ML", "85 hyperlinked symbols, operators, connectives, predicates, and kernel types."),
+      ("09", "proofs/index.html", "Individual Entity & Certificate Pages (1.01-5.02)", "HTML Directory", "html_generator.ML <- newchecker.ML", "Index of 105 standalone entity pages under generated/proofs/item-<num>.html."),
+      ("10", "sections/sec-1.html", "Section 1: Propositional Logic (1.01-1.13)", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 1 catalog page."),
+      ("11", "sections/sec-2.html", "Section 2: Predicate Logic (2.01-2.06)", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 2 catalog page."),
+      ("12", "sections/sec-3.html", "Section 3: Set/Class Foundations (3.01-3.78)", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 3 catalog page."),
+      ("13", "sections/sec-4.html", "Section 4: Metalogical Laws (4.01-4.06)", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 4 catalog page."),
+      ("14", "sections/sec-5.html", "Section 5: Incompleteness Statements (5.01-5.02)", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 5 catalog page."),
+      ("15", "theory_db.json", "Variant 1 Machine-Readable Entity Database", "JSON Export", "html_generator.ML <- newchecker.ML", "105 kernel entries with Unicode, HTML-linked Unicode, and hyperlinked LaTeX fields."),
+      ("16", "nbg_library.json", "Variant 2 Machine-Readable NBG Library", "JSON Export", "nbg_html_generator.ML <- verified_theorems.ML", "100 type-checked NBG records in structured JSON format."),
+      ("17", "output.txt", "Plain-Text Kernel Entity Database", "Plain Text", "html_generator.ML <- newchecker.ML", "Clean plain-text dump of all 105 entries (1.01-5.02).")
+    ]
+    fun render_row (idx, rel, title, kind, gen, desc) =
+      "      <tr id=\"gen-" ^ idx ^ "\" class=\"external-row\">\n" ^
+      "        <td class=\"external-num\"><a href=\"" ^ rel ^ "\" class=\"num-anchor\">" ^ idx ^ "</a></td>\n" ^
+      "        <td class=\"external-entity\">\n" ^
+      "          <table class=\"internal-entity-table\">\n" ^
+      "            <tbody>\n" ^
+      "            <tr>\n" ^
+      "              <th class=\"field-name\">Artifact</th>\n" ^
+      "              <td class=\"field-value entry-title-cell\"><a href=\"" ^ rel ^ "\" class=\"sym-link\"><code>generated/" ^ html_escape rel ^ "</code> &mdash; " ^ html_escape title ^ "</a></td>\n" ^
+      "            </tr>\n" ^
+      "            <tr>\n" ^
+      "              <th class=\"field-name\">Format</th>\n" ^
+      "              <td class=\"field-value\"><span class=\"badge badge-def\">" ^ html_escape kind ^ "</span></td>\n" ^
+      "            </tr>\n" ^
+      "            <tr>\n" ^
+      "              <th class=\"field-name\">ML Provenance</th>\n" ^
+      "              <td class=\"field-value proof-cell\"><code>" ^ html_escape gen ^ "</code></td>\n" ^
+      "            </tr>\n" ^
+      "            <tr>\n" ^
+      "              <th class=\"field-name\">Description</th>\n" ^
+      "              <td class=\"field-value\">" ^ html_escape desc ^ "</td>\n" ^
+      "            </tr>\n" ^
+      "            </tbody>\n" ^
+      "          </table>\n" ^
+      "        </td>\n" ^
+      "      </tr>\n"
+    val hdr = make_html_header (
+      "Obelisk Proof Assistant &mdash; Strictly ML-Generated Artifacts Directory (<code>generated/</code>)",
+      "Every file in <code>obeliskproofassistant.github.io/generated/</code> is emitted exclusively by Standard ML scripts in <code>set_theory_prover/program/</code> (User Directive #17).",
+      "",
+      false
+    )
+    val body =
+      "  <section class=\"manual-section\" id=\"generated-index\">\n" ^
+      "    <div class=\"section-header\">\n" ^
+      "      <h2>ML-Generated Output Registry (" ^ Int.toString (List.length files) ^ " Primary Artifacts + 105 Standalone Entry Pages)</h2>\n" ^
+      "      <p class=\"section-desc\">AI processes are strictly forbidden to edit any file inside <code>generated/</code> directly; all outputs are produced by running <code>poly -q --use html_generator.ML</code> and <code>poly -q --use nbg_html_generator.ML</code>.</p>\n" ^
+      "    </div>\n" ^
+      "    <div class=\"table-container\">\n" ^
+      "      <table class=\"section-external-table\">\n" ^
+      "        <thead>\n" ^
+      "          <tr>\n" ^
+      "            <th class=\"col-num\">ID</th>\n" ^
+      "            <th class=\"col-entity\">Generated Artifact Record (Vertical Field Table)</th>\n" ^
+      "          </tr>\n" ^
+      "        </thead>\n" ^
+      "        <tbody>\n" ^
+      String.concat (List.map render_row files) ^
+      "        </tbody>\n" ^
+      "      </table>\n" ^
+      "    </div>\n" ^
+      "  </section>\n"
+  in
+    hdr ^ body ^ html_footer
+  end;
+
 val _ =
   let
     val _ = (OS.FileSys.mkDir "../../obeliskproofassistant.github.io/generated/sections" handle _ => ())
     val _ = (OS.FileSys.mkDir "/botworkspace/obeliskproofassistant.github.io/generated/sections" handle _ => ())
+    val _ = (OS.FileSys.mkDir "../../obeliskproofassistant.github.io/generated/proofs" handle _ => ())
+    val _ = (OS.FileSys.mkDir "/botworkspace/obeliskproofassistant.github.io/generated/proofs" handle _ => ())
+
+    (* 0. Directory Index (generated/index.html) *)
+    val _ = write_both "index.html" (render_generated_index_page ())
 
     (* 1. Complete Manual (manual.html & output.html), Plain Text (output.txt), JSON (theory_db.json) *)
     val grouped = group_by_section all_kernel_entries
@@ -1428,7 +1499,35 @@ val _ =
         write_both ("sections/" ^ sec_id ^ ".html") (sec_hdr ^ sec_body ^ html_footer)
       end) grouped_for_subpages
 
-    val _ = print "Successfully generated obeliskproofassistant.github.io/generated/{manual.html,output.html,output.txt,theory_db.json,variant1.html,proofs.html,dependent_types.html,metatheory.html,symbols.html,sections/sec-1..5.html}\n"
+    (* 8. Individual Standalone Entry Pages (generated/proofs/item-<num>.html & generated/proofs/index.html) *)
+    val proofs_idx_hdr = make_html_header (
+      "Obelisk Proof Assistant &mdash; Standalone Entity &amp; Certificate Pages (1.01&ndash;5.02)",
+      "All " ^ Int.toString (List.length all_kernel_entries) ^ " kernel entries generated directly from <code>set_theory_prover/program/newchecker.ML</code>.",
+      "../",
+      true
+    )
+    val _ = write_both "proofs/index.html" (proofs_idx_hdr ^ render_sections grouped_for_subpages ^ html_footer)
+
+    val _ = List.app (fn e =>
+      let
+        val ((num, title, status, _, _, _), _) = e
+        val clean_num = clean_plain_text num
+        val clean_title = html_escape (clean_plain_text title)
+        val clean_status = html_escape (clean_plain_text status)
+        val (sec_id, sec_title, sec_desc) = section_info clean_num
+        val row_html = render_entry_row_base "../manual.html" e
+        val item_hdr = make_html_header (
+          "Entry " ^ clean_num ^ " (" ^ clean_status ^ "): " ^ clean_title,
+          "Standalone kernel entity record from " ^ sec_title ^ " &mdash; <a href=\"../manual.html#item-" ^ clean_num ^ "\" style=\"color: #38bdf8;\">View in Complete Entity Database &rarr;</a>",
+          "../",
+          false
+        )
+        val item_body = render_sections [(sec_id, "Entry " ^ clean_num ^ " &mdash; " ^ clean_title, sec_desc, [row_html])]
+      in
+        write_both ("proofs/item-" ^ clean_num ^ ".html") (item_hdr ^ item_body ^ html_footer)
+      end) all_kernel_entries
+
+    val _ = print "Successfully generated obeliskproofassistant.github.io/generated/{index.html,manual.html,output.html,output.txt,theory_db.json,variant1.html,proofs.html,dependent_types.html,metatheory.html,symbols.html,sections/sec-1..5.html,proofs/index.html,proofs/item-1.01..5.02.html}\n"
   in
     ()
   end;
