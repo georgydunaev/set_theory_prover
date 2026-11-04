@@ -463,8 +463,9 @@ fun fTheory s = (TheoryColor^s^Color_Off);
 
 (** Latin Symbols (sic!) **)
 (*^sEnQuad*)
+val sEau = fTheory "\240\157\152\140";(* https://symbl.cc/de/1D60C/ *)
 val sFau = fTheory "\240\157\152\141";(* https://symbl.cc/de/1D60D/ *)
-val sQau = fTheory "\240\157\152\152";
+val sQau = sEau;
 val sTau = fTheory "\240\157\152\155";
 val sWau = fTheory "\240\157\152\158";(* https://symbl.cc/de/1D61E/ *)
 

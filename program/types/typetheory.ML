@@ -561,7 +561,7 @@ datatype
   (** Definite description: **)
   | CpIota  of 'Class_Truth_FUNEX
 (************)
-  (** Modelling of an expression (simulation) **)
+  (** Explicit typed term interpretation / valuation homomorphism \mu_A : A.Expression -> Class.Expression under a fixed model and variable valuation **)
   | CpEnc   of 'Large_Obj_EXPRESSION(*no _Expression*) (* === 'SetTerm? NO *)
   (** REJECTED:
 "use only "Small.Obj.Expression" for this polytype"
@@ -753,7 +753,7 @@ datatype Theory_p =
     IpTau (** consistent, recursively axiomatizable foundational theory,
             it is being partially implemented, it is a metatheory of Fau  **)
   | IpFau (** completion of a foundational theory, not recursively axiomatizable **)
-  | IpQau (** Robinson's arithmetic theory **)
+  | IpQau (** Elementary metatheory E in {I\Sigma_1, T, NBG, MK} (not Robinson's Q; see Hajek & Pudlak 1993, Bezboruah & Shepherdson 1976) **)
   | IpWau (** arbitrary first order theory **)
 ;
 

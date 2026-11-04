@@ -142,6 +142,7 @@ struct
     ("Inter", Pi ("_", TClass, TClass)),
     ("Singleton", Pi ("_", TClass, TClass)),
     ("Model", Pi ("_", TClass, TClass)),
+    ("mu_A", Pi ("_", TClass, TClass)),
     ("ax_ind_intro", Forall "X" TClass (Impl (And (In EmptySet (Var "X"))
                                                   (Forall "y" TClass (Impl (In (Var "y") (Var "X"))
                                                                            (In (App (Const "SuccOrd", Var "y")) (Var "X")))))
@@ -1562,54 +1563,54 @@ struct
                 App (Snd (Var "branches"), Var "nh"))))))
   }
 
-  (* 87. Metalevel Theory Stratification Transitivity via Model(.) (Entry 6.01):
-         forall W Q T F. ((Model(W) c= Model(Q)) /\ ((Model(Q) c= Model(T)) /\ (Model(T) c= Model(F))))
-           -> (Model(W) c= Model(F)) *)
+  (* 87. Metalevel Theory Stratification Transitivity via Explicit Typed Term Interpretation mu_A(.) (Entry 6.01):
+         forall W E T F. ((mu_A(W) c= mu_A(E)) /\ ((mu_A(E) c= mu_A(T)) /\ (mu_A(T) c= mu_A(F))))
+           -> (mu_A(W) c= mu_A(F)) *)
   val thm_87_model_stratification_trans : TheoremRecord = {
     id = 87,
     name = "thm_model_stratification_trans",
     statement =
       Forall "W" TClass (
-        Forall "Q" TClass (
+        Forall "E" TClass (
           Forall "T" TClass (
             Forall "F" TClass (
               let
-                val mW = App (Const "Model", Var "W")
-                val mQ = App (Const "Model", Var "Q")
-                val mT = App (Const "Model", Var "T")
-                val mF = App (Const "Model", Var "F")
+                val mW = App (Const "mu_A", Var "W")
+                val mE = App (Const "mu_A", Var "E")
+                val mT = App (Const "mu_A", Var "T")
+                val mF = App (Const "mu_A", Var "F")
               in
                 Impl
-                  (And (Subset mW mQ) (And (Subset mQ mT) (Subset mT mF)))
+                  (And (Subset mW mE) (And (Subset mE mT) (Subset mT mF)))
                   (Subset mW mF)
               end)))),
     proofProgram =
       Lam ("W", TClass,
-        Lam ("Q", TClass,
+        Lam ("E", TClass,
           Lam ("T", TClass,
             Lam ("F", TClass,
               let
-                val mW = App (Const "Model", Var "W")
-                val mQ = App (Const "Model", Var "Q")
-                val mT = App (Const "Model", Var "T")
-                val mF = App (Const "Model", Var "F")
-                val subElimWQ = Fst (App (App (Const "plan_subclass_def", mW), mQ))
-                val subElimQT = Fst (App (App (Const "plan_subclass_def", mQ), mT))
+                val mW = App (Const "mu_A", Var "W")
+                val mE = App (Const "mu_A", Var "E")
+                val mT = App (Const "mu_A", Var "T")
+                val mF = App (Const "mu_A", Var "F")
+                val subElimWE = Fst (App (App (Const "plan_subclass_def", mW), mE))
+                val subElimET = Fst (App (App (Const "plan_subclass_def", mE), mT))
                 val subElimTF = Fst (App (App (Const "plan_subclass_def", mT), mF))
                 val subIntroWF = Snd (App (App (Const "plan_subclass_def", mW), mF))
               in
-                Lam ("hStrat", And (Subset mW mQ) (And (Subset mQ mT) (Subset mT mF)),
+                Lam ("hStrat", And (Subset mW mE) (And (Subset mE mT) (Subset mT mF)),
                   App (subIntroWF,
                     Lam ("z", TClass,
                       Lam ("hz", In (Var "z") mW,
                         let
-                          val hWQ = App (subElimWQ, Fst (Var "hStrat"))
-                          val hQT = App (subElimQT, Fst (Snd (Var "hStrat")))
+                          val hWE = App (subElimWE, Fst (Var "hStrat"))
+                          val hET = App (subElimET, Fst (Snd (Var "hStrat")))
                           val hTF = App (subElimTF, Snd (Snd (Var "hStrat")))
                         in
                           App (App (hTF, Var "z"),
-                            App (App (hQT, Var "z"),
-                              App (App (hWQ, Var "z"), Var "hz")))
+                            App (App (hET, Var "z"),
+                              App (App (hWE, Var "z"), Var "hz")))
                         end))))
               end))))
   }

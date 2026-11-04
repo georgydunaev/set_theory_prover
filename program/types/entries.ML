@@ -761,7 +761,7 @@ fun sigma_model_def_entry () : Entry =
     ),
   field_yty         = YDef,
   field_data        = DFm (sigma_model_def_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Explicit typed term interpretation / valuation (\206\188_A : A.Expression \226\134\146 Class.Expression) of the dependent sum \206\163(x:Dom(F)) over a family F in the fixed background model.",
   field_cmd         = Unit_id
 };
 
@@ -775,7 +775,7 @@ fun pi_predicate_model_def_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (pi_predicate_model_def_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Explicit typed term interpretation / valuation (\206\188_A : A.Expression \226\134\146 Class.Expression) of dependent product sections \206\160(x:Dom(F)) over a family F in the fixed background model.",
   field_cmd         = Unit_id
 };
 
@@ -842,7 +842,7 @@ fun nat_num_models_entry () : Entry =
   field_title       = "Set-theoretic models of natural numbers(TBI)",
   field_yty         = YDef,
   field_data        = DShow (nat_num_models_entry_show),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Explicit typed term interpretation / valuation (\206\188_Nat : Nat.Expression \226\134\146 Class.Expression) mapping numeral terms 0, 1, 2, 3 into their von Neumann ordinal classes in the fixed background model.",
   field_cmd         = Unit_id
 };
 
@@ -1171,7 +1171,7 @@ fun soundness_of_T_axm_entry () : Entry =
     ),
   field_yty         = YAxm,
   field_data        = DFm (soundness_of_T_axm_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME ("Local reflection / soundness schema for the recursively enumerable (r.e.) base theory of classes " ^ sTau ^ ": if (" ^ sTau ^ ", [] " ^ sDerives ^ " \207\134), then the explicit formula valuation " ^ sLWSquare ^ "\207\134" ^ sRWSquare ^ " holds in the fixed background model."),
   field_cmd         = Unit_id
 };
 
@@ -1183,7 +1183,7 @@ fun soundness_of_F_axm_entry () : Entry =
     ),
   field_yty         = YAxm,
   field_data        = DFm (soundness_of_F_axm_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME (sFau ^ " is a non-recursively-enumerable (non-r.e.), Henkin-complete extension of the r.e. base theory " ^ sTau ^ " (" ^ sTau ^ " \226\138\134 " ^ sFau ^ "). Because " ^ sFau ^ " is non-r.e., G\195\182del's incompleteness theorems do not apply to " ^ sFau ^ " itself, and " ^ sFau ^ " is postulated with full soundness (" ^ sFau ^ ", [] " ^ sDerives ^ " \207\134) \226\134\146 " ^ sLWSquare ^ "\207\134" ^ sRWSquare ^ "."),
   field_cmd         = Unit_id
 };
 
@@ -1195,7 +1195,7 @@ fun completeness_of_F_axm_entry () : Entry =
     ),
   field_yty         = YDef,
   field_data        = DFm (completeness_of_F_axm_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME ("Negation-completeness of the non-r.e. Henkin extension " ^ sFau ^ ": for every sentence \207\134, if \194\172\207\134 is not derivable in " ^ sFau ^ ", then \207\134 is derivable in " ^ sFau ^ "."),
   field_cmd         = Unit_id
 };
 
@@ -1211,7 +1211,7 @@ fun in_T_then_in_F_axm_entry () : Entry =
     ),
   field_yty         = YAxm,
   field_data        = DFm (in_T_then_in_F_axm_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME ("Theory extension monotonicity (" ^ sTau ^ " \226\138\134 " ^ sFau ^ "): every theorem of the r.e. base theory " ^ sTau ^ " is also a theorem of its non-r.e. Henkin completion " ^ sFau ^ "."),
   field_cmd         = Unit_id
 };
 
@@ -1346,7 +1346,7 @@ fun generalisation_def_entry () : Entry =
   (** field_data    = DShow (generalisation_def_entry_show), **)
   field_data        = DFm (generalisation_def_entry_fm),
   field_opt_comment = SOME (
-      "(A theory " ^ sWau ^ " is assumed here to contain only formulas without free variables, so the variable x has no free occurences in any formula of a set of formulas [|Dec(Theory.Expression)(W)|]. (Strictly: even if the type is different from X?) )"
+      "(A theory " ^ sWau ^ " is assumed here to contain only formulas without free variables, so the variable x has no free occurences in any formula of a set of formulas [|Dec(Theory.Expression)(W)|]. Here Enc(v) (\206\188_Variable(v) : Variable.Expression \226\134\146 Class.Expression) denotes the explicit typed term interpretation / valuation homomorphism mapping a typed term of sort A into a term of sort Class while respecting the fixed model and variable valuation.)"
     ),
   field_cmd         = Unit_id
 };
@@ -1360,7 +1360,7 @@ fun conecessitation_def_entry () : Entry =
   (** field_data    = DShow (conecessitation_def_entry_show), **)
   field_data        = DFm (conecessitation_def_entry_fm),
   field_opt_comment = SOME (
-      "If a formula < " ^ sFau ^ "," ^ sGamma ^ sDerives ^ sphi ^ "> is derived in " ^ sFau ^ " from the empty context, then the formula " ^ sphi ^ " is derived in " ^ sFau ^ " from the context " ^ sGamma ^ "."
+      "If a formula < " ^ sFau ^ "," ^ sGamma ^ sDerives ^ sphi ^ "> is derived in " ^ sFau ^ " from the empty context, then the formula " ^ sphi ^ " is derived in " ^ sFau ^ " from the context " ^ sGamma ^ ". Why this holds for " ^ sFau ^ ": for an arbitrary theory " ^ sWau ^ ", concluding (" ^ sWau ^ ", " ^ sGamma ^ sDerives ^ sphi ^ ") from (" ^ sWau ^ ", [] " ^ sDerives ^ " <" ^ sWau ^ ", " ^ sGamma ^ sDerives ^ sphi ^ ">) requires 1-consistency / \206\163_1-soundness of " ^ sWau ^ " (and for the r.e. base theory " ^ sTau ^ ", asserting internal co-necessitation would by L\195\182b's theorem 5.01 trivialize " ^ sTau ^ "). Because " ^ sFau ^ " is a non-r.e. sound Henkin extension equipped with Soundness 3.73 ((" ^ sFau ^ ", [] " ^ sDerives ^ " \207\136) \226\134\146 " ^ sLWSquare ^ "\207\136" ^ sRWSquare ^ "), instantiating 3.73 at \207\136 := <" ^ sFau ^ ", " ^ sGamma ^ sDerives ^ sphi ^ "> directly yields (" ^ sFau ^ ", " ^ sGamma ^ sDerives ^ sphi ^ ")."
     ),
   field_cmd         = Unit_id
 };
@@ -1373,7 +1373,9 @@ fun loeb_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (loeb_thm_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME (
+      "Here " ^ sEau ^ " \226\136\136 {I\206\163_1, " ^ sTau ^ ", NBG, MK} is an elementary metatheory capable of proving the Hilbert-Bernays-L\195\182b derivability conditions D1-D3 for the r.e. base theory " ^ sTau ^ " (specifically D3, \206\163_1-completeness, which requires \206\163_1-induction and fails in Robinson's arithmetic Q; see H\195\161jek & Pudl\195\161k 1993, Metamathematics of First-Order Arithmetic, Ch. I \194\1673 & Ch. III; Bezboruah & Shepherdson 1976, JSL 41(2):503-512; Boolos 1993, The Logic of Provability, Ch. 2)."
+    ),
   field_cmd         = Unit_id
 };
 
@@ -1385,7 +1387,9 @@ fun second_incompleteness_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (second_incompleteness_thm_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME (
+      "Formalized in the elementary metatheory " ^ sEau ^ " \226\136\136 {I\206\163_1, " ^ sTau ^ ", NBG, MK} (not Robinson's Q, which lacks \206\163_1-induction needed for HBL condition D3; cf. H\195\161jek & Pudl\195\161k 1993; Bezboruah & Shepherdson 1976) for the recursively enumerable object theory " ^ sTau ^ ". Note that G\195\182del's second incompleteness theorem applies to the r.e. theory " ^ sTau ^ ", whereas " ^ sFau ^ " is non-r.e."
+    ),
   field_cmd         = Unit_id
 };
 

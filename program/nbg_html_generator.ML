@@ -63,7 +63,8 @@ fun json_escape s =
 
 val word_symbols : (string * string * string * string) list = [
   ("valOf",          "#item-3.25", "3.25: Evaluation of a function/family (valOf)", "\\mathsf{valOf}"),
-  ("Model",          "#item-3.50", "3.50: Set-theoretic models (Model)", "\\mathrm{Model}"),
+  ("mu_A",           "#item-4.02", "4.02: Explicit Typed Term Interpretation / Valuation Homomorphism (mu_A : A -> Class)", "\\mu_A"),
+  ("Model",          "#item-3.50", "3.50: Explicit Typed Term Interpretation / Valuation (mu_A)", "\\mu_A"),
   ("Class",          "#item-2.01", "2.01 / 3.01: Class sort (Morse-Kelley / NBG)", "\\mathsf{Class}"),
   ("Set",            "#item-3.02", "3.02: Set sort (elements of V)", "\\mathsf{Set}"),
   ("set",            "#item-3.02", "3.02: Is a set predicate", "\\mathsf{set}"),
@@ -721,7 +722,7 @@ val _ =
       "        </div>\n" ^
       "        <div class=\"control-group\">\n" ^
       "          <span class=\"control-label\">Interpretation:</span>\n" ^
-      "          <button id=\"btn-membership\" class=\"toggle-btn active\" onclick=\"setRelMode('membership')\">1. Meaning in Model inside NBG (\226\136\136)</button>\n" ^
+      "          <button id=\"btn-membership\" class=\"toggle-btn active\" onclick=\"setRelMode('membership')\">1. Explicit Term Interpretation / Valuation (\206\188_A in NBG/MK) (\226\136\136)</button>\n" ^
       "          <button id=\"btn-typing\" class=\"toggle-btn\" onclick=\"setRelMode('typing')\">2. Checkable / Executable Code in CakeML &amp; PolyML (:)</button>\n" ^
       "        </div>\n" ^
       "      </div>\n" ^

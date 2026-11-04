@@ -4646,7 +4646,7 @@ fun Theory_Expre_dStr (dsz:dStr.state) (HI th:Theory.Expre) : string = (
   case th of
     IpFau => sFau
   | IpTau => sTau
-  | IpQau => sQau
+  | IpQau => sEau
   | IpWau => sWau
 );
 Theory.Expre.dStr_ref := Theory_Expre_dStr;
@@ -8883,7 +8883,8 @@ fun ExisL_Stmt_Expression
 ;
 val Wau = EInject (HI IpWau);
 val Fau = EInject (HI IpFau);
-val Qau = EInject (HI IpQau);
+val Eau = EInject (HI IpQau);
+val Qau = Eau;
 val Tau = EInject (HI IpTau);
 (** SubDef **)
 

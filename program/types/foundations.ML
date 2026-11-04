@@ -6380,7 +6380,7 @@ fun example_theories () = (
     );
     val _ = print ("\r");
     val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Wau)^" be an arbitrary theory.");
-    val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Qau)^" be Robinson's arithmetic.");
+    val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Eau)^" be an elementary metatheory chosen from {I\206\163_1, "^(Theory.Expression.dStr dStr_init Tau)^", NBG, MK} (capable of proving the Hilbert-Bernays-L\195\182b derivability conditions D1-D3; not Robinson's Q, which lacks \206\163_1-induction).");
     val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Tau)^" be a recursively axiomatizable theory of classes. (The base theory of the proof assistant.)");
     val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Fau)^" be an extension(note: it is not recursively axiomatizable) of "^(Theory_Expression_dStr dStr_init Tau)^" (in the extension"^(*\n*)""^"\
 \ of the language that has all Henkin constants), which is complete"^(*\n*)""^"\
@@ -6408,7 +6408,7 @@ fun loeb_thm_entry_fm () : Truth.Expression =
         val f003 = Holds (Stmt_Expression Tau ectx (Fm_EQuote f002))
         val f004 = Holds (Stmt_Expression Tau ectx efphi)
         val f005 = Impl f003 f004
-        val f006 = Holds (Stmt_Expression Qau ectx (Fm_EQuote f005))
+        val f006 = Holds (Stmt_Expression Eau ectx (Fm_EQuote f005))
       in
         f006
       end
@@ -6425,7 +6425,7 @@ fun second_incompleteness_thm_entry_fm () : Truth.Expression =
     val f003 = Holds (Stmt_Expression Tau ectx (Fm_EQuote f002))
     val f004 = Holds (Stmt_Expression Tau ectx (Fm_EQuote Bot) )
     val f005 = Impl (Neg f004) (Neg f003)
-    val f006 = Holds (Stmt_Expression Qau ectx (Fm_EQuote f005))
+    val f006 = Holds (Stmt_Expression Eau ectx (Fm_EQuote f005))
   in
     f006
   end;
@@ -6492,7 +6492,7 @@ fun example_Loeb () = (
       *)
         val f005 = Impl f003 f004;
 
-        val f006 = Holds (Stmt_Expression Qau ectx (Fm_EQuote f005));
+        val f006 = Holds (Stmt_Expression Eau ectx (Fm_EQuote f005));
       in
         f006
       end
@@ -6547,7 +6547,7 @@ fun example_SecondIncompleteness () = (
     val f003 = Holds (Stmt_Expression Tau ectx (Fm_EQuote f002));
     val f004 = Holds (Stmt_Expression Tau ectx (Fm_EQuote Bot) );
     val f005 = Impl (Neg f004) (Neg f003);
-    val f006 = Holds (Stmt_Expression Qau ectx (Fm_EQuote f005));
+    val f006 = Holds (Stmt_Expression Eau ectx (Fm_EQuote f005));
 
     val _ = newsubsection_adv YThm (
       sGoedel^"'s second incompleteness theorem(WIP)"

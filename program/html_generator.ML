@@ -207,7 +207,8 @@ fun ansi_to_html s =
 
 val word_symbols : (string * string * string * string) list = [
   ("valOf",          "#item-3.25", "3.25: Evaluation of a function/family (valOf)", "\\mathsf{valOf}"),
-  ("Model",          "#item-3.50", "3.50: Set-theoretic models (Model)", "\\mathrm{Model}"),
+  ("mu_A",           "#item-4.02", "4.02: Explicit Typed Term Interpretation / Valuation Homomorphism (mu_A : A -> Class)", "\\mu_A"),
+  ("Model",          "#item-3.50", "3.50: Explicit Typed Term Interpretation / Valuation (mu_A)", "\\mu_A"),
   ("Class",          "#item-2.01", "2.01 / 3.01: Class sort (Morse-Kelley / NBG)", "\\mathsf{Class}"),
   ("Set",            "#item-3.02", "3.02: Set sort (elements of V)", "\\mathsf{Set}"),
   ("set",            "#item-3.02", "3.02: Is a set predicate", "\\mathsf{set}"),
@@ -257,8 +258,8 @@ val word_symbols : (string * string * string * string) list = [
   ("Theory",         "#item-4.01", "4.01: Object Theory sort (Theory)", "\\mathsf{Theory}"),
   ("Prf",            "#item-4.01", "4.01: Proof Certificate sort (Prf)", "\\mathsf{Prf}"),
   ("LCEWIP",         "#item-4.01", "4.01: Locally Checked Expression WIP status", "\\mathsf{LCEWIP}"),
-  ("Enc",            "#item-4.02", "4.02: Context Variable Encoding (Enc)", "\\mathsf{Enc}"),
-  ("Dec",            "#item-4.02", "4.02: Context Variable Decoding (Dec)", "\\mathsf{Dec}"),
+  ("Enc",            "#item-4.02", "4.02: Explicit Typed Term Interpretation / Valuation Homomorphism (mu_A / Enc : A -> Class)", "\\mu_A"),
+  ("Dec",            "#item-4.02", "4.02: Context Variable Decoding / Inverse Interpretation (Dec)", "\\mathsf{Dec}"),
   ("FV",             "#item-4.02", "4.02: Free Variables operator (FV)", "\\mathrm{FV}"),
   ("FFI",            "#item-4.06", "4.06: Free For Instantiation predicate (FFI)", "\\mathrm{FFI}"),
   ("Name",           "#item-4.06", "4.06: Variable Name sort", "\\mathsf{Name}"),
@@ -278,9 +279,10 @@ fun lookup_word_symbol w =
 (* Operator/UTF-8 symbol lookup table ordered by longest match first *)
 val utf8_operators : (string * string * string * string) list = [
   ("\226\136\131!",     "#item-4.05", "4.05: Exists and unique quantifier", "\\exists!"),
-  ("\240\157\152\155",  "#item-3.72", "3.72: Base NBG/MK Theory T", "\\mathcal{T}"),
-  ("\240\157\152\141",  "#item-3.73", "3.73: Strengthened System F", "\\mathcal{F}"),
-  ("\240\157\152\152",  "#item-5.01", "5.01: Arithmetic Base Theory Q", "\\mathcal{Q}"),
+  ("\240\157\152\155",  "#item-3.72", "3.72: Recursively Enumerable Base Class Theory T", "\\mathcal{T}"),
+  ("\240\157\152\141",  "#item-3.73", "3.73: Non-r.e. Henkin-Complete Extension F", "\\mathcal{F}"),
+  ("\240\157\152\140",  "#item-5.01", "5.01: Elementary Metatheory E in {I\\Sigma_1, T, NBG, MK}", "\\mathcal{E}"),
+  ("\240\157\152\152",  "#item-5.01", "5.01: Elementary Metatheory E in {I\\Sigma_1, T, NBG, MK}", "\\mathcal{E}"),
   ("\240\157\152\158",  "#item-4.01", "4.01: Arbitrary Theory W", "\\mathcal{W}"),
   ("\240\157\146\171",  "#item-3.13", "3.13: Powerclass / Exponent operator", "\\mathcal{P}"),
   ("\226\159\183",      "#item-1.12", "1.12: Logical equivalence", "\\longleftrightarrow"),
@@ -985,7 +987,7 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "        </div>\n" ^
 "        <div class=\"control-group\">\n" ^
 "          <span class=\"control-label\">Interpretation:</span>\n" ^
-"          <button id=\"btn-membership\" class=\"toggle-btn active\" onclick=\"setRelMode('membership')\">1. Meaning in Model inside NBG (\226\136\136)</button>\n" ^
+"          <button id=\"btn-membership\" class=\"toggle-btn active\" onclick=\"setRelMode('membership')\">1. Explicit Term Interpretation / Valuation (\206\188_A in NBG/MK) (\226\136\136)</button>\n" ^
 "          <button id=\"btn-typing\" class=\"toggle-btn\" onclick=\"setRelMode('typing')\">2. Checkable / Executable Code in CakeML &amp; PolyML (:)</button>\n" ^
 "        </div>\n" ^
 "      </div>\n" ^
