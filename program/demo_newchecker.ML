@@ -2828,7 +2828,7 @@ and TheoryTerm_upp (st:pp_state) (th:TheoryTerm) : string = (
   case th of
     Fau => sFau
   | Tau => sTau
-  | Qau => sQau
+  | Qau => sEau
 )
 (*
 datatype 'a Code =
