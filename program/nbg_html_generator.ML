@@ -1,0 +1,780 @@
+(**
+  set_theory_prover/program/nbg_html_generator.ML
+  Direct SML HTML, Unicode & JSON Generator for Obelisk Variant 2:
+  Higher-Order / Formulas-as-Types NBG Library (`verified_theorems.ML`).
+
+  IMPORTANT POLICY (CAPSLOCK RULE):
+    - LaTeX and Unicode formula texts MUST NEVER be changed by AI processes directly!
+    - Everything inside `obeliskproofassistant.github.io/generated/` is produced
+      exclusively by running `.ML` scripts in `set_theory_prover`.
+    - All symbols and types inside both Unicode and LaTeX formulas are made
+      clickable ALGORITHMICALLY in this `.ML` file, linking directly to their
+      canonical definitions/axioms in `manual.html#item-X.YY`.
+    - Tables are organized as "a table inside of a table":
+      * External section table: 2 columns (`num` of the entity | vertical entity table).
+      * Internal entity table: organized vertically (Column 1 = field name, Column 2 = field value).
+    - Unicode formula view is the default across all generated pages.
+**)
+
+use "dependent_syntax.ML";
+use "dependent_eval.ML";
+use "dependent_typechecker.ML";
+use "verified_theorems.ML";
+
+fun str_replace target replacement s =
+  let
+    val tlen = String.size target
+    val slen = String.size s
+    fun loop i acc =
+      if i > slen - tlen then
+        String.concat (List.rev (String.extract(s, i, NONE) :: acc))
+      else if String.substring(s, i, tlen) = target then
+        loop (i + tlen) (replacement :: acc)
+      else
+        loop (i + 1) (String.str (String.sub(s, i)) :: acc)
+  in
+    if tlen = 0 then s else loop 0 []
+  end;
+
+fun html_escape s =
+  let
+    fun esc #"&" = "&amp;"
+      | esc #"<" = "&lt;"
+      | esc #">" = "&gt;"
+      | esc #"\"" = "&quot;"
+      | esc c = String.str c
+  in
+    String.translate esc s
+  end;
+
+fun json_escape s =
+  let
+    fun esc #"\"" = "\\\""
+      | esc #"\\" = "\\\\"
+      | esc #"\n" = "\\n"
+      | esc #"\r" = "\\r"
+      | esc #"\t" = "\\t"
+      | esc c =
+          if Char.ord c < 32 then ""
+          else String.str c
+  in
+    String.translate esc s
+  end;
+
+val word_symbols : (string * string * string * string) list = [
+  ("valOf",          "#item-3.25", "3.25: Evaluation of a function/family (valOf)", "\\mathsf{valOf}"),
+  ("Model",          "#item-3.50", "3.50: Set-theoretic models (Model)", "\\mathrm{Model}"),
+  ("Class",          "#item-2.01", "2.01 / 3.01: Class sort (Morse-Kelley / NBG)", "\\mathsf{Class}"),
+  ("Set",            "#item-3.02", "3.02: Set sort (elements of V)", "\\mathsf{Set}"),
+  ("set",            "#item-3.02", "3.02: Is a set predicate", "\\mathsf{set}"),
+  ("proper",         "#item-3.03", "3.03: Is a proper class predicate", "\\mathsf{proper}"),
+  ("V",              "#item-3.05", "3.05: Universal class V", "\\mathbf{V}"),
+  ("Tr",             "#item-3.15", "3.15: Transitivity predicate (Tr)", "\\mathrm{Tr}"),
+  ("Ord",            "#item-3.16", "3.16: Ordinality predicate (Ord)", "\\mathrm{Ord}"),
+  ("On",             "#item-3.17", "3.17: Class of all ordinal sets (On)", "\\mathbf{On}"),
+  ("Dom",            "#item-3.21", "3.21: Domain of a class (Dom)", "\\mathrm{Dom}"),
+  ("IF",             "#item-3.22", "3.22: Conditional class IF-THEN-ELSE-FI", "\\mathbf{IF}"),
+  ("THEN",           "#item-3.22", "3.22: Conditional class IF-THEN-ELSE-FI", "\\mathbf{THEN}"),
+  ("ELSE",           "#item-3.22", "3.22: Conditional class IF-THEN-ELSE-FI", "\\mathbf{ELSE}"),
+  ("FI",             "#item-3.22", "3.22: Conditional class IF-THEN-ELSE-FI", "\\mathbf{FI}"),
+  ("simple_if",      "#item-3.23", "3.23: Simple conditional class (simple_if)", "\\mathsf{simple\\_if}"),
+  ("if_dep",         "#item-3.24", "3.24: Dependent conditional class (if_dep)", "\\mathsf{if\\_dep}"),
+  ("singleton",      "#item-3.27", "3.27: Has exactly one element predicate", "\\mathsf{singleton}"),
+  ("set-valued",     "#item-3.28", "3.28: Is set-valued predicate", "\\mathsf{set\\text{-}valued}"),
+  ("concentrated",   "#item-3.29", "3.29: Has concentrated set values predicate", "\\mathsf{concentrated}"),
+  ("flat",           "#item-3.30", "3.30: Has flat proper values predicate", "\\mathsf{flat}"),
+  ("family",         "#item-3.31", "3.31: Is a family predicate", "\\mathsf{family}"),
+  ("Family",         "#item-3.31", "3.31: Family sort", "\\mathsf{Family}"),
+  ("class-function", "#item-3.32", "3.32: Is a class-function predicate", "\\mathsf{class\\text{-}function}"),
+  ("injective",      "#item-3.33", "3.33: Is injective predicate", "\\mathsf{injective}"),
+  ("function",       "#item-3.34", "3.34: Is a function predicate", "\\mathsf{function}"),
+  ("Func",           "#item-3.34", "3.34: Function sort", "\\mathsf{Func}"),
+  ("semi-singleton", "#item-3.35", "3.35: Has at most one element predicate", "\\mathsf{semi\\text{-}singleton}"),
+  ("sss",            "#item-3.36", "3.36: Is a semi-singleton subclass relation", "\\mathsf{sss}"),
+  ("Hereditary",     "#item-3.44", "3.44: Is hereditary predicate", "\\mathsf{Hereditary}"),
+  ("Powerful",       "#item-3.45", "3.45: Is powerful predicate", "\\mathsf{Powerful}"),
+  ("Pairful",        "#item-3.46", "3.46: Is pairful predicate", "\\mathsf{Pairful}"),
+  ("Tight",          "#item-3.47", "3.47: Is tight predicate", "\\mathsf{Tight}"),
+  ("mark",           "#item-3.51", "3.51: Dunaev class-list mark operator (mark)", "\\mathrm{mark}"),
+  ("pr1",            "#item-3.77", "3.77: First projection of Dunaev pair (pr1)", "\\mathrm{pr}_1"),
+  ("pr2",            "#item-3.78", "3.78: Second projection of Dunaev pair (pr2)", "\\mathrm{pr}_2"),
+  ("fst",            "#item-3.38", "3.38: First projection of Sigma pair (fst)", "\\mathsf{fst}"),
+  ("snd",            "#item-3.38", "3.38: Second projection of Sigma pair (snd)", "\\mathsf{snd}"),
+  ("refl",           "#item-3.10", "3.10: Reflexivity witness of identity type (refl)", "\\mathsf{refl}"),
+  ("choice",         "#item-3.66", "3.66: Global choice operator (choice)", "\\mathsf{choice}"),
+  ("SuccOrd",        "#item-3.55", "3.55: Ordinal successor x U {x} (SuccOrd)", "\\mathsf{SuccOrd}"),
+  ("CardOf",         "#item-3.64", "3.64: Cardinality assignment operator (CardOf)", "\\mathsf{CardOf}"),
+  ("Ind",            "#item-3.55", "3.55: Is inductive predicate (Ind)", "\\mathrm{Ind}"),
+  ("Card",           "#item-3.64", "3.64: Is cardinal predicate (Card)", "\\mathrm{Card}"),
+  ("universe",       "#item-3.68", "3.68: Is a Grothendieck/Tarski universe predicate", "\\mathsf{universe}"),
+  ("Universe",       "#item-3.68", "3.68: Is a Grothendieck/Tarski universe predicate", "\\mathsf{Universe}"),
+  ("Prop",           "#item-1.01", "1.01: Universe of Propositions (Prop)", "\\mathsf{Prop}"),
+  ("Nat",            "#item-3.50", "3.50: Natural numbers sort (Nat)", "\\mathsf{Nat}"),
+  ("Type",           "#item-4.01", "4.01: Kernel Type sort", "\\mathsf{Type}")
+];
+
+fun lookup_word_symbol w =
+  let
+    fun find [] = NONE
+      | find ((sym, href, title, ltx) :: rest) =
+          if sym = w then SOME (href, title, ltx)
+          else find rest
+  in
+    find word_symbols
+  end;
+
+val utf8_operators : (string * string * string * string) list = [
+  ("\226\136\131!",     "#item-4.05", "4.05: Exists and unique quantifier", "\\exists!"),
+  ("\240\157\146\171",  "#item-3.13", "3.13: Powerclass / Exponent operator", "\\mathcal{P}"),
+  ("\226\159\183",      "#item-1.12", "1.12: Logical equivalence", "\\longleftrightarrow"),
+  ("\226\134\146",      "#item-1.01", "1.01: Logical implication", "\\rightarrow"),
+  ("\226\136\167",      "#item-1.03", "1.03: Logical conjunction", "\\land"),
+  ("\226\136\168",      "#item-1.06", "1.06: Logical disjunction", "\\lor"),
+  ("\226\138\165",      "#item-1.10", "1.10: Logical falsity (bottom)", "\\bot"),
+  ("\226\138\164",      "#item-1.11", "1.11: Logical truth (top)", "\\top"),
+  ("\226\136\128",      "#item-2.02", "2.02: Universal quantifier", "\\forall"),
+  ("\226\136\131",      "#item-2.03", "2.03: Existential quantifier", "\\exists"),
+  ("\226\136\136",      "#item-3.01", "3.01: Class membership relation", "\\in"),
+  ("\226\138\134",      "#item-3.06", "3.06: Subclass relation", "\\subseteq"),
+  ("\226\136\133",      "#item-3.04", "3.04: Empty set", "\\emptyset"),
+  ("\226\139\131",      "#item-3.19", "3.19: Unary union of a class", "\\bigcup"),
+  ("\226\139\130",      "#item-3.20", "3.20: Unary intersection of a class", "\\bigcap"),
+  ("\226\136\170",      "#item-3.53", "3.53: Binary union", "\\cup"),
+  ("\226\136\169",      "#item-3.54", "3.54: Binary intersection", "\\cap"),
+  ("\206\163",          "#item-3.38", "3.38: Dependent sum (Sigma)", "\\Sigma"),
+  ("\206\160",          "#item-3.39", "3.39: Dependent product (Pi)", "\\Pi"),
+  ("\206\187",          "#item-3.39", "3.39: Lambda abstraction", "\\lambda"),
+  ("\207\137",          "#item-3.56", "3.56: Smallest inductive ordinal (omega)", "\\omega"),
+  ("\194\172",          "#item-1.09", "1.09: Logical negation", "\\neg"),
+  ("=",                 "#item-3.10", "3.10: Extensional equality", "=")
+];
+
+fun match_prefix_list s i [] = NONE
+  | match_prefix_list s i ((pat, href, title, ltx) :: rest) =
+      let
+        val plen = String.size pat
+        val slen = String.size s
+      in
+        if i + plen <= slen andalso String.substring(s, i, plen) = pat then
+          SOME (plen, pat, href, title, ltx)
+        else
+          match_prefix_list s i rest
+      end;
+
+fun linkify_unicode_html_base base_href s =
+  let
+    val len = String.size s
+    fun find_char ch j =
+      if j >= len then len
+      else if String.sub(s, j) = ch then j + 1
+      else find_char ch (j + 1)
+    fun read_ident j =
+      if j >= len then j
+      else
+        let val c = String.sub(s, j)
+        in
+          if Char.isAlphaNum c orelse c = #"_" then read_ident (j + 1)
+          else j
+        end
+    fun wrap_link href title txt =
+      "<a href=\"" ^ base_href ^ href ^ "\" class=\"sym-link\" title=\"" ^ title ^ "\">" ^ txt ^ "</a>"
+    fun loop i acc =
+      if i >= len then String.concat (List.rev acc)
+      else
+        let val c = String.sub(s, i)
+        in
+          if c = #"<" then
+            let val next_i = find_char #">" (i + 1)
+            in loop next_i (String.substring(s, i, next_i - i) :: acc) end
+          else if c = #"&" then
+            let val next_i = find_char #";" (i + 1)
+            in loop next_i (String.substring(s, i, next_i - i) :: acc) end
+          else if Char.isAlpha c orelse c = #"_" then
+            let
+              val next_i = read_ident (i + 1)
+              val word = String.substring(s, i, next_i - i)
+            in
+              case lookup_word_symbol word of
+                  SOME (href, title, _) => loop next_i (wrap_link href title word :: acc)
+                | NONE => loop next_i (word :: acc)
+            end
+          else
+            case match_prefix_list s i utf8_operators of
+                SOME (plen, pat, href, title, _) =>
+                  loop (i + plen) (wrap_link href title pat :: acc)
+              | NONE =>
+                  loop (i + 1) (String.str c :: acc)
+        end
+  in
+    loop 0 []
+  end;
+
+val utf8_non_link_latex : (string * string) list = [
+  ("\226\159\168", "\\langle "),
+  ("\226\159\169", "\\rangle ")
+];
+
+fun match_non_link_latex s i [] = NONE
+  | match_non_link_latex s i ((pat, ltx) :: rest) =
+      let
+        val plen = String.size pat
+        val slen = String.size s
+      in
+        if i + plen <= slen andalso String.substring(s, i, plen) = pat then
+          SOME (plen, ltx)
+        else
+          match_non_link_latex s i rest
+      end;
+
+fun to_latex_linked_base base_href s =
+  let
+    val len = String.size s
+    fun read_ident j =
+      if j >= len then j
+      else
+        let val c = String.sub(s, j)
+        in
+          if Char.isAlphaNum c orelse c = #"_" then read_ident (j + 1)
+          else j
+        end
+    fun wrap_href href ltx =
+      "\\href{" ^ base_href ^ href ^ "}{" ^ ltx ^ "} "
+    fun loop i acc =
+      if i >= len then String.concat (List.rev acc)
+      else
+        let val c = String.sub(s, i)
+        in
+          if Char.isAlpha c orelse c = #"_" then
+            let
+              val next_i = read_ident (i + 1)
+              val word = String.substring(s, i, next_i - i)
+            in
+              case lookup_word_symbol word of
+                  SOME (href, _, ltx) => loop next_i (wrap_href href ltx :: acc)
+                | NONE =>
+                    let val escaped_word = str_replace "_" "\\_" word
+                    in loop next_i (escaped_word :: acc) end
+            end
+          else
+            case match_non_link_latex s i utf8_non_link_latex of
+                SOME (plen, ltx) => loop (i + plen) (ltx :: acc)
+              | NONE =>
+                  case match_prefix_list s i utf8_operators of
+                      SOME (plen, _, href, _, ltx) =>
+                        loop (i + plen) (wrap_href href ltx :: acc)
+                    | NONE =>
+                        let
+                          val ltx_char =
+                            case c of
+                                #"{" => "\\{"
+                              | #"}" => "\\}"
+                              | #"_" => "\\_"
+                              | #"|" => " \\mid "
+                              | #"&" => "\\&"
+                              | #"%" => "\\%"
+                              | #"#" => "\\#"
+                              | _    => String.str c
+                        in
+                          loop (i + 1) (ltx_char :: acc)
+                        end
+        end
+  in
+    loop 0 []
+  end;
+
+(* Pretty-print DependentSyntax.Term into mathematical Unicode notation *)
+local
+  open DependentSyntax
+in
+  fun term_to_unicode (t: Term) : string =
+    case t of
+        Universe i => "Type_" ^ Int.toString i
+      | TProp => "Prop"
+      | TSet => "Set"
+      | TClass => "Class"
+      | TNat => "Nat"
+      | Var x => x
+      | Const "EmptySet" => "\226\136\133"
+      | Const "omega" => "\207\137"
+      | Const "False" => "\226\138\165"
+      | Const "false" => "\226\138\165"
+      | Const "True" => "\226\138\164"
+      | Const "true" => "\226\138\164"
+      | Const c => c
+      | NatLit n => Int.toString n
+      | Succ n => "succ(" ^ term_to_unicode n ^ ")"
+      | Id (TProp, App (App (Const "In", x), y), Const "true") =>
+          "(" ^ term_to_unicode x ^ " \226\136\136 " ^ term_to_unicode y ^ ")"
+      | Id (TProp, App (App (Const "Subset", x), y), Const "true") =>
+          "(" ^ term_to_unicode x ^ " \226\138\134 " ^ term_to_unicode y ^ ")"
+      | Id (TProp, App (Const "Set", x), Const "true") =>
+          "set(" ^ term_to_unicode x ^ ")"
+      | Id (TProp, App (Const "Proper", x), Const "true") =>
+          "proper(" ^ term_to_unicode x ^ ")"
+      | Id (TProp, App (Const "Ord", x), Const "true") =>
+          "Ord(" ^ term_to_unicode x ^ ")"
+      | Id (TProp, App (Const "Trans", x), Const "true") =>
+          "Tr(" ^ term_to_unicode x ^ ")"
+      | Id (TProp, App (Const "Ind", x), Const "true") =>
+          "Ind(" ^ term_to_unicode x ^ ")"
+      | Id (TProp, App (Const "Func", x), Const "true") =>
+          "function(" ^ term_to_unicode x ^ ")"
+      | Id (_, x, y) =>
+          "(" ^ term_to_unicode x ^ " = " ^ term_to_unicode y ^ ")"
+      | Pi ("_", a, Const "False") =>
+          "\194\172" ^ term_to_unicode a
+      | Pi ("_", a, b) =>
+          "(" ^ term_to_unicode a ^ " \226\134\146 " ^ term_to_unicode b ^ ")"
+      | Pi (x, a, b) =>
+          "\226\136\128(" ^ x ^ ":" ^ term_to_unicode a ^ "), " ^ term_to_unicode b
+      | Sigma ("_", a, b) =>
+          "(" ^ term_to_unicode a ^ " \226\136\167 " ^ term_to_unicode b ^ ")"
+      | Sigma (x, a, b) =>
+          "\226\136\131(" ^ x ^ ":" ^ term_to_unicode a ^ "), " ^ term_to_unicode b
+      | Refine (x, a, p) =>
+          "{" ^ x ^ ":" ^ term_to_unicode a ^ " | " ^ term_to_unicode p ^ "}"
+      | Lam (x, a, body) =>
+          "(\206\187(" ^ x ^ ":" ^ term_to_unicode a ^ "). " ^ term_to_unicode body ^ ")"
+      | Pair (e1, e2) =>
+          "\226\159\168" ^ term_to_unicode e1 ^ ", " ^ term_to_unicode e2 ^ "\226\159\169"
+      | Fst e => "fst(" ^ term_to_unicode e ^ ")"
+      | Snd e => "snd(" ^ term_to_unicode e ^ ")"
+      | Refl x => "refl(" ^ term_to_unicode x ^ ")"
+      | NatRec (p, b, s, tr) =>
+          "nat_rec(" ^ term_to_unicode p ^ ", " ^ term_to_unicode b ^ ", " ^ term_to_unicode s ^ ", " ^ term_to_unicode tr ^ ")"
+      | Let (x, ty, e1, e2) =>
+          "let " ^ x ^ ":" ^ term_to_unicode ty ^ " = " ^ term_to_unicode e1 ^ " in " ^ term_to_unicode e2
+      | App (Const "Power", x) => "\240\157\146\171(" ^ term_to_unicode x ^ ")"
+      | App (Const "Union", x) => "\226\139\131(" ^ term_to_unicode x ^ ")"
+      | App (Const "Inter", x) => "\226\139\130(" ^ term_to_unicode x ^ ")"
+      | App (Const "Singleton", x) => "{" ^ term_to_unicode x ^ "}"
+      | App (Const "DunaevPr1", x) => "pr1(" ^ term_to_unicode x ^ ")"
+      | App (Const "DunaevPr2", x) => "pr2(" ^ term_to_unicode x ^ ")"
+      | App (Const "Card", x) => "Card(" ^ term_to_unicode x ^ ")"
+      | App (Const "CardOf", x) => "CardOf(" ^ term_to_unicode x ^ ")"
+      | App (Const "Universe", x) => "universe(" ^ term_to_unicode x ^ ")"
+      | App (Const "SuccOrd", x) => "SuccOrd(" ^ term_to_unicode x ^ ")"
+      | App (Const "choice", x) => "choice(" ^ term_to_unicode x ^ ")"
+      | App (App (Const "BinUnion", a), b) => "(" ^ term_to_unicode a ^ " \226\136\170 " ^ term_to_unicode b ^ ")"
+      | App (App (Const "BinInter", a), b) => "(" ^ term_to_unicode a ^ " \226\136\169 " ^ term_to_unicode b ^ ")"
+      | App (App (Const "UPair", a), b) => "{" ^ term_to_unicode a ^ ", " ^ term_to_unicode b ^ "}"
+      | App (App (Const "DunaevPair", a), b) => "(" ^ term_to_unicode a ^ ", " ^ term_to_unicode b ^ ")"
+      | App (App (Const "Pair", a), b) => "(" ^ term_to_unicode a ^ ", " ^ term_to_unicode b ^ ")"
+      | App (e1, e2) => "(" ^ term_to_unicode e1 ^ " " ^ term_to_unicode e2 ^ ")"
+end;
+
+fun pad3 (n: int) : string =
+  if n < 10 then "00" ^ Int.toString n
+  else if n < 100 then "0" ^ Int.toString n
+  else Int.toString n;
+
+fun wrap_dual_colons s =
+  str_replace ":" "<span class=\"set-rel\"><span class=\"rel-colon\">:</span><span class=\"rel-in\">\226\136\136</span></span>" s;
+
+fun nbg_section_for_id (id: int) =
+  if id <= 19 then
+    ("nbg-sec-1", "1. Propositional &amp; Constructive Logic (NBG-001&ndash;NBG-019)",
+     "Constructive lambda-term proofs of propositional axiom schemas and foundational combinators.")
+  else if id <= 30 then
+    ("nbg-sec-2", "2. First-Order Quantification &amp; Identity Types (NBG-020&ndash;NBG-030)",
+     "Dependent product (Pi), dependent sum (Sigma), and Martin-L\195\182f identity type theorems.")
+  else if id <= 64 then
+    ("nbg-sec-3", "3. NBG/MK Set &amp; Class Foundations, Ordinals &amp; Dunaev Pairs (NBG-031&ndash;NBG-064)",
+     "Sethood, proper classes, Russell's paradox, ordinals, omega, Dunaev tagged pairs, cardinals, and Tarski universes.")
+  else
+    ("nbg-sec-4", "4. Extended Set-Theoretic Algebra, Families &amp; Dependent Projections (NBG-065&ndash;NBG-100)",
+     "Derived theorems for unions, intersections, singletons, unordered pairs, Sigma/Pi projections, and Dunaev beta-laws.");
+
+fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
+  let
+    val id = #id th
+    val num_str = "NBG-" ^ pad3 id
+    val name = #name th
+    val stmt = #statement th
+    val prog = #proofProgram th
+    val pkind = VerifiedTheorems.proofKind th
+    val (kind_label, b_class) =
+      case pkind of
+          VerifiedTheorems.Derived => ("Derived Theorem (Constructive \206\187-Proof)", "badge-theorem")
+        | VerifiedTheorems.Definitional => ("Conservative Definition", "badge-def")
+        | VerifiedTheorems.Axiomatic => ("Irreducible MK/NBG Axiom", "badge-axiom")
+    val ver_status =
+      case VerifiedTheorems.verifyTheorem th of
+          VerifiedTheorems.Verified _ => "<span class=\"ansi-bold-green\">\226\156\148 Mechanically Type-Checked (DependentTypeChecker.check)</span>"
+        | VerifiedTheorems.VerificationFailed {error, ...} => "<span class=\"ansi-bold-red\">FAILED: " ^ html_escape error ^ "</span>"
+    val stmt_uni = term_to_unicode stmt
+    val prog_uni = term_to_unicode prog
+    val stmt_html = linkify_unicode_html_base "manual.html" (wrap_dual_colons (html_escape stmt_uni))
+    val stmt_latex = to_latex_linked_base "manual.html" stmt_uni
+    val prog_html = linkify_unicode_html_base "manual.html" (wrap_dual_colons (html_escape prog_uni))
+    val prog_latex = to_latex_linked_base "manual.html" prog_uni
+    val raw_ast = html_escape (DependentSyntax.termToString stmt)
+  in
+    "      <tr id=\"item-" ^ num_str ^ "\" class=\"external-row\">\n" ^
+    "        <td class=\"external-num\"><a href=\"#item-" ^ num_str ^ "\" class=\"num-anchor\">" ^ num_str ^ "</a></td>\n" ^
+    "        <td class=\"external-entity\">\n" ^
+    "          <table class=\"internal-entity-table\">\n" ^
+    "            <tbody>\n" ^
+    "            <tr>\n" ^
+    "              <th class=\"field-name\">Identifier</th>\n" ^
+    "              <td class=\"field-value entry-title-cell\"><code>" ^ html_escape name ^ "</code></td>\n" ^
+    "            </tr>\n" ^
+    "            <tr>\n" ^
+    "              <th class=\"field-name\">Classification</th>\n" ^
+    "              <td class=\"field-value\"><span class=\"badge " ^ b_class ^ "\">" ^ kind_label ^ "</span></td>\n" ^
+    "            </tr>\n" ^
+    "            <tr>\n" ^
+    "              <th class=\"field-name\">Statement (Type)</th>\n" ^
+    "              <td class=\"field-value formula-cell\">\n" ^
+    "                <div class=\"formula-unicode\">" ^ stmt_html ^ "</div>\n" ^
+    "                <div class=\"formula-latex\">\\(" ^ stmt_latex ^ "\\)</div>\n" ^
+    "              </td>\n" ^
+    "            </tr>\n" ^
+    "            <tr>\n" ^
+    "              <th class=\"field-name\">Proof Program</th>\n" ^
+    "              <td class=\"field-value formula-cell\">\n" ^
+    "                <div class=\"formula-unicode\">" ^ prog_html ^ "</div>\n" ^
+    "                <div class=\"formula-latex\">\\(" ^ prog_latex ^ "\\)</div>\n" ^
+    "              </td>\n" ^
+    "            </tr>\n" ^
+    "            <tr>\n" ^
+    "              <th class=\"field-name\">SML Kernel AST</th>\n" ^
+    "              <td class=\"field-value proof-cell\"><code>" ^ raw_ast ^ "</code></td>\n" ^
+    "            </tr>\n" ^
+    "            <tr>\n" ^
+    "              <th class=\"field-name\">Verification</th>\n" ^
+    "              <td class=\"field-value proof-cell\">" ^ ver_status ^ "</td>\n" ^
+    "            </tr>\n" ^
+    "            </tbody>\n" ^
+    "          </table>\n" ^
+    "        </td>\n" ^
+    "      </tr>\n"
+  end;
+
+fun group_nbg_theorems thms =
+  let
+    fun add_to_sec sec_id sec_title sec_desc row [] =
+          [(sec_id, sec_title, sec_desc, [row])]
+      | add_to_sec sec_id sec_title sec_desc row ((id, t, d, rows) :: rest) =
+          if id = sec_id then (id, t, d, rows @ [row]) :: rest
+          else (id, t, d, rows) :: add_to_sec sec_id sec_title sec_desc row rest
+    fun loop [] acc = acc
+      | loop (th :: rest) acc =
+          let
+            val (sec_id, sec_title, sec_desc) = nbg_section_for_id (#id th)
+            val row_html = render_nbg_row th
+          in
+            loop rest (add_to_sec sec_id sec_title sec_desc row_html acc)
+          end
+  in
+    loop thms []
+  end;
+
+fun render_nbg_sections grouped =
+  let
+    fun render_one (sec_id, sec_title, sec_desc, rows) =
+      "  <section class=\"manual-section\" id=\"" ^ sec_id ^ "\">\n" ^
+      "    <div class=\"section-header\">\n" ^
+      "      <h2>" ^ sec_title ^ "</h2>\n" ^
+      "      <p class=\"section-desc\">" ^ sec_desc ^ "</p>\n" ^
+      "    </div>\n" ^
+      "    <div class=\"table-container\">\n" ^
+      "      <table class=\"section-external-table\">\n" ^
+      "        <thead>\n" ^
+      "          <tr>\n" ^
+      "            <th class=\"col-num\">Num</th>\n" ^
+      "            <th class=\"col-entity\">NBG Formulas-as-Types Record (Vertical Field Table)</th>\n" ^
+      "          </tr>\n" ^
+      "        </thead>\n" ^
+      "        <tbody>\n" ^
+      String.concat rows ^
+      "        </tbody>\n" ^
+      "      </table>\n" ^
+      "    </div>\n" ^
+      "  </section>\n"
+  in
+    String.concat (List.map render_one grouped)
+  end;
+
+fun thm_to_json (th: VerifiedTheorems.TheoremRecord) =
+  let
+    val id = #id th
+    val num_str = "NBG-" ^ pad3 id
+    val name = #name th
+    val stmt_uni = term_to_unicode (#statement th)
+    val prog_uni = term_to_unicode (#proofProgram th)
+    val kind_str = VerifiedTheorems.proofKindName (VerifiedTheorems.proofKind th)
+  in
+    "    {\n" ^
+    "      \"id\": " ^ Int.toString id ^ ",\n" ^
+    "      \"num\": \"" ^ json_escape num_str ^ "\",\n" ^
+    "      \"name\": \"" ^ json_escape name ^ "\",\n" ^
+    "      \"kind\": \"" ^ json_escape kind_str ^ "\",\n" ^
+    "      \"statement_unicode\": \"" ^ json_escape stmt_uni ^ "\",\n" ^
+    "      \"proof_unicode\": \"" ^ json_escape prog_uni ^ "\",\n" ^
+    "      \"statement_ast\": \"" ^ json_escape (DependentSyntax.termToString (#statement th)) ^ "\"\n" ^
+    "    }"
+  end;
+
+fun write_file path content =
+  let
+    val out = TextIO.openOut path
+    val _ = TextIO.output (out, content)
+    val _ = TextIO.closeOut out
+  in
+    ()
+  end;
+
+fun write_both rel_path content =
+  let
+    val _ = write_file ("../../obeliskproofassistant.github.io/generated/" ^ rel_path) content
+    val _ = (write_file ("/botworkspace/obeliskproofassistant.github.io/generated/" ^ rel_path) content handle _ => ())
+  in
+    ()
+  end;
+
+val _ =
+  let
+    val counts = VerifiedTheorems.countProofKinds ()
+    val (verified_cnt, total_cnt) = VerifiedTheorems.countVerified ()
+    val stats_summary =
+      Int.toString verified_cnt ^ "/" ^ Int.toString total_cnt ^ " Mechanically Type-Checked Records (" ^
+      Int.toString (#derived counts) ^ " Derived Constructive Theorems, " ^
+      Int.toString (#definitional counts) ^ " Conservative Definitions, " ^
+      Int.toString (#axiomatic counts) ^ " Irreducible MK/NBG Axioms)."
+
+    val grouped = group_nbg_theorems VerifiedTheorems.allTheorems
+    val body_html = render_nbg_sections grouped
+
+    fun make_page (title_str, sub_str) =
+      "<!-- AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
+      "     Source files: set_theory_prover/program/dependent_syntax.ML,\n" ^
+      "                   set_theory_prover/program/dependent_eval.ML,\n" ^
+      "                   set_theory_prover/program/dependent_typechecker.ML,\n" ^
+      "                   set_theory_prover/program/verified_theorems.ML\n" ^
+      "     Generator:    set_theory_prover/program/nbg_html_generator.ML\n" ^
+      "     Regenerate:   cd /ramdisk/set_theory_prover/program && poly -q --use nbg_html_generator.ML\n" ^
+      "-->\n" ^
+      "<!DOCTYPE html>\n" ^
+      "<html lang=\"en\">\n" ^
+      "<head>\n" ^
+      "  <meta charset=\"UTF-8\">\n" ^
+      "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" ^
+      "  <title>" ^ title_str ^ "</title>\n" ^
+      "  <script>\n" ^
+      "    window.MathJax = {\n" ^
+      "      tex: {\n" ^
+      "        inlineMath: [['\\\\(', '\\\\)']],\n" ^
+      "        displayMath: [['\\\\[', '\\\\]']],\n" ^
+      "        packages: {'[+]': ['ams', 'noerrors', 'noundefined']}\n" ^
+      "      },\n" ^
+      "      startup: { typeset: true }\n" ^
+      "    };\n" ^
+      "  </script>\n" ^
+      "  <script id=\"MathJax-script\" async src=\"https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js\"></script>\n" ^
+      "  <style>\n" ^
+      "    :root {\n" ^
+      "      --bg-primary: #0b0f19;\n" ^
+      "      --bg-secondary: #111827;\n" ^
+      "      --bg-card: #1e293b;\n" ^
+      "      --text-primary: #f8fafc;\n" ^
+      "      --text-secondary: #94a3b8;\n" ^
+      "      --accent-blue: #38bdf8;\n" ^
+      "      --border-color: #334155;\n" ^
+      "    }\n" ^
+      "    * { box-sizing: border-box; }\n" ^
+      "    body {\n" ^
+      "      background-color: var(--bg-primary);\n" ^
+      "      color: var(--text-primary);\n" ^
+      "      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;\n" ^
+      "      margin: 0;\n" ^
+      "      padding: 0;\n" ^
+      "      line-height: 1.6;\n" ^
+      "    }\n" ^
+      "    header {\n" ^
+      "      background: linear-gradient(180deg, #1e293b 0%, #0b0f19 100%);\n" ^
+      "      border-bottom: 1px solid var(--border-color);\n" ^
+      "      padding: 1.75rem 2rem;\n" ^
+      "    }\n" ^
+      "    .header-inner { max-width: 100%; margin: 0 auto; }\n" ^
+      "    .nav-bar { display: flex; gap: 0.65rem; flex-wrap: wrap; margin-bottom: 1rem; }\n" ^
+      "    .nav-link {\n" ^
+      "      color: var(--accent-blue);\n" ^
+      "      text-decoration: none;\n" ^
+      "      font-size: 0.88rem;\n" ^
+      "      font-weight: 600;\n" ^
+      "      padding: 0.35rem 0.75rem;\n" ^
+      "      border: 1px solid rgba(56, 189, 248, 0.35);\n" ^
+      "      border-radius: 6px;\n" ^
+      "      background: rgba(56, 189, 248, 0.08);\n" ^
+      "    }\n" ^
+      "    .nav-link:hover { background: rgba(56, 189, 248, 0.2); }\n" ^
+      "    h1 { margin: 0 0 0.5rem 0; font-size: 1.85rem; color: #f8fafc; }\n" ^
+      "    .subtitle { color: var(--text-secondary); margin: 0 0 1.25rem 0; font-size: 0.98rem; }\n" ^
+      "    .controls-bar {\n" ^
+      "      display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center;\n" ^
+      "      background: var(--bg-secondary); border: 1px solid var(--border-color);\n" ^
+      "      padding: 0.9rem 1.25rem; border-radius: 0.75rem;\n" ^
+      "    }\n" ^
+      "    .control-group { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }\n" ^
+      "    .control-label {\n" ^
+      "      font-size: 0.82rem; font-weight: 700; text-transform: uppercase;\n" ^
+      "      letter-spacing: 0.05em; color: var(--text-secondary); margin-right: 0.25rem;\n" ^
+      "    }\n" ^
+      "    .toggle-btn {\n" ^
+      "      background: var(--bg-card); color: var(--text-secondary);\n" ^
+      "      border: 1px solid var(--border-color); padding: 0.45rem 0.9rem;\n" ^
+      "      border-radius: 0.5rem; cursor: pointer; font-size: 0.88rem; font-weight: 600;\n" ^
+      "    }\n" ^
+      "    .toggle-btn.active {\n" ^
+      "      background: rgba(56, 189, 248, 0.15); color: var(--accent-blue); border-color: var(--accent-blue);\n" ^
+      "    }\n" ^
+      "    main { max-width: 100%; margin: 1.5rem auto; padding: 0 2rem; }\n" ^
+      "    .manual-section { margin-bottom: 3rem; }\n" ^
+      "    .section-header h2 { font-size: 1.45rem; margin: 0 0 0.25rem 0; color: var(--accent-blue); }\n" ^
+      "    .section-desc { color: var(--text-secondary); margin: 0 0 1rem 0; font-size: 0.92rem; }\n" ^
+      "    .table-container {\n" ^
+      "      background: var(--bg-secondary); border: 1px solid var(--border-color);\n" ^
+      "      border-radius: 0.75rem; overflow-x: auto;\n" ^
+      "    }\n" ^
+      "    .section-external-table { width: 100%; border-collapse: collapse; text-align: left; }\n" ^
+      "    .section-external-table > thead > tr > th {\n" ^
+      "      background: var(--bg-card); color: var(--text-secondary); font-weight: 700;\n" ^
+      "      font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;\n" ^
+      "      padding: 0.85rem 1rem; border-bottom: 2px solid var(--border-color);\n" ^
+      "    }\n" ^
+      "    .col-num { width: 110px; text-align: center; }\n" ^
+      "    .external-row { border-bottom: 2px solid var(--border-color); }\n" ^
+      "    .external-num {\n" ^
+      "      width: 110px; vertical-align: top; text-align: center; padding: 1rem 0.75rem;\n" ^
+      "      background: rgba(15, 23, 42, 0.6); border-right: 1px solid var(--border-color);\n" ^
+      "      font-family: 'JetBrains Mono', monospace; font-size: 0.95rem; font-weight: 700;\n" ^
+      "    }\n" ^
+      "    .num-anchor {\n" ^
+      "      color: var(--accent-blue); text-decoration: none; padding: 0.25rem 0.5rem;\n" ^
+      "      border-radius: 4px; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.25);\n" ^
+      "    }\n" ^
+      "    .external-entity { padding: 0; vertical-align: top; }\n" ^
+      "    .internal-entity-table { width: 100%; border-collapse: collapse; }\n" ^
+      "    .internal-entity-table tr { border-bottom: 1px solid rgba(51, 65, 85, 0.6); }\n" ^
+      "    .internal-entity-table tr:last-child { border-bottom: none; }\n" ^
+      "    .internal-entity-table th.field-name {\n" ^
+      "      width: 165px; padding: 0.6rem 1rem; background: rgba(30, 41, 59, 0.45);\n" ^
+      "      color: var(--text-secondary); font-size: 0.78rem; font-weight: 700;\n" ^
+      "      text-transform: uppercase; letter-spacing: 0.04em;\n" ^
+      "      border-right: 1px solid rgba(51, 65, 85, 0.6); vertical-align: middle;\n" ^
+      "    }\n" ^
+      "    .internal-entity-table td.field-value { padding: 0.65rem 1rem; vertical-align: middle; }\n" ^
+      "    .entry-title-cell { font-weight: 600; color: #f8fafc; font-size: 0.98rem; }\n" ^
+      "    .formula-cell { font-family: 'JetBrains Mono', monospace; font-size: 0.95rem; overflow-x: auto; }\n" ^
+      "    .proof-cell { font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; color: #cbd5e1; }\n" ^
+      "    .badge {\n" ^
+      "      display: inline-block; padding: 0.2rem 0.6rem; border-radius: 9999px;\n" ^
+      "      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;\n" ^
+      "    }\n" ^
+      "    .badge-axiom { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }\n" ^
+      "    .badge-def { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }\n" ^
+      "    .badge-theorem { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }\n" ^
+      "    .ansi-bold-green { color: #4ade80; font-weight: 700; }\n" ^
+      "    .ansi-bold-red { color: #f87171; font-weight: 700; }\n" ^
+      "    a.sym-link {\n" ^
+      "      color: inherit; text-decoration: underline; text-decoration-style: dotted;\n" ^
+      "      text-decoration-color: rgba(56, 189, 248, 0.55); text-underline-offset: 3px;\n" ^
+      "    }\n" ^
+      "    a.sym-link:hover {\n" ^
+      "      background: rgba(56, 189, 248, 0.22); text-decoration-style: solid; text-decoration-color: #38bdf8;\n" ^
+      "    }\n" ^
+      "    body.mode-membership .rel-colon { display: none; }\n" ^
+      "    body.mode-membership .rel-in { display: inline; color: #f87171; font-weight: 700; }\n" ^
+      "    body.mode-typing .rel-colon { display: inline; }\n" ^
+      "    body.mode-typing .rel-in { display: none; }\n" ^
+      "    body.mode-unicode .formula-unicode { display: block; }\n" ^
+      "    body.mode-unicode .formula-latex { display: none; }\n" ^
+      "    body.mode-latex .formula-unicode { display: none; }\n" ^
+      "    body.mode-latex .formula-latex { display: block; font-size: 1.05rem; }\n" ^
+      "  </style>\n" ^
+      "</head>\n" ^
+      "<body class=\"mode-membership mode-unicode\">\n" ^
+      "  <header>\n" ^
+      "    <div class=\"header-inner\">\n" ^
+      "      <nav class=\"nav-bar\">\n" ^
+      "        <a class=\"nav-link\" href=\"../index.html\">&larr; Obelisk Portal</a>\n" ^
+      "        <a class=\"nav-link\" href=\"manual.html\">Complete Entity Database (1.01&ndash;5.02)</a>\n" ^
+      "        <a class=\"nav-link\" href=\"variant1.html\">Variant 1 (1st-Order Kernel)</a>\n" ^
+      "        <a class=\"nav-link\" href=\"variant2.html\">Variant 2 (Higher-Order NBG)</a>\n" ^
+      "        <a class=\"nav-link\" href=\"proofs.html\">Verified Theorems &amp; Rules</a>\n" ^
+      "        <a class=\"nav-link\" href=\"symbols.html\">Symbol &amp; Type Index</a>\n" ^
+      "        <a class=\"nav-link\" href=\"nbg_library.json\">NBG JSON DB</a>\n" ^
+      "        <a class=\"nav-link\" href=\"../repl.html\">Interactive REPL</a>\n" ^
+      "      </nav>\n" ^
+      "      <h1>" ^ title_str ^ "</h1>\n" ^
+      "      <p class=\"subtitle\">" ^ sub_str ^ "<br><strong>Live Kernel Audit:</strong> " ^ stats_summary ^ "</p>\n" ^
+      "      <div class=\"controls-bar\">\n" ^
+      "        <div class=\"control-group\">\n" ^
+      "          <span class=\"control-label\">Formula Display:</span>\n" ^
+      "          <button id=\"btn-unicode\" class=\"toggle-btn active\" onclick=\"setFormatMode('unicode')\">Unicode (Default)</button>\n" ^
+      "          <button id=\"btn-latex\" class=\"toggle-btn\" onclick=\"setFormatMode('latex')\">LaTeX (MathJax)</button>\n" ^
+      "        </div>\n" ^
+      "        <div class=\"control-group\">\n" ^
+      "          <span class=\"control-label\">Interpretation:</span>\n" ^
+      "          <button id=\"btn-membership\" class=\"toggle-btn active\" onclick=\"setRelMode('membership')\">1. Meaning in Model inside NBG (\226\136\136)</button>\n" ^
+      "          <button id=\"btn-typing\" class=\"toggle-btn\" onclick=\"setRelMode('typing')\">2. Checkable / Executable Code in CakeML &amp; PolyML (:)</button>\n" ^
+      "        </div>\n" ^
+      "      </div>\n" ^
+      "    </div>\n" ^
+      "  </header>\n" ^
+      "  <main>\n" ^
+      body_html ^
+      "  </main>\n" ^
+      "  <script>\n" ^
+      "    function setRelMode(mode) {\n" ^
+      "      document.body.classList.remove('mode-membership', 'mode-typing');\n" ^
+      "      document.body.classList.add('mode-' + mode);\n" ^
+      "      document.getElementById('btn-membership').classList.toggle('active', mode === 'membership');\n" ^
+      "      document.getElementById('btn-typing').classList.toggle('active', mode === 'typing');\n" ^
+      "    }\n" ^
+      "    function setFormatMode(mode) {\n" ^
+      "      document.body.classList.remove('mode-unicode', 'mode-latex');\n" ^
+      "      document.body.classList.add('mode-' + mode);\n" ^
+      "      document.getElementById('btn-unicode').classList.toggle('active', mode === 'unicode');\n" ^
+      "      document.getElementById('btn-latex').classList.toggle('active', mode === 'latex');\n" ^
+      "      if (mode === 'latex' && window.MathJax && window.MathJax.typesetPromise) {\n" ^
+      "        window.MathJax.typesetPromise();\n" ^
+      "      }\n" ^
+      "    }\n" ^
+      "  </script>\n" ^
+      "</body>\n" ^
+      "</html>\n"
+
+    val nbg_html = make_page (
+      "Obelisk NBG Formulas-as-Types Library (Variant 2)",
+      "Generated directly from <code>set_theory_prover/program/verified_theorems.ML</code> via <code>nbg_html_generator.ML</code>."
+    )
+    val v2_html = make_page (
+      "Variant 2: Higher-Order / Formulas-as-Types Proof Assistant (RoqC / Dependent NBG)",
+      "Formulas-as-types architecture where implications are function spaces, quantifiers are dependent products/sums (Pi/Sigma), and proofs are constructive lambda-terms checked by <code>DependentTypeChecker.check</code>."
+    )
+    val json_str =
+      "{\n" ^
+      "  \"_provenance\": \"AUTO-GENERATED by set_theory_prover/program/nbg_html_generator.ML from verified_theorems.ML. DO NOT EDIT BY AI OR HAND.\",\n" ^
+      "  \"generator\": \"set_theory_prover/program/nbg_html_generator.ML\",\n" ^
+      "  \"source\": \"set_theory_prover/program/verified_theorems.ML\",\n" ^
+      "  \"total_count\": " ^ Int.toString total_cnt ^ ",\n" ^
+      "  \"verified_count\": " ^ Int.toString verified_cnt ^ ",\n" ^
+      "  \"derived_count\": " ^ Int.toString (#derived counts) ^ ",\n" ^
+      "  \"definitional_count\": " ^ Int.toString (#definitional counts) ^ ",\n" ^
+      "  \"axiomatic_count\": " ^ Int.toString (#axiomatic counts) ^ ",\n" ^
+      "  \"theorems\": [\n" ^
+      String.concatWith ",\n" (List.map thm_to_json VerifiedTheorems.allTheorems) ^ "\n" ^
+      "  ]\n" ^
+      "}\n"
+
+    val _ = write_both "nbg_library.html" nbg_html
+    val _ = write_both "variant2.html" v2_html
+    val _ = write_both "nbg_library.json" json_str
+    val _ = print ("Successfully generated obeliskproofassistant.github.io/generated/{nbg_library.html,variant2.html,nbg_library.json} (" ^ stats_summary ^ ")\n")
+  in
+    ()
+  end;
+
+val _ = OS.Process.exit(OS.Process.success);

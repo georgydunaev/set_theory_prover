@@ -1,39 +1,56 @@
-(* ========================================================================= *)
-(* HTML & LaTeX Algorithmic Manual Generator for Obelisk Proof Assistant     *)
-(* Strictly SML'97 / PolyML / CakeML compatible (ASCII escapes only).        *)
-(* Generates obeliskproofassistant.github.io/generated/manual.html           *)
-(* ========================================================================= *)
+(**
+  set_theory_prover/program/html_generator.ML
+  Direct SML HTML, Unicode & JSON Entity Database Generator for Obelisk.
+
+  IMPORTANT POLICY (CAPSLOCK RULE):
+    - LaTeX and Unicode formula texts MUST NEVER be changed by AI processes directly!
+    - Everything inside `obeliskproofassistant.github.io/generated/` is produced
+      exclusively by running `.ML` scripts in `set_theory_prover`.
+    - All symbols and types inside both Unicode and LaTeX formulas (`valOf`,
+      `Model`, `Class`, `Set`, `Dom`, `Ord`, `On`, `Ind`, `Card`, `FV`, `Enc`,
+      `FFI`, `eval`, `\in`, `\subseteq`, `\forall`, `\exists`, `\Sigma`, `\Pi`,
+      `\mathcal{P}`, `\mathcal{T}`, `\mathcal{F}`, `\mathcal{Q}`, `\mathcal{W}`,
+      `\vdash`, etc.) are made clickable ALGORITHMICALLY in this `.ML` file.
+    - Tables are organized as "a table inside of a table":
+      * External section table: 2 columns (`num` of the entity | vertical entity table).
+      * Internal entity table: organized vertically (Column 1 = field name, Column 2 = field value).
+    - Unicode formula view is the default across all generated pages.
+**)
 
 use "newchecker.ML";
 
 fun str_replace target replacement s =
   let
-    val t_len = String.size target
-    val s_len = String.size s
+    val tlen = String.size target
+    val slen = String.size s
     fun loop i acc =
-      if i > s_len - t_len then
+      if i > slen - tlen then
         String.concat (List.rev (String.extract(s, i, NONE) :: acc))
-      else if String.substring(s, i, t_len) = target then
-        loop (i + t_len) (replacement :: acc)
+      else if String.substring(s, i, tlen) = target then
+        loop (i + tlen) (replacement :: acc)
       else
         loop (i + 1) (String.str (String.sub(s, i)) :: acc)
   in
-    if t_len = 0 then s else loop 0 []
+    if tlen = 0 then s else loop 0 []
   end;
 
 fun strip_ansi s =
   let
     val len = String.size s
-    fun find_m j =
-      if j >= len then len
-      else if String.sub(s, j) = #"m" then j + 1
-      else find_m (j + 1)
+    fun skip_esc i =
+      if i >= len then i
+      else if String.sub(s, i) = #"m" then i + 1
+      else skip_esc (i + 1)
     fun loop i acc =
-      if i >= len then String.concat (List.rev acc)
-      else if String.sub(s, i) = #"\027" then
-        loop (find_m (i + 1)) acc
+      if i >= len then String.implode (List.rev acc)
       else
-        loop (i + 1) (String.str (String.sub(s, i)) :: acc)
+        let
+          val c = String.sub(s, i)
+        in
+          if c = #"\027" then loop (skip_esc (i + 1)) acc
+          else if c = #"\r" then loop (i + 1) acc
+          else loop (i + 1) (c :: acc)
+        end
   in
     loop 0 []
   end;
@@ -41,32 +58,51 @@ fun strip_ansi s =
 fun strip_html_tags s =
   let
     val len = String.size s
-    fun find_gt j =
-      if j >= len then len
-      else if String.sub(s, j) = #">" then j + 1
-      else find_gt (j + 1)
+    fun skip_tag i =
+      if i >= len then i
+      else if String.sub(s, i) = #">" then i + 1
+      else skip_tag (i + 1)
     fun loop i acc =
-      if i >= len then String.concat (List.rev acc)
-      else if i + 54 <= len andalso String.substring(s, i, 54) = "<span class=\"set-rel\"><span class=\"rel-colon\">:</span>" then
-        loop (i + 54) (":" :: acc)
-      else if i + 33 <= len andalso String.substring(s, i, 33) = "<span class=\"rel-in\">\226\136\136</span>" then
-        loop (i + 33) acc
-      else if String.sub(s, i) = #"<" then
-        loop (find_gt (i + 1)) acc
+      if i >= len then String.implode (List.rev acc)
       else
-        loop (i + 1) (String.str (String.sub(s, i)) :: acc)
+        let
+          val c = String.sub(s, i)
+        in
+          if c = #"<" then loop (skip_tag (i + 1)) acc
+          else loop (i + 1) (c :: acc)
+        end
   in
     loop 0 []
   end;
 
+fun trim_spaces s =
+  let
+    val cs = String.explode s
+    fun drop_ws [] = []
+      | drop_ws (c :: rest) =
+          if c = #" " orelse c = #"\n" orelse c = #"\t" orelse c = #"\r"
+          then drop_ws rest
+          else c :: rest
+    val cs1 = drop_ws cs
+    val cs2 = List.rev (drop_ws (List.rev cs1))
+  in
+    String.implode cs2
+  end;
+
 fun clean_plain_text s =
-  strip_html_tags (strip_ansi s);
+  let
+    val s1 = str_replace "<span class=\"set-rel\"><span class=\"rel-colon\">:</span><span class=\"rel-in\">\226\136\136</span></span>" ":" s
+    val s2 = strip_html_tags (strip_ansi s1)
+  in
+    trim_spaces s2
+  end;
 
 fun html_escape s =
   let
     fun esc #"&" = "&amp;"
       | esc #"<" = "&lt;"
       | esc #">" = "&gt;"
+      | esc #"\"" = "&quot;"
       | esc c = String.str c
   in
     String.translate esc s
@@ -75,78 +111,56 @@ fun html_escape s =
 fun ansi_to_html s =
   let
     val len = String.size s
-    fun map_code "1;31" = "<span class=\"ansi-bold-red\">"
-      | map_code "1;32" = "<span class=\"ansi-bold-green\">"
-      | map_code "1;33" = "<span class=\"ansi-bold-yellow\">"
-      | map_code "1;34" = "<span class=\"ansi-bold-blue\">"
-      | map_code "1;35" = "<span class=\"ansi-bold-magenta\">"
-      | map_code "1;36" = "<span class=\"ansi-bold-cyan\">"
-      | map_code "1;91" = "<span class=\"ansi-bold-red\">"
-      | map_code "1;92" = "<span class=\"ansi-bold-green\">"
-      | map_code "1;93" = "<span class=\"ansi-bold-yellow\">"
-      | map_code "1;94" = "<span class=\"ansi-bold-blue\">"
-      | map_code "1;95" = "<span class=\"ansi-bold-magenta\">"
-      | map_code "1;96" = "<span class=\"ansi-bold-cyan\">"
-      | map_code "0;33" = "<span class=\"ansi-yellow\">"
-      | map_code "0;36" = "<span class=\"ansi-cyan\">"
-      | map_code "0;90" = "<span class=\"ansi-gray\">"
-      | map_code "0;91" = "<span class=\"ansi-light-red\">"
-      | map_code "0;92" = "<span class=\"ansi-light-green\">"
-      | map_code "0;93" = "<span class=\"ansi-light-yellow\">"
-      | map_code "0;94" = "<span class=\"ansi-light-blue\">"
-      | map_code "0;95" = "<span class=\"ansi-light-magenta\">"
-      | map_code "0;96" = "<span class=\"ansi-light-cyan\">"
-      | map_code "33"   = "<span class=\"ansi-yellow\">"
-      | map_code "36"   = "<span class=\"ansi-cyan\">"
-      | map_code "90"   = "<span class=\"ansi-gray\">"
-      | map_code "91"   = "<span class=\"ansi-light-red\">"
-      | map_code "92"   = "<span class=\"ansi-light-green\">"
-      | map_code "93"   = "<span class=\"ansi-light-yellow\">"
-      | map_code "94"   = "<span class=\"ansi-light-blue\">"
-      | map_code "95"   = "<span class=\"ansi-light-magenta\">"
-      | map_code "96"   = "<span class=\"ansi-light-cyan\">"
-      | map_code "44"   = "<span class=\"ansi-bg-blue\">"
-      | map_code _      = "<span>"
+    fun close_all 0 acc = acc
+      | close_all n acc = close_all (n - 1) ("</span>" :: acc)
 
-    fun parse_esc j =
+    fun match_prefix pref i =
       let
-        fun loop k =
-          if k >= len then (len, "")
-          else if String.sub(s, k) = #"m" then
-            (k + 1, String.substring(s, j, k - j))
-          else loop (k + 1)
+        val plen = String.size pref
       in
-        loop j
+        i + plen <= len andalso String.substring(s, i, plen) = pref
       end
+
+    val codes = [
+      ("\027[1;31m", "<span class=\"ansi-bold-red\">"),
+      ("\027[1;32m", "<span class=\"ansi-bold-green\">"),
+      ("\027[1;33m", "<span class=\"ansi-bold-yellow\">"),
+      ("\027[1;34m", "<span class=\"ansi-bold-blue\">"),
+      ("\027[1;35m", "<span class=\"ansi-bold-magenta\">"),
+      ("\027[1;36m", "<span class=\"ansi-bold-cyan\">"),
+      ("\027[0;33m", "<span class=\"ansi-yellow\">"),
+      ("\027[0;36m", "<span class=\"ansi-cyan\">"),
+      ("\027[0;90m", "<span class=\"ansi-gray\">"),
+      ("\027[0;91m", "<span class=\"ansi-light-red\">"),
+      ("\027[0;92m", "<span class=\"ansi-light-green\">"),
+      ("\027[0;93m", "<span class=\"ansi-light-yellow\">"),
+      ("\027[0;94m", "<span class=\"ansi-light-blue\">"),
+      ("\027[0;95m", "<span class=\"ansi-light-magenta\">"),
+      ("\027[0;96m", "<span class=\"ansi-light-cyan\">"),
+      ("\027[44m",   "<span class=\"ansi-bg-blue\">")
+    ]
+
+    val html_span_Dual =
+      "<span class=\"set-rel\"><span class=\"rel-colon\">:</span><span class=\"rel-in\">\226\136\136</span></span>"
+
+    fun find_code i [] = NONE
+      | find_code i ((code, tag) :: rest) =
+          if match_prefix code i then SOME (String.size code, tag)
+          else find_code i rest
 
     fun loop i open_spans acc =
       if i >= len then
-        let
-          fun close_all 0 a = a
-            | close_all n a = close_all (n - 1) ("</span>" :: a)
-        in
-          String.concat (List.rev (close_all open_spans acc))
-        end
-      else if i + 22 <= len andalso String.substring(s, i, 22) = "<span class=\"set-rel\">" then
-        let
-          val tag_str = "<span class=\"set-rel\"><span class=\"rel-colon\">:</span><span class=\"rel-in\">\226\136\136</span></span>"
-          val tag_len = String.size tag_str
-        in
-          if i + tag_len <= len andalso String.substring(s, i, tag_len) = tag_str then
-            loop (i + tag_len) open_spans (tag_str :: acc)
-          else
-            loop (i + 1) open_spans ("&lt;" :: acc)
-        end
-      else if String.sub(s, i) = #"\027" andalso i + 1 < len andalso String.sub(s, i + 1) = #"[" then
-        let
-          val (next_i, code) = parse_esc (i + 2)
-        in
-          if code = "0" then
-            if open_spans > 0 then loop next_i (open_spans - 1) ("</span>" :: acc)
-            else loop next_i 0 acc
-          else
-            loop next_i (open_spans + 1) (map_code code :: acc)
-        end
+        String.concat (List.rev (close_all open_spans acc))
+      else if match_prefix html_span_Dual i then
+        loop (i + String.size html_span_Dual) open_spans (html_span_Dual :: acc)
+      else if match_prefix "\027[0m" i then
+        loop (i + 4) 0 (close_all open_spans acc)
+      else if String.sub(s, i) = #"\027" then
+        case find_code i codes of
+            SOME (clen, tag) => loop (i + clen) (open_spans + 1) (tag :: acc)
+          | NONE => loop (i + 1) open_spans acc
+      else if String.sub(s, i) = #"\r" then
+        loop (i + 1) open_spans acc
       else
         let
           val c = String.sub(s, i)
@@ -169,62 +183,75 @@ fun ansi_to_html s =
 (* to its canonical definition/axiom entry anchor and LaTeX macro.           *)
 (* ========================================================================= *)
 
+val word_symbols : (string * string * string * string) list = [
+  ("valOf",          "#item-3.25", "3.25: Evaluation of a function/family (valOf)", "\\mathsf{valOf}"),
+  ("Model",          "#item-3.50", "3.50: Set-theoretic models (Model)", "\\mathrm{Model}"),
+  ("Class",          "#item-2.01", "2.01 / 3.01: Class sort (Morse-Kelley / NBG)", "\\mathsf{Class}"),
+  ("Set",            "#item-3.02", "3.02: Set sort (elements of V)", "\\mathsf{Set}"),
+  ("set",            "#item-3.02", "3.02: Is a set predicate", "\\mathsf{set}"),
+  ("proper",         "#item-3.03", "3.03: Is a proper class predicate", "\\mathsf{proper}"),
+  ("V",              "#item-3.05", "3.05: Universal class V", "\\mathbf{V}"),
+  ("Tr",             "#item-3.15", "3.15: Transitivity predicate (Tr)", "\\mathrm{Tr}"),
+  ("Ord",            "#item-3.16", "3.16: Ordinality predicate (Ord)", "\\mathrm{Ord}"),
+  ("On",             "#item-3.17", "3.17: Class of all ordinal sets (On)", "\\mathbf{On}"),
+  ("Dom",            "#item-3.21", "3.21: Domain of a class (Dom)", "\\mathrm{Dom}"),
+  ("IF",             "#item-3.22", "3.22: Conditional class IF-THEN-ELSE-FI", "\\mathbf{IF}"),
+  ("THEN",           "#item-3.22", "3.22: Conditional class IF-THEN-ELSE-FI", "\\mathbf{THEN}"),
+  ("ELSE",           "#item-3.22", "3.22: Conditional class IF-THEN-ELSE-FI", "\\mathbf{ELSE}"),
+  ("FI",             "#item-3.22", "3.22: Conditional class IF-THEN-ELSE-FI", "\\mathbf{FI}"),
+  ("simple_if",      "#item-3.23", "3.23: Simple conditional class (simple_if)", "\\mathsf{simple\\_if}"),
+  ("if_dep",         "#item-3.24", "3.24: Dependent conditional class (if_dep)", "\\mathsf{if\\_dep}"),
+  ("singleton",      "#item-3.27", "3.27: Has exactly one element predicate", "\\mathsf{singleton}"),
+  ("set-valued",     "#item-3.28", "3.28: Is set-valued predicate", "\\mathsf{set\\text{-}valued}"),
+  ("concentrated",   "#item-3.29", "3.29: Has concentrated set values predicate", "\\mathsf{concentrated}"),
+  ("flat",           "#item-3.30", "3.30: Has flat proper values predicate", "\\mathsf{flat}"),
+  ("family",         "#item-3.31", "3.31: Is a family predicate", "\\mathsf{family}"),
+  ("Family",         "#item-3.31", "3.31: Family sort", "\\mathsf{Family}"),
+  ("class-function", "#item-3.32", "3.32: Is a class-function predicate", "\\mathsf{class\\text{-}function}"),
+  ("injective",      "#item-3.33", "3.33: Is injective predicate", "\\mathsf{injective}"),
+  ("function",       "#item-3.34", "3.34: Is a function predicate", "\\mathsf{function}"),
+  ("Func",           "#item-3.34", "3.34: Function sort", "\\mathsf{Func}"),
+  ("semi-singleton", "#item-3.35", "3.35: Has at most one element predicate", "\\mathsf{semi\\text{-}singleton}"),
+  ("sss",            "#item-3.36", "3.36: Is a semi-singleton subclass relation", "\\mathsf{sss}"),
+  ("Hereditary",     "#item-3.44", "3.44: Is hereditary predicate", "\\mathsf{Hereditary}"),
+  ("Powerful",       "#item-3.45", "3.45: Is powerful predicate", "\\mathsf{Powerful}"),
+  ("Pairful",        "#item-3.46", "3.46: Is pairful predicate", "\\mathsf{Pairful}"),
+  ("Tight",          "#item-3.47", "3.47: Is tight predicate", "\\mathsf{Tight}"),
+  ("mark",           "#item-3.51", "3.51: Dunaev class-list mark operator (mark)", "\\mathrm{mark}"),
+  ("pr1",            "#item-3.77", "3.77: First projection of Dunaev pair (pr1)", "\\mathrm{pr}_1"),
+  ("pr2",            "#item-3.78", "3.78: Second projection of Dunaev pair (pr2)", "\\mathrm{pr}_2"),
+  ("Ind",            "#item-3.55", "3.55: Is inductive predicate (Ind)", "\\mathrm{Ind}"),
+  ("Card",           "#item-3.64", "3.64: Is cardinal predicate (Card)", "\\mathrm{Card}"),
+  ("universe",       "#item-3.68", "3.68: Is a Grothendieck/Tarski universe predicate", "\\mathsf{universe}"),
+  ("eval",           "#item-3.72", "3.72: Metatheoretic formula valuation (eval)", "\\mathsf{eval}"),
+  ("let",            "#item-4.01", "4.01: Local substitution binding (let)", "\\mathbf{let}"),
+  ("in",             "#item-4.01", "4.01: Local substitution scope (in)", "\\mathbf{in}"),
+  ("Type",           "#item-4.01", "4.01: Kernel Type sort", "\\mathsf{Type}"),
+  ("Ctx",            "#item-4.01", "4.01: Typing Context sort (Ctx)", "\\mathsf{Ctx}"),
+  ("Fm",             "#item-4.01", "4.01: Object Formula sort (Fm)", "\\mathsf{Fm}"),
+  ("Variable",       "#item-4.01", "4.01: Bound/Free Variable sort", "\\mathsf{Variable}"),
+  ("Expression",     "#item-4.01", "4.01: Kernel Expression sort", "\\mathsf{Expression}"),
+  ("Stmt",           "#item-4.01", "4.01: Metatheoretic Statement sort (Stmt)", "\\mathsf{Stmt}"),
+  ("Theory",         "#item-4.01", "4.01: Object Theory sort (Theory)", "\\mathsf{Theory}"),
+  ("Prf",            "#item-4.01", "4.01: Proof Certificate sort (Prf)", "\\mathsf{Prf}"),
+  ("LCEWIP",         "#item-4.01", "4.01: Locally Checked Expression WIP status", "\\mathsf{LCEWIP}"),
+  ("Enc",            "#item-4.02", "4.02: Context Variable Encoding (Enc)", "\\mathsf{Enc}"),
+  ("Dec",            "#item-4.02", "4.02: Context Variable Decoding (Dec)", "\\mathsf{Dec}"),
+  ("FV",             "#item-4.02", "4.02: Free Variables operator (FV)", "\\mathrm{FV}"),
+  ("FFI",            "#item-4.06", "4.06: Free For Instantiation predicate (FFI)", "\\mathrm{FFI}"),
+  ("Name",           "#item-4.06", "4.06: Variable Name sort", "\\mathsf{Name}"),
+  ("Bool",           "#item-4.06", "4.06: Kernel Boolean sort (Bool)", "\\mathsf{Bool}")
+];
+
 fun lookup_word_symbol w =
-  case w of
-      "valOf"          => SOME ("#item-3.25", "3.25: Evaluation of a function/family (valOf)", "\\mathsf{valOf}")
-    | "Model"          => SOME ("#item-3.50", "3.50: Set-theoretic models (Model)", "\\mathrm{Model}")
-    | "Class"          => SOME ("#item-2.01", "2.01 / 3.01: Class sort (Morse-Kelley / NBG)", "\\mathsf{Class}")
-    | "Set"            => SOME ("#item-3.02", "3.02: Set sort (elements of V)", "\\mathsf{Set}")
-    | "set"            => SOME ("#item-3.02", "3.02: Is a set predicate", "\\mathsf{set}")
-    | "proper"         => SOME ("#item-3.03", "3.03: Is a proper class predicate", "\\mathsf{proper}")
-    | "V"              => SOME ("#item-3.05", "3.05: Universal class V", "\\mathbf{V}")
-    | "Tr"             => SOME ("#item-3.15", "3.15: Transitivity predicate (Tr)", "\\mathrm{Tr}")
-    | "Ord"            => SOME ("#item-3.16", "3.16: Ordinality predicate (Ord)", "\\mathrm{Ord}")
-    | "On"             => SOME ("#item-3.17", "3.17: Class of all ordinal sets (On)", "\\mathbf{On}")
-    | "Dom"            => SOME ("#item-3.21", "3.21: Domain of a class (Dom)", "\\mathrm{Dom}")
-    | "IF"             => SOME ("#item-3.22", "3.22: Conditional class IF-THEN-ELSE-FI", "\\mathbf{IF}")
-    | "THEN"           => SOME ("#item-3.22", "3.22: Conditional class IF-THEN-ELSE-FI", "\\mathbf{THEN}")
-    | "ELSE"           => SOME ("#item-3.22", "3.22: Conditional class IF-THEN-ELSE-FI", "\\mathbf{ELSE}")
-    | "FI"             => SOME ("#item-3.22", "3.22: Conditional class IF-THEN-ELSE-FI", "\\mathbf{FI}")
-    | "simple_if"      => SOME ("#item-3.23", "3.23: Simple conditional class (simple_if)", "\\mathsf{simple\\_if}")
-    | "if_dep"         => SOME ("#item-3.24", "3.24: Dependent conditional class (if_dep)", "\\mathsf{if\\_dep}")
-    | "singleton"      => SOME ("#item-3.27", "3.27: Has exactly one element predicate", "\\mathsf{singleton}")
-    | "set-valued"     => SOME ("#item-3.28", "3.28: Is set-valued predicate", "\\mathsf{set\\text{-}valued}")
-    | "concentrated"   => SOME ("#item-3.29", "3.29: Has concentrated set values predicate", "\\mathsf{concentrated}")
-    | "flat"           => SOME ("#item-3.30", "3.30: Has flat proper values predicate", "\\mathsf{flat}")
-    | "family"         => SOME ("#item-3.31", "3.31: Is a family predicate", "\\mathsf{family}")
-    | "Family"         => SOME ("#item-3.31", "3.31: Family sort", "\\mathsf{Family}")
-    | "class-function" => SOME ("#item-3.32", "3.32: Is a class-function predicate", "\\mathsf{class\\text{-}function}")
-    | "injective"      => SOME ("#item-3.33", "3.33: Is injective predicate", "\\mathsf{injective}")
-    | "function"       => SOME ("#item-3.34", "3.34: Is a function predicate", "\\mathsf{function}")
-    | "Func"           => SOME ("#item-3.34", "3.34: Function sort", "\\mathsf{Func}")
-    | "semi-singleton" => SOME ("#item-3.35", "3.35: Has at most one element predicate", "\\mathsf{semi\\text{-}singleton}")
-    | "sss"            => SOME ("#item-3.36", "3.36: Is a semi-singleton subclass relation", "\\mathsf{sss}")
-    | "Hereditary"     => SOME ("#item-3.44", "3.44: Is hereditary predicate", "\\mathsf{Hereditary}")
-    | "Powerful"       => SOME ("#item-3.45", "3.45: Is powerful predicate", "\\mathsf{Powerful}")
-    | "Pairful"        => SOME ("#item-3.46", "3.46: Is pairful predicate", "\\mathsf{Pairful}")
-    | "Tight"          => SOME ("#item-3.47", "3.47: Is tight predicate", "\\mathsf{Tight}")
-    | "Ind"            => SOME ("#item-3.55", "3.55: Is inductive predicate (Ind)", "\\mathrm{Ind}")
-    | "Card"           => SOME ("#item-3.64", "3.64: Is cardinal predicate (Card)", "\\mathrm{Card}")
-    | "universe"       => SOME ("#item-3.68", "3.68: Is a Grothendieck/Tarski universe predicate", "\\mathsf{universe}")
-    | "eval"           => SOME ("#item-3.72", "3.72: Metatheoretic formula valuation (eval)", "\\mathsf{eval}")
-    | "let"            => SOME ("#item-4.01", "4.01: Local substitution binding (let)", "\\mathbf{let}")
-    | "in"             => SOME ("#item-4.01", "4.01: Local substitution scope (in)", "\\mathbf{in}")
-    | "Type"           => SOME ("#item-4.01", "4.01: Kernel Type sort", "\\mathsf{Type}")
-    | "Ctx"            => SOME ("#item-4.01", "4.01: Typing Context sort (Ctx)", "\\mathsf{Ctx}")
-    | "Fm"             => SOME ("#item-4.01", "4.01: Object Formula sort (Fm)", "\\mathsf{Fm}")
-    | "Variable"       => SOME ("#item-4.01", "4.01: Bound/Free Variable sort", "\\mathsf{Variable}")
-    | "Expression"     => SOME ("#item-4.01", "4.01: Kernel Expression sort", "\\mathsf{Expression}")
-    | "Stmt"           => SOME ("#item-4.01", "4.01: Metatheoretic Statement sort (Stmt)", "\\mathsf{Stmt}")
-    | "Theory"         => SOME ("#item-4.01", "4.01: Object Theory sort (Theory)", "\\mathsf{Theory}")
-    | "Prf"            => SOME ("#item-4.01", "4.01: Proof Certificate sort (Prf)", "\\mathsf{Prf}")
-    | "LCEWIP"         => SOME ("#item-4.01", "4.01: Locally Checked Expression WIP status", "\\mathsf{LCEWIP}")
-    | "Enc"            => SOME ("#item-4.02", "4.02: Context Variable Encoding (Enc)", "\\mathsf{Enc}")
-    | "FV"             => SOME ("#item-4.02", "4.02: Free Variables operator (FV)", "\\mathrm{FV}")
-    | "FFI"            => SOME ("#item-4.06", "4.06: Free For Instantiation predicate (FFI)", "\\mathrm{FFI}")
-    | "Name"           => SOME ("#item-4.06", "4.06: Variable Name sort", "\\mathsf{Name}")
-    | "Bool"           => SOME ("#item-4.06", "4.06: Kernel Boolean sort (Bool)", "\\mathsf{Bool}")
-    | _                => NONE;
+  let
+    fun find [] = NONE
+      | find ((sym, href, title, ltx) :: rest) =
+          if sym = w then SOME (href, title, ltx)
+          else find rest
+  in
+    find word_symbols
+  end;
 
 (* Operator/UTF-8 symbol lookup table ordered by longest match first *)
 val utf8_operators : (string * string * string * string) list = [
@@ -291,7 +318,7 @@ fun match_hyphenated s i [] = NONE
       end;
 
 (* Algorithmically linkify all symbols and types inside ANSI-HTML formula strings *)
-fun linkify_unicode_html s =
+fun linkify_unicode_html_base base_href s =
   let
     val len = String.size s
     fun find_char ch j =
@@ -309,7 +336,7 @@ fun linkify_unicode_html s =
         end
 
     fun wrap_link href title txt =
-      "<a href=\"" ^ href ^ "\" class=\"sym-link\" title=\"" ^ title ^ "\">" ^ txt ^ "</a>"
+      "<a href=\"" ^ base_href ^ href ^ "\" class=\"sym-link\" title=\"" ^ title ^ "\">" ^ txt ^ "</a>"
 
     fun loop i acc =
       if i >= len then String.concat (List.rev acc)
@@ -348,6 +375,8 @@ fun linkify_unicode_html s =
     loop 0 []
   end;
 
+val linkify_unicode_html = linkify_unicode_html_base "";
+
 (* Algorithmically convert plain formula string into MathJax LaTeX with \href links *)
 val utf8_non_link_latex : (string * string) list = [
   ("\226\159\166", "\\llbracket "),
@@ -376,7 +405,7 @@ fun match_non_link_latex s i [] = NONE
           match_non_link_latex s i rest
       end;
 
-fun to_latex_linked raw_s =
+fun to_latex_linked_base base_href raw_s =
   let
     val s = clean_plain_text raw_s
     val len = String.size s
@@ -389,7 +418,7 @@ fun to_latex_linked raw_s =
           else j
         end
     fun wrap_href href ltx =
-      "\\href{" ^ href ^ "}{" ^ ltx ^ "} "
+      "\\href{" ^ base_href ^ href ^ "}{" ^ ltx ^ "} "
     fun loop i acc =
       if i >= len then String.concat (List.rev acc)
       else
@@ -439,6 +468,8 @@ fun to_latex_linked raw_s =
     loop 0 []
   end;
 
+val to_latex_linked = to_latex_linked_base "";
+
 fun badge_class status =
   let
     val clean = clean_plain_text status
@@ -462,17 +493,19 @@ fun section_info num_str =
   else
     ("sec-5", "5. Incompleteness-Related Statements", "Formalized L\195\182b's theorem and G\195\182del's second incompleteness theorem.");
 
-fun render_entry_row ((num, title, status, formula, side_cond), proof_status) =
+fun render_entry_row_base base_href ((num, title, status, formula, side_cond, comment_str), proof_status) =
   let
     val clean_num = clean_plain_text num
     val clean_title = html_escape (clean_plain_text title)
     val clean_status = html_escape (clean_plain_text status)
     val b_class = badge_class status
-    val html_formula = linkify_unicode_html (ansi_to_html formula)
-    val latex_formula = to_latex_linked formula
+    val html_formula = linkify_unicode_html_base base_href (ansi_to_html formula)
+    val latex_formula = to_latex_linked_base base_href formula
     val clean_side = clean_plain_text side_cond
-    val html_side = linkify_unicode_html (ansi_to_html side_cond)
-    val latex_side = to_latex_linked side_cond
+    val html_side = linkify_unicode_html_base base_href (ansi_to_html side_cond)
+    val latex_side = to_latex_linked_base base_href side_cond
+    val clean_comment = clean_plain_text comment_str
+    val html_comment = linkify_unicode_html_base base_href (ansi_to_html comment_str)
     val html_proof = ansi_to_html proof_status
     val side_row =
       if clean_side = "" then ""
@@ -483,6 +516,13 @@ fun render_entry_row ((num, title, status, formula, side_cond), proof_status) =
         "                <div class=\"formula-unicode side-cond\">" ^ html_side ^ "</div>\n" ^
         "                <div class=\"formula-latex side-cond\">\\(" ^ latex_side ^ "\\)</div>\n" ^
         "              </td>\n" ^
+        "            </tr>\n"
+    val comment_row =
+      if clean_comment = "" then ""
+      else
+        "            <tr>\n" ^
+        "              <th class=\"field-name\">Kernel Note</th>\n" ^
+        "              <td class=\"field-value proof-cell\">" ^ html_comment ^ "</td>\n" ^
         "            </tr>\n"
   in
     "      <tr id=\"item-" ^ clean_num ^ "\" class=\"external-row\">\n" ^
@@ -506,6 +546,7 @@ fun render_entry_row ((num, title, status, formula, side_cond), proof_status) =
     "              </td>\n" ^
     "            </tr>\n" ^
     side_row ^
+    comment_row ^
     "            <tr>\n" ^
     "              <th class=\"field-name\">Verification</th>\n" ^
     "              <td class=\"field-value proof-cell\">" ^ html_proof ^ "</td>\n" ^
@@ -516,7 +557,9 @@ fun render_entry_row ((num, title, status, formula, side_cond), proof_status) =
     "      </tr>\n"
   end;
 
-fun group_by_section entries =
+val render_entry_row = render_entry_row_base "";
+
+fun group_by_section_base base_href entries =
   let
     fun add_to_sec sec_id sec_title sec_desc row [] =
           [(sec_id, sec_title, sec_desc, [row])]
@@ -527,16 +570,18 @@ fun group_by_section entries =
     fun loop [] acc = acc
       | loop (e :: es) acc =
           let
-            val ((num, _, _, _, _), _) = e
+            val ((num, _, _, _, _, _), _) = e
             val clean_num = clean_plain_text num
             val (sec_id, sec_title, sec_desc) = section_info clean_num
-            val row_html = render_entry_row e
+            val row_html = render_entry_row_base base_href e
           in
             loop es (add_to_sec sec_id sec_title sec_desc row_html acc)
           end
   in
     loop entries []
   end;
+
+val group_by_section = group_by_section_base "";
 
 fun render_sections grouped =
   let
@@ -564,12 +609,12 @@ fun render_sections grouped =
     String.concat (List.map render_one grouped)
   end;
 
-val html_header =
+fun make_html_header (page_title: string, subtitle_html: string, rel_root: string, show_toc: bool) =
 "<!-- AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
 "     Source files: set_theory_prover/program/newchecker.ML,\n" ^
 "                   set_theory_prover/program/types/typetheory.ML,\n" ^
 "                   set_theory_prover/program/types/foundations.ML,\n" ^
-"                   set_theory_prover/program/entries.ML\n" ^
+"                   set_theory_prover/program/types/entries.ML\n" ^
 "     Generator:    set_theory_prover/program/html_generator.ML\n" ^
 "     Regenerate:   cd /ramdisk/set_theory_prover/program && poly -q --use html_generator.ML\n" ^
 "-->\n" ^
@@ -578,7 +623,7 @@ val html_header =
 "<head>\n" ^
 "  <meta charset=\"UTF-8\">\n" ^
 "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" ^
-"  <title>Obelisk Generated Entity Database (Definitions, Axioms, Rules, Theorems)</title>\n" ^
+"  <title>" ^ page_title ^ "</title>\n" ^
 "  <script>\n" ^
 "    window.MathJax = {\n" ^
 "      tex: {\n" ^
@@ -622,14 +667,14 @@ val html_header =
 "    }\n" ^
 "    .nav-bar {\n" ^
 "      display: flex;\n" ^
-"      gap: 0.75rem;\n" ^
+"      gap: 0.65rem;\n" ^
 "      flex-wrap: wrap;\n" ^
 "      margin-bottom: 1rem;\n" ^
 "    }\n" ^
 "    .nav-link {\n" ^
 "      color: var(--accent-blue);\n" ^
 "      text-decoration: none;\n" ^
-"      font-size: 0.9rem;\n" ^
+"      font-size: 0.88rem;\n" ^
 "      font-weight: 600;\n" ^
 "      padding: 0.35rem 0.75rem;\n" ^
 "      border: 1px solid rgba(56, 189, 248, 0.35);\n" ^
@@ -889,14 +934,19 @@ val html_header =
 "  <header>\n" ^
 "    <div class=\"header-inner\">\n" ^
 "      <nav class=\"nav-bar\">\n" ^
-"        <a class=\"nav-link\" href=\"../index.html\">&larr; Obelisk Portal</a>\n" ^
-"        <a class=\"nav-link\" href=\"theory_db.json\">Generated JSON Database</a>\n" ^
-"        <a class=\"nav-link\" href=\"output.txt\">Generated Plain-Text Table</a>\n" ^
-"        <a class=\"nav-link\" href=\"../repl.html\">Interactive Kernel REPL</a>\n" ^
-"        <a class=\"nav-link\" href=\"../frozen/index.html\">Frozen Legacy Archive</a>\n" ^
+"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "../index.html\">&larr; Obelisk Portal</a>\n" ^
+"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "manual.html\">Complete Entity Database (1.01&ndash;5.02)</a>\n" ^
+"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "variant1.html\">Variant 1 (1st-Order Kernel)</a>\n" ^
+"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "variant2.html\">Variant 2 (Higher-Order NBG)</a>\n" ^
+"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "proofs.html\">Verified Theorems &amp; Rules</a>\n" ^
+"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "symbols.html\">Symbol &amp; Type Index</a>\n" ^
+"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "dependent_types.html\">Dependent Types</a>\n" ^
+"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "metatheory.html\">Metatheory</a>\n" ^
+"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "theory_db.json\">JSON DB</a>\n" ^
+"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "../repl.html\">Interactive REPL</a>\n" ^
 "      </nav>\n" ^
-"      <h1>Obelisk Proof Assistant &mdash; Algorithmically Generated Entity Database</h1>\n" ^
-"      <p class=\"subtitle\">Directly generated from <code>set_theory_prover/program/newchecker.ML</code> via <code>html_generator.ML</code>. Every symbol and type inside Unicode and LaTeX formulas is algorithmically hyperlinked to its canonical kernel entry.</p>\n" ^
+"      <h1>" ^ page_title ^ "</h1>\n" ^
+"      <p class=\"subtitle\">" ^ subtitle_html ^ "</p>\n" ^
 "      <div class=\"controls-bar\">\n" ^
 "        <div class=\"control-group\">\n" ^
 "          <span class=\"control-label\">Formula Display:</span>\n" ^
@@ -909,16 +959,25 @@ val html_header =
 "          <button id=\"btn-typing\" class=\"toggle-btn\" onclick=\"setRelMode('typing')\">2. Checkable / Executable Code in CakeML &amp; PolyML (:)</button>\n" ^
 "        </div>\n" ^
 "      </div>\n" ^
+(if show_toc then
 "      <nav class=\"toc-nav\">\n" ^
-"        <a class=\"toc-link\" href=\"#sec-1\">1. Propositional Logic (1.01&ndash;1.13)</a>\n" ^
-"        <a class=\"toc-link\" href=\"#sec-2\">2. Predicate Logic (2.01&ndash;2.06)</a>\n" ^
-"        <a class=\"toc-link\" href=\"#sec-3\">3. Set/Class Foundations (3.01&ndash;3.75)</a>\n" ^
-"        <a class=\"toc-link\" href=\"#sec-4\">4. Metalogical Laws (4.01&ndash;4.06)</a>\n" ^
-"        <a class=\"toc-link\" href=\"#sec-5\">5. Incompleteness Statements (5.01&ndash;5.02)</a>\n" ^
-"      </nav>\n" ^
+"        <a class=\"toc-link\" href=\"" ^ rel_root ^ "manual.html#sec-1\">1. Propositional Logic (1.01&ndash;1.13)</a>\n" ^
+"        <a class=\"toc-link\" href=\"" ^ rel_root ^ "manual.html#sec-2\">2. Predicate Logic (2.01&ndash;2.06)</a>\n" ^
+"        <a class=\"toc-link\" href=\"" ^ rel_root ^ "manual.html#sec-3\">3. Set/Class Foundations (3.01&ndash;3.78)</a>\n" ^
+"        <a class=\"toc-link\" href=\"" ^ rel_root ^ "manual.html#sec-4\">4. Metalogical Laws (4.01&ndash;4.06)</a>\n" ^
+"        <a class=\"toc-link\" href=\"" ^ rel_root ^ "manual.html#sec-5\">5. Incompleteness Statements (5.01&ndash;5.02)</a>\n" ^
+"      </nav>\n"
+else "") ^
 "    </div>\n" ^
 "  </header>\n" ^
 "  <main>\n";
+
+val html_header = make_html_header (
+  "Obelisk Proof Assistant &mdash; Algorithmically Generated Entity Database",
+  "Directly generated from <code>set_theory_prover/program/newchecker.ML</code> via <code>html_generator.ML</code>. Every symbol and type inside Unicode and LaTeX formulas is algorithmically hyperlinked to its canonical kernel entry.",
+  "",
+  true
+);
 
 val html_footer =
 "  </main>\n" ^
@@ -942,18 +1001,20 @@ val html_footer =
 "</body>\n" ^
 "</html>\n";
 
-fun render_plain_text_entry ((num, title, status, formula, side_cond), proof_status) =
+fun render_plain_text_entry ((num, title, status, formula, side_cond, comment_str), proof_status) =
   let
     val c_num = clean_plain_text num
     val c_title = clean_plain_text title
     val c_status = clean_plain_text status
     val c_formula = clean_plain_text formula
     val c_side = clean_plain_text side_cond
+    val c_comment = clean_plain_text comment_str
     val c_proof = clean_plain_text proof_status
   in
     "[" ^ c_num ^ "] " ^ c_title ^ " (" ^ c_status ^ ")\n" ^
     "  Formula:        " ^ c_formula ^ "\n" ^
     (if c_side = "" then "" else "  Side Condition: " ^ c_side ^ "\n") ^
+    (if c_comment = "" then "" else "  Kernel Note:    " ^ c_comment ^ "\n") ^
     "  Verification:   " ^ c_proof ^ "\n\n"
   end;
 
@@ -971,13 +1032,14 @@ fun json_escape s =
     String.translate esc s
   end;
 
-fun entry_to_json (((num, title, status, formula, side_cond), proof_status), idx) =
+fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof_status), idx) =
   let
     val c_num = clean_plain_text num
     val c_title = clean_plain_text title
     val c_status = clean_plain_text status
     val c_formula = clean_plain_text formula
     val c_side = clean_plain_text side_cond
+    val c_comment = clean_plain_text comment_str
     val c_proof = clean_plain_text proof_status
     val html_formula = linkify_unicode_html (ansi_to_html formula)
     val latex_formula = to_latex_linked formula
@@ -995,6 +1057,7 @@ fun entry_to_json (((num, title, status, formula, side_cond), proof_status), idx
     "      \"side_condition_unicode\": \"" ^ json_escape c_side ^ "\",\n" ^
     "      \"side_condition_unicode_html\": \"" ^ json_escape html_side ^ "\",\n" ^
     "      \"side_condition_latex_linked\": \"" ^ json_escape latex_side ^ "\",\n" ^
+    "      \"comment\": \"" ^ json_escape c_comment ^ "\",\n" ^
     "      \"verification\": \"" ^ json_escape c_proof ^ "\"\n" ^
     "    }"
   end;
@@ -1022,6 +1085,14 @@ fun write_file path content =
     val out = TextIO.openOut path
     val _ = TextIO.output (out, content)
     val _ = TextIO.closeOut out
+  in
+    ()
+  end;
+
+fun write_both rel_path content =
+  let
+    val _ = write_file ("../../obeliskproofassistant.github.io/generated/" ^ rel_path) content
+    val _ = (write_file ("/botworkspace/obeliskproofassistant.github.io/generated/" ^ rel_path) content handle _ => ())
   in
     ()
   end;
@@ -1101,9 +1172,51 @@ fun extract_formula_and_side (title: string, d: Entry_Data) : (string * string) 
           in
             (wrap_binder_colons s, "")
           end
+        else if String.isSubstring "models of natural numbers" title then
+          let
+            open GlobVar
+            val sc0 = sEmptySet
+            val sc1 = "{" ^ sc0 ^ "}"
+            val sc2 = "{" ^ sc0 ^ "," ^ sc1 ^ "}"
+            val sc3 = "{" ^ sc0 ^ "," ^ sc1 ^ "," ^ sc2 ^ "}"
+            val s = "((0:Class) = " ^ sc0 ^ ") " ^ sAnd ^ " (((1:Class) = " ^ sc1 ^ ") " ^ sAnd ^ " (((2:Class) = " ^ sc2 ^ ") " ^ sAnd ^ " ((3:Class) = " ^ sc3 ^ ")))"
+          in
+            (wrap_binder_colons s, "")
+          end
+        else if String.isSubstring "lists of classes" title then
+          let
+            open GlobVar
+            val s = "(mark(A,n) = ({{0,n}} " ^ sBinUnion ^ " {({{{a}},n}:Class) | (a " ^ sIn ^ " A)})) " ^ sAnd ^
+                    " (([] = " ^ sEmptySet ^ ") " ^ sAnd ^
+                    " (([A] = mark(A,1)) " ^ sAnd ^
+                    " (([A,B] = (mark(A,1) " ^ sBinUnion ^ " mark(B,2))) " ^ sAnd ^
+                    " (((A,B) = [A,B]) " ^ sAnd ^
+                    " ((pr1(L) = {a | ({{{a}},1} " ^ sIn ^ " L)}) " ^ sAnd ^
+                    " (pr2(L) = {b | ({{{b}},2} " ^ sIn ^ " L)}))))))"
+          in
+            (wrap_binder_colons s, "")
+          end
         else
           ("(Evaluated Kernel Rule Definition)", "")
     | DEmp => ("(Axiomatic Foundation)", "");
+
+fun extract_comment_str (title: string, opt_c: string option) : string =
+  let
+    val base_c =
+      case opt_c of
+          SOME c => c
+        | NONE => ""
+    val cmd_note =
+      if title = "binary union" then
+        "Special Def.: (x \226\136\170 y) = \226\139\131{x,y} (set-restricted); General Def.: (A \226\136\170 B) = {z | (z \226\136\136 A) \226\136\168 (z \226\136\136 B)} (general class definition)."
+      else if title = "smallest inductive ordinal" then
+        "Special Def.: \207\137 = \226\139\130{q | Ind(q)}; General Def.: \226\136\128(x:Class), (x \226\136\136 \207\137) \226\159\183 (\226\136\128(Q:Class), Ind(Q) \226\134\146 (x \226\136\136 Q))."
+      else ""
+  in
+    if base_c <> "" andalso cmd_note <> "" then base_c ^ " | " ^ cmd_note
+    else if base_c <> "" then base_c
+    else cmd_note
+  end;
 
 fun build_section_entries (sec_num: int, fns: (unit -> Entry) list) =
   let
@@ -1113,12 +1226,14 @@ fun build_section_entries (sec_num: int, fns: (unit -> Entry) list) =
             val e = ef ()
             val num_str = Int.toString sec_num ^ "." ^ pad2 idx
             val title = #field_title e
+            val clean_t = clean_plain_text title
             val yty = #field_yty e
             val status = sort_to_status yty
             val proof_st = sort_to_proof yty
-            val (fm_str, sc_str) = extract_formula_and_side (clean_plain_text title, #field_data e)
+            val (fm_str, sc_str) = extract_formula_and_side (clean_t, #field_data e)
+            val comment_str = extract_comment_str (clean_t, #field_opt_comment e)
           in
-            ((num_str, title, status, fm_str, sc_str), proof_st) :: loop (idx + 1) rest
+            ((num_str, title, status, fm_str, sc_str, comment_str), proof_st) :: loop (idx + 1) rest
           end
   in
     loop 1 fns
@@ -1130,20 +1245,104 @@ val all_kernel_entries =
   build_section_entries (3, allClassEntriesU ()) @
   [
     (("3.76", "Dunaev Tagged Ordered Pair", "Definition",
-      wrap_binder_colons (with_show_types false (fn () => (Truth.Expression.dStr dStr_init (dunaev_opair_def_entry_fm ())) handle _ => "")), ""),
+      wrap_binder_colons (with_show_types false (fn () => (Truth.Expression.dStr dStr_init (dunaev_opair_def_entry_fm ())) handle _ => "")), "",
+      "Dunaev tagged class ordered pair (A,B) = mark(A,1) \226\136\170 mark(B,2), sound for arbitrary proper classes."),
      "Definitional (Kernel AST)"),
     (("3.77", "First Projection of Dunaev Pair", "Definition",
-      wrap_binder_colons (with_show_types false (fn () => (Truth.Expression.dStr dStr_init (dunaev_pr1_def_entry_fm ())) handle _ => "")), ""),
+      wrap_binder_colons (with_show_types false (fn () => (Truth.Expression.dStr dStr_init (dunaev_pr1_def_entry_fm ())) handle _ => "")), "",
+      "Recovers A from (A,B) via tag 1 without requiring A or B to be sets."),
      "Definitional (Kernel AST)"),
     (("3.78", "Second Projection of Dunaev Pair", "Definition",
-      wrap_binder_colons (with_show_types false (fn () => (Truth.Expression.dStr dStr_init (dunaev_pr2_def_entry_fm ())) handle _ => "")), ""),
+      wrap_binder_colons (with_show_types false (fn () => (Truth.Expression.dStr dStr_init (dunaev_pr2_def_entry_fm ())) handle _ => "")), "",
+      "Recovers B from (A,B) via tag 2 without requiring A or B to be sets."),
      "Definitional (Kernel AST)")
   ] @
   build_section_entries (4, allMetaEntriesU ()) @
   build_section_entries (5, allIncompletenessEntriesU ());
 
+(* Render Algorithmic Symbol & Type Index Table (generated/symbols.html) *)
+fun render_symbols_page () =
+  let
+    fun render_sym_row (idx, (sym, href, desc, ltx), cat_label) =
+      let
+        val target_num = str_replace "#item-" "" href
+        val full_href = "manual.html" ^ href
+        val sym_html = html_escape sym
+      in
+        "      <tr id=\"sym-" ^ Int.toString idx ^ "\" class=\"external-row\">\n" ^
+        "        <td class=\"external-num\"><a href=\"" ^ full_href ^ "\" class=\"num-anchor\">" ^ target_num ^ "</a></td>\n" ^
+        "        <td class=\"external-entity\">\n" ^
+        "          <table class=\"internal-entity-table\">\n" ^
+        "            <tbody>\n" ^
+        "            <tr>\n" ^
+        "              <th class=\"field-name\">Symbol / Identifier</th>\n" ^
+        "              <td class=\"field-value formula-cell\">\n" ^
+        "                <div class=\"formula-unicode\"><a href=\"" ^ full_href ^ "\" class=\"sym-link\">" ^ sym_html ^ "</a></div>\n" ^
+        "                <div class=\"formula-latex\">\\(\\href{" ^ full_href ^ "}{" ^ ltx ^ "}\\)</div>\n" ^
+        "              </td>\n" ^
+        "            </tr>\n" ^
+        "            <tr>\n" ^
+        "              <th class=\"field-name\">Category</th>\n" ^
+        "              <td class=\"field-value\"><span class=\"badge badge-def\">" ^ cat_label ^ "</span></td>\n" ^
+        "            </tr>\n" ^
+        "            <tr>\n" ^
+        "              <th class=\"field-name\">Canonical Entry</th>\n" ^
+        "              <td class=\"field-value entry-title-cell\"><a href=\"" ^ full_href ^ "\" class=\"sym-link\">" ^ html_escape desc ^ "</a></td>\n" ^
+        "            </tr>\n" ^
+        "            <tr>\n" ^
+        "              <th class=\"field-name\">LaTeX Macro</th>\n" ^
+        "              <td class=\"field-value proof-cell\"><code>" ^ html_escape ltx ^ "</code></td>\n" ^
+        "            </tr>\n" ^
+        "            </tbody>\n" ^
+        "          </table>\n" ^
+        "        </td>\n" ^
+        "      </tr>\n"
+      end
+
+    fun number_tagged _ [] = []
+      | number_tagged i ((item, tag) :: rest) = (i, item, tag) :: number_tagged (i + 1) rest
+
+    val tagged_all =
+      (List.map (fn x => (x, "Operator / Connective / Constant")) utf8_operators) @
+      (List.map (fn x => (x, "Type / Predicate / Function")) word_symbols)
+
+    val rows = List.map render_sym_row (number_tagged 1 tagged_all)
+    val hdr = make_html_header (
+      "Obelisk Proof Assistant &mdash; Algorithmic Symbol &amp; Type Index",
+      "Directly generated from <code>word_symbols</code> and <code>utf8_operators</code> in <code>set_theory_prover/program/html_generator.ML</code> (" ^ Int.toString (List.length tagged_all) ^ " hyperlinked symbols and types).",
+      "",
+      false
+    )
+    val body =
+      "  <section class=\"manual-section\" id=\"symbols-index\">\n" ^
+      "    <div class=\"section-header\">\n" ^
+      "      <h2>Algorithmic Symbol, Operator &amp; Type Registry (" ^ Int.toString (List.length tagged_all) ^ " Entries)</h2>\n" ^
+      "      <p class=\"section-desc\">Every symbol and type listed below is automatically recognized inside both Unicode and LaTeX formulas and hyperlinked to its canonical kernel definition or axiom.</p>\n" ^
+      "    </div>\n" ^
+      "    <div class=\"table-container\">\n" ^
+      "      <table class=\"section-external-table\">\n" ^
+      "        <thead>\n" ^
+      "          <tr>\n" ^
+      "            <th class=\"col-num\">Target</th>\n" ^
+      "            <th class=\"col-entity\">Symbol Registry Record (Vertical Field Table)</th>\n" ^
+      "          </tr>\n" ^
+      "        </thead>\n" ^
+      "        <tbody>\n" ^
+      String.concat rows ^
+      "        </tbody>\n" ^
+      "      </table>\n" ^
+      "    </div>\n" ^
+      "  </section>\n"
+  in
+    hdr ^ body ^ html_footer
+  end;
+
 val _ =
   let
+    val _ = (OS.FileSys.mkDir "../../obeliskproofassistant.github.io/generated/sections" handle _ => ())
+    val _ = (OS.FileSys.mkDir "/botworkspace/obeliskproofassistant.github.io/generated/sections" handle _ => ())
+
+    (* 1. Complete Manual (manual.html & output.html), Plain Text (output.txt), JSON (theory_db.json) *)
     val grouped = group_by_section all_kernel_entries
     val body_html = render_sections grouped
     val full_html = html_header ^ body_html ^ html_footer
@@ -1153,15 +1352,83 @@ val _ =
       "# Generator: set_theory_prover/program/html_generator.ML\n\n"
     val full_plain = plain_header ^ String.concat (List.map render_plain_text_entry all_kernel_entries)
     val full_json = render_json_db all_kernel_entries
-    val _ = write_file "../../obeliskproofassistant.github.io/generated/manual.html" full_html
-    val _ = write_file "../../obeliskproofassistant.github.io/generated/output.html" full_html
-    val _ = write_file "../../obeliskproofassistant.github.io/generated/output.txt" full_plain
-    val _ = write_file "../../obeliskproofassistant.github.io/generated/theory_db.json" full_json
-    val _ = (write_file "/botworkspace/obeliskproofassistant.github.io/generated/manual.html" full_html handle _ => ())
-    val _ = (write_file "/botworkspace/obeliskproofassistant.github.io/generated/output.html" full_html handle _ => ())
-    val _ = (write_file "/botworkspace/obeliskproofassistant.github.io/generated/output.txt" full_plain handle _ => ())
-    val _ = (write_file "/botworkspace/obeliskproofassistant.github.io/generated/theory_db.json" full_json handle _ => ())
-    val _ = print "Successfully generated obeliskproofassistant.github.io/generated/{manual.html,output.html,output.txt,theory_db.json}\n"
+    val _ = write_both "manual.html" full_html
+    val _ = write_both "output.html" full_html
+    val _ = write_both "output.txt" full_plain
+    val _ = write_both "theory_db.json" full_json
+
+    (* 2. Variant 1 Page (generated/variant1.html) *)
+    val v1_hdr = make_html_header (
+      "Variant 1: 1st-Order Syntactical Proof Assistant (newchecker.ML)",
+      "Bare-bones 1st-order NBG/MK statements about classes enriched with kernel AST sorts (<code>Fm</code>, <code>Stmt</code>, <code>Ctx</code>, <code>Theory</code>, <code>Prf</code>, <code>Class</code>, <code>Set</code>). Generated directly from <code>newchecker.ML</code>.",
+      "",
+      true
+    )
+    val _ = write_both "variant1.html" (v1_hdr ^ body_html ^ html_footer)
+
+    (* 3. Verified Theorems & Inference Rules Gallery (generated/proofs.html) *)
+    val thm_rul_entries = List.filter (fn ((_, _, st, _, _, _), _) =>
+      st = "Theorem" orelse st = "Inference Rule") all_kernel_entries
+    val proofs_grouped = group_by_section_base "manual.html" thm_rul_entries
+    val proofs_hdr = make_html_header (
+      "Obelisk Proof Assistant &mdash; Verified Theorems &amp; Inference Rules Gallery",
+      "Generated directly from <code>set_theory_prover/program/newchecker.ML</code> via <code>html_generator.ML</code> (" ^ Int.toString (List.length thm_rul_entries) ^ " kernel theorems and inference rules).",
+      "",
+      false
+    )
+    val _ = write_both "proofs.html" (proofs_hdr ^ render_sections proofs_grouped ^ html_footer)
+
+    (* 4. Dependent Types & Families Catalog (generated/dependent_types.html) *)
+    fun is_dep_entry ((num, _, _, _, _, _), _) =
+      let val n = clean_plain_text num
+      in
+        (n >= "3.21" andalso n <= "3.46") orelse (n >= "3.67" andalso n <= "3.71")
+      end
+    val dep_entries = List.filter is_dep_entry all_kernel_entries
+    val dep_grouped = group_by_section_base "manual.html" dep_entries
+    val dep_hdr = make_html_header (
+      "Obelisk Proof Assistant &mdash; Dependent Types, Families, \206\163/\206\160 &amp; Universes",
+      "Directly generated from <code>newchecker.ML</code> (entries 3.21&ndash;3.46 and 3.67&ndash;3.71) with exact kernel entry numbering.",
+      "",
+      false
+    )
+    val _ = write_both "dependent_types.html" (dep_hdr ^ render_sections dep_grouped ^ html_footer)
+
+    (* 5. Metatheory, Reflection & Incompleteness Catalog (generated/metatheory.html) *)
+    fun is_meta_entry ((num, _, _, _, _, _), _) =
+      let val n = clean_plain_text num
+      in
+        (n >= "3.72" andalso n <= "3.75") orelse String.isPrefix "4." n orelse String.isPrefix "5." n
+      end
+    val meta_entries = List.filter is_meta_entry all_kernel_entries
+    val meta_grouped = group_by_section_base "manual.html" meta_entries
+    val meta_hdr = make_html_header (
+      "Obelisk Proof Assistant &mdash; Metatheory, Explicit Substitution &amp; Incompleteness",
+      "Directly generated from <code>newchecker.ML</code> (entries 3.72&ndash;3.75, 4.01&ndash;4.06, and 5.01&ndash;5.02).",
+      "",
+      false
+    )
+    val _ = write_both "metatheory.html" (meta_hdr ^ render_sections meta_grouped ^ html_footer)
+
+    (* 6. Algorithmic Symbol & Type Index (generated/symbols.html) *)
+    val _ = write_both "symbols.html" (render_symbols_page ())
+
+    (* 7. Individual Section Pages (generated/sections/sec-1.html .. sec-5.html) *)
+    val grouped_for_subpages = group_by_section_base "../manual.html" all_kernel_entries
+    val _ = List.app (fn (sec_id, sec_title, sec_desc, rows) =>
+      let
+        val sec_hdr = make_html_header (
+          "Obelisk Entity Database &mdash; " ^ sec_title,
+          sec_desc ^ " (Generated directly from <code>newchecker.ML</code> via <code>html_generator.ML</code>).",
+          "../",
+          true
+        )
+        val sec_body = render_sections [(sec_id, sec_title, sec_desc, rows)]
+      in
+        write_both ("sections/" ^ sec_id ^ ".html") (sec_hdr ^ sec_body ^ html_footer)
+      end) grouped_for_subpages
+
+    val _ = print "Successfully generated obeliskproofassistant.github.io/generated/{manual.html,output.html,output.txt,theory_db.json,variant1.html,proofs.html,dependent_types.html,metatheory.html,symbols.html,sections/sec-1..5.html}\n"
   in
     ()
   end;
