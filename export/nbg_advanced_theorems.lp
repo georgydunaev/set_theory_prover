@@ -121,14 +121,14 @@ def demorgan_not_or_sets : Prf (forall_fm ClassSort (A : Class => (forall_fm Cla
 
 // -----------------------------------------------------------------------------
 // Certified NBG Theorem: eq_shared_right
-// Formula (Type): (forall x:Class. (forall y:Class. (forall z:Class. ((x = z /\ y = z) -> x = y))))
+// Formula (Type): (forall x:Class. (forall y:Class. (forall z:Class. (((x = z) /\ (y = z)) -> (x = y)))))
 // -----------------------------------------------------------------------------
 def eq_shared_right : Prf (forall_fm ClassSort (x : Class => (forall_fm ClassSort (y : Class => (forall_fm ClassSort (z : Class => (imp_fm (and_fm (eq_fm x z) (eq_fm y z)) (eq_fm x y)))))))) :=
   (forall_intro ClassSort (x : Class => (forall_intro ClassSort (y : Class => (forall_intro ClassSort (z : Class => (imp_intro (h : Prf (and_fm (eq_fm x z) (eq_fm y z)) => (eq_trans (and_elim_l h) (eq_sym (and_elim_r h)))))))))));
 
 // -----------------------------------------------------------------------------
 // Certified NBG Theorem: subclass_trans_explicit
-// Formula (Type): (forall A:Class. (forall B:Class. (forall C:Class. ((forall z:Class. (z in A -> z in B)) -> ((forall z:Class. (z in B -> z in C)) -> (forall z:Class. (z in A -> z in C)))))))
+// Formula (Type): (forall A:Class. (forall B:Class. (forall C:Class. ((forall z:Class. ((z in A) -> (z in B))) -> ((forall z:Class. ((z in B) -> (z in C))) -> (forall z:Class. ((z in A) -> (z in C))))))))
 // -----------------------------------------------------------------------------
 def subclass_trans_explicit : Prf (forall_fm ClassSort (A : Class => (forall_fm ClassSort (B : Class => (forall_fm ClassSort (C : Class => (imp_fm (forall_fm ClassSort (z : Class => (imp_fm (in_fm z A) (in_fm z B)))) (imp_fm (forall_fm ClassSort (z : Class => (imp_fm (in_fm z B) (in_fm z C)))) (forall_fm ClassSort (z : Class => (imp_fm (in_fm z A) (in_fm z C)))))))))))) :=
   (forall_intro ClassSort (A : Class => (forall_intro ClassSort (B : Class => (forall_intro ClassSort (C : Class => (imp_intro (hAB : Prf (forall_fm ClassSort (z : Class => (imp_fm (in_fm z A) (in_fm z B)))) => (imp_intro (hBC : Prf (forall_fm ClassSort (z : Class => (imp_fm (in_fm z B) (in_fm z C)))) => (forall_intro ClassSort (z : Class => (imp_intro (hzA : Prf (in_fm z A) => (imp_elim (forall_elim hBC z) (imp_elim (forall_elim hAB z) hzA))))))))))))))));

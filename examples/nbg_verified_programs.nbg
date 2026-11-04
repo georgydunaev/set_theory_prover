@@ -47,37 +47,60 @@ theorem russell_class_is_not_a_set :
 (* 5. Binary Intersection Commutativity via NBG Comprehension *)
 theorem binary_inter_comm :
   forall (A : Class). forall (B : Class). forall (z : Class).
-    (z in { x | x in A /\ x in B } -> z in { x | x in B /\ x in A })
+    ((z in { x | x in A /\ x in B } -> z in { x | x in B /\ x in A }) /\
+     (z in { x | x in B /\ x in A } -> z in { x | x in A /\ x in B }))
 =
   Lam (A : Class) =>
     Lam (B : Class) =>
       Lam (z : Class) =>
-        fn (hIn : z in { x | x in A /\ x in B }) =>
-          snd(compr(x. (x in B /\ x in A), z))
-            pair(
-              fst(fst(compr(x. (x in A /\ x in B), z)) hIn),
+        pair(
+          fn (hIn : z in { x | x in A /\ x in B }) =>
+            snd(compr(x. (x in B /\ x in A), z))
               pair(
-                snd(snd(fst(compr(x. (x in A /\ x in B), z)) hIn)),
-                fst(snd(fst(compr(x. (x in A /\ x in B), z)) hIn))
+                fst(fst(compr(x. (x in A /\ x in B), z)) hIn),
+                pair(
+                  snd(snd(fst(compr(x. (x in A /\ x in B), z)) hIn)),
+                  fst(snd(fst(compr(x. (x in A /\ x in B), z)) hIn))
+                )
+              ),
+          fn (hIn : z in { x | x in B /\ x in A }) =>
+            snd(compr(x. (x in A /\ x in B), z))
+              pair(
+                fst(fst(compr(x. (x in B /\ x in A), z)) hIn),
+                pair(
+                  snd(snd(fst(compr(x. (x in B /\ x in A), z)) hIn)),
+                  fst(snd(fst(compr(x. (x in B /\ x in A), z)) hIn))
+                )
               )
-            );
+        );
 
 (* 6. Binary Union Commutativity via NBG Comprehension *)
 theorem binary_union_comm :
   forall (A : Class). forall (B : Class). forall (z : Class).
-    (z in { x | x in A \/ x in B } -> z in { x | x in B \/ x in A })
+    ((z in { x | x in A \/ x in B } -> z in { x | x in B \/ x in A }) /\
+     (z in { x | x in B \/ x in A } -> z in { x | x in A \/ x in B }))
 =
   Lam (A : Class) =>
     Lam (B : Class) =>
       Lam (z : Class) =>
-        fn (hIn : z in { x | x in A \/ x in B }) =>
-          snd(compr(x. (x in B \/ x in A), z))
-            pair(
-              fst(fst(compr(x. (x in A \/ x in B), z)) hIn),
-              case snd(fst(compr(x. (x in A \/ x in B), z)) hIn) of
-                inl hA => inr(hA, z in B)
-              | inr hB => inl(hB, z in A)
-            );
+        pair(
+          fn (hIn : z in { x | x in A \/ x in B }) =>
+            snd(compr(x. (x in B \/ x in A), z))
+              pair(
+                fst(fst(compr(x. (x in A \/ x in B), z)) hIn),
+                case snd(fst(compr(x. (x in A \/ x in B), z)) hIn) of
+                  inl hA => inr(hA, z in B)
+                | inr hB => inl(hB, z in A)
+              ),
+          fn (hIn : z in { x | x in B \/ x in A }) =>
+            snd(compr(x. (x in A \/ x in B), z))
+              pair(
+                fst(fst(compr(x. (x in B \/ x in A), z)) hIn),
+                case snd(fst(compr(x. (x in B \/ x in A), z)) hIn) of
+                  inl hB => inr(hB, z in A)
+                | inr hA => inl(hA, z in B)
+              )
+        );
 
 (* 7. Class Difference Subclass Law: z in (A \ B) -> z in A *)
 theorem class_diff_subclass_left :
@@ -135,20 +158,22 @@ theorem dunaev_tagged_pair_projections :
 theorem cantor_diagonal_theorem :
   forall (S : Class). forall (R : Class). forall (c : Class).
     (c in S ->
-      (((c in { x | x in S /\ ([x, x]_D in R -> Bot) } -> [c, c]_D in R) /\
-        ([c, c]_D in R -> c in { x | x in S /\ ([x, x]_D in R -> Bot) })) -> Bot))
+      ((forall (z : Class).
+         ((z in { x | x in S /\ ([x, x]_D in R -> Bot) } -> [c, z]_D in R) /\
+          ([c, z]_D in R -> z in { x | x in S /\ ([x, x]_D in R -> Bot) }))) -> Bot))
 =
   Lam (S : Class) =>
     Lam (R : Class) =>
       Lam (c : Class) =>
         fn (hInS : c in S) =>
-          fn (hEqv : (c in { x | x in S /\ ([x, x]_D in R -> Bot) } -> [c, c]_D in R) /\
-                     ([c, c]_D in R -> c in { x | x in S /\ ([x, x]_D in R -> Bot) })) =>
+          fn (hEqv : forall (z : Class).
+                       ((z in { x | x in S /\ ([x, x]_D in R -> Bot) } -> [c, z]_D in R) /\
+                        ([c, z]_D in R -> z in { x | x in S /\ ([x, x]_D in R -> Bot) }))) =>
             (fn (hNotCC : [c, c]_D in R -> Bot) =>
-               hNotCC (fst(hEqv) (snd(compr(x. (x in S /\ ([x, x]_D in R -> Bot)), c))
+               hNotCC (fst(tapp(hEqv, c)) (snd(compr(x. (x in S /\ ([x, x]_D in R -> Bot)), c))
                  pair(heredity(c, S) hInS, pair(hInS, hNotCC)))))
             (fn (hCC : [c, c]_D in R) =>
-               snd(snd(fst(compr(x. (x in S /\ ([x, x]_D in R -> Bot)), c)) (snd(hEqv) hCC))) hCC);
+               snd(snd(fst(compr(x. (x in S /\ ([x, x]_D in R -> Bot)), c)) (snd(tapp(hEqv, c)) hCC))) hCC);
 
 (* 13. Self-Membership in Singleton Class: forall x:Class. Set(x) -> x in { u | u = x } *)
 theorem self_in_singleton :

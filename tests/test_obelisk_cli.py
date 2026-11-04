@@ -25,7 +25,7 @@ class TestObeliskCLI(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
         data = json.loads(proc.stdout)
-        self.assertGreaterEqual(len(data["nbg_propositions_as_types"]), 20)
+        self.assertGreaterEqual(len(data["nbg_propositions_as_types"]), 30)
         self.assertGreaterEqual(len(data["stage3_quotation_schemas"]), 7)
 
     def test_cli_theorem_inspection_and_normalization(self):
@@ -51,7 +51,7 @@ class TestObeliskCLI(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         data = json.loads(proc.stdout)
         self.assertEqual(data["status"], "PASS")
-        self.assertEqual(data["count"], 20)
+        self.assertEqual(data["count"], 30)
 
     def test_cli_quote_stage3_and_stratification_rejection(self):
         proc_ok = subprocess.run(
