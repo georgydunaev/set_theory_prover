@@ -426,3 +426,33 @@ theorem singleton_membership_eq :
     Lam (z : Class) =>
       fn (h : z in { u | u = a }) =>
         snd(fst(compr(u. (u = a), z)) h);
+
+(* 31. Binary Intersection Included in Binary Union *)
+theorem inter_sub_union :
+  forall (A : Class). forall (B : Class). forall (z : Class).
+    (z in { u | u in A /\ u in B } -> z in { u | u in A \/ u in B })
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (z : Class) =>
+        fn (h : z in { u | u in A /\ u in B }) =>
+          snd(compr(u. (u in A \/ u in B), z))
+            pair(
+              fst(fst(compr(u. (u in A /\ u in B), z)) h),
+              inl(fst(snd(fst(compr(u. (u in A /\ u in B), z)) h)), z in B)
+            );
+
+(* 32. Singleton Left Included in Unordered Pair *)
+theorem singleton_sub_upair_left :
+  forall (a : Class). forall (b : Class). forall (z : Class).
+    (z in { u | u = a } -> z in { u | u = a \/ u = b })
+=
+  Lam (a : Class) =>
+    Lam (b : Class) =>
+      Lam (z : Class) =>
+        fn (h : z in { u | u = a }) =>
+          snd(compr(u. (u = a \/ u = b), z))
+            pair(
+              fst(fst(compr(u. (u = a), z)) h),
+              inl(snd(fst(compr(u. (u = a), z)) h), z = b)
+            );

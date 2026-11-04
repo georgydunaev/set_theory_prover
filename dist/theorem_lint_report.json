@@ -1,7 +1,7 @@
 {
   "scanned_files": 92,
-  "total_top_level_bindings": 1858,
-  "total_theorem_bindings": 167,
+  "total_top_level_bindings": 1864,
+  "total_theorem_bindings": 173,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -1175,6 +1175,48 @@
       "structure": "VerifiedTheorems",
       "name": "thm_90_singleton_elem_eq",
       "line": 1650,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_91_singleton_subset_upair_left",
+      "line": 1668,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_92_singleton_subset_upair_right",
+      "line": 1701,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_93_inter_subset_union",
+      "line": 1734,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_94_inter_set_right",
+      "line": 1762,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_95_emptyset_subset_all",
+      "line": 1785,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_96_subset_antisym",
+      "line": 1798,
       "is_theorem": true
     }
   ]

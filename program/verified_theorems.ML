@@ -1662,7 +1662,162 @@ struct
             App (Fst (App (App (Const "plan_singleton", Var "a"), Var "z")), Var "hz"))))
   }
 
-  (* Complete Table of All 90 Theorem Records *)
+  (* 91. Singleton Left Subclass of Unordered Pair:
+         forall a b. Subset(Singleton(a), UPair(a, b))
+         Derived from thm_25_def_subclass, thm_90_singleton_elem_eq, and thm_61_upair_def. *)
+  val thm_91_singleton_subset_upair_left : TheoremRecord = {
+    id = 91,
+    name = "thm_singleton_subset_upair_left",
+    statement =
+      Forall "a" TClass (
+        Forall "b" TClass (
+          Subset (App (Const "Singleton", Var "a")) (UPair (Var "a") (Var "b")))),
+    proofProgram =
+      Lam ("a", TClass,
+        Lam ("b", TClass,
+          let
+            val singA = App (Const "Singleton", Var "a")
+            val upAB = UPair (Var "a") (Var "b")
+          in
+            App (Snd (App (App (#proofProgram thm_25_def_subclass, singA), upAB)),
+                 Lam ("z", TClass,
+                   Lam ("hz", In (Var "z") singA,
+                     let
+                       val hEq = App (App (App (#proofProgram thm_90_singleton_elem_eq, Var "a"), Var "z"), Var "hz")
+                       val hOr =
+                         Lam ("C", TProp,
+                           Lam ("fa", Impl (Eq (Var "z") (Var "a")) (Var "C"),
+                             Lam ("fb", Impl (Eq (Var "z") (Var "b")) (Var "C"),
+                               App (Var "fa", hEq))))
+                     in
+                       App (Snd (App (App (App (#proofProgram thm_61_upair_def, Var "a"), Var "b"), Var "z")), hOr)
+                     end)))
+          end))
+  }
+
+  (* 92. Singleton Right Subclass of Unordered Pair:
+         forall a b. Subset(Singleton(b), UPair(a, b))
+         Derived from thm_25_def_subclass, thm_90_singleton_elem_eq, and thm_61_upair_def. *)
+  val thm_92_singleton_subset_upair_right : TheoremRecord = {
+    id = 92,
+    name = "thm_singleton_subset_upair_right",
+    statement =
+      Forall "a" TClass (
+        Forall "b" TClass (
+          Subset (App (Const "Singleton", Var "b")) (UPair (Var "a") (Var "b")))),
+    proofProgram =
+      Lam ("a", TClass,
+        Lam ("b", TClass,
+          let
+            val singB = App (Const "Singleton", Var "b")
+            val upAB = UPair (Var "a") (Var "b")
+          in
+            App (Snd (App (App (#proofProgram thm_25_def_subclass, singB), upAB)),
+                 Lam ("z", TClass,
+                   Lam ("hz", In (Var "z") singB,
+                     let
+                       val hEq = App (App (App (#proofProgram thm_90_singleton_elem_eq, Var "b"), Var "z"), Var "hz")
+                       val hOr =
+                         Lam ("C", TProp,
+                           Lam ("fa", Impl (Eq (Var "z") (Var "a")) (Var "C"),
+                             Lam ("fb", Impl (Eq (Var "z") (Var "b")) (Var "C"),
+                               App (Var "fb", hEq))))
+                     in
+                       App (Snd (App (App (App (#proofProgram thm_61_upair_def, Var "a"), Var "b"), Var "z")), hOr)
+                     end)))
+          end))
+  }
+
+  (* 93. Binary Intersection is a Subclass of Binary Union:
+         forall A B. Subset(BinInter(A, B), BinUnion(A, B))
+         Derived from thm_25_def_subclass, thm_74_inter_subset_left, and thm_76_union_subset_left. *)
+  val thm_93_inter_subset_union : TheoremRecord = {
+    id = 93,
+    name = "thm_inter_subset_union",
+    statement =
+      Forall "A" TClass (
+        Forall "B" TClass (
+          Subset (App (App (Const "BinInter", Var "A"), Var "B"))
+                 (App (App (Const "BinUnion", Var "A"), Var "B")))),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("B", TClass,
+          let
+            val interAB = App (App (Const "BinInter", Var "A"), Var "B")
+            val unionAB = App (App (Const "BinUnion", Var "A"), Var "B")
+            val hSubLeft = App (App (#proofProgram thm_74_inter_subset_left, Var "A"), Var "B")
+            val hSubUnion = App (App (#proofProgram thm_76_union_subset_left, Var "A"), Var "B")
+            val hInterToA = App (Fst (App (App (#proofProgram thm_25_def_subclass, interAB), Var "A")), hSubLeft)
+            val hAToUnion = App (Fst (App (App (#proofProgram thm_25_def_subclass, Var "A"), unionAB)), hSubUnion)
+            val hTrans =
+              App (App (App (App (App (#proofProgram thm_34_subset_trans, interAB), Var "A"), unionAB), hInterToA), hAToUnion)
+          in
+            App (Snd (App (App (#proofProgram thm_25_def_subclass, interAB), unionAB)), hTrans)
+          end))
+  }
+
+  (* 94. Intersection of Any Class with a Set is a Set (Right Operand):
+         forall A B. Set(B) -> Set(BinInter(A, B))
+         Derived from thm_28_ax_heredity and thm_75_inter_subset_right. *)
+  val thm_94_inter_set_right : TheoremRecord = {
+    id = 94,
+    name = "thm_inter_set_right",
+    statement =
+      Forall "A" TClass (
+        Forall "B" TClass (
+          Impl (IsSet (Var "B"))
+               (IsSet (App (App (Const "BinInter", Var "A"), Var "B"))))),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("B", TClass,
+          Lam ("hSetB", IsSet (Var "B"),
+            let
+              val interAB = App (App (Const "BinInter", Var "A"), Var "B")
+            in
+              App (App (App (#proofProgram thm_28_ax_heredity, interAB), Var "B"),
+                   Pair (App (App (#proofProgram thm_75_inter_subset_right, Var "A"), Var "B"), Var "hSetB"))
+            end)))
+  }
+
+  (* 95. Empty Set is a Subclass of Every Class (Folded Subset Form):
+         forall X. Subset(EmptySet, X)
+         Derived from thm_25_def_subclass and thm_26_emptyset_is_subclass. *)
+  val thm_95_emptyset_subset_all : TheoremRecord = {
+    id = 95,
+    name = "thm_emptyset_subset_all",
+    statement = Forall "X" TClass (Subset EmptySet (Var "X")),
+    proofProgram =
+      Lam ("X", TClass,
+        App (Snd (App (App (#proofProgram thm_25_def_subclass, EmptySet), Var "X")),
+             App (#proofProgram thm_26_emptyset_is_subclass, Var "X")))
+  }
+
+  (* 96. Subclass Antisymmetry via Extensionality:
+         forall X Y. (Subset(X, Y) /\ Subset(Y, X)) -> X = Y
+         Derived from thm_25_def_subclass and thm_27_ax_extensionality. *)
+  val thm_96_subset_antisym : TheoremRecord = {
+    id = 96,
+    name = "thm_subset_antisym",
+    statement =
+      Forall "X" TClass (
+        Forall "Y" TClass (
+          Impl (And (Subset (Var "X") (Var "Y")) (Subset (Var "Y") (Var "X")))
+               (Eq (Var "X") (Var "Y")))),
+    proofProgram =
+      Lam ("X", TClass,
+        Lam ("Y", TClass,
+          Lam ("hSubPair", And (Subset (Var "X") (Var "Y")) (Subset (Var "Y") (Var "X")),
+            let
+              val hXY = App (Fst (App (App (#proofProgram thm_25_def_subclass, Var "X"), Var "Y")), Fst (Var "hSubPair"))
+              val hYX = App (Fst (App (App (#proofProgram thm_25_def_subclass, Var "Y"), Var "X")), Snd (Var "hSubPair"))
+            in
+              App (App (App (#proofProgram thm_27_ax_extensionality, Var "X"), Var "Y"),
+                   Lam ("z", TClass,
+                     Pair (App (hXY, Var "z"), App (hYX, Var "z"))))
+            end)))
+  }
+
+  (* Complete Table of All 96 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -1753,7 +1908,13 @@ struct
     thm_87_model_stratification_trans,
     thm_88_dunaev_pair_fst_beta,
     thm_89_dunaev_pair_snd_beta,
-    thm_90_singleton_elem_eq
+    thm_90_singleton_elem_eq,
+    thm_91_singleton_subset_upair_left,
+    thm_92_singleton_subset_upair_right,
+    thm_93_inter_subset_union,
+    thm_94_inter_set_right,
+    thm_95_emptyset_subset_all,
+    thm_96_subset_antisym
   ]
 
   (* Verification Result Datatype *)

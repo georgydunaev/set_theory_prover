@@ -1787,6 +1787,48 @@
       "proof_kind": "Derived",
       "statement_ast": "(Pi (a : Class) -> (Pi (z : Class) -> (Pi (_ : (Id Prop ((In z) (Singleton a)) true)) -> (Id Class z a))))",
       "proof_program_ast": "(fn (a : Class) => (fn (z : Class) => (fn (hz : (Id Prop ((In z) (Singleton a)) true)) => ((fst ((plan_singleton a) z)) hz))))"
+    },
+    {
+      "ho_id": 91,
+      "name": "thm_singleton_subset_upair_left",
+      "proof_kind": "Derived",
+      "statement_ast": "(Pi (a : Class) -> (Pi (b : Class) -> (Id Prop ((Subset (Singleton a)) ((UPair a) b)) true)))",
+      "proof_program_ast": "(fn (a : Class) => (fn (b : Class) => ((snd ((plan_subclass_def (Singleton a)) ((UPair a) b))) (fn (z : Class) => (fn (hz : (Id Prop ((In z) (Singleton a)) true)) => ((snd (((plan_upair a) b) z)) (fn (C : Prop) => (fn (fa : (Pi (_ : (Id Class z a)) -> C)) => (fn (fb : (Pi (_ : (Id Class z b)) -> C)) => (fa ((((fn (a : Class) => (fn (z : Class) => (fn (hz : (Id Prop ((In z) (Singleton a)) true)) => ((fst ((plan_singleton a) z)) hz)))) a) z) hz)))))))))))"
+    },
+    {
+      "ho_id": 92,
+      "name": "thm_singleton_subset_upair_right",
+      "proof_kind": "Derived",
+      "statement_ast": "(Pi (a : Class) -> (Pi (b : Class) -> (Id Prop ((Subset (Singleton b)) ((UPair a) b)) true)))",
+      "proof_program_ast": "(fn (a : Class) => (fn (b : Class) => ((snd ((plan_subclass_def (Singleton b)) ((UPair a) b))) (fn (z : Class) => (fn (hz : (Id Prop ((In z) (Singleton b)) true)) => ((snd (((plan_upair a) b) z)) (fn (C : Prop) => (fn (fa : (Pi (_ : (Id Class z a)) -> C)) => (fn (fb : (Pi (_ : (Id Class z b)) -> C)) => (fb ((((fn (a : Class) => (fn (z : Class) => (fn (hz : (Id Prop ((In z) (Singleton a)) true)) => ((fst ((plan_singleton a) z)) hz)))) b) z) hz)))))))))))"
+    },
+    {
+      "ho_id": 93,
+      "name": "thm_inter_subset_union",
+      "proof_kind": "Derived",
+      "statement_ast": "(Pi (A : Class) -> (Pi (B : Class) -> (Id Prop ((Subset ((BinInter A) B)) ((BinUnion A) B)) true)))",
+      "proof_program_ast": "(fn (A : Class) => (fn (B : Class) => ((snd ((plan_subclass_def ((BinInter A) B)) ((BinUnion A) B))) ((((((fn (X : Class) => (fn (Y : Class) => (fn (Z : Class) => (fn (h1 : (Pi (z : Class) -> (Pi (_ : (Id Prop ((In z) X) true)) -> (Id Prop ((In z) Y) true)))) => (fn (h2 : (Pi (z : Class) -> (Pi (_ : (Id Prop ((In z) Y) true)) -> (Id Prop ((In z) Z) true)))) => (fn (z : Class) => (fn (hz : (Id Prop ((In z) X) true)) => ((h2 z) ((h1 z) hz))))))))) ((BinInter A) B)) A) ((BinUnion A) B)) ((fst ((plan_subclass_def ((BinInter A) B)) A)) (((fn (A : Class) => (fn (B : Class) => ((snd ((plan_subclass_def ((BinInter A) B)) A)) (fn (z : Class) => (fn (hz : (Id Prop ((In z) ((BinInter A) B)) true)) => (fst ((fst (((plan_bin_inter A) B) z)) hz))))))) A) B))) ((fst ((plan_subclass_def A) ((BinUnion A) B))) (((fn (A : Class) => (fn (B : Class) => ((snd ((plan_subclass_def A) ((BinUnion A) B))) (fn (z : Class) => (fn (hz : (Id Prop ((In z) A) true)) => ((snd (((plan_bin_union A) B) z)) (fn (C : Prop) => (fn (fa : (Pi (_ : (Id Prop ((In z) A) true)) -> C)) => (fn (fb : (Pi (_ : (Id Prop ((In z) B) true)) -> C)) => (fa hz)))))))))) A) B))))))"
+    },
+    {
+      "ho_id": 94,
+      "name": "thm_inter_set_right",
+      "proof_kind": "Derived",
+      "statement_ast": "(Pi (A : Class) -> (Pi (B : Class) -> (Pi (_ : (Id Prop (Set B) true)) -> (Id Prop (Set ((BinInter A) B)) true))))",
+      "proof_program_ast": "(fn (A : Class) => (fn (B : Class) => (fn (hSetB : (Id Prop (Set B) true)) => (((plan_heredity ((BinInter A) B)) B) ((((fn (A : Class) => (fn (B : Class) => ((snd ((plan_subclass_def ((BinInter A) B)) B)) (fn (z : Class) => (fn (hz : (Id Prop ((In z) ((BinInter A) B)) true)) => (snd ((fst (((plan_bin_inter A) B) z)) hz))))))) A) B), hSetB)))))"
+    },
+    {
+      "ho_id": 95,
+      "name": "thm_emptyset_subset_all",
+      "proof_kind": "Derived",
+      "statement_ast": "(Pi (X : Class) -> (Id Prop ((Subset EmptySet) X) true))",
+      "proof_program_ast": "(fn (X : Class) => ((snd ((plan_subclass_def EmptySet) X)) ((fn (X : Class) => (fn (z : Class) => (fn (h : (Id Prop ((In z) EmptySet) true)) => ((ax_false_elim (Id Prop ((In z) X) true)) ((ax_empty_no_elements z) h))))) X)))"
+    },
+    {
+      "ho_id": 96,
+      "name": "thm_subset_antisym",
+      "proof_kind": "Derived",
+      "statement_ast": "(Pi (X : Class) -> (Pi (Y : Class) -> (Pi (_ : (Sigma (_ : (Id Prop ((Subset X) Y) true)) * (Id Prop ((Subset Y) X) true))) -> (Id Class X Y))))",
+      "proof_program_ast": "(fn (X : Class) => (fn (Y : Class) => (fn (hSubPair : (Sigma (_ : (Id Prop ((Subset X) Y) true)) * (Id Prop ((Subset Y) X) true))) => (((plan_extensionality X) Y) (fn (z : Class) => ((((fst ((plan_subclass_def X) Y)) (fst hSubPair)) z), (((fst ((plan_subclass_def Y) X)) (snd hSubPair)) z)))))))"
     }
   ]
 }
