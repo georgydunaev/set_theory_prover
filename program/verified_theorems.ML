@@ -1817,7 +1817,72 @@ struct
             end)))
   }
 
-  (* Complete Table of All 96 Theorem Records *)
+  (* 97. Universal Subclass Criterion (Classes of Sets are Subclasses of V):
+         forall A. (forall z. z in A -> Set(z)) -> Subset(A, V)
+         Derived from thm_25_def_subclass and thm_66_every_set_in_v. *)
+  val thm_97_every_set_subset_v : TheoremRecord = {
+    id = 97,
+    name = "thm_every_set_subset_v",
+    statement =
+      Forall "A" TClass (
+        Impl (Forall "z" TClass (Impl (In (Var "z") (Var "A")) (IsSet (Var "z"))))
+             (Subset (Var "A") UnivV)),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("hElemSet", Forall "z" TClass (Impl (In (Var "z") (Var "A")) (IsSet (Var "z"))),
+          App (Snd (App (App (#proofProgram thm_25_def_subclass, Var "A"), UnivV)),
+               Lam ("z", TClass,
+                 Lam ("hz", In (Var "z") (Var "A"),
+                   App (App (#proofProgram thm_66_every_set_in_v, Var "z"),
+                        App (App (Var "hElemSet", Var "z"), Var "hz")))))))
+  }
+
+  (* 98. Set-Valued Singleton Belongs to V:
+         forall a. Set(Singleton(a)) -> Singleton(a) in V
+         Derived from thm_66_every_set_in_v. *)
+  val thm_98_singleton_in_v_if_set : TheoremRecord = {
+    id = 98,
+    name = "thm_singleton_in_v_if_set",
+    statement =
+      Forall "a" TClass (
+        Impl (IsSet (App (Const "Singleton", Var "a")))
+             (In (App (Const "Singleton", Var "a")) UnivV)),
+    proofProgram =
+      Lam ("a", TClass,
+        Lam ("hSetSing", IsSet (App (Const "Singleton", Var "a")),
+          App (App (#proofProgram thm_66_every_set_in_v, App (Const "Singleton", Var "a")), Var "hSetSing")))
+  }
+
+  (* 99. The Powerset of Omega belongs to the Universal Class V:
+         Power(omega) in V
+         Derived from thm_66_every_set_in_v and thm_70_power_omega_is_set. *)
+  val thm_99_power_omega_in_v : TheoremRecord = {
+    id = 99,
+    name = "thm_power_omega_in_v",
+    statement = In (Power Omega) UnivV,
+    proofProgram =
+      App (App (#proofProgram thm_66_every_set_in_v, Power Omega), #proofProgram thm_70_power_omega_is_set)
+  }
+
+  (* 100. Binary Intersection is a Common Lower Bound for Subclass Inclusion:
+          forall A B. Subset(BinInter(A, B), A) /\ Subset(BinInter(A, B), B)
+          Derived from thm_74_inter_subset_left and thm_75_inter_subset_right. *)
+  val thm_100_inter_subset_both : TheoremRecord = {
+    id = 100,
+    name = "thm_inter_subset_both",
+    statement =
+      Forall "A" TClass (
+        Forall "B" TClass (
+          And (Subset (App (App (Const "BinInter", Var "A"), Var "B")) (Var "A"))
+              (Subset (App (App (Const "BinInter", Var "A"), Var "B")) (Var "B")))),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("B", TClass,
+          Pair (App (App (#proofProgram thm_74_inter_subset_left, Var "A"), Var "B"),
+                App (App (#proofProgram thm_75_inter_subset_right, Var "A"), Var "B"))))
+  }
+
+  (* Complete Table of All 100 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -1914,7 +1979,11 @@ struct
     thm_93_inter_subset_union,
     thm_94_inter_set_right,
     thm_95_emptyset_subset_all,
-    thm_96_subset_antisym
+    thm_96_subset_antisym,
+    thm_97_every_set_subset_v,
+    thm_98_singleton_in_v_if_set,
+    thm_99_power_omega_in_v,
+    thm_100_inter_subset_both
   ]
 
   (* Verification Result Datatype *)

@@ -1829,6 +1829,34 @@
       "proof_kind": "Derived",
       "statement_ast": "(Pi (X : Class) -> (Pi (Y : Class) -> (Pi (_ : (Sigma (_ : (Id Prop ((Subset X) Y) true)) * (Id Prop ((Subset Y) X) true))) -> (Id Class X Y))))",
       "proof_program_ast": "(fn (X : Class) => (fn (Y : Class) => (fn (hSubPair : (Sigma (_ : (Id Prop ((Subset X) Y) true)) * (Id Prop ((Subset Y) X) true))) => (((plan_extensionality X) Y) (fn (z : Class) => ((((fst ((plan_subclass_def X) Y)) (fst hSubPair)) z), (((fst ((plan_subclass_def Y) X)) (snd hSubPair)) z)))))))"
+    },
+    {
+      "ho_id": 97,
+      "name": "thm_every_set_subset_v",
+      "proof_kind": "Derived",
+      "statement_ast": "(Pi (A : Class) -> (Pi (_ : (Pi (z : Class) -> (Pi (_ : (Id Prop ((In z) A) true)) -> (Id Prop (Set z) true)))) -> (Id Prop ((Subset A) V) true)))",
+      "proof_program_ast": "(fn (A : Class) => (fn (hElemSet : (Pi (z : Class) -> (Pi (_ : (Id Prop ((In z) A) true)) -> (Id Prop (Set z) true)))) => ((snd ((plan_subclass_def A) V)) (fn (z : Class) => (fn (hz : (Id Prop ((In z) A) true)) => (((fn (x : Class) => (snd (((fst (plan_universal_class_def V)) (refl V)) x))) z) ((hElemSet z) hz)))))))"
+    },
+    {
+      "ho_id": 98,
+      "name": "thm_singleton_in_v_if_set",
+      "proof_kind": "Derived",
+      "statement_ast": "(Pi (a : Class) -> (Pi (_ : (Id Prop (Set (Singleton a)) true)) -> (Id Prop ((In (Singleton a)) V) true)))",
+      "proof_program_ast": "(fn (a : Class) => (fn (hSetSing : (Id Prop (Set (Singleton a)) true)) => (((fn (x : Class) => (snd (((fst (plan_universal_class_def V)) (refl V)) x))) (Singleton a)) hSetSing)))"
+    },
+    {
+      "ho_id": 99,
+      "name": "thm_power_omega_in_v",
+      "proof_kind": "Derived",
+      "statement_ast": "(Id Prop ((In (Power omega)) V) true)",
+      "proof_program_ast": "(((fn (x : Class) => (snd (((fst (plan_universal_class_def V)) (refl V)) x))) (Power omega)) ((plan_exponent omega) plan_omega_set))"
+    },
+    {
+      "ho_id": 100,
+      "name": "thm_inter_subset_both",
+      "proof_kind": "Derived",
+      "statement_ast": "(Pi (A : Class) -> (Pi (B : Class) -> (Sigma (_ : (Id Prop ((Subset ((BinInter A) B)) A) true)) * (Id Prop ((Subset ((BinInter A) B)) B) true))))",
+      "proof_program_ast": "(fn (A : Class) => (fn (B : Class) => ((((fn (A : Class) => (fn (B : Class) => ((snd ((plan_subclass_def ((BinInter A) B)) A)) (fn (z : Class) => (fn (hz : (Id Prop ((In z) ((BinInter A) B)) true)) => (fst ((fst (((plan_bin_inter A) B) z)) hz))))))) A) B), (((fn (A : Class) => (fn (B : Class) => ((snd ((plan_subclass_def ((BinInter A) B)) B)) (fn (z : Class) => (fn (hz : (Id Prop ((In z) ((BinInter A) B)) true)) => (snd ((fst (((plan_bin_inter A) B) z)) hz))))))) A) B))))"
     }
   ]
 }

@@ -121,7 +121,7 @@ class TestNBGCompiler(unittest.TestCase):
         self.assertIn("ALL_NBG_COMPILER_CHECKS_PASSED", res.stdout)
 
     def test_nbg_surface_compiler_and_verified_programs_in_polyml(self):
-        """Verifies NBGSurfaceCompiler compiles all 32 source-code NBG programs in examples/nbg_verified_programs.nbg."""
+        """Verifies NBGSurfaceCompiler compiles all 35 source-code NBG programs in examples/nbg_verified_programs.nbg."""
         surface_compiler_path = os.path.join(REPO_DIR, "program", "nbg_surface_compiler.ML")
         programs_path = os.path.join(REPO_DIR, "examples", "nbg_verified_programs.nbg")
         self.assertTrue(os.path.isfile(surface_compiler_path))
@@ -137,8 +137,8 @@ class TestNBGCompiler(unittest.TestCase):
         val _ =
           case report of
             SurfaceCompileSuccess {{ verifiedTheorems, ... }} =>
-              if List.length verifiedTheorems = 32 then
-                print "ALL_32_NBG_SURFACE_PROGRAMS_VERIFIED\\n"
+              if List.length verifiedTheorems = 35 then
+                print "ALL_35_NBG_SURFACE_PROGRAMS_VERIFIED\\n"
               else OS.Process.exit OS.Process.failure
           | SurfaceCompileFailure _ => OS.Process.exit OS.Process.failure;
         val _ = OS.Process.exit OS.Process.success;
@@ -151,7 +151,7 @@ class TestNBGCompiler(unittest.TestCase):
             timeout=15
         )
         self.assertEqual(res.returncode, 0, f"Poly/ML failed: {res.stdout}\n{res.stderr}")
-        self.assertIn("ALL_32_NBG_SURFACE_PROGRAMS_VERIFIED", res.stdout)
+        self.assertIn("ALL_35_NBG_SURFACE_PROGRAMS_VERIFIED", res.stdout)
 
     def test_nbg_standard_library_modules_in_polyml(self):
         """Verifies the expanded NBG standard library modules (regularity, set algebra, power, functions)."""

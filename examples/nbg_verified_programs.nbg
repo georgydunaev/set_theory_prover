@@ -456,3 +456,46 @@ theorem singleton_sub_upair_left :
               fst(fst(compr(u. (u = a), z)) h),
               inl(snd(fst(compr(u. (u = a), z)) h), z = b)
             );
+
+(* 33. Singleton Right Included in Unordered Pair *)
+theorem singleton_sub_upair_right :
+  forall (a : Class). forall (b : Class). forall (z : Class).
+    (z in { u | u = b } -> z in { u | u = a \/ u = b })
+=
+  Lam (a : Class) =>
+    Lam (b : Class) =>
+      Lam (z : Class) =>
+        fn (h : z in { u | u = b }) =>
+          snd(compr(u. (u = a \/ u = b), z))
+            pair(
+              fst(fst(compr(u. (u = b), z)) h),
+              inr(snd(fst(compr(u. (u = b), z)) h), z = a)
+            );
+
+(* 34. Binary Intersection Included in Both Operands *)
+theorem inter_sub_both :
+  forall (A : Class). forall (B : Class). forall (z : Class).
+    (z in { u | u in A /\ u in B } -> (z in A /\ z in B))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (z : Class) =>
+        fn (h : z in { u | u in A /\ u in B }) =>
+          snd(fst(compr(u. (u in A /\ u in B), z)) h);
+
+(* 35. Unordered Pair Commutativity Elimination *)
+theorem upair_comm_elim :
+  forall (a : Class). forall (b : Class). forall (z : Class).
+    (z in { u | u = a \/ u = b } -> z in { u | u = b \/ u = a })
+=
+  Lam (a : Class) =>
+    Lam (b : Class) =>
+      Lam (z : Class) =>
+        fn (h : z in { u | u = a \/ u = b }) =>
+          snd(compr(u. (u = b \/ u = a), z))
+            pair(
+              fst(fst(compr(u. (u = a \/ u = b), z)) h),
+              case snd(fst(compr(u. (u = a \/ u = b), z)) h) of
+                inl hA => inr(hA, z = b)
+              | inr hB => inl(hB, z = a)
+            );
