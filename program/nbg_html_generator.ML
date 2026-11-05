@@ -61,102 +61,147 @@ fun json_escape s =
     String.translate esc s
   end;
 
+val sIfDep = "if\225\181\136\226\130\145\226\130\154";
+val sTe = "T\226\130\145";
+val st1 = "t\226\130\129";
+val st2 = "t\226\130\130";
+
 val word_symbols : (string * string * string * string) list = [
-  ("valOf",          "#item-3.25", "3.25: Evaluation of a function/family (valOf)", "\\mathsf{valOf}"),
-  ("mu_A",           "#item-4.02", "4.02: Context Variable Encoding / Term Valuation (Enc)", "\\mu_A"),
-  ("Model",          "#item-3.50", "3.50: Models of natural numbers (0, 1, 2, 3)", "\\mathsf{Model}"),
-  ("Class",          "#item-2.01", "2.01 / 3.01: Class sort (default type; universal conglomerate / constant-true predicate on classes)", "\\mathsf{Class}"),
-  ("Set",            "#item-3.02", "3.02: Set predicate / sort (elements of V)", "\\mathsf{Set}"),
-  ("set",            "#item-3.02", "3.02: Is a set predicate", "\\mathsf{set}"),
-  ("proper",         "#item-3.03", "3.03: Is a proper class predicate", "\\mathsf{proper}"),
-  ("V",              "#item-3.05", "3.05: Universal class V", "\\mathbf{V}"),
-  ("Tr",             "#item-3.15", "3.15: Transitivity predicate (Tr)", "\\mathrm{Tr}"),
-  ("Ord",            "#item-3.16", "3.16: Ordinality predicate (Ord)", "\\mathrm{Ord}"),
-  ("On",             "#item-3.17", "3.17: Class of all ordinal sets (On)", "\\mathbf{On}"),
-  ("Dom",            "#item-3.21", "3.21: Domain of a class (Dom)", "\\mathrm{Dom}"),
-  ("IF",             "#item-3.22", "3.22: Conditional class IF-THEN-ELSE-FI", "\\mathbf{IF}"),
-  ("THEN",           "#item-3.22", "3.22: Conditional class IF-THEN-ELSE-FI", "\\mathbf{THEN}"),
-  ("ELSE",           "#item-3.22", "3.22: Conditional class IF-THEN-ELSE-FI", "\\mathbf{ELSE}"),
-  ("FI",             "#item-3.22", "3.22: Conditional class IF-THEN-ELSE-FI", "\\mathbf{FI}"),
-  ("simple_if",      "#item-3.23", "3.23: Simple conditional class (simple_if)", "\\mathsf{simple\\_if}"),
-  ("if_dep",         "#item-3.24", "3.24: Dependent conditional class (if_dep)", "\\mathsf{if\\_dep}"),
-  ("singleton",      "#item-3.27", "3.27: Has exactly one element predicate", "\\mathsf{singleton}"),
-  ("set-valued",     "#item-3.28", "3.28: Is set-valued predicate", "\\mathsf{set\\text{-}valued}"),
-  ("concentrated",   "#item-3.29", "3.29: Has concentrated set values predicate", "\\mathsf{concentrated}"),
-  ("flat",           "#item-3.30", "3.30: Has flat proper values predicate", "\\mathsf{flat}"),
-  ("family",         "#item-3.31", "3.31: Is a family predicate", "\\mathsf{family}"),
-  ("Family",         "#item-3.31", "3.31: Family sort", "\\mathsf{Family}"),
-  ("class-function", "#item-3.32", "3.32: Is a class-function predicate", "\\mathsf{class\\text{-}function}"),
-  ("injective",      "#item-3.33", "3.33: Is injective predicate", "\\mathsf{injective}"),
-  ("function",       "#item-3.34", "3.34: Is a function predicate", "\\mathsf{function}"),
-  ("Func",           "#item-3.34", "3.34: Function sort", "\\mathsf{Func}"),
-  ("semi-singleton", "#item-3.35", "3.35: Has at most one element predicate", "\\mathsf{semi\\text{-}singleton}"),
-  ("sss",            "#item-3.36", "3.36: Is a semi-singleton subclass relation", "\\mathsf{sss}"),
-  ("Hereditary",     "#item-3.44", "3.44: Is hereditary predicate", "\\mathsf{Hereditary}"),
-  ("Powerful",       "#item-3.45", "3.45: Is powerful predicate", "\\mathsf{Powerful}"),
-  ("Pairful",        "#item-3.46", "3.46: Is pairful predicate", "\\mathsf{Pairful}"),
-  ("Tight",          "#item-3.47", "3.47: Is tight predicate", "\\mathsf{Tight}"),
-  ("mark",           "#item-3.51", "3.51: Dunaev class-list mark operator (mark)", "\\mathrm{mark}"),
-  ("pr1",            "#item-3.77", "3.77: First projection of Dunaev pair (pr1)", "\\mathrm{pr}_1"),
-  ("pr2",            "#item-3.78", "3.78: Second projection of Dunaev pair (pr2)", "\\mathrm{pr}_2"),
-  ("fst",            "#item-3.38", "3.38: First projection of Sigma pair (fst)", "\\mathsf{fst}"),
-  ("snd",            "#item-3.38", "3.38: Second projection of Sigma pair (snd)", "\\mathsf{snd}"),
-  ("refl",           "#item-3.10", "3.10: Reflexivity witness of identity type (refl)", "\\mathsf{refl}"),
-  ("choice",         "#item-3.66", "3.66: Global choice operator (choice)", "\\mathsf{choice}"),
-  ("SuccOrd",        "#item-3.55", "3.55: Ordinal successor x U {x} (SuccOrd)", "\\mathsf{SuccOrd}"),
-  ("succ",           "#item-3.50", "3.50: Peano successor operator (succ)", "\\mathsf{succ}"),
-  ("nat_rec",        "#item-3.50", "3.50: Peano natural number recursor (nat_rec)", "\\mathsf{nat\\_rec}"),
+  ("valOf",          "#item-3.11", "3.11: Evaluation of a function/family (valOf)", "\\mathsf{valOf}"),
+  ("ValOf",          "#item-3.11", "3.11: Evaluation of a function/family (ValOf)", "\\mathsf{ValOf}"),
+  ("mu_A",           "symbols/mu-interpretation.html", "Explicit Term Interpretation / Valuation map (mu_A : Expression -> Class)", "\\mu_A"),
+  ("Enc",            "symbols/enc.html", "Syntactic Encoding operator (Enc : Expression -> Class)", "\\mathsf{Enc}"),
+  ("Dec",            "symbols/dec.html", "Syntactic Decoding operator (Dec : Class -> Expression)", "\\mathsf{Dec}"),
+  ("Emb",            "symbols/emb.html", "Canonical Embedding operator (Emb : Class -> Expression)", "\\mathsf{Emb}"),
+  ("eval",           "symbols/eval.html", "Semantic Evaluation / Reflection Unquoting operator (eval)", "\\mathsf{eval}"),
+  ("FFI",            "symbols/hygiene-ffi-fv.html", "Syntactic Hygiene: Free-For-In (FFI) capture-avoidance predicate", "\\mathsf{FFI}"),
+  ("FV",             "symbols/hygiene-ffi-fv.html", "Syntactic Hygiene: Free Variables (FV) operator", "\\mathsf{FV}"),
+  ("NFV",            "symbols/hygiene-ffi-fv.html", "Syntactic Hygiene: Not-Free-Variable (NFV) freshness predicate", "\\mathsf{NFV}"),
+  ("Fresh",          "symbols/hygiene-ffi-fv.html", "Syntactic Hygiene: Fresh variable side condition", "\\mathsf{Fresh}"),
+  ("Model",          "#item-3.47", "3.47: Models of natural numbers (0, 1, 2, 3)", "\\mathsf{Model}"),
+  ("Class",          "symbols/class-type.html", "Default Domain Type Class (constant-true conglomerate predicate on classes)", "\\mathsf{Class}"),
+  ("Set",            "#item-3.01", "3.01: Being a set predicate Set(x)", "\\mathsf{Set}"),
+  ("IsSet",          "#item-3.01", "3.01: Being a set predicate IsSet(x)", "\\mathsf{IsSet}"),
+  ("set",            "#item-3.01", "3.01: Being a set predicate Set(x)", "\\mathsf{set}"),
+  ("proper",         "#item-3.49", "3.49: Is a proper class predicate", "\\mathsf{proper}"),
+  ("IsProper",       "#item-3.49", "3.49: Is a proper class predicate IsProper(x)", "\\mathsf{IsProper}"),
+  ("V",              "#item-3.51", "3.51: Universal class V", "\\mathbf{V}"),
+  ("UnivV",          "#item-3.51", "3.51: Universal class V", "\\mathbf{V}"),
+  ("EmptySet",       "#item-3.50", "3.50: Empty set / class", "\\emptyset"),
+  ("UPair",          "#item-3.03", "3.03: Unordered pair {x, y}", "\\mathsf{UPair}"),
+  ("Singleton",      "#item-3.03", "3.03: Singleton class {x}", "\\mathsf{Singleton}"),
+  ("Subset",         "#item-3.05", "3.05: Subclass relation (Subset)", "\\subseteq"),
+  ("BinUnion",       "#item-3.06", "3.06: Binary union of classes", "\\cup"),
+  ("BinInter",       "#item-3.07", "3.07: Binary intersection of classes", "\\cap"),
+  ("UnaryUnion",     "#item-3.06", "3.06: Unary union of a class", "\\bigcup"),
+  ("UnaryInter",     "#item-3.07", "3.07: Unary intersection of a class", "\\bigcap"),
+  ("DunaevPair",     "#item-3.04", "3.04 / 3.71: Dunaev ordered pair / class-list cons", "\\mathsf{DunaevPair}"),
+  ("DunaevPr1",      "#item-3.71", "3.71: First projection of Dunaev pair (pr1)", "\\mathrm{pr}_1"),
+  ("DunaevPr2",      "#item-3.71", "3.71: Second projection of Dunaev pair (pr2)", "\\mathrm{pr}_2"),
+  ("Omega",          "#item-3.61", "3.61: Smallest successor-inductive ordinal and subseteq-minimal successor-inductive class (omega)", "\\omega"),
+  ("Tr",             "#item-3.55", "3.55: Transitivity predicate (Tr)", "\\mathrm{Tr}"),
+  ("Ord",            "#item-3.57", "3.57: Ordinality predicate (Ord)", "\\mathrm{Ord}"),
+  ("On",             "#item-3.58", "3.58: Class of all ordinal sets (On)", "\\mathbf{On}"),
+  ("Dom",            "#item-3.10", "3.10: Domain of a class (Dom)", "\\mathrm{Dom}"),
+  ("IF",             "symbols/conditionals-if-dep.html", "Conditional class IF-THEN-ELSE-FI", "\\mathbf{IF}"),
+  ("THEN",           "symbols/conditionals-if-dep.html", "Conditional class IF-THEN-ELSE-FI", "\\mathbf{THEN}"),
+  ("ELSE",           "symbols/conditionals-if-dep.html", "Conditional class IF-THEN-ELSE-FI", "\\mathbf{ELSE}"),
+  ("FI",             "symbols/conditionals-if-dep.html", "Conditional class IF-THEN-ELSE-FI", "\\mathbf{FI}"),
+  ("simple_if",      "symbols/conditionals-if-dep.html", "3.23: Simple conditional branching (simple_if)", "\\mathsf{simple\\_if}"),
+  ("if_dep",         "symbols/conditionals-if-dep.html", "3.24: Dependent conditional branching (" ^ sIfDep ^ ")", "\\mathsf{if}_{\\mathsf{dep}}"),
+  (sIfDep,           "symbols/conditionals-if-dep.html", "3.24: Dependent conditional branching (" ^ sIfDep ^ ")", "\\mathsf{if}_{\\mathsf{dep}}"),
+  ("singleton",      "#item-3.14", "3.14: Has exactly one element predicate", "\\mathsf{singleton}"),
+  ("set-valued",     "#item-3.16", "3.16: Is set-valued predicate", "\\mathsf{set\\text{-}valued}"),
+  ("concentrated",   "#item-3.16", "3.16: Has concentrated set values predicate", "\\mathsf{concentrated}"),
+  ("flat",           "#item-3.16", "3.16: Has flat proper values predicate", "\\mathsf{flat}"),
+  ("family",         "#item-3.16", "3.16: Is a family predicate", "\\mathsf{family}"),
+  ("Family",         "#item-3.16", "3.16: Family sort", "\\mathsf{Family}"),
+  ("class-function", "#item-3.12", "3.12: Is a class-function predicate", "\\mathsf{class\\text{-}function}"),
+  ("injective",      "#item-3.13", "3.13: Is injective predicate", "\\mathsf{injective}"),
+  ("function",       "#item-3.12", "3.12: Is a function predicate", "\\mathsf{function}"),
+  ("Func",           "#item-3.12", "3.12: Function sort", "\\mathsf{Func}"),
+  ("semi-singleton", "#item-3.15", "3.15: Has at most one element predicate", "\\mathsf{semi\\text{-}singleton}"),
+  ("sss",            "#item-3.15", "3.15: Is a semi-singleton subclass relation", "\\mathsf{sss}"),
+  ("Hereditary",     "#item-3.55", "3.55: Is hereditary / transitive predicate", "\\mathsf{Hereditary}"),
+  ("Powerful",       "#item-3.08", "3.08: Is power-closed (powerful) predicate", "\\mathsf{Powerful}"),
+  ("Pairful",        "#item-3.03", "3.03: Is pair-closed (pairful) predicate", "\\mathsf{Pairful}"),
+  ("Tight",          "#item-3.70", "3.70: Is union-closed / tight universe predicate", "\\mathsf{Tight}"),
+  ("mark",           "#item-3.71", "3.71: Dunaev class-list mark operator (mark)", "\\mathrm{mark}"),
+  ("pr1",            "#item-3.71", "3.71: First projection of Dunaev pair (pr1)", "\\mathrm{pr}_1"),
+  ("pr2",            "#item-3.71", "3.71: Second projection of Dunaev pair (pr2)", "\\mathrm{pr}_2"),
+  ("fst",            "#item-3.28", "3.28: First projection of Sigma pair (fst)", "\\mathsf{fst}"),
+  ("snd",            "#item-3.29", "3.29: Second projection of Sigma pair (snd)", "\\mathsf{snd}"),
+  ("refl",           "#item-3.42", "3.42: Reflexivity witness of identity type (refl)", "\\mathsf{refl}"),
+  ("choice",         "#item-3.69", "3.69: Global choice operator (choice)", "\\mathsf{choice}"),
+  ("SuccOrd",        "#item-3.59", "3.59: Ordinal successor x U {x} (SuccOrd)", "\\mathsf{SuccOrd}"),
+  ("succ",           "#item-3.47", "3.47: Peano successor operator (succ)", "\\mathsf{succ}"),
+  ("nat_rec",        "#item-3.47", "3.47: Peano natural number recursor (nat_rec)", "\\mathsf{nat\\_rec}"),
   ("CardOf",         "#item-3.64", "3.64: Cardinality assignment operator (CardOf)", "\\mathsf{CardOf}"),
-  ("Ind",            "#item-3.55", "3.55: Is successor-inductive (Peano 0-successor-inductive) predicate (Ind)", "\\mathrm{Ind}"),
+  ("Ind",            "#item-3.59", "3.59: Is successor-inductive (Peano 0-successor-inductive) predicate (Ind)", "\\mathrm{Ind}"),
   ("Card",           "#item-3.64", "3.64: Is cardinal predicate (Card)", "\\mathrm{Card}"),
-  ("universe",       "#item-3.68", "3.68: Is a Grothendieck/Tarski universe predicate", "\\mathsf{universe}"),
-  ("Universe",       "#item-3.68", "3.68: Is a Grothendieck/Tarski universe predicate", "\\mathsf{Universe}"),
-  ("Prop",           "#item-1.01", "1.01: Universe of Propositions (Prop)", "\\mathsf{Prop}"),
-  ("Nat",            "#item-3.50", "3.50: Natural numbers sort (Nat)", "\\mathsf{Nat}"),
-  ("Type",           "#item-4.01", "4.01: Kernel Type sort (conglomerate / predicate on classes)", "\\mathsf{Type}"),
-  ("let",            "#item-4.01", "4.01: Local substitution binder (let)", "\\mathbf{let}"),
-  ("in",             "#item-4.01", "4.01: Local substitution scope (in)", "\\mathbf{in}"),
-  ("A",              "#item-3.12", "3.12 / 1.01: Class or Proposition variable A", "A"),
-  ("B",              "#item-3.12", "3.12 / 3.38: Class, Family, or Proposition variable B", "B"),
-  ("C",              "#item-3.64", "3.64 / 1.02: Cardinal Class or Proposition variable C", "C"),
-  ("D",              "#item-1.08", "1.08: Proposition or Class variable D", "D"),
-  ("E",              "#item-5.01", "5.01: Class or Metatheory variable E", "E"),
-  ("F",              "#item-3.21", "3.21 / 3.31: Relation / Family / Class-function variable F", "F"),
-  ("K",              "#item-2.01", "2.01 / 3.03: Class variable K", "K"),
-  ("P",              "#item-3.50", "3.50: Predicate / Family variable P", "P"),
-  ("Q",              "#item-3.56", "3.56: Successor-inductive Class variable Q", "Q"),
-  ("R",              "#item-3.21", "3.21: Relation Class variable R", "R"),
-  ("S",              "#item-3.21", "3.21: Class variable S", "S"),
-  ("T",              "#item-3.72", "3.72: Class or Theory variable T", "T"),
-  ("U",              "#item-3.68", "3.68: Universe candidate Class variable U", "U"),
-  ("W",              "#item-3.09", "3.09: Class variable W", "W"),
-  ("X",              "#item-2.02", "2.02 / 3.02: Class variable X", "X"),
-  ("Y",              "#item-3.02", "3.02 / 3.06: Class variable Y", "Y"),
-  ("Z",              "#item-3.06", "3.06: Class variable Z", "Z"),
-  ("a",              "#item-3.06", "3.06 / 3.48: Bound or free Class / proof witness variable a", "a"),
-  ("b",              "#item-3.21", "3.21 / 3.49: Bound or free Class / proof witness variable b", "b"),
-  ("c",              "#item-3.01", "3.01: Bound or free Class variable c", "c"),
-  ("f",              "#item-3.26", "3.26 / 3.34: Function / proof witness variable f", "f"),
-  ("g",              "#item-3.34", "3.34: Function / proof witness variable g", "g"),
-  ("h",              "#item-1.01", "1.01: Hypothesis proof variable h", "h"),
-  ("m",              "#item-3.50", "3.50: Natural number variable m", "m"),
-  ("n",              "#item-3.50", "3.50: Natural number variable n", "n"),
-  ("p",              "#item-1.03", "1.03 / 3.38: Pair / conjunction witness variable p", "p"),
-  ("q",              "#item-3.56", "3.56: Bound Class variable q", "q"),
-  ("r",              "#item-3.01", "3.01: Bound Class variable r", "r"),
-  ("s",              "#item-3.25", "3.25 / 3.27: Bound Class variable s", "s"),
-  ("t",              "#item-2.02", "2.02: Term variable t", "t"),
-  ("u",              "#item-3.70", "3.70: Universe Class variable u", "u"),
-  ("v",              "#item-3.22", "3.22: Bound Class variable v", "v"),
-  ("w",              "#item-3.17", "3.17: Bound ordinal Class variable w", "w"),
-  ("x",              "#item-2.02", "2.02 / 3.01: Bound or free Class variable x", "x"),
-  ("y",              "#item-2.02", "2.02 / 3.02: Bound or free Class variable y", "y"),
-  ("z",              "#item-3.08", "3.08: Bound or free Class variable z", "z")
+  ("universe",       "#item-3.70", "3.70: Is a Grothendieck/Tarski universe predicate", "\\mathsf{universe}"),
+  ("Universe",       "#item-3.70", "3.70: Is a Grothendieck/Tarski universe predicate", "\\mathsf{Universe}"),
+  ("Prop",           "symbols/prop-bool.html", "Propositions-as-Types sort (Prop)", "\\mathsf{Prop}"),
+  ("Bool",           "symbols/prop-bool.html", "Two-Point Boolean Type (Bool)", "\\mathsf{Bool}"),
+  ("True",           "#item-1.08", "1.08: Logical Truth (True)", "\\top"),
+  ("False",          "#item-1.07", "1.07: Logical Falsity (False)", "\\bot"),
+  ("Nat",            "#item-3.47", "3.47: Natural numbers sort (Nat)", "\\mathsf{Nat}"),
+  ("Type",           "symbols/type-sort.html", "Kind of Types / Conglomerates (predicates on classes)", "\\mathsf{Type}"),
+  ("Fm",             "symbols/fm-sort.html", "Syntactic Formula AST sort (Fm)", "\\mathsf{Fm}"),
+  ("Stmt",           "symbols/stmt-sort.html", "Sequent Statement AST sort (Stmt)", "\\mathsf{Stmt}"),
+  ("Ctx",            "symbols/ctx-sort.html", "Assumption Context AST sort (Ctx)", "\\mathsf{Ctx}"),
+  ("Theory",         "symbols/theory-sort.html", "Formal Axiomatic Theory sort & 12+6 MKTD variants", "\\mathsf{Theory}"),
+  ("MKTD1",          "symbols/theory-sort.html", "Default Variant 1 Theory: Morse-Kelley + Tarski + Dunaev (MKTD1)", "\\mathsf{MKTD1}"),
+  ("MKTD2",          "symbols/theory-sort.html", "Default Variant 2 Theory: Morse-Kelley + Tarski + Dunaev (MKTD2)", "\\mathsf{MKTD2}"),
+  ("Prf",            "symbols/prf-sort.html", "Formal Proof Certificate AST sort (Prf)", "\\mathsf{Prf}"),
+  ("Variable",       "symbols/variable-expression.html", "Syntactic Variable AST sort (Variable)", "\\mathsf{Variable}"),
+  ("Expression",     "symbols/variable-expression.html", "Syntactic Class-Expression AST sort (Expression)", "\\mathsf{Expression}"),
+  ("let",            "symbols/substitution-let.html", "Explicit capture-avoiding substitution binder (let)", "\\mathbf{let}"),
+  ("in",             "symbols/substitution-let.html", "Explicit capture-avoiding substitution scope (in)", "\\mathbf{in}"),
+  (sTe,              "symbols/variables.html", "3.24: Dependent branch type family variable T_e", "T_{e}"),
+  (st1,              "symbols/variables.html", "3.24: True-branch witness variable t_1", "t_{1}"),
+  (st2,              "symbols/variables.html", "3.24: False-branch witness variable t_2", "t_{2}"),
+  ("A",              "symbols/variables.html", "Bound or free Class / Proposition / Type variable A", "A"),
+  ("B",              "symbols/variables.html", "Bound or free Class / Family / Proposition variable B", "B"),
+  ("C",              "symbols/variables.html", "Bound or free Class / Proposition variable C", "C"),
+  ("D",              "symbols/variables.html", "Bound or free Class / Proposition variable D", "D"),
+  ("E",              "symbols/variables.html", "Bound or free Class / Theory variable E", "E"),
+  ("F",              "symbols/variables.html", "Bound or free Relation / Family / Class-function variable F", "F"),
+  ("K",              "symbols/variables.html", "Bound or free Class variable K", "K"),
+  ("P",              "symbols/variables.html", "Bound or free Predicate / Family variable P", "P"),
+  ("Q",              "symbols/variables.html", "Bound or free Successor-inductive Class variable Q", "Q"),
+  ("R",              "symbols/variables.html", "Bound or free Relation Class variable R", "R"),
+  ("S",              "symbols/variables.html", "Bound or free Class variable S", "S"),
+  ("T",              "symbols/variables.html", "Bound or free Class / Type-family variable T", "T"),
+  ("U",              "symbols/variables.html", "Bound or free Grothendieck/Tarski Universe Class variable U", "U"),
+  ("W",              "symbols/variables.html", "Bound or free Class variable W", "W"),
+  ("X",              "symbols/variables.html", "Bound or free Class variable X", "X"),
+  ("Y",              "symbols/variables.html", "Bound or free Class variable Y", "Y"),
+  ("Z",              "symbols/variables.html", "Bound or free Class variable Z", "Z"),
+  ("a",              "symbols/variables.html", "Bound or free Class / proof witness variable a", "a"),
+  ("b",              "symbols/variables.html", "Bound or free Boolean / Class / proof witness variable b", "b"),
+  ("c",              "symbols/variables.html", "Bound or free Class variable c", "c"),
+  ("f",              "symbols/variables.html", "Bound or free Function / proof witness variable f", "f"),
+  ("g",              "symbols/variables.html", "Bound or free Function / proof witness variable g", "g"),
+  ("h",              "symbols/variables.html", "Bound or free Hypothesis proof variable h", "h"),
+  ("m",              "symbols/variables.html", "Bound or free Natural number variable m", "m"),
+  ("n",              "symbols/variables.html", "Bound or free Natural number variable n", "n"),
+  ("p",              "symbols/variables.html", "Bound or free Pair / conjunction witness variable p", "p"),
+  ("q",              "symbols/variables.html", "Bound or free Class variable q", "q"),
+  ("r",              "symbols/variables.html", "Bound or free Class variable r", "r"),
+  ("s",              "symbols/variables.html", "Bound or free Class variable s", "s"),
+  ("t",              "symbols/variables.html", "Bound or free Term / Class variable t", "t"),
+  ("u",              "symbols/variables.html", "Bound or free Universe / Class variable u", "u"),
+  ("v",              "symbols/variables.html", "Bound or free Class variable v", "v"),
+  ("w",              "symbols/variables.html", "Bound or free Ordinal / Class variable w", "w"),
+  ("x",              "symbols/variables.html", "Bound or free Class variable x", "x"),
+  ("y",              "symbols/variables.html", "Bound or free Class variable y", "y"),
+  ("z",              "symbols/variables.html", "Bound or free Class variable z", "z")
 ];
 
 fun lookup_word_symbol w =
   let
-    fun find [] = SOME ("#item-2.02", "2.02 / 3.01: Bound variable or kernel axiom/witness identifier (" ^ w ^ ")", "\\mathsf{" ^ str_replace "_" "\\_" w ^ "}")
+    fun find [] = SOME ("symbols/variables.html", "Bound variable or kernel identifier (" ^ w ^ ")", "\\mathsf{" ^ str_replace "_" "\\_" w ^ "}")
       | find ((sym, href, title, ltx) :: rest) =
           if sym = w then SOME (href, title, ltx)
           else find rest
@@ -165,62 +210,97 @@ fun lookup_word_symbol w =
   end;
 
 val utf8_operators : (string * string * string * string) list = [
-  ("\226\136\131!",     "#item-4.05", "4.05: Exists and unique binder / quantifier", "\\exists!"),
-  ("\240\157\146\171",  "#item-3.13", "3.13: Powerclass / Exponent operator", "\\mathcal{P}"),
-  ("\240\157\155\130",  "#item-1.01", "1.01: Propositional / Formula metavariable alpha", "\\boldsymbol{\\alpha}"),
-  ("\240\157\155\131",  "#item-1.01", "1.01: Propositional / Formula metavariable beta", "\\boldsymbol{\\beta}"),
-  ("\240\157\155\132",  "#item-1.02", "1.02: Propositional / Formula metavariable gamma", "\\boldsymbol{\\gamma}"),
-  ("\240\157\155\151",  "#item-2.02", "2.02 / 4.01: Object Formula metavariable phi (Fm)", "\\boldsymbol{\\varphi}"),
-  ("\240\157\155\153",  "#item-3.22", "3.22: Object Formula metavariable psi (Fm)", "\\boldsymbol{\\psi}"),
-  ("\240\157\155\152",  "#item-1.01", "1.01: Object Formula metavariable chi (Fm)", "\\boldsymbol{\\chi}"),
-  ("\226\159\166",      "#item-4.01", "4.01: Left semantic evaluation / antiquotation bracket", "[\\![ "),
-  ("\226\159\167",      "#item-4.01", "4.01: Right semantic evaluation / antiquotation bracket", " ]\\!]"),
-  ("\226\166\131",      "#item-4.01", "4.01: Left binder variable bracket", "\\{\\!\\lvert "),
-  ("\226\166\132",      "#item-4.01", "4.01: Right binder variable bracket", "\\rvert\\!\\}"),
-  ("\226\128\185",      "#item-4.01", "4.01: Left object-language quotation angle bracket", "\\langle "),
-  ("\226\128\186",      "#item-4.01", "4.01: Right object-language quotation angle bracket", "\\rangle "),
-  ("\226\159\168",      "#item-3.38", "3.38: Left dependent pair angle bracket", "\\langle "),
-  ("\226\159\169",      "#item-3.38", "3.38: Right dependent pair angle bracket", "\\rangle "),
-  ("\226\159\183",      "#item-1.12", "1.12: Logical equivalence", "\\longleftrightarrow"),
+  ("\226\136\131!",     "symbols/binders.html", "3.09: Unique Existential Binder (exists!)", "\\exists!"),
+  ("\240\157\146\171",  "#item-3.08", "3.08: Powerclass / Exponent operator", "\\mathcal{P}"),
+  ("\240\157\155\130",  "symbols/formula-metavariables.html", "Propositional / Formula metavariable alpha", "\\boldsymbol{\\alpha}"),
+  ("\240\157\155\131",  "symbols/formula-metavariables.html", "Propositional / Formula metavariable beta", "\\boldsymbol{\\beta}"),
+  ("\240\157\155\132",  "symbols/formula-metavariables.html", "Propositional / Formula metavariable gamma", "\\boldsymbol{\\gamma}"),
+  ("\240\157\155\151",  "symbols/formula-metavariables.html", "Object Formula metavariable phi (Fm)", "\\boldsymbol{\\varphi}"),
+  ("\240\157\155\153",  "symbols/formula-metavariables.html", "Object Formula metavariable psi (Fm)", "\\boldsymbol{\\psi}"),
+  ("\240\157\155\152",  "symbols/formula-metavariables.html", "Object Formula metavariable chi (Fm)", "\\boldsymbol{\\chi}"),
+  ("\226\159\166",      "symbols/binder-brackets.html", "Left white square bracket (binder scope / semantic evaluation)", "[\\![ "),
+  ("\226\159\167",      "symbols/binder-brackets.html", "Right white square bracket (binder scope / semantic evaluation)", " ]\\!]"),
+  ("\226\166\131",      "symbols/metalevel-brackets.html", "Left metalevel comprehension brace", "\\{\\!\\lvert "),
+  ("\226\166\132",      "symbols/metalevel-brackets.html", "Right metalevel comprehension brace", "\\rvert\\!\\}"),
+  ("\226\159\170",      "symbols/metalevel-brackets.html", "Left double angle bracket (metalevel AST tuple)", "\\llangle "),
+  ("\226\159\171",      "symbols/metalevel-brackets.html", "Right double angle bracket (metalevel AST tuple)", " \\rrangle"),
+  ("\226\128\185",      "symbols/quotation.html", "Left explicit syntactic quotation bracket", "\\lsaquo "),
+  ("\226\128\186",      "symbols/quotation.html", "Right explicit syntactic quotation bracket", " \\rsaquo"),
+  ("\226\159\168",      "symbols/antiquotation.html", "Left explicit antiquotation / dependent pair angle bracket", "\\langle "),
+  ("\226\159\169",      "symbols/antiquotation.html", "Right explicit antiquotation / dependent pair angle bracket", "\\rangle "),
+  ("\226\134\170",      "symbols/emb.html", "Canonical Embedding hook-arrow", "\\hookrightarrow"),
+  ("\226\159\183",      "#item-1.06", "1.06: Logical equivalence", "\\longleftrightarrow"),
   ("\226\134\146",      "#item-1.01", "1.01: Logical implication / function type arrow", "\\rightarrow"),
-  ("\226\136\167",      "#item-1.03", "1.03: Logical conjunction", "\\land"),
-  ("\226\136\168",      "#item-1.06", "1.06: Logical disjunction", "\\lor"),
-  ("\226\138\165",      "#item-1.10", "1.10: Logical falsity (bottom)", "\\bot"),
-  ("\226\138\164",      "#item-1.11", "1.11: Logical truth (top)", "\\top"),
-  ("\226\136\128",      "#item-2.02", "2.02: Universal binder / quantifier", "\\forall"),
-  ("\226\136\131",      "#item-2.03", "2.03: Existential binder / quantifier", "\\exists"),
+  ("\226\136\167",      "#item-1.04", "1.04: Logical conjunction", "\\land"),
+  ("\226\136\168",      "#item-1.05", "1.05: Logical disjunction", "\\lor"),
+  ("\226\138\165",      "#item-1.07", "1.07: Logical falsity (bottom)", "\\bot"),
+  ("\226\138\164",      "#item-1.08", "1.08: Logical truth (top)", "\\top"),
+  ("\226\136\128",      "symbols/binders.html", "2.02: Universal Binder / Quantifier (forall)", "\\forall"),
+  ("\226\136\131",      "symbols/binders.html", "2.01: Existential Binder / Quantifier (exists)", "\\exists"),
   ("\226\136\136",      "#item-3.01", "3.01: Class membership relation", "\\in"),
-  ("\226\138\134",      "#item-3.06", "3.06: Subclass relation", "\\subseteq"),
-  ("\226\136\133",      "#item-3.04", "3.04: Empty set / empty class", "\\emptyset"),
-  ("\226\139\131",      "#item-3.19", "3.19: Unary union of a class", "\\bigcup"),
-  ("\226\139\130",      "#item-3.20", "3.20: Unary intersection of a class", "\\bigcap"),
-  ("\226\136\170",      "#item-3.53", "3.53: Binary union", "\\cup"),
-  ("\226\136\169",      "#item-3.54", "3.54: Binary intersection", "\\cap"),
-  ("\206\163",          "#item-3.38", "3.38: Dependent sum binder (Sigma)", "\\Sigma"),
-  ("\206\160",          "#item-3.39", "3.39: Dependent product binder (Pi)", "\\Pi"),
-  ("\206\187",          "#item-3.39", "3.39: Lambda abstraction binder", "\\lambda"),
-  ("\207\137",          "#item-3.56", "3.56: Smallest successor-inductive ordinal and subseteq-minimal successor-inductive class (omega)", "\\omega"),
-  ("\194\172",          "#item-1.09", "1.09: Logical negation", "\\neg"),
-  ("\226\137\161",      "#item-3.10", "3.10: Definitional / Eta Equivalence", "\\equiv"),
-  ("[]",                "#item-3.51", "3.51: Empty Dunaev class-list []", "[\\,]"),
-  ("{",                 "#item-3.01", "3.01 / 3.48: Left class comprehension / pair / singleton brace", "\\{"),
-  ("}",                 "#item-3.01", "3.01 / 3.48: Right class comprehension / pair / singleton brace", "\\}"),
-  ("|",                 "#item-3.01", "3.01 / 3.41: Class comprehension separator / cardinality bar", "\\mid"),
-  ("(",                 "#item-1.01", "1.01 / 3.51: Left grouping / ordered pair / application parenthesis", "("),
-  (")",                 "#item-1.01", "1.01 / 3.51: Right grouping / ordered pair / application parenthesis", ")"),
-  ("[",                 "#item-3.26", "3.26 / 3.51: Left bracket", "["),
-  ("]",                 "#item-3.26", "3.26 / 3.51: Right bracket", "]"),
-  (":",                 "#item-2.01", "2.01 / 4.01: Typing judgment / binder sort annotation colon (:)", ":"),
-  (",",                 "#item-3.51", "3.51 / 3.75: Pair / binder separator comma (,)", ","),
-  (".",                 "#item-3.39", "3.39: Lambda binder body separator (.)", "."),
-  ("!",                 "#item-4.04", "4.04: Uniqueness binder / operator (!)", "!"),
-  ("/",                 "#item-2.02", "2.02: Substitution slash", "/"),
-  ("0",                 "#item-3.50", "3.50: Natural number 0", "0"),
-  ("1",                 "#item-3.50", "3.50: Natural number 1", "1"),
-  ("2",                 "#item-3.50", "3.50: Natural number 2", "2"),
-  ("3",                 "#item-3.50", "3.50: Natural number 3", "3"),
-  ("=",                 "#item-3.10", "3.10: Extensional / Identity equality", "=")
+  ("\226\138\134",      "#item-3.05", "3.05: Subclass relation", "\\subseteq"),
+  ("\226\136\133",      "#item-3.50", "3.50: Empty set / empty class", "\\emptyset"),
+  ("\226\139\131",      "#item-3.06", "3.06: Unary union of a class", "\\bigcup"),
+  ("\226\139\130",      "#item-3.07", "3.07: Unary intersection of a class", "\\bigcap"),
+  ("\226\136\170",      "#item-3.06", "3.06: Binary union", "\\cup"),
+  ("\226\136\169",      "#item-3.07", "3.07: Binary intersection", "\\cap"),
+  ("\206\186",          "symbols/binders.html", "3.02: Class Comprehension Binder (kappa)", "\\kappa"),
+  ("\206\185",          "symbols/binders.html", "3.09: Definite Description Binder (iota)", "\\iota"),
+  ("\207\132",          "symbols/binders.html", "3.69: Hilbert Choice / Tau Binder (tau)", "\\tau"),
+  ("\206\163",          "symbols/binders.html", "3.25: Dependent Sum Binder (Sigma)", "\\Sigma"),
+  ("\206\160",          "symbols/binders.html", "3.30: Dependent Product Binder (Pi)", "\\Pi"),
+  ("\206\187",          "symbols/binders.html", "3.26: Lambda Abstraction Binder (lambda)", "\\lambda"),
+  ("\207\137",          "#item-3.61", "3.61: Smallest successor-inductive ordinal and subseteq-minimal successor-inductive class (omega)", "\\omega"),
+  ("\194\172",          "#item-1.03", "1.03: Logical negation", "\\neg"),
+  ("\226\137\161",      "#item-3.42", "3.42: Definitional / Eta Equivalence", "\\equiv"),
+  ("[]",                "#item-3.71", "3.71: Empty Dunaev class-list []", "[\\,]"),
+  ("{",                 "symbols/delimiters-brackets.html", "Left class comprehension / pair / singleton brace", "\\{"),
+  ("}",                 "symbols/delimiters-brackets.html", "Right class comprehension / pair / singleton brace", "\\}"),
+  ("|",                 "symbols/delimiters-brackets.html", "Class comprehension separator / cardinality bar", "\\mid"),
+  ("(",                 "symbols/delimiters-brackets.html", "Left grouping / ordered pair / application parenthesis", "("),
+  (")",                 "symbols/delimiters-brackets.html", "Right grouping / ordered pair / application parenthesis", ")"),
+  ("[",                 "symbols/delimiters-brackets.html", "Left square bracket", "["),
+  ("]",                 "symbols/delimiters-brackets.html", "Right square bracket", "]"),
+  (":",                 "symbols/typing-colon.html", "Type / Conglomerate Judgment Colon (:)", ":"),
+  (",",                 "symbols/delimiters-brackets.html", "Pair / binder separator comma (,)", ","),
+  (".",                 "symbols/delimiters-brackets.html", "Binder scope separator dot (.)", "."),
+  ("!",                 "symbols/binders.html", "Uniqueness binder modifier (!)", "!"),
+  ("/",                 "symbols/substitution-let.html", "Substitution slash (/)", "/"),
+  ("0",                 "#item-3.47", "3.47: Natural number 0", "0"),
+  ("1",                 "#item-3.47", "3.47: Natural number 1", "1"),
+  ("2",                 "#item-3.47", "3.47: Natural number 2", "2"),
+  ("3",                 "#item-3.47", "3.47: Natural number 3", "3"),
+  ("=",                 "#item-3.02", "3.02 / 3.42: Extensional / Identity equality", "=")
 ];
+
+val hyphenated_words = [
+  sIfDep,
+  sTe,
+  st1,
+  st2,
+  "semi-singleton",
+  "class-function",
+  "set-valued"
+];
+
+fun match_hyphenated s i [] = NONE
+  | match_hyphenated s i (hw :: rest) =
+      let
+        val hlen = String.size hw
+        val slen = String.size s
+      in
+        if i + hlen <= slen andalso String.substring(s, i, hlen) = hw then
+          SOME (i + hlen, hw)
+        else
+          match_hyphenated s i rest
+      end;
+
+fun resolve_sym_href base_href href =
+  if String.isPrefix "symbols/" href then
+    if String.isPrefix "../" base_href then "../" ^ href
+    else href
+  else
+    base_href ^ href;
 
 fun match_prefix_list s i [] = NONE
   | match_prefix_list s i ((pat, href, title, ltx) :: rest) =
@@ -250,7 +330,7 @@ fun linkify_unicode_html_base base_href s =
           else j
         end
     fun wrap_link href title txt =
-      "<a href=\"" ^ base_href ^ href ^ "\" class=\"sym-link\" title=\"" ^ title ^ "\">" ^ txt ^ "</a>"
+      "<a href=\"" ^ resolve_sym_href base_href href ^ "\" class=\"sym-link\" title=\"" ^ title ^ "\">" ^ txt ^ "</a>"
     fun loop i acc =
       if i >= len then String.concat (List.rev acc)
       else
@@ -264,8 +344,12 @@ fun linkify_unicode_html_base base_href s =
             in loop next_i (String.substring(s, i, next_i - i) :: acc) end
           else if Char.isAlpha c orelse c = #"_" then
             let
-              val next_i = read_ident (i + 1)
-              val word = String.substring(s, i, next_i - i)
+              val (next_i, word) =
+                case match_hyphenated s i hyphenated_words of
+                    SOME (ni, hw) => (ni, hw)
+                  | NONE =>
+                      let val ni = read_ident (i + 1)
+                      in (ni, String.substring(s, i, ni - i)) end
             in
               case lookup_word_symbol word of
                   SOME (href, title, _) => loop next_i (wrap_link href title word :: acc)
@@ -308,7 +392,7 @@ fun to_latex_linked_base base_href s =
           else j
         end
     fun wrap_href href ltx =
-      "\\href{" ^ base_href ^ href ^ "}{" ^ ltx ^ "} "
+      "\\href{" ^ resolve_sym_href base_href href ^ "}{" ^ ltx ^ "} "
     fun loop i acc =
       if i >= len then String.concat (List.rev acc)
       else
@@ -316,8 +400,12 @@ fun to_latex_linked_base base_href s =
         in
           if Char.isAlpha c orelse c = #"_" then
             let
-              val next_i = read_ident (i + 1)
-              val word = String.substring(s, i, next_i - i)
+              val (next_i, word) =
+                case match_hyphenated s i hyphenated_words of
+                    SOME (ni, hw) => (ni, hw)
+                  | NONE =>
+                      let val ni = read_ident (i + 1)
+                      in (ni, String.substring(s, i, ni - i)) end
             in
               case lookup_word_symbol word of
                   SOME (href, _, ltx) => loop next_i (wrap_href href ltx :: acc)

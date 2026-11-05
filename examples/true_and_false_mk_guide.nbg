@@ -3,7 +3,7 @@
 (*   Primary Theory : MKTD2 = Morse-Kelley + Tarski + Dunaev (Variant 2)     *)
 (*   12 Variants    : NBG1, NBGT1, NBGTD1, MK1, MKT1, MKTD1 (Variant 1)      *)
 (*                    NBG2, NBGT2, NBGTD2, MK2, MKT2, MKTD2 (Variant 2)      *)
-(*   Shared (*)     : NBG*, NBGT*, NBGTD*, MK*, MKT*, MKTD*                  *)
+(*   Shared '*'     : NBG*, NBGT*, NBGTD*, MK*, MKT*, MKTD*                  *)
 (* ========================================================================= *)
 (* OBELISK COMPILER GUIDE: FORMULAS ARE TYPES, PROOFS ARE KERNEL TERMS       *)
 (* ========================================================================= *)
