@@ -14,7 +14,7 @@ struct
   val proofEmptyIsTransitive : Expr =
     let
       val body =
-        ETLam ("y", SetSort,
+        ETLam ("y", ClassSort,
           ELam ("hyInEmpty", TIn (FVar "y", CEmpty),
             ETLam ("z", ClassSort,
               ELam ("hzInY", TIn (FVar "z", FVar "y"),
@@ -33,20 +33,20 @@ struct
         EUnfold (ESnd EAxInfinity,
           TProd (
             TIn (CEmpty, COmega),
-            TPi ("y", SetSort, TArrow (TIn (FVar "y", COmega), TIn (CSucc (FVar "y"), COmega)))
+            TPi ("y", ClassSort, TArrow (TIn (FVar "y", COmega), TIn (CSucc (FVar "y"), COmega)))
           ))
     in
       EFst indUnfolded
     end
 
-  (* Theorem: Omega is closed under successor: forall y:Set. y in omega -> Succ(y) in omega *)
+  (* Theorem: Omega is closed under successor: forall y:Class. y in omega -> Succ(y) in omega *)
   val proofOmegaSuccClosed : Expr =
     let
       val indUnfolded =
         EUnfold (ESnd EAxInfinity,
           TProd (
             TIn (CEmpty, COmega),
-            TPi ("y", SetSort, TArrow (TIn (FVar "y", COmega), TIn (CSucc (FVar "y"), COmega)))
+            TPi ("y", ClassSort, TArrow (TIn (FVar "y", COmega), TIn (CSucc (FVar "y"), COmega)))
           ))
     in
       ESnd indUnfolded
@@ -65,7 +65,7 @@ struct
           let
             val trUnfolded =
               EUnfold (EVar "hTrX",
-                TPi ("_y", SetSort,
+                TPi ("_y", ClassSort,
                   TArrow (TIn (FVar "_y", FVar "x"),
                     TPi ("_z", ClassSort,
                       TArrow (TIn (FVar "_z", FVar "_y"), TIn (FVar "_z", FVar "x"))))))
@@ -73,7 +73,7 @@ struct
             val subSuccInst = ETApp (proofSubSucc, FVar "x")
 
             val body =
-              ETLam ("_y", SetSort,
+              ETLam ("_y", ClassSort,
                 ELam ("hyInSucc", TIn (FVar "_y", sX),
                   let
                     val comprY = EAxCompr ("u", phi, FVar "_y")

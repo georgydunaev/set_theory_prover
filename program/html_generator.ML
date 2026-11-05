@@ -723,19 +723,22 @@ val sec5_count = List.length (allIncompletenessEntriesU ());
 val total_entry_count = sec1_count + sec2_count + sec3_count + sec4_count + sec5_count;
 val total_entry_count_str = Int.toString total_entry_count;
 
-val sec1_range_plain = "1.01-1." ^ pad2 sec1_count;
-val sec2_range_plain = "2.01-2." ^ pad2 sec2_count;
-val sec3_range_plain = "3.01-3." ^ pad2 sec3_count;
-val sec4_range_plain = "4.01-4." ^ pad2 sec4_count;
-val sec5_range_plain = "5.01-5." ^ pad2 sec5_count;
-val full_range_plain = "1.01-5." ^ pad2 sec5_count;
+fun sec_first_num (s: int) : string = Int.toString s ^ "." ^ pad2 1;
+fun sec_last_num (s: int, c: int) : string = Int.toString s ^ "." ^ pad2 c;
 
-val sec1_range_html = "1.01&ndash;1." ^ pad2 sec1_count;
-val sec2_range_html = "2.01&ndash;2." ^ pad2 sec2_count;
-val sec3_range_html = "3.01&ndash;3." ^ pad2 sec3_count;
-val sec4_range_html = "4.01&ndash;4." ^ pad2 sec4_count;
-val sec5_range_html = "5.01&ndash;5." ^ pad2 sec5_count;
-val full_range_html = "1.01&ndash;5." ^ pad2 sec5_count;
+val sec1_range_plain = sec_first_num 1 ^ "-" ^ sec_last_num (1, sec1_count);
+val sec2_range_plain = sec_first_num 2 ^ "-" ^ sec_last_num (2, sec2_count);
+val sec3_range_plain = sec_first_num 3 ^ "-" ^ sec_last_num (3, sec3_count);
+val sec4_range_plain = sec_first_num 4 ^ "-" ^ sec_last_num (4, sec4_count);
+val sec5_range_plain = sec_first_num 5 ^ "-" ^ sec_last_num (5, sec5_count);
+val full_range_plain = sec_first_num 1 ^ "-" ^ sec_last_num (5, sec5_count);
+
+val sec1_range_html = sec_first_num 1 ^ "&ndash;" ^ sec_last_num (1, sec1_count);
+val sec2_range_html = sec_first_num 2 ^ "&ndash;" ^ sec_last_num (2, sec2_count);
+val sec3_range_html = sec_first_num 3 ^ "&ndash;" ^ sec_last_num (3, sec3_count);
+val sec4_range_html = sec_first_num 4 ^ "&ndash;" ^ sec_last_num (4, sec4_count);
+val sec5_range_html = sec_first_num 5 ^ "&ndash;" ^ sec_last_num (5, sec5_count);
+val full_range_html = sec_first_num 1 ^ "&ndash;" ^ sec_last_num (5, sec5_count);
 
 fun sort_to_status (s: Entry_Sort) : string =
   case s of
@@ -1026,11 +1029,45 @@ fun lookup_judgements (num_key: string) : string =
 
 fun lookup_num_by_entry_name (ename_target: string) : string =
   let
-    fun find [] = ""
+    fun find [] = raise Fail ("Build-time error: unknown entry name '" ^ ename_target ^ "'")
       | find ((k, ename, _, _) :: rest) = if ename = ename_target then k else find rest
   in
     find all_kernel_meta
   end;
+
+fun entry_num (ename: string) : string =
+  lookup_num_by_entry_name ename;
+
+fun entry_title (ename: string) : string =
+  let
+    val target_num = entry_num ename
+    fun find [] = ename
+      | find (((n, t, _, _, _, _), _) :: rest) =
+          if clean_plain_text n = target_num then clean_plain_text t else find rest
+  in
+    find all_kernel_entries
+  end;
+
+fun entry_status (ename: string) : string =
+  let
+    val target_num = entry_num ename
+    fun find [] = "Entry"
+      | find (((n, _, st, _, _, _), _) :: rest) =
+          if clean_plain_text n = target_num then clean_plain_text st else find rest
+  in
+    find all_kernel_entries
+  end;
+
+fun ref_entry (ename: string) : string =
+  ename ^ " (" ^ entry_num ename ^ ")";
+
+fun rel_entry (ename: string) : string * string =
+  ("../manual.html#" ^ ename,
+   entry_status ename ^ " " ^ ename ^ " (" ^ entry_num ename ^ "): " ^ entry_title ename);
+
+fun tbl_entry (ename: string, note: string) : string * string =
+  ("manual.html#" ^ ename,
+   ename ^ " (" ^ entry_num ename ^ ": " ^ note ^ ")");
 
 (* Strip redcover [term@Type] annotations from the typed SML Kernel AST to verify build-time 1-to-1
    equivalence with the rendered formula. *)
@@ -1815,8 +1852,8 @@ fun render_symbols_page () =
     fun render_sym_row (idx, (sym, href, desc, ltx), cat_label) =
       let
         val target_num =
-          if String.isPrefix "#item-" href then str_replace "#item-" "" href
-          else if String.isPrefix "symbols/" href then "SYM"
+          if String.isPrefix "symbols/" href then "SYM"
+          else if String.isPrefix "#" href then String.extract (href, 1, NONE)
           else href
         val full_href =
           if String.isPrefix "symbols/" href then href
@@ -1876,7 +1913,7 @@ fun render_symbols_page () =
       "  <section class=\"manual-section\" id=\"symbols-index\">\n" ^
       "    <div class=\"section-header\">\n" ^
       "      <h2>4. Complete Algorithmic Token Registry (" ^ Int.toString (List.length tagged_all) ^ " Entries)</h2>\n" ^
-      "      <p class=\"section-desc\">Every symbol and type listed below is automatically recognized inside both Unicode and LaTeX formulas and hyperlinked either to its canonical kernel entry (<code>manual.html#item-X.YY</code>) or to its dedicated <strong>Personal Symbol Reference Page</strong> (<code>symbols/*.html</code>).</p>\n" ^
+      "      <p class=\"section-desc\">Every symbol and type listed below is automatically recognized inside both Unicode and LaTeX formulas and hyperlinked either to its canonical kernel entry by plain-English name (<code>manual.html#EntryName</code>) or to its dedicated <strong>Personal Symbol Reference Page</strong> (<code>symbols/*.html</code>).</p>\n" ^
       "    </div>\n" ^
       "    <div class=\"table-container\">\n" ^
       "      <table class=\"section-external-table\">\n" ^
