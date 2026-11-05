@@ -201,9 +201,9 @@ fun ansi_to_html s =
 
 val word_symbols : (string * string * string * string) list = [
   ("valOf",          "#item-3.25", "3.25: Evaluation of a function/family (valOf)", "\\mathsf{valOf}"),
-  ("mu_A",           "#item-4.02", "4.02: Context Variable Encoding / Term Valuation (Enc)", "\\mu_A"),
+  ("mu_A",           "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation (mu_A : A.Expression -> Class.Expression)", "\\mu_A"),
   ("Model",          "#item-3.50", "3.50: Models of natural numbers (0, 1, 2, 3)", "\\mathsf{Model}"),
-  ("Class",          "#item-2.01", "2.01 / 3.01: Class sort (default type; universal conglomerate / constant-true predicate on classes)", "\\mathsf{Class}"),
+  ("Class",          "symbols/class-type.html", "Default Type Class (universal conglomerate / constant-true predicate on classes)", "\\mathsf{Class}"),
   ("Set",            "#item-3.02", "3.02: Set predicate / sort (elements of V)", "\\mathsf{Set}"),
   ("set",            "#item-3.02", "3.02: Is a set predicate", "\\mathsf{set}"),
   ("proper",         "#item-3.03", "3.03: Is a proper class predicate", "\\mathsf{proper}"),
@@ -212,12 +212,13 @@ val word_symbols : (string * string * string * string) list = [
   ("Ord",            "#item-3.16", "3.16: Ordinality predicate (Ord)", "\\mathrm{Ord}"),
   ("On",             "#item-3.17", "3.17: Class of all ordinal sets (On)", "\\mathbf{On}"),
   ("Dom",            "#item-3.21", "3.21: Domain of a class (Dom)", "\\mathrm{Dom}"),
-  ("IF",             "#item-3.22", "3.22: Conditional class IF-THEN-ELSE-FI", "\\mathbf{IF}"),
-  ("THEN",           "#item-3.22", "3.22: Conditional class IF-THEN-ELSE-FI", "\\mathbf{THEN}"),
-  ("ELSE",           "#item-3.22", "3.22: Conditional class IF-THEN-ELSE-FI", "\\mathbf{ELSE}"),
-  ("FI",             "#item-3.22", "3.22: Conditional class IF-THEN-ELSE-FI", "\\mathbf{FI}"),
-  ("simple_if",      "#item-3.23", "3.23: Simple conditional class (simple_if)", "\\mathsf{simple\\_if}"),
-  ("if_dep",         "#item-3.24", "3.24: Dependent conditional class (if_dep)", "\\mathsf{if\\_dep}"),
+  ("IF",             "symbols/conditionals-if-dep.html", "3.22: Conditional class IF-THEN-ELSE-FI", "\\mathbf{IF}"),
+  ("THEN",           "symbols/conditionals-if-dep.html", "3.22: Conditional class IF-THEN-ELSE-FI", "\\mathbf{THEN}"),
+  ("ELSE",           "symbols/conditionals-if-dep.html", "3.22: Conditional class IF-THEN-ELSE-FI", "\\mathbf{ELSE}"),
+  ("FI",             "symbols/conditionals-if-dep.html", "3.22: Conditional class IF-THEN-ELSE-FI", "\\mathbf{FI}"),
+  ("simple_if",      "symbols/conditionals-if-dep.html", "3.23: Polymorphic non-dependent conditional (simple_if)", "\\mathsf{simple\\_if}"),
+  (sIfDep,           "symbols/conditionals-if-dep.html", "3.24: Dependent conditional operator (" ^ sIfDep ^ ")", "\\mathsf{if}_{\\mathsf{dep}}"),
+  ("if_dep",         "symbols/conditionals-if-dep.html", "3.24: Dependent conditional operator (" ^ sIfDep ^ ")", "\\mathsf{if}_{\\mathsf{dep}}"),
   ("singleton",      "#item-3.27", "3.27: Has exactly one element predicate", "\\mathsf{singleton}"),
   ("set-valued",     "#item-3.28", "3.28: Is set-valued predicate", "\\mathsf{set\\text{-}valued}"),
   ("concentrated",   "#item-3.29", "3.29: Has concentrated set values predicate", "\\mathsf{concentrated}"),
@@ -241,65 +242,71 @@ val word_symbols : (string * string * string * string) list = [
   ("Ind",            "#item-3.55", "3.55: Is successor-inductive (Peano 0-successor-inductive) predicate (Ind)", "\\mathrm{Ind}"),
   ("Card",           "#item-3.64", "3.64: Is cardinal predicate (Card)", "\\mathrm{Card}"),
   ("universe",       "#item-3.68", "3.68: Is a Grothendieck/Tarski universe predicate", "\\mathsf{universe}"),
-  ("eval",           "#item-3.72", "3.72: Metatheoretic formula valuation (eval)", "\\mathsf{eval}"),
-  ("let",            "#item-4.01", "4.01: Local substitution binder (let)", "\\mathbf{let}"),
-  ("in",             "#item-4.01", "4.01: Local substitution scope (in)", "\\mathbf{in}"),
-  ("Type",           "#item-4.01", "4.01: Kernel Type sort (conglomerate / predicate on classes)", "\\mathsf{Type}"),
-  ("Ctx",            "#item-4.01", "4.01: Typing Context sort (Ctx)", "\\mathsf{Ctx}"),
-  ("Fm",             "#item-4.01", "4.01: Object Formula sort (Fm)", "\\mathsf{Fm}"),
-  ("Variable",       "#item-4.01", "4.01: Bound/Free Variable sort for binders", "\\mathsf{Variable}"),
-  ("Expression",     "#item-4.01", "4.01: Kernel Expression sort", "\\mathsf{Expression}"),
-  ("Stmt",           "#item-4.01", "4.01: Metatheoretic Statement sort (Stmt)", "\\mathsf{Stmt}"),
-  ("Theory",         "#item-4.01", "4.01: Object Theory sort (Theory)", "\\mathsf{Theory}"),
-  ("Prf",            "#item-4.01", "4.01: Proof Certificate sort (Prf)", "\\mathsf{Prf}"),
-  ("LCEWIP",         "#item-4.01", "4.01: Locally Checked Expression WIP status", "\\mathsf{LCEWIP}"),
-  ("Enc",            "#item-4.02", "4.02: Context Variable Encoding (Enc)", "\\mathsf{Enc}"),
-  ("Dec",            "#item-4.02", "4.02: Context Variable Decoding (Dec)", "\\mathsf{Dec}"),
-  ("FV",             "#item-4.02", "4.02: Free Variables operator (FV)", "\\mathrm{FV}"),
-  ("FFI",            "#item-4.06", "4.06: Free For Instantiation predicate (FFI)", "\\mathrm{FFI}"),
-  ("Name",           "#item-4.06", "4.06: Variable Name sort", "\\mathsf{Name}"),
-  ("Bool",           "#item-4.06", "4.06: Kernel Boolean sort (Bool)", "\\mathsf{Bool}"),
-  ("Prop",           "#item-1.01", "1.01: Universe of Propositions (Prop)", "\\mathsf{Prop}"),
-  ("A",              "#item-3.12", "3.12 / 4.01: Class or Type variable A", "A"),
-  ("B",              "#item-3.12", "3.12 / 3.38: Class or Family variable B", "B"),
-  ("C",              "#item-3.64", "3.64: Cardinal Class variable C", "C"),
-  ("D",              "#item-1.08", "1.08: Proposition / Class variable D", "D"),
-  ("F",              "#item-3.21", "3.21 / 3.31: Relation / Family / Class-function variable F", "F"),
-  ("G",              "#item-4.01", "4.01: Ctx.Expression metavariable G", "G"),
-  ("K",              "#item-2.01", "2.01 / 3.03: Class variable K", "K"),
-  ("L",              "#item-3.51", "3.51: Dunaev class-list variable L", "L"),
-  ("Q",              "#item-3.56", "3.56: Successor-inductive Class variable Q", "Q"),
-  ("T_e",            "#item-3.23", "3.23 / 3.24: Type / dependent type family variable T_e", "T_e"),
-  ("U",              "#item-3.45", "3.45 / 3.68: Universe candidate Class variable U", "U"),
-  ("W",              "#item-3.09", "3.09: Class variable W", "W"),
-  ("X",              "#item-2.02", "2.02 / 3.02: Class or Type variable X", "X"),
-  ("Y",              "#item-3.02", "3.02 / 3.06: Class variable Y", "Y"),
-  ("Z",              "#item-3.06", "3.06: Class variable Z", "Z"),
-  ("a",              "#item-3.06", "3.06 / 3.48: Bound or free Class variable a", "a"),
-  ("b",              "#item-3.21", "3.21 / 3.24: Bound or free Class / Bool variable b", "b"),
-  ("c",              "#item-3.01", "3.01: Bound or free Class variable c", "c"),
-  ("f",              "#item-3.26", "3.26 / 3.34: Bound or free function / family Class variable f", "f"),
-  ("g",              "#item-3.34", "3.34: Bound or free function Class variable g", "g"),
-  ("k",              "#item-4.06", "4.06: Class.Expression metavariable k", "k"),
-  ("m",              "#item-3.50", "3.50: Natural number / Class variable m", "m"),
-  ("n",              "#item-3.51", "3.51: Natural number / tag index Class variable n", "n"),
-  ("p",              "#item-1.03", "1.03: Proposition / pair variable p", "p"),
-  ("q",              "#item-3.56", "3.56: Bound Class variable q", "q"),
-  ("s",              "#item-3.25", "3.25 / 3.27: Bound Class variable s", "s"),
-  ("t",              "#item-2.02", "2.02 / 4.01: Term / Expression metavariable t", "t"),
-  ("t1",             "#item-3.23", "3.23 / 3.24: First branch term variable t1", "t_1"),
-  ("t2",             "#item-3.23", "3.23 / 3.24: Second branch term variable t2", "t_2"),
-  ("u",              "#item-3.70", "3.70: Universe Class variable u", "u"),
-  ("v",              "#item-3.22", "3.22 / 4.01: Variable metavariable v", "v"),
-  ("w",              "#item-3.17", "3.17: Bound ordinal Class variable w", "w"),
-  ("x",              "#item-2.02", "2.02 / 3.01: Bound or free Class / Name variable x", "x"),
-  ("y",              "#item-2.02", "2.02 / 3.02: Bound or free Class variable y", "y"),
-  ("z",              "#item-3.08", "3.08 / 4.04: Bound or free Class variable z", "z")
+  ("eval",           "symbols/eval.html", "3.72 / 3.73: Metatheoretic formula valuation / truth evaluation (eval)", "\\mathsf{eval}"),
+  ("let",            "symbols/substitution-let.html", "4.01: Explicit local substitution binder (let)", "\\mathbf{let}"),
+  ("in",             "symbols/substitution-let.html", "4.01: Explicit local substitution scope (in)", "\\mathbf{in}"),
+  ("Type",           "symbols/type-sort.html", "Conglomerate / Type sort (predicates on the conglomerate of all classes)", "\\mathsf{Type}"),
+  ("Ctx",            "symbols/ctx-sort.html", "Typing & Hypothesis Context sort (Ctx)", "\\mathsf{Ctx}"),
+  ("Fm",             "symbols/fm-sort.html", "Object Formula syntactic sort (Fm)", "\\mathsf{Fm}"),
+  ("Variable",       "symbols/variable-expression.html", "Bound/Free Variable syntactic sort for binders (Variable)", "\\mathsf{Variable}"),
+  ("Expression",     "symbols/variable-expression.html", "Parameterized Kernel Expression sort (A.Expression)", "\\mathsf{Expression}"),
+  ("Stmt",           "symbols/stmt-sort.html", "Metatheoretic Sequent / Statement sort (Stmt)", "\\mathsf{Stmt}"),
+  ("Theory",         "symbols/theory-sort.html", "Object & Metatheory sort (Theory; default MKTD1 / MKTD2)", "\\mathsf{Theory}"),
+  ("Prf",            "symbols/prf-sort.html", "Formal Proof Certificate sort (Prf)", "\\mathsf{Prf}"),
+  ("LCEWIP",         "symbols/prf-sort.html", "Locally Checked Expression verification status (LCEWIP)", "\\mathsf{LCEWIP}"),
+  ("Enc",            "symbols/enc.html", "Syntax & Context Variable Encoding operator (Enc)", "\\mathsf{Enc}"),
+  ("Dec",            "symbols/dec.html", "Syntax & Context Variable Decoding / Reification operator (Dec)", "\\mathsf{Dec}"),
+  ("Emb",            "symbols/emb.html", "Structure-Preserving Syntactic & Semantic Embedding operator (Emb)", "\\mathsf{Emb}"),
+  ("FV",             "symbols/hygiene-ffi-fv.html", "Free Variables operator (FV)", "\\mathrm{FV}"),
+  ("FFI",            "symbols/hygiene-ffi-fv.html", "Free For Instantiation capture-avoidance predicate (FFI)", "\\mathrm{FFI}"),
+  ("NFV",            "symbols/hygiene-ffi-fv.html", "Not Free Variable eigenvariable predicate (NFV)", "\\mathrm{NFV}"),
+  ("Fresh",          "symbols/hygiene-ffi-fv.html", "Variable freshness predicate (Fresh)", "\\mathrm{Fresh}"),
+  ("Name",           "symbols/variable-expression.html", "Variable Name syntactic sort (Name)", "\\mathsf{Name}"),
+  ("Bool",           "symbols/prop-bool.html", "Kernel Boolean truth-value sort (Bool)", "\\mathsf{Bool}"),
+  ("Prop",           "symbols/prop-bool.html", "Curry-Howard Universe of Propositions (Prop)", "\\mathsf{Prop}"),
+  ("A",              "symbols/variables.html", "Class, Proposition, or Type variable A", "A"),
+  ("B",              "symbols/variables.html", "Class, Proposition, or Family variable B", "B"),
+  ("C",              "symbols/variables.html", "Class or Cardinal variable C", "C"),
+  ("D",              "symbols/variables.html", "Proposition or Class variable D", "D"),
+  ("F",              "symbols/variables.html", "Relation, Family, or Class-function variable F", "F"),
+  ("G",              "symbols/ctx-sort.html", "Ctx.Expression context metavariable G", "G"),
+  ("K",              "symbols/variables.html", "Class variable K", "K"),
+  ("L",              "symbols/variables.html", "Dunaev class-list variable L", "L"),
+  ("Q",              "symbols/variables.html", "Successor-inductive Class variable Q", "Q"),
+  (sTe,              "symbols/variables.html", "3.23 / 3.24: Type / dependent type family variable " ^ sTe, "T_e"),
+  ("T_e",            "symbols/variables.html", "3.23 / 3.24: Type / dependent type family variable T_e", "T_e"),
+  ("U",              "symbols/variables.html", "Universe candidate Class variable U", "U"),
+  ("W",              "symbols/variables.html", "Class or Theory variable W", "W"),
+  ("X",              "symbols/variables.html", "Class or Type variable X", "X"),
+  ("Y",              "symbols/variables.html", "Class variable Y", "Y"),
+  ("Z",              "symbols/variables.html", "Class variable Z", "Z"),
+  ("a",              "symbols/variables.html", "Bound or free Class variable a", "a"),
+  ("b",              "symbols/variables.html", "Bound or free Class / Bool variable b", "b"),
+  ("c",              "symbols/variables.html", "Bound or free Class variable c", "c"),
+  ("f",              "symbols/variables.html", "Bound or free function / family Class variable f", "f"),
+  ("g",              "symbols/variables.html", "Bound or free function Class variable g", "g"),
+  ("k",              "symbols/variables.html", "Class.Expression term metavariable k", "k"),
+  ("m",              "symbols/variables.html", "Natural number / Class variable m", "m"),
+  ("n",              "symbols/variables.html", "Natural number / tag index Class variable n", "n"),
+  ("p",              "symbols/variables.html", "Proposition / pair variable p", "p"),
+  ("q",              "symbols/variables.html", "Bound Class variable q", "q"),
+  ("s",              "symbols/variables.html", "Bound Class variable s", "s"),
+  ("t",              "symbols/variables.html", "Term / Expression metavariable t", "t"),
+  (st1,              "symbols/variables.html", "3.23 / 3.24: First branch term variable " ^ st1, "t_1"),
+  (st2,              "symbols/variables.html", "3.23 / 3.24: Second branch term variable " ^ st2, "t_2"),
+  ("t1",             "symbols/variables.html", "3.23 / 3.24: First branch term variable t1", "t_1"),
+  ("t2",             "symbols/variables.html", "3.23 / 3.24: Second branch term variable t2", "t_2"),
+  ("u",              "symbols/variables.html", "Universe / Class variable u", "u"),
+  ("v",              "symbols/variable-expression.html", "Syntactic Variable metavariable v (Variable.Expression)", "v"),
+  ("w",              "symbols/variables.html", "Bound ordinal Class variable w", "w"),
+  ("x",              "symbols/variables.html", "Bound or free Class / Variable x", "x"),
+  ("y",              "symbols/variables.html", "Bound or free Class variable y", "y"),
+  ("z",              "symbols/variables.html", "Bound or free Class variable z", "z")
 ];
 
 fun lookup_word_symbol w =
   let
-    fun find [] = SOME ("#item-2.02", "2.02 / 4.06: Metatheoretic side-condition term (" ^ w ^ ")", "\\mathrm{" ^ str_replace "_" "\\_" w ^ "}")
+    fun find [] = SOME ("symbols/variables.html", "Bound/free variable or metatheoretic identifier (" ^ w ^ ")", "\\mathrm{" ^ str_replace "_" "\\_" w ^ "}")
       | find ((sym, href, title, ltx) :: rest) =
           if sym = w then SOME (href, title, ltx)
           else find rest
@@ -309,76 +316,81 @@ fun lookup_word_symbol w =
 
 (* Operator/UTF-8 symbol lookup table ordered by longest match first *)
 val utf8_operators : (string * string * string * string) list = [
+  (sCode,               "symbols/code.html", "Goedel-Dunaev syntactic class code superscript (code)", "{}^{\\mathsf{code}}"),
+  ("\206\188_Variable", "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation for Variable sort (mu_Variable)", "\\mu_{\\mathsf{Variable}}"),
+  ("\206\188_Nat",      "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation for Nat sort (mu_Nat)", "\\mu_{\\mathsf{Nat}}"),
+  ("\206\188_A",        "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation (mu_A : A.Expression -> Class.Expression)", "\\mu_A"),
   ("\226\136\131!",     "#item-4.05", "4.05: Exists and unique binder / quantifier", "\\exists!"),
-  ("\240\157\152\155",  "#item-3.72", "3.72: Recursively Enumerable Base Class Theory T", "\\mathcal{T}"),
-  ("\240\157\152\141",  "#item-3.73", "3.73: Non-r.e. Henkin-Complete Extension F", "\\mathcal{F}"),
-  ("\240\157\152\140",  "#item-5.01", "5.01: Unspecified Elementary Metatheory E in {I\\Sigma_1, PA, T, NBG, MK}", "\\mathcal{E}"),
-  ("\240\157\152\152",  "#item-5.01", "5.01: Unspecified Elementary Metatheory E in {I\\Sigma_1, PA, T, NBG, MK}", "\\mathcal{E}"),
-  ("\240\157\152\158",  "#item-4.01", "4.01: Arbitrary Theory W", "\\mathcal{W}"),
+  ("\240\157\152\155",  "symbols/theory-sort.html", "3.72: Recursively Enumerable Base Class Theory T (in MKTD1 / MKTD2)", "\\mathcal{T}"),
+  ("\240\157\152\141",  "symbols/theory-sort.html", "3.73: Non-r.e. Henkin-Complete Extension F (T subseteq F)", "\\mathcal{F}"),
+  ("\240\157\152\140",  "symbols/theory-sort.html", "5.01: Unspecified Elementary Metatheory E in {I\\Sigma_1, PA, T, NBG, MK}", "\\mathcal{E}"),
+  ("\240\157\152\152",  "symbols/theory-sort.html", "5.01: Unspecified Elementary Metatheory E in {I\\Sigma_1, PA, T, NBG, MK}", "\\mathcal{E}"),
+  ("\240\157\152\158",  "symbols/theory-sort.html", "4.01: Arbitrary Closed Object Theory W", "\\mathcal{W}"),
   ("\240\157\146\171",  "#item-3.13", "3.13: Powerclass / Exponent operator", "\\mathcal{P}"),
-  ("\240\157\155\130",  "#item-1.01", "1.01: Propositional / Formula metavariable alpha", "\\boldsymbol{\\alpha}"),
-  ("\240\157\155\131",  "#item-1.01", "1.01: Propositional / Formula metavariable beta", "\\boldsymbol{\\beta}"),
-  ("\240\157\155\132",  "#item-1.02", "1.02: Propositional / Formula metavariable gamma", "\\boldsymbol{\\gamma}"),
-  ("\240\157\155\151",  "#item-2.02", "2.02 / 4.01: Object Formula metavariable phi (Fm)", "\\boldsymbol{\\varphi}"),
-  ("\240\157\155\153",  "#item-3.22", "3.22: Object Formula metavariable psi (Fm)", "\\boldsymbol{\\psi}"),
-  ("\240\157\155\152",  "#item-1.01", "1.01: Object Formula metavariable chi (Fm)", "\\boldsymbol{\\chi}"),
-  ("\226\159\166",      "#item-4.01", "4.01: Left semantic evaluation / antiquotation bracket", "[\\![ "),
-  ("\226\159\167",      "#item-4.01", "4.01: Right semantic evaluation / antiquotation bracket", " ]\\!]"),
-  ("\226\166\131",      "#item-4.01", "4.01: Left binder variable bracket", "\\{\\!\\lvert "),
-  ("\226\166\132",      "#item-4.01", "4.01: Right binder variable bracket", "\\rvert\\!\\}"),
-  ("\226\166\135",      "#item-4.01", "4.01: Left metalevel bracket", "\\llparenthesis "),
-  ("\226\166\136",      "#item-4.01", "4.01: Right metalevel bracket", "\\rrparenthesis "),
-  ("\226\128\185",      "#item-4.01", "4.01: Left object-language quotation angle bracket", "\\langle "),
-  ("\226\128\186",      "#item-4.01", "4.01: Right object-language quotation angle bracket", "\\rangle "),
-  ("\226\159\168",      "#item-3.38", "3.38: Left dependent pair angle bracket", "\\langle "),
-  ("\226\159\169",      "#item-3.38", "3.38: Right dependent pair angle bracket", "\\rangle "),
+  ("\240\157\155\130",  "symbols/formula-metavariables.html", "Formula / Proposition metavariable alpha", "\\boldsymbol{\\alpha}"),
+  ("\240\157\155\131",  "symbols/formula-metavariables.html", "Formula / Proposition metavariable beta", "\\boldsymbol{\\beta}"),
+  ("\240\157\155\132",  "symbols/formula-metavariables.html", "Formula / Proposition metavariable gamma", "\\boldsymbol{\\gamma}"),
+  ("\240\157\155\151",  "symbols/formula-metavariables.html", "Object Formula metavariable phi (Fm)", "\\boldsymbol{\\varphi}"),
+  ("\240\157\155\153",  "symbols/formula-metavariables.html", "Object Formula metavariable psi (Fm)", "\\boldsymbol{\\psi}"),
+  ("\240\157\155\152",  "symbols/formula-metavariables.html", "Object Formula metavariable chi (Fm)", "\\boldsymbol{\\chi}"),
+  ("\226\159\166",      "symbols/antiquotation.html", "Left semantic evaluation / antiquotation (unquoting / splicing) bracket", "[\\![ "),
+  ("\226\159\167",      "symbols/antiquotation.html", "Right semantic evaluation / antiquotation (unquoting / splicing) bracket", " ]\\!]"),
+  ("\226\166\131",      "symbols/binder-brackets.html", "Left syntactic binder-variable bracket {| x |}", "\\{\\!\\lvert "),
+  ("\226\166\132",      "symbols/binder-brackets.html", "Right syntactic binder-variable bracket {| x |}", "\\rvert\\!\\}"),
+  ("\226\166\135",      "symbols/metalevel-brackets.html", "Left metalevel / explicit substitution bracket (|| ... ||)", "\\llparenthesis "),
+  ("\226\166\136",      "symbols/metalevel-brackets.html", "Right metalevel / explicit substitution bracket (|| ... ||)", "\\rrparenthesis "),
+  ("\226\128\185",      "symbols/quotation.html", "Left object-language syntactic quotation angle bracket <phi>", "\\langle "),
+  ("\226\128\186",      "symbols/quotation.html", "Right object-language syntactic quotation angle bracket <phi>", "\\rangle "),
+  ("\226\159\168",      "symbols/quotation.html", "Left dependent pair / quotation angle bracket", "\\langle "),
+  ("\226\159\169",      "symbols/quotation.html", "Right dependent pair / quotation angle bracket", "\\rangle "),
+  ("\226\134\170",      "symbols/emb.html", "Syntactic / semantic theory embedding arrow (Emb)", "\\hookrightarrow"),
   ("\226\159\183",      "#item-1.12", "1.12: Logical equivalence", "\\longleftrightarrow"),
   ("\226\134\146",      "#item-1.01", "1.01: Logical implication / function type arrow", "\\rightarrow"),
   ("\226\136\167",      "#item-1.03", "1.03: Logical conjunction", "\\land"),
   ("\226\136\168",      "#item-1.06", "1.06: Logical disjunction", "\\lor"),
   ("\226\138\165",      "#item-1.10", "1.10: Logical falsity (bottom)", "\\bot"),
   ("\226\138\164",      "#item-1.11", "1.11: Logical truth (top)", "\\top"),
-  ("\226\136\128",      "#item-2.02", "2.02: Universal binder / quantifier", "\\forall"),
-  ("\226\136\131",      "#item-2.03", "2.03: Existential binder / quantifier", "\\exists"),
-  ("\226\136\136",      "#item-3.01", "3.01: Class membership relation", "\\in"),
-  ("\226\138\134",      "#item-3.06", "3.06: Subclass relation", "\\subseteq"),
+  ("\226\136\128",      "symbols/binders.html", "2.02: Universal binder / quantifier (and bounded quantifier forall(x in Y))", "\\forall"),
+  ("\226\136\131",      "symbols/binders.html", "2.03: Existential binder / quantifier (and bounded quantifier exists(x in Y))", "\\exists"),
+  ("\226\136\136",      "#item-3.01", "3.01: Object-level class membership relation (in)", "\\in"),
+  ("\226\138\134",      "#item-3.06", "3.06: Subclass inclusion relation (subseteq)", "\\subseteq"),
   ("\226\136\133",      "#item-3.04", "3.04: Empty set / empty class", "\\emptyset"),
   ("\226\139\131",      "#item-3.19", "3.19: Unary union of a class", "\\bigcup"),
   ("\226\139\130",      "#item-3.20", "3.20: Unary intersection of a class", "\\bigcap"),
   ("\226\136\170",      "#item-3.53", "3.53: Binary union", "\\cup"),
   ("\226\136\169",      "#item-3.54", "3.54: Binary intersection", "\\cap"),
-  ("\226\138\162",      "#item-3.75", "3.75: Derivability turnstile", "\\vdash"),
+  ("\226\138\162",      "symbols/stmt-sort.html", "3.75: Formal derivability turnstile (W, Gamma |- phi)", "\\vdash"),
   ("\226\170\175",      "#item-3.40", "3.40: Less than or equal in size", "\\preceq"),
   ("\226\137\186",      "#item-3.41", "3.41: Strictly less in size", "\\prec"),
   ("\226\137\161",      "#item-3.10", "3.10: Definitional / Eta equivalence", "\\equiv"),
-  ("\206\147",          "#item-3.75", "3.75 / 4.02: Typing context metavariable Gamma (Ctx)", "\\Gamma"),
+  ("\206\147",          "symbols/ctx-sort.html", "3.75 / 4.02: Typing / hypothesis context metavariable Gamma (Ctx)", "\\Gamma"),
   ("\206\163",          "#item-3.38", "3.38: Dependent sum binder (Sigma)", "\\Sigma"),
   ("\206\160",          "#item-3.39", "3.39: Dependent product binder (Pi)", "\\Pi"),
-  ("\206\187",          "#item-3.39", "3.39: Lambda abstraction binder", "\\lambda"),
-  ("\206\185",          "#item-4.05", "4.05: Definite description binder (iota-operator)", "\\iota"),
-  ("\207\132",          "#item-3.66", "3.66: Indefinite description / choice binder (tau-operator)", "\\tau"),
-  ("\206\181",          "#item-3.66", "3.66: Hilbert epsilon choice binder", "\\varepsilon"),
-  ("\206\186",          "#item-3.01", "3.01: Class comprehension binder (kappa-operator)", "\\kappa"),
+  ("\206\187",          "symbols/binders.html", "3.39: Lambda abstraction binder (lambda)", "\\lambda"),
+  ("\206\185",          "symbols/binders.html", "4.05: Definite description binder (iota-operator)", "\\iota"),
+  ("\207\132",          "symbols/binders.html", "3.66: Indefinite description / choice binder (tau-operator)", "\\tau"),
+  ("\206\181",          "symbols/binders.html", "3.66: Hilbert epsilon choice binder (epsilon)", "\\varepsilon"),
+  ("\206\186",          "symbols/binders.html", "3.01: Class comprehension binder (kappa-operator)", "\\kappa"),
   ("\207\137",          "#item-3.56", "3.56: Smallest successor-inductive ordinal and subseteq-minimal successor-inductive class (omega)", "\\omega"),
   ("\194\172",          "#item-1.09", "1.09: Logical negation", "\\neg"),
-  ("[]",                "#item-3.51", "3.51: Empty Dunaev class-list / empty context []", "[\\,]"),
-  ("{",                 "#item-3.01", "3.01 / 3.48: Left class comprehension / pair / singleton brace", "\\{"),
-  ("}",                 "#item-3.01", "3.01 / 3.48: Right class comprehension / pair / singleton brace", "\\}"),
-  ("|",                 "#item-3.01", "3.01 / 3.41: Class comprehension separator / cardinality bar", "\\mid"),
-  ("(",                 "#item-1.01", "1.01 / 3.51: Left grouping / ordered pair / application parenthesis", "("),
-  (")",                 "#item-1.01", "1.01 / 3.51: Right grouping / ordered pair / application parenthesis", ")"),
-  ("[",                 "#item-3.26", "3.26 / 3.51: Left image / substitution / class-list bracket", "["),
-  ("]",                 "#item-3.26", "3.26 / 3.51: Right image / substitution / class-list bracket", "]"),
-  (":",                 "#item-2.01", "2.01 / 4.01: Typing judgment / binder sort annotation colon (:)", ":"),
-  (",",                 "#item-3.51", "3.51 / 3.75: Pair / context / binder separator comma (,)", ","),
-  (".",                 "#item-4.01", "4.01: Binder body / sort projection separator (.)", "."),
-  ("!",                 "#item-4.04", "4.04: Uniqueness binder / operator (!)", "!"),
-  ("/",                 "#item-2.02", "2.02 / 4.04: Capture-avoiding substitution slash ([t/x])", "/"),
+  ("[]",                "symbols/ctx-sort.html", "3.51 / 3.72: Empty Dunaev class-list / empty hypothesis context []", "[\\,]"),
+  ("{",                 "symbols/delimiters-brackets.html", "3.01 / 3.48: Left class comprehension {(x:Class) | phi(x)} / singleton / pair brace", "\\{"),
+  ("}",                 "symbols/delimiters-brackets.html", "3.01 / 3.48: Right class comprehension {(x:Class) | phi(x)} / singleton / pair brace", "\\}"),
+  ("|",                 "symbols/delimiters-brackets.html", "3.01 / 3.41: Class comprehension separator / cardinality comparison bar", "\\mid"),
+  ("(",                 "symbols/delimiters-brackets.html", "Left grouping / binder domain / ordered pair / application parenthesis", "("),
+  (")",                 "symbols/delimiters-brackets.html", "Right grouping / binder domain / ordered pair / application parenthesis", ")"),
+  ("[",                 "symbols/delimiters-brackets.html", "Left relational image / substitution / Dunaev class-list bracket", "["),
+  ("]",                 "symbols/delimiters-brackets.html", "Right relational image / substitution / Dunaev class-list bracket", "]"),
+  (":",                 "symbols/typing-colon.html", "Typing judgment / conglomerate sort annotation colon (x:Class, A:Prop, T_e:Type)", ":"),
+  (",",                 "symbols/delimiters-brackets.html", "Tuple, sequent context, and binder body separator comma (,)", ","),
+  (".",                 "symbols/delimiters-brackets.html", "Lambda binder body and sort projection separator (.)", "."),
+  ("!",                 "symbols/binders.html", "4.04: Uniqueness binder / operator (!)", "!"),
+  ("/",                 "symbols/substitution-let.html", "2.02 / 4.04: Capture-avoiding substitution slash ([t/x])", "/"),
   ("0",                 "#item-3.50", "3.50: von Neumann natural number 0 = empty set", "0"),
   ("1",                 "#item-3.50", "3.50: von Neumann natural number 1 = {0}", "1"),
   ("2",                 "#item-3.50", "3.50: von Neumann natural number 2 = {0,1}", "2"),
   ("3",                 "#item-3.50", "3.50: von Neumann natural number 3 = {0,1,2}", "3"),
-  ("=",                 "#item-3.10", "3.10: Extensional equality", "=")
+  ("=",                 "#item-3.10", "3.10: Extensional equality of classes", "=")
 ];
 
 fun match_prefix_list s i [] = NONE
@@ -393,7 +405,13 @@ fun match_prefix_list s i [] = NONE
           match_prefix_list s i rest
       end;
 
-val hyphenated_words = ["class-function", "semi-singleton", "set-valued"];
+val hyphenated_words = [sIfDep, "class-function", "semi-singleton", "set-valued", sTe, st1, st2, sISigma1, sSigma1];
+
+fun resolve_sym_href base_href href =
+  if String.isPrefix "#" href then base_href ^ href
+  else
+    let val rel_root = if String.isPrefix "../" base_href then "../" else ""
+    in rel_root ^ href end;
 
 fun match_hyphenated s i [] = NONE
   | match_hyphenated s i (hw :: rest) =
@@ -431,7 +449,7 @@ fun linkify_unicode_html_base base_href s =
         end
 
     fun wrap_link href title txt =
-      "<a href=\"" ^ base_href ^ href ^ "\" class=\"sym-link\" title=\"" ^ title ^ "\">" ^ txt ^ "</a>"
+      "<a href=\"" ^ resolve_sym_href base_href href ^ "\" class=\"sym-link\" title=\"" ^ title ^ "\">" ^ txt ^ "</a>"
 
     fun loop i acc =
       if i >= len then String.concat (List.rev acc)
@@ -500,7 +518,7 @@ fun to_latex_linked_base base_href raw_s =
           else j
         end
     fun wrap_href href ltx =
-      "\\href{" ^ base_href ^ href ^ "}{" ^ ltx ^ "} "
+      "\\href{" ^ resolve_sym_href base_href href ^ "}{" ^ ltx ^ "} "
     fun loop i acc =
       if i >= len then String.concat (List.rev acc)
       else
@@ -1236,17 +1254,17 @@ fun extract_formula_and_side (title: string, d: Entry_Data) : (string * string) 
     | DShow _ =>
         if String.isSubstring "simple_if" title then
           let
-            val te = sLWSquare ^ "T_e" ^ sRWSquare
-            val s = sFora ^ "(T_e:Type), ((simple_if(" ^ te ^ "):Bool" ^ sImpl ^ "(" ^ te ^ sImpl ^ "(" ^ te ^ sImpl ^ te ^ ")))" ^ sAnd ^ sFora ^ "(t1:" ^ te ^ ")" ^ sFora ^ "(t2:" ^ te ^ ")((simple_if(" ^ te ^ ",\226\138\164,t1,t2)=t1)" ^ sAnd ^ "(simple_if(" ^ te ^ ",\226\138\165,t1,t2)=t2)))"
+            val te = sLWSquare ^ sTe ^ sRWSquare
+            val s = sFora ^ "(" ^ sTe ^ ":Type), ((simple_if(" ^ te ^ "):Bool" ^ sImpl ^ "(" ^ te ^ sImpl ^ "(" ^ te ^ sImpl ^ te ^ ")))" ^ sAnd ^ sFora ^ "(" ^ st1 ^ ":" ^ te ^ ")" ^ sFora ^ "(" ^ st2 ^ ":" ^ te ^ ")((simple_if(" ^ te ^ ",\226\138\164," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ sAnd ^ "(simple_if(" ^ te ^ ",\226\138\165," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ ")))"
           in
             (wrap_binder_colons s, "")
           end
-        else if String.isSubstring "if_dep" title then
+        else if String.isSubstring "if_dep" title orelse String.isSubstring sIfDep title orelse String.isSubstring "dependent conditional" title then
           let
-            val te_t = sLWSquare ^ "T_e(\226\138\164)" ^ sRWSquare
-            val te_f = sLWSquare ^ "T_e(\226\138\165)" ^ sRWSquare
-            val te_b = sLWSquare ^ "T_e(b)" ^ sRWSquare
-            val s = sFora ^ "(T_e:Bool" ^ sImpl ^ "Type), ((if_dep:\206\160(b:Bool),(" ^ te_t ^ sImpl ^ "(" ^ te_f ^ sImpl ^ te_b ^ ")))" ^ sAnd ^ sFora ^ "(b:Bool)" ^ sFora ^ "(t1:" ^ te_t ^ ")" ^ sFora ^ "(t2:" ^ te_f ^ ")((if_dep(b,t1,t2):" ^ te_b ^ ")" ^ sAnd ^ "((if_dep(\226\138\164,t1,t2)=t1)" ^ sAnd ^ "(if_dep(\226\138\165,t1,t2)=t2))))"
+            val te_t = sLWSquare ^ sTe ^ "(\226\138\164)" ^ sRWSquare
+            val te_f = sLWSquare ^ sTe ^ "(\226\138\165)" ^ sRWSquare
+            val te_b = sLWSquare ^ sTe ^ "(b)" ^ sRWSquare
+            val s = sFora ^ "(" ^ sTe ^ ":Bool" ^ sImpl ^ "Type), ((" ^ sIfDep ^ ":\206\160(b:Bool),(" ^ te_t ^ sImpl ^ "(" ^ te_f ^ sImpl ^ te_b ^ ")))" ^ sAnd ^ sFora ^ "(b:Bool)" ^ sFora ^ "(" ^ st1 ^ ":" ^ te_t ^ ")" ^ sFora ^ "(" ^ st2 ^ ":" ^ te_f ^ ")((" ^ sIfDep ^ "(b," ^ st1 ^ "," ^ st2 ^ "):" ^ te_b ^ ")" ^ sAnd ^ "((" ^ sIfDep ^ "(\226\138\164," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ sAnd ^ "(" ^ sIfDep ^ "(\226\138\165," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ "))))"
           in
             (wrap_binder_colons s, "")
           end
