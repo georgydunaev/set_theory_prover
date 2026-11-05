@@ -1347,12 +1347,17 @@ fun render_symbols_page () =
   let
     fun render_sym_row (idx, (sym, href, desc, ltx), cat_label) =
       let
-        val target_num = str_replace "#item-" "" href
-        val full_href = "manual.html" ^ href
+        val target_num =
+          if String.isPrefix "#item-" href then str_replace "#item-" "" href
+          else if String.isPrefix "symbols/" href then "SYM"
+          else href
+        val full_href =
+          if String.isPrefix "symbols/" href then href
+          else "manual.html" ^ href
         val sym_html = html_escape sym
       in
         "      <tr id=\"sym-" ^ Int.toString idx ^ "\" class=\"external-row\">\n" ^
-        "        <td class=\"external-num\"><a href=\"" ^ full_href ^ "\" class=\"num-anchor\">" ^ target_num ^ "</a></td>\n" ^
+        "        <td class=\"external-num\"><a href=\"" ^ full_href ^ "\" class=\"num-anchor\">" ^ html_escape target_num ^ "</a></td>\n" ^
         "        <td class=\"external-entity\">\n" ^
         "          <table class=\"internal-entity-table\">\n" ^
         "            <tbody>\n" ^
@@ -1368,8 +1373,8 @@ fun render_symbols_page () =
         "              <td class=\"field-value\"><span class=\"badge badge-def\">" ^ cat_label ^ "</span></td>\n" ^
         "            </tr>\n" ^
         "            <tr>\n" ^
-        "              <th class=\"field-name\">Canonical Entry</th>\n" ^
-        "              <td class=\"field-value entry-title-cell\"><a href=\"" ^ full_href ^ "\" class=\"sym-link\">" ^ html_escape desc ^ "</a></td>\n" ^
+        "              <th class=\"field-name\">Canonical Target / Personal Page</th>\n" ^
+        "              <td class=\"field-value entry-title-cell\"><a href=\"" ^ full_href ^ "\" class=\"sym-link\">" ^ html_escape desc ^ "</a> &mdash; <code>" ^ html_escape full_href ^ "</code></td>\n" ^
         "            </tr>\n" ^
         "            <tr>\n" ^
         "              <th class=\"field-name\">LaTeX Macro</th>\n" ^
@@ -1386,12 +1391,12 @@ fun render_symbols_page () =
 
     val tagged_all =
       (List.map (fn x => (x, "Operator / Connective / Constant")) utf8_operators) @
-      (List.map (fn x => (x, "Type / Predicate / Function")) word_symbols)
+      (List.map (fn x => (x, "Type / Predicate / Function / Variable")) word_symbols)
 
     val rows = List.map render_sym_row (number_tagged 1 tagged_all)
     val hdr = make_html_header (
       "Obelisk Proof Assistant &mdash; Algorithmic Symbol &amp; Type Index",
-      "Directly generated from <code>word_symbols</code> and <code>utf8_operators</code> in <code>set_theory_prover/program/html_generator.ML</code> (" ^ Int.toString (List.length tagged_all) ^ " hyperlinked symbols and types).",
+      "Directly generated from <code>word_symbols</code> and <code>utf8_operators</code> in <code>set_theory_prover/program/html_generator.ML</code> (" ^ Int.toString (List.length tagged_all) ^ " hyperlinked symbols, types, and personal symbol pages). See also <a href=\"symbols/index.html\" style=\"color: #38bdf8;\">Personal Symbol Reference Pages (<code>generated/symbols/index.html</code>) &rarr;</a>.",
       "",
       false
     )
@@ -1399,7 +1404,7 @@ fun render_symbols_page () =
       "  <section class=\"manual-section\" id=\"symbols-index\">\n" ^
       "    <div class=\"section-header\">\n" ^
       "      <h2>Algorithmic Symbol, Operator &amp; Type Registry (" ^ Int.toString (List.length tagged_all) ^ " Entries)</h2>\n" ^
-      "      <p class=\"section-desc\">Every symbol and type listed below is automatically recognized inside both Unicode and LaTeX formulas and hyperlinked to its canonical kernel definition or axiom.</p>\n" ^
+      "      <p class=\"section-desc\">Every symbol and type listed below is automatically recognized inside both Unicode and LaTeX formulas and hyperlinked either to its canonical kernel entry (<code>manual.html#item-X.YY</code>) or to its dedicated <strong>Personal Symbol Reference Page</strong> (<code>symbols/*.html</code>).</p>\n" ^
       "    </div>\n" ^
       "    <div class=\"table-container\">\n" ^
       "      <table class=\"section-external-table\">\n" ^
@@ -1424,22 +1429,23 @@ fun render_generated_index_page () =
   let
     val files = [
       ("01", "manual.html", "Complete Entity Database (1.01-5.02)", "HTML Catalog", "html_generator.ML <- newchecker.ML", "All 105 1st-order kernel axioms, inference rules, definitions, and theorems with clickable Unicode & LaTeX formulas."),
-      ("02", "variant1.html", "Variant 1: 1st-Order Syntactical Proof Assistant", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Dedicated Variant 1 reference catalog (Fm, Stmt, Ctx, Theory, Prf, Class, Set)."),
-      ("03", "variant2.html", "Variant 2: Higher-Order NBG Formulas-as-Types", "HTML Catalog", "nbg_html_generator.ML <- verified_theorems.ML", "Dedicated Variant 2 reference catalog (100 mechanically type-checked records: 77 Derived + 16 Definitions + 7 Axioms)."),
-      ("04", "nbg_library.html", "Variant 2 NBG Library Catalog", "HTML Catalog", "nbg_html_generator.ML <- verified_theorems.ML", "Complete Variant 2 constructive lambda-term library with proof term sizes and clickable formulas."),
+      ("02", "variant1.html", "Variant 1: 1st-Order Syntactical Proof Assistant (MKTD1)", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Dedicated Variant 1 reference catalog (Fm, Stmt, Ctx, Theory, Prf, Class)."),
+      ("03", "variant2.html", "Variant 2: Higher-Order MKTD2 Formulas-as-Types", "HTML Catalog", "nbg_html_generator.ML <- verified_theorems.ML", "Dedicated Variant 2 reference catalog (100 mechanically type-checked records: 77 Derived + 16 Definitions + 7 Axioms)."),
+      ("04", "nbg_library.html", "Variant 2 MKTD2 Library Catalog", "HTML Catalog", "nbg_html_generator.ML <- verified_theorems.ML", "Complete Variant 2 constructive lambda-term library with proof term sizes and clickable formulas."),
       ("05", "proofs.html", "Verified Theorems & Inference Rules Gallery", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Filtered gallery of all kernel-verified theorems and primitive/derived inference rules."),
       ("06", "dependent_types.html", "Dependent Types, Families, Sigma/Pi & Universes", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Entries 3.21-3.46 and 3.67-3.71 with exact kernel numbering."),
       ("07", "metatheory.html", "Metatheory, Explicit Substitution & Incompleteness", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Entries 3.72-3.75, 4.01-4.06, and 5.01-5.02."),
-      ("08", "symbols.html", "Algorithmic Symbol, Operator & Type Registry", "HTML Catalog", "html_generator.ML", "85 hyperlinked symbols, operators, connectives, predicates, and kernel types."),
-      ("09", "proofs/index.html", "Individual Entity & Certificate Pages (1.01-5.02)", "HTML Directory", "html_generator.ML <- newchecker.ML", "Index of 105 standalone entity pages under generated/proofs/item-<num>.html."),
-      ("10", "sections/sec-1.html", "Section 1: Propositional Logic (1.01-1.13)", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 1 catalog page."),
-      ("11", "sections/sec-2.html", "Section 2: Predicate Logic (2.01-2.06)", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 2 catalog page."),
-      ("12", "sections/sec-3.html", "Section 3: Set/Class Foundations (3.01-3.78)", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 3 catalog page."),
-      ("13", "sections/sec-4.html", "Section 4: Metalogical Laws (4.01-4.06)", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 4 catalog page."),
-      ("14", "sections/sec-5.html", "Section 5: Incompleteness Statements (5.01-5.02)", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 5 catalog page."),
-      ("15", "theory_db.json", "Variant 1 Machine-Readable Entity Database", "JSON Export", "html_generator.ML <- newchecker.ML", "105 kernel entries with Unicode, HTML-linked Unicode, and hyperlinked LaTeX fields."),
-      ("16", "nbg_library.json", "Variant 2 Machine-Readable NBG Library", "JSON Export", "nbg_html_generator.ML <- verified_theorems.ML", "100 type-checked NBG records in structured JSON format."),
-      ("17", "output.txt", "Plain-Text Kernel Entity Database", "Plain Text", "html_generator.ML <- newchecker.ML", "Clean plain-text dump of all 105 entries (1.01-5.02).")
+      ("08", "symbols.html", "Algorithmic Symbol, Operator & Type Registry", "HTML Catalog", "html_generator.ML", "Complete registry of hyperlinked symbols, operators, connectives, predicates, and kernel types."),
+      ("09", "symbols/index.html", "Personal Symbol Reference Pages (Quotation, Antiquotation, Encoding, Embedding, Interpretation, Types & Binders)", "HTML Directory", "html_generator.ML", "27 standalone personal reference pages under generated/symbols/<slug>.html explaining the mathematical semantics of quotation/antiquotation, Enc/Dec, Emb, mu_A, Class, binders, and dependent conditionals in MKTD1 and MKTD2."),
+      ("10", "proofs/index.html", "Individual Entity & Certificate Pages (1.01-5.02)", "HTML Directory", "html_generator.ML <- newchecker.ML", "Index of 105 standalone entity pages under generated/proofs/item-<num>.html."),
+      ("11", "sections/sec-1.html", "Section 1: Propositional Logic (1.01-1.13)", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 1 catalog page."),
+      ("12", "sections/sec-2.html", "Section 2: Predicate Logic (2.01-2.06)", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 2 catalog page."),
+      ("13", "sections/sec-3.html", "Section 3: Set/Class Foundations (3.01-3.78)", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 3 catalog page."),
+      ("14", "sections/sec-4.html", "Section 4: Metalogical Laws (4.01-4.06)", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 4 catalog page."),
+      ("15", "sections/sec-5.html", "Section 5: Incompleteness Statements (5.01-5.02)", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 5 catalog page."),
+      ("16", "theory_db.json", "Variant 1 Machine-Readable Entity Database", "JSON Export", "html_generator.ML <- newchecker.ML", "105 kernel entries with Unicode, HTML-linked Unicode, and hyperlinked LaTeX fields."),
+      ("17", "nbg_library.json", "Variant 2 Machine-Readable MKTD2 Library", "JSON Export", "nbg_html_generator.ML <- verified_theorems.ML", "100 type-checked MKTD2 records in structured JSON format."),
+      ("18", "output.txt", "Plain-Text Kernel Entity Database", "Plain Text", "html_generator.ML <- newchecker.ML", "Clean plain-text dump of all 105 entries (1.01-5.02).")
     ]
     fun render_row (idx, rel, title, kind, gen, desc) =
       "      <tr id=\"gen-" ^ idx ^ "\" class=\"external-row\">\n" ^
@@ -1476,7 +1482,7 @@ fun render_generated_index_page () =
     val body =
       "  <section class=\"manual-section\" id=\"generated-index\">\n" ^
       "    <div class=\"section-header\">\n" ^
-      "      <h2>ML-Generated Output Registry (" ^ Int.toString (List.length files) ^ " Primary Artifacts + 105 Standalone Entry Pages)</h2>\n" ^
+      "      <h2>ML-Generated Output Registry (" ^ Int.toString (List.length files) ^ " Primary Artifacts + 105 Standalone Entry Pages + 27 Personal Symbol Pages)</h2>\n" ^
       "      <p class=\"section-desc\">AI processes are strictly forbidden to edit any file inside <code>generated/</code> directly; all outputs are produced by running <code>poly -q --use html_generator.ML</code> and <code>poly -q --use nbg_html_generator.ML</code>.</p>\n" ^
       "    </div>\n" ^
       "    <div class=\"table-container\">\n" ^
@@ -1497,12 +1503,15 @@ fun render_generated_index_page () =
     hdr ^ body ^ html_footer
   end;
 
+use "symbol_pages.ML";
+
 val _ =
   let
     val _ = (OS.FileSys.mkDir "../../obeliskproofassistant.github.io/generated/sections" handle _ => ())
     val _ = (OS.FileSys.mkDir "/botworkspace/obeliskproofassistant.github.io/generated/sections" handle _ => ())
     val _ = (OS.FileSys.mkDir "../../obeliskproofassistant.github.io/generated/proofs" handle _ => ())
     val _ = (OS.FileSys.mkDir "/botworkspace/obeliskproofassistant.github.io/generated/proofs" handle _ => ())
+    val _ = generate_all_personal_symbol_pages ()
 
     (* 0. Directory Index (generated/index.html) *)
     val _ = write_both "index.html" (render_generated_index_page ())
