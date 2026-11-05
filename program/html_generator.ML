@@ -1342,6 +1342,8 @@ val all_kernel_entries =
   build_section_entries (4, allMetaEntriesU ()) @
   build_section_entries (5, allIncompletenessEntriesU ());
 
+use "symbol_pages.ML";
+
 (* Render Algorithmic Symbol & Type Index Table (generated/symbols.html) *)
 fun render_symbols_page () =
   let
@@ -1395,15 +1397,16 @@ fun render_symbols_page () =
 
     val rows = List.map render_sym_row (number_tagged 1 tagged_all)
     val hdr = make_html_header (
-      "Obelisk Proof Assistant &mdash; Algorithmic Symbol &amp; Type Index",
-      "Directly generated from <code>word_symbols</code> and <code>utf8_operators</code> in <code>set_theory_prover/program/html_generator.ML</code> (" ^ Int.toString (List.length tagged_all) ^ " hyperlinked symbols, types, and personal symbol pages). See also <a href=\"symbols/index.html\" style=\"color: #38bdf8;\">Personal Symbol Reference Pages (<code>generated/symbols/index.html</code>) &rarr;</a>.",
+      "Obelisk Proof Assistant &mdash; Symbols, Types &amp; Variables Architecture",
+      "Features 3 Dedicated Multi-Column Tables (<a href=\"#symbols-table\" style=\"color: #38bdf8;\">1. Symbols</a> &middot; <a href=\"#types-table\" style=\"color: #38bdf8;\">2. Types</a> &middot; <a href=\"#variables-table\" style=\"color: #38bdf8;\">3. Variables</a>) + Complete Token Registry (" ^ Int.toString (List.length tagged_all) ^ " entries) + <a href=\"symbols/index.html\" style=\"color: #38bdf8;\">27 Personal Symbol Reference Pages &rarr;</a>.",
       "",
       false
     )
     val body =
+      render_three_structured_tables () ^
       "  <section class=\"manual-section\" id=\"symbols-index\">\n" ^
       "    <div class=\"section-header\">\n" ^
-      "      <h2>Algorithmic Symbol, Operator &amp; Type Registry (" ^ Int.toString (List.length tagged_all) ^ " Entries)</h2>\n" ^
+      "      <h2>4. Complete Algorithmic Token Registry (" ^ Int.toString (List.length tagged_all) ^ " Entries)</h2>\n" ^
       "      <p class=\"section-desc\">Every symbol and type listed below is automatically recognized inside both Unicode and LaTeX formulas and hyperlinked either to its canonical kernel entry (<code>manual.html#item-X.YY</code>) or to its dedicated <strong>Personal Symbol Reference Page</strong> (<code>symbols/*.html</code>).</p>\n" ^
       "    </div>\n" ^
       "    <div class=\"table-container\">\n" ^
@@ -1502,8 +1505,6 @@ fun render_generated_index_page () =
   in
     hdr ^ body ^ html_footer
   end;
-
-use "symbol_pages.ML";
 
 val _ =
   let

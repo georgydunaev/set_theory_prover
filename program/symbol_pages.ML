@@ -654,3 +654,285 @@ fun generate_all_personal_symbol_pages () =
   in
     ()
   end;
+
+(* ========================================================================= *)
+(* THREE DIFFERENTLY STRUCTURED KERNEL TABLES (Directive 17):                *)
+(*   1) Symbols Table (Kind, Metatype, Explanation, Defining Axiom/Def Links)*)
+(*   2) Types Table (Formation, Intro, Elim, Computation/Beta, Uniqueness/Eta)*)
+(*   3) Variables Table (Category, Metatype, Hygiene/FV, Canonical Entries)  *)
+(* ========================================================================= *)
+
+val structured_symbols_rows : (string * string * string * string * string * string * string * (string * string) list) list = [
+  ("sym-impl", "\226\134\146", "\\rightarrow", "Logical Connective / Function Arrow", "Fm \195\151 Fm \226\134\146 Fm  |  Type \195\151 Type \226\134\146 Type",
+   "Material implication on formulas (Variant 1) and non-dependent function type constructor (Variant 2).",
+   "symbols/binders.html",
+   [("manual.html#item-1.01", "1.01 (A01 Weakening)"), ("manual.html#item-1.02", "1.02 (A02 Frege)"), ("manual.html#item-1.04", "1.04 (Modus Ponens)")]),
+  ("sym-iff", "\226\159\183", "\\longleftrightarrow", "Logical Connective", "Fm \195\151 Fm \226\134\146 Fm",
+   "Logical bi-implication (equivalence) of formulas.",
+   "symbols/prop-bool.html",
+   [("manual.html#item-1.12", "1.12 (Equivalence Def)"), ("manual.html#item-1.13", "1.13 (Reflexivity of \226\159\183)")]),
+  ("sym-and", "\226\136\167", "\\land", "Logical Connective", "Fm \195\151 Fm \226\134\146 Fm",
+   "Logical conjunction (product proposition in Variant 2).",
+   "symbols/prop-bool.html",
+   [("manual.html#item-1.03", "1.03 (A03 \226\136\167-Elim 1)"), ("manual.html#item-1.04", "1.04 (A04 \226\136\167-Elim 2)"), ("manual.html#item-1.05", "1.05 (A05 \226\136\167-Intro)")]),
+  ("sym-or", "\226\136\168", "\\lor", "Logical Connective", "Fm \195\151 Fm \226\134\146 Fm",
+   "Logical disjunction (sum proposition in Variant 2).",
+   "symbols/prop-bool.html",
+   [("manual.html#item-1.06", "1.06 (A06 \226\136\168-Intro 1)"), ("manual.html#item-1.07", "1.07 (A07 \226\136\168-Intro 2)"), ("manual.html#item-1.08", "1.08 (A08 \226\136\168-Elim)")]),
+  ("sym-neg", "\194\172", "\\neg", "Logical Connective", "Fm \226\134\146 Fm",
+   "Logical negation (\194\172\240\157\155\130 \226\137\161 \240\157\155\130 \226\134\146 \226\138\165).",
+   "symbols/prop-bool.html",
+   [("manual.html#item-1.09", "1.09 (A09 Contraposition)"), ("manual.html#item-1.10", "1.10 (Double Negation / Classical)")]),
+  ("sym-top-bot", "\226\138\164 / \226\138\165", "\\top / \\bot", "Logical Constants (0-ary)", "Fm  |  Bool",
+   "Truth (\226\138\164 / true) and Falsity (\226\138\165 / false), both as formulas and as canonical inhabitants of Bool.",
+   "symbols/prop-bool.html",
+   [("manual.html#item-1.10", "1.10 (\226\138\165 Axiom)"), ("manual.html#item-1.11", "1.11 (\226\138\164 Def)"), ("manual.html#item-3.21", "3.21 (Bool Type)")]),
+  ("sym-in", "\226\136\136", "\\in", "Binary Predicate Symbol (Kernel Primitive)", "Class.Expression \195\151 Class.Expression \226\134\146 Fm",
+   "Primitive class membership relation (x \226\136\136 Y). Any element of a class is a set (3.02). Never used for typing (use ':').",
+   "symbols/typing-colon.html",
+   [("manual.html#item-3.01", "3.01 (Extensionality)"), ("manual.html#item-3.02", "3.02 (Sethood Predicate)"), ("manual.html#item-4.06", "4.06 (Comprehension Schema)")]),
+  ("sym-eq", "=", "=", "Binary Predicate Symbol (Kernel Primitive)", "\206\160(A:Type). A.Expression \195\151 A.Expression \226\134\146 Fm",
+   "Extensional equality on classes (3.01) and propositional identity across typed terms (3.10).",
+   "symbols/delimiters-brackets.html",
+   [("manual.html#item-3.01", "3.01 (Class Extensionality)"), ("manual.html#item-3.10", "3.10 (Equality Substitution)")]),
+  ("sym-set-pred", "set / proper", "\\mathsf{set} / \\mathsf{proper}", "Unary Predicate Symbols", "Class.Expression \226\134\146 Fm",
+   "Sethood predicate (x set \226\135\148 \226\136\131u:Class. x \226\136\136 u) and proper-class predicate (x proper \226\135\148 \194\172(x set)).",
+   "symbols/class-type.html",
+   [("manual.html#item-3.02", "3.02 (Set Predicate Def)"), ("manual.html#item-3.03", "3.03 (Proper Class Def)"), ("manual.html#item-3.05", "3.05 (Universal Class V)")]),
+  ("sym-emptyset-v", "\226\136\133 / V / On / \207\137", "\\emptyset / \\mathbf{V} / \\mathbf{On} / \\omega", "Class Constants (0-ary)", "Class.Expression",
+   "Empty class \226\136\133 (3.04), universal class of all sets V (3.05), class of all ordinals On (3.17), and smallest successor-inductive class/ordinal \207\137 (3.56).",
+   "symbols/class-type.html",
+   [("manual.html#item-3.04", "3.04 (\226\136\133 Def)"), ("manual.html#item-3.05", "3.05 (V Def)"), ("manual.html#item-3.17", "3.17 (On Def)"), ("manual.html#item-3.56", "3.56 (\207\137 Def)")]),
+  ("sym-class-ops", "\226\138\134 / \226\136\170 / \226\136\169 / \226\139\131 / \226\139\130 / \240\157\146\171", "\\subseteq / \\cup / \\cap / \\bigcup / \\bigcap / \\mathcal{P}", "Class Functional &amp; Relational Symbols", "Class.Expression \226\134\146 Class.Expression",
+   "Subclass relation (3.06), binary union/intersection (3.53-3.54), unary union/intersection (3.19-3.20), and powerclass \240\157\146\171 (3.13).",
+   "symbols/class-type.html",
+   [("manual.html#item-3.06", "3.06 (Subclass \226\138\134)"), ("manual.html#item-3.13", "3.13 (Powerclass \240\157\146\171)"), ("manual.html#item-3.19", "3.19 (Unary Union \226\139\131)"), ("manual.html#item-3.20", "3.20 (Unary Intersection \226\139\130)"), ("manual.html#item-3.53", "3.53 (Binary Union \226\136\170)"), ("manual.html#item-3.54", "3.54 (Binary Intersection \226\136\169)")]),
+  ("sym-conditionals", "IF..FI / simple_if / " ^ sIfDep, "\\mathbf{IF..FI} / \\mathsf{simple\\_if} / \\mathsf{if}_{\\mathsf{dep}}", "Conditional Functional Symbols", "Fm \195\151 Class \195\151 Class \226\134\146 Class  |  \206\160(b:Bool). T(b)",
+   "Class conditional (3.22, with NFV freshness guard on \240\157\155\153:Fm), simple polymorphic conditional (3.23), and dependent conditional " ^ sIfDep ^ " (3.24).",
+   "symbols/conditionals-if-dep.html",
+   [("manual.html#item-3.22", "3.22 (IF-THEN-ELSE-FI)"), ("manual.html#item-3.23", "3.23 (simple_if)"), ("manual.html#item-3.24", "3.24 (" ^ sIfDep ^ ")")]),
+  ("sym-quote-anti", "\226\128\185...\226\128\186 / \226\159\166...\226\159\167 / \226\166\131...\226\166\132", "\\lsaquo\\dots\\rsaquo / \\llbracket\\dots\\rrbracket / \\{\\!|\\dots|\\!\\}", "Kernel Quotation &amp; Antiquotation Operators", "A \226\134\146 A.Expression  |  A.Expression \226\134\146 A",
+   "Explicit syntax quotation \226\128\185...\226\128\186 (reifying object syntax into A.Expression), term/formula antiquotation &amp; semantic evaluation \226\159\166...\226\159\167, and variable-binder antiquotation \226\166\131...\226\166\132.",
+   "symbols/quotation.html",
+   [("manual.html#item-3.22", "3.22 (Quotation in Class Conditional)"), ("manual.html#item-4.01", "4.01 (Meta-Instantiation)"), ("manual.html#item-4.06", "4.06 (Comprehension Schema)"), ("manual.html#item-5.01", "5.01 (L\195\182b's Theorem)")]),
+  ("sym-enc-dec", "Enc / Dec / MDec / eval", "\\mathsf{Enc} / \\mathsf{Dec} / \\mathsf{eval}", "Kernel Reflection &amp; Coding Symbols", "A.Expression \226\134\146 Class.Expression  |  Type.Expression \226\134\146 Type",
+   "Syntactic G\195\182del/class encoding Enc, typed decoding Dec/MDec, and type-expression evaluation eval(A).",
+   "symbols/enc.html",
+   [("manual.html#item-3.22", "3.22 (Enc in FV guard)"), ("manual.html#item-3.73", "3.73 (Soundness)"), ("manual.html#item-4.01", "4.01 (eval(A).Expression)"), ("manual.html#item-4.02", "4.02 (Generalisation)")]),
+  ("sym-fv-ffi", "FV / Ctx.FV / FFI / NFV", "\\mathsf{FV} / \\mathsf{Ctx.FV} / \\mathsf{FFI} / \\mathsf{NFV}", "Kernel Syntactic Hygiene Symbols", "A.Expression \226\134\146 Class.Expression  |  A.Expression \195\151 Variable \195\151 Fm \226\134\146 Bool",
+   "Free-variable class operator FV(e:A.Expression) (defined ONLY on syntactic expressions such as Fm = Bool.Expression or Class.Expression, never on Bool!), context free-variables Ctx.FV, capture-avoiding substitutability FFI, and non-free-variable guard NFV.",
+   "symbols/hygiene-ffi-fv.html",
+   [("manual.html#item-2.02", "2.02 (Forall Instantiation)"), ("manual.html#item-2.04", "2.04 (Forall Abstraction)"), ("manual.html#item-3.22", "3.22 (FV(\240\157\155\153:Fm))"), ("manual.html#item-4.02", "4.02 (Ctx.FV(\206\147))"), ("manual.html#item-4.06", "4.06 (FFI((k:Class.Expression),\226\128\185x\226\128\186,(\240\157\155\151:Fm)))")]),
+  ("sym-binders", "\226\136\128 / \226\136\131 / \226\136\131! / ! / {x|\240\157\155\151} / \206\187 / \206\160 / \206\163", "\\forall / \\exists / \\exists! / ! / \\{x\\mid\\varphi\\} / \\lambda / \\Pi / \\Sigma", "Variable-Binding Operators (Binders)", "(Variable : Type) \195\151 Body \226\134\146 Term/Fm",
+   "Unified family of binders: universal, existential, unique-existential, at-most-one, class comprehension (\206\186), definite/indefinite descriptors (\206\185, \207\132, \206\181), lambda (\206\187), dependent product (\206\160), and dependent sum (\206\163).",
+   "symbols/binders.html",
+   [("manual.html#item-2.02", "2.02 (\226\136\128 Rules)"), ("manual.html#item-2.03", "2.03 (\226\136\131 Rules)"), ("manual.html#item-3.38", "3.38 (\206\163 Type)"), ("manual.html#item-3.39", "3.39 (\206\160 &amp; \206\187)"), ("manual.html#item-4.04", "4.04 (! Def)"), ("manual.html#item-4.05", "4.05 (\226\136\131! Def)"), ("manual.html#item-4.06", "4.06 ({x|\240\157\155\151} Schema)")])
+];
+
+val structured_types_rows : (string * string * string * string * string * (string * string) list * (string * string) list * (string * string) list * (string * string) list * (string * string) list) list = [
+  ("type-class", "Class", "\\mathsf{Class}", "Huge_Col (Default Object Type; Constant-True Conglomerate \206\187(C:Class). \226\138\164)",
+   "symbols/class-type.html",
+   [("manual.html#item-2.01", "2.01 (Non-emptiness)"), ("manual.html#item-3.01", "3.01 (Class Equality)")],
+   [("manual.html#item-3.04", "3.04 (\226\136\133)"), ("manual.html#item-3.05", "3.05 (V)"), ("manual.html#item-4.06", "4.06 (Comprehension {x|\240\157\155\151})")],
+   [("manual.html#item-3.01", "3.01 (Membership x \226\136\136 Y)"), ("manual.html#item-3.66", "3.66 (Global Choice)")],
+   [("manual.html#item-4.06", "4.06 (\206\186-Beta: k \226\136\136 {x|\240\157\155\151} \226\135\148 (k set) \226\136\167 \240\157\155\151[k/x])")],
+   [("manual.html#item-3.01", "3.01 (Extensionality: \226\136\128z(z\226\136\136X \226\135\148 z\226\136\136Y) \226\134\146 X=Y)")]),
+  ("type-bool", "Bool  (Truth)", "\\mathsf{Bool}", "Small_Col / Huge_Col (Two-Element Truth Value Type)",
+   "symbols/prop-bool.html",
+   [("manual.html#item-1.01", "1.01 (Propositional Basis)"), ("manual.html#item-3.21", "3.21 (Bool Formation)")],
+   [("manual.html#item-1.11", "1.11 (\226\138\164 / true)"), ("manual.html#item-1.10", "1.10 (\226\138\165 / false)")],
+   [("manual.html#item-3.23", "3.23 (simple_if)"), ("manual.html#item-3.24", "3.24 (" ^ sIfDep ^ " Dependent Elim)")],
+   [("manual.html#item-3.23", "3.23 (simple_if(\226\138\164)=t\226\130\129, simple_if(\226\138\165)=t\226\130\130)"), ("manual.html#item-3.24", "3.24 (" ^ sIfDep ^ "(\226\138\164)=t\226\130\129, " ^ sIfDep ^ "(\226\138\165)=t\226\130\130)")],
+   [("manual.html#item-1.10", "1.10 (Two-Valued Exhaustiveness / DNE)")]),
+  ("type-fm", "Fm  (= Bool.Expression)", "\\mathsf{Fm}", "Huge_Col (Syntactic Formula Expression Type; UExpression TTruth)",
+   "symbols/fm-sort.html",
+   [("manual.html#item-3.72", "3.72 (Syntactic Formula Sort)"), ("manual.html#item-4.01", "4.01 (Fm Quantification)")],
+   [("manual.html#item-3.22", "3.22 (Quotation \226\128\185...\226\128\186 : Fm)"), ("manual.html#item-4.02", "4.02 (\226\128\185\226\136\128(v:A)\226\159\166\240\157\155\151\226\159\167\226\128\186)")],
+   [("manual.html#item-3.22", "3.22 (Antiquotation \226\159\166\240\157\155\153\226\159\167 &amp; FV(\240\157\155\153:Fm))"), ("manual.html#item-3.73", "3.73 (Soundness \226\159\166\207\136\226\159\167)")],
+   [("manual.html#item-4.01", "4.01 (let v = t in \226\159\166\240\157\155\151\226\159\167)"), ("manual.html#item-4.06", "4.06 (Substitution under FFI)")],
+   [("manual.html#item-3.72", "3.72 (Injectivity of Enc on Fm)")]),
+  ("type-sigma", "\206\163(a:A), B(a)", "\\Sigma(a:A), B(a)", "Dependent Sum Conglomerate / Pair Type (3.38)",
+   "symbols/binders.html",
+   [("manual.html#item-3.38", "3.38 (\206\163 Formation over Family B)")],
+   [("manual.html#item-3.38", "3.38 (Dependent Pair \226\159\168a, b\226\159\169 : \206\163(a:A), B(a))")],
+   [("manual.html#item-3.38", "3.38 (Projections fst(p) : A, snd(p) : B(fst(p)))")],
+   [("manual.html#item-3.38", "3.38 (\206\163-Beta: fst(\226\159\168a,b\226\159\169)=a \226\136\167 snd(\226\159\168a,b\226\159\169)=b)")],
+   [("manual.html#item-3.38", "3.38 (\206\163-Eta: \226\159\168fst(p), snd(p)\226\159\169 = p)")]),
+  ("type-pi", "\206\160(a:A), B(a)", "\\Pi(a:A), B(a)", "Dependent Product Conglomerate / Function Type (3.39)",
+   "symbols/binders.html",
+   [("manual.html#item-3.39", "3.39 (\206\160 Formation over Family B)")],
+   [("manual.html#item-3.39", "3.39 (Lambda \206\187(a:A). t(a) : \206\160(a:A), B(a))")],
+   [("manual.html#item-3.25", "3.25 (Evaluation valOf(f, a))"), ("manual.html#item-3.39", "3.39 (Application f(a) : B(a))")],
+   [("manual.html#item-3.39", "3.39 (\206\160-Beta: (\206\187(a:A). t(a))(x) = t(x))")],
+   [("manual.html#item-3.39", "3.39 (\206\160-Eta: (\206\187(a:A). f(a)) = f)")]),
+  ("type-nat-omega", "Nat  /  \207\137", "\\mathsf{Nat} / \\omega", "Peano Natural Numbers / Smallest Successor-Inductive Ordinal (3.50, 3.56)",
+   "symbols/class-type.html",
+   [("manual.html#item-3.55", "3.55 (Ind Predicate)"), ("manual.html#item-3.56", "3.56 (\207\137 Def)"), ("manual.html#item-3.57", "3.57 (Axiom of Infinity: \207\137 set)")],
+   [("manual.html#item-3.50", "3.50 (0 = \226\136\133, n+1 = n \226\136\170 {n})"), ("manual.html#item-3.59", "3.59 (Ind(\207\137))")],
+   [("manual.html#item-3.56", "3.56 (\226\138\134-Minimality / Peano Induction: Ind(Q) \226\134\146 \207\137 \226\138\134 Q)")],
+   [("manual.html#item-3.50", "3.50 (Peano Recursion Base &amp; Step)")],
+   [("manual.html#item-3.63", "3.63 (\207\137 \226\136\136 On: Ordinal Extensionality)")]),
+  ("type-meta-sorts", "Ctx / Theory / Stmt / Prf / Variable / Type", "\\mathsf{Ctx}, \\mathsf{Theory}, \\mathsf{Stmt}, \\mathsf{Prf}, \\mathsf{Variable}, \\mathsf{Type}", "Kernel Metatheoretic &amp; Reflection Sorts",
+   "symbols/theory-sort.html",
+   [("manual.html#item-3.72", "3.72 (Sequent &amp; Theory Sorts)"), ("manual.html#item-4.01", "4.01 (Type, Ctx, Variable Sorts)")],
+   [("manual.html#item-3.75", "3.75 (Sequent (\240\157\152\158, \206\147 \226\138\162 \240\157\155\151))")],
+   [("manual.html#item-3.73", "3.73 (Soundness of \240\157\152\141)"), ("manual.html#item-4.03", "4.03 (CoNecessitation)")],
+   [("manual.html#item-4.01", "4.01 (eval(A) Type Evaluation)")],
+   [("manual.html#item-5.01", "5.01 (L\195\182b)"), ("manual.html#item-5.02", "5.02 (G\195\182del 2nd Incompleteness)")])
+];
+
+val structured_variables_rows : (string * string * string * string * string * string * string * (string * string) list) list = [
+  ("var-formula-greek", "\240\157\155\130, \240\157\155\131, \240\157\155\132, \240\157\155\151, \240\157\155\153, \240\157\155\152", "\\boldsymbol{\\alpha}, \\boldsymbol{\\beta}, \\boldsymbol{\\gamma}, \\boldsymbol{\\varphi}, \\boldsymbol{\\psi}, \\boldsymbol{\\chi}",
+   "Syntactic Formula Variables (Greek Letters)", "Fm  (= Bool.Expression)",
+   "Greek letters are strictly reserved for syntactic formulas of type Fm (= Bool.Expression), NEVER semantic Bool. Because they have type Fm, free-variable operators FV(\240\157\155\153:Fm) and substitution guards FFI((t:X.Expression), x, (\240\157\155\151:Fm)) are well-typed on them.",
+   "symbols/formula-metavariables.html",
+   [("manual.html#item-1.01", "1.01 (\240\157\155\130, \240\157\155\131)"), ("manual.html#item-2.02", "2.02 (\240\157\155\151:Fm)"), ("manual.html#item-3.22", "3.22 (\240\157\155\153:Fm in FV(\240\157\155\153:Fm))"), ("manual.html#item-4.06", "4.06 (\240\157\155\151:Fm in FFI)")]),
+  ("var-set-lowercase", "x, y, z, a, b, c, u, w", "x, y, z, a, b, c, u, w",
+   "Lowercase Object Variables (Set-Intended Class Variables)", "Class  (or Class.Expression when quoted)",
+   "Bound or free variables of default type Class that typically range over elements of classes (and hence sets by 3.02). Always typed as ': Class', never ': Set'.",
+   "symbols/variables.html",
+   [("manual.html#item-3.01", "3.01 (Extensionality)"), ("manual.html#item-3.02", "3.02 (Sethood)"), ("manual.html#item-4.06", "4.06 (Comprehension Bound Variable)")]),
+  ("var-class-uppercase", "A, B, C, K, Q, X, Y, Z", "A, B, C, K, Q, X, Y, Z",
+   "Uppercase Object Variables (General Class / Conglomerate Variables)", "Class  |  Type  |  Prop",
+   "Variables ranging over arbitrary classes (including proper classes such as V, On), successor-inductive classes Q (3.56), or conglomerate types A : Type (4.01).",
+   "symbols/variables.html",
+   [("manual.html#item-3.06", "3.06 (Subclass A \226\138\134 B)"), ("manual.html#item-3.22", "3.22 (Branches A, B : Class)"), ("manual.html#item-3.56", "3.56 (Ind(Q))"), ("manual.html#item-4.01", "4.01 (A : Type)")]),
+  ("var-func-family", "F, R, f, g, s", "F, R, f, g, s",
+   "Relation, Family &amp; Class-Function Variables", "Class  |  Family  |  \206\160(a:A), B(a)",
+   "Variables denoting relations, set-valued families, class-functions, or dependent functions.",
+   "symbols/variables.html",
+   [("manual.html#item-3.25", "3.25 (valOf(F, x))"), ("manual.html#item-3.31", "3.31 (family(F))"), ("manual.html#item-3.32", "3.32 (class-function(F))")]),
+  ("var-meta-syntax", "v, k, t", "v, k, t",
+   "Syntactic Variable-Name &amp; Term-Expression Variables", "Variable  |  Name  |  Class.Expression  |  eval(A).Expression",
+   "Metatheoretic variables ranging over syntactic variable identifiers (v : Variable, x : Name) and object-language term expressions (k : Class.Expression, t : eval(A).Expression).",
+   "symbols/variable-expression.html",
+   [("manual.html#item-3.22", "3.22 (v : Variable)"), ("manual.html#item-4.01", "4.01 (t : eval(A).Expression)"), ("manual.html#item-4.06", "4.06 (k : Class.Expression)")]),
+  ("var-dep-branches", sTe ^ ", " ^ st1 ^ ", " ^ st2, "T_{e}, t_{1}, t_{2}",
+   "Subscripted Type-Family &amp; Conditional Branch Variables", "Type  |  (Bool \226\134\146 Type)  |  \226\159\166" ^ sTe ^ "\226\159\167",
+   "Type-expression / family parameter " ^ sTe ^ " and true/false branch witnesses " ^ st1 ^ ", " ^ st2 ^ " in simple_if (3.23) and " ^ sIfDep ^ " (3.24).",
+   "symbols/conditionals-if-dep.html",
+   [("manual.html#item-3.23", "3.23 (simple_if)"), ("manual.html#item-3.24", "3.24 (" ^ sIfDep ^ ")")]),
+  ("var-ctx-theory", "\206\147, G, \240\157\152\171, \240\157\152\141, \240\157\152\140, \240\157\152\158", "\\Gamma, G, \\mathcal{T}, \\mathcal{F}, \\mathcal{E}, \\mathcal{W}",
+   "Sequent Context &amp; Formal Theory Variables/Constants", "Ctx  |  Ctx.Expression  |  Theory",
+   "Context variables (\206\147 : Ctx, G : Ctx.Expression) and formal theories: r.e. base theory \240\157\152\171, non-r.e. sound Henkin completion \240\157\152\141, unspecified elementary metatheory \240\157\152\140 \226\136\136 {I" ^ sSigma1 ^ ", PA, \240\157\152\171, NBG, MK}, and arbitrary theory \240\157\152\158.",
+   "symbols/theory-sort.html",
+   [("manual.html#item-3.72", "3.72 (\240\157\152\171, \240\157\152\141)"), ("manual.html#item-4.01", "4.01 (\240\157\152\158, G:Ctx.Expression)"), ("manual.html#item-5.01", "5.01 (\240\157\152\140, \240\157\152\171 in L\195\182b)"), ("manual.html#item-5.02", "5.02 (2nd Incompleteness)")])
+];
+
+fun render_link_chips links =
+  String.concatWith " &middot; " (List.map (fn (h, lbl) =>
+    "<a href=\"" ^ h ^ "\" class=\"sym-link\">" ^ lbl ^ "</a>"
+  ) links);
+
+fun render_three_structured_tables () =
+  let
+    val sym_rows_html = String.concat (List.map (fn (row_id, sym_u, sym_l, kind, mtype, expl, ppage, def_links) =>
+      "          <tr id=\"" ^ row_id ^ "\" class=\"external-row\">\n" ^
+      "            <td class=\"external-num formula-cell\">\n" ^
+      "              <div class=\"formula-unicode\"><a href=\"" ^ ppage ^ "\" class=\"sym-link\">" ^ html_escape sym_u ^ "</a></div>\n" ^
+      "              <div class=\"formula-latex\">\\(\\href{" ^ ppage ^ "}{" ^ sym_l ^ "}\\)</div>\n" ^
+      "            </td>\n" ^
+      "            <td class=\"external-entity\"><span class=\"badge badge-def\">" ^ kind ^ "</span></td>\n" ^
+      "            <td class=\"external-entity\"><code>" ^ html_escape mtype ^ "</code></td>\n" ^
+      "            <td class=\"external-entity\">" ^ expl ^ " (<a href=\"" ^ ppage ^ "\" class=\"sym-link\">Personal Page &rarr;</a>)</td>\n" ^
+      "            <td class=\"external-entity\">" ^ render_link_chips def_links ^ "</td>\n" ^
+      "          </tr>\n"
+    ) structured_symbols_rows)
+
+    val type_rows_html = String.concat (List.map (fn (row_id, ty_u, ty_l, mtype, ppage, form_l, intro_l, elim_l, comp_l, uniq_l) =>
+      "          <tr id=\"" ^ row_id ^ "\" class=\"external-row\">\n" ^
+      "            <td class=\"external-num formula-cell\">\n" ^
+      "              <div class=\"formula-unicode\"><a href=\"" ^ ppage ^ "\" class=\"sym-link\">" ^ html_escape ty_u ^ "</a></div>\n" ^
+      "              <div class=\"formula-latex\">\\(\\href{" ^ ppage ^ "}{" ^ ty_l ^ "}\\)</div>\n" ^
+      "            </td>\n" ^
+      "            <td class=\"external-entity\"><code>" ^ html_escape mtype ^ "</code> (<a href=\"" ^ ppage ^ "\" class=\"sym-link\">Page &rarr;</a>)</td>\n" ^
+      "            <td class=\"external-entity\">" ^ render_link_chips form_l ^ "</td>\n" ^
+      "            <td class=\"external-entity\">" ^ render_link_chips intro_l ^ "</td>\n" ^
+      "            <td class=\"external-entity\">" ^ render_link_chips elim_l ^ "</td>\n" ^
+      "            <td class=\"external-entity\">" ^ render_link_chips comp_l ^ "</td>\n" ^
+      "            <td class=\"external-entity\">" ^ render_link_chips uniq_l ^ "</td>\n" ^
+      "          </tr>\n"
+    ) structured_types_rows)
+
+    val var_rows_html = String.concat (List.map (fn (row_id, var_u, var_l, cat, mtype, expl, ppage, use_links) =>
+      "          <tr id=\"" ^ row_id ^ "\" class=\"external-row\">\n" ^
+      "            <td class=\"external-num formula-cell\">\n" ^
+      "              <div class=\"formula-unicode\"><a href=\"" ^ ppage ^ "\" class=\"sym-link\">" ^ html_escape var_u ^ "</a></div>\n" ^
+      "              <div class=\"formula-latex\">\\(\\href{" ^ ppage ^ "}{" ^ var_l ^ "}\\)</div>\n" ^
+      "            </td>\n" ^
+      "            <td class=\"external-entity\"><span class=\"badge badge-thm\">" ^ cat ^ "</span></td>\n" ^
+      "            <td class=\"external-entity\"><code>" ^ html_escape mtype ^ "</code></td>\n" ^
+      "            <td class=\"external-entity\">" ^ expl ^ " (<a href=\"" ^ ppage ^ "\" class=\"sym-link\">Page &rarr;</a>)</td>\n" ^
+      "            <td class=\"external-entity\">" ^ render_link_chips use_links ^ "</td>\n" ^
+      "          </tr>\n"
+    ) structured_variables_rows)
+  in
+    "  <section class=\"manual-section\" id=\"symbols-table\">\n" ^
+    "    <div class=\"section-header\">\n" ^
+    "      <h2>1. Kernel &amp; Object Symbols Table (Constants, Functions, Predicates, Connectives &amp; Binders)</h2>\n" ^
+    "      <p class=\"section-desc\">Structured by Symbol Kind, Metatype/Signature, Semantic Explanation in MKTD1/MKTD2, and Direct Hyperlinks to Defining Axioms &amp; Definitions.</p>\n" ^
+    "    </div>\n" ^
+    "    <div class=\"table-container\">\n" ^
+    "      <table class=\"section-external-table\">\n" ^
+    "        <thead>\n" ^
+    "          <tr>\n" ^
+    "            <th>Symbol</th>\n" ^
+    "            <th>Symbol Kind</th>\n" ^
+    "            <th>Metatype / Signature</th>\n" ^
+    "            <th>Kernel Meaning &amp; Semantics</th>\n" ^
+    "            <th>Defining Axioms, Rules &amp; Definitions</th>\n" ^
+    "          </tr>\n" ^
+    "        </thead>\n" ^
+    "        <tbody>\n" ^
+    sym_rows_html ^
+    "        </tbody>\n" ^
+    "      </table>\n" ^
+    "    </div>\n" ^
+    "  </section>\n" ^
+    "  <section class=\"manual-section\" id=\"types-table\">\n" ^
+    "    <div class=\"section-header\">\n" ^
+    "      <h2>2. Types, Conglomerates &amp; Kernel Sorts Table (Formation, Intro, Elim, Computation &amp; Uniqueness Rules)</h2>\n" ^
+    "      <p class=\"section-desc\">Structured type-theoretically: each conglomerate type or syntactic sort is indexed with hyperlinks to its Formation, Introduction, Elimination, Computation (&beta;), and Uniqueness (&eta;/Extensionality) rules.</p>\n" ^
+    "    </div>\n" ^
+    "    <div class=\"table-container\">\n" ^
+    "      <table class=\"section-external-table\">\n" ^
+    "        <thead>\n" ^
+    "          <tr>\n" ^
+    "            <th>Type / Sort</th>\n" ^
+    "            <th>Metatype / Conglomerate Meaning</th>\n" ^
+    "            <th>Formation</th>\n" ^
+    "            <th>Introduction (Constructors)</th>\n" ^
+    "            <th>Elimination (Destructors)</th>\n" ^
+    "            <th>Computation (&beta;)</th>\n" ^
+    "            <th>Uniqueness (&eta; / Ext)</th>\n" ^
+    "          </tr>\n" ^
+    "        </thead>\n" ^
+    "        <tbody>\n" ^
+    type_rows_html ^
+    "        </tbody>\n" ^
+    "      </table>\n" ^
+    "    </div>\n" ^
+    "  </section>\n" ^
+    "  <section class=\"manual-section\" id=\"variables-table\">\n" ^
+    "    <div class=\"section-header\">\n" ^
+    "      <h2>3. Variables &amp; Metavariables Table (Sorts, Free-Variable Hygiene &amp; Scoping Conventions)</h2>\n" ^
+    "      <p class=\"section-desc\">Structured by Variable Category, Default Type/Metatype (e.g., Greek letters strictly have type <code>Fm = Bool.Expression</code>, never <code>Bool</code>), Hygiene Rules (<code>FV</code>, <code>NFV</code>, <code>FFI</code>), and Canonical Entries.</p>\n" ^
+    "    </div>\n" ^
+    "    <div class=\"table-container\">\n" ^
+    "      <table class=\"section-external-table\">\n" ^
+    "        <thead>\n" ^
+    "          <tr>\n" ^
+    "            <th>Variables</th>\n" ^
+    "            <th>Variable Category</th>\n" ^
+    "            <th>Metatype / Default Type</th>\n" ^
+    "            <th>Scoping &amp; Free-Variable (FV / FFI) Semantics</th>\n" ^
+    "            <th>Canonical Entries</th>\n" ^
+    "          </tr>\n" ^
+    "        </thead>\n" ^
+    "        <tbody>\n" ^
+    var_rows_html ^
+    "        </tbody>\n" ^
+    "      </table>\n" ^
+    "    </div>\n" ^
+    "  </section>\n"
+  end;
