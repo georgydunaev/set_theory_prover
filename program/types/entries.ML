@@ -149,7 +149,7 @@ fun A13_axm_entry () : Entry = (
   field_title       = "A13",
   field_yty         = YAxm,
   field_data        = DFm (A13_axm_fm),
-  field_opt_comment = SOME "Verum / Truth Introduction Axiom (⊢ ⊤).",
+  field_opt_comment = SOME ("Verum / Truth Introduction Axiom (" ^ sDerives ^ " " ^ sTop ^ ")."),
   field_cmd         = Unit_id
 });
 
