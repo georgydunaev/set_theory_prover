@@ -546,7 +546,7 @@ fun class_if_then_else_def_entry () : Entry =
 fun simple_if_then_else_def_entry () : Entry =
 {
   field_title       = (
-      "simple_if (polymorphic non-dependent conditional over Type_Expression)"
+      "simple_if (polymorphic non-dependent conditional over Type)"
     ),
   field_yty         = YDef,
   field_data        = DShow (simple_if_then_else_def_entry_show),
@@ -559,7 +559,7 @@ fun simple_if_then_else_def_entry () : Entry =
 fun if_dep_def_entry () : Entry =
 {
   field_title       = (
-      "if_dep (if_{dep}: dependent conditional over (Bool -> Type_Expression))"
+      sIfDep ^ " (dependent conditional over (Bool \226\134\146 Type))"
     ),
   field_yty         = YDef,
   field_data        = DShow (if_dep_def_entry_show),
@@ -1360,7 +1360,7 @@ fun conecessitation_def_entry () : Entry =
   (** field_data    = DShow (conecessitation_def_entry_show), **)
   field_data        = DFm (conecessitation_def_entry_fm),
   field_opt_comment = SOME (
-      "If a formula < " ^ sFau ^ "," ^ sGamma ^ sDerives ^ sphi ^ "> is derived in " ^ sFau ^ " from the empty context, then the formula " ^ sphi ^ " is derived in " ^ sFau ^ " from the context " ^ sGamma ^ ". Why this holds for " ^ sFau ^ ": for an arbitrary theory " ^ sWau ^ ", concluding (" ^ sWau ^ ", " ^ sGamma ^ sDerives ^ sphi ^ ") from (" ^ sWau ^ ", [] " ^ sDerives ^ " <" ^ sWau ^ ", " ^ sGamma ^ sDerives ^ sphi ^ ">) requires 1-consistency / \206\163_1-soundness of " ^ sWau ^ " (and for the r.e. base theory " ^ sTau ^ ", asserting internal co-necessitation would by L\195\182b's theorem 5.01 trivialize " ^ sTau ^ "). Because " ^ sFau ^ " is a non-r.e. sound Henkin extension equipped with Soundness 3.73 ((" ^ sFau ^ ", [] " ^ sDerives ^ " \207\136) \226\134\146 " ^ sLWSquare ^ "\207\136" ^ sRWSquare ^ "), instantiating 3.73 at \207\136 := <" ^ sFau ^ ", " ^ sGamma ^ sDerives ^ sphi ^ "> directly yields (" ^ sFau ^ ", " ^ sGamma ^ sDerives ^ sphi ^ ")."
+      "If a formula < " ^ sFau ^ "," ^ sGamma ^ sDerives ^ sphi ^ "> is derived in " ^ sFau ^ " from the empty context, then the formula " ^ sphi ^ " is derived in " ^ sFau ^ " from the context " ^ sGamma ^ ". Why this holds for " ^ sFau ^ ": for an arbitrary theory " ^ sWau ^ ", concluding (" ^ sWau ^ ", " ^ sGamma ^ sDerives ^ sphi ^ ") from (" ^ sWau ^ ", [] " ^ sDerives ^ " <" ^ sWau ^ ", " ^ sGamma ^ sDerives ^ sphi ^ ">) requires 1-consistency / \206\163\226\130\129-soundness of " ^ sWau ^ " (and for the r.e. base theory " ^ sTau ^ ", asserting internal co-necessitation would by L\195\182b's theorem 5.01 trivialize " ^ sTau ^ "). Because " ^ sFau ^ " is a non-r.e. sound Henkin extension equipped with Soundness 3.73 ((" ^ sFau ^ ", [] " ^ sDerives ^ " \207\136) \226\134\146 " ^ sLWSquare ^ "\207\136" ^ sRWSquare ^ "), instantiating 3.73 at \207\136 := <" ^ sFau ^ ", " ^ sGamma ^ sDerives ^ sphi ^ "> directly yields (" ^ sFau ^ ", " ^ sGamma ^ sDerives ^ sphi ^ ")."
     ),
   field_cmd         = Unit_id
 };
@@ -1374,7 +1374,7 @@ fun loeb_thm_entry () : Entry =
   field_yty         = YThm,
   field_data        = DFm (loeb_thm_entry_fm),
   field_opt_comment = SOME (
-      "Here " ^ sEau ^ " \226\136\136 {I\206\163_1, PA, " ^ sTau ^ ", NBG, MK} is an unspecified elementary metatheory capable of proving the Hilbert-Bernays-L\195\182b derivability conditions D1-D3 for the r.e. base theory " ^ sTau ^ " (specifically D3, \206\163_1-completeness, which requires \206\163_1-induction and fails in Robinson's arithmetic Q; see H\195\161jek & Pudl\195\161k 1993, Metamathematics of First-Order Arithmetic, Ch. I \194\1673 & Ch. III; Bezboruah & Shepherdson 1976, JSL 41(2):503-512; Boolos 1993, The Logic of Provability, Ch. 2)."
+      "Here " ^ sEau ^ " \226\136\136 {I\206\163\226\130\129, PA, " ^ sTau ^ ", NBG, MK} is an unspecified elementary metatheory capable of proving the Hilbert-Bernays-L\195\182b derivability conditions D1-D3 for the r.e. base theory " ^ sTau ^ " (specifically D3, \206\163\226\130\129-completeness, which requires \206\163\226\130\129-induction and fails in Robinson's arithmetic Q; see H\195\161jek & Pudl\195\161k 1993, Metamathematics of First-Order Arithmetic, Ch. I \194\1673 & Ch. III; Bezboruah & Shepherdson 1976, JSL 41(2):503-512; Boolos 1993, The Logic of Provability, Ch. 2)."
     ),
   field_cmd         = Unit_id
 };
@@ -1388,7 +1388,7 @@ fun second_incompleteness_thm_entry () : Entry =
   field_yty         = YThm,
   field_data        = DFm (second_incompleteness_thm_entry_fm),
   field_opt_comment = SOME (
-      "Formalized in the unspecified elementary metatheory " ^ sEau ^ " \226\136\136 {I\206\163_1, PA, " ^ sTau ^ ", NBG, MK} (not Robinson's Q, which lacks \206\163_1-induction needed for HBL condition D3; cf. H\195\161jek & Pudl\195\161k 1993; Bezboruah & Shepherdson 1976) for the recursively enumerable object theory " ^ sTau ^ ". Note that G\195\182del's second incompleteness theorem applies to the r.e. theory " ^ sTau ^ ", whereas " ^ sFau ^ " is non-r.e."
+      "Formalized in the unspecified elementary metatheory " ^ sEau ^ " \226\136\136 {I\206\163\226\130\129, PA, " ^ sTau ^ ", NBG, MK} (not Robinson's Q, which lacks \206\163\226\130\129-induction needed for HBL condition D3; cf. H\195\161jek & Pudl\195\161k 1993; Bezboruah & Shepherdson 1976) for the recursively enumerable object theory " ^ sTau ^ ". Note that G\195\182del's second incompleteness theorem applies to the r.e. theory " ^ sTau ^ ", whereas " ^ sFau ^ " is non-r.e."
     ),
   field_cmd         = Unit_id
 };

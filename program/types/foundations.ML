@@ -3931,8 +3931,8 @@ fun class_if_then_else_def_entry_fm () = (
 
 fun simple_if_then_else_def_entry_show () = (
   let
-    val _ = print_endl ("Def.:  simple_if : " ^ sPi ^ "(T_e : Type_Expression), (" ^ sPi ^ "(b : Bool) (t1 : [| T_e |]) (t2 : [| T_e |]), [| T_e |])");
-    val _ = print_endl ("       ((simple_if(T_e, true,  t1, t2) = t1) /\\ (simple_if(T_e, false, t1, t2) = t2))");
+    val _ = print_endl ("Def.:  simple_if : " ^ sPi ^ "(" ^ sTe ^ " : Type), (" ^ sPi ^ "(b : Bool) (" ^ st1 ^ " : [| " ^ sTe ^ " |]) (" ^ st2 ^ " : [| " ^ sTe ^ " |]), [| " ^ sTe ^ " |])");
+    val _ = print_endl ("       ((simple_if(" ^ sTe ^ ", true,  " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st1 ^ ") /\\ (simple_if(" ^ sTe ^ ", false, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st2 ^ "))");
   in
     ()
   end
@@ -3940,8 +3940,8 @@ fun simple_if_then_else_def_entry_show () = (
 
 fun if_dep_def_entry_show () = (
   let
-    val _ = print_endl ("Def.:  if_dep (if_{dep}) : " ^ sPi ^ "(T_e : (Bool -> Type_Expression)), (" ^ sPi ^ "(b : Bool) (t1 : [| T_e(true) |]) (t2 : [| T_e(false) |]), [| T_e(b) |])");
-    val _ = print_endl ("       ((if_dep(b, t1, t2) : [| T_e(b) |]) /\\ ((if_dep(true, t1, t2) = t1) /\\ (if_dep(false, t1, t2) = t2)))");
+    val _ = print_endl ("Def.:  " ^ sIfDep ^ " : " ^ sPi ^ "(" ^ sTe ^ " : (Bool -> Type)), (" ^ sPi ^ "(b : Bool) (" ^ st1 ^ " : [| " ^ sTe ^ "(true) |]) (" ^ st2 ^ " : [| " ^ sTe ^ "(false) |]), [| " ^ sTe ^ "(b) |])");
+    val _ = print_endl ("       ((" ^ sIfDep ^ "(b, " ^ st1 ^ ", " ^ st2 ^ ") : [| " ^ sTe ^ "(b) |]) /\\ ((" ^ sIfDep ^ "(true, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st1 ^ ") /\\ (" ^ sIfDep ^ "(false, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st2 ^ ")))");
   in
     ()
   end

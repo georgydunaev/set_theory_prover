@@ -1538,7 +1538,7 @@ struct
             end)))
   }
 
-  (* 85. Dependent Conditional True-Branch Elimination (if_dep / if_{dep}, Entry 3.24):
+  (* 85. Dependent Conditional True-Branch Elimination (if_dep, Entry 3.24):
          forall (Phi : Prop) (T1 : Phi -> Prop) (T2 : (Phi -> False) -> Prop).
            ((forall (h : Phi). T1(h)) /\ (forall (nh : Phi -> False). T2(nh)))
              -> forall (h : Phi). T1(h) *)
@@ -1564,7 +1564,7 @@ struct
                 App (Fst (Var "branches"), Var "h"))))))
   }
 
-  (* 86. Dependent Conditional False-Branch Elimination (if_dep / if_{dep}, Entry 3.24):
+  (* 86. Dependent Conditional False-Branch Elimination (if_dep, Entry 3.24):
          forall (Phi : Prop) (T1 : Phi -> Prop) (T2 : (Phi -> False) -> Prop).
            ((forall (h : Phi). T1(h)) /\ (forall (nh : Phi -> False). T2(nh)))
              -> forall (nh : Phi -> False). T2(nh) *)
