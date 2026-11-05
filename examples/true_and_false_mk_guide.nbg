@@ -1,4 +1,10 @@
 (* ========================================================================= *)
+(* THEORY & PROOF ASSISTANT VARIANT: MKTD2 (with Stage I NBG2 section)       *)
+(*   Primary Theory : MKTD2 = Morse-Kelley + Tarski + Dunaev (Variant 2)     *)
+(*   12 Variants    : NBG1, NBGT1, NBGTD1, MK1, MKT1, MKTD1 (Variant 1)      *)
+(*                    NBG2, NBGT2, NBGTD2, MK2, MKT2, MKTD2 (Variant 2)      *)
+(*   Shared (*)     : NBG*, NBGT*, NBGTD*, MK*, MKT*, MKTD*                  *)
+(* ========================================================================= *)
 (* OBELISK COMPILER GUIDE: FORMULAS ARE TYPES, PROOFS ARE KERNEL TERMS       *)
 (* ========================================================================= *)
 (*
@@ -224,8 +230,8 @@ theorem thm_inter_distrib_union_reverse : forall (z:Class). forall (A:Class). fo
                        pair(heredity(z, B) fst(hBC), inr(fst(hBC), z in A)),
                      snd(hBC));
 
-(* Theorem 10: Stage II Morse-Kelley Impredicative Comprehension *)
-theory MK_Impredicative;
+(* Theorem 10: Stage II/III MKTD2 Impredicative Comprehension *)
+theory MKTD2;
 
 theorem thm_mk_impredicative_compr :
   forall (z:Class). (z in { x | forall (Y:Class). x in Y -> x in Y } ->

@@ -1,11 +1,17 @@
 (* ========================================================================== *)
+(* THEORY & PROOF ASSISTANT VARIANT: MKTD2                                    *)
+(*   Theory  : MKTD = Morse-Kelley + Tarski + Dunaev                          *)
+(*   Variant : 2 (Higher-Order Formulas-as-Types Proof Assistant)             *)
+(*   12 Variants: NBG1, NBGT1, NBGTD1, MK1, MKT1, MKTD1 (Variant 1)           *)
+(*                NBG2, NBGT2, NBGTD2, MK2, MKT2, MKTD2 (Variant 2)           *)
+(*   Shared (*) : NBG*, NBGT*, NBGTD*, MK*, MKT*, MKTD*                       *)
+(* ========================================================================== *)
 (* examples/nbg_verified_programs.nbg                                         *)
-(* Source Code Programs in the Obelisk NBG Propositions-as-Types Language.    *)
-(* Every type is a formula of NBG; every program term is a formal NBG proof.  *)
-(* Authored & Machine-Verified by Gemini 4 Argon (Ticket TKT-622).            *)
+(* Source Code Programs in the Obelisk Propositions-as-Types Language.        *)
+(* Every type is a formula of MKTD2; every program term is a formal proof.    *)
 (* ========================================================================== *)
 
-theory MK_Impredicative;
+theory MKTD2;
 
 (* 1. Empty Class Has No Elements: forall z:Class. z in { x | Bot } -> Bot *)
 theorem empty_class_no_elements :

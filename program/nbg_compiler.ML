@@ -29,6 +29,61 @@ struct
     | MK_TarskiUniverses
     | StageIII_MetaQuotation
 
+  (* ======================================================================= *)
+  (* 12+6 Canonical Theory & Proof Assistant Variants (User Directive #12)   *)
+  (*                                                                         *)
+  (* Default Active Theory:                                                  *)
+  (*   "MKTD" = "Morse-Kelley + Tarski + Dunaev"                             *)
+  (*     - Morse-Kelley class theory (MK)                                    *)
+  (*     - Axiom of Tarski / Grothendieck universes (T)                      *)
+  (*     - Refined axioms and constructions by Dunaev (D): explicit          *)
+  (*       quotation and antiquotation, coding and decoding, embedding,      *)
+  (*       conglomerates-as-types, Dunaev tagged pairs/lists, etc.           *)
+  (*                                                                         *)
+  (* Proof Assistant Suffixes:                                               *)
+  (*   "1" = Proof Assistant Variant 1 (1st-Order Syntactical Kernel)        *)
+  (*   "2" = Proof Assistant Variant 2 (Higher-Order Formulas-as-Types)      *)
+  (*   "*" = Reserved for content shared by both Proof Assistant Variants    *)
+  (*                                                                         *)
+  (* 12 Specific Variants:                                                   *)
+  (*   Variant 1: "NBG1", "NBGT1", "NBGTD1", "MK1", "MKT1", "MKTD1"          *)
+  (*   Variant 2: "NBG2", "NBGT2", "NBGTD2", "MK2", "MKT2", "MKTD2"          *)
+  (* 6 Reserved Shared Variants:                                             *)
+  (*   Shared * : "NBG*", "NBGT*", "NBGTD*", "MK*", "MKT*", "MKTD*"          *)
+  (*                                                                         *)
+  (* Active development concentrates on "MKTD1" and "MKTD2".                 *)
+  (* ======================================================================= *)
+  val canonicalTheoryVariants1 : string list =
+    ["NBG1", "NBGT1", "NBGTD1", "MK1", "MKT1", "MKTD1"]
+  val canonicalTheoryVariants2 : string list =
+    ["NBG2", "NBGT2", "NBGTD2", "MK2", "MKT2", "MKTD2"]
+  val canonicalTheoryVariantsShared : string list =
+    ["NBG*", "NBGT*", "NBGTD*", "MK*", "MKT*", "MKTD*"]
+  val defaultTheoryVariant1 : string = "MKTD1"
+  val defaultTheoryVariant2 : string = "MKTD2"
+
+  fun describeTheoryVariant (v: string) : string =
+    case v of
+      "MKTD1" => "Morse-Kelley + Tarski + Dunaev (Proof Assistant Variant 1: 1st-Order Syntactical Kernel)"
+    | "MKTD2" => "Morse-Kelley + Tarski + Dunaev (Proof Assistant Variant 2: Higher-Order Formulas-as-Types)"
+    | "MKTD*" => "Morse-Kelley + Tarski + Dunaev (Shared across Proof Assistant Variants 1 & 2)"
+    | "MKT1"  => "Morse-Kelley + Tarski (Proof Assistant Variant 1)"
+    | "MKT2"  => "Morse-Kelley + Tarski (Proof Assistant Variant 2)"
+    | "MKT*"  => "Morse-Kelley + Tarski (Shared across Variants 1 & 2)"
+    | "MK1"   => "Morse-Kelley Class Theory (Proof Assistant Variant 1)"
+    | "MK2"   => "Morse-Kelley Class Theory (Proof Assistant Variant 2)"
+    | "MK*"   => "Morse-Kelley Class Theory (Shared across Variants 1 & 2)"
+    | "NBGTD1"=> "Von Neumann-Bernays-Goedel + Tarski + Dunaev (Proof Assistant Variant 1)"
+    | "NBGTD2"=> "Von Neumann-Bernays-Goedel + Tarski + Dunaev (Proof Assistant Variant 2)"
+    | "NBGTD*"=> "Von Neumann-Bernays-Goedel + Tarski + Dunaev (Shared across Variants 1 & 2)"
+    | "NBGT1" => "Von Neumann-Bernays-Goedel + Tarski (Proof Assistant Variant 1)"
+    | "NBGT2" => "Von Neumann-Bernays-Goedel + Tarski (Proof Assistant Variant 2)"
+    | "NBGT*" => "Von Neumann-Bernays-Goedel + Tarski (Shared across Variants 1 & 2)"
+    | "NBG1"  => "Von Neumann-Bernays-Goedel Class Theory (Proof Assistant Variant 1)"
+    | "NBG2"  => "Von Neumann-Bernays-Goedel Class Theory (Proof Assistant Variant 2)"
+    | "NBG*"  => "Von Neumann-Bernays-Goedel Class Theory (Shared across Variants 1 & 2)"
+    | _       => "Obelisk Class Theory Variant (" ^ v ^ ")"
+
   datatype Sort =
       SetSort
     | ClassSort

@@ -1,5 +1,12 @@
 (* ========================================================================== *)
-(* Variant 2 (Higher-Order Formulas-as-Types):                                *)
+(* THEORY & PROOF ASSISTANT VARIANT: MKTD2                                    *)
+(*   Theory  : MKTD = Morse-Kelley + Tarski + Dunaev                          *)
+(*   Variant : 2 (Higher-Order Formulas-as-Types Proof Assistant)             *)
+(*   12 Variants: NBG1, NBGT1, NBGTD1, MK1, MKT1, MKTD1 (Variant 1)           *)
+(*                NBG2, NBGT2, NBGTD2, MK2, MKT2, MKTD2 (Variant 2)           *)
+(*   Shared (*) : NBG*, NBGT*, NBGTD*, MK*, MKT*, MKTD*                       *)
+(* ========================================================================== *)
+(* Variant 2 (Higher-Order Formulas-as-Types, MKTD2):                         *)
 (* Curry-Howard ProofsOf(<| phi |>) & Parenthesized (t : T) Surface Library   *)
 (* ========================================================================== *)
 (* Demonstrates:                                                              *)
@@ -11,7 +18,7 @@
 (*      Formula (name : Fm) := (<| (phi : Bool) |> : Fm);                     *)
 (* ========================================================================== *)
 
-Theory NBG_Predicative;
+Theory MKTD2;
 
 Formula (fm_russell_not_set : Fm) :=
   (<| ((Set({ x | (x \in x) -> \Bot }) -> \Bot) : Bool) |> : Fm);

@@ -96,7 +96,7 @@ struct
   exception ParseError of string
 
   fun isAlphaNumOrUnder c =
-    Char.isAlphaNum c orelse c = #"_" orelse c = #"'"
+    Char.isAlphaNum c orelse c = #"_" orelse c = #"'" orelse c = #"*"
 
   fun classifyWord (w: string) : Token =
     case w of
@@ -1193,10 +1193,34 @@ struct
               val lvl =
                 case thName of
                   "NBG_Predicative" => NBG_Predicative
+                | "NBG1" => NBG_Predicative
+                | "NBG2" => NBG_Predicative
+                | "NBG*" => NBG_Predicative
+                | "NBG"  => NBG_Predicative
+                | "NBGT1" => MK_TarskiUniverses
+                | "NBGT2" => MK_TarskiUniverses
+                | "NBGT*" => MK_TarskiUniverses
+                | "NBGT"  => MK_TarskiUniverses
+                | "NBGTD1" => StageIII_MetaQuotation
+                | "NBGTD2" => StageIII_MetaQuotation
+                | "NBGTD*" => StageIII_MetaQuotation
+                | "NBGTD"  => StageIII_MetaQuotation
                 | "MK_Impredicative" => MK_Impredicative
+                | "MK1" => MK_Impredicative
+                | "MK2" => MK_Impredicative
+                | "MK*" => MK_Impredicative
+                | "MK"  => MK_Impredicative
                 | "MK_TarskiUniverses" => MK_TarskiUniverses
+                | "MKT1" => MK_TarskiUniverses
+                | "MKT2" => MK_TarskiUniverses
+                | "MKT*" => MK_TarskiUniverses
+                | "MKT"  => MK_TarskiUniverses
                 | "StageIII_MetaQuotation" => StageIII_MetaQuotation
-                | _ => raise ParseError ("Unknown theory level: " ^ thName)
+                | "MKTD1" => StageIII_MetaQuotation
+                | "MKTD2" => StageIII_MetaQuotation
+                | "MKTD*" => StageIII_MetaQuotation
+                | "MKTD"  => StageIII_MetaQuotation
+                | _ => raise ParseError ("Unknown theory variant: " ^ thName ^ " (expected one of MKTD1, MKTD2, MKTD*, MKT1..2, MK1..2, NBGTD1..2, NBGT1..2, NBG1..2)")
             in
               loop rest2 (TheoryDirective lvl :: acc)
             end

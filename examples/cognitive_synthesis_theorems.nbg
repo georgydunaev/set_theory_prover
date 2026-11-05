@@ -1,10 +1,17 @@
 (* ========================================================================== *)
+(* THEORY & PROOF ASSISTANT VARIANT: MKTD2 (compatible with NBG2)             *)
+(*   Theory  : MKTD = Morse-Kelley + Tarski + Dunaev                          *)
+(*   Variant : 2 (Higher-Order Formulas-as-Types Proof Assistant)             *)
+(*   12 Variants: NBG1, NBGT1, NBGTD1, MK1, MKT1, MKTD1 (Variant 1)           *)
+(*                NBG2, NBGT2, NBGTD2, MK2, MKT2, MKTD2 (Variant 2)           *)
+(*   Shared (*) : NBG*, NBGT*, NBGTD*, MK*, MKT*, MKTD*                       *)
+(* ========================================================================== *)
 (* examples/cognitive_synthesis_theorems.nbg                                  *)
-(* Constructive Synthesis Proofs in Obelisk NBG Surface Language.             *)
+(* Constructive Synthesis Proofs in Obelisk Surface Language (MKTD2).         *)
 (* Formally Verified under Native Poly/ML 5.7.1.                              *)
 (* ========================================================================== *)
 
-theory NBG_Predicative;
+theory MKTD2;
 
 (* 1. Double Negation Introduction for Sets *)
 theorem double_negation_intro_sets :
