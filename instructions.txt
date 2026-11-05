@@ -58,22 +58,37 @@ propositions with metatheoretic side conditions:
     - NFV(v_x, ψ): Eigenvariable condition (variable v_x not free in formula ψ).
     - NFV(v_x, Γ): Context hygiene (variable v_x not free in active assumptions).
     - FFI(t, v_x, φ): Substitution safety (term t is free for substitution for
-      variable v_x in formula φ without capturing bound quantifiers).
+      variable v_x in formula φ without capturing quantifier-bound variables).
     - Fresh(v_Y, v_X): Variable distinctness (v_Y ≠ v_X).
 
-1.2 Morse–Kelley Class Theory: The Single Atomic Type Invariant
---------------------------------------------------------------
-A common mistake was treating On (the class of ordinals), V (the universal class),
-or ω (the natural numbers) as syntactic types (e.g. thinking "α : On").
-IN OBELISK:
-  - There is exactly ONE atomic object type: "Class".
-  - On, V, and ω are TERMS of type Class:
-      On : Class
-      V  : Class
-      ω  : Class
-  - Quantification over ordinals is object-level bounded quantification:
-      ∀(α : Class) (α ∈ On → φ(α))
-  - Never introduce On as a syntactic type in the type theory.
+1.2 Advanced Semantic Setting: Terms as Classes, Conglomerates (Predicates on Classes) as Types
+-----------------------------------------------------------------------------------------------
+Unlike the standard setting (where terms are interpreted as sets and classes are
+interpreted as types), Obelisk uses an advanced one-level-higher setting:
+  - TERMS are interpreted as CLASSES (sets or proper classes; e.g., On : Class,
+    V : Class, ω : Class).
+  - TYPES are interpreted as CONGLOMERATES, which are used interchangeably with
+    PREDICATES ON THE CONGLOMERATE OF ALL CLASSES (Class -> Bool, represented by
+    LPredicate / Huge_Col in typetheory.ML).
+  - "Class" (OpClass / TClass) is the DEFAULT TYPE: semantically it is the
+    constant-true predicate on classes λ(C:Class). ⊤ (informally a constant
+    conglomerate-function to Bool, i.e., the conglomerate of all classes).
+    "Class" is assumed whenever a quantifier or comprehension binder omits an
+    explicit type (e.g., ∀x, φ(x) means ∀(x:Class), φ(x)) and in bound quantifiers.
+  - BOUND (BOUNDED) QUANTIFIERS:
+      ∀(x ∈ Y), φ(x)   is a short form for   ∀(x:Class), (x ∈ Y) → φ(x)
+      ∃(x ∈ Y), φ(x)   is a short form for   ∃(x:Class), (x ∈ Y) ∧ φ(x)
+    (Do not confuse "bound quantifiers" ∀(x ∈ Y) / ∃(x ∈ Y) with "quantified
+    variables" or "quantifier binders"!)
+  - ω AND SUCCESSOR-INDUCTIVE (PEANO-INDUCTIVE) CLASSES:
+    In Ind(X) (Entry 3.55), "inductive" is used in its narrowest possible sense:
+    successor-inductive (Peano-inductive / 0-successor-closed: ∅ ∈ X ∧
+    ∀(a:Class), (a ∈ X) → ((a ∪ {a}) ∈ X)).
+    By its definition ∀(x:Class), (x ∈ ω) ⟷ (∀(Q:Class), Ind(Q) → (x ∈ Q))
+    (Entry 3.56), ω is not only the smallest successor-inductive ordinal, but also
+    the ⊆-minimal (least) element among all successor-inductive classes in the
+    subclass (⊆) order, directly expressing countable mathematical (Peano)
+    induction up to ω.
 
 1.3 The Metatheory Invariant: MK Reification & Constant Identifiers
 ------------------------------------------------------------------

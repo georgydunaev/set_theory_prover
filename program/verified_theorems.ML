@@ -229,16 +229,43 @@ struct
                   App (App (Var "f", Var "x"), App (Var "g", Var "x"))))))))
   }
 
-  (* 3. A03: (A /\ B) -> A *)
+  (* 3. A03: (A /\ B) -> A
+     Note: (fn (A:Prop) => (fn (B:Prop) => (fn (p:(A /\ B)) => fst(p))))
+     is eta-equivalent to (fn (A:Prop) => (fn (B:Prop) => fst)).
+     Both forms type-check against thm_A03's statement and are definitionally equal. *)
+  val thm_03_A03_expanded_prog : Term =
+    Lam ("A", TProp,
+      Lam ("B", TProp,
+        Lam ("p", And (Var "A") (Var "B"),
+          Fst (Var "p"))))
+
+  val thm_03_A03_eta_prog : Term =
+    Lam ("A", TProp,
+      Lam ("B", TProp,
+        Const "fst"))
+
   val thm_03_A03 : TheoremRecord = {
     id = 3,
     name = "thm_A03",
     statement = Pi ("A", TProp, Pi ("B", TProp, Impl (And (Var "A") (Var "B")) (Var "A"))),
-    proofProgram =
-      Lam ("A", TProp,
-        Lam ("B", TProp,
-          Lam ("p", And (Var "A") (Var "B"),
-            Fst (Var "p"))))
+    proofProgram = thm_03_A03_expanded_prog
+  }
+
+  val thm_03_A03_eta : TheoremRecord = {
+    id = 3,
+    name = "thm_A03_eta",
+    statement = Pi ("A", TProp, Pi ("B", TProp, Impl (And (Var "A") (Var "B")) (Var "A"))),
+    proofProgram = thm_03_A03_eta_prog
+  }
+
+  val thm_03_A03_eta_equiv : TheoremRecord = {
+    id = 3,
+    name = "thm_A03_eta_equiv",
+    statement =
+      Id (Pi ("A", TProp, Pi ("B", TProp, Impl (And (Var "A") (Var "B")) (Var "A"))),
+          thm_03_A03_expanded_prog,
+          thm_03_A03_eta_prog),
+    proofProgram = Refl thm_03_A03_expanded_prog
   }
 
   (* 4. A04: (A /\ B) -> B *)

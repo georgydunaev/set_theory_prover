@@ -12,8 +12,9 @@
     - Class/Set object terms (`Term`) include comprehension `{x | phi(x)}`, choice
       `eps x. phi(x)`, Dunaev tagged pairs `[A, B]_D`, and standard set constructors.
     - In `NBG_Predicative` (Stage I) mode, the Comprehension Axiom Schema statically
-      enforces NBG predicativity (bound quantifiers inside `phi(x)` must range over
-      `SetSort`). In `MK_Impredicative` (Stage II) mode, class quantifiers are permitted.
+      enforces NBG predicativity (quantified variables inside `phi(x)` must have type
+      `SetSort`, as distinguished from `ClassSort`). In `MK_Impredicative` (Stage II)
+      mode, quantifiers over arbitrary classes (`ClassSort`, the default type) are permitted.
     - Successful compilation = Machine-Verified Mathematical Theorem.
 **)
 
@@ -873,7 +874,7 @@ struct
   (* ========================================================================= *)
 
   (* In pure NBG (Stage I), a comprehension formula phi(x) is predicative iff  *)
-  (* all bound quantifiers inside phi(x) range over SetSort (no ClassSort).    *)
+  (* all quantified variables inside phi(x) have type SetSort (no ClassSort).  *)
   fun isPredicativeTerm (t: Term) : bool =
     case t of
       Const _ => true

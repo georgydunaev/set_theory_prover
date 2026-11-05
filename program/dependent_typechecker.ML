@@ -190,6 +190,20 @@ struct
             raise TypeError ("Parameter type mismatch: " ^ termToString a ^
                              " vs expected " ^ termToString expectedA)
 
+      | (Const "fst", Pi (y, expectedA, expectedB)) =>
+          let
+            val pVar = if y = "_" then fresh "p" (List.map #1 ctx) else y
+          in
+            check ctx (Lam (pVar, expectedA, Fst (Var pVar))) (Pi (y, expectedA, expectedB))
+          end
+
+      | (Const "snd", Pi (y, expectedA, expectedB)) =>
+          let
+            val pVar = if y = "_" then fresh "p" (List.map #1 ctx) else y
+          in
+            check ctx (Lam (pVar, expectedA, Snd (Var pVar))) (Pi (y, expectedA, expectedB))
+          end
+
       | (Pair (a, b), Sigma (x, tyA, tyB)) =>
           let
             val _ = check ctx a tyA

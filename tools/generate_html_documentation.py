@@ -100,7 +100,7 @@ def generate_html_catalog(output_path: str):
                 "Extensionality Axiom",
                 "∀ (X Y : Class). (∀ z : Class. z ∈ X ↔ z ∈ Y) → X = Y",
                 "Forall X Y : Class. (Forall z : Class. z in X <-> z in Y) -> X = Y",
-                "X, Y ∈ Class (Holds uniformly for proper classes and sets)",
+                "X, Y : Class (Holds uniformly for proper classes and sets)",
                 "plan_extensionality"
             ),
             (
@@ -114,7 +114,7 @@ def generate_html_catalog(output_path: str):
                 "Heredity Axiom (Subclass Sethood)",
                 "∀ (A B : Class). (A ⊆ B ∧ isSet(B)) → isSet(A)",
                 "Forall A B : Class. (A subset B /\\ Set(B)) -> Set(A)",
-                "A, B ∈ Class ∧ isSet(B) [Bounding class B must be a verified set]",
+                "A, B : Class ∧ isSet(B) [Bounding class B must be a verified set]",
                 "plan_heredity"
             ),
             (
@@ -156,7 +156,7 @@ def generate_html_catalog(output_path: str):
                 "Transitive Ordinal Class",
                 "∀ (A : Class). Ord(A) ↔ Trans(A) ∧ (∀ B ∈ A. Trans(B))",
                 "Forall A : Class. Ord(A) <-> Trans(A) /\\ (Forall B in A. Trans(B))",
-                "A ∈ Class (von Neumann ordinals are transitive sets of transitive sets)",
+                "A : Class (von Neumann ordinals are transitive sets of transitive sets)",
                 "plan_ord_def"
             )
         ]),
@@ -165,49 +165,49 @@ def generate_html_catalog(output_path: str):
                 "Addition Left Identity",
                 "∀ (n : ℕ). 0 + n = n",
                 "Pi (n : Nat) -> Id Nat (add 0 n) n",
-                "n ∈ ℕ",
+                "n : ℕ",
                 "fn n => refl n"
             ),
             (
                 "Addition Associativity",
                 "∀ (a b c : ℕ). (a + b) + c = a + (b + c)",
                 "Pi (a b c : Nat) -> Id Nat (add (add a b) c) (add a (add b c))",
-                "a, b, c ∈ ℕ",
+                "a, b, c : ℕ",
                 "fn a => fn b => fn c => ax_add_assoc a b c"
             ),
             (
                 "Multiplication Zero Left",
                 "∀ (n : ℕ). 0 × n = 0",
                 "Pi (n : Nat) -> Id Nat (mul 0 n) 0",
-                "n ∈ ℕ",
+                "n : ℕ",
                 "fn n => ax_mul_zero_left n"
             ),
             (
                 "Multiplication One Left",
                 "∀ (n : ℕ). 1 × n = n",
                 "Pi (n : Nat) -> Id Nat (mul 1 n) n",
-                "n ∈ ℕ",
+                "n : ℕ",
                 "fn n => ax_mul_one_left n"
             ),
             (
                 "Successor Congruence",
                 "∀ (a b : ℕ). a = b → succ(a) = succ(b)",
                 "Pi (a b : Nat) -> Id Nat a b -> Id Nat (succ a) (succ b)",
-                "a, b ∈ ℕ ∧ h : a = b",
+                "a, b : ℕ ∧ h : a = b",
                 "fn a => fn b => fn h => ax_succ_cong a b h"
             ),
             (
                 "Identity Symmetry on Nat",
                 "∀ (a b : ℕ). a = b → b = a",
                 "Pi (a b : Nat) -> Id Nat a b -> Id Nat b a",
-                "a, b ∈ ℕ ∧ h : a = b",
+                "a, b : ℕ ∧ h : a = b",
                 "fn a => fn b => fn h => ax_id_sym Nat a b h"
             ),
             (
                 "Identity Transitivity on Nat",
                 "∀ (a b c : ℕ). a = b → b = c → a = c",
                 "Pi (a b c : Nat) -> Id Nat a b -> Id Nat b c -> Id Nat a c",
-                "a, b, c ∈ ℕ ∧ h₁ : a = b ∧ h₂ : b = c",
+                "a, b, c : ℕ ∧ h₁ : a = b ∧ h₂ : b = c",
                 "fn a => fn b => fn c => fn h1 => fn h2 => ax_id_trans Nat a b c h1 h2"
             )
         ])

@@ -65,7 +65,7 @@ val word_symbols : (string * string * string * string) list = [
   ("valOf",          "#item-3.25", "3.25: Evaluation of a function/family (valOf)", "\\mathsf{valOf}"),
   ("mu_A",           "#item-4.02", "4.02: Explicit Typed Term Interpretation / Valuation Homomorphism (mu_A : A -> Class)", "\\mu_A"),
   ("Model",          "#item-3.50", "3.50: Explicit Typed Term Interpretation / Valuation (mu_A)", "\\mu_A"),
-  ("Class",          "#item-2.01", "2.01 / 3.01: Class sort (Morse-Kelley / NBG)", "\\mathsf{Class}"),
+  ("Class",          "#item-2.01", "2.01 / 3.01: Class sort (default type; universal conglomerate / constant-true predicate on classes)", "\\mathsf{Class}"),
   ("Set",            "#item-3.02", "3.02: Set sort (elements of V)", "\\mathsf{Set}"),
   ("set",            "#item-3.02", "3.02: Is a set predicate", "\\mathsf{set}"),
   ("proper",         "#item-3.03", "3.03: Is a proper class predicate", "\\mathsf{proper}"),
@@ -105,7 +105,7 @@ val word_symbols : (string * string * string * string) list = [
   ("choice",         "#item-3.66", "3.66: Global choice operator (choice)", "\\mathsf{choice}"),
   ("SuccOrd",        "#item-3.55", "3.55: Ordinal successor x U {x} (SuccOrd)", "\\mathsf{SuccOrd}"),
   ("CardOf",         "#item-3.64", "3.64: Cardinality assignment operator (CardOf)", "\\mathsf{CardOf}"),
-  ("Ind",            "#item-3.55", "3.55: Is inductive predicate (Ind)", "\\mathrm{Ind}"),
+  ("Ind",            "#item-3.55", "3.55: Is successor-inductive (Peano 0-successor-inductive) predicate (Ind)", "\\mathrm{Ind}"),
   ("Card",           "#item-3.64", "3.64: Is cardinal predicate (Card)", "\\mathrm{Card}"),
   ("universe",       "#item-3.68", "3.68: Is a Grothendieck/Tarski universe predicate", "\\mathsf{universe}"),
   ("Universe",       "#item-3.68", "3.68: Is a Grothendieck/Tarski universe predicate", "\\mathsf{Universe}"),
@@ -145,8 +145,9 @@ val utf8_operators : (string * string * string * string) list = [
   ("\206\163",          "#item-3.38", "3.38: Dependent sum (Sigma)", "\\Sigma"),
   ("\206\160",          "#item-3.39", "3.39: Dependent product (Pi)", "\\Pi"),
   ("\206\187",          "#item-3.39", "3.39: Lambda abstraction", "\\lambda"),
-  ("\207\137",          "#item-3.56", "3.56: Smallest inductive ordinal (omega)", "\\omega"),
+  ("\207\137",          "#item-3.56", "3.56: Smallest successor-inductive ordinal and subseteq-minimal successor-inductive class (omega)", "\\omega"),
   ("\194\172",          "#item-1.09", "1.09: Logical negation", "\\neg"),
+  ("\226\137\161",      "#item-3.10", "3.10: Definitional / Eta Equivalence", "\\equiv"),
   ("=",                 "#item-3.10", "3.10: Extensional equality", "=")
 ];
 
@@ -369,8 +370,8 @@ fun pad3 (n: int) : string =
   else if n < 100 then "0" ^ Int.toString n
   else Int.toString n;
 
-fun wrap_dual_colons s =
-  str_replace ":" "<span class=\"set-rel\"><span class=\"rel-colon\">:</span><span class=\"rel-in\">\226\136\136</span></span>" s;
+(* Typing colons (A:Prop), (x:Class), (p:(A /\ B)) must always be rendered as ':' and never replaced by membership *)
+fun wrap_dual_colons s = s;
 
 fun nbg_section_for_id (id: int) =
   if id <= 19 then
@@ -401,10 +402,22 @@ fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
         | VerifiedTheorems.Axiomatic => ("Irreducible MK/NBG Axiom", "badge-axiom")
     val ver_status =
       case VerifiedTheorems.verifyTheorem th of
-          VerifiedTheorems.Verified _ => "<span class=\"ansi-bold-green\">\226\156\148 Mechanically Type-Checked (DependentTypeChecker.check)</span>"
+          VerifiedTheorems.Verified _ =>
+            (if id = 3 then
+               case (VerifiedTheorems.verifyTheorem VerifiedTheorems.thm_03_A03_eta,
+                     VerifiedTheorems.verifyTheorem VerifiedTheorems.thm_03_A03_eta_equiv) of
+                   (VerifiedTheorems.Verified _, VerifiedTheorems.Verified _) =>
+                     "<span class=\"ansi-bold-green\">\226\156\148 Mechanically Type-Checked (DependentTypeChecker.check; both expanded &amp; \206\183-reduced fst forms verified equal via refl)</span>"
+                 | _ => "<span class=\"ansi-bold-red\">FAILED: thm_A03 eta equivalence check</span>"
+             else
+               "<span class=\"ansi-bold-green\">\226\156\148 Mechanically Type-Checked (DependentTypeChecker.check)</span>")
         | VerifiedTheorems.VerificationFailed {error, ...} => "<span class=\"ansi-bold-red\">FAILED: " ^ html_escape error ^ "</span>"
     val stmt_uni = term_to_unicode stmt
-    val prog_uni = term_to_unicode prog
+    val prog_uni =
+      if id = 3 then
+        term_to_unicode prog ^ " \226\137\161 " ^ term_to_unicode VerifiedTheorems.thm_03_A03_eta_prog
+      else
+        term_to_unicode prog
     val stmt_html = linkify_unicode_html_base "manual.html" (wrap_dual_colons (html_escape stmt_uni))
     val stmt_latex = to_latex_linked_base "manual.html" stmt_uni
     val prog_html = linkify_unicode_html_base "manual.html" (wrap_dual_colons (html_escape prog_uni))
@@ -503,7 +516,11 @@ fun thm_to_json (th: VerifiedTheorems.TheoremRecord) =
     val num_str = "NBG-" ^ pad3 id
     val name = #name th
     val stmt_uni = term_to_unicode (#statement th)
-    val prog_uni = term_to_unicode (#proofProgram th)
+    val prog_uni =
+      if id = 3 then
+        term_to_unicode (#proofProgram th) ^ " \226\137\161 " ^ term_to_unicode VerifiedTheorems.thm_03_A03_eta_prog
+      else
+        term_to_unicode (#proofProgram th)
     val kind_str = VerifiedTheorems.proofKindName (VerifiedTheorems.proofKind th)
   in
     "    {\n" ^
@@ -685,10 +702,10 @@ val _ =
       "    a.sym-link:hover {\n" ^
       "      background: rgba(56, 189, 248, 0.22); text-decoration-style: solid; text-decoration-color: #38bdf8;\n" ^
       "    }\n" ^
-      "    .rel-colon { display: none; }\n" ^
-      "    .rel-in { display: inline; color: #f87171; font-weight: 700; }\n" ^
-      "    body.mode-membership .rel-colon { display: none; }\n" ^
-      "    body.mode-membership .rel-in { display: inline; color: #f87171; font-weight: 700; }\n" ^
+      "    .rel-colon { display: inline; }\n" ^
+      "    .rel-in { display: none; }\n" ^
+      "    body.mode-membership .rel-colon { display: inline; }\n" ^
+      "    body.mode-membership .rel-in { display: none; }\n" ^
       "    body.mode-typing .rel-colon { display: inline; }\n" ^
       "    body.mode-typing .rel-in { display: none; }\n" ^
       "    .formula-unicode { display: block; }\n" ^

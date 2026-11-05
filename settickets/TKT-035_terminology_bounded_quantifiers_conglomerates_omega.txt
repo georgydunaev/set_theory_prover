@@ -1,0 +1,25 @@
+Ticket ID: TKT-035 (Workspace TKT-646)
+Title: Canonical Terminology & Semantic Fixes: Bound Quantifiers, Default Type Class, Conglomerates-as-Types, and Omega as Subseteq-Minimal Successor-Inductive Class
+Status: DONE
+Priority: HIGH
+Repository: set_theory_prover / obeliskproofassistant.github.io / foundations
+
+Description:
+Save and enforce canonical semantic and terminology clarifications across the codebase and documentation:
+1. Bound (Bounded) Quantifiers:
+   - `\forall (x \in Y), \varphi(x)` is a short form for `\forall (x:Class), (x \in Y) \rightarrow \varphi(x)`.
+   - `\exists (x \in Y), \varphi(x)` is a short form for `\exists (x:Class), (x \in Y) \land \varphi(x)`.
+   - Disambiguate "bound quantifiers" (`\forall(x \in Y)` / `\exists(x \in Y)`) from "quantified variables" / "quantifier binders".
+2. `Class` as Default Type:
+   - `Class` (`OpClass` / `TClass`) is the default type in untyped quantifiers (`\forall x, \varphi(x)`), bound quantifiers, and class comprehensions (`{x | \varphi(x)}`).
+3. Advanced Semantic Setting:
+   - Terms are interpreted as classes, and types are interpreted as conglomerates (= predicates on the conglomerate of all classes `Class -> Bool`, where `Class` is the constant-true predicate `\lambda(C:Class). \top`).
+4. `\omega` and Successor-Inductive (Peano-Inductive) Classes:
+   - `Ind(X)` (Entry 3.55) means successor-inductive (Peano 0-successor-closed: `\emptyset \in X \land \forall(a:Class), (a \in X) \rightarrow ((a \cup {a}) \in X)`).
+   - `\omega` (Entry 3.56) is not only the smallest successor-inductive ordinal, but by its definition the `\subseteq`-minimal (least) element among all successor-inductive classes in the `\subseteq` order (`Ind(\omega) \land \forall(Q:Class), Ind(Q) \rightarrow (\omega \subseteq Q)`), directly expressing countable mathematical (Peano) induction up to `\omega`.
+
+Resolution:
+- Created `TERMINOLOGY_AND_SEMANTICS.md` across `set_theory_prover`, `obeliskproofassistant.github.io/docs`, and `/botworkspace/docs`.
+- Added `Fora_default`, `Exis_default`, `Fora_in`, and `Exis_in` in `program/newchecker.ML`.
+- Added `default_type`, `mk_default_forall`, `mk_default_exists`, `mk_bounded_forall`, `mk_bounded_exists`, and registered `Singleton`, `Ind`, and `\omega` in `program/hol_definitions.ML` (`standard_store` now has 11 definitions).
+- Updated `program/types/entries.ML`, `program/types/foundations.ML`, `program/types/typetheory.ML`, `program/html_generator.ML`, `program/nbg_html_generator.ML`, `program/nbg_compiler.ML`, `foundations/130_classes_as_types.tex`, `foundations/150_ordinals.tex`, and `foundations/APPROACHES_INVENTORY.md`.

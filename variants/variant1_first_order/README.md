@@ -147,7 +147,7 @@ Both the SML bridge (`VariantBridge.GlobalDisplayConfig`) and the HTML web catal
    - **Mode B (`Unschematic Formula` / `Formula`)**: Parameterless items are called *Unschematic Formula / Unschematic Axiom / Unschematic Theorem*; parameterized items are called *Formula / Definition / Axiom / Theorem*.
 2. **Object Theory Toggle (`objectTheory`)**:
    - **Default (`MK Class Theory`, `τ_MK`)**: Impredicative class comprehension `{ x | φ(x) }` where `φ(x)` may quantify over arbitrary classes `(∀(Y:Class), ...)`.
-   - **Optional (`NBG Class Theory`, `τ_NBG`)**: Predicative class comprehension where `SCPredicative(φ)` is enforced (`evalSideCondition` verifies that all bound quantifiers inside `φ` range over `Set`).
+   - **Optional (`NBG Class Theory`, `τ_NBG`)**: Predicative class comprehension where `SCPredicative(φ)` is enforced (`evalSideCondition` verifies that all quantified variables inside `φ` have type `Set`). (Note: do not confuse "quantified variables" with **bound quantifiers** `∀(x ∈ Y), φ(x)` and `∃(x ∈ Y), φ(x)`, which are short forms for `∀(x:Class), (x ∈ Y) → φ(x)` and `∃(x:Class), (x ∈ Y) ∧ φ(x)` where `Class` is the default type.)
 3. **Variant Presentation Toggle (`variant`)**:
    - Switches theorem displays between **Variant 1 (1st-Order NBG 7-Part Anatomy with `Stmt`, `Enc`, `ProofsOf`, `Theorems`)** and **Variant 2 (Higher-Order Formulas-as-Types / RoqC Proof Programs)**.
 

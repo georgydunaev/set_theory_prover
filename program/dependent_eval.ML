@@ -196,6 +196,10 @@ struct
                   case e1' of
                     Lam (x, _, body) =>
                       step (subst x e2' body)
+                  | Const "fst" =>
+                      step (Fst e2')
+                  | Const "snd" =>
+                      step (Snd e2')
                   | App (Const "In", t) =>
                       (case e2' of
                         Refine (x, _, p) =>
@@ -305,6 +309,18 @@ struct
     | (Lam (x, a1, b1), Lam (y, a2, b2)) =>
         alphaEqEnv renaming a1 a2 andalso
         alphaEqEnv ((x, y) :: renaming) b1 b2
+    | (Lam (x, _, Fst (Var x')), Const "fst") => x = x'
+    | (Const "fst", Lam (y, _, Fst (Var y'))) => y = y'
+    | (Lam (x, _, Snd (Var x')), Const "snd") => x = x'
+    | (Const "snd", Lam (y, _, Snd (Var y'))) => y = y'
+    | (Lam (x, _, App (f, Var x')), t2) =>
+        x = x' andalso
+        not (List.exists (fn v => v = x) (freeVars f)) andalso
+        alphaEqEnv renaming f t2
+    | (t1, Lam (y, _, App (g, Var y'))) =>
+        y = y' andalso
+        not (List.exists (fn v => v = y) (freeVars g)) andalso
+        alphaEqEnv renaming t1 g
     | (App (f1, a1), App (f2, a2)) =>
         alphaEqEnv renaming f1 f2 andalso alphaEqEnv renaming a1 a2
     | (Pair (a1, b1), Pair (a2, b2)) =>

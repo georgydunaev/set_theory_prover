@@ -2973,6 +2973,27 @@ fun Sub  t1 t2 = FSub  (t1, t2);
 fun Set  t     = FSet  t;
 fun Func t     = FFunc t;
 
+(** Default-typed quantifiers: Class (TClass = OpClass, the constant-true
+    predicate on classes \lambda(C:Class). \top, i.e., the conglomerate of all
+    classes) is the default type when a quantifier is written without an
+    explicit type annotation:
+      \forall x, \varphi(x)  :\equiv  \forall (x:Class), \varphi(x)
+      \exists x, \varphi(x)  :\equiv  \exists (x:Class), \varphi(x)
+**)
+fun Fora_default (v:Variable) (f:Truth.Expression) : Truth.Expression =
+  Fora (TyVariable_id (v, TClass)) f;
+fun Exis_default (v:Variable) (f:Truth.Expression) : Truth.Expression =
+  Exis (TyVariable_id (v, TClass)) f;
+
+(** Bound (bounded) quantifiers (short forms using the default type Class):
+      \forall (x \in Y), \varphi(x)  :\equiv  \forall (x:Class), (x \in Y) \rightarrow \varphi(x)
+      \exists (x \in Y), \varphi(x)  :\equiv  \exists (x:Class), (x \in Y) \land \varphi(x)
+**)
+fun Fora_in (v:Variable, y:Class.Expression) (f:Truth.Expression) : Truth.Expression =
+  Fora (TyVariable_id (v, TClass)) (Impl (In (EVar v) y) f);
+fun Exis_in (v:Variable, y:Class.Expression) (f:Truth.Expression) : Truth.Expression =
+  Exis (TyVariable_id (v, TClass)) (And (In (EVar v) y) f);
+
 val EmptySet = CEmptySet;
 fun Power t  = (CPower (t));
 val Sets     = CSets    ;
@@ -5743,6 +5764,15 @@ end
         )
       end
       )
+    | TpSymbol (s, isInfix, vals) =>
+      let
+        val argStrs = List.map (Large.Obj.Expression.dStr dsz) vals
+      in
+        case (isInfix, argStrs) of
+            (true, [a1, a2]) => "(" ^ a1 ^ " " ^ s ^ " " ^ a2 ^ ")"
+          | (_, []) => s
+          | _ => s ^ "(" ^ String.concatWith "," argStrs ^ ")"
+      end
     | _ => "??1"
   end
 );
@@ -7974,7 +8004,15 @@ fun
         (Large.Term.Expression.simSubst ssz t2)
         (Variable.Expression.simSubst ssz ve)
   | TpSymbol (s, b, vals) =>
-      SOME (TpSymbol (s, b, vals))
+      let
+        fun mapOpt [] = SOME []
+          | mapOpt (v :: vs) =
+              case (Large.Obj.Expression.simSubst ssz v, mapOpt vs) of
+                  (SOME v', SOME vs') => SOME (v' :: vs')
+                | _ => NONE
+      in
+        Option.map (fn vals' => TpSymbol (s, b, vals')) (mapOpt vals)
+      end
   )
 ;
 

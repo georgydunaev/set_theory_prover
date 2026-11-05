@@ -4590,6 +4590,14 @@ fun size_limitation_axm_entry_fm () = (
 );
 
 
+(** Successor-inductive (Peano 0-successor-inductive) class predicate Ind(X):
+    Ind(X) <-> (emptyset in X) /\ forall (a:Class), (a in X) -> ((a U {a}) in X)
+    Here "inductive" is used in the narrowest possible sense (closed under 0 = emptyset
+    and ordinal successor a |-> a U {a}), and the bounded quantifier
+      forall (a in X), (a U {a}) in X
+    is an abbreviation for forall (a:Class), (a in X) -> ((a U {a}) in X),
+    where Class is the default type.
+**)
 fun ind_def_entry_fm () = (
   let
     open GlobVar;
@@ -5183,7 +5191,15 @@ fun binary_inter_def_entry_fm () = (
   end
 );
 
-(** more general definition **)
+(** General definition of omega as the intersection of all successor-inductive
+    (Peano-inductive) classes:
+      forall (x:Class), (x in omega) <-> (forall (Q:Class), Ind(Q) -> (x in Q))
+    By this definition and Ind(omega), omega is not only the smallest
+    successor-inductive ordinal, but also the subseteq-minimal (least) element
+    among all successor-inductive classes in the subclass (subseteq) order:
+      Ind(omega) /\ forall (Q:Class), Ind(Q) -> (omega subseteq Q),
+    which directly expresses countable mathematical (Peano) induction up to omega.
+**)
 fun omega_def_entry_fm () = (
   let
     open GlobVar;    

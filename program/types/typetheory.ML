@@ -196,13 +196,20 @@ here ? or better to "Huge_Type"? (same as Large_Obj vs Large_Term)
   | OpFm (** TODO: move OpFm to small types **)
 ****)
   | OpSet 
-    (** corresponds to "(lam C, (C set))",
-     a.k.a. "((lam C, exists Q, (C in Q) /\ (C nonempty))"
+    (** corresponds to "(lam (C:Class), (C set))",
+     a.k.a. "(lam (C:Class), exists (Q:Class), (C in Q))"
      **)
     (*? contains all Small.Col if subtyping is enabled *)
     (** OpSet has class size **)
   | OpClass
-    (** corresponds to predicate "(lam C, \Top)" **)
+    (** Default type in Obelisk ("Class").
+        Semantic setting: Terms are interpreted as classes, and types are
+        interpreted as conglomerates (= predicates on the conglomerate of all
+        classes, Class -> Bool). In particular, OpClass ("Class") corresponds
+        to the constant-true predicate "(lam (C:Class), \Top)" (informally a
+        constant conglomerate-function to Bool, i.e., the conglomerate of all
+        classes). Used as the default type in untyped quantifiers (\forall x, ...)
+        and in bounded quantifiers (\forall (x \in Y), ... and \exists (x \in Y), ...). **)
     (** OpClass has conglomerate size **)
   | OpFamily
     (** OpFamily has a big definition (cf. the book),
@@ -663,7 +670,15 @@ datatype
   | TpUniq     of 'K_Truth_FUNEX
   | TpExisUniq of 'K_Truth_FUNEX
 (* ----- *)
-(** For quantifiers, "type of variable" must be stated explicitly for variable binding. **)
+(** Quantifiers and Bound (Bounded) Quantifiers:
+    1) In the core AST, every quantifier variable binding carries an explicit
+       type (conglomerate / predicate on classes); when no type is written in
+       surface notation (\forall x, \varphi(x)), the default type is Class
+       (TClass = OpClass): \forall (x:Class), \varphi(x).
+    2) Bound (bounded) quantifiers are short forms using the default type Class:
+         \forall (x \in Y), \varphi(x)  :\equiv  \forall (x:Class), (x \in Y) \rightarrow \varphi(x)
+         \exists (x \in Y), \varphi(x)  :\equiv  \exists (x:Class), (x \in Y) \land \varphi(x)
+**)
 (*| FHolds  of 'Class_EXPRESSION * 'Class_EXPRESSION * 'Class_EXPRESSION *)
 
   | TpIn       of 'Class_EXPRESSION * 'Class_EXPRESSION

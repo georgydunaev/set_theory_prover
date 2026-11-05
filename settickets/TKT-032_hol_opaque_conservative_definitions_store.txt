@@ -1,0 +1,19 @@
+Ticket ID: TKT-032
+Title: Implement Opaque Structure HOLDefinitions :> HOL_DEFINITIONS for HOL-Style Conservative Definitions Outside Core AST
+Status: Closed / Verified
+Assignee: Antigravity-bot0001
+Bot-Number: bot0001
+Worker-Host: bot0001-worker (linux)
+Process-ID: 3183999
+Agent-Hash: 9eaaa445 (9eaaa445-8178-45dd-a11f-f54c667caf7d)
+Claimed-At: 2026-11-05T10:22:47Z
+Completed-At: 2026-11-05T10:22:47Z
+Priority: High (P1)
+Importance: 9/10
+Component: set_theory_prover (program/hol_definitions.ML, tools/unfold_obelisk_to_polyml.py, tests/test_hol_definitions.py)
+
+## What Has Been Done
+- Created `program/hol_definitions.ML` defining signature `HOL_DEFINITIONS` and opaque structure `HOLDefinitions :> HOL_DEFINITIONS` with abstract types `def_thm` and `theory_store`.
+- Enforces HOL conservative extension side conditions: non-empty fresh symbol name, pairwise distinct formal parameters, closedness `FV(rhs) <= params`, and acyclicity/well-foundedness.
+- Registered and verified 8 existing Obelisk definitions (`set`, `proper`, `EmptySet`, `V`, `Subclass`, `BinUnion`, `Tr`, `Ord`) in `HOLDefinitions.standard_store`.
+- Implemented capture-avoiding `unfold_term_once`, `unfold_formula_once`, `unfold_all_term`, `unfold_all_formula`, and `definitional_eq_formula`, with full self-tests and Python regression suite (`tests/test_hol_definitions.py`).

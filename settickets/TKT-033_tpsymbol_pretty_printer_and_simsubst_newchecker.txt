@@ -1,0 +1,17 @@
+Ticket ID: TKT-033
+Title: Complete TpSymbol Pretty-Printing and Simultaneous Substitution in program/newchecker.ML
+Status: Closed / Verified
+Assignee: Antigravity-bot0001
+Bot-Number: bot0001
+Worker-Host: bot0001-worker (linux)
+Process-ID: 3183999
+Agent-Hash: 9eaaa445 (9eaaa445-8178-45dd-a11f-f54c667caf7d)
+Claimed-At: 2026-11-05T10:22:47Z
+Completed-At: 2026-11-05T10:22:47Z
+Priority: Medium (P2)
+Importance: 8/10
+Component: set_theory_prover (program/newchecker.ML)
+
+## What Has Been Done
+- Implemented `TpSymbol (s, isInfix, vals)` formatting in `Truth_Expre_dStr` (`program/newchecker.ML` line 5746), eliminating the fallback `"??1"` output for defined predicate symbols.
+- Implemented recursive simultaneous substitution across `vals` (`Large.Obj.Expression.simSubst`) for `TpSymbol (s, b, vals)` in `Truth_Expre_simSubst` (`program/newchecker.ML` line 7985).

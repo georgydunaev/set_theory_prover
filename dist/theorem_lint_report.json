@@ -1,7 +1,7 @@
 {
-  "scanned_files": 93,
-  "total_top_level_bindings": 1884,
-  "total_theorem_bindings": 177,
+  "scanned_files": 94,
+  "total_top_level_bindings": 1890,
+  "total_theorem_bindings": 181,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -425,21 +425,21 @@
       "file": "program/newchecker.ML",
       "structure": "<top-level>",
       "name": "thmcol",
-      "line": 11190,
+      "line": 11207,
       "is_theorem": true
     },
     {
       "file": "program/newchecker.ML",
       "structure": "LongSortnames",
       "name": "xThm",
-      "line": 11198,
+      "line": 11215,
       "is_theorem": true
     },
     {
       "file": "program/newchecker.ML",
       "structure": "ShortSortnames",
       "name": "xThm",
-      "line": 11207,
+      "line": 11224,
       "is_theorem": true
     },
     {
@@ -564,687 +564,715 @@
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
+      "name": "thm_03_A03_expanded_prog",
+      "line": 236,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_03_A03_eta_prog",
+      "line": 242,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
       "name": "thm_03_A03",
-      "line": 233,
+      "line": 247,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_03_A03_eta",
+      "line": 254,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_03_A03_eta_equiv",
+      "line": 261,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_04_A04",
-      "line": 245,
+      "line": 272,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_05_A05",
-      "line": 257,
+      "line": 284,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_06_A06",
-      "line": 270,
+      "line": 297,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_07_A07",
-      "line": 289,
+      "line": 316,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_08_A08",
-      "line": 308,
+      "line": 335,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_09_A09",
-      "line": 330,
+      "line": 357,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_10_A10",
-      "line": 349,
+      "line": 376,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_11_A11",
-      "line": 360,
+      "line": 387,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_12_A12",
-      "line": 371,
+      "line": 398,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_13_identity",
-      "line": 383,
+      "line": 410,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_14_modus_ponens",
-      "line": 394,
+      "line": 421,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_15_transitivity",
-      "line": 407,
+      "line": 434,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_16_and_comm",
-      "line": 428,
+      "line": 455,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_17_contraposition",
-      "line": 440,
+      "line": 467,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_18_D01",
-      "line": 463,
+      "line": 490,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_19_forall_inst",
-      "line": 481,
+      "line": 508,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_20_exists_intro",
-      "line": 497,
+      "line": 524,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_21_def_isSet",
-      "line": 517,
-      "is_theorem": true
-    },
-    {
-      "file": "program/verified_theorems.ML",
-      "structure": "VerifiedTheorems",
-      "name": "thm_22_def_isProper",
-      "line": 526,
-      "is_theorem": true
-    },
-    {
-      "file": "program/verified_theorems.ML",
-      "structure": "VerifiedTheorems",
-      "name": "thm_23_def_empty_set",
-      "line": 535,
-      "is_theorem": true
-    },
-    {
-      "file": "program/verified_theorems.ML",
-      "structure": "VerifiedTheorems",
-      "name": "thm_24_def_universal_class",
       "line": 544,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
+      "name": "thm_22_def_isProper",
+      "line": 553,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_23_def_empty_set",
+      "line": 562,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_24_def_universal_class",
+      "line": 571,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
       "name": "thm_25_def_subclass",
-      "line": 556,
+      "line": 583,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_26_emptyset_is_subclass",
-      "line": 565,
+      "line": 592,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_27_ax_extensionality",
-      "line": 581,
+      "line": 608,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_28_ax_heredity",
-      "line": 591,
+      "line": 618,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_29_ax_exponent",
-      "line": 599,
+      "line": 626,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_30_ax_regularity",
-      "line": 607,
+      "line": 634,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_31_def_ord",
-      "line": 615,
+      "line": 642,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_32_ax_global_choice",
-      "line": 624,
+      "line": 651,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_33_subset_refl",
-      "line": 632,
+      "line": 659,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_34_subset_trans",
-      "line": 644,
+      "line": 671,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_35_def_dunaev_opair",
-      "line": 668,
+      "line": 695,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_36_def_relational_func",
-      "line": 678,
+      "line": 705,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_37_zero_is_nat",
-      "line": 693,
-      "is_theorem": true
-    },
-    {
-      "file": "program/verified_theorems.ML",
-      "structure": "VerifiedTheorems",
-      "name": "thm_38_succ_preserves_nat",
-      "line": 701,
-      "is_theorem": true
-    },
-    {
-      "file": "program/verified_theorems.ML",
-      "structure": "VerifiedTheorems",
-      "name": "thm_39_zero_not_succ",
-      "line": 709,
-      "is_theorem": true
-    },
-    {
-      "file": "program/verified_theorems.ML",
-      "structure": "VerifiedTheorems",
-      "name": "thm_40_succ_injective",
       "line": 720,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
-      "name": "thm_41_add_zero_left",
+      "name": "thm_38_succ_preserves_nat",
+      "line": 728,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_39_zero_not_succ",
       "line": 736,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
-      "name": "thm_42_mathematical_induction",
-      "line": 744,
+      "name": "thm_40_succ_injective",
+      "line": 747,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
-      "name": "thm_43_v_ind",
+      "name": "thm_41_add_zero_left",
+      "line": 763,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_42_mathematical_induction",
       "line": 771,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
+      "name": "thm_43_v_ind",
+      "line": 798,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
       "name": "thm_44_omega_def",
-      "line": 795,
+      "line": 822,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_45_omega_set",
-      "line": 804,
+      "line": 831,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_46_omega_ind",
-      "line": 812,
+      "line": 839,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_47_tr_omega",
-      "line": 842,
+      "line": 869,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_48_ord_omega",
-      "line": 852,
+      "line": 879,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_49_omega_in_on",
-      "line": 862,
+      "line": 889,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_50_on_ind",
-      "line": 872,
+      "line": 899,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_51_isCard_def",
-      "line": 902,
+      "line": 929,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_52_omega_card",
-      "line": 910,
+      "line": 937,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_53_on_card",
-      "line": 920,
+      "line": 947,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_54_v_not_card",
-      "line": 930,
+      "line": 957,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_55_tarski_axm",
-      "line": 946,
+      "line": 973,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_56_binary_union_def",
-      "line": 954,
+      "line": 981,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_57_binary_inter_def",
-      "line": 962,
+      "line": 989,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_58_unary_union_def",
-      "line": 970,
+      "line": 997,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_59_unary_inter_def",
-      "line": 978,
+      "line": 1005,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_60_singleton_def",
-      "line": 986,
+      "line": 1013,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_61_upair_def",
-      "line": 994,
+      "line": 1021,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_62_russell_class_not_set",
-      "line": 1002,
+      "line": 1029,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_63_dunaev_tagged_pair_proj",
-      "line": 1033,
+      "line": 1060,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_64_dunaev_pair_injectivity",
-      "line": 1051,
+      "line": 1078,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_65_empty_set_elim",
-      "line": 1100,
+      "line": 1127,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_66_every_set_in_v",
-      "line": 1125,
+      "line": 1152,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_67_in_v_is_set",
-      "line": 1137,
+      "line": 1164,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_68_emptyset_in_v",
-      "line": 1149,
+      "line": 1176,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_69_omega_in_v",
-      "line": 1160,
+      "line": 1187,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_70_power_omega_is_set",
-      "line": 1171,
+      "line": 1198,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_71_singleton_self_in",
-      "line": 1182,
+      "line": 1209,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_72_upair_left_in",
-      "line": 1194,
+      "line": 1221,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_73_upair_right_in",
-      "line": 1211,
+      "line": 1238,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_74_inter_subset_left",
-      "line": 1228,
+      "line": 1255,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_75_inter_subset_right",
-      "line": 1248,
+      "line": 1275,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_76_union_subset_left",
-      "line": 1268,
+      "line": 1295,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_77_union_subset_right",
-      "line": 1292,
+      "line": 1319,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_78_inter_idem_subset",
-      "line": 1316,
+      "line": 1343,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_79_union_idem_subset",
-      "line": 1328,
+      "line": 1355,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_80_inter_set_left",
-      "line": 1340,
+      "line": 1367,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_81_semi_singleton_sub_char",
-      "line": 1360,
+      "line": 1387,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_82_family_value_eval",
-      "line": 1402,
+      "line": 1429,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_83_sigma_model_proj",
-      "line": 1441,
+      "line": 1468,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_84_pi_model_elim",
-      "line": 1479,
+      "line": 1506,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_85_if_dep_true_branch",
-      "line": 1518,
+      "line": 1545,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_86_if_dep_false_branch",
-      "line": 1544,
+      "line": 1571,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_87_model_stratification_trans",
-      "line": 1569,
+      "line": 1596,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_88_dunaev_pair_fst_beta",
-      "line": 1620,
+      "line": 1647,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_89_dunaev_pair_snd_beta",
-      "line": 1636,
+      "line": 1663,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_90_singleton_elem_eq",
-      "line": 1651,
+      "line": 1678,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_91_singleton_subset_upair_left",
-      "line": 1669,
+      "line": 1696,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_92_singleton_subset_upair_right",
-      "line": 1702,
+      "line": 1729,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_93_inter_subset_union",
-      "line": 1735,
+      "line": 1762,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_94_inter_set_right",
-      "line": 1763,
+      "line": 1790,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_95_emptyset_subset_all",
-      "line": 1786,
+      "line": 1813,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_96_subset_antisym",
-      "line": 1799,
+      "line": 1826,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_97_every_set_subset_v",
-      "line": 1824,
+      "line": 1851,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_98_singleton_in_v_if_set",
-      "line": 1844,
+      "line": 1871,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_99_power_omega_in_v",
-      "line": 1860,
+      "line": 1887,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_100_inter_subset_both",
-      "line": 1871,
+      "line": 1898,
       "is_theorem": true
     }
   ]

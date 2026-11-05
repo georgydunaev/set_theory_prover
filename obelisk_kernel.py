@@ -12,7 +12,7 @@ class Term:
     pass
 
 class Var(Term):
-    """De Bruijn variable index (0 is closest bound quantifier)."""
+    """De Bruijn variable index (0 is the innermost quantifier binder)."""
     def __init__(self, index: int):
         self.index = index
 

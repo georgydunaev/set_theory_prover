@@ -1,0 +1,19 @@
+Ticket ID: TKT-031
+Title: Support First-Class fst/snd and Eta-Equivalence for thm_A03: (\(A:Prop). (\(B:Prop). (\(p:(A /\ B)). fst(p)))) == (\(A:Prop). (\(B:Prop). fst))
+Status: Closed / Verified
+Assignee: Antigravity-bot0001
+Bot-Number: bot0001
+Worker-Host: bot0001-worker (linux)
+Process-ID: 3183999
+Agent-Hash: 9eaaa445 (9eaaa445-8178-45dd-a11f-f54c667caf7d)
+Claimed-At: 2026-11-05T10:22:47Z
+Completed-At: 2026-11-05T10:22:47Z
+Priority: High (P1)
+Importance: 9/10
+Component: set_theory_prover (program/dependent_eval.ML, program/dependent_typechecker.ML, program/verified_theorems.ML, program/nbg_html_generator.ML)
+
+## What Has Been Done
+- Extended `DependentEval.evalFuel` and `DependentEval.alphaEqEnv` (`program/dependent_eval.ML`) with first-class `Const "fst"` / `Const "snd"` application and eta-equivalence (`Lam(x, _, Fst(Var x)) == Const "fst"` and general `Lam(x, _, App(f, Var x)) == f` for `x notin FV(f)`).
+- Extended `DependentTypeChecker.check` (`program/dependent_typechecker.ML`) to type-check `Const "fst"` and `Const "snd"` against `Pi` types via eta-expansion.
+- Added `thm_03_A03_eta` and `thm_03_A03_eta_equiv` in `program/verified_theorems.ML` (and `variants/variant2_higher_order/verified_theorems.ML`), proving propositional `Id` equality between the expanded and eta-reduced forms via `Refl`.
+- Updated `program/nbg_html_generator.ML` and regenerated `generated/variant2.html` and `generated/nbg_library.html`.

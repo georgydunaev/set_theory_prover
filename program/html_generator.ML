@@ -209,7 +209,7 @@ val word_symbols : (string * string * string * string) list = [
   ("valOf",          "#item-3.25", "3.25: Evaluation of a function/family (valOf)", "\\mathsf{valOf}"),
   ("mu_A",           "#item-4.02", "4.02: Explicit Typed Term Interpretation / Valuation Homomorphism (mu_A : A -> Class)", "\\mu_A"),
   ("Model",          "#item-3.50", "3.50: Explicit Typed Term Interpretation / Valuation (mu_A)", "\\mu_A"),
-  ("Class",          "#item-2.01", "2.01 / 3.01: Class sort (Morse-Kelley / NBG)", "\\mathsf{Class}"),
+  ("Class",          "#item-2.01", "2.01 / 3.01: Class sort (default type; universal conglomerate / constant-true predicate on classes)", "\\mathsf{Class}"),
   ("Set",            "#item-3.02", "3.02: Set sort (elements of V)", "\\mathsf{Set}"),
   ("set",            "#item-3.02", "3.02: Is a set predicate", "\\mathsf{set}"),
   ("proper",         "#item-3.03", "3.03: Is a proper class predicate", "\\mathsf{proper}"),
@@ -243,7 +243,7 @@ val word_symbols : (string * string * string * string) list = [
   ("mark",           "#item-3.51", "3.51: Dunaev class-list mark operator (mark)", "\\mathrm{mark}"),
   ("pr1",            "#item-3.77", "3.77: First projection of Dunaev pair (pr1)", "\\mathrm{pr}_1"),
   ("pr2",            "#item-3.78", "3.78: Second projection of Dunaev pair (pr2)", "\\mathrm{pr}_2"),
-  ("Ind",            "#item-3.55", "3.55: Is inductive predicate (Ind)", "\\mathrm{Ind}"),
+  ("Ind",            "#item-3.55", "3.55: Is successor-inductive (Peano 0-successor-inductive) predicate (Ind)", "\\mathrm{Ind}"),
   ("Card",           "#item-3.64", "3.64: Is cardinal predicate (Card)", "\\mathrm{Card}"),
   ("universe",       "#item-3.68", "3.68: Is a Grothendieck/Tarski universe predicate", "\\mathsf{universe}"),
   ("eval",           "#item-3.72", "3.72: Metatheoretic formula valuation (eval)", "\\mathsf{eval}"),
@@ -305,7 +305,7 @@ val utf8_operators : (string * string * string * string) list = [
   ("\226\137\186",      "#item-3.41", "3.41: Strictly less in size", "\\prec"),
   ("\206\163",          "#item-3.38", "3.38: Dependent sum (Sigma)", "\\Sigma"),
   ("\206\160",          "#item-3.39", "3.39: Dependent product (Pi)", "\\Pi"),
-  ("\207\137",          "#item-3.56", "3.56: Smallest inductive ordinal (omega)", "\\omega"),
+  ("\207\137",          "#item-3.56", "3.56: Smallest successor-inductive ordinal and subseteq-minimal successor-inductive class (omega)", "\\omega"),
   ("\194\172",          "#item-1.09", "1.09: Logical negation", "\\neg"),
   ("=",                 "#item-3.10", "3.10: Extensional equality", "=")
 ];
@@ -947,11 +947,11 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "    .ansi-white { color: #f8fafc; }\n" ^
 "    .ansi-bold-white { color: #ffffff; font-weight: 700; }\n" ^
 "    .ansi-bg-blue { background-color: rgba(37, 99, 235, 0.35); padding: 0 0.2rem; border-radius: 0.2rem; }\n" ^
-"    /* Mode Toggles: Unicode & Membership are Default even when embedded via innerHTML */\n" ^
-"    .rel-colon { display: none; }\n" ^
-"    .rel-in { display: inline; color: #f87171; font-weight: 700; }\n" ^
-"    body.mode-membership .rel-colon { display: none; }\n" ^
-"    body.mode-membership .rel-in { display: inline; color: #f87171; font-weight: 700; }\n" ^
+"    /* Mode Toggles: Typing colons (A:Prop), (p:Bool), (x:Class) are always rendered as ':' */\n" ^
+"    .rel-colon { display: inline; }\n" ^
+"    .rel-in { display: none; }\n" ^
+"    body.mode-membership .rel-colon { display: inline; }\n" ^
+"    body.mode-membership .rel-in { display: none; }\n" ^
 "    body.mode-typing .rel-colon { display: inline; }\n" ^
 "    body.mode-typing .rel-in { display: none; }\n" ^
 "    .formula-unicode { display: block; }\n" ^
@@ -1158,8 +1158,8 @@ fun with_show_types (flag: bool) (f: unit -> string) : string =
     res
   end;
 
-fun wrap_binder_colons s =
-  str_replace ":" "<span class=\"set-rel\"><span class=\"rel-colon\">:</span><span class=\"rel-in\">\226\136\136</span></span>" s;
+(* Typing colons (p:Bool), (A:Type), (C:Class) must always be rendered as ':' and never replaced by membership *)
+fun wrap_binder_colons s = s;
 
 fun extract_formula_and_side (title: string, d: Entry_Data) : (string * string) =
   case d of
@@ -1239,9 +1239,9 @@ fun extract_comment_str (title: string, opt_c: string option) : string =
           SOME c => c
         | NONE => ""
     val cmd_note =
-      if title = "binary union" then
+      if title = "binary union" orelse title = "Binary union" then
         "Special Def.: (x \226\136\170 y) = \226\139\131{x,y} (set-restricted); General Def.: (A \226\136\170 B) = {z | (z \226\136\136 A) \226\136\168 (z \226\136\136 B)} (general class definition)."
-      else if title = "smallest inductive ordinal" then
+      else if title = "smallest inductive ordinal" orelse String.isSubstring "called omega" title then
         "Special Def.: \207\137 = \226\139\130{q | Ind(q)}; General Def.: \226\136\128(x:Class), (x \226\136\136 \207\137) \226\159\183 (\226\136\128(Q:Class), Ind(Q) \226\134\146 (x \226\136\136 Q))."
       else ""
   in

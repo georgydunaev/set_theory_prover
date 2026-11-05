@@ -954,12 +954,12 @@ fun binary_inter_def_entry () : Entry =
 fun ind_def_entry () : Entry =
 {
   field_title       = (
-        (strquote "Is inductive")
+        (strquote "Is successor-inductive (Peano-inductive)")
       ^ " predicate"
     ),
   field_yty         = YDef,
   field_data        = DFm (ind_def_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Successor-inductive (Peano 0-successor-inductive) in the narrowest sense: closed under 0 = \226\136\133 and ordinal successor a |-> a \226\136\170 {a}, as distinguished from transfinite \226\136\136-induction (3.70) or \240\157\146\171-induction.",
   field_cmd         = Unit_id
 };
 
@@ -967,10 +967,10 @@ fun ind_def_entry () : Entry =
 
 fun omega_def_entry () : Entry =
 {
-  field_title       = "The intersection class of all inductive classes is called omega",
+  field_title       = "The intersection class of all successor-inductive (Peano-inductive) classes is called omega (\226\138\134-minimal successor-inductive class and smallest successor-inductive ordinal)",
   field_yty         = YDef,
   field_data        = DFm (omega_def_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "By definition, \207\137 is not only the smallest successor-inductive ordinal, but also the \226\138\134-minimal (least) element among all successor-inductive (Peano-inductive) classes in the subclass (\226\138\134) order (Ind(\207\137) \226\136\167 \226\136\128(Q:Class), Ind(Q) \226\134\146 (\207\137 \226\138\134 Q)), directly expressing simple countable mathematical (Peano) induction up to \207\137.",
   field_cmd         = omega_def_entry_cmd
 };
 
@@ -979,7 +979,7 @@ fun omega_def_entry () : Entry =
 (**
 fun special_omega_def_entry () : Entry =
 {
-  field_title       = "(DRY RUN) The intersection class of all inductive sets is called omega",
+  field_title       = "(DRY RUN) The intersection class of all successor-inductive sets is called omega",
   field_yty         = YDef,
   field_data        = DFm (special_omega_def_entry_fm),
   field_opt_comment = NONE,
@@ -1000,14 +1000,14 @@ fun omega_set_axm_entry () : Entry =
     ),
   field_yty         = YAxm,
   field_data        = DFm (omega_set_axm_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Asserts that the \226\138\134-minimal successor-inductive (Peano-inductive) class \207\137 is a set.",
   field_cmd         = Unit_id
 };
 
 fun v_ind_thm_entry () : Entry =
 {
   field_title       = (
-      "Class of all sets is inductive"
+      "Class of all sets is successor-inductive (Peano-inductive)"
     ),
   field_yty         = YThm,
   field_data        = DFm (v_ind_thm_entry_fm),
@@ -1018,11 +1018,11 @@ fun v_ind_thm_entry () : Entry =
 fun omega_ind_thm_entry () : Entry =
 {
   field_title       = (
-      "Intersection of all inductive classes is an inductive class itself"
+      "Intersection of all successor-inductive (Peano-inductive) classes is a successor-inductive class itself (\207\137 is the \226\138\134-least successor-inductive class)"
     ),
   field_yty         = YThm,
   field_data        = DFm (omega_ind_thm_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Establishes that \207\137 itself satisfies Ind(\207\137), making \207\137 the \226\138\134-least (minimal) element among all successor-inductive classes in the \226\138\134 order.",
   field_cmd         = Unit_id
 };
 
@@ -1030,7 +1030,7 @@ fun omega_ind_thm_entry () : Entry =
 fun on_ind_thm_entry () : Entry =
 {
   field_title       = (
-      "Class of all ordinal numbers is inductive"
+      "Class of all ordinal numbers is successor-inductive (Peano-inductive)"
     ),
   field_yty         = YThm,
   field_data        = DFm (on_ind_thm_entry_fm),
@@ -1155,11 +1155,11 @@ fun tarski_axm_entry () : Entry =
 fun transitive_class_induction_thm_entry () : Entry =
 {
   field_title       = (
-      "General form of the induction principle on a transitive class"
+      "General form of the transfinite \226\136\136-induction principle on a transitive class"
     ),
   field_yty         = YThm,
   field_data        = DFm (transitive_class_induction_thm_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Transfinite membership (\226\136\136) induction on a well-founded transitive class, contrasted with successor-induction (Peano 0-successor-induction Ind(X) in 3.55).",
   field_cmd         = Unit_id
 };
 

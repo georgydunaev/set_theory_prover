@@ -58,7 +58,8 @@ ORDERED_MODULES = [
     "nbg_quat_ext.ML",
     "nbg_surface_compiler.ML",
     "nbg_dedukti_exporter.ML",
-    "variant_bridge.ML"
+    "variant_bridge.ML",
+    "hol_definitions.ML"
 ]
 
 def clean_module_content(content: str, filename: str) -> str:

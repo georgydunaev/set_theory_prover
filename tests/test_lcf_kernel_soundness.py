@@ -6,7 +6,7 @@ Verifies that:
 1. Valid generalization over empty hypothesis succeeds: |- A -> forall x. A
 2. Unsound generalization over free hypothesis raises Fail with eigenvariable violation:
    x in A |- forall x. (x in A) MUST BE REJECTED!
-3. Universal instantiation (spec / inst) properly instantiates bound quantifiers.
+3. Universal instantiation (spec / inst) properly instantiates universally quantified variables.
 4. Instantiation with mismatched variable name is rejected with Fail.
 5. Capture-avoiding substitution renames bound variables when instantiating terms.
 """

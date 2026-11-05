@@ -29,11 +29,10 @@ All ML code for the kernel, compilers, and foundations in `set_theory_prover/` m
 
 For full technical specifications, see [CAKEML_POLYML_GUIDE.md](file:///botworkspace/set_theory_prover/CAKEML_POLYML_GUIDE.md).
 
-## Dual Notation Standard: Typing `(x : Class)` vs. Membership `(x ∈ Class)`
-To accommodate both metalanguage/programming perspectives (where `Class` and `Theory` are types) and set-theoretic collection perspectives (where `Class` and `Theory` are conglomerates):
-- **Typing Notation**: `∀(x : Class)`, `∀(A, B : Class)`, `(F : Theory)`
-- **Membership Notation**: `∀(x ∈ Class)`, `∀(A, B ∈ Class)`, `(F ∈ Theory)`
-- Both notations are first-class and switchable on web interfaces via the interactive dialect switch.
+## Typing Notation Standard: `(A:Prop)` and `(x:Class)` vs. Object-Level Membership `(x ∈ Y)`
+In **both variants** of the proof assistant (Variant 1: 1st-Order NBG/MK Kernel `newchecker.ML` / `foundations.ML`, and Variant 2: Higher-Order Formulas-as-Types `verified_theorems.ML` / `nbg_compiler.ML`):
+- **Typing Judgments & Binder Annotations Always Use `:`**: `∀(A:Prop)`, `(λ(A:Prop). (λ(B:Prop). fst))`, `∀(x:Class)`, `∀(p:Bool)`, `∀(𝛗:Fm)`, `(F:Theory)`. Sorts and types (`Prop`, `Class`, `Bool`, `Type`, `Fm`, `Stmt`, `Ctx`, `Theory`, `Prf`) are meta-level / type-theoretic sorts, **never** written with `∈` (`(A ∈ Prop)` or `(x ∈ Class)` is forbidden).
+- **Object-Level Class/Set Membership Uses `∈`**: `(x ∈ Y)`, `(x ∈ V)`, `(x ∈ On)`, `(x ∈ ω)` are object-level binary membership relations between classes/sets.
 
 ## Quick Start
 ```bash
@@ -92,3 +91,19 @@ all refuse to validate a cheat proof. Only real derivations produce a `Thm`.
 The CLI and WebREPL also enforce a closedness gate: a theorem statement with a
 free class variable is rejected, preventing an open formula from being packed as
 a `Set` witness.
+
+## Canonical Terminology & Semantic Setting
+
+See [`TERMINOLOGY_AND_SEMANTICS.md`](TERMINOLOGY_AND_SEMANTICS.md) for the authoritative specification of Obelisk's semantic setting and terminology:
+
+1. **Bound (Bounded) Quantifiers**:
+   - $\forall (x \in Y),\ \varphi(x)$ is a short form for $\forall (x:\mathsf{Class}),\ (x \in Y) \rightarrow \varphi(x)$.
+   - $\exists (x \in Y),\ \varphi(x)$ is a short form for $\exists (x:\mathsf{Class}),\ (x \in Y) \land \varphi(x)$.
+   - Never use "bound quantifier" to mean a "quantified variable" or "quantifier binder".
+2. **`Class` is the Default Type**:
+   - `Class` (`OpClass` / `TClass`) is the default type in Obelisk, assumed whenever a quantifier or comprehension binder omits an explicit type ($\forall x,\ \varphi(x) :\equiv \forall (x:\mathsf{Class}),\ \varphi(x)$) and in bound quantifiers.
+3. **Advanced Semantic Setting (Terms as Classes, Conglomerates = Predicates on Classes as Types)**:
+   - Rather than the standard setting (terms as sets, classes as types), **terms are interpreted as classes**, and **types are interpreted as conglomerates**, used interchangeably with **predicates on the conglomerate of all classes** ($\mathsf{Class} \to \mathsf{Bool}$). In particular, the default type `Class` is the constant-true predicate on classes $\lambda (C:\mathsf{Class}).\ \top$.
+4. **$\omega$ and Successor-Inductive (Peano-Inductive) Classes**:
+   - In $\mathrm{Ind}(X)$ (Entry 3.55), "inductive" is used in its narrowest possible sense: **successor-inductive** (**Peano-inductive** / $0$-successor-closed: $\emptyset \in X \land \forall(a:\mathsf{Class}),\ (a \in X) \rightarrow ((a \cup \{a\}) \in X)$), as distinguished from transfinite $\in$-induction (Entry 3.70) or $\mathcal{P}$-induction.
+   - By its definition $\forall(x:\mathsf{Class}),\ (x \in \omega) \leftrightarrow (\forall(Q:\mathsf{Class}),\ \mathrm{Ind}(Q) \rightarrow (x \in Q))$ (Entry 3.56), $\omega$ is not only the smallest successor-inductive ordinal, but also the **$\subseteq$-minimal (least) element among all successor-inductive classes in the subclass ($\subseteq$) order**, directly expressing simple countable mathematical (Peano) induction up to $\omega$.

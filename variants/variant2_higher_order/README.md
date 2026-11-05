@@ -61,7 +61,9 @@ This allows us to view `:` intuitively as a membership relation while maintainin
 As noted in the opening header of `program/types/typetheory.ML` (lines 1–18), the formulas of NBG/MK admit two distinct interpretations with different philosophical and metatheoretic properties:
 
 1. **The "Semantic" Interpretation (Variant 2 — Higher-Order Dependent Type Theory)**:
+   - Unlike the "standard" setting where terms are interpreted as sets and classes are interpreted as types, Obelisk uses a one-level-higher semantic setting: **terms are interpreted as classes** (sets or proper classes), and **types are interpreted as conglomerates**, which are used interchangeably with **predicates on the conglomerate of all classes** (`Class -> Bool`, e.g. the default type `Class` is the constant-true predicate `λ(C:Class). ⊤`).
    - Implications `φ → ψ` are interpreted as genuine function spaces between proof types, and universal quantifiers `∀(X:Class), φ(X)` are dependent product types (`Π(X:Class), φ(X)`) ranging over the conglomerate of all classes.
+   - **Bound (bounded) quantifiers** `∀(x ∈ Y), φ(x)` and `∃(x ∈ Y), φ(x)` are short forms for `∀(x:Class), (x ∈ Y) → φ(x)` and `∃(x:Class), (x ∈ Y) ∧ φ(x)` using the default type `Class`.
    - **Pros**: Extremely ergonomic for writing modular, compositional proof programs (`ELam`, `EApp`, `ETLam`, `ETApp`, `EPack`, `EUnpack`), supporting normalization-by-evaluation (NbE), higher-order tactics, and direct Curry–Howard execution.
    - **Cons / Metatheoretic Caveat**: Interpreting dependent products over arbitrary proper classes (`ClassSort`) semantically as full higher-order function spaces requires a meta-universe (conglomerate) above `Class`, which increases proof-theoretic / consistency strength when higher-order quantification is iterated (`strength(ZFC) < strength(MK) ≤ strength(ZFC + 1 universe)`).
 
