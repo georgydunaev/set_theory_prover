@@ -506,8 +506,800 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "\226\136\128(x:Class). \226\136\128(Y:Class). ((x \226\136\136 Y) \226\135\146 Set(x))",
    [("class-type.html", "Default Domain Type Class"),
     ("typing-colon.html", "Type Judgment Colon :"),
-    ("conditionals-if-dep.html", "Dependent Conditional " ^ sIfDep)])
+    ("conditionals-if-dep.html", "Dependent Conditional " ^ sIfDep)]),
+
+  ("class-comprehension.html",
+   "{ x | \240\157\155\151 }  /  \206\186",
+   "\\{ x \\mid \\varphi \\} \\;/\\; \\kappa",
+   "Class Comprehension Binder ({ x | \240\157\155\151 }, AST Constructor: CpKappa)",
+   "Binder (Class-Forming Variable-Binding Functional Symbol)",
+   "(Variable \195\151 Fm) \226\134\146 Class.Expression   |   Semantically: (Class \226\134\146 Bool) \226\134\146 Class",
+   "The primitive class comprehension binder <code>{ x | \240\157\155\151 }</code> (also denoted <code>\206\186</code>) forms the class of all sets <code>x : Class</code> satisfying syntactic formula <code>\240\157\155\151 : Fm</code>. All three tokens <code>{</code>, <code>|</code>, and <code>}</code> in a comprehension expression resolve to this single binder symbol.",
+   "<p><strong>Kernel AST &amp; Logical Specification of Class Comprehension:</strong></p>" ^
+   "<ul>" ^
+   "<li><strong>SML AST Constructor (in <code>ClassTerm</code> / <code>Class_p</code>, <code>typetheory.ML:554</code>)</strong>: <code>HC (CpKappa of 'Class_Truth_FUNEX)</code> where <code>'Class_Truth_FUNEX = Fm_LBound_id (LBound_id (LVariable_id vx, phi))</code>.</li>" ^
+   "<li><strong>Constructor Arguments (Arity 1 higher-order binder / 2 syntactic components)</strong>: <ol><li>Bound variable <code>x : Variable</code> (ranging over default object type <code>Class</code>; never <code>Set</code>),</li><li>Comprehension matrix / formula body <code>\240\157\155\151 : Fm</code> (<code>= Bool.Expression</code>).</li></ol></li>" ^
+   "<li><strong>Metatype / Signature</strong>: <code>(Variable \195\151 Fm) \226\134\146 Class.Expression</code> (or higher-order binder signature <code>(Class \226\134\146 Bool) \226\134\146 Class</code>).</li>" ^
+   "<li><strong>Symbol Classification</strong>: <strong>Binder</strong> (variable-binding class-forming functional symbol). Clicking <code>{</code>, <code>|</code>, or <code>}</code> in <code>{x | \240\157\155\151}</code> always navigates to this single symbol page.</li>" ^
+   "<li><strong>Defining Axiom &amp; Rule</strong>: Governed by <a href=\"../manual.html#label-class-comprehension\" class=\"sym-link\">Rule 3.01 (<code>#label-class-comprehension</code>)</a> and <a href=\"../manual.html#label-class-comprehension-4-06\" class=\"sym-link\">Axiom Schema 4.06 (<code>#label-class-comprehension-4-06</code>)</a>, printed in full below.</li>" ^
+   "</ul>",
+   "\226\136\128(k:Class.Expression)\226\136\128(x:Name)\226\136\128(\240\157\155\151:Fm)(FFI(k,\226\128\185x\226\128\186,\240\157\155\151) \226\134\146 ((\226\159\166k\226\159\167 \226\136\136 {\226\166\131x\226\166\132|\226\159\166\240\157\155\151\226\159\167}) \226\159\183 ((\226\159\166k\226\159\167 set) \226\136\167 (let \226\128\185x\226\128\186 = \226\159\166k\226\159\167 in \226\159\166\240\157\155\151\226\159\167))))",
+   [("../manual.html#label-class-comprehension", "Rule 3.01: Class comprehension (#label-class-comprehension)"),
+    ("../manual.html#label-class-comprehension-4-06", "Axiom 4.06: Class comprehension (#label-class-comprehension-4-06)"),
+    ("in-pred.html", "Membership Predicate \226\136\136 (TpIn)"),
+    ("set-pred.html", "Sethood Predicate set (TpSet)")]),
+
+  ("impl-conn.html", "\226\134\146", "\\to", "Material Implication Connective (\226\134\146, AST Constructor: TpImpl)", "Logical Connective (Binary Truth-Functional Symbol)", "Fm \195\151 Fm \226\134\146 Fm   |   Bool \195\151 Bool \226\134\146 Bool",
+   "Primitive binary logical connective of material implication (<code>\240\157\155\130 \226\134\146 \240\157\155\131</code>), governed by Hilbert axioms A01, A02 and Modus Ponens (Rule 1.14).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpImpl of ('Truth_EXP * 'Truth_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:651</code>). Takes two formula arguments <code>(\240\157\155\130 : Fm, \240\157\155\131 : Fm)</code>.</p>",
+   "\240\157\155\130 \226\134\146 (\240\157\155\131 \226\134\146 \240\157\155\130)",
+   [("../manual.html#label-a01", "Axiom 1.01: A01 (#label-a01)"), ("../manual.html#label-a02", "Axiom 1.02: A02 (#label-a02)"), ("../manual.html#label-modus-ponens", "Rule 1.14: Modus Ponens (#label-modus-ponens)")]),
+
+  ("iff-conn.html", "\226\159\183", "\\leftrightarrow", "Logical Equivalence Connective (\226\159\183, AST Constructor: TpIff)", "Logical Connective (Binary Truth-Functional Symbol)", "Fm \195\151 Fm \226\134\146 Fm   |   Bool \195\151 Bool \226\134\146 Bool",
+   "Binary bi-implication connective <code>\240\157\155\130 \226\159\183 \240\157\155\131</code> asserting logical equivalence of two propositions.",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpIff of ('Truth_EXP * 'Truth_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:652</code>). Semantically equivalent to <code>(\240\157\155\130 \226\134\146 \240\157\155\131) \226\136\167 (\240\157\155\131 \226\134\146 \240\157\155\130)</code>.</p>",
+   "(\240\157\155\130 \226\159\183 \240\157\155\131) \226\159\183 ((\240\157\155\130 \226\134\146 \240\157\155\131) \226\136\167 (\240\157\155\131 \226\134\146 \240\157\155\130))",
+   [("../manual.html#label-extensionality", "Axiom 3.09: Extensionality (#label-extensionality)"), ("impl-conn.html", "Implication \226\134\146 (TpImpl)"), ("and-conn.html", "Conjunction \226\136\167 (TpAnd)")]),
+
+  ("and-conn.html", "\226\136\167", "\\land", "Logical Conjunction Connective (\226\136\167, AST Constructor: TpAnd)", "Logical Connective (Binary Truth-Functional Symbol)", "Fm \195\151 Fm \226\134\146 Fm   |   Bool \195\151 Bool \226\134\146 Bool",
+   "Binary logical conjunction connective <code>\240\157\155\130 \226\136\167 \240\157\155\131</code>, governed by axioms A03, A04, and A05.",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpAnd of ('Truth_EXP * 'Truth_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:653</code>). Takes left conjunct <code>\240\157\155\130 : Fm</code> and right conjunct <code>\240\157\155\131 : Fm</code>.</p>",
+   "(\240\157\155\130 \226\136\167 \240\157\155\131) \226\134\146 \240\157\155\130",
+   [("../manual.html#label-a03", "Axiom 1.03: A03 (#label-a03)"), ("../manual.html#label-a04", "Axiom 1.04: A04 (#label-a04)"), ("../manual.html#label-a05", "Axiom 1.05: A05 (#label-a05)")]),
+
+  ("or-conn.html", "\226\136\168", "\\lor", "Logical Disjunction Connective (\226\136\168, AST Constructor: TpOr)", "Logical Connective (Binary Truth-Functional Symbol)", "Fm \195\151 Fm \226\134\146 Fm   |   Bool \195\151 Bool \226\134\146 Bool",
+   "Binary inclusive logical disjunction connective <code>\240\157\155\130 \226\136\168 \240\157\155\131</code>, governed by axioms A06, A07, and A08.",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpOr of ('Truth_EXP * 'Truth_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:654</code>). Takes left disjunct <code>\240\157\155\130 : Fm</code> and right disjunct <code>\240\157\155\131 : Fm</code>.</p>",
+   "\240\157\155\130 \226\134\146 (\240\157\155\130 \226\136\168 \240\157\155\131)",
+   [("../manual.html#label-a06", "Axiom 1.06: A06 (#label-a06)"), ("../manual.html#label-a07", "Axiom 1.07: A07 (#label-a07)"), ("../manual.html#label-a08", "Axiom 1.08: A08 (#label-a08)")]),
+
+  ("neg-conn.html", "\194\172", "\\neg", "Logical Negation Connective (\194\172, AST Constructor: TpNeg)", "Logical Connective (Unary Truth-Functional Symbol)", "Fm \226\134\146 Fm   |   Bool \226\134\146 Bool",
+   "Unary logical negation connective <code>\194\172\240\157\155\130</code>, governed by axioms A09, A10, and Law of Excluded Middle A12.",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpNeg of 'Truth_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:650</code>). Takes one formula argument <code>\240\157\155\130 : Fm</code>.</p>",
+   "\240\157\155\130 \226\136\168 (\194\172\240\157\155\130)",
+   [("../manual.html#label-a09", "Axiom 1.09: A09 (#label-a09)"), ("../manual.html#label-a10", "Axiom 1.10: A10 (#label-a10)"), ("../manual.html#label-a12", "Axiom 1.12: A12 (#label-a12)")]),
+
+  ("top-const.html", "\226\138\164  /  true", "\\top", "Verum / Truth Constant (\226\138\164, AST Constructor: TpTop)", "Logical Constant (0-ary Truth Symbol)", "Fm   |   Bool",
+   "0-ary logical truth constant <code>\226\138\164</code> (Verum), postulated directly by Axiom A13 (<code>1.13: \226\138\164</code>).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP TpTop</code> in <code>Truth_p</code> (<code>typetheory.ML:649</code>). 0-ary constructor taking no arguments. Postulated as a theorem by Axiom A13.</p>",
+   "\226\138\164",
+   [("../manual.html#label-a13-truth-of-top", "Axiom 1.13: A13 (Truth of Top) (#label-a13-truth-of-top)"), ("bot-const.html", "Falsum Constant \226\138\165 (TpBot)"), ("prop-bool.html", "Boolean Type Bool")]),
+
+  ("bot-const.html", "\226\138\165  /  false", "\\bot", "Falsum / Absurdity Constant (\226\138\165, AST Constructor: TpBot)", "Logical Constant (0-ary Truth Symbol)", "Fm   |   Bool",
+   "0-ary logical absurdity constant <code>\226\138\165</code> (Falsum), governed by Ex Falso Quodlibet A11 (<code>\226\138\165 \226\134\146 \240\157\155\130</code>).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP TpBot</code> in <code>Truth_p</code> (<code>typetheory.ML:648</code>). 0-ary constructor taking no arguments.</p>",
+   "\226\138\165 \226\134\146 \240\157\155\130",
+   [("../manual.html#label-a11", "Axiom 1.11: A11 (#label-a11)"), ("top-const.html", "Verum Constant \226\138\164 (TpTop)"), ("neg-conn.html", "Negation \194\172 (TpNeg)")]),
+
+  ("forall-binder.html", "\226\136\128", "\\forall", "Universal Quantifier Binder (\226\136\128, AST Constructor: TpFora)", "Binder (Universal Quantifier)", "(Variable : Type) \195\151 Fm \226\134\146 Fm",
+   "Primitive universal quantifier binder <code>\226\136\128(x:A), \240\157\155\151</code> (and bounded macro <code>\226\136\128(x\226\136\136Y), \240\157\155\151 \226\137\161 \226\136\128(x:Class), ((x\226\136\136Y)\226\134\146\240\157\155\151)</code>).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpFora of (UCol * 'Truth_AFUNEX))</code> in <code>Truth_p</code> (<code>typetheory.ML:655</code>). <strong>Classification:</strong> Binder. Takes domain conglomerate type <code>A : UCol</code> (default <code>Class</code>) and bound formula abstraction <code>(x, \240\157\155\151)</code>.</p>",
+   "(\226\136\128(x:X)\240\157\155\151) \226\134\146 (let x = t in \240\157\155\151)",
+   [("../manual.html#label-forall-instantiation", "Axiom 2.02: Forall Instantiation (#label-forall-instantiation)"), ("../manual.html#label-forall-abstraction", "Rule 2.04: Forall Abstraction (#label-forall-abstraction)")]),
+
+  ("exists-binder.html", "\226\136\131", "\\exists", "Existential Quantifier Binder (\226\136\131, AST Constructor: TpExis)", "Binder (Existential Quantifier)", "(Variable : Type) \195\151 Fm \226\134\146 Fm",
+   "Primitive existential quantifier binder <code>\226\136\131(x:A), \240\157\155\151</code> (and bounded macro <code>\226\136\131(x\226\136\136Y), \240\157\155\151 \226\137\161 \226\136\131(x:Class), ((x\226\136\136Y)\226\136\167\240\157\155\151)</code>).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpExis of (UCol * 'Truth_AFUNEX))</code> in <code>Truth_p</code> (<code>typetheory.ML:656</code>). <strong>Classification:</strong> Binder. Governed by Non-emptiness of Class (2.01), Exists Introduction (2.03), and Exists Elimination/Abstraction (2.05).</p>",
+   "(let x = t in \240\157\155\151) \226\134\146 (\226\136\131(x:X)\240\157\155\151)",
+   [("../manual.html#label-non-emptiness-of-a-type", "Axiom 2.01: Non-emptiness (#label-non-emptiness-of-a-type)"), ("../manual.html#label-exists-instantiation", "Axiom 2.03: Exists Instantiation (#label-exists-instantiation)"), ("../manual.html#label-exists-abstraction", "Rule 2.05: Exists Abstraction (#label-exists-abstraction)")]),
+
+  ("uniq-binder.html", "!", "!", "At-Most-One Uniqueness Binder (!, AST Constructor: TpUniq)", "Binder (Uniqueness Quantifier)", "(Variable : Type) \195\151 Fm \226\134\146 Fm",
+   "Defined uniqueness binder <code>!(v:A), \240\157\155\151</code> asserting that at most one element of type <code>A</code> satisfies <code>\240\157\155\151</code>.",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpUniq of (UCol * 'Truth_AFUNEX))</code> in <code>Truth_p</code> (<code>typetheory.ML:657</code>). <strong>Classification:</strong> Binder. Defined by Entry 4.04.</p>",
+   "(!(v:A)\226\159\166\240\157\155\151\226\159\167) \226\159\183 \226\136\128(v\226\130\129:A)\226\136\128(v\226\130\130:A)((\240\157\155\151[v\226\130\129/v] \226\136\167 \240\157\155\151[v\226\130\130/v]) \226\134\146 (v\226\130\129 = v\226\130\130))",
+   [("../manual.html#label-definition-of-uniqueness-quantifier", "Axiom 4.04: Definition of uniqueness quantifier (#label-definition-of-uniqueness-quantifier)"), ("exists-uniq-binder.html", "Unique Existence \226\136\131! (TpExisUniq)")]),
+
+  ("exists-uniq-binder.html", "\226\136\131!", "\\exists!", "Unique Existence Binder (\226\136\131!, AST Constructor: TpExisUniq)", "Binder (Unique Existence Quantifier)", "(Variable : Type) \195\151 Fm \226\134\146 Fm",
+   "Defined unique-existence quantifier binder <code>\226\136\131!(v:A), \240\157\155\151</code> combining existence (<code>\226\136\131</code>) and uniqueness (<code>!</code>).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpExisUniq of (UCol * 'Truth_AFUNEX))</code> in <code>Truth_p</code> (<code>typetheory.ML:658</code>). <strong>Classification:</strong> Binder. Defined by Entry 4.05.</p>",
+   "(\226\136\131!(v:A)\226\159\166\240\157\155\151\226\159\167) \226\159\183 ((\226\136\131(v:A)\226\159\166\240\157\155\151\226\159\167) \226\136\167 (!(v:A)\226\159\166\240\157\155\151\226\159\167))",
+   [("../manual.html#label-definition-of-unique-existence-quantifier", "Axiom 4.05: Definition of unique existence quantifier (#label-definition-of-unique-existence-quantifier)"), ("uniq-binder.html", "Uniqueness Binder ! (TpUniq)")]),
+
+  ("iota-binder.html", "\206\185", "\\iota", "Definite Description Binder (\206\185, AST Constructor: CpIota)", "Binder (Definite Description Operator)", "(Variable : Class) \195\151 Fm \226\134\146 Class",
+   "Definite description binder <code>\206\185(x:Class), \240\157\155\151(x)</code> denoting the unique class satisfying <code>\240\157\155\151</code>.",
+   "<p><strong>SML AST Constructor:</strong> <code>HC (CpIota of 'Class_Truth_FUNEX)</code> in <code>Class_p</code> (<code>typetheory.ML:573</code>). <strong>Classification:</strong> Binder.</p>",
+   "(\226\136\131!(x:Class)\240\157\155\151(x)) \226\134\146 \240\157\155\151(\206\185(x:Class)\240\157\155\151(x))",
+   [("exists-uniq-binder.html", "Unique Existence \226\136\131! (TpExisUniq)"), ("eps-binder.html", "Hilbert Choice \207\132 / \206\181 (CpEps)")]),
+
+  ("eps-binder.html", "\207\132  /  \206\181", "\\tau \\;/\\; \\varepsilon", "Hilbert Indefinite Choice Binder (\207\132 / \206\181, AST Constructor: CpEps)", "Binder (Indefinite Choice / Bourbaki Tau Operator)", "(Variable : Class) \195\151 Fm \226\134\146 Class",
+   "Hilbert/Bourbaki indefinite choice binder <code>\207\132(x:Class), \240\157\155\151(x)</code> selecting a canonical witness when one exists.",
+   "<p><strong>SML AST Constructor:</strong> <code>HC (CpEps of 'Class_Truth_FUNEX)</code> in <code>Class_p</code> (<code>typetheory.ML:572</code>). <strong>Classification:</strong> Binder.</p>",
+   "(\226\136\131(x:Class)\240\157\155\151(x)) \226\134\146 \240\157\155\151(\207\132(x:Class)\240\157\155\151(x))",
+   [("../manual.html#label-global-choice", "Axiom 3.65: Global choice (#label-global-choice)"), ("iota-binder.html", "Definite Description \206\185 (CpIota)")]),
+
+  ("lambda-binder.html", "\206\187", "\\lambda", "Function &amp; Family Abstraction Binder (\206\187, AST Constructor: EFun / Class Lambda)", "Binder (Function / Family Abstraction)", "(Variable : A) \195\151 B(x) \226\134\146 (\206\160(x:A), B(x))",
+   "Variable-binding abstraction operator <code>\206\187(x:A). t(x)</code> constructing a class-family (3.36) or dependent function in <code>\206\160(x:A), B(x)</code> (3.38).",
+   "<p><strong>SML AST Constructor:</strong> <code>EFun of (UCol * 'a LBound_id)</code> and class-family comprehension <code>{(x,s) | s sss t}</code> (Entry 3.36). <strong>Classification:</strong> Binder.</p>",
+   "(\206\187(x:Class). t(x))(a) = t(a)",
+   [("../manual.html#label-value-of-a-lambda-function", "Theorem 3.36: Value of a lambda-function (#label-value-of-a-lambda-function)"), ("../manual.html#label-dependent-product", "Axiom 3.38: Dependent product (#label-dependent-product)")]),
+
+  ("sigma-binder.html", "\206\163", "\\Sigma", "Dependent Sum Type Binder (\206\163, Entry 3.37)", "Binder / Type Constructor (Dependent Sum)", "(F : Family) \226\134\146 Class   |   (x : A) \195\151 B(x) \226\134\146 Type",
+   "Dependent sum / disjoint union constructor <code>\206\163(B)</code> consisting of all Dunaev pairs <code>(x, y)</code> with <code>x \226\136\136 Dom(B)</code> and <code>y \226\136\136 B(x)</code>.",
+   "<p><strong>SML AST Constructor:</strong> Defined class/type binder in Entry 3.37 (<code>Sigma_def_entry</code>). <strong>Classification:</strong> Binder / Dependent Type Constructor.</p>",
+   "((x,y) \226\136\136 \206\163(B)) \226\159\183 ((x \226\136\136 Dom(B)) \226\136\167 (y \226\136\136 B(x)))",
+   [("../manual.html#label-dependent-sum", "Definition 3.37: Dependent sum (#label-dependent-sum)"), ("pi-binder.html", "Dependent Product \206\160 (Entry 3.38)")]),
+
+  ("pi-binder.html", "\206\160", "\\Pi", "Dependent Product Type Binder (\206\160, Entry 3.38)", "Binder / Type Constructor (Dependent Product)", "(F : Family) \226\134\146 Class   |   (x : A) \195\151 B(x) \226\134\146 Type",
+   "Dependent product constructor <code>\206\160(B)</code> consisting of all families <code>f</code> with <code>Dom(f) = Dom(B)</code> and <code>\226\136\128(x\226\136\136Dom(B))(f(x) \226\136\136 B(x))</code>.",
+   "<p><strong>SML AST Constructor:</strong> Defined class/type binder in Entry 3.38 (<code>Pi_def_entry</code>). <strong>Classification:</strong> Binder / Dependent Type Constructor.</p>",
+   "(f \226\136\136 \206\160(B)) \226\159\183 ((f is a family) \226\136\167 (Dom(f)=Dom(B)) \226\136\167 \226\136\128(x\226\136\136Dom(B))(f(x)\226\136\136B(x)))",
+   [("../manual.html#label-dependent-product", "Definition 3.38: Dependent product (#label-dependent-product)"), ("sigma-binder.html", "Dependent Sum \206\163 (Entry 3.37)")]),
+
+  ("in-pred.html", "\226\136\136", "\\in", "Primitive Class Membership Predicate (\226\136\136, AST Constructor: TpIn)", "Predicate Symbol (Binary Primitive Relation)", "Class \195\151 Class \226\134\146 Bool   |   Class.Expression \195\151 Class.Expression \226\134\146 Fm",
+   "Undefinable primitive binary membership predicate <code>x \226\136\136 Y</code> asserting that class <code>x</code> is an element of class <code>Y</code> (which implies <code>x set</code> by Entry 3.02). Never used for typing (use <code>:</code>).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpIn of ('Class_EXP * 'Class_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:659</code>). Takes two class term arguments <code>(x : Class, Y : Class)</code>.</p>",
+   "\226\136\128(X:Class)((X set) \226\159\183 (\226\136\131(Y:Class)(X \226\136\136 Y)))",
+   [("../manual.html#label-class-comprehension", "Rule 3.01: Class comprehension (#label-class-comprehension)"), ("../manual.html#label-definition-of-a-set", "Definition 3.02: Definition of a set (#label-definition-of-a-set)"), ("../manual.html#label-extensionality", "Axiom 3.09: Extensionality (#label-extensionality)")]),
+
+  ("eq-pred.html", "=", "=", "Class &amp; Term Equality Predicate (=, AST Constructor: TpEq)", "Predicate Symbol (Binary Identity Relation)", "Class \195\151 Class \226\134\146 Bool   |   A \195\151 A \226\134\146 Bool",
+   "Binary identity predicate <code>X = Y</code> on classes and typed terms, governed by Left/Right \226\136\136-Soundness (3.07\226\128\1473.08), Extensionality (3.09), and Intensionality (3.10).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpEq of (UCol * 'a * 'a))</code> in <code>Truth_p</code> (<code>typetheory.ML:660</code>). Takes conglomerate type <code>A : UCol</code> and two operands <code>(X : A, Y : A)</code>.</p>",
+   "(\226\136\128(z:Class)((z \226\136\136 X) \226\159\183 (z \226\136\136 Y))) \226\134\146 (X = Y)",
+   [("../manual.html#label-left-soundness-of", "Axiom 3.07: Left soundness (#label-left-soundness-of)"), ("../manual.html#label-right-soundness-of", "Axiom 3.08: Right soundness (#label-right-soundness-of)"), ("../manual.html#label-extensionality", "Axiom 3.09: Extensionality (#label-extensionality)"), ("../manual.html#label-intensionality", "Rule 3.10: Intensionality (#label-intensionality)")]),
+
+  ("sub-pred.html", "\226\138\134", "\\subseteq", "Subclass Inclusion Predicate (\226\138\134, AST Constructor: TpSub)", "Predicate Symbol (Binary Class Relation)", "Class \195\151 Class \226\134\146 Bool",
+   "Binary subclass inclusion predicate <code>X \226\138\134 Y</code> defined by <code>\226\136\128(z:Class)((z\226\136\136X) \226\134\146 (z\226\136\136Y))</code> (Entry 3.06).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpSub of ('Class_EXP * 'Class_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:679</code>). Takes two class arguments <code>(X : Class, Y : Class)</code>.</p>",
+   "\226\136\128(X:Class)\226\136\128(Y:Class)((X \226\138\134 Y) \226\159\183 (\226\136\128(z:Class)((z \226\136\136 X) \226\134\146 (z \226\136\136 Y))))",
+   [("../manual.html#label-definition-of-subset", "Definition 3.06: Definition of subset (#label-definition-of-subset)"), ("in-pred.html", "Membership \226\136\136 (TpIn)")]),
+
+  ("set-pred.html", "set  /  Set", "\\mathrm{set}", "Sethood Predicate (set, AST Constructor: TpSet)", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
+   "Unary sethood predicate <code>X set</code> asserting that class <code>X</code> is an element of some class <code>Y</code> (Entry 3.02). Variables always keep default type <code>Class</code>; sethood is always a predicate on <code>Class</code>.",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpSet of 'Class_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:661</code>). Takes one class argument <code>X : Class</code>.</p>",
+   "\226\136\128(X:Class)((X set) \226\159\183 (\226\136\131(Y:Class)(X \226\136\136 Y)))",
+   [("../manual.html#label-definition-of-a-set", "Definition 3.02: Definition of a set (#label-definition-of-a-set)"), ("proper-pred.html", "Proper Class Predicate proper (TpProper)")]),
+
+  ("proper-pred.html", "proper", "\\mathrm{proper}", "Proper Class Predicate (proper, AST Constructor: TpProper)", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
+   "Unary predicate <code>K proper</code> asserting that class <code>K</code> is not a set: <code>\194\172(K set)</code> (Entry 3.03).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpProper of 'Class_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:662</code>). Takes one class argument <code>K : Class</code>.</p>",
+   "\226\136\128(K:Class)((K proper) \226\159\183 (\194\172(K set)))",
+   [("../manual.html#label-definition-of-a-proper-class", "Definition 3.03: Definition of a proper class (#label-definition-of-a-proper-class)"), ("set-pred.html", "Sethood Predicate set (TpSet)")]),
+
+  ("emptyset-const.html", "\226\136\133  /  0", "\\emptyset", "Empty Set / Zero Ordinal Constant (\226\136\133, AST Constructor: CpEmptySet)", "Functional Symbol (0-ary Class Constant)", "Class",
+   "0-ary class constant <code>\226\136\133 = {x | \226\138\165}</code> denoting the unique empty class/set (Entry 3.04) and the ordinal <code>0</code>.",
+   "<p><strong>SML AST Constructor:</strong> <code>HC CpEmptySet</code> in <code>Class_p</code> (<code>typetheory.ML:555</code>). 0-ary constant taking no arguments.</p>",
+   "\226\136\133 = {x | \226\138\165}",
+   [("../manual.html#label-definition-of-the-empty-set", "Definition 3.04: Definition of the empty set (#label-definition-of-the-empty-set)"), ("../manual.html#label-axiom-of-empty-set", "Axiom 3.11: Axiom of empty set (#label-axiom-of-empty-set)")]),
+
+  ("universal-class-const.html", "\240\157\146\177  /  V", "\\mathcal{V}", "Universal Class of All Sets (\240\157\146\177, AST Constructor: CpSets)", "Functional Symbol (0-ary Class Constant)", "Class",
+   "0-ary class constant <code>\240\157\146\177 = {x | \226\138\164}</code> denoting the proper class of all sets (Entry 3.05).",
+   "<p><strong>SML AST Constructor:</strong> <code>HC CpSets</code> in <code>Class_p</code> (<code>typetheory.ML:556</code>). 0-ary constant taking no arguments.</p>",
+   "\240\157\146\177 = {x | \226\138\164}",
+   [("../manual.html#label-definition-of-the-class-of-all-sets", "Definition 3.05: Definition of the class of all sets (#label-definition-of-the-class-of-all-sets)"), ("class-comprehension.html", "Class Comprehension {x|\240\157\155\151} (CpKappa)")]),
+
+  ("power-op.html", "\240\157\146\171", "\\mathcal{P}", "Powerclass / Powerset Functional Symbol (\240\157\146\171, AST Constructor: CpPower)", "Functional Symbol (Unary Class Operator)", "Class \226\134\146 Class",
+   "Unary functional symbol <code>\240\157\146\171(X) = {y | y \226\138\134 X}</code> mapping any class <code>X</code> to the class of all its subsets (Entry 3.12\226\128\1473.13).",
+   "<p><strong>SML AST Constructor:</strong> <code>HC (CpPower of 'Class_EXP)</code> in <code>Class_p</code> (<code>typetheory.ML:559</code>). Takes one class argument <code>X : Class</code>.</p>",
+   "\226\136\128(X:Class)(\240\157\146\171(X) = {y | y \226\138\134 X})",
+   [("../manual.html#label-axiom-of-power-set", "Axiom 3.12: Axiom of power set (#label-axiom-of-power-set)"), ("../manual.html#label-definition-of-the-exponent-of-a-class", "Definition 3.13: Exponent of a class (#label-definition-of-the-exponent-of-a-class)")]),
+
+  ("trans-pred.html", "Tr", "\\mathrm{Tr}", "Transitive Class Predicate (Tr, AST Constructor: TpTrans)", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
+   "Unary predicate <code>Tr(X)</code> asserting that every element of <code>X</code> is a subclass of <code>X</code> (Entry 3.14).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpTrans of 'Class_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:664</code>). Takes one class argument <code>X : Class</code>.</p>",
+   "\226\136\128(X:Class)(Tr(X) \226\159\183 (\226\136\128(y:Class)((y \226\136\136 X) \226\134\146 (y \226\138\134 X))))",
+   [("../manual.html#label-definition-of-transitive-class", "Definition 3.14: Transitive class (#label-definition-of-transitive-class)"), ("ord-pred.html", "Ordinal Predicate Ord (TpOrd)")]),
+
+  ("ord-pred.html", "Ord", "\\mathrm{Ord}", "Ordinal Class Predicate (Ord, AST Constructor: TpOrd)", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
+   "Unary predicate <code>Ord(X)</code> asserting that <code>X</code> is transitive and all its elements are transitive (Entry 3.15).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpOrd of 'Class_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:670</code>). Takes one class argument <code>X : Class</code>.</p>",
+   "\226\136\128(X:Class)(Ord(X) \226\159\183 (Tr(X) \226\136\167 (\226\136\128(y:Class)((y \226\136\136 X) \226\134\146 Tr(y)))))",
+   [("../manual.html#label-definition-of-ordinal", "Definition 3.15: Definition of ordinal (#label-definition-of-ordinal)"), ("on-const.html", "Ordinal Class On (CpOn)")]),
+
+  ("on-const.html", "On", "\\mathrm{On}", "Class of All Ordinals Constant (On, AST Constructor: CpOn)", "Functional Symbol (0-ary Class Constant)", "Class",
+   "0-ary class constant <code>On = {x | Ord(x)}</code> denoting the proper class of all ordinal sets (Entry 3.16).",
+   "<p><strong>SML AST Constructor:</strong> <code>HC CpOn</code> in <code>Class_p</code> (<code>typetheory.ML:557</code>). 0-ary constant taking no arguments.</p>",
+   "On = {x | Ord(x)}",
+   [("../manual.html#label-definition-of-on", "Definition 3.16: Definition of On (#label-definition-of-on)"), ("ord-pred.html", "Ordinal Predicate Ord (TpOrd)")]),
+
+  ("bigunion-op.html", "\226\139\131", "\\bigcup", "Unary Class Union Functional Symbol (\226\139\131, AST Constructor: CpUnion)", "Functional Symbol (Unary Class Operator)", "Class \226\134\146 Class",
+   "Unary union functional symbol <code>\226\139\131X = {z | \226\136\131(y:Class)((z\226\136\136y) \226\136\167 (y\226\136\136X))}</code> (Entries 3.17\226\128\1473.18).",
+   "<p><strong>SML AST Constructor:</strong> <code>HC (CpUnion of 'Class_EXP)</code> in <code>Class_p</code> (<code>typetheory.ML:570</code>). Takes one class argument <code>X : Class</code>.</p>",
+   "\226\136\128(X:Class)(\226\139\131X = {z | \226\136\131(y:Class)((z \226\136\136 y) \226\136\167 (y \226\136\136 X))})",
+   [("../manual.html#label-axiom-of-union", "Axiom 3.17: Axiom of union (#label-axiom-of-union)"), ("../manual.html#label-definition-of-union", "Definition 3.18: Definition of union (#label-definition-of-union)")]),
+
+  ("biginter-op.html", "\226\139\130", "\\bigcap", "Unary Class Intersection Functional Symbol (\226\139\130, AST Constructor: CpInter)", "Functional Symbol (Unary Class Operator)", "Class \226\134\146 Class",
+   "Unary intersection functional symbol <code>\226\139\130X = {z | \226\136\128(y:Class)((y\226\136\136X) \226\134\146 (z\226\136\136y))}</code> (Entry 3.19).",
+   "<p><strong>SML AST Constructor:</strong> <code>HC (CpInter of 'Class_EXP)</code> in <code>Class_p</code> (<code>typetheory.ML:569</code>). Takes one class argument <code>X : Class</code>.</p>",
+   "\226\136\128(X:Class)(\226\139\130X = {z | \226\136\128(y:Class)((y \226\136\136 X) \226\134\146 (z \226\136\136 y))})",
+   [("../manual.html#label-definition-of-intersection", "Definition 3.19: Definition of intersection (#label-definition-of-intersection)"), ("bigunion-op.html", "Unary Union \226\139\131 (CpUnion)")]),
+
+  ("binunion-op.html", "\226\136\170", "\\cup", "Binary Class Union Functional Symbol (\226\136\170, AST Constructor: CpBinUnion)", "Functional Symbol (Binary Class Operator)", "Class \195\151 Class \226\134\146 Class",
+   "Binary class union functional symbol <code>A \226\136\170 B = {x | (x\226\136\136A) \226\136\168 (x\226\136\136B)}</code> (Entry 3.52).",
+   "<p><strong>SML AST Constructor:</strong> <code>HC (CpBinUnion of ('Class_EXP * 'Class_EXP))</code> in <code>Class_p</code> (<code>typetheory.ML:568</code>). Takes two class arguments <code>(A : Class, B : Class)</code>.</p>",
+   "\226\136\128(A:Class)\226\136\128(B:Class)((A \226\136\170 B) = {x | (x \226\136\136 A) \226\136\168 (x \226\136\136 B)})",
+   [("../manual.html#label-binary-union", "Definition 3.52: Binary union (#label-binary-union)"), ("bininter-op.html", "Binary Intersection \226\136\169 (CpBinInter)")]),
+
+  ("bininter-op.html", "\226\136\169", "\\cap", "Binary Class Intersection Functional Symbol (\226\136\169, AST Constructor: CpBinInter)", "Functional Symbol (Binary Class Operator)", "Class \195\151 Class \226\134\146 Class",
+   "Binary class intersection functional symbol <code>A \226\136\169 B = {x | (x\226\136\136A) \226\136\167 (x\226\136\136B)}</code> (Entry 3.53).",
+   "<p><strong>SML AST Constructor:</strong> <code>HC (CpBinInter of ('Class_EXP * 'Class_EXP))</code> in <code>Class_p</code> (<code>typetheory.ML:567</code>). Takes two class arguments <code>(A : Class, B : Class)</code>.</p>",
+   "\226\136\128(A:Class)\226\136\128(B:Class)((A \226\136\169 B) = {x | (x \226\136\136 A) \226\136\167 (x \226\136\136 B)})",
+   [("../manual.html#label-binary-intersection", "Definition 3.53: Binary intersection (#label-binary-intersection)"), ("binunion-op.html", "Binary Union \226\136\170 (CpBinUnion)")]),
+
+  ("dom-op.html", "Dom", "\\mathrm{Dom}", "Domain Functional Symbol (Dom, AST Constructor: CpDom)", "Functional Symbol (Unary Class Operator)", "Class \226\134\146 Class",
+   "Unary functional symbol <code>Dom(F) = {x | \226\136\131(y:Class)((x,y) \226\136\136 F)}</code> returning the domain class of relation <code>F</code> (Entry 3.20).",
+   "<p><strong>SML AST Constructor:</strong> <code>HC (CpDom of 'Class_EXP)</code> in <code>Class_p</code> (<code>typetheory.ML:560</code>). Takes one class argument <code>F : Class</code>.</p>",
+   "Dom(F) = {x | \226\136\131(y:Class)((x,y) \226\136\136 F)}",
+   [("../manual.html#label-definition-of-domain", "Definition 3.20: Definition of domain (#label-definition-of-domain)"), ("valof-op.html", "Value Operator valOf (CpValOf)")]),
+
+  ("valof-op.html", "valOf  /  F(x)", "\\mathrm{valOf}(F, x)", "Class Relation Evaluation Functional Symbol (valOf, AST Constructor: CpValOf)", "Functional Symbol (Binary Class Operator)", "Class \195\151 Class \226\134\146 Class",
+   "Binary functional symbol <code>F(x) = \226\139\131{y | (x,y) \226\136\136 F}</code> evaluating a class relation/family <code>F</code> at argument <code>x</code> (Entry 3.24).",
+   "<p><strong>SML AST Constructor:</strong> <code>HC (CpValOf of ('Class_EXP * 'Class_EXP))</code> in <code>Class_p</code> (<code>typetheory.ML:566</code>). Takes two class arguments <code>(F : Class, x : Class)</code>.</p>",
+   "F(x) = \226\139\131{y | (x,y) \226\136\136 F}",
+   [("../manual.html#label-value-of-a-function-at-a-point", "Definition 3.24: Value of a function at a point (#label-value-of-a-function-at-a-point)"), ("dom-op.html", "Domain Dom (CpDom)")]),
+
+  ("image-op.html", "f[A]", "f[A]", "Relational Image Functional Symbol (f[A], AST Constructor: CpImage)", "Functional Symbol (Binary Class Operator)", "Class \195\151 Class \226\134\146 Class",
+   "Binary functional symbol <code>f[A] = {y | \226\136\131(x\226\136\136A)(y = f(x))}</code> returning the image of class <code>A</code> under <code>f</code> (Entry 3.25).",
+   "<p><strong>SML AST Constructor:</strong> <code>HC (CpImage of ('Class_EXP * 'Class_EXP))</code> in <code>Class_p</code> (<code>typetheory.ML:563</code>). Takes two class arguments <code>(f : Class, A : Class)</code>.</p>",
+   "f[A] = {y | \226\136\131(x \226\136\136 A)(y = f(x))}",
+   [("../manual.html#label-image-of-a-class", "Definition 3.25: Image of a class (#label-image-of-a-class)"), ("valof-op.html", "Value Operator valOf (CpValOf)")]),
+
+  ("singleton-op.html", "{a}", "\\{a\\}", "Singleton Class Functional Symbol ({a}, AST Constructor: CpSingleton)", "Functional Symbol (Unary Class Operator)", "Class \226\134\146 Class",
+   "Unary functional symbol <code>{a} = {x | (a set) \226\134\146 (x = a)}</code> (Entry 3.47). Clicking <code>{</code> or <code>}</code> in a 1-element brace expression <code>{a}</code> navigates to this page.",
+   "<p><strong>SML AST Constructor:</strong> <code>HC (CpSingleton of 'Class_EXP)</code> in <code>Class_p</code> (<code>typetheory.ML:561</code>). Takes one class argument <code>a : Class</code>.</p>",
+   "{a} = {x | (a set) \226\134\146 (x = a)}",
+   [("../manual.html#label-singleton", "Definition 3.47: Singleton (#label-singleton)"), ("singleton-pred.html", "Singleton Predicate singleton (TpSingleton)"), ("upair-op.html", "Unordered Pair {a,b} (CpUPair)")]),
+
+  ("singleton-pred.html", "singleton", "\\mathrm{singleton}", "Singleton Class Predicate (singleton, AST Constructor: TpSingleton)", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
+   "Unary predicate <code>X is a singleton \226\159\183 \226\136\131(a:Class)(X = {a})</code> (Entry 3.26).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpSingleton of 'Class_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:672</code>). Takes one class argument <code>X : Class</code>.</p>",
+   "(X is a singleton) \226\159\183 \226\136\131(a:Class)(X = {a})",
+   [("../manual.html#label-definition-of-a-singleton", "Definition 3.26: Definition of a singleton (#label-definition-of-a-singleton)"), ("singleton-op.html", "Singleton Operator {a} (CpSingleton)")]),
+
+  ("upair-op.html", "{a, b}", "\\{a, b\\}", "Unordered Pair Functional Symbol ({a, b}, AST Constructor: CpUPair)", "Functional Symbol (Binary Class Operator)", "Class \195\151 Class \226\134\146 Class",
+   "Binary functional symbol <code>{a, b} = {a} \226\136\170 {b}</code> (Entry 3.49). Clicking <code>{</code> or <code>}</code> in a 2-element pair expression <code>{a, b}</code> navigates to this page.",
+   "<p><strong>SML AST Constructor:</strong> <code>HC (CpUPair of ('Class_EXP * 'Class_EXP))</code> in <code>Class_p</code> (<code>typetheory.ML:564</code>). Takes two class arguments <code>(a : Class, b : Class)</code>.</p>",
+   "{a, b} = {a} \226\136\170 {b}",
+   [("../manual.html#label-unordered-pair", "Definition 3.49: Unordered pair (#label-unordered-pair)"), ("../manual.html#label-axiom-of-pairing", "Axiom 3.48: Axiom of pairing (#label-axiom-of-pairing)")]),
+
+  ("opair-op.html", "(a, b)", "(a, b)", "Ordered Class-Pair Functional Symbol ((a, b), AST Constructor: CpOPair)", "Functional Symbol (Binary Class Operator)", "Class \195\151 Class \226\134\146 Class",
+   "Binary Dunaev ordered class-pair functional symbol <code>(A, B) = mark(A, 1) \226\136\170 mark(B, 2)</code> supporting arbitrary proper classes (Entry 3.51).",
+   "<p><strong>SML AST Constructor:</strong> <code>HC (CpOPair of ('Class_EXP * 'Class_EXP))</code> in <code>Class_p</code> (<code>typetheory.ML:565</code>). Takes two class arguments <code>(A : Class, B : Class)</code>.</p>",
+   "(A, B) = mark(A, 1) \226\136\170 mark(B, 2)",
+   [("../manual.html#label-ordered-pair-of-classes", "Definition 3.51: Ordered pair of classes (#label-ordered-pair-of-classes)"), ("mark-op.html", "List Tagging mark (Entry 3.50)"), ("pr1-op.html", "First Projection pr1 (Entry 3.76)")]),
+
+  ("set-valued-pred.html", "set-valued", "\\text{set-valued}", "Set-Valued Relation Predicate (set-valued, AST Constructor: TpSetValued)", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
+   "Unary predicate <code>(F is set-valued) \226\159\183 \226\136\128(x:Class)(F(x) set)</code> (Entry 3.27).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpSetValued of 'Class_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:675</code>). Takes one class argument <code>F : Class</code>.</p>",
+   "(F is set-valued) \226\159\183 \226\136\128(x:Class)(F(x) set)",
+   [("../manual.html#label-set-valued-relation", "Definition 3.27: Set-valued relation (#label-set-valued-relation)"), ("family-pred.html", "Family Predicate family (TpFamily)")]),
+
+  ("concentrated-pred.html", "concentrated", "\\mathrm{concentrated}", "Concentrated Set Values Predicate (concentrated, AST Constructor: TpConcentrated)", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
+   "Unary predicate asserting that for every <code>x \226\136\136 Dom(F)</code>, if <code>F(x)</code> is a set then the fiber <code>{y | (x,y)\226\136\136F}</code> is a singleton (Entry 3.28).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpConcentrated of 'Class_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:673</code>). Takes one class argument <code>F : Class</code>.</p>",
+   "(F has concentrated set values) \226\159\183 \226\136\128(x\226\136\136Dom(F))((F(x) set) \226\134\146 ({y|(x,y)\226\136\136F} is a singleton))",
+   [("../manual.html#label-concentrated-set-values", "Definition 3.28: Concentrated set values (#label-concentrated-set-values)"), ("flat-pred.html", "Flat Proper Values flat (TpFlat)")]),
+
+  ("flat-pred.html", "flat", "\\mathrm{flat}", "Flat Proper Values Predicate (flat, AST Constructor: TpFlat)", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
+   "Unary predicate asserting that proper-class fibers of <code>F</code> are stored directly via their elements (Entry 3.29).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpFlat of 'Class_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:672</code>). Takes one class argument <code>F : Class</code>.</p>",
+   "(F has flat proper values) \226\159\183 \226\136\128(x\226\136\136Dom(F))((F(x) proper) \226\134\146 \226\136\128(y:Class)(((x,y)\226\136\136F) \226\159\183 (y\226\136\136F(x))))",
+   [("../manual.html#label-flat-proper-values", "Definition 3.29: Flat proper values (#label-flat-proper-values)"), ("family-pred.html", "Family Predicate family (TpFamily)")]),
+
+  ("family-pred.html", "family  /  Family", "\\mathrm{family}", "Set-and-Class-Valued Family Predicate (family, AST Constructor: TpFamily)", "Predicate Symbol (Unary Class Predicate / Conglomerate)", "Class \226\134\146 Bool",
+   "Unary predicate <code>(F is a family) \226\159\183 ((F has concentrated set values) \226\136\167 (F has flat proper values))</code> (Entry 3.30).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpFamily of 'Class_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:674</code>). Takes one class argument <code>F : Class</code>.</p>",
+   "(F is a family) \226\159\183 ((F has concentrated set values) \226\136\167 (F has flat proper values))",
+   [("../manual.html#label-definition-of-a-family", "Definition 3.30: Definition of a family (#label-definition-of-a-family)"), ("class-func-pred.html", "Class-Function Predicate class-function (TpClassFunc)")]),
+
+  ("class-func-pred.html", "class-function", "\\text{class-function}", "Class-Function Predicate (class-function, AST Constructor: TpClassFunc)", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
+   "Unary predicate <code>(F is a class-function) \226\159\183 ((F is a family) \226\136\167 (F is set-valued))</code> (Entry 3.31).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpClassFunc of 'Class_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:676</code>). Takes one class argument <code>F : Class</code>.</p>",
+   "(F is a class-function) \226\159\183 ((F is a family) \226\136\167 (F is set-valued))",
+   [("../manual.html#label-definition-of-a-class-function", "Definition 3.31: Definition of a class-function (#label-definition-of-a-class-function)"), ("func-pred.html", "Set-Sized Function Predicate function (TpFunc)")]),
+
+  ("injective-pred.html", "injective", "\\mathrm{injective}", "Injective Class-Function Predicate (injective, AST Constructor: TpInjective)", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
+   "Unary predicate asserting that <code>f</code> is a class-function that is one-to-one on <code>Dom(f)</code> (Entry 3.32).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpInjective of 'Class_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:677</code>). Takes one class argument <code>f : Class</code>.</p>",
+   "(f is injective) \226\159\183 ((f is a class-function) \226\136\167 \226\136\128(x\226\136\136Dom(f))\226\136\128(y\226\136\136Dom(f))((f(x)=f(y))\226\134\146(x=y)))",
+   [("../manual.html#label-injective-class-function", "Definition 3.32: Injective class-function (#label-injective-class-function)"), ("card-leq-pred.html", "Cardinality Order \226\170\175 (TpLessEq)")]),
+
+  ("func-pred.html", "function  /  Func", "\\mathrm{function}", "Set-Sized Function Predicate (function, AST Constructor: TpFunc)", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
+   "Unary predicate <code>(f is a function) \226\159\183 ((f is a class-function) \226\136\167 (f set))</code> (Entry 3.33).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpFunc of 'Class_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:678</code>). Takes one class argument <code>f : Class</code>.</p>",
+   "(f is a function) \226\159\183 ((f is a class-function) \226\136\167 (f set))",
+   [("../manual.html#label-definition-of-a-function", "Definition 3.33: Definition of a function (#label-definition-of-a-function)"), ("class-func-pred.html", "Class-Function class-function (TpClassFunc)")]),
+
+  ("semi-singleton-pred.html", "semi-singleton", "\\text{semi-singleton}", "Semi-Singleton Class Predicate (semi-singleton, Entry 3.34)", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
+   "Unary predicate asserting that class <code>X</code> has at most one element: <code>\226\136\128(u\226\136\136X)\226\136\128(v\226\136\136X)(u=v)</code> (Entry 3.34).",
+   "<p><strong>SML AST Constructor:</strong> Defined unary class predicate in Entry 3.34 (<code>SemiSingleton_def_entry</code>). Takes one class argument <code>X : Class</code>.</p>",
+   "(X is a semi-singleton) \226\159\183 \226\136\128(u\226\136\136X)\226\136\128(v\226\136\136X)(u=v)",
+   [("../manual.html#label-semi-singleton", "Definition 3.34: Semi-singleton (#label-semi-singleton)"), ("sss-pred.html", "Semi-Singleton Subclass sss (Entry 3.35)")]),
+
+  ("sss-pred.html", "sss", "\\mathrm{sss}", "Semi-Singleton Subclass Relation (sss, Entry 3.35)", "Predicate Symbol (Binary Class Relation)", "Class \195\151 Class \226\134\146 Bool",
+   "Binary relation <code>s sss t</code> used to uniformly encode both set-valued and proper-class-valued fibers in lambda families (Entries 3.35\226\128\1473.36).",
+   "<p><strong>SML AST Constructor:</strong> Defined binary class predicate in Entry 3.35 (<code>Sss_def_entry</code>). Takes two class arguments <code>(s : Class, t : Class)</code>.</p>",
+   "(s sss t) \226\159\183 (((t set) \226\136\167 (s={t})) \226\136\168 ((t proper) \226\136\167 (s\226\138\134t) \226\136\167 (s is a semi-singleton)))",
+   [("../manual.html#label-semi-singleton-subclass", "Definition 3.35: Semi-singleton subclass (#label-semi-singleton-subclass)"), ("../manual.html#label-value-of-a-lambda-function", "Theorem 3.36: Value of a lambda-function (#label-value-of-a-lambda-function)")]),
+
+  ("card-leq-pred.html", "\226\170\175", "\\preceq", "Cardinality Injection Order Predicate (\226\170\175, AST Constructor: TpLessEq)", "Predicate Symbol (Binary Class Relation)", "Class \195\151 Class \226\134\146 Bool",
+   "Binary cardinality preorder <code>A \226\170\175 B</code> asserting existence of an injective class-function from <code>A</code> into <code>B</code> (Entry 3.39).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpLessEq of ('Class_EXP * 'Class_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:681</code>). Takes two class arguments <code>(A : Class, B : Class)</code>.</p>",
+   "(A \226\170\175 B) \226\159\183 \226\136\131(f:Class)((f is injective) \226\136\167 (A\226\138\134Dom(f)) \226\136\167 (f[A]\226\138\134B))",
+   [("../manual.html#label-cardinality-comparison", "Definition 3.39: Cardinality comparison (#label-cardinality-comparison)"), ("card-lt-pred.html", "Strict Cardinality Order \226\137\186 (TpLess)"), ("card-op.html", "Cardinality Operator |C| (CpCard)")]),
+
+  ("card-lt-pred.html", "\226\137\186", "\\prec", "Strict Cardinality Order Predicate (\226\137\186, AST Constructor: TpLess)", "Predicate Symbol (Binary Class Relation)", "Class \195\151 Class \226\134\146 Bool",
+   "Binary strict cardinality relation <code>(A \226\137\186 B) \226\159\183 \194\172(B \226\170\175 A)</code> (Entry 3.41).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpLess of ('Class_EXP * 'Class_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:680</code>). Takes two class arguments <code>(A : Class, B : Class)</code>.</p>",
+   "(A \226\137\186 B) \226\159\183 \194\172(B \226\170\175 A)",
+   [("../manual.html#label-strict-cardinality-comparison", "Definition 3.41: Strict cardinality comparison (#label-strict-cardinality-comparison)"), ("card-leq-pred.html", "Cardinality Order \226\170\175 (TpLessEq)")]),
+
+  ("card-op.html", "|C|", "|C|", "Cardinality Functional Symbol (|C|, AST Constructor: CpCard)", "Functional Symbol (Unary Class Operator)", "Class \226\134\146 Class",
+   "Unary functional symbol <code>|C| = \226\139\130{w | (w\226\136\136On) \226\136\167 (C \226\170\175 w)}</code> mapping a class <code>C</code> to its initial ordinal cardinal (Entry 3.40).",
+   "<p><strong>SML AST Constructor:</strong> <code>HC (CpCard of 'Class_EXP)</code> in <code>Class_p</code> (<code>typetheory.ML:571</code>). Takes one class argument <code>C : Class</code>. Vertical bars <code>|C|</code> outside comprehension braces resolve to this functional symbol.</p>",
+   "|C| = \226\139\130{w | (w \226\136\136 On) \226\136\167 (C \226\170\175 w)}",
+   [("../manual.html#label-cardinality-of-a-class", "Definition 3.40: Cardinality of a class (#label-cardinality-of-a-class)"), ("card-pred.html", "Cardinal Predicate Card (TpCard)")]),
+
+  ("card-pred.html", "Card", "\\mathrm{Card}", "Cardinal Class Predicate (Card, AST Constructor: TpCard)", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
+   "Unary predicate <code>Card(K) \226\159\183 \226\136\131(C:Class)(|C| = K)</code> asserting that <code>K</code> is the cardinality of some class (Entry 3.63).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpCard of 'Class_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:671</code>). Takes one class argument <code>K : Class</code>.</p>",
+   "Card(K) \226\159\183 \226\136\131(C:Class)(|C| = K)",
+   [("../manual.html#label-definition-of-a-cardinal", "Definition 3.63: Definition of a cardinal (#label-definition-of-a-cardinal)"), ("card-op.html", "Cardinality Operator |C| (CpCard)")]),
+
+  ("hereditary-pred.html", "Hereditary", "\\mathrm{Hereditary}", "Hereditary Class Predicate (Hereditary, AST Constructor: TpHereditary)", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
+   "Unary predicate <code>Hereditary(U) \226\159\183 \226\136\128(x\226\136\136U)((\240\157\146\171(x) \226\136\169 \240\157\146\177) \226\138\134 U)</code> asserting closure under subsets (Entry 3.43).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpHereditary of 'Class_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:665</code>). Takes one class argument <code>U : Class</code>.</p>",
+   "Hereditary(U) \226\159\183 \226\136\128(x\226\136\136U)((\240\157\146\171(x) \226\136\169 \240\157\146\177) \226\138\134 U)",
+   [("../manual.html#label-hereditary-class", "Definition 3.43: Hereditary class (#label-hereditary-class)"), ("universe-pred.html", "Universe Predicate universe (TpUniverse)")]),
+
+  ("powerful-pred.html", "Powerful", "\\mathrm{Powerful}", "Power-Closed Class Predicate (Powerful, AST Constructor: TpPowerful)", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
+   "Unary predicate <code>Powerful(U) \226\159\183 \226\136\128(x\226\136\136U)(\240\157\146\171(x) \226\136\136 U)</code> asserting closure under power sets (Entry 3.44).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpPowerful of 'Class_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:666</code>). Takes one class argument <code>U : Class</code>.</p>",
+   "Powerful(U) \226\159\183 \226\136\128(x\226\136\136U)(\240\157\146\171(x) \226\136\136 U)",
+   [("../manual.html#label-powerful-class", "Definition 3.44: Powerful class (#label-powerful-class)"), ("universe-pred.html", "Universe Predicate universe (TpUniverse)")]),
+
+  ("pairful-pred.html", "Pairful", "\\mathrm{Pairful}", "Pair-Closed Class Predicate (Pairful, AST Constructor: TpPairful)", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
+   "Unary predicate <code>Pairful(U) \226\159\183 \226\136\128(x\226\136\136U)\226\136\128(y\226\136\136U)({x,y} \226\136\136 U)</code> asserting closure under unordered pairs (Entry 3.45).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpPairful of 'Class_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:667</code>). Takes one class argument <code>U : Class</code>.</p>",
+   "Pairful(U) \226\159\183 \226\136\128(x\226\136\136U)\226\136\128(y\226\136\136U)({x,y} \226\136\136 U)",
+   [("../manual.html#label-pairful-class", "Definition 3.45: Pairful class (#label-pairful-class)"), ("universe-pred.html", "Universe Predicate universe (TpUniverse)")]),
+
+  ("tight-pred.html", "Tight", "\\mathrm{Tight}", "Replacement-Closed Class Predicate (Tight, AST Constructor: TpTight)", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
+   "Unary predicate <code>Tight(U)</code> asserting closure of <code>U</code> under images of class-functions (Entry 3.46).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpTight of 'Class_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:668</code>). Takes one class argument <code>U : Class</code>.</p>",
+   "Tight(U) \226\159\183 \226\136\128(f:Class)((f is a class-function) \226\134\146 \226\136\128(x\226\136\136U)((x\226\138\134Dom(f)) \226\134\146 (f[x]\226\136\136U)))",
+   [("../manual.html#label-tight-class", "Definition 3.46: Tight class (#label-tight-class)"), ("universe-pred.html", "Universe Predicate universe (TpUniverse)")]),
+
+  ("universe-pred.html", "universe", "\\mathrm{universe}", "Grothendieck-Tarski Universe Predicate (universe, AST Constructor: TpUniverse)", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
+   "Unary predicate <code>(U is a universe) \226\159\183 (Tr(U) \226\136\167 Hereditary(U) \226\136\167 Powerful(U) \226\136\167 Pairful(U) \226\136\167 Tight(U))</code> (Entries 3.67\226\128\1473.68).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpUniverse of 'Class_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:663</code>). Takes one class argument <code>U : Class</code>.</p>",
+   "(U is a universe) \226\159\183 (Tr(U) \226\136\167 Hereditary(U) \226\136\167 Powerful(U) \226\136\167 Pairful(U) \226\136\167 Tight(U))",
+   [("../manual.html#label-definition-of-a-universe", "Definition 3.67: Definition of a universe (#label-definition-of-a-universe)"), ("../manual.html#label-axiom-of-universes", "Axiom 3.68: Axiom of universes (#label-axiom-of-universes)")]),
+
+  ("mark-op.html", "mark", "\\mathrm{mark}", "Dunaev Class-List Tagging Functional Symbol (mark, Entry 3.50)", "Functional Symbol (Binary Class Operator)", "Class \195\151 Class \226\134\146 Class",
+   "Binary functional symbol <code>mark(A, n) = ({{0, n}} \226\136\170 {({{{a}}, n}:Class) | a \226\136\136 A})</code> tagging elements of arbitrary class <code>A</code> with index <code>n</code> so proper classes can be paired (Entry 3.50).",
+   "<p><strong>SML AST Constructor:</strong> Defined binary class operator in Entry 3.50 (<code>Mark_def_entry</code>). Takes two class arguments <code>(A : Class, n : Class)</code>.</p>",
+   "mark(A, n) = ({{0, n}} \226\136\170 {({{{a}}, n}:Class) | a \226\136\136 A})",
+   [("../manual.html#label-marking-a-class", "Definition 3.50: Marking a class (#label-marking-a-class)"), ("opair-op.html", "Ordered Pair (A,B) (CpOPair)"), ("pr1-op.html", "First Projection pr1 (Entry 3.76)")]),
+
+  ("pr1-op.html", "pr1", "\\mathrm{pr}_1", "First Class-Pair Projection Functional Symbol (pr1, Entry 3.76)", "Functional Symbol (Unary Class Operator)", "Class \226\134\146 Class",
+   "Unary functional symbol <code>pr1(L) = {a | ({{{a}}, 1} \226\136\136 L)}</code> extracting the first component of a Dunaev class-pair (Entries 3.76, 3.78).",
+   "<p><strong>SML AST Constructor:</strong> Defined unary class operator in Entry 3.76 (<code>Pr1_def_entry</code>). Takes one class argument <code>L : Class</code>.</p>",
+   "pr1((A, B)) = A",
+   [("../manual.html#label-first-projection-of-a-class-pair", "Definition 3.76: First projection (#label-first-projection-of-a-class-pair)"), ("../manual.html#label-first-projection-correctness", "Theorem 3.78: First projection correctness (#label-first-projection-correctness)"), ("pr2-op.html", "Second Projection pr2 (Entry 3.77)")]),
+
+  ("pr2-op.html", "pr2", "\\mathrm{pr}_2", "Second Class-Pair Projection Functional Symbol (pr2, Entry 3.77)", "Functional Symbol (Unary Class Operator)", "Class \226\134\146 Class",
+   "Unary functional symbol <code>pr2(L) = {b | ({{{b}}, 2} \226\136\136 L)}</code> extracting the second component of a Dunaev class-pair (Entries 3.77, 3.79).",
+   "<p><strong>SML AST Constructor:</strong> Defined unary class operator in Entry 3.77 (<code>Pr2_def_entry</code>). Takes one class argument <code>L : Class</code>.</p>",
+   "pr2((A, B)) = B",
+   [("../manual.html#label-second-projection-of-a-class-pair", "Definition 3.77: Second projection (#label-second-projection-of-a-class-pair)"), ("../manual.html#label-second-projection-correctness", "Theorem 3.79: Second projection correctness (#label-second-projection-correctness)"), ("pr1-op.html", "First Projection pr1 (Entry 3.76)")]),
+
+  ("ind-pred.html", "Ind", "\\mathrm{Ind}", "Successor-Inductive Class Predicate (Ind, AST Constructor: TpInd)", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
+   "Unary predicate <code>Ind(X) \226\159\183 ((\226\136\133\226\136\136X) \226\136\167 \226\136\128(a:Class)((a\226\136\136X)\226\134\146((a\226\136\170{a})\226\136\136X)))</code> expressing the narrowest Peano successor-inductive property (Entry 3.54).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpInd of 'Class_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:669</code>). Takes one class argument <code>X : Class</code>.</p>",
+   "Ind(X) \226\159\183 ((\226\136\133 \226\136\136 X) \226\136\167 \226\136\128(a:Class)((a \226\136\136 X) \226\134\146 ((a \226\136\170 {a}) \226\136\136 X)))",
+   [("../manual.html#label-definition-of-inductive-class", "Definition 3.54: Definition of inductive class (#label-definition-of-inductive-class)"), ("omega-const.html", "Smallest Inductive Ordinal \207\137 (CpOmega)")]),
+
+  ("omega-const.html", "\207\137  /  Nat", "\\omega", "Smallest Successor-Inductive Ordinal Constant (\207\137, AST Constructor: CpOmega)", "Functional Symbol (0-ary Class Constant)", "Class",
+   "0-ary class constant <code>\207\137</code> defined as the intersection of all successor-inductive classes <code>Q</code> (Entry 3.55), making <code>\207\137</code> both the smallest successor-inductive ordinal and the <code>\226\138\134</code>-minimal successor-inductive class.",
+   "<p><strong>SML AST Constructor:</strong> <code>HC CpOmega</code> in <code>Class_p</code> (<code>typetheory.ML:558</code>). 0-ary constant taking no arguments.</p>",
+   "\226\136\128(x:Class)((x \226\136\136 \207\137) \226\159\183 \226\136\128(Q:Class)(Ind(Q) \226\134\146 (x \226\136\136 Q)))",
+   [("../manual.html#label-definition-of-omega", "Definition 3.55: Definition of omega (#label-definition-of-omega)"), ("../manual.html#label-axiom-of-infinity", "Axiom 3.56: Axiom of infinity (#label-axiom-of-infinity)"), ("ind-pred.html", "Inductive Predicate Ind (TpInd)")]),
+
+  ("class-if-then-else.html", "IF \240\157\155\153 THEN A ELSE B FI", "\\mathrm{IF}\\;\\psi\\;\\mathrm{THEN}\\;A\\;\\mathrm{ELSE}\\;B\\;\\mathrm{FI}", "Class Conditional Functional Symbol (IF..THEN..ELSE..FI, AST Constructor: CpIf)", "Functional Symbol (3-ary Mixfix Class Operator)", "Bool/Fm \195\151 Class \195\151 Class \226\134\146 Class",
+   "3-ary mixfix class conditional <code>IF \240\157\155\153 THEN A ELSE B FI</code> defined by class comprehension (Entry 3.21). Clicking any of <code>IF</code>, <code>THEN</code>, <code>ELSE</code>, or <code>FI</code> navigates to this single symbol page.",
+   "<p><strong>SML AST Constructor:</strong> <code>HC (CpIf of ('Truth_EXP * 'Class_EXP * 'Class_EXP))</code> in <code>Class_p</code> (<code>typetheory.ML:562</code>). Takes 3 arguments: condition <code>\240\157\155\153 : Fm/Bool</code>, true-branch <code>A : Class</code>, and false-branch <code>B : Class</code>.</p>",
+   "\226\159\166IF \226\159\166\240\157\155\153\226\159\167 THEN A ELSE B FI\226\159\167 = {\226\166\131v\226\166\132 | (\226\159\166\240\157\155\153\226\159\167 \226\136\167 (\226\166\131v\226\166\132\226\136\136A)) \226\136\168 ((\194\172\226\159\166\240\157\155\153\226\159\167) \226\136\167 (\226\166\131v\226\166\132\226\136\136B))}",
+   [("../manual.html#label-conditional-operator", "Definition 3.21: Conditional operator (#label-conditional-operator)"), ("simple-if.html", "Polymorphic Conditional simple_if (Entry 3.22)"), ("conditionals-if-dep.html", "Dependent Conditional " ^ sIfDep ^ " (Entry 3.23)")]),
+
+  ("simple-if.html", "simple_if", "\\mathrm{simple\\_if}", "Polymorphic Non-Dependent Conditional Functional Symbol (simple_if, AST Constructor: EIf)", "Functional Symbol (Polymorphic Conditional Operator)", "(T : Type) \195\151 Bool \195\151 T \195\151 T \226\134\146 T",
+   "Polymorphic non-dependent conditional <code>simple_if(T\226\130\145, b, t\226\130\129, t\226\130\130)</code> returning <code>t\226\130\129</code> when <code>b = \226\138\164</code> and <code>t\226\130\130</code> when <code>b = \226\138\165</code> (Entry 3.22).",
+   "<p><strong>SML AST Constructor:</strong> <code>EIf of (UCol * 'Truth_EXP * 'a * 'a)</code> in <code>typetheory.ML:806</code>. Takes target type <code>T\226\130\145 : Type</code>, boolean condition <code>b : Bool</code>, and branches <code>t\226\130\129, t\226\130\130 : T\226\130\145</code>.</p>",
+   "(simple_if(T\226\130\145, \226\138\164, t\226\130\129, t\226\130\130) = t\226\130\129) \226\136\167 (simple_if(T\226\130\145, \226\138\165, t\226\130\129, t\226\130\130) = t\226\130\130)",
+   [("../manual.html#label-simple-conditional", "Axiom 3.22: Simple conditional (#label-simple-conditional)"), ("conditionals-if-dep.html", "Dependent Conditional " ^ sIfDep ^ " (Entry 3.23)")]),
+
+  ("let-binder.html", "let v = t in \226\159\166\240\157\155\151\226\159\167", "\\mathbf{let}\\;v = t\\;\\mathbf{in}\\;\\varphi", "Explicit Substitution / Let-Binding Operator (let..in, AST Constructor: ELet)", "Binder (Explicit Substitution Operator)", "(v : Variable) \195\151 (t : A) \195\151 B \226\134\146 B",
+   "Explicit substitution binder <code>let v = t in \226\159\166\240\157\155\151\226\159\167</code> binding variable <code>v</code> to value <code>t</code> inside <code>\240\157\155\151</code> (Entry 4.01).",
+   "<p><strong>SML AST Constructor:</strong> <code>ELet of (UCol * UCol * 'a * 'b LBound_id)</code> in <code>typetheory.ML:804</code>. <strong>Classification:</strong> Binder. Both <code>let</code> and <code>in</code> resolve to this explicit substitution binder.</p>",
+   "\226\136\128(v:Variable)((\240\157\152\158, G \226\138\162 \226\128\185let \226\166\131v\226\166\132 = \226\159\166t\226\159\167 in \226\159\166\240\157\155\151\226\159\167\226\128\186) \226\159\183 (\240\157\152\158, G \226\138\162 \226\166\135\226\166\131v\226\166\132 \226\134\146 t\226\166\136\240\157\155\151))",
+   [("../manual.html#label-explicit-substitution", "Axiom 4.01: Explicit substitution (#label-explicit-substitution)"), ("hygiene-ffi-fv.html", "Free-For-Instantiation Guard FFI")]),
+
+  ("in-let-kw.html", "in  (let v = t in e)", "\\mathbf{in}", "Body Delimiter of Explicit Substitution Binder (let v = t in e, AST Constructor: ELet)", "Binder Delimiter (Part of Explicit Substitution ELet)", "(v : Variable) \195\151 (t : A) \195\151 B \226\134\146 B",
+   "Keyword <code>in</code> separating the variable binding <code>v = t</code> from the body expression in <code>let v = t in e</code> (Entry 4.01). Note: set membership is always written with the Unicode symbol <code>\226\136\136</code> (<a href=\"in-pred.html\" class=\"sym-link\"><code>symbols/in-pred.html</code></a>).",
+   "<p><strong>SML AST Constructor:</strong> Part of <code>ELet</code> in <code>typetheory.ML:804</code>. See <a href=\"let-binder.html\" class=\"sym-link\">Explicit Substitution Binder <code>let v = t in e</code></a>.</p>",
+   "let v = t in \240\157\155\151",
+   [("let-binder.html", "Explicit Substitution Binder let..in (ELet)"), ("../manual.html#label-explicit-substitution", "Axiom 4.01: Explicit substitution (#label-explicit-substitution)")]),
+
+  ("fst-op.html", "fst", "\\mathrm{fst}", "Dependent Pair First Projection Functional Symbol (fst, Entry 3.37)", "Functional Symbol (Unary Projection Operator)", "\206\163(x:A), B(x) \226\134\146 A",
+   "First projection functional symbol <code>fst(p)</code> for dependent pairs in <code>\206\163(x:A), B(x)</code>.",
+   "<p><strong>SML AST Constructor:</strong> Projection on dependent sum <code>\206\163</code> (Entry 3.37) and Dunaev class-pair <code>pr1</code> (Entry 3.76).</p>",
+   "fst((a, b)) = a",
+   [("sigma-binder.html", "Dependent Sum \206\163 (Entry 3.37)"), ("pr1-op.html", "Class-Pair First Projection pr1 (Entry 3.76)")]),
+
+  ("snd-op.html", "snd", "\\mathrm{snd}", "Dependent Pair Second Projection Functional Symbol (snd, Entry 3.37)", "Functional Symbol (Unary Projection Operator)", "p : \206\163(x:A), B(x) \226\134\146 B(fst(p))",
+   "Second projection functional symbol <code>snd(p)</code> for dependent pairs in <code>\206\163(x:A), B(x)</code>.",
+   "<p><strong>SML AST Constructor:</strong> Projection on dependent sum <code>\206\163</code> (Entry 3.37) and Dunaev class-pair <code>pr2</code> (Entry 3.77).</p>",
+   "snd((a, b)) = b",
+   [("sigma-binder.html", "Dependent Sum \206\163 (Entry 3.37)"), ("pr2-op.html", "Class-Pair Second Projection pr2 (Entry 3.77)")])
 ];
+
+(* Kernel AST Constructor, Arguments, Binder Classification, and Defining Entry Title Matchers for Personal Symbol Pages *)
+fun symbol_page_kernel_metadata slug =
+  case slug of
+      "class-comprehension.html" =>
+        ("HC (CpKappa of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML:554]",
+         "1. Bound variable x : Variable (default type Class, never Set); 2. Formula matrix \240\157\155\151 : Fm (= Bool.Expression)",
+         "YES \226\128\148 Variable-Binding Class-Forming Functional Symbol (Binder). All three tokens '{', '|', and '}' in { x | \240\157\155\151 } link to this single symbol page.",
+         ["Class comprehension"])
+    | "impl-conn.html" =>
+        ("HP (TpImpl of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML:651]",
+         "1. Antecedent formula \240\157\155\130 : Fm; 2. Consequent formula \240\157\155\131 : Fm",
+         "No \226\128\148 Binary Logical Connective (Truth-Functional Symbol)",
+         ["A01", "A02", "Modus Ponens"])
+    | "iff-conn.html" =>
+        ("HP (TpIff of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML:652]",
+         "1. Left formula \240\157\155\130 : Fm; 2. Right formula \240\157\155\131 : Fm",
+         "No \226\128\148 Binary Logical Connective (Logical Equivalence)",
+         ["Extensionality", "Intensionality"])
+    | "and-conn.html" =>
+        ("HP (TpAnd of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML:653]",
+         "1. Left conjunct \240\157\155\130 : Fm; 2. Right conjunct \240\157\155\131 : Fm",
+         "No \226\128\148 Binary Logical Connective (Conjunction)",
+         ["A03", "A04", "A05"])
+    | "or-conn.html" =>
+        ("HP (TpOr of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML:654]",
+         "1. Left disjunct \240\157\155\130 : Fm; 2. Right disjunct \240\157\155\131 : Fm",
+         "No \226\128\148 Binary Logical Connective (Disjunction)",
+         ["A06", "A07", "A08"])
+    | "neg-conn.html" =>
+        ("HP (TpNeg of 'Truth_EXP)  [in datatype Truth_p, typetheory.ML:650]",
+         "1. Negated formula \240\157\155\130 : Fm",
+         "No \226\128\148 Unary Logical Connective (Negation)",
+         ["A09", "A10", "A12"])
+    | "top-const.html" =>
+        ("HP TpTop  [in datatype Truth_p, typetheory.ML:649]",
+         "0-ary constant (no arguments)",
+         "No \226\128\148 0-ary Logical Constant (Verum / Truth)",
+         ["A13 (Truth of Top)"])
+    | "bot-const.html" =>
+        ("HP TpBot  [in datatype Truth_p, typetheory.ML:648]",
+         "0-ary constant (no arguments)",
+         "No \226\128\148 0-ary Logical Constant (Falsum / Absurdity)",
+         ["A11"])
+    | "forall-binder.html" =>
+        ("HP (TpFora of (UCol * 'Truth_AFUNEX))  [in datatype Truth_p, typetheory.ML:655]",
+         "1. Domain conglomerate A : UCol (default Class); 2. Bound variable x : Variable; 3. Body \240\157\155\151 : Fm",
+         "YES \226\128\148 Universal Quantifier Binder (and bounded macro \226\136\128(x\226\136\136Y),\240\157\155\151)",
+         ["Forall instantiation", "Forall abstraction"])
+    | "exists-binder.html" =>
+        ("HP (TpExis of (UCol * 'Truth_AFUNEX))  [in datatype Truth_p, typetheory.ML:656]",
+         "1. Domain conglomerate A : UCol (default Class); 2. Bound variable x : Variable; 3. Body \240\157\155\151 : Fm",
+         "YES \226\128\148 Existential Quantifier Binder (and bounded macro \226\136\131(x\226\136\136Y),\240\157\155\151)",
+         ["Non-emptiness of a type", "Exists instantiation", "Exists abstraction"])
+    | "uniq-binder.html" =>
+        ("HP (TpUniq of (UCol * 'Truth_AFUNEX))  [in datatype Truth_p, typetheory.ML:657]",
+         "1. Domain conglomerate A : UCol; 2. Bound variable v : Variable; 3. Body \240\157\155\151 : Fm",
+         "YES \226\128\148 At-Most-One Uniqueness Binder",
+         ["Definition of uniqueness quantifier"])
+    | "exists-uniq-binder.html" =>
+        ("HP (TpExisUniq of (UCol * 'Truth_AFUNEX))  [in datatype Truth_p, typetheory.ML:658]",
+         "1. Domain conglomerate A : UCol; 2. Bound variable v : Variable; 3. Body \240\157\155\151 : Fm",
+         "YES \226\128\148 Unique Existence Quantifier Binder",
+         ["Definition of unique existence quantifier"])
+    | "iota-binder.html" =>
+        ("HC (CpIota of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML:573]",
+         "1. Bound variable x : Variable (type Class); 2. Defining formula \240\157\155\151 : Fm",
+         "YES \226\128\148 Definite Description Binder",
+         ["Definition of unique existence quantifier"])
+    | "eps-binder.html" =>
+        ("HC (CpEps of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML:572]",
+         "1. Bound variable x : Variable (type Class); 2. Matrix formula \240\157\155\151 : Fm",
+         "YES \226\128\148 Hilbert Indefinite Choice / Tau Binder",
+         ["Global choice"])
+    | "lambda-binder.html" =>
+        ("EFun of (UCol * 'a LBound_id)  [in datatype EXP, typetheory.ML:802]",
+         "1. Domain type A : UCol; 2. Bound variable x : Variable; 3. Body term t(x)",
+         "YES \226\128\148 Function / Class-Family Abstraction Binder",
+         ["Value of a lambda-function", "Dependent product"])
+    | "sigma-binder.html" =>
+        ("Sigma_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML:3.37]",
+         "1. Set-and-class-valued family B : Family (or bound variable a : A and family B(a))",
+         "YES \226\128\148 Dependent Sum Binder / Conglomerate Type Constructor",
+         ["Dependent sum"])
+    | "pi-binder.html" =>
+        ("Pi_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML:3.38]",
+         "1. Set-and-class-valued family B : Family (or bound variable a : A and family B(a))",
+         "YES \226\128\148 Dependent Product Binder / Conglomerate Type Constructor",
+         ["Dependent product"])
+    | "in-pred.html" =>
+        ("HP (TpIn of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML:659]",
+         "1. Element class term x : Class; 2. Container class term Y : Class",
+         "No \226\128\148 Primitive Binary Predicate Symbol (Undefinable Set/Class Membership)",
+         ["Class comprehension", "Definition of a set", "Extensionality"])
+    | "eq-pred.html" =>
+        ("HP (TpEq of (UCol * 'a * 'a))  [in datatype Truth_p, typetheory.ML:660]",
+         "1. Sort A : UCol; 2. Left term X : A; 3. Right term Y : A",
+         "No \226\128\148 Binary Identity Predicate Symbol",
+         ["Left soundness of =", "Right soundness of =", "Extensionality", "Intensionality"])
+    | "sub-pred.html" =>
+        ("HP (TpSub of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML:679]",
+         "1. Subclass X : Class; 2. Superclass Y : Class",
+         "No \226\128\148 Defined Binary Predicate Symbol (Subclass Inclusion)",
+         ["Definition of subset"])
+    | "set-pred.html" =>
+        ("HP (TpSet of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:661]",
+         "1. Class term X : Class",
+         "No \226\128\148 Defined Unary Predicate Symbol (Sethood)",
+         ["Definition of a set"])
+    | "proper-pred.html" =>
+        ("HP (TpProper of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:662]",
+         "1. Class term K : Class",
+         "No \226\128\148 Defined Unary Predicate Symbol (Proper Class)",
+         ["Definition of a proper class"])
+    | "emptyset-const.html" =>
+        ("HC CpEmptySet  [in datatype Class_p, typetheory.ML:555]",
+         "0-ary constant (no arguments)",
+         "No \226\128\148 Defined 0-ary Functional Symbol (Empty Set Constant)",
+         ["Definition of the empty set", "Axiom of empty set"])
+    | "universal-class-const.html" =>
+        ("HC CpSets  [in datatype Class_p, typetheory.ML:556]",
+         "0-ary constant (no arguments)",
+         "No \226\128\148 Defined 0-ary Functional Symbol (Universal Class of All Sets)",
+         ["Definition of the class of all sets"])
+    | "power-op.html" =>
+        ("HC (CpPower of 'Class_EXP)  [in datatype Class_p, typetheory.ML:559]",
+         "1. Class term X : Class",
+         "No \226\128\148 Unary Functional Symbol (Powerclass / Powerset Operator)",
+         ["Axiom of power set", "Definition of the exponent of a class"])
+    | "trans-pred.html" =>
+        ("HP (TpTrans of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:664]",
+         "1. Class term X : Class",
+         "No \226\128\148 Defined Unary Predicate Symbol (Transitive Class)",
+         ["Definition of transitive class"])
+    | "ord-pred.html" =>
+        ("HP (TpOrd of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:670]",
+         "1. Class term X : Class",
+         "No \226\128\148 Defined Unary Predicate Symbol (Ordinal Class)",
+         ["Definition of ordinal"])
+    | "on-const.html" =>
+        ("HC CpOn  [in datatype Class_p, typetheory.ML:557]",
+         "0-ary constant (no arguments)",
+         "No \226\128\148 Defined 0-ary Functional Symbol (Class of All Ordinals)",
+         ["Definition of On"])
+    | "bigunion-op.html" =>
+        ("HC (CpUnion of 'Class_EXP)  [in datatype Class_p, typetheory.ML:570]",
+         "1. Class family X : Class",
+         "No \226\128\148 Unary Functional Symbol (Unary Union)",
+         ["Axiom of union", "Definition of union"])
+    | "biginter-op.html" =>
+        ("HC (CpInter of 'Class_EXP)  [in datatype Class_p, typetheory.ML:569]",
+         "1. Class family X : Class",
+         "No \226\128\148 Unary Functional Symbol (Unary Intersection)",
+         ["Definition of intersection"])
+    | "binunion-op.html" =>
+        ("HC (CpBinUnion of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML:568]",
+         "1. Left class A : Class; 2. Right class B : Class",
+         "No \226\128\148 Binary Functional Symbol (Binary Union)",
+         ["Binary union"])
+    | "bininter-op.html" =>
+        ("HC (CpBinInter of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML:567]",
+         "1. Left class A : Class; 2. Right class B : Class",
+         "No \226\128\148 Binary Functional Symbol (Binary Intersection)",
+         ["Binary intersection"])
+    | "dom-op.html" =>
+        ("HC (CpDom of 'Class_EXP)  [in datatype Class_p, typetheory.ML:560]",
+         "1. Relation/family class F : Class",
+         "No \226\128\148 Unary Functional Symbol (Domain Operator)",
+         ["Definition of domain"])
+    | "valof-op.html" =>
+        ("HC (CpValOf of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML:566]",
+         "1. Relation/function class F : Class; 2. Argument class x : Class",
+         "No \226\128\148 Binary Functional Symbol (Function/Relation Evaluation)",
+         ["Value of a function at a point"])
+    | "image-op.html" =>
+        ("HC (CpImage of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML:563]",
+         "1. Relation/function class f : Class; 2. Subdomain class A : Class",
+         "No \226\128\148 Binary Functional Symbol (Class Image Operator)",
+         ["Image of a class"])
+    | "singleton-op.html" =>
+        ("HC (CpSingleton of 'Class_EXP)  [in datatype Class_p, typetheory.ML:561]",
+         "1. Element class a : Class",
+         "No \226\128\148 Unary Mixfix Functional Symbol (Singleton {a})",
+         ["Singleton"])
+    | "singleton-pred.html" =>
+        ("HP (TpSingleton of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:672]",
+         "1. Class term X : Class",
+         "No \226\128\148 Unary Predicate Symbol (Singleton Property)",
+         ["Definition of a singleton"])
+    | "upair-op.html" =>
+        ("HC (CpUPair of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML:564]",
+         "1. First element a : Class; 2. Second element b : Class",
+         "No \226\128\148 Binary Mixfix Functional Symbol (Unordered Pair {a, b})",
+         ["Axiom of pairing", "Unordered pair"])
+    | "opair-op.html" =>
+        ("HC (CpOPair of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML:565]",
+         "1. First component A : Class; 2. Second component B : Class",
+         "No \226\128\148 Binary Mixfix Functional Symbol (Dunaev Ordered Class-Pair (A, B))",
+         ["Ordered pair of classes"])
+    | "set-valued-pred.html" =>
+        ("HP (TpSetValued of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:675]",
+         "1. Relation class F : Class",
+         "No \226\128\148 Unary Predicate Symbol",
+         ["Set-valued relation"])
+    | "concentrated-pred.html" =>
+        ("HP (TpConcentrated of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:673]",
+         "1. Relation class F : Class",
+         "No \226\128\148 Unary Predicate Symbol",
+         ["Concentrated set values"])
+    | "flat-pred.html" =>
+        ("HP (TpFlat of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:672]",
+         "1. Relation class F : Class",
+         "No \226\128\148 Unary Predicate Symbol",
+         ["Flat proper values"])
+    | "family-pred.html" =>
+        ("HP (TpFamily of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:674]",
+         "1. Relation class F : Class",
+         "No \226\128\148 Unary Predicate Symbol (Set-and-Class-Valued Family)",
+         ["Definition of a family"])
+    | "class-func-pred.html" =>
+        ("HP (TpClassFunc of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:676]",
+         "1. Family class F : Class",
+         "No \226\128\148 Unary Predicate Symbol (Class-Function)",
+         ["Definition of a class-function"])
+    | "injective-pred.html" =>
+        ("HP (TpInjective of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:677]",
+         "1. Class-function f : Class",
+         "No \226\128\148 Unary Predicate Symbol (Injectivity)",
+         ["Injective class-function"])
+    | "func-pred.html" =>
+        ("HP (TpFunc of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:678]",
+         "1. Class-function f : Class",
+         "No \226\128\148 Unary Predicate Symbol (Set-Sized Function)",
+         ["Definition of a function"])
+    | "semi-singleton-pred.html" =>
+        ("SemiSingleton_def_entry  [Defined Unary Predicate, entries.ML:3.34]",
+         "1. Class X : Class",
+         "No \226\128\148 Unary Predicate Symbol",
+         ["Semi-singleton"])
+    | "sss-pred.html" =>
+        ("Sss_def_entry  [Defined Binary Predicate, entries.ML:3.35]",
+         "1. Subclass s : Class; 2. Target class t : Class",
+         "No \226\128\148 Binary Predicate Symbol",
+         ["Semi-singleton subclass", "Value of a lambda-function"])
+    | "card-leq-pred.html" =>
+        ("HP (TpLessEq of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML:681]",
+         "1. Domain class A : Class; 2. Codomain class B : Class",
+         "No \226\128\148 Binary Predicate Symbol (Cardinality Injection Preorder)",
+         ["Cardinality comparison"])
+    | "card-lt-pred.html" =>
+        ("HP (TpLess of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML:680]",
+         "1. Smaller class A : Class; 2. Larger class B : Class",
+         "No \226\128\148 Binary Predicate Symbol (Strict Cardinality Order)",
+         ["Strict cardinality comparison"])
+    | "card-op.html" =>
+        ("HC (CpCard of 'Class_EXP)  [in datatype Class_p, typetheory.ML:571]",
+         "1. Class C : Class",
+         "No \226\128\148 Unary Mixfix Functional Symbol (Initial Ordinal Cardinality |C|)",
+         ["Cardinality of a class"])
+    | "card-pred.html" =>
+        ("HP (TpCard of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:671]",
+         "1. Class K : Class",
+         "No \226\128\148 Unary Predicate Symbol (Cardinal Class)",
+         ["Definition of a cardinal"])
+    | "hereditary-pred.html" =>
+        ("HP (TpHereditary of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:665]",
+         "1. Class U : Class",
+         "No \226\128\148 Unary Predicate Symbol",
+         ["Hereditary class"])
+    | "powerful-pred.html" =>
+        ("HP (TpPowerful of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:666]",
+         "1. Class U : Class",
+         "No \226\128\148 Unary Predicate Symbol",
+         ["Powerful class"])
+    | "pairful-pred.html" =>
+        ("HP (TpPairful of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:667]",
+         "1. Class U : Class",
+         "No \226\128\148 Unary Predicate Symbol",
+         ["Pairful class"])
+    | "tight-pred.html" =>
+        ("HP (TpTight of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:668]",
+         "1. Class U : Class",
+         "No \226\128\148 Unary Predicate Symbol",
+         ["Tight class"])
+    | "universe-pred.html" =>
+        ("HP (TpUniverse of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:663]",
+         "1. Class U : Class",
+         "No \226\128\148 Unary Predicate Symbol (Grothendieck-Tarski Universe)",
+         ["Definition of a universe", "Axiom of universes"])
+    | "mark-op.html" =>
+        ("Mark_def_entry  [Defined Binary Functional Symbol, entries.ML:3.50]",
+         "1. Class A : Class; 2. Index ordinal n : Class",
+         "No \226\128\148 Binary Functional Symbol (Dunaev Class-List Tagging)",
+         ["Marking a class"])
+    | "pr1-op.html" =>
+        ("Pr1_def_entry  [Defined Unary Functional Symbol, entries.ML:3.76]",
+         "1. Dunaev class-pair L : Class",
+         "No \226\128\148 Unary Functional Symbol (First Class-Pair Projection)",
+         ["First projection of a class-pair", "First projection correctness"])
+    | "pr2-op.html" =>
+        ("Pr2_def_entry  [Defined Unary Functional Symbol, entries.ML:3.77]",
+         "1. Dunaev class-pair L : Class",
+         "No \226\128\148 Unary Functional Symbol (Second Class-Pair Projection)",
+         ["Second projection of a class-pair", "Second projection correctness"])
+    | "ind-pred.html" =>
+        ("HP (TpInd of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:669]",
+         "1. Class X : Class",
+         "No \226\128\148 Unary Predicate Symbol (Narrowest Peano Successor-Inductive Class)",
+         ["Definition of inductive class"])
+    | "omega-const.html" =>
+        ("HC CpOmega  [in datatype Class_p, typetheory.ML:558]",
+         "0-ary constant (no arguments)",
+         "No \226\128\148 0-ary Functional Symbol (Smallest Successor-Inductive Ordinal \207\137)",
+         ["Definition of omega", "Axiom of infinity", "Omega is inductive"])
+    | "class-if-then-else.html" =>
+        ("HC (CpIf of ('Truth_EXP * 'Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML:562]",
+         "1. Condition \240\157\155\153 : Fm/Bool; 2. Then-class A : Class; 3. Else-class B : Class",
+         "No \226\128\148 3-ary Mixfix Functional Symbol (All tokens IF, THEN, ELSE, FI link here)",
+         ["Conditional operator"])
+    | "simple-if.html" =>
+        ("EIf of (UCol * 'Truth_EXP * 'a * 'a)  [in datatype EXP, typetheory.ML:806]",
+         "1. Target type T\226\130\145 : Type; 2. Condition b : Bool; 3. True branch t\226\130\129 : T\226\130\145; 4. False branch t\226\130\130 : T\226\130\145",
+         "No \226\128\148 4-ary Polymorphic Functional Symbol",
+         ["Simple conditional"])
+    | "conditionals-if-dep.html" =>
+        ("EIfDep / ifDep_axm_entry  [Dependent Conditional, foundations.ML / entries.ML:3.23]",
+         "1. Type family T\226\130\145 : Bool \226\134\146 Type; 2. Condition b : Bool; 3. True branch t\226\130\129 : \226\159\166T\226\130\145(\226\138\164)\226\159\167; 4. False branch t\226\130\130 : \226\159\166T\226\130\145(\226\138\165)\226\159\167",
+         "No \226\128\148 Dependent Conditional Functional Symbol",
+         ["Dependent conditional", "Simple conditional", "Conditional operator"])
+    | "let-binder.html" =>
+        ("ELet of (UCol * UCol * 'a * 'b LBound_id)  [in datatype EXP, typetheory.ML:804]",
+         "1. Bound variable v : Variable; 2. Substituend term t : A; 3. Body expression \240\157\155\151 : B",
+         "YES \226\128\148 Explicit Substitution Binder (let v = t in \240\157\155\151)",
+         ["Explicit substitution"])
+    | "in-let-kw.html" =>
+        ("ELet of (UCol * UCol * 'a * 'b LBound_id)  [in datatype EXP, typetheory.ML:804]",
+         "Delimiter separating binding v = t from body \240\157\155\151 in let v = t in \240\157\155\151",
+         "YES \226\128\148 Part of Explicit Substitution Binder (ELet)",
+         ["Explicit substitution"])
+    | "enc.html" =>
+        ("HC (CpEnc of (UCol * 'a))  [in datatype Class_p, typetheory.ML:574]",
+         "1. Syntactic sort A.Expression; 2. Syntactic term u : A.Expression",
+         "No \226\128\148 Primitive Metatheoretic Functional Symbol (G\195\182del-Dunaev Encoding)",
+         ["Conditional operator", "Generalisation"])
+    | "hygiene-ffi-fv.html" =>
+        ("HC (CpFV of (UCol * 'a)), HC (CpCtxFV of 'Ctx_EXP), HP (TpFFI of (UCol * 'a * 'Variable_EXP * 'Truth_Expression_EXP))  [typetheory.ML:575-576, 683]",
+         "FV: 1. Expression e : A.Expression; FFI: 1. Term t : X.Expression, 2. Variable x : Variable, 3. Formula \240\157\155\151 : Fm",
+         "No \226\128\148 Primitive Syntactic Hygiene Functional & Predicate Symbols",
+         ["Forall instantiation", "Conditional operator", "Class comprehension"])
+    | "turnstile-derivability.html" =>
+        ("HP (TpHolds of ('Theory_EXP * 'Ctx_EXP * 'Truth_Expression_EXP))  [in datatype Truth_p, typetheory.ML:682]",
+         "1. Formal theory \240\157\152\158 : Theory; 2. Hypothesis context \206\147 : Ctx; 3. Formula \240\157\155\151 : Fm",
+         "No \226\128\148 Ternary Metatheoretic Derivability Predicate Symbol (\240\157\152\158, \206\147 \226\138\162 \240\157\155\151)",
+         ["Soundness of F", "Explicit substitution", "Generalisation", "CoNecessitation"])
+    | _ =>
+        ("Kernel AST Symbol / Sort Constructor in typetheory.ML (Class_p / Truth_p / EXP / UCol)",
+         "Typed arguments as specified by the Signature / Sort field above",
+         if String.isSubstring "Binder" slug orelse slug = "binders.html" then
+           "YES \226\128\148 Variable-Binding Operator (Binder)"
+         else
+           "See Category & Signature above",
+         []);
+
+fun find_matching_kernel_entries [] = []
+  | find_matching_kernel_entries wanted_titles =
+      List.filter (fn ((_, title, _, _, _, _), _) =>
+        let val clean_t = clean_plain_text title
+        in List.exists (fn w => clean_t = w) wanted_titles end
+      ) all_kernel_entries;
 
 fun render_personal_symbol_page (slug, sym_uni, sym_ltx, title, category, sig_str, summary, body_html, example_uni, related_links) =
   let
@@ -517,6 +1309,46 @@ fun render_personal_symbol_page (slug, sym_uni, sym_ltx, title, category, sig_st
       "../",
       false
     )
+    val (ast_ctor, ctor_args, binder_status, wanted_titles) = symbol_page_kernel_metadata slug
+    val matching_entries = find_matching_kernel_entries wanted_titles
+    val ml_label_links_html =
+      case matching_entries of
+          [] => "<em>See Related Symbols &amp; Kernel Entries below.</em>"
+        | es =>
+            String.concatWith " &middot; " (List.map (fn ((num, etitle, estatus, _, _, _), _) =>
+              let
+                val cnum = clean_plain_text num
+                val ctitle = clean_plain_text etitle
+                val cstatus = clean_plain_text estatus
+                val lbl = title_to_ml_label etitle
+                val lbl_num = lbl ^ "-" ^ string_to_slug num
+              in
+                "<a href=\"../manual.html#" ^ lbl ^ "\" class=\"sym-link\"><strong>" ^ html_escape cstatus ^ " " ^ cnum ^ ": " ^ html_escape ctitle ^ "</strong> (<code>#" ^ lbl ^ "</code> / <code>#" ^ lbl_num ^ "</code>)</a>"
+              end
+            ) es)
+    val rendered_defining_entries_section =
+      case matching_entries of
+          [] => ""
+        | es =>
+            "  <section class=\"manual-section\" id=\"symbol-defining-axioms\">\n" ^
+            "    <div class=\"section-header\">\n" ^
+            "      <h2>Defining Axioms, Rules &amp; Formal Definitions (Rendered Directly from Kernel Entries)</h2>\n" ^
+            "      <p class=\"section-desc\">Generated without code duplication by invoking <code>render_entry_row_base \"../manual.html\"</code> on the corresponding kernel <code>Entry</code> records.</p>\n" ^
+            "    </div>\n" ^
+            "    <div class=\"table-container\">\n" ^
+            "      <table class=\"section-external-table\">\n" ^
+            "        <thead>\n" ^
+            "          <tr>\n" ^
+            "            <th class=\"col-num\">#</th>\n" ^
+            "            <th class=\"col-entity\">Formal Entity Specification</th>\n" ^
+            "          </tr>\n" ^
+            "        </thead>\n" ^
+            "        <tbody>\n" ^
+            String.concat (List.map (render_entry_row_base "../manual.html") es) ^
+            "        </tbody>\n" ^
+            "      </table>\n" ^
+            "    </div>\n" ^
+            "  </section>\n"
     val rel_items = String.concat (List.map (fn (rhref, rlabel) =>
       "<li><a href=\"" ^ rhref ^ "\" class=\"sym-link\">" ^ rlabel ^ "</a></li>\n"
     ) related_links)
@@ -547,8 +1379,24 @@ fun render_personal_symbol_page (slug, sym_uni, sym_ltx, title, category, sig_st
       "            <td class=\"external-entity\"><span class=\"badge badge-def\">" ^ category ^ "</span></td>\n" ^
       "          </tr>\n" ^
       "          <tr class=\"external-row\">\n" ^
-      "            <td class=\"external-num\">Signature / Sort</td>\n" ^
+      "            <td class=\"external-num\">SML AST Constructor</td>\n" ^
+      "            <td class=\"external-entity\"><code>" ^ html_escape ast_ctor ^ "</code></td>\n" ^
+      "          </tr>\n" ^
+      "          <tr class=\"external-row\">\n" ^
+      "            <td class=\"external-num\">Constructor Arguments</td>\n" ^
+      "            <td class=\"external-entity\">" ^ html_escape ctor_args ^ "</td>\n" ^
+      "          </tr>\n" ^
+      "          <tr class=\"external-row\">\n" ^
+      "            <td class=\"external-num\">Metatype / Signature</td>\n" ^
       "            <td class=\"external-entity\"><code>" ^ html_escape sig_str ^ "</code></td>\n" ^
+      "          </tr>\n" ^
+      "          <tr class=\"external-row\">\n" ^
+      "            <td class=\"external-num\">Binder Status</td>\n" ^
+      "            <td class=\"external-entity\"><strong>" ^ html_escape binder_status ^ "</strong></td>\n" ^
+      "          </tr>\n" ^
+      "          <tr class=\"external-row\">\n" ^
+      "            <td class=\"external-num\">Defining Kernel Entries (ML Labels)</td>\n" ^
+      "            <td class=\"external-entity\">" ^ ml_label_links_html ^ "</td>\n" ^
       "          </tr>\n" ^
       "          <tr class=\"external-row\">\n" ^
       "            <td class=\"external-num\">LaTeX Form</td>\n" ^
@@ -569,7 +1417,8 @@ fun render_personal_symbol_page (slug, sym_uni, sym_ltx, title, category, sig_st
       "        </tbody>\n" ^
       "      </table>\n" ^
       "    </div>\n" ^
-      "  </section>\n"
+      "  </section>\n" ^
+      rendered_defining_entries_section
   in
     hdr ^ content ^ html_footer
   end;
