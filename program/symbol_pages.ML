@@ -563,7 +563,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "0-ary logical truth constant <code>\226\138\164</code> (Verum), postulated directly by Axiom A13 (<code>1.13: \226\138\164</code>).",
    "<p><strong>SML AST Constructor:</strong> <code>HP TpTop</code> in <code>Truth_p</code> (<code>typetheory.ML:649</code>). 0-ary constructor taking no arguments. Postulated as a theorem by Axiom A13.</p>",
    "\226\138\164",
-   [("../manual.html#label-a13-truth-of-top", "Axiom 1.13: A13 (Truth of Top) (#label-a13-truth-of-top)"), ("bot-const.html", "Falsum Constant \226\138\165 (TpBot)"), ("prop-bool.html", "Boolean Type Bool")]),
+   [("../manual.html#label-a13", "Axiom 1.13: A13 (#label-a13)"), ("bot-const.html", "Falsum Constant \226\138\165 (TpBot)"), ("prop-bool.html", "Boolean Type Bool")]),
 
   ("bot-const.html", "\226\138\165  /  false", "\\bot", "Falsum / Absurdity Constant (\226\138\165, AST Constructor: TpBot)", "Logical Constant (0-ary Truth Symbol)", "Fm   |   Bool",
    "0-ary logical absurdity constant <code>\226\138\165</code> (Falsum), governed by Ex Falso Quodlibet A11 (<code>\226\138\165 \226\134\146 \240\157\155\130</code>).",
@@ -929,7 +929,13 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Second projection functional symbol <code>snd(p)</code> for dependent pairs in <code>\206\163(x:A), B(x)</code>.",
    "<p><strong>SML AST Constructor:</strong> Projection on dependent sum <code>\206\163</code> (Entry 3.37) and Dunaev class-pair <code>pr2</code> (Entry 3.77).</p>",
    "snd((a, b)) = b",
-   [("sigma-binder.html", "Dependent Sum \206\163 (Entry 3.37)"), ("pr2-op.html", "Class-Pair Second Projection pr2 (Entry 3.77)")])
+   [("sigma-binder.html", "Dependent Sum \206\163 (Entry 3.37)"), ("pr2-op.html", "Class-Pair Second Projection pr2 (Entry 3.77)")]),
+
+  ("turnstile-derivability.html", "\226\138\162", "\\vdash", "Formal Derivability Turnstile Predicate Symbol (\226\138\162, AST Constructor: TpHolds)", "Predicate Symbol (Ternary Metatheoretic Derivability Judgment)", "Theory \195\151 Ctx \195\151 Fm \226\134\146 Bool",
+   "Ternary metatheoretic derivability predicate <code>(\240\157\152\158, \206\147 \226\138\162 \240\157\155\151)</code> asserting that syntactic formula <code>\240\157\155\151 : Fm</code> is formally derivable in object theory <code>\240\157\152\158 : Theory</code> from hypothesis context <code>\206\147 : Ctx</code>.",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpHolds of ('Theory_EXP * 'Ctx_EXP * 'Truth_Expression_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:682</code>). Takes 3 arguments: theory <code>\240\157\152\158 : Theory</code>, context <code>\206\147 : Ctx</code>, and formula <code>\240\157\155\151 : Fm</code>.</p>",
+   "(\240\157\152\141, [] \226\138\162 \240\157\155\153) \226\134\146 \226\159\166\240\157\155\153\226\159\167",
+   [("../manual.html#label-soundness-of", "Axiom 3.71: Soundness (#label-soundness-of)"), ("../manual.html#label-explicit-substitution", "Axiom 4.01: Explicit substitution (#label-explicit-substitution)"), ("../manual.html#label-generalisation", "Rule 4.02: Generalisation (#label-generalisation)"), ("../manual.html#label-conecessitation", "Rule 4.03: CoNecessitation (#label-conecessitation)")])
 ];
 
 (* Kernel AST Constructor, Arguments, Binder Classification, and Defining Entry Title Matchers for Personal Symbol Pages *)
@@ -969,7 +975,7 @@ fun symbol_page_kernel_metadata slug =
         ("HP TpTop  [in datatype Truth_p, typetheory.ML:649]",
          "0-ary constant (no arguments)",
          "No \226\128\148 0-ary Logical Constant (Verum / Truth)",
-         ["A13 (Truth of Top)"])
+         ["A13"])
     | "bot-const.html" =>
         ("HP TpBot  [in datatype Truth_p, typetheory.ML:648]",
          "0-ary constant (no arguments)",
