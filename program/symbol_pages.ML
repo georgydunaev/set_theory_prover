@@ -1012,13 +1012,17 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
         "<strong>[Defined Predicate] Formal Definition (3.28):</strong> <code>(F has concentrated set values) \226\159\183 \226\136\128(x\226\136\136Dom(F))(({y|(x,y)\226\136\136F}) is a singleton)</code>."
     | "flat" =>
         "<strong>[Defined Predicate] Formal Definition (3.29):</strong> <code>(F has flat proper values) \226\159\183 \226\136\128(x\226\136\136Dom(F))((F(x) proper) \226\134\146 (\226\136\128(y:Class)(((x,y)\226\136\136F)\226\159\183(y\226\136\136F(x)))))</code>."
-    | "family" | "Family" =>
+    | "family" =>
+        "<strong>[Defined Predicate / Sort] Formal Definition (3.30):</strong> Set-and-class-valued family: <code>(F is a family) \226\159\183 ((F has concentrated set values) \226\136\167 (F has flat proper values))</code>."
+    | "Family" =>
         "<strong>[Defined Predicate / Sort] Formal Definition (3.30):</strong> Set-and-class-valued family: <code>(F is a family) \226\159\183 ((F has concentrated set values) \226\136\167 (F has flat proper values))</code>."
     | "class-function" =>
         "<strong>[Defined Predicate] Formal Definition (3.31):</strong> <code>(F is a class-function) \226\159\183 ((F is a family) \226\136\167 (F is set-valued))</code>."
     | "injective" =>
         "<strong>[Defined Predicate] Formal Definition (3.32):</strong> <code>(f is injective) \226\159\183 ((f is a class-function) \226\136\167 \226\136\128(x\226\136\136Dom(f))\226\136\128(y\226\136\136Dom(f))((f(x)=f(y))\226\134\146(x=y)))</code>."
-    | "function" | "Func" =>
+    | "function" =>
+        "<strong>[Defined Predicate / Sort] Formal Definition (3.33):</strong> Set-sized function: <code>(f is a function) \226\159\183 ((f is a class-function) \226\136\167 (f set))</code>."
+    | "Func" =>
         "<strong>[Defined Predicate / Sort] Formal Definition (3.33):</strong> Set-sized function: <code>(f is a function) \226\159\183 ((f is a class-function) \226\136\167 (f set))</code>."
     | "semi-singleton" =>
         "<strong>[Defined Predicate] Formal Definition (3.34):</strong> At-most-one-element class: <code>(X is a semi-singleton) \226\159\183 \226\136\128(u\226\136\136X)\226\136\128(v\226\136\136X)(u=v)</code>."
@@ -1052,34 +1056,64 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
         "<strong>[Defined Operator] Formal Definition (3.76):</strong> First projection of a Dunaev class-pair: <code>pr1(L) = {a | ({{{a}},1} \226\136\136 L)}</code>, satisfying <code>pr1((A,B)) = A</code> for all classes <code>A,B:Class</code>."
     | "pr2" =>
         "<strong>[Defined Operator] Formal Definition (3.77):</strong> Second projection of a Dunaev class-pair: <code>pr2(L) = {b | ({{{b}},2} \226\136\136 L)}</code>, satisfying <code>pr2((A,B)) = B</code> for all classes <code>A,B:Class</code>."
-    | "IF" | "THEN" | "ELSE" | "FI" =>
+    | "IF" =>
         "<strong>[Defined Operator] Formal Definition (3.21):</strong> Class conditional <code>\226\159\166IF \226\159\166\240\157\155\153\226\159\167 THEN A ELSE B FI\226\159\167 = {\226\166\131v\226\166\132 | (\226\159\166\240\157\155\153\226\159\167 \226\136\167 (\226\166\131v\226\166\132\226\136\136A)) \226\136\168 ((\194\172\226\159\166\240\157\155\153\226\159\167) \226\136\167 (\226\166\131v\226\166\132\226\136\136B))}</code> where <code>\194\172(Enc(\226\166\131v\226\166\132) \226\136\136 FV(\240\157\155\153:Fm))</code>."
+    | "THEN" =>
+        "<strong>[Defined Operator] Formal Definition (3.21):</strong> Then-branch delimiter of class conditional <code>\226\159\166IF \226\159\166\240\157\155\153\226\159\167 THEN A ELSE B FI\226\159\167</code>."
+    | "ELSE" =>
+        "<strong>[Defined Operator] Formal Definition (3.21):</strong> Else-branch delimiter of class conditional <code>\226\159\166IF \226\159\166\240\157\155\153\226\159\167 THEN A ELSE B FI\226\159\167</code>."
+    | "FI" =>
+        "<strong>[Defined Operator] Formal Definition (3.21):</strong> Closing delimiter of class conditional <code>\226\159\166IF \226\159\166\240\157\155\153\226\159\167 THEN A ELSE B FI\226\159\167</code>."
     | "simple_if" =>
         "<strong>[Defined Operator] Formal Definition (3.22):</strong> Polymorphic non-dependent conditional over <code>T\226\130\145:Type</code>: <code>simple_if(T\226\130\145,\226\138\164,t\226\130\129,t\226\130\130)=t\226\130\129 \226\136\167 simple_if(T\226\130\145,\226\138\165,t\226\130\129,t\226\130\130)=t\226\130\130</code>."
-    | "if_dep" | "if\226\129\190\226\130\145\226\130\154" | "if\225\181\136\226\130\145\226\130\154" =>
+    | "if_dep" =>
         "<strong>[Defined Operator] Formal Definition (3.23):</strong> Dependent conditional over type family <code>T\226\130\145:Bool\226\134\146Type</code>: <code>(" ^ sIfDep ^ "(b,t\226\130\129,t\226\130\130):\226\159\166T\226\130\145(b)\226\159\167) \226\136\167 (" ^ sIfDep ^ "(\226\138\164,t\226\130\129,t\226\130\130)=t\226\130\129) \226\136\167 (" ^ sIfDep ^ "(\226\138\165,t\226\130\129,t\226\130\130)=t\226\130\130)</code>."
-    | "\226\128\185" | "\226\128\186" | "\226\159\168" | "\226\159\169" =>
-        "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Syntactic quotation bracket <code>\226\128\185e\226\128\186</code> reifying an object-language formula or term <code>e:A</code> into its syntactic AST representation of sort <code>A.Expression</code> (e.g., <code>Fm = Bool.Expression</code>)."
-    | "\226\159\166" | "\226\159\167" =>
-        "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Antiquotation / semantic evaluation bracket <code>\226\159\166u\226\159\167</code> splicing a syntactic expression <code>u:A.Expression</code> into a quoted template or evaluating it into semantic sort <code>A</code>."
-    | "\226\166\131" | "\226\166\132" =>
-        "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Binder-variable splice bracket <code>\226\166\131v\226\166\132</code> injecting a metavariable <code>v:Variable</code> into a binding site or bound occurrence."
-    | "\226\166\135" | "\226\166\136" =>
-        "<strong>[Primitive Metalevel Delimiter] Natural-Language Definition:</strong> Metalevel substitution / grouping delimiter <code>\226\166\135...\226\166\136</code> marking metatheoretic capture-avoiding substitution."
+    | "\226\128\185" =>
+        "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Left syntactic quotation bracket <code>\226\128\185e\226\128\186</code> reifying an object-language formula or term <code>e:A</code> into its syntactic AST representation of sort <code>A.Expression</code> (e.g., <code>Fm = Bool.Expression</code>)."
+    | "\226\128\186" =>
+        "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Right syntactic quotation bracket <code>\226\128\185e\226\128\186</code> closing a quoted syntactic expression of sort <code>A.Expression</code>."
+    | "\226\159\168" =>
+        "<strong>[Primitive / Defined Bracket] Natural-Language Definition:</strong> Left angle bracket for dependent pairs <code>\226\159\168a,b\226\159\169 : \206\163(x:A),B(x)</code> or syntactic quotation."
+    | "\226\159\169" =>
+        "<strong>[Primitive / Defined Bracket] Natural-Language Definition:</strong> Right angle bracket for dependent pairs <code>\226\159\168a,b\226\159\169 : \206\163(x:A),B(x)</code> or syntactic quotation."
+    | "\226\159\166" =>
+        "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Left antiquotation / semantic evaluation bracket <code>\226\159\166u\226\159\167</code> splicing a syntactic expression <code>u:A.Expression</code> into a quoted template or evaluating it into semantic sort <code>A</code>."
+    | "\226\159\167" =>
+        "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Right antiquotation / semantic evaluation bracket <code>\226\159\166u\226\159\167</code>."
+    | "\226\166\131" =>
+        "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Left binder-variable splice bracket <code>\226\166\131v\226\166\132</code> injecting a metavariable <code>v:Variable</code> into a binding site or bound occurrence."
+    | "\226\166\132" =>
+        "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Right binder-variable splice bracket <code>\226\166\131v\226\166\132</code>."
+    | "\226\166\135" =>
+        "<strong>[Primitive Metalevel Delimiter] Natural-Language Definition:</strong> Left metalevel substitution / grouping delimiter <code>\226\166\135...\226\166\136</code>."
+    | "\226\166\136" =>
+        "<strong>[Primitive Metalevel Delimiter] Natural-Language Definition:</strong> Right metalevel substitution / grouping delimiter <code>\226\166\135...\226\166\136</code>."
     | "Enc" =>
         "<strong>[Primitive Metatheoretic Operator] Natural-Language Definition:</strong> Injective G\195\182del-Dunaev encoding mapping syntactic expressions <code>u:A.Expression</code> into first-order classes <code>Enc(u):Class</code>."
     | "Dec" =>
         "<strong>[Primitive Metatheoretic Operator] Natural-Language Definition:</strong> Partial inverse decoding operator mapping class codes back into typed syntactic expressions <code>A.Expression</code>."
-    | "Emb" | "\226\134\170" =>
+    | "Emb" =>
         "<strong>[Primitive Metatheoretic Operator] Natural-Language Definition:</strong> Structure-preserving syntactic/semantic embedding of a lower-level sort or subtheory into a richer sort or theory."
-    | "\206\188_A" | "mu_A" | "\206\188_Variable" | "\206\188_Nat" | "eval" =>
-        "<strong>[Primitive Semantic Valuation] Natural-Language Definition:</strong> Explicit Tarski-Dunaev valuation / interpretation mapping a syntactic expression of sort <code>A.Expression</code> to its semantic denotation in <code>A</code> (governed by Soundness 3.71\226\128\1473.72)."
+    | "\226\134\170" =>
+        "<strong>[Primitive Metatheoretic Operator] Natural-Language Definition:</strong> Syntactic/semantic theory embedding arrow (<code>Emb</code>)."
+    | "\206\188_A" =>
+        "<strong>[Primitive Semantic Valuation] Natural-Language Definition:</strong> Explicit Tarski-Dunaev valuation / interpretation mapping a syntactic expression of sort <code>A.Expression</code> to its semantic denotation in <code>A</code>."
+    | "mu_A" =>
+        "<strong>[Primitive Semantic Valuation] Natural-Language Definition:</strong> Explicit Tarski-Dunaev valuation / interpretation mapping a syntactic expression of sort <code>A.Expression</code> to its semantic denotation in <code>A</code>."
+    | "\206\188_Variable" =>
+        "<strong>[Primitive Semantic Valuation] Natural-Language Definition:</strong> Explicit valuation for the syntactic <code>Variable</code> sort."
+    | "\206\188_Nat" =>
+        "<strong>[Primitive Semantic Valuation] Natural-Language Definition:</strong> Explicit valuation for the <code>Nat</code> sort."
+    | "eval" =>
+        "<strong>[Primitive Semantic Valuation] Natural-Language Definition:</strong> Type-expression and formula evaluation mapping <code>A:Type.Expression</code> to <code>eval(A):Type</code> and <code>\240\157\155\151:Fm</code> to <code>\226\159\166\240\157\155\151\226\159\167:Bool</code>."
     | "FV" =>
         "<strong>[Primitive Syntactic Hygiene Operator] Natural-Language Definition:</strong> Returns the class of encoded free variables occurring unbound in a syntactic expression <code>e:A.Expression</code> (such as <code>Fm</code> or <code>Class.Expression</code>; never semantic <code>Bool</code>)."
     | "FFI" =>
         "<strong>[Primitive Syntactic Hygiene Predicate] Natural-Language Definition:</strong> <code>FFI((t:X.Expression),x,(\240\157\155\151:Fm))</code> (\226\128\156Free For Instantiation\226\128\157) holds iff no free variable of term expression <code>t</code> becomes bound when substituted for free occurrences of variable <code>x</code> in formula <code>\240\157\155\151:Fm</code>."
-    | "NFV" | "Fresh" =>
+    | "NFV" =>
         "<strong>[Primitive Syntactic Hygiene Predicate] Natural-Language Definition:</strong> <code>NFV(X,x,(\240\157\155\131:Fm))</code> asserts that variable <code>x</code> of sort <code>X</code> does not occur free in syntactic formula <code>\240\157\155\131:Fm</code>."
+    | "Fresh" =>
+        "<strong>[Primitive Syntactic Hygiene Predicate] Natural-Language Definition:</strong> Variable freshness predicate asserting that a variable does not occur in a given syntactic expression or context."
     | "\226\138\162" =>
         "<strong>[Primitive Metatheoretic Judgment] Natural-Language Definition:</strong> Formal derivability turnstile <code>(\240\157\152\158, \206\147 \226\138\162 \240\157\155\151)</code> asserting that syntactic formula <code>\240\157\155\151:Fm</code> is formally derivable in theory <code>\240\157\152\158:Theory</code> from hypothesis context <code>\206\147:Ctx</code>."
     | "Class" =>
