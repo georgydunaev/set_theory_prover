@@ -91,8 +91,7 @@ fun trim_spaces s =
 
 fun clean_plain_text s =
   let
-    val s1 = str_replace "<span class=\"set-rel\"><span class=\"rel-colon\">:</span><span class=\"rel-in\">\226\136\136</span></span>" ":" s
-    val s2 = strip_html_tags (strip_ansi s1)
+    val s2 = strip_html_tags (strip_ansi s)
   in
     trim_spaces s2
   end;
@@ -157,9 +156,6 @@ fun ansi_to_html s =
       ("\027[44m",   "<span class=\"ansi-bg-blue\">")
     ]
 
-    val html_span_Dual =
-      "<span class=\"set-rel\"><span class=\"rel-colon\">:</span><span class=\"rel-in\">\226\136\136</span></span>"
-
     fun find_code i [] = NONE
       | find_code i ((code, tag) :: rest) =
           if match_prefix code i then SOME (String.size code, tag)
@@ -173,8 +169,6 @@ fun ansi_to_html s =
     fun loop i open_spans acc =
       if i >= len then
         String.concat (List.rev (close_all open_spans acc))
-      else if match_prefix html_span_Dual i then
-        loop (i + String.size html_span_Dual) open_spans (html_span_Dual :: acc)
       else if match_prefix "\027[0m" i then
         loop (i + 4) 0 (close_all open_spans acc)
       else if String.sub(s, i) = #"\027" then
@@ -854,6 +848,7 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "    }\n" ^
 "    .manual-section {\n" ^
 "      margin-bottom: 3rem;\n" ^
+"      scroll-margin-top: 64px;\n" ^
 "    }\n" ^
 "    .section-header h2 {\n" ^
 "      font-size: 1.45rem;\n" ^
@@ -891,6 +886,7 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "    .external-row {\n" ^
 "      border-bottom: 2px solid var(--border-color);\n" ^
 "      transition: background 0.15s ease;\n" ^
+"      scroll-margin-top: 64px;\n" ^
 "    }\n" ^
 "    .external-row:target {\n" ^
 "      background: rgba(56, 189, 248, 0.14);\n" ^
@@ -1045,13 +1041,16 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "        </div>\n" ^
 "      </div>\n" ^
 (if show_toc then
+  let val toc_base = if rel_root = "" then "" else rel_root ^ "manual.html"
+  in
 "      <nav class=\"toc-nav\">\n" ^
-"        <a class=\"toc-link\" href=\"" ^ rel_root ^ "manual.html#sec-1\">1. Propositional Logic (1.01&ndash;1.13)</a>\n" ^
-"        <a class=\"toc-link\" href=\"" ^ rel_root ^ "manual.html#sec-2\">2. Predicate Logic (2.01&ndash;2.06)</a>\n" ^
-"        <a class=\"toc-link\" href=\"" ^ rel_root ^ "manual.html#sec-3\">3. Set/Class Foundations (3.01&ndash;3.78)</a>\n" ^
-"        <a class=\"toc-link\" href=\"" ^ rel_root ^ "manual.html#sec-4\">4. Metalogical Laws (4.01&ndash;4.06)</a>\n" ^
-"        <a class=\"toc-link\" href=\"" ^ rel_root ^ "manual.html#sec-5\">5. Incompleteness Statements (5.01&ndash;5.02)</a>\n" ^
+"        <a class=\"toc-link\" href=\"" ^ toc_base ^ "#sec-1\">1. Propositional Logic (1.01&ndash;1.13)</a>\n" ^
+"        <a class=\"toc-link\" href=\"" ^ toc_base ^ "#sec-2\">2. Predicate Logic (2.01&ndash;2.06)</a>\n" ^
+"        <a class=\"toc-link\" href=\"" ^ toc_base ^ "#sec-3\">3. Set/Class Foundations (3.01&ndash;3.78)</a>\n" ^
+"        <a class=\"toc-link\" href=\"" ^ toc_base ^ "#sec-4\">4. Metalogical Laws (4.01&ndash;4.06)</a>\n" ^
+"        <a class=\"toc-link\" href=\"" ^ toc_base ^ "#sec-5\">5. Incompleteness Statements (5.01&ndash;5.02)</a>\n" ^
 "      </nav>\n"
+  end
 else "") ^
 "    </div>\n" ^
 "  </header>\n" ^
