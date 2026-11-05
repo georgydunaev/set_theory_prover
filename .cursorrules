@@ -1,5 +1,14 @@
 # SET THEORY PROVER (OBELISK) RULES
-# Saved from User Directive (October 2026):
+# Saved from User Directive (October-November 2026):
+
+RULE 0 (MANDATORY FIRST STEP IN EVERY SESSION / TASK):
+Always visit `/botworkspace/` and specifically the `/botworkspace/catalog/` project FIRST before reading or modifying code:
+  - `/botworkspace/catalog/index.html` (Root Long-Term Memory Dispatcher)
+  - `/botworkspace/catalog/rules/index.html` (Hierarchical Rules Cache)
+  - `/botworkspace/catalog/user_directives.html` (Prioritized Cognitive Directives)
+  - `/botworkspace/catalog/repos/set_theory_prover/index.html` (Obelisk Kernel & Subsystems Map)
+  - `/botworkspace/catalog/repos/web/obelisk_web.html` (Obelisk Web Portal Map)
+Consulting `/botworkspace/catalog/` first helps you work faster, remember more, and avoid violating mathematical or architectural invariants.
 
 USER MANDATE:
 "Concentrate on original task of creating a industrial grade proof assistant.

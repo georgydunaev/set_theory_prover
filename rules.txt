@@ -1,5 +1,16 @@
 # SET THEORY PROVER (OBELISK) CORE MANDATE AND RULES
-# Saved from User Directive (October 2026):
+# Saved from User Directive (October-November 2026):
+
+================================================================================
+RULE 0 (MANDATORY FIRST STEP IN EVERY SESSION / TASK):
+Always visit `/botworkspace/` and specifically the `/botworkspace/catalog/` project FIRST before reading or modifying code:
+  1. `/botworkspace/catalog/index.html` (Root Long-Term Memory Index)
+  2. `/botworkspace/catalog/rules/index.html` (Hierarchical Rules Cache)
+  3. `/botworkspace/catalog/user_directives.html` (Prioritized Cognitive Directives)
+  4. `/botworkspace/catalog/repos/set_theory_prover/index.html` (Obelisk Repository Memory Node)
+  5. `/botworkspace/catalog/repos/web/obelisk_web.html` (Obelisk Web Portal Memory Node)
+Inspecting `/botworkspace/catalog/` first helps you work faster, retain full architectural context, and never drop rules.
+================================================================================
 
 ================================================================================
 USER MANDATE:

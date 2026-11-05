@@ -1,8 +1,18 @@
 ================================================================================
 OBELISK PROOF ASSISTANT — OPERATIONAL, MATHEMATICAL & SYSTEM MANUAL
 Author Guide: Self-Instructions for Future Development Sessions
-Date: 2026-10-28
+Date: 2026-11-05
 ================================================================================
+
+MANDATORY STEP 0 (BEFORE ANY WORK IN ANY SESSION):
+--------------------------------------------------------------------------------
+Always visit `/botworkspace/` and specifically the `/botworkspace/catalog/` project FIRST:
+  - Read `/botworkspace/catalog/index.html`
+  - Read `/botworkspace/catalog/rules/index.html`
+  - Read `/botworkspace/catalog/user_directives.html`
+  - Read `/botworkspace/catalog/repos/set_theory_prover/index.html`
+  - Read `/botworkspace/catalog/repos/web/obelisk_web.html`
+Doing this first grounds your working memory, prevents rule amnesia, and helps you work faster and remember more.
 
 TABLE OF CONTENTS:
 --------------------------------------------------------------------------------
