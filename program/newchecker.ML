@@ -10053,7 +10053,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
 
   fun solveTrivialSubgoal (th: Theory.Expression) (ctx: Truth.Expression list) (goal: Truth.Expression) : Thm option =
     if Truth_Expression_in goal ctx then
-      SOME (Weak ctx (Ident th goal))
+      SOME (Weak (EInject (Ctx_t2Expre_tmp (XCtx ctx))) (Ident th goal))
     else
       NONE;
 

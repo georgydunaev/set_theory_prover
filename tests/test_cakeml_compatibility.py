@@ -72,9 +72,11 @@ class TestCakeMLPolyMLCompatibility(unittest.TestCase):
         with open(db_path, "r", encoding="utf-8") as f:
             db = json.load(f)
         
-        # Verify that sections exist and have entries
+        # Verify that sections and entries exist and are generated from html_generator.ML
         self.assertIn("sections", db)
-        self.assertEqual(len(db["sections"]), 6)
+        self.assertEqual(len(db["sections"]), 5)
+        self.assertEqual(db["entry_count"], 106)
+        self.assertEqual(len(db["entries"]), 106)
 
 if __name__ == "__main__":
     unittest.main()

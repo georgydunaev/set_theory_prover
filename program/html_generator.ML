@@ -957,7 +957,7 @@ fun verify_kernel_entries_consistency () =
             raise Fail ("Build-time consistency check failed for entry " ^ c_num ^ " (" ^ c_title ^ "): formula=" ^ c_formula ^ " vs stripped_ast=" ^ stripped_ast)
           else ()
         val _ =
-          if c_num = "2.05" andalso not (String.isSubstring "(\226\136\131(\226\157\131x\226\157\132:\226\159\166X\226\159\167)\226\159\166\240\157\155\130\226\159\167)\226\134\146\226\159\166\240\157\155\131\226\159\167" c_formula) then
+          if c_num = "2.05" andalso not (String.isSubstring "(\226\136\131(\226\166\131x\226\166\132:\226\159\166X\226\159\167)\226\159\166\240\157\155\130\226\159\167)\226\134\146\226\159\166\240\157\155\131\226\159\167" c_formula) then
             raise Fail ("Rule 2.05 (Exists Abstraction) conclusion mismatch: " ^ c_formula)
           else ()
       in
@@ -1433,13 +1433,14 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "    body.mode-latex .formula-unicode { display: none; }\n" ^
 "    body.mode-latex .formula-latex { display: block; font-size: 1.05rem; }\n" ^
 "  </style>\n" ^
+"  <script src=\"" ^ rel_root ^ "../js/proof_tree_collapse.js\" defer></script>\n" ^
 "</head>\n" ^
 "<body class=\"mode-unicode\">\n" ^
 "  <header>\n" ^
 "    <div class=\"header-inner\">\n" ^
 "      <nav class=\"nav-bar\">\n" ^
 "        <a class=\"nav-link\" href=\"" ^ rel_root ^ "../index.html\">&larr; Obelisk Portal</a>\n" ^
-"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "manual.html\">Complete Entity Database (1.01&ndash;5.02)</a>\n" ^
+"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "manual.html\">Complete Entity Database (" ^ full_range_html ^ ")</a>\n" ^
 "        <a class=\"nav-link\" href=\"" ^ rel_root ^ "variant1.html\">Variant 1 (1st-Order Kernel)</a>\n" ^
 "        <a class=\"nav-link\" href=\"" ^ rel_root ^ "variant2.html\">Variant 2 (Higher-Order NBG)</a>\n" ^
 "        <a class=\"nav-link\" href=\"" ^ rel_root ^ "proofs.html\">Verified Theorems &amp; Rules</a>\n" ^
@@ -1457,16 +1458,21 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "          <button id=\"btn-unicode\" class=\"toggle-btn active\" onclick=\"setFormatMode('unicode')\">Unicode (Default)</button>\n" ^
 "          <button id=\"btn-latex\" class=\"toggle-btn\" onclick=\"setFormatMode('latex')\">LaTeX (MathJax)</button>\n" ^
 "        </div>\n" ^
+"        <div class=\"control-group\">\n" ^
+"          <span class=\"control-label\">Proof Trees:</span>\n" ^
+"          <button class=\"toggle-btn\" onclick=\"if(window.ProofTreeCollapse)ProofTreeCollapse.expandAll()\">Expand All</button>\n" ^
+"          <button class=\"toggle-btn\" onclick=\"if(window.ProofTreeCollapse)ProofTreeCollapse.collapseAll()\">Collapse All</button>\n" ^
+"        </div>\n" ^
 "      </div>\n" ^
 (if show_toc then
   let val toc_base = if rel_root = "" then "" else rel_root ^ "manual.html"
   in
 "      <nav class=\"toc-nav\">\n" ^
-"        <a class=\"toc-link\" href=\"" ^ toc_base ^ "#sec-1\">1. Propositional Logic (1.01&ndash;1.13)</a>\n" ^
-"        <a class=\"toc-link\" href=\"" ^ toc_base ^ "#sec-2\">2. Predicate Logic (2.01&ndash;2.06)</a>\n" ^
-"        <a class=\"toc-link\" href=\"" ^ toc_base ^ "#sec-3\">3. Set/Class Foundations (3.01&ndash;3.78)</a>\n" ^
-"        <a class=\"toc-link\" href=\"" ^ toc_base ^ "#sec-4\">4. Metalogical Laws (4.01&ndash;4.06)</a>\n" ^
-"        <a class=\"toc-link\" href=\"" ^ toc_base ^ "#sec-5\">5. Incompleteness Statements (5.01&ndash;5.02)</a>\n" ^
+"        <a class=\"toc-link\" href=\"" ^ toc_base ^ "#sec-1\">1. Propositional Logic (" ^ sec1_range_html ^ ")</a>\n" ^
+"        <a class=\"toc-link\" href=\"" ^ toc_base ^ "#sec-2\">2. Predicate Logic (" ^ sec2_range_html ^ ")</a>\n" ^
+"        <a class=\"toc-link\" href=\"" ^ toc_base ^ "#sec-3\">3. Set/Class Foundations (" ^ sec3_range_html ^ ")</a>\n" ^
+"        <a class=\"toc-link\" href=\"" ^ toc_base ^ "#sec-4\">4. Metalogical Laws (" ^ sec4_range_html ^ ")</a>\n" ^
+"        <a class=\"toc-link\" href=\"" ^ toc_base ^ "#sec-5\">5. Incompleteness Statements (" ^ sec5_range_html ^ ")</a>\n" ^
 "      </nav>\n"
   end
 else "") ^
@@ -1503,12 +1509,14 @@ fun render_plain_text_entry ((num, title, status, formula, side_cond, comment_st
     val c_title = clean_plain_text title
     val c_status = clean_plain_text status
     val c_formula = clean_plain_text formula
+    val c_ast = lookup_typed_ast c_num
     val c_side = clean_plain_text side_cond
     val c_comment = clean_plain_text comment_str
     val c_proof = clean_plain_text proof_status
   in
     "[" ^ c_num ^ "] " ^ c_title ^ " (" ^ c_status ^ ")\n" ^
     "  Formula:        " ^ c_formula ^ "\n" ^
+    "  SML Kernel AST: " ^ c_ast ^ "\n" ^
     (if c_side = "" then "" else "  Side Condition: " ^ c_side ^ "\n") ^
     (if c_comment = "" then "" else "  Kernel Note:    " ^ c_comment ^ "\n") ^
     "  Verification:   " ^ c_proof ^ "\n\n"
@@ -1534,6 +1542,7 @@ fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof
     val c_title = clean_plain_text title
     val c_status = clean_plain_text status
     val c_formula = clean_plain_text formula
+    val c_ast = lookup_typed_ast c_num
     val c_side = clean_plain_text side_cond
     val c_comment = clean_plain_text comment_str
     val c_proof = clean_plain_text proof_status
@@ -1544,10 +1553,13 @@ fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof
   in
     "    {\n" ^
     "      \"index\": " ^ Int.toString idx ^ ",\n" ^
+    "      \"id\": \"item-" ^ json_escape c_num ^ "\",\n" ^
     "      \"num\": \"" ^ json_escape c_num ^ "\",\n" ^
     "      \"title\": \"" ^ json_escape c_title ^ "\",\n" ^
     "      \"kind\": \"" ^ json_escape c_status ^ "\",\n" ^
+    "      \"status\": \"" ^ json_escape c_proof ^ "\",\n" ^
     "      \"formula_unicode\": \"" ^ json_escape c_formula ^ "\",\n" ^
+    "      \"kernel_ast_unicode\": \"" ^ json_escape c_ast ^ "\",\n" ^
     "      \"formula_unicode_html\": \"" ^ json_escape html_formula ^ "\",\n" ^
     "      \"formula_latex_linked\": \"" ^ json_escape latex_formula ^ "\",\n" ^
     "      \"side_condition_unicode\": \"" ^ json_escape c_side ^ "\",\n" ^
@@ -1564,12 +1576,39 @@ fun render_json_db entries =
       | number_list (x :: xs) i = (x, i) :: number_list xs (i + 1)
     val numbered = number_list entries 1
     val items = List.map entry_to_json numbered
+    fun filter_sec prefix =
+      List.filter (fn (((num, _, _, _, _, _), _), _) => String.isPrefix prefix (clean_plain_text num)) numbered
+    fun render_sec_json (sec_id, prefix, range_str) =
+      let
+        val (_, sec_title, sec_desc) = section_info (prefix ^ "01")
+        val sec_items = List.map entry_to_json (filter_sec prefix)
+      in
+        "    {\n" ^
+        "      \"id\": \"" ^ json_escape sec_id ^ "\",\n" ^
+        "      \"title\": \"" ^ json_escape (str_replace "&ndash;" "-" sec_title) ^ "\",\n" ^
+        "      \"range\": \"" ^ json_escape range_str ^ "\",\n" ^
+        "      \"description\": \"" ^ json_escape (str_replace "&ndash;" "-" sec_desc) ^ "\",\n" ^
+        "      \"entries\": [\n" ^
+        String.concatWith ",\n" sec_items ^ "\n" ^
+        "      ]\n" ^
+        "    }"
+      end
+    val sections_json = [
+      render_sec_json ("sec-1", "1.", sec1_range_plain),
+      render_sec_json ("sec-2", "2.", sec2_range_plain),
+      render_sec_json ("sec-3", "3.", sec3_range_plain),
+      render_sec_json ("sec-4", "4.", sec4_range_plain),
+      render_sec_json ("sec-5", "5.", sec5_range_plain)
+    ]
   in
     "{\n" ^
     "  \"_provenance\": \"AUTO-GENERATED by set_theory_prover/program/html_generator.ML from newchecker.ML. DO NOT EDIT BY AI OR HAND.\",\n" ^
     "  \"generator\": \"set_theory_prover/program/html_generator.ML\",\n" ^
     "  \"source\": \"set_theory_prover/program/newchecker.ML\",\n" ^
     "  \"entry_count\": " ^ Int.toString (List.length entries) ^ ",\n" ^
+    "  \"sections\": [\n" ^
+    String.concatWith ",\n" sections_json ^ "\n" ^
+    "  ],\n" ^
     "  \"entries\": [\n" ^
     String.concatWith ",\n" items ^ "\n" ^
     "  ]\n" ^
@@ -1589,160 +1628,15 @@ fun write_both rel_path content =
   let
     val _ = write_file ("../../obeliskproofassistant.github.io/generated/" ^ rel_path) content
     val _ = (write_file ("/botworkspace/obeliskproofassistant.github.io/generated/" ^ rel_path) content handle _ => ())
+    val _ = (write_file ("../../obeliskproofassistant.github.io/frozen/" ^ rel_path) content handle _ => ())
+    val _ = (write_file ("/botworkspace/obeliskproofassistant.github.io/frozen/" ^ rel_path) content handle _ => ())
   in
     ()
   end;
 
-fun pad2 (n: int) : string =
-  if n < 10 then "0" ^ Int.toString n else Int.toString n;
-
-fun sort_to_status (s: Entry_Sort) : string =
-  case s of
-      YAxm => "Axiom"
-    | YDef => "Definition"
-    | YThm => "Theorem"
-    | YRul => "Inference Rule"
-    | YEmp => "Statement";
-
-fun sort_to_proof (s: Entry_Sort) : string =
-  case s of
-      YAxm => "Postulated (Kernel Axiom)"
-    | YDef => "Definitional (Kernel AST)"
-    | YThm => "Verified (Kernel)"
-    | YRul => "Primitive / Derived Rule (Kernel)"
-    | YEmp => "Formalized Statement (Kernel AST)";
-
-fun with_show_types (flag: bool) (f: unit -> string) : string =
-  let
-    val prev = !show_types
-    val _ = show_types := flag
-    val res = (f ()) handle _ => ""
-    val _ = show_types := prev
-  in
-    res
-  end;
-
-(* Typing colons (p:Bool), (A:Type), (C:Class) must always be rendered as ':' and never replaced by membership *)
-fun wrap_binder_colons s = s;
-
-fun extract_formula_and_side (title: string, d: Entry_Data) : (string * string) =
-  case d of
-      DFm fm_fn =>
-        let
-          val raw = with_show_types false (fn () => (Truth.Expression.dStr dStr_init (fm_fn ())) handle _ => "")
-        in
-          (wrap_binder_colons raw, "")
-        end
-    | DRul rul_fn =>
-        let
-          val (rname, scl, fml, concl) = (rul_fn ()) handle _ => ("rule", [], [], A01_axm_fm ())
-          fun render_rul_math () =
-            let
-              val concl_raw = (Truth.Expression.dStr dStr_init concl) handle _ => ""
-              val fml_str = String.concatWith ", " (List.map (fn fm => (Truth.Expression.dStr dStr_init fm) handle _ => "") fml)
-              val premise_part = if fml_str = "" then "" else fml_str ^ " \226\138\162 "
-            in
-              if fml_str = "" then concl_raw else "(" ^ premise_part ^ concl_raw ^ ")"
-            end
-          fun render_scl () =
-            String.concatWith " \226\136\167 " (List.map (fn sc => (SideCond_dStr sc) handle _ => "") scl)
-          val math_raw = with_show_types false render_rul_math
-          val scl_raw = with_show_types false render_scl
-        in
-          (wrap_binder_colons math_raw, wrap_binder_colons scl_raw)
-        end
-    | DShow _ =>
-        if String.isSubstring "simple_if" title then
-          let
-            val te = sLWSquare ^ sTe ^ sRWSquare
-            val s = sFora ^ "(" ^ sTe ^ ":Type), ((simple_if(" ^ te ^ "):Bool" ^ sImpl ^ "(" ^ te ^ sImpl ^ "(" ^ te ^ sImpl ^ te ^ ")))" ^ sAnd ^ sFora ^ "(" ^ st1 ^ ":" ^ te ^ ")" ^ sFora ^ "(" ^ st2 ^ ":" ^ te ^ ")((simple_if(" ^ te ^ ",\226\138\164," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ sAnd ^ "(simple_if(" ^ te ^ ",\226\138\165," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ ")))"
-          in
-            (wrap_binder_colons s, "")
-          end
-        else if String.isSubstring "if_dep" title orelse String.isSubstring sIfDep title orelse String.isSubstring "dependent conditional" title then
-          let
-            val te_t = sLWSquare ^ sTe ^ "(\226\138\164)" ^ sRWSquare
-            val te_f = sLWSquare ^ sTe ^ "(\226\138\165)" ^ sRWSquare
-            val te_b = sLWSquare ^ sTe ^ "(b)" ^ sRWSquare
-            val s = sFora ^ "(" ^ sTe ^ ":Bool" ^ sImpl ^ "Type), ((" ^ sIfDep ^ ":\206\160(b:Bool),(" ^ te_t ^ sImpl ^ "(" ^ te_f ^ sImpl ^ te_b ^ ")))" ^ sAnd ^ sFora ^ "(b:Bool)" ^ sFora ^ "(" ^ st1 ^ ":" ^ te_t ^ ")" ^ sFora ^ "(" ^ st2 ^ ":" ^ te_f ^ ")((" ^ sIfDep ^ "(b," ^ st1 ^ "," ^ st2 ^ "):" ^ te_b ^ ")" ^ sAnd ^ "((" ^ sIfDep ^ "(\226\138\164," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ sAnd ^ "(" ^ sIfDep ^ "(\226\138\165," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ "))))"
-          in
-            (wrap_binder_colons s, "")
-          end
-        else if String.isSubstring "models of natural numbers" title then
-          let
-            open GlobVar
-            val sc0 = sEmptySet
-            val sc1 = "{" ^ sc0 ^ "}"
-            val sc2 = "{" ^ sc0 ^ "," ^ sc1 ^ "}"
-            val sc3 = "{" ^ sc0 ^ "," ^ sc1 ^ "," ^ sc2 ^ "}"
-            val s = "((0:Class) = " ^ sc0 ^ ") " ^ sAnd ^ " (((1:Class) = " ^ sc1 ^ ") " ^ sAnd ^ " (((2:Class) = " ^ sc2 ^ ") " ^ sAnd ^ " ((3:Class) = " ^ sc3 ^ ")))"
-          in
-            (wrap_binder_colons s, "")
-          end
-        else if String.isSubstring "lists of classes" title then
-          let
-            open GlobVar
-            val s = "(mark(A,n) = ({{0,n}} " ^ sBinUnion ^ " {({{{a}},n}:Class) | (a " ^ sIn ^ " A)})) " ^ sAnd ^
-                    " (([] = " ^ sEmptySet ^ ") " ^ sAnd ^
-                    " (([A] = mark(A,1)) " ^ sAnd ^
-                    " (([A,B] = (mark(A,1) " ^ sBinUnion ^ " mark(B,2))) " ^ sAnd ^
-                    " (((A,B) = [A,B]) " ^ sAnd ^
-                    " ((pr1(L) = {a | ({{{a}},1} " ^ sIn ^ " L)}) " ^ sAnd ^
-                    " (pr2(L) = {b | ({{{b}},2} " ^ sIn ^ " L)}))))))"
-          in
-            (wrap_binder_colons s, "")
-          end
-        else
-          ("(Evaluated Kernel Rule Definition)", "")
-    | DEmp => ("(Axiomatic Foundation)", "");
-
-fun extract_comment_str (title: string, opt_c: string option) : string =
-  let
-    val base_c =
-      case opt_c of
-          SOME c => c
-        | NONE => ""
-    val cmd_note =
-      if title = "binary union" orelse title = "Binary union" then
-        "Special Def.: (x \226\136\170 y) = \226\139\131{x,y} (set-restricted); General Def.: (A \226\136\170 B) = {z | (z \226\136\136 A) \226\136\168 (z \226\136\136 B)} (general class definition)."
-      else if title = "smallest inductive ordinal" orelse String.isSubstring "called omega" title then
-        "Special Def.: \207\137 = \226\139\130{q | Ind(q)}; General Def.: \226\136\128(x:Class), (x \226\136\136 \207\137) \226\159\183 (\226\136\128(Q:Class), Ind(Q) \226\134\146 (x \226\136\136 Q))."
-      else ""
-  in
-    if base_c <> "" andalso cmd_note <> "" then base_c ^ " | " ^ cmd_note
-    else if base_c <> "" then base_c
-    else cmd_note
-  end;
-
-fun build_section_entries (sec_num: int, fns: (unit -> Entry) list) =
-  let
-    fun loop _ [] = []
-      | loop idx (ef :: rest) =
-          let
-            val e = ef ()
-            val num_str = Int.toString sec_num ^ "." ^ pad2 idx
-            val title = #field_title e
-            val clean_t = clean_plain_text title
-            val yty = #field_yty e
-            val status = sort_to_status yty
-            val proof_st = sort_to_proof yty
-            val (fm_str, sc_str) = extract_formula_and_side (clean_t, #field_data e)
-            val comment_str = extract_comment_str (clean_t, #field_opt_comment e)
-          in
-            ((num_str, title, status, fm_str, sc_str, comment_str), proof_st) :: loop (idx + 1) rest
-          end
-  in
-    loop 1 fns
-  end;
-
-val all_kernel_entries =
-  build_section_entries (1, allPropEntriesU ()) @
-  build_section_entries (2, allPredEntriesU ()) @
-  build_section_entries (3, allClassEntriesU ()) @
-  build_section_entries (4, allMetaEntriesU ()) @
-  build_section_entries (5, allIncompletenessEntriesU ());
-
 use "symbol_pages.ML";
+
+val personal_sym_count_str = Int.toString (List.length personal_symbol_pages);
 
 (* Render Algorithmic Symbol & Type Index Table (generated/symbols.html) *)
 fun render_symbols_page () =
@@ -1802,7 +1696,7 @@ fun render_symbols_page () =
     val rows = List.map render_sym_row (number_tagged 1 tagged_all)
     val hdr = make_html_header (
       "Obelisk Proof Assistant &mdash; Symbols, Types &amp; Variables Architecture",
-      "Features 3 Dedicated Multi-Column Tables (<a href=\"#symbols-table\" style=\"color: #38bdf8;\">1. Symbols</a> &middot; <a href=\"#types-table\" style=\"color: #38bdf8;\">2. Types</a> &middot; <a href=\"#variables-table\" style=\"color: #38bdf8;\">3. Variables</a>) + Complete Token Registry (" ^ Int.toString (List.length tagged_all) ^ " entries) + <a href=\"symbols/index.html\" style=\"color: #38bdf8;\">27 Personal Symbol Reference Pages &rarr;</a>.",
+      "Features 3 Dedicated Multi-Column Tables (<a href=\"#symbols-table\" style=\"color: #38bdf8;\">1. Symbols</a> &middot; <a href=\"#types-table\" style=\"color: #38bdf8;\">2. Types</a> &middot; <a href=\"#variables-table\" style=\"color: #38bdf8;\">3. Variables</a>) + Complete Token Registry (" ^ Int.toString (List.length tagged_all) ^ " entries) + <a href=\"symbols/index.html\" style=\"color: #38bdf8;\">" ^ personal_sym_count_str ^ " Personal Symbol Reference Pages &rarr;</a>.",
       "",
       false
     )
@@ -1835,24 +1729,24 @@ fun render_symbols_page () =
 fun render_generated_index_page () =
   let
     val files = [
-      ("01", "manual.html", "Complete Entity Database (1.01-5.02)", "HTML Catalog", "html_generator.ML <- newchecker.ML", "All 105 1st-order kernel axioms, inference rules, definitions, and theorems with clickable Unicode & LaTeX formulas."),
+      ("01", "manual.html", "Complete Entity Database (" ^ full_range_plain ^ ")", "HTML Catalog", "html_generator.ML <- newchecker.ML", "All " ^ total_entry_count_str ^ " 1st-order kernel axioms, inference rules, definitions, and theorems with clickable Unicode & LaTeX formulas."),
       ("02", "variant1.html", "Variant 1: 1st-Order Syntactical Proof Assistant (MKTD1)", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Dedicated Variant 1 reference catalog (Fm, Stmt, Ctx, Theory, Prf, Class)."),
       ("03", "variant2.html", "Variant 2: Higher-Order MKTD2 Formulas-as-Types", "HTML Catalog", "nbg_html_generator.ML <- verified_theorems.ML", "Dedicated Variant 2 reference catalog (100 mechanically type-checked records: 77 Derived + 16 Definitions + 7 Axioms)."),
       ("04", "nbg_library.html", "Variant 2 MKTD2 Library Catalog", "HTML Catalog", "nbg_html_generator.ML <- verified_theorems.ML", "Complete Variant 2 constructive lambda-term library with proof term sizes and clickable formulas."),
       ("05", "proofs.html", "Verified Theorems & Inference Rules Gallery", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Filtered gallery of all kernel-verified theorems and primitive/derived inference rules."),
       ("06", "dependent_types.html", "Dependent Types, Families, Sigma/Pi & Universes", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Entries 3.21-3.46 and 3.67-3.71 with exact kernel numbering."),
-      ("07", "metatheory.html", "Metatheory, Explicit Substitution & Incompleteness", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Entries 3.72-3.75, 4.01-4.06, and 5.01-5.02."),
+      ("07", "metatheory.html", "Metatheory, Explicit Substitution & Incompleteness", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Entries 3.72-3.75, " ^ sec4_range_plain ^ ", and " ^ sec5_range_plain ^ "."),
       ("08", "symbols.html", "Algorithmic Symbol, Operator & Type Registry", "HTML Catalog", "html_generator.ML", "Complete registry of hyperlinked symbols, operators, connectives, predicates, and kernel types."),
-      ("09", "symbols/index.html", "Personal Symbol Reference Pages (Quotation, Antiquotation, Encoding, Embedding, Interpretation, Types & Binders)", "HTML Directory", "html_generator.ML", "27 standalone personal reference pages under generated/symbols/<slug>.html explaining the mathematical semantics of quotation/antiquotation, Enc/Dec, Emb, mu_A, Class, binders, and dependent conditionals in MKTD1 and MKTD2."),
-      ("10", "proofs/index.html", "Individual Entity & Certificate Pages (1.01-5.02)", "HTML Directory", "html_generator.ML <- newchecker.ML", "Index of 105 standalone entity pages under generated/proofs/item-<num>.html."),
-      ("11", "sections/sec-1.html", "Section 1: Propositional Logic (1.01-1.13)", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 1 catalog page."),
-      ("12", "sections/sec-2.html", "Section 2: Predicate Logic (2.01-2.06)", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 2 catalog page."),
-      ("13", "sections/sec-3.html", "Section 3: Set/Class Foundations (3.01-3.78)", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 3 catalog page."),
-      ("14", "sections/sec-4.html", "Section 4: Metalogical Laws (4.01-4.06)", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 4 catalog page."),
-      ("15", "sections/sec-5.html", "Section 5: Incompleteness Statements (5.01-5.02)", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 5 catalog page."),
-      ("16", "theory_db.json", "Variant 1 Machine-Readable Entity Database", "JSON Export", "html_generator.ML <- newchecker.ML", "105 kernel entries with Unicode, HTML-linked Unicode, and hyperlinked LaTeX fields."),
+      ("09", "symbols/index.html", "Personal Symbol Reference Pages (Quotation, Antiquotation, Encoding, Embedding, Interpretation, Types & Binders)", "HTML Directory", "html_generator.ML", personal_sym_count_str ^ " standalone personal reference pages under generated/symbols/<slug>.html explaining the mathematical semantics of quotation/antiquotation, Enc/Dec, Emb, mu_A, Class, binders, and dependent conditionals in MKTD1 and MKTD2."),
+      ("10", "proofs/index.html", "Individual Entity & Certificate Pages (" ^ full_range_plain ^ ")", "HTML Directory", "html_generator.ML <- newchecker.ML", "Index of " ^ total_entry_count_str ^ " standalone entity pages under generated/proofs/item-<num>.html."),
+      ("11", "sections/sec-1.html", "Section 1: Propositional Logic (" ^ sec1_range_plain ^ ")", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 1 catalog page."),
+      ("12", "sections/sec-2.html", "Section 2: Predicate Logic (" ^ sec2_range_plain ^ ")", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 2 catalog page."),
+      ("13", "sections/sec-3.html", "Section 3: Set/Class Foundations (" ^ sec3_range_plain ^ ")", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 3 catalog page."),
+      ("14", "sections/sec-4.html", "Section 4: Metalogical Laws (" ^ sec4_range_plain ^ ")", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 4 catalog page."),
+      ("15", "sections/sec-5.html", "Section 5: Incompleteness Statements (" ^ sec5_range_plain ^ ")", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 5 catalog page."),
+      ("16", "theory_db.json", "Variant 1 Machine-Readable Entity Database", "JSON Export", "html_generator.ML <- newchecker.ML", total_entry_count_str ^ " kernel entries with Unicode, SML Kernel AST, HTML-linked Unicode, and hyperlinked LaTeX fields."),
       ("17", "nbg_library.json", "Variant 2 Machine-Readable MKTD2 Library", "JSON Export", "nbg_html_generator.ML <- verified_theorems.ML", "100 type-checked MKTD2 records in structured JSON format."),
-      ("18", "output.txt", "Plain-Text Kernel Entity Database", "Plain Text", "html_generator.ML <- newchecker.ML", "Clean plain-text dump of all 105 entries (1.01-5.02).")
+      ("18", "output.txt", "Plain-Text Kernel Entity Database", "Plain Text", "html_generator.ML <- newchecker.ML", "Clean plain-text dump of all " ^ total_entry_count_str ^ " entries (" ^ full_range_plain ^ ").")
     ]
     fun render_row (idx, rel, title, kind, gen, desc) =
       "      <tr id=\"gen-" ^ idx ^ "\" class=\"external-row\">\n" ^
@@ -1889,7 +1783,7 @@ fun render_generated_index_page () =
     val body =
       "  <section class=\"manual-section\" id=\"generated-index\">\n" ^
       "    <div class=\"section-header\">\n" ^
-      "      <h2>ML-Generated Output Registry (" ^ Int.toString (List.length files) ^ " Primary Artifacts + 105 Standalone Entry Pages + 27 Personal Symbol Pages)</h2>\n" ^
+      "      <h2>ML-Generated Output Registry (" ^ Int.toString (List.length files) ^ " Primary Artifacts + " ^ total_entry_count_str ^ " Standalone Entry Pages + " ^ personal_sym_count_str ^ " Personal Symbol Pages)</h2>\n" ^
       "      <p class=\"section-desc\">AI processes are strictly forbidden to edit any file inside <code>generated/</code> directly; all outputs are produced by running <code>poly -q --use html_generator.ML</code> and <code>poly -q --use nbg_html_generator.ML</code>.</p>\n" ^
       "    </div>\n" ^
       "    <div class=\"table-container\">\n" ^
@@ -1916,12 +1810,20 @@ val _ =
     val _ = (OS.FileSys.mkDir "/botworkspace/obeliskproofassistant.github.io/generated/sections" handle _ => ())
     val _ = (OS.FileSys.mkDir "../../obeliskproofassistant.github.io/generated/proofs" handle _ => ())
     val _ = (OS.FileSys.mkDir "/botworkspace/obeliskproofassistant.github.io/generated/proofs" handle _ => ())
+    val _ = (OS.FileSys.mkDir "../../obeliskproofassistant.github.io/frozen/sections" handle _ => ())
+    val _ = (OS.FileSys.mkDir "/botworkspace/obeliskproofassistant.github.io/frozen/sections" handle _ => ())
+    val _ = (OS.FileSys.mkDir "../../obeliskproofassistant.github.io/frozen/proofs" handle _ => ())
+    val _ = (OS.FileSys.mkDir "/botworkspace/obeliskproofassistant.github.io/frozen/proofs" handle _ => ())
+    val _ = (OS.FileSys.mkDir "../../obeliskproofassistant.github.io/generated/data" handle _ => ())
+    val _ = (OS.FileSys.mkDir "/botworkspace/obeliskproofassistant.github.io/generated/data" handle _ => ())
+    val _ = (OS.FileSys.mkDir "../../obeliskproofassistant.github.io/frozen/data" handle _ => ())
+    val _ = (OS.FileSys.mkDir "/botworkspace/obeliskproofassistant.github.io/frozen/data" handle _ => ())
     val _ = generate_all_personal_symbol_pages ()
 
     (* 0. Directory Index (generated/index.html) *)
     val _ = write_both "index.html" (render_generated_index_page ())
 
-    (* 1. Complete Manual (manual.html & output.html), Plain Text (output.txt), JSON (theory_db.json) *)
+    (* 1. Complete Manual (manual.html & output.html), Plain Text (output.txt), JSON (theory_db.json & data/theory_database.json) *)
     val grouped = group_by_section all_kernel_entries
     val body_html = render_sections grouped
     val full_html = html_header ^ body_html ^ html_footer
@@ -1935,6 +1837,13 @@ val _ =
     val _ = write_both "output.html" full_html
     val _ = write_both "output.txt" full_plain
     val _ = write_both "theory_db.json" full_json
+    val _ = write_both "data/theory_database.json" full_json
+    val _ = (write_file "../books/output.txt" full_plain handle _ => ())
+    val _ = (write_file "/botworkspace/set_theory_prover/books/output.txt" full_plain handle _ => ())
+    val _ = (write_file "../data/theory_database.json" full_json handle _ => ())
+    val _ = (write_file "/botworkspace/set_theory_prover/data/theory_database.json" full_json handle _ => ())
+    val _ = (write_file "../dist/obelisk_catalog.html" full_html handle _ => ())
+    val _ = (write_file "/botworkspace/set_theory_prover/dist/obelisk_catalog.html" full_html handle _ => ())
 
     (* 2. Variant 1 Page (generated/variant1.html) *)
     val v1_hdr = make_html_header (
@@ -1983,7 +1892,7 @@ val _ =
     val meta_grouped = group_by_section_base "manual.html" meta_entries
     val meta_hdr = make_html_header (
       "Obelisk Proof Assistant &mdash; Metatheory, Explicit Substitution &amp; Incompleteness",
-      "Directly generated from <code>newchecker.ML</code> (entries 3.72&ndash;3.75, 4.01&ndash;4.06, and 5.01&ndash;5.02).",
+      "Directly generated from <code>newchecker.ML</code> (entries 3.72&ndash;3.75, " ^ sec4_range_html ^ ", and " ^ sec5_range_html ^ ").",
       "",
       false
     )
@@ -2009,8 +1918,8 @@ val _ =
 
     (* 8. Individual Standalone Entry Pages (generated/proofs/item-<num>.html & generated/proofs/index.html) *)
     val proofs_idx_hdr = make_html_header (
-      "Obelisk Proof Assistant &mdash; Standalone Entity &amp; Certificate Pages (1.01&ndash;5.02)",
-      "All " ^ Int.toString (List.length all_kernel_entries) ^ " kernel entries generated directly from <code>set_theory_prover/program/newchecker.ML</code>.",
+      "Obelisk Proof Assistant &mdash; Standalone Entity &amp; Certificate Pages (" ^ full_range_html ^ ")",
+      "All " ^ total_entry_count_str ^ " kernel entries generated directly from <code>set_theory_prover/program/newchecker.ML</code>.",
       "../",
       true
     )
@@ -2035,7 +1944,7 @@ val _ =
         write_both ("proofs/item-" ^ clean_num ^ ".html") (item_hdr ^ item_body ^ html_footer)
       end) all_kernel_entries
 
-    val _ = print "Successfully generated obeliskproofassistant.github.io/generated/{index.html,manual.html,output.html,output.txt,theory_db.json,variant1.html,proofs.html,dependent_types.html,metatheory.html,symbols.html,sections/sec-1..5.html,proofs/index.html,proofs/item-1.01..5.02.html}\n"
+    val _ = print ("Successfully generated " ^ total_entry_count_str ^ " verified kernel entries (build-time AST consistency check passed) across generated/, frozen/, data/theory_database.json, books/output.txt, and dist/obelisk_catalog.html\n")
   in
     ()
   end;
