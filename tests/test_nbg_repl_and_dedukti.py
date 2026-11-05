@@ -45,8 +45,11 @@ class TestNBGReplAndDedukti(unittest.TestCase):
         val cart = mkDunaevCartesian (FVar "A", FVar "B");
         val conv = mkConverseRel (FVar "R");
         val comp = mkRelComp (FVar "S", FVar "R");
-        val _ = if isPredicativeTerm cart andalso isPredicativeTerm conv andalso isPredicativeTerm comp
-                then () else OS.Process.exit OS.Process.failure;
+        val _ = case (cart, conv, comp) of
+            (CKappa (_, TSigma (_, ClassSort, _)),
+             CKappa (_, TSigma (_, ClassSort, _)),
+             CKappa (_, TSigma (_, ClassSort, _))) => ()
+          | _ => OS.Process.exit OS.Process.failure;
 
         val cert = generateNBGCertificate ();
         val _ = if String.size cert > 1000 then print "NBG_TACTICS_AND_DEDUKTI_OK\\n"

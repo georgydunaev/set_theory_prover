@@ -5,7 +5,7 @@
 (* Authored & Machine-Verified by Gemini 4 Argon (Ticket TKT-622).            *)
 (* ========================================================================== *)
 
-theory NBG_Predicative;
+theory MK_Impredicative;
 
 (* 1. Empty Class Has No Elements: forall z:Class. z in { x | Bot } -> Bot *)
 theorem empty_class_no_elements :
@@ -133,17 +133,17 @@ theorem class_eq_trans :
         fn (hConj : X = Y /\ Y = Z) =>
           rewrite(snd(hConj), u. X = u, fst(hConj));
 
-(* 10. First-Order Quantifier Swap: forall R:Class. ((exists y:Set. forall x:Set. [x, y]_D in R) -> (forall x:Set. exists y:Set. [x, y]_D in R)) *)
+(* 10. First-Order Quantifier Swap: forall R:Class. ((exists y:Class. forall x:Class. [x, y]_D in R) -> (forall x:Class. exists y:Class. [x, y]_D in R)) *)
 theorem quantifier_swap :
   forall (R : Class).
-    ((exists (y : Set). forall (x : Set). [x, y]_D in R) ->
-     (forall (x : Set). exists (y : Set). [x, y]_D in R))
+    ((exists (y : Class). forall (x : Class). [x, y]_D in R) ->
+     (forall (x : Class). exists (y : Class). [x, y]_D in R))
 =
   Lam (R : Class) =>
-    fn (hEx : exists (y : Set). forall (x : Set). [x, y]_D in R) =>
-      Lam (x : Set) =>
+    fn (hEx : exists (y : Class). forall (x : Class). [x, y]_D in R) =>
+      Lam (x : Class) =>
         unpack hEx as (y0, hAllX) in_let
-          pack(y0, tapp(hAllX, x), exists (y : Set). [x, y]_D in R);
+          pack(y0, tapp(hAllX, x), exists (y : Class). [x, y]_D in R);
 
 (* 11. Dunaev Tagged Pair Projections for Arbitrary Classes *)
 theorem dunaev_tagged_pair_projections :
@@ -233,14 +233,14 @@ theorem dunaev_pair_injective :
 (* 17. Dunaev Cartesian Product Elimination *)
 theorem dunaev_cartesian_elim :
   forall (A : Class). forall (B : Class). forall (p : Class).
-    (p in { q | exists (u : Set). exists (v : Set). (u in A /\ v in B) /\ q = [u, v]_D } ->
-     exists (u : Set). exists (v : Set). (u in A /\ v in B) /\ p = [u, v]_D)
+    (p in { q | exists (u : Class). exists (v : Class). (u in A /\ v in B) /\ q = [u, v]_D } ->
+     exists (u : Class). exists (v : Class). (u in A /\ v in B) /\ p = [u, v]_D)
 =
   Lam (A : Class) =>
     Lam (B : Class) =>
       Lam (p : Class) =>
-        fn (h : p in { q | exists (u : Set). exists (v : Set). (u in A /\ v in B) /\ q = [u, v]_D }) =>
-          snd(fst(compr(q. exists (u : Set). exists (v : Set). (u in A /\ v in B) /\ q = [u, v]_D, p)) h);
+        fn (h : p in { q | exists (u : Class). exists (v : Class). (u in A /\ v in B) /\ q = [u, v]_D }) =>
+          snd(fst(compr(q. exists (u : Class). exists (v : Class). (u in A /\ v in B) /\ q = [u, v]_D, p)) h);
 
 (* 18. Binary Intersection Left Inclusion *)
 theorem inter_sub_left :
@@ -304,15 +304,15 @@ theorem family_fiber_char :
 
 (* 23. Dependent Sum (Sigma-Type) Fiber Witness Introduction (Foundations ch. 130) *)
 theorem sigma_dependent_sum_intro :
-  forall (B : Class). forall (x : Set). forall (y : Set).
+  forall (B : Class). forall (x : Class). forall (y : Class).
     ((Set([x, y]_D) /\ (x in Dom(B) /\ y in ValOf(B, x))) ->
-     [x, y]_D in { p | exists (a : Set). exists (b : Set). ((a in Dom(B) /\ b in ValOf(B, a)) /\ p = [a, b]_D) })
+     [x, y]_D in { p | exists (a : Class). exists (b : Class). ((a in Dom(B) /\ b in ValOf(B, a)) /\ p = [a, b]_D) })
 =
   Lam (B : Class) =>
-    Lam (x : Set) =>
-      Lam (y : Set) =>
+    Lam (x : Class) =>
+      Lam (y : Class) =>
         fn (h : Set([x, y]_D) /\ (x in Dom(B) /\ y in ValOf(B, x))) =>
-          snd(compr(p. exists (a : Set). exists (b : Set). ((a in Dom(B) /\ b in ValOf(B, a)) /\ p = [a, b]_D), [x, y]_D))
+          snd(compr(p. exists (a : Class). exists (b : Class). ((a in Dom(B) /\ b in ValOf(B, a)) /\ p = [a, b]_D), [x, y]_D))
             pair(
               fst(h),
               pack(
@@ -320,9 +320,9 @@ theorem sigma_dependent_sum_intro :
                 pack(
                   y,
                   pair(snd(h), refl([x, y]_D)),
-                  exists (b : Set). ((x in Dom(B) /\ b in ValOf(B, x)) /\ [x, y]_D = [x, b]_D)
+                  exists (b : Class). ((x in Dom(B) /\ b in ValOf(B, x)) /\ [x, y]_D = [x, b]_D)
                 ),
-                exists (a : Set). exists (b : Set). ((a in Dom(B) /\ b in ValOf(B, a)) /\ [x, y]_D = [a, b]_D)
+                exists (a : Class). exists (b : Class). ((a in Dom(B) /\ b in ValOf(B, a)) /\ [x, y]_D = [a, b]_D)
               )
             );
 

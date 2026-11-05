@@ -10,11 +10,13 @@
     - Terms of the programming language (`Expr`) are formal proof objects witnessing
       the truth of NBG theorems.
     - Class/Set object terms (`Term`) include comprehension `{x | phi(x)}`, choice
-      `eps x. phi(x)`, Dunaev tagged pairs `[A, B]_D`, and standard set constructors.
-    - In `NBG_Predicative` (Stage I) mode, the Comprehension Axiom Schema statically
-      enforces NBG predicativity (quantified variables inside `phi(x)` must have type
-      `SetSort`, as distinguished from `ClassSort`). In `MK_Impredicative` (Stage II)
-      mode, quantifiers over arbitrary classes (`ClassSort`, the default type) are permitted.
+      `eps x. phi(x)`, definite description `iota x. phi(x)`, Dunaev tagged pairs
+      `[A, B]_D`, and standard class constructors.
+    - MANDATORY RULE ON CLASS VS SET AND CLASS COMPREHENSION:
+      We fiercely avoid using the type `Set` (`SetSort`). Use the type `Class`
+      (`ClassSort`) everywhere as the default type of terms and bound variables.
+      ANY KIND OF CLASS COMPREHENSION `{x | phi(x)}` MUST NOT BE ALTERED WITH
+      NBG PREDICATIVITY OR `Set`-TYPE MOTIVATION -- IT MUST USE `Class` VARIABLES!
     - Successful compilation = Machine-Verified Mathematical Theorem.
 **)
 
@@ -706,12 +708,12 @@ struct
         let val a' = unfoldTerm a
             val x = freshVar "_x" (freeVarsTerm a')
             val y = freshVar "_y" (unionVars [x] (freeVarsTerm a'))
-        in CKappa (x, TSigma (y, SetSort, TProd (TIn (FVar x, FVar y), TIn (FVar y, a')))) end
+        in CKappa (x, TSigma (y, ClassSort, TProd (TIn (FVar x, FVar y), TIn (FVar y, a')))) end
     | CInter a =>
         let val a' = unfoldTerm a
             val x = freshVar "_x" (freeVarsTerm a')
             val y = freshVar "_y" (unionVars [x] (freeVarsTerm a'))
-        in CKappa (x, TPi (y, SetSort, TArrow (TIn (FVar y, a'), TIn (FVar x, FVar y)))) end
+        in CKappa (x, TPi (y, ClassSort, TArrow (TIn (FVar y, a'), TIn (FVar x, FVar y)))) end
     | CPower a =>
         let val a' = unfoldTerm a
             val x = freshVar "_x" (freeVarsTerm a')
@@ -743,17 +745,17 @@ struct
     | TTrans a =>
         let val a' = unfoldTerm a
             val y = freshVar "_y" (freeVarsTerm a')
-        in TPi (y, SetSort, TArrow (TIn (FVar y, a'), unfoldType (TSub (FVar y, a')))) end
+        in TPi (y, ClassSort, TArrow (TIn (FVar y, a'), unfoldType (TSub (FVar y, a')))) end
     | TOrd a =>
         let val a' = unfoldTerm a
             val y = freshVar "_y" (freeVarsTerm a')
-        in TProd (unfoldType (TTrans a'), TPi (y, SetSort, TArrow (TIn (FVar y, a'), unfoldType (TTrans (FVar y))))) end
+        in TProd (unfoldType (TTrans a'), TPi (y, ClassSort, TArrow (TIn (FVar y, a'), unfoldType (TTrans (FVar y))))) end
     | TInd a =>
         let val a' = unfoldTerm a
             val y = freshVar "_y" (freeVarsTerm a')
         in TProd (
              TIn (unfoldTerm CEmpty, a'),
-             TPi (y, SetSort, TArrow (TIn (FVar y, a'), TIn (unfoldTerm (CSucc (FVar y)), a')))
+             TPi (y, ClassSort, TArrow (TIn (FVar y, a'), TIn (unfoldTerm (CSucc (FVar y)), a')))
            )
         end
     | TFunc (f, a, b) =>
@@ -762,7 +764,7 @@ struct
             val b' = unfoldTerm b
             val x = freshVar "_x" (unionVars (freeVarsTerm f') (unionVars (freeVarsTerm a') (freeVarsTerm b')))
             val y = freshVar "_y" (unionVars [x] (unionVars (freeVarsTerm f') (unionVars (freeVarsTerm a') (freeVarsTerm b'))))
-        in TPi (x, SetSort, TArrow (TIn (FVar x, a'), TSigma (y, SetSort, TProd (TIn (FVar y, b'), TIn (CDunaevPair (FVar x, FVar y), f'))))) end
+        in TPi (x, ClassSort, TArrow (TIn (FVar x, a'), TSigma (y, ClassSort, TProd (TIn (FVar y, b'), TIn (CDunaevPair (FVar x, FVar y), f'))))) end
     | TInjective (f, a, b) =>
         let val f' = unfoldTerm f
             val a' = unfoldTerm a
@@ -772,7 +774,7 @@ struct
             val y = freshVar "_y" (unionVars [x1, x2] (freeVarsTerm f'))
         in TProd (
              unfoldType (TFunc (f', a', b')),
-             TPi (x1, SetSort, TPi (x2, SetSort, TPi (y, SetSort,
+             TPi (x1, ClassSort, TPi (x2, ClassSort, TPi (y, ClassSort,
                TArrow (
                  TProd (TIn (CDunaevPair (FVar x1, FVar y), f'), TIn (CDunaevPair (FVar x2, FVar y), f')),
                  TEq (FVar x1, FVar x2)

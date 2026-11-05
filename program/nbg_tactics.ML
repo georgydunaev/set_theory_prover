@@ -122,10 +122,14 @@ struct
       end)
 
   (* ========================================================================= *)
-  (* 3. Dunaev Tagged-Pair Relational Algebra (Stage I Predicative Verified!)  *)
+  (* 3. Dunaev Tagged-Pair Relational Algebra (Using Class Variables!)         *)
+  (* MANDATORY RULE: We fiercely avoid using the type Set (SetSort). Use the   *)
+  (* type Class (ClassSort) everywhere. Any kind of class comprehension        *)
+  (* {x | phi(x)} MUST NOT be altered with NBG/Set-type motivation -- it MUST  *)
+  (* use Class variables.                                                      *)
   (* ========================================================================= *)
 
-  (* Cartesian Product A x_D B = { p | exists u:Set. exists v:Set. (u in A /\ v in B) /\ p = [u, v]_D } *)
+  (* Cartesian Product A x_D B = { p | exists u:Class. exists v:Class. (u in A /\ v in B) /\ p = [u, v]_D } *)
   fun mkDunaevCartesian (a: Term, b: Term) : Term =
     let
       val avoid = unionVars (freeVarsTerm a) (freeVarsTerm b)
@@ -134,15 +138,15 @@ struct
       val v = freshVar "v" (u :: p :: avoid)
     in
       CKappa (p,
-        TSigma (u, SetSort,
-          TSigma (v, SetSort,
+        TSigma (u, ClassSort,
+          TSigma (v, ClassSort,
             TProd (
               TProd (TIn (FVar u, a), TIn (FVar v, b)),
               TEq (FVar p, CDunaevPair (FVar u, FVar v))
             ))))
     end
 
-  (* Converse Relation R^-1 = { p | exists u:Set. exists v:Set. [v, u]_D in R /\ p = [u, v]_D } *)
+  (* Converse Relation R^-1 = { p | exists u:Class. exists v:Class. [v, u]_D in R /\ p = [u, v]_D } *)
   fun mkConverseRel (r: Term) : Term =
     let
       val avoid = freeVarsTerm r
@@ -151,15 +155,15 @@ struct
       val v = freshVar "v" (u :: p :: avoid)
     in
       CKappa (p,
-        TSigma (u, SetSort,
-          TSigma (v, SetSort,
+        TSigma (u, ClassSort,
+          TSigma (v, ClassSort,
             TProd (
               TIn (CDunaevPair (FVar v, FVar u), r),
               TEq (FVar p, CDunaevPair (FVar u, FVar v))
             ))))
     end
 
-  (* Relational Composition S o R = { p | exists u:Set. exists v:Set. exists w:Set. ([u, v]_D in R /\ [v, w]_D in S) /\ p = [u, w]_D } *)
+  (* Relational Composition S o R = { p | exists u:Class. exists v:Class. exists w:Class. ([u, v]_D in R /\ [v, w]_D in S) /\ p = [u, w]_D } *)
   fun mkRelComp (sRel: Term, rRel: Term) : Term =
     let
       val avoid = unionVars (freeVarsTerm sRel) (freeVarsTerm rRel)
@@ -169,9 +173,9 @@ struct
       val w = freshVar "w" (v :: u :: p :: avoid)
     in
       CKappa (p,
-        TSigma (u, SetSort,
-          TSigma (v, SetSort,
-            TSigma (w, SetSort,
+        TSigma (u, ClassSort,
+          TSigma (v, ClassSort,
+            TSigma (w, ClassSort,
               TProd (
                 TProd (TIn (CDunaevPair (FVar u, FVar v), rRel), TIn (CDunaevPair (FVar v, FVar w), sRel)),
                 TEq (FVar p, CDunaevPair (FVar u, FVar w))

@@ -362,7 +362,7 @@ class_eq_trans:
     proof AST size: 9 (normalized: 9)
 
 quantifier_swap:
-    (∀(R : Class) ((∃(y : Set)  (∀(x : Set)  ([x, y]_D ∈ R))) → (∀(x : Set)  (∃(y : Set)  ([x, y]_D ∈ R)))))
+    (∀(R : Class) ((∃(y : Class)  (∀(x : Class)  ([x, y]_D ∈ R))) → (∀(x : Class)  (∃(y : Class)  ([x, y]_D ∈ R)))))
     proof AST size: 8 (normalized: 8)
 
 dunaev_tagged_pair_projections:
@@ -390,7 +390,7 @@ dunaev_pair_injective:
     proof AST size: 26 (normalized: 26)
 
 dunaev_cartesian_elim:
-    (∀(A : Class) (∀(B : Class) (∀(p : Class) ((p ∈ { q | (∃(u : Set) (∃(v : Set) (((u ∈ A) ∧ (v ∈ B)) ∧ (q = [u, v]_D)))) }) → (∃(u : Set) (∃(v : Set) (((u ∈ A) ∧ (v ∈ B)) ∧ (p = [u, v]_D))))))))
+    (∀(A : Class) (∀(B : Class) (∀(p : Class) ((p ∈ { q | (∃(u : Class) (∃(v : Class) (((u ∈ A) ∧ (v ∈ B)) ∧ (q = [u, v]_D)))) }) → (∃(u : Class) (∃(v : Class) (((u ∈ A) ∧ (v ∈ B)) ∧ (p = [u, v]_D))))))))
     proof AST size: 9 (normalized: 9)
 
 inter_sub_left:
@@ -414,7 +414,7 @@ family_fiber_char:
     proof AST size: 7 (normalized: 7)
 
 sigma_dependent_sum_intro:
-    (∀(B : Class) (∀(x : Set) (∀(y : Set) ((isSet([x, y]_D) ∧ ((x ∈ Dom(B)) ∧ (y ∈ ValOf(B, x)))) → ([x, y]_D ∈ { p | (∃(a : Set) (∃(b : Set) (((a ∈ Dom(B)) ∧ (b ∈ ValOf(B, a))) ∧ (p = [a, b]_D)))) })))))
+    (∀(B : Class) (∀(x : Class) (∀(y : Class) ((isSet([x, y]_D) ∧ ((x ∈ Dom(B)) ∧ (y ∈ ValOf(B, x)))) → ([x, y]_D ∈ { p | (∃(a : Class) (∃(b : Class) (((a ∈ Dom(B)) ∧ (b ∈ ValOf(B, a))) ∧ (p = [a, b]_D)))) })))))
     proof AST size: 16 (normalized: 16)
 
 pi_dependent_product_elim:

@@ -122,8 +122,13 @@ open NBGTactics;
 val cart = mkDunaevCartesian (FVar "A", FVar "B");
 val conv = mkConverseRel (FVar "R");
 
-val _ = if isPredicativeTerm cart then () else raise Fail "Cartesian is not predicative!";
-val _ = if isPredicativeTerm conv then () else raise Fail "Converse is not predicative!";
+(* Class comprehension MUST use ClassSort variables, never SetSort *)
+val _ = case cart of
+    CKappa (_, TSigma (_, ClassSort, TSigma (_, ClassSort, _))) => ()
+  | _ => raise Fail "Cartesian must use ClassSort variables in comprehension!";
+val _ = case conv of
+    CKappa (_, TSigma (_, ClassSort, TSigma (_, ClassSort, _))) => ()
+  | _ => raise Fail "Converse must use ClassSort variables in comprehension!";
 
 val ty = typeCheck [] proofDunaevPairCongruence;
 val _ = case ty of
