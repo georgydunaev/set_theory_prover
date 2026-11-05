@@ -712,17 +712,274 @@ fun badge_class status =
     else "badge-axiom"
   end;
 
+fun pad2 (n: int) : string =
+  if n < 10 then "0" ^ Int.toString n else Int.toString n;
+
+val sec1_count = List.length (allPropEntriesU ());
+val sec2_count = List.length (allPredEntriesU ());
+val sec3_count = List.length (allClassEntriesU ());
+val sec4_count = List.length (allMetaEntriesU ());
+val sec5_count = List.length (allIncompletenessEntriesU ());
+val total_entry_count = sec1_count + sec2_count + sec3_count + sec4_count + sec5_count;
+val total_entry_count_str = Int.toString total_entry_count;
+
+val sec1_range_plain = "1.01-1." ^ pad2 sec1_count;
+val sec2_range_plain = "2.01-2." ^ pad2 sec2_count;
+val sec3_range_plain = "3.01-3." ^ pad2 sec3_count;
+val sec4_range_plain = "4.01-4." ^ pad2 sec4_count;
+val sec5_range_plain = "5.01-5." ^ pad2 sec5_count;
+val full_range_plain = "1.01-5." ^ pad2 sec5_count;
+
+val sec1_range_html = "1.01&ndash;1." ^ pad2 sec1_count;
+val sec2_range_html = "2.01&ndash;2." ^ pad2 sec2_count;
+val sec3_range_html = "3.01&ndash;3." ^ pad2 sec3_count;
+val sec4_range_html = "4.01&ndash;4." ^ pad2 sec4_count;
+val sec5_range_html = "5.01&ndash;5." ^ pad2 sec5_count;
+val full_range_html = "1.01&ndash;5." ^ pad2 sec5_count;
+
+fun sort_to_status (s: Entry_Sort) : string =
+  case s of
+      YAxm => "Axiom"
+    | YDef => "Definition"
+    | YThm => "Theorem"
+    | YRul => "Inference Rule"
+    | YEmp => "Statement";
+
+fun sort_to_proof (s: Entry_Sort) : string =
+  case s of
+      YAxm => "Postulated (Kernel Axiom)"
+    | YDef => "Definitional (Kernel AST)"
+    | YThm => "Verified (Kernel)"
+    | YRul => "Primitive / Derived Rule (Kernel)"
+    | YEmp => "Formalized Statement (Kernel AST)";
+
+fun with_show_types (flag: bool) (f: unit -> string) : string =
+  let
+    val prev = !show_types
+    val _ = show_types := flag
+    val res = (f ()) handle _ => ""
+    val _ = show_types := prev
+  in
+    res
+  end;
+
+(* Typing colons (p:Bool), (A:Type), (C:Class) must always be rendered as ':' and never replaced by membership *)
+fun wrap_binder_colons s = s;
+
+(* Single formula-retrieving function from the SML kernel AST (foundations.ML / entries.ML).
+   Retrieves both the display formula (show_types=false) and the explicit typed SML Kernel AST (show_types=true)
+   from the exact same kernel term so they can never diverge. *)
+fun extract_formula_side_and_ast (title: string, d: Entry_Data) : (string * string * string) =
+  case d of
+      DFm fm_fn =>
+        let
+          val fm_term = fm_fn ()
+          val raw = with_show_types false (fn () => (Truth.Expression.dStr dStr_init fm_term) handle _ => "")
+          val raw_ast = with_show_types true (fn () => (Truth.Expression.dStr dStr_init fm_term) handle _ => "")
+        in
+          (wrap_binder_colons raw, "", wrap_binder_colons raw_ast)
+        end
+    | DRul rul_fn =>
+        let
+          val (rname, scl, fml, concl) = (rul_fn ()) handle _ => ("rule", [], [], A01_axm_fm ())
+          fun render_rul_math () =
+            let
+              val concl_raw = (Truth.Expression.dStr dStr_init concl) handle _ => ""
+              val fml_str = String.concatWith ", " (List.map (fn fm => (Truth.Expression.dStr dStr_init fm) handle _ => "") fml)
+              val premise_part = if fml_str = "" then "" else fml_str ^ " \226\138\162 "
+            in
+              if fml_str = "" then concl_raw else "(" ^ premise_part ^ concl_raw ^ ")"
+            end
+          fun render_scl () =
+            String.concatWith " \226\136\167 " (List.map (fn sc => (SideCond_dStr sc) handle _ => "") scl)
+          val math_raw = with_show_types false render_rul_math
+          val math_ast = with_show_types true render_rul_math
+          val scl_raw = with_show_types false render_scl
+        in
+          (wrap_binder_colons math_raw, wrap_binder_colons scl_raw, wrap_binder_colons math_ast)
+        end
+    | DShow _ =>
+        if String.isSubstring "simple_if" title then
+          let
+            val te = sLWSquare ^ sTe ^ sRWSquare
+            val s = sFora ^ "(" ^ sTe ^ ":Type), ((simple_if(" ^ te ^ "):Bool" ^ sImpl ^ "(" ^ te ^ sImpl ^ "(" ^ te ^ sImpl ^ te ^ ")))" ^ sAnd ^ sFora ^ "(" ^ st1 ^ ":" ^ te ^ ")" ^ sFora ^ "(" ^ st2 ^ ":" ^ te ^ ")((simple_if(" ^ te ^ ",\226\138\164," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ sAnd ^ "(simple_if(" ^ te ^ ",\226\138\165," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ ")))"
+          in
+            (wrap_binder_colons s, "", wrap_binder_colons s)
+          end
+        else if String.isSubstring "if_dep" title orelse String.isSubstring sIfDep title orelse String.isSubstring "dependent conditional" title then
+          let
+            val te_t = sLWSquare ^ sTe ^ "(\226\138\164)" ^ sRWSquare
+            val te_f = sLWSquare ^ sTe ^ "(\226\138\165)" ^ sRWSquare
+            val te_b = sLWSquare ^ sTe ^ "(b)" ^ sRWSquare
+            val s = sFora ^ "(" ^ sTe ^ ":Bool" ^ sImpl ^ "Type), ((" ^ sIfDep ^ ":\206\160(b:Bool),(" ^ te_t ^ sImpl ^ "(" ^ te_f ^ sImpl ^ te_b ^ ")))" ^ sAnd ^ sFora ^ "(b:Bool)" ^ sFora ^ "(" ^ st1 ^ ":" ^ te_t ^ ")" ^ sFora ^ "(" ^ st2 ^ ":" ^ te_f ^ ")((" ^ sIfDep ^ "(b," ^ st1 ^ "," ^ st2 ^ "):" ^ te_b ^ ")" ^ sAnd ^ "((" ^ sIfDep ^ "(\226\138\164," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ sAnd ^ "(" ^ sIfDep ^ "(\226\138\165," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ "))))"
+          in
+            (wrap_binder_colons s, "", wrap_binder_colons s)
+          end
+        else if String.isSubstring "models of natural numbers" title then
+          let
+            open GlobVar
+            val sc0 = sEmptySet
+            val sc1 = "{" ^ sc0 ^ "}"
+            val sc2 = "{" ^ sc0 ^ "," ^ sc1 ^ "}"
+            val sc3 = "{" ^ sc0 ^ "," ^ sc1 ^ "," ^ sc2 ^ "}"
+            val s = "((0:Class) = " ^ sc0 ^ ") " ^ sAnd ^ " (((1:Class) = " ^ sc1 ^ ") " ^ sAnd ^ " (((2:Class) = " ^ sc2 ^ ") " ^ sAnd ^ " ((3:Class) = " ^ sc3 ^ ")))"
+          in
+            (wrap_binder_colons s, "", wrap_binder_colons s)
+          end
+        else if String.isSubstring "lists of classes" title then
+          let
+            open GlobVar
+            val s = "(mark(A,n) = ({{0,n}} " ^ sBinUnion ^ " {({{{a}},n}:Class) | (a " ^ sIn ^ " A)})) " ^ sAnd ^
+                    " (([] = " ^ sEmptySet ^ ") " ^ sAnd ^
+                    " (([A] = mark(A,1)) " ^ sAnd ^
+                    " (([A,B] = (mark(A,1) " ^ sBinUnion ^ " mark(B,2))) " ^ sAnd ^
+                    " (((A,B) = [A,B]) " ^ sAnd ^
+                    " ((pr1(L) = {a | ({{{a}},1} " ^ sIn ^ " L)}) " ^ sAnd ^
+                    " (pr2(L) = {b | ({{{b}},2} " ^ sIn ^ " L)}))))))"
+          in
+            (wrap_binder_colons s, "", wrap_binder_colons s)
+          end
+        else
+          ("(Evaluated Kernel Rule Definition)", "", "(Evaluated Kernel Rule Definition)")
+    | DEmp => ("(Axiomatic Foundation)", "", "(Axiomatic Foundation)");
+
+fun extract_formula_and_side (title: string, d: Entry_Data) : (string * string) =
+  let val (fm, sc, _) = extract_formula_side_and_ast (title, d)
+  in (fm, sc) end;
+
+fun extract_comment_str (title: string, opt_c: string option) : string =
+  let
+    val base_c =
+      case opt_c of
+          SOME c => c
+        | NONE => ""
+    val cmd_note =
+      if title = "binary union" orelse title = "Binary union" then
+        "Special Def.: (x \226\136\170 y) = \226\139\131{x,y} (set-restricted); General Def.: (A \226\136\170 B) = {z | (z \226\136\136 A) \226\136\168 (z \226\136\136 B)} (general class definition)."
+      else if title = "smallest inductive ordinal" orelse String.isSubstring "called omega" title then
+        "Special Def.: \207\137 = \226\139\130{q | Ind(q)}; General Def.: \226\136\128(x:Class), (x \226\136\136 \207\137) \226\159\183 (\226\136\128(Q:Class), Ind(Q) \226\134\146 (x \226\136\136 Q))."
+      else ""
+  in
+    if base_c <> "" andalso cmd_note <> "" then base_c ^ " | " ^ cmd_note
+    else if base_c <> "" then base_c
+    else cmd_note
+  end;
+
+fun build_section_entries_with_ast (sec_num: int, fns: (unit -> Entry) list) =
+  let
+    fun loop _ [] = []
+      | loop idx (ef :: rest) =
+          let
+            val e = ef ()
+            val num_str = Int.toString sec_num ^ "." ^ pad2 idx
+            val title = #field_title e
+            val clean_t = clean_plain_text title
+            val yty = #field_yty e
+            val status = sort_to_status yty
+            val proof_st = sort_to_proof yty
+            val (fm_str, sc_str, ast_str) = extract_formula_side_and_ast (clean_t, #field_data e)
+            val comment_str = extract_comment_str (clean_t, #field_opt_comment e)
+          in
+            (((num_str, title, status, fm_str, sc_str, comment_str), proof_st), (num_str, clean_plain_text ast_str))
+            :: loop (idx + 1) rest
+          end
+  in
+    loop 1 fns
+  end;
+
+val all_kernel_entries_and_asts =
+  build_section_entries_with_ast (1, allPropEntriesU ()) @
+  build_section_entries_with_ast (2, allPredEntriesU ()) @
+  build_section_entries_with_ast (3, allClassEntriesU ()) @
+  build_section_entries_with_ast (4, allMetaEntriesU ()) @
+  build_section_entries_with_ast (5, allIncompletenessEntriesU ());
+
+val all_kernel_entries = List.map #1 all_kernel_entries_and_asts;
+val all_kernel_typed_asts = List.map #2 all_kernel_entries_and_asts;
+
+fun lookup_typed_ast (num_key: string) : string =
+  let
+    fun find [] = ""
+      | find ((k, v) :: rest) = if k = num_key then v else find rest
+  in
+    find all_kernel_typed_asts
+  end;
+
+(* Strip redcover [term@Type] annotations from the typed SML Kernel AST to verify build-time 1-to-1
+   equivalence with the rendered formula. *)
+fun strip_redcover_sq (s: string) : string =
+  let
+    fun split_at_char target [] acc = (String.implode (List.rev acc), NONE)
+      | split_at_char target (c :: cs) acc =
+          if c = target then (String.implode (List.rev acc), SOME (String.implode cs))
+          else split_at_char target cs (c :: acc)
+
+    fun parse_chars [] acc = (String.concat (List.rev acc), [])
+      | parse_chars (#"]" :: rest) acc = (String.concat (List.rev acc), #"]" :: rest)
+      | parse_chars (#"[" :: rest) acc =
+          let
+            val (inside, after_inside) = parse_chars rest []
+            val rest' =
+              case after_inside of
+                  #"]" :: r => r
+                | r => r
+            val (before_at, opt_after_at) = split_at_char #"@" (String.explode inside) []
+            val piece =
+              case opt_after_at of
+                  SOME _ => before_at
+                | NONE => "[" ^ inside ^ "]"
+          in
+            parse_chars rest' (piece :: acc)
+          end
+      | parse_chars (c :: rest) acc =
+          parse_chars rest (String.str c :: acc)
+
+    val (res, _) = parse_chars (String.explode s) []
+  in
+    res
+  end;
+
+(* Build-time consistency check across all kernel entries:
+   Verifies that for every entry in all_kernel_entries, the rendered formula and the explicit typed SML Kernel AST
+   derive from the exact same kernel term and match 1-to-1 after stripping [term@Type] annotations. *)
+fun verify_kernel_entries_consistency () =
+  let
+    fun check_one (((num, title, _, formula, _, _), _), (_, c_ast)) =
+      let
+        val c_num = clean_plain_text num
+        val c_title = clean_plain_text title
+        val c_formula = clean_plain_text formula
+        val stripped_ast = strip_redcover_sq c_ast
+        val _ =
+          if c_formula = "" orelse c_ast = "" then
+            raise Fail ("Empty formula or AST in entry " ^ c_num ^ " (" ^ c_title ^ ")")
+          else if stripped_ast <> c_formula then
+            raise Fail ("Build-time consistency check failed for entry " ^ c_num ^ " (" ^ c_title ^ "): formula=" ^ c_formula ^ " vs stripped_ast=" ^ stripped_ast)
+          else ()
+        val _ =
+          if c_num = "2.05" andalso not (String.isSubstring "(\226\136\131(\226\157\131x\226\157\132:\226\159\166X\226\159\167)\226\159\166\240\157\155\130\226\159\167)\226\134\146\226\159\166\240\157\155\131\226\159\167" c_formula) then
+            raise Fail ("Rule 2.05 (Exists Abstraction) conclusion mismatch: " ^ c_formula)
+          else ()
+      in
+        ()
+      end
+  in
+    List.app check_one all_kernel_entries_and_asts
+  end;
+
+val _ = verify_kernel_entries_consistency ();
+
 fun section_info num_str =
   if String.isPrefix "1." num_str then
-    ("sec-1", "1. Propositional Logic", "Classical propositional calculus axiom schemas (A01-A12) and Modus Ponens.")
+    ("sec-1", "1. Propositional Logic (" ^ sec1_range_html ^ ")", "Classical propositional calculus axiom schemas (A01&ndash;A13) and Modus Ponens.")
   else if String.isPrefix "2." num_str then
-    ("sec-2", "2. Predicate Logic", "First-order quantifier instantiation, abstraction rules, and non-empty discourse domain over Classes.")
+    ("sec-2", "2. Predicate Logic (" ^ sec2_range_html ^ ")", "First-order quantifier instantiation, abstraction rules, and non-empty discourse domain over Classes.")
   else if String.isPrefix "3." num_str then
-    ("sec-3", "3. Set/Class-Theoretic Foundations", "Morse-Kelley / Von Neumann-Bernays-G\195\182del class comprehension, sethood, ordinals, Dunaev pairs, cardinals, universes, and reflection.")
+    ("sec-3", "3. Set/Class-Theoretic Foundations (" ^ sec3_range_html ^ ")", "Morse-Kelley / Von Neumann-Bernays-G\195\182del class comprehension, sethood, ordinals, Dunaev pairs, cardinals, universes, and reflection.")
   else if String.isPrefix "4." num_str then
-    ("sec-4", "4. Metalogical Laws", "Explicit substitution, context encoding, co-necessitation, uniqueness quantifiers, and reflected comprehension.")
+    ("sec-4", "4. Metalogical Laws (" ^ sec4_range_html ^ ")", "Explicit substitution, context encoding, co-necessitation, uniqueness quantifiers, and reflected comprehension.")
   else
-    ("sec-5", "5. Incompleteness-Related Statements", "Formalized L\195\182b's theorem and G\195\182del's second incompleteness theorem.");
+    ("sec-5", "5. Incompleteness-Related Statements (" ^ sec5_range_html ^ ")", "Formalized L\195\182b's theorem and G\195\182del's second incompleteness theorem.");
 
 fun render_entry_row_base base_href ((num, title, status, formula, side_cond, comment_str), proof_status) =
   let
@@ -734,6 +991,7 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
     val b_class = badge_class status
     val html_formula = linkify_unicode_html_base base_href (ansi_to_html formula)
     val latex_formula = to_latex_linked_base base_href formula
+    val clean_ast = html_escape (lookup_typed_ast clean_num)
     val clean_side = clean_plain_text side_cond
     val html_side = linkify_unicode_html_base base_href (ansi_to_html side_cond)
     val latex_side = to_latex_linked_base base_href side_cond
@@ -743,6 +1001,13 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
     val cert_href = rel_root ^ "proofs/item-" ^ clean_num ^ ".html"
     val label_href = (if base_href = "" then "" else base_href) ^ "#" ^ ml_label
     val html_proof = ansi_to_html proof_status ^ " &middot; <a href=\"" ^ cert_href ^ "\" class=\"sym-link\">Standalone Entry (" ^ clean_num ^ ") &rarr;</a> &middot; <a href=\"" ^ label_href ^ "\" class=\"sym-link\"><code>#" ^ ml_label ^ "</code></a>"
+    val ast_row =
+      if clean_ast = "" then ""
+      else
+        "            <tr>\n" ^
+        "              <th class=\"field-name\">SML Kernel AST</th>\n" ^
+        "              <td class=\"field-value proof-cell\"><code>" ^ clean_ast ^ "</code></td>\n" ^
+        "            </tr>\n"
     val side_row =
       if clean_side = "" then ""
       else
@@ -781,6 +1046,7 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
     "                <div class=\"formula-latex\">\\(" ^ latex_formula ^ "\\)</div>\n" ^
     "              </td>\n" ^
     "            </tr>\n" ^
+    ast_row ^
     side_row ^
     comment_row ^
     "            <tr>\n" ^

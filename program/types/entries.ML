@@ -106,7 +106,7 @@ fun A09_axm_entry () : Entry = (
   field_title       = "A09",
   field_yty         = YAxm,
   field_data        = DFm (A09_axm_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Negation Elimination (Contradiction to Bottom): (\194\172\226\159\166\240\157\155\130\226\159\167) \226\134\146 (\226\159\166\240\157\155\130\226\159\167 \226\134\146 \226\138\165).",
   field_cmd         = Unit_id
 });
 
@@ -117,7 +117,7 @@ fun A10_axm_entry () : Entry = (
   field_title       = "A10",
   field_yty         = YAxm,
   field_data        = DFm (A10_axm_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Negation Introduction (Reductio Ad Absurdum): (\226\159\166\240\157\155\130\226\159\167 \226\134\146 \226\159\166\240\157\155\131\226\159\167) \226\134\146 ((\226\159\166\240\157\155\130\226\159\167 \226\134\146 \194\172\226\159\166\240\157\155\131\226\159\167) \226\134\146 \194\172\226\159\166\240\157\155\130\226\159\167).",
   field_cmd         = Unit_id
 });
 
@@ -439,7 +439,7 @@ fun regularity_axm_entry () : Entry =
     ),
   field_yty         = YAxm,
   field_data        = DFm (regularity_axm_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Kernel Form (Cumulative \240\157\146\171-Induction): \226\136\128(X:Class)((\240\157\146\171(X) \226\138\134 X) \226\134\146 (V \226\138\134 X)). Classically equivalent (via X = V \\ A) to the textbook \226\136\136-minimal-element Regularity / Foundation formulation \226\136\128(A:Class)((A \226\137\160 \226\136\133) \226\134\146 \226\136\131(x:Class)((x \226\136\136 A) \226\136\167 ((x \226\136\169 A) = \226\136\133))).",
   field_cmd         = Unit_id
 };
 
