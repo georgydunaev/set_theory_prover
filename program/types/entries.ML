@@ -1446,208 +1446,204 @@ fun _entry () : Entry =
 
 
 
-fun allPropEntriesU () : (unit -> Entry) list = (
-  [
-    A01_axm_entry,
-    A02_axm_entry,
-    A03_axm_entry,
-    A04_axm_entry,
-    A05_axm_entry,
-    A06_axm_entry,
-    A07_axm_entry,
-    A08_axm_entry,
-    A09_axm_entry,
-    A10_axm_entry,
-    A11_axm_entry,
-    A12_axm_entry,
-    A13_axm_entry,
-     MP_rul_entry
-  ]
-);
+val entry_registry : (string * (unit -> Entry)) list = [
+  (* Section 1: Propositional Logic *)
+  ("AxmPropWeakening",             A01_axm_entry),
+  ("AxmPropFrege",                 A02_axm_entry),
+  ("AxmPropConjLeft",              A03_axm_entry),
+  ("AxmPropConjRight",             A04_axm_entry),
+  ("AxmPropConjIntro",             A05_axm_entry),
+  ("AxmPropDisjLeft",              A06_axm_entry),
+  ("AxmPropDisjRight",             A07_axm_entry),
+  ("AxmPropDisjElim",              A08_axm_entry),
+  ("AxmPropNegElim",               A09_axm_entry),
+  ("AxmPropNegIntro",              A10_axm_entry),
+  ("AxmPropExFalso",               A11_axm_entry),
+  ("AxmPropExcludedMiddle",        A12_axm_entry),
+  ("AxmPropVerum",                 A13_axm_entry),
+  ("RulModusPonens",               MP_rul_entry),
 
+  (* Section 2: Predicate Logic *)
+  ("AxmDiscourseNonEmpty",         D1_axm_entry),
+  ("RulForallInstantiation",       FI_rul_entry),
+  ("RulExistsInstantiation",       EI_rul_entry),
+  ("RulForallAbstraction",         FA_rul_entry),
+  ("RulExistsAbstraction",         EA_rul_entry),
+  ("RulGeneralisation",            Generalisation_rul_entry),
 
-fun allPredEntriesU () : (unit -> Entry) list = (
-  [
-    D1_axm_entry,
-    FI_rul_entry,
-    EI_rul_entry,
-    FA_rul_entry,
-    EA_rul_entry,
-    Generalisation_rul_entry
-  ]
-);
+  (* Section 3: Set/Class-Theoretic Foundations *)
+  ("RulClassComprehension",        class_comprehension_rul_entry2),
+  ("DefIsSet",                     isSet_def_entry),
+  ("DefIsProperClass",             isProper_def_entry),
+  ("DefEmptySet",                  empty_set_def_entry),
+  ("DefUniversalClass",            universal_class_def_entry),
+  ("DefSubclass",                  subclass_def_entry),
+  ("ThmEmptySetIsSubclass",        emptyset_is_subclass_thm_entry),
+  ("AxmLeftInSound",               left_in_sound_axm_entry),
+  ("AxmRightInSound",              right_in_sound_axm_entry),
+  ("AxmExtensionality",            extensionality_axm_entry),
+  ("AxmIntensionality",            intensionality_axm_entry),
+  ("AxmHeredity",                  heredity_axm_entry),
+  ("AxmExponent",                  exponent_axm_entry),
+  ("AxmRegularity",                regularity_axm_entry),
+  ("DefTransitiveClass",           trans_def_entry),
+  ("DefOrdinalClass",              ord_def_entry),
+  ("DefClassOfOrdinals",           on_def_entry),
+  ("ThmOrdinalsIsOrdinal",         on_ord_thm_entry),
+  ("DefUnaryUnion",                unary_union_def_entry),
+  ("DefUnaryIntersection",         unary_intersection_def_entry),
+  ("DefBigDomain",                 big_domain_def_entry),
+  ("DefClassConditional",          class_if_then_else_def_entry),
+  ("DefSimpleConditional",         simple_if_then_else_def_entry),
+  ("DefDependentConditional",      dependent_if_then_else_def_entry),
+  ("DefValueAtArg",                value_def_entry),
+  ("DefRelationalImage",           image_def_entry),
+  ("DefIsSingleton",               is_singleton_def_entry),
+  ("DefIsSetValued",               is_set_valued_def_entry),
+  ("DefHasConcentratedValues",     has_concentrated_def_entry),
+  ("DefFlatValues",                flat_def_entry),
+  ("DefFamily",                    family_def_entry),
+  ("DefClassFunction",             class_function_def_entry),
+  ("DefInjectiveFunction",         injective_def_entry),
+  ("DefSetFunction",               function_def_entry),
+  ("DefSemiSingleton",             semi_singleton_def_entry),
+  ("DefSemiSingletonSubclass",     sss_def_entry),
+  ("ThmFamilyEvaluation",          family_eval_thm_entry),
+  ("DefSigmaModel",                sigma_model_def_entry),
+  ("DefPiPredicateModel",          pi_predicate_model_def_entry),
+  ("DefCardLessEq",                lesseq_def_entry),
+  ("DefCardinality",               card_def_entry),
+  ("DefCardLess",                  less_def_entry),
+  ("AxmSizeLimitation",            size_limitation_axm_entry),
+  ("DefHereditaryClass",           hereditary_def_entry),
+  ("DefPowerfulClass",             powerful_def_entry),
+  ("DefPairfulClass",              pairful_def_entry),
+  ("DefTightClass",                tight_def_entry),
+  ("DefSingletonSet",              singleton_def_entry),
+  ("DefUnorderedPair",             upair_def_entry),
+  ("DefNaturalNumberModels",       nat_num_models_entry),
+  ("DefClassLists",                classlist_entry),
+  ("DefKuratowskiPair",            kuratowsky_opair_def_entry),
+  ("DefBinaryUnion",               binary_union_def_entry),
+  ("DefBinaryIntersection",        binary_inter_def_entry),
+  ("DefInductiveClass",            ind_def_entry),
+  ("DefOmega",                     omega_def_entry),
+  ("AxmOmegaIsSet",                omega_set_axm_entry),
+  ("ThmUniversalClassInductive",   v_ind_thm_entry),
+  ("ThmOmegaInductive",            omega_ind_thm_entry),
+  ("ThmOrdinalsInductive",         on_ind_thm_entry),
+  ("ThmOmegaTransitive",           tr_omega_thm_entry),
+  ("ThmOmegaOrdinal",              ord_omega_thm_entry),
+  ("ThmOmegaInOrdinals",           omega_in_on_thm_entry),
+  ("DefIsCardinal",                isCard_def_entry),
+  ("ThmOmegaCardinal",             omega_card_thm_entry),
+  ("ThmOrdinalsCardinal",          on_card_thm_entry),
+  ("ThmUniversalClassNotCardinal", v_not_card_thm_entry),
+  ("DefGrothendieckUniverse",      universe_def_entry),
+  ("ThmUniversalClassIsUniverse",  v_universe_thm_entry),
+  ("AxmTarskiUniverses",           tarski_axm_entry),
+  ("ThmTransitiveClassInduction",  transitive_class_induction_thm_entry),
+  ("AxmSoundnessOfBaseTheory",     soundness_of_T_axm_entry),
+  ("AxmSoundnessOfFullTheory",     soundness_of_F_axm_entry),
+  ("AxmCompletenessOfFullTheory",  completeness_of_F_axm_entry),
+  ("AxmBaseSubtheoryOfFull",       in_T_then_in_F_axm_entry),
+  ("DefDunaevOrderedPair",         dunaev_opair_def_entry),
+  ("ThmDunaevFirstProjection",     dunaev_pr1_thm_entry),
+  ("ThmDunaevSecondProjection",    dunaev_pr2_thm_entry),
 
+  (* Section 4: Metalogical Laws *)
+  ("DefMetaInstantiation",         instantiation_def_entry),
+  ("DefMetaGeneralisation",        generalisation_def_entry),
+  ("DefMetaConecessitation",       conecessitation_def_entry),
+  ("DefAtMostOneBinder",           uniq_def_entry),
+  ("DefExistsUniqueBinder",        exis_uniq_def_entry),
+  ("AxmMetaClassComprehension",    class_comprehension_meta_axm_entry),
 
+  (* Section 5: Incompleteness-Related Statements *)
+  ("ThmLoeb",                      loeb_thm_entry),
+  ("ThmSecondIncompleteness",      second_incompleteness_thm_entry)
+];
 
+fun lookup_entry_by_name (target: string) : (unit -> Entry) =
+  let
+    fun find [] = raise Fail ("Unknown kernel entry name in order txt file: " ^ target)
+      | find ((nm, ef) :: rest) =
+          if nm = target then ef else find rest
+  in
+    find entry_registry
+  end;
 
+fun trim_order_line (s: string) : string =
+  let
+    fun is_ws c = (c = #" " orelse c = #"\t" orelse c = #"\r" orelse c = #"\n")
+    fun drop_ws [] = []
+      | drop_ws (c :: cs) = if is_ws c then drop_ws cs else c :: cs
+    val cs1 = drop_ws (String.explode s)
+    val cs2 = List.rev (drop_ws (List.rev cs1))
+  in
+    String.implode cs2
+  end;
 
-fun allClassEntriesU () : (unit -> Entry) list = (
-  [
-(*  class_comprehension_rul_entry1,*)
-    class_comprehension_rul_entry2,
-    isSet_def_entry,
-    isProper_def_entry,
-    (*
-    unordered_pair_def_entry,
-    ordered_pair_def_entry,
-    *)
-    empty_set_def_entry,
-    universal_class_def_entry,
-    subclass_def_entry,
-    emptyset_is_subclass_thm_entry,
+fun read_entry_order_file (fname: string) : string list =
+  let
+    val candidates = [
+      "types/" ^ fname,
+      "program/types/" ^ fname,
+      "../program/types/" ^ fname,
+      "/ramdisk/set_theory_prover/program/types/" ^ fname,
+      "/botworkspace/set_theory_prover/program/types/" ^ fname
+    ]
+    fun try_open [] = raise Fail ("Cannot open entry order file: " ^ fname)
+      | try_open (p :: ps) =
+          (let
+             val ins = TextIO.openIn p
+             val content = TextIO.inputAll ins
+             val _ = TextIO.closeIn ins
+           in
+             content
+           end) handle _ => try_open ps
+    val raw = try_open candidates
+    val lines = String.tokens (fn c => c = #"\n") raw
+    val cleaned = List.map trim_order_line lines
+  in
+    List.filter (fn l => l <> "" andalso not (String.isPrefix "#" l)) cleaned
+  end;
 
-     left_in_sound_axm_entry,
-    right_in_sound_axm_entry,
+fun load_named_section_entries (fname: string) : (string * (unit -> Entry)) list =
+  let
+    val names = read_entry_order_file fname
+  in
+    List.map (fn nm => (nm, lookup_entry_by_name nm)) names
+  end;
 
-    extensionality_axm_entry,
-    intensionality_axm_entry,
- 
-      heredity_axm_entry,
+fun allPropNamedEntriesU () : (string * (unit -> Entry)) list =
+  load_named_section_entries "order_sec1.txt";
 
-      exponent_axm_entry,
-    regularity_axm_entry,
+fun allPredNamedEntriesU () : (string * (unit -> Entry)) list =
+  load_named_section_entries "order_sec2.txt";
 
-         trans_def_entry,
-           ord_def_entry,
-            on_def_entry,
-        on_ord_thm_entry,
+fun allClassNamedEntriesU () : (string * (unit -> Entry)) list =
+  load_named_section_entries "order_sec3.txt";
 
-               unary_union_def_entry,
-        unary_intersection_def_entry,
+fun allMetaNamedEntriesU () : (string * (unit -> Entry)) list =
+  load_named_section_entries "order_sec4.txt";
 
-                big_domain_def_entry,
-        class_if_then_else_def_entry,
-       simple_if_then_else_def_entry,
-    dependent_if_then_else_def_entry,
+fun allIncompletenessNamedEntriesU () : (string * (unit -> Entry)) list =
+  load_named_section_entries "order_sec5.txt";
 
-    value_def_entry,
-    image_def_entry,
+fun allPropEntriesU () : (unit -> Entry) list =
+  List.map #2 (allPropNamedEntriesU ());
 
-        is_singleton_def_entry,
-       is_set_valued_def_entry,
-    has_concentrated_def_entry,
-                flat_def_entry,
-              family_def_entry,
-      class_function_def_entry,
-           injective_def_entry,
-            function_def_entry,
-      semi_singleton_def_entry,
-                 sss_def_entry,
-         family_eval_thm_entry,
-         sigma_model_def_entry,
-  pi_predicate_model_def_entry,
+fun allPredEntriesU () : (unit -> Entry) list =
+  List.map #2 (allPredNamedEntriesU ());
 
-              lesseq_def_entry,
-                card_def_entry,
-                less_def_entry,
-     size_limitation_axm_entry,
+fun allClassEntriesU () : (unit -> Entry) list =
+  List.map #2 (allClassNamedEntriesU ());
 
-          hereditary_def_entry,
-            powerful_def_entry,
-             pairful_def_entry,
-               tight_def_entry,
-(*!!!!*)
-    (**
-    print_endl ("Def.:   {a}  = { x | (x=a)}");
-    **)
-    singleton_def_entry,
-    (**
-    print_endl ("Def.:  {a,b} = { x | (x=a) "^sOr^" (x=b)}");
-    **)
-        upair_def_entry,
+fun allMetaEntriesU () : (unit -> Entry) list =
+  List.map #2 (allMetaNamedEntriesU ());
 
-          nat_num_models_entry,
-               classlist_entry,
-
-    kuratowsky_opair_def_entry,
-
-
-    binary_union_def_entry,
-    binary_inter_def_entry,        
-
-
-    (**
-    val _ = print_endl ("Def.:  Ind(X) <-> (("^sEmptySet^sIn^"X) "^sAnd^" ("^sFora^" a, (a "^sIn^" X) -> ((a "^sBinUnion^" {a}) "^sIn^" X))");
-    **)
-    ind_def_entry,
-    
-
-    omega_def_entry,
-
-(**
-    val _ = print_endl ("Thm.:  ("^sOmega^" set)");
-**)
-    omega_set_axm_entry,
-    (**
-    print_endl ("Thm.:  Ind(V)");
-    **)
-    v_ind_thm_entry,
-    (**
-    print_endl ("Thm.:  Ind("^sOmega^")");
-    **)
-    omega_ind_thm_entry,
-(** 
-    val _ = print_endl ("Thm.:  Ind(On)");
-    val _ = print_endl ("Thm.:  Tr("^sOmega^")");
-    val _ = print_endl ("Thm.:  Ord("^sOmega^")");
-    val _ = print_endl ("Thm.:  ("^sOmega^sIn^"On)");
-**)
-         on_ind_thm_entry,
-       tr_omega_thm_entry,
-      ord_omega_thm_entry,
-    omega_in_on_thm_entry,
-
-    (**
-    val _ = print_endl ("Def.:  Card(K) <-> ("^sExis^" C, |C| = K)");
-    **)
-    isCard_def_entry,
-
-    (**
-    val _ = print_endl ("Thm.:  Card("^sOmega^")");
-    **)
-    omega_card_thm_entry,
-    (**
-    val _ = print_endl ("Thm.:  Card(On)");
-    **)
-    on_card_thm_entry,
-    (**
-    val _ = print_endl ("Thm.:  "^sNeg^"Card(V)");
-    **)
-    v_not_card_thm_entry,
-    
-                      universe_def_entry,
-                    v_universe_thm_entry,
-                        tarski_axm_entry,
-    transitive_class_induction_thm_entry,
-                soundness_of_T_axm_entry,
-                soundness_of_F_axm_entry,
-             completeness_of_F_axm_entry,
-                in_T_then_in_F_axm_entry,
-                  dunaev_opair_def_entry,
-                    dunaev_pr1_thm_entry,
-                    dunaev_pr2_thm_entry
-  ]
-);
-
-
-fun allMetaEntriesU () : (unit -> Entry) list = (
-  [
-       instantiation_def_entry,
-      generalisation_def_entry,
-     conecessitation_def_entry,
-
-                uniq_def_entry,
-           exis_uniq_def_entry,
-    
-    class_comprehension_meta_axm_entry
-  ]
-);
-
-fun allIncompletenessEntriesU () : (unit -> Entry) list = (
-  [
-    loeb_thm_entry,
-    second_incompleteness_thm_entry
-  ]
-);
+fun allIncompletenessEntriesU () : (unit -> Entry) list =
+  List.map #2 (allIncompletenessNamedEntriesU ());
     
 

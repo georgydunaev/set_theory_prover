@@ -1302,9 +1302,13 @@ fun symbol_page_kernel_metadata slug =
 
 fun find_matching_kernel_entries [] = []
   | find_matching_kernel_entries wanted_titles =
-      List.filter (fn ((_, title, _, _, _, _), _) =>
-        let val clean_t = clean_plain_text title
-        in List.exists (fn w => clean_t = w) wanted_titles end
+      List.filter (fn ((num, title, _, _, _, _), _) =>
+        let
+          val clean_t = clean_plain_text title
+          val ename = lookup_entry_name (clean_plain_text num)
+        in
+          List.exists (fn w => clean_t = w orelse ename = w) wanted_titles
+        end
       ) all_kernel_entries;
 
 fun render_personal_symbol_page (slug, sym_uni, sym_ltx, title, category, sig_str, summary, body_html, example_uni, related_links) =
@@ -1324,12 +1328,12 @@ fun render_personal_symbol_page (slug, sym_uni, sym_ltx, title, category, sig_st
             String.concatWith " &middot; " (List.map (fn ((num, etitle, estatus, _, _, _), _) =>
               let
                 val cnum = clean_plain_text num
+                val ename = lookup_entry_name cnum
                 val ctitle = clean_plain_text etitle
                 val cstatus = clean_plain_text estatus
                 val lbl = title_to_ml_label etitle
-                val lbl_num = lbl ^ "-" ^ string_to_slug num
               in
-                "<a href=\"../manual.html#" ^ lbl ^ "\" class=\"sym-link\"><strong>" ^ html_escape cstatus ^ " " ^ cnum ^ ": " ^ html_escape ctitle ^ "</strong> (<code>#" ^ lbl ^ "</code> / <code>#" ^ lbl_num ^ "</code>)</a>"
+                "<a href=\"../manual.html#" ^ ename ^ "\" class=\"sym-link\"><strong>" ^ html_escape cstatus ^ " " ^ html_escape ename ^ " (" ^ cnum ^ "): " ^ html_escape ctitle ^ "</strong> (<code>#" ^ ename ^ "</code> / <code>#" ^ lbl ^ "</code>)</a>"
               end
             ) es)
     val rendered_defining_entries_section =

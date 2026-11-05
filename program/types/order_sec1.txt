@@ -1,0 +1,14 @@
+AxmPropWeakening
+AxmPropFrege
+AxmPropConjLeft
+AxmPropConjRight
+AxmPropConjIntro
+AxmPropDisjLeft
+AxmPropDisjRight
+AxmPropDisjElim
+AxmPropNegElim
+AxmPropNegIntro
+AxmPropExFalso
+AxmPropExcludedMiddle
+AxmPropVerum
+RulModusPonens

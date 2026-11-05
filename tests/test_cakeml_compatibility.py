@@ -65,18 +65,24 @@ class TestCakeMLPolyMLCompatibility(unittest.TestCase):
         self.assertNotIn("Static Errors", proc.stdout)
 
     def test_dual_notation_in_database(self):
-        """Verifies that theory database includes both typing and membership dialect representations."""
+        """Verifies that theory database sections and entry counts match program/types/order_sec*.txt."""
         db_path = os.path.join(REPO_DIR, "data", "theory_database.json")
         self.assertTrue(os.path.isfile(db_path))
         import json
         with open(db_path, "r", encoding="utf-8") as f:
             db = json.load(f)
-        
-        # Verify that sections and entries exist and are generated from html_generator.ML
+
+        types_dir = os.path.join(PROGRAM_DIR, "types")
+        order_files = sorted(f for f in os.listdir(types_dir) if re.fullmatch(r"order_sec\d+\.txt", f))
+        expected_count = 0
+        for fname in order_files:
+            with open(os.path.join(types_dir, fname), "r", encoding="utf-8") as tf:
+                expected_count += sum(1 for ln in tf if ln.strip() and not ln.strip().startswith("#"))
+
         self.assertIn("sections", db)
-        self.assertEqual(len(db["sections"]), 5)
-        self.assertEqual(db["entry_count"], 106)
-        self.assertEqual(len(db["entries"]), 106)
+        self.assertEqual(len(db["sections"]), len(order_files))
+        self.assertEqual(db["entry_count"], expected_count)
+        self.assertEqual(len(db["entries"]), expected_count)
 
 if __name__ == "__main__":
     unittest.main()

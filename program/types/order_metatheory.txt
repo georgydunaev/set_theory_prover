@@ -1,0 +1,12 @@
+AxmSoundnessOfBaseTheory
+AxmSoundnessOfFullTheory
+AxmCompletenessOfFullTheory
+AxmBaseSubtheoryOfFull
+DefMetaInstantiation
+DefMetaGeneralisation
+DefMetaConecessitation
+DefAtMostOneBinder
+DefExistsUniqueBinder
+AxmMetaClassComprehension
+ThmLoeb
+ThmSecondIncompleteness

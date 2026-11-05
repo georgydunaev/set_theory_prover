@@ -1,6 +1,6 @@
 {
-  "scanned_files": 94,
-  "total_top_level_bindings": 1890,
+  "scanned_files": 95,
+  "total_top_level_bindings": 1941,
   "total_theorem_bindings": 181,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
@@ -40,140 +40,140 @@
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofRussellClassNotSet",
-      "line": 1774,
+      "line": 1832,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofEmptyClassNoElements",
-      "line": 1800,
+      "line": 1858,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofEmptySetSubclass",
-      "line": 1807,
+      "line": 1865,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofUniversalClassChar",
-      "line": 1820,
+      "line": 1878,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofBinInterComm",
-      "line": 1836,
+      "line": 1894,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofBinUnionComm",
-      "line": 1861,
+      "line": 1919,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofEqSym",
-      "line": 1888,
+      "line": 1946,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofEqTrans",
-      "line": 1901,
+      "line": 1959,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofQuantifierSwap",
-      "line": 1915,
+      "line": 1973,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofDunaevPairProjections",
-      "line": 1935,
+      "line": 1993,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofCantorDiagonal",
-      "line": 1945,
+      "line": 2003,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofSelfInSingleton",
-      "line": 1976,
+      "line": 2034,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofSelfInSucc",
-      "line": 1988,
+      "line": 2046,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofSubSucc",
-      "line": 2001,
+      "line": 2059,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofRussellProper",
-      "line": 2017,
+      "line": 2075,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofSubclassAntisym",
-      "line": 2052,
+      "line": 2110,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofEmptySetUnique",
-      "line": 2074,
+      "line": 2132,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofBinInterSubLeft",
-      "line": 2097,
+      "line": 2155,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofBinInterSubRight",
-      "line": 2113,
+      "line": 2171,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofBinUnionSubLeft",
-      "line": 2129,
+      "line": 2187,
       "is_theorem": true
     },
     {
@@ -411,35 +411,35 @@
       "file": "program/nbg_tactics.ML",
       "structure": "NBGTactics",
       "name": "proofDunaevPairCongruence",
-      "line": 183,
+      "line": 187,
       "is_theorem": true
     },
     {
       "file": "program/nbg_tactics.ML",
       "structure": "NBGTactics",
       "name": "proofDunaevPairInjectivity",
-      "line": 209,
+      "line": 213,
       "is_theorem": true
     },
     {
       "file": "program/newchecker.ML",
       "structure": "<top-level>",
       "name": "thmcol",
-      "line": 11207,
+      "line": 11336,
       "is_theorem": true
     },
     {
       "file": "program/newchecker.ML",
       "structure": "LongSortnames",
       "name": "xThm",
-      "line": 11215,
+      "line": 11344,
       "is_theorem": true
     },
     {
       "file": "program/newchecker.ML",
       "structure": "ShortSortnames",
       "name": "xThm",
-      "line": 11224,
+      "line": 11353,
       "is_theorem": true
     },
     {

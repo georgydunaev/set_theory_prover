@@ -1,0 +1,6 @@
+AxmDiscourseNonEmpty
+RulForallInstantiation
+RulExistsInstantiation
+RulForallAbstraction
+RulExistsAbstraction
+RulGeneralisation

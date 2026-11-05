@@ -766,18 +766,118 @@ fun with_show_types (flag: bool) (f: unit -> string) : string =
 (* Typing colons (p:Bool), (A:Type), (C:Class) must always be rendered as ':' and never replaced by membership *)
 fun wrap_binder_colons s = s;
 
+(* Algorithmically separate Typing Judgements [(x:Name), (phi:Fm)] from Propositional Side Conditions *)
+fun extract_rule_judgements_and_side (rname: string, scl: SideCond list) : (string * string) =
+  let
+    fun add_uniq x acc =
+      let val cx = clean_plain_text x
+      in
+        if cx = "" orelse List.exists (fn y => clean_plain_text y = cx) acc then acc
+        else acc @ [x]
+      end
+    fun step (sc, (jacc, pacc)) =
+      case sc of
+          varIsOf tupl2 =>
+            (add_uniq (varIsOf_fu tupl2) jacc, pacc)
+        | termIsOf tupl2 =>
+            (add_uniq (termIsOf_fu tupl2) jacc, pacc)
+        | FFI (evt, evX, evx, evphi) =>
+            let
+              val str_t   = Class.Expression.Expression.dStr dStr_init evt
+              val str_X   = Huge.Col.Expression.dStr dStr_init evX
+              val str_x   = Variable.Expression.dStr dStr_init evx
+              val str_phi = Truth.Expression.Expression.dStr dStr_init evphi
+              val js = [
+                termIsOfstr (str_t, str_X ^ ".Expression"),
+                termIsOfstr (str_X, "Type"),
+                varIsOfstr (str_x, "Name"),
+                termIsOfstr (str_phi, "Fm")
+              ]
+              val jacc' = List.foldl (fn (j, a) => add_uniq j a) jacc js
+            in
+              (jacc', pacc @ [FFI_fu (evt, evX, evx, evphi)])
+            end
+        | NFV (evX, evx, evbeta) =>
+            let
+              val str_X     = Huge.Col.Expression.dStr dStr_init evX
+              val str_x     = Variable.Expression.dStr dStr_init evx
+              val str_alpha = Truth.Expression.Expression.dStr dStr_init (EVar GlobVar.valpha)
+              val str_beta  = Truth.Expression.Expression.dStr dStr_init evbeta
+              val js = [
+                termIsOfstr (str_X, "Type"),
+                varIsOfstr (str_x, "Name"),
+                termIsOfstr (str_alpha, "Fm"),
+                termIsOfstr (str_beta, "Fm")
+              ]
+              val jacc' = List.foldl (fn (j, a) => add_uniq j a) jacc js
+            in
+              (jacc', pacc @ [NFV_fu (evX, evx, evbeta)])
+            end
+    val (j_from_scl, p_from_scl) = List.foldl step ([], []) scl
+    val j_final =
+      if not (List.null j_from_scl) then j_from_scl
+      else if rname = "MP" then
+        let
+          val str_a = Truth.Expression.Expression.dStr dStr_init (EVar GlobVar.valpha)
+          val str_b = Truth.Expression.Expression.dStr dStr_init (EVar GlobVar.vbeta)
+        in
+          [termIsOfstr (str_a, "Fm"), termIsOfstr (str_b, "Fm")]
+        end
+      else if rname = "Gen" then
+        let
+          val str_x = Variable.Expression.dStr dStr_init (EVar GlobVar.vx)
+          val str_X = Huge.Col.Expression.dStr dStr_init (EVar GlobVar.vX)
+          val str_a = Truth.Expression.Expression.dStr dStr_init (EVar GlobVar.valpha)
+        in
+          [varIsOfstr (str_x, "Name"), termIsOfstr (str_X, "Type"), termIsOfstr (str_a, "Fm")]
+        end
+      else []
+    val judgements_str =
+      if List.null j_final then ""
+      else "[" ^ String.concatWith ", " j_final ^ "]"
+    val prop_side_str =
+      if List.null p_from_scl then "\226\138\164"
+      else String.concatWith " \226\136\167 " p_from_scl
+  in
+    (judgements_str, prop_side_str)
+  end;
+
+fun extract_fm_free_judgements (raw_fm: string) : string =
+  let
+    val c_fm = clean_plain_text raw_fm
+    val candidates = [
+      ("\240\157\155\130", "(\240\157\155\130:", "(\240\157\155\130:Fm)"),
+      ("\240\157\155\131", "(\240\157\155\131:", "(\240\157\155\131:Fm)"),
+      ("\240\157\155\132", "(\240\157\155\132:", "(\240\157\155\132:Fm)"),
+      ("\240\157\155\151", "(\240\157\155\151:", "(\240\157\155\151:Fm)"),
+      ("\240\157\155\153", "(\240\157\155\153:", "(\240\157\155\153:Fm)"),
+      ("\226\166\131x\226\166\132", "(x:", "(x:Name)"),
+      ("\226\166\131v\226\166\132", "(v:", "(v:Name)")
+    ]
+    val found =
+      List.foldl (fn ((tok, bnd, jstr), acc) =>
+        if String.isSubstring tok c_fm andalso not (String.isSubstring bnd c_fm) then
+          acc @ [jstr]
+        else acc
+      ) [] candidates
+  in
+    if List.null found then ""
+    else "[" ^ String.concatWith ", " found ^ "]"
+  end;
+
 (* Single formula-retrieving function from the SML kernel AST (foundations.ML / entries.ML).
-   Retrieves both the display formula (show_types=false) and the explicit typed SML Kernel AST (show_types=true)
-   from the exact same kernel term so they can never diverge. *)
-fun extract_formula_side_and_ast (title: string, d: Entry_Data) : (string * string * string) =
+   Retrieves the display formula (show_types=false), the typing judgements list, the propositional side condition,
+   and the explicit typed SML Kernel AST (show_types=true) from the exact same kernel term so they can never diverge. *)
+fun extract_formula_judgements_side_and_ast (title: string, d: Entry_Data) : (string * string * string * string) =
   case d of
       DFm fm_fn =>
         let
           val fm_term = fm_fn ()
           val raw = with_show_types false (fn () => (Truth.Expression.dStr dStr_init fm_term) handle _ => "")
           val raw_ast = with_show_types true (fn () => (Truth.Expression.dStr dStr_init fm_term) handle _ => "")
+          val j_raw = extract_fm_free_judgements raw
         in
-          (wrap_binder_colons raw, "", wrap_binder_colons raw_ast)
+          (wrap_binder_colons raw, j_raw, "", wrap_binder_colons raw_ast)
         end
     | DRul rul_fn =>
         let
@@ -790,13 +890,12 @@ fun extract_formula_side_and_ast (title: string, d: Entry_Data) : (string * stri
             in
               if fml_str = "" then concl_raw else "(" ^ premise_part ^ concl_raw ^ ")"
             end
-          fun render_scl () =
-            String.concatWith " \226\136\167 " (List.map (fn sc => (SideCond_dStr sc) handle _ => "") scl)
           val math_raw = with_show_types false render_rul_math
           val math_ast = with_show_types true render_rul_math
-          val scl_raw = with_show_types false render_scl
+          val judg_raw = with_show_types false (fn () => #1 (extract_rule_judgements_and_side (rname, scl)))
+          val scl_raw  = with_show_types false (fn () => #2 (extract_rule_judgements_and_side (rname, scl)))
         in
-          (wrap_binder_colons math_raw, wrap_binder_colons scl_raw, wrap_binder_colons math_ast)
+          (wrap_binder_colons math_raw, wrap_binder_colons judg_raw, wrap_binder_colons scl_raw, wrap_binder_colons math_ast)
         end
     | DShow _ =>
         if String.isSubstring "simple_if" title then
@@ -804,7 +903,7 @@ fun extract_formula_side_and_ast (title: string, d: Entry_Data) : (string * stri
             val te = sLWSquare ^ sTe ^ sRWSquare
             val s = sFora ^ "(" ^ sTe ^ ":Type), ((simple_if(" ^ te ^ "):Bool" ^ sImpl ^ "(" ^ te ^ sImpl ^ "(" ^ te ^ sImpl ^ te ^ ")))" ^ sAnd ^ sFora ^ "(" ^ st1 ^ ":" ^ te ^ ")" ^ sFora ^ "(" ^ st2 ^ ":" ^ te ^ ")((simple_if(" ^ te ^ ",\226\138\164," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ sAnd ^ "(simple_if(" ^ te ^ ",\226\138\165," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ ")))"
           in
-            (wrap_binder_colons s, "", wrap_binder_colons s)
+            (wrap_binder_colons s, "", "", wrap_binder_colons s)
           end
         else if String.isSubstring "if_dep" title orelse String.isSubstring sIfDep title orelse String.isSubstring "dependent conditional" title then
           let
@@ -813,7 +912,7 @@ fun extract_formula_side_and_ast (title: string, d: Entry_Data) : (string * stri
             val te_b = sLWSquare ^ sTe ^ "(b)" ^ sRWSquare
             val s = sFora ^ "(" ^ sTe ^ ":Bool" ^ sImpl ^ "Type), ((" ^ sIfDep ^ ":\206\160(b:Bool),(" ^ te_t ^ sImpl ^ "(" ^ te_f ^ sImpl ^ te_b ^ ")))" ^ sAnd ^ sFora ^ "(b:Bool)" ^ sFora ^ "(" ^ st1 ^ ":" ^ te_t ^ ")" ^ sFora ^ "(" ^ st2 ^ ":" ^ te_f ^ ")((" ^ sIfDep ^ "(b," ^ st1 ^ "," ^ st2 ^ "):" ^ te_b ^ ")" ^ sAnd ^ "((" ^ sIfDep ^ "(\226\138\164," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ sAnd ^ "(" ^ sIfDep ^ "(\226\138\165," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ "))))"
           in
-            (wrap_binder_colons s, "", wrap_binder_colons s)
+            (wrap_binder_colons s, "", "", wrap_binder_colons s)
           end
         else if String.isSubstring "models of natural numbers" title then
           let
@@ -824,7 +923,7 @@ fun extract_formula_side_and_ast (title: string, d: Entry_Data) : (string * stri
             val sc3 = "{" ^ sc0 ^ "," ^ sc1 ^ "," ^ sc2 ^ "}"
             val s = "((0:Class) = " ^ sc0 ^ ") " ^ sAnd ^ " (((1:Class) = " ^ sc1 ^ ") " ^ sAnd ^ " (((2:Class) = " ^ sc2 ^ ") " ^ sAnd ^ " ((3:Class) = " ^ sc3 ^ ")))"
           in
-            (wrap_binder_colons s, "", wrap_binder_colons s)
+            (wrap_binder_colons s, "", "", wrap_binder_colons s)
           end
         else if String.isSubstring "lists of classes" title then
           let
@@ -837,11 +936,15 @@ fun extract_formula_side_and_ast (title: string, d: Entry_Data) : (string * stri
                     " ((pr1(L) = {a | ({{{a}},1} " ^ sIn ^ " L)}) " ^ sAnd ^
                     " (pr2(L) = {b | ({{{b}},2} " ^ sIn ^ " L)}))))))"
           in
-            (wrap_binder_colons s, "", wrap_binder_colons s)
+            (wrap_binder_colons s, "[(A:Class), (B:Class), (L:Class), (n:Class)]", "", wrap_binder_colons s)
           end
         else
-          ("(Evaluated Kernel Rule Definition)", "", "(Evaluated Kernel Rule Definition)")
-    | DEmp => ("(Axiomatic Foundation)", "", "(Axiomatic Foundation)");
+          ("(Evaluated Kernel Rule Definition)", "", "", "(Evaluated Kernel Rule Definition)")
+    | DEmp => ("(Axiomatic Foundation)", "", "", "(Axiomatic Foundation)");
+
+fun extract_formula_side_and_ast (title: string, d: Entry_Data) : (string * string * string) =
+  let val (fm, _, sc, ast) = extract_formula_judgements_side_and_ast (title, d)
+  in (fm, sc, ast) end;
 
 fun extract_formula_and_side (title: string, d: Entry_Data) : (string * string) =
   let val (fm, sc, _) = extract_formula_side_and_ast (title, d)
@@ -865,10 +968,10 @@ fun extract_comment_str (title: string, opt_c: string option) : string =
     else cmd_note
   end;
 
-fun build_section_entries_with_ast (sec_num: int, fns: (unit -> Entry) list) =
+fun build_section_entries_with_ast (sec_num: int, named_fns: (string * (unit -> Entry)) list) =
   let
     fun loop _ [] = []
-      | loop idx (ef :: rest) =
+      | loop idx ((ename, ef) :: rest) =
           let
             val e = ef ()
             val num_str = Int.toString sec_num ^ "." ^ pad2 idx
@@ -877,32 +980,56 @@ fun build_section_entries_with_ast (sec_num: int, fns: (unit -> Entry) list) =
             val yty = #field_yty e
             val status = sort_to_status yty
             val proof_st = sort_to_proof yty
-            val (fm_str, sc_str, ast_str) = extract_formula_side_and_ast (clean_t, #field_data e)
+            val (fm_str, judg_str, sc_str, ast_str) = extract_formula_judgements_side_and_ast (clean_t, #field_data e)
             val comment_str = extract_comment_str (clean_t, #field_opt_comment e)
           in
-            (((num_str, title, status, fm_str, sc_str, comment_str), proof_st), (num_str, clean_plain_text ast_str))
+            (((num_str, title, status, fm_str, sc_str, comment_str), proof_st), (num_str, ename, judg_str, clean_plain_text ast_str))
             :: loop (idx + 1) rest
           end
   in
-    loop 1 fns
+    loop 1 named_fns
   end;
 
 val all_kernel_entries_and_asts =
-  build_section_entries_with_ast (1, allPropEntriesU ()) @
-  build_section_entries_with_ast (2, allPredEntriesU ()) @
-  build_section_entries_with_ast (3, allClassEntriesU ()) @
-  build_section_entries_with_ast (4, allMetaEntriesU ()) @
-  build_section_entries_with_ast (5, allIncompletenessEntriesU ());
+  build_section_entries_with_ast (1, allPropNamedEntriesU ()) @
+  build_section_entries_with_ast (2, allPredNamedEntriesU ()) @
+  build_section_entries_with_ast (3, allClassNamedEntriesU ()) @
+  build_section_entries_with_ast (4, allMetaNamedEntriesU ()) @
+  build_section_entries_with_ast (5, allIncompletenessNamedEntriesU ());
 
 val all_kernel_entries = List.map #1 all_kernel_entries_and_asts;
-val all_kernel_typed_asts = List.map #2 all_kernel_entries_and_asts;
+val all_kernel_meta = List.map #2 all_kernel_entries_and_asts;
 
 fun lookup_typed_ast (num_key: string) : string =
   let
     fun find [] = ""
-      | find ((k, v) :: rest) = if k = num_key then v else find rest
+      | find ((k, _, _, v) :: rest) = if k = num_key then v else find rest
   in
-    find all_kernel_typed_asts
+    find all_kernel_meta
+  end;
+
+fun lookup_entry_name (num_key: string) : string =
+  let
+    fun find [] = "Entry"
+      | find ((k, ename, _, _) :: rest) = if k = num_key then ename else find rest
+  in
+    find all_kernel_meta
+  end;
+
+fun lookup_judgements (num_key: string) : string =
+  let
+    fun find [] = ""
+      | find ((k, _, judg, _) :: rest) = if k = num_key then judg else find rest
+  in
+    find all_kernel_meta
+  end;
+
+fun lookup_num_by_entry_name (ename_target: string) : string =
+  let
+    fun find [] = ""
+      | find ((k, ename, _, _) :: rest) = if ename = ename_target then k else find rest
+  in
+    find all_kernel_meta
   end;
 
 (* Strip redcover [term@Type] annotations from the typed SML Kernel AST to verify build-time 1-to-1
@@ -940,25 +1067,36 @@ fun strip_redcover_sq (s: string) : string =
   end;
 
 (* Build-time consistency check across all kernel entries:
-   Verifies that for every entry in all_kernel_entries, the rendered formula and the explicit typed SML Kernel AST
-   derive from the exact same kernel term and match 1-to-1 after stripping [term@Type] annotations. *)
+   Verifies that for every entry in all_kernel_entries:
+   1. Its plain-English name consists strictly of ASCII letters (A-Za-z).
+   2. The rendered formula and the explicit typed SML Kernel AST derive from the exact same kernel term.
+   3. RulExistsAbstraction has conclusion ((exists(x:X)alpha)->beta) and RulClassComprehension has
+      Judgements [(x:Name), (phi:Fm)] and Side Condition Top. *)
 fun verify_kernel_entries_consistency () =
   let
-    fun check_one (((num, title, _, formula, _, _), _), (_, c_ast)) =
+    fun is_plain_english_alpha s =
+      String.size s > 0 andalso List.all Char.isAlpha (String.explode s)
+    fun check_one (((num, title, _, formula, side_cond, _), _), (_, ename, judg_str, c_ast)) =
       let
         val c_num = clean_plain_text num
         val c_title = clean_plain_text title
         val c_formula = clean_plain_text formula
+        val c_judg = clean_plain_text judg_str
+        val c_side = clean_plain_text side_cond
         val stripped_ast = strip_redcover_sq c_ast
         val _ =
-          if c_formula = "" orelse c_ast = "" then
-            raise Fail ("Empty formula or AST in entry " ^ c_num ^ " (" ^ c_title ^ ")")
+          if not (is_plain_english_alpha ename) then
+            raise Fail ("Entry name must use only plain English alphabet letters: " ^ ename)
+          else if c_formula = "" orelse c_ast = "" then
+            raise Fail ("Empty formula or AST in entry " ^ ename ^ " (" ^ c_title ^ ")")
           else if stripped_ast <> c_formula then
-            raise Fail ("Build-time consistency check failed for entry " ^ c_num ^ " (" ^ c_title ^ "): formula=" ^ c_formula ^ " vs stripped_ast=" ^ stripped_ast)
+            raise Fail ("Build-time consistency check failed for entry " ^ ename ^ " (" ^ c_title ^ "): formula=" ^ c_formula ^ " vs stripped_ast=" ^ stripped_ast)
           else ()
         val _ =
-          if c_num = "2.05" andalso not (String.isSubstring "(\226\136\131(\226\166\131x\226\166\132:\226\159\166X\226\159\167)\226\159\166\240\157\155\130\226\159\167)\226\134\146\226\159\166\240\157\155\131\226\159\167" c_formula) then
-            raise Fail ("Rule 2.05 (Exists Abstraction) conclusion mismatch: " ^ c_formula)
+          if ename = "RulExistsAbstraction" andalso not (String.isSubstring "(\226\136\131(\226\166\131x\226\166\132:\226\159\166X\226\159\167)\226\159\166\240\157\155\130\226\159\167)\226\134\146\226\159\166\240\157\155\131\226\159\167" c_formula) then
+            raise Fail ("RulExistsAbstraction conclusion mismatch: " ^ c_formula)
+          else if ename = "RulClassComprehension" andalso (c_judg <> "[(x:Name), (\240\157\155\151:Fm)]" orelse c_side <> "\226\138\164") then
+            raise Fail ("RulClassComprehension Judgements/Side Condition mismatch: judgements=" ^ c_judg ^ ", side=" ^ c_side)
           else ()
       in
         ()
@@ -984,6 +1122,8 @@ fun section_info num_str =
 fun render_entry_row_base base_href ((num, title, status, formula, side_cond, comment_str), proof_status) =
   let
     val clean_num = clean_plain_text num
+    val ename = lookup_entry_name clean_num
+    val judg_str = lookup_judgements clean_num
     val clean_title = html_escape (clean_plain_text title)
     val ml_label = title_to_ml_label title
     val ml_label_num = ml_label ^ "-" ^ string_to_slug num
@@ -992,21 +1132,36 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
     val html_formula = linkify_unicode_html_base base_href (ansi_to_html formula)
     val latex_formula = to_latex_linked_base base_href formula
     val clean_ast = html_escape (lookup_typed_ast clean_num)
+    val clean_judg = clean_plain_text judg_str
+    val html_judg = linkify_unicode_html_base base_href (ansi_to_html judg_str)
+    val latex_judg = to_latex_linked_base base_href judg_str
     val clean_side = clean_plain_text side_cond
     val html_side = linkify_unicode_html_base base_href (ansi_to_html side_cond)
     val latex_side = to_latex_linked_base base_href side_cond
     val clean_comment = clean_plain_text comment_str
     val html_comment = ansi_to_html comment_str
     val rel_root = if String.isPrefix "../" base_href then "../" else ""
-    val cert_href = rel_root ^ "proofs/item-" ^ clean_num ^ ".html"
+    val cert_href = rel_root ^ "proofs/" ^ ename ^ ".html"
+    val legacy_cert_href = rel_root ^ "proofs/item-" ^ clean_num ^ ".html"
+    val name_href = (if base_href = "" then "" else base_href) ^ "#" ^ ename
     val label_href = (if base_href = "" then "" else base_href) ^ "#" ^ ml_label
-    val html_proof = ansi_to_html proof_status ^ " &middot; <a href=\"" ^ cert_href ^ "\" class=\"sym-link\">Standalone Entry (" ^ clean_num ^ ") &rarr;</a> &middot; <a href=\"" ^ label_href ^ "\" class=\"sym-link\"><code>#" ^ ml_label ^ "</code></a>"
+    val html_proof = ansi_to_html proof_status ^ " &middot; <a href=\"" ^ cert_href ^ "\" class=\"sym-link\">Standalone Entry (<code>" ^ ename ^ "</code>) &rarr;</a> &middot; <a href=\"" ^ legacy_cert_href ^ "\" class=\"sym-link\" style=\"font-size:0.78rem;\">(" ^ clean_num ^ ")</a> &middot; <a href=\"" ^ name_href ^ "\" class=\"sym-link\"><code>#" ^ ename ^ "</code></a>"
     val ast_row =
       if clean_ast = "" then ""
       else
         "            <tr>\n" ^
         "              <th class=\"field-name\">SML Kernel AST</th>\n" ^
         "              <td class=\"field-value proof-cell\"><code>" ^ clean_ast ^ "</code></td>\n" ^
+        "            </tr>\n"
+    val judg_row =
+      if clean_judg = "" then ""
+      else
+        "            <tr>\n" ^
+        "              <th class=\"field-name\">Judgements</th>\n" ^
+        "              <td class=\"field-value\">\n" ^
+        "                <div class=\"formula-unicode judgements\">" ^ html_judg ^ "</div>\n" ^
+        "                <div class=\"formula-latex judgements\">\\(" ^ latex_judg ^ "\\)</div>\n" ^
+        "              </td>\n" ^
         "            </tr>\n"
     val side_row =
       if clean_side = "" then ""
@@ -1026,14 +1181,14 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
         "              <td class=\"field-value proof-cell\">" ^ html_comment ^ "</td>\n" ^
         "            </tr>\n"
   in
-    "      <tr id=\"item-" ^ clean_num ^ "\" class=\"external-row\">\n" ^
-    "        <td class=\"external-num\"><span id=\"" ^ ml_label ^ "\"></span><span id=\"" ^ ml_label_num ^ "\"></span><a href=\"#item-" ^ clean_num ^ "\" class=\"num-anchor\">" ^ clean_num ^ "</a></td>\n" ^
+    "      <tr id=\"" ^ ename ^ "\" class=\"external-row\">\n" ^
+    "        <td class=\"external-num\"><span id=\"item-" ^ clean_num ^ "\"></span><span id=\"" ^ ml_label ^ "\"></span><span id=\"" ^ ml_label_num ^ "\"></span><a href=\"" ^ name_href ^ "\" class=\"num-anchor\" title=\"" ^ ename ^ "\">" ^ clean_num ^ "</a></td>\n" ^
     "        <td class=\"external-entity\">\n" ^
     "          <table class=\"internal-entity-table\">\n" ^
     "            <tbody>\n" ^
     "            <tr>\n" ^
     "              <th class=\"field-name\">Title</th>\n" ^
-    "              <td class=\"field-value entry-title-cell\">" ^ clean_title ^ " <a href=\"" ^ label_href ^ "\" class=\"sym-link\" style=\"font-size:0.78rem; margin-left:0.5rem;\"><code>#" ^ ml_label ^ "</code></a></td>\n" ^
+    "              <td class=\"field-value entry-title-cell\">" ^ clean_title ^ " <a href=\"" ^ name_href ^ "\" class=\"sym-link\" style=\"font-size:0.78rem; margin-left:0.5rem;\"><code>#" ^ ename ^ "</code></a> <a href=\"" ^ label_href ^ "\" class=\"sym-link\" style=\"font-size:0.72rem; margin-left:0.35rem; opacity:0.8;\"><code>#" ^ ml_label ^ "</code></a></td>\n" ^
     "            </tr>\n" ^
     "            <tr>\n" ^
     "              <th class=\"field-name\">Classification</th>\n" ^
@@ -1047,6 +1202,7 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
     "              </td>\n" ^
     "            </tr>\n" ^
     ast_row ^
+    judg_row ^
     side_row ^
     comment_row ^
     "            <tr>\n" ^
@@ -1506,17 +1662,22 @@ val html_footer =
 fun render_plain_text_entry ((num, title, status, formula, side_cond, comment_str), proof_status) =
   let
     val c_num = clean_plain_text num
+    val ename = lookup_entry_name c_num
+    val judg_str = lookup_judgements c_num
     val c_title = clean_plain_text title
     val c_status = clean_plain_text status
     val c_formula = clean_plain_text formula
     val c_ast = lookup_typed_ast c_num
+    val c_judg = clean_plain_text judg_str
     val c_side = clean_plain_text side_cond
     val c_comment = clean_plain_text comment_str
     val c_proof = clean_plain_text proof_status
   in
-    "[" ^ c_num ^ "] " ^ c_title ^ " (" ^ c_status ^ ")\n" ^
+    "[" ^ c_num ^ " / " ^ ename ^ "] " ^ c_title ^ " (" ^ c_status ^ ")\n" ^
+    "  Name:           " ^ ename ^ "\n" ^
     "  Formula:        " ^ c_formula ^ "\n" ^
     "  SML Kernel AST: " ^ c_ast ^ "\n" ^
+    (if c_judg = "" then "" else "  Judgements:     " ^ c_judg ^ "\n") ^
     (if c_side = "" then "" else "  Side Condition: " ^ c_side ^ "\n") ^
     (if c_comment = "" then "" else "  Kernel Note:    " ^ c_comment ^ "\n") ^
     "  Verification:   " ^ c_proof ^ "\n\n"
@@ -1539,21 +1700,28 @@ fun json_escape s =
 fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof_status), idx) =
   let
     val c_num = clean_plain_text num
+    val ename = lookup_entry_name c_num
+    val judg_str = lookup_judgements c_num
     val c_title = clean_plain_text title
     val c_status = clean_plain_text status
     val c_formula = clean_plain_text formula
     val c_ast = lookup_typed_ast c_num
+    val c_judg = clean_plain_text judg_str
     val c_side = clean_plain_text side_cond
     val c_comment = clean_plain_text comment_str
     val c_proof = clean_plain_text proof_status
     val html_formula = linkify_unicode_html (ansi_to_html formula)
     val latex_formula = to_latex_linked formula
+    val html_judg = linkify_unicode_html (ansi_to_html judg_str)
+    val latex_judg = to_latex_linked judg_str
     val html_side = linkify_unicode_html (ansi_to_html side_cond)
     val latex_side = to_latex_linked side_cond
   in
     "    {\n" ^
     "      \"index\": " ^ Int.toString idx ^ ",\n" ^
-    "      \"id\": \"item-" ^ json_escape c_num ^ "\",\n" ^
+    "      \"name\": \"" ^ json_escape ename ^ "\",\n" ^
+    "      \"id\": \"" ^ json_escape ename ^ "\",\n" ^
+    "      \"legacy_id\": \"item-" ^ json_escape c_num ^ "\",\n" ^
     "      \"num\": \"" ^ json_escape c_num ^ "\",\n" ^
     "      \"title\": \"" ^ json_escape c_title ^ "\",\n" ^
     "      \"kind\": \"" ^ json_escape c_status ^ "\",\n" ^
@@ -1562,6 +1730,9 @@ fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof
     "      \"kernel_ast_unicode\": \"" ^ json_escape c_ast ^ "\",\n" ^
     "      \"formula_unicode_html\": \"" ^ json_escape html_formula ^ "\",\n" ^
     "      \"formula_latex_linked\": \"" ^ json_escape latex_formula ^ "\",\n" ^
+    "      \"judgements_unicode\": \"" ^ json_escape c_judg ^ "\",\n" ^
+    "      \"judgements_unicode_html\": \"" ^ json_escape html_judg ^ "\",\n" ^
+    "      \"judgements_latex_linked\": \"" ^ json_escape latex_judg ^ "\",\n" ^
     "      \"side_condition_unicode\": \"" ^ json_escape c_side ^ "\",\n" ^
     "      \"side_condition_unicode_html\": \"" ^ json_escape html_side ^ "\",\n" ^
     "      \"side_condition_latex_linked\": \"" ^ json_escape latex_side ^ "\",\n" ^
@@ -1734,11 +1905,11 @@ fun render_generated_index_page () =
       ("03", "variant2.html", "Variant 2: Higher-Order MKTD2 Formulas-as-Types", "HTML Catalog", "nbg_html_generator.ML <- verified_theorems.ML", "Dedicated Variant 2 reference catalog (100 mechanically type-checked records: 77 Derived + 16 Definitions + 7 Axioms)."),
       ("04", "nbg_library.html", "Variant 2 MKTD2 Library Catalog", "HTML Catalog", "nbg_html_generator.ML <- verified_theorems.ML", "Complete Variant 2 constructive lambda-term library with proof term sizes and clickable formulas."),
       ("05", "proofs.html", "Verified Theorems & Inference Rules Gallery", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Filtered gallery of all kernel-verified theorems and primitive/derived inference rules."),
-      ("06", "dependent_types.html", "Dependent Types, Families, Sigma/Pi & Universes", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Entries 3.21-3.46 and 3.67-3.71 with exact kernel numbering."),
-      ("07", "metatheory.html", "Metatheory, Explicit Substitution & Incompleteness", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Entries 3.72-3.75, " ^ sec4_range_plain ^ ", and " ^ sec5_range_plain ^ "."),
+      ("06", "dependent_types.html", "Dependent Types, Families, Sigma/Pi & Universes", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Dependent types, families, Sigma/Pi, cardinals, and Grothendieck-Tarski universes ordered via types/order_dependent_types.txt."),
+      ("07", "metatheory.html", "Metatheory, Explicit Substitution & Incompleteness", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Reflection, explicit substitution, and incompleteness entries ordered via types/order_metatheory.txt (" ^ sec4_range_plain ^ " and " ^ sec5_range_plain ^ ")."),
       ("08", "symbols.html", "Algorithmic Symbol, Operator & Type Registry", "HTML Catalog", "html_generator.ML", "Complete registry of hyperlinked symbols, operators, connectives, predicates, and kernel types."),
       ("09", "symbols/index.html", "Personal Symbol Reference Pages (Quotation, Antiquotation, Encoding, Embedding, Interpretation, Types & Binders)", "HTML Directory", "html_generator.ML", personal_sym_count_str ^ " standalone personal reference pages under generated/symbols/<slug>.html explaining the mathematical semantics of quotation/antiquotation, Enc/Dec, Emb, mu_A, Class, binders, and dependent conditionals in MKTD1 and MKTD2."),
-      ("10", "proofs/index.html", "Individual Entity & Certificate Pages (" ^ full_range_plain ^ ")", "HTML Directory", "html_generator.ML <- newchecker.ML", "Index of " ^ total_entry_count_str ^ " standalone entity pages under generated/proofs/item-<num>.html."),
+      ("10", "proofs/index.html", "Individual Entity & Certificate Pages (" ^ full_range_plain ^ ")", "HTML Directory", "html_generator.ML <- newchecker.ML", "Index of " ^ total_entry_count_str ^ " standalone entity pages under generated/proofs/<Name>.html."),
       ("11", "sections/sec-1.html", "Section 1: Propositional Logic (" ^ sec1_range_plain ^ ")", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 1 catalog page."),
       ("12", "sections/sec-2.html", "Section 2: Predicate Logic (" ^ sec2_range_plain ^ ")", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 2 catalog page."),
       ("13", "sections/sec-3.html", "Section 3: Set/Class Foundations (" ^ sec3_range_plain ^ ")", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 3 catalog page."),
@@ -1867,32 +2038,34 @@ val _ =
     val _ = write_both "proofs.html" (proofs_hdr ^ render_sections proofs_grouped ^ html_footer)
 
     (* 4. Dependent Types & Families Catalog (generated/dependent_types.html) *)
+    val dep_order_names = read_entry_order_file "order_dependent_types.txt"
     fun is_dep_entry ((num, _, _, _, _, _), _) =
-      let val n = clean_plain_text num
+      let val ename = lookup_entry_name (clean_plain_text num)
       in
-        (n >= "3.21" andalso n <= "3.46") orelse (n >= "3.67" andalso n <= "3.71")
+        List.exists (fn w => w = ename) dep_order_names
       end
     val dep_entries = List.filter is_dep_entry all_kernel_entries
     val dep_grouped = group_by_section_base "manual.html" dep_entries
     val dep_hdr = make_html_header (
       "Obelisk Proof Assistant &mdash; Dependent Types, Families, \206\163/\206\160 &amp; Universes",
-      "Directly generated from <code>newchecker.ML</code> (entries 3.21&ndash;3.46 and 3.67&ndash;3.71) with exact kernel entry numbering.",
+      "Directly generated from <code>newchecker.ML</code> via <code>types/order_dependent_types.txt</code>.",
       "",
       false
     )
     val _ = write_both "dependent_types.html" (dep_hdr ^ render_sections dep_grouped ^ html_footer)
 
     (* 5. Metatheory, Reflection & Incompleteness Catalog (generated/metatheory.html) *)
+    val meta_order_names = read_entry_order_file "order_metatheory.txt"
     fun is_meta_entry ((num, _, _, _, _, _), _) =
-      let val n = clean_plain_text num
+      let val ename = lookup_entry_name (clean_plain_text num)
       in
-        (n >= "3.72" andalso n <= "3.75") orelse String.isPrefix "4." n orelse String.isPrefix "5." n
+        List.exists (fn w => w = ename) meta_order_names
       end
     val meta_entries = List.filter is_meta_entry all_kernel_entries
     val meta_grouped = group_by_section_base "manual.html" meta_entries
     val meta_hdr = make_html_header (
       "Obelisk Proof Assistant &mdash; Metatheory, Explicit Substitution &amp; Incompleteness",
-      "Directly generated from <code>newchecker.ML</code> (entries 3.72&ndash;3.75, " ^ sec4_range_html ^ ", and " ^ sec5_range_html ^ ").",
+      "Directly generated from <code>newchecker.ML</code> via <code>types/order_metatheory.txt</code> (" ^ sec4_range_html ^ " and " ^ sec5_range_html ^ ").",
       "",
       false
     )
@@ -1916,7 +2089,7 @@ val _ =
         write_both ("sections/" ^ sec_id ^ ".html") (sec_hdr ^ sec_body ^ html_footer)
       end) grouped_for_subpages
 
-    (* 8. Individual Standalone Entry Pages (generated/proofs/item-<num>.html & generated/proofs/index.html) *)
+    (* 8. Individual Standalone Entry Pages (generated/proofs/<ename>.html, generated/proofs/item-<num>.html & generated/proofs/index.html) *)
     val proofs_idx_hdr = make_html_header (
       "Obelisk Proof Assistant &mdash; Standalone Entity &amp; Certificate Pages (" ^ full_range_html ^ ")",
       "All " ^ total_entry_count_str ^ " kernel entries generated directly from <code>set_theory_prover/program/newchecker.ML</code>.",
@@ -1929,19 +2102,23 @@ val _ =
       let
         val ((num, title, status, _, _, _), _) = e
         val clean_num = clean_plain_text num
+        val ename = lookup_entry_name clean_num
         val clean_title = html_escape (clean_plain_text title)
         val clean_status = html_escape (clean_plain_text status)
         val (sec_id, sec_title, sec_desc) = section_info clean_num
         val row_html = render_entry_row_base "../manual.html" e
         val item_hdr = make_html_header (
-          "Entry " ^ clean_num ^ " (" ^ clean_status ^ "): " ^ clean_title,
-          "Standalone kernel entity record from " ^ sec_title ^ " &mdash; <a href=\"../manual.html#item-" ^ clean_num ^ "\" style=\"color: #38bdf8;\">View in Complete Entity Database &rarr;</a>",
+          ename ^ " (" ^ clean_num ^ ", " ^ clean_status ^ "): " ^ clean_title,
+          "Standalone kernel entity record from " ^ sec_title ^ " &mdash; <a href=\"../manual.html#" ^ ename ^ "\" style=\"color: #38bdf8;\">View in Complete Entity Database (<code>#" ^ ename ^ "</code>) &rarr;</a>",
           "../",
           false
         )
-        val item_body = render_sections [(sec_id, "Entry " ^ clean_num ^ " &mdash; " ^ clean_title, sec_desc, [row_html])]
+        val item_body = render_sections [(sec_id, ename ^ " (" ^ clean_num ^ ") &mdash; " ^ clean_title, sec_desc, [row_html])]
+        val page_html = item_hdr ^ item_body ^ html_footer
+        val _ = write_both ("proofs/" ^ ename ^ ".html") page_html
+        val _ = write_both ("proofs/item-" ^ clean_num ^ ".html") page_html
       in
-        write_both ("proofs/item-" ^ clean_num ^ ".html") (item_hdr ^ item_body ^ html_footer)
+        ()
       end) all_kernel_entries
 
     val _ = print ("Successfully generated " ^ total_entry_count_str ^ " verified kernel entries (build-time AST consistency check passed) across generated/, frozen/, data/theory_database.json, books/output.txt, and dist/obelisk_catalog.html\n")
