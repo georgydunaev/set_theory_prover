@@ -83,10 +83,10 @@ When analyzing formulas, side-conditions, and types, never rely on superficial n
     - `DependentIfTypeCheck : ... -> bool`
   - These conditions are easily tested by executing CakeML or Poly/ML directly.
 
-### 3. Web Presentation: Switchable Dual Views
-- The web documentation (`manual.html`, `metatheory.html`, `manual_polyml.html`) provides a user-facing toggle between:
-  1. **NBG Model Semantics**: Clean set-theoretic formulas inside the NBG model ($\forall X$, $\forall (x \in V)$, $\mathrm{isSet}(x)$).
-  2. **Executable SML Code**: The AST representation and executable decidability checks in CakeML/PolyML (`t : Class_Expre`, `\phi : Fm_Expre`, `\mathcal{W} : Theory_Expre`).
+### 3. Web Presentation: Pure ML-Driven Formula Generation & 100% Clickable Tokens
+- HTML shows formulas beautifully, and **all information about a formula** (regardless of whether it is displayed in Unicode, LaTeX, or any other format) **must be provided directly by the Standard ML scripts** (`program/html_generator.ML`, `program/nbg_html_generator.ML`, `program/newchecker.ML`).
+- **No CSS/UI Logic Hacks**: Never use CSS or JavaScript toggles to hide or swap `:` vs `∈` (such as `.mode-membership` / `.mode-typing`). Typed binders always use `(x:Class)` / `(A:Prop)` with `:`, and bounded quantifiers use `∀(x ∈ Y)` / `∃(x ∈ Y)` as syntactic sugar for `∀(x:Class), (x ∈ Y) → ...` and `∃(x:Class), (x ∈ Y) ∧ ...`.
+- **100% Token Clickability**: Every variable, constant, Greek metavariable (`𝛂`, `𝛃`, `𝛄`, `𝛗`, `𝛙`, `𝛘`, `Γ`), binder symbol (`∀`, `∃`, `∃!`, `!`, `ι`, `τ`, `ε`, `κ`, `λ`, `Π`, `Σ`), operator, and parenthesis/delimiter (`⟦`, `⟧`, `⦃`, `⦄`, `‹`, `›`, `⦇`, `⦈`, `⟨`, `⟩`, `{`, `}`, `|`, `(`, `)`, `[`, `]`, `:`, `,`, `.`, `!`, `/`, `=`) is algorithmically hyperlinked by the ML generators in both Unicode and LaTeX views.
 
 ---
 

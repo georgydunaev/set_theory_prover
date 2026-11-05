@@ -91,3 +91,54 @@ Together with Catalog Entry **3.59** ($\vdash \mathrm{Ind}(\omega)$), this defin
    This universal property is the direct class-theoretic statement of **simple countable mathematical (Peano) induction up to $\omega$**: any class $Q$ (i.e., any property of sets) that contains $\emptyset$ and is closed under $a \mapsto a \cup \{a\}$ contains all of $\omega$ ($\omega \subseteq Q$).
 2. **Smallest Successor-Inductive Ordinal**:
    Combined with the Axiom of Infinity **3.57** ($\omega\ \mathsf{set}$), $\mathrm{Tr}(\omega)$ (**3.61**), and $\mathrm{Ord}(\omega)$ (**3.62**), $\omega \in \mathbf{On}$ (**3.63**) is the smallest successor-inductive ordinal.
+
+---
+
+## 5. Fiercely Avoid Type `Set` — Class Variables Mandatory in Comprehension & Binders
+
+- **Rule**: We **fiercely avoid** using the type `Set` (`SetSort` / `: Set`) for bound variables in binders, quantifiers, and comprehensions. Use the default type `Class` (`ClassSort` / `: Class`) everywhere.
+- **Class Comprehension Invariant**:
+  > **ANY KIND OF CLASS COMPREHENSION `{ x | φ(x) }` MUST NOT BE ALTERED WITH NBG/SET-TYPE MOTIVATION. IT MUST USE `Class` VARIABLES (`{ x : Class | φ(x) }`).**
+  - In both Morse–Kelley (MK) and von Neumann–Bernays–Gödel (NBG), the bound variable $x$ of a class comprehension `{x | φ(x)}` is a **`Class` variable** (`(x:Class)`).
+  - Sethood ($z \in \mathbf{V}$, i.e., $z\ \mathsf{set}$) is enforced by the comprehension equivalence itself ($\forall (z:\mathsf{Class}),\ z \in \{x \mid \varphi(x)\} \iff (z\ \mathsf{set}) \land \varphi(z)$), **never** by mutating the binder variable's type from `Class` to `Set`.
+  - Similarly, in predicative NBG (`foundations/060_axioms.tex`), predicativity of $\varphi(x)$ is expressed via restricted/bounded quantifiers $\forall (y \in C),\ \dots$ (whose bound variable $y$ is still of type `Class`), never by typing variables as `: Set`.
+
+---
+
+## 6. Generalizing "Quantifier" to "Binder" (Variable-Binding Operator)
+
+The language of Obelisk and `foundations` (`010_logic.tex`, `020_descriptors.tex`, `060_axioms.tex`) features multiple variable-binding structures beyond standard $\forall$ and $\exists$. Whenever referring to variable-binding syntax, substitution (`FFI` / `simSubst`), free-variable checks (`NFV` / `isFree`), or bound-variable hygiene in general, use the broader term **binder** (or **variable-binding operator**) rather than "quantifier":
+
+1. **Logical Quantifier Binders (Formula-Valued)**:
+   - Universal quantifier: $\forall (x:\mathsf{Class}),\ \varphi(x)$ and bounded $\forall (x \in Y),\ \varphi(x)$
+   - Existential quantifier: $\exists (x:\mathsf{Class}),\ \varphi(x)$ and bounded $\exists (x \in Y),\ \varphi(x)$
+   - Uniqueness quantifiers: $\exists! (x:\mathsf{Class}),\ \varphi(x)$ ("exists at least one and at most one") and $!(x:\mathsf{Class}),\ \varphi(x)$ ("at most one")
+2. **Class Comprehension Binder ($\kappa$-binder, Class-Term-Valued)**:
+   - $\{x \mid \varphi(x)\} \equiv \{x:\mathsf{Class} \mid \varphi(x)\}$ (represented in `typetheory.ML` via `CpKappa` / `OpKappa`)
+3. **Definite Description Binder ($\iota$-operator, Class-Term-Valued)**:
+   - $\iota (x:\mathsf{Class}),\ \varphi(x)$ (`CpIota` / `OpIota` in `typetheory.ML`), denoting the unique class $x$ satisfying $\varphi(x)$ if $\exists! x,\ \varphi(x)$, and $\emptyset$ otherwise (`foundations/020_descriptors.tex`).
+4. **Indefinite Description / Choice Binders ($\tau$-, $\epsilon$-, $\varepsilon$-operators, Class-Term-Valued)**:
+   - As defined in `foundations/020_descriptors.tex`:
+     - $\tau x,\ \varphi(x) :\equiv \tau^{\mathrm{Un}} x,\ \varphi(x)$ (Bourbaki's $\tau$-operator with universal class $\mathrm{Un} = \mathbf{V}$ fallback; `CpTau` / `OpTau` in `typetheory.ML`),
+     - $\epsilon x,\ \varphi(x) :\equiv \tau^{\exists!}_{\emptyset} x,\ \varphi(x)$ (unique-existence descriptor with $\emptyset$ fallback; `CpEpsilon` in `typetheory.ML`),
+     - $\varepsilon x,\ \varphi(x) :\equiv \tau^{\emptyset} x,\ \varphi(x)$ (Hilbert's $\varepsilon$-operator with $\emptyset$ fallback).
+5. **Proof & Type-Theoretic Binders**:
+   - Lambda abstraction $\lambda (x:T).\ t$, dependent product $\Pi (x:A),\ B(x)$, dependent sum $\Sigma (x:A),\ B(x)$, and local binding $\mathsf{let}\ x := t_1\ \mathsf{in}\ t_2$.
+
+---
+
+## 7. Unspecified Elementary Metatheory $\mathcal{E} \in \{\mathrm{I}\Sigma_1, \mathrm{PA}, \mathcal{T}, \mathrm{NBG}, \mathrm{MK}\}$
+
+- The script symbol $\mathcal{E}$ (`sEau` = `"\240\157\152\140"` in `program/types/typetheory.ML`, `program/entries.ML`, and `program/html_generator.ML`) denotes an **unspecified elementary metatheory** chosen from:
+  $$\mathcal{E} \in \{\mathrm{I}\Sigma_1,\ \mathrm{PA},\ \mathcal{T},\ \mathrm{NBG},\ \mathrm{MK}\}$$
+  including both **Peano Arithmetic ($\mathrm{PA}$)** (alongside $\mathrm{I}\Sigma_1$ and $\mathcal{T}$) and **Morse–Kelley class theory ($\mathrm{MK}$)** (alongside $\mathrm{NBG}$).
+
+---
+
+## 8. Pure ML Formula Generation & 100% Token Clickability
+
+1. **All Formula Information Must Come from ML Scripts**:
+   - HTML renders formulas beautifully, and **all information about a formula** (regardless of whether it is displayed in Unicode, LaTeX, or otherwise) **must be emitted directly by the ML scripts** (`program/html_generator.ML`, `program/nbg_html_generator.ML`, `program/newchecker.ML`).
+   - **Never** use CSS classes (such as `.mode-membership` / `.mode-typing` / `.rel-colon` / `.rel-in`) or JavaScript toggles to hide or swap `:` and `∈`. If a formula's logic or notation needs adjustment, fix the underlying ML AST/generator, never the CSS.
+2. **100% Clickable Formula Tokens**:
+   - Every variable (`A`–`Z`, `a`–`z`, `t1`, `t2`, `T_e`), constant (`0`, `1`, `2`, `3`), Greek metavariable (`𝛂`, `𝛃`, `𝛄`, `𝛗`, `𝛙`, `𝛘`, `Γ`, `ι`, `τ`, `ε`, `κ`, `λ`, `Π`, `Σ`, `ω`), operator, and parenthesis/bracket/delimiter (`⟦`, `⟧`, `⦃`, `⦄`, `‹`, `›`, `⦇`, `⦈`, `⟨`, `⟩`, `{`, `}`, `|`, `(`, `)`, `[`, `]`, `[]`, `:`, `,`, `.`, `!`, `/`, `=`) in both Unicode and LaTeX formulas is algorithmically wrapped in a clickable link (`<a href="#item-..." class="sym-link">` in HTML and `\href{#item-...}{...}` in MathJax LaTeX) by `html_generator.ML` and `nbg_html_generator.ML`.
