@@ -689,6 +689,20 @@ fun A12_axm_fm () = (
 );
 
 
+fun A13_axm_fm () = (
+  let
+    open GlobVar;
+
+    val f = (
+      (EInject (HP (TpTop)))
+    );
+
+  in
+    f
+  end
+);
+
+
 fun MP_rul () : Rule = (
   let
     open GlobVar;

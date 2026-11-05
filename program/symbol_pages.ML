@@ -663,70 +663,70 @@ fun generate_all_personal_symbol_pages () =
 (* ========================================================================= *)
 
 val structured_symbols_rows : (string * string * string * string * string * string * string * (string * string) list) list = [
-  ("sym-impl", "\226\134\146", "\\rightarrow", "Logical Connective / Function Arrow", "Fm \195\151 Fm \226\134\146 Fm  |  Type \195\151 Type \226\134\146 Type",
-   "Material implication on formulas (Variant 1) and non-dependent function type constructor (Variant 2).",
+  ("sym-impl", "\226\134\146", "\\rightarrow", "Logical Connective (Primitive)", "Fm \195\151 Fm \226\134\146 Fm  |  Bool \195\151 Bool \226\134\146 Bool  |  Type \195\151 Type \226\134\146 Type",
+   "<strong>[Primitive / Undefinable] Natural-Language Definition:</strong> Material implication (\226\128\156if \240\157\155\130 then \240\157\155\131\226\128\157) asserting that truth of the antecedent \240\157\155\130 entails truth of the consequent \240\157\155\131; in Variant 2 (MKTD2), the non-dependent function type constructor <code>A \226\134\146 B \226\137\161 \206\160(_:A), B</code>. Characterized axiomatically by A01 (Weakening), A02 (Frege's distribution), and Rule 1.14 (Modus Ponens).",
    "symbols/binders.html",
-   [("manual.html#item-1.01", "1.01 (A01 Weakening)"), ("manual.html#item-1.02", "1.02 (A02 Frege)"), ("manual.html#item-1.04", "1.04 (Modus Ponens)")]),
-  ("sym-iff", "\226\159\183", "\\longleftrightarrow", "Logical Connective", "Fm \195\151 Fm \226\134\146 Fm",
-   "Logical bi-implication (equivalence) of formulas.",
+   [("manual.html#item-1.01", "1.01 (A01 Weakening)"), ("manual.html#item-1.02", "1.02 (A02 Frege)"), ("manual.html#item-1.14", "1.14 (Modus Ponens)")]),
+  ("sym-iff", "\226\159\183", "\\longleftrightarrow", "Logical Connective (Defined / Axiomatic)", "Fm \195\151 Fm \226\134\146 Fm  |  Bool \195\151 Bool \226\134\146 Bool",
+   "<strong>[Defined] Formal &amp; Natural-Language Definition:</strong> Logical bi-implication (equivalence, \226\128\156\240\157\155\130 if and only if \240\157\155\131\226\128\157), formally defined as mutual implication: <code>(\240\157\155\130 \226\159\183 \240\157\155\131) \226\137\161 ((\240\157\155\130 \226\134\146 \240\157\155\131) \226\136\167 (\240\157\155\131 \226\134\146 \240\157\155\130))</code>.",
    "symbols/prop-bool.html",
-   [("manual.html#item-1.12", "1.12 (Equivalence Def)"), ("manual.html#item-1.13", "1.13 (Reflexivity of \226\159\183)")]),
-  ("sym-and", "\226\136\167", "\\land", "Logical Connective", "Fm \195\151 Fm \226\134\146 Fm",
-   "Logical conjunction (product proposition in Variant 2).",
+   [("manual.html#item-1.03", "1.03\226\128\1471.05 (\226\136\167 Rules)"), ("manual.html#item-3.01", "3.01 (Extensionality \226\159\183)")]),
+  ("sym-and", "\226\136\167", "\\land", "Logical Connective (Axiomatic)", "Fm \195\151 Fm \226\134\146 Fm  |  Bool \195\151 Bool \226\134\146 Bool",
+   "<strong>[Primitive / Axiomatic] Natural-Language Definition:</strong> Logical conjunction (\226\128\156both \240\157\155\130 and \240\157\155\131 hold simultaneously\226\128\157); in Variant 2 (MKTD2), the non-dependent product proposition <code>A \195\151 B</code>. Characterized by A03 (left projection), A04 (right projection), and A05 (pairing introduction).",
    "symbols/prop-bool.html",
    [("manual.html#item-1.03", "1.03 (A03 \226\136\167-Elim 1)"), ("manual.html#item-1.04", "1.04 (A04 \226\136\167-Elim 2)"), ("manual.html#item-1.05", "1.05 (A05 \226\136\167-Intro)")]),
-  ("sym-or", "\226\136\168", "\\lor", "Logical Connective", "Fm \195\151 Fm \226\134\146 Fm",
-   "Logical disjunction (sum proposition in Variant 2).",
+  ("sym-or", "\226\136\168", "\\lor", "Logical Connective (Axiomatic)", "Fm \195\151 Fm \226\134\146 Fm  |  Bool \195\151 Bool \226\134\146 Bool",
+   "<strong>[Primitive / Axiomatic] Natural-Language Definition:</strong> Inclusive logical disjunction (\226\128\156at least one of \240\157\155\130 or \240\157\155\131 holds\226\128\157); in Variant 2 (MKTD2), the sum / coproduct proposition. Characterized by A06 (left injection), A07 (right injection), and A08 (case analysis).",
    "symbols/prop-bool.html",
    [("manual.html#item-1.06", "1.06 (A06 \226\136\168-Intro 1)"), ("manual.html#item-1.07", "1.07 (A07 \226\136\168-Intro 2)"), ("manual.html#item-1.08", "1.08 (A08 \226\136\168-Elim)")]),
-  ("sym-neg", "\194\172", "\\neg", "Logical Connective", "Fm \226\134\146 Fm",
-   "Logical negation (\194\172\240\157\155\130 \226\137\161 \240\157\155\130 \226\134\146 \226\138\165).",
+  ("sym-neg", "\194\172", "\\neg", "Logical Connective (Axiomatic / Defined)", "Fm \226\134\146 Fm  |  Bool \226\134\146 Bool",
+   "<strong>[Axiomatic / Defined] Formal &amp; Natural-Language Definition:</strong> Logical negation (\226\128\156it is not the case that \240\157\155\130 holds\226\128\157), characterized by A09 <code>(\194\172\240\157\155\130) \226\134\146 (\240\157\155\130 \226\134\146 \226\138\165)</code>, A10 <code>(\240\157\155\130 \226\134\146 \240\157\155\131) \226\134\146 ((\240\157\155\130 \226\134\146 \194\172\240\157\155\131) \226\134\146 \194\172\240\157\155\130)</code>, and A12 <code>\240\157\155\130 \226\136\168 (\194\172\240\157\155\130)</code> (equivalent to <code>\194\172\240\157\155\130 \226\159\183 (\240\157\155\130 \226\134\146 \226\138\165)</code>).",
    "symbols/prop-bool.html",
-   [("manual.html#item-1.09", "1.09 (A09 Contraposition)"), ("manual.html#item-1.10", "1.10 (Double Negation / Classical)")]),
-  ("sym-top-bot", "\226\138\164 / \226\138\165", "\\top / \\bot", "Logical Constants (0-ary)", "Fm  |  Bool",
-   "Truth (\226\138\164 / true) and Falsity (\226\138\165 / false), both as formulas and as canonical inhabitants of Bool.",
+   [("manual.html#item-1.09", "1.09 (A09)"), ("manual.html#item-1.10", "1.10 (A10)"), ("manual.html#item-1.12", "1.12 (A12 LEM)")]),
+  ("sym-top-bot", "\226\138\164 / \226\138\165", "\\top / \\bot", "Logical Constants (0-ary)", "Bool  |  Fm (when quoted \226\128\185\226\138\164\226\128\186, \226\128\185\226\138\165\226\128\186)",
+   "<strong>[Primitive / Axiomatic] Natural-Language &amp; Axiomatic Definition:</strong> Verum <code>\226\138\164</code> is the unconditionally true proposition / canonical true value of <code>Bool</code>, postulated unconditionally by Axiom A13 (<code>1.13: \226\138\164</code>). Falsum <code>\226\138\165</code> is the absurd / unconditionally false proposition, governed by Axiom A11 (<code>1.11: \226\138\165 \226\134\146 \240\157\155\130</code>, Ex Falso Quodlibet).",
    "symbols/prop-bool.html",
-   [("manual.html#item-1.10", "1.10 (\226\138\165 Axiom)"), ("manual.html#item-1.11", "1.11 (\226\138\164 Def)"), ("manual.html#item-3.21", "3.21 (Bool Type)")]),
-  ("sym-in", "\226\136\136", "\\in", "Binary Predicate Symbol (Kernel Primitive)", "Class.Expression \195\151 Class.Expression \226\134\146 Fm",
-   "Primitive class membership relation (x \226\136\136 Y). Any element of a class is a set (3.02). Never used for typing (use ':').",
+   [("manual.html#item-1.11", "1.11 (A11 \226\138\165 \226\134\146 \240\157\155\130)"), ("manual.html#item-1.13", "1.13 (A13 \226\138\164 Verum Axiom)"), ("manual.html#item-2.01", "2.01 ((\226\136\131(K:Class)\226\138\164))"), ("manual.html#item-3.05", "3.05 (\240\157\146\177 = {x|\226\138\164})")]),
+  ("sym-in", "\226\136\136", "\\in", "Binary Predicate Symbol (Kernel Primitive)", "Class \195\151 Class \226\134\146 Bool  |  Class.Expression \195\151 Class.Expression \226\134\146 Fm",
+   "<strong>[Primitive / Undefinable] Natural-Language Definition:</strong> The fundamental undefinable binary relation of class theory, read \226\128\156class <code>x</code> is a member (element) of class <code>Y</code>\226\128\157. Because it is the primitive membership relation at the root of the ontology, it is not defined in terms of prior notions; instead, it is governed by Class Comprehension (3.01 / 4.06), Sethood (3.02: <code>x set \226\159\183 \226\136\131(Y:Class)(x \226\136\136 Y)</code>, i.e., only sets can be members of classes), and Extensionality (3.09). Never used for typing (use <code>:</code>).",
    "symbols/typing-colon.html",
-   [("manual.html#item-3.01", "3.01 (Extensionality)"), ("manual.html#item-3.02", "3.02 (Sethood Predicate)"), ("manual.html#item-4.06", "4.06 (Comprehension Schema)")]),
-  ("sym-eq", "=", "=", "Binary Predicate Symbol (Kernel Primitive)", "\206\160(A:Type). A.Expression \195\151 A.Expression \226\134\146 Fm",
-   "Extensional equality on classes (3.01) and propositional identity across typed terms (3.10).",
+   [("manual.html#item-3.01", "3.01 (Comprehension Rule)"), ("manual.html#item-3.02", "3.02 (Sethood Def)"), ("manual.html#item-3.09", "3.09 (Extensionality)"), ("manual.html#item-4.06", "4.06 (Comprehension Schema)")]),
+  ("sym-eq", "=", "=", "Binary Predicate Symbol (Primitive / Extensional)", "\206\160(A:Type). A \195\151 A \226\134\146 Bool",
+   "<strong>[Primitive / Axiomatic] Natural-Language &amp; Axiomatic Definition:</strong> Identity / equality of objects of the same type (\226\128\156<code>X</code> and <code>Y</code> denote the exact same mathematical entity\226\128\157). On classes, characterized by Left/Right Soundness of Membership (3.07\226\128\1473.08: equal classes have the same elements and belong to the same classes), Class Extensionality (3.09: <code>(\226\136\128(z:Class)((z\226\136\136X)\226\159\183(z\226\136\136Y))) \226\134\146 (X=Y)</code>), and Intensionality (3.10).",
    "symbols/delimiters-brackets.html",
-   [("manual.html#item-3.01", "3.01 (Class Extensionality)"), ("manual.html#item-3.10", "3.10 (Equality Substitution)")]),
-  ("sym-set-pred", "set / proper", "\\mathsf{set} / \\mathsf{proper}", "Unary Predicate Symbols", "Class.Expression \226\134\146 Fm",
-   "Sethood predicate (x set \226\135\148 \226\136\131u:Class. x \226\136\136 u) and proper-class predicate (x proper \226\135\148 \194\172(x set)).",
+   [("manual.html#item-3.07", "3.07 (Left \226\136\136-Soundness)"), ("manual.html#item-3.08", "3.08 (Right \226\136\136-Soundness)"), ("manual.html#item-3.09", "3.09 (Extensionality)"), ("manual.html#item-3.10", "3.10 (Intensionality)")]),
+  ("sym-set-pred", "set / proper", "\\mathsf{set} / \\mathsf{proper}", "Unary Predicate Symbols (Defined)", "Class \226\134\146 Bool",
+   "<strong>[Defined] Formal Definition:</strong> <code>\226\136\128(X:Class)((X set) \226\159\183 (\226\136\131(Y:Class)(X \226\136\136 Y)))</code> (3.02: a class is a set iff it belongs to some class) and <code>\226\136\128(K:Class)((K proper) \226\159\183 (\194\172(K set)))</code> (3.03: a class is a proper class iff it is not a set).",
    "symbols/class-type.html",
-   [("manual.html#item-3.02", "3.02 (Set Predicate Def)"), ("manual.html#item-3.03", "3.03 (Proper Class Def)"), ("manual.html#item-3.05", "3.05 (Universal Class V)")]),
-  ("sym-emptyset-v", "\226\136\133 / V / On / \207\137", "\\emptyset / \\mathbf{V} / \\mathbf{On} / \\omega", "Class Constants (0-ary)", "Class.Expression",
-   "Empty class \226\136\133 (3.04), universal class of all sets V (3.05), class of all ordinals On (3.17), and smallest successor-inductive class/ordinal \207\137 (3.56).",
+   [("manual.html#item-3.02", "3.02 (Set Predicate Def)"), ("manual.html#item-3.03", "3.03 (Proper Class Def)")]),
+  ("sym-emptyset-v", "\226\136\133 / \240\157\146\177 / On / \207\137", "\\emptyset / \\mathcal{V} / \\mathbf{On} / \\omega", "Class Constants (Defined 0-ary)", "Class",
+   "<strong>[Defined] Formal Definitions:</strong> Empty set <code>\226\136\133 = {x | \226\138\165}</code> (3.04); Universal class of all sets <code>\240\157\146\177 = {x | \226\138\164}</code> (3.05); Class of all ordinals <code>On = {x | Ord(x)}</code> (3.16); Smallest successor-inductive class/ordinal <code>\226\136\128(x:Class)((x \226\136\136 \207\137) \226\159\183 (\226\136\128(Q:Class)(Ind(Q) \226\134\146 (x \226\136\136 Q))))</code> (3.55).",
    "symbols/class-type.html",
-   [("manual.html#item-3.04", "3.04 (\226\136\133 Def)"), ("manual.html#item-3.05", "3.05 (V Def)"), ("manual.html#item-3.17", "3.17 (On Def)"), ("manual.html#item-3.56", "3.56 (\207\137 Def)")]),
-  ("sym-class-ops", "\226\138\134 / \226\136\170 / \226\136\169 / \226\139\131 / \226\139\130 / \240\157\146\171", "\\subseteq / \\cup / \\cap / \\bigcup / \\bigcap / \\mathcal{P}", "Class Functional &amp; Relational Symbols", "Class.Expression \226\134\146 Class.Expression",
-   "Subclass relation (3.06), binary union/intersection (3.53-3.54), unary union/intersection (3.19-3.20), and powerclass \240\157\146\171 (3.13).",
+   [("manual.html#item-3.04", "3.04 (\226\136\133 Def)"), ("manual.html#item-3.05", "3.05 (\240\157\146\177 Def)"), ("manual.html#item-3.16", "3.16 (On Def)"), ("manual.html#item-3.55", "3.55 (\207\137 Def)")]),
+  ("sym-class-ops", "\226\138\134 / \226\136\170 / \226\136\169 / \226\139\131 / \226\139\130 / \240\157\146\171", "\\subseteq / \\cup / \\cap / \\bigcup / \\bigcap / \\mathcal{P}", "Class Functional &amp; Relational Symbols (Defined)", "Class \226\134\146 Class  |  Class \195\151 Class \226\134\146 Bool/Class",
+   "<strong>[Defined] Formal Definitions:</strong> Subclass <code>(X \226\138\134 Y) \226\159\183 \226\136\128(z:Class)((z\226\136\136X)\226\134\146(z\226\136\136Y))</code> (3.06); Unary union <code>\226\139\131X = {z | \226\136\131(y:Class)((z\226\136\136y)\226\136\167(y\226\136\136X))}</code> (3.18); Unary intersection <code>\226\139\130X = {z | \226\136\128(y:Class)((y\226\136\136X)\226\134\146(z\226\136\136y))}</code> (3.19); Binary union <code>A \226\136\170 B = {x | (x\226\136\136A)\226\136\168(x\226\136\136B)}</code> (3.52); Binary intersection <code>A \226\136\169 B = {x | (x\226\136\136A)\226\136\167(x\226\136\136B)}</code> (3.53); Powerclass <code>\240\157\146\171(X) = {y | y \226\138\134 X}</code> (3.12).",
    "symbols/class-type.html",
-   [("manual.html#item-3.06", "3.06 (Subclass \226\138\134)"), ("manual.html#item-3.13", "3.13 (Powerclass \240\157\146\171)"), ("manual.html#item-3.19", "3.19 (Unary Union \226\139\131)"), ("manual.html#item-3.20", "3.20 (Unary Intersection \226\139\130)"), ("manual.html#item-3.53", "3.53 (Binary Union \226\136\170)"), ("manual.html#item-3.54", "3.54 (Binary Intersection \226\136\169)")]),
-  ("sym-conditionals", "IF..FI / simple_if / " ^ sIfDep, "\\mathbf{IF..FI} / \\mathsf{simple\\_if} / \\mathsf{if}_{\\mathsf{dep}}", "Conditional Functional Symbols", "Fm \195\151 Class \195\151 Class \226\134\146 Class  |  \206\160(b:Bool). T(b)",
-   "Class conditional (3.22, with NFV freshness guard on \240\157\155\153:Fm), simple polymorphic conditional (3.23), and dependent conditional " ^ sIfDep ^ " (3.24).",
+   [("manual.html#item-3.06", "3.06 (\226\138\134 Def)"), ("manual.html#item-3.12", "3.12 (\240\157\146\171 Axiom)"), ("manual.html#item-3.18", "3.18 (\226\139\131 Def)"), ("manual.html#item-3.19", "3.19 (\226\139\130 Def)"), ("manual.html#item-3.52", "3.52 (\226\136\170 Def)"), ("manual.html#item-3.53", "3.53 (\226\136\169 Def)")]),
+  ("sym-conditionals", "IF..FI / simple_if / " ^ sIfDep, "\\mathbf{IF..FI} / \\mathsf{simple\\_if} / \\mathsf{if}_{\\mathsf{dep}}", "Conditional Functional Symbols (Defined)", "Fm \195\151 Class \195\151 Class \226\134\146 Class  |  \206\160(b:Bool). T(b)",
+   "<strong>[Defined] Formal Definitions:</strong> Class conditional <code>\226\159\166IF \226\159\166\240\157\155\153\226\159\167 THEN A ELSE B FI\226\159\167 = {\226\166\131v\226\166\132 | (\226\159\166\240\157\155\153\226\159\167 \226\136\167 (\226\166\131v\226\166\132\226\136\136A)) \226\136\168 ((\194\172\226\159\166\240\157\155\153\226\159\167) \226\136\167 (\226\166\131v\226\166\132\226\136\136B))}</code> where <code>\194\172(Enc(\226\166\131v\226\166\132) \226\136\136 FV(\240\157\155\153:Fm))</code> (3.21); polymorphic <code>simple_if(T\226\130\145,\226\138\164,t\226\130\129,t\226\130\130)=t\226\130\129 \226\136\167 simple_if(T\226\130\145,\226\138\165,t\226\130\129,t\226\130\130)=t\226\130\130</code> (3.22); dependent <code>" ^ sIfDep ^ "(\226\138\164,t\226\130\129,t\226\130\130)=t\226\130\129 \226\136\167 " ^ sIfDep ^ "(\226\138\165,t\226\130\129,t\226\130\130)=t\226\130\130</code> (3.23).",
    "symbols/conditionals-if-dep.html",
-   [("manual.html#item-3.22", "3.22 (IF-THEN-ELSE-FI)"), ("manual.html#item-3.23", "3.23 (simple_if)"), ("manual.html#item-3.24", "3.24 (" ^ sIfDep ^ ")")]),
-  ("sym-quote-anti", "\226\128\185...\226\128\186 / \226\159\166...\226\159\167 / \226\166\131...\226\166\132", "\\lsaquo\\dots\\rsaquo / \\llbracket\\dots\\rrbracket / \\{\\!|\\dots|\\!\\}", "Kernel Quotation &amp; Antiquotation Operators", "A \226\134\146 A.Expression  |  A.Expression \226\134\146 A",
-   "Explicit syntax quotation \226\128\185...\226\128\186 (reifying object syntax into A.Expression), term/formula antiquotation &amp; semantic evaluation \226\159\166...\226\159\167, and variable-binder antiquotation \226\166\131...\226\166\132.",
+   [("manual.html#item-3.21", "3.21 (IF-THEN-ELSE-FI)"), ("manual.html#item-3.22", "3.22 (simple_if)"), ("manual.html#item-3.23", "3.23 (" ^ sIfDep ^ ")")]),
+  ("sym-quote-anti", "\226\128\185...\226\128\186 / \226\159\166...\226\159\167 / \226\166\131...\226\166\132", "\\lsaquo\\dots\\rsaquo / \\llbracket\\dots\\rrbracket / \\{\\!|\\dots|\\!\\}", "Kernel Quotation &amp; Antiquotation Operators (Primitive)", "A \226\134\146 A.Expression  |  A.Expression \226\134\146 A",
+   "<strong>[Primitive / Undefinable Reflection Operators] Natural-Language Definition:</strong> Explicit syntax quotation <code>\226\128\185e\226\128\186</code> suspends evaluation of an expression <code>e:A</code> and returns its syntactic AST object of type <code>A.Expression</code> (e.g., <code>\226\128\185\240\157\155\151\226\128\186 : Fm = Bool.Expression</code>). Antiquotation / evaluation <code>\226\159\166u\226\159\167</code> splices or evaluates a syntactic expression <code>u:A.Expression</code> back into semantic level <code>A</code>. Binder-variable splice <code>\226\166\131v\226\166\132</code> injects a metavariable <code>v:Variable</code> into a binding site.",
    "symbols/quotation.html",
-   [("manual.html#item-3.22", "3.22 (Quotation in Class Conditional)"), ("manual.html#item-4.01", "4.01 (Meta-Instantiation)"), ("manual.html#item-4.06", "4.06 (Comprehension Schema)"), ("manual.html#item-5.01", "5.01 (L\195\182b's Theorem)")]),
-  ("sym-enc-dec", "Enc / Dec / MDec / eval", "\\mathsf{Enc} / \\mathsf{Dec} / \\mathsf{eval}", "Kernel Reflection &amp; Coding Symbols", "A.Expression \226\134\146 Class.Expression  |  Type.Expression \226\134\146 Type",
-   "Syntactic G\195\182del/class encoding Enc, typed decoding Dec/MDec, and type-expression evaluation eval(A).",
+   [("manual.html#item-3.21", "3.21 (Quotation in Class Conditional)"), ("manual.html#item-4.01", "4.01 (Meta-Instantiation)"), ("manual.html#item-4.06", "4.06 (Comprehension Schema)"), ("manual.html#item-5.01", "5.01 (L\195\182b's Theorem)")]),
+  ("sym-enc-dec", "Enc / Dec / Emb / \206\188_A / eval", "\\mathsf{Enc} / \\mathsf{Dec} / \\mathsf{Emb} / \\mu_A / \\mathsf{eval}", "Kernel Reflection &amp; Coding Symbols (Primitive)", "A.Expression \226\134\146 Class  |  Type.Expression \226\134\146 Type",
+   "<strong>[Primitive / Undefinable Metatheoretic Operators] Natural-Language Definition:</strong> <code>Enc</code> is the injective G\195\182del-Dunaev coding mapping syntactic AST objects into first-order classes; <code>Dec</code> is its partial inverse decoding class codes back into syntax; <code>Emb</code> embeds lower-level objects into higher sorts; <code>\206\188_A</code> / <code>eval</code> interprets syntactic expressions into their semantic denotation in model/conglomerate <code>A</code>.",
    "symbols/enc.html",
-   [("manual.html#item-3.22", "3.22 (Enc in FV guard)"), ("manual.html#item-3.73", "3.73 (Soundness)"), ("manual.html#item-4.01", "4.01 (eval(A).Expression)"), ("manual.html#item-4.02", "4.02 (Generalisation)")]),
-  ("sym-fv-ffi", "FV / Ctx.FV / FFI / NFV", "\\mathsf{FV} / \\mathsf{Ctx.FV} / \\mathsf{FFI} / \\mathsf{NFV}", "Kernel Syntactic Hygiene Symbols", "A.Expression \226\134\146 Class.Expression  |  A.Expression \195\151 Variable \195\151 Fm \226\134\146 Bool",
-   "Free-variable class operator FV(e:A.Expression) (defined ONLY on syntactic expressions such as Fm = Bool.Expression or Class.Expression, never on Bool!), context free-variables Ctx.FV, capture-avoiding substitutability FFI, and non-free-variable guard NFV.",
+   [("manual.html#item-3.21", "3.21 (Enc in FV guard)"), ("manual.html#item-3.71", "3.71 (Soundness of \240\157\152\155)"), ("manual.html#item-4.01", "4.01 (eval(A).Expression)"), ("manual.html#item-4.02", "4.02 (Generalisation)")]),
+  ("sym-fv-ffi", "FV / Ctx.FV / FFI / NFV", "\\mathsf{FV} / \\mathsf{Ctx.FV} / \\mathsf{FFI} / \\mathsf{NFV}", "Kernel Syntactic Hygiene Symbols (Primitive)", "A.Expression \226\134\146 Class  |  A.Expression \195\151 Variable \195\151 Fm \226\134\146 Bool",
+   "<strong>[Primitive Syntactic Hygiene Operators] Natural-Language Definition:</strong> <code>FV(e:A.Expression)</code> returns the class of encoded free variables occurring unbound in syntactic expression <code>e</code> (strictly requiring <code>.Expression</code> sort such as <code>Fm</code> or <code>Class.Expression</code>, never semantic <code>Bool</code>). <code>FFI((t:X.Expression),x,(\240\157\155\151:Fm))</code> holds iff no free variable of <code>t</code> becomes captured when substituted for free occurrences of <code>x</code> in <code>\240\157\155\151</code>. <code>NFV(X,x,(\240\157\155\131:Fm))</code> asserts that <code>x:X</code> does not occur free in <code>\240\157\155\131:Fm</code>.",
    "symbols/hygiene-ffi-fv.html",
-   [("manual.html#item-2.02", "2.02 (Forall Instantiation)"), ("manual.html#item-2.04", "2.04 (Forall Abstraction)"), ("manual.html#item-3.22", "3.22 (FV(\240\157\155\153:Fm))"), ("manual.html#item-4.02", "4.02 (Ctx.FV(\206\147))"), ("manual.html#item-4.06", "4.06 (FFI((k:Class.Expression),\226\128\185x\226\128\186,(\240\157\155\151:Fm)))")]),
+   [("manual.html#item-2.02", "2.02 (Forall Instantiation)"), ("manual.html#item-2.04", "2.04 (Forall Abstraction)"), ("manual.html#item-3.21", "3.21 (FV(\240\157\155\153:Fm))"), ("manual.html#item-4.02", "4.02 (Ctx.FV(\206\147))"), ("manual.html#item-4.06", "4.06 (FFI((k:Class.Expression),\226\128\185x\226\128\186,(\240\157\155\151:Fm)))")]),
   ("sym-binders", "\226\136\128 / \226\136\131 / \226\136\131! / ! / {x|\240\157\155\151} / \206\187 / \206\160 / \206\163", "\\forall / \\exists / \\exists! / ! / \\{x\\mid\\varphi\\} / \\lambda / \\Pi / \\Sigma", "Variable-Binding Operators (Binders)", "(Variable : Type) \195\151 Body \226\134\146 Term/Fm",
-   "Unified family of binders: universal, existential, unique-existential, at-most-one, class comprehension (\206\186), definite/indefinite descriptors (\206\185, \207\132, \206\181), lambda (\206\187), dependent product (\206\160), and dependent sum (\206\163).",
+   "<strong>[Primitive &amp; Defined Binders] Formal &amp; Natural-Language Definitions:</strong> Universal <code>\226\136\128(x:A),\240\157\155\151</code> and Existential <code>\226\136\131(x:A),\240\157\155\151</code> are primitive quantifiers governed by FI/FA/EI/EA (2.02\226\128\1472.05); Bounded quantifiers are defined macros: <code>\226\136\128(x\226\136\136Y),\240\157\155\151 \226\137\161 \226\136\128(x:Class),((x\226\136\136Y)\226\134\146\240\157\155\151)</code> and <code>\226\136\131(x\226\136\136Y),\240\157\155\151 \226\137\161 \226\136\131(x:Class),((x\226\136\136Y)\226\136\167\240\157\155\151)</code>; At-most-one <code>!(x:A),\240\157\155\151</code> (4.04) and Unique existence <code>\226\136\131!(x:A),\240\157\155\151 \226\159\183 (\226\136\131(x:A),\240\157\155\151)\226\136\167(!(x:A),\240\157\155\151)</code> (4.05) are defined; Class comprehension <code>{x|\240\157\155\151}</code> (\206\186-binder) is the primitive class-forming binder governed by 3.01 / 4.06; <code>\206\163</code> (3.37) and <code>\206\160 / \206\187</code> (3.38) are defined over set-valued families.",
    "symbols/binders.html",
-   [("manual.html#item-2.02", "2.02 (\226\136\128 Rules)"), ("manual.html#item-2.03", "2.03 (\226\136\131 Rules)"), ("manual.html#item-3.38", "3.38 (\206\163 Type)"), ("manual.html#item-3.39", "3.39 (\206\160 &amp; \206\187)"), ("manual.html#item-4.04", "4.04 (! Def)"), ("manual.html#item-4.05", "4.05 (\226\136\131! Def)"), ("manual.html#item-4.06", "4.06 ({x|\240\157\155\151} Schema)")])
+   [("manual.html#item-2.02", "2.02 (\226\136\128 Rules)"), ("manual.html#item-2.03", "2.03 (\226\136\131 Rules)"), ("manual.html#item-3.37", "3.37 (\206\163 Type)"), ("manual.html#item-3.38", "3.38 (\206\160 &amp; \206\187)"), ("manual.html#item-4.04", "4.04 (! Def)"), ("manual.html#item-4.05", "4.05 (\226\136\131! Def)"), ("manual.html#item-4.06", "4.06 ({x|\240\157\155\151} Schema)")])
 ];
 
 val structured_types_rows : (string * string * string * string * string * (string * string) list * (string * string) list * (string * string) list * (string * string) list * (string * string) list) list = [
@@ -936,3 +936,73 @@ fun render_three_structured_tables () =
     "    </div>\n" ^
     "  </section>\n"
   end;
+
+(* Explicit Formal Definition or Natural-Language Primitive Specification for every token *)
+fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : string =
+  case sym of
+      "\226\136\136" =>
+        "<strong>[Primitive / Undefinable] Natural-Language Definition:</strong> Binary class-membership relation (\226\128\156class <code>x</code> is an element/member of class <code>Y</code>\226\128\157). Undefinable primitive at the root of the class-theoretic ontology; governed by Class Comprehension (3.01 / 4.06), Sethood (3.02), and Extensionality (3.09). Never used for typing (use <code>:</code>)."
+    | "=" =>
+        "<strong>[Primitive / Extensional] Natural-Language Definition:</strong> Identity relation (\226\128\156<code>X</code> and <code>Y</code> denote the same object\226\128\157); on classes, characterized by Left/Right \226\136\136-Soundness (3.07\226\128\1473.08), Extensionality <code>(\226\136\128(z:Class)((z\226\136\136X)\226\159\183(z\226\136\136Y)))\226\134\146(X=Y)</code> (3.09), and Intensionality (3.10)."
+    | ":" =>
+        "<strong>[Primitive Kernel Judgment] Natural-Language Definition:</strong> Typing / conglomerate sort annotation (\226\128\156term or variable <code>t</code> has type/conglomerate <code>A</code>\226\128\157). Each type <code>A : Type</code> is a predicate on the conglomerate of all classes; <code>Class</code> is the constant-true predicate <code>\206\187(C:Class).\226\138\164</code>."
+    | "\226\138\164" =>
+        "<strong>[Primitive / Axiomatic] Natural-Language &amp; Axiomatic Definition:</strong> Verum / logical truth constant (\226\128\156the unconditionally true proposition / canonical truth value in <code>Bool</code>\226\128\157), postulated as a theorem by Axiom A13 (<code>1.13: \226\138\164</code>)."
+    | "\226\138\165" =>
+        "<strong>[Primitive / Axiomatic] Natural-Language &amp; Axiomatic Definition:</strong> Falsum / logical absurdity (\226\128\156the unconditionally false proposition / canonical false value in <code>Bool</code>\226\128\157), characterized by Axiom A11 (<code>1.11: \226\138\165 \226\134\146 \240\157\155\130</code>, Ex Falso Quodlibet)."
+    | "\226\134\146" =>
+        "<strong>[Primitive Connective] Natural-Language Definition:</strong> Material implication (\226\128\156if \240\157\155\130 then \240\157\155\131\226\128\157) and function type arrow, characterized by A01 (Weakening), A02 (Frege distribution), and Rule 1.14 (Modus Ponens)."
+    | "\226\159\183" =>
+        "<strong>[Defined Connective] Formal Definition:</strong> Logical equivalence (\226\128\156\240\157\155\130 if and only if \240\157\155\131\226\128\157): <code>(\240\157\155\130 \226\159\183 \240\157\155\131) \226\137\161 ((\240\157\155\130 \226\134\146 \240\157\155\131) \226\136\167 (\240\157\155\131 \226\134\146 \240\157\155\130))</code>."
+    | "\226\136\167" =>
+        "<strong>[Primitive / Axiomatic Connective] Natural-Language Definition:</strong> Logical conjunction (\226\128\156both \240\157\155\130 and \240\157\155\131 hold\226\128\157), characterized by A03 (left projection), A04 (right projection), and A05 (conjunction introduction)."
+    | "\226\136\168" =>
+        "<strong>[Primitive / Axiomatic Connective] Natural-Language Definition:</strong> Inclusive logical disjunction (\226\128\156at least one of \240\157\155\130 or \240\157\155\131 holds\226\128\157), characterized by A06, A07 (injections), and A08 (case analysis)."
+    | "\194\172" =>
+        "<strong>[Axiomatic / Defined Connective] Formal &amp; Natural-Language Definition:</strong> Logical negation (\226\128\156not \240\157\155\130\226\128\157), characterized by A09 <code>(\194\172\240\157\155\130)\226\134\146(\240\157\155\130\226\134\146\226\138\165)</code>, A10, and A12 <code>\240\157\155\130\226\136\168(\194\172\240\157\155\130)</code>."
+    | "\226\136\128" =>
+        "<strong>[Primitive Binder &amp; Defined Bounded Macro] Definition:</strong> Universal quantifier (\226\128\156for all <code>x:A</code>, <code>\240\157\155\151(x)</code> holds\226\128\157), governed by Rules 2.02 (FI) and 2.04 (FA). Bounded form is a defined macro: <code>\226\136\128(x\226\136\136Y),\240\157\155\151 \226\137\161 \226\136\128(x:Class),((x\226\136\136Y)\226\134\146\240\157\155\151)</code>."
+    | "\226\136\131" =>
+        "<strong>[Primitive Binder &amp; Defined Bounded Macro] Definition:</strong> Existential quantifier (\226\128\156there exists at least one <code>x:A</code> such that <code>\240\157\155\151(x)</code> holds\226\128\157), governed by Rules 2.03 (EI) and 2.05 (EA). Bounded form is a defined macro: <code>\226\136\131(x\226\136\136Y),\240\157\155\151 \226\137\161 \226\136\131(x:Class),((x\226\136\136Y)\226\136\167\240\157\155\151)</code>."
+    | "!" =>
+        "<strong>[Defined Binder] Formal Definition (4.04):</strong> At-most-one binder: <code>(!(v:A)\226\159\166\240\157\155\151\226\159\167) \226\159\183 \226\136\128(v\226\130\129:A)\226\136\128(v\226\130\130:A)((\240\157\155\151[v\226\130\129/v] \226\136\167 \240\157\155\151[v\226\130\130/v]) \226\134\146 (v\226\130\129 = v\226\130\130))</code>."
+    | "\226\136\131!" =>
+        "<strong>[Defined Binder] Formal Definition (4.05):</strong> Unique existence binder: <code>(\226\136\131!(v:A)\226\159\166\240\157\155\151\226\159\167) \226\159\183 ((\226\136\131(v:A)\226\159\166\240\157\155\151\226\159\167) \226\136\167 (!(v:A)\226\159\166\240\157\155\151\226\159\167))</code>."
+    | "set" =>
+        "<strong>[Defined Predicate] Formal Definition (3.02):</strong> <code>\226\136\128(X:Class)((X set) \226\159\183 (\226\136\131(Y:Class)(X \226\136\136 Y)))</code> \226\128\148 a class is a set iff it is an element of some class."
+    | "Set" =>
+        "<strong>[Defined Predicate / Restricted Domain] Formal Definition (3.02):</strong> Denotes sethood <code>(X set) \226\159\183 \226\136\131(Y:Class)(X \226\136\136 Y)</code>; note that variables in binders always use the default type <code>Class</code>, never <code>Set</code>."
+    | "proper" =>
+        "<strong>[Defined Predicate] Formal Definition (3.03):</strong> <code>\226\136\128(K:Class)((K proper) \226\159\183 (\194\172(K set)))</code> \226\128\148 a class is a proper class iff it is not a set."
+    | "\226\136\133" =>
+        "<strong>[Defined Constant] Formal Definition (3.04):</strong> Empty set/class: <code>\226\136\133 = {x | \226\138\165}</code> \226\128\148 the unique class containing no elements."
+    | "V" =>
+        "<strong>[Defined Constant] Formal Definition (3.05):</strong> Universal class of all sets: <code>\240\157\146\177 = {x | \226\138\164}</code> \226\128\148 the proper class whose elements are all sets."
+    | "\226\138\134" =>
+        "<strong>[Defined Relation] Formal Definition (3.06):</strong> Subclass inclusion: <code>\226\136\128(X:Class)\226\136\128(Y:Class)((X \226\138\134 Y) \226\159\183 (\226\136\128(z:Class)((z\226\136\136X) \226\134\146 (z\226\136\136Y))))</code>."
+    | "\240\157\146\171" =>
+        "<strong>[Defined / Axiomatic Operator] Formal Specification (3.12):</strong> Powerclass / exponent operator: <code>\240\157\146\171(X) = {y | y \226\138\134 X}</code>; by Axiom 3.12, if <code>x</code> is a set then <code>\240\157\146\171(x)</code> is a set."
+    | "Tr" =>
+        "<strong>[Defined Predicate] Formal Definition (3.14):</strong> Transitive class predicate: <code>\226\136\128(X:Class)(Tr(X) \226\159\183 (\226\136\128(y:Class)((y\226\136\136X) \226\134\146 (y \226\138\134 X))))</code>."
+    | "Ord" =>
+        "<strong>[Defined Predicate] Formal Definition (3.15):</strong> Ordinal class predicate: <code>\226\136\128(X:Class)(Ord(X) \226\159\183 (Tr(X) \226\136\167 (\226\136\128(y:Class)((y\226\136\136X) \226\134\146 Tr(y)))))</code>."
+    | "On" =>
+        "<strong>[Defined Constant] Formal Definition (3.16):</strong> Class of all ordinal sets: <code>On = {x | Ord(x)}</code>."
+    | "\226\139\131" =>
+        "<strong>[Defined Operator] Formal Definition (3.18):</strong> Unary union: <code>\226\136\128(X:Class)(\226\139\131X = {z | \226\136\131(y:Class)((z\226\136\136y) \226\136\167 (y\226\136\136X))})</code>."
+    | "\226\139\130" =>
+        "<strong>[Defined Operator] Formal Definition (3.19):</strong> Unary intersection: <code>\226\136\128(X:Class)(\226\139\130X = {z | \226\136\128(y:Class)((y\226\136\136X) \226\134\146 (z\226\136\136y))})</code>."
+    | "\226\136\170" =>
+        "<strong>[Defined Operator] Formal Definition (3.52):</strong> Binary union: <code>\226\136\128(A:Class)\226\136\128(B:Class)((A \226\136\170 B) = {x | (x\226\136\136A) \226\136\168 (x\226\136\136B)})</code>."
+    | "\226\136\169" =>
+        "<strong>[Defined Operator] Formal Definition (3.53):</strong> Binary intersection: <code>\226\136\128(A:Class)\226\136\128(B:Class)((A \226\136\169 B) = {x | (x\226\136\136A) \226\136\167 (x\226\136\136B)})</code>."
+    | "Ind" =>
+        "<strong>[Defined Predicate] Formal Definition (3.54):</strong> Narrowest Peano successor-inductive class predicate: <code>\226\136\128(X:Class)(Ind(X) \226\159\183 ((\226\136\133\226\136\136X) \226\136\167 (\226\136\128(a:Class)((a\226\136\136X) \226\134\146 ((a\226\136\170{a})\226\136\136X)))))</code>."
+    | "\207\137" =>
+        "<strong>[Defined Constant] Formal Definition (3.55):</strong> Smallest successor-inductive ordinal and \226\138\134-minimal successor-inductive class: <code>\226\136\128(x:Class)((x\226\136\136\207\137) \226\159\183 (\226\136\128(Q:Class)(Ind(Q) \226\134\146 (x\226\136\136Q))))</code>."
+    | _ =>
+        if String.isSubstring "symbols/" href then
+          "<strong>[Kernel / Metatheoretic Symbol] Natural-Language Specification:</strong> " ^ html_escape desc ^ " &mdash; see linked <a href=\"" ^ href ^ "\" class=\"sym-link\">Personal Symbol Reference Page</a> for full typing rules and formal semantics."
+        else
+          "<strong>[Formal Kernel Entry] Specification:</strong> " ^ html_escape desc ^ " &mdash; defined or axiomatized at <a href=\"manual.html" ^ href ^ "\" class=\"sym-link\"><code>manual.html" ^ href ^ "</code></a>."
+;

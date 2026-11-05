@@ -144,6 +144,16 @@ fun A12_axm_entry () : Entry = (
 });
 
 
+fun A13_axm_entry () : Entry = (
+{
+  field_title       = "A13",
+  field_yty         = YAxm,
+  field_data        = DFm (A13_axm_fm),
+  field_opt_comment = SOME "Verum / Truth Introduction Axiom (⊢ ⊤).",
+  field_cmd         = Unit_id
+});
+
+
 fun MP_rul_entry () : Entry =
 {
   field_title       = "Modus Ponens",
@@ -1450,6 +1460,7 @@ fun allPropEntriesU () : (unit -> Entry) list = (
     A10_axm_entry,
     A11_axm_entry,
     A12_axm_entry,
+    A13_axm_entry,
      MP_rul_entry
   ]
 );
