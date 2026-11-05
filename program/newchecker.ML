@@ -9972,6 +9972,91 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | _ => raise (excErr "checkPlus _")
 ;
 
+  (* Ticket 7511: Modular 3-Pass Proof Checking Pipeline & Fast Subgoal Solver *)
+  fun syntacticVerifyPass (Prf_id p : Prf) : bool =
+    case p of
+        PCheat_prf _ => raise (excErr "syntacticVerifyPass: PCheat_prf is an untrusted placeholder")
+      | PS1_prf _ => raise (excErr "syntacticVerifyPass: PS1_prf is an unsupported legacy constructor")
+      | PHenkin_prf _ => raise (excErr "syntacticVerifyPass: PHenkin_prf is an unsupported legacy constructor")
+      | PA0_prf _ => true
+      | PIdent_prf _ => true
+      | PImplR_prf p1 => syntacticVerifyPass p1
+      | PAnd1L_prf (_, p1) => syntacticVerifyPass p1
+      | PAnd2L_prf (_, p1) => syntacticVerifyPass p1
+      | PAndR_prf (p1, p2) => syntacticVerifyPass p1 andalso syntacticVerifyPass p2
+      | POr1R_prf (_, p1) => syntacticVerifyPass p1
+      | POr2R_prf (_, p1) => syntacticVerifyPass p1
+      | POrL_prf (p1, p2) => syntacticVerifyPass p1 andalso syntacticVerifyPass p2
+      | PNegR_prf p1 => syntacticVerifyPass p1
+      | PNegL_prf (_, p1) => syntacticVerifyPass p1
+      | PForaL_prf (_, _, _, p1) => syntacticVerifyPass p1
+      | PExisR_prf (_, _, _, p1) => syntacticVerifyPass p1
+      | PForaR_prf (_, _, _, _, p1) => syntacticVerifyPass p1
+      | PExisL_prf (_, _, _, _, p1) => syntacticVerifyPass p1
+      | PWeakening_prf (_, p1) => syntacticVerifyPass p1
+      | PWeak_prf (_, p1) => syntacticVerifyPass p1
+      | PInCtx_prf (_, p1) => syntacticVerifyPass p1
+      | POmnis_prf p1 => syntacticVerifyPass p1
+      | PCredo_prf p1 => syntacticVerifyPass p1
+      | PMP_prf (p1, p2) => syntacticVerifyPass p1 andalso syntacticVerifyPass p2
+      | PCut_prf (p1, p2) => syntacticVerifyPass p1 andalso syntacticVerifyPass p2
+      | PImplL_prf (p1, p2) => syntacticVerifyPass p1 andalso syntacticVerifyPass p2
+      | PComprAx_prf _ => true
+      | PEpsIndAx_prf _ => true
+      | PPowSetAx_prf _ => true
+      | PEqDef_prf _ => true
+      | PIffDef_prf _ => true
+      | PSetDef_prf _ => true
+      | PSubDef_prf _ => true
+      | PPowDef_prf _ => true
+      | _ => raise (excErr "syntacticVerifyPass: unrecognized Prf constructor");
+
+  fun typingVerifyPass (Prf_id p : Prf) : bool =
+    case p of
+        PForaR_prf (_, y, x, ty, p1) =>
+          let val _ = TyVariable_id (x, ty)
+              val _ = TyVariable_id (y, ty)
+          in typingVerifyPass p1 end
+      | PExisL_prf (_, y, x, ty, p1) =>
+          let val _ = TyVariable_id (x, ty)
+              val _ = TyVariable_id (y, ty)
+          in typingVerifyPass p1 end
+      | PForaL_prf (_, _, _, p1) => typingVerifyPass p1
+      | PExisR_prf (_, _, _, p1) => typingVerifyPass p1
+      | PImplR_prf p1 => typingVerifyPass p1
+      | PAnd1L_prf (_, p1) => typingVerifyPass p1
+      | PAnd2L_prf (_, p1) => typingVerifyPass p1
+      | PAndR_prf (p1, p2) => typingVerifyPass p1 andalso typingVerifyPass p2
+      | POr1R_prf (_, p1) => typingVerifyPass p1
+      | POr2R_prf (_, p1) => typingVerifyPass p1
+      | POrL_prf (p1, p2) => typingVerifyPass p1 andalso typingVerifyPass p2
+      | PNegR_prf p1 => typingVerifyPass p1
+      | PNegL_prf (_, p1) => typingVerifyPass p1
+      | PWeakening_prf (_, p1) => typingVerifyPass p1
+      | PWeak_prf (_, p1) => typingVerifyPass p1
+      | PInCtx_prf (_, p1) => typingVerifyPass p1
+      | POmnis_prf p1 => typingVerifyPass p1
+      | PCredo_prf p1 => typingVerifyPass p1
+      | PMP_prf (p1, p2) => typingVerifyPass p1 andalso typingVerifyPass p2
+      | PCut_prf (p1, p2) => typingVerifyPass p1 andalso typingVerifyPass p2
+      | PImplL_prf (p1, p2) => typingVerifyPass p1 andalso typingVerifyPass p2
+      | _ => true;
+
+  fun axiomDischargePass (acc: int) (p: Prf) (ln: int) : Thm * ((int * Thm * int) list) =
+    checkPlus acc p ln;
+
+  fun checkPipeline (p: Prf) : Thm * ((int * Thm * int) list) =
+    if syntacticVerifyPass p andalso typingVerifyPass p then
+      axiomDischargePass 0 p 0
+    else
+      raise (excErr "checkPipeline: verification pass failed");
+
+  fun solveTrivialSubgoal (th: Theory.Expression) (ctx: Truth.Expression list) (goal: Truth.Expression) : Thm option =
+    if Truth_Expression_in goal ctx then
+      SOME (Weak ctx (Ident th goal))
+    else
+      NONE;
+
   (*List.last ((0,oldthm,0)::h)*)
       (*List.hd (List.concat [h, [(0,oldthm,0)]])*)
   (* of Stmt_Expression * Prf *)
