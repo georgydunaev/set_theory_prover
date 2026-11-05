@@ -1379,6 +1379,10 @@ fun render_symbols_page () =
         "              <td class=\"field-value entry-title-cell\"><a href=\"" ^ full_href ^ "\" class=\"sym-link\">" ^ html_escape desc ^ "</a> &mdash; <code>" ^ html_escape full_href ^ "</code></td>\n" ^
         "            </tr>\n" ^
         "            <tr>\n" ^
+        "              <th class=\"field-name\">Definition (Formal or Natural-Language)</th>\n" ^
+        "              <td class=\"field-value\">" ^ symbol_formal_or_natural_def (sym, href, desc) ^ "</td>\n" ^
+        "            </tr>\n" ^
+        "            <tr>\n" ^
         "              <th class=\"field-name\">LaTeX Macro</th>\n" ^
         "              <td class=\"field-value proof-cell\"><code>" ^ html_escape ltx ^ "</code></td>\n" ^
         "            </tr>\n" ^

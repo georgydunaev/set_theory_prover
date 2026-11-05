@@ -1000,9 +1000,105 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
         "<strong>[Defined Predicate] Formal Definition (3.54):</strong> Narrowest Peano successor-inductive class predicate: <code>\226\136\128(X:Class)(Ind(X) \226\159\183 ((\226\136\133\226\136\136X) \226\136\167 (\226\136\128(a:Class)((a\226\136\136X) \226\134\146 ((a\226\136\170{a})\226\136\136X)))))</code>."
     | "\207\137" =>
         "<strong>[Defined Constant] Formal Definition (3.55):</strong> Smallest successor-inductive ordinal and \226\138\134-minimal successor-inductive class: <code>\226\136\128(x:Class)((x\226\136\136\207\137) \226\159\183 (\226\136\128(Q:Class)(Ind(Q) \226\134\146 (x\226\136\136Q))))</code>."
+    | "Dom" =>
+        "<strong>[Defined Operator] Formal Definition (3.20):</strong> Domain of a class relation: <code>Dom(F) = {x | \226\136\131(y:Class)((x,y) \226\136\136 F)}</code>."
+    | "valOf" =>
+        "<strong>[Defined Operator] Formal Definition (3.24):</strong> Value / fiber evaluation of a class relation at argument <code>x</code>: <code>F(x) = \226\139\131{y | (x,y) \226\136\136 F}</code>."
+    | "singleton" =>
+        "<strong>[Defined Predicate] Formal Definition (3.26):</strong> <code>(X is a singleton) \226\159\183 \226\136\131(a:Class)(X = {a})</code>."
+    | "set-valued" =>
+        "<strong>[Defined Predicate] Formal Definition (3.27):</strong> <code>(F is set-valued) \226\159\183 \226\136\128(x:Class)(F(x) set)</code>."
+    | "concentrated" =>
+        "<strong>[Defined Predicate] Formal Definition (3.28):</strong> <code>(F has concentrated set values) \226\159\183 \226\136\128(x\226\136\136Dom(F))(({y|(x,y)\226\136\136F}) is a singleton)</code>."
+    | "flat" =>
+        "<strong>[Defined Predicate] Formal Definition (3.29):</strong> <code>(F has flat proper values) \226\159\183 \226\136\128(x\226\136\136Dom(F))((F(x) proper) \226\134\146 (\226\136\128(y:Class)(((x,y)\226\136\136F)\226\159\183(y\226\136\136F(x)))))</code>."
+    | "family" | "Family" =>
+        "<strong>[Defined Predicate / Sort] Formal Definition (3.30):</strong> Set-and-class-valued family: <code>(F is a family) \226\159\183 ((F has concentrated set values) \226\136\167 (F has flat proper values))</code>."
+    | "class-function" =>
+        "<strong>[Defined Predicate] Formal Definition (3.31):</strong> <code>(F is a class-function) \226\159\183 ((F is a family) \226\136\167 (F is set-valued))</code>."
+    | "injective" =>
+        "<strong>[Defined Predicate] Formal Definition (3.32):</strong> <code>(f is injective) \226\159\183 ((f is a class-function) \226\136\167 \226\136\128(x\226\136\136Dom(f))\226\136\128(y\226\136\136Dom(f))((f(x)=f(y))\226\134\146(x=y)))</code>."
+    | "function" | "Func" =>
+        "<strong>[Defined Predicate / Sort] Formal Definition (3.33):</strong> Set-sized function: <code>(f is a function) \226\159\183 ((f is a class-function) \226\136\167 (f set))</code>."
+    | "semi-singleton" =>
+        "<strong>[Defined Predicate] Formal Definition (3.34):</strong> At-most-one-element class: <code>(X is a semi-singleton) \226\159\183 \226\136\128(u\226\136\136X)\226\136\128(v\226\136\136X)(u=v)</code>."
+    | "sss" =>
+        "<strong>[Defined Relation] Formal Definition (3.35):</strong> Semi-singleton subclass relation used to encode families: <code>(s sss t) \226\159\183 (((t set) \226\136\167 (s={t})) \226\136\168 ((t proper) \226\136\167 (s\226\138\134t) \226\136\167 (s is a semi-singleton)))</code>."
+    | "\206\163" =>
+        "<strong>[Defined Binder / Type Constructor] Formal Definition (3.37):</strong> Dependent sum over a family <code>B</code>: <code>(x,y) \226\136\136 \206\163(B) \226\159\183 ((x\226\136\136Dom(B)) \226\136\167 (y\226\136\136B(x)))</code>."
+    | "\206\160" =>
+        "<strong>[Defined Binder / Type Constructor] Formal Definition (3.38):</strong> Dependent product over a family <code>B</code>: <code>(f : \206\160(B)) \226\159\183 ((f is a family) \226\136\167 (Dom(f)=Dom(B)) \226\136\167 \226\136\128(x\226\136\136Dom(B))(f(x)\226\136\136B(x)))</code>."
+    | "\206\187" =>
+        "<strong>[Defined / Primitive Binder] Formal Definition (3.38):</strong> Function / family abstraction <code>(\206\187(x:A). t(x))</code>; on classes, <code>(\206\187x. t) = {(x,s) | s sss t}</code> satisfying <code>(\206\187x. t)(x) = t</code> (3.36)."
+    | "\226\170\175" =>
+        "<strong>[Defined Relation] Formal Definition (3.39):</strong> Cardinality injection order: <code>(A \226\170\175 B) \226\159\183 \226\136\131(f:Class)((f is injective) \226\136\167 (A\226\138\134Dom(f)) \226\136\167 (f[A]\226\138\134B))</code>."
+    | "\226\137\186" =>
+        "<strong>[Defined Relation] Formal Definition (3.41):</strong> Strict cardinality order: <code>(A \226\137\186 B) \226\159\183 \194\172(B \226\170\175 A)</code>."
+    | "Card" =>
+        "<strong>[Defined Predicate] Formal Definition (3.63):</strong> Initial-ordinal cardinal predicate: <code>Card(K) \226\159\183 \226\136\131(C:Class)(|C| = K)</code> where <code>|C| = \226\139\130{w | (w\226\136\136On) \226\136\167 (C \226\170\175 w)}</code> (3.40)."
+    | "Hereditary" =>
+        "<strong>[Defined Predicate] Formal Definition (3.43):</strong> Subclass-closed class: <code>Hereditary(U) \226\159\183 \226\136\128(x\226\136\136U)((\240\157\146\171(x) \226\136\169 \240\157\146\177) \226\138\134 U)</code>."
+    | "Powerful" =>
+        "<strong>[Defined Predicate] Formal Definition (3.44):</strong> Power-set-closed class: <code>Powerful(U) \226\159\183 \226\136\128(x\226\136\136U)(\240\157\146\171(x) \226\136\136 U)</code>."
+    | "Pairful" =>
+        "<strong>[Defined Predicate] Formal Definition (3.45):</strong> Unordered-pair-closed class: <code>Pairful(U) \226\159\183 \226\136\128(x\226\136\136U)\226\136\128(y\226\136\136U)({x,y} \226\136\136 U)</code>."
+    | "Tight" =>
+        "<strong>[Defined Predicate] Formal Definition (3.46):</strong> Image/Replacement-closed class: <code>Tight(U) \226\159\183 \226\136\128(f:Class)((f is a class-function) \226\134\146 \226\136\128(x\226\136\136U)((x\226\138\134Dom(f)) \226\134\146 (f[x]\226\136\136U)))</code>."
+    | "universe" =>
+        "<strong>[Defined Predicate] Formal Definition (3.67):</strong> Grothendieck-Tarski universe: <code>(U is a universe) \226\159\183 (Tr(U) \226\136\167 Hereditary(U) \226\136\167 Powerful(U) \226\136\167 Pairful(U) \226\136\167 Tight(U))</code>."
+    | "mark" =>
+        "<strong>[Defined Operator] Formal Definition (3.50):</strong> Dunaev class-list index tagging operator: <code>mark(A,n) = ({{0,n}} \226\136\170 {({{{a}},n}:Class) | a\226\136\136A})</code>, enabling lists and ordered pairs of arbitrary proper classes."
+    | "pr1" =>
+        "<strong>[Defined Operator] Formal Definition (3.76):</strong> First projection of a Dunaev class-pair: <code>pr1(L) = {a | ({{{a}},1} \226\136\136 L)}</code>, satisfying <code>pr1((A,B)) = A</code> for all classes <code>A,B:Class</code>."
+    | "pr2" =>
+        "<strong>[Defined Operator] Formal Definition (3.77):</strong> Second projection of a Dunaev class-pair: <code>pr2(L) = {b | ({{{b}},2} \226\136\136 L)}</code>, satisfying <code>pr2((A,B)) = B</code> for all classes <code>A,B:Class</code>."
+    | "IF" | "THEN" | "ELSE" | "FI" =>
+        "<strong>[Defined Operator] Formal Definition (3.21):</strong> Class conditional <code>\226\159\166IF \226\159\166\240\157\155\153\226\159\167 THEN A ELSE B FI\226\159\167 = {\226\166\131v\226\166\132 | (\226\159\166\240\157\155\153\226\159\167 \226\136\167 (\226\166\131v\226\166\132\226\136\136A)) \226\136\168 ((\194\172\226\159\166\240\157\155\153\226\159\167) \226\136\167 (\226\166\131v\226\166\132\226\136\136B))}</code> where <code>\194\172(Enc(\226\166\131v\226\166\132) \226\136\136 FV(\240\157\155\153:Fm))</code>."
+    | "simple_if" =>
+        "<strong>[Defined Operator] Formal Definition (3.22):</strong> Polymorphic non-dependent conditional over <code>T\226\130\145:Type</code>: <code>simple_if(T\226\130\145,\226\138\164,t\226\130\129,t\226\130\130)=t\226\130\129 \226\136\167 simple_if(T\226\130\145,\226\138\165,t\226\130\129,t\226\130\130)=t\226\130\130</code>."
+    | "if_dep" | "if\226\129\190\226\130\145\226\130\154" | "if\225\181\136\226\130\145\226\130\154" =>
+        "<strong>[Defined Operator] Formal Definition (3.23):</strong> Dependent conditional over type family <code>T\226\130\145:Bool\226\134\146Type</code>: <code>(" ^ sIfDep ^ "(b,t\226\130\129,t\226\130\130):\226\159\166T\226\130\145(b)\226\159\167) \226\136\167 (" ^ sIfDep ^ "(\226\138\164,t\226\130\129,t\226\130\130)=t\226\130\129) \226\136\167 (" ^ sIfDep ^ "(\226\138\165,t\226\130\129,t\226\130\130)=t\226\130\130)</code>."
+    | "\226\128\185" | "\226\128\186" | "\226\159\168" | "\226\159\169" =>
+        "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Syntactic quotation bracket <code>\226\128\185e\226\128\186</code> reifying an object-language formula or term <code>e:A</code> into its syntactic AST representation of sort <code>A.Expression</code> (e.g., <code>Fm = Bool.Expression</code>)."
+    | "\226\159\166" | "\226\159\167" =>
+        "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Antiquotation / semantic evaluation bracket <code>\226\159\166u\226\159\167</code> splicing a syntactic expression <code>u:A.Expression</code> into a quoted template or evaluating it into semantic sort <code>A</code>."
+    | "\226\166\131" | "\226\166\132" =>
+        "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Binder-variable splice bracket <code>\226\166\131v\226\166\132</code> injecting a metavariable <code>v:Variable</code> into a binding site or bound occurrence."
+    | "\226\166\135" | "\226\166\136" =>
+        "<strong>[Primitive Metalevel Delimiter] Natural-Language Definition:</strong> Metalevel substitution / grouping delimiter <code>\226\166\135...\226\166\136</code> marking metatheoretic capture-avoiding substitution."
+    | "Enc" =>
+        "<strong>[Primitive Metatheoretic Operator] Natural-Language Definition:</strong> Injective G\195\182del-Dunaev encoding mapping syntactic expressions <code>u:A.Expression</code> into first-order classes <code>Enc(u):Class</code>."
+    | "Dec" =>
+        "<strong>[Primitive Metatheoretic Operator] Natural-Language Definition:</strong> Partial inverse decoding operator mapping class codes back into typed syntactic expressions <code>A.Expression</code>."
+    | "Emb" | "\226\134\170" =>
+        "<strong>[Primitive Metatheoretic Operator] Natural-Language Definition:</strong> Structure-preserving syntactic/semantic embedding of a lower-level sort or subtheory into a richer sort or theory."
+    | "\206\188_A" | "mu_A" | "\206\188_Variable" | "\206\188_Nat" | "eval" =>
+        "<strong>[Primitive Semantic Valuation] Natural-Language Definition:</strong> Explicit Tarski-Dunaev valuation / interpretation mapping a syntactic expression of sort <code>A.Expression</code> to its semantic denotation in <code>A</code> (governed by Soundness 3.71\226\128\1473.72)."
+    | "FV" =>
+        "<strong>[Primitive Syntactic Hygiene Operator] Natural-Language Definition:</strong> Returns the class of encoded free variables occurring unbound in a syntactic expression <code>e:A.Expression</code> (such as <code>Fm</code> or <code>Class.Expression</code>; never semantic <code>Bool</code>)."
+    | "FFI" =>
+        "<strong>[Primitive Syntactic Hygiene Predicate] Natural-Language Definition:</strong> <code>FFI((t:X.Expression),x,(\240\157\155\151:Fm))</code> (\226\128\156Free For Instantiation\226\128\157) holds iff no free variable of term expression <code>t</code> becomes bound when substituted for free occurrences of variable <code>x</code> in formula <code>\240\157\155\151:Fm</code>."
+    | "NFV" | "Fresh" =>
+        "<strong>[Primitive Syntactic Hygiene Predicate] Natural-Language Definition:</strong> <code>NFV(X,x,(\240\157\155\131:Fm))</code> asserts that variable <code>x</code> of sort <code>X</code> does not occur free in syntactic formula <code>\240\157\155\131:Fm</code>."
+    | "\226\138\162" =>
+        "<strong>[Primitive Metatheoretic Judgment] Natural-Language Definition:</strong> Formal derivability turnstile <code>(\240\157\152\158, \206\147 \226\138\162 \240\157\155\151)</code> asserting that syntactic formula <code>\240\157\155\151:Fm</code> is formally derivable in theory <code>\240\157\152\158:Theory</code> from hypothesis context <code>\206\147:Ctx</code>."
+    | "Class" =>
+        "<strong>[Primitive Default Type / Conglomerate] Natural-Language Definition:</strong> The default object type of all classes (both sets and proper classes); in conglomerate semantics, the constant-true predicate <code>\206\187(C:Class).\226\138\164</code>."
+    | "Bool" =>
+        "<strong>[Primitive Semantic Type] Natural-Language Definition:</strong> The 2-element semantic truth-value conglomerate inhabited by truth values (<code>\226\138\164/true</code>, <code>\226\138\165/false</code>) and eliminated by <code>simple_if</code> (3.22) and <code>" ^ sIfDep ^ "</code> (3.23)."
+    | "Fm" =>
+        "<strong>[Primitive Syntactic Sort] Formal &amp; Natural-Language Definition:</strong> <code>Fm \226\137\161 Bool.Expression</code> \226\128\148 the syntactic sort of object-language formula ASTs, inhabited by Greek formula variables (<code>\240\157\155\130,\240\157\155\131,\240\157\155\132,\240\157\155\151,\240\157\155\153,\240\157\155\152:Fm</code>) and quoted formulas <code>\226\128\185...\226\128\186</code>."
+    | "Prop" =>
+        "<strong>[Primitive Curry-Howard Universe] Natural-Language Definition:</strong> In Variant 2 (MKTD2), the universe of propositions-as-types where each formula <code>A:Prop</code> is the type of its proof terms <code>p:A</code>."
+    | "Type" =>
+        "<strong>[Primitive Metasort] Natural-Language Definition:</strong> The universe of types / conglomerates (predicates on the conglomerate of all classes)."
     | _ =>
-        if String.isSubstring "symbols/" href then
-          "<strong>[Kernel / Metatheoretic Symbol] Natural-Language Specification:</strong> " ^ html_escape desc ^ " &mdash; see linked <a href=\"" ^ href ^ "\" class=\"sym-link\">Personal Symbol Reference Page</a> for full typing rules and formal semantics."
+        if sym = sIfDep then
+          "<strong>[Defined Operator] Formal Definition (3.23):</strong> Dependent conditional over type family <code>T\226\130\145:Bool\226\134\146Type</code>: <code>(" ^ sIfDep ^ "(b,t\226\130\129,t\226\130\130):\226\159\166T\226\130\145(b)\226\159\167) \226\136\167 (" ^ sIfDep ^ "(\226\138\164,t\226\130\129,t\226\130\130)=t\226\130\129) \226\136\167 (" ^ sIfDep ^ "(\226\138\165,t\226\130\129,t\226\130\130)=t\226\130\130)</code>."
+        else if String.isSubstring "symbols/variables.html" href orelse String.isSubstring "symbols/formula-metavariables.html" href orelse String.isSubstring "symbols/variable-expression.html" href then
+          "<strong>[Typed Variable / Metavariable] Natural-Language Definition:</strong> " ^ html_escape desc ^ " &mdash; bound or free schematic variable governed by capture-avoiding substitution (<code>FFI</code>) and free-variable hygiene (<code>FV</code>); see <a href=\"" ^ href ^ "\" class=\"sym-link\"><code>" ^ html_escape href ^ "</code></a>."
+        else if String.isSubstring "symbols/" href then
+          "<strong>[Primitive / Structural Kernel Symbol] Natural-Language Definition:</strong> " ^ html_escape desc ^ " &mdash; see linked <a href=\"" ^ href ^ "\" class=\"sym-link\">Personal Symbol Reference Page</a> for full typing rules and formal semantics."
         else
-          "<strong>[Formal Kernel Entry] Specification:</strong> " ^ html_escape desc ^ " &mdash; defined or axiomatized at <a href=\"manual.html" ^ href ^ "\" class=\"sym-link\"><code>manual.html" ^ href ^ "</code></a>."
+          "<strong>[Defined / Axiomatic Kernel Symbol] Formal Specification:</strong> " ^ html_escape desc ^ " &mdash; formally specified at <a href=\"manual.html" ^ href ^ "\" class=\"sym-link\"><code>manual.html" ^ href ^ "</code></a>."
 ;
