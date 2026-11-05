@@ -3671,7 +3671,7 @@ fun Constructors_dStr_mk f_Huge_Col_Expre_dStr dsz co =
        val s2 = (sco "Expression")
      in
        if 
-         (lce = TTruth)
+         (lce = TTruth) orelse (lce = TBool)
        then
          (sco "Fm")
        else
@@ -4496,17 +4496,17 @@ fun Large_Term_Expre_dStr (dsz:dStr.state) ((HLT va):Large_Term_Expre) : string 
 (*  (optbegin (makestr (dsz:dStr.state) va)) ^*)
   (
   case va of
-    VTruth     f => (** TODO: MOVE **)
+    VTruth     f => (** Fm === Bool.Expression (Directive 16: FV/FFI apply to Fm, never Bool) **)
       (
         print_constructor
-        "Bool" (*"VTruth"*)
+        (sco "Fm") (*"Bool"*) (*"VTruth"*)
         (Truth.Expression.Expression.dStr (dsz:dStr.state) f)
       )
   | VClass    c =>
       (
         print_constructor
         (*"???"*)
-        "Class"
+        ((hco "Class") ^ "." ^ (sco "Expression")) (*"Class"*)
         (*"VClass"*)
         (Class.Expression.Expression.dStr (dsz:dStr.state) c)
       )
@@ -4522,7 +4522,7 @@ fun Large_Term_Expre_dStr (dsz:dStr.state) ((HLT va):Large_Term_Expre) : string 
   | VClass_Expression    ce =>
       (
         print_constructor
-        "VCE" (*"VClass_Expression"*)
+        ((hco "Class") ^ "." ^ (sco "Expression") ^ "." ^ (sco "Expression")) (*"VCE"*) (*"VClass_Expression"*)
         (Class.Expression.Expression.Expression.dStr (dsz:dStr.state) ce)
       )
 (***)
@@ -10879,7 +10879,8 @@ datatype SideCond = (**WIP**)
               )
 ;
 
-fun sideconbrackets s = (string_termantiq (SOME (ref Color_Off)) s);
+(* fun sideconbrackets s = (string_termantiq (SOME (ref Color_Off)) s); *)
+fun sideconbrackets s = (Colorise (ref Color_Off) s);
 
 fun varIsOfstr (str_ve,str_lte) = (
   let
@@ -10911,6 +10912,7 @@ fun ffistr (str_t,str_X,str_x,str_phi) = (
   (* "[(typeof(" ^ str_t ^ ") = " ^ str_X ^ ")]\n"
   ^ *)
   let
+    (*
     val s = (
         "term"
       ^ " "
@@ -10923,6 +10925,18 @@ fun ffistr (str_t,str_X,str_x,str_phi) = (
       ^ "in the formula"
       ^ " "
       ^ str_phi)
+    *)
+    val s = (
+        "FFI(("
+      ^ str_t
+      ^ ":"
+      ^ str_X
+      ^ ".Expression),"
+      ^ str_x
+      ^ ",("
+      ^ str_phi
+      ^ ":Fm))"
+    )
     val s = sideconbrackets s
   in
     s
@@ -10950,7 +10964,6 @@ fun nfvstr (str_X, str_x, str_beta) = (
       ^ " does not occure free in formula "
       ^ str_beta
     )
-    *)
     val s = (
         "name"
       ^ " "
@@ -10963,6 +10976,16 @@ fun nfvstr (str_X, str_x, str_beta) = (
       ^ "in formula"
       ^ " "
       ^ str_beta
+    )
+    *)
+    val s = (
+        "NFV("
+      ^ str_X
+      ^ ","
+      ^ str_x
+      ^ ",("
+      ^ str_beta
+      ^ ":Fm))"
     )
 
     val s = sideconbrackets s

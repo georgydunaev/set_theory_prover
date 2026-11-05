@@ -450,6 +450,11 @@ or even
   It seems like computationally, VLet is just a combination of VUpd and VSeq.
   **)
   | VTruth      of  'Truth_EXPRESSION
+  (** IMPORTANT (Directive 16):
+      - In Large_Obj_Expre (HLO), 'Truth_EXPRESSION = Truth_Expre sion (Bool).
+      - In Large_Term_Expre (HLT), 'Truth_EXPRESSION = Truth_Expre sion expre sion (Fm = Bool.Expression).
+      Free variables FV(...) and FFI(...) exist ONLY in syntactic expressions (Fm = Bool.Expression,
+      Class.Expression, etc.), NEVER in semantic Bool! Use VFm / VClass_Expr when constructing HLT. **)
 (*| VTruth_Expression       of  'Truth_EXPRESSION expre sion*)
 (* "Value" = "AnyTerm", except from itself and other either technical or paradox-risky things: conglomerates, simulations, encoder-decoders, quotations-antiquotations *)
 (*
@@ -1595,6 +1600,7 @@ val TTruth      = (EInject (HHI OpTruth));
 val TTruth      = EInject (HHI UTruth);
 **)
 val TTruth      = hugf UTruth;
+val TBool       = hugf UBool;
 (**TODO
 val TFm         = hugf UFm;
 **)
@@ -1648,11 +1654,24 @@ val  TTerm_Expression = (addexpr TTerm);
 val  TLOE  = (hugf ULOE );
 
 val TTruth_Expression = (addexpr TTruth);
+val TBool_Expression  = (addexpr TBool);
 
 val TTruth_Expression_Expression = addexpr TTruth_Expression;
 
-(**** TODO: soon not anymore*)
+(**** Fm is the same as Bool.Expression / Truth.Expression *)
 val TFm = TTruth_Expression;
+
+(** Explicit type-safe constructors for Large_Term_Expre (HLT):
+    FV and FFI only accept syntactic expressions (Fm = Bool.Expression, Class.Expression), never Bool! **)
+val VFm : Truth_Expre sion expre sion ->
+  (Variable_Expre sion, Class_Expre sion expre sion, Truth_Expre sion expre sion,
+   Family_Expre sion expre sion, Huge_Col_Expre sion expre sion, Huge_Col_Expre sion,
+   Small_Term_Expre sion, Class_Expre sion expre sion expre sion) Large_Obj_p = VTruth;
+
+val VClass_Expr : Class_Expre sion expre sion ->
+  (Variable_Expre sion, Class_Expre sion expre sion, Truth_Expre sion expre sion,
+   Family_Expre sion expre sion, Huge_Col_Expre sion expre sion, Huge_Col_Expre sion,
+   Small_Term_Expre sion, Class_Expre sion expre sion expre sion) Large_Obj_p = VClass;
 
 
 (*****)

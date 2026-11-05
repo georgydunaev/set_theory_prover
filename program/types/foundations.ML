@@ -3905,7 +3905,7 @@ fun class_if_then_else_def_entry_fm () = (
         
     val kon = EInject (HC (CpKappa (Fm_LBound_id (LBound_id (LVariable_id varused, EInject (HP (TpOr (fir, sec))))))));
 
-    val v_notin_FV_psi = EInject (HP (TpNeg (EInject (HP (TpIn (EInject (HC (CpEnc (EVar varused))), EInject (HC (CpFV (EInject (HLT (VTruth (EVar vpsi))))))))))));
+    val v_notin_FV_psi = EInject (HP (TpNeg (EInject (HP (TpIn (EInject (HC (CpEnc (EVar varused))), EInject (HC (CpFV (EInject (HLT (VFm (EVar vpsi))))))))))));
 
     val eq_stmt = EInject (HP (TpEq (ant, kon)));
 
