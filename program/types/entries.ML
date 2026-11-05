@@ -1374,7 +1374,7 @@ fun loeb_thm_entry () : Entry =
   field_yty         = YThm,
   field_data        = DFm (loeb_thm_entry_fm),
   field_opt_comment = SOME (
-      "Here " ^ sEau ^ " \226\136\136 {I\206\163_1, " ^ sTau ^ ", NBG, MK} is an elementary metatheory capable of proving the Hilbert-Bernays-L\195\182b derivability conditions D1-D3 for the r.e. base theory " ^ sTau ^ " (specifically D3, \206\163_1-completeness, which requires \206\163_1-induction and fails in Robinson's arithmetic Q; see H\195\161jek & Pudl\195\161k 1993, Metamathematics of First-Order Arithmetic, Ch. I \194\1673 & Ch. III; Bezboruah & Shepherdson 1976, JSL 41(2):503-512; Boolos 1993, The Logic of Provability, Ch. 2)."
+      "Here " ^ sEau ^ " \226\136\136 {I\206\163_1, PA, " ^ sTau ^ ", NBG, MK} is an unspecified elementary metatheory capable of proving the Hilbert-Bernays-L\195\182b derivability conditions D1-D3 for the r.e. base theory " ^ sTau ^ " (specifically D3, \206\163_1-completeness, which requires \206\163_1-induction and fails in Robinson's arithmetic Q; see H\195\161jek & Pudl\195\161k 1993, Metamathematics of First-Order Arithmetic, Ch. I \194\1673 & Ch. III; Bezboruah & Shepherdson 1976, JSL 41(2):503-512; Boolos 1993, The Logic of Provability, Ch. 2)."
     ),
   field_cmd         = Unit_id
 };
@@ -1388,7 +1388,7 @@ fun second_incompleteness_thm_entry () : Entry =
   field_yty         = YThm,
   field_data        = DFm (second_incompleteness_thm_entry_fm),
   field_opt_comment = SOME (
-      "Formalized in the elementary metatheory " ^ sEau ^ " \226\136\136 {I\206\163_1, " ^ sTau ^ ", NBG, MK} (not Robinson's Q, which lacks \206\163_1-induction needed for HBL condition D3; cf. H\195\161jek & Pudl\195\161k 1993; Bezboruah & Shepherdson 1976) for the recursively enumerable object theory " ^ sTau ^ ". Note that G\195\182del's second incompleteness theorem applies to the r.e. theory " ^ sTau ^ ", whereas " ^ sFau ^ " is non-r.e."
+      "Formalized in the unspecified elementary metatheory " ^ sEau ^ " \226\136\136 {I\206\163_1, PA, " ^ sTau ^ ", NBG, MK} (not Robinson's Q, which lacks \206\163_1-induction needed for HBL condition D3; cf. H\195\161jek & Pudl\195\161k 1993; Bezboruah & Shepherdson 1976) for the recursively enumerable object theory " ^ sTau ^ ". Note that G\195\182del's second incompleteness theorem applies to the r.e. theory " ^ sTau ^ ", whereas " ^ sFau ^ " is non-r.e."
     ),
   field_cmd         = Unit_id
 };

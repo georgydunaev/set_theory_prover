@@ -207,10 +207,10 @@ fun ansi_to_html s =
 
 val word_symbols : (string * string * string * string) list = [
   ("valOf",          "#item-3.25", "3.25: Evaluation of a function/family (valOf)", "\\mathsf{valOf}"),
-  ("mu_A",           "#item-4.02", "4.02: Explicit Typed Term Interpretation / Valuation Homomorphism (mu_A : A -> Class)", "\\mu_A"),
-  ("Model",          "#item-3.50", "3.50: Explicit Typed Term Interpretation / Valuation (mu_A)", "\\mu_A"),
+  ("mu_A",           "#item-4.02", "4.02: Context Variable Encoding / Term Valuation (Enc)", "\\mu_A"),
+  ("Model",          "#item-3.50", "3.50: Models of natural numbers (0, 1, 2, 3)", "\\mathsf{Model}"),
   ("Class",          "#item-2.01", "2.01 / 3.01: Class sort (default type; universal conglomerate / constant-true predicate on classes)", "\\mathsf{Class}"),
-  ("Set",            "#item-3.02", "3.02: Set sort (elements of V)", "\\mathsf{Set}"),
+  ("Set",            "#item-3.02", "3.02: Set predicate / sort (elements of V)", "\\mathsf{Set}"),
   ("set",            "#item-3.02", "3.02: Is a set predicate", "\\mathsf{set}"),
   ("proper",         "#item-3.03", "3.03: Is a proper class predicate", "\\mathsf{proper}"),
   ("V",              "#item-3.05", "3.05: Universal class V", "\\mathbf{V}"),
@@ -228,6 +228,7 @@ val word_symbols : (string * string * string * string) list = [
   ("set-valued",     "#item-3.28", "3.28: Is set-valued predicate", "\\mathsf{set\\text{-}valued}"),
   ("concentrated",   "#item-3.29", "3.29: Has concentrated set values predicate", "\\mathsf{concentrated}"),
   ("flat",           "#item-3.30", "3.30: Has flat proper values predicate", "\\mathsf{flat}"),
+  ("values",         "#item-3.29", "3.29 / 3.30: Fiber values of a class relation", "\\mathsf{values}"),
   ("family",         "#item-3.31", "3.31: Is a family predicate", "\\mathsf{family}"),
   ("Family",         "#item-3.31", "3.31: Family sort", "\\mathsf{Family}"),
   ("class-function", "#item-3.32", "3.32: Is a class-function predicate", "\\mathsf{class\\text{-}function}"),
@@ -247,28 +248,64 @@ val word_symbols : (string * string * string * string) list = [
   ("Card",           "#item-3.64", "3.64: Is cardinal predicate (Card)", "\\mathrm{Card}"),
   ("universe",       "#item-3.68", "3.68: Is a Grothendieck/Tarski universe predicate", "\\mathsf{universe}"),
   ("eval",           "#item-3.72", "3.72: Metatheoretic formula valuation (eval)", "\\mathsf{eval}"),
-  ("let",            "#item-4.01", "4.01: Local substitution binding (let)", "\\mathbf{let}"),
+  ("let",            "#item-4.01", "4.01: Local substitution binder (let)", "\\mathbf{let}"),
   ("in",             "#item-4.01", "4.01: Local substitution scope (in)", "\\mathbf{in}"),
-  ("Type",           "#item-4.01", "4.01: Kernel Type sort", "\\mathsf{Type}"),
+  ("Type",           "#item-4.01", "4.01: Kernel Type sort (conglomerate / predicate on classes)", "\\mathsf{Type}"),
   ("Ctx",            "#item-4.01", "4.01: Typing Context sort (Ctx)", "\\mathsf{Ctx}"),
   ("Fm",             "#item-4.01", "4.01: Object Formula sort (Fm)", "\\mathsf{Fm}"),
-  ("Variable",       "#item-4.01", "4.01: Bound/Free Variable sort", "\\mathsf{Variable}"),
+  ("Variable",       "#item-4.01", "4.01: Bound/Free Variable sort for binders", "\\mathsf{Variable}"),
   ("Expression",     "#item-4.01", "4.01: Kernel Expression sort", "\\mathsf{Expression}"),
   ("Stmt",           "#item-4.01", "4.01: Metatheoretic Statement sort (Stmt)", "\\mathsf{Stmt}"),
   ("Theory",         "#item-4.01", "4.01: Object Theory sort (Theory)", "\\mathsf{Theory}"),
   ("Prf",            "#item-4.01", "4.01: Proof Certificate sort (Prf)", "\\mathsf{Prf}"),
   ("LCEWIP",         "#item-4.01", "4.01: Locally Checked Expression WIP status", "\\mathsf{LCEWIP}"),
-  ("Enc",            "#item-4.02", "4.02: Explicit Typed Term Interpretation / Valuation Homomorphism (mu_A / Enc : A -> Class)", "\\mu_A"),
-  ("Dec",            "#item-4.02", "4.02: Context Variable Decoding / Inverse Interpretation (Dec)", "\\mathsf{Dec}"),
+  ("Enc",            "#item-4.02", "4.02: Context Variable Encoding (Enc)", "\\mathsf{Enc}"),
+  ("Dec",            "#item-4.02", "4.02: Context Variable Decoding (Dec)", "\\mathsf{Dec}"),
   ("FV",             "#item-4.02", "4.02: Free Variables operator (FV)", "\\mathrm{FV}"),
   ("FFI",            "#item-4.06", "4.06: Free For Instantiation predicate (FFI)", "\\mathrm{FFI}"),
   ("Name",           "#item-4.06", "4.06: Variable Name sort", "\\mathsf{Name}"),
-  ("Bool",           "#item-4.06", "4.06: Kernel Boolean sort (Bool)", "\\mathsf{Bool}")
+  ("Bool",           "#item-4.06", "4.06: Kernel Boolean sort (Bool)", "\\mathsf{Bool}"),
+  ("Prop",           "#item-1.01", "1.01: Universe of Propositions (Prop)", "\\mathsf{Prop}"),
+  ("A",              "#item-3.12", "3.12 / 4.01: Class or Type variable A", "A"),
+  ("B",              "#item-3.12", "3.12 / 3.38: Class or Family variable B", "B"),
+  ("C",              "#item-3.64", "3.64: Cardinal Class variable C", "C"),
+  ("D",              "#item-1.08", "1.08: Proposition / Class variable D", "D"),
+  ("F",              "#item-3.21", "3.21 / 3.31: Relation / Family / Class-function variable F", "F"),
+  ("G",              "#item-4.01", "4.01: Ctx.Expression metavariable G", "G"),
+  ("K",              "#item-2.01", "2.01 / 3.03: Class variable K", "K"),
+  ("L",              "#item-3.51", "3.51: Dunaev class-list variable L", "L"),
+  ("Q",              "#item-3.56", "3.56: Successor-inductive Class variable Q", "Q"),
+  ("T_e",            "#item-3.23", "3.23 / 3.24: Type / dependent type family variable T_e", "T_e"),
+  ("U",              "#item-3.45", "3.45 / 3.68: Universe candidate Class variable U", "U"),
+  ("W",              "#item-3.09", "3.09: Class variable W", "W"),
+  ("X",              "#item-2.02", "2.02 / 3.02: Class or Type variable X", "X"),
+  ("Y",              "#item-3.02", "3.02 / 3.06: Class variable Y", "Y"),
+  ("Z",              "#item-3.06", "3.06: Class variable Z", "Z"),
+  ("a",              "#item-3.06", "3.06 / 3.48: Bound or free Class variable a", "a"),
+  ("b",              "#item-3.21", "3.21 / 3.24: Bound or free Class / Bool variable b", "b"),
+  ("c",              "#item-3.01", "3.01: Bound or free Class variable c", "c"),
+  ("f",              "#item-3.26", "3.26 / 3.34: Bound or free function / family Class variable f", "f"),
+  ("g",              "#item-3.34", "3.34: Bound or free function Class variable g", "g"),
+  ("k",              "#item-4.06", "4.06: Class.Expression metavariable k", "k"),
+  ("m",              "#item-3.50", "3.50: Natural number / Class variable m", "m"),
+  ("n",              "#item-3.51", "3.51: Natural number / tag index Class variable n", "n"),
+  ("p",              "#item-1.03", "1.03: Proposition / pair variable p", "p"),
+  ("q",              "#item-3.56", "3.56: Bound Class variable q", "q"),
+  ("s",              "#item-3.25", "3.25 / 3.27: Bound Class variable s", "s"),
+  ("t",              "#item-2.02", "2.02 / 4.01: Term / Expression metavariable t", "t"),
+  ("t1",             "#item-3.23", "3.23 / 3.24: First branch term variable t1", "t_1"),
+  ("t2",             "#item-3.23", "3.23 / 3.24: Second branch term variable t2", "t_2"),
+  ("u",              "#item-3.70", "3.70: Universe Class variable u", "u"),
+  ("v",              "#item-3.22", "3.22 / 4.01: Variable metavariable v", "v"),
+  ("w",              "#item-3.17", "3.17: Bound ordinal Class variable w", "w"),
+  ("x",              "#item-2.02", "2.02 / 3.01: Bound or free Class / Name variable x", "x"),
+  ("y",              "#item-2.02", "2.02 / 3.02: Bound or free Class variable y", "y"),
+  ("z",              "#item-3.08", "3.08 / 4.04: Bound or free Class variable z", "z")
 ];
 
 fun lookup_word_symbol w =
   let
-    fun find [] = NONE
+    fun find [] = SOME ("#item-2.02", "2.02 / 4.06: Metatheoretic side-condition term (" ^ w ^ ")", "\\mathrm{" ^ str_replace "_" "\\_" w ^ "}")
       | find ((sym, href, title, ltx) :: rest) =
           if sym = w then SOME (href, title, ltx)
           else find rest
@@ -278,24 +315,40 @@ fun lookup_word_symbol w =
 
 (* Operator/UTF-8 symbol lookup table ordered by longest match first *)
 val utf8_operators : (string * string * string * string) list = [
-  ("\226\136\131!",     "#item-4.05", "4.05: Exists and unique quantifier", "\\exists!"),
+  ("\226\136\131!",     "#item-4.05", "4.05: Exists and unique binder / quantifier", "\\exists!"),
   ("\240\157\152\155",  "#item-3.72", "3.72: Recursively Enumerable Base Class Theory T", "\\mathcal{T}"),
   ("\240\157\152\141",  "#item-3.73", "3.73: Non-r.e. Henkin-Complete Extension F", "\\mathcal{F}"),
-  ("\240\157\152\140",  "#item-5.01", "5.01: Elementary Metatheory E in {I\\Sigma_1, T, NBG, MK}", "\\mathcal{E}"),
-  ("\240\157\152\152",  "#item-5.01", "5.01: Elementary Metatheory E in {I\\Sigma_1, T, NBG, MK}", "\\mathcal{E}"),
+  ("\240\157\152\140",  "#item-5.01", "5.01: Unspecified Elementary Metatheory E in {I\\Sigma_1, PA, T, NBG, MK}", "\\mathcal{E}"),
+  ("\240\157\152\152",  "#item-5.01", "5.01: Unspecified Elementary Metatheory E in {I\\Sigma_1, PA, T, NBG, MK}", "\\mathcal{E}"),
   ("\240\157\152\158",  "#item-4.01", "4.01: Arbitrary Theory W", "\\mathcal{W}"),
   ("\240\157\146\171",  "#item-3.13", "3.13: Powerclass / Exponent operator", "\\mathcal{P}"),
+  ("\240\157\155\130",  "#item-1.01", "1.01: Propositional / Formula metavariable alpha", "\\boldsymbol{\\alpha}"),
+  ("\240\157\155\131",  "#item-1.01", "1.01: Propositional / Formula metavariable beta", "\\boldsymbol{\\beta}"),
+  ("\240\157\155\132",  "#item-1.02", "1.02: Propositional / Formula metavariable gamma", "\\boldsymbol{\\gamma}"),
+  ("\240\157\155\151",  "#item-2.02", "2.02 / 4.01: Object Formula metavariable phi (Fm)", "\\boldsymbol{\\varphi}"),
+  ("\240\157\155\153",  "#item-3.22", "3.22: Object Formula metavariable psi (Fm)", "\\boldsymbol{\\psi}"),
+  ("\240\157\155\152",  "#item-1.01", "1.01: Object Formula metavariable chi (Fm)", "\\boldsymbol{\\chi}"),
+  ("\226\159\166",      "#item-4.01", "4.01: Left semantic evaluation / antiquotation bracket", "[\\![ "),
+  ("\226\159\167",      "#item-4.01", "4.01: Right semantic evaluation / antiquotation bracket", " ]\\!]"),
+  ("\226\166\131",      "#item-4.01", "4.01: Left binder variable bracket", "\\{\\!\\lvert "),
+  ("\226\166\132",      "#item-4.01", "4.01: Right binder variable bracket", "\\rvert\\!\\}"),
+  ("\226\166\135",      "#item-4.01", "4.01: Left metalevel bracket", "\\llparenthesis "),
+  ("\226\166\136",      "#item-4.01", "4.01: Right metalevel bracket", "\\rrparenthesis "),
+  ("\226\128\185",      "#item-4.01", "4.01: Left object-language quotation angle bracket", "\\langle "),
+  ("\226\128\186",      "#item-4.01", "4.01: Right object-language quotation angle bracket", "\\rangle "),
+  ("\226\159\168",      "#item-3.38", "3.38: Left dependent pair angle bracket", "\\langle "),
+  ("\226\159\169",      "#item-3.38", "3.38: Right dependent pair angle bracket", "\\rangle "),
   ("\226\159\183",      "#item-1.12", "1.12: Logical equivalence", "\\longleftrightarrow"),
-  ("\226\134\146",      "#item-1.01", "1.01: Logical implication", "\\rightarrow"),
+  ("\226\134\146",      "#item-1.01", "1.01: Logical implication / function type arrow", "\\rightarrow"),
   ("\226\136\167",      "#item-1.03", "1.03: Logical conjunction", "\\land"),
   ("\226\136\168",      "#item-1.06", "1.06: Logical disjunction", "\\lor"),
   ("\226\138\165",      "#item-1.10", "1.10: Logical falsity (bottom)", "\\bot"),
   ("\226\138\164",      "#item-1.11", "1.11: Logical truth (top)", "\\top"),
-  ("\226\136\128",      "#item-2.02", "2.02: Universal quantifier", "\\forall"),
-  ("\226\136\131",      "#item-2.03", "2.03: Existential quantifier", "\\exists"),
+  ("\226\136\128",      "#item-2.02", "2.02: Universal binder / quantifier", "\\forall"),
+  ("\226\136\131",      "#item-2.03", "2.03: Existential binder / quantifier", "\\exists"),
   ("\226\136\136",      "#item-3.01", "3.01: Class membership relation", "\\in"),
   ("\226\138\134",      "#item-3.06", "3.06: Subclass relation", "\\subseteq"),
-  ("\226\136\133",      "#item-3.04", "3.04: Empty set", "\\emptyset"),
+  ("\226\136\133",      "#item-3.04", "3.04: Empty set / empty class", "\\emptyset"),
   ("\226\139\131",      "#item-3.19", "3.19: Unary union of a class", "\\bigcup"),
   ("\226\139\130",      "#item-3.20", "3.20: Unary intersection of a class", "\\bigcap"),
   ("\226\136\170",      "#item-3.53", "3.53: Binary union", "\\cup"),
@@ -303,10 +356,34 @@ val utf8_operators : (string * string * string * string) list = [
   ("\226\138\162",      "#item-3.75", "3.75: Derivability turnstile", "\\vdash"),
   ("\226\170\175",      "#item-3.40", "3.40: Less than or equal in size", "\\preceq"),
   ("\226\137\186",      "#item-3.41", "3.41: Strictly less in size", "\\prec"),
-  ("\206\163",          "#item-3.38", "3.38: Dependent sum (Sigma)", "\\Sigma"),
-  ("\206\160",          "#item-3.39", "3.39: Dependent product (Pi)", "\\Pi"),
+  ("\226\137\161",      "#item-3.10", "3.10: Definitional / Eta equivalence", "\\equiv"),
+  ("\206\147",          "#item-3.75", "3.75 / 4.02: Typing context metavariable Gamma (Ctx)", "\\Gamma"),
+  ("\206\163",          "#item-3.38", "3.38: Dependent sum binder (Sigma)", "\\Sigma"),
+  ("\206\160",          "#item-3.39", "3.39: Dependent product binder (Pi)", "\\Pi"),
+  ("\206\187",          "#item-3.39", "3.39: Lambda abstraction binder", "\\lambda"),
+  ("\206\185",          "#item-4.05", "4.05: Definite description binder (iota-operator)", "\\iota"),
+  ("\207\132",          "#item-3.66", "3.66: Indefinite description / choice binder (tau-operator)", "\\tau"),
+  ("\206\181",          "#item-3.66", "3.66: Hilbert epsilon choice binder", "\\varepsilon"),
+  ("\206\186",          "#item-3.01", "3.01: Class comprehension binder (kappa-operator)", "\\kappa"),
   ("\207\137",          "#item-3.56", "3.56: Smallest successor-inductive ordinal and subseteq-minimal successor-inductive class (omega)", "\\omega"),
   ("\194\172",          "#item-1.09", "1.09: Logical negation", "\\neg"),
+  ("[]",                "#item-3.51", "3.51: Empty Dunaev class-list / empty context []", "[\\,]"),
+  ("{",                 "#item-3.01", "3.01 / 3.48: Left class comprehension / pair / singleton brace", "\\{"),
+  ("}",                 "#item-3.01", "3.01 / 3.48: Right class comprehension / pair / singleton brace", "\\}"),
+  ("|",                 "#item-3.01", "3.01 / 3.41: Class comprehension separator / cardinality bar", "\\mid"),
+  ("(",                 "#item-1.01", "1.01 / 3.51: Left grouping / ordered pair / application parenthesis", "("),
+  (")",                 "#item-1.01", "1.01 / 3.51: Right grouping / ordered pair / application parenthesis", ")"),
+  ("[",                 "#item-3.26", "3.26 / 3.51: Left image / substitution / class-list bracket", "["),
+  ("]",                 "#item-3.26", "3.26 / 3.51: Right image / substitution / class-list bracket", "]"),
+  (":",                 "#item-2.01", "2.01 / 4.01: Typing judgment / binder sort annotation colon (:)", ":"),
+  (",",                 "#item-3.51", "3.51 / 3.75: Pair / context / binder separator comma (,)", ","),
+  (".",                 "#item-4.01", "4.01: Binder body / sort projection separator (.)", "."),
+  ("!",                 "#item-4.04", "4.04: Uniqueness binder / operator (!)", "!"),
+  ("/",                 "#item-2.02", "2.02 / 4.04: Capture-avoiding substitution slash ([t/x])", "/"),
+  ("0",                 "#item-3.50", "3.50: von Neumann natural number 0 = empty set", "0"),
+  ("1",                 "#item-3.50", "3.50: von Neumann natural number 1 = {0}", "1"),
+  ("2",                 "#item-3.50", "3.50: von Neumann natural number 2 = {0,1}", "2"),
+  ("3",                 "#item-3.50", "3.50: von Neumann natural number 3 = {0,1,2}", "3"),
   ("=",                 "#item-3.10", "3.10: Extensional equality", "=")
 ];
 
@@ -402,20 +479,7 @@ fun linkify_unicode_html_base base_href s =
 val linkify_unicode_html = linkify_unicode_html_base "";
 
 (* Algorithmically convert plain formula string into MathJax LaTeX with \href links *)
-val utf8_non_link_latex : (string * string) list = [
-  ("\226\159\166", "\\llbracket "),
-  ("\226\159\167", "\\rrbracket "),
-  ("\226\166\131", "\\{\\!\\lvert "),
-  ("\226\166\132", "\\rvert\\!\\}"),
-  ("\226\128\185", "\\langle "),
-  ("\226\128\186", "\\rangle "),
-  ("\240\157\155\130", "\\alpha "),
-  ("\240\157\155\131", "\\beta "),
-  ("\240\157\155\132", "\\gamma "),
-  ("\240\157\155\151", "\\varphi "),
-  ("\240\157\155\153", "\\psi "),
-  ("\240\157\155\152", "\\chi ")
-];
+val utf8_non_link_latex : (string * string) list = [];
 
 fun match_non_link_latex s i [] = NONE
   | match_non_link_latex s i ((pat, ltx) :: rest) =
@@ -529,7 +593,7 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
     val html_side = linkify_unicode_html_base base_href (ansi_to_html side_cond)
     val latex_side = to_latex_linked_base base_href side_cond
     val clean_comment = clean_plain_text comment_str
-    val html_comment = linkify_unicode_html_base base_href (ansi_to_html comment_str)
+    val html_comment = ansi_to_html comment_str
     val rel_root = if String.isPrefix "../" base_href then "../" else ""
     val cert_href = rel_root ^ "proofs/item-" ^ clean_num ^ ".html"
     val html_proof = ansi_to_html proof_status ^ " &middot; <a href=\"" ^ cert_href ^ "\" class=\"sym-link\">Standalone Entry (" ^ clean_num ^ ") &rarr;</a>"
@@ -947,13 +1011,7 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "    .ansi-white { color: #f8fafc; }\n" ^
 "    .ansi-bold-white { color: #ffffff; font-weight: 700; }\n" ^
 "    .ansi-bg-blue { background-color: rgba(37, 99, 235, 0.35); padding: 0 0.2rem; border-radius: 0.2rem; }\n" ^
-"    /* Mode Toggles: Typing colons (A:Prop), (p:Bool), (x:Class) are always rendered as ':' */\n" ^
-"    .rel-colon { display: inline; }\n" ^
-"    .rel-in { display: none; }\n" ^
-"    body.mode-membership .rel-colon { display: inline; }\n" ^
-"    body.mode-membership .rel-in { display: none; }\n" ^
-"    body.mode-typing .rel-colon { display: inline; }\n" ^
-"    body.mode-typing .rel-in { display: none; }\n" ^
+"    /* Formula Display Format Toggle: Unicode vs LaTeX (all formula content emitted directly by ML) */\n" ^
 "    .formula-unicode { display: block; }\n" ^
 "    .formula-latex { display: none; }\n" ^
 "    body.mode-unicode .formula-unicode { display: block; }\n" ^
@@ -962,7 +1020,7 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "    body.mode-latex .formula-latex { display: block; font-size: 1.05rem; }\n" ^
 "  </style>\n" ^
 "</head>\n" ^
-"<body class=\"mode-membership mode-unicode\">\n" ^
+"<body class=\"mode-unicode\">\n" ^
 "  <header>\n" ^
 "    <div class=\"header-inner\">\n" ^
 "      <nav class=\"nav-bar\">\n" ^
@@ -985,11 +1043,6 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "          <button id=\"btn-unicode\" class=\"toggle-btn active\" onclick=\"setFormatMode('unicode')\">Unicode (Default)</button>\n" ^
 "          <button id=\"btn-latex\" class=\"toggle-btn\" onclick=\"setFormatMode('latex')\">LaTeX (MathJax)</button>\n" ^
 "        </div>\n" ^
-"        <div class=\"control-group\">\n" ^
-"          <span class=\"control-label\">Interpretation:</span>\n" ^
-"          <button id=\"btn-membership\" class=\"toggle-btn active\" onclick=\"setRelMode('membership')\">1. Explicit Term Interpretation / Valuation (\206\188_A in NBG/MK) (\226\136\136)</button>\n" ^
-"          <button id=\"btn-typing\" class=\"toggle-btn\" onclick=\"setRelMode('typing')\">2. Checkable / Executable Code in CakeML &amp; PolyML (:)</button>\n" ^
-"        </div>\n" ^
 "      </div>\n" ^
 (if show_toc then
 "      <nav class=\"toc-nav\">\n" ^
@@ -1006,7 +1059,7 @@ else "") ^
 
 val html_header = make_html_header (
   "Obelisk Proof Assistant &mdash; Algorithmically Generated Entity Database",
-  "Directly generated from <code>set_theory_prover/program/newchecker.ML</code> via <code>html_generator.ML</code>. Every symbol and type inside Unicode and LaTeX formulas is algorithmically hyperlinked to its canonical kernel entry.",
+  "Directly generated from <code>set_theory_prover/program/newchecker.ML</code> via <code>html_generator.ML</code>. Every variable, constant, symbol, type, and parenthesis inside Unicode and LaTeX formulas is algorithmically hyperlinked to its canonical kernel entry.",
   "",
   true
 );
@@ -1014,12 +1067,6 @@ val html_header = make_html_header (
 val html_footer =
 "  </main>\n" ^
 "  <script>\n" ^
-"    function setRelMode(mode) {\n" ^
-"      document.body.classList.remove('mode-membership', 'mode-typing');\n" ^
-"      document.body.classList.add('mode-' + mode);\n" ^
-"      document.getElementById('btn-membership').classList.toggle('active', mode === 'membership');\n" ^
-"      document.getElementById('btn-typing').classList.toggle('active', mode === 'typing');\n" ^
-"    }\n" ^
 "    function setFormatMode(mode) {\n" ^
 "      document.body.classList.remove('mode-unicode', 'mode-latex');\n" ^
 "      document.body.classList.add('mode-' + mode);\n" ^
