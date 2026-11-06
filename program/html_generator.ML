@@ -257,8 +257,10 @@ val word_symbols : (string * string * string * string) list = [
   ("Enc",            "symbols/enc.html", "Syntax & Context Variable Encoding functional symbol (Constructor: HC (CpEnc ...))", "\\mathsf{Enc}"),
   ("Dec",            "symbols/dec.html", "Syntax & Context Variable Decoding / Reification functional symbol (Dec)", "\\mathsf{Dec}"),
   ("Emb",            "symbols/emb.html", "Structure-Preserving Syntactic & Semantic Embedding functional symbol (Emb)", "\\mathsf{Emb}"),
-  ("FV",             "symbols/fv-op.html", "Free Variables functional symbol (Constructor: HC (CpFV ...))", "\\mathrm{FV}"),
-  ("FFI",            "symbols/ffi-pred.html", "Free For Instantiation capture-avoidance predicate symbol (Constructor: HP (TpFFI ...))", "\\mathrm{FFI}"),
+  ("FV",             "symbols/fv-op.html", "Free Variables functional symbol (Fm.FV, Ctx.FV, ClassTerm.FV; Constructor: HC (CpFV ...))", "\\mathrm{FV}"),
+  ("IFV",            "symbols/ifv-pred.html", "Is Free Variable binary predicate symbol (Fm.IFV, Ctx.IFV, ClassTerm.IFV; Constructor: HP (TpIFV ...))", "\\mathrm{IFV}"),
+  ("FFI",            "symbols/ffi-pred.html", "Free For Instantiation capture-avoidance predicate symbol (Fm.FFI, ClassTerm.FFI; Constructor: HP (TpFFI ...))", "\\mathrm{FFI}"),
+  ("ClassTerm",      "symbols/expression-sort.html", "Syntactic Class Term sort (Class.Expression / ClassTerm)", "\\mathsf{ClassTerm}"),
   ("NFV",            "symbols/nfv-pred.html", "Not Free Variable eigenvariable predicate symbol (NFV)", "\\mathrm{NFV}"),
   ("Fresh",          "symbols/fresh-pred.html", "Variable freshness predicate symbol (Fresh)", "\\mathrm{Fresh}"),
   ("Name",           "symbols/name-sort.html", "Syntactic variable-name sort (Name)", "\\mathsf{Name}"),
@@ -507,6 +509,8 @@ fun infer_variable_sort (plain: string) (w: string) : string =
   else if String.isSubstring ("(" ^ w ^ ":Name)") plain orelse
           String.isSubstring ("(" ^ w ^ ":Variable)") plain orelse
           String.isSubstring ("\226\166\131" ^ w ^ "\226\166\132") plain orelse
+          String.isSubstring ("IFV(" ^ w ^ ",") plain orelse
+          String.isSubstring ("," ^ w ^ ",") plain orelse
           String.isSubstring ("," ^ w ^ ",(") plain then
     "variable-name variable"
   else if String.isSubstring ("(" ^ w ^ ":Class.Expression)") plain orelse w = "k" then
@@ -1332,17 +1336,17 @@ fun lookup_prf_constructor (ename: string) : string =
     | "DefIsSet"                     => "PSetDef_prf"
     | "DefIsProperClass"             => "TpProper"
     | "DefEmptySet"                  => "CpEmptySet"
-    | "DefUniversalClass"            => "CpSets"
+    | "DefUniversalClass"            => "PKernelDef_prf"
     | "DefSubclass"                  => "PSubDef_prf"
     | "ThmEmptySetIsSubclass"        => "PSubDef_prf"
-    | "AxmLeftInSound"               => "PEqDef_prf"
-    | "AxmRightInSound"              => "PEqDef_prf"
+    | "AxmLeftInSound"               => "PLeftInSoundAx_prf"
+    | "AxmRightInSound"              => "PRightInSoundAx_prf"
     | "AxmExtensionality"            => "PEqDef_prf"
     | "AxmIntensionality"            => "PEqDef_prf"
-    | "AxmHeredity"                  => "PSetDef_prf"
+    | "AxmHeredity"                  => "PHeredityAx_prf"
     | "AxmExponent"                  => "PPowSetAx_prf"
     | "AxmRegularity"                => "PEpsIndAx_prf"
-    | "DefTransitiveClass"           => "TpTrans"
+    | "DefTransitiveClass"           => "PKernelDef_prf"
     | "DefOrdinalClass"              => "TpOrd"
     | "DefClassOfOrdinals"           => "CpOn"
     | "ThmOrdinalsIsOrdinal"         => "TpOrd"
@@ -1370,11 +1374,11 @@ fun lookup_prf_constructor (ename: string) : string =
     | "DefCardLessEq"                => "TpLessEq"
     | "DefCardinality"               => "CpCard"
     | "DefCardLess"                  => "TpLess"
-    | "AxmSizeLimitation"            => "TpProper"
-    | "DefHereditaryClass"           => "TpHereditary"
-    | "DefPowerfulClass"             => "TpPowerful"
-    | "DefPairfulClass"              => "TpPairful"
-    | "DefTightClass"                => "TpTight"
+    | "AxmSizeLimitation"            => "PSizeLimAx_prf"
+    | "DefHereditaryClass"           => "PKernelDef_prf"
+    | "DefPowerfulClass"             => "PKernelDef_prf"
+    | "DefPairfulClass"              => "PKernelDef_prf"
+    | "DefTightClass"                => "PKernelDef_prf"
     | "DefSingletonSet"              => "CpSingleton"
     | "DefUnorderedPair"             => "CpUPair"
     | "DefNaturalNumberModels"       => "CpNatModel"
@@ -1384,7 +1388,7 @@ fun lookup_prf_constructor (ename: string) : string =
     | "DefBinaryIntersection"        => "CpBinInter"
     | "DefInductiveClass"            => "TpInd"
     | "DefOmega"                     => "CpOmega"
-    | "AxmOmegaIsSet"                => "CpOmega"
+    | "AxmOmegaIsSet"                => "POmegaSetAx_prf"
     | "ThmUniversalClassInductive"   => "TpInd"
     | "ThmOmegaInductive"            => "TpInd"
     | "ThmOrdinalsInductive"         => "TpInd"
@@ -1395,8 +1399,9 @@ fun lookup_prf_constructor (ename: string) : string =
     | "ThmOmegaCardinal"             => "TpCard"
     | "ThmOrdinalsCardinal"          => "TpCard"
     | "ThmUniversalClassNotCardinal" => "TpCard"
-    | "DefGrothendieckUniverse"      => "TpUniverse"
-    | "ThmUniversalClassIsUniverse"  => "TpUniverse"
+    | "DefGrothendieckUniverse"      => "PKernelDef_prf"
+    | "ThmUniversalClassIsUniverse"  => "PVUniverseAx_prf"
+    | "AxmUniversalClassIsUniverseBackup" => "PVUniverseAx_prf"
     | "AxmTarskiUniverses"           => "TpUniverse"
     | "ThmTransitiveClassInduction"  => "PEpsIndAx_prf"
     | "AxmSoundnessOfBaseTheory"     => "TpHolds"
@@ -1415,6 +1420,43 @@ fun lookup_prf_constructor (ename: string) : string =
     | "ThmLoeb"                      => "TpHolds"
     | "ThmSecondIncompleteness"      => "TpHolds"
     | _                              => ename;
+
+fun render_formal_proof_row base_href ename =
+  if ename <> "ThmUniversalClassIsUniverse" then ""
+  else
+    let
+      val badge1_stmt = "<span class=\"metalevel-badge\" title=\"Metalevel 1 (+1 prefix meta-theory: kernel sequent statement)\">1</span>"
+      val steps = [
+        ("Step 0a (V \226\134\146 set, from #DefUniversalClass + #AxmLeftInSound + #RulClassComprehension)", v_universe_lemma_in_v_to_set ()),
+        ("Step 0b (set \226\134\146 V, from #DefUniversalClass + #AxmLeftInSound + #RulClassComprehension + #AxmPropVerum)", v_universe_lemma_set_to_in_v ()),
+        ("Step 1 (\207\137 \226\136\136 V, from #AxmOmegaIsSet + Step 0b)", v_universe_lemma_1_omega_in_v ()),
+        ("Step 2 (V transitive, from #DefTransitiveClass + #DefSubclass + #DefIsSet + Step 0b)", v_universe_lemma_2_transitive ()),
+        ("Step 3 (V Hereditary, from #DefHereditaryClass + #AxmHeredity + Steps 0a, 0b)", v_universe_lemma_3_hereditary ()),
+        ("Step 4 (V Powerful, from #DefPowerfulClass + #AxmExponent + Steps 0a, 0b)", v_universe_lemma_4_powerful ()),
+        ("Step 5 (V Tight, from #DefTightClass + #AxmSizeLimitation + #DefCardinality/#DefCardLess)", v_universe_lemma_5_tight ()),
+        ("Step 6 (V Pairful, from #DefPairfulClass + #DefUnorderedPair sethood + Steps 0a, 0b)", v_universe_lemma_6_pairful ()),
+        ("Step 7 (Instantiated #DefGrothendieckUniverse at U := V)", v_universe_def_inst ()),
+        ("Step 8 (Conclusion via PAndR_prf + def_to_intro, verified by Thm.checkPipeline & Thm.slow_check)", v_universe_thm ())
+      ]
+      fun render_step (label, th) =
+        let
+          val raw_s = with_show_types false (fn () => Thm_dStr th)
+          val html_s = linkify_unicode_html_base base_href (ansi_to_html raw_s)
+          val latex_s = to_latex_linked_base base_href raw_s
+        in
+          "                <div style=\"margin-bottom:0.35rem;\"><strong style=\"color:#94a3b8; font-size:0.82rem;\">" ^ html_escape label ^ ":</strong>\n" ^
+          "                  <div class=\"formula-unicode\">" ^ badge1_stmt ^ html_s ^ "</div>\n" ^
+          "                  <div class=\"formula-latex\">" ^ badge1_stmt ^ "\\(" ^ latex_s ^ "\\)</div>\n" ^
+          "                </div>\n"
+        end
+    in
+      "            <tr>\n" ^
+      "              <th class=\"field-name\">Formal Kernel Proof</th>\n" ^
+      "              <td class=\"field-value\">\n" ^
+      String.concat (List.map render_step steps) ^
+      "              </td>\n" ^
+      "            </tr>\n"
+    end;
 
 fun render_entry_row_base base_href ((num, title, status, formula, side_cond, comment_str), proof_status) =
   let
@@ -1486,6 +1528,7 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
         "              <th class=\"field-name\">Kernel Note</th>\n" ^
         "              <td class=\"field-value proof-cell\">" ^ html_comment ^ "</td>\n" ^
         "            </tr>\n"
+    val formal_proof_row = render_formal_proof_row base_href ename
   in
     "      <tr id=\"" ^ ename ^ "\" class=\"external-row\">\n" ^
     "        <td class=\"external-num\"><span id=\"item-" ^ clean_num ^ "\"></span><span id=\"" ^ ml_label ^ "\"></span><span id=\"" ^ ml_label_num ^ "\"></span><a href=\"" ^ name_href ^ "\" class=\"num-anchor\" title=\"" ^ ename ^ "\">" ^ clean_num ^ "</a></td>\n" ^
@@ -1510,6 +1553,7 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
     ast_row ^
     judg_row ^
     side_row ^
+    formal_proof_row ^
     comment_row ^
     "            <tr>\n" ^
     "              <th class=\"field-name\">Verification</th>\n" ^

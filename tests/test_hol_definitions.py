@@ -88,6 +88,94 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, f"Poly/ML failed: {proc.stderr}")
         self.assertIn("THM_A03_ETA_OK", proc.stdout)
 
+    def test_hol_universe_definitions_and_kernel_definitions_opaque_store(self):
+        """Both HOLUniverseDefinitions (hol_universe_definitions.ML) and KernelDefinitions (newchecker.ML + types/universe_definitions.ML) safely register all universe-related definitions and reject ill-formed definitions."""
+        poly_bin = get_poly_bin()
+        if not poly_bin:
+            self.skipTest("Poly/ML binary not available")
+
+        sml_script = """
+        use "hol_definitions.ML";
+        val _ = if HOLUniverseDefinitions.runUniverseSelfTests () then print "HOL_UNIV_OK\\n" else print "HOL_UNIV_FAIL\\n";
+        val _ = print ("UNIV_STORE_COUNT=" ^ Int.toString (HOLDefinitions.def_count HOLUniverseDefinitions.universe_store) ^ "\\n");
+        PolyML.use "newchecker.ML";
+        val reg_names = KernelDefinitions.list_registered_names ();
+        val _ = print ("KERNEL_DEF_COUNT=" ^ Int.toString (List.length reg_names) ^ "\\n");
+        val _ = List.app (fn nm => print ("KDEF:" ^ nm ^ "\\n")) reg_names;
+
+        (* Verify rejection of non-conservative definitions in KernelDefinitions *)
+        open GlobVar;
+        val rejects_unbound =
+          (let
+             val _ = KernelDefinitions.new_pred_definition {
+               name = "BadUnboundRHS",
+               params = [LVariable_id vA],
+               extra_bound = [],
+               lhs = fn [A] => EInject (HP (TpTrans A)) | _ => Top,
+               rhs = fn [A] => (fn _ => EInject (HP (TpIn (EVar vB, A)))) | _ => (fn _ => Top)
+             }
+           in false end)
+          handle KernelDefinitions.KernelDefinitionError _ => true;
+
+        val rejects_circular =
+          (let
+             val _ = KernelDefinitions.new_pred_definition {
+               name = "BadCircularRHS",
+               params = [LVariable_id vA],
+               extra_bound = [],
+               lhs = fn [A] => EInject (HP (TpTrans A)) | _ => Top,
+               rhs = fn [A] => (fn _ => EInject (HP (TpTrans A))) | _ => (fn _ => Top)
+             }
+           in false end)
+          handle KernelDefinitions.KernelDefinitionError _ => true;
+
+        val rejects_missing_lhs_param =
+          (let
+             val _ = KernelDefinitions.new_pred_definition {
+               name = "BadMissingLHSParam",
+               params = [LVariable_id vA, LVariable_id vB],
+               extra_bound = [],
+               lhs = fn [A, _] => EInject (HP (TpTrans A)) | _ => Top,
+               rhs = fn [A, _] => (fn _ => EInject (HP (TpSet A))) | _ => (fn _ => Top)
+             }
+           in false end)
+          handle KernelDefinitions.KernelDefinitionError _ => true;
+
+        val _ = if rejects_unbound andalso rejects_circular andalso rejects_missing_lhs_param
+                then print "KERNEL_REJECTIONS_OK\\n"
+                else print "KERNEL_REJECTIONS_FAIL\\n";
+        OS.Process.exit(OS.Process.success);
+        """
+        proc = subprocess.run(
+            [poly_bin, "-q"],
+            input=sml_script,
+            cwd=PROGRAM_DIR,
+            text=True,
+            capture_output=True,
+            timeout=45,
+        )
+        self.assertEqual(proc.returncode, 0, f"Poly/ML failed: {proc.stderr}")
+        self.assertIn("HOL_UNIV_OK", proc.stdout)
+        self.assertIn("UNIV_STORE_COUNT=19", proc.stdout)
+        self.assertIn("KERNEL_DEF_COUNT=13", proc.stdout)
+        self.assertIn("KERNEL_REJECTIONS_OK", proc.stdout)
+        for expected_kdef in [
+            "DefUniversalClass",
+            "DefSubclass",
+            "DefTransitiveClass",
+            "DefPowerClass",
+            "DefCardLess",
+            "DefHereditaryClass",
+            "DefPowerfulClass",
+            "DefPairfulClass",
+            "DefTightClass",
+            "DefUnorderedPair",
+            "DefInductiveClass",
+            "DefOmega",
+            "DefGrothendieckUniverse",
+        ]:
+            self.assertIn(f"KDEF:{expected_kdef}", proc.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

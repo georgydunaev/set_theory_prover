@@ -64,3 +64,22 @@ There is a strict, non-interchangeable distinction between:
 ## Fact 7: Pure SML Generation (`generated/` vs. `frozen/`)
 - All HTML, LaTeX, Unicode, and symbol pages in `obeliskproofassistant.github.io/generated/` must be generated exclusively by running the Standard ML scripts in `set_theory_prover/program/` (`html_generator.ML`, `symbol_pages.ML`, `nbg_html_generator.ML`, `export_theory_db.ML`).
 - Never hand-edit or Python-post-process files in `generated/`, and never use CSS/JS toggles to fake or swap formula tokens.
+
+---
+
+## Fact 8: Type-Qualified `FV`, `FFI`, and Binary `IFV` (`Fm.IFV(x, 𝛙)`, `Ctx.IFV(v, Γ)`, `Fm.FFI`)
+1. **Type-Qualified `FV` (`Fm.FV`, `Ctx.FV`, `ClassTerm.FV`)**: Instead of bare `"FV"`, free-variable operators are qualified by the syntactic sort of their argument: `Fm.FV` when the argument is a formula (`Fm`), `Ctx.FV` when the argument is a context (`Ctx`), `ClassTerm.FV` when the argument is a class term (`Class.Expression`), etc.
+2. **Type-Qualified `FFI` (`Fm.FFI`, `ClassTerm.FFI`, `Ctx.FFI`)**: Similarly, `FFI` is qualified by the syntactic sort of its **3rd (last) argument** (the target expression into which substitution takes place): when the 3rd argument out of its three arguments is a formula, it is `Fm.FFI((t:X.Expression), x, 𝛗)`.
+3. **Binary `IFV` (`Fm.IFV(x, 𝛙)`, `Ctx.IFV(v, Γ)`) Instead of `x ∈ Fm.FV(𝛙)`**: Rather than using set-membership `x ∈ Fm.FV(𝛙)` or `Enc(⦃v⦄) ∈ Ctx.FV(Γ)`, use the 2-argument syntactic predicate `Fm.IFV(v, 𝛙)` and `Ctx.IFV(v, Γ)` (`TpIFV` / `TpCtxIFV`), while keeping the previous `CpFV` / `CpCtxFV` algorithms commented out (never deleted) in the ML source.
+
+---
+
+## Fact 9: Theorem `3.69 #ThmUniversalClassIsUniverse` ("The class of all sets is a universe")
+- Entry `3.69` (`#ThmUniversalClassIsUniverse` / `#label-the-class-of-all-sets-is-a-universe`, formula `(V universe)`) is a **Theorem** (`YThm`) formally proven in `program/types/universe_definitions.ML` (loaded into `foundations.ML`) (`v_universe_thm_proof : unit -> Thm`, verified at load time by both `Thm.checkPipeline` and `Thm.slow_check`) from `#DefGrothendieckUniverse` (`3.68`) and the axioms/definitions for `ω ∈ V`, `V transitive`, `V Hereditary`, `V Powerful`, `V Tight`, and `V Pairful`.
+- Its backup axiom form (`PVUniverseAx_prf` / `VUniverseAx` / `v_universe_axm_backup_entry`) is also retained in the kernel just in case.
+
+---
+
+## Fact 10: Safe Opaque Definition Store (HOL4-Inspired) & Universe Separation
+1. **Conservative Definition Store (`KERNEL_DEFINITIONS`)**: Definitions are registered via opaque structure `KernelDefinitions :> KERNEL_DEFINITIONS` in `program/newchecker.ML`, which safely validates side conditions (no unbound RHS variables, no circularity, parameter matching) and emits theorems `(DefName params ⊢ lhs ⇔ rhs)`. In `Prf_p`, this is represented uniformly by `| PKernelDef_prf of string * 'LVariable list` (while preserving previous `P*Def_prf` constructors commented out).
+2. **Universe Definitions Separation**: All universe-related definitions (1-level deep from `3.68 DefGrothendieckUniverse` and `3.69 ThmUniversalClassIsUniverse`) are separated into `program/types/universe_definitions.ML` and `program/hol_universe_definitions.ML`, safely registered via the opaque definition store, with previous inline definitions preserved commented out in `program/types/foundations.ML`.

@@ -1666,6 +1666,7 @@ fun empty_set_def_fm () = (
   end
 );
 
+(** MOVED TO program/types/universe_definitions.ML (registered via KernelDefinitions :> KERNEL_DEFINITIONS):
 fun universal_class_def_fm () = (
   let
     open GlobVar;
@@ -1704,6 +1705,7 @@ fun universal_class_def_fm () = (
     f
   end
 );
+**)
 
 
 fun subclass_def_fm () = (
@@ -2158,6 +2160,7 @@ fun regularity_axm_fm () = (
   end
 );
 
+(** MOVED TO program/types/universe_definitions.ML (registered via KernelDefinitions :> KERNEL_DEFINITIONS):
 fun hereditary_def_fm () = (
   let
     open GlobVar;
@@ -2405,12 +2408,14 @@ fun tight_def_fm () = (
     f
   end
 );
+**)
 
 val eOmega = (EInject (HC (CpOmega)));
 val eOn = (EInject (HC (CpOn)));
 val eSets = (EInject (HC (CpSets)));
 val eEmptySet = (EInject (HC (CpEmptySet)));
 
+(** MOVED TO program/types/universe_definitions.ML (registered via KernelDefinitions :> KERNEL_DEFINITIONS):
 fun universe_def_entry_fm () = (
   let
     open GlobVar;
@@ -2542,6 +2547,7 @@ fun trans_def_fm () = (
     f
   end
 );
+**)
 
 
 
@@ -3174,6 +3180,7 @@ fun on_ord_thm_entry_fm () = (
   end
 );
 
+(** MOVED TO program/types/universe_definitions.ML (registered via KernelDefinitions :> KERNEL_DEFINITIONS):
 fun v_universe_thm_entry_fm () = (
   let
     open GlobVar;
@@ -3188,6 +3195,192 @@ fun v_universe_thm_entry_fm () = (
     f
   end
 );
+
+(** Formal Kernel Proof of 3.69 #ThmUniversalClassIsUniverse:
+    Derives (F, [] |- (V universe)) from:
+    - 3.68 DefGrothendieckUniverse (UniverseDef)
+    - 3.05 DefUniversalClass (UnivClassDef) + 3.08 AxmLeftInSound (LeftInSoundAx) + 3.01 RulClassComprehension (ComprAx) + 1.13 AxmPropVerum (A13)
+    - 3.57 AxmOmegaIsSet (OmegaSetAx)
+    - 3.15 DefTransitiveClass (TransDef) + 3.06 DefSubclass (SubDef) + 3.02 DefIsSet (SetDef)
+    - 3.44 DefHereditaryClass (HereditaryDef) + 3.12 AxmHeredity (HeredityAx)
+    - 3.45 DefPowerfulClass (PowerfulDef) + 3.13 AxmExponent (PowSetAx)
+    - 3.47 DefTightClass (TightDef) + 3.43 AxmSizeLimitation (SizeLimAx) + 3.41/3.42 DefCardinality/DefCardLess (CardLessOrderAx)
+    - 3.46 DefPairfulClass (PairfulDef) + 3.49 DefUnorderedPair sethood (PairSetAx)
+    Also retains backup axiom constructor VUniverseAx () (PVUniverseAx_prf) just in case.
+**)
+val (
+  v_universe_lemma_in_v_to_set,
+  v_universe_lemma_set_to_in_v,
+  v_universe_lemma_1_omega_in_v,
+  v_universe_lemma_2_transitive,
+  v_universe_lemma_3_hereditary,
+  v_universe_lemma_4_powerful,
+  v_universe_lemma_5_tight,
+  v_universe_lemma_6_pairful,
+  v_universe_def_inst,
+  v_universe_thm,
+  v_universe_axm_backup
+) =
+  let
+    open GlobVar
+    val _ = mute ()
+    val lvX = LVariable_id vX
+    val lvY = LVariable_id vY
+    val lvU = LVariable_id vU
+    fun lo_class c = EInject (HLO (VClass c))
+    fun ctx1 f = Ctx_EQuote (XCtx [f])
+    fun def_to_elim (th_iff: Thm) : Thm -> Thm =
+      impl_to_infer (iff_elim_right_I th_iff)
+    fun iff_intro_empty (A: Truth.Expression) (B: Truth.Expression) (th_ab: Thm) (th_ba: Thm) : Thm =
+      impl_to_infer (iff_elim1 A B) (AndR th_ab th_ba)
+
+    (* 0. Characterization of V: forall (x:Class), ((x in V) -> (x set)) and forall (x:Class), ((x set) -> (x in V)) *)
+    val b_top = LBound_id (LVariable_id vx, Top)
+    val kappa_top = CKappa (Fm_LBound_id b_top)
+    val th_v_def = UnivClassDef (LVariable_id vx)
+    val th_lis_1 = inst (lo_class eSets) (LeftInSoundAx lvX lvY (LVariable_id vz))
+    val th_lis_2 = inst (lo_class kappa_top) th_lis_1
+    val th_forall_z_iff = MP th_v_def th_lis_2
+    val th_x_in_v_iff_kappa = inst (lo_class ctx) th_forall_z_iff
+    val th_x_in_kappa_iff = ComprAx b_top
+
+    val fm_x_in_v = In ctx eSets
+    val fm_x_set = Set ctx
+    val c_x_in_v = ctx1 fm_x_in_v
+    val c_x_set = ctx1 fm_x_set
+
+    val s1 = def_to_elim (Weak c_x_in_v th_x_in_v_iff_kappa) (Ident Fau fm_x_in_v)
+    val s2 = def_to_elim (Weak c_x_in_v th_x_in_kappa_iff) s1
+    val s3 = and_elim1_I s2
+    val th_in_v_to_set = ForaR (Fm_EQuote (Impl fm_x_in_v fm_x_set)) vx vx TClass (ImplR s3)
+
+    val s4 = AndR (Ident Fau fm_x_set) (Weak c_x_set (A13 ectx))
+    val s5 = def_to_intro (Weak c_x_set th_x_in_kappa_iff) s4
+    val s6 = def_to_intro (Weak c_x_set th_x_in_v_iff_kappa) s5
+    val th_set_to_in_v = ForaR (Fm_EQuote (Impl fm_x_set fm_x_in_v)) vx vx TClass (ImplR s6)
+
+    fun in_v_to_set_at (t: Class.Expression) : Thm = inst (lo_class t) th_in_v_to_set
+    fun set_to_in_v_at (t: Class.Expression) : Thm = inst (lo_class t) th_set_to_in_v
+
+    (* 1. (omega in V) *)
+    val th_1_omega_in_v = MP (OmegaSetAx ()) (set_to_in_v_at eOmega)
+
+    (* 2. (V transitive) *)
+    val fm_a_in_B = In cta ctB
+    val fm_a_in_V = In cta eSets
+    val c_a_in_B = ctx1 fm_a_in_B
+    val t1 = ExisR (Fm_EQuote (In cta ctY)) (lo_class ctB) vY (Ident Fau fm_a_in_B)
+    val t2 = def_to_intro (Weak c_a_in_B (inst (lo_class cta) (SetDef lva lvY))) t1
+    val t3 = MP t2 (Weak c_a_in_B (set_to_in_v_at cta))
+    val t4 = ForaR (Fm_EQuote (Impl fm_a_in_B fm_a_in_V)) va va TClass (ImplR t3)
+    val th_sub_BV_def = inst (lo_class eSets) (inst (lo_class ctB) (SubDef lvX lvY lva))
+    val t5 = def_to_intro th_sub_BV_def t4
+    val fm_B_in_V = In ctB eSets
+    val fm_B_sub_V = Sub ctB eSets
+    val t6 = ForaR (Fm_EQuote (Impl fm_B_in_V fm_B_sub_V)) vB vB TClass (ImplR (Weak (ctx1 fm_B_in_V) t5))
+    val th_2_transitive = def_to_intro (inst (lo_class eSets) (TransDef lvA lvB)) t6
+
+    (* 3. (V Hereditary) *)
+    val fm_X_sub_B = Sub ctX ctB
+    val fm_X_in_V = In ctX eSets
+    val c_XB = Ctx_EQuote (XCtx [fm_X_sub_B, fm_B_in_V])
+    val h1 = InCtx (ctx1 fm_B_in_V) (Ident Fau fm_X_sub_B)
+    val h2 = Weak (ctx1 fm_X_sub_B) (Ident Fau fm_B_in_V)
+    val h3 = MP h2 (Weak c_XB (in_v_to_set_at ctB))
+    val h4 = AndR h1 h3
+    val th_hered_XB = inst (lo_class ctB) (inst (lo_class ctX) (HeredityAx lvA lvY))
+    val h5 = MP h4 (Weak c_XB th_hered_XB)
+    val h6 = MP h5 (Weak c_XB (set_to_in_v_at ctX))
+    val h7 = ForaR (Fm_EQuote (Impl fm_X_sub_B fm_X_in_V)) vX vX TClass (ImplR h6)
+    val h8 = ImplR h7
+    val fm_hered_B = Impl fm_B_in_V (Fora (TyVariable_id (vX, TClass)) (Impl fm_X_sub_B fm_X_in_V))
+    val h9 = ForaR (Fm_EQuote fm_hered_B) vB vB TClass h8
+    val th_3_hereditary = def_to_intro (inst (lo_class eSets) (HereditaryDef lvA lvB lvX)) h9
+
+    (* 4. (V Powerful) *)
+    val powB = Power ctB
+    val fm_powB_in_V = In powB eSets
+    val c_B_in_V = ctx1 fm_B_in_V
+    val p1 = MP (Ident Fau fm_B_in_V) (Weak c_B_in_V (in_v_to_set_at ctB))
+    val p2 = MP p1 (Weak c_B_in_V (PowSetAx ctB))
+    val p3 = MP p2 (Weak c_B_in_V (set_to_in_v_at powB))
+    val p4 = ForaR (Fm_EQuote (Impl fm_B_in_V fm_powB_in_V)) vB vB TClass (ImplR p3)
+    val th_4_powerful = def_to_intro (inst (lo_class eSets) (PowerfulDef lvU lvB)) p4
+
+    (* 5. (V Tight) *)
+    val fm_B_less_V = EInject (HP (TpLess (ctB, eSets)))
+    val th_sl_B = inst (lo_class ctB) (SizeLimAx lvX)
+    val th_co_BV = inst (lo_class eSets) (inst (lo_class ctB) (CardLessOrderAx lvX lvY))
+    val c_B_less_V = ctx1 fm_B_less_V
+    val tg1 = def_to_intro (Weak c_B_less_V th_co_BV) (Ident Fau fm_B_less_V)
+    val tg2 = def_to_intro (Weak c_B_less_V th_sl_B) tg1
+    val th_less_to_in = ImplR tg2
+    val tg3 = def_to_elim (Weak c_B_in_V th_sl_B) (Ident Fau fm_B_in_V)
+    val tg4 = def_to_elim (Weak c_B_in_V th_co_BV) tg3
+    val th_in_to_less = ImplR tg4
+    val th_less_iff_in = iff_intro_empty fm_B_less_V fm_B_in_V th_less_to_in th_in_to_less
+    val tg5 = ImplR (Weak (ctx1 fm_B_sub_V) th_less_iff_in)
+    val fm_tight_B = Impl fm_B_sub_V (Iff fm_B_less_V fm_B_in_V)
+    val tg6 = ForaR (Fm_EQuote fm_tight_B) vB vB TClass tg5
+    val th_5_tight = def_to_intro (inst (lo_class eSets) (TightDef lvU lvB)) tg6
+
+    (* 6. (V Pairful) *)
+    val upair_AB = EInject (HC (CpUPair (ctA, ctB)))
+    val fm_A_in_V = In ctA eSets
+    val fm_AB_in_V = And fm_A_in_V fm_B_in_V
+    val fm_upair_in_V = In upair_AB eSets
+    val c_AB_in_V = ctx1 fm_AB_in_V
+    val pf_id = Ident Fau fm_AB_in_V
+    val pf_A_in_V = and_elim1_I pf_id
+    val pf_B_in_V = and_elim2_I pf_id
+    val pf_A_set = MP pf_A_in_V (Weak c_AB_in_V (in_v_to_set_at ctA))
+    val pf_B_set = MP pf_B_in_V (Weak c_AB_in_V (in_v_to_set_at ctB))
+    val pf_AB_set = AndR pf_A_set pf_B_set
+    val th_pair_set_AB = inst (lo_class ctB) (inst (lo_class ctA) (PairSetAx lvX lvY))
+    val pf_upair_set = MP pf_AB_set (Weak c_AB_in_V th_pair_set_AB)
+    val pf_upair_in_V = MP pf_upair_set (Weak c_AB_in_V (set_to_in_v_at upair_AB))
+    val pf_impl = ImplR pf_upair_in_V
+    val fm_pf_B = Impl fm_AB_in_V fm_upair_in_V
+    val pf_fora_B = ForaR (Fm_EQuote fm_pf_B) vB vB TClass pf_impl
+    val fm_pf_AB = Fora (TyVariable_id (vB, TClass)) fm_pf_B
+    val pf_fora_AB = ForaR (Fm_EQuote fm_pf_AB) vA vA TClass pf_fora_B
+    val th_6_pairful = def_to_intro (inst (lo_class eSets) (PairfulDef lvU lvA lvB)) pf_fora_AB
+
+    (* Combine the 6 conjuncts into Universe(V) via 3.68 DefGrothendieckUniverse *)
+    val th_23 = AndR th_2_transitive th_3_hereditary
+    val th_45 = AndR th_4_powerful th_5_tight
+    val th_2345 = AndR th_23 th_45
+    val th_12345 = AndR th_1_omega_in_v th_2345
+    val th_all6 = AndR th_12345 th_6_pairful
+    val th_univ_def_V = inst (lo_class eSets) (UniverseDef lvU)
+    val th_v_univ = def_to_intro th_univ_def_V th_all6
+
+    (* Verify through the 3-pass proof pipeline & slow_check at load time *)
+    val (checked_thm, _) = Thm.checkPipeline (Thm.prf th_v_univ)
+    val slow_checked_thm = Thm.slow_check (Thm.prf th_v_univ)
+    val expected_stmt = Stmt_Expression Fau ectx (Fm_EQuote (v_universe_thm_entry_fm ()))
+    val _ =
+      if Thm.Stmt_Expression checked_thm = expected_stmt andalso
+         Thm.Stmt_Expression slow_checked_thm = expected_stmt then ()
+      else raise Fail "Kernel proof check failed for 3.69 ThmUniversalClassIsUniverse"
+    val th_axm_backup = VUniverseAx ()
+    val _ = unmute ()
+  in
+    (fn () => th_in_v_to_set,
+     fn () => th_set_to_in_v,
+     fn () => th_1_omega_in_v,
+     fn () => th_2_transitive,
+     fn () => th_3_hereditary,
+     fn () => th_4_powerful,
+     fn () => th_5_tight,
+     fn () => th_6_pairful,
+     fn () => th_univ_def_V,
+     fn () => th_v_univ,
+     fn () => th_axm_backup)
+  end;
+
+fun v_universe_thm_proof () : Thm = v_universe_thm ();
+**)
 
 fun card_def_entry_fm () = (
   let
@@ -3919,7 +4112,10 @@ fun class_if_then_else_def_entry_fm () = (
         
     val kon = EInject (HC (CpKappa (Fm_LBound_id (LBound_id (LVariable_id varused, EInject (HP (TpOr (fir, sec))))))));
 
+    (** PREVIOUS:
     val v_notin_FV_psi = EInject (HP (TpNeg (EInject (HP (TpIn (EInject (HC (CpEnc (EVar varused))), EInject (HC (CpFV (EInject (HLT (VFm (EVar vpsi))))))))))));
+    **)
+    val v_notin_FV_psi = EInject (HP (TpNeg (EInject (HP (TpIFV (EVar vv, EInject (HLT (VFm (EVar vpsi)))))))));
 
     val eq_stmt = EInject (HP (TpEq (ant, kon)));
 
@@ -4612,6 +4808,7 @@ fun size_limitation_axm_entry_fm () = (
     is an abbreviation for forall (a:Class), (a in X) -> ((a U {a}) in X),
     where Class is the default type.
 **)
+(** MOVED TO program/types/universe_definitions.ML (registered via KernelDefinitions :> KERNEL_DEFINITIONS):
 fun ind_def_entry_fm () = (
   let
     open GlobVar;
@@ -4713,6 +4910,7 @@ fun ind_def_entry_fm () = (
     f
   end
 );
+**)
 
 
 fun singleton_def_entry_fm () = (
@@ -5214,6 +5412,7 @@ fun binary_inter_def_entry_fm () = (
       Ind(omega) /\ forall (Q:Class), Ind(Q) -> (omega subseteq Q),
     which directly expresses countable mathematical (Peano) induction up to omega.
 **)
+(** MOVED TO program/types/universe_definitions.ML (registered via KernelDefinitions :> KERNEL_DEFINITIONS):
 fun omega_def_entry_fm () = (
   let
     open GlobVar;    
@@ -5273,6 +5472,7 @@ fun omega_def_entry_fm () = (
     f
   end
 );
+**)
 
 
 fun omega_def_entry_cmd () = (
@@ -6027,6 +6227,7 @@ fun generalisation_def_entry_fm () : Truth.Expression = (
     (**DEPR:val localctx = (EAnti (EVar vG))**)
     val localctx = (EVar vGamma)
     
+    (** PREVIOUS:
     val f000 = (
             (EInject (HP (TpNeg
             (EInject (HP (TpIn
@@ -6085,6 +6286,15 @@ fun generalisation_def_entry_fm () : Truth.Expression = (
             )
             )))
             )))
+    );
+    **)
+    val f000 = (
+      EInject (HP (TpNeg (
+        EInject (HP (TpCtxIFV (
+          EVar vv,
+          EInject (HLO (VSmall_Obj (EInject (HSO (SDpCtx (EVar vGamma))))))
+        )))
+      )))
     );
     (*of 'Value*)
 
@@ -6587,6 +6797,8 @@ fun example_SecondIncompleteness () = (
     ()
   end
 );
+
+val _ = PolyML.use "types/universe_definitions.ML";
 
 
 

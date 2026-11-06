@@ -253,7 +253,7 @@ val _ = print ("CONEC_STR=" ^ s_conec ^ "\\n");
         self.assertIn("INST_STR=", clean_out)
         self.assertIn("(∀(⦃v⦄:⟦A⟧)⟦𝛗⟧)→(let ⟦v⟧ = ⟦t⟧ in ⟦𝛗⟧)", clean_out)
         self.assertIn("GEN_STR=", clean_out)
-        self.assertIn("Enc(⦃v⦄)∈Ctx.FV(Γ)", clean_out)
+        self.assertIn("¬Ctx.IFV(v,Γ)", clean_out)
         self.assertIn("CONEC_STR=", clean_out)
         self.assertIn("(𝘍,[]⊢‹𝘍,Γ⊢𝛗›)→(𝘍,Γ⊢𝛗)", clean_out)
 
@@ -276,6 +276,7 @@ else
 val old_dir = OS.FileSys.getDir ();
 val _ = OS.FileSys.chDir "{REPO_ROOT / 'program'}";
 val _ = PolyML.use "newchecker.ML";
+val _ = PolyML.print_depth 0;
 val _ = OS.FileSys.chDir old_dir;
 
 val fTop = EInject (HP TpTop);
@@ -329,6 +330,29 @@ val _ = print "DEMO_NEWCHECKER_OK\\n";
         out = _run_poly_sml(sml)
         self.assertIn("DEMO_NEWCHECKER_OK", out)
         self.assertIn("Q.E.D.", out)
+
+    def test_v_universe_thm_3_69_kernel_proof_and_backup_axiom(self):
+        """Verify 3.69 #ThmUniversalClassIsUniverse is proven from other axioms via v_universe_thm_proof () and checked by Thm.checkPipeline and Thm.slow_check, with backup axiom VUniverseAx () retained."""
+        sml = f"""
+val old_dir = OS.FileSys.getDir ();
+val _ = OS.FileSys.chDir "{REPO_ROOT / 'program'}";
+val _ = PolyML.use "newchecker.ML";
+val _ = PolyML.print_depth 0;
+val _ = OS.FileSys.chDir old_dir;
+
+val th = v_universe_thm_proof ();
+val (checked_th, _) = Thm.checkPipeline (Thm.prf th);
+val slow_th = Thm.slow_check (Thm.prf th);
+val backup_ax = v_universe_axm_backup ();
+val (checked_ax, _) = Thm.checkPipeline (Thm.prf backup_ax);
+val _ = if Thm.Stmt_Expression checked_th = Thm.Stmt_Expression slow_th
+           andalso Thm.Stmt_Expression checked_th = Thm.Stmt_Expression checked_ax then
+  print ("V_UNIVERSE_3_69_PROVEN_OK: " ^ Thm_dStr checked_th ^ "\\n")
+else
+  raise Fail "3.69 ThmUniversalClassIsUniverse statement mismatch";
+"""
+        out = _run_poly_sml(sml)
+        self.assertIn("V_UNIVERSE_3_69_PROVEN_OK", out)
 
 
 if __name__ == "__main__":

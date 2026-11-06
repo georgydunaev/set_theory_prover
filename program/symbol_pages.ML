@@ -939,17 +939,23 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "(\240\157\152\141, [] \226\138\162 \240\157\155\153) \226\134\146 \226\159\166\240\157\155\153\226\159\167",
    [rel_entry "AxmSoundnessOfBaseTheory", rel_entry "DefMetaInstantiation", rel_entry "DefMetaGeneralisation", rel_entry "DefMetaConecessitation"]),
 
-  ("fv-op.html", "FV", "\\mathrm{FV}", "Free-Variables Metatheoretic Operator (FV, AST Constructor: CpFV)", "Functional Symbol (Metatheoretic Hygiene Operator)", "A.Expression \226\134\146 Class",
-   "Primitive metatheoretic operator <code>FV(e)</code> returning the class of encoded variable names occurring free in a syntactic expression <code>e : A.Expression</code> (such as <code>Fm</code> or <code>Class.Expression</code>) in the +1 meta-theory.",
-   "<p><strong>SML AST Constructor:</strong> <code>HC (CpFV of (UCol * 'a))</code> and <code>HC (CpCtxFV of 'Ctx_EXP)</code> in <code>Class_p</code> (<code>typetheory.ML:575-576</code>). Operates strictly on syntactic expressions (metalevel 1 side conditions), never on semantic <code>Class</code> or <code>Bool</code>.</p>",
-   "\194\172(Enc(x) \226\136\136 FV(\240\157\155\153:Fm))",
-   [rel_entry "DefClassConditional", rel_entry "RulGeneralisation", ("ffi-pred.html", "Free-For-Instantiation Predicate FFI"), ("nfv-pred.html", "Non-Free-Variable Guard NFV")]),
+  ("fv-op.html", "FV", "\\mathrm{FV}", "Type-Qualified Free-Variables Metatheoretic Operator (Fm.FV, Ctx.FV, ClassTerm.FV, AST Constructor: CpFV / CpCtxFV)", "Functional Symbol (Metatheoretic Hygiene Operator)", "A.Expression \226\134\146 Class",
+   "Type-qualified metatheoretic operator <code>Fm.FV(\240\157\155\153)</code>, <code>Ctx.FV(\206\147)</code>, <code>ClassTerm.FV(k)</code> returning the class of encoded variable names occurring free in a syntactic expression (note: the binary predicate <code>Fm.IFV(v, \240\157\155\153)</code> / <code>Ctx.IFV(v, \206\147)</code> is preferred over <code>x \226\136\136 Fm.FV(\240\157\155\153)</code>).",
+   "<p><strong>SML AST Constructor:</strong> <code>HC (CpFV of 'Large_Obj_Term_EXPRESSION)</code> and <code>HC (CpCtxFV of 'Ctx_EXPRESSION)</code> in <code>Class_p</code> (<code>typetheory.ML:599-600</code>). Operates strictly on syntactic expressions (metalevel 1 side conditions), never on semantic <code>Class</code> or <code>Bool</code>.</p>",
+   "Fm.FV(\240\157\155\153) , Ctx.FV(\206\147) , ClassTerm.FV(k)",
+   [rel_entry "DefClassConditional", rel_entry "DefMetaGeneralisation", ("ifv-pred.html", "Binary Free-Variable Predicate IFV (Fm.IFV / Ctx.IFV)"), ("ffi-pred.html", "Free-For-Instantiation Predicate FFI")]),
 
-  ("ffi-pred.html", "FFI", "\\mathrm{FFI}", "Free-For-Instantiation Hygiene Predicate (FFI, AST Constructor: TpFFI)", "Predicate Symbol (Metatheoretic Side-Condition Predicate)", "X.Expression \195\151 Variable \195\151 Fm \226\134\146 Bool",
-   "Metalevel-1 syntactic hygiene predicate <code>FFI((t:X.Expression), x, (\240\157\155\151:Fm))</code> asserting that no free variable of term expression <code>t</code> becomes captured when substituted for free occurrences of variable <code>x</code> in formula <code>\240\157\155\151 : Fm</code>.",
-   "<p><strong>SML AST Constructor:</strong> <code>HP (TpFFI of (UCol * 'a * 'Variable_EXP * 'Truth_Expression_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:683</code>).</p>",
-   "FFI((t:X.Expression), x, (\240\157\155\151:Fm))",
-   [rel_entry "RulForallInstantiation", rel_entry "RulExistsInstantiation", rel_entry "AxmMetaClassComprehension", ("fv-op.html", "Free Variables Operator FV")]),
+  ("ifv-pred.html", "IFV", "\\mathrm{IFV}", "Binary Free-Variable Occurrence Predicate (Fm.IFV, Ctx.IFV, ClassTerm.IFV, AST Constructor: TpIFV / TpCtxIFV)", "Predicate Symbol (Metatheoretic Side-Condition Predicate)", "Variable \195\151 A.Expression \226\134\146 Bool",
+   "Type-qualified binary syntactic hygiene predicate <code>Fm.IFV(v, \240\157\155\153)</code>, <code>Ctx.IFV(v, \206\147)</code>, <code>ClassTerm.IFV(v, k)</code> taking two arguments and asserting that variable <code>v</code> occurs free in the formula <code>\240\157\155\153</code>, context <code>\206\147</code>, or class term <code>k</code> (used instead of <code>x \226\136\136 Fm.FV(\240\157\155\153)</code>).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpIFV of ('Variable_EXPRESSION * 'TERM))</code> and <code>HP (TpCtxIFV of ('Variable_EXPRESSION * 'VALUE))</code> in <code>Truth_p</code> (<code>typetheory.ML:767-772</code>).</p>",
+   "(\194\172Fm.IFV(v, \240\157\155\153)) , (\194\172Ctx.IFV(v, \206\147))",
+   [rel_entry "DefClassConditional", rel_entry "DefMetaGeneralisation", ("fv-op.html", "Free Variables Operator FV"), ("ffi-pred.html", "Free-For-Instantiation Predicate FFI")]),
+
+  ("ffi-pred.html", "FFI", "\\mathrm{FFI}", "Type-Qualified Free-For-Instantiation Hygiene Predicate (Fm.FFI, ClassTerm.FFI, AST Constructor: TpFFI)", "Predicate Symbol (Metatheoretic Side-Condition Predicate)", "X.Expression \195\151 Variable \195\151 Fm \226\134\146 Bool",
+   "Metalevel-1 type-qualified syntactic hygiene predicate <code>Fm.FFI((t:X.Expression), x, \240\157\155\151)</code> (qualified by <code>Fm.</code> when its 3rd argument is a formula, or <code>ClassTerm.FFI</code> when its 3rd argument is a class term) asserting that no free variable of term expression <code>t</code> becomes captured when substituted for free occurrences of variable <code>x</code> in <code>\240\157\155\151</code>.",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpFFI of ('TERM * 'TERM * 'Variable_EXPRESSION))</code> in <code>Truth_p</code> (<code>typetheory.ML:760</code>).</p>",
+   "Fm.FFI((t:X.Expression), x, \240\157\155\151)",
+   [rel_entry "RulForallInstantiation", rel_entry "RulExistsInstantiation", rel_entry "AxmMetaClassComprehension", ("ifv-pred.html", "Binary Free-Variable Predicate IFV")]),
 
   ("nfv-pred.html", "NFV", "\\mathrm{NFV}", "Non-Free-Variable Hygiene Predicate (NFV, AST Constructor: TpNFV)", "Predicate Symbol (Metatheoretic Side-Condition Predicate)", "Type \195\151 Variable \195\151 Fm \226\134\146 Bool",
    "Metalevel-1 syntactic hygiene predicate <code>NFV(X, x, (\240\157\155\131:Fm))</code> asserting that variable <code>x</code> of sort <code>X</code> does not occur free in formula <code>\240\157\155\131 : Fm</code>.",
@@ -2132,9 +2138,11 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
     | "eval" =>
         "<strong>[Primitive Semantic Valuation] Natural-Language Definition:</strong> Type-expression and formula evaluation mapping <code>A:Type.Expression</code> to <code>eval(A):Type</code> and <code>\240\157\155\151:Fm</code> to <code>\226\159\166\240\157\155\151\226\159\167:Bool</code>."
     | "FV" =>
-        "<strong>[Primitive Syntactic Hygiene Operator] Natural-Language Definition:</strong> Returns the class of encoded free variables occurring unbound in a syntactic expression <code>e:A.Expression</code> (such as <code>Fm</code> or <code>Class.Expression</code>; never semantic <code>Bool</code>)."
+        "<strong>[Primitive Syntactic Hygiene Operator] Natural-Language Definition:</strong> Type-qualified operator (<code>Fm.FV</code>, <code>Ctx.FV</code>, <code>ClassTerm.FV</code>) returning the class of encoded free variables occurring unbound in a syntactic expression (note: the 2-argument predicate <code>Fm.IFV(x,\240\157\155\153)</code> is preferred over <code>x \226\136\136 Fm.FV(\240\157\155\153)</code>)."
+    | "IFV" =>
+        "<strong>[Primitive Syntactic Hygiene Predicate] Natural-Language Definition:</strong> Type-qualified 2-argument predicate (<code>Fm.IFV(x,\240\157\155\153)</code>, <code>Ctx.IFV(v,\206\147)</code>, <code>ClassTerm.IFV(x,k)</code>) asserting that a variable occurs free in a formula, context, or class term."
     | "FFI" =>
-        "<strong>[Primitive Syntactic Hygiene Predicate] Natural-Language Definition:</strong> <code>FFI((t:X.Expression),x,(\240\157\155\151:Fm))</code> (\226\128\156Free For Instantiation\226\128\157) holds iff no free variable of term expression <code>t</code> becomes bound when substituted for free occurrences of variable <code>x</code> in formula <code>\240\157\155\151:Fm</code>."
+        "<strong>[Primitive Syntactic Hygiene Predicate] Natural-Language Definition:</strong> Type-qualified 3-argument predicate <code>Fm.FFI((t:X.Expression),x,\240\157\155\151)</code> (\226\128\156Free For Instantiation\226\128\157) holding iff no free variable of term expression <code>t</code> becomes bound when substituted for free occurrences of variable <code>x</code> in formula <code>\240\157\155\151</code>."
     | "NFV" =>
         "<strong>[Primitive Syntactic Hygiene Predicate] Natural-Language Definition:</strong> <code>NFV(X,x,(\240\157\155\131:Fm))</code> asserts that variable <code>x</code> of sort <code>X</code> does not occur free in syntactic formula <code>\240\157\155\131:Fm</code>."
     | "Fresh" =>

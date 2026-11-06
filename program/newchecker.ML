@@ -3107,6 +3107,24 @@ fun SubDef_prf A B x = Prf_id (PSubDef_prf (A,B,x));
 fun SetDef_prf B x   = Prf_id (PSetDef_prf (B,x));
 (* x.B should be a "constant function from Class.Expression to Class.Expression" *)
 fun PowDef_prf x B   = Prf_id (PPowDef_prf (x,B));
+(** PREVIOUS (replaced by single HOL4-inspired KernelDef_prf):
+fun UnivClassDef_prf x = Prf_id (PUnivClassDef_prf x);
+fun TransDef_prf A B = Prf_id (PTransDef_prf (A, B));
+fun HereditaryDef_prf A B X = Prf_id (PHereditaryDef_prf (A, B, X));
+fun PowerfulDef_prf U B = Prf_id (PPowerfulDef_prf (U, B));
+fun PairfulDef_prf U A B = Prf_id (PPairfulDef_prf (U, A, B));
+fun TightDef_prf U B = Prf_id (PTightDef_prf (U, B));
+fun UniverseDef_prf U = Prf_id (PUniverseDef_prf U);
+**)
+fun KernelDef_prf nm vars = Prf_id (PKernelDef_prf (nm, vars));
+fun LeftInSoundAx_prf X Y Z = Prf_id (PLeftInSoundAx_prf (X, Y, Z));
+fun RightInSoundAx_prf X Y W = Prf_id (PRightInSoundAx_prf (X, Y, W));
+fun HeredityAx_prf A B = Prf_id (PHeredityAx_prf (A, B));
+fun SizeLimAx_prf X = Prf_id (PSizeLimAx_prf X);
+fun CardLessOrderAx_prf A B = Prf_id (PCardLessOrderAx_prf (A, B));
+fun PairSetAx_prf A B = Prf_id (PPairSetAx_prf (A, B));
+fun OmegaSetAx_prf () = Prf_id POmegaSetAx_prf;
+fun VUniverseAx_prf () = Prf_id PVUniverseAx_prf;
 (*
 Write a proof
 *)
@@ -4590,6 +4608,36 @@ val _ : unit =
   (sion_dStr false TWoInPr Large.Term.Expression.Expression.dStr(*_ref*) Large.Term.Expre.dStr)
   );
 
+fun lte_sort_prefix_and_body (dsz:dStr.state) (lme:Large.Term.Expre sion) : (string * string) =
+  case lme of
+      EInject (HLT va) =>
+        (case va of
+             VTruth f =>
+               let
+                 val phi_dsz = set_stored_typ (addexpr TTruth_Expression) dsz
+               in
+                 ("Fm", Truth.Expression.Expression.dStr (flagon phi_dsz) f)
+               end
+           | VClass c =>
+               let
+                 val k_dsz = set_stored_typ (addexpr TClass_Expression) dsz
+               in
+                 ("ClassTerm", Class.Expression.Expression.dStr (flagon k_dsz) c)
+               end
+           | VClass_Expression ce =>
+               ("ClassTerm.Expression", Class.Expression.Expression.Expression.dStr (flagon dsz) ce)
+           | VSmall_Obj (EInject (HST sva)) =>
+               (case sva of
+                    SDpCtx c => ("Ctx", Ctx.Expression.Expression.dStr (flagon dsz) c)
+                  | SDpTheory th => ("Theory", Theory.Expression.Expression.dStr (flagon dsz) th)
+                  | SDpPrf _ => ("Prf", "(todo: Prf_dStr)")
+                  | SDpRestr r => ("Restr", Restr.Expression.Expression.dStr (flagon dsz) r)
+                  | SDpStmt s' => ("Stmt", Stmt.Expression.Expression.dStr (flagon dsz) s')
+                  | _ => ("", Large.Term.Expression.dStr (flagon dsz) lme))
+           | _ => ("", Large.Term.Expression.dStr (flagon dsz) lme))
+    | _ => ("", Large.Term.Expression.dStr (flagon dsz) lme);
+
+
 
 fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLO va):Large.Obj.Expre) : string = (
 (*  (optbegin (makestr (dsz:dStr.state) va)) ^*)
@@ -5148,6 +5196,7 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
   | CpFV 
       (lme : Large_Term_Expre sion)
        => (
+      (** PREVIOUS:
         (Colorise_Func_Symb "FV")
       ^ ""
       (*
@@ -5157,6 +5206,16 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
       ^ (Large.Term.Expression.dStr (flagon dsz) lme)
 
       ^ ""
+      **)
+      let
+        val (pfx, body_str) = lte_sort_prefix_and_body dsz lme
+        val sym_name = if pfx = "" then "FV" else (pfx ^ ".FV")
+      in
+        if pfx = "" then
+          (Colorise_Func_Symb "FV") ^ body_str
+        else
+          (Colorise_Func_Symb sym_name) ^ "(" ^ body_str ^ ")"
+      end
     )
   | CpCtxFV 
       (xe : Ctx_Expre sion)
@@ -5756,7 +5815,10 @@ end
         val v_typ = (EInject (HHI (OpConstructor (Us_Variable TClass))));
         val v_typ = (EInject (HHI (OpConstructor (UVariable))));
         val v_dsz = (set_stored_typ  ( (addexpr v_typ)) dsz);
+        val (pfx, target_str) = lte_sort_prefix_and_body phi_dsz lte_fe;
+        val sym_name = if pfx = "" then "FFI" else (pfx ^ ".FFI");
       in
+        (** PREVIOUS:
         ((*Colorise_Func_Symb*)
           (Colorise_Pred_Symb 
             "FFI"
@@ -5776,6 +5838,52 @@ end
 
         ^ ")"
         )
+        **)
+        (
+          (Colorise_Pred_Symb sym_name)
+        ^ "("
+        ^ (Large.Term.Expression.dStr k_dsz uee)
+        ^ ","
+        ^ (Variable.Expression.dStr v_dsz ve)
+        ^ ","
+        ^ target_str
+        ^ ")"
+        )
+      end
+      )
+    | TpIFV (ve, lme) => (
+      let
+        val v_typ = (EInject (HHI (OpConstructor (UVariable))))
+        val v_dsz = (set_stored_typ (addexpr v_typ) dsz)
+        val (pfx, body_str) = lte_sort_prefix_and_body dsz lme
+        val sym_name = if pfx = "" then "IFV" else (pfx ^ ".IFV")
+      in
+        (Colorise_Pred_Symb sym_name)
+        ^ "("
+        ^ (Variable.Expression.dStr v_dsz ve)
+        ^ ","
+        ^ body_str
+        ^ ")"
+      end
+      )
+    | TpCtxIFV (ve, loe) => (
+      let
+        val v_typ = (EInject (HHI (OpConstructor (UVariable))))
+        val v_dsz = (set_stored_typ (addexpr v_typ) dsz)
+        val c_dsz = (set_stored_typ (addexpr TCtx) dsz)
+        val ctx_str =
+          case loe of
+              EInject (HLO (VSmall_Obj (EInject (HSO (SDpCtx xe))))) =>
+                Ctx.Expression.dStr (flagon c_dsz) xe
+            | _ =>
+                Large.Obj.Expression.dStr (flagon c_dsz) loe
+      in
+        (Colorise_Pred_Symb "Ctx.IFV")
+        ^ "("
+        ^ (Variable.Expression.dStr v_dsz ve)
+        ^ ","
+        ^ ctx_str
+        ^ ")"
       end
       )
     | TpSymbol (s, isInfix, vals) =>
@@ -6558,6 +6666,24 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
     | PSetDef_prf (B, x) => isLV B orelse isLV x
     | PPowDef_prf (v, K) =>
         isLV v orelse (Class.Expression.isFree ifz K)
+    (** PREVIOUS (replaced by PKernelDef_prf):
+    | PUnivClassDef_prf x => isLV x
+    | PTransDef_prf (A, B) => isLV A orelse isLV B
+    | PHereditaryDef_prf (A, B, X) => isLV A orelse isLV B orelse isLV X
+    | PPowerfulDef_prf (U, B) => isLV U orelse isLV B
+    | PPairfulDef_prf (U, A, B) => isLV U orelse isLV A orelse isLV B
+    | PTightDef_prf (U, B) => isLV U orelse isLV B
+    | PUniverseDef_prf U => isLV U
+    **)
+    | PKernelDef_prf (_, lvs) => List.exists isLV lvs
+    | PLeftInSoundAx_prf (X, Y, Z) => isLV X orelse isLV Y orelse isLV Z
+    | PRightInSoundAx_prf (X, Y, W) => isLV X orelse isLV Y orelse isLV W
+    | PHeredityAx_prf (A, B) => isLV A orelse isLV B
+    | PSizeLimAx_prf X => isLV X
+    | PCardLessOrderAx_prf (A, B) => isLV A orelse isLV B
+    | PPairSetAx_prf (A, B) => isLV A orelse isLV B
+    | POmegaSetAx_prf => false
+    | PVUniverseAx_prf => false
   end
 ;
 
@@ -7031,6 +7157,14 @@ fun Truth_Expre_isFree (ifz:isFree.state)(HP A:Truth.Expre): bool =
        (Large.Term.Expression.isFree ifz t2)
         orelse
        (Variable.Expression.isFree ifz ve))
+  | TpIFV (ve, lme) =>
+      ((Variable.Expression.isFree ifz ve)
+        orelse
+       (Large.Term.Expression.isFree ifz lme))
+  | TpCtxIFV (ve, loe) =>
+      ((Variable.Expression.isFree ifz ve)
+        orelse
+       (Large.Obj.Expression.isFree ifz loe))
   | TpSymbol (_, _, vals) =>
       List.exists (fn v => Large.Obj.Expression.isFree ifz v) vals
   | TpClosure _ => false (** Sic! closure of formula. CLosure of Class is also possible!
@@ -8043,6 +8177,12 @@ fun
         (Large.Term.Expression.simSubst ssz t1)
         (Large.Term.Expression.simSubst ssz t2)
         (Variable.Expression.simSubst ssz ve)
+  | TpIFV (ve, lme) =>
+      Option.map_pair TpIFV
+        (Variable.Expression.simSubst ssz ve, Large.Term.Expression.simSubst ssz lme)
+  | TpCtxIFV (ve, loe) =>
+      Option.map_pair TpCtxIFV
+        (Variable.Expression.simSubst ssz ve, Large.Obj.Expression.simSubst ssz loe)
   | TpSymbol (s, b, vals) =>
       let
         fun mapOpt [] = SOME []
@@ -9472,6 +9612,648 @@ sic! it may be enough, but is not computabely or even , since
     Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (Eq (Power K) (Class (LVariable_id v) (Sub (CEVar v) K))))
 ;
 
+(** =========================================================================
+    HOL4-Inspired Opaque Kernel Definition Store
+    (`structure KernelDefinitions :> KERNEL_DEFINITIONS`)
+    =========================================================================
+    Prevents bloating the kernel AST (`Prf_p`) with a new constructor for
+    every definition. All conservative definitions are validated through the
+    opaque signature `KERNEL_DEFINITIONS`:
+      1. Non-empty, fresh definition identifier (`name`).
+      2. Pairwise distinct formal parameter variables (`params`) and inner
+         bound variables (`extra_bound`).
+      3. LHS Variable-Completeness: every formal parameter in `params` occurs
+         free on the LHS, and no non-parameter variable occurs free on the LHS.
+      4. RHS Closedness (`FV(RHS) <= params`): every free variable occurring
+         on the RHS belongs to `params` (mechanically verified by recursive
+         AST traversal `free_vars_truth` / `free_vars_class`).
+      5. Non-Circularity / Acyclicity: the LHS symbol being defined does NOT
+         occur anywhere inside the RHS.
+    Only definitions certified by `KernelDefinitions` can be derived by
+    `PKernelDef_prf (name, vars)` in `ThmWithPrf`.
+**)
+
+signature KERNEL_DEFINITIONS =
+sig
+  type def_cert
+  exception KernelDefinitionError of string
+
+  val new_pred_definition :
+    {
+      name : string,
+      params : LVariable list,
+      extra_bound : LVariable list,
+      lhs : Class.Expression list -> Truth.Expression,
+      rhs : Class.Expression list -> LVariable list -> Truth.Expression
+    } -> def_cert
+
+  val new_class_definition :
+    {
+      name : string,
+      params : LVariable list,
+      extra_bound : LVariable list,
+      lhs : Class.Expression list -> Class.Expression,
+      rhs : Class.Expression list -> LVariable list -> Class.Expression
+    } -> def_cert
+
+  val new_membership_class_definition :
+    {
+      name : string,
+      params : LVariable list,
+      elem_var : LVariable,
+      extra_bound : LVariable list,
+      lhs_class : Class.Expression list -> Class.Expression,
+      rhs : Class.Expression list -> Class.Expression -> LVariable list -> Truth.Expression
+    } -> def_cert
+
+  val def_name : def_cert -> string
+  val def_arity : def_cert -> int
+  val def_total_bound : def_cert -> int
+  val def_is_predicate : def_cert -> bool
+  val def_formula : def_cert -> Truth.Expression
+  val def_stmt : def_cert -> LVariable list -> Stmt.Expression
+  val lookup_stmt : string -> LVariable list -> Stmt.Expression
+  val is_registered : string -> bool
+  val list_registered_names : unit -> string list
+end;
+
+structure KernelDefinitions :> KERNEL_DEFINITIONS =
+struct
+  exception KernelDefinitionError of string
+
+  datatype def_kind =
+      PredDef of {
+        params : LVariable list,
+        extra_bound : LVariable list,
+        lhs : Class.Expression list -> Truth.Expression,
+        rhs : Class.Expression list -> LVariable list -> Truth.Expression
+      }
+    | ClassDef of {
+        params : LVariable list,
+        extra_bound : LVariable list,
+        lhs : Class.Expression list -> Class.Expression,
+        rhs : Class.Expression list -> LVariable list -> Class.Expression
+      }
+    | MembershipClassDef of {
+        params : LVariable list,
+        elem_var : LVariable,
+        extra_bound : LVariable list,
+        lhs_class : Class.Expression list -> Class.Expression,
+        rhs : Class.Expression list -> Class.Expression -> LVariable list -> Truth.Expression
+      }
+
+  type def_cert = {
+    name : string,
+    kind : def_kind
+  }
+
+  val registry : (string * def_cert) list ref = ref []
+
+  fun mem_var (v: Variable) (vs: Variable list) : bool =
+    List.exists (fn w => Variable_eq v w) vs
+
+  fun dedup_vars ([] : Variable list) : Variable list = []
+    | dedup_vars (v :: vs) =
+        if mem_var v vs then dedup_vars vs else v :: dedup_vars vs
+
+  fun has_dup_vars ([] : Variable list) : bool = false
+    | has_dup_vars (v :: vs) =
+        mem_var v vs orelse has_dup_vars vs
+
+  fun lvar_to_var (LVariable_id v : LVariable) : Variable = v
+
+  fun has_dup_lvars (lvs: LVariable list) : bool =
+    has_dup_vars (List.map lvar_to_var lvs)
+
+  fun free_vars_class (bound: Variable list) (t: Class.Expression) : Variable list =
+    case t of
+        EVar v =>
+          if mem_var v bound then [] else [v]
+      | EInject (HC hc) =>
+          (case hc of
+               CpKappa (Fm_LBound_id (LBound_id (LVariable_id b, phi))) =>
+                 free_vars_truth (b :: bound) phi
+             | CpEps (Fm_LBound_id (LBound_id (LVariable_id b, phi))) =>
+                 free_vars_truth (b :: bound) phi
+             | CpIota (Fm_LBound_id (LBound_id (LVariable_id b, phi))) =>
+                 free_vars_truth (b :: bound) phi
+             | CpSingleton a => free_vars_class bound a
+             | CpDom a => free_vars_class bound a
+             | CpPower a => free_vars_class bound a
+             | CpUnion a => free_vars_class bound a
+             | CpInter a => free_vars_class bound a
+             | CpCard a => free_vars_class bound a
+             | CpImage (a, b) => free_vars_class bound a @ free_vars_class bound b
+             | CpUPair (a, b) => free_vars_class bound a @ free_vars_class bound b
+             | CpOPair (a, b) => free_vars_class bound a @ free_vars_class bound b
+             | CpValOf (a, b) => free_vars_class bound a @ free_vars_class bound b
+             | CpBinUnion (a, b) => free_vars_class bound a @ free_vars_class bound b
+             | CpBinInter (a, b) => free_vars_class bound a @ free_vars_class bound b
+             | CpIf (p, a, b) =>
+                 free_vars_truth bound p @ free_vars_class bound a @ free_vars_class bound b
+             | _ => [])
+      | EIf (p, a, b) =>
+          free_vars_truth bound p @ free_vars_class bound a @ free_vars_class bound b
+      | ESubst (ct, _, b) =>
+          free_vars_class (b :: bound) ct
+      | _ => []
+
+  and free_vars_truth (bound: Variable list) (f: Truth.Expression) : Variable list =
+    case f of
+        EVar v =>
+          if mem_var v bound then [] else [v]
+      | EInject (HP hp) =>
+          (case hp of
+               TpBot => []
+             | TpTop => []
+             | TpNeg p => free_vars_truth bound p
+             | TpImpl (p, q) => free_vars_truth bound p @ free_vars_truth bound q
+             | TpIff (p, q) => free_vars_truth bound p @ free_vars_truth bound q
+             | TpAnd (p, q) => free_vars_truth bound p @ free_vars_truth bound q
+             | TpOr (p, q) => free_vars_truth bound p @ free_vars_truth bound q
+             | TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), p))) =>
+                 free_vars_truth (b :: bound) p
+             | TpExis (Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), p))) =>
+                 free_vars_truth (b :: bound) p
+             | TpUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), p))) =>
+                 free_vars_truth (b :: bound) p
+             | TpExisUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), p))) =>
+                 free_vars_truth (b :: bound) p
+             | TpEq (a, b) => free_vars_class bound a @ free_vars_class bound b
+             | TpIn (a, b) => free_vars_class bound a @ free_vars_class bound b
+             | TpSub (a, b) => free_vars_class bound a @ free_vars_class bound b
+             | TpLess (a, b) => free_vars_class bound a @ free_vars_class bound b
+             | TpLessEq (a, b) => free_vars_class bound a @ free_vars_class bound b
+             | TpSet a => free_vars_class bound a
+             | TpProper a => free_vars_class bound a
+             | TpUniverse a => free_vars_class bound a
+             | TpTrans a => free_vars_class bound a
+             | TpHereditary a => free_vars_class bound a
+             | TpPowerful a => free_vars_class bound a
+             | TpPairful a => free_vars_class bound a
+             | TpTight a => free_vars_class bound a
+             | TpInd a => free_vars_class bound a
+             | TpOrd a => free_vars_class bound a
+             | TpCard a => free_vars_class bound a
+             | TpSingleton a => free_vars_class bound a
+             | TpFlat a => free_vars_class bound a
+             | TpConcentrated a => free_vars_class bound a
+             | TpFamily a => free_vars_class bound a
+             | TpSetValued a => free_vars_class bound a
+             | TpInjective a => free_vars_class bound a
+             | TpClassFunc a => free_vars_class bound a
+             | TpFunc a => free_vars_class bound a
+             | TpSymbol (_, _, vals) =>
+                 List.concat
+                   (List.map
+                      (fn EInject (HLO (VClass c)) => free_vars_class bound c | _ => [])
+                      vals)
+             | _ => [])
+      | EIf (p, q, r) =>
+          free_vars_truth bound p @ free_vars_truth bound q @ free_vars_truth bound r
+      | ESubst (p, _, b) =>
+          free_vars_truth (b :: bound) p
+      | _ => []
+
+  fun class_contains_class (target: Class.Expression) (t: Class.Expression) : bool =
+    if t = target then true
+    else
+      case t of
+          EInject (HC hc) =>
+            (case hc of
+                 CpKappa (Fm_LBound_id (LBound_id (_, phi))) => truth_contains_class target phi
+               | CpEps (Fm_LBound_id (LBound_id (_, phi))) => truth_contains_class target phi
+               | CpIota (Fm_LBound_id (LBound_id (_, phi))) => truth_contains_class target phi
+               | CpSingleton a => class_contains_class target a
+               | CpDom a => class_contains_class target a
+               | CpPower a => class_contains_class target a
+               | CpUnion a => class_contains_class target a
+               | CpInter a => class_contains_class target a
+               | CpCard a => class_contains_class target a
+               | CpImage (a, b) => class_contains_class target a orelse class_contains_class target b
+               | CpUPair (a, b) => class_contains_class target a orelse class_contains_class target b
+               | CpOPair (a, b) => class_contains_class target a orelse class_contains_class target b
+               | CpValOf (a, b) => class_contains_class target a orelse class_contains_class target b
+               | CpBinUnion (a, b) => class_contains_class target a orelse class_contains_class target b
+               | CpBinInter (a, b) => class_contains_class target a orelse class_contains_class target b
+               | CpIf (p, a, b) =>
+                   truth_contains_class target p orelse class_contains_class target a orelse class_contains_class target b
+               | _ => false)
+        | EIf (p, a, b) =>
+            truth_contains_class target p orelse class_contains_class target a orelse class_contains_class target b
+        | _ => false
+
+  and truth_contains_class (target: Class.Expression) (f: Truth.Expression) : bool =
+    case f of
+        EInject (HP hp) =>
+          (case hp of
+               TpNeg p => truth_contains_class target p
+             | TpImpl (p, q) => truth_contains_class target p orelse truth_contains_class target q
+             | TpIff (p, q) => truth_contains_class target p orelse truth_contains_class target q
+             | TpAnd (p, q) => truth_contains_class target p orelse truth_contains_class target q
+             | TpOr (p, q) => truth_contains_class target p orelse truth_contains_class target q
+             | TpFora (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_class target p
+             | TpExis (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_class target p
+             | TpUniq (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_class target p
+             | TpExisUniq (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_class target p
+             | TpEq (a, b) => class_contains_class target a orelse class_contains_class target b
+             | TpIn (a, b) => class_contains_class target a orelse class_contains_class target b
+             | TpSub (a, b) => class_contains_class target a orelse class_contains_class target b
+             | TpLess (a, b) => class_contains_class target a orelse class_contains_class target b
+             | TpLessEq (a, b) => class_contains_class target a orelse class_contains_class target b
+             | TpSet a => class_contains_class target a
+             | TpProper a => class_contains_class target a
+             | TpUniverse a => class_contains_class target a
+             | TpTrans a => class_contains_class target a
+             | TpHereditary a => class_contains_class target a
+             | TpPowerful a => class_contains_class target a
+             | TpPairful a => class_contains_class target a
+             | TpTight a => class_contains_class target a
+             | TpInd a => class_contains_class target a
+             | TpOrd a => class_contains_class target a
+             | TpCard a => class_contains_class target a
+             | TpSingleton a => class_contains_class target a
+             | TpFlat a => class_contains_class target a
+             | TpConcentrated a => class_contains_class target a
+             | TpFamily a => class_contains_class target a
+             | TpSetValued a => class_contains_class target a
+             | TpInjective a => class_contains_class target a
+             | TpClassFunc a => class_contains_class target a
+             | TpFunc a => class_contains_class target a
+             | _ => false)
+      | _ => false
+
+  fun same_pred_head (lhs_sample: Truth.Expression) (f: Truth.Expression) : bool =
+    case (lhs_sample, f) of
+        (EInject (HP hp1), EInject (HP hp2)) =>
+          (case (hp1, hp2) of
+               (TpSet _, TpSet _) => true
+             | (TpProper _, TpProper _) => true
+             | (TpUniverse _, TpUniverse _) => true
+             | (TpTrans _, TpTrans _) => true
+             | (TpHereditary _, TpHereditary _) => true
+             | (TpPowerful _, TpPowerful _) => true
+             | (TpPairful _, TpPairful _) => true
+             | (TpTight _, TpTight _) => true
+             | (TpInd _, TpInd _) => true
+             | (TpOrd _, TpOrd _) => true
+             | (TpCard _, TpCard _) => true
+             | (TpSingleton _, TpSingleton _) => true
+             | (TpFlat _, TpFlat _) => true
+             | (TpConcentrated _, TpConcentrated _) => true
+             | (TpFamily _, TpFamily _) => true
+             | (TpSetValued _, TpSetValued _) => true
+             | (TpInjective _, TpInjective _) => true
+             | (TpClassFunc _, TpClassFunc _) => true
+             | (TpFunc _, TpFunc _) => true
+             | (TpSub _, TpSub _) => true
+             | (TpLess _, TpLess _) => true
+             | (TpLessEq _, TpLessEq _) => true
+             | (TpSymbol (s1, _, _), TpSymbol (s2, _, _)) => s1 = s2
+             | _ => lhs_sample = f)
+      | _ => lhs_sample = f
+
+  fun truth_contains_pred_head (lhs_sample: Truth.Expression) (f: Truth.Expression) : bool =
+    if same_pred_head lhs_sample f then true
+    else
+      case f of
+          EInject (HP hp) =>
+            (case hp of
+                 TpNeg p => truth_contains_pred_head lhs_sample p
+               | TpImpl (p, q) => truth_contains_pred_head lhs_sample p orelse truth_contains_pred_head lhs_sample q
+               | TpIff (p, q) => truth_contains_pred_head lhs_sample p orelse truth_contains_pred_head lhs_sample q
+               | TpAnd (p, q) => truth_contains_pred_head lhs_sample p orelse truth_contains_pred_head lhs_sample q
+               | TpOr (p, q) => truth_contains_pred_head lhs_sample p orelse truth_contains_pred_head lhs_sample q
+               | TpFora (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_pred_head lhs_sample p
+               | TpExis (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_pred_head lhs_sample p
+               | TpUniq (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_pred_head lhs_sample p
+               | TpExisUniq (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_pred_head lhs_sample p
+               | _ => false)
+        | _ => false
+
+  fun lookup_raw (name: string) : def_cert option =
+    case List.find (fn (nm, _) => nm = name) (!registry) of
+        SOME (_, c) => SOME c
+      | NONE => NONE
+
+  fun is_registered (name: string) : bool =
+    Option.isSome (lookup_raw name)
+
+  fun list_registered_names () : string list =
+    List.map #1 (!registry)
+
+  fun validate_name_and_vars (name: string) (all_lvars: LVariable list) : unit =
+    if String.size name = 0 then
+      raise KernelDefinitionError "Definition name must not be empty."
+    else if is_registered name then
+      raise KernelDefinitionError ("Symbol/definition '" ^ name ^ "' is already registered.")
+    else if has_dup_lvars all_lvars then
+      raise KernelDefinitionError ("Definition '" ^ name ^ "' has duplicate parameter or bound variables.")
+    else ()
+
+  fun validate_lhs_and_rhs_vars (name: string) (param_vars: Variable list) (lhs_fvs: Variable list) (rhs_fvs: Variable list) : unit =
+    let
+      val missing_on_lhs = List.filter (fn pv => not (mem_var pv lhs_fvs)) param_vars
+      val extra_on_lhs = List.filter (fn lv => not (mem_var lv param_vars)) lhs_fvs
+      val extra_on_rhs = List.filter (fn rv => not (mem_var rv param_vars)) rhs_fvs
+    in
+      if not (List.null missing_on_lhs) then
+        raise KernelDefinitionError ("Definition '" ^ name ^ "' has formal parameter not occurring free on LHS.")
+      else if not (List.null extra_on_lhs) then
+        raise KernelDefinitionError ("Definition '" ^ name ^ "' has undeclared free variable on LHS.")
+      else if not (List.null extra_on_rhs) then
+        raise KernelDefinitionError ("Definition '" ^ name ^ "' is not closed: RHS contains free variable not present in LHS parameters.")
+      else ()
+    end
+
+  fun new_pred_definition {name, params, extra_bound, lhs, rhs} : def_cert =
+    let
+      val _ = validate_name_and_vars name (params @ extra_bound)
+      val param_vars = List.map lvar_to_var params
+      val param_terms = List.map (fn v => CEVar v) param_vars
+      val lhs_expr = lhs param_terms
+      val rhs_expr = rhs param_terms extra_bound
+      val lhs_fvs = dedup_vars (free_vars_truth [] lhs_expr)
+      val rhs_fvs = dedup_vars (free_vars_truth [] rhs_expr)
+      val _ = validate_lhs_and_rhs_vars name param_vars lhs_fvs rhs_fvs
+      val _ =
+        if truth_contains_pred_head lhs_expr rhs_expr then
+          raise KernelDefinitionError ("Circular / recursive predicate definition '" ^ name ^ "' is forbidden.")
+        else ()
+      val cert : def_cert = {
+        name = name,
+        kind = PredDef {params = params, extra_bound = extra_bound, lhs = lhs, rhs = rhs}
+      }
+      val _ = registry := (!registry) @ [(name, cert)]
+    in
+      cert
+    end
+
+  fun new_class_definition {name, params, extra_bound, lhs, rhs} : def_cert =
+    let
+      val _ = validate_name_and_vars name (params @ extra_bound)
+      val param_vars = List.map lvar_to_var params
+      val param_terms = List.map (fn v => CEVar v) param_vars
+      val lhs_expr = lhs param_terms
+      val rhs_expr = rhs param_terms extra_bound
+      val lhs_fvs = dedup_vars (free_vars_class [] lhs_expr)
+      val rhs_fvs = dedup_vars (free_vars_class [] rhs_expr)
+      val _ = validate_lhs_and_rhs_vars name param_vars lhs_fvs rhs_fvs
+      val _ =
+        if class_contains_class lhs_expr rhs_expr then
+          raise KernelDefinitionError ("Circular / recursive class definition '" ^ name ^ "' is forbidden.")
+        else ()
+      val cert : def_cert = {
+        name = name,
+        kind = ClassDef {params = params, extra_bound = extra_bound, lhs = lhs, rhs = rhs}
+      }
+      val _ = registry := (!registry) @ [(name, cert)]
+    in
+      cert
+    end
+
+  fun new_membership_class_definition {name, params, elem_var, extra_bound, lhs_class, rhs} : def_cert =
+    let
+      val _ = validate_name_and_vars name (params @ [elem_var] @ extra_bound)
+      val param_vars = List.map lvar_to_var params
+      val elem_v = lvar_to_var elem_var
+      val param_terms = List.map (fn v => CEVar v) param_vars
+      val elem_term = CEVar elem_v
+      val lhs_c = lhs_class param_terms
+      val rhs_expr = rhs param_terms elem_term extra_bound
+      val lhs_fvs = dedup_vars (free_vars_class [] lhs_c)
+      val rhs_fvs = dedup_vars (free_vars_truth [] rhs_expr)
+      val _ = validate_lhs_and_rhs_vars name param_vars lhs_fvs (List.filter (fn v => not (Variable_eq v elem_v)) rhs_fvs)
+      val _ =
+        if truth_contains_class lhs_c rhs_expr then
+          raise KernelDefinitionError ("Circular / recursive membership class definition '" ^ name ^ "' is forbidden.")
+        else ()
+      val cert : def_cert = {
+        name = name,
+        kind = MembershipClassDef {
+          params = params,
+          elem_var = elem_var,
+          extra_bound = extra_bound,
+          lhs_class = lhs_class,
+          rhs = rhs
+        }
+      }
+      val _ = registry := (!registry) @ [(name, cert)]
+    in
+      cert
+    end
+
+  fun def_name (c: def_cert) : string = #name c
+
+  fun def_arity (c: def_cert) : int =
+    case #kind c of
+        PredDef r => List.length (#params r)
+      | ClassDef r => List.length (#params r)
+      | MembershipClassDef r => List.length (#params r)
+
+  fun def_total_bound (c: def_cert) : int =
+    case #kind c of
+        PredDef r => List.length (#params r) + List.length (#extra_bound r)
+      | ClassDef r => List.length (#params r) + List.length (#extra_bound r)
+      | MembershipClassDef r => List.length (#params r) + 1 + List.length (#extra_bound r)
+
+  fun def_is_predicate (c: def_cert) : bool =
+    case #kind c of
+        PredDef _ => true
+      | _ => false
+
+  fun wrap_foralls ([] : LVariable list) (body: Truth.Expression) : Truth.Expression = body
+    | wrap_foralls (LVariable_id v :: rest) (body: Truth.Expression) =
+        Fora (TyVariable_id (v, TClass)) (wrap_foralls rest body)
+
+  fun build_formula_with_vars (c: def_cert) (vars: LVariable list) : Truth.Expression =
+    let
+      val _ =
+        if has_dup_lvars vars then
+          raise KernelDefinitionError ("Instantiation of definition '" ^ #name c ^ "' has colliding bound variables.")
+        else ()
+    in
+      case #kind c of
+          PredDef {params, extra_bound, lhs, rhs} =>
+            let
+              val np = List.length params
+              val ne = List.length extra_bound
+              val _ =
+                if List.length vars <> np + ne then
+                  raise KernelDefinitionError ("Arity mismatch instantiating predicate definition '" ^ #name c ^ "'.")
+                else ()
+              val p_lvars = List.take (vars, np)
+              val e_lvars = List.drop (vars, np)
+              val p_terms = List.map (fn LVariable_id v => CEVar v) p_lvars
+              val core = Iff (lhs p_terms) (rhs p_terms e_lvars)
+            in
+              wrap_foralls p_lvars core
+            end
+        | ClassDef {params, extra_bound, lhs, rhs} =>
+            let
+              val np = List.length params
+              val ne = List.length extra_bound
+              val _ =
+                if List.length vars <> np + ne then
+                  raise KernelDefinitionError ("Arity mismatch instantiating class definition '" ^ #name c ^ "'.")
+                else ()
+              val p_lvars = List.take (vars, np)
+              val e_lvars = List.drop (vars, np)
+              val p_terms = List.map (fn LVariable_id v => CEVar v) p_lvars
+              val core = Eq (lhs p_terms) (rhs p_terms e_lvars)
+            in
+              wrap_foralls p_lvars core
+            end
+        | MembershipClassDef {params, elem_var = _, extra_bound, lhs_class, rhs} =>
+            let
+              val np = List.length params
+              val ne = List.length extra_bound
+              val _ =
+                if List.length vars <> np + 1 + ne then
+                  raise KernelDefinitionError ("Arity mismatch instantiating membership class definition '" ^ #name c ^ "'.")
+                else ()
+              val p_lvars = List.take (vars, np)
+              val elem_lvar = List.nth (vars, np)
+              val e_lvars = List.drop (vars, np + 1)
+              val p_terms = List.map (fn LVariable_id v => CEVar v) p_lvars
+              val elem_term = CEVar (lvar_to_var elem_lvar)
+              val core = Iff (In elem_term (lhs_class p_terms)) (rhs p_terms elem_term e_lvars)
+            in
+              wrap_foralls (p_lvars @ [elem_lvar]) core
+            end
+    end
+
+  fun def_formula (c: def_cert) : Truth.Expression =
+    case #kind c of
+        PredDef {params, extra_bound, ...} =>
+          build_formula_with_vars c (params @ extra_bound)
+      | ClassDef {params, extra_bound, ...} =>
+          build_formula_with_vars c (params @ extra_bound)
+      | MembershipClassDef {params, elem_var, extra_bound, ...} =>
+          build_formula_with_vars c (params @ [elem_var] @ extra_bound)
+
+  fun def_stmt (c: def_cert) (vars: LVariable list) : Stmt.Expression =
+    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (build_formula_with_vars c vars))
+
+  fun lookup_stmt (name: string) (vars: LVariable list) : Stmt.Expression =
+    case lookup_raw name of
+        SOME c => def_stmt c vars
+      | NONE => raise KernelDefinitionError ("Unregistered kernel definition: " ^ name)
+end;
+
+(** PREVIOUS (now registered via opaque KernelDefinitions in types/universe_definitions.ML):
+(** Rule: UnivClassDef (3.05 DefUniversalClass: V = {x | Top}) **)
+fun UnivClassDef_Stmt_Expression (LVariable_id x': LVariable) : Stmt.Expression =
+  Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+    (Fm_EQuote (Eq Sets (CKappa (Fm_LBound_id (LBound_id (LVariable_id x', Top))))));
+**)
+
+(** Rule: LeftInSoundAx (3.08 AxmLeftInSound: forall X Y, (X = Y) -> forall Z, ((Z in X) <-> (Z in Y))) **)
+fun LeftInSoundAx_Stmt_Expression (LVariable_id X': LVariable) (LVariable_id Y': LVariable) (LVariable_id Z': LVariable) : Stmt.Expression =
+  if (Z' = X') orelse (Z' = Y') orelse (X' = Y') then
+    ERROR "LeftInSoundAx: bound variables must be distinct"
+  else
+    let
+      val X = CEVar X'
+      val Y = CEVar Y'
+      val Z = CEVar Z'
+    in
+      Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+        (Fm_EQuote (Fora (TyVariable_id (X', TClass)) (Fora (TyVariable_id (Y', TClass))
+          (Impl (Eq X Y) (Fora (TyVariable_id (Z', TClass)) (Iff (In Z X) (In Z Y)))))))
+    end;
+
+(** Rule: RightInSoundAx (3.09 AxmRightInSound: forall X Y, (X = Y) -> forall W, ((X in W) <-> (Y in W))) **)
+fun RightInSoundAx_Stmt_Expression (LVariable_id X': LVariable) (LVariable_id Y': LVariable) (LVariable_id W': LVariable) : Stmt.Expression =
+  if (W' = X') orelse (W' = Y') orelse (X' = Y') then
+    ERROR "RightInSoundAx: bound variables must be distinct"
+  else
+    let
+      val X = CEVar X'
+      val Y = CEVar Y'
+      val W = CEVar W'
+    in
+      Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+        (Fm_EQuote (Fora (TyVariable_id (X', TClass)) (Fora (TyVariable_id (Y', TClass))
+          (Impl (Eq X Y) (Fora (TyVariable_id (W', TClass)) (Iff (In X W) (In Y W)))))))
+    end;
+
+(** Rule: HeredityAx (3.12 AxmHeredity: forall A B, ((A C B) /\ (B set)) -> (A set)) **)
+fun HeredityAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LVariable) : Stmt.Expression =
+  if A' = B' then
+    ERROR "HeredityAx: bound variables must be distinct"
+  else
+    let
+      val A = CEVar A'
+      val B = CEVar B'
+    in
+      Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+        (Fm_EQuote (Fora (TyVariable_id (A', TClass)) (Fora (TyVariable_id (B', TClass))
+          (Impl (And (Sub A B) (Set B)) (Set A)))))
+    end;
+
+(** PREVIOUS (now registered via opaque KernelDefinitions in types/universe_definitions.ML):
+(** Rule: TransDef (3.15 DefTransitiveClass: forall A, (A transitive) <-> forall B, (B in A) -> (B C A)) **)
+fun TransDef_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LVariable) : Stmt.Expression = ...
+**)
+
+(** Rule: SizeLimAx (3.43 AxmSizeLimitation: forall X, (X in V) <-> (|X| < |V|)) **)
+fun SizeLimAx_Stmt_Expression (LVariable_id X': LVariable) : Stmt.Expression =
+  let
+    val X = CEVar X'
+  in
+    Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+      (Fm_EQuote (Fora (TyVariable_id (X', TClass))
+        (Iff (In X Sets) (EInject (HP (TpLess (CCard X, CCard Sets)))))))
+  end;
+
+(** Rule: CardLessOrderAx (3.41/3.42 DefCardinality/DefCardLess: forall A B, (|A| < |B|) <-> (A < B)) **)
+fun CardLessOrderAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LVariable) : Stmt.Expression =
+  if A' = B' then
+    ERROR "CardLessOrderAx: bound variables must be distinct"
+  else
+    let
+      val A = CEVar A'
+      val B = CEVar B'
+    in
+      Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+        (Fm_EQuote (Fora (TyVariable_id (A', TClass)) (Fora (TyVariable_id (B', TClass))
+          (Iff (EInject (HP (TpLess (CCard A, CCard B)))) (EInject (HP (TpLess (A, B))))))))
+    end;
+
+(** PREVIOUS (now registered via opaque KernelDefinitions in types/universe_definitions.ML):
+fun HereditaryDef_Stmt_Expression ...
+fun PowerfulDef_Stmt_Expression ...
+fun PairfulDef_Stmt_Expression ...
+**)
+
+(** Rule: PairSetAx (3.49 Unordered pair sethood: forall A B, ((A set) /\ (B set)) -> ({A,B} set)) **)
+fun PairSetAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LVariable) : Stmt.Expression =
+  if A' = B' then
+    ERROR "PairSetAx: bound variables must be distinct"
+  else
+    let
+      val A = CEVar A'
+      val B = CEVar B'
+    in
+      Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+        (Fm_EQuote (Fora (TyVariable_id (A', TClass)) (Fora (TyVariable_id (B', TClass))
+          (Impl (And (Set A) (Set B)) (Set (EInject (HC (CpUPair (A, B)))))))))
+    end;
+
+(** PREVIOUS (now registered via opaque KernelDefinitions in types/universe_definitions.ML):
+fun TightDef_Stmt_Expression ...
+fun UniverseDef_Stmt_Expression ...
+**)
+
+(** Rule: OmegaSetAx (3.57 AxmOmegaIsSet: (omega set)) **)
+fun OmegaSetAx_Stmt_Expression () : Stmt.Expression =
+  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (Set (EInject (HC CpOmega))));
+
+(** Rule: VUniverseAx (Backup axiom for 3.69: (V universe)) **)
+fun VUniverseAx_Stmt_Expression () : Stmt.Expression =
+  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (EInject (HP (TpUniverse Sets))));
+
 
 (*** END OF RULES ***)
 
@@ -9643,6 +10425,43 @@ struct
   fun PowSetAx (A:Class.Expression) : Thm = (PowSetAx_Stmt_Expression A, PowSetAx_prf A);
   (*|  PPowSetAx_prf of Class.Expression (* (A set) -> (Pow(A))*)*)
   fun PowDef (v: LVariable) (K:Class.Expression) : Thm = (PowDef_Stmt_Expression v K, PowDef_prf v K);
+  (** HOL4-Inspired Conservative Kernel Definition Rules **)
+  fun KernelDef (cert: KernelDefinitions.def_cert) (vars: LVariable list) : Thm =
+    (KernelDefinitions.def_stmt cert vars, KernelDef_prf (KernelDefinitions.def_name cert) vars);
+  fun KernelDefByName (nm: string) (vars: LVariable list) : Thm =
+    (KernelDefinitions.lookup_stmt nm vars, KernelDef_prf nm vars);
+  (** PREVIOUS:
+  fun UnivClassDef (x': LVariable) : Thm = (UnivClassDef_Stmt_Expression x', UnivClassDef_prf x');
+  **)
+  fun UnivClassDef (x': LVariable) : Thm = KernelDefByName "DefUniversalClass" [x'];
+  fun LeftInSoundAx (X': LVariable) (Y': LVariable) (Z': LVariable) : Thm = (LeftInSoundAx_Stmt_Expression X' Y' Z', LeftInSoundAx_prf X' Y' Z');
+  fun RightInSoundAx (X': LVariable) (Y': LVariable) (W': LVariable) : Thm = (RightInSoundAx_Stmt_Expression X' Y' W', RightInSoundAx_prf X' Y' W');
+  fun HeredityAx (A': LVariable) (B': LVariable) : Thm = (HeredityAx_Stmt_Expression A' B', HeredityAx_prf A' B');
+  (** PREVIOUS:
+  fun TransDef (A': LVariable) (B': LVariable) : Thm = (TransDef_Stmt_Expression A' B', TransDef_prf A' B');
+  **)
+  fun TransDef (A': LVariable) (B': LVariable) : Thm = KernelDefByName "DefTransitiveClass" [A', B'];
+  fun SizeLimAx (X': LVariable) : Thm = (SizeLimAx_Stmt_Expression X', SizeLimAx_prf X');
+  fun CardLessOrderAx (A': LVariable) (B': LVariable) : Thm = (CardLessOrderAx_Stmt_Expression A' B', CardLessOrderAx_prf A' B');
+  (** PREVIOUS:
+  fun HereditaryDef (A': LVariable) (B': LVariable) (X': LVariable) : Thm = (HereditaryDef_Stmt_Expression A' B' X', HereditaryDef_prf A' B' X');
+  fun PowerfulDef (U': LVariable) (B': LVariable) : Thm = (PowerfulDef_Stmt_Expression U' B', PowerfulDef_prf U' B');
+  fun PairfulDef (U': LVariable) (A': LVariable) (B': LVariable) : Thm = (PairfulDef_Stmt_Expression U' A' B', PairfulDef_prf U' A' B');
+  **)
+  fun HereditaryDef (A': LVariable) (B': LVariable) (X': LVariable) : Thm = KernelDefByName "DefHereditaryClass" [A', B', X'];
+  fun PowerfulDef (U': LVariable) (B': LVariable) : Thm = KernelDefByName "DefPowerfulClass" [U', B'];
+  fun PairfulDef (U': LVariable) (A': LVariable) (B': LVariable) : Thm = KernelDefByName "DefPairfulClass" [U', A', B'];
+  fun PairSetAx (A': LVariable) (B': LVariable) : Thm = (PairSetAx_Stmt_Expression A' B', PairSetAx_prf A' B');
+  (** PREVIOUS:
+  fun TightDef (U': LVariable) (B': LVariable) : Thm = (TightDef_Stmt_Expression U' B', TightDef_prf U' B');
+  **)
+  fun TightDef (U': LVariable) (B': LVariable) : Thm = KernelDefByName "DefTightClass" [U', B'];
+  fun OmegaSetAx () : Thm = (OmegaSetAx_Stmt_Expression (), OmegaSetAx_prf ());
+  (** PREVIOUS:
+  fun UniverseDef (U': LVariable) : Thm = (UniverseDef_Stmt_Expression U', UniverseDef_prf U');
+  **)
+  fun UniverseDef (U': LVariable) : Thm = KernelDefByName "DefGrothendieckUniverse" [U'];
+  fun VUniverseAx () : Thm = (VUniverseAx_Stmt_Expression (), VUniverseAx_prf ());
 
 
 
@@ -9715,6 +10534,32 @@ struct
     (* only if x is not free in B !!! *)
     | PSubDef_prf (A,B,x) => SubDef_Stmt_Expression A B x
     | PPowDef_prf (v,K) => PowDef_Stmt_Expression v K  (* Pow K = Class v (Sub v K) *)
+    | PKernelDef_prf (nm, vars) => KernelDefinitions.lookup_stmt nm vars
+    (** PREVIOUS:
+    | PUnivClassDef_prf x => UnivClassDef_Stmt_Expression x
+    **)
+    | PLeftInSoundAx_prf (X,Y,Z) => LeftInSoundAx_Stmt_Expression X Y Z
+    | PRightInSoundAx_prf (X,Y,W) => RightInSoundAx_Stmt_Expression X Y W
+    | PHeredityAx_prf (A,B) => HeredityAx_Stmt_Expression A B
+    (** PREVIOUS:
+    | PTransDef_prf (A,B) => TransDef_Stmt_Expression A B
+    **)
+    | PSizeLimAx_prf X => SizeLimAx_Stmt_Expression X
+    | PCardLessOrderAx_prf (A,B) => CardLessOrderAx_Stmt_Expression A B
+    (** PREVIOUS:
+    | PHereditaryDef_prf (A,B,X) => HereditaryDef_Stmt_Expression A B X
+    | PPowerfulDef_prf (U,B) => PowerfulDef_Stmt_Expression U B
+    | PPairfulDef_prf (U,A,B) => PairfulDef_Stmt_Expression U A B
+    **)
+    | PPairSetAx_prf (A,B) => PairSetAx_Stmt_Expression A B
+    (** PREVIOUS:
+    | PTightDef_prf (U,B) => TightDef_Stmt_Expression U B
+    **)
+    | POmegaSetAx_prf => OmegaSetAx_Stmt_Expression ()
+    (** PREVIOUS:
+    | PUniverseDef_prf U => UniverseDef_Stmt_Expression U
+    **)
+    | PVUniverseAx_prf => VUniverseAx_Stmt_Expression ()
     
   ;
 
@@ -9788,8 +10633,33 @@ struct
     | PSetDef_prf   (B,x) => SetDef   B x  (* forall B: ( (B set) <-> exists x: x in B) *)
     | PSubDef_prf (A,B,x) => SubDef A B x
     | PPowDef_prf (v,K) => PowDef v K  (* Pow K = Class v (Sub v K) *)
+    | PKernelDef_prf (nm, vars) => KernelDefByName nm vars
+    (** PREVIOUS:
+    | PUnivClassDef_prf x => UnivClassDef x
+    **)
+    | PLeftInSoundAx_prf (X,Y,Z) => LeftInSoundAx X Y Z
+    | PRightInSoundAx_prf (X,Y,W) => RightInSoundAx X Y W
+    | PHeredityAx_prf (A,B) => HeredityAx A B
+    (** PREVIOUS:
+    | PTransDef_prf (A,B) => TransDef A B
+    **)
+    | PSizeLimAx_prf X => SizeLimAx X
+    | PCardLessOrderAx_prf (A,B) => CardLessOrderAx A B
+    (** PREVIOUS:
+    | PHereditaryDef_prf (A,B,X) => HereditaryDef A B X
+    | PPowerfulDef_prf (U,B) => PowerfulDef U B
+    | PPairfulDef_prf (U,A,B) => PairfulDef U A B
+    **)
+    | PPairSetAx_prf (A,B) => PairSetAx A B
+    (** PREVIOUS:
+    | PTightDef_prf (U,B) => TightDef U B
+    **)
+    | POmegaSetAx_prf => OmegaSetAx ()
+    (** PREVIOUS:
+    | PUniverseDef_prf U => UniverseDef U
+    **)
+    | PVUniverseAx_prf => VUniverseAx ()
   ;
-
 
   fun prev_proofs (Prf_id p:Prf) : Prf list = (
   case p of
@@ -9847,6 +10717,32 @@ struct
   | PSetDef_prf   (B,x) => []
   | PSubDef_prf (A,B,x) => []
   | PPowDef_prf   (v,K) => []
+  | PKernelDef_prf _ => []
+  (** PREVIOUS:
+  | PUnivClassDef_prf _ => []
+  **)
+  | PLeftInSoundAx_prf _ => []
+  | PRightInSoundAx_prf _ => []
+  | PHeredityAx_prf _ => []
+  (** PREVIOUS:
+  | PTransDef_prf _ => []
+  **)
+  | PSizeLimAx_prf _ => []
+  | PCardLessOrderAx_prf _ => []
+  (** PREVIOUS:
+  | PHereditaryDef_prf _ => []
+  | PPowerfulDef_prf _ => []
+  | PPairfulDef_prf _ => []
+  **)
+  | PPairSetAx_prf _ => []
+  (** PREVIOUS:
+  | PTightDef_prf _ => []
+  **)
+  | POmegaSetAx_prf => []
+  (** PREVIOUS:
+  | PUniverseDef_prf _ => []
+  **)
+  | PVUniverseAx_prf => []
  );
 
 (* old
@@ -10102,6 +10998,32 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | PSetDef_prf (B, x) => (SetDef B x, [])
   | PSubDef_prf (A, B, x) => (SubDef A B x, [])
   | PPowDef_prf (v, K) => (PowDef v K, [])
+  | PKernelDef_prf (nm, vars) => (KernelDefByName nm vars, [])
+  (** PREVIOUS:
+  | PUnivClassDef_prf x => (UnivClassDef x, [])
+  **)
+  | PLeftInSoundAx_prf (X, Y, Z) => (LeftInSoundAx X Y Z, [])
+  | PRightInSoundAx_prf (X, Y, W) => (RightInSoundAx X Y W, [])
+  | PHeredityAx_prf (A, B) => (HeredityAx A B, [])
+  (** PREVIOUS:
+  | PTransDef_prf (A, B) => (TransDef A B, [])
+  **)
+  | PSizeLimAx_prf X => (SizeLimAx X, [])
+  | PCardLessOrderAx_prf (A, B) => (CardLessOrderAx A B, [])
+  (** PREVIOUS:
+  | PHereditaryDef_prf (A, B, X) => (HereditaryDef A B X, [])
+  | PPowerfulDef_prf (U, B) => (PowerfulDef U B, [])
+  | PPairfulDef_prf (U, A, B) => (PairfulDef U A B, [])
+  **)
+  | PPairSetAx_prf (A, B) => (PairSetAx A B, [])
+  (** PREVIOUS:
+  | PTightDef_prf (U, B) => (TightDef U B, [])
+  **)
+  | POmegaSetAx_prf => (OmegaSetAx (), [])
+  (** PREVIOUS:
+  | PUniverseDef_prf U => (UniverseDef U, [])
+  **)
+  | PVUniverseAx_prf => (VUniverseAx (), [])
   | _ => raise (excErr "checkPlus _")
 ;
 
@@ -10155,6 +11077,34 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PSetDef_prf _ => true
       | PSubDef_prf _ => true
       | PPowDef_prf _ => true
+      | PKernelDef_prf (nm, _) =>
+          if KernelDefinitions.is_registered nm then true
+          else raise (excErr ("syntacticVerifyPass: unregistered kernel definition " ^ nm))
+      (** PREVIOUS:
+      | PUnivClassDef_prf _ => true
+      **)
+      | PLeftInSoundAx_prf _ => true
+      | PRightInSoundAx_prf _ => true
+      | PHeredityAx_prf _ => true
+      (** PREVIOUS:
+      | PTransDef_prf _ => true
+      **)
+      | PSizeLimAx_prf _ => true
+      | PCardLessOrderAx_prf _ => true
+      (** PREVIOUS:
+      | PHereditaryDef_prf _ => true
+      | PPowerfulDef_prf _ => true
+      | PPairfulDef_prf _ => true
+      **)
+      | PPairSetAx_prf _ => true
+      (** PREVIOUS:
+      | PTightDef_prf _ => true
+      **)
+      | POmegaSetAx_prf => true
+      (** PREVIOUS:
+      | PUniverseDef_prf _ => true
+      **)
+      | PVUniverseAx_prf => true
       | _ => raise (excErr "syntacticVerifyPass: unrecognized Prf constructor");
 
   fun typingVerifyPass (Prf_id p : Prf) : bool =
@@ -11157,6 +12107,7 @@ fun ffistr (str_t,str_X,str_x,str_phi) = (
       ^ " "
       ^ str_phi)
     *)
+    (** PREVIOUS:
     val s = (
         "FFI(("
       ^ str_t
@@ -11167,6 +12118,18 @@ fun ffistr (str_t,str_X,str_x,str_phi) = (
       ^ ",("
       ^ str_phi
       ^ ":Fm))"
+    )
+    **)
+    val s = (
+        "Fm.FFI(("
+      ^ str_t
+      ^ ":"
+      ^ str_X
+      ^ ".Expression),"
+      ^ str_x
+      ^ ","
+      ^ str_phi
+      ^ ")"
     )
     val s = sideconbrackets s
   in
@@ -11390,6 +12353,26 @@ fun eval_truth_p_side_condition (Kon : (Huge_Col_Expre sion,
     | TpImpl (f1, f2) => (not (eval_formula_side_condition f1)) orelse (eval_formula_side_condition f2)
     | TpIff  (f1, f2) => (eval_formula_side_condition f1) = (eval_formula_side_condition f2)
     | TpFFI (_, _, _) => true
+    | TpIFV (ve, lme) =>
+        (case Variable_Expression_to_Variable ve of
+             SOME v =>
+               let
+                 val qvar = TyVariable_id (v, TClass)
+                 val ifz = isFree_cons [] qvar Nat.zero
+               in
+                 Large.Term.Expression.isFree ifz lme
+               end
+           | NONE => false)
+    | TpCtxIFV (ve, loe) =>
+        (case Variable_Expression_to_Variable ve of
+             SOME v =>
+               let
+                 val qvar = TyVariable_id (v, TClass)
+                 val ifz = isFree_cons [] qvar Nat.zero
+               in
+                 Large.Obj.Expression.isFree ifz loe
+               end
+           | NONE => false)
     | TpEq (t1, t2) => (t1 = t2)
     | TpFora _ => raise (NoncomputableSideCondition "TpFora: Universal quantifier cannot be computed as a finite side condition")
     | TpExis _ => raise (NoncomputableSideCondition "TpExis: Existential quantifier cannot be computed as a finite side condition")

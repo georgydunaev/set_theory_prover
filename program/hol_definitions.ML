@@ -899,3 +899,6 @@ struct
     else raise DefinitionError "HOLDefinitions self-tests failed at module load time!"
 
 end;
+
+val _ = PolyML.use "hol_universe_definitions.ML";
+

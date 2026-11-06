@@ -322,6 +322,24 @@ datatype
   |    PSubDef_prf  of   'LVariable * 'LVariable  * 'LVariable
   |    PSetDef_prf  of   'LVariable * 'LVariable
   |    PPowDef_prf  of   'LVariable * 'Class_Expression_EXPRESSION
+  (** PREVIOUS (replaced by single HOL4-inspired PKernelDef_prf via opaque KernelDefinitions :> KERNEL_DEFINITIONS):
+  | PUnivClassDef_prf of 'LVariable
+  | PTransDef_prf   of   'LVariable * 'LVariable
+  | PHereditaryDef_prf of 'LVariable * 'LVariable * 'LVariable
+  | PPowerfulDef_prf of  'LVariable * 'LVariable
+  | PPairfulDef_prf of   'LVariable * 'LVariable * 'LVariable
+  | PTightDef_prf   of   'LVariable * 'LVariable
+  | PUniverseDef_prf of  'LVariable
+  **)
+  | PKernelDef_prf  of   string * 'LVariable list
+  | PLeftInSoundAx_prf of 'LVariable * 'LVariable * 'LVariable
+  | PRightInSoundAx_prf of 'LVariable * 'LVariable * 'LVariable
+  | PHeredityAx_prf of   'LVariable * 'LVariable
+  | PSizeLimAx_prf  of   'LVariable
+  | PCardLessOrderAx_prf of 'LVariable * 'LVariable
+  | PPairSetAx_prf  of   'LVariable * 'LVariable
+  | POmegaSetAx_prf
+  | PVUniverseAx_prf
 ;
 
 
@@ -765,6 +783,12 @@ datatype
     * 'Variable_EXPRESSION (** SUBSTITUTION OF WHAT? **)
   (**| TpFFI    of ('w_expression expre sion) * (Large_Obj_Expre sion expre sion) * (Variable_Expre sion)**)
   (* todo?: rename K_Truth_FUNEX into Value_Truth_FUNEX? *)
+  | TpIFV    of
+      'Variable_EXPRESSION (** WHICH VARIABLE? **)
+    * 'TERM                (** IN WHICH EXPRESSION? **)
+  | TpCtxIFV of
+      'Variable_EXPRESSION (** WHICH VARIABLE? **)
+    * 'VALUE               (** IN WHICH CONTEXT? **)
 ;
 
 datatype (

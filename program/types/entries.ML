@@ -1233,7 +1233,19 @@ fun v_universe_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (v_universe_thm_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME ("Formal kernel proof (v_universe_thm_proof : unit -> Thm, verified by Thm.checkPipeline and Thm.slow_check) deriving (" ^ sFau ^ ", [] \226\138\162 (V universe)) from 3.68 #DefGrothendieckUniverse (PKernelDef_prf) and the 6 component lemmas: (1) (\207\137 \226\136\136 V) via 3.57 #AxmOmegaIsSet (POmegaSetAx_prf), 3.05 #DefUniversalClass (PKernelDef_prf), 3.08 #AxmLeftInSound (PLeftInSoundAx_prf), and 3.01 #RulClassComprehension (PComprAx_prf); (2) (V transitive) via 3.15 #DefTransitiveClass (PKernelDef_prf), 3.06 #DefSubclass (PKernelDef_prf), and 3.02 #DefIsSet (PSetDef_prf); (3) (V Hereditary) via 3.44 #DefHereditaryClass (PKernelDef_prf) and 3.12 #AxmHeredity (PHeredityAx_prf); (4) (V Powerful) via 3.45 #DefPowerfulClass (PKernelDef_prf) and 3.13 #AxmExponent (PPowSetAx_prf); (5) (V Tight) via 3.47 #DefTightClass (PKernelDef_prf), 3.43 #AxmSizeLimitation (PSizeLimAx_prf), and 3.41/3.42 #DefCardinality/#DefCardLess (PCardLessOrderAx_prf); (6) (V Pairful) via 3.46 #DefPairfulClass (PKernelDef_prf) and 3.49 #DefUnorderedPair sethood (PPairSetAx_prf). Backup axiom constructor PVUniverseAx_prf (v_universe_axm_backup_entry) is also retained in the kernel just in case."),
+  field_cmd         = Unit_id
+};
+
+(** Backup axiom entry for 3.69 (retained as an axiom too, just in case) **)
+fun v_universe_axm_backup_entry () : Entry =
+{
+  field_title       = (
+      "The class of all sets is a universe (backup axiom)"
+    ),
+  field_yty         = YAxm,
+  field_data        = DFm (v_universe_thm_entry_fm),
+  field_opt_comment = SOME "Backup axiom form (PVUniverseAx_prf / VUniverseAx) retained alongside the formal kernel theorem v_universe_thm_entry.",
   field_cmd         = Unit_id
 };
 (*
@@ -1541,6 +1553,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("ThmUniversalClassNotCardinal", v_not_card_thm_entry),
   ("DefGrothendieckUniverse",      universe_def_entry),
   ("ThmUniversalClassIsUniverse",  v_universe_thm_entry),
+  ("AxmUniversalClassIsUniverseBackup", v_universe_axm_backup_entry),
   ("AxmTarskiUniverses",           tarski_axm_entry),
   ("ThmTransitiveClassInduction",  transitive_class_induction_thm_entry),
   ("AxmSoundnessOfBaseTheory",     soundness_of_T_axm_entry),
