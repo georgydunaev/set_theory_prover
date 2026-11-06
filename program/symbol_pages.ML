@@ -2101,13 +2101,13 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
     | "\226\128\186" =>
         "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Right syntactic quotation bracket <code>\226\128\185e\226\128\186</code> closing a quoted syntactic expression of sort <code>A.Expression</code>."
     | "\226\159\168" =>
-        "<strong>[Primitive / Defined Bracket] Natural-Language Definition:</strong> Left angle bracket for dependent pairs <code>\226\159\168a,b\226\159\169 : \206\163(x:A),B(x)</code> or syntactic quotation."
+        "<strong>[Primitive / Defined Bracket] Natural-Language Definition:</strong> Left mathematical angle bracket: metatheoretic <em>antiquotation</em> (splicing) <code>\226\159\168u\226\159\169</code> of a syntactic expression into a quoted template <code>\226\128\185 ... \226\128\186</code>. It is NOT a quotation bracket (quotation is <code>\226\128\185 \226\128\186</code>) and NOT the valuation bracket <code>\226\159\166 \226\159\167</code>. (Open question: legacy use for dependent pairs <code>\226\159\168a,b\226\159\169 : \206\163(x:A),B(x)</code> is pending a notation decision.)"
     | "\226\159\169" =>
-        "<strong>[Primitive / Defined Bracket] Natural-Language Definition:</strong> Right angle bracket for dependent pairs <code>\226\159\168a,b\226\159\169 : \206\163(x:A),B(x)</code> or syntactic quotation."
+        "<strong>[Primitive / Defined Bracket] Natural-Language Definition:</strong> Right mathematical angle bracket closing an antiquotation <code>\226\159\168u\226\159\169</code> (see the left bracket). Not a quotation bracket and not a valuation bracket."
     | "\226\159\166" =>
-        "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Left antiquotation / semantic evaluation bracket <code>\226\159\166u\226\159\167</code> splicing a syntactic expression <code>u:A.Expression</code> into a quoted template or evaluating it into semantic sort <code>A</code>."
+        "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Left valuation (semantic evaluation) bracket <code>\226\159\166u\226\159\167</code> evaluating a syntactic expression <code>u:A.Expression</code> into the semantic sort <code>A</code> under the current assignment (not splicing; splicing into quotations is the antiquotation <code>\226\159\168 \226\159\169</code>)."
     | "\226\159\167" =>
-        "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Right antiquotation / semantic evaluation bracket <code>\226\159\166u\226\159\167</code>."
+        "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Right valuation (semantic evaluation) bracket closing <code>\226\159\166u\226\159\167</code>."
     | "\226\166\131" =>
         "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Left binder-variable splice bracket <code>\226\166\131v\226\166\132</code> injecting a metavariable <code>v:Variable</code> into a binding site or bound occurrence."
     | "\226\166\132" =>
