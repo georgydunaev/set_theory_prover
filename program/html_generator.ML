@@ -2362,7 +2362,7 @@ val _ =
     (* 0. Directory Index (generated/index.html) *)
     val _ = write_both "index.html" (render_generated_index_page ())
 
-    (* 1. Complete Manual (manual.html & output.html), Plain Text (output.txt), JSON (theory_db.json & data/theory_database.json) *)
+    (* 1. Complete Manual (manual.html & output.html), Plain Text (output.txt), JSON (theory_db.json & data/theory_db_raw.json) *)
     val grouped = group_by_section all_kernel_entries
     val body_html = render_sections grouped
     val full_html = html_header ^ body_html ^ html_footer
@@ -2376,11 +2376,11 @@ val _ =
     val _ = write_both "output.html" full_html
     val _ = write_both "output.txt" full_plain
     val _ = write_both "theory_db.json" full_json
-    val _ = write_both "data/theory_database.json" full_json
+    val _ = write_both "data/theory_db_raw.json" full_json
     val _ = (write_file "../books/output.txt" full_plain handle _ => ())
     val _ = (write_file "/botworkspace/set_theory_prover/books/output.txt" full_plain handle _ => ())
-    val _ = (write_file "../data/theory_database.json" full_json handle _ => ())
-    val _ = (write_file "/botworkspace/set_theory_prover/data/theory_database.json" full_json handle _ => ())
+    val _ = (write_file "../data/theory_db_raw.json" full_json handle _ => ())
+    val _ = (write_file "/botworkspace/set_theory_prover/data/theory_db_raw.json" full_json handle _ => ())
     val _ = (write_file "../dist/obelisk_catalog.html" full_html handle _ => ())
     val _ = (write_file "/botworkspace/set_theory_prover/dist/obelisk_catalog.html" full_html handle _ => ())
 
@@ -2489,7 +2489,7 @@ val _ =
         ()
       end) all_kernel_entries
 
-    val _ = print ("Successfully generated " ^ total_entry_count_str ^ " verified kernel entries (build-time AST consistency check passed) across generated/, frozen/, data/theory_database.json, books/output.txt, and dist/obelisk_catalog.html\n")
+    val _ = print ("Successfully generated " ^ total_entry_count_str ^ " verified kernel entries (build-time AST consistency check passed) across generated/, frozen/, data/theory_db_raw.json, books/output.txt, and dist/obelisk_catalog.html\n")
   in
     ()
   end;
