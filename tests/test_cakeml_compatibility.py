@@ -66,7 +66,9 @@ class TestCakeMLPolyMLCompatibility(unittest.TestCase):
 
     def test_dual_notation_in_database(self):
         """Verifies that theory database sections and entry counts match program/types/order_sec*.txt."""
-        db_path = os.path.join(REPO_DIR, "data", "theory_database.json")
+        db_path = os.path.join(REPO_DIR, "data", "theory_db_raw.json")
+        if not os.path.isfile(db_path):
+            db_path = os.path.join(REPO_DIR, "data", "theory_database.json")
         self.assertTrue(os.path.isfile(db_path))
         import json
         with open(db_path, "r", encoding="utf-8") as f:
