@@ -202,7 +202,7 @@ fun ansi_to_html s =
 val word_symbols : (string * string * string * string) list = [
   ("valOf",          "symbols/valof-op.html", "Evaluation of a function/family (Constructor: HC (CpValOf ...))", "\\mathsf{valOf}"),
   ("mu_A",           "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation (mu_A : A.Expression -> Class.Expression)", "\\mu_A"),
-  ("Model",          "symbols/omega-const.html", "Models of natural numbers (0, 1, 2, 3)", "\\mathsf{Model}"),
+  ("Model",          "symbols/model-const.html", "Inner set model constant (Model)", "\\mathsf{Model}"),
   ("Class",          "symbols/class-type.html", "Default Type Class (universal conglomerate / constant-true predicate on classes)", "\\mathsf{Class}"),
   ("Set",            "symbols/set-pred.html", "Is a set unary predicate symbol (Constructor: HP (TpSet ...))", "\\mathsf{Set}"),
   ("set",            "symbols/set-pred.html", "Is a set unary predicate symbol (Constructor: HP (TpSet ...))", "\\mathsf{set}"),
@@ -223,7 +223,7 @@ val word_symbols : (string * string * string * string) list = [
   ("set-valued",     "symbols/set-valued-pred.html", "Is set-valued unary predicate symbol (Constructor: HP (TpSetValued ...))", "\\mathsf{set\\text{-}valued}"),
   ("concentrated",   "symbols/concentrated-pred.html", "Has concentrated set values unary predicate symbol (Constructor: HP (TpConcentrated ...))", "\\mathsf{concentrated}"),
   ("flat",           "symbols/flat-pred.html", "Has flat proper values unary predicate symbol (Constructor: HP (TpFlat ...))", "\\mathsf{flat}"),
-  ("values",         "symbols/concentrated-pred.html", "Fiber values of a class relation", "\\mathsf{values}"),
+  ("values",         "symbols/values-pred.html", "Fiber values keyword in concentrated/flat predicates (values)", "\\mathsf{values}"),
   ("family",         "symbols/family-pred.html", "Is a family unary predicate symbol (Constructor: HP (TpFamily ...))", "\\mathsf{family}"),
   ("Family",         "symbols/family-pred.html", "Family predicate / sort (Constructor: HP (TpFamily ...))", "\\mathsf{Family}"),
   ("class-function", "symbols/class-func-pred.html", "Is a class-function unary predicate symbol (Constructor: HP (TpClassFunc ...))", "\\mathsf{class\\text{-}function}"),
@@ -248,65 +248,65 @@ val word_symbols : (string * string * string * string) list = [
   ("Type",           "symbols/type-sort.html", "Conglomerate / Type sort (predicates on the conglomerate of all classes)", "\\mathsf{Type}"),
   ("Ctx",            "symbols/ctx-sort.html", "Typing & Hypothesis Context sort (Ctx)", "\\mathsf{Ctx}"),
   ("Fm",             "symbols/fm-sort.html", "Object Formula syntactic sort (Fm = Bool.Expression)", "\\mathsf{Fm}"),
-  ("Variable",       "symbols/variable-expression.html", "Bound/Free Variable syntactic sort for binders (Variable)", "\\mathsf{Variable}"),
-  ("Expression",     "symbols/variable-expression.html", "Parameterized Kernel Expression sort (A.Expression)", "\\mathsf{Expression}"),
+  ("Variable",       "symbols/variable-sort.html", "Syntactic variable identifier sort (Variable)", "\\mathsf{Variable}"),
+  ("Expression",     "symbols/expression-sort.html", "Parameterized syntactic AST expression sort constructor (A.Expression)", "\\mathsf{Expression}"),
   ("Stmt",           "symbols/stmt-sort.html", "Metatheoretic Sequent / Statement sort (Stmt)", "\\mathsf{Stmt}"),
   ("Theory",         "symbols/theory-sort.html", "Object & Metatheory sort (Theory; default MKTD1 / MKTD2)", "\\mathsf{Theory}"),
   ("Prf",            "symbols/prf-sort.html", "Formal Proof Certificate sort (Prf)", "\\mathsf{Prf}"),
-  ("LCEWIP",         "symbols/prf-sort.html", "Locally Checked Expression verification status (LCEWIP)", "\\mathsf{LCEWIP}"),
+  ("LCEWIP",         "symbols/lcewip-sort.html", "Large conglomerate expression internal kernel sort marker (LCEWIP)", "\\mathsf{LCEWIP}"),
   ("Enc",            "symbols/enc.html", "Syntax & Context Variable Encoding functional symbol (Constructor: HC (CpEnc ...))", "\\mathsf{Enc}"),
   ("Dec",            "symbols/dec.html", "Syntax & Context Variable Decoding / Reification functional symbol (Dec)", "\\mathsf{Dec}"),
   ("Emb",            "symbols/emb.html", "Structure-Preserving Syntactic & Semantic Embedding functional symbol (Emb)", "\\mathsf{Emb}"),
-  ("FV",             "symbols/hygiene-ffi-fv.html", "Free Variables functional symbol (Constructor: HC (CpFV ...))", "\\mathrm{FV}"),
-  ("FFI",            "symbols/hygiene-ffi-fv.html", "Free For Instantiation capture-avoidance predicate symbol (Constructor: HP (TpFFI ...))", "\\mathrm{FFI}"),
-  ("NFV",            "symbols/hygiene-ffi-fv.html", "Not Free Variable eigenvariable predicate symbol (NFV)", "\\mathrm{NFV}"),
-  ("Fresh",          "symbols/hygiene-ffi-fv.html", "Variable freshness predicate symbol (Fresh)", "\\mathrm{Fresh}"),
-  ("Name",           "symbols/variable-expression.html", "Variable Name syntactic sort (Name)", "\\mathsf{Name}"),
-  ("Bool",           "symbols/prop-bool.html", "Kernel Boolean truth-value sort (Bool)", "\\mathsf{Bool}"),
-  ("Prop",           "symbols/prop-bool.html", "Curry-Howard Universe of Propositions (Prop)", "\\mathsf{Prop}"),
-  ("A",              "symbols/variables.html", "Class, Proposition, or Type variable A", "A"),
-  ("B",              "symbols/variables.html", "Class, Proposition, or Family variable B", "B"),
-  ("C",              "symbols/variables.html", "Class or Cardinal variable C", "C"),
-  ("D",              "symbols/variables.html", "Proposition or Class variable D", "D"),
-  ("F",              "symbols/variables.html", "Relation, Family, or Class-function variable F", "F"),
-  ("G",              "symbols/ctx-sort.html", "Ctx.Expression context metavariable G", "G"),
+  ("FV",             "symbols/fv-op.html", "Free Variables functional symbol (Constructor: HC (CpFV ...))", "\\mathrm{FV}"),
+  ("FFI",            "symbols/ffi-pred.html", "Free For Instantiation capture-avoidance predicate symbol (Constructor: HP (TpFFI ...))", "\\mathrm{FFI}"),
+  ("NFV",            "symbols/nfv-pred.html", "Not Free Variable eigenvariable predicate symbol (NFV)", "\\mathrm{NFV}"),
+  ("Fresh",          "symbols/fresh-pred.html", "Variable freshness predicate symbol (Fresh)", "\\mathrm{Fresh}"),
+  ("Name",           "symbols/name-sort.html", "Syntactic variable-name sort (Name)", "\\mathsf{Name}"),
+  ("Bool",           "symbols/bool-sort.html", "Semantic Boolean truth-value type (Bool)", "\\mathsf{Bool}"),
+  ("Prop",           "symbols/prop-sort.html", "Curry-Howard Universe of Propositions (Prop)", "\\mathsf{Prop}"),
+  ("A",              "symbols/variables.html", "Class variable or type variable A", "A"),
+  ("B",              "symbols/variables.html", "Class variable or family variable B", "B"),
+  ("C",              "symbols/variables.html", "Class variable C", "C"),
+  ("D",              "symbols/variables.html", "Class variable D", "D"),
+  ("F",              "symbols/variables.html", "Class variable F (relation / family / class-function)", "F"),
+  ("G",              "symbols/variables.html", "Context expression variable G (G : Ctx.Expression)", "G"),
   ("K",              "symbols/variables.html", "Class variable K", "K"),
-  ("L",              "symbols/variables.html", "Dunaev class-list variable L", "L"),
-  ("Q",              "symbols/variables.html", "Successor-inductive Class variable Q", "Q"),
-  (sTe,              "symbols/variables.html", "Type / dependent type family variable " ^ sTe, "T_e"),
-  ("T_e",            "symbols/variables.html", "Type / dependent type family variable T_e", "T_e"),
-  ("U",              "symbols/variables.html", "Universe candidate Class variable U", "U"),
-  ("W",              "symbols/variables.html", "Class or Theory variable W", "W"),
-  ("X",              "symbols/variables.html", "Class or Type variable X", "X"),
+  ("L",              "symbols/variables.html", "Class variable L (Dunaev class-list)", "L"),
+  ("Q",              "symbols/variables.html", "Class variable Q (successor-inductive class)", "Q"),
+  (sTe,              "symbols/variables.html", "Type-family variable " ^ sTe, "T_e"),
+  ("T_e",            "symbols/variables.html", "Type-family variable T_e", "T_e"),
+  ("U",              "symbols/variables.html", "Class variable U (Grothendieck/Tarski universe)", "U"),
+  ("W",              "symbols/variables.html", "Class variable W", "W"),
+  ("X",              "symbols/variables.html", "Class variable or type variable X", "X"),
   ("Y",              "symbols/variables.html", "Class variable Y", "Y"),
   ("Z",              "symbols/variables.html", "Class variable Z", "Z"),
-  ("a",              "symbols/variables.html", "Bound or free Class variable a", "a"),
-  ("b",              "symbols/variables.html", "Bound or free Class / Bool variable b", "b"),
-  ("c",              "symbols/variables.html", "Bound or free Class variable c", "c"),
-  ("f",              "symbols/variables.html", "Bound or free function / family Class variable f", "f"),
-  ("g",              "symbols/variables.html", "Bound or free function Class variable g", "g"),
-  ("k",              "symbols/variables.html", "Class.Expression term metavariable k", "k"),
-  ("m",              "symbols/variables.html", "Natural number / Class variable m", "m"),
-  ("n",              "symbols/variables.html", "Natural number / tag index Class variable n", "n"),
-  ("p",              "symbols/variables.html", "Proposition / pair variable p", "p"),
-  ("q",              "symbols/variables.html", "Bound Class variable q", "q"),
-  ("s",              "symbols/variables.html", "Bound Class variable s", "s"),
-  ("t",              "symbols/variables.html", "Term / Expression metavariable t", "t"),
-  (st1,              "symbols/variables.html", "First branch term variable " ^ st1, "t_1"),
-  (st2,              "symbols/variables.html", "Second branch term variable " ^ st2, "t_2"),
-  ("t1",             "symbols/variables.html", "First branch term variable t1", "t_1"),
-  ("t2",             "symbols/variables.html", "Second branch term variable t2", "t_2"),
-  ("u",              "symbols/variables.html", "Universe / Class variable u", "u"),
-  ("v",              "symbols/variable-expression.html", "Syntactic Variable metavariable v (Variable)", "v"),
-  ("w",              "symbols/variables.html", "Bound ordinal Class variable w", "w"),
-  ("x",              "symbols/variables.html", "Bound or free Class / Variable x", "x"),
-  ("y",              "symbols/variables.html", "Bound or free Class variable y", "y"),
-  ("z",              "symbols/variables.html", "Bound or free Class variable z", "z")
+  ("a",              "symbols/variables.html", "Class variable a", "a"),
+  ("b",              "symbols/variables.html", "Class variable or boolean variable b", "b"),
+  ("c",              "symbols/variables.html", "Class variable c", "c"),
+  ("f",              "symbols/variables.html", "Class variable f (function / family)", "f"),
+  ("g",              "symbols/variables.html", "Class variable g (function)", "g"),
+  ("k",              "symbols/variables.html", "Class expression variable k (k : Class.Expression)", "k"),
+  ("m",              "symbols/variables.html", "Class variable m (natural number)", "m"),
+  ("n",              "symbols/variables.html", "Class variable n (natural number / tag index)", "n"),
+  ("p",              "symbols/variables.html", "Proposition or pair variable p", "p"),
+  ("q",              "symbols/variables.html", "Class variable q", "q"),
+  ("s",              "symbols/variables.html", "Class variable s", "s"),
+  ("t",              "symbols/variables.html", "Term expression variable t (t : X.Expression)", "t"),
+  (st1,              "symbols/variables.html", "Branch term variable " ^ st1, "t_1"),
+  (st2,              "symbols/variables.html", "Branch term variable " ^ st2, "t_2"),
+  ("t1",             "symbols/variables.html", "Branch term variable t1", "t_1"),
+  ("t2",             "symbols/variables.html", "Branch term variable t2", "t_2"),
+  ("u",              "symbols/variables.html", "Class variable u", "u"),
+  ("v",              "symbols/variables.html", "Variable-name variable v (v : Variable) or class variable v", "v"),
+  ("w",              "symbols/variables.html", "Class variable w", "w"),
+  ("x",              "symbols/variables.html", "Class variable x (or variable-name variable x : Name)", "x"),
+  ("y",              "symbols/variables.html", "Class variable y", "y"),
+  ("z",              "symbols/variables.html", "Class variable z", "z")
 ];
 
 fun lookup_word_symbol w =
   let
-    fun find [] = SOME ("symbols/variables.html", "Bound/free variable or metatheoretic identifier (" ^ w ^ ")", "\\mathrm{" ^ str_replace "_" "\\_" w ^ "}")
+    fun find [] = SOME ("symbols/variables.html", "Variable or identifier (" ^ w ^ ")", "\\mathrm{" ^ str_replace "_" "\\_" w ^ "}")
       | find ((sym, href, title, ltx) :: rest) =
           if sym = w then SOME (href, title, ltx)
           else find rest
@@ -321,19 +321,19 @@ val utf8_operators : (string * string * string * string) list = [
   ("\206\188_Nat",      "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation for Nat sort (mu_Nat)", "\\mu_{\\mathsf{Nat}}"),
   ("\206\188_A",        "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation (mu_A : A.Expression -> Class.Expression)", "\\mu_A"),
   ("\226\136\131!",     "symbols/exists-uniq-binder.html", "Exists and unique quantifier binder (Constructor: HP (TpExisUniq ...))", "\\exists!"),
-  ("\240\157\152\155",  "symbols/theory-sort.html", "Recursively Enumerable Base Class Theory T (Constructor: HI IpTau)", "\\mathcal{T}"),
-  ("\240\157\152\141",  "symbols/theory-sort.html", "Non-r.e. Henkin-Complete Extension F (Constructor: HI IpFau)", "\\mathcal{F}"),
-  ("\240\157\152\140",  "symbols/theory-sort.html", "Unspecified Elementary Metatheory E in {I\\Sigma_1, PA, T, NBG, MK}", "\\mathcal{E}"),
-  ("\240\157\152\152",  "symbols/theory-sort.html", "Unspecified Elementary Metatheory E in {I\\Sigma_1, PA, T, NBG, MK}", "\\mathcal{E}"),
-  ("\240\157\152\158",  "symbols/theory-sort.html", "Arbitrary Closed Object Theory W (Constructor: HI IpWau)", "\\mathcal{W}"),
+  ("\240\157\152\155",  "symbols/theory-tau.html", "Recursively Enumerable Base Class Theory T (Constructor: HI IpTau)", "\\mathcal{T}"),
+  ("\240\157\152\141",  "symbols/theory-fau.html", "Non-r.e. Henkin-Complete Extension F (Constructor: HI IpFau)", "\\mathcal{F}"),
+  ("\240\157\152\140",  "symbols/theory-eau.html", "Unspecified Elementary Metatheory E in {I\\Sigma_1, PA, T, NBG, MK}", "\\mathcal{E}"),
+  ("\240\157\152\152",  "symbols/theory-qau.html", "Auxiliary Formal Theory Q (Constructor: HI IpQau)", "\\mathcal{Q}"),
+  ("\240\157\152\158",  "symbols/theory-wau.html", "Schematic Formal Theory Variable W (W : Theory)", "\\mathcal{W}"),
   ("\240\157\146\177",  "symbols/universal-class-const.html", "Universal class of all sets V (Constructor: HC CpSets)", "\\mathcal{V}"),
   ("\240\157\146\171",  "symbols/power-op.html", "Powerclass / Exponent unary functional symbol (Constructor: HC (CpPower ...))", "\\mathcal{P}"),
-  ("\240\157\155\130",  "symbols/formula-metavariables.html", "Syntactic formula variable alpha (alpha : Fm)", "\\boldsymbol{\\alpha}"),
-  ("\240\157\155\131",  "symbols/formula-metavariables.html", "Syntactic formula variable beta (beta : Fm)", "\\boldsymbol{\\beta}"),
-  ("\240\157\155\132",  "symbols/formula-metavariables.html", "Syntactic formula variable gamma (gamma : Fm)", "\\boldsymbol{\\gamma}"),
-  ("\240\157\155\151",  "symbols/formula-metavariables.html", "Syntactic formula variable phi (phi : Fm)", "\\boldsymbol{\\varphi}"),
-  ("\240\157\155\153",  "symbols/formula-metavariables.html", "Syntactic formula variable psi (psi : Fm)", "\\boldsymbol{\\psi}"),
-  ("\240\157\155\152",  "symbols/formula-metavariables.html", "Syntactic formula variable chi (chi : Fm)", "\\boldsymbol{\\chi}"),
+  ("\240\157\155\130",  "symbols/formula-metavariables.html", "Formula variable alpha (\240\157\155\130 : Fm)", "\\boldsymbol{\\alpha}"),
+  ("\240\157\155\131",  "symbols/formula-metavariables.html", "Formula variable beta (\240\157\155\131 : Fm)", "\\boldsymbol{\\beta}"),
+  ("\240\157\155\132",  "symbols/formula-metavariables.html", "Formula variable gamma (\240\157\155\132 : Fm)", "\\boldsymbol{\\gamma}"),
+  ("\240\157\155\151",  "symbols/formula-metavariables.html", "Formula variable phi (\240\157\155\151 : Fm)", "\\boldsymbol{\\varphi}"),
+  ("\240\157\155\153",  "symbols/formula-metavariables.html", "Formula variable psi (\240\157\155\153 : Fm)", "\\boldsymbol{\\psi}"),
+  ("\240\157\155\152",  "symbols/formula-metavariables.html", "Formula variable chi (\240\157\155\152 : Fm)", "\\boldsymbol{\\chi}"),
   ("\226\159\166",      "symbols/antiquotation.html", "Left semantic evaluation / antiquotation bracket (Constructor: EAnti / EEval)", "[\\![ "),
   ("\226\159\167",      "symbols/antiquotation.html", "Right semantic evaluation / antiquotation bracket (Constructor: EAnti / EEval)", " ]\\!]"),
   ("\226\166\131",      "symbols/binder-brackets.html", "Left syntactic binder-variable bracket {| x |} (Constructor: IVariable_t)", "\\{\\!\\lvert "),
@@ -363,18 +363,18 @@ val utf8_operators : (string * string * string * string) list = [
   ("\226\138\162",      "symbols/turnstile-derivability.html", "Formal derivability turnstile predicate symbol (Constructor: HP (TpHolds (ApStmt ...)))", "\\vdash"),
   ("\226\170\175",      "symbols/card-leq-pred.html", "Less than or equal in cardinality predicate symbol (Constructor: HP (TpLessEq ...))", "\\preceq"),
   ("\226\137\186",      "symbols/card-lt-pred.html", "Strictly less in cardinality predicate symbol (Constructor: HP (TpLess ...))", "\\prec"),
-  ("\226\137\161",      "symbols/eq-pred.html", "Definitional / Eta equivalence", "\\equiv"),
-  ("\206\147",          "symbols/ctx-sort.html", "Typing / hypothesis context metavariable Gamma (Ctx)", "\\Gamma"),
+  ("\226\137\161",      "symbols/definitional-eq.html", "Definitional / syntactic identity symbol", "\\equiv"),
+  ("\206\147",          "symbols/formula-metavariables.html", "Context variable Gamma (\206\147 : Ctx)", "\\Gamma"),
   ("\206\163",          "symbols/sigma-binder.html", "Dependent sum binder / type constructor (Sigma)", "\\Sigma"),
   ("\206\160",          "symbols/pi-binder.html", "Dependent product binder / type constructor (Pi)", "\\Pi"),
   ("\206\187",          "symbols/lambda-binder.html", "Lambda abstraction binder (Constructor: CpLam)", "\\lambda"),
   ("\206\185",          "symbols/iota-binder.html", "Definite description binder (Constructor: HC (CpIota ...))", "\\iota"),
-  ("\207\132",          "symbols/eps-binder.html", "Indefinite description / choice binder (Constructor: HC (CpEps ...))", "\\tau"),
+  ("\207\132",          "symbols/tau-binder.html", "Indefinite description / choice descriptor binder (tau)", "\\tau"),
   ("\206\181",          "symbols/eps-binder.html", "Hilbert epsilon choice binder (Constructor: HC (CpEps ...))", "\\varepsilon"),
   ("\206\186",          "symbols/class-comprehension.html", "Class comprehension binder { x | phi } (Constructor: HC (CpKappa ...))", "\\kappa"),
   ("\207\137",          "symbols/omega-const.html", "Smallest successor-inductive ordinal and subseteq-minimal successor-inductive class (Constructor: HC CpOmega)", "\\omega"),
   ("\194\172",          "symbols/neg-conn.html", "Logical negation connective (Constructor: HP (TpNeg ...))", "\\neg"),
-  ("[]",                "symbols/ctx-sort.html", "Empty Dunaev class-list / empty hypothesis context []", "[\\,]"),
+  ("[]",                "symbols/empty-list-const.html", "Empty Dunaev class-list / empty hypothesis context []", "[\\,]"),
   ("{",                 "symbols/class-comprehension.html", "Class comprehension binder { x | phi } (Constructor: HC (CpKappa ...))", "\\{"),
   ("}",                 "symbols/class-comprehension.html", "Class comprehension binder { x | phi } (Constructor: HC (CpKappa ...))", "\\}"),
   ("|",                 "symbols/class-comprehension.html", "Class comprehension binder { x | phi } (Constructor: HC (CpKappa ...))", "\\mid"),
@@ -383,14 +383,14 @@ val utf8_operators : (string * string * string * string) list = [
   ("[",                 "symbols/image-op.html", "Left relational image f[A] (CpImage) / Dunaev class-list bracket", "["),
   ("]",                 "symbols/image-op.html", "Right relational image f[A] (CpImage) / Dunaev class-list bracket", "]"),
   (":",                 "symbols/typing-colon.html", "Typing judgment / conglomerate sort annotation colon (x:Class, A:Prop, T_e:Type)", ":"),
-  (",",                 "symbols/delimiters-brackets.html", "Tuple, sequent context, and binder body separator comma (,)", ","),
-  (".",                 "symbols/delimiters-brackets.html", "Lambda binder body and sort projection separator (.)", "."),
+  (",",                 "symbols/comma-delim.html", "Tuple, sequent context, and binder body separator comma (,)", ","),
+  (".",                 "symbols/dot-delim.html", "Lambda binder body and sort projection separator (.)", "."),
   ("!",                 "symbols/uniq-binder.html", "At-most-one / uniqueness quantifier binder (Constructor: HP (TpUniq ...))", "!"),
-  ("/",                 "symbols/substitution-let.html", "Capture-avoiding substitution slash ([t/x])", "/"),
-  ("0",                 "symbols/emptyset-const.html", "von Neumann natural number 0 = empty set", "0"),
-  ("1",                 "symbols/omega-const.html", "von Neumann natural number 1 = {0}", "1"),
-  ("2",                 "symbols/omega-const.html", "von Neumann natural number 2 = {0,1}", "2"),
-  ("3",                 "symbols/omega-const.html", "von Neumann natural number 3 = {0,1,2}", "3"),
+  ("/",                 "symbols/subst-slash.html", "Capture-avoiding substitution slash ([t/x])", "/"),
+  ("0",                 "symbols/numeral-0.html", "von Neumann natural number 0 = empty set", "0"),
+  ("1",                 "symbols/numeral-1.html", "von Neumann natural number 1 = {0}", "1"),
+  ("2",                 "symbols/numeral-2.html", "von Neumann natural number 2 = {0,1}", "2"),
+  ("3",                 "symbols/numeral-3.html", "von Neumann natural number 3 = {0,1,2}", "3"),
   ("=",                 "symbols/eq-pred.html", "Extensional equality binary predicate symbol (Constructor: HP (TpEq ...))", "=")
 ];
 
@@ -481,10 +481,84 @@ fun brace_kind_meta BraceComprehension =
        "Singleton set {a} (AST constructor: CpSingleton, functional symbol)",
        "\\{", " \\mid ", "\\}");
 
+(* Strip HTML tags from an ANSI-HTML string to inspect plain formula text for variable sort inference *)
+fun strip_html_tags (s: string) : string =
+  let
+    val len = String.size s
+    fun loop i in_tag acc =
+      if i >= len then String.implode (List.rev acc)
+      else
+        let val c = String.sub(s, i)
+        in
+          if c = #"<" then loop (i + 1) true acc
+          else if c = #">" then loop (i + 1) false acc
+          else if in_tag then loop (i + 1) true acc
+          else loop (i + 1) false (c :: acc)
+        end
+  in
+    loop 0 false []
+  end;
+
+fun infer_variable_sort (plain: string) (w: string) : string =
+  if w = "\240\157\155\130" orelse w = "\240\157\155\131" orelse w = "\240\157\155\132" orelse
+     w = "\240\157\155\151" orelse w = "\240\157\155\153" orelse w = "\240\157\155\152" orelse
+     String.isSubstring ("(" ^ w ^ ":Fm)") plain then
+    "formula variable"
+  else if String.isSubstring ("(" ^ w ^ ":Name)") plain orelse
+          String.isSubstring ("(" ^ w ^ ":Variable)") plain orelse
+          String.isSubstring ("\226\166\131" ^ w ^ "\226\166\132") plain orelse
+          String.isSubstring ("," ^ w ^ ",(") plain then
+    "variable-name variable"
+  else if String.isSubstring ("(" ^ w ^ ":Class.Expression)") plain orelse w = "k" then
+    "class expression variable"
+  else if String.isSubstring ("(" ^ w ^ ":Type)") plain orelse
+          String.isSubstring ("NFV(" ^ w ^ ",") plain orelse
+          String.isSubstring (":" ^ w ^ ".Expression)") plain orelse
+          String.isSubstring (":\226\159\166" ^ w ^ "\226\159\167)") plain then
+    "type variable"
+  else if w = sTe orelse w = "T_e" orelse String.isSubstring ("(" ^ w ^ ":Bool\226\134\146Type)") plain then
+    "type-family variable"
+  else if w = st1 orelse w = st2 orelse w = "t1" orelse w = "t2" then
+    "branch term variable"
+  else if w = "t" orelse String.isSubstring ("(" ^ w ^ ":eval(") plain then
+    "term expression variable"
+  else if w = "G" orelse w = "\206\147" orelse
+          String.isSubstring ("(" ^ w ^ ":Ctx") plain then
+    "context variable"
+  else if w = "\240\157\152\158" orelse String.isSubstring ("(" ^ w ^ ":Theory)") plain then
+    "theory variable"
+  else if String.isSubstring ("(" ^ w ^ ":Bool)") plain then
+    "boolean variable"
+  else
+    "class variable";
+
+fun is_binder_operator_pat (pat: string) : bool =
+  pat = "\226\136\128" orelse pat = "\226\136\131" orelse pat = "\226\136\131!" orelse pat = "!" orelse
+  pat = "\206\163" orelse pat = "\206\160" orelse pat = "\206\187" orelse
+  pat = "\206\185" orelse pat = "\207\132" orelse pat = "\206\181" orelse pat = "\206\186";
+
+fun is_variable_href (href: string) : bool =
+  href = "symbols/variables.html" orelse
+  href = "symbols/formula-metavariables.html" orelse
+  href = "symbols/theory-wau.html";
+
+fun compute_var_tooltip (plain: string) (span_stack: string list) (in_binder_head: bool) (w: string) : string =
+  let
+    val vsort = infer_variable_sort plain w
+    val is_bound_color =
+      List.exists (fn cls => String.isSubstring "ansi-light-yellow" cls orelse String.isSubstring "ansi-yellow" cls) span_stack
+    val is_bound = is_bound_color orelse in_binder_head
+    val prefix = if is_bound then "Bound " else "Free "
+    val suffix = if in_binder_head then " (binder)" else ""
+  in
+    prefix ^ vsort ^ " " ^ w ^ suffix
+  end;
+
 (* Algorithmically linkify all symbols and types inside ANSI-HTML formula strings *)
 fun linkify_unicode_html_base base_href s =
   let
     val len = String.size s
+    val plain = strip_html_tags s
     fun find_char ch j =
       if j >= len then len
       else if String.sub(s, j) = ch then j + 1
@@ -502,23 +576,36 @@ fun linkify_unicode_html_base base_href s =
     fun wrap_link href title txt =
       "<a href=\"" ^ resolve_sym_href base_href href ^ "\" class=\"sym-link\" title=\"" ^ title ^ "\">" ^ txt ^ "</a>"
 
-    fun loop i bstack acc =
+    fun update_span_stack tag stack =
+      if String.isPrefix "<span" tag then
+        tag :: stack
+      else if String.isPrefix "</span" tag then
+        (case stack of _ :: r => r | [] => [])
+      else stack
+
+    fun loop i bstack span_stack in_binder_head acc =
       if i >= len then String.concat (List.rev acc)
       else
         let val c = String.sub(s, i)
         in
           if c = #"<" then
-            let val next_i = find_char #">" (i + 1)
-            in loop next_i bstack (String.substring(s, i, next_i - i) :: acc) end
+            let
+              val next_i = find_char #">" (i + 1)
+              val tag = String.substring(s, i, next_i - i)
+              val span_stack' = update_span_stack tag span_stack
+            in
+              loop next_i bstack span_stack' in_binder_head (tag :: acc)
+            end
           else if c = #"&" then
             let val next_i = find_char #";" (i + 1)
-            in loop next_i bstack (String.substring(s, i, next_i - i) :: acc) end
+            in loop next_i bstack span_stack in_binder_head (String.substring(s, i, next_i - i) :: acc) end
           else if c = #"{" then
             let
               val bkind = scan_brace_kind s (i + 1) len 0 false false
               val (href, title, _, _, _) = brace_kind_meta bkind
+              val is_compr = (case bkind of BraceComprehension => true | _ => false)
             in
-              loop (i + 1) (bkind :: bstack) (wrap_link href title "{" :: acc)
+              loop (i + 1) (bkind :: bstack) span_stack is_compr (wrap_link href title "{" :: acc)
             end
           else if c = #"}" then
             let
@@ -528,7 +615,7 @@ fun linkify_unicode_html_base base_href s =
                   | [] => (BraceComprehension, [])
               val (href, title, _, _, _) = brace_kind_meta bkind
             in
-              loop (i + 1) rest_stack (wrap_link href title "}" :: acc)
+              loop (i + 1) rest_stack span_stack false (wrap_link href title "}" :: acc)
             end
           else if c = #"|" then
             let
@@ -541,32 +628,64 @@ fun linkify_unicode_html_base base_href s =
                       ("symbols/card-op.html",
                        "Cardinality / equinumerosity |C| (AST constructor: CpCard, functional symbol)")
             in
-              loop (i + 1) bstack (wrap_link href title "|" :: acc)
+              loop (i + 1) bstack span_stack false (wrap_link href title "|" :: acc)
             end
           else if Char.isAlpha c orelse c = #"_" then
             case match_hyphenated s i hyphenated_words of
                 SOME (hlen, hw) =>
                   (case lookup_word_symbol hw of
-                       SOME (href, title, _) => loop (i + hlen) bstack (wrap_link href title hw :: acc)
-                     | NONE => loop (i + hlen) bstack (hw :: acc))
+                       SOME (href, title, _) =>
+                         let
+                           val final_title =
+                             if is_variable_href href then
+                               compute_var_tooltip plain span_stack in_binder_head hw
+                             else title
+                         in
+                           loop (i + hlen) bstack span_stack false (wrap_link href final_title hw :: acc)
+                         end
+                     | NONE => loop (i + hlen) bstack span_stack false (hw :: acc))
               | NONE =>
                   let
                     val next_i = read_ident (i + 1)
                     val word = String.substring(s, i, next_i - i)
+                    val next_binder_head = (word = "let")
                   in
                     case lookup_word_symbol word of
-                        SOME (href, title, _) => loop next_i bstack (wrap_link href title word :: acc)
-                      | NONE => loop next_i bstack (word :: acc)
+                        SOME (href, title, _) =>
+                          let
+                            val final_title =
+                              if is_variable_href href then
+                                compute_var_tooltip plain span_stack in_binder_head word
+                              else title
+                          in
+                            loop next_i bstack span_stack next_binder_head (wrap_link href final_title word :: acc)
+                          end
+                      | NONE => loop next_i bstack span_stack next_binder_head (word :: acc)
                   end
           else
             case match_prefix_list s i utf8_operators of
                 SOME (plen, pat, href, title, _) =>
-                  loop (i + plen) bstack (wrap_link href title pat :: acc)
+                  let
+                    val final_title =
+                      if is_variable_href href then
+                        compute_var_tooltip plain span_stack in_binder_head pat
+                      else title
+                    val next_binder_head =
+                      if is_binder_operator_pat pat then true
+                      else if pat = "(" andalso in_binder_head then true
+                      else false
+                  in
+                    loop (i + plen) bstack span_stack next_binder_head (wrap_link href final_title pat :: acc)
+                  end
               | NONE =>
-                  loop (i + 1) bstack (String.str c :: acc)
+                  let
+                    val keep_binder = (c = #" ") andalso in_binder_head
+                  in
+                    loop (i + 1) bstack span_stack keep_binder (String.str c :: acc)
+                  end
         end
   in
-    loop 0 [] []
+    loop 0 [] [] false []
   end;
 
 val linkify_unicode_html = linkify_unicode_html_base "";
@@ -901,48 +1020,79 @@ fun extract_formula_judgements_side_and_ast (title: string, d: Entry_Data) : (st
           (wrap_binder_colons math_raw, wrap_binder_colons judg_raw, wrap_binder_colons scl_raw, wrap_binder_colons math_ast)
         end
     | DShow _ =>
-        if String.isSubstring "simple_if" title then
-          let
-            val te = sLWSquare ^ sTe ^ sRWSquare
-            val s = sFora ^ "(" ^ sTe ^ ":Type), ((simple_if(" ^ te ^ "):Bool" ^ sImpl ^ "(" ^ te ^ sImpl ^ "(" ^ te ^ sImpl ^ te ^ ")))" ^ sAnd ^ sFora ^ "(" ^ st1 ^ ":" ^ te ^ ")" ^ sFora ^ "(" ^ st2 ^ ":" ^ te ^ ")((simple_if(" ^ te ^ ",\226\138\164," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ sAnd ^ "(simple_if(" ^ te ^ ",\226\138\165," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ ")))"
-          in
-            (wrap_binder_colons s, "", "", wrap_binder_colons s)
-          end
-        else if String.isSubstring "if_dep" title orelse String.isSubstring sIfDep title orelse String.isSubstring "dependent conditional" title then
-          let
-            val te_t = sLWSquare ^ sTe ^ "(\226\138\164)" ^ sRWSquare
-            val te_f = sLWSquare ^ sTe ^ "(\226\138\165)" ^ sRWSquare
-            val te_b = sLWSquare ^ sTe ^ "(b)" ^ sRWSquare
-            val s = sFora ^ "(" ^ sTe ^ ":Bool" ^ sImpl ^ "Type), ((" ^ sIfDep ^ ":\206\160(b:Bool),(" ^ te_t ^ sImpl ^ "(" ^ te_f ^ sImpl ^ te_b ^ ")))" ^ sAnd ^ sFora ^ "(b:Bool)" ^ sFora ^ "(" ^ st1 ^ ":" ^ te_t ^ ")" ^ sFora ^ "(" ^ st2 ^ ":" ^ te_f ^ ")((" ^ sIfDep ^ "(b," ^ st1 ^ "," ^ st2 ^ "):" ^ te_b ^ ")" ^ sAnd ^ "((" ^ sIfDep ^ "(\226\138\164," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ sAnd ^ "(" ^ sIfDep ^ "(\226\138\165," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ "))))"
-          in
-            (wrap_binder_colons s, "", "", wrap_binder_colons s)
-          end
-        else if String.isSubstring "models of natural numbers" title then
-          let
-            open GlobVar
-            val sc0 = sEmptySet
-            val sc1 = "{" ^ sc0 ^ "}"
-            val sc2 = "{" ^ sc0 ^ "," ^ sc1 ^ "}"
-            val sc3 = "{" ^ sc0 ^ "," ^ sc1 ^ "," ^ sc2 ^ "}"
-            val s = "((0:Class) = " ^ sc0 ^ ") " ^ sAnd ^ " (((1:Class) = " ^ sc1 ^ ") " ^ sAnd ^ " (((2:Class) = " ^ sc2 ^ ") " ^ sAnd ^ " ((3:Class) = " ^ sc3 ^ ")))"
-          in
-            (wrap_binder_colons s, "", "", wrap_binder_colons s)
-          end
-        else if String.isSubstring "lists of classes" title then
-          let
-            open GlobVar
-            val s = "(mark(A,n) = ({{0,n}} " ^ sBinUnion ^ " {({{{a}},n}:Class) | (a " ^ sIn ^ " A)})) " ^ sAnd ^
-                    " (([] = " ^ sEmptySet ^ ") " ^ sAnd ^
-                    " (([A] = mark(A,1)) " ^ sAnd ^
-                    " (([A,B] = (mark(A,1) " ^ sBinUnion ^ " mark(B,2))) " ^ sAnd ^
-                    " (((A,B) = [A,B]) " ^ sAnd ^
-                    " ((pr1(L) = {a | ({{{a}},1} " ^ sIn ^ " L)}) " ^ sAnd ^
-                    " (pr2(L) = {b | ({{{b}},2} " ^ sIn ^ " L)}))))))"
-          in
-            (wrap_binder_colons s, "[(A:Class), (B:Class), (L:Class), (n:Class)]", "", wrap_binder_colons s)
-          end
-        else
-          ("(Evaluated Kernel Rule Definition)", "", "", "(Evaluated Kernel Rule Definition)")
+        let
+          fun yel v = "\027[0;93m" ^ v ^ "\027[0m"
+          fun red v = "\027[0;91m" ^ v ^ "\027[0m"
+        in
+          if String.isSubstring "simple_if" title then
+            let
+              val te = sLWSquare ^ sTe ^ sRWSquare
+              val s_ast = sFora ^ "(" ^ sTe ^ ":Type), ((simple_if(" ^ te ^ "):Bool" ^ sImpl ^ "(" ^ te ^ sImpl ^ "(" ^ te ^ sImpl ^ te ^ ")))" ^ sAnd ^ sFora ^ "(" ^ st1 ^ ":" ^ te ^ ")" ^ sFora ^ "(" ^ st2 ^ ":" ^ te ^ ")((simple_if(" ^ te ^ ",\226\138\164," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ sAnd ^ "(simple_if(" ^ te ^ ",\226\138\165," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ ")))"
+              val yTe = yel sTe
+              val yt1 = yel st1
+              val yt2 = yel st2
+              val yte = sLWSquare ^ yTe ^ sRWSquare
+              val s_col = sFora ^ "(" ^ yTe ^ ":Type), ((simple_if(" ^ yte ^ "):Bool" ^ sImpl ^ "(" ^ yte ^ sImpl ^ "(" ^ yte ^ sImpl ^ yte ^ ")))" ^ sAnd ^ sFora ^ "(" ^ yt1 ^ ":" ^ yte ^ ")" ^ sFora ^ "(" ^ yt2 ^ ":" ^ yte ^ ")((simple_if(" ^ yte ^ ",\226\138\164," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt1 ^ ")" ^ sAnd ^ "(simple_if(" ^ yte ^ ",\226\138\165," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt2 ^ ")))"
+            in
+              (wrap_binder_colons s_col, "", "", wrap_binder_colons s_ast)
+            end
+          else if String.isSubstring "if_dep" title orelse String.isSubstring sIfDep title orelse String.isSubstring "dependent conditional" title then
+            let
+              val te_t = sLWSquare ^ sTe ^ "(\226\138\164)" ^ sRWSquare
+              val te_f = sLWSquare ^ sTe ^ "(\226\138\165)" ^ sRWSquare
+              val te_b = sLWSquare ^ sTe ^ "(b)" ^ sRWSquare
+              val s_ast = sFora ^ "(" ^ sTe ^ ":Bool" ^ sImpl ^ "Type), ((" ^ sIfDep ^ ":\206\160(b:Bool),(" ^ te_t ^ sImpl ^ "(" ^ te_f ^ sImpl ^ te_b ^ ")))" ^ sAnd ^ sFora ^ "(b:Bool)" ^ sFora ^ "(" ^ st1 ^ ":" ^ te_t ^ ")" ^ sFora ^ "(" ^ st2 ^ ":" ^ te_f ^ ")((" ^ sIfDep ^ "(b," ^ st1 ^ "," ^ st2 ^ "):" ^ te_b ^ ")" ^ sAnd ^ "((" ^ sIfDep ^ "(\226\138\164," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ sAnd ^ "(" ^ sIfDep ^ "(\226\138\165," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ "))))"
+              val yTe = yel sTe
+              val yb  = yel "b"
+              val yt1 = yel st1
+              val yt2 = yel st2
+              val yte_t = sLWSquare ^ yTe ^ "(\226\138\164)" ^ sRWSquare
+              val yte_f = sLWSquare ^ yTe ^ "(\226\138\165)" ^ sRWSquare
+              val yte_b = sLWSquare ^ yTe ^ "(" ^ yb ^ ")" ^ sRWSquare
+              val s_col = sFora ^ "(" ^ yTe ^ ":Bool" ^ sImpl ^ "Type), ((" ^ sIfDep ^ ":\206\160(" ^ yb ^ ":Bool),(" ^ yte_t ^ sImpl ^ "(" ^ yte_f ^ sImpl ^ yte_b ^ ")))" ^ sAnd ^ sFora ^ "(" ^ yb ^ ":Bool)" ^ sFora ^ "(" ^ yt1 ^ ":" ^ yte_t ^ ")" ^ sFora ^ "(" ^ yt2 ^ ":" ^ yte_f ^ ")((" ^ sIfDep ^ "(" ^ yb ^ "," ^ yt1 ^ "," ^ yt2 ^ "):" ^ yte_b ^ ")" ^ sAnd ^ "((" ^ sIfDep ^ "(\226\138\164," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt1 ^ ")" ^ sAnd ^ "(" ^ sIfDep ^ "(\226\138\165," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt2 ^ "))))"
+            in
+              (wrap_binder_colons s_col, "", "", wrap_binder_colons s_ast)
+            end
+          else if String.isSubstring "models of natural numbers" title then
+            let
+              open GlobVar
+              val sc0 = sEmptySet
+              val sc1 = "{" ^ sc0 ^ "}"
+              val sc2 = "{" ^ sc0 ^ "," ^ sc1 ^ "}"
+              val sc3 = "{" ^ sc0 ^ "," ^ sc1 ^ "," ^ sc2 ^ "}"
+              val s = "((0:Class) = " ^ sc0 ^ ") " ^ sAnd ^ " (((1:Class) = " ^ sc1 ^ ") " ^ sAnd ^ " (((2:Class) = " ^ sc2 ^ ") " ^ sAnd ^ " ((3:Class) = " ^ sc3 ^ ")))"
+            in
+              (wrap_binder_colons s, "", "", wrap_binder_colons s)
+            end
+          else if String.isSubstring "lists of classes" title then
+            let
+              open GlobVar
+              val s_ast = "(mark(A,n) = ({{0,n}} " ^ sBinUnion ^ " {({{{a}},n}:Class) | (a " ^ sIn ^ " A)})) " ^ sAnd ^
+                          " (([] = " ^ sEmptySet ^ ") " ^ sAnd ^
+                          " (([A] = mark(A,1)) " ^ sAnd ^
+                          " (([A,B] = (mark(A,1) " ^ sBinUnion ^ " mark(B,2))) " ^ sAnd ^
+                          " (((A,B) = [A,B]) " ^ sAnd ^
+                          " ((pr1(L) = {a | ({{{a}},1} " ^ sIn ^ " L)}) " ^ sAnd ^
+                          " (pr2(L) = {b | ({{{b}},2} " ^ sIn ^ " L)}))))))"
+              val rA = red "A"
+              val rB = red "B"
+              val rL = red "L"
+              val rn = red "n"
+              val ya = yel "a"
+              val yb = yel "b"
+              val s_col = "(mark(" ^ rA ^ "," ^ rn ^ ") = ({{0," ^ rn ^ "}} " ^ sBinUnion ^ " {({{{" ^ ya ^ "}}," ^ rn ^ "}:Class) | (" ^ ya ^ " " ^ sIn ^ " " ^ rA ^ ")})) " ^ sAnd ^
+                          " (([] = " ^ sEmptySet ^ ") " ^ sAnd ^
+                          " (([" ^ rA ^ "] = mark(" ^ rA ^ ",1)) " ^ sAnd ^
+                          " (([" ^ rA ^ "," ^ rB ^ "] = (mark(" ^ rA ^ ",1) " ^ sBinUnion ^ " mark(" ^ rB ^ ",2))) " ^ sAnd ^
+                          " (((" ^ rA ^ "," ^ rB ^ ") = [" ^ rA ^ "," ^ rB ^ "]) " ^ sAnd ^
+                          " ((pr1(" ^ rL ^ ") = {" ^ ya ^ " | ({{{" ^ ya ^ "}},1} " ^ sIn ^ " " ^ rL ^ ")}) " ^ sAnd ^
+                          " (pr2(" ^ rL ^ ") = {" ^ yb ^ " | ({{{" ^ yb ^ "}},2} " ^ sIn ^ " " ^ rL ^ ")}))))))"
+            in
+              (wrap_binder_colons s_col, "[(" ^ rA ^ ":Class), (" ^ rB ^ ":Class), (" ^ rL ^ ":Class), (" ^ rn ^ ":Class)]", "", wrap_binder_colons s_ast)
+            end
+          else
+            ("(Evaluated Kernel Rule Definition)", "", "", "(Evaluated Kernel Rule Definition)")
+        end
     | DEmp => ("(Axiomatic Foundation)", "", "", "(Axiomatic Foundation)");
 
 fun extract_formula_side_and_ast (title: string, d: Entry_Data) : (string * string * string) =
@@ -1156,10 +1306,121 @@ fun section_info num_str =
   else
     ("sec-5", "5. Incompleteness-Related Statements (" ^ sec5_range_html ^ ")", "Formalized L\195\182b's theorem and G\195\182del's second incompleteness theorem.");
 
+fun lookup_prf_constructor (ename: string) : string =
+  case ename of
+      "AxmPropWeakening"             => "PA1_prf"
+    | "AxmPropFrege"                 => "PA2_prf"
+    | "AxmPropConjLeft"              => "PA3_prf"
+    | "AxmPropConjRight"             => "PA4_prf"
+    | "AxmPropConjIntro"             => "PA5_prf"
+    | "AxmPropDisjLeft"              => "PA6_prf"
+    | "AxmPropDisjRight"             => "PA7_prf"
+    | "AxmPropDisjElim"              => "PA8_prf"
+    | "AxmPropNegElim"               => "PA9_prf"
+    | "AxmPropNegIntro"              => "PA10_prf"
+    | "AxmPropExFalso"               => "PA11_prf"
+    | "AxmPropExcludedMiddle"        => "PA12_prf"
+    | "AxmPropVerum"                 => "PA13_prf"
+    | "RulModusPonens"               => "PMP_prf"
+    | "AxmDiscourseNonEmpty"         => "PA0_prf"
+    | "RulForallInstantiation"       => "PForaL_prf"
+    | "RulExistsInstantiation"       => "PExisR_prf"
+    | "RulForallAbstraction"         => "PForaR_prf"
+    | "RulExistsAbstraction"         => "PExisL_prf"
+    | "RulGeneralisation"            => "PForaR_prf"
+    | "RulClassComprehension"        => "PComprAx_prf"
+    | "DefIsSet"                     => "PSetDef_prf"
+    | "DefIsProperClass"             => "TpProper"
+    | "DefEmptySet"                  => "CpEmptySet"
+    | "DefUniversalClass"            => "CpSets"
+    | "DefSubclass"                  => "PSubDef_prf"
+    | "ThmEmptySetIsSubclass"        => "PSubDef_prf"
+    | "AxmLeftInSound"               => "PEqDef_prf"
+    | "AxmRightInSound"              => "PEqDef_prf"
+    | "AxmExtensionality"            => "PEqDef_prf"
+    | "AxmIntensionality"            => "PEqDef_prf"
+    | "AxmHeredity"                  => "PSetDef_prf"
+    | "AxmExponent"                  => "PPowSetAx_prf"
+    | "AxmRegularity"                => "PEpsIndAx_prf"
+    | "DefTransitiveClass"           => "TpTrans"
+    | "DefOrdinalClass"              => "TpOrd"
+    | "DefClassOfOrdinals"           => "CpOn"
+    | "ThmOrdinalsIsOrdinal"         => "TpOrd"
+    | "DefUnaryUnion"                => "CpUnion"
+    | "DefUnaryIntersection"         => "CpInter"
+    | "DefBigDomain"                 => "CpDom"
+    | "DefClassConditional"          => "CpIf"
+    | "DefSimpleConditional"         => "EIf"
+    | "DefDependentConditional"      => "EIfDep"
+    | "DefValueAtArg"                => "CpValOf"
+    | "DefRelationalImage"           => "CpImage"
+    | "DefIsSingleton"               => "TpSingleton"
+    | "DefIsSetValued"               => "TpSetValued"
+    | "DefHasConcentratedValues"     => "TpConcentrated"
+    | "DefFlatValues"                => "TpFlat"
+    | "DefFamily"                    => "TpFamily"
+    | "DefClassFunction"             => "TpClassFunc"
+    | "DefInjectiveFunction"         => "TpInjective"
+    | "DefSetFunction"               => "TpFunc"
+    | "DefSemiSingleton"             => "TpSemiSingleton"
+    | "DefSemiSingletonSubclass"     => "TpSss"
+    | "ThmFamilyEvaluation"          => "CpValOf"
+    | "DefSigmaModel"                => "CpSigma"
+    | "DefPiPredicateModel"          => "CpPi"
+    | "DefCardLessEq"                => "TpLessEq"
+    | "DefCardinality"               => "CpCard"
+    | "DefCardLess"                  => "TpLess"
+    | "AxmSizeLimitation"            => "TpProper"
+    | "DefHereditaryClass"           => "TpHereditary"
+    | "DefPowerfulClass"             => "TpPowerful"
+    | "DefPairfulClass"              => "TpPairful"
+    | "DefTightClass"                => "TpTight"
+    | "DefSingletonSet"              => "CpSingleton"
+    | "DefUnorderedPair"             => "CpUPair"
+    | "DefNaturalNumberModels"       => "CpNatModel"
+    | "DefClassLists"                => "CpOPair"
+    | "DefKuratowskiPair"            => "CpKuratowskiPair"
+    | "DefBinaryUnion"               => "CpBinUnion"
+    | "DefBinaryIntersection"        => "CpBinInter"
+    | "DefInductiveClass"            => "TpInd"
+    | "DefOmega"                     => "CpOmega"
+    | "AxmOmegaIsSet"                => "CpOmega"
+    | "ThmUniversalClassInductive"   => "TpInd"
+    | "ThmOmegaInductive"            => "TpInd"
+    | "ThmOrdinalsInductive"         => "TpInd"
+    | "ThmOmegaTransitive"           => "TpTrans"
+    | "ThmOmegaOrdinal"              => "TpOrd"
+    | "ThmOmegaInOrdinals"           => "CpOn"
+    | "DefIsCardinal"                => "TpCard"
+    | "ThmOmegaCardinal"             => "TpCard"
+    | "ThmOrdinalsCardinal"          => "TpCard"
+    | "ThmUniversalClassNotCardinal" => "TpCard"
+    | "DefGrothendieckUniverse"      => "TpUniverse"
+    | "ThmUniversalClassIsUniverse"  => "TpUniverse"
+    | "AxmTarskiUniverses"           => "TpUniverse"
+    | "ThmTransitiveClassInduction"  => "PEpsIndAx_prf"
+    | "AxmSoundnessOfBaseTheory"     => "TpHolds"
+    | "AxmSoundnessOfFullTheory"     => "PCredo_prf"
+    | "AxmCompletenessOfFullTheory"  => "POmnis_prf"
+    | "AxmBaseSubtheoryOfFull"       => "TpHolds"
+    | "DefDunaevOrderedPair"         => "CpOPair"
+    | "ThmDunaevFirstProjection"     => "CpPr1"
+    | "ThmDunaevSecondProjection"    => "CpPr2"
+    | "DefMetaInstantiation"         => "ELet"
+    | "DefMetaGeneralisation"        => "PForaR_prf"
+    | "DefMetaConecessitation"       => "PCredo_prf"
+    | "DefAtMostOneBinder"           => "TpUniq"
+    | "DefExistsUniqueBinder"        => "TpExisUniq"
+    | "AxmMetaClassComprehension"    => "PComprAx_prf"
+    | "ThmLoeb"                      => "TpHolds"
+    | "ThmSecondIncompleteness"      => "TpHolds"
+    | _                              => ename;
+
 fun render_entry_row_base base_href ((num, title, status, formula, side_cond, comment_str), proof_status) =
   let
     val clean_num = clean_plain_text num
     val ename = lookup_entry_name clean_num
+    val prf_ctor = lookup_prf_constructor ename
     val judg_str = lookup_judgements clean_num
     val clean_title = html_escape (clean_plain_text title)
     val ml_label = title_to_ml_label title
@@ -1183,12 +1444,20 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
     val name_href = (if base_href = "" then "" else base_href) ^ "#" ^ ename
     val label_href = (if base_href = "" then "" else base_href) ^ "#" ^ ml_label
     val html_proof = ansi_to_html proof_status ^ " &middot; <a href=\"" ^ cert_href ^ "\" class=\"sym-link\">Standalone Entry (<code>" ^ ename ^ "</code>) &rarr;</a> &middot; <a href=\"" ^ legacy_cert_href ^ "\" class=\"sym-link\" style=\"font-size:0.78rem;\">(" ^ clean_num ^ ")</a> &middot; <a href=\"" ^ name_href ^ "\" class=\"sym-link\"><code>#" ^ ename ^ "</code></a>"
+    val badge0 = "<span class=\"metalevel-badge\" title=\"Metalevel 0 (+0 prefixes meta-theory: object formula)\">0</span>"
+    val badge0_scheme = "<span class=\"metalevel-badge\" title=\"Metalevel 0 (+0 prefixes meta-theory: Obelisk scheme of types)\">0</span>"
+    val badge1_judg = "<span class=\"metalevel-badge\" title=\"Metalevel 1 (+1 prefix meta-theory: typing judgements)\">1</span>"
+    val badge1_side = "<span class=\"metalevel-badge\" title=\"Metalevel 1 (+1 prefix meta-theory: side condition)\">1</span>"
     val ast_row =
       if clean_ast = "" then ""
       else
         "            <tr>\n" ^
         "              <th class=\"field-name\">SML Kernel AST</th>\n" ^
-        "              <td class=\"field-value proof-cell\"><code>" ^ clean_ast ^ "</code></td>\n" ^
+        "              <td class=\"field-value proof-cell\"><code>" ^ html_escape prf_ctor ^ "</code></td>\n" ^
+        "            </tr>\n" ^
+        "            <tr>\n" ^
+        "              <th class=\"field-name\">Scheme of Types</th>\n" ^
+        "              <td class=\"field-value proof-cell\">" ^ badge0_scheme ^ "<code>" ^ clean_ast ^ "</code></td>\n" ^
         "            </tr>\n"
     val judg_row =
       if clean_judg = "" then ""
@@ -1196,8 +1465,8 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
         "            <tr>\n" ^
         "              <th class=\"field-name\">Judgements</th>\n" ^
         "              <td class=\"field-value\">\n" ^
-        "                <div class=\"formula-unicode judgements\">" ^ html_judg ^ "</div>\n" ^
-        "                <div class=\"formula-latex judgements\">\\(" ^ latex_judg ^ "\\)</div>\n" ^
+        "                <div class=\"formula-unicode judgements\">" ^ badge1_judg ^ html_judg ^ "</div>\n" ^
+        "                <div class=\"formula-latex judgements\">" ^ badge1_judg ^ "\\(" ^ latex_judg ^ "\\)</div>\n" ^
         "              </td>\n" ^
         "            </tr>\n"
     val side_row =
@@ -1206,8 +1475,8 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
         "            <tr>\n" ^
         "              <th class=\"field-name\">Side Condition</th>\n" ^
         "              <td class=\"field-value\">\n" ^
-        "                <div class=\"formula-unicode side-cond\">" ^ html_side ^ "</div>\n" ^
-        "                <div class=\"formula-latex side-cond\">\\(" ^ latex_side ^ "\\)</div>\n" ^
+        "                <div class=\"formula-unicode side-cond\">" ^ badge1_side ^ html_side ^ "</div>\n" ^
+        "                <div class=\"formula-latex side-cond\">" ^ badge1_side ^ "\\(" ^ latex_side ^ "\\)</div>\n" ^
         "              </td>\n" ^
         "            </tr>\n"
     val comment_row =
@@ -1234,8 +1503,8 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
     "            <tr>\n" ^
     "              <th class=\"field-name\">Formula</th>\n" ^
     "              <td class=\"field-value formula-cell\">\n" ^
-    "                <div class=\"formula-unicode\">" ^ html_formula ^ "</div>\n" ^
-    "                <div class=\"formula-latex\">\\(" ^ latex_formula ^ "\\)</div>\n" ^
+    "                <div class=\"formula-unicode\">" ^ badge0 ^ html_formula ^ "</div>\n" ^
+    "                <div class=\"formula-latex\">" ^ badge0 ^ "\\(" ^ latex_formula ^ "\\)</div>\n" ^
     "              </td>\n" ^
     "            </tr>\n" ^
     ast_row ^
@@ -1625,6 +1894,21 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "    body.mode-unicode .formula-latex { display: none; }\n" ^
 "    body.mode-latex .formula-unicode { display: none; }\n" ^
 "    body.mode-latex .formula-latex { display: block; font-size: 1.05rem; }\n" ^
+"    .metalevel-badge {\n" ^
+"      display: inline-block;\n" ^
+"      font-size: 0.68rem;\n" ^
+"      font-weight: 700;\n" ^
+"      font-family: 'JetBrains Mono', 'Fira Code', monospace;\n" ^
+"      color: #fde047;\n" ^
+"      background: rgba(250, 204, 21, 0.14);\n" ^
+"      border: 1px solid rgba(250, 204, 21, 0.45);\n" ^
+"      border-radius: 4px;\n" ^
+"      padding: 0.05rem 0.32rem;\n" ^
+"      margin-right: 0.45rem;\n" ^
+"      vertical-align: middle;\n" ^
+"      line-height: 1.2;\n" ^
+"      cursor: help;\n" ^
+"    }\n" ^
 "  </style>\n" ^
 "  <script src=\"" ^ rel_root ^ "../js/proof_tree_collapse.js\" defer></script>\n" ^
 "</head>\n" ^
@@ -1711,13 +1995,14 @@ fun render_plain_text_entry ((num, title, status, formula, side_cond, comment_st
     val c_proof = clean_plain_text proof_status
   in
     "[" ^ c_num ^ " / " ^ ename ^ "] " ^ c_title ^ " (" ^ c_status ^ ")\n" ^
-    "  Name:           " ^ ename ^ "\n" ^
-    "  Formula:        " ^ c_formula ^ "\n" ^
-    "  SML Kernel AST: " ^ c_ast ^ "\n" ^
-    (if c_judg = "" then "" else "  Judgements:     " ^ c_judg ^ "\n") ^
-    (if c_side = "" then "" else "  Side Condition: " ^ c_side ^ "\n") ^
-    (if c_comment = "" then "" else "  Kernel Note:    " ^ c_comment ^ "\n") ^
-    "  Verification:   " ^ c_proof ^ "\n\n"
+    "  Name:            " ^ ename ^ "\n" ^
+    "  Formula [0]:     " ^ c_formula ^ "\n" ^
+    "  SML Kernel AST:  " ^ lookup_prf_constructor ename ^ "\n" ^
+    "  Scheme of Types: " ^ c_ast ^ "\n" ^
+    (if c_judg = "" then "" else "  Judgements [1]:  " ^ c_judg ^ "\n") ^
+    (if c_side = "" then "" else "  Side Cond [1]:   " ^ c_side ^ "\n") ^
+    (if c_comment = "" then "" else "  Kernel Note:     " ^ c_comment ^ "\n") ^
+    "  Verification:    " ^ c_proof ^ "\n\n"
   end;
 
 fun json_escape s =
@@ -1764,6 +2049,8 @@ fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof
     "      \"kind\": \"" ^ json_escape c_status ^ "\",\n" ^
     "      \"status\": \"" ^ json_escape c_proof ^ "\",\n" ^
     "      \"formula_unicode\": \"" ^ json_escape c_formula ^ "\",\n" ^
+    "      \"prf_constructor\": \"" ^ json_escape (lookup_prf_constructor ename) ^ "\",\n" ^
+    "      \"scheme_of_types_unicode\": \"" ^ json_escape c_ast ^ "\",\n" ^
     "      \"kernel_ast_unicode\": \"" ^ json_escape c_ast ^ "\",\n" ^
     "      \"formula_unicode_html\": \"" ^ json_escape html_formula ^ "\",\n" ^
     "      \"formula_latex_linked\": \"" ^ json_escape latex_formula ^ "\",\n" ^

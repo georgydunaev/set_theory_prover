@@ -154,54 +154,54 @@ val word_symbols : (string * string * string * string) list = [
   ("MKTD1",          "symbols/theory-sort.html", "Default Variant 1 Theory: Morse-Kelley + Tarski + Dunaev (MKTD1)", "\\mathsf{MKTD1}"),
   ("MKTD2",          "symbols/theory-sort.html", "Default Variant 2 Theory: Morse-Kelley + Tarski + Dunaev (MKTD2)", "\\mathsf{MKTD2}"),
   ("Prf",            "symbols/prf-sort.html", "Formal Proof Certificate AST sort (Prf)", "\\mathsf{Prf}"),
-  ("Variable",       "symbols/variable-expression.html", "Syntactic Variable AST sort (Variable)", "\\mathsf{Variable}"),
-  ("Expression",     "symbols/variable-expression.html", "Syntactic Class-Expression AST sort (Expression)", "\\mathsf{Expression}"),
+  ("Variable",       "symbols/variable-sort.html", "Syntactic Variable AST sort (Variable)", "\\mathsf{Variable}"),
+  ("Expression",     "symbols/expression-sort.html", "Syntactic Class-Expression AST sort (Expression)", "\\mathsf{Expression}"),
   ("let",            "symbols/let-binder.html", "Explicit capture-avoiding substitution binder (let, AST constructor: ELet)", "\\mathbf{let}"),
   ("in",             "symbols/in-let-kw.html", "Explicit capture-avoiding substitution scope (in, AST constructor: ELet)", "\\mathbf{in}"),
-  (sTe,              "symbols/variables.html", "3.24: Dependent branch type family variable T_e", "T_{e}"),
-  (st1,              "symbols/variables.html", "3.24: True-branch witness variable t_1", "t_{1}"),
-  (st2,              "symbols/variables.html", "3.24: False-branch witness variable t_2", "t_{2}"),
-  ("A",              "symbols/variables.html", "Bound or free Class / Proposition / Type variable A", "A"),
-  ("B",              "symbols/variables.html", "Bound or free Class / Family / Proposition variable B", "B"),
-  ("C",              "symbols/variables.html", "Bound or free Class / Proposition variable C", "C"),
-  ("D",              "symbols/variables.html", "Bound or free Class / Proposition variable D", "D"),
-  ("E",              "symbols/variables.html", "Bound or free Class / Theory variable E", "E"),
-  ("F",              "symbols/variables.html", "Bound or free Relation / Family / Class-function variable F", "F"),
-  ("K",              "symbols/variables.html", "Bound or free Class variable K", "K"),
-  ("P",              "symbols/variables.html", "Bound or free Predicate / Family variable P", "P"),
-  ("Q",              "symbols/variables.html", "Bound or free Successor-inductive Class variable Q", "Q"),
-  ("R",              "symbols/variables.html", "Bound or free Relation Class variable R", "R"),
-  ("S",              "symbols/variables.html", "Bound or free Class variable S", "S"),
-  ("T",              "symbols/variables.html", "Bound or free Class / Type-family variable T", "T"),
-  ("U",              "symbols/variables.html", "Bound or free Grothendieck/Tarski Universe Class variable U", "U"),
-  ("W",              "symbols/variables.html", "Bound or free Class variable W", "W"),
-  ("X",              "symbols/variables.html", "Bound or free Class variable X", "X"),
-  ("Y",              "symbols/variables.html", "Bound or free Class variable Y", "Y"),
-  ("Z",              "symbols/variables.html", "Bound or free Class variable Z", "Z"),
-  ("a",              "symbols/variables.html", "Bound or free Class / proof witness variable a", "a"),
-  ("b",              "symbols/variables.html", "Bound or free Boolean / Class / proof witness variable b", "b"),
-  ("c",              "symbols/variables.html", "Bound or free Class variable c", "c"),
-  ("f",              "symbols/variables.html", "Bound or free Function / proof witness variable f", "f"),
-  ("g",              "symbols/variables.html", "Bound or free Function / proof witness variable g", "g"),
-  ("h",              "symbols/variables.html", "Bound or free Hypothesis proof variable h", "h"),
-  ("m",              "symbols/variables.html", "Bound or free Natural number variable m", "m"),
-  ("n",              "symbols/variables.html", "Bound or free Natural number variable n", "n"),
-  ("p",              "symbols/variables.html", "Bound or free Pair / conjunction witness variable p", "p"),
-  ("q",              "symbols/variables.html", "Bound or free Class variable q", "q"),
-  ("r",              "symbols/variables.html", "Bound or free Class variable r", "r"),
-  ("s",              "symbols/variables.html", "Bound or free Class variable s", "s"),
-  ("t",              "symbols/variables.html", "Bound or free Term / Class variable t", "t"),
-  ("u",              "symbols/variables.html", "Bound or free Universe / Class variable u", "u"),
-  ("v",              "symbols/variables.html", "Bound or free Class variable v", "v"),
-  ("w",              "symbols/variables.html", "Bound or free Ordinal / Class variable w", "w"),
-  ("x",              "symbols/variables.html", "Bound or free Class variable x", "x"),
-  ("y",              "symbols/variables.html", "Bound or free Class variable y", "y"),
-  ("z",              "symbols/variables.html", "Bound or free Class variable z", "z")
+  (sTe,              "symbols/variables.html", "Bound type-family variable T_e", "T_{e}"),
+  (st1,              "symbols/variables.html", "Bound branch term variable t_1", "t_{1}"),
+  (st2,              "symbols/variables.html", "Bound branch term variable t_2", "t_{2}"),
+  ("A",              "symbols/variables.html", "Bound class variable or proposition/type variable A", "A"),
+  ("B",              "symbols/variables.html", "Bound class variable or proposition/family variable B", "B"),
+  ("C",              "symbols/variables.html", "Bound class variable or proposition variable C", "C"),
+  ("D",              "symbols/variables.html", "Bound class variable or proposition variable D", "D"),
+  ("E",              "symbols/variables.html", "Bound class variable E", "E"),
+  ("F",              "symbols/variables.html", "Bound class variable F (relation / family / class-function)", "F"),
+  ("K",              "symbols/variables.html", "Bound class variable K", "K"),
+  ("P",              "symbols/variables.html", "Bound predicate / family variable P", "P"),
+  ("Q",              "symbols/variables.html", "Bound class variable Q (successor-inductive class)", "Q"),
+  ("R",              "symbols/variables.html", "Bound class variable R (relation)", "R"),
+  ("S",              "symbols/variables.html", "Bound class variable S", "S"),
+  ("T",              "symbols/variables.html", "Bound class variable or type-family variable T", "T"),
+  ("U",              "symbols/variables.html", "Bound class variable U (Grothendieck/Tarski universe)", "U"),
+  ("W",              "symbols/variables.html", "Bound class variable W", "W"),
+  ("X",              "symbols/variables.html", "Bound class variable X", "X"),
+  ("Y",              "symbols/variables.html", "Bound class variable Y", "Y"),
+  ("Z",              "symbols/variables.html", "Bound class variable Z", "Z"),
+  ("a",              "symbols/variables.html", "Bound class variable or proof witness variable a", "a"),
+  ("b",              "symbols/variables.html", "Bound class variable or boolean/proof witness variable b", "b"),
+  ("c",              "symbols/variables.html", "Bound class variable c", "c"),
+  ("f",              "symbols/variables.html", "Bound function / proof witness variable f", "f"),
+  ("g",              "symbols/variables.html", "Bound function / proof witness variable g", "g"),
+  ("h",              "symbols/variables.html", "Bound hypothesis proof variable h", "h"),
+  ("m",              "symbols/variables.html", "Bound natural number class variable m", "m"),
+  ("n",              "symbols/variables.html", "Bound natural number class variable n", "n"),
+  ("p",              "symbols/variables.html", "Bound pair / proof witness variable p", "p"),
+  ("q",              "symbols/variables.html", "Bound class variable q", "q"),
+  ("r",              "symbols/variables.html", "Bound class variable r", "r"),
+  ("s",              "symbols/variables.html", "Bound class variable s", "s"),
+  ("t",              "symbols/variables.html", "Bound class variable t", "t"),
+  ("u",              "symbols/variables.html", "Bound class variable u", "u"),
+  ("v",              "symbols/variables.html", "Bound class variable v", "v"),
+  ("w",              "symbols/variables.html", "Bound class variable w", "w"),
+  ("x",              "symbols/variables.html", "Bound class variable x", "x"),
+  ("y",              "symbols/variables.html", "Bound class variable y", "y"),
+  ("z",              "symbols/variables.html", "Bound class variable z", "z")
 ];
 
 fun lookup_word_symbol w =
   let
-    fun find [] = SOME ("symbols/variables.html", "Bound variable or kernel identifier (" ^ w ^ ")", "\\mathsf{" ^ str_replace "_" "\\_" w ^ "}")
+    fun find [] = SOME ("symbols/variables.html", "Bound variable (" ^ w ^ ")", "\\mathsf{" ^ str_replace "_" "\\_" w ^ "}")
       | find ((sym, href, title, ltx) :: rest) =
           if sym = w then SOME (href, title, ltx)
           else find rest
@@ -212,12 +212,12 @@ fun lookup_word_symbol w =
 val utf8_operators : (string * string * string * string) list = [
   ("\226\136\131!",     "symbols/exists-uniq-binder.html", "Unique Existential Binder (exists!, AST constructor: TpExisUniq)", "\\exists!"),
   ("\240\157\146\171",  "symbols/power-op.html", "Powerclass / Exponent operator (AST constructor: CpPower)", "\\mathcal{P}"),
-  ("\240\157\155\130",  "symbols/formula-metavariables.html", "Propositional / Formula metavariable alpha", "\\boldsymbol{\\alpha}"),
-  ("\240\157\155\131",  "symbols/formula-metavariables.html", "Propositional / Formula metavariable beta", "\\boldsymbol{\\beta}"),
-  ("\240\157\155\132",  "symbols/formula-metavariables.html", "Propositional / Formula metavariable gamma", "\\boldsymbol{\\gamma}"),
-  ("\240\157\155\151",  "symbols/formula-metavariables.html", "Object Formula metavariable phi (Fm)", "\\boldsymbol{\\varphi}"),
-  ("\240\157\155\153",  "symbols/formula-metavariables.html", "Object Formula metavariable psi (Fm)", "\\boldsymbol{\\psi}"),
-  ("\240\157\155\152",  "symbols/formula-metavariables.html", "Object Formula metavariable chi (Fm)", "\\boldsymbol{\\chi}"),
+  ("\240\157\155\130",  "symbols/formula-metavariables.html", "Bound formula variable alpha", "\\boldsymbol{\\alpha}"),
+  ("\240\157\155\131",  "symbols/formula-metavariables.html", "Bound formula variable beta", "\\boldsymbol{\\beta}"),
+  ("\240\157\155\132",  "symbols/formula-metavariables.html", "Bound formula variable gamma", "\\boldsymbol{\\gamma}"),
+  ("\240\157\155\151",  "symbols/formula-metavariables.html", "Bound formula variable phi (Fm)", "\\boldsymbol{\\varphi}"),
+  ("\240\157\155\153",  "symbols/formula-metavariables.html", "Bound formula variable psi (Fm)", "\\boldsymbol{\\psi}"),
+  ("\240\157\155\152",  "symbols/formula-metavariables.html", "Bound formula variable chi (Fm)", "\\boldsymbol{\\chi}"),
   ("\226\159\166",      "symbols/binder-brackets.html", "Left white square bracket (binder scope / semantic evaluation)", "[\\![ "),
   ("\226\159\167",      "symbols/binder-brackets.html", "Right white square bracket (binder scope / semantic evaluation)", " ]\\!]"),
   ("\226\166\131",      "symbols/metalevel-brackets.html", "Left metalevel comprehension brace", "\\{\\!\\lvert "),
@@ -246,30 +246,30 @@ val utf8_operators : (string * string * string * string) list = [
   ("\226\136\169",      "symbols/bininter-op.html", "Binary intersection (AST constructor: CpBinInter)", "\\cap"),
   ("\206\186",          "symbols/class-comprehension.html", "Class Comprehension Binder (kappa, AST constructor: CpKappa)", "\\kappa"),
   ("\206\185",          "symbols/iota-binder.html", "Definite Description Binder (iota, AST constructor: CpIota)", "\\iota"),
-  ("\207\132",          "symbols/eps-binder.html", "Hilbert Choice / Tau Binder (tau, AST constructor: CpEps)", "\\tau"),
+  ("\207\132",          "symbols/tau-binder.html", "Choice Descriptor Binder (tau)", "\\tau"),
   ("\206\163",          "symbols/sigma-binder.html", "Dependent Sum Binder (Sigma)", "\\Sigma"),
   ("\206\160",          "symbols/pi-binder.html", "Dependent Product Binder (Pi)", "\\Pi"),
   ("\206\187",          "symbols/lambda-binder.html", "Lambda Abstraction Binder (lambda)", "\\lambda"),
   ("\207\137",          "symbols/omega-const.html", "Smallest successor-inductive ordinal (omega, AST constructor: CpOmega)", "\\omega"),
   ("\194\172",          "symbols/neg-conn.html", "Logical negation (AST constructor: TpNeg)", "\\neg"),
-  ("\226\137\161",      "symbols/eq-pred.html", "Definitional / Eta Equivalence", "\\equiv"),
-  ("[]",                "symbols/mark-op.html", "Empty Dunaev class-list []", "[\\,]"),
+  ("\226\137\161",      "symbols/definitional-eq.html", "Definitional / Eta Equivalence", "\\equiv"),
+  ("[]",                "symbols/empty-list-const.html", "Empty Dunaev class-list []", "[\\,]"),
   ("{",                 "symbols/class-comprehension.html", "Left class comprehension brace {x | phi} (AST constructor: CpKappa)", "\\{"),
   ("}",                 "symbols/class-comprehension.html", "Right class comprehension brace {x | phi} (AST constructor: CpKappa)", "\\}"),
   ("|",                 "symbols/class-comprehension.html", "Class comprehension separator | in {x | phi} (AST constructor: CpKappa)", "\\mid"),
   ("(",                 "symbols/delimiters-brackets.html", "Left grouping / ordered pair / application parenthesis", "("),
   (")",                 "symbols/delimiters-brackets.html", "Right grouping / ordered pair / application parenthesis", ")"),
-  ("[",                 "symbols/delimiters-brackets.html", "Left square bracket", "["),
-  ("]",                 "symbols/delimiters-brackets.html", "Right square bracket", "]"),
+  ("[",                 "symbols/image-op.html", "Left square bracket", "["),
+  ("]",                 "symbols/image-op.html", "Right square bracket", "]"),
   (":",                 "symbols/typing-colon.html", "Type / Conglomerate Judgment Colon (:)", ":"),
-  (",",                 "symbols/delimiters-brackets.html", "Pair / binder separator comma (,)", ","),
-  (".",                 "symbols/delimiters-brackets.html", "Binder scope separator dot (.)", "."),
+  (",",                 "symbols/comma-delim.html", "Pair / binder separator comma (,)", ","),
+  (".",                 "symbols/dot-delim.html", "Binder scope separator dot (.)", "."),
   ("!",                 "symbols/uniq-binder.html", "Uniqueness binder (!, AST constructor: TpUniq)", "!"),
-  ("/",                 "symbols/substitution-let.html", "Substitution slash (/)", "/"),
-  ("0",                 "symbols/emptyset-const.html", "Natural number 0 (= empty set, AST constructor: CpEmptySet)", "0"),
-  ("1",                 "symbols/omega-const.html", "Natural number 1", "1"),
-  ("2",                 "symbols/omega-const.html", "Natural number 2", "2"),
-  ("3",                 "symbols/omega-const.html", "Natural number 3", "3"),
+  ("/",                 "symbols/subst-slash.html", "Substitution slash (/)", "/"),
+  ("0",                 "symbols/numeral-0.html", "Natural number 0 (= empty set, AST constructor: CpEmptySet)", "0"),
+  ("1",                 "symbols/numeral-1.html", "Natural number 1", "1"),
+  ("2",                 "symbols/numeral-2.html", "Natural number 2", "2"),
+  ("3",                 "symbols/numeral-3.html", "Natural number 3", "3"),
   ("=",                 "symbols/eq-pred.html", "Extensional / Identity equality (AST constructor: TpEq)", "=")
 ];
 
@@ -684,6 +684,7 @@ fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
     val prog_html = linkify_unicode_html_base "manual.html" (wrap_dual_colons (html_escape prog_uni))
     val prog_latex = to_latex_linked_base "manual.html" prog_uni
     val raw_ast = html_escape (DependentSyntax.termToString stmt)
+    val badge0 = "<span class=\"metalevel-badge\" title=\"Metalevel 0 (+0 prefixes meta-theory: formula / type)\">0</span>"
   in
     "      <tr id=\"item-" ^ num_str ^ "\" class=\"external-row\">\n" ^
     "        <td class=\"external-num\"><a href=\"#item-" ^ num_str ^ "\" class=\"num-anchor\">" ^ num_str ^ "</a></td>\n" ^
@@ -701,15 +702,15 @@ fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
     "            <tr>\n" ^
     "              <th class=\"field-name\">Statement (Type)</th>\n" ^
     "              <td class=\"field-value formula-cell\">\n" ^
-    "                <div class=\"formula-unicode\">" ^ stmt_html ^ "</div>\n" ^
-    "                <div class=\"formula-latex\">\\(" ^ stmt_latex ^ "\\)</div>\n" ^
+    "                <div class=\"formula-unicode\">" ^ badge0 ^ stmt_html ^ "</div>\n" ^
+    "                <div class=\"formula-latex\">" ^ badge0 ^ "\\(" ^ stmt_latex ^ "\\)</div>\n" ^
     "              </td>\n" ^
     "            </tr>\n" ^
     "            <tr>\n" ^
     "              <th class=\"field-name\">Proof Program</th>\n" ^
     "              <td class=\"field-value formula-cell\">\n" ^
-    "                <div class=\"formula-unicode\">" ^ prog_html ^ "</div>\n" ^
-    "                <div class=\"formula-latex\">\\(" ^ prog_latex ^ "\\)</div>\n" ^
+    "                <div class=\"formula-unicode\">" ^ badge0 ^ prog_html ^ "</div>\n" ^
+    "                <div class=\"formula-latex\">" ^ badge0 ^ "\\(" ^ prog_latex ^ "\\)</div>\n" ^
     "              </td>\n" ^
     "            </tr>\n" ^
     "            <tr>\n" ^
@@ -971,6 +972,21 @@ val _ =
       "    body.mode-unicode .formula-latex { display: none; }\n" ^
       "    body.mode-latex .formula-unicode { display: none; }\n" ^
       "    body.mode-latex .formula-latex { display: block; font-size: 1.05rem; }\n" ^
+      "    .metalevel-badge {\n" ^
+      "      display: inline-block;\n" ^
+      "      font-size: 0.68rem;\n" ^
+      "      font-weight: 700;\n" ^
+      "      font-family: 'JetBrains Mono', 'Fira Code', monospace;\n" ^
+      "      color: #fde047;\n" ^
+      "      background: rgba(250, 204, 21, 0.14);\n" ^
+      "      border: 1px solid rgba(250, 204, 21, 0.45);\n" ^
+      "      border-radius: 4px;\n" ^
+      "      padding: 0.05rem 0.32rem;\n" ^
+      "      margin-right: 0.45rem;\n" ^
+      "      vertical-align: middle;\n" ^
+      "      line-height: 1.2;\n" ^
+      "      cursor: help;\n" ^
+      "    }\n" ^
       "  </style>\n" ^
       "</head>\n" ^
       "<body class=\"mode-unicode\">\n" ^

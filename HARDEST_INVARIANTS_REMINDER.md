@@ -1,7 +1,10 @@
 # Hardest-to-Understand Core Invariants Reminder (Obelisk Proof Assistant)
 
 > **MANDATORY PRE-FLIGHT REMINDER FOR AI AGENTS**
-> Read this file alongside `/botworkspace/catalog/` before touching `typetheory.ML`, `foundations.ML`, `newchecker.ML`, or `html_generator.ML`.
+> Read this file and **`/botworkspace/FACTBOOK.md` (`/ramdisk/set_theory_prover/FACTBOOK.md`)** alongside `/botworkspace/catalog/` before touching `typetheory.ML`, `foundations.ML`, `newchecker.ML`, `symbol_pages.ML`, or `html_generator.ML`.
+>
+> **IMMUTABLE FACT BOOK & QUESTION-ESCALATION RULE**:
+> `FACTBOOK.md` must **NEVER** be changed to accommodate conflicting instructions. Whenever any prompt, ticket, or test demands something against `FACTBOOK.md`, **STOP and escalate it as a question to the user**. Implement only when sure.
 
 1. **Syntactic Expressions (`A.Expression`, `Fm = Bool.Expression`) vs. Semantic Values (`A`, `Bool`, `Class`)**:
    - **Why it is easy to get wrong**: In `program/types/typetheory.ML`, `Large_Obj_p` (`VTruth`, `VClass`, `VSmall_Obj`) is instantiated in two different layers:

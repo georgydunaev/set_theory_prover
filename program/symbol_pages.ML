@@ -493,18 +493,20 @@ val personal_symbol_pages : (string * string * string * string * string * string
   ("variables.html",
    "x, y, z, u, v, w, A, B, C, X, Y, Z, f, g, p, " ^ sTe ^ ", " ^ st1 ^ ", " ^ st2,
    "x, y, z, A, B, C, f, g, p, T_e, t_1, t_2",
-   "Bound &amp; Free Object-Class, Function, Proof, and Type-Family Variables",
+   "Class Variables, Variable-Name Variables, Class Expression Variables &amp; Type Variables",
    "Variables &amp; Metavariables",
-   "Class | Prop | Type | (A \226\134\146 B)",
-   "Bound and free variables ranging over classes (<code>x, y, z, A, B, C, X, Y : Class</code>), functions/relations (<code>f, g, R : Class</code>), propositions/types (<code>A, B : Prop</code> or <code>Type</code>), dependent type families (<code>" ^ sTe ^ " : Bool \226\134\146 Type</code>), and branch terms (<code>" ^ st1 ^ ", " ^ st2 ^ "</code>).",
-   "<p><strong>Variable Conventions in MKTD1 &amp; MKTD2:</strong></p>" ^
+   "Class | Variable | Class.Expression | Prop | Type | (A \226\134\146 B)",
+   "Alphabet variables ranging over classes (<strong>class variables</strong> <code>x, y, z, A, B, C, X, Y : Class</code>), variable identifiers (<strong>variable-name variables</strong> <code>v : Variable</code>, <code>x : Name</code>), syntactic class terms (<strong>class expression variables</strong> <code>k, t : Class.Expression</code>), functions/relations (<code>f, g, R : Class</code>), propositions/types (<strong>type variables</strong> <code>A, B, X : Type</code> or <code>Prop</code>), dependent type families (<code>" ^ sTe ^ " : Bool \226\134\146 Type</code>), and branch terms (<code>" ^ st1 ^ ", " ^ st2 ^ "</code>).",
+   "<p><strong>Core Ontological &amp; Syntactic Rules for Variables (See <code>FACTBOOK.md</code>):</strong></p>" ^
    "<ul>" ^
-   "<li><strong>Class Variables (<code>x, y, z, u, v, w, A, B, C, X, Y, Z : Class</code>)</strong>: By default, all object variables range over <code>Class</code>. Whether a class <code>x</code> is a set is expressed by the predicate <code>Set(x)</code> (Entry " ^ ref_entry "RulClassComprehension" ^ "), never by changing its type away from <code>Class</code>.</li>" ^
-   "<li><strong>Type &amp; Proposition Variables (<code>A, B, C : Type</code> or <code>Prop</code>)</strong>: In dependent type entries (Entries " ^ ref_entry "DefClassConditional" ^ "&ndash;" ^ ref_entry "DefTightClass" ^ ") and Variant 2 (<strong>MKTD2</strong>), uppercase identifiers explicitly bound with <code>(A:Prop)</code> or <code>(A:Type)</code> range over propositions or conglomerates.</li>" ^
-   "<li><strong>Subscripted Dependent-Branch Variables (<code>" ^ sTe ^ ", " ^ st1 ^ ", " ^ st2 ^ "</code>)</strong>: Used in Entry " ^ ref_entry "DefDependentConditional" ^ " and Entry " ^ ref_entry "DefDependentConditional" ^ " (<code>" ^ sIfDep ^ "</code>) for the target type family <code>" ^ sTe ^ "</code> and the true/false branch witnesses <code>" ^ st1 ^ "</code> and <code>" ^ st2 ^ "</code>.</li>" ^
+   "<li><strong>Classes Cannot Be Free or Bound</strong>: A <code>Class</code> is a semantic collection, not a syntactic variable. Only <strong>variables</strong> have <strong>binder</strong> occurrences (at the binding site <code>{x | \240\157\155\151}</code>, <code>\226\136\128(x:Class)\240\157\155\151</code>, <code>let x = t in \240\157\155\151</code>, displayed in yellow with tooltip ending in <code>(binder)</code>), <strong>bound</strong> occurrences (inside the scope of a binder, displayed in yellow), or <strong>free</strong> occurrences (displayed in red).</li>" ^
+   "<li><strong>Strict Sort Distinction</strong>: Obelisk distinguishes <code>variable</code> (<code>Variable</code>/<code>Name</code>), <code>class</code> (<code>Class</code>), <code>class variable</code> (<code>x : Class</code>), <code>variable-name variable</code> (<code>v : Variable</code> / <code>x : Name</code>), <code>class expression variable</code> (<code>k, t : Class.Expression</code>), <code>formula variable</code> (<code>\240\157\155\151 : Fm</code>), and <code>type variable</code> (<code>A, X : Type</code>).</li>" ^
+   "<li><strong>Class Variables (<code>x, y, z, u, w, A, B, C, K, Q, X, Y, Z : Class</code>)</strong>: By default, object variables range over <code>Class</code>. Whether a class <code>x</code> is a set is expressed by the predicate <code>(x set)</code> (Entry " ^ ref_entry "DefIsSet" ^ "), never by changing its type away from <code>Class</code>.</li>" ^
+   "<li><strong>Subscripted Dependent-Branch Variables (<code>" ^ sTe ^ ", " ^ st1 ^ ", " ^ st2 ^ "</code>)</strong>: Used in Entry " ^ ref_entry "DefSimpleConditional" ^ " and Entry " ^ ref_entry "DefDependentConditional" ^ " (<code>" ^ sIfDep ^ "</code>) for the target type family <code>" ^ sTe ^ "</code> and the true/false branch witnesses <code>" ^ st1 ^ "</code> and <code>" ^ st2 ^ "</code>.</li>" ^
    "</ul>",
-   "\226\136\128(x:Class). \226\136\128(Y:Class). ((x \226\136\136 Y) \226\135\146 Set(x))",
+   "\226\136\128(x:Class). \226\136\128(Y:Class). ((x \226\136\136 Y) \226\135\146 (x set))",
    [("class-type.html", "Default Domain Type Class"),
+    ("variable-sort.html", "Syntactic Variable Sort Variable"),
     ("typing-colon.html", "Type Judgment Colon :"),
     ("conditionals-if-dep.html", "Dependent Conditional " ^ sIfDep)]),
 
@@ -935,7 +937,169 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Ternary metatheoretic derivability predicate <code>(\240\157\152\158, \206\147 \226\138\162 \240\157\155\151)</code> asserting that syntactic formula <code>\240\157\155\151 : Fm</code> is formally derivable in object theory <code>\240\157\152\158 : Theory</code> from hypothesis context <code>\206\147 : Ctx</code>.",
    "<p><strong>SML AST Constructor:</strong> <code>HP (TpHolds of ('Theory_EXP * 'Ctx_EXP * 'Truth_Expression_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:682</code>). Takes 3 arguments: theory <code>\240\157\152\158 : Theory</code>, context <code>\206\147 : Ctx</code>, and formula <code>\240\157\155\151 : Fm</code>.</p>",
    "(\240\157\152\141, [] \226\138\162 \240\157\155\153) \226\134\146 \226\159\166\240\157\155\153\226\159\167",
-   [rel_entry "AxmSoundnessOfBaseTheory", rel_entry "DefMetaInstantiation", rel_entry "DefMetaGeneralisation", rel_entry "DefMetaConecessitation"])
+   [rel_entry "AxmSoundnessOfBaseTheory", rel_entry "DefMetaInstantiation", rel_entry "DefMetaGeneralisation", rel_entry "DefMetaConecessitation"]),
+
+  ("fv-op.html", "FV", "\\mathrm{FV}", "Free-Variables Metatheoretic Operator (FV, AST Constructor: CpFV)", "Functional Symbol (Metatheoretic Hygiene Operator)", "A.Expression \226\134\146 Class",
+   "Primitive metatheoretic operator <code>FV(e)</code> returning the class of encoded variable names occurring free in a syntactic expression <code>e : A.Expression</code> (such as <code>Fm</code> or <code>Class.Expression</code>) in the +1 meta-theory.",
+   "<p><strong>SML AST Constructor:</strong> <code>HC (CpFV of (UCol * 'a))</code> and <code>HC (CpCtxFV of 'Ctx_EXP)</code> in <code>Class_p</code> (<code>typetheory.ML:575-576</code>). Operates strictly on syntactic expressions (metalevel 1 side conditions), never on semantic <code>Class</code> or <code>Bool</code>.</p>",
+   "\194\172(Enc(x) \226\136\136 FV(\240\157\155\153:Fm))",
+   [rel_entry "DefClassConditional", rel_entry "RulGeneralisation", ("ffi-pred.html", "Free-For-Instantiation Predicate FFI"), ("nfv-pred.html", "Non-Free-Variable Guard NFV")]),
+
+  ("ffi-pred.html", "FFI", "\\mathrm{FFI}", "Free-For-Instantiation Hygiene Predicate (FFI, AST Constructor: TpFFI)", "Predicate Symbol (Metatheoretic Side-Condition Predicate)", "X.Expression \195\151 Variable \195\151 Fm \226\134\146 Bool",
+   "Metalevel-1 syntactic hygiene predicate <code>FFI((t:X.Expression), x, (\240\157\155\151:Fm))</code> asserting that no free variable of term expression <code>t</code> becomes captured when substituted for free occurrences of variable <code>x</code> in formula <code>\240\157\155\151 : Fm</code>.",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpFFI of (UCol * 'a * 'Variable_EXP * 'Truth_Expression_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:683</code>).</p>",
+   "FFI((t:X.Expression), x, (\240\157\155\151:Fm))",
+   [rel_entry "RulForallInstantiation", rel_entry "RulExistsInstantiation", rel_entry "AxmMetaClassComprehension", ("fv-op.html", "Free Variables Operator FV")]),
+
+  ("nfv-pred.html", "NFV", "\\mathrm{NFV}", "Non-Free-Variable Hygiene Predicate (NFV, AST Constructor: TpNFV)", "Predicate Symbol (Metatheoretic Side-Condition Predicate)", "Type \195\151 Variable \195\151 Fm \226\134\146 Bool",
+   "Metalevel-1 syntactic hygiene predicate <code>NFV(X, x, (\240\157\155\131:Fm))</code> asserting that variable <code>x</code> of sort <code>X</code> does not occur free in formula <code>\240\157\155\131 : Fm</code>.",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpNFV ...)</code> in <code>typetheory.ML</code>. Used as the +1 meta-theory side condition in quantifier abstraction rules (FI/FA/EI/EA).</p>",
+   "NFV(X, x, (\240\157\155\131:Fm))",
+   [rel_entry "RulForallAbstraction", rel_entry "RulExistsAbstraction", ("fv-op.html", "Free Variables Operator FV"), ("ffi-pred.html", "Free-For-Instantiation Predicate FFI")]),
+
+  ("fresh-pred.html", "Fresh", "\\mathrm{Fresh}", "Variable Freshness Hygiene Predicate (Fresh)", "Predicate Symbol (Metatheoretic Side-Condition Predicate)", "Variable \195\151 A.Expression \226\134\146 Bool",
+   "Metalevel-1 syntactic hygiene predicate asserting that a variable name does not occur in a given syntactic expression or context.",
+   "<p><strong>Semantics:</strong> Ensures absence of variable collisions when introducing fresh binder variables in metatheoretic rules.</p>",
+   "Fresh(v, \240\157\155\151)",
+   [("fv-op.html", "Free Variables Operator FV"), ("nfv-pred.html", "Non-Free-Variable Guard NFV")]),
+
+  ("variable-sort.html", "Variable", "\\mathsf{Variable}", "Syntactic Variable Identifier Sort (Variable, Constructor: UVariable)", "Metatheoretic AST Sorts", "Syntactic Sort (Variable Identifiers)",
+   "The syntactic sort <code>Variable</code> of variable identifiers in the kernel AST. Distinct from <code>Class</code> (semantic collections) and <code>Class.Expression</code> (syntactic class terms).",
+   "<p><strong>SML AST Constructor:</strong> <code>OpConstructor UVariable</code> (<code>TVariable</code>) in <code>typetheory.ML</code>. A metavariable <code>v : Variable</code> is a <strong>variable-name variable</strong> (or variable variable), whereas <code>x : Class</code> is a <strong>class variable</strong>.</p>",
+   "(x : Variable)",
+   [("name-sort.html", "Syntactic Name Sort Name"), ("expression-sort.html", "Syntactic Expression Functor .Expression"), ("variables.html", "Alphabet Variables Reference")]),
+
+  ("expression-sort.html", "Expression", "\\mathsf{Expression}", "Syntactic AST Expression Sort Constructor (.Expression)", "Metatheoretic AST Sorts", "Sort Constructor (A \226\134\146 A.Expression)",
+   "Postfix sort constructor <code>A.Expression</code> mapping any semantic sort <code>A</code> (such as <code>Class</code>, <code>Bool</code>, <code>Ctx</code>) to the syntactic sort of its AST expressions (e.g., <code>Class.Expression</code>, <code>Bool.Expression = Fm</code>).",
+   "<p><strong>SML AST Representation:</strong> Enforces the off-by-one metalevel invariant between semantic values (<code>A</code>) and checkable syntactic AST expressions (<code>A.Expression</code>).</p>",
+   "(t : X.Expression)",
+   [("variable-sort.html", "Variable Sort Variable"), ("fm-sort.html", "Formula Sort Fm (= Bool.Expression)"), ("quotation.html", "Quotation Brackets \226\128\185...\226\128\186")]),
+
+  ("name-sort.html", "Name", "\\mathsf{Name}", "Syntactic Variable-Name Sort (Name)", "Metatheoretic AST Sorts", "Syntactic Sort (Raw Variable Names)",
+   "The underlying syntactic sort <code>Name</code> of variable name tokens lifted into <code>Variable</code> via <code>IVariable_t</code>.",
+   "<p><strong>SML AST Constructor:</strong> <code>TName</code> / <code>IName_Expre</code> in <code>typetheory.ML</code>. Used in judgments such as <code>(x : Name)</code> in <code>RulClassComprehension</code>.</p>",
+   "[(x : Name), (\240\157\155\151 : Fm)]",
+   [rel_entry "RulClassComprehension", ("variable-sort.html", "Variable Sort Variable")]),
+
+  ("bool-sort.html", "Bool", "\\mathsf{Bool}", "Semantic Truth-Value Type (Bool, Constructor: UTruth)", "Conglomerate Types &amp; Sorts", "Semantic Type (2-Element Truth-Value Conglomerate)",
+   "The semantic truth-value type <code>Bool</code> inhabited by truth values (<code>\226\138\164</code>, <code>\226\138\165</code>), distinct from the syntactic formula sort <code>Fm = Bool.Expression</code>.",
+   "<p><strong>SML AST Constructor:</strong> <code>OpConstructor UTruth</code> (<code>TTruth</code>) in <code>typetheory.ML</code>. Because <code>Bool</code> is a semantic type, it cannot contain free or bound variables; Greek formula metavariables always have sort <code>Fm = Bool.Expression</code>.</p>",
+   "\226\136\128(b : Bool)((b = \226\138\164) \226\136\168 (b = \226\138\165))",
+   [rel_entry "DefSimpleConditional", rel_entry "DefDependentConditional", ("fm-sort.html", "Syntactic Formula Sort Fm")]),
+
+  ("prop-sort.html", "Prop", "\\mathsf{Prop}", "Propositions-as-Types Universe (Prop, MKTD2)", "Conglomerate Types &amp; Sorts", "Type Universe (Variant 2 Propositions-as-Types)",
+   "The propositions-as-types universe <code>Prop</code> in Variant 2 (MKTD2), where each proposition <code>A : Prop</code> is a type whose inhabitants are constructive proof terms <code>p : A</code>.",
+   "<p><strong>Semantics:</strong> In Variant 2 (<code>nbg_compiler.ML</code>), logical connectives and quantifiers construct dependent types in <code>Prop</code>.</p>",
+   "\206\160(A : Prop), A \226\134\146 A",
+   [("bool-sort.html", "Semantic Truth-Value Type Bool"), ("fm-sort.html", "Syntactic Formula Sort Fm"), ("prf-sort.html", "Proof Sort Prf")]),
+
+  ("lcewip-sort.html", "LCEWIP", "\\mathsf{LCEWIP}", "Large Conglomerate Expression Sort Placeholder (LCEWIP)", "Metatheoretic AST Sorts", "Internal Kernel Sort Marker",
+   "Internal kernel sort marker <code>LCEWIP</code> for large conglomerate/type expressions in <code>newchecker.ML</code>.",
+   "<p><strong>SML AST Representation:</strong> Emitted by <code>Huge.Col.Expre.dStr</code> for internal large conglomerate expressions.</p>",
+   "LCEWIP",
+   [("type-universe.html", "Conglomerate Universe Type"), ("class-type.html", "Default Type Class")]),
+
+  ("empty-list-const.html", "[]", "[\\,]", "Empty Hypothesis Context / Empty Class List Constant ([])", "Metatheoretic &amp; Structural Constant", "Ctx   |   Class",
+   "Denotes the empty hypothesis context <code>[] : Ctx</code> in sequent judgments <code>(\240\157\152\158, [] \226\138\162 \240\157\155\151)</code> or the empty Dunaev class list <code>[] = \226\136\133</code>.",
+   "<p><strong>SML AST Constructor:</strong> <code>XCtx []</code> in <code>Ctx_p</code> (<code>typetheory.ML</code>) and empty list in Entry " ^ ref_entry "DefClassLists" ^ ".</p>",
+   "(\240\157\152\141, [] \226\138\162 \240\157\155\153) \226\134\146 \226\159\166\240\157\155\153\226\159\167",
+   [rel_entry "AxmSoundnessOfFullTheory", rel_entry "DefClassLists", ("ctx-sort.html", "Context Sort Ctx")]),
+
+  ("comma-delim.html", ",", ",", "Tuple, Argument, Context &amp; Quantifier Separator Comma (,)", "Structural Delimiter", "Syntactic Separator Token",
+   "Separates arguments in functional/predicate applications <code>FFI(t, x, \240\157\155\151)</code>, components in Dunaev ordered pairs <code>(A, B)</code>, and sequent components <code>(\240\157\152\158, \206\147 \226\138\162 \240\157\155\151)</code>.",
+   "<p><strong>Role in Kernel Syntax:</strong> Structural separator token in tuples, pairs, lists, and multi-argument operators.</p>",
+   "(A, B) = [A, B]",
+   [rel_entry "DefDunaevOrderedPair", ("opair-op.html", "Dunaev Ordered Pair (A, B)"), ("delimiters-brackets.html", "Grouping Parentheses ( )")]),
+
+  ("dot-delim.html", ".", ".", "Binder Scope &amp; Sort Projection Dot (.)", "Structural Delimiter", "Binder Body Separator / Sort Qualification Dot",
+   "Separates the bound variable from the body in descriptor/lambda binders (<code>\206\185x. \240\157\155\151</code>, <code>\206\181x. \240\157\155\151</code>, <code>\206\187x. t</code>) and qualifies syntactic expression sorts (<code>Class.Expression</code>, <code>Fm.Expression</code>).",
+   "<p><strong>Role in Kernel Syntax:</strong> Used both as a binder matrix delimiter and as the sort-projection dot in <code>A.Expression</code>.</p>",
+   "(\206\187x. t)(x) = t",
+   [("iota-binder.html", "Definite Description \206\185"), ("eps-binder.html", "Hilbert Choice \206\181"), ("expression-sort.html", "Expression Sort .Expression")]),
+
+  ("subst-slash.html", "/", "/", "Syntactic Substitution Slash (/)", "Structural Delimiter (Substitution Notation)", "(Term / Variable) Substitution Separator",
+   "Separates the replacement term from the target variable in substitution notation <code>\240\157\155\151[t/x]</code>.",
+   "<p><strong>Role in Kernel Syntax:</strong> Appears in schematic substitution notation <code>[t/x]</code> alongside explicit <code>let x = t in \240\157\155\151</code> bindings.</p>",
+   "\240\157\155\151[t/x]",
+   [("let-binder.html", "Explicit Substitution let..in"), ("ffi-pred.html", "Free-For-Instantiation Guard FFI")]),
+
+  ("model-const.html", "Model", "\\mathsf{Model}", "Inner Set Model Constant (Model)", "Functional Symbol (0-ary Class/Model Constant)", "Class",
+   "Constant denoting a set model of the base theory constructed in metatheoretic consistency and reflection theorems.",
+   "<p><strong>Semantics:</strong> Used in metatheoretic reflection and consistency entries.</p>",
+   "Model",
+   [rel_entry "AxmSoundnessOfBaseTheory", ("theory-sort.html", "Theory Sort Theory")]),
+
+  ("numeral-0.html", "0", "0", "Von Neumann Ordinal Numeral Zero (0 = \226\136\133)", "Functional Symbol (0-ary Ordinal Numeral Constant)", "Class",
+   "The von Neumann ordinal zero <code>0 = \226\136\133</code>, base element of <code>\207\137</code> and initial index in Dunaev class-list marking (Entry " ^ ref_entry "DefNaturalNumberModels" ^ ").",
+   "<p><strong>Formal Definition (" ^ ref_entry "DefNaturalNumberModels" ^ "):</strong> <code>0 = \226\136\133</code>.</p>",
+   "0 = \226\136\133",
+   [rel_entry "DefNaturalNumberModels", ("emptyset-const.html", "Empty Set \226\136\133"), ("numeral-1.html", "Ordinal Numeral 1")]),
+
+  ("numeral-1.html", "1", "1", "Von Neumann Ordinal Numeral One (1 = 0 \226\136\170 {0})", "Functional Symbol (0-ary Ordinal Numeral Constant)", "Class",
+   "The von Neumann ordinal one <code>1 = 0 \226\136\170 {0} = {\226\136\133}</code>, used as the first-component tag index in Dunaev ordered pairs <code>pr1</code> (Entries " ^ ref_entry "DefNaturalNumberModels" ^ ", " ^ ref_entry "DefDunaevOrderedPair" ^ ").",
+   "<p><strong>Formal Definition (" ^ ref_entry "DefNaturalNumberModels" ^ "):</strong> <code>1 = 0 \226\136\170 {0}</code>.</p>",
+   "1 = 0 \226\136\170 {0}",
+   [rel_entry "DefNaturalNumberModels", rel_entry "DefDunaevOrderedPair", ("numeral-0.html", "Ordinal Numeral 0"), ("numeral-2.html", "Ordinal Numeral 2")]),
+
+  ("numeral-2.html", "2", "2", "Von Neumann Ordinal Numeral Two (2 = 1 \226\136\170 {1})", "Functional Symbol (0-ary Ordinal Numeral Constant)", "Class",
+   "The von Neumann ordinal two <code>2 = 1 \226\136\170 {1} = {0, 1}</code>, used as the second-component tag index in Dunaev ordered pairs <code>pr2</code> (Entries " ^ ref_entry "DefNaturalNumberModels" ^ ", " ^ ref_entry "DefDunaevOrderedPair" ^ ").",
+   "<p><strong>Formal Definition (" ^ ref_entry "DefNaturalNumberModels" ^ "):</strong> <code>2 = 1 \226\136\170 {1}</code>.</p>",
+   "2 = 1 \226\136\170 {1}",
+   [rel_entry "DefNaturalNumberModels", rel_entry "DefDunaevOrderedPair", ("numeral-1.html", "Ordinal Numeral 1"), ("numeral-3.html", "Ordinal Numeral 3")]),
+
+  ("numeral-3.html", "3", "3", "Von Neumann Ordinal Numeral Three (3 = 2 \226\136\170 {2})", "Functional Symbol (0-ary Ordinal Numeral Constant)", "Class",
+   "The von Neumann ordinal three <code>3 = 2 \226\136\170 {2} = {0, 1, 2}</code> (Entry " ^ ref_entry "DefNaturalNumberModels" ^ ").",
+   "<p><strong>Formal Definition (" ^ ref_entry "DefNaturalNumberModels" ^ "):</strong> <code>3 = 2 \226\136\170 {2}</code>.</p>",
+   "3 = 2 \226\136\170 {2}",
+   [rel_entry "DefNaturalNumberModels", ("numeral-2.html", "Ordinal Numeral 2"), ("omega-const.html", "Smallest Inductive Ordinal \207\137")]),
+
+  ("theory-tau.html", "\240\157\152\171", "\\mathcal{T}", "Recursively Enumerable Base Object Theory Constant (\240\157\152\171, Tau)", "Metatheoretic Theory Constant", "Theory",
+   "Constant <code>\240\157\152\171 : Theory</code> denoting the recursively enumerable base object theory, subtheory of the full Henkin completion <code>\240\157\152\141</code>.",
+   "<p><strong>SML AST Constructor:</strong> <code>Tau</code> in <code>Theory_p</code> (<code>typetheory.ML</code>). Governed by Entries " ^ ref_entry "AxmSoundnessOfBaseTheory" ^ " and " ^ ref_entry "AxmBaseSubtheoryOfFull" ^ ".</p>",
+   "(\240\157\152\171, \206\147 \226\138\162 \240\157\155\151) \226\134\146 (\240\157\152\141, \206\147 \226\138\162 \240\157\155\151)",
+   [rel_entry "AxmSoundnessOfBaseTheory", rel_entry "AxmBaseSubtheoryOfFull", ("theory-fau.html", "Full Theory \240\157\152\141"), ("theory-sort.html", "Theory Sort Theory")]),
+
+  ("theory-fau.html", "\240\157\152\141", "\\mathcal{F}", "Full Sound Henkin-Completed Object Theory Constant (\240\157\152\141, Fau)", "Metatheoretic Theory Constant", "Theory",
+   "Constant <code>\240\157\152\141 : Theory</code> denoting the sound (non-r.e.) Henkin-completed full object theory satisfying reflection <code>(\240\157\152\141, [] \226\138\162 \240\157\155\153) \226\134\146 \226\159\166\240\157\155\153\226\159\167</code>.",
+   "<p><strong>SML AST Constructor:</strong> <code>Fau</code> in <code>Theory_p</code> (<code>typetheory.ML</code>). Governed by Entry " ^ ref_entry "AxmSoundnessOfFullTheory" ^ ".</p>",
+   "(\240\157\152\141, [] \226\138\162 \240\157\155\153) \226\134\146 \226\159\166\240\157\155\153\226\159\167",
+   [rel_entry "AxmSoundnessOfFullTheory", rel_entry "DefMetaConecessitation", ("theory-tau.html", "Base Theory \240\157\152\171"), ("theory-sort.html", "Theory Sort Theory")]),
+
+  ("theory-eau.html", "\240\157\152\140", "\\mathcal{E}", "Unspecified Elementary Metatheory Constant (\240\157\152\140, Eau)", "Metatheoretic Theory Constant", "Theory",
+   "Constant <code>\240\157\152\140 : Theory</code> denoting the unspecified elementary metatheory ranging over <code>{I\206\163\226\130\129, PA, \240\157\152\171, NBG, MK}</code> in L\195\182b's theorem and G\195\182del's Second Incompleteness Theorem.",
+   "<p><strong>SML AST Constructor:</strong> <code>Eau</code> in <code>Theory_p</code> (<code>typetheory.ML</code>). Governed by Entries " ^ ref_entry "ThmLoeb" ^ " and " ^ ref_entry "ThmSecondIncompleteness" ^ ".</p>",
+   "\240\157\152\140 \226\136\136 {I\206\163\226\130\129, PA, \240\157\152\171, NBG, MK}",
+   [rel_entry "ThmLoeb", rel_entry "ThmSecondIncompleteness", ("theory-tau.html", "Base Theory \240\157\152\171"), ("theory-sort.html", "Theory Sort Theory")]),
+
+  ("theory-qau.html", "\240\157\152\152", "\\mathcal{Q}", "Auxiliary Formal Theory Constant (\240\157\152\152, Qau)", "Metatheoretic Theory Constant", "Theory",
+   "Constant <code>\240\157\152\152 : Theory</code> denoting an auxiliary formal theory in metatheoretic derivations.",
+   "<p><strong>SML AST Constructor:</strong> <code>Qau</code> in <code>Theory_p</code> (<code>typetheory.ML</code>).</p>",
+   "\240\157\152\152 : Theory",
+   [("theory-sort.html", "Theory Sort Theory"), ("theory-tau.html", "Base Theory \240\157\152\171")]),
+
+  ("theory-wau.html", "\240\157\152\158", "\\mathcal{W}", "Schematic Formal Theory Variable (\240\157\152\158, Wau)", "Metatheoretic Theory Variable", "Theory",
+   "Schematic variable <code>\240\157\152\158 : Theory</code> ranging over formal theories in metatheoretic inference rules and sequent judgments <code>(\240\157\152\158, G \226\138\162 \240\157\155\151)</code>.",
+   "<p><strong>SML AST Representation:</strong> Theory metavariable <code>vW : Theory.Expression</code> in <code>foundations.ML</code>.</p>",
+   "\226\136\128(\240\157\152\158 : Theory)(\226\136\128(G : Ctx.Expression)...)",
+   [rel_entry "DefMetaInstantiation", rel_entry "DefMetaGeneralisation", ("theory-sort.html", "Theory Sort Theory")]),
+
+  ("values-pred.html", "values", "\\text{values}", "Fiber Values Keyword in Concentrated / Flat Predicates (values)", "Predicate Phrase Token", "Class \226\134\146 Bool",
+   "Keyword token <code>values</code> in the unary predicate phrases <code>(F has concentrated set values)</code> (Entry " ^ ref_entry "DefHasConcentratedValues" ^ ") and <code>(F has flat proper values)</code> (Entry " ^ ref_entry "DefFlatValues" ^ ").",
+   "<p><strong>SML AST Constructors:</strong> Part of the surface rendering of <code>TpConcentrated</code> and <code>TpFlat</code> in <code>newchecker.ML</code>.</p>",
+   "(F has concentrated set values) \226\136\167 (F has flat proper values)",
+   [rel_entry "DefHasConcentratedValues", rel_entry "DefFlatValues", ("concentrated-pred.html", "Concentrated Set Values Predicate"), ("flat-pred.html", "Flat Proper Values Predicate")]),
+
+  ("tau-binder.html", "\207\132", "\\tau", "Bourbaki / Unspecified Choice Descriptor Binder (\207\132)", "Binder (Choice Descriptor Operator)", "(Variable \195\151 Fm) \226\134\146 Class",
+   "Variable-binding choice descriptor <code>\207\132x. \240\157\155\151(x)</code> selecting a witness of <code>\240\157\155\151(x)</code> when one exists.",
+   "<p><strong>Classification:</strong> Binder (variable-binding operator). Distinct symbol page from Hilbert's <code>\206\181</code> (<a href=\"eps-binder.html\" class=\"sym-link\"><code>symbols/eps-binder.html</code></a>) and definite description <code>\206\185</code> (<a href=\"iota-binder.html\" class=\"sym-link\"><code>symbols/iota-binder.html</code></a>).</p>",
+   "(\226\136\131(x:Class)\240\157\155\151(x)) \226\134\146 \240\157\155\151(\207\132x. \240\157\155\151(x))",
+   [("eps-binder.html", "Hilbert Choice Binder \206\181 (CpEps)"), ("iota-binder.html", "Definite Description Binder \206\185 (CpIota)")]),
+
+  ("definitional-eq.html", "\226\137\161", "\\equiv", "Definitional / Syntactic Identity Symbol (\226\137\161)", "Metatheoretic Relation Symbol", "Syntactic / Definitional Equivalence",
+   "Denotes definitional identity or syntactic abbreviation <code>M \226\137\161 N</code>, distinct from first-order extensional equality <code>X = Y</code> (<a href=\"eq-pred.html\" class=\"sym-link\"><code>symbols/eq-pred.html</code></a>).",
+   "<p><strong>Semantics:</strong> Asserts that two expressions are definitionally or syntactically identical.</p>",
+   "Fm \226\137\161 Bool.Expression",
+   [("eq-pred.html", "Extensional Equality = (TpEq)"), ("iff-conn.html", "Logical Equivalence \226\159\183 (TpIff)")])
 ];
 
 (* Kernel AST Constructor, Arguments, Binder Classification, and Defining Entry Title Matchers for Personal Symbol Pages *)
@@ -1649,8 +1813,8 @@ val structured_variables_rows : (string * string * string * string * string * st
    "symbols/formula-metavariables.html",
    [tbl_entry ("AxmPropWeakening", "\240\157\155\130, \240\157\155\131"), tbl_entry ("RulForallInstantiation", "\240\157\155\151:Fm"), tbl_entry ("DefSimpleConditional", "\240\157\155\153:Fm in FV(\240\157\155\153:Fm"), tbl_entry ("AxmMetaClassComprehension", "\240\157\155\151:Fm in FFI")]),
   ("var-set-lowercase", "x, y, z, a, b, c, u, w", "x, y, z, a, b, c, u, w",
-   "Lowercase Object Variables (Set-Intended Class Variables)", "Class  (or Class.Expression when quoted)",
-   "Bound or free variables of default type Class that typically range over elements of classes (and hence sets by " ^ ref_entry "DefIsSet" ^ "). Always typed as ': Class', never ': Set'.",
+   "Lowercase Class Variables (Set-Intended Class Variables)", "Class  (or Class.Expression when quoted)",
+   "Class variables (having binder, bound, or free occurrences; note that a Class itself cannot be free or bound) of default type Class that typically range over elements of classes (and hence sets by " ^ ref_entry "DefIsSet" ^ "). Always typed as ': Class', never ': Set'.",
    "symbols/variables.html",
    [tbl_entry ("RulClassComprehension", "Extensionality"), tbl_entry ("DefIsSet", "Sethood"), tbl_entry ("AxmMetaClassComprehension", "Comprehension Bound Variable")]),
   ("var-class-uppercase", "A, B, C, K, Q, X, Y, Z", "A, B, C, K, Q, X, Y, Z",

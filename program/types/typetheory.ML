@@ -270,6 +270,19 @@ datatype
   |      PWeak_prf  of    ('Ctx_Expression_EXPRESSION) * 'Prf_EXPRESSION
   |     PInCtx_prf  of    ('Ctx_Expression_EXPRESSION) * 'Prf_EXPRESSION
   |        PA0_prf  of 'VARIABLE
+  |        PA1_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Truth_EXPRESSION
+  |        PA2_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Truth_EXPRESSION * 'Truth_EXPRESSION
+  |        PA3_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Truth_EXPRESSION
+  |        PA4_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Truth_EXPRESSION
+  |        PA5_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Truth_EXPRESSION
+  |        PA6_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Truth_EXPRESSION
+  |        PA7_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Truth_EXPRESSION
+  |        PA8_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Truth_EXPRESSION * 'Truth_EXPRESSION
+  |        PA9_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION
+  |       PA10_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Truth_EXPRESSION
+  |       PA11_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION
+  |       PA12_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION
+  |       PA13_prf  of ('Ctx_Expression_EXPRESSION)
   |        PS1_prf  of 'Theory_Expression_EXPRESSION * ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Large_Obj_Expression_EXPRESSION * 'VARIABLE
   |     PCredo_prf  of 'Prf_EXPRESSION
   |     POmnis_prf  of 'Prf_EXPRESSION

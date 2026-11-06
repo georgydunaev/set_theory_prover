@@ -775,7 +775,8 @@ Name
 
 fun Name_Expre_dStr (dsz:dStr.state) (hv:Name_Expre) : string = (
   case hv of
-    (IName_Expre (HS r)) => r
+    (IName_Expre (HS r)) =>
+      if (#field_isBinder dsz) then Colorise BOUND_OBJ_VAR_COLOR r else r
 );
 Name.Expre.dStr_ref := Name_Expre_dStr;
 
@@ -3048,6 +3049,19 @@ fun        A0_prf v   = Prf_id (       PA0_prf (v));
 
 fun        Credo_prf p   = Prf_id (    PCredo_prf (p));
 fun        Omnis_prf p   = Prf_id (    POmnis_prf (p));
+fun      A1_prf l a b   = Prf_id (PA1_prf (l,a,b));
+fun    A2_prf l a b c   = Prf_id (PA2_prf (l,a,b,c));
+fun      A3_prf l a b   = Prf_id (PA3_prf (l,a,b));
+fun      A4_prf l a b   = Prf_id (PA4_prf (l,a,b));
+fun      A5_prf l a b   = Prf_id (PA5_prf (l,a,b));
+fun      A6_prf l a b   = Prf_id (PA6_prf (l,a,b));
+fun      A7_prf l a b   = Prf_id (PA7_prf (l,a,b));
+fun    A8_prf l a b c   = Prf_id (PA8_prf (l,a,b,c));
+fun        A9_prf l a   = Prf_id (PA9_prf (l,a));
+fun     A10_prf l a b   = Prf_id (PA10_prf (l,a,b));
+fun       A11_prf l a   = Prf_id (PA11_prf (l,a));
+fun       A12_prf l a   = Prf_id (PA12_prf (l,a));
+fun         A13_prf l   = Prf_id (PA13_prf (l));
 (*
 fun      A1_prf l a b = Prf_id (CA1_prf (l,a,b));
 fun    A2_prf l a b c = Prf_id (CA2_prf (l,a,b,c));
@@ -6460,6 +6474,32 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
     | PInCtx_prf (c, p) =>
         (Ctx.Expression.isFree ifz c) orelse recPrf p
     | PA0_prf v => isV v
+    | PA1_prf (c, f1, f2) =>
+        (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1) orelse (Truth.Expression.isFree ifz f2)
+    | PA2_prf (c, f1, f2, f3) =>
+        (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1) orelse (Truth.Expression.isFree ifz f2) orelse (Truth.Expression.isFree ifz f3)
+    | PA3_prf (c, f1, f2) =>
+        (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1) orelse (Truth.Expression.isFree ifz f2)
+    | PA4_prf (c, f1, f2) =>
+        (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1) orelse (Truth.Expression.isFree ifz f2)
+    | PA5_prf (c, f1, f2) =>
+        (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1) orelse (Truth.Expression.isFree ifz f2)
+    | PA6_prf (c, f1, f2) =>
+        (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1) orelse (Truth.Expression.isFree ifz f2)
+    | PA7_prf (c, f1, f2) =>
+        (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1) orelse (Truth.Expression.isFree ifz f2)
+    | PA8_prf (c, f1, f2, f3) =>
+        (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1) orelse (Truth.Expression.isFree ifz f2) orelse (Truth.Expression.isFree ifz f3)
+    | PA9_prf (c, f1) =>
+        (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1)
+    | PA10_prf (c, f1, f2) =>
+        (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1) orelse (Truth.Expression.isFree ifz f2)
+    | PA11_prf (c, f1) =>
+        (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1)
+    | PA12_prf (c, f1) =>
+        (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1)
+    | PA13_prf c =>
+        (Ctx.Expression.isFree ifz c)
     | PS1_prf (th, c, f, va, v) =>
         (Theory.Expression.isFree ifz th)
           orelse (Ctx.Expression.isFree ifz c)
@@ -9077,6 +9117,34 @@ fun A0_Stmt_Expression
     (Ctx_EQuote (XCtx []))
     (Fm_EQuote (Exis (TyVariable_id (x,TClass)) Top));
 
+(** Propositional Hilbert Axioms A1..A13 **)
+fun A1_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
+  Stmt_Expression Fau l (Fm_EQuote (A --> (B --> A)));
+fun A2_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) (C:Truth.Expression) : Stmt.Expression =
+  Stmt_Expression Fau l (Fm_EQuote ((A --> (B --> C)) --> ((A --> B) --> (A --> C))));
+fun A3_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
+  Stmt_Expression Fau l (Fm_EQuote ((A /\ B) --> A));
+fun A4_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
+  Stmt_Expression Fau l (Fm_EQuote ((A /\ B) --> B));
+fun A5_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
+  Stmt_Expression Fau l (Fm_EQuote (A --> (B --> (A /\ B))));
+fun A6_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
+  Stmt_Expression Fau l (Fm_EQuote (A --> (A \/ B)));
+fun A7_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
+  Stmt_Expression Fau l (Fm_EQuote (B --> (A \/ B)));
+fun A8_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) (C:Truth.Expression) : Stmt.Expression =
+  Stmt_Expression Fau l (Fm_EQuote ((A --> C) --> ((B --> C) --> ((A \/ B) --> C))));
+fun A9_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) : Stmt.Expression =
+  Stmt_Expression Fau l (Fm_EQuote ((Neg A) --> (A --> Bot)));
+fun A10_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
+  Stmt_Expression Fau l (Fm_EQuote ((A --> B) --> ((A --> (Neg B)) --> (Neg A))));
+fun A11_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) : Stmt.Expression =
+  Stmt_Expression Fau l (Fm_EQuote (Bot --> A));
+fun A12_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) : Stmt.Expression =
+  Stmt_Expression Fau l (Fm_EQuote (A \/ (Neg A)));
+fun A13_Stmt_Expression (l:Ctx.Expression) : Stmt.Expression =
+  Stmt_Expression Fau l (Fm_EQuote Top);
+
 (****  used to work
 fun A1 (Gamma:Ctx)(A:Truth.Expression)(B:Truth.Expression) : Thm =
   Stmt_Expression Gamma (A-->(B-->A)) (A1_prf l A B);
@@ -9552,6 +9620,19 @@ struct
   fun SetDef B' x' : Thm = (SetDef_Stmt_Expression B' x', SetDef_prf B' x');
 
   fun A0 (x:Variable) : Thm = (A0_Stmt_Expression x, A0_prf x);
+  fun A1 (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Thm = (A1_Stmt_Expression l A B, A1_prf l A B);
+  fun A2 (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) (C:Truth.Expression) : Thm = (A2_Stmt_Expression l A B C, A2_prf l A B C);
+  fun A3 (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Thm = (A3_Stmt_Expression l A B, A3_prf l A B);
+  fun A4 (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Thm = (A4_Stmt_Expression l A B, A4_prf l A B);
+  fun A5 (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Thm = (A5_Stmt_Expression l A B, A5_prf l A B);
+  fun A6 (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Thm = (A6_Stmt_Expression l A B, A6_prf l A B);
+  fun A7 (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Thm = (A7_Stmt_Expression l A B, A7_prf l A B);
+  fun A8 (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) (C:Truth.Expression) : Thm = (A8_Stmt_Expression l A B C, A8_prf l A B C);
+  fun A9 (l:Ctx.Expression) (A:Truth.Expression) : Thm = (A9_Stmt_Expression l A, A9_prf l A);
+  fun A10 (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Thm = (A10_Stmt_Expression l A B, A10_prf l A B);
+  fun A11 (l:Ctx.Expression) (A:Truth.Expression) : Thm = (A11_Stmt_Expression l A, A11_prf l A);
+  fun A12 (l:Ctx.Expression) (A:Truth.Expression) : Thm = (A12_Stmt_Expression l A, A12_prf l A);
+  fun A13 (l:Ctx.Expression) : Thm = (A13_Stmt_Expression l, A13_prf l);
   val MP = app o app (MP_Stmt_Expression,MP_prf);
   (* fun MP ((s1,p1):Thm) ((s2,p2):Thm) : Thm = (MP_Stmt_Expression s1 s2, MP_prf p1 p2); *)
   fun IffDef (A(*:Truth.Expression*))(B(*:Truth.Expression*)) : Thm = (IffDef_Stmt_Expression A B, IffDef_prf A B)
@@ -9580,6 +9661,19 @@ struct
     | PWeak_prf      (l,p1) => Weak_Stmt_Expression      l (derive p1)
     | PInCtx_prf     (l,p1) => InCtx_Stmt_Expression     l (derive p1)
     | PA0_prf v => A0_Stmt_Expression v
+    | PA1_prf (c,f1,f2) => A1_Stmt_Expression c f1 f2
+    | PA2_prf (c,f1,f2,f3) => A2_Stmt_Expression c f1 f2 f3
+    | PA3_prf (c,f1,f2) => A3_Stmt_Expression c f1 f2
+    | PA4_prf (c,f1,f2) => A4_Stmt_Expression c f1 f2
+    | PA5_prf (c,f1,f2) => A5_Stmt_Expression c f1 f2
+    | PA6_prf (c,f1,f2) => A6_Stmt_Expression c f1 f2
+    | PA7_prf (c,f1,f2) => A7_Stmt_Expression c f1 f2
+    | PA8_prf (c,f1,f2,f3) => A8_Stmt_Expression c f1 f2 f3
+    | PA9_prf (c,f1) => A9_Stmt_Expression c f1
+    | PA10_prf (c,f1,f2) => A10_Stmt_Expression c f1 f2
+    | PA11_prf (c,f1) => A11_Stmt_Expression c f1
+    | PA12_prf (c,f1) => A12_Stmt_Expression c f1
+    | PA13_prf c => A13_Stmt_Expression c
   (*
     | CA1_prf (c,f1,f2) => A1_Stmt_Expression c f1 f2 (* Ctx.Expression * Truth.Expression * Truth_Expression*)
     | CA2_prf (c,f1,f2,f3) => A2_Stmt_Expression c f1 f2 f3 (* Ctx.Expression * Truth.Expression * Truth.Expression * Truth_Expression*)
@@ -9645,6 +9739,19 @@ struct
     | POmnis_prf p1 => Omnis (check p1)
     | PCredo_prf p1 => Credo (check p1)
 
+    | PA1_prf (c,f1,f2) => A1 c f1 f2
+    | PA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3
+    | PA3_prf (c,f1,f2) => A3 c f1 f2
+    | PA4_prf (c,f1,f2) => A4 c f1 f2
+    | PA5_prf (c,f1,f2) => A5 c f1 f2
+    | PA6_prf (c,f1,f2) => A6 c f1 f2
+    | PA7_prf (c,f1,f2) => A7 c f1 f2
+    | PA8_prf (c,f1,f2,f3) => A8 c f1 f2 f3
+    | PA9_prf (c,f1) => A9 c f1
+    | PA10_prf (c,f1,f2) => A10 c f1 f2
+    | PA11_prf (c,f1) => A11 c f1
+    | PA12_prf (c,f1) => A12 c f1
+    | PA13_prf c => A13 c
   (*
     | CA1_prf (c,f1,f2) => A1 c f1 f2 (* Ctx.Expression * Truth.Expression * Truth_Expression*)
     | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* Ctx.Expression * Truth.Expression * Truth.Expression * Truth_Expression*)
@@ -9695,6 +9802,19 @@ struct
   | POmnis_prf     (p1) => [p1]
 
   | PA0_prf v => []
+  | PA1_prf _ => []
+  | PA2_prf _ => []
+  | PA3_prf _ => []
+  | PA4_prf _ => []
+  | PA5_prf _ => []
+  | PA6_prf _ => []
+  | PA7_prf _ => []
+  | PA8_prf _ => []
+  | PA9_prf _ => []
+  | PA10_prf _ => []
+  | PA11_prf _ => []
+  | PA12_prf _ => []
+  | PA13_prf _ => []
   | PMP_prf (p1,p2) => [p1, p2]
   | PIdent_prf a => []
   | PCut_prf (p1, p2) => [p1, p2]
@@ -9794,6 +9914,19 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | PHenkin_prf _ =>
       raise (excErr "checkPlus: PHenkin_prf is an unsupported legacy constructor")
   | PA0_prf v => (A0 v, [])
+  | PA1_prf (c,f1,f2) => (A1 c f1 f2, [])
+  | PA2_prf (c,f1,f2,f3) => (A2 c f1 f2 f3, [])
+  | PA3_prf (c,f1,f2) => (A3 c f1 f2, [])
+  | PA4_prf (c,f1,f2) => (A4 c f1 f2, [])
+  | PA5_prf (c,f1,f2) => (A5 c f1 f2, [])
+  | PA6_prf (c,f1,f2) => (A6 c f1 f2, [])
+  | PA7_prf (c,f1,f2) => (A7 c f1 f2, [])
+  | PA8_prf (c,f1,f2,f3) => (A8 c f1 f2 f3, [])
+  | PA9_prf (c,f1) => (A9 c f1, [])
+  | PA10_prf (c,f1,f2) => (A10 c f1 f2, [])
+  | PA11_prf (c,f1) => (A11 c f1, [])
+  | PA12_prf (c,f1) => (A12 c f1, [])
+  | PA13_prf c => (A13 c, [])
 (*  | CA1_prf (c,f1,f2) => A1 c f1 f2 (* Ctx.Expression * Truth.Expression * Truth_Expression*)
   | CA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3 (* Ctx.Expression * Truth.Expression * Truth.Expression * Truth_Expression*)
   | PMP_prf (t1,t2) => MP (checkPlus (acc+1) t1) (checkPlus (acc+1) t2)(*Thm * Thm*)
@@ -9979,6 +10112,19 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PS1_prf _ => raise (excErr "syntacticVerifyPass: PS1_prf is an unsupported legacy constructor")
       | PHenkin_prf _ => raise (excErr "syntacticVerifyPass: PHenkin_prf is an unsupported legacy constructor")
       | PA0_prf _ => true
+      | PA1_prf _ => true
+      | PA2_prf _ => true
+      | PA3_prf _ => true
+      | PA4_prf _ => true
+      | PA5_prf _ => true
+      | PA6_prf _ => true
+      | PA7_prf _ => true
+      | PA8_prf _ => true
+      | PA9_prf _ => true
+      | PA10_prf _ => true
+      | PA11_prf _ => true
+      | PA12_prf _ => true
+      | PA13_prf _ => true
       | PIdent_prf _ => true
       | PImplR_prf p1 => syntacticVerifyPass p1
       | PAnd1L_prf (_, p1) => syntacticVerifyPass p1
