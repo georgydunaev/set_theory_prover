@@ -154,6 +154,14 @@ val _ = ObeliskMonolithicMain.runVerification ();
 """)
 
     monolithic_source = "\n".join(buffer)
+    if os.path.exists(output_path):
+        with open(output_path, "r", encoding="utf-8") as existing_file:
+            existing_content = existing_file.read()
+        norm_existing = re.sub(r"Generated at : [^\n]+", "Generated at : SAME", existing_content)
+        norm_new = re.sub(r"Generated at : [^\n]+", "Generated at : SAME", monolithic_source)
+        if norm_existing == norm_new:
+            return output_path
+
     with open(output_path, "w", encoding="utf-8") as out:
         out.write(monolithic_source)
 
