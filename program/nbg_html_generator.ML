@@ -810,9 +810,6 @@ fun write_file path content =
 fun write_both rel_path content =
   let
     val _ = write_file ("../../obeliskproofassistant.github.io/generated/" ^ rel_path) content
-    val _ = (write_file ("/botworkspace/obeliskproofassistant.github.io/generated/" ^ rel_path) content handle _ => ())
-    val _ = (write_file ("../../obeliskproofassistant.github.io/frozen/" ^ rel_path) content handle _ => ())
-    val _ = (write_file ("/botworkspace/obeliskproofassistant.github.io/frozen/" ^ rel_path) content handle _ => ())
   in
     ()
   end;
@@ -1055,6 +1052,7 @@ val _ =
       "  ]\n" ^
       "}\n"
 
+    val _ = (OS.FileSys.mkDir "../../obeliskproofassistant.github.io/generated/data" handle _ => ())
     val _ = write_both "nbg_library.html" nbg_html
     val _ = write_both "variant2.html" v2_html
     val _ = write_both "nbg_library.json" json_str

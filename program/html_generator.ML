@@ -2166,9 +2166,6 @@ fun write_file path content =
 fun write_both rel_path content =
   let
     val _ = write_file ("../../obeliskproofassistant.github.io/generated/" ^ rel_path) content
-    val _ = (write_file ("/botworkspace/obeliskproofassistant.github.io/generated/" ^ rel_path) content handle _ => ())
-    val _ = (write_file ("../../obeliskproofassistant.github.io/frozen/" ^ rel_path) content handle _ => ())
-    val _ = (write_file ("/botworkspace/obeliskproofassistant.github.io/frozen/" ^ rel_path) content handle _ => ())
   in
     ()
   end;
@@ -2346,17 +2343,8 @@ fun render_generated_index_page () =
 val _ =
   let
     val _ = (OS.FileSys.mkDir "../../obeliskproofassistant.github.io/generated/sections" handle _ => ())
-    val _ = (OS.FileSys.mkDir "/botworkspace/obeliskproofassistant.github.io/generated/sections" handle _ => ())
     val _ = (OS.FileSys.mkDir "../../obeliskproofassistant.github.io/generated/proofs" handle _ => ())
-    val _ = (OS.FileSys.mkDir "/botworkspace/obeliskproofassistant.github.io/generated/proofs" handle _ => ())
-    val _ = (OS.FileSys.mkDir "../../obeliskproofassistant.github.io/frozen/sections" handle _ => ())
-    val _ = (OS.FileSys.mkDir "/botworkspace/obeliskproofassistant.github.io/frozen/sections" handle _ => ())
-    val _ = (OS.FileSys.mkDir "../../obeliskproofassistant.github.io/frozen/proofs" handle _ => ())
-    val _ = (OS.FileSys.mkDir "/botworkspace/obeliskproofassistant.github.io/frozen/proofs" handle _ => ())
     val _ = (OS.FileSys.mkDir "../../obeliskproofassistant.github.io/generated/data" handle _ => ())
-    val _ = (OS.FileSys.mkDir "/botworkspace/obeliskproofassistant.github.io/generated/data" handle _ => ())
-    val _ = (OS.FileSys.mkDir "../../obeliskproofassistant.github.io/frozen/data" handle _ => ())
-    val _ = (OS.FileSys.mkDir "/botworkspace/obeliskproofassistant.github.io/frozen/data" handle _ => ())
     val _ = generate_all_personal_symbol_pages ()
 
     (* 0. Directory Index (generated/index.html) *)
@@ -2378,11 +2366,8 @@ val _ =
     val _ = write_both "theory_db.json" full_json
     val _ = write_both "data/theory_db_raw.json" full_json
     val _ = (write_file "../books/output.txt" full_plain handle _ => ())
-    val _ = (write_file "/botworkspace/set_theory_prover/books/output.txt" full_plain handle _ => ())
     val _ = (write_file "../data/theory_db_raw.json" full_json handle _ => ())
-    val _ = (write_file "/botworkspace/set_theory_prover/data/theory_db_raw.json" full_json handle _ => ())
     val _ = (write_file "../dist/obelisk_catalog.html" full_html handle _ => ())
-    val _ = (write_file "/botworkspace/set_theory_prover/dist/obelisk_catalog.html" full_html handle _ => ())
 
     (* 2. Variant 1 Page (generated/variant1.html) *)
     val v1_hdr = make_html_header (
@@ -2489,7 +2474,7 @@ val _ =
         ()
       end) all_kernel_entries
 
-    val _ = print ("Successfully generated " ^ total_entry_count_str ^ " verified kernel entries (build-time AST consistency check passed) across generated/, frozen/, data/theory_db_raw.json, books/output.txt, and dist/obelisk_catalog.html\n")
+    val _ = print ("Successfully generated " ^ total_entry_count_str ^ " verified kernel entries (build-time AST consistency check passed) across generated/, data/theory_db_raw.json, books/output.txt, and dist/obelisk_catalog.html\n")
   in
     ()
   end;

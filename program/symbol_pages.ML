@@ -1674,9 +1674,6 @@ fun render_personal_symbols_index () =
 fun generate_all_personal_symbol_pages () =
   let
     val _ = (OS.FileSys.mkDir "../../obeliskproofassistant.github.io/generated/symbols" handle _ => ())
-    val _ = (OS.FileSys.mkDir "/botworkspace/obeliskproofassistant.github.io/generated/symbols" handle _ => ())
-    val _ = (OS.FileSys.mkDir "../../obeliskproofassistant.github.io/frozen/symbols" handle _ => ())
-    val _ = (OS.FileSys.mkDir "/botworkspace/obeliskproofassistant.github.io/frozen/symbols" handle _ => ())
     val _ = write_both "symbols/index.html" (render_personal_symbols_index ())
     val _ = List.app (fn page =>
       let val (slug, _, _, _, _, _, _, _, _, _) = page
