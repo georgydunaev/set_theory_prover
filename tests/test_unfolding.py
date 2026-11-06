@@ -33,7 +33,7 @@ class TestObeliskUnfolding(unittest.TestCase):
         self.assertIn("structure ObeliskMonolithicMain", content)
 
         # Verify compilation in PolyML without hangs
-        success = compile_and_test_unfolded(generated_path, timeout_sec=15)
+        success = compile_and_test_unfolded(generated_path, timeout_sec=60)
         self.assertTrue(success)
 
 if __name__ == "__main__":

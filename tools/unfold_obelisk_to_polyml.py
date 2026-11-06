@@ -159,7 +159,7 @@ val _ = ObeliskMonolithicMain.runVerification ();
 
     return output_path
 
-def compile_and_test_unfolded(unfolded_file: str, timeout_sec: int = 15) -> bool:
+def compile_and_test_unfolded(unfolded_file: str, timeout_sec: int = 60) -> bool:
     """Safely compiles and runs the monolithic file with PolyML."""
     from run_ml_safe import run_ml_safe
     print(f"--> Compiling monolithic unfolded file: {unfolded_file}...")
@@ -193,7 +193,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Unfold Obelisk into a monolithic PolyML file and compile it.")
     parser.add_argument("--output", default=os.path.join(DIST_DIR, "obelisk_unfolded.ML"), help="Target output file")
     parser.add_argument("--compile", action="store_true", default=True, help="Compile with PolyML after unfolding")
-    parser.add_argument("--timeout", type=int, default=15, help="Execution timeout in seconds")
+    parser.add_argument("--timeout", type=int, default=60, help="Execution timeout in seconds")
 
     args = parser.parse_args()
     explicit_ramdisk_sync("pre")

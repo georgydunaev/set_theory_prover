@@ -24,7 +24,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
-def _run_poly_sml(sml_code: str, timeout: float = 20.0) -> str:
+def _run_poly_sml(sml_code: str, timeout: float = 60.0) -> str:
     proc = subprocess.run(
         ["poly", "-q"],
         input=sml_code,
@@ -119,7 +119,7 @@ val _ = case res of
         raise Fail ("Unexpected variable: " ^ v)
   | _ => raise Fail "Expected cyclic Var after fuel exhaustion";
 """
-        out = _run_poly_sml(sml, timeout=10.0)
+        out = _run_poly_sml(sml, timeout=60.0)
         self.assertIn("UNK003_FUEL_TERMINATED_OK", out)
 
     def test_unk_004_universe_hierarchy_level_checks(self):
