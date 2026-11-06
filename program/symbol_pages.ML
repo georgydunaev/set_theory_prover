@@ -1770,7 +1770,7 @@ val structured_types_rows : (string * string * string * string * string * (strin
    [tbl_entry ("AxmPropWeakening", "Propositional Basis"), tbl_entry ("DefClassConditional", "Bool Formation")],
    [tbl_entry ("AxmPropExFalso", "\226\138\164 / true"), tbl_entry ("AxmPropNegIntro", "\226\138\165 / false")],
    [tbl_entry ("DefDependentConditional", "simple_if"), tbl_entry ("DefDependentConditional", "" ^ sIfDep ^ " Dependent Elim")],
-   [tbl_entry ("DefDependentConditional", "simple_if(\226\138\164)=t\226\130\129, simple_if(\226\138\165)=t\226\130\130"), ("manual.html#item-" ^ ref_entry "DefDependentConditional" ^ "", "" ^ ref_entry "DefDependentConditional" ^ " (" ^ sIfDep ^ "(\226\138\164)=t\226\130\129, " ^ sIfDep ^ "(\226\138\165)=t\226\130\130)")],
+   [tbl_entry ("DefDependentConditional", "simple_if(\226\138\164)=t\226\130\129, simple_if(\226\138\165)=t\226\130\130"), ("manual.html#" ^ "DefDependentConditional", "" ^ ref_entry "DefDependentConditional" ^ " (" ^ sIfDep ^ "(\226\138\164)=t\226\130\129, " ^ sIfDep ^ "(\226\138\165)=t\226\130\130)")],
    [tbl_entry ("AxmPropNegIntro", "Two-Valued Exhaustiveness / DNE")]),
   ("type-fm", "Fm  (= Bool.Expression)", "\\mathsf{Fm}", "Huge_Col (Syntactic Formula Expression Type; UExpression TTruth)",
    "symbols/fm-sort.html",
