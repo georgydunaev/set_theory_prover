@@ -1003,7 +1003,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Internal kernel sort marker <code>LCEWIP</code> for large conglomerate/type expressions in <code>newchecker.ML</code>.",
    "<p><strong>SML AST Representation:</strong> Emitted by <code>Huge.Col.Expre.dStr</code> for internal large conglomerate expressions.</p>",
    "LCEWIP",
-   [("type-universe.html", "Conglomerate Universe Type"), ("class-type.html", "Default Type Class")]),
+   [("type-sort.html", "Conglomerate Type Sort Type"), ("class-type.html", "Default Type Class")]),
 
   ("empty-list-const.html", "[]", "[\\,]", "Empty Hypothesis Context / Empty Class List Constant ([])", "Metatheoretic &amp; Structural Constant", "Ctx   |   Class",
    "Denotes the empty hypothesis context <code>[] : Ctx</code> in sequent judgments <code>(\240\157\152\158, [] \226\138\162 \240\157\155\151)</code> or the empty Dunaev class list <code>[] = \226\136\133</code>.",
