@@ -85,6 +85,13 @@ val sRWCurly = "\226\166\132";  (*https://symbl.cc/en/2984/*) (* ⦄ *)
 val sLWSquare = "\226\159\166";  (*https://symbl.cc/en/27E6/  *) (* ⟦ *)
 val sRWSquare = "\226\159\167";  (*https://symbl.cc/en/27E6/  *) (* ⟧ *)
 
+(* Ticket 2 (bracket taxonomy): mathematical angle brackets, used ONLY for
+   tuples/pairs-like grouping and metatheoretic antiquotation (splicing);
+   distinct from  single-angle quotation (sLAngle, sRAngle) and from the
+   valuation brackets (sLWSquare, sRWSquare).  ASCII escapes only (CakeML-safe). *)
+val sLMathAngle = "\226\159\168";  (*https://symbl.cc/en/27E8/*) (* ⟨ *)
+val sRMathAngle = "\226\159\169";  (*https://symbl.cc/en/27E9/*) (* ⟩ *)
+
 (*outdated
 val sLAntiquote = sLWSquare;
 val sRAntiquote = sRWSquare;
