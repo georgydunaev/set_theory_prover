@@ -1,19 +1,25 @@
 #!/usr/bin/env python3
 r"""
 set_theory_prover/tests/test_ordinal_theorems.py
-Automated Verification Suite for the 12 Core Theorems on Ordinals in Poly/ML.
+Automated Verification Suite for the 12 Core Theorems on Ordinals in Poly/ML,
+plus the independent founded element-linearity lemma (lem_ord_elem_linearity)
+and separate set-ordinal and proper-class (On) instances of O9.
 
 Verifies:
 - O1: Trans(EmptySet)
 - O2: Ord(EmptySet)
 - O3: Trans(a) -> Trans(a^+)
-- O4: Ord(a) -> Ord(a^+)
+- O4: isSet(a) /\ Ord(a) -> Ord(a^+)
 - O5: Ord(a) -> b in a -> Ord(b)
-- O6: Ord(a) -> ~ (a in a) (Irreflexivity from Regularity)
-- O7: a in b -> ~ (b in a) (Asymmetry from Regularity)
+- O6: isSet(a) -> ~ (a in a) (Irreflexivity from Regularity 3.14)
+- O7: a in b -> ~ (b in a) (Asymmetry from Regularity 3.14)
 - O8: Ord(a) /\ Ord(b) -> Ord(a cap b)
-- O9: a ssub b -> a in b
-- O10: a in b \/ a = b \/ b in a (Trichotomy)
+- L1 (lem_ord_elem_linearity): Independent founded comparability of set ordinals
+- O9: Ord(a) /\ Ord(b) /\ (a ssub b) -> a in b (acyclic: proved from O5 + L1)
+- O9a (thm_O9_set_instance): Set-ordinal instance of O9
+- O9b (thm_O9_proper_on_instance): Proper ordinal-class (On) instance of O9
+- O10: isSet(a) /\ isSet(b) /\ Ord(a) /\ Ord(b) -> (a in b \/ a = b \/ b in a)
+       (acyclic: proved from O8 + O9 + O6)
 - O11: Trans(On) /\ forall a in On. Ord(a)
 - O12: ~ isSet(On) /\ isProper(On) (Burali-Forti)
 
@@ -28,6 +34,7 @@ import unittest
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
+
 
 class TestOrdinalTheorems(unittest.TestCase):
 
@@ -58,6 +65,42 @@ class TestOrdinalTheorems(unittest.TestCase):
             f"Ordinal theorems verification failed with exit code {proc.returncode}:\n"
             f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
         )
+
+    def test_acyclic_O9_O10_and_separate_set_and_proper_on_instances(self):
+        """Verifies lem_ord_elem_linearity, thm_O9_set_instance, and thm_O9_proper_on_instance separately."""
+        sml_code = (
+            'use "dependent_syntax.ML"; '
+            'use "dependent_eval.ML"; '
+            'use "dependent_typechecker.ML"; '
+            'use "verified_theorems.ML"; '
+            'use "ordinal_theorems.ML"; '
+            'val _ = DependentTypeChecker.check OrdinalTheorems.ordinalContext '
+            '(#proofProgram OrdinalTheorems.lem_ord_elem_linearity) '
+            '(#statement OrdinalTheorems.lem_ord_elem_linearity); '
+            'val _ = DependentTypeChecker.check OrdinalTheorems.ordinalContext '
+            '(#proofProgram OrdinalTheorems.thm_O9_set_instance) '
+            '(#statement OrdinalTheorems.thm_O9_set_instance); '
+            'val _ = DependentTypeChecker.check OrdinalTheorems.ordinalContext '
+            '(#proofProgram OrdinalTheorems.thm_O9_proper_on_instance) '
+            '(#statement OrdinalTheorems.thm_O9_proper_on_instance); '
+            'OS.Process.exit OS.Process.success;'
+        )
+
+        proc = subprocess.run(
+            ["poly", "--eval", sml_code],
+            cwd=PROGRAM_DIR,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=15
+        )
+
+        self.assertEqual(
+            proc.returncode, 0,
+            f"Separate set/proper-On ordinal instance verification failed:\n"
+            f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

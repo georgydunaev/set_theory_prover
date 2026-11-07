@@ -1,7 +1,7 @@
 {
-  "scanned_files": 96,
-  "total_top_level_bindings": 1923,
-  "total_theorem_bindings": 181,
+  "scanned_files": 97,
+  "total_top_level_bindings": 1971,
+  "total_theorem_bindings": 183,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -446,84 +446,98 @@
       "file": "program/ordinal_theorems.ML",
       "structure": "OrdinalTheorems",
       "name": "thm_O1_empty_trans",
-      "line": 55,
+      "line": 98,
       "is_theorem": true
     },
     {
       "file": "program/ordinal_theorems.ML",
       "structure": "OrdinalTheorems",
       "name": "thm_O2_empty_ord",
-      "line": 70,
+      "line": 113,
       "is_theorem": true
     },
     {
       "file": "program/ordinal_theorems.ML",
       "structure": "OrdinalTheorems",
       "name": "thm_O3_succ_trans",
-      "line": 88,
+      "line": 131,
       "is_theorem": true
     },
     {
       "file": "program/ordinal_theorems.ML",
       "structure": "OrdinalTheorems",
       "name": "thm_O4_succ_ord",
-      "line": 101,
+      "line": 144,
       "is_theorem": true
     },
     {
       "file": "program/ordinal_theorems.ML",
       "structure": "OrdinalTheorems",
       "name": "thm_O5_ord_heredity",
-      "line": 114,
+      "line": 157,
       "is_theorem": true
     },
     {
       "file": "program/ordinal_theorems.ML",
       "structure": "OrdinalTheorems",
       "name": "thm_O6_ord_irreflexive",
-      "line": 129,
-      "is_theorem": true
-    },
-    {
-      "file": "program/ordinal_theorems.ML",
-      "structure": "OrdinalTheorems",
-      "name": "thm_O7_ord_asymmetric",
-      "line": 143,
-      "is_theorem": true
-    },
-    {
-      "file": "program/ordinal_theorems.ML",
-      "structure": "OrdinalTheorems",
-      "name": "thm_O8_ord_inter",
-      "line": 158,
-      "is_theorem": true
-    },
-    {
-      "file": "program/ordinal_theorems.ML",
-      "structure": "OrdinalTheorems",
-      "name": "thm_O9_ord_ssub_in",
       "line": 172,
       "is_theorem": true
     },
     {
       "file": "program/ordinal_theorems.ML",
       "structure": "OrdinalTheorems",
+      "name": "thm_O7_ord_asymmetric",
+      "line": 186,
+      "is_theorem": true
+    },
+    {
+      "file": "program/ordinal_theorems.ML",
+      "structure": "OrdinalTheorems",
+      "name": "thm_O8_ord_inter",
+      "line": 201,
+      "is_theorem": true
+    },
+    {
+      "file": "program/ordinal_theorems.ML",
+      "structure": "OrdinalTheorems",
+      "name": "thm_O9_ord_ssub_in",
+      "line": 232,
+      "is_theorem": true
+    },
+    {
+      "file": "program/ordinal_theorems.ML",
+      "structure": "OrdinalTheorems",
+      "name": "thm_O9_set_instance",
+      "line": 251,
+      "is_theorem": true
+    },
+    {
+      "file": "program/ordinal_theorems.ML",
+      "structure": "OrdinalTheorems",
+      "name": "thm_O9_proper_on_instance",
+      "line": 276,
+      "is_theorem": true
+    },
+    {
+      "file": "program/ordinal_theorems.ML",
+      "structure": "OrdinalTheorems",
       "name": "thm_O10_ord_trichotomy",
-      "line": 187,
+      "line": 295,
       "is_theorem": true
     },
     {
       "file": "program/ordinal_theorems.ML",
       "structure": "OrdinalTheorems",
       "name": "thm_O11_on_ord_class",
-      "line": 202,
+      "line": 315,
       "is_theorem": true
     },
     {
       "file": "program/ordinal_theorems.ML",
       "structure": "OrdinalTheorems",
       "name": "thm_O12_burali_forti",
-      "line": 217,
+      "line": 330,
       "is_theorem": true
     },
     {

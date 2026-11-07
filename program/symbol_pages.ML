@@ -10,14 +10,14 @@ val personal_symbol_pages : (string * string * string * string * string * string
   ("quotation.html",
    "\226\128\185 ... \226\128\186",
    "\\lsaquo \\dots \\rsaquo",
-   "Explicit Syntactic Quotation Brackets (Syntax Reflection)",
+   "Explicit Syntactic Quotation Brackets (Syntax Coding: A.Expression \226\134\146 Class)",
    "Quotation &amp; Antiquotation (Reflection Layer)",
-   "Expression \226\134\146 Class (or Fm \226\134\146 Class)",
-   "Reifies a syntactic formula or expression <code>e</code> into its canonical class-level AST / G\195\182del representation inside <strong>MKTD1</strong> and <strong>MKTD2</strong>.",
-   "<p>In the <strong>Morse-Kelley + Tarski + Dunaev (MKTD1 / MKTD2)</strong> foundational framework, <code>\226\128\185\240\157\155\130\226\128\186</code> denotes <strong>explicit syntactic quotation</strong> (Corner / Guillemet Quotation). Rather than confusing a formula <code>\240\157\155\130 : Fm</code> (or proposition <code>P : Prop</code>) with its syntactic code inside the universe of classes, quotation explicitly bridges the syntactic level and the object-class level:</p>" ^
+   "A.Expression \226\134\146 Class (or Fm \226\134\146 Class)",
+   "Encodes an already formed finite syntactic formula or expression <code>e : A.Expression</code> into its canonical hereditary set code <code>Enc_A(e) \226\136\136 Code_A \226\138\134 V</code> inside <strong>MKTD1</strong> and <strong>MKTD2</strong> (does not reify arbitrary unnameable semantic classes into syntax).",
+   "<p>In the <strong>Morse-Kelley + Tarski + Dunaev (MKTD1 / MKTD2)</strong> foundational framework, <code>\226\128\185\240\157\155\130\226\128\186</code> denotes <strong>explicit syntactic quotation</strong> (Corner / Guillemet Quotation). Rather than confusing a formula <code>\240\157\155\130 : Fm</code> (or expression <code>e : A.Expression</code>) with its semantic denotation or its code inside the universe of classes, quotation explicitly maps finite syntax into the valid-code carrier <code>Code_A \226\138\134 V</code>:</p>" ^
    "<ul>" ^
-   "<li><strong>No Implicit Confusion of Syntax and Semantics</strong>: A bare formula <code>\240\157\155\130</code> asserts truth when proved as a theorem, whereas <code>\226\128\185\240\157\155\130\226\128\186</code> denotes the structured syntactic object (or class code via <code>Enc(\240\157\155\130)</code>) representing the AST of <code>\240\157\155\130</code>.</li>" ^
-   "<li><strong>Compositional Quasi-Quotation</strong>: Inside a quoted expression <code>\226\128\185 ... \226\128\186</code>, logical connectives and binders are quoted as AST constructors unless spliced via antiquotation <code>\226\159\168 ... \226\159\169</code>.</li>" ^
+   "<li><strong>Acts on Existing Syntax (Not Arbitrary Semantic Reification)</strong>: Quotation consumes an already represented finite syntactic expression <code>e : A.Expression</code> and produces its set code <code>Enc_A(e) : Class</code>. By the cardinal/diagonal obstruction in <code>130_classes_as_types.tex</code>, countable finite syntax cannot name every semantic class (e.g. every function <code>N \226\134\146 {0,1}</code>), nor is semantic valuation injective on syntax (<code>Enc(\226\128\1850+0\226\128\186) \226\137\160 Enc(\226\128\1850\226\128\186)</code> despite equal denotation).</li>" ^
+   "<li><strong>Compositional Quasi-Quotation</strong>: Inside a quoted expression <code>\226\128\185 ... \226\128\186</code>, logical connectives and binders are quoted as AST constructors unless spliced at the syntactic level via angle-bracket antiquotation <code>\226\159\168 ... \226\159\169</code>.</li>" ^
    "<li><strong>Role in Reflection &amp; Incompleteness</strong>: Used throughout Section " ^ ref_entry "AxmSoundnessOfBaseTheory" ^ "&ndash;" ^ ref_entry "ThmDunaevSecondProjection" ^ ", Section 4 (Metalogical Laws), and Section 5 (L\195\182b's Theorem " ^ ref_entry "ThmLoeb" ^ " and G\195\182del's Second Incompleteness Theorem " ^ ref_entry "ThmSecondIncompleteness" ^ ") to state provability <code>\240\157\146\175 \226\138\162 \226\128\185\240\157\155\130\226\128\186</code> cleanly.</li>" ^
    "</ul>",
    "(\240\157\146\175 \226\138\162 \226\128\185\240\157\155\130\226\128\186) \226\136\167 (\240\157\146\175 \226\138\162 \226\128\185\240\157\155\131\226\128\186) \226\135\146 (\240\157\146\175 \226\138\162 \226\128\185\240\157\155\130 \226\136\167 \240\157\155\131\226\128\186)",
@@ -32,15 +32,16 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "\\langle \\dots \\rangle",
    "Explicit Syntactic Antiquotation / Splicing Brackets &amp; Tuple Delimiters",
    "Quotation &amp; Antiquotation (Reflection Layer)",
-   "Class \226\134\146 Expression (inside \226\128\185...\226\128\186) | Dependent Pair Constructor",
-   "Splices an evaluated meta-expression or class code into a quoted syntactic template <code>\226\128\185 ... \226\128\186</code>; also used as structural angle brackets for pairs/tuples.",
-   "<p>In <strong>MKTD1</strong> and <strong>MKTD2</strong>, the angle brackets <code>\226\159\168 ... \226\159\169</code> serve two closely documented roles:</p>" ^
+   "A.Expression \226\134\146 A.Expression (inside \226\128\185...\226\128\186; or Class \226\134\146 A.Expression via Dec_A) | Pair Constructor",
+   "Splices a meta-level syntactic expression <code>u : A.Expression</code> (such as <code>Dec_A(c)</code> for a valid code <code>c \226\136\136 Code_A</code>) into a quoted syntactic template <code>\226\128\185 ... \226\128\186</code>; kept distinct from semantic valuation <code>\226\159\166e\226\159\167_\207\129 = Val_\207\129(e)</code>.",
+   "<p>In <strong>MKTD1</strong> and <strong>MKTD2</strong>, the angle brackets <code>\226\159\168 ... \226\159\169</code> serve two documented syntactic roles and must not be conflated with semantic valuation <code>\226\159\166e\226\159\167_\207\129 = Val_\207\129(e)</code>:</p>" ^
    "<ol>" ^
-   "<li><strong>Explicit Antiquotation (Unquotation / Splicing) inside <code>\226\128\185 ... \226\128\186</code></strong>: When writing a quoted formula <code>\226\128\185 \226\136\128x:Class. \226\159\168\240\157\155\130(x)\226\159\169 \226\128\186</code>, the sub-expression inside <code>\226\159\168 ... \226\159\169</code> is evaluated at the outer level and spliced into the AST being constructed. Specifically, <code>\226\128\185 \226\159\168Dec(c)\226\159\169 \226\128\186</code> reconstructs the syntax tree coded by <code>c</code>.</li>" ^
-   "<li><strong>Ordered Tuple / Pair Construction</strong>: Outside quotation contexts, <code>\226\159\168a, b\226\159\169</code> or <code>(x, y)</code> denotes ordered pairing (Entry " ^ ref_entry "DefEmptySet" ^ " / dependent pair in Entry " ^ ref_entry "DefIsSetValued" ^ ").</li>" ^
+   "<li><strong>Explicit Syntactic Antiquotation (Splicing) inside <code>\226\128\185 ... \226\128\186</code></strong>: When writing a quoted formula <code>\226\128\185 \226\136\128x:Class. \226\159\168Dec_Fm(c)\226\159\169 \226\128\186</code>, the sub-expression inside <code>\226\159\168 ... \226\159\169</code> is evaluated at the meta-level to an AST in <code>A.Expression</code> and spliced into the surrounding syntax tree. For any valid code <code>c \226\136\136 Code_A</code>, <code>\226\128\185 \226\159\168Dec_A(c)\226\159\169 \226\128\186 = Enc_A(Dec_A(c)) = c</code>. (By contrast, semantic valuation in a model under assignment <code>\207\129</code> is written with double white square brackets <code>\226\159\166e\226\159\167_\207\129 = Val_\207\129(e)</code>; see <a href=\"binder-brackets.html\"><code>symbols/binder-brackets.html</code></a>.)</li>" ^
+   "<li><strong>Ordered Tuple / Pair Construction</strong>: Outside quotation contexts, <code>\226\159\168a, b\226\159\169</code> or <code>(x, y)</code> denotes ordered pairing (Entry " ^ ref_entry "DefDunaevOrderedPair" ^ " / dependent pair in Entry " ^ ref_entry "DefSigmaModel" ^ ").</li>" ^
    "</ol>",
    "\226\128\185(\240\157\146\175 \226\138\162 \226\159\168Enc(\240\157\155\130)\226\159\169) \226\135\146 \240\157\155\130\226\128\186",
    [("quotation.html", "Explicit Quotation \226\128\185 ... \226\128\186"),
+    ("binder-brackets.html", "Semantic Valuation &amp; Scope Brackets \226\159\166 ... \226\159\167"),
     ("enc.html", "Syntactic Encoding Enc"),
     ("dec.html", "Syntactic Decoding Dec"),
     rel_entry "DefDunaevOrderedPair"]),
@@ -48,18 +49,18 @@ val personal_symbol_pages : (string * string * string * string * string * string
   ("binder-brackets.html",
    "\226\159\166 ... \226\159\167",
    "\\llbracket \\dots \\rrbracket",
-   "White Square Brackets (Binder Scope, Denotation &amp; Explicit Substitution)",
+   "White Square Brackets (Binder Scope, Explicit Substitution &amp; Semantic Valuation Val_\207\129)",
    "Binders, Scopes &amp; Substitution",
-   "Binder Scope / Explicit Substitution / Semantic Denotation Bracket",
-   "Delimits bound variable scopes in class comprehension and binders (<code>\226\159\166x:Class | \240\157\155\130(x)\226\159\167</code>), explicit substitution <code>\240\157\155\130\226\159\166x \226\134\164 t\226\159\167</code>, and semantic evaluation.",
-   "<p>The double white square brackets <code>\226\159\166 ... \226\159\167</code> (Unicode U+27E6 / U+27E7) are used in the Obelisk Proof Assistant whenever a syntactic construct needs unambiguous meta-level grouping distinct from ordinary term parentheses <code>( ... )</code>:</p>" ^
+   "Binder Scope / Explicit Substitution / Semantic Valuation (A.Expression \226\134\146 A)",
+   "Delimits bound variable scopes in class comprehension and binders (<code>\226\159\166x:Class | \240\157\155\130(x)\226\159\167</code>), explicit substitution <code>\240\157\155\130\226\159\166x \226\134\164 t\226\159\167</code>, and semantic valuation <code>\226\159\166e\226\159\167_\207\129 = Val_\207\129(e)</code> under assignment <code>\207\129</code>.",
+   "<p>The double white square brackets <code>\226\159\166 ... \226\159\167</code> (Unicode U+27E6 / U+27E7) are used in the Obelisk Proof Assistant for two well-typed purposes:</p>" ^
    "<ul>" ^
    "<li><strong>Binder &amp; Comprehension Scopes</strong>: Delimiting the body of universal/existential quantifiers, class comprehensions, and operator bindings so nested parentheses inside terms never collide with binder boundaries.</li>" ^
-   "<li><strong>Semantic Denotation / Evaluation</strong>: Representing the semantic interpretation <code>\226\159\166e\226\159\167_A = \206\188_A(e)</code> of a syntactic expression <code>e</code> under valuation <code>A</code>.</li>" ^
+   "<li><strong>Semantic Valuation (<code>\226\159\166e\226\159\167_\207\129 = Val_\207\129(e)</code>)</strong>: Evaluating a syntactic expression <code>e : Class.Expression</code> (or formula <code>\240\157\155\130 : Truth.Expression</code>) to its semantic denotation in <code>Class</code> (or <code>Bool</code>) under a variable assignment <code>\207\129 : Variable \226\134\146 Class</code> (distinct from syntactic splicing <code>\226\159\168 ... \226\159\169</code> inside quotation).</li>" ^
    "</ul>",
    "\226\159\166x:Class | \240\157\155\130(x)\226\159\167",
    [("metalevel-brackets.html", "Metalevel Braces \226\166\131 ... \226\166\132 and \226\159\170 ... \226\159\171"),
-    ("mu-interpretation.html", "Term Interpretation / Valuation \206\188_A"),
+    ("mu-interpretation.html", "Expression Translation \206\188_A &amp; Valuation \206\188_\207\129"),
     rel_entry "RulClassComprehension",
     rel_entry "AxmMetaClassComprehension"]),
 
@@ -83,18 +84,18 @@ val personal_symbol_pages : (string * string * string * string * string * string
   ("enc.html",
    "Enc",
    "\\mathsf{Enc}",
-   "Syntactic Encoding Operator (AST \226\134\146 Class Code)",
+   "Syntactic Encoding Operator (A.Expression \226\134\146 Code_A \226\138\134 Class)",
    "Encoding, Decoding &amp; Reflection",
-   "Expression \226\134\146 Class  (and Fm \226\134\146 Class, Prf \226\134\146 Class)",
-   "Injectively encodes any syntactic expression, formula, context, or proof tree into a first-order set/class code in <strong>MKTD1</strong> / <strong>MKTD2</strong>.",
-   "<p><strong>How to Understand <code>Enc</code>:</strong></p>" ^
-   "<p>In Dunaev's refinement of Morse-Kelley + Tarski (<strong>MKTD1</strong> and <strong>MKTD2</strong>), syntax is reflected directly inside the universe of classes rather than only in natural numbers via ad-hoc prime powers. <code>Enc(e)</code> maps a syntactic entity <code>e</code> (such as a variable, class expression, formula <code>\240\157\155\130 : Fm</code>, or proof <code>p : Prf</code>) to its canonical hereditary set/class tree representation:</p>" ^
+   "A.Expression \226\134\146 Class  (and Fm \226\134\146 Class, Prf \226\134\146 Class)",
+   "Injectively encodes any finite syntactic expression, formula, context, or proof tree into its valid-code domain <code>Code_A \226\138\134 V \226\138\134 Class</code> in <strong>MKTD1</strong> / <strong>MKTD2</strong>.",
+   "<p><strong>How to Understand <code>Enc</code> (<code>Enc_A</code>):</strong></p>" ^
+   "<p>In Dunaev's refinement of Morse-Kelley + Tarski (<strong>MKTD1</strong> and <strong>MKTD2</strong>), finite syntax is reflected inside the universe of classes via hereditary set codes in <code>Code_A = im(Enc_A) \226\138\134 V</code>. <code>Enc_A(e)</code> maps an already constructed syntactic entity <code>e : A.Expression</code> (such as a variable, class expression, formula <code>\240\157\155\130 : Fm</code>, or proof <code>p : Prf</code>) to its canonical set code:</p>" ^
    "<ul>" ^
-   "<li><strong>Injectivity &amp; Structural Recursion</strong>: Each AST constructor has a distinct tag, so <code>Enc(e_1) = Enc(e_2) \226\135\146 e_1 = e_2</code>.</li>" ^
-   "<li><strong>Round-Trip Inversion with <code>Dec</code></strong>: For every well-formed syntactic object <code>e</code>, <code>Dec(Enc(e)) = e</code> (see Entries " ^ ref_entry "DefMetaInstantiation" ^ "&ndash;" ^ ref_entry "DefMetaGeneralisation" ^ ").</li>" ^
-   "<li><strong>Connection to Quotation</strong>: For a static formula <code>\240\157\155\130</code>, its quotation <code>\226\128\185\240\157\155\130\226\128\186</code> evaluates to <code>Enc(\240\157\155\130)</code>; superscript <code>\240\157\155\130\225\182\156\225\181\146\225\181\136\225\181\137</code> is shorthand for <code>Enc(\240\157\155\130)</code>.</li>" ^
+   "<li><strong>Injectivity on Syntax (Not Semantic Equivalence)</strong>: Each AST constructor has a distinct tag, so <code>Enc_A(e_1) = Enc_A(e_2) \226\135\146 e_1 = e_2</code> as syntactic trees. Distinct expressions with equal denotation (such as <code>0+0</code> and <code>0</code>) have distinct codes <code>Enc_A(\226\128\1850+0\226\128\186) \226\137\160 Enc_A(\226\128\1850\226\128\186)</code>.</li>" ^
+   "<li><strong>Syntax Round-Trip Identity with <code>Dec_A</code></strong>: For every well-formed syntactic object <code>e : A.Expression</code>, <code>Dec_A(Enc_A(e)) = e</code>; conversely, for every class <code>c : Class</code>, <code>Enc_A(Dec_A(c)) = c</code> holds on the valid-code domain <code>c \226\136\136 Code_A</code> (see Entries " ^ ref_entry "DefMetaInstantiation" ^ "&ndash;" ^ ref_entry "DefMetaGeneralisation" ^ ").</li>" ^
+   "<li><strong>Connection to Quotation</strong>: For a static formula <code>\240\157\155\130 : Fm</code>, its quotation <code>\226\128\185\240\157\155\130\226\128\186</code> evaluates to <code>Enc(\240\157\155\130)</code>; superscript <code>\240\157\155\130\225\182\156\225\181\146\225\181\136\225\181\137</code> is shorthand for <code>Enc(\240\157\155\130)</code>.</li>" ^
    "</ul>",
-   "\226\136\128(e:Expression). (Dec(Enc(e)) = e)",
+   "\226\136\128(e:A.Expression). (Dec_A(Enc_A(e)) = e)",
    [("dec.html", "Syntactic Decoding Operator Dec"),
     ("code.html", "G\195\182del Code Superscript \225\182\156\225\181\146\225\181\136\225\181\137"),
     ("quotation.html", "Explicit Quotation \226\128\185 ... \226\128\186"),
@@ -104,19 +105,19 @@ val personal_symbol_pages : (string * string * string * string * string * string
   ("dec.html",
    "Dec",
    "\\mathsf{Dec}",
-   "Syntactic Decoding / Reflection Operator (Class Code \226\134\146 AST)",
+   "Syntactic Decoding / Reflection Operator (Class \226\134\146 A.Expression on Valid Codes Code_A)",
    "Encoding, Decoding &amp; Reflection",
-   "Class \226\134\146 Expression  (or Class \226\134\146 Fm)",
-   "Decodes a class-level syntactic code back into the corresponding syntactic expression or formula in the reflection layer.",
-   "<p><strong>How to Understand <code>Dec</code>:</strong></p>" ^
-   "<p><code>Dec</code> is the left-inverse of <code>Enc</code>. Given a class <code>c : Class</code> that encodes a syntactic expression or formula, <code>Dec(c)</code> recovers the syntactic AST object so that it can participate in meta-rules (such as Entry " ^ ref_entry "DefMetaInstantiation" ^ " Class Comprehension Schema and Entry " ^ ref_entry "DefMetaGeneralisation" ^ " Generalisation) or be interpreted via <code>\206\188_A(Dec(c))</code>:</p>" ^
+   "Class \226\134\146 A.Expression  (or Class \226\134\146 Fm)",
+   "Decodes a class-level syntactic code <code>c \226\136\136 Code_A \226\138\134 V</code> back into the corresponding syntactic expression or formula in <code>A.Expression</code>.",
+   "<p><strong>How to Understand <code>Dec</code> (<code>Dec_A</code>):</strong></p>" ^
+   "<p><code>Dec_A : Class \226\134\146 A.Expression</code> is the left-inverse of <code>Enc_A</code>. Given a class <code>c \226\136\136 Code_A</code> that encodes a syntactic expression or formula of sort <code>A</code>, <code>Dec_A(c)</code> recovers the syntactic AST object so that it can participate in meta-rules (such as Entry " ^ ref_entry "DefMetaInstantiation" ^ " Class Comprehension Schema and Entry " ^ ref_entry "DefMetaGeneralisation" ^ " Generalisation) or be translated and evaluated via <code>Eval_(A,\207\129)(c) = Val_\207\129(\206\188_A(Dec_A(c)))</code>:</p>" ^
    "<ul>" ^
-   "<li><strong>Cancellation Law</strong>: <code>Dec(Enc(e)) = e</code> for every syntactic object <code>e</code>.</li>" ^
-   "<li><strong>Semantic Bridge</strong>: Combining <code>Dec</code> with valuation <code>\206\188_A</code> yields truth/denotation of coded syntax: <code>\206\188_A(Dec(c))</code> evaluates the class-coded expression <code>c</code> under assignment <code>A</code>.</li>" ^
+   "<li><strong>Syntax Round-Trip Law</strong>: <code>Dec_A(Enc_A(e)) = e</code> for every syntactic object <code>e : A.Expression</code>, and <code>c \226\136\136 Code_A \226\135\146 Enc_A(Dec_A(c)) = c</code> (with a fixed fallback default expression for <code>c \226\136\137 Code_A</code>).</li>" ^
+   "<li><strong>Semantic Bridge</strong>: Combining <code>Dec_A</code> with type-indexed expression translation <code>\206\188_A : A.Expression \226\134\146 Class.Expression</code> and semantic valuation <code>Val_\207\129 : Class.Expression \226\134\146 Class</code> yields <code>Eval_(A,\207\129)(c) = Val_\207\129(\206\188_A(Dec_A(c)))</code>.</li>" ^
    "</ul>",
    "(\240\157\146\175 \226\138\162 (\226\159\166\240\157\146\158\226\159\167 \226\138\166 Dec(Enc(\240\157\155\130)))) \226\135\146 (\240\157\146\175 \226\138\162 (\226\159\166\240\157\146\158\226\159\167 \226\138\166 (\226\136\128x:Class. \240\157\155\130)))",
    [("enc.html", "Syntactic Encoding Operator Enc"),
-    ("mu-interpretation.html", "Term Interpretation / Valuation \206\188_A"),
+    ("mu-interpretation.html", "Expression Translation \206\188_A &amp; Valuation \206\188_\207\129"),
     rel_entry "AxmMetaClassComprehension",
     rel_entry "DefMetaGeneralisation"]),
 
@@ -144,56 +145,57 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Canonical Embedding Operator (Deep-to-Shallow / Subsort / Universe Embedding)",
    "Embedding &amp; Interpretation",
    "Class \226\134\146 Expression  |  Sub-Universe \226\134\170 Ambient Class",
-   "Canonically embeds a semantic class or lower-level object into the syntactic expression layer (numeral/constant injection) or embeds a sub-conglomerate into a larger domain.",
+   "Canonically embeds a named or parameterized class into the syntactic expression layer or embeds a sub-conglomerate into a larger domain.",
    "<p><strong>How to Understand Embedding (<code>Emb</code> / <code>\226\134\170</code>) in MKTD1 &amp; MKTD2:</strong></p>" ^
-   "<p>Whereas <code>Enc : Expression \226\134\146 Class</code> maps a syntactic expression to its code, <strong>Embedding</strong> <code>Emb : Class \226\134\146 Expression</code> (written symbolically with the hook arrow <code>\226\134\170</code>) maps an object-level class <code>X : Class</code> to the canonical syntactic expression denoting <code>X</code> (analogous to Feferman's dot/numeral operator <code>x \226\134\166 \226\128\185x\226\128\186</code> in modal/provability logic):</p>" ^
+   "<p>Whereas <code>Enc : A.Expression \226\134\146 Class</code> maps a syntactic expression to its set code, <strong>Embedding</strong> <code>Emb</code> (written symbolically with the hook arrow <code>\226\134\170</code>) injects a lower-level syntactic sort or named parameter into a target expression sort:</p>" ^
    "<ul>" ^
-   "<li><strong>Semantic Evaluation Law</strong>: Evaluating the embedded expression <code>Emb(X)</code> under any valuation <code>A</code> returns the class <code>X</code> itself: <code>\206\188_A(Emb(X)) = X</code>.</li>" ^
-   "<li><strong>Substitution into Quoted Formulas</strong>: Allows parameterizing quoted formulas by actual classes via <code>\226\128\185 \240\157\155\130(\226\159\168Emb(X)\226\159\169) \226\128\186</code>.</li>" ^
+   "<li><strong>Semantic Evaluation Law</strong>: Evaluating an embedded constant/parameter expression under any assignment <code>\207\129</code> returns the corresponding semantic object: <code>Val_\207\129(Emb(X)) = X</code>.</li>" ^
+   "<li><strong>Substitution into Quoted Formulas</strong>: Allows parameterizing quoted formulas by represented expressions via <code>\226\128\185 \240\157\155\130(\226\159\168Emb(X)\226\159\169) \226\128\186</code>.</li>" ^
    "<li><strong>Variant 1 \226\134\170 Variant 2 Bridge</strong>: Also denotes the structure-preserving embedding of Variant 1 first-order derivations into Variant 2 higher-order proof terms.</li>" ^
    "</ul>",
-   "\226\136\128(X:Class). (\206\188_A(Emb(X)) = X)",
+   "\226\136\128(X:Class). (Val_\207\129(Emb(X)) = X)",
    [("enc.html", "Syntactic Encoding Operator Enc"),
     ("dec.html", "Syntactic Decoding Operator Dec"),
-    ("mu-interpretation.html", "Term Interpretation / Valuation \206\188_A"),
+    ("mu-interpretation.html", "Expression Translation \206\188_A &amp; Valuation \206\188_\207\129"),
     ("quotation.html", "Explicit Quotation \226\128\185 ... \226\128\186")]),
 
   ("mu-interpretation.html",
-   "\206\188_A",
-   "\\mu_{A}",
-   "Explicit Term Interpretation / Semantic Valuation Map",
+   "\206\188_A  /  \206\188_\207\129",
+   "\\mu_{A} \\; / \\; \\mu^{\\mathrm{val}}_{\\rho}",
+   "Type-Indexed Expression Translation (\206\188_A) &amp; Assignment-Indexed Valuation (\206\188_\207\129)",
    "Embedding &amp; Interpretation",
-   "(Variable \226\134\146 Class) \226\134\146 Expression \226\134\146 Class",
-   "Evaluates a syntactic expression <code>e : Expression</code> into the semantic class it denotes under variable assignment <code>A : Variable \226\134\146 Class</code>.",
-   "<p><strong>How to Understand <code>\206\188_A</code> (Semantic Interpretation / Valuation):</strong></p>" ^
-   "<p>In <strong>MKTD1</strong> (specifically Entry " ^ ref_entry "DefMetaInstantiation" ^ " Class Comprehension Schema and Entry " ^ ref_entry "DefMetaGeneralisation" ^ " Generalisation), syntactic expressions <code>e : Expression</code> are carefully distinguished from the semantic classes they denote. Given a variable assignment <code>A</code> mapping syntactic variables to classes:</p>" ^
+   "\206\188_A : A.Expression \226\134\146 Class.Expression  |  \206\188_\207\129 : A.Expression \226\134\146 Class",
+   "Distinguishes the type-indexed syntactic translation <code>\206\188_A : A.Expression \226\134\146 Class.Expression</code> (Entry <code>DefMetaGeneralisation</code> 4.02 &amp; <code>130_classes_as_types.tex</code>) from the assignment-indexed semantic valuation shorthand <code>\206\188_\207\129(e) = Val_\207\129(\206\188_A(e)) : Class</code>.",
+   "<p><strong>Reconciling the Two Signatures of <code>\206\188</code> in Obelisk:</strong></p>" ^
+   "<p>Across the book (<code>130_classes_as_types.tex</code>) and the catalog (Entries " ^ ref_entry "AxmMetaClassComprehension" ^ " and " ^ ref_entry "DefMetaGeneralisation" ^ "), the symbol <code>\206\188</code> is used in two distinct, compatible ways depending on whether the subscript is a <strong>type/conglomerate</strong> <code>A : Type</code> or a <strong>variable assignment</strong> <code>\207\129 : Variable \226\134\146 Class</code>:</p>" ^
    "<ul>" ^
-   "<li><strong>Variable Lookup</strong>: For a syntactic variable <code>v : Variable</code>, <code>\206\188_A(v) = A(v) : Class</code>.</li>" ^
-   "<li><strong>Compositional Tarski Semantics</strong>: <code>\206\188_A</code> commutes with syntactic constructors and class comprehension so that <code>x \226\136\136 \206\188_A(\226\159\166v | \240\157\155\130\226\159\167)</code> holds iff <code>\240\157\155\130</code> holds when <code>v</code> is assigned <code>x</code> (provided hygiene condition <code>NFV(e, x)</code> holds).</li>" ^
-   "<li><strong>Bridge Between Syntax and Semantics</strong>: While <code>Enc</code> and <code>Dec</code> translate between ASTs and their class codes, <code>\206\188_A</code> computes the <em>meaning</em> (denotation as a class) of an AST.</li>" ^
+   "<li><strong>1. Type-Indexed Expression Translation (<code>\206\188_A : A.Expression \226\134\146 Class.Expression</code>)</strong>: In <code>130_classes_as_types.tex</code> and Entry " ^ ref_entry "DefMetaGeneralisation" ^ " (<code>4.02</code>, where <code>\206\188_Variable : Variable.Expression \226\134\146 Class.Expression</code>), <code>\206\188_A</code> is a syntactic translation mapping expressions of sort <code>A</code> into class expressions.</li>" ^
+   "<li><strong>2. Assignment-Indexed Semantic Valuation (<code>\206\188_\207\129 : A.Expression \226\134\146 Class</code>, often written <code>\206\188_A</code> when <code>A = \207\129</code> is an assignment)</strong>: Composing <code>\206\188_A</code> with Tarski semantic valuation <code>Val_\207\129 : Class.Expression \226\134\146 Class</code> yields the semantic denotation <code>\206\188^val_\207\129(e) = Val_\207\129(\206\188_A(e)) : Class</code> (so that in Entry " ^ ref_entry "AxmMetaClassComprehension" ^ ", <code>x \226\136\136 \206\188_\207\129(Dec_A(e)) \226\135\148 (Set(x) \226\136\167 \240\157\155\130(x))</code> under hygiene condition <code>NFV(e, x)</code>).</li>" ^
    "</ul>",
-   "\226\136\128x:Class. ((x \226\136\136 \206\188_A(Dec(e))) \226\135\148 (Set(x) \226\136\167 \240\157\155\130(x)))",
-   [("eval.html", "Computational / Semantic Evaluator eval"),
+   "\226\136\128x:Class. ((x \226\136\136 Val_\207\129(\206\188_A(Dec_A(e)))) \226\135\148 (Set(x) \226\136\167 \240\157\155\130(x)))",
+   [("eval.html", "Composite Code Evaluator Eval_(A,\207\129) / eval"),
     ("enc.html", "Syntactic Encoding Operator Enc"),
     ("dec.html", "Syntactic Decoding Operator Dec"),
     ("hygiene-ffi-fv.html", "Syntactic Hygiene Predicates FFI, FV, NFV"),
-    rel_entry "AxmMetaClassComprehension"]),
+    rel_entry "AxmMetaClassComprehension",
+    rel_entry "DefMetaGeneralisation"]),
 
   ("eval.html",
-   "eval",
-   "\\mathsf{eval}",
-   "Semantic Evaluation &amp; Reflection Unquoting Operator",
+   "eval  /  Eval_(A,\207\129)",
+   "\\mathsf{eval} \\; / \\; \\mathsf{Eval}_{(A,\\rho)}",
+   "Composite Code Evaluation Operator (Eval_(A,\207\129)(c) = Val_\207\129(\206\188_A(Dec_A(c))))",
    "Embedding &amp; Interpretation",
-   "Class \226\134\146 Class  (or Fm \226\134\146 Prop)",
-   "Composes syntactic decoding <code>Dec</code> with semantic valuation <code>\206\188_A</code>: evaluates a class-encoded syntactic expression or formula into its semantic denotation.",
-   "<p><strong>How to Understand <code>eval</code>:</strong></p>" ^
-   "<p><code>eval</code> is the composite reflection map <code>eval_A(c) = \206\188_A(Dec(c))</code>:</p>" ^
+   "Class \226\134\146 Class  (or Class \226\134\146 Bool for Fm codes)",
+   "Composes syntactic decoding <code>Dec_A : Class \226\134\146 A.Expression</code>, type-indexed expression translation <code>\206\188_A : A.Expression \226\134\146 Class.Expression</code>, and semantic valuation <code>Val_\207\129 : Class.Expression \226\134\146 Class</code>.",
+   "<p><strong>How to Understand <code>eval</code> / <code>Eval_(A,\207\129)</code>:</strong></p>" ^
+   "<p>With the type-indexed translation <code>\206\188_A</code> and assignment-indexed valuation <code>Val_\207\129</code> kept explicitly distinct, the semantic evaluation of a class code <code>c \226\136\136 Code_A \226\138\134 V</code> is the three-stage composite:</p>" ^
+   "<p><code>Eval_(A,\207\129)(c) = Val_\207\129(\206\188_A(Dec_A(c))) = \206\188^val_\207\129(Dec_A(c))</code></p>" ^
    "<ul>" ^
-   "<li>Given the code <code>c = Enc(e) : Class</code> of an expression <code>e</code>, <code>eval_A(c)</code> decodes <code>c</code> back to <code>e</code> and interprets it under assignment <code>A</code>.</li>" ^
-   "<li>By Tarski's Undefinability of Truth, a total truth/evaluation predicate for arbitrary formulas over the entire universe cannot exist within the same universe level; in <strong>MKTD1 / MKTD2</strong>, Tarski's Axiom of Universes (Entry " ^ ref_entry "AxmTarskiUniverses" ^ " <code> Grothendieck / Tarski Universe U</code>) provides the hierarchy of set-sized universes enabling stratified truth and evaluation maps.</li>" ^
+   "<li><strong>Well-Typed Round-Trip on Coded Expressions</strong>: For any syntactic expression <code>e : A.Expression</code>, <code>Eval_(A,\207\129)(Enc_A(e)) = Val_\207\129(\206\188_A(e)) = \206\188^val_\207\129(e)</code> because <code>Dec_A(Enc_A(e)) = e</code>.</li>" ^
+   "<li><strong>Stratification via Tarski Universes</strong>: By Tarski's Undefinability of Truth, a single unstratified truth/evaluation predicate for all formulas over the entire universe cannot be internal to the same level; in <strong>MKTD1 / MKTD2</strong>, Tarski's Axiom of Universes (Entry " ^ ref_entry "AxmTarskiUniverses" ^ ") provides set-sized universes supporting internal model valuations.</li>" ^
    "</ul>",
-   "eval_A(Enc(e)) = \206\188_A(e)",
-   [("mu-interpretation.html", "Term Interpretation / Valuation \206\188_A"),
+   "Eval_(A,\207\129)(Enc_A(e)) = Val_\207\129(\206\188_A(e))",
+   [("mu-interpretation.html", "Expression Translation \206\188_A &amp; Valuation \206\188_\207\129"),
     ("enc.html", "Syntactic Encoding Operator Enc"),
     ("dec.html", "Syntactic Decoding Operator Dec"),
     rel_entry "AxmTarskiUniverses"]),
@@ -753,11 +755,16 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "{a, b} = {a} \226\136\170 {b}",
    [rel_entry "DefUnorderedPair", rel_entry "DefPairfulClass"]),
 
-  ("opair-op.html", "(a, b)", "(a, b)", "Ordered Class-Pair Functional Symbol ((a, b), AST Constructor: CpOPair)", "Functional Symbol (Binary Class Operator)", "Class \195\151 Class \226\134\146 Class",
-   "Binary Dunaev ordered class-pair functional symbol <code>(A, B) = mark(A, 1) \226\136\170 mark(B, 2)</code> supporting arbitrary proper classes (Entry " ^ ref_entry "DefDunaevOrderedPair" ^ ").",
-   "<p><strong>SML AST Constructor:</strong> <code>HC (CpOPair of ('Class_EXP * 'Class_EXP))</code> in <code>Class_p</code> (<code>typetheory.ML:565</code>). Takes two class arguments <code>(A : Class, B : Class)</code>.</p>",
-   "(A, B) = mark(A, 1) \226\136\170 mark(B, 2)",
-   [rel_entry "DefDunaevOrderedPair", ("mark-op.html", "List Tagging mark (Entry " ^ ref_entry "DefNaturalNumberModels" ^ ")"), ("pr1-op.html", "First Projection pr1 (Entry " ^ ref_entry "DefDunaevOrderedPair" ^ ")")]),
+  ("opair-op.html", "(a, b)", "(a, b)", "Ordered Class-Pair Functional Symbol ((A, B), AST Constructors: CpOPair in 3.76 vs. CpKuratowskiPair in 3.52)", "Functional Symbol (Binary Class Operator)", "Class \195\151 Class \226\134\146 Class",
+   "Binary ordered pair notation: in Entry <code>DefDunaevOrderedPair</code> (3.76, <code>CpOPair</code>), denotes the 3-layer marker-tagged Dunaev class pair <code>D_mark(A, B) = M_3(A, 1) \226\136\170 M_3(B, 2)</code> supporting arbitrary proper classes; in Entry <code>DefKuratowskiPair</code> (3.52, <code>CpKuratowskiPair</code>), denotes the classical Kuratowski set pair <code>K(a, b) = {{a, a}, {a, b}}</code> (injective only when <code>Set(a) \226\136\167 Set(b)</code>).",
+   "<p><strong>Distinguishing the Three Ordered-Pair Constructors in Obelisk:</strong></p>" ^
+   "<ul>" ^
+   "<li><strong>1. 3-Layer Marker-Tagged Dunaev Class Pair (<code>CpOPair</code>, Entry " ^ ref_entry "DefDunaevOrderedPair" ^ " <code>3.76</code>)</strong>: Defined for arbitrary classes <code>A, B : Class</code> using purely unordered set braces (<code>CpSingleton</code>, <code>CpUPair</code>) via <code>S_3(a) = {{{a}}}</code>, <code>M_3(A, n) = {{0, n}} \226\136\170 {{S_3(a), n} | a \226\136\136 A}</code>, and <code>D_mark(A, B) = M_3(A, 1) \226\136\170 M_3(B, 2)</code>. Its empty-pair value is nonempty: <code>D_mark(0, 0) = {{0, 1}, {0, 2}} \226\137\160 \226\136\133</code>, and for proper class <code>V</code> and <code>\226\136\133</code>, <code>pr1(D_mark(V, \226\136\133)) = V</code> and <code>pr2(D_mark(V, \226\136\133)) = \226\136\133</code> (Entries " ^ ref_entry "ThmDunaevFirstProjection" ^ ", " ^ ref_entry "ThmDunaevSecondProjection" ^ "). Used as the pair constructor in binary relations, <code>Dom</code>, <code>valOf</code>, and <code>\206\163/\206\160</code> models.</li>" ^
+   "<li><strong>2. Kuratowski Set Pair (<code>CpKuratowskiPair</code>, Entry " ^ ref_entry "DefKuratowskiPair" ^ " <code>3.52</code>)</strong>: Defined by <code>K(a, b) = {{a, a}, {a, b}}</code>. Requires explicit sethood guards <code>Set(a) \226\136\167 Set(b)</code> to recover components injectively (collapses on proper classes since <code>{V} = \226\136\133</code>), and satisfies <code>K(0, 0) = {{0}} = {1} \226\137\160 \226\136\133</code>.</li>" ^
+   "<li><strong>3. Book Recursive Class Pair (<code>070_ordered_pair.tex</code>, <code>P_rec</code>)</strong>: Satisfies <code>P_rec(A, B) = {P_rec(0, a) | a \226\136\136 A} \226\136\170 {P_rec(1, b) | b \226\136\136 B}</code> with empty-pair value <code>P_rec(0, 0) = \226\136\133</code>.</li>" ^
+   "</ul>",
+   "D_mark(A, B) = M_3(A, 1) \226\136\170 M_3(B, 2)  (with D_mark(0,0) = {{0,1},{0,2}}, P_rec(0,0) = \226\136\133, K(0,0) = {{0}})",
+   [rel_entry "DefDunaevOrderedPair", rel_entry "DefKuratowskiPair", ("mark-op.html", "List Tagging mark (Entries 3.51 &amp; 3.76)"), ("pr1-op.html", "First Projection pr1 (Entry " ^ ref_entry "ThmDunaevFirstProjection" ^ ")")]),
 
   ("set-valued-pred.html", "set-valued", "\\text{set-valued}", "Set-Valued Relation Predicate (set-valued, AST Constructor: TpSetValued)", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
    "Unary predicate <code>(F is set-valued) \226\159\183 \226\136\128(x:Class)(F(x) set)</code> (Entry " ^ ref_entry "DefIsSetValued" ^ ").",
@@ -867,23 +874,27 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "(U is a universe) \226\159\183 (Tr(U) \226\136\167 Hereditary(U) \226\136\167 Powerful(U) \226\136\167 Pairful(U) \226\136\167 Tight(U))",
    [rel_entry "DefGrothendieckUniverse", rel_entry "AxmTarskiUniverses"]),
 
-  ("mark-op.html", "mark", "\\mathrm{mark}", "Dunaev Class-List Tagging Functional Symbol (mark, Entry " ^ ref_entry "DefNaturalNumberModels" ^ ")", "Functional Symbol (Binary Class Operator)", "Class \195\151 Class \226\134\146 Class",
-   "Binary functional symbol <code>mark(A, n) = ({{0, n}} \226\136\170 {({{{a}}, n}:Class) | a \226\136\136 A})</code> tagging elements of arbitrary class <code>A</code> with index <code>n</code> so proper classes can be paired (Entry " ^ ref_entry "DefNaturalNumberModels" ^ ").",
-   "<p><strong>SML AST Constructor:</strong> Defined binary class operator in Entry " ^ ref_entry "DefNaturalNumberModels" ^ " (<code>Mark_def_entry</code>). Takes two class arguments <code>(A : Class, n : Class)</code>.</p>",
-   "mark(A, n) = ({{0, n}} \226\136\170 {({{{a}}, n}:Class) | a \226\136\136 A})",
-   [rel_entry "DefClassLists", ("opair-op.html", "Ordered Pair (A,B) (CpOPair)"), ("pr1-op.html", "First Projection pr1 (Entry " ^ ref_entry "DefDunaevOrderedPair" ^ ")")]),
+  ("mark-op.html", "mark", "\\mathrm{mark}", "Dunaev Class-List Tagging Functional Symbol (mark, Entries " ^ ref_entry "DefClassLists" ^ " &amp; " ^ ref_entry "DefDunaevOrderedPair" ^ ")", "Functional Symbol (Binary Class Operator)", "Class \195\151 Class \226\134\146 Class",
+   "Binary tagging operator tagging elements of an arbitrary class <code>A</code> with index <code>n</code> so proper classes can be paired: in canonical 3-layer unordered-set form (Entry " ^ ref_entry "DefDunaevOrderedPair" ^ " <code>3.76</code>), <code>M_3(A, n) = {{0, n}} \226\136\170 {{{{{a}}}, n} | a \226\136\136 A}</code>; in schematic 2-layer list form (Entry " ^ ref_entry "DefClassLists" ^ " <code>3.51</code>), <code>mark(A, n) = {{0, n}} \226\136\170 {({{{a}}, n}:Class) | a \226\136\136 A}</code>.",
+   "<p><strong>Canonical 3-Layer Unordered-Set Payload (<code>3.76</code>) vs. Schematic List Overview (<code>3.51</code>):</strong></p>" ^
+   "<ul>" ^
+   "<li><strong>Canonical 3-Layer Unordered Payload (Entry " ^ ref_entry "DefDunaevOrderedPair" ^ " <code>3.76</code>)</strong>: Uses only unordered set braces <code>S_3(a) = {{{a}}}</code> and <code>M_3(A, n) = {{0, n}} \226\136\170 {{S_3(a), n} | a \226\136\136 A}</code> so that the 3-layer singleton <code>S_3(a)</code> (rank \226\137\165 3) never collides with <code>0 = \226\136\133</code> or tags <code>1 = {0}</code>, <code>2 = {1}</code>.</li>" ^
+   "<li><strong>Schematic List Entry (Entry " ^ ref_entry "DefClassLists" ^ " <code>3.51</code>)</strong>: Introduces <code>mark</code>, <code>pr1</code>, and <code>pr2</code> for finite lists of proper classes before <code>3.76</code>&ndash;<code>3.78</code> expand the primitive unordered-set encoding verified by the kernel.</li>" ^
+   "</ul>",
+   "M_3(A, n) = {{0, n}} \226\136\170 {{{{{a}}}, n} | a \226\136\136 A}",
+   [rel_entry "DefClassLists", rel_entry "DefDunaevOrderedPair", ("opair-op.html", "Ordered Pair (A,B) (CpOPair vs. CpKuratowskiPair)"), ("pr1-op.html", "First Projection pr1 (Entry " ^ ref_entry "ThmDunaevFirstProjection" ^ ")")]),
 
-  ("pr1-op.html", "pr1", "\\mathrm{pr}_1", "First Class-Pair Projection Functional Symbol (pr1, Entry " ^ ref_entry "DefDunaevOrderedPair" ^ ")", "Functional Symbol (Unary Class Operator)", "Class \226\134\146 Class",
-   "Unary functional symbol <code>pr1(L) = {a | ({{{a}}, 1} \226\136\136 L)}</code> extracting the first component of a Dunaev class-pair (Entries " ^ ref_entry "DefDunaevOrderedPair" ^ ", " ^ ref_entry "RulClassComprehension" ^ ").",
-   "<p><strong>SML AST Constructor:</strong> Defined unary class operator in Entry " ^ ref_entry "DefDunaevOrderedPair" ^ " (<code>Pr1_def_entry</code>). Takes one class argument <code>L : Class</code>.</p>",
-   "pr1((A, B)) = A",
-   [rel_entry "ThmDunaevFirstProjection", rel_entry "DefDunaevOrderedPair", ("pr2-op.html", "Second Projection pr2 (Entry " ^ ref_entry "ThmDunaevFirstProjection" ^ ")")]),
+  ("pr1-op.html", "pr1", "\\mathrm{pr}_1", "First Class-Pair Projection Functional Symbol (pr1, Entries " ^ ref_entry "DefDunaevOrderedPair" ^ " &amp; " ^ ref_entry "ThmDunaevFirstProjection" ^ ")", "Functional Symbol (Unary Class Operator)", "Class \226\134\146 Class",
+   "Unary functional symbol <code>pr1(L) = {a | {{{{a}}}, 1} \226\136\136 L}</code> extracting the first component of a 3-layer marker-tagged Dunaev class-pair (Entries " ^ ref_entry "DefDunaevOrderedPair" ^ " <code>3.76</code>, " ^ ref_entry "ThmDunaevFirstProjection" ^ " <code>3.77</code>).",
+   "<p><strong>SML AST Constructor &amp; Proper-Class Examples:</strong> Decodes the tag-<code>1</code> unordered payload sets <code>{S_3(a), 1} = {{{{a}}}, {\226\136\133}}</code> from <code>D_mark(A, B)</code>. Holds unconditionally for arbitrary classes <code>A, B : Class</code>, including proper-class and empty components: <code>pr1(D_mark(V, \226\136\133)) = V</code> and <code>pr1(D_mark(\226\136\133, V)) = \226\136\133</code>.</p>",
+   "pr1(D_mark(A, B)) = A  (including pr1(D_mark(V, \226\136\133)) = V)",
+   [rel_entry "ThmDunaevFirstProjection", rel_entry "DefDunaevOrderedPair", ("pr2-op.html", "Second Projection pr2 (Entry " ^ ref_entry "ThmDunaevSecondProjection" ^ ")")]),
 
-  ("pr2-op.html", "pr2", "\\mathrm{pr}_2", "Second Class-Pair Projection Functional Symbol (pr2, Entry " ^ ref_entry "ThmDunaevFirstProjection" ^ ")", "Functional Symbol (Unary Class Operator)", "Class \226\134\146 Class",
-   "Unary functional symbol <code>pr2(L) = {b | ({{{b}}, 2} \226\136\136 L)}</code> extracting the second component of a Dunaev class-pair (Entries " ^ ref_entry "ThmDunaevFirstProjection" ^ ", " ^ ref_entry "RulClassComprehension" ^ ").",
-   "<p><strong>SML AST Constructor:</strong> Defined unary class operator in Entry " ^ ref_entry "ThmDunaevFirstProjection" ^ " (<code>Pr2_def_entry</code>). Takes one class argument <code>L : Class</code>.</p>",
-   "pr2((A, B)) = B",
-   [rel_entry "ThmDunaevSecondProjection", rel_entry "DefDunaevOrderedPair", ("pr1-op.html", "First Projection pr1 (Entry " ^ ref_entry "DefDunaevOrderedPair" ^ ")")]),
+  ("pr2-op.html", "pr2", "\\mathrm{pr}_2", "Second Class-Pair Projection Functional Symbol (pr2, Entries " ^ ref_entry "DefDunaevOrderedPair" ^ " &amp; " ^ ref_entry "ThmDunaevSecondProjection" ^ ")", "Functional Symbol (Unary Class Operator)", "Class \226\134\146 Class",
+   "Unary functional symbol <code>pr2(L) = {b | {{{{b}}}, 2} \226\136\136 L}</code> extracting the second component of a 3-layer marker-tagged Dunaev class-pair (Entries " ^ ref_entry "DefDunaevOrderedPair" ^ " <code>3.76</code>, " ^ ref_entry "ThmDunaevSecondProjection" ^ " <code>3.78</code>).",
+   "<p><strong>SML AST Constructor &amp; Proper-Class Examples:</strong> Decodes the tag-<code>2</code> unordered payload sets <code>{S_3(b), 2} = {{{{b}}}, {{\226\136\133}}}</code> from <code>D_mark(A, B)</code>. Holds unconditionally for arbitrary classes <code>A, B : Class</code>, including proper-class and empty components: <code>pr2(D_mark(V, \226\136\133)) = \226\136\133</code> and <code>pr2(D_mark(\226\136\133, V)) = V</code>.</p>",
+   "pr2(D_mark(A, B)) = B  (including pr2(D_mark(V, \226\136\133)) = \226\136\133)",
+   [rel_entry "ThmDunaevSecondProjection", rel_entry "DefDunaevOrderedPair", ("pr1-op.html", "First Projection pr1 (Entry " ^ ref_entry "ThmDunaevFirstProjection" ^ ")")]),
 
   ("ind-pred.html", "Ind", "\\mathrm{Ind}", "Successor-Inductive Class Predicate (Ind, AST Constructor: TpInd)", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
    "Unary predicate <code>Ind(X) \226\159\183 ((\226\136\133\226\136\136X) \226\136\167 \226\136\128(a:Class)((a\226\136\136X)\226\134\146((a\226\136\170{a})\226\136\136X)))</code> expressing the narrowest Peano successor-inductive property (Entry " ^ ref_entry "DefInductiveClass" ^ ").",
