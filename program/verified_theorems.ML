@@ -173,7 +173,7 @@ struct
     ("plan_bin_inter", Forall "A" TClass (Forall "B" TClass (Forall "z" TClass (Iff (In (Var "z") (App (App (Const "BinInter", Var "A"), Var "B"))) (And (In (Var "z") (Var "A")) (In (Var "z") (Var "B"))))))),
     ("plan_unary_union", Forall "A" TClass (Forall "z" TClass (Iff (In (Var "z") (App (Const "Union", Var "A"))) (Exists "y" TClass (And (In (Var "y") (Var "A")) (In (Var "z") (Var "y"))))))),
     ("plan_unary_inter", Forall "A" TClass (Forall "z" TClass (Iff (In (Var "z") (App (Const "Inter", Var "A"))) (Forall "y" TClass (Impl (In (Var "y") (Var "A")) (In (Var "z") (Var "y"))))))),
-    ("plan_singleton", Forall "a" TClass (Forall "z" TClass (Iff (In (Var "z") (App (Const "Singleton", Var "a"))) (Eq (Var "z") (Var "a"))))),
+    ("plan_singleton", Forall "a" TClass (Forall "z" TClass (Iff (In (Var "z") (App (Const "Singleton", Var "a"))) (And (IsSet (Var "a")) (Eq (Var "z") (Var "a")))))),
     ("plan_upair", Forall "a" TClass (Forall "b" TClass (Forall "z" TClass (Iff (In (Var "z") (UPair (Var "a") (Var "b"))) (Or (Eq (Var "z") (Var "a")) (Eq (Var "z") (Var "b"))))))),
     ("ax_russell_diagonal", Pi ("R", TClass,
       Pi ("hSet", IsSet (Var "R"),
@@ -1009,11 +1009,11 @@ struct
     proofProgram = Const "plan_unary_inter"
   }
 
-  (* 60. Singleton Class: z in {a} <-> z = a *)
+  (* 60. Singleton Class: z in {a} <-> (Set(a) /\ z = a) *)
   val thm_60_singleton_def : TheoremRecord = {
     id = 60,
     name = "def_singleton",
-    statement = Forall "a" TClass (Forall "z" TClass (Iff (In (Var "z") (App (Const "Singleton", Var "a"))) (Eq (Var "z") (Var "a")))),
+    statement = Forall "a" TClass (Forall "z" TClass (Iff (In (Var "z") (App (Const "Singleton", Var "a"))) (And (IsSet (Var "a")) (Eq (Var "z") (Var "a"))))),
     proofProgram = Const "plan_singleton"
   }
 
@@ -1203,16 +1203,18 @@ struct
       App (App (#proofProgram thm_29_ax_exponent, Omega), #proofProgram thm_45_omega_set)
   }
 
-  (* 71. Every class belongs to its Singleton Class:
-         forall a. a in Singleton(a)
+  (* 71. Every Set Belongs to its Singleton Class:
+         forall a. Set(a) -> a in Singleton(a)
          Derived from thm_60_singleton_def and Refl. *)
   val thm_71_singleton_self_in : TheoremRecord = {
     id = 71,
     name = "thm_singleton_self_in",
-    statement = Forall "a" TClass (In (Var "a") (App (Const "Singleton", Var "a"))),
+    statement = Forall "a" TClass (Impl (IsSet (Var "a")) (In (Var "a") (App (Const "Singleton", Var "a")))),
     proofProgram =
       Lam ("a", TClass,
-        App (Snd (App (App (#proofProgram thm_60_singleton_def, Var "a"), Var "a")), Refl (Var "a")))
+        Lam ("hSetA", IsSet (Var "a"),
+          App (Snd (App (App (#proofProgram thm_60_singleton_def, Var "a"), Var "a")),
+               Pair (Var "hSetA", Refl (Var "a")))))
   }
 
   (* 72. Left Element Membership in Unordered Pair:
@@ -1687,7 +1689,7 @@ struct
       Lam ("a", TClass,
         Lam ("z", TClass,
           Lam ("hz", In (Var "z") (App (Const "Singleton", Var "a")),
-            App (Fst (App (App (Const "plan_singleton", Var "a"), Var "z")), Var "hz"))))
+            Snd (App (Fst (App (App (Const "plan_singleton", Var "a"), Var "z")), Var "hz")))))
   }
 
   (* 91. Singleton Left Subclass of Unordered Pair:

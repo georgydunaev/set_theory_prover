@@ -551,6 +551,10 @@ fun to_latex_linked_base base_href s =
 local
   open DependentSyntax
 in
+  fun is_quantified (Pi (x, _, _)) = (x <> "_")
+    | is_quantified (Sigma (x, _, _)) = (x <> "_")
+    | is_quantified _ = false
+
   fun term_to_unicode (t: Term) : string =
     case t of
         Universe i => "Type_" ^ Int.toString i
@@ -587,13 +591,13 @@ in
       | Id (_, x, y) =>
           "(" ^ term_to_unicode x ^ " = " ^ term_to_unicode y ^ ")"
       | Pi ("_", a, Const "False") =>
-          "\194\172" ^ term_to_unicode a
+          "\194\172" ^ paren_quant a
       | Pi ("_", a, b) =>
-          "(" ^ term_to_unicode a ^ " \226\134\146 " ^ term_to_unicode b ^ ")"
+          "(" ^ paren_quant a ^ " \226\134\146 " ^ term_to_unicode b ^ ")"
       | Pi (x, a, b) =>
           "\226\136\128(" ^ x ^ ":" ^ term_to_unicode a ^ "), " ^ term_to_unicode b
       | Sigma ("_", a, b) =>
-          "(" ^ term_to_unicode a ^ " \226\136\167 " ^ term_to_unicode b ^ ")"
+          "(" ^ paren_quant a ^ " \226\136\167 " ^ paren_quant b ^ ")"
       | Sigma (x, a, b) =>
           "\226\136\131(" ^ x ^ ":" ^ term_to_unicode a ^ "), " ^ term_to_unicode b
       | Refine (x, a, p) =>
@@ -626,6 +630,10 @@ in
       | App (App (Const "DunaevPair", a), b) => "(" ^ term_to_unicode a ^ ", " ^ term_to_unicode b ^ ")"
       | App (App (Const "Pair", a), b) => "(" ^ term_to_unicode a ^ ", " ^ term_to_unicode b ^ ")"
       | App (e1, e2) => "(" ^ term_to_unicode e1 ^ " " ^ term_to_unicode e2 ^ ")"
+
+  and paren_quant (t: Term) : string =
+    if is_quantified t then "(" ^ term_to_unicode t ^ ")"
+    else term_to_unicode t
 end;
 
 fun pad3 (n: int) : string =
