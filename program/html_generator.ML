@@ -1291,17 +1291,12 @@ fun to_latex_linked_base base_href raw_s =
           if Char.isAlphaNum c orelse c = #"_" then read_ident (j + 1)
           else j
         end
-    fun wrap_href cur_color href ltx =
+    fun wrap_href _ href ltx =
       let val url = resolve_sym_href base_href href
       in
-        case cur_color of
-            SOME hex => "{\\color{" ^ hex ^ "}\\href{" ^ url ^ "}{" ^ ltx ^ "}} "
-          | NONE     => "\\href{" ^ url ^ "}{" ^ ltx ^ "} "
+        "\\href{" ^ url ^ "}{" ^ ltx ^ "} "
       end
-    fun wrap_plain cur_color ltx =
-      case cur_color of
-          SOME hex => "{\\color{" ^ hex ^ "}" ^ ltx ^ "}"
-        | NONE     => ltx
+    fun wrap_plain _ ltx = ltx
     fun loop i bstack sstack cur_color acc =
       if i >= len then String.concat (List.rev acc)
       else if match_prefix "\027[0m" i then
@@ -2298,7 +2293,7 @@ fun render_sections grouped =
     String.concat (List.map render_one grouped)
   end;
 
-fun make_html_header (page_title: string, subtitle_html: string, rel_root: string, show_toc: bool) =
+fun make_html_head (page_title: string, rel_root: string) =
 "<!-- AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
 "     Source files: set_theory_prover/program/newchecker.ML,\n" ^
 "                   set_theory_prover/program/types/typetheory.ML,\n" ^
@@ -2602,7 +2597,7 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "    .badge-theorem { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }\n" ^
 "    .badge-stmt { background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }\n" ^
 "    /* Algorithmic Clickable Symbol Links inside Unicode & LaTeX Formulas */\n" ^
-"    a.sym-link, .formula-latex a, mjx-container a {\n" ^
+"    a.sym-link {\n" ^
 "      all: unset;\n" ^
 "      cursor: pointer;\n" ^
 "      color: inherit !important;\n" ^
@@ -2613,10 +2608,27 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "      border-radius: 3px;\n" ^
 "      transition: background 0.12s ease, text-decoration-color 0.12s ease;\n" ^
 "    }\n" ^
-"    a.sym-link:hover, .formula-latex a:hover, mjx-container a:hover {\n" ^
+"    a.sym-link:hover {\n" ^
 "      background: rgba(56, 189, 248, 0.22);\n" ^
 "      text-decoration-style: solid;\n" ^
 "      text-decoration-color: #38bdf8;\n" ^
+"    }\n" ^
+"    .formula-latex a, mjx-container a {\n" ^
+"      all: unset;\n" ^
+"      cursor: pointer;\n" ^
+"      color: #60a5fa !important;\n" ^
+"      text-decoration: underline;\n" ^
+"      text-decoration-style: dotted;\n" ^
+"      text-decoration-color: rgba(56, 189, 248, 0.55);\n" ^
+"      text-underline-offset: 3px;\n" ^
+"      border-radius: 3px;\n" ^
+"      transition: background 0.12s ease, text-decoration-color 0.12s ease, color 0.12s ease;\n" ^
+"    }\n" ^
+"    .formula-latex a:hover, mjx-container a:hover {\n" ^
+"      background: rgba(56, 189, 248, 0.22);\n" ^
+"      text-decoration-style: solid;\n" ^
+"      text-decoration-color: #38bdf8;\n" ^
+"      color: #93c5fd !important;\n" ^
 "    }\n" ^
 "    /* ANSI Syntax Highlighting Classes */\n" ^
 "    .ansi-bold-red { color: #f87171; font-weight: 700; }\n" ^
@@ -2650,7 +2662,9 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "  </style>\n" ^
 "  <script src=\"" ^ rel_root ^ "../js/proof_tree_collapse.js\" defer></script>\n" ^
 "</head>\n" ^
-"<body class=\"mode-unicode\">\n" ^
+"<body class=\"mode-unicode\">\n";
+
+fun make_header_content (page_title: string, subtitle_html: string, rel_root: string, show_toc: bool) =
 "  <header>\n" ^
 "    <div class=\"header-inner\">\n" ^
 "      <nav class=\"nav-bar\">\n" ^
@@ -2694,8 +2708,12 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
   end
 else "") ^
 "    </div>\n" ^
-"  </header>\n" ^
-"  <main>\n";
+"  </header>\n";
+
+fun make_html_header (page_title: string, subtitle_html: string, rel_root: string, show_toc: bool) =
+  make_html_head (page_title, rel_root) ^
+  make_header_content (page_title, subtitle_html, rel_root, show_toc) ^
+  "  <main>\n";
 
 val html_header = make_html_header (
   "Obelisk Proof Assistant &mdash; Algorithmically Generated Entity Database (Variant 1: MKTD1)",
@@ -2703,6 +2721,25 @@ val html_header = make_html_header (
   "",
   true
 );
+
+val manual_top_html =
+  make_html_head (
+    "Obelisk Proof Assistant &mdash; Algorithmically Generated Entity Database (Variant 1: MKTD1) [Top Header]",
+    ""
+  ) ^
+  make_header_content (
+    "Obelisk Proof Assistant &mdash; Algorithmically Generated Entity Database (Variant 1: MKTD1)",
+    "Directly generated from <code>set_theory_prover/program/newchecker.ML</code> via <code>html_generator.ML</code> for <strong>MKTD1 (Variant 1)</strong>. Every variable, constant, symbol, type, and parenthesis inside Unicode, LaTeX, and ANSII formulas is algorithmically hyperlinked to its canonical kernel entry.",
+    "",
+    true
+  ) ^
+  "</body>\n</html>\n";
+
+val manual_the_rest_header =
+  make_html_head (
+    "Obelisk Proof Assistant &mdash; Algorithmically Generated Entity Database (Variant 1: MKTD1) [The Rest: Sections 1&ndash;5]",
+    ""
+  ) ^ "  <main>\n";
 
 val html_footer =
 "  </main>\n" ^
@@ -2975,6 +3012,8 @@ fun render_generated_index_page () =
   let
     val files = [
       ("01", "manual.html", "Complete Entity Database (" ^ full_range_plain ^ ")", "HTML Catalog", "html_generator.ML <- newchecker.ML", "All " ^ total_entry_count_str ^ " 1st-order kernel axioms, inference rules, definitions, and theorems with clickable Unicode & LaTeX formulas."),
+      ("01a", "manual_top.html", "Decoupled Entity Database Top Navigation & Header Component", "HTML Component", "html_generator.ML <- newchecker.ML", "Top header component of the manual (title, subtitle, quick navigation, formula display controls, and TOC)."),
+      ("01b", "manual_the_rest.html", "Decoupled Entity Database Body (Sections 1-5 Without Header)", "HTML Component", "html_generator.ML <- newchecker.ML", "Decoupled body component of the manual containing all " ^ total_entry_count_str ^ " kernel entities without duplicate top header, tailored for portal embedding."),
       ("02", "variant1.html", "Variant 1: 1st-Order Syntactical Proof Assistant (MKTD1)", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Dedicated Variant 1 reference catalog (Fm, Stmt, Ctx, Theory, Prf, Class)."),
       ("03", "variant2.html", "Variant 2: Higher-Order MKTD2 Formulas-as-Types", "HTML Catalog", "nbg_html_generator.ML <- verified_theorems.ML", "Dedicated Variant 2 reference catalog (100 mechanically type-checked records: 77 Derived + 16 Definitions + 7 Axioms)."),
       ("04", "nbg_library.html", "Variant 2 MKTD2 Library Catalog", "HTML Catalog", "nbg_html_generator.ML <- verified_theorems.ML", "Complete Variant 2 constructive lambda-term library with proof term sizes and clickable formulas."),
@@ -3063,6 +3102,7 @@ val _ =
     val grouped = group_by_section all_kernel_entries
     val body_html = render_sections grouped
     val full_html = html_header ^ body_html ^ html_footer
+    val manual_the_rest_html = manual_the_rest_header ^ body_html ^ html_footer
     val plain_header =
       "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
       "# Source: set_theory_prover/program/newchecker.ML\n" ^
@@ -3070,6 +3110,8 @@ val _ =
     val full_plain = plain_header ^ String.concat (List.map render_plain_text_entry all_kernel_entries)
     val full_json = render_json_db all_kernel_entries
     val _ = write_both "manual.html" full_html
+    val _ = write_both "manual_top.html" manual_top_html
+    val _ = write_both "manual_the_rest.html" manual_the_rest_html
     val _ = write_both "output.html" full_html
     val _ = write_both "output.txt" full_plain
     val _ = write_both "theory_db.json" full_json
