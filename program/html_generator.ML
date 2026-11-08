@@ -391,8 +391,8 @@ val utf8_operators : (string * string * string * string) list = [
   ("{",                 "symbols/class-comprehension.html", "Class comprehension binder { x | phi } (Constructor: HC (CpKappa ...))", "\\{"),
   ("}",                 "symbols/class-comprehension.html", "Class comprehension binder { x | phi } (Constructor: HC (CpKappa ...))", "\\}"),
   ("|",                 "symbols/class-comprehension.html", "Class comprehension binder { x | phi } (Constructor: HC (CpKappa ...))", "\\mid"),
-  ("(",                 "symbols/delimiters-brackets.html", "Left grouping / binder domain / ordered pair / application parenthesis", "("),
-  (")",                 "symbols/delimiters-brackets.html", "Right grouping / binder domain / ordered pair / application parenthesis", ")"),
+  ("(",                 "symbols/parentheses.html", "Left grouping / binder domain / ordered pair / application parenthesis", "("),
+  (")",                 "symbols/parentheses.html", "Right grouping / binder domain / ordered pair / application parenthesis", ")"),
   (":",                 "symbols/typing-colon.html", "Typing judgment / conglomerate sort annotation colon (x:Class, A:Prop, T_e:Type)", ":"),
   ("@",                 "symbols/typing-colon.html", "Stored-type annotation operator (@ in [x@T], analogous to : in x:T)", "@"),
   (",",                 "symbols/comma-delim.html", "Tuple, sequent context, and binder body separator comma (,)", ","),
@@ -463,6 +463,15 @@ fun scan_brace_kind s j len depth has_bar has_comma =
         in
           scan_brace_kind s (skip_tag (j + 1)) len depth has_bar has_comma
         end
+      else if c = #"\027" then
+        let
+          fun skip_ansi k =
+            if k >= len then len
+            else if String.sub(s, k) = #"m" then k + 1
+            else skip_ansi (k + 1)
+        in
+          scan_brace_kind s (skip_ansi (j + 1)) len depth has_bar has_comma
+        end
       else if c = #"{" then
         scan_brace_kind s (j + 1) len (depth + 1) has_bar has_comma
       else if c = #"}" then
@@ -526,6 +535,15 @@ fun scan_square_kind s j len depth has_at has_slash has_comma is_image =
         in
           scan_square_kind s (skip_tag (j + 1)) len depth has_at has_slash has_comma is_image
         end
+      else if c = #"\027" then
+        let
+          fun skip_ansi k =
+            if k >= len then len
+            else if String.sub(s, k) = #"m" then k + 1
+            else skip_ansi (k + 1)
+        in
+          scan_square_kind s (skip_ansi (j + 1)) len depth has_at has_slash has_comma is_image
+        end
       else if c = #"[" then
         scan_square_kind s (j + 1) len (depth + 1) has_at has_slash has_comma is_image
       else if c = #"]" then
@@ -563,7 +581,26 @@ fun check_is_image s i =
             in
               skip_rev_tag (k - 1)
             end
-          else if ch = #" " orelse ch = #"\t" orelse ch = #"\n" then
+          else if ch = #"m" then
+            let
+              fun check_ansi m =
+                if m < 0 then NONE
+                else
+                  let val c = String.sub(s, m)
+                  in
+                    if c = #"[" andalso m > 0 andalso String.sub(s, m - 1) = #"\027" then
+                      SOME (m - 1)
+                    else if Char.isDigit c orelse c = #";" then
+                      check_ansi (m - 1)
+                    else
+                      NONE
+                  end
+            in
+              case check_ansi (k - 1) of
+                  SOME esc_idx => skip_rev_ws_and_tags (esc_idx - 1)
+                | NONE => SOME ch
+            end
+          else if ch = #" " orelse ch = #"\t" orelse ch = #"\n" orelse ch = #"\r" then
             skip_rev_ws_and_tags (k - 1)
           else
             SOME ch
@@ -575,19 +612,19 @@ fun check_is_image s i =
   end;
 
 fun square_kind_meta SquareStoredType =
-      ("symbols/delimiters-brackets.html",
+      ("symbols/stored-type-brackets.html",
        "Left stored-type annotation bracket [ ... @ ... ] (TyVariable / Stored AST Type)",
        "[",
        "Right stored-type annotation bracket [ ... @ ... ] (TyVariable / Stored AST Type)",
        "]")
   | square_kind_meta SquareSubst =
-      ("symbols/delimiters-brackets.html",
+      ("symbols/square-brackets.html",
        "Left substitution bracket [t/x]",
        "[",
        "Right substitution bracket [t/x]",
        "]")
   | square_kind_meta SquareList =
-      ("symbols/delimiters-brackets.html",
+      ("symbols/square-brackets.html",
        "Left context / judgment list bracket [",
        "[",
        "Right context / judgment list bracket ]",
@@ -599,7 +636,7 @@ fun square_kind_meta SquareStoredType =
        "Right relational image bracket f[A] (AST constructor: CpImage)",
        "]")
   | square_kind_meta SquareDelim =
-      ("symbols/delimiters-brackets.html",
+      ("symbols/square-brackets.html",
        "Left square bracket [",
        "[",
        "Right square bracket ]",
@@ -1308,11 +1345,13 @@ fun to_latex_linked_base base_href raw_s =
             loop (i + 2) bstack sstack cur_color (wrap_href cur_color "symbols/empty-list-const.html" "[\\,]" :: acc)
           else if c = #"[" then
             let
-              val is_img = check_is_image s i
+              val in_blue = case cur_color of SOME "#60a5fa" => true | SOME "#93c5fd" => true | _ => false
+              val is_img = if in_blue then false else check_is_image s i
               val skind = scan_square_kind s (i + 1) len 0 false false false is_img
-              val (href, _, open_ltx, _, _) = square_kind_meta skind
+              val final_skind = if in_blue then SquareStoredType else skind
+              val (href, _, open_ltx, _, _) = square_kind_meta final_skind
             in
-              loop (i + 1) bstack (skind :: sstack) cur_color (wrap_href cur_color href open_ltx :: acc)
+              loop (i + 1) bstack (final_skind :: sstack) cur_color (wrap_href cur_color href open_ltx :: acc)
             end
           else if c = #"]" then
             let

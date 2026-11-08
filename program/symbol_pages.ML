@@ -79,7 +79,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "\226\166\131 x:Class | \240\157\155\130(x) \226\166\132",
    [("quotation.html", "Explicit Quotation \226\128\185 ... \226\128\186"),
     ("binder-brackets.html", "White Square Brackets \226\159\166 ... \226\159\167"),
-    ("delimiters-brackets.html", "Structural Parentheses &amp; Braces")]),
+    ("parentheses.html", "Grouping Parentheses ( )")]),
 
   ("enc.html",
    "Enc",
@@ -477,25 +477,97 @@ val personal_symbol_pages : (string * string * string * string * string * string
     rel_entry "AxmPropWeakening",
     rel_entry "AxmPropFrege"]),
 
-  ("delimiters-brackets.html",
-   "( )  { }  [ ]  |  ,  .",
-   "( \\dots ) \\; \\{ \\dots \\} \\; [ \\dots ] \\; | \\; , \\; .",
-   "Structural Delimiters, Grouping Parentheses, Comprehension Bars &amp; Binder Dots",
+  ("parentheses.html",
+   "( )",
+   "( \\dots )",
+   "Grouping Parentheses &amp; Application Delimiters ( )",
    "Delimiters &amp; Structural Punctuation",
-   "Syntactic Punctuation",
-   "Every parenthesis, brace, bracket, comprehension separator bar <code>|</code>, tuple comma <code>,</code>, and binder scope dot <code>.</code> in Obelisk formulas is individually tokenized and clickable.",
-   "<p><strong>Meaning of Structural Punctuation in Obelisk Formulas:</strong></p>" ^
+   "Syntactic Delimiter Token",
+   "Delimits operator precedence in expressions and formulas, encloses function/predicate arguments <code>f(x)</code>, and forms ordered pairs <code>(x, y)</code> in <strong>MKTD1 (Variant 1)</strong> and <strong>MKTD2 (Variant 2)</strong>.",
+   "<p><strong>Meaning of Grouping Parentheses in Obelisk Formulas:</strong></p>" ^
    "<ul>" ^
-   "<li><strong>Parentheses <code>( ... )</code></strong>: Explicit operator precedence grouping, function/predicate application <code>f(x)</code>, and ordered pair notation <code>(x, y)</code> (Entry " ^ ref_entry "DefEmptySet" ^ ").</li>" ^
-   "<li><strong>Curly Braces <code>{ ... }</code> and Separator Bar <code>|</code></strong>: Object-level class comprehension <code>{x:Class | \240\157\155\130(x)}</code> (Entry " ^ ref_entry "DefIsSet" ^ "), singleton <code>{x}</code>, and unordered pair <code>{x, y}</code> (Entry " ^ ref_entry "DefIsProperClass" ^ ").</li>" ^
-   "<li><strong>Square Brackets <code>[ ... ]</code></strong>: Stored-type AST annotations <code>[x @ Type]</code> (in Obelisk Scheme of Types), substitution notation <code>\240\157\155\130[x/t]</code>, and list brackets.</li>" ^
-   "<li><strong>Binder Dot <code>.</code> and Comma <code>,</code></strong>: Separates a typed variable binding <code>\226\136\128(x:Class). \240\157\155\130</code> (or bound quantifier header <code>\226\136\128(x \226\136\136 Y), \240\157\155\130</code>) from the matrix formula, or separates tuple arguments.</li>" ^
+   "<li><strong>Precedence Grouping</strong>: Disambiguates operator precedence, e.g. <code>(\240\157\155\130 \226\136\167 \240\157\155\131) \226\134\146 \240\157\155\132</code> versus <code>\240\157\155\130 \226\136\167 (\240\157\155\131 \226\134\146 \240\157\155\132)</code>.</li>" ^
+   "<li><strong>Operator &amp; Function Application</strong>: Encloses arguments in functional and predicate expressions, e.g. <code>valOf(F, x)</code> (Entry " ^ ref_entry "DefValueAtArg" ^ "), <code>Card(X)</code> (Entry " ^ ref_entry "DefCardinality" ^ "), and <code>In(x, y)</code>.</li>" ^
+   "<li><strong>Ordered Pairing</strong>: Encloses Dunaev tagged ordered pairs <code>(A, B)</code> (Entry " ^ ref_entry "DefDunaevOrderedPair" ^ ").</li>" ^
    "</ul>",
-   "{x:Class | (x \226\136\136 A) \226\136\167 (x \226\136\136 B)}",
-   [("binder-brackets.html", "White Square Brackets \226\159\166 ... \226\159\167"),
-    ("metalevel-brackets.html", "Metalevel Braces \226\166\131 ... \226\166\132"),
-    rel_entry "RulClassComprehension",
-    rel_entry "DefUnorderedPair"]),
+   "((\240\157\155\130 \226\136\167 \240\157\155\131) \226\134\146 \240\157\155\130)",
+   [("opair-op.html", "Dunaev Ordered Pair (A, B)"),
+    ("delimiters-brackets.html", "Delimiters &amp; Brackets Index"),
+    rel_entry "DefDunaevOrderedPair",
+    rel_entry "AxmPropWeakening"]),
+
+  ("stored-type-brackets.html",
+   "[ ... @ ... ]",
+   "[ \\dots @ \\dots ]",
+   "Stored-Type AST Annotation Brackets [ ... @ ... ]",
+   "Type Annotations &amp; Kernel AST Scopes",
+   "AST Type Annotation Delimiter (TyVariable / Stored AST Type)",
+   "Encloses stored AST type annotations <code>[x @ T]</code> (such as <code>[\240\157\155\130@Fm.Expression]</code>, <code>[x@Class.Expression]</code>) in the Obelisk Scheme of Types, displaying the syntactic classification embedded directly within AST variable nodes.",
+   "<p><strong>Stored-Type AST Annotations in Obelisk (Kernel Scheme of Types):</strong></p>" ^
+   "<ul>" ^
+   "<li><strong>Kernel Invariant</strong>: In Obelisk's typed kernel (<code>typetheory.ML</code>), every variable node carries its declared sort/type annotation embedded directly in its AST node (constructor <code>TyVariable (name, sort)</code>).</li>" ^
+   "<li><strong>Visual Distinction</strong>: The Scheme of Types notation displays this stored type using brackets <code>[variable @ Type]</code> with the <code>@</code> operator (analogous to object-level typing <code>x : T</code>).</li>" ^
+   "<li><strong>Decoupled from Other Brackets</strong>: Stored-type brackets <code>[ ... @ ... ]</code> are syntactically and semantically distinct from structural square brackets <code>[ ... ]</code> (see <a href=\"square-brackets.html\"><code>square-brackets.html</code></a>) and relational image brackets <code>f[A]</code> (see <a href=\"image-op.html\"><code>image-op.html</code></a>).</li>" ^
+   "</ul>",
+   "(\226\159\166[\240\157\155\130@Fm.Expression]\226\159\167 \226\134\146 (\226\159\166[\240\157\155\131@Fm.Expression]\226\159\167 \226\134\146 \226\159\166[\240\157\155\130@Fm.Expression]\226\159\167))",
+   [("typing-colon.html", "Type Judgment Colon : and Stored Operator @"),
+    ("square-brackets.html", "Structural Square Brackets [ ]"),
+    ("image-op.html", "Relational Image Brackets f[A]"),
+    ("fm-sort.html", "Formula Sort Fm"),
+    rel_entry "AxmPropWeakening"]),
+
+  ("square-brackets.html",
+   "[ ]",
+   "[ \\dots ]",
+   "Structural Square Brackets &amp; List Delimiters [ ]",
+   "Delimiters &amp; Structural Punctuation",
+   "Syntactic Delimiter Token",
+   "Structural square brackets used for context lists <code>[A, B]</code>, empty context constant <code>[]</code> (see <a href=\"empty-list-const.html\"><code>empty-list-const.html</code></a>), substitution notation <code>\240\157\155\151[x/t]</code>, and syntactic grouping in <strong>MKTD1 (Variant 1)</strong> and <strong>MKTD2 (Variant 2)</strong>.",
+   "<p><strong>Roles of Structural Square Brackets in Obelisk:</strong></p>" ^
+   "<ul>" ^
+   "<li><strong>Context &amp; Class Lists</strong>: Encloses lists of assumption formulas in sequent judgments <code>(\240\157\152\158, [\240\157\155\130, \240\157\155\131] \226\138\162 \240\157\155\132)</code> and finite Dunaev class lists (Entry " ^ ref_entry "DefClassLists" ^ ").</li>" ^
+   "<li><strong>Substitution Notation</strong>: Denotes capture-avoiding syntactic replacement <code>\240\157\155\151[x/t]</code> (see <a href=\"substitution-let.html\"><code>substitution-let.html</code></a> and <a href=\"subst-slash.html\"><code>subst-slash.html</code></a>).</li>" ^
+   "<li><strong>Syntax Decoupling Note</strong>: In Obelisk, <code>[</code> and <code>]</code> have distinct semantic roles. Stored-type AST annotations use <a href=\"stored-type-brackets.html\"><code>stored-type-brackets.html</code></a>, relational images use <a href=\"image-op.html\"><code>image-op.html</code></a>, and empty lists use <a href=\"empty-list-const.html\"><code>empty-list-const.html</code></a>.</li>" ^
+   "</ul>",
+   "\240\157\155\151[x/t]",
+   [("stored-type-brackets.html", "Stored-Type AST Brackets [ @ ]"),
+    ("empty-list-const.html", "Empty List Constant []"),
+    ("subst-slash.html", "Substitution Slash /"),
+    ("image-op.html", "Relational Image Brackets f[A]"),
+    ("delimiters-brackets.html", "Delimiters &amp; Brackets Index")]),
+
+  ("delimiters-brackets.html",
+   "( )  [ ]  { }  |  ,  .",
+   "( \\dots ) \\; [ \\dots ] \\; \\{ \\dots \\} \\; | \\; , \\; .",
+   "Structural Delimiters &amp; Brackets Index (Disambiguation Directory)",
+   "Delimiters &amp; Structural Punctuation",
+   "Syntactic Delimiters Index &amp; Disambiguation",
+   "Index and disambiguation directory for structural punctuation in Obelisk formulas. Every parenthesis, brace, bracket, and delimiter has a distinct mathematical role and dedicated reference page.",
+   "<p><strong>Decoupled Dedicated Symbol Reference Pages for Delimiters &amp; Brackets:</strong></p>" ^
+   "<ul>" ^
+   "<li><strong>Parentheses <code>( ... )</code></strong>: Grouping and application &mdash; see <a href=\"parentheses.html\"><code>parentheses.html</code></a>.</li>" ^
+   "<li><strong>Stored-Type AST Brackets <code>[ ... @ ... ]</code></strong>: Scheme of types annotations &mdash; see <a href=\"stored-type-brackets.html\"><code>stored-type-brackets.html</code></a>.</li>" ^
+   "<li><strong>Structural Square Brackets <code>[ ... ]</code></strong>: Lists and substitution &mdash; see <a href=\"square-brackets.html\"><code>square-brackets.html</code></a>.</li>" ^
+   "<li><strong>Relational Image Brackets <code>f[A]</code></strong>: Class relational image &mdash; see <a href=\"image-op.html\"><code>image-op.html</code></a>.</li>" ^
+   "<li><strong>Empty List Constant <code>[]</code></strong>: Empty hypothesis context &mdash; see <a href=\"empty-list-const.html\"><code>empty-list-const.html</code></a>.</li>" ^
+   "<li><strong>Class Comprehension Braces <code>{ x | \240\157\155\151 }</code></strong>: Class comprehension &mdash; see <a href=\"class-comprehension.html\"><code>class-comprehension.html</code></a>.</li>" ^
+   "<li><strong>Unordered Pair Braces <code>{ a, b }</code></strong>: Binary pair &mdash; see <a href=\"upair-op.html\"><code>upair-op.html</code></a>.</li>" ^
+   "<li><strong>Singleton Braces <code>{ a }</code></strong>: Singleton set &mdash; see <a href=\"singleton-op.html\"><code>singleton-op.html</code></a>.</li>" ^
+   "<li><strong>White Square Brackets <code>\226\159\166 ... \226\159\167</code></strong>: Scope and evaluation &mdash; see <a href=\"binder-brackets.html\"><code>binder-brackets.html</code></a>.</li>" ^
+   "<li><strong>Metalevel Braces <code>\226\166\131 ... \226\166\132</code></strong>: Meta-comprehension &mdash; see <a href=\"metalevel-brackets.html\"><code>metalevel-brackets.html</code></a>.</li>" ^
+   "<li><strong>Quotation Brackets <code>\226\128\185 ... \226\128\186</code></strong>: Explicit syntax coding &mdash; see <a href=\"quotation.html\"><code>quotation.html</code></a>.</li>" ^
+   "<li><strong>Antiquotation / Pair Brackets <code>\226\159\168 ... \226\159\169</code></strong>: Splicing and pairs &mdash; see <a href=\"antiquotation.html\"><code>antiquotation.html</code></a>.</li>" ^
+   "<li><strong>Tuple Comma <code>,</code></strong>: Argument and tuple separator &mdash; see <a href=\"comma-delim.html\"><code>comma-delim.html</code></a>.</li>" ^
+   "<li><strong>Binder Scope Dot <code>.</code></strong>: Binder scope dot &mdash; see <a href=\"dot-delim.html\"><code>dot-delim.html</code></a>.</li>" ^
+   "<li><strong>Substitution Slash <code>/</code></strong>: Substitution separator &mdash; see <a href=\"subst-slash.html\"><code>subst-slash.html</code></a>.</li>" ^
+   "</ul>",
+   "((A \226\136\167 B) \226\134\146 {x:Class | (x \226\136\136 A) \226\136\167 (x \226\136\136 B)})",
+   [("parentheses.html", "Grouping Parentheses ( )"),
+    ("stored-type-brackets.html", "Stored-Type Brackets [ @ ]"),
+    ("square-brackets.html", "Square Brackets [ ]"),
+    ("class-comprehension.html", "Class Comprehension { | }"),
+    ("comma-delim.html", "Tuple Comma ,"),
+    ("dot-delim.html", "Binder Dot .")]),
 
   ("variables.html",
    "x, y, z, u, v, w, A, B, C, X, Y, Z, f, g, p, " ^ sTe ^ ", " ^ st1 ^ ", " ^ st2,
@@ -1073,7 +1145,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Separates arguments in functional/predicate applications <code>FFI(t, x, \240\157\155\151)</code>, components in Dunaev ordered pairs <code>(A, B)</code>, and sequent components <code>(\240\157\152\158, \206\147 \226\138\162 \240\157\155\151)</code>.",
    "<p><strong>Role in Kernel Syntax:</strong> Structural separator token in tuples, pairs, lists, and multi-argument operators.</p>",
    "(A, B) = [A, B]",
-   [rel_entry "DefDunaevOrderedPair", ("opair-op.html", "Dunaev Ordered Pair (A, B)"), ("delimiters-brackets.html", "Grouping Parentheses ( )")]),
+   [rel_entry "DefDunaevOrderedPair", ("opair-op.html", "Dunaev Ordered Pair (A, B)"), ("parentheses.html", "Grouping Parentheses ( )")]),
 
   ("dot-delim.html", ".", ".", "Binder Scope &amp; Sort Projection Dot (.)", "Structural Delimiter", "Binder Body Separator / Sort Qualification Dot",
    "Separates the bound variable from the body in descriptor/lambda binders (<code>\206\185x. \240\157\155\151</code>, <code>\206\181x. \240\157\155\151</code>, <code>\206\187x. t</code>) and qualifies syntactic expression sorts (<code>Class.Expression</code>, <code>Fm.Expression</code>).",
@@ -1870,7 +1942,7 @@ val structured_symbols_rows : (string * string * string * string * string * stri
    [tbl_entry ("RulClassComprehension", "Comprehension Rule"), tbl_entry ("DefIsSet", "Sethood Def"), tbl_entry ("AxmExtensionality", "Extensionality"), tbl_entry ("AxmMetaClassComprehension", "Comprehension Schema")]),
   ("sym-eq", "=", "=", "Binary Predicate Symbol (Primitive / Extensional)", "\206\160(A:Type). A \195\151 A \226\134\146 Bool",
    "<strong>[Primitive / Axiomatic] Natural-Language &amp; Axiomatic Definition:</strong> Identity / equality of objects of the same type (\226\128\156<code>X</code> and <code>Y</code> denote the exact same mathematical entity\226\128\157). On classes, characterized by Left/Right Soundness of Membership (" ^ ref_entry "RulClassComprehension" ^ ": equal classes have the same elements and belong to the same classes), Class Extensionality (" ^ ref_entry "AxmExtensionality" ^ ": <code>(\226\136\128(z:Class)((z\226\136\136X)\226\159\183(z\226\136\136Y))) \226\134\146 (X=Y)</code>), and Intensionality (" ^ ref_entry "AxmIntensionality" ^ ").",
-   "symbols/delimiters-brackets.html",
+   "symbols/eq-pred.html",
    [tbl_entry ("AxmLeftInSound", "Left \226\136\136-Soundness"), tbl_entry ("AxmRightInSound", "Right \226\136\136-Soundness"), tbl_entry ("AxmExtensionality", "Extensionality"), tbl_entry ("AxmIntensionality", "Intensionality")]),
   ("sym-set-pred", "set / proper", "\\mathsf{set} / \\mathsf{proper}", "Unary Predicate Symbols (Defined)", "Class \226\134\146 Bool",
    "<strong>[Defined] Formal Definition:</strong> <code>\226\136\128(X:Class)((X set) \226\159\183 (\226\136\131(Y:Class)(X \226\136\136 Y)))</code> (" ^ ref_entry "DefIsSet" ^ ": a class is a set iff it belongs to some class) and <code>\226\136\128(K:Class)((K proper) \226\159\183 (\194\172(K set)))</code> (" ^ ref_entry "DefIsProperClass" ^ ": a class is a proper class iff it is not a set).",
