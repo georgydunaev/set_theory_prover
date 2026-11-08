@@ -393,9 +393,8 @@ val utf8_operators : (string * string * string * string) list = [
   ("|",                 "symbols/class-comprehension.html", "Class comprehension binder { x | phi } (Constructor: HC (CpKappa ...))", "\\mid"),
   ("(",                 "symbols/delimiters-brackets.html", "Left grouping / binder domain / ordered pair / application parenthesis", "("),
   (")",                 "symbols/delimiters-brackets.html", "Right grouping / binder domain / ordered pair / application parenthesis", ")"),
-  ("[",                 "symbols/image-op.html", "Left relational image f[A] (CpImage) / Dunaev class-list bracket", "["),
-  ("]",                 "symbols/image-op.html", "Right relational image f[A] (CpImage) / Dunaev class-list bracket", "]"),
   (":",                 "symbols/typing-colon.html", "Typing judgment / conglomerate sort annotation colon (x:Class, A:Prop, T_e:Type)", ":"),
+  ("@",                 "symbols/typing-colon.html", "Stored-type annotation operator (@ in [x@T], analogous to : in x:T)", "@"),
   (",",                 "symbols/comma-delim.html", "Tuple, sequent context, and binder body separator comma (,)", ","),
   (".",                 "symbols/dot-delim.html", "Lambda binder body and sort projection separator (.)", "."),
   ("!",                 "symbols/uniq-binder.html", "At-most-one / uniqueness quantifier binder (Constructor: HP (TpUniq ...))", "!"),
@@ -493,6 +492,118 @@ fun brace_kind_meta BraceComprehension =
       ("symbols/singleton-op.html",
        "Singleton set {a} (AST constructor: CpSingleton, functional symbol)",
        "\\{", " \\mid ", "\\}");
+
+(* Contextual scanner for square brackets [ ... ]:
+   - SquareStoredType: [v @ Type] in Scheme of Types / Typed AST (contains @)
+   - SquareSubst: [t / x] in substitution notation (contains /)
+   - SquareList: [A, B] in class lists or judgment lists (contains , or ;)
+   - SquareImage: f[A] relational image (CpImage)
+   - SquareDelim: structural square brackets [ ... ]
+*)
+datatype square_kind =
+    SquareStoredType
+  | SquareSubst
+  | SquareList
+  | SquareImage
+  | SquareDelim;
+
+fun scan_square_kind s j len depth has_at has_slash has_comma is_image =
+  if j >= len then
+    if has_at then SquareStoredType
+    else if has_slash then SquareSubst
+    else if has_comma then SquareList
+    else if is_image then SquareImage
+    else SquareDelim
+  else
+    let val c = String.sub(s, j)
+    in
+      if c = #"<" then
+        let
+          fun skip_tag k =
+            if k >= len then len
+            else if String.sub(s, k) = #">" then k + 1
+            else skip_tag (k + 1)
+        in
+          scan_square_kind s (skip_tag (j + 1)) len depth has_at has_slash has_comma is_image
+        end
+      else if c = #"[" then
+        scan_square_kind s (j + 1) len (depth + 1) has_at has_slash has_comma is_image
+      else if c = #"]" then
+        if depth = 0 then
+          if has_at then SquareStoredType
+          else if has_slash then SquareSubst
+          else if has_comma then SquareList
+          else if is_image then SquareImage
+          else SquareDelim
+        else
+          scan_square_kind s (j + 1) len (depth - 1) has_at has_slash has_comma is_image
+      else if c = #"@" andalso depth = 0 then
+        scan_square_kind s (j + 1) len depth true has_slash has_comma is_image
+      else if c = #"/" andalso depth = 0 then
+        scan_square_kind s (j + 1) len depth has_at true has_comma is_image
+      else if (c = #"," orelse c = #";") andalso depth = 0 then
+        scan_square_kind s (j + 1) len depth has_at has_slash true is_image
+      else
+        scan_square_kind s (j + 1) len depth has_at has_slash has_comma is_image
+    end;
+
+fun check_is_image s i =
+  let
+    fun skip_rev_ws_and_tags k =
+      if k < 0 then NONE
+      else
+        let val ch = String.sub(s, k)
+        in
+          if ch = #">" then
+            let
+              fun skip_rev_tag m =
+                if m < 0 then NONE
+                else if String.sub(s, m) = #"<" then skip_rev_ws_and_tags (m - 1)
+                else skip_rev_tag (m - 1)
+            in
+              skip_rev_tag (k - 1)
+            end
+          else if ch = #" " orelse ch = #"\t" orelse ch = #"\n" then
+            skip_rev_ws_and_tags (k - 1)
+          else
+            SOME ch
+        end
+  in
+    case skip_rev_ws_and_tags (i - 1) of
+        SOME ch => (Char.isAlphaNum ch orelse ch = #")")
+      | NONE => false
+  end;
+
+fun square_kind_meta SquareStoredType =
+      ("symbols/delimiters-brackets.html",
+       "Left stored-type annotation bracket [ ... @ ... ] (TyVariable / Stored AST Type)",
+       "[",
+       "Right stored-type annotation bracket [ ... @ ... ] (TyVariable / Stored AST Type)",
+       "]")
+  | square_kind_meta SquareSubst =
+      ("symbols/delimiters-brackets.html",
+       "Left substitution bracket [t/x]",
+       "[",
+       "Right substitution bracket [t/x]",
+       "]")
+  | square_kind_meta SquareList =
+      ("symbols/delimiters-brackets.html",
+       "Left context / judgment list bracket [",
+       "[",
+       "Right context / judgment list bracket ]",
+       "]")
+  | square_kind_meta SquareImage =
+      ("symbols/image-op.html",
+       "Left relational image bracket f[A] (AST constructor: CpImage)",
+       "[",
+       "Right relational image bracket f[A] (AST constructor: CpImage)",
+       "]")
+  | square_kind_meta SquareDelim =
+      ("symbols/delimiters-brackets.html",
+       "Left square bracket [",
+       "[",
+       "Right square bracket ]",
+       "]");
 
 (* Strip HTML tags from an ANSI-HTML string to inspect plain formula text for variable sort inference *)
 fun strip_html_tags (s: string) : string =
@@ -598,7 +709,7 @@ fun linkify_unicode_html_base base_href s =
         (case stack of _ :: r => r | [] => [])
       else stack
 
-    fun loop i bstack span_stack in_binder_head acc =
+    fun loop i bstack sstack span_stack in_binder_head acc =
       if i >= len then String.concat (List.rev acc)
       else
         let val c = String.sub(s, i)
@@ -609,18 +720,18 @@ fun linkify_unicode_html_base base_href s =
               val tag = String.substring(s, i, next_i - i)
               val span_stack' = update_span_stack tag span_stack
             in
-              loop next_i bstack span_stack' in_binder_head (tag :: acc)
+              loop next_i bstack sstack span_stack' in_binder_head (tag :: acc)
             end
           else if c = #"&" then
             let val next_i = find_char #";" (i + 1)
-            in loop next_i bstack span_stack in_binder_head (String.substring(s, i, next_i - i) :: acc) end
+            in loop next_i bstack sstack span_stack in_binder_head (String.substring(s, i, next_i - i) :: acc) end
           else if c = #"{" then
             let
               val bkind = scan_brace_kind s (i + 1) len 0 false false
               val (href, title, _, _, _) = brace_kind_meta bkind
               val is_compr = (case bkind of BraceComprehension => true | _ => false)
             in
-              loop (i + 1) (bkind :: bstack) span_stack is_compr (wrap_link href title "{" :: acc)
+              loop (i + 1) (bkind :: bstack) sstack span_stack is_compr (wrap_link href title "{" :: acc)
             end
           else if c = #"}" then
             let
@@ -630,7 +741,7 @@ fun linkify_unicode_html_base base_href s =
                   | [] => (BraceComprehension, [])
               val (href, title, _, _, _) = brace_kind_meta bkind
             in
-              loop (i + 1) rest_stack span_stack false (wrap_link href title "}" :: acc)
+              loop (i + 1) rest_stack sstack span_stack false (wrap_link href title "}" :: acc)
             end
           else if c = #"|" then
             let
@@ -643,7 +754,30 @@ fun linkify_unicode_html_base base_href s =
                       ("symbols/card-op.html",
                        "Cardinality / equinumerosity |C| (AST constructor: CpCard, functional symbol)")
             in
-              loop (i + 1) bstack span_stack false (wrap_link href title "|" :: acc)
+              loop (i + 1) bstack sstack span_stack false (wrap_link href title "|" :: acc)
+            end
+          else if c = #"[" andalso i + 1 < len andalso String.sub(s, i + 1) = #"]" then
+            loop (i + 2) bstack sstack span_stack false
+              (wrap_link "symbols/empty-list-const.html" "Empty Dunaev class-list / empty hypothesis context []" "[]" :: acc)
+          else if c = #"[" then
+            let
+              val in_blue = List.exists (fn tag => String.isSubstring "blue" tag) span_stack
+              val is_img = check_is_image s i
+              val skind = scan_square_kind s (i + 1) len 0 false false false is_img
+              val final_skind = if in_blue then SquareStoredType else skind
+              val (href, open_title, _, _, _) = square_kind_meta final_skind
+            in
+              loop (i + 1) bstack (final_skind :: sstack) span_stack false (wrap_link href open_title "[" :: acc)
+            end
+          else if c = #"]" then
+            let
+              val (skind, rest_sstack) =
+                case sstack of
+                    k :: r => (k, r)
+                  | [] => (SquareDelim, [])
+              val (href, _, _, close_title, _) = square_kind_meta skind
+            in
+              loop (i + 1) bstack rest_sstack span_stack false (wrap_link href close_title "]" :: acc)
             end
           else if Char.isAlpha c orelse c = #"_" then
             case match_hyphenated s i hyphenated_words of
@@ -656,9 +790,9 @@ fun linkify_unicode_html_base base_href s =
                                compute_var_tooltip plain span_stack in_binder_head hw
                              else title
                          in
-                           loop (i + hlen) bstack span_stack false (wrap_link href final_title hw :: acc)
+                           loop (i + hlen) bstack sstack span_stack false (wrap_link href final_title hw :: acc)
                          end
-                     | NONE => loop (i + hlen) bstack span_stack false (hw :: acc))
+                     | NONE => loop (i + hlen) bstack sstack span_stack false (hw :: acc))
               | NONE =>
                   let
                     val next_i = read_ident (i + 1)
@@ -673,9 +807,9 @@ fun linkify_unicode_html_base base_href s =
                                 compute_var_tooltip plain span_stack in_binder_head word
                               else title
                           in
-                            loop next_i bstack span_stack next_binder_head (wrap_link href final_title word :: acc)
+                            loop next_i bstack sstack span_stack next_binder_head (wrap_link href final_title word :: acc)
                           end
-                      | NONE => loop next_i bstack span_stack next_binder_head (word :: acc)
+                      | NONE => loop next_i bstack sstack span_stack next_binder_head (word :: acc)
                   end
           else
             case match_prefix_list s i utf8_operators of
@@ -690,17 +824,17 @@ fun linkify_unicode_html_base base_href s =
                       else if pat = "(" andalso in_binder_head then true
                       else false
                   in
-                    loop (i + plen) bstack span_stack next_binder_head (wrap_link href final_title pat :: acc)
+                    loop (i + plen) bstack sstack span_stack next_binder_head (wrap_link href final_title pat :: acc)
                   end
               | NONE =>
                   let
                     val keep_binder = (c = #" ") andalso in_binder_head
                   in
-                    loop (i + 1) bstack span_stack keep_binder (String.str c :: acc)
+                    loop (i + 1) bstack sstack span_stack keep_binder (String.str c :: acc)
                   end
         end
   in
-    loop 0 [] [] false []
+    loop 0 [] [] [] false []
   end;
 
 val linkify_unicode_html = linkify_unicode_html_base "";
@@ -912,7 +1046,7 @@ fun linkify_ansii_html_base base_href s =
         (case stack of _ :: r => r | [] => [])
       else stack
 
-    fun loop i bstack span_stack in_binder_head acc =
+    fun loop i bstack sstack span_stack in_binder_head acc =
       if i >= len then String.concat (List.rev acc)
       else
         let val c = String.sub(s, i)
@@ -923,18 +1057,18 @@ fun linkify_ansii_html_base base_href s =
               val tag = String.substring(s, i, next_i - i)
               val span_stack' = update_span_stack tag span_stack
             in
-              loop next_i bstack span_stack' in_binder_head (tag :: acc)
+              loop next_i bstack sstack span_stack' in_binder_head (tag :: acc)
             end
           else if c = #"&" then
             let val next_i = find_char #";" (i + 1)
-            in loop next_i bstack span_stack in_binder_head (String.substring(s, i, next_i - i) :: acc) end
+            in loop next_i bstack sstack span_stack in_binder_head (String.substring(s, i, next_i - i) :: acc) end
           else if c = #"{" then
             let
               val bkind = scan_brace_kind s (i + 1) len 0 false false
               val (href, title, _, _, _) = brace_kind_meta bkind
               val is_compr = (case bkind of BraceComprehension => true | _ => false)
             in
-              loop (i + 1) (bkind :: bstack) span_stack is_compr (wrap_link href title "{" :: acc)
+              loop (i + 1) (bkind :: bstack) sstack span_stack is_compr (wrap_link href title "{" :: acc)
             end
           else if c = #"}" then
             let
@@ -944,8 +1078,11 @@ fun linkify_ansii_html_base base_href s =
                   | [] => (BraceComprehension, [])
               val (href, title, _, _, _) = brace_kind_meta bkind
             in
-              loop (i + 1) rest_stack span_stack false (wrap_link href title "}" :: acc)
+              loop (i + 1) rest_stack sstack span_stack false (wrap_link href title "}" :: acc)
             end
+          else if c = #"|" andalso i + 1 < len andalso String.sub(s, i + 1) = #"]" then
+            loop (i + 2) bstack sstack span_stack false
+              (wrap_link "symbols/antiquotation.html" "Right semantic evaluation / antiquotation bracket (Constructor: EAnti / EEval)" " |]" :: acc)
           else if c = #"|" then
             let
               val (href, title) =
@@ -957,7 +1094,33 @@ fun linkify_ansii_html_base base_href s =
                       ("symbols/card-op.html",
                        "Cardinality / equinumerosity |C| (AST constructor: CpCard, functional symbol)")
             in
-              loop (i + 1) bstack span_stack false (wrap_link href title "|" :: acc)
+              loop (i + 1) bstack sstack span_stack false (wrap_link href title "|" :: acc)
+            end
+          else if c = #"[" andalso i + 1 < len andalso String.sub(s, i + 1) = #"|" then
+            loop (i + 2) bstack sstack span_stack false
+              (wrap_link "symbols/antiquotation.html" "Left semantic evaluation / antiquotation bracket (Constructor: EAnti / EEval)" "[| " :: acc)
+          else if c = #"[" andalso i + 1 < len andalso String.sub(s, i + 1) = #"]" then
+            loop (i + 2) bstack sstack span_stack false
+              (wrap_link "symbols/empty-list-const.html" "Empty Dunaev class-list / empty hypothesis context []" "[]" :: acc)
+          else if c = #"[" then
+            let
+              val in_blue = List.exists (fn tag => String.isSubstring "blue" tag) span_stack
+              val is_img = check_is_image s i
+              val skind = scan_square_kind s (i + 1) len 0 false false false is_img
+              val final_skind = if in_blue then SquareStoredType else skind
+              val (href, open_title, _, _, _) = square_kind_meta final_skind
+            in
+              loop (i + 1) bstack (final_skind :: sstack) span_stack false (wrap_link href open_title "[" :: acc)
+            end
+          else if c = #"]" then
+            let
+              val (skind, rest_sstack) =
+                case sstack of
+                    k :: r => (k, r)
+                  | [] => (SquareDelim, [])
+              val (href, _, _, close_title, _) = square_kind_meta skind
+            in
+              loop (i + 1) bstack rest_sstack span_stack false (wrap_link href close_title "]" :: acc)
             end
           else if Char.isAlpha c orelse c = #"_" then
             case match_hyphenated s i hyphenated_words of
@@ -970,9 +1133,9 @@ fun linkify_ansii_html_base base_href s =
                                compute_var_tooltip plain span_stack in_binder_head hw
                              else title
                          in
-                           loop (i + hlen) bstack span_stack false (wrap_link href final_title (word_to_ansii hw) :: acc)
+                           loop (i + hlen) bstack sstack span_stack false (wrap_link href final_title (word_to_ansii hw) :: acc)
                          end
-                     | NONE => loop (i + hlen) bstack span_stack false (html_escape (word_to_ansii hw) :: acc))
+                     | NONE => loop (i + hlen) bstack sstack span_stack false (html_escape (word_to_ansii hw) :: acc))
               | NONE =>
                   let
                     val next_i = read_ident (i + 1)
@@ -987,9 +1150,9 @@ fun linkify_ansii_html_base base_href s =
                                 compute_var_tooltip plain span_stack in_binder_head word
                               else title
                           in
-                            loop next_i bstack span_stack next_binder_head (wrap_link href final_title (word_to_ansii word) :: acc)
+                            loop next_i bstack sstack span_stack next_binder_head (wrap_link href final_title (word_to_ansii word) :: acc)
                           end
-                      | NONE => loop next_i bstack span_stack next_binder_head (html_escape (word_to_ansii word) :: acc)
+                      | NONE => loop next_i bstack sstack span_stack next_binder_head (html_escape (word_to_ansii word) :: acc)
                   end
           else
             case match_prefix_list s i utf8_operators of
@@ -1004,17 +1167,17 @@ fun linkify_ansii_html_base base_href s =
                       else if pat = "(" andalso in_binder_head then true
                       else false
                   in
-                    loop (i + plen) bstack span_stack next_binder_head (wrap_link href final_title (unicode_op_to_ansii pat) :: acc)
+                    loop (i + plen) bstack sstack span_stack next_binder_head (wrap_link href final_title (unicode_op_to_ansii pat) :: acc)
                   end
               | NONE =>
                   let
                     val keep_binder = (c = #" ") andalso in_binder_head
                   in
-                    loop (i + 1) bstack span_stack keep_binder (String.str c :: acc)
+                    loop (i + 1) bstack sstack span_stack keep_binder (String.str c :: acc)
                   end
         end
   in
-    loop 0 [] [] false []
+    loop 0 [] [] [] false []
   end;
 
 val linkify_ansii_html = linkify_ansii_html_base "";
@@ -1048,10 +1211,10 @@ fun to_latex_linked_base base_href raw_s =
         end
     fun wrap_href href ltx =
       "\\href{" ^ resolve_sym_href base_href href ^ "}{" ^ ltx ^ "} "
-    fun loop i bstack acc =
+    fun loop i bstack sstack acc =
       if i >= len then String.concat (List.rev acc)
       else if String.sub(s, i) = #"\r" then
-        loop (i + 1) bstack acc
+        loop (i + 1) bstack sstack acc
       else
         let val c = String.sub(s, i)
         in
@@ -1060,7 +1223,7 @@ fun to_latex_linked_base base_href raw_s =
               val bkind = scan_brace_kind s (i + 1) len 0 false false
               val (href, _, open_ltx, _, _) = brace_kind_meta bkind
             in
-              loop (i + 1) (bkind :: bstack) (wrap_href href open_ltx :: acc)
+              loop (i + 1) (bkind :: bstack) sstack (wrap_href href open_ltx :: acc)
             end
           else if c = #"}" then
             let
@@ -1070,7 +1233,7 @@ fun to_latex_linked_base base_href raw_s =
                   | [] => (BraceComprehension, [])
               val (href, _, _, _, close_ltx) = brace_kind_meta bkind
             in
-              loop (i + 1) rest_stack (wrap_href href close_ltx :: acc)
+              loop (i + 1) rest_stack sstack (wrap_href href close_ltx :: acc)
             end
           else if c = #"|" then
             let
@@ -1079,32 +1242,52 @@ fun to_latex_linked_base base_href raw_s =
                     BraceComprehension :: _ => ("symbols/class-comprehension.html", " \\mid ")
                   | _ => ("symbols/card-op.html", " \\mid ")
             in
-              loop (i + 1) bstack (wrap_href href bar_ltx :: acc)
+              loop (i + 1) bstack sstack (wrap_href href bar_ltx :: acc)
+            end
+          else if c = #"[" andalso i + 1 < len andalso String.sub(s, i + 1) = #"]" then
+            loop (i + 2) bstack sstack (wrap_href "symbols/empty-list-const.html" "[\\,]" :: acc)
+          else if c = #"[" then
+            let
+              val is_img = check_is_image s i
+              val skind = scan_square_kind s (i + 1) len 0 false false false is_img
+              val (href, _, open_ltx, _, _) = square_kind_meta skind
+            in
+              loop (i + 1) bstack (skind :: sstack) (wrap_href href open_ltx :: acc)
+            end
+          else if c = #"]" then
+            let
+              val (skind, rest_sstack) =
+                case sstack of
+                    k :: r => (k, r)
+                  | [] => (SquareDelim, [])
+              val (href, _, _, _, close_ltx) = square_kind_meta skind
+            in
+              loop (i + 1) bstack rest_sstack (wrap_href href close_ltx :: acc)
             end
           else if Char.isAlpha c orelse c = #"_" then
             case match_hyphenated s i hyphenated_words of
                 SOME (hlen, hw) =>
                   (case lookup_word_symbol hw of
-                       SOME (href, _, ltx) => loop (i + hlen) bstack (wrap_href href ltx :: acc)
-                     | NONE => loop (i + hlen) bstack (hw :: acc))
+                       SOME (href, _, ltx) => loop (i + hlen) bstack sstack (wrap_href href ltx :: acc)
+                     | NONE => loop (i + hlen) bstack sstack (hw :: acc))
               | NONE =>
                   let
                     val next_i = read_ident (i + 1)
                     val word = String.substring(s, i, next_i - i)
                   in
                     case lookup_word_symbol word of
-                        SOME (href, _, ltx) => loop next_i bstack (wrap_href href ltx :: acc)
+                        SOME (href, _, ltx) => loop next_i bstack sstack (wrap_href href ltx :: acc)
                       | NONE =>
                           let val escaped_word = str_replace "_" "\\_" word
-                          in loop next_i bstack (escaped_word :: acc) end
+                          in loop next_i bstack sstack (escaped_word :: acc) end
                   end
           else
             case match_non_link_latex s i utf8_non_link_latex of
-                SOME (plen, ltx) => loop (i + plen) bstack (ltx :: acc)
+                SOME (plen, ltx) => loop (i + plen) bstack sstack (ltx :: acc)
               | NONE =>
                   case match_prefix_list s i utf8_operators of
                       SOME (plen, _, href, _, ltx) =>
-                        loop (i + plen) bstack (wrap_href href ltx :: acc)
+                        loop (i + plen) bstack sstack (wrap_href href ltx :: acc)
                     | NONE =>
                         let
                           val ltx_char =
@@ -1121,11 +1304,11 @@ fun to_latex_linked_base base_href raw_s =
                               | #"\t" => "\t"
                               | _    => String.str c
                         in
-                          loop (i + 1) bstack (ltx_char :: acc)
+                          loop (i + 1) bstack sstack (ltx_char :: acc)
                         end
         end
   in
-    loop 0 [] []
+    loop 0 [] [] []
   end;
 
 val to_latex_linked = to_latex_linked_base "";
@@ -2360,7 +2543,7 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "  <header>\n" ^
 "    <div class=\"header-inner\">\n" ^
 "      <nav class=\"nav-bar\">\n" ^
-"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "../index.html\">&larr; Obelisk Portal</a>\n" ^
+"        <a class=\"nav-link obelisk-portal-link\" href=\"" ^ rel_root ^ "../index.html\">&larr; Obelisk Portal</a>\n" ^
 "        <a class=\"nav-link\" href=\"" ^ rel_root ^ "manual.html\">Complete Entity Database (" ^ full_range_html ^ ")</a>\n" ^
 "        <a class=\"nav-link\" href=\"" ^ rel_root ^ "variant1.html\">Variant 1 (MKTD1: 1st-Order Kernel)</a>\n" ^
 "        <a class=\"nav-link\" href=\"" ^ rel_root ^ "variant2.html\">Variant 2 (MKTD2: Higher-Order)</a>\n" ^

@@ -286,8 +286,9 @@ val utf8_operators : (string * string * string * string) list = [
   ("|",                 "symbols/class-comprehension.html", "Class comprehension separator | in {x | phi} (AST constructor: CpKappa)", "\\mid"),
   ("(",                 "symbols/delimiters-brackets.html", "Left grouping / ordered pair / application parenthesis", "("),
   (")",                 "symbols/delimiters-brackets.html", "Right grouping / ordered pair / application parenthesis", ")"),
-  ("[",                 "symbols/image-op.html", "Left square bracket", "["),
-  ("]",                 "symbols/image-op.html", "Right square bracket", "]"),
+  ("[",                 "symbols/delimiters-brackets.html", "Left square bracket [", "["),
+  ("]",                 "symbols/delimiters-brackets.html", "Right square bracket ]", "]"),
+  ("@",                 "symbols/typing-colon.html", "Type annotation operator (@)", "@"),
   (":",                 "symbols/typing-colon.html", "Type / Conglomerate Judgment Colon (:)", ":"),
   (",",                 "symbols/comma-delim.html", "Pair / binder separator comma (,)", ","),
   (".",                 "symbols/dot-delim.html", "Binder scope separator dot (.)", "."),
@@ -1145,7 +1146,7 @@ val _ =
       "  <header>\n" ^
       "    <div class=\"header-inner\">\n" ^
       "      <nav class=\"nav-bar\">\n" ^
-      "        <a class=\"nav-link\" href=\"../index.html\">&larr; Obelisk Portal</a>\n" ^
+      "        <a class=\"nav-link obelisk-portal-link\" href=\"../index.html\">&larr; Obelisk Portal</a>\n" ^
       "        <a class=\"nav-link\" href=\"manual.html\">Complete Entity Database (1.01&ndash;5.02)</a>\n" ^
       "        <a class=\"nav-link\" href=\"variant1.html\">Variant 1 (MKTD1: 1st-Order Kernel)</a>\n" ^
       "        <a class=\"nav-link\" href=\"variant2.html\">Variant 2 (MKTD2: Higher-Order)</a>\n" ^

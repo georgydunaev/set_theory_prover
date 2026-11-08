@@ -223,13 +223,13 @@ val personal_symbol_pages : (string * string * string * string * string * string
   ("typing-colon.html",
    ":",
    ":",
-   "Type / Conglomerate Judgment Colon (x : T)",
+   "Type / Conglomerate Judgment Colon (x : T) &amp; Stored-Type Operator (@)",
    "Foundational Types &amp; Sorts",
    "Judgment Separator (Term : Type)",
-   "Asserts that term/variable <code>x</code> belongs to type (conglomerate predicate) <code>T</code>, such as <code>(x : Class)</code>, <code>(A : Prop)</code>, or <code>(\240\157\155\130 : Fm)</code>. Never confused with set membership <code>\226\136\136</code>.",
-   "<p><strong>Strict Distinction Between Typing <code>:</code> and Membership <code>\226\136\136</code>:</strong></p>" ^
+   "Asserts that term/variable <code>x</code> belongs to type (conglomerate predicate) <code>T</code>, such as <code>(x : Class)</code>, <code>(A : Prop)</code>, or <code>(\240\157\155\130 : Fm)</code>. In the Obelisk Scheme of Types, <code>@</code> is the stored-type variant of the typing judgment operator (as in <code>[x @ T]</code>). Never confused with set membership <code>\226\136\136</code>.",
+   "<p><strong>Strict Distinction Between Typing <code>:</code> / <code>@</code> and Membership <code>\226\136\136</code>:</strong></p>" ^
    "<ul>" ^
-   "<li><strong>Typing <code>(x : T)</code></strong>: Indicates that <code>x</code> has type <code>T</code> (where <code>T</code> is a conglomerate / predicate on classes or a syntactic sort such as <code>Class</code>, <code>Prop</code>, <code>Bool</code>, <code>Type</code>, <code>Fm</code>). Writing <code>x \226\136\136 Class</code> or <code>A \226\136\136 Prop</code> is a grammatical and foundational error and is strictly forbidden.</li>" ^
+   "<li><strong>Typing <code>(x : T)</code> and Stored-Type Judgment <code>[x @ T]</code></strong>: Indicates that <code>x</code> has type <code>T</code> (where <code>T</code> is a conglomerate / predicate on classes or a syntactic sort such as <code>Class</code>, <code>Prop</code>, <code>Bool</code>, <code>Type</code>, <code>Fm</code>). In SML kernel AST printing, stored types are annotated via <code>[x @ T]</code>. Writing <code>x \226\136\136 Class</code> or <code>A \226\136\136 Prop</code> is a grammatical and foundational error and is strictly forbidden.</li>" ^
    "<li><strong>Class Membership <code>(x \226\136\136 Y)</code></strong>: The binary first-order relation between two classes <code>x : Class</code> and <code>Y : Class</code>. If <code>x \226\136\136 Y</code> holds, then <code>x</code> is necessarily a set (<code>Set(x)</code>, Entry " ^ ref_entry "RulClassComprehension" ^ ").</li>" ^
    "</ul>",
    "\226\136\128(x:Class). \226\136\128(Y:Class). ((x \226\136\136 Y) \226\135\146 Set(x))",
@@ -488,7 +488,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<ul>" ^
    "<li><strong>Parentheses <code>( ... )</code></strong>: Explicit operator precedence grouping, function/predicate application <code>f(x)</code>, and ordered pair notation <code>(x, y)</code> (Entry " ^ ref_entry "DefEmptySet" ^ ").</li>" ^
    "<li><strong>Curly Braces <code>{ ... }</code> and Separator Bar <code>|</code></strong>: Object-level class comprehension <code>{x:Class | \240\157\155\130(x)}</code> (Entry " ^ ref_entry "DefIsSet" ^ "), singleton <code>{x}</code>, and unordered pair <code>{x, y}</code> (Entry " ^ ref_entry "DefIsProperClass" ^ ").</li>" ^
-   "<li><strong>Square Brackets <code>[ ... ]</code></strong>: Substitution notation <code>\240\157\155\130[x/t]</code> and equivalence classes (Entries " ^ ref_entry "DefUnaryUnion" ^ "&ndash;" ^ ref_entry "DefBigDomain" ^ ").</li>" ^
+   "<li><strong>Square Brackets <code>[ ... ]</code></strong>: Stored-type AST annotations <code>[x @ Type]</code> (in Obelisk Scheme of Types), substitution notation <code>\240\157\155\130[x/t]</code>, and list brackets.</li>" ^
    "<li><strong>Binder Dot <code>.</code> and Comma <code>,</code></strong>: Separates a typed variable binding <code>\226\136\128(x:Class). \240\157\155\130</code> (or bound quantifier header <code>\226\136\128(x \226\136\136 Y), \240\157\155\130</code>) from the matrix formula, or separates tuple arguments.</li>" ^
    "</ul>",
    "{x:Class | (x \226\136\136 A) \226\136\167 (x \226\136\136 B)}",
