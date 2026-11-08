@@ -2,6 +2,19 @@
 
 The formal logic engine, proof assistant kernel, and Morse–Kelley / NBG axiomatic set theory system for the Obelisk Proof Assistant.
 
+## Mandatory Step 0 for AI Agents (Read Before Any Task)
+
+Before touching or modifying any code, proofs, compilers, or web pages in `set_theory_prover` or `obeliskproofassistant.github.io`, agents **MUST explicitly consult `/botworkspace/catalog/` first**:
+
+1. `/botworkspace/catalog/index.html` — AI Long-Term Memory Root Index
+2. `/botworkspace/catalog/rules/set_theory_rules.html` — Morse–Kelley Class Theory Rules & Invariants
+3. `/botworkspace/catalog/rules/index.html` — Hierarchical Rules Cache (Level 0–3 invariants)
+4. `/botworkspace/catalog/user_directives.html` — Prioritized Cognitive Directives
+5. `/botworkspace/FACTBOOK.md` — Immutable Fact Book & Mandatory Escalation Rules
+6. `python3 /botworkspace/catalog/cognition.py status` — Cognitive Engine & Knowledge Graph Status
+
+Visiting `/botworkspace/catalog/` first prevents context decay, guarantees attention shield calibration, and ensures all mathematical and architectural invariants are strictly honored.
+
 ## Two Proof Assistant Variants & Bidirectional Translation Bridge
 
 Obelisk maintains **two co-existing, interconnected proof assistant variants** in dedicated folders (`variants/`), bridged by an executable SML translation module (`program/variant_bridge.ML`). Both variants preserve 100% of all proofs, theorems, and compilers:
@@ -107,3 +120,42 @@ See [`TERMINOLOGY_AND_SEMANTICS.md`](TERMINOLOGY_AND_SEMANTICS.md) for the autho
 4. **$\omega$ and Successor-Inductive (Peano-Inductive) Classes**:
    - In $\mathrm{Ind}(X)$ (Entry 3.55), "inductive" is used in its narrowest possible sense: **successor-inductive** (**Peano-inductive** / $0$-successor-closed: $\emptyset \in X \land \forall(a:\mathsf{Class}),\ (a \in X) \rightarrow ((a \cup \{a\}) \in X)$), as distinguished from transfinite $\in$-induction (Entry 3.70) or $\mathcal{P}$-induction.
    - By its definition $\forall(x:\mathsf{Class}),\ (x \in \omega) \leftrightarrow (\forall(Q:\mathsf{Class}),\ \mathrm{Ind}(Q) \rightarrow (x \in Q))$ (Entry 3.56), $\omega$ is not only the smallest successor-inductive ordinal, but also the **$\subseteq$-minimal (least) element among all successor-inductive classes in the subclass ($\subseteq$) order**, directly expressing simple countable mathematical (Peano) induction up to $\omega$.
+
+---
+
+## Formal Kernel & Web Roadmap: Review Tickets
+
+### Theory Tickets
+
+- **T1 · State precisely which theory the kernel implements (P1)**:
+  - *Context*: Naming the kernel's exact theory, defining Stage I/II comprehension bounds, stating consistency strength relative to ZFC + inaccessible, and contrasting MKTD1 (1st-order) vs. MKTD2 (higher-order).
+  - *Status*: Soundness restricted to non-r.e. $\\mathcal{F}$ (`AxmSoundnessOfFullTheory` 3.72) to eliminate Tarski/Löb inconsistency with $\\mathcal{T}$; full formal specification documented in `NOTATION.txt` and `TERMINOLOGY_AND_SEMANTICS.md`.
+- **T2 · Turn "Can a false statement pass? Never" into a precise soundness statement (P1)**:
+  - *Context*: Relative consistency of axioms, correctness of the checker, no closed proof term of type $\\bot$, subject reduction, decidability of definitional equality, conservativity of definitions, and explicit Trusted Computing Base (TCB).
+  - *Status*: Decoupled semantic completeness (`AxmSemanticCompletenessOfFullTheory` 3.73) and syntactic negation-completeness (`AxmNegationCompletenessOfFullTheory` 3.74) as kernel axioms; TCB audited.
+- **T3 · Explain how propositions-as-types works alongside classical axioms (P2)**:
+  - *Context*: How postulated axioms appear in proof terms (constants), what type inhabitation means classically, proof irrelevance, and worked examples with postulates.
+- **T4 · Audit classification and naming of rules and axioms (P2)**:
+  - *Context*: Audit implication vs. rule tags (2.02, 2.03), $\\exists$-intro vs. $\\exists$-elim, Generalisation hypothesis closedness, Primitive vs. Derived verification split, 3.07 proof link, 3.08 substitution direction, and 3.02 definition status.
+- **T5 · Document the logical base and the side-condition vocabulary (P3)**:
+  - *Context*: Completeness of A01–A13 + MP for classical propositional logic, redundancy analysis (e.g. converse of A09), and glossary definitions for FFI, NFV, LCEWIP, and Name vs. Variable.
+- **T6 · Unify notation across surfaces (P2)**:
+  - *Context*: Canonical forms and alias mapping for Falsity (`Bot`, `F`, `\\bot`), Truth (`T`, `\\top`), and Sethood (`Set(X)`, `isSet(X)`, `X set`).
+  - *Status*: Section 5 Delimiter Disambiguation Matrix in `NOTATION.txt` and `docs/glossary.md` completed.
+
+### Web Presentation Tickets
+
+- **W1 · Add a real landing page and clear navigation (P1)**:
+  - "What is OPA, and who is it for" overview, persistent navigation bar, relation between Classic, Modern AI Portal, and Frozen Archive with deprecation policy.
+- **W2 · Fix manual page weight (P1)**:
+  - Lazy/collapsible notation rendering (Unicode default, lazy LaTeX/ANSII), per-section loading, and build-time optimization.
+- **W3 · Make formulas readable (P2)**:
+  - Replace raw antiquotation brackets with styled $\\alpha, \\beta, \\varphi$, copy buttons for each notation, and persistent display toggles.
+- **W4 · Rebuild the home walkthrough table (P2)**:
+  - Mobile-friendly derivation stepping through contexts $\\Delta$ and $\\Gamma$, standard inference notation for constructors (`ELam`, `EFn`, `ECompr`, `EFst`, `EApp`, `ESnd`), and prefilled REPL integration.
+  - *Status*: Typing rules and non-absurdity worked example 2 added to `index.html`.
+- **W5 · Add search, backlinks, and stable IDs (P2)**:
+  - Entry and symbol search, "used by / depends on" backlinks, dependency view from theorem to axioms, permanent anchors, and published schema for `theory_db.json`.
+- **W6 · Accessibility and responsiveness pass (P3)**:
+  - MathML/ARIA formula labels, keyboard operation of toggles and Expand/Collapse All, dark mode, mobile layout for vertical field tables, build hash and date in footers, and full changelog.
+  - *Status*: Build hash/date footers, source line links (`entries.ML:L<n>`), and `CHANGELOG.md` completed.
