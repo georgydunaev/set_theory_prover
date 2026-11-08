@@ -570,13 +570,13 @@ val sSub7 = "\226\130\135";
 val sSub8 = "\226\130\136";
 val sSub9 = "\226\130\137";
 
-(* Small Unicode subscript / modifier letters for dependent conditional if_dep and indexed variables *)
+(* Small Unicode subscript / modifier letters for dependent conditional and indexed variables *)
 val sSub_a = "\226\130\144"; (* ₐ U+2090 *)
-val sSub_d = "\225\181\136"; (* ᵈ U+1D48 *)
+val sSub_d = "d";            (* standard Latin d to avoid spurious superscript U+1D48 *)
 val sSub_e = "\226\130\145"; (* ₑ U+2091 *)
 val sSub_p = "\226\130\154"; (* ₚ U+209A *)
-val sSubDep = sSub_d ^ sSub_e ^ sSub_p; (* ᵈₑₚ *)
-val sIfDep  = "if" ^ sSubDep; (* ifᵈₑₚ *)
+val sSubDep = "_dep";
+val sIfDep  = "if_dep";       (* clean, unambiguous identifier in all formats *)
 val sTe     = "T" ^ sSub_e;   (* Tₑ *)
 val st1     = "t" ^ sSub1;    (* t₁ *)
 val st2     = "t" ^ sSub2;    (* t₂ *)

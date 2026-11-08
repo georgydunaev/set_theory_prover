@@ -61,7 +61,7 @@ fun json_escape s =
     String.translate esc s
   end;
 
-val sIfDep = "if\225\181\136\226\130\145\226\130\154";
+val sIfDep = "if_dep";
 val sTe = "T\226\130\145";
 val st1 = "t\226\130\129";
 val st2 = "t\226\130\130";
@@ -244,12 +244,12 @@ val utf8_operators : (string * string * string * string) list = [
   ("\226\159\168",      "symbols/antiquotation.html", "Left explicit antiquotation / dependent pair angle bracket", "\\langle "),
   ("\226\159\169",      "symbols/antiquotation.html", "Right explicit antiquotation / dependent pair angle bracket", "\\rangle "),
   ("\226\134\170",      "symbols/emb.html", "Canonical Embedding hook-arrow", "\\hookrightarrow"),
-  ("\226\159\183",      "symbols/iff-conn.html", "Variant 1 Formula bi-implication (AST constructor: TpIff, ASCII: <-->)", "\\longleftrightarrow"),
-  ("\226\128\148\226\134\146", "symbols/impl-conn.html", "Variant 1 Formula material implication (AST constructor: TpImpl, ASCII: -->)", "\\longrightarrow"),
-  ("-\226\134\146",     "symbols/impl-conn.html", "Variant 1 Formula material implication (AST constructor: TpImpl, ASCII: -->)", "\\longrightarrow"),
-  ("\226\159\182",      "symbols/impl-conn.html", "Variant 1 Formula material implication (AST constructor: TpImpl, ASCII: -->)", "\\longrightarrow"),
-  ("\226\134\148",      "symbols/type-iff.html", "Variant 2 Type / Logical Equivalence (ASCII: <->)", "\\leftrightarrow"),
-  ("\226\134\146",      "symbols/func-arrow.html", "Variant 2 Function / Type Space Arrow (ASCII: ->)", "\\rightarrow"),
+  ("\226\159\183",      "symbols/iff-conn.html", "Variant 1 Formula bi-implication (AST constructor: TpIff, ASCII: &lt;--&gt;)", "\\longleftrightarrow"),
+  ("\226\128\148\226\134\146", "symbols/impl-conn.html", "Variant 1 Formula material implication (AST constructor: TpImpl, ASCII: --&gt;)", "\\longrightarrow"),
+  ("-\226\134\146",     "symbols/impl-conn.html", "Variant 1 Formula material implication (AST constructor: TpImpl, ASCII: --&gt;)", "\\longrightarrow"),
+  ("\226\159\182",      "symbols/impl-conn.html", "Variant 1 Formula material implication (AST constructor: TpImpl, ASCII: --&gt;)", "\\longrightarrow"),
+  ("\226\134\148",      "symbols/type-iff.html", "Variant 2 Type / Logical Equivalence (ASCII: &lt;-&gt;)", "\\leftrightarrow"),
+  ("\226\134\146",      "symbols/func-arrow.html", "Variant 2 Function / Type Space Arrow (ASCII: -&gt;)", "\\rightarrow"),
   ("\195\151",          "symbols/prod-type.html", "Variant 2 Non-Dependent Product Type (ASCII: *)", "\\times"),
   ("\226\136\167",      "symbols/and-conn.html", "Variant 1 Formula conjunction (AST constructor: TpAnd, ASCII: /\\)", "\\land"),
   ("\226\136\168",      "symbols/or-conn.html", "Variant 1 Formula disjunction (AST constructor: TpOr, ASCII: \\/)", "\\lor"),
@@ -563,6 +563,7 @@ fun to_latex_linked_base base_href s =
                               | #"&" => "\\&"
                               | #"%" => "\\%"
                               | #"#" => "\\#"
+                              | #" " => "~"
                               | _    => String.str c
                         in
                           loop (i + 1) bstack (ltx_char :: acc)
@@ -1140,7 +1141,7 @@ val _ =
       "    }\n" ^
       "  </style>\n" ^
       "</head>\n" ^
-      "<body>\n" ^
+      "<body class=\"mode-unicode\">\n" ^
       "  <header>\n" ^
       "    <div class=\"header-inner\">\n" ^
       "      <nav class=\"nav-bar\">\n" ^

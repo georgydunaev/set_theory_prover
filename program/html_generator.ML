@@ -265,8 +265,8 @@ val word_symbols : (string * string * string * string) list = [
   ("Fresh",          "symbols/fresh-pred.html", "Variable freshness predicate symbol (Fresh)", "\\mathrm{Fresh}"),
   ("Name",           "symbols/name-sort.html", "Syntactic variable-name sort (Name)", "\\mathsf{Name}"),
   ("Bool",           "symbols/bool-sort.html", "Semantic Boolean truth-value type (Bool)", "\\mathsf{Bool}"),
-  ("true",           "symbols/bool-true.html", "Boolean truth value (true : Bool, distinct from formula Verum T / \\top and Unit type)", "\\mathsf{true}"),
-  ("false",          "symbols/bool-false.html", "Boolean falsity value (false : Bool, distinct from formula Falsum F / \\bot and Void type)", "\\mathsf{false}"),
+  ("true",           "symbols/bool-true.html", "Boolean truth value (true : Bool, distinct from formula Verum T / top and Unit type)", "\\mathsf{true}"),
+  ("false",          "symbols/bool-false.html", "Boolean falsity value (false : Bool, distinct from formula Falsum F / bottom and Void type)", "\\mathsf{false}"),
   ("Unit",           "symbols/unit-type.html", "Unit / Singleton Top type in Variant 2 (Unit : Type, Constructor: UUnit / TTop)", "\\mathsf{Unit}"),
   ("Void",           "symbols/void-type.html", "Void / Empty Bottom type in Variant 2 (Void : Type, Constructor: UVoid / TBottom)", "\\mathsf{Void}"),
   ("Prop",           "symbols/prop-sort.html", "Curry-Howard Universe of Propositions (Prop)", "\\mathsf{Prop}"),
@@ -346,20 +346,20 @@ val utf8_operators : (string * string * string * string) list = [
   ("\226\166\132",      "symbols/binder-brackets.html", "Right syntactic binder-variable bracket {| x |} (Constructor: IVariable_t)", "\\rvert\\!\\}"),
   ("\226\166\135",      "symbols/metalevel-brackets.html", "Left metalevel / explicit substitution bracket (|| ... ||)", "\\llparenthesis "),
   ("\226\166\136",      "symbols/metalevel-brackets.html", "Right metalevel / explicit substitution bracket (|| ... ||)", "\\rrparenthesis "),
-  ("\226\128\185",      "symbols/quotation.html", "Left object-language syntactic quotation bracket <phi> (Constructor: HQuote)", "\\langle "),
-  ("\226\128\186",      "symbols/quotation.html", "Right object-language syntactic quotation bracket <phi> (Constructor: HQuote)", "\\rangle "),
+  ("\226\128\185",      "symbols/quotation.html", "Left object-language syntactic quotation bracket &lt;phi&gt; (Constructor: HQuote)", "\\langle "),
+  ("\226\128\186",      "symbols/quotation.html", "Right object-language syntactic quotation bracket &lt;phi&gt; (Constructor: HQuote)", "\\rangle "),
   ("\226\159\168",      "symbols/quotation.html", "Left dependent pair / quotation angle bracket", "\\langle "),
   ("\226\159\169",      "symbols/quotation.html", "Right dependent pair / quotation angle bracket", "\\rangle "),
   ("\226\134\170",      "symbols/emb.html", "Syntactic / semantic theory embedding arrow (Emb)", "\\hookrightarrow"),
-  ("\240\157\159\153",  "symbols/unit-type.html", "Unit / Top type in Variant 2 (ASCII: Unit, LaTeX: \\mathbf{1} / \\top, Constructor: UUnit / TTop)", "\\mathbf{1}"),
-  ("\240\157\159\152",  "symbols/void-type.html", "Void / Empty / Bottom type in Variant 2 (ASCII: Void, LaTeX: \\mathbf{0} / \\bot, Constructor: UVoid / TBottom)", "\\mathbf{0}"),
-  ("\226\159\183",      "symbols/iff-conn.html", "Logical bi-implication / equivalence connective on formulas (Variant 1: <--> / \\longleftrightarrow, Constructor: HP (TpIff ...))", "\\longleftrightarrow"),
-  ("\226\128\148\226\134\146", "symbols/impl-conn.html", "Material implication connective on formulas (Variant 1: --> / \\longrightarrow, Constructor: HP (TpImpl ...))", "\\longrightarrow"),
-  ("-\226\134\146",     "symbols/impl-conn.html", "Material implication connective on formulas (Variant 1: --> / \\longrightarrow, Constructor: HP (TpImpl ...))", "\\longrightarrow"),
-  ("\226\159\182",      "symbols/impl-conn.html", "Material implication connective on formulas (Variant 1: --> / \\longrightarrow, Constructor: HP (TpImpl ...))", "\\longrightarrow"),
-  ("\226\134\148",      "symbols/type-iff.html", "Type-level equivalence / bi-arrow (Variant 2: <-> / \\leftrightarrow, Constructor: TIff)", "\\leftrightarrow"),
-  ("\226\134\146",      "symbols/func-arrow.html", "Function space / type arrow (Variant 2: -> / \\rightarrow, Constructor: TArrow / Pi)", "\\rightarrow"),
-  ("\195\151",          "symbols/prod-type.html", "Binary Cartesian product type in Variant 2 (ASCII: *, LaTeX: \\times, Constructor: UBinaryProduct / TProd)", "\\times"),
+  ("\240\157\159\153",  "symbols/unit-type.html", "Unit / Top type in Variant 2 (ASCII: Unit, LaTeX: 1 / top, Constructor: UUnit / TTop)", "\\mathbf{1}"),
+  ("\240\157\159\152",  "symbols/void-type.html", "Void / Empty / Bottom type in Variant 2 (ASCII: Void, LaTeX: 0 / bottom, Constructor: UVoid / TBottom)", "\\mathbf{0}"),
+  ("\226\159\183",      "symbols/iff-conn.html", "Logical bi-implication / equivalence connective on formulas (Variant 1: &lt;--&gt; / longleftrightarrow, Constructor: HP (TpIff ...))", "\\longleftrightarrow"),
+  ("\226\128\148\226\134\146", "symbols/impl-conn.html", "Material implication connective on formulas (Variant 1: --&gt; / longrightarrow, Constructor: HP (TpImpl ...))", "\\longrightarrow"),
+  ("-\226\134\146",     "symbols/impl-conn.html", "Material implication connective on formulas (Variant 1: --&gt; / longrightarrow, Constructor: HP (TpImpl ...))", "\\longrightarrow"),
+  ("\226\159\182",      "symbols/impl-conn.html", "Material implication connective on formulas (Variant 1: --&gt; / longrightarrow, Constructor: HP (TpImpl ...))", "\\longrightarrow"),
+  ("\226\134\148",      "symbols/type-iff.html", "Type-level equivalence / bi-arrow (Variant 2: &lt;-&gt; / leftrightarrow, Constructor: TIff)", "\\leftrightarrow"),
+  ("\226\134\146",      "symbols/func-arrow.html", "Function space / type arrow (Variant 2: -&gt; / rightarrow, Constructor: TArrow / Pi)", "\\rightarrow"),
+  ("\195\151",          "symbols/prod-type.html", "Binary Cartesian product type in Variant 2 (ASCII: *, LaTeX: times, Constructor: UBinaryProduct / TProd)", "\\times"),
   ("\226\136\167",      "symbols/and-conn.html", "Logical conjunction connective (Constructor: HP (TpAnd ...))", "\\land"),
   ("\226\136\168",      "symbols/or-conn.html", "Logical disjunction connective (Constructor: HP (TpOr ...))", "\\lor"),
   ("\226\138\165",      "symbols/bot-const.html", "Falsum / logical falsity constant (Constructor: HP TpBot)", "\\bot"),
@@ -1176,7 +1176,7 @@ fun to_latex_linked_base base_href raw_s =
                               | #"&" => wrap_plain cur_color "\\&"
                               | #"%" => wrap_plain cur_color "\\%"
                               | #"#" => wrap_plain cur_color "\\#"
-                              | #" " => " "
+                              | #" " => "~"
                               | #"\n" => "\n"
                               | #"\t" => "\t"
                               | _    => wrap_plain cur_color (String.str c)
@@ -1530,7 +1530,7 @@ fun build_section_entries_with_ast (sec_num: int, named_fns: (string * (unit -> 
             val (fm_str, judg_str, sc_str, ast_str) = extract_formula_judgements_side_and_ast (clean_t, #field_data e)
             val comment_str = extract_comment_str (clean_t, #field_opt_comment e)
           in
-            (((num_str, title, status, fm_str, sc_str, comment_str), proof_st), (num_str, ename, judg_str, clean_plain_text ast_str))
+            (((num_str, title, status, fm_str, sc_str, comment_str), proof_st), (num_str, ename, judg_str, clean_plain_text ast_str, ast_str))
             :: loop (idx + 1) rest
           end
   in
@@ -1550,7 +1550,15 @@ val all_kernel_meta = List.map #2 all_kernel_entries_and_asts;
 fun lookup_typed_ast (num_key: string) : string =
   let
     fun find [] = ""
-      | find ((k, _, _, v) :: rest) = if k = num_key then v else find rest
+      | find ((k, _, _, v, _) :: rest) = if k = num_key then v else find rest
+  in
+    find all_kernel_meta
+  end;
+
+fun lookup_typed_ast_raw (num_key: string) : string =
+  let
+    fun find [] = ""
+      | find ((k, _, _, _, raw_v) :: rest) = if k = num_key then raw_v else find rest
   in
     find all_kernel_meta
   end;
@@ -1558,7 +1566,7 @@ fun lookup_typed_ast (num_key: string) : string =
 fun lookup_entry_name (num_key: string) : string =
   let
     fun find [] = "Entry"
-      | find ((k, ename, _, _) :: rest) = if k = num_key then ename else find rest
+      | find ((k, ename, _, _, _) :: rest) = if k = num_key then ename else find rest
   in
     find all_kernel_meta
   end;
@@ -1566,7 +1574,7 @@ fun lookup_entry_name (num_key: string) : string =
 fun lookup_judgements (num_key: string) : string =
   let
     fun find [] = ""
-      | find ((k, _, judg, _) :: rest) = if k = num_key then judg else find rest
+      | find ((k, _, judg, _, _) :: rest) = if k = num_key then judg else find rest
   in
     find all_kernel_meta
   end;
@@ -1574,7 +1582,7 @@ fun lookup_judgements (num_key: string) : string =
 fun lookup_num_by_entry_name (ename_target: string) : string =
   let
     fun find [] = raise Fail ("Build-time error: unknown entry name '" ^ ename_target ^ "'")
-      | find ((k, ename, _, _) :: rest) = if ename = ename_target then k else find rest
+      | find ((k, ename, _, _, _) :: rest) = if ename = ename_target then k else find rest
   in
     find all_kernel_meta
   end;
@@ -1657,7 +1665,7 @@ fun verify_kernel_entries_consistency () =
   let
     fun is_plain_english_alpha s =
       String.size s > 0 andalso List.all Char.isAlpha (String.explode s)
-    fun check_one (((num, title, _, formula, side_cond, _), _), (_, ename, judg_str, c_ast)) =
+    fun check_one (((num, title, _, formula, side_cond, _), _), (_, ename, judg_str, c_ast, _)) =
       let
         val c_num = clean_plain_text num
         val c_title = clean_plain_text title
@@ -1864,7 +1872,11 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
     val html_formula = linkify_unicode_html_base base_href (ansi_to_html formula)
     val latex_formula = to_latex_linked_base base_href formula
     val ansii_formula = linkify_ansii_html_base base_href (ansi_to_html formula)
-    val clean_ast = html_escape (lookup_typed_ast clean_num)
+    val raw_ast = lookup_typed_ast_raw clean_num
+    val clean_ast = clean_plain_text raw_ast
+    val html_ast = linkify_unicode_html_base base_href (ansi_to_html raw_ast)
+    val latex_ast = to_latex_linked_base base_href raw_ast
+    val ansii_ast = linkify_ansii_html_base base_href (ansi_to_html raw_ast)
     val clean_judg = clean_plain_text judg_str
     val html_judg = linkify_unicode_html_base base_href (ansi_to_html judg_str)
     val latex_judg = to_latex_linked_base base_href judg_str
@@ -1880,7 +1892,6 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
     val legacy_cert_href = rel_root ^ "proofs/item-" ^ clean_num ^ ".html"
     val name_href = (if base_href = "" then "" else base_href) ^ "#" ^ ename
     val label_href = (if base_href = "" then "" else base_href) ^ "#" ^ ml_label
-    val html_proof = ansi_to_html proof_status ^ " &middot; <a href=\"" ^ cert_href ^ "\" class=\"sym-link\">Standalone Entry (<code>" ^ ename ^ "</code>) &rarr;</a> &middot; <a href=\"" ^ legacy_cert_href ^ "\" class=\"sym-link\" style=\"font-size:0.78rem;\">(" ^ clean_num ^ ")</a> &middot; <a href=\"" ^ name_href ^ "\" class=\"sym-link\"><code>#" ^ ename ^ "</code></a>"
     val badge0 = "<span class=\"metalevel-badge\" title=\"Metalevel 0 (+0 prefixes meta-theory: object formula)\">0</span>"
     val badge0_scheme = "<span class=\"metalevel-badge\" title=\"Metalevel 0 (+0 prefixes meta-theory: Obelisk scheme of types)\">0</span>"
     val badge1_judg = "<span class=\"metalevel-badge\" title=\"Metalevel 1 (+1 prefix meta-theory: typing judgements)\">1</span>"
@@ -1892,9 +1903,23 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
         "              <th class=\"field-name\">SML Kernel AST</th>\n" ^
         "              <td class=\"field-value proof-cell\"><code>" ^ html_escape prf_ctor ^ "</code></td>\n" ^
         "            </tr>\n" ^
-        "            <tr>\n" ^
-        "              <th class=\"field-name\">Scheme of Types</th>\n" ^
-        "              <td class=\"field-value proof-cell\">" ^ badge0_scheme ^ "<code>" ^ clean_ast ^ "</code></td>\n" ^
+        "            <tr class=\"row-scheme row-unicode\">\n" ^
+        "              <th class=\"field-name\">Scheme of Types (Unicode)</th>\n" ^
+        "              <td class=\"field-value formula-cell\">\n" ^
+        "                <div class=\"formula-unicode\">" ^ badge0_scheme ^ html_ast ^ "</div>\n" ^
+        "              </td>\n" ^
+        "            </tr>\n" ^
+        "            <tr class=\"row-scheme row-latex\">\n" ^
+        "              <th class=\"field-name\">Scheme of Types (LaTeX)</th>\n" ^
+        "              <td class=\"field-value formula-cell\">\n" ^
+        "                <div class=\"formula-latex\">" ^ badge0_scheme ^ "\\(" ^ latex_ast ^ "\\)</div>\n" ^
+        "              </td>\n" ^
+        "            </tr>\n" ^
+        "            <tr class=\"row-scheme row-ansii\">\n" ^
+        "              <th class=\"field-name\">Scheme of Types (ANSII)</th>\n" ^
+        "              <td class=\"field-value formula-cell\">\n" ^
+        "                <div class=\"formula-ansii\">" ^ badge0_scheme ^ ansii_ast ^ "</div>\n" ^
+        "              </td>\n" ^
         "            </tr>\n"
     val judg_row =
       if clean_judg = "" then ""
@@ -1985,7 +2010,11 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
     comment_row ^
     "            <tr>\n" ^
     "              <th class=\"field-name\">Verification</th>\n" ^
-    "              <td class=\"field-value proof-cell\">" ^ html_proof ^ "</td>\n" ^
+    "              <td class=\"field-value proof-cell\">" ^ ansi_to_html proof_status ^ "</td>\n" ^
+    "            </tr>\n" ^
+    "            <tr>\n" ^
+    "              <th class=\"field-name\">Standalone Page</th>\n" ^
+    "              <td class=\"field-value\"><a href=\"" ^ cert_href ^ "\" class=\"sym-link\"><code>" ^ ename ^ "</code> (" ^ clean_num ^ ")</a></td>\n" ^
     "            </tr>\n" ^
     "            </tbody>\n" ^
     "          </table>\n" ^
@@ -2368,6 +2397,7 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "    body.hide-latex .row-latex, body.hide-latex .formula-latex { display: none !important; }\n" ^
 "    body.hide-unicode .row-unicode, body.hide-unicode .formula-unicode { display: none !important; }\n" ^
 "    body.hide-ansii .row-ansii, body.hide-ansii .formula-ansii { display: none !important; }\n" ^
+"    body.hide-schemata .row-scheme { display: none !important; }\n" ^
 "    .metalevel-badge {\n" ^
 "      display: inline-block;\n" ^
 "      font-size: 0.68rem;\n" ^
@@ -2386,7 +2416,7 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "  </style>\n" ^
 "  <script src=\"" ^ rel_root ^ "../js/proof_tree_collapse.js\" defer></script>\n" ^
 "</head>\n" ^
-"<body>\n" ^
+"<body class=\"mode-unicode\">\n" ^
 "  <header>\n" ^
 "    <div class=\"header-inner\">\n" ^
 "      <nav class=\"nav-bar\">\n" ^
@@ -2409,6 +2439,7 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "          <button id=\"btn-hide-latex\" class=\"toggle-btn\" onclick=\"toggleFormatHide('latex')\">Hide LaTeX</button>\n" ^
 "          <button id=\"btn-hide-unicode\" class=\"toggle-btn\" onclick=\"toggleFormatHide('unicode')\">Hide Unicode</button>\n" ^
 "          <button id=\"btn-hide-ansii\" class=\"toggle-btn\" onclick=\"toggleFormatHide('ansii')\">Hide ANSII</button>\n" ^
+"          <button id=\"btn-hide-schemata\" class=\"toggle-btn\" onclick=\"toggleSchemataHide()\">Hide Schemata of Types</button>\n" ^
 "        </div>\n" ^
 "        <div class=\"control-group\">\n" ^
 "          <span class=\"control-label\">Proof Trees:</span>\n" ^
@@ -2450,6 +2481,11 @@ val html_footer =
 "      if (fmt === 'latex' && !isHidden && window.MathJax && window.MathJax.typesetPromise) {\n" ^
 "        window.MathJax.typesetPromise();\n" ^
 "      }\n" ^
+"    }\n" ^
+"    function toggleSchemataHide() {\n" ^
+"      var isHidden = document.body.classList.toggle('hide-schemata');\n" ^
+"      var btn = document.getElementById('btn-hide-schemata');\n" ^
+"      if (btn) btn.classList.toggle('active', isHidden);\n" ^
 "    }\n" ^
 "  </script>\n" ^
 "</body>\n" ^
@@ -2671,7 +2707,7 @@ fun render_symbols_page () =
     val rows = List.map render_sym_row (number_tagged 1 tagged_all)
     val hdr = make_html_header (
       "Obelisk Proof Assistant &mdash; Symbols, Types &amp; Variables Architecture",
-      "Features 3 Dedicated Multi-Column Tables (<a href=\"#symbols-table\" style=\"color: #38bdf8;\">1. Symbols</a> &middot; <a href=\"#types-table\" style=\"color: #38bdf8;\">2. Types</a> &middot; <a href=\"#variables-table\" style=\"color: #38bdf8;\">3. Variables</a>) + Complete Token Registry (" ^ Int.toString (List.length tagged_all) ^ " entries) + <a href=\"symbols/index.html\" style=\"color: #38bdf8;\">" ^ personal_sym_count_str ^ " Personal Symbol Reference Pages &rarr;</a>.",
+      "Features 3 Dedicated Multi-Column Tables (<a href=\"#symbols-table\" style=\"color: #38bdf8;\">1. Symbols</a> &middot; <a href=\"#types-table\" style=\"color: #38bdf8;\">2. Types</a> &middot; <a href=\"#variables-table\" style=\"color: #38bdf8;\">3. Variables</a>) + Complete Token Registry (" ^ Int.toString (List.length tagged_all) ^ " entries) + <a href=\"symbols/index.html\" style=\"color: #38bdf8;\">" ^ personal_sym_count_str ^ " Personal Symbol Reference Pages</a>.",
       "",
       false
     )
@@ -2917,7 +2953,7 @@ val _ =
         val row_html = render_entry_row_base "../manual.html" e
         val item_hdr = make_html_header (
           ename ^ " (" ^ clean_num ^ ", " ^ clean_status ^ "): " ^ clean_title,
-          "Standalone kernel entity record from " ^ sec_title ^ " &mdash; <a href=\"../manual.html#" ^ ename ^ "\" style=\"color: #38bdf8;\">View in Complete Entity Database (<code>#" ^ ename ^ "</code>) &rarr;</a>",
+          "Standalone kernel entity record from " ^ sec_title ^ " &mdash; <a href=\"../manual.html#" ^ ename ^ "\" style=\"color: #38bdf8;\">View in Complete Entity Database (<code>#" ^ ename ^ "</code>)</a>",
           "../",
           false
         )

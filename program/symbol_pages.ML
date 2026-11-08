@@ -1606,7 +1606,7 @@ fun render_personal_symbol_page (slug, sym_uni, sym_ltx, raw_title, category, si
     val (sub_theory_label, col_theory_label) = symbol_page_theory_info (slug, title, category)
     val hdr = make_html_header (
       "Symbol Reference: " ^ html_escape sym_uni ^ " &mdash; " ^ title,
-      sub_theory_label ^ " (Morse-Kelley + Tarski + Dunaev) &mdash; <a href=\"index.html\" style=\"color: #38bdf8;\">All Personal Symbol Pages &rarr;</a> | <a href=\"../symbols.html\" style=\"color: #38bdf8;\">Full Symbol Registry &rarr;</a>",
+      sub_theory_label ^ " (Morse-Kelley + Tarski + Dunaev) &mdash; <a href=\"index.html\" style=\"color: #38bdf8;\">All Personal Symbol Pages</a> | <a href=\"../symbols.html\" style=\"color: #38bdf8;\">Full Symbol Registry</a>",
       "../",
       false
     )
@@ -2015,7 +2015,7 @@ fun render_three_structured_tables () =
       "            </td>\n" ^
       "            <td class=\"external-entity\"><span class=\"badge badge-def\">" ^ kind ^ "</span></td>\n" ^
       "            <td class=\"external-entity\"><code>" ^ html_escape mtype ^ "</code></td>\n" ^
-      "            <td class=\"external-entity\">" ^ expl ^ " (<a href=\"" ^ ppage ^ "\" class=\"sym-link\">Personal Page &rarr;</a>)</td>\n" ^
+      "            <td class=\"external-entity\">" ^ expl ^ " (<a href=\"" ^ ppage ^ "\" class=\"sym-link\">Personal Page</a>)</td>\n" ^
       "            <td class=\"external-entity\">" ^ render_link_chips def_links ^ "</td>\n" ^
       "          </tr>\n"
       end
@@ -2031,7 +2031,7 @@ fun render_three_structured_tables () =
       "              <div class=\"formula-latex\">\\(\\href{" ^ ppage ^ "}{" ^ ty_l ^ "}\\)</div>\n" ^
       "              <div class=\"formula-ansii\"><a href=\"" ^ ppage ^ "\" class=\"sym-link\"><code>" ^ html_escape ty_a ^ "</code></a></div>\n" ^
       "            </td>\n" ^
-      "            <td class=\"external-entity\"><code>" ^ html_escape mtype ^ "</code> (<a href=\"" ^ ppage ^ "\" class=\"sym-link\">Page &rarr;</a>)</td>\n" ^
+      "            <td class=\"external-entity\"><code>" ^ html_escape mtype ^ "</code> (<a href=\"" ^ ppage ^ "\" class=\"sym-link\">Symbol Page</a>)</td>\n" ^
       "            <td class=\"external-entity\">" ^ render_link_chips form_l ^ "</td>\n" ^
       "            <td class=\"external-entity\">" ^ render_link_chips intro_l ^ "</td>\n" ^
       "            <td class=\"external-entity\">" ^ render_link_chips elim_l ^ "</td>\n" ^
@@ -2053,7 +2053,7 @@ fun render_three_structured_tables () =
       "            </td>\n" ^
       "            <td class=\"external-entity\"><span class=\"badge badge-thm\">" ^ cat ^ "</span></td>\n" ^
       "            <td class=\"external-entity\"><code>" ^ html_escape mtype ^ "</code></td>\n" ^
-      "            <td class=\"external-entity\">" ^ expl ^ " (<a href=\"" ^ ppage ^ "\" class=\"sym-link\">Page &rarr;</a>)</td>\n" ^
+      "            <td class=\"external-entity\">" ^ expl ^ " (<a href=\"" ^ ppage ^ "\" class=\"sym-link\">Symbol Page</a>)</td>\n" ^
       "            <td class=\"external-entity\">" ^ render_link_chips use_links ^ "</td>\n" ^
       "          </tr>\n"
       end
