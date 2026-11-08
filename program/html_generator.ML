@@ -1199,8 +1199,53 @@ fun match_non_link_latex s i [] = NONE
 
 fun to_latex_linked_base base_href raw_s =
   let
-    val s = clean_plain_text raw_s
+    val s = raw_s
     val len = String.size s
+    fun match_prefix pref i =
+      let val plen = String.size pref
+      in i + plen <= len andalso String.substring(s, i, plen) = pref end
+    val latex_color_codes = [
+      ("\027[1;30m", "#94a3b8"),
+      ("\027[1;31m", "#f87171"),
+      ("\027[1;32m", "#4ade80"),
+      ("\027[1;33m", "#fbbf24"),
+      ("\027[1;34m", "#60a5fa"),
+      ("\027[1;35m", "#e879f9"),
+      ("\027[1;36m", "#22d3ee"),
+      ("\027[1;37m", "#ffffff"),
+      ("\027[0;30m", "#94a3b8"),
+      ("\027[0;31m", "#fca5a5"),
+      ("\027[0;32m", "#86efac"),
+      ("\027[0;33m", "#fde047"),
+      ("\027[0;34m", "#93c5fd"),
+      ("\027[0;35m", "#f0abfc"),
+      ("\027[0;36m", "#67e8f9"),
+      ("\027[0;37m", "#f8fafc"),
+      ("\027[0;90m", "#94a3b8"),
+      ("\027[0;91m", "#fca5a5"),
+      ("\027[0;92m", "#86efac"),
+      ("\027[0;93m", "#fef08a"),
+      ("\027[0;94m", "#93c5fd"),
+      ("\027[0;95m", "#f0abfc"),
+      ("\027[0;96m", "#a5f3fc"),
+      ("\027[0;97m", "#f8fafc"),
+      ("\027[1;90m", "#94a3b8"),
+      ("\027[1;91m", "#f87171"),
+      ("\027[1;92m", "#4ade80"),
+      ("\027[1;93m", "#fbbf24"),
+      ("\027[1;94m", "#60a5fa"),
+      ("\027[1;95m", "#e879f9"),
+      ("\027[1;96m", "#22d3ee"),
+      ("\027[1;97m", "#ffffff")
+    ]
+    fun find_color_code i [] = NONE
+      | find_color_code i ((code, hex) :: rest) =
+          if match_prefix code i then SOME (String.size code, hex)
+          else find_color_code i rest
+    fun skip_esc i =
+      if i >= len then i
+      else if String.sub(s, i) = #"m" then i + 1
+      else skip_esc (i + 1)
     fun read_ident j =
       if j >= len then j
       else
@@ -1209,12 +1254,27 @@ fun to_latex_linked_base base_href raw_s =
           if Char.isAlphaNum c orelse c = #"_" then read_ident (j + 1)
           else j
         end
-    fun wrap_href href ltx =
-      "\\href{" ^ resolve_sym_href base_href href ^ "}{" ^ ltx ^ "} "
-    fun loop i bstack sstack acc =
+    fun wrap_href cur_color href ltx =
+      let val url = resolve_sym_href base_href href
+      in
+        case cur_color of
+            SOME hex => "{\\color{" ^ hex ^ "}\\href{" ^ url ^ "}{" ^ ltx ^ "}} "
+          | NONE     => "\\href{" ^ url ^ "}{" ^ ltx ^ "} "
+      end
+    fun wrap_plain cur_color ltx =
+      case cur_color of
+          SOME hex => "{\\color{" ^ hex ^ "}" ^ ltx ^ "}"
+        | NONE     => ltx
+    fun loop i bstack sstack cur_color acc =
       if i >= len then String.concat (List.rev acc)
+      else if match_prefix "\027[0m" i then
+        loop (i + 4) bstack sstack NONE acc
+      else if String.sub(s, i) = #"\027" then
+        (case find_color_code i latex_color_codes of
+             SOME (clen, hex) => loop (i + clen) bstack sstack (SOME hex) acc
+           | NONE => loop (skip_esc (i + 1)) bstack sstack cur_color acc)
       else if String.sub(s, i) = #"\r" then
-        loop (i + 1) bstack sstack acc
+        loop (i + 1) bstack sstack cur_color acc
       else
         let val c = String.sub(s, i)
         in
@@ -1223,7 +1283,7 @@ fun to_latex_linked_base base_href raw_s =
               val bkind = scan_brace_kind s (i + 1) len 0 false false
               val (href, _, open_ltx, _, _) = brace_kind_meta bkind
             in
-              loop (i + 1) (bkind :: bstack) sstack (wrap_href href open_ltx :: acc)
+              loop (i + 1) (bkind :: bstack) sstack cur_color (wrap_href cur_color href open_ltx :: acc)
             end
           else if c = #"}" then
             let
@@ -1233,7 +1293,7 @@ fun to_latex_linked_base base_href raw_s =
                   | [] => (BraceComprehension, [])
               val (href, _, _, _, close_ltx) = brace_kind_meta bkind
             in
-              loop (i + 1) rest_stack sstack (wrap_href href close_ltx :: acc)
+              loop (i + 1) rest_stack sstack cur_color (wrap_href cur_color href close_ltx :: acc)
             end
           else if c = #"|" then
             let
@@ -1242,17 +1302,17 @@ fun to_latex_linked_base base_href raw_s =
                     BraceComprehension :: _ => ("symbols/class-comprehension.html", " \\mid ")
                   | _ => ("symbols/card-op.html", " \\mid ")
             in
-              loop (i + 1) bstack sstack (wrap_href href bar_ltx :: acc)
+              loop (i + 1) bstack sstack cur_color (wrap_href cur_color href bar_ltx :: acc)
             end
           else if c = #"[" andalso i + 1 < len andalso String.sub(s, i + 1) = #"]" then
-            loop (i + 2) bstack sstack (wrap_href "symbols/empty-list-const.html" "[\\,]" :: acc)
+            loop (i + 2) bstack sstack cur_color (wrap_href cur_color "symbols/empty-list-const.html" "[\\,]" :: acc)
           else if c = #"[" then
             let
               val is_img = check_is_image s i
               val skind = scan_square_kind s (i + 1) len 0 false false false is_img
               val (href, _, open_ltx, _, _) = square_kind_meta skind
             in
-              loop (i + 1) bstack (skind :: sstack) (wrap_href href open_ltx :: acc)
+              loop (i + 1) bstack (skind :: sstack) cur_color (wrap_href cur_color href open_ltx :: acc)
             end
           else if c = #"]" then
             let
@@ -1262,53 +1322,53 @@ fun to_latex_linked_base base_href raw_s =
                   | [] => (SquareDelim, [])
               val (href, _, _, _, close_ltx) = square_kind_meta skind
             in
-              loop (i + 1) bstack rest_sstack (wrap_href href close_ltx :: acc)
+              loop (i + 1) bstack rest_sstack cur_color (wrap_href cur_color href close_ltx :: acc)
             end
           else if Char.isAlpha c orelse c = #"_" then
             case match_hyphenated s i hyphenated_words of
                 SOME (hlen, hw) =>
                   (case lookup_word_symbol hw of
-                       SOME (href, _, ltx) => loop (i + hlen) bstack sstack (wrap_href href ltx :: acc)
-                     | NONE => loop (i + hlen) bstack sstack (hw :: acc))
+                       SOME (href, _, ltx) => loop (i + hlen) bstack sstack cur_color (wrap_href cur_color href ltx :: acc)
+                     | NONE => loop (i + hlen) bstack sstack cur_color (wrap_plain cur_color hw :: acc))
               | NONE =>
                   let
                     val next_i = read_ident (i + 1)
                     val word = String.substring(s, i, next_i - i)
                   in
                     case lookup_word_symbol word of
-                        SOME (href, _, ltx) => loop next_i bstack sstack (wrap_href href ltx :: acc)
+                        SOME (href, _, ltx) => loop next_i bstack sstack cur_color (wrap_href cur_color href ltx :: acc)
                       | NONE =>
                           let val escaped_word = str_replace "_" "\\_" word
-                          in loop next_i bstack sstack (escaped_word :: acc) end
+                          in loop next_i bstack sstack cur_color (wrap_plain cur_color escaped_word :: acc) end
                   end
           else
             case match_non_link_latex s i utf8_non_link_latex of
-                SOME (plen, ltx) => loop (i + plen) bstack sstack (ltx :: acc)
+                SOME (plen, ltx) => loop (i + plen) bstack sstack cur_color (wrap_plain cur_color ltx :: acc)
               | NONE =>
                   case match_prefix_list s i utf8_operators of
                       SOME (plen, _, href, _, ltx) =>
-                        loop (i + plen) bstack sstack (wrap_href href ltx :: acc)
+                        loop (i + plen) bstack sstack cur_color (wrap_href cur_color href ltx :: acc)
                     | NONE =>
                         let
                           val ltx_char =
                             case c of
-                                #"{" => "\\{"
-                              | #"}" => "\\}"
-                              | #"_" => "\\_"
-                              | #"|" => " \\mid "
-                              | #"&" => "\\&"
-                              | #"%" => "\\%"
-                              | #"#" => "\\#"
+                                #"{" => wrap_plain cur_color "\\{"
+                              | #"}" => wrap_plain cur_color "\\}"
+                              | #"_" => wrap_plain cur_color "\\_"
+                              | #"|" => wrap_plain cur_color " \\mid "
+                              | #"&" => wrap_plain cur_color "\\&"
+                              | #"%" => wrap_plain cur_color "\\%"
+                              | #"#" => wrap_plain cur_color "\\#"
                               | #" " => "~"
                               | #"\n" => "\n"
                               | #"\t" => "\t"
-                              | _    => String.str c
+                              | _    => wrap_plain cur_color (String.str c)
                         in
-                          loop (i + 1) bstack sstack (ltx_char :: acc)
+                          loop (i + 1) bstack sstack cur_color (ltx_char :: acc)
                         end
         end
   in
-    loop 0 [] [] []
+    loop 0 [] [] NONE []
   end;
 
 val to_latex_linked = to_latex_linked_base "";
@@ -2370,11 +2430,15 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "      background: var(--bg-secondary);\n" ^
 "      border: 1px solid var(--border-color);\n" ^
 "      border-radius: 0.75rem;\n" ^
-"      overflow-x: auto;\n" ^
+"      overflow-x: hidden;\n" ^
+"      max-width: 100%;\n" ^
+"      width: 100%;\n" ^
 "    }\n" ^
 "    /* External Section Table: 2 Columns (Num | Internal Vertical Table) */\n" ^
 "    .section-external-table {\n" ^
 "      width: 100%;\n" ^
+"      max-width: 100%;\n" ^
+"      table-layout: fixed;\n" ^
 "      border-collapse: collapse;\n" ^
 "      text-align: left;\n" ^
 "    }\n" ^
@@ -2433,6 +2497,8 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "    /* Internal Entity Table: Vertically Organized (Field Name | Field Value) */\n" ^
 "    .internal-entity-table {\n" ^
 "      width: 100%;\n" ^
+"      max-width: 100%;\n" ^
+"      table-layout: fixed;\n" ^
 "      border-collapse: collapse;\n" ^
 "    }\n" ^
 "    .internal-entity-table tr {\n" ^
@@ -2442,7 +2508,10 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "      border-bottom: none;\n" ^
 "    }\n" ^
 "    .internal-entity-table th.field-name {\n" ^
-"      width: 165px;\n" ^
+"      width: 150px;\n" ^
+"      min-width: 150px;\n" ^
+"      max-width: 150px;\n" ^
+"      word-break: normal;\n" ^
 "      padding: 0.6rem 1rem;\n" ^
 "      background: rgba(30, 41, 59, 0.45);\n" ^
 "      color: var(--text-secondary);\n" ^
@@ -2454,6 +2523,11 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "      vertical-align: middle;\n" ^
 "    }\n" ^
 "    .internal-entity-table td.field-value {\n" ^
+"      width: calc(100% - 150px);\n" ^
+"      max-width: calc(100% - 150px);\n" ^
+"      word-break: break-word;\n" ^
+"      overflow-wrap: anywhere;\n" ^
+"      white-space: normal;\n" ^
 "      padding: 0.65rem 1rem;\n" ^
 "      vertical-align: middle;\n" ^
 "    }\n" ^
@@ -2465,7 +2539,10 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "    .formula-cell {\n" ^
 "      font-family: 'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', monospace;\n" ^
 "      font-size: 0.96rem;\n" ^
-"      overflow-x: auto;\n" ^
+"      overflow-wrap: anywhere !important;\n" ^
+"      word-break: break-word !important;\n" ^
+"      white-space: normal !important;\n" ^
+"      max-width: 100% !important;\n" ^
 "    }\n" ^
 "    .proof-cell {\n" ^
 "      font-family: 'JetBrains Mono', 'Fira Code', monospace;\n" ^
@@ -2522,28 +2599,15 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "    .ansi-bold-white { color: #ffffff; font-weight: 700; }\n" ^
 "    .ansi-bg-blue { background-color: rgba(37, 99, 235, 0.35); padding: 0 0.2rem; border-radius: 0.2rem; }\n" ^
 "    /* Formula Display: Show All 3 Notations (LaTeX, Unicode, ANSII) by Default; Hide via Toggle Buttons */\n" ^
-"    .formula-unicode { display: block; }\n" ^
-"    .formula-latex { display: block; font-size: 1.05rem; }\n" ^
-"    .formula-ansii { display: block; }\n" ^
+"    .formula-unicode { display: block; overflow-wrap: anywhere !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }\n" ^
+"    .formula-latex { display: block; font-size: 1.05rem; overflow-wrap: anywhere !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }\n" ^
+"    .formula-ansii { display: block; overflow-wrap: anywhere !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }\n" ^
+"    .formula-latex mjx-container, .formula-latex mjx-container > mjx-math { white-space: normal !important; overflow-wrap: anywhere !important; display: inline !important; }\n" ^
 "    body.hide-latex .row-latex, body.hide-latex .formula-latex { display: none !important; }\n" ^
 "    body.hide-unicode .row-unicode, body.hide-unicode .formula-unicode { display: none !important; }\n" ^
 "    body.hide-ansii .row-ansii, body.hide-ansii .formula-ansii { display: none !important; }\n" ^
 "    body.hide-schemata .row-scheme { display: none !important; }\n" ^
-"    .metalevel-badge {\n" ^
-"      display: inline-block;\n" ^
-"      font-size: 0.68rem;\n" ^
-"      font-weight: 700;\n" ^
-"      font-family: 'JetBrains Mono', 'Fira Code', monospace;\n" ^
-"      color: #fde047;\n" ^
-"      background: rgba(250, 204, 21, 0.14);\n" ^
-"      border: 1px solid rgba(250, 204, 21, 0.45);\n" ^
-"      border-radius: 4px;\n" ^
-"      padding: 0.05rem 0.32rem;\n" ^
-"      margin-right: 0.45rem;\n" ^
-"      vertical-align: middle;\n" ^
-"      line-height: 1.2;\n" ^
-"      cursor: help;\n" ^
-"    }\n" ^
+"    .metalevel-badge { display: none !important; }\n" ^
 "  </style>\n" ^
 "  <script src=\"" ^ rel_root ^ "../js/proof_tree_collapse.js\" defer></script>\n" ^
 "</head>\n" ^

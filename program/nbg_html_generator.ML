@@ -1063,9 +1063,9 @@ val _ =
       "    .section-desc { color: var(--text-secondary); margin: 0 0 1rem 0; font-size: 0.92rem; }\n" ^
       "    .table-container {\n" ^
       "      background: var(--bg-secondary); border: 1px solid var(--border-color);\n" ^
-      "      border-radius: 0.75rem; overflow-x: auto;\n" ^
+      "      border-radius: 0.75rem; overflow-x: hidden; max-width: 100%; width: 100%;\n" ^
       "    }\n" ^
-      "    .section-external-table { width: 100%; border-collapse: collapse; text-align: left; }\n" ^
+      "    .section-external-table { width: 100%; max-width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left; }\n" ^
       "    .section-external-table > thead > tr > th {\n" ^
       "      background: var(--bg-card); color: var(--text-secondary); font-weight: 700;\n" ^
       "      font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;\n" ^
@@ -1089,18 +1089,27 @@ val _ =
       "      border-radius: 4px; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.25);\n" ^
       "    }\n" ^
       "    .external-entity { padding: 0; vertical-align: top; }\n" ^
-      "    .internal-entity-table { width: 100%; border-collapse: collapse; }\n" ^
+      "    .internal-entity-table { width: 100%; max-width: 100%; table-layout: fixed; border-collapse: collapse; }\n" ^
       "    .internal-entity-table tr { border-bottom: 1px solid rgba(51, 65, 85, 0.6); }\n" ^
       "    .internal-entity-table tr:last-child { border-bottom: none; }\n" ^
       "    .internal-entity-table th.field-name {\n" ^
-      "      width: 165px; padding: 0.6rem 1rem; background: rgba(30, 41, 59, 0.45);\n" ^
+      "      width: 150px; min-width: 150px; max-width: 150px; word-break: normal;\n" ^
+      "      padding: 0.6rem 1rem; background: rgba(30, 41, 59, 0.45);\n" ^
       "      color: var(--text-secondary); font-size: 0.78rem; font-weight: 700;\n" ^
       "      text-transform: uppercase; letter-spacing: 0.04em;\n" ^
       "      border-right: 1px solid rgba(51, 65, 85, 0.6); vertical-align: middle;\n" ^
       "    }\n" ^
-      "    .internal-entity-table td.field-value { padding: 0.65rem 1rem; vertical-align: middle; }\n" ^
+      "    .internal-entity-table td.field-value {\n" ^
+      "      width: calc(100% - 150px); max-width: calc(100% - 150px);\n" ^
+      "      word-break: break-word; overflow-wrap: anywhere; white-space: normal;\n" ^
+      "      padding: 0.65rem 1rem; vertical-align: middle;\n" ^
+      "    }\n" ^
       "    .entry-title-cell { font-weight: 600; color: #f8fafc; font-size: 0.98rem; }\n" ^
-      "    .formula-cell { font-family: 'JetBrains Mono', monospace; font-size: 0.95rem; overflow-x: auto; }\n" ^
+      "    .formula-cell {\n" ^
+      "      font-family: 'JetBrains Mono', monospace; font-size: 0.95rem;\n" ^
+      "      overflow-wrap: anywhere !important; word-break: break-word !important;\n" ^
+      "      white-space: normal !important; max-width: 100% !important;\n" ^
+      "    }\n" ^
       "    .proof-cell { font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; color: #cbd5e1; }\n" ^
       "    .badge {\n" ^
       "      display: inline-block; padding: 0.2rem 0.6rem; border-radius: 9999px;\n" ^
@@ -1125,29 +1134,16 @@ val _ =
       "    a.sym-link:hover, .formula-latex a:hover, mjx-container a:hover {\n" ^
       "      background: rgba(56, 189, 248, 0.22); text-decoration-style: solid; text-decoration-color: #38bdf8;\n" ^
       "    }\n" ^
-      "    .formula-unicode { display: block; }\n" ^
-      "    .formula-latex { display: block; font-size: 1.05rem; }\n" ^
-      "    .formula-ansii { display: block; font-family: 'JetBrains Mono', 'Fira Code', monospace; font-size: 0.92rem; color: #cbd5e1; }\n" ^
+      "    .formula-unicode { display: block; overflow-wrap: anywhere !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }\n" ^
+      "    .formula-latex { display: block; font-size: 1.05rem; overflow-wrap: anywhere !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }\n" ^
+      "    .formula-ansii { display: block; font-family: 'JetBrains Mono', 'Fira Code', monospace; font-size: 0.92rem; color: #cbd5e1; overflow-wrap: anywhere !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }\n" ^
+      "    .formula-latex mjx-container, .formula-latex mjx-container > mjx-math { white-space: normal !important; overflow-wrap: anywhere !important; display: inline !important; }\n" ^
       "    body.hide-latex .row-latex, body.hide-latex .formula-latex { display: none !important; }\n" ^
       "    body.hide-unicode .row-unicode, body.hide-unicode .formula-unicode { display: none !important; }\n" ^
       "    body.hide-ansii .row-ansii, body.hide-ansii .formula-ansii { display: none !important; }\n" ^
       "    body.mode-unicode .formula-unicode { display: block; }\n" ^
       "    body.mode-latex .formula-latex { display: block; font-size: 1.05rem; }\n" ^
-      "    .metalevel-badge {\n" ^
-      "      display: inline-block;\n" ^
-      "      font-size: 0.68rem;\n" ^
-      "      font-weight: 700;\n" ^
-      "      font-family: 'JetBrains Mono', 'Fira Code', monospace;\n" ^
-      "      color: #fde047;\n" ^
-      "      background: rgba(250, 204, 21, 0.14);\n" ^
-      "      border: 1px solid rgba(250, 204, 21, 0.45);\n" ^
-      "      border-radius: 4px;\n" ^
-      "      padding: 0.05rem 0.32rem;\n" ^
-      "      margin-right: 0.45rem;\n" ^
-      "      vertical-align: middle;\n" ^
-      "      line-height: 1.2;\n" ^
-      "      cursor: help;\n" ^
-      "    }\n" ^
+      "    .metalevel-badge { display: none !important; }\n" ^
       "  </style>\n" ^
       "</head>\n" ^
       "<body class=\"mode-unicode\">\n" ^
