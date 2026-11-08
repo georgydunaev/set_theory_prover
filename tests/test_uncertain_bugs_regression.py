@@ -251,11 +251,11 @@ val _ = print ("CONEC_STR=" ^ s_conec ^ "\\n");
         self.assertIn("[(x:Class.Expression)/‹z›]", clean_out)
         self.assertNotIn("[(q:Class", clean_out)
         self.assertIn("INST_STR=", clean_out)
-        self.assertIn("(∀(⦃v⦄:⟦A⟧)⟦𝛗⟧)⟶(let ⟦v⟧ = ⟦t⟧ in ⟦𝛗⟧)", clean_out)
+        self.assertIn("(∀(⦃v⦄:⟦A⟧)⟦𝛗⟧)-→(let ⟦v⟧ = ⟦t⟧ in ⟦𝛗⟧)", clean_out)
         self.assertIn("GEN_STR=", clean_out)
         self.assertIn("¬Ctx.IFV(v,Γ)", clean_out)
         self.assertIn("CONEC_STR=", clean_out)
-        self.assertIn("(𝘍,[]⊢‹𝘍,Γ⊢𝛗›)⟶(𝘍,Γ⊢𝛗)", clean_out)
+        self.assertIn("(𝘍,[]⊢‹𝘍,Γ⊢𝛗›)-→(𝘍,Γ⊢𝛗)", clean_out)
 
         sml_vt = f"""
 PolyML.use "{REPO_ROOT / 'dist' / 'obelisk_unfolded.ML'}";

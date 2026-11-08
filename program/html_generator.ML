@@ -354,6 +354,7 @@ val utf8_operators : (string * string * string * string) list = [
   ("\240\157\159\153",  "symbols/unit-type.html", "Unit / Top type in Variant 2 (ASCII: Unit, LaTeX: \\mathbf{1} / \\top, Constructor: UUnit / TTop)", "\\mathbf{1}"),
   ("\240\157\159\152",  "symbols/void-type.html", "Void / Empty / Bottom type in Variant 2 (ASCII: Void, LaTeX: \\mathbf{0} / \\bot, Constructor: UVoid / TBottom)", "\\mathbf{0}"),
   ("\226\159\183",      "symbols/iff-conn.html", "Logical bi-implication / equivalence connective on formulas (Variant 1: <--> / \\longleftrightarrow, Constructor: HP (TpIff ...))", "\\longleftrightarrow"),
+  ("-\226\134\146",     "symbols/impl-conn.html", "Material implication connective on formulas (Variant 1: --> / \\longrightarrow, Constructor: HP (TpImpl ...))", "\\longrightarrow"),
   ("\226\159\182",      "symbols/impl-conn.html", "Material implication connective on formulas (Variant 1: --> / \\longrightarrow, Constructor: HP (TpImpl ...))", "\\longrightarrow"),
   ("\226\134\148",      "symbols/type-iff.html", "Type-level equivalence / bi-arrow (Variant 2: <-> / \\leftrightarrow, Constructor: TIff)", "\\leftrightarrow"),
   ("\226\134\146",      "symbols/func-arrow.html", "Function space / type arrow (Variant 2: -> / \\rightarrow, Constructor: TArrow / Pi)", "\\rightarrow"),
@@ -720,8 +721,53 @@ fun match_non_link_latex s i [] = NONE
 
 fun to_latex_linked_base base_href raw_s =
   let
-    val s = clean_plain_text raw_s
+    val s = raw_s
     val len = String.size s
+    fun match_prefix pref i =
+      let val plen = String.size pref
+      in i + plen <= len andalso String.substring(s, i, plen) = pref end
+    val latex_color_codes = [
+      ("\027[1;30m", "#94a3b8"),
+      ("\027[1;31m", "#f87171"),
+      ("\027[1;32m", "#4ade80"),
+      ("\027[1;33m", "#fbbf24"),
+      ("\027[1;34m", "#60a5fa"),
+      ("\027[1;35m", "#e879f9"),
+      ("\027[1;36m", "#22d3ee"),
+      ("\027[1;37m", "#ffffff"),
+      ("\027[0;30m", "#94a3b8"),
+      ("\027[0;31m", "#fca5a5"),
+      ("\027[0;32m", "#86efac"),
+      ("\027[0;33m", "#fde047"),
+      ("\027[0;34m", "#93c5fd"),
+      ("\027[0;35m", "#f0abfc"),
+      ("\027[0;36m", "#67e8f9"),
+      ("\027[0;37m", "#f8fafc"),
+      ("\027[0;90m", "#94a3b8"),
+      ("\027[0;91m", "#fca5a5"),
+      ("\027[0;92m", "#86efac"),
+      ("\027[0;93m", "#fef08a"),
+      ("\027[0;94m", "#93c5fd"),
+      ("\027[0;95m", "#f0abfc"),
+      ("\027[0;96m", "#a5f3fc"),
+      ("\027[0;97m", "#f8fafc"),
+      ("\027[1;90m", "#94a3b8"),
+      ("\027[1;91m", "#f87171"),
+      ("\027[1;92m", "#4ade80"),
+      ("\027[1;93m", "#fbbf24"),
+      ("\027[1;94m", "#60a5fa"),
+      ("\027[1;95m", "#e879f9"),
+      ("\027[1;96m", "#22d3ee"),
+      ("\027[1;97m", "#ffffff")
+    ]
+    fun find_color_code i [] = NONE
+      | find_color_code i ((code, hex) :: rest) =
+          if match_prefix code i then SOME (String.size code, hex)
+          else find_color_code i rest
+    fun skip_esc i =
+      if i >= len then i
+      else if String.sub(s, i) = #"m" then i + 1
+      else skip_esc (i + 1)
     fun read_ident j =
       if j >= len then j
       else
@@ -730,10 +776,27 @@ fun to_latex_linked_base base_href raw_s =
           if Char.isAlphaNum c orelse c = #"_" then read_ident (j + 1)
           else j
         end
-    fun wrap_href href ltx =
-      "\\href{" ^ resolve_sym_href base_href href ^ "}{" ^ ltx ^ "} "
-    fun loop i bstack acc =
+    fun wrap_href cur_color href ltx =
+      let val url = resolve_sym_href base_href href
+      in
+        case cur_color of
+            SOME hex => "{\\color{" ^ hex ^ "}\\href{" ^ url ^ "}{\\color{" ^ hex ^ "}" ^ ltx ^ "}} "
+          | NONE     => "\\href{" ^ url ^ "}{" ^ ltx ^ "} "
+      end
+    fun wrap_plain cur_color ltx =
+      case cur_color of
+          SOME hex => "{\\color{" ^ hex ^ "}" ^ ltx ^ "}"
+        | NONE     => ltx
+    fun loop i bstack cur_color acc =
       if i >= len then String.concat (List.rev acc)
+      else if match_prefix "\027[0m" i then
+        loop (i + 4) bstack NONE acc
+      else if String.sub(s, i) = #"\027" then
+        (case find_color_code i latex_color_codes of
+             SOME (clen, hex) => loop (i + clen) bstack (SOME hex) acc
+           | NONE => loop (skip_esc (i + 1)) bstack cur_color acc)
+      else if String.sub(s, i) = #"\r" then
+        loop (i + 1) bstack cur_color acc
       else
         let val c = String.sub(s, i)
         in
@@ -742,7 +805,7 @@ fun to_latex_linked_base base_href raw_s =
               val bkind = scan_brace_kind s (i + 1) len 0 false false
               val (href, _, open_ltx, _, _) = brace_kind_meta bkind
             in
-              loop (i + 1) (bkind :: bstack) (wrap_href href open_ltx :: acc)
+              loop (i + 1) (bkind :: bstack) cur_color (wrap_href cur_color href open_ltx :: acc)
             end
           else if c = #"}" then
             let
@@ -752,7 +815,7 @@ fun to_latex_linked_base base_href raw_s =
                   | [] => (BraceComprehension, [])
               val (href, _, _, _, close_ltx) = brace_kind_meta bkind
             in
-              loop (i + 1) rest_stack (wrap_href href close_ltx :: acc)
+              loop (i + 1) rest_stack cur_color (wrap_href cur_color href close_ltx :: acc)
             end
           else if c = #"|" then
             let
@@ -761,50 +824,53 @@ fun to_latex_linked_base base_href raw_s =
                     BraceComprehension :: _ => ("symbols/class-comprehension.html", " \\mid ")
                   | _ => ("symbols/card-op.html", " \\mid ")
             in
-              loop (i + 1) bstack (wrap_href href bar_ltx :: acc)
+              loop (i + 1) bstack cur_color (wrap_href cur_color href bar_ltx :: acc)
             end
           else if Char.isAlpha c orelse c = #"_" then
             case match_hyphenated s i hyphenated_words of
                 SOME (hlen, hw) =>
                   (case lookup_word_symbol hw of
-                       SOME (href, _, ltx) => loop (i + hlen) bstack (wrap_href href ltx :: acc)
-                     | NONE => loop (i + hlen) bstack (hw :: acc))
+                       SOME (href, _, ltx) => loop (i + hlen) bstack cur_color (wrap_href cur_color href ltx :: acc)
+                     | NONE => loop (i + hlen) bstack cur_color (wrap_plain cur_color hw :: acc))
               | NONE =>
                   let
                     val next_i = read_ident (i + 1)
                     val word = String.substring(s, i, next_i - i)
                   in
                     case lookup_word_symbol word of
-                        SOME (href, _, ltx) => loop next_i bstack (wrap_href href ltx :: acc)
+                        SOME (href, _, ltx) => loop next_i bstack cur_color (wrap_href cur_color href ltx :: acc)
                       | NONE =>
                           let val escaped_word = str_replace "_" "\\_" word
-                          in loop next_i bstack (escaped_word :: acc) end
+                          in loop next_i bstack cur_color (wrap_plain cur_color escaped_word :: acc) end
                   end
           else
             case match_non_link_latex s i utf8_non_link_latex of
-                SOME (plen, ltx) => loop (i + plen) bstack (ltx :: acc)
+                SOME (plen, ltx) => loop (i + plen) bstack cur_color (wrap_plain cur_color ltx :: acc)
               | NONE =>
                   case match_prefix_list s i utf8_operators of
                       SOME (plen, _, href, _, ltx) =>
-                        loop (i + plen) bstack (wrap_href href ltx :: acc)
+                        loop (i + plen) bstack cur_color (wrap_href cur_color href ltx :: acc)
                     | NONE =>
                         let
                           val ltx_char =
                             case c of
-                                #"{" => "\\{"
-                              | #"}" => "\\}"
-                              | #"_" => "\\_"
-                              | #"|" => " \\mid "
-                              | #"&" => "\\&"
-                              | #"%" => "\\%"
-                              | #"#" => "\\#"
-                              | _    => String.str c
+                                #"{" => wrap_plain cur_color "\\{"
+                              | #"}" => wrap_plain cur_color "\\}"
+                              | #"_" => wrap_plain cur_color "\\_"
+                              | #"|" => wrap_plain cur_color " \\mid "
+                              | #"&" => wrap_plain cur_color "\\&"
+                              | #"%" => wrap_plain cur_color "\\%"
+                              | #"#" => wrap_plain cur_color "\\#"
+                              | #" " => " "
+                              | #"\n" => "\n"
+                              | #"\t" => "\t"
+                              | _    => wrap_plain cur_color (String.str c)
                         in
-                          loop (i + 1) bstack (ltx_char :: acc)
+                          loop (i + 1) bstack cur_color (ltx_char :: acc)
                         end
         end
   in
-    loop 0 [] []
+    loop 0 [] NONE []
   end;
 
 val to_latex_linked = to_latex_linked_base "";
@@ -1126,7 +1192,7 @@ fun extract_comment_str (title: string, opt_c: string option) : string =
       if title = "binary union" orelse title = "Binary union" then
         "Special Def.: (x \226\136\170 y) = \226\139\131{x,y} (set-restricted); General Def.: (A \226\136\170 B) = {z | (z \226\136\136 A) \226\136\168 (z \226\136\136 B)} (general class definition)."
       else if title = "smallest inductive ordinal" orelse String.isSubstring "called omega" title then
-        "Special Def.: \207\137 = \226\139\130{q | Ind(q)}; General Def.: \226\136\128(x:Class), (x \226\136\136 \207\137) \226\159\183 (\226\136\128(Q:Class), Ind(Q) \226\159\182 (x \226\136\136 Q))."
+        "Special Def.: \207\137 = \226\139\130{q | Ind(q)}; General Def.: \226\136\128(x:Class), (x \226\136\136 \207\137) \226\159\183 (\226\136\128(Q:Class), Ind(Q) -\226\134\146 (x \226\136\136 Q))."
       else ""
   in
     if base_c <> "" andalso cmd_note <> "" then base_c ^ " | " ^ cmd_note
@@ -1293,7 +1359,7 @@ fun verify_kernel_entries_consistency () =
             raise Fail ("Build-time consistency check failed for entry " ^ ename ^ " (" ^ c_title ^ "): formula=" ^ c_formula ^ " vs stripped_ast=" ^ stripped_ast)
           else ()
         val _ =
-          if ename = "RulExistsAbstraction" andalso not (String.isSubstring "(\226\136\131(\226\166\131x\226\166\132:\226\159\166X\226\159\167)\226\159\166\240\157\155\130\226\159\167)\226\159\182\226\159\166\240\157\155\131\226\159\167" c_formula) then
+          if ename = "RulExistsAbstraction" andalso not (String.isSubstring "(\226\136\131(\226\166\131x\226\166\132:\226\159\166X\226\159\167)\226\159\166\240\157\155\130\226\159\167)-\226\134\146\226\159\166\240\157\155\131\226\159\167" c_formula) then
             raise Fail ("RulExistsAbstraction conclusion mismatch: " ^ c_formula)
           else if ename = "RulClassComprehension" andalso (c_judg <> "[(x:Name), (\240\157\155\151:Fm)]" orelse c_side <> "\226\138\164") then
             raise Fail ("RulClassComprehension Judgements/Side Condition mismatch: judgements=" ^ c_judg ^ ", side=" ^ c_side)
@@ -1646,7 +1712,7 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "      tex: {\n" ^
 "        inlineMath: [['\\\\(', '\\\\)']],\n" ^
 "        displayMath: [['\\\\[', '\\\\]']],\n" ^
-"        packages: {'[+]': ['ams', 'noerrors', 'noundefined']}\n" ^
+"        packages: {'[+]': ['ams', 'color', 'noerrors', 'noundefined']}\n" ^
 "      },\n" ^
 "      startup: { typeset: true }\n" ^
 "    };\n" ^
@@ -1907,8 +1973,10 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "    .badge-theorem { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }\n" ^
 "    .badge-stmt { background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }\n" ^
 "    /* Algorithmic Clickable Symbol Links inside Unicode & LaTeX Formulas */\n" ^
-"    a.sym-link {\n" ^
-"      color: inherit;\n" ^
+"    a.sym-link, .formula-latex a, mjx-container a {\n" ^
+"      all: unset;\n" ^
+"      cursor: pointer;\n" ^
+"      color: inherit !important;\n" ^
 "      text-decoration: underline;\n" ^
 "      text-decoration-style: dotted;\n" ^
 "      text-decoration-color: rgba(56, 189, 248, 0.55);\n" ^
@@ -1916,7 +1984,7 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "      border-radius: 3px;\n" ^
 "      transition: background 0.12s ease, text-decoration-color 0.12s ease;\n" ^
 "    }\n" ^
-"    a.sym-link:hover {\n" ^
+"    a.sym-link:hover, .formula-latex a:hover, mjx-container a:hover {\n" ^
 "      background: rgba(56, 189, 248, 0.22);\n" ^
 "      text-decoration-style: solid;\n" ^
 "      text-decoration-color: #38bdf8;\n" ^

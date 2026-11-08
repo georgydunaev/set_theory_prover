@@ -238,6 +238,7 @@ val utf8_operators : (string * string * string * string) list = [
   ("\226\159\169",      "symbols/antiquotation.html", "Right explicit antiquotation / dependent pair angle bracket", "\\rangle "),
   ("\226\134\170",      "symbols/emb.html", "Canonical Embedding hook-arrow", "\\hookrightarrow"),
   ("\226\159\183",      "symbols/iff-conn.html", "Variant 1 Formula bi-implication (AST constructor: TpIff, ASCII: <-->)", "\\longleftrightarrow"),
+  ("-\226\134\146",     "symbols/impl-conn.html", "Variant 1 Formula material implication (AST constructor: TpImpl, ASCII: -->)", "\\longrightarrow"),
   ("\226\159\182",      "symbols/impl-conn.html", "Variant 1 Formula material implication (AST constructor: TpImpl, ASCII: -->)", "\\longrightarrow"),
   ("\226\134\148",      "symbols/type-iff.html", "Variant 2 Type / Logical Equivalence (ASCII: <->)", "\\leftrightarrow"),
   ("\226\134\146",      "symbols/func-arrow.html", "Variant 2 Function / Type Space Arrow (ASCII: ->)", "\\rightarrow"),
@@ -864,7 +865,7 @@ val _ =
       "      tex: {\n" ^
       "        inlineMath: [['\\\\(', '\\\\)']],\n" ^
       "        displayMath: [['\\\\[', '\\\\]']],\n" ^
-      "        packages: {'[+]': ['ams', 'noerrors', 'noundefined']}\n" ^
+      "        packages: {'[+]': ['ams', 'color', 'noerrors', 'noundefined']}\n" ^
       "      },\n" ^
       "      startup: { typeset: true }\n" ^
       "    };\n" ^
@@ -975,11 +976,18 @@ val _ =
       "    .badge-theorem { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }\n" ^
       "    .ansi-bold-green { color: #4ade80; font-weight: 700; }\n" ^
       "    .ansi-bold-red { color: #f87171; font-weight: 700; }\n" ^
-      "    a.sym-link {\n" ^
-      "      color: inherit; text-decoration: underline; text-decoration-style: dotted;\n" ^
-      "      text-decoration-color: rgba(56, 189, 248, 0.55); text-underline-offset: 3px;\n" ^
+      "    a.sym-link, .formula-latex a, mjx-container a {\n" ^
+      "      all: unset;\n" ^
+      "      cursor: pointer;\n" ^
+      "      color: inherit !important;\n" ^
+      "      text-decoration: underline;\n" ^
+      "      text-decoration-style: dotted;\n" ^
+      "      text-decoration-color: rgba(56, 189, 248, 0.55);\n" ^
+      "      text-underline-offset: 3px;\n" ^
+      "      border-radius: 3px;\n" ^
+      "      transition: background 0.12s ease, text-decoration-color 0.12s ease;\n" ^
       "    }\n" ^
-      "    a.sym-link:hover {\n" ^
+      "    a.sym-link:hover, .formula-latex a:hover, mjx-container a:hover {\n" ^
       "      background: rgba(56, 189, 248, 0.22); text-decoration-style: solid; text-decoration-color: #38bdf8;\n" ^
       "    }\n" ^
       "    .formula-unicode { display: block; }\n" ^
