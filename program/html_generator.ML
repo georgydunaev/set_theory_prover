@@ -265,6 +265,10 @@ val word_symbols : (string * string * string * string) list = [
   ("Fresh",          "symbols/fresh-pred.html", "Variable freshness predicate symbol (Fresh)", "\\mathrm{Fresh}"),
   ("Name",           "symbols/name-sort.html", "Syntactic variable-name sort (Name)", "\\mathsf{Name}"),
   ("Bool",           "symbols/bool-sort.html", "Semantic Boolean truth-value type (Bool)", "\\mathsf{Bool}"),
+  ("true",           "symbols/bool-true.html", "Boolean truth value (true : Bool, distinct from formula Verum T / \\top and Unit type)", "\\mathsf{true}"),
+  ("false",          "symbols/bool-false.html", "Boolean falsity value (false : Bool, distinct from formula Falsum F / \\bot and Void type)", "\\mathsf{false}"),
+  ("Unit",           "symbols/unit-type.html", "Unit / Singleton Top type in Variant 2 (Unit : Type, Constructor: UUnit / TTop)", "\\mathsf{Unit}"),
+  ("Void",           "symbols/void-type.html", "Void / Empty Bottom type in Variant 2 (Void : Type, Constructor: UVoid / TBottom)", "\\mathsf{Void}"),
   ("Prop",           "symbols/prop-sort.html", "Curry-Howard Universe of Propositions (Prop)", "\\mathsf{Prop}"),
   ("A",              "symbols/variables.html", "Class variable or type variable A", "A"),
   ("B",              "symbols/variables.html", "Class variable or family variable B", "B"),
@@ -347,8 +351,13 @@ val utf8_operators : (string * string * string * string) list = [
   ("\226\159\168",      "symbols/quotation.html", "Left dependent pair / quotation angle bracket", "\\langle "),
   ("\226\159\169",      "symbols/quotation.html", "Right dependent pair / quotation angle bracket", "\\rangle "),
   ("\226\134\170",      "symbols/emb.html", "Syntactic / semantic theory embedding arrow (Emb)", "\\hookrightarrow"),
-  ("\226\159\183",      "symbols/iff-conn.html", "Logical equivalence connective (Constructor: HP (TpIff ...))", "\\longleftrightarrow"),
-  ("\226\134\146",      "symbols/impl-conn.html", "Material implication connective / function arrow (Constructor: HP (TpImpl ...))", "\\rightarrow"),
+  ("\240\157\159\153",  "symbols/unit-type.html", "Unit / Top type in Variant 2 (ASCII: Unit, LaTeX: \\mathbf{1} / \\top, Constructor: UUnit / TTop)", "\\mathbf{1}"),
+  ("\240\157\159\152",  "symbols/void-type.html", "Void / Empty / Bottom type in Variant 2 (ASCII: Void, LaTeX: \\mathbf{0} / \\bot, Constructor: UVoid / TBottom)", "\\mathbf{0}"),
+  ("\226\159\183",      "symbols/iff-conn.html", "Logical bi-implication / equivalence connective on formulas (Variant 1: <--> / \\longleftrightarrow, Constructor: HP (TpIff ...))", "\\longleftrightarrow"),
+  ("\226\159\182",      "symbols/impl-conn.html", "Material implication connective on formulas (Variant 1: --> / \\longrightarrow, Constructor: HP (TpImpl ...))", "\\longrightarrow"),
+  ("\226\134\148",      "symbols/type-iff.html", "Type-level equivalence / bi-arrow (Variant 2: <-> / \\leftrightarrow, Constructor: TIff)", "\\leftrightarrow"),
+  ("\226\134\146",      "symbols/func-arrow.html", "Function space / type arrow (Variant 2: -> / \\rightarrow, Constructor: TArrow / Pi)", "\\rightarrow"),
+  ("\195\151",          "symbols/prod-type.html", "Binary Cartesian product type in Variant 2 (ASCII: *, LaTeX: \\times, Constructor: UBinaryProduct / TProd)", "\\times"),
   ("\226\136\167",      "symbols/and-conn.html", "Logical conjunction connective (Constructor: HP (TpAnd ...))", "\\land"),
   ("\226\136\168",      "symbols/or-conn.html", "Logical disjunction connective (Constructor: HP (TpOr ...))", "\\lor"),
   ("\226\138\165",      "symbols/bot-const.html", "Falsum / logical falsity constant (Constructor: HP TpBot)", "\\bot"),
@@ -1031,29 +1040,29 @@ fun extract_formula_judgements_side_and_ast (title: string, d: Entry_Data) : (st
           if String.isSubstring "simple_if" title then
             let
               val te = sLWSquare ^ sTe ^ sRWSquare
-              val s_ast = sFora ^ "(" ^ sTe ^ ":Type), ((simple_if(" ^ te ^ "):Bool" ^ sImpl ^ "(" ^ te ^ sImpl ^ "(" ^ te ^ sImpl ^ te ^ ")))" ^ sAnd ^ sFora ^ "(" ^ st1 ^ ":" ^ te ^ ")" ^ sFora ^ "(" ^ st2 ^ ":" ^ te ^ ")((simple_if(" ^ te ^ ",\226\138\164," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ sAnd ^ "(simple_if(" ^ te ^ ",\226\138\165," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ ")))"
+              val s_ast = sFora ^ "(" ^ sTe ^ ":Type), ((simple_if(" ^ te ^ "):Bool" ^ sFuncArrow ^ "(" ^ te ^ sFuncArrow ^ "(" ^ te ^ sFuncArrow ^ te ^ ")))" ^ sAnd ^ sFora ^ "(" ^ st1 ^ ":" ^ te ^ ")" ^ sFora ^ "(" ^ st2 ^ ":" ^ te ^ ")((simple_if(" ^ te ^ ",true," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ sAnd ^ "(simple_if(" ^ te ^ ",false," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ ")))"
               val yTe = yel sTe
               val yt1 = yel st1
               val yt2 = yel st2
               val yte = sLWSquare ^ yTe ^ sRWSquare
-              val s_col = sFora ^ "(" ^ yTe ^ ":Type), ((simple_if(" ^ yte ^ "):Bool" ^ sImpl ^ "(" ^ yte ^ sImpl ^ "(" ^ yte ^ sImpl ^ yte ^ ")))" ^ sAnd ^ sFora ^ "(" ^ yt1 ^ ":" ^ yte ^ ")" ^ sFora ^ "(" ^ yt2 ^ ":" ^ yte ^ ")((simple_if(" ^ yte ^ ",\226\138\164," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt1 ^ ")" ^ sAnd ^ "(simple_if(" ^ yte ^ ",\226\138\165," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt2 ^ ")))"
+              val s_col = sFora ^ "(" ^ yTe ^ ":Type), ((simple_if(" ^ yte ^ "):Bool" ^ sFuncArrow ^ "(" ^ yte ^ sFuncArrow ^ "(" ^ yte ^ sFuncArrow ^ yte ^ ")))" ^ sAnd ^ sFora ^ "(" ^ yt1 ^ ":" ^ yte ^ ")" ^ sFora ^ "(" ^ yt2 ^ ":" ^ yte ^ ")((simple_if(" ^ yte ^ ",true," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt1 ^ ")" ^ sAnd ^ "(simple_if(" ^ yte ^ ",false," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt2 ^ ")))"
             in
               (wrap_binder_colons s_col, "", "", wrap_binder_colons s_ast)
             end
           else if String.isSubstring "if_dep" title orelse String.isSubstring sIfDep title orelse String.isSubstring "dependent conditional" title then
             let
-              val te_t = sLWSquare ^ sTe ^ "(\226\138\164)" ^ sRWSquare
-              val te_f = sLWSquare ^ sTe ^ "(\226\138\165)" ^ sRWSquare
+              val te_t = sLWSquare ^ sTe ^ "(true)" ^ sRWSquare
+              val te_f = sLWSquare ^ sTe ^ "(false)" ^ sRWSquare
               val te_b = sLWSquare ^ sTe ^ "(b)" ^ sRWSquare
-              val s_ast = sFora ^ "(" ^ sTe ^ ":Bool" ^ sImpl ^ "Type), ((" ^ sIfDep ^ ":\206\160(b:Bool),(" ^ te_t ^ sImpl ^ "(" ^ te_f ^ sImpl ^ te_b ^ ")))" ^ sAnd ^ sFora ^ "(b:Bool)" ^ sFora ^ "(" ^ st1 ^ ":" ^ te_t ^ ")" ^ sFora ^ "(" ^ st2 ^ ":" ^ te_f ^ ")((" ^ sIfDep ^ "(b," ^ st1 ^ "," ^ st2 ^ "):" ^ te_b ^ ")" ^ sAnd ^ "((" ^ sIfDep ^ "(\226\138\164," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ sAnd ^ "(" ^ sIfDep ^ "(\226\138\165," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ "))))"
+              val s_ast = sFora ^ "(" ^ sTe ^ ":Bool" ^ sFuncArrow ^ "Type), ((" ^ sIfDep ^ ":\206\160(b:Bool),(" ^ te_t ^ sFuncArrow ^ "(" ^ te_f ^ sFuncArrow ^ te_b ^ ")))" ^ sAnd ^ sFora ^ "(b:Bool)" ^ sFora ^ "(" ^ st1 ^ ":" ^ te_t ^ ")" ^ sFora ^ "(" ^ st2 ^ ":" ^ te_f ^ ")((" ^ sIfDep ^ "(b," ^ st1 ^ "," ^ st2 ^ "):" ^ te_b ^ ")" ^ sAnd ^ "((" ^ sIfDep ^ "(true," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ sAnd ^ "(" ^ sIfDep ^ "(false," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ "))))"
               val yTe = yel sTe
               val yb  = yel "b"
               val yt1 = yel st1
               val yt2 = yel st2
-              val yte_t = sLWSquare ^ yTe ^ "(\226\138\164)" ^ sRWSquare
-              val yte_f = sLWSquare ^ yTe ^ "(\226\138\165)" ^ sRWSquare
+              val yte_t = sLWSquare ^ yTe ^ "(true)" ^ sRWSquare
+              val yte_f = sLWSquare ^ yTe ^ "(false)" ^ sRWSquare
               val yte_b = sLWSquare ^ yTe ^ "(" ^ yb ^ ")" ^ sRWSquare
-              val s_col = sFora ^ "(" ^ yTe ^ ":Bool" ^ sImpl ^ "Type), ((" ^ sIfDep ^ ":\206\160(" ^ yb ^ ":Bool),(" ^ yte_t ^ sImpl ^ "(" ^ yte_f ^ sImpl ^ yte_b ^ ")))" ^ sAnd ^ sFora ^ "(" ^ yb ^ ":Bool)" ^ sFora ^ "(" ^ yt1 ^ ":" ^ yte_t ^ ")" ^ sFora ^ "(" ^ yt2 ^ ":" ^ yte_f ^ ")((" ^ sIfDep ^ "(" ^ yb ^ "," ^ yt1 ^ "," ^ yt2 ^ "):" ^ yte_b ^ ")" ^ sAnd ^ "((" ^ sIfDep ^ "(\226\138\164," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt1 ^ ")" ^ sAnd ^ "(" ^ sIfDep ^ "(\226\138\165," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt2 ^ "))))"
+              val s_col = sFora ^ "(" ^ yTe ^ ":Bool" ^ sFuncArrow ^ "Type), ((" ^ sIfDep ^ ":\206\160(" ^ yb ^ ":Bool),(" ^ yte_t ^ sFuncArrow ^ "(" ^ yte_f ^ sFuncArrow ^ yte_b ^ ")))" ^ sAnd ^ sFora ^ "(" ^ yb ^ ":Bool)" ^ sFora ^ "(" ^ yt1 ^ ":" ^ yte_t ^ ")" ^ sFora ^ "(" ^ yt2 ^ ":" ^ yte_f ^ ")((" ^ sIfDep ^ "(" ^ yb ^ "," ^ yt1 ^ "," ^ yt2 ^ "):" ^ yte_b ^ ")" ^ sAnd ^ "((" ^ sIfDep ^ "(true," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt1 ^ ")" ^ sAnd ^ "(" ^ sIfDep ^ "(false," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt2 ^ "))))"
             in
               (wrap_binder_colons s_col, "", "", wrap_binder_colons s_ast)
             end
@@ -1117,7 +1126,7 @@ fun extract_comment_str (title: string, opt_c: string option) : string =
       if title = "binary union" orelse title = "Binary union" then
         "Special Def.: (x \226\136\170 y) = \226\139\131{x,y} (set-restricted); General Def.: (A \226\136\170 B) = {z | (z \226\136\136 A) \226\136\168 (z \226\136\136 B)} (general class definition)."
       else if title = "smallest inductive ordinal" orelse String.isSubstring "called omega" title then
-        "Special Def.: \207\137 = \226\139\130{q | Ind(q)}; General Def.: \226\136\128(x:Class), (x \226\136\136 \207\137) \226\159\183 (\226\136\128(Q:Class), Ind(Q) \226\134\146 (x \226\136\136 Q))."
+        "Special Def.: \207\137 = \226\139\130{q | Ind(q)}; General Def.: \226\136\128(x:Class), (x \226\136\136 \207\137) \226\159\183 (\226\136\128(Q:Class), Ind(Q) \226\159\182 (x \226\136\136 Q))."
       else ""
   in
     if base_c <> "" andalso cmd_note <> "" then base_c ^ " | " ^ cmd_note
@@ -1284,7 +1293,7 @@ fun verify_kernel_entries_consistency () =
             raise Fail ("Build-time consistency check failed for entry " ^ ename ^ " (" ^ c_title ^ "): formula=" ^ c_formula ^ " vs stripped_ast=" ^ stripped_ast)
           else ()
         val _ =
-          if ename = "RulExistsAbstraction" andalso not (String.isSubstring "(\226\136\131(\226\166\131x\226\166\132:\226\159\166X\226\159\167)\226\159\166\240\157\155\130\226\159\167)\226\134\146\226\159\166\240\157\155\131\226\159\167" c_formula) then
+          if ename = "RulExistsAbstraction" andalso not (String.isSubstring "(\226\136\131(\226\166\131x\226\166\132:\226\159\166X\226\159\167)\226\159\166\240\157\155\130\226\159\167)\226\159\182\226\159\166\240\157\155\131\226\159\167" c_formula) then
             raise Fail ("RulExistsAbstraction conclusion mismatch: " ^ c_formula)
           else if ename = "RulClassComprehension" andalso (c_judg <> "[(x:Name), (\240\157\155\151:Fm)]" orelse c_side <> "\226\138\164") then
             raise Fail ("RulClassComprehension Judgements/Side Condition mismatch: judgements=" ^ c_judg ^ ", side=" ^ c_side)
@@ -2368,6 +2377,22 @@ val _ =
     val _ = (write_file "../books/output.txt" full_plain handle _ => ())
     val _ = (write_file "../data/theory_db_raw.json" full_json handle _ => ())
     val _ = (write_file "../dist/obelisk_catalog.html" full_html handle _ => ())
+    val _ =
+      let
+        val notation_src =
+          (let
+             val ins = TextIO.openIn "../NOTATION.txt"
+             val s = TextIO.inputAll ins
+             val _ = TextIO.closeIn ins
+           in s end) handle _ => ""
+        val notation_hdr =
+          "# AUTO-GENERATED MIRROR OF set_theory_prover/NOTATION.txt -- DO NOT EDIT DIRECTLY.\n" ^
+          "# Source: set_theory_prover/NOTATION.txt\n" ^
+          "# Generator: set_theory_prover/program/html_generator.ML\n" ^
+          "# Regenerate: cd /ramdisk/set_theory_prover/program && poly -q --use html_generator.ML\n\n"
+      in
+        if notation_src <> "" then write_both "notation.txt" (notation_hdr ^ notation_src) else ()
+      end
 
     (* 2. Variant 1 Page (generated/variant1.html) *)
     val v1_hdr = make_html_header (

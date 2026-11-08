@@ -262,14 +262,17 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Propositions-as-Types Sort (Prop) &amp; Two-Point Boolean Type (Bool)",
    "Foundational Types &amp; Sorts",
    "Type",
-   "<code>Prop</code> is the Curry-Howard sort of logical propositions in Variant 2 (<strong>MKTD2</strong>); <code>Bool</code> is the two-element Boolean type with canonical inhabitants <code>\226\138\164</code> (True) and <code>\226\138\165</code> (False) used in conditional branching (Entries " ^ ref_entry "DefClassConditional" ^ "&ndash;" ^ ref_entry "DefDependentConditional" ^ ").",
-   "<p><strong>How to Understand <code>Prop</code> and <code>Bool</code>:</strong></p>" ^
+   "<code>Prop</code> is the Curry-Howard sort of logical propositions in Variant 2 (<strong>MKTD2</strong>); <code>Bool</code> is the two-element Boolean data type with canonical inhabitants <code>true</code> (<code>\\mathsf{true}</code>) and <code>false</code> (<code>\\mathsf{false}</code>) used in conditional branching (Entries " ^ ref_entry "DefClassConditional" ^ "&ndash;" ^ ref_entry "DefDependentConditional" ^ ").",
+   "<p><strong>How to Understand <code>Prop</code> and <code>Bool</code> (Unambiguous 3-Layer Distinction):</strong></p>" ^
    "<ul>" ^
-   "<li><strong><code>Prop</code> (Formulas-as-Types in MKTD2)</strong>: In Variant 2, every logical formula <code>\240\157\155\130</code> is a type of kind <code>Prop</code>, and a proof of <code>\240\157\155\130</code> is a constructive lambda term <code>p : \240\157\155\130</code> checked by the bidirectional kernel <code>nbg_typechecker.ML</code>.</li>" ^
-   "<li><strong><code>Bool</code> (Two-Point Type in Entries " ^ ref_entry "DefClassConditional" ^ "&ndash;" ^ ref_entry "DefDependentConditional" ^ ")</strong>: Inhabited by <code>\226\138\164 : Bool</code> and <code>\226\138\165 : Bool</code>, supporting both simple conditional branching (Entry " ^ ref_entry "DefDependentConditional" ^ ") and dependent conditional branching <code>" ^ sIfDep ^ "</code> over type families <code>T : Bool \226\134\146 Type</code> (Entry " ^ ref_entry "DefDependentConditional" ^ ").</li>" ^
+   "<li><strong><code>Fm</code> (Syntactic Formulas in Variant 1 / MKTD1)</strong>: Logical truth and falsity formulas are <code>\226\138\164 : Fm</code> (LaTeX <code>\\top</code>, ASCII <code>T</code>) and <code>\226\138\165 : Fm</code> (LaTeX <code>\\bot</code>, ASCII <code>F</code>), connected by formula implication <code>\226\159\182</code> (LaTeX <code>\\longrightarrow</code>, ASCII <code>--&gt;</code>) and bi-implication <code>\226\159\183</code> (LaTeX <code>\\longleftrightarrow</code>, ASCII <code>&lt;--&gt;</code>).</li>" ^
+   "<li><strong><code>Prop</code> / <code>Type</code> (Constructive Types in Variant 2 / MKTD2)</strong>: Unit and Void types are <code>\240\157\159\153</code> (LaTeX <code>\\mathbf{1}</code> / <code>\\top</code>, ASCII <code>Unit</code>) and <code>\240\157\159\152</code> (LaTeX <code>\\mathbf{0}</code> / <code>\\bot</code>, ASCII <code>Void</code>), connected by function space arrow <code>\226\134\146</code> (LaTeX <code>\\rightarrow</code>, ASCII <code>-&gt;</code>) and type equivalence <code>\226\134\148</code> (LaTeX <code>\\leftrightarrow</code>, ASCII <code>&lt;-&gt;</code>).</li>" ^
+   "<li><strong><code>Bool</code> (Two-Point Computation Type in Entries " ^ ref_entry "DefClassConditional" ^ "&ndash;" ^ ref_entry "DefDependentConditional" ^ ")</strong>: Inhabited by distinct boolean values <code>true : Bool</code> (LaTeX <code>\\mathsf{true}</code>) and <code>false : Bool</code> (LaTeX <code>\\mathsf{false}</code>), supporting both simple conditional branching (Entry " ^ ref_entry "DefSimpleConditional" ^ ") and dependent conditional branching <code>" ^ sIfDep ^ "</code> over type families <code>T_e : Bool \226\134\146 Type</code> (Entry " ^ ref_entry "DefDependentConditional" ^ ").</li>" ^
    "</ul>",
-   "\226\136\128(b:Bool). ((b = \226\138\164) \226\136\168 (b = \226\138\165))",
+   "\226\136\128(b:Bool). ((b = true) \226\136\168 (b = false))",
    [("conditionals-if-dep.html", "Dependent Conditional " ^ sIfDep),
+    ("bool-true.html", "Boolean Value true : Bool"),
+    ("bool-false.html", "Boolean Value false : Bool"),
     rel_entry "DefClassConditional",
     rel_entry "DefDependentConditional"]),
 
@@ -442,16 +445,18 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "\\mathsf{if}_{\\mathsf{dep}} \\; / \\; \\mathsf{if}",
    "Dependent Conditional Branching (" ^ sIfDep ^ ") &amp; Simple Conditional",
    "Conditionals &amp; Dependent Elimination",
-   "\226\136\128(" ^ sTe ^ " : Bool \226\134\146 Type). \226\136\128(b : Bool). " ^ sTe ^ "(\226\138\164) \226\134\146 " ^ sTe ^ "(\226\138\165) \226\134\146 " ^ sTe ^ "(b)",
-   "Eliminates a Boolean condition <code>b : Bool</code> into a dependent type family <code>" ^ sTe ^ " : Bool \226\134\146 Type</code> (Entry " ^ ref_entry "DefDependentConditional" ^ "), where the true branch has type <code>" ^ sTe ^ "(\226\138\164)</code> and the false branch has type <code>" ^ sTe ^ "(\226\138\165)</code>.",
+   "\206\160(" ^ sTe ^ " : Bool \226\134\146 Type), \206\160(b : Bool), " ^ sTe ^ "(true) \226\134\146 " ^ sTe ^ "(false) \226\134\146 " ^ sTe ^ "(b)",
+   "Eliminates a Boolean condition <code>b : Bool</code> into a dependent type family <code>" ^ sTe ^ " : Bool \226\134\146 Type</code> (Entry " ^ ref_entry "DefDependentConditional" ^ "), where the true branch has type <code>" ^ sTe ^ "(true)</code> and the false branch has type <code>" ^ sTe ^ "(false)</code>.",
    "<p><strong>Notation &amp; Semantics of <code>" ^ sIfDep ^ "</code> (Directive 13 &amp; Entries " ^ ref_entry "DefSimpleConditional" ^ "&ndash;" ^ ref_entry "DefDependentConditional" ^ "):</strong></p>" ^
    "<ul>" ^
    "<li><strong>Unicode Subscript Rendering</strong>: In Unicode formula mode, the dependent conditional is rendered with true Unicode subscript/modifier letters as <code>" ^ sIfDep ^ "</code>, and its branch parameters use Unicode subscripts <code>" ^ sTe ^ "</code>, <code>" ^ st1 ^ "</code>, <code>" ^ st2 ^ "</code>.</li>" ^
-   "<li><strong>LaTeX Rendering</strong>: In LaTeX mode, it renders via MathJax as <code>\\mathsf{if}_{\\mathsf{dep}}</code> with branch parameters <code>T_e, t_1, t_2</code>.</li>" ^
-   "<li><strong>Dependent Typing Rule (Entry " ^ ref_entry "DefDependentConditional" ^ ")</strong>: Given a family of types <code>" ^ sTe ^ " : Bool \226\134\146 Type</code>, a Boolean <code>b : Bool</code>, a true-branch witness <code>" ^ st1 ^ " : " ^ sTe ^ "(\226\138\164)</code>, and a false-branch witness <code>" ^ st2 ^ " : " ^ sTe ^ "(\226\138\165)</code>, the term <code>" ^ sIfDep ^ "(" ^ sTe ^ ", b, " ^ st1 ^ ", " ^ st2 ^ ")</code> has type <code>" ^ sTe ^ "(b)</code> and satisfies the beta-reduction laws <code>" ^ sIfDep ^ "(" ^ sTe ^ ", \226\138\164, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st1 ^ "</code> and <code>" ^ sIfDep ^ "(" ^ sTe ^ ", \226\138\165, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st2 ^ "</code> (verified in Variant 2 as <code>thm_85_if_dep_true_branch</code> and <code>thm_86_if_dep_false_branch</code>).</li>" ^
+   "<li><strong>LaTeX Rendering</strong>: In LaTeX mode, it renders via MathJax as <code>\\mathsf{if}_{\\mathsf{dep}}</code> with branch parameters <code>T_e, t_1, t_2</code> and boolean values <code>\\mathsf{true}, \\mathsf{false}</code>.</li>" ^
+   "<li><strong>Dependent Typing Rule (Entry " ^ ref_entry "DefDependentConditional" ^ ")</strong>: Given a family of types <code>" ^ sTe ^ " : Bool \226\134\146 Type</code>, a Boolean <code>b : Bool</code>, a true-branch witness <code>" ^ st1 ^ " : " ^ sTe ^ "(true)</code>, and a false-branch witness <code>" ^ st2 ^ " : " ^ sTe ^ "(false)</code>, the term <code>" ^ sIfDep ^ "(b, " ^ st1 ^ ", " ^ st2 ^ ")</code> has type <code>" ^ sTe ^ "(b)</code> and satisfies the beta-reduction laws <code>" ^ sIfDep ^ "(true, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st1 ^ "</code> and <code>" ^ sIfDep ^ "(false, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st2 ^ "</code> (verified in Variant 2 as <code>thm_85_if_dep_true_branch</code> and <code>thm_86_if_dep_false_branch</code>).</li>" ^
    "</ul>",
-   "(" ^ sIfDep ^ "(" ^ sTe ^ ", \226\138\164, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st1 ^ ") \226\136\167 (" ^ sIfDep ^ "(" ^ sTe ^ ", \226\138\165, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st2 ^ ")",
+   "(" ^ sIfDep ^ "(true, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st1 ^ ") \226\136\167 (" ^ sIfDep ^ "(false, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st2 ^ ")",
    [("prop-bool.html", "Propositions Prop and Booleans Bool"),
+    ("bool-true.html", "Boolean Value true : Bool"),
+    ("bool-false.html", "Boolean Value false : Bool"),
     rel_entry "DefSimpleConditional",
     rel_entry "DefDependentConditional"]),
 
@@ -533,47 +538,89 @@ val personal_symbol_pages : (string * string * string * string * string * string
     ("in-pred.html", "Membership Predicate \226\136\136 (TpIn)"),
     ("set-pred.html", "Sethood Predicate set (TpSet)")]),
 
-  ("impl-conn.html", "\226\134\146", "\\to", "Material Implication Connective (\226\134\146, AST Constructor: TpImpl)", "Logical Connective (Binary Truth-Functional Symbol)", "Fm \195\151 Fm \226\134\146 Fm   |   Bool \195\151 Bool \226\134\146 Bool",
-   "Primitive binary logical connective of material implication (<code>\240\157\155\130 \226\134\146 \240\157\155\131</code>), governed by Hilbert axioms A01, A02 and Modus Ponens (Rule " ^ ref_entry "RulModusPonens" ^ ").",
-   "<p><strong>SML AST Constructor:</strong> <code>HP (TpImpl of ('Truth_EXP * 'Truth_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:651</code>). Takes two formula arguments <code>(\240\157\155\130 : Fm, \240\157\155\131 : Fm)</code>.</p>",
-   "\240\157\155\130 \226\134\146 (\240\157\155\131 \226\134\146 \240\157\155\130)",
-   [rel_entry "AxmPropWeakening", rel_entry "AxmPropFrege", rel_entry "RulModusPonens"]),
+  ("impl-conn.html", "\226\159\182  /  -->", "\\longrightarrow", "Material Implication Connective on Formulas (\226\159\182 / -->, AST Constructor: TpImpl)", "Logical Connective (Variant 1 Formula Implication)", "Fm \195\151 Fm \226\134\146 Fm",
+   "Primitive binary logical connective of material implication on formulas in Variant 1 (Unicode: <code>\240\157\155\130 \226\159\182 \240\157\155\131</code>, LaTeX: <code>\\longrightarrow</code>, Plain-text ASCII: <code>--&gt;</code>), governed by Hilbert axioms A01, A02 and Modus Ponens (Rule " ^ ref_entry "RulModusPonens" ^ ").",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpImpl of ('Truth_EXP * 'Truth_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:651</code>). Takes two formula arguments <code>(\240\157\155\130 : Fm, \240\157\155\131 : Fm)</code>. Distinguished across all three printing strategies from Variant 2's function space / type arrow <code>\226\134\146</code> (LaTeX <code>\\rightarrow</code>, ASCII <code>-&gt;</code>).</p>",
+   "\240\157\155\130 \226\159\182 (\240\157\155\131 \226\159\182 \240\157\155\130)",
+   [rel_entry "AxmPropWeakening", rel_entry "AxmPropFrege", rel_entry "RulModusPonens", ("func-arrow.html", "Function Type Arrow \226\134\146 / -> (Variant 2)")]),
 
-  ("iff-conn.html", "\226\159\183", "\\leftrightarrow", "Logical Equivalence Connective (\226\159\183, AST Constructor: TpIff)", "Logical Connective (Binary Truth-Functional Symbol)", "Fm \195\151 Fm \226\134\146 Fm   |   Bool \195\151 Bool \226\134\146 Bool",
-   "Binary bi-implication connective <code>\240\157\155\130 \226\159\183 \240\157\155\131</code> asserting logical equivalence of two propositions.",
-   "<p><strong>SML AST Constructor:</strong> <code>HP (TpIff of ('Truth_EXP * 'Truth_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:652</code>). Semantically equivalent to <code>(\240\157\155\130 \226\134\146 \240\157\155\131) \226\136\167 (\240\157\155\131 \226\134\146 \240\157\155\130)</code>.</p>",
-   "(\240\157\155\130 \226\159\183 \240\157\155\131) \226\159\183 ((\240\157\155\130 \226\134\146 \240\157\155\131) \226\136\167 (\240\157\155\131 \226\134\146 \240\157\155\130))",
-   [rel_entry "AxmExtensionality", ("impl-conn.html", "Implication \226\134\146 (TpImpl)"), ("and-conn.html", "Conjunction \226\136\167 (TpAnd)")]),
+  ("func-arrow.html", "\226\134\146  /  ->", "\\rightarrow", "Function Space / Non-Dependent Type Arrow (\226\134\146 / ->, AST Constructor: TArrow / Pi)", "Type Constructor (Variant 2 Function Space)", "Type \195\151 Type \226\134\146 Type",
+   "Function space / non-dependent arrow type constructor in Variant 2 and type signatures (Unicode: <code>A \226\134\146 B</code>, LaTeX: <code>\\rightarrow</code>, Plain-text ASCII: <code>-&gt;</code>), distinct from Variant 1's formula implication <code>\226\159\182</code> (<code>\\longrightarrow</code> / <code>--&gt;</code>).",
+   "<p><strong>SML AST Constructor:</strong> <code>TArrow (A, B)</code> in <code>nbg_compiler.ML</code> and non-dependent <code>Pi (\"_\", A, B)</code> in <code>dependent_syntax.ML</code>, as well as type family signatures such as <code>Bool \226\134\146 Type</code> in <code>" ^ sIfDep ^ "</code>.</p>",
+   "A \226\134\146 (B \226\134\146 A)",
+   [("impl-conn.html", "Formula Implication \226\159\182 / --> (Variant 1)"), ("pi-binder.html", "Dependent Product \206\160 (Pi)"), rel_entry "DefDependentConditional"]),
 
-  ("and-conn.html", "\226\136\167", "\\land", "Logical Conjunction Connective (\226\136\167, AST Constructor: TpAnd)", "Logical Connective (Binary Truth-Functional Symbol)", "Fm \195\151 Fm \226\134\146 Fm   |   Bool \195\151 Bool \226\134\146 Bool",
-   "Binary logical conjunction connective <code>\240\157\155\130 \226\136\167 \240\157\155\131</code>, governed by axioms A03, A04, and A05.",
+  ("iff-conn.html", "\226\159\183  /  <-->", "\\longleftrightarrow", "Logical Bi-Implication Connective on Formulas (\226\159\183 / <-->, AST Constructor: TpIff)", "Logical Connective (Variant 1 Formula Equivalence)", "Fm \195\151 Fm \226\134\146 Fm",
+   "Binary bi-implication connective on formulas in Variant 1 (Unicode: <code>\240\157\155\130 \226\159\183 \240\157\155\131</code>, LaTeX: <code>\\longleftrightarrow</code>, Plain-text ASCII: <code>&lt;--&gt;</code>), asserting logical equivalence of two formulas.",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpIff of ('Truth_EXP * 'Truth_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:652</code>). Semantically equivalent to <code>(\240\157\155\130 \226\159\182 \240\157\155\131) \226\136\167 (\240\157\155\131 \226\159\182 \240\157\155\130)</code>. Distinguished from Variant 2's type equivalence <code>\226\134\148</code> (<code>\\leftrightarrow</code> / <code>&lt;-&gt;</code>).</p>",
+   "(\240\157\155\130 \226\159\183 \240\157\155\131) \226\159\183 ((\240\157\155\130 \226\159\182 \240\157\155\131) \226\136\167 (\240\157\155\131 \226\159\182 \240\157\155\130))",
+   [rel_entry "AxmExtensionality", ("impl-conn.html", "Implication \226\159\182 (TpImpl)"), ("type-iff.html", "Type Equivalence \226\134\148 / <-> (Variant 2)")]),
+
+  ("type-iff.html", "\226\134\148  /  <->", "\\leftrightarrow", "Type-Level Equivalence / Bi-Arrow (\226\134\148 / <->, AST Constructor: TIff)", "Type Constructor (Variant 2 Type Equivalence)", "Type \195\151 Type \226\134\146 Type",
+   "Type-level equivalence / logical isomorphism in Variant 2 (Unicode: <code>A \226\134\148 B</code>, LaTeX: <code>\\leftrightarrow</code>, Plain-text ASCII: <code>&lt;-&gt;</code>), defined as the product of function spaces <code>(A \226\134\146 B) \195\151 (B \226\134\146 A)</code>.",
+   "<p><strong>SML AST Constructor:</strong> <code>TIff (A, B)</code> in <code>nbg_compiler.ML</code>. Distinguished from Variant 1's formula bi-implication <code>\226\159\183</code> (<code>\\longleftrightarrow</code> / <code>&lt;--&gt;</code>).</p>",
+   "(A \226\134\148 B) \226\137\161 ((A \226\134\146 B) \195\151 (B \226\134\146 A))",
+   [("iff-conn.html", "Formula Bi-Implication \226\159\183 / <--> (Variant 1)"), ("func-arrow.html", "Function Arrow \226\134\146 / ->"), ("prod-type.html", "Product Type \195\151 / *")]),
+
+  ("prod-type.html", "\195\151  /  *", "\\times", "Binary Cartesian Product Type (\195\151 / *, AST Constructor: UBinaryProduct / TProd)", "Type Constructor (Variant 2 Product Type)", "Type \195\151 Type \226\134\146 Type",
+   "Binary Cartesian product type in Variant 2 (Unicode: <code>A \195\151 B</code>, LaTeX: <code>\\times</code>, Plain-text ASCII: <code>A * B</code>), inhabited by pairs <code>\226\159\168a, b\226\159\169</code> with projections <code>fst</code> and <code>snd</code>.",
+   "<p><strong>SML AST Constructor:</strong> <code>UBinaryProduct (A, B)</code> in <code>typetheory.ML</code>, <code>TProd (A, B)</code> in <code>nbg_compiler.ML</code>, and non-dependent <code>Sigma (\"_\", A, B)</code> in <code>dependent_syntax.ML</code>. Distinguished from Variant 1's formula conjunction <code>\226\136\167</code> (<code>\\land</code> / <code>/\\</code>).</p>",
+   "(A \195\151 B) \226\134\146 A",
+   [("and-conn.html", "Formula Conjunction \226\136\167 / /\\ (Variant 1)"), ("sigma-binder.html", "Dependent Sum \206\163 (Sigma)")]),
+
+  ("and-conn.html", "\226\136\167  /  /\\", "\\land", "Logical Conjunction Connective (\226\136\167 / /\\, AST Constructor: TpAnd)", "Logical Connective (Binary Truth-Functional Symbol)", "Fm \195\151 Fm \226\134\146 Fm",
+   "Binary logical conjunction connective on formulas in Variant 1 (Unicode: <code>\240\157\155\130 \226\136\167 \240\157\155\131</code>, LaTeX: <code>\\land</code>, Plain-text ASCII: <code>/\\</code>), governed by axioms A03, A04, and A05.",
    "<p><strong>SML AST Constructor:</strong> <code>HP (TpAnd of ('Truth_EXP * 'Truth_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:653</code>). Takes left conjunct <code>\240\157\155\130 : Fm</code> and right conjunct <code>\240\157\155\131 : Fm</code>.</p>",
-   "(\240\157\155\130 \226\136\167 \240\157\155\131) \226\134\146 \240\157\155\130",
-   [rel_entry "AxmPropConjLeft", rel_entry "AxmPropConjRight", rel_entry "AxmPropConjIntro"]),
+   "(\240\157\155\130 \226\136\167 \240\157\155\131) \226\159\182 \240\157\155\130",
+   [rel_entry "AxmPropConjLeft", rel_entry "AxmPropConjRight", rel_entry "AxmPropConjIntro", ("prod-type.html", "Product Type \195\151 / * (Variant 2)")]),
 
-  ("or-conn.html", "\226\136\168", "\\lor", "Logical Disjunction Connective (\226\136\168, AST Constructor: TpOr)", "Logical Connective (Binary Truth-Functional Symbol)", "Fm \195\151 Fm \226\134\146 Fm   |   Bool \195\151 Bool \226\134\146 Bool",
-   "Binary inclusive logical disjunction connective <code>\240\157\155\130 \226\136\168 \240\157\155\131</code>, governed by axioms A06, A07, and A08.",
+  ("or-conn.html", "\226\136\168  /  \\/", "\\lor", "Logical Disjunction Connective (\226\136\168 / \\/, AST Constructor: TpOr)", "Logical Connective (Binary Truth-Functional Symbol)", "Fm \195\151 Fm \226\134\146 Fm",
+   "Binary inclusive logical disjunction connective on formulas in Variant 1 (Unicode: <code>\240\157\155\130 \226\136\168 \240\157\155\131</code>, LaTeX: <code>\\lor</code>, Plain-text ASCII: <code>\\/</code>), governed by axioms A06, A07, and A08.",
    "<p><strong>SML AST Constructor:</strong> <code>HP (TpOr of ('Truth_EXP * 'Truth_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:654</code>). Takes left disjunct <code>\240\157\155\130 : Fm</code> and right disjunct <code>\240\157\155\131 : Fm</code>.</p>",
-   "\240\157\155\130 \226\134\146 (\240\157\155\130 \226\136\168 \240\157\155\131)",
+   "\240\157\155\130 \226\159\182 (\240\157\155\130 \226\136\168 \240\157\155\131)",
    [rel_entry "AxmPropDisjLeft", rel_entry "AxmPropDisjRight", rel_entry "AxmPropDisjElim"]),
 
-  ("neg-conn.html", "\194\172", "\\neg", "Logical Negation Connective (\194\172, AST Constructor: TpNeg)", "Logical Connective (Unary Truth-Functional Symbol)", "Fm \226\134\146 Fm   |   Bool \226\134\146 Bool",
-   "Unary logical negation connective <code>\194\172\240\157\155\130</code>, governed by axioms A09, A10, and Law of Excluded Middle A12.",
+  ("neg-conn.html", "\194\172  /  ~", "\\neg", "Logical Negation Connective (\194\172 / ~, AST Constructor: TpNeg)", "Logical Connective (Unary Truth-Functional Symbol)", "Fm \226\134\146 Fm",
+   "Unary logical negation connective on formulas in Variant 1 (Unicode: <code>\194\172\240\157\155\130</code>, LaTeX: <code>\\neg</code>, Plain-text ASCII: <code>~</code>), governed by axioms A09, A10, and Law of Excluded Middle A12.",
    "<p><strong>SML AST Constructor:</strong> <code>HP (TpNeg of 'Truth_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:650</code>). Takes one formula argument <code>\240\157\155\130 : Fm</code>.</p>",
    "\240\157\155\130 \226\136\168 (\194\172\240\157\155\130)",
    [rel_entry "AxmPropNegElim", rel_entry "AxmPropNegIntro", rel_entry "AxmPropExcludedMiddle"]),
 
-  ("top-const.html", "\226\138\164  /  true", "\\top", "Verum / Truth Constant (\226\138\164, AST Constructor: TpTop)", "Logical Constant (0-ary Truth Symbol)", "Fm   |   Bool",
-   "0-ary logical truth constant <code>\226\138\164</code> (Verum), postulated directly by Axiom A13 (<code>" ^ ref_entry "AxmPropVerum" ^ ": \226\138\164</code>).",
-   "<p><strong>SML AST Constructor:</strong> <code>HP TpTop</code> in <code>Truth_p</code> (<code>typetheory.ML:649</code>). 0-ary constructor taking no arguments. Postulated as a theorem by Axiom A13.</p>",
+  ("top-const.html", "\226\138\164  /  T", "\\top", "Verum / Logical Truth Formula Constant (\226\138\164 / T, AST Constructor: TpTop)", "Logical Formula Constant (Variant 1 Sort Fm)", "Fm",
+   "0-ary logical truth formula constant in Variant 1 (Unicode: <code>\226\138\164</code>, LaTeX: <code>\\top</code>, Plain-text ASCII: <code>T</code>), postulated directly by Axiom A13 (<code>" ^ ref_entry "AxmPropVerum" ^ ": \226\138\164</code>).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP TpTop</code> in <code>Truth_p</code> (<code>typetheory.ML:649</code>). 0-ary formula constructor of sort <code>Fm</code>. Strictly distinguished from Variant 2's Unit type <code>\240\157\159\153</code> (<code>Unit</code> / <code>\\mathbf{1}</code>) and from the Boolean value <code>true : Bool</code> (<code>\\mathsf{true}</code>).</p>",
    "\226\138\164",
-   [rel_entry "AxmPropVerum", ("bot-const.html", "Falsum Constant \226\138\165 (TpBot)"), ("prop-bool.html", "Boolean Type Bool")]),
+   [rel_entry "AxmPropVerum", ("bot-const.html", "Falsum Formula \226\138\165 / F (TpBot)"), ("unit-type.html", "Unit Type \240\157\159\153 / Unit (Variant 2)"), ("bool-true.html", "Boolean Value true : Bool")]),
 
-  ("bot-const.html", "\226\138\165  /  false", "\\bot", "Falsum / Absurdity Constant (\226\138\165, AST Constructor: TpBot)", "Logical Constant (0-ary Truth Symbol)", "Fm   |   Bool",
-   "0-ary logical absurdity constant <code>\226\138\165</code> (Falsum), governed by Ex Falso Quodlibet A11 (<code>\226\138\165 \226\134\146 \240\157\155\130</code>).",
-   "<p><strong>SML AST Constructor:</strong> <code>HP TpBot</code> in <code>Truth_p</code> (<code>typetheory.ML:648</code>). 0-ary constructor taking no arguments.</p>",
-   "\226\138\165 \226\134\146 \240\157\155\130",
-   [rel_entry "AxmPropExFalso", ("top-const.html", "Verum Constant \226\138\164 (TpTop)"), ("neg-conn.html", "Negation \194\172 (TpNeg)")]),
+  ("bot-const.html", "\226\138\165  /  F", "\\bot", "Falsum / Logical Absurdity Formula Constant (\226\138\165 / F, AST Constructor: TpBot)", "Logical Formula Constant (Variant 1 Sort Fm)", "Fm",
+   "0-ary logical absurdity formula constant in Variant 1 (Unicode: <code>\226\138\165</code>, LaTeX: <code>\\bot</code>, Plain-text ASCII: <code>F</code>), governed by Ex Falso Quodlibet A11 (<code>\226\138\165 \226\159\182 \240\157\155\130</code>).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP TpBot</code> in <code>Truth_p</code> (<code>typetheory.ML:648</code>). 0-ary formula constructor of sort <code>Fm</code>. Strictly distinguished from Variant 2's Void/Empty type <code>\240\157\159\152</code> (<code>Void</code> / <code>\\mathbf{0}</code>) and from the Boolean value <code>false : Bool</code> (<code>\\mathsf{false}</code>).</p>",
+   "\226\138\165 \226\159\182 \240\157\155\130",
+   [rel_entry "AxmPropExFalso", ("top-const.html", "Verum Formula \226\138\164 / T (TpTop)"), ("void-type.html", "Void Type \240\157\159\152 / Void (Variant 2)"), ("bool-false.html", "Boolean Value false : Bool")]),
+
+  ("unit-type.html", "\240\157\159\153  /  Unit", "\\mathbf{1} \\; (\\mathsf{Unit} \\;/\\; \\top)", "Unit / Singleton Top Type (\240\157\159\153 / Unit, AST Constructor: UUnit / TTop)", "Constructive Type Constant (Variant 2 Sort Type)", "Type",
+   "Singleton / top type in Variant 2 (Unicode: <code>\240\157\159\153</code>, LaTeX: <code>\\mathbf{1}</code> or <code>\\mathsf{Unit}</code> / <code>\\top</code>, Plain-text ASCII: <code>Unit</code>) with canonical inhabitant <code>()</code>.",
+   "<p><strong>SML AST Constructor:</strong> <code>UUnit</code> in <code>typetheory.ML</code> and <code>TTop</code> / <code>Const \"True\"</code> in Variant 2. Distinguished from Variant 1's formula Verum <code>\226\138\164 : Fm</code> (ASCII <code>T</code>) and from the Boolean value <code>true : Bool</code>.</p>",
+   "() : \240\157\159\153",
+   [("void-type.html", "Void / Empty Type \240\157\159\152 / Void (Variant 2)"), ("top-const.html", "Formula Verum \226\138\164 / T (Variant 1)"), ("bool-true.html", "Boolean Value true : Bool")]),
+
+  ("void-type.html", "\240\157\159\152  /  Void", "\\mathbf{0} \\; (\\mathsf{Void} \\;/\\; \\bot)", "Void / Empty Bottom Type (\240\157\159\152 / Void, AST Constructor: UVoid / TBottom)", "Constructive Type Constant (Variant 2 Sort Type)", "Type",
+   "Uninhabited empty / bottom type in Variant 2 (Unicode: <code>\240\157\159\152</code>, LaTeX: <code>\\mathbf{0}</code> or <code>\\mathsf{Void}</code> / <code>\\bot</code>, Plain-text ASCII: <code>Void</code>) with empty eliminator <code>abort</code>.",
+   "<p><strong>SML AST Constructor:</strong> <code>UVoid</code> in <code>typetheory.ML</code> and <code>TBottom</code> / <code>Const \"False\"</code> in Variant 2. Distinguished from Variant 1's formula Falsum <code>\226\138\165 : Fm</code> (ASCII <code>F</code>) and from the Boolean value <code>false : Bool</code>.</p>",
+   "\206\160(A:Prop), (\240\157\159\152 \226\134\146 A)",
+   [("unit-type.html", "Unit Type \240\157\159\153 / Unit (Variant 2)"), ("bot-const.html", "Formula Falsum \226\138\165 / F (Variant 1)"), ("bool-false.html", "Boolean Value false : Bool")]),
+
+  ("bool-true.html", "true", "\\mathsf{true}", "Boolean Truth Value (true : Bool)", "Boolean Data Value (Inhabitant of Bool)", "Bool",
+   "Canonical truth value <code>true : Bool</code> (LaTeX: <code>\\mathsf{true}</code>, Unicode/ASCII: <code>true</code>) inhabiting the two-element Boolean type <code>Bool</code>.",
+   "<p>Used as the first branch selector in polymorphic conditional <code>simple_if(T_e, true, t_1, t_2) = t_1</code> (Entry " ^ ref_entry "DefSimpleConditional" ^ ") and dependent conditional <code>" ^ sIfDep ^ "(true, t_1, t_2) = t_1</code> over <code>T_e : Bool \226\134\146 Type</code> (Entry " ^ ref_entry "DefDependentConditional" ^ "). Strictly distinct from Variant 1's formula Verum <code>\226\138\164 : Fm</code> (ASCII <code>T</code>) and Variant 2's type <code>Unit</code> (<code>\240\157\159\153</code>).</p>",
+   "simple_if(" ^ sTe ^ ", true, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st1,
+   [("bool-false.html", "Boolean Value false : Bool"), ("prop-bool.html", "Boolean Type Bool"), ("conditionals-if-dep.html", "Dependent Conditional " ^ sIfDep), rel_entry "DefSimpleConditional", rel_entry "DefDependentConditional"]),
+
+  ("bool-false.html", "false", "\\mathsf{false}", "Boolean Falsity Value (false : Bool)", "Boolean Data Value (Inhabitant of Bool)", "Bool",
+   "Canonical falsity value <code>false : Bool</code> (LaTeX: <code>\\mathsf{false}</code>, Unicode/ASCII: <code>false</code>) inhabiting the two-element Boolean type <code>Bool</code>.",
+   "<p>Used as the second branch selector in polymorphic conditional <code>simple_if(T_e, false, t_1, t_2) = t_2</code> (Entry " ^ ref_entry "DefSimpleConditional" ^ ") and dependent conditional <code>" ^ sIfDep ^ "(false, t_1, t_2) = t_2</code> over <code>T_e : Bool \226\134\146 Type</code> (Entry " ^ ref_entry "DefDependentConditional" ^ "). Strictly distinct from Variant 1's formula Falsum <code>\226\138\165 : Fm</code> (ASCII <code>F</code>) and Variant 2's type <code>Void</code> (<code>\240\157\159\152</code>).</p>",
+   "simple_if(" ^ sTe ^ ", false, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st2,
+   [("bool-true.html", "Boolean Value true : Bool"), ("prop-bool.html", "Boolean Type Bool"), ("conditionals-if-dep.html", "Dependent Conditional " ^ sIfDep), rel_entry "DefSimpleConditional", rel_entry "DefDependentConditional"]),
 
   ("forall-binder.html", "\226\136\128", "\\forall", "Universal Quantifier Binder (\226\136\128, AST Constructor: TpFora)", "Binder (Universal Quantifier)", "(Variable : Type) \195\151 Fm \226\134\146 Fm",
    "Primitive universal quantifier binder <code>\226\136\128(x:A), \240\157\155\151</code> (and bounded macro <code>\226\136\128(x\226\136\136Y), \240\157\155\151 \226\137\161 \226\136\128(x:Class), ((x\226\136\136Y)\226\134\146\240\157\155\151)</code>).",

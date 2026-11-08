@@ -413,11 +413,68 @@ val sTop      = addws "\226\138\164";
 val sNeg      =       "\194\172";
 val sFora     =       "\226\136\128";(*^sEnQuad*)
 val sExis     =       "\226\136\131";(*^sEnQuad*)
-val sImpl     = addws "\226\134\146"; (*→*)
+(* Variant 1 ("for formulas"): long rightwards arrow U+27F6 (\longrightarrow / -->) *)
+val sImpl     = addws "\226\159\182"; (*⟶*)
+(* Variant 2 ("for types" / function spaces): short rightwards arrow U+2192 (\rightarrow / ->) *)
+val sFuncArrow = addws "\226\134\146"; (*→*)
+val sTypeArrow = sFuncArrow;
+(* Variant 1 ("for formulas"): long left-right arrow U+27F7 (\longleftrightarrow / <-->) *)
 val sIff      = addws (addws "\226\159\183"); (*⟷*)
+(* Variant 2 ("for types"): short left-right arrow U+2194 (\leftrightarrow / <->) *)
+val sTypeIff  = addws "\226\134\148"; (*↔*)
+(* Variant 2 ("for types"): Unit type U+1D7D9 (\mathbf{1} / Unit) and Void type U+1D7D8 (\mathbf{0} / Void) *)
+val sUnitType = "\240\157\159\153";
+val sVoidType = "\240\157\159\152";
+val sTimes    = addws "\195\151";
+(* Boolean values (Bool : Type): unambiguous true / false *)
+val sBoolTrue  = "true";
+val sBoolFalse = "false";
 (*val sAnd = " \226\136\167 ";*)
 val sAnd      = addws "\226\136\167";
 val sOr       = addws "\226\136\168";
+
+(* ========================================================================= *)
+(* Unambiguous 3-Strategy Notation Records (LaTeX, Unicode, Plain-Text ASCII)*)
+(*   1) Prover, Variant 1 ("for formulas" - Sort Fm)                         *)
+(*   2) Prover, Variant 2 ("for types"    - Sort Type / Prop)                *)
+(*   3) Boolean Values    ("for Bool"     - Sort Bool)                       *)
+(* ========================================================================= *)
+datatype NotationStrategy =
+    StrategyLatex
+  | StrategyUnicode
+  | StrategyAscii;
+
+val v1FormulaSymbols = {
+  top  = { latex = "\\top",                unicode = "\226\138\164", ascii = "T" },
+  bot  = { latex = "\\bot",                unicode = "\226\138\165", ascii = "F" },
+  impl = { latex = "\\longrightarrow",     unicode = "\226\159\182", ascii = "-->" },
+  iff  = { latex = "\\longleftrightarrow", unicode = "\226\159\183", ascii = "<-->" },
+  conj = { latex = "\\land",               unicode = "\226\136\167", ascii = "/\\" },
+  disj = { latex = "\\lor",                unicode = "\226\136\168", ascii = "\\/" },
+  neg  = { latex = "\\neg",                unicode = "\194\172",     ascii = "~" },
+  fora = { latex = "\\forall",             unicode = "\226\136\128", ascii = "forall" },
+  exis = { latex = "\\exists",             unicode = "\226\136\131", ascii = "exists" },
+  exun = { latex = "\\exists!",            unicode = "\226\136\131!",ascii = "exists!" },
+  uniq = { latex = "!",                    unicode = "!",            ascii = "!" }
+};
+
+val v2TypeSymbols = {
+  unitTy = { latex = "\\mathbf{1}",      unicode = "\240\157\159\153", ascii = "Unit" },
+  voidTy = { latex = "\\mathbf{0}",      unicode = "\240\157\159\152", ascii = "Void" },
+  arrow  = { latex = "\\rightarrow",     unicode = "\226\134\146",     ascii = "->" },
+  iffTy  = { latex = "\\leftrightarrow", unicode = "\226\134\148",     ascii = "<->" },
+  prod   = { latex = "\\times",          unicode = "\195\151",         ascii = "*" },
+  sum    = { latex = "+",                unicode = "+",                ascii = "+" },
+  piTy   = { latex = "\\Pi",             unicode = "\206\160",         ascii = "Pi" },
+  sigmaTy= { latex = "\\Sigma",          unicode = "\206\163",         ascii = "Sigma" },
+  lam    = { latex = "\\lambda",         unicode = "\206\187",         ascii = "fn" }
+};
+
+val boolValueSymbols = {
+  falseVal = { latex = "\\mathsf{false}", unicode = "false", ascii = "false" },
+  trueVal  = { latex = "\\mathsf{true}",  unicode = "true",  ascii = "true" },
+  boolTy   = { latex = "\\mathsf{Bool}",  unicode = "Bool",  ascii = "Bool" }
+};
 val sSub1     =       "\226\130\129";
 val sDefEqv   = addws "\226\137\161";
 val sDefEq    = addws "\226\137\148";
@@ -485,7 +542,7 @@ val sTau   = fTheory "\240\157\154\187";(* https://symbl.cc/de/1D6BB/ *)
 
 (* DUPLICATES! *)
 (*fun parenf s flag = if flag then paren s else s*)
-val sImpl    = addws "\226\134\146"; (*→*)
+val sImpl    = addws "\226\159\182"; (*⟶*)
 val sDerives = addws "\226\138\162"; (*⊢,https://symbl.cc/en/22A2/*)
 val sPi      =       "\226\136\143"; (*∏*)
 val sCoPi    =       "\226\136\144"; (*the symbol ∐ has non-standard view, and it is drawn poorly in terminal *)

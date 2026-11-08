@@ -261,6 +261,119 @@ struct
     | V1SynPrf (_, e) => "<| " ^ exprToString e ^ " |>"
     | V1SynNamed name => name
 
+  (* ========================================================================= *)
+  (* 3b. 3-STRATEGY NOTATION PRINTERS FOR VARIANT 1 ("for formulas"):          *)
+  (*     1.1 LaTeX     : \top, \bot, \longrightarrow, \longleftrightarrow,     *)
+  (*                     \land, \lor, \neg, \forall, \exists                   *)
+  (*     1.2 Unicode   : U+22A4, U+22A5, U+27F6, U+27F7, U+2227, U+2228,       *)
+  (*                     U+00AC, U+2200, U+2203 (escaped 7-bit SML literals)   *)
+  (*     1.3 ASCII-only: T, F, -->, <--> , /\, \/, ~, forall, exists           *)
+  (* ========================================================================= *)
+
+  datatype V1PrintStrategy = V1Latex | V1Unicode | V1Ascii
+
+  fun v1ClassToStrategy (st: V1PrintStrategy) (c: V1ClassTerm) : string =
+    case (st, c) of
+      (_, V1CVar x) => x
+    | (_, V1CConst k) => k
+    | (V1Latex, V1CAnti x) => "\\langle " ^ x ^ " \\rangle"
+    | (V1Unicode, V1CAnti x) => "\226\159\168" ^ x ^ "\226\159\169"
+    | (V1Ascii, V1CAnti x) => "[|" ^ x ^ "|]"
+    | (_, V1CEnc s) => "Enc(" ^ v1SynObjToString s ^ ")"
+    | (_, V1CDec (t, ty)) => "Dec(" ^ v1ClassToStrategy st t ^ ", " ^ v1TypeToString ty ^ ")"
+    | (V1Latex, V1CEmpty) => "\\emptyset"
+    | (V1Unicode, V1CEmpty) => "\226\136\133"
+    | (V1Ascii, V1CEmpty) => "0"
+    | (_, V1CUniv) => "V"
+    | (_, V1COn) => "On"
+    | (V1Latex, V1COmega) => "\\omega"
+    | (V1Unicode, V1COmega) => "\207\137"
+    | (V1Ascii, V1COmega) => "omega"
+    | (_, V1CSingleton a) => "{" ^ v1ClassToStrategy st a ^ "}"
+    | (_, V1CUPair (a, b)) => "{" ^ v1ClassToStrategy st a ^ ", " ^ v1ClassToStrategy st b ^ "}"
+    | (_, V1CDunaevPair (a, b)) => "[" ^ v1ClassToStrategy st a ^ ", " ^ v1ClassToStrategy st b ^ "]_D"
+    | (_, V1CPr1 p) => "pr1(" ^ v1ClassToStrategy st p ^ ")"
+    | (_, V1CPr2 p) => "pr2(" ^ v1ClassToStrategy st p ^ ")"
+    | (V1Latex, V1CBinUnion (a, b)) => "(" ^ v1ClassToStrategy st a ^ " \\cup " ^ v1ClassToStrategy st b ^ ")"
+    | (V1Unicode, V1CBinUnion (a, b)) => "(" ^ v1ClassToStrategy st a ^ " \226\136\170 " ^ v1ClassToStrategy st b ^ ")"
+    | (V1Ascii, V1CBinUnion (a, b)) => "(" ^ v1ClassToStrategy st a ^ " cup " ^ v1ClassToStrategy st b ^ ")"
+    | (V1Latex, V1CBinInter (a, b)) => "(" ^ v1ClassToStrategy st a ^ " \\cap " ^ v1ClassToStrategy st b ^ ")"
+    | (V1Unicode, V1CBinInter (a, b)) => "(" ^ v1ClassToStrategy st a ^ " \226\136\169 " ^ v1ClassToStrategy st b ^ ")"
+    | (V1Ascii, V1CBinInter (a, b)) => "(" ^ v1ClassToStrategy st a ^ " cap " ^ v1ClassToStrategy st b ^ ")"
+    | (_, V1CDiff (a, b)) => "(" ^ v1ClassToStrategy st a ^ " \\ " ^ v1ClassToStrategy st b ^ ")"
+    | (V1Latex, V1CUnion a) => "\\bigcup(" ^ v1ClassToStrategy st a ^ ")"
+    | (V1Unicode, V1CUnion a) => "\226\139\131(" ^ v1ClassToStrategy st a ^ ")"
+    | (V1Ascii, V1CUnion a) => "Union(" ^ v1ClassToStrategy st a ^ ")"
+    | (V1Latex, V1CInter a) => "\\bigcap(" ^ v1ClassToStrategy st a ^ ")"
+    | (V1Unicode, V1CInter a) => "\226\139\130(" ^ v1ClassToStrategy st a ^ ")"
+    | (V1Ascii, V1CInter a) => "Inter(" ^ v1ClassToStrategy st a ^ ")"
+    | (V1Latex, V1CPower a) => "\\mathcal{P}(" ^ v1ClassToStrategy st a ^ ")"
+    | (V1Unicode, V1CPower a) => "\240\157\146\171(" ^ v1ClassToStrategy st a ^ ")"
+    | (V1Ascii, V1CPower a) => "Pow(" ^ v1ClassToStrategy st a ^ ")"
+    | (_, V1CSucc a) => "Succ(" ^ v1ClassToStrategy st a ^ ")"
+    | (V1Latex, V1CKappa (x, phi)) => "\\{ " ^ x ^ " \\mid " ^ v1FmToStrategy st phi ^ " \\}"
+    | (_, V1CKappa (x, phi)) => "{ " ^ x ^ " | " ^ v1FmToStrategy st phi ^ " }"
+    | (V1Latex, V1CEps (x, phi)) => "(\\varepsilon " ^ x ^ ". " ^ v1FmToStrategy st phi ^ ")"
+    | (V1Unicode, V1CEps (x, phi)) => "(\206\181 " ^ x ^ ". " ^ v1FmToStrategy st phi ^ ")"
+    | (V1Ascii, V1CEps (x, phi)) => "(eps " ^ x ^ ". " ^ v1FmToStrategy st phi ^ ")"
+    | (V1Latex, V1CIota (x, phi)) => "(\\iota " ^ x ^ ". " ^ v1FmToStrategy st phi ^ ")"
+    | (V1Unicode, V1CIota (x, phi)) => "(\206\185 " ^ x ^ ". " ^ v1FmToStrategy st phi ^ ")"
+    | (V1Ascii, V1CIota (x, phi)) => "(iota " ^ x ^ ". " ^ v1FmToStrategy st phi ^ ")"
+    | (_, V1CProofsOfClass s) => "ProofsOf(" ^ v1ClassToStrategy st s ^ ")"
+    | (_, V1CTheoremsClass) => "Theorems"
+
+  and v1FmToStrategy (st: V1PrintStrategy) (fm: V1Fm) : string =
+    case (st, fm) of
+      (V1Latex, V1FTop) => "\\top"
+    | (V1Unicode, V1FTop) => "\226\138\164"
+    | (V1Ascii, V1FTop) => "T"
+    | (V1Latex, V1FBot) => "\\bot"
+    | (V1Unicode, V1FBot) => "\226\138\165"
+    | (V1Ascii, V1FBot) => "F"
+    | (V1Latex, V1FAnti a) => "\\langle " ^ a ^ " \\rangle"
+    | (V1Unicode, V1FAnti a) => "\226\159\168" ^ a ^ "\226\159\169"
+    | (V1Ascii, V1FAnti a) => "[|" ^ a ^ "|]"
+    | (V1Latex, V1FIn (x, y)) => "(" ^ v1ClassToStrategy st x ^ " \\in " ^ v1ClassToStrategy st y ^ ")"
+    | (V1Unicode, V1FIn (x, y)) => "(" ^ v1ClassToStrategy st x ^ " \226\136\136 " ^ v1ClassToStrategy st y ^ ")"
+    | (V1Ascii, V1FIn (x, y)) => "(" ^ v1ClassToStrategy st x ^ " in " ^ v1ClassToStrategy st y ^ ")"
+    | (_, V1FEq (x, y)) => "(" ^ v1ClassToStrategy st x ^ " = " ^ v1ClassToStrategy st y ^ ")"
+    | (_, V1FSet x) => "Set(" ^ v1ClassToStrategy st x ^ ")"
+    | (V1Latex, V1FSub (x, y)) => "(" ^ v1ClassToStrategy st x ^ " \\subseteq " ^ v1ClassToStrategy st y ^ ")"
+    | (V1Unicode, V1FSub (x, y)) => "(" ^ v1ClassToStrategy st x ^ " \226\138\134 " ^ v1ClassToStrategy st y ^ ")"
+    | (V1Ascii, V1FSub (x, y)) => "(" ^ v1ClassToStrategy st x ^ " c= " ^ v1ClassToStrategy st y ^ ")"
+    | (_, V1FProper x) => "ProperClass(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FTrans x) => "Tr(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FOrd x) => "Ord(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FInd x) => "Ind(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FFunc (f, a, b)) => "Func(" ^ v1ClassToStrategy st f ^ ", " ^ v1ClassToStrategy st a ^ ", " ^ v1ClassToStrategy st b ^ ")"
+    | (_, V1FInjective (f, a, b)) => "Injective(" ^ v1ClassToStrategy st f ^ ", " ^ v1ClassToStrategy st a ^ ", " ^ v1ClassToStrategy st b ^ ")"
+    | (V1Latex, V1FImp (a, b)) => "(" ^ v1FmToStrategy st a ^ " \\longrightarrow " ^ v1FmToStrategy st b ^ ")"
+    | (V1Unicode, V1FImp (a, b)) => "(" ^ v1FmToStrategy st a ^ " \226\159\182 " ^ v1FmToStrategy st b ^ ")"
+    | (V1Ascii, V1FImp (a, b)) => "(" ^ v1FmToStrategy st a ^ " --> " ^ v1FmToStrategy st b ^ ")"
+    | (V1Latex, V1FAnd (a, b)) => "(" ^ v1FmToStrategy st a ^ " \\land " ^ v1FmToStrategy st b ^ ")"
+    | (V1Unicode, V1FAnd (a, b)) => "(" ^ v1FmToStrategy st a ^ " \226\136\167 " ^ v1FmToStrategy st b ^ ")"
+    | (V1Ascii, V1FAnd (a, b)) => "(" ^ v1FmToStrategy st a ^ " /\\ " ^ v1FmToStrategy st b ^ ")"
+    | (V1Latex, V1FOr (a, b)) => "(" ^ v1FmToStrategy st a ^ " \\lor " ^ v1FmToStrategy st b ^ ")"
+    | (V1Unicode, V1FOr (a, b)) => "(" ^ v1FmToStrategy st a ^ " \226\136\168 " ^ v1FmToStrategy st b ^ ")"
+    | (V1Ascii, V1FOr (a, b)) => "(" ^ v1FmToStrategy st a ^ " \\/ " ^ v1FmToStrategy st b ^ ")"
+    | (V1Latex, V1FNeg a) => "(\\neg " ^ v1FmToStrategy st a ^ ")"
+    | (V1Unicode, V1FNeg a) => "(\194\172" ^ v1FmToStrategy st a ^ ")"
+    | (V1Ascii, V1FNeg a) => "(~" ^ v1FmToStrategy st a ^ ")"
+    | (V1Latex, V1FIff (a, b)) => "(" ^ v1FmToStrategy st a ^ " \\longleftrightarrow " ^ v1FmToStrategy st b ^ ")"
+    | (V1Unicode, V1FIff (a, b)) => "(" ^ v1FmToStrategy st a ^ " \226\159\183 " ^ v1FmToStrategy st b ^ ")"
+    | (V1Ascii, V1FIff (a, b)) => "(" ^ v1FmToStrategy st a ^ " <--> " ^ v1FmToStrategy st b ^ ")"
+    | (V1Latex, V1FForall (x, ty, body)) => "(\\forall (" ^ x ^ ":" ^ v1TypeToString ty ^ "), " ^ v1FmToStrategy st body ^ ")"
+    | (V1Unicode, V1FForall (x, ty, body)) => "(\226\136\128(" ^ x ^ ":" ^ v1TypeToString ty ^ "), " ^ v1FmToStrategy st body ^ ")"
+    | (V1Ascii, V1FForall (x, ty, body)) => "(forall (" ^ x ^ ":" ^ v1TypeToString ty ^ "), " ^ v1FmToStrategy st body ^ ")"
+    | (V1Latex, V1FExists (x, ty, body)) => "(\\exists (" ^ x ^ ":" ^ v1TypeToString ty ^ "), " ^ v1FmToStrategy st body ^ ")"
+    | (V1Unicode, V1FExists (x, ty, body)) => "(\226\136\131(" ^ x ^ ":" ^ v1TypeToString ty ^ "), " ^ v1FmToStrategy st body ^ ")"
+    | (V1Ascii, V1FExists (x, ty, body)) => "(exists (" ^ x ^ ":" ^ v1TypeToString ty ^ "), " ^ v1FmToStrategy st body ^ ")"
+    | (_, V1FPredApp (pred, c)) => "(" ^ v1PredToString pred ^ ")(" ^ v1ClassToStrategy st c ^ ")"
+
+  val v1FmToLatex   = v1FmToStrategy V1Latex
+  val v1FmToUnicode = v1FmToStrategy V1Unicode
+  val v1FmToAscii   = v1FmToStrategy V1Ascii
+
   (* Computable Side Condition Evaluator & Printer *)
   fun sideConditionToString (sc: V1SideCondition) : string =
     case sc of

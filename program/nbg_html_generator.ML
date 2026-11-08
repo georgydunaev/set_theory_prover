@@ -145,6 +145,10 @@ val word_symbols : (string * string * string * string) list = [
   ("Universe",       "symbols/universe-pred.html", "Grothendieck/Tarski universe predicate (AST constructor: TpUniverse)", "\\mathsf{Universe}"),
   ("Prop",           "symbols/prop-bool.html", "Propositions-as-Types sort (Prop)", "\\mathsf{Prop}"),
   ("Bool",           "symbols/prop-bool.html", "Two-Point Boolean Type (Bool)", "\\mathsf{Bool}"),
+  ("true",           "symbols/bool-true.html", "Boolean truth value (true : Bool)", "\\mathsf{true}"),
+  ("false",          "symbols/bool-false.html", "Boolean falsity value (false : Bool)", "\\mathsf{false}"),
+  ("Unit",           "symbols/unit-type.html", "Variant 2 Unit Type (Unit, Unicode: \240\157\159\153)", "\\mathbf{1}"),
+  ("Void",           "symbols/void-type.html", "Variant 2 Empty / Void Type (Void, Unicode: \240\157\159\152)", "\\mathbf{0}"),
   ("True",           "symbols/top-const.html", "Logical Truth (True, AST constructor: TpTop)", "\\top"),
   ("False",          "symbols/bot-const.html", "Logical Falsity (False, AST constructor: TpBot)", "\\bot"),
   ("Nat",            "symbols/omega-const.html", "Natural numbers sort (Nat / omega)", "\\mathsf{Nat}"),
@@ -214,6 +218,8 @@ fun lookup_word_symbol w =
 val utf8_operators : (string * string * string * string) list = [
   ("\226\136\131!",     "symbols/exists-uniq-binder.html", "Unique Existential Binder (exists!, AST constructor: TpExisUniq)", "\\exists!"),
   ("\240\157\146\171",  "symbols/power-op.html", "Powerclass / Exponent operator (AST constructor: CpPower)", "\\mathcal{P}"),
+  ("\240\157\159\153",  "symbols/unit-type.html", "Variant 2 Unit Type (Unit, ASCII: Unit)", "\\mathbf{1}"),
+  ("\240\157\159\152",  "symbols/void-type.html", "Variant 2 Empty / Void Type (Void, ASCII: Void)", "\\mathbf{0}"),
   ("\240\157\155\130",  "symbols/formula-metavariables.html", "Bound formula variable alpha", "\\boldsymbol{\\alpha}"),
   ("\240\157\155\131",  "symbols/formula-metavariables.html", "Bound formula variable beta", "\\boldsymbol{\\beta}"),
   ("\240\157\155\132",  "symbols/formula-metavariables.html", "Bound formula variable gamma", "\\boldsymbol{\\gamma}"),
@@ -231,12 +237,15 @@ val utf8_operators : (string * string * string * string) list = [
   ("\226\159\168",      "symbols/antiquotation.html", "Left explicit antiquotation / dependent pair angle bracket", "\\langle "),
   ("\226\159\169",      "symbols/antiquotation.html", "Right explicit antiquotation / dependent pair angle bracket", "\\rangle "),
   ("\226\134\170",      "symbols/emb.html", "Canonical Embedding hook-arrow", "\\hookrightarrow"),
-  ("\226\159\183",      "symbols/iff-conn.html", "Logical equivalence (AST constructor: TpIff)", "\\longleftrightarrow"),
-  ("\226\134\146",      "symbols/impl-conn.html", "Logical implication / function type arrow (AST constructor: TpImpl)", "\\rightarrow"),
-  ("\226\136\167",      "symbols/and-conn.html", "Logical conjunction (AST constructor: TpAnd)", "\\land"),
-  ("\226\136\168",      "symbols/or-conn.html", "Logical disjunction (AST constructor: TpOr)", "\\lor"),
-  ("\226\138\165",      "symbols/bot-const.html", "Logical falsity / bottom (AST constructor: TpBot)", "\\bot"),
-  ("\226\138\164",      "symbols/top-const.html", "Logical truth / top (AST constructor: TpTop)", "\\top"),
+  ("\226\159\183",      "symbols/iff-conn.html", "Variant 1 Formula bi-implication (AST constructor: TpIff, ASCII: <-->)", "\\longleftrightarrow"),
+  ("\226\159\182",      "symbols/impl-conn.html", "Variant 1 Formula material implication (AST constructor: TpImpl, ASCII: -->)", "\\longrightarrow"),
+  ("\226\134\148",      "symbols/type-iff.html", "Variant 2 Type / Logical Equivalence (ASCII: <->)", "\\leftrightarrow"),
+  ("\226\134\146",      "symbols/func-arrow.html", "Variant 2 Function / Type Space Arrow (ASCII: ->)", "\\rightarrow"),
+  ("\195\151",          "symbols/prod-type.html", "Variant 2 Non-Dependent Product Type (ASCII: *)", "\\times"),
+  ("\226\136\167",      "symbols/and-conn.html", "Variant 1 Formula conjunction (AST constructor: TpAnd, ASCII: /\\)", "\\land"),
+  ("\226\136\168",      "symbols/or-conn.html", "Variant 1 Formula disjunction (AST constructor: TpOr, ASCII: \\/)", "\\lor"),
+  ("\226\138\165",      "symbols/bot-const.html", "Variant 1 Formula falsity / bottom (AST constructor: TpBot, ASCII: F)", "\\bot"),
+  ("\226\138\164",      "symbols/top-const.html", "Variant 1 Formula truth / top (AST constructor: TpTop, ASCII: T)", "\\top"),
   ("\226\136\128",      "symbols/forall-binder.html", "Universal Binder / Quantifier (forall, AST constructor: TpFora)", "\\forall"),
   ("\226\136\131",      "symbols/exists-binder.html", "Existential Binder / Quantifier (exists, AST constructor: TpExis)", "\\exists"),
   ("\226\136\136",      "symbols/in-pred.html", "Class membership relation (AST constructor: TpIn)", "\\in"),
@@ -565,10 +574,10 @@ in
       | Var x => x
       | Const "EmptySet" => "\226\136\133"
       | Const "omega" => "\207\137"
-      | Const "False" => "\226\138\165"
-      | Const "false" => "\226\138\165"
-      | Const "True" => "\226\138\164"
-      | Const "true" => "\226\138\164"
+      | Const "False" => "\240\157\159\152"
+      | Const "false" => "false"
+      | Const "True" => "\240\157\159\153"
+      | Const "true" => "true"
       | Const c => c
       | NatLit n => Int.toString n
       | Succ n => "succ(" ^ term_to_unicode n ^ ")"
@@ -591,15 +600,15 @@ in
       | Id (_, x, y) =>
           "(" ^ term_to_unicode x ^ " = " ^ term_to_unicode y ^ ")"
       | Pi ("_", a, Const "False") =>
-          "\194\172" ^ paren_quant a
+          "(" ^ paren_quant a ^ " \226\134\146 \240\157\159\152)"
       | Pi ("_", a, b) =>
           "(" ^ paren_quant a ^ " \226\134\146 " ^ term_to_unicode b ^ ")"
       | Pi (x, a, b) =>
-          "\226\136\128(" ^ x ^ ":" ^ term_to_unicode a ^ "), " ^ term_to_unicode b
+          "\206\160(" ^ x ^ ":" ^ term_to_unicode a ^ "), " ^ term_to_unicode b
       | Sigma ("_", a, b) =>
-          "(" ^ paren_quant a ^ " \226\136\167 " ^ paren_quant b ^ ")"
+          "(" ^ paren_quant a ^ " \195\151 " ^ paren_quant b ^ ")"
       | Sigma (x, a, b) =>
-          "\226\136\131(" ^ x ^ ":" ^ term_to_unicode a ^ "), " ^ term_to_unicode b
+          "\206\163(" ^ x ^ ":" ^ term_to_unicode a ^ "), " ^ term_to_unicode b
       | Refine (x, a, p) =>
           "{" ^ x ^ ":" ^ term_to_unicode a ^ " | " ^ term_to_unicode p ^ "}"
       | Lam (x, a, body) =>

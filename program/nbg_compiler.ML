@@ -249,6 +249,97 @@ struct
     | TPi (x, s, body) => "(forall " ^ x ^ ":" ^ sortToString s ^ ". " ^ typeToString body ^ ")"
     | TSigma (x, s, body) => "(exists " ^ x ^ ":" ^ sortToString s ^ ". " ^ typeToString body ^ ")"
 
+  (* ========================================================================= *)
+  (* 3-Strategy Notation Printers for Variant 2 ("for types"):                 *)
+  (*   2.1 LaTeX     : \mathbf{1} / \top, \mathbf{0} / \bot, \rightarrow,      *)
+  (*                   \leftrightarrow, \times, +, \Pi, \Sigma                 *)
+  (*   2.2 Unicode   : U+1D7D9, U+1D7D8, U+2192, U+2194, U+00D7, +, Pi, Sigma  *)
+  (*   2.3 ASCII-only: Unit, Void, ->, <->, *, +, Pi, Sigma                    *)
+  (* ========================================================================= *)
+
+  datatype PrintStrategy = StratLatex | StratUnicode | StratAscii
+
+  fun termToStrategy (st: PrintStrategy) (t: Term) : string =
+    case (st, t) of
+      (StratLatex, Const "0") => "\\emptyset"
+    | (StratUnicode, Const "0") => "\226\136\133"
+    | (StratAscii, Const "0") => "0"
+    | (StratLatex, Const "omega") => "\\omega"
+    | (StratUnicode, Const "omega") => "\207\137"
+    | (StratAscii, Const "omega") => "omega"
+    | (_, Const c) => c
+    | (_, BVar i) => "#" ^ Int.toString i
+    | (_, FVar x) => x
+    | (StratLatex, Fn ("P", [a])) => "\\mathcal{P}(" ^ termToStrategy st a ^ ")"
+    | (StratUnicode, Fn ("P", [a])) => "\240\157\146\171(" ^ termToStrategy st a ^ ")"
+    | (StratAscii, Fn ("P", [a])) => "P(" ^ termToStrategy st a ^ ")"
+    | (StratLatex, Fn ("U", [a])) => "\\bigcup(" ^ termToStrategy st a ^ ")"
+    | (StratUnicode, Fn ("U", [a])) => "\226\139\131(" ^ termToStrategy st a ^ ")"
+    | (StratAscii, Fn ("U", [a])) => "U(" ^ termToStrategy st a ^ ")"
+    | (StratLatex, Fn ("u", [a, b])) => "(" ^ termToStrategy st a ^ " \\cup " ^ termToStrategy st b ^ ")"
+    | (StratUnicode, Fn ("u", [a, b])) => "(" ^ termToStrategy st a ^ " \226\136\170 " ^ termToStrategy st b ^ ")"
+    | (StratAscii, Fn ("u", [a, b])) => "(" ^ termToStrategy st a ^ " cup " ^ termToStrategy st b ^ ")"
+    | (StratLatex, Fn ("n", [a, b])) => "(" ^ termToStrategy st a ^ " \\cap " ^ termToStrategy st b ^ ")"
+    | (StratUnicode, Fn ("n", [a, b])) => "(" ^ termToStrategy st a ^ " \226\136\169 " ^ termToStrategy st b ^ ")"
+    | (StratAscii, Fn ("n", [a, b])) => "(" ^ termToStrategy st a ^ " cap " ^ termToStrategy st b ^ ")"
+    | (_, Fn (f, args)) =>
+        f ^ "(" ^ String.concatWith ", " (List.map (termToStrategy st) args) ^ ")"
+    | (StratLatex, CKappa (x, phi)) => "\\{ " ^ x ^ " \\mid " ^ typeToStrategy st phi ^ " \\}"
+    | (StratUnicode, CKappa (x, phi)) => "{ " ^ x ^ " | " ^ typeToStrategy st phi ^ " }"
+    | (StratAscii, CKappa (x, phi)) => "{ " ^ x ^ " | " ^ typeToStrategy st phi ^ " }"
+    | (StratLatex, CEps (x, phi)) => "(\\varepsilon " ^ x ^ ". " ^ typeToStrategy st phi ^ ")"
+    | (StratUnicode, CEps (x, phi)) => "(\206\181 " ^ x ^ ". " ^ typeToStrategy st phi ^ ")"
+    | (StratAscii, CEps (x, phi)) => "(eps " ^ x ^ ". " ^ typeToStrategy st phi ^ ")"
+
+  and typeToStrategy (st: PrintStrategy) (ty: Type) : string =
+    case (st, ty) of
+      (StratLatex, TProp) => "\\mathsf{Prop}"
+    | (StratUnicode, TProp) => "Prop"
+    | (StratAscii, TProp) => "Prop"
+    | (StratLatex, TTop) => "\\mathbf{1}"
+    | (StratUnicode, TTop) => "\240\157\159\153"
+    | (StratAscii, TTop) => "Unit"
+    | (StratLatex, TBottom) => "\\mathbf{0}"
+    | (StratUnicode, TBottom) => "\240\157\159\152"
+    | (StratAscii, TBottom) => "Void"
+    | (StratLatex, TIn (x, y)) => "(" ^ termToStrategy st x ^ " \\in " ^ termToStrategy st y ^ ")"
+    | (StratUnicode, TIn (x, y)) => "(" ^ termToStrategy st x ^ " \226\136\136 " ^ termToStrategy st y ^ ")"
+    | (StratAscii, TIn (x, y)) => "(" ^ termToStrategy st x ^ " in " ^ termToStrategy st y ^ ")"
+    | (_, TEq (x, y)) => "(" ^ termToStrategy st x ^ " = " ^ termToStrategy st y ^ ")"
+    | (_, TSet x) => "Set(" ^ termToStrategy st x ^ ")"
+    | (StratLatex, TSub (x, y)) => "(" ^ termToStrategy st x ^ " \\subseteq " ^ termToStrategy st y ^ ")"
+    | (StratUnicode, TSub (x, y)) => "(" ^ termToStrategy st x ^ " \226\138\134 " ^ termToStrategy st y ^ ")"
+    | (StratAscii, TSub (x, y)) => "(" ^ termToStrategy st x ^ " c= " ^ termToStrategy st y ^ ")"
+    | (_, TProper x) => "ProperClass(" ^ termToStrategy st x ^ ")"
+    | (_, TTrans x) => "Tr(" ^ termToStrategy st x ^ ")"
+    | (_, TOrd x) => "Ord(" ^ termToStrategy st x ^ ")"
+    | (_, TInd x) => "Ind(" ^ termToStrategy st x ^ ")"
+    | (_, TFunc (f, a, b)) => "Func(" ^ termToStrategy st f ^ ", " ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ ")"
+    | (_, TInjective (f, a, b)) => "Injective(" ^ termToStrategy st f ^ ", " ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ ")"
+    | (StratLatex, TArrow (t1, t2)) => "(" ^ typeToStrategy st t1 ^ " \\rightarrow " ^ typeToStrategy st t2 ^ ")"
+    | (StratUnicode, TArrow (t1, t2)) => "(" ^ typeToStrategy st t1 ^ " \226\134\146 " ^ typeToStrategy st t2 ^ ")"
+    | (StratAscii, TArrow (t1, t2)) => "(" ^ typeToStrategy st t1 ^ " -> " ^ typeToStrategy st t2 ^ ")"
+    | (StratLatex, TProd (t1, t2)) => "(" ^ typeToStrategy st t1 ^ " \\times " ^ typeToStrategy st t2 ^ ")"
+    | (StratUnicode, TProd (t1, t2)) => "(" ^ typeToStrategy st t1 ^ " \195\151 " ^ typeToStrategy st t2 ^ ")"
+    | (StratAscii, TProd (t1, t2)) => "(" ^ typeToStrategy st t1 ^ " * " ^ typeToStrategy st t2 ^ ")"
+    | (_, TSum (t1, t2)) => "(" ^ typeToStrategy st t1 ^ " + " ^ typeToStrategy st t2 ^ ")"
+    | (StratLatex, TNeg a) => "(" ^ typeToStrategy st a ^ " \\rightarrow \\mathbf{0})"
+    | (StratUnicode, TNeg a) => "(" ^ typeToStrategy st a ^ " \226\134\146 \240\157\159\152)"
+    | (StratAscii, TNeg a) => "(" ^ typeToStrategy st a ^ " -> Void)"
+    | (StratLatex, TIff (a, b)) => "(" ^ typeToStrategy st a ^ " \\leftrightarrow " ^ typeToStrategy st b ^ ")"
+    | (StratUnicode, TIff (a, b)) => "(" ^ typeToStrategy st a ^ " \226\134\148 " ^ typeToStrategy st b ^ ")"
+    | (StratAscii, TIff (a, b)) => "(" ^ typeToStrategy st a ^ " <-> " ^ typeToStrategy st b ^ ")"
+    | (StratLatex, TPi (x, s, body)) => "(\\Pi (" ^ x ^ ":" ^ sortToString s ^ "), " ^ typeToStrategy st body ^ ")"
+    | (StratUnicode, TPi (x, s, body)) => "(\206\160(" ^ x ^ ":" ^ sortToString s ^ "), " ^ typeToStrategy st body ^ ")"
+    | (StratAscii, TPi (x, s, body)) => "(Pi (" ^ x ^ ":" ^ sortToString s ^ "), " ^ typeToStrategy st body ^ ")"
+    | (StratLatex, TSigma (x, s, body)) => "(\\Sigma (" ^ x ^ ":" ^ sortToString s ^ "), " ^ typeToStrategy st body ^ ")"
+    | (StratUnicode, TSigma (x, s, body)) => "(\206\163(" ^ x ^ ":" ^ sortToString s ^ "), " ^ typeToStrategy st body ^ ")"
+    | (StratAscii, TSigma (x, s, body)) => "(Sigma (" ^ x ^ ":" ^ sortToString s ^ "), " ^ typeToStrategy st body ^ ")"
+
+  val typeToLatex   = typeToStrategy StratLatex
+  val typeToUnicode = typeToStrategy StratUnicode
+  val typeToAscii   = typeToStrategy StratAscii
+
   fun exprToString (e: Expr) : string =
     case e of
       EVar x => x

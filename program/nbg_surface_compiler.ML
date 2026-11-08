@@ -152,7 +152,11 @@ struct
     | "U" => TokUnion
     | "Succ" => TokSucc
     | "Top" => TokTop
+    | "Unit" => TokTop
     | "Bot" => TokBot
+    | "Void" => TokBot
+    | "Pi" => TokForall
+    | "Sigma" => TokExists
     | "Holds" => TokHolds
     | "in" => TokInRel
     | "c=" => TokSubRel
@@ -172,8 +176,13 @@ struct
     | "exists" => TokExists
     | "iff" => TokIff
     | "leftrightarrow" => TokIff
+    | "longleftrightarrow" => TokIff
     | "to" => TokArrow
     | "rightarrow" => TokArrow
+    | "longrightarrow" => TokArrow
+    | "Pi" => TokForall
+    | "Sigma" => TokExists
+    | "times" => TokAnd
     | "neg" => TokNeg
     | "lnot" => TokNeg
     | "land" => TokAnd
@@ -207,8 +216,10 @@ struct
               loop (skipBlockComment (List.tl cs)) acc
             else
               case (c, cs) of
-                (#"-", #">" :: rest) => loop rest (TokArrow :: acc)
+                (#"-", #"-" :: #">" :: rest) => loop rest (TokArrow :: acc)
+              | (#"-", #">" :: rest) => loop rest (TokArrow :: acc)
               | (#"=", #">" :: rest) => loop rest (TokFatArrow :: acc)
+              | (#"<", #"-" :: #"-" :: #">" :: rest) => loop rest (TokIff :: acc)
               | (#"<", #"-" :: #">" :: rest) => loop rest (TokIff :: acc)
               | (#"<", #"<" :: rest) => loop rest (TokLQuote :: acc)
               | (#">", #">" :: rest) => loop rest (TokRQuote :: acc)

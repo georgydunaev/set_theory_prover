@@ -3015,6 +3015,20 @@ val op \/ = FOr
 infix <->
 val op <-> = FIff
 
+infix <-->
+val op <--> = FIff
+
+structure FormulaASCII =
+struct
+  val T = FTop
+  val F = FBot
+  val op --> = FImpl
+  val op <--> = FIff
+  val op /\ = FAnd
+  val op \/ = FOr
+  val not_fm = FNeg
+end;
+
 (* Unfortunately, Unicode is not supported:
 infix ⊆
 val op ⊆ = CSub
