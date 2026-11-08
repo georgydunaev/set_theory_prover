@@ -163,7 +163,14 @@ val word_symbols : (string * string * string * string) list = [
   ("Variable",       "symbols/variable-sort.html", "Syntactic Variable AST sort (Variable)", "\\mathsf{Variable}"),
   ("Expression",     "symbols/expression-sort.html", "Syntactic Class-Expression AST sort (Expression)", "\\mathsf{Expression}"),
   ("let",            "symbols/let-binder.html", "Explicit capture-avoiding substitution binder (let, AST constructor: ELet)", "\\mathbf{let}"),
-  ("in",             "symbols/in-let-kw.html", "Explicit capture-avoiding substitution scope (in, AST constructor: ELet)", "\\mathbf{in}"),
+  ("in",             "symbols/in-pred.html", "Class membership relation / let scope (in)", "\\in"),
+  ("Pi",             "symbols/pi-binder.html", "Dependent Product Binder (Pi)", "\\Pi"),
+  ("Sigma",          "symbols/sigma-binder.html", "Dependent Sum Binder (Sigma)", "\\Sigma"),
+  ("fun",            "symbols/lambda-binder.html", "Lambda Abstraction Binder (fun / lambda)", "\\lambda"),
+  ("Power",          "symbols/power-op.html", "Powerclass / Exponent operator (Power)", "\\mathcal{P}"),
+  ("Union",          "symbols/bigunion-op.html", "Unary union of a class (Union)", "\\bigcup"),
+  ("Inter",          "symbols/biginter-op.html", "Unary intersection of a class (Inter)", "\\bigcap"),
+  ("omega",          "symbols/omega-const.html", "Smallest successor-inductive ordinal (omega)", "\\omega"),
   (sTe,              "symbols/variables.html", "Bound type-family variable T_e", "T_{e}"),
   (st1,              "symbols/variables.html", "Bound branch term variable t_1", "t_{1}"),
   (st2,              "symbols/variables.html", "Bound branch term variable t_2", "t_{2}"),
@@ -265,6 +272,13 @@ val utf8_operators : (string * string * string * string) list = [
   ("\207\137",          "symbols/omega-const.html", "Smallest successor-inductive ordinal (omega, AST constructor: CpOmega)", "\\omega"),
   ("\194\172",          "symbols/neg-conn.html", "Logical negation (AST constructor: TpNeg)", "\\neg"),
   ("\226\137\161",      "symbols/definitional-eq.html", "Definitional / Eta Equivalence", "\\equiv"),
+  ("===",               "symbols/definitional-eq.html", "Definitional / Eta Equivalence (===)", "\\equiv"),
+  ("->",                "symbols/func-arrow.html", "Variant 2 Function Space Arrow (->)", "\\rightarrow"),
+  ("<->",               "symbols/type-iff.html", "Variant 2 Type Equivalence (<->)", "\\leftrightarrow"),
+  ("c=",                "symbols/sub-pred.html", "Subclass relation (c=)", "\\subseteq"),
+  ("u+",                "symbols/binunion-op.html", "Binary union (u+)", "\\cup"),
+  ("n*",                "symbols/bininter-op.html", "Binary intersection (n*)", "\\cap"),
+  ("*",                 "symbols/prod-type.html", "Variant 2 Non-Dependent Product Type (*)", "\\times"),
   ("[]",                "symbols/empty-list-const.html", "Empty Dunaev class-list []", "[\\,]"),
   ("{",                 "symbols/class-comprehension.html", "Left class comprehension brace {x | phi} (AST constructor: CpKappa)", "\\{"),
   ("}",                 "symbols/class-comprehension.html", "Right class comprehension brace {x | phi} (AST constructor: CpKappa)", "\\}"),
@@ -644,6 +658,86 @@ in
   and paren_quant (t: Term) : string =
     if is_quantified t then "(" ^ term_to_unicode t ^ ")"
     else term_to_unicode t
+
+  fun term_to_ansii (t: Term) : string =
+    case t of
+        Universe i => "Type_" ^ Int.toString i
+      | TProp => "Prop"
+      | TSet => "Set"
+      | TClass => "Class"
+      | TNat => "Nat"
+      | Var x => x
+      | Const "EmptySet" => "EmptySet"
+      | Const "omega" => "omega"
+      | Const "False" => "Void"
+      | Const "false" => "false"
+      | Const "True" => "Unit"
+      | Const "true" => "true"
+      | Const c => c
+      | NatLit n => Int.toString n
+      | Succ n => "succ(" ^ term_to_ansii n ^ ")"
+      | Id (TProp, App (App (Const "In", x), y), Const "true") =>
+          "(" ^ term_to_ansii x ^ " in " ^ term_to_ansii y ^ ")"
+      | Id (TProp, App (App (Const "Subset", x), y), Const "true") =>
+          "(" ^ term_to_ansii x ^ " c= " ^ term_to_ansii y ^ ")"
+      | Id (TProp, App (Const "Set", x), Const "true") =>
+          "set(" ^ term_to_ansii x ^ ")"
+      | Id (TProp, App (Const "Proper", x), Const "true") =>
+          "proper(" ^ term_to_ansii x ^ ")"
+      | Id (TProp, App (Const "Ord", x), Const "true") =>
+          "Ord(" ^ term_to_ansii x ^ ")"
+      | Id (TProp, App (Const "Trans", x), Const "true") =>
+          "Tr(" ^ term_to_ansii x ^ ")"
+      | Id (TProp, App (Const "Ind", x), Const "true") =>
+          "Ind(" ^ term_to_ansii x ^ ")"
+      | Id (TProp, App (Const "Func", x), Const "true") =>
+          "function(" ^ term_to_ansii x ^ ")"
+      | Id (_, x, y) =>
+          "(" ^ term_to_ansii x ^ " = " ^ term_to_ansii y ^ ")"
+      | Pi ("_", a, Const "False") =>
+          "(" ^ paren_quant_ansii a ^ " -> Void)"
+      | Pi ("_", a, b) =>
+          "(" ^ paren_quant_ansii a ^ " -> " ^ term_to_ansii b ^ ")"
+      | Pi (x, a, b) =>
+          "Pi(" ^ x ^ ":" ^ term_to_ansii a ^ "), " ^ term_to_ansii b
+      | Sigma ("_", a, b) =>
+          "(" ^ paren_quant_ansii a ^ " * " ^ paren_quant_ansii b ^ ")"
+      | Sigma (x, a, b) =>
+          "Sigma(" ^ x ^ ":" ^ term_to_ansii a ^ "), " ^ term_to_ansii b
+      | Refine (x, a, p) =>
+          "{" ^ x ^ ":" ^ term_to_ansii a ^ " | " ^ term_to_ansii p ^ "}"
+      | Lam (x, a, body) =>
+          "(fun (" ^ x ^ ":" ^ term_to_ansii a ^ "). " ^ term_to_ansii body ^ ")"
+      | Pair (e1, e2) =>
+          "<" ^ term_to_ansii e1 ^ ", " ^ term_to_ansii e2 ^ ">"
+      | Fst e => "fst(" ^ term_to_ansii e ^ ")"
+      | Snd e => "snd(" ^ term_to_ansii e ^ ")"
+      | Refl x => "refl(" ^ term_to_ansii x ^ ")"
+      | NatRec (p, b, s, tr) =>
+          "nat_rec(" ^ term_to_ansii p ^ ", " ^ term_to_ansii b ^ ", " ^ term_to_ansii s ^ ", " ^ term_to_ansii tr ^ ")"
+      | Let (x, ty, e1, e2) =>
+          "let " ^ x ^ ":" ^ term_to_ansii ty ^ " = " ^ term_to_ansii e1 ^ " in " ^ term_to_ansii e2
+      | App (Const "Power", x) => "Power(" ^ term_to_ansii x ^ ")"
+      | App (Const "Union", x) => "Union(" ^ term_to_ansii x ^ ")"
+      | App (Const "Inter", x) => "Inter(" ^ term_to_ansii x ^ ")"
+      | App (Const "Singleton", x) => "{" ^ term_to_ansii x ^ "}"
+      | App (Const "DunaevPr1", x) => "pr1(" ^ term_to_ansii x ^ ")"
+      | App (Const "DunaevPr2", x) => "pr2(" ^ term_to_ansii x ^ ")"
+      | App (Const "Card", x) => "Card(" ^ term_to_ansii x ^ ")"
+      | App (Const "CardOf", x) => "CardOf(" ^ term_to_ansii x ^ ")"
+      | App (Const "Universe", x) => "universe(" ^ term_to_ansii x ^ ")"
+      | App (Const "SuccOrd", x) => "SuccOrd(" ^ term_to_ansii x ^ ")"
+      | App (Const "choice", x) => "choice(" ^ term_to_ansii x ^ ")"
+      | App (App (Const "BinUnion", a), b) => "(" ^ term_to_ansii a ^ " u+ " ^ term_to_ansii b ^ ")"
+      | App (App (Const "BinInter", a), b) => "(" ^ term_to_ansii a ^ " n* " ^ term_to_ansii b ^ ")"
+      | App (App (Const "UPair", a), b) => "{" ^ term_to_ansii a ^ ", " ^ term_to_ansii b ^ "}"
+      | App (App (Const "DunaevPair", a), b) => "(" ^ term_to_ansii a ^ ", " ^ term_to_ansii b ^ ")"
+      | App (App (Const "Pair", a), b) => "(" ^ term_to_ansii a ^ ", " ^ term_to_ansii b ^ ")"
+      | App (e1, e2) => "(" ^ term_to_ansii e1 ^ " " ^ term_to_ansii e2 ^ ")"
+
+  and paren_quant_ansii (t: Term) : string =
+    if is_quantified t then "(" ^ term_to_ansii t ^ ")"
+    else term_to_ansii t
 end;
 
 fun pad3 (n: int) : string =
@@ -694,15 +788,23 @@ fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
                "<span class=\"ansi-bold-green\">\226\156\148 Mechanically Type-Checked (DependentTypeChecker.check)</span>")
         | VerifiedTheorems.VerificationFailed {error, ...} => "<span class=\"ansi-bold-red\">FAILED: " ^ html_escape error ^ "</span>"
     val stmt_uni = term_to_unicode stmt
+    val stmt_ansii = term_to_ansii stmt
     val prog_uni =
       if id = 3 then
         term_to_unicode prog ^ " \226\137\161 " ^ term_to_unicode VerifiedTheorems.thm_03_A03_eta_prog
       else
         term_to_unicode prog
+    val prog_ansii =
+      if id = 3 then
+        term_to_ansii prog ^ " === " ^ term_to_ansii VerifiedTheorems.thm_03_A03_eta_prog
+      else
+        term_to_ansii prog
     val stmt_html = linkify_unicode_html_base "manual.html" (wrap_dual_colons (html_escape stmt_uni))
     val stmt_latex = to_latex_linked_base "manual.html" stmt_uni
+    val stmt_ansii_html = linkify_unicode_html_base "manual.html" (html_escape stmt_ansii)
     val prog_html = linkify_unicode_html_base "manual.html" (wrap_dual_colons (html_escape prog_uni))
     val prog_latex = to_latex_linked_base "manual.html" prog_uni
+    val prog_ansii_html = linkify_unicode_html_base "manual.html" (html_escape prog_ansii)
     val raw_ast = html_escape (DependentSyntax.termToString stmt)
     val badge0 = "<span class=\"metalevel-badge\" title=\"Metalevel 0 (+0 prefixes meta-theory: formula / type)\">0</span>"
   in
@@ -719,18 +821,40 @@ fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
     "              <th class=\"field-name\">Classification</th>\n" ^
     "              <td class=\"field-value\"><span class=\"badge " ^ b_class ^ "\">" ^ kind_label ^ "</span></td>\n" ^
     "            </tr>\n" ^
-    "            <tr>\n" ^
-    "              <th class=\"field-name\">Statement (Type)</th>\n" ^
+    "            <tr class=\"row-unicode\">\n" ^
+    "              <th class=\"field-name\">Statement (Unicode)</th>\n" ^
     "              <td class=\"field-value formula-cell\">\n" ^
     "                <div class=\"formula-unicode\">" ^ badge0 ^ stmt_html ^ "</div>\n" ^
+    "              </td>\n" ^
+    "            </tr>\n" ^
+    "            <tr class=\"row-latex\">\n" ^
+    "              <th class=\"field-name\">Statement (LaTeX)</th>\n" ^
+    "              <td class=\"field-value formula-cell\">\n" ^
     "                <div class=\"formula-latex\">" ^ badge0 ^ "\\(" ^ stmt_latex ^ "\\)</div>\n" ^
     "              </td>\n" ^
     "            </tr>\n" ^
-    "            <tr>\n" ^
-    "              <th class=\"field-name\">Proof Program</th>\n" ^
+    "            <tr class=\"row-ansii\">\n" ^
+    "              <th class=\"field-name\">Statement (ANSII)</th>\n" ^
+    "              <td class=\"field-value formula-cell\">\n" ^
+    "                <div class=\"formula-ansii\">" ^ badge0 ^ "<code>" ^ stmt_ansii_html ^ "</code></div>\n" ^
+    "              </td>\n" ^
+    "            </tr>\n" ^
+    "            <tr class=\"row-unicode\">\n" ^
+    "              <th class=\"field-name\">Proof Program (Unicode)</th>\n" ^
     "              <td class=\"field-value formula-cell\">\n" ^
     "                <div class=\"formula-unicode\">" ^ badge0 ^ prog_html ^ "</div>\n" ^
+    "              </td>\n" ^
+    "            </tr>\n" ^
+    "            <tr class=\"row-latex\">\n" ^
+    "              <th class=\"field-name\">Proof Program (LaTeX)</th>\n" ^
+    "              <td class=\"field-value formula-cell\">\n" ^
     "                <div class=\"formula-latex\">" ^ badge0 ^ "\\(" ^ prog_latex ^ "\\)</div>\n" ^
+    "              </td>\n" ^
+    "            </tr>\n" ^
+    "            <tr class=\"row-ansii\">\n" ^
+    "              <th class=\"field-name\">Proof Program (ANSII)</th>\n" ^
+    "              <td class=\"field-value formula-cell\">\n" ^
+    "                <div class=\"formula-ansii\">" ^ badge0 ^ "<code>" ^ prog_ansii_html ^ "</code></div>\n" ^
     "              </td>\n" ^
     "            </tr>\n" ^
     "            <tr>\n" ^
@@ -991,10 +1115,12 @@ val _ =
       "      background: rgba(56, 189, 248, 0.22); text-decoration-style: solid; text-decoration-color: #38bdf8;\n" ^
       "    }\n" ^
       "    .formula-unicode { display: block; }\n" ^
-      "    .formula-latex { display: none; }\n" ^
+      "    .formula-latex { display: block; font-size: 1.05rem; }\n" ^
+      "    .formula-ansii { display: block; font-family: 'JetBrains Mono', 'Fira Code', monospace; font-size: 0.92rem; color: #cbd5e1; }\n" ^
+      "    body.hide-latex .row-latex, body.hide-latex .formula-latex { display: none !important; }\n" ^
+      "    body.hide-unicode .row-unicode, body.hide-unicode .formula-unicode { display: none !important; }\n" ^
+      "    body.hide-ansii .row-ansii, body.hide-ansii .formula-ansii { display: none !important; }\n" ^
       "    body.mode-unicode .formula-unicode { display: block; }\n" ^
-      "    body.mode-unicode .formula-latex { display: none; }\n" ^
-      "    body.mode-latex .formula-unicode { display: none; }\n" ^
       "    body.mode-latex .formula-latex { display: block; font-size: 1.05rem; }\n" ^
       "    .metalevel-badge {\n" ^
       "      display: inline-block;\n" ^
@@ -1013,14 +1139,14 @@ val _ =
       "    }\n" ^
       "  </style>\n" ^
       "</head>\n" ^
-      "<body class=\"mode-unicode\">\n" ^
+      "<body>\n" ^
       "  <header>\n" ^
       "    <div class=\"header-inner\">\n" ^
       "      <nav class=\"nav-bar\">\n" ^
       "        <a class=\"nav-link\" href=\"../index.html\">&larr; Obelisk Portal</a>\n" ^
       "        <a class=\"nav-link\" href=\"manual.html\">Complete Entity Database (1.01&ndash;5.02)</a>\n" ^
-      "        <a class=\"nav-link\" href=\"variant1.html\">Variant 1 (1st-Order Kernel)</a>\n" ^
-      "        <a class=\"nav-link\" href=\"variant2.html\">Variant 2 (Higher-Order NBG)</a>\n" ^
+      "        <a class=\"nav-link\" href=\"variant1.html\">Variant 1 (MKTD1: 1st-Order Kernel)</a>\n" ^
+      "        <a class=\"nav-link\" href=\"variant2.html\">Variant 2 (MKTD2: Higher-Order)</a>\n" ^
       "        <a class=\"nav-link\" href=\"proofs.html\">Verified Theorems &amp; Rules</a>\n" ^
       "        <a class=\"nav-link\" href=\"symbols.html\">Symbol &amp; Type Index</a>\n" ^
       "        <a class=\"nav-link\" href=\"nbg_library.json\">NBG JSON DB</a>\n" ^
@@ -1030,9 +1156,10 @@ val _ =
       "      <p class=\"subtitle\">" ^ sub_str ^ "<br><strong>Live Kernel Audit:</strong> " ^ stats_summary ^ "</p>\n" ^
       "      <div class=\"controls-bar\">\n" ^
       "        <div class=\"control-group\">\n" ^
-      "          <span class=\"control-label\">Formula Display:</span>\n" ^
-      "          <button id=\"btn-unicode\" class=\"toggle-btn active\" onclick=\"setFormatMode('unicode')\">Unicode (Default)</button>\n" ^
-      "          <button id=\"btn-latex\" class=\"toggle-btn\" onclick=\"setFormatMode('latex')\">LaTeX (MathJax)</button>\n" ^
+      "          <span class=\"control-label\">Visibility Controls (all 3 notations shown by default):</span>\n" ^
+      "          <button id=\"btn-hide-latex\" class=\"toggle-btn\" onclick=\"toggleFormatHide('latex')\">Hide LaTeX</button>\n" ^
+      "          <button id=\"btn-hide-unicode\" class=\"toggle-btn\" onclick=\"toggleFormatHide('unicode')\">Hide Unicode</button>\n" ^
+      "          <button id=\"btn-hide-ansii\" class=\"toggle-btn\" onclick=\"toggleFormatHide('ansii')\">Hide ANSII</button>\n" ^
       "        </div>\n" ^
       "      </div>\n" ^
       "    </div>\n" ^
@@ -1041,11 +1168,16 @@ val _ =
       body_html ^
       "  </main>\n" ^
       "  <script>\n" ^
+      "    function toggleFormatHide(fmt) {\n" ^
+      "      var cls = 'hide-' + fmt;\n" ^
+      "      var isHidden = document.body.classList.toggle(cls);\n" ^
+      "      var btn = document.getElementById('btn-hide-' + fmt);\n" ^
+      "      if (btn) btn.classList.toggle('active', isHidden);\n" ^
+      "      if (!isHidden && fmt === 'latex' && window.MathJax && window.MathJax.typesetPromise) {\n" ^
+      "        window.MathJax.typesetPromise();\n" ^
+      "      }\n" ^
+      "    }\n" ^
       "    function setFormatMode(mode) {\n" ^
-      "      document.body.classList.remove('mode-unicode', 'mode-latex');\n" ^
-      "      document.body.classList.add('mode-' + mode);\n" ^
-      "      document.getElementById('btn-unicode').classList.toggle('active', mode === 'unicode');\n" ^
-      "      document.getElementById('btn-latex').classList.toggle('active', mode === 'latex');\n" ^
       "      if (mode === 'latex' && window.MathJax && window.MathJax.typesetPromise) {\n" ^
       "        window.MathJax.typesetPromise();\n" ^
       "      }\n" ^
@@ -1055,12 +1187,12 @@ val _ =
       "</html>\n"
 
     val nbg_html = make_page (
-      "Obelisk NBG Formulas-as-Types Library (Variant 2)",
-      "Generated directly from <code>set_theory_prover/program/verified_theorems.ML</code> via <code>nbg_html_generator.ML</code>."
+      "Obelisk MKTD2 Formulas-as-Types Library (Variant 2)",
+      "Generated directly from <code>set_theory_prover/program/verified_theorems.ML</code> via <code>nbg_html_generator.ML</code> for <strong>MKTD2 (Variant 2)</strong>."
     )
     val v2_html = make_page (
-      "Variant 2: Higher-Order / Formulas-as-Types Proof Assistant (RoqC / Dependent NBG)",
-      "Formulas-as-types architecture where implications are function spaces, quantifiers are dependent products/sums (Pi/Sigma), and proofs are constructive lambda-terms checked by <code>DependentTypeChecker.check</code>."
+      "Variant 2 (MKTD2): Higher-Order / Formulas-as-Types Proof Assistant (RoqC / Dependent MKTD2)",
+      "Formulas-as-types architecture (<strong>MKTD2</strong>) where implications are function spaces, quantifiers are dependent products/sums (Pi/Sigma), and proofs are constructive lambda-terms checked by <code>DependentTypeChecker.check</code>."
     )
     val json_str =
       "{\n" ^

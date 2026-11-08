@@ -251,7 +251,7 @@ val word_symbols : (string * string * string * string) list = [
   ("Variable",       "symbols/variable-sort.html", "Syntactic variable identifier sort (Variable)", "\\mathsf{Variable}"),
   ("Expression",     "symbols/expression-sort.html", "Parameterized syntactic AST expression sort constructor (A.Expression)", "\\mathsf{Expression}"),
   ("Stmt",           "symbols/stmt-sort.html", "Metatheoretic Sequent / Statement sort (Stmt)", "\\mathsf{Stmt}"),
-  ("Theory",         "symbols/theory-sort.html", "Object & Metatheory sort (Theory; default MKTD1 / MKTD2)", "\\mathsf{Theory}"),
+  ("Theory",         "symbols/theory-sort.html", "Object & Metatheory sort (Theory; MKTD1 as Variant 1, MKTD2 as Variant 2)", "\\mathsf{Theory}"),
   ("Prf",            "symbols/prf-sort.html", "Formal Proof Certificate sort (Prf)", "\\mathsf{Prf}"),
   ("LCEWIP",         "symbols/lcewip-sort.html", "Large conglomerate expression internal kernel sort marker (LCEWIP)", "\\mathsf{LCEWIP}"),
   ("Enc",            "symbols/enc.html", "Syntax & Context Variable Encoding functional symbol (Constructor: HC (CpEnc ...))", "\\mathsf{Enc}"),
@@ -703,6 +703,319 @@ fun linkify_unicode_html_base base_href s =
   end;
 
 val linkify_unicode_html = linkify_unicode_html_base "";
+
+fun unicode_op_to_ansii pat =
+  if pat = sCode then "^code"
+  else if pat = "\206\188_Variable" then "mu_Variable"
+  else if pat = "\206\188_Nat" then "mu_Nat"
+  else if pat = "\206\188_A" then "mu_A"
+  else if pat = "\206\188_\207\129" then "mu_rho"
+  else if pat = "\226\136\131!" then "exists! "
+  else if pat = "\240\157\152\155" orelse pat = "\240\157\152\171" orelse pat = "\240\157\146\175" then "Tau"
+  else if pat = "\240\157\152\141" orelse pat = "\226\132\177" then "Fau"
+  else if pat = "\240\157\152\140" orelse pat = "\226\132\176" then "Eau"
+  else if pat = "\240\157\152\152" then "Qau"
+  else if pat = "\240\157\152\158" orelse pat = "\240\157\146\178" then "W"
+  else if pat = "\240\157\146\177" then "V"
+  else if pat = "\240\157\146\171" then "Power"
+  else if pat = "\240\157\155\130" then "alpha"
+  else if pat = "\240\157\155\131" then "beta"
+  else if pat = "\240\157\155\132" then "gamma"
+  else if pat = "\240\157\155\133" then "delta"
+  else if pat = "\240\157\155\151" then "phi"
+  else if pat = "\240\157\155\153" then "psi"
+  else if pat = "\240\157\155\152" then "chi"
+  else if pat = "\226\159\166" then "[| "
+  else if pat = "\226\159\167" then " |]"
+  else if pat = "\226\166\131" then "{| "
+  else if pat = "\226\166\132" then " |}"
+  else if pat = "\226\166\135" then "(|| "
+  else if pat = "\226\166\136" then " ||)"
+  else if pat = "\226\159\170" then "<< "
+  else if pat = "\226\159\171" then " >>"
+  else if pat = "\226\128\185" then "<| "
+  else if pat = "\226\128\186" then " |>"
+  else if pat = "\226\159\168" then "<"
+  else if pat = "\226\159\169" then ">"
+  else if pat = "\226\134\170" then "Emb"
+  else if pat = "\240\157\159\153" then "Unit"
+  else if pat = "\240\157\159\152" then "Void"
+  else if pat = "\226\159\183" orelse pat = "\226\135\148" then "<-->"
+  else if pat = "-\226\134\146" orelse pat = "\226\159\182" orelse pat = "\226\135\146" then "-->"
+  else if pat = "\226\134\148" then "<->"
+  else if pat = "\226\134\146" then "->"
+  else if pat = "\226\134\164" then "<-"
+  else if pat = "\195\151" then "*"
+  else if pat = "\226\136\167" then "/\\"
+  else if pat = "\226\136\168" then "\\/"
+  else if pat = "\226\138\165" then "F"
+  else if pat = "\226\138\164" then "T"
+  else if pat = "\226\136\128" then "forall "
+  else if pat = "\226\136\131" then "exists "
+  else if pat = "\226\136\136" then "in"
+  else if pat = "\226\136\137" then "notin"
+  else if pat = "\226\138\134" then "c="
+  else if pat = "\226\136\133" then "EmptySet"
+  else if pat = "\226\139\131" then "Union"
+  else if pat = "\226\139\130" then "Inter"
+  else if pat = "\226\136\170" then "u+"
+  else if pat = "\226\136\169" then "n+"
+  else if pat = "\226\138\162" orelse pat = "\226\138\166" then "|-"
+  else if pat = "\226\170\175" then "=<="
+  else if pat = "\226\137\186" then "<="
+  else if pat = "\226\137\161" then "==="
+  else if pat = "\226\137\160" then "!="
+  else if pat = "\206\147" then "Gamma"
+  else if pat = "\206\163" then "Sigma "
+  else if pat = "\206\160" then "Pi "
+  else if pat = "\206\187" then "fn "
+  else if pat = "\206\185" then "iota "
+  else if pat = "\207\132" then "tau "
+  else if pat = "\206\181" then "eps "
+  else if pat = "\206\186" then "kappa "
+  else if pat = "\207\137" then "omega"
+  else if pat = "\207\129" then "rho"
+  else if pat = "\194\172" then "~"
+  else pat;
+
+fun word_to_ansii w =
+  if w = sIfDep then "if_dep"
+  else if w = sTe then "T_e"
+  else if w = st1 then "t_1"
+  else if w = st2 then "t_2"
+  else if w = sISigma1 then "ISigma_1"
+  else if w = sSigma1 then "Sigma_1"
+  else w;
+
+val ansii_replacements : (string * string) list = [
+  (sIfDep, "if_dep"),
+  (sTe, "T_e"),
+  (st1, "t_1"),
+  (st2, "t_2"),
+  (sCode, "^code"),
+  (sISigma1, "ISigma_1"),
+  (sSigma1, "Sigma_1"),
+  ("\206\188_Variable", "mu_Variable"),
+  ("\206\188_Nat", "mu_Nat"),
+  ("\206\188_A", "mu_A"),
+  ("\206\188_\207\129", "mu_rho"),
+  ("\206\188^val_\207\129", "mu_val_rho"),
+  ("Val_\207\129", "Val_rho"),
+  ("\226\136\131!", "exists! "),
+  ("-\226\134\146", "-->"),
+  ("\226\159\182", "-->"),
+  ("\226\135\146", "-->"),
+  ("\226\159\183", "<-->"),
+  ("\226\135\148", "<-->"),
+  ("\226\134\148", "<->"),
+  ("\226\134\146", "->"),
+  ("\226\134\164", "<-"),
+  ("\226\134\170", "Emb"),
+  ("\240\157\159\153", "Unit"),
+  ("\240\157\159\152", "Void"),
+  ("\240\157\152\155", "Tau"),
+  ("\240\157\152\171", "Tau"),
+  ("\240\157\146\175", "Tau"),
+  ("\240\157\152\141", "Fau"),
+  ("\226\132\177", "Fau"),
+  ("\240\157\152\140", "Eau"),
+  ("\226\132\176", "Eau"),
+  ("\240\157\152\152", "Qau"),
+  ("\240\157\152\158", "W"),
+  ("\240\157\146\178", "W"),
+  ("\240\157\146\177", "V"),
+  ("\240\157\146\171", "Power"),
+  ("\240\157\155\130", "alpha"),
+  ("\240\157\155\131", "beta"),
+  ("\240\157\155\132", "gamma"),
+  ("\240\157\155\133", "delta"),
+  ("\240\157\155\151", "phi"),
+  ("\240\157\155\153", "psi"),
+  ("\240\157\155\152", "chi"),
+  ("\226\159\166", "[| "),
+  ("\226\159\167", " |]"),
+  ("\226\166\131", "{| "),
+  ("\226\166\132", " |}"),
+  ("\226\166\135", "(|| "),
+  ("\226\166\136", " ||)"),
+  ("\226\159\170", "<< "),
+  ("\226\159\171", " >>"),
+  ("\226\128\185", "<| "),
+  ("\226\128\186", " |>"),
+  ("\226\159\168", "<"),
+  ("\226\159\169", ">"),
+  ("\195\151", "*"),
+  ("\226\136\167", "/\\"),
+  ("\226\136\168", "\\/"),
+  ("\226\138\165", "F"),
+  ("\226\138\164", "T"),
+  ("\226\136\128", "forall "),
+  ("\226\136\131", "exists "),
+  ("\226\136\136", "in"),
+  ("\226\136\137", "notin"),
+  ("\226\138\134", "c="),
+  ("\226\136\133", "EmptySet"),
+  ("\226\139\131", "Union"),
+  ("\226\139\130", "Inter"),
+  ("\226\136\170", "u+"),
+  ("\226\136\169", "n+"),
+  ("\226\138\162", "|-"),
+  ("\226\138\166", "|-"),
+  ("\226\170\175", "=<="),
+  ("\226\137\186", "<="),
+  ("\226\137\161", "==="),
+  ("\226\137\160", "!="),
+  ("\206\147", "Gamma"),
+  ("\206\163", "Sigma "),
+  ("\206\160", "Pi "),
+  ("\206\187", "fn "),
+  ("\206\185", "iota "),
+  ("\207\132", "tau "),
+  ("\206\181", "eps "),
+  ("\206\186", "kappa "),
+  ("\207\137", "omega"),
+  ("\207\129", "rho"),
+  ("\194\172", "~")
+];
+
+fun unicode_str_to_ansii s =
+  List.foldl (fn ((pat, rep), acc) => str_replace pat rep acc) s ansii_replacements;
+
+(* Algorithmically linkify all symbols and types inside ANSI-HTML formula strings as ANSII tokens *)
+fun linkify_ansii_html_base base_href s =
+  let
+    val len = String.size s
+    val plain = strip_html_tags s
+    fun find_char ch j =
+      if j >= len then len
+      else if String.sub(s, j) = ch then j + 1
+      else find_char ch (j + 1)
+
+    fun read_ident j =
+      if j >= len then j
+      else
+        let val c = String.sub(s, j)
+        in
+          if Char.isAlphaNum c orelse c = #"_" then read_ident (j + 1)
+          else j
+        end
+
+    fun wrap_link href title txt =
+      "<a href=\"" ^ resolve_sym_href base_href href ^ "\" class=\"sym-link\" title=\"" ^ title ^ "\">" ^ html_escape txt ^ "</a>"
+
+    fun update_span_stack tag stack =
+      if String.isPrefix "<span" tag then
+        tag :: stack
+      else if String.isPrefix "</span" tag then
+        (case stack of _ :: r => r | [] => [])
+      else stack
+
+    fun loop i bstack span_stack in_binder_head acc =
+      if i >= len then String.concat (List.rev acc)
+      else
+        let val c = String.sub(s, i)
+        in
+          if c = #"<" then
+            let
+              val next_i = find_char #">" (i + 1)
+              val tag = String.substring(s, i, next_i - i)
+              val span_stack' = update_span_stack tag span_stack
+            in
+              loop next_i bstack span_stack' in_binder_head (tag :: acc)
+            end
+          else if c = #"&" then
+            let val next_i = find_char #";" (i + 1)
+            in loop next_i bstack span_stack in_binder_head (String.substring(s, i, next_i - i) :: acc) end
+          else if c = #"{" then
+            let
+              val bkind = scan_brace_kind s (i + 1) len 0 false false
+              val (href, title, _, _, _) = brace_kind_meta bkind
+              val is_compr = (case bkind of BraceComprehension => true | _ => false)
+            in
+              loop (i + 1) (bkind :: bstack) span_stack is_compr (wrap_link href title "{" :: acc)
+            end
+          else if c = #"}" then
+            let
+              val (bkind, rest_stack) =
+                case bstack of
+                    k :: r => (k, r)
+                  | [] => (BraceComprehension, [])
+              val (href, title, _, _, _) = brace_kind_meta bkind
+            in
+              loop (i + 1) rest_stack span_stack false (wrap_link href title "}" :: acc)
+            end
+          else if c = #"|" then
+            let
+              val (href, title) =
+                case bstack of
+                    BraceComprehension :: _ =>
+                      ("symbols/class-comprehension.html",
+                       "Class comprehension separator | in { x | phi } (AST constructor: CpKappa, binder)")
+                  | _ =>
+                      ("symbols/card-op.html",
+                       "Cardinality / equinumerosity |C| (AST constructor: CpCard, functional symbol)")
+            in
+              loop (i + 1) bstack span_stack false (wrap_link href title "|" :: acc)
+            end
+          else if Char.isAlpha c orelse c = #"_" then
+            case match_hyphenated s i hyphenated_words of
+                SOME (hlen, hw) =>
+                  (case lookup_word_symbol hw of
+                       SOME (href, title, _) =>
+                         let
+                           val final_title =
+                             if is_variable_href href then
+                               compute_var_tooltip plain span_stack in_binder_head hw
+                             else title
+                         in
+                           loop (i + hlen) bstack span_stack false (wrap_link href final_title (word_to_ansii hw) :: acc)
+                         end
+                     | NONE => loop (i + hlen) bstack span_stack false (html_escape (word_to_ansii hw) :: acc))
+              | NONE =>
+                  let
+                    val next_i = read_ident (i + 1)
+                    val word = String.substring(s, i, next_i - i)
+                    val next_binder_head = (word = "let")
+                  in
+                    case lookup_word_symbol word of
+                        SOME (href, title, _) =>
+                          let
+                            val final_title =
+                              if is_variable_href href then
+                                compute_var_tooltip plain span_stack in_binder_head word
+                              else title
+                          in
+                            loop next_i bstack span_stack next_binder_head (wrap_link href final_title (word_to_ansii word) :: acc)
+                          end
+                      | NONE => loop next_i bstack span_stack next_binder_head (html_escape (word_to_ansii word) :: acc)
+                  end
+          else
+            case match_prefix_list s i utf8_operators of
+                SOME (plen, pat, href, title, _) =>
+                  let
+                    val final_title =
+                      if is_variable_href href then
+                        compute_var_tooltip plain span_stack in_binder_head pat
+                      else title
+                    val next_binder_head =
+                      if is_binder_operator_pat pat then true
+                      else if pat = "(" andalso in_binder_head then true
+                      else false
+                  in
+                    loop (i + plen) bstack span_stack next_binder_head (wrap_link href final_title (unicode_op_to_ansii pat) :: acc)
+                  end
+              | NONE =>
+                  let
+                    val keep_binder = (c = #" ") andalso in_binder_head
+                  in
+                    loop (i + 1) bstack span_stack keep_binder (String.str c :: acc)
+                  end
+        end
+  in
+    loop 0 [] [] false []
+  end;
+
+val linkify_ansii_html = linkify_ansii_html_base "";
 
 (* Algorithmically convert plain formula string into MathJax LaTeX with \href links *)
 val utf8_non_link_latex : (string * string) list = [];
@@ -1518,10 +1831,12 @@ fun render_formal_proof_row base_href ename =
           val raw_s = with_show_types false (fn () => Thm_dStr th)
           val html_s = linkify_unicode_html_base base_href (ansi_to_html raw_s)
           val latex_s = to_latex_linked_base base_href raw_s
+          val ansii_s = linkify_ansii_html_base base_href (ansi_to_html raw_s)
         in
           "                <div style=\"margin-bottom:0.35rem;\"><strong style=\"color:#94a3b8; font-size:0.82rem;\">" ^ html_escape label ^ ":</strong>\n" ^
           "                  <div class=\"formula-unicode\">" ^ badge1_stmt ^ html_s ^ "</div>\n" ^
           "                  <div class=\"formula-latex\">" ^ badge1_stmt ^ "\\(" ^ latex_s ^ "\\)</div>\n" ^
+          "                  <div class=\"formula-ansii\">" ^ badge1_stmt ^ ansii_s ^ "</div>\n" ^
           "                </div>\n"
         end
     in
@@ -1546,13 +1861,16 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
     val b_class = badge_class status
     val html_formula = linkify_unicode_html_base base_href (ansi_to_html formula)
     val latex_formula = to_latex_linked_base base_href formula
+    val ansii_formula = linkify_ansii_html_base base_href (ansi_to_html formula)
     val clean_ast = html_escape (lookup_typed_ast clean_num)
     val clean_judg = clean_plain_text judg_str
     val html_judg = linkify_unicode_html_base base_href (ansi_to_html judg_str)
     val latex_judg = to_latex_linked_base base_href judg_str
+    val ansii_judg = linkify_ansii_html_base base_href (ansi_to_html judg_str)
     val clean_side = clean_plain_text side_cond
     val html_side = linkify_unicode_html_base base_href (ansi_to_html side_cond)
     val latex_side = to_latex_linked_base base_href side_cond
+    val ansii_side = linkify_ansii_html_base base_href (ansi_to_html side_cond)
     val clean_comment = clean_plain_text comment_str
     val html_comment = ansi_to_html comment_str
     val rel_root = if String.isPrefix "../" base_href then "../" else ""
@@ -1579,21 +1897,43 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
     val judg_row =
       if clean_judg = "" then ""
       else
-        "            <tr>\n" ^
-        "              <th class=\"field-name\">Judgements</th>\n" ^
+        "            <tr class=\"row-unicode\">\n" ^
+        "              <th class=\"field-name\">Judgements (Unicode)</th>\n" ^
         "              <td class=\"field-value\">\n" ^
         "                <div class=\"formula-unicode judgements\">" ^ badge1_judg ^ html_judg ^ "</div>\n" ^
+        "              </td>\n" ^
+        "            </tr>\n" ^
+        "            <tr class=\"row-latex\">\n" ^
+        "              <th class=\"field-name\">Judgements (LaTeX)</th>\n" ^
+        "              <td class=\"field-value\">\n" ^
         "                <div class=\"formula-latex judgements\">" ^ badge1_judg ^ "\\(" ^ latex_judg ^ "\\)</div>\n" ^
+        "              </td>\n" ^
+        "            </tr>\n" ^
+        "            <tr class=\"row-ansii\">\n" ^
+        "              <th class=\"field-name\">Judgements (ANSII)</th>\n" ^
+        "              <td class=\"field-value\">\n" ^
+        "                <div class=\"formula-ansii judgements\">" ^ badge1_judg ^ ansii_judg ^ "</div>\n" ^
         "              </td>\n" ^
         "            </tr>\n"
     val side_row =
       if clean_side = "" then ""
       else
-        "            <tr>\n" ^
-        "              <th class=\"field-name\">Side Condition</th>\n" ^
+        "            <tr class=\"row-unicode\">\n" ^
+        "              <th class=\"field-name\">Side Condition (Unicode)</th>\n" ^
         "              <td class=\"field-value\">\n" ^
         "                <div class=\"formula-unicode side-cond\">" ^ badge1_side ^ html_side ^ "</div>\n" ^
+        "              </td>\n" ^
+        "            </tr>\n" ^
+        "            <tr class=\"row-latex\">\n" ^
+        "              <th class=\"field-name\">Side Condition (LaTeX)</th>\n" ^
+        "              <td class=\"field-value\">\n" ^
         "                <div class=\"formula-latex side-cond\">" ^ badge1_side ^ "\\(" ^ latex_side ^ "\\)</div>\n" ^
+        "              </td>\n" ^
+        "            </tr>\n" ^
+        "            <tr class=\"row-ansii\">\n" ^
+        "              <th class=\"field-name\">Side Condition (ANSII)</th>\n" ^
+        "              <td class=\"field-value\">\n" ^
+        "                <div class=\"formula-ansii side-cond\">" ^ badge1_side ^ ansii_side ^ "</div>\n" ^
         "              </td>\n" ^
         "            </tr>\n"
     val comment_row =
@@ -1618,11 +1958,22 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
     "              <th class=\"field-name\">Classification</th>\n" ^
     "              <td class=\"field-value\"><span class=\"badge " ^ b_class ^ "\">" ^ clean_status ^ "</span></td>\n" ^
     "            </tr>\n" ^
-    "            <tr>\n" ^
-    "              <th class=\"field-name\">Formula</th>\n" ^
+    "            <tr class=\"row-unicode\">\n" ^
+    "              <th class=\"field-name\">Formula (Unicode)</th>\n" ^
     "              <td class=\"field-value formula-cell\">\n" ^
     "                <div class=\"formula-unicode\">" ^ badge0 ^ html_formula ^ "</div>\n" ^
+    "              </td>\n" ^
+    "            </tr>\n" ^
+    "            <tr class=\"row-latex\">\n" ^
+    "              <th class=\"field-name\">Formula (LaTeX)</th>\n" ^
+    "              <td class=\"field-value formula-cell\">\n" ^
     "                <div class=\"formula-latex\">" ^ badge0 ^ "\\(" ^ latex_formula ^ "\\)</div>\n" ^
+    "              </td>\n" ^
+    "            </tr>\n" ^
+    "            <tr class=\"row-ansii\">\n" ^
+    "              <th class=\"field-name\">Formula (ANSII)</th>\n" ^
+    "              <td class=\"field-value formula-cell\">\n" ^
+    "                <div class=\"formula-ansii\">" ^ badge0 ^ ansii_formula ^ "</div>\n" ^
     "              </td>\n" ^
     "            </tr>\n" ^
     ast_row ^
@@ -2008,13 +2359,13 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "    .ansi-white { color: #f8fafc; }\n" ^
 "    .ansi-bold-white { color: #ffffff; font-weight: 700; }\n" ^
 "    .ansi-bg-blue { background-color: rgba(37, 99, 235, 0.35); padding: 0 0.2rem; border-radius: 0.2rem; }\n" ^
-"    /* Formula Display Format Toggle: Unicode vs LaTeX (all formula content emitted directly by ML) */\n" ^
+"    /* Formula Display: Show All 3 Notations (LaTeX, Unicode, ANSII) by Default; Hide via Toggle Buttons */\n" ^
 "    .formula-unicode { display: block; }\n" ^
-"    .formula-latex { display: none; }\n" ^
-"    body.mode-unicode .formula-unicode { display: block; }\n" ^
-"    body.mode-unicode .formula-latex { display: none; }\n" ^
-"    body.mode-latex .formula-unicode { display: none; }\n" ^
-"    body.mode-latex .formula-latex { display: block; font-size: 1.05rem; }\n" ^
+"    .formula-latex { display: block; font-size: 1.05rem; }\n" ^
+"    .formula-ansii { display: block; }\n" ^
+"    body.hide-latex .row-latex, body.hide-latex .formula-latex { display: none !important; }\n" ^
+"    body.hide-unicode .row-unicode, body.hide-unicode .formula-unicode { display: none !important; }\n" ^
+"    body.hide-ansii .row-ansii, body.hide-ansii .formula-ansii { display: none !important; }\n" ^
 "    .metalevel-badge {\n" ^
 "      display: inline-block;\n" ^
 "      font-size: 0.68rem;\n" ^
@@ -2033,14 +2384,14 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "  </style>\n" ^
 "  <script src=\"" ^ rel_root ^ "../js/proof_tree_collapse.js\" defer></script>\n" ^
 "</head>\n" ^
-"<body class=\"mode-unicode\">\n" ^
+"<body>\n" ^
 "  <header>\n" ^
 "    <div class=\"header-inner\">\n" ^
 "      <nav class=\"nav-bar\">\n" ^
 "        <a class=\"nav-link\" href=\"" ^ rel_root ^ "../index.html\">&larr; Obelisk Portal</a>\n" ^
 "        <a class=\"nav-link\" href=\"" ^ rel_root ^ "manual.html\">Complete Entity Database (" ^ full_range_html ^ ")</a>\n" ^
-"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "variant1.html\">Variant 1 (1st-Order Kernel)</a>\n" ^
-"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "variant2.html\">Variant 2 (Higher-Order NBG)</a>\n" ^
+"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "variant1.html\">Variant 1 (MKTD1: 1st-Order Kernel)</a>\n" ^
+"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "variant2.html\">Variant 2 (MKTD2: Higher-Order)</a>\n" ^
 "        <a class=\"nav-link\" href=\"" ^ rel_root ^ "proofs.html\">Verified Theorems &amp; Rules</a>\n" ^
 "        <a class=\"nav-link\" href=\"" ^ rel_root ^ "symbols.html\">Symbol &amp; Type Index</a>\n" ^
 "        <a class=\"nav-link\" href=\"" ^ rel_root ^ "dependent_types.html\">Dependent Types</a>\n" ^
@@ -2053,8 +2404,9 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "      <div class=\"controls-bar\">\n" ^
 "        <div class=\"control-group\">\n" ^
 "          <span class=\"control-label\">Formula Display:</span>\n" ^
-"          <button id=\"btn-unicode\" class=\"toggle-btn active\" onclick=\"setFormatMode('unicode')\">Unicode (Default)</button>\n" ^
-"          <button id=\"btn-latex\" class=\"toggle-btn\" onclick=\"setFormatMode('latex')\">LaTeX (MathJax)</button>\n" ^
+"          <button id=\"btn-hide-latex\" class=\"toggle-btn\" onclick=\"toggleFormatHide('latex')\">Hide LaTeX</button>\n" ^
+"          <button id=\"btn-hide-unicode\" class=\"toggle-btn\" onclick=\"toggleFormatHide('unicode')\">Hide Unicode</button>\n" ^
+"          <button id=\"btn-hide-ansii\" class=\"toggle-btn\" onclick=\"toggleFormatHide('ansii')\">Hide ANSII</button>\n" ^
 "        </div>\n" ^
 "        <div class=\"control-group\">\n" ^
 "          <span class=\"control-label\">Proof Trees:</span>\n" ^
@@ -2079,8 +2431,8 @@ else "") ^
 "  <main>\n";
 
 val html_header = make_html_header (
-  "Obelisk Proof Assistant &mdash; Algorithmically Generated Entity Database",
-  "Directly generated from <code>set_theory_prover/program/newchecker.ML</code> via <code>html_generator.ML</code>. Every variable, constant, symbol, type, and parenthesis inside Unicode and LaTeX formulas is algorithmically hyperlinked to its canonical kernel entry.",
+  "Obelisk Proof Assistant &mdash; Algorithmically Generated Entity Database (Variant 1: MKTD1)",
+  "Directly generated from <code>set_theory_prover/program/newchecker.ML</code> via <code>html_generator.ML</code> for <strong>MKTD1 (Variant 1)</strong>. Every variable, constant, symbol, type, and parenthesis inside Unicode, LaTeX, and ANSII formulas is algorithmically hyperlinked to its canonical kernel entry.",
   "",
   true
 );
@@ -2088,12 +2440,12 @@ val html_header = make_html_header (
 val html_footer =
 "  </main>\n" ^
 "  <script>\n" ^
-"    function setFormatMode(mode) {\n" ^
-"      document.body.classList.remove('mode-unicode', 'mode-latex');\n" ^
-"      document.body.classList.add('mode-' + mode);\n" ^
-"      document.getElementById('btn-unicode').classList.toggle('active', mode === 'unicode');\n" ^
-"      document.getElementById('btn-latex').classList.toggle('active', mode === 'latex');\n" ^
-"      if (mode === 'latex' && window.MathJax && window.MathJax.typesetPromise) {\n" ^
+"    function toggleFormatHide(fmt) {\n" ^
+"      var cls = 'hide-' + fmt;\n" ^
+"      var isHidden = document.body.classList.toggle(cls);\n" ^
+"      var btn = document.getElementById('btn-hide-' + fmt);\n" ^
+"      if (btn) btn.classList.toggle('active', isHidden);\n" ^
+"      if (fmt === 'latex' && !isHidden && window.MathJax && window.MathJax.typesetPromise) {\n" ^
 "        window.MathJax.typesetPromise();\n" ^
 "      }\n" ^
 "    }\n" ^
@@ -2264,17 +2616,29 @@ fun render_symbols_page () =
           if String.isPrefix "symbols/" href then href
           else "manual.html" ^ href
         val sym_html = html_escape sym
+        val sym_ansii = html_escape (trim_spaces (unicode_str_to_ansii sym))
       in
         "      <tr id=\"sym-" ^ Int.toString idx ^ "\" class=\"external-row\">\n" ^
         "        <td class=\"external-num\"><a href=\"" ^ full_href ^ "\" class=\"num-anchor\">" ^ html_escape target_num ^ "</a></td>\n" ^
         "        <td class=\"external-entity\">\n" ^
         "          <table class=\"internal-entity-table\">\n" ^
         "            <tbody>\n" ^
-        "            <tr>\n" ^
-        "              <th class=\"field-name\">Symbol / Identifier</th>\n" ^
+        "            <tr class=\"row-unicode\">\n" ^
+        "              <th class=\"field-name\">Symbol (Unicode)</th>\n" ^
         "              <td class=\"field-value formula-cell\">\n" ^
         "                <div class=\"formula-unicode\"><a href=\"" ^ full_href ^ "\" class=\"sym-link\">" ^ sym_html ^ "</a></div>\n" ^
-        "                <div class=\"formula-latex\">\\(\\href{" ^ full_href ^ "}{" ^ ltx ^ "}\\)</div>\n" ^
+        "              </td>\n" ^
+        "            </tr>\n" ^
+        "            <tr class=\"row-latex\">\n" ^
+        "              <th class=\"field-name\">Symbol (LaTeX)</th>\n" ^
+        "              <td class=\"field-value formula-cell\">\n" ^
+        "                <div class=\"formula-latex\">\\(\\href{" ^ full_href ^ "}{" ^ ltx ^ "}\\) &nbsp; <code style=\"font-size:0.82rem; color:#94a3b8;\">" ^ html_escape ltx ^ "</code></div>\n" ^
+        "              </td>\n" ^
+        "            </tr>\n" ^
+        "            <tr class=\"row-ansii\">\n" ^
+        "              <th class=\"field-name\">Symbol (ANSII)</th>\n" ^
+        "              <td class=\"field-value formula-cell\">\n" ^
+        "                <div class=\"formula-ansii\"><a href=\"" ^ full_href ^ "\" class=\"sym-link\"><code>" ^ sym_ansii ^ "</code></a></div>\n" ^
         "              </td>\n" ^
         "            </tr>\n" ^
         "            <tr>\n" ^
@@ -2288,10 +2652,6 @@ fun render_symbols_page () =
         "            <tr>\n" ^
         "              <th class=\"field-name\">Definition (Formal or Natural-Language)</th>\n" ^
         "              <td class=\"field-value\">" ^ symbol_formal_or_natural_def (sym, href, desc) ^ "</td>\n" ^
-        "            </tr>\n" ^
-        "            <tr>\n" ^
-        "              <th class=\"field-name\">LaTeX Macro</th>\n" ^
-        "              <td class=\"field-value proof-cell\"><code>" ^ html_escape ltx ^ "</code></td>\n" ^
         "            </tr>\n" ^
         "            </tbody>\n" ^
         "          </table>\n" ^
@@ -2350,7 +2710,7 @@ fun render_generated_index_page () =
       ("06", "dependent_types.html", "Dependent Types, Families, Sigma/Pi & Universes", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Dependent types, families, Sigma/Pi, cardinals, and Grothendieck-Tarski universes ordered via types/order_dependent_types.txt."),
       ("07", "metatheory.html", "Metatheory, Explicit Substitution & Incompleteness", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Reflection, explicit substitution, and incompleteness entries ordered via types/order_metatheory.txt (" ^ sec4_range_plain ^ " and " ^ sec5_range_plain ^ ")."),
       ("08", "symbols.html", "Algorithmic Symbol, Operator & Type Registry", "HTML Catalog", "html_generator.ML", "Complete registry of hyperlinked symbols, operators, connectives, predicates, and kernel types."),
-      ("09", "symbols/index.html", "Personal Symbol Reference Pages (Quotation, Antiquotation, Encoding, Embedding, Interpretation, Types & Binders)", "HTML Directory", "html_generator.ML", personal_sym_count_str ^ " standalone personal reference pages under generated/symbols/<slug>.html explaining the mathematical semantics of quotation/antiquotation, Enc/Dec, Emb, mu_A, Class, binders, and dependent conditionals in MKTD1 and MKTD2."),
+      ("09", "symbols/index.html", "Personal Symbol Reference Pages (Quotation, Antiquotation, Encoding, Embedding, Interpretation, Types & Binders)", "HTML Directory", "html_generator.ML", personal_sym_count_str ^ " standalone personal reference pages under generated/symbols/<slug>.html explaining the mathematical semantics of quotation/antiquotation, Enc/Dec, Emb, mu_A, Class, binders, and dependent conditionals in MKTD1 (Variant 1) and MKTD2 (Variant 2)."),
       ("10", "proofs/index.html", "Individual Entity & Certificate Pages (" ^ full_range_plain ^ ")", "HTML Directory", "html_generator.ML <- newchecker.ML", "Index of " ^ total_entry_count_str ^ " standalone entity pages under generated/proofs/<Name>.html."),
       ("11", "sections/sec-1.html", "Section 1: Propositional Logic (" ^ sec1_range_plain ^ ")", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 1 catalog page."),
       ("12", "sections/sec-2.html", "Section 2: Predicate Logic (" ^ sec2_range_plain ^ ")", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 2 catalog page."),
@@ -2464,8 +2824,8 @@ val _ =
 
     (* 2. Variant 1 Page (generated/variant1.html) *)
     val v1_hdr = make_html_header (
-      "Variant 1: 1st-Order Syntactical Proof Assistant (newchecker.ML)",
-      "Bare-bones 1st-order NBG/MK statements about classes enriched with kernel AST sorts (<code>Fm</code>, <code>Stmt</code>, <code>Ctx</code>, <code>Theory</code>, <code>Prf</code>, <code>Class</code>, <code>Set</code>). Generated directly from <code>newchecker.ML</code>.",
+      "Variant 1 (MKTD1): 1st-Order Syntactical Proof Assistant (newchecker.ML)",
+      "Bare-bones 1st-order Morse-Kelley + Tarski + Dunaev (<strong>MKTD1</strong>) statements about classes enriched with kernel AST sorts (<code>Fm</code>, <code>Stmt</code>, <code>Ctx</code>, <code>Theory</code>, <code>Prf</code>, <code>Class</code>, <code>Set</code>). Generated directly from <code>newchecker.ML</code>.",
       "",
       true
     )
