@@ -812,10 +812,13 @@ fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
     val badge0 = "<span class=\"metalevel-badge\" title=\"Metalevel 0 (+0 prefixes meta-theory: formula / type)\">0</span>"
   in
     "      <tr id=\"item-" ^ num_str ^ "\" class=\"external-row\">\n" ^
-    "        <td class=\"external-num\"><a href=\"#item-" ^ num_str ^ "\" class=\"num-anchor\">" ^ num_str ^ "</a></td>\n" ^
     "        <td class=\"external-entity\">\n" ^
     "          <table class=\"internal-entity-table\">\n" ^
     "            <tbody>\n" ^
+    "            <tr>\n" ^
+    "              <th class=\"field-name\">Num</th>\n" ^
+    "              <td class=\"field-value entry-num-cell\"><a href=\"#item-" ^ num_str ^ "\" class=\"num-anchor\">" ^ num_str ^ "</a></td>\n" ^
+    "            </tr>\n" ^
     "            <tr>\n" ^
     "              <th class=\"field-name\">Identifier</th>\n" ^
     "              <td class=\"field-value entry-title-cell\"><code>" ^ html_escape name ^ "</code></td>\n" ^
@@ -905,7 +908,6 @@ fun render_nbg_sections grouped =
       "      <table class=\"section-external-table\">\n" ^
       "        <thead>\n" ^
       "          <tr>\n" ^
-      "            <th class=\"col-num\">Num</th>\n" ^
       "            <th class=\"col-entity\">NBG Formulas-as-Types Record (Vertical Field Table)</th>\n" ^
       "          </tr>\n" ^
       "        </thead>\n" ^
@@ -1070,7 +1072,13 @@ val _ =
       "      padding: 0.85rem 1rem; border-bottom: 2px solid var(--border-color);\n" ^
       "    }\n" ^
       "    .col-num { width: 110px; text-align: center; }\n" ^
-      "    .external-row { border-bottom: 2px solid var(--border-color); }\n" ^
+      "    .col-entity { width: 100%; }\n" ^
+      "    .external-row { border-bottom: 6px solid #475569; }\n" ^
+      "    .entry-num-cell {\n" ^
+      "      font-family: 'JetBrains Mono', monospace;\n" ^
+      "      font-size: 0.95rem;\n" ^
+      "      font-weight: 700;\n" ^
+      "    }\n" ^
       "    .external-num {\n" ^
       "      width: 110px; vertical-align: top; text-align: center; padding: 1rem 0.75rem;\n" ^
       "      background: rgba(15, 23, 42, 0.6); border-right: 1px solid var(--border-color);\n" ^

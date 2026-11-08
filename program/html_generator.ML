@@ -2096,10 +2096,13 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
     val formal_proof_row = render_formal_proof_row base_href ename
   in
     "      <tr id=\"" ^ ename ^ "\" class=\"external-row\">\n" ^
-    "        <td class=\"external-num\"><span id=\"item-" ^ clean_num ^ "\"></span><span id=\"" ^ ml_label ^ "\"></span><span id=\"" ^ ml_label_num ^ "\"></span><a href=\"" ^ name_href ^ "\" class=\"num-anchor\" title=\"" ^ ename ^ "\">" ^ clean_num ^ "</a></td>\n" ^
     "        <td class=\"external-entity\">\n" ^
     "          <table class=\"internal-entity-table\">\n" ^
     "            <tbody>\n" ^
+    "            <tr>\n" ^
+    "              <th class=\"field-name\">Num</th>\n" ^
+    "              <td class=\"field-value entry-num-cell\"><span id=\"item-" ^ clean_num ^ "\"></span><span id=\"" ^ ml_label ^ "\"></span><span id=\"" ^ ml_label_num ^ "\"></span><a href=\"" ^ name_href ^ "\" class=\"num-anchor\" title=\"" ^ ename ^ "\">" ^ clean_num ^ "</a></td>\n" ^
+    "            </tr>\n" ^
     "            <tr>\n" ^
     "              <th class=\"field-name\">Title</th>\n" ^
     "              <td class=\"field-value entry-title-cell\">" ^ clean_title ^ " <a href=\"" ^ name_href ^ "\" class=\"sym-link\" style=\"font-size:0.78rem; margin-left:0.5rem;\"><code>#" ^ ename ^ "</code></a> <a href=\"" ^ label_href ^ "\" class=\"sym-link\" style=\"font-size:0.72rem; margin-left:0.35rem; opacity:0.8;\"><code>#" ^ ml_label ^ "</code></a></td>\n" ^
@@ -2183,7 +2186,6 @@ fun render_sections grouped =
       "      <table class=\"section-external-table\">\n" ^
       "        <thead>\n" ^
       "          <tr>\n" ^
-      "            <th class=\"col-num\">Num</th>\n" ^
       "            <th class=\"col-entity\">Entity Database Record (Vertical Field Table)</th>\n" ^
       "          </tr>\n" ^
       "        </thead>\n" ^
@@ -2387,14 +2389,20 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 "      border-bottom: 2px solid var(--border-color);\n" ^
 "    }\n" ^
 "    .col-num { width: 90px; text-align: center; }\n" ^
+"    .col-entity { width: 100%; }\n" ^
 "    .external-row {\n" ^
-"      border-bottom: 2px solid var(--border-color);\n" ^
+"      border-bottom: 6px solid #475569;\n" ^
 "      transition: background 0.15s ease;\n" ^
 "      scroll-margin-top: 64px;\n" ^
 "    }\n" ^
 "    .external-row:target {\n" ^
 "      background: rgba(56, 189, 248, 0.14);\n" ^
 "      outline: 2px solid var(--accent-blue);\n" ^
+"    }\n" ^
+"    .entry-num-cell {\n" ^
+"      font-family: 'JetBrains Mono', 'Fira Code', monospace;\n" ^
+"      font-size: 1rem;\n" ^
+"      font-weight: 700;\n" ^
 "    }\n" ^
 "    .external-num {\n" ^
 "      width: 90px;\n" ^
