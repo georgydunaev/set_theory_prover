@@ -1,6 +1,6 @@
-AxmSoundnessOfBaseTheory
 AxmSoundnessOfFullTheory
-AxmCompletenessOfFullTheory
+AxmSemanticCompletenessOfFullTheory
+AxmNegationCompletenessOfFullTheory
 AxmBaseSubtheoryOfFull
 DefMetaInstantiation
 DefMetaGeneralisation

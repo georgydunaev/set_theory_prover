@@ -6003,6 +6003,63 @@ fun completeness_of_F_axm_entry_fm () = (
   end
 );
 
+val semantic_completeness_of_F_axm_entry_fm = completeness_of_F_axm_entry_fm;
+
+fun negation_completeness_of_F_axm_entry_fm () = (
+  let
+    open GlobVar;
+
+    val neg_phi = (
+      EInject (HP (TpNeg
+      (
+        EVar vphi
+      )))
+    );
+
+    val not_f_derives_neg_phi = (
+      EInject (HP (TpNeg
+      (
+        EInject (HP (TpHolds
+        (EInject (HA (ApStmt
+        (
+          EInject (HI (IpFau)),
+          empctx,
+          Fm_EQuote neg_phi
+        )
+        )))
+        ))
+      )))
+    );
+
+    val f_derives_phi = (
+      EInject (HP (TpHolds
+      (EInject (HA (ApStmt
+      (
+        EInject (HI (IpFau)),
+        empctx,
+        EVar vphi
+      )
+      )))
+      ))
+    );
+
+    val f : Truth.Expression = (
+      (Fora (TyVariable_id (vphi,TTruth_Expression)) 
+      (EInject (HP (TpImpl
+      (
+        not_f_derives_neg_phi
+      ,
+        f_derives_phi
+      )
+      )))
+      )
+    );
+
+  in
+    f
+  end
+);
+
 fun in_T_then_in_F_axm_entry_fm () = (
   let
     open GlobVar;

@@ -1181,7 +1181,7 @@ fun soundness_of_T_axm_entry () : Entry =
     ),
   field_yty         = YAxm,
   field_data        = DFm (soundness_of_T_axm_entry_fm),
-  field_opt_comment = SOME ("Local reflection / soundness schema for the recursively enumerable (r.e.) base theory of classes " ^ sTau ^ ": if (" ^ sTau ^ ", [] " ^ sDerives ^ " \207\134), then the explicit formula valuation " ^ sLWSquare ^ "\207\134" ^ sRWSquare ^ " holds in the fixed background model."),
+  field_opt_comment = SOME ("Local reflection / soundness schema for the recursively enumerable (r.e.) base theory of classes " ^ sTau ^ ": if (" ^ sTau ^ ", [] " ^ sDerives ^ " \207\134), then the explicit formula valuation " ^ sLWSquare ^ "\207\134" ^ sRWSquare ^ " holds in the fixed background model. (Retained as metatheoretic reference; omitted from the active theory sequence to prevent inconsistency with Tarski undefinability and G\195\182del-L\195\182b restrictions)."),
   field_cmd         = Unit_id
 };
 
@@ -1193,19 +1193,33 @@ fun soundness_of_F_axm_entry () : Entry =
     ),
   field_yty         = YAxm,
   field_data        = DFm (soundness_of_F_axm_entry_fm),
-  field_opt_comment = SOME (sFau ^ " is a non-recursively-enumerable (non-r.e.), Henkin-complete extension of the r.e. base theory " ^ sTau ^ " (" ^ sTau ^ " \226\138\134 " ^ sFau ^ "). Because " ^ sFau ^ " is non-r.e., G\195\182del's incompleteness theorems do not apply to " ^ sFau ^ " itself, and " ^ sFau ^ " is postulated with full soundness (" ^ sFau ^ ", [] " ^ sDerives ^ " \207\134) \226\128\148\226\134\146 " ^ sLWSquare ^ "\207\134" ^ sRWSquare ^ "."),
+  field_opt_comment = SOME ("Soundness of the non-recursively-enumerable (non-r.e.) Henkin completion " ^ sFau ^ ": if (" ^ sFau ^ ", [] " ^ sDerives ^ " \207\134), then " ^ sLWSquare ^ "\207\134" ^ sRWSquare ^ " holds in the fixed background model M. Why this avoids Tarski and L\195\182b inconsistency: While the r.e. base theory " ^ sTau ^ " cannot assert its own soundness without violating G\195\182del's second incompleteness theorem and L\195\182b's theorem (hence soundness of " ^ sTau ^ " is not postulated in " ^ sTau ^ "), the full theory " ^ sFau ^ " is non-r.e. and Henkin-complete (Th(M)). The evaluation operator " ^ sLWSquare ^ "\207\134" ^ sRWSquare ^ " lives in the +1 metalogic on the base formula sublanguage Fm\226\130\128 without self-referential truth predicate internalisation, avoiding Tarski undefinability."),
   field_cmd         = Unit_id
 };
 
 
-fun completeness_of_F_axm_entry () : Entry =
+fun semantic_completeness_of_F_axm_entry () : Entry =
 {
   field_title       = (
-      "Completeness of the theory " ^ sFau
+      "Semantic Completeness of the theory " ^ sFau
     ),
-  field_yty         = YDef,
-  field_data        = DFm (completeness_of_F_axm_entry_fm),
-  field_opt_comment = SOME ("Negation-completeness of the non-r.e. Henkin extension " ^ sFau ^ ": for every sentence \207\134, if \194\172\207\134 is not derivable in " ^ sFau ^ ", then \207\134 is derivable in " ^ sFau ^ "."),
+  field_yty         = YAxm,
+  field_data        = DFm (semantic_completeness_of_F_axm_entry_fm),
+  field_opt_comment = SOME ("Semantic completeness of the non-r.e. Henkin completion " ^ sFau ^ ": for every sentence \207\134, if \207\134 evaluates to true in the background model M (" ^ sLWSquare ^ "\207\134" ^ sRWSquare ^ "), then \207\134 is formally derivable in " ^ sFau ^ " (" ^ sFau ^ ", [] " ^ sDerives ^ " \207\134). Together with Soundness of " ^ sFau ^ " (3.72), this establishes (" ^ sFau ^ ", [] " ^ sDerives ^ " \207\134) \226\135\148 " ^ sLWSquare ^ "\207\134" ^ sRWSquare ^ ", identifying " ^ sFau ^ " as the complete true theory Th(M)."),
+  field_cmd         = Unit_id
+};
+
+val completeness_of_F_axm_entry = semantic_completeness_of_F_axm_entry;
+
+
+fun negation_completeness_of_F_axm_entry () : Entry =
+{
+  field_title       = (
+      "Negation-Completeness of the theory " ^ sFau
+    ),
+  field_yty         = YAxm,
+  field_data        = DFm (negation_completeness_of_F_axm_entry_fm),
+  field_opt_comment = SOME ("Syntactic negation-completeness of the non-r.e. Henkin completion " ^ sFau ^ ": for every sentence \207\134, if \194\172\207\134 is not derivable in " ^ sFau ^ " (\194\172(" ^ sFau ^ ", [] " ^ sDerives ^ " \194\172\207\134)), then \207\134 is derivable in " ^ sFau ^ " (" ^ sFau ^ ", [] " ^ sDerives ^ " \207\134). In classical logic, this is equivalent to (" ^ sFau ^ ", [] " ^ sDerives ^ " \207\134) \226\136\168 (" ^ sFau ^ ", [] " ^ sDerives ^ " \194\172\207\134). In the bivalent semantics of the background model M (" ^ sLWSquare ^ "\207\134" ^ sRWSquare ^ " \226\136\168 " ^ sLWSquare ^ "\194\172\207\134" ^ sRWSquare ^ "), negation-completeness follows directly from semantic completeness and soundness."),
   field_cmd         = Unit_id
 };
 
@@ -1559,6 +1573,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("AxmSoundnessOfBaseTheory",     soundness_of_T_axm_entry),
   ("AxmSoundnessOfFullTheory",     soundness_of_F_axm_entry),
   ("AxmCompletenessOfFullTheory",  completeness_of_F_axm_entry),
+  ("AxmSemanticCompletenessOfFullTheory", semantic_completeness_of_F_axm_entry),
+  ("AxmNegationCompletenessOfFullTheory", negation_completeness_of_F_axm_entry),
   ("AxmBaseSubtheoryOfFull",       in_T_then_in_F_axm_entry),
   ("DefDunaevOrderedPair",         dunaev_opair_def_entry),
   ("ThmDunaevFirstProjection",     dunaev_pr1_thm_entry),

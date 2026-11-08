@@ -18,7 +18,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<ul>" ^
    "<li><strong>Acts on Existing Syntax (Not Arbitrary Semantic Reification)</strong>: Quotation consumes an already represented finite syntactic expression <code>e : A.Expression</code> and produces its set code <code>Enc_A(e) : Class</code>. By the cardinal/diagonal obstruction in <code>130_classes_as_types.tex</code>, countable finite syntax cannot name every semantic class (e.g. every function <code>N \226\134\146 {0,1}</code>), nor is semantic valuation injective on syntax (<code>Enc(\226\128\1850+0\226\128\186) \226\137\160 Enc(\226\128\1850\226\128\186)</code> despite equal denotation).</li>" ^
    "<li><strong>Compositional Quasi-Quotation</strong>: Inside a quoted expression <code>\226\128\185 ... \226\128\186</code>, logical connectives and binders are quoted as AST constructors unless spliced at the syntactic level via angle-bracket antiquotation <code>\226\159\168 ... \226\159\169</code>.</li>" ^
-   "<li><strong>Role in Reflection &amp; Incompleteness</strong>: Used throughout Section " ^ ref_entry "AxmSoundnessOfBaseTheory" ^ "&ndash;" ^ ref_entry "ThmDunaevSecondProjection" ^ ", Section 4 (Metalogical Laws), and Section 5 (L\195\182b's Theorem " ^ ref_entry "ThmLoeb" ^ " and G\195\182del's Second Incompleteness Theorem " ^ ref_entry "ThmSecondIncompleteness" ^ ") to state provability <code>\240\157\146\175 \226\138\162 \226\128\185\240\157\155\130\226\128\186</code> cleanly.</li>" ^
+   "<li><strong>Role in Reflection &amp; Incompleteness</strong>: Used throughout Section " ^ ref_entry "AxmSoundnessOfFullTheory" ^ "&ndash;" ^ ref_entry "ThmDunaevSecondProjection" ^ ", Section 4 (Metalogical Laws), and Section 5 (L\195\182b's Theorem " ^ ref_entry "ThmLoeb" ^ " and G\195\182del's Second Incompleteness Theorem " ^ ref_entry "ThmSecondIncompleteness" ^ ") to state provability <code>\240\157\146\175 \226\138\162 \226\128\185\240\157\155\130\226\128\186</code> cleanly.</li>" ^
    "</ul>",
    "(\240\157\146\175 \226\138\162 \226\128\185\240\157\155\130\226\128\186) \226\136\167 (\240\157\146\175 \226\138\162 \226\128\185\240\157\155\131\226\128\186) \226\135\146 (\240\157\146\175 \226\138\162 \226\128\185\240\157\155\130 \226\136\167 \240\157\155\131\226\128\186)",
    [rel_entry "DefMetaConecessitation",
@@ -128,7 +128,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Encoding, Decoding &amp; Reflection",
    "Fm \226\134\146 Class  (Postfix Superscript for Enc)",
    "Postfix notation <code>\240\157\155\130\225\182\156\225\181\146\225\181\136\225\181\137</code> for the canonical syntactic encoding <code>Enc(\240\157\155\130)</code> of a formula or statement.",
-   "<p>The superscript modifier <code>\225\182\156\225\181\146\225\181\136\225\181\137</code> (rendered in LaTeX as <code>{}^{\\mathsf{code}}</code>) is a concise postfix notation for <code>Enc(...)</code> used in metatheoretic deduction rules (Entries " ^ ref_entry "AxmSoundnessOfBaseTheory" ^ "&ndash;" ^ ref_entry "AxmBaseSubtheoryOfFull" ^ "):</p>" ^
+   "<p>The superscript modifier <code>\225\182\156\225\181\146\225\181\136\225\181\137</code> (rendered in LaTeX as <code>{}^{\\mathsf{code}}</code>) is a concise postfix notation for <code>Enc(...)</code> used in metatheoretic deduction rules (Entries " ^ ref_entry "AxmSoundnessOfFullTheory" ^ "&ndash;" ^ ref_entry "AxmBaseSubtheoryOfFull" ^ "):</p>" ^
    "<ul>" ^
    "<li>For any formula or sequent statement <code>S</code>, <code>S\225\182\156\225\181\146\225\181\136\225\181\137 \226\137\161 Enc(S) : Class</code>.</li>" ^
    "<li>Allows object-level provability predicates and theory membership to apply directly to encoded statements while keeping formulas visually compact.</li>" ^
@@ -136,7 +136,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "(\240\157\146\175 \226\138\162 (\240\157\146\158 \226\138\166 \240\157\155\130)\225\182\156\225\181\146\225\181\136\225\181\137)",
    [("enc.html", "Syntactic Encoding Operator Enc"),
     ("dec.html", "Syntactic Decoding Operator Dec"),
-    rel_entry "AxmSoundnessOfBaseTheory",
+    rel_entry "AxmSoundnessOfFullTheory",
     rel_entry "AxmBaseSubtheoryOfFull"]),
 
   ("emb.html",
@@ -303,13 +303,13 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<p>In the Variant 1 kernel (<code>program/types/foundations.ML</code> and <code>newchecker.ML</code>), theorems are proved about sequent statements of sort <code>Stmt</code>:</p>" ^
    "<ul>" ^
    "<li>Written <code>\240\157\146\158 \226\138\166 \240\157\155\130</code>, where <code>\226\138\166</code> is the syntactic consequence turnstile within a theory.</li>" ^
-   "<li>A theory <code>\240\157\146\175 : Theory</code> proving a statement is written <code>\240\157\146\175 \226\138\162 (\240\157\146\158 \226\138\166 \240\157\155\130)</code> (Entries " ^ ref_entry "AxmSoundnessOfBaseTheory" ^ "&ndash;" ^ ref_entry "AxmBaseSubtheoryOfFull" ^ ").</li>" ^
+   "<li>A theory <code>\240\157\146\175 : Theory</code> proving a statement is written <code>\240\157\146\175 \226\138\162 (\240\157\146\158 \226\138\166 \240\157\155\130)</code> (Entries " ^ ref_entry "AxmSoundnessOfFullTheory" ^ "&ndash;" ^ ref_entry "AxmBaseSubtheoryOfFull" ^ ").</li>" ^
    "</ul>",
    "\240\157\146\175 \226\138\162 (\240\157\146\158 \226\138\166 \240\157\155\130)",
    [("fm-sort.html", "Formula Sort Fm"),
     ("ctx-sort.html", "Context Sort Ctx (\240\157\146\158)"),
     ("theory-sort.html", "Theory Sort &amp; 12+6 MKTD Variants"),
-    rel_entry "AxmSoundnessOfBaseTheory"]),
+    rel_entry "AxmSoundnessOfFullTheory"]),
 
   ("ctx-sort.html",
    "Ctx  /  \240\157\146\158",
@@ -320,7 +320,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Represents an assumption context <code>\240\157\146\158 : Ctx</code> (or <code>\206\147</code>) in sequent judgments <code>\240\157\146\158 \226\138\166 \240\157\155\130</code>.",
    "<p>In Variant 1 (<strong>MKTD1</strong>), <code>\240\157\146\158 : Ctx</code> denotes the context of local hypotheses on the left of the sequent turnstile <code>\226\138\166</code>:</p>" ^
    "<ul>" ^
-   "<li>Supports context extension <code>\240\157\146\158, \240\157\155\130</code>, context weakening (Entry " ^ ref_entry "AxmSoundnessOfBaseTheory" ^ "), deduction theorem / implication introduction (Entry " ^ ref_entry "AxmSoundnessOfFullTheory" ^ "), and modus ponens (Entry " ^ ref_entry "AxmBaseSubtheoryOfFull" ^ ").</li>" ^
+   "<li>Supports context extension <code>\240\157\146\158, \240\157\155\130</code>, context weakening (Entry " ^ ref_entry "AxmSoundnessOfFullTheory" ^ "), deduction theorem / implication introduction (Entry " ^ ref_entry "AxmSoundnessOfFullTheory" ^ "), and modus ponens (Entry " ^ ref_entry "AxmBaseSubtheoryOfFull" ^ ").</li>" ^
    "<li>Reflected at the class level via <code>\226\159\166\240\157\146\158\226\159\167</code> in metalogical laws (Entries " ^ ref_entry "DefMetaInstantiation" ^ "&ndash;" ^ ref_entry "DefMetaGeneralisation" ^ ").</li>" ^
    "</ul>",
    "(\240\157\146\175 \226\138\162 ((\240\157\146\158, \240\157\155\130) \226\138\166 \240\157\155\131)) \226\135\148 (\240\157\146\175 \226\138\162 (\240\157\146\158 \226\138\166 (\240\157\155\130 \226\135\146 \240\157\155\131)))",
@@ -344,7 +344,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<li><strong>Metatheoretic Theory Variables (<code>\240\157\146\175, \226\132\177, \226\132\176, \240\157\146\178</code>)</strong>: In Section 5 (Entries " ^ ref_entry "ThmLoeb" ^ "&ndash;" ^ ref_entry "ThmSecondIncompleteness" ^ "), <code>\226\132\176</code> ranges over any sufficiently strong formal theory extending <code>I" ^ sSigma1 ^ "</code> (such as PA, NBG, MK, or MKTD).</li>" ^
    "</ul>",
    "(I" ^ sSigma1 ^ " \226\138\134 \226\132\176) \226\135\146 (Consistent(\226\132\176) \226\135\146 \194\172(\226\132\176 \226\138\162 \226\128\185Consistent(\226\132\176)\226\128\186))",
-   [rel_entry "AxmCompletenessOfFullTheory",
+   [rel_entry "AxmSemanticCompletenessOfFullTheory",
     rel_entry "ThmLoeb",
     rel_entry "ThmSecondIncompleteness"]),
 
@@ -355,11 +355,11 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Metatheoretic AST Sorts",
    "Syntactic Sort of Proof Certificates",
    "Represents a formal derivation tree / proof certificate <code>p : Prf</code> witnessing that a theory <code>\240\157\146\175</code> derives a statement <code>S : Stmt</code>.",
-   "<p>In Variant 1 (<code>newchecker.ML</code>), every theorem entry is accompanied by an explicit derivation tree checked by the kernel. In metatheoretic reflection (Entries " ^ ref_entry "AxmSoundnessOfBaseTheory" ^ "&ndash;" ^ ref_entry "ThmDunaevSecondProjection" ^ "), <code>Prf</code> is the sort of proof objects whose existence witnesses <code>\240\157\146\175 \226\138\162 S</code>.</p>",
+   "<p>In Variant 1 (<code>newchecker.ML</code>), every theorem entry is accompanied by an explicit derivation tree checked by the kernel. In metatheoretic reflection (Entries " ^ ref_entry "AxmSoundnessOfFullTheory" ^ "&ndash;" ^ ref_entry "ThmDunaevSecondProjection" ^ "), <code>Prf</code> is the sort of proof objects whose existence witnesses <code>\240\157\146\175 \226\138\162 S</code>.</p>",
    "\226\136\131(p:Prf). Proofs(p, Enc(\240\157\155\130))",
    [("theory-sort.html", "Theory Sort &amp; 12+6 MKTD Variants"),
     ("stmt-sort.html", "Sequent Statement Sort Stmt"),
-    rel_entry "AxmCompletenessOfFullTheory"]),
+    rel_entry "AxmSemanticCompletenessOfFullTheory"]),
 
   ("variable-expression.html",
    "Variable  /  Expression  /  Name",
@@ -1067,7 +1067,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Ternary metatheoretic derivability predicate <code>(\240\157\152\158, \206\147 \226\138\162 \240\157\155\151)</code> asserting that syntactic formula <code>\240\157\155\151 : Fm</code> is formally derivable in object theory <code>\240\157\152\158 : Theory</code> from hypothesis context <code>\206\147 : Ctx</code>.",
    "<p><strong>SML AST Constructor:</strong> <code>HP (TpHolds of ('Theory_EXP * 'Ctx_EXP * 'Truth_Expression_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:682</code>). Takes 3 arguments: theory <code>\240\157\152\158 : Theory</code>, context <code>\206\147 : Ctx</code>, and formula <code>\240\157\155\151 : Fm</code>.</p>",
    "(\240\157\152\141, [] \226\138\162 \240\157\155\153) \226\134\146 \226\159\166\240\157\155\153\226\159\167",
-   [rel_entry "AxmSoundnessOfBaseTheory", rel_entry "DefMetaInstantiation", rel_entry "DefMetaGeneralisation", rel_entry "DefMetaConecessitation"]),
+   [rel_entry "AxmSoundnessOfFullTheory", rel_entry "DefMetaInstantiation", rel_entry "DefMetaGeneralisation", rel_entry "DefMetaConecessitation"]),
 
   ("fv-op.html", "FV", "\\mathrm{FV}", "Type-Qualified Free-Variables Metatheoretic Operator (Fm.FV, Ctx.FV, ClassTerm.FV, AST Constructor: CpFV / CpCtxFV)", "Functional Symbol (Metatheoretic Hygiene Operator)", "A.Expression \226\134\146 Class",
    "Type-qualified metatheoretic operator <code>Fm.FV(\240\157\155\153)</code>, <code>Ctx.FV(\206\147)</code>, <code>ClassTerm.FV(k)</code> returning the class of encoded variable names occurring free in a syntactic expression (note: the binary predicate <code>Fm.IFV(v, \240\157\155\153)</code> / <code>Ctx.IFV(v, \206\147)</code> is preferred over <code>x \226\136\136 Fm.FV(\240\157\155\153)</code>).",
@@ -1163,7 +1163,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Constant denoting a set model of the base theory constructed in metatheoretic consistency and reflection theorems.",
    "<p><strong>Semantics:</strong> Used in metatheoretic reflection and consistency entries.</p>",
    "Model",
-   [rel_entry "AxmSoundnessOfBaseTheory", ("theory-sort.html", "Theory Sort Theory")]),
+   [rel_entry "AxmSoundnessOfFullTheory", ("theory-sort.html", "Theory Sort Theory")]),
 
   ("numeral-0.html", "0", "0", "Von Neumann Ordinal Numeral Zero (0 = \226\136\133)", "Functional Symbol (0-ary Ordinal Numeral Constant)", "Class",
    "The von Neumann ordinal zero <code>0 = \226\136\133</code>, base element of <code>\207\137</code> and initial index in Dunaev class-list marking (Entry " ^ ref_entry "DefNaturalNumberModels" ^ ").",
@@ -1191,9 +1191,9 @@ val personal_symbol_pages : (string * string * string * string * string * string
 
   ("theory-tau.html", "\240\157\152\171", "\\mathcal{T}", "Recursively Enumerable Base Object Theory Constant (\240\157\152\171, Tau)", "Metatheoretic Theory Constant", "Theory",
    "Constant <code>\240\157\152\171 : Theory</code> denoting the recursively enumerable base object theory, subtheory of the full Henkin completion <code>\240\157\152\141</code>.",
-   "<p><strong>SML AST Constructor:</strong> <code>Tau</code> in <code>Theory_p</code> (<code>typetheory.ML</code>). Governed by Entries " ^ ref_entry "AxmSoundnessOfBaseTheory" ^ " and " ^ ref_entry "AxmBaseSubtheoryOfFull" ^ ".</p>",
+   "<p><strong>SML AST Constructor:</strong> <code>Tau</code> in <code>Theory_p</code> (<code>typetheory.ML</code>). Governed by Entry " ^ ref_entry "AxmBaseSubtheoryOfFull" ^ ".</p>",
    "(\240\157\152\171, \206\147 \226\138\162 \240\157\155\151) \226\134\146 (\240\157\152\141, \206\147 \226\138\162 \240\157\155\151)",
-   [rel_entry "AxmSoundnessOfBaseTheory", rel_entry "AxmBaseSubtheoryOfFull", ("theory-fau.html", "Full Theory \240\157\152\141"), ("theory-sort.html", "Theory Sort Theory")]),
+   [rel_entry "AxmSoundnessOfFullTheory", rel_entry "AxmBaseSubtheoryOfFull", ("theory-fau.html", "Full Theory \240\157\152\141"), ("theory-sort.html", "Theory Sort Theory")]),
 
   ("theory-fau.html", "\240\157\152\141", "\\mathcal{F}", "Full Sound Henkin-Completed Object Theory Constant (\240\157\152\141, Fau)", "Metatheoretic Theory Constant", "Theory",
    "Constant <code>\240\157\152\141 : Theory</code> denoting the sound (non-r.e.) Henkin-completed full object theory satisfying reflection <code>(\240\157\152\141, [] \226\138\162 \240\157\155\153) \226\134\146 \226\159\166\240\157\155\153\226\159\167</code>.",
@@ -1967,7 +1967,7 @@ val structured_symbols_rows : (string * string * string * string * string * stri
   ("sym-enc-dec", "Enc / Dec / Emb / \206\188_A / eval", "\\mathsf{Enc} / \\mathsf{Dec} / \\mathsf{Emb} / \\mu_A / \\mathsf{eval}", "Kernel Reflection &amp; Coding Symbols (Primitive)", "A.Expression \226\134\146 Class  |  Type.Expression \226\134\146 Type",
    "<strong>[Primitive / Undefinable Metatheoretic Operators] Natural-Language Definition:</strong> <code>Enc</code> is the injective G\195\182del-Dunaev coding mapping syntactic AST objects into first-order classes; <code>Dec</code> is its partial inverse decoding class codes back into syntax; <code>Emb</code> embeds lower-level objects into higher sorts; <code>\206\188_A</code> / <code>eval</code> interprets syntactic expressions into their semantic denotation in model/conglomerate <code>A</code>.",
    "symbols/enc.html",
-   [tbl_entry ("DefClassConditional", "Enc in FV guard"), tbl_entry ("AxmSoundnessOfBaseTheory", "Soundness of \240\157\152\155"), tbl_entry ("DefMetaInstantiation", "eval(A).Expression"), tbl_entry ("DefMetaGeneralisation", "Generalisation")]),
+   [tbl_entry ("DefClassConditional", "Enc in FV guard"), tbl_entry ("AxmSoundnessOfFullTheory", "Soundness of \240\157\152\141"), tbl_entry ("DefMetaInstantiation", "eval(A).Expression"), tbl_entry ("DefMetaGeneralisation", "Generalisation")]),
   ("sym-fv-ffi", "FV / Ctx.FV / FFI / NFV", "\\mathsf{FV} / \\mathsf{Ctx.FV} / \\mathsf{FFI} / \\mathsf{NFV}", "Kernel Syntactic Hygiene Symbols (Primitive)", "A.Expression \226\134\146 Class  |  A.Expression \195\151 Variable \195\151 Fm \226\134\146 Bool",
    "<strong>[Primitive Syntactic Hygiene Operators] Natural-Language Definition:</strong> <code>FV(e:A.Expression)</code> returns the class of encoded free variables occurring unbound in syntactic expression <code>e</code> (strictly requiring <code>.Expression</code> sort such as <code>Fm</code> or <code>Class.Expression</code>, never semantic <code>Bool</code>). <code>FFI((t:X.Expression),x,(\240\157\155\151:Fm))</code> holds iff no free variable of <code>t</code> becomes captured when substituted for free occurrences of <code>x</code> in <code>\240\157\155\151</code>. <code>NFV(X,x,(\240\157\155\131:Fm))</code> asserts that <code>x:X</code> does not occur free in <code>\240\157\155\131:Fm</code>.",
    "symbols/hygiene-ffi-fv.html",
@@ -1995,11 +1995,11 @@ val structured_types_rows : (string * string * string * string * string * (strin
    [tbl_entry ("AxmPropNegIntro", "Two-Valued Exhaustiveness / DNE")]),
   ("type-fm", "Fm  (= Bool.Expression)", "\\mathsf{Fm}", "Huge_Col (Syntactic Formula Expression Type; UExpression TTruth)",
    "symbols/fm-sort.html",
-   [tbl_entry ("AxmSoundnessOfBaseTheory", "Syntactic Formula Sort"), tbl_entry ("DefMetaInstantiation", "Fm Quantification")],
+   [tbl_entry ("AxmSoundnessOfFullTheory", "Syntactic Formula Sort"), tbl_entry ("DefMetaInstantiation", "Fm Quantification")],
    [tbl_entry ("DefSimpleConditional", "Quotation \226\128\185...\226\128\186 : Fm"), tbl_entry ("DefMetaGeneralisation", "\226\128\185\226\136\128(v:A)\226\159\166\240\157\155\151\226\159\167\226\128\186")],
    [tbl_entry ("DefSimpleConditional", "Antiquotation \226\159\166\240\157\155\153\226\159\167 &amp; FV(\240\157\155\153:Fm"), tbl_entry ("AxmSoundnessOfFullTheory", "Soundness \226\159\166\207\136\226\159\167")],
    [tbl_entry ("DefMetaInstantiation", "let v = t in \226\159\166\240\157\155\151\226\159\167"), tbl_entry ("AxmMetaClassComprehension", "Substitution under FFI")],
-   [tbl_entry ("AxmSoundnessOfBaseTheory", "Injectivity of Enc on Fm")]),
+   [tbl_entry ("AxmBaseSubtheoryOfFull", "Injectivity of Enc on Fm")]),
   ("type-sigma", "\206\163(a:A), B(a)", "\\Sigma(a:A), B(a)", "Dependent Sum Conglomerate / Pair Type (" ^ ref_entry "DefSigmaModel" ^ ")",
    "symbols/binders.html",
    [tbl_entry ("DefSigmaModel", "\206\163 Formation over Family B")],
@@ -2023,7 +2023,7 @@ val structured_types_rows : (string * string * string * string * string * (strin
    [tbl_entry ("ThmOmegaInOrdinals", "\207\137 \226\136\136 On: Ordinal Extensionality")]),
   ("type-meta-sorts", "Ctx / Theory / Stmt / Prf / Variable / Type", "\\mathsf{Ctx}, \\mathsf{Theory}, \\mathsf{Stmt}, \\mathsf{Prf}, \\mathsf{Variable}, \\mathsf{Type}", "Kernel Metatheoretic &amp; Reflection Sorts",
    "symbols/theory-sort.html",
-   [tbl_entry ("AxmSoundnessOfBaseTheory", "Sequent &amp; Theory Sorts"), tbl_entry ("DefMetaInstantiation", "Type, Ctx, Variable Sorts")],
+   [tbl_entry ("AxmSoundnessOfFullTheory", "Sequent &amp; Theory Sorts"), tbl_entry ("DefMetaInstantiation", "Type, Ctx, Variable Sorts")],
    [tbl_entry ("AxmBaseSubtheoryOfFull", "Sequent (\240\157\152\158, \206\147 \226\138\162 \240\157\155\151")],
    [tbl_entry ("AxmSoundnessOfFullTheory", "Soundness of \240\157\152\141"), tbl_entry ("DefMetaConecessitation", "CoNecessitation")],
    [tbl_entry ("DefMetaInstantiation", "eval(A) Type Evaluation")],
@@ -2065,7 +2065,7 @@ val structured_variables_rows : (string * string * string * string * string * st
    "Sequent Context &amp; Formal Theory Variables/Constants", "Ctx  |  Ctx.Expression  |  Theory",
    "Context variables (\206\147 : Ctx, G : Ctx.Expression) and formal theories: r.e. base theory \240\157\152\171, non-r.e. sound Henkin completion \240\157\152\141, unspecified elementary metatheory \240\157\152\140 \226\136\136 {I" ^ sSigma1 ^ ", PA, \240\157\152\171, NBG, MK}, and arbitrary theory \240\157\152\158.",
    "symbols/theory-sort.html",
-   [tbl_entry ("AxmSoundnessOfBaseTheory", "\240\157\152\171, \240\157\152\141"), tbl_entry ("DefMetaInstantiation", "\240\157\152\158, G:Ctx.Expression"), tbl_entry ("ThmLoeb", "\240\157\152\140, \240\157\152\171 in L\195\182b"), tbl_entry ("ThmSecondIncompleteness", "2nd Incompleteness")])
+   [tbl_entry ("AxmSoundnessOfFullTheory", "\240\157\152\171, \240\157\152\141"), tbl_entry ("DefMetaInstantiation", "\240\157\152\158, G:Ctx.Expression"), tbl_entry ("ThmLoeb", "\240\157\152\140, \240\157\152\171 in L\195\182b"), tbl_entry ("ThmSecondIncompleteness", "2nd Incompleteness")])
 ];
 
 fun render_link_chips links =

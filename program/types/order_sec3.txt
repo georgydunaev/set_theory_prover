@@ -69,9 +69,9 @@ DefGrothendieckUniverse
 ThmUniversalClassIsUniverse
 AxmTarskiUniverses
 ThmTransitiveClassInduction
-AxmSoundnessOfBaseTheory
 AxmSoundnessOfFullTheory
-AxmCompletenessOfFullTheory
+AxmSemanticCompletenessOfFullTheory
+AxmNegationCompletenessOfFullTheory
 AxmBaseSubtheoryOfFull
 DefDunaevOrderedPair
 ThmDunaevFirstProjection

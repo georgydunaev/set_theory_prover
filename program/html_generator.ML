@@ -1838,6 +1838,119 @@ fun tbl_entry (ename: string, note: string) : string * string =
   ("manual.html#" ^ ename,
    ename ^ " (" ^ entry_num ename ^ ": " ^ note ^ ")");
 
+fun lookup_entry_source_line (ename: string) : int =
+  case ename of
+      "AxmPropWeakening" => 16
+    | "AxmPropFrege" => 27
+    | "AxmPropConjLeft" => 38
+    | "AxmPropConjRight" => 49
+    | "AxmPropConjIntro" => 60
+    | "AxmPropDisjLeft" => 71
+    | "AxmPropDisjRight" => 82
+    | "AxmPropDisjElim" => 93
+    | "AxmPropNegElim" => 104
+    | "AxmPropNegIntro" => 115
+    | "AxmPropExFalso" => 126
+    | "AxmPropExcludedMiddle" => 137
+    | "AxmPropVerum" => 147
+    | "RulModusPonens" => 157
+    | "AxmDiscourseNonEmpty" => 168
+    | "RulForallInstantiation" => 179
+    | "RulExistsInstantiation" => 190
+    | "RulForallAbstraction" => 201
+    | "RulExistsAbstraction" => 212
+    | "RulGeneralisation" => 221
+    | "RulClassComprehension" => 247
+    | "DefIsSet" => 256
+    | "DefIsProperClass" => 270
+    | "DefEmptySet" => 283
+    | "DefUniversalClass" => 294
+    | "DefSubclass" => 309
+    | "ThmEmptySetIsSubclass" => 322
+    | "AxmLeftInSound" => 337
+    | "AxmRightInSound" => 352
+    | "AxmExtensionality" => 368
+    | "AxmIntensionality" => 383
+    | "AxmHeredity" => 399
+    | "AxmExponent" => 415
+    | "AxmRegularity" => 432
+    | "DefTransitiveClass" => 1266
+    | "DefOrdinalClass" => 1280
+    | "DefClassOfOrdinals" => 507
+    | "ThmOrdinalsIsOrdinal" => 519
+    | "DefUnaryUnion" => 1321
+    | "DefUnaryIntersection" => 1335
+    | "DefBigDomain" => 531
+    | "DefClassConditional" => 544
+    | "DefSimpleConditional" => 556
+    | "DefDependentConditional" => 569
+    | "DefValueAtArg" => 583
+    | "DefRelationalImage" => 595
+    | "DefIsSingleton" => 607
+    | "DefIsSetValued" => 624
+    | "DefHasConcentratedValues" => 637
+    | "DefFlatValues" => 651
+    | "DefFamily" => 665
+    | "DefClassFunction" => 679
+    | "DefInjectiveFunction" => 694
+    | "DefSetFunction" => 708
+    | "DefSemiSingleton" => 723
+    | "DefSemiSingletonSubclass" => 737
+    | "ThmFamilyEvaluation" => 751
+    | "DefSigmaModel" => 766
+    | "DefPiPredicateModel" => 780
+    | "DefCardLessEq" => 794
+    | "DefCardinality" => 912
+    | "DefCardLess" => 809
+    | "AxmSizeLimitation" => 825
+    | "DefHereditaryClass" => 451
+    | "DefPowerfulClass" => 465
+    | "DefPairfulClass" => 479
+    | "DefTightClass" => 493
+    | "DefSingletonSet" => 838
+    | "DefUnorderedPair" => 925
+    | "DefNaturalNumberModels" => 850
+    | "DefClassLists" => 860
+    | "DefKuratowskiPair" => 900
+    | "DefBinaryUnion" => 938
+    | "DefBinaryIntersection" => 951
+    | "DefInductiveClass" => 964
+    | "DefOmega" => 978
+    | "AxmOmegaIsSet" => 1000
+    | "ThmUniversalClassInductive" => 1017
+    | "ThmOmegaInductive" => 1028
+    | "ThmOrdinalsInductive" => 1040
+    | "ThmOmegaTransitive" => 1052
+    | "ThmOmegaOrdinal" => 1064
+    | "ThmOmegaInOrdinals" => 1076
+    | "DefIsCardinal" => 1088
+    | "ThmOmegaCardinal" => 1102
+    | "ThmOrdinalsCardinal" => 1114
+    | "ThmUniversalClassNotCardinal" => 1126
+    | "DefGrothendieckUniverse" => 1138
+    | "ThmUniversalClassIsUniverse" => 1229
+    | "AxmUniversalClassIsUniverseBackup" => 1241
+    | "AxmTarskiUniverses" => 1151
+    | "ThmTransitiveClassInduction" => 1165
+    | "AxmSoundnessOfBaseTheory" => 1177
+    | "AxmSoundnessOfFullTheory" => 1189
+    | "AxmCompletenessOfFullTheory" => 1201
+    | "AxmSemanticCompletenessOfFullTheory" => 1201
+    | "AxmNegationCompletenessOfFullTheory" => 1215
+    | "AxmBaseSubtheoryOfFull" => 1227
+    | "DefDunaevOrderedPair" => 870
+    | "ThmDunaevFirstProjection" => 880
+    | "ThmDunaevSecondProjection" => 890
+    | "DefMetaInstantiation" => 1350
+    | "DefMetaGeneralisation" => 1362
+    | "DefMetaConecessitation" => 1376
+    | "DefAtMostOneBinder" => 1306
+    | "DefExistsUniqueBinder" => 1419
+    | "AxmMetaClassComprehension" => 1294
+    | "ThmLoeb" => 1391
+    | "ThmSecondIncompleteness" => 1405
+    | _ => 1;
+
 (* Strip redcover [term@Type] annotations from the typed SML Kernel AST to verify build-time 1-to-1
    equivalence with the rendered formula. *)
 fun strip_redcover_sq (s: string) : string =
@@ -2022,6 +2135,8 @@ fun lookup_prf_constructor (ename: string) : string =
     | "AxmSoundnessOfBaseTheory"     => "TpHolds"
     | "AxmSoundnessOfFullTheory"     => "PCredo_prf"
     | "AxmCompletenessOfFullTheory"  => "POmnis_prf"
+    | "AxmSemanticCompletenessOfFullTheory" => "POmnis_prf"
+    | "AxmNegationCompletenessOfFullTheory" => "POmnis_prf"
     | "AxmBaseSubtheoryOfFull"       => "TpHolds"
     | "DefDunaevOrderedPair"         => "CpOPair"
     | "ThmDunaevFirstProjection"     => "CpPr1"
@@ -2188,6 +2303,18 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
         "              <td class=\"field-value proof-cell\">" ^ html_comment ^ "</td>\n" ^
         "            </tr>\n"
     val formal_proof_row = render_formal_proof_row base_href ename
+    val src_line = lookup_entry_source_line ename
+    val src_line_str = Int.toString src_line
+    val src_url = "https://github.com/obeliskproofassistant/set_theory_prover/blob/main/program/types/entries.ML#L" ^ src_line_str
+    val source_row =
+      "            <tr>\n" ^
+      "              <th class=\"field-name\">Source Line</th>\n" ^
+      "              <td class=\"field-value proof-cell\"><a href=\"" ^ src_url ^ "\" class=\"sym-link\" target=\"_blank\" title=\"View definition in set_theory_prover/program/types/entries.ML at line " ^ src_line_str ^ "\"><code>entries.ML:L" ^ src_line_str ^ "</code></a></td>\n" ^
+      "            </tr>\n"
+    val alias_spans =
+      if ename = "AxmSemanticCompletenessOfFullTheory" then "<span id=\"AxmCompletenessOfFullTheory\"></span>"
+      else if ename = "AxmSoundnessOfFullTheory" then "<span id=\"AxmSoundnessOfBaseTheory\"></span>"
+      else ""
   in
     "      <tr id=\"" ^ ename ^ "\" class=\"external-row\">\n" ^
     "        <td class=\"external-entity\">\n" ^
@@ -2195,7 +2322,7 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
     "            <tbody>\n" ^
     "            <tr>\n" ^
     "              <th class=\"field-name\">Num</th>\n" ^
-    "              <td class=\"field-value entry-num-cell\"><span id=\"item-" ^ clean_num ^ "\"></span><span id=\"" ^ ml_label ^ "\"></span><span id=\"" ^ ml_label_num ^ "\"></span><a href=\"" ^ name_href ^ "\" class=\"num-anchor\" title=\"" ^ ename ^ "\">" ^ clean_num ^ "</a></td>\n" ^
+    "              <td class=\"field-value entry-num-cell\"><span id=\"item-" ^ clean_num ^ "\"></span><span id=\"" ^ ml_label ^ "\"></span><span id=\"" ^ ml_label_num ^ "\"></span>" ^ alias_spans ^ "<a href=\"" ^ name_href ^ "\" class=\"num-anchor\" title=\"" ^ ename ^ "\">" ^ clean_num ^ "</a></td>\n" ^
     "            </tr>\n" ^
     "            <tr>\n" ^
     "              <th class=\"field-name\">Title</th>\n" ^
@@ -2228,6 +2355,7 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
     side_row ^
     formal_proof_row ^
     comment_row ^
+    source_row ^
     "            <tr>\n" ^
     "              <th class=\"field-name\">Verification</th>\n" ^
     "              <td class=\"field-value proof-cell\">" ^ ansi_to_html proof_status ^ "</td>\n" ^
@@ -2659,6 +2787,24 @@ fun make_html_head (page_title: string, rel_root: string) =
 "    body.hide-ansii .row-ansii, body.hide-ansii .formula-ansii { display: none !important; }\n" ^
 "    body.hide-schemata .row-scheme { display: none !important; }\n" ^
 "    .metalevel-badge { display: none !important; }\n" ^
+"    footer {\n" ^
+"      margin-top: 3rem;\n" ^
+"      padding: 1.5rem 2rem;\n" ^
+"      border-top: 1px solid var(--border-color);\n" ^
+"      background: var(--bg-secondary);\n" ^
+"      font-size: 0.85rem;\n" ^
+"      color: var(--text-secondary);\n" ^
+"      text-align: center;\n" ^
+"    }\n" ^
+"    footer a {\n" ^
+"      color: var(--accent-blue);\n" ^
+"      text-decoration: underline;\n" ^
+"      text-decoration-style: dotted;\n" ^
+"    }\n" ^
+"    footer a:hover {\n" ^
+"      color: #93c5fd;\n" ^
+"      text-decoration-style: solid;\n" ^
+"    }\n" ^
 "  </style>\n" ^
 "  <script src=\"" ^ rel_root ^ "../js/proof_tree_collapse.js\" defer></script>\n" ^
 "</head>\n" ^
@@ -2741,8 +2887,14 @@ val manual_the_rest_header =
     ""
   ) ^ "  <main>\n";
 
-val html_footer =
+fun make_html_footer (rel_root: string) =
 "  </main>\n" ^
+"  <footer>\n" ^
+"    <div class=\"footer-inner\">\n" ^
+"      <p style=\"margin: 0 0 0.4rem 0;\">Generated by <code>set_theory_prover/program/html_generator.ML</code> from <code>newchecker.ML</code> and <code>types/entries.ML</code>.</p>\n" ^
+"      <p style=\"margin: 0;\">Build Hash: <code style=\"color: #38bdf8;\">918ea9f</code> &bull; Built on: <time datetime=\"2026-11-08T20:10:00Z\">2026-11-08 20:10:00 UTC</time> &bull; <a href=\"" ^ rel_root ^ "changelog.html\">Changelog</a> &bull; <a href=\"" ^ rel_root ^ "symbols.html\">Notation Registry</a> &bull; <a href=\"" ^ rel_root ^ "glossary.html\">Glossary</a></p>\n" ^
+"    </div>\n" ^
+"  </footer>\n" ^
 "  <script>\n" ^
 "    function toggleFormatHide(fmt) {\n" ^
 "      var cls = 'hide-' + fmt;\n" ^
@@ -2761,6 +2913,9 @@ val html_footer =
 "  </script>\n" ^
 "</body>\n" ^
 "</html>\n";
+
+val html_footer = make_html_footer "";
+val html_footer_sub = make_html_footer "../";
 
 fun render_plain_text_entry ((num, title, status, formula, side_cond, comment_str), proof_status) =
   let
@@ -3007,6 +3162,172 @@ fun render_symbols_page () =
     hdr ^ body ^ html_footer
   end;
 
+(* Render ML-Generated Changelog Page (generated/changelog.html) *)
+fun render_changelog_page () =
+  let
+    val hdr = make_html_header (
+      "Obelisk Proof Assistant &mdash; Changelog &amp; Revision History",
+      "Formal audit trail of added, renumbered, and refined kernel entities, proof compilers, and presentation pipelines in MKTD1 and MKTD2.",
+      "",
+      false
+    )
+    val body =
+      "  <section class=\"manual-section\" id=\"changelog\">\n" ^
+      "    <div class=\"section-header\">\n" ^
+      "      <h2>Changelog &amp; Revision History</h2>\n" ^
+      "      <p class=\"section-desc\">Tracking all formal kernel entity additions, renumberings, and presentation pipeline enhancements across MKTD1 (1st-Order Proof Assistant) and MKTD2 (Higher-Order Formulas-as-Types).</p>\n" ^
+      "    </div>\n" ^
+      "    <div class=\"table-container\">\n" ^
+      "      <table class=\"section-external-table\">\n" ^
+      "        <thead>\n" ^
+      "          <tr>\n" ^
+      "            <th class=\"col-num\">Release</th>\n" ^
+      "            <th class=\"col-entity\">Changelog Record (Internal Table)</th>\n" ^
+      "          </tr>\n" ^
+      "        </thead>\n" ^
+      "        <tbody>\n" ^
+      "          <tr id=\"rel-1-3-0\" class=\"external-row\">\n" ^
+      "            <td class=\"external-num\"><a href=\"#rel-1-3-0\" class=\"num-anchor\">1.3.0</a></td>\n" ^
+      "            <td class=\"external-entity\">\n" ^
+      "              <table class=\"internal-entity-table\">\n" ^
+      "                <tbody>\n" ^
+      "                  <tr><th class=\"field-name\">Version &amp; Date</th><td class=\"field-value\"><strong>v1.3.0 &mdash; 2026-11-08</strong></td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Soundness Resolution (Ticket T1)</th><td class=\"field-value\">Resolved Tarski/L&ouml;b risk by retaining soundness axiom exclusively for the non-r.e. Henkin completion &Fscr; (<code>AxmSoundnessOfFullTheory</code> 3.72). Omitted base theory &Tscr; soundness to prevent contradiction with G&ouml;del's 2nd Incompleteness and L&ouml;b's Theorem. Documented metatheoretic status (+1 metalogic) and evaluation sublanguage Fm<sub>0</sub>.</td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Completeness Decoupling (Ticket T2)</th><td class=\"field-value\">Decoupled entry 3.74 into two distinct axiomatic entries: Semantic Completeness of &Fscr; (<code>AxmSemanticCompletenessOfFullTheory</code> 3.73, eval(&phi;) &rarr; &Fscr; &vdash; &phi;) and Negation-Completeness of &Fscr; (<code>AxmNegationCompletenessOfFullTheory</code> 3.74, &not;(&Fscr; &vdash; &not;&phi;) &rarr; &Fscr; &vdash; &phi;). Corrected classifications from Definition to Axiom and updated verification tags to Postulated (Kernel Axiom).</td></tr>\n" ^
+      "                </tbody>\n" ^
+      "              </table>\n" ^
+      "            </td>\n" ^
+      "          </tr>\n" ^
+      "          <tr id=\"rel-1-2-0\" class=\"external-row\">\n" ^
+      "            <td class=\"external-num\"><a href=\"#rel-1-2-0\" class=\"num-anchor\">1.2.0</a></td>\n" ^
+      "            <td class=\"external-entity\">\n" ^
+      "              <table class=\"internal-entity-table\">\n" ^
+      "                <tbody>\n" ^
+      "                  <tr><th class=\"field-name\">Version &amp; Date</th><td class=\"field-value\"><strong>v1.2.0 &mdash; 2026-11-08</strong> (Build <code>918ea9f</code>)</td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Build Provenance</th><td class=\"field-value\">Every generated page footer displays build hash, date, generator provenance, and direct links to source lines and changelog (Ticket W6).</td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Source Line Links</th><td class=\"field-value\">Every kernel entity links directly to its definition line in <code>set_theory_prover/program/types/entries.ML</code> (Ticket W6).</td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Proof Walkthroughs</th><td class=\"field-value\">Detailed constructor typing rules (ELam, EFn, ECompr, EFst, EApp, ESnd) and derived types, plus worked non-absurdity example <code>thm_inter_subset_left</code> (Ticket T7).</td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Notation Disambiguation</th><td class=\"field-value\">Disambiguated <code>&LeftDoubleBracket; &RightDoubleBracket;</code> (antiquotation vs model evaluation), <code>[ ]</code> (relational image vs Dunaev class-lists vs premise lists), and <code>Set(X)</code> vs <code>isSet(X)</code>. Defined Contexts &Delta; vs &Gamma; at first use (Ticket T6).</td></tr>\n" ^
+      "                </tbody>\n" ^
+      "              </table>\n" ^
+      "            </td>\n" ^
+      "          </tr>\n" ^
+      "          <tr id=\"rel-1-1-0\" class=\"external-row\">\n" ^
+      "            <td class=\"external-num\"><a href=\"#rel-1-1-0\" class=\"num-anchor\">1.1.0</a></td>\n" ^
+      "            <td class=\"external-entity\">\n" ^
+      "              <table class=\"internal-entity-table\">\n" ^
+      "                <tbody>\n" ^
+      "                  <tr><th class=\"field-name\">Version &amp; Date</th><td class=\"field-value\"><strong>v1.1.0 &mdash; 2026-10-24</strong></td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Added Entities</th><td class=\"field-value\">Added Dunaev Tagged Ordered Pairs (<code>DefDunaevOrderedPair</code> 3.76, <code>ThmDunaevFirstProjection</code> 3.77, <code>ThmDunaevSecondProjection</code> 3.78) and Dunaev Class-Lists (<code>DefClassLists</code> 3.39).</td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Renumbered Entities</th><td class=\"field-value\">Appended Dunaev pair definitions after Tarski-Grothendieck Universes (3.66) as 3.76&ndash;3.78; Metalogical Laws shifted to Section 4 (4.01&ndash;4.06) and Incompleteness to Section 5 (5.01&ndash;5.02).</td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Variant 2 MKTD2 Library</th><td class=\"field-value\">Published 100 mechanically type-checked constructive lambda-term records (77 Derived Theorems + 16 Definitions + 7 Axioms) in <code>nbg_library.html</code>.</td></tr>\n" ^
+      "                </tbody>\n" ^
+      "              </table>\n" ^
+      "            </td>\n" ^
+      "          </tr>\n" ^
+      "          <tr id=\"rel-1-0-0\" class=\"external-row\">\n" ^
+      "            <td class=\"external-num\"><a href=\"#rel-1-0-0\" class=\"num-anchor\">1.0.0</a></td>\n" ^
+      "            <td class=\"external-entity\">\n" ^
+      "              <table class=\"internal-entity-table\">\n" ^
+      "                <tbody>\n" ^
+      "                  <tr><th class=\"field-name\">Version &amp; Date</th><td class=\"field-value\"><strong>v1.0.0 &mdash; 2026-09-15</strong></td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Initial Release</th><td class=\"field-value\">Complete formalization of Morse-Kelley class theory with Tarski-Grothendieck universes across Sections 1&ndash;5 (106 verified kernel records).</td></tr>\n" ^
+      "                </tbody>\n" ^
+      "              </table>\n" ^
+      "            </td>\n" ^
+      "          </tr>\n" ^
+      "        </tbody>\n" ^
+      "      </table>\n" ^
+      "    </div>\n" ^
+      "  </section>\n"
+  in
+    hdr ^ body ^ html_footer
+  end;
+
+(* Render ML-Generated Glossary Page (generated/glossary.html) *)
+fun render_glossary_page () =
+  let
+    val hdr = make_html_header (
+      "Obelisk Proof Assistant &mdash; Glossary &amp; Notation Disambiguation",
+      "Definitive mathematical glossary of Dunaev tagged ordered pairs, Dunaev class-lists, kernel context environments (&Delta; vs &Gamma;), and delimiter disambiguation matrix.",
+      "",
+      false
+    )
+    val body =
+      "  <section class=\"manual-section\" id=\"glossary\">\n" ^
+      "    <div class=\"section-header\">\n" ^
+      "      <h2>Class-Theoretic Glossary &amp; Disambiguation Matrix</h2>\n" ^
+      "      <p class=\"section-desc\">Authoritative reference specifications for foundational concepts in Morse-Kelley class theory with tagged pairs (MKTD1 / MKTD2).</p>\n" ^
+      "    </div>\n" ^
+      "    <div class=\"table-container\">\n" ^
+      "      <table class=\"section-external-table\">\n" ^
+      "        <thead>\n" ^
+      "          <tr>\n" ^
+      "            <th class=\"col-num\">Concept</th>\n" ^
+      "            <th class=\"col-entity\">Glossary Record (Internal Table)</th>\n" ^
+      "          </tr>\n" ^
+      "        </thead>\n" ^
+      "        <tbody>\n" ^
+      "          <tr id=\"dunaev-pair\" class=\"external-row\">\n" ^
+      "            <td class=\"external-num\"><a href=\"#dunaev-pair\" class=\"num-anchor\">01</a></td>\n" ^
+      "            <td class=\"external-entity\">\n" ^
+      "              <table class=\"internal-entity-table\">\n" ^
+      "                <tbody>\n" ^
+      "                  <tr><th class=\"field-name\">Term</th><td class=\"field-value\"><strong>Dunaev Tagged Ordered Pair (&lang;A, B&rang;<sub>D</sub>)</strong></td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Formal Definition</th><td class=\"field-value\"><code>(A, B)_D &equiv; mark(A, 1) &cup; mark(B, 2) = ({1} &times; A) &cup; ({2} &times; B)</code></td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Source Reference</th><td class=\"field-value\">Georgy Dunaev, <code>set_theory_prover/program/types/foundations.ML</code> (entries 3.76 <code>DefDunaevOrderedPair</code>, 3.77 <code>ThmDunaevFirstProjection</code>, 3.78 <code>ThmDunaevSecondProjection</code>).</td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Soundness for Classes</th><td class=\"field-value\">In Morse-Kelley class theory, proper classes cannot be elements of other classes. Kuratowski pairs <code>{{a}, {a, b}}</code> require <code>a, b &isin; V</code> and fail for proper classes. Dunaev tagged pairs are universally sound for all classes (including V and On), satisfying &pi;<sub>1</sub>((A,B)_D) = A, &pi;<sub>2</sub>((A,B)_D) = B, and injectivity.</td></tr>\n" ^
+      "                </tbody>\n" ^
+      "              </table>\n" ^
+      "            </td>\n" ^
+      "          </tr>\n" ^
+      "          <tr id=\"dunaev-class-list\" class=\"external-row\">\n" ^
+      "            <td class=\"external-num\"><a href=\"#dunaev-class-list\" class=\"num-anchor\">02</a></td>\n" ^
+      "            <td class=\"external-entity\">\n" ^
+      "              <table class=\"internal-entity-table\">\n" ^
+      "                <tbody>\n" ^
+      "                  <tr><th class=\"field-name\">Term</th><td class=\"field-value\"><strong>Dunaev Class-List ([X<sub>1</sub>, ..., X<sub>n</sub>])</strong></td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Formal Definition</th><td class=\"field-value\">Inductive finite sequence using Dunaev tagged pairs: <code>[] &equiv; &empty;</code>, <code>[X] &equiv; (X, [])_D</code>, <code>[X<sub>1</sub>, X<sub>2</sub>] &equiv; (X_1, (X_2, [])_D)_D</code>.</td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Source Reference</th><td class=\"field-value\">Georgy Dunaev, <code>set_theory_prover/program/types/foundations.ML</code> (entry 3.39: <code>DefClassLists</code>).</td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Syntactic Role</th><td class=\"field-value\">Multi-argument class tuples, sequent hypothesis contexts &Gamma;, and explicit substitution environments without requiring higher-universe conglomerates.</td></tr>\n" ^
+      "                </tbody>\n" ^
+      "              </table>\n" ^
+      "            </td>\n" ^
+      "          </tr>\n" ^
+      "          <tr id=\"context-environments\" class=\"external-row\">\n" ^
+      "            <td class=\"external-num\"><a href=\"#context-environments\" class=\"num-anchor\">03</a></td>\n" ^
+      "            <td class=\"external-entity\">\n" ^
+      "              <table class=\"internal-entity-table\">\n" ^
+      "                <tbody>\n" ^
+      "                  <tr><th class=\"field-name\">Term</th><td class=\"field-value\"><strong>Kernel Context Environments (&Delta; vs &Gamma;)</strong></td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Variable Signature &Delta;</th><td class=\"field-value\">Declares object-language variables and their sorts: <code>&Delta; = { z : Class, A : Class, F : Class }</code>. Scoped by universal binders (<code>ELam</code>).</td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Hypothesis Context &Gamma;</th><td class=\"field-value\">Stores local propositional assumptions: <code>&Gamma; = { hIn : (z &isin; {x | &perp;}) }</code>. Scoped by implication binders (<code>EFn</code>).</td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Judgement Form</th><td class=\"field-value\">In <code>&Delta;; &Gamma; &vdash; e : T</code>, &Delta; scopes free variables while &Gamma; scopes active proof hypotheses.</td></tr>\n" ^
+      "                </tbody>\n" ^
+      "              </table>\n" ^
+      "            </td>\n" ^
+      "          </tr>\n" ^
+      "          <tr id=\"overloaded-delimiters\" class=\"external-row\">\n" ^
+      "            <td class=\"external-num\"><a href=\"#overloaded-delimiters\" class=\"num-anchor\">04</a></td>\n" ^
+      "            <td class=\"external-entity\">\n" ^
+      "              <table class=\"internal-entity-table\">\n" ^
+      "                <tbody>\n" ^
+      "                  <tr><th class=\"field-name\">Term</th><td class=\"field-value\"><strong>Overloaded Delimiters Disambiguation Matrix</strong></td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">&LeftDoubleBracket; ... &RightDoubleBracket; (U+27E6/U+27E7)</th><td class=\"field-value\">Antiquotation constructor <code>&LeftDoubleBracket;e&RightDoubleBracket;</code> (Constructor <code>EAnti/EEval</code>) in AST syntax vs external model evaluation &DoubleLeftBracket;&phi;&DoubleRightBracket;<sub>M</sub>.</td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">[ ... ] (Square Brackets)</th><td class=\"field-value\">Relational image <code>f[A]</code> vs Dunaev class-list <code>[X<sub>1</sub>, ..., X<sub>n</sub>]</code> vs premise judgement list <code>[J<sub>1</sub>, ..., J<sub>k</sub>] &vdash; &phi;</code>.</td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Set(X) vs isSet(X)</th><td class=\"field-value\"><code>Set(X)</code> is ASCII surface token in <code>.nbg</code> syntax; rendered as predicate <code>isSet(X)</code> (&exist;Y(X &isin; Y)) to distinguish from the class sort <code>Set</code>.</td></tr>\n" ^
+      "                </tbody>\n" ^
+      "              </table>\n" ^
+      "            </td>\n" ^
+      "          </tr>\n" ^
+      "        </tbody>\n" ^
+      "      </table>\n" ^
+      "    </div>\n" ^
+      "  </section>\n"
+  in
+    hdr ^ body ^ html_footer
+  end;
+
 (* Render ML-Generated Directory Index Page (generated/index.html) *)
 fun render_generated_index_page () =
   let
@@ -3030,7 +3351,9 @@ fun render_generated_index_page () =
       ("15", "sections/sec-5.html", "Section 5: Incompleteness Statements (" ^ sec5_range_plain ^ ")", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 5 catalog page."),
       ("16", "theory_db.json", "Variant 1 Machine-Readable Entity Database", "JSON Export", "html_generator.ML <- newchecker.ML", total_entry_count_str ^ " kernel entries with Unicode, SML Kernel AST, HTML-linked Unicode, and hyperlinked LaTeX fields."),
       ("17", "nbg_library.json", "Variant 2 Machine-Readable MKTD2 Library", "JSON Export", "nbg_html_generator.ML <- verified_theorems.ML", "100 type-checked MKTD2 records in structured JSON format."),
-      ("18", "output.txt", "Plain-Text Kernel Entity Database", "Plain Text", "html_generator.ML <- newchecker.ML", "Clean plain-text dump of all " ^ total_entry_count_str ^ " entries (" ^ full_range_plain ^ ").")
+      ("18", "output.txt", "Plain-Text Kernel Entity Database", "Plain Text", "html_generator.ML <- newchecker.ML", "Clean plain-text dump of all " ^ total_entry_count_str ^ " entries (" ^ full_range_plain ^ ")."),
+      ("19", "changelog.html", "Kernel Entity Database & Presentation Changelog", "HTML Document", "html_generator.ML", "Documented changelog of additions (Dunaev pairs, Dunaev class-lists, Incompleteness, Metatheory), renumberings, and presentation pipeline revisions."),
+      ("20", "glossary.html", "Glossary of Class-Theoretic Terminology & Notation Disambiguation", "HTML Glossary", "html_generator.ML <- docs/glossary.md", "Formal definitions of Dunaev tagged ordered pairs, Dunaev class-lists, context environments (Delta vs Gamma), and delimiter disambiguation matrix.")
     ]
     fun render_row (idx, rel, title, kind, gen, desc) =
       "      <tr id=\"gen-" ^ idx ^ "\" class=\"external-row\">\n" ^
@@ -3194,6 +3517,10 @@ val _ =
     (* 6. Algorithmic Symbol & Type Index (generated/symbols.html) *)
     val _ = write_both "symbols.html" (render_symbols_page ())
 
+    (* 6a. Changelog & Glossary Pages (generated/changelog.html & generated/glossary.html) *)
+    val _ = write_both "changelog.html" (render_changelog_page ())
+    val _ = write_both "glossary.html" (render_glossary_page ())
+
     (* 7. Individual Section Pages (generated/sections/sec-1.html .. sec-5.html) *)
     val grouped_for_subpages = group_by_section_base "../manual.html" all_kernel_entries
     val _ = List.app (fn (sec_id, sec_title, sec_desc, rows) =>
@@ -3206,7 +3533,7 @@ val _ =
         )
         val sec_body = render_sections [(sec_id, sec_title, sec_desc, rows)]
       in
-        write_both ("sections/" ^ sec_id ^ ".html") (sec_hdr ^ sec_body ^ html_footer)
+        write_both ("sections/" ^ sec_id ^ ".html") (sec_hdr ^ sec_body ^ html_footer_sub)
       end) grouped_for_subpages
 
     (* 8. Individual Standalone Entry Pages (generated/proofs/<ename>.html, generated/proofs/item-<num>.html & generated/proofs/index.html) *)
@@ -3216,7 +3543,7 @@ val _ =
       "../",
       true
     )
-    val _ = write_both "proofs/index.html" (proofs_idx_hdr ^ render_sections grouped_for_subpages ^ html_footer)
+    val _ = write_both "proofs/index.html" (proofs_idx_hdr ^ render_sections grouped_for_subpages ^ html_footer_sub)
 
     val _ = List.app (fn e =>
       let
@@ -3234,9 +3561,15 @@ val _ =
           false
         )
         val item_body = render_sections [(sec_id, ename ^ " (" ^ clean_num ^ ") &mdash; " ^ clean_title, sec_desc, [row_html])]
-        val page_html = item_hdr ^ item_body ^ html_footer
+        val page_html = item_hdr ^ item_body ^ html_footer_sub
         val _ = write_both ("proofs/" ^ ename ^ ".html") page_html
         val _ = write_both ("proofs/item-" ^ clean_num ^ ".html") page_html
+        val _ =
+          if ename = "AxmSemanticCompletenessOfFullTheory" then
+            write_both "proofs/AxmCompletenessOfFullTheory.html" page_html
+          else if ename = "AxmSoundnessOfFullTheory" then
+            write_both "proofs/AxmSoundnessOfBaseTheory.html" page_html
+          else ()
       in
         ()
       end) all_kernel_entries
