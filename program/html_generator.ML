@@ -1036,53 +1036,8 @@ fun match_non_link_latex s i [] = NONE
 
 fun to_latex_linked_base base_href raw_s =
   let
-    val s = raw_s
+    val s = clean_plain_text raw_s
     val len = String.size s
-    fun match_prefix pref i =
-      let val plen = String.size pref
-      in i + plen <= len andalso String.substring(s, i, plen) = pref end
-    val latex_color_codes = [
-      ("\027[1;30m", "148,163,184"),
-      ("\027[1;31m", "248,113,113"),
-      ("\027[1;32m", "74,222,128"),
-      ("\027[1;33m", "251,191,36"),
-      ("\027[1;34m", "96,165,250"),
-      ("\027[1;35m", "232,121,249"),
-      ("\027[1;36m", "34,211,238"),
-      ("\027[1;37m", "255,255,255"),
-      ("\027[0;30m", "148,163,184"),
-      ("\027[0;31m", "252,165,165"),
-      ("\027[0;32m", "134,239,172"),
-      ("\027[0;33m", "253,224,71"),
-      ("\027[0;34m", "147,197,253"),
-      ("\027[0;35m", "240,171,252"),
-      ("\027[0;36m", "103,232,249"),
-      ("\027[0;37m", "248,250,252"),
-      ("\027[0;90m", "148,163,184"),
-      ("\027[0;91m", "252,165,165"),
-      ("\027[0;92m", "134,239,172"),
-      ("\027[0;93m", "254,240,138"),
-      ("\027[0;94m", "147,197,253"),
-      ("\027[0;95m", "240,171,252"),
-      ("\027[0;96m", "165,243,252"),
-      ("\027[0;97m", "248,250,252"),
-      ("\027[1;90m", "148,163,184"),
-      ("\027[1;91m", "248,113,113"),
-      ("\027[1;92m", "74,222,128"),
-      ("\027[1;93m", "251,191,36"),
-      ("\027[1;94m", "96,165,250"),
-      ("\027[1;95m", "232,121,249"),
-      ("\027[1;96m", "34,211,238"),
-      ("\027[1;97m", "255,255,255")
-    ]
-    fun find_color_code i [] = NONE
-      | find_color_code i ((code, rgb) :: rest) =
-          if match_prefix code i then SOME (String.size code, rgb)
-          else find_color_code i rest
-    fun skip_esc i =
-      if i >= len then i
-      else if String.sub(s, i) = #"m" then i + 1
-      else skip_esc (i + 1)
     fun read_ident j =
       if j >= len then j
       else
@@ -1091,27 +1046,12 @@ fun to_latex_linked_base base_href raw_s =
           if Char.isAlphaNum c orelse c = #"_" then read_ident (j + 1)
           else j
         end
-    fun wrap_href cur_color href ltx =
-      let val url = resolve_sym_href base_href href
-      in
-        case cur_color of
-            SOME rgb => "{\\color[RGB]{" ^ rgb ^ "}\\href{" ^ url ^ "}{\\color[RGB]{" ^ rgb ^ "}" ^ ltx ^ "}} "
-          | NONE     => "\\href{" ^ url ^ "}{" ^ ltx ^ "} "
-      end
-    fun wrap_plain cur_color ltx =
-      case cur_color of
-          SOME rgb => "{\\color[RGB]{" ^ rgb ^ "}" ^ ltx ^ "}"
-        | NONE     => ltx
-    fun loop i bstack cur_color acc =
+    fun wrap_href href ltx =
+      "\\href{" ^ resolve_sym_href base_href href ^ "}{" ^ ltx ^ "} "
+    fun loop i bstack acc =
       if i >= len then String.concat (List.rev acc)
-      else if match_prefix "\027[0m" i then
-        loop (i + 4) bstack NONE acc
-      else if String.sub(s, i) = #"\027" then
-        (case find_color_code i latex_color_codes of
-             SOME (clen, hex) => loop (i + clen) bstack (SOME hex) acc
-           | NONE => loop (skip_esc (i + 1)) bstack cur_color acc)
       else if String.sub(s, i) = #"\r" then
-        loop (i + 1) bstack cur_color acc
+        loop (i + 1) bstack acc
       else
         let val c = String.sub(s, i)
         in
@@ -1120,7 +1060,7 @@ fun to_latex_linked_base base_href raw_s =
               val bkind = scan_brace_kind s (i + 1) len 0 false false
               val (href, _, open_ltx, _, _) = brace_kind_meta bkind
             in
-              loop (i + 1) (bkind :: bstack) cur_color (wrap_href cur_color href open_ltx :: acc)
+              loop (i + 1) (bkind :: bstack) (wrap_href href open_ltx :: acc)
             end
           else if c = #"}" then
             let
@@ -1130,7 +1070,7 @@ fun to_latex_linked_base base_href raw_s =
                   | [] => (BraceComprehension, [])
               val (href, _, _, _, close_ltx) = brace_kind_meta bkind
             in
-              loop (i + 1) rest_stack cur_color (wrap_href cur_color href close_ltx :: acc)
+              loop (i + 1) rest_stack (wrap_href href close_ltx :: acc)
             end
           else if c = #"|" then
             let
@@ -1139,53 +1079,53 @@ fun to_latex_linked_base base_href raw_s =
                     BraceComprehension :: _ => ("symbols/class-comprehension.html", " \\mid ")
                   | _ => ("symbols/card-op.html", " \\mid ")
             in
-              loop (i + 1) bstack cur_color (wrap_href cur_color href bar_ltx :: acc)
+              loop (i + 1) bstack (wrap_href href bar_ltx :: acc)
             end
           else if Char.isAlpha c orelse c = #"_" then
             case match_hyphenated s i hyphenated_words of
                 SOME (hlen, hw) =>
                   (case lookup_word_symbol hw of
-                       SOME (href, _, ltx) => loop (i + hlen) bstack cur_color (wrap_href cur_color href ltx :: acc)
-                     | NONE => loop (i + hlen) bstack cur_color (wrap_plain cur_color hw :: acc))
+                       SOME (href, _, ltx) => loop (i + hlen) bstack (wrap_href href ltx :: acc)
+                     | NONE => loop (i + hlen) bstack (hw :: acc))
               | NONE =>
                   let
                     val next_i = read_ident (i + 1)
                     val word = String.substring(s, i, next_i - i)
                   in
                     case lookup_word_symbol word of
-                        SOME (href, _, ltx) => loop next_i bstack cur_color (wrap_href cur_color href ltx :: acc)
+                        SOME (href, _, ltx) => loop next_i bstack (wrap_href href ltx :: acc)
                       | NONE =>
                           let val escaped_word = str_replace "_" "\\_" word
-                          in loop next_i bstack cur_color (wrap_plain cur_color escaped_word :: acc) end
+                          in loop next_i bstack (escaped_word :: acc) end
                   end
           else
             case match_non_link_latex s i utf8_non_link_latex of
-                SOME (plen, ltx) => loop (i + plen) bstack cur_color (wrap_plain cur_color ltx :: acc)
+                SOME (plen, ltx) => loop (i + plen) bstack (ltx :: acc)
               | NONE =>
                   case match_prefix_list s i utf8_operators of
                       SOME (plen, _, href, _, ltx) =>
-                        loop (i + plen) bstack cur_color (wrap_href cur_color href ltx :: acc)
+                        loop (i + plen) bstack (wrap_href href ltx :: acc)
                     | NONE =>
                         let
                           val ltx_char =
                             case c of
-                                #"{" => wrap_plain cur_color "\\{"
-                              | #"}" => wrap_plain cur_color "\\}"
-                              | #"_" => wrap_plain cur_color "\\_"
-                              | #"|" => wrap_plain cur_color " \\mid "
-                              | #"&" => wrap_plain cur_color "\\&"
-                              | #"%" => wrap_plain cur_color "\\%"
-                              | #"#" => wrap_plain cur_color "\\#"
+                                #"{" => "\\{"
+                              | #"}" => "\\}"
+                              | #"_" => "\\_"
+                              | #"|" => " \\mid "
+                              | #"&" => "\\&"
+                              | #"%" => "\\%"
+                              | #"#" => "\\#"
                               | #" " => "~"
                               | #"\n" => "\n"
                               | #"\t" => "\t"
-                              | _    => wrap_plain cur_color (String.str c)
+                              | _    => String.str c
                         in
-                          loop (i + 1) bstack cur_color (ltx_char :: acc)
+                          loop (i + 1) bstack (ltx_char :: acc)
                         end
         end
   in
-    loop 0 [] NONE []
+    loop 0 [] []
   end;
 
 val to_latex_linked = to_latex_linked_base "";
