@@ -354,6 +354,7 @@ val utf8_operators : (string * string * string * string) list = [
   ("\240\157\159\153",  "symbols/unit-type.html", "Unit / Top type in Variant 2 (ASCII: Unit, LaTeX: \\mathbf{1} / \\top, Constructor: UUnit / TTop)", "\\mathbf{1}"),
   ("\240\157\159\152",  "symbols/void-type.html", "Void / Empty / Bottom type in Variant 2 (ASCII: Void, LaTeX: \\mathbf{0} / \\bot, Constructor: UVoid / TBottom)", "\\mathbf{0}"),
   ("\226\159\183",      "symbols/iff-conn.html", "Logical bi-implication / equivalence connective on formulas (Variant 1: <--> / \\longleftrightarrow, Constructor: HP (TpIff ...))", "\\longleftrightarrow"),
+  ("\226\128\148\226\134\146", "symbols/impl-conn.html", "Material implication connective on formulas (Variant 1: --> / \\longrightarrow, Constructor: HP (TpImpl ...))", "\\longrightarrow"),
   ("-\226\134\146",     "symbols/impl-conn.html", "Material implication connective on formulas (Variant 1: --> / \\longrightarrow, Constructor: HP (TpImpl ...))", "\\longrightarrow"),
   ("\226\159\182",      "symbols/impl-conn.html", "Material implication connective on formulas (Variant 1: --> / \\longrightarrow, Constructor: HP (TpImpl ...))", "\\longrightarrow"),
   ("\226\134\148",      "symbols/type-iff.html", "Type-level equivalence / bi-arrow (Variant 2: <-> / \\leftrightarrow, Constructor: TIff)", "\\leftrightarrow"),
@@ -741,7 +742,7 @@ fun unicode_op_to_ansii pat =
   else if pat = "\240\157\159\153" then "Unit"
   else if pat = "\240\157\159\152" then "Void"
   else if pat = "\226\159\183" orelse pat = "\226\135\148" then "<-->"
-  else if pat = "-\226\134\146" orelse pat = "\226\159\182" orelse pat = "\226\135\146" then "-->"
+  else if pat = "\226\128\148\226\134\146" orelse pat = "-\226\134\146" orelse pat = "\226\159\182" orelse pat = "\226\135\146" then "-->"
   else if pat = "\226\134\148" then "<->"
   else if pat = "\226\134\146" then "->"
   else if pat = "\226\134\164" then "<-"
@@ -802,6 +803,7 @@ val ansii_replacements : (string * string) list = [
   ("\206\188^val_\207\129", "mu_val_rho"),
   ("Val_\207\129", "Val_rho"),
   ("\226\136\131!", "exists! "),
+  ("\226\128\148\226\134\146", "-->"),
   ("-\226\134\146", "-->"),
   ("\226\159\182", "-->"),
   ("\226\135\146", "-->"),
@@ -1505,7 +1507,7 @@ fun extract_comment_str (title: string, opt_c: string option) : string =
       if title = "binary union" orelse title = "Binary union" then
         "Special Def.: (x \226\136\170 y) = \226\139\131{x,y} (set-restricted); General Def.: (A \226\136\170 B) = {z | (z \226\136\136 A) \226\136\168 (z \226\136\136 B)} (general class definition)."
       else if title = "smallest inductive ordinal" orelse String.isSubstring "called omega" title then
-        "Special Def.: \207\137 = \226\139\130{q | Ind(q)}; General Def.: \226\136\128(x:Class), (x \226\136\136 \207\137) \226\159\183 (\226\136\128(Q:Class), Ind(Q) -\226\134\146 (x \226\136\136 Q))."
+        "Special Def.: \207\137 = \226\139\130{q | Ind(q)}; General Def.: \226\136\128(x:Class), (x \226\136\136 \207\137) \226\159\183 (\226\136\128(Q:Class), Ind(Q) \226\128\148\226\134\146 (x \226\136\136 Q))."
       else ""
   in
     if base_c <> "" andalso cmd_note <> "" then base_c ^ " | " ^ cmd_note
@@ -1672,7 +1674,7 @@ fun verify_kernel_entries_consistency () =
             raise Fail ("Build-time consistency check failed for entry " ^ ename ^ " (" ^ c_title ^ "): formula=" ^ c_formula ^ " vs stripped_ast=" ^ stripped_ast)
           else ()
         val _ =
-          if ename = "RulExistsAbstraction" andalso not (String.isSubstring "(\226\136\131(\226\166\131x\226\166\132:\226\159\166X\226\159\167)\226\159\166\240\157\155\130\226\159\167)-\226\134\146\226\159\166\240\157\155\131\226\159\167" c_formula) then
+          if ename = "RulExistsAbstraction" andalso not (String.isSubstring "(\226\136\131(\226\166\131x\226\166\132:\226\159\166X\226\159\167)\226\159\166\240\157\155\130\226\159\167)\226\128\148\226\134\146\226\159\166\240\157\155\131\226\159\167" c_formula) then
             raise Fail ("RulExistsAbstraction conclusion mismatch: " ^ c_formula)
           else if ename = "RulClassComprehension" andalso (c_judg <> "[(x:Name), (\240\157\155\151:Fm)]" orelse c_side <> "\226\138\164") then
             raise Fail ("RulClassComprehension Judgements/Side Condition mismatch: judgements=" ^ c_judg ^ ", side=" ^ c_side)

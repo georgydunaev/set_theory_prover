@@ -413,8 +413,8 @@ val sTop      = addws "\226\138\164";
 val sNeg      =       "\194\172";
 val sFora     =       "\226\136\128";(*^sEnQuad*)
 val sExis     =       "\226\136\131";(*^sEnQuad*)
-(* Variant 1 ("for formulas"): minus + rightwards arrow -→ (\longrightarrow / -->) so it is 2ch wide in monospace *)
-val sImpl     = addws "-\226\134\146"; (*-→*)
+(* Variant 1 ("for formulas"): horizontal dash + rightwards arrow —→ (\longrightarrow / -->) so it is 2ch wide in monospace *)
+val sImpl     = addws "\226\128\148\226\134\146"; (*—→*)
 (* Variant 2 ("for types" / function spaces): short rightwards arrow U+2192 (\rightarrow / ->) *)
 val sFuncArrow = addws "\226\134\146"; (*→*)
 val sTypeArrow = sFuncArrow;
@@ -447,7 +447,7 @@ datatype NotationStrategy =
 val v1FormulaSymbols = {
   top  = { latex = "\\top",                unicode = "\226\138\164", ascii = "T" },
   bot  = { latex = "\\bot",                unicode = "\226\138\165", ascii = "F" },
-  impl = { latex = "\\longrightarrow",     unicode = "-\226\134\146", ascii = "-->" },
+  impl = { latex = "\\longrightarrow",     unicode = "\226\128\148\226\134\146", ascii = "-->" },
   iff  = { latex = "\\longleftrightarrow", unicode = "\226\159\183", ascii = "<-->" },
   conj = { latex = "\\land",               unicode = "\226\136\167", ascii = "/\\" },
   disj = { latex = "\\lor",                unicode = "\226\136\168", ascii = "\\/" },
@@ -542,7 +542,7 @@ val sTau   = fTheory "\240\157\154\187";(* https://symbl.cc/de/1D6BB/ *)
 
 (* DUPLICATES! *)
 (*fun parenf s flag = if flag then paren s else s*)
-val sImpl    = addws "-\226\134\146"; (*-→*)
+val sImpl    = addws "\226\128\148\226\134\146"; (*—→*)
 val sDerives = addws "\226\138\162"; (*⊢,https://symbl.cc/en/22A2/*)
 val sPi      =       "\226\136\143"; (*∏*)
 val sCoPi    =       "\226\136\144"; (*the symbol ∐ has non-standard view, and it is drawn poorly in terminal *)

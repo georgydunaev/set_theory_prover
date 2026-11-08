@@ -245,6 +245,7 @@ val utf8_operators : (string * string * string * string) list = [
   ("\226\159\169",      "symbols/antiquotation.html", "Right explicit antiquotation / dependent pair angle bracket", "\\rangle "),
   ("\226\134\170",      "symbols/emb.html", "Canonical Embedding hook-arrow", "\\hookrightarrow"),
   ("\226\159\183",      "symbols/iff-conn.html", "Variant 1 Formula bi-implication (AST constructor: TpIff, ASCII: <-->)", "\\longleftrightarrow"),
+  ("\226\128\148\226\134\146", "symbols/impl-conn.html", "Variant 1 Formula material implication (AST constructor: TpImpl, ASCII: -->)", "\\longrightarrow"),
   ("-\226\134\146",     "symbols/impl-conn.html", "Variant 1 Formula material implication (AST constructor: TpImpl, ASCII: -->)", "\\longrightarrow"),
   ("\226\159\182",      "symbols/impl-conn.html", "Variant 1 Formula material implication (AST constructor: TpImpl, ASCII: -->)", "\\longrightarrow"),
   ("\226\134\148",      "symbols/type-iff.html", "Variant 2 Type / Logical Equivalence (ASCII: <->)", "\\leftrightarrow"),
