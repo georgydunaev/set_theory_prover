@@ -2152,8 +2152,7 @@ fun lookup_prf_constructor (ename: string) : string =
     | _                              => ename;
 
 fun render_formal_proof_row base_href ename =
-  if ename <> "ThmUniversalClassIsUniverse" then ""
-  else
+  if ename = "ThmUniversalClassIsUniverse" then
     let
       val badge1_stmt = "<span class=\"metalevel-badge\" title=\"Metalevel 1 (+1 prefix meta-theory: kernel sequent statement)\">1</span>"
       val steps = [
@@ -2188,7 +2187,44 @@ fun render_formal_proof_row base_href ename =
       String.concat (List.map render_step steps) ^
       "              </td>\n" ^
       "            </tr>\n"
-    end;
+    end
+  else if ename = "ThmEmptySetIsSubclass" then
+    let
+      val badge1_stmt = "<span class=\"metalevel-badge\" title=\"Metalevel 1 (+1 prefix meta-theory: kernel sequent statement)\">1</span>"
+      val steps_desc = [
+        ("Step 1 (Subclass Characterisation from #DefSubclass)",
+         "\226\136\128X:Class. (\226\136\133 \226\138\134 X \226\134\148 \226\136\128z:Class. (z \226\136\136 \226\136\133 \226\134\146 z \226\136\136 X))"),
+        ("Step 2 (Empty Set Characteristic from #DefEmptySet)",
+         "\226\136\128z:Class. (z \226\136\136 \226\136\133 \226\134\148 \226\138\165)"),
+        ("Step 3 (Vacuous Truth via Ex Falso #AxmPropExFalso A11)",
+         "\226\138\165 \226\134\146 (z \226\136\136 X)"),
+        ("Step 4 (Hypothesis Discharge & Generalisation via #RulGeneralisation)",
+         "\226\136\128z:Class. (z \226\136\136 \226\136\133 \226\134\146 z \226\136\136 X)"),
+        ("Step 5 (Equivalence Modus Ponens with Step 1 & Generalisation over X)",
+         "\226\136\128X:Class. \226\136\133 \226\138\134 X")
+      ]
+      fun render_step_desc (label, raw_s) =
+        let
+          val html_s = linkify_unicode_html_base base_href (ansi_to_html raw_s)
+          val latex_s = to_latex_linked_base base_href raw_s
+          val ansii_s = linkify_ansii_html_base base_href (ansi_to_html raw_s)
+        in
+          "                <div style=\"margin-bottom:0.35rem;\"><strong style=\"color:#94a3b8; font-size:0.82rem;\">" ^ html_escape label ^ ":</strong>\n" ^
+          "                  <div class=\"formula-unicode\">" ^ badge1_stmt ^ html_s ^ "</div>\n" ^
+          "                  <div class=\"formula-latex\">" ^ badge1_stmt ^ "\\(" ^ latex_s ^ "\\)</div>\n" ^
+          "                  <div class=\"formula-ansii\">" ^ badge1_stmt ^ ansii_s ^ "</div>\n" ^
+          "                </div>\n"
+        end
+    in
+      "            <tr>\n" ^
+      "              <th class=\"field-name\">Formal Kernel Proof</th>\n" ^
+      "              <td class=\"field-value\">\n" ^
+      "                <div style=\"margin-bottom: 0.4rem; color: #38bdf8; font-size: 0.84rem;\"><em>Machine-checked formal derivation (Variant 1 sequent chaining; Variant 2 &lambda;-witness <code>thm_26_emptyset_is_subclass</code> / <code>thm_95_emptyset_subset_all</code>):</em></div>\n" ^
+      String.concat (List.map render_step_desc steps_desc) ^
+      "              </td>\n" ^
+      "            </tr>\n"
+    end
+  else ""
 
 fun render_entry_row_base base_href ((num, title, status, formula, side_cond, comment_str), proof_status) =
   let

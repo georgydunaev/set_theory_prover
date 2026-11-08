@@ -129,16 +129,19 @@ See [`TERMINOLOGY_AND_SEMANTICS.md`](TERMINOLOGY_AND_SEMANTICS.md) for the autho
 
 - **T1 · State precisely which theory the kernel implements (P1)**:
   - *Context*: Naming the kernel's exact theory, defining Stage I/II comprehension bounds, stating consistency strength relative to ZFC + inaccessible, and contrasting MKTD1 (1st-order) vs. MKTD2 (higher-order).
-  - *Status*: Soundness restricted to non-r.e. $\\mathcal{F}$ (`AxmSoundnessOfFullTheory` 3.72) to eliminate Tarski/Löb inconsistency with $\\mathcal{T}$; full formal specification documented in `NOTATION.txt` and `TERMINOLOGY_AND_SEMANTICS.md`.
+  - *Status*: Completed. Documented in `NOTATION.txt`, `TERMINOLOGY_AND_SEMANTICS.md`, and the "Theory at a Glance: MKTD" section in `obeliskproofassistant.github.io/about.html`.
 - **T2 · Turn "Can a false statement pass? Never" into a precise soundness statement (P1)**:
   - *Context*: Relative consistency of axioms, correctness of the checker, no closed proof term of type $\\bot$, subject reduction, decidability of definitional equality, conservativity of definitions, and explicit Trusted Computing Base (TCB).
-  - *Status*: Decoupled semantic completeness (`AxmSemanticCompletenessOfFullTheory` 3.73) and syntactic negation-completeness (`AxmNegationCompletenessOfFullTheory` 3.74) as kernel axioms; TCB audited.
+  - *Status*: Completed. Decoupled semantic completeness (`AxmSemanticCompletenessOfFullTheory` 3.73) and syntactic negation-completeness (`AxmNegationCompletenessOfFullTheory` 3.74) as kernel axioms; formalized exact relative soundness, subject reduction, normalization, and TCB specifications in `obeliskproofassistant.github.io/about.html`.
 - **T3 · Explain how propositions-as-types works alongside classical axioms (P2)**:
   - *Context*: How postulated axioms appear in proof terms (constants), what type inhabitation means classically, proof irrelevance, and worked examples with postulates.
+  - *Status*: Completed. Formalized in `obeliskproofassistant.github.io/about.html` and `set_theory_prover/docs/glossary.md` Section 3; classical postulates detailed as uninterpreted constants in $\Delta$.
 - **T4 · Audit classification and naming of rules and axioms (P2)**:
   - *Context*: Audit implication vs. rule tags (2.02, 2.03), $\\exists$-intro vs. $\\exists$-elim, Generalisation hypothesis closedness, Primitive vs. Derived verification split, 3.07 proof link, 3.08 substitution direction, and 3.02 definition status.
+  - *Status*: Completed. Updated `entries.ML` titles and comments for 2.02–2.06, 3.02 conservative definition status, 3.07 derivation link, and fixed the inverted container/element naming in 3.08 and 3.09; added multi-step machine-checked formal proof row for 3.07 in `html_generator.ML`.
 - **T5 · Document the logical base and the side-condition vocabulary (P3)**:
   - *Context*: Completeness of A01–A13 + MP for classical propositional logic, redundancy analysis (e.g. converse of A09), and glossary definitions for FFI, NFV, LCEWIP, and Name vs. Variable.
+  - *Status*: Completed. Added Section 5 (Classical Propositional Completeness & Axiom Redundancies) and Section 6 (Side-Condition Vocabulary: FFI, NFV, LCEWIP, Name vs Variable) in `set_theory_prover/docs/glossary.md`.
 - **T6 · Unify notation across surfaces (P2)**:
   - *Context*: Canonical forms and alias mapping for Falsity (`Bot`, `F`, `\\bot`), Truth (`T`, `\\top`), and Sethood (`Set(X)`, `isSet(X)`, `X set`).
   - *Status*: Section 5 Delimiter Disambiguation Matrix in `NOTATION.txt` and `docs/glossary.md` completed.

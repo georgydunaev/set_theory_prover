@@ -181,7 +181,7 @@ fun FI_rul_entry () : Entry =
   field_title       = "Forall Instantiation",
   field_yty         = YRul,
   field_data        = DRul (FI_rul),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Axiom schema of Universal Instantiation (forall x. phi -> phi[t/x]) with substitution side condition FFI(t, x, phi). Stated as an implication schema without premises.",
   field_cmd         = Unit_id
 };
 
@@ -192,7 +192,7 @@ fun EI_rul_entry () : Entry =
   field_title       = "Exists Instantiation",
   field_yty         = YRul,
   field_data        = DRul (EI_rul),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Axiom schema of Existential Introduction (phi[t/x] -> exists x. phi) with substitution side condition FFI(t, x, phi). Dual to Universal Instantiation.",
   field_cmd         = Unit_id
 };
 
@@ -203,7 +203,7 @@ fun FA_rul_entry () : Entry =
   field_title       = "Forall Abstraction",
   field_yty         = YRul,
   field_data        = DRul (FA_rul),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Inference rule of Universal Abstraction: from B -> A infer B -> forall x. A, with side condition NFV(x, B) (x not free in B).",
   field_cmd         = Unit_id
 };
 
@@ -214,7 +214,7 @@ fun EA_rul_entry () : Entry =
   field_title       = "Exists Abstraction",
   field_yty         = YRul,
   field_data        = DRul (EA_rul),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Inference rule of Existential Elimination: from A -> B infer (exists x. A) -> B, with side condition NFV(x, B) (x not free in B).",
   field_cmd         = Unit_id
 };
 
@@ -225,7 +225,7 @@ fun Generalisation_rul_entry () : Entry =
     ),
   field_yty         = YRul,
   field_data        = DRul (Generalisation_rul),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Admissible rule of Generalisation: from |- phi infer |- forall x. phi. Sound only for closed derivations without undischarged hypotheses mentioning x.",
   field_cmd         = Unit_id
 };
 
@@ -261,7 +261,7 @@ fun isSet_def_entry () : Entry = (
     ),
   field_yty         = YDef,
   field_data        = DFm (isSet_def_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Standard conservative definition defining predicate set(B) <-> exists x:Class. B in x. By the Conservativity Theorem for first-order logic, introducing a new predicate symbol via an explicit biconditional yields a conservative extension.",
   field_cmd         = Unit_id
 });
 
@@ -328,7 +328,7 @@ fun emptyset_is_subclass_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (emptyset_is_subclass_thm_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Derived theorem in Variant 1 from DefSubclass, DefEmptySet, and AxmPropExFalso; machine-checked as thm_26_emptyset_is_subclass and thm_95_emptyset_subset_all in Variant 2.",
   field_cmd         = Unit_id
 };
 
@@ -338,7 +338,7 @@ fun left_in_sound_axm_entry () : Entry =
 {
   field_title       = (
       (strquote
-        "Membership respects equality from the left"
+        "Membership respects equality in right argument (container class: X = Y -> (Z in X <-> Z in Y))"
       )
     ),
   field_yty         = YAxm,
@@ -353,7 +353,7 @@ fun right_in_sound_axm_entry () : Entry =
 {
   field_title       = (
       (strquote
-        "Membership respects equality from the right"
+        "Membership respects equality in left argument (element: X = Y -> (X in W <-> Y in W))"
       )
     ),
   field_yty         = YAxm,
