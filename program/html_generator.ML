@@ -2852,10 +2852,10 @@ fun make_header_content (page_title: string, subtitle_html: string, rel_root: st
 "  <header>\n" ^
 "    <div class=\"header-inner\">\n" ^
 "      <nav class=\"nav-bar\">\n" ^
-"        <a class=\"nav-link obelisk-portal-link\" href=\"" ^ rel_root ^ "../index.html\">&larr; Obelisk Portal</a>\n" ^
+"        <a class=\"nav-link obelisk-portal-link\" href=\"" ^ rel_root ^ "../index.html\">Obelisk Portal</a>\n" ^
 "        <a class=\"nav-link\" href=\"" ^ rel_root ^ "manual.html\">Complete Entity Database (" ^ full_range_html ^ ")</a>\n" ^
-"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "variant1.html\">Variant 1 (MKTD1: 1st-Order Kernel)</a>\n" ^
-"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "variant2.html\">Variant 2 (MKTD2: Higher-Order)</a>\n" ^
+"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "variant1.html\">MKTD1</a>\n" ^
+"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "variant2.html\">MKTD2</a>\n" ^
 "        <a class=\"nav-link\" href=\"" ^ rel_root ^ "proofs.html\">Verified Theorems &amp; Rules</a>\n" ^
 "        <a class=\"nav-link\" href=\"" ^ rel_root ^ "symbols.html\">Symbol &amp; Type Index</a>\n" ^
 "        <a class=\"nav-link\" href=\"" ^ rel_root ^ "dependent_types.html\">Dependent Types</a>\n" ^

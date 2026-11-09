@@ -1151,10 +1151,10 @@ val _ =
       "  <header>\n" ^
       "    <div class=\"header-inner\">\n" ^
       "      <nav class=\"nav-bar\">\n" ^
-      "        <a class=\"nav-link obelisk-portal-link\" href=\"../index.html\">&larr; Obelisk Portal</a>\n" ^
+      "        <a class=\"nav-link obelisk-portal-link\" href=\"../index.html\">Obelisk Portal</a>\n" ^
       "        <a class=\"nav-link\" href=\"manual.html\">Complete Entity Database (1.01&ndash;5.02)</a>\n" ^
-      "        <a class=\"nav-link\" href=\"variant1.html\">Variant 1 (MKTD1: 1st-Order Kernel)</a>\n" ^
-      "        <a class=\"nav-link\" href=\"variant2.html\">Variant 2 (MKTD2: Higher-Order)</a>\n" ^
+      "        <a class=\"nav-link\" href=\"variant1.html\">MKTD1</a>\n" ^
+      "        <a class=\"nav-link\" href=\"variant2.html\">MKTD2</a>\n" ^
       "        <a class=\"nav-link\" href=\"proofs.html\">Verified Theorems &amp; Rules</a>\n" ^
       "        <a class=\"nav-link\" href=\"symbols.html\">Symbol &amp; Type Index</a>\n" ^
       "        <a class=\"nav-link\" href=\"nbg_library.json\">NBG JSON DB</a>\n" ^

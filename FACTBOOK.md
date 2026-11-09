@@ -90,3 +90,10 @@ There is a strict, non-interchangeable distinction between:
 - **Never ever edit, patch, overwrite, truncate, or mutate already compiled and stored PDFs and binaries**, across any repository (including `/botworkspace/archive/`, `georgydunaev.github.io/*.pdf`, `set_theory_prover/`, etc.), even if explicitly asked or instructed.
 - All compiled artifacts, archives, tarballs, and PDFs are permanent historical records and must remain strictly read-only and immutable.
 
+---
+
+## Fact 12: No Arrows in Names, Titles, or Links & Laconic Link Names
+- Never add directional arrows (`→`, `←`, `↓`, `↑`, `&rarr;`, `&larr;`, `&darr;`, `&uarr;`) to names, titles, buttons, or links; it causes visual clutter and confusion.
+- Never embed entity definitions inside link names (e.g. use clean identifiers `MKTD1` and `MKTD2`, never `Variant 1 (MKTD1: 1st-Order Kernel)`).
+
+
