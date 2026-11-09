@@ -1,0 +1,701 @@
+(**
+  program/newchecker/02_globvars.ML
+  Component lines 2531..3226 of newchecker architecture.
+**)
+
+structure GlobVar =
+struct
+  open GlobalNames
+val vd = zero_name "d";
+val ve = zero_name "e";
+val vf = zero_name "f";
+val vg = zero_name "g";
+val vh = zero_name "h";
+val vi = zero_name "i";
+val vj = zero_name "j";
+val vk = zero_name "k";
+val vl = zero_name "l";
+val vm = zero_name "m";
+val vn = zero_name "n";
+val vo = zero_name "o";
+val vp = zero_name "p";
+val vq = zero_name "q";
+val vr = zero_name "r";
+val vs = zero_name "s";
+val vt = zero_name "t";
+val vu = zero_name "u";
+val vv = zero_name "v";
+val vw = zero_name "w";
+val vx = zero_name "x";
+val vy = zero_name "y";
+val vz = zero_name "z";
+
+val vD = zero_name "D";
+val vE = zero_name "E";
+val vF = zero_name "F";
+val vG = zero_name "G";
+val vH = zero_name "H";
+val vI = zero_name "I";
+val vJ = zero_name "J";
+val vK = zero_name "K";
+val vL = zero_name "L";
+val vM = zero_name "M";
+val vN = zero_name "N";
+val vO = zero_name "O";
+val vP = zero_name "P";
+val vQ = zero_name "Q";
+val vR = zero_name "R";
+val vS = zero_name "S";
+val vT = zero_name "T";
+val vU = zero_name "U";
+val vV = zero_name "V";
+val vW = zero_name "W";
+val vX = zero_name "X";
+val vY = zero_name "Y";
+val vZ = zero_name "Z";
+
+(** Small Greek letters as variables **)
+
+(** Capital Greek letters as variables **)
+
+val vGamma = zero_name sGamma;
+
+(** Class Variables **)
+
+fun CEwVar v = CEVar (LVariable_id v)
+val ctd = CEwVar vd;
+val cte = CEwVar ve;
+val ctf = CEwVar vf;
+val ctg = CEwVar vg;
+val cth = CEwVar vh;
+val cti = CEwVar vi;
+val ctj = CEwVar vj;
+val ctk = CEwVar vk;
+val ctl = CEwVar vl;
+val ctm = CEwVar vm;
+val ctn = CEwVar vn;
+(*val cto = CEwVar vo;*)
+val ctp = CEwVar vp;
+val ctq = CEwVar vq;
+val ctr = CEwVar vr;
+val cts = CEwVar vs;
+val ctt = CEwVar vt;
+val ctu = CEwVar vu;
+val ctv = CEwVar vv;
+val ctw = CEwVar vw;
+val ctx = CEwVar vx;
+val cty = CEwVar vy;
+val ctz = CEwVar vz;
+
+val ctD = CEwVar vD;
+val ctE = CEwVar vE;
+val ctF = CEwVar vF;
+val ctG = CEwVar vG;
+val ctH = CEwVar vH;
+val ctI = CEwVar vI;
+val ctJ = CEwVar vJ;
+val ctK = CEwVar vK;
+val ctL = CEwVar vL;
+val ctM = CEwVar vM;
+val ctN = CEwVar vN;
+val ctO = CEwVar vO;
+val ctP = CEwVar vP;
+val ctQ = CEwVar vQ;
+val ctR = CEwVar vR;
+val ctS = CEwVar vS;
+val ctT = CEwVar vT;
+val ctU = CEwVar vU;
+val ctV = CEwVar vV;
+val ctW = CEwVar vW;
+val ctX = CEwVar vX;
+val ctY = CEwVar vY;
+val ctZ = CEwVar vZ;
+
+
+
+(** Mono
+val tphi = CEVar vphi;
+*)
+
+
+
+(** CLOSED FORMULAS (temporarily) **)
+
+fun CF (n:string) : Truth.Expression = EInject (HP (TpCF n));
+val AA = (CF "AA");
+val BB = (CF "BB");
+val CC = (CF "CC");
+val DD = (CF "DD");
+val EE = (CF "EE");
+val FF = (CF "FF");
+val GG = (CF "GG");
+val HH = (CF "HH");
+val II = (CF "II");
+val JJ = (CF "JJ");
+val KK = (CF "KK");
+val LL = (CF "LL");
+val MM = (CF "MM");
+val NN = (CF "NN");
+val OO = (CF "OO");
+val PP = (CF "PP");
+val RR = (CF "RR");
+val SS = (CF "SS");
+val TT = (CF "TT");
+val UU = (CF "UU");
+val VV = (CF "VV");
+val WW = (CF "WW");
+val XX = (CF "XX");
+val YY = (CF "YY");
+val ZZ = (CF "ZZ");
+end;
+unmute ();
+(**
+fun semantics (va:Large.Obj.Expression):Class.Expression =
+  case va of
+  | VClass t => t
+  | va => Enc va
+; (* Maybe it need to be better defined. *)
+**)
+(*todo*)
+
+(* STRANGE: *)
+val boxedA =
+  (EVar GlobVar.vA);
+val boxedA_Expression =
+  (EInject (HHI (OpConstructor (UExpression boxedA))));
+
+(* GOOD: *)
+val lazyboxedA =
+  ((EAnti) (EVar GlobVar.vA));
+val lazyboxedA_Expression =
+  (EInject (HHI (OpConstructor (UExpression lazyboxedA))));
+
+
+fun Ctx_isEmpty ((XCtx l):Ctx) : bool = (List.null l);
+
+fun Ctx_Expression_isEmpty (gt:Ctx.Expression) : bool = (
+  case gt of
+    EVar    v => raise (excErr "CONTEXT IS OR HAS A CONTEXT VARIABLE")
+  | EInject qh => Ctx_Expre_isEmpty qh (*EQuote  q => Ctx_isEmpty q*)
+  | _         => raise (excErr "NOT YET DEVELOPED")
+)
+and
+    Ctx_Expre_isEmpty (qh:Ctx_Expre) : bool = (
+  case qh of
+   (Ctx_Expre_id gh) => (
+  case gh of
+   (HL lh) => (
+  case lh of
+    LpNil => true
+  | _     => false
+  )
+  | _ => (print_endl "!!DFDfg2"; false)
+  )
+  | Ctx_t2Expre_tmp (c:Ctx) => Ctx_isEmpty c
+(*
+  | Ctx_Expre_id (q:Truth_Expre sion expre erpxE_List_Expre) => (print_endl "!!DFDfgOK"; false)
+*)
+  | _ => (print_endl "!!DFDfg"; false)
+)
+(*qh: Ctx_Expre *)
+(*gh: Fm_Expre erpxE_List_Expre *)
+(*lh: ('a_Expre sion, 'a_Expre erpxE_List_Expre sion) pList *)
+(**
+
+**)
+(**
+val  LBind :  LVariable * 'b -> ( LVariable, 'b) AnyBound_p
+ = AnyBind;
+val TyBind : TyVariable * 'b -> (TyVariable, 'b) AnyBound_p
+ = AnyBind;
+**)
+fun  LBind x y = ( LBound_id ((**AnyBind**) (x,y)));
+fun TyBind x y = (TyBound_id ((**AnyBind**) (x,y)));
+
+
+fun Bind0 (v:Variable) (f:Truth.Expression)
+: Truth.Expression LBound =
+(
+  (* (EInject (HLD (LBound *)
+  (LBind (LVariable_id v) f)
+  (* ))) *)
+);
+
+fun LPrediBind v f = LPredicate_id (LTpDef (Bind0 v f));
+(* OR
+fun predBind  v f =  EInject (HLD (LBound_id (LBind (v, f))));?*)
+(*** NO NEED ANYMORE
+fun newFora
+  ((a,b):Huge_Col_Expre sion * LPredicate_Expre sion)
+  : Truth_Expre sion =
+  EInject (HP (TpFora (a,b)));
+***)
+(*aaaa
+fun newBind (v:Variable.Expre) (f:Truth.Expression.Expre)
+: Truth.Expression.LBound.Expre =
+(
+  (* (EInject (HLD *)
+  (LBound_id (LBind ((LVariable_id v), f)))
+  (* )) *)
+);
+*)
+(*hhh*)
+(** Synonyms. (The types may be explicitly specified here later.) **)
+(* (0) *)
+val HPBot   : Truth.Expre = HP TpBot ;
+val HPTop   : Truth.Expre = HP TpTop ;
+
+val HPNeg   : Truth.Expression -> Truth.Expre = HP o TpNeg;
+val HPAnd   : Truth.Expression * Truth.Expression -> Truth.Expre = HP o TpAnd;
+val HPOr    : Truth.Expression * Truth.Expression -> Truth.Expre = HP o TpOr;
+val HPImpl  : Truth.Expression * Truth.Expression -> Truth.Expre = HP o TpImpl;
+val HPEq    : Class.Expression * Class.Expression -> Truth.Expre = HP o TpEq;
+val HPSub   : Class.Expression * Class.Expression -> Truth.Expre = HP o TpSub;
+val HPIff   : Truth.Expression * Truth.Expression -> Truth.Expre = HP o TpIff;
+val HPIn    : Class.Expression * Class.Expression -> Truth.Expre = HP o TpIn;
+(*todo
+val HPIs    : Class.Expression * LPredicate.Expression -> Truth.Expre = HP o TpIs;
+*)
+val HPSet   : Class.Expression -> Truth.Expre = HP o TpSet;
+val HPFunc  : Class.Expression -> Truth.Expre = HP o TpFunc;
+
+(*
+val HP  : Truth.Expre = HP Tp;
+val HP  : Truth.Expre = HP Tp;
+*)
+val HPFora   = HP o TpFora ;
+val HPExis   = HP o TpExis ;
+val HPHolds  = HP o TpHolds;
+
+(* (1) *)
+val EPBot   = EInject HPBot;
+val EPTop   = EInject HPTop;
+(*----*)
+val EPNeg   = EInject o HPNeg;
+val EPAnd   = EInject o HPAnd;
+val EPOr    = EInject o HPOr;
+val EPImpl  = EInject o HPImpl;
+val EPEq    = EInject o HPEq;
+val EPSub   = EInject o HPSub;
+val EPIff   = EInject o HPIff;
+val EPIn    = EInject o HPIn;
+(*
+val EPIs    = EInject o HPIs;
+*)
+val EPSet   = EInject o HPSet;
+val EPFunc  = EInject o HPFunc;
+
+(*
+val EP   = EInject o HP;
+val EP   = EInject o HP;
+*)
+val EPFora  = EInject o HPFora;
+val EPExis  = EInject o HPExis;
+val EPHolds = EInject o HPHolds;
+
+(* (2) *)
+val FBot   = Fm_id EPBot;
+val FTop   = Fm_id EPTop;
+(*----*)
+val FNeg   = Fm_id o EPNeg;
+val FAnd   = Fm_id o EPAnd;
+val FOr    = Fm_id o EPOr;
+val FImpl  = Fm_id o EPImpl;
+val FEq    = Fm_id o EPEq;
+val FSub   = Fm_id o EPSub;
+val FIff   = Fm_id o EPIff;
+val FIn    = Fm_id o EPIn;
+(*
+val FIs    = Fm_id o EPIs;
+*)
+val FSet   = Fm_id o EPSet;
+val FFunc  = Fm_id o EPFunc;
+
+(*
+val F   = Fm_id o EP;
+val F   = Fm_id o EP;
+*)
+val FFora  = Fm_id o EPFora;
+val FExis  = Fm_id o EPExis;
+val FHolds = Fm_id o EPHolds;
+
+(*
+newchecker.ML:1400: error: Type error in function application.
+   Function: FFora :
+      Huge_Col_Expre sion * LPredicate_Expre sion -> Truth_Expre sion
+   Argument: (ty, (Bind v f)) : TyVariable.B.t * 'a LBound
+   Reason:
+      Can't unify LPredicate_Expre sion with 'a LBound
+         (Different type constructors)
+Found near FFora (ty, (Bind v f))
+*)
+(*
+fun f1' (elty : Huge.Col.Expression(*Type*)) : Huge_Col_Expre sion =
+  elty(*(EInject (LTpDef tyv))*);
+*)
+(** Curried constructors for classes **)
+(*
+fun gg (pelb : Truth_Expre sion LBound)
+  : Truth_Expre sion expre erpxE_LBound_Expre sion =
+  (EInject (HLB pelb));
+
+fun fu2 (pelb : Truth_Expre sion LBound)
+  : LPredicate_Expre sion =
+  (EInject (HLD (LTpDef (gg pelb))));
+*)
+
+(**
+fun fu2 x = x;
+fun Fora ((TyVariable_id (v,ty)):TyVariable) f =
+  FFora (ty, fu2 (Bind v f));
+fun Exis ((TyVariable_id (v,ty)):TyVariable) f =
+  FExis (ty, fu2 (Bind v f));
+**)
+(*DELETE LATER
+(* monstrosity: *)
+fun fntmp v f = LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVariable_id v),f))))
+
+fun Fora (TyVariable_id (v,ty):TyVariable) f =
+  FFora (ty, (fntmp v f));
+fun Exis (TyVariable_id (v,ty):TyVariable) f =
+  FExis (ty, (fntmp v f));
+*)
+
+fun Fora (vty:TyVariable) f =
+  FFora (Fm_TyBound_id (TyBound_id ((**AnyBind**) (vty, f))));
+fun Exis (vty:TyVariable) f =
+  FExis (Fm_TyBound_id (TyBound_id ((**AnyBind**) (vty, f))));
+
+(**)
+
+(*
+fun Class v f = CKappa (LPredicate_id (LTpDef (LBind v f)));
+fun Eps   v f =   CEps (LPredicate_id (LTpDef (LBind v f)));
+fun Iota  v f =  CIota (LPredicate_id (LTpDef (LBind v f)));
+*)
+(** REJECTED
+(**
+(for "'Class_Truth_Fn_Expression_EXPRESSION" variant of the implementation)
+**)
+fun Class v f = CKappa (EInject (HQuote (Fm_LBound_id (LBind v (EInject (HQuote f))))));
+**)
+
+(**
+(for "'Class_Truth_FUNEX" variant of the implementation)
+**)
+fun Class v f = CKappa (Fm_LBound_id (LBind v ((*EInject*) ((*HQuote*) f))));
+
+(*
+erpxE_LBound_Expre
+HLB
+*)
+(** REJECTED
+?
+(**newer**)
+fun Class_new v f = (
+  (EInject (HC (CpKappa_new
+  (EInject (HLB (AnyBind
+    (
+      (EInject
+        (LVariable_Expre_id
+          (*(HName ... )*)
+          (tmp_Name_EXPRESSION v)        
+        )
+      )
+    , 
+      (EInject (HQuote f))
+    )
+  )))
+  )))
+);
+*)
+fun Eps   v f =   CEps (Fm_LBound_id (LBind v f));
+fun Iota  v f =  CIota (Fm_LBound_id (LBind v f));
+
+val EmptySet    = CEmptySet   ;
+fun Power t     = CPower t    ;
+fun Image t1 t2 = CImage (t1, t2);
+val Sets        = CSets       ;
+
+fun  Class_Expression_eq (t1: Class.Expression) (t2: Class.Expression) : bool = (t1 = t2)
+fun   Truth_Expression_eq (f1:  Truth.Expression) (f2:  Truth.Expression) : bool = (f1 = f2)
+fun Theory_Expression_eq (h1:Theory.Expression) (h2:Theory.Expression) : bool = (h1 = h2)
+
+(* Rest_toValue is better
+fun Restr_toClass r = case r of RSubst (v,t) => t;
+*)
+(*val None = CNone;*)
+(*val Any  = CAny ;*)
+
+(*fun Holds t1 t2 t3 = FHolds (t1, t2, t3);*)
+fun Holds s = FHolds s;
+
+val Bot = FBot;
+val Top = FTop;
+
+fun Neg  f     = FNeg  f;
+fun Eq   t1 t2 = FEq   (t1, t2);
+fun Impl t1 t2 = FImpl (t1, t2);
+fun Iff  t1 t2 = FIff  (t1, t2);
+fun And  t1 t2 = FAnd  (t1, t2);
+fun Or   t1 t2 = FOr   (t1, t2);
+
+fun In   t1 t2 = FIn   (t1, t2);
+(*todo
+fun Is   t  p  = FIs   (t , p );
+*)
+fun Sub  t1 t2 = FSub  (t1, t2);
+
+fun Set  t     = FSet  t;
+fun Func t     = FFunc t;
+
+(** Default-typed quantifiers: Class (TClass = OpClass, the constant-true
+    predicate on classes \lambda(C:Class). \top, i.e., the conglomerate of all
+    classes) is the default type when a quantifier is written without an
+    explicit type annotation:
+      \forall x, \varphi(x)  :\equiv  \forall (x:Class), \varphi(x)
+      \exists x, \varphi(x)  :\equiv  \exists (x:Class), \varphi(x)
+**)
+fun Fora_default (v:Variable) (f:Truth.Expression) : Truth.Expression =
+  Fora (TyVariable_id (v, TClass)) f;
+fun Exis_default (v:Variable) (f:Truth.Expression) : Truth.Expression =
+  Exis (TyVariable_id (v, TClass)) f;
+
+(** Bound (bounded) quantifiers (short forms using the default type Class):
+      \forall (x \in Y), \varphi(x)  :\equiv  \forall (x:Class), (x \in Y) \rightarrow \varphi(x)
+      \exists (x \in Y), \varphi(x)  :\equiv  \exists (x:Class), (x \in Y) \land \varphi(x)
+**)
+fun Fora_in (v:Variable, y:Class.Expression) (f:Truth.Expression) : Truth.Expression =
+  Fora (TyVariable_id (v, TClass)) (Impl (In (EVar v) y) f);
+fun Exis_in (v:Variable, y:Class.Expression) (f:Truth.Expression) : Truth.Expression =
+  Exis (TyVariable_id (v, TClass)) (And (In (EVar v) y) f);
+
+val EmptySet = CEmptySet;
+fun Power t  = (CPower (t));
+val Sets     = CSets    ;
+val EmptySetSingletone = (Power (EmptySet));
+
+
+
+
+infix -->
+val op --> = FImpl
+
+infix /\
+val op /\ = FAnd
+
+infix \/
+val op \/ = FOr
+
+infix <->
+val op <-> = FIff
+
+infix <-->
+val op <--> = FIff
+
+structure FormulaASCII =
+struct
+  val T = FTop
+  val F = FBot
+  val op --> = FImpl
+  val op <--> = FIff
+  val op /\ = FAnd
+  val op \/ = FOr
+  val not_fm = FNeg
+end;
+
+(* Unfortunately, Unicode is not supported:
+infix ⊆
+val op ⊆ = CSub
+*)
+
+(* Ловить исключения при исполнении для разрешения *)
+(*
+type Ctx_Expression  = Truth.Expression List (* Context *)
+type Stmt_Expression = Theory.Expression * Ctx.Expression * Truth.Expression (* Statement *)
+*)
+
+fun Truth_Expression_in (x:Truth.Expression) (l:Truth.Expression.List) : bool =
+  case l of
+    [] => false
+  | he::ta => if (Truth_Expression_eq he x) then true else (Truth_Expression_in x ta)
+;
+
+
+val ctx_map = List.map
+(**???
+(** Carried versions of proof constructers **)
+val ApStmt = pAStmt
+*)
+(*val TpCheat_prf = PCheat_tree;*)
+
+fun     cheat_prf wau l tA = Prf_id (PCheat_prf (EInject (HA (ApStmt(*_Expression*) (wau, l, tA)))));
+(*val          A0_prf =    PA0_prf       ; *)
+fun Weakening_prf A p = Prf_id (PWeakening_prf (A,p));
+fun      Weak_prf l p = Prf_id (     PWeak_prf (l,p));
+fun     InCtx_prf l p = Prf_id (    PInCtx_prf (l,p));
+fun        A0_prf v   = Prf_id (       PA0_prf (v));
+
+fun        Credo_prf p   = Prf_id (    PCredo_prf (p));
+fun        Omnis_prf p   = Prf_id (    POmnis_prf (p));
+fun      A1_prf l a b   = Prf_id (PA1_prf (l,a,b));
+fun    A2_prf l a b c   = Prf_id (PA2_prf (l,a,b,c));
+fun      A3_prf l a b   = Prf_id (PA3_prf (l,a,b));
+fun      A4_prf l a b   = Prf_id (PA4_prf (l,a,b));
+fun      A5_prf l a b   = Prf_id (PA5_prf (l,a,b));
+fun      A6_prf l a b   = Prf_id (PA6_prf (l,a,b));
+fun      A7_prf l a b   = Prf_id (PA7_prf (l,a,b));
+fun    A8_prf l a b c   = Prf_id (PA8_prf (l,a,b,c));
+fun        A9_prf l a   = Prf_id (PA9_prf (l,a));
+fun     A10_prf l a b   = Prf_id (PA10_prf (l,a,b));
+fun       A11_prf l a   = Prf_id (PA11_prf (l,a));
+fun       A12_prf l a   = Prf_id (PA12_prf (l,a));
+fun         A13_prf l   = Prf_id (PA13_prf (l));
+(*
+fun      A1_prf l a b = Prf_id (CA1_prf (l,a,b));
+fun    A2_prf l a b c = Prf_id (CA2_prf (l,a,b,c));
+*)
+fun        MP_prf a b  = Prf_id (   PMP_prf (a,b));
+fun     Ident_prf th f = Prf_id (PIdent_prf (th,f));
+fun     Cut_prf p1 p2  = Prf_id (  PCut_prf (p1, p2));
+fun   ImplL_prf p1 p2  = Prf_id (PImplL_prf (p1, p2));
+fun   ImplR_prf     p  = Prf_id (PImplR_prf p);
+
+fun     And1L_prf f p  = Prf_id (PAnd1L_prf (f,p));
+fun     And2L_prf f p  = Prf_id (PAnd2L_prf (f,p));
+fun    AndR_prf p1 p2  = Prf_id ( PAndR_prf (p1,p2));
+
+fun    Or1R_prf f p    = Prf_id ( POr1R_prf (f,p));
+fun    Or2R_prf f p    = Prf_id ( POr2R_prf (f,p));
+fun     OrL_prf p1 p2  = Prf_id (  POrL_prf (p1,p2));
+
+fun    NegR_prf p      = Prf_id ( PNegR_prf p); (*Delta = Bot*)
+fun    NegL_prf f p    = Prf_id ( PNegL_prf (f,p)); (*Delta = (Any Truth_Expression)*)
+
+fun ForaL_prf A va x p   = Prf_id (PForaL_prf (A,va,x,p));
+fun ExisR_prf A va x p   = Prf_id (PExisR_prf (A,va,x,p));
+fun ForaR_prf A y x ty p = Prf_id (PForaR_prf (A,y,x,ty,p));
+fun ExisL_prf A y x ty p = Prf_id (PExisL_prf (A,y,x,ty,p));
+
+(*
+fun WSelect_prf p f   = Prf_id (PWSelect_prf (p,f));
+fun  Double_prf p     = Prf_id ( PDouble_prf p);
+fun  Reduct_prf p     = Prf_id ( PReduct_prf p);
+*)
+
+(** Axioms **)
+(*fun  ComprAx_prf W' phi = Prf_id ( PComprAx_prf (W',phi);*)
+fun  ComprAx_prf bphi = Prf_id ( PComprAx_prf bphi);
+fun EpsIndAx_prf K      = Prf_id (PEpsIndAx_prf (K)     );
+fun PowSetAx_prf K      = Prf_id (PPowSetAx_prf (K)     );
+
+(** Definitions **)
+fun  EqDef_prf x y   = Prf_id ( PEqDef_prf (x,y));
+fun IffDef_prf A B   = Prf_id (PIffDef_prf (A,B));
+fun SubDef_prf A B x = Prf_id (PSubDef_prf (A,B,x));
+fun SetDef_prf B x   = Prf_id (PSetDef_prf (B,x));
+(* x.B should be a "constant function from Class.Expression to Class.Expression" *)
+fun PowDef_prf x B   = Prf_id (PPowDef_prf (x,B));
+(** PREVIOUS (replaced by single HOL4-inspired KernelDef_prf):
+fun UnivClassDef_prf x = Prf_id (PUnivClassDef_prf x);
+fun TransDef_prf A B = Prf_id (PTransDef_prf (A, B));
+fun HereditaryDef_prf A B X = Prf_id (PHereditaryDef_prf (A, B, X));
+fun PowerfulDef_prf U B = Prf_id (PPowerfulDef_prf (U, B));
+fun PairfulDef_prf U A B = Prf_id (PPairfulDef_prf (U, A, B));
+fun TightDef_prf U B = Prf_id (PTightDef_prf (U, B));
+fun UniverseDef_prf U = Prf_id (PUniverseDef_prf U);
+**)
+fun KernelDef_prf nm vars = Prf_id (PKernelDef_prf (nm, vars));
+fun LeftInSoundAx_prf X Y Z = Prf_id (PLeftInSoundAx_prf (X, Y, Z));
+fun RightInSoundAx_prf X Y W = Prf_id (PRightInSoundAx_prf (X, Y, W));
+fun HeredityAx_prf A B = Prf_id (PHeredityAx_prf (A, B));
+fun SizeLimAx_prf X = Prf_id (PSizeLimAx_prf X);
+fun CardLessOrderAx_prf A B = Prf_id (PCardLessOrderAx_prf (A, B));
+fun PairSetAx_prf A B = Prf_id (PPairSetAx_prf (A, B));
+fun OmegaSetAx_prf () = Prf_id POmegaSetAx_prf;
+fun VUniverseAx_prf () = Prf_id PVUniverseAx_prf;
+(*
+Write a proof
+*)
+(* NOT OBSOLETE DERIVATION *******************)
+
+
+
+
+
+(**  Fresh variable finding **)
+fun Truth_Expression_fresh (f:Truth.Expression) : Variable =
+  raise(excErr "implement DeBruijn indeces instead");
+
+fun take_fresh (freshv:Variable list ref) : Variable =
+  case (!freshv) of
+    [] =>  raise(excErr "Not enough fresh variables given!")
+  | he::ta => ((freshv:=ta); he)
+;
+(*
+  let
+    val he = List.hd freshv;
+    val ta = List.tl freshv;
+*)
+(*todo
+val TLarge_TypeTerms = OpSmall_Type o SYpLarge_TypeTerms o EQuote;
+(* val SYpFm = SYpLarge_TypeTerms OpTruth; no need for it *)
+val TFm = TLarge_TypeTerms OpTruth;
+*)
+
+val CEVar  = EVar;
+(*del
+val toPred (*(pelb:Truth_Expre sion LBound)*)= EInject o HD;
+fun toPred2 x = x;
+*)
+(*todo:
+fun ghjk (pe : LPredicate_Expre sion) : Truth.Expression LBound  = (
+  case pe of
+    EVar  (_:Variable) => ERROR "ghjk: error in EVar: not implemented"
+  | EAnti (_: Huge_Col_Expre sion expre sion) => ERROR "ghjk: error in EAnti: not implemented"
+  | ELOS  (_: Large.Obj.Expression) => ERROR "ghjk: error in ELOS: not implemented"
+  | EInject (HLD (LBound_id pelb)) => pelb
+);
+
+(**  Semantics of Huge.Col.Expression(*Type*) **)
+fun sem (lte:(*Huge.Col.Expression(*Type*)*)Huge_Col_Expre sion) (freshv:Variable list ref)
+: LPredicate_Expre sion
+(*: Truth.Expression LBound *)
+=
+let
+(*
+  val (v:Variable) = Truth_Expression_fresh ...
+*)
+  val v  = take_fresh freshv
+  val v2 = take_fresh freshv
+  (*...*)
+in
+  case lte of
+    EVar  (_:Variable) => ERROR "sem: error in EVar: not implemented"
+  | EAnti (_: Huge_Col_Expre sion expre sion) => ERROR "sem: error in EAnti: not implemented"
+  | ELOS  (_: Large.Obj.Expression) => ERROR "sem: error in ELOS: not implemented"
+  | EInject (HHI cy) => (
+  case cy of
+  (**  pre-defined conglomerates: **)
+    OpTruth => toPred2 (Bind v (Sub (CEVar v) EmptySetSingletone))
+(*todo
+  | OpSet =>  (Bind v (Exis (v2,OpClass) ((In (CEVar v) (CEVar v2)))))
+*)
+   (* or: (Bind v (FSet (CEVar v)) *)
+  | OpClass => toPred2 (Bind v Top)
+  | OpFamily =>  raise(excErr "not yet implemented (OpFamily)")
+(*todo
+  | OpSmall_Type (sety:Small_Type)  => raise(excErr "not yet implemented (OpSmallType)")
+*)
+  (** user-defined conglomerates: **)
+(*todo
+  | CongDef (a:Truth.Expression LBound) => a
+*)
+  | _  => raise(excErr "not yet implemented (unknown)")
+  )
+end;
+*)
+
+
+
+

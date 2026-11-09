@@ -31,9 +31,16 @@ TOOLS_DIR = os.path.join(REPO_DIR, "tools")
 
 class TestAndRTactic(unittest.TestCase):
     def test_source_wiring_and_no_stale_stub(self):
-        newchecker = os.path.join(PROGRAM_DIR, "newchecker.ML")
-        with open(newchecker, "r", encoding="utf-8", errors="ignore") as fp:
-            content = fp.read()
+        newchecker_dir = os.path.join(PROGRAM_DIR, "newchecker")
+        if os.path.isdir(newchecker_dir):
+            content = ""
+            for fname in ("05_rules.ML", "07_theorems.ML"):
+                with open(os.path.join(newchecker_dir, fname), "r", encoding="utf-8", errors="ignore") as fp:
+                    content += fp.read() + "\n"
+        else:
+            newchecker = os.path.join(PROGRAM_DIR, "newchecker.ML")
+            with open(newchecker, "r", encoding="utf-8", errors="ignore") as fp:
+                content = fp.read()
 
         self.assertNotIn('raise (exc "wiwiwi")', content)
         self.assertNotIn('raise (excErr "wiwiwi")', content)

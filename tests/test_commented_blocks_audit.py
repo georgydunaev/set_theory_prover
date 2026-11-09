@@ -23,7 +23,7 @@ TOOLS_DIR = os.path.join(REPO_DIR, "tools")
 
 class TestCommentedBlocksAudit(unittest.TestCase):
     def test_newchecker_commented_blocks_presence(self):
-        """Verifies that large foundational commented blocks in newchecker.ML are preserved."""
+        """Verifies that large foundational commented blocks in newchecker.ML and newchecker/ modules are preserved."""
         newchecker_path = os.path.join(PROGRAM_DIR, "newchecker.ML")
         self.assertTrue(os.path.isfile(newchecker_path), "newchecker.ML must exist")
 
@@ -43,6 +43,27 @@ class TestCommentedBlocksAudit(unittest.TestCase):
         # 3. Category C: ThmWithoutPrf performance structure
         self.assertIn("structure ThmWithoutPrf", content)
         self.assertIn("TODO! WIP, UNCOMMENT", content)
+
+        # 4. Verify modular preservation inside program/newchecker/
+        newchecker_dir = os.path.join(PROGRAM_DIR, "newchecker")
+        if os.path.isdir(newchecker_dir):
+            entries_path = os.path.join(newchecker_dir, "09_entries.ML")
+            with open(entries_path, "r", encoding="utf-8", errors="ignore") as fp:
+                cat_a = fp.read()
+            self.assertIn("Complete Presentation of underlying theory of Class-Theoretic Foundations", cat_a)
+            self.assertIn("Morse-Kelley class theory + Tarski's axiom", cat_a)
+
+            rules_path = os.path.join(newchecker_dir, "05_rules.ML")
+            with open(rules_path, "r", encoding="utf-8", errors="ignore") as fp:
+                cat_b = fp.read()
+            self.assertIn("Bernay's rule 1", cat_b)
+            self.assertIn("Bernay's rule 2", cat_b)
+
+            theorems_path = os.path.join(newchecker_dir, "07_theorems.ML")
+            with open(theorems_path, "r", encoding="utf-8", errors="ignore") as fp:
+                cat_c = fp.read()
+            self.assertIn("structure ThmWithoutPrf", cat_c)
+            self.assertIn("TODO! WIP, UNCOMMENT", cat_c)
 
     def test_prechar_inductive_alphabet_presence(self):
         """Verifies that PreChar.ML inductive alphabet remains preserved."""

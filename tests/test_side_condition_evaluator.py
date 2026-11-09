@@ -41,7 +41,9 @@ class TestSideConditionEvaluator(unittest.TestCase):
         return proc.returncode, output
 
     def test_side_condition_functions_exist_in_kernel(self):
-        newchecker = os.path.join(PROGRAM_DIR, "newchecker.ML")
+        newchecker = os.path.join(PROGRAM_DIR, "newchecker", "08_tactics.ML")
+        if not os.path.isfile(newchecker):
+            newchecker = os.path.join(PROGRAM_DIR, "newchecker.ML")
         with open(newchecker, "r", encoding="utf-8") as f:
             code = f.read()
 

@@ -1,6 +1,6 @@
 {
-  "scanned_files": 97,
-  "total_top_level_bindings": 2000,
+  "scanned_files": 112,
+  "total_top_level_bindings": 2002,
   "total_theorem_bindings": 183,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
@@ -422,24 +422,24 @@
       "is_theorem": true
     },
     {
-      "file": "program/newchecker.ML",
+      "file": "program/newchecker/09_entries.ML",
       "structure": "<top-level>",
       "name": "thmcol",
-      "line": 12479,
+      "line": 26,
       "is_theorem": true
     },
     {
-      "file": "program/newchecker.ML",
+      "file": "program/newchecker/09_entries.ML",
       "structure": "LongSortnames",
       "name": "xThm",
-      "line": 12487,
+      "line": 34,
       "is_theorem": true
     },
     {
-      "file": "program/newchecker.ML",
+      "file": "program/newchecker/09_entries.ML",
       "structure": "ShortSortnames",
       "name": "xThm",
-      "line": 12496,
+      "line": 43,
       "is_theorem": true
     },
     {
