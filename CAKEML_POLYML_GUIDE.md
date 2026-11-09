@@ -104,3 +104,14 @@ python3 /botworkspace/set_theory_prover/tools/unfold_obelisk_to_polyml.py
 # 3. Run CakeML & PolyML cross-compatibility unit tests
 python3 -m unittest discover -s /botworkspace/set_theory_prover/tests -p "test_cakeml_compatibility.py"
 ```
+
+---
+
+## 5. Automated SML Test Execution Guidelines (Avoiding Interactive Mode Hangs)
+
+> [!IMPORTANT]
+> **Poly/ML Interactive Mode Warning**: When running test scripts directly via `poly -q --use ...`, Poly/ML remains in an interactive REPL waiting for stdin unless input is closed (`</dev/null`) or the process explicitly terminates. Unattended processes or background tasks can hang indefinitely waiting on interactive stdin.
+>
+> **Future Test Implementation Direction**:
+> For future SML test suites, it is much easier and more reliable to compile tests using `polyc` into standalone executable binaries (e.g. `polyc -o tests/run_sml_tests tests/run_sml_tests.ML && ./tests/run_sml_tests`) that automatically terminate with appropriate exit codes (`OS.Process.success` / `OS.Process.failure`), rather than running via interactive `poly`.
+
