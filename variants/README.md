@@ -1,19 +1,27 @@
-# Obelisk Proof Assistant Variants (`variants/`)
+# Obelisk Proof Assistant Variants & Foundational Theories (`variants/`)
 
-Obelisk maintains **two co-existing, interconnected proof assistant variants** for Von Neumann–Bernays–Gödel (NBG) and Morse–Kelley (MK) Class Theory, bridged by an executable SML translation module (`../program/variant_bridge.ML`):
+`MKTD1` and `MKTD2` are **not only two proof assistant variants**, but **two same-named theories that are fundamentally different in their nature**:
 
-1. **[Variant 1: The 1st-Order NBG/MK Proof Assistant (`variant1_first_order/`)](variant1_first_order/README.md)**
-   - **Core Philosophy**: Bare-bones 1st-order NBG/MK statements about classes, enriched with a type system (`Class`, `Set`, `Bool`, `Fm`, `Ctx`, `Theory`, `Stmt`, `Prf`, `ProofsOf`, `Theorems`).
-   - **Decoupled Operators**:
-     - Syntactic Quotation `⟨...⟩` (`<|...|>`) and Antiquotation `⟦...⟧` (`[|...|]`), kept strictly distinct from
-     - Special Functional Symbols **`Enc(s)`** (`CpEnc`), **`Dec(c, T)`** (`VDec`), and **`Emb(T)`** (`LTpEmb`).
-   - **Dual Semantics of `typetheory.ML`**:
-     - *Syntactic Semantics*: Types as subcollections of encoded syntax objects (`Enc`/`Dec`, `ProofsOf`, `Theorems`).
-     - *Semantic Predicate Semantics*: Types as Predicates on Classes (`LPredicate = Class → Bool` via `Emb`), allowing `(V : Class)` (`Emb(Class)(V) ≡ ⊤`) without needing a contradictory "class of all classes".
-   - **7-Part Option B Theorem Anatomy**: Every theorem or axiom is characterized by `(fm_X, ctx_X, theory_X, thm_X : Stmt, prf_X : Prf, ProofsOf, Theorems)` with explicit parameters and computable side conditions.
-   - **Entry Point**: `poly -q --use /botworkspace/set_theory_prover/variants/variant1_first_order/first_order_assistant.ML`
+1. **`MKTD1`: The First-Order Axiomatic Sequent Calculus Theory (MKTD1)**
+   - **Nature of the Theory**: An axiomatic, classical, first-order deductive theory in the Hilbert-Gentzen tradition.
+   - **Primitive Judgments**: Sequents of the form `Γ ⊢ φ` (syntactic contexts `Ctx` deriving formulas `Fm`).
+   - **Syntactic Stratification**: Rigorous separation of syntactic categories: class terms (`Class.Expression`), formulas (`Truth.Expression`), sequent assertions (`Stmt.Expression`), and explicit proof derivation trees (`Prf`).
+   - **Truth & Provability**: Classical two-valued model-theoretic semantics and deductive derivability. Theorems are sequents paired with mechanical proof derivation objects (`type Thm = Stmt.Expression * Prf`).
+   - **Comprehension & Sethood**: First-order class comprehension axiom producing class expressions `{x | φ(x)}`, where sethood is defined by membership in the universe `V` (`x ∈ V`).
+   - **Implementation Entry Point**: `program/newchecker/all.ML` and `poly -q --use /botworkspace/set_theory_prover/variants/variant1_first_order/first_order_assistant.ML`.
 
-2. **[Variant 2: The Higher-Order Proof Assistant (`variant2_higher_order/`)](variant2_higher_order/README.md)**
-   - **Core Philosophy**: Rocq-style / Curry–Howard / Formulas-as-Types dependent type theory (`nbg_compiler.ML`, `nbg_surface_compiler.ML`, `dependent_eval.ML`, `verified_theorems.ML`), where implications are function spaces, quantifiers are dependent products/sums (`Π`/`Σ`), and proofs are constructive λ-terms.
-   - **Bidirectional Bridge to Variant 1**: `VariantBridge.translateExprV2ToV1Anatomy` and `VariantBridge.translateAnatomyV1ToV2` translate formulas, class terms, and proof programs between Variant 2 and Variant 1 while re-verifying types in the kernel.
-   - **Entry Point**: `poly -q --use /botworkspace/set_theory_prover/variants/variant2_higher_order/higher_order_assistant.ML`
+2. **`MKTD2`: The Constructive Dependent Type Theory / Formulas-as-Types Theory (MKTD2)**
+   - **Nature of the Theory**: An intensional constructive dependent type theory under the Martin-Löf / Curry-Howard isomorphism (Rocq/Coq-style).
+   - **Primitive Judgments**: Typing and inhabitation judgments `p : A` (program `p` has type `A`).
+   - **Logic as Type Theory**: Formulas *are* types (`Fm : Type`), and proofs *are* computational λ-terms / programs.
+     - Implication $\varphi \longrightarrow \psi$ is the function space $\varphi \to \psi$.
+     - Universal quantification $\forall(x:A), \varphi(x)$ is the dependent product type $\Pi(x:A), \varphi(x)$.
+     - Existential quantification $\exists(x:A), \varphi(x)$ is the dependent sum type $\Sigma(x:A), \varphi(x)$.
+     - Conjunction $\varphi \land \psi$ is the Cartesian product $\varphi \times \psi$.
+     - Disjunction $\varphi \lor \psi$ is the disjoint sum / coproduct $\varphi + \psi$.
+   - **Truth by Computation & Normalization**: Equality and validity incorporate definitional conversion ($\beta\eta$-reduction and computational normalization) alongside explicit deduction.
+   - **Classes & Universes**: Classes are structured as predicates on classes or typed families within Grothendieck-Tarski universe hierarchies.
+   - **Implementation Entry Point**: `program/nbg_compiler.ML`, `program/verified_theorems.ML`, and `poly -q --use /botworkspace/set_theory_prover/variants/variant2_higher_order/higher_order_assistant.ML`.
+
+### The Bidirectional Bridge (`VariantBridge`)
+Both theories share the mathematical domain of Morse-Kelley class theory with Tarski Grothendieck universes and Dunaev Tagged Ordered Pairs (`MKTD`). The executable Standard ML module `program/variant_bridge.ML` translates formulas, class terms, and proofs between the 1st-order sequent calculus of `MKTD1` and the dependent type theory of `MKTD2`.

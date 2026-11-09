@@ -146,18 +146,22 @@ The language of Obelisk and `foundations` (`010_logic.tex`, `020_descriptors.tex
 
 ---
 
-## 11. `.nbg` File Headers & The 12+6 Canonical Theory / Proof-Assistant Variants (`MKTD1` & `MKTD2`)
+## 11. `.nbg` File Headers & The 12+6 Canonical Theories & Proof-Assistant Variants (`MKTD1` & `MKTD2`)
 
-1. **Keep `.nbg` Filenames**:
+1. **Dual Nature: Proof Assistant Variants AND Distinct Foundational Theories**:
+   - `MKTD1` and `MKTD2` are **not only two proof assistant variants**, but **two same-named theories that are fundamentally different in their nature**:
+     - **`MKTD1` (Theory & Assistant 1)**: The **First-Order Axiomatic Sequent Calculus Theory** of Morse-Kelley + Tarski + Dunaev. Operates on separated syntactic sorts (`Class`, `Fm`, `Stmt`, `Prf`), classical sequent judgments `Γ ⊢ φ`, and explicit derivation trees.
+     - **`MKTD2` (Theory & Assistant 2)**: The **Constructive Dependent Type Theory / Formulas-as-Types Theory** of Morse-Kelley + Tarski + Dunaev. Operates under the Curry-Howard correspondence where formulas are types (`Fm : Type`), proofs are constructive λ-programs, quantifiers/connectives are type formers ($\Pi, \Sigma, \times, +$), and equality incorporates computational $\beta\eta$-conversion.
+2. **Keep `.nbg` Filenames**:
    - Source files for the surface language keep the `.nbg` extension (`examples/*.nbg`, `variants/variant2_higher_order/*.nbg`), and must state clearly at the **very beginning of the file** (both in the top banner comment and in the `theory <VARIANT>;` declaration) which theory and proof assistant variant the file is written for.
-2. **Default Theory (`MKTD` = Morse-Kelley + Tarski + Dunaev)**:
+3. **Default Theory (`MKTD` = Morse-Kelley + Tarski + Dunaev)**:
    - **Morse-Kelley (`MK`)** impredicative class theory + **Tarski's Axiom of Universes (`T`)** + **Dunaev's (`D`)** refined axioms and explicit constructions (quotation `‹...›`, antiquotation `⟨...⟩`, syntactic encoding `Enc` / decoding `Dec`, canonical embedding `Emb`, explicit term valuation `μ_A`, and conglomerate types).
-   - Suffix `1` denotes **Variant 1** (1st-order syntactical proof assistant, `newchecker.ML`); suffix `2` denotes **Variant 2** (higher-order formulas-as-types proof assistant, `nbg_typechecker.ML` / `nbg_compiler.ML`).
-3. **The 12 Specific Variants**:
+   - Suffix `1` denotes `MKTD1` (1st-order syntactic sequent calculus theory / `newchecker.ML`); suffix `2` denotes `MKTD2` (higher-order dependent type theory / `nbg_compiler.ML`).
+4. **The 12 Specific Variants**:
    - **Variant 1**: `"NBG1"`, `"NBGT1"`, `"NBGTD1"`, `"MK1"`, `"MKT1"`, **`"MKTD1"` (default Variant 1)**.
    - **Variant 2**: `"NBG2"`, `"NBGT2"`, `"NBGTD2"`, `"MK2"`, `"MKT2"`, **`"MKTD2"` (default Variant 2)**.
-4. **The 6 Reserved Shared (`*`) Variants**:
-   - `"NBG*"`, `"NBGT*"`, `"NBGTD*"`, `"MK*"`, `"MKT*"`, `"MKTD*"` are reserved for files whose content is shared across both variants of the proof assistant.
+5. **The 6 Reserved Shared (`*`) Variants**:
+   - `"NBG*"`, `"NBGT*"`, `"NBGTD*"`, `"MK*"`, `"MKT*"`, `"MKTD*"` are reserved for files whose content is shared across both theories and variants of the proof assistant.
    - Active development concentrates on **`MKTD1`** and **`MKTD2`**.
 
 ---

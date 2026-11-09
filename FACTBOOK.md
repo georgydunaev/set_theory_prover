@@ -103,4 +103,20 @@ There is a strict, non-interchangeable distinction between:
 - Do not use emojis in UI buttons, navigation bars, headers, links, badges, documentation, or assistant responses.
 - **Clarification**: Mathematical and logical symbols in the syntax, terms, formulas, and expressions (e.g. `∀`, `∃`, `∈`, `⊆`, `∪`, `∩`, `λ`, `Π`, `Σ`, `⊢`, `⇒`, `∧`, `∨`, `¬`, `⊥`, `⊤`, `↔`, `★`, `⟦`, `⟧`, `⟨`, `⟩`, `[`, `]`, `(`, `)`, etc.) are formal mathematical syntax, NOT emojis, and must never be altered, removed, or confused with emojis.
 
+---
+
+## Fact 14: Dual Nature of MKTD1 and MKTD2 (Assistant Variants & Distinct Foundational Theories)
+- **`MKTD1` and `MKTD2` are not only two proof assistant variants, but two same-named theories that are fundamentally different in their nature**:
+  1. **`MKTD1` (Theory 1)**: The **First-Order Axiomatic Sequent Calculus Theory** of Morse-Kelley + Tarski + Dunaev.
+     - Primitive judgment: classical sequent derivability `Γ ⊢ φ` (`Stmt = Ctx ⊢ Fm`).
+     - Distinct stratified sorts: `Class.Expression` (terms), `Truth.Expression` (formulas), `Stmt.Expression` (sequents), and `Prf` (derivations).
+     - Classical deductive model of provability; theorems are sequents accompanied by explicit derivation trees.
+     - Implemented in `program/newchecker/` (`all.ML`) and `program/types/foundations.ML`.
+  2. **`MKTD2` (Theory 2)**: The **Constructive Dependent Type Theory / Formulas-as-Types Theory** of Morse-Kelley + Tarski + Dunaev.
+     - Primitive judgment: typing / program inhabitation `p : A`.
+     - Intensional Martin-Löf / Curry-Howard foundation: formulas *are* types (`Fm : Type`), proofs *are* constructive λ-terms, connectives/quantifiers are type formers ($\Pi, \Sigma, \times, +$).
+     - Provability incorporates computational normalization and definitional conversion ($\beta\eta$-equivalence).
+     - Implemented in `program/nbg_compiler.ML`, `program/dependent_eval.ML`, and `program/verified_theorems.ML`.
+- Both theories share the common domain of Morse-Kelley class theory with Tarski universes and Dunaev pairs (`MKTD`), interconnected by the bidirectional translator `program/variant_bridge.ML`.
+
 
