@@ -30,6 +30,9 @@ DEFAULT_KERNEL_FILES = [
     "verified_theorems.ML",
     "nbg_compiler.ML",
     "nbg_set_algebra.ML",
+    "resolution_prover.ML",
+    "tableaux_prover.ML",
+    "tptp_translator.ML",
 ]
 
 FORBIDDEN_CONSTRUCTS = [

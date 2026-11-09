@@ -51,5 +51,24 @@ class TestTPTPTranslator(unittest.TestCase):
         self.assertIsNotNone(parsed)
         self.assertEqual(len(parsed[2].literals), 0)
 
+    def test_sml_native_tptp_translator(self):
+        """Verifies native Standard ML TPTP translator (program/tptp_translator.ML) under Poly/ML."""
+        import subprocess
+        repo_dir = Path(__file__).resolve().parent.parent
+        sml_path = repo_dir / "program" / "tptp_translator.ML"
+        unif_path = repo_dir / "program" / "unification.ML"
+        sub_path = repo_dir / "program" / "subsumption.ML"
+        eval_expr = 'val ok = TPTPTranslator.runSelfTest (); val _ = if ok then print "SML_TPTP_OK\\n" else (print "SML_TPTP_FAIL\\n"; OS.Process.exit OS.Process.failure);'
+        proc = subprocess.run(
+            ["poly", "-q", "--use", str(unif_path), "--use", str(sub_path), "--use", str(sml_path), "--eval", eval_expr],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            cwd=str(repo_dir / "program"),
+            timeout=30,
+        )
+        self.assertEqual(proc.returncode, 0, f"PolyML failed: {proc.stderr}")
+        self.assertIn("SML_TPTP_OK", proc.stdout)
+
 if __name__ == "__main__":
     unittest.main()
