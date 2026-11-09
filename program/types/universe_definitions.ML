@@ -587,7 +587,8 @@ val def_semi_singleton_cert : KernelDefinitions.def_cert =
                 EInject (HP (TpIn (EVar y, s)))
               ))),
               EInject (HP (TpEq (EVar x, EVar y)))
-            ))))))
+            )))))
+       | _ => raise (excErr "DefSemiSingleton: extra_bound mismatch"))
        | _ => raise (excErr "DefSemiSingleton: params mismatch")
     }
   end;

@@ -376,6 +376,7 @@ in
            (Variable_eq ve w) andalso (hce = ty))
   | VSmall_Obj (soe:Small.Obj.Expression) => Small.Obj.Expression.isFree ifz soe
   | VDec (t,ty) => (Class.Expression.isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) t)
+  | VTruth f => Truth.Expression.isFree ifz f
   | VClass_Expression _ =>
       (* Rank-1 traversal cannot inspect the embedded class-expression
          level; conservatively report a possible occurrence. *)
@@ -426,14 +427,17 @@ fun Constructors_isFree
   | UTyVariable => false
   | Us_Variable (lco:'Huge_Col) =>
     (Huge_Col_isFree ifz lco)
+  | UTruth => false
+  | UName => false
   | UType => false
   | UTerm => false
+  | ULOE => false
 ;
 fun Small_Col_Expre_isFree (ifz:isFree.state) (HSI (SYpConstructor py):Small.Col.Expre) : bool =
   Constructors_isFree
-  Small.Col.Expression.isFree
-  Huge.Col.Expression.isFree
-  ifz py
+    Small.Col.Expression.isFree
+    Huge.Col.Expression.isFree
+    ifz py
 ;
 (*
   case py of
@@ -459,16 +463,12 @@ Small.Col.Expression.isFree_ref := Small_Col_Expression_isFree;
 
 fun Huge_Col_Expre_isFree (ifz:isFree.state) (HHI ty:Huge.Col.Expre) : bool =
   case ty of
-  (*OpTruth      => false |*)
     OpSet       => false
   | OpClass     => false
   | OpFamily    => false
   | OpSmall sty => Small.Col.Expression.isFree (ifz:isFree.state) sty
-(* ------- *)
-(**?
-  | TValue => false
-  | OType  => false
-**)
+  | OpConstructor _ => false
+  | _ => false
 ;
 
 Huge.Col.Expre.isFree_ref := Huge_Col_Expre_isFree;
@@ -1238,7 +1238,6 @@ in
       )
       | _ => (ERROR "NOT IMPLEMENTED")
       )
-      | _ => defaultReturn
     )
     (* potential optimisation: (may not be useful)
     find independently & replace without such tail recursion

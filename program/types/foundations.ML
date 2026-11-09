@@ -834,12 +834,6 @@ val (
       )))
     );
     
-    val t'' = (
-      (EInject (HLO (VClass_Expression(**TODO: !!! ???**)
-        ((EAnti) t)
-      )))
-    );
-    
     val phitx_let = (
       (ESubst
         (
@@ -1436,8 +1430,6 @@ fun class_comprehension_meta_axm_fm () = (
       )
       )))
     );
-    
-    val VSmall_Obj' = VSmall_Obj;
     
     val f : Truth.Expression = (
       (Fora (TyVariable_id (vphi,TTruth_Expression))
@@ -2836,7 +2828,7 @@ fun uniq_def_fm () = (
 
 
 
-fun unary_IU_def_fm_f arCpU arTpE arTpAnd strname () = (
+fun unary_IU_def_fm_f arCpU arTpE arTpAnd _ () = (
   let
     open GlobVar;
 
@@ -3092,10 +3084,12 @@ internal
       )))    
     );
     
+    (*
     val f_exis_uniq_def_DEPRECATED : Truth.Expression = (
       Fora (TyVariable_id (vphi,TTruth_Expression))
       f_iff_part
     );
+    *)
     
     val qqq_fm = (
       Fora (TyVariable_id (vphi,TTruth_Expression))
@@ -3129,7 +3123,6 @@ internal
     );**)
 
 
-    val f = f_exis_uniq_def_DEPRECATED;
     val f = qqq_fm;
   in
     f
@@ -5226,16 +5219,6 @@ fun kuratowsky_opair_def_entry_fm () = (
   let
     open GlobVar;
     
-    val cofo = (
-      (EInject (HP (TpEq
-      (
-        (EVar vx)
-      ,
-        (EVar va)
-      )
-      )))
-    );
-    
     val lhs = (
       (EInject (HC (CpOPair
       (
@@ -6175,10 +6158,10 @@ fun instantiation_def_entry_fm () = (
     val quantifiertypeA = (EAnti (EVar vA));
     val       evaltypeA = (EEval (EVar vA));
     val quantifiertypeA_Expression = addexpr evaltypeA;
-    val laty = lazyboxedA;
+    (*val laty = lazyboxedA;*)
 
-    val latyvar =
-      (EInject (HHI (OpConstructor (Us_Variable laty))));
+    (*val latyvar =
+      (EInject (HHI (OpConstructor (Us_Variable laty))));*)
 
     
     (**
@@ -6565,7 +6548,7 @@ fun conecessitation_def_entry_show () = (
     val _ = (show_types:=(!demo_show_types));
     
     (**DEPR:val localctx = (EAnti (EVar vG))**)
-    val localctx = (EVar vGamma)
+    (*val localctx = (EVar vGamma)*)
     val f : Truth.Expression = conecessitation_def_entry_fm ();
     val _ = Truth.Expression.show(f);
     val _ = print_endl ("");
@@ -6683,8 +6666,8 @@ fun example_Feature_deduction () = (
     **)
     val _ = Thm_show res2;
 
-    val res2 = Omnis res2;
-    val res2 = Credo res2;
+    val _ = Omnis res2;
+    val _ = Credo res2;
 
     (** GOOD: **)
     (*?
@@ -6698,8 +6681,8 @@ fun example_Feature_deduction () = (
     val _ = prf_show res2;
     **)
 
-    val res2 = Omnis res2;
-    val res2 = Credo res2;
+    val _ = Omnis res2;
+    val _ = Credo res2;
     val _ = (show_types:=show_types_saved);
     (**val _ = print_endl ("");**)
   in
@@ -6797,16 +6780,16 @@ fun example_Loeb () = (
     val vphicode =
     namelvl (sphi^sCode, Nat.zero, SOME Nat.zero);
 **)
-    val vphicode : Variable.t =
-      vari (sphi^sCode);
+    (*val vphicode : Variable.t =
+      vari (sphi^sCode);*)
 
 (*    val vphicode = Variable_meta vphi;*)
-    val tphi = CEVar (LVariable_id vphicode);
-    val fphi = (FVar vphi);
-    val fphicode = (CDecTruth_Expression (CEVar (LVariable_id vphicode))); (*DEPRECATED*)
-    val efphicode = (CDecTruth_Expression_Expression (CEVar (LVariable_id vphicode)));
+    (*val tphi = CEVar (LVariable_id vphicode);*)
+    (*val fphi = (FVar vphi);*)
+    (*val fphicode = (CDecTruth_Expression (CEVar (LVariable_id vphicode))); (*DEPRECATED*)*)
+    (*val efphicode = (CDecTruth_Expression_Expression (CEVar (LVariable_id vphicode)));*)
     val newefphi = (EVar vphi): Truth.Expression expression;
-    val newfphi : Truth.Expression = FAntiquote (newefphi);
+    (*val newfphi : Truth.Expression = FAntiquote (newefphi);*)
 
 
     fun Loeb (efphi:Truth.Expression expression) : Truth.Expression = (  (*(fphi:Truth.Expression)*)

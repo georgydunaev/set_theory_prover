@@ -81,7 +81,6 @@ fun Small_Type_color_freevar (x:Small_Col_Expre sion) = (
   | UStmt       => FREE_OBJ_VAR_COLOR
 (**)
   | UTruth      => FREE_FM_VAR_COLOR
-  | UFm         => FREE_OBJ_VAR_COLOR
 (**)
   | _           => FREE_OBJ_VAR_COLOR (*TODO CHANGE COLOR*)
   )
@@ -127,16 +126,17 @@ fun Small_Type_color_boundvar (x:Small_Col_Expre sion) = (
   | _ => ERROR "match: Small_Type_color_boundvar"
 );
 
-fun Large_Type_color_boundvar ((EInject (HHI ty)):Huge_Col_Expre sion) =
-  case ty of
-(*todo
-  | OpSmallType smty => Small_Type_color_boundvar smty
-*)
-    OpClass         => BOUND_OBJ_VAR_COLOR
-  | OpSet           => BOUND_OBJ_VAR_COLOR
-  | OpFamily        => BOUND_OBJ_VAR_COLOR
-  | OpConstructor UTruth => BOUND_FM_VAR_COLOR
-  | _               => BOUND_OBJ_VAR_COLOR (*TODO CHANGE COLOR*)
+fun Large_Type_color_boundvar (e:Huge_Col_Expre sion) =
+  case e of
+    EInject (HHI ty) => (
+      case ty of
+        OpClass         => BOUND_OBJ_VAR_COLOR
+      | OpSet           => BOUND_OBJ_VAR_COLOR
+      | OpFamily        => BOUND_OBJ_VAR_COLOR
+      | OpConstructor UTruth => BOUND_FM_VAR_COLOR
+      | _               => BOUND_OBJ_VAR_COLOR
+    )
+  | _ => BOUND_OBJ_VAR_COLOR
 ;
 
 (*-----------------------------*)
@@ -339,12 +339,13 @@ end
 *)
 (****)
 
-fun isSmall (EInject (HHI ty):Huge_Col_Expre sion) : bool =
-  case ty of
-(*
-  | OpSmallType smty    => true
-*)
-    (*TLarge _*) _     => false
+fun isSmall (e:Huge_Col_Expre sion) : bool =
+  case e of
+    EInject (HHI ty) => (
+      case ty of
+        _ => false
+    )
+  | _ => false
 ;
 
 fun type2color (lty:Huge_Col_Expre sion) =
@@ -361,33 +362,17 @@ fun colfofx col (f:string) (x:string) : string =
   fofx (Colorise col f) x
 ;
 
-fun Small_Type_Expression_pp (dsz:dStr.state)
-  (
-    (EInject (HQuote
-      (EInject (HSI smty)
-    ))
-  ) : Small_Col_Expre sion expre sion)
-  : string = ("Small_Type_Expression_pp:WIP");
+fun Small_Type_Expression_pp (_:dStr.state) (_ : Small_Col_Expre sion expre sion) : string =
+  "Small_Type_Expression_pp:WIP";
 
 (** with term-to-type shift: **)
-fun Small_Type_pp (dsz:dStr.state)
-  ((EInject (HSI smty)):Small_Col_Expre sion)
-  : string = (
-  case smty of
-  (** BUG! TODO? OBSOLETE? 
-    SYpCtx        => "Ctx"
-  | SYpTheory     => "Theory"
-  | SYpPrf        => "Prf"
-  | SYpRestr      => "Restr"
-  | SYpStmt       => "Stmt.Expression"
-  (*
-  | SYpTruth       => "Truth" (* It is displayed as "Truth", but it should be stored as 'Truth.Expression'.*)
-  *)
-(*todo
-  | SYpLarge_TypeTerms tty => Large_TypeTerm_pp dsz tty
-*)
-  |*) _       => "(Small_Type?)"
-)
+fun Small_Type_pp (_:dStr.state) (e:Small_Col_Expre sion) : string =
+  case e of
+    EInject (HSI smty) => (
+      case smty of
+        _ => "(Small_Type?)"
+    )
+  | _ => "(Small_Type?)"
 (** with term-to-type shift: **)
 (* TODO: check that everything is okay with encoding-decoding of large types *)
 and
@@ -426,6 +411,8 @@ and
     | EAnti att => (ERROR "WIP: Large_TypeTerm_pp: EAnti")
     | EEval att => (ERROR "WIP: Large_TypeTerm_pp: EEval")
     | ELOS  va  => (ERROR "WIP: Large_TypeTerm_pp: ELOS")
+    | ESubst _  => (ERROR "WIP: Large_TypeTerm_pp: ESubst")
+    | EIf _     => (ERROR "WIP: Large_TypeTerm_pp: EIf")
   (*string_termantiq (TermTerm_dStr tty att_pp (cntdec dsz ) att )*)
 ;
 
@@ -574,7 +561,6 @@ fun Huge_Col_Expre_dStr dsz lch = (
   | OpConstructor co =>
     Constructors_dStr_mk Huge.Col.Expression.dStr dsz co
 (*  of ('Huge_Col,'Huge_Col) Constructors *)
-  | _ => ERROR "match: Huge_Col_Expre_dStr"
   )
   end
 );
@@ -704,7 +690,6 @@ fun
 
 (*  | VFamily   _ => TFamily *)
   | VDec (t,ty) => ty (* is colored as an expected type *)
-  | _       => (ERROR "typeof: unknown Huge.Col.Expression(*Type*)")
   )
 );
 
@@ -722,7 +707,10 @@ fun
       (ERROR "typeof: EEval (not implemented yet)")
   | ELOS   _(* : Large_Obj_Expre sion*) =>
       (ERROR "typeof: ELOS (not implemented yet)")
-  (*| _       => (ERROR "typeof: ?") *)
+  | ESubst _ =>
+      (ERROR "typeof: ESubst (not implemented yet)")
+  | EIf _ =>
+      (ERROR "typeof: EIf (not implemented yet)")
 );
 
 typeof_ref := typeof_fn;
@@ -1221,6 +1209,7 @@ fun Small_Term_Expre_dStr
       ^ (Class.Expression.Expression.dStr (dsz:dStr.state) t)
       ^ ")"
     )
+  | _ => "(Small_Term)"
   )
 (*  ^ (optend "")*)
 );
@@ -1296,6 +1285,7 @@ fun Small_Obj_Expre_dStr
       ^ (Class.Expression.dStr (dsz:dStr.state) t)
       ^ ")"
     )
+  | _ => "(Small_Obj)"
   )
 (*  ^ (optend "")*)
 );
@@ -1389,6 +1379,7 @@ fun Large_Term_Expre_dStr (dsz:dStr.state) ((HLT va):Large_Term_Expre) : string 
   (*(
   (Colorise (ref ICyan) ("Dec"^(Large_Type_pp (dsz:dStr.state) ty)))^"("^(Class.Expression.dStr (dsz:dStr.state) t)^")"
   )*)
+  | VFamily _ => "(Family)"
   )
 (*  ^ (optend "")*)
 );
@@ -1499,6 +1490,7 @@ fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLO va):Large.Obj.Expre) : string = 
   (*(
   (Colorise (ref ICyan) ("Dec"^(Large_Type_pp (dsz:dStr.state) ty)))^"("^(Class.Expression.dStr (dsz:dStr.state) t)^")"
   )*)
+  | VFamily _ => "(Family)"
   )
 (*  ^ (optend "")*)
 );
@@ -2689,7 +2681,6 @@ end
           | (_, []) => s
           | _ => s ^ "(" ^ String.concatWith "," argStrs ^ ")"
       end
-    | _ => "??1"
   end
 );
 

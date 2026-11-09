@@ -284,7 +284,6 @@ fun ImplL_Stmt_Expression
     ) else
       (ApStmt (Fau, Ctx_EQuote (XCtx ((Impl tA tB)::l)), eeC))
   )
-  | (_,_) => raise (excErr "ImplL_Stmt_Expression: malformed context")
   ))
   )))
 ;

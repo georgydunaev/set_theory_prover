@@ -505,7 +505,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
    let
      val li = (linearize 0 (prf th));
    in
-     map (fn (n,p) => print_line_of_proof n p) (List.rev li)
+     List.app (fn (n,p) => print_line_of_proof n p) (List.rev li)
    end;
    ()
   );
@@ -742,7 +742,6 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | PSemiSingletonSubclassDef_prf (s, A) => (SemiSingletonSubclassDef s A, [])
   | PNatModelDef_prf (M, n) => (NatModelDef M n, [])
   | PVUniverseAx_prf => (VUniverseAx (), [])
-  | _ => raise (excErr "checkPlus _")
 ;
 
   (* Ticket 7511: Modular 3-Pass Proof Checking Pipeline & Fast Subgoal Solver *)
@@ -815,8 +814,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PSemiSingletonDef_prf _ => true
       | PSemiSingletonSubclassDef_prf _ => true
       | PNatModelDef_prf _ => true
-      | PVUniverseAx_prf => true
-      | _ => raise (excErr "syntacticVerifyPass: unrecognized Prf constructor");
+      | PVUniverseAx_prf => true;
 
   fun typingVerifyPass (Prf_id p : Prf) : bool =
     case p of

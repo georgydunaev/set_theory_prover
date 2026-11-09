@@ -175,27 +175,19 @@ fun Ctx_isEmpty ((XCtx l):Ctx) : bool = (List.null l);
 
 fun Ctx_Expression_isEmpty (gt:Ctx.Expression) : bool = (
   case gt of
-    EVar    v => raise (excErr "CONTEXT IS OR HAS A CONTEXT VARIABLE")
+    EVar    _ => raise (excErr "CONTEXT IS OR HAS A CONTEXT VARIABLE")
   | EInject qh => Ctx_Expre_isEmpty qh (*EQuote  q => Ctx_isEmpty q*)
   | _         => raise (excErr "NOT YET DEVELOPED")
 )
 and
     Ctx_Expre_isEmpty (qh:Ctx_Expre) : bool = (
   case qh of
-   (Ctx_Expre_id gh) => (
-  case gh of
-   (HL lh) => (
-  case lh of
-    LpNil => true
-  | _     => false
-  )
-  | _ => (print_endl "!!DFDfg2"; false)
-  )
+    Ctx_Expre_id (HL lh) => (
+      case lh of
+        LpNil => true
+      | _     => false
+    )
   | Ctx_t2Expre_tmp (c:Ctx) => Ctx_isEmpty c
-(*
-  | Ctx_Expre_id (q:Truth_Expre sion expre erpxE_List_Expre) => (print_endl "!!DFDfgOK"; false)
-*)
-  | _ => (print_endl "!!DFDfg"; false)
 )
 (*qh: Ctx_Expre *)
 (*gh: Fm_Expre erpxE_List_Expre *)
@@ -625,7 +617,7 @@ Write a proof
 
 
 (**  Fresh variable finding **)
-fun Truth_Expression_fresh (f:Truth.Expression) : Variable =
+fun Truth_Expression_fresh (_:Truth.Expression) : Variable =
   raise(excErr "implement DeBruijn indeces instead");
 
 fun take_fresh (freshv:Variable list ref) : Variable =

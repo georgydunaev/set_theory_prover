@@ -1658,7 +1658,6 @@ fun sion_dStr (*_hlp*)
         )
       end
     )
-  | _ => ERROR "match: sion_dStr"
   end
 );
 
