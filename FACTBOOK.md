@@ -96,4 +96,11 @@ There is a strict, non-interchangeable distinction between:
 - Never add directional arrows (`→`, `←`, `↓`, `↑`, `&rarr;`, `&larr;`, `&darr;`, `&uarr;`) to names, titles, buttons, or links; it causes visual clutter and confusion.
 - Never embed entity definitions inside link names (e.g. use clean identifiers `MKTD1` and `MKTD2`, never `Variant 1 (MKTD1: 1st-Order Kernel)`).
 
+---
+
+## Fact 13: Absolute Prohibition of Emojis
+- **Never use emojis anywhere unless asked specifically by the user.**
+- Do not use emojis in UI buttons, navigation bars, headers, links, badges, documentation, or assistant responses.
+- **Clarification**: Mathematical and logical symbols in the syntax, terms, formulas, and expressions (e.g. `∀`, `∃`, `∈`, `⊆`, `∪`, `∩`, `λ`, `Π`, `Σ`, `⊢`, `⇒`, `∧`, `∨`, `¬`, `⊥`, `⊤`, `↔`, `★`, `⟦`, `⟧`, `⟨`, `⟩`, `[`, `]`, `(`, `)`, etc.) are formal mathematical syntax, NOT emojis, and must never be altered, removed, or confused with emojis.
+
 

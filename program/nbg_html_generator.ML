@@ -786,10 +786,10 @@ fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
                case (VerifiedTheorems.verifyTheorem VerifiedTheorems.thm_03_A03_eta,
                      VerifiedTheorems.verifyTheorem VerifiedTheorems.thm_03_A03_eta_equiv) of
                    (VerifiedTheorems.Verified _, VerifiedTheorems.Verified _) =>
-                     "<span class=\"ansi-bold-green\">\226\156\148 Mechanically Type-Checked (DependentTypeChecker.check; both expanded &amp; \206\183-reduced fst forms verified equal via refl)</span>"
+                     "<span class=\"ansi-bold-green\">Mechanically Type-Checked (DependentTypeChecker.check; both expanded &amp; \206\183-reduced fst forms verified equal via refl)</span>"
                  | _ => "<span class=\"ansi-bold-red\">FAILED: thm_A03 eta equivalence check</span>"
              else
-               "<span class=\"ansi-bold-green\">\226\156\148 Mechanically Type-Checked (DependentTypeChecker.check)</span>")
+               "<span class=\"ansi-bold-green\">Mechanically Type-Checked (DependentTypeChecker.check)</span>")
         | VerifiedTheorems.VerificationFailed {error, ...} => "<span class=\"ansi-bold-red\">FAILED: " ^ html_escape error ^ "</span>"
     val stmt_uni = term_to_unicode stmt
     val stmt_ansii = term_to_ansii stmt
