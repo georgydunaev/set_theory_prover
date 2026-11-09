@@ -157,7 +157,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, f"Poly/ML failed: {proc.stderr}")
         self.assertIn("HOL_UNIV_OK", proc.stdout)
         self.assertIn("UNIV_STORE_COUNT=19", proc.stdout)
-        self.assertIn("KERNEL_DEF_COUNT=16", proc.stdout)
+        self.assertIn("KERNEL_DEF_COUNT=28", proc.stdout)
         self.assertIn("KERNEL_REJECTIONS_OK", proc.stdout)
         for expected_kdef in [
             "DefUniversalClass",
@@ -176,6 +176,18 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             "DefGrothendieckUniverse",
             "DefSemiSingleton",
             "DefSemiSingletonSubclass",
+            "DefIsSet",
+            "DefClassEq",
+            "DefSingleton",
+            "DefBinaryUnion",
+            "DefBinaryInter",
+            "DefIsSingleton",
+            "DefFlat",
+            "DefFamily",
+            "DefClassFunction",
+            "DefInjective",
+            "DefFunction",
+            "DefSetValued",
         ]:
             self.assertIn(f"KDEF:{expected_kdef}", proc.stdout)
 

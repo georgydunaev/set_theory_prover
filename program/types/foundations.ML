@@ -6882,6 +6882,19 @@ fun example_SecondIncompleteness () = (
 
 val _ = PolyML.use "types/universe_definitions.ML";
 
+(** Conservative definitions certified and registered via KernelDefinitions :> KERNEL_DEFINITIONS: **)
+val singleton_def_entry_fm = singleton_def_fm;
+val binary_union_def_entry_fm = binunion_def_fm;
+val binary_inter_def_entry_fm = bininter_def_fm;
+val is_singleton_def_entry_fm = is_singleton_def_fm;
+val flat_def_entry_fm = flat_def_fm;
+val family_def_entry_fm = family_def_fm;
+val class_function_def_entry_fm = class_function_def_fm;
+val injective_def_entry_fm = injective_def_fm;
+val function_def_entry_fm = function_def_fm;
+val is_set_valued_def_entry_fm = set_valued_def_fm;
+
+
 
 
 

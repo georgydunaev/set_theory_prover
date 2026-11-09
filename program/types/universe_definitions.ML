@@ -620,3 +620,314 @@ val def_sss_cert : KernelDefinitions.def_cert =
 fun sss_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_sss_cert;
 
+(* 17. DefIsSet: forall (B:Class), (B set) <-> exists (x:Class), (B in x) *)
+val def_set_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "DefIsSet",
+      params = [LVariable_id vB],
+      extra_bound = [LVariable_id vx],
+      lhs = fn [B] => EInject (HP (TpSet B))
+             | _ => raise (excErr "DefIsSet: arity mismatch"),
+      rhs = fn [B] => (fn [LVariable_id x] =>
+        Exis (TyVariable_id (x, TClass))
+          (EInject (HP (TpIn (B, EVar x))))
+       | _ => raise (excErr "DefIsSet: extra_bound mismatch"))
+       | _ => raise (excErr "DefIsSet: params mismatch")
+    }
+  end;
+
+fun set_def_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_set_cert;
+
+(* 18. DefClassEq: forall (A:Class) (B:Class), (A = B) <-> ((A c= B) /\ (B c= A)) *)
+val def_classeq_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "DefClassEq",
+      params = [LVariable_id vA, LVariable_id vB],
+      extra_bound = [],
+      lhs = fn [A, B] => EInject (HP (TpEq (A, B)))
+             | _ => raise (excErr "DefClassEq: arity mismatch"),
+      rhs = fn [A, B] => (fn _ =>
+        EInject (HP (TpAnd (
+          EInject (HP (TpSub (A, B))),
+          EInject (HP (TpSub (B, A)))
+        )))
+       | _ => raise (excErr "DefClassEq: extra_bound mismatch"))
+       | _ => raise (excErr "DefClassEq: params mismatch")
+    }
+  end;
+
+fun classeq_def_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_classeq_cert;
+
+(* 19. DefSingleton: forall (a:Class), {a} = {x | x = a} *)
+val def_singleton_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "DefSingleton",
+      params = [LVariable_id va],
+      extra_bound = [LVariable_id vx],
+      lhs = fn [a] => EInject (HC (CpSingleton a))
+             | _ => raise (excErr "DefSingleton: arity mismatch"),
+      rhs = fn [a] => (fn [LVariable_id x] =>
+        EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
+          LVariable_id x,
+          EInject (HP (TpEq (EVar x, a)))
+        )))))
+       | _ => raise (excErr "DefSingleton: extra_bound mismatch"))
+       | _ => raise (excErr "DefSingleton: params mismatch")
+    }
+  end;
+
+fun singleton_def_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_singleton_cert;
+
+(* 20. DefBinaryUnion: forall (A:Class) (B:Class), (A u B) = {x | (x in A) \/ (x in B)} *)
+val def_binunion_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "DefBinaryUnion",
+      params = [LVariable_id vA, LVariable_id vB],
+      extra_bound = [LVariable_id vx],
+      lhs = fn [A, B] => EInject (HC (CpBinUnion (A, B)))
+             | _ => raise (excErr "DefBinaryUnion: arity mismatch"),
+      rhs = fn [A, B] => (fn [LVariable_id x] =>
+        EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
+          LVariable_id x,
+          EInject (HP (TpOr (
+            EInject (HP (TpIn (EVar x, A))),
+            EInject (HP (TpIn (EVar x, B)))
+          )))
+        )))))
+       | _ => raise (excErr "DefBinaryUnion: extra_bound mismatch"))
+       | _ => raise (excErr "DefBinaryUnion: params mismatch")
+    }
+  end;
+
+fun binunion_def_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_binunion_cert;
+
+(* 21. DefBinaryInter: forall (A:Class) (B:Class), (A n B) = {x | (x in A) /\ (x in B)} *)
+val def_bininter_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "DefBinaryInter",
+      params = [LVariable_id vA, LVariable_id vB],
+      extra_bound = [LVariable_id vx],
+      lhs = fn [A, B] => EInject (HC (CpBinInter (A, B)))
+             | _ => raise (excErr "DefBinaryInter: arity mismatch"),
+      rhs = fn [A, B] => (fn [LVariable_id x] =>
+        EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
+          LVariable_id x,
+          EInject (HP (TpAnd (
+            EInject (HP (TpIn (EVar x, A))),
+            EInject (HP (TpIn (EVar x, B)))
+          )))
+        )))))
+       | _ => raise (excErr "DefBinaryInter: extra_bound mismatch"))
+       | _ => raise (excErr "DefBinaryInter: params mismatch")
+    }
+  end;
+
+fun bininter_def_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_bininter_cert;
+
+(* 22. DefIsSingleton: forall (s:Class), (s singleton) <-> exists! (x:Class), (x in s) *)
+val def_is_singleton_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "DefIsSingleton",
+      params = [LVariable_id vs],
+      extra_bound = [LVariable_id vx],
+      lhs = fn [s] => EInject (HP (TpSingleton s))
+             | _ => raise (excErr "DefIsSingleton: arity mismatch"),
+      rhs = fn [s] => (fn [LVariable_id x] =>
+        EInject (HP (TpExisUniq (Fm_TyBound_id (TyBound_id (
+          TyVariable_id (x, TClass),
+          EInject (HP (TpIn (EVar x, s)))
+        )))))
+       | _ => raise (excErr "DefIsSingleton: extra_bound mismatch"))
+       | _ => raise (excErr "DefIsSingleton: params mismatch")
+    }
+  end;
+
+fun is_singleton_def_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_is_singleton_cert;
+
+(* 23. DefFlat: forall (A:Class), (A flat) <-> forall (x:Class), ((x in A) -> (x set)) *)
+val def_flat_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "DefFlat",
+      params = [LVariable_id vA],
+      extra_bound = [LVariable_id vx],
+      lhs = fn [A] => EInject (HP (TpFlat A))
+             | _ => raise (excErr "DefFlat: arity mismatch"),
+      rhs = fn [A] => (fn [LVariable_id x] =>
+        Fora (TyVariable_id (x, TClass))
+          (EInject (HP (TpImpl (
+            EInject (HP (TpIn (EVar x, A))),
+            EInject (HP (TpSet (EVar x)))
+          ))))
+       | _ => raise (excErr "DefFlat: extra_bound mismatch"))
+       | _ => raise (excErr "DefFlat: params mismatch")
+    }
+  end;
+
+fun flat_def_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_flat_cert;
+
+(* 24. DefFamily: forall (A:Class), (A family) <-> forall (x:Class), ((x in A) -> exists (y:Class), (x in y)) *)
+val def_family_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "DefFamily",
+      params = [LVariable_id vA],
+      extra_bound = [LVariable_id vx, LVariable_id vy],
+      lhs = fn [A] => EInject (HP (TpFamily A))
+             | _ => raise (excErr "DefFamily: arity mismatch"),
+      rhs = fn [A] => (fn [LVariable_id x, LVariable_id y] =>
+        Fora (TyVariable_id (x, TClass))
+          (EInject (HP (TpImpl (
+            EInject (HP (TpIn (EVar x, A))),
+            Exis (TyVariable_id (y, TClass))
+              (EInject (HP (TpIn (EVar x, EVar y))))
+          ))))
+       | _ => raise (excErr "DefFamily: extra_bound mismatch"))
+       | _ => raise (excErr "DefFamily: params mismatch")
+    }
+  end;
+
+fun family_def_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_family_cert;
+
+(* 25. DefClassFunction: forall (F:Class), (F class_function) <-> forall (x:Class) (y:Class) (z:Class),
+       (((x, y) in F /\ (x, z) in F) -> (y = z)) *)
+val def_class_function_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "DefClassFunction",
+      params = [LVariable_id vF],
+      extra_bound = [LVariable_id vx, LVariable_id vy, LVariable_id vz],
+      lhs = fn [F] => EInject (HP (TpClassFunc F))
+             | _ => raise (excErr "DefClassFunction: arity mismatch"),
+      rhs = fn [F] => (fn [LVariable_id x, LVariable_id y, LVariable_id z] =>
+        Fora (TyVariable_id (x, TClass))
+          (Fora (TyVariable_id (y, TClass))
+            (Fora (TyVariable_id (z, TClass))
+              (EInject (HP (TpImpl (
+                EInject (HP (TpAnd (
+                  EInject (HP (TpIn (EInject (HC (CpOPair (EVar x, EVar y))), F))),
+                  EInject (HP (TpIn (EInject (HC (CpOPair (EVar x, EVar z))), F)))
+                ))),
+                EInject (HP (TpEq (EVar y, EVar z)))
+              ))))))
+       | _ => raise (excErr "DefClassFunction: extra_bound mismatch"))
+       | _ => raise (excErr "DefClassFunction: params mismatch")
+    }
+  end;
+
+fun class_function_def_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_class_function_cert;
+
+(* 26. DefInjective: forall (F:Class), (F injective) <-> forall (x:Class) (y:Class) (z:Class),
+       (((x, z) in F /\ (y, z) in F) -> (x = y)) *)
+val def_injective_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "DefInjective",
+      params = [LVariable_id vF],
+      extra_bound = [LVariable_id vx, LVariable_id vy, LVariable_id vz],
+      lhs = fn [F] => EInject (HP (TpInjective F))
+             | _ => raise (excErr "DefInjective: arity mismatch"),
+      rhs = fn [F] => (fn [LVariable_id x, LVariable_id y, LVariable_id z] =>
+        Fora (TyVariable_id (x, TClass))
+          (Fora (TyVariable_id (y, TClass))
+            (Fora (TyVariable_id (z, TClass))
+              (EInject (HP (TpImpl (
+                EInject (HP (TpAnd (
+                  EInject (HP (TpIn (EInject (HC (CpOPair (EVar x, EVar z))), F))),
+                  EInject (HP (TpIn (EInject (HC (CpOPair (EVar y, EVar z))), F)))
+                ))),
+                EInject (HP (TpEq (EVar x, EVar y)))
+              ))))))
+       | _ => raise (excErr "DefInjective: extra_bound mismatch"))
+       | _ => raise (excErr "DefInjective: params mismatch")
+    }
+  end;
+
+fun injective_def_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_injective_cert;
+
+(* 27. DefFunction: forall (F:Class), (F func) <-> ((F class_function) /\ (F set)) *)
+val def_function_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "DefFunction",
+      params = [LVariable_id vF],
+      extra_bound = [],
+      lhs = fn [F] => EInject (HP (TpFunc F))
+             | _ => raise (excErr "DefFunction: arity mismatch"),
+      rhs = fn [F] => (fn _ =>
+        EInject (HP (TpAnd (
+          EInject (HP (TpClassFunc F)),
+          EInject (HP (TpSet F))
+        )))
+       | _ => raise (excErr "DefFunction: extra_bound mismatch"))
+       | _ => raise (excErr "DefFunction: params mismatch")
+    }
+  end;
+
+fun function_def_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_function_cert;
+
+(* 28. DefSetValued: forall (F:Class), (F set_valued) <-> forall (x:Class), ((x in dom(F)) -> (F(x) set)) *)
+val def_set_valued_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "DefSetValued",
+      params = [LVariable_id vF],
+      extra_bound = [LVariable_id vx],
+      lhs = fn [F] => EInject (HP (TpSetValued F))
+             | _ => raise (excErr "DefSetValued: arity mismatch"),
+      rhs = fn [F] => (fn [LVariable_id x] =>
+        Fora (TyVariable_id (x, TClass))
+          (EInject (HP (TpImpl (
+            EInject (HP (TpIn (EVar x, EInject (HC (CpDom F))))),
+            EInject (HP (TpSet (EInject (HC (CpValOf (F, EVar x))))))
+          ))))
+       | _ => raise (excErr "DefSetValued: extra_bound mismatch"))
+       | _ => raise (excErr "DefSetValued: params mismatch")
+    }
+  end;
+
+fun set_valued_def_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_set_valued_cert;
+
+

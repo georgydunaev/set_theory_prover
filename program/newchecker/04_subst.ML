@@ -1904,12 +1904,12 @@ fun
 
 fun
   Restr_Expression_simSubst  (ssz:simSubst.state) (tR:Restr.Expression) : Restr.Expression option =
-    (print_endl "WIP;Restr_Expression_simSubst"; SOME tR)
+    SOME tR
 ;
 
 fun
   Stmt_Expression_Expression_simSubst  (ssz:simSubst.state) (tS:Stmt.Expression.Expression) : Stmt.Expression.Expression option =
-    (print_endl ("WIP;Stmt_Expression_Expression_simSubst"); SOME tS)
+    SOME tS
 ;
 
 fun

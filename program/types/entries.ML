@@ -859,7 +859,7 @@ fun nat_num_models_entry () : Entry =
 
 fun classlist_entry () : Entry =
 {
-  field_title       = "General definition of lists of classes which applicable not only for sets, but for proper classes too(TBI)",
+  field_title       = "General definition of lists of classes which applicable not only for sets, but for proper classes too",
   field_yty         = YDef,
   field_data        = DShow (classlist_entry_show),
   field_opt_comment = NONE,

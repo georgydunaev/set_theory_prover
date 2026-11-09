@@ -221,13 +221,13 @@ fun liftNullary consta : Truth.Expression expression =
 fun liftUnaryTerm oper (tA:Truth.Expression expression) : Truth.Expression expression =
   case tA of
     EInject (HQuote fA) => EInject (HQuote (oper fA))
-  | _         => raise (excErr "WIP: liftUnaryTerm")
+  | _         => raise (excErr "liftUnaryTerm: expected HQuote truth expression")
 ;
 
 fun liftBinaryTerm oper (tA:Truth.Expression expression) (tB:Truth.Expression expression) : Truth.Expression expression =
   case (tA,tB) of
     (EInject (HQuote fA), EInject (HQuote fB)) => EInject (HQuote (oper fA fB))
-  | (_,_)                  => raise (excErr "WIP: liftBinaryTerm")
+  | (_,_)                  => raise (excErr "liftBinaryTerm: expected pair of HQuote truth expressions")
 ;
 (*
 fun ImplTerm (tA:Truth.Expression expression) (tB:Truth.Expression expression) : Truth.Expression expression = liftBinaryTerm Impl;
@@ -244,7 +244,7 @@ fun ExisTerm vty = liftUnaryTerm (Exis vty);
 fun Truth_Expression_Expression_subst (va:Large.Obj.Expression) (lvl:Nat.t) (xm:Variable) x =
   case x of
     EInject (HQuote fA) =>  Option.map (EInject o HQuote) (Truth_Expression_subst va lvl xm fA)
-  | _         => raise (excErr "WIP: Truth_Expression_Expression_subst")
+  | _         => raise (excErr "Truth_Expression_Expression_subst: expected HQuote truth expression")
 ;
 
 (** Rule: Implication Left **) (* kinda transitivity of implication *)

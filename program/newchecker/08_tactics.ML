@@ -831,7 +831,7 @@ datatype Entry_Sort =
     val _ = print_endl ("[x is a class variable]");
 **)
 
-datatype SideCond = (**WIP**)
+datatype SideCond =
   FFI      of (
                  Class.Expression.Expression 
                * Huge.Col.Expression
@@ -1033,7 +1033,7 @@ fun termIsOf_fu (et,evX) : string = (
   end
 );
 
-fun (**WIP**) SideCond_dStr (sc:SideCond) : string = (
+fun SideCond_dStr (sc:SideCond) : string = (
 let
   (**
   val FFI_str_tuple = ("t","X","x","phi")
