@@ -36,7 +36,7 @@ See also the top-level **[`../../variants/`](../../variants/README.md)** directo
 
 ## 2. Exploratory & Transpilation Prototypes
 - [`lambda_calculus_strings/`](./lambda_calculus_strings/): Untyped and simply-typed lambda calculus with string AST manipulation.
-- [`coq_rocq_transpiler/`](./coq_rocq_transpiler/): Experimental Rocq / Coq translator definitions.
+- [`coq_rocq_transpiler/`](./coq_rocq_transpiler/): Experimental Rocq translator definitions.
 - [`types/outdated_drafts/`](../types/outdated_drafts/): Early type theory drafts.
 
 ---

@@ -11,7 +11,7 @@ Metadata:
 
 1. Description & Mathematical Foundations
 --------------------------------------------------------------------------------
-Monograph comparing Obelisk, Lean 4, Coq, Isabelle, and Mizar across learning curve and foundations.
+Monograph comparing Obelisk, Lean 4, Rocq, Isabelle, and Mizar across learning curve and foundations.
 Conforms to Obelisk's vision: Standard ML / CakeML verified foundation,
 NBG Propositions-as-Types (compiling strictly to check correctness, not execute),
 and machine-checked mathematical rigor.

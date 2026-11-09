@@ -353,6 +353,7 @@ val utf8_operators : (string * string * string * string) list = [
   ("\226\134\170",      "symbols/emb.html", "Syntactic / semantic theory embedding arrow (Emb)", "\\hookrightarrow"),
   ("\240\157\159\153",  "symbols/unit-type.html", "Unit / Top type in Variant 2 (ASCII: Unit, LaTeX: 1 / top, Constructor: UUnit / TTop)", "\\mathbf{1}"),
   ("\240\157\159\152",  "symbols/void-type.html", "Void / Empty / Bottom type in Variant 2 (ASCII: Void, LaTeX: 0 / bottom, Constructor: UVoid / TBottom)", "\\mathbf{0}"),
+  ("\226\134\144\226\134\146", "symbols/iff-conn.html", "Logical bi-implication / equivalence connective on formulas (Variant 1: &lt;--&gt; / longleftrightarrow: leftarrow+rightarrow, Constructor: HP (TpIff ...))", "\\longleftrightarrow"),
   ("\226\159\183",      "symbols/iff-conn.html", "Logical bi-implication / equivalence connective on formulas (Variant 1: &lt;--&gt; / longleftrightarrow, Constructor: HP (TpIff ...))", "\\longleftrightarrow"),
   ("\226\128\148\226\134\146", "symbols/impl-conn.html", "Material implication connective on formulas (Variant 1: --&gt; / longrightarrow, Constructor: HP (TpImpl ...))", "\\longrightarrow"),
   ("-\226\134\146",     "symbols/impl-conn.html", "Material implication connective on formulas (Variant 1: --&gt; / longrightarrow, Constructor: HP (TpImpl ...))", "\\longrightarrow"),
@@ -912,7 +913,7 @@ fun unicode_op_to_ansii pat =
   else if pat = "\226\134\170" then "Emb"
   else if pat = "\240\157\159\153" then "Unit"
   else if pat = "\240\157\159\152" then "Void"
-  else if pat = "\226\159\183" orelse pat = "\226\135\148" then "<-->"
+  else if pat = "\226\134\144\226\134\146" orelse pat = "\226\159\183" orelse pat = "\226\135\148" then "<-->"
   else if pat = "\226\128\148\226\134\146" orelse pat = "-\226\134\146" orelse pat = "\226\159\182" orelse pat = "\226\135\146" then "-->"
   else if pat = "\226\134\148" then "<->"
   else if pat = "\226\134\146" then "->"
@@ -922,7 +923,7 @@ fun unicode_op_to_ansii pat =
   else if pat = "\226\136\168" then "\\/"
   else if pat = "\226\138\165" then "F"
   else if pat = "\226\138\164" then "T"
-  else if pat = "\226\136\128" then "forall "
+  else if pat = "\226\136\128" then "forall"
   else if pat = "\226\136\131" then "exists "
   else if pat = "\226\136\136" then "in"
   else if pat = "\226\136\137" then "notin"
@@ -978,6 +979,7 @@ val ansii_replacements : (string * string) list = [
   ("-\226\134\146", "-->"),
   ("\226\159\182", "-->"),
   ("\226\135\146", "-->"),
+  ("\226\134\144\226\134\146", "<-->"),
   ("\226\159\183", "<-->"),
   ("\226\135\148", "<-->"),
   ("\226\134\148", "<->"),
@@ -1022,7 +1024,7 @@ val ansii_replacements : (string * string) list = [
   ("\226\136\168", "\\/"),
   ("\226\138\165", "F"),
   ("\226\138\164", "T"),
-  ("\226\136\128", "forall "),
+  ("\226\136\128", "forall"),
   ("\226\136\131", "exists "),
   ("\226\136\136", "in"),
   ("\226\136\137", "notin"),

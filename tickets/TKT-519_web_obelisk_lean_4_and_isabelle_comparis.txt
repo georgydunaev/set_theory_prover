@@ -11,7 +11,7 @@ Metadata:
 
 1. Description & Mathematical Foundations
 --------------------------------------------------------------------------------
-Publish feature-by-feature comparison between Obelisk, Lean 4, Isabelle/ZF, and Coq/Rocq.
+Publish feature-by-feature comparison between Obelisk, Lean 4, Isabelle/ZF, and Rocq.
 Conforms to Obelisk's vision: Standard ML / CakeML verified foundation,
 NBG Propositions-as-Types (compiling strictly to check correctness, not execute),
 and machine-checked mathematical rigor.

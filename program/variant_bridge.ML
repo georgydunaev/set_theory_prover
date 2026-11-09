@@ -360,7 +360,7 @@ struct
     | (V1Unicode, V1FNeg a) => "(\194\172" ^ v1FmToStrategy st a ^ ")"
     | (V1Ascii, V1FNeg a) => "(~" ^ v1FmToStrategy st a ^ ")"
     | (V1Latex, V1FIff (a, b)) => "(" ^ v1FmToStrategy st a ^ " \\longleftrightarrow " ^ v1FmToStrategy st b ^ ")"
-    | (V1Unicode, V1FIff (a, b)) => "(" ^ v1FmToStrategy st a ^ " \226\159\183 " ^ v1FmToStrategy st b ^ ")"
+    | (V1Unicode, V1FIff (a, b)) => "(" ^ v1FmToStrategy st a ^ " \226\134\144\226\134\146 " ^ v1FmToStrategy st b ^ ")"
     | (V1Ascii, V1FIff (a, b)) => "(" ^ v1FmToStrategy st a ^ " <--> " ^ v1FmToStrategy st b ^ ")"
     | (V1Latex, V1FForall (x, ty, body)) => "(\\forall (" ^ x ^ ":" ^ v1TypeToString ty ^ "), " ^ v1FmToStrategy st body ^ ")"
     | (V1Unicode, V1FForall (x, ty, body)) => "(\226\136\128(" ^ x ^ ":" ^ v1TypeToString ty ^ "), " ^ v1FmToStrategy st body ^ ")"

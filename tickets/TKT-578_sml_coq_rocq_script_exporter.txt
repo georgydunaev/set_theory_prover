@@ -1,4 +1,4 @@
-TKT-578: Sml coq rocq script exporter
+TKT-578: Sml rocq script exporter
 ================================================================================
 Metadata:
   Project:     set_theory_prover
@@ -11,7 +11,7 @@ Metadata:
 
 1. Description & Mathematical Foundations
 --------------------------------------------------------------------------------
-Export verified Obelisk proofs to Coq/Rocq script format.
+Export verified Obelisk proofs to Rocq script format.
 Conforms to Obelisk's vision: Standard ML / CakeML verified foundation,
 NBG Propositions-as-Types (compiling strictly to check correctness, not execute),
 and machine-checked mathematical rigor.

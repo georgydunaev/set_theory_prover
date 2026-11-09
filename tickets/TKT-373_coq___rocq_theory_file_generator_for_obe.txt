@@ -1,4 +1,4 @@
-TKT-373: Coq / Rocq theory file generator for Obelisk standard library theorems
+TKT-373: Rocq theory file generator for Obelisk standard library theorems
 ================================================================================
 Metadata:
   Project:     set_theory_prover
@@ -11,7 +11,7 @@ Metadata:
 
 1. Description & Mathematical Foundations
 --------------------------------------------------------------------------------
-Coq / Rocq theory file generator for Obelisk standard library theorems.
+Rocq theory file generator for Obelisk standard library theorems.
 Establishes rigorous Morse-Kelley class theory sequent calculus rules,
 formal axioms, or automated deduction tools conforming to Dijkstra's machine-checked
 verification principles.

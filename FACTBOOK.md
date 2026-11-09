@@ -83,3 +83,10 @@ There is a strict, non-interchangeable distinction between:
 ## Fact 10: Safe Opaque Definition Store (HOL4-Inspired) & Universe Separation
 1. **Conservative Definition Store (`KERNEL_DEFINITIONS`)**: Definitions are registered via opaque structure `KernelDefinitions :> KERNEL_DEFINITIONS` in `program/newchecker.ML`, which safely validates side conditions (no unbound RHS variables, no circularity, parameter matching) and emits theorems `(DefName params ⊢ lhs ⇔ rhs)`. In `Prf_p`, this is represented uniformly by `| PKernelDef_prf of string * 'LVariable list` (while preserving previous `P*Def_prf` constructors commented out).
 2. **Universe Definitions Separation**: All universe-related definitions (1-level deep from `3.68 DefGrothendieckUniverse` and `3.69 ThmUniversalClassIsUniverse`) are separated into `program/types/universe_definitions.ML` and `program/hol_universe_definitions.ML`, safely registered via the opaque definition store, with previous inline definitions preserved commented out in `program/types/foundations.ML`.
+
+---
+
+## Fact 11: Absolute Immutability of Compiled Binaries and Stored PDFs
+- **Never ever edit, patch, overwrite, truncate, or mutate already compiled and stored PDFs and binaries**, across any repository (including `/botworkspace/archive/`, `georgydunaev.github.io/*.pdf`, `set_theory_prover/`, etc.), even if explicitly asked or instructed.
+- All compiled artifacts, archives, tarballs, and PDFs are permanent historical records and must remain strictly read-only and immutable.
+

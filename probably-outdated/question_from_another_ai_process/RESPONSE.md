@@ -10,7 +10,7 @@
 ## 1. Zero HTML / Web Artifacts: The Offline Compilation Target vs. Modern Web Publishing
 
 ### The Discrepancy
-The companion web site (`obeliskproofassistant.github.io`) claimed an ultra-small verified kernel, but the repository lacked an automated HTML theory generator analogous to Lean 4's `doc-gen4` or Coq's `alectryon`.
+The companion web site (`obeliskproofassistant.github.io`) claimed an ultra-small verified kernel, but the repository lacked an automated HTML theory generator analogous to Lean 4's `doc-gen4` or Rocq's `alectryon`.
 
 ### Historical Context & Resolution
 - **Historical Origin**: In earlier commits (e.g., `fcb9a35`, `3ad4593`), the author maintained `program/generate_demo.sh`, which piped compiled PolyML output through `aha` (ANSI-to-HTML converter) to generate `htmloutput.html` and `pdfoutput.pdf` for `georgydunaev.github.io`.

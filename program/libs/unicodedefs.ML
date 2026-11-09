@@ -418,8 +418,8 @@ val sImpl     = addws "\226\128\148\226\134\146"; (*—→*)
 (* Variant 2 ("for types" / function spaces): short rightwards arrow U+2192 (\rightarrow / ->) *)
 val sFuncArrow = addws "\226\134\146"; (*→*)
 val sTypeArrow = sFuncArrow;
-(* Variant 1 ("for formulas"): long left-right arrow U+27F7 (\longleftrightarrow / <-->) *)
-val sIff      = addws (addws "\226\159\183"); (*⟷*)
+(* Variant 1 ("for formulas"): leftarrow + rightarrow ←→ (\longleftrightarrow / <-->) to be visually long in Unicode fonts *)
+val sIff      = addws "\226\134\144\226\134\146"; (*←→*)
 (* Variant 2 ("for types"): short left-right arrow U+2194 (\leftrightarrow / <->) *)
 val sTypeIff  = addws "\226\134\148"; (*↔*)
 (* Variant 2 ("for types"): Unit type U+1D7D9 (\mathbf{1} / Unit) and Void type U+1D7D8 (\mathbf{0} / Void) *)
@@ -448,7 +448,7 @@ val v1FormulaSymbols = {
   top  = { latex = "\\top",                unicode = "\226\138\164", ascii = "T" },
   bot  = { latex = "\\bot",                unicode = "\226\138\165", ascii = "F" },
   impl = { latex = "\\longrightarrow",     unicode = "\226\128\148\226\134\146", ascii = "-->" },
-  iff  = { latex = "\\longleftrightarrow", unicode = "\226\159\183", ascii = "<-->" },
+  iff  = { latex = "\\longleftrightarrow", unicode = "\226\134\144\226\134\146", ascii = "<-->" },
   conj = { latex = "\\land",               unicode = "\226\136\167", ascii = "/\\" },
   disj = { latex = "\\lor",                unicode = "\226\136\168", ascii = "\\/" },
   neg  = { latex = "\\neg",                unicode = "\194\172",     ascii = "~" },

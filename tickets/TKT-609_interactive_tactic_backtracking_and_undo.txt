@@ -18,7 +18,7 @@ Domain: User Experience & Interactive Proof Ergonomics
 Component: set_theory_prover (obelisk_cli.py, program/lcf.ML, js/obelisk_repl.js)
 
 Context & Motivation:
-Interactive theorem proving requires exploration. Provers like Coq, Isabelle, and Lean maintain an undo history and proof tree stack allowing users to backtrack when a tactic tactic branch fails, try alternative tactics, and inspect subgoals at any prior step.
+Interactive theorem proving requires exploration. Provers like Rocq, Isabelle, and Lean maintain an undo history and proof tree stack allowing users to backtrack when a tactic tactic branch fails, try alternative tactics, and inspect subgoals at any prior step.
 Currently, the Obelisk interactive tactic engine executes sequentially and lacks a transactional undo stack.
 
 Specification & Implementation Plan:
