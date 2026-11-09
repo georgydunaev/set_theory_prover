@@ -204,6 +204,9 @@ struct
   fun UniverseDef (U': LVariable) : Thm = (UniverseDef_Stmt_Expression U', UniverseDef_prf U');
   **)
   fun UniverseDef (U': LVariable) : Thm = KernelDefByName "DefGrothendieckUniverse" [U'];
+  fun SemiSingletonDef (s': LVariable) (x': LVariable) (y': LVariable) : Thm = KernelDefByName "DefSemiSingleton" [s', x', y'];
+  fun SemiSingletonSubclassDef (s': LVariable) (A': LVariable) : Thm = KernelDefByName "DefSemiSingletonSubclass" [s', A'];
+  fun NatModelDef (M': LVariable) (n': LVariable) : Thm = KernelDefByName "DefNaturalNumberModels" [M', n'];
   fun VUniverseAx () : Thm = (VUniverseAx_Stmt_Expression (), VUniverseAx_prf ());
 
 
@@ -278,30 +281,23 @@ struct
     | PSubDef_prf (A,B,x) => SubDef_Stmt_Expression A B x
     | PPowDef_prf (v,K) => PowDef_Stmt_Expression v K  (* Pow K = Class v (Sub v K) *)
     | PKernelDef_prf (nm, vars) => KernelDefinitions.lookup_stmt nm vars
-    (** PREVIOUS:
-    | PUnivClassDef_prf x => UnivClassDef_Stmt_Expression x
-    **)
+    | PUnivClassDef_prf x => KernelDefinitions.lookup_stmt "DefUniversalClass" [x]
     | PLeftInSoundAx_prf (X,Y,Z) => LeftInSoundAx_Stmt_Expression X Y Z
     | PRightInSoundAx_prf (X,Y,W) => RightInSoundAx_Stmt_Expression X Y W
     | PHeredityAx_prf (A,B) => HeredityAx_Stmt_Expression A B
-    (** PREVIOUS:
-    | PTransDef_prf (A,B) => TransDef_Stmt_Expression A B
-    **)
+    | PTransDef_prf (A,B) => KernelDefinitions.lookup_stmt "DefTransitiveClass" [A, B]
     | PSizeLimAx_prf X => SizeLimAx_Stmt_Expression X
     | PCardLessOrderAx_prf (A,B) => CardLessOrderAx_Stmt_Expression A B
-    (** PREVIOUS:
-    | PHereditaryDef_prf (A,B,X) => HereditaryDef_Stmt_Expression A B X
-    | PPowerfulDef_prf (U,B) => PowerfulDef_Stmt_Expression U B
-    | PPairfulDef_prf (U,A,B) => PairfulDef_Stmt_Expression U A B
-    **)
+    | PHereditaryDef_prf (A,B,X) => KernelDefinitions.lookup_stmt "DefHereditaryClass" [A, B, X]
+    | PPowerfulDef_prf (U,B) => KernelDefinitions.lookup_stmt "DefPowerfulClass" [U, B]
+    | PPairfulDef_prf (U,A,B) => KernelDefinitions.lookup_stmt "DefPairfulClass" [U, A, B]
     | PPairSetAx_prf (A,B) => PairSetAx_Stmt_Expression A B
-    (** PREVIOUS:
-    | PTightDef_prf (U,B) => TightDef_Stmt_Expression U B
-    **)
+    | PTightDef_prf (U,B) => KernelDefinitions.lookup_stmt "DefTightClass" [U, B]
     | POmegaSetAx_prf => OmegaSetAx_Stmt_Expression ()
-    (** PREVIOUS:
-    | PUniverseDef_prf U => UniverseDef_Stmt_Expression U
-    **)
+    | PUniverseDef_prf U => KernelDefinitions.lookup_stmt "DefGrothendieckUniverse" [U]
+    | PSemiSingletonDef_prf (s,x,y) => KernelDefinitions.lookup_stmt "DefSemiSingleton" [s,x,y]
+    | PSemiSingletonSubclassDef_prf (s,A) => KernelDefinitions.lookup_stmt "DefSemiSingletonSubclass" [s,A]
+    | PNatModelDef_prf (M,n) => KernelDefinitions.lookup_stmt "DefNaturalNumberModels" [M,n]
     | PVUniverseAx_prf => VUniverseAx_Stmt_Expression ()
     
   ;
@@ -377,30 +373,23 @@ struct
     | PSubDef_prf (A,B,x) => SubDef A B x
     | PPowDef_prf (v,K) => PowDef v K  (* Pow K = Class v (Sub v K) *)
     | PKernelDef_prf (nm, vars) => KernelDefByName nm vars
-    (** PREVIOUS:
     | PUnivClassDef_prf x => UnivClassDef x
-    **)
     | PLeftInSoundAx_prf (X,Y,Z) => LeftInSoundAx X Y Z
     | PRightInSoundAx_prf (X,Y,W) => RightInSoundAx X Y W
     | PHeredityAx_prf (A,B) => HeredityAx A B
-    (** PREVIOUS:
     | PTransDef_prf (A,B) => TransDef A B
-    **)
     | PSizeLimAx_prf X => SizeLimAx X
     | PCardLessOrderAx_prf (A,B) => CardLessOrderAx A B
-    (** PREVIOUS:
     | PHereditaryDef_prf (A,B,X) => HereditaryDef A B X
     | PPowerfulDef_prf (U,B) => PowerfulDef U B
     | PPairfulDef_prf (U,A,B) => PairfulDef U A B
-    **)
     | PPairSetAx_prf (A,B) => PairSetAx A B
-    (** PREVIOUS:
     | PTightDef_prf (U,B) => TightDef U B
-    **)
     | POmegaSetAx_prf => OmegaSetAx ()
-    (** PREVIOUS:
     | PUniverseDef_prf U => UniverseDef U
-    **)
+    | PSemiSingletonDef_prf (s,x,y) => SemiSingletonDef s x y
+    | PSemiSingletonSubclassDef_prf (s,A) => SemiSingletonSubclassDef s A
+    | PNatModelDef_prf (M,n) => NatModelDef M n
     | PVUniverseAx_prf => VUniverseAx ()
   ;
 
@@ -461,30 +450,23 @@ struct
   | PSubDef_prf (A,B,x) => []
   | PPowDef_prf   (v,K) => []
   | PKernelDef_prf _ => []
-  (** PREVIOUS:
   | PUnivClassDef_prf _ => []
-  **)
   | PLeftInSoundAx_prf _ => []
   | PRightInSoundAx_prf _ => []
   | PHeredityAx_prf _ => []
-  (** PREVIOUS:
   | PTransDef_prf _ => []
-  **)
   | PSizeLimAx_prf _ => []
   | PCardLessOrderAx_prf _ => []
-  (** PREVIOUS:
   | PHereditaryDef_prf _ => []
   | PPowerfulDef_prf _ => []
   | PPairfulDef_prf _ => []
-  **)
   | PPairSetAx_prf _ => []
-  (** PREVIOUS:
   | PTightDef_prf _ => []
-  **)
   | POmegaSetAx_prf => []
-  (** PREVIOUS:
   | PUniverseDef_prf _ => []
-  **)
+  | PSemiSingletonDef_prf _ => []
+  | PSemiSingletonSubclassDef_prf _ => []
+  | PNatModelDef_prf _ => []
   | PVUniverseAx_prf => []
  );
 
@@ -742,30 +724,23 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | PSubDef_prf (A, B, x) => (SubDef A B x, [])
   | PPowDef_prf (v, K) => (PowDef v K, [])
   | PKernelDef_prf (nm, vars) => (KernelDefByName nm vars, [])
-  (** PREVIOUS:
   | PUnivClassDef_prf x => (UnivClassDef x, [])
-  **)
   | PLeftInSoundAx_prf (X, Y, Z) => (LeftInSoundAx X Y Z, [])
   | PRightInSoundAx_prf (X, Y, W) => (RightInSoundAx X Y W, [])
   | PHeredityAx_prf (A, B) => (HeredityAx A B, [])
-  (** PREVIOUS:
   | PTransDef_prf (A, B) => (TransDef A B, [])
-  **)
   | PSizeLimAx_prf X => (SizeLimAx X, [])
   | PCardLessOrderAx_prf (A, B) => (CardLessOrderAx A B, [])
-  (** PREVIOUS:
   | PHereditaryDef_prf (A, B, X) => (HereditaryDef A B X, [])
   | PPowerfulDef_prf (U, B) => (PowerfulDef U B, [])
   | PPairfulDef_prf (U, A, B) => (PairfulDef U A B, [])
-  **)
   | PPairSetAx_prf (A, B) => (PairSetAx A B, [])
-  (** PREVIOUS:
   | PTightDef_prf (U, B) => (TightDef U B, [])
-  **)
   | POmegaSetAx_prf => (OmegaSetAx (), [])
-  (** PREVIOUS:
   | PUniverseDef_prf U => (UniverseDef U, [])
-  **)
+  | PSemiSingletonDef_prf (s, x, y) => (SemiSingletonDef s x y, [])
+  | PSemiSingletonSubclassDef_prf (s, A) => (SemiSingletonSubclassDef s A, [])
+  | PNatModelDef_prf (M, n) => (NatModelDef M n, [])
   | PVUniverseAx_prf => (VUniverseAx (), [])
   | _ => raise (excErr "checkPlus _")
 ;
@@ -823,30 +798,23 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PKernelDef_prf (nm, _) =>
           if KernelDefinitions.is_registered nm then true
           else raise (excErr ("syntacticVerifyPass: unregistered kernel definition " ^ nm))
-      (** PREVIOUS:
       | PUnivClassDef_prf _ => true
-      **)
       | PLeftInSoundAx_prf _ => true
       | PRightInSoundAx_prf _ => true
       | PHeredityAx_prf _ => true
-      (** PREVIOUS:
       | PTransDef_prf _ => true
-      **)
       | PSizeLimAx_prf _ => true
       | PCardLessOrderAx_prf _ => true
-      (** PREVIOUS:
       | PHereditaryDef_prf _ => true
       | PPowerfulDef_prf _ => true
       | PPairfulDef_prf _ => true
-      **)
       | PPairSetAx_prf _ => true
-      (** PREVIOUS:
       | PTightDef_prf _ => true
-      **)
       | POmegaSetAx_prf => true
-      (** PREVIOUS:
       | PUniverseDef_prf _ => true
-      **)
+      | PSemiSingletonDef_prf _ => true
+      | PSemiSingletonSubclassDef_prf _ => true
+      | PNatModelDef_prf _ => true
       | PVUniverseAx_prf => true
       | _ => raise (excErr "syntacticVerifyPass: unrecognized Prf constructor");
 

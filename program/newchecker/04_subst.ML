@@ -302,7 +302,6 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
     | PSetDef_prf (B, x) => isLV B orelse isLV x
     | PPowDef_prf (v, K) =>
         isLV v orelse (Class.Expression.isFree ifz K)
-    (** PREVIOUS (replaced by PKernelDef_prf):
     | PUnivClassDef_prf x => isLV x
     | PTransDef_prf (A, B) => isLV A orelse isLV B
     | PHereditaryDef_prf (A, B, X) => isLV A orelse isLV B orelse isLV X
@@ -310,7 +309,9 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
     | PPairfulDef_prf (U, A, B) => isLV U orelse isLV A orelse isLV B
     | PTightDef_prf (U, B) => isLV U orelse isLV B
     | PUniverseDef_prf U => isLV U
-    **)
+    | PSemiSingletonDef_prf (s, x, y) => isLV s orelse isLV x orelse isLV y
+    | PSemiSingletonSubclassDef_prf (s, A) => isLV s orelse isLV A
+    | PNatModelDef_prf (M, n) => isLV M orelse isLV n
     | PKernelDef_prf (_, lvs) => List.exists isLV lvs
     | PLeftInSoundAx_prf (X, Y, Z) => isLV X orelse isLV Y orelse isLV Z
     | PRightInSoundAx_prf (X, Y, W) => isLV X orelse isLV Y orelse isLV W

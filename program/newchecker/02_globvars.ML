@@ -596,7 +596,6 @@ fun SubDef_prf A B x = Prf_id (PSubDef_prf (A,B,x));
 fun SetDef_prf B x   = Prf_id (PSetDef_prf (B,x));
 (* x.B should be a "constant function from Class.Expression to Class.Expression" *)
 fun PowDef_prf x B   = Prf_id (PPowDef_prf (x,B));
-(** PREVIOUS (replaced by single HOL4-inspired KernelDef_prf):
 fun UnivClassDef_prf x = Prf_id (PUnivClassDef_prf x);
 fun TransDef_prf A B = Prf_id (PTransDef_prf (A, B));
 fun HereditaryDef_prf A B X = Prf_id (PHereditaryDef_prf (A, B, X));
@@ -604,7 +603,9 @@ fun PowerfulDef_prf U B = Prf_id (PPowerfulDef_prf (U, B));
 fun PairfulDef_prf U A B = Prf_id (PPairfulDef_prf (U, A, B));
 fun TightDef_prf U B = Prf_id (PTightDef_prf (U, B));
 fun UniverseDef_prf U = Prf_id (PUniverseDef_prf U);
-**)
+fun SemiSingletonDef_prf s x y = Prf_id (PSemiSingletonDef_prf (s, x, y));
+fun SemiSingletonSubclassDef_prf s A = Prf_id (PSemiSingletonSubclassDef_prf (s, A));
+fun NatModelDef_prf M n = Prf_id (PNatModelDef_prf (M, n));
 fun KernelDef_prf nm vars = Prf_id (PKernelDef_prf (nm, vars));
 fun LeftInSoundAx_prf X Y Z = Prf_id (PLeftInSoundAx_prf (X, Y, Z));
 fun RightInSoundAx_prf X Y W = Prf_id (PRightInSoundAx_prf (X, Y, W));

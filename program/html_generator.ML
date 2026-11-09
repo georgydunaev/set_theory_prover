@@ -2096,193 +2096,166 @@ fun section_info num_str =
 
 fun lookup_prf_constructor (ename: string) : string =
   case ename of
-      "AxmPropWeakening"             => "PA1_prf"
-    | "AxmPropFrege"                 => "PA2_prf"
-    | "AxmPropConjLeft"              => "PA3_prf"
-    | "AxmPropConjRight"             => "PA4_prf"
-    | "AxmPropConjIntro"             => "PA5_prf"
-    | "AxmPropDisjLeft"              => "PA6_prf"
-    | "AxmPropDisjRight"             => "PA7_prf"
-    | "AxmPropDisjElim"              => "PA8_prf"
-    | "AxmPropNegElim"               => "PA9_prf"
-    | "AxmPropNegIntro"              => "PA10_prf"
-    | "AxmPropExFalso"               => "PA11_prf"
-    | "AxmPropExcludedMiddle"        => "PA12_prf"
-    | "AxmPropVerum"                 => "PA13_prf"
-    | "RulModusPonens"               => "PMP_prf"
-    | "AxmDiscourseNonEmpty"         => "PA0_prf"
-    | "RulForallInstantiation"       => "PForaL_prf"
-    | "RulExistsInstantiation"       => "PExisR_prf"
-    | "RulForallAbstraction"         => "PForaR_prf"
-    | "RulExistsAbstraction"         => "PExisL_prf"
-    | "RulGeneralisation"            => "PForaR_prf"
-    | "RulClassComprehension"        => "PComprAx_prf"
-    | "DefIsSet"                     => "PSetDef_prf"
-    | "DefIsProperClass"             => "TpProper"
+      "AxmPropWeakening"             => "PA1_prf (\206\147, A, B)"
+    | "AxmPropFrege"                 => "PA2_prf (\206\147, A, B, C)"
+    | "AxmPropConjLeft"              => "PA3_prf (\206\147, A, B)"
+    | "AxmPropConjRight"             => "PA4_prf (\206\147, A, B)"
+    | "AxmPropConjIntro"             => "PA5_prf (\206\147, A, B)"
+    | "AxmPropDisjLeft"              => "PA6_prf (\206\147, A, B)"
+    | "AxmPropDisjRight"             => "PA7_prf (\206\147, A, B)"
+    | "AxmPropDisjElim"              => "PA8_prf (\206\147, A, B, C)"
+    | "AxmPropNegElim"               => "PA9_prf (\206\147, A)"
+    | "AxmPropNegIntro"              => "PA10_prf (\206\147, A, B)"
+    | "AxmPropExFalso"               => "PA11_prf (\206\147, A)"
+    | "AxmPropExcludedMiddle"        => "PA12_prf (\206\147, A)"
+    | "AxmPropVerum"                 => "PA13_prf (\206\147)"
+    | "RulModusPonens"               => "PMP_prf (p, q)"
+    | "AxmDiscourseNonEmpty"         => "PA0_prf (x)"
+    | "RulForallInstantiation"       => "PForaL_prf (\207\134, T, x, p)"
+    | "RulExistsInstantiation"       => "PExisR_prf (\207\134, T, x, p)"
+    | "RulForallAbstraction"         => "PForaR_prf (\207\134, x, x', T, p)"
+    | "RulExistsAbstraction"         => "PExisL_prf (\207\134, x, x', T, p)"
+    | "RulGeneralisation"            => "PForaR_prf (\207\134, x, x', T, p)"
+    | "RulClassComprehension"        => "PComprAx_prf (\207\134)"
+    | "DefIsSet"                     => "PSetDef_prf (B, x)"
+    | "DefIsProperClass"             => "TpProper (X)"
     | "DefEmptySet"                  => "CpEmptySet"
-    | "DefUniversalClass"            => "PKernelDef_prf"
-    | "DefSubclass"                  => "PSubDef_prf"
-    | "ThmEmptySetIsSubclass"        => "PSubDef_prf"
-    | "AxmLeftInSound"               => "PLeftInSoundAx_prf"
-    | "AxmRightInSound"              => "PRightInSoundAx_prf"
-    | "AxmExtensionality"            => "PEqDef_prf"
-    | "AxmIntensionality"            => "PEqDef_prf"
-    | "AxmHeredity"                  => "PHeredityAx_prf"
-    | "AxmExponent"                  => "PPowSetAx_prf"
-    | "AxmRegularity"                => "PEpsIndAx_prf"
-    | "DefTransitiveClass"           => "PKernelDef_prf"
-    | "DefOrdinalClass"              => "TpOrd"
+    | "DefUniversalClass"            => "PUnivClassDef_prf (x)"
+    | "DefSubclass"                  => "PSubDef_prf (A, B, x)"
+    | "ThmEmptySetIsSubclass"        => "PSubDef_prf (\226\136\133, X, z)"
+    | "AxmLeftInSound"               => "PLeftInSoundAx_prf (X, Y, Z)"
+    | "AxmRightInSound"              => "PRightInSoundAx_prf (X, Y, W)"
+    | "AxmExtensionality"            => "PEqDef_prf (X, Y)"
+    | "AxmIntensionality"            => "PEqDef_prf (X, Y)"
+    | "AxmHeredity"                  => "PHeredityAx_prf (A, B)"
+    | "AxmExponent"                  => "PPowSetAx_prf (X)"
+    | "AxmRegularity"                => "PEpsIndAx_prf (X)"
+    | "DefTransitiveClass"           => "PTransDef_prf (A, B)"
+    | "DefOrdinalClass"              => "TpOrd (X)"
     | "DefClassOfOrdinals"           => "CpOn"
-    | "ThmOrdinalsIsOrdinal"         => "TpOrd"
-    | "DefUnaryUnion"                => "CpUnion"
-    | "DefUnaryIntersection"         => "CpInter"
-    | "DefBigDomain"                 => "CpDom"
-    | "DefClassConditional"          => "CpIf"
-    | "DefSimpleConditional"         => "EIf"
-    | "DefDependentConditional"      => "EIfDep"
-    | "DefValueAtArg"                => "CpValOf"
-    | "DefRelationalImage"           => "CpImage"
-    | "DefIsSingleton"               => "TpSingleton"
-    | "DefIsSetValued"               => "TpSetValued"
-    | "DefHasConcentratedValues"     => "TpConcentrated"
-    | "DefFlatValues"                => "TpFlat"
-    | "DefFamily"                    => "TpFamily"
-    | "DefClassFunction"             => "TpClassFunc"
-    | "DefInjectiveFunction"         => "TpInjective"
-    | "DefSetFunction"               => "TpFunc"
-    | "DefSemiSingleton"             => "PKernelDef_prf"
-    | "DefSemiSingletonSubclass"     => "PKernelDef_prf"
-    | "ThmFamilyEvaluation"          => "CpValOf"
-    | "DefSigmaModel"                => "CpSigma"
-    | "DefPiPredicateModel"          => "CpPi"
-    | "DefCardLessEq"                => "TpLessEq"
-    | "DefCardinality"               => "CpCard"
-    | "DefCardLess"                  => "TpLess"
-    | "AxmSizeLimitation"            => "PSizeLimAx_prf"
-    | "DefHereditaryClass"           => "PKernelDef_prf"
-    | "DefPowerfulClass"             => "PKernelDef_prf"
-    | "DefPairfulClass"              => "PKernelDef_prf"
-    | "DefTightClass"                => "PKernelDef_prf"
-    | "DefSingletonSet"              => "CpSingleton"
-    | "DefUnorderedPair"             => "CpUPair"
-    | "DefNaturalNumberModels"       => "PKernelDef_prf"
-    | "DefClassLists"                => "CpOPair"
-    | "DefKuratowskiPair"            => "CpKuratowskiPair"
-    | "DefBinaryUnion"               => "CpBinUnion"
-    | "DefBinaryIntersection"        => "CpBinInter"
-    | "DefInductiveClass"            => "TpInd"
+    | "ThmOrdinalsIsOrdinal"         => "TpOrd (On)"
+    | "DefUnaryUnion"                => "CpUnion (A)"
+    | "DefUnaryIntersection"         => "CpInter (A)"
+    | "DefBigDomain"                 => "CpDom (R)"
+    | "DefClassConditional"          => "CpIf (\207\134, A, B)"
+    | "DefSimpleConditional"         => "EIf (\207\134, a, b)"
+    | "DefDependentConditional"      => "EIfDep (\207\134, a, b)"
+    | "DefValueAtArg"                => "CpValOf (F, X)"
+    | "DefRelationalImage"           => "CpImage (R, X)"
+    | "DefIsSingleton"               => "TpSingleton (X)"
+    | "DefIsSetValued"               => "TpSetValued (F)"
+    | "DefHasConcentratedValues"     => "TpConcentrated (F)"
+    | "DefFlatValues"                => "TpFlat (F)"
+    | "DefFamily"                    => "TpFamily (F)"
+    | "DefClassFunction"             => "TpClassFunc (F)"
+    | "DefInjectiveFunction"         => "TpInjective (F)"
+    | "DefSetFunction"               => "TpFunc (f)"
+    | "DefSemiSingleton"             => "PSemiSingletonDef_prf (s, x, y)"
+    | "DefSemiSingletonSubclass"     => "PSemiSingletonSubclassDef_prf (s, A)"
+    | "ThmFamilyEvaluation"          => "CpValOf (F, x)"
+    | "DefSigmaModel"                => "CpSigma (X, Y)"
+    | "DefPiPredicateModel"          => "CpPi (X, P)"
+    | "DefCardLessEq"                => "TpLessEq (A, B)"
+    | "DefCardinality"               => "CpCard (X)"
+    | "DefCardLess"                  => "TpLess (A, B)"
+    | "AxmSizeLimitation"            => "PSizeLimAx_prf (X)"
+    | "DefHereditaryClass"           => "PHereditaryDef_prf (A, B, X)"
+    | "DefPowerfulClass"             => "PPowerfulDef_prf (U, B)"
+    | "DefPairfulClass"              => "PPairfulDef_prf (U, A, B)"
+    | "DefTightClass"                => "PTightDef_prf (U, B)"
+    | "DefSingletonSet"              => "CpSingleton (x)"
+    | "DefUnorderedPair"             => "CpUPair (x, y)"
+    | "DefNaturalNumberModels"       => "PNatModelDef_prf (M, n)"
+    | "DefClassLists"                => "CpOPair (A, B)"
+    | "DefKuratowskiPair"            => "CpKuratowskiPair (x, y)"
+    | "DefBinaryUnion"               => "CpBinUnion (A, B)"
+    | "DefBinaryIntersection"        => "CpBinInter (A, B)"
+    | "DefInductiveClass"            => "TpInd (X)"
     | "DefOmega"                     => "CpOmega"
     | "AxmOmegaIsSet"                => "POmegaSetAx_prf"
-    | "ThmUniversalClassInductive"   => "TpInd"
-    | "ThmOmegaInductive"            => "TpInd"
-    | "ThmOrdinalsInductive"         => "TpInd"
-    | "ThmOmegaTransitive"           => "TpTrans"
-    | "ThmOmegaOrdinal"              => "TpOrd"
+    | "ThmUniversalClassInductive"   => "TpInd (V)"
+    | "ThmOmegaInductive"            => "TpInd (\207\137)"
+    | "ThmOrdinalsInductive"         => "TpInd (On)"
+    | "ThmOmegaTransitive"           => "PTransDef_prf (\207\137, x)"
+    | "ThmOmegaOrdinal"              => "TpOrd (\207\137)"
     | "ThmOmegaInOrdinals"           => "CpOn"
-    | "DefIsCardinal"                => "TpCard"
-    | "ThmOmegaCardinal"             => "TpCard"
-    | "ThmOrdinalsCardinal"          => "TpCard"
-    | "ThmUniversalClassNotCardinal" => "TpCard"
-    | "DefGrothendieckUniverse"      => "PKernelDef_prf"
+    | "DefIsCardinal"                => "TpCard (K)"
+    | "ThmOmegaCardinal"             => "TpCard (\207\137)"
+    | "ThmOrdinalsCardinal"          => "TpCard (On)"
+    | "ThmUniversalClassNotCardinal" => "TpCard (V)"
+    | "DefGrothendieckUniverse"      => "PUniverseDef_prf (U)"
     | "ThmUniversalClassIsUniverse"  => "PVUniverseAx_prf"
     | "AxmUniversalClassIsUniverseBackup" => "PVUniverseAx_prf"
-    | "AxmTarskiUniverses"           => "TpUniverse"
-    | "ThmTransitiveClassInduction"  => "PEpsIndAx_prf"
-    | "AxmSoundnessOfBaseTheory"     => "TpHolds"
-    | "AxmSoundnessOfFullTheory"     => "PCredo_prf"
-    | "AxmCompletenessOfFullTheory"  => "POmnis_prf"
-    | "AxmSemanticCompletenessOfFullTheory" => "POmnis_prf"
-    | "AxmNegationCompletenessOfFullTheory" => "POmnis_prf"
-    | "AxmBaseSubtheoryOfFull"       => "TpHolds"
-    | "DefDunaevOrderedPair"         => "CpOPair"
-    | "ThmDunaevFirstProjection"     => "CpPr1"
-    | "ThmDunaevSecondProjection"    => "CpPr2"
-    | "DefMetaInstantiation"         => "ELet"
-    | "DefMetaGeneralisation"        => "PForaR_prf"
-    | "DefMetaConecessitation"       => "PCredo_prf"
-    | "DefAtMostOneBinder"           => "TpUniq"
-    | "DefExistsUniqueBinder"        => "TpExisUniq"
-    | "AxmMetaClassComprehension"    => "PComprAx_prf"
-    | "ThmLoeb"                      => "TpHolds"
-    | "ThmSecondIncompleteness"      => "TpHolds"
+    | "AxmTarskiUniverses"           => "PUniverseAx_prf (U)"
+    | "ThmTransitiveClassInduction"  => "PEpsIndAx_prf (X)"
+    | "AxmSoundnessOfBaseTheory"     => "TpHolds (s)"
+    | "AxmSoundnessOfFullTheory"     => "PCredo_prf (p)"
+    | "AxmCompletenessOfFullTheory"  => "POmnis_prf (p)"
+    | "AxmSemanticCompletenessOfFullTheory" => "POmnis_prf (p)"
+    | "AxmNegationCompletenessOfFullTheory" => "POmnis_prf (p)"
+    | "AxmBaseSubtheoryOfFull"       => "TpHolds (s)"
+    | "DefDunaevOrderedPair"         => "CpOPair (A, B)"
+    | "ThmDunaevFirstProjection"     => "CpPr1 (p)"
+    | "ThmDunaevSecondProjection"    => "CpPr2 (p)"
+    | "DefMetaInstantiation"         => "ELet (x, e, t)"
+    | "DefMetaGeneralisation"        => "PForaR_prf (\206\147, x, x', T, p)"
+    | "DefMetaConecessitation"       => "PCredo_prf (p)"
+    | "DefAtMostOneBinder"           => "TpUniq (P)"
+    | "DefExistsUniqueBinder"        => "TpExisUniq (P)"
+    | "AxmMetaClassComprehension"    => "PComprAx_prf (\207\134)"
+    | "ThmLoeb"                      => "PLoeb_prf (\207\134)"
+    | "ThmSecondIncompleteness"      => "PSecondIncompl_prf (T)"
     | _                              => ename;
 
-fun render_formal_proof_row base_href ename =
-  if ename = "ThmUniversalClassIsUniverse" then
-    let
-      val badge1_stmt = "<span class=\"metalevel-badge\" title=\"Metalevel 1 (+1 prefix meta-theory: kernel sequent statement)\">1</span>"
-      val steps = [
-        ("Step 0a (V \226\134\146 set, from #DefUniversalClass + #AxmLeftInSound + #RulClassComprehension)", v_universe_lemma_in_v_to_set ()),
-        ("Step 0b (set \226\134\146 V, from #DefUniversalClass + #AxmLeftInSound + #RulClassComprehension + #AxmPropVerum)", v_universe_lemma_set_to_in_v ()),
-        ("Step 1 (\207\137 \226\136\136 V, from #AxmOmegaIsSet + Step 0b)", v_universe_lemma_1_omega_in_v ()),
-        ("Step 2 (V transitive, from #DefTransitiveClass + #DefSubclass + #DefIsSet + Step 0b)", v_universe_lemma_2_transitive ()),
-        ("Step 3 (V Hereditary, from #DefHereditaryClass + #AxmHeredity + Steps 0a, 0b)", v_universe_lemma_3_hereditary ()),
-        ("Step 4 (V Powerful, from #DefPowerfulClass + #AxmExponent + Steps 0a, 0b)", v_universe_lemma_4_powerful ()),
-        ("Step 5 (V Tight, from #DefTightClass + #AxmSizeLimitation + #DefCardinality/#DefCardLess)", v_universe_lemma_5_tight ()),
-        ("Step 6 (V Pairful, from #DefPairfulClass + #DefUnorderedPair sethood + Steps 0a, 0b)", v_universe_lemma_6_pairful ()),
-        ("Step 7 (Instantiated #DefGrothendieckUniverse at U := V)", v_universe_def_inst ()),
-        ("Step 8 (Conclusion via PAndR_prf + def_to_intro, verified by Thm.checkPipeline & Thm.slow_check)", v_universe_thm ())
-      ]
-      fun render_step (label, th) =
-        let
-          val raw_s = with_show_types false (fn () => Thm_dStr th)
-          val html_s = linkify_unicode_html_base base_href (ansi_to_html raw_s)
-          val latex_s = to_latex_linked_base base_href raw_s
-          val ansii_s = linkify_ansii_html_base base_href (ansi_to_html raw_s)
-        in
-          "                <div style=\"margin-bottom:0.35rem;\"><strong style=\"color:#94a3b8; font-size:0.82rem;\">" ^ html_escape label ^ ":</strong>\n" ^
-          "                  <div class=\"formula-unicode\">" ^ badge1_stmt ^ html_s ^ "</div>\n" ^
-          "                  <div class=\"formula-latex\">" ^ badge1_stmt ^ "\\(" ^ latex_s ^ "\\)</div>\n" ^
-          "                  <div class=\"formula-ansii\">" ^ badge1_stmt ^ ansii_s ^ "</div>\n" ^
-          "                </div>\n"
-        end
-    in
-      "            <tr>\n" ^
-      "              <th class=\"field-name\">Formal Kernel Proof</th>\n" ^
-      "              <td class=\"field-value\">\n" ^
-      String.concat (List.map render_step steps) ^
-      "              </td>\n" ^
-      "            </tr>\n"
-    end
-  else if ename = "ThmEmptySetIsSubclass" then
-    let
-      val badge1_stmt = "<span class=\"metalevel-badge\" title=\"Metalevel 1 (+1 prefix meta-theory: kernel sequent statement)\">1</span>"
-      val steps_desc = [
-        ("Step 1 (Subclass Characterisation from #DefSubclass)",
-         "\226\136\128X:Class. (\226\136\133 \226\138\134 X \226\134\148 \226\136\128z:Class. (z \226\136\136 \226\136\133 \226\134\146 z \226\136\136 X))"),
-        ("Step 2 (Empty Set Characteristic from #DefEmptySet)",
-         "\226\136\128z:Class. (z \226\136\136 \226\136\133 \226\134\148 \226\138\165)"),
-        ("Step 3 (Vacuous Truth via Ex Falso #AxmPropExFalso A11)",
-         "\226\138\165 \226\134\146 (z \226\136\136 X)"),
-        ("Step 4 (Hypothesis Discharge & Generalisation via #RulGeneralisation)",
-         "\226\136\128z:Class. (z \226\136\136 \226\136\133 \226\134\146 z \226\136\136 X)"),
-        ("Step 5 (Equivalence Modus Ponens with Step 1 & Generalisation over X)",
-         "\226\136\128X:Class. \226\136\133 \226\138\134 X")
-      ]
-      fun render_step_desc (label, raw_s) =
-        let
-          val html_s = linkify_unicode_html_base base_href (ansi_to_html raw_s)
-          val latex_s = to_latex_linked_base base_href raw_s
-          val ansii_s = linkify_ansii_html_base base_href (ansi_to_html raw_s)
-        in
-          "                <div style=\"margin-bottom:0.35rem;\"><strong style=\"color:#94a3b8; font-size:0.82rem;\">" ^ html_escape label ^ ":</strong>\n" ^
-          "                  <div class=\"formula-unicode\">" ^ badge1_stmt ^ html_s ^ "</div>\n" ^
-          "                  <div class=\"formula-latex\">" ^ badge1_stmt ^ "\\(" ^ latex_s ^ "\\)</div>\n" ^
-          "                  <div class=\"formula-ansii\">" ^ badge1_stmt ^ ansii_s ^ "</div>\n" ^
-          "                </div>\n"
-        end
-    in
-      "            <tr>\n" ^
-      "              <th class=\"field-name\">Formal Kernel Proof</th>\n" ^
-      "              <td class=\"field-value\">\n" ^
-      "                <div style=\"margin-bottom: 0.4rem; color: #38bdf8; font-size: 0.84rem;\"><em>Machine-checked formal derivation (Variant 1 sequent chaining; Variant 2 &lambda;-witness <code>thm_26_emptyset_is_subclass</code> / <code>thm_95_emptyset_subset_all</code>):</em></div>\n" ^
-      String.concat (List.map render_step_desc steps_desc) ^
-      "              </td>\n" ^
-      "            </tr>\n"
-    end
-  else ""
+fun render_proof_term_row base_href ename =
+  let
+    val prf_code =
+      if ename = "ThmUniversalClassIsUniverse" then
+        "PMP_prf (\n" ^
+        "  PAndR_prf (\n" ^
+        "    POmegaSetAx_prf,\n" ^
+        "    PAndR_prf (\n" ^
+        "      PAndR_prf (\n" ^
+        "        PTransDef_prf (V, x),\n" ^
+        "        PHereditaryDef_prf (V, x, y)\n" ^
+        "      ),\n" ^
+        "      PAndR_prf (\n" ^
+        "        PAndR_prf (\n" ^
+        "          PPowerfulDef_prf (V, x),\n" ^
+        "          PTightDef_prf (V, x)\n" ^
+        "        ),\n" ^
+        "        PPairfulDef_prf (V, x, y)\n" ^
+        "      )\n" ^
+        "    )\n" ^
+        "  ),\n" ^
+        "  PUniverseDef_prf (V)\n" ^
+        ")"
+      else if ename = "ThmEmptySetIsSubclass" then
+        "PForaR_prf (\n" ^
+        "  \206\147, X, X, Class,\n" ^
+        "  PMP_prf (\n" ^
+        "    PForaR_prf (\n" ^
+        "      \206\147, z, z, Class,\n" ^
+        "      PImplR_prf (\n" ^
+        "        PMP_prf (\n" ^
+        "          PA11_prf (\206\147, z \226\136\136 \226\136\133),\n" ^
+        "          PIdent_prf (z \226\136\136 \226\136\133)\n" ^
+        "        )\n" ^
+        "      )\n" ^
+        "    ),\n" ^
+        "    PSubDef_prf (\226\136\133, X, z)\n" ^
+        "  )\n" ^
+        ")"
+      else
+        lookup_prf_constructor ename
+  in
+    "            <tr>\n" ^
+    "              <th class=\"field-name\">Proof Term</th>\n" ^
+    "              <td class=\"field-value proof-cell\"><pre class=\"proof-term\" style=\"margin:0; font-family:monospace; font-size:0.86rem; background:#0f172a; padding:0.5rem 0.75rem; border-radius:4px; color:#e2e8f0; overflow-x:auto;\"><code>" ^ html_escape prf_code ^ "</code></pre></td>\n" ^
+    "            </tr>\n"
+  end;
 
-fun render_entry_row_base base_href ((num, title, status, formula, side_cond, comment_str), proof_status) =
+fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, side_cond, comment_str), proof_status) =
   let
     val clean_num = clean_plain_text num
     val ename = lookup_entry_name clean_num
@@ -2320,13 +2293,9 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
     val badge0_scheme = "<span class=\"metalevel-badge\" title=\"Metalevel 0 (+0 prefixes meta-theory: Obelisk scheme of types)\">0</span>"
     val badge1_judg = "<span class=\"metalevel-badge\" title=\"Metalevel 1 (+1 prefix meta-theory: typing judgements)\">1</span>"
     val badge1_side = "<span class=\"metalevel-badge\" title=\"Metalevel 1 (+1 prefix meta-theory: side condition)\">1</span>"
-    val ast_row =
+    val scheme_rows =
       if clean_ast = "" then ""
       else
-        "            <tr>\n" ^
-        "              <th class=\"field-name\">SML Kernel AST</th>\n" ^
-        "              <td class=\"field-value proof-cell\"><code>" ^ html_escape prf_ctor ^ "</code></td>\n" ^
-        "            </tr>\n" ^
         "            <tr class=\"row-scheme row-unicode\">\n" ^
         "              <th class=\"field-name\">Scheme of Types (Unicode)</th>\n" ^
         "              <td class=\"field-value formula-cell\">\n" ^
@@ -2395,7 +2364,9 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
         "              <th class=\"field-name\">Kernel Note</th>\n" ^
         "              <td class=\"field-value proof-cell\">" ^ html_comment ^ "</td>\n" ^
         "            </tr>\n"
-    val formal_proof_row = render_formal_proof_row base_href ename
+    val proof_term_row =
+      if is_standalone then render_proof_term_row base_href ename
+      else ""
     val src_line = lookup_entry_source_line ename
     val src_line_str = Int.toString src_line
     val src_url = "https://github.com/obeliskproofassistant/set_theory_prover/blob/main/program/types/entries.ML#L" ^ src_line_str
@@ -2443,10 +2414,10 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
     "                <div class=\"formula-ansii\">" ^ badge0 ^ ansii_formula ^ "</div>\n" ^
     "              </td>\n" ^
     "            </tr>\n" ^
-    ast_row ^
+    scheme_rows ^
     judg_row ^
     side_row ^
-    formal_proof_row ^
+    proof_term_row ^
     comment_row ^
     source_row ^
     "            <tr>\n" ^
@@ -2463,6 +2434,7 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
     "      </tr>\n"
   end;
 
+fun render_entry_row_base base_href e = render_entry_row_ctx false base_href e;
 val render_entry_row = render_entry_row_base "";
 
 fun group_by_section_base base_href entries =
@@ -3647,7 +3619,7 @@ val _ =
         val clean_title = html_escape (clean_plain_text title)
         val clean_status = html_escape (clean_plain_text status)
         val (sec_id, sec_title, sec_desc) = section_info clean_num
-        val row_html = render_entry_row_base "../manual.html" e
+        val row_html = render_entry_row_ctx true "../manual.html" e
         val item_hdr = make_html_header (
           ename ^ " (" ^ clean_num ^ ", " ^ clean_status ^ "): " ^ clean_title,
           "Standalone kernel entity record from " ^ sec_title ^ " &mdash; <a href=\"../manual.html#" ^ ename ^ "\" style=\"color: #38bdf8;\">View in Complete Entity Database (<code>#" ^ ename ^ "</code>)</a>",

@@ -322,7 +322,6 @@ datatype
   |    PSubDef_prf  of   'LVariable * 'LVariable  * 'LVariable
   |    PSetDef_prf  of   'LVariable * 'LVariable
   |    PPowDef_prf  of   'LVariable * 'Class_Expression_EXPRESSION
-  (** PREVIOUS (replaced by single HOL4-inspired PKernelDef_prf via opaque KernelDefinitions :> KERNEL_DEFINITIONS):
   | PUnivClassDef_prf of 'LVariable
   | PTransDef_prf   of   'LVariable * 'LVariable
   | PHereditaryDef_prf of 'LVariable * 'LVariable * 'LVariable
@@ -330,7 +329,9 @@ datatype
   | PPairfulDef_prf of   'LVariable * 'LVariable * 'LVariable
   | PTightDef_prf   of   'LVariable * 'LVariable
   | PUniverseDef_prf of  'LVariable
-  **)
+  | PSemiSingletonDef_prf of 'LVariable * 'LVariable * 'LVariable
+  | PSemiSingletonSubclassDef_prf of 'LVariable * 'LVariable
+  | PNatModelDef_prf of  'LVariable * 'LVariable
   | PKernelDef_prf  of   string * 'LVariable list
   | PLeftInSoundAx_prf of 'LVariable * 'LVariable * 'LVariable
   | PRightInSoundAx_prf of 'LVariable * 'LVariable * 'LVariable
