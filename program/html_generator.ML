@@ -1501,6 +1501,19 @@ fun with_show_types (flag: bool) (f: unit -> string) : string =
 (* Typing colons (p:Bool), (A:Type), (C:Class) must always be rendered as ':' and never replaced by membership *)
 fun wrap_binder_colons s = s;
 
+(* If a side condition is trivial (true / \Top / top / T), it is a direct equivalent
+   of an absent side condition, so it may not be displayed across ANSII, Unicode, LaTeX. *)
+val doNotDisplayTrivialSideConditions = ref true;
+
+fun is_trivial_side_condition (sc: string) : bool =
+  let
+    val s = String.concat (String.tokens (fn c => c = #" " orelse c = #"\t" orelse c = #"\n" orelse c = #"\r") (clean_plain_text sc))
+  in
+    s = "" orelse s = "\226\138\164" orelse s = "true" orelse s = "True" orelse s = "TRUE"
+    orelse s = "Top" orelse s = "top" orelse s = "TOP" orelse s = "T"
+    orelse s = "\\top" orelse s = "\\Top"
+  end;
+
 (* Algorithmically separate Typing Judgements [(x:Name), (phi:Fm)] from Propositional Side Conditions *)
 fun extract_rule_judgements_and_side (rname: string, scl: SideCond list) : (string * string) =
   let
@@ -2312,8 +2325,9 @@ fun render_entry_row_base base_href ((num, title, status, formula, side_cond, co
         "                <div class=\"formula-ansii judgements\">" ^ badge1_judg ^ ansii_judg ^ "</div>\n" ^
         "              </td>\n" ^
         "            </tr>\n"
+    val hide_side = !doNotDisplayTrivialSideConditions andalso is_trivial_side_condition side_cond
     val side_row =
-      if clean_side = "" then ""
+      if clean_side = "" orelse hide_side then ""
       else
         "            <tr class=\"row-unicode\">\n" ^
         "              <th class=\"field-name\">Side Condition (Unicode)</th>\n" ^
@@ -2968,6 +2982,7 @@ fun render_plain_text_entry ((num, title, status, formula, side_cond, comment_st
     val c_side = clean_plain_text side_cond
     val c_comment = clean_plain_text comment_str
     val c_proof = clean_plain_text proof_status
+    val hide_side = !doNotDisplayTrivialSideConditions andalso is_trivial_side_condition side_cond
   in
     "[" ^ c_num ^ " / " ^ ename ^ "] " ^ c_title ^ " (" ^ c_status ^ ")\n" ^
     "  Name:            " ^ ename ^ "\n" ^
@@ -2975,7 +2990,7 @@ fun render_plain_text_entry ((num, title, status, formula, side_cond, comment_st
     "  SML Kernel AST:  " ^ lookup_prf_constructor ename ^ "\n" ^
     "  Scheme of Types: " ^ c_ast ^ "\n" ^
     (if c_judg = "" then "" else "  Judgements [1]:  " ^ c_judg ^ "\n") ^
-    (if c_side = "" then "" else "  Side Cond [1]:   " ^ c_side ^ "\n") ^
+    (if c_side = "" orelse hide_side then "" else "  Side Cond [1]:   " ^ c_side ^ "\n") ^
     (if c_comment = "" then "" else "  Kernel Note:     " ^ c_comment ^ "\n") ^
     "  Verification:    " ^ c_proof ^ "\n\n"
   end;

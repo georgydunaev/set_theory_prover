@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 tests/test_true_vs_false_mk_statements.py — Definitive Curry-Howard / HOL4-Style
-Verification Suite for Provable Theorems vs. Unprovable Propositions in the Obelisk Compiler.
+Verification Suite for Theorems vs. Unprovable Propositions in the Obelisk Compiler.
 
 Verifies the core mathematical principle mandated by the user:
   1. Formulas of MK/NBG are TYPES (`NBGCompiler.Type`). Defining a formula
@@ -11,7 +11,7 @@ Verifies the core mathematical principle mandated by the user:
      set of kernel primitives (`fn`, `Lam`, `tapp`, `pack`, `unpack`, `pair`,
      `fst`, `snd`, `inl`, `inr`, `case`, `abort`, `dne`, `lem`, `refl`, `sym`,
      `trans`, `rewrite`, `compr`, `ext`, `heredity`, `dunaev_proj`).
-  3. Provable MK/NBG theorems have valid proof terms that compile deterministically.
+  3. Theorems have valid proof terms that compile deterministically.
   4. Unprovable / refutable (syntactically well-formed) formulas CANNOT be inhabited:
      any candidate bogus proof term is algorithmically and deterministically
      rejected by the compiler.
