@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """
 tests/test_true_vs_false_mk_statements.py — Definitive Curry-Howard / HOL4-Style
-Verification Suite for True vs. False MK/NBG Statements in the Obelisk Compiler.
+Verification Suite for Provable Theorems vs. Unprovable Propositions in the Obelisk Compiler.
 
 Verifies the core mathematical principle mandated by the user:
   1. Formulas of MK/NBG are TYPES (`NBGCompiler.Type`). Defining a formula
      (`formula F = ...;`) only defines a well-formed type (even if the formula is
-     mathematically false) — it NEVER proves the formula.
+     not valid or unprovable) — it NEVER proves the formula.
   2. Proofs are TERMS (`NBGCompiler.Expr`) constructed strictly from the closed
      set of kernel primitives (`fn`, `Lam`, `tapp`, `pack`, `unpack`, `pair`,
      `fst`, `snd`, `inl`, `inr`, `case`, `abort`, `dne`, `lem`, `refl`, `sym`,
      `trans`, `rewrite`, `compr`, `ext`, `heredity`, `dunaev_proj`).
-  3. True MK/NBG statements have valid proof terms that compile deterministically.
-  4. False (but syntactically well-formed) MK/NBG statements CANNOT be inhabited:
+  3. Provable MK/NBG theorems have valid proof terms that compile deterministically.
+  4. Unprovable / refutable (syntactically well-formed) formulas CANNOT be inhabited:
      any candidate bogus proof term is algorithmically and deterministically
      rejected by the compiler.
 
@@ -71,7 +71,7 @@ val _ = case res of
 
 class TestTrueVsFalseMKStatements(unittest.TestCase):
     def test_01_true_mk_nbg_statements_compile_successfully(self):
-        """True MK/NBG theorems written using kernel primitives compile cleanly."""
+        """Provable MK/NBG theorems written using kernel primitives compile cleanly."""
         src = """
         theory NBG_Predicative;
 
@@ -103,7 +103,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
           Lam (z:Class) => fst(compr(x. forall Y:Class. x in Y -> x in Y, z));
         """
         ok, out = compile_surface_in_polyml(src)
-        self.assertTrue(ok, f"Expected true MK/NBG theorems to compile, got:\n{out}")
+        self.assertTrue(ok, f"Expected provable MK/NBG theorems to compile, got:\n{out}")
         self.assertIn("COMPILE_OK:4", out)
 
     def test_02_formula_definition_is_not_a_proof_term(self):
@@ -118,7 +118,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         self.assertIn("Cannot use formula definition 'FalseClaim", out)
 
     def test_03_reject_false_russell_class_packed_as_set(self):
-        """False statement: exists y:Set. y = { x | x in x -> Bot } must be rejected by SetSort guard."""
+        """Refutable proposition: exists y:Set. y = { x | x in x -> Bot } must be rejected by SetSort guard."""
         src = """
         theory NBG_Predicative;
         theorem false_russell_is_set_witness :
@@ -130,7 +130,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         self.assertIn("Sort violation in EPack", out)
 
     def test_04_reject_false_every_class_is_a_set(self):
-        """False statement: forall X:Class. Set(X) via SetSort instantiation on X:Class must be rejected."""
+        """Refutable proposition: forall X:Class. Set(X) via SetSort instantiation on X:Class must be rejected."""
         src = """
         theory NBG_Predicative;
         theorem helper_set_refl : forall x:Set. x = x =
@@ -144,7 +144,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         self.assertIn("Sort violation in ETApp", out)
 
     def test_05_reject_false_universal_class_self_membership(self):
-        """False statement: { x | Top } in { x | Top } (V in V) without Set(V) must be rejected."""
+        """Refutable proposition: { x | Top } in { x | Top } (V in V) without Set(V) must be rejected."""
         src = """
         theory NBG_Predicative;
         theorem false_v_in_v : { x | Top } in { x | Top } =
@@ -155,7 +155,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         self.assertIn("Type mismatch in application", out)
 
     def test_06_reject_false_membership_symmetry(self):
-        """False statement: forall A:Class. forall B:Class. A in B -> B in A must be rejected."""
+        """Refutable proposition: forall A:Class. forall B:Class. A in B -> B in A must be rejected."""
         src = """
         theory NBG_Predicative;
         theorem false_in_sym : forall A:Class. forall B:Class. A in B -> B in A =
@@ -166,7 +166,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         self.assertIn("proof type mismatch", out)
 
     def test_07_reject_false_reverse_quantifier_swap_eigenvariable_escape(self):
-        """False statement: (forall x:Set. exists y:Set. x in y) -> (exists y:Set. forall x:Set. x in y)."""
+        """Refutable proposition: (forall x:Set. exists y:Set. x in y) -> (exists y:Set. forall x:Set. x in y)."""
         src = """
         theory NBG_Predicative;
         theorem false_quantifier_swap :
@@ -193,7 +193,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         self.assertIn("NBG Predicative Comprehension violation", out)
 
     def test_09_reject_packing_dunaev_tagged_pair_as_set(self):
-        """False statement: a Dunaev tagged pair of arbitrary class variables packed
+        """Refutable proposition: a Dunaev tagged pair of arbitrary class variables packed
         into a SetSort existential must be rejected by the SetSort guard. This is
         the Kuratowski-flavored move that Ticket 694's guide distinguishes
         from the SetSort-free `dunaev_proj` kernel axiom
@@ -212,7 +212,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         self.assertIn("[A, B]_D", out)
 
     def test_10_intersection_associativity_compiles(self):
-        """True statement (Ticket 692): class intersection associativity at the
+        """Theorem (Ticket 692): class intersection associativity at the
         membership level — ((z in A /\\ z in B) /\\ z in C) -> (z in A /\\
         (z in B /\\ z in C)) — and its converse, both via pure conjunction
         rearrangement proof terms (`pair`/`fst`/`snd`), exactly as
@@ -241,7 +241,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         self.assertIn("COMPILE_OK:2", out)
 
     def test_11_intersection_distributivity_over_union_compiles(self):
-        """True statement (Ticket 692): intersection distributes over union at
+        """Theorem (Ticket 692): intersection distributes over union at
         the membership level — (z in (A u B) /\\ z in C) -> ((z in A /\\ z in C)
         \\/ (z in B /\\ z in C)) and its converse — via the `compr` membership
         interface (binary union unfolds to `{ v | v in A \\/ v in B }`), with
@@ -281,7 +281,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         self.assertIn("COMPILE_OK:2", out)
 
     def test_12_reject_false_union_left_elimination(self):
-        """False statement (Ticket 692 companion): z in (A u B) -> z in A must be
+        """Refutable proposition (Ticket 692 companion): z in (A u B) -> z in A must be
         rejected. The `compr` sandwich only yields the DISJUNCTION
         `z in A \\/ z in B` together with `Set(z)`; a bogus proof term that
         (dishonestly) hands the disjunction itself to the A-comprehension is

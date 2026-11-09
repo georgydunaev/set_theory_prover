@@ -10,7 +10,7 @@
 - Web: `python3 -m unittest discover -s obeliskproofassistant.github.io/tests` → **36 tests OK**
 - Web manual: **17-theorem NBG propositions-as-types appendix**, generated from
   `examples/nbg_verified_programs.nbg`; also rendered in the publication PDFs
-- Web REPL JS engine: **6/6 true presets compile, 6/6 false presets rejected**
+- Web REPL JS engine: **6/6 theorem presets compile, 6/6 unprovable presets rejected**
 
 This file records the remaining substantive gaps so future sessions do not mistake a
 green test suite for full foundational completeness.

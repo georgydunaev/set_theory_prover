@@ -130,7 +130,7 @@ See [`TERMINOLOGY_AND_SEMANTICS.md`](TERMINOLOGY_AND_SEMANTICS.md) for the autho
 - **T1 · State precisely which theory the kernel implements (P1)**:
   - *Context*: Naming the kernel's exact theory, defining Stage I/II comprehension bounds, stating consistency strength relative to ZFC + inaccessible, and contrasting MKTD1 (1st-order) vs. MKTD2 (higher-order).
   - *Status*: Completed. Documented in `NOTATION.txt`, `TERMINOLOGY_AND_SEMANTICS.md`, and the "Theory at a Glance: MKTD" section in `obeliskproofassistant.github.io/about.html`.
-- **T2 · Turn "Can a false statement pass? Never" into a precise soundness statement (P1)**:
+- **T2 · Turn "Can an invalid statement pass? Never" into a precise soundness statement (P1)**:
   - *Context*: Relative consistency of axioms, correctness of the checker, no closed proof term of type $\\bot$, subject reduction, decidability of definitional equality, conservativity of definitions, and explicit Trusted Computing Base (TCB).
   - *Status*: Completed. Decoupled semantic completeness (`AxmSemanticCompletenessOfFullTheory` 3.73) and syntactic negation-completeness (`AxmNegationCompletenessOfFullTheory` 3.74) as kernel axioms; formalized exact relative soundness, subject reduction, normalization, and TCB specifications in `obeliskproofassistant.github.io/about.html`.
 - **T3 · Explain how propositions-as-types works alongside classical axioms (P2)**:

@@ -53,13 +53,13 @@
 theory NBG_Predicative;
 
 (* ------------------------------------------------------------------------- *)
-(* PART I: WELL-FORMED FORMULA DEFINITIONS (TYPES -- TRUE AND FALSE ALIKE)    *)
+(* PART I: WELL-FORMED FORMULA DEFINITIONS (TYPES -- PROVABLE AND REFUTABLE)  *)
 (* ------------------------------------------------------------------------- *)
 
-(* Defining a TRUE formula as a Type: *)
+(* Defining a provable formula (inhabited type): *)
 formula EmptyHasNoElements = forall (z:Class). z in { x | Bot } -> Bot;
 
-(* Defining FALSE (uninhabited) formulas as Types is 100% legal! *)
+(* Defining refutable (uninhabited) formulas as Types is 100% legal! *)
 (* They are well-formed Types, NOT theorems: *)
 formula False_RussellIsSet     = Set({ x | x in x -> Bot });
 formula False_EveryClassIsSet  = forall (X:Class). Set(X);
@@ -67,15 +67,15 @@ formula False_UnivInUniv       = { x | Top } in { x | Top };
 formula False_MembershipSym    = forall (A:Class). forall (B:Class). A in B -> B in A;
 
 (* A WELL-FORMED formula mentioning Dunaev Tagged Ordered Pairs. This is the
-   projection SPEC (the statement later proven by `thm_dunaev_proj`). Whether
-   true or not, defining it only creates a TYPE, never a proof. Note that
-   `[A, B]_D` needs no SetSort witnesses for A or B, and `pr1`, `pr2` are the
-   projection terms (CDunaevPair / CPr1 / CPr2): no Kuratowski nesting. *)
+   projection SPEC (the statement later proven by `thm_dunaev_proj`). Defining
+   it creates a TYPE, never a proof. Note that `[A, B]_D` needs no SetSort
+   witnesses for A or B, and `pr1`, `pr2` are the projection terms
+   (CDunaevPair / CPr1 / CPr2): no Kuratowski nesting. *)
 formula DunaevPairProjSpec =
   forall (A:Class). forall (B:Class). pr1([A, B]_D) = A /\ pr2([A, B]_D) = B;
 
 (* ------------------------------------------------------------------------- *)
-(* PART II: TRUE NBG/MK STATEMENTS (CONSTRUCTIVE PROOF TERMS COMPILE)        *)
+(* PART II: THEOREMS (CONSTRUCTIVE PROOF TERMS COMPILE)                       *)
 (* ------------------------------------------------------------------------- *)
 
 (* Theorem 1: Empty Class Has No Elements *)
@@ -240,7 +240,7 @@ theorem thm_mk_impredicative_compr :
     fst(compr(x. forall (Y:Class). x in Y -> x in Y, z));
 
 (* ------------------------------------------------------------------------- *)
-(* PART III: FALSE STATEMENTS DETERMINISTICALLY REJECTED BY THE COMPILER     *)
+(* PART III: REFUTABLE CLAIMS DETERMINISTICALLY REJECTED BY THE COMPILER      *)
 (* (Tested automatically in `tests/test_true_vs_false_mk_statements.py`)     *)
 (* ------------------------------------------------------------------------- *)
 (*
