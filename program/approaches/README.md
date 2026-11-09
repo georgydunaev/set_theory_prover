@@ -11,7 +11,7 @@ This directory isolates and actively maintains all foundational proof assistant 
 
 See also the top-level **[`../../variants/`](../../variants/README.md)** directory for the two overarching Proof Assistant Variants:
 - **[Variant 1 (`../../variants/variant1_first_order/README.md`)](../../variants/variant1_first_order/README.md)**: 1st-Order NBG/MK Proof Assistant (`Stmt`, `Enc`/`Dec`/`Emb`, `ProofsOf`, `Theorems`, Dual Semantics of `typetheory.ML`).
-- **[Variant 2 (`../../variants/variant2_higher_order/README.md`)](../../variants/variant2_higher_order/README.md)**: Higher-Order RoqC-style Formulas-as-Types Proof Assistant (`nbg_compiler.ML`, `verified_theorems.ML`, bidirectional translation bridge `program/variant_bridge.ML`).
+- **[Variant 2 (`../../variants/variant2_higher_order/README.md`)](../../variants/variant2_higher_order/README.md)**: Higher-Order Rocq-style Formulas-as-Types Proof Assistant (`nbg_compiler.ML`, `verified_theorems.ML`, bidirectional translation bridge `program/variant_bridge.ML`).
 
 ### A. [`foundations/`](./foundations/) (Higher-Order Set & Class Foundations)
 - **Primary Source:** `program/types/foundations.ML`, `program/types/entries.ML`, `program/types/demo.ML`

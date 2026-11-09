@@ -1,6 +1,6 @@
 (**
   set_theory_prover/variants/variant2_higher_order/higher_order_assistant.ML
-  Executable Entry Point for Variant 2: The Higher-Order RoqC-Style
+  Executable Entry Point for Variant 2: The Higher-Order Rocq-Style
   Formulas-as-Types Proof Assistant (NBGCompiler + NBGSurfaceCompiler +
   VerifiedTheorems + Bidirectional Bridge to Variant 1).
 
@@ -24,7 +24,7 @@ struct
   fun run () : unit =
     let
       val _ = print "======================================================================\n"
-      val _ = print "[VARIANT 2: HIGHER-ORDER FORMULAS-AS-TYPES PROOF ASSISTANT (RoqC)]\n"
+      val _ = print "[VARIANT 2: HIGHER-ORDER FORMULAS-AS-TYPES PROOF ASSISTANT (Rocq)]\n"
       val _ = print "  Core: Propositions-as-Types (Pi, Sigma, Arrow, Product, Sum)\n"
       val _ = print "  Surface: ProofsOf(<| phi |>), (t : T) Inline Typing, Robust LaTeX\n"
       val _ = print "  Bridge: Bidirectional Translation to Variant 1 (Stmt, Enc, ProofsOf)\n"

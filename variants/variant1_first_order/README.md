@@ -23,7 +23,7 @@ At its foundation ("bare bones"), **Variant 1** is a **1st-order proof assistant
 ### Why Introduce Types on Top of a 1st-Order Theory?
 Writing raw 1st-order formulas without any type structure quickly becomes verbose and error-prone when discussing metatheory, schemas, contexts, theories, and proof objects. Therefore, Variant 1 enriches the 1st-order foundation with a clean discipline of **types** (`Class`, `Set`, `Bool`, `Fm`, `Ctx`, `Theory`, `Stmt`, `Prf`, `ProofsOf`, `Theorems`) so that statements are general, abstract, standard, and machine-checkable.
 
-Crucially, as progressively more expressive functional symbols (`Enc`, `Dec`, `Emb`, `ProofsOf`) are introduced on top of the 1st-order core, the system acquires higher-order capabilities while remaining grounded in 1st-order class theory. We refer to this variant as the **"1st-Order Proof Assistant"** to distinguish it from **Variant 2** (the RoqC-style Higher-Order Formulas-as-Types / Curry–Howard proof assistant).
+Crucially, as progressively more expressive functional symbols (`Enc`, `Dec`, `Emb`, `ProofsOf`) are introduced on top of the 1st-order core, the system acquires higher-order capabilities while remaining grounded in 1st-order class theory. We refer to this variant as the **"1st-Order Proof Assistant"** to distinguish it from **Variant 2** (the Rocq-style Higher-Order Formulas-as-Types / Curry–Howard proof assistant).
 
 ---
 
@@ -149,7 +149,7 @@ Both the SML bridge (`VariantBridge.GlobalDisplayConfig`) and the HTML web catal
    - **Default (`MK Class Theory`, `τ_MK`)**: Impredicative class comprehension `{ x | φ(x) }` where `φ(x)` may quantify over arbitrary classes `(∀(Y:Class), ...)`.
    - **Optional (`NBG Class Theory`, `τ_NBG`)**: Predicative class comprehension where `SCPredicative(φ)` is enforced (`evalSideCondition` verifies that all quantified variables inside `φ` have type `Set`). (Note: do not confuse "quantified variables" with **bound quantifiers** `∀(x ∈ Y), φ(x)` and `∃(x ∈ Y), φ(x)`, which are short forms for `∀(x:Class), (x ∈ Y) → φ(x)` and `∃(x:Class), (x ∈ Y) ∧ φ(x)` where `Class` is the default type.)
 3. **Variant Presentation Toggle (`variant`)**:
-   - Switches theorem displays between **Variant 1 (1st-Order NBG 7-Part Anatomy with `Stmt`, `Enc`, `ProofsOf`, `Theorems`)** and **Variant 2 (Higher-Order Formulas-as-Types / RoqC Proof Programs)**.
+   - Switches theorem displays between **Variant 1 (1st-Order NBG 7-Part Anatomy with `Stmt`, `Enc`, `ProofsOf`, `Theorems`)** and **Variant 2 (Higher-Order Formulas-as-Types / Rocq Proof Programs)**.
 
 ---
 

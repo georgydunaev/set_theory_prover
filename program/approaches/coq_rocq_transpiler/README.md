@@ -1,7 +1,7 @@
 # Rocq / Coq Proof Assistant Transpiler Prototype
 
 ## Description
-Contains exploratory translation definitions between Obelisk expressions and the Rocq (Coq) proof assistant (`roqc/`).
+Contains exploratory translation definitions between Obelisk expressions and the Rocq (Coq) proof assistant (`rocq/`).
 
 ## Status: Discontinued
 - Isolated per TKT-011 and author instructions.

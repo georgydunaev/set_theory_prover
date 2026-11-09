@@ -31,7 +31,7 @@ Obelisk maintains **two co-existing, interconnected proof assistant variants** i
    - **Run Variant 1**: `poly -q --use /botworkspace/set_theory_prover/variants/variant1_first_order/first_order_assistant.ML`
 
 2. **[Variant 2: The Higher-Order Proof Assistant (`variants/variant2_higher_order/`)](file:///botworkspace/set_theory_prover/variants/variant2_higher_order/README.md)**
-   - **Core**: RoqC-style / Curry–Howard / Formulas-as-Types dependent type theory (`nbg_compiler.ML`, `nbg_surface_compiler.ML`, `dependent_eval.ML`, `verified_theorems.ML`), where implications are function spaces, quantifiers are dependent products/sums (`Π`/`Σ`), and proofs are constructive λ-terms.
+   - **Core**: Rocq-style / Curry–Howard / Formulas-as-Types dependent type theory (`nbg_compiler.ML`, `nbg_surface_compiler.ML`, `dependent_eval.ML`, `verified_theorems.ML`), where implications are function spaces, quantifiers are dependent products/sums (`Π`/`Σ`), and proofs are constructive λ-terms.
    - **Bidirectional Translation Bridge (`program/variant_bridge.ML`)**: `VariantBridge.translateExprV2ToV1Anatomy` and `VariantBridge.translateAnatomyV1ToV2` translate formulas, class terms, and proof programs between Variant 2 and Variant 1 while re-verifying types in the kernel.
    - **Run Variant 2**: `poly -q --use /botworkspace/set_theory_prover/variants/variant2_higher_order/higher_order_assistant.ML`
 

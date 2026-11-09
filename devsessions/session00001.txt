@@ -31,7 +31,7 @@ I start you as a second session from my account. The other one works in another 
   1. A proof assistant with a reduced learning curve and direct bidirectional mathematical communication.
   2. A new programming language with advanced polymorphism built as an abstract metaprogramming layer on top of CakeML (inheriting end-to-end machine-code verification down to hardware).
   3. Refactored class-theoretic foundations of mathematics (Morse-Kelley / NBG style class comprehension, internal/external set constructions, definite descriptions).
-- Cataloged active codebase structure (`newchecker.ML`, `lang.ML`, `equality.ML`, `debrujin.ML`, `lcf.ML`, `libs/`, `roqc/`, `old/HOL_prover/Holmakefile`).
+- Cataloged active codebase structure (`newchecker.ML`, `lang.ML`, `equality.ML`, `debrujin.ML`, `lcf.ML`, `libs/`, `rocq/`, `old/HOL_prover/Holmakefile`).
 
 ### Ticket Management & Roadmap Audit
 - Imported all 20 verified roadmap tickets (`TKT-001` through `TKT-020`) into local GitLab `issues.json` database under `georgydunaev/set_theory_prover`.

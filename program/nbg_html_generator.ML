@@ -1198,7 +1198,7 @@ val _ =
       "Generated directly from <code>set_theory_prover/program/verified_theorems.ML</code> via <code>nbg_html_generator.ML</code> for <strong>MKTD2 (Variant 2)</strong>."
     )
     val v2_html = make_page (
-      "Variant 2 (MKTD2): Higher-Order / Formulas-as-Types Proof Assistant (RoqC / Dependent MKTD2)",
+      "Variant 2 (MKTD2): Higher-Order / Formulas-as-Types Proof Assistant (Rocq / Dependent MKTD2)",
       "Formulas-as-types architecture (<strong>MKTD2</strong>) where implications are function spaces, quantifiers are dependent products/sums (Pi/Sigma), and proofs are constructive lambda-terms checked by <code>DependentTypeChecker.check</code>."
     )
     val json_str =
