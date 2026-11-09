@@ -4403,8 +4403,9 @@ fun sss_def_entry_fm () = (
 
 
 (* Family Evaluation Theorem (Foundations ch. 110, Theorem [evaluation of family]):
-   For a family F = (Lambda x. t) = { (x, s) | s sss t },
-   evaluating F(x) = U { s | (x, s) in F } recovers t[x]. *)
+   For a family F = (Lambda x. t) = { (x, s) | s sss t } and argument x in Dom(F),
+   evaluating F(x) = U { s | (x, s) in F } recovers t[x].
+   Guarded domain condition reconciles with DefValueAtArg (3.25). *)
 fun family_eval_thm_entry_fm () = (
   let
     open GlobVar;
@@ -4415,7 +4416,19 @@ fun family_eval_thm_entry_fm () = (
       (
       (EInject (HP (TpImpl
       (
-        (EInject (HP (TpFamily (EVar vF))))
+        (EInject (HP (TpAnd
+        (
+          (EInject (HP (TpFamily (EVar vF))))
+        ,
+          (EInject (HP (TpIn
+          (
+            (EVar vx)
+          ,
+            (EInject (HC (CpDom (EVar vF))))
+          )
+          )))
+        )
+        )))
       ,
         (EInject (HP (TpEq
         (
@@ -4574,11 +4587,40 @@ fun pi_predicate_model_def_entry_fm () = (
           (
             (EInject (HP (TpFamily (EVar vf))))
           ,
-            (EInject (HP (TpEq
+            (EInject (HP (TpAnd
             (
-              (EInject (HC (CpDom (EVar vf))))
+              (EInject (HP (TpEq
+              (
+                (EInject (HC (CpDom (EVar vf))))
+              ,
+                (EInject (HC (CpDom (EVar vB))))
+              )
+              )))
             ,
-              (EInject (HC (CpDom (EVar vB))))
+              (
+                Fora (TyVariable_id (vu, TClass))
+                (
+                (EInject (HP (TpImpl
+                (
+                  (EInject (HP (TpIn
+                  (
+                    (EVar vu)
+                  ,
+                    (EInject (HC (CpDom (EVar vB))))
+                  )
+                  )))
+                ,
+                  (EInject (HP (TpIn
+                  (
+                    (EInject (HC (CpValOf (EVar vf, EVar vu))))
+                  ,
+                    (EInject (HC (CpValOf (EVar vB, EVar vu))))
+                  )
+                  )))
+                )
+                )))
+                )
+              )
             )
             )))
           )
