@@ -338,7 +338,7 @@ fun left_in_sound_axm_entry () : Entry =
 {
   field_title       = (
       (strquote
-        "Membership respects equality in right argument (container class: X = Y -> (Z in X <-> Z in Y))"
+        "Membership respects equality in right argument (container class)"
       )
     ),
   field_yty         = YAxm,
@@ -353,7 +353,7 @@ fun right_in_sound_axm_entry () : Entry =
 {
   field_title       = (
       (strquote
-        "Membership respects equality in left argument (element: X = Y -> (X in W <-> Y in W))"
+        "Membership respects equality in left argument (element)"
       )
     ),
   field_yty         = YAxm,
@@ -849,10 +849,10 @@ fun singleton_def_entry () : Entry =
 
 fun nat_num_models_entry () : Entry =
 {
-  field_title       = "Set-theoretic models of natural numbers(TBI)",
+  field_title       = "Set-theoretic models of natural numbers",
   field_yty         = YDef,
-  field_data        = DShow (nat_num_models_entry_show),
-  field_opt_comment = SOME "Explicit typed term interpretation / valuation (\206\188_Nat : Nat.Expression \226\134\146 Class.Expression) mapping numeral terms 0, 1, 2, 3 into their von Neumann ordinal classes in the fixed background model.",
+  field_data        = DFm (natural_number_models_def_fm),
+  field_opt_comment = SOME ("Formal conservative definition of a set-theoretic model of natural numbers (Peano-Dedekind inductive structure under von Neumann successor): a class M is a model of natural numbers iff it contains the empty set (0) and is closed under the successor operation n " ^ sBinUnion ^ " {n}."),
   field_cmd         = Unit_id
 };
 
@@ -1076,7 +1076,7 @@ fun ord_omega_thm_entry () : Entry =
 fun omega_in_on_thm_entry () : Entry =
 {
   field_title       = (
-      sOmega ^ " is in the class of all ordinal numbers(=sets)"
+      sOmega ^ " is in the class of all ordinal numbers (sets)"
     ),
   field_yty         = YThm,
   field_data        = DFm (omega_in_on_thm_entry_fm),

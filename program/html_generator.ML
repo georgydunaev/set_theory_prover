@@ -239,6 +239,7 @@ val word_symbols : (string * string * string * string) list = [
   ("mark",           "symbols/mark-op.html", "Dunaev class-list mark functional symbol (mark)", "\\mathrm{mark}"),
   ("pr1",            "symbols/pr1-op.html", "First projection functional symbol of Dunaev pair (pr1)", "\\mathrm{pr}_1"),
   ("pr2",            "symbols/pr2-op.html", "Second projection functional symbol of Dunaev pair (pr2)", "\\mathrm{pr}_2"),
+  ("NatModel",       "symbols/nat-model-pred.html", "Set-theoretic model of natural numbers unary predicate symbol (NatModel)", "\\mathsf{NatModel}"),
   ("Ind",            "symbols/ind-pred.html", "Is successor-inductive (Peano-inductive) unary predicate symbol (Constructor: HP (TpInd ...))", "\\mathrm{Ind}"),
   ("Card",           "symbols/card-pred.html", "Is a cardinal unary predicate symbol (Constructor: HP (TpCard ...))", "\\mathrm{Card}"),
   ("universe",       "symbols/universe-pred.html", "Is a Grothendieck/Tarski universe unary predicate symbol (Constructor: HP (TpUniverse ...))", "\\mathsf{universe}"),
@@ -925,8 +926,8 @@ fun unicode_op_to_ansii pat =
   else if pat = "\226\138\164" then "T"
   else if pat = "\226\136\128" then "forall"
   else if pat = "\226\136\131" then "exists "
-  else if pat = "\226\136\136" then "in"
-  else if pat = "\226\136\137" then "notin"
+  else if pat = "\226\136\136" then " in "
+  else if pat = "\226\136\137" then " notin "
   else if pat = "\226\138\134" then "c="
   else if pat = "\226\136\133" then "EmptySet"
   else if pat = "\226\139\131" then "Union"
@@ -1026,8 +1027,14 @@ val ansii_replacements : (string * string) list = [
   ("\226\138\164", "T"),
   ("\226\136\128", "forall"),
   ("\226\136\131", "exists "),
-  ("\226\136\136", "in"),
-  ("\226\136\137", "notin"),
+  (" \226\136\136 ", " in "),
+  (" \226\136\136", " in "),
+  ("\226\136\136 ", " in "),
+  ("\226\136\136", " in "),
+  (" \226\136\137 ", " notin "),
+  (" \226\136\137", " notin "),
+  ("\226\136\137 ", " notin "),
+  ("\226\136\137", " notin "),
   ("\226\138\134", "c="),
   ("\226\136\133", "EmptySet"),
   ("\226\139\131", "Union"),
@@ -1205,8 +1212,25 @@ fun linkify_ansii_html_base base_href s =
                       if is_binder_operator_pat pat then true
                       else if pat = "(" andalso in_binder_head then true
                       else false
+                    val (rep_txt, next_i) =
+                      if pat = "\226\136\136" orelse pat = "\226\136\137" then
+                        let
+                          val op_word = if pat = "\226\136\136" then "in" else "notin"
+                          val skip_next = (i + plen < len andalso String.sub(s, i + plen) = #" ")
+                          val next_idx = if skip_next then i + plen + 1 else i + plen
+                        in
+                          (" " ^ op_word ^ " ", next_idx)
+                        end
+                      else
+                        (unicode_op_to_ansii pat, i + plen)
+                    val acc' =
+                      if pat = "\226\136\136" orelse pat = "\226\136\137" then
+                        case acc of
+                            " " :: rest => rest
+                          | _ => acc
+                      else acc
                   in
-                    loop (i + plen) bstack sstack span_stack next_binder_head (wrap_link href final_title (unicode_op_to_ansii pat) :: acc)
+                    loop next_i bstack sstack span_stack next_binder_head (wrap_link href final_title rep_txt :: acc')
                   end
               | NONE =>
                   let
@@ -1679,17 +1703,6 @@ fun extract_formula_judgements_side_and_ast (title: string, d: Entry_Data) : (st
             in
               (wrap_binder_colons s_col, "", "", wrap_binder_colons s_ast)
             end
-          else if String.isSubstring "models of natural numbers" title then
-            let
-              open GlobVar
-              val sc0 = sEmptySet
-              val sc1 = "{" ^ sc0 ^ "}"
-              val sc2 = "{" ^ sc0 ^ "," ^ sc1 ^ "}"
-              val sc3 = "{" ^ sc0 ^ "," ^ sc1 ^ "," ^ sc2 ^ "}"
-              val s = "((0:Class) = " ^ sc0 ^ ") " ^ sAnd ^ " (((1:Class) = " ^ sc1 ^ ") " ^ sAnd ^ " (((2:Class) = " ^ sc2 ^ ") " ^ sAnd ^ " ((3:Class) = " ^ sc3 ^ ")))"
-            in
-              (wrap_binder_colons s, "", "", wrap_binder_colons s)
-            end
           else if String.isSubstring "lists of classes" title then
             let
               open GlobVar
@@ -2124,7 +2137,7 @@ fun lookup_prf_constructor (ename: string) : string =
     | "DefTightClass"                => "PKernelDef_prf"
     | "DefSingletonSet"              => "CpSingleton"
     | "DefUnorderedPair"             => "CpUPair"
-    | "DefNaturalNumberModels"       => "CpNatModel"
+    | "DefNaturalNumberModels"       => "PKernelDef_prf"
     | "DefClassLists"                => "CpOPair"
     | "DefKuratowskiPair"            => "CpKuratowskiPair"
     | "DefBinaryUnion"               => "CpBinUnion"

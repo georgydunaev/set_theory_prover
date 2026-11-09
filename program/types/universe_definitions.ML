@@ -255,7 +255,39 @@ val def_upair_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 11. 3.55 DefInductiveClass:
+(* 11. 3.50 DefNaturalNumberModels:
+       forall (M:Class), NatModel(M) <-> ((emptyset in M) /\ forall (n:Class), ((n in M) -> ((n U {n}) in M))) *)
+val def_natural_number_models_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "DefNaturalNumberModels",
+      params = [LVariable_id vM],
+      extra_bound = [LVariable_id vn],
+      lhs = fn [M] => EInject (HP (TpSymbol ("NatModel", false, [EInject (HLO (VClass M))])))
+             | _ => raise (excErr "DefNaturalNumberModels: arity mismatch"),
+      rhs = fn [M] => (fn [LVariable_id n] =>
+        EInject (HP (TpAnd (
+          EInject (HP (TpIn (eEmptySet, M))),
+          Fora (TyVariable_id (n, TClass))
+            (EInject (HP (TpImpl (
+              EInject (HP (TpIn (EVar n, M))),
+              EInject (HP (TpIn (
+                EInject (HC (CpBinUnion (EVar n, EInject (HC (CpSingleton (EVar n)))))),
+                M
+              )))
+            ))))
+        )))
+       | _ => raise (excErr "DefNaturalNumberModels: extra_bound mismatch"))
+       | _ => raise (excErr "DefNaturalNumberModels: params mismatch")
+    }
+  end;
+
+fun natural_number_models_def_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_natural_number_models_cert;
+
+(* 12. 3.55 DefInductiveClass:
        forall (X:Class), (X Ind) <-> ((emptyset in X) /\ forall (a:Class), ((a in X) -> ((a U {a}) in X))) *)
 val def_inductive_class_cert : KernelDefinitions.def_cert =
   let

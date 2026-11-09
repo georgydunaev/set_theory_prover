@@ -1015,6 +1015,12 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "pr2(D_mark(A, B)) = B  (including pr2(D_mark(V, \226\136\133)) = \226\136\133)",
    [rel_entry "ThmDunaevSecondProjection", rel_entry "DefDunaevOrderedPair", ("pr1-op.html", "First Projection pr1 (Entry " ^ ref_entry "ThmDunaevFirstProjection" ^ ")")]),
 
+   ("nat-model-pred.html", "NatModel", "\\mathsf{NatModel}", "Set-Theoretic Natural Number Model Predicate (NatModel, AST Constructor: TpSymbol (\"NatModel\", false, ...))", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
+    "Unary predicate <code>NatModel(M) \226\159\183 ((\226\136\133\226\136\136M) \226\136\167 \226\136\128(n:Class)((n\226\136\136M)\226\134\146((n\226\136\170{n})\226\136\136M)))</code> characterizing a set-theoretic model of natural numbers (Entry " ^ ref_entry "DefNaturalNumberModels" ^ ").",
+    "<p><strong>Formal Conservative Definition (" ^ ref_entry "DefNaturalNumberModels" ^ "):</strong> <code>NatModel(M) \226\159\183 ((\226\136\133\226\136\136M) \226\136\167 \226\136\128(n:Class)((n\226\136\136M)\226\134\146((n\226\136\170{n})\226\136\136M)))</code>. Registered via <code>KernelDefinitions</code>.</p>",
+    "NatModel(M) \226\159\183 ((\226\136\133 \226\136\136 M) \226\136\167 \226\136\128(n:Class)((n \226\136\136 M) \226\134\146 ((n \226\136\170 {n}) \226\136\136 M)))",
+    [rel_entry "DefNaturalNumberModels", ("ind-pred.html", "Inductive Predicate Ind (TpInd)"), ("omega-const.html", "Smallest Inductive Ordinal \207\137 (CpOmega)")]),
+
   ("ind-pred.html", "Ind", "\\mathrm{Ind}", "Successor-Inductive Class Predicate (Ind, AST Constructor: TpInd)", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
    "Unary predicate <code>Ind(X) \226\159\183 ((\226\136\133\226\136\136X) \226\136\167 \226\136\128(a:Class)((a\226\136\136X)\226\134\146((a\226\136\170{a})\226\136\136X)))</code> expressing the narrowest Peano successor-inductive property (Entry " ^ ref_entry "DefInductiveClass" ^ ").",
    "<p><strong>SML AST Constructor:</strong> <code>HP (TpInd of 'Class_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:669</code>). Takes one class argument <code>X : Class</code>.</p>",
@@ -1541,6 +1547,11 @@ fun symbol_page_kernel_metadata slug =
          "1. Dunaev class-pair L : Class",
          "No \226\128\148 Unary Functional Symbol (Second Class-Pair Projection)",
          ["Second projection of a class-pair", "Second projection correctness"])
+    | "nat-model-pred.html" =>
+        ("HP (TpSymbol (\"NatModel\", false, [EInject (HLO (VClass M))]))  [registered via KernelDefinitions in universe_definitions.ML]",
+         "1. Class M : Class",
+         "No \226\128\148 Unary Predicate Symbol (Set-Theoretic Model of Natural Numbers)",
+         ["Set-theoretic models of natural numbers", "Definition of inductive class"])
     | "ind-pred.html" =>
         ("HP (TpInd of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:669]",
          "1. Class X : Class",
