@@ -364,10 +364,10 @@ struct
     | (V1Ascii, V1FIff (a, b)) => "(" ^ v1FmToStrategy st a ^ " <--> " ^ v1FmToStrategy st b ^ ")"
     | (V1Latex, V1FForall (x, ty, body)) => "(\\forall (" ^ x ^ ":" ^ v1TypeToString ty ^ "), " ^ v1FmToStrategy st body ^ ")"
     | (V1Unicode, V1FForall (x, ty, body)) => "(\226\136\128(" ^ x ^ ":" ^ v1TypeToString ty ^ "), " ^ v1FmToStrategy st body ^ ")"
-    | (V1Ascii, V1FForall (x, ty, body)) => "(forall (" ^ x ^ ":" ^ v1TypeToString ty ^ "), " ^ v1FmToStrategy st body ^ ")"
+    | (V1Ascii, V1FForall (x, ty, body)) => "(forall(" ^ x ^ ":" ^ v1TypeToString ty ^ "), " ^ v1FmToStrategy st body ^ ")"
     | (V1Latex, V1FExists (x, ty, body)) => "(\\exists (" ^ x ^ ":" ^ v1TypeToString ty ^ "), " ^ v1FmToStrategy st body ^ ")"
     | (V1Unicode, V1FExists (x, ty, body)) => "(\226\136\131(" ^ x ^ ":" ^ v1TypeToString ty ^ "), " ^ v1FmToStrategy st body ^ ")"
-    | (V1Ascii, V1FExists (x, ty, body)) => "(exists (" ^ x ^ ":" ^ v1TypeToString ty ^ "), " ^ v1FmToStrategy st body ^ ")"
+    | (V1Ascii, V1FExists (x, ty, body)) => "(exists(" ^ x ^ ":" ^ v1TypeToString ty ^ "), " ^ v1FmToStrategy st body ^ ")"
     | (_, V1FPredApp (pred, c)) => "(" ^ v1PredToString pred ^ ")(" ^ v1ClassToStrategy st c ^ ")"
 
   val v1FmToLatex   = v1FmToStrategy V1Latex

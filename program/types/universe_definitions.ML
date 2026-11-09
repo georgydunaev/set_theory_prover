@@ -565,3 +565,57 @@ val (
   end;
 
 fun v_universe_thm_proof () : Thm = v_universe_thm ();
+
+(* 15. 3.35 DefSemiSingleton:
+       forall (s:Class), (s semi-singleton) <-> forall (x:Class) (y:Class), (((x in s) /\ (y in s)) -> (x = y)) *)
+val def_semi_singleton_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "DefSemiSingleton",
+      params = [LVariable_id vs],
+      extra_bound = [LVariable_id vx, LVariable_id vy],
+      lhs = fn [s] => EInject (HP (TpSymbol ("semi-singleton", true, [EInject (HLO (VClass s))])))
+             | _ => raise (excErr "DefSemiSingleton: arity mismatch"),
+      rhs = fn [s] => (fn [LVariable_id x, LVariable_id y] =>
+        Fora (TyVariable_id (x, TClass))
+          (Fora (TyVariable_id (y, TClass))
+            (EInject (HP (TpImpl (
+              EInject (HP (TpAnd (
+                EInject (HP (TpIn (EVar x, s))),
+                EInject (HP (TpIn (EVar y, s)))
+              ))),
+              EInject (HP (TpEq (EVar x, EVar y)))
+            ))))))
+       | _ => raise (excErr "DefSemiSingleton: params mismatch")
+    }
+  end;
+
+fun semi_singleton_def_entry_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_semi_singleton_cert;
+
+(* 16. 3.36 DefSemiSingletonSubclass:
+       forall (s:Class) (A:Class), (s sss A) <-> (((s semi-singleton) /\ (s c= A))) *)
+val def_sss_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "DefSemiSingletonSubclass",
+      params = [LVariable_id vs, LVariable_id vA],
+      extra_bound = [],
+      lhs = fn [s, A] => EInject (HP (TpSymbol ("sss", true, [EInject (HLO (VClass s)), EInject (HLO (VClass A))])))
+             | _ => raise (excErr "DefSemiSingletonSubclass: arity mismatch"),
+      rhs = fn [s, A] => (fn _ =>
+        EInject (HP (TpAnd (
+          EInject (HP (TpSymbol ("semi-singleton", true, [EInject (HLO (VClass s))]))),
+          EInject (HP (TpSub (s, A)))
+        ))))
+       | _ => raise (excErr "DefSemiSingletonSubclass: params mismatch")
+    }
+  end;
+
+fun sss_def_entry_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_sss_cert;
+

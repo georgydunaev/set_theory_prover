@@ -738,7 +738,7 @@ fun sss_def_entry () : Entry =
 {
   field_title       = (
       (strquote "Semi-singleton subset")
-      ^ " relation (s sss A)"
+      ^ " relation"
     ),
   field_yty         = YDef,
   field_data        = DFm (sss_def_entry_fm),

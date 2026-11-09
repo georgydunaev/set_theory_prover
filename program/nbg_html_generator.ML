@@ -1147,7 +1147,7 @@ val _ =
       "    .metalevel-badge { display: none !important; }\n" ^
       "  </style>\n" ^
       "</head>\n" ^
-      "<body class=\"mode-unicode\">\n" ^
+      "<body class=\"mode-unicode hide-ansii\">\n" ^
       "  <header>\n" ^
       "    <div class=\"header-inner\">\n" ^
       "      <nav class=\"nav-bar\">\n" ^
@@ -1167,7 +1167,7 @@ val _ =
       "          <span class=\"control-label\">Visibility Controls (all 3 notations shown by default):</span>\n" ^
       "          <button id=\"btn-hide-latex\" class=\"toggle-btn\" onclick=\"toggleFormatHide('latex')\">Hide LaTeX</button>\n" ^
       "          <button id=\"btn-hide-unicode\" class=\"toggle-btn\" onclick=\"toggleFormatHide('unicode')\">Hide Unicode</button>\n" ^
-      "          <button id=\"btn-hide-ansii\" class=\"toggle-btn\" onclick=\"toggleFormatHide('ansii')\">Hide ANSII</button>\n" ^
+      "          <button id=\"btn-hide-ansii\" class=\"toggle-btn active\" onclick=\"toggleFormatHide('ansii')\">Hide ANSII</button>\n" ^
       "        </div>\n" ^
       "      </div>\n" ^
       "    </div>\n" ^

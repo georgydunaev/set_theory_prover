@@ -2685,6 +2685,7 @@ end
       in
         case (isInfix, argStrs) of
             (true, [a1, a2]) => "(" ^ a1 ^ " " ^ s ^ " " ^ a2 ^ ")"
+          | (true, [a1]) => "(" ^ a1 ^ " " ^ s ^ ")"
           | (_, []) => s
           | _ => s ^ "(" ^ String.concatWith "," argStrs ^ ")"
       end

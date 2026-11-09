@@ -936,7 +936,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
   ("sss-pred.html", "sss", "\\mathrm{sss}", "Semi-Singleton Subclass Relation (sss, Entry " ^ ref_entry "DefSemiSingletonSubclass" ^ ")", "Predicate Symbol (Binary Class Relation)", "Class \195\151 Class \226\134\146 Bool",
    "Binary relation <code>s sss t</code> used to uniformly encode both set-valued and proper-class-valued fibers in lambda families (Entries " ^ ref_entry "RulClassComprehension" ^ ").",
    "<p><strong>SML AST Constructor:</strong> Defined binary class predicate in Entry " ^ ref_entry "DefSemiSingletonSubclass" ^ " (<code>Sss_def_entry</code>). Takes two class arguments <code>(s : Class, t : Class)</code>.</p>",
-   "(s sss t) \226\159\183 (((t set) \226\136\167 (s={t})) \226\136\168 ((t proper) \226\136\167 (s\226\138\134t) \226\136\167 (s is a semi-singleton)))",
+   "(s sss A) \226\159\183 ((s semi-singleton) \226\136\167 (s \226\138\134 A))",
    [rel_entry "DefSemiSingletonSubclass", rel_entry "ThmFamilyEvaluation"]),
 
   ("card-leq-pred.html", "\226\170\175", "\\preceq", "Cardinality Injection Order Predicate (\226\170\175, AST Constructor: TpLessEq)", "Predicate Symbol (Binary Class Relation)", "Class \195\151 Class \226\134\146 Bool",
@@ -2302,7 +2302,7 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
     | "semi-singleton" =>
         "<strong>[Defined Predicate] Formal Definition (" ^ ref_entry "DefSemiSingleton" ^ "):</strong> At-most-one-element class: <code>(X is a semi-singleton) \226\159\183 \226\136\128(u\226\136\136X)\226\136\128(v\226\136\136X)(u=v)</code>."
     | "sss" =>
-        "<strong>[Defined Relation] Formal Definition (" ^ ref_entry "DefSemiSingletonSubclass" ^ "):</strong> Semi-singleton subclass relation used to encode families: <code>(s sss t) \226\159\183 (((t set) \226\136\167 (s={t})) \226\136\168 ((t proper) \226\136\167 (s\226\138\134t) \226\136\167 (s is a semi-singleton)))</code>."
+        "<strong>[Defined Relation] Formal Definition (" ^ ref_entry "DefSemiSingletonSubclass" ^ "):</strong> Semi-singleton subclass relation: <code>(s sss A) \226\159\183 ((s semi-singleton) \226\136\167 (s \226\138\134 A))</code>."
     | "\206\163" =>
         "<strong>[Defined Binder / Type Constructor] Formal Definition (" ^ ref_entry "DefSigmaModel" ^ "):</strong> Dependent sum over a family <code>B</code>: <code>(x,y) \226\136\136 \206\163(B) \226\159\183 ((x\226\136\136Dom(B)) \226\136\167 (y\226\136\136B(x)))</code>."
     | "\206\160" =>

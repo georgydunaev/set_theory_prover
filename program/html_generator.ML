@@ -700,7 +700,10 @@ fun infer_variable_sort (plain: string) (w: string) : string =
 fun is_binder_operator_pat (pat: string) : bool =
   pat = "\226\136\128" orelse pat = "\226\136\131" orelse pat = "\226\136\131!" orelse pat = "!" orelse
   pat = "\206\163" orelse pat = "\206\160" orelse pat = "\206\187" orelse
-  pat = "\206\185" orelse pat = "\207\132" orelse pat = "\206\181" orelse pat = "\206\186";
+  pat = "\206\185" orelse pat = "\207\132" orelse pat = "\206\181" orelse pat = "\206\186" orelse
+  pat = "forall" orelse pat = "exists" orelse pat = "exists!" orelse
+  pat = "Sigma" orelse pat = "Pi" orelse pat = "fn" orelse pat = "lambda" orelse
+  pat = "iota" orelse pat = "tau" orelse pat = "eps" orelse pat = "epsilon" orelse pat = "kappa";
 
 fun is_variable_href (href: string) : bool =
   href = "symbols/variables.html" orelse
@@ -884,7 +887,7 @@ fun unicode_op_to_ansii pat =
   else if pat = "\206\188_Nat" then "mu_Nat"
   else if pat = "\206\188_A" then "mu_A"
   else if pat = "\206\188_\207\129" then "mu_rho"
-  else if pat = "\226\136\131!" then "exists! "
+  else if pat = "\226\136\131!" then "exists!"
   else if pat = "\240\157\152\155" orelse pat = "\240\157\152\171" orelse pat = "\240\157\146\175" then "Tau"
   else if pat = "\240\157\152\141" orelse pat = "\226\132\177" then "Fau"
   else if pat = "\240\157\152\140" orelse pat = "\226\132\176" then "Eau"
@@ -925,7 +928,7 @@ fun unicode_op_to_ansii pat =
   else if pat = "\226\138\165" then "F"
   else if pat = "\226\138\164" then "T"
   else if pat = "\226\136\128" then "forall"
-  else if pat = "\226\136\131" then "exists "
+  else if pat = "\226\136\131" then "exists"
   else if pat = "\226\136\136" then " in "
   else if pat = "\226\136\137" then " notin "
   else if pat = "\226\138\134" then "c="
@@ -940,13 +943,13 @@ fun unicode_op_to_ansii pat =
   else if pat = "\226\137\161" then "==="
   else if pat = "\226\137\160" then "!="
   else if pat = "\206\147" then "Gamma"
-  else if pat = "\206\163" then "Sigma "
-  else if pat = "\206\160" then "Pi "
-  else if pat = "\206\187" then "fn "
-  else if pat = "\206\185" then "iota "
-  else if pat = "\207\132" then "tau "
-  else if pat = "\206\181" then "eps "
-  else if pat = "\206\186" then "kappa "
+  else if pat = "\206\163" then "Sigma"
+  else if pat = "\206\160" then "Pi"
+  else if pat = "\206\187" then "fn"
+  else if pat = "\206\185" then "iota"
+  else if pat = "\207\132" then "tau"
+  else if pat = "\206\181" then "eps"
+  else if pat = "\206\186" then "kappa"
   else if pat = "\207\137" then "omega"
   else if pat = "\207\129" then "rho"
   else if pat = "\194\172" then "~"
@@ -975,7 +978,8 @@ val ansii_replacements : (string * string) list = [
   ("\206\188_\207\129", "mu_rho"),
   ("\206\188^val_\207\129", "mu_val_rho"),
   ("Val_\207\129", "Val_rho"),
-  ("\226\136\131!", "exists! "),
+  ("\226\136\131! ", "exists!"),
+  ("\226\136\131!", "exists!"),
   ("\226\128\148\226\134\146", "-->"),
   ("-\226\134\146", "-->"),
   ("\226\159\182", "-->"),
@@ -1025,8 +1029,10 @@ val ansii_replacements : (string * string) list = [
   ("\226\136\168", "\\/"),
   ("\226\138\165", "F"),
   ("\226\138\164", "T"),
+  ("\226\136\128 ", "forall"),
   ("\226\136\128", "forall"),
-  ("\226\136\131", "exists "),
+  ("\226\136\131 ", "exists"),
+  ("\226\136\131", "exists"),
   (" \226\136\136 ", " in "),
   (" \226\136\136", " in "),
   ("\226\136\136 ", " in "),
@@ -1048,13 +1054,20 @@ val ansii_replacements : (string * string) list = [
   ("\226\137\161", "==="),
   ("\226\137\160", "!="),
   ("\206\147", "Gamma"),
-  ("\206\163", "Sigma "),
-  ("\206\160", "Pi "),
-  ("\206\187", "fn "),
-  ("\206\185", "iota "),
-  ("\207\132", "tau "),
-  ("\206\181", "eps "),
-  ("\206\186", "kappa "),
+  ("\206\163 ", "Sigma"),
+  ("\206\163", "Sigma"),
+  ("\206\160 ", "Pi"),
+  ("\206\160", "Pi"),
+  ("\206\187 ", "fn"),
+  ("\206\187", "fn"),
+  ("\206\185 ", "iota"),
+  ("\206\185", "iota"),
+  ("\207\132 ", "tau"),
+  ("\207\132", "tau"),
+  ("\206\181 ", "eps"),
+  ("\206\181", "eps"),
+  ("\206\186 ", "kappa"),
+  ("\206\186", "kappa"),
   ("\207\137", "omega"),
   ("\207\129", "rho"),
   ("\194\172", "~")
@@ -1187,6 +1200,12 @@ fun linkify_ansii_html_base base_href s =
                     val next_i = read_ident (i + 1)
                     val word = String.substring(s, i, next_i - i)
                     val next_binder_head = (word = "let")
+                    fun skip_sp j =
+                      if j < len andalso String.sub(s, j) = #" " then skip_sp (j + 1)
+                      else j
+                    val next_i' =
+                      if is_binder_operator_pat word then skip_sp next_i
+                      else next_i
                   in
                     case lookup_word_symbol word of
                         SOME (href, title, _) =>
@@ -1196,9 +1215,9 @@ fun linkify_ansii_html_base base_href s =
                                 compute_var_tooltip plain span_stack in_binder_head word
                               else title
                           in
-                            loop next_i bstack sstack span_stack next_binder_head (wrap_link href final_title (word_to_ansii word) :: acc)
+                            loop next_i' bstack sstack span_stack next_binder_head (wrap_link href final_title (word_to_ansii word) :: acc)
                           end
-                      | NONE => loop next_i bstack sstack span_stack next_binder_head (html_escape (word_to_ansii word) :: acc)
+                      | NONE => loop next_i' bstack sstack span_stack next_binder_head (html_escape (word_to_ansii word) :: acc)
                   end
           else
             case match_prefix_list s i utf8_operators of
@@ -1212,6 +1231,9 @@ fun linkify_ansii_html_base base_href s =
                       if is_binder_operator_pat pat then true
                       else if pat = "(" andalso in_binder_head then true
                       else false
+                    fun skip_sp j =
+                      if j < len andalso String.sub(s, j) = #" " then skip_sp (j + 1)
+                      else j
                     val (rep_txt, next_i) =
                       if pat = "\226\136\136" orelse pat = "\226\136\137" then
                         let
@@ -1220,6 +1242,12 @@ fun linkify_ansii_html_base base_href s =
                           val next_idx = if skip_next then i + plen + 1 else i + plen
                         in
                           (" " ^ op_word ^ " ", next_idx)
+                        end
+                      else if is_binder_operator_pat pat then
+                        let
+                          val next_idx = skip_sp (i + plen)
+                        in
+                          (unicode_op_to_ansii pat, next_idx)
                         end
                       else
                         (unicode_op_to_ansii pat, i + plen)
@@ -2122,8 +2150,8 @@ fun lookup_prf_constructor (ename: string) : string =
     | "DefClassFunction"             => "TpClassFunc"
     | "DefInjectiveFunction"         => "TpInjective"
     | "DefSetFunction"               => "TpFunc"
-    | "DefSemiSingleton"             => "TpSemiSingleton"
-    | "DefSemiSingletonSubclass"     => "TpSss"
+    | "DefSemiSingleton"             => "PKernelDef_prf"
+    | "DefSemiSingletonSubclass"     => "PKernelDef_prf"
     | "ThmFamilyEvaluation"          => "CpValOf"
     | "DefSigmaModel"                => "CpSigma"
     | "DefPiPredicateModel"          => "CpPi"
@@ -2873,7 +2901,7 @@ fun make_html_head (page_title: string, rel_root: string) =
 "  </style>\n" ^
 "  <script src=\"" ^ rel_root ^ "../js/proof_tree_collapse.js\" defer></script>\n" ^
 "</head>\n" ^
-"<body class=\"mode-unicode\">\n";
+"<body class=\"mode-unicode hide-ansii\">\n";
 
 fun make_header_content (page_title: string, subtitle_html: string, rel_root: string, show_toc: bool) =
 "  <header>\n" ^
@@ -2897,7 +2925,7 @@ fun make_header_content (page_title: string, subtitle_html: string, rel_root: st
 "          <span class=\"control-label\">Formula Display:</span>\n" ^
 "          <button id=\"btn-hide-latex\" class=\"toggle-btn\" onclick=\"toggleFormatHide('latex')\">Hide LaTeX</button>\n" ^
 "          <button id=\"btn-hide-unicode\" class=\"toggle-btn\" onclick=\"toggleFormatHide('unicode')\">Hide Unicode</button>\n" ^
-"          <button id=\"btn-hide-ansii\" class=\"toggle-btn\" onclick=\"toggleFormatHide('ansii')\">Hide ANSII</button>\n" ^
+"          <button id=\"btn-hide-ansii\" class=\"toggle-btn active\" onclick=\"toggleFormatHide('ansii')\">Hide ANSII</button>\n" ^
 "          <button id=\"btn-hide-schemata\" class=\"toggle-btn\" onclick=\"toggleSchemataHide()\">Hide Schemata of Types</button>\n" ^
 "        </div>\n" ^
 "        <div class=\"control-group\">\n" ^
