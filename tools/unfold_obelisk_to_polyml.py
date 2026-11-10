@@ -63,7 +63,8 @@ ORDERED_MODULES = [
     "nbg_dedukti_exporter.ML",
     "variant_bridge.ML",
     "hol_definitions.ML",
-    "hol_universe_definitions.ML"
+    "hol_universe_definitions.ML",
+    "types/ast_formatter.ML"
 ]
 
 def clean_module_content(content: str, filename: str) -> str:
