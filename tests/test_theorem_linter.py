@@ -4,9 +4,15 @@ Unit tests for Theorem Namespace & Duplicate Identifier Linter (TKT-021).
 """
 
 import json
+import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if REPO_DIR not in sys.path:
+    sys.path.insert(0, REPO_DIR)
 
 from tools.lint_theorem_names import (
     DEFAULT_PROGRAM_DIR,

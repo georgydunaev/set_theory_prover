@@ -6,7 +6,13 @@ Test suite verifying User Directive #15 multi-approach subproject architecture:
 - approaches/classic_checker (Morse-Kelley Sequent Calculus with Restored Code)
 """
 import os
+import sys
 import unittest
+
+REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if REPO_DIR not in sys.path:
+    sys.path.insert(0, REPO_DIR)
+
 from program.approaches.foundations.test_foundations import TestFoundationsApproach
 from program.approaches.newchecker.test_newchecker import TestNewCheckerApproach
 from program.approaches.classic_checker.test_classic_checker import TestClassicCheckerApproach

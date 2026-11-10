@@ -3,6 +3,7 @@
 Unit tests for Obelisk CLI REPL Readline History & Non-Interactive Batch Mode (TKT-022).
 """
 
+import os
 import signal
 import subprocess
 import sys
@@ -10,6 +11,10 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+
+REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if REPO_DIR not in sys.path:
+    sys.path.insert(0, REPO_DIR)
 
 from tools.obelisk_repl import ObeliskReplRunner, REPO_ROOT
 
