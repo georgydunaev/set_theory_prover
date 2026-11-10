@@ -30,10 +30,14 @@ YELLOW="\033[0;33m"
 RED="\033[0;31m"
 RESET="\033[0m"
 
-REPO_DIR="/botworkspace/set_theory_prover"
-SITE_DIR="/botworkspace/obeliskproofassistant.github.io"
-TOOLS_DIR="/botworkspace/tools"
-POLY_BIN="/botworkspace/installed/poly"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_DIR="${REPO_DIR:-$SCRIPT_DIR}"
+SITE_DIR="${SITE_DIR:-"$(dirname "$REPO_DIR")/obeliskproofassistant.github.io"}"
+if [ ! -d "$SITE_DIR" ]; then
+    SITE_DIR="/botworkspace/obeliskproofassistant.github.io"
+fi
+TOOLS_DIR="${TOOLS_DIR:-"/botworkspace/tools"}"
+POLY_BIN="${POLY_BIN:-"$(command -v poly 2>/dev/null || echo /botworkspace/installed/poly)"}"
 
 echo -e "${BOLD}${CYAN}====================================================================${RESET}"
 echo -e "${BOLD}${CYAN}🏗️  Obelisk Proof Assistant — Comprehensive Build & Verification${RESET}"
