@@ -1,0 +1,25 @@
+TKT-038: Mechanize Morse-Kelley Class Equivalence Relations and Equivalence Classes
+Status: OPEN (Iteration 7 - STP Equivalence Relations and Quotients Specialist)
+
+Objective:
+Implement Morse-Kelley class equivalence relations in program/nbg_quotients.ML with constructive Curry-Howard proof terms for reflexivity on class A, symmetry, transitivity, and equivalence classes [x]_R using Dunaev Tagged Ordered Pairs [u, v]_D.
+
+Acceptance Criteria:
+1. Define predicates and constructors in program/nbg_quotients.ML:
+   - isReflexiveOn(A, R): forall x:Class. x in A -> [x, x]_D in R
+   - isSymmetricRel(R): forall x:Class. forall y:Class. [x, y]_D in R -> [y, x]_D in R
+   - isTransitiveRel(R): forall x:Class. forall y:Class. forall z:Class. [x, y]_D in R -> [y, z]_D in R -> [x, z]_D in R
+   - isEquivRelOn(A, R): relation between A and A, reflexive on A, symmetric, and transitive:
+     isRelBetween(A, A, R) /\ isReflexiveOn(A, R) /\ isSymmetricRel(R) /\ isTransitiveRel(R)
+   - mkEquivClass(A, R, x): equivalence class of x with respect to R on A:
+     { y | y in A /\ [x, y]_D in R }
+2. Mechanize constructive Curry-Howard proof terms in NBGCompiler.Expr under MK_Impredicative:
+   - proofEquivRelEndpoints: forall A:Class. forall R:Class. forall u:Class. forall v:Class. isEquivRelOn(A, R) -> [u, v]_D in R -> (u in A /\ v in A)
+   - proofEquivRefl: forall A:Class. forall R:Class. forall x:Class. isEquivRelOn(A, R) -> x in A -> [x, x]_D in R
+   - proofEquivSym: forall A:Class. forall R:Class. forall x:Class. forall y:Class. isEquivRelOn(A, R) -> [x, y]_D in R -> [y, x]_D in R
+   - proofEquivTrans: forall A:Class. forall R:Class. forall x:Class. forall y:Class. forall z:Class. isEquivRelOn(A, R) -> [x, y]_D in R -> [y, z]_D in R -> [x, z]_D in R
+   - proofEquivClassMemberIntro: forall A:Class. forall R:Class. forall x:Class. forall y:Class. Set(y) -> y in A -> [x, y]_D in R -> y in mkEquivClass(A, R, x)
+   - proofEquivClassMemberElim: forall A:Class. forall R:Class. forall x:Class. forall y:Class. y in mkEquivClass(A, R, x) -> (y in A /\ [x, y]_D in R)
+   - proofEquivClassSelfMember: forall A:Class. forall R:Class. forall x:Class. isEquivRelOn(A, R) -> Set(x) -> x in A -> x in mkEquivClass(A, R, x)
+   - proofEquivClassSubset: forall A:Class. forall R:Class. forall x:Class. forall y:Class. y in mkEquivClass(A, R, x) -> y in A
+3. Pure Standard ML'97 core subset compatible with CakeML and Poly/ML, zero raw non-ASCII UTF-8 bytes.
