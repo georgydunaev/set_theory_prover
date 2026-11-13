@@ -1,0 +1,33 @@
+TKT-037: Surface Language Integration and Monolithic CakeML/PolyML Verification
+Status: OPEN (Iteration 6 - STP Class Functions and Bijection Specialist)
+
+Objective:
+Integrate NBGFunctionSpaces into the Obelisk master loader, monolithic source unfolder, CakeML subset linter, and obelisk CLI, and verify end-to-end correctness across all test suites.
+
+Acceptance Criteria:
+1. Register program/nbg_function_spaces.ML in:
+   - program/all_obelisk_modules.ML
+   - tools/unfold_obelisk_to_polyml.py
+   - tools/check_cakeml_subset.py
+2. Register new theorems in obelisk_cli.py:
+   - proofIdMapPairIntro
+   - proofIdMapPairElim
+   - proofIdMapSingleValued
+   - proofIdMapTotal
+   - proofIdMapRelBetween
+   - proofCompSingleValued
+   - proofCompRelBetween
+   - proofCompPreservesInj
+   - proofCompLeftInverseElim
+   - proofCompRightInverseElim
+   - proofCompLeftInverseIntro
+   - proofCompRightInverseIntro
+3. Create unit test suite tests/test_nbg_function_spaces.py:
+   - Poly/ML kernel typechecking under MK_Impredicative
+   - Subject reduction and normalization verification via obelisk_cli.py verify
+   - obelisk_cli.py list inspection
+4. Verification:
+   - CakeML linter check_cakeml_subset.py: 0 violations
+   - Monolithic unfold and compile: python3 tools/unfold_obelisk_to_polyml.py --compile
+   - Full test discovery: python3 -m unittest discover tests
+   - Full build pipeline: bash build.sh

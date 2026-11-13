@@ -1,0 +1,31 @@
+TKT-036: Mechanize Injective, Surjective, and Bijective Class Maps with Left/Right Inverse Cancellation Proofs
+Status: OPEN (Iteration 6 - STP Class Functions and Bijection Specialist)
+
+Objective:
+Mechanize formal constructive theorems connecting injectivity, surjectivity, bijectivity, function composition, and relational converse in Morse-Kelley class theory:
+1. Composition preserves injectivity: if F and G are injective, then G o F is injective.
+2. Composition preserves surjectivity: if F : A -> B is surjective and G : B -> C is surjective, then G o F is surjective.
+3. Bijective inversion: if F is a bijection between A and B, then mkConverseRel(F) is a bijection from B to A.
+4. Left and right inverse cancellation identities:
+   - proofCompLeftInverse: pointwise identity cancellation on domain A for F^-1 o F:
+     forall u:Class. forall v:Class. [u, v]_D in mkMapComp(mkConverseRel(F), F) -> isInjectiveRel(F) -> u = v
+   - proofCompRightInverse: pointwise identity cancellation on codomain B for F o F^-1:
+     forall u:Class. forall v:Class. [u, v]_D in mkMapComp(F, mkConverseRel(F)) -> isSingleValued(F) -> u = v
+   - Left and right inverse existence:
+     forall x:Class. x in A -> [x, y]_D in F -> Set([x, x]_D) -> [x, x]_D in mkMapComp(mkConverseRel(F), F)
+     forall y:Class. y in B -> [x, y]_D in F -> Set([y, y]_D) -> [y, y]_D in mkMapComp(F, mkConverseRel(F))
+
+Acceptance Criteria:
+1. Define predicates in program/nbg_function_spaces.ML:
+   - isClassInj(A, B, F): isClassMap(A, B, F) /\ isInjectiveRel(F)
+   - isClassSurj(A, B, F): isClassMap(A, B, F) /\ isSurjectiveRel(F, B)
+   - isClassBij(A, B, F): isClassMap(A, B, F) /\ isInjectiveRel(F) /\ isSurjectiveRel(F, B)
+2. Prove preservation theorems:
+   - proofCompPreservesInj: isInjectiveRel(F) -> isInjectiveRel(G) -> isInjectiveRel(mkMapComp(G, F))
+   - proofCompPreservesSurj: isSurjectiveRel(F, B) -> isSurjectiveRel(G, C) -> (forall u v w. Set([u, w]_D)) -> (forall y. y in B -> exists x. [x, y]_D in F) -> ...
+3. Prove left and right inverse cancellation and identities:
+   - proofCompLeftInverseElim: forall F:Class. forall u:Class. forall v:Class. [u, v]_D in mkMapComp(mkConverseRel(F), F) -> isInjectiveRel(F) -> u = v
+   - proofCompRightInverseElim: forall F:Class. forall u:Class. forall v:Class. [u, v]_D in mkMapComp(F, mkConverseRel(F)) -> isSingleValued(F) -> u = v
+   - proofCompLeftInverseIntro: forall F:Class. forall x:Class. forall y:Class. Set([x, x]_D) -> [x, y]_D in F -> [x, x]_D in mkMapComp(mkConverseRel(F), F)
+   - proofCompRightInverseIntro: forall F:Class. forall x:Class. forall y:Class. Set([y, y]_D) -> [x, y]_D in F -> [y, y]_D in mkMapComp(F, mkConverseRel(F))
+4. Verify all proof terms typecheck under MK_Impredicative and pass normalizer subject reduction.

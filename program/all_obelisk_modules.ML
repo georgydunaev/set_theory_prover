@@ -6,99 +6,102 @@
   to regularly check that the entire Standard ML codebase compiles cleanly.
 **)
 
-val _ = print "\n[1/31] Compiling Dependent Syntax...\n";
+val _ = print "\n[1/32] Compiling Dependent Syntax...\n";
 val _ = PolyML.use "dependent_syntax.ML";
 
-val _ = print "[2/31] Compiling Dependent Lexer...\n";
+val _ = print "[2/32] Compiling Dependent Lexer...\n";
 val _ = PolyML.use "dependent_lexer.ML";
 
-val _ = print "[3/31] Compiling Dependent Parser...\n";
+val _ = print "[3/32] Compiling Dependent Parser...\n";
 val _ = PolyML.use "dependent_parser.ML";
 
-val _ = print "[4/31] Compiling Dependent Evaluator & Conversion...\n";
+val _ = print "[4/32] Compiling Dependent Evaluator & Conversion...\n";
 val _ = PolyML.use "dependent_eval.ML";
 
-val _ = print "[5/31] Compiling Dependent Type Checker...\n";
+val _ = print "[5/32] Compiling Dependent Type Checker...\n";
 val _ = PolyML.use "dependent_typechecker.ML";
 
-val _ = print "[6/31] Compiling Obelisk Language Compiler...\n";
+val _ = print "[6/32] Compiling Obelisk Language Compiler...\n";
 val _ = PolyML.use "obelisk_compiler.ML";
 
-val _ = print "[7/31] Compiling Demonstration Types of Objects...\n";
+val _ = print "[7/32] Compiling Demonstration Types of Objects...\n";
 val _ = PolyML.use "demo_types.ML";
 
-val _ = print "[8/31] Compiling Natural Numbers Prover (NatProver)...\n";
+val _ = print "[8/32] Compiling Natural Numbers Prover (NatProver)...\n";
 val _ = PolyML.use "nat_prover.ML";
 
-val _ = print "[9/31] Compiling 75 Verified Theorems as Programs...\n";
+val _ = print "[9/32] Compiling 75 Verified Theorems as Programs...\n";
 val _ = PolyML.use "verified_theorems.ML";
 
-val _ = print "[10/31] Compiling First-Order Ordinal Theorems...\n";
+val _ = print "[10/32] Compiling First-Order Ordinal Theorems...\n";
 val _ = PolyML.use "ordinal_theorems.ML";
 
-val _ = print "[11/31] Compiling Dedukti / Lambdapi Exporter...\n";
+val _ = print "[11/32] Compiling Dedukti / Lambdapi Exporter...\n";
 val _ = PolyML.use "export_dedukti.ML";
 
-val _ = print "[12/31] Compiling Dunaev Tagged Pair Proofs...\n";
+val _ = print "[12/32] Compiling Dunaev Tagged Pair Proofs...\n";
 val _ = PolyML.use "dunaev_tagged_pairs_proof.ML";
 
-val _ = print "[13/31] Compiling Dedekind-Peano Inductive Recursion...\n";
+val _ = print "[13/32] Compiling Dedekind-Peano Inductive Recursion...\n";
 val _ = PolyML.use "peano_inductive_recursion.ML";
 
-val _ = print "[14/31] Compiling Robinson Unification with Occurs Check...\n";
+val _ = print "[14/32] Compiling Robinson Unification with Occurs Check...\n";
 val _ = PolyML.use "unification.ML";
 
-val _ = print "[15/31] Compiling Clause Subsumption Engine...\n";
+val _ = print "[15/32] Compiling Clause Subsumption Engine...\n";
 val _ = PolyML.use "subsumption.ML";
 
-val _ = print "[16/31] Compiling Dunaev Tagged Pairs...\n";
+val _ = print "[16/32] Compiling Dunaev Tagged Pairs...\n";
 val _ = PolyML.use "dunaev_pairs.ML";
 
-val _ = print "[17/31] Compiling LCF Model Checker Core...\n";
+val _ = print "[17/32] Compiling LCF Model Checker Core...\n";
 val _ = PolyML.use "lcf.ML";
 
-val _ = print "[18/31] Compiling NBG Propositions-as-Types Compiler (Stages I & II)...\n";
+val _ = print "[18/32] Compiling NBG Propositions-as-Types Compiler (Stages I & II)...\n";
 val _ = PolyML.use "nbg_compiler.ML";
 
-val _ = print "[19/31] Compiling NBG Tactics, De Morgan & Dunaev Relational Algebra...\n";
+val _ = print "[19/32] Compiling NBG Tactics, De Morgan & Dunaev Relational Algebra...\n";
 val _ = PolyML.use "nbg_tactics.ML";
 
-val _ = print "[20/31] Compiling NBG Set & Class Boolean Algebra Standard Library...\n";
+val _ = print "[20/32] Compiling NBG Set & Class Boolean Algebra Standard Library...\n";
 val _ = PolyML.use "nbg_set_algebra.ML";
 
-val _ = print "[21/31] Compiling NBG Functions, Relations & Replacement Standard Library...\n";
+val _ = print "[21/32] Compiling NBG Functions, Relations & Replacement Standard Library...\n";
 val _ = PolyML.use "nbg_functions.ML";
 
-val _ = print "[22/31] Compiling Morse-Kelley Class Relations Algebra & Dunaev Pairs...\n";
+val _ = print "[22/32] Compiling Morse-Kelley Class Relations Algebra & Dunaev Pairs...\n";
 val _ = PolyML.use "nbg_relational_algebra.ML";
 
-val _ = print "[23/31] Compiling NBG Power Class & Cantor Diagonal Standard Library...\n";
+val _ = print "[23/32] Compiling Morse-Kelley Class Function Spaces & Bijections...\n";
+val _ = PolyML.use "nbg_function_spaces.ML";
+
+val _ = print "[24/32] Compiling NBG Power Class & Cantor Diagonal Standard Library...\n";
 val _ = PolyML.use "nbg_power_theorems.ML";
 
-val _ = print "[24/31] Compiling NBG Regularity, Foundation & Acyclicity Standard Library...\n";
+val _ = print "[25/32] Compiling NBG Regularity, Foundation & Acyclicity Standard Library...\n";
 val _ = PolyML.use "nbg_regularity.ML";
 
-val _ = print "[25/31] Compiling NBG Global Choice & Hilbert Epsilon Standard Library...\n";
+val _ = print "[26/32] Compiling NBG Global Choice & Hilbert Epsilon Standard Library...\n";
 val _ = PolyML.use "nbg_choice_theorems.ML";
 
-val _ = print "[26/31] Compiling NBG Limitation of Size (Von Neumann) Standard Library...\n";
+val _ = print "[27/32] Compiling NBG Limitation of Size (Von Neumann) Standard Library...\n";
 val _ = PolyML.use "nbg_limitation_of_size.ML";
 
-val _ = print "[27/31] Compiling NBG Ordinal Properties & Transfinite Induction Library...\n";
+val _ = print "[28/32] Compiling NBG Ordinal Properties & Transfinite Induction Library...\n";
 val _ = PolyML.use "nbg_ordinal_properties.ML";
 
-val _ = print "[28/31] Compiling Stage III Staged Quotation & Antiquotation Engine...\n";
+val _ = print "[29/32] Compiling Stage III Staged Quotation & Antiquotation Engine...\n";
 val _ = PolyML.use "nbg_quat_stage3.ML";
 
-val _ = print "[29/31] Compiling Stage III Extended Quotation & Reflection Metatheorems...\n";
+val _ = print "[30/32] Compiling Stage III Extended Quotation & Reflection Metatheorems...\n";
 val _ = PolyML.use "nbg_quat_ext.ML";
 
-val _ = print "[30/31] Compiling NBG Surface-Language Lexer, Parser & Verification Compiler...\n";
+val _ = print "[31/32] Compiling NBG Surface-Language Lexer, Parser & Verification Compiler...\n";
 val _ = PolyML.use "nbg_surface_compiler.ML";
 
-val _ = print "[31/31] Compiling NBG Dedukti / Lambdapi Proof Certificate Exporter...\n";
+val _ = print "[32/32] Compiling NBG Dedukti / Lambdapi Proof Certificate Exporter...\n";
 val _ = PolyML.use "nbg_dedukti_exporter.ML";
 
 val _ = print "\n======================================================================\n";
-val _ = print "[SUCCESS] ALL 31 OBELISK STANDARD ML MODULES COMPILED CLEANLY IN POLYML!\n";
+val _ = print "[SUCCESS] ALL 32 OBELISK STANDARD ML MODULES COMPILED CLEANLY IN POLYML!\n";
 val _ = print "======================================================================\n";

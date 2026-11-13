@@ -32,6 +32,7 @@ DEFAULT_KERNEL_FILES = [
     "nbg_set_algebra.ML",
     "nbg_functions.ML",
     "nbg_relational_algebra.ML",
+    "nbg_function_spaces.ML",
     "nbg_tactics.ML",
     "nbg_regularity.ML",
     "nbg_power_theorems.ML",

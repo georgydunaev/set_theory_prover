@@ -1,0 +1,30 @@
+TKT-035: Mechanize Morse-Kelley Class Function Spaces (program/nbg_function_spaces.ML)
+Status: OPEN (Iteration 6 - STP Class Functions and Bijection Specialist)
+
+Objective:
+Implement Morse-Kelley class function spaces in program/nbg_function_spaces.ML with constructive proof terms for single-valued total class maps (isClassMap A B F), the identity map constructor mkIdMap(A), function application mkMapApply(F, x), and function composition mkMapComp(G, F) using Dunaev Tagged Ordered Pairs.
+
+Acceptance Criteria:
+1. Define predicates and constructors in program/nbg_function_spaces.ML:
+   - isClassMap(A, B, F): relation F between A and B, single-valued, and total on domain A:
+     (forall u v. [u, v]_D in F -> (u in A /\ v in B)) /\
+     isSingleValued(F) /\
+     (forall x. x in A -> exists y. y in B /\ [x, y]_D in F)
+   - mkIdMap(A): identity class relation on class A:
+     { p | exists x:Class. (x in A /\ p = [x, x]_D) }
+   - mkMapApply(F, x): definite description or relational evaluation of F at x:
+     CIota ("y", TIn (CDunaevPair (x, FVar "y"), F))
+   - mkMapComp(G, F): relational composition G o F:
+     { p | exists u:Class. exists v:Class. exists w:Class. ([u, v]_D in F /\ [v, w]_D in G) /\ p = [u, w]_D }
+2. Mechanize constructive Curry-Howard proof terms in NBGCompiler.Expr under MK_Impredicative theory level:
+   - proofIdMapPairIntro: forall A:Class. forall x:Class. Set([x, x]_D) -> x in A -> [x, x]_D in mkIdMap(A)
+   - proofIdMapPairElim: forall A:Class. forall u:Class. forall v:Class. [u, v]_D in mkIdMap(A) -> (u in A /\ u = v)
+   - proofIdMapSingleValued: forall A:Class. isSingleValued(mkIdMap(A))
+   - proofIdMapTotal: forall A:Class. (forall x:Class. x in A -> Set([x, x]_D)) -> forall x:Class. x in A -> exists y:Class. (y in A /\ [x, y]_D in mkIdMap(A))
+   - proofIdMapRelBetween: forall A:Class. forall u:Class. forall v:Class. [u, v]_D in mkIdMap(A) -> (u in A /\ v in A)
+   - proofIdMapIsClassMap: forall A:Class. (forall x:Class. x in A -> Set([x, x]_D)) -> isClassMap(A, A, mkIdMap(A))
+   - proofMapApplyEq: forall F:Class. forall x:Class. forall y1:Class. forall y2:Class. isSingleValued(F) -> [x, y1]_D in F -> [x, y2]_D in F -> y1 = y2
+   - proofCompSingleValued: forall F:Class. forall G:Class. isSingleValued(F) -> isSingleValued(G) -> isSingleValued(mkMapComp(G, F))
+   - proofCompTotal: forall A:Class. forall B:Class. forall C:Class. forall F:Class. forall G:Class. (forall u:Class. forall w:Class. forall v:Class. [u, v]_D in F -> [v, w]_D in G -> Set([u, w]_D)) -> (forall x:Class. x in A -> exists y:Class. y in B /\ [x, y]_D in F) -> (forall y:Class. y in B -> exists z:Class. z in C /\ [y, z]_D in G) -> forall x:Class. x in A -> exists z:Class. z in C /\ [x, z]_D in mkMapComp(G, F)
+   - proofCompRelBetween: forall A:Class. forall B:Class. forall C:Class. forall F:Class. forall G:Class. (forall u v. [u, v]_D in F -> u in A /\ v in B) -> (forall v w. [v, w]_D in G -> v in B /\ w in C) -> forall u w. [u, w]_D in mkMapComp(G, F) -> u in A /\ w in C
+3. Pure Standard ML'97 subset compatible with CakeML and Poly/ML, zero non-ASCII bytes.

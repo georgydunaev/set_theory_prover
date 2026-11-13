@@ -179,6 +179,20 @@ NBG_THEOREM_CATALOG: Dict[str, Tuple[str, str, str]] = {
     "proofCompConversePairElim": ("NBGRelationalAlgebra.proofCompConversePairElim", "mk", "Composition converse pair elimination: [u, w]_D in (S o R)^-1 -> exists v. [w, v]_D in R /\\ [v, u]_D in S"),
     "proofCompConverseIntro": ("NBGRelationalAlgebra.proofCompConverseIntro", "mk", "Composition converse introduction: Set([w, u]_D) -> [u, v]_D in R^-1 -> [v, w]_D in S^-1 -> [w, u]_D in (S o R)^-1"),
     "proofCompConverseFromInverses": ("NBGRelationalAlgebra.proofCompConverseFromInverses", "mk", "Composition of inverses into converse of composition: [w, u]_D in (R^-1 o S^-1) -> [w, u]_D in (S o R)^-1"),
+    # NBGFunctionSpaces (TKT-035, TKT-036)
+    "proofIdMapPairIntro": ("NBGFunctionSpaces.proofIdMapPairIntro", "mk", "Identity map pair introduction: Set([x, x]_D) -> x in A -> [x, x]_D in mkIdMap(A)"),
+    "proofIdMapPairElim": ("NBGFunctionSpaces.proofIdMapPairElim", "mk", "Identity map pair elimination: [u, v]_D in mkIdMap(A) -> u in A /\\ u = v"),
+    "proofIdMapRelBetween": ("NBGFunctionSpaces.proofIdMapRelBetween", "mk", "Identity map relation endpoints: [u, v]_D in mkIdMap(A) -> u in A /\\ v in A"),
+    "proofIdMapSingleValued": ("NBGFunctionSpaces.proofIdMapSingleValued", "mk", "Identity map single-valuedness: isSingleValued(mkIdMap(A))"),
+    "proofIdMapInjective": ("NBGFunctionSpaces.proofIdMapInjective", "mk", "Identity map injectivity: isInjectiveRel(mkIdMap(A))"),
+    "proofCompRelBetween": ("NBGFunctionSpaces.proofCompRelBetween", "mk", "Composition preserves endpoints: [u, w]_D in (G o F) -> u in A /\\ w in C"),
+    "proofCompSingleValued": ("NBGFunctionSpaces.proofCompSingleValued", "mk", "Composition preserves single-valuedness: isSingleValued(F) -> isSingleValued(G) -> isSingleValued(G o F)"),
+    "proofCompPreservesInj": ("NBGFunctionSpaces.proofCompPreservesInj", "mk", "Composition preserves injectivity: isInjectiveRel(F) -> isInjectiveRel(G) -> isInjectiveRel(G o F)"),
+    "proofSingleValuedToInjectiveInv": ("NBGFunctionSpaces.proofSingleValuedToInjectiveInv", "mk", "Single-valued relation implies injective converse: isSingleValued(R) -> isInjectiveRel(R^-1)"),
+    "proofCompLeftInverseElim": ("NBGFunctionSpaces.proofCompLeftInverseElim", "mk", "Left inverse identity elimination: [u, v]_D in (F^-1 o F) -> isInjectiveRel(F) -> u = v"),
+    "proofCompRightInverseElim": ("NBGFunctionSpaces.proofCompRightInverseElim", "mk", "Right inverse identity elimination: [u, v]_D in (F o F^-1) -> isSingleValued(F) -> u = v"),
+    "proofCompLeftInverseIntro": ("NBGFunctionSpaces.proofCompLeftInverseIntro", "mk", "Left inverse identity introduction: Set([x, x]_D) -> Set([y, x]_D) -> [x, y]_D in F -> [x, x]_D in (F^-1 o F)"),
+    "proofCompRightInverseIntro": ("NBGFunctionSpaces.proofCompRightInverseIntro", "mk", "Right inverse identity introduction: Set([y, y]_D) -> Set([y, x]_D) -> [x, y]_D in F -> [y, y]_D in (F o F^-1)"),
 }
 
 STAGE3_SCHEMAS: Dict[str, Tuple[str, str]] = {
@@ -234,6 +248,7 @@ def build_nbg_load_preamble() -> str:
         "nbg_dedukti_exporter.ML",
         "nbg_functions.ML",
         "nbg_relational_algebra.ML",
+        "nbg_function_spaces.ML",
         "nbg_power_theorems.ML",
         "nbg_regularity.ML",
         "nbg_choice_theorems.ML",

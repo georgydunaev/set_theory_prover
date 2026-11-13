@@ -1,7 +1,7 @@
 {
-  "scanned_files": 114,
-  "total_top_level_bindings": 2086,
-  "total_theorem_bindings": 198,
+  "scanned_files": 115,
+  "total_top_level_bindings": 2106,
+  "total_theorem_bindings": 218,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -370,6 +370,146 @@
       "structure": "NBGRegularity",
       "name": "proofMembershipAsym",
       "line": 102,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_relational_algebra.ML",
+      "structure": "NBGRelationalAlgebra",
+      "name": "proofConverseIntro",
+      "line": 70,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_relational_algebra.ML",
+      "structure": "NBGRelationalAlgebra",
+      "name": "proofConversePairElim",
+      "line": 99,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_relational_algebra.ML",
+      "structure": "NBGRelationalAlgebra",
+      "name": "proofRestrictPairIntro",
+      "line": 140,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_relational_algebra.ML",
+      "structure": "NBGRelationalAlgebra",
+      "name": "proofRestrictPairElim",
+      "line": 169,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_relational_algebra.ML",
+      "structure": "NBGRelationalAlgebra",
+      "name": "proofRestrictDomain",
+      "line": 213,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_relational_algebra.ML",
+      "structure": "NBGRelationalAlgebra",
+      "name": "proofRestrictSubclass",
+      "line": 226,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_relational_algebra.ML",
+      "structure": "NBGRelationalAlgebra",
+      "name": "proofImageIntro",
+      "line": 239,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_relational_algebra.ML",
+      "structure": "NBGRelationalAlgebra",
+      "name": "proofImageElim",
+      "line": 264,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_relational_algebra.ML",
+      "structure": "NBGRelationalAlgebra",
+      "name": "proofImageMonotone",
+      "line": 296,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_relational_algebra.ML",
+      "structure": "NBGRelationalAlgebra",
+      "name": "proofCompPairIntro",
+      "line": 323,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_relational_algebra.ML",
+      "structure": "NBGRelationalAlgebra",
+      "name": "proofCompPairElim",
+      "line": 356,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_relational_algebra.ML",
+      "structure": "NBGRelationalAlgebra",
+      "name": "proofConverseInvolutiveElim",
+      "line": 411,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_relational_algebra.ML",
+      "structure": "NBGRelationalAlgebra",
+      "name": "proofConverseInvolutiveIntro",
+      "line": 426,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_relational_algebra.ML",
+      "structure": "NBGRelationalAlgebra",
+      "name": "proofConverseInvolutiveIff",
+      "line": 444,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_relational_algebra.ML",
+      "structure": "NBGRelationalAlgebra",
+      "name": "proofInjectiveToSingleValuedInv",
+      "line": 459,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_relational_algebra.ML",
+      "structure": "NBGRelationalAlgebra",
+      "name": "proofSingleValuedInvRelToInjective",
+      "line": 482,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_relational_algebra.ML",
+      "structure": "NBGRelationalAlgebra",
+      "name": "proofSingleValuedInvIffInjective",
+      "line": 510,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_relational_algebra.ML",
+      "structure": "NBGRelationalAlgebra",
+      "name": "proofCompConversePairElim",
+      "line": 527,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_relational_algebra.ML",
+      "structure": "NBGRelationalAlgebra",
+      "name": "proofCompConverseIntro",
+      "line": 558,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_relational_algebra.ML",
+      "structure": "NBGRelationalAlgebra",
+      "name": "proofCompConverseFromInverses",
+      "line": 577,
       "is_theorem": true
     },
     {
