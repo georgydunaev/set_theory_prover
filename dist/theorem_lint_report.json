@@ -1,7 +1,7 @@
 {
   "scanned_files": 114,
-  "total_top_level_bindings": 2071,
-  "total_theorem_bindings": 183,
+  "total_top_level_bindings": 2076,
+  "total_theorem_bindings": 188,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -180,35 +180,70 @@
       "file": "program/nbg_functions.ML",
       "structure": "NBGFunctions",
       "name": "proofSharedRightEndpointEq",
-      "line": 43,
+      "line": 63,
       "is_theorem": true
     },
     {
       "file": "program/nbg_functions.ML",
       "structure": "NBGFunctions",
       "name": "proofSharedLeftEndpointEq",
-      "line": 50,
+      "line": 70,
       "is_theorem": true
     },
     {
       "file": "program/nbg_functions.ML",
       "structure": "NBGFunctions",
       "name": "proofSubclassTrans",
-      "line": 57,
+      "line": 77,
       "is_theorem": true
     },
     {
       "file": "program/nbg_functions.ML",
       "structure": "NBGFunctions",
       "name": "proofSingleValuedElim",
-      "line": 73,
+      "line": 93,
       "is_theorem": true
     },
     {
       "file": "program/nbg_functions.ML",
       "structure": "NBGFunctions",
       "name": "proofInjectiveRelElim",
-      "line": 84,
+      "line": 104,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_functions.ML",
+      "structure": "NBGFunctions",
+      "name": "proofSingleValuedComp",
+      "line": 121,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_functions.ML",
+      "structure": "NBGFunctions",
+      "name": "proofInjectiveComp",
+      "line": 151,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_functions.ML",
+      "structure": "NBGFunctions",
+      "name": "proofBijectiveElimSV",
+      "line": 174,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_functions.ML",
+      "structure": "NBGFunctions",
+      "name": "proofBijectiveElimInj",
+      "line": 181,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_functions.ML",
+      "structure": "NBGFunctions",
+      "name": "proofBijectiveElimSurj",
+      "line": 188,
       "is_theorem": true
     },
     {
