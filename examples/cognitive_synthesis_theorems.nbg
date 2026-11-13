@@ -91,3 +91,77 @@ theorem inter_distrib_union :
               inl hB => inl(pair(fst(h), hB), (x in A /\ x in C))
             | inr hC => inr(pair(fst(h), hC), (x in A /\ x in B));
 
+(* 7. Binary Class Intersection Left Elimination *)
+theorem inter_subclass_left :
+  forall (A : Class). forall (B : Class). forall (x : Class).
+    ((x in A /\ x in B) -> x in A)
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (x : Class) =>
+        fn (h : x in A /\ x in B) =>
+          fst(h);
+
+(* 8. Binary Class Intersection Right Elimination *)
+theorem inter_subclass_right :
+  forall (A : Class). forall (B : Class). forall (x : Class).
+    ((x in A /\ x in B) -> x in B)
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (x : Class) =>
+        fn (h : x in A /\ x in B) =>
+          snd(h);
+
+(* 9. Binary Class Union Left Introduction *)
+theorem union_intro_left :
+  forall (A : Class). forall (B : Class). forall (x : Class).
+    (x in A -> (x in A \/ x in B))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (x : Class) =>
+        fn (hA : x in A) =>
+          inl(hA, x in B);
+
+(* 10. Binary Class Union Right Introduction *)
+theorem union_intro_right :
+  forall (A : Class). forall (B : Class). forall (x : Class).
+    (x in B -> (x in A \/ x in B))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (x : Class) =>
+        fn (hB : x in B) =>
+          inr(hB, x in A);
+
+(* 11. Binary Class Union Distributivity over Intersection *)
+theorem union_distrib_inter :
+  forall (A : Class). forall (B : Class). forall (C : Class). forall (x : Class).
+    ((x in A \/ (x in B /\ x in C)) -> ((x in A \/ x in B) /\ (x in A \/ x in C)))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (C : Class) =>
+        Lam (x : Class) =>
+          fn (h : x in A \/ (x in B /\ x in C)) =>
+            case h of
+              inl hA => pair(inl(hA, x in B), inl(hA, x in C))
+            | inr hBC => pair(inr(fst(hBC), x in A), inr(snd(hBC), x in A));
+
+(* 12. Relational Inclusion Transitivity (Hypothetical Syllogism) *)
+theorem rel_chain_trans :
+  forall (A : Class). forall (B : Class). forall (C : Class). forall (x : Class).
+    ((x in A -> x in B) ->
+     ((x in B -> x in C) ->
+      (x in A -> x in C)))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (C : Class) =>
+        Lam (x : Class) =>
+          fn (f : x in A -> x in B) =>
+            fn (g : x in B -> x in C) =>
+              fn (a : x in A) =>
+                g (f a);
+
