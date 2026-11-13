@@ -754,11 +754,25 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "\226\136\128(X:Class)((X set) \226\159\183 (\226\136\131(Y:Class)(X \226\136\136 Y)))",
    [rel_entry "RulClassComprehension", rel_entry "DefIsSet", rel_entry "AxmExtensionality"]),
 
+  ("notin-pred.html", "\226\136\137", "\\notin", "Defined Negated Class Membership Predicate (\226\136\137)", "Predicate Symbol (Binary Defined Relation)", "Class \195\151 Class \226\134\146 Bool   |   Class.Expression \195\151 Class.Expression \226\134\146 Fm",
+   "Defined binary negated membership predicate <code>x \226\136\137 Y</code> asserting that class <code>x</code> is not an element of class <code>Y</code> (defined as <code>\194\172(x \226\136\136 Y)</code>).",
+   "<p><strong>SML AST Representation:</strong> Formed by applying logical negation <code>HP (TpNeg ...)</code> to the primitive membership relation <code>HP (TpIn (x, Y))</code> in <code>Truth_p</code> (<code>typetheory.ML</code>). Asserts that class <code>x</code> is not a member of class <code>Y</code>.</p>" ^
+   "<p>In <strong>MKTD1 (Variant 1)</strong> and <strong>MKTD2 (Variant 2)</strong>, <code>x \226\136\137 Y</code> is logically equivalent to <code>\194\172(x \226\136\136 Y)</code>. In particular, for the empty set <code>\226\136\133</code>, <code>\226\136\128(x:Class)(x \226\136\137 \226\136\133)</code> holds unconditionally by Entry " ^ ref_entry "DefEmptySet" ^ ".</p>",
+   "\226\136\128(x:Class)(x \226\136\137 \226\136\133)",
+   [("in-pred.html", "Membership Predicate \226\136\136 (TpIn)"), ("neg-conn.html", "Negation Connective \194\172 (TpNeg)"), rel_entry "DefEmptySet", rel_entry "DefIsSet"]),
+
   ("eq-pred.html", "=", "=", "Class &amp; Term Equality Predicate (=, AST Constructor: TpEq)", "Predicate Symbol (Binary Identity Relation)", "Class \195\151 Class \226\134\146 Bool   |   A \195\151 A \226\134\146 Bool",
    "Binary identity predicate <code>X = Y</code> on classes and typed terms, governed by Left/Right \226\136\136-Soundness (" ^ ref_entry "RulClassComprehension" ^ "), Extensionality (" ^ ref_entry "AxmExtensionality" ^ "), and Intensionality (" ^ ref_entry "AxmIntensionality" ^ ").",
    "<p><strong>SML AST Constructor:</strong> <code>HP (TpEq of (UCol * 'a * 'a))</code> in <code>Truth_p</code> (<code>typetheory.ML:660</code>). Takes conglomerate type <code>A : UCol</code> and two operands <code>(X : A, Y : A)</code>.</p>",
    "(\226\136\128(z:Class)((z \226\136\136 X) \226\159\183 (z \226\136\136 Y))) \226\134\146 (X = Y)",
    [rel_entry "AxmLeftInSound", rel_entry "AxmRightInSound", rel_entry "AxmExtensionality", rel_entry "AxmIntensionality"]),
+
+  ("neq-pred.html", "\226\137\160", "\\neq", "Defined Class &amp; Term Inequality Predicate (\226\137\160)", "Predicate Symbol (Binary Defined Relation)", "Class \195\151 Class \226\134\146 Bool   |   A \195\151 A \226\134\146 Bool",
+   "Defined binary inequality predicate <code>X \226\137\160 Y</code> asserting that <code>X</code> and <code>Y</code> are distinct objects (defined as <code>\194\172(X = Y)</code>).",
+   "<p><strong>SML AST Representation:</strong> Formed by applying logical negation <code>HP (TpNeg ...)</code> to the identity relation <code>HP (TpEq (A, X, Y))</code> in <code>Truth_p</code> (<code>typetheory.ML</code>). Asserts that classes or typed terms <code>X</code> and <code>Y</code> do not denote the same object.</p>" ^
+   "<p>In <strong>MKTD1 (Variant 1)</strong> and <strong>MKTD2 (Variant 2)</strong>, <code>X \226\137\160 Y</code> is logically equivalent to <code>\194\172(X = Y)</code>. In particular, the empty set and the universal class are provably distinct: <code>\226\136\133 \226\137\160 \240\157\146\177</code>.</p>",
+   "\226\136\133 \226\137\160 \240\157\146\177",
+   [("eq-pred.html", "Equality Predicate = (TpEq)"), ("neg-conn.html", "Negation Connective \194\172 (TpNeg)"), rel_entry "AxmExtensionality", rel_entry "DefUniversalClass"]),
 
   ("sub-pred.html", "\226\138\134", "\\subseteq", "Subclass Inclusion Predicate (\226\138\134, AST Constructor: TpSub)", "Predicate Symbol (Binary Class Relation)", "Class \195\151 Class \226\134\146 Bool",
    "Binary subclass inclusion predicate <code>X \226\138\134 Y</code> defined by <code>\226\136\128(z:Class)((z\226\136\136X) \226\134\146 (z\226\136\136Y))</code> (Entry " ^ ref_entry "DefSubclass" ^ ").",
@@ -2217,8 +2231,12 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
   case sym of
       "\226\136\136" =>
         "<strong>[Primitive / Undefinable] Natural-Language Definition:</strong> Binary class-membership relation (\226\128\156class <code>x</code> is an element/member of class <code>Y</code>\226\128\157). Undefinable primitive at the root of the class-theoretic ontology; governed by Class Comprehension (" ^ ref_entry "RulClassComprehension" ^ " / " ^ ref_entry "AxmMetaClassComprehension" ^ "), Sethood (" ^ ref_entry "DefIsSet" ^ "), and Extensionality (" ^ ref_entry "AxmExtensionality" ^ "). Never used for typing (use <code>:</code>)."
+    | "\226\136\137" =>
+        "<strong>[Defined Relation] Natural-Language &amp; Formal Definition:</strong> Negated class membership relation (\226\128\156class <code>x</code> is not an element of class <code>Y</code>\226\128\157), defined as <code>(x \226\136\137 Y) \226\159\183 \194\172(x \226\136\136 Y)</code>."
     | "=" =>
         "<strong>[Primitive / Extensional] Natural-Language Definition:</strong> Identity relation (\226\128\156<code>X</code> and <code>Y</code> denote the same object\226\128\157); on classes, characterized by Left/Right \226\136\136-Soundness (" ^ ref_entry "RulClassComprehension" ^ "), Extensionality <code>(\226\136\128(z:Class)((z\226\136\136X)\226\159\183(z\226\136\136Y)))\226\134\146(X=Y)</code> (" ^ ref_entry "AxmExtensionality" ^ "), and Intensionality (" ^ ref_entry "AxmIntensionality" ^ ")."
+    | "\226\137\160" =>
+        "<strong>[Defined Relation] Natural-Language &amp; Formal Definition:</strong> Negated identity relation (\226\128\156<code>X</code> and <code>Y</code> denote distinct objects\226\128\157), defined as <code>(X \226\137\160 Y) \226\159\183 \194\172(X = Y)</code>."
     | ":" =>
         "<strong>[Primitive Kernel Judgment] Natural-Language Definition:</strong> Typing / conglomerate sort annotation (\226\128\156term or variable <code>t</code> has type/conglomerate <code>A</code>\226\128\157). Each type <code>A : Type</code> is a predicate on the conglomerate of all classes; <code>Class</code> is the constant-true predicate <code>\206\187(C:Class).\226\138\164</code>."
     | "\226\138\164" =>

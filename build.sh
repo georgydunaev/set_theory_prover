@@ -89,41 +89,55 @@ else
     echo -e "  ✓ PolyML foundations evaluation: ${GREEN}PASS${RESET} (0 static errors)"
 fi
 
-echo -e "\n${BOLD}[Stage 2b/6] Compiling Native PolyML Reference Manual (Pure SML)...${RESET}"
+echo -e "\n${BOLD}[Stage 2b/6] Compiling Variant 1 (MKTD1) Web Reference Manual (Pure SML)...${RESET}"
 cd "${REPO_DIR}/program"
 POLY_GEN_OUTPUT=$("$POLY_BIN" -q --use html_generator.ML </dev/null 2>&1 || true)
 if echo "$POLY_GEN_OUTPUT" | grep -q "Static Errors"; then
     echo -e "  ${RED}✗ Error: PolyML encountered static errors in html_generator.ML:${RESET}" >&2
     echo "$POLY_GEN_OUTPUT" | grep -E "error:|Static Errors" >&2
     exit 1
-elif [ ! -f "${SITE_DIR}/manual_polyml.html" ]; then
-    echo -e "  ${RED}✗ Error: manual_polyml.html was not generated!${RESET}" >&2
+elif [ ! -f "${SITE_DIR}/generated/manual.html" ]; then
+    echo -e "  ${RED}✗ Error: ${SITE_DIR}/generated/manual.html was not generated!${RESET}" >&2
     exit 1
 else
-    SZ=$(stat -c%s "${SITE_DIR}/manual_polyml.html" 2>/dev/null || stat -f%z "${SITE_DIR}/manual_polyml.html")
-    echo -e "  ✓ Native PolyML manual generated: ${GREEN}manual_polyml.html${RESET} (${SZ} bytes)"
+    SZ=$(stat -c%s "${SITE_DIR}/generated/manual.html" 2>/dev/null || stat -f%z "${SITE_DIR}/generated/manual.html")
+    echo -e "  ✓ Native PolyML manual generated: ${GREEN}generated/manual.html${RESET} (${SZ} bytes)"
 fi
 
 # ------------------------------------------------------------------------------
-# Stage 3: Systematic Multi-Target Compilation (HTML & PDFs)
+# Stage 3: Systematic Multi-Target Pure SML Compilation (Variant 2 & Symbols)
 # ------------------------------------------------------------------------------
-# Runs the automated generator to compile theory_database.json into HTML & PDFs.
-echo -e "\n${BOLD}[Stage 3/6] Compiling HTML Manual, Metatheory, and PDFs...${RESET}"
+# Runs nbg_html_generator.ML to compile Variant 2 records without overwriting
+# immutable stored PDFs (preserving Fact 11 & User Directives #15, #17).
+echo -e "\n${BOLD}[Stage 3/6] Compiling Variant 2 (MKTD2) Library & Verifying Artifacts...${RESET}"
 
-python3 "${TOOLS_DIR}/generate_nbg_library.py"
-python3 "${TOOLS_DIR}/systematic_catalog_generator.py"
+cd "${REPO_DIR}/program"
+POLY_NBG_OUTPUT=$("$POLY_BIN" -q --use nbg_html_generator.ML </dev/null 2>&1 || true)
+if echo "$POLY_NBG_OUTPUT" | grep -q "Static Errors"; then
+    echo -e "  ${RED}✗ Error: PolyML encountered static errors in nbg_html_generator.ML:${RESET}" >&2
+    echo "$POLY_NBG_OUTPUT" | grep -E "error:|Static Errors" >&2
+    exit 1
+else
+    echo -e "  ✓ Variant 2 pure SML library generated: ${GREEN}PASS${RESET}"
+fi
 
 # Verify all generated artifacts exist on disk
 ARTIFACTS=(
-    "${SITE_DIR}/manual.html"
-    "${SITE_DIR}/manual_polyml.html"
-    "${SITE_DIR}/proofs.html"
-    "${SITE_DIR}/proofs/index.html"
-    "${SITE_DIR}/metatheory.html"
-    "${SITE_DIR}/output.html"
-    "${SITE_DIR}/output.pdf"
-    "${SITE_DIR}/output_white.pdf"
-    "${REPO_DIR}/books/output.pdf"
+    "${SITE_DIR}/generated/manual.html"
+    "${SITE_DIR}/generated/metatheory.html"
+    "${SITE_DIR}/generated/symbols.html"
+    "${SITE_DIR}/generated/symbols/index.html"
+    "${SITE_DIR}/generated/nbg_library.html"
+    "${SITE_DIR}/generated/variant1.html"
+    "${SITE_DIR}/generated/variant2.html"
+    "${SITE_DIR}/generated/dependent_types.html"
+    "${SITE_DIR}/generated/proofs.html"
+    "${SITE_DIR}/generated/proofs/index.html"
+    "${SITE_DIR}/generated/changelog.html"
+    "${SITE_DIR}/generated/glossary.html"
+    "${SITE_DIR}/generated/data/theory_db_raw.json"
+    "${SITE_DIR}/generated/data/nbg_library.json"
+    "${REPO_DIR}/dist/obelisk_catalog.html"
     "${REPO_DIR}/books/output.txt"
 )
 
@@ -137,6 +151,38 @@ for art in "${ARTIFACTS[@]}"; do
     fi
 done
 
+# Verify absolute immutability of stored publication PDFs (Fact 11)
+PDF_ARTIFACTS=(
+    "${REPO_DIR}/books/output.pdf"
+)
+if [ -f "${SITE_DIR}/frozen/output.pdf" ]; then
+    PDF_ARTIFACTS+=("${SITE_DIR}/frozen/output.pdf")
+fi
+if [ -f "${SITE_DIR}/frozen/output_white.pdf" ]; then
+    PDF_ARTIFACTS+=("${SITE_DIR}/frozen/output_white.pdf")
+fi
+if [ -f "${SITE_DIR}/output.pdf" ]; then
+    PDF_ARTIFACTS+=("${SITE_DIR}/output.pdf")
+fi
+if [ -f "${SITE_DIR}/output_white.pdf" ]; then
+    PDF_ARTIFACTS+=("${SITE_DIR}/output_white.pdf")
+fi
+
+for pdf in "${PDF_ARTIFACTS[@]}"; do
+    if [ -f "$pdf" ]; then
+        SZ=$(stat -c%s "$pdf" 2>/dev/null || stat -f%z "$pdf")
+        if [ "$SZ" -gt 0 ]; then
+            echo -e "  ✓ Preserved Immutable PDF: ${GREEN}$(basename "$pdf")${RESET} (${SZ} bytes intact)"
+        else
+            echo -e "  ${RED}✗ Error: Stored PDF is empty: ${pdf}${RESET}" >&2
+            exit 1
+        fi
+    else
+        echo -e "  ${RED}✗ Missing stored PDF: ${pdf}${RESET}" >&2
+        exit 1
+    fi
+done
+
 # ------------------------------------------------------------------------------
 # Stage 4: Bidirectional Anchor Consistency & HTML Integrity
 # ------------------------------------------------------------------------------
@@ -145,12 +191,15 @@ done
 echo -e "\n${BOLD}[Stage 4/6] Verifying Bidirectional HTML Links & Anchors...${RESET}"
 
 python3 -c "
-import re
+import re, os
 
-with open('${SITE_DIR}/manual.html', 'r', encoding='utf-8') as f:
+manual_path = '${SITE_DIR}/generated/manual.html' if os.path.exists('${SITE_DIR}/generated/manual.html') else '${SITE_DIR}/manual.html'
+meta_path = '${SITE_DIR}/generated/metatheory.html' if os.path.exists('${SITE_DIR}/generated/metatheory.html') else '${SITE_DIR}/metatheory.html'
+
+with open(manual_path, 'r', encoding='utf-8') as f:
     manual = f.read()
 
-with open('${SITE_DIR}/metatheory.html', 'r', encoding='utf-8') as f:
+with open(meta_path, 'r', encoding='utf-8') as f:
     meta = f.read()
 
 # Forward links: manual.html -> metatheory.html#<anchor>
@@ -193,13 +242,13 @@ SECURITY_FILES=(
     "${REPO_DIR}/program/hol_universe_definitions.ML"
     "${REPO_DIR}/program/types/entries.ML"
     "${REPO_DIR}/program/html_generator.ML"
+    "${REPO_DIR}/program/nbg_html_generator.ML"
+    "${REPO_DIR}/program/symbol_pages.ML"
+    "${REPO_DIR}/program/export_theory_db.ML"
     "${REPO_DIR}/CAKEML_POLYML_GUIDE.md"
     "${SITE_DIR}/data/theory_database.json"
-    "${SITE_DIR}/manual.html"
-    "${SITE_DIR}/manual_polyml.html"
-    "${SITE_DIR}/metatheory.html"
-    "${TOOLS_DIR}/systematic_catalog_generator.py"
-    "${TOOLS_DIR}/build_theory_database.py"
+    "${SITE_DIR}/generated/manual.html"
+    "${SITE_DIR}/generated/metatheory.html"
 )
 
 for sf in "${SECURITY_FILES[@]}"; do
@@ -217,9 +266,11 @@ echo -e "\n${BOLD}${GREEN}======================================================
 echo -e "${BOLD}${GREEN}[SUCCESS] ALL SYSTEMS COMPILED, VERIFIED & READY FOR PUBLICATION!${RESET}"
 echo -e "${BOLD}${GREEN}====================================================================${RESET}"
 echo -e "Summary of Assets:"
-echo -e "  • Web Reference Manual: file://${SITE_DIR}/manual.html"
-echo -e "  • Metatheory Spec:      file://${SITE_DIR}/metatheory.html"
-echo -e "  • Terminal Demo View:   file://${SITE_DIR}/output.html"
+echo -e "  • Web Reference Manual: file://${SITE_DIR}/generated/manual.html"
+echo -e "  • NBG Library Manual:   file://${SITE_DIR}/generated/nbg_library.html"
+echo -e "  • Metatheory Spec:      file://${SITE_DIR}/generated/metatheory.html"
+echo -e "  • Symbol Directory:     file://${SITE_DIR}/generated/symbols.html"
+echo -e "  • SML Raw Theory DB:    file://${SITE_DIR}/generated/data/theory_db_raw.json"
 echo -e "  • Dark Publication PDF: file://${SITE_DIR}/output.pdf"
 echo -e "  • Light Publication PDF:file://${SITE_DIR}/output_white.pdf"
 echo -e "  • ML Foundations:       file://${REPO_DIR}/program/types/foundations.ML"

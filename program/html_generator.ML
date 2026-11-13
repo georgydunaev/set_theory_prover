@@ -369,6 +369,7 @@ val utf8_operators : (string * string * string * string) list = [
   ("\226\136\128",      "symbols/forall-binder.html", "Universal quantifier binder (Constructor: HP (TpFora ...))", "\\forall"),
   ("\226\136\131",      "symbols/exists-binder.html", "Existential quantifier binder (Constructor: HP (TpExis ...))", "\\exists"),
   ("\226\136\136",      "symbols/in-pred.html", "Class membership binary predicate symbol (Constructor: HP (TpIn ...))", "\\in"),
+  ("\226\136\137",      "symbols/notin-pred.html", "Negated class membership binary predicate symbol", "\\notin"),
   ("\226\138\134",      "symbols/sub-pred.html", "Subclass inclusion binary predicate symbol (Constructor: HP (TpSub ...))", "\\subseteq"),
   ("\226\136\133",      "symbols/emptyset-const.html", "Empty set / empty class constant (Constructor: HC CpEmptySet)", "\\emptyset"),
   ("\226\139\131",      "symbols/bigunion-op.html", "Unary union functional symbol (Constructor: HC (CpUnion ...))", "\\bigcup"),
@@ -405,6 +406,7 @@ val utf8_operators : (string * string * string * string) list = [
   ("1",                 "symbols/numeral-1.html", "von Neumann natural number 1 = {0}", "1"),
   ("2",                 "symbols/numeral-2.html", "von Neumann natural number 2 = {0,1}", "2"),
   ("3",                 "symbols/numeral-3.html", "von Neumann natural number 3 = {0,1,2}", "3"),
+  ("\226\137\160",      "symbols/neq-pred.html", "Extensional inequality binary predicate symbol", "\\neq"),
   ("=",                 "symbols/eq-pred.html", "Extensional equality binary predicate symbol (Constructor: HP (TpEq ...))", "=")
 ];
 
@@ -3644,5 +3646,3 @@ val _ =
   in
     ()
   end;
-
-val _ = OS.Process.exit(OS.Process.success);

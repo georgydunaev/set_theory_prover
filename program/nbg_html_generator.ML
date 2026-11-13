@@ -259,7 +259,11 @@ val utf8_operators : (string * string * string * string) list = [
   ("\226\136\128",      "symbols/forall-binder.html", "Universal Binder / Quantifier (forall, AST constructor: TpFora)", "\\forall"),
   ("\226\136\131",      "symbols/exists-binder.html", "Existential Binder / Quantifier (exists, AST constructor: TpExis)", "\\exists"),
   ("\226\136\136",      "symbols/in-pred.html", "Class membership relation (AST constructor: TpIn)", "\\in"),
+  ("\226\136\137",      "symbols/notin-pred.html", "Negated class membership relation", "\\notin"),
   ("\226\138\134",      "symbols/sub-pred.html", "Subclass relation (AST constructor: TpSub)", "\\subseteq"),
+  ("\226\138\162",      "symbols/turnstile-derivability.html", "Formal derivability turnstile predicate symbol", "\\vdash"),
+  ("\226\170\175",      "symbols/card-leq-pred.html", "Less than or equal in cardinality predicate symbol", "\\preceq"),
+  ("\226\137\186",      "symbols/card-lt-pred.html", "Strictly less in cardinality predicate symbol", "\\prec"),
   ("\226\136\133",      "symbols/emptyset-const.html", "Empty set / empty class (AST constructor: CpEmptySet)", "\\emptyset"),
   ("\226\139\131",      "symbols/bigunion-op.html", "Unary union of a class (AST constructor: CpUnion)", "\\bigcup"),
   ("\226\139\130",      "symbols/biginter-op.html", "Unary intersection of a class (AST constructor: CpInter)", "\\bigcap"),
@@ -268,6 +272,7 @@ val utf8_operators : (string * string * string * string) list = [
   ("\206\186",          "symbols/class-comprehension.html", "Class Comprehension Binder (kappa, AST constructor: CpKappa)", "\\kappa"),
   ("\206\185",          "symbols/iota-binder.html", "Definite Description Binder (iota, AST constructor: CpIota)", "\\iota"),
   ("\207\132",          "symbols/tau-binder.html", "Choice Descriptor Binder (tau)", "\\tau"),
+  ("\206\181",          "symbols/eps-binder.html", "Hilbert Choice Descriptor Binder (epsilon)", "\\varepsilon"),
   ("\206\163",          "symbols/sigma-binder.html", "Dependent Sum Binder (Sigma)", "\\Sigma"),
   ("\206\160",          "symbols/pi-binder.html", "Dependent Product Binder (Pi)", "\\Pi"),
   ("\206\187",          "symbols/lambda-binder.html", "Lambda Abstraction Binder (lambda)", "\\lambda"),
@@ -299,6 +304,7 @@ val utf8_operators : (string * string * string * string) list = [
   ("1",                 "symbols/numeral-1.html", "Natural number 1", "1"),
   ("2",                 "symbols/numeral-2.html", "Natural number 2", "2"),
   ("3",                 "symbols/numeral-3.html", "Natural number 3", "3"),
+  ("\226\137\160",      "symbols/neq-pred.html", "Extensional inequality predicate symbol", "\\neq"),
   ("=",                 "symbols/eq-pred.html", "Extensional / Identity equality (AST constructor: TpEq)", "=")
 ];
 
@@ -1226,5 +1232,3 @@ val _ =
   in
     ()
   end;
-
-val _ = OS.Process.exit(OS.Process.success);
