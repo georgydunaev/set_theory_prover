@@ -154,15 +154,13 @@ OS.Process.exit OS.Process.success;
     def test_closedness_gate_rejects_free_class_variables(self):
         """A theorem statement with a free class variable must not compile.
 
-        `Y` below is a free class variable; packing it as an existential Set
-        witness is unsound because `Y` could be a proper class.  The CLI gate
-        rejects the open theorem even though the kernel's older sort heuristic
-        would accept the raw term.
+        `Y` below is a free class variable; the CLI gate rejects the open
+        theorem statement to ensure theorems are closed formulas.
         """
         src = """
 theory NBG_Predicative;
-theorem bad_free_set : exists (y:Set). y = Y =
-  pack(Y, refl(Y), exists (y:Set). y = Y);
+theorem bad_free_class : Y = Y =
+  refl(Y);
 """
         with tempfile.NamedTemporaryFile("w", suffix=".nbg", delete=False, encoding="utf-8") as f:
             f.write(src)
@@ -179,6 +177,33 @@ theorem bad_free_set : exists (y:Set). y = Y =
             os.unlink(path)
         self.assertNotEqual(proc.returncode, 0, "Open theorem was accepted by the CLI")
         self.assertIn("free class variables", proc.stderr + proc.stdout)
+
+    def test_unclassified_free_variable_cannot_instantiate_set_quantifiers(self):
+        """Unclassified free variables in open terms cannot instantiate Set quantifiers or pack into Set existentials (Ticket #7575)."""
+        script = f"""
+use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
+open NBGCompiler;
+
+(* ETApp with unclassified free variable Y *)
+val setInst = ETApp (ETLam ("x", SetSort, ERefl (FVar "x")), FVar "Y");
+val appBlocked =
+  (typeCheck [] setInst; false)
+  handle TypeError msg => String.isSubstring "Sort violation in ETApp" msg;
+
+(* EPack with unclassified free variable Y *)
+val setPack = EPack (FVar "Y", ERefl (FVar "Y"), TSigma ("y", SetSort, TEq (FVar "y", FVar "Y")));
+val packBlocked =
+  (typeCheck [] setPack; false)
+  handle TypeError msg => String.isSubstring "Sort violation in EPack" msg;
+
+val _ =
+  if appBlocked andalso packBlocked then print "UNCLASSIFIED_FREE_VAR_REJECTED_OK\\n"
+  else raise Fail "Unclassified free variable was unsoundly accepted as a SetSort witness";
+
+OS.Process.exit OS.Process.success;
+"""
+        proc = self.run_sml(script)
+        self.assertIn("UNCLASSIFIED_FREE_VAR_REJECTED_OK", proc.stdout)
 
     def test_comprehension_quantifier_bounds_nbg_vs_mk(self):
         script = f"""

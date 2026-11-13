@@ -40,7 +40,7 @@ TOOLS_DIR="${TOOLS_DIR:-"/botworkspace/tools"}"
 POLY_BIN="${POLY_BIN:-"$(command -v poly 2>/dev/null || echo /botworkspace/installed/poly)"}"
 
 echo -e "${BOLD}${CYAN}====================================================================${RESET}"
-echo -e "${BOLD}${CYAN}🏗️  Obelisk Proof Assistant — Comprehensive Build & Verification${RESET}"
+echo -e "${BOLD}${CYAN}[BUILD] Obelisk Proof Assistant — Comprehensive Build & Verification${RESET}"
 echo -e "${BOLD}${CYAN}====================================================================${RESET}"
 
 # ------------------------------------------------------------------------------
@@ -51,7 +51,7 @@ echo -e "\n${BOLD}[Stage 1/6] Assembling Theory Database (Source of Truth)...${R
 if [ -f "${TOOLS_DIR}/build_theory_database.py" ]; then
     python3 "${TOOLS_DIR}/build_theory_database.py"
 else
-    echo -e "  ⚠️ build_theory_database.py not found in ${TOOLS_DIR}; checking existing database..."
+    echo -e "  [WARN] build_theory_database.py not found in ${TOOLS_DIR}; checking existing database..."
 fi
 
 DB_FILE="${SITE_DIR}/data/theory_database.json"
@@ -214,7 +214,7 @@ echo -e "  ✓ Security Guard scan: ${GREEN}0 secrets detected${RESET}"
 # Completion Banner
 # ------------------------------------------------------------------------------
 echo -e "\n${BOLD}${GREEN}====================================================================${RESET}"
-echo -e "${BOLD}${GREEN}🎉 ALL SYSTEMS COMPILED, VERIFIED & READY FOR PUBLICATION!${RESET}"
+echo -e "${BOLD}${GREEN}[SUCCESS] ALL SYSTEMS COMPILED, VERIFIED & READY FOR PUBLICATION!${RESET}"
 echo -e "${BOLD}${GREEN}====================================================================${RESET}"
 echo -e "Summary of Assets:"
 echo -e "  • Web Reference Manual: file://${SITE_DIR}/manual.html"

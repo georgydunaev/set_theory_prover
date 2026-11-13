@@ -1243,7 +1243,7 @@ struct
           (case lookupSort (sctx, v) of
             SOME SetSort => true
           | SOME ClassSort => false
-          | NONE => true)
+          | NONE => false)
       | CSingleton a => isKnownSetTerm sctx ctx a
       | CUPair (a, b) => isKnownSetTerm sctx ctx a andalso isKnownSetTerm sctx ctx b
       | COPair (a, b) => isKnownSetTerm sctx ctx a andalso isKnownSetTerm sctx ctx b
