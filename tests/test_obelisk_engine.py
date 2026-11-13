@@ -52,16 +52,12 @@ def test_auto_solver():
     print("✓ Auto solver passed.")
 
 def run_all():
-    print("=" * 60)
-    print("        OBELISK CORE ENGINE UNIT TEST SUITE                  ")
-    print("=" * 60)
+    print("OBELISK CORE ENGINE UNIT TEST SUITE")
     test_debruijn_shifting()
     test_debruijn_substitution()
     test_interactive_tactics_and_comm()
     test_auto_solver()
-    print("=" * 60)
-    print("🎉 ALL OBELISK ENGINE TESTS PASSED (4/4 PASS)")
-    print("=" * 60)
+    print("ALL OBELISK ENGINE TESTS PASSED (4/4 PASS)")
 
 if __name__ == "__main__":
     run_all()
