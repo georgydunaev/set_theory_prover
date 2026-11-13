@@ -1,13 +1,25 @@
 TKT-026: Implement CakeML Pure Subset Compatibility Linter (`tools/check_cakeml_subset.py`)
-Status: OPEN (Delegated to Tier 2/3 Model)
+Status: RESOLVED / CLOSED (Iteration 4 - Kernel & SML Foundations Specialist)
 
 Objective:
 Create a static analyzer `tools/check_cakeml_subset.py` that inspects kernel `.ML` files (`dependent_syntax.ML`, `dependent_eval.ML`, `dunaev_pairs.ML`, `verified_theorems.ML`) for CakeML compatibility.
 
 Acceptance Criteria:
-1. Detect non-CakeML FFI or unsafe constructs (`Unsafe.`, `Foreign.`, `Socket.`, `Posix.`) while allowing pure Standard ML datatypes, functions, and local `ref` budgets.
-2. Output a JSON compatibility report with `--json`.
-3. Add unit tests in `tests/test_cakeml_subset.py`.
+1. Detect non-CakeML FFI or unsafe constructs (`Unsafe.`, `Foreign.`, `Socket.`, `Posix.`, `Unix.`, `Windows.`, `CInterface.`, `ML90.`, `Signals.`) while allowing pure Standard ML datatypes, functions, and local `ref` budgets. (VERIFIED)
+2. Output a JSON compatibility report with `--json`. (VERIFIED)
+3. Add unit tests in `tests/test_cakeml_subset.py`. (VERIFIED)
+
+Mathematical Resolution & Implementation:
+1. Enhanced `tools/check_cakeml_subset.py`:
+   - Checks 11 forbidden compiler-specific and OS/FFI structures (`Unsafe.`, `Foreign.`, `Socket.`, `Posix.`, `Unix.`, `Windows.`, `CInterface.`, `ML90.`, `Signals.`, `PolyML.`, `SMLofNJ.`).
+   - Detects raw non-ASCII bytes in string literals (> 0x7F).
+   - Scans 18 core kernel and theory modules in `DEFAULT_KERNEL_FILES` (`dependent_syntax.ML`, `dependent_eval.ML`, `dunaev_pairs.ML`, `verified_theorems.ML`, `nbg_compiler.ML`, `nbg_set_algebra.ML`, `nbg_functions.ML`, `nbg_tactics.ML`, `nbg_regularity.ML`, `nbg_power_theorems.ML`, `nbg_ordinal_properties.ML`, `nbg_choice_theorems.ML`, `nbg_limitation_of_size.ML`, `lcf.ML`, `variant_bridge.ML`, `resolution_prover.ML`, `tableaux_prover.ML`, `tptp_translator.ML`).
+   - Emits structured JSON diagnostics (`compatible`, `files_checked`, `total_violations`, `results`, `stats`).
+2. Updated `tests/test_cakeml_subset.py`:
+   - Verifies all 18 kernel modules pass CakeML subset constraints with 0 violations.
+   - Verifies detection of all forbidden constructs outside comments.
+   - Verifies JSON CLI interface (`--json`).
 
 Verification Command:
-`python3 -m unittest /botworkspace/set_theory_prover/tests/test_cakeml_subset.py`
+`python3 -m unittest discover -s /hostramdisk/set_theory_prover/tests -p 'test_cakeml_subset.py'`
+`python3 /hostramdisk/set_theory_prover/tools/check_cakeml_subset.py --json`

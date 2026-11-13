@@ -23,10 +23,10 @@ class TestCakeMLSubsetLinter(unittest.TestCase):
         report = linter.run_cakeml_linter()
         self.assertTrue(report["compatible"], f"Unexpected CakeML violations: {report}")
         self.assertEqual(report["total_violations"], 0)
-        self.assertGreaterEqual(report["files_checked"], 4)
+        self.assertGreaterEqual(report["files_checked"], 18)
 
     def test_detects_forbidden_ffi_and_unsafe_constructs(self):
-        """Unsafe., Foreign., Socket., Posix. must be flagged outside comments."""
+        """Unsafe., Foreign., Socket., Posix., Unix., Windows., CInterface. must be flagged outside comments."""
         bad_src = """
         (* Safe comment mentioning Unsafe.cast and Posix.FileSys *)
         structure BadModule =
@@ -36,6 +36,11 @@ class TestCakeMLSubsetLinter(unittest.TestCase):
           val z = Foreign.call "libc"
           val s = Socket.close ()
           val p = Posix.ProcEnv.getpid ()
+          val u = Unix.execute ("/bin/ls", [])
+          val w = Windows.findFirstFile "C:\\\\*"
+          val c = CInterface.call ()
+          val m = ML90.makestring 42
+          val sig = Signals.setHandler (1, 0)
         end;
         """
         res = linter.analyze_ml_source(bad_src, filename="bad_module.ML")
@@ -45,6 +50,11 @@ class TestCakeMLSubsetLinter(unittest.TestCase):
         self.assertIn("Foreign.", constructs)
         self.assertIn("Socket.", constructs)
         self.assertIn("Posix.", constructs)
+        self.assertIn("Unix.", constructs)
+        self.assertIn("Windows.", constructs)
+        self.assertIn("CInterface.", constructs)
+        self.assertIn("ML90.", constructs)
+        self.assertIn("Signals.", constructs)
         self.assertEqual(res["stats"]["local_refs"], 1)
 
     def test_cli_json_output(self):
