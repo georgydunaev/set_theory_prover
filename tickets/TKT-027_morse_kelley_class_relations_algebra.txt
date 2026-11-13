@@ -1,0 +1,38 @@
+TKT-027: Morse-Kelley Class Relations Algebra (program/nbg_relational_algebra.ML)
+Status: RESOLVED / CLOSED (Iteration 5 - Relations & Dunaev Tagged Pairs Specialist)
+
+Objective:
+Implement Morse-Kelley class relations algebra with constructive proof terms for relational converse/inverse R^-1, relational restriction R restr A, relational image R[A], and relational composition S o R using Dunaev Tagged Ordered Pairs.
+
+Acceptance Criteria:
+1. Define term constructors for relational operations in program/nbg_relational_algebra.ML:
+   - mkDunaevPair(x, y) = [x, y]_D
+   - mkConverseRel(R) = { p | exists u:Class. exists v:Class. [v, u]_D in R /\ p = [u, v]_D }
+   - mkRelRestrict(R, A) = { p | exists u:Class. exists v:Class. [u, v]_D in R /\ u in A /\ p = [u, v]_D }
+   - mkRelImage(R, A) = { y | exists x:Class. [x, y]_D in R /\ x in A }
+   - mkRelComp(S, R) = { p | exists u:Class. exists v:Class. exists w:Class. [u, v]_D in R /\ [v, w]_D in S /\ p = [u, w]_D }
+2. Mechanize constructive Curry-Howard proof terms in NBGCompiler.Expr under MK_Impredicative theory level:
+   - proofConverseIntro: Set([u, v]_D) -> [v, u]_D in R -> [u, v]_D in R^-1
+   - proofConversePairElim: [u, v]_D in R^-1 -> [v, u]_D in R
+   - proofRestrictPairIntro: Set([u, v]_D) -> [u, v]_D in R -> u in A -> [u, v]_D in (R restr A)
+   - proofRestrictPairElim: [u, v]_D in (R restr A) -> [u, v]_D in R /\ u in A
+   - proofRestrictDomain: [u, v]_D in (R restr A) -> u in A
+   - proofRestrictSubclass: z in (R restr A) -> z in R
+   - proofImageIntro: Set(y) -> x in A -> [x, y]_D in R -> y in R[A]
+   - proofImageElim: y in R[A] -> exists x:Class. [x, y]_D in R /\ x in A
+   - proofImageMonotone: A c= B -> y in R[A] -> y in R[B]
+   - proofCompPairIntro: Set([u, w]_D) -> [u, v]_D in R -> [v, w]_D in S -> [u, w]_D in (S o R)
+   - proofCompPairElim: [u, w]_D in (S o R) -> exists v:Class. [u, v]_D in R /\ [v, w]_D in S
+3. Ensure dual CakeML and Poly/ML compatibility (pure SML'97 subset, zero non-ASCII bytes).
+4. Register theorems in obelisk_cli.py and verify via unit tests and subject reduction.
+
+Mathematical Resolution & Implementation:
+1. Created program/nbg_relational_algebra.ML (structure NBGRelationalAlgebra) with all 11 core relational algebra theorems.
+2. Verified that all class pairs strictly adhere to Morse-Kelley class theory via Dunaev Tagged Ordered Pairs (CDunaevPair [u, v]_D, with EAxDunaevPairProj and proofDunaevPairInjectivity), avoiding Kuratowski pairs on proper classes.
+3. Successfully integrated NBGRelationalAlgebra into program/all_obelisk_modules.ML, tools/unfold_obelisk_to_polyml.py, and tools/check_cakeml_subset.py.
+4. Registered theorems in obelisk_cli.py NBG_THEOREM_CATALOG.
+5. Created comprehensive unit test suite in tests/test_nbg_relational_algebra.py.
+
+Verification Command:
+python3 -m unittest tests/test_nbg_relational_algebra.py
+python3 tools/check_cakeml_subset.py program/nbg_relational_algebra.ML

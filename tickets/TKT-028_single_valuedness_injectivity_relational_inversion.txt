@@ -1,0 +1,35 @@
+TKT-028: Mechanize Theorems for Single-Valuedness, Injectivity and Inversion
+Status: RESOLVED / CLOSED (Iteration 5 - Relations & Dunaev Tagged Pairs Specialist)
+
+Objective:
+Mechanize formal constructive theorems connecting single-valuedness, injectivity, and relational inversion in Morse-Kelley class theory:
+1. Involutivity of relational inversion: (R^-1)^-1 = R (pointwise on Dunaev tagged pairs).
+2. Duality of injectivity and single-valued converse: isSingleValued(R^-1) <-> isInjectiveRel(R).
+3. Contravariant law of relational composition inversion: (S o R)^-1 = R^-1 o S^-1.
+
+Acceptance Criteria:
+1. Prove involutivity of relational inversion:
+   - proofConverseInvolutiveElim: [u, v]_D in (R^-1)^-1 -> [u, v]_D in R
+   - proofConverseInvolutiveIntro: Set([u, v]_D) -> Set([v, u]_D) -> [u, v]_D in R -> [u, v]_D in (R^-1)^-1
+   - proofConverseInvolutiveIff: Set([u, v]_D) -> Set([v, u]_D) -> ([u, v]_D in (R^-1)^-1 <-> [u, v]_D in R)
+2. Prove injectivity and single-valued converse duality:
+   - proofInjectiveToSingleValuedInv: isInjectiveRel(R) -> isSingleValued(R^-1)
+   - proofSingleValuedInvRelToInjective: (forall x y. [x, y]_D in R -> Set([y, x]_D)) -> isSingleValued(R^-1) -> isInjectiveRel(R)
+   - proofSingleValuedInvIffInjective: (forall x y. [x, y]_D in R -> Set([y, x]_D)) -> (isSingleValued(R^-1) <-> isInjectiveRel(R))
+3. Prove contravariant relational composition converse:
+   - proofCompConversePairElim: [u, w]_D in (S o R)^-1 -> exists v. [w, v]_D in R /\ [v, u]_D in S
+   - proofCompConverseIntro: Set([u, w]_D) -> Set([w, u]_D) -> [w, v]_D in R -> [v, u]_D in S -> [u, w]_D in (S o R)^-1
+   - proofCompConverseFromInverses: (exists v. [u, v]_D in S^-1 /\ [v, w]_D in R^-1) -> (exists v. [w, v]_D in R /\ [v, u]_D in S)
+4. Verify all proof terms typecheck under MK_Impredicative and pass normalizer subject reduction.
+5. Surface language synthesis theorems in examples/cognitive_synthesis_theorems.nbg.
+
+Mathematical Resolution & Implementation:
+1. Implemented all 9 theorems in program/nbg_relational_algebra.ML (structure NBGRelationalAlgebra).
+2. Avoided variable capture during normalizer beta-reduction by utilizing fresh formal parameters (u_0, v_0, w_0) and fresh unpack witness variables (u_wit, v_wit, w_wit). Verified subject reduction passes for all relational theorems via obelisk_cli.py verify.
+3. Added surface language MKTD2 theorems in examples/cognitive_synthesis_theorems.nbg (dunaev_pair_projections, rel_inclusion_refl, dunaev_pair_pr1_eq).
+4. Verified with Poly/ML and unit test suite tests/test_nbg_relational_algebra.py.
+
+Verification Command:
+python3 -m unittest tests/test_nbg_relational_algebra.py
+python3 obelisk_cli.py verify proofInjectiveToSingleValuedInv
+python3 obelisk_cli.py verify proofCompConverseFromInverses

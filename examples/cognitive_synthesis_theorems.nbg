@@ -165,3 +165,32 @@ theorem rel_chain_trans :
               fn (a : x in A) =>
                 g (f a);
 
+(* 13. Dunaev Tagged Pair Projection Axiom *)
+theorem dunaev_pair_projections :
+  forall (A : Class). forall (B : Class).
+    (pr1([A, B]_D) = A /\ pr2([A, B]_D) = B)
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      dunaev_proj(A, B);
+
+(* 14. Binary Relational Inclusion Reflexivity *)
+theorem rel_inclusion_refl :
+  forall (R : Class). forall (x : Class).
+    (x in R -> x in R)
+=
+  Lam (R : Class) =>
+    Lam (x : Class) =>
+      fn (h : x in R) =>
+        h;
+
+(* 15. Dunaev Tagged Pair First Projection Symmetry *)
+theorem dunaev_pair_pr1_eq :
+  forall (A : Class). forall (B : Class).
+    (A = pr1([A, B]_D))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      sym(fst(dunaev_proj(A, B)));
+
+

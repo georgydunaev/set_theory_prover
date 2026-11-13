@@ -1,7 +1,7 @@
 {
   "scanned_files": 114,
-  "total_top_level_bindings": 2076,
-  "total_theorem_bindings": 188,
+  "total_top_level_bindings": 2086,
+  "total_theorem_bindings": 198,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -426,6 +426,76 @@
       "structure": "NBGSetAlgebra",
       "name": "proofUnionEmptyRight",
       "line": 195,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_set_algebra.ML",
+      "structure": "NBGSetAlgebra",
+      "name": "proofInterComm",
+      "line": 228,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_set_algebra.ML",
+      "structure": "NBGSetAlgebra",
+      "name": "proofUnionComm",
+      "line": 268,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_set_algebra.ML",
+      "structure": "NBGSetAlgebra",
+      "name": "proofInterEmptyLeft",
+      "line": 309,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_set_algebra.ML",
+      "structure": "NBGSetAlgebra",
+      "name": "proofUnionEmptyLeft",
+      "line": 330,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_set_algebra.ML",
+      "structure": "NBGSetAlgebra",
+      "name": "proofSubRefl",
+      "line": 362,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_set_algebra.ML",
+      "structure": "NBGSetAlgebra",
+      "name": "proofSubTrans",
+      "line": 378,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_set_algebra.ML",
+      "structure": "NBGSetAlgebra",
+      "name": "proofInterSubBoth",
+      "line": 403,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_set_algebra.ML",
+      "structure": "NBGSetAlgebra",
+      "name": "proofUnionSubBoth",
+      "line": 432,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_set_algebra.ML",
+      "structure": "NBGSetAlgebra",
+      "name": "proofInterUnionAbsorb",
+      "line": 463,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_set_algebra.ML",
+      "structure": "NBGSetAlgebra",
+      "name": "proofUnionInterAbsorb",
+      "line": 498,
       "is_theorem": true
     },
     {
