@@ -356,11 +356,18 @@ val utf8_operators : (string * string * string * string) list = [
   ("\240\157\159\152",  "symbols/void-type.html", "Void / Empty / Bottom type in Variant 2 (ASCII: Void, LaTeX: 0 / bottom, Constructor: UVoid / TBottom)", "\\mathbf{0}"),
   ("\226\134\144\226\134\146", "symbols/iff-conn.html", "Logical bi-implication / equivalence connective on formulas (Variant 1: &lt;--&gt; / longleftrightarrow: leftarrow+rightarrow, Constructor: HP (TpIff ...))", "\\longleftrightarrow"),
   ("\226\159\183",      "symbols/iff-conn.html", "Logical bi-implication / equivalence connective on formulas (Variant 1: &lt;--&gt; / longleftrightarrow, Constructor: HP (TpIff ...))", "\\longleftrightarrow"),
+  ("\226\135\148",      "symbols/iff-conn.html", "Logical bi-implication / equivalence connective on formulas (Variant 1: &lt;--&gt; / longleftrightarrow / Leftrightarrow, Constructor: HP (TpIff ...))", "\\Leftrightarrow"),
   ("\226\128\148\226\134\146", "symbols/impl-conn.html", "Material implication connective on formulas (Variant 1: --&gt; / longrightarrow, Constructor: HP (TpImpl ...))", "\\longrightarrow"),
   ("-\226\134\146",     "symbols/impl-conn.html", "Material implication connective on formulas (Variant 1: --&gt; / longrightarrow, Constructor: HP (TpImpl ...))", "\\longrightarrow"),
   ("\226\159\182",      "symbols/impl-conn.html", "Material implication connective on formulas (Variant 1: --&gt; / longrightarrow, Constructor: HP (TpImpl ...))", "\\longrightarrow"),
+  ("\226\135\146",      "symbols/impl-conn.html", "Material implication connective on formulas (Variant 1: --&gt; / longrightarrow / Rightarrow, Constructor: HP (TpImpl ...))", "\\Rightarrow"),
+  ("\226\135\144",      "symbols/impl-conn.html", "Converse implication connective on formulas (Variant 1: &lt;-- / Leftarrow)", "\\Leftarrow"),
+  ("\226\159\184",      "symbols/impl-conn.html", "Converse implication connective on formulas (Variant 1: &lt;-- / Longleftarrow)", "\\Longleftarrow"),
+  ("\226\128\148\226\134\164", "symbols/impl-conn.html", "Converse implication connective on formulas (Variant 1: &lt;-- / longleftarrow)", "\\longleftarrow"),
+  ("\226\134\164-",     "symbols/impl-conn.html", "Converse implication connective on formulas (Variant 1: &lt;-- / leftarrow-)", "\\leftarrow"),
   ("\226\134\148",      "symbols/type-iff.html", "Type-level equivalence / bi-arrow (Variant 2: &lt;-&gt; / leftrightarrow, Constructor: TIff)", "\\leftrightarrow"),
   ("\226\134\146",      "symbols/func-arrow.html", "Function space / type arrow (Variant 2: -&gt; / rightarrow, Constructor: TArrow / Pi)", "\\rightarrow"),
+  ("\226\134\164",      "symbols/func-arrow.html", "Leftward arrow (Variant 2: &lt;- / leftarrow)", "\\leftarrow"),
   ("\195\151",          "symbols/prod-type.html", "Binary Cartesian product type in Variant 2 (ASCII: *, LaTeX: times, Constructor: UBinaryProduct / TProd)", "\\times"),
   ("\226\136\167",      "symbols/and-conn.html", "Logical conjunction connective (Constructor: HP (TpAnd ...))", "\\land"),
   ("\226\136\168",      "symbols/or-conn.html", "Logical disjunction connective (Constructor: HP (TpOr ...))", "\\lor"),
@@ -883,6 +890,32 @@ fun linkify_unicode_html_base base_href s =
 
 val linkify_unicode_html = linkify_unicode_html_base "";
 
+fun is_ansii_binary_infix_op pat =
+  pat = "\226\136\167" (* /\ *)
+  orelse pat = "\226\136\168" (* \/ *)
+  orelse pat = "\226\128\148\226\134\146" (* --> *)
+  orelse pat = "-\226\134\146" (* --> *)
+  orelse pat = "\226\159\182" (* --> *)
+  orelse pat = "\226\135\146" (* --> *)
+  orelse pat = "\226\135\144" (* <-- *)
+  orelse pat = "\226\159\184" (* <-- *)
+  orelse pat = "\226\128\148\226\134\164" (* <-- *)
+  orelse pat = "\226\134\164-" (* <-- *)
+  orelse pat = "\226\134\144\226\134\146" (* <--> *)
+  orelse pat = "\226\159\183" (* <--> *)
+  orelse pat = "\226\135\148" (* <--> *)
+  orelse pat = "\226\134\148" (* <-> *)
+  orelse pat = "\226\134\146" (* -> *)
+  orelse pat = "\226\134\164" (* <- *)
+  orelse pat = "\195\151" (* * *)
+  orelse pat = "\226\138\134" (* c= *)
+  orelse pat = "\226\137\161" (* === *)
+  orelse pat = "\226\137\160" (* != *)
+  orelse pat = "\226\170\175" (* =<= *)
+  orelse pat = "\226\137\186" (* <= *)
+  orelse pat = "\226\136\170" (* u+ *)
+  orelse pat = "\226\136\169"; (* n+ *)
+
 fun unicode_op_to_ansii pat =
   if pat = sCode then "^code"
   else if pat = "\206\188_Variable" then "mu_Variable"
@@ -919,31 +952,32 @@ fun unicode_op_to_ansii pat =
   else if pat = "\226\134\170" then "Emb"
   else if pat = "\240\157\159\153" then "Unit"
   else if pat = "\240\157\159\152" then "Void"
-  else if pat = "\226\134\144\226\134\146" orelse pat = "\226\159\183" orelse pat = "\226\135\148" then "<-->"
-  else if pat = "\226\128\148\226\134\146" orelse pat = "-\226\134\146" orelse pat = "\226\159\182" orelse pat = "\226\135\146" then "-->"
-  else if pat = "\226\134\148" then "<->"
-  else if pat = "\226\134\146" then "->"
-  else if pat = "\226\134\164" then "<-"
-  else if pat = "\195\151" then "*"
-  else if pat = "\226\136\167" then "/\\"
-  else if pat = "\226\136\168" then "\\/"
+  else if pat = "\226\134\144\226\134\146" orelse pat = "\226\159\183" orelse pat = "\226\135\148" then " <--> "
+  else if pat = "\226\128\148\226\134\146" orelse pat = "-\226\134\146" orelse pat = "\226\159\182" orelse pat = "\226\135\146" then " --> "
+  else if pat = "\226\135\144" orelse pat = "\226\159\184" orelse pat = "\226\128\148\226\134\164" orelse pat = "\226\134\164-" then " <-- "
+  else if pat = "\226\134\148" then " <-> "
+  else if pat = "\226\134\146" then " -> "
+  else if pat = "\226\134\164" then " <- "
+  else if pat = "\195\151" then " * "
+  else if pat = "\226\136\167" then " /\\ "
+  else if pat = "\226\136\168" then " \\/ "
   else if pat = "\226\138\165" then "F"
   else if pat = "\226\138\164" then "T"
   else if pat = "\226\136\128" then "forall"
   else if pat = "\226\136\131" then "exists"
   else if pat = "\226\136\136" then " in "
   else if pat = "\226\136\137" then " notin "
-  else if pat = "\226\138\134" then "c="
+  else if pat = "\226\138\134" then " c= "
   else if pat = "\226\136\133" then "EmptySet"
   else if pat = "\226\139\131" then "Union"
   else if pat = "\226\139\130" then "Inter"
-  else if pat = "\226\136\170" then "u+"
-  else if pat = "\226\136\169" then "n+"
+  else if pat = "\226\136\170" then " u+ "
+  else if pat = "\226\136\169" then " n+ "
   else if pat = "\226\138\162" orelse pat = "\226\138\166" then "|-"
-  else if pat = "\226\170\175" then "=<="
-  else if pat = "\226\137\186" then "<="
-  else if pat = "\226\137\161" then "==="
-  else if pat = "\226\137\160" then "!="
+  else if pat = "\226\170\175" then " =<= "
+  else if pat = "\226\137\186" then " <= "
+  else if pat = "\226\137\161" then " === "
+  else if pat = "\226\137\160" then " != "
   else if pat = "\206\147" then "Gamma"
   else if pat = "\206\163" then "Sigma"
   else if pat = "\206\160" then "Pi"
@@ -982,16 +1016,20 @@ val ansii_replacements : (string * string) list = [
   ("Val_\207\129", "Val_rho"),
   ("\226\136\131! ", "exists!"),
   ("\226\136\131!", "exists!"),
-  ("\226\128\148\226\134\146", "-->"),
-  ("-\226\134\146", "-->"),
-  ("\226\159\182", "-->"),
-  ("\226\135\146", "-->"),
-  ("\226\134\144\226\134\146", "<-->"),
-  ("\226\159\183", "<-->"),
-  ("\226\135\148", "<-->"),
-  ("\226\134\148", "<->"),
-  ("\226\134\146", "->"),
-  ("\226\134\164", "<-"),
+  ("\226\128\148\226\134\146", " --> "),
+  ("-\226\134\146", " --> "),
+  ("\226\159\182", " --> "),
+  ("\226\135\146", " --> "),
+  ("\226\135\144", " <-- "),
+  ("\226\159\184", " <-- "),
+  ("\226\128\148\226\134\164", " <-- "),
+  ("\226\134\164-", " <-- "),
+  ("\226\134\144\226\134\146", " <--> "),
+  ("\226\159\183", " <--> "),
+  ("\226\135\148", " <--> "),
+  ("\226\134\148", " <-> "),
+  ("\226\134\146", " -> "),
+  ("\226\134\164", " <- "),
   ("\226\134\170", "Emb"),
   ("\240\157\159\153", "Unit"),
   ("\240\157\159\152", "Void"),
@@ -1026,9 +1064,9 @@ val ansii_replacements : (string * string) list = [
   ("\226\128\186", " |>"),
   ("\226\159\168", "<"),
   ("\226\159\169", ">"),
-  ("\195\151", "*"),
-  ("\226\136\167", "/\\"),
-  ("\226\136\168", "\\/"),
+  ("\195\151", " * "),
+  ("\226\136\167", " /\\ "),
+  ("\226\136\168", " \\/ "),
   ("\226\138\165", "F"),
   ("\226\138\164", "T"),
   ("\226\136\128 ", "forall"),
@@ -1043,18 +1081,18 @@ val ansii_replacements : (string * string) list = [
   (" \226\136\137", " notin "),
   ("\226\136\137 ", " notin "),
   ("\226\136\137", " notin "),
-  ("\226\138\134", "c="),
+  ("\226\138\134", " c= "),
   ("\226\136\133", "EmptySet"),
   ("\226\139\131", "Union"),
   ("\226\139\130", "Inter"),
-  ("\226\136\170", "u+"),
-  ("\226\136\169", "n+"),
+  ("\226\136\170", " u+ "),
+  ("\226\136\169", " n+ "),
   ("\226\138\162", "|-"),
   ("\226\138\166", "|-"),
-  ("\226\170\175", "=<="),
-  ("\226\137\186", "<="),
-  ("\226\137\161", "==="),
-  ("\226\137\160", "!="),
+  ("\226\170\175", " =<= "),
+  ("\226\137\186", " <= "),
+  ("\226\137\161", " === "),
+  ("\226\137\160", " != "),
   ("\206\147", "Gamma"),
   ("\206\163 ", "Sigma"),
   ("\206\163", "Sigma"),
@@ -1075,8 +1113,17 @@ val ansii_replacements : (string * string) list = [
   ("\194\172", "~")
 ];
 
+fun collapse_double_spaces s =
+  if String.isSubstring "  " s then
+    collapse_double_spaces (str_replace "  " " " s)
+  else s;
+
 fun unicode_str_to_ansii s =
-  List.foldl (fn ((pat, rep), acc) => str_replace pat rep acc) s ansii_replacements;
+  let
+    val replaced = List.foldl (fn ((pat, rep), acc) => str_replace pat rep acc) s ansii_replacements
+  in
+    collapse_double_spaces replaced
+  end;
 
 (* Algorithmically linkify all symbols and types inside ANSI-HTML formula strings as ANSII tokens *)
 fun linkify_ansii_html_base base_href s =
@@ -1245,6 +1292,14 @@ fun linkify_ansii_html_base base_href s =
                         in
                           (" " ^ op_word ^ " ", next_idx)
                         end
+                      else if is_ansii_binary_infix_op pat then
+                        let
+                          val op_word = trim_spaces (unicode_op_to_ansii pat)
+                          val skip_next = (i + plen < len andalso String.sub(s, i + plen) = #" ")
+                          val next_idx = if skip_next then i + plen + 1 else i + plen
+                        in
+                          (" " ^ op_word ^ " ", next_idx)
+                        end
                       else if is_binder_operator_pat pat then
                         let
                           val next_idx = skip_sp (i + plen)
@@ -1254,7 +1309,7 @@ fun linkify_ansii_html_base base_href s =
                       else
                         (unicode_op_to_ansii pat, i + plen)
                     val acc' =
-                      if pat = "\226\136\136" orelse pat = "\226\136\137" then
+                      if pat = "\226\136\136" orelse pat = "\226\136\137" orelse is_ansii_binary_infix_op pat then
                         case acc of
                             " " :: rest => rest
                           | _ => acc

@@ -1,7 +1,7 @@
 {
   "scanned_files": 119,
-  "total_top_level_bindings": 2205,
-  "total_theorem_bindings": 312,
+  "total_top_level_bindings": 2270,
+  "total_theorem_bindings": 343,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -663,98 +663,315 @@
       "file": "program/nbg_ordinals.ML",
       "structure": "NBGOrdinals",
       "name": "proofEmptyIsOrdinal",
-      "line": 162,
+      "line": 322,
       "is_theorem": true
     },
     {
       "file": "program/nbg_ordinals.ML",
       "structure": "NBGOrdinals",
       "name": "proofSuccPreservesOrdinal",
-      "line": 191,
+      "line": 351,
       "is_theorem": true
     },
     {
       "file": "program/nbg_ordinals.ML",
       "structure": "NBGOrdinals",
       "name": "proofOrdinalElementIsOrdinal",
-      "line": 327,
+      "line": 487,
       "is_theorem": true
     },
     {
       "file": "program/nbg_ordinals.ML",
       "structure": "NBGOrdinals",
       "name": "proofOrdinalInterIsOrdinal",
-      "line": 394,
+      "line": 554,
       "is_theorem": true
     },
     {
       "file": "program/nbg_ordinals.ML",
       "structure": "NBGOrdinals",
       "name": "proofOrdinalTrichotomy",
-      "line": 500,
+      "line": 660,
       "is_theorem": true
     },
     {
       "file": "program/nbg_ordinals.ML",
       "structure": "NBGOrdinals",
       "name": "proofOrdinalUnionSetIsOrdinal",
-      "line": 525,
+      "line": 685,
       "is_theorem": true
     },
     {
       "file": "program/nbg_ordinals.ML",
       "structure": "NBGOrdinals",
       "name": "proofOrdClassTransitive",
-      "line": 655,
+      "line": 815,
       "is_theorem": true
     },
     {
       "file": "program/nbg_ordinals.ML",
       "structure": "NBGOrdinals",
       "name": "proofOrdClassElementsAreOrdinals",
-      "line": 686,
+      "line": 846,
       "is_theorem": true
     },
     {
       "file": "program/nbg_ordinals.ML",
       "structure": "NBGOrdinals",
       "name": "proofOrdClassInWellOrdered",
-      "line": 701,
+      "line": 861,
       "is_theorem": true
     },
     {
       "file": "program/nbg_ordinals.ML",
       "structure": "NBGOrdinals",
       "name": "proofBuraliFortiNotSet",
-      "line": 744,
+      "line": 904,
       "is_theorem": true
     },
     {
       "file": "program/nbg_ordinals.ML",
       "structure": "NBGOrdinals",
       "name": "proofBuraliFortiProperClass",
-      "line": 761,
+      "line": 921,
       "is_theorem": true
     },
     {
       "file": "program/nbg_ordinals.ML",
       "structure": "NBGOrdinals",
       "name": "proofOrdinalCases",
-      "line": 771,
+      "line": 931,
       "is_theorem": true
     },
     {
       "file": "program/nbg_ordinals.ML",
       "structure": "NBGOrdinals",
       "name": "proofTransfiniteInductionSchema",
-      "line": 816,
+      "line": 976,
       "is_theorem": true
     },
     {
       "file": "program/nbg_ordinals.ML",
       "structure": "NBGOrdinals",
       "name": "proofTransfiniteRecUniqueness",
-      "line": 841,
+      "line": 1001,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdAddZeroRight",
+      "line": 1019,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdAddZeroLeft",
+      "line": 1033,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdAddSuccRight",
+      "line": 1051,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdAddLimitRight",
+      "line": 1071,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdAddIsOrdinal",
+      "line": 1089,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdAddAssociative",
+      "line": 1112,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdAddStrictMonotoneRight",
+      "line": 1136,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdAddWeakMonotoneLeft",
+      "line": 1162,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdAddNonCommutative",
+      "line": 1175,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdMulZeroRight",
+      "line": 1193,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdMulZeroLeft",
+      "line": 1207,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdMulOneRight",
+      "line": 1221,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdMulOneLeft",
+      "line": 1235,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdMulSuccRight",
+      "line": 1255,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdMulLimitRight",
+      "line": 1275,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdMulIsOrdinal",
+      "line": 1293,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdMulAssociative",
+      "line": 1316,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdMulLeftDistributive",
+      "line": 1339,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdMulDistributiveLeft",
+      "line": 1342,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdMulRightNonDistributive",
+      "line": 1356,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdMulStrictMonotoneRight",
+      "line": 1382,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdExpZeroRight",
+      "line": 1400,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdExpSuccRight",
+      "line": 1420,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdExpLimitRight",
+      "line": 1442,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdExpIsOrdinal",
+      "line": 1460,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdExpAddExponent",
+      "line": 1483,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdExpMulExponent",
+      "line": 1506,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdExpNormal",
+      "line": 1522,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofNormalFunctionMonotone",
+      "line": 1542,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofNormalFunctionFixedPoint",
+      "line": 1565,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdExpStrictMonotoneRight",
+      "line": 1591,
       "is_theorem": true
     },
     {
