@@ -3,7 +3,7 @@
 (* Dedicated Personal Symbol Reference Pages (generated/symbols/*.html)      *)
 (* Explains how each quotation/antiquotation, encoding/decoding, embedding,  *)
 (* interpretation, type/sort, binder, conditional, and delimiter symbol      *)
-(* should be understood in MKTD1 (Variant 1) and MKTD2 (Variant 2).          *)
+(* should be understood in MKTD1-system (MKTD1-theory) and MKTD2-system (MKTD2-theory). *)
 (* ========================================================================= *)
 
 val personal_symbol_pages : (string * string * string * string * string * string * string * string * string * (string * string) list) list = [
@@ -13,8 +13,8 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Explicit Syntactic Quotation Brackets (Syntax Coding: A.Expression \226\134\146 Class)",
    "Quotation &amp; Antiquotation (Reflection Layer)",
    "A.Expression \226\134\146 Class (or Fm \226\134\146 Class)",
-   "Encodes an already formed finite syntactic formula or expression <code>e : A.Expression</code> into its canonical hereditary set code <code>Enc_A(e) \226\136\136 Code_A \226\138\134 V</code> inside <strong>MKTD1 (Variant 1)</strong> and <strong>MKTD2 (Variant 2)</strong> (does not reify arbitrary unnameable semantic classes into syntax).",
-   "<p>In the <strong>Morse-Kelley + Tarski + Dunaev</strong> foundational framework &mdash; <strong>MKTD1 (Variant 1)</strong> and <strong>MKTD2 (Variant 2)</strong> &mdash; <code>\226\128\185\240\157\155\130\226\128\186</code> denotes <strong>explicit syntactic quotation</strong> (Corner / Guillemet Quotation). Rather than confusing a formula <code>\240\157\155\130 : Fm</code> (or expression <code>e : A.Expression</code>) with its semantic denotation or its code inside the universe of classes, quotation explicitly maps finite syntax into the valid-code carrier <code>Code_A \226\138\134 V</code>:</p>" ^
+   "Encodes an already formed finite syntactic formula or expression <code>e : A.Expression</code> into its canonical hereditary set code <code>Enc_A(e) \226\136\136 Code_A \226\138\134 V</code> inside <strong>MKTD1-system (MKTD1-theory)</strong> and <strong>MKTD2-system (MKTD2-theory)</strong> (does not reify arbitrary unnameable semantic classes into syntax).",
+   "<p>In the <strong>Morse-Kelley + Tarski + Dunaev</strong> foundational framework &mdash; <strong>MKTD1-system (MKTD1-theory, MKTD1-framework)</strong> and <strong>MKTD2-system (MKTD2-theory, MKTD2-framework)</strong> &mdash; <code>\226\128\185\240\157\155\130\226\128\186</code> denotes <strong>explicit syntactic quotation</strong> (Corner / Guillemet Quotation). Rather than confusing a formula <code>\240\157\155\130 : Fm</code> (or expression <code>e : A.Expression</code>) with its semantic denotation or its code inside the universe of classes, quotation explicitly maps finite syntax into the valid-code carrier <code>Code_A \226\138\134 V</code>:</p>" ^
    "<ul>" ^
    "<li><strong>Acts on Existing Syntax (Not Arbitrary Semantic Reification)</strong>: Quotation consumes an already represented finite syntactic expression <code>e : A.Expression</code> and produces its set code <code>Enc_A(e) : Class</code>. By the cardinal/diagonal obstruction in <code>130_classes_as_types.tex</code>, countable finite syntax cannot name every semantic class (e.g. every function <code>N \226\134\146 {0,1}</code>), nor is semantic valuation injective on syntax (<code>Enc(\226\128\1850+0\226\128\186) \226\137\160 Enc(\226\128\1850\226\128\186)</code> despite equal denotation).</li>" ^
    "<li><strong>Compositional Quasi-Quotation</strong>: Inside a quoted expression <code>\226\128\185 ... \226\128\186</code>, logical connectives and binders are quoted as AST constructors unless spliced at the syntactic level via angle-bracket antiquotation <code>\226\159\168 ... \226\159\169</code>.</li>" ^
@@ -34,7 +34,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Quotation &amp; Antiquotation (Reflection Layer)",
    "A.Expression \226\134\146 A.Expression (inside \226\128\185...\226\128\186; or Class \226\134\146 A.Expression via Dec_A) | Pair Constructor",
    "Splices a meta-level syntactic expression <code>u : A.Expression</code> (such as <code>Dec_A(c)</code> for a valid code <code>c \226\136\136 Code_A</code>) into a quoted syntactic template <code>\226\128\185 ... \226\128\186</code>; kept distinct from semantic valuation <code>\226\159\166e\226\159\167_\207\129 = Val_\207\129(e)</code>.",
-   "<p>In <strong>MKTD1 (Variant 1)</strong> and <strong>MKTD2 (Variant 2)</strong>, the angle brackets <code>\226\159\168 ... \226\159\169</code> serve two documented syntactic roles and must not be conflated with semantic valuation <code>\226\159\166e\226\159\167_\207\129 = Val_\207\129(e)</code>:</p>" ^
+   "<p>In <strong>MKTD1-system (MKTD1-theory)</strong> and <strong>MKTD2-system (MKTD2-theory)</strong>, the angle brackets <code>\226\159\168 ... \226\159\169</code> serve two documented syntactic roles and must not be conflated with semantic valuation <code>\226\159\166e\226\159\167_\207\129 = Val_\207\129(e)</code>:</p>" ^
    "<ol>" ^
    "<li><strong>Explicit Syntactic Antiquotation (Splicing) inside <code>\226\128\185 ... \226\128\186</code></strong>: When writing a quoted formula <code>\226\128\185 \226\136\128x:Class. \226\159\168Dec_Fm(c)\226\159\169 \226\128\186</code>, the sub-expression inside <code>\226\159\168 ... \226\159\169</code> is evaluated at the meta-level to an AST in <code>A.Expression</code> and spliced into the surrounding syntax tree. For any valid code <code>c \226\136\136 Code_A</code>, <code>\226\128\185 \226\159\168Dec_A(c)\226\159\169 \226\128\186 = Enc_A(Dec_A(c)) = c</code>. (By contrast, semantic valuation in a model under assignment <code>\207\129</code> is written with double white square brackets <code>\226\159\166e\226\159\167_\207\129 = Val_\207\129(e)</code>; see <a href=\"binder-brackets.html\"><code>symbols/binder-brackets.html</code></a>.)</li>" ^
    "<li><strong>Ordered Tuple / Pair Construction</strong>: Outside quotation contexts, <code>\226\159\168a, b\226\159\169</code> or <code>(x, y)</code> denotes ordered pairing (Entry " ^ ref_entry "DefDunaevOrderedPair" ^ " / dependent pair in Entry " ^ ref_entry "DefSigmaModel" ^ ").</li>" ^
@@ -71,7 +71,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Quotation &amp; Antiquotation (Reflection Layer)",
    "Meta-Comprehension / Metatheoretic Structural Delimiters",
    "Distinguishes metatheoretic set/class comprehension and AST packaging (<code>\226\166\131 ... \226\166\132</code> and <code>\226\159\170 ... \226\159\171</code>) from object-level braces <code>{ ... }</code> and single angle brackets <code>\226\159\168 ... \226\159\169</code>.",
-   "<p>In <strong>MKTD1 (Variant 1)</strong> and <strong>MKTD2 (Variant 2)</strong>, object-level class comprehension uses <code>{x:Class | \240\157\155\130(x)}</code> (or the canonical binder <code>(\206\186(x:Class). \240\157\155\130(x))</code>). When reasoning in the metatheory about syntactic environments, AST node tuples, or conglomerate-level collections, we use:</p>" ^
+   "<p>In <strong>MKTD1-system (MKTD1-theory)</strong> and <strong>MKTD2-system (MKTD2-theory)</strong>, object-level class comprehension uses <code>{x:Class | \240\157\155\130(x)}</code> (or the canonical binder <code>(\206\186(x:Class). \240\157\155\130(x))</code>). When reasoning in the metatheory about syntactic environments, AST node tuples, or conglomerate-level collections, we use:</p>" ^
    "<ul>" ^
    "<li><strong>White Curly Brackets <code>\226\166\131 ... \226\166\132</code> (U+2983 / U+2984)</strong>: Meta-level collection or comprehension over syntactic objects/classes.</li>" ^
    "<li><strong>Double Angle Brackets <code>\226\159\170 ... \226\159\171</code> (U+27EA / U+27EB)</strong>: Meta-level AST node packaging, telescope grouping, and deep quotation contexts.</li>" ^
@@ -87,9 +87,9 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Syntactic Encoding Operator (A.Expression \226\134\146 Code_A \226\138\134 Class)",
    "Encoding, Decoding &amp; Reflection",
    "A.Expression \226\134\146 Class  (and Fm \226\134\146 Class, Prf \226\134\146 Class)",
-   "Injectively encodes any finite syntactic expression, formula, context, or proof tree into its valid-code domain <code>Code_A \226\138\134 V \226\138\134 Class</code> in <strong>MKTD1 (Variant 1)</strong> and <strong>MKTD2 (Variant 2)</strong>.",
+   "Injectively encodes any finite syntactic expression, formula, context, or proof tree into its valid-code domain <code>Code_A \226\138\134 V \226\138\134 Class</code> in <strong>MKTD1-system (MKTD1-theory)</strong> and <strong>MKTD2-system (MKTD2-theory)</strong>.",
    "<p><strong>How to Understand <code>Enc</code> (<code>Enc_A</code>):</strong></p>" ^
-   "<p>In Dunaev's refinement of Morse-Kelley + Tarski &mdash; <strong>MKTD1 (Variant 1)</strong> and <strong>MKTD2 (Variant 2)</strong> &mdash; finite syntax is reflected inside the universe of classes via hereditary set codes in <code>Code_A = im(Enc_A) \226\138\134 V</code>. <code>Enc_A(e)</code> maps an already constructed syntactic entity <code>e : A.Expression</code> (such as a variable, class expression, formula <code>\240\157\155\130 : Fm</code>, or proof <code>p : Prf</code>) to its canonical set code:</p>" ^
+   "<p>In Dunaev's refinement of Morse-Kelley + Tarski &mdash; <strong>MKTD1-system (MKTD1-theory)</strong> and <strong>MKTD2-system (MKTD2-theory)</strong> &mdash; finite syntax is reflected inside the universe of classes via hereditary set codes in <code>Code_A = im(Enc_A) \226\138\134 V</code>. <code>Enc_A(e)</code> maps an already constructed syntactic entity <code>e : A.Expression</code> (such as a variable, class expression, formula <code>\240\157\155\130 : Fm</code>, or proof <code>p : Prf</code>) to its canonical set code:</p>" ^
    "<ul>" ^
    "<li><strong>Injectivity on Syntax (Not Semantic Equivalence)</strong>: Each AST constructor has a distinct tag, so <code>Enc_A(e_1) = Enc_A(e_2) \226\135\146 e_1 = e_2</code> as syntactic trees. Distinct expressions with equal denotation (such as <code>0+0</code> and <code>0</code>) have distinct codes <code>Enc_A(\226\128\1850+0\226\128\186) \226\137\160 Enc_A(\226\128\1850\226\128\186)</code>.</li>" ^
    "<li><strong>Syntax Round-Trip Identity with <code>Dec_A</code></strong>: For every well-formed syntactic object <code>e : A.Expression</code>, <code>Dec_A(Enc_A(e)) = e</code>; conversely, for every class <code>c : Class</code>, <code>Enc_A(Dec_A(c)) = c</code> holds on the valid-code domain <code>c \226\136\136 Code_A</code> (see Entries " ^ ref_entry "DefMetaInstantiation" ^ "&ndash;" ^ ref_entry "DefMetaGeneralisation" ^ ").</li>" ^
@@ -146,7 +146,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Embedding &amp; Interpretation",
    "Class \226\134\146 Expression  |  Sub-Universe \226\134\170 Ambient Class",
    "Canonically embeds a named or parameterized class into the syntactic expression layer or embeds a sub-conglomerate into a larger domain.",
-   "<p><strong>How to Understand Embedding (<code>Emb</code> / <code>\226\134\170</code>) in MKTD1 (Variant 1) &amp; MKTD2 (Variant 2):</strong></p>" ^
+   "<p><strong>How to Understand Embedding (<code>Emb</code> / <code>\226\134\170</code>) in MKTD1-system (MKTD1-theory) &amp; MKTD2-system (MKTD2-theory):</strong></p>" ^
    "<p>Whereas <code>Enc : A.Expression \226\134\146 Class</code> maps a syntactic expression to its set code, <strong>Embedding</strong> <code>Emb</code> (written symbolically with the hook arrow <code>\226\134\170</code>) injects a lower-level syntactic sort or named parameter into a target expression sort:</p>" ^
    "<ul>" ^
    "<li><strong>Semantic Evaluation Law</strong>: Evaluating an embedded constant/parameter expression under any assignment <code>\207\129</code> returns the corresponding semantic object: <code>Val_\207\129(Emb(X)) = X</code>.</li>" ^
@@ -192,7 +192,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<p><code>Eval_(A,\207\129)(c) = Val_\207\129(\206\188_A(Dec_A(c))) = \206\188^val_\207\129(Dec_A(c))</code></p>" ^
    "<ul>" ^
    "<li><strong>Well-Typed Round-Trip on Coded Expressions</strong>: For any syntactic expression <code>e : A.Expression</code>, <code>Eval_(A,\207\129)(Enc_A(e)) = Val_\207\129(\206\188_A(e)) = \206\188^val_\207\129(e)</code> because <code>Dec_A(Enc_A(e)) = e</code>.</li>" ^
-   "<li><strong>Stratification via Tarski Universes</strong>: By Tarski's Undefinability of Truth, a single unstratified truth/evaluation predicate for all formulas over the entire universe cannot be internal to the same level; in <strong>MKTD1 (Variant 1)</strong> and <strong>MKTD2 (Variant 2)</strong>, Tarski's Axiom of Universes (Entry " ^ ref_entry "AxmTarskiUniverses" ^ ") provides set-sized universes supporting internal model valuations.</li>" ^
+   "<li><strong>Stratification via Tarski Universes</strong>: By Tarski's Undefinability of Truth, a single unstratified truth/evaluation predicate for all formulas over the entire universe cannot be internal to the same level; in <strong>MKTD1-system (MKTD1-theory)</strong> and <strong>MKTD2-system (MKTD2-theory)</strong>, Tarski's Axiom of Universes (Entry " ^ ref_entry "AxmTarskiUniverses" ^ ") provides set-sized universes supporting internal model valuations.</li>" ^
    "</ul>",
    "Eval_(A,\207\129)(Enc_A(e)) = Val_\207\129(\206\188_A(e))",
    [("mu-interpretation.html", "Expression Translation \206\188_A &amp; Valuation \206\188_\207\129"),
@@ -206,10 +206,10 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Default Universe Type of Classes (Constant True Predicate on Classes)",
    "Foundational Types &amp; Sorts",
    "Type  (Conglomerate / Predicate on Classes)",
-   "The default domain type in <strong>MKTD1 (Variant 1)</strong> and <strong>MKTD2 (Variant 2)</strong>: every MKTD1 object term is interpreted as a <code>Class</code>, and <code>Class</code> as a type is the constant-true conglomerate predicate.",
+   "The default domain type in <strong>MKTD1-system (MKTD1-theory)</strong> and <strong>MKTD2-system (MKTD2-theory)</strong>: every MKTD1 object term is interpreted as a <code>Class</code>, and <code>Class</code> as a type is the constant-true conglomerate predicate.",
    "<p><strong>Core Foundational Semantics of <code>Class</code> (Directives 1&ndash;3 &amp; 8):</strong></p>" ^
    "<ul>" ^
-   "<li><strong>Terms are Classes; Conglomerates are Types</strong>: Unlike standard set-theoretic type theories where terms are sets and classes are types, in Obelisk &mdash; <strong>MKTD1 (Variant 1)</strong> and <strong>MKTD2 (Variant 2)</strong> &mdash; <em>terms are interpreted as classes</em>, and <em>types are interpreted as conglomerates</em> (predicates on the conglomerate of all classes).</li>" ^
+   "<li><strong>Terms are Classes; Conglomerates are Types</strong>: Unlike standard set-theoretic type theories where terms are sets and classes are types, in Obelisk &mdash; <strong>MKTD1-system (MKTD1-theory)</strong> and <strong>MKTD2-system (MKTD2-theory)</strong> &mdash; <em>terms are interpreted as classes</em>, and <em>types are interpreted as conglomerates</em> (predicates on the conglomerate of all classes).</li>" ^
    "<li><strong><code>Class</code> as a Conglomerate</strong>: Each type <code>T : Type</code> represents a predicate on classes (informally, a conglomerate-function <code>Class \226\134\146 Bool</code>). The type <code>Class</code> itself is the constant predicate on classes that is always true.</li>" ^
    "<li><strong>Default Type</strong>: <code>Class</code> is the default type for all untyped binders and bound quantifiers: <code>\226\136\128(x \226\136\136 Y), \240\157\155\130(x)</code> expands to <code>\226\136\128(x:Class). ((x \226\136\136 Y) \226\135\146 \240\157\155\130(x))</code>, and <code>\226\136\131(x \226\136\136 Y), \240\157\155\130(x)</code> expands to <code>\226\136\131(x:Class). ((x \226\136\136 Y) \226\136\167 \240\157\155\130(x))</code>.</li>" ^
    "<li><strong>Strict Avoidance of <code>Set</code> as a Type</strong>: We never use <code>Set</code> as a variable type annotation; class comprehension always binds <code>(x:Class)</code> and tests sethood via the predicate <code>Set(x)</code> (Entry " ^ ref_entry "RulClassComprehension" ^ ": <code>Set(x) \226\135\148 \226\136\131(u:Class). (x \226\136\136 u)</code>).</li>" ^
@@ -244,7 +244,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Foundational Types &amp; Sorts",
    "Super-Kind of Types",
    "The kind of all types <code>T : Type</code>. Semantically, each type in <code>Type</code> corresponds to a conglomerate (a predicate on the conglomerate of all classes).",
-   "<p><strong>How to Understand <code>Type</code> in MKTD1 (Variant 1) &amp; MKTD2 (Variant 2):</strong></p>" ^
+   "<p><strong>How to Understand <code>Type</code> in MKTD1-system (MKTD1-theory) &amp; MKTD2-system (MKTD2-theory):</strong></p>" ^
    "<p>In our foundational setting, terms are classes and types are conglomerates (predicates on classes). When an entry quantifies over <code>(A : Type)</code> or a type family <code>(B : A \226\134\146 Type)</code> (Entries " ^ ref_entry "DefClassConditional" ^ "&ndash;" ^ ref_entry "DefTightClass" ^ "):</p>" ^
    "<ul>" ^
    "<li><code>A : Type</code> ranges over conglomerate predicates on classes (including <code>Class</code>, <code>Bool</code>, <code>Prop</code>, dependent product types <code>\206\160(x:A). B(x)</code>, and dependent sum types <code>\206\163(x:A). B(x)</code>).</li>" ^
@@ -262,11 +262,11 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Propositions-as-Types Sort (Prop) &amp; Two-Point Boolean Type (Bool)",
    "Foundational Types &amp; Sorts",
    "Type",
-   "<code>Prop</code> is the Curry-Howard sort of logical propositions in Variant 2 (<strong>MKTD2</strong>); <code>Bool</code> is the two-element Boolean data type with canonical inhabitants <code>true</code> (<code>\\mathsf{true}</code>) and <code>false</code> (<code>\\mathsf{false}</code>) used in conditional branching (Entries " ^ ref_entry "DefClassConditional" ^ "&ndash;" ^ ref_entry "DefDependentConditional" ^ ").",
+   "<code>Prop</code> is the Curry-Howard sort of logical propositions in <strong>MKTD2-system (MKTD2-theory)</strong>; <code>Bool</code> is the two-element Boolean data type with canonical inhabitants <code>true</code> (<code>\\mathsf{true}</code>) and <code>false</code> (<code>\\mathsf{false}</code>) used in conditional branching (Entries " ^ ref_entry "DefClassConditional" ^ "&ndash;" ^ ref_entry "DefDependentConditional" ^ ").",
    "<p><strong>How to Understand <code>Prop</code> and <code>Bool</code> (Unambiguous 3-Layer Distinction):</strong></p>" ^
    "<ul>" ^
-   "<li><strong><code>Fm</code> (Syntactic Formulas in Variant 1: MKTD1)</strong>: Logical truth and falsity formulas are <code>\226\138\164 : Fm</code> (LaTeX <code>\\top</code>, ASCII <code>T</code>) and <code>\226\138\165 : Fm</code> (LaTeX <code>\\bot</code>, ASCII <code>F</code>), connected by formula implication <code>\226\128\148\226\134\146</code> (LaTeX <code>\\longrightarrow</code>, ASCII <code>--&gt;</code>) and bi-implication <code>\226\159\183</code> (LaTeX <code>\\longleftrightarrow</code>, ASCII <code>&lt;--&gt;</code>).</li>" ^
-   "<li><strong><code>Prop</code> / <code>Type</code> (Constructive Types in Variant 2: MKTD2)</strong>: Unit and Void types are <code>\240\157\159\153</code> (LaTeX <code>\\mathbf{1}</code> / <code>\\top</code>, ASCII <code>Unit</code>) and <code>\240\157\159\152</code> (LaTeX <code>\\mathbf{0}</code> / <code>\\bot</code>, ASCII <code>Void</code>), connected by function space arrow <code>\226\134\146</code> (LaTeX <code>\\rightarrow</code>, ASCII <code>-&gt;</code>) and type equivalence <code>\226\134\148</code> (LaTeX <code>\\leftrightarrow</code>, ASCII <code>&lt;-&gt;</code>).</li>" ^
+   "<li><strong><code>Fm</code> (Syntactic Formulas in MKTD1-system / MKTD1-theory)</strong>: Logical truth and falsity formulas are <code>\226\138\164 : Fm</code> (LaTeX <code>\\top</code>, ASCII <code>T</code>) and <code>\226\138\165 : Fm</code> (LaTeX <code>\\bot</code>, ASCII <code>F</code>), connected by formula implication <code>\226\128\148\226\134\146</code> (LaTeX <code>\\longrightarrow</code>, ASCII <code>--&gt;</code>) and bi-implication <code>\226\159\183</code> (LaTeX <code>\\longleftrightarrow</code>, ASCII <code>&lt;--&gt;</code>).</li>" ^
+   "<li><strong><code>Prop</code> / <code>Type</code> (Constructive Types in MKTD2-system / MKTD2-theory)</strong>: Unit and Void types are <code>\240\157\159\153</code> (LaTeX <code>\\mathbf{1}</code> / <code>\\top</code>, ASCII <code>Unit</code>) and <code>\240\157\159\152</code> (LaTeX <code>\\mathbf{0}</code> / <code>\\bot</code>, ASCII <code>Void</code>), connected by function space arrow <code>\226\134\146</code> (LaTeX <code>\\rightarrow</code>, ASCII <code>-&gt;</code>) and type equivalence <code>\226\134\148</code> (LaTeX <code>\\leftrightarrow</code>, ASCII <code>&lt;-&gt;</code>).</li>" ^
    "<li><strong><code>Bool</code> (Two-Point Computation Type in Entries " ^ ref_entry "DefClassConditional" ^ "&ndash;" ^ ref_entry "DefDependentConditional" ^ ")</strong>: Inhabited by distinct boolean values <code>true : Bool</code> (LaTeX <code>\\mathsf{true}</code>) and <code>false : Bool</code> (LaTeX <code>\\mathsf{false}</code>), supporting both simple conditional branching (Entry " ^ ref_entry "DefSimpleConditional" ^ ") and dependent conditional branching <code>" ^ sIfDep ^ "</code> over type families <code>T_e : Bool \226\134\146 Type</code> (Entry " ^ ref_entry "DefDependentConditional" ^ ").</li>" ^
    "</ul>",
    "\226\136\128(b:Bool). ((b = true) \226\136\168 (b = false))",
@@ -279,11 +279,11 @@ val personal_symbol_pages : (string * string * string * string * string * string
   ("fm-sort.html",
    "Fm",
    "\\mathsf{Fm}",
-   "Syntactic Formula AST Sort (Variant 1 Kernel)",
+   "Syntactic Formula AST Sort (MKTD1-system Kernel)",
    "Metatheoretic AST Sorts",
-   "Syntactic Sort (Variant 1 AST)",
-   "The ML and metatheoretic sort of MKTD1 object formulas (<code>\240\157\155\130, \240\157\155\131, \240\157\155\132 : Fm</code>) manipulated by the Variant 1 kernel (<code>newchecker.ML</code>).",
-   "<p>In Variant 1 (<strong>MKTD1</strong>), object-level formulas belong to the explicit syntactic sort <code>Fm</code>:</p>" ^
+   "Syntactic Sort (MKTD1-system AST)",
+   "The ML and metatheoretic sort of MKTD1 object formulas (<code>\240\157\155\130, \240\157\155\131, \240\157\155\132 : Fm</code>) manipulated by the MKTD1-system kernel (<code>newchecker.ML</code>).",
+   "<p>In <strong>MKTD1-system (MKTD1-theory)</strong>, object-level formulas belong to the explicit syntactic sort <code>Fm</code>:</p>" ^
    "<ul>" ^
    "<li>Constructed from atomic predicates (<code>x \226\136\136 y</code>, <code>x = y</code>, <code>Set(x)</code>), propositional connectives (<code>\226\136\167, \226\136\168, \226\135\146, \226\135\148, \194\172, \226\138\164, \226\138\165</code>), and quantifiers (<code>\226\136\128, \226\136\131, \226\136\131!</code>).</li>" ^
    "<li>Encoded into the class universe via <code>Enc : Fm \226\134\146 Class</code> and quoted via <code>\226\128\185\240\157\155\130\226\128\186</code>.</li>" ^
@@ -298,9 +298,9 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "\\mathsf{Stmt}",
    "Sequent Statement Sort (\240\157\146\158 \226\138\166 \240\157\155\130)",
    "Metatheoretic AST Sorts",
-   "Syntactic Sort (Variant 1 Sequent Judgment)",
+   "Syntactic Sort (MKTD1-system Sequent Judgment)",
    "Represents a hypothetical sequent judgment <code>\240\157\146\158 \226\138\166 \240\157\155\130</code> pairing a finite context of assumption formulas <code>\240\157\146\158 : Ctx</code> with a conclusion formula <code>\240\157\155\130 : Fm</code>.",
-   "<p>In the Variant 1 kernel (<code>program/types/foundations.ML</code> and <code>newchecker.ML</code>), theorems are proved about sequent statements of sort <code>Stmt</code>:</p>" ^
+   "<p>In the <strong>MKTD1-system</strong> kernel (<code>program/types/foundations.ML</code> and <code>newchecker.ML</code>), theorems are proved about sequent statements of sort <code>Stmt</code>:</p>" ^
    "<ul>" ^
    "<li>Written <code>\240\157\146\158 \226\138\166 \240\157\155\130</code>, where <code>\226\138\166</code> is the syntactic consequence turnstile within a theory.</li>" ^
    "<li>A theory <code>\240\157\146\175 : Theory</code> proving a statement is written <code>\240\157\146\175 \226\138\162 (\240\157\146\158 \226\138\166 \240\157\155\130)</code> (Entries " ^ ref_entry "AxmSoundnessOfFullTheory" ^ "&ndash;" ^ ref_entry "AxmBaseSubtheoryOfFull" ^ ").</li>" ^
@@ -308,7 +308,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "\240\157\146\175 \226\138\162 (\240\157\146\158 \226\138\166 \240\157\155\130)",
    [("fm-sort.html", "Formula Sort Fm"),
     ("ctx-sort.html", "Context Sort Ctx (\240\157\146\158)"),
-    ("theory-sort.html", "Theory Sort &amp; 12+6 MKTD Variants"),
+    ("theory-sort.html", "Theory Sort &amp; 12+6 MKTD Theories"),
     rel_entry "AxmSoundnessOfFullTheory"]),
 
   ("ctx-sort.html",
@@ -318,29 +318,29 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Metatheoretic AST Sorts",
    "Syntactic Sort (Finite List/Set of Assumption Formulas)",
    "Represents an assumption context <code>\240\157\146\158 : Ctx</code> (or <code>\206\147</code>) in sequent judgments <code>\240\157\146\158 \226\138\166 \240\157\155\130</code>.",
-   "<p>In Variant 1 (<strong>MKTD1</strong>), <code>\240\157\146\158 : Ctx</code> denotes the context of local hypotheses on the left of the sequent turnstile <code>\226\138\166</code>:</p>" ^
+   "<p>In <strong>MKTD1-system (MKTD1-theory)</strong>, <code>\240\157\146\158 : Ctx</code> denotes the context of local hypotheses on the left of the sequent turnstile <code>\226\138\166</code>:</p>" ^
    "<ul>" ^
    "<li>Supports context extension <code>\240\157\146\158, \240\157\155\130</code>, context weakening (Entry " ^ ref_entry "AxmSoundnessOfFullTheory" ^ "), deduction theorem / implication introduction (Entry " ^ ref_entry "AxmSoundnessOfFullTheory" ^ "), and modus ponens (Entry " ^ ref_entry "AxmBaseSubtheoryOfFull" ^ ").</li>" ^
    "<li>Reflected at the class level via <code>\226\159\166\240\157\146\158\226\159\167</code> in metalogical laws (Entries " ^ ref_entry "DefMetaInstantiation" ^ "&ndash;" ^ ref_entry "DefMetaGeneralisation" ^ ").</li>" ^
    "</ul>",
    "(\240\157\146\175 \226\138\162 ((\240\157\146\158, \240\157\155\130) \226\138\166 \240\157\155\131)) \226\135\148 (\240\157\146\175 \226\138\162 (\240\157\146\158 \226\138\166 (\240\157\155\130 \226\135\146 \240\157\155\131)))",
    [("stmt-sort.html", "Sequent Statement Sort Stmt"),
-    ("theory-sort.html", "Theory Sort &amp; 12+6 MKTD Variants"),
+    ("theory-sort.html", "Theory Sort &amp; 12+6 MKTD Theories"),
     rel_entry "AxmSoundnessOfFullTheory"]),
 
   ("theory-sort.html",
    "Theory  /  \240\157\146\175  /  \226\132\176  /  MKTD1  /  MKTD2",
    "\\mathsf{Theory} \\; / \\; \\mathcal{T} \\; / \\; \\mathcal{E} \\; / \\; \\mathsf{MKTD1} \\; / \\; \\mathsf{MKTD2}",
-   "Formal Axiomatic Theory Sort &amp; The 12+6 Canonical Theory Variants (MKTD1 as Variant 1, MKTD2 as Variant 2)",
-   "Metatheoretic AST Sorts &amp; Theory Variants",
+   "Formal Axiomatic Theory Sort &amp; The 12+6 Canonical Theories (MKTD1-theory in MKTD1-system, MKTD2-theory in MKTD2-system)",
+   "Metatheoretic AST Sorts &amp; Theory Systems",
    "Syntactic Sort of Formal Theories",
-   "Represents an axiomatic theory <code>\240\157\146\175 : Theory</code> (including unspecified theories <code>\226\132\176</code> extending <code>I" ^ sSigma1 ^ "</code> such as PA, NBG, or MK, and the canonical default theories <strong>MKTD1 (Variant 1)</strong> and <strong>MKTD2 (Variant 2)</strong>).",
-   "<p><strong>The 12+6 Canonical Theory &amp; Proof Assistant Variants (Directive 12):</strong></p>" ^
-   "<p>Every <code>.nbg</code> file and formal development specifies its target theory and proof assistant variant at the top of the file. The default theory is <strong>MKTD</strong> = <strong>Morse-Kelley + Tarski + Dunaev</strong> (Morse-Kelley impredicative class theory + Tarski's Axiom of Universes + Dunaev's refined axioms and explicit quotation/antiquotation, encoding/decoding, embedding, and conglomerate types):</p>" ^
+   "Represents an axiomatic theory <code>\240\157\146\175 : Theory</code> (including unspecified theories <code>\226\132\176</code> extending <code>I" ^ sSigma1 ^ "</code> such as PA, NBG, or MK, and the canonical default theories <strong>MKTD1-theory (MKTD1-system / MKTD1-framework)</strong> and <strong>MKTD2-theory (MKTD2-system / MKTD2-framework)</strong>).",
+   "<p><strong>The 12+6 Canonical Theories &amp; Proof Assistant Systems (Directive 12 &amp; Fact 14):</strong></p>" ^
+   "<p>Every <code>.nbg</code> file and formal development specifies its target theory and proof assistant system at the top of the file. The default theory is <strong>MKTD</strong> = <strong>Morse-Kelley + Tarski + Dunaev</strong> (Morse-Kelley impredicative class theory + Tarski's Axiom of Universes + Dunaev's refined axioms and explicit quotation/antiquotation, encoding/decoding, embedding, and conglomerate types):</p>" ^
    "<ul>" ^
    "<li><strong>MKTD1-system / MKTD1-prover (MKTD1-framework, suffix <code>1</code>)</strong>: <code>NBG1</code>, <code>NBGT1</code>, <code>NBGTD1</code>, <code>MK1</code>, <code>MKT1</code>, <strong><code>MKTD1</code> (Default MKTD1-theory)</strong>.</li>" ^
    "<li><strong>MKTD2-system / MKTD2-prover (MKTD2-framework Formulas-as-Types, suffix <code>2</code>)</strong>: <code>NBG2</code>, <code>NBGT2</code>, <code>NBGTD2</code>, <code>MK2</code>, <code>MKT2</code>, <strong><code>MKTD2</code> (Default MKTD2-theory)</strong>.</li>" ^
-   "<li><strong>Shared / Dual-Variant Reserved Identifiers (suffix <code>*</code>)</strong>: <code>NBG*</code>, <code>NBGT*</code>, <code>NBGTD*</code>, <code>MK*</code>, <code>MKT*</code>, <code>MKTD*</code>.</li>" ^
+   "<li><strong>Shared / Dual-System Reserved Identifiers (suffix <code>*</code>)</strong>: <code>NBG*</code>, <code>NBGT*</code>, <code>NBGTD*</code>, <code>MK*</code>, <code>MKT*</code>, <code>MKTD*</code>.</li>" ^
    "<li><strong>Metatheoretic Theory Variables (<code>\240\157\146\175, \226\132\177, \226\132\176, \240\157\146\178</code>)</strong>: In Section 5 (Entries " ^ ref_entry "ThmLoeb" ^ "&ndash;" ^ ref_entry "ThmSecondIncompleteness" ^ "), <code>\226\132\176</code> ranges over any sufficiently strong formal theory extending <code>I" ^ sSigma1 ^ "</code> (such as PA, NBG, MK, or MKTD).</li>" ^
    "</ul>",
    "(I" ^ sSigma1 ^ " \226\138\134 \226\132\176) \226\135\146 (Consistent(\226\132\176) \226\135\146 \194\172(\226\132\176 \226\138\162 \226\128\185Consistent(\226\132\176)\226\128\186))",
@@ -355,9 +355,9 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Metatheoretic AST Sorts",
    "Syntactic Sort of Proof Certificates",
    "Represents a formal derivation tree / proof certificate <code>p : Prf</code> witnessing that a theory <code>\240\157\146\175</code> derives a statement <code>S : Stmt</code>.",
-   "<p>In Variant 1 (<code>newchecker.ML</code>), every theorem entry is accompanied by an explicit derivation tree checked by the kernel. In metatheoretic reflection (Entries " ^ ref_entry "AxmSoundnessOfFullTheory" ^ "&ndash;" ^ ref_entry "ThmDunaevSecondProjection" ^ "), <code>Prf</code> is the sort of proof objects whose existence witnesses <code>\240\157\146\175 \226\138\162 S</code>.</p>",
+   "<p>In <strong>MKTD1-system</strong> (<code>newchecker.ML</code>), every theorem entry is accompanied by an explicit derivation tree checked by the kernel. In metatheoretic reflection (Entries " ^ ref_entry "AxmSoundnessOfFullTheory" ^ "&ndash;" ^ ref_entry "ThmDunaevSecondProjection" ^ "), <code>Prf</code> is the sort of proof objects whose existence witnesses <code>\240\157\146\175 \226\138\162 S</code>.</p>",
    "\226\136\131(p:Prf). Proofs(p, Enc(\240\157\155\130))",
-   [("theory-sort.html", "Theory Sort &amp; 12+6 MKTD Variants"),
+   [("theory-sort.html", "Theory Sort &amp; 12+6 MKTD Theories"),
     ("stmt-sort.html", "Sequent Statement Sort Stmt"),
     rel_entry "AxmSemanticCompletenessOfFullTheory"]),
 
@@ -421,7 +421,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Unified Variable-Binding Operators (Quantifiers, Class Comprehension &amp; Selection Operators)",
    "Binders, Scopes &amp; Substitution",
    "(Variable : Type) \226\134\146 Body \226\134\146 Term/Formula",
-   "All quantifier-like variable-binding structures in <strong>MKTD1 (Variant 1)</strong> and <strong>MKTD2 (Variant 2)</strong>: universal (<code>\226\136\128</code>), existential (<code>\226\136\131</code>), unique existential (<code>\226\136\131!</code>), class comprehension (<code>\206\186</code>), definite description (<code>\206\185</code>), Hilbert choice (<code>\207\132</code> / <code>\206\181</code>), lambda abstraction (<code>\206\187</code>), dependent product (<code>\206\160</code>), and dependent sum (<code>\206\163</code>).",
+   "All quantifier-like variable-binding structures in <strong>MKTD1-system</strong> and <strong>MKTD2-system</strong>: universal (<code>\226\136\128</code>), existential (<code>\226\136\131</code>), unique existential (<code>\226\136\131!</code>), class comprehension (<code>\206\186</code>), definite description (<code>\206\185</code>), Hilbert choice (<code>\207\132</code> / <code>\206\181</code>), lambda abstraction (<code>\206\187</code>), dependent product (<code>\206\160</code>), and dependent sum (<code>\206\163</code>).",
    "<p><strong>Unified Binder Architecture (Directives 1, 2, 8 &amp; 10):</strong></p>" ^
    "<p>In Obelisk, quantifiers are one specialization of the general family of <strong>variable-binding operators (binders)</strong>:</p>" ^
    "<ul>" ^
@@ -451,7 +451,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<ul>" ^
    "<li><strong>Unicode Subscript Rendering</strong>: In Unicode formula mode, the dependent conditional is rendered with true Unicode subscript/modifier letters as <code>" ^ sIfDep ^ "</code>, and its branch parameters use Unicode subscripts <code>" ^ sTe ^ "</code>, <code>" ^ st1 ^ "</code>, <code>" ^ st2 ^ "</code>.</li>" ^
    "<li><strong>LaTeX Rendering</strong>: In LaTeX mode, it renders via MathJax as <code>\\mathsf{if}_{\\mathsf{dep}}</code> with branch parameters <code>T_e, t_1, t_2</code> and boolean values <code>\\mathsf{true}, \\mathsf{false}</code>.</li>" ^
-   "<li><strong>Dependent Typing Rule (Entry " ^ ref_entry "DefDependentConditional" ^ ")</strong>: Given a family of types <code>" ^ sTe ^ " : Bool \226\134\146 Type</code>, a Boolean <code>b : Bool</code>, a true-branch witness <code>" ^ st1 ^ " : " ^ sTe ^ "(true)</code>, and a false-branch witness <code>" ^ st2 ^ " : " ^ sTe ^ "(false)</code>, the term <code>" ^ sIfDep ^ "(b, " ^ st1 ^ ", " ^ st2 ^ ")</code> has type <code>" ^ sTe ^ "(b)</code> and satisfies the beta-reduction laws <code>" ^ sIfDep ^ "(true, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st1 ^ "</code> and <code>" ^ sIfDep ^ "(false, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st2 ^ "</code> (verified in Variant 2 as <code>thm_85_if_dep_true_branch</code> and <code>thm_86_if_dep_false_branch</code>).</li>" ^
+   "<li><strong>Dependent Typing Rule (Entry " ^ ref_entry "DefDependentConditional" ^ ")</strong>: Given a family of types <code>" ^ sTe ^ " : Bool \226\134\146 Type</code>, a Boolean <code>b : Bool</code>, a true-branch witness <code>" ^ st1 ^ " : " ^ sTe ^ "(true)</code>, and a false-branch witness <code>" ^ st2 ^ " : " ^ sTe ^ "(false)</code>, the term <code>" ^ sIfDep ^ "(b, " ^ st1 ^ ", " ^ st2 ^ ")</code> has type <code>" ^ sTe ^ "(b)</code> and satisfies the beta-reduction laws <code>" ^ sIfDep ^ "(true, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st1 ^ "</code> and <code>" ^ sIfDep ^ "(false, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st2 ^ "</code> (verified in MKTD2-system as <code>thm_85_if_dep_true_branch</code> and <code>thm_86_if_dep_false_branch</code>).</li>" ^
    "</ul>",
    "(" ^ sIfDep ^ "(true, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st1 ^ ") \226\136\167 (" ^ sIfDep ^ "(false, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st2 ^ ")",
    [("prop-bool.html", "Propositions Prop and Booleans Bool"),
@@ -465,12 +465,12 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "\\alpha, \\beta, \\gamma, \\delta, \\kappa, \\rho, \\varphi, \\chi",
    "Greek Formula &amp; Schema Metavariables",
    "Variables &amp; Metavariables",
-   "Fm  (or Prop in Variant 2)",
+   "Fm  (or Prop in MKTD2-system)",
    "Mathematical bold Greek metavariables ranging over arbitrary object formulas in logical axiom schemas and inference rules (Sections 1&ndash;5).",
-   "<p>In Variant 1 (<strong>MKTD1</strong>), bold mathematical Greek letters <code>\240\157\155\130, \240\157\155\131, \240\157\155\132, \240\157\155\133, \240\157\155\151, \240\157\155\153</code> represent schematic formula variables of sort <code>Fm</code>:</p>" ^
+   "<p>In <strong>MKTD1-system</strong>, bold mathematical Greek letters <code>\240\157\155\130, \240\157\155\131, \240\157\155\132, \240\157\155\133, \240\157\155\151, \240\157\155\153</code> represent schematic formula variables of sort <code>Fm</code>:</p>" ^
    "<ul>" ^
    "<li>In propositional logic (Entries " ^ ref_entry "AxmPropWeakening" ^ "&ndash;" ^ ref_entry "AxmPropVerum" ^ "), they stand for any well-formed formula instantiated into an axiom schema (such as Frege's Axiom " ^ ref_entry "AxmPropFrege" ^ " <code>(\240\157\155\130 \226\135\146 (\240\157\155\131 \226\135\146 \240\157\155\132)) \226\135\146 ((\240\157\155\130 \226\135\146 \240\157\155\131) \226\135\146 (\240\157\155\130 \226\135\146 \240\157\155\132))</code>).</li>" ^
-   "<li>In Variant 2 (<strong>MKTD2</strong>), these correspond to explicitly quantified propositional type variables <code>\226\136\128(A:Prop). \226\136\128(B:Prop). ...</code>.</li>" ^
+   "<li>In <strong>MKTD2-system</strong>, these correspond to explicitly quantified propositional type variables <code>\226\136\128(A:Prop). \226\136\128(B:Prop). ...</code>.</li>" ^
    "</ul>",
    "(\240\157\155\130 \226\135\146 (\240\157\155\131 \226\135\146 \240\157\155\130))",
    [("fm-sort.html", "Syntactic Formula Sort Fm"),
@@ -483,7 +483,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Grouping Parentheses &amp; Application Delimiters ( )",
    "Delimiters &amp; Structural Punctuation",
    "Syntactic Delimiter Token",
-   "Delimits operator precedence in expressions and formulas, encloses function/predicate arguments <code>f(x)</code>, and forms ordered pairs <code>(x, y)</code> in <strong>MKTD1 (Variant 1)</strong> and <strong>MKTD2 (Variant 2)</strong>.",
+   "Delimits operator precedence in expressions and formulas, encloses function/predicate arguments <code>f(x)</code>, and forms ordered pairs <code>(x, y)</code> in <strong>MKTD1-system</strong> and <strong>MKTD2-system</strong>.",
    "<p><strong>Meaning of Grouping Parentheses in Obelisk Formulas:</strong></p>" ^
    "<ul>" ^
    "<li><strong>Precedence Grouping</strong>: Disambiguates operator precedence, e.g. <code>(\240\157\155\130 \226\136\167 \240\157\155\131) \226\134\146 \240\157\155\132</code> versus <code>\240\157\155\130 \226\136\167 (\240\157\155\131 \226\134\146 \240\157\155\132)</code>.</li>" ^
@@ -522,7 +522,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Structural Square Brackets &amp; List Delimiters [ ]",
    "Delimiters &amp; Structural Punctuation",
    "Syntactic Delimiter Token",
-   "Structural square brackets used for context lists <code>[A, B]</code>, empty context constant <code>[]</code> (see <a href=\"empty-list-const.html\"><code>empty-list-const.html</code></a>), substitution notation <code>\240\157\155\151[x/t]</code>, and syntactic grouping in <strong>MKTD1 (Variant 1)</strong> and <strong>MKTD2 (Variant 2)</strong>.",
+   "Structural square brackets used for context lists <code>[A, B]</code>, empty context constant <code>[]</code> (see <a href=\"empty-list-const.html\"><code>empty-list-const.html</code></a>), substitution notation <code>\240\157\155\151[x/t]</code>, and syntactic grouping in <strong>MKTD1-system</strong> and <strong>MKTD2-system</strong>.",
    "<p><strong>Roles of Structural Square Brackets in Obelisk:</strong></p>" ^
    "<ul>" ^
    "<li><strong>Context &amp; Class Lists</strong>: Encloses lists of assumption formulas in sequent judgments <code>(\240\157\152\158, [\240\157\155\130, \240\157\155\131] \226\138\162 \240\157\155\132)</code> and finite Dunaev class lists (Entry " ^ ref_entry "DefClassLists" ^ ").</li>" ^
@@ -610,87 +610,87 @@ val personal_symbol_pages : (string * string * string * string * string * string
     ("in-pred.html", "Membership Predicate \226\136\136 (TpIn)"),
     ("set-pred.html", "Sethood Predicate set (TpSet)")]),
 
-  ("impl-conn.html", "\226\128\148\226\134\146", "\\longrightarrow", "Material Implication Connective", "Logical Connective (Variant 1 Formula Implication)", "Fm \195\151 Fm \226\134\146 Fm",
-   "Primitive binary logical connective of material implication on formulas in Variant 1 (Unicode: <code>\240\157\155\130 \226\128\148\226\134\146 \240\157\155\131</code>, LaTeX: <code>\\longrightarrow</code>, Plain-text ASCII: <code>--&gt;</code>), governed by Hilbert axioms A01, A02 and Modus Ponens (Rule " ^ ref_entry "RulModusPonens" ^ ").",
-   "<p><strong>SML AST Constructor:</strong> <code>HP (TpImpl of ('Truth_EXP * 'Truth_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:651</code>). Takes two formula arguments <code>(\240\157\155\130 : Fm, \240\157\155\131 : Fm)</code>. Distinguished across all three printing strategies (using a horizontal dash in front of the arrow in Unicode <code>\226\128\148\226\134\146</code> so it is twice as long in monospace fonts) from Variant 2's function space / type arrow <code>\226\134\146</code> (LaTeX <code>\\rightarrow</code>, ASCII <code>-&gt;</code>).</p>",
+  ("impl-conn.html", "\226\128\148\226\134\146", "\\longrightarrow", "Material Implication Connective", "Logical Connective (MKTD1-system Formula Implication)", "Fm \195\151 Fm \226\134\146 Fm",
+   "Primitive binary logical connective of material implication on formulas in MKTD1-system (Unicode: <code>\240\157\155\130 \226\128\148\226\134\146 \240\157\155\131</code>, LaTeX: <code>\\longrightarrow</code>, Plain-text ASCII: <code>--&gt;</code>), governed by Hilbert axioms A01, A02 and Modus Ponens (Rule " ^ ref_entry "RulModusPonens" ^ ").",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpImpl of ('Truth_EXP * 'Truth_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:651</code>). Takes two formula arguments <code>(\240\157\155\130 : Fm, \240\157\155\131 : Fm)</code>. Distinguished across all three printing strategies (using a horizontal dash in front of the arrow in Unicode <code>\226\128\148\226\134\146</code> so it is twice as long in monospace fonts) from MKTD2-system's function space / type arrow <code>\226\134\146</code> (LaTeX <code>\\rightarrow</code>, ASCII <code>-&gt;</code>).</p>",
    "\240\157\155\130 \226\128\148\226\134\146 (\240\157\155\131 \226\128\148\226\134\146 \240\157\155\130)",
-   [rel_entry "AxmPropWeakening", rel_entry "AxmPropFrege", rel_entry "RulModusPonens", ("func-arrow.html", "Function Space Arrow \226\134\146 (Variant 2)")]),
+   [rel_entry "AxmPropWeakening", rel_entry "AxmPropFrege", rel_entry "RulModusPonens", ("func-arrow.html", "Function Space Type (MKTD2-system)")]),
 
-  ("func-arrow.html", "\226\134\146", "\\rightarrow", "Function Space Arrow", "Type Constructor (Variant 2 Function Space)", "Type \195\151 Type \226\134\146 Type",
-   "Function space / non-dependent arrow type constructor in Variant 2 and type signatures (Unicode: <code>A \226\134\146 B</code>, LaTeX: <code>\\rightarrow</code>, Plain-text ASCII: <code>-&gt;</code>), distinct from Variant 1's formula implication <code>\226\128\148\226\134\146</code> (<code>\\longrightarrow</code> / <code>--&gt;</code>).",
+  ("func-arrow.html", "\226\134\146", "\\rightarrow", "Function Space Arrow", "Type Constructor (MKTD2-system Function Space)", "Type \195\151 Type \226\134\146 Type",
+   "Function space / non-dependent arrow type constructor in MKTD2-system and type signatures (Unicode: <code>A \226\134\146 B</code>, LaTeX: <code>\\rightarrow</code>, Plain-text ASCII: <code>-&gt;</code>), distinct from MKTD1-system's formula implication <code>\226\128\148\226\134\146</code> (<code>\\longrightarrow</code> / <code>--&gt;</code>).",
    "<p><strong>SML AST Constructor:</strong> <code>TArrow (A, B)</code> in <code>nbg_compiler.ML</code> and non-dependent <code>Pi (\"_\", A, B)</code> in <code>dependent_syntax.ML</code>, as well as type family signatures such as <code>Bool \226\134\146 Type</code> in <code>" ^ sIfDep ^ "</code>.</p>",
    "A \226\134\146 (B \226\134\146 A)",
-   [("impl-conn.html", "Material Implication \226\128\148\226\134\146 (Variant 1)"), ("pi-binder.html", "Dependent Product \206\160 (Pi)"), rel_entry "DefDependentConditional"]),
+   [("impl-conn.html", "Material Implication (MKTD1-system)"), ("pi-binder.html", "Dependent Product \206\160 (Pi)"), rel_entry "DefDependentConditional"]),
 
-  ("iff-conn.html", "\226\159\183", "\\longleftrightarrow", "Logical Bi-Implication Connective", "Logical Connective (Variant 1 Formula Equivalence)", "Fm \195\151 Fm \226\134\146 Fm",
-   "Binary bi-implication connective on formulas in Variant 1 (Unicode: <code>\240\157\155\130 \226\159\183 \240\157\155\131</code>, LaTeX: <code>\\longleftrightarrow</code>, Plain-text ASCII: <code>&lt;--&gt;</code>), asserting logical equivalence of two formulas.",
-   "<p><strong>SML AST Constructor:</strong> <code>HP (TpIff of ('Truth_EXP * 'Truth_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:652</code>). Semantically equivalent to <code>(\240\157\155\130 \226\128\148\226\134\146 \240\157\155\131) \226\136\167 (\240\157\155\131 \226\128\148\226\134\146 \240\157\155\130)</code>. Distinguished from Variant 2's type equivalence <code>\226\134\148</code> (<code>\\leftrightarrow</code> / <code>&lt;-&gt;</code>).</p>",
+  ("iff-conn.html", "\226\159\183", "\\longleftrightarrow", "Logical Bi-Implication Connective", "Logical Connective (MKTD1-system Formula Equivalence)", "Fm \195\151 Fm \226\134\146 Fm",
+   "Binary bi-implication connective on formulas in MKTD1-system (Unicode: <code>\240\157\155\130 \226\159\183 \240\157\155\131</code>, LaTeX: <code>\\longleftrightarrow</code>, Plain-text ASCII: <code>&lt;--&gt;</code>), asserting logical equivalence of two formulas.",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpIff of ('Truth_EXP * 'Truth_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:652</code>). Semantically equivalent to <code>(\240\157\155\130 \226\128\148\226\134\146 \240\157\155\131) \226\136\167 (\240\157\155\131 \226\128\148\226\134\146 \240\157\155\130)</code>. Distinguished from MKTD2-system's type equivalence <code>\226\134\148</code> (<code>\\leftrightarrow</code> / <code>&lt;-&gt;</code>).</p>",
    "(\240\157\155\130 \226\159\183 \240\157\155\131) \226\159\183 ((\240\157\155\130 \226\128\148\226\134\146 \240\157\155\131) \226\136\167 (\240\157\155\131 \226\128\148\226\134\146 \240\157\155\130))",
-   [rel_entry "AxmExtensionality", ("impl-conn.html", "Implication \226\128\148\226\134\146 (TpImpl)"), ("type-iff.html", "Type Equivalence \226\134\148 (Variant 2)")]),
+   [rel_entry "AxmExtensionality", ("impl-conn.html", "Implication (TpImpl)"), ("type-iff.html", "Type Equivalence (MKTD2-system)")]),
 
-  ("type-iff.html", "\226\134\148", "\\leftrightarrow", "Type Equivalence Bi-Arrow", "Type Constructor (Variant 2 Type Equivalence)", "Type \195\151 Type \226\134\146 Type",
-   "Type-level equivalence / logical isomorphism in Variant 2 (Unicode: <code>A \226\134\148 B</code>, LaTeX: <code>\\leftrightarrow</code>, Plain-text ASCII: <code>&lt;-&gt;</code>), defined as the product of function spaces <code>(A \226\134\146 B) \195\151 (B \226\134\146 A)</code>.",
-   "<p><strong>SML AST Constructor:</strong> <code>TIff (A, B)</code> in <code>nbg_compiler.ML</code>. Distinguished from Variant 1's formula bi-implication <code>\226\159\183</code> (<code>\\longleftrightarrow</code> / <code>&lt;--&gt;</code>).</p>",
+  ("type-iff.html", "\226\134\148", "\\leftrightarrow", "Type Equivalence Bi-Arrow", "Type Constructor (MKTD2-system Type Equivalence)", "Type \195\151 Type \226\134\146 Type",
+   "Type-level equivalence / logical isomorphism in MKTD2-system (Unicode: <code>A \226\134\148 B</code>, LaTeX: <code>\\leftrightarrow</code>, Plain-text ASCII: <code>&lt;-&gt;</code>), defined as the product of function spaces <code>(A \226\134\146 B) \195\151 (B \226\134\146 A)</code>.",
+   "<p><strong>SML AST Constructor:</strong> <code>TIff (A, B)</code> in <code>nbg_compiler.ML</code>. Distinguished from MKTD1-system's formula bi-implication <code>\226\159\183</code> (<code>\\longleftrightarrow</code> / <code>&lt;--&gt;</code>).</p>",
    "(A \226\134\148 B) \226\137\161 ((A \226\134\146 B) \195\151 (B \226\134\146 A))",
-   [("iff-conn.html", "Formula Bi-Implication \226\159\183 (Variant 1)"), ("func-arrow.html", "Function Space Arrow \226\134\146"), ("prod-type.html", "Product Type \195\151")]),
+   [("iff-conn.html", "Formula Bi-Implication (MKTD1-system)"), ("func-arrow.html", "Function Space Type"), ("prod-type.html", "Product Type \195\151")]),
 
-  ("prod-type.html", "\195\151", "\\times", "Binary Cartesian Product Type", "Type Constructor (Variant 2 Product Type)", "Type \195\151 Type \226\134\146 Type",
-   "Binary Cartesian product type in Variant 2 (Unicode: <code>A \195\151 B</code>, LaTeX: <code>\\times</code>, Plain-text ASCII: <code>A * B</code>), inhabited by pairs <code>\226\159\168a, b\226\159\169</code> with projections <code>fst</code> and <code>snd</code>.",
-   "<p><strong>SML AST Constructor:</strong> <code>UBinaryProduct (A, B)</code> in <code>typetheory.ML</code>, <code>TProd (A, B)</code> in <code>nbg_compiler.ML</code>, and non-dependent <code>Sigma (\"_\", A, B)</code> in <code>dependent_syntax.ML</code>. Distinguished from Variant 1's formula conjunction <code>\226\136\167</code> (<code>\\land</code> / <code>/\\</code>).</p>",
+  ("prod-type.html", "\195\151", "\\times", "Binary Cartesian Product Type", "Type Constructor (MKTD2-system Product Type)", "Type \195\151 Type \226\134\146 Type",
+   "Binary Cartesian product type in MKTD2-system (Unicode: <code>A \195\151 B</code>, LaTeX: <code>\\times</code>, Plain-text ASCII: <code>A * B</code>), inhabited by pairs <code>\226\159\168a, b\226\159\169</code> with projections <code>fst</code> and <code>snd</code>.",
+   "<p><strong>SML AST Constructor:</strong> <code>UBinaryProduct (A, B)</code> in <code>typetheory.ML</code>, <code>TProd (A, B)</code> in <code>nbg_compiler.ML</code>, and non-dependent <code>Sigma (\"_\", A, B)</code> in <code>dependent_syntax.ML</code>. Distinguished from MKTD1-system's formula conjunction <code>\226\136\167</code> (<code>\\land</code> / <code>/\\</code>).</p>",
    "(A \195\151 B) \226\134\146 A",
-   [("and-conn.html", "Formula Conjunction \226\136\167 (Variant 1)"), ("sigma-binder.html", "Dependent Sum \206\163 (Sigma)")]),
+   [("and-conn.html", "Formula Conjunction \226\136\167 (MKTD1-system)"), ("sigma-binder.html", "Dependent Sum \206\163 (Sigma)")]),
 
-  ("and-conn.html", "\226\136\167", "\\land", "Logical Conjunction Connective", "Logical Connective (Variant 1 Formula Conjunction)", "Fm \195\151 Fm \226\134\146 Fm",
-   "Binary logical conjunction connective on formulas in Variant 1 (Unicode: <code>\240\157\155\130 \226\136\167 \240\157\155\131</code>, LaTeX: <code>\\land</code>, Plain-text ASCII: <code>/\\</code>), governed by axioms A03, A04, and A05.",
+  ("and-conn.html", "\226\136\167", "\\land", "Logical Conjunction Connective", "Logical Connective (MKTD1-system Formula Conjunction)", "Fm \195\151 Fm \226\134\146 Fm",
+   "Binary logical conjunction connective on formulas in MKTD1-system (Unicode: <code>\240\157\155\130 \226\136\167 \240\157\155\131</code>, LaTeX: <code>\\land</code>, Plain-text ASCII: <code>/\\</code>), governed by axioms A03, A04, and A05.",
    "<p><strong>SML AST Constructor:</strong> <code>HP (TpAnd of ('Truth_EXP * 'Truth_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:653</code>). Takes left conjunct <code>\240\157\155\130 : Fm</code> and right conjunct <code>\240\157\155\131 : Fm</code>.</p>",
    "(\240\157\155\130 \226\136\167 \240\157\155\131) -\226\134\146 \240\157\155\130",
-   [rel_entry "AxmPropConjLeft", rel_entry "AxmPropConjRight", rel_entry "AxmPropConjIntro", ("prod-type.html", "Product Type \195\151 (Variant 2)")]),
+   [rel_entry "AxmPropConjLeft", rel_entry "AxmPropConjRight", rel_entry "AxmPropConjIntro", ("prod-type.html", "Product Type \195\151 (MKTD2-system)")]),
 
-  ("or-conn.html", "\226\136\168", "\\lor", "Logical Disjunction Connective", "Logical Connective (Variant 1 Formula Disjunction)", "Fm \195\151 Fm \226\134\146 Fm",
-   "Binary inclusive logical disjunction connective on formulas in Variant 1 (Unicode: <code>\240\157\155\130 \226\136\168 \240\157\155\131</code>, LaTeX: <code>\\lor</code>, Plain-text ASCII: <code>\\/</code>), governed by axioms A06, A07, and A08.",
+  ("or-conn.html", "\226\136\168", "\\lor", "Logical Disjunction Connective", "Logical Connective (MKTD1-system Formula Disjunction)", "Fm \195\151 Fm \226\134\146 Fm",
+   "Binary inclusive logical disjunction connective on formulas in MKTD1-system (Unicode: <code>\240\157\155\130 \226\136\168 \240\157\155\131</code>, LaTeX: <code>\\lor</code>, Plain-text ASCII: <code>\\/</code>), governed by axioms A06, A07, and A08.",
    "<p><strong>SML AST Constructor:</strong> <code>HP (TpOr of ('Truth_EXP * 'Truth_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:654</code>). Takes left disjunct <code>\240\157\155\130 : Fm</code> and right disjunct <code>\240\157\155\131 : Fm</code>.</p>",
    "\240\157\155\130 -\226\134\146 (\240\157\155\130 \226\136\168 \240\157\155\131)",
    [rel_entry "AxmPropDisjLeft", rel_entry "AxmPropDisjRight", rel_entry "AxmPropDisjElim"]),
 
-  ("neg-conn.html", "\194\172", "\\neg", "Logical Negation Connective", "Logical Connective (Variant 1 Formula Negation)", "Fm \226\134\146 Fm",
-   "Unary logical negation connective on formulas in Variant 1 (Unicode: <code>\194\172\240\157\155\130</code>, LaTeX: <code>\\neg</code>, Plain-text ASCII: <code>~</code>), governed by axioms A09, A10, and Law of Excluded Middle A12.",
+  ("neg-conn.html", "\194\172", "\\neg", "Logical Negation Connective", "Logical Connective (MKTD1-system Formula Negation)", "Fm \226\134\146 Fm",
+   "Unary logical negation connective on formulas in MKTD1-system (Unicode: <code>\194\172\240\157\155\130</code>, LaTeX: <code>\\neg</code>, Plain-text ASCII: <code>~</code>), governed by axioms A09, A10, and Law of Excluded Middle A12.",
    "<p><strong>SML AST Constructor:</strong> <code>HP (TpNeg of 'Truth_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:650</code>). Takes one formula argument <code>\240\157\155\130 : Fm</code>.</p>",
    "\240\157\155\130 \226\136\168 (\194\172\240\157\155\130)",
    [rel_entry "AxmPropNegElim", rel_entry "AxmPropNegIntro", rel_entry "AxmPropExcludedMiddle"]),
 
-  ("top-const.html", "\226\138\164", "\\top", "Verum (Logical Truth Formula)", "Logical Formula Constant (Variant 1 Sort Fm)", "Fm",
-   "0-ary logical truth formula constant in Variant 1 (Unicode: <code>\226\138\164</code>, LaTeX: <code>\\top</code>, Plain-text ASCII: <code>T</code>), postulated directly by Axiom A13 (<code>" ^ ref_entry "AxmPropVerum" ^ ": \226\138\164</code>).",
-   "<p><strong>SML AST Constructor:</strong> <code>HP TpTop</code> in <code>Truth_p</code> (<code>typetheory.ML:649</code>). 0-ary formula constructor of sort <code>Fm</code>. Strictly distinguished from Variant 2's Unit type <code>\240\157\159\153</code> (<code>Unit</code> / <code>\\mathbf{1}</code>) and from the Boolean value <code>true : Bool</code> (<code>\\mathsf{true}</code>).</p>",
+  ("top-const.html", "\226\138\164", "\\top", "Verum (Logical Truth Formula)", "Logical Formula Constant (MKTD1-system Sort Fm)", "Fm",
+   "0-ary logical truth formula constant in MKTD1-system (Unicode: <code>\226\138\164</code>, LaTeX: <code>\\top</code>, Plain-text ASCII: <code>T</code>), postulated directly by Axiom A13 (<code>" ^ ref_entry "AxmPropVerum" ^ ": \226\138\164</code>).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP TpTop</code> in <code>Truth_p</code> (<code>typetheory.ML:649</code>). 0-ary formula constructor of sort <code>Fm</code>. Strictly distinguished from MKTD2-system's Unit type <code>\240\157\159\153</code> (<code>Unit</code> / <code>\\mathbf{1}</code>) and from the Boolean value <code>true : Bool</code> (<code>\\mathsf{true}</code>).</p>",
    "\226\138\164",
-   [rel_entry "AxmPropVerum", ("bot-const.html", "Falsum Formula \226\138\165"), ("unit-type.html", "Unit Type \240\157\159\153 (Variant 2)"), ("bool-true.html", "Boolean Value true : Bool")]),
+   [rel_entry "AxmPropVerum", ("bot-const.html", "Falsum Formula \226\138\165"), ("unit-type.html", "Unit Type \240\157\159\153 (MKTD2-system)"), ("bool-true.html", "Boolean Value true : Bool")]),
 
-  ("bot-const.html", "\226\138\165", "\\bot", "Falsum (Logical Absurdity Formula)", "Logical Formula Constant (Variant 1 Sort Fm)", "Fm",
-   "0-ary logical absurdity formula constant in Variant 1 (Unicode: <code>\226\138\165</code>, LaTeX: <code>\\bot</code>, Plain-text ASCII: <code>F</code>), governed by Ex Falso Quodlibet A11 (<code>\226\138\165 -\226\134\146 \240\157\155\130</code>).",
-   "<p><strong>SML AST Constructor:</strong> <code>HP TpBot</code> in <code>Truth_p</code> (<code>typetheory.ML:648</code>). 0-ary formula constructor of sort <code>Fm</code>. Strictly distinguished from Variant 2's Void/Empty type <code>\240\157\159\152</code> (<code>Void</code> / <code>\\mathbf{0}</code>) and from the Boolean value <code>false : Bool</code> (<code>\\mathsf{false}</code>).</p>",
+  ("bot-const.html", "\226\138\165", "\\bot", "Falsum (Logical Absurdity Formula)", "Logical Formula Constant (MKTD1-system Sort Fm)", "Fm",
+   "0-ary logical absurdity formula constant in MKTD1-system (Unicode: <code>\226\138\165</code>, LaTeX: <code>\\bot</code>, Plain-text ASCII: <code>F</code>), governed by Ex Falso Quodlibet A11 (<code>\226\138\165 -\226\134\146 \240\157\155\130</code>).",
+   "<p><strong>SML AST Constructor:</strong> <code>HP TpBot</code> in <code>Truth_p</code> (<code>typetheory.ML:648</code>). 0-ary formula constructor of sort <code>Fm</code>. Strictly distinguished from MKTD2-system's Void/Empty type <code>\240\157\159\152</code> (<code>Void</code> / <code>\\mathbf{0}</code>) and from the Boolean value <code>false : Bool</code> (<code>\\mathsf{false}</code>).</p>",
    "\226\138\165 -\226\134\146 \240\157\155\130",
-   [rel_entry "AxmPropExFalso", ("top-const.html", "Verum Formula \226\138\164"), ("void-type.html", "Void Type \240\157\159\152 (Variant 2)"), ("bool-false.html", "Boolean Value false : Bool")]),
+   [rel_entry "AxmPropExFalso", ("top-const.html", "Verum Formula \226\138\164"), ("void-type.html", "Void Type \240\157\159\152 (MKTD2-system)"), ("bool-false.html", "Boolean Value false : Bool")]),
 
-  ("unit-type.html", "\240\157\159\153", "\\mathbf{1} \\; (\\mathsf{Unit} \\;/\\; \\top)", "Unit Type (Singleton Top Type)", "Constructive Type Constant (Variant 2 Sort Type)", "Type",
-   "Singleton / top type in Variant 2 (Unicode: <code>\240\157\159\153</code>, LaTeX: <code>\\mathbf{1}</code> or <code>\\mathsf{Unit}</code> / <code>\\top</code>, Plain-text ASCII: <code>Unit</code>) with canonical inhabitant <code>()</code>.",
-   "<p><strong>SML AST Constructor:</strong> <code>UUnit</code> in <code>typetheory.ML</code> and <code>TTop</code> / <code>Const \"True\"</code> in Variant 2. Distinguished from Variant 1's formula Verum <code>\226\138\164 : Fm</code> (ASCII <code>T</code>) and from the Boolean value <code>true : Bool</code>.</p>",
+  ("unit-type.html", "\240\157\159\153", "\\mathbf{1} \\; (\\mathsf{Unit} \\;/\\; \\top)", "Unit Type (Singleton Top Type)", "Constructive Type Constant (MKTD2-system Sort Type)", "Type",
+   "Singleton / top type in MKTD2-system (Unicode: <code>\240\157\159\153</code>, LaTeX: <code>\\mathbf{1}</code> or <code>\\mathsf{Unit}</code> / <code>\\top</code>, Plain-text ASCII: <code>Unit</code>) with canonical inhabitant <code>()</code>.",
+   "<p><strong>SML AST Constructor:</strong> <code>UUnit</code> in <code>typetheory.ML</code> and <code>TTop</code> / <code>Const \"True\"</code> in MKTD2-system. Distinguished from MKTD1-system's formula Verum <code>\226\138\164 : Fm</code> (ASCII <code>T</code>) and from the Boolean value <code>true : Bool</code>.</p>",
    "() : \240\157\159\153",
-   [("void-type.html", "Void Type \240\157\159\152 (Variant 2)"), ("top-const.html", "Formula Verum \226\138\164 (Variant 1)"), ("bool-true.html", "Boolean Value true : Bool")]),
+   [("void-type.html", "Void Type \240\157\159\152 (MKTD2-system)"), ("top-const.html", "Formula Verum \226\138\164 (MKTD1-system)"), ("bool-true.html", "Boolean Value true : Bool")]),
 
-  ("void-type.html", "\240\157\159\152", "\\mathbf{0} \\; (\\mathsf{Void} \\;/\\; \\bot)", "Void Type (Empty Bottom Type)", "Constructive Type Constant (Variant 2 Sort Type)", "Type",
-   "Uninhabited empty / bottom type in Variant 2 (Unicode: <code>\240\157\159\152</code>, LaTeX: <code>\\mathbf{0}</code> or <code>\\mathsf{Void}</code> / <code>\\bot</code>, Plain-text ASCII: <code>Void</code>) with empty eliminator <code>abort</code>.",
-   "<p><strong>SML AST Constructor:</strong> <code>UVoid</code> in <code>typetheory.ML</code> and <code>TBottom</code> / <code>Const \"False\"</code> in Variant 2. Distinguished from Variant 1's formula Falsum <code>\226\138\165 : Fm</code> (ASCII <code>F</code>) and from the Boolean value <code>false : Bool</code>.</p>",
+  ("void-type.html", "\240\157\159\152", "\\mathbf{0} \\; (\\mathsf{Void} \\;/\\; \\bot)", "Void Type (Empty Bottom Type)", "Constructive Type Constant (MKTD2-system Sort Type)", "Type",
+   "Uninhabited empty / bottom type in MKTD2-system (Unicode: <code>\240\157\159\152</code>, LaTeX: <code>\\mathbf{0}</code> or <code>\\mathsf{Void}</code> / <code>\\bot</code>, Plain-text ASCII: <code>Void</code>) with empty eliminator <code>abort</code>.",
+   "<p><strong>SML AST Constructor:</strong> <code>UVoid</code> in <code>typetheory.ML</code> and <code>TBottom</code> / <code>Const \"False\"</code> in MKTD2-system. Distinguished from MKTD1-system's formula Falsum <code>\226\138\165 : Fm</code> (ASCII <code>F</code>) and from the Boolean value <code>false : Bool</code>.</p>",
    "\206\160(A:Prop), (\240\157\159\152 \226\134\146 A)",
-   [("unit-type.html", "Unit Type \240\157\159\153 (Variant 2)"), ("bot-const.html", "Formula Falsum \226\138\165 (Variant 1)"), ("bool-false.html", "Boolean Value false : Bool")]),
+   [("unit-type.html", "Unit Type \240\157\159\153 (MKTD2-system)"), ("bot-const.html", "Formula Falsum \226\138\165 (MKTD1-system)"), ("bool-false.html", "Boolean Value false : Bool")]),
 
   ("bool-true.html", "true", "\\mathsf{true}", "Boolean Truth Value (true : Bool)", "Boolean Data Value (Inhabitant of Bool)", "Bool",
    "Canonical truth value <code>true : Bool</code> (LaTeX: <code>\\mathsf{true}</code>, Unicode/ASCII: <code>true</code>) inhabiting the two-element Boolean type <code>Bool</code>.",
-   "<p>Used as the first branch selector in polymorphic conditional <code>simple_if(T_e, true, t_1, t_2) = t_1</code> (Entry " ^ ref_entry "DefSimpleConditional" ^ ") and dependent conditional <code>" ^ sIfDep ^ "(true, t_1, t_2) = t_1</code> over <code>T_e : Bool \226\134\146 Type</code> (Entry " ^ ref_entry "DefDependentConditional" ^ "). Strictly distinct from Variant 1's formula Verum <code>\226\138\164 : Fm</code> (ASCII <code>T</code>) and Variant 2's type <code>Unit</code> (<code>\240\157\159\153</code>).</p>",
+   "<p>Used as the first branch selector in polymorphic conditional <code>simple_if(T_e, true, t_1, t_2) = t_1</code> (Entry " ^ ref_entry "DefSimpleConditional" ^ ") and dependent conditional <code>" ^ sIfDep ^ "(true, t_1, t_2) = t_1</code> over <code>T_e : Bool \226\134\146 Type</code> (Entry " ^ ref_entry "DefDependentConditional" ^ "). Strictly distinct from MKTD1-system's formula Verum <code>\226\138\164 : Fm</code> (ASCII <code>T</code>) and MKTD2-system's type <code>Unit</code> (<code>\240\157\159\153</code>).</p>",
    "simple_if(" ^ sTe ^ ", true, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st1,
    [("bool-false.html", "Boolean Value false : Bool"), ("prop-bool.html", "Boolean Type Bool"), ("conditionals-if-dep.html", "Dependent Conditional " ^ sIfDep), rel_entry "DefSimpleConditional", rel_entry "DefDependentConditional"]),
 
   ("bool-false.html", "false", "\\mathsf{false}", "Boolean Falsity Value (false : Bool)", "Boolean Data Value (Inhabitant of Bool)", "Bool",
    "Canonical falsity value <code>false : Bool</code> (LaTeX: <code>\\mathsf{false}</code>, Unicode/ASCII: <code>false</code>) inhabiting the two-element Boolean type <code>Bool</code>.",
-   "<p>Used as the second branch selector in polymorphic conditional <code>simple_if(T_e, false, t_1, t_2) = t_2</code> (Entry " ^ ref_entry "DefSimpleConditional" ^ ") and dependent conditional <code>" ^ sIfDep ^ "(false, t_1, t_2) = t_2</code> over <code>T_e : Bool \226\134\146 Type</code> (Entry " ^ ref_entry "DefDependentConditional" ^ "). Strictly distinct from Variant 1's formula Falsum <code>\226\138\165 : Fm</code> (ASCII <code>F</code>) and Variant 2's type <code>Void</code> (<code>\240\157\159\152</code>).</p>",
+   "<p>Used as the second branch selector in polymorphic conditional <code>simple_if(T_e, false, t_1, t_2) = t_2</code> (Entry " ^ ref_entry "DefSimpleConditional" ^ ") and dependent conditional <code>" ^ sIfDep ^ "(false, t_1, t_2) = t_2</code> over <code>T_e : Bool \226\134\146 Type</code> (Entry " ^ ref_entry "DefDependentConditional" ^ "). Strictly distinct from MKTD1-system's formula Falsum <code>\226\138\165 : Fm</code> (ASCII <code>F</code>) and MKTD2-system's type <code>Void</code> (<code>\240\157\159\152</code>).</p>",
    "simple_if(" ^ sTe ^ ", false, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st2,
    [("bool-true.html", "Boolean Value true : Bool"), ("prop-bool.html", "Boolean Type Bool"), ("conditionals-if-dep.html", "Dependent Conditional " ^ sIfDep), rel_entry "DefSimpleConditional", rel_entry "DefDependentConditional"]),
 
@@ -757,7 +757,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
   ("notin-pred.html", "\226\136\137", "\\notin", "Defined Negated Class Membership Predicate (\226\136\137)", "Predicate Symbol (Binary Defined Relation)", "Class \195\151 Class \226\134\146 Bool   |   Class.Expression \195\151 Class.Expression \226\134\146 Fm",
    "Defined binary negated membership predicate <code>x \226\136\137 Y</code> asserting that class <code>x</code> is not an element of class <code>Y</code> (defined as <code>\194\172(x \226\136\136 Y)</code>).",
    "<p><strong>SML AST Representation:</strong> Formed by applying logical negation <code>HP (TpNeg ...)</code> to the primitive membership relation <code>HP (TpIn (x, Y))</code> in <code>Truth_p</code> (<code>typetheory.ML</code>). Asserts that class <code>x</code> is not a member of class <code>Y</code>.</p>" ^
-   "<p>In <strong>MKTD1 (Variant 1)</strong> and <strong>MKTD2 (Variant 2)</strong>, <code>x \226\136\137 Y</code> is logically equivalent to <code>\194\172(x \226\136\136 Y)</code>. In particular, for the empty set <code>\226\136\133</code>, <code>\226\136\128(x:Class)(x \226\136\137 \226\136\133)</code> holds unconditionally by Entry " ^ ref_entry "DefEmptySet" ^ ".</p>",
+   "<p>In <strong>MKTD1-system</strong> and <strong>MKTD2-system</strong>, <code>x \226\136\137 Y</code> is logically equivalent to <code>\194\172(x \226\136\136 Y)</code>. In particular, for the empty set <code>\226\136\133</code>, <code>\226\136\128(x:Class)(x \226\136\137 \226\136\133)</code> holds unconditionally by Entry " ^ ref_entry "DefEmptySet" ^ ".</p>",
    "\226\136\128(x:Class)(x \226\136\137 \226\136\133)",
    [("in-pred.html", "Membership Predicate \226\136\136 (TpIn)"), ("neg-conn.html", "Negation Connective \194\172 (TpNeg)"), rel_entry "DefEmptySet", rel_entry "DefIsSet"]),
 
@@ -770,7 +770,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
   ("neq-pred.html", "\226\137\160", "\\neq", "Defined Class &amp; Term Inequality Predicate (\226\137\160)", "Predicate Symbol (Binary Defined Relation)", "Class \195\151 Class \226\134\146 Bool   |   A \195\151 A \226\134\146 Bool",
    "Defined binary inequality predicate <code>X \226\137\160 Y</code> asserting that <code>X</code> and <code>Y</code> are distinct objects (defined as <code>\194\172(X = Y)</code>).",
    "<p><strong>SML AST Representation:</strong> Formed by applying logical negation <code>HP (TpNeg ...)</code> to the identity relation <code>HP (TpEq (A, X, Y))</code> in <code>Truth_p</code> (<code>typetheory.ML</code>). Asserts that classes or typed terms <code>X</code> and <code>Y</code> do not denote the same object.</p>" ^
-   "<p>In <strong>MKTD1 (Variant 1)</strong> and <strong>MKTD2 (Variant 2)</strong>, <code>X \226\137\160 Y</code> is logically equivalent to <code>\194\172(X = Y)</code>. In particular, the empty set and the universal class are provably distinct: <code>\226\136\133 \226\137\160 \240\157\146\177</code>.</p>",
+   "<p>In <strong>MKTD1-system</strong> and <strong>MKTD2-system</strong>, <code>X \226\137\160 Y</code> is logically equivalent to <code>\194\172(X = Y)</code>. In particular, the empty set and the universal class are provably distinct: <code>\226\136\133 \226\137\160 \240\157\146\177</code>.</p>",
    "\226\136\133 \226\137\160 \240\157\146\177",
    [("eq-pred.html", "Equality Predicate = (TpEq)"), ("neg-conn.html", "Negation Connective \194\172 (TpNeg)"), rel_entry "AxmExtensionality", rel_entry "DefUniversalClass"]),
 
@@ -1143,9 +1143,9 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "\226\136\128(b : Bool)((b = \226\138\164) \226\136\168 (b = \226\138\165))",
    [rel_entry "DefSimpleConditional", rel_entry "DefDependentConditional", ("fm-sort.html", "Syntactic Formula Sort Fm")]),
 
-  ("prop-sort.html", "Prop", "\\mathsf{Prop}", "Propositions-as-Types Universe (Prop, MKTD2)", "Conglomerate Types &amp; Sorts", "Type Universe (Variant 2 Propositions-as-Types)",
-   "The propositions-as-types universe <code>Prop</code> in Variant 2 (MKTD2), where each proposition <code>A : Prop</code> is a type whose inhabitants are constructive proof terms <code>p : A</code>.",
-   "<p><strong>Semantics:</strong> In Variant 2 (<code>nbg_compiler.ML</code>), logical connectives and quantifiers construct dependent types in <code>Prop</code>.</p>",
+  ("prop-sort.html", "Prop", "\\mathsf{Prop}", "Propositions-as-Types Universe (Prop, MKTD2-system)", "Conglomerate Types &amp; Sorts", "Type Universe (MKTD2-system Propositions-as-Types)",
+   "The propositions-as-types universe <code>Prop</code> in MKTD2-system, where each proposition <code>A : Prop</code> is a type whose inhabitants are constructive proof terms <code>p : A</code>.",
+   "<p><strong>Semantics:</strong> In MKTD2-system (<code>nbg_compiler.ML</code>), logical connectives and quantifiers construct dependent types in <code>Prop</code>.</p>",
    "\206\160(A : Prop), A \226\134\146 A",
    [("bool-sort.html", "Semantic Truth-Value Type Bool"), ("fm-sort.html", "Syntactic Formula Sort Fm"), ("prf-sort.html", "Proof Sort Prf")]),
 
@@ -1639,8 +1639,7 @@ fun find_matching_kernel_entries [] = []
 fun symbol_page_theory_info (slug, title, category) =
   let
     val is_v1 =
-      String.isSubstring "Variant 1" category orelse
-      String.isSubstring "Variant 1" title orelse
+      String.isSubstring "MKTD1" category orelse
       String.isSubstring "MKTD1" title andalso not (String.isSubstring "MKTD2" title) orelse
       List.exists (fn s => s = slug) [
         "fm-sort.html", "stmt-sort.html", "ctx-sort.html", "prf-sort.html",
@@ -1652,8 +1651,7 @@ fun symbol_page_theory_info (slug, title, category) =
         "theory-eau.html", "theory-qau.html", "theory-wau.html"
       ]
     val is_v2 =
-      String.isSubstring "Variant 2" category orelse
-      String.isSubstring "Variant 2" title orelse
+      String.isSubstring "MKTD2" category orelse
       String.isSubstring "MKTD2" title andalso not (String.isSubstring "MKTD1" title) orelse
       List.exists (fn s => s = slug) [
         "func-arrow.html", "type-iff.html", "prod-type.html",
@@ -1889,7 +1887,7 @@ fun render_personal_symbols_index () =
     val rows = List.map render_row (number_list 1 personal_symbol_pages)
     val hdr = make_html_header (
       "Obelisk Proof Assistant &mdash; Personal Symbol Reference Pages (<code>generated/symbols/</code>)",
-      "Dedicated reference pages explaining quotation/antiquotation (<code>\226\128\185...\226\128\186</code>, <code>\226\159\168...\226\159\169</code>), encoding/decoding (<code>Enc</code>, <code>Dec</code>), embedding (<code>Emb</code>), valuation (<code>\206\188_A</code>), conglomerate types (<code>Class</code>, <code>Type</code>), binders, and dependent conditionals (<code>" ^ sIfDep ^ "</code>) in <strong>MKTD1 (Variant 1)</strong> and <strong>MKTD2 (Variant 2)</strong>.",
+      "Dedicated reference pages explaining quotation/antiquotation (<code>\226\128\185...\226\128\186</code>, <code>\226\159\168...\226\159\169</code>), encoding/decoding (<code>Enc</code>, <code>Dec</code>), embedding (<code>Emb</code>), valuation (<code>\206\188_A</code>), conglomerate types (<code>Class</code>, <code>Type</code>), binders, and dependent conditionals (<code>" ^ sIfDep ^ "</code>) in <strong>MKTD1-system</strong> and <strong>MKTD2-system</strong>.",
       "../",
       false
     )
@@ -1897,7 +1895,7 @@ fun render_personal_symbols_index () =
       "  <section class=\"manual-section\" id=\"personal-symbols-index\">\n" ^
       "    <div class=\"section-header\">\n" ^
       "      <h2>Personal Symbol Reference Directory (" ^ Int.toString (List.length personal_symbol_pages) ^ " Dedicated Pages)</h2>\n" ^
-      "      <p class=\"section-desc\">Every metatheoretic, reflection, type, binder, and structural symbol in <strong>MKTD1 (Variant 1)</strong> and <strong>MKTD2 (Variant 2)</strong> links directly to its corresponding personal page below rather than to an unrelated theorem.</p>\n" ^
+      "      <p class=\"section-desc\">Every metatheoretic, reflection, type, binder, and structural symbol in <strong>MKTD1-system</strong> and <strong>MKTD2-system</strong> links directly to its corresponding personal page below rather than to an unrelated theorem.</p>\n" ^
       "    </div>\n" ^
       "    <div class=\"table-container\">\n" ^
       "      <table class=\"section-external-table\">\n" ^
@@ -1938,7 +1936,7 @@ fun generate_all_personal_symbol_pages () =
 
 val structured_symbols_rows : (string * string * string * string * string * string * string * (string * string) list) list = [
   ("sym-impl", "\226\128\148\226\134\146 / \226\134\146", "\\longrightarrow / \\rightarrow", "Logical Connective &amp; Function Arrow (Primitive)", "Fm \195\151 Fm \226\134\146 Fm  |  Type \195\151 Type \226\134\146 Type",
-   "<strong>[Primitive / Undefinable] Natural-Language Definition:</strong> In Variant 1 (MKTD1), material implication on formulas <code>\240\157\155\130 \226\128\148\226\134\146 \240\157\155\131</code> (LaTeX <code>\\longrightarrow</code>, ASCII <code>--&gt;</code>); in Variant 2 (MKTD2), the non-dependent function type constructor <code>A \226\134\146 B \226\137\161 \206\160(_:A), B</code> (LaTeX <code>\\rightarrow</code>, ASCII <code>-&gt;</code>). Characterized axiomatically by A01 (Weakening), A02 (Frege's distribution), and Rule " ^ ref_entry "RulModusPonens" ^ " (Modus Ponens).",
+   "<strong>[Primitive / Undefinable] Natural-Language Definition:</strong> In MKTD1-system, material implication on formulas <code>\240\157\155\130 \226\128\148\226\134\146 \240\157\155\131</code> (LaTeX <code>\\longrightarrow</code>, ASCII <code>--&gt;</code>); in MKTD2-system, the non-dependent function type constructor <code>A \226\134\146 B \226\137\161 \206\160(_:A), B</code> (LaTeX <code>\\rightarrow</code>, ASCII <code>-&gt;</code>). Characterized axiomatically by A01 (Weakening), A02 (Frege's distribution), and Rule " ^ ref_entry "RulModusPonens" ^ " (Modus Ponens).",
    "symbols/impl-conn.html",
    [tbl_entry ("AxmPropWeakening", "A01 Weakening"), tbl_entry ("AxmPropFrege", "A02 Frege"), tbl_entry ("RulModusPonens", "Modus Ponens")]),
   ("sym-iff", "\226\159\183", "\\longleftrightarrow", "Logical Connective (Defined / Axiomatic)", "Fm \195\151 Fm \226\134\146 Fm  |  Bool \195\151 Bool \226\134\146 Bool",
@@ -1946,11 +1944,11 @@ val structured_symbols_rows : (string * string * string * string * string * stri
    "symbols/prop-bool.html",
    [tbl_entry ("AxmPropConjLeft", "\226\136\167 Rules"), tbl_entry ("RulClassComprehension", "Extensionality \226\159\183")]),
   ("sym-and", "\226\136\167", "\\land", "Logical Connective (Axiomatic)", "Fm \195\151 Fm \226\134\146 Fm  |  Bool \195\151 Bool \226\134\146 Bool",
-   "<strong>[Primitive / Axiomatic] Natural-Language Definition:</strong> Logical conjunction (\226\128\156both \240\157\155\130 and \240\157\155\131 hold simultaneously\226\128\157); in Variant 2 (MKTD2), the non-dependent product proposition <code>A \195\151 B</code>. Characterized by A03 (left projection), A04 (right projection), and A05 (pairing introduction).",
+   "<strong>[Primitive / Axiomatic] Natural-Language Definition:</strong> Logical conjunction (\226\128\156both \240\157\155\130 and \240\157\155\131 hold simultaneously\226\128\157); in MKTD2-system, the non-dependent product proposition <code>A \195\151 B</code>. Characterized by A03 (left projection), A04 (right projection), and A05 (pairing introduction).",
    "symbols/prop-bool.html",
    [tbl_entry ("AxmPropConjLeft", "A03 \226\136\167-Elim 1"), tbl_entry ("AxmPropConjRight", "A04 \226\136\167-Elim 2"), tbl_entry ("AxmPropConjIntro", "A05 \226\136\167-Intro")]),
   ("sym-or", "\226\136\168", "\\lor", "Logical Connective (Axiomatic)", "Fm \195\151 Fm \226\134\146 Fm  |  Bool \195\151 Bool \226\134\146 Bool",
-   "<strong>[Primitive / Axiomatic] Natural-Language Definition:</strong> Inclusive logical disjunction (\226\128\156at least one of \240\157\155\130 or \240\157\155\131 holds\226\128\157); in Variant 2 (MKTD2), the sum / coproduct proposition. Characterized by A06 (left injection), A07 (right injection), and A08 (case analysis).",
+   "<strong>[Primitive / Axiomatic] Natural-Language Definition:</strong> Inclusive logical disjunction (\226\128\156at least one of \240\157\155\130 or \240\157\155\131 holds\226\128\157); in MKTD2-system, the sum / coproduct proposition. Characterized by A06 (left injection), A07 (right injection), and A08 (case analysis).",
    "symbols/prop-bool.html",
    [tbl_entry ("AxmPropDisjLeft", "A06 \226\136\168-Intro 1"), tbl_entry ("AxmPropDisjRight", "A07 \226\136\168-Intro 2"), tbl_entry ("AxmPropDisjElim", "A08 \226\136\168-Elim")]),
   ("sym-neg", "\194\172", "\\neg", "Logical Connective (Axiomatic / Defined)", "Fm \226\134\146 Fm  |  Bool \226\134\146 Bool",
@@ -2159,7 +2157,7 @@ fun render_three_structured_tables () =
     "  <section class=\"manual-section\" id=\"symbols-table\">\n" ^
     "    <div class=\"section-header\">\n" ^
     "      <h2>1. Kernel &amp; Object Symbols Table (Constants, Functions, Predicates, Connectives &amp; Binders)</h2>\n" ^
-    "      <p class=\"section-desc\">Structured by Symbol Kind, Metatype/Signature, Semantic Explanation in MKTD1 (Variant 1) and MKTD2 (Variant 2), and Direct Hyperlinks to Defining Axioms &amp; Definitions.</p>\n" ^
+    "      <p class=\"section-desc\">Structured by Symbol Kind, Metatype/Signature, Semantic Explanation in MKTD1-system and MKTD2-system, and Direct Hyperlinks to Defining Axioms &amp; Definitions.</p>\n" ^
     "    </div>\n" ^
     "    <div class=\"table-container\">\n" ^
     "      <table class=\"section-external-table\">\n" ^
@@ -2418,7 +2416,7 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
     | "Fm" =>
         "<strong>[Primitive Syntactic Sort] Formal &amp; Natural-Language Definition:</strong> <code>Fm \226\137\161 Bool.Expression</code> \226\128\148 the syntactic sort of object-language formula ASTs, inhabited by Greek formula variables (<code>\240\157\155\130,\240\157\155\131,\240\157\155\132,\240\157\155\151,\240\157\155\153,\240\157\155\152:Fm</code>) and quoted formulas <code>\226\128\185...\226\128\186</code>."
     | "Prop" =>
-        "<strong>[Primitive Curry-Howard Universe] Natural-Language Definition:</strong> In Variant 2 (MKTD2), the universe of propositions-as-types where each formula <code>A:Prop</code> is the type of its proof terms <code>p:A</code>."
+        "<strong>[Primitive Curry-Howard Universe] Natural-Language Definition:</strong> In MKTD2-system, the universe of propositions-as-types where each formula <code>A:Prop</code> is the type of its proof terms <code>p:A</code>."
     | "Type" =>
         "<strong>[Primitive Metasort] Natural-Language Definition:</strong> The universe of types / conglomerates (predicates on the conglomerate of all classes)."
     | _ =>
