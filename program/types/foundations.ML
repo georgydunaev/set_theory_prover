@@ -1077,6 +1077,30 @@ fun EI_rul () : Rule = (
 
 
     
+(* ========================================================================= *)
+(* Quantifier Inference Rules (Section 2: 2.04 FA, 2.05 EA, 2.06 Gen)        *)
+(* Context Freshness Formalization in MKTD1-system (MKTD1-theory):           *)
+(*   - In the MKTD1-system sequent kernel (program/newchecker/05_rules.ML),  *)
+(*     the primitive quantifier rules PForaR_prf (ForaR_Stmt_Expression) and *)
+(*     PExisL_prf (ExisL_Stmt_Expression) explicitly enforce the context     *)
+(*     freshness side condition not Ctx.IFV(v, Gamma) over the undischarged  *)
+(*     assumption context Gamma.                                             *)
+(*   - The Section 2 object-level inference rule displays below              *)
+(*     (2.04 RulForallAbstraction, 2.05 RulExistsAbstraction, and            *)
+(*     2.06 RulGeneralisation) represent theorem-level rules specialized     *)
+(*     to the empty undischarged context Gamma = [] (where closed background *)
+(*     axioms have no free variables, so not Ctx.IFV(x, []) holds            *)
+(*     vacuously).                                                           *)
+(*   - Accordingly, 2.04 (FA_rul) and 2.05 (EA_rul) carry the formula        *)
+(*     freshness side condition sidconNFV = NFV(X, x, beta) ("variable x     *)
+(*     of type X does not occur free in formula beta"), while 2.06           *)
+(*     (Generalisation_rul) has empty object-level side condition list []    *)
+(*     for Gamma = [] and is paired with its full context-indexed metatheory *)
+(*     counterpart 4.02 DefMetaGeneralisation (generalisation_def_entry_fm), *)
+(*     which explicitly requires the context freshness side condition        *)
+(*     not Ctx.IFV(v, Gamma) via TpNeg (TpCtxIFV (v, Gamma)).                *)
+(* ========================================================================= *)
+
 fun FA_rul () : Rule = (
   let
     open GlobVar;
@@ -5986,6 +6010,33 @@ fun soundness_def_entry_show () = (
   end
 );
 
+(* ========================================================================= *)
+(* Semantic Completeness (Omniscience) vs. Syntactic Negation-Completeness   *)
+(* Reconciliation in MKTD1-system (MKTD1-theory) [Goal 4.1]:                 *)
+(*   1. Semantic Completeness / Omniscience (Entry 3.73                      *)
+(*      AxmSemanticCompletenessOfFullTheory, legacy alias                    *)
+(*      AxmCompletenessOfFullTheory, kernel constructor POmnis_prf):         *)
+(*        forall (phi:Fm), eval(phi) ==> (F, [] |- phi)                      *)
+(*      Asserts that every sentence phi that evaluates to true under the     *)
+(*      intended metatheoretic evaluation operator EEval (eval_M) is         *)
+(*      derivable in the full theory F with empty undischarged context [].   *)
+(*   2. Syntactic Negation-Completeness (Entry 3.74                          *)
+(*      AxmNegationCompletenessOfFullTheory):                                *)
+(*        forall (phi:Fm), not (F, [] |- not phi) ==> (F, [] |- phi)         *)
+(*      Asserts syntactic negation-completeness of the full theory F: if     *)
+(*      the negation of sentence phi is not derivable in F from [], then     *)
+(*      phi itself is derivable in F from [].                                *)
+(*   3. Conditional Equivalence (reconciled with foundations/010_logic.tex): *)
+(*      In a fixed classical interpretation M, soundness of F                *)
+(*      ((F, [] |- psi) ==> eval_M(psi), Entry 3.72 AxmSoundnessOfFullTheory)*)
+(*      together with syntactic negation-completeness implies semantic       *)
+(*      completeness (omniscience): if eval_M(phi) holds, soundness rules    *)
+(*      out (F, [] |- not phi), so negation-completeness yields              *)
+(*      (F, [] |- phi). Conversely, semantic completeness together with      *)
+(*      classical semantic bivalence (eval_M(phi) or eval_M(not phi))        *)
+(*      implies syntactic negation-completeness.                             *)
+(* ========================================================================= *)
+
 fun completeness_of_F_axm_entry_fm () = (
   let
     open GlobVar;
@@ -6302,6 +6353,19 @@ fun instantiation_def_entry_fm () = (
     finst
   end
 );
+
+(* ========================================================================= *)
+(* Entry 4.02: DefMetaGeneralisation (generalisation_def_entry_fm)           *)
+(* Context-indexed generalisation rule on the metalevel in MKTD1-system      *)
+(* (MKTD1-theory) with explicit context freshness restriction:               *)
+(*   forall (A::Type) (Gamma:Ctx) (phi:Fm) (v:Variable),                     *)
+(*     not Ctx.IFV(v, Gamma) ==>                                             *)
+(*     ((W, Gamma |- phi) ==> (W, Gamma |- forall (v:A), phi))               *)
+(* Here f000 encodes the context freshness side condition                    *)
+(* not Ctx.IFV(v, Gamma) via TpNeg (TpCtxIFV (EVar vv, ...)), ensuring       *)
+(* soundness under non-empty assumption contexts Gamma (reconciled with      *)
+(* the Gamma = [] specialization in Section 2 rules 2.04, 2.05, 2.06).       *)
+(* ========================================================================= *)
 
 fun generalisation_def_entry_fm () : Truth.Expression = (
   let

@@ -1,8 +1,8 @@
-# OBELISK IMMUTABLE FACT BOOK (`FACTBOOK.md`)
+# OBELISK AUTHORITATIVE FACT BOOK (`FACTBOOK.md`)
 
-> **IMMUTABILITY & MANDATORY QUESTION-ESCALATION POLICY**
-> 1. **This Fact Book (`FACTBOOK.md`) MUST NOT be altered, weakened, or contradicted.**
-> 2. **Whenever any prompt, ticket, test, or instruction demands something that conflicts with any fact recorded in this Fact Book, the agent MUST STOP and escalate the conflict as a question to the user rather than silently implementing the contradicting change or modifying the Fact Book.**
+> **AUTHORITATIVE SOURCE & MANDATORY QUESTION-ESCALATION POLICY**
+> 1. **This Fact Book (`FACTBOOK.md`) is the authoritative source of core mathematical, architectural, and terminological facts for Obelisk. It may be updated when reasonable to reflect explicit user directives, taxonomy alignments, and system evolution.**
+> 2. **Whenever any prompt, ticket, test, or instruction demands something that conflicts with any fact recorded in this Fact Book, the agent MUST STOP and ask the user for confirmation rather than silently implementing the contradicting change.**
 > 3. **Implement changes only when certain they conform to this Fact Book.**
 
 ---

@@ -151,7 +151,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<ul>" ^
    "<li><strong>Semantic Evaluation Law</strong>: Evaluating an embedded constant/parameter expression under any assignment <code>\207\129</code> returns the corresponding semantic object: <code>Val_\207\129(Emb(X)) = X</code>.</li>" ^
    "<li><strong>Substitution into Quoted Formulas</strong>: Allows parameterizing quoted formulas by represented expressions via <code>\226\128\185 \240\157\155\130(\226\159\168Emb(X)\226\159\169) \226\128\186</code>.</li>" ^
-   "<li><strong>Variant 1 (MKTD1) \226\134\170 Variant 2 (MKTD2) Bridge</strong>: Also denotes the structure-preserving embedding of Variant 1 (MKTD1) MKTD1 derivations into Variant 2 (MKTD2) higher-order proof terms.</li>" ^
+   "<li><strong>MKTD1-system and MKTD2-system Bridge</strong>: Also denotes the structure-preserving embedding of MKTD1-system (MKTD1-theory) derivations into MKTD2-system (MKTD2-theory) Formulas-as-Types proof terms.</li>" ^
    "</ul>",
    "\226\136\128(X:Class). (Val_\207\129(Emb(X)) = X)",
    [("enc.html", "Syntactic Encoding Operator Enc"),
@@ -338,8 +338,8 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<p><strong>The 12+6 Canonical Theory &amp; Proof Assistant Variants (Directive 12):</strong></p>" ^
    "<p>Every <code>.nbg</code> file and formal development specifies its target theory and proof assistant variant at the top of the file. The default theory is <strong>MKTD</strong> = <strong>Morse-Kelley + Tarski + Dunaev</strong> (Morse-Kelley impredicative class theory + Tarski's Axiom of Universes + Dunaev's refined axioms and explicit quotation/antiquotation, encoding/decoding, embedding, and conglomerate types):</p>" ^
    "<ul>" ^
-   "<li><strong>Variant 1 (1st-Order Syntactical Proof Assistant, suffix <code>1</code>)</strong>: <code>NBG1</code>, <code>NBGT1</code>, <code>NBGTD1</code>, <code>MK1</code>, <code>MKT1</code>, <strong><code>MKTD1</code> (Default Variant 1)</strong>.</li>" ^
-   "<li><strong>Variant 2 (Higher-Order Formulas-as-Types Proof Assistant, suffix <code>2</code>)</strong>: <code>NBG2</code>, <code>NBGT2</code>, <code>NBGTD2</code>, <code>MK2</code>, <code>MKT2</code>, <strong><code>MKTD2</code> (Default Variant 2)</strong>.</li>" ^
+   "<li><strong>MKTD1-system / MKTD1-prover (MKTD1-framework, suffix <code>1</code>)</strong>: <code>NBG1</code>, <code>NBGT1</code>, <code>NBGTD1</code>, <code>MK1</code>, <code>MKT1</code>, <strong><code>MKTD1</code> (Default MKTD1-theory)</strong>.</li>" ^
+   "<li><strong>MKTD2-system / MKTD2-prover (MKTD2-framework Formulas-as-Types, suffix <code>2</code>)</strong>: <code>NBG2</code>, <code>NBGT2</code>, <code>NBGTD2</code>, <code>MK2</code>, <code>MKT2</code>, <strong><code>MKTD2</code> (Default MKTD2-theory)</strong>.</li>" ^
    "<li><strong>Shared / Dual-Variant Reserved Identifiers (suffix <code>*</code>)</strong>: <code>NBG*</code>, <code>NBGT*</code>, <code>NBGTD*</code>, <code>MK*</code>, <code>MKT*</code>, <code>MKTD*</code>.</li>" ^
    "<li><strong>Metatheoretic Theory Variables (<code>\240\157\146\175, \226\132\177, \226\132\176, \240\157\146\178</code>)</strong>: In Section 5 (Entries " ^ ref_entry "ThmLoeb" ^ "&ndash;" ^ ref_entry "ThmSecondIncompleteness" ^ "), <code>\226\132\176</code> ranges over any sufficiently strong formal theory extending <code>I" ^ sSigma1 ^ "</code> (such as PA, NBG, MK, or MKTD).</li>" ^
    "</ul>",
@@ -599,8 +599,8 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<p><strong>Kernel AST &amp; Logical Specification of Class Comprehension:</strong></p>" ^
    "<ul>" ^
    "<li><strong>SML AST Constructor (in <code>ClassTerm</code> / <code>Class_p</code>, <code>typetheory.ML:554</code>)</strong>: <code>HC (CpKappa of 'Class_Truth_FUNEX)</code> where <code>'Class_Truth_FUNEX = Fm_LBound_id (LBound_id (LVariable_id vx, phi))</code>.</li>" ^
-   "<li><strong>Constructor Arguments (Arity 1 higher-order binder / 2 syntactic components)</strong>: <ol><li>Bound variable <code>x : Variable</code> (ranging over default object type <code>Class</code>; never <code>Set</code>),</li><li>Comprehension matrix / formula body <code>\240\157\155\151 : Fm</code> (<code>= Bool.Expression</code>).</li></ol></li>" ^
-   "<li><strong>Metatype / Signature</strong>: <code>(Variable \195\151 Fm) \226\134\146 Class.Expression</code> (or higher-order binder signature <code>(Class \226\134\146 Bool) \226\134\146 Class</code>).</li>" ^
+   "<li><strong>Constructor Arguments (Arity 1 variable-binding operator / 2 syntactic components)</strong>: <ol><li>Bound variable <code>x : Variable</code> (ranging over default object type <code>Class</code>; never <code>Set</code>),</li><li>Comprehension matrix / formula body <code>\240\157\155\151 : Fm</code> (<code>= Bool.Expression</code>).</li></ol></li>" ^
+   "<li><strong>Metatype / Signature</strong>: <code>(Variable \195\151 Fm) \226\134\146 Class.Expression</code> (or semantic binder signature <code>(Class \226\134\146 Bool) \226\134\146 Class</code>).</li>" ^
    "<li><strong>Symbol Classification</strong>: <strong>Binder</strong> (variable-binding class-forming functional symbol). Clicking <code>{</code>, <code>|</code>, or <code>}</code> in <code>{x | \240\157\155\151}</code> always navigates to this single symbol page.</li>" ^
    "<li><strong>Defining Axiom &amp; Rule</strong>: Governed by <a href=\"../manual.html#RulClassComprehension\" class=\"sym-link\"><code>RulClassComprehension</code> (" ^ entry_num "RulClassComprehension" ^ ")</a> and <a href=\"../manual.html#AxmMetaClassComprehension\" class=\"sym-link\"><code>AxmMetaClassComprehension</code> (" ^ entry_num "AxmMetaClassComprehension" ^ ")</a>, printed in full below.</li>" ^
    "</ul>",
@@ -1662,14 +1662,14 @@ fun symbol_page_theory_info (slug, title, category) =
       ]
   in
     if is_v1 andalso not is_v2 then
-      ("Personal Symbol Reference Page in <strong>MKTD1</strong> (Variant 1: 1st-Order Proof Assistant)",
-       "Mathematical &amp; Kernel Specification &mdash; MKTD1 (Variant 1)")
+      ("Personal Symbol Reference Page in <strong>MKTD1-system</strong> (MKTD1-prover, MKTD1-theory)",
+       "Mathematical &amp; Kernel Specification &mdash; MKTD1-system")
     else if is_v2 andalso not is_v1 then
-      ("Personal Symbol Reference Page in <strong>MKTD2</strong> (Variant 2: Higher-Order Proof Assistant)",
-       "Mathematical &amp; Kernel Specification &mdash; MKTD2 (Variant 2)")
+      ("Personal Symbol Reference Page in <strong>MKTD2-system</strong> (MKTD2-prover, MKTD2-theory)",
+       "Mathematical &amp; Kernel Specification &mdash; MKTD2-system")
     else
-      ("Personal Symbol Reference Page in <strong>MKTD1</strong> (Variant 1) &amp; <strong>MKTD2</strong> (Variant 2)",
-       "Mathematical &amp; Kernel Specification &mdash; MKTD1 (Variant 1) &amp; MKTD2 (Variant 2)")
+      ("Personal Symbol Reference Page in <strong>MKTD1-system</strong> &amp; <strong>MKTD2-system</strong>",
+       "Mathematical &amp; Kernel Specification &mdash; MKTD1-system &amp; MKTD2-system")
   end;
 
 fun clean_symbol_page_title (t: string) : string =
@@ -1919,7 +1919,7 @@ fun render_personal_symbols_index () =
 
 fun generate_all_personal_symbol_pages () =
   let
-    val _ = (OS.FileSys.mkDir "../../obeliskproofassistant.github.io/generated/symbols" handle _ => ())
+    val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/symbols") handle _ => ())
     val _ = write_both "symbols/index.html" (render_personal_symbols_index ())
     val _ = List.app (fn page =>
       let val (slug, _, _, _, _, _, _, _, _, _) = page

@@ -368,12 +368,14 @@ in
   case va of (* Value is a collection of all syntax and simultaneously a part of it. *)
     VFamily _ => false (* the only family expression (FE_Id) carries no variables *)
   | VClass t => Class.Expression.isFree (ifz:isFree.state) t
+  (* Deprecated VTyVa match arm retired in-place (Issue #1):
   | VTyVa (ve, hce) =>
       (* A typed variable occurs exactly when both its name and its
          ascribed type coincide with the queried typed variable. *)
       (case x of
          TyVariable_id (w, ty) =>
            (Variable_eq ve w) andalso (hce = ty))
+  *)
   | VSmall_Obj (soe:Small.Obj.Expression) => Small.Obj.Expression.isFree ifz soe
   | VDec (t,ty) => (Class.Expression.isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) t)
   | VTruth f => Truth.Expression.isFree ifz f

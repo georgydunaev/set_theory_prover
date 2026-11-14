@@ -40,10 +40,10 @@ struct
   (*       quotation and antiquotation, coding and decoding, embedding,      *)
   (*       conglomerates-as-types, Dunaev tagged pairs/lists, etc.           *)
   (*                                                                         *)
-  (* Proof Assistant Suffixes:                                               *)
-  (*   "1" = Proof Assistant Variant 1 (1st-Order Syntactical Kernel)        *)
-  (*   "2" = Proof Assistant Variant 2 (Higher-Order Formulas-as-Types)      *)
-  (*   "*" = Reserved for content shared by both Proof Assistant Variants    *)
+  (* Proof Assistant Suffixes (User Directives #15 & #19):                   *)
+  (*   "1" = MKTD1-system / MKTD1-prover (MKTD1-framework: Sequent / Typed AST) *)
+  (*   "2" = MKTD2-system / MKTD2-prover (MKTD2-framework: Formulas-as-Types)   *)
+  (*   "*" = Reserved for content shared across MKTD1-system and MKTD2-system   *)
   (*                                                                         *)
   (* 12 Specific Variants:                                                   *)
   (*   Variant 1: "NBG1", "NBGT1", "NBGTD1", "MK1", "MKT1", "MKTD1"          *)
@@ -64,9 +64,9 @@ struct
 
   fun describeTheoryVariant (v: string) : string =
     case v of
-      "MKTD1" => "Morse-Kelley + Tarski + Dunaev (Proof Assistant Variant 1: 1st-Order Syntactical Kernel)"
-    | "MKTD2" => "Morse-Kelley + Tarski + Dunaev (Proof Assistant Variant 2: Higher-Order Formulas-as-Types)"
-    | "MKTD*" => "Morse-Kelley + Tarski + Dunaev (Shared across Proof Assistant Variants 1 & 2)"
+      "MKTD1" => "Morse-Kelley + Tarski + Dunaev (MKTD1-system / MKTD1-prover: MKTD1-framework, MKTD1-theory)"
+    | "MKTD2" => "Morse-Kelley + Tarski + Dunaev (MKTD2-system / MKTD2-prover: MKTD2-framework, MKTD2-theory)"
+    | "MKTD*" => "Morse-Kelley + Tarski + Dunaev (Shared across MKTD1-system and MKTD2-system)"
     | "MKT1"  => "Morse-Kelley + Tarski (Proof Assistant Variant 1)"
     | "MKT2"  => "Morse-Kelley + Tarski (Proof Assistant Variant 2)"
     | "MKT*"  => "Morse-Kelley + Tarski (Shared across Variants 1 & 2)"

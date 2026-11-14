@@ -1,6 +1,6 @@
 # Modular NewChecker Architecture (`program/newchecker/`)
 
-This directory houses the decomposed, modular implementation of the Obelisk 1st-Order Sequent Calculus Kernel (**MKTD1 / Variant 1**), originally authored as monolithic `program/newchecker.ML` (14,033 lines).
+This directory houses the decomposed, modular implementation of the Obelisk **MKTD1-system / MKTD1-prover** Sequent Calculus Kernel (`MKTD1-framework`, `MKTD1-theory`), originally authored as monolithic `program/newchecker.ML` (14,033 lines).
 
 Decomposing `newchecker` into specialized files dramatically improves interactive development speed: instead of waiting 12+ seconds to evaluate all 14,000 lines (and running `demo.ML`), developers and agents can evaluate only the exact layers needed in under 0.5–1.5 seconds.
 

@@ -432,8 +432,12 @@ datatype
   (** Large types: **)
     VFamily     of  'Family_EXPRESSION
   | VClass      of  'Class_EXPRESSION
+  (* Deprecated VTyVa constructor retired from active MKTD1-system (MKTD1-theory)
+     compilation (Issue #1). Typed variables are represented uniformly via
+     TyVariable_id and Small_Obj_p / Large_Obj_p without a separate VTyVa tag:
   (***!!! TODO: RM VTyVa !!!***)
   | VTyVa       of  'Variable * 'TyVa__Huge_Col_EXPRESSION
+  *)
 (**
   | VX of 'Large_Obj_EXPRESSION
   | VX of 'Large_Term_EXPRESSION

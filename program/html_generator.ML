@@ -252,7 +252,7 @@ val word_symbols : (string * string * string * string) list = [
   ("Variable",       "symbols/variable-sort.html", "Syntactic variable identifier sort (Variable)", "\\mathsf{Variable}"),
   ("Expression",     "symbols/expression-sort.html", "Parameterized syntactic AST expression sort constructor (A.Expression)", "\\mathsf{Expression}"),
   ("Stmt",           "symbols/stmt-sort.html", "Metatheoretic Sequent / Statement sort (Stmt)", "\\mathsf{Stmt}"),
-  ("Theory",         "symbols/theory-sort.html", "Object & Metatheory sort (Theory; MKTD1 as Variant 1, MKTD2 as Variant 2)", "\\mathsf{Theory}"),
+  ("Theory",         "symbols/theory-sort.html", "Object & Metatheory sort (Theory; MKTD1-theory in MKTD1-system, MKTD2-theory in MKTD2-system)", "\\mathsf{Theory}"),
   ("Prf",            "symbols/prf-sort.html", "Formal Proof Certificate sort (Prf)", "\\mathsf{Prf}"),
   ("LCEWIP",         "symbols/lcewip-sort.html", "Large conglomerate expression internal kernel sort marker (LCEWIP)", "\\mathsf{LCEWIP}"),
   ("Enc",            "symbols/enc.html", "Syntax & Context Variable Encoding functional symbol (Constructor: HC (CpEnc ...))", "\\mathsf{Enc}"),
@@ -268,8 +268,8 @@ val word_symbols : (string * string * string * string) list = [
   ("Bool",           "symbols/bool-sort.html", "Semantic Boolean truth-value type (Bool)", "\\mathsf{Bool}"),
   ("true",           "symbols/bool-true.html", "Boolean truth value (true : Bool, distinct from formula Verum T / top and Unit type)", "\\mathsf{true}"),
   ("false",          "symbols/bool-false.html", "Boolean falsity value (false : Bool, distinct from formula Falsum F / bottom and Void type)", "\\mathsf{false}"),
-  ("Unit",           "symbols/unit-type.html", "Unit / Singleton Top type in Variant 2 (Unit : Type, Constructor: UUnit / TTop)", "\\mathsf{Unit}"),
-  ("Void",           "symbols/void-type.html", "Void / Empty Bottom type in Variant 2 (Void : Type, Constructor: UVoid / TBottom)", "\\mathsf{Void}"),
+  ("Unit",           "symbols/unit-type.html", "Unit / Singleton Top type in MKTD2-system (Unit : Type, Constructor: UUnit / TTop)", "\\mathsf{Unit}"),
+  ("Void",           "symbols/void-type.html", "Void / Empty Bottom type in MKTD2-system (Void : Type, Constructor: UVoid / TBottom)", "\\mathsf{Void}"),
   ("Prop",           "symbols/prop-sort.html", "Curry-Howard Universe of Propositions (Prop)", "\\mathsf{Prop}"),
   ("A",              "symbols/variables.html", "Class variable or type variable A", "A"),
   ("B",              "symbols/variables.html", "Class variable or family variable B", "B"),
@@ -352,23 +352,23 @@ val utf8_operators : (string * string * string * string) list = [
   ("\226\159\168",      "symbols/quotation.html", "Left dependent pair / quotation angle bracket", "\\langle "),
   ("\226\159\169",      "symbols/quotation.html", "Right dependent pair / quotation angle bracket", "\\rangle "),
   ("\226\134\170",      "symbols/emb.html", "Syntactic / semantic theory embedding arrow (Emb)", "\\hookrightarrow"),
-  ("\240\157\159\153",  "symbols/unit-type.html", "Unit / Top type in Variant 2 (ASCII: Unit, LaTeX: 1 / top, Constructor: UUnit / TTop)", "\\mathbf{1}"),
-  ("\240\157\159\152",  "symbols/void-type.html", "Void / Empty / Bottom type in Variant 2 (ASCII: Void, LaTeX: 0 / bottom, Constructor: UVoid / TBottom)", "\\mathbf{0}"),
-  ("\226\134\144\226\134\146", "symbols/iff-conn.html", "Logical bi-implication / equivalence connective on formulas (Variant 1: &lt;--&gt; / longleftrightarrow: leftarrow+rightarrow, Constructor: HP (TpIff ...))", "\\longleftrightarrow"),
-  ("\226\159\183",      "symbols/iff-conn.html", "Logical bi-implication / equivalence connective on formulas (Variant 1: &lt;--&gt; / longleftrightarrow, Constructor: HP (TpIff ...))", "\\longleftrightarrow"),
-  ("\226\135\148",      "symbols/iff-conn.html", "Logical bi-implication / equivalence connective on formulas (Variant 1: &lt;--&gt; / longleftrightarrow / Leftrightarrow, Constructor: HP (TpIff ...))", "\\Leftrightarrow"),
-  ("\226\128\148\226\134\146", "symbols/impl-conn.html", "Material implication connective on formulas (Variant 1: --&gt; / longrightarrow, Constructor: HP (TpImpl ...))", "\\longrightarrow"),
-  ("-\226\134\146",     "symbols/impl-conn.html", "Material implication connective on formulas (Variant 1: --&gt; / longrightarrow, Constructor: HP (TpImpl ...))", "\\longrightarrow"),
-  ("\226\159\182",      "symbols/impl-conn.html", "Material implication connective on formulas (Variant 1: --&gt; / longrightarrow, Constructor: HP (TpImpl ...))", "\\longrightarrow"),
-  ("\226\135\146",      "symbols/impl-conn.html", "Material implication connective on formulas (Variant 1: --&gt; / longrightarrow / Rightarrow, Constructor: HP (TpImpl ...))", "\\Rightarrow"),
-  ("\226\135\144",      "symbols/impl-conn.html", "Converse implication connective on formulas (Variant 1: &lt;-- / Leftarrow)", "\\Leftarrow"),
-  ("\226\159\184",      "symbols/impl-conn.html", "Converse implication connective on formulas (Variant 1: &lt;-- / Longleftarrow)", "\\Longleftarrow"),
-  ("\226\128\148\226\134\164", "symbols/impl-conn.html", "Converse implication connective on formulas (Variant 1: &lt;-- / longleftarrow)", "\\longleftarrow"),
-  ("\226\134\164-",     "symbols/impl-conn.html", "Converse implication connective on formulas (Variant 1: &lt;-- / leftarrow-)", "\\leftarrow"),
-  ("\226\134\148",      "symbols/type-iff.html", "Type-level equivalence / bi-arrow (Variant 2: &lt;-&gt; / leftrightarrow, Constructor: TIff)", "\\leftrightarrow"),
-  ("\226\134\146",      "symbols/func-arrow.html", "Function space / type arrow (Variant 2: -&gt; / rightarrow, Constructor: TArrow / Pi)", "\\rightarrow"),
-  ("\226\134\164",      "symbols/func-arrow.html", "Leftward arrow (Variant 2: &lt;- / leftarrow)", "\\leftarrow"),
-  ("\195\151",          "symbols/prod-type.html", "Binary Cartesian product type in Variant 2 (ASCII: *, LaTeX: times, Constructor: UBinaryProduct / TProd)", "\\times"),
+  ("\240\157\159\153",  "symbols/unit-type.html", "Unit / Top type in MKTD2-system (ASCII: Unit, LaTeX: 1 / top, Constructor: UUnit / TTop)", "\\mathbf{1}"),
+  ("\240\157\159\152",  "symbols/void-type.html", "Void / Empty / Bottom type in MKTD2-system (ASCII: Void, LaTeX: 0 / bottom, Constructor: UVoid / TBottom)", "\\mathbf{0}"),
+  ("\226\134\144\226\134\146", "symbols/iff-conn.html", "Logical bi-implication / equivalence connective on formulas (MKTD1-system: &lt;--&gt; / longleftrightarrow: leftarrow+rightarrow, Constructor: HP (TpIff ...))", "\\longleftrightarrow"),
+  ("\226\159\183",      "symbols/iff-conn.html", "Logical bi-implication / equivalence connective on formulas (MKTD1-system: &lt;--&gt; / longleftrightarrow, Constructor: HP (TpIff ...))", "\\longleftrightarrow"),
+  ("\226\135\148",      "symbols/iff-conn.html", "Logical bi-implication / equivalence connective on formulas (MKTD1-system: &lt;--&gt; / longleftrightarrow / Leftrightarrow, Constructor: HP (TpIff ...))", "\\Leftrightarrow"),
+  ("\226\128\148\226\134\146", "symbols/impl-conn.html", "Material implication connective on formulas (MKTD1-system: --&gt; / longrightarrow, Constructor: HP (TpImpl ...))", "\\longrightarrow"),
+  ("-\226\134\146",     "symbols/impl-conn.html", "Material implication connective on formulas (MKTD1-system: --&gt; / longrightarrow, Constructor: HP (TpImpl ...))", "\\longrightarrow"),
+  ("\226\159\182",      "symbols/impl-conn.html", "Material implication connective on formulas (MKTD1-system: --&gt; / longrightarrow, Constructor: HP (TpImpl ...))", "\\longrightarrow"),
+  ("\226\135\146",      "symbols/impl-conn.html", "Material implication connective on formulas (MKTD1-system: --&gt; / longrightarrow / Rightarrow, Constructor: HP (TpImpl ...))", "\\Rightarrow"),
+  ("\226\135\144",      "symbols/impl-conn.html", "Converse implication connective on formulas (MKTD1-system: &lt;-- / Leftarrow)", "\\Leftarrow"),
+  ("\226\159\184",      "symbols/impl-conn.html", "Converse implication connective on formulas (MKTD1-system: &lt;-- / Longleftarrow)", "\\Longleftarrow"),
+  ("\226\128\148\226\134\164", "symbols/impl-conn.html", "Converse implication connective on formulas (MKTD1-system: &lt;-- / longleftarrow)", "\\longleftarrow"),
+  ("\226\134\164-",     "symbols/impl-conn.html", "Converse implication connective on formulas (MKTD1-system: &lt;-- / leftarrow-)", "\\leftarrow"),
+  ("\226\134\148",      "symbols/type-iff.html", "Type-level equivalence / bi-arrow (MKTD2-system: &lt;-&gt; / leftrightarrow, Constructor: TIff)", "\\leftrightarrow"),
+  ("\226\134\146",      "symbols/func-arrow.html", "Function space / type arrow (MKTD2-system: -&gt; / rightarrow, Constructor: TArrow / Pi)", "\\rightarrow"),
+  ("\226\134\164",      "symbols/func-arrow.html", "Leftward arrow (MKTD2-system: &lt;- / leftarrow)", "\\leftarrow"),
+  ("\195\151",          "symbols/prod-type.html", "Binary Cartesian product type in MKTD2-system (ASCII: *, LaTeX: times, Constructor: UBinaryProduct / TProd)", "\\times"),
   ("\226\136\167",      "symbols/and-conn.html", "Logical conjunction connective (Constructor: HP (TpAnd ...))", "\\land"),
   ("\226\136\168",      "symbols/or-conn.html", "Logical disjunction connective (Constructor: HP (TpOr ...))", "\\lor"),
   ("\226\138\165",      "symbols/bot-const.html", "Falsum / logical falsity constant (Constructor: HP TpBot)", "\\bot"),
@@ -2143,7 +2143,7 @@ fun section_info num_str =
   if String.isPrefix "1." num_str then
     ("sec-1", "1. Propositional Logic (" ^ sec1_range_html ^ ")", "Classical propositional calculus axiom schemas (A01&ndash;A13) and Modus Ponens.")
   else if String.isPrefix "2." num_str then
-    ("sec-2", "2. Predicate Logic (" ^ sec2_range_html ^ ")", "First-order quantifier instantiation, abstraction rules, and non-empty discourse domain over Classes.")
+    ("sec-2", "2. Predicate Logic (" ^ sec2_range_html ^ ")", "Quantifier instantiation, variable-binding abstraction rules, and non-empty discourse domain over Classes in MKTD1-theory.")
   else if String.isPrefix "3." num_str then
     ("sec-3", "3. Set/Class-Theoretic Foundations (" ^ sec3_range_html ^ ")", "Morse-Kelley / Von Neumann-Bernays-G\195\182del class comprehension, sethood, ordinals, Dunaev pairs, cardinals, universes, and reflection.")
   else if String.isPrefix "4." num_str then
@@ -2984,20 +2984,20 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
   "  <main>\n";
 
 val html_header = make_html_header (
-  "Obelisk Proof Assistant &mdash; Algorithmically Generated Entity Database (Variant 1: MKTD1)",
-  "Directly generated from <code>set_theory_prover/program/newchecker.ML</code> via <code>html_generator.ML</code> for <strong>MKTD1 (Variant 1)</strong>. Every variable, constant, symbol, type, and parenthesis inside Unicode, LaTeX, and ANSII formulas is algorithmically hyperlinked to its canonical kernel entry.",
+  "Obelisk Proof Assistant &mdash; Algorithmically Generated Entity Database (MKTD1-system / MKTD1-theory)",
+  "Directly generated from <code>set_theory_prover/program/newchecker.ML</code> via <code>html_generator.ML</code> for <strong>MKTD1-system (MKTD1-prover, MKTD1-theory, MKTD1-framework)</strong>. Every variable, constant, symbol, type, and parenthesis inside Unicode, LaTeX, and ANSII formulas is algorithmically hyperlinked to its canonical kernel entry.",
   "",
   true
 );
 
 val manual_top_html =
   make_html_head (
-    "Obelisk Proof Assistant &mdash; Algorithmically Generated Entity Database (Variant 1: MKTD1) [Top Header]",
+    "Obelisk Proof Assistant &mdash; Algorithmically Generated Entity Database (MKTD1-system / MKTD1-theory) [Top Header]",
     ""
   ) ^
   make_header_content (
-    "Obelisk Proof Assistant &mdash; Algorithmically Generated Entity Database (Variant 1: MKTD1)",
-    "Directly generated from <code>set_theory_prover/program/newchecker.ML</code> via <code>html_generator.ML</code> for <strong>MKTD1 (Variant 1)</strong>. Every variable, constant, symbol, type, and parenthesis inside Unicode, LaTeX, and ANSII formulas is algorithmically hyperlinked to its canonical kernel entry.",
+    "Obelisk Proof Assistant &mdash; Algorithmically Generated Entity Database (MKTD1-system / MKTD1-theory)",
+    "Directly generated from <code>set_theory_prover/program/newchecker.ML</code> via <code>html_generator.ML</code> for <strong>MKTD1-system (MKTD1-prover, MKTD1-theory, MKTD1-framework)</strong>. Every variable, constant, symbol, type, and parenthesis inside Unicode, LaTeX, and ANSII formulas is algorithmically hyperlinked to its canonical kernel entry.",
     "",
     true
   ) ^
@@ -3005,7 +3005,7 @@ val manual_top_html =
 
 val manual_the_rest_header =
   make_html_head (
-    "Obelisk Proof Assistant &mdash; Algorithmically Generated Entity Database (Variant 1: MKTD1) [The Rest: Sections 1&ndash;5]",
+    "Obelisk Proof Assistant &mdash; Algorithmically Generated Entity Database (MKTD1-system / MKTD1-theory) [The Rest: Sections 1&ndash;5]",
     ""
   ) ^ "  <main>\n";
 
@@ -3179,9 +3179,19 @@ fun write_file path content =
     ()
   end;
 
+val generated_out_dir_override : string option =
+  case OS.Process.getEnv "OBELISK_GEN_DIR" of
+      SOME s => if s = "" then NONE else SOME s
+    | NONE => NONE;
+
+val generated_out_dir : string =
+  case generated_out_dir_override of
+      SOME s => s
+    | NONE => "../../obeliskproofassistant.github.io/generated";
+
 fun write_both rel_path content =
   let
-    val _ = write_file ("../../obeliskproofassistant.github.io/generated/" ^ rel_path) content
+    val _ = write_file (generated_out_dir ^ "/" ^ rel_path) content
   in
     ()
   end;
@@ -3298,7 +3308,7 @@ fun render_changelog_page () =
       "  <section class=\"manual-section\" id=\"changelog\">\n" ^
       "    <div class=\"section-header\">\n" ^
       "      <h2>Changelog &amp; Revision History</h2>\n" ^
-      "      <p class=\"section-desc\">Tracking all formal kernel entity additions, renumberings, and presentation pipeline enhancements across MKTD1 (1st-Order Proof Assistant) and MKTD2 (Higher-Order Formulas-as-Types).</p>\n" ^
+      "      <p class=\"section-desc\">Tracking all formal kernel entity additions, renumberings, and presentation pipeline enhancements across MKTD1-system (MKTD1-prover, MKTD1-theory) and MKTD2-system (MKTD2-prover, MKTD2-theory).</p>\n" ^
       "    </div>\n" ^
       "    <div class=\"table-container\">\n" ^
       "      <table class=\"section-external-table\">\n" ^
@@ -3343,7 +3353,7 @@ fun render_changelog_page () =
       "                  <tr><th class=\"field-name\">Version &amp; Date</th><td class=\"field-value\"><strong>v1.1.0 &mdash; 2026-10-24</strong></td></tr>\n" ^
       "                  <tr><th class=\"field-name\">Added Entities</th><td class=\"field-value\">Added Dunaev Tagged Ordered Pairs (<code>DefDunaevOrderedPair</code> 3.76, <code>ThmDunaevFirstProjection</code> 3.77, <code>ThmDunaevSecondProjection</code> 3.78) and Dunaev Class-Lists (<code>DefClassLists</code> 3.39).</td></tr>\n" ^
       "                  <tr><th class=\"field-name\">Renumbered Entities</th><td class=\"field-value\">Appended Dunaev pair definitions after Tarski-Grothendieck Universes (3.66) as 3.76&ndash;3.78; Metalogical Laws shifted to Section 4 (4.01&ndash;4.06) and Incompleteness to Section 5 (5.01&ndash;5.02).</td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Variant 2 MKTD2 Library</th><td class=\"field-value\">Published 100 mechanically type-checked constructive lambda-term records (77 Derived Theorems + 16 Definitions + 7 Axioms) in <code>nbg_library.html</code>.</td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">MKTD2-system Library</th><td class=\"field-value\">Published 100 mechanically type-checked constructive lambda-term records (77 Derived Theorems + 16 Definitions + 7 Axioms) in <code>nbg_library.html</code>.</td></tr>\n" ^
       "                </tbody>\n" ^
       "              </table>\n" ^
       "            </td>\n" ^
@@ -3455,28 +3465,33 @@ fun render_glossary_page () =
 fun render_generated_index_page () =
   let
     val files = [
-      ("01", "manual.html", "Complete Entity Database (" ^ full_range_plain ^ ")", "HTML Catalog", "html_generator.ML <- newchecker.ML", "All " ^ total_entry_count_str ^ " 1st-order kernel axioms, inference rules, definitions, and theorems with clickable Unicode & LaTeX formulas."),
-      ("01a", "manual_top.html", "Decoupled Entity Database Top Navigation & Header Component", "HTML Component", "html_generator.ML <- newchecker.ML", "Top header component of the manual (title, subtitle, quick navigation, formula display controls, and TOC)."),
-      ("01b", "manual_the_rest.html", "Decoupled Entity Database Body (Sections 1-5 Without Header)", "HTML Component", "html_generator.ML <- newchecker.ML", "Decoupled body component of the manual containing all " ^ total_entry_count_str ^ " kernel entities without duplicate top header, tailored for portal embedding."),
-      ("02", "variant1.html", "Variant 1: 1st-Order Syntactical Proof Assistant (MKTD1)", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Dedicated Variant 1 reference catalog (Fm, Stmt, Ctx, Theory, Prf, Class)."),
-      ("03", "variant2.html", "Variant 2: Higher-Order MKTD2 Formulas-as-Types", "HTML Catalog", "nbg_html_generator.ML <- verified_theorems.ML", "Dedicated Variant 2 reference catalog (100 mechanically type-checked records: 77 Derived + 16 Definitions + 7 Axioms)."),
-      ("04", "nbg_library.html", "Variant 2 MKTD2 Library Catalog", "HTML Catalog", "nbg_html_generator.ML <- verified_theorems.ML", "Complete Variant 2 constructive lambda-term library with proof term sizes and clickable formulas."),
-      ("05", "proofs.html", "Verified Theorems & Inference Rules Gallery", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Filtered gallery of all kernel-verified theorems and primitive/derived inference rules."),
-      ("06", "dependent_types.html", "Dependent Types, Families, Sigma/Pi & Universes", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Dependent types, families, Sigma/Pi, cardinals, and Grothendieck-Tarski universes ordered via types/order_dependent_types.txt."),
-      ("07", "metatheory.html", "Metatheory, Explicit Substitution & Incompleteness", "HTML Catalog", "html_generator.ML <- newchecker.ML", "Reflection, explicit substitution, and incompleteness entries ordered via types/order_metatheory.txt (" ^ sec4_range_plain ^ " and " ^ sec5_range_plain ^ ")."),
+      ("01", "manual.html", "Complete Entity Database (" ^ full_range_plain ^ ")", "HTML Catalog", "html_generator.ML from newchecker.ML", "All " ^ total_entry_count_str ^ " MKTD1-system (MKTD1-theory) kernel axioms, inference rules, definitions, and theorems with clickable Unicode & LaTeX formulas."),
+      ("01a", "manual_top.html", "Decoupled Entity Database Top Navigation & Header Component", "HTML Component", "html_generator.ML from newchecker.ML", "Top header component of the manual (title, subtitle, quick navigation, formula display controls, and TOC)."),
+      ("01b", "manual_the_rest.html", "Decoupled Entity Database Body (Sections 1-5 Without Header)", "HTML Component", "html_generator.ML from newchecker.ML", "Decoupled body component of the manual containing all " ^ total_entry_count_str ^ " kernel entities without duplicate top header, tailored for portal embedding."),
+      ("02", "variant1.html", "MKTD1-system / MKTD1-prover Catalog (MKTD1-framework)", "HTML Catalog", "html_generator.ML from newchecker.ML", "Dedicated MKTD1-system reference catalog (Fm_Expre, Class_Expre, Stmt, Ctx, Theory, Prf, Class)."),
+      ("03", "variant2.html", "MKTD2-system / MKTD2-prover Catalog (MKTD2-framework)", "HTML Catalog", "nbg_html_generator.ML from verified_theorems.ML", "Dedicated MKTD2-system Formulas-as-Types reference catalog (100 mechanically type-checked records: 77 Derived + 16 Definitions + 7 Axioms)."),
+      ("04", "nbg_library.html", "MKTD2-system Library Catalog (MKTD2-theory)", "HTML Catalog", "nbg_html_generator.ML from verified_theorems.ML", "Complete MKTD2-system constructive lambda-term library with proof term sizes and clickable formulas."),
+      ("05", "proofs.html", "Verified Theorems & Inference Rules Gallery", "HTML Catalog", "html_generator.ML from newchecker.ML", "Filtered gallery of all kernel-verified theorems and primitive/derived inference rules."),
+      ("06", "dependent_types.html", "Dependent Types, Families, Sigma/Pi & Universes", "HTML Catalog", "html_generator.ML from newchecker.ML", "Dependent types, families, Sigma/Pi, cardinals, and Grothendieck-Tarski universes ordered via types/order_dependent_types.txt."),
+      ("07", "metatheory.html", "Metatheory, Explicit Substitution & Incompleteness", "HTML Catalog", "html_generator.ML from newchecker.ML", "Reflection, explicit substitution, and incompleteness entries ordered via types/order_metatheory.txt (" ^ sec4_range_plain ^ " and " ^ sec5_range_plain ^ ")."),
       ("08", "symbols.html", "Algorithmic Symbol, Operator & Type Registry", "HTML Catalog", "html_generator.ML", "Complete registry of hyperlinked symbols, operators, connectives, predicates, and kernel types."),
-      ("09", "symbols/index.html", "Personal Symbol Reference Pages (Quotation, Antiquotation, Encoding, Embedding, Interpretation, Types & Binders)", "HTML Directory", "html_generator.ML", personal_sym_count_str ^ " standalone personal reference pages under generated/symbols/<slug>.html explaining the mathematical semantics of quotation/antiquotation, Enc/Dec, Emb, mu_A, Class, binders, and dependent conditionals in MKTD1 (Variant 1) and MKTD2 (Variant 2)."),
-      ("10", "proofs/index.html", "Individual Entity & Certificate Pages (" ^ full_range_plain ^ ")", "HTML Directory", "html_generator.ML <- newchecker.ML", "Index of " ^ total_entry_count_str ^ " standalone entity pages under generated/proofs/<Name>.html."),
-      ("11", "sections/sec-1.html", "Section 1: Propositional Logic (" ^ sec1_range_plain ^ ")", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 1 catalog page."),
-      ("12", "sections/sec-2.html", "Section 2: Predicate Logic (" ^ sec2_range_plain ^ ")", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 2 catalog page."),
-      ("13", "sections/sec-3.html", "Section 3: Set/Class Foundations (" ^ sec3_range_plain ^ ")", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 3 catalog page."),
-      ("14", "sections/sec-4.html", "Section 4: Metalogical Laws (" ^ sec4_range_plain ^ ")", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 4 catalog page."),
-      ("15", "sections/sec-5.html", "Section 5: Incompleteness Statements (" ^ sec5_range_plain ^ ")", "HTML Section", "html_generator.ML <- newchecker.ML", "Standalone Section 5 catalog page."),
-      ("16", "theory_db.json", "Variant 1 Machine-Readable Entity Database", "JSON Export", "html_generator.ML <- newchecker.ML", total_entry_count_str ^ " kernel entries with Unicode, SML Kernel AST, HTML-linked Unicode, and hyperlinked LaTeX fields."),
-      ("17", "nbg_library.json", "Variant 2 Machine-Readable MKTD2 Library", "JSON Export", "nbg_html_generator.ML <- verified_theorems.ML", "100 type-checked MKTD2 records in structured JSON format."),
-      ("18", "output.txt", "Plain-Text Kernel Entity Database", "Plain Text", "html_generator.ML <- newchecker.ML", "Clean plain-text dump of all " ^ total_entry_count_str ^ " entries (" ^ full_range_plain ^ ")."),
+      ("09", "symbols/index.html", "Personal Symbol Reference Pages (Quotation, Antiquotation, Encoding, Embedding, Interpretation, Types & Binders)", "HTML Directory", "html_generator.ML", personal_sym_count_str ^ " standalone personal reference pages under generated/symbols/<slug>.html explaining the mathematical semantics of quotation/antiquotation, Enc/Dec, Emb, mu_A, Class, binders, and dependent conditionals in MKTD1-system and MKTD2-system."),
+      ("10", "proofs/index.html", "Individual Entity & Certificate Pages (" ^ full_range_plain ^ ")", "HTML Directory", "html_generator.ML from newchecker.ML", "Index of " ^ total_entry_count_str ^ " standalone entity pages under generated/proofs/<Name>.html."),
+      ("11", "sections/sec-1.html", "Section 1: Propositional Logic (" ^ sec1_range_plain ^ ")", "HTML Section", "html_generator.ML from newchecker.ML", "Standalone Section 1 catalog page."),
+      ("12", "sections/sec-2.html", "Section 2: Predicate Logic (" ^ sec2_range_plain ^ ")", "HTML Section", "html_generator.ML from newchecker.ML", "Standalone Section 2 catalog page."),
+      ("13", "sections/sec-3.html", "Section 3: Set/Class Foundations (" ^ sec3_range_plain ^ ")", "HTML Section", "html_generator.ML from newchecker.ML", "Standalone Section 3 catalog page."),
+      ("14", "sections/sec-4.html", "Section 4: Metalogical Laws (" ^ sec4_range_plain ^ ")", "HTML Section", "html_generator.ML from newchecker.ML", "Standalone Section 4 catalog page."),
+      ("15", "sections/sec-5.html", "Section 5: Incompleteness Statements (" ^ sec5_range_plain ^ ")", "HTML Section", "html_generator.ML from newchecker.ML", "Standalone Section 5 catalog page."),
+      ("16", "theory_db.json", "MKTD1-system Machine-Readable Entity Database", "JSON Export", "html_generator.ML from newchecker.ML", total_entry_count_str ^ " MKTD1-theory kernel entries with Unicode, SML Kernel AST, HTML-linked Unicode, and hyperlinked LaTeX fields."),
+      ("17", "nbg_library.json", "MKTD2-system Machine-Readable Library", "JSON Export", "nbg_html_generator.ML from verified_theorems.ML", "100 type-checked MKTD2-theory records in structured JSON format."),
+      ("18", "output.txt", "Plain-Text Kernel Entity Database", "Plain Text", "html_generator.ML from newchecker.ML", "Clean plain-text dump of all " ^ total_entry_count_str ^ " entries (" ^ full_range_plain ^ ")."),
       ("19", "changelog.html", "Kernel Entity Database & Presentation Changelog", "HTML Document", "html_generator.ML", "Documented changelog of additions (Dunaev pairs, Dunaev class-lists, Incompleteness, Metatheory), renumberings, and presentation pipeline revisions."),
-      ("20", "glossary.html", "Glossary of Class-Theoretic Terminology & Notation Disambiguation", "HTML Glossary", "html_generator.ML <- docs/glossary.md", "Formal definitions of Dunaev tagged ordered pairs, Dunaev class-lists, context environments (Delta vs Gamma), and delimiter disambiguation matrix.")
+      ("20", "glossary.html", "Glossary of Class-Theoretic Terminology & Notation Disambiguation", "HTML Glossary", "html_generator.ML from docs/glossary.md", "Formal definitions of Dunaev tagged ordered pairs, Dunaev class-lists, context environments (Delta vs Gamma), and delimiter disambiguation matrix."),
+      ("21", "certificates/nbg_propositions_as_types.lp", "MKTD2-system Dedukti / Lambdapi Proof Certificate", "LambdaPi Certificate", "export_certificates_and_bundles.ML from nbg_compiler.ML & nbg_dedukti_exporter.ML", "20 mechanically type-checked MKTD2-theory theorems exported in Dedukti 2.7 / Lambdapi (.lp) proof format under the de Bruijn criterion."),
+      ("22", "certificates/recursion_theorem_zf.cert.json", "Dedekind-Peano & ZF Recursion Theorem Proof Certificate", "JSON Certificate", "export_certificates_and_bundles.ML from peano_inductive_recursion.ML", "Machine-checkable proof certificate metadata and SHA-256 seal for the recursion theorem verified in PeanoInductiveRecursion."),
+      ("23", "export/ObeliskTheorems.lean", "Lean 4 Mechanized Set/Class Theorem Export Bundle", "Lean 4 Source", "export_certificates_and_bundles.ML from nbg_compiler.ML & verified_theorems.ML", "Lean 4 export bundle (namespace Obelisk.Export) of core verified MKTD2-theory theorems (Russell non-sethood, Cantor diagonal, Schroeder-Bernstein, set algebra)."),
+      ("24", "export/obelisk_unfolded.ML", "Monolithic Unfolded Obelisk SML'97 / PolyML / CakeML Bundle", "Standard ML Source", "export_certificates_and_bundles.ML from program/*.ML", "Self-contained monolithic SML'97 compilation unit inlining all 41 ordered kernel, compiler, and proof modules without PolyML.use pragmas."),
+      ("25", "README.md", "Strictly ML-Generated Artifacts Directory Documentation", "Markdown Document", "export_certificates_and_bundles.ML", "Provenance, regeneration commands, and architectural documentation for obeliskproofassistant.github.io/generated/.")
     ]
     fun render_row (idx, rel, title, kind, gen, desc) =
       "      <tr id=\"gen-" ^ idx ^ "\" class=\"external-row\">\n" ^
@@ -3514,7 +3529,7 @@ fun render_generated_index_page () =
       "  <section class=\"manual-section\" id=\"generated-index\">\n" ^
       "    <div class=\"section-header\">\n" ^
       "      <h2>ML-Generated Output Registry (" ^ Int.toString (List.length files) ^ " Primary Artifacts + " ^ total_entry_count_str ^ " Standalone Entry Pages + " ^ personal_sym_count_str ^ " Personal Symbol Pages)</h2>\n" ^
-      "      <p class=\"section-desc\">AI processes are strictly forbidden to edit any file inside <code>generated/</code> directly; all outputs are produced by running <code>poly -q --use html_generator.ML</code> and <code>poly -q --use nbg_html_generator.ML</code>.</p>\n" ^
+      "      <p class=\"section-desc\">AI processes are strictly forbidden to edit any file inside <code>generated/</code> directly; all outputs are produced by running <code>poly -q --use html_generator.ML</code>, <code>poly -q --use nbg_html_generator.ML</code>, and <code>poly -q --use export_certificates_and_bundles.ML</code>.</p>\n" ^
       "    </div>\n" ^
       "    <div class=\"table-container\">\n" ^
       "      <table class=\"section-external-table\">\n" ^
@@ -3536,9 +3551,10 @@ fun render_generated_index_page () =
 
 val _ =
   let
-    val _ = (OS.FileSys.mkDir "../../obeliskproofassistant.github.io/generated/sections" handle _ => ())
-    val _ = (OS.FileSys.mkDir "../../obeliskproofassistant.github.io/generated/proofs" handle _ => ())
-    val _ = (OS.FileSys.mkDir "../../obeliskproofassistant.github.io/generated/data" handle _ => ())
+    val _ = (OS.FileSys.mkDir generated_out_dir handle _ => ())
+    val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/sections") handle _ => ())
+    val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/proofs") handle _ => ())
+    val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/data") handle _ => ())
     val _ = generate_all_personal_symbol_pages ()
 
     (* 0. Directory Index (generated/index.html) *)
@@ -3562,9 +3578,17 @@ val _ =
     val _ = write_both "output.txt" full_plain
     val _ = write_both "theory_db.json" full_json
     val _ = write_both "data/theory_db_raw.json" full_json
-    val _ = (write_file "../books/output.txt" full_plain handle _ => ())
-    val _ = (write_file "../data/theory_db_raw.json" full_json handle _ => ())
-    val _ = (write_file "../dist/obelisk_catalog.html" full_html handle _ => ())
+    val _ =
+      case generated_out_dir_override of
+          SOME _ => ()
+        | NONE =>
+            let
+              val _ = (write_file "../books/output.txt" full_plain handle _ => ())
+              val _ = (write_file "../data/theory_db_raw.json" full_json handle _ => ())
+              val _ = (write_file "../dist/obelisk_catalog.html" full_html handle _ => ())
+            in
+              ()
+            end
     val _ =
       let
         val notation_src =
@@ -3582,10 +3606,10 @@ val _ =
         if notation_src <> "" then write_both "notation.txt" (notation_hdr ^ notation_src) else ()
       end
 
-    (* 2. Variant 1 Page (generated/variant1.html) *)
+    (* 2. MKTD1-system Page (generated/variant1.html) *)
     val v1_hdr = make_html_header (
-      "Variant 1 (MKTD1): 1st-Order Syntactical Proof Assistant (newchecker.ML)",
-      "Bare-bones 1st-order Morse-Kelley + Tarski + Dunaev (<strong>MKTD1</strong>) statements about classes enriched with kernel AST sorts (<code>Fm</code>, <code>Stmt</code>, <code>Ctx</code>, <code>Theory</code>, <code>Prf</code>, <code>Class</code>, <code>Set</code>). Generated directly from <code>newchecker.ML</code>.",
+      "MKTD1-system / MKTD1-prover: Sequent Calculus &amp; Typed AST Kernel (newchecker.ML)",
+      "Morse-Kelley + Tarski + Dunaev (<strong>MKTD1-theory</strong>, <strong>MKTD1-framework</strong>) statements about classes enriched with kernel AST sorts (<code>Fm_Expre</code>, <code>Class_Expre</code>, <code>Stmt</code>, <code>Ctx</code>, <code>Theory</code>, <code>Prf</code>, <code>Class</code>). Generated directly from <code>newchecker.ML</code>.",
       "",
       true
     )

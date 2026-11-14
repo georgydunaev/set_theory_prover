@@ -87,12 +87,12 @@ val _ = case Truth.Expression.simSubst ssz uniq of
               else raise Fail "non-conflicting binder substitution wrong"
   | NONE => raise Fail "non-conflicting binder substitution failed";
 
-(* TKT-004: isFree is total for families, typed variables, and proofs. *)
+(* TKT-004 & Issue #1: isFree is total for families, class objects, and proofs (VTyVa retired). *)
 val ifz = isFree_cons [] (TyVariable_id (x, TClass)) Nat.zero;
 val vfam = EInject (HLO (VFamily (EInject FE_Id)));
 val bFam = Large.Obj.Expression.isFree ifz vfam;
-val bX = Large.Obj.Expression.isFree ifz (EInject (HLO (VTyVa (x, TClass))));
-val bY = Large.Obj.Expression.isFree ifz (EInject (HLO (VTyVa (y, TClass))));
+val bX = Large.Obj.Expression.isFree ifz (EInject (HLO (VClass (CEwVar x))));
+val bY = Large.Obj.Expression.isFree ifz (EInject (HLO (VClass (CEwVar y))));
 val pX = Prf_isFree ifz (Prf_id (PA0_prf x));
 val pY = Prf_isFree ifz (Prf_id (PA0_prf y));
 val _ = if (not bFam) andalso bX andalso (not bY)

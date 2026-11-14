@@ -1,6 +1,6 @@
 (**
   program/newchecker.ML
-  Master Entrypoint for Obelisk 1st-Order Kernel (MKTD1 / Variant 1).
+  Master Entrypoint for Obelisk MKTD1-system / MKTD1-prover (MKTD1-framework, MKTD1-theory).
 
   Modular Architecture (program/newchecker/):
     - 00_preamble.ML       : Compiler pragmas, color codes, print utilities (lines 1..162)

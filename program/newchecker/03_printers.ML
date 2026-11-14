@@ -665,9 +665,9 @@ fun
   (** Large types: **)
     VFamily   _ => TFamily
   | VClass    _ => TClass
-  (**)
+  (* Deprecated VTyVa match arm retired in-place (Issue #1):
   | VTyVa (ve,hce) => hce
-  (**)
+  *)
 
   (***)
   | VClass_Expression _ => TClass_Expression
@@ -1325,6 +1325,7 @@ fun Large_Term_Expre_dStr (dsz:dStr.state) ((HLT va):Large_Term_Expre) : string 
         (*"VClass"*)
         (Class.Expression.Expression.dStr (dsz:dStr.state) c)
       )
+  (* Deprecated VTyVa match arm retired in-place (Issue #1):
   | VTyVa (ve,hce) =>
       (
         print_constructor
@@ -1333,6 +1334,7 @@ fun Large_Term_Expre_dStr (dsz:dStr.state) ((HLT va):Large_Term_Expre) : string 
         (*"VClass"*)
         (Variable.Expression.dStr (dsz:dStr.state) ve)
       )
+  *)
 (***)
   | VClass_Expression    ce =>
       (
@@ -1440,6 +1442,7 @@ fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLO va):Large.Obj.Expre) : string = 
         (*"VClass"*)*)
         (Class.Expression.dStr (dsz:dStr.state) c)
       )
+  (* Deprecated VTyVa match arm retired in-place (Issue #1):
   | VTyVa   (v,hce) =>
       (
         (*
@@ -1450,6 +1453,7 @@ fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLO va):Large.Obj.Expre) : string = 
         "???"
         (*Class.Expression.dStr (dsz:dStr.state) c*)
       )
+  *)
 (***)
   | VClass_Expression    ce =>
       (

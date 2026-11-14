@@ -1,7 +1,7 @@
 (**
   set_theory_prover/program/nbg_html_generator.ML
-  Direct SML HTML, Unicode & JSON Generator for Obelisk Variant 2:
-  Higher-Order / Formulas-as-Types NBG Library (`verified_theorems.ML`).
+  Direct SML HTML, Unicode & JSON Generator for Obelisk MKTD2-system:
+  MKTD2-framework Formulas-as-Types Library (`verified_theorems.ML`).
 
   IMPORTANT POLICY (CAPSLOCK RULE):
     - LaTeX and Unicode formula texts MUST NEVER be changed by AI processes directly!
@@ -763,8 +763,8 @@ fun nbg_section_for_id (id: int) =
     ("nbg-sec-1", "1. Propositional &amp; Constructive Logic (NBG-001&ndash;NBG-019)",
      "Constructive lambda-term proofs of propositional axiom schemas and foundational combinators.")
   else if id <= 30 then
-    ("nbg-sec-2", "2. First-Order Quantification &amp; Identity Types (NBG-020&ndash;NBG-030)",
-     "Dependent product (Pi), dependent sum (Sigma), and Martin-L\195\182f identity type theorems.")
+    ("nbg-sec-2", "2. Dependent Quantification &amp; Identity Types (NBG-020&ndash;NBG-030)",
+     "Dependent product (Pi), dependent sum (Sigma), and Martin-L\195\182f identity type theorems in MKTD2-theory.")
   else if id <= 64 then
     ("nbg-sec-3", "3. NBG/MK Set &amp; Class Foundations, Ordinals &amp; Dunaev Pairs (NBG-031&ndash;NBG-064)",
      "Sethood, proper classes, Russell's paradox, ordinals, omega, Dunaev tagged pairs, cardinals, and Tarski universes.")
@@ -961,9 +961,14 @@ fun write_file path content =
     ()
   end;
 
+val nbg_generated_out_dir : string =
+  case OS.Process.getEnv "OBELISK_GEN_DIR" of
+      SOME s => if s = "" then "../../obeliskproofassistant.github.io/generated" else s
+    | NONE => "../../obeliskproofassistant.github.io/generated";
+
 fun write_both rel_path content =
   let
-    val _ = write_file ("../../obeliskproofassistant.github.io/generated/" ^ rel_path) content
+    val _ = write_file (nbg_generated_out_dir ^ "/" ^ rel_path) content
   in
     ()
   end;
@@ -1201,12 +1206,12 @@ val _ =
       "</html>\n"
 
     val nbg_html = make_page (
-      "Obelisk MKTD2 Formulas-as-Types Library (Variant 2)",
-      "Generated directly from <code>set_theory_prover/program/verified_theorems.ML</code> via <code>nbg_html_generator.ML</code> for <strong>MKTD2 (Variant 2)</strong>."
+      "Obelisk MKTD2-system Formulas-as-Types Library (MKTD2-theory)",
+      "Generated directly from <code>set_theory_prover/program/verified_theorems.ML</code> via <code>nbg_html_generator.ML</code> for <strong>MKTD2-system / MKTD2-prover</strong>."
     )
     val v2_html = make_page (
-      "Variant 2 (MKTD2): Higher-Order / Formulas-as-Types Proof Assistant (Rocq / Dependent MKTD2)",
-      "Formulas-as-types architecture (<strong>MKTD2</strong>) where implications are function spaces, quantifiers are dependent products/sums (Pi/Sigma), and proofs are constructive lambda-terms checked by <code>DependentTypeChecker.check</code>."
+      "MKTD2-system / MKTD2-prover: Formulas-as-Types Proof Assistant (MKTD2-framework, MKTD2-theory)",
+      "Formulas-as-types architecture (<strong>MKTD2-framework</strong>, <strong>MKTD2-theory</strong>) where implications are function spaces, quantifiers are dependent products/sums (Pi/Sigma), and proofs are constructive lambda-terms checked by <code>DependentTypeChecker.check</code>."
     )
     val json_str =
       "{\n" ^
@@ -1223,7 +1228,8 @@ val _ =
       "  ]\n" ^
       "}\n"
 
-    val _ = (OS.FileSys.mkDir "../../obeliskproofassistant.github.io/generated/data" handle _ => ())
+    val _ = (OS.FileSys.mkDir nbg_generated_out_dir handle _ => ())
+    val _ = (OS.FileSys.mkDir (nbg_generated_out_dir ^ "/data") handle _ => ())
     val _ = write_both "nbg_library.html" nbg_html
     val _ = write_both "variant2.html" v2_html
     val _ = write_both "nbg_library.json" json_str
