@@ -107,12 +107,17 @@ There is a strict, non-interchangeable distinction between:
 
 ## Fact 14: Dual Nature of MKTD1 and MKTD2 (Assistant Variants & Distinct Foundational Theories)
 - **`MKTD1` and `MKTD2` are not only two proof assistant variants, but two same-named theories that are fundamentally different in their nature**:
-  1. **`MKTD1` (Theory 1)**: The **First-Order Axiomatic Sequent Calculus Theory** of Morse-Kelley + Tarski + Dunaev.
+  - Across all three levels (logical frameworks, proof assistant systems/provers, and theories), ONLY the explicit `MKTD1` and `MKTD2` nomenclature is used:
+    1. **Logical Frameworks**: `MKTD1-framework`, `MKTD2-framework`
+    2. **Proof Assistant Versions / Systems / Provers**: `MKTD1-prover` / `MKTD1-system`, `MKTD2-prover` / `MKTD2-system`
+    3. **Theories**: `MKTD1-theory`, `MKTD2-theory`
+  - Informal or vague terms like `"first_order"` are strictly prohibited.
+  1. **`MKTD1` (Theory 1 / System 1 / Framework 1)**: The **MKTD1 Axiomatic Sequent Calculus Theory** of Morse-Kelley + Tarski + Dunaev.
      - Primitive judgment: classical sequent derivability `Γ ⊢ φ` (`Stmt = Ctx ⊢ Fm`).
      - Distinct stratified sorts: `Class.Expression` (terms), `Truth.Expression` (formulas), `Stmt.Expression` (sequents), and `Prf` (derivations).
      - Classical deductive model of provability; theorems are sequents accompanied by explicit derivation trees.
      - Implemented in `program/newchecker/` (`all.ML`) and `program/types/foundations.ML`.
-  2. **`MKTD2` (Theory 2)**: The **Constructive Dependent Type Theory / Formulas-as-Types Theory** of Morse-Kelley + Tarski + Dunaev.
+  2. **`MKTD2` (Theory 2 / System 2 / Framework 2)**: The **Constructive Dependent Type Theory / Formulas-as-Types Theory** of Morse-Kelley + Tarski + Dunaev.
      - Primitive judgment: typing / program inhabitation `p : A`.
      - Intensional Martin-Löf / Curry-Howard foundation: formulas *are* types (`Fm : Type`), proofs *are* constructive λ-terms, connectives/quantifiers are type formers ($\Pi, \Sigma, \times, +$).
      - Provability incorporates computational normalization and definitional conversion ($\beta\eta$-equivalence).
