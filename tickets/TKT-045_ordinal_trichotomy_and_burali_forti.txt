@@ -1,0 +1,18 @@
+TKT-045: Mechanize Ordinal Trichotomy and Burali-Forti Theorem in Morse-Kelley Class Theory
+Status: OPEN (Iteration 9 - STP Higher-Order Ordinals and Transfinite Recursion Specialist)
+
+Objective:
+Mechanize the strict trichotomy/comparability theorem for von Neumann ordinals (for any ordinals alpha, beta: alpha in beta \/ alpha = beta \/ beta in alpha), define the Morse-Kelley class of all ordinals Ord (On), prove that Ord is transitive and well-ordered by membership, and deduce the Burali-Forti Theorem establishing that Ord is a proper class (~Set(Ord)).
+
+Acceptance Criteria:
+1. Define class of all ordinals in program/nbg_ordinals.ML:
+   - mkOrdClass: { x | isOrdinal(x) } (the Morse-Kelley class Ord / On)
+   - isOrdClassMember(alpha): alpha in mkOrdClass
+2. Mechanize constructive Curry-Howard theorems under MK_Impredicative:
+   - proofOrdinalTrichotomy: forall alpha:Class. forall beta:Class. isOrdinal(alpha) -> isOrdinal(beta) -> (alpha in beta \/ (alpha = beta \/ beta in alpha))
+   - proofOrdClassTransitive: isTransitive(mkOrdClass)
+   - proofOrdClassElementsAreOrdinals: forall alpha:Class. alpha in mkOrdClass -> isOrdinal(alpha)
+   - proofOrdClassInWellOrdered: inWellOrdered(mkOrdClass)
+   - proofBuraliFortiNotSet: Set(mkOrdClass) -> False (Ord is not a set)
+   - proofBuraliFortiProperClass: TProper(mkOrdClass)
+3. Full compatibility with SML'97 core subset, CakeML, and Poly/ML with zero non-ASCII UTF-8 bytes in strings.

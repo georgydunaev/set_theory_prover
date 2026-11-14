@@ -253,6 +253,21 @@ NBG_THEOREM_CATALOG: Dict[str, Tuple[str, str, str]] = {
     "proofInitialSegmentDownwardClosed": ("NBGOrders.proofInitialSegmentDownwardClosed", "mk", "Initial segment is downward closed under transitive relation"),
     "proofInitialSegmentIrreflSelf": ("NBGOrders.proofInitialSegmentIrreflSelf", "mk", "Element is not in its own initial segment under irreflexive relation"),
     "proofInitialSegmentMonotone": ("NBGOrders.proofInitialSegmentMonotone", "mk", "Initial segment monotonicity under transitive relation"),
+    # NBGOrdinals (TKT-044, TKT-045, TKT-046)
+    "proofEmptyIsOrdinal": ("NBGOrdinals.proofEmptyIsOrdinal", "mk", "Empty class is a von Neumann ordinal: isOrdinal(0)"),
+    "proofSuccPreservesOrdinal": ("NBGOrdinals.proofSuccPreservesOrdinal", "mk", "Successor preserves ordinal: isOrdinal(alpha) -> isOrdinal(Succ(alpha))"),
+    "proofOrdinalElementIsOrdinal": ("NBGOrdinals.proofOrdinalElementIsOrdinal", "mk", "Heredity of ordinals: isOrdinal(alpha) -> beta in alpha -> isOrdinal(beta)"),
+    "proofOrdinalInterIsOrdinal": ("NBGOrdinals.proofOrdinalInterIsOrdinal", "mk", "Binary intersection of ordinals is an ordinal: isOrdinal(alpha) -> isOrdinal(beta) -> isOrdinal(alpha n beta)"),
+    "proofOrdinalUnionSetIsOrdinal": ("NBGOrdinals.proofOrdinalUnionSetIsOrdinal", "mk", "Union of set of ordinals is an ordinal: Set(S) -> (forall x in S. isOrdinal(x)) -> isOrdinal(U S)"),
+    "proofOrdinalTrichotomy": ("NBGOrdinals.proofOrdinalTrichotomy", "mk", "Ordinal strict trichotomy: isOrdinal(alpha) -> isOrdinal(beta) -> (alpha in beta \\/ (alpha = beta \\/ beta in alpha))"),
+    "proofOrdClassTransitive": ("NBGOrdinals.proofOrdClassTransitive", "mk", "Morse-Kelley class of all ordinals Ord is transitive: isTransitive(mkOrdClass)"),
+    "proofOrdClassElementsAreOrdinals": ("NBGOrdinals.proofOrdClassElementsAreOrdinals", "mk", "Elements of Ord are ordinals: alpha in mkOrdClass -> isOrdinal(alpha)"),
+    "proofOrdClassInWellOrdered": ("NBGOrdinals.proofOrdClassInWellOrdered", "mk", "Ord is well-ordered by membership: inWellOrdered(mkOrdClass)"),
+    "proofBuraliFortiNotSet": ("NBGOrdinals.proofBuraliFortiNotSet", "mk", "Burali-Forti non-sethood: Set(mkOrdClass) -> False"),
+    "proofBuraliFortiProperClass": ("NBGOrdinals.proofBuraliFortiProperClass", "mk", "Burali-Forti proper class: ProperClass(mkOrdClass)"),
+    "proofOrdinalCases": ("NBGOrdinals.proofOrdinalCases", "mk", "Ordinal classification cases: isOrdinal(alpha) -> isZeroOrd(alpha) \\/ (isSuccOrd(alpha) \\/ isLimitOrd(alpha))"),
+    "proofTransfiniteInductionSchema": ("NBGOrdinals.proofTransfiniteInductionSchema", "mk", "Transfinite induction schema on Ord"),
+    "proofTransfiniteRecUniqueness": ("NBGOrdinals.proofTransfiniteRecUniqueness", "mk", "Transfinite recursion solution uniqueness"),
 }
 
 STAGE3_SCHEMAS: Dict[str, Tuple[str, str]] = {
@@ -316,6 +331,7 @@ def build_nbg_load_preamble() -> str:
         "nbg_choice_theorems.ML",
         "nbg_limitation_of_size.ML",
         "nbg_ordinal_properties.ML",
+        "nbg_ordinals.ML",
         "nbg_quat_ext.ML",
     ]
     lines = []

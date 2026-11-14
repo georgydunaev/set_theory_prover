@@ -1,0 +1,17 @@
+TKT-046: Mechanize Transfinite Induction Schema and Transfinite Recursion on Ord
+Status: OPEN (Iteration 9 - STP Higher-Order Ordinals and Transfinite Recursion Specialist)
+
+Objective:
+Mechanize the transfinite induction schema on the class of ordinals Ord, provide classification into zero, successor, and limit ordinals, and construct the transfinite recursion operator for class functions F: Ord -> Class in Morse-Kelley class theory.
+
+Acceptance Criteria:
+1. Define ordinal classification and transfinite recursion terms in program/nbg_ordinals.ML:
+   - isZeroOrd(alpha): alpha = 0
+   - isSuccOrd(alpha): exists beta:Class. isOrdinal(beta) /\ alpha = Succ(beta)
+   - isLimitOrd(alpha): isOrdinal(alpha) /\ (alpha = 0 -> False) /\ (isSuccOrd(alpha) -> False)
+   - mkTransfiniteRecGraph(G): graph of transfinite recursion { p | exists alpha:Class. exists y:Class. p = [alpha, y]_D /\ isOrdinal(alpha) /\ y = G(f_restr(alpha)) }
+2. Mechanize constructive Curry-Howard theorems under MK_Impredicative:
+   - proofTransfiniteInductionSchema: forall P: Class -> Prop. (forall alpha:Class. isOrdinal(alpha) -> (forall beta:Class. beta in alpha -> P(beta)) -> P(alpha)) -> (forall alpha:Class. isOrdinal(alpha) -> P(alpha))
+   - proofOrdinalCases: forall alpha:Class. isOrdinal(alpha) -> (isZeroOrd(alpha) \/ (isSuccOrd(alpha) \/ isLimitOrd(alpha)))
+   - proofTransfiniteRecUniqueness: forall G:Class. forall F1:Class. forall F2:Class. isTransfiniteRecSolution(G, F1) -> isTransfiniteRecSolution(G, F2) -> forall alpha:Class. isOrdinal(alpha) -> appClassMap(F1, alpha) = appClassMap(F2, alpha)
+3. Full compatibility with SML'97 core subset, CakeML, and Poly/ML with zero non-ASCII UTF-8 bytes in strings.

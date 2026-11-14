@@ -1205,6 +1205,11 @@ struct
     ("ax_limitation_of_size", axLimitationOfSize)
   ]
 
+  (* Extensible axiom registry for subsequent foundational modules *)
+  val dynamicNBGAxioms : Context ref = ref []
+  fun registerAxiom (name: string, ty: Type) : unit =
+    dynamicNBGAxioms := (name, ty) :: (!dynamicNBGAxioms)
+
   (* ========================================================================= *)
   (* Sort Verification: SetSort vs ClassSort Guard for Quantifiers             *)
   (* ========================================================================= *)
@@ -1276,7 +1281,7 @@ struct
             else raise TypeError ("Axiom '" ^ name ^ "' type mismatch with context:\n  Expected: " ^
                                   typeToString expected ^ "\n  Claimed:  " ^ typeToString ty)
         | NONE =>
-            (case lookup (initialNBGContext, name) of
+            (case lookup (initialNBGContext @ (!dynamicNBGAxioms), name) of
               SOME expected =>
                 if convType (ty, expected) then ty
                 else raise TypeError ("Axiom '" ^ name ^ "' type mismatch with initialNBGContext:\n  Expected: " ^

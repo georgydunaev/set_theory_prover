@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""
+Unit test suite verifying NBGOrdinals (program/nbg_ordinals.ML).
+Created for TKT-044, TKT-045, and TKT-046.
+Verifies Morse-Kelley von Neumann ordinals, ordinal trichotomy,
+Burali-Forti theorem, and transfinite induction and recursion on Ord.
+"""
+
+import os
+import subprocess
+import unittest
+
+REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+PROGRAM_DIR = os.path.join(REPO_DIR, "program")
+
+
+class TestNBGOrdinals(unittest.TestCase):
+    def test_ordinals_in_polyml(self):
+        sml_script = f"""
+        use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg_tactics.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg_functions.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg_relational_algebra.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg_function_spaces.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg_quotients.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg_orders.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg_regularity.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg_ordinal_properties.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg_ordinals.ML')}";
+        open NBGCompiler;
+        open NBGTactics;
+        open NBGFunctions;
+        open NBGRelationalAlgebra;
+        open NBGFunctionSpaces;
+        open NBGQuotients;
+        open NBGOrders;
+        open NBGRegularity;
+        open NBGOrdinalProperties;
+        open NBGOrdinals;
+
+        (* TKT-044 Von Neumann Ordinals and Transitivity *)
+        val _ = typeCheckWithTheory MK_Impredicative [] proofEmptyIsOrdinal;
+        val _ = typeCheckWithTheory MK_Impredicative [] proofSuccPreservesOrdinal;
+        val _ = typeCheckWithTheory MK_Impredicative [] proofOrdinalElementIsOrdinal;
+        val _ = typeCheckWithTheory MK_Impredicative [] proofOrdinalInterIsOrdinal;
+        val _ = typeCheckWithTheory MK_Impredicative [] proofOrdinalUnionSetIsOrdinal;
+
+        (* TKT-045 Ordinal Trichotomy and Burali-Forti Theorem *)
+        val _ = typeCheckWithTheory MK_Impredicative [] proofOrdinalTrichotomy;
+        val _ = typeCheckWithTheory MK_Impredicative [] proofOrdClassTransitive;
+        val _ = typeCheckWithTheory MK_Impredicative [] proofOrdClassElementsAreOrdinals;
+        val _ = typeCheckWithTheory MK_Impredicative [] proofOrdClassInWellOrdered;
+        val _ = typeCheckWithTheory MK_Impredicative [] proofBuraliFortiNotSet;
+        val _ = typeCheckWithTheory MK_Impredicative [] proofBuraliFortiProperClass;
+
+        (* TKT-046 Transfinite Induction Schema and Recursion on Ord *)
+        val _ = typeCheckWithTheory MK_Impredicative [] proofOrdinalCases;
+        val _ = typeCheckWithTheory MK_Impredicative [] proofTransfiniteInductionSchema;
+        val _ = typeCheckWithTheory MK_Impredicative [] proofTransfiniteRecUniqueness;
+
+        (* Term builder and predicate sanity *)
+        val tr = isTransitive (FVar "alpha");
+        val trich = inTrichotomous (FVar "alpha");
+        val trans = inTransitive (FVar "alpha");
+        val wo = inWellOrdered (FVar "alpha");
+        val ord = isOrdinal (FVar "alpha");
+        val ord_cls = mkOrdClass;
+        val z_ord = isZeroOrd (FVar "alpha");
+        val s_ord = isSuccOrd (FVar "alpha");
+        val lim_ord = isLimitOrd (FVar "alpha");
+        val rec_sol = isTransfiniteRecSolution (FVar "G", FVar "F");
+
+        val _ = print "NBG_ORDINALS_VERIFIED_OK\\n";
+        val _ = OS.Process.exit OS.Process.success;
+        """
+        res = subprocess.run(
+            ["poly", "-q"],
+            input=sml_script,
+            text=True,
+            capture_output=True,
+            timeout=30,
+            cwd=REPO_DIR,
+        )
+        self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
+        self.assertIn("NBG_ORDINALS_VERIFIED_OK", res.stdout)
+
+    def test_obelisk_cli_verification(self):
+        theorems_to_verify = [
+            "proofEmptyIsOrdinal",
+            "proofSuccPreservesOrdinal",
+            "proofOrdinalElementIsOrdinal",
+            "proofOrdinalInterIsOrdinal",
+            "proofOrdinalUnionSetIsOrdinal",
+            "proofOrdinalTrichotomy",
+            "proofOrdClassTransitive",
+            "proofOrdClassElementsAreOrdinals",
+            "proofOrdClassInWellOrdered",
+            "proofBuraliFortiNotSet",
+            "proofBuraliFortiProperClass",
+            "proofOrdinalCases",
+            "proofTransfiniteInductionSchema",
+            "proofTransfiniteRecUniqueness",
+        ]
+        for thm in theorems_to_verify:
+            res = subprocess.run(
+                ["python3", os.path.join(REPO_DIR, "obelisk_cli.py"), "verify", thm],
+                capture_output=True,
+                text=True,
+                timeout=25,
+                cwd=REPO_DIR,
+            )
+            self.assertEqual(res.returncode, 0, f"CLI verification failed for {thm}:\n{res.stdout}\n{res.stderr}")
+            self.assertIn("subject reduction: PASS", res.stdout)
+
+    def test_obelisk_cli_catalog_listing(self):
+        res = subprocess.run(
+            ["python3", os.path.join(REPO_DIR, "obelisk_cli.py"), "list"],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            cwd=REPO_DIR,
+        )
+        self.assertEqual(res.returncode, 0, f"CLI list failed:\n{res.stdout}\n{res.stderr}")
+        self.assertIn("proofEmptyIsOrdinal", res.stdout)
+        self.assertIn("proofSuccPreservesOrdinal", res.stdout)
+        self.assertIn("proofOrdinalElementIsOrdinal", res.stdout)
+        self.assertIn("proofOrdinalInterIsOrdinal", res.stdout)
+        self.assertIn("proofOrdinalUnionSetIsOrdinal", res.stdout)
+        self.assertIn("proofOrdinalTrichotomy", res.stdout)
+        self.assertIn("proofOrdClassTransitive", res.stdout)
+        self.assertIn("proofBuraliFortiNotSet", res.stdout)
+        self.assertIn("proofBuraliFortiProperClass", res.stdout)
+        self.assertIn("proofOrdinalCases", res.stdout)
+        self.assertIn("proofTransfiniteInductionSchema", res.stdout)
+        self.assertIn("proofTransfiniteRecUniqueness", res.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

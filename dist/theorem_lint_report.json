@@ -1,7 +1,7 @@
 {
-  "scanned_files": 115,
-  "total_top_level_bindings": 2106,
-  "total_theorem_bindings": 218,
+  "scanned_files": 119,
+  "total_top_level_bindings": 2205,
+  "total_theorem_bindings": 312,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -40,140 +40,294 @@
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofRussellClassNotSet",
-      "line": 1964,
+      "line": 1969,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofEmptyClassNoElements",
-      "line": 1990,
+      "line": 1995,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofEmptySetSubclass",
-      "line": 1997,
+      "line": 2002,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofUniversalClassChar",
-      "line": 2010,
+      "line": 2015,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofBinInterComm",
-      "line": 2026,
+      "line": 2031,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofBinUnionComm",
-      "line": 2051,
+      "line": 2056,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofEqSym",
-      "line": 2078,
+      "line": 2083,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofEqTrans",
-      "line": 2091,
+      "line": 2096,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofQuantifierSwap",
-      "line": 2105,
+      "line": 2110,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofDunaevPairProjections",
-      "line": 2125,
+      "line": 2130,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofCantorDiagonal",
-      "line": 2135,
+      "line": 2140,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofSelfInSingleton",
-      "line": 2166,
+      "line": 2171,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofSelfInSucc",
-      "line": 2178,
+      "line": 2183,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofSubSucc",
-      "line": 2191,
+      "line": 2196,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofRussellProper",
-      "line": 2207,
+      "line": 2212,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofSubclassAntisym",
-      "line": 2242,
+      "line": 2247,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofEmptySetUnique",
-      "line": 2264,
+      "line": 2269,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofBinInterSubLeft",
-      "line": 2287,
+      "line": 2292,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofBinInterSubRight",
-      "line": 2303,
+      "line": 2308,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofBinUnionSubLeft",
-      "line": 2319,
+      "line": 2324,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_function_spaces.ML",
+      "structure": "NBGFunctionSpaces",
+      "name": "proofIdMapPairIntro",
+      "line": 121,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_function_spaces.ML",
+      "structure": "NBGFunctionSpaces",
+      "name": "proofIdMapPairElim",
+      "line": 147,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_function_spaces.ML",
+      "structure": "NBGFunctionSpaces",
+      "name": "proofIdMapRelBetween",
+      "line": 182,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_function_spaces.ML",
+      "structure": "NBGFunctionSpaces",
+      "name": "proofIdMapSingleValued",
+      "line": 198,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_function_spaces.ML",
+      "structure": "NBGFunctionSpaces",
+      "name": "proofIdMapInjective",
+      "line": 218,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_function_spaces.ML",
+      "structure": "NBGFunctionSpaces",
+      "name": "proofIdMapTotal",
+      "line": 240,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_function_spaces.ML",
+      "structure": "NBGFunctionSpaces",
+      "name": "proofIdMapSurjective",
+      "line": 262,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_function_spaces.ML",
+      "structure": "NBGFunctionSpaces",
+      "name": "proofIdMapIsClassMap",
+      "line": 283,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_function_spaces.ML",
+      "structure": "NBGFunctionSpaces",
+      "name": "proofIdMapIsClassBij",
+      "line": 299,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_function_spaces.ML",
+      "structure": "NBGFunctionSpaces",
+      "name": "proofMapApplyEq",
+      "line": 314,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_function_spaces.ML",
+      "structure": "NBGFunctionSpaces",
+      "name": "proofCompRelBetween",
+      "line": 330,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_function_spaces.ML",
+      "structure": "NBGFunctionSpaces",
+      "name": "proofCompSingleValued",
+      "line": 359,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_function_spaces.ML",
+      "structure": "NBGFunctionSpaces",
+      "name": "proofCompTotal",
+      "line": 397,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_function_spaces.ML",
+      "structure": "NBGFunctionSpaces",
+      "name": "proofCompIsClassMap",
+      "line": 439,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_function_spaces.ML",
+      "structure": "NBGFunctionSpaces",
+      "name": "proofCompPreservesInj",
+      "line": 476,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_function_spaces.ML",
+      "structure": "NBGFunctionSpaces",
+      "name": "proofCompPreservesSurj",
+      "line": 515,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_function_spaces.ML",
+      "structure": "NBGFunctionSpaces",
+      "name": "proofSingleValuedToInjectiveInv",
+      "line": 555,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_function_spaces.ML",
+      "structure": "NBGFunctionSpaces",
+      "name": "proofConverseRelBetween",
+      "line": 577,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_function_spaces.ML",
+      "structure": "NBGFunctionSpaces",
+      "name": "proofCompLeftInverseElim",
+      "line": 595,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_function_spaces.ML",
+      "structure": "NBGFunctionSpaces",
+      "name": "proofCompRightInverseElim",
+      "line": 620,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_function_spaces.ML",
+      "structure": "NBGFunctionSpaces",
+      "name": "proofCompLeftInverseIntro",
+      "line": 646,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_function_spaces.ML",
+      "structure": "NBGFunctionSpaces",
+      "name": "proofCompRightInverseIntro",
+      "line": 665,
       "is_theorem": true
     },
     {
@@ -261,6 +415,216 @@
       "is_theorem": true
     },
     {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofPartialOrderRelBetween",
+      "line": 331,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofPartialOrderRefl",
+      "line": 340,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofPartialOrderAntisym",
+      "line": 354,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofPartialOrderTrans",
+      "line": 369,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofStrictPartialOrderIrrefl",
+      "line": 384,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofStrictPartialOrderTrans",
+      "line": 399,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofStrictPartialOrderAsym",
+      "line": 414,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofLinearOrderIsPartialOrder",
+      "line": 433,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofLinearOrderTrichotomy",
+      "line": 442,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofChainTotality",
+      "line": 457,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofLinearOrderSubclassIsChain",
+      "line": 472,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofLeastIsMinimal",
+      "line": 501,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofGreatestIsMaximal",
+      "line": 525,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofLeastUnique",
+      "line": 549,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofGreatestUnique",
+      "line": 567,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofSupremumUnique",
+      "line": 585,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofInfimumUnique",
+      "line": 605,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofGreatestIsSupremum",
+      "line": 625,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofLeastIsInfimum",
+      "line": 650,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofStrictMinInSubclass",
+      "line": 679,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofStrictMinNotRel",
+      "line": 688,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofWellOrderIsStrictLinear",
+      "line": 703,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofWellOrderIsWellFounded",
+      "line": 712,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofWellOrderNonEmptyHasMin",
+      "line": 721,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofInitialSegmentMemberIntro",
+      "line": 736,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofInitialSegmentMemberElim",
+      "line": 758,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofInitialSegmentIsSubclass",
+      "line": 777,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofInitialSegmentDownwardClosed",
+      "line": 793,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofInitialSegmentIrreflSelf",
+      "line": 814,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_orders.ML",
+      "structure": "NBGOrders",
+      "name": "proofInitialSegmentMonotone",
+      "line": 832,
+      "is_theorem": true
+    },
+    {
       "file": "program/nbg_ordinal_properties.ML",
       "structure": "NBGOrdinalProperties",
       "name": "proofEmptyIsTransitive",
@@ -293,6 +657,104 @@
       "structure": "NBGOrdinalProperties",
       "name": "proofSuccPreservesTrans",
       "line": 58,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofEmptyIsOrdinal",
+      "line": 162,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofSuccPreservesOrdinal",
+      "line": 191,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdinalElementIsOrdinal",
+      "line": 327,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdinalInterIsOrdinal",
+      "line": 394,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdinalTrichotomy",
+      "line": 500,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdinalUnionSetIsOrdinal",
+      "line": 525,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdClassTransitive",
+      "line": 655,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdClassElementsAreOrdinals",
+      "line": 686,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdClassInWellOrdered",
+      "line": 701,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofBuraliFortiNotSet",
+      "line": 744,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofBuraliFortiProperClass",
+      "line": 761,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofOrdinalCases",
+      "line": 771,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofTransfiniteInductionSchema",
+      "line": 816,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_ordinals.ML",
+      "structure": "NBGOrdinals",
+      "name": "proofTransfiniteRecUniqueness",
+      "line": 841,
       "is_theorem": true
     },
     {
@@ -335,6 +797,202 @@
       "structure": "NBGPowerTheorems",
       "name": "proofEmptyInPower",
       "line": 84,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofEquivRelEndpoints",
+      "line": 171,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofEquivRefl",
+      "line": 186,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofEquivSym",
+      "line": 201,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofEquivTrans",
+      "line": 216,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofEquivClassMemberIntro",
+      "line": 232,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofEquivClassMemberElim",
+      "line": 254,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofEquivClassSelfMember",
+      "line": 273,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofEquivClassSubset",
+      "line": 289,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofEquivToClassSub",
+      "line": 308,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofEquivToClassEq",
+      "line": 330,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofClassEqToEquiv",
+      "line": 355,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofDisjointOrEqualWitness",
+      "line": 379,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofEquivClassInPower",
+      "line": 399,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofCanonProjPairIntro",
+      "line": 425,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofCanonProjPairElim",
+      "line": 450,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofCanonProjSingleValued",
+      "line": 487,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofCanonProjTotal",
+      "line": 508,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofCanonProjRelBetween",
+      "line": 544,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofCanonProjIsClassMap",
+      "line": 576,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofCanonProjIsClassSurj",
+      "line": 595,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofInducedMapPairIntro",
+      "line": 639,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofInducedMapPairElim",
+      "line": 671,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofInducedMapRelBetween",
+      "line": 723,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofInducedMapSingleValued",
+      "line": 767,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofInducedMapTotal",
+      "line": 815,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofInducedMapIsClassMap",
+      "line": 868,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofInducedMapFactorizationIntro",
+      "line": 893,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_quotients.ML",
+      "structure": "NBGQuotients",
+      "name": "proofInducedMapFactorizationElim",
+      "line": 919,
       "is_theorem": true
     },
     {
