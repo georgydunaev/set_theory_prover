@@ -1,0 +1,33 @@
+TKT-041: Mechanize Morse-Kelley Partial Orders, Linear Orders, and Chains
+Status: RESOLVED (Iteration 8 - STP Higher-Order Orders and Well-Foundations Specialist)
+
+Objective:
+Implement Morse-Kelley class order relations in program/nbg_orders.ML with constructive Curry-Howard proof terms for irreflexivity, antisymmetry, transitivity, partial orders (A, <=), strict partial orders (A, <), total/linear orders, and chains using Dunaev Tagged Ordered Pairs [u, v]_D.
+
+Acceptance Criteria:
+1. Define predicates and constructors in program/nbg_orders.ML:
+   - isIrreflexiveOn(A, R): forall x:Class. x in A -> [x, x]_D in R -> False
+   - isAntisymmetricRel(R): forall x:Class. forall y:Class. [x, y]_D in R -> [y, x]_D in R -> x = y
+   - isAsymmetricRel(R): forall x:Class. forall y:Class. [x, y]_D in R -> [y, x]_D in R -> False
+   - isPartialOrderOn(A, R): relation between A and A, reflexive on A, antisymmetric, and transitive:
+     isRelBetween(A, A, R) /\ isReflexiveOn(A, R) /\ isAntisymmetricRel(R) /\ isTransitiveRel(R)
+   - isStrictPartialOrderOn(A, R): relation between A and A, irreflexive on A, and transitive:
+     isRelBetween(A, A, R) /\ isIrreflexiveOn(A, R) /\ isTransitiveRel(R)
+   - isTotalRelOn(A, R): forall x:Class. forall y:Class. x in A -> y in A -> ([x, y]_D in R \/ [y, x]_D in R)
+   - isLinearOrderOn(A, R): isPartialOrderOn(A, R) /\ isTotalRelOn(A, R)
+   - isStrictTrichotomousOn(A, R): forall x:Class. forall y:Class. x in A -> y in A -> ([x, y]_D in R \/ (x = y \/ [y, x]_D in R))
+   - isStrictLinearOrderOn(A, R): isStrictPartialOrderOn(A, R) /\ isStrictTrichotomousOn(A, R)
+   - isChainIn(A, R, C): isSubclass(C, A) /\ forall x:Class. forall y:Class. x in C -> y in C -> ([x, y]_D in R \/ [y, x]_D in R)
+2. Mechanize constructive Curry-Howard proof terms in NBGCompiler.Expr under MK_Impredicative:
+   - proofPartialOrderRelBetween: forall A:Class. forall R:Class. isPartialOrderOn(A, R) -> isRelBetween(A, A, R)
+   - proofPartialOrderRefl: forall A:Class. forall R:Class. forall x:Class. isPartialOrderOn(A, R) -> x in A -> [x, x]_D in R
+   - proofPartialOrderAntisym: forall A:Class. forall R:Class. forall x:Class. forall y:Class. isPartialOrderOn(A, R) -> [x, y]_D in R -> [y, x]_D in R -> x = y
+   - proofPartialOrderTrans: forall A:Class. forall R:Class. forall x:Class. forall y:Class. forall z:Class. isPartialOrderOn(A, R) -> [x, y]_D in R -> [y, z]_D in R -> [x, z]_D in R
+   - proofStrictPartialOrderIrrefl: forall A:Class. forall R:Class. forall x:Class. isStrictPartialOrderOn(A, R) -> x in A -> [x, x]_D in R -> False
+   - proofStrictPartialOrderTrans: forall A:Class. forall R:Class. forall x:Class. forall y:Class. forall z:Class. isStrictPartialOrderOn(A, R) -> [x, y]_D in R -> [y, z]_D in R -> [x, z]_D in R
+   - proofStrictPartialOrderAsym: forall A:Class. forall R:Class. forall x:Class. forall y:Class. isStrictPartialOrderOn(A, R) -> [x, y]_D in R -> [y, x]_D in R -> False
+   - proofLinearOrderIsPartialOrder: forall A:Class. forall R:Class. isLinearOrderOn(A, R) -> isPartialOrderOn(A, R)
+   - proofLinearOrderTrichotomy: forall A:Class. forall R:Class. forall x:Class. forall y:Class. isLinearOrderOn(A, R) -> x in A -> y in A -> ([x, y]_D in R \/ [y, x]_D in R)
+   - proofChainTotality: forall A:Class. forall R:Class. forall C:Class. forall x:Class. forall y:Class. isChainIn(A, R, C) -> x in C -> y in C -> ([x, y]_D in R \/ [y, x]_D in R)
+   - proofLinearOrderSubclassIsChain: forall A:Class. forall R:Class. forall C:Class. isLinearOrderOn(A, R) -> isSubclass(C, A) -> isChainIn(A, R, C)
+3. Pure Standard ML'97 core subset compatible with CakeML and Poly/ML, zero raw non-ASCII UTF-8 bytes.

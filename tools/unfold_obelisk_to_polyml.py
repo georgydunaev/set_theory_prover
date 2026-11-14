@@ -56,6 +56,7 @@ ORDERED_MODULES = [
     "nbg_function_spaces.ML",
     "nbg_power_theorems.ML",
     "nbg_quotients.ML",
+    "nbg_orders.ML",
     "nbg_regularity.ML",
     "nbg_choice_theorems.ML",
     "nbg_limitation_of_size.ML",
