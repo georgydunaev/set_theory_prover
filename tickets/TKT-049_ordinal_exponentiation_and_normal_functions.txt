@@ -1,0 +1,43 @@
+TKT-049: Mechanize Ordinal Exponentiation, Normal Functions, and Veblen Fixed Point Lemma
+Status: OPEN (Iteration 10 - STP Higher-Order Ordinals and Transfinite Hierarchies Specialist)
+
+Objective:
+Mechanize ordinal exponentiation alpha^beta via transfinite recursion in Morse-Kelley class theory with Dunaev Tagged Ordered Pairs, formalize the general theory of normal functions on the class of ordinals Ord (strictly increasing and continuous class functions), prove that exponentiation with base alpha >= 2 is a normal function, and mechanize the Veblen Fixed Point Lemma establishing the existence of arbitrarily large fixed points for any normal function.
+
+Background & Formal Framework:
+In Morse-Kelley class theory, ordinal exponentiation mkOrdExp(alpha, beta) is defined for ordinals alpha, beta by transfinite recursion on beta:
+  - Base clause: alpha^0 = 1
+  - Successor clause: alpha^(Succ(beta)) = (alpha^beta) * alpha
+  - Limit clause: for limit ordinal lambda, alpha^lambda = Union { alpha^gamma | gamma in lambda } (for alpha >= 2).
+A class function F on the class of ordinals mkOrdClass is called a normal function if:
+  1. F is strictly increasing on Ord: alpha in beta implies appClassMap(F, alpha) in appClassMap(F, beta).
+  2. F is continuous at limit ordinals: for any limit ordinal lambda, appClassMap(F, lambda) = U (mkImage(F, lambda)).
+Every normal function satisfies gamma <= F(gamma) for all ordinals gamma.
+Veblen Fixed Point Lemma: Every normal function F on Ord has arbitrarily large fixed points. That is, for any ordinal alpha, there exists an ordinal gamma >= alpha such that appClassMap(F, gamma) = gamma. The minimal such fixed point is constructed as the supremum / union of the transfinite sequence alpha, F(alpha), F(F(alpha)), ... of length omega.
+
+Acceptance Criteria:
+1. Define predicates and constructors in program/nbg_ordinals.ML:
+   - mkOrdExpStep(alpha, f): step function for transfinite recursion on beta.
+   - mkOrdExp(alpha, beta): ordinal power alpha^beta.
+   - mkOrdExpCurried(alpha): class function mapping beta to alpha^beta.
+   - isClassFunctionOnOrd(F): class function whose domain is mkOrdClass and range is subclass of mkOrdClass.
+   - isStrictlyIncreasingOnOrd(F): forall alpha, beta:Class. isOrdinal(alpha) -> isOrdinal(beta) -> alpha in beta -> appClassMap(F, alpha) in appClassMap(F, beta).
+   - isContinuousOnOrd(F): forall lambda:Class. isLimitOrd(lambda) -> appClassMap(F, lambda) = U (mkImage(F, lambda)).
+   - isNormalFunction(F): isStrictlyIncreasingOnOrd(F) /\ isContinuousOnOrd(F).
+   - isFixedPoint(F, gamma): isOrdinal(gamma) /\ appClassMap(F, gamma) = gamma.
+2. Mechanize constructive Curry-Howard theorems under MK_Impredicative in NBGCompiler.Expr:
+   - proofOrdExpZeroRight: forall alpha:Class. isOrdinal(alpha) -> mkOrdExp(alpha, 0) = 1
+   - proofOrdExpSuccRight: forall alpha:Class. forall beta:Class. isOrdinal(alpha) -> isOrdinal(beta) -> mkOrdExp(alpha, Succ(beta)) = mkOrdMul(mkOrdExp(alpha, beta), alpha)
+   - proofOrdExpLimitRight: forall alpha:Class. forall lambda:Class. isOrdinal(alpha) -> isLimitOrd(lambda) -> 1 in alpha -> mkOrdExp(alpha, lambda) = U (mkImage(mkOrdExpCurried(alpha), lambda))
+   - proofOrdExpIsOrdinal: forall alpha:Class. forall beta:Class. isOrdinal(alpha) -> isOrdinal(beta) -> isOrdinal(mkOrdExp(alpha, beta))
+   - proofOrdExpAddExponent: forall alpha:Class. forall beta:Class. forall gamma:Class. isOrdinal(alpha) -> isOrdinal(beta) -> isOrdinal(gamma) -> mkOrdExp(alpha, mkOrdAdd(beta, gamma)) = mkOrdMul(mkOrdExp(alpha, beta), mkOrdExp(alpha, gamma))
+   - proofOrdExpMulExponent: forall alpha:Class. forall beta:Class. forall gamma:Class. isOrdinal(alpha) -> isOrdinal(beta) -> isOrdinal(gamma) -> mkOrdExp(alpha, mkOrdMul(beta, gamma)) = mkOrdExp(mkOrdExp(alpha, beta), gamma)
+   - proofOrdExpNormal: forall alpha:Class. isOrdinal(alpha) -> 1 in alpha -> isNormalFunction(mkOrdExpCurried(alpha))
+   - proofNormalFunctionMonotone: forall F:Class. isNormalFunction(F) -> forall alpha:Class. isOrdinal(alpha) -> (alpha in appClassMap(F, alpha) \/ alpha = appClassMap(F, alpha))
+   - proofNormalFunctionFixedPoint: forall F:Class. isNormalFunction(F) -> forall alpha:Class. isOrdinal(alpha) -> exists gamma:Class. isOrdinal(gamma) /\ (alpha in gamma \/ alpha = gamma) /\ isFixedPoint(F, gamma)
+3. Quality, Standards & Compatibility Constraints:
+   - Zero emojis in all documentation, titles, comments, and code.
+   - No arrows (such as ->) in titles or link names.
+   - Compatible with CakeML (v2000+) and Poly/ML (v5.7.1+) under pure SML'97 core subset.
+   - Zero raw non-ASCII UTF-8 bytes in SML string literals (use ASCII escapes if needed).
+   - Integration into obelisk_cli.py catalog and automated test suite in tests/test_nbg_ordinals.py.

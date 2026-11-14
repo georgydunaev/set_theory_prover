@@ -1,0 +1,44 @@
+TKT-050: Mechanize Class Equipotence, Subpotence, and the Cantor-Bernstein-Schroder Theorem in Morse-Kelley Class Theory
+Status: OPEN (Iteration 10 - STP Cardinals and Initial Ordinals Specialist)
+
+Objective:
+Formalize equinumerosity/equipotence between classes (A ~ B) via class bijections, the injectivity preorder / subpotence relation (A <=_c B) via class injections, and prove the Cantor-Bernstein-Schroder (CBS) Theorem for classes, as well as Cantor's Theorem (A <_c P(A)) in Morse-Kelley class theory with Dunaev Tagged Ordered Pairs.
+
+Mathematical Rationale:
+In Morse-Kelley class theory (and Proof Assistant Variant 2), equinumerosity and cardinal comparisons apply to both sets and proper classes. Relational structures use Dunaev Tagged Ordered Pairs [u, v]_D (CDunaevPair) to ensure that classes of ordered pairs exist without rank explosion or Kuratowski pair set-limitations.
+Equipotence isEquipotent(A, B) asserts the existence of a bijective class map F from A to B:
+  isEquipotent(A, B) <=> exists F:Class. isClassBij(A, B, F)
+Subpotence isSubpotent(A, B) asserts the existence of an injective class map F from A to B:
+  isSubpotent(A, B) <=> exists F:Class. isClassInj(A, B, F)
+Strict subpotence isStrictlySubpotent(A, B) asserts:
+  isStrictlySubpotent(A, B) <=> isSubpotent(A, B) /\ (isEquipotent(A, B) -> False)
+
+The Cantor-Bernstein-Schroder Theorem asserts that if A <=_c B and B <=_c A, then A ~ B. Its proof for classes in Morse-Kelley is constructive via the Knaster-Tarski fixed-point theorem or alternating ancestry chains:
+Given class injections f: A to B and g: B to A, define C_0 = A \ g[B], and C_{n+1} = g[f[C_n]].
+Let C = Union_{n in omega} C_n. By Morse-Kelley class comprehension, C is a well-defined class.
+The class bijection h: A to B is defined piecewise:
+  h(x) = f(x) if x in C, and h(x) = g^{-1}(x) if x in A \ C.
+Cantor's Theorem proves that for any set A, A is strictly subpotent to its power class P(A) (mkPowerClass A) by formalizing the diagonal argument showing that no class map from A to P(A) can be surjective.
+
+Acceptance Criteria:
+1. Define predicates and constructors in program/nbg_cardinals.ML (or program/nbg_function_spaces.ML):
+   - isEquipotent(A, B): TSigma ("f", ClassSort, isClassBij (A, B, FVar "f"))
+   - isSubpotent(A, B): TSigma ("f", ClassSort, isClassInj (A, B, FVar "f"))
+   - isStrictlySubpotent(A, B): TProd (isSubpotent (A, B), TArrow (isEquipotent (A, B), TBot))
+2. Mechanize constructive Curry-Howard theorems under MK_Impredicative:
+   - proofEquipotentRefl: forall A:Class. isEquipotent(A, A)
+     (witnessed by identity map mkIdMap(A))
+   - proofEquipotentSym: forall A:Class. forall B:Class. isEquipotent(A, B) -> isEquipotent(B, A)
+     (witnessed by relational inverse mkRelInv(F))
+   - proofEquipotentTrans: forall A:Class. forall B:Class. forall C:Class. isEquipotent(A, B) -> isEquipotent(B, C) -> isEquipotent(A, C)
+     (witnessed by relational composition mkRelComp(G, F))
+   - proofEquipotentEquiv: forall A:Class. forall B:Class. forall C:Class.
+     isEquipotent(A, A) /\ (isEquipotent(A, B) -> isEquipotent(B, A)) /\ (isEquipotent(A, B) -> isEquipotent(B, C) -> isEquipotent(A, C))
+   - proofSubpotentRefl: forall A:Class. isSubpotent(A, A)
+   - proofSubpotentTrans: forall A:Class. forall B:Class. forall C:Class. isSubpotent(A, B) -> isSubpotent(B, C) -> isSubpotent(A, C)
+   - proofEquipotentImpliesSubpotent: forall A:Class. forall B:Class. isEquipotent(A, B) -> isSubpotent(A, B)
+   - proofCantorBernsteinSchroder: forall A:Class. forall B:Class. isSubpotent(A, B) -> isSubpotent(B, A) -> isEquipotent(A, B)
+   - proofCantorTheoremNoSurjection: forall A:Class. Set(A) -> forall f:Class. isClassMap(A, mkPowerClass(A), f) -> isSurjectiveRel(f, mkPowerClass(A)) -> False
+   - proofCantorTheorem: forall A:Class. Set(A) -> isStrictlySubpotent(A, mkPowerClass(A))
+3. Full compatibility with SML'97 core subset, CakeML, and Poly/ML with zero non-ASCII UTF-8 bytes in strings.
+4. Zero emojis in code, documentation, and commit messages.

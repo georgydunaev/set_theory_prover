@@ -1,0 +1,39 @@
+TKT-052: Mechanize Hartogs Function Without Choice and the Aleph Hierarchy via Transfinite Recursion
+Status: OPEN (Iteration 10 - STP Cardinals and Initial Ordinals Specialist)
+
+Objective:
+Mechanize Hartogs' function / Hartogs' number for arbitrary sets/classes without the Axiom of Choice, and define the Aleph hierarchy (Aleph_alpha) via transfinite recursion on Ord in Morse-Kelley class theory.
+
+Mathematical Rationale:
+Without the Axiom of Choice (AC), an arbitrary set A cannot necessarily be well-ordered, and cardinal comparability (A <=_c B \/ B <=_c A) does not generally hold. However, Hartogs' Theorem (1915) provides an effective choice-free construction: for any set A, there exists an initial ordinal H(A) that cannot be injected into A.
+In Morse-Kelley class theory, the Hartogs number of A is formalized as the class of all ordinals that inject into A:
+  mkHartogs(A) = { alpha | isOrdinal(alpha) /\ isSubpotent(alpha, A) }
+By transitivity of ordinals and restriction of class injections, mkHartogs(A) is downward-closed in Ord. By Hartogs' lemma, it is bounded by the isomorphism classes of well-orderings on subsets of A. Thus mkHartogs(A) is a set ordinal, and furthermore an initial ordinal strictly greater than any ordinal injecting into A:
+  isOrdinal(mkHartogs(A)) /\ isInitialOrdinal(mkHartogs(A)) /\ (isSubpotent(mkHartogs(A), A) -> False)
+
+Using Hartogs' function, the Aleph hierarchy is mechanized via the transfinite recursion operator on Ord (TKT-046):
+  - Base step: Aleph(0) = omega
+  - Successor step: Aleph(Succ(alpha)) = mkHartogs(Aleph(alpha))
+  - Limit step: Aleph(lambda) = Union_{beta in lambda} Aleph(beta)
+This produces a strictly increasing sequence of infinite initial ordinals indexed by ordinals:
+  alpha in beta -> Aleph(alpha) in Aleph(beta).
+
+Acceptance Criteria:
+1. Define predicates and constructors in program/nbg_cardinals.ML (or program/nbg_ordinals.ML):
+   - mkHartogs(A): CKappa ("alpha", TProd (isOrdinal (FVar "alpha"), isSubpotent (FVar "alpha", A)))
+   - isHartogsMember(alpha, A): TIn (alpha, mkHartogs A)
+   - mkAlephStepGenerator: class function specifying the 3-case transfinite recursion step (0 to omega, Succ(a) to mkHartogs(a), Limit(l) to Union of predecessors)
+   - mkAleph(alpha): mkMapApply (mkTransfiniteRec mkAlephStepGenerator, alpha)
+2. Mechanize constructive Curry-Howard theorems under MK_Impredicative:
+   - proofHartogsIsOrdinal: forall A:Class. Set(A) -> isOrdinal(mkHartogs(A))
+   - proofHartogsIsInitialOrdinal: forall A:Class. Set(A) -> isInitialOrdinal(mkHartogs(A))
+   - proofHartogsWellOrdered: forall A:Class. Set(A) -> isOrdinal(mkHartogs(A)) /\ isInitialOrdinal(mkHartogs(A))
+   - proofHartogsNotSubpotent: forall A:Class. Set(A) -> isSubpotent(mkHartogs(A), A) -> False
+   - proofHartogsLeastUpperBound: forall A:Class. forall alpha:Class. Set(A) -> isOrdinal(alpha) -> isSubpotent(alpha, A) -> alpha in mkHartogs(A)
+   - proofAlephZero: mkAleph(0) = mkOmegaClass
+   - proofAlephSucc: forall alpha:Class. isOrdinal(alpha) -> mkAleph(Succ(alpha)) = mkHartogs(mkAleph(alpha))
+   - proofAlephIsCardinal: forall alpha:Class. isOrdinal(alpha) -> isInitialOrdinal(mkAleph(alpha))
+   - proofAlephStrictlyIncreasing: forall alpha:Class. forall beta:Class. isOrdinal(alpha) -> isOrdinal(beta) -> alpha in beta -> mkAleph(alpha) in mkAleph(beta)
+   - proofAlephStrictlySubpotent: forall alpha:Class. forall beta:Class. isOrdinal(alpha) -> isOrdinal(beta) -> alpha in beta -> isStrictlySubpotent(mkAleph(alpha), mkAleph(beta))
+3. Full compatibility with SML'97 core subset, CakeML, and Poly/ML with zero non-ASCII UTF-8 bytes in strings.
+4. Zero emojis in code, documentation, and commit messages.
