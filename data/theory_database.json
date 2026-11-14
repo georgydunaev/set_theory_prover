@@ -556,7 +556,7 @@
           "syntax_latex": "",
           "syntax_link": null,
           "status": "Verified",
-          "notes": "Layered axiomatization: Section 2 axiomatizes pure MKTD1 Predicate Logic over sort Class prior to Section 3 (Class Comprehension). In multi-sorted / inclusive predicate logic (where some sorts like Nonstored / Void are uninhabited), 2.01 explicitly postulates that the sort Class is inhabited so (∀(K : Class) φ) → (∃(K : Class) φ) holds in pure predicate logic; once Section 3's Class Comprehension Axiom (3.01) is added, 2.01 becomes derivable (witnessed by ∅).",
+          "notes": "Layered axiomatization: Section 2 axiomatizes pure First-Order Predicate Logic over sort Class prior to Section 3 (Class Comprehension). In multi-sorted / inclusive predicate logic (where some sorts like Nonstored / Void are uninhabited), 2.01 explicitly postulates that the sort Class is inhabited so (∀(K : Class) φ) → (∃(K : Class) φ) holds in pure predicate logic; once Section 3's Class Comprehension Axiom (3.01) is added, 2.01 becomes derivable (witnessed by ∅).",
           "sml_kernel_id": "2.01",
           "sml_source": "program/types/foundations.ML (2.01: Discourse domain is non-empty)",
           "sml_name": "Discourse domain is non-empty",
@@ -1217,7 +1217,7 @@
           "syntax_link": "metatheory.html#ord-induction",
           "status": "Verified",
           "program": "epsilon_induction_thm (foundations.ML, SML ID 3.71) / PEpsIndAx_prf (newchecker.ML)",
-          "notes": "Transfinite ∈-induction in both its MKTD1 class form ∀(K, A : Class) ((Tr(K) ∧ ((K ∩ 𝒫(A)) ⊆ A)) → (K ⊆ A)) (exported from the SML kernel as epsilon_induction_thm, SML ID 3.71: for any transitive class K—in particular K = On—if every element of K whose members lie in A also lies in A, then K ⊆ A) and its schematic formula form over A = {x ∈ On | φ(x)} (PEpsIndAx_prf in newchecker.ML, with syntactic side condition Fresh(v_y, v_x) ∧ NFV(v_y, φ(x))). Derived in Morse–Kelley from the Regularity / Foundation Axiom (3.12 / SML ID 3.14).",
+          "notes": "Transfinite ∈-induction in both its first-order class form ∀(K, A : Class) ((Tr(K) ∧ ((K ∩ 𝒫(A)) ⊆ A)) → (K ⊆ A)) (exported from the SML kernel as epsilon_induction_thm, SML ID 3.71: for any transitive class K—in particular K = On—if every element of K whose members lie in A also lies in A, then K ⊆ A) and its schematic formula form over A = {x ∈ On | φ(x)} (PEpsIndAx_prf in newchecker.ML, with syntactic side condition Fresh(v_y, v_x) ∧ NFV(v_y, φ(x))). Derived in Morse–Kelley from the Regularity / Foundation Axiom (3.12 / SML ID 3.14).",
           "sml_kernel_id": "3.71",
           "sml_source": "program/types/foundations.ML (3.71: General form of the induction principle on a transitive class)",
           "sml_name": "General form of the induction principle on a transitive class",
@@ -2006,7 +2006,7 @@
           "sml_kernel_id": "3.39",
           "status": "Verified",
           "program": "pi_predicate_model_def_entry (types/foundations.ML, 3.39) / thm_84_pi_model_elim (verified_theorems.ML) / pi_dependent_product_elim (.nbg)",
-          "notes": "Foundations ch. 130 (Classes as Types — Dependent Product Π, lines 949–1086 of 130_classes_as_types.tex): provides two complementary models depending on whether the domain A = Dom(B) is a proper class or a set. (1) Model 1 — Conglomerate / Typing Predicate (f : ΠB) (general class domain Dom(B), pi_predicate_model_def_entry, 3.39 in foundations.ML): when Dom(B) is a proper class (such as V or On), a section f with Dom(f) = Dom(B) is itself a proper class and cannot be an element of a class comprehension { f | ... }; instead, (f : ΠB) is defined directly as the MKTD1 predicate isFamily(f) ∧ (Dom(f) = Dom(B)) ∧ ∀(x ∈ Dom(B)) (f(x) ∈ B(x)). (2) Model 2 — Class of Set Sections ΠB (when isSet(Dom(B)) holds): when the domain A = Dom(B) is a set, every section f ⊆ ΣB with Dom(f) = A is a set (by Replacement and Union), so the class comprehension ΠB = { f ∈ 𝒫(ΣB) | isFunction(f) ∧ (Dom(f) = Dom(B)) ∧ ∀(x ∈ Dom(B)) (f(x) ∈ B(x)) } collects all dependent functions.",
+          "notes": "Foundations ch. 130 (Classes as Types — Dependent Product Π, lines 949–1086 of 130_classes_as_types.tex): provides two complementary models depending on whether the domain A = Dom(B) is a proper class or a set. (1) Model 1 — Conglomerate / Typing Predicate (f : ΠB) (general class domain Dom(B), pi_predicate_model_def_entry, 3.39 in foundations.ML): when Dom(B) is a proper class (such as V or On), a section f with Dom(f) = Dom(B) is itself a proper class and cannot be an element of a class comprehension { f | ... }; instead, (f : ΠB) is defined directly as the first-order predicate isFamily(f) ∧ (Dom(f) = Dom(B)) ∧ ∀(x ∈ Dom(B)) (f(x) ∈ B(x)). (2) Model 2 — Class of Set Sections ΠB (when isSet(Dom(B)) holds): when the domain A = Dom(B) is a set, every section f ⊆ ΣB with Dom(f) = A is a set (by Replacement and Union), so the class comprehension ΠB = { f ∈ 𝒫(ΣB) | isFunction(f) ∧ (Dom(f) = Dom(B)) ∧ ∀(x ∈ Dom(B)) (f(x) ∈ B(x)) } collects all dependent functions.",
           "sml_source": "program/types/foundations.ML (3.39: “Dependent Product (Pi-Type)” predicate and section model)",
           "sml_name": "“Dependent Product (Pi-Type)” predicate and section model",
           "sml_math_untyped": "(∀(B:Class)∀(f:Class)(((B family)∧((f family)∧(Dom(f)=Dom(B))))→∀(x:Class)((x∈Dom(B))→(f(x)∈B(x)))))",
@@ -5666,5 +5666,5 @@
       "stmt_latex": ""
     }
   ],
-  "_generated_comment": "AUTO-GENERATED FILE — DO NOT EDIT MANUALLY. Generated by /botworkspace/tools/build_theory_database.py from /ramdisk/set_theory_prover/data/sml_kernel_export.json (/ramdisk/set_theory_prover/program/types/foundations.ML, /ramdisk/set_theory_prover/program/types/entries.ML, and /ramdisk/set_theory_prover/program/verified_theorems.ML). Regenerate via: poly -q --use /ramdisk/set_theory_prover/program/export_theory_db.ML && python3 /botworkspace/tools/build_theory_database.py"
+  "_generated_comment": "AUTO-GENERATED FILE — DO NOT EDIT MANUALLY. Generated by /botworkspace/tools/build_theory_database.py from /hostramdisk/set_theory_prover/data/sml_kernel_export.json (/hostramdisk/set_theory_prover/program/types/foundations.ML, /hostramdisk/set_theory_prover/program/types/entries.ML, and /hostramdisk/set_theory_prover/program/verified_theorems.ML). Regenerate via: poly -q --use /hostramdisk/set_theory_prover/program/export_theory_db.ML && python3 /botworkspace/tools/build_theory_database.py"
 }

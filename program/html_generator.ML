@@ -2550,7 +2550,7 @@ fun make_html_head (page_title: string, rel_root: string) =
 "                   set_theory_prover/program/types/foundations.ML,\n" ^
 "                   set_theory_prover/program/types/entries.ML\n" ^
 "     Generator:    set_theory_prover/program/html_generator.ML\n" ^
-"     Regenerate:   cd /ramdisk/set_theory_prover/program && poly -q --use html_generator.ML\n" ^
+"     Regenerate:   cd /hostramdisk/set_theory_prover/program && poly -q --use html_generator.ML\n" ^
 "-->\n" ^
 "<!DOCTYPE html>\n" ^
 "<html lang=\"en\">\n" ^
@@ -3577,7 +3577,7 @@ val _ =
           "# AUTO-GENERATED MIRROR OF set_theory_prover/NOTATION.txt -- DO NOT EDIT DIRECTLY.\n" ^
           "# Source: set_theory_prover/NOTATION.txt\n" ^
           "# Generator: set_theory_prover/program/html_generator.ML\n" ^
-          "# Regenerate: cd /ramdisk/set_theory_prover/program && poly -q --use html_generator.ML\n\n"
+          "# Regenerate: cd /hostramdisk/set_theory_prover/program && poly -q --use html_generator.ML\n\n"
       in
         if notation_src <> "" then write_both "notation.txt" (notation_hdr ^ notation_src) else ()
       end

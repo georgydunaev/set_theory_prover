@@ -988,7 +988,7 @@ val _ =
       "                   set_theory_prover/program/dependent_typechecker.ML,\n" ^
       "                   set_theory_prover/program/verified_theorems.ML\n" ^
       "     Generator:    set_theory_prover/program/nbg_html_generator.ML\n" ^
-      "     Regenerate:   cd /ramdisk/set_theory_prover/program && poly -q --use nbg_html_generator.ML\n" ^
+      "     Regenerate:   cd /hostramdisk/set_theory_prover/program && poly -q --use nbg_html_generator.ML\n" ^
       "-->\n" ^
       "<!DOCTYPE html>\n" ^
       "<html lang=\"en\">\n" ^

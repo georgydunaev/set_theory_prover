@@ -1,16 +1,16 @@
 (**
 
 Q: What is a consistency strength of the theory F?
-A: It is quite strong: (in the second inequality: < or ≤ ?)
-1) strength(ZFC) < strength(MK) ≤ strength(ZFC + one universe)
-2) T = MK ∪ {axGroth}  
+A: It is quite strong: (in the second inequality: < or <= ?)
+1) strength(ZFC) < strength(MK) <= strength(ZFC + one universe)
+2) T = MK U {axGroth}  
 3) using HOL implies addition of countable amount of universes
 
   ordstrength(T) = 
-= ordstrength( MK ∪ {axGroth))
-≤ ordstrength( MK ∪ {axGroth))
-≤ ordstrength(ZFC ∪ {axGroth)) + 1
-≤ (ordstrength(ZFC) + ω) + 1
+= ordstrength( MK U {axGroth))
+<= ordstrength( MK U {axGroth))
+<= ordstrength(ZFC U {axGroth)) + 1
+<= (ordstrength(ZFC) + omega) + 1
 
 cardstrength(T) = | ordstrength(T)|
     strength(T) =  cardstrength(T)
@@ -1361,8 +1361,8 @@ and
 (***
 DO NOT USE THIS:
 (
-Переменная должна быть тоже выражением, для выразительности.
-НЕ ДОЛЖНА.
+Variable must also be an expression, for expressiveness.
+SHOULD NOT.
 )
 ***)
   TyVariable_WEXPRESSION(*_old*) =
@@ -1384,7 +1384,7 @@ and
   *)
   'a_expre sion = (** Type that adds variables and delayed computations. **)
   (** Constructor "EVar":
-  Variable: (EVar "х") represents (x:'a expression)
+  Variable: (EVar "x") represents (x:'a expression)
   **)
     EVar    of Variable_t(* Variables for expressions! (not for 'a). NO! for 'a*)
 (**
@@ -1839,7 +1839,7 @@ But there is no need in this option anymore.
 (**
 Notation types:
 ===============
- Prefix: ⋂ _ , ...
+ Prefix: \Inter _ , ...
  Suffix: (_ + _), ...
 Postfix: (F family)
 
@@ -1857,7 +1857,7 @@ Which groups DON'T need "(...)" outside of them:
 1) Variables,
 2) Constants,
 3) Prefix predicate symbols "Tr(X)",
-4) Prefix functional symbols "⋂X",
+4) Prefix functional symbols "\Inter X",
 5) ...
 (Which group is for "F(X)"?)
 
@@ -2869,7 +2869,7 @@ A type of expressions which meaning is at most of class size.
 Therefore the abstract "Large.Obj" is of a conglomerate size.
 
 (**
-Foundational Morse–Kelley Semantics (User Directive):
+Foundational Morse-Kelley Semantics (User Directive):
 =====================================================
 There is NO uninterpreted colon (":") relation in the object theory or metatheory.
 Everything has genuine set/class-theoretic semantics:

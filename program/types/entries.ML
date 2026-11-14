@@ -1619,7 +1619,7 @@ fun read_entry_order_file (fname: string) : string list =
       "types/" ^ fname,
       "program/types/" ^ fname,
       "../program/types/" ^ fname,
-      "/ramdisk/set_theory_prover/program/types/" ^ fname,
+      "/hostramdisk/set_theory_prover/program/types/" ^ fname,
       "/botworkspace/set_theory_prover/program/types/" ^ fname
     ]
     fun try_open [] = raise Fail ("Cannot open entry order file: " ^ fname)
