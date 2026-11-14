@@ -15,11 +15,11 @@ import os
 from typing import List, Tuple, Optional
 
 sys.path.insert(0, os.path.dirname(__file__))
-from first_order_unification import Term, Var, Const, Fn
+from MKTD1_unification import Term, Var, Const, Fn
 from clause_subsumption import Literal, Clause
 
 def term_to_tptp(t: Term) -> str:
-    """Converts a first-order term to TPTP format."""
+    """Converts a MKTD1 term to TPTP format."""
     if isinstance(t, Var):
         # In TPTP, variables must start with an uppercase letter
         name = t.name.upper()

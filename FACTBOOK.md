@@ -111,7 +111,7 @@ There is a strict, non-interchangeable distinction between:
     1. **Logical Frameworks**: `MKTD1-framework`, `MKTD2-framework`
     2. **Proof Assistant Versions / Systems / Provers**: `MKTD1-prover` / `MKTD1-system`, `MKTD2-prover` / `MKTD2-system`
     3. **Theories**: `MKTD1-theory`, `MKTD2-theory`
-  - Informal or vague terms like `"first_order"` are strictly prohibited.
+  - Informal or vague terms like `"MKTD1"` are strictly prohibited.
   1. **`MKTD1` (Theory 1 / System 1 / Framework 1)**: The **MKTD1 Axiomatic Sequent Calculus Theory** of Morse-Kelley + Tarski + Dunaev.
      - Primitive judgment: classical sequent derivability `Γ ⊢ φ` (`Stmt = Ctx ⊢ Fm`).
      - Distinct stratified sorts: `Class.Expression` (terms), `Truth.Expression` (formulas), `Stmt.Expression` (sequents), and `Prf` (derivations).

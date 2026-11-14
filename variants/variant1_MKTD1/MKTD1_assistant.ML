@@ -1,6 +1,6 @@
 (**
-  set_theory_prover/variants/variant1_first_order/first_order_assistant.ML
-  Executable Entry Point for Variant 1: The 1st-Order NBG/MK Proof Assistant
+  set_theory_prover/variants/variant1_MKTD1/MKTD1_assistant.ML
+  Executable Entry Point for Variant 1: The MKTD1-prover
   with Enriched Types (Fm, Ctx, Theory, Stmt, Prf, Class, Set, Bool),
   Decoupled Operators (Enc, Dec, Emb vs <|...|> and [|...|]),
   Dual Semantics of typetheory.ML, 7-Part Option B Theorem Anatomy,

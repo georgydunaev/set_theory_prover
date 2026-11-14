@@ -1,4 +1,4 @@
-TKT-543: Web docs tutorial 03 first order quantification
+TKT-543: Web docs tutorial 03 MKTD1 quantification
 ================================================================================
 Metadata:
   Project:     set_theory_prover

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-set_theory_prover/tools/first_order_unification.py
-Robinson's First-Order Unification Algorithm with Occurs Check.
-Computes the Most General Unifier (MGU) for first-order terms.
+set_theory_prover/tools/MKTD1_unification.py
+Robinson's MKTD1 Unification Algorithm with Occurs Check.
+Computes the Most General Unifier (MGU) for MKTD1 terms.
 Essential for automated theorem proving tactics and resolution.
 """
 

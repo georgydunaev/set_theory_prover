@@ -1,4 +1,4 @@
-TKT-585: Foundations monograph curry howard for first order set theory
+TKT-585: Foundations monograph curry howard for MKTD1 set theory
 ================================================================================
 Metadata:
   Project:     set_theory_prover

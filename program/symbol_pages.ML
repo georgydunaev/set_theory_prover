@@ -151,7 +151,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<ul>" ^
    "<li><strong>Semantic Evaluation Law</strong>: Evaluating an embedded constant/parameter expression under any assignment <code>\207\129</code> returns the corresponding semantic object: <code>Val_\207\129(Emb(X)) = X</code>.</li>" ^
    "<li><strong>Substitution into Quoted Formulas</strong>: Allows parameterizing quoted formulas by represented expressions via <code>\226\128\185 \240\157\155\130(\226\159\168Emb(X)\226\159\169) \226\128\186</code>.</li>" ^
-   "<li><strong>Variant 1 (MKTD1) \226\134\170 Variant 2 (MKTD2) Bridge</strong>: Also denotes the structure-preserving embedding of Variant 1 (MKTD1) first-order derivations into Variant 2 (MKTD2) higher-order proof terms.</li>" ^
+   "<li><strong>Variant 1 (MKTD1) \226\134\170 Variant 2 (MKTD2) Bridge</strong>: Also denotes the structure-preserving embedding of Variant 1 (MKTD1) MKTD1 derivations into Variant 2 (MKTD2) higher-order proof terms.</li>" ^
    "</ul>",
    "\226\136\128(X:Class). (Val_\207\129(Emb(X)) = X)",
    [("enc.html", "Syntactic Encoding Operator Enc"),
@@ -206,7 +206,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Default Universe Type of Classes (Constant True Predicate on Classes)",
    "Foundational Types &amp; Sorts",
    "Type  (Conglomerate / Predicate on Classes)",
-   "The default domain type in <strong>MKTD1 (Variant 1)</strong> and <strong>MKTD2 (Variant 2)</strong>: every first-order object term is interpreted as a <code>Class</code>, and <code>Class</code> as a type is the constant-true conglomerate predicate.",
+   "The default domain type in <strong>MKTD1 (Variant 1)</strong> and <strong>MKTD2 (Variant 2)</strong>: every MKTD1 object term is interpreted as a <code>Class</code>, and <code>Class</code> as a type is the constant-true conglomerate predicate.",
    "<p><strong>Core Foundational Semantics of <code>Class</code> (Directives 1&ndash;3 &amp; 8):</strong></p>" ^
    "<ul>" ^
    "<li><strong>Terms are Classes; Conglomerates are Types</strong>: Unlike standard set-theoretic type theories where terms are sets and classes are types, in Obelisk &mdash; <strong>MKTD1 (Variant 1)</strong> and <strong>MKTD2 (Variant 2)</strong> &mdash; <em>terms are interpreted as classes</em>, and <em>types are interpreted as conglomerates</em> (predicates on the conglomerate of all classes).</li>" ^
@@ -230,7 +230,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<p><strong>Strict Distinction Between Typing <code>:</code> / <code>@</code> and Membership <code>\226\136\136</code>:</strong></p>" ^
    "<ul>" ^
    "<li><strong>Typing <code>(x : T)</code> and Stored-Type Judgment <code>[x @ T]</code></strong>: Indicates that <code>x</code> has type <code>T</code> (where <code>T</code> is a conglomerate / predicate on classes or a syntactic sort such as <code>Class</code>, <code>Prop</code>, <code>Bool</code>, <code>Type</code>, <code>Fm</code>). In SML kernel AST printing, stored types are annotated via <code>[x @ T]</code>. Writing <code>x \226\136\136 Class</code> or <code>A \226\136\136 Prop</code> is a grammatical and foundational error and is strictly forbidden.</li>" ^
-   "<li><strong>Class Membership <code>(x \226\136\136 Y)</code></strong>: The binary first-order relation between two classes <code>x : Class</code> and <code>Y : Class</code>. If <code>x \226\136\136 Y</code> holds, then <code>x</code> is necessarily a set (<code>Set(x)</code>, Entry " ^ ref_entry "RulClassComprehension" ^ ").</li>" ^
+   "<li><strong>Class Membership <code>(x \226\136\136 Y)</code></strong>: The binary MKTD1 relation between two classes <code>x : Class</code> and <code>Y : Class</code>. If <code>x \226\136\136 Y</code> holds, then <code>x</code> is necessarily a set (<code>Set(x)</code>, Entry " ^ ref_entry "RulClassComprehension" ^ ").</li>" ^
    "</ul>",
    "\226\136\128(x:Class). \226\136\128(Y:Class). ((x \226\136\136 Y) \226\135\146 Set(x))",
    [("class-type.html", "Default Domain Type Class"),
@@ -282,7 +282,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Syntactic Formula AST Sort (Variant 1 Kernel)",
    "Metatheoretic AST Sorts",
    "Syntactic Sort (Variant 1 AST)",
-   "The ML and metatheoretic sort of first-order object formulas (<code>\240\157\155\130, \240\157\155\131, \240\157\155\132 : Fm</code>) manipulated by the Variant 1 kernel (<code>newchecker.ML</code>).",
+   "The ML and metatheoretic sort of MKTD1 object formulas (<code>\240\157\155\130, \240\157\155\131, \240\157\155\132 : Fm</code>) manipulated by the Variant 1 kernel (<code>newchecker.ML</code>).",
    "<p>In Variant 1 (<strong>MKTD1</strong>), object-level formulas belong to the explicit syntactic sort <code>Fm</code>:</p>" ^
    "<ul>" ^
    "<li>Constructed from atomic predicates (<code>x \226\136\136 y</code>, <code>x = y</code>, <code>Set(x)</code>), propositional connectives (<code>\226\136\167, \226\136\168, \226\135\146, \226\135\148, \194\172, \226\138\164, \226\138\165</code>), and quantifiers (<code>\226\136\128, \226\136\131, \226\136\131!</code>).</li>" ^
@@ -1252,7 +1252,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [("eps-binder.html", "Hilbert Choice Binder \206\181 (CpEps)"), ("iota-binder.html", "Definite Description Binder \206\185 (CpIota)")]),
 
   ("definitional-eq.html", "\226\137\161", "\\equiv", "Definitional / Syntactic Identity Symbol (\226\137\161)", "Metatheoretic Relation Symbol", "Syntactic / Definitional Equivalence",
-   "Denotes definitional identity or syntactic abbreviation <code>M \226\137\161 N</code>, distinct from first-order extensional equality <code>X = Y</code> (<a href=\"eq-pred.html\" class=\"sym-link\"><code>symbols/eq-pred.html</code></a>).",
+   "Denotes definitional identity or syntactic abbreviation <code>M \226\137\161 N</code>, distinct from MKTD1 extensional equality <code>X = Y</code> (<a href=\"eq-pred.html\" class=\"sym-link\"><code>symbols/eq-pred.html</code></a>).",
    "<p><strong>Semantics:</strong> Asserts that two expressions are definitionally or syntactically identical.</p>",
    "Fm \226\137\161 Bool.Expression",
    [("eq-pred.html", "Extensional Equality = (TpEq)"), ("iff-conn.html", "Logical Equivalence \226\159\183 (TpIff)")])
@@ -1990,7 +1990,7 @@ val structured_symbols_rows : (string * string * string * string * string * stri
    "symbols/quotation.html",
    [tbl_entry ("DefClassConditional", "Quotation in Class Conditional"), tbl_entry ("DefMetaInstantiation", "Meta-Instantiation"), tbl_entry ("AxmMetaClassComprehension", "Comprehension Schema"), tbl_entry ("ThmLoeb", "L\195\182b's Theorem")]),
   ("sym-enc-dec", "Enc / Dec / Emb / \206\188_A / eval", "\\mathsf{Enc} / \\mathsf{Dec} / \\mathsf{Emb} / \\mu_A / \\mathsf{eval}", "Kernel Reflection &amp; Coding Symbols (Primitive)", "A.Expression \226\134\146 Class  |  Type.Expression \226\134\146 Type",
-   "<strong>[Primitive / Undefinable Metatheoretic Operators] Natural-Language Definition:</strong> <code>Enc</code> is the injective G\195\182del-Dunaev coding mapping syntactic AST objects into first-order classes; <code>Dec</code> is its partial inverse decoding class codes back into syntax; <code>Emb</code> embeds lower-level objects into higher sorts; <code>\206\188_A</code> / <code>eval</code> interprets syntactic expressions into their semantic denotation in model/conglomerate <code>A</code>.",
+   "<strong>[Primitive / Undefinable Metatheoretic Operators] Natural-Language Definition:</strong> <code>Enc</code> is the injective G\195\182del-Dunaev coding mapping syntactic AST objects into MKTD1 classes; <code>Dec</code> is its partial inverse decoding class codes back into syntax; <code>Emb</code> embeds lower-level objects into higher sorts; <code>\206\188_A</code> / <code>eval</code> interprets syntactic expressions into their semantic denotation in model/conglomerate <code>A</code>.",
    "symbols/enc.html",
    [tbl_entry ("DefClassConditional", "Enc in FV guard"), tbl_entry ("AxmSoundnessOfFullTheory", "Soundness of \240\157\152\141"), tbl_entry ("DefMetaInstantiation", "eval(A).Expression"), tbl_entry ("DefMetaGeneralisation", "Generalisation")]),
   ("sym-fv-ffi", "FV / Ctx.FV / FFI / NFV", "\\mathsf{FV} / \\mathsf{Ctx.FV} / \\mathsf{FFI} / \\mathsf{NFV}", "Kernel Syntactic Hygiene Symbols (Primitive)", "A.Expression \226\134\146 Class  |  A.Expression \195\151 Variable \195\151 Fm \226\134\146 Bool",
@@ -2382,7 +2382,7 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
     | "\226\166\136" =>
         "<strong>[Primitive Metalevel Delimiter] Natural-Language Definition:</strong> Right metalevel substitution / grouping delimiter <code>\226\166\135...\226\166\136</code>."
     | "Enc" =>
-        "<strong>[Primitive Metatheoretic Operator] Natural-Language Definition:</strong> Injective G\195\182del-Dunaev encoding mapping syntactic expressions <code>u:A.Expression</code> into first-order classes <code>Enc(u):Class</code>."
+        "<strong>[Primitive Metatheoretic Operator] Natural-Language Definition:</strong> Injective G\195\182del-Dunaev encoding mapping syntactic expressions <code>u:A.Expression</code> into MKTD1 classes <code>Enc(u):Class</code>."
     | "Dec" =>
         "<strong>[Primitive Metatheoretic Operator] Natural-Language Definition:</strong> Partial inverse decoding operator mapping class codes back into typed syntactic expressions <code>A.Expression</code>."
     | "Emb" =>

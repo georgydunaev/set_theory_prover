@@ -447,7 +447,7 @@ datatype (*ClassExpre*) ClassTerm = (* needed for representing classes *)
   | CSets
   (** Powerclass: **)
   | CPower of (ClassTerm)
-  (** Image of a functional class: **) (* It is of the first-order. *)
+  (** Image of a functional class: **) (* It is of the MKTD1. *)
   | CImage of (ClassTerm * ClassTerm)  (* It can be defined. *)
   (* etc *)
   (**===========NECESSARY:=============**)
@@ -663,7 +663,7 @@ and
             it is being partially implemented, it is a metatheory of Fau  **)
   | Fau (** completion of a foundational theory, not recursively axiomatizable **)
   | Qau (** Robinson's arithmetic theory **)
-  | Wau (** arbitrary first order theory **)
+  | Wau (** arbitrary MKTD1 theory **)
   (* Meta: *)
   | HVar       of Variable (* variable for an arbitrary theory *)
   | HAntiquote of (Value,TheoryTerm) GTerm
@@ -696,7 +696,7 @@ and
   | FExis  of CongType * (PropTerm LBound)
 (** For quantifiers, "a type of variable" must be stated explicitly for variable binding. **)
 (*| FTruth   of (ClassTerm * ClassTerm * ClassTerm) *)
-(**L(* a boring first-order version of $\vdash$ *)L**)
+(**L(* a boring MKTD1 version of $\vdash$ *)L**)
   | FIn    of ClassTerm * ClassTerm
   (** **)
   | FIs    of ClassTerm * Predicate (*PropTerm LBound*)

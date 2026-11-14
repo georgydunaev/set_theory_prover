@@ -11,7 +11,7 @@ import subprocess
 import unittest
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-V1_DIR = os.path.join(REPO_DIR, "variants", "variant1_first_order")
+V1_DIR = os.path.join(REPO_DIR, "variants", "variant1_MKTD1")
 V2_DIR = os.path.join(REPO_DIR, "variants", "variant2_higher_order")
 BRIDGE_ML = os.path.join(REPO_DIR, "program", "variant_bridge.ML")
 
@@ -21,7 +21,7 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
     def test_variant_folders_and_readmes_exist(self):
         v1_readme = os.path.join(V1_DIR, "README.md")
         v2_readme = os.path.join(V2_DIR, "README.md")
-        v1_ml = os.path.join(V1_DIR, "first_order_assistant.ML")
+        v1_ml = os.path.join(V1_DIR, "MKTD1_assistant.ML")
         v2_ml = os.path.join(V2_DIR, "higher_order_assistant.ML")
 
         for path in (v1_readme, v2_readme, v1_ml, v2_ml, BRIDGE_ML):
@@ -46,7 +46,7 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
     def test_strict_ascii_in_ml_files(self):
         ml_files = [
             BRIDGE_ML,
-            os.path.join(V1_DIR, "first_order_assistant.ML"),
+            os.path.join(V1_DIR, "MKTD1_assistant.ML"),
             os.path.join(V2_DIR, "higher_order_assistant.ML"),
         ]
         for path in ml_files:
@@ -59,8 +59,8 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
                 f"Found non-ASCII bytes in SML file {path} (violates CakeML/PolyML portability)",
             )
 
-    def test_variant1_first_order_assistant_polyml(self):
-        v1_ml = os.path.join(V1_DIR, "first_order_assistant.ML")
+    def test_variant1_MKTD1_assistant_polyml(self):
+        v1_ml = os.path.join(V1_DIR, "MKTD1_assistant.ML")
         proc = subprocess.run(
             ["poly", "-q", "--use", v1_ml],
             input=b"",

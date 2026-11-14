@@ -2,7 +2,7 @@
   set_theory_prover/program/variant_bridge.ML
   Dual Semantics of typetheory.ML, Decoupled Brackets (Enc / Dec / Emb vs <|...|> / [|...|]),
   and Bidirectional Translation Bridge between:
-    - Variant 1: 1st-Order NBG/MK Proof Assistant (Fm, Ctx, Theory, Stmt, Prf, ProofsOf, Theorems)
+    - Variant 1: MKTD1-prover (Fm, Ctx, Theory, Stmt, Prf, ProofsOf, Theorems)
     - Variant 2: Higher-Order Formulas-as-Types Proof Assistant (Rocq / NBGCompiler Curry-Howard)
 
   PORTABILITY INVARIANT (User Directive #16):

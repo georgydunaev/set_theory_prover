@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-from first_order_unification import Var, Const, Fn, unify, apply_subst
+from MKTD1_unification import Var, Const, Fn, unify, apply_subst
 
 def test_identical():
     x = Var("x")

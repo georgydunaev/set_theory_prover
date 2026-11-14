@@ -20,7 +20,7 @@
 
 3. **Typing Colon `:` vs. Set/Class Membership `∈`**:
    - `(x : Class)`, `(A : Prop)`, `(𝛙 : Fm)` use the typing judgment colon `:`.
-   - `(x ∈ Y)` is the binary first-order membership relation between two classes `x, Y : Class`.
+   - `(x ∈ Y)` is the binary MKTD1 membership relation between two classes `x, Y : Class`.
    - **Sanity check**: Seeing `∈Class` or `∈Prop` or `∈Fm` anywhere in output means an algorithm confused typing with membership.
 
 4. **Pure Standard ML / CakeML Generation — Zero Regex Post-Processing or CSS Hacks**:

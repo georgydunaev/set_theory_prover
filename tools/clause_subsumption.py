@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 set_theory_prover/tools/clause_subsumption.py
-First-Order Clause Subsumption Algorithm.
+MKTD1 Clause Subsumption Algorithm.
 
 A clause C subsumes a clause D (written C ⊑ D) if there exists a substitution θ
 such that Cθ ⊆ D.
@@ -15,7 +15,7 @@ import sys
 import os
 
 sys.path.insert(0, os.path.dirname(__file__))
-from first_order_unification import Term, Var, Const, Fn, apply_subst
+from MKTD1_unification import Term, Var, Const, Fn, apply_subst
 
 class Literal:
     def __init__(self, predicate: str, args: List[Term], positive: bool = True):

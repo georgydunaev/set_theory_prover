@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-from first_order_unification import Var, Const, Fn
+from MKTD1_unification import Var, Const, Fn
 from clause_subsumption import Literal, Clause
 from tptp_cnf_translator import clause_to_tptp, parse_tptp_cnf_line, term_to_tptp, literal_to_tptp
 

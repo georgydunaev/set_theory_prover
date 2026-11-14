@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
 set_theory_prover/tools/sledgehammer.py
-Automated First-Order Prover Bridge and Proof Reconstruction Engine.
+Automated MKTD1 Prover Bridge and Proof Reconstruction Engine.
 
 Implements Ticket TKT-026 / TKT-606:
 Translates Obelisk NBG / Morse-Kelley goals into TPTP format,
 attempts refutation via external ATP (Vampire, E-prover) or fallback to
-internal Robinson first-order resolution engine, and reconstructs
+internal Robinson MKTD1 resolution engine, and reconstructs
 the refutation proof steps into certified Obelisk inferences.
 """
 
@@ -19,7 +19,7 @@ import re
 from typing import List, Tuple, Dict, Any, Optional
 
 sys.path.insert(0, os.path.dirname(__file__))
-from first_order_unification import Term, Var, Const, Fn, unify, apply_subst
+from MKTD1_unification import Term, Var, Const, Fn, unify, apply_subst
 from clause_subsumption import Literal, Clause, subsumes
 from resolution_prover import prove_by_resolution
 

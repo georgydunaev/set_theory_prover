@@ -150,7 +150,7 @@ The language of Obelisk and `foundations` (`010_logic.tex`, `020_descriptors.tex
 
 1. **Dual Nature: Proof Assistant Variants AND Distinct Foundational Theories**:
    - `MKTD1` and `MKTD2` are **not only two proof assistant variants**, but **two same-named theories that are fundamentally different in their nature**:
-     - **`MKTD1` (Theory & Assistant 1)**: The **First-Order Axiomatic Sequent Calculus Theory** of Morse-Kelley + Tarski + Dunaev. Operates on separated syntactic sorts (`Class`, `Fm`, `Stmt`, `Prf`), classical sequent judgments `Γ ⊢ φ`, and explicit derivation trees.
+     - **`MKTD1` (Theory & Assistant 1)**: The **MKTD1 Axiomatic Sequent Calculus Theory** of Morse-Kelley + Tarski + Dunaev. Operates on separated syntactic sorts (`Class`, `Fm`, `Stmt`, `Prf`), classical sequent judgments `Γ ⊢ φ`, and explicit derivation trees.
      - **`MKTD2` (Theory & Assistant 2)**: The **Constructive Dependent Type Theory / Formulas-as-Types Theory** of Morse-Kelley + Tarski + Dunaev. Operates under the Curry-Howard correspondence where formulas are types (`Fm : Type`), proofs are constructive λ-programs, quantifiers/connectives are type formers ($\Pi, \Sigma, \times, +$), and equality incorporates computational $\beta\eta$-conversion.
 2. **Keep `.nbg` Filenames**:
    - Source files for the surface language keep the `.nbg` extension (`examples/*.nbg`, `variants/variant2_higher_order/*.nbg`), and must state clearly at the **very beginning of the file** (both in the top banner comment and in the `theory <VARIANT>;` declaration) which theory and proof assistant variant the file is written for.

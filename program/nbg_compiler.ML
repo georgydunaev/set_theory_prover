@@ -1954,7 +1954,7 @@ struct
     end
 
   (* ========================================================================= *)
-  (* 2. Genuine First-Order & NBG Set/Class-Theoretic Theorems                 *)
+  (* 2. Genuine MKTD1 & NBG Set/Class-Theoretic Theorems                 *)
   (*    (Derived from Comprehension, Equality, and Quantifier Rules!)          *)
   (* ========================================================================= *)
 
@@ -2105,7 +2105,7 @@ struct
               EFst (EVar "hConj")
             )))))
 
-  (* Theorem: First-Order Quantifier Swap:                                     *)
+  (* Theorem: MKTD1 Quantifier Swap:                                     *)
   (*   (exists y:Set. forall x:Set. x in y) -> (forall x:Set. exists y:Set. x in y) *)
   val proofQuantifierSwap : Expr =
     let

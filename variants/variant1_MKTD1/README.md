@@ -1,13 +1,13 @@
-# Variant 1: The 1st-Order NBG/MK Proof Assistant (`Stmt`, `Enc`/`Dec`/`Emb`, `ProofsOf`, `Theorems`)
+# Variant 1: The MKTD1-prover (`Stmt`, `Enc`/`Dec`/`Emb`, `ProofsOf`, `Theorems`)
 
-> **Location**: `/botworkspace/set_theory_prover/variants/variant1_first_order/`
+> **Location**: `/botworkspace/set_theory_prover/variants/variant1_MKTD1/`
 > **Core Kernel Modules**:
 > - `../../program/types/typetheory.ML` (Type-Theoretic Enrichment, `CpEnc`, `VDec`, `LTpEmb`, `LTpDef`, `ApStmt`, `ProofsOf`)
 > - `../../program/types/foundations.ML` (Foundational Axioms & Definitions of NBG/MK Class Theory)
 > - `../../program/newchecker.ML` (1st-Order Sequent Calculus, Quat Stabilization, Computable Side Conditions)
 > - `../../program/checker.ML` (Minimal Hilbert Kernel)
 > - `../../program/variant_bridge.ML` (Dual Semantics Engine, 7-Part Option B Anatomy & Bidirectional Bridge to Variant 2)
-> - `first_order_assistant.ML` (Executable Entry Point for Variant 1)
+> - `MKTD1_assistant.ML` (Executable Entry Point for Variant 1)
 
 ---
 
@@ -157,7 +157,7 @@ Both the SML bridge (`VariantBridge.GlobalDisplayConfig`) and the HTML web catal
 
 To run the standalone Variant 1 verification suite in Poly/ML:
 ```bash
-poly -q --use /botworkspace/set_theory_prover/variants/variant1_first_order/first_order_assistant.ML
+poly -q --use /botworkspace/set_theory_prover/variants/variant1_MKTD1/MKTD1_assistant.ML
 ```
 Or run the unified Python test suite verifying both variants and their translation bridge:
 ```bash

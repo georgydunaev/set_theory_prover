@@ -19,7 +19,7 @@ Visiting `/botworkspace/catalog/` first prevents context decay, guarantees atten
 
 Obelisk maintains **two co-existing, interconnected proof assistant variants** in dedicated folders (`variants/`), bridged by an executable SML translation module (`program/variant_bridge.ML`). Both variants preserve 100% of all proofs, theorems, and compilers:
 
-1. **[Variant 1: The 1st-Order NBG/MK Proof Assistant (`variants/variant1_first_order/`)](file:///botworkspace/set_theory_prover/variants/variant1_first_order/README.md)**
+1. **[Variant 1: The MKTD1-prover (`variants/variant1_MKTD1/`)](file:///botworkspace/set_theory_prover/variants/variant1_MKTD1/README.md)**
    - **Core**: Bare-bones 1st-order NBG/MK statements about classes (`newchecker.ML`, `types/typetheory.ML`, `types/foundations.ML`), enriched with types (`Fm`, `Ctx`, `Theory`, `Stmt`, `Prf`, `Class`, `Set`, `Bool`, `ProofsOf`, `Theorems`) to make statements general, abstract, and standard.
    - **Decoupled Brackets & Special Functional Symbols**:
      - Quotation `⟨...⟩` (`<|...|>`) and Antiquotation `⟦...⟧` (`[|...|]`) are strictly syntactic AST splice operators (so antiquoting a class variable `⟦X⟧` does **not** force `Set(⟦X⟧)` to be true, protecting proper classes like `V` and `On`).
@@ -28,7 +28,7 @@ Obelisk maintains **two co-existing, interconnected proof assistant variants** i
      - *Syntactic Semantics*: Types as subcollections of encoded syntax objects (`Enc`/`Dec`, `ProofsOf`, `Theorems`).
      - *Semantic Predicate Semantics*: Types as Predicates on Classes (`LPredicate = Class → Bool` via `Emb`), where `Emb(Class) = λ(X:Class). ⊤` and `Emb(Set) = λ(X:Class). Set(X)`.
    - **7-Part Option B Theorem Anatomy**: Every theorem or axiom is characterized by `(fm_X, ctx_X, theory_X, thm_X : Stmt, prf_X : Prf, ProofsOf, Theorems)` with explicit parameters and computable side conditions.
-   - **Run Variant 1**: `poly -q --use /botworkspace/set_theory_prover/variants/variant1_first_order/first_order_assistant.ML`
+   - **Run Variant 1**: `poly -q --use /botworkspace/set_theory_prover/variants/variant1_MKTD1/MKTD1_assistant.ML`
 
 2. **[Variant 2: The Higher-Order Proof Assistant (`variants/variant2_higher_order/`)](file:///botworkspace/set_theory_prover/variants/variant2_higher_order/README.md)**
    - **Core**: Rocq-style / Curry–Howard / Formulas-as-Types dependent type theory (`nbg_compiler.ML`, `nbg_surface_compiler.ML`, `dependent_eval.ML`, `verified_theorems.ML`), where implications are function spaces, quantifiers are dependent products/sums (`Π`/`Σ`), and proofs are constructive λ-terms.

@@ -4099,7 +4099,7 @@ end;
   FORMALLY VERIFIED THEOREMS ON ORDINALS IN NBG / MK CLASS THEORY
 
   Contains explicit proof programs and typed representations for the 12 core
-  first-order theorems on ordinals (O1--O12), plus the independent founded
+  MKTD1 theorems on ordinals (O1--O12), plus the independent founded
   element-linearity lemma (L1: lem_ord_elem_linearity) and explicit set-ordinal
   and proper-class (On) instances of O9:
     O1: Empty set is transitive: Trans(EmptySet)
@@ -5108,10 +5108,10 @@ end;
 (*** BEGIN MODULE: unification.ML ***)
 (**
   set_theory_prover/program/unification.ML
-  Robinson's First-Order Unification Algorithm with Occurs Check in Standard ML.
+  Robinson's MKTD1 Unification Algorithm with Occurs Check in Standard ML.
 
   Target: Poly/ML and CakeML.
-  Provides sound syntactic unification for first-order terms and formulas
+  Provides sound syntactic unification for MKTD1 terms and formulas
   without reliance on external Python scripts.
 **)
 
@@ -5201,7 +5201,7 @@ end;
 (*** BEGIN MODULE: subsumption.ML ***)
 (**
   set_theory_prover/program/subsumption.ML
-  First-Order Clause Subsumption Algorithm in Standard ML.
+  MKTD1 Clause Subsumption Algorithm in Standard ML.
 
   Target: Poly/ML and CakeML.
   A clause C subsumes a clause D (C <= D) if there exists a substitution theta
@@ -5317,7 +5317,7 @@ end;
 (*** BEGIN MODULE: resolution_prover.ML ***)
 (**
   set_theory_prover/program/resolution_prover.ML
-  Propositional and First-Order Resolution Refutation Prover in Standard ML.
+  Propositional and MKTD1 Resolution Refutation Prover in Standard ML.
 
   Target: Poly/ML (v5.7.1+) and CakeML (v2000+).
   Dual CakeML & Poly/ML Compatibility Mandate (User Directive #16).
@@ -5484,7 +5484,7 @@ end;
   Dual CakeML & Poly/ML Compatibility Mandate (User Directive #16).
   Zero emojis, zero non-ASCII string literals.
 
-  Constructs systematic refutation trees for first-order and propositional
+  Constructs systematic refutation trees for MKTD1 and propositional
   sequent calculus. Closes branches when dual signed formulas T(phi) and F(phi)
   collide, producing certified tableau closure proofs.
 **)
@@ -7991,7 +7991,7 @@ struct
     end
 
   (* ========================================================================= *)
-  (* 2. Genuine First-Order & NBG Set/Class-Theoretic Theorems                 *)
+  (* 2. Genuine MKTD1 & NBG Set/Class-Theoretic Theorems                 *)
   (*    (Derived from Comprehension, Equality, and Quantifier Rules!)          *)
   (* ========================================================================= *)
 
@@ -8142,7 +8142,7 @@ struct
               EFst (EVar "hConj")
             )))))
 
-  (* Theorem: First-Order Quantifier Swap:                                     *)
+  (* Theorem: MKTD1 Quantifier Swap:                                     *)
   (*   (exists y:Set. forall x:Set. x in y) -> (forall x:Set. exists y:Set. x in y) *)
   val proofQuantifierSwap : Expr =
     let
@@ -8382,7 +8382,7 @@ end;
 (*** BEGIN MODULE: nbg_tactics.ML ***)
 (**
   set_theory_prover/program/nbg_tactics.ML
-  First-Order Tactic Combinators, Boolean Algebra & Dunaev Relational Algebra
+  MKTD1 Tactic Combinators, Boolean Algebra & Dunaev Relational Algebra
   built on top of `NBGCompiler` (Stages I & II).
   Architected & Implemented by Gemini 4 Argon (Ticket TKT-625).
 **)
@@ -15291,7 +15291,7 @@ end;
   set_theory_prover/program/variant_bridge.ML
   Dual Semantics of typetheory.ML, Decoupled Brackets (Enc / Dec / Emb vs <|...|> / [|...|]),
   and Bidirectional Translation Bridge between:
-    - Variant 1: 1st-Order NBG/MK Proof Assistant (Fm, Ctx, Theory, Stmt, Prf, ProofsOf, Theorems)
+    - Variant 1: MKTD1-prover (Fm, Ctx, Theory, Stmt, Prf, ProofsOf, Theorems)
     - Variant 2: Higher-Order Formulas-as-Types Proof Assistant (Rocq / NBGCompiler Curry-Howard)
 
   PORTABILITY INVARIANT (User Directive #16):
@@ -18601,7 +18601,7 @@ struct
       val _ = print ("  [+] Verified " ^ Int.toString natCount ^ " NatProver proofs as programs.\n")
       val _ = print ("  [+] Verified " ^ Int.toString thmPassed ^ " / " ^ Int.toString thmCount ^ " Mathematical Theorems in Obelisk.\n")
       val _ = print ("  [+] Verified " ^ Int.toString nbgSurfaceCount ^ " NBG Surface Library Theorems (.nbg).\n")
-      val _ = print ("  [+] Verified " ^ Int.toString ordPassed ^ " / " ^ Int.toString ordTotal ^ " First-Order Ordinal Theorems in Obelisk.\n")
+      val _ = print ("  [+] Verified " ^ Int.toString ordPassed ^ " / " ^ Int.toString ordTotal ^ " MKTD1 Ordinal Theorems in Obelisk.\n")
       val _ = print ("  [+] Verified Dunaev Tagged Pair Theorems.\n")
       val _ = print ("  [+] Verified Dedekind-Peano Inductive Recursion Theorems.\n")
       val _ = print ("  [+] Verified " ^ Int.toString nbgCertCount ^ " NBG Dedukti/Lambdapi Proof Certificates.\n")

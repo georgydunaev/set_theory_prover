@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Unit tests for first-order clause subsumption algorithm.
+Unit tests for MKTD1 clause subsumption algorithm.
 """
 
 import os
@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-from first_order_unification import Var, Const, Fn
+from MKTD1_unification import Var, Const, Fn
 from clause_subsumption import Literal, Clause, subsumes, filter_subsumed
 
 class TestClauseSubsumption(unittest.TestCase):

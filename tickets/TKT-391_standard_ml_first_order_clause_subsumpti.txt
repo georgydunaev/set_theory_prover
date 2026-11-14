@@ -1,4 +1,4 @@
-TKT-391: Standard ml first order clause subsumption algorithm
+TKT-391: Standard ml MKTD1 clause subsumption algorithm
 ================================================================================
 Metadata:
   Project:     set_theory_prover
@@ -11,7 +11,7 @@ Metadata:
 
 1. Description & Mathematical Foundations
 --------------------------------------------------------------------------------
-Native Standard ML implementation of first-order clause subsumption and forward/backward filtering to prune redundant clauses during automated proof search.
+Native Standard ML implementation of MKTD1 clause subsumption and forward/backward filtering to prune redundant clauses during automated proof search.
 
 2. Technical Specification & Defense Invariants
 --------------------------------------------------------------------------------

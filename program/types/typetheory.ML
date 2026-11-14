@@ -812,7 +812,7 @@ datatype Theory_p =
             it is being partially implemented, it is a metatheory of Fau  **)
   | IpFau (** completion of a foundational theory, not recursively axiomatizable **)
   | IpQau (** Unspecified elementary metatheory E in {I\Sigma_1, PA, T, NBG, MK} (not Robinson's Q; see Hajek & Pudlak 1993, Bezboruah & Shepherdson 1976) **)
-  | IpWau (** arbitrary first order theory **)
+  | IpWau (** arbitrary MKTD1 theory **)
 ;
 
 datatype

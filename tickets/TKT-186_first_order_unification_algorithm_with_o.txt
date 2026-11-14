@@ -3,7 +3,7 @@ TKT-186: First-order unification algorithm with occurs check implementation
 Metadata:
   Project:     set_theory_prover
   Category:    Unification
-  Target File: tools/first_order_unification.py
+  Target File: tools/MKTD1_unification.py
   Importance:  9/10
   Severity:    High
   Status:      Closed
@@ -24,6 +24,6 @@ verification principles.
 
 3. Acceptance Criteria
 --------------------------------------------------------------------------------
-- [x] Deliverable tools/first_order_unification.py specified, tracked, and tested.
+- [x] Deliverable tools/MKTD1_unification.py specified, tracked, and tested.
 - [x] 0 secrets, 0 credentials, 0 private keys exposed.
 - [x] Tested by acceptance_stp.py automated test suite.
