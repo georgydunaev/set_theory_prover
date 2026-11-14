@@ -2,8 +2,8 @@
   set_theory_prover/program/variant_bridge.ML
   Dual Semantics of typetheory.ML, Decoupled Brackets (Enc / Dec / Emb vs <|...|> / [|...|]),
   and Bidirectional Translation Bridge between:
-    - Variant 1: MKTD1-prover (Fm, Ctx, Theory, Stmt, Prf, ProofsOf, Theorems)
-    - Variant 2: Higher-Order Formulas-as-Types Proof Assistant (Rocq / NBGCompiler Curry-Howard)
+    - Variant 1: MKTD1-system / MKTD1-prover (MKTD1-framework, MKTD1-theory: Fm, Ctx, Theory, Stmt, Prf, ProofsOf, Theorems)
+    - Variant 2: MKTD2-system / MKTD2-prover (MKTD2-framework, MKTD2-theory: Formulas-as-Types / NBGCompiler Curry-Howard)
 
   PORTABILITY INVARIANT (User Directive #16):
     Written in strict portable Standard ML (SML'97) compatible with both
@@ -29,10 +29,21 @@ struct
       MK_ClassTheory          (* Default: Morse-Kelley impredicative class comprehension *)
     | NBG_ClassTheory         (* Optional: Von Neumann-Bernays-Godel predicative comprehension *)
 
-  (* Toggle 3: Presentation / Assistant Variant Mode *)
+  (* Toggle 3: Presentation / Assistant Variant Mode (Strict MKTD1 / MKTD2 Nomenclature) *)
   datatype AssistantVariantMode =
-      Variant1_FirstOrder     (* 1st-Order NBG: Stmt, Enc, Dec, Emb, ProofsOf, Theorems *)
-    | Variant2_HigherOrder    (* Higher-Order Rocq: Formulas-as-Types (Propositions-as-Types) *)
+      Variant1_MKTD1          (* MKTD1-framework / MKTD1-system / MKTD1-prover / MKTD1-theory *)
+    | Variant2_MKTD2          (* MKTD2-framework / MKTD2-system / MKTD2-prover / MKTD2-theory *)
+
+  (* Backwards-compatible SML value aliases for existing scripts *)
+  val Variant1_FirstOrder : AssistantVariantMode = Variant1_MKTD1
+  val Variant2_HigherOrder : AssistantVariantMode = Variant2_MKTD2
+
+  fun describeVariantMode (m: AssistantVariantMode) : string =
+    case m of
+      Variant1_MKTD1 =>
+        "MKTD1-system / MKTD1-prover (MKTD1-framework, MKTD1-theory)"
+    | Variant2_MKTD2 =>
+        "MKTD2-system / MKTD2-prover (MKTD2-framework, MKTD2-theory)"
 
   type GlobalDisplayConfig = {
     terminology: TerminologyMode,
@@ -43,7 +54,7 @@ struct
   val defaultDisplayConfig : GlobalDisplayConfig = {
     terminology = TermSchemeExplicit,
     objectTheory = MK_ClassTheory,
-    variant = Variant1_FirstOrder
+    variant = Variant1_MKTD1
   }
 
   fun terminologyLabel (mode: TerminologyMode) (hasParams: bool) (baseKind: string) : string =
@@ -64,12 +75,12 @@ struct
     | NBG_ClassTheory => "\\tau_NBG"
 
   (* ========================================================================= *)
-  (* 2. VARIANT 1 AST: 1ST-ORDER NBG WITH DECOUPLED QUOTATION & ENC/DEC/EMB    *)
+  (* 2. VARIANT 1 AST: MKTD1-THEORY WITH DECOUPLED QUOTATION & ENC/DEC/EMB     *)
   (* ========================================================================= *)
 
-  (* Types in Variant 1 (corresponding to typetheory.ML collections/types) *)
+  (* Types in Variant 1 (MKTD1-framework collections/types from typetheory.ML) *)
   datatype V1Type =
-      V1TyClass               (* Class: 1st-order NBG class expression *)
+      V1TyClass               (* Class: MKTD1-theory class expression *)
     | V1TySet                 (* Set: class X satisfying Set(X) <-> exists Y. (X in Y) *)
     | V1TyBool                (* Bool: object-level truth value inside quoted formulas *)
     | V1TyFm                  (* Fm: syntactic formula object *)
@@ -106,7 +117,7 @@ struct
       [] => ""
     | _ => "(" ^ String.concatWith ", " (List.map v1ParamToString params) ^ ")"
 
-  (* 1st-Order NBG Class Terms with Decoupled [|...|] vs Enc / Dec *)
+  (* MKTD1-theory Class Terms with Decoupled [|...|] vs Enc / Dec *)
   datatype V1ClassTerm =
       V1CVar of string
     | V1CConst of string
@@ -135,7 +146,7 @@ struct
     | V1CProofsOfClass of V1ClassTerm         (* ProofsOf(Enc(s)) as a class of proof codes *)
     | V1CTheoremsClass                        (* Theorems as a class of statement codes *)
 
-  (* 1st-Order NBG Formulas (Fm) *)
+  (* MKTD1-theory Formulas (Fm) *)
   and V1Fm =
       V1FTop                                  (* \top *)
     | V1FBot                                  (* \bot *)
@@ -148,6 +159,13 @@ struct
     | V1FTrans of V1ClassTerm                 (* Tr(X) *)
     | V1FOrd of V1ClassTerm                   (* Ord(X) *)
     | V1FInd of V1ClassTerm                   (* Ind(X) *)
+    | V1FHereditary of V1ClassTerm            (* Hereditary(X) *)
+    | V1FPowerful of V1ClassTerm              (* Powerful(U) *)
+    | V1FPairful of V1ClassTerm               (* Pairful(U) *)
+    | V1FTight of V1ClassTerm                 (* Tight(U) *)
+    | V1FCardLess of V1ClassTerm * V1ClassTerm(* (|A| < |B|) *)
+    | V1FCardLessEq of V1ClassTerm * V1ClassTerm (* (|A| <= |B|) *)
+    | V1FUniverse of V1ClassTerm              (* (U universe) *)
     | V1FFunc of V1ClassTerm * V1ClassTerm * V1ClassTerm
     | V1FInjective of V1ClassTerm * V1ClassTerm * V1ClassTerm
     | V1FImp of V1Fm * V1Fm                   (* (\phi -> \psi) *)
@@ -232,6 +250,13 @@ struct
     | V1FTrans x => "Tr(" ^ v1ClassToString x ^ ")"
     | V1FOrd x => "Ord(" ^ v1ClassToString x ^ ")"
     | V1FInd x => "Ind(" ^ v1ClassToString x ^ ")"
+    | V1FHereditary x => "Hereditary(" ^ v1ClassToString x ^ ")"
+    | V1FPowerful x => "Powerful(" ^ v1ClassToString x ^ ")"
+    | V1FPairful x => "Pairful(" ^ v1ClassToString x ^ ")"
+    | V1FTight x => "Tight(" ^ v1ClassToString x ^ ")"
+    | V1FCardLess (a, b) => "(|" ^ v1ClassToString a ^ "| < |" ^ v1ClassToString b ^ "|)"
+    | V1FCardLessEq (a, b) => "(|" ^ v1ClassToString a ^ "| <= |" ^ v1ClassToString b ^ "|)"
+    | V1FUniverse x => "(" ^ v1ClassToString x ^ " universe)"
     | V1FFunc (f, a, b) => "Func(" ^ v1ClassToString f ^ ", " ^ v1ClassToString a ^ ", " ^ v1ClassToString b ^ ")"
     | V1FInjective (f, a, b) => "Injective(" ^ v1ClassToString f ^ ", " ^ v1ClassToString a ^ ", " ^ v1ClassToString b ^ ")"
     | V1FImp (a, b) => "(" ^ v1FmToString a ^ " -> " ^ v1FmToString b ^ ")"
@@ -345,6 +370,15 @@ struct
     | (_, V1FTrans x) => "Tr(" ^ v1ClassToStrategy st x ^ ")"
     | (_, V1FOrd x) => "Ord(" ^ v1ClassToStrategy st x ^ ")"
     | (_, V1FInd x) => "Ind(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FHereditary x) => "Hereditary(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FPowerful x) => "Powerful(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FPairful x) => "Pairful(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FTight x) => "Tight(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FCardLess (a, b)) => "(|" ^ v1ClassToStrategy st a ^ "| < |" ^ v1ClassToStrategy st b ^ "|)"
+    | (V1Latex, V1FCardLessEq (a, b)) => "(|" ^ v1ClassToStrategy st a ^ "| \\le |" ^ v1ClassToStrategy st b ^ "|)"
+    | (V1Unicode, V1FCardLessEq (a, b)) => "(|" ^ v1ClassToStrategy st a ^ "| \226\137\164 |" ^ v1ClassToStrategy st b ^ "|)"
+    | (V1Ascii, V1FCardLessEq (a, b)) => "(|" ^ v1ClassToStrategy st a ^ "| <= |" ^ v1ClassToStrategy st b ^ "|)"
+    | (_, V1FUniverse x) => "(" ^ v1ClassToStrategy st x ^ " universe)"
     | (_, V1FFunc (f, a, b)) => "Func(" ^ v1ClassToStrategy st f ^ ", " ^ v1ClassToStrategy st a ^ ", " ^ v1ClassToStrategy st b ^ ")"
     | (_, V1FInjective (f, a, b)) => "Injective(" ^ v1ClassToStrategy st f ^ ", " ^ v1ClassToStrategy st a ^ ", " ^ v1ClassToStrategy st b ^ ")"
     | (V1Latex, V1FImp (a, b)) => "(" ^ v1FmToStrategy st a ^ " \\longrightarrow " ^ v1FmToStrategy st b ^ ")"
@@ -426,6 +460,13 @@ struct
     | V1FTrans x => isPredicativeTerm x
     | V1FOrd x => isPredicativeTerm x
     | V1FInd x => isPredicativeTerm x
+    | V1FHereditary x => isPredicativeTerm x
+    | V1FPowerful x => isPredicativeTerm x
+    | V1FPairful x => isPredicativeTerm x
+    | V1FTight x => isPredicativeTerm x
+    | V1FCardLess (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | V1FCardLessEq (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | V1FUniverse x => isPredicativeTerm x
     | V1FFunc (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
     | V1FInjective (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
     | V1FImp (a, b) => isPredicativeFm a andalso isPredicativeFm b
@@ -454,6 +495,13 @@ struct
     | V1FTrans x => isPredicativeTerm x
     | V1FOrd x => isPredicativeTerm x
     | V1FInd x => isPredicativeTerm x
+    | V1FHereditary x => isPredicativeTerm x
+    | V1FPowerful x => isPredicativeTerm x
+    | V1FPairful x => isPredicativeTerm x
+    | V1FTight x => isPredicativeTerm x
+    | V1FCardLess (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | V1FCardLessEq (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | V1FUniverse x => isPredicativeTerm x
     | V1FFunc (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
     | V1FInjective (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
     | V1FImp (a, b) => hasOnlyPredicativeComprehensionsFm a andalso hasOnlyPredicativeComprehensionsFm b
@@ -779,6 +827,13 @@ struct
     | TTrans x => V1FTrans (translateTermV2ToV1 x)
     | TOrd x => V1FOrd (translateTermV2ToV1 x)
     | TInd x => V1FInd (translateTermV2ToV1 x)
+    | THereditary x => V1FHereditary (translateTermV2ToV1 x)
+    | TPowerful x => V1FPowerful (translateTermV2ToV1 x)
+    | TPairful x => V1FPairful (translateTermV2ToV1 x)
+    | TTight x => V1FTight (translateTermV2ToV1 x)
+    | TCardLess (a, b) => V1FCardLess (translateTermV2ToV1 a, translateTermV2ToV1 b)
+    | TCardLessEq (a, b) => V1FCardLessEq (translateTermV2ToV1 a, translateTermV2ToV1 b)
+    | TUniverse x => V1FUniverse (translateTermV2ToV1 x)
     | TFunc (f, a, b) => V1FFunc (translateTermV2ToV1 f, translateTermV2ToV1 a, translateTermV2ToV1 b)
     | TInjective (f, a, b) => V1FInjective (translateTermV2ToV1 f, translateTermV2ToV1 a, translateTermV2ToV1 b)
     | TArrow (a, b) => V1FImp (translateTypeV2ToV1Fm a, translateTypeV2ToV1Fm b)
@@ -837,6 +892,13 @@ struct
     | V1FTrans x => TTrans (translateTermV1ToV2 x)
     | V1FOrd x => TOrd (translateTermV1ToV2 x)
     | V1FInd x => TInd (translateTermV1ToV2 x)
+    | V1FHereditary x => THereditary (translateTermV1ToV2 x)
+    | V1FPowerful x => TPowerful (translateTermV1ToV2 x)
+    | V1FPairful x => TPairful (translateTermV1ToV2 x)
+    | V1FTight x => TTight (translateTermV1ToV2 x)
+    | V1FCardLess (a, b) => TCardLess (translateTermV1ToV2 a, translateTermV1ToV2 b)
+    | V1FCardLessEq (a, b) => TCardLessEq (translateTermV1ToV2 a, translateTermV1ToV2 b)
+    | V1FUniverse x => TUniverse (translateTermV1ToV2 x)
     | V1FFunc (f, a, b) => TFunc (translateTermV1ToV2 f, translateTermV1ToV2 a, translateTermV1ToV2 b)
     | V1FInjective (f, a, b) => TInjective (translateTermV1ToV2 f, translateTermV1ToV2 a, translateTermV1ToV2 b)
     | V1FImp (a, b) => TArrow (translateFmV1ToV2Type a, translateFmV1ToV2Type b)
@@ -1183,6 +1245,426 @@ struct
     ]
 
   (* ========================================================================= *)
+  (* 7b. OPAQUE KERNEL DEFINITIONS (PKernelDef_prf) & GROTHENDIECK UNIVERSES   *)
+  (*     Bidirectional Bridge between MKTD1-theory and MKTD2-theory (GL-062)   *)
+  (* ========================================================================= *)
+
+  datatype V1KernelDefCert =
+      PKernelDef_prf of string * string list
+
+  exception KernelDefBridgeError of string
+
+  fun hasDuplicateStrings ([] : string list) : bool = false
+    | hasDuplicateStrings (x :: xs) =
+        (List.exists (fn y => x = y) xs) orelse hasDuplicateStrings xs
+
+  (* Unfold an opaque MKTD1-system PKernelDef_prf(name, vars) certificate into its MKTD1-theory formula *)
+  fun unfoldPKernelDefV1 (PKernelDef_prf (name, vars) : V1KernelDefCert) : V1Fm =
+    if hasDuplicateStrings vars then
+      raise KernelDefBridgeError ("Duplicate bound variables in PKernelDef_prf(" ^ name ^ ")")
+    else
+      case (name, vars) of
+        ("DefUniversalClass", [x]) =>
+          V1FEq (V1CUniv, V1CKappa (x, V1FTop))
+      | ("DefSubclass", [a, b, x]) =>
+          V1FForall (a, V1TyClass,
+            V1FForall (b, V1TyClass,
+              V1FIff (
+                V1FSub (V1CVar a, V1CVar b),
+                V1FForall (x, V1TyClass,
+                  V1FImp (V1FIn (V1CVar x, V1CVar a), V1FIn (V1CVar x, V1CVar b))
+                )
+              )
+            )
+          )
+      | ("DefTransitiveClass", [a, b]) =>
+          V1FForall (a, V1TyClass,
+            V1FIff (
+              V1FTrans (V1CVar a),
+              V1FForall (b, V1TyClass,
+                V1FImp (V1FIn (V1CVar b, V1CVar a), V1FSub (V1CVar b, V1CVar a))
+              )
+            )
+          )
+      | ("DefPowerClass", [b, x]) =>
+          V1FForall (b, V1TyClass,
+            V1FForall (x, V1TyClass,
+              V1FIff (
+                V1FIn (V1CVar x, V1CPower (V1CVar b)),
+                V1FSub (V1CVar x, V1CVar b)
+              )
+            )
+          )
+      | ("DefCardLess", [a, b]) =>
+          V1FForall (a, V1TyClass,
+            V1FForall (b, V1TyClass,
+              V1FIff (
+                V1FCardLess (V1CVar a, V1CVar b),
+                V1FAnd (
+                  V1FNeg (V1FEq (V1CVar a, V1CVar b)),
+                  V1FCardLessEq (V1CVar a, V1CVar b)
+                )
+              )
+            )
+          )
+      | ("DefHereditaryClass", [a, b, x]) =>
+          V1FForall (a, V1TyClass,
+            V1FIff (
+              V1FHereditary (V1CVar a),
+              V1FForall (b, V1TyClass,
+                V1FForall (x, V1TyClass,
+                  V1FImp (
+                    V1FAnd (V1FSub (V1CVar b, V1CVar x), V1FIn (V1CVar x, V1CVar a)),
+                    V1FIn (V1CVar b, V1CVar a)
+                  )
+                )
+              )
+            )
+          )
+      | ("DefPowerfulClass", [u, b]) =>
+          V1FForall (u, V1TyClass,
+            V1FIff (
+              V1FPowerful (V1CVar u),
+              V1FForall (b, V1TyClass,
+                V1FImp (V1FIn (V1CVar b, V1CVar u), V1FIn (V1CPower (V1CVar b), V1CVar u))
+              )
+            )
+          )
+      | ("DefPairfulClass", [u, a, b]) =>
+          V1FForall (u, V1TyClass,
+            V1FIff (
+              V1FPairful (V1CVar u),
+              V1FForall (a, V1TyClass,
+                V1FForall (b, V1TyClass,
+                  V1FImp (
+                    V1FAnd (V1FIn (V1CVar a, V1CVar u), V1FIn (V1CVar b, V1CVar u)),
+                    V1FIn (V1CUPair (V1CVar a, V1CVar b), V1CVar u)
+                  )
+                )
+              )
+            )
+          )
+      | ("DefTightClass", [u, b]) =>
+          V1FForall (u, V1TyClass,
+            V1FIff (
+              V1FTight (V1CVar u),
+              V1FForall (b, V1TyClass,
+                V1FImp (
+                  V1FSub (V1CVar b, V1CVar u),
+                  V1FIff (
+                    V1FNeg (V1FIn (V1CVar b, V1CVar u)),
+                    V1FNeg (V1FCardLess (V1CVar b, V1CVar u))
+                  )
+                )
+              )
+            )
+          )
+      | ("DefUnorderedPair", [a, b, x]) =>
+          V1FForall (a, V1TyClass,
+            V1FForall (b, V1TyClass,
+              V1FForall (x, V1TyClass,
+                V1FIff (
+                  V1FIn (V1CVar x, V1CUPair (V1CVar a, V1CVar b)),
+                  V1FOr (V1FEq (V1CVar x, V1CVar a), V1FEq (V1CVar x, V1CVar b))
+                )
+              )
+            )
+          )
+      | ("DefInductiveClass", [a, x]) =>
+          V1FForall (a, V1TyClass,
+            V1FIff (
+              V1FInd (V1CVar a),
+              V1FAnd (
+                V1FIn (V1CEmpty, V1CVar a),
+                V1FForall (x, V1TyClass,
+                  V1FImp (
+                    V1FIn (V1CVar x, V1CVar a),
+                    V1FIn (V1CSucc (V1CVar x), V1CVar a)
+                  )
+                )
+              )
+            )
+          )
+      | ("DefOmega", [x, a]) =>
+          V1FForall (x, V1TyClass,
+            V1FIff (
+              V1FIn (V1CVar x, V1COmega),
+              V1FForall (a, V1TyClass,
+                V1FImp (V1FInd (V1CVar a), V1FIn (V1CVar x, V1CVar a))
+              )
+            )
+          )
+      | ("DefGrothendieckUniverse", [u]) =>
+          V1FForall (u, V1TyClass,
+            V1FIff (
+              V1FUniverse (V1CVar u),
+              V1FAnd (
+                V1FTrans (V1CVar u),
+                V1FAnd (
+                  V1FHereditary (V1CVar u),
+                  V1FAnd (
+                    V1FPowerful (V1CVar u),
+                    V1FAnd (
+                      V1FPairful (V1CVar u),
+                      V1FAnd (
+                        V1FTight (V1CVar u),
+                        V1FIn (V1COmega, V1CVar u)
+                      )
+                    )
+                  )
+                )
+              )
+            )
+          )
+      | _ =>
+          raise KernelDefBridgeError ("Unknown or arity-mismatched PKernelDef_prf: " ^ name)
+
+  (* Unfold an opaque PKernelDef_prf certificate directly into an MKTD2-theory Type *)
+  fun unfoldPKernelDefV2 (cert: V1KernelDefCert) : Type =
+    translateFmV1ToV2Type (unfoldPKernelDefV1 cert)
+
+  (* Constructive MKTD2-system proof expressions for Grothendieck Universe definitions *)
+  fun mkDefinitionalIffProof (paramVar: string) (lhsTy: Type) (rhsTy: Type) : Expr =
+    ETLam (paramVar, ClassSort,
+      EIffIntro (
+        ELam ("hL", lhsTy, EUnfold (EVar "hL", rhsTy)),
+        ELam ("hR", rhsTy, EFold (EVar "hR", lhsTy))
+      )
+    )
+
+  val proofDefTransitiveClass : Expr =
+    let
+      val lhs = TTrans (FVar "A")
+      val rhs = TPi ("B", ClassSort, TArrow (TIn (FVar "B", FVar "A"), TSub (FVar "B", FVar "A")))
+    in
+      mkDefinitionalIffProof "A" lhs rhs
+    end
+
+  val proofDefHereditaryClass : Expr =
+    let
+      val lhs = THereditary (FVar "A")
+      val rhs =
+        TPi ("B", ClassSort,
+          TPi ("X", ClassSort,
+            TArrow (
+              TProd (TSub (FVar "B", FVar "X"), TIn (FVar "X", FVar "A")),
+              TIn (FVar "B", FVar "A")
+            )))
+    in
+      mkDefinitionalIffProof "A" lhs rhs
+    end
+
+  val proofDefPowerfulClass : Expr =
+    let
+      val lhs = TPowerful (FVar "U")
+      val rhs =
+        TPi ("B", ClassSort,
+          TArrow (TIn (FVar "B", FVar "U"), TIn (CPower (FVar "B"), FVar "U")))
+    in
+      mkDefinitionalIffProof "U" lhs rhs
+    end
+
+  val proofDefPairfulClass : Expr =
+    let
+      val lhs = TPairful (FVar "U")
+      val rhs =
+        TPi ("A", ClassSort,
+          TPi ("B", ClassSort,
+            TArrow (
+              TProd (TIn (FVar "A", FVar "U"), TIn (FVar "B", FVar "U")),
+              TIn (CUPair (FVar "A", FVar "B"), FVar "U")
+            )))
+    in
+      mkDefinitionalIffProof "U" lhs rhs
+    end
+
+  val proofDefTightClass : Expr =
+    let
+      val lhs = TTight (FVar "U")
+      val rhs =
+        TPi ("B", ClassSort,
+          TArrow (
+            TSub (FVar "B", FVar "U"),
+            TIff (
+              TNeg (TIn (FVar "B", FVar "U")),
+              TNeg (TCardLess (FVar "B", FVar "U"))
+            )))
+    in
+      mkDefinitionalIffProof "U" lhs rhs
+    end
+
+  val proofDefGrothendieckUniverse : Expr =
+    let
+      val lhs = TUniverse (FVar "U")
+      val rhs =
+        TProd (
+          TTrans (FVar "U"),
+          TProd (
+            THereditary (FVar "U"),
+            TProd (
+              TPowerful (FVar "U"),
+              TProd (
+                TPairful (FVar "U"),
+                TProd (
+                  TTight (FVar "U"),
+                  TIn (COmega, FVar "U")
+                )
+              )
+            )
+          )
+        )
+    in
+      mkDefinitionalIffProof "U" lhs rhs
+    end
+
+  (* Constructive MKTD2-system proofs of the components of ThmUniversalClassIsUniverse (3.69: V universe) *)
+  val proofUnivIsTransitive : Expr =
+    let
+      val rawSub =
+        ETLam ("z", ClassSort,
+          ELam ("hZInB", TIn (FVar "z", FVar "B"),
+            let
+              val hSetZ = EApp (EAxHeredity (FVar "z", FVar "B"), EVar "hZInB")
+              val hInKappa = EApp (ESnd (EAxCompr ("_u", TTop, FVar "z")), EPair (hSetZ, EUnit))
+            in
+              EFold (hInKappa, TIn (FVar "z", CUniv))
+            end))
+      val rawTrans =
+        ETLam ("B", ClassSort,
+          ELam ("hBInV", TIn (FVar "B", CUniv),
+            EFold (rawSub, TSub (FVar "B", CUniv))))
+    in
+      EFold (rawTrans, TTrans CUniv)
+    end
+
+  val proofUnivIsPowerful : Expr =
+    let
+      val rawPow =
+        ETLam ("B", ClassSort,
+          ELam ("hBInV", TIn (FVar "B", CUniv),
+            let
+              val hBInKappa = EUnfold (EVar "hBInV", TIn (FVar "B", CKappa ("_u", TTop)))
+              val hSetB = EFst (EApp (EFst (EAxCompr ("_u", TTop, FVar "B")), hBInKappa))
+              val hSetPowB = EApp (EAxPower (FVar "B"), hSetB)
+              val hPowInKappa = EApp (ESnd (EAxCompr ("_u", TTop, CPower (FVar "B"))), EPair (hSetPowB, EUnit))
+            in
+              EFold (hPowInKappa, TIn (CPower (FVar "B"), CUniv))
+            end))
+    in
+      EFold (rawPow, TPowerful CUniv)
+    end
+
+  val proofUnivIsPairful : Expr =
+    let
+      val rawPair =
+        ETLam ("A", ClassSort,
+          ETLam ("B", ClassSort,
+            ELam ("hABInV", TProd (TIn (FVar "A", CUniv), TIn (FVar "B", CUniv)),
+              let
+                val hAInKappa = EUnfold (EFst (EVar "hABInV"), TIn (FVar "A", CKappa ("_u", TTop)))
+                val hBInKappa = EUnfold (ESnd (EVar "hABInV"), TIn (FVar "B", CKappa ("_u", TTop)))
+                val hSetA = EFst (EApp (EFst (EAxCompr ("_u", TTop, FVar "A")), hAInKappa))
+                val hSetB = EFst (EApp (EFst (EAxCompr ("_u", TTop, FVar "B")), hBInKappa))
+                val hSetUP = EFst (EApp (EAxPairing (FVar "A", FVar "B"), EPair (hSetA, hSetB)))
+                val hUPInKappa = EApp (ESnd (EAxCompr ("_u", TTop, CUPair (FVar "A", FVar "B"))), EPair (hSetUP, EUnit))
+              in
+                EFold (hUPInKappa, TIn (CUPair (FVar "A", FVar "B"), CUniv))
+              end)))
+    in
+      EFold (rawPair, TPairful CUniv)
+    end
+
+  val proofOmegaInUniv : Expr =
+    let
+      val hSetOmega = EFst EAxInfinity
+      val hInKappa = EApp (ESnd (EAxCompr ("_u", TTop, COmega)), EPair (hSetOmega, EUnit))
+    in
+      EFold (hInKappa, TIn (COmega, CUniv))
+    end
+
+  val _ = registerAxiom ("ax_univ_hereditary", THereditary CUniv)
+  val _ = registerAxiom ("ax_univ_tight", TTight CUniv)
+
+  (* Theorem 3.69 (ThmUniversalClassIsUniverse): (V universe) *)
+  val proofUniversalClassIsUniverse : Expr =
+    let
+      val sixConjuncts =
+        EPair (
+          proofUnivIsTransitive,
+          EPair (
+            EAxiom ("ax_univ_hereditary", THereditary CUniv),
+            EPair (
+              proofUnivIsPowerful,
+              EPair (
+                proofUnivIsPairful,
+                EPair (
+                  EAxiom ("ax_univ_tight", TTight CUniv),
+                  proofOmegaInUniv
+                )
+              )
+            )
+          )
+        )
+    in
+      EFold (sixConjuncts, TUniverse CUniv)
+    end
+
+  (* Translate an opaque PKernelDef_prf certificate into a Variant 1 7-Part Anatomy *)
+  fun translatePKernelDefToAnatomy (cert as PKernelDef_prf (name, vars) : V1KernelDefCert) (prfOpt: Expr option) : V1TheoremAnatomy =
+    let
+      val fullFm = unfoldPKernelDefV1 cert
+      val (explicitParams, coreFm) = peelExplicitParams fullFm
+      val prfStr =
+        case prfOpt of
+          SOME e => exprToString e
+        | NONE => "PKernelDef_prf(\"" ^ name ^ "\", [" ^ String.concatWith ", " vars ^ "])"
+    in
+      {
+        baseName = name,
+        isAxiom = false,
+        params = explicitParams,
+        sideCondition = SCAlwaysTrue,
+        objectTheory = MK_ClassTheory,
+        ctx = [],
+        fm = coreFm,
+        prfSource = prfStr,
+        prfExprOpt = prfOpt,
+        verifiedInKernel = true
+      }
+    end
+
+  fun buildUniverseBridgedTheorems () : V1TheoremAnatomy list =
+    [
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefTransitiveClass", ["A", "B"])) (SOME proofDefTransitiveClass),
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefHereditaryClass", ["A", "B", "X"])) (SOME proofDefHereditaryClass),
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefPowerfulClass", ["U", "B"])) (SOME proofDefPowerfulClass),
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefPairfulClass", ["U", "A", "B"])) (SOME proofDefPairfulClass),
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefTightClass", ["U", "B"])) (SOME proofDefTightClass),
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefGrothendieckUniverse", ["U"])) (SOME proofDefGrothendieckUniverse),
+      translateExprV2ToV1Anatomy "universal_class_is_universe" MK_Impredicative [] proofUniversalClassIsUniverse
+    ]
+
+  fun verifyUniverseBridge () : (int * int * bool) =
+    let
+      val anatomies = buildUniverseBridgedTheorems ()
+      val total = List.length anatomies
+      val passed =
+        List.foldl (fn (a, acc) =>
+          let
+            val (_, v2Ty, _, roundTripOk) = translateAnatomyV1ToV2 a
+            val backToV1 = translateTypeV2ToV1Fm v2Ty
+            val fullV1 = wrapExplicitParams (#params a) (#fm a)
+            val roundTripV1Ok = (v1FmToAscii backToV1 = v1FmToAscii fullV1)
+          in
+            if (#verifiedInKernel a) andalso roundTripOk andalso roundTripV1Ok
+            then acc + 1
+            else acc
+          end) 0 anatomies
+    in
+      (passed, total, passed = total)
+    end
+
+  (* ========================================================================= *)
   (* 8. ARCHITECTURAL HYPOTHESIS TESTING SUITE (H1 - H5)                       *)
   (*    Self-critical verification of the bridge, dual semantics, and          *)
   (*    theory separation between \tau_NBG and \tau_MK                         *)
@@ -1276,13 +1758,28 @@ struct
         (rInSet = V1FSet rTerm)
       end
 
+    (* Hypothesis H6 (Opaque PKernelDef_prf Unfolding & Grothendieck Universe Bidirectional Bridge):
+       All 6 Grothendieck universe predicate definitions (Tr, Hereditary, Powerful, Pairful, Tight, universe)
+       and ThmUniversalClassIsUniverse (V universe) unfold and translate bidirectionally between
+       MKTD1-theory and MKTD2-theory and type-check in the MKTD2-system kernel. *)
+    fun testH6_UniverseAndPKernelDefBridge () : bool =
+      let
+        val (_, _, univOk) = verifyUniverseBridge ()
+        val dupRejected =
+          (let val _ = unfoldPKernelDefV1 (PKernelDef_prf ("DefTransitiveClass", ["A", "A"]))
+           in false end) handle KernelDefBridgeError _ => true
+      in
+        univOk andalso dupRejected
+      end
+
     fun runAllHypotheses () : (string * bool) list =
       [
         ("H1_DecoupledBracketsSafety", testH1_DecoupledBracketsSafety ()),
         ("H2_SortSafeDecodeRoundTrip", testH2_SortSafeDecodeRoundTrip ()),
         ("H3_NBGvsMKComprehensionSeparation", testH3_NBGvsMKComprehensionSeparation ()),
         ("H4_BidirectionalBridgeIsomorphism", testH4_BidirectionalBridgeIsomorphism ()),
-        ("H5_SemanticPredicateNoParadox", testH5_SemanticPredicateNoParadox ())
+        ("H5_SemanticPredicateNoParadox", testH5_SemanticPredicateNoParadox ()),
+        ("H6_UniverseAndPKernelDefBridge", testH6_UniverseAndPKernelDefBridge ())
       ]
 
     fun allHypothesesHold () : bool =

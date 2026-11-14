@@ -67,21 +67,21 @@ struct
       "MKTD1" => "Morse-Kelley + Tarski + Dunaev (MKTD1-system / MKTD1-prover: MKTD1-framework, MKTD1-theory)"
     | "MKTD2" => "Morse-Kelley + Tarski + Dunaev (MKTD2-system / MKTD2-prover: MKTD2-framework, MKTD2-theory)"
     | "MKTD*" => "Morse-Kelley + Tarski + Dunaev (Shared across MKTD1-system and MKTD2-system)"
-    | "MKT1"  => "Morse-Kelley + Tarski (Proof Assistant Variant 1)"
-    | "MKT2"  => "Morse-Kelley + Tarski (Proof Assistant Variant 2)"
-    | "MKT*"  => "Morse-Kelley + Tarski (Shared across Variants 1 & 2)"
-    | "MK1"   => "Morse-Kelley Class Theory (Proof Assistant Variant 1)"
-    | "MK2"   => "Morse-Kelley Class Theory (Proof Assistant Variant 2)"
-    | "MK*"   => "Morse-Kelley Class Theory (Shared across Variants 1 & 2)"
-    | "NBGTD1"=> "Von Neumann-Bernays-Goedel + Tarski + Dunaev (Proof Assistant Variant 1)"
-    | "NBGTD2"=> "Von Neumann-Bernays-Goedel + Tarski + Dunaev (Proof Assistant Variant 2)"
-    | "NBGTD*"=> "Von Neumann-Bernays-Goedel + Tarski + Dunaev (Shared across Variants 1 & 2)"
-    | "NBGT1" => "Von Neumann-Bernays-Goedel + Tarski (Proof Assistant Variant 1)"
-    | "NBGT2" => "Von Neumann-Bernays-Goedel + Tarski (Proof Assistant Variant 2)"
-    | "NBGT*" => "Von Neumann-Bernays-Goedel + Tarski (Shared across Variants 1 & 2)"
-    | "NBG1"  => "Von Neumann-Bernays-Goedel Class Theory (Proof Assistant Variant 1)"
-    | "NBG2"  => "Von Neumann-Bernays-Goedel Class Theory (Proof Assistant Variant 2)"
-    | "NBG*"  => "Von Neumann-Bernays-Goedel Class Theory (Shared across Variants 1 & 2)"
+    | "MKT1"  => "Morse-Kelley + Tarski (MKTD1-system / MKTD1-framework)"
+    | "MKT2"  => "Morse-Kelley + Tarski (MKTD2-system / MKTD2-framework)"
+    | "MKT*"  => "Morse-Kelley + Tarski (Shared across MKTD1-system and MKTD2-system)"
+    | "MK1"   => "Morse-Kelley Class Theory (MKTD1-system / MKTD1-framework)"
+    | "MK2"   => "Morse-Kelley Class Theory (MKTD2-system / MKTD2-framework)"
+    | "MK*"   => "Morse-Kelley Class Theory (Shared across MKTD1-system and MKTD2-system)"
+    | "NBGTD1"=> "Von Neumann-Bernays-Goedel + Tarski + Dunaev (MKTD1-system / MKTD1-framework)"
+    | "NBGTD2"=> "Von Neumann-Bernays-Goedel + Tarski + Dunaev (MKTD2-system / MKTD2-framework)"
+    | "NBGTD*"=> "Von Neumann-Bernays-Goedel + Tarski + Dunaev (Shared across MKTD1-system and MKTD2-system)"
+    | "NBGT1" => "Von Neumann-Bernays-Goedel + Tarski (MKTD1-system / MKTD1-framework)"
+    | "NBGT2" => "Von Neumann-Bernays-Goedel + Tarski (MKTD2-system / MKTD2-framework)"
+    | "NBGT*" => "Von Neumann-Bernays-Goedel + Tarski (Shared across MKTD1-system and MKTD2-system)"
+    | "NBG1"  => "Von Neumann-Bernays-Goedel Class Theory (MKTD1-system / MKTD1-framework)"
+    | "NBG2"  => "Von Neumann-Bernays-Goedel Class Theory (MKTD2-system / MKTD2-framework)"
+    | "NBG*"  => "Von Neumann-Bernays-Goedel Class Theory (Shared across MKTD1-system and MKTD2-system)"
     | _       => "Obelisk Class Theory Variant (" ^ v ^ ")"
 
   datatype Sort =
@@ -124,6 +124,13 @@ struct
     | TTrans of Term                         (* Tr(X) <-> forall y:Set. y in X -> y c= X *)
     | TOrd of Term                           (* Ord(X) *)
     | TInd of Term                           (* Ind(X) *)
+    | THereditary of Term                    (* Hereditary(A) <-> forall B:Class. forall X:Class. ((B c= X /\ X in A) -> B in A) *)
+    | TPowerful of Term                      (* Powerful(U) <-> forall B:Class. (B in U -> P(B) in U) *)
+    | TPairful of Term                       (* Pairful(U) <-> forall A:Class. forall B:Class. ((A in U /\ B in U) -> {A, B} in U) *)
+    | TTight of Term                         (* Tight(U) <-> forall B:Class. (B c= U -> ((B notin U) <-> (|U| <= |B|))) *)
+    | TCardLess of Term * Term               (* |A| < |B| *)
+    | TCardLessEq of Term * Term             (* |A| <= |B| *)
+    | TUniverse of Term                      (* universe(U) <-> (Tr(U) /\ Hereditary(U) /\ Powerful(U) /\ Pairful(U) /\ Tight(U) /\ omega in U) *)
     | TFunc of Term * Term * Term            (* Func(F, A, B) *)
     | TInjective of Term * Term * Term       (* Injective(F, A, B) *)
     | TArrow of Type * Type                  (* A -> B (Implication) *)
@@ -237,6 +244,13 @@ struct
     | TTrans x => "Tr(" ^ termToString x ^ ")"
     | TOrd x => "Ord(" ^ termToString x ^ ")"
     | TInd x => "Ind(" ^ termToString x ^ ")"
+    | THereditary x => "Hereditary(" ^ termToString x ^ ")"
+    | TPowerful x => "Powerful(" ^ termToString x ^ ")"
+    | TPairful x => "Pairful(" ^ termToString x ^ ")"
+    | TTight x => "Tight(" ^ termToString x ^ ")"
+    | TCardLess (a, b) => "(|" ^ termToString a ^ "| < |" ^ termToString b ^ "|)"
+    | TCardLessEq (a, b) => "(|" ^ termToString a ^ "| <= |" ^ termToString b ^ "|)"
+    | TUniverse x => "(" ^ termToString x ^ " universe)"
     | TFunc (f, a, b) => "Func(" ^ termToString f ^ ", " ^ termToString a ^ ", " ^ termToString b ^ ")"
     | TInjective (f, a, b) => "Injective(" ^ termToString f ^ ", " ^ termToString a ^ ", " ^ termToString b ^ ")"
     | TArrow (t1, t2) => "(" ^ typeToString t1 ^ " -> " ^ typeToString t2 ^ ")"
@@ -355,6 +369,15 @@ struct
     | (_, TTrans x) => "Tr(" ^ termToStrategy st x ^ ")"
     | (_, TOrd x) => "Ord(" ^ termToStrategy st x ^ ")"
     | (_, TInd x) => "Ind(" ^ termToStrategy st x ^ ")"
+    | (_, THereditary x) => "Hereditary(" ^ termToStrategy st x ^ ")"
+    | (_, TPowerful x) => "Powerful(" ^ termToStrategy st x ^ ")"
+    | (_, TPairful x) => "Pairful(" ^ termToStrategy st x ^ ")"
+    | (_, TTight x) => "Tight(" ^ termToStrategy st x ^ ")"
+    | (_, TCardLess (a, b)) => "(|" ^ termToStrategy st a ^ "| < |" ^ termToStrategy st b ^ "|)"
+    | (StratLatex, TCardLessEq (a, b)) => "(|" ^ termToStrategy st a ^ "| \\le |" ^ termToStrategy st b ^ "|)"
+    | (StratUnicode, TCardLessEq (a, b)) => "(|" ^ termToStrategy st a ^ "| \226\137\164 |" ^ termToStrategy st b ^ "|)"
+    | (StratAscii, TCardLessEq (a, b)) => "(|" ^ termToStrategy st a ^ "| <= |" ^ termToStrategy st b ^ "|)"
+    | (_, TUniverse x) => "(" ^ termToStrategy st x ^ " universe)"
     | (_, TFunc (f, a, b)) => "Func(" ^ termToStrategy st f ^ ", " ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ ")"
     | (_, TInjective (f, a, b)) => "Injective(" ^ termToStrategy st f ^ ", " ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ ")"
     | (StratLatex, TArrow (t1, t2)) => "(" ^ typeToStrategy st t1 ^ " \\rightarrow " ^ typeToStrategy st t2 ^ ")"
@@ -480,6 +503,13 @@ struct
     | TTrans a => freeVarsTerm a
     | TOrd a => freeVarsTerm a
     | TInd a => freeVarsTerm a
+    | THereditary a => freeVarsTerm a
+    | TPowerful a => freeVarsTerm a
+    | TPairful a => freeVarsTerm a
+    | TTight a => freeVarsTerm a
+    | TCardLess (a, b) => unionVars (freeVarsTerm a) (freeVarsTerm b)
+    | TCardLessEq (a, b) => unionVars (freeVarsTerm a) (freeVarsTerm b)
+    | TUniverse a => freeVarsTerm a
     | TFunc (f, a, b) => unionVars (freeVarsTerm f) (unionVars (freeVarsTerm a) (freeVarsTerm b))
     | TInjective (f, a, b) => unionVars (freeVarsTerm f) (unionVars (freeVarsTerm a) (freeVarsTerm b))
     | TArrow (a, b) => unionVars (freeVarsType a) (freeVarsType b)
@@ -593,6 +623,13 @@ struct
         | TTrans a => okTerm bound a
         | TOrd a => okTerm bound a
         | TInd a => okTerm bound a
+        | THereditary a => okTerm bound a
+        | TPowerful a => okTerm bound a
+        | TPairful a => okTerm bound a
+        | TTight a => okTerm bound a
+        | TCardLess (a, b) => okTerm bound a andalso okTerm bound b
+        | TCardLessEq (a, b) => okTerm bound a andalso okTerm bound b
+        | TUniverse a => okTerm bound a
         | TFunc (f, a, b) => okTerm bound f andalso okTerm bound a andalso okTerm bound b
         | TInjective (f, a, b) => okTerm bound f andalso okTerm bound a andalso okTerm bound b
         | TArrow (a, b) => okType bound a andalso okType bound b
@@ -657,6 +694,13 @@ struct
         | TTrans a => okTerm bound a
         | TOrd a => okTerm bound a
         | TInd a => okTerm bound a
+        | THereditary a => okTerm bound a
+        | TPowerful a => okTerm bound a
+        | TPairful a => okTerm bound a
+        | TTight a => okTerm bound a
+        | TCardLess (a, b) => okTerm bound a andalso okTerm bound b
+        | TCardLessEq (a, b) => okTerm bound a andalso okTerm bound b
+        | TUniverse a => okTerm bound a
         | TFunc (f, a, b) => okTerm bound f andalso okTerm bound a andalso okTerm bound b
         | TInjective (f, a, b) => okTerm bound f andalso okTerm bound a andalso okTerm bound b
         | TArrow (a, b) => okType bound a andalso okType bound b
@@ -729,6 +773,13 @@ struct
     | TTrans a => isPredicativeTerm a
     | TOrd a => isPredicativeTerm a
     | TInd a => isPredicativeTerm a
+    | THereditary _ => false
+    | TPowerful _ => false
+    | TPairful _ => false
+    | TTight _ => false
+    | TCardLess (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | TCardLessEq (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | TUniverse _ => false
     | TFunc (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
     | TInjective (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
     | TArrow (a, b) => isPredicativeFormula a andalso isPredicativeFormula b
@@ -823,6 +874,13 @@ struct
     | TTrans a => TTrans (substTermInTerm x rep a)
     | TOrd a => TOrd (substTermInTerm x rep a)
     | TInd a => TInd (substTermInTerm x rep a)
+    | THereditary a => THereditary (substTermInTerm x rep a)
+    | TPowerful a => TPowerful (substTermInTerm x rep a)
+    | TPairful a => TPairful (substTermInTerm x rep a)
+    | TTight a => TTight (substTermInTerm x rep a)
+    | TCardLess (a, b) => TCardLess (substTermInTerm x rep a, substTermInTerm x rep b)
+    | TCardLessEq (a, b) => TCardLessEq (substTermInTerm x rep a, substTermInTerm x rep b)
+    | TUniverse a => TUniverse (substTermInTerm x rep a)
     | TFunc (f, a, b) =>
         TFunc (substTermInTerm x rep f, substTermInTerm x rep a, substTermInTerm x rep b)
     | TInjective (f, a, b) =>
@@ -945,6 +1003,73 @@ struct
              TPi (y, ClassSort, TArrow (TIn (FVar y, a'), TIn (unfoldTerm (CSucc (FVar y)), a')))
            )
         end
+    | THereditary a =>
+        let val a' = unfoldTerm a
+            val b = freshVar "_B" (freeVarsTerm a')
+            val x = freshVar "_X" (unionVars [b] (freeVarsTerm a'))
+        in TPi (b, ClassSort,
+             TPi (x, ClassSort,
+               TArrow (
+                 TProd (unfoldType (TSub (FVar b, FVar x)), TIn (FVar x, a')),
+                 TIn (FVar b, a')
+               )))
+        end
+    | TPowerful u =>
+        let val u' = unfoldTerm u
+            val b = freshVar "_B" (freeVarsTerm u')
+        in TPi (b, ClassSort,
+             TArrow (
+               TIn (FVar b, u'),
+               TIn (unfoldTerm (CPower (FVar b)), u')
+             ))
+        end
+    | TPairful u =>
+        let val u' = unfoldTerm u
+            val a = freshVar "_A" (freeVarsTerm u')
+            val b = freshVar "_B" (unionVars [a] (freeVarsTerm u'))
+        in TPi (a, ClassSort,
+             TPi (b, ClassSort,
+               TArrow (
+                 TProd (TIn (FVar a, u'), TIn (FVar b, u')),
+                 TIn (unfoldTerm (CUPair (FVar a, FVar b)), u')
+               )))
+        end
+    | TTight u =>
+        let val u' = unfoldTerm u
+            val b = freshVar "_B" (freeVarsTerm u')
+        in TPi (b, ClassSort,
+             TArrow (
+               unfoldType (TSub (FVar b, u')),
+               unfoldType (
+                 TIff (
+                   TArrow (TIn (FVar b, u'), TBottom),
+                   TArrow (TCardLess (FVar b, u'), TBottom)
+                 )
+               )))
+        end
+    | TCardLess (a, b) => TCardLess (unfoldTerm a, unfoldTerm b)
+    | TCardLessEq (a, b) => unfoldType (TArrow (TCardLess (b, a), TBottom))
+    | TUniverse u =>
+        let val u' = unfoldTerm u
+        in unfoldType (
+             TProd (
+               TTrans u',
+               TProd (
+                 THereditary u',
+                 TProd (
+                   TPowerful u',
+                   TProd (
+                     TPairful u',
+                     TProd (
+                       TTight u',
+                       TIn (COmega, u')
+                     )
+                   )
+                 )
+               )
+             )
+           )
+        end
     | TFunc (f, a, b) =>
         let val f' = unfoldTerm f
             val a' = unfoldTerm a
@@ -1029,6 +1154,13 @@ struct
     | (TTrans x1, TTrans x2) => alphaEqTerm (x1, x2)
     | (TOrd x1, TOrd x2) => alphaEqTerm (x1, x2)
     | (TInd x1, TInd x2) => alphaEqTerm (x1, x2)
+    | (THereditary x1, THereditary x2) => alphaEqTerm (x1, x2)
+    | (TPowerful x1, TPowerful x2) => alphaEqTerm (x1, x2)
+    | (TPairful x1, TPairful x2) => alphaEqTerm (x1, x2)
+    | (TTight x1, TTight x2) => alphaEqTerm (x1, x2)
+    | (TCardLess (a1, b1), TCardLess (a2, b2)) => alphaEqTerm (a1, a2) andalso alphaEqTerm (b1, b2)
+    | (TCardLessEq (a1, b1), TCardLessEq (a2, b2)) => alphaEqTerm (a1, a2) andalso alphaEqTerm (b1, b2)
+    | (TUniverse x1, TUniverse x2) => alphaEqTerm (x1, x2)
     | (TFunc (f1, a1, b1), TFunc (f2, a2, b2)) =>
         alphaEqTerm (f1, f2) andalso alphaEqTerm (a1, a2) andalso alphaEqTerm (b1, b2)
     | (TInjective (f1, a1, b1), TInjective (f2, a2, b2)) =>
@@ -1102,6 +1234,13 @@ struct
     | TTrans a => isPredicativeTerm a
     | TOrd a => isPredicativeTerm a
     | TInd a => isPredicativeTerm a
+    | THereditary _ => false
+    | TPowerful _ => false
+    | TPairful _ => false
+    | TTight _ => false
+    | TCardLess (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | TCardLessEq (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | TUniverse _ => false
     | TFunc (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
     | TInjective (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
     | TArrow (a, b) => isPredicativeFormula a andalso isPredicativeFormula b

@@ -103,10 +103,10 @@ class ObeliskReplRunner:
             return 0, "BYE", ""
         if text == ":help":
             help_msg = (
-                "Obelisk REPL commands:\n"
-                "  formula <Name> = <Prop>;         Check NBG/MK formula well-formedness\n"
-                "  theorem <Name> : <Prop> := <Pf>; Verify NBG/MK proof term\n"
-                "  :sml <expr>                      Evaluate SML expression in Poly/ML\n"
+                "Obelisk Kernel CLI REPL (MKTD1-system & MKTD2-system):\n"
+                "  formula <Name> = <Prop>;         Check MKTD2-theory formula well-formedness (Type)\n"
+                "  theorem <Name> : <Prop> := <Pf>; Verify MKTD2-system constructive proof term\n"
+                "  :sml <expr>                      Evaluate SML expression in Poly/ML (MKTD1-system & MKTD2-system)\n"
                 "  :quit / :exit                    Exit the REPL\n"
             )
             return 0, help_msg, ""

@@ -34,5 +34,9 @@
 val _ = PolyML.use "newchecker/all.ML";
 
 structure NewChecker = struct
-  val main = NewChecker.main;
+  val framework = "MKTD1-framework";
+  val system    = "MKTD1-system";
+  val prover    = "MKTD1-prover";
+  val theory    = "MKTD1-theory";
+  val main      = NewChecker.main;
 end;
