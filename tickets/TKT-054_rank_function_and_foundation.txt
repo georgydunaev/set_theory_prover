@@ -1,0 +1,95 @@
+TKT-054: Mechanize Rank Function and Foundation in Morse-Kelley Class Theory
+Status: OPEN (Iteration 10 - STP Higher-Order Ordinals, Rank, and Cumulative Hierarchy Specialist)
+
+Objective:
+Define the ordinal rank function rank(x) for sets in Morse-Kelley class theory as the least ordinal alpha such that x in V_{alpha+1} (or equivalently, x c= V_alpha).
+Prove that every set has a well-defined ordinal rank using the Axiom of Regularity (Foundation), that membership is strictly monotone on ranks (x in y implies rank(x) in rank(y)), and that the universal class of sets V is the union of all stages V_alpha over Ord.
+
+1. Mathematical Specification & Background:
+In Morse-Kelley class theory, the Axiom of Regularity (Foundation) states that every non-empty set has an epsilon-minimal element:
+  forall x:Class. Set(x) -> (exists y:Class. y in x) -> exists m:Class. m in x /\ (forall z:Class. z in x -> z in m -> False).
+Foundation implies epsilon-induction on sets and ensures that the universe of sets contains no non-well-founded phenomena:
+no sets satisfy x in x, and no infinite descending chains ... in x_2 in x_1 in x_0 or cycles x in y in x can exist.
+The rank of a set x is the stage index at which x is first formed:
+  rank(x) = least ordinal alpha such that x in V_{alpha+1}
+          = least ordinal alpha such that x c= V_alpha
+          = sup { rank(y) + 1 | y in x }.
+Key structural properties:
+- rank(0) = 0
+- rank({x}) = rank(x) + 1
+- For all sets x and y, x in y implies rank(x) in rank(y) (strict monotonicity).
+- The universal class of sets V equals Union_{alpha in Ord} V_alpha.
+
+2. Formal Definitions & Term Constructors in program/nbg_rank.ML:
+- mkRank(x: Term): Term
+  The rank operator on set expressions, defined via class intersection of all ordinals alpha such that x in V_{alpha+1}:
+    CInter (CKappa ("alpha",
+      TProd (isOrdinal (FVar "alpha"),
+             TIn (x, mkVStage (CSucc (FVar "alpha"))))))
+  or via definite description iota on the well-ordered class of ordinals Ord.
+- hasRank(x: Term, alpha: Term): Type
+  Predicate asserting that alpha is the minimal stage ordinal bounding x:
+    TProd (
+      isOrdinal alpha,
+      TProd (
+        TIn (x, mkVStage (CSucc alpha)),
+        TPi ("beta", ClassSort,
+          TArrow (isOrdinal (FVar "beta"),
+            TArrow (TIn (FVar "beta", alpha),
+              TArrow (TIn (x, mkVStage (CSucc (FVar "beta"))), TBottom))))))
+- isWellFoundedSet(x: Term): Type
+  TSigma ("alpha", ClassSort,
+    TProd (isOrdinal (FVar "alpha"), TIn (x, mkVStage (FVar "alpha"))))
+
+3. Theorems and Curry-Howard Proof Term Signatures:
+Under NBGCompiler.MK_Impredicative:
+- proofRankWellDefined:
+  TPi ("x", ClassSort,
+    TArrow (TSet (FVar "x"),
+      TSigma ("alpha", ClassSort,
+        TProd (hasRank (FVar "x", FVar "alpha"),
+          TPi ("beta", ClassSort,
+            TArrow (hasRank (FVar "x", FVar "beta"),
+              TEq (FVar "alpha", FVar "beta")))))))
+  (Every set x has a unique ordinal rank; proved by epsilon-induction using Axiom of Regularity).
+- proofRankIsOrdinal:
+  TPi ("x", ClassSort,
+    TArrow (TSet (FVar "x"),
+      isOrdinal (mkRank (FVar "x"))))
+- proofRankZero:
+  TEq (mkRank CEmpty, CEmpty)
+- proofRankMembershipStrictMonotone:
+  TPi ("x", ClassSort,
+    TPi ("y", ClassSort,
+      TArrow (TSet (FVar "y"),
+        TArrow (TIn (FVar "x", FVar "y"),
+          TProd (
+            isOrdinal (mkRank (FVar "x")),
+            TProd (
+              isOrdinal (mkRank (FVar "y")),
+              TIn (mkRank (FVar "x"), mkRank (FVar "y"))
+            ))))))
+  (Strict monotonicity: x in y implies rank(x) < rank(y), that is, rank(x) in rank(y)).
+- proofNoSelfMembership:
+  TPi ("x", ClassSort,
+    TArrow (TSet (FVar "x"),
+      TArrow (TIn (FVar "x", FVar "x"), TBottom)))
+  (Irreflexivity of membership: x in x is impossible because rank(x) in rank(x) contradicts irreflexivity of ordinals).
+- proofUniverseIsUnionVStages:
+  TPi ("x", ClassSort,
+    TIff (
+      TSet (FVar "x"),
+      TSigma ("alpha", ClassSort,
+        TProd (isOrdinal (FVar "alpha"), TIn (FVar "x", mkVStage (FVar "alpha"))))))
+  (V = Union_{alpha in Ord} V_alpha: a class is a set if and only if it belongs to some stage V_alpha).
+- proofRegularityEquivalentToRank:
+  Constructive proof connecting the Axiom of Regularity (NBGRegularity.proofRegularity) to the global rank stratification theorem.
+
+4. Acceptance Criteria:
+- All definitions adhere to Morse-Kelley class theory with Dunaev Tagged Ordered Pairs (CDunaevPair).
+- Curry-Howard proof term signatures strictly checked under NBGCompiler.typeCheckWithTheory NBGCompiler.MK_Impredicative [].
+- Pure SML'97 core subset, CakeML (v2000+) and Poly/ML (v5.7.1+) compatible.
+- Zero raw non-ASCII UTF-8 bytes in SML string literals.
+- Zero emojis anywhere in code, comments, documentation, and tickets.
+- No arrows in titles or link names.
+- Verified by automated unit test runner in tests/test_nbg_rank.py.

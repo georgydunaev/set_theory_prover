@@ -1,0 +1,82 @@
+TKT-055: Mechanize Montagne-Levy Reflection Principle Schema in Morse-Kelley Class Theory
+Status: OPEN (Iteration 10 - STP Higher-Order Ordinals, Rank, and Cumulative Hierarchy Specialist)
+
+Objective:
+Formulate and mechanize the Montagne-Levy Reflection Principle schema in Morse-Kelley class theory:
+For any formula phi(x_1, ..., x_n) (or class predicate), and for any ordinal beta, there exists a limit ordinal alpha with beta in alpha such that phi reflects to the cumulative hierarchy stage V_alpha:
+  phi(x_1, ..., x_n) holds in V if and only if phi^{V_alpha}(x_1, ..., x_n) holds in V_alpha for all x_1, ..., x_n in V_alpha.
+Prove that the reflection schema holds in MK via impredicative class comprehension and global choice (Tarski-Vaught criterion).
+
+1. Mathematical Specification & Background:
+In Morse-Kelley class theory (MK), class variables range over arbitrary subcollections of the set universe V, and the Class Comprehension Axiom holds for all formulas without class quantifier restrictions (impredicative comprehension).
+The Montagne-Levy Reflection Theorem establishes that the universe of sets cannot be distinguished from some cumulative hierarchy stage V_alpha by any given formula phi:
+Let phi(x_1, ..., x_n) be a formula with free variables among x_1, ..., x_n.
+The relativization of phi to a stage M = V_alpha, denoted phi^M or mkRelativize(phi, M), is defined recursively by bounding all quantifiers:
+  (y in z)^M = (y in z)
+  (y = z)^M = (y = z)
+  (~psi)^M = ~(psi^M)
+  (psi_1 /\ psi_2)^M = psi_1^M /\ psi_2^M
+  (psi_1 \/ psi_2)^M = psi_1^M \/ psi_2^M
+  (psi_1 ==> psi_2)^M = psi_1^M ==> psi_2^M
+  (forall y. psi)^M = forall y in M. psi^M
+  (exists y. psi)^M = exists y in M. psi^M
+A stage V_alpha reflects phi if for all x_1, ..., x_n in V_alpha:
+  phi(x_1, ..., x_n) <-> phi^{V_alpha}(x_1, ..., x_n).
+In MK, reflection is proved constructively for any formula phi using the Tarski-Vaught criterion:
+Using Global Choice and Impredicative Comprehension, construct a class Skolem function F_psi for each existential subformula.
+The set of ordinals closed under all such Skolem functions forms a closed unbounded (club) class of ordinals Club_phi c= Ord.
+Taking the omega-limit of stage bounds yields an ordinal alpha with beta in alpha where V_alpha reflects phi.
+
+2. Formal Definitions & Term Constructors in program/nbg_reflection.ML:
+- mkRelativize(phi: Type, domain: Term): Type
+  Recursive syntactic transformation replacing unrestricted quantification over ClassSort with bounded quantification over domain (TIn (FVar var, domain)).
+- isReflectingStage(phi: Type, alpha: Term): Type
+  TProd (
+    isOrdinal alpha,
+    TIff (phi, mkRelativize (phi, mkVStage alpha)))
+- isClubOnOrd(C: Term): Type
+  Predicate defining a Closed Unbounded class in Ord:
+  TProd (
+    (* Unbounded in Ord *)
+    TPi ("beta", ClassSort,
+      TArrow (isOrdinal (FVar "beta"),
+        TSigma ("alpha", ClassSort,
+          TProd (isOrdinal (FVar "alpha"),
+            TProd (TIn (FVar "beta", FVar "alpha"),
+                   TIn (FVar "alpha", C)))))),
+    (* Closed under suprema of sets of ordinals *)
+    TPi ("s", ClassSort,
+      TArrow (TSet (FVar "s"),
+        TArrow (TPi ("x", ClassSort, TArrow (TIn (FVar "x", FVar "s"), TIn (FVar "x", C))),
+          TIn (CUnion (FVar "s"), C))))
+  )
+
+3. Theorems and Curry-Howard Proof Term Signatures:
+Under NBGCompiler.MK_Impredicative:
+- proofReflectionPrincipleSchema:
+  For any formula type phi:
+  TPi ("beta", ClassSort,
+    TArrow (isOrdinal (FVar "beta"),
+      TSigma ("alpha", ClassSort,
+        TProd (isOrdinal (FVar "alpha"),
+          TProd (TIn (FVar "beta", FVar "alpha"),
+                TIff (phi, mkRelativize (phi, mkVStage (FVar "alpha"))))))))
+  (For any ordinal beta, there exists a strictly greater ordinal alpha with beta in alpha such that V_alpha reflects phi).
+- proofTarskiVaughtCriterion:
+  Constructive verification of the submodel elementary equivalence condition:
+  M is an elementary submodel of V for formula phi if for every existential subformula exists y. psi(y, vec{z}), whenever there exists a witness in V, there exists a witness in M.
+- proofClubOfReflectingOrdinals:
+  For any formula phi, the class of ordinals alpha reflecting phi is a closed unbounded class (Club) in Ord.
+- proofFiniteReflectionGeneralization:
+  For any finite list of formulas [phi_1, ..., phi_k], there exists an ordinal alpha reflecting all phi_i simultaneously.
+- proofZFCModelExistenceInMK:
+  Application of the reflection principle to the finite conjunction of ZFC axioms, proving that MK derives the existence of an ordinal theta such that V_theta models ZFC, certifying that Con(ZFC) is provable in Morse-Kelley class theory.
+
+4. Acceptance Criteria:
+- Strict formal specification conforming to Morse-Kelley class theory with Dunaev Tagged Ordered Pairs.
+- Exact Curry-Howard signatures compatible with NBGCompiler.MK_Impredicative.
+- Zero raw non-ASCII bytes in ML strings (pure SML'97 core compatibility).
+- Full compatibility with CakeML (v2000+) and Poly/ML (v5.7.1+).
+- Zero emojis anywhere in code, comments, documentation, and tickets.
+- No arrows in titles or link names.
+- Documented in set_theory_prover ticket ledger and Local GitLab.
