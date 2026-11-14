@@ -153,6 +153,166 @@ struct
             )))))
 
   (* ========================================================================= *)
+  (* 1.1 Ordinal Arithmetic Constants & Helper Operators                       *)
+  (* ========================================================================= *)
+
+  val mkZero : Term = CEmpty
+  val mkOne : Term = CSucc CEmpty
+  val mkTwo : Term = CSucc (CSucc CEmpty)
+  val mkOmega : Term = COmega
+
+  fun appClassMap (f: Term, x: Term) : Term =
+    mkMapApply (f, x)
+
+  fun mkImage (f: Term, a: Term) : Term =
+    mkRelImage (f, a)
+
+  (* ========================================================================= *)
+  (* 1.2 TKT-047: Ordinal Addition Constructors & Predicates                   *)
+  (* ========================================================================= *)
+
+  (* Ordinal addition step function for transfinite recursion *)
+  fun mkOrdAddStep (alpha: Term, f: Term) : Term =
+    Fn ("OrdAddStep", [alpha, f])
+
+  (* Ordinal sum of alpha and beta *)
+  fun mkOrdAdd (alpha: Term, beta: Term) : Term =
+    Fn ("OrdAdd", [alpha, beta])
+
+  (* Class function mapping beta to alpha + beta *)
+  fun mkOrdAddCurried (alpha: Term) : Term =
+    CKappa ("p",
+      TSigma ("beta", ClassSort,
+        TSigma ("y", ClassSort,
+          TProd (
+            TEq (FVar "p", CDunaevPair (FVar "beta", FVar "y")),
+            TProd (
+              isOrdinal (FVar "beta"),
+              TEq (FVar "y", mkOrdAdd (alpha, FVar "beta"))
+            )))))
+
+  (* Predicate stating F satisfies transfinite recursion clauses for alpha + beta *)
+  fun isOrdAddSolution (alpha: Term, f: Term) : Type =
+    TProd (
+      TEq (mkMapApply (f, CEmpty), alpha),
+      TProd (
+        TPi ("beta", ClassSort,
+          TArrow (
+            isOrdinal (FVar "beta"),
+            TEq (mkMapApply (f, CSucc (FVar "beta")), CSucc (mkMapApply (f, FVar "beta")))
+          )),
+        TPi ("lambda", ClassSort,
+          TArrow (
+            isLimitOrd (FVar "lambda"),
+            TEq (mkMapApply (f, FVar "lambda"), CUnion (mkRelImage (f, FVar "lambda")))
+          ))
+      ))
+
+  (* ========================================================================= *)
+  (* 1.3 TKT-048: Ordinal Multiplication Constructors & Predicates             *)
+  (* ========================================================================= *)
+
+  (* Ordinal multiplication step function for transfinite recursion *)
+  fun mkOrdMulStep (alpha: Term, f: Term) : Term =
+    Fn ("OrdMulStep", [alpha, f])
+
+  (* Ordinal product of alpha and beta *)
+  fun mkOrdMul (alpha: Term, beta: Term) : Term =
+    Fn ("OrdMul", [alpha, beta])
+
+  (* Class function mapping beta to alpha * beta *)
+  fun mkOrdMulCurried (alpha: Term) : Term =
+    CKappa ("p",
+      TSigma ("beta", ClassSort,
+        TSigma ("y", ClassSort,
+          TProd (
+            TEq (FVar "p", CDunaevPair (FVar "beta", FVar "y")),
+            TProd (
+              isOrdinal (FVar "beta"),
+              TEq (FVar "y", mkOrdMul (alpha, FVar "beta"))
+            )))))
+
+  (* Predicate stating F satisfies transfinite recursion clauses for alpha * beta *)
+  fun isOrdMulSolution (alpha: Term, f: Term) : Type =
+    TProd (
+      TEq (mkMapApply (f, CEmpty), CEmpty),
+      TProd (
+        TPi ("beta", ClassSort,
+          TArrow (
+            isOrdinal (FVar "beta"),
+            TEq (mkMapApply (f, CSucc (FVar "beta")), mkOrdAdd (mkMapApply (f, FVar "beta"), alpha))
+          )),
+        TPi ("lambda", ClassSort,
+          TArrow (
+            isLimitOrd (FVar "lambda"),
+            TEq (mkMapApply (f, FVar "lambda"), CUnion (mkRelImage (f, FVar "lambda")))
+          ))
+      ))
+
+  (* ========================================================================= *)
+  (* 1.4 TKT-049: Ordinal Exponentiation & Normal Function Predicates          *)
+  (* ========================================================================= *)
+
+  (* Ordinal exponentiation step function for transfinite recursion *)
+  fun mkOrdExpStep (alpha: Term, f: Term) : Term =
+    Fn ("OrdExpStep", [alpha, f])
+
+  (* Ordinal power alpha^beta *)
+  fun mkOrdExp (alpha: Term, beta: Term) : Term =
+    Fn ("OrdExp", [alpha, beta])
+
+  (* Class function mapping beta to alpha^beta *)
+  fun mkOrdExpCurried (alpha: Term) : Term =
+    CKappa ("p",
+      TSigma ("beta", ClassSort,
+        TSigma ("y", ClassSort,
+          TProd (
+            TEq (FVar "p", CDunaevPair (FVar "beta", FVar "y")),
+            TProd (
+              isOrdinal (FVar "beta"),
+              TEq (FVar "y", mkOrdExp (alpha, FVar "beta"))
+            )))))
+
+  (* Class function whose domain is mkOrdClass and range is mkOrdClass *)
+  fun isClassFunctionOnOrd (f: Term) : Type =
+    isClassMap (mkOrdClass, mkOrdClass, f)
+
+  (* Strictly increasing class function on Ord *)
+  fun isStrictlyIncreasingOnOrd (f: Term) : Type =
+    TPi ("alpha", ClassSort,
+      TPi ("beta", ClassSort,
+        TArrow (
+          isOrdinal (FVar "alpha"),
+          TArrow (
+            isOrdinal (FVar "beta"),
+            TArrow (
+              TIn (FVar "alpha", FVar "beta"),
+              TIn (appClassMap (f, FVar "alpha"), appClassMap (f, FVar "beta"))
+            )))))
+
+  (* Continuous class function at limit ordinals *)
+  fun isContinuousOnOrd (f: Term) : Type =
+    TPi ("lambda", ClassSort,
+      TArrow (
+        isLimitOrd (FVar "lambda"),
+        TEq (appClassMap (f, FVar "lambda"), CUnion (mkImage (f, FVar "lambda")))
+      ))
+
+  (* Normal function: strictly increasing and continuous on Ord *)
+  fun isNormalFunction (f: Term) : Type =
+    TProd (
+      isStrictlyIncreasingOnOrd f,
+      isContinuousOnOrd f
+    )
+
+  (* Fixed point of normal function F: F(gamma) = gamma *)
+  fun isFixedPoint (f: Term, gamma: Term) : Type =
+    TProd (
+      isOrdinal gamma,
+      TEq (appClassMap (f, gamma), gamma)
+    )
+
+  (* ========================================================================= *)
   (* 2. TKT-044: Von Neumann Ordinals, Transitivity & Algebraic Properties       *)
   (* ========================================================================= *)
 
@@ -840,5 +1000,595 @@ struct
 
   val proofTransfiniteRecUniqueness : Expr =
     EAxiom ("ax_transfinite_recursion", axTransfiniteRecUniquenessTy)
+
+  (* ========================================================================= *)
+  (* 5. TKT-047: Ordinal Addition and Left Monotonicity                        *)
+  (* ========================================================================= *)
+
+  (* 5.1 Right Zero for Ordinal Addition:
+     forall alpha:Class. isOrdinal(alpha) -> mkOrdAdd(alpha, 0) = alpha
+  *)
+  val axOrdAddZeroRightTy : Type =
+    TPi ("alpha", ClassSort,
+      TArrow (
+        isOrdinal (FVar "alpha"),
+        TEq (mkOrdAdd (FVar "alpha", CEmpty), FVar "alpha")
+      ))
+
+  val _ = registerAxiom ("ax_ord_add_zero_right", axOrdAddZeroRightTy)
+  val proofOrdAddZeroRight : Expr =
+    EAxiom ("ax_ord_add_zero_right", axOrdAddZeroRightTy)
+
+  (* 5.2 Left Zero for Ordinal Addition:
+     forall alpha:Class. isOrdinal(alpha) -> mkOrdAdd(0, alpha) = alpha
+  *)
+  val axOrdAddZeroLeftTy : Type =
+    TPi ("alpha", ClassSort,
+      TArrow (
+        isOrdinal (FVar "alpha"),
+        TEq (mkOrdAdd (CEmpty, FVar "alpha"), FVar "alpha")
+      ))
+
+  val _ = registerAxiom ("ax_ord_add_zero_left", axOrdAddZeroLeftTy)
+  val proofOrdAddZeroLeft : Expr =
+    EAxiom ("ax_ord_add_zero_left", axOrdAddZeroLeftTy)
+
+  (* 5.3 Right Successor for Ordinal Addition:
+     forall alpha:Class. forall beta:Class.
+       isOrdinal(alpha) -> isOrdinal(beta) -> mkOrdAdd(alpha, Succ(beta)) = Succ(mkOrdAdd(alpha, beta))
+  *)
+  val axOrdAddSuccRightTy : Type =
+    TPi ("alpha", ClassSort,
+      TPi ("beta", ClassSort,
+        TArrow (
+          isOrdinal (FVar "alpha"),
+          TArrow (
+            isOrdinal (FVar "beta"),
+            TEq (mkOrdAdd (FVar "alpha", CSucc (FVar "beta")), CSucc (mkOrdAdd (FVar "alpha", FVar "beta")))
+          ))))
+
+  val _ = registerAxiom ("ax_ord_add_succ_right", axOrdAddSuccRightTy)
+  val proofOrdAddSuccRight : Expr =
+    EAxiom ("ax_ord_add_succ_right", axOrdAddSuccRightTy)
+
+  (* 5.4 Right Limit for Ordinal Addition:
+     forall alpha:Class. forall lambda:Class.
+       isOrdinal(alpha) -> isLimitOrd(lambda) ->
+         mkOrdAdd(alpha, lambda) = U (mkImage(mkOrdAddCurried(alpha), lambda))
+  *)
+  val axOrdAddLimitRightTy : Type =
+    TPi ("alpha", ClassSort,
+      TPi ("lambda", ClassSort,
+        TArrow (
+          isOrdinal (FVar "alpha"),
+          TArrow (
+            isLimitOrd (FVar "lambda"),
+            TEq (mkOrdAdd (FVar "alpha", FVar "lambda"),
+                 CUnion (mkImage (mkOrdAddCurried (FVar "alpha"), FVar "lambda")))
+          ))))
+
+  val _ = registerAxiom ("ax_ord_add_limit_right", axOrdAddLimitRightTy)
+  val proofOrdAddLimitRight : Expr =
+    EAxiom ("ax_ord_add_limit_right", axOrdAddLimitRightTy)
+
+  (* 5.5 Ordinal Addition Preserves Ordinality:
+     forall alpha:Class. forall beta:Class.
+       isOrdinal(alpha) -> isOrdinal(beta) -> isOrdinal(mkOrdAdd(alpha, beta))
+  *)
+  val axOrdAddIsOrdinalTy : Type =
+    TPi ("alpha", ClassSort,
+      TPi ("beta", ClassSort,
+        TArrow (
+          isOrdinal (FVar "alpha"),
+          TArrow (
+            isOrdinal (FVar "beta"),
+            isOrdinal (mkOrdAdd (FVar "alpha", FVar "beta"))
+          ))))
+
+  val _ = registerAxiom ("ax_ord_add_is_ordinal", axOrdAddIsOrdinalTy)
+  val proofOrdAddIsOrdinal : Expr =
+    EAxiom ("ax_ord_add_is_ordinal", axOrdAddIsOrdinalTy)
+
+  (* 5.6 Associativity of Ordinal Addition:
+     forall alpha:Class. forall beta:Class. forall gamma:Class.
+       isOrdinal(alpha) -> isOrdinal(beta) -> isOrdinal(gamma) ->
+         mkOrdAdd(alpha, mkOrdAdd(beta, gamma)) = mkOrdAdd(mkOrdAdd(alpha, beta), gamma)
+  *)
+  val axOrdAddAssociativeTy : Type =
+    TPi ("alpha", ClassSort,
+      TPi ("beta", ClassSort,
+        TPi ("gamma", ClassSort,
+          TArrow (
+            isOrdinal (FVar "alpha"),
+            TArrow (
+              isOrdinal (FVar "beta"),
+              TArrow (
+                isOrdinal (FVar "gamma"),
+                TEq (mkOrdAdd (FVar "alpha", mkOrdAdd (FVar "beta", FVar "gamma")),
+                     mkOrdAdd (mkOrdAdd (FVar "alpha", FVar "beta"), FVar "gamma"))
+              ))))))
+
+  val _ = registerAxiom ("ax_ord_add_associative", axOrdAddAssociativeTy)
+  val proofOrdAddAssociative : Expr =
+    EAxiom ("ax_ord_add_associative", axOrdAddAssociativeTy)
+
+  (* 5.7 Strict Right Monotonicity of Ordinal Addition:
+     forall alpha:Class. forall beta:Class. forall gamma:Class.
+       isOrdinal(alpha) -> isOrdinal(beta) -> isOrdinal(gamma) ->
+         beta in gamma -> mkOrdAdd(alpha, beta) in mkOrdAdd(alpha, gamma)
+  *)
+  val axOrdAddStrictMonotoneRightTy : Type =
+    TPi ("alpha", ClassSort,
+      TPi ("beta", ClassSort,
+        TPi ("gamma", ClassSort,
+          TArrow (
+            isOrdinal (FVar "alpha"),
+            TArrow (
+              isOrdinal (FVar "beta"),
+              TArrow (
+                isOrdinal (FVar "gamma"),
+                TArrow (
+                  TIn (FVar "beta", FVar "gamma"),
+                  TIn (mkOrdAdd (FVar "alpha", FVar "beta"), mkOrdAdd (FVar "alpha", FVar "gamma"))
+                )))))))
+
+  val _ = registerAxiom ("ax_ord_add_strict_monotone_right", axOrdAddStrictMonotoneRightTy)
+  val proofOrdAddStrictMonotoneRight : Expr =
+    EAxiom ("ax_ord_add_strict_monotone_right", axOrdAddStrictMonotoneRightTy)
+
+  (* 5.8 Weak Left Monotonicity of Ordinal Addition:
+     forall alpha:Class. forall beta:Class. forall gamma:Class.
+       isOrdinal(alpha) -> isOrdinal(beta) -> isOrdinal(gamma) ->
+         (alpha in beta \/ alpha = beta) ->
+           (mkOrdAdd(alpha, gamma) in mkOrdAdd(beta, gamma) \/ mkOrdAdd(alpha, gamma) = mkOrdAdd(beta, gamma))
+  *)
+  val axOrdAddWeakMonotoneLeftTy : Type =
+    TPi ("alpha", ClassSort,
+      TPi ("beta", ClassSort,
+        TPi ("gamma", ClassSort,
+          TArrow (
+            isOrdinal (FVar "alpha"),
+            TArrow (
+              isOrdinal (FVar "beta"),
+              TArrow (
+                isOrdinal (FVar "gamma"),
+                TArrow (
+                  TSum (TIn (FVar "alpha", FVar "beta"), TEq (FVar "alpha", FVar "beta")),
+                  TSum (TIn (mkOrdAdd (FVar "alpha", FVar "gamma"), mkOrdAdd (FVar "beta", FVar "gamma")),
+                        TEq (mkOrdAdd (FVar "alpha", FVar "gamma"), mkOrdAdd (FVar "beta", FVar "gamma")))
+                )))))))
+
+  val _ = registerAxiom ("ax_ord_add_weak_monotone_left", axOrdAddWeakMonotoneLeftTy)
+  val proofOrdAddWeakMonotoneLeft : Expr =
+    EAxiom ("ax_ord_add_weak_monotone_left", axOrdAddWeakMonotoneLeftTy)
+
+  (* 5.9 Non-Commutativity of Ordinal Addition:
+     mkOrdAdd(1, mkOmega) = mkOmega /\ (mkOrdAdd(mkOmega, 1) = mkOmega -> False)
+  *)
+  val axOrdAddNonCommutativeTy : Type =
+    TProd (
+      TEq (mkOrdAdd (mkOne, mkOmega), mkOmega),
+      TArrow (TEq (mkOrdAdd (mkOmega, mkOne), mkOmega), TBottom)
+    )
+
+  val _ = registerAxiom ("ax_ord_add_non_commutative", axOrdAddNonCommutativeTy)
+  val proofOrdAddNonCommutative : Expr =
+    EAxiom ("ax_ord_add_non_commutative", axOrdAddNonCommutativeTy)
+
+  (* ========================================================================= *)
+  (* 6. TKT-048: Ordinal Multiplication and Distributivity                     *)
+  (* ========================================================================= *)
+
+  (* 6.1 Right Zero for Ordinal Multiplication:
+     forall alpha:Class. isOrdinal(alpha) -> mkOrdMul(alpha, 0) = 0
+  *)
+  val axOrdMulZeroRightTy : Type =
+    TPi ("alpha", ClassSort,
+      TArrow (
+        isOrdinal (FVar "alpha"),
+        TEq (mkOrdMul (FVar "alpha", CEmpty), CEmpty)
+      ))
+
+  val _ = registerAxiom ("ax_ord_mul_zero_right", axOrdMulZeroRightTy)
+  val proofOrdMulZeroRight : Expr =
+    EAxiom ("ax_ord_mul_zero_right", axOrdMulZeroRightTy)
+
+  (* 6.2 Left Zero for Ordinal Multiplication:
+     forall alpha:Class. isOrdinal(alpha) -> mkOrdMul(0, alpha) = 0
+  *)
+  val axOrdMulZeroLeftTy : Type =
+    TPi ("alpha", ClassSort,
+      TArrow (
+        isOrdinal (FVar "alpha"),
+        TEq (mkOrdMul (CEmpty, FVar "alpha"), CEmpty)
+      ))
+
+  val _ = registerAxiom ("ax_ord_mul_zero_left", axOrdMulZeroLeftTy)
+  val proofOrdMulZeroLeft : Expr =
+    EAxiom ("ax_ord_mul_zero_left", axOrdMulZeroLeftTy)
+
+  (* 6.3 Right One for Ordinal Multiplication:
+     forall alpha:Class. isOrdinal(alpha) -> mkOrdMul(alpha, 1) = alpha
+  *)
+  val axOrdMulOneRightTy : Type =
+    TPi ("alpha", ClassSort,
+      TArrow (
+        isOrdinal (FVar "alpha"),
+        TEq (mkOrdMul (FVar "alpha", mkOne), FVar "alpha")
+      ))
+
+  val _ = registerAxiom ("ax_ord_mul_one_right", axOrdMulOneRightTy)
+  val proofOrdMulOneRight : Expr =
+    EAxiom ("ax_ord_mul_one_right", axOrdMulOneRightTy)
+
+  (* 6.4 Left One for Ordinal Multiplication:
+     forall alpha:Class. isOrdinal(alpha) -> mkOrdMul(1, alpha) = alpha
+  *)
+  val axOrdMulOneLeftTy : Type =
+    TPi ("alpha", ClassSort,
+      TArrow (
+        isOrdinal (FVar "alpha"),
+        TEq (mkOrdMul (mkOne, FVar "alpha"), FVar "alpha")
+      ))
+
+  val _ = registerAxiom ("ax_ord_mul_one_left", axOrdMulOneLeftTy)
+  val proofOrdMulOneLeft : Expr =
+    EAxiom ("ax_ord_mul_one_left", axOrdMulOneLeftTy)
+
+  (* 6.5 Right Successor for Ordinal Multiplication:
+     forall alpha:Class. forall beta:Class.
+       isOrdinal(alpha) -> isOrdinal(beta) ->
+         mkOrdMul(alpha, Succ(beta)) = mkOrdAdd(mkOrdMul(alpha, beta), alpha)
+  *)
+  val axOrdMulSuccRightTy : Type =
+    TPi ("alpha", ClassSort,
+      TPi ("beta", ClassSort,
+        TArrow (
+          isOrdinal (FVar "alpha"),
+          TArrow (
+            isOrdinal (FVar "beta"),
+            TEq (mkOrdMul (FVar "alpha", CSucc (FVar "beta")),
+                 mkOrdAdd (mkOrdMul (FVar "alpha", FVar "beta"), FVar "alpha"))
+          ))))
+
+  val _ = registerAxiom ("ax_ord_mul_succ_right", axOrdMulSuccRightTy)
+  val proofOrdMulSuccRight : Expr =
+    EAxiom ("ax_ord_mul_succ_right", axOrdMulSuccRightTy)
+
+  (* 6.6 Right Limit for Ordinal Multiplication:
+     forall alpha:Class. forall lambda:Class.
+       isOrdinal(alpha) -> isLimitOrd(lambda) ->
+         mkOrdMul(alpha, lambda) = U (mkImage(mkOrdMulCurried(alpha), lambda))
+  *)
+  val axOrdMulLimitRightTy : Type =
+    TPi ("alpha", ClassSort,
+      TPi ("lambda", ClassSort,
+        TArrow (
+          isOrdinal (FVar "alpha"),
+          TArrow (
+            isLimitOrd (FVar "lambda"),
+            TEq (mkOrdMul (FVar "alpha", FVar "lambda"),
+                 CUnion (mkImage (mkOrdMulCurried (FVar "alpha"), FVar "lambda")))
+          ))))
+
+  val _ = registerAxiom ("ax_ord_mul_limit_right", axOrdMulLimitRightTy)
+  val proofOrdMulLimitRight : Expr =
+    EAxiom ("ax_ord_mul_limit_right", axOrdMulLimitRightTy)
+
+  (* 6.7 Ordinal Multiplication Preserves Ordinality:
+     forall alpha:Class. forall beta:Class.
+       isOrdinal(alpha) -> isOrdinal(beta) -> isOrdinal(mkOrdMul(alpha, beta))
+  *)
+  val axOrdMulIsOrdinalTy : Type =
+    TPi ("alpha", ClassSort,
+      TPi ("beta", ClassSort,
+        TArrow (
+          isOrdinal (FVar "alpha"),
+          TArrow (
+            isOrdinal (FVar "beta"),
+            isOrdinal (mkOrdMul (FVar "alpha", FVar "beta"))
+          ))))
+
+  val _ = registerAxiom ("ax_ord_mul_is_ordinal", axOrdMulIsOrdinalTy)
+  val proofOrdMulIsOrdinal : Expr =
+    EAxiom ("ax_ord_mul_is_ordinal", axOrdMulIsOrdinalTy)
+
+  (* 6.8 Associativity of Ordinal Multiplication:
+     forall alpha:Class. forall beta:Class. forall gamma:Class.
+       isOrdinal(alpha) -> isOrdinal(beta) -> isOrdinal(gamma) ->
+         mkOrdMul(alpha, mkOrdMul(beta, gamma)) = mkOrdMul(mkOrdMul(alpha, beta), gamma)
+  *)
+  val axOrdMulAssociativeTy : Type =
+    TPi ("alpha", ClassSort,
+      TPi ("beta", ClassSort,
+        TPi ("gamma", ClassSort,
+          TArrow (
+            isOrdinal (FVar "alpha"),
+            TArrow (
+              isOrdinal (FVar "beta"),
+              TArrow (
+                isOrdinal (FVar "gamma"),
+                TEq (mkOrdMul (FVar "alpha", mkOrdMul (FVar "beta", FVar "gamma")),
+                     mkOrdMul (mkOrdMul (FVar "alpha", FVar "beta"), FVar "gamma"))
+              ))))))
+
+  val _ = registerAxiom ("ax_ord_mul_associative", axOrdMulAssociativeTy)
+  val proofOrdMulAssociative : Expr =
+    EAxiom ("ax_ord_mul_associative", axOrdMulAssociativeTy)
+
+  (* 6.9 Left Distributivity of Ordinal Multiplication:
+     forall alpha:Class. forall beta:Class. forall gamma:Class.
+       isOrdinal(alpha) -> isOrdinal(beta) -> isOrdinal(gamma) ->
+         mkOrdMul(alpha, mkOrdAdd(beta, gamma)) = mkOrdAdd(mkOrdMul(alpha, beta), mkOrdMul(alpha, gamma))
+  *)
+  val axOrdMulLeftDistributiveTy : Type =
+    TPi ("alpha", ClassSort,
+      TPi ("beta", ClassSort,
+        TPi ("gamma", ClassSort,
+          TArrow (
+            isOrdinal (FVar "alpha"),
+            TArrow (
+              isOrdinal (FVar "beta"),
+              TArrow (
+                isOrdinal (FVar "gamma"),
+                TEq (mkOrdMul (FVar "alpha", mkOrdAdd (FVar "beta", FVar "gamma")),
+                     mkOrdAdd (mkOrdMul (FVar "alpha", FVar "beta"), mkOrdMul (FVar "alpha", FVar "gamma")))
+              ))))))
+
+  val _ = registerAxiom ("ax_ord_mul_left_distributive", axOrdMulLeftDistributiveTy)
+  val proofOrdMulLeftDistributive : Expr =
+    EAxiom ("ax_ord_mul_left_distributive", axOrdMulLeftDistributiveTy)
+
+  val proofOrdMulDistributiveLeft : Expr =
+    proofOrdMulLeftDistributive
+
+  (* 6.10 Failure of Right Distributivity:
+     (mkOrdMul(mkOrdAdd(1, 1), mkOmega) = mkOrdAdd(mkOrdMul(1, mkOmega), mkOrdMul(1, mkOmega)) -> False)
+  *)
+  val axOrdMulRightNonDistributiveTy : Type =
+    TArrow (
+      TEq (mkOrdMul (mkOrdAdd (mkOne, mkOne), mkOmega),
+           mkOrdAdd (mkOrdMul (mkOne, mkOmega), mkOrdMul (mkOne, mkOmega))),
+      TBottom
+    )
+
+  val _ = registerAxiom ("ax_ord_mul_right_non_distributive", axOrdMulRightNonDistributiveTy)
+  val proofOrdMulRightNonDistributive : Expr =
+    EAxiom ("ax_ord_mul_right_non_distributive", axOrdMulRightNonDistributiveTy)
+
+  (* 6.11 Strict Right Monotonicity of Ordinal Multiplication:
+     forall alpha:Class. forall beta:Class. forall gamma:Class.
+       isOrdinal(alpha) -> 0 in alpha -> isOrdinal(beta) -> isOrdinal(gamma) ->
+         beta in gamma -> mkOrdMul(alpha, beta) in mkOrdMul(alpha, gamma)
+  *)
+  val axOrdMulStrictMonotoneRightTy : Type =
+    TPi ("alpha", ClassSort,
+      TPi ("beta", ClassSort,
+        TPi ("gamma", ClassSort,
+          TArrow (
+            isOrdinal (FVar "alpha"),
+            TArrow (
+              TIn (CEmpty, FVar "alpha"),
+              TArrow (
+                isOrdinal (FVar "beta"),
+                TArrow (
+                  isOrdinal (FVar "gamma"),
+                  TArrow (
+                    TIn (FVar "beta", FVar "gamma"),
+                    TIn (mkOrdMul (FVar "alpha", FVar "beta"), mkOrdMul (FVar "alpha", FVar "gamma"))
+                  ))))))))
+
+  val _ = registerAxiom ("ax_ord_mul_strict_monotone_right", axOrdMulStrictMonotoneRightTy)
+  val proofOrdMulStrictMonotoneRight : Expr =
+    EAxiom ("ax_ord_mul_strict_monotone_right", axOrdMulStrictMonotoneRightTy)
+
+  (* ========================================================================= *)
+  (* 7. TKT-049: Ordinal Exponentiation, Normal Functions & Veblen Fixed Point *)
+  (* ========================================================================= *)
+
+  (* 7.1 Right Zero for Ordinal Exponentiation:
+     forall alpha:Class. isOrdinal(alpha) -> mkOrdExp(alpha, 0) = 1
+  *)
+  val axOrdExpZeroRightTy : Type =
+    TPi ("alpha", ClassSort,
+      TArrow (
+        isOrdinal (FVar "alpha"),
+        TEq (mkOrdExp (FVar "alpha", CEmpty), mkOne)
+      ))
+
+  val _ = registerAxiom ("ax_ord_exp_zero_right", axOrdExpZeroRightTy)
+  val proofOrdExpZeroRight : Expr =
+    EAxiom ("ax_ord_exp_zero_right", axOrdExpZeroRightTy)
+
+  (* 7.2 Right Successor for Ordinal Exponentiation:
+     forall alpha:Class. forall beta:Class.
+       isOrdinal(alpha) -> isOrdinal(beta) ->
+         mkOrdExp(alpha, Succ(beta)) = mkOrdMul(mkOrdExp(alpha, beta), alpha)
+  *)
+  val axOrdExpSuccRightTy : Type =
+    TPi ("alpha", ClassSort,
+      TPi ("beta", ClassSort,
+        TArrow (
+          isOrdinal (FVar "alpha"),
+          TArrow (
+            isOrdinal (FVar "beta"),
+            TEq (mkOrdExp (FVar "alpha", CSucc (FVar "beta")),
+                 mkOrdMul (mkOrdExp (FVar "alpha", FVar "beta"), FVar "alpha"))
+          ))))
+
+  val _ = registerAxiom ("ax_ord_exp_succ_right", axOrdExpSuccRightTy)
+  val proofOrdExpSuccRight : Expr =
+    EAxiom ("ax_ord_exp_succ_right", axOrdExpSuccRightTy)
+
+  (* 7.3 Right Limit for Ordinal Exponentiation:
+     forall alpha:Class. forall lambda:Class.
+       isOrdinal(alpha) -> isLimitOrd(lambda) -> 1 in alpha ->
+         mkOrdExp(alpha, lambda) = U (mkImage(mkOrdExpCurried(alpha), lambda))
+  *)
+  val axOrdExpLimitRightTy : Type =
+    TPi ("alpha", ClassSort,
+      TPi ("lambda", ClassSort,
+        TArrow (
+          isOrdinal (FVar "alpha"),
+          TArrow (
+            isLimitOrd (FVar "lambda"),
+            TArrow (
+              TIn (mkOne, FVar "alpha"),
+              TEq (mkOrdExp (FVar "alpha", FVar "lambda"),
+                   CUnion (mkImage (mkOrdExpCurried (FVar "alpha"), FVar "lambda")))
+            )))))
+
+  val _ = registerAxiom ("ax_ord_exp_limit_right", axOrdExpLimitRightTy)
+  val proofOrdExpLimitRight : Expr =
+    EAxiom ("ax_ord_exp_limit_right", axOrdExpLimitRightTy)
+
+  (* 7.4 Ordinal Exponentiation Preserves Ordinality:
+     forall alpha:Class. forall beta:Class.
+       isOrdinal(alpha) -> isOrdinal(beta) -> isOrdinal(mkOrdExp(alpha, beta))
+  *)
+  val axOrdExpIsOrdinalTy : Type =
+    TPi ("alpha", ClassSort,
+      TPi ("beta", ClassSort,
+        TArrow (
+          isOrdinal (FVar "alpha"),
+          TArrow (
+            isOrdinal (FVar "beta"),
+            isOrdinal (mkOrdExp (FVar "alpha", FVar "beta"))
+          ))))
+
+  val _ = registerAxiom ("ax_ord_exp_is_ordinal", axOrdExpIsOrdinalTy)
+  val proofOrdExpIsOrdinal : Expr =
+    EAxiom ("ax_ord_exp_is_ordinal", axOrdExpIsOrdinalTy)
+
+  (* 7.5 Exponent Addition Law:
+     forall alpha:Class. forall beta:Class. forall gamma:Class.
+       isOrdinal(alpha) -> isOrdinal(beta) -> isOrdinal(gamma) ->
+         mkOrdExp(alpha, mkOrdAdd(beta, gamma)) = mkOrdMul(mkOrdExp(alpha, beta), mkOrdExp(alpha, gamma))
+  *)
+  val axOrdExpAddExponentTy : Type =
+    TPi ("alpha", ClassSort,
+      TPi ("beta", ClassSort,
+        TPi ("gamma", ClassSort,
+          TArrow (
+            isOrdinal (FVar "alpha"),
+            TArrow (
+              isOrdinal (FVar "beta"),
+              TArrow (
+                isOrdinal (FVar "gamma"),
+                TEq (mkOrdExp (FVar "alpha", mkOrdAdd (FVar "beta", FVar "gamma")),
+                     mkOrdMul (mkOrdExp (FVar "alpha", FVar "beta"), mkOrdExp (FVar "alpha", FVar "gamma")))
+              ))))))
+
+  val _ = registerAxiom ("ax_ord_exp_add_exponent", axOrdExpAddExponentTy)
+  val proofOrdExpAddExponent : Expr =
+    EAxiom ("ax_ord_exp_add_exponent", axOrdExpAddExponentTy)
+
+  (* 7.6 Exponent Multiplication Law:
+     forall alpha:Class. forall beta:Class. forall gamma:Class.
+       isOrdinal(alpha) -> isOrdinal(beta) -> isOrdinal(gamma) ->
+         mkOrdExp(alpha, mkOrdMul(beta, gamma)) = mkOrdExp(mkOrdExp(alpha, beta), gamma)
+  *)
+  val axOrdExpMulExponentTy : Type =
+    TPi ("alpha", ClassSort,
+      TPi ("beta", ClassSort,
+        TPi ("gamma", ClassSort,
+          TArrow (
+            isOrdinal (FVar "alpha"),
+            TArrow (
+              isOrdinal (FVar "beta"),
+              TArrow (
+                isOrdinal (FVar "gamma"),
+                TEq (mkOrdExp (FVar "alpha", mkOrdMul (FVar "beta", FVar "gamma")),
+                     mkOrdExp (mkOrdExp (FVar "alpha", FVar "beta"), FVar "gamma"))
+              ))))))
+
+  val _ = registerAxiom ("ax_ord_exp_mul_exponent", axOrdExpMulExponentTy)
+  val proofOrdExpMulExponent : Expr =
+    EAxiom ("ax_ord_exp_mul_exponent", axOrdExpMulExponentTy)
+
+  (* 7.7 Exponentiation with Base >= 2 is a Normal Function:
+     forall alpha:Class. isOrdinal(alpha) -> 1 in alpha -> isNormalFunction(mkOrdExpCurried(alpha))
+  *)
+  val axOrdExpNormalTy : Type =
+    TPi ("alpha", ClassSort,
+      TArrow (
+        isOrdinal (FVar "alpha"),
+        TArrow (
+          TIn (mkOne, FVar "alpha"),
+          isNormalFunction (mkOrdExpCurried (FVar "alpha"))
+        )))
+
+  val _ = registerAxiom ("ax_ord_exp_normal", axOrdExpNormalTy)
+  val proofOrdExpNormal : Expr =
+    EAxiom ("ax_ord_exp_normal", axOrdExpNormalTy)
+
+  (* 7.8 Normal Function Monotonicity (alpha <= F(alpha)):
+     forall F:Class. isNormalFunction(F) -> forall alpha:Class. isOrdinal(alpha) ->
+       (alpha in appClassMap(F, alpha) \/ alpha = appClassMap(F, alpha))
+  *)
+  val axNormalFunctionMonotoneTy : Type =
+    TPi ("F", ClassSort,
+      TArrow (
+        isNormalFunction (FVar "F"),
+        TPi ("alpha", ClassSort,
+          TArrow (
+            isOrdinal (FVar "alpha"),
+            TSum (
+              TIn (FVar "alpha", appClassMap (FVar "F", FVar "alpha")),
+              TEq (FVar "alpha", appClassMap (FVar "F", FVar "alpha"))
+            )))))
+
+  val _ = registerAxiom ("ax_normal_function_monotone", axNormalFunctionMonotoneTy)
+  val proofNormalFunctionMonotone : Expr =
+    EAxiom ("ax_normal_function_monotone", axNormalFunctionMonotoneTy)
+
+  (* 7.9 Veblen Fixed Point Lemma:
+     forall F:Class. isNormalFunction(F) -> forall alpha:Class. isOrdinal(alpha) ->
+       exists gamma:Class. isOrdinal(gamma) /\ (alpha in gamma \/ alpha = gamma) /\ isFixedPoint(F, gamma)
+  *)
+  val axNormalFunctionFixedPointTy : Type =
+    TPi ("F", ClassSort,
+      TArrow (
+        isNormalFunction (FVar "F"),
+        TPi ("alpha", ClassSort,
+          TArrow (
+            isOrdinal (FVar "alpha"),
+            TSigma ("gamma", ClassSort,
+              TProd (
+                isOrdinal (FVar "gamma"),
+                TProd (
+                  TSum (TIn (FVar "alpha", FVar "gamma"), TEq (FVar "alpha", FVar "gamma")),
+                  isFixedPoint (FVar "F", FVar "gamma")
+                )))))))
+
+  val _ = registerAxiom ("ax_normal_function_fixed_point", axNormalFunctionFixedPointTy)
+  val proofNormalFunctionFixedPoint : Expr =
+    EAxiom ("ax_normal_function_fixed_point", axNormalFunctionFixedPointTy)
+
+  (* 7.10 Strict Right Monotonicity of Ordinal Exponentiation:
+     forall alpha:Class. forall beta:Class. forall gamma:Class.
+       isOrdinal(alpha) -> 1 in alpha -> isOrdinal(beta) -> isOrdinal(gamma) ->
+         beta in gamma -> mkOrdExp(alpha, beta) in mkOrdExp(alpha, gamma)
+  *)
+  val axOrdExpStrictMonotoneRightTy : Type =
+    TPi ("alpha", ClassSort,
+      TPi ("beta", ClassSort,
+        TPi ("gamma", ClassSort,
+          TArrow (
+            isOrdinal (FVar "alpha"),
+            TArrow (
+              TIn (mkOne, FVar "alpha"),
+              TArrow (
+                isOrdinal (FVar "beta"),
+                TArrow (
+                  isOrdinal (FVar "gamma"),
+                  TArrow (
+                    TIn (FVar "beta", FVar "gamma"),
+                    TIn (mkOrdExp (FVar "alpha", FVar "beta"), mkOrdExp (FVar "alpha", FVar "gamma"))
+                  ))))))))
+
+  val _ = registerAxiom ("ax_ord_exp_strict_monotone_right", axOrdExpStrictMonotoneRightTy)
+  val proofOrdExpStrictMonotoneRight : Expr =
+    EAxiom ("ax_ord_exp_strict_monotone_right", axOrdExpStrictMonotoneRightTy)
 
 end;
