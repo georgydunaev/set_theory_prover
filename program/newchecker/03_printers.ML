@@ -1982,6 +1982,16 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
         "|"
       ^ (Class.Expression.dStr (dsz:dStr.state) t)
       ^ "|"
+  | CpSymbol (s, isInfix, vals) =>
+      let
+        val argStrs = List.map (Large.Obj.Expression.dStr dsz) vals
+      in
+        case (isInfix, argStrs) of
+            (true, [a1, a2]) => "(" ^ a1 ^ " " ^ s ^ " " ^ a2 ^ ")"
+          | (true, [a1]) => "(" ^ a1 ^ " " ^ s ^ ")"
+          | (_, []) => s
+          | _ => s ^ "(" ^ String.concatWith "," argStrs ^ ")"
+      end
   | CpFV 
       (lme : Large_Term_Expre sion)
        => (

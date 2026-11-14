@@ -36,6 +36,15 @@ sig
       rhs : Class.Expression list -> Class.Expression -> LVariable list -> Truth.Expression
     } -> def_cert
 
+  val new_general_definition :
+    {
+      name : string,
+      bound_vars : LVariable list,
+      body : LVariable list -> Truth.Expression
+    } -> def_cert
+
+  val register_alias : string -> def_cert -> def_cert
+  val lookup_cert : string -> def_cert
   val def_name : def_cert -> string
   val def_arity : def_cert -> int
   val def_total_bound : def_cert -> int
@@ -70,6 +79,10 @@ struct
         extra_bound : LVariable list,
         lhs_class : Class.Expression list -> Class.Expression,
         rhs : Class.Expression list -> Class.Expression -> LVariable list -> Truth.Expression
+      }
+    | GeneralDef of {
+        bound_vars : LVariable list,
+        body : LVariable list -> Truth.Expression
       }
 
   type def_cert = {
@@ -121,6 +134,11 @@ struct
              | CpBinInter (a, b) => free_vars_class bound a @ free_vars_class bound b
              | CpIf (p, a, b) =>
                  free_vars_truth bound p @ free_vars_class bound a @ free_vars_class bound b
+             | CpSymbol (_, _, vals) =>
+                 List.concat
+                   (List.map
+                      (fn EInject (HLO (VClass c)) => free_vars_class bound c | _ => [])
+                      vals)
              | _ => [])
       | EIf (p, a, b) =>
           free_vars_truth bound p @ free_vars_class bound a @ free_vars_class bound b
@@ -185,8 +203,32 @@ struct
           free_vars_truth (b :: bound) p
       | _ => []
 
+  fun same_class_head (lhs_sample: Class.Expression) (t: Class.Expression) : bool =
+    case (lhs_sample, t) of
+        (EInject (HC hc1), EInject (HC hc2)) =>
+          (case (hc1, hc2) of
+               (CpEmptySet, CpEmptySet) => true
+             | (CpSets, CpSets) => true
+             | (CpOn, CpOn) => true
+             | (CpOmega, CpOmega) => true
+             | (CpPower _, CpPower _) => true
+             | (CpDom _, CpDom _) => true
+             | (CpSingleton _, CpSingleton _) => true
+             | (CpImage _, CpImage _) => true
+             | (CpUPair _, CpUPair _) => true
+             | (CpOPair _, CpOPair _) => true
+             | (CpValOf _, CpValOf _) => true
+             | (CpBinInter _, CpBinInter _) => true
+             | (CpBinUnion _, CpBinUnion _) => true
+             | (CpInter _, CpInter _) => true
+             | (CpUnion _, CpUnion _) => true
+             | (CpCard _, CpCard _) => true
+             | (CpSymbol (s1, _, _), CpSymbol (s2, _, _)) => s1 = s2
+             | _ => lhs_sample = t)
+      | _ => lhs_sample = t
+
   fun class_contains_class (target: Class.Expression) (t: Class.Expression) : bool =
-    if t = target then true
+    if same_class_head target t then true
     else
       case t of
           EInject (HC hc) =>
@@ -208,6 +250,10 @@ struct
                | CpBinInter (a, b) => class_contains_class target a orelse class_contains_class target b
                | CpIf (p, a, b) =>
                    truth_contains_class target p orelse class_contains_class target a orelse class_contains_class target b
+               | CpSymbol (_, _, vals) =>
+                   List.exists
+                     (fn EInject (HLO (VClass c)) => class_contains_class target c | _ => false)
+                     vals
                | _ => false)
         | EIf (p, a, b) =>
             truth_contains_class target p orelse class_contains_class target a orelse class_contains_class target b
@@ -413,6 +459,44 @@ struct
       cert
     end
 
+  fun new_general_definition {name, bound_vars, body} : def_cert =
+    let
+      val _ = validate_name_and_vars name bound_vars
+      val b_vars = List.map lvar_to_var bound_vars
+      val fm = body bound_vars
+      val fvs = dedup_vars (free_vars_truth b_vars fm)
+      val _ =
+        if not (List.null fvs) then
+          raise KernelDefinitionError ("General definition '" ^ name ^ "' is not closed: free variables remain.")
+        else ()
+      val cert : def_cert = {
+        name = name,
+        kind = GeneralDef {bound_vars = bound_vars, body = body}
+      }
+      val _ = registry := (!registry) @ [(name, cert)]
+    in
+      cert
+    end
+
+  fun register_alias (alias_name: string) (c: def_cert) : def_cert =
+    let
+      val _ =
+        if String.size alias_name = 0 then
+          raise KernelDefinitionError "Alias name must not be empty."
+        else if is_registered alias_name then
+          raise KernelDefinitionError ("Symbol/definition '" ^ alias_name ^ "' is already registered.")
+        else ()
+      val cert : def_cert = {name = alias_name, kind = #kind c}
+      val _ = registry := (!registry) @ [(alias_name, cert)]
+    in
+      cert
+    end
+
+  fun lookup_cert (name: string) : def_cert =
+    case lookup_raw name of
+        SOME c => c
+      | NONE => raise KernelDefinitionError ("Unregistered kernel definition: " ^ name)
+
   fun def_name (c: def_cert) : string = #name c
 
   fun def_arity (c: def_cert) : int =
@@ -420,12 +504,14 @@ struct
         PredDef r => List.length (#params r)
       | ClassDef r => List.length (#params r)
       | MembershipClassDef r => List.length (#params r)
+      | GeneralDef r => List.length (#bound_vars r)
 
   fun def_total_bound (c: def_cert) : int =
     case #kind c of
         PredDef r => List.length (#params r) + List.length (#extra_bound r)
       | ClassDef r => List.length (#params r) + List.length (#extra_bound r)
       | MembershipClassDef r => List.length (#params r) + 1 + List.length (#extra_bound r)
+      | GeneralDef r => List.length (#bound_vars r)
 
   fun def_is_predicate (c: def_cert) : bool =
     case #kind c of
@@ -491,6 +577,16 @@ struct
             in
               wrap_foralls (p_lvars @ [elem_lvar]) core
             end
+        | GeneralDef {bound_vars, body} =>
+            let
+              val use_vars = if List.null vars then bound_vars else vars
+              val _ =
+                if List.length use_vars <> List.length bound_vars then
+                  raise KernelDefinitionError ("Arity mismatch instantiating general definition '" ^ #name c ^ "'.")
+                else ()
+            in
+              body use_vars
+            end
     end
 
   fun def_formula (c: def_cert) : Truth.Expression =
@@ -501,6 +597,8 @@ struct
           build_formula_with_vars c (params @ extra_bound)
       | MembershipClassDef {params, elem_var, extra_bound, ...} =>
           build_formula_with_vars c (params @ [elem_var] @ extra_bound)
+      | GeneralDef {bound_vars, ...} =>
+          build_formula_with_vars c bound_vars
 
   fun def_stmt (c: def_cert) (vars: LVariable list) : Stmt.Expression =
     Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (build_formula_with_vars c vars))
@@ -510,6 +608,87 @@ struct
         SOME c => def_stmt c vars
       | NONE => raise KernelDefinitionError ("Unregistered kernel definition: " ^ name)
 end;
+
+(* Core foundational certificates registered at kernel load time so SetDef, SubDef, EqDef, and PowClassDef
+   work immediately via PKernelDef_prf in 07_theorems.ML and 09_entries.ML before types/ is loaded: *)
+val def_set_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "DefIsSet",
+      params = [LVariable_id vX],
+      extra_bound = [LVariable_id vY],
+      lhs = fn [X] => EInject (HP (TpSet X))
+             | _ => raise (excErr "DefIsSet: arity mismatch"),
+      rhs = fn [X] => (fn [LVariable_id Y] =>
+        Exis (TyVariable_id (Y, TClass))
+          (EInject (HP (TpIn (X, EVar Y))))
+       | _ => raise (excErr "DefIsSet: extra_bound mismatch"))
+       | _ => raise (excErr "DefIsSet: params mismatch")
+    }
+  end;
+
+val def_subclass_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "DefSubclass",
+      params = [LVariable_id vX, LVariable_id vY],
+      extra_bound = [LVariable_id va],
+      lhs = fn [X, Y] => EInject (HP (TpSub (X, Y)))
+             | _ => raise (excErr "DefSubclass: arity mismatch"),
+      rhs = fn [X, Y] => (fn [LVariable_id a] =>
+        Fora (TyVariable_id (a, TClass))
+          (EInject (HP (TpImpl (
+            EInject (HP (TpIn (EVar a, X))),
+            EInject (HP (TpIn (EVar a, Y)))
+          ))))
+       | _ => raise (excErr "DefSubclass: extra_bound mismatch"))
+       | _ => raise (excErr "DefSubclass: params mismatch")
+    }
+  end;
+
+val def_classeq_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "DefClassEq",
+      params = [LVariable_id vA, LVariable_id vB],
+      extra_bound = [],
+      lhs = fn [A, B] => EInject (HP (TpEq (A, B)))
+             | _ => raise (excErr "DefClassEq: arity mismatch"),
+      rhs = fn [A, B] => (fn _ =>
+        EInject (HP (TpAnd (
+          EInject (HP (TpSub (A, B))),
+          EInject (HP (TpSub (B, A)))
+        )))
+       | _ => raise (excErr "DefClassEq: extra_bound mismatch"))
+       | _ => raise (excErr "DefClassEq: params mismatch")
+    }
+  end;
+
+val def_power_class_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "DefPowerClass",
+      params = [LVariable_id vK],
+      extra_bound = [LVariable_id vx],
+      lhs = fn [K] => EInject (HC (CpPower K))
+             | _ => raise (excErr "DefPowerClass: arity mismatch"),
+      rhs = fn [K] => (fn [LVariable_id x] =>
+        EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
+          LVariable_id x,
+          EInject (HP (TpSub (EVar x, K)))
+        )))))
+       | _ => raise (excErr "DefPowerClass: extra_bound mismatch"))
+       | _ => raise (excErr "DefPowerClass: params mismatch")
+    }
+  end;
 
 (** PREVIOUS (now registered via opaque KernelDefinitions in types/universe_definitions.ML):
 (** Rule: UnivClassDef (3.05 DefUniversalClass: V = {x | Top}) **)

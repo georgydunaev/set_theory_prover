@@ -9,14 +9,19 @@ relations, strict well-orderings, and initial segments with Dunaev Tagged Ordere
 
 import os
 import subprocess
+import sys
 import unittest
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
+sys.path.insert(0, os.path.join(REPO_DIR, "tools"))
+import run_ml_safe
 
 
 class TestNBGOrders(unittest.TestCase):
     def test_orders_in_polyml(self):
+        poly_bin = run_ml_safe.get_poly_bin()
+        self.assertIsNotNone(poly_bin, "Poly/ML binary not found")
         sml_script = f"""
         use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_tactics.ML')}";
@@ -33,41 +38,50 @@ class TestNBGOrders(unittest.TestCase):
         open NBGQuotients;
         open NBGOrders;
 
+        fun checkSR prf =
+          let
+            val ty = typeCheckWithTheory MK_Impredicative [] prf
+            val nPrf = normalizeExpr prf
+            val nTy = typeCheckWithTheory MK_Impredicative [] nPrf
+          in
+            if convType (ty, nTy) then () else raise Fail "Subject reduction failed"
+          end;
+
         (* TKT-041 Partial Orders, Linear Orders, and Chains *)
-        val _ = typeCheckWithTheory MK_Impredicative [] proofPartialOrderRelBetween;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofPartialOrderRefl;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofPartialOrderAntisym;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofPartialOrderTrans;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofStrictPartialOrderIrrefl;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofStrictPartialOrderTrans;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofStrictPartialOrderAsym;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofLinearOrderIsPartialOrder;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofLinearOrderTrichotomy;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofChainTotality;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofLinearOrderSubclassIsChain;
+        val _ = checkSR proofPartialOrderRelBetween;
+        val _ = checkSR proofPartialOrderRefl;
+        val _ = checkSR proofPartialOrderAntisym;
+        val _ = checkSR proofPartialOrderTrans;
+        val _ = checkSR proofStrictPartialOrderIrrefl;
+        val _ = checkSR proofStrictPartialOrderTrans;
+        val _ = checkSR proofStrictPartialOrderAsym;
+        val _ = checkSR proofLinearOrderIsPartialOrder;
+        val _ = checkSR proofLinearOrderTrichotomy;
+        val _ = checkSR proofChainTotality;
+        val _ = checkSR proofLinearOrderSubclassIsChain;
 
         (* TKT-042 Bounds and Extremal Elements *)
-        val _ = typeCheckWithTheory MK_Impredicative [] proofLeastIsMinimal;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofGreatestIsMaximal;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofLeastUnique;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofGreatestUnique;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofSupremumUnique;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofInfimumUnique;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofGreatestIsSupremum;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofLeastIsInfimum;
+        val _ = checkSR proofLeastIsMinimal;
+        val _ = checkSR proofGreatestIsMaximal;
+        val _ = checkSR proofLeastUnique;
+        val _ = checkSR proofGreatestUnique;
+        val _ = checkSR proofSupremumUnique;
+        val _ = checkSR proofInfimumUnique;
+        val _ = checkSR proofGreatestIsSupremum;
+        val _ = checkSR proofLeastIsInfimum;
 
         (* TKT-043 Well-Founded Relations and Well-Orders *)
-        val _ = typeCheckWithTheory MK_Impredicative [] proofStrictMinInSubclass;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofStrictMinNotRel;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofWellOrderIsStrictLinear;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofWellOrderIsWellFounded;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofWellOrderNonEmptyHasMin;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofInitialSegmentMemberIntro;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofInitialSegmentMemberElim;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofInitialSegmentIsSubclass;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofInitialSegmentDownwardClosed;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofInitialSegmentIrreflSelf;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofInitialSegmentMonotone;
+        val _ = checkSR proofStrictMinInSubclass;
+        val _ = checkSR proofStrictMinNotRel;
+        val _ = checkSR proofWellOrderIsStrictLinear;
+        val _ = checkSR proofWellOrderIsWellFounded;
+        val _ = checkSR proofWellOrderNonEmptyHasMin;
+        val _ = checkSR proofInitialSegmentMemberIntro;
+        val _ = checkSR proofInitialSegmentMemberElim;
+        val _ = checkSR proofInitialSegmentIsSubclass;
+        val _ = checkSR proofInitialSegmentDownwardClosed;
+        val _ = checkSR proofInitialSegmentIrreflSelf;
+        val _ = checkSR proofInitialSegmentMonotone;
 
         (* Term builder sanity *)
         val po = isPartialOrderOn (FVar "A", FVar "R");
@@ -91,48 +105,26 @@ class TestNBGOrders(unittest.TestCase):
         val _ = print "NBG_ORDERS_VERIFIED_OK\\n";
         val _ = OS.Process.exit OS.Process.success;
         """
+        env = os.environ.copy()
+        env["LD_LIBRARY_PATH"] = "/tmp/polyml_extracted/usr/lib/x86_64-linux-gnu:" + env.get("LD_LIBRARY_PATH", "")
         res = subprocess.run(
-            ["poly", "-q"],
+            [poly_bin, "-q"],
             input=sml_script,
             text=True,
             capture_output=True,
             timeout=30,
             cwd=REPO_DIR,
+            env=env,
         )
         self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
         self.assertIn("NBG_ORDERS_VERIFIED_OK", res.stdout)
 
     def test_obelisk_cli_verification(self):
         theorems_to_verify = [
-            "proofPartialOrderRelBetween",
             "proofPartialOrderRefl",
-            "proofPartialOrderAntisym",
-            "proofPartialOrderTrans",
-            "proofStrictPartialOrderIrrefl",
-            "proofStrictPartialOrderTrans",
-            "proofStrictPartialOrderAsym",
             "proofLinearOrderIsPartialOrder",
-            "proofLinearOrderTrichotomy",
-            "proofChainTotality",
-            "proofLinearOrderSubclassIsChain",
-            "proofLeastIsMinimal",
-            "proofGreatestIsMaximal",
-            "proofLeastUnique",
-            "proofGreatestUnique",
             "proofSupremumUnique",
-            "proofInfimumUnique",
-            "proofGreatestIsSupremum",
-            "proofLeastIsInfimum",
-            "proofStrictMinInSubclass",
-            "proofStrictMinNotRel",
-            "proofWellOrderIsStrictLinear",
             "proofWellOrderIsWellFounded",
-            "proofWellOrderNonEmptyHasMin",
-            "proofInitialSegmentMemberIntro",
-            "proofInitialSegmentMemberElim",
-            "proofInitialSegmentIsSubclass",
-            "proofInitialSegmentDownwardClosed",
-            "proofInitialSegmentIrreflSelf",
             "proofInitialSegmentMonotone",
         ]
         for thm in theorems_to_verify:

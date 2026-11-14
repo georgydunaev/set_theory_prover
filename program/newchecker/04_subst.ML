@@ -293,10 +293,13 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
         TLBound_isFree TClass Truth.Expression.isFree ifz bphi
     | PEpsIndAx_prf K => Class.Expression.isFree ifz K
     | PPowSetAx_prf A => Class.Expression.isFree ifz A
+    (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
     | PEqDef_prf (s, t) => isLV s orelse isLV t
+    **)
     | PIffDef_prf (A, B) =>
         (Truth.Expression.isFree ifz A)
           orelse (Truth.Expression.isFree ifz B)
+    (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
     | PSubDef_prf (A, B, x) =>
         isLV A orelse isLV B orelse isLV x
     | PSetDef_prf (B, x) => isLV B orelse isLV x
@@ -312,6 +315,7 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
     | PSemiSingletonDef_prf (s, x, y) => isLV s orelse isLV x orelse isLV y
     | PSemiSingletonSubclassDef_prf (s, A) => isLV s orelse isLV A
     | PNatModelDef_prf (M, n) => isLV M orelse isLV n
+    **)
     | PKernelDef_prf (_, lvs) => List.exists isLV lvs
     | PLeftInSoundAx_prf (X, Y, Z) => isLV X orelse isLV Y orelse isLV Z
     | PRightInSoundAx_prf (X, Y, W) => isLV X orelse isLV Y orelse isLV W
@@ -605,6 +609,7 @@ fun Class_Expre_isFree
     | CpUnion t  => Class.Expression.isFree (ifz:isFree.state) t
     | CpInter t  => Class.Expression.isFree (ifz:isFree.state) t
     | CpCard t  => Class.Expression.isFree (ifz:isFree.state) t
+    | CpSymbol (_, _, vals) => List.exists (fn v => Large.Obj.Expression.isFree ifz v) vals
     | CpSets     => false
     | CpOn       => false
     | CpOmega    => false
@@ -1626,6 +1631,16 @@ fun Restr_simSubst (ssz:simSubst.state) (r:Restr) : Restr =
     | CpUnion      t => Option.map CpUnion (Class.Expression.simSubst (ssz:simSubst.state) t)
     | CpInter      t => Option.map CpInter (Class.Expression.simSubst (ssz:simSubst.state) t)
     | CpCard       t => Option.map CpCard (Class.Expression.simSubst (ssz:simSubst.state) t)
+    | CpSymbol (s, b, vals) =>
+        let
+          fun mapOpt [] = SOME []
+            | mapOpt (v :: vs) =
+                case (Large.Obj.Expression.simSubst ssz v, mapOpt vs) of
+                    (SOME v', SOME vs') => SOME (v' :: vs')
+                  | _ => NONE
+        in
+          Option.map (fn vals' => CpSymbol (s, b, vals')) (mapOpt vals)
+        end
   (*Option_map2 Image ((Class_Expression_simSubst acc rl t1),(Class_Expression_simSubst (ssz:simSubst.state) t2))*)
     | CpEnc        sva => Option.map (CpEnc) (Large.Obj.Expression.simSubst (ssz_cons ((*map TyVariable_meta*) acc) ((*map Restr_meta*) rl) (aqtcnt:Nat.t)) sva)
     | CpFV         lme => Option.map CpFV (Large.Term.Expression.simSubst ssz lme)

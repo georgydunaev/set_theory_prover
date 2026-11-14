@@ -46,10 +46,10 @@ There is a strict, non-interchangeable distinction between:
 
 ---
 
-## Fact 5: `"SML Kernel AST"` Constructor Name vs. Obelisk `"Scheme of Types"`
-1. **`SML Kernel AST` row**: In Variant 1 (`newchecker.ML`), the `"SML Kernel AST"` row of an entry must display **only** the name of the corresponding SML constructor from the `Prf_p` (or kernel AST) datatype — e.g., `PA1_prf` for `1.01 A01 #AxmPropWeakening #label-a01` — and **nothing more**.
+## Fact 5: `"Proof Term"` on Personal Pages vs. Obelisk `"Scheme of Types"` on List Pages
+1. **`Proof Term` row (Personal Pages Only)**: In `MKTD1-system` (`newchecker.ML` / `html_generator.ML`), proof terms and `Prf_p` / kernel AST constructor signatures (`PA1_prf (Γ, A, B)`, composite `PMP_prf (...)`, etc.) are displayed in the `"Proof Term"` row on individual standalone personal pages (`generated/proofs/<Name>.html`), and are omitted from list pages (`generated/manual.html`, `generated/variant1.html`, where neither `"Proof Term"` nor `"SML Kernel AST"` rows are rendered).
    - Specifically, `PA1_prf .. PA13_prf` are constructors of `Prf_p` in `program/types/typetheory.ML` and `program/newchecker.ML`; in SML, applying `PA1_prf` to its arguments constructs a value of type `Prf`.
-2. **`Scheme of Types` row**: The explicitly typed formula `(⟦[𝛂@Fm.Expression]⟧→(⟦[𝛃@Fm.Expression]⟧→⟦[𝛂@Fm.Expression]⟧))` is a **"Scheme of Types"** of the Obelisk programming language being created, which can be proven/inhabited by that constant (in Obelisk, `A1` with arguments creates a polymorphic object of that type scheme). It must be displayed in its own dedicated `"Scheme of Types"` row, never conflated with the SML constructor name in `"SML Kernel AST"`.
+2. **`Scheme of Types` rows**: The explicitly typed formula `(⟦[𝛂@Fm.Expression]⟧—→(⟦[𝛃@Fm.Expression]⟧—→⟦[𝛂@Fm.Expression]⟧))` is a **"Scheme of Types"** of the Obelisk programming language being created, which can be proven/inhabited by that constant (in Obelisk, `A1` with arguments creates a polymorphic object of that type scheme). It is displayed in its own dedicated `"Scheme of Types"` rows (Unicode, LaTeX, ANSII), never conflated with the SML proof constructor.
 
 ---
 

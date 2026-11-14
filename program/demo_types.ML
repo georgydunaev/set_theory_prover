@@ -2,7 +2,7 @@
   set_theory_prover/program/demo_types.ML
   Axioms, Definitions, and Theorems from the Obelisk Demonstration as Types.
 
-  Source: Demonstration of the “Obelisk” proof assistant
+  Source: Demonstration of the "Obelisk" proof assistant
           Variant: higher-order logic
           Author: Georgy Dunaev
           Date: Tue Sep 29 10:46:56 2026
@@ -242,7 +242,7 @@ struct
   (* ========================================================================= *)
   (* 4. SYNTACTIC CONDITIONAL CONSTRUCTORS & SEMANTIC VALUATION                *)
   (* ========================================================================= *)
-  (* Separates syntax from semantics via special functional symbol Sem (⟦ · ⟧).
+  (* Separates syntax from semantics via special functional symbol Sem ([[ . ]]).
      CIf and FIf are pure syntactic term constructors whose denotation is given
      by semantic valuation over Morse-Kelley class comprehension.
   *)
@@ -257,11 +257,11 @@ struct
   (* Syntactic conditional formula constructor: FIf(cond, thenProp, elseProp) *)
   fun mkFIf cond thn els = App3 (Const "FIf") cond thn els
 
-  (* Semantic valuation functional symbol: Sem(t) represents ⟦ t ⟧ *)
+  (* Semantic valuation functional symbol: Sem(t) represents [[ t ]] *)
   fun Sem t = App (Const "Sem", t)
 
   (* Definition of Semantics for Conditional Class Terms:
-     ⟦ CIf(P, A, B) ⟧ = { x in V | (⟦ P ⟧ /\ x in A) \/ (¬⟦ P ⟧ /\ x in B) }
+     [[ CIf(P, A, B) ]] = { x in V | ([[ P ]] /\ x in A) \/ (~[[ P ]] /\ x in B) }
   *)
   val type_cif_semantics_def : Term =
     Forall "P" TProp (
@@ -275,7 +275,7 @@ struct
     )
 
   (* Definition of Semantics for Conditional Propositions:
-     ⟦ FIf(P, Q, R) ⟧ <-> (⟦ P ⟧ -> ⟦ Q ⟧) /\ (¬⟦ P ⟧ -> ⟦ R ⟧)
+     [[ FIf(P, Q, R) ]] <-> ([[ P ]] -> [[ Q ]]) /\ (~[[ P ]] -> [[ R ]])
   *)
   val type_fif_semantics_def : Term =
     Forall "P" TProp (

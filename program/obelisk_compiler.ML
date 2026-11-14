@@ -13,17 +13,17 @@
 
   PIPELINE:
     Source Code (SML-like syntax with dependent types)
-       │
-       ▼
+       |
+       v
     DependentLexer  (Token stream)
-       │
-       ▼
+       |
+       v
     DependentParser (AST Declarations)
-       │
-       ▼
+       |
+       v
     DependentTypeChecker (Type checks types depending on values via conversion)
-       │
-       ▼
+       |
+       v
     Compilation Report: Checked Declarations with Certified Dependent Types
     (Static verification only: bytecode is never produced!)
 **)

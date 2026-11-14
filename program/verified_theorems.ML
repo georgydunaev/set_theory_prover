@@ -794,7 +794,7 @@ struct
       end
   }
 
-  (* 43. Universal Class is Inductive: Ind(V) — Derived by Argon from UnivV char + ax_empty_set + ax_ord_succ_set *)
+  (* 43. Universal Class is Inductive: Ind(V) -- Derived by Argon from UnivV char + ax_empty_set + ax_ord_succ_set *)
   val thm_43_v_ind : TheoremRecord = {
     id = 43,
     name = "thm_v_ind",
@@ -835,7 +835,7 @@ struct
     proofProgram = Const "plan_omega_set"
   }
 
-  (* 46. Omega is Inductive: Ind(Omega) — Constructively derived by Argon from thm_44_omega_def + ax_ind_elim + ax_ind_intro *)
+  (* 46. Omega is Inductive: Ind(Omega) -- Constructively derived by Argon from thm_44_omega_def + ax_ind_elim + ax_ind_intro *)
   val thm_46_omega_ind : TheoremRecord = {
     id = 46,
     name = "thm_omega_ind",
@@ -865,7 +865,7 @@ struct
       end
   }
 
-  (* 47. Transitivity of Omega: Trans(Omega) — Constructively derived by Argon from thm_46_omega_ind + ax_omega_elements_trans *)
+  (* 47. Transitivity of Omega: Trans(Omega) -- Constructively derived by Argon from thm_46_omega_ind + ax_omega_elements_trans *)
   val thm_47_tr_omega : TheoremRecord = {
     id = 47,
     name = "thm_tr_omega",
@@ -875,7 +875,7 @@ struct
         Const "ax_omega_elements_trans")
   }
 
-  (* 48. Omega is an Ordinal: Ord(Omega) — Derived by Argon from def_ord + Trans(Omega) + elements transitive *)
+  (* 48. Omega is an Ordinal: Ord(Omega) -- Derived by Argon from def_ord + Trans(Omega) + elements transitive *)
   val thm_48_ord_omega : TheoremRecord = {
     id = 48,
     name = "thm_ord_omega",
@@ -885,7 +885,7 @@ struct
         Pair (#proofProgram thm_47_tr_omega, Const "ax_omega_elements_trans"))
   }
 
-  (* 49. Omega in On: Omega in On — Derived from Set(Omega) and Ord(Omega) *)
+  (* 49. Omega in On: Omega in On -- Derived from Set(Omega) and Ord(Omega) *)
   val thm_49_omega_in_on : TheoremRecord = {
     id = 49,
     name = "thm_omega_in_on",
@@ -933,7 +933,7 @@ struct
     proofProgram = Const "plan_card_def"
   }
 
-  (* 52. Omega is Cardinal: Card(Omega) — Derived by Argon from def_isCard + ax_cardof_omega *)
+  (* 52. Omega is Cardinal: Card(Omega) -- Derived by Argon from def_isCard + ax_cardof_omega *)
   val thm_52_omega_card : TheoremRecord = {
     id = 52,
     name = "thm_omega_card",
@@ -943,7 +943,7 @@ struct
         Pair (Omega, Const "ax_cardof_omega"))
   }
 
-  (* 53. On is Cardinal Class: Card(On) — Derived by Argon from def_isCard + ax_cardof_on *)
+  (* 53. On is Cardinal Class: Card(On) -- Derived by Argon from def_isCard + ax_cardof_on *)
   val thm_53_on_card : TheoremRecord = {
     id = 53,
     name = "thm_on_card",
@@ -953,7 +953,7 @@ struct
         Pair (Const "On", Const "ax_cardof_on"))
   }
 
-  (* 54. Universal Class Not Cardinal: ~Card(V) — Derived by Argon from def_isCard + ax_cardof_never_v *)
+  (* 54. Universal Class Not Cardinal: ~Card(V) -- Derived by Argon from def_isCard + ax_cardof_never_v *)
   val thm_54_v_not_card : TheoremRecord = {
     id = 54,
     name = "thm_v_not_card",
@@ -1025,7 +1025,7 @@ struct
     proofProgram = Const "plan_upair"
   }
 
-  (* 62. Russell Class Non-Sethood Contradiction — Pure Constructive Proof by Argon (Zero ax_russell_diagonal) *)
+  (* 62. Russell Class Non-Sethood Contradiction -- Pure Constructive Proof by Argon (Zero ax_russell_diagonal) *)
   val thm_62_russell_class_not_set : TheoremRecord = {
     id = 62,
     name = "thm_russell_class_not_set",
@@ -2026,7 +2026,7 @@ struct
   (*                                                                         *)
   (* `proofProgram = Const "plan_*"` records are NOT derived proofs. They    *)
   (* are either conservative definitions of the language (e.g. Set, Ord,     *)
-  (* EmptySet, union, power) or irreducible Morse–Kelley axioms (e.g.        *)
+  (* EmptySet, union, power) or irreducible Morse-Kelley axioms (e.g.        *)
   (* Extensionality, Heredity, Global Choice, Infinity, Tarski universes).   *)
   (* Keeping them in the catalog as a single undifferentiated "verified"     *)
   (* count would overstate the kernel's actual derivations.                  *)

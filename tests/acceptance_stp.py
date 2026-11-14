@@ -44,14 +44,14 @@ def test_acceptance():
         print(f"[FAIL] Issues detected in tickets: {missing_elements[:5]}")
         return False
 
-    print(f"✓ All {ticket_count} tickets properly structured with formal specifications.")
+    print(f"[PASS] All {ticket_count} tickets properly structured with formal specifications.")
 
     # Run kernel semantics unit tests
     test_semantics_script = os.path.join(REPO_DIR, "tools", "test_kernel_semantics.py")
     if os.path.isfile(test_semantics_script):
         ret = os.system(f"python3 {test_semantics_script} >/dev/null 2>&1")
         if ret == 0:
-            print("✓ Kernel semantics unit tests passed (identity, shifting, deduction).")
+            print("[PASS] Kernel semantics unit tests passed (identity, shifting, deduction).")
         else:
             print("[FAIL] Kernel semantics unit tests failed.")
             return False
@@ -61,7 +61,7 @@ def test_acceptance():
     if os.path.isfile(test_res_script):
         ret = os.system(f"python3 {test_res_script} >/dev/null 2>&1")
         if ret == 0:
-            print("✓ Resolution refutation unit tests passed (Modus Ponens, Transitivity).")
+            print("[PASS] Resolution refutation unit tests passed (Modus Ponens, Transitivity).")
         else:
             print("[FAIL] Resolution refutation unit tests failed.")
             return False
@@ -71,19 +71,19 @@ def test_acceptance():
     if os.path.isfile(test_obelisk_script):
         ret = os.system(f"python3 {test_obelisk_script} >/dev/null 2>&1")
         if ret == 0:
-            print("✓ Obelisk LCF kernel & interactive tactic tests passed.")
+            print("[PASS] Obelisk LCF kernel & interactive tactic tests passed.")
         else:
             print("[FAIL] Obelisk LCF kernel & tactic tests failed.")
             return False
 
-    # Run first-order unification with occurs check tests
+    # Run MKTD1 unification with occurs check tests
     test_unify_script = os.path.join(REPO_DIR, "tests", "test_unification.py")
     if os.path.isfile(test_unify_script):
         ret = os.system(f"python3 {test_unify_script} >/dev/null 2>&1")
         if ret == 0:
-            print("✓ First-order Robinson unification with occurs check tests passed.")
+            print("[PASS] MKTD1 Robinson unification with occurs check tests passed.")
         else:
-            print("[FAIL] First-order unification tests failed.")
+            print("[FAIL] MKTD1 unification tests failed.")
             return False
 
     # Run clause subsumption tests
@@ -91,7 +91,7 @@ def test_acceptance():
     if os.path.isfile(test_subsume_script):
         ret = os.system(f"python3 {test_subsume_script} >/dev/null 2>&1")
         if ret == 0:
-            print("✓ First-order clause subsumption unit tests passed.")
+            print("[PASS] MKTD1 clause subsumption unit tests passed.")
         else:
             print("[FAIL] Clause subsumption tests failed.")
             return False
@@ -101,7 +101,7 @@ def test_acceptance():
     if os.path.isfile(test_tptp_script):
         ret = os.system(f"python3 {test_tptp_script} >/dev/null 2>&1")
         if ret == 0:
-            print("✓ TPTP CNF clause translator unit tests passed.")
+            print("[PASS] TPTP CNF clause translator unit tests passed.")
         else:
             print("[FAIL] TPTP translator tests failed.")
             return False
@@ -111,7 +111,7 @@ def test_acceptance():
     if os.path.isfile(test_nbg_script):
         ret = os.system(f"python3 {test_nbg_script} >/dev/null 2>&1")
         if ret == 0:
-            print("✓ Standard ML NBG Propositions-as-Types compiler structure verified.")
+            print("[PASS] Standard ML NBG Propositions-as-Types compiler structure verified.")
         else:
             print("[FAIL] NBG compiler test failed.")
             return False
@@ -121,7 +121,7 @@ def test_acceptance():
     if os.path.isfile(test_sml_script):
         ret = os.system(f"python3 {test_sml_script} >/dev/null 2>&1")
         if ret == 0:
-            print("✓ Standard ML native modules verified (Unification, Subsumption, Dunaev Pairs, Theorems).")
+            print("[PASS] Standard ML native modules verified (Unification, Subsumption, Dunaev Pairs, Theorems).")
         else:
             print("[FAIL] Standard ML native modules test failed.")
             return False
@@ -131,7 +131,7 @@ def test_acceptance():
     if os.path.isfile(test_dep_script):
         ret = os.system(f"python3 {test_dep_script} >/dev/null 2>&1")
         if ret == 0:
-            print("✓ Obelisk Dependent Language verified (SML Syntax, Dependent Types, Compiler).")
+            print("[PASS] Obelisk Dependent Language verified (SML Syntax, Dependent Types, Compiler).")
         else:
             print("[FAIL] Dependent compiler pipeline test failed.")
             return False
@@ -141,7 +141,7 @@ def test_acceptance():
     if os.path.isfile(test_demo_script):
         ret = os.system(f"python3 {test_demo_script} >/dev/null 2>&1")
         if ret == 0:
-            print("✓ Demonstration axioms, definitions, and theorems verified as types of objects.")
+            print("[PASS] Demonstration axioms, definitions, and theorems verified as types of objects.")
         else:
             print("[FAIL] Demonstration types test failed.")
             return False
@@ -151,7 +151,7 @@ def test_acceptance():
     if os.path.isfile(test_nat_script):
         ret = os.system(f"python3 {test_nat_script} >/dev/null 2>&1")
         if ret == 0:
-            print("✓ NatProver verified (Proofs as Programs for Natural Numbers in NBG).")
+            print("[PASS] NatProver verified (Proofs as Programs for Natural Numbers in NBG).")
         else:
             print("[FAIL] NatProver test failed.")
             return False
@@ -161,7 +161,7 @@ def test_acceptance():
     if os.path.isfile(test_ver_script):
         ret = os.system(f"python3 {test_ver_script} >/dev/null 2>&1")
         if ret == 0:
-            print("✓ Verified theorem catalog checked as programs by DependentTypeChecker.")
+            print("[PASS] Verified theorem catalog checked as programs by DependentTypeChecker.")
         else:
             print("[FAIL] Verified theorem catalog test failed.")
             return False
@@ -171,7 +171,7 @@ def test_acceptance():
     if os.path.isfile(test_unfold_script):
         ret = os.system(f"python3 {test_unfold_script} >/dev/null 2>&1")
         if ret == 0:
-            print("✓ Monolithic PolyML unfolding & single-file compiler verified (0 dependencies).")
+            print("[PASS] Monolithic PolyML unfolding & single-file compiler verified (0 dependencies).")
         else:
             print("[FAIL] Monolithic PolyML unfolding test failed.")
             return False
@@ -181,7 +181,7 @@ def test_acceptance():
     if os.path.isfile(test_reg_script):
         ret = os.system(f"python3 {test_reg_script} >/dev/null 2>&1")
         if ret == 0:
-            print("✓ Size Limitation Axiom regression test verified (V = EmptySet impossible).")
+            print("[PASS] Size Limitation Axiom regression test verified (V = EmptySet impossible).")
         else:
             print("[FAIL] Size Limitation Axiom regression test failed.")
             return False
@@ -191,7 +191,7 @@ def test_acceptance():
     if os.path.isfile(test_audit_script):
         ret = os.system(f"python3 {test_audit_script} >/dev/null 2>&1")
         if ret == 0:
-            print("✓ Soundness Audit verified (Capture-avoidance, fuel guard, sound alpha-equivalence).")
+            print("[PASS] Soundness Audit verified (Capture-avoidance, fuel guard, sound alpha-equivalence).")
         else:
             print("[FAIL] Soundness Audit test failed.")
             return False
@@ -201,7 +201,7 @@ def test_acceptance():
     if os.path.isfile(test_comp_script):
         ret = os.system(f"python3 {test_comp_script} >/dev/null 2>&1")
         if ret == 0:
-            print("✓ Definitional Class Comprehension Reduction suite verified.")
+            print("[PASS] Definitional Class Comprehension Reduction suite verified.")
         else:
             print("[FAIL] Definitional Class Comprehension Reduction test failed.")
             return False
@@ -211,7 +211,7 @@ def test_acceptance():
     if os.path.isfile(test_tac_script):
         ret = os.system(f"python3 {test_tac_script} >/dev/null 2>&1")
         if ret == 0:
-            print("✓ Interactive Tactic Engine backtracking and undo suite verified.")
+            print("[PASS] Interactive Tactic Engine backtracking and undo suite verified.")
         else:
             print("[FAIL] Interactive Tactic Engine test failed.")
             return False
@@ -221,33 +221,33 @@ def test_acceptance():
     if os.path.isfile(test_dedukti_script):
         ret = os.system(f"python3 {test_dedukti_script} >/dev/null 2>&1")
         if ret == 0:
-            print("✓ Independent Dedukti Certificate Verifier (de Bruijn criterion) passed.")
+            print("[PASS] Independent Dedukti Certificate Verifier (de Bruijn criterion) passed.")
         else:
             print("[FAIL] Dedukti Certificate Verifier test failed.")
             return False
 
-    # Run Sledgehammer Automated First-Order Prover Bridge & Reconstruction Suite
+    # Run Sledgehammer Automated MKTD1 Prover Bridge & Reconstruction Suite
     test_hammer_script = os.path.join(REPO_DIR, "tools", "sledgehammer.py")
     if os.path.isfile(test_hammer_script):
         ret = os.system(f"python3 {test_hammer_script} >/dev/null 2>&1")
         if ret == 0:
-            print("✓ Sledgehammer Automated Prover Bridge & Refutation Reconstruction verified.")
+            print("[PASS] Sledgehammer Automated Prover Bridge & Refutation Reconstruction verified.")
         else:
             print("[FAIL] Sledgehammer Automated Prover test failed.")
             return False
 
-    # Run 12 First-Order Ordinal Theorems Suite in Poly/ML
+    # Run 12 MKTD1 Ordinal Theorems Suite in Poly/ML
     test_ord_script = os.path.join(REPO_DIR, "tests", "test_ordinal_theorems.py")
     if os.path.isfile(test_ord_script):
         ret = os.system(f"python3 {test_ord_script} >/dev/null 2>&1")
         if ret == 0:
-            print("✓ 12 First-Order Ordinal Theorems verified as programs by DependentTypeChecker.")
+            print("[PASS] 12 MKTD1 Ordinal Theorems verified as programs by DependentTypeChecker.")
         else:
-            print("[FAIL] First-Order Ordinal Theorems test failed.")
+            print("[FAIL] MKTD1 Ordinal Theorems test failed.")
             return False
 
     print("=" * 70)
-    print(f"🎉 ALL ACCEPTANCE CRITERIA MET: {ticket_count} TICKETS CHECKED (PASS)")
+    print(f"[PASS] ALL ACCEPTANCE CRITERIA MET: {ticket_count} TICKETS CHECKED")
     print("=" * 70)
     return True
 

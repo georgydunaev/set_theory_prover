@@ -141,8 +141,12 @@ struct
   fun ExisR A va x : Thm -> Thm = app (ExisR_Stmt_Expression A va x, ExisR_prf A va x);
   fun ForaR A y x ty : Thm -> Thm = app (ForaR_Stmt_Expression A y x ty, ForaR_prf A y x ty);
   fun ExisL A y x ty : Thm -> Thm = app (ExisL_Stmt_Expression A y x ty, ExisL_prf A y x ty);
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
   fun SubDef A' B' x' : Thm = (SubDef_Stmt_Expression A' B' x', SubDef_prf A' B' x');
   fun SetDef B' x' : Thm = (SetDef_Stmt_Expression B' x', SetDef_prf B' x');
+  **)
+  fun SubDef A' B' x' : Thm = (KernelDefinitions.lookup_stmt "DefSubclass" [A', B', x'], SubDef_prf A' B' x');
+  fun SetDef B' x' : Thm = (KernelDefinitions.lookup_stmt "DefIsSet" [B', x'], SetDef_prf B' x');
 
   fun A0 (x:Variable) : Thm = (A0_Stmt_Expression x, A0_prf x);
   fun A1 (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Thm = (A1_Stmt_Expression l A B, A1_prf l A B);
@@ -161,13 +165,19 @@ struct
   val MP = app o app (MP_Stmt_Expression,MP_prf);
   (* fun MP ((s1,p1):Thm) ((s2,p2):Thm) : Thm = (MP_Stmt_Expression s1 s2, MP_prf p1 p2); *)
   fun IffDef (A(*:Truth.Expression*))(B(*:Truth.Expression*)) : Thm = (IffDef_Stmt_Expression A B, IffDef_prf A B)
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
   fun EqDef (A':LVariable) (B':LVariable) : Thm = (EqDef_Stmt_Expression A' B', EqDef_prf A' B');
+  **)
+  fun EqDef (A':LVariable) (B':LVariable) : Thm = (KernelDefinitions.lookup_stmt "DefClassEq" [A', B'], EqDef_prf A' B');
   fun ComprAx (bphi:Truth.Expression(*REJ4.Expression*) LBound) : Thm = (ComprAx_Stmt_Expression bphi, ComprAx_prf bphi);
 
   fun EpsIndAx (K:Class.Expression) : Thm = (EpsIndAx_Stmt_Expression K, EpsIndAx_prf K);
   fun PowSetAx (A:Class.Expression) : Thm = (PowSetAx_Stmt_Expression A, PowSetAx_prf A);
   (*|  PPowSetAx_prf of Class.Expression (* (A set) -> (Pow(A))*)*)
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
   fun PowDef (v: LVariable) (K:Class.Expression) : Thm = (PowDef_Stmt_Expression v K, PowDef_prf v K);
+  **)
+  fun PowClassDef (K': LVariable) (x': LVariable) : Thm = (KernelDefinitions.lookup_stmt "DefPowerClass" [K', x'], PowClassDef_prf K' x');
   (** HOL4-Inspired Conservative Kernel Definition Rules **)
   fun KernelDef (cert: KernelDefinitions.def_cert) (vars: LVariable list) : Thm =
     (KernelDefinitions.def_stmt cert vars, KernelDef_prf (KernelDefinitions.def_name cert) vars);
@@ -274,30 +284,44 @@ struct
     | _ => case p of PPowSetAx_prf A        => PowSetAx_Stmt_Expression A
 
     (** Definitions **)
+    (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
     | _ => case p of PEqDef_prf   (x,y) => EqDef_Stmt_Expression x y
-    | PIffDef_prf  (A,B) => IffDef_Stmt_Expression A B
+    **)
+    | _ => case p of PIffDef_prf  (A,B) => IffDef_Stmt_Expression A B
+    (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
     | PSetDef_prf  (B,x) => SetDef_Stmt_Expression B x  (* forall B: ( (B set) <-> exists x: x in B) *)
     (* only if x is not free in B !!! *)
     | PSubDef_prf (A,B,x) => SubDef_Stmt_Expression A B x
     | PPowDef_prf (v,K) => PowDef_Stmt_Expression v K  (* Pow K = Class v (Sub v K) *)
+    **)
     | PKernelDef_prf (nm, vars) => KernelDefinitions.lookup_stmt nm vars
+    (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
     | PUnivClassDef_prf x => KernelDefinitions.lookup_stmt "DefUniversalClass" [x]
+    **)
     | PLeftInSoundAx_prf (X,Y,Z) => LeftInSoundAx_Stmt_Expression X Y Z
     | PRightInSoundAx_prf (X,Y,W) => RightInSoundAx_Stmt_Expression X Y W
     | PHeredityAx_prf (A,B) => HeredityAx_Stmt_Expression A B
+    (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
     | PTransDef_prf (A,B) => KernelDefinitions.lookup_stmt "DefTransitiveClass" [A, B]
+    **)
     | PSizeLimAx_prf X => SizeLimAx_Stmt_Expression X
     | PCardLessOrderAx_prf (A,B) => CardLessOrderAx_Stmt_Expression A B
+    (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
     | PHereditaryDef_prf (A,B,X) => KernelDefinitions.lookup_stmt "DefHereditaryClass" [A, B, X]
     | PPowerfulDef_prf (U,B) => KernelDefinitions.lookup_stmt "DefPowerfulClass" [U, B]
     | PPairfulDef_prf (U,A,B) => KernelDefinitions.lookup_stmt "DefPairfulClass" [U, A, B]
+    **)
     | PPairSetAx_prf (A,B) => PairSetAx_Stmt_Expression A B
+    (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
     | PTightDef_prf (U,B) => KernelDefinitions.lookup_stmt "DefTightClass" [U, B]
+    **)
     | POmegaSetAx_prf => OmegaSetAx_Stmt_Expression ()
+    (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
     | PUniverseDef_prf U => KernelDefinitions.lookup_stmt "DefGrothendieckUniverse" [U]
     | PSemiSingletonDef_prf (s,x,y) => KernelDefinitions.lookup_stmt "DefSemiSingleton" [s,x,y]
     | PSemiSingletonSubclassDef_prf (s,A) => KernelDefinitions.lookup_stmt "DefSemiSingletonSubclass" [s,A]
     | PNatModelDef_prf (M,n) => KernelDefinitions.lookup_stmt "DefNaturalNumberModels" [M,n]
+    **)
     | PVUniverseAx_prf => VUniverseAx_Stmt_Expression ()
     
   ;
@@ -367,29 +391,43 @@ struct
     | PPowSetAx_prf A        => PowSetAx A
 
     (** Definitions **)
+    (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
     | PEqDef_prf   (x,y) => EqDef x y
+    **)
     | PIffDef_prf  (A,B) => IffDef A B
+    (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
     | PSetDef_prf   (B,x) => SetDef   B x  (* forall B: ( (B set) <-> exists x: x in B) *)
     | PSubDef_prf (A,B,x) => SubDef A B x
     | PPowDef_prf (v,K) => PowDef v K  (* Pow K = Class v (Sub v K) *)
+    **)
     | PKernelDef_prf (nm, vars) => KernelDefByName nm vars
+    (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
     | PUnivClassDef_prf x => UnivClassDef x
+    **)
     | PLeftInSoundAx_prf (X,Y,Z) => LeftInSoundAx X Y Z
     | PRightInSoundAx_prf (X,Y,W) => RightInSoundAx X Y W
     | PHeredityAx_prf (A,B) => HeredityAx A B
+    (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
     | PTransDef_prf (A,B) => TransDef A B
+    **)
     | PSizeLimAx_prf X => SizeLimAx X
     | PCardLessOrderAx_prf (A,B) => CardLessOrderAx A B
+    (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
     | PHereditaryDef_prf (A,B,X) => HereditaryDef A B X
     | PPowerfulDef_prf (U,B) => PowerfulDef U B
     | PPairfulDef_prf (U,A,B) => PairfulDef U A B
+    **)
     | PPairSetAx_prf (A,B) => PairSetAx A B
+    (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
     | PTightDef_prf (U,B) => TightDef U B
+    **)
     | POmegaSetAx_prf => OmegaSetAx ()
+    (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
     | PUniverseDef_prf U => UniverseDef U
     | PSemiSingletonDef_prf (s,x,y) => SemiSingletonDef s x y
     | PSemiSingletonSubclassDef_prf (s,A) => SemiSingletonSubclassDef s A
     | PNatModelDef_prf (M,n) => NatModelDef M n
+    **)
     | PVUniverseAx_prf => VUniverseAx ()
   ;
 
@@ -444,29 +482,43 @@ struct
   | PPowSetAx_prf A        => []
 
   (** Definitions **)
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
   | PEqDef_prf    (s,t) => []
+  **)
   | PIffDef_prf   (A,B) => []
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
   | PSetDef_prf   (B,x) => []
   | PSubDef_prf (A,B,x) => []
   | PPowDef_prf   (v,K) => []
+  **)
   | PKernelDef_prf _ => []
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
   | PUnivClassDef_prf _ => []
+  **)
   | PLeftInSoundAx_prf _ => []
   | PRightInSoundAx_prf _ => []
   | PHeredityAx_prf _ => []
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
   | PTransDef_prf _ => []
+  **)
   | PSizeLimAx_prf _ => []
   | PCardLessOrderAx_prf _ => []
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
   | PHereditaryDef_prf _ => []
   | PPowerfulDef_prf _ => []
   | PPairfulDef_prf _ => []
+  **)
   | PPairSetAx_prf _ => []
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
   | PTightDef_prf _ => []
+  **)
   | POmegaSetAx_prf => []
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
   | PUniverseDef_prf _ => []
   | PSemiSingletonDef_prf _ => []
   | PSemiSingletonSubclassDef_prf _ => []
   | PNatModelDef_prf _ => []
+  **)
   | PVUniverseAx_prf => []
  );
 
@@ -718,29 +770,43 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | PComprAx_prf bphi => (ComprAx bphi, [])
   | PEpsIndAx_prf K => (EpsIndAx K, [])
   | PPowSetAx_prf A => (PowSetAx A, [])
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
   | PEqDef_prf (x, y) => (EqDef x y, [])
+  **)
   | PIffDef_prf (A, B) => (IffDef A B, [])
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
   | PSetDef_prf (B, x) => (SetDef B x, [])
   | PSubDef_prf (A, B, x) => (SubDef A B x, [])
   | PPowDef_prf (v, K) => (PowDef v K, [])
+  **)
   | PKernelDef_prf (nm, vars) => (KernelDefByName nm vars, [])
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
   | PUnivClassDef_prf x => (UnivClassDef x, [])
+  **)
   | PLeftInSoundAx_prf (X, Y, Z) => (LeftInSoundAx X Y Z, [])
   | PRightInSoundAx_prf (X, Y, W) => (RightInSoundAx X Y W, [])
   | PHeredityAx_prf (A, B) => (HeredityAx A B, [])
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
   | PTransDef_prf (A, B) => (TransDef A B, [])
+  **)
   | PSizeLimAx_prf X => (SizeLimAx X, [])
   | PCardLessOrderAx_prf (A, B) => (CardLessOrderAx A B, [])
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
   | PHereditaryDef_prf (A, B, X) => (HereditaryDef A B X, [])
   | PPowerfulDef_prf (U, B) => (PowerfulDef U B, [])
   | PPairfulDef_prf (U, A, B) => (PairfulDef U A B, [])
+  **)
   | PPairSetAx_prf (A, B) => (PairSetAx A B, [])
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
   | PTightDef_prf (U, B) => (TightDef U B, [])
+  **)
   | POmegaSetAx_prf => (OmegaSetAx (), [])
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
   | PUniverseDef_prf U => (UniverseDef U, [])
   | PSemiSingletonDef_prf (s, x, y) => (SemiSingletonDef s x y, [])
   | PSemiSingletonSubclassDef_prf (s, A) => (SemiSingletonSubclassDef s A, [])
   | PNatModelDef_prf (M, n) => (NatModelDef M n, [])
+  **)
   | PVUniverseAx_prf => (VUniverseAx (), [])
 ;
 
@@ -789,31 +855,45 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PComprAx_prf _ => true
       | PEpsIndAx_prf _ => true
       | PPowSetAx_prf _ => true
+      (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
       | PEqDef_prf _ => true
+      **)
       | PIffDef_prf _ => true
+      (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
       | PSetDef_prf _ => true
       | PSubDef_prf _ => true
       | PPowDef_prf _ => true
+      **)
       | PKernelDef_prf (nm, _) =>
           if KernelDefinitions.is_registered nm then true
           else raise (excErr ("syntacticVerifyPass: unregistered kernel definition " ^ nm))
+      (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
       | PUnivClassDef_prf _ => true
+      **)
       | PLeftInSoundAx_prf _ => true
       | PRightInSoundAx_prf _ => true
       | PHeredityAx_prf _ => true
+      (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
       | PTransDef_prf _ => true
+      **)
       | PSizeLimAx_prf _ => true
       | PCardLessOrderAx_prf _ => true
+      (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
       | PHereditaryDef_prf _ => true
       | PPowerfulDef_prf _ => true
       | PPairfulDef_prf _ => true
+      **)
       | PPairSetAx_prf _ => true
+      (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
       | PTightDef_prf _ => true
+      **)
       | POmegaSetAx_prf => true
+      (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
       | PUniverseDef_prf _ => true
       | PSemiSingletonDef_prf _ => true
       | PSemiSingletonSubclassDef_prf _ => true
       | PNatModelDef_prf _ => true
+      **)
       | PVUniverseAx_prf => true;
 
   fun typingVerifyPass (Prf_id p : Prf) : bool =

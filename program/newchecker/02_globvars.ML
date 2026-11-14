@@ -582,8 +582,12 @@ fun EpsIndAx_prf K      = Prf_id (PEpsIndAx_prf (K)     );
 fun PowSetAx_prf K      = Prf_id (PPowSetAx_prf (K)     );
 
 (** Definitions **)
+(** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
 fun  EqDef_prf x y   = Prf_id ( PEqDef_prf (x,y));
+**)
+fun  EqDef_prf x y   = Prf_id (PKernelDef_prf ("DefClassEq", [x, y]));
 fun IffDef_prf A B   = Prf_id (PIffDef_prf (A,B));
+(** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
 fun SubDef_prf A B x = Prf_id (PSubDef_prf (A,B,x));
 fun SetDef_prf B x   = Prf_id (PSetDef_prf (B,x));
 (* x.B should be a "constant function from Class.Expression to Class.Expression" *)
@@ -598,6 +602,20 @@ fun UniverseDef_prf U = Prf_id (PUniverseDef_prf U);
 fun SemiSingletonDef_prf s x y = Prf_id (PSemiSingletonDef_prf (s, x, y));
 fun SemiSingletonSubclassDef_prf s A = Prf_id (PSemiSingletonSubclassDef_prf (s, A));
 fun NatModelDef_prf M n = Prf_id (PNatModelDef_prf (M, n));
+**)
+fun SubDef_prf A B x = Prf_id (PKernelDef_prf ("DefSubclass", [A, B, x]));
+fun SetDef_prf B x   = Prf_id (PKernelDef_prf ("DefIsSet", [B, x]));
+fun PowClassDef_prf K x = Prf_id (PKernelDef_prf ("DefPowerClass", [K, x]));
+fun UnivClassDef_prf x = Prf_id (PKernelDef_prf ("DefUniversalClass", [x]));
+fun TransDef_prf A B = Prf_id (PKernelDef_prf ("DefTransitiveClass", [A, B]));
+fun HereditaryDef_prf A B X = Prf_id (PKernelDef_prf ("DefHereditaryClass", [A, B, X]));
+fun PowerfulDef_prf U B = Prf_id (PKernelDef_prf ("DefPowerfulClass", [U, B]));
+fun PairfulDef_prf U A B = Prf_id (PKernelDef_prf ("DefPairfulClass", [U, A, B]));
+fun TightDef_prf U B = Prf_id (PKernelDef_prf ("DefTightClass", [U, B]));
+fun UniverseDef_prf U = Prf_id (PKernelDef_prf ("DefGrothendieckUniverse", [U]));
+fun SemiSingletonDef_prf s x y = Prf_id (PKernelDef_prf ("DefSemiSingleton", [s, x, y]));
+fun SemiSingletonSubclassDef_prf s A = Prf_id (PKernelDef_prf ("DefSemiSingletonSubclass", [s, A]));
+fun NatModelDef_prf M n = Prf_id (PKernelDef_prf ("DefNaturalNumberModels", [M, n]));
 fun KernelDef_prf nm vars = Prf_id (PKernelDef_prf (nm, vars));
 fun LeftInSoundAx_prf X Y Z = Prf_id (PLeftInSoundAx_prf (X, Y, Z));
 fun RightInSoundAx_prf X Y W = Prf_id (PRightInSoundAx_prf (X, Y, W));

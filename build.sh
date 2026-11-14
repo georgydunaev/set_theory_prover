@@ -37,7 +37,13 @@ if [ ! -d "$SITE_DIR" ]; then
     SITE_DIR="/botworkspace/obeliskproofassistant.github.io"
 fi
 TOOLS_DIR="${TOOLS_DIR:-"/botworkspace/tools"}"
-POLY_BIN="${POLY_BIN:-"$(command -v poly 2>/dev/null || echo /botworkspace/installed/poly)"}"
+if [ -z "${POLY_BIN:-}" ]; then
+    POLY_BIN="$(python3 -c 'import sys; sys.path.insert(0, "'"${REPO_DIR}"'/tools"); import run_ml_safe; print(run_ml_safe.get_poly_bin() or "")' 2>/dev/null || true)"
+fi
+if [ -z "${POLY_BIN:-}" ]; then
+    POLY_BIN="$(command -v poly 2>/dev/null || echo /tmp/polyml_extracted/usr/bin/poly)"
+fi
+export LD_LIBRARY_PATH="/tmp/polyml_extracted/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH:-}"
 
 echo -e "${BOLD}${CYAN}====================================================================${RESET}"
 echo -e "${BOLD}${CYAN}[BUILD] Obelisk Proof Assistant — Comprehensive Build & Verification${RESET}"
@@ -56,7 +62,7 @@ fi
 
 DB_FILE="${SITE_DIR}/data/theory_database.json"
 if [ ! -f "$DB_FILE" ]; then
-    echo -e "  ${RED}✗ Error: Database file ${DB_FILE} does not exist!${RESET}" >&2
+    echo -e "  ${RED}[FAIL] Error: Database file ${DB_FILE} does not exist!${RESET}" >&2
     exit 1
 fi
 
@@ -66,7 +72,7 @@ with open('${DB_FILE}') as f:
     d = json.load(f)
 assert 'sections' in d and len(d['sections']) == 6, 'Sections count mismatch'
 assert 'metatheory_entries' in d and len(d['metatheory_entries']) >= 9, 'Metatheory count mismatch'
-print('  ✓ Database JSON validated: 6 sections,', sum(len(s['entries']) for s in d['sections']), 'catalog entries.')
+print('  [PASS] Database JSON validated: 6 sections,', sum(len(s['entries']) for s in d['sections']), 'catalog entries.')
 "
 
 # ------------------------------------------------------------------------------
@@ -82,43 +88,43 @@ cd "${REPO_DIR}/program"
 POLY_OUTPUT=$(echo "main_DEMO(); OS.Process.exit(OS.Process.success);" | "$POLY_BIN" -q --use newchecker.ML 2>&1 || true)
 
 if echo "$POLY_OUTPUT" | grep -q "Static Errors"; then
-    echo -e "  ${RED}✗ Error: PolyML encountered static compilation errors in foundations:${RESET}" >&2
+    echo -e "  ${RED}[FAIL] Error: PolyML encountered static compilation errors in foundations:${RESET}" >&2
     echo "$POLY_OUTPUT" | grep -E "error:|Static Errors" >&2
     exit 1
 else
-    echo -e "  ✓ PolyML foundations evaluation: ${GREEN}PASS${RESET} (0 static errors)"
+    echo -e "  [PASS] PolyML foundations evaluation: ${GREEN}PASS${RESET} (0 static errors)"
 fi
 
-echo -e "\n${BOLD}[Stage 2b/6] Compiling Variant 1 (MKTD1) Web Reference Manual (Pure SML)...${RESET}"
+echo -e "\n${BOLD}[Stage 2b/6] Compiling MKTD1-system Web Reference Manual (Pure SML)...${RESET}"
 cd "${REPO_DIR}/program"
 POLY_GEN_OUTPUT=$("$POLY_BIN" -q --use html_generator.ML </dev/null 2>&1 || true)
 if echo "$POLY_GEN_OUTPUT" | grep -q "Static Errors"; then
-    echo -e "  ${RED}✗ Error: PolyML encountered static errors in html_generator.ML:${RESET}" >&2
+    echo -e "  ${RED}[FAIL] Error: PolyML encountered static errors in html_generator.ML:${RESET}" >&2
     echo "$POLY_GEN_OUTPUT" | grep -E "error:|Static Errors" >&2
     exit 1
 elif [ ! -f "${SITE_DIR}/generated/manual.html" ]; then
-    echo -e "  ${RED}✗ Error: ${SITE_DIR}/generated/manual.html was not generated!${RESET}" >&2
+    echo -e "  ${RED}[FAIL] Error: ${SITE_DIR}/generated/manual.html was not generated!${RESET}" >&2
     exit 1
 else
     SZ=$(stat -c%s "${SITE_DIR}/generated/manual.html" 2>/dev/null || stat -f%z "${SITE_DIR}/generated/manual.html")
-    echo -e "  ✓ Native PolyML manual generated: ${GREEN}generated/manual.html${RESET} (${SZ} bytes)"
+    echo -e "  [PASS] Native PolyML manual generated: ${GREEN}generated/manual.html${RESET} (${SZ} bytes)"
 fi
 
 # ------------------------------------------------------------------------------
-# Stage 3: Systematic Multi-Target Pure SML Compilation (Variant 2 & Symbols)
+# Stage 3: Systematic Multi-Target Pure SML Compilation (MKTD2-system & Symbols)
 # ------------------------------------------------------------------------------
-# Runs nbg_html_generator.ML to compile Variant 2 records without overwriting
+# Runs nbg_html_generator.ML to compile MKTD2-system records without overwriting
 # immutable stored PDFs (preserving Fact 11 & User Directives #15, #17).
-echo -e "\n${BOLD}[Stage 3/6] Compiling Variant 2 (MKTD2) Library & Verifying Artifacts...${RESET}"
+echo -e "\n${BOLD}[Stage 3/6] Compiling MKTD2-system Library & Verifying Artifacts...${RESET}"
 
 cd "${REPO_DIR}/program"
 POLY_NBG_OUTPUT=$("$POLY_BIN" -q --use nbg_html_generator.ML </dev/null 2>&1 || true)
 if echo "$POLY_NBG_OUTPUT" | grep -q "Static Errors"; then
-    echo -e "  ${RED}✗ Error: PolyML encountered static errors in nbg_html_generator.ML:${RESET}" >&2
+    echo -e "  ${RED}[FAIL] Error: PolyML encountered static errors in nbg_html_generator.ML:${RESET}" >&2
     echo "$POLY_NBG_OUTPUT" | grep -E "error:|Static Errors" >&2
     exit 1
 else
-    echo -e "  ✓ Variant 2 pure SML library generated: ${GREEN}PASS${RESET}"
+    echo -e "  [PASS] MKTD2-system pure SML library generated: ${GREEN}PASS${RESET}"
 fi
 
 # Verify all generated artifacts exist on disk
@@ -144,9 +150,9 @@ ARTIFACTS=(
 for art in "${ARTIFACTS[@]}"; do
     if [ -f "$art" ]; then
         SZ=$(stat -c%s "$art" 2>/dev/null || stat -f%z "$art")
-        echo -e "  ✓ Generated: ${GREEN}$(basename "$art")${RESET} (${SZ} bytes)"
+        echo -e "  [PASS] Generated: ${GREEN}$(basename "$art")${RESET} (${SZ} bytes)"
     else
-        echo -e "  ${RED}✗ Missing generated artifact: ${art}${RESET}" >&2
+        echo -e "  ${RED}[FAIL] Missing generated artifact: ${art}${RESET}" >&2
         exit 1
     fi
 done
@@ -172,13 +178,13 @@ for pdf in "${PDF_ARTIFACTS[@]}"; do
     if [ -f "$pdf" ]; then
         SZ=$(stat -c%s "$pdf" 2>/dev/null || stat -f%z "$pdf")
         if [ "$SZ" -gt 0 ]; then
-            echo -e "  ✓ Preserved Immutable PDF: ${GREEN}$(basename "$pdf")${RESET} (${SZ} bytes intact)"
+            echo -e "  [PASS] Preserved Immutable PDF: ${GREEN}$(basename "$pdf")${RESET} (${SZ} bytes intact)"
         else
-            echo -e "  ${RED}✗ Error: Stored PDF is empty: ${pdf}${RESET}" >&2
+            echo -e "  ${RED}[FAIL] Error: Stored PDF is empty: ${pdf}${RESET}" >&2
             exit 1
         fi
     else
-        echo -e "  ${RED}✗ Missing stored PDF: ${pdf}${RESET}" >&2
+        echo -e "  ${RED}[FAIL] Missing stored PDF: ${pdf}${RESET}" >&2
         exit 1
     fi
 done
@@ -212,7 +218,7 @@ backward = re.findall(r'href=\"manual\.html#([^\"]+)\"', meta)
 for target in backward:
     assert f'id=\"{target}\"' in manual, f'Missing anchor in manual: {target}'
 
-print(f'  ✓ Bidirectional integrity verified: {len(forward)} forward links, {len(backward)} back links sound.')
+print(f'  [PASS] Bidirectional integrity verified: {len(forward)} forward links, {len(backward)} back links sound.')
 "
 
 # ------------------------------------------------------------------------------
@@ -230,7 +236,7 @@ python3 -m unittest discover -s "${REPO_DIR}/tests" -p "test_nbg_kernel_soundnes
 python3 -m unittest discover -s "${REPO_DIR}/tests" -p "test_verified_theorems.py"
 python3 "${SITE_DIR}/tests/test_proof_regression.py"
 
-echo -e "  ${GREEN}✓ Core unit tests: PASS${RESET}"
+echo -e "  ${GREEN}[PASS] Core unit tests: PASS${RESET}"
 # ------------------------------------------------------------------------------
 # Stage 6: Security Guard Zero-Secret Audit
 # ------------------------------------------------------------------------------
@@ -257,7 +263,7 @@ for sf in "${SECURITY_FILES[@]}"; do
     fi
 done
 
-echo -e "  ✓ Security Guard scan: ${GREEN}0 secrets detected${RESET}"
+echo -e "  [PASS] Security Guard scan: ${GREEN}0 secrets detected${RESET}"
 
 # ------------------------------------------------------------------------------
 # Completion Banner

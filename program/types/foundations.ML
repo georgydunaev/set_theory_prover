@@ -1584,6 +1584,7 @@ fun class_comprehension_meta_axm_fm () = (
   end
 );
 
+(** MOVED TO program/types/universe_definitions.ML (registered via KernelDefinitions :> KERNEL_DEFINITIONS):
 fun isSet_def_fm () = (
   let
     open GlobVar;
@@ -1797,6 +1798,7 @@ fun subclass_def_fm () = (
     f
   end
 );
+**)
 
 
 
@@ -2567,6 +2569,7 @@ fun trans_def_fm () = (
 
 
 
+(** MOVED TO program/types/universe_definitions.ML (registered via KernelDefinitions :> KERNEL_DEFINITIONS):
 fun ord_def_fm () = (
   let
     open GlobVar;
@@ -3181,6 +3184,7 @@ fun on_def_entry_fm () = (
     f
   end
 );
+**)
 
 fun on_ord_thm_entry_fm () = (
   let
@@ -3399,6 +3403,7 @@ val (
 fun v_universe_thm_proof () : Thm = v_universe_thm ();
 **)
 
+(** MOVED TO program/types/universe_definitions.ML (registered via KernelDefinitions :> KERNEL_DEFINITIONS):
 fun card_def_entry_fm () = (
   let
     open GlobVar;
@@ -4155,6 +4160,7 @@ fun class_if_then_else_def_entry_fm () = (
     f
   end
 );
+**)
 
 fun simple_if_then_else_def_entry_show () = (
   let
@@ -4177,6 +4183,7 @@ fun if_dep_def_entry_show () = (
 val dependent_if_then_else_def_entry_show = if_dep_def_entry_show;
 
 
+(** MOVED TO program/types/universe_definitions.ML (registered via KernelDefinitions :> KERNEL_DEFINITIONS):
 fun value_def_entry_fm () = (
   let
     open GlobVar;
@@ -4417,6 +4424,7 @@ fun sss_def_entry_fm () = (
     f
   end
 );
+**)
 
 
 (* Family Evaluation Theorem (Foundations ch. 110, Theorem [evaluation of family]):
@@ -4483,6 +4491,7 @@ fun family_eval_thm_entry_fm () = (
 );
 
 
+(** MOVED TO program/types/universe_definitions.ML (registered via KernelDefinitions :> KERNEL_DEFINITIONS):
 (* Dependent Sum (Sigma-Type) Model (Foundations ch. 130):
    Sigma(B) = { (x, y) | (x in dom(B)) /\ (y in B(x)) } *)
 fun sigma_model_def_entry_fm () = (
@@ -4819,6 +4828,7 @@ fun less_def_entry_fm () = (
     f
   end
 );
+**)
 
 fun size_limitation_axm_entry_fm () = (
   let
@@ -4972,6 +4982,7 @@ fun ind_def_entry_fm () = (
 **)
 
 
+(** MOVED TO program/types/universe_definitions.ML (registered via KernelDefinitions :> KERNEL_DEFINITIONS):
 fun singleton_def_entry_fm () = (
   let
     open GlobVar;
@@ -5085,6 +5096,7 @@ fun upair_def_entry_fm () = (
     f
   end
 );
+**)
 
 
 
@@ -5188,6 +5200,7 @@ fun mark_class_term (cA : Class.Expression, cn : Class.Expression) : Class.Expre
   end
 );
 
+(** MOVED TO program/types/universe_definitions.ML (registered via KernelDefinitions :> KERNEL_DEFINITIONS):
 fun dunaev_opair_def_entry_fm () : Truth.Expression = (
   let
     open GlobVar
@@ -5202,6 +5215,7 @@ fun dunaev_opair_def_entry_fm () : Truth.Expression = (
         (EInject (HP (TpEq (lhs, rhs)))))
   end
 );
+**)
 
 fun dunaev_pr1_def_entry_fm () : Truth.Expression = (
   let
@@ -5239,6 +5253,7 @@ fun dunaev_pr2_def_entry_fm () : Truth.Expression = (
 );
 
 
+(** MOVED TO program/types/universe_definitions.ML (registered via KernelDefinitions :> KERNEL_DEFINITIONS):
 fun kuratowsky_opair_def_entry_fm () = (
   let
     open GlobVar;
@@ -5371,6 +5386,7 @@ fun binary_union_def_entry_fm () = (
     f
   end
 );
+**)
 
 fun binary_union_def_entry_cmd () = (
   let
@@ -5383,6 +5399,7 @@ fun binary_union_def_entry_cmd () = (
 );
 
 
+(** MOVED TO program/types/universe_definitions.ML (registered via KernelDefinitions :> KERNEL_DEFINITIONS):
 fun binary_inter_def_entry_fm () = (
   let
     open GlobVar;
@@ -5451,6 +5468,7 @@ fun binary_inter_def_entry_fm () = (
     f
   end
 );
+**)
 
 (** General definition of omega as the intersection of all successor-inductive
     (Peano-inductive) classes:
@@ -5647,6 +5665,7 @@ fun omega_in_on_thm_entry_fm () = (
 );
 
 
+(** MOVED TO program/types/universe_definitions.ML (registered via KernelDefinitions :> KERNEL_DEFINITIONS):
 fun isCard_def_entry_fm () = (
   let
     open GlobVar;
@@ -5693,6 +5712,7 @@ fun isCard_def_entry_fm () = (
     f
   end
 );
+**)
 
 fun omega_card_thm_entry_fm () = (
   let
@@ -6198,6 +6218,7 @@ fun in_T_then_in_F_axm_entry_fm () = (
 
 
 
+(** MOVED TO program/types/universe_definitions.ML (registered via KernelDefinitions :> KERNEL_DEFINITIONS):
 fun instantiation_def_entry_fm () = (
   let
     open GlobVar;
@@ -6626,6 +6647,7 @@ fun conecessitation_def_entry_show () = (
     ()
   end
 );
+**)
 
 
 
@@ -6946,17 +6968,9 @@ fun example_SecondIncompleteness () = (
 
 val _ = PolyML.use "types/universe_definitions.ML";
 
-(** Conservative definitions certified and registered via KernelDefinitions :> KERNEL_DEFINITIONS: **)
-val singleton_def_entry_fm = singleton_def_fm;
-val binary_union_def_entry_fm = binunion_def_fm;
-val binary_inter_def_entry_fm = bininter_def_fm;
-val is_singleton_def_entry_fm = is_singleton_def_fm;
-val flat_def_entry_fm = flat_def_fm;
-val family_def_entry_fm = family_def_fm;
-val class_function_def_entry_fm = class_function_def_fm;
-val injective_def_entry_fm = injective_def_fm;
-val function_def_entry_fm = function_def_fm;
-val is_set_valued_def_entry_fm = set_valued_def_fm;
+(** All 52 conservative definitions in entries.ML are certified and registered
+    in program/newchecker/06_definitions.ML and program/types/universe_definitions.ML
+    via KernelDefinitions :> KERNEL_DEFINITIONS. **)
 
 
 

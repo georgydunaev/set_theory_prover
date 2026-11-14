@@ -1,19 +1,19 @@
 (**
   set_theory_prover/program/nbg_quat_stage3.ML
   Stage III of the Obelisk Architecture:
-  2-Stage Stabilized Quotation (‹...›) & Antiquotation (⟦...⟧) with Tarski Metalevel Stratification.
+  2-Stage Stabilized Quotation (<<...>>) & Antiquotation ([[...]]) with Tarski Metalevel Stratification.
   Architected & Implemented by Gemini 4 Argon.
 
   MATHEMATICAL DESIGN (Georgy Dunaev's Quat Stabilization + Tarski Hierarchy):
   1. Why 2 Stages (`Term`/`Type` at Stage 1 and `QTerm`/`QFm` at Stage 2) Suffice:
      In SML, naive infinite tower types require polymorphic recursion and cannot be
      compiled. In Dunaev's Quat calculus, quotation stabilizes at Stage 2 (`TermTerm` /
-     `QTerm` & `QFm`) because nested quotations ‹‹φ›› encode as syntactic constructor
-     terms inside Stage 2, and antiquotations ⟦...⟧ splice Stage 1 terms/formulas into
+     `QTerm` & `QFm`) because nested quotations <<<<phi>>>> encode as syntactic constructor
+     terms inside Stage 2, and antiquotations [[...]] splice Stage 1 terms/formulas into
      Stage 2 templates with capture-avoiding binder renaming.
   2. Tarski Metalevel Stratification (`Tau < Fau < Qau < Wau`):
-     Unstratified truth/reflection `Holds(Tau, ‹φ›)` inside `Tau` produces the Liar
-     contradiction `L <-> ~Holds(Tau, ‹L›)`.
+     Unstratified truth/reflection `Holds(Tau, <<phi>>)` inside `Tau` produces the Liar
+     contradiction `L <-> ~Holds(Tau, <<L>>)`.
      `ensureStratified ambientTh qfm` enforces `level(targetTh) < level(ambientTh)` on
      every `QHolds(targetTh, innerQFm)`, statically blocking self-referential paradoxes
      while allowing `Fau` (meta-theory, level 1) to state and verify schemas over `Tau`
@@ -53,8 +53,8 @@ struct
   datatype QTerm =
       QConst of string
     | QVar of string
-    | QAntiTerm of string                    (* ⟦name⟧_term: antiquoted term hole *)
-    | QDirectTerm of Term                    (* ⟦t⟧: direct splice of Stage 1 Term *)
+    | QAntiTerm of string                    (* [[name]]_term: antiquoted term hole *)
+    | QDirectTerm of Term                    (* [[t]]: direct splice of Stage 1 Term *)
     | QEmpty
     | QUniv
     | QSingleton of QTerm
@@ -66,9 +66,9 @@ struct
     | QBinInter of QTerm * QTerm
     | QPower of QTerm
     | QSucc of QTerm
-    | QKappa of string * QFm                 (* ‹{ x | φ(x) }› *)
-    | QEps of string * QFm                   (* ‹ε x. φ(x)› *)
-    | QQuoteFm of QFm                        (* Nested quote ‹‹φ›› stabilized at Stage 2 *)
+    | QKappa of string * QFm                 (* <<{ x | phi(x) }>> *)
+    | QEps of string * QFm                   (* <<eps x. phi(x)>> *)
+    | QQuoteFm of QFm                        (* Nested quote <<<<phi>>>> stabilized at Stage 2 *)
 
   and QFm =
       QIn of QTerm * QTerm
@@ -85,9 +85,9 @@ struct
     | QIff of QFm * QFm
     | QPi of string * Sort * QFm
     | QSigma of string * Sort * QFm
-    | QAntiFm of string                      (* ⟦name⟧_fm: antiquoted formula hole *)
-    | QDirectFm of Type                      (* ⟦φ⟧: direct splice of Stage 1 Type *)
-    | QHolds of TheoryId * QFm               (* Holds(th, ‹φ›): stratified truth predicate *)
+    | QAntiFm of string                      (* [[name]]_fm: antiquoted formula hole *)
+    | QDirectFm of Type                      (* [[phi]]: direct splice of Stage 1 Type *)
+    | QHolds of TheoryId * QFm               (* Holds(th, <<phi>>): stratified truth predicate *)
 
   type MetaEnv = {
     termEnv: (string * Term) list,
@@ -163,7 +163,7 @@ struct
   (* 2-Stage Stabilized Quotation Reflection & Antiquotation Splicing          *)
   (* ========================================================================= *)
 
-  (* Reflects a Stage 1 Term into its Gödel/syntactic representation in Stage 1 *)
+  (* Reflects a Stage 1 Term into its Goedel/syntactic representation in Stage 1 *)
   fun reflectStage1Term (t: Term) : Term =
     case t of
       Const c => Fn ("QuoteConst", [Const c])
@@ -361,8 +361,8 @@ struct
   (* ========================================================================= *)
 
   (* 1. Quoted Schema for Separation / Generalized Russell Subclass Theorem:   *)
-  (*    For any class ⟦A⟧, let R_A = ‹{ x | x in ⟦A⟧ /\ (x in x -> _|_) }›.    *)
-  (*    Then ‹(Set(R_A) /\ R_A in ⟦A⟧) -> _|_›!                                *)
+  (*    For any class [[A]], let R_A = <<{ x | x in [[A]] /\ (x in x -> _|_) }>>. *)
+  (*    Then <<(Set(R_A) /\ R_A in [[A]]) -> _|_>>!                             *)
   fun quotedSeparationRussellFormula (holeA: string) : QFm =
     let
       val qBody = QProd (QIn (QVar "x", QAntiTerm holeA), QArrow (QIn (QVar "x", QVar "x"), QBottom))
@@ -405,7 +405,7 @@ struct
                                  typeToString checkedTy)
     end
 
-  (* 2. Quoted Schema for Law of Excluded Middle over any Antiquoted Formula ⟦P⟧ *)
+  (* 2. Quoted Schema for Law of Excluded Middle over any Antiquoted Formula [[P]] *)
   val quotedLEMSchema : QFm =
     QSum (QAntiFm "P", QArrow (QAntiFm "P", QBottom))
 
@@ -420,7 +420,7 @@ struct
       else raise QuotationError "LEM schema instantiation mismatch"
     end
 
-  (* 3. Quoted Schema for Contraposition over Antiquoted Formulas ⟦A⟧, ⟦B⟧ *)
+  (* 3. Quoted Schema for Contraposition over Antiquoted Formulas [[A]], [[B]] *)
   val quotedContrapositionSchema : QFm =
     QArrow (
       QArrow (QAntiFm "A", QAntiFm "B"),
@@ -442,7 +442,7 @@ struct
       else raise QuotationError "Contraposition schema instantiation mismatch"
     end
 
-  (* 4. Quoted Schema for Binary Intersection Commutativity over ⟦A⟧, ⟦B⟧, ⟦z⟧ *)
+  (* 4. Quoted Schema for Binary Intersection Commutativity over [[A]], [[B]], [[z]] *)
   val quotedBinaryInterSchema : QFm =
     QArrow (
       QIn (QAntiTerm "z", QKappa ("x", QProd (QIn (QVar "x", QAntiTerm "A"), QIn (QVar "x", QAntiTerm "B")))),

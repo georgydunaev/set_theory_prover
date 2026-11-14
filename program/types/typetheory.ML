@@ -317,8 +317,11 @@ datatype
 
   |  PEpsIndAx_prf  of  'Class_Expression_EXPRESSION
   |  PPowSetAx_prf  of  'Class_Expression_EXPRESSION
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
   |     PEqDef_prf  of   'LVariable * 'LVariable
+  **)
   |    PIffDef_prf  of  'Truth_EXPRESSION * 'Truth_EXPRESSION
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
   |    PSubDef_prf  of   'LVariable * 'LVariable  * 'LVariable
   |    PSetDef_prf  of   'LVariable * 'LVariable
   |    PPowDef_prf  of   'LVariable * 'Class_Expression_EXPRESSION
@@ -332,6 +335,7 @@ datatype
   | PSemiSingletonDef_prf of 'LVariable * 'LVariable * 'LVariable
   | PSemiSingletonSubclassDef_prf of 'LVariable * 'LVariable
   | PNatModelDef_prf of  'LVariable * 'LVariable
+  **)
   | PKernelDef_prf  of   string * 'LVariable list
   | PLeftInSoundAx_prf of 'LVariable * 'LVariable * 'LVariable
   | PRightInSoundAx_prf of 'LVariable * 'LVariable * 'LVariable
@@ -584,6 +588,8 @@ datatype
   | CpUnion of 'Class_EXPRESSION
   (** Cardinality of a class: **)
   | CpCard  of 'Class_EXPRESSION
+  (** User-defined conservative class constant/operator symbol: **)
+  | CpSymbol of (string * bool * 'VALUE list)
   (* etc *)
   (**===========PERMANENTLY:=============**)
   (** Class comprehension: **)

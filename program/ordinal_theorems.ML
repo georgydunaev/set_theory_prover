@@ -18,7 +18,7 @@
         derived from Class Regularity (AxmRegularity 3.14) and O5 (Heredity) without O9/O10.
     O9: Strict subclass between ordinal classes implies membership:
         Ord(a) /\ Ord(b) /\ (a ssub b) -> a in b
-        (proved from Class Regularity 3.14, O5, and L1; acyclic — does NOT depend on O10)
+        (proved from Class Regularity 3.14, O5, and L1; acyclic -- does NOT depend on O10)
     O10: Trichotomy of set ordinals:
          isSet(a) /\ isSet(b) /\ Ord(a) /\ Ord(b) -> (a in b \/ a = b \/ b in a)
          (proved from O8, O9, and O6)
@@ -324,7 +324,7 @@ struct
   }
 
   (* -------------------------------------------------------------------------
-     Theorem O12: Burali-Forti Paradox — On is a Proper Class (ThmOrdinalsProperClass 3.21)
+     Theorem O12: Burali-Forti Paradox -- On is a Proper Class (ThmOrdinalsProperClass 3.21)
      Proof: ~ isSet(On) /\ isProper(On), derived from O11 and O6.
      ------------------------------------------------------------------------- *)
   val thm_O12_burali_forti : TheoremRecord = {
