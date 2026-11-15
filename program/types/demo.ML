@@ -227,10 +227,10 @@ fun example_WIP_001 () = (
     (*val _ = show_proof res2;*)
   in
     (* forward proof
-         ⊢ (B set)
+         \226\138\162 (B set)
 
-      B∈A ⊢ (B set)
-         ⊢ (B∈A→ (B set))
+      B\226\136\136A \226\138\162 (B set)
+         \226\138\162 (B\226\136\136A\226\134\146 (B set))
     *)
     ()
   end

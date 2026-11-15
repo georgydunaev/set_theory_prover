@@ -1,5 +1,5 @@
 (**
-Новая цель -- записывать формулировки теорем.
+\208\157\208\190\208\178\208\176\209\143 \209\134\208\181\208\187\209\140 -- \208\183\208\176\208\191\208\184\209\129\209\139\208\178\208\176\209\130\209\140 \209\132\208\190\209\128\208\188\209\131\208\187\208\184\209\128\208\190\208\178\208\186\208\184 \209\130\208\181\208\190\209\128\208\181\208\188.
 **)
 (***
 Author: Georgy Dunaev
@@ -38,7 +38,7 @@ fn (A:Type) => (fn x => x) : forall A. A -> A
 
 **)
 
-(* [TEMPORARY SCRATCH EXPERIMENT — commented out to restore the main 4,941-line Morse-Kelley checker body below]
+(* [TEMPORARY SCRATCH EXPERIMENT \226\128\148 commented out to restore the main 4,941-line Morse-Kelley checker body below]
 val q = ref (fn x => x);
 
 fun polyRec x = if x = 0 then [] else polyRec (x - 1);  (* Invalid due to type mismatch in recursive calls *)
@@ -231,10 +231,10 @@ fun main() = (
 );
 *)
 
-(* [RESTORED MAIN MORSE-KELLEY SEQUENT CALCULUS CHECKER BODY (4,941 lines) — previously commented out to the end of the file] *)
+(* [RESTORED MAIN MORSE-KELLEY SEQUENT CALCULUS CHECKER BODY (4,941 lines) \226\128\148 previously commented out to the end of the file] *)
 
 (**
-l - это аксиомы теории множеств + все текущие предпосылки.
+l - \209\141\209\130\208\190 \208\176\208\186\209\129\208\184\208\190\208\188\209\139 \209\130\208\181\208\190\209\128\208\184\208\184 \208\188\208\189\208\190\208\182\208\181\209\129\209\130\208\178 + \208\178\209\129\208\181 \209\130\208\181\208\186\209\131\209\137\208\184\208\181 \208\191\209\128\208\181\208\180\208\191\208\190\209\129\209\139\208\187\208\186\208\184.
 "Assume (q in {w})"
 
 MK, (q in {w})::l |- (q=w)
@@ -287,11 +287,11 @@ polyc checker.ML && (./a.out | xargs echo -e)
 https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1007974
 *)
 (*
-самое важное:
-оставить только юникод.
-реализовать определения
-остальное убрать
-подстановки в синтаксис не вводить
+\209\129\208\176\208\188\208\190\208\181 \208\178\208\176\208\182\208\189\208\190\208\181:
+\208\190\209\129\209\130\208\176\208\178\208\184\209\130\209\140 \209\130\208\190\208\187\209\140\208\186\208\190 \209\142\208\189\208\184\208\186\208\190\208\180.
+\209\128\208\181\208\176\208\187\208\184\208\183\208\190\208\178\208\176\209\130\209\140 \208\190\208\191\209\128\208\181\208\180\208\181\208\187\208\181\208\189\208\184\209\143
+\208\190\209\129\209\130\208\176\208\187\209\140\208\189\208\190\208\181 \209\131\208\177\209\128\208\176\209\130\209\140
+\208\191\208\190\208\180\209\129\209\130\208\176\208\189\208\190\208\178\208\186\208\184 \208\178 \209\129\208\184\208\189\209\130\208\176\208\186\209\129\208\184\209\129 \208\189\208\181 \208\178\208\178\208\190\208\180\208\184\209\130\209\140
 
 
 1) ( _ /\ _ /\ _ ... _ /\ _ )
@@ -300,7 +300,7 @@ https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1007974
 4) closed formula -- yellow
    any formula -- blue
    formula with fixed parameters A(x1, ... , xn)
-5) AXIOM: A→ (B→ A)
+5) AXIOM: A\226\134\146 (B\226\134\146 A)
 11) e : Tactic -> Proof
 12) Add all inference rules
 13) Add all corresponding basic tactics
@@ -471,7 +471,7 @@ fun Power t     = CPower t    ;
 fun Image t1 t2 = CImage (t1, t2);
 val Sets        = CSets       ;
 
-(* [TEMPORARY STLC EXPERIMENT — commented out to restore the main Morse-Kelley checker body below]
+(* [TEMPORARY STLC EXPERIMENT \226\128\148 commented out to restore the main Morse-Kelley checker body below]
 (** potential future implementation **)
 
 (** Typed variable **)
@@ -555,7 +555,7 @@ and Obj =
   (** Two special countable families of symbols: **)
   (** 1) for each type sigma there exist a symbol **)
   | FORALL of Type (** /\_sigma :: ((sigma -> prop) -> prop) **)
-(*| EQ     of Type (** ≡_sigma :: (sigma -> (sigma -> prop)) **)*)
+(*| EQ     of Type (** \226\137\161_sigma :: (sigma -> (sigma -> prop)) **)*)
 (** Semantics of /\_sigma:
 1) constructive
  It takes a _computable_ function f from sigma to prop, and runs f on every possible input
@@ -718,8 +718,8 @@ infix <->
 val op <-> = CIff
 
 (* Unfortunately, Unicode is not supported:
-infix ⊆
-val op ⊆ = CSub
+infix \226\138\134
+val op \226\138\134 = CSub
 *)
 (*** DERIVATION ***)
 type Ctx  = Fm list (* Context *)
@@ -790,10 +790,10 @@ datatype Prf =
 |  CEpsIndAx_prf of Term(*K*) (* it is ok to use Term here, since no side conditions required. *)
 |  CPowSetAx_prf of Term (* (A set) -> (Pow(A))*)
 (** Built-in Definitions: **)
-(* forall A: forall B: (A=B <-> ((A ⊆ B)/\(A ⊆ B)) ) *)
+(* forall A: forall B: (A=B <-> ((A \226\138\134 B)/\(A \226\138\134 B)) ) *)
 |     CEqDef_prf of Variable * Variable
 |    CIffDef_prf of       Fm * Fm
-(* forall A: forall B: (A ⊆ B <-> forall x: x in A -> x in B) *)
+(* forall A: forall B: (A \226\138\134 B <-> forall x: x in A -> x in B) *)
 |    CSubDef_prf of Variable * Variable * Variable
 (* forall B: ( (B set) <-> exists x: x in B) *)
 |    CSetDef_prf of Variable * Variable
@@ -1138,8 +1138,8 @@ val sTop = "\226\138\164 "
 val sNeg = "\194\172"
 val sFora = "\226\136\128"
 val sExis = "\226\136\131"
-val sImpl = "\226\134\146 " (*→*)
-val sIff = "\226\159\183  " (*⟷*)
+val sImpl = "\226\134\146 " (*\226\134\146*)
+val sIff = "\226\159\183  " (*\226\159\183*)
 val sAnd = " \226\136\167 "
 val sOr = "\226\136\168 "
 val sSub1 = "\226\130\129"
@@ -1147,8 +1147,8 @@ val sDefEqv = "\226\137\161 "
 val sDefEq = "\226\137\148 "
 val sEmptySet = "\226\136\133"
 val sDerives = "\226\138\162 "
-val sPi = "\226\136\143" (*∏*)
-val sMaps = "\226\134\166 " (*↦*)
+val sPi = "\226\136\143" (*\226\136\143*)
+val sMaps = "\226\134\166 " (*\226\134\166*)
 
 val sEps = "\201\155" (*small epsilon: https://symbl.cc/en/025B/ *)
 val sSub = "\226\138\134 "
@@ -1473,8 +1473,8 @@ fun simsubst_clean (rl:Restr list) : Restr list =
 ;
 *)
 (*
-у терма много переменных, у аккумулятора тоже.
-если пересекаются листы, то подстановка невозможна.
+\209\131 \209\130\208\181\209\128\208\188\208\176 \208\188\208\189\208\190\208\179\208\190 \208\191\208\181\209\128\208\181\208\188\208\181\208\189\208\189\209\139\209\133, \209\131 \208\176\208\186\208\186\209\131\208\188\209\131\208\187\209\143\209\130\208\190\209\128\208\176 \209\130\208\190\208\182\208\181.
+\208\181\209\129\208\187\208\184 \208\191\208\181\209\128\208\181\209\129\208\181\208\186\208\176\209\142\209\130\209\129\209\143 \208\187\208\184\209\129\209\130\209\139, \209\130\208\190 \208\191\208\190\208\180\209\129\209\130\208\176\208\189\208\190\208\178\208\186\208\176 \208\189\208\181\208\178\208\190\208\183\208\188\208\190\208\182\208\189\208\176.
 *)
 (**
 !!!!
@@ -1965,7 +1965,7 @@ fun ForaR_stmt (A:Fm)(y:Variable)(x:Variable)(d:Stmt) : Stmt =
   (if (Fm_isFree y rhs) orelse (disj_list (map (Fm_isFree y) l)) then
     ERROR ("ForaR: " ^ "a free variable chosen.")
   else
-    (case Fm_subst (CV y) x A of  (* по сути проверка, что все вхождения х свободны от y *)
+    (case Fm_subst (CV y) x A of  (* \208\191\208\190 \209\129\209\131\209\130\208\184 \208\191\209\128\208\190\208\178\208\181\209\128\208\186\208\176, \209\135\209\130\208\190 \208\178\209\129\208\181 \208\178\209\133\208\190\208\182\208\180\208\181\208\189\208\184\209\143 \209\133 \209\129\208\178\208\190\208\177\208\190\208\180\208\189\209\139 \208\190\209\130 y *)
       NONE => ERROR ("ForaR: " ^ eTermSubst) (*eVarSubst*)
     | SOME Ayx' => (
       if (Fm_eq Ayx Ayx') then
@@ -2274,7 +2274,7 @@ fun IffI (AtoB:Thm)(BtoA:Thm) : Thm =
 ;
 *)
 
-(* forall A: forall B: (A=B <-> ((A ⊆ B)/\(B ⊆ A)) ) *)
+(* forall A: forall B: (A=B <-> ((A \226\138\134 B)/\(B \226\138\134 A)) ) *)
 fun EqDef_stmt (A':Variable) (B':Variable) : Stmt = (
   let
     val A = CV A'
@@ -2841,7 +2841,7 @@ and checkPlus (acc:int) (p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
 (* of Stmt * Prf *)
 (* for printing purposes *)
 datatype PrePrint =
-  CStage of int * Stmt (* уровень сложенности и выражение*)
+  CStage of int * Stmt (* \209\131\209\128\208\190\208\178\208\181\208\189\209\140 \209\129\208\187\208\190\208\182\208\181\208\189\208\189\208\190\209\129\209\130\208\184 \208\184 \208\178\209\139\209\128\208\176\208\182\208\181\208\189\208\184\208\181*)
 ;
 
 fun repeat f n x =
@@ -4005,7 +4005,7 @@ fun exp2typ (asg:TVar list)(e:Exp) : Typ =
 
 (** Example: **)
 (** val th5 = ExisR (In tB tx) tx vx (Ident (In tB tx));   **)
-(** th5 : (B∈ x)⊢ (∃x:(B∈ x))                           **)
+(** th5 : (B\226\136\136 x)\226\138\162 (\226\136\131x:(B\226\136\136 x))                           **)
 
 val th5_prf = App ((Con "ExisR"), (Con "tx")) ;
 
@@ -4742,8 +4742,8 @@ Projection class-functions:
   By Transfinite recursion:
     1+0 := 1
     1+(q+1) = (1+q)+1
-    (1+α) := sup {1+m| m < α}. (if n is a limit ordinal)
-           = if (α non-zero limit ordinal) then α else (α+1).
+    (1+\206\177) := sup {1+m| m < \206\177}. (if n is a limit ordinal)
+           = if (\206\177 non-zero limit ordinal) then \206\177 else (\206\177+1).
            note: Ord is a limit ordinal proper class.
 # Transfinite recursion (yet for functions only, which is enough for the previous application)
 
@@ -4751,11 +4751,11 @@ Projection class-functions:
     K={f\in V^On| \forall x in (dom f): f(x)=G(f|`x)}
     F:=(union K)
     1) (F mapping), (dom(F) = On)
-    2) forall (α ordinal): F(α) = G(F|`α)
+    2) forall (\206\177 ordinal): F(\206\177) = G(F|`\206\177)
     3) Mapping with properties (1) and (2) is unique.
 
-Ординал α называется предельным, если не существует ординала β такого, что α = β + 1.
-семантика супремум ординалов в ординальных множествах — объединение.)
+\208\158\209\128\208\180\208\184\208\189\208\176\208\187 \206\177 \208\189\208\176\208\183\209\139\208\178\208\176\208\181\209\130\209\129\209\143 \208\191\209\128\208\181\208\180\208\181\208\187\209\140\208\189\209\139\208\188, \208\181\209\129\208\187\208\184 \208\189\208\181 \209\129\209\131\209\137\208\181\209\129\209\130\208\178\209\131\208\181\209\130 \208\190\209\128\208\180\208\184\208\189\208\176\208\187\208\176 \206\178 \209\130\208\176\208\186\208\190\208\179\208\190, \209\135\209\130\208\190 \206\177 = \206\178 + 1.
+\209\129\208\181\208\188\208\176\208\189\209\130\208\184\208\186\208\176 \209\129\209\131\208\191\209\128\208\181\208\188\209\131\208\188 \208\190\209\128\208\180\208\184\208\189\208\176\208\187\208\190\208\178 \208\178 \208\190\209\128\208\180\208\184\208\189\208\176\208\187\209\140\208\189\209\139\209\133 \208\188\208\189\208\190\208\182\208\181\209\129\209\130\208\178\208\176\209\133 \226\128\148 \208\190\208\177\209\138\208\181\208\180\208\184\208\189\208\181\208\189\208\184\208\181.)
 *)
   ([x1,x2,...] are sets) :<-> forall (j in (dom [x1,x2,...])): ([x1,x2,...](j) is set)
 
@@ -4766,8 +4766,8 @@ Projection class-functions:
   (if (not (exists X: phi)) then (eps X: phi) is not specified.)
 
 # Dependent classes
-  E = {(x,y)| x ϵ y}  (*A relation, it can not be a family, since it is not functional. *)
- ΣP = {(x,y)| y ϵ P(x)} (* good for both cases: function P and family P *)
+  E = {(x,y)| x \207\181 y}  (*A relation, it can not be a family, since it is not functional. *)
+ \206\163P = {(x,y)| y \207\181 P(x)} (* good for both cases: function P and family P *)
 
 # image of a function
 
@@ -4847,7 +4847,7 @@ BUT FAMILY MAY NOT BE A SET!
 *)
 1) (F in (Dom Dom)) BUT FAMILY MAY NOT BE A SET!
 2) forall x in (Dom F): ?
-Dom не определеён, так что не знаем, что это V.
+Dom \208\189\208\181 \208\190\208\191\209\128\208\181\208\180\208\181\208\187\208\181\209\145\208\189, \209\130\208\176\208\186 \209\135\209\130\208\190 \208\189\208\181 \208\183\208\189\208\176\208\181\208\188, \209\135\209\130\208\190 \209\141\209\130\208\190 V.
 (eval F x) = F(x)
 F in
 
@@ -4939,16 +4939,16 @@ Maybe then every object in the discussion should have a semantics of a pair: (le
 (*
 even super global choice doesn't help in specifying the proper class. Therefore epsilon operator is primary.
 BUT there is a problem: it cannot be interpreted if phi <-> Bot.
-(ε x : phi)
+(\206\181 x : phi)
 
 strange: "epsop : Fm -> Term option", and wrong
 
 BUT, it can have special standard model: 1+V, but it opens gates for changng the logic from existence logic to definedness logic.
 The solution is to make sure through axioms that it can never be used in wrong context. Is it possible?
 
-(ε x : Bot)
+(\206\181 x : Bot)
 
-Может быть можно определить дескрипторы аксиомами так, чтобы снаружи невозможно было понять, что речь идёт о V, но это невозможно было бы доказать.
+\208\156\208\190\208\182\208\181\209\130 \208\177\209\139\209\130\209\140 \208\188\208\190\208\182\208\189\208\190 \208\190\208\191\209\128\208\181\208\180\208\181\208\187\208\184\209\130\209\140 \208\180\208\181\209\129\208\186\209\128\208\184\208\191\209\130\208\190\209\128\209\139 \208\176\208\186\209\129\208\184\208\190\208\188\208\176\208\188\208\184 \209\130\208\176\208\186, \209\135\209\130\208\190\208\177\209\139 \209\129\208\189\208\176\209\128\209\131\208\182\208\184 \208\189\208\181\208\178\208\190\208\183\208\188\208\190\208\182\208\189\208\190 \208\177\209\139\208\187\208\190 \208\191\208\190\208\189\209\143\209\130\209\140, \209\135\209\130\208\190 \209\128\208\181\209\135\209\140 \208\184\208\180\209\145\209\130 \208\190 V, \208\189\208\190 \209\141\209\130\208\190 \208\189\208\181\208\178\208\190\208\183\208\188\208\190\208\182\208\189\208\190 \208\177\209\139\208\187\208\190 \208\177\209\139 \208\180\208\190\208\186\208\176\208\183\208\176\209\130\209\140.
 
 (eps x: phi) exists <-> \exist (x set): phi
 
@@ -4961,7 +4961,7 @@ The solution is to make sure through axioms that it can never be used in wrong c
 ANY x:phi := (c {x|phi})
 THE x:phi := (c {x|phi /\ (!x:phi)})     or  inter {x|phi /\ (!x:phi)}
 optional:  (c {}) = Sets, or any other proper class. But it is useless, except for equality of definitions in the previous line.
-(ε x : phi) := (c {x|phi})
+(\206\181 x : phi) := (c {x|phi})
 phi[(c {x|phi})/x] is provable only if {x|phi} is nonempty and (c {x|phi}) is a set
 *)
 (**
@@ -5113,10 +5113,10 @@ fun main_DEMO() = (
   in
 
     (* forward proof
-         ⊢ (B set)
+         \226\138\162 (B set)
 
-      B∈A ⊢ (B set)
-         ⊢ (B∈A→ (B set))
+      B\226\136\136A \226\138\162 (B set)
+         \226\138\162 (B\226\136\136A\226\134\146 (B set))
     *)
     ()
   end;

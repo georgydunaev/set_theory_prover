@@ -51,11 +51,11 @@ It, if not prevents them from depending on other types, but makes it very verbos
 (It is good, because naively making a (forbidden) structural induction
 on them leads to contradictions.)
 
-3) if "(⟦𝛗⟧:Truth)" is in theory, then '((FAntiquote (EyVar vphi)):Truth.Expression)' is in memory/implementation/sml-code/here.
+3) if "(\226\159\166\240\157\155\151\226\159\167:Truth)" is in theory, then '((FAntiquote (EyVar vphi)):Truth.Expression)' is in memory/implementation/sml-code/here.
 
 Compare it with: (everything in Theory_Expression)
-   Inference of the judgement "(𝛗:Truth.Expression)" allows to infere "(⟦𝛗⟧:Truth)".
-   Inference of the judgement "(t:Class.Expression)" allows to infere "(⟦t⟧:Class)".
+   Inference of the judgement "(\240\157\155\151:Truth.Expression)" allows to infere "(\226\159\166\240\157\155\151\226\159\167:Truth)".
+   Inference of the judgement "(t:Class.Expression)" allows to infere "(\226\159\166t\226\159\167:Class)".
 *)
 (**  DEPRECATED IMPLEMENTATION OF PROP. (see above. No need for any implementation of it anymore.)
 signature PROP =
@@ -129,10 +129,10 @@ All comments with two stars and letter 'L' ("**L" and "L**") from "TO PDF PART" 
 Inclusion relations between types:
 ==================================
 
-Small_Obj_Expression ⊆ Class.Expression ⊆ ConglomeateTerm
+Small_Obj_Expression \226\138\134 Class.Expression \226\138\134 ConglomeateTerm
 
-    Small_Type ⊆   Small_Obj_Expression ⊊        Class.Expression =
-= ClassType ⊆ Class.Expression ⊊ Huge.Col.Expression(*Type*)
+    Small_Type \226\138\134   Small_Obj_Expression \226\138\138        Class.Expression =
+= ClassType \226\138\134 Class.Expression \226\138\138 Huge.Col.Expression(*Type*)
 
 (in general, "xxxType" is implementd as a SML-"subtype" of "xxf_Expression")
 
@@ -145,7 +145,7 @@ Rocq's "Type1"     is           U1Type (not present)
 Rocq's "Type2"     is           U2Type (not present)
 ...
 Rocq's "Type"      is          Small_Type
-Rocq's "Typeclass"  ⊆        Class.Expression               (for both MK and NBG)
+Rocq's "Typeclass"  \226\138\134        Class.Expression               (for both MK and NBG)
 
 2)    with the flag "-impredicative-set": (uncommon usage)
 Rocq's "Set"       is          Small_Type
@@ -161,7 +161,7 @@ Typing relations:
 
  (:) :   Small_Obj_Expression *        Class.Expression ->   SetJudgement
 
-(⊑) : Class.Expression * Huge.Col.Expression(*Type*) -> ClassJudgement
+(\226\138\145) : Class.Expression * Huge.Col.Expression(*Type*) -> ClassJudgement
 
 *)
 

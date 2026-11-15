@@ -1158,8 +1158,8 @@ Projection class-functions:
   By Transfinite recursion:
     1+0 := 1
     1+(q+1) = (1+q)+1
-    (1+α) := sup {1+m| m < α}. (if n is a limit ordinal)
-           = if (α non-zero limit ordinal) then α else (α+1).
+    (1+\206\177) := sup {1+m| m < \206\177}. (if n is a limit ordinal)
+           = if (\206\177 non-zero limit ordinal) then \206\177 else (\206\177+1).
            note: Ord is a limit ordinal proper class.
 # Transfinite recursion (yet for functions only, which is enough for the previous application)
 
@@ -1167,11 +1167,11 @@ Projection class-functions:
     K={f\in V^On| \forall x in (dom f): f(x)=G(f|`x)}
     F:=(union K)
     1) (F mapping), (dom(F) = On)
-    2) forall (α ordinal): F(α) = G(F|`α)
+    2) forall (\206\177 ordinal): F(\206\177) = G(F|`\206\177)
     3) Mapping with properties (1) and (2) is unique.
 
-Ординал α называется предельным, если не существует ординала β такого, что α = β + 1.
-семантика супремум ординалов в ординальных множествах — объединение.)
+\208\158\209\128\208\180\208\184\208\189\208\176\208\187 \206\177 \208\189\208\176\208\183\209\139\208\178\208\176\208\181\209\130\209\129\209\143 \208\191\209\128\208\181\208\180\208\181\208\187\209\140\208\189\209\139\208\188, \208\181\209\129\208\187\208\184 \208\189\208\181 \209\129\209\131\209\137\208\181\209\129\209\130\208\178\209\131\208\181\209\130 \208\190\209\128\208\180\208\184\208\189\208\176\208\187\208\176 \206\178 \209\130\208\176\208\186\208\190\208\179\208\190, \209\135\209\130\208\190 \206\177 = \206\178 + 1.
+\209\129\208\181\208\188\208\176\208\189\209\130\208\184\208\186\208\176 \209\129\209\131\208\191\209\128\208\181\208\188\209\131\208\188 \208\190\209\128\208\180\208\184\208\189\208\176\208\187\208\190\208\178 \208\178 \208\190\209\128\208\180\208\184\208\189\208\176\208\187\209\140\208\189\209\139\209\133 \208\188\208\189\208\190\208\182\208\181\209\129\209\130\208\178\208\176\209\133 \226\128\148 \208\190\208\177\209\138\208\181\208\180\208\184\208\189\208\181\208\189\208\184\208\181.)
 *)
   ([x1,x2,...] are sets) :<-> forall (j in (dom [x1,x2,...])): ([x1,x2,...](j) is set)
 
@@ -1182,8 +1182,8 @@ Projection class-functions:
   (if (not (exists X: phi)) then (eps X: phi) is not specified.)
 
 # Dependent classes
-  E = {(x,y)| x ϵ y}  (*A relation, it can not be a family, since it is not functional. *)
- ΣP = {(x,y)| y ϵ P(x)} (* good for both cases: function P and family P *)
+  E = {(x,y)| x \207\181 y}  (*A relation, it can not be a family, since it is not functional. *)
+ \206\163P = {(x,y)| y \207\181 P(x)} (* good for both cases: function P and family P *)
 
 # image of a function
 
@@ -1263,7 +1263,7 @@ BUT FAMILY MAY NOT BE A SDpT!
 *)
 1) (F in (Dom Dom)) BUT FAMILY MAY NOT BE A SDpT!
 2) forall x in (Dom F): ?
-Dom не определеён, так что не знаем, что это V.
+Dom \208\189\208\181 \208\190\208\191\209\128\208\181\208\180\208\181\208\187\208\181\209\145\208\189, \209\130\208\176\208\186 \209\135\209\130\208\190 \208\189\208\181 \208\183\208\189\208\176\208\181\208\188, \209\135\209\130\208\190 \209\141\209\130\208\190 V.
 (eval F x) = F(x)
 F in
 
@@ -1355,16 +1355,16 @@ Maybe then every object in the discussion should have a semantics of a pair: (le
 (*
 even super global choice doesn't help in specifying the proper class. Therefore epsilon operator is primary.
 BUT there is a problem: it cannot be interpreted if phi <-> Bot.
-(ε x : phi)
+(\206\181 x : phi)
 
 strange: "epsop : Truth.Expression -> Class.Expression option", and wrong
 
 BUT, it can have special standard model: 1+V, but it opens gates for changng the logic from existence logic to definedness logic.
 The solution is to make sure through axioms that it can never be used in wrong context. Is it possible?
 
-(ε x : Bot)
+(\206\181 x : Bot)
 
-Может быть можно определить дескрипторы аксиомами так, чтобы снаружи невозможно было понять, что речь идёт о V, но это невозможно было бы доказать.
+\208\156\208\190\208\182\208\181\209\130 \208\177\209\139\209\130\209\140 \208\188\208\190\208\182\208\189\208\190 \208\190\208\191\209\128\208\181\208\180\208\181\208\187\208\184\209\130\209\140 \208\180\208\181\209\129\208\186\209\128\208\184\208\191\209\130\208\190\209\128\209\139 \208\176\208\186\209\129\208\184\208\190\208\188\208\176\208\188\208\184 \209\130\208\176\208\186, \209\135\209\130\208\190\208\177\209\139 \209\129\208\189\208\176\209\128\209\131\208\182\208\184 \208\189\208\181\208\178\208\190\208\183\208\188\208\190\208\182\208\189\208\190 \208\177\209\139\208\187\208\190 \208\191\208\190\208\189\209\143\209\130\209\140, \209\135\209\130\208\190 \209\128\208\181\209\135\209\140 \208\184\208\180\209\145\209\130 \208\190 V, \208\189\208\190 \209\141\209\130\208\190 \208\189\208\181\208\178\208\190\208\183\208\188\208\190\208\182\208\189\208\190 \208\177\209\139\208\187\208\190 \208\177\209\139 \208\180\208\190\208\186\208\176\208\183\208\176\209\130\209\140.
 
 (eps x: phi) exists <-> \exist (x set): phi
 
@@ -1377,7 +1377,7 @@ The solution is to make sure through axioms that it can never be used in wrong c
 ANY x:phi := (c {x|phi})
 THE x:phi := (c {x|phi /\ (!x:phi)})     or  inter {x|phi /\ (!x:phi)}
 optional:  (c {}) = Sets, or any other proper class. But it is useless, except for equality of definitions in the previous line.
-(ε x : phi) := (c {x|phi})
+(\206\181 x : phi) := (c {x|phi})
 phi[(c {x|phi})/x] is provable only if {x|phi} is nonempty and (c {x|phi}) is a set
 *)
 (**

@@ -709,7 +709,7 @@ fun ForaR_Stmt_Expression
   (if ((*_Expression*)Truth_Expression_isFree local_isFree_state rhs) orelse (disj_list (map ((*_Expression*)Truth_Expression_isFree local_isFree_state) l)) then
     ERROR ("ForaR: " ^ "a free variable chosen.")
   else
-    (case (*_Expression*)Truth_Expression_subst (mk_tyvar_large_obj ty y) (*(EInject (HLO (VClass (CEVar y))))*) Nat.zero x tA of  (* по сути проверка, что все вхождения х свободны от y  ; used to be VClass*)
+    (case (*_Expression*)Truth_Expression_subst (mk_tyvar_large_obj ty y) (*(EInject (HLO (VClass (CEVar y))))*) Nat.zero x tA of  (* \208\191\208\190 \209\129\209\131\209\130\208\184 \208\191\209\128\208\190\208\178\208\181\209\128\208\186\208\176, \209\135\209\130\208\190 \208\178\209\129\208\181 \208\178\209\133\208\190\208\182\208\180\208\181\208\189\208\184\209\143 \209\133 \209\129\208\178\208\190\208\177\208\190\208\180\208\189\209\139 \208\190\209\130 y  ; used to be VClass*)
       NONE => ERROR ("ForaR: " ^ eClassSubst) (*eVarSubst*)
     | SOME Ayx' => (
       if ((*.Expression*)Truth.Expression.eq Ayx Ayx') then
@@ -1143,7 +1143,7 @@ fun IffI (AtoB:Thm)(BtoA:Thm) : Thm =
 ;
 *)
 
-(* forall A: forall B: (A=B <-> ((A ⊆ B)/\(B ⊆ A)) ) *)
+(* forall A: forall B: (A=B <-> ((A \226\138\134 B)/\(B \226\138\134 A)) ) *)
 fun EqDef_Stmt_Expression
   (LVariable_id A': LVariable)
   (LVariable_id B': LVariable)

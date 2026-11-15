@@ -983,7 +983,7 @@ The C language provides the four basic arithmetic type specifiers {{code|char}},
 
 2) "
 ... results in: 
-“error: cannot convert ‘std::string’ to ‘char’ ...”.
+\226\128\156error: cannot convert \226\128\152std::string\226\128\153 to \226\128\152char\226\128\153 ...\226\128\157.
 "
 
 3)

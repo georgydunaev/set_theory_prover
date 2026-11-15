@@ -18,6 +18,7 @@ val _ = use "verified_theorems.ML";
 val _ = use "peano_inductive_recursion.ML";
 val _ = use "nbg_compiler.ML";
 val _ = use "nbg_dedukti_exporter.ML";
+val _ = use "certificate_exporter.ML";
 
 val generated_out_dir =
   case OS.Process.getEnv "OBELISK_GEN_DIR" of

@@ -20,30 +20,30 @@ val sEmQuad = "\226\128\129"; (*1/4*)
 val sEnQuad = "\226\128\128"; (*1/8*)
 
 val sLess = "\226\137\186";
-(*≺,\prec,"Precedes", https://symbl.cc/en/227A/ *)
+(*\226\137\186,\prec,"Precedes", https://symbl.cc/en/227A/ *)
 val sLessEq = "\226\137\188";
-(*≼,\prec,"Precedes or Equal To", https://symbl.cc/en/227C/ *)
+(*\226\137\188,\prec,"Precedes or Equal To", https://symbl.cc/en/227C/ *)
 
 val sBinInter = "\226\136\169";
-(*∩,,"binary intersection", https://symbl.cc/en/2229/*)
+(*\226\136\169,,"binary intersection", https://symbl.cc/en/2229/*)
 val sBinUnion = "\226\136\170";
-(*∪,,"binary union", https://symbl.cc/en/222A/*)
+(*\226\136\170,,"binary union", https://symbl.cc/en/222A/*)
 val sInter = "\226\139\130";
-(*⋂,,"intersection", https://symbl.cc/en/22C2/*)
+(*\226\139\130,,"intersection", https://symbl.cc/en/22C2/*)
 val sUnion = "\226\139\131";
-(*⋃,,"union", https://symbl.cc/en/22C3/*)
+(*\226\139\131,,"union", https://symbl.cc/en/22C3/*)
 
-val sStar = addws "\226\152\133"; (*★, https://symbl.cc/en/collections/star-symbols/ , https://symbl.cc/en/2605/*)
+val sStar = addws "\226\152\133"; (*\226\152\133, https://symbl.cc/en/collections/star-symbols/ , https://symbl.cc/en/2605/*)
 
 (* Avoid if possible, because it can be confused with a repeated single quote. *)
-val sLGuillemets = "\194\171"; (*https://symbl.cc/en/00AB/*) (* « *)
-val sRGuillemets = "\194\187"; (*https://symbl.cc/en/00BB/*) (* » *)
+val sLGuillemets = "\194\171"; (*https://symbl.cc/en/00AB/*) (* \194\171 *)
+val sRGuillemets = "\194\187"; (*https://symbl.cc/en/00BB/*) (* \194\187 *)
 
 (* Originally: "Use the double brackets for quoting instead."
    NOW: THESE BRACKETS ARE FOR TERM EQUIVALENCE CLASSES,
    I.E. FOR ANTIQUOTATION.
-   Inference of the judgement (𝛗:Fm) allows to infere (⟦𝛗⟧:Prop).
-   Inference of the judgement (t:ClassTerm) allows to infere (⟦t⟧:Class).
+   Inference of the judgement (\240\157\155\151:Fm) allows to infere (\226\159\166\240\157\155\151\226\159\167:Prop).
+   Inference of the judgement (t:ClassTerm) allows to infere (\226\159\166t\226\159\167:Class).
 
    ### Assignment for a type 'a : "a:'a Var -> 'a".
    (Just "assignment" means collection of assgmenents, a mapping depending on a type.
@@ -56,41 +56,41 @@ val sRGuillemets = "\194\187"; (*https://symbl.cc/en/00BB/*) (* » *)
    (Mapping to 'a out of 'b1, ..., 'bn)"
    ### Valuation :  "v(a):'a Term -> 'a" (valuation depends on the assignment)
    ### Valid formula: "Valid" = "true for every assigment".
-   ### Soundness property: If 𝛗 is a valid formula, then ⟦𝛗⟧ is an inhabited proposition.
+   ### Soundness property: If \240\157\155\151 is a valid formula, then \226\159\166\240\157\155\151\226\159\167 is an inhabited proposition.
    (E.g. in CIC, it is a term and a type simultaneously, but to avoid confusion:
-   term(⟦𝛗⟧) = ‹⟦𝛗⟧›  is equivalent to 𝛗   is a term ("of type Fm").
+   term(\226\159\166\240\157\155\151\226\159\167) = \226\128\185\226\159\166\240\157\155\151\226\159\167\226\128\186  is equivalent to \240\157\155\151   is a term ("of type Fm").
    (SIC! ASSUMING THAT EVERY PROPOSITION HAS REPRESENTITIVE???!!!
    It is done here with a "1 step shift", so it may have sense... hmm...
    )
-    ⟦𝛗⟧ is a type ("of sort Prop").Nt
+    \226\159\166\240\157\155\151\226\159\167 is a type ("of sort Prop").Nt
    Is Prop a type? Better if "no". A universe? Certainly "no".
    Is Class a type? Better if "no". A universe? Also "no", but it has some properties of a universe. (Which exactly?)
    Both "Prop" and "Class" (and "Set" and "SmallTypes"(or is these the same?)) are sorts of types.
    A subsorts of a sort "Type".(Large one)
-   So ⟦-⟧ is not "a function from Fm to Prop", but rather a "constructor of a sort Prop".
+   So \226\159\166-\226\159\167 is not "a function from Fm to Prop", but rather a "constructor of a sort Prop".
 
-   The virtual meaning of  ⟦-⟧  is a VALUATION UNDER THE CURRENT (unnamed) ASSIGNMENT.
-     ⟦-⟧_a is a valuation under the assignment a.
+   The virtual meaning of  \226\159\166-\226\159\167  is a VALUATION UNDER THE CURRENT (unnamed) ASSIGNMENT.
+     \226\159\166-\226\159\167_a is a valuation under the assignment a.
    Therefore, the definition of antiquotation is
     "Antiquotation is a valuation under the current unnamed assignment.".
 
 
 *)
 
-val sLWCurly = "\226\166\131";  (*https://symbl.cc/en/2983/*) (* ⦃ *)
-val sRWCurly = "\226\166\132";  (*https://symbl.cc/en/2984/*) (* ⦄ *)
+val sLWCurly = "\226\166\131";  (*https://symbl.cc/en/2983/*) (* \226\166\131 *)
+val sRWCurly = "\226\166\132";  (*https://symbl.cc/en/2984/*) (* \226\166\132 *)
 
 
 
-val sLWSquare = "\226\159\166";  (*https://symbl.cc/en/27E6/  *) (* ⟦ *)
-val sRWSquare = "\226\159\167";  (*https://symbl.cc/en/27E6/  *) (* ⟧ *)
+val sLWSquare = "\226\159\166";  (*https://symbl.cc/en/27E6/  *) (* \226\159\166 *)
+val sRWSquare = "\226\159\167";  (*https://symbl.cc/en/27E6/  *) (* \226\159\167 *)
 
 (* Ticket 2 (bracket taxonomy): mathematical angle brackets, used ONLY for
    tuples/pairs-like grouping and metatheoretic antiquotation (splicing);
    distinct from  single-angle quotation (sLAngle, sRAngle) and from the
    valuation brackets (sLWSquare, sRWSquare).  ASCII escapes only (CakeML-safe). *)
-val sLMathAngle = "\226\159\168";  (*https://symbl.cc/en/27E8/*) (* ⟨ *)
-val sRMathAngle = "\226\159\169";  (*https://symbl.cc/en/27E9/*) (* ⟩ *)
+val sLMathAngle = "\226\159\168";  (*https://symbl.cc/en/27E8/*) (* \226\159\168 *)
+val sRMathAngle = "\226\159\169";  (*https://symbl.cc/en/27E9/*) (* \226\159\169 *)
 
 (*outdated
 val sLAntiquote = sLWSquare;
@@ -101,20 +101,20 @@ val sRAntiquote = sRWSquare;
    NOW THE OPPOSITE: THE QUOTE SYMBOL IS FOR QUOTING
 *)
 (*
-   NO! ⟦𝛗⟧ is a term ("of type Prop").
-   NO! type(⟦𝛗⟧) is a type.
+   NO! \226\159\166\240\157\155\151\226\159\167 is a term ("of type Prop").
+   NO! type(\226\159\166\240\157\155\151\226\159\167) is a type.
    Better the opposite:
 
 *)
-val sLAngle = "\226\128\185"; (*https://symbl.cc/en/2039/*) (* ‹ *)
-val sRAngle = "\226\128\186"; (*https://symbl.cc/en/203A/*) (* › *)
+val sLAngle = "\226\128\185"; (*https://symbl.cc/en/2039/*) (* \226\128\185 *)
+val sRAngle = "\226\128\186"; (*https://symbl.cc/en/203A/*) (* \226\128\186 *)
 
-val sLQ1 = "\226\128\152"; (*https://symbl.cc/en/2018/*) (* ‘ *)
-val sRQ1 = "\226\128\153"; (*https://symbl.cc/en/2019/*) (* ’ *)
+val sLQ1 = "\226\128\152"; (*https://symbl.cc/en/2018/*) (* \226\128\152 *)
+val sRQ1 = "\226\128\153"; (*https://symbl.cc/en/2019/*) (* \226\128\153 *)
 
 
-val sLQ2 = "\226\128\156"; (*https://symbl.cc/en/201C/*) (* “ *)
-val sRQ2 = "\226\128\157"; (*https://symbl.cc/en/201D/*) (* ” *)
+val sLQ2 = "\226\128\156"; (*https://symbl.cc/en/201C/*) (* \226\128\156 *)
+val sRQ2 = "\226\128\157"; (*https://symbl.cc/en/201D/*) (* \226\128\157 *)
 
 
 (*
@@ -398,12 +398,12 @@ character_encoding_ref := built_encoding_Unicode;
 update_encoding ();
 
 
-val sLSquiggle = "\226\135\156"; (*https://symbl.cc/en/21DC/*) (*⇜*)
-val sRSquiggle = "\226\135\157"; (*https://symbl.cc/en/21DD/*) (*⇝*)
+val sLSquiggle = "\226\135\156"; (*https://symbl.cc/en/21DC/*) (*\226\135\156*)
+val sRSquiggle = "\226\135\157"; (*https://symbl.cc/en/21DD/*) (*\226\135\157*)
 
 val sCode ="\225\182\156\225\181\146\225\181\136\225\181\137";
 
-(* ω , https://symbl.cc/en/03C9/ *)
+(* \207\137 , https://symbl.cc/en/03C9/ *)
 val sOmega    = "\207\137"
 
 
@@ -413,15 +413,15 @@ val sTop      = addws "\226\138\164";
 val sNeg      =       "\194\172";
 val sFora     =       "\226\136\128";(*^sEnQuad*)
 val sExis     =       "\226\136\131";(*^sEnQuad*)
-(* Variant 1 ("for formulas"): horizontal dash + rightwards arrow —→ (\longrightarrow / -->) so it is 2ch wide in monospace *)
-val sImpl     = addws "\226\128\148\226\134\146"; (*—→*)
+(* Variant 1 ("for formulas"): horizontal dash + rightwards arrow \226\128\148\226\134\146 (\longrightarrow / -->) so it is 2ch wide in monospace *)
+val sImpl     = addws "\226\128\148\226\134\146"; (*\226\128\148\226\134\146*)
 (* Variant 2 ("for types" / function spaces): short rightwards arrow U+2192 (\rightarrow / ->) *)
-val sFuncArrow = addws "\226\134\146"; (*→*)
+val sFuncArrow = addws "\226\134\146"; (*\226\134\146*)
 val sTypeArrow = sFuncArrow;
-(* Variant 1 ("for formulas"): leftarrow + rightarrow ←→ (\longleftrightarrow / <-->) to be visually long in Unicode fonts *)
-val sIff      = addws "\226\134\144\226\134\146"; (*←→*)
+(* Variant 1 ("for formulas"): leftarrow + rightarrow \226\134\144\226\134\146 (\longleftrightarrow / <-->) to be visually long in Unicode fonts *)
+val sIff      = addws "\226\134\144\226\134\146"; (*\226\134\144\226\134\146*)
 (* Variant 2 ("for types"): short left-right arrow U+2194 (\leftrightarrow / <->) *)
-val sTypeIff  = addws "\226\134\148"; (*↔*)
+val sTypeIff  = addws "\226\134\148"; (*\226\134\148*)
 (* Variant 2 ("for types"): Unit type U+1D7D9 (\mathbf{1} / Unit) and Void type U+1D7D8 (\mathbf{0} / Void) *)
 val sUnitType = "\240\157\159\153";
 val sVoidType = "\240\157\159\152";
@@ -480,8 +480,8 @@ val sDefEqv   = addws "\226\137\161";
 val sDefEq    = addws "\226\137\148";
 val sEmptySet =       "\226\136\133";
 val sDerives  = addws "\226\138\162";
-val sPi       =       "\226\136\143"; (*∏*)
-val sMaps     = addws "\226\134\166"; (*↦*)
+val sPi       =       "\226\136\143"; (*\226\136\143*)
+val sMaps     = addws "\226\134\166"; (*\226\134\166*)
 
 val sEps      =       "\201\155";
 (** sEps small epsilon: https://symbl.cc/en/025B/ **)
@@ -489,7 +489,7 @@ val sSub      = addws "\226\138\134";
 val sPow      = addws "\240\157\146\171"; (*https://symbl.cc/en/1D4AB/*)
 
 
-val sGamma = "\206\147" (**Γ , https://symbl.cc/en/0393/ **)
+val sGamma = "\206\147" (**\206\147 , https://symbl.cc/en/0393/ **)
 
 val sPhi = "\240\157\155\151";(*todo*)
 
@@ -498,13 +498,13 @@ val sphi = "\240\157\155\151"; (* Mathematical Bold Small Phi *)
 val ssigma = "\240\157\155\147";(*?**)
 
 (** bold greek*)
-val salpha = "\240\157\155\130" (** 𝛂, "\\alpha", https://symbl.cc/en/1D6C2/ **)
-val sbeta  = "\240\157\155\131" (** 𝛃, "\\beta" , https://symbl.cc/en/1D6C3/ **)
-val sgamma = "\240\157\155\132" (** 𝛄, "\\gamma", https://symbl.cc/en/1D6C4/ **)
+val salpha = "\240\157\155\130" (** \240\157\155\130, "\\alpha", https://symbl.cc/en/1D6C2/ **)
+val sbeta  = "\240\157\155\131" (** \240\157\155\131, "\\beta" , https://symbl.cc/en/1D6C3/ **)
+val sgamma = "\240\157\155\132" (** \240\157\155\132, "\\gamma", https://symbl.cc/en/1D6C4/ **)
 
-val spsi = "\240\157\155\153"; (** 𝛙 , "\\psi" , https://symbl.cc/en/1D6D9/ **)
+val spsi = "\240\157\155\153"; (** \240\157\155\153 , "\\psi" , https://symbl.cc/en/1D6D9/ **)
 val srho = "\240\157\155\146";
-val schi = "\240\157\155\152"; (** 𝛘 , "\\chi" , https://symbl.cc/en/1D6D8/ **)
+val schi = "\240\157\155\152"; (** \240\157\155\152 , "\\chi" , https://symbl.cc/en/1D6D8/ **)
 
 (* italic, phi is too similar to emptyset
 val sphi = "\240\157\156\153";(*https://symbl.cc/en/1D719/*)
@@ -512,7 +512,7 @@ val spsi = "\240\157\156\147";(*https://symbl.cc/en/1D713/*)
 val schi = "\240\157\156\146";(*https://symbl.cc/en/1D712/*)
 *)
 
-val soe = "\195\182"; (*ö*)
+val soe = "\195\182"; (*\195\182*)
 
 val sGoedel = "G"^soe^"del";
 val sLoeb   = "L"^soe^"b";
@@ -542,14 +542,14 @@ val sTau   = fTheory "\240\157\154\187";(* https://symbl.cc/de/1D6BB/ *)
 
 (* DUPLICATES! *)
 (*fun parenf s flag = if flag then paren s else s*)
-val sImpl    = addws "\226\128\148\226\134\146"; (*—→*)
-val sDerives = addws "\226\138\162"; (*⊢,https://symbl.cc/en/22A2/*)
-val sPi      =       "\226\136\143"; (*∏*)
-val sCoPi    =       "\226\136\144"; (*the symbol ∐ has non-standard view, and it is drawn poorly in terminal *)
-val sSi      =       "\226\136\145"; (*∑*)
+val sImpl    = addws "\226\128\148\226\134\146"; (*\226\128\148\226\134\146*)
+val sDerives = addws "\226\138\162"; (*\226\138\162,https://symbl.cc/en/22A2/*)
+val sPi      =       "\226\136\143"; (*\226\136\143*)
+val sCoPi    =       "\226\136\144"; (*the symbol \226\136\144 has non-standard view, and it is drawn poorly in terminal *)
+val sSi      =       "\226\136\145"; (*\226\136\145*)
 val sSigma   = sSi;
-val sMaps    = addws "\226\134\166"; (*↦*)
-val sLam     =       "\206\187"; (*λ*)
+val sMaps    = addws "\226\134\166"; (*\226\134\166*)
+val sLam     =       "\206\187"; (*\206\187*)
 
 
 (*226 136 144*)
@@ -571,17 +571,17 @@ val sSub8 = "\226\130\136";
 val sSub9 = "\226\130\137";
 
 (* Small Unicode subscript / modifier letters for dependent conditional and indexed variables *)
-val sSub_a = "\226\130\144"; (* ₐ U+2090 *)
+val sSub_a = "\226\130\144"; (* \226\130\144 U+2090 *)
 val sSub_d = "d";            (* standard Latin d to avoid spurious superscript U+1D48 *)
-val sSub_e = "\226\130\145"; (* ₑ U+2091 *)
-val sSub_p = "\226\130\154"; (* ₚ U+209A *)
+val sSub_e = "\226\130\145"; (* \226\130\145 U+2091 *)
+val sSub_p = "\226\130\154"; (* \226\130\154 U+209A *)
 val sSubDep = "_dep";
 val sIfDep  = "if_dep";       (* clean, unambiguous identifier in all formats *)
-val sTe     = "T" ^ sSub_e;   (* Tₑ *)
-val st1     = "t" ^ sSub1;    (* t₁ *)
-val st2     = "t" ^ sSub2;    (* t₂ *)
-val sSigma1 = "\206\163" ^ sSub1; (* Σ₁ *)
-val sISigma1 = "I" ^ sSigma1;     (* IΣ₁ *)
+val sTe     = "T" ^ sSub_e;   (* T\226\130\145 *)
+val st1     = "t" ^ sSub1;    (* t\226\130\129 *)
+val st2     = "t" ^ sSub2;    (* t\226\130\130 *)
+val sSigma1 = "\206\163" ^ sSub1; (* \206\163\226\130\129 *)
+val sISigma1 = "I" ^ sSigma1;     (* I\206\163\226\130\129 *)
 
 
 fun substituteDigits subs n =
@@ -641,7 +641,7 @@ val s28  ="\027(0\120\027(B"
     print_endl s246;
     print_endl s28;
 *)
-  (* forall A: forall B: ((A = B) <-> ((A ⊆ B)/\(A ⊆ B)) ) *)
+  (* forall A: forall B: ((A = B) <-> ((A \226\138\134 B)/\(A \226\138\134 B)) ) *)
 
 (* coloring constants *)
 

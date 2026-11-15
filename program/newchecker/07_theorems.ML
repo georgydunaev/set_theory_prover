@@ -965,7 +965,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
   (* of Stmt_Expression * Prf *)
   (* for printing purposes *)
   datatype PrePrint =
-    CStage of int * Stmt.Expression (* уровень сложенности и выражение*)
+    CStage of int * Stmt.Expression (* \209\131\209\128\208\190\208\178\208\181\208\189\209\140 \209\129\208\187\208\190\208\182\208\181\208\189\208\189\208\190\209\129\209\130\208\184 \208\184 \208\178\209\139\209\128\208\176\208\182\208\181\208\189\208\184\208\181*)
   ;
 
   fun repeat f n x = (
