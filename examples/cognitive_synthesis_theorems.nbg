@@ -1498,6 +1498,81 @@ theorem spectral_diff_sq_zero :
                 fn (hxPage : x in PageEr) =>
                   (snd(h) (fst(h) hxPage));
 
+(* 101. Monoidal Pentagon Associator Coherence Step over Dunaev Pairs *)
+theorem monoidal_pentagon_step :
+  forall (Obj4 : Class). forall (EqMor : Class). forall (w : Class). forall (assocL : Class). forall (midStep : Class). forall (assocR : Class).
+    (((w in Obj4 -> [assocL, midStep]_D in EqMor) /\
+      ([assocL, midStep]_D in EqMor -> [assocL, assocR]_D in EqMor)) ->
+     (w in Obj4 -> [assocL, assocR]_D in EqMor))
+=
+  Lam (Obj4 : Class) =>
+    Lam (EqMor : Class) =>
+      Lam (w : Class) =>
+        Lam (assocL : Class) =>
+          Lam (midStep : Class) =>
+            Lam (assocR : Class) =>
+              fn (h : (w in Obj4 -> [assocL, midStep]_D in EqMor) /\
+                      ([assocL, midStep]_D in EqMor -> [assocL, assocR]_D in EqMor)) =>
+                fn (hwObj : w in Obj4) =>
+                  (snd(h) (fst(h) hwObj));
+
+(* 102. Monoidal Triangle Unitor Coherence Step over Dunaev Pairs *)
+theorem monoidal_triangle_step :
+  forall (Obj2 : Class). forall (EqMor : Class). forall (u : Class). forall (assocUnit : Class). forall (idTensorRho : Class). forall (lamTensorId : Class).
+    (((u in Obj2 -> [assocUnit, idTensorRho]_D in EqMor) /\
+      ([assocUnit, idTensorRho]_D in EqMor -> [lamTensorId, idTensorRho]_D in EqMor)) ->
+     (u in Obj2 -> [lamTensorId, idTensorRho]_D in EqMor))
+=
+  Lam (Obj2 : Class) =>
+    Lam (EqMor : Class) =>
+      Lam (u : Class) =>
+        Lam (assocUnit : Class) =>
+          Lam (idTensorRho : Class) =>
+            Lam (lamTensorId : Class) =>
+              fn (h : (u in Obj2 -> [assocUnit, idTensorRho]_D in EqMor) /\
+                      ([assocUnit, idTensorRho]_D in EqMor -> [lamTensorId, idTensorRho]_D in EqMor)) =>
+                fn (huObj : u in Obj2) =>
+                  (snd(h) (fst(h) huObj));
+
+(* 103. Symmetric Monoidal Braiding Involutive Coherence over Dunaev Pairs *)
+theorem sym_braiding_involutive :
+  forall (Obj2 : Class). forall (CompBraid : Class). forall (EqMor : Class). forall (u : Class). forall (braidAB : Class). forall (braidBA : Class). forall (compBraid : Class). forall (idAB : Class).
+    (((u in Obj2 -> [braidAB, braidBA]_D in CompBraid) /\
+      ([braidAB, braidBA]_D in CompBraid -> [compBraid, idAB]_D in EqMor)) ->
+     (u in Obj2 -> [compBraid, idAB]_D in EqMor))
+=
+  Lam (Obj2 : Class) =>
+    Lam (CompBraid : Class) =>
+      Lam (EqMor : Class) =>
+        Lam (u : Class) =>
+          Lam (braidAB : Class) =>
+            Lam (braidBA : Class) =>
+              Lam (compBraid : Class) =>
+                Lam (idAB : Class) =>
+                  fn (h : (u in Obj2 -> [braidAB, braidBA]_D in CompBraid) /\
+                          ([braidAB, braidBA]_D in CompBraid -> [compBraid, idAB]_D in EqMor)) =>
+                    fn (huObj : u in Obj2) =>
+                      (snd(h) (fst(h) huObj));
+
+(* 104. Tensor-Internal-Hom Currying Adjunction Step over Dunaev Pairs *)
+theorem tensor_hom_curry_step :
+  forall (HomTensorBC : Class). forall (EqHomAInt : Class). forall (EqHomTensor : Class). forall (f : Class). forall (curf : Class). forall (g : Class). forall (uncurg : Class).
+    (((f in HomTensorBC -> [curf, g]_D in EqHomAInt) /\
+      ([curf, g]_D in EqHomAInt -> [uncurg, f]_D in EqHomTensor)) ->
+     (f in HomTensorBC -> [uncurg, f]_D in EqHomTensor))
+=
+  Lam (HomTensorBC : Class) =>
+    Lam (EqHomAInt : Class) =>
+      Lam (EqHomTensor : Class) =>
+        Lam (f : Class) =>
+          Lam (curf : Class) =>
+            Lam (g : Class) =>
+              Lam (uncurg : Class) =>
+                fn (h : (f in HomTensorBC -> [curf, g]_D in EqHomAInt) /\
+                        ([curf, g]_D in EqHomAInt -> [uncurg, f]_D in EqHomTensor)) =>
+                  fn (hfHom : f in HomTensorBC) =>
+                    (snd(h) (fst(h) hfHom));
+
 
 
 

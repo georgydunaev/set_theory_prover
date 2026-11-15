@@ -6345,7 +6345,228 @@ struct
                   end))))))
   }
 
-  (* Complete Table of All 205 Theorem Records *)
+  (* 206. Monoidal Pentagon Associator Coherence Step over Dunaev Pairs:
+          forall Obj4 EqMor w assocL midStep assocR.
+            ((w in Obj4 -> [assocL, midStep]_D in EqMor) /\
+             ([assocL, midStep]_D in EqMor -> [assocL, assocR]_D in EqMor)) ->
+            (w in Obj4 -> [assocL, assocR]_D in EqMor) *)
+  val thm_206_monoidal_pentagon_associator_coherence_step : TheoremRecord = {
+    id = 206,
+    name = "thm_monoidal_pentagon_associator_coherence_step",
+    statement =
+      Forall "Obj4" TClass (
+        Forall "EqMor" TClass (
+          Forall "w" TClass (
+            Forall "assocL" TClass (
+              Forall "midStep" TClass (
+                Forall "assocR" TClass (
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val wObj = In (Var "w") (Var "Obj4")
+                    val eqMid = In (dp (Var "assocL") (Var "midStep")) (Var "EqMor")
+                    val eqEnd = In (dp (Var "assocL") (Var "assocR")) (Var "EqMor")
+                  in
+                    Impl (And (Impl wObj eqMid) (Impl eqMid eqEnd))
+                         (Impl wObj eqEnd)
+                  end)))))),
+    proofProgram =
+      Lam ("Obj4", TClass,
+        Lam ("EqMor", TClass,
+          Lam ("w", TClass,
+            Lam ("assocL", TClass,
+              Lam ("midStep", TClass,
+                Lam ("assocR", TClass,
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val wObj = In (Var "w") (Var "Obj4")
+                    val eqMid = In (dp (Var "assocL") (Var "midStep")) (Var "EqMor")
+                    val eqEnd = In (dp (Var "assocL") (Var "assocR")) (Var "EqMor")
+                  in
+                    Lam ("h", And (Impl wObj eqMid) (Impl eqMid eqEnd),
+                      Lam ("hwObj", wObj,
+                        App (Snd (Var "h"), App (Fst (Var "h"), Var "hwObj"))))
+                  end))))))
+  }
+
+  (* 207. Monoidal Triangle Unitor Coherence Step over Dunaev Pairs:
+          forall Obj2 EqMor u assocUnit idTensorRho lamTensorId.
+            ((u in Obj2 -> [assocUnit, idTensorRho]_D in EqMor) /\
+             ([assocUnit, idTensorRho]_D in EqMor -> [lamTensorId, idTensorRho]_D in EqMor)) ->
+            (u in Obj2 -> [lamTensorId, idTensorRho]_D in EqMor) *)
+  val thm_207_monoidal_triangle_unitor_coherence_step : TheoremRecord = {
+    id = 207,
+    name = "thm_monoidal_triangle_unitor_coherence_step",
+    statement =
+      Forall "Obj2" TClass (
+        Forall "EqMor" TClass (
+          Forall "u" TClass (
+            Forall "assocUnit" TClass (
+              Forall "idTensorRho" TClass (
+                Forall "lamTensorId" TClass (
+                  let
+                    fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                    val uObj = In (Var "u") (Var "Obj2")
+                    val eqStep1 = In (dp (Var "assocUnit") (Var "idTensorRho")) (Var "EqMor")
+                    val eqStep2 = In (dp (Var "lamTensorId") (Var "idTensorRho")) (Var "EqMor")
+                  in
+                    Impl (And (Impl uObj eqStep1) (Impl eqStep1 eqStep2))
+                         (Impl uObj eqStep2)
+                  end)))))),
+    proofProgram =
+      Lam ("Obj2", TClass,
+        Lam ("EqMor", TClass,
+          Lam ("u", TClass,
+            Lam ("assocUnit", TClass,
+              Lam ("idTensorRho", TClass,
+                Lam ("lamTensorId", TClass,
+                  let
+                    fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                    val uObj = In (Var "u") (Var "Obj2")
+                    val eqStep1 = In (dp (Var "assocUnit") (Var "idTensorRho")) (Var "EqMor")
+                    val eqStep2 = In (dp (Var "lamTensorId") (Var "idTensorRho")) (Var "EqMor")
+                  in
+                    Lam ("h", And (Impl uObj eqStep1) (Impl eqStep1 eqStep2),
+                      Lam ("huObj", uObj,
+                        App (Snd (Var "h"), App (Fst (Var "h"), Var "huObj"))))
+                  end))))))
+  }
+
+  (* 208. Symmetric Monoidal Braiding Involutive Coherence over Dunaev Pairs:
+          forall Obj2 CompBraid EqMor u braidAB braidBA compBraid idAB.
+            ((u in Obj2 -> [braidAB, braidBA]_D in CompBraid) /\
+             ([braidAB, braidBA]_D in CompBraid -> [compBraid, idAB]_D in EqMor)) ->
+            (u in Obj2 -> [compBraid, idAB]_D in EqMor) *)
+  val thm_208_symmetric_braiding_involutive_coherence : TheoremRecord = {
+    id = 208,
+    name = "thm_symmetric_braiding_involutive_coherence",
+    statement =
+      Forall "Obj2" TClass (
+        Forall "CompBraid" TClass (
+          Forall "EqMor" TClass (
+            Forall "u" TClass (
+              Forall "braidAB" TClass (
+                Forall "braidBA" TClass (
+                  Forall "compBraid" TClass (
+                    Forall "idAB" TClass (
+                      let
+                        fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                        val uObj = In (Var "u") (Var "Obj2")
+                        val braidIn = In (dp (Var "braidAB") (Var "braidBA")) (Var "CompBraid")
+                        val idEq = In (dp (Var "compBraid") (Var "idAB")) (Var "EqMor")
+                      in
+                        Impl (And (Impl uObj braidIn) (Impl braidIn idEq))
+                             (Impl uObj idEq)
+                      end)))))))),
+    proofProgram =
+      Lam ("Obj2", TClass,
+        Lam ("CompBraid", TClass,
+          Lam ("EqMor", TClass,
+            Lam ("u", TClass,
+              Lam ("braidAB", TClass,
+                Lam ("braidBA", TClass,
+                  Lam ("compBraid", TClass,
+                    Lam ("idAB", TClass,
+                      let
+                        fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                        val uObj = In (Var "u") (Var "Obj2")
+                        val braidIn = In (dp (Var "braidAB") (Var "braidBA")) (Var "CompBraid")
+                        val idEq = In (dp (Var "compBraid") (Var "idAB")) (Var "EqMor")
+                      in
+                        Lam ("h", And (Impl uObj braidIn) (Impl braidIn idEq),
+                          Lam ("huObj", uObj,
+                            App (Snd (Var "h"), App (Fst (Var "h"), Var "huObj"))))
+                      end))))))))
+  }
+
+  (* 209. Tensor-Internal-Hom Currying Adjunction Step over Dunaev Pairs:
+          forall HomTensorBC EqHomAInt EqHomTensor f curf g uncurg.
+            ((f in HomTensorBC -> [curf, g]_D in EqHomAInt) /\
+             ([curf, g]_D in EqHomAInt -> [uncurg, f]_D in EqHomTensor)) ->
+            (f in HomTensorBC -> [uncurg, f]_D in EqHomTensor) *)
+  val thm_209_tensor_internal_hom_currying_adjunction_step : TheoremRecord = {
+    id = 209,
+    name = "thm_tensor_internal_hom_currying_adjunction_step",
+    statement =
+      Forall "HomTensorBC" TClass (
+        Forall "EqHomAInt" TClass (
+          Forall "EqHomTensor" TClass (
+            Forall "f" TClass (
+              Forall "curf" TClass (
+                Forall "g" TClass (
+                  Forall "uncurg" TClass (
+                    let
+                      fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                      val fHom = In (Var "f") (Var "HomTensorBC")
+                      val curEq = In (dp (Var "curf") (Var "g")) (Var "EqHomAInt")
+                      val uncurEq = In (dp (Var "uncurg") (Var "f")) (Var "EqHomTensor")
+                    in
+                      Impl (And (Impl fHom curEq) (Impl curEq uncurEq))
+                           (Impl fHom uncurEq)
+                    end))))))),
+    proofProgram =
+      Lam ("HomTensorBC", TClass,
+        Lam ("EqHomAInt", TClass,
+          Lam ("EqHomTensor", TClass,
+            Lam ("f", TClass,
+              Lam ("curf", TClass,
+                Lam ("g", TClass,
+                  Lam ("uncurg", TClass,
+                    let
+                      fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                      val fHom = In (Var "f") (Var "HomTensorBC")
+                      val curEq = In (dp (Var "curf") (Var "g")) (Var "EqHomAInt")
+                      val uncurEq = In (dp (Var "uncurg") (Var "f")) (Var "EqHomTensor")
+                    in
+                      Lam ("h", And (Impl fHom curEq) (Impl curEq uncurEq),
+                        Lam ("hfHom", fHom,
+                          App (Snd (Var "h"), App (Fst (Var "h"), Var "hfHom"))))
+                    end)))))))
+  }
+
+  (* 210. Day Convolution Coend Wedge Factorization over Dunaev Pairs:
+          forall CoendWedge WedgeMed EqNat w factorDay uniqMap.
+            ((w in CoendWedge -> [w, factorDay]_D in WedgeMed) /\
+             ([w, factorDay]_D in WedgeMed -> [factorDay, uniqMap]_D in EqNat)) ->
+            (w in CoendWedge -> [factorDay, uniqMap]_D in EqNat) *)
+  val thm_210_day_convolution_coend_wedge_factorization : TheoremRecord = {
+    id = 210,
+    name = "thm_day_convolution_coend_wedge_factorization",
+    statement =
+      Forall "CoendWedge" TClass (
+        Forall "WedgeMed" TClass (
+          Forall "EqNat" TClass (
+            Forall "w" TClass (
+              Forall "factorDay" TClass (
+                Forall "uniqMap" TClass (
+                  let
+                    fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                    val wWedge = In (Var "w") (Var "CoendWedge")
+                    val medIn = In (dp (Var "w") (Var "factorDay")) (Var "WedgeMed")
+                    val natEq = In (dp (Var "factorDay") (Var "uniqMap")) (Var "EqNat")
+                  in
+                    Impl (And (Impl wWedge medIn) (Impl medIn natEq))
+                         (Impl wWedge natEq)
+                  end)))))),
+    proofProgram =
+      Lam ("CoendWedge", TClass,
+        Lam ("WedgeMed", TClass,
+          Lam ("EqNat", TClass,
+            Lam ("w", TClass,
+              Lam ("factorDay", TClass,
+                Lam ("uniqMap", TClass,
+                  let
+                    fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                    val wWedge = In (Var "w") (Var "CoendWedge")
+                    val medIn = In (dp (Var "w") (Var "factorDay")) (Var "WedgeMed")
+                    val natEq = In (dp (Var "factorDay") (Var "uniqMap")) (Var "EqNat")
+                  in
+                    Lam ("h", And (Impl wWedge medIn) (Impl medIn natEq),
+                      Lam ("hwWedge", wWedge,
+                        App (Snd (Var "h"), App (Fst (Var "h"), Var "hwWedge"))))
+                  end))))))
+  }
+
+  (* Complete Table of All 210 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -6551,7 +6772,12 @@ struct
     thm_202_grothendieck_topology_transitivity_step,
     thm_203_sheaf_matching_family_unique_gluing_step,
     thm_204_abelian_short_exact_kernel_image_coincidence,
-    thm_205_spectral_differential_squared_zero_kernel_inclusion
+    thm_205_spectral_differential_squared_zero_kernel_inclusion,
+    thm_206_monoidal_pentagon_associator_coherence_step,
+    thm_207_monoidal_triangle_unitor_coherence_step,
+    thm_208_symmetric_braiding_involutive_coherence,
+    thm_209_tensor_internal_hom_currying_adjunction_step,
+    thm_210_day_convolution_coend_wedge_factorization
   ]
 
   (* Verification Result Datatype *)

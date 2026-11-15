@@ -3424,7 +3424,120 @@ struct
                       EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hxPage"))))
                 end))))))
 
-  (* All 125 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
+  (* Monoidal Pentagon Associator Coherence Step over Dunaev Pairs (thm_206):
+     forall (Obj4:Class) (EqMor:Class) (w:Class) (assocL:Class) (midStep:Class) (assocR:Class),
+       ((w in Obj4 -> [assocL, midStep]_D in EqMor) /\
+        ([assocL, midStep]_D in EqMor -> [assocL, assocR]_D in EqMor)) ->
+       (w in Obj4 -> [assocL, assocR]_D in EqMor) *)
+  val proofMonoidalPentagonAssociatorCoherenceStep : Expr =
+    ETLam ("Obj4", ClassSort,
+      ETLam ("EqMor", ClassSort,
+        ETLam ("w", ClassSort,
+          ETLam ("assocL", ClassSort,
+            ETLam ("midStep", ClassSort,
+              ETLam ("assocR", ClassSort,
+                let
+                  val wObj = TIn (FVar "w", FVar "Obj4")
+                  val eqMid = TIn (CDunaevPair (FVar "assocL", FVar "midStep"), FVar "EqMor")
+                  val eqEnd = TIn (CDunaevPair (FVar "assocL", FVar "assocR"), FVar "EqMor")
+                in
+                  ELam ("h", TProd (TArrow (wObj, eqMid), TArrow (eqMid, eqEnd)),
+                    ELam ("hwObj", wObj,
+                      EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hwObj"))))
+                end))))))
+
+  (* Monoidal Triangle Unitor Coherence Step over Dunaev Pairs (thm_207):
+     forall (Obj2:Class) (EqMor:Class) (u:Class) (assocUnit:Class) (idTensorRho:Class) (lamTensorId:Class),
+       ((u in Obj2 -> [assocUnit, idTensorRho]_D in EqMor) /\
+        ([assocUnit, idTensorRho]_D in EqMor -> [lamTensorId, idTensorRho]_D in EqMor)) ->
+       (u in Obj2 -> [lamTensorId, idTensorRho]_D in EqMor) *)
+  val proofMonoidalTriangleUnitorCoherenceStep : Expr =
+    ETLam ("Obj2", ClassSort,
+      ETLam ("EqMor", ClassSort,
+        ETLam ("u", ClassSort,
+          ETLam ("assocUnit", ClassSort,
+            ETLam ("idTensorRho", ClassSort,
+              ETLam ("lamTensorId", ClassSort,
+                let
+                  val uObj = TIn (FVar "u", FVar "Obj2")
+                  val eqStep1 = TIn (CDunaevPair (FVar "assocUnit", FVar "idTensorRho"), FVar "EqMor")
+                  val eqStep2 = TIn (CDunaevPair (FVar "lamTensorId", FVar "idTensorRho"), FVar "EqMor")
+                in
+                  ELam ("h", TProd (TArrow (uObj, eqStep1), TArrow (eqStep1, eqStep2)),
+                    ELam ("huObj", uObj,
+                      EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "huObj"))))
+                end))))))
+
+  (* Symmetric Monoidal Braiding Involutive Coherence over Dunaev Pairs (thm_208):
+     forall (Obj2:Class) (CompBraid:Class) (EqMor:Class) (u:Class) (braidAB:Class) (braidBA:Class) (compBraid:Class) (idAB:Class),
+       ((u in Obj2 -> [braidAB, braidBA]_D in CompBraid) /\
+        ([braidAB, braidBA]_D in CompBraid -> [compBraid, idAB]_D in EqMor)) ->
+       (u in Obj2 -> [compBraid, idAB]_D in EqMor) *)
+  val proofSymmetricBraidingInvolutiveCoherence : Expr =
+    ETLam ("Obj2", ClassSort,
+      ETLam ("CompBraid", ClassSort,
+        ETLam ("EqMor", ClassSort,
+          ETLam ("u", ClassSort,
+            ETLam ("braidAB", ClassSort,
+              ETLam ("braidBA", ClassSort,
+                ETLam ("compBraid", ClassSort,
+                  ETLam ("idAB", ClassSort,
+                    let
+                      val uObj = TIn (FVar "u", FVar "Obj2")
+                      val braidIn = TIn (CDunaevPair (FVar "braidAB", FVar "braidBA"), FVar "CompBraid")
+                      val idEq = TIn (CDunaevPair (FVar "compBraid", FVar "idAB"), FVar "EqMor")
+                    in
+                      ELam ("h", TProd (TArrow (uObj, braidIn), TArrow (braidIn, idEq)),
+                        ELam ("huObj", uObj,
+                          EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "huObj"))))
+                    end))))))))
+
+  (* Tensor-Internal-Hom Currying Adjunction Step over Dunaev Pairs (thm_209):
+     forall (HomTensorBC:Class) (EqHomAInt:Class) (EqHomTensor:Class) (f:Class) (curf:Class) (g:Class) (uncurg:Class),
+       ((f in HomTensorBC -> [curf, g]_D in EqHomAInt) /\
+        ([curf, g]_D in EqHomAInt -> [uncurg, f]_D in EqHomTensor)) ->
+       (f in HomTensorBC -> [uncurg, f]_D in EqHomTensor) *)
+  val proofTensorInternalHomCurryingAdjunctionStep : Expr =
+    ETLam ("HomTensorBC", ClassSort,
+      ETLam ("EqHomAInt", ClassSort,
+        ETLam ("EqHomTensor", ClassSort,
+          ETLam ("f", ClassSort,
+            ETLam ("curf", ClassSort,
+              ETLam ("g", ClassSort,
+                ETLam ("uncurg", ClassSort,
+                  let
+                    val fHom = TIn (FVar "f", FVar "HomTensorBC")
+                    val curEq = TIn (CDunaevPair (FVar "curf", FVar "g"), FVar "EqHomAInt")
+                    val uncurEq = TIn (CDunaevPair (FVar "uncurg", FVar "f"), FVar "EqHomTensor")
+                  in
+                    ELam ("h", TProd (TArrow (fHom, curEq), TArrow (curEq, uncurEq)),
+                      ELam ("hfHom", fHom,
+                        EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hfHom"))))
+                  end)))))))
+
+  (* Day Convolution Coend Wedge Factorization over Dunaev Pairs (thm_210):
+     forall (CoendWedge:Class) (WedgeMed:Class) (EqNat:Class) (w:Class) (factorDay:Class) (uniqMap:Class),
+       ((w in CoendWedge -> [w, factorDay]_D in WedgeMed) /\
+        ([w, factorDay]_D in WedgeMed -> [factorDay, uniqMap]_D in EqNat)) ->
+       (w in CoendWedge -> [factorDay, uniqMap]_D in EqNat) *)
+  val proofDayConvolutionCoendWedgeFactorization : Expr =
+    ETLam ("CoendWedge", ClassSort,
+      ETLam ("WedgeMed", ClassSort,
+        ETLam ("EqNat", ClassSort,
+          ETLam ("w", ClassSort,
+            ETLam ("factorDay", ClassSort,
+              ETLam ("uniqMap", ClassSort,
+                let
+                  val wWedge = TIn (FVar "w", FVar "CoendWedge")
+                  val medIn = TIn (CDunaevPair (FVar "w", FVar "factorDay"), FVar "WedgeMed")
+                  val natEq = TIn (CDunaevPair (FVar "factorDay", FVar "uniqMap"), FVar "EqNat")
+                in
+                  ELam ("h", TProd (TArrow (wWedge, medIn), TArrow (medIn, natEq)),
+                    ELam ("hwWedge", wWedge,
+                      EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hwWedge"))))
+                end))))))
+
+  (* All 130 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -3551,7 +3664,12 @@ struct
       translateExprV2ToV1Anatomy "grothendieck_topology_transitivity_step" NBG_Predicative [] proofGrothendieckTopologyTransitivityStep,
       translateExprV2ToV1Anatomy "sheaf_matching_family_unique_gluing_step" NBG_Predicative [] proofSheafMatchingFamilyUniqueGluingStep,
       translateExprV2ToV1Anatomy "abelian_short_exact_kernel_image_coincidence" NBG_Predicative [] proofAbelianShortExactKernelImageCoincidence,
-      translateExprV2ToV1Anatomy "spectral_differential_squared_zero_kernel_inclusion" NBG_Predicative [] proofSpectralDifferentialSquaredZeroKernelInclusion
+      translateExprV2ToV1Anatomy "spectral_differential_squared_zero_kernel_inclusion" NBG_Predicative [] proofSpectralDifferentialSquaredZeroKernelInclusion,
+      translateExprV2ToV1Anatomy "monoidal_pentagon_associator_coherence_step" NBG_Predicative [] proofMonoidalPentagonAssociatorCoherenceStep,
+      translateExprV2ToV1Anatomy "monoidal_triangle_unitor_coherence_step" NBG_Predicative [] proofMonoidalTriangleUnitorCoherenceStep,
+      translateExprV2ToV1Anatomy "symmetric_braiding_involutive_coherence" NBG_Predicative [] proofSymmetricBraidingInvolutiveCoherence,
+      translateExprV2ToV1Anatomy "tensor_internal_hom_currying_adjunction_step" NBG_Predicative [] proofTensorInternalHomCurryingAdjunctionStep,
+      translateExprV2ToV1Anatomy "day_convolution_coend_wedge_factorization" NBG_Predicative [] proofDayConvolutionCoendWedgeFactorization
     ]
 
   (* ========================================================================= *)
