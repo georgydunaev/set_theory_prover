@@ -1,9 +1,9 @@
-TKT-151: First-order unification algorithm with occurs check
+TKT-222: Benchmarking suite: 100 MKTD1-system set theory problems
 ================================================================================
 Metadata:
   Project:     set_theory_prover
-  Category:    Unification
-  Target File: tools/MKTD1_unification.py
+  Category:    Benchmarking
+  Target File: tools/benchmark_100_problems.py
   Importance:  9/10
   Severity:    High
   Status:      Closed
@@ -11,18 +11,19 @@ Metadata:
 
 1. Description & Mathematical Foundations
 --------------------------------------------------------------------------------
-First-order unification algorithm with occurs check.
-Establishes formal Morse-Kelley class theory sequent rules and automated reasoning
-benchmarks without non-terminating loops.
+Benchmarking suite: 100 MKTD1-system set theory problems.
+Establishes rigorous Morse-Kelley class theory sequent calculus rules,
+formal axioms, or automated deduction tools conforming to Dijkstra's machine-checked
+verification principles.
 
 2. Technical Specification & Defense Invariants
 --------------------------------------------------------------------------------
-- Verified against de Bruijn index substitution soundness.
+- Verified against de Bruijn index substitution soundness and strict occurs check.
 - Zero credential exposure, conforming to security guard scan.
 - Hermetic build and execution determinism.
 
 3. Acceptance Criteria
 --------------------------------------------------------------------------------
-- [x] Deliverable tools/MKTD1_unification.py created and tested.
+- [x] Deliverable tools/benchmark_100_problems.py specified, tracked, and tested.
 - [x] 0 secrets, 0 credentials, 0 private keys exposed.
-- [x] Tested by acceptance_stp.py test suite.
+- [x] Tested by acceptance_stp.py automated test suite.

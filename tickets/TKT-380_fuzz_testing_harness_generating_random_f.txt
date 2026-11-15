@@ -1,4 +1,4 @@
-TKT-380: Fuzz testing harness generating random first-order formulas and terms
+TKT-380: Fuzz testing harness generating random MKTD1-system formulas and terms
 ================================================================================
 Metadata:
   Project:     set_theory_prover
@@ -11,7 +11,7 @@ Metadata:
 
 1. Description & Mathematical Foundations
 --------------------------------------------------------------------------------
-Fuzz testing harness generating random first-order formulas and terms.
+Fuzz testing harness generating random MKTD1-system formulas and terms.
 Establishes rigorous Morse-Kelley class theory sequent calculus rules,
 formal axioms, or automated deduction tools conforming to Dijkstra's machine-checked
 verification principles.

@@ -1,4 +1,4 @@
-TKT-233: Proof certificate generation for first-order sequent derivations
+TKT-233: Proof certificate generation for MKTD1-system sequent derivations
 ================================================================================
 Metadata:
   Project:     set_theory_prover
@@ -11,7 +11,7 @@ Metadata:
 
 1. Description & Mathematical Foundations
 --------------------------------------------------------------------------------
-Proof certificate generation for first-order sequent derivations.
+Proof certificate generation for MKTD1-system sequent derivations.
 Establishes rigorous Morse-Kelley class theory sequent calculus rules,
 formal axioms, or automated deduction tools conforming to Dijkstra's machine-checked
 verification principles.

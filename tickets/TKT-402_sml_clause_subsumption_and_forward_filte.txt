@@ -11,7 +11,7 @@ Metadata:
 
 1. Description & Mathematical Foundations
 --------------------------------------------------------------------------------
-Implement first-order clause subsumption and forward/backward filtering in Standard ML to prune redundant clauses.
+Implement MKTD1-system clause subsumption and forward/backward filtering in Standard ML to prune redundant clauses.
 Conforms to Obelisk's vision: Standard ML / CakeML verified foundation,
 NBG Propositions-as-Types (compiling strictly to check correctness, not execute),
 and machine-checked mathematical rigor.

@@ -11,7 +11,7 @@ Metadata:
 
 1. Description & Mathematical Foundations
 --------------------------------------------------------------------------------
-Native Standard ML implementation of Robinson first-order unification algorithm with strict occurs check, replacing Python prototypes and ensuring sound MGU derivation in Poly/ML and CakeML.
+Native Standard ML implementation of Robinson MKTD1-system unification algorithm with strict occurs check, replacing Python prototypes and ensuring sound MGU derivation in Poly/ML and CakeML.
 
 2. Technical Specification & Defense Invariants
 --------------------------------------------------------------------------------

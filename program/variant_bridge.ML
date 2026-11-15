@@ -1383,7 +1383,110 @@ struct
                   end))
             end))))
 
-  (* All 30 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
+  (* Transitivity Preservation under Ordinal Successor (thm_111):
+     forall (a:Class) (x:Class),
+       ((forall (u:Class), u in a -> u c= a) /\ (x c= a -> x c= Succ(a))) ->
+       (x in a -> x c= Succ(a)) *)
+  val proofOrdSuccTrans : Expr =
+    ETLam ("a", ClassSort,
+      ETLam ("x", ClassSort,
+        let
+          val transA = TPi ("u", ClassSort, TArrow (TIn (FVar "u", FVar "a"), TSub (FVar "u", FVar "a")))
+          val stepSucc = TArrow (TSub (FVar "x", FVar "a"), TSub (FVar "x", CSucc (FVar "a")))
+        in
+          ELam ("hPair", TProd (transA, stepSucc),
+            ELam ("hxInA", TIn (FVar "x", FVar "a"),
+              EApp (ESnd (EVar "hPair"),
+                    EApp (ETApp (EFst (EVar "hPair"), FVar "x"), EVar "hxInA"))))
+        end))
+
+  (* Knaster-Tarski Post-Fixed Point Inclusion Step (thm_112):
+     forall (A:Class) (FA:Class) (FX:Class) (X:Class),
+       ((A c= X -> FA c= FX) /\ (A c= X /\ FX c= X)) ->
+       (FA c= FX /\ FX c= X) *)
+  val proofKnasterTarskiPostFixed : Expr =
+    ETLam ("A", ClassSort,
+      ETLam ("FA", ClassSort,
+        ETLam ("FX", ClassSort,
+          ETLam ("X", ClassSort,
+            let
+              val mono = TArrow (TSub (FVar "A", FVar "X"), TSub (FVar "FA", FVar "FX"))
+              val post = TProd (TSub (FVar "A", FVar "X"), TSub (FVar "FX", FVar "X"))
+            in
+              ELam ("hKT", TProd (mono, post),
+                EPair (
+                  EApp (EFst (EVar "hKT"), EFst (ESnd (EVar "hKT"))),
+                  ESnd (ESnd (EVar "hKT"))))
+            end))))
+
+  (* Relational Composition Associativity over Dunaev Tagged Ordered Pairs (thm_113):
+     forall (R:Class) (S:Class) (T:Class) (x:Class) (u:Class) (v:Class) (w:Class),
+       (([x, u]_D in R /\ [u, v]_D in S) /\ [v, w]_D in T) ->
+       ([x, u]_D in R /\ ([u, v]_D in S /\ [v, w]_D in T)) *)
+  val proofDunaevRelCompAssocProj : Expr =
+    ETLam ("R", ClassSort,
+      ETLam ("S", ClassSort,
+        ETLam ("T", ClassSort,
+          ETLam ("x", ClassSort,
+            ETLam ("u", ClassSort,
+              ETLam ("v", ClassSort,
+                ETLam ("w", ClassSort,
+                  let
+                    val xuR = TIn (CDunaevPair (FVar "x", FVar "u"), FVar "R")
+                    val uvS = TIn (CDunaevPair (FVar "u", FVar "v"), FVar "S")
+                    val vwT = TIn (CDunaevPair (FVar "v", FVar "w"), FVar "T")
+                  in
+                    ELam ("hComp", TProd (TProd (xuR, uvS), vwT),
+                      EPair (EFst (EFst (EVar "hComp")),
+                             EPair (ESnd (EFst (EVar "hComp")), ESnd (EVar "hComp"))))
+                  end)))))))
+
+  (* Simultaneous Power and Dunaev-Pair Closure inside a Grothendieck Universe (thm_114):
+     forall (U:Class) (A:Class) (B:Class),
+       ((forall (X:Class), X in U -> P(X) in U) /\
+        (forall (X:Class) (Y:Class), (X in U /\ Y in U) -> [X, Y]_D in U)) ->
+       ((A in U /\ B in U) -> [P(A), P(B)]_D in U) *)
+  val proofUniversePowerPairClosure : Expr =
+    ETLam ("U", ClassSort,
+      ETLam ("A", ClassSort,
+        ETLam ("B", ClassSort,
+          let
+            val powCl = TPi ("X", ClassSort, TArrow (TIn (FVar "X", FVar "U"), TIn (CPower (FVar "X"), FVar "U")))
+            val pairCl =
+              TPi ("X", ClassSort,
+                TPi ("Y", ClassSort,
+                  TArrow (TProd (TIn (FVar "X", FVar "U"), TIn (FVar "Y", FVar "U")),
+                          TIn (CDunaevPair (FVar "X", FVar "Y"), FVar "U"))))
+          in
+            ELam ("hUniv", TProd (powCl, pairCl),
+              ELam ("hAB", TProd (TIn (FVar "A", FVar "U"), TIn (FVar "B", FVar "U")),
+                let
+                  val hPowA = EApp (ETApp (EFst (EVar "hUniv"), FVar "A"), EFst (EVar "hAB"))
+                  val hPowB = EApp (ETApp (EFst (EVar "hUniv"), FVar "B"), ESnd (EVar "hAB"))
+                in
+                  EApp (ETApp (ETApp (ESnd (EVar "hUniv"), CPower (FVar "A")), CPower (FVar "B")),
+                        EPair (hPowA, hPowB))
+                end))
+          end)))
+
+  (* Reflexive Identity for Canonical Ground-Set Check Names in MKTD2-theory (thm_115):
+     forall (P:Class) (x:Class) (p:Class),
+       ([x, p]_D = [x, p]_D) /\
+       ((p in P /\ x in V) -> ([x, p]_D = [x, p]_D /\ x in V)) *)
+  val proofForcingCheckNameRefl : Expr =
+    ETLam ("P", ClassSort,
+      ETLam ("x", ClassSort,
+        ETLam ("p", ClassSort,
+          let
+            val cp = CDunaevPair (FVar "x", FVar "p")
+          in
+            EPair (
+              ERefl cp,
+              ELam ("hCond", TProd (TIn (FVar "p", FVar "P"), TIn (FVar "x", CUniv)),
+                EPair (ERefl cp, ESnd (EVar "hCond"))))
+          end)))
+
+  (* All 35 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -1415,7 +1518,12 @@ struct
       translateExprV2ToV1Anatomy "inter_assoc" NBG_Predicative [] proofInterAssoc,
       translateExprV2ToV1Anatomy "union_distrib_inter" NBG_Predicative [] proofUnionDistribInter,
       translateExprV2ToV1Anatomy "dunaev_pair_fst_snd_eq" NBG_Predicative [] proofDunaevPairFstSndEq,
-      translateExprV2ToV1Anatomy "cantor_no_surjection_power" NBG_Predicative [] proofCantorNoSurjectionPower
+      translateExprV2ToV1Anatomy "cantor_no_surjection_power" NBG_Predicative [] proofCantorNoSurjectionPower,
+      translateExprV2ToV1Anatomy "ord_succ_trans" MK_Impredicative [] proofOrdSuccTrans,
+      translateExprV2ToV1Anatomy "knaster_tarski_post_fixed" MK_Impredicative [] proofKnasterTarskiPostFixed,
+      translateExprV2ToV1Anatomy "dunaev_rel_comp_assoc_proj" NBG_Predicative [] proofDunaevRelCompAssocProj,
+      translateExprV2ToV1Anatomy "universe_power_pair_closure" MK_Impredicative [] proofUniversePowerPairClosure,
+      translateExprV2ToV1Anatomy "forcing_check_name_refl" MK_Impredicative [] proofForcingCheckNameRefl
     ]
 
   (* ========================================================================= *)

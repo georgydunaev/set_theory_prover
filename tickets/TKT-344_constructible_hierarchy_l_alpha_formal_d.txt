@@ -1,4 +1,4 @@
-TKT-344: Constructible hierarchy L_alpha formal definition using first-order definability
+TKT-344: Constructible hierarchy L_alpha formal definition using MKTD1-system definability
 ================================================================================
 Metadata:
   Project:     set_theory_prover
@@ -11,7 +11,7 @@ Metadata:
 
 1. Description & Mathematical Foundations
 --------------------------------------------------------------------------------
-Constructible hierarchy L_alpha formal definition using first-order definability.
+Constructible hierarchy L_alpha formal definition using MKTD1-system definability.
 Establishes rigorous Morse-Kelley class theory sequent calculus rules,
 formal axioms, or automated deduction tools conforming to Dijkstra's machine-checked
 verification principles.

@@ -1,14 +1,14 @@
-# Ticket 58 - STP: Complete MKTD1 and MKTD2 Strict Nomenclature Alignment Across SML Generators and Variant Bridge
+# Ticket 58 - STP: Complete MKTD1-system and MKTD2 Strict Nomenclature Alignment Across SML Generators and Variant Bridge
 
 **Project:** set_theory_prover
 **Importance:** 8/10
 **State:** closed
 **Resolution:** Completed in commits e6952b3 and bba92f3.
 **Labels:** set_theory_prover, taxonomy, mktd1, mktd2, sml-generator
-**Label Justification:** Enforces Fact 14 and User Directive #19 strict MKTD1 and MKTD2 nomenclature across remaining SML generators, variant bridge, and variant directories.
+**Label Justification:** Enforces Fact 14 and User Directive #19 strict MKTD1-system and MKTD2 nomenclature across remaining SML generators, variant bridge, and variant directories.
 
 ## Context and Audit Finding
-Per Fact 14 (`FACTBOOK.md`) and User Directive #19, across all three levels (logical frameworks, proof assistant versions/systems/provers, and theories), ONLY the explicit `MKTD1` and `MKTD2` nomenclature is permitted:
+Per Fact 14 (`FACTBOOK.md`) and User Directive #19, across all three levels (logical frameworks, proof assistant versions/systems/provers, and theories), ONLY the explicit `MKTD1-system` and `MKTD2` nomenclature is permitted:
 1. Logical Frameworks: `MKTD1-framework`, `MKTD2-framework`
 2. Proof Assistant Systems / Provers: `MKTD1-prover` / `MKTD1-system`, `MKTD2-prover` / `MKTD2-system`
 3. Theories: `MKTD1-theory`, `MKTD2-theory`

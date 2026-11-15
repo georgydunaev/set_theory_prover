@@ -11,7 +11,7 @@ Metadata:
 
 1. Description & Mathematical Foundations
 --------------------------------------------------------------------------------
-Implement Robinson's first-order unification algorithm with strict occurs check in pure Standard ML 97, targeting CakeML.
+Implement Robinson's MKTD1-system unification algorithm with strict occurs check in pure Standard ML 97, targeting CakeML.
 Conforms to Obelisk's vision: Standard ML / CakeML verified foundation,
 NBG Propositions-as-Types (compiling strictly to check correctness, not execute),
 and machine-checked mathematical rigor.

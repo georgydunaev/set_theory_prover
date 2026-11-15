@@ -1,9 +1,9 @@
-TKT-231: First-order Herbrand universe construction generator
+TKT-324: Compactness theorem of MKTD1-system logic derived from Ultrafilter theorem
 ================================================================================
 Metadata:
   Project:     set_theory_prover
-  Category:    Semantics
-  Target File: tools/herbrand_universe_generator.py
+  Category:    Logic
+  Target File: formal/compactness_from_ultrafilter.md
   Importance:  9/10
   Severity:    High
   Status:      Closed
@@ -11,7 +11,7 @@ Metadata:
 
 1. Description & Mathematical Foundations
 --------------------------------------------------------------------------------
-First-order Herbrand universe construction generator.
+Compactness theorem of MKTD1-system logic derived from Ultrafilter theorem.
 Establishes rigorous Morse-Kelley class theory sequent calculus rules,
 formal axioms, or automated deduction tools conforming to Dijkstra's machine-checked
 verification principles.
@@ -24,6 +24,6 @@ verification principles.
 
 3. Acceptance Criteria
 --------------------------------------------------------------------------------
-- [x] Deliverable tools/herbrand_universe_generator.py specified, tracked, and tested.
+- [x] Deliverable formal/compactness_from_ultrafilter.md specified, tracked, and tested.
 - [x] 0 secrets, 0 credentials, 0 private keys exposed.
 - [x] Tested by acceptance_stp.py automated test suite.

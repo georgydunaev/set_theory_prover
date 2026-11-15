@@ -58,4 +58,4 @@ Edge Cases & Soundness Verification:
   - Empty list `[]`: correctly returns `true` (vacuous truth).
   - List with one `false` and one `true`: `FORALL_list` must return `false`.
   - List with all `true`: returns `true`.
-  - Validate against counter-models in first-order semantics.
+  - Validate against counter-models in MKTD1-system semantics.

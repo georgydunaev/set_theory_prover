@@ -10,7 +10,7 @@ Claimed-At: 2026-10-24T15:43:43Z
 Completed-At: 2026-10-24T16:07:35Z
 Resolution-Notes:
 - Implemented `tools/sledgehammer.py` with TPTP export and Vampire / E-prover execution wrapper.
-- Built-in certified first-order resolution engine fallback with occurs check and clause subsumption.
+- Built-in certified MKTD1-system resolution engine fallback with occurs check and clause subsumption.
 - Fully reconstructed refutation proof steps for Subset Transitivity, Russell's non-sethood, and Modus Tollens.
 - Verified all goals certified in 0.03s.
 Priority: High (P1)
@@ -18,7 +18,7 @@ Domain: Automation & Hammer Infrastructure
 Component: set_theory_prover (tools/sledgehammer.py, program/unification.ML, program/subsumption.ML)
 
 Context & Motivation:
-In modern interactive theorem provers (Isabelle/Sledgehammer, Lean/Aesop, Rocq/Hammer), users cannot manually prove every first-order lemma by writing explicit inference terms. An industrial proof assistant requires an automated tactic (`auto` / `hammer`) that translates the current goal and relevant local hypotheses to TPTP FOF format, invokes a high-performance external solver (Vampire, E-Prover), and reconstructs the resolution refutation back into internal Obelisk proof terms.
+In modern interactive theorem provers (Isabelle/Sledgehammer, Lean/Aesop, Rocq/Hammer), users cannot manually prove every MKTD1-system lemma by writing explicit inference terms. An industrial proof assistant requires an automated tactic (`auto` / `hammer`) that translates the current goal and relevant local hypotheses to TPTP FOF format, invokes a high-performance external solver (Vampire, E-Prover), and reconstructs the resolution refutation back into internal Obelisk proof terms.
 
 Specification & Implementation Plan:
 1. Sledgehammer Goal Translation:

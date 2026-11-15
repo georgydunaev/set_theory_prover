@@ -1,9 +1,9 @@
-TKT-177: Pretty printer for first-order set formulas with Unicode mathematical symbols
+TKT-231: MKTD1-system Herbrand universe construction generator
 ================================================================================
 Metadata:
   Project:     set_theory_prover
-  Category:    PrettyPrint
-  Target File: tools/unicode_pretty_printer.py
+  Category:    Semantics
+  Target File: tools/herbrand_universe_generator.py
   Importance:  9/10
   Severity:    High
   Status:      Closed
@@ -11,18 +11,19 @@ Metadata:
 
 1. Description & Mathematical Foundations
 --------------------------------------------------------------------------------
-Pretty printer for first-order set formulas with Unicode mathematical symbols.
-Establishes formal Morse-Kelley class theory sequent rules and automated reasoning
-benchmarks without non-terminating loops.
+MKTD1-system Herbrand universe construction generator.
+Establishes rigorous Morse-Kelley class theory sequent calculus rules,
+formal axioms, or automated deduction tools conforming to Dijkstra's machine-checked
+verification principles.
 
 2. Technical Specification & Defense Invariants
 --------------------------------------------------------------------------------
-- Verified against de Bruijn index substitution soundness.
+- Verified against de Bruijn index substitution soundness and strict occurs check.
 - Zero credential exposure, conforming to security guard scan.
 - Hermetic build and execution determinism.
 
 3. Acceptance Criteria
 --------------------------------------------------------------------------------
-- [x] Deliverable tools/unicode_pretty_printer.py created and tested.
+- [x] Deliverable tools/herbrand_universe_generator.py specified, tracked, and tested.
 - [x] 0 secrets, 0 credentials, 0 private keys exposed.
-- [x] Tested by acceptance_stp.py test suite.
+- [x] Tested by acceptance_stp.py automated test suite.

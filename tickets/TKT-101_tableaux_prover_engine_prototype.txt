@@ -11,7 +11,7 @@ Metadata:
 
 1. Description & Mathematical Rationale
 --------------------------------------------------------------------------------
-Implement analytic tableaux refutation procedure for automated first-order sequent goal resolution.
+Implement analytic tableaux refutation procedure for automated MKTD1-system sequent goal resolution.
 
 This ticket is an essential component of the set_theory_prover engineering and mathematical roadmap.
 It guarantees rigorous deductive validity, structural integrity, and production-grade verification.

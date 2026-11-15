@@ -11,7 +11,7 @@ Metadata:
 
 1. Description & Mathematical Foundations
 --------------------------------------------------------------------------------
-Formalization of Montague-Lévy reflection principle for first-order formulas across V_alpha stages.
+Formalization of Montague-Lévy reflection principle for MKTD1-system formulas across V_alpha stages.
 Conforms to Obelisk's vision: Standard ML / CakeML verified foundation,
 NBG Propositions-as-Types (compiling strictly to check correctness, not execute),
 and machine-checked mathematical rigor.

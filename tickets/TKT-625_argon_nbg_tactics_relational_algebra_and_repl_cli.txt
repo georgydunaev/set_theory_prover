@@ -23,4 +23,4 @@ Description & Specification:
 Formulated & Executed by **Gemini 4 Argon**.
 
 ### Problem Statement
-Provide first-order tactic combinators, Dunaev tagged-pair relational algebra (Cartesian product, converse, composition, congruence), and an interactive/batch CLI normalizer on top of `NBGCompiler`.
+Provide MKTD1-system tactic combinators, Dunaev tagged-pair relational algebra (Cartesian product, converse, composition, congruence), and an interactive/batch CLI normalizer on top of `NBGCompiler`.

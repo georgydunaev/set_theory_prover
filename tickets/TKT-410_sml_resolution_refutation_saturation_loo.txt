@@ -11,7 +11,7 @@ Metadata:
 
 1. Description & Mathematical Foundations
 --------------------------------------------------------------------------------
-Given-clause Otter/Discount saturation loop in Standard ML for automated first-order resolution refutation.
+Given-clause Otter/Discount saturation loop in Standard ML for automated MKTD1-system resolution refutation.
 Conforms to Obelisk's vision: Standard ML / CakeML verified foundation,
 NBG Propositions-as-Types (compiling strictly to check correctness, not execute),
 and machine-checked mathematical rigor.

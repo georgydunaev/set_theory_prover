@@ -11,7 +11,7 @@ Metadata:
 
 1. Description & Mathematical Rationale
 --------------------------------------------------------------------------------
-Implement verified transformation of arbitrary first-order class formulas into prenex normal form with quantifier prefixes.
+Implement verified transformation of arbitrary MKTD1-system class formulas into prenex normal form with quantifier prefixes.
 
 In the context of the Morse-Kelley (MK) set theory and automated proof kernel development,
 this ticket implements and certifies an essential logical foundation. It guarantees

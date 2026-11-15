@@ -11,7 +11,7 @@ Metadata:
 
 1. Description & Mathematical Foundations
 --------------------------------------------------------------------------------
-Definition of Gödel's constructible universe L_alpha using first-order definability Def(X).
+Definition of Gödel's constructible universe L_alpha using MKTD1-system definability Def(X).
 Conforms to Obelisk's vision: Standard ML / CakeML verified foundation,
 NBG Propositions-as-Types (compiling strictly to check correctness, not execute),
 and machine-checked mathematical rigor.

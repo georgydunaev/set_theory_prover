@@ -2385,7 +2385,236 @@ struct
             end)))
   }
 
-  (* Complete Table of All 110 Theorem Records *)
+  (* 111. Transitivity Preservation under Ordinal Successor:
+          forall a x.
+            ((forall u. u in a -> Subset(u, a)) /\ (Subset(x, a) -> Subset(x, SuccOrd(a)))) ->
+            (x in a -> Subset(x, SuccOrd(a))) *)
+  val thm_111_ord_succ_trans : TheoremRecord = {
+    id = 111,
+    name = "thm_ord_succ_trans",
+    statement =
+      Forall "a" TClass (
+        Forall "x" TClass (
+          Impl (And (Forall "u" TClass (Impl (In (Var "u") (Var "a")) (Subset (Var "u") (Var "a"))))
+                    (Impl (Subset (Var "x") (Var "a")) (Subset (Var "x") (App (Const "SuccOrd", Var "a")))))
+               (Impl (In (Var "x") (Var "a"))
+                     (Subset (Var "x") (App (Const "SuccOrd", Var "a")))))),
+    proofProgram =
+      Lam ("a", TClass,
+        Lam ("x", TClass,
+          Lam ("hTransSucc",
+            And (Forall "u" TClass (Impl (In (Var "u") (Var "a")) (Subset (Var "u") (Var "a"))))
+                (Impl (Subset (Var "x") (Var "a")) (Subset (Var "x") (App (Const "SuccOrd", Var "a")))),
+            Lam ("hxInA", In (Var "x") (Var "a"),
+              App (Snd (Var "hTransSucc"),
+                   App (App (Fst (Var "hTransSucc"), Var "x"), Var "hxInA"))))))
+  }
+
+  (* 112. Knaster-Tarski Post-Fixed Point Inclusion Property for Monotone Class Operators:
+          forall F A X.
+            (forall B C. Subset(B, C) -> Subset(ValOf(F, B), ValOf(F, C))) ->
+            (Subset(A, X) /\ Subset(ValOf(F, X), X)) ->
+            Subset(ValOf(F, A), X) *)
+  val thm_112_knaster_tarski_post_fixed : TheoremRecord = {
+    id = 112,
+    name = "thm_knaster_tarski_post_fixed",
+    statement =
+      Forall "F" TClass (
+        Forall "A" TClass (
+          Forall "X" TClass (
+            let
+              val fA = App (App (Const "ValOf", Var "F"), Var "A")
+              val fX = App (App (Const "ValOf", Var "F"), Var "X")
+              val mono =
+                Forall "B" TClass (
+                  Forall "C" TClass (
+                    Impl (Subset (Var "B") (Var "C"))
+                         (Subset (App (App (Const "ValOf", Var "F"), Var "B"))
+                                 (App (App (Const "ValOf", Var "F"), Var "C")))))
+            in
+              Impl mono
+                   (Impl (And (Subset (Var "A") (Var "X")) (Subset fX (Var "X")))
+                         (Subset fA (Var "X")))
+            end))),
+    proofProgram =
+      Lam ("F", TClass,
+        Lam ("A", TClass,
+          Lam ("X", TClass,
+            let
+              val fA = App (App (Const "ValOf", Var "F"), Var "A")
+              val fX = App (App (Const "ValOf", Var "F"), Var "X")
+              val mono =
+                Forall "B" TClass (
+                  Forall "C" TClass (
+                    Impl (Subset (Var "B") (Var "C"))
+                         (Subset (App (App (Const "ValOf", Var "F"), Var "B"))
+                                 (App (App (Const "ValOf", Var "F"), Var "C")))))
+              val subElimFAX = Fst (App (App (#proofProgram thm_25_def_subclass, fA), fX))
+              val subElimFXX = Fst (App (App (#proofProgram thm_25_def_subclass, fX), Var "X"))
+              val subIntroFAX = Snd (App (App (#proofProgram thm_25_def_subclass, fA), Var "X"))
+            in
+              Lam ("hMono", mono,
+                Lam ("hPost", And (Subset (Var "A") (Var "X")) (Subset fX (Var "X")),
+                  let
+                    val hSubFAX = App (App (App (Var "hMono", Var "A"), Var "X"), Fst (Var "hPost"))
+                    val hAllFAX = App (subElimFAX, hSubFAX)
+                    val hAllFXX = App (subElimFXX, Snd (Var "hPost"))
+                  in
+                    App (subIntroFAX,
+                      Lam ("z", TClass,
+                        Lam ("hz", In (Var "z") fA,
+                          App (App (hAllFXX, Var "z"),
+                               App (App (hAllFAX, Var "z"), Var "hz")))))
+                  end))
+            end)))
+  }
+
+  (* 113. Relational Composition Associativity Witness Unpack/Repack over Dunaev Pairs:
+          forall R S T x w.
+            (exists v. (exists u. [x, u]_D in R /\ [u, v]_D in S) /\ [v, w]_D in T) ->
+            (exists u. [x, u]_D in R /\ (exists v. [u, v]_D in S /\ [v, w]_D in T)) *)
+  val thm_113_dunaev_rel_comp_assoc_proj : TheoremRecord = {
+    id = 113,
+    name = "thm_dunaev_rel_comp_assoc_proj",
+    statement =
+      Forall "R" TClass (
+        Forall "S" TClass (
+          Forall "T" TClass (
+            Forall "x" TClass (
+              Forall "w" TClass (
+                let
+                  fun dp a b = App (App (Const "DunaevPair", a), b)
+                  val lhs =
+                    Exists "v" TClass (
+                      And (Exists "u" TClass (
+                             And (In (dp (Var "x") (Var "u")) (Var "R"))
+                                 (In (dp (Var "u") (Var "v")) (Var "S"))))
+                          (In (dp (Var "v") (Var "w")) (Var "T")))
+                  val rhs =
+                    Exists "u" TClass (
+                      And (In (dp (Var "x") (Var "u")) (Var "R"))
+                          (Exists "v" TClass (
+                             And (In (dp (Var "u") (Var "v")) (Var "S"))
+                                 (In (dp (Var "v") (Var "w")) (Var "T")))))
+                in
+                  Impl lhs rhs
+                end))))),
+    proofProgram =
+      Lam ("R", TClass,
+        Lam ("S", TClass,
+          Lam ("T", TClass,
+            Lam ("x", TClass,
+              Lam ("w", TClass,
+                let
+                  fun dp a b = App (App (Const "DunaevPair", a), b)
+                  val lhs =
+                    Exists "v" TClass (
+                      And (Exists "u" TClass (
+                             And (In (dp (Var "x") (Var "u")) (Var "R"))
+                                 (In (dp (Var "u") (Var "v")) (Var "S"))))
+                          (In (dp (Var "v") (Var "w")) (Var "T")))
+                in
+                  Lam ("hComp", lhs,
+                    let
+                      val vWit = Fst (Var "hComp")
+                      val hLeft = Fst (Snd (Var "hComp"))
+                      val hInT = Snd (Snd (Var "hComp"))
+                      val uWit = Fst hLeft
+                      val hInR = Fst (Snd hLeft)
+                      val hInS = Snd (Snd hLeft)
+                    in
+                      Pair (uWit, Pair (hInR, Pair (vWit, Pair (hInS, hInT))))
+                    end)
+                end)))))
+  }
+
+  (* 114. Simultaneous Power and Dunaev-Pair Closure inside a Grothendieck Universe (Entry 3.68):
+          forall U A B.
+            ((forall X. X in U -> Power(X) in U) /\
+             (forall X Y. (X in U /\ Y in U) -> [X, Y]_D in U)) ->
+            ((A in U /\ B in U) -> ([Power(A), Power(B)]_D in U)) *)
+  val thm_114_universe_power_pair_closure : TheoremRecord = {
+    id = 114,
+    name = "thm_universe_power_pair_closure",
+    statement =
+      Forall "U" TClass (
+        Forall "A" TClass (
+          Forall "B" TClass (
+            let
+              fun dp a b = App (App (Const "DunaevPair", a), b)
+              val powClosure =
+                Forall "X" TClass (
+                  Impl (In (Var "X") (Var "U")) (In (Power (Var "X")) (Var "U")))
+              val pairClosure =
+                Forall "X" TClass (
+                  Forall "Y" TClass (
+                    Impl (And (In (Var "X") (Var "U")) (In (Var "Y") (Var "U")))
+                         (In (dp (Var "X") (Var "Y")) (Var "U"))))
+            in
+              Impl (And powClosure pairClosure)
+                   (Impl (And (In (Var "A") (Var "U")) (In (Var "B") (Var "U")))
+                         (In (dp (Power (Var "A")) (Power (Var "B"))) (Var "U")))
+            end))),
+    proofProgram =
+      Lam ("U", TClass,
+        Lam ("A", TClass,
+          Lam ("B", TClass,
+            let
+              fun dp a b = App (App (Const "DunaevPair", a), b)
+              val powClosure =
+                Forall "X" TClass (
+                  Impl (In (Var "X") (Var "U")) (In (Power (Var "X")) (Var "U")))
+              val pairClosure =
+                Forall "X" TClass (
+                  Forall "Y" TClass (
+                    Impl (And (In (Var "X") (Var "U")) (In (Var "Y") (Var "U")))
+                         (In (dp (Var "X") (Var "Y")) (Var "U"))))
+            in
+              Lam ("hUniv", And powClosure pairClosure,
+                Lam ("hAB", And (In (Var "A") (Var "U")) (In (Var "B") (Var "U")),
+                  let
+                    val hPowA = App (App (Fst (Var "hUniv"), Var "A"), Fst (Var "hAB"))
+                    val hPowB = App (App (Fst (Var "hUniv"), Var "B"), Snd (Var "hAB"))
+                  in
+                    App (App (App (Snd (Var "hUniv"), Power (Var "A")), Power (Var "B")),
+                         Pair (hPowA, hPowB))
+                  end))
+            end)))
+  }
+
+  (* 115. Reflexive Identity and Dunaev Tag Preservation for Canonical Ground-Set Check Names in MKTD2-theory:
+          forall P x p.
+            ([x, p]_D = [x, p]_D) /\
+            ((p in P /\ x in V) -> ([x, p]_D = [x, p]_D /\ x in V)) *)
+  val thm_115_forcing_check_name_refl : TheoremRecord = {
+    id = 115,
+    name = "thm_forcing_check_name_refl",
+    statement =
+      Forall "P" TClass (
+        Forall "x" TClass (
+          Forall "p" TClass (
+            let
+              val checkPair = App (App (Const "DunaevPair", Var "x"), Var "p")
+            in
+              And (Eq checkPair checkPair)
+                  (Impl (And (In (Var "p") (Var "P")) (In (Var "x") UnivV))
+                        (And (Eq checkPair checkPair) (In (Var "x") UnivV)))
+            end))),
+    proofProgram =
+      Lam ("P", TClass,
+        Lam ("x", TClass,
+          Lam ("p", TClass,
+            let
+              val checkPair = App (App (Const "DunaevPair", Var "x"), Var "p")
+            in
+              Pair (
+                Refl checkPair,
+                Lam ("hCond", And (In (Var "p") (Var "P")) (In (Var "x") UnivV),
+                  Pair (Refl checkPair, Snd (Var "hCond"))))
+            end)))
+  }
+
+  (* Complete Table of All 115 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -2496,7 +2725,12 @@ struct
     thm_107_inter_assoc,
     thm_108_union_distrib_inter,
     thm_109_dunaev_pair_fst_snd_eq,
-    thm_110_cantor_no_surjection_power
+    thm_110_cantor_no_surjection_power,
+    thm_111_ord_succ_trans,
+    thm_112_knaster_tarski_post_fixed,
+    thm_113_dunaev_rel_comp_assoc_proj,
+    thm_114_universe_power_pair_closure,
+    thm_115_forcing_check_name_refl
   ]
 
   (* Verification Result Datatype *)

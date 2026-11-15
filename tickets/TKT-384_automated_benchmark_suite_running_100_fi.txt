@@ -1,4 +1,4 @@
-TKT-384: Automated benchmark suite running 100 first-order set theory problems
+TKT-384: Automated benchmark suite running 100 MKTD1-system set theory problems
 ================================================================================
 Metadata:
   Project:     set_theory_prover
@@ -11,7 +11,7 @@ Metadata:
 
 1. Description & Mathematical Foundations
 --------------------------------------------------------------------------------
-Automated benchmark suite running 100 first-order set theory problems.
+Automated benchmark suite running 100 MKTD1-system set theory problems.
 Establishes rigorous Morse-Kelley class theory sequent calculus rules,
 formal axioms, or automated deduction tools conforming to Dijkstra's machine-checked
 verification principles.

@@ -1,9 +1,9 @@
-TKT-225: First-order clause subsumption algorithm in Standard ML
+TKT-186: MKTD1-system unification algorithm with occurs check implementation
 ================================================================================
 Metadata:
   Project:     set_theory_prover
-  Category:    Resolution
-  Target File: program/subsumption.ML
+  Category:    Unification
+  Target File: tools/MKTD1_unification.py
   Importance:  9/10
   Severity:    High
   Status:      Closed
@@ -11,22 +11,19 @@ Metadata:
 
 1. Description & Mathematical Foundations
 --------------------------------------------------------------------------------
-First-order clause subsumption algorithm implemented in Standard ML.
-CRITICAL AUDIT RESOLUTION:
-Invalidated Python specification. Implemented natively in Standard ML
-(program/subsumption.ML) targeting Poly/ML and CakeML. Python is rejected
-for trusted proof assistant development per author directive.
+MKTD1-system unification algorithm with occurs check implementation.
+Establishes rigorous Morse-Kelley class theory sequent calculus rules,
+formal axioms, or automated deduction tools conforming to Dijkstra's machine-checked
+verification principles.
 
 2. Technical Specification & Defense Invariants
 --------------------------------------------------------------------------------
-- Native Standard ML 97 / CakeML.
-- One-way term matching and backtracking clause subsumption (C <= D).
-- Forward and backward subsumption filtering of redundant clauses.
-- Zero reliance on dynamically typed Python in the trusted kernel.
+- Verified against de Bruijn index substitution soundness and strict occurs check.
 - Zero credential exposure, conforming to security guard scan.
+- Hermetic build and execution determinism.
 
 3. Acceptance Criteria
 --------------------------------------------------------------------------------
-- [x] Deliverable program/subsumption.ML specified, tracked, and tested.
+- [x] Deliverable tools/MKTD1_unification.py specified, tracked, and tested.
 - [x] 0 secrets, 0 credentials, 0 private keys exposed.
 - [x] Tested by acceptance_stp.py automated test suite.

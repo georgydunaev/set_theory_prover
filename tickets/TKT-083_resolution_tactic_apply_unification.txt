@@ -11,7 +11,7 @@ Metadata:
 
 1. Description & Mathematical Rationale
 --------------------------------------------------------------------------------
-Implement 'apply' tactic that matches current goal head against theorem conclusions using Robinson first-order unification.
+Implement 'apply' tactic that matches current goal head against theorem conclusions using Robinson MKTD1-system unification.
 
 In the context of the Morse-Kelley (MK) set theory and automated proof kernel development,
 this ticket implements and certifies an essential logical foundation. It guarantees

@@ -11,7 +11,7 @@ Metadata:
 
 1. Description & Mathematical Rationale
 --------------------------------------------------------------------------------
-Define first-order definability Def(X), L_0 = 0, L_(alpha+1) = Def(L_alpha), L = bigcup L_alpha.
+Define MKTD1-system definability Def(X), L_0 = 0, L_(alpha+1) = Def(L_alpha), L = bigcup L_alpha.
 
 This ticket is an essential component of the set_theory_prover engineering and mathematical roadmap.
 It guarantees rigorous deductive validity, structural integrity, and production-grade verification.

@@ -1,9 +1,9 @@
-TKT-325: Completeness theorem of first-order logic in Morse-Kelley
+TKT-543: Web docs tutorial 03 MKTD1-system quantification
 ================================================================================
 Metadata:
   Project:     set_theory_prover
-  Category:    Logic
-  Target File: formal/completeness_theorem_mk.md
+  Category:    Web
+  Target File: web/tutorial_03.md
   Importance:  9/10
   Severity:    High
   Status:      Closed
@@ -11,19 +11,21 @@ Metadata:
 
 1. Description & Mathematical Foundations
 --------------------------------------------------------------------------------
-Completeness theorem of first-order logic in Morse-Kelley.
-Establishes rigorous Morse-Kelley class theory sequent calculus rules,
-formal axioms, or automated deduction tools conforming to Dijkstra's machine-checked
-verification principles.
+Publish Tutorial 03: 'Reasoning with Quantifiers in Set Theory'.
+Conforms to Obelisk's vision: Standard ML / CakeML verified foundation,
+NBG Propositions-as-Types (compiling strictly to check correctness, not execute),
+and machine-checked mathematical rigor.
 
 2. Technical Specification & Defense Invariants
 --------------------------------------------------------------------------------
-- Verified against de Bruijn index substitution soundness and strict occurs check.
+- Standard ML 97 / CakeML compliant.
+- Types correspond 1-to-1 with mathematical theorems of NBG.
+- Zero reliance on dynamically typed Python in the trusted kernel.
 - Zero credential exposure, conforming to security guard scan.
 - Hermetic build and execution determinism.
 
 3. Acceptance Criteria
 --------------------------------------------------------------------------------
-- [x] Deliverable formal/completeness_theorem_mk.md specified, tracked, and tested.
+- [x] Deliverable web/tutorial_03.md specified, tracked, and tested.
 - [x] 0 secrets, 0 credentials, 0 private keys exposed.
-- [x] Tested by acceptance_stp.py automated test suite.
+- [x] Verified by automated test suite.

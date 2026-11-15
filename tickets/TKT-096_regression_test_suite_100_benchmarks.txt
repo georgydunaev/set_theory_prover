@@ -11,7 +11,7 @@ Metadata:
 
 1. Description & Mathematical Rationale
 --------------------------------------------------------------------------------
-Implement automated test harness running 100 benchmark proofs across first-order logic and Morse-Kelley set theory.
+Implement automated test harness running 100 benchmark proofs across MKTD1-system logic and Morse-Kelley set theory.
 
 In the context of the Morse-Kelley (MK) set theory and automated proof kernel development,
 this ticket implements and certifies an essential logical foundation. It guarantees

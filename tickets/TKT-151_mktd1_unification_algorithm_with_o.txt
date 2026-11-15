@@ -1,9 +1,9 @@
-TKT-216: Pretty printer for first-order set formulas with Unicode mathematical symbols
+TKT-151: MKTD1-system unification algorithm with occurs check
 ================================================================================
 Metadata:
   Project:     set_theory_prover
-  Category:    PrettyPrint
-  Target File: tools/unicode_pretty_printer.py
+  Category:    Unification
+  Target File: tools/MKTD1_unification.py
   Importance:  9/10
   Severity:    High
   Status:      Closed
@@ -11,19 +11,18 @@ Metadata:
 
 1. Description & Mathematical Foundations
 --------------------------------------------------------------------------------
-Pretty printer for first-order set formulas with Unicode mathematical symbols.
-Establishes rigorous Morse-Kelley class theory sequent calculus rules,
-formal axioms, or automated deduction tools conforming to Dijkstra's machine-checked
-verification principles.
+MKTD1-system unification algorithm with occurs check.
+Establishes formal Morse-Kelley class theory sequent rules and automated reasoning
+benchmarks without non-terminating loops.
 
 2. Technical Specification & Defense Invariants
 --------------------------------------------------------------------------------
-- Verified against de Bruijn index substitution soundness and strict occurs check.
+- Verified against de Bruijn index substitution soundness.
 - Zero credential exposure, conforming to security guard scan.
 - Hermetic build and execution determinism.
 
 3. Acceptance Criteria
 --------------------------------------------------------------------------------
-- [x] Deliverable tools/unicode_pretty_printer.py specified, tracked, and tested.
+- [x] Deliverable tools/MKTD1_unification.py created and tested.
 - [x] 0 secrets, 0 credentials, 0 private keys exposed.
-- [x] Tested by acceptance_stp.py automated test suite.
+- [x] Tested by acceptance_stp.py test suite.
