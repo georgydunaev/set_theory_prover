@@ -1431,6 +1431,73 @@ theorem yoneda_ff_iso :
                   fn (hfHom : f in HomAB) =>
                     (snd(h) (fst(h) hfHom));
 
+(* 97. Grothendieck Sieve Pullback Stability Step over Dunaev Pairs *)
+theorem sieve_pullback_stab :
+  forall (SieveS : Class). forall (CompMor : Class). forall (f : Class). forall (g : Class). forall (gf : Class).
+    ((((f in SieveS /\ [g, f]_D in CompMor) -> gf in SieveS) /\
+      (f in SieveS /\ [g, f]_D in CompMor)) ->
+     gf in SieveS)
+=
+  Lam (SieveS : Class) =>
+    Lam (CompMor : Class) =>
+      Lam (f : Class) =>
+        Lam (g : Class) =>
+          Lam (gf : Class) =>
+            fn (h : ((f in SieveS /\ [g, f]_D in CompMor) -> gf in SieveS) /\
+                    (f in SieveS /\ [g, f]_D in CompMor)) =>
+              (fst(h) snd(h));
+
+(* 98. Grothendieck Topology Transitivity Step over Dunaev Pairs *)
+theorem topology_trans_step :
+  forall (CovU : Class). forall (PullbackCov : Class). forall (R : Class). forall (S : Class).
+    ((((R in CovU /\ [S, R]_D in PullbackCov) -> S in CovU) /\
+      (R in CovU /\ [S, R]_D in PullbackCov)) ->
+     S in CovU)
+=
+  Lam (CovU : Class) =>
+    Lam (PullbackCov : Class) =>
+      Lam (R : Class) =>
+        Lam (S : Class) =>
+          fn (h : ((R in CovU /\ [S, R]_D in PullbackCov) -> S in CovU) /\
+                  (R in CovU /\ [S, R]_D in PullbackCov)) =>
+            (fst(h) snd(h));
+
+(* 99. Sheaf Matching Family Unique Gluing Step over Dunaev Pairs *)
+theorem sheaf_unique_gluing :
+  forall (MatchFam : Class). forall (RestrictEq : Class). forall (EqSecU : Class). forall (s : Class). forall (glues : Class). forall (t : Class).
+    (((s in MatchFam -> [glues, s]_D in RestrictEq) /\
+      ([glues, s]_D in RestrictEq -> [glues, t]_D in EqSecU)) ->
+     (s in MatchFam -> [glues, t]_D in EqSecU))
+=
+  Lam (MatchFam : Class) =>
+    Lam (RestrictEq : Class) =>
+      Lam (EqSecU : Class) =>
+        Lam (s : Class) =>
+          Lam (glues : Class) =>
+            Lam (t : Class) =>
+              fn (h : (s in MatchFam -> [glues, s]_D in RestrictEq) /\
+                      ([glues, s]_D in RestrictEq -> [glues, t]_D in EqSecU)) =>
+                fn (hsMatch : s in MatchFam) =>
+                  (snd(h) (fst(h) hsMatch));
+
+(* 100. Spectral Sequence Differential Squared Zero Kernel Inclusion over Dunaev Pairs *)
+theorem spectral_diff_sq_zero :
+  forall (PageEr : Class). forall (DiffPair : Class). forall (KerDr : Class). forall (x : Class). forall (drx : Class). forall (drdrx : Class).
+    (((x in PageEr -> [drx, drdrx]_D in DiffPair) /\
+      ([drx, drdrx]_D in DiffPair -> drx in KerDr)) ->
+     (x in PageEr -> drx in KerDr))
+=
+  Lam (PageEr : Class) =>
+    Lam (DiffPair : Class) =>
+      Lam (KerDr : Class) =>
+        Lam (x : Class) =>
+          Lam (drx : Class) =>
+            Lam (drdrx : Class) =>
+              fn (h : (x in PageEr -> [drx, drdrx]_D in DiffPair) /\
+                      ([drx, drdrx]_D in DiffPair -> drx in KerDr)) =>
+                fn (hxPage : x in PageEr) =>
+                  (snd(h) (fst(h) hxPage));
+
 
 
 

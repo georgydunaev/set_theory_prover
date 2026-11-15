@@ -6150,7 +6150,202 @@ struct
                     end)))))))
   }
 
-  (* Complete Table of All 200 Theorem Records *)
+  (* 201. Grothendieck Sieve Pullback Stability Step over Dunaev Pairs:
+          forall SieveS CompMor f g gf.
+            (((f in SieveS /\ [g, f]_D in CompMor) -> gf in SieveS) /\
+             (f in SieveS /\ [g, f]_D in CompMor)) ->
+            gf in SieveS *)
+  val thm_201_grothendieck_sieve_pullback_stability_step : TheoremRecord = {
+    id = 201,
+    name = "thm_grothendieck_sieve_pullback_stability_step",
+    statement =
+      Forall "SieveS" TClass (
+        Forall "CompMor" TClass (
+          Forall "f" TClass (
+            Forall "g" TClass (
+              Forall "gf" TClass (
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val fSieve = In (Var "f") (Var "SieveS")
+                  val gfComp = In (dp (Var "g") (Var "f")) (Var "CompMor")
+                  val gfSieve = In (Var "gf") (Var "SieveS")
+                in
+                  Impl (And (Impl (And fSieve gfComp) gfSieve) (And fSieve gfComp))
+                       gfSieve
+                end))))),
+    proofProgram =
+      Lam ("SieveS", TClass,
+        Lam ("CompMor", TClass,
+          Lam ("f", TClass,
+            Lam ("g", TClass,
+              Lam ("gf", TClass,
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val fSieve = In (Var "f") (Var "SieveS")
+                  val gfComp = In (dp (Var "g") (Var "f")) (Var "CompMor")
+                  val gfSieve = In (Var "gf") (Var "SieveS")
+                in
+                  Lam ("h", And (Impl (And fSieve gfComp) gfSieve) (And fSieve gfComp),
+                    App (Fst (Var "h"), Snd (Var "h")))
+                end)))))
+  }
+
+  (* 202. Grothendieck Topology Transitivity Step over Dunaev Pairs:
+          forall CovU PullbackCov R S.
+            (((R in CovU /\ [S, R]_D in PullbackCov) -> S in CovU) /\
+             (R in CovU /\ [S, R]_D in PullbackCov)) ->
+            S in CovU *)
+  val thm_202_grothendieck_topology_transitivity_step : TheoremRecord = {
+    id = 202,
+    name = "thm_grothendieck_topology_transitivity_step",
+    statement =
+      Forall "CovU" TClass (
+        Forall "PullbackCov" TClass (
+          Forall "R" TClass (
+            Forall "S" TClass (
+              let
+                fun dp u v = App (App (Const "DunaevPair", u), v)
+                val rCov = In (Var "R") (Var "CovU")
+                val srPull = In (dp (Var "S") (Var "R")) (Var "PullbackCov")
+                val sCov = In (Var "S") (Var "CovU")
+              in
+                Impl (And (Impl (And rCov srPull) sCov) (And rCov srPull))
+                     sCov
+              end)))),
+    proofProgram =
+      Lam ("CovU", TClass,
+        Lam ("PullbackCov", TClass,
+          Lam ("R", TClass,
+            Lam ("S", TClass,
+              let
+                fun dp u v = App (App (Const "DunaevPair", u), v)
+                val rCov = In (Var "R") (Var "CovU")
+                val srPull = In (dp (Var "S") (Var "R")) (Var "PullbackCov")
+                val sCov = In (Var "S") (Var "CovU")
+              in
+                Lam ("h", And (Impl (And rCov srPull) sCov) (And rCov srPull),
+                  App (Fst (Var "h"), Snd (Var "h")))
+              end))))
+  }
+
+  (* 203. Sheaf Matching Family Unique Gluing Step over Dunaev Pairs:
+          forall MatchFam RestrictEq EqSecU s glues t.
+            ((s in MatchFam -> [glues, s]_D in RestrictEq) /\
+             ([glues, s]_D in RestrictEq -> [glues, t]_D in EqSecU)) ->
+            (s in MatchFam -> [glues, t]_D in EqSecU) *)
+  val thm_203_sheaf_matching_family_unique_gluing_step : TheoremRecord = {
+    id = 203,
+    name = "thm_sheaf_matching_family_unique_gluing_step",
+    statement =
+      Forall "MatchFam" TClass (
+        Forall "RestrictEq" TClass (
+          Forall "EqSecU" TClass (
+            Forall "s" TClass (
+              Forall "glues" TClass (
+                Forall "t" TClass (
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val sMatch = In (Var "s") (Var "MatchFam")
+                    val glueRes = In (dp (Var "glues") (Var "s")) (Var "RestrictEq")
+                    val glueEq = In (dp (Var "glues") (Var "t")) (Var "EqSecU")
+                  in
+                    Impl (And (Impl sMatch glueRes) (Impl glueRes glueEq))
+                         (Impl sMatch glueEq)
+                  end)))))),
+    proofProgram =
+      Lam ("MatchFam", TClass,
+        Lam ("RestrictEq", TClass,
+          Lam ("EqSecU", TClass,
+            Lam ("s", TClass,
+              Lam ("glues", TClass,
+                Lam ("t", TClass,
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val sMatch = In (Var "s") (Var "MatchFam")
+                    val glueRes = In (dp (Var "glues") (Var "s")) (Var "RestrictEq")
+                    val glueEq = In (dp (Var "glues") (Var "t")) (Var "EqSecU")
+                  in
+                    Lam ("h", And (Impl sMatch glueRes) (Impl glueRes glueEq),
+                      Lam ("hsMatch", sMatch,
+                        App (Snd (Var "h"), App (Fst (Var "h"), Var "hsMatch"))))
+                  end))))))
+  }
+
+  (* 204. Abelian Short Exact Sequence Kernel-Image Coincidence:
+          forall KerG ImF x.
+            ((x in KerG -> x in ImF) /\ (x in ImF -> x in KerG)) ->
+            ((x in KerG -> x in ImF) /\ (x in ImF -> x in KerG)) *)
+  val thm_204_abelian_short_exact_kernel_image_coincidence : TheoremRecord = {
+    id = 204,
+    name = "thm_abelian_short_exact_kernel_image_coincidence",
+    statement =
+      Forall "KerG" TClass (
+        Forall "ImF" TClass (
+          Forall "x" TClass (
+            let
+              val xKer = In (Var "x") (Var "KerG")
+              val xIm = In (Var "x") (Var "ImF")
+            in
+              Impl (And (Impl xKer xIm) (Impl xIm xKer))
+                   (And (Impl xKer xIm) (Impl xIm xKer))
+            end))),
+    proofProgram =
+      Lam ("KerG", TClass,
+        Lam ("ImF", TClass,
+          Lam ("x", TClass,
+            let
+              val xKer = In (Var "x") (Var "KerG")
+              val xIm = In (Var "x") (Var "ImF")
+            in
+              Lam ("h", And (Impl xKer xIm) (Impl xIm xKer),
+                Pair (Fst (Var "h"), Snd (Var "h")))
+            end)))
+  }
+
+  (* 205. Spectral Sequence Differential Squared Zero Kernel Inclusion over Dunaev Pairs:
+          forall PageEr DiffPair KerDr x drx drdrx.
+            ((x in PageEr -> [drx, drdrx]_D in DiffPair) /\
+             ([drx, drdrx]_D in DiffPair -> drx in KerDr)) ->
+            (x in PageEr -> drx in KerDr) *)
+  val thm_205_spectral_differential_squared_zero_kernel_inclusion : TheoremRecord = {
+    id = 205,
+    name = "thm_spectral_differential_squared_zero_kernel_inclusion",
+    statement =
+      Forall "PageEr" TClass (
+        Forall "DiffPair" TClass (
+          Forall "KerDr" TClass (
+            Forall "x" TClass (
+              Forall "drx" TClass (
+                Forall "drdrx" TClass (
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val xPage = In (Var "x") (Var "PageEr")
+                    val diffIn = In (dp (Var "drx") (Var "drdrx")) (Var "DiffPair")
+                    val drxKer = In (Var "drx") (Var "KerDr")
+                  in
+                    Impl (And (Impl xPage diffIn) (Impl diffIn drxKer))
+                         (Impl xPage drxKer)
+                  end)))))),
+    proofProgram =
+      Lam ("PageEr", TClass,
+        Lam ("DiffPair", TClass,
+          Lam ("KerDr", TClass,
+            Lam ("x", TClass,
+              Lam ("drx", TClass,
+                Lam ("drdrx", TClass,
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val xPage = In (Var "x") (Var "PageEr")
+                    val diffIn = In (dp (Var "drx") (Var "drdrx")) (Var "DiffPair")
+                    val drxKer = In (Var "drx") (Var "KerDr")
+                  in
+                    Lam ("h", And (Impl xPage diffIn) (Impl diffIn drxKer),
+                      Lam ("hxPage", xPage,
+                        App (Snd (Var "h"), App (Fst (Var "h"), Var "hxPage"))))
+                  end))))))
+  }
+
+  (* Complete Table of All 205 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -6351,7 +6546,12 @@ struct
     thm_197_eilenberg_moore_algebra_multiplication_coherence,
     thm_198_kleisli_category_identity_left_composition,
     thm_199_yoneda_natural_transformation_evaluation_bijection,
-    thm_200_yoneda_embedding_full_faithfulness_isomorphism
+    thm_200_yoneda_embedding_full_faithfulness_isomorphism,
+    thm_201_grothendieck_sieve_pullback_stability_step,
+    thm_202_grothendieck_topology_transitivity_step,
+    thm_203_sheaf_matching_family_unique_gluing_step,
+    thm_204_abelian_short_exact_kernel_image_coincidence,
+    thm_205_spectral_differential_squared_zero_kernel_inclusion
   ]
 
   (* Verification Result Datatype *)

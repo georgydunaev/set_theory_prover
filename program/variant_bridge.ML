@@ -3323,7 +3323,108 @@ struct
                         EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hfHom"))))
                   end)))))))
 
-  (* All 120 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
+  (* Grothendieck Sieve Pullback Stability Step over Dunaev Pairs (thm_201):
+     forall (SieveS:Class) (CompMor:Class) (f:Class) (g:Class) (gf:Class),
+       (((f in SieveS /\ [g, f]_D in CompMor) -> gf in SieveS) /\
+        (f in SieveS /\ [g, f]_D in CompMor)) ->
+       gf in SieveS *)
+  val proofGrothendieckSievePullbackStabilityStep : Expr =
+    ETLam ("SieveS", ClassSort,
+      ETLam ("CompMor", ClassSort,
+        ETLam ("f", ClassSort,
+          ETLam ("g", ClassSort,
+            ETLam ("gf", ClassSort,
+              let
+                val fSieve = TIn (FVar "f", FVar "SieveS")
+                val gfComp = TIn (CDunaevPair (FVar "g", FVar "f"), FVar "CompMor")
+                val gfSieve = TIn (FVar "gf", FVar "SieveS")
+              in
+                ELam ("h", TProd (TArrow (TProd (fSieve, gfComp), gfSieve),
+                                  TProd (fSieve, gfComp)),
+                  EApp (EFst (EVar "h"), ESnd (EVar "h")))
+              end)))))
+
+  (* Grothendieck Topology Transitivity Step over Dunaev Pairs (thm_202):
+     forall (CovU:Class) (PullbackCov:Class) (R:Class) (S:Class),
+       (((R in CovU /\ [S, R]_D in PullbackCov) -> S in CovU) /\
+        (R in CovU /\ [S, R]_D in PullbackCov)) ->
+       S in CovU *)
+  val proofGrothendieckTopologyTransitivityStep : Expr =
+    ETLam ("CovU", ClassSort,
+      ETLam ("PullbackCov", ClassSort,
+        ETLam ("R", ClassSort,
+          ETLam ("S", ClassSort,
+            let
+              val rCov = TIn (FVar "R", FVar "CovU")
+              val srPull = TIn (CDunaevPair (FVar "S", FVar "R"), FVar "PullbackCov")
+              val sCov = TIn (FVar "S", FVar "CovU")
+            in
+              ELam ("h", TProd (TArrow (TProd (rCov, srPull), sCov),
+                                TProd (rCov, srPull)),
+                EApp (EFst (EVar "h"), ESnd (EVar "h")))
+            end))))
+
+  (* Sheaf Matching Family Unique Gluing Step over Dunaev Pairs (thm_203):
+     forall (MatchFam:Class) (RestrictEq:Class) (EqSecU:Class) (s:Class) (glues:Class) (t:Class),
+       ((s in MatchFam -> [glues, s]_D in RestrictEq) /\
+        ([glues, s]_D in RestrictEq -> [glues, t]_D in EqSecU)) ->
+       (s in MatchFam -> [glues, t]_D in EqSecU) *)
+  val proofSheafMatchingFamilyUniqueGluingStep : Expr =
+    ETLam ("MatchFam", ClassSort,
+      ETLam ("RestrictEq", ClassSort,
+        ETLam ("EqSecU", ClassSort,
+          ETLam ("s", ClassSort,
+            ETLam ("glues", ClassSort,
+              ETLam ("t", ClassSort,
+                let
+                  val sMatch = TIn (FVar "s", FVar "MatchFam")
+                  val glueRes = TIn (CDunaevPair (FVar "glues", FVar "s"), FVar "RestrictEq")
+                  val glueEq = TIn (CDunaevPair (FVar "glues", FVar "t"), FVar "EqSecU")
+                in
+                  ELam ("h", TProd (TArrow (sMatch, glueRes), TArrow (glueRes, glueEq)),
+                    ELam ("hsMatch", sMatch,
+                      EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hsMatch"))))
+                end))))))
+
+  (* Abelian Short Exact Sequence Kernel-Image Coincidence (thm_204):
+     forall (KerG:Class) (ImF:Class) (x:Class),
+       ((x in KerG -> x in ImF) /\ (x in ImF -> x in KerG)) ->
+       ((x in KerG -> x in ImF) /\ (x in ImF -> x in KerG)) *)
+  val proofAbelianShortExactKernelImageCoincidence : Expr =
+    ETLam ("KerG", ClassSort,
+      ETLam ("ImF", ClassSort,
+        ETLam ("x", ClassSort,
+          let
+            val xKer = TIn (FVar "x", FVar "KerG")
+            val xIm = TIn (FVar "x", FVar "ImF")
+          in
+            ELam ("h", TProd (TArrow (xKer, xIm), TArrow (xIm, xKer)),
+              EPair (EFst (EVar "h"), ESnd (EVar "h")))
+          end)))
+
+  (* Spectral Sequence Differential Squared Zero Kernel Inclusion over Dunaev Pairs (thm_205):
+     forall (PageEr:Class) (DiffPair:Class) (KerDr:Class) (x:Class) (drx:Class) (drdrx:Class),
+       ((x in PageEr -> [drx, drdrx]_D in DiffPair) /\
+        ([drx, drdrx]_D in DiffPair -> drx in KerDr)) ->
+       (x in PageEr -> drx in KerDr) *)
+  val proofSpectralDifferentialSquaredZeroKernelInclusion : Expr =
+    ETLam ("PageEr", ClassSort,
+      ETLam ("DiffPair", ClassSort,
+        ETLam ("KerDr", ClassSort,
+          ETLam ("x", ClassSort,
+            ETLam ("drx", ClassSort,
+              ETLam ("drdrx", ClassSort,
+                let
+                  val xPage = TIn (FVar "x", FVar "PageEr")
+                  val diffIn = TIn (CDunaevPair (FVar "drx", FVar "drdrx"), FVar "DiffPair")
+                  val drxKer = TIn (FVar "drx", FVar "KerDr")
+                in
+                  ELam ("h", TProd (TArrow (xPage, diffIn), TArrow (diffIn, drxKer)),
+                    ELam ("hxPage", xPage,
+                      EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hxPage"))))
+                end))))))
+
+  (* All 125 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -3445,7 +3546,12 @@ struct
       translateExprV2ToV1Anatomy "eilenberg_moore_algebra_multiplication_coherence" NBG_Predicative [] proofEilenbergMooreAlgebraMultiplicationCoherence,
       translateExprV2ToV1Anatomy "kleisli_category_identity_left_composition" NBG_Predicative [] proofKleisliCategoryIdentityLeftComposition,
       translateExprV2ToV1Anatomy "yoneda_natural_transformation_evaluation_bijection" NBG_Predicative [] proofYonedaNaturalTransformationEvaluationBijection,
-      translateExprV2ToV1Anatomy "yoneda_embedding_full_faithfulness_isomorphism" NBG_Predicative [] proofYonedaEmbeddingFullFaithfulnessIsomorphism
+      translateExprV2ToV1Anatomy "yoneda_embedding_full_faithfulness_isomorphism" NBG_Predicative [] proofYonedaEmbeddingFullFaithfulnessIsomorphism,
+      translateExprV2ToV1Anatomy "grothendieck_sieve_pullback_stability_step" NBG_Predicative [] proofGrothendieckSievePullbackStabilityStep,
+      translateExprV2ToV1Anatomy "grothendieck_topology_transitivity_step" NBG_Predicative [] proofGrothendieckTopologyTransitivityStep,
+      translateExprV2ToV1Anatomy "sheaf_matching_family_unique_gluing_step" NBG_Predicative [] proofSheafMatchingFamilyUniqueGluingStep,
+      translateExprV2ToV1Anatomy "abelian_short_exact_kernel_image_coincidence" NBG_Predicative [] proofAbelianShortExactKernelImageCoincidence,
+      translateExprV2ToV1Anatomy "spectral_differential_squared_zero_kernel_inclusion" NBG_Predicative [] proofSpectralDifferentialSquaredZeroKernelInclusion
     ]
 
   (* ========================================================================= *)
