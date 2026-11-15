@@ -1,0 +1,98 @@
+# Constructive MKTD2-System and MKTD2-Theory Catalog
+
+## 1. Strict MKTD1 and MKTD2 Nomenclature and Architectural Scope
+
+Across the Obelisk Proof Assistant ecosystem in `/hostramdisk/set_theory_prover`, two distinct foundational paradigms co-exist over Morse-Kelley class theory with Tarski universes and Dunaev tagged ordered pairs (`MKTD`), governed by strict three-level taxonomy (Fact 14 and User Directive #19):
+
+1. **Logical Frameworks**:
+   - `MKTD1-framework`: Stratified axiomatic sequent-calculus framework with explicit syntax sorts (`Class.Expression`, `Truth.Expression` / `Fm`, `Ctx`, `Theory`, `Stmt`, `Prf`).
+   - `MKTD2-framework`: Intensional Martin-Lof / Curry-Howard constructive dependent type framework where formulas are types (`Type`) and proofs are constructive lambda-terms (`Expr` / `Term`).
+2. **Proof Assistant Systems / Provers**:
+   - `MKTD1-system` / `MKTD1-prover`: Implemented in `program/newchecker/` (`00_preamble.ML` through `11_meta_and_main.ML` and `all.ML`), `program/newchecker.ML`, `program/types/typetheory.ML`, `program/types/foundations.ML`, and `program/types/universe_definitions.ML`.
+   - `MKTD2-system` / `MKTD2-prover`: Implemented in `program/nbg_compiler.ML`, `program/nbg_surface_compiler.ML`, `program/dependent_syntax.ML`, `program/dependent_eval.ML`, `program/dependent_typechecker.ML`, `program/lcf.ML`, `program/verified_theorems.ML`, `program/nbg_html_generator.ML`, and `.nbg` surface proof libraries.
+3. **Foundational Theories**:
+   - `MKTD1-theory`: Classical deductive sequent theory with primitive judgment `Gamma |- phi` (`Stmt = Theory * Ctx * Fm`) and conservative definition store `KernelDefinitions :> KERNEL_DEFINITIONS` (`PKernelDef_prf`).
+   - `MKTD2-theory`: Constructive dependent type theory of classes with primitive judgment `p : A`, decidable conversion (`convType` / Normalization-by-Evaluation), and comprehension stratification (`NBG_Predicative` vs `MK_Impredicative` vs `MK_TarskiUniverses` vs `StageIII_MetaQuotation`).
+
+All Standard ML modules in `MKTD2-system` conform to Dual CakeML (`v2000+`) and Poly/ML (`v5.7.1+`) portability (User Directive #16), with zero raw non-ASCII bytes in SML sources and strict separation between syntactic class expressions (`Class_Expre` / `NBGCompiler.Term`) and semantic classes (`Fact 1`, `Fact 2`, and the Off-by-One invariant).
+
+---
+
+## 2. Core MKTD2-System Kernel and Compiler Modules
+
+| Module Path | Structure Name | Role in MKTD2-System and MKTD2-Theory |
+| :--- | :--- | :--- |
+| `program/lcf.ML` | `LCF :> LCF_KERNEL` | Sealed Milner-style LCF kernel encapsulating abstract type `thm` (`Sequent of Term list * Term`) with closed inference rules (`assume`, `implies_intr`, `implies_elim`, `forall_intr`, `forall_elim`, `refl`, `subst`, `beta_conv`, `nbg_compr`, `nbg_ext`, `nbg_limitation_of_size`). |
+| `program/dependent_syntax.ML` | `DependentSyntax` | AST definitions (`Term`, `Context`) for the dependent lambda calculus (`Universe`, `TProp`, `TSet`, `TClass`, `Pi`, `Sigma`, `Lam`, `App`, `Pair`, `Fst`, `Snd`, `Id`, `Refl`, `J`, `IfDep`, `NatRec`). |
+| `program/dependent_eval.ML` | `DependentEval` | Normalization-by-Evaluation (NbE) engine (`eval`, `reify`, `norm`, `conv`, `subst`) providing beta-eta conversion, first-class dependent conditionals (`IfDep`), and primitive recursion (`NatRec`). |
+| `program/dependent_typechecker.ML` | `DependentTypeChecker` | Bidirectional dependent type checker (`infer`, `check`) verifying that every `MKTD2-theory` theorem program inhabits its declared type specification. |
+| `program/verified_theorems.ML` | `VerifiedTheorems` | Catalog of 100 mechanically verified `MKTD2-theory` records (`77 Derived`, `16 Definitional`, `7 Axiomatic`), enforcing exhaustive classification of `plan_*` and `def_*` witnesses via `countProofKinds()` and `unclassifiedWitnesses()`. |
+| `program/nbg_compiler.ML` | `NBGCompiler` | Curry-Howard compiler and type checker (`typeCheckWithSortAndTheory`) for `MKTD2-theory`, featuring Dunaev tagged ordered pairs (`CDunaevPair`, `EAxDunaevPairProj`), decidable side conditions (`check_nfv`, `check_ffi`, `isPredicativeFormula`), and 3-strategy printers (`StratLatex`, `StratUnicode`, `StratAscii`). |
+| `program/nbg_surface_compiler.ML` | `NBGSurfaceCompiler` | Lexer, parser, and elaborator (`compileSurfaceFile`, `compileFile`) for `.nbg` files supporting `ProofsOf(<| phi |>)`, parenthesized inline typing `(t : T)`, and deterministic rejection of uninhabited false MK/NBG formulas. |
+| `program/variant_bridge.ML` | `VariantBridge` | Dual-semantics engine (`Enc`, `Dec`, `Emb` vs `<|...|>`, `[|...|]`), 7-part Option B `Stmt` anatomy renderer, `PKernelDef_prf` unfolder, and bidirectional translation functor between `MKTD1-system` and `MKTD2-system`. |
+
+---
+
+## 3. Epistemic Classification of the 100 Records in `program/verified_theorems.ML`
+
+In `VerifiedTheorems` (`program/verified_theorems.ML`), every entry is classified by `proofKind : TheoremRecord -> ProofKind` into one of three disjoint epistemic categories (`countProofKinds()`):
+- **Derived (`77` theorems)**: Constructive lambda-term proof programs (`Lam`, `App`, `Pair`, `Fst`, `Snd`, `Refl`, `J`, `IfDep`, `NatRec`) verified from first principles by `DependentTypeChecker.check`.
+- **Definitional (`16` definitions)**: Conservative language definitions (`plan_isSet_def`, `plan_isProper_def`, `plan_empty_set_def`, `plan_universal_class_def`, `plan_subclass_def`, `plan_ord_def`, `def_dunaev_opair_witness`, `plan_relational_func_def`, `plan_omega_def`, `plan_card_def`, `plan_bin_union`, `plan_bin_inter`, `plan_unary_union`, `plan_unary_inter`, `plan_singleton`, `plan_upair`).
+- **Axiomatic (`7` axioms)**: Irreducible axioms of `MKTD2-theory` (`plan_extensionality`, `plan_heredity`, `plan_exponent`, `plan_regularity`, `plan_global_choice`, `plan_omega_set`, `plan_tarski_axm`).
+
+### Summary by Mathematical Domain
+
+1. **Propositional, First-Order, and Classical Logic (`thm_01_A01` .. `thm_20_exists_intro`)**:
+   - `20` `Derived` constructive and classical combinators (`thm_A01` through `thm_A12`, `thm_identity`, `thm_modus_ponens`, `thm_transitivity`, `thm_and_comm`, `thm_contraposition`, `thm_D01`, `thm_forall_inst`, `thm_exists_intro`), plus explicit eta-reduction equivalence witnesses (`thm_03_A03_eta`, `thm_03_A03_eta_equiv`).
+2. **Foundational Class Theory, Subclasses, and Dunaev Pairs (`thm_21_def_isSet` .. `thm_36_def_relational_func`)**:
+   - `8` `Definitional` records (`thm_def_isSet`, `thm_def_isProper`, `thm_def_empty_set`, `thm_def_universal_class`, `thm_def_subclass`, `thm_def_ord`, `thm_def_dunaev_opair`, `thm_def_relational_func`), `5` `Axiomatic` records (`thm_ax_extensionality`, `thm_ax_heredity`, `thm_ax_exponent`, `thm_ax_regularity`, `thm_ax_global_choice`), and `3` `Derived` theorems (`thm_emptyset_is_subclass`, `thm_subset_refl`, `thm_subset_trans`).
+3. **Peano Arithmetic, Ordinals, Omega, Cardinals, and Tarski Universes (`thm_37_zero_is_nat` .. `thm_55_tarski_axm`)**:
+   - `2` `Definitional` records (`thm_omega_def`, `thm_isCard_def`), `2` `Axiomatic` records (`thm_omega_set`, `thm_tarski_axm`), and `15` `Derived` theorems (`thm_zero_is_nat`, `thm_succ_preserves_nat`, `thm_zero_not_succ`, `thm_succ_injective`, `thm_add_zero_left`, `thm_mathematical_induction`, `thm_v_ind`, `thm_omega_ind`, `thm_tr_omega`, `thm_ord_omega`, `thm_omega_in_on`, `thm_on_ind`, `thm_omega_card`, `thm_on_card`, `thm_v_not_card`).
+4. **Boolean Class Algebra, Russell Paradox, Dunaev Pair Injectivity, and Dependent Model Theory (`thm_56_binary_union_def` .. `thm_100_inter_subset_both`)**:
+   - `6` `Definitional` records (`thm_binary_union_def`, `thm_binary_inter_def`, `thm_unary_union_def`, `thm_unary_inter_def`, `thm_singleton_def`, `thm_upair_def`) and `39` `Derived` constructive theorems:
+     - `thm_62_russell_class_not_set`: Constructive refutation of `Set(R)` for Russell's class via diagonalization.
+     - `thm_63_dunaev_tagged_pair_proj` & `thm_64_dunaev_pair_injectivity`: Projections and injectivity of Dunaev tagged ordered pairs `[A, B]_D` on arbitrary classes without Kuratowski `SetSort` restrictions.
+     - `thm_65_empty_set_elim` .. `thm_80_inter_set_left`: Universal class `V` membership characterizations, `Power(omega)` sethood, singleton/unordered-pair introductions, binary union/intersection inclusions, idempotence, and heredity-derived set preservation (`Set(A) |- Set(BinInter(A, B))`).
+     - `thm_81_semi_singleton_sub_char` .. `thm_89_dunaev_pair_snd_beta`: Dependent family evaluation, `Sigma` and `Pi` model projections, `IfDep` true/false computational branch reductions, 4-layer metalevel model stratification transitivity (`Model(W) c= Model(Q) c= Model(T) c= Model(F)`), and computational beta-reductions.
+     - `thm_90_singleton_elem_eq` .. `thm_100_inter_subset_both`: Singleton membership uniqueness, singleton-to-pair inclusions, `BinInter(A, B) c= BinUnion(A, B)`, right-hand intersection sethood (`Set(B) |- Set(BinInter(A, B))`), folded `Subset(EmptySet, X)`, subclass antisymmetry via extensionality, `Subset(A, V)` criterion, `Singleton(a) in V`, `Power(omega) in V`, and greatest-lower-bound pairing for `BinInter`.
+
+---
+
+## 4. Bidirectional Bridge Between `MKTD1-System` and `MKTD2-System` (`program/variant_bridge.ML`)
+
+`VariantBridge` (`program/variant_bridge.ML`) connects `MKTD2-system` (`NBGCompiler.Term`, `NBGCompiler.Type`, `NBGCompiler.Expr`) and `MKTD1-system` (`V1ClassTerm`, `V1Fm`, `V1TheoremAnatomy` in 7-part Option B `Stmt = Theory * Ctx * Fm` form):
+
+### 4.1 Core Translation Functions
+- `translateTermV2ToV1` and `translateTermV1ToV2`: Bidirectional translation of class terms preserving class comprehension `{ x | phi(x) }`, choice `(eps x. phi(x))`, definite description `(iota x. phi(x))`, Dunaev tagged pairs `[A, B]_D` and projections `pr1`/`pr2`, `V`, `On`, `omega`, and `emptyset`.
+- `translateTypeV2ToV1Fm` and `translateFmV1ToV2Type`: Bidirectional translation between `MKTD2-theory` Curry-Howard types (`TArrow`, `TProd`, `TSum`, `TPi`, `TSigma`, `TUniverse`, `TTrans`, `THereditary`, `TPowerful`, `TPairful`, `TTight`) and `MKTD1-theory` formulas (`V1FImp`, `V1FAnd`, `V1FOr`, `V1FForall`, `V1FExists`, `V1FUniverse`, etc.), including beta-reduction of semantic predicate embeddings `Emb(T)(c)`.
+- `translateExprV2ToV1Anatomy` and `translateAnatomyV1ToV2`: Type-checks an `MKTD2-system` proof expression `prf : Expr`, extracts leading universal quantifiers as explicit `MKTD1-system` schematic parameters, constructs the 7-part Option B `Stmt` anatomy (`fm_*`, `ctx_*`, `theory_*`, `thm_*`, `prf_*`, `ProofsOf(Enc(...))`, `Theorems`), and verifies round-trip alpha-beta convertibility (`convType`).
+- `unfoldPKernelDefV1`, `unfoldPKernelDefV2`, and `translatePKernelDefToAnatomy`: Unfolds opaque `MKTD1-system` `PKernelDef_prf(name, vars)` definition certificates into both `MKTD1-theory` formulas and `MKTD2-theory` types and pairs them with constructive `MKTD2-system` equivalence proofs.
+
+### 4.2 Bridged Catalog Suites in `VariantBridge`
+1. **7 Canonical Axiom Schemes (`buildAllCanonicalAxioms`)**:
+   - `ax_A1`, `ax_A2`, `ax_A3`, `ax_A4`, `ax_A5` (with computable `SCFreshVar("x", "alpha")`), `ax_extensionality`, `ax_comprehension`.
+2. **22 Core Constructive Bridged Theorems (`buildAllBridgedTheorems`)**:
+   - `21` predicative theorems in `NBG_Predicative` (`russell_not_set_constructive`, `russell_proper`, `empty_class_no_elements`, `empty_subset_every_class`, `universal_class_char`, `cantor_diagonal`, `dunaev_pair_proj`, `dunaev_pair_injective`, `bin_inter_comm`, `bin_union_comm`, `eq_sym`, `eq_trans`, `quantifier_swap`, `self_in_singleton`, `self_in_succ`, `sub_succ_heredity`, `subclass_antisym`, `empty_set_unique`, `bin_inter_sub_left`, `bin_inter_sub_right`, `bin_union_sub_left`) and `1` impredicative theorem in `MK_Impredicative` (`mk_impredicative_big_inter`).
+3. **Grothendieck Universe and Opaque `PKernelDef_prf` Bridge (`buildUniverseBridgedTheorems`)**:
+   - Bridges `DefTransitiveClass`, `DefHereditaryClass`, `DefPowerfulClass`, `DefPairfulClass`, `DefTightClass`, `DefGrothendieckUniverse`, and Theorem `3.69` (`universal_class_is_universe` : `(V universe)`, assembled from constructive `MKTD2-system` proofs `proofUnivIsTransitive`, `proofUnivIsPowerful`, `proofUnivIsPairful`, `proofOmegaInUniv`, and universe axioms).
+4. **6 Self-Critical Architectural Hypotheses (`ArchitecturalHypotheses.runAllHypotheses`)**:
+   - `H1_DecoupledBracketsSafety`: Verifies `Set(Enc(s)) = true` while `Set([|X|]) = false` and `Set(V) = false`.
+   - `H2_SortSafeDecodeRoundTrip`: Verifies `Dec(Enc(s), T) = SOME s` iff `s` has sort `T`, blocking cross-sort decoding.
+   - `H3_NBGvsMKComprehensionSeparation`: Verifies impredicative comprehension is accepted in `MK_Impredicative` and rejected in `NBG_Predicative`.
+   - `H4_BidirectionalBridgeIsomorphism`: Verifies all 22 bridged theorems round-trip between `MKTD2-system` and `MKTD1-system`.
+   - `H5_SemanticPredicateNoParadox`: Verifies `Emb(Class)(V) = \top` and `Emb(Set)(R) = Set(R)` without forming a class of all classes.
+   - `H6_UniverseAndPKernelDefBridge`: Verifies bidirectional unfolding and kernel verification of Grothendieck universe definitions and `(V universe)`, plus rejection of duplicate bound variables in `PKernelDef_prf`.
+
+---
+
+## 5. Surface `.nbg` Proof Libraries in `MKTD2-System`
+
+All `.nbg` surface libraries are compiled and mechanically type-checked by `NBGSurfaceCompiler.compileSurfaceFile`:
+
+| Surface File | Target Theory | Verified Theorems | Highlights |
+| :--- | :--- | :--- | :--- |
+| `examples/nbg_verified_programs.nbg` | `MKTD2-theory` | `35` theorems | Empty class, universal class `V`, Russell's theorem, Cantor's diagonal theorem with Dunaev pairs `[x, y]_D`, binary union/intersection/difference, singleton/successor/unordered-pair laws, `Sigma`/`Pi` model rules, `if_dep` branch eliminations, and 4-layer `Model` stratification transitivity. |
+| `examples/cognitive_synthesis_theorems.nbg` | `MKTD2-theory` | `20` theorems | Double negation introduction, intersection/union commutativity, associativity, distributivity, contraposition, relational chains, Dunaev pair projection symmetries (`dunaev_pair_pr1_eq`, `dunaev_pair_pr2_eq`, `dunaev_pair_both_sym`), and constructive De Morgan laws (`demorgan_not_or_elements`, `demorgan_not_or_converse_elements`). |
+| `examples/true_and_false_mk_guide.nbg` | `NBG_Predicative` & `MKTD2-theory` | `12` theorems + `6` deterministic rejections | Demonstrates why defining a false formula (`False_RussellIsSet`, `False_UnivInUniv`) defines an uninhabited `Type`, whereas only inhabited types have constructive proof terms; includes 6 tested compiler rejections (`bad_1` .. `bad_6b`). |
+| `examples/nbg_advanced_theorems.nbg` | `MKTD2-theory` | `5` theorems | Set-level hypothetical syllogism, contraposition, De Morgan disjunction-negation, shared-endpoint equality, and explicit subclass transitivity (exported to Dedukti/Lambdapi in `export/nbg_advanced_theorems.lp`). |
+| `variants/variant2_higher_order/verified_proofs_of.nbg` | `MKTD2-theory` | `5` theorems | Surface library using explicit `ProofsOf(<| phi |>)`, `ProofsOf(Enc(<| phi |>))`, and parenthesized `(t : T)` inline typing (`thm_russell_not_set`, `thm_empty_subset_every_class`, `thm_universal_contains_all_sets`, `thm_dunaev_pair_injective`, `thm_russell_not_in_V`). |

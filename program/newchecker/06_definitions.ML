@@ -51,8 +51,10 @@ sig
   val def_is_predicate : def_cert -> bool
   val def_formula : def_cert -> Truth.Expression
   val def_stmt : def_cert -> LVariable list -> Stmt.Expression
+  val lookup_formula : string -> Truth.Expression
   val lookup_stmt : string -> LVariable list -> Stmt.Expression
   val is_registered : string -> bool
+  val def_count : unit -> int
   val list_registered_names : unit -> string list
 end;
 
@@ -603,10 +605,16 @@ struct
   fun def_stmt (c: def_cert) (vars: LVariable list) : Stmt.Expression =
     Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (build_formula_with_vars c vars))
 
+  fun lookup_formula (name: string) : Truth.Expression =
+    def_formula (lookup_cert name)
+
   fun lookup_stmt (name: string) (vars: LVariable list) : Stmt.Expression =
     case lookup_raw name of
         SOME c => def_stmt c vars
       | NONE => raise KernelDefinitionError ("Unregistered kernel definition: " ^ name)
+
+  fun def_count () : int =
+    List.length (!registry)
 end;
 
 (* Core foundational certificates registered at kernel load time so SetDef, SubDef, EqDef, and PowClassDef

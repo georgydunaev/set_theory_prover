@@ -1,18 +1,21 @@
 (**
   set_theory_prover/program/verified_theorems.ML
-  Verified Mathematical Theorems and Proof Programs in Obelisk Dependent Language.
+  Verified Mathematical Theorems and Proof Programs in Obelisk Dependent Language
+  (MKTD2-framework / MKTD2-system / MKTD2-prover / MKTD2-theory).
 
-  FOUNDATIONAL TRUTH SOURCE:
-    - Primary Mathematical Definitions: program/types/foundations.ML (Georgy Dunaev, Jul 28 2026)
-    - Sequent Calculus & Inference Rules: program/newchecker.ML (Georgy Dunaev, Mar 13 2026)
+  FOUNDATIONAL TRUTH SOURCE (MKTD1-system & MKTD2-system Alignment):
+    - Primary Mathematical Definitions (MKTD1-theory): program/types/foundations.ML (Georgy Dunaev, Jul 28 2026)
+    - Sequent Calculus & Inference Rules (MKTD1-system): program/newchecker.ML (Georgy Dunaev, Mar 13 2026)
+    - Constructive Dependent Type Kernel (MKTD2-system): program/dependent_eval.ML, program/dependent_typechecker.ML
 
   INVARIANT:
     "Every theorem should have at least a mock (or a plan) of proof which your
      new ai-developed checker will verify. It is not okay to say that something
      is verified, unless you have a program with such type."
 
-    Every theorem in this catalog is paired with an explicit proof program (term)
-    that strictly type-checks against its theorem type using DependentTypeChecker.
+    Every theorem in this MKTD2-theory catalog is paired with an explicit proof
+    program (term) that strictly type-checks against its theorem type using
+    DependentTypeChecker in MKTD2-system.
 
     EPISTEMIC NOTE: `proofProgram = Const "plan_*"` records are not derivations.
     They are explicitly classified by `proofKind` as either Definitional
@@ -2143,7 +2146,7 @@ struct
         error = msg
       }
 
-  (* Verify all 64 theorem records mechanically against their declared types *)
+  (* Verify all 100 MKTD2-theory theorem records mechanically against their declared types *)
   fun verifyAll () : VerificationResult list =
     List.map verifyTheorem allTheorems
 

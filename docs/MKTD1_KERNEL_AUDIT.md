@@ -1,0 +1,154 @@
+# MKTD1-System Kernel Audit: Canonical Variable Typing, Conservative Definitions, and Grothendieck Universes
+
+## 1. Scope and Taxonomy
+
+This audit covers the `MKTD1-framework`, `MKTD1-system` (`MKTD1-prover`), and `MKTD1-theory` implementation in `/hostramdisk/set_theory_prover`:
+
+- `program/types/typetheory.ML`
+- `program/types/foundations.ML`
+- `program/types/universe_definitions.ML`
+- `program/types/entries.ML`
+- `program/newchecker/01_core_ast.ML` through `program/newchecker/09_entries.ML`
+
+In compliance with User Directives #15, #16, #17, and #19, as well as `FACTBOOK.md`, `MKTD1-system` is maintained alongside `MKTD2-system` (`program/nbg_compiler.ML`, `program/nbg_surface_compiler.ML`, `program/dependent_eval.ML`, `program/lcf.ML`, `program/verified_theorems.ML`) in portable Standard ML (SML'97 core compatible with both Poly/ML and CakeML) with zero raw non-ASCII UTF-8 bytes in `.ML` source files.
+
+---
+
+## 2. Verification of `VTyVa` Retirement and Comment Block Preservation (Ticket 01)
+
+All occurrences of the legacy `VTyVa` constructor across `program/types/` and `program/newchecker/` have been verified to be retired and preserved strictly inside historical SML comment blocks:
+
+1. `program/types/typetheory.ML` (lines 439-444 and 468-472):
+   - In `Large_Obj_p`, `VTyVa of 'TyVariable` and its `Large_Obj_p_map` clause are commented out with the annotation `(* Deprecated VTyVa of 'TyVariable (Issue #1): ... *)`.
+2. `program/newchecker/03_printers.ML` (lines 668-670, 1328-1337, and 1445-1455):
+   - The `VTyVa` branches in `half_typeof`, `Large_Term_Expre_dStr`, and `Large_Obj_Expre_dStr` are preserved inside `(* Deprecated VTyVa ... (Issue #1) ... *)` comments.
+3. `program/newchecker/04_subst.ML` (lines 375-382):
+   - The `VTyVa` branch in `Large_Obj_Expre_isFree` is preserved inside `(* Deprecated VTyVa ... (Issue #1) ... *)` comments.
+4. `program/types/foundations.ML` (lines 866-874):
+   - The historical `VTyVa` substitution experiment in `phitx` remains preserved inside its block comment.
+
+No active code path in `program/` constructs or pattern-matches on `VTyVa`.
+
+---
+
+## 3. Canonical `TyVariable_id` and `TClass` Representation in `MKTD1-system`
+
+### 3.1 Typed and Untyped Binder AST (`program/types/typetheory.ML` and `program/newchecker/01_core_ast.ML`)
+
+- **Typed Variable (`TyVariable_WEXPRESSION`)**:
+  ```sml
+  and TyVariable_WEXPRESSION =
+    TyVariable_id of Variable_t * Huge_Col_Expre sion
+  type TyVariable = TyVariable_WEXPRESSION
+  ```
+  Every explicitly or implicitly typed quantifier binder pairs a `Variable_t` with its `Huge.Col.Expression` type tag via `TyVariable_id (v, ty)`.
+- **Untyped Variable (`LVariable_WEXPRESSION`)**:
+  ```sml
+  and LVariable_WEXPRESSION =
+    LVariable_id of Variable_t
+  type LVariable = LVariable_WEXPRESSION
+  ```
+  Used by class comprehension `CpKappa of Truth_Expre sion Fm_LBound_t`, Hilbert choice `CpEps`, and definite description `CpIota`, where the bound variable ranges unconditionally over `Class` (`TClass`), never `Set`.
+
+### 3.2 `TClass` as the Canonical Default Type (`program/newchecker/02_globvars.ML`)
+
+- `OpClass` in `Huge_Col_p` (`typetheory.ML:209`) injects into `TClass : Huge.Col.Expression` (`02_globvars.ML:234`):
+  ```sml
+  val TClass : Huge.Col.Expression = EInject (HHI OpClass);
+  ```
+  Semantically, `Class` corresponds to the constant-true conglomerate predicate `lambda (C : Class). Top`, avoiding any `Set`-type restriction on comprehension or quantification.
+- Default and bounded quantifiers (`02_globvars.ML:451-463`) uniformly bind `TyVariable_id (v, TClass)`:
+  - `Fora_default (LVariable_id v) B = Fora (TyVariable_id (v, TClass)) B`
+  - `Exis_default (LVariable_id v) B = Exis (TyVariable_id (v, TClass)) B`
+  - `Fora_in (LVariable_id v, A) B = Fora (TyVariable_id (v, TClass)) (Impl (In (EVar v) A) B)`
+  - `Exis_in (LVariable_id v, A) B = Exis (TyVariable_id (v, TClass)) (And (In (EVar v) A) B)`
+
+### 3.3 Quantifier Inference Rules Without `VTyVa` (`program/newchecker/05_rules.ML`)
+
+In `05_rules.ML:677-681`, `mk_tyvar_large_obj` maps a bound variable `y : Variable` of type `ty : Huge.Col.Expression` directly to its canonical `Large.Obj.Expression` injection:
+```sml
+fun mk_tyvar_large_obj (ty: Huge.Col.Expression) (y: Variable) : Large.Obj.Expression =
+  case ty of
+    EInject (HHI OpTruth) => EInject (HLO (VTruth (EVar y)))
+  | _ => EInject (HLO (VClass (CEVar y)));
+```
+Both `ForaR_Stmt_Expression` and `ExisL_Stmt_Expression` use `mk_tyvar_large_obj ty y` for substitution and freshness verification (`Truth_Expression_isFree`, `Ctx_Expression_isFree`), eliminating any need for a separate `VTyVa` constructor in `Large_Obj_p`.
+
+---
+
+## 4. Conservative Kernel Definitions (`06_definitions.ML` and `07_theorems.ML`)
+
+### 4.1 Opaque `KernelDefinitions :> KERNEL_DEFINITIONS` (`program/newchecker/06_definitions.ML`)
+
+`KernelDefinitions` enforces HOL4-inspired conservative extension invariants before issuing an opaque `def_cert`:
+
+1. **Four Definition Schemas**:
+   - `new_pred_definition`: `forall p_1 ... p_n, P(p_1, ..., p_n) <-> RHS(p_1, ..., p_n)`
+   - `new_class_definition`: `forall p_1 ... p_n, C(p_1, ..., p_n) = RHS(p_1, ..., p_n)`
+   - `new_membership_class_definition`: `forall p_1 ... p_n x, (x in C(p_1, ..., p_n)) <-> RHS(p_1, ..., p_n, x)`
+   - `new_general_definition`: Closed metalogical/schematic definitions parameterized by `bound_vars : LVariable list`
+2. **Conservativity Checks**:
+   - Non-empty fresh definition name (`ensure_fresh_name`).
+   - Pairwise distinct formal parameter and extra bound `LVariable` lists (`ensure_distinct_lvars`).
+   - Every formal parameter must appear free in the LHS pattern (`ensure_params_in_lhs`).
+   - Closedness of RHS (`FV(RHS) c= params U extra_bound`, verified via `truth_free_vars` and `class_free_vars`).
+   - Non-circularity (`truth_contains_pred_head`, `class_contains_class`, `truth_contains_class` reject self-referential definitions).
+3. **Introspection and Lookup API**:
+   - `def_cert`, `lookup_cert`, `def_name`, `def_arity`, `def_total_bound`, `def_is_predicate`, `def_formula`, `def_stmt`, `lookup_formula`, `lookup_stmt`, `is_registered`, `def_count`, `list_registered_names`.
+4. **Core Pre-Registered Certificates**:
+   - `def_set_cert` (`"DefIsSet"`), `def_subclass_cert` (`"DefSubclass"`), `def_classeq_cert` (`"DefClassEq"`), and `def_power_class_cert` (`"DefPowerClass"`) are registered at the bottom of `06_definitions.ML` so they are immediately available to `07_theorems.ML` and `09_entries.ML`.
+
+### 4.2 Proof-Level Routing (`program/newchecker/07_theorems.ML`)
+
+- All conservative definition proof steps construct `PKernelDef_prf (name, vars)` and are verified by `derive`, `slow_check`, `checkPlus`, and the 3-pass `checkPipeline` (`syntacticVerifyPass`, `typingVerifyPass`, `axiomDischargePass`).
+- `ThmWithPrf` (opened as `Thm`) provides both general constructors (`KernelDef`, `KernelDefByName`) and named convenience constructors for all foundational and Grothendieck Universe definitions:
+  - Core & Class Operations: `SetDef`, `ProperClassDef`, `EmptySetDef`, `UnivClassDef`, `SubDef`, `EqDef`, `PowClassDef`, `UnaryUnionDef`, `UnaryInterDef`, `BigDomainDef`, `SingletonSetDef`, `UPairDef`, `BinUnionDef`, `BinInterDef`, `DunaevOPairDef`, `SemiSingletonDef`, `SemiSingletonSubclassDef`.
+  - Ordinals, Naturals & Cardinals: `TransDef`, `OrdDef`, `ClassOfOrdinalsDef`, `NatModelDef`, `IndDef`, `OmegaDef`, `CardLessEqDef`, `CardinalityDef`, `CardLessDef`, `IsCardinalDef`.
+  - Grothendieck Universes: `HereditaryDef`, `PowerfulDef`, `PairfulDef`, `TightDef`, `UniverseDef`.
+
+---
+
+## 5. Grothendieck Universes and Formal Proof of Entry 3.69 (`program/types/universe_definitions.ML`)
+
+### 5.1 Registered Grothendieck Universe Definitions
+
+- **3.15 `DefTransitiveClass`** (`def_transitive_class_cert`):
+  `forall (A:Class), (A transitive) <-> forall (B:Class), ((B in A) -> (B c= A))`
+- **3.44 `DefHereditaryClass`** (`def_hereditary_class_cert`):
+  `forall (A:Class), (A Hereditary) <-> forall (B:Class), ((B in A) -> forall (X:Class), ((X c= B) -> (X in A)))`
+- **3.45 `DefPowerfulClass`** (`def_powerful_class_cert`):
+  `forall (U:Class), (U Powerful) <-> forall (B:Class), ((B in U) -> (Pow(B) in U))`
+- **3.46 `DefPairfulClass`** (`def_pairful_class_cert`):
+  `forall (U:Class), (U Pairful) <-> forall (A:Class) (B:Class), (((A in U) /\ (B in U)) -> ({A,B} in U))`
+- **3.47 `DefTightClass`** (`def_tight_class_cert`):
+  `forall (U:Class), (U Tight) <-> forall (B:Class), ((B c= U) -> ((B < U) <-> (B in U)))`
+- **3.68 `DefGrothendieckUniverse`** (`def_grothendieck_universe_cert`):
+  `forall (U:Class), (U universe) <-> (((omega in U) /\ (((U transitive) /\ (U Hereditary)) /\ ((U Powerful) /\ (U Tight)))) /\ (U Pairful))`
+
+### 5.2 Formal Proof of Entry 3.69 (`#ThmUniversalClassIsUniverse`)
+
+`program/types/universe_definitions.ML` constructs and verifies the complete kernel proof of `|- (V universe)` (`v_universe_thm_proof : unit -> Thm`) from the conservative definitions and NBG/MK axioms (`ComprAx`, `HeredityAx`, `PowSetAx`, `SizeLimAx`, `CardLessOrderAx`, `PairSetAx`, `OmegaSetAx`):
+
+- `v_universe_lemma_in_v_to_set`: `(X in V) |- (X set)`
+- `v_universe_lemma_set_to_in_v`: `(X set) |- (X in V)`
+- `v_universe_lemma_1_omega_in_v`: `|- (omega in V)`
+- `v_universe_lemma_2_transitive`: `|- (V transitive)`
+- `v_universe_lemma_3_hereditary`: `|- (V Hereditary)`
+- `v_universe_lemma_4_powerful`: `|- (V Powerful)`
+- `v_universe_lemma_5_tight`: `|- (V Tight)`
+- `v_universe_lemma_6_pairful`: `|- (V Pairful)`
+- `v_universe_thm` / `v_universe_thm_proof`: `|- (V universe)`, verified at load time by both `Thm.checkPipeline` and `Thm.slow_check`.
+
+### 5.3 General Grothendieck Universe Introduction and Projection Helpers
+
+For any class expression `U : Class.Expression`, `program/types/universe_definitions.ML` also provides reusable kernel-checked introduction and elimination helpers:
+
+- `universe_def_at (U : Class.Expression) : Thm`
+- `universe_elim_all6 (U : Class.Expression) (th_univ : Thm) : Thm`
+- `universe_elim_omega_in (U : Class.Expression) (th_univ : Thm) : Thm`
+- `universe_elim_transitive (U : Class.Expression) (th_univ : Thm) : Thm`
+- `universe_elim_hereditary (U : Class.Expression) (th_univ : Thm) : Thm`
+- `universe_elim_powerful (U : Class.Expression) (th_univ : Thm) : Thm`
+- `universe_elim_tight (U : Class.Expression) (th_univ : Thm) : Thm`
+- `universe_elim_pairful (U : Class.Expression) (th_univ : Thm) : Thm`
+- `universe_intro (U : Class.Expression) (th_omega_in : Thm) (th_transitive : Thm) (th_hereditary : Thm) (th_powerful : Thm) (th_tight : Thm) (th_pairful : Thm) : Thm`

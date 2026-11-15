@@ -1859,3 +1859,57 @@ val (
   end;
 
 fun v_universe_thm_proof () : Thm = v_universe_thm ();
+
+(* -------------------------------------------------------------------------- *)
+(* 5. General Grothendieck Universe Introduction & Projection Helpers         *)
+(*    (Applicable to any class expression U : Class.Expression)               *)
+(* -------------------------------------------------------------------------- *)
+
+fun universe_def_at (U : Class.Expression) : Thm =
+  let
+    open GlobVar
+    val lvU = LVariable_id vU
+    val loU = EInject (HLO (VClass U))
+  in
+    inst loU (Thm.KernelDef def_grothendieck_universe_cert [lvU])
+  end;
+
+fun universe_elim_all6 (U : Class.Expression) (th_univ : Thm) : Thm =
+  def_to_elim (Weak (ctx_of th_univ) (universe_def_at U)) th_univ;
+
+fun universe_elim_omega_in (U : Class.Expression) (th_univ : Thm) : Thm =
+  and_elim1_I (and_elim1_I (universe_elim_all6 U th_univ));
+
+fun universe_elim_transitive (U : Class.Expression) (th_univ : Thm) : Thm =
+  and_elim1_I (and_elim1_I (and_elim2_I (and_elim1_I (universe_elim_all6 U th_univ))));
+
+fun universe_elim_hereditary (U : Class.Expression) (th_univ : Thm) : Thm =
+  and_elim2_I (and_elim1_I (and_elim2_I (and_elim1_I (universe_elim_all6 U th_univ))));
+
+fun universe_elim_powerful (U : Class.Expression) (th_univ : Thm) : Thm =
+  and_elim1_I (and_elim2_I (and_elim2_I (and_elim1_I (universe_elim_all6 U th_univ))));
+
+fun universe_elim_tight (U : Class.Expression) (th_univ : Thm) : Thm =
+  and_elim2_I (and_elim2_I (and_elim2_I (and_elim1_I (universe_elim_all6 U th_univ))));
+
+fun universe_elim_pairful (U : Class.Expression) (th_univ : Thm) : Thm =
+  and_elim2_I (universe_elim_all6 U th_univ);
+
+fun universe_intro
+  (U : Class.Expression)
+  (th_omega_in : Thm)
+  (th_transitive : Thm)
+  (th_hereditary : Thm)
+  (th_powerful : Thm)
+  (th_tight : Thm)
+  (th_pairful : Thm) : Thm =
+  let
+    val th_23 = AndR th_transitive th_hereditary
+    val th_45 = AndR th_powerful th_tight
+    val th_2345 = AndR th_23 th_45
+    val th_12345 = AndR th_omega_in th_2345
+    val th_all6 = AndR th_12345 th_pairful
+  in
+    def_to_intro (Weak (ctx_of th_all6) (universe_def_at U)) th_all6
+  end;
+

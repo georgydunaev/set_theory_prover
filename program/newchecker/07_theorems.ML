@@ -214,6 +214,24 @@ struct
   fun UniverseDef (U': LVariable) : Thm = (UniverseDef_Stmt_Expression U', UniverseDef_prf U');
   **)
   fun UniverseDef (U': LVariable) : Thm = KernelDefByName "DefGrothendieckUniverse" [U'];
+  fun ProperClassDef (K': LVariable) : Thm = KernelDefByName "DefIsProperClass" [K'];
+  fun EmptySetDef (x': LVariable) : Thm = KernelDefByName "DefEmptySet" [x'];
+  fun OrdDef (A': LVariable) (B': LVariable) : Thm = KernelDefByName "DefOrdinalClass" [A', B'];
+  fun ClassOfOrdinalsDef (w': LVariable) : Thm = KernelDefByName "DefClassOfOrdinals" [w'];
+  fun UnaryUnionDef (K': LVariable) (x': LVariable) (y': LVariable) : Thm = KernelDefByName "DefUnaryUnion" [K', x', y'];
+  fun UnaryInterDef (K': LVariable) (x': LVariable) (y': LVariable) : Thm = KernelDefByName "DefUnaryIntersection" [K', x', y'];
+  fun BigDomainDef (F': LVariable) (x': LVariable) (b': LVariable) : Thm = KernelDefByName "DefBigDomain" [F', x', b'];
+  fun SingletonSetDef (a': LVariable) (x': LVariable) : Thm = KernelDefByName "DefSingletonSet" [a', x'];
+  fun UPairDef (a': LVariable) (b': LVariable) (x': LVariable) : Thm = KernelDefByName "DefUnorderedPair" [a', b', x'];
+  fun BinUnionDef (A': LVariable) (B': LVariable) (x': LVariable) : Thm = KernelDefByName "DefBinaryUnion" [A', B', x'];
+  fun BinInterDef (A': LVariable) (B': LVariable) (x': LVariable) : Thm = KernelDefByName "DefBinaryIntersection" [A', B', x'];
+  fun IndDef (X': LVariable) (a': LVariable) : Thm = KernelDefByName "DefInductiveClass" [X', a'];
+  fun OmegaDef (x': LVariable) (Q': LVariable) : Thm = KernelDefByName "DefOmega" [x', Q'];
+  fun CardLessEqDef (A': LVariable) (B': LVariable) (f': LVariable) : Thm = KernelDefByName "DefCardLessEq" [A', B', f'];
+  fun CardinalityDef (K': LVariable) (a': LVariable) : Thm = KernelDefByName "DefCardinality" [K', a'];
+  fun CardLessDef (A': LVariable) (B': LVariable) : Thm = KernelDefByName "DefCardLess" [A', B'];
+  fun IsCardinalDef (C': LVariable) (K': LVariable) : Thm = KernelDefByName "DefIsCardinal" [C', K'];
+  fun DunaevOPairDef (A': LVariable) (B': LVariable) : Thm = KernelDefByName "DefDunaevOrderedPair" [A', B'];
   fun SemiSingletonDef (s': LVariable) (x': LVariable) (y': LVariable) : Thm = KernelDefByName "DefSemiSingleton" [s', x', y'];
   fun SemiSingletonSubclassDef (s': LVariable) (A': LVariable) : Thm = KernelDefByName "DefSemiSingletonSubclass" [s', A'];
   fun NatModelDef (M': LVariable) (n': LVariable) : Thm = KernelDefByName "DefNaturalNumberModels" [M', n'];

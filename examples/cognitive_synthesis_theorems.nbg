@@ -1,14 +1,15 @@
 (* ========================================================================== *)
-(* THEORY & PROOF ASSISTANT VARIANT: MKTD2 (compatible with NBG2)             *)
-(*   Theory  : MKTD = Morse-Kelley + Tarski + Dunaev                          *)
-(*   Variant : 2 (Higher-Order Formulas-as-Types Proof Assistant)             *)
-(*   12 Variants: NBG1, NBGT1, NBGTD1, MK1, MKT1, MKTD1 (Variant 1)           *)
-(*                NBG2, NBGT2, NBGTD2, MK2, MKT2, MKTD2 (Variant 2)           *)
-(*   Shared '*' : NBG*, NBGT*, NBGTD*, MK*, MKT*, MKTD*                       *)
+(* THEORY & PROOF ASSISTANT SYSTEM: MKTD2-system / MKTD2-prover (MKTD2-theory)*)
+(*   Framework   : MKTD2-framework (Constructive Dependent Types)             *)
+(*   System      : MKTD2-system / MKTD2-prover                                *)
+(*   Theory      : MKTD2-theory (Morse-Kelley + Tarski + Dunaev)              *)
+(*   12 Theories : NBG1, NBGT1, NBGTD1, MK1, MKT1, MKTD1 (MKTD1-system)       *)
+(*                 NBG2, NBGT2, NBGTD2, MK2, MKT2, MKTD2 (MKTD2-system)       *)
+(*   Shared '*'  : NBG*, NBGT*, NBGTD*, MK*, MKT*, MKTD*                      *)
 (* ========================================================================== *)
 (* examples/cognitive_synthesis_theorems.nbg                                  *)
-(* Constructive Synthesis Proofs in Obelisk Surface Language (MKTD2).         *)
-(* Formally Verified under Native Poly/ML 5.7.1.                              *)
+(* Constructive Synthesis Proofs in Obelisk Surface Language (MKTD2-theory).  *)
+(* Formally Verified under Native Poly/ML 5.7.1 in MKTD2-system.              *)
 (* ========================================================================== *)
 
 theory MKTD2;
@@ -192,5 +193,65 @@ theorem dunaev_pair_pr1_eq :
   Lam (A : Class) =>
     Lam (B : Class) =>
       sym(fst(dunaev_proj(A, B)));
+
+(* 16. Dunaev Tagged Pair Second Projection Symmetry *)
+theorem dunaev_pair_pr2_eq :
+  forall (A : Class). forall (B : Class).
+    (B = pr2([A, B]_D))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      sym(snd(dunaev_proj(A, B)));
+
+(* 17. Dunaev Tagged Pair Bilateral Symmetric Projection Identity *)
+theorem dunaev_pair_both_sym :
+  forall (A : Class). forall (B : Class).
+    (A = pr1([A, B]_D) /\ B = pr2([A, B]_D))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      pair(sym(fst(dunaev_proj(A, B))), sym(snd(dunaev_proj(A, B))));
+
+(* 18. Binary Class Union Commutativity on Elements *)
+theorem union_comm_elements :
+  forall (A : Class). forall (B : Class). forall (x : Class).
+    ((x in A \/ x in B) -> (x in B \/ x in A))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (x : Class) =>
+        fn (h : x in A \/ x in B) =>
+          case h of
+            inl hA => inr(hA, x in B)
+          | inr hB => inl(hB, x in A);
+
+(* 19. Constructive De Morgan Law on Class Membership (Forward) *)
+theorem demorgan_not_or_elements :
+  forall (A : Class). forall (B : Class). forall (x : Class).
+    (((x in A \/ x in B) -> Bot) -> ((x in A -> Bot) /\ (x in B -> Bot)))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (x : Class) =>
+        fn (hNotOr : (x in A \/ x in B) -> Bot) =>
+          pair(
+            fn (hA : x in A) => hNotOr (inl(hA, x in B)),
+            fn (hB : x in B) => hNotOr (inr(hB, x in A))
+          );
+
+(* 20. Constructive De Morgan Law on Class Membership (Converse) *)
+theorem demorgan_not_or_converse_elements :
+  forall (A : Class). forall (B : Class). forall (x : Class).
+    (((x in A -> Bot) /\ (x in B -> Bot)) -> ((x in A \/ x in B) -> Bot))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (x : Class) =>
+        fn (hBoth : (x in A -> Bot) /\ (x in B -> Bot)) =>
+          fn (hOr : x in A \/ x in B) =>
+            case hOr of
+              inl hA => (fst(hBoth) hA)
+            | inr hB => (snd(hBoth) hB);
+
 
 
