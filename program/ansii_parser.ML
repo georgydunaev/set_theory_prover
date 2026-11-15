@@ -59,12 +59,14 @@ sig
     | TOK_IDENT of string
 
   val stripAnsi : string -> string
+  val unicodeToAnsii : string -> string
   val tokenize : string -> token list
   val tokenToString : token -> string
 
   val parseClassExpression : string -> Class.Expression
   val parseClassExpre : string -> Class.Expre
   val parseTruthExpression : string -> Truth.Expression
+  val parseTruthExpre : string -> Truth.Expre
   val parseFmExpre : string -> Fm_Expre
 
   val printAnsiiClass : Class.Expression -> string
@@ -403,7 +405,7 @@ struct
                Wait: in 03_printers.ML, every quantifier binds a SINGLE variable per 'forall'!
                And in surface notation, multiple variables without 'forall' only occur before ','! *)
             (case cur of
-               TOK_IDENT s :: tail =>
+               TOK_IDENT s :: _ =>
                  if s = "forall" orelse s = "exists" orelse s = "Top" orelse s = "Bot"
                     orelse s = "Tr" orelse s = "Hereditary" orelse s = "Powerful"
                     orelse s = "Pairful" orelse s = "Tight" orelse s = "Ind"
@@ -1034,32 +1036,177 @@ struct
           raise AnsiiParseError ("Unconsumed token after Truth.Expression: " ^ tokenToString tok)
     end
 
-  fun parseFmExpre (s: string) : Fm_Expre =
+  fun parseTruthExpre (s: string) : Truth.Expre =
     case parseTruthExpression s of
       EInject hp => hp
-    | _ => raise AnsiiParseError "Parsed Truth.Expression is a variable/meta-expression, not EInject(Fm_Expre)"
+    | _ => raise AnsiiParseError "Parsed Truth.Expression is a variable/meta-expression, not EInject(Truth.Expre)"
+
+  fun parseFmExpre (s: string) : Fm_Expre =
+    HQuote (parseTruthExpression s)
+
+  fun strReplace (pat: string) (rep: string) (s: string) : string =
+    let
+      val plen = String.size pat
+      val slen = String.size s
+      fun loop i acc =
+        if i > slen - plen then
+          String.concat (List.rev (String.substring (s, i, slen - i) :: acc))
+        else if String.substring (s, i, plen) = pat then
+          loop (i + plen) (rep :: acc)
+        else
+          loop (i + 1) (String.str (String.sub (s, i)) :: acc)
+    in
+      if plen = 0 then s else loop 0 []
+    end
+
+  fun collapseDoubleSpaces (s: string) : string =
+    if String.isSubstring "  " s then
+      collapseDoubleSpaces (strReplace "  " " " s)
+    else s
+
+  val ansiiReplacements : (string * string) list = [
+    (sIfDep, "if_dep"),
+    (sTe, "T_e"),
+    (st1, "t_1"),
+    (st2, "t_2"),
+    (sCode, "^code"),
+    (sISigma1, "ISigma_1"),
+    (sSigma1, "Sigma_1"),
+    ("\206\188_Variable", "mu_Variable"),
+    ("\206\188_Nat", "mu_Nat"),
+    ("\206\188_A", "mu_A"),
+    ("\206\188_\207\129", "mu_rho"),
+    ("\206\188^val_\207\129", "mu_val_rho"),
+    ("Val_\207\129", "Val_rho"),
+    ("\226\136\131! ", "exists! "),
+    ("\226\136\131!", "exists! "),
+    ("\226\128\148\226\134\146", " --> "),
+    ("-\226\134\146", " --> "),
+    ("\226\159\182", " --> "),
+    ("\226\135\146", " --> "),
+    ("\226\135\144", " <-- "),
+    ("\226\159\184", " <-- "),
+    ("\226\128\148\226\134\164", " <-- "),
+    ("\226\134\164-", " <-- "),
+    ("\226\134\144\226\134\146", " <--> "),
+    ("\226\159\183", " <--> "),
+    ("\226\135\148", " <--> "),
+    ("\226\134\148", " <-> "),
+    ("\226\134\146", " -> "),
+    ("\226\134\164", " <- "),
+    ("\226\134\170", "Emb"),
+    ("\240\157\159\153", "Unit"),
+    ("\240\157\159\152", "Void"),
+    ("\240\157\152\155", "Tau"),
+    ("\240\157\152\171", "Tau"),
+    ("\240\157\146\175", "Tau"),
+    ("\240\157\152\141", "Fau"),
+    ("\226\132\177", "Fau"),
+    ("\240\157\152\140", "Eau"),
+    ("\226\132\176", "Eau"),
+    ("\240\157\152\152", "Qau"),
+    ("\240\157\152\158", "W"),
+    ("\240\157\146\178", "W"),
+    ("\240\157\146\177", "V"),
+    ("\240\157\146\171", "Power"),
+    ("\240\157\155\130", "alpha"),
+    ("\240\157\155\131", "beta"),
+    ("\240\157\155\132", "gamma"),
+    ("\240\157\155\133", "delta"),
+    ("\240\157\155\151", "phi"),
+    ("\240\157\155\153", "psi"),
+    ("\240\157\155\152", "chi"),
+    ("\226\159\166", "[| "),
+    ("\226\159\167", " |]"),
+    ("\226\166\131", "{| "),
+    ("\226\166\132", " |}"),
+    ("\226\166\135", "(|| "),
+    ("\226\166\136", " ||)"),
+    ("\226\159\170", "<< "),
+    ("\226\159\171", " >>"),
+    ("\226\128\185", "<| "),
+    ("\226\128\186", " |>"),
+    ("\226\159\168", "<"),
+    ("\226\159\169", ">"),
+    ("\195\151", " * "),
+    ("\226\136\167", " /\\ "),
+    ("\226\136\168", " \\/ "),
+    ("\226\138\165", "F"),
+    ("\226\138\164", "T"),
+    ("\226\136\128 ", "forall "),
+    ("\226\136\128", "forall "),
+    ("\226\136\131 ", "exists "),
+    ("\226\136\131", "exists "),
+    (" \226\136\136 ", " in "),
+    (" \226\136\136", " in "),
+    ("\226\136\136 ", " in "),
+    ("\226\136\136", " in "),
+    (" \226\136\137 ", " notin "),
+    (" \226\136\137", " notin "),
+    ("\226\136\137 ", " notin "),
+    ("\226\136\137", " notin "),
+    ("\226\138\134", " c= "),
+    ("\226\136\133", "EmptySet"),
+    ("\226\139\131", "Union"),
+    ("\226\139\130", "Inter"),
+    ("\226\136\170", " u+ "),
+    ("\226\136\169", " n+ "),
+    ("\226\138\162", "|-"),
+    ("\226\138\166", "|-"),
+    ("\226\170\175", " =<= "),
+    ("\226\137\188", " <= "),
+    ("\226\137\186", " < "),
+    ("\226\137\161", " === "),
+    ("\226\137\160", " != "),
+    ("\206\147", "Gamma"),
+    ("\206\163 ", "Sigma"),
+    ("\206\163", "Sigma"),
+    ("\206\160 ", "Pi"),
+    ("\206\160", "Pi"),
+    ("\206\187 ", "fn"),
+    ("\206\187", "fn"),
+    ("\206\185 ", "iota "),
+    ("\206\185", "iota "),
+    ("\207\132 ", "tau "),
+    ("\207\132", "tau "),
+    ("\201\155 ", "eps "),
+    ("\201\155", "eps "),
+    ("\206\181 ", "eps "),
+    ("\206\181", "eps "),
+    ("\206\186 ", "kappa "),
+    ("\206\186", "kappa "),
+    ("\207\137", "omega"),
+    ("\207\129", "rho"),
+    ("\194\172", "~")
+  ]
+
+  fun unicodeToAnsii (s: string) : string =
+    let
+      val noAnsi = stripAnsi s
+      val replaced = List.foldl (fn ((pat, rep), acc) => strReplace pat rep acc) noAnsi ansiiReplacements
+    in
+      collapseDoubleSpaces replaced
+    end
 
   (* Colorless ANSII Printers (saving and restoring show_types & color state) *)
   fun printAnsiiClass (c: Class.Expression) : string =
     let
       val savedShowTypes = !show_types
       val _ = show_types := false
-      val _ = use_ANSII ()
       val raw = Class.Expression.dStr dStr_init c
       val _ = show_types := savedShowTypes
     in
-      stripAnsi raw
+      unicodeToAnsii raw
     end
 
   fun printAnsiiTruth (f: Truth.Expression) : string =
     let
       val savedShowTypes = !show_types
       val _ = show_types := false
-      val _ = use_ANSII ()
       val raw = Truth.Expression.dStr dStr_init f
       val _ = show_types := savedShowTypes
     in
-      stripAnsi raw
+      unicodeToAnsii raw
     end
 
   (* Alpha-equivalence checker on Class.Expression and Truth.Expression *)

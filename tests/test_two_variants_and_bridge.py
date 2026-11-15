@@ -99,6 +99,63 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
         self.assertIn("[Round-Trip V1 -> V2 Kernel Re-Verification]: PASS", out)
         self.assertIn("[PASS] Verified 22 / 22 Higher-Order Proof Programs & Bidirectional Variant 1 Bridge.", out)
 
+    def test_opaque_pkerneldef_and_grothendieck_universe_bridge(self):
+        """Issue #62: Verify PKernelDef_prf unfolding and Grothendieck Universe bidirectional bridge."""
+        v1_ml = os.path.join(V1_DIR, "MKTD1_assistant.ML")
+        proc = subprocess.run(
+            ["poly", "-q", "--use", v1_ml],
+            input=b"",
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=25,
+            check=False,
+        )
+        out = proc.stdout.decode("utf-8", errors="replace")
+        self.assertEqual(proc.returncode, 0)
+        self.assertIn("[PASS] H6_UniverseAndPKernelDefBridge", out)
+        with open(BRIDGE_ML, "r", encoding="utf-8") as f:
+            bridge_src = f.read()
+        for pred_def in (
+            "DefTransitiveClass",
+            "DefHereditaryClass",
+            "DefPowerfulClass",
+            "DefPairfulClass",
+            "DefTightClass",
+            "DefGrothendieckUniverse",
+            "universal_class_is_universe",
+        ):
+            self.assertIn(pred_def, bridge_src)
+
+    def test_strict_mktd1_mktd2_nomenclature_in_generators(self):
+        """Issue #58: Verify active SML generators use strict MKTD1 and MKTD2 taxonomy."""
+        gen_files = [
+            os.path.join(REPO_DIR, "program", "export_theory_db.ML"),
+            os.path.join(REPO_DIR, "program", "html_generator.ML"),
+            os.path.join(REPO_DIR, "program", "nbg_compiler.ML"),
+            os.path.join(REPO_DIR, "program", "newchecker.ML"),
+            os.path.join(REPO_DIR, "program", "symbol_pages.ML"),
+            BRIDGE_ML,
+        ]
+        for path in gen_files:
+            with open(path, "r", encoding="utf-8") as f:
+                content = f.read()
+            self.assertTrue(
+                "MKTD1" in content or "MKTD2" in content,
+                f"Expected explicit MKTD1/MKTD2 taxonomy in {path}",
+            )
+
+    def test_sml_certificate_and_unfolded_bundle_exporter(self):
+        """Issue #60: Verify SML exporter for Dedukti/Lambdapi proof certificates and unfolded bundle."""
+        exporter_ml = os.path.join(REPO_DIR, "program", "export_certificates_and_bundles.ML")
+        self.assertTrue(os.path.isfile(exporter_ml), f"Missing {exporter_ml}")
+        with open(exporter_ml, "rb") as f:
+            raw = f.read()
+        self.assertEqual(len([b for b in raw if b > 127]), 0)
+        text = raw.decode("ascii")
+        self.assertIn("AUTO-GENERATED FILE", text)
+        self.assertIn("nbg_propositions_as_types.lp", text)
+        self.assertIn("obelisk_unfolded.ML", text)
+
 
 if __name__ == "__main__":
     unittest.main()

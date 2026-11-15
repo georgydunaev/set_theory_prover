@@ -9,6 +9,7 @@ of the Standard ML modules:
 """
 
 import os
+import subprocess
 import unittest
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -63,6 +64,49 @@ class TestSMLModules(unittest.TestCase):
         self.assertIn("proofUncurry", content)
         self.assertIn("proofDoubleNegIntro", content)
         self.assertIn("proofExFalso", content)
+
+    def test_polyc_modular_newchecker_slices(self):
+        """Issue #61: Verify standalone polyc test harness for modular newchecker slices A..D."""
+        runner = os.path.join(REPO_DIR, "scripts", "run_polyc_slice_tests.sh")
+        self.assertTrue(os.path.isfile(runner), f"Missing runner script: {runner}")
+        slices_dir = os.path.join(REPO_DIR, "tests", "sml_slices")
+        for fname in (
+            "slice_a_ast.ML",
+            "slice_b_subst.ML",
+            "slice_c_definitions.ML",
+            "slice_d_rules_tactics.ML",
+        ):
+            fpath = os.path.join(slices_dir, fname)
+            self.assertTrue(os.path.isfile(fpath), f"Missing slice entrypoint: {fpath}")
+            with open(fpath, "rb") as f:
+                raw = f.read()
+            self.assertEqual(
+                len([b for b in raw if b > 127]),
+                0,
+                f"Non-ASCII bytes found in {fname}",
+            )
+
+        proc = subprocess.run(
+            ["bash", runner],
+            cwd=REPO_DIR,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=90,
+            check=False,
+        )
+        out = proc.stdout.decode("utf-8", errors="replace")
+        err = proc.stderr.decode("utf-8", errors="replace")
+        self.assertEqual(
+            proc.returncode,
+            0,
+            f"polyc modular slice test runner failed:\nSTDOUT:\n{out}\nSTDERR:\n{err}",
+        )
+        self.assertIn("[SLICE_A ALL TESTS PASSED]", out)
+        self.assertIn("[SLICE_B ALL TESTS PASSED]", out)
+        self.assertIn("[SLICE_C ALL TESTS PASSED]", out)
+        self.assertIn("[SLICE_D ALL TESTS PASSED]", out)
+        self.assertIn("[ALL POLYC MODULAR SLICE TESTS PASSED]", out)
+
 
 if __name__ == "__main__":
     unittest.main()

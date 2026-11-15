@@ -1,7 +1,7 @@
 {
-  "scanned_files": 119,
-  "total_top_level_bindings": 2273,
-  "total_theorem_bindings": 343,
+  "scanned_files": 121,
+  "total_top_level_bindings": 2321,
+  "total_theorem_bindings": 354,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -40,140 +40,140 @@
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofRussellClassNotSet",
-      "line": 1969,
+      "line": 2108,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofEmptyClassNoElements",
-      "line": 1995,
+      "line": 2134,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofEmptySetSubclass",
-      "line": 2002,
+      "line": 2141,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofUniversalClassChar",
-      "line": 2015,
+      "line": 2154,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofBinInterComm",
-      "line": 2031,
+      "line": 2170,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofBinUnionComm",
-      "line": 2056,
+      "line": 2195,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofEqSym",
-      "line": 2083,
+      "line": 2222,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofEqTrans",
-      "line": 2096,
+      "line": 2235,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofQuantifierSwap",
-      "line": 2110,
+      "line": 2249,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofDunaevPairProjections",
-      "line": 2130,
-      "is_theorem": true
-    },
-    {
-      "file": "program/nbg_compiler.ML",
-      "structure": "NBGCompiler",
-      "name": "proofCantorDiagonal",
-      "line": 2140,
-      "is_theorem": true
-    },
-    {
-      "file": "program/nbg_compiler.ML",
-      "structure": "NBGCompiler",
-      "name": "proofSelfInSingleton",
-      "line": 2171,
-      "is_theorem": true
-    },
-    {
-      "file": "program/nbg_compiler.ML",
-      "structure": "NBGCompiler",
-      "name": "proofSelfInSucc",
-      "line": 2183,
-      "is_theorem": true
-    },
-    {
-      "file": "program/nbg_compiler.ML",
-      "structure": "NBGCompiler",
-      "name": "proofSubSucc",
-      "line": 2196,
-      "is_theorem": true
-    },
-    {
-      "file": "program/nbg_compiler.ML",
-      "structure": "NBGCompiler",
-      "name": "proofRussellProper",
-      "line": 2212,
-      "is_theorem": true
-    },
-    {
-      "file": "program/nbg_compiler.ML",
-      "structure": "NBGCompiler",
-      "name": "proofSubclassAntisym",
-      "line": 2247,
-      "is_theorem": true
-    },
-    {
-      "file": "program/nbg_compiler.ML",
-      "structure": "NBGCompiler",
-      "name": "proofEmptySetUnique",
       "line": 2269,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
+      "name": "proofCantorDiagonal",
+      "line": 2279,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_compiler.ML",
+      "structure": "NBGCompiler",
+      "name": "proofSelfInSingleton",
+      "line": 2310,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_compiler.ML",
+      "structure": "NBGCompiler",
+      "name": "proofSelfInSucc",
+      "line": 2322,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_compiler.ML",
+      "structure": "NBGCompiler",
+      "name": "proofSubSucc",
+      "line": 2335,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_compiler.ML",
+      "structure": "NBGCompiler",
+      "name": "proofRussellProper",
+      "line": 2351,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_compiler.ML",
+      "structure": "NBGCompiler",
+      "name": "proofSubclassAntisym",
+      "line": 2386,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_compiler.ML",
+      "structure": "NBGCompiler",
+      "name": "proofEmptySetUnique",
+      "line": 2408,
+      "is_theorem": true
+    },
+    {
+      "file": "program/nbg_compiler.ML",
+      "structure": "NBGCompiler",
       "name": "proofBinInterSubLeft",
-      "line": 2292,
+      "line": 2431,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofBinInterSubRight",
-      "line": 2308,
+      "line": 2447,
       "is_theorem": true
     },
     {
       "file": "program/nbg_compiler.ML",
       "structure": "NBGCompiler",
       "name": "proofBinUnionSubLeft",
-      "line": 2324,
+      "line": 2463,
       "is_theorem": true
     },
     {
@@ -1664,21 +1664,98 @@
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "thmRussellClosedAnatomy",
-      "line": 1084,
+      "line": 1146,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDunaevPairInjectivity",
-      "line": 1104,
+      "line": 1166,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofMKImpredicativeBigInter",
-      "line": 1146,
+      "line": 1208,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofDefTransitiveClass",
+      "line": 1435,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofDefHereditaryClass",
+      "line": 1443,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofDefPowerfulClass",
+      "line": 1457,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofDefPairfulClass",
+      "line": 1467,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofDefTightClass",
+      "line": 1481,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofDefGrothendieckUniverse",
+      "line": 1496,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofUnivIsTransitive",
+      "line": 1521,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofUnivIsPowerful",
+      "line": 1540,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofUnivIsPairful",
+      "line": 1557,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofOmegaInUniv",
+      "line": 1577,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofUniversalClassIsUniverse",
+      "line": 1589,
       "is_theorem": true
     },
     {
