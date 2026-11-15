@@ -1753,7 +1753,118 @@ struct
               EApp (ETApp (ETApp (ESnd (EVar "hLip"), FVar "F"), FVar "G"), EFst (EVar "hLip")))
           end)))
 
-  (* All 50 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
+  (* Dunaev Pair Left Distributivity of Union over Product Membership (thm_131):
+     forall (x:Class) (y:Class) (A:Class) (B:Class) (C:Class),
+       ((x in A \/ x in B) /\ y in C) ->
+       ((x in A /\ y in C) \/ (x in B /\ y in C)) *)
+  val proofDunaevPairUnionLeftDistributivity : Expr =
+    ETLam ("x", ClassSort,
+      ETLam ("y", ClassSort,
+        ETLam ("A", ClassSort,
+          ETLam ("B", ClassSort,
+            ETLam ("C", ClassSort,
+              let
+                val xA = TIn (FVar "x", FVar "A")
+                val xB = TIn (FVar "x", FVar "B")
+                val yC = TIn (FVar "y", FVar "C")
+                val lhs = TProd (TSum (xA, xB), yC)
+                val lBranch = TProd (xA, yC)
+                val rBranch = TProd (xB, yC)
+              in
+                ELam ("h", lhs,
+                  ECase (EFst (EVar "h"),
+                    "hxA", EInl (EPair (EVar "hxA", ESnd (EVar "h")), rBranch),
+                    "hxB", EInr (EPair (EVar "hxB", ESnd (EVar "h")), lBranch)))
+              end)))))
+
+  (* Dunaev Pair Right Distributivity of Union over Product Membership (thm_132):
+     forall (x:Class) (y:Class) (A:Class) (B:Class) (C:Class),
+       (x in A /\ (y in B \/ y in C)) ->
+       ((x in A /\ y in B) \/ (x in A /\ y in C)) *)
+  val proofDunaevPairUnionRightDistributivity : Expr =
+    ETLam ("x", ClassSort,
+      ETLam ("y", ClassSort,
+        ETLam ("A", ClassSort,
+          ETLam ("B", ClassSort,
+            ETLam ("C", ClassSort,
+              let
+                val xA = TIn (FVar "x", FVar "A")
+                val yB = TIn (FVar "y", FVar "B")
+                val yC = TIn (FVar "y", FVar "C")
+                val lhs = TProd (xA, TSum (yB, yC))
+                val lBranch = TProd (xA, yB)
+                val rBranch = TProd (xA, yC)
+              in
+                ELam ("h", lhs,
+                  ECase (ESnd (EVar "h"),
+                    "hyB", EInl (EPair (EFst (EVar "h"), EVar "hyB"), rBranch),
+                    "hyC", EInr (EPair (EFst (EVar "h"), EVar "hyC"), lBranch)))
+              end)))))
+
+  (* Dunaev Pair Intersection Factoring across Coordinates (thm_133):
+     forall (x:Class) (y:Class) (A:Class) (B:Class) (C:Class) (D:Class),
+       ((x in A /\ y in C) /\ (x in B /\ y in D)) ->
+       ((x in A /\ x in B) /\ (y in C /\ y in D)) *)
+  val proofDunaevPairIntersectionFactoring : Expr =
+    ETLam ("x", ClassSort,
+      ETLam ("y", ClassSort,
+        ETLam ("A", ClassSort,
+          ETLam ("B", ClassSort,
+            ETLam ("C", ClassSort,
+              ETLam ("D", ClassSort,
+                let
+                  val xA = TIn (FVar "x", FVar "A")
+                  val yC = TIn (FVar "y", FVar "C")
+                  val xB = TIn (FVar "x", FVar "B")
+                  val yD = TIn (FVar "y", FVar "D")
+                in
+                  ELam ("h", TProd (TProd (xA, yC), TProd (xB, yD)),
+                    EPair (
+                      EPair (EFst (EFst (EVar "h")), EFst (ESnd (EVar "h"))),
+                      EPair (ESnd (EFst (EVar "h")), ESnd (ESnd (EVar "h")))))
+                end))))))
+
+  (* Class Difference and Intersection Union Absorption (thm_134):
+     forall (x:Class) (A:Class) (B:Class),
+       ((x in A /\ (x in B -> Bot)) \/ (x in A /\ x in B)) ->
+       x in A *)
+  val proofClassDifferenceUnionAbsorption : Expr =
+    ETLam ("x", ClassSort,
+      ETLam ("A", ClassSort,
+        ETLam ("B", ClassSort,
+          let
+            val xA = TIn (FVar "x", FVar "A")
+            val xB = TIn (FVar "x", FVar "B")
+            val notXB = TArrow (xB, TBottom)
+            val lhs = TSum (TProd (xA, notXB), TProd (xA, xB))
+          in
+            ELam ("h", lhs,
+              ECase (EVar "h",
+                "hDiff", EFst (EVar "hDiff"),
+                "hInter", EFst (EVar "hInter")))
+          end)))
+
+  (* Universal Biconditional Distribution to Conjunction of Universals (thm_135):
+     forall (A:Class) (B:Class),
+       (forall (X:Class), (X in A -> X in B) /\ (X in B -> X in A)) ->
+       ((forall (X:Class), X in A -> X in B) /\ (forall (X:Class), X in B -> X in A)) *)
+  val proofForallBiconditionalToConjunctionOfForall : Expr =
+    ETLam ("A", ClassSort,
+      ETLam ("B", ClassSort,
+        let
+          val xA = TIn (FVar "X", FVar "A")
+          val xB = TIn (FVar "X", FVar "B")
+          val ab = TArrow (xA, xB)
+          val ba = TArrow (xB, xA)
+          val allIff = TPi ("X", ClassSort, TProd (ab, ba))
+        in
+          ELam ("hIff", allIff,
+            EPair (
+              ETLam ("X", ClassSort, EFst (ETApp (EVar "hIff", FVar "X"))),
+              ETLam ("X", ClassSort, ESnd (ETApp (EVar "hIff", FVar "X")))))
+        end))
+
+  (* All 55 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -1805,7 +1916,12 @@ struct
       translateExprV2ToV1Anatomy "yoneda_roundtrip_id" NBG_Predicative [] proofYonedaRoundtripId,
       translateExprV2ToV1Anatomy "kan_extension_adjunction_unit" NBG_Predicative [] proofKanExtensionAdjunctionUnit,
       translateExprV2ToV1Anatomy "schrodinger_feynman_kac_positivity" NBG_Predicative [] proofSchrodingerFeynmanKacPositivity,
-      translateExprV2ToV1Anatomy "lipschitz_regularity_composition" MK_Impredicative [] proofLipschitzRegularityComposition
+      translateExprV2ToV1Anatomy "lipschitz_regularity_composition" MK_Impredicative [] proofLipschitzRegularityComposition,
+      translateExprV2ToV1Anatomy "dunaev_pair_union_left_distributivity" NBG_Predicative [] proofDunaevPairUnionLeftDistributivity,
+      translateExprV2ToV1Anatomy "dunaev_pair_union_right_distributivity" NBG_Predicative [] proofDunaevPairUnionRightDistributivity,
+      translateExprV2ToV1Anatomy "dunaev_pair_intersection_factoring" NBG_Predicative [] proofDunaevPairIntersectionFactoring,
+      translateExprV2ToV1Anatomy "class_difference_union_absorption" NBG_Predicative [] proofClassDifferenceUnionAbsorption,
+      translateExprV2ToV1Anatomy "forall_biconditional_to_conjunction_of_forall" MK_Impredicative [] proofForallBiconditionalToConjunctionOfForall
     ]
 
   (* ========================================================================= *)

@@ -3149,7 +3149,200 @@ struct
             end)))
   }
 
-  (* Complete Table of All 130 Theorem Records *)
+  (* 131. Dunaev Pair Left Distributivity of Union over Product Membership:
+          forall x y X Y Z.
+            ((x in X \/ x in Y) /\ y in Z) ->
+            ((x in X /\ y in Z) \/ (x in Y /\ y in Z)) *)
+  val thm_131_dunaev_pair_union_left_distributivity : TheoremRecord = {
+    id = 131,
+    name = "thm_dunaev_pair_union_left_distributivity",
+    statement =
+      Forall "x" TClass (
+        Forall "y" TClass (
+          Forall "X" TClass (
+            Forall "Y" TClass (
+              Forall "Z" TClass (
+                let
+                  val xX = In (Var "x") (Var "X")
+                  val xY = In (Var "x") (Var "Y")
+                  val yZ = In (Var "y") (Var "Z")
+                in
+                  Impl (And (Or xX xY) yZ)
+                       (Or (And xX yZ) (And xY yZ))
+                end))))),
+    proofProgram =
+      Lam ("x", TClass,
+        Lam ("y", TClass,
+          Lam ("X", TClass,
+            Lam ("Y", TClass,
+              Lam ("Z", TClass,
+                let
+                  val xX = In (Var "x") (Var "X")
+                  val xY = In (Var "x") (Var "Y")
+                  val yZ = In (Var "y") (Var "Z")
+                in
+                  Lam ("h", And (Or xX xY) yZ,
+                    Lam ("C", TProp,
+                      Lam ("fL", Impl (And xX yZ) (Var "C"),
+                        Lam ("fR", Impl (And xY yZ) (Var "C"),
+                          App (App (App (Fst (Var "h"), Var "C"),
+                                    Lam ("hxX", xX, App (Var "fL", Pair (Var "hxX", Snd (Var "h"))))),
+                               Lam ("hxY", xY, App (Var "fR", Pair (Var "hxY", Snd (Var "h")))))))))
+                end)))))
+  }
+
+  (* 132. Dunaev Pair Right Distributivity of Union over Product Membership:
+          forall x y X Y Z.
+            (x in X /\ (y in Y \/ y in Z)) ->
+            ((x in X /\ y in Y) \/ (x in X /\ y in Z)) *)
+  val thm_132_dunaev_pair_union_right_distributivity : TheoremRecord = {
+    id = 132,
+    name = "thm_dunaev_pair_union_right_distributivity",
+    statement =
+      Forall "x" TClass (
+        Forall "y" TClass (
+          Forall "X" TClass (
+            Forall "Y" TClass (
+              Forall "Z" TClass (
+                let
+                  val xX = In (Var "x") (Var "X")
+                  val yY = In (Var "y") (Var "Y")
+                  val yZ = In (Var "y") (Var "Z")
+                in
+                  Impl (And xX (Or yY yZ))
+                       (Or (And xX yY) (And xX yZ))
+                end))))),
+    proofProgram =
+      Lam ("x", TClass,
+        Lam ("y", TClass,
+          Lam ("X", TClass,
+            Lam ("Y", TClass,
+              Lam ("Z", TClass,
+                let
+                  val xX = In (Var "x") (Var "X")
+                  val yY = In (Var "y") (Var "Y")
+                  val yZ = In (Var "y") (Var "Z")
+                in
+                  Lam ("h", And xX (Or yY yZ),
+                    Lam ("C", TProp,
+                      Lam ("fL", Impl (And xX yY) (Var "C"),
+                        Lam ("fR", Impl (And xX yZ) (Var "C"),
+                          App (App (App (Snd (Var "h"), Var "C"),
+                                    Lam ("hyY", yY, App (Var "fL", Pair (Fst (Var "h"), Var "hyY")))),
+                               Lam ("hyZ", yZ, App (Var "fR", Pair (Fst (Var "h"), Var "hyZ"))))))))
+                end)))))
+  }
+
+  (* 133. Dunaev Pair Intersection Factoring across Coordinates:
+          forall x y A B C D.
+            ((x in A /\ y in C) /\ (x in B /\ y in D)) ->
+            ((x in A /\ x in B) /\ (y in C /\ y in D)) *)
+  val thm_133_dunaev_pair_intersection_factoring : TheoremRecord = {
+    id = 133,
+    name = "thm_dunaev_pair_intersection_factoring",
+    statement =
+      Forall "x" TClass (
+        Forall "y" TClass (
+          Forall "A" TClass (
+            Forall "B" TClass (
+              Forall "C" TClass (
+                Forall "D" TClass (
+                  let
+                    val xA = In (Var "x") (Var "A")
+                    val yC = In (Var "y") (Var "C")
+                    val xB = In (Var "x") (Var "B")
+                    val yD = In (Var "y") (Var "D")
+                  in
+                    Impl (And (And xA yC) (And xB yD))
+                         (And (And xA xB) (And yC yD))
+                  end)))))),
+    proofProgram =
+      Lam ("x", TClass,
+        Lam ("y", TClass,
+          Lam ("A", TClass,
+            Lam ("B", TClass,
+              Lam ("C", TClass,
+                Lam ("D", TClass,
+                  let
+                    val xA = In (Var "x") (Var "A")
+                    val yC = In (Var "y") (Var "C")
+                    val xB = In (Var "x") (Var "B")
+                    val yD = In (Var "y") (Var "D")
+                  in
+                    Lam ("h", And (And xA yC) (And xB yD),
+                      Pair (
+                        Pair (Fst (Fst (Var "h")), Fst (Snd (Var "h"))),
+                        Pair (Snd (Fst (Var "h")), Snd (Snd (Var "h")))))
+                  end))))))
+  }
+
+  (* 134. Class Difference and Intersection Union Absorption:
+          forall x A B.
+            ((x in A /\ (x in B -> False)) \/ (x in A /\ x in B)) ->
+            x in A *)
+  val thm_134_class_difference_union_absorption : TheoremRecord = {
+    id = 134,
+    name = "thm_class_difference_union_absorption",
+    statement =
+      Forall "x" TClass (
+        Forall "A" TClass (
+          Forall "B" TClass (
+            let
+              val xA = In (Var "x") (Var "A")
+              val xB = In (Var "x") (Var "B")
+              val notXB = Impl xB (Const "False")
+            in
+              Impl (Or (And xA notXB) (And xA xB))
+                   xA
+            end))),
+    proofProgram =
+      Lam ("x", TClass,
+        Lam ("A", TClass,
+          Lam ("B", TClass,
+            let
+              val xA = In (Var "x") (Var "A")
+              val xB = In (Var "x") (Var "B")
+              val notXB = Impl xB (Const "False")
+            in
+              Lam ("hOr", Or (And xA notXB) (And xA xB),
+                App (App (App (Var "hOr", xA),
+                          Lam ("hDiff", And xA notXB, Fst (Var "hDiff"))),
+                     Lam ("hInter", And xA xB, Fst (Var "hInter"))))
+            end)))
+  }
+
+  (* 135. Universal Biconditional Distribution to Conjunction of Universals:
+          forall A B.
+            (forall X. (X in A -> X in B) /\ (X in B -> X in A)) ->
+            ((forall X. X in A -> X in B) /\ (forall X. X in B -> X in A)) *)
+  val thm_135_forall_biconditional_to_conjunction_of_forall : TheoremRecord = {
+    id = 135,
+    name = "thm_forall_biconditional_to_conjunction_of_forall",
+    statement =
+      Forall "A" TClass (
+        Forall "B" TClass (
+          let
+            val ab = Impl (In (Var "X") (Var "A")) (In (Var "X") (Var "B"))
+            val ba = Impl (In (Var "X") (Var "B")) (In (Var "X") (Var "A"))
+          in
+            Impl (Forall "X" TClass (And ab ba))
+                 (And (Forall "X" TClass ab) (Forall "X" TClass ba))
+          end)),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("B", TClass,
+          let
+            val ab = Impl (In (Var "X") (Var "A")) (In (Var "X") (Var "B"))
+            val ba = Impl (In (Var "X") (Var "B")) (In (Var "X") (Var "A"))
+          in
+            Lam ("hIff", Forall "X" TClass (And ab ba),
+              Pair (
+                Lam ("X", TClass, Fst (App (Var "hIff", Var "X"))),
+                Lam ("X", TClass, Snd (App (Var "hIff", Var "X")))))
+          end))
+  }
+
+  (* Complete Table of All 135 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -3280,7 +3473,12 @@ struct
     thm_127_yoneda_roundtrip_id,
     thm_128_kan_extension_adjunction_unit,
     thm_129_schrodinger_feynman_kac_positivity,
-    thm_130_lipschitz_regularity_composition
+    thm_130_lipschitz_regularity_composition,
+    thm_131_dunaev_pair_union_left_distributivity,
+    thm_132_dunaev_pair_union_right_distributivity,
+    thm_133_dunaev_pair_intersection_factoring,
+    thm_134_class_difference_union_absorption,
+    thm_135_forall_biconditional_to_conjunction_of_forall
   ]
 
   (* Verification Result Datatype *)

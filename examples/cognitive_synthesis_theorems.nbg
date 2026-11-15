@@ -519,6 +519,64 @@ theorem double_neg_intro_membership :
         fn (nhx : x in A -> Bot) =>
           (nhx hx);
 
+(* 41. Dunaev Pair Left Distributivity of Union over Product Membership *)
+theorem dunaev_pair_union_left_dist :
+  forall (A : Class). forall (B : Class). forall (C : Class). forall (x : Class). forall (y : Class).
+    (((x in A \/ x in B) /\ y in C) -> ((x in A /\ y in C) \/ (x in B /\ y in C)))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (C : Class) =>
+        Lam (x : Class) =>
+          Lam (y : Class) =>
+            fn (h : (x in A \/ x in B) /\ y in C) =>
+              case fst(h) of
+                inl hxA => inl(pair(hxA, snd(h)), (x in B /\ y in C))
+              | inr hxB => inr(pair(hxB, snd(h)), (x in A /\ y in C));
+
+(* 42. Dunaev Pair Right Distributivity of Union over Product Membership *)
+theorem dunaev_pair_union_right_dist :
+  forall (A : Class). forall (B : Class). forall (C : Class). forall (x : Class). forall (y : Class).
+    ((x in A /\ (y in B \/ y in C)) -> ((x in A /\ y in B) \/ (x in A /\ y in C)))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (C : Class) =>
+        Lam (x : Class) =>
+          Lam (y : Class) =>
+            fn (h : x in A /\ (y in B \/ y in C)) =>
+              case snd(h) of
+                inl hyB => inl(pair(fst(h), hyB), (x in A /\ y in C))
+              | inr hyC => inr(pair(fst(h), hyC), (x in A /\ y in B));
+
+(* 43. Dunaev Pair Intersection Factoring across Coordinates *)
+theorem dunaev_pair_inter_factor :
+  forall (A : Class). forall (B : Class). forall (C : Class). forall (D : Class). forall (x : Class). forall (y : Class).
+    (((x in A /\ y in C) /\ (x in B /\ y in D)) -> ((x in A /\ x in B) /\ (y in C /\ y in D)))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (C : Class) =>
+        Lam (D : Class) =>
+          Lam (x : Class) =>
+            Lam (y : Class) =>
+              fn (h : (x in A /\ y in C) /\ (x in B /\ y in D)) =>
+                pair(pair(fst(fst(h)), fst(snd(h))), pair(snd(fst(h)), snd(snd(h))));
+
+(* 44. Class Difference and Intersection Union Absorption *)
+theorem class_diff_union_absorb :
+  forall (A : Class). forall (B : Class). forall (x : Class).
+    (((x in A /\ (x in B -> Bot)) \/ (x in A /\ x in B)) -> x in A)
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (x : Class) =>
+        fn (h : (x in A /\ (x in B -> Bot)) \/ (x in A /\ x in B)) =>
+          case h of
+            inl hDiff => fst(hDiff)
+          | inr hInter => fst(hInter);
+
+
 
 
 
