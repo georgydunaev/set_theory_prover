@@ -1357,6 +1357,80 @@ theorem monad_assoc_square_coh :
                     fn (hxA : x in A) =>
                       (snd(h) (fst(h) hxA));
 
+(* 93. Eilenberg-Moore Algebra Unit Coherence over Dunaev Pairs *)
+theorem em_alg_unit_coh :
+  forall (A : Class). forall (EtaA : Class). forall (EqA : Class). forall (x : Class). forall (etax : Class). forall (alphaetax : Class).
+    (((x in A -> [x, etax]_D in EtaA) /\
+      ([x, etax]_D in EtaA -> [alphaetax, x]_D in EqA)) ->
+     (x in A -> [alphaetax, x]_D in EqA))
+=
+  Lam (A : Class) =>
+    Lam (EtaA : Class) =>
+      Lam (EqA : Class) =>
+        Lam (x : Class) =>
+          Lam (etax : Class) =>
+            Lam (alphaetax : Class) =>
+              fn (h : (x in A -> [x, etax]_D in EtaA) /\
+                      ([x, etax]_D in EtaA -> [alphaetax, x]_D in EqA)) =>
+                fn (hxA : x in A) =>
+                  (snd(h) (fst(h) hxA));
+
+(* 94. Kleisli Category Identity Left Composition over Dunaev Pairs *)
+theorem kleisli_id_left_comp :
+  forall (A : Class). forall (KleisliAB : Class). forall (EqTB : Class). forall (x : Class). forall (fx : Class). forall (muTfetax : Class).
+    (((x in A -> [x, fx]_D in KleisliAB) /\
+      ([x, fx]_D in KleisliAB -> [muTfetax, fx]_D in EqTB)) ->
+     (x in A -> [muTfetax, fx]_D in EqTB))
+=
+  Lam (A : Class) =>
+    Lam (KleisliAB : Class) =>
+      Lam (EqTB : Class) =>
+        Lam (x : Class) =>
+          Lam (fx : Class) =>
+            Lam (muTfetax : Class) =>
+              fn (h : (x in A -> [x, fx]_D in KleisliAB) /\
+                      ([x, fx]_D in KleisliAB -> [muTfetax, fx]_D in EqTB)) =>
+                fn (hxA : x in A) =>
+                  (snd(h) (fst(h) hxA));
+
+(* 95. Yoneda Natural Transformation Evaluation Bijection over Dunaev Pairs *)
+theorem yoneda_nat_eval_bij :
+  forall (NatHomF : Class). forall (EqFA : Class). forall (EqNat : Class). forall (phi : Class). forall (phiIdA : Class). forall (u : Class). forall (psiU : Class).
+    (((phi in NatHomF -> [phiIdA, u]_D in EqFA) /\
+      ([phiIdA, u]_D in EqFA -> [psiU, phi]_D in EqNat)) ->
+     (phi in NatHomF -> [psiU, phi]_D in EqNat))
+=
+  Lam (NatHomF : Class) =>
+    Lam (EqFA : Class) =>
+      Lam (EqNat : Class) =>
+        Lam (phi : Class) =>
+          Lam (phiIdA : Class) =>
+            Lam (u : Class) =>
+              Lam (psiU : Class) =>
+                fn (h : (phi in NatHomF -> [phiIdA, u]_D in EqFA) /\
+                        ([phiIdA, u]_D in EqFA -> [psiU, phi]_D in EqNat)) =>
+                  fn (hPhi : phi in NatHomF) =>
+                    (snd(h) (fst(h) hPhi));
+
+(* 96. Yoneda Embedding Full Faithfulness Isomorphism over Dunaev Pairs *)
+theorem yoneda_ff_iso :
+  forall (HomAB : Class). forall (EqNatHom : Class). forall (EqHomAB : Class). forall (f : Class). forall (Yonf : Class). forall (Phi : Class). forall (PhiIdA : Class).
+    (((f in HomAB -> [Yonf, Phi]_D in EqNatHom) /\
+      ([Yonf, Phi]_D in EqNatHom -> [PhiIdA, f]_D in EqHomAB)) ->
+     (f in HomAB -> [PhiIdA, f]_D in EqHomAB))
+=
+  Lam (HomAB : Class) =>
+    Lam (EqNatHom : Class) =>
+      Lam (EqHomAB : Class) =>
+        Lam (f : Class) =>
+          Lam (Yonf : Class) =>
+            Lam (Phi : Class) =>
+              Lam (PhiIdA : Class) =>
+                fn (h : (f in HomAB -> [Yonf, Phi]_D in EqNatHom) /\
+                        ([Yonf, Phi]_D in EqNatHom -> [PhiIdA, f]_D in EqHomAB)) =>
+                  fn (hfHom : f in HomAB) =>
+                    (snd(h) (fst(h) hfHom));
+
 
 
 

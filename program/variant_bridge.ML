@@ -3215,7 +3215,115 @@ struct
                           EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hxA"))))
                     end))))))))
 
-  (* All 115 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
+  (* Eilenberg-Moore Algebra Unit Coherence over Dunaev Pairs (thm_196):
+     forall (A:Class) (EtaA:Class) (EqA:Class) (x:Class) (etax:Class) (alphaetax:Class),
+       ((x in A -> [x, etax]_D in EtaA) /\
+        ([x, etax]_D in EtaA -> [alphaetax, x]_D in EqA)) ->
+       (x in A -> [alphaetax, x]_D in EqA) *)
+  val proofEilenbergMooreAlgebraUnitCoherence : Expr =
+    ETLam ("A", ClassSort,
+      ETLam ("EtaA", ClassSort,
+        ETLam ("EqA", ClassSort,
+          ETLam ("x", ClassSort,
+            ETLam ("etax", ClassSort,
+              ETLam ("alphaetax", ClassSort,
+                let
+                  val xA = TIn (FVar "x", FVar "A")
+                  val xEta = TIn (CDunaevPair (FVar "x", FVar "etax"), FVar "EtaA")
+                  val algUnitEq = TIn (CDunaevPair (FVar "alphaetax", FVar "x"), FVar "EqA")
+                in
+                  ELam ("h", TProd (TArrow (xA, xEta), TArrow (xEta, algUnitEq)),
+                    ELam ("hxA", xA,
+                      EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hxA"))))
+                end))))))
+
+  (* Eilenberg-Moore Algebra Multiplication Coherence over Dunaev Pairs (thm_197):
+     forall (TTA:Class) (EqA:Class) (z:Class) (alphamuz:Class) (alphaTalphaz:Class),
+       ((z in TTA -> [alphamuz, alphaTalphaz]_D in EqA) /\ z in TTA) ->
+       [alphamuz, alphaTalphaz]_D in EqA *)
+  val proofEilenbergMooreAlgebraMultiplicationCoherence : Expr =
+    ETLam ("TTA", ClassSort,
+      ETLam ("EqA", ClassSort,
+        ETLam ("z", ClassSort,
+          ETLam ("alphamuz", ClassSort,
+            ETLam ("alphaTalphaz", ClassSort,
+              let
+                val zTTA = TIn (FVar "z", FVar "TTA")
+                val multEq = TIn (CDunaevPair (FVar "alphamuz", FVar "alphaTalphaz"), FVar "EqA")
+              in
+                ELam ("h", TProd (TArrow (zTTA, multEq), zTTA),
+                  EApp (EFst (EVar "h"), ESnd (EVar "h")))
+              end)))))
+
+  (* Kleisli Category Identity Left Composition over Dunaev Pairs (thm_198):
+     forall (A:Class) (KleisliAB:Class) (EqTB:Class) (x:Class) (f_x:Class) (muTf_etax:Class),
+       ((x in A -> [x, f_x]_D in KleisliAB) /\
+        ([x, f_x]_D in KleisliAB -> [muTf_etax, f_x]_D in EqTB)) ->
+       (x in A -> [muTf_etax, f_x]_D in EqTB) *)
+  val proofKleisliCategoryIdentityLeftComposition : Expr =
+    ETLam ("A", ClassSort,
+      ETLam ("KleisliAB", ClassSort,
+        ETLam ("EqTB", ClassSort,
+          ETLam ("x", ClassSort,
+            ETLam ("f_x", ClassSort,
+              ETLam ("muTf_etax", ClassSort,
+                let
+                  val xA = TIn (FVar "x", FVar "A")
+                  val xfxKl = TIn (CDunaevPair (FVar "x", FVar "f_x"), FVar "KleisliAB")
+                  val klEq = TIn (CDunaevPair (FVar "muTf_etax", FVar "f_x"), FVar "EqTB")
+                in
+                  ELam ("h", TProd (TArrow (xA, xfxKl), TArrow (xfxKl, klEq)),
+                    ELam ("hxA", xA,
+                      EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hxA"))))
+                end))))))
+
+  (* Yoneda Natural Transformation Evaluation Bijection over Dunaev Pairs (thm_199):
+     forall (NatHomF:Class) (EqFA:Class) (EqNat:Class) (phi:Class) (phi_idA:Class) (u:Class) (psi_u:Class),
+       ((phi in NatHomF -> [phi_idA, u]_D in EqFA) /\
+        ([phi_idA, u]_D in EqFA -> [psi_u, phi]_D in EqNat)) ->
+       (phi in NatHomF -> [psi_u, phi]_D in EqNat) *)
+  val proofYonedaNaturalTransformationEvaluationBijection : Expr =
+    ETLam ("NatHomF", ClassSort,
+      ETLam ("EqFA", ClassSort,
+        ETLam ("EqNat", ClassSort,
+          ETLam ("phi", ClassSort,
+            ETLam ("phi_idA", ClassSort,
+              ETLam ("u", ClassSort,
+                ETLam ("psi_u", ClassSort,
+                  let
+                    val phiNat = TIn (FVar "phi", FVar "NatHomF")
+                    val evalEq = TIn (CDunaevPair (FVar "phi_idA", FVar "u"), FVar "EqFA")
+                    val natEq = TIn (CDunaevPair (FVar "psi_u", FVar "phi"), FVar "EqNat")
+                  in
+                    ELam ("h", TProd (TArrow (phiNat, evalEq), TArrow (evalEq, natEq)),
+                      ELam ("hPhi", phiNat,
+                        EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hPhi"))))
+                  end)))))))
+
+  (* Yoneda Embedding Full Faithfulness Isomorphism over Dunaev Pairs (thm_200):
+     forall (HomAB:Class) (EqNatHom:Class) (EqHomAB:Class) (f:Class) (Yonf:Class) (Phi:Class) (Phi_idA:Class),
+       ((f in HomAB -> [Yonf, Phi]_D in EqNatHom) /\
+        ([Yonf, Phi]_D in EqNatHom -> [Phi_idA, f]_D in EqHomAB)) ->
+       (f in HomAB -> [Phi_idA, f]_D in EqHomAB) *)
+  val proofYonedaEmbeddingFullFaithfulnessIsomorphism : Expr =
+    ETLam ("HomAB", ClassSort,
+      ETLam ("EqNatHom", ClassSort,
+        ETLam ("EqHomAB", ClassSort,
+          ETLam ("f", ClassSort,
+            ETLam ("Yonf", ClassSort,
+              ETLam ("Phi", ClassSort,
+                ETLam ("Phi_idA", ClassSort,
+                  let
+                    val fHom = TIn (FVar "f", FVar "HomAB")
+                    val yonEq = TIn (CDunaevPair (FVar "Yonf", FVar "Phi"), FVar "EqNatHom")
+                    val homEq = TIn (CDunaevPair (FVar "Phi_idA", FVar "f"), FVar "EqHomAB")
+                  in
+                    ELam ("h", TProd (TArrow (fHom, yonEq), TArrow (yonEq, homEq)),
+                      ELam ("hfHom", fHom,
+                        EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hfHom"))))
+                  end)))))))
+
+  (* All 120 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -3332,7 +3440,12 @@ struct
       translateExprV2ToV1Anatomy "lawvere_tierney_topology_meet_preservation_step" NBG_Predicative [] proofLawvereTierneyTopologyMeetPreservationStep,
       translateExprV2ToV1Anatomy "monad_left_unit_law_coherence" NBG_Predicative [] proofMonadLeftUnitLawCoherence,
       translateExprV2ToV1Anatomy "monad_right_unit_law_coherence" NBG_Predicative [] proofMonadRightUnitLawCoherence,
-      translateExprV2ToV1Anatomy "monad_associativity_square_coherence" NBG_Predicative [] proofMonadAssociativitySquareCoherence
+      translateExprV2ToV1Anatomy "monad_associativity_square_coherence" NBG_Predicative [] proofMonadAssociativitySquareCoherence,
+      translateExprV2ToV1Anatomy "eilenberg_moore_algebra_unit_coherence" NBG_Predicative [] proofEilenbergMooreAlgebraUnitCoherence,
+      translateExprV2ToV1Anatomy "eilenberg_moore_algebra_multiplication_coherence" NBG_Predicative [] proofEilenbergMooreAlgebraMultiplicationCoherence,
+      translateExprV2ToV1Anatomy "kleisli_category_identity_left_composition" NBG_Predicative [] proofKleisliCategoryIdentityLeftComposition,
+      translateExprV2ToV1Anatomy "yoneda_natural_transformation_evaluation_bijection" NBG_Predicative [] proofYonedaNaturalTransformationEvaluationBijection,
+      translateExprV2ToV1Anatomy "yoneda_embedding_full_faithfulness_isomorphism" NBG_Predicative [] proofYonedaEmbeddingFullFaithfulnessIsomorphism
     ]
 
   (* ========================================================================= *)

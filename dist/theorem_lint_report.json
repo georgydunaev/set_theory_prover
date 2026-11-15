@@ -1,7 +1,7 @@
 {
   "scanned_files": 123,
-  "total_top_level_bindings": 2586,
-  "total_theorem_bindings": 574,
+  "total_top_level_bindings": 2596,
+  "total_theorem_bindings": 584,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -2559,78 +2559,113 @@
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
+      "name": "proofEilenbergMooreAlgebraUnitCoherence",
+      "line": 3223,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofEilenbergMooreAlgebraMultiplicationCoherence",
+      "line": 3244,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofKleisliCategoryIdentityLeftComposition",
+      "line": 3263,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofYonedaNaturalTransformationEvaluationBijection",
+      "line": 3285,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofYonedaEmbeddingFullFaithfulnessIsomorphism",
+      "line": 3308,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
       "name": "proofDefTransitiveClass",
-      "line": 3744,
+      "line": 3857,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefHereditaryClass",
-      "line": 3752,
+      "line": 3865,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefPowerfulClass",
-      "line": 3766,
+      "line": 3879,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefPairfulClass",
-      "line": 3776,
+      "line": 3889,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefTightClass",
-      "line": 3790,
+      "line": 3903,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefGrothendieckUniverse",
-      "line": 3805,
+      "line": 3918,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUnivIsTransitive",
-      "line": 3830,
+      "line": 3943,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUnivIsPowerful",
-      "line": 3849,
+      "line": 3962,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUnivIsPairful",
-      "line": 3866,
+      "line": 3979,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofOmegaInUniv",
-      "line": 3886,
+      "line": 3999,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUniversalClassIsUniverse",
-      "line": 3898,
+      "line": 4011,
       "is_theorem": true
     },
     {
@@ -4024,6 +4059,41 @@
       "structure": "VerifiedTheorems",
       "name": "thm_195_monad_associativity_square_coherence",
       "line": 5898,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_196_eilenberg_moore_algebra_unit_coherence",
+      "line": 5945,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_197_eilenberg_moore_algebra_multiplication_coherence",
+      "line": 5987,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_198_kleisli_category_identity_left_composition",
+      "line": 6025,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_199_yoneda_natural_transformation_evaluation_bijection",
+      "line": 6068,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_200_yoneda_embedding_full_faithfulness_isomorphism",
+      "line": 6113,
       "is_theorem": true
     }
   ]

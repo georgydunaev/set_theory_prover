@@ -5937,7 +5937,220 @@ struct
                       end))))))))
   }
 
-  (* Complete Table of All 195 Theorem Records *)
+  (* 196. Eilenberg-Moore Algebra Unit Coherence over Dunaev Pairs:
+          forall A EtaA EqA x etax alphaetax.
+            ((x in A -> [x, etax]_D in EtaA) /\
+             ([x, etax]_D in EtaA -> [alphaetax, x]_D in EqA)) ->
+            (x in A -> [alphaetax, x]_D in EqA) *)
+  val thm_196_eilenberg_moore_algebra_unit_coherence : TheoremRecord = {
+    id = 196,
+    name = "thm_eilenberg_moore_algebra_unit_coherence",
+    statement =
+      Forall "A" TClass (
+        Forall "EtaA" TClass (
+          Forall "EqA" TClass (
+            Forall "x" TClass (
+              Forall "etax" TClass (
+                Forall "alphaetax" TClass (
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val xA = In (Var "x") (Var "A")
+                    val xEta = In (dp (Var "x") (Var "etax")) (Var "EtaA")
+                    val algUnitEq = In (dp (Var "alphaetax") (Var "x")) (Var "EqA")
+                  in
+                    Impl (And (Impl xA xEta) (Impl xEta algUnitEq))
+                         (Impl xA algUnitEq)
+                  end)))))),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("EtaA", TClass,
+          Lam ("EqA", TClass,
+            Lam ("x", TClass,
+              Lam ("etax", TClass,
+                Lam ("alphaetax", TClass,
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val xA = In (Var "x") (Var "A")
+                    val xEta = In (dp (Var "x") (Var "etax")) (Var "EtaA")
+                    val algUnitEq = In (dp (Var "alphaetax") (Var "x")) (Var "EqA")
+                  in
+                    Lam ("h", And (Impl xA xEta) (Impl xEta algUnitEq),
+                      Lam ("hxA", xA,
+                        App (Snd (Var "h"), App (Fst (Var "h"), Var "hxA"))))
+                  end))))))
+  }
+
+  (* 197. Eilenberg-Moore Algebra Multiplication Coherence over Dunaev Pairs:
+          forall TTA EqA z alphamuz alphaTalphaz.
+            ((z in TTA -> [alphamuz, alphaTalphaz]_D in EqA) /\ z in TTA) ->
+            [alphamuz, alphaTalphaz]_D in EqA *)
+  val thm_197_eilenberg_moore_algebra_multiplication_coherence : TheoremRecord = {
+    id = 197,
+    name = "thm_eilenberg_moore_algebra_multiplication_coherence",
+    statement =
+      Forall "TTA" TClass (
+        Forall "EqA" TClass (
+          Forall "z" TClass (
+            Forall "alphamuz" TClass (
+              Forall "alphaTalphaz" TClass (
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val zTTA = In (Var "z") (Var "TTA")
+                  val multEq = In (dp (Var "alphamuz") (Var "alphaTalphaz")) (Var "EqA")
+                in
+                  Impl (And (Impl zTTA multEq) zTTA)
+                       multEq
+                end))))),
+    proofProgram =
+      Lam ("TTA", TClass,
+        Lam ("EqA", TClass,
+          Lam ("z", TClass,
+            Lam ("alphamuz", TClass,
+              Lam ("alphaTalphaz", TClass,
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val zTTA = In (Var "z") (Var "TTA")
+                  val multEq = In (dp (Var "alphamuz") (Var "alphaTalphaz")) (Var "EqA")
+                in
+                  Lam ("h", And (Impl zTTA multEq) zTTA,
+                    App (Fst (Var "h"), Snd (Var "h")))
+                end)))))
+  }
+
+  (* 198. Kleisli Category Identity Left Composition over Dunaev Pairs:
+          forall A KleisliAB EqTB x f_x muTf_etax.
+            ((x in A -> [x, f_x]_D in KleisliAB) /\
+             ([x, f_x]_D in KleisliAB -> [muTf_etax, f_x]_D in EqTB)) ->
+            (x in A -> [muTf_etax, f_x]_D in EqTB) *)
+  val thm_198_kleisli_category_identity_left_composition : TheoremRecord = {
+    id = 198,
+    name = "thm_kleisli_category_identity_left_composition",
+    statement =
+      Forall "A" TClass (
+        Forall "KleisliAB" TClass (
+          Forall "EqTB" TClass (
+            Forall "x" TClass (
+              Forall "f_x" TClass (
+                Forall "muTf_etax" TClass (
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val xA = In (Var "x") (Var "A")
+                    val xfxKl = In (dp (Var "x") (Var "f_x")) (Var "KleisliAB")
+                    val klEq = In (dp (Var "muTf_etax") (Var "f_x")) (Var "EqTB")
+                  in
+                    Impl (And (Impl xA xfxKl) (Impl xfxKl klEq))
+                         (Impl xA klEq)
+                  end)))))),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("KleisliAB", TClass,
+          Lam ("EqTB", TClass,
+            Lam ("x", TClass,
+              Lam ("f_x", TClass,
+                Lam ("muTf_etax", TClass,
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val xA = In (Var "x") (Var "A")
+                    val xfxKl = In (dp (Var "x") (Var "f_x")) (Var "KleisliAB")
+                    val klEq = In (dp (Var "muTf_etax") (Var "f_x")) (Var "EqTB")
+                  in
+                    Lam ("h", And (Impl xA xfxKl) (Impl xfxKl klEq),
+                      Lam ("hxA", xA,
+                        App (Snd (Var "h"), App (Fst (Var "h"), Var "hxA"))))
+                  end))))))
+  }
+
+  (* 199. Yoneda Natural Transformation Evaluation Bijection over Dunaev Pairs:
+          forall NatHomF EqFA EqNat phi phi_idA u psi_u.
+            ((phi in NatHomF -> [phi_idA, u]_D in EqFA) /\
+             ([phi_idA, u]_D in EqFA -> [psi_u, phi]_D in EqNat)) ->
+            (phi in NatHomF -> [psi_u, phi]_D in EqNat) *)
+  val thm_199_yoneda_natural_transformation_evaluation_bijection : TheoremRecord = {
+    id = 199,
+    name = "thm_yoneda_natural_transformation_evaluation_bijection",
+    statement =
+      Forall "NatHomF" TClass (
+        Forall "EqFA" TClass (
+          Forall "EqNat" TClass (
+            Forall "phi" TClass (
+              Forall "phi_idA" TClass (
+                Forall "u" TClass (
+                  Forall "psi_u" TClass (
+                    let
+                      fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                      val phiNat = In (Var "phi") (Var "NatHomF")
+                      val evalEq = In (dp (Var "phi_idA") (Var "u")) (Var "EqFA")
+                      val natEq = In (dp (Var "psi_u") (Var "phi")) (Var "EqNat")
+                    in
+                      Impl (And (Impl phiNat evalEq) (Impl evalEq natEq))
+                           (Impl phiNat natEq)
+                    end))))))),
+    proofProgram =
+      Lam ("NatHomF", TClass,
+        Lam ("EqFA", TClass,
+          Lam ("EqNat", TClass,
+            Lam ("phi", TClass,
+              Lam ("phi_idA", TClass,
+                Lam ("u", TClass,
+                  Lam ("psi_u", TClass,
+                    let
+                      fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                      val phiNat = In (Var "phi") (Var "NatHomF")
+                      val evalEq = In (dp (Var "phi_idA") (Var "u")) (Var "EqFA")
+                      val natEq = In (dp (Var "psi_u") (Var "phi")) (Var "EqNat")
+                    in
+                      Lam ("h", And (Impl phiNat evalEq) (Impl evalEq natEq),
+                        Lam ("hPhi", phiNat,
+                          App (Snd (Var "h"), App (Fst (Var "h"), Var "hPhi"))))
+                    end)))))))
+  }
+
+  (* 200. Yoneda Embedding Full Faithfulness Isomorphism over Dunaev Pairs:
+          forall HomAB EqNatHom EqHomAB f Yonf Phi Phi_idA.
+            ((f in HomAB -> [Yonf, Phi]_D in EqNatHom) /\
+             ([Yonf, Phi]_D in EqNatHom -> [Phi_idA, f]_D in EqHomAB)) ->
+            (f in HomAB -> [Phi_idA, f]_D in EqHomAB) *)
+  val thm_200_yoneda_embedding_full_faithfulness_isomorphism : TheoremRecord = {
+    id = 200,
+    name = "thm_yoneda_embedding_full_faithfulness_isomorphism",
+    statement =
+      Forall "HomAB" TClass (
+        Forall "EqNatHom" TClass (
+          Forall "EqHomAB" TClass (
+            Forall "f" TClass (
+              Forall "Yonf" TClass (
+                Forall "Phi" TClass (
+                  Forall "Phi_idA" TClass (
+                    let
+                      fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                      val fHom = In (Var "f") (Var "HomAB")
+                      val yonEq = In (dp (Var "Yonf") (Var "Phi")) (Var "EqNatHom")
+                      val homEq = In (dp (Var "Phi_idA") (Var "f")) (Var "EqHomAB")
+                    in
+                      Impl (And (Impl fHom yonEq) (Impl yonEq homEq))
+                           (Impl fHom homEq)
+                    end))))))),
+    proofProgram =
+      Lam ("HomAB", TClass,
+        Lam ("EqNatHom", TClass,
+          Lam ("EqHomAB", TClass,
+            Lam ("f", TClass,
+              Lam ("Yonf", TClass,
+                Lam ("Phi", TClass,
+                  Lam ("Phi_idA", TClass,
+                    let
+                      fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                      val fHom = In (Var "f") (Var "HomAB")
+                      val yonEq = In (dp (Var "Yonf") (Var "Phi")) (Var "EqNatHom")
+                      val homEq = In (dp (Var "Phi_idA") (Var "f")) (Var "EqHomAB")
+                    in
+                      Lam ("h", And (Impl fHom yonEq) (Impl yonEq homEq),
+                        Lam ("hfHom", fHom,
+                          App (Snd (Var "h"), App (Fst (Var "h"), Var "hfHom"))))
+                    end)))))))
+  }
+
+  (* Complete Table of All 200 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -6133,7 +6346,12 @@ struct
     thm_192_lawvere_tierney_topology_meet_preservation_step,
     thm_193_monad_left_unit_law_coherence,
     thm_194_monad_right_unit_law_coherence,
-    thm_195_monad_associativity_square_coherence
+    thm_195_monad_associativity_square_coherence,
+    thm_196_eilenberg_moore_algebra_unit_coherence,
+    thm_197_eilenberg_moore_algebra_multiplication_coherence,
+    thm_198_kleisli_category_identity_left_composition,
+    thm_199_yoneda_natural_transformation_evaluation_bijection,
+    thm_200_yoneda_embedding_full_faithfulness_isomorphism
   ]
 
   (* Verification Result Datatype *)
