@@ -2,7 +2,8 @@
 
 **Project:** set_theory_prover
 **Importance:** 8/10
-**State:** opened
+**State:** closed
+**Resolution:** Completed in commit bba92f3 (`program/variant_bridge.ML` and `tests/test_two_variants_and_bridge.py`).
 **Labels:** set_theory_prover, variant-bridge, mktd1, mktd2, universes
 **Label Justification:** Connects Fact 9 and Fact 10 universe definitions and PKernelDef_prf across MKTD1-system and MKTD2-system via program/variant_bridge.ML.
 

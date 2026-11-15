@@ -2,7 +2,8 @@
 
 **Project:** set_theory_prover
 **Importance:** 8/10
-**State:** opened
+**State:** closed
+**Resolution:** Completed in commits e6952b3 and bba92f3.
 **Labels:** set_theory_prover, taxonomy, mktd1, mktd2, sml-generator
 **Label Justification:** Enforces Fact 14 and User Directive #19 strict MKTD1 and MKTD2 nomenclature across remaining SML generators, variant bridge, and variant directories.
 

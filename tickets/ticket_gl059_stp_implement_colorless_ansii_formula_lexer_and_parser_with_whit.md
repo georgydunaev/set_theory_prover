@@ -2,7 +2,8 @@
 
 **Project:** set_theory_prover
 **Importance:** 8/10
-**State:** opened
+**State:** closed
+**Resolution:** Completed in commit bba92f3 (`program/ansii_parser.ML` and `tests/test_ansii_parser.py`).
 **Labels:** set_theory_prover, parser, ansii, mktd1, cakeml-polyml
 **Label Justification:** Implements the colorless ANSII parser and whitespace-delimited membership token rule specified in catalog/rules/set_theory_rules.html.
 

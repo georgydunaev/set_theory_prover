@@ -2,7 +2,8 @@
 
 **Project:** set_theory_prover
 **Importance:** 7/10
-**State:** opened
+**State:** closed
+**Resolution:** Completed in commit bba92f3 (`tests/sml_slices/` and `scripts/run_polyc_slice_tests.sh`).
 **Labels:** set_theory_prover, testing, polyml, newchecker, mktd1
 **Label Justification:** Implements Section 4.6 of WORKSPACE_CLARITY_GUIDE.md to eliminate interactive poly REPL hangs and test modular newchecker slices rapidly.
 

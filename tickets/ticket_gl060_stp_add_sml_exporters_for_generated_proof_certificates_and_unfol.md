@@ -2,7 +2,8 @@
 
 **Project:** set_theory_prover
 **Importance:** 7/10
-**State:** opened
+**State:** closed
+**Resolution:** Completed in commits e6952b3 and bba92f3.
 **Labels:** set_theory_prover, sml-generator, frozen-integration, certificates, user-directive-17
 **Label Justification:** Advances User Directive #17 and progressive SML replacement of frozen/certificates and frozen/export subdirectories without touching frozen/.
 
