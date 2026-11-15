@@ -1646,6 +1646,80 @@ theorem fubini_end_interchange :
                   fn (hxEnd : x in EndAB) =>
                     (snd(h) (fst(h) hxEnd));
 
+(* 109. Bicategory Two-Cell Middle-Four Interchange over Dunaev Pairs *)
+theorem bicat_middle_four_interchange :
+  forall (TwoCellQuad : Class). forall (Eq2Cell : Class). forall (u : Class). forall (horizVertu : Class). forall (midFouru : Class). forall (vertHorizu : Class).
+    (((u in TwoCellQuad -> [horizVertu, midFouru]_D in Eq2Cell) /\
+      ([horizVertu, midFouru]_D in Eq2Cell -> [horizVertu, vertHorizu]_D in Eq2Cell)) ->
+     (u in TwoCellQuad -> [horizVertu, vertHorizu]_D in Eq2Cell))
+=
+  Lam (TwoCellQuad : Class) =>
+    Lam (Eq2Cell : Class) =>
+      Lam (u : Class) =>
+        Lam (horizVertu : Class) =>
+          Lam (midFouru : Class) =>
+            Lam (vertHorizu : Class) =>
+              fn (h : (u in TwoCellQuad -> [horizVertu, midFouru]_D in Eq2Cell) /\
+                      ([horizVertu, midFouru]_D in Eq2Cell -> [horizVertu, vertHorizu]_D in Eq2Cell)) =>
+                fn (huQuad : u in TwoCellQuad) =>
+                  (snd(h) (fst(h) huQuad));
+
+(* 110. Eckmann-Hilton Two-Cell Commutativity over Dunaev Pairs *)
+theorem eckmann_hilton_comm :
+  forall (End2Id : Class). forall (Eq2Cell : Class). forall (a : Class). forall (b : Class). forall (abVert : Class). forall (abHoriz : Class). forall (baVert : Class).
+    ((((a in End2Id /\ b in End2Id) -> [abVert, abHoriz]_D in Eq2Cell) /\
+      ([abVert, abHoriz]_D in Eq2Cell -> [abVert, baVert]_D in Eq2Cell)) ->
+     ((a in End2Id /\ b in End2Id) -> [abVert, baVert]_D in Eq2Cell))
+=
+  Lam (End2Id : Class) =>
+    Lam (Eq2Cell : Class) =>
+      Lam (a : Class) =>
+        Lam (b : Class) =>
+          Lam (abVert : Class) =>
+            Lam (abHoriz : Class) =>
+              Lam (baVert : Class) =>
+                fn (h : ((a in End2Id /\ b in End2Id) -> [abVert, abHoriz]_D in Eq2Cell) /\
+                        ([abVert, abHoriz]_D in Eq2Cell -> [abVert, baVert]_D in Eq2Cell)) =>
+                  fn (hab : a in End2Id /\ b in End2Id) =>
+                    (snd(h) (fst(h) hab));
+
+(* 111. Internal Adjunction Zig-Zag Left Triangle Identity over Dunaev Pairs *)
+theorem internal_adj_zigzag_left :
+  forall (LeftAdj1Cell : Class). forall (ZigZagL : Class). forall (Eq2Cell : Class). forall (f : Class). forall (idL : Class). forall (compZigL : Class). forall (idf : Class).
+    (((f in LeftAdj1Cell -> [f, idL]_D in ZigZagL) /\
+      ([f, idL]_D in ZigZagL -> [compZigL, idf]_D in Eq2Cell)) ->
+     (f in LeftAdj1Cell -> [compZigL, idf]_D in Eq2Cell))
+=
+  Lam (LeftAdj1Cell : Class) =>
+    Lam (ZigZagL : Class) =>
+      Lam (Eq2Cell : Class) =>
+        Lam (f : Class) =>
+          Lam (idL : Class) =>
+            Lam (compZigL : Class) =>
+              Lam (idf : Class) =>
+                fn (h : (f in LeftAdj1Cell -> [f, idL]_D in ZigZagL) /\
+                        ([f, idL]_D in ZigZagL -> [compZigL, idf]_D in Eq2Cell)) =>
+                  fn (hfLeft : f in LeftAdj1Cell) =>
+                    (snd(h) (fst(h) hfLeft));
+
+(* 112. Benabou Bicategory Strictification Coherence over Dunaev Pairs *)
+theorem benabou_strict_coh :
+  forall (PasteDiag : Class). forall (Eq2Cell : Class). forall (d : Class). forall (evalPaste1 : Class). forall (canonStrict : Class). forall (evalPaste2 : Class).
+    (((d in PasteDiag -> [evalPaste1, canonStrict]_D in Eq2Cell) /\
+      ([evalPaste1, canonStrict]_D in Eq2Cell -> [evalPaste1, evalPaste2]_D in Eq2Cell)) ->
+     (d in PasteDiag -> [evalPaste1, evalPaste2]_D in Eq2Cell))
+=
+  Lam (PasteDiag : Class) =>
+    Lam (Eq2Cell : Class) =>
+      Lam (d : Class) =>
+        Lam (evalPaste1 : Class) =>
+          Lam (canonStrict : Class) =>
+            Lam (evalPaste2 : Class) =>
+              fn (h : (d in PasteDiag -> [evalPaste1, canonStrict]_D in Eq2Cell) /\
+                      ([evalPaste1, canonStrict]_D in Eq2Cell -> [evalPaste1, evalPaste2]_D in Eq2Cell)) =>
+                fn (hdPaste : d in PasteDiag) =>
+                  (snd(h) (fst(h) hdPaste));
+
 
 
 

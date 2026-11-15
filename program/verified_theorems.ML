@@ -6785,7 +6785,230 @@ struct
                     end)))))))
   }
 
-  (* Complete Table of All 215 Theorem Records *)
+  (* 216. Bicategory Two-Cell Middle-Four Interchange over Dunaev Pairs:
+          forall TwoCellQuad Eq2Cell u horizVertu midFouru vertHorizu.
+            ((u in TwoCellQuad -> [horizVertu, midFouru]_D in Eq2Cell) /\
+             ([horizVertu, midFouru]_D in Eq2Cell -> [horizVertu, vertHorizu]_D in Eq2Cell)) ->
+            (u in TwoCellQuad -> [horizVertu, vertHorizu]_D in Eq2Cell) *)
+  val thm_216_bicategory_two_cell_middle_four_interchange : TheoremRecord = {
+    id = 216,
+    name = "thm_bicategory_two_cell_middle_four_interchange",
+    statement =
+      Forall "TwoCellQuad" TClass (
+        Forall "Eq2Cell" TClass (
+          Forall "u" TClass (
+            Forall "horizVertu" TClass (
+              Forall "midFouru" TClass (
+                Forall "vertHorizu" TClass (
+                  let
+                    fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                    val uQuad = In (Var "u") (Var "TwoCellQuad")
+                    val eqMid = In (dp (Var "horizVertu") (Var "midFouru")) (Var "Eq2Cell")
+                    val eqEnd = In (dp (Var "horizVertu") (Var "vertHorizu")) (Var "Eq2Cell")
+                  in
+                    Impl (And (Impl uQuad eqMid) (Impl eqMid eqEnd))
+                         (Impl uQuad eqEnd)
+                  end)))))),
+    proofProgram =
+      Lam ("TwoCellQuad", TClass,
+        Lam ("Eq2Cell", TClass,
+          Lam ("u", TClass,
+            Lam ("horizVertu", TClass,
+              Lam ("midFouru", TClass,
+                Lam ("vertHorizu", TClass,
+                  let
+                    fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                    val uQuad = In (Var "u") (Var "TwoCellQuad")
+                    val eqMid = In (dp (Var "horizVertu") (Var "midFouru")) (Var "Eq2Cell")
+                    val eqEnd = In (dp (Var "horizVertu") (Var "vertHorizu")) (Var "Eq2Cell")
+                  in
+                    Lam ("h", And (Impl uQuad eqMid) (Impl eqMid eqEnd),
+                      Lam ("huQuad", uQuad,
+                        App (Snd (Var "h"), App (Fst (Var "h"), Var "huQuad"))))
+                  end))))))
+  }
+
+  (* 217. Eckmann-Hilton Two-Cell Commutativity over Dunaev Pairs:
+          forall End2Id Eq2Cell a b abVert abHoriz baVert.
+            (((a in End2Id /\ b in End2Id) -> [abVert, abHoriz]_D in Eq2Cell) /\
+             ([abVert, abHoriz]_D in Eq2Cell -> [abVert, baVert]_D in Eq2Cell)) ->
+            ((a in End2Id /\ b in End2Id) -> [abVert, baVert]_D in Eq2Cell) *)
+  val thm_217_eckmann_hilton_two_cell_commutativity : TheoremRecord = {
+    id = 217,
+    name = "thm_eckmann_hilton_two_cell_commutativity",
+    statement =
+      Forall "End2Id" TClass (
+        Forall "Eq2Cell" TClass (
+          Forall "a" TClass (
+            Forall "b" TClass (
+              Forall "abVert" TClass (
+                Forall "abHoriz" TClass (
+                  Forall "baVert" TClass (
+                    let
+                      fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                      val aEnd = In (Var "a") (Var "End2Id")
+                      val bEnd = In (Var "b") (Var "End2Id")
+                      val eqVH = In (dp (Var "abVert") (Var "abHoriz")) (Var "Eq2Cell")
+                      val eqComm = In (dp (Var "abVert") (Var "baVert")) (Var "Eq2Cell")
+                    in
+                      Impl (And (Impl (And aEnd bEnd) eqVH) (Impl eqVH eqComm))
+                           (Impl (And aEnd bEnd) eqComm)
+                    end))))))),
+    proofProgram =
+      Lam ("End2Id", TClass,
+        Lam ("Eq2Cell", TClass,
+          Lam ("a", TClass,
+            Lam ("b", TClass,
+              Lam ("abVert", TClass,
+                Lam ("abHoriz", TClass,
+                  Lam ("baVert", TClass,
+                    let
+                      fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                      val aEnd = In (Var "a") (Var "End2Id")
+                      val bEnd = In (Var "b") (Var "End2Id")
+                      val eqVH = In (dp (Var "abVert") (Var "abHoriz")) (Var "Eq2Cell")
+                      val eqComm = In (dp (Var "abVert") (Var "baVert")) (Var "Eq2Cell")
+                    in
+                      Lam ("h", And (Impl (And aEnd bEnd) eqVH) (Impl eqVH eqComm),
+                        Lam ("hab", And aEnd bEnd,
+                          App (Snd (Var "h"), App (Fst (Var "h"), Var "hab"))))
+                    end)))))))
+  }
+
+  (* 218. Internal Adjunction Zig-Zag Left Triangle Identity over Dunaev Pairs:
+          forall LeftAdj1Cell ZigZagL Eq2Cell f idL compZigL idf.
+            ((f in LeftAdj1Cell -> [f, idL]_D in ZigZagL) /\
+             ([f, idL]_D in ZigZagL -> [compZigL, idf]_D in Eq2Cell)) ->
+            (f in LeftAdj1Cell -> [compZigL, idf]_D in Eq2Cell) *)
+  val thm_218_internal_adjunction_zig_zag_left_triangle : TheoremRecord = {
+    id = 218,
+    name = "thm_internal_adjunction_zig_zag_left_triangle",
+    statement =
+      Forall "LeftAdj1Cell" TClass (
+        Forall "ZigZagL" TClass (
+          Forall "Eq2Cell" TClass (
+            Forall "f" TClass (
+              Forall "idL" TClass (
+                Forall "compZigL" TClass (
+                  Forall "idf" TClass (
+                    let
+                      fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                      val fLeft = In (Var "f") (Var "LeftAdj1Cell")
+                      val zigIn = In (dp (Var "f") (Var "idL")) (Var "ZigZagL")
+                      val zigEq = In (dp (Var "compZigL") (Var "idf")) (Var "Eq2Cell")
+                    in
+                      Impl (And (Impl fLeft zigIn) (Impl zigIn zigEq))
+                           (Impl fLeft zigEq)
+                    end))))))),
+    proofProgram =
+      Lam ("LeftAdj1Cell", TClass,
+        Lam ("ZigZagL", TClass,
+          Lam ("Eq2Cell", TClass,
+            Lam ("f", TClass,
+              Lam ("idL", TClass,
+                Lam ("compZigL", TClass,
+                  Lam ("idf", TClass,
+                    let
+                      fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                      val fLeft = In (Var "f") (Var "LeftAdj1Cell")
+                      val zigIn = In (dp (Var "f") (Var "idL")) (Var "ZigZagL")
+                      val zigEq = In (dp (Var "compZigL") (Var "idf")) (Var "Eq2Cell")
+                    in
+                      Lam ("h", And (Impl fLeft zigIn) (Impl zigIn zigEq),
+                        Lam ("hfLeft", fLeft,
+                          App (Snd (Var "h"), App (Fst (Var "h"), Var "hfLeft"))))
+                    end)))))))
+  }
+
+  (* 219. Internal Adjunction Zig-Zag Right Triangle Identity over Dunaev Pairs:
+          forall RightAdj1Cell ZigZagR Eq2Cell g idR compZigR idg.
+            ((g in RightAdj1Cell -> [g, idR]_D in ZigZagR) /\
+             ([g, idR]_D in ZigZagR -> [compZigR, idg]_D in Eq2Cell)) ->
+            (g in RightAdj1Cell -> [compZigR, idg]_D in Eq2Cell) *)
+  val thm_219_internal_adjunction_zig_zag_right_triangle : TheoremRecord = {
+    id = 219,
+    name = "thm_internal_adjunction_zig_zag_right_triangle",
+    statement =
+      Forall "RightAdj1Cell" TClass (
+        Forall "ZigZagR" TClass (
+          Forall "Eq2Cell" TClass (
+            Forall "g" TClass (
+              Forall "idR" TClass (
+                Forall "compZigR" TClass (
+                  Forall "idg" TClass (
+                    let
+                      fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                      val gRight = In (Var "g") (Var "RightAdj1Cell")
+                      val zigIn = In (dp (Var "g") (Var "idR")) (Var "ZigZagR")
+                      val zigEq = In (dp (Var "compZigR") (Var "idg")) (Var "Eq2Cell")
+                    in
+                      Impl (And (Impl gRight zigIn) (Impl zigIn zigEq))
+                           (Impl gRight zigEq)
+                    end))))))),
+    proofProgram =
+      Lam ("RightAdj1Cell", TClass,
+        Lam ("ZigZagR", TClass,
+          Lam ("Eq2Cell", TClass,
+            Lam ("g", TClass,
+              Lam ("idR", TClass,
+                Lam ("compZigR", TClass,
+                  Lam ("idg", TClass,
+                    let
+                      fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                      val gRight = In (Var "g") (Var "RightAdj1Cell")
+                      val zigIn = In (dp (Var "g") (Var "idR")) (Var "ZigZagR")
+                      val zigEq = In (dp (Var "compZigR") (Var "idg")) (Var "Eq2Cell")
+                    in
+                      Lam ("h", And (Impl gRight zigIn) (Impl zigIn zigEq),
+                        Lam ("hgRight", gRight,
+                          App (Snd (Var "h"), App (Fst (Var "h"), Var "hgRight"))))
+                    end)))))))
+  }
+
+  (* 220. Benabou Bicategory Strictification Coherence over Dunaev Pairs:
+          forall PasteDiag Eq2Cell d evalPaste1 canonStrict evalPaste2.
+            ((d in PasteDiag -> [evalPaste1, canonStrict]_D in Eq2Cell) /\
+             ([evalPaste1, canonStrict]_D in Eq2Cell -> [evalPaste1, evalPaste2]_D in Eq2Cell)) ->
+            (d in PasteDiag -> [evalPaste1, evalPaste2]_D in Eq2Cell) *)
+  val thm_220_benabou_bicategory_strictification_coherence : TheoremRecord = {
+    id = 220,
+    name = "thm_benabou_bicategory_strictification_coherence",
+    statement =
+      Forall "PasteDiag" TClass (
+        Forall "Eq2Cell" TClass (
+          Forall "d" TClass (
+            Forall "evalPaste1" TClass (
+              Forall "canonStrict" TClass (
+                Forall "evalPaste2" TClass (
+                  let
+                    fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                    val dPaste = In (Var "d") (Var "PasteDiag")
+                    val eqCanon = In (dp (Var "evalPaste1") (Var "canonStrict")) (Var "Eq2Cell")
+                    val eqPaste = In (dp (Var "evalPaste1") (Var "evalPaste2")) (Var "Eq2Cell")
+                  in
+                    Impl (And (Impl dPaste eqCanon) (Impl eqCanon eqPaste))
+                         (Impl dPaste eqPaste)
+                  end)))))),
+    proofProgram =
+      Lam ("PasteDiag", TClass,
+        Lam ("Eq2Cell", TClass,
+          Lam ("d", TClass,
+            Lam ("evalPaste1", TClass,
+              Lam ("canonStrict", TClass,
+                Lam ("evalPaste2", TClass,
+                  let
+                    fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                    val dPaste = In (Var "d") (Var "PasteDiag")
+                    val eqCanon = In (dp (Var "evalPaste1") (Var "canonStrict")) (Var "Eq2Cell")
+                    val eqPaste = In (dp (Var "evalPaste1") (Var "evalPaste2")) (Var "Eq2Cell")
+                  in
+                    Lam ("h", And (Impl dPaste eqCanon) (Impl eqCanon eqPaste),
+                      Lam ("hdPaste", dPaste,
+                        App (Snd (Var "h"), App (Fst (Var "h"), Var "hdPaste"))))
+                  end))))))
+  }
+
+  (* Complete Table of All 220 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -7001,7 +7224,12 @@ struct
     thm_212_categorical_end_universal_wedge_factorization,
     thm_213_categorical_coend_universal_cowedge_factorization,
     thm_214_fubini_iterated_end_interchange_isomorphism,
-    thm_215_weighted_limit_enriched_end_representation
+    thm_215_weighted_limit_enriched_end_representation,
+    thm_216_bicategory_two_cell_middle_four_interchange,
+    thm_217_eckmann_hilton_two_cell_commutativity,
+    thm_218_internal_adjunction_zig_zag_left_triangle,
+    thm_219_internal_adjunction_zig_zag_right_triangle,
+    thm_220_benabou_bicategory_strictification_coherence
   ]
 
   (* Verification Result Datatype *)

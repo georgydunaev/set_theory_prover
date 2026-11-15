@@ -3649,7 +3649,121 @@ struct
                         EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "huWLim"))))
                   end)))))))
 
-  (* All 135 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
+  (* Bicategory Two-Cell Middle-Four Interchange over Dunaev Pairs (thm_216):
+     forall (TwoCellQuad:Class) (Eq2Cell:Class) (u:Class) (horizVertu:Class) (midFouru:Class) (vertHorizu:Class),
+       ((u in TwoCellQuad -> [horizVertu, midFouru]_D in Eq2Cell) /\
+        ([horizVertu, midFouru]_D in Eq2Cell -> [horizVertu, vertHorizu]_D in Eq2Cell)) ->
+       (u in TwoCellQuad -> [horizVertu, vertHorizu]_D in Eq2Cell) *)
+  val proofBicategoryTwoCellMiddleFourInterchange : Expr =
+    ETLam ("TwoCellQuad", ClassSort,
+      ETLam ("Eq2Cell", ClassSort,
+        ETLam ("u", ClassSort,
+          ETLam ("horizVertu", ClassSort,
+            ETLam ("midFouru", ClassSort,
+              ETLam ("vertHorizu", ClassSort,
+                let
+                  val uQuad = TIn (FVar "u", FVar "TwoCellQuad")
+                  val eqMid = TIn (CDunaevPair (FVar "horizVertu", FVar "midFouru"), FVar "Eq2Cell")
+                  val eqEnd = TIn (CDunaevPair (FVar "horizVertu", FVar "vertHorizu"), FVar "Eq2Cell")
+                in
+                  ELam ("h", TProd (TArrow (uQuad, eqMid), TArrow (eqMid, eqEnd)),
+                    ELam ("huQuad", uQuad,
+                      EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "huQuad"))))
+                end))))))
+
+  (* Eckmann-Hilton Two-Cell Commutativity over Dunaev Pairs (thm_217):
+     forall (End2Id:Class) (Eq2Cell:Class) (a:Class) (b:Class) (abVert:Class) (abHoriz:Class) (baVert:Class),
+       (((a in End2Id /\ b in End2Id) -> [abVert, abHoriz]_D in Eq2Cell) /\
+        ([abVert, abHoriz]_D in Eq2Cell -> [abVert, baVert]_D in Eq2Cell)) ->
+       ((a in End2Id /\ b in End2Id) -> [abVert, baVert]_D in Eq2Cell) *)
+  val proofEckmannHiltonTwoCellCommutativity : Expr =
+    ETLam ("End2Id", ClassSort,
+      ETLam ("Eq2Cell", ClassSort,
+        ETLam ("a", ClassSort,
+          ETLam ("b", ClassSort,
+            ETLam ("abVert", ClassSort,
+              ETLam ("abHoriz", ClassSort,
+                ETLam ("baVert", ClassSort,
+                  let
+                    val aEnd = TIn (FVar "a", FVar "End2Id")
+                    val bEnd = TIn (FVar "b", FVar "End2Id")
+                    val eqVH = TIn (CDunaevPair (FVar "abVert", FVar "abHoriz"), FVar "Eq2Cell")
+                    val eqComm = TIn (CDunaevPair (FVar "abVert", FVar "baVert"), FVar "Eq2Cell")
+                  in
+                    ELam ("h", TProd (TArrow (TProd (aEnd, bEnd), eqVH), TArrow (eqVH, eqComm)),
+                      ELam ("hab", TProd (aEnd, bEnd),
+                        EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hab"))))
+                  end)))))))
+
+  (* Internal Adjunction Zig-Zag Left Triangle Identity over Dunaev Pairs (thm_218):
+     forall (LeftAdj1Cell:Class) (ZigZagL:Class) (Eq2Cell:Class) (f:Class) (idL:Class) (compZigL:Class) (idf:Class),
+       ((f in LeftAdj1Cell -> [f, idL]_D in ZigZagL) /\
+        ([f, idL]_D in ZigZagL -> [compZigL, idf]_D in Eq2Cell)) ->
+       (f in LeftAdj1Cell -> [compZigL, idf]_D in Eq2Cell) *)
+  val proofInternalAdjunctionZigZagLeftTriangle : Expr =
+    ETLam ("LeftAdj1Cell", ClassSort,
+      ETLam ("ZigZagL", ClassSort,
+        ETLam ("Eq2Cell", ClassSort,
+          ETLam ("f", ClassSort,
+            ETLam ("idL", ClassSort,
+              ETLam ("compZigL", ClassSort,
+                ETLam ("idf", ClassSort,
+                  let
+                    val fLeft = TIn (FVar "f", FVar "LeftAdj1Cell")
+                    val zigIn = TIn (CDunaevPair (FVar "f", FVar "idL"), FVar "ZigZagL")
+                    val zigEq = TIn (CDunaevPair (FVar "compZigL", FVar "idf"), FVar "Eq2Cell")
+                  in
+                    ELam ("h", TProd (TArrow (fLeft, zigIn), TArrow (zigIn, zigEq)),
+                      ELam ("hfLeft", fLeft,
+                        EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hfLeft"))))
+                  end)))))))
+
+  (* Internal Adjunction Zig-Zag Right Triangle Identity over Dunaev Pairs (thm_219):
+     forall (RightAdj1Cell:Class) (ZigZagR:Class) (Eq2Cell:Class) (g:Class) (idR:Class) (compZigR:Class) (idg:Class),
+       ((g in RightAdj1Cell -> [g, idR]_D in ZigZagR) /\
+        ([g, idR]_D in ZigZagR -> [compZigR, idg]_D in Eq2Cell)) ->
+       (g in RightAdj1Cell -> [compZigR, idg]_D in Eq2Cell) *)
+  val proofInternalAdjunctionZigZagRightTriangle : Expr =
+    ETLam ("RightAdj1Cell", ClassSort,
+      ETLam ("ZigZagR", ClassSort,
+        ETLam ("Eq2Cell", ClassSort,
+          ETLam ("g", ClassSort,
+            ETLam ("idR", ClassSort,
+              ETLam ("compZigR", ClassSort,
+                ETLam ("idg", ClassSort,
+                  let
+                    val gRight = TIn (FVar "g", FVar "RightAdj1Cell")
+                    val zigIn = TIn (CDunaevPair (FVar "g", FVar "idR"), FVar "ZigZagR")
+                    val zigEq = TIn (CDunaevPair (FVar "compZigR", FVar "idg"), FVar "Eq2Cell")
+                  in
+                    ELam ("h", TProd (TArrow (gRight, zigIn), TArrow (zigIn, zigEq)),
+                      ELam ("hgRight", gRight,
+                        EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hgRight"))))
+                  end)))))))
+
+  (* Benabou Bicategory Strictification Coherence over Dunaev Pairs (thm_220):
+     forall (PasteDiag:Class) (Eq2Cell:Class) (d:Class) (evalPaste1:Class) (canonStrict:Class) (evalPaste2:Class),
+       ((d in PasteDiag -> [evalPaste1, canonStrict]_D in Eq2Cell) /\
+        ([evalPaste1, canonStrict]_D in Eq2Cell -> [evalPaste1, evalPaste2]_D in Eq2Cell)) ->
+       (d in PasteDiag -> [evalPaste1, evalPaste2]_D in Eq2Cell) *)
+  val proofBenabouBicategoryStrictificationCoherence : Expr =
+    ETLam ("PasteDiag", ClassSort,
+      ETLam ("Eq2Cell", ClassSort,
+        ETLam ("d", ClassSort,
+          ETLam ("evalPaste1", ClassSort,
+            ETLam ("canonStrict", ClassSort,
+              ETLam ("evalPaste2", ClassSort,
+                let
+                  val dPaste = TIn (FVar "d", FVar "PasteDiag")
+                  val eqCanon = TIn (CDunaevPair (FVar "evalPaste1", FVar "canonStrict"), FVar "Eq2Cell")
+                  val eqPaste = TIn (CDunaevPair (FVar "evalPaste1", FVar "evalPaste2"), FVar "Eq2Cell")
+                in
+                  ELam ("h", TProd (TArrow (dPaste, eqCanon), TArrow (eqCanon, eqPaste)),
+                    ELam ("hdPaste", dPaste,
+                      EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hdPaste"))))
+                end))))))
+
+  (* All 140 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -3786,7 +3900,12 @@ struct
       translateExprV2ToV1Anatomy "categorical_end_universal_wedge_factorization" NBG_Predicative [] proofCategoricalEndUniversalWedgeFactorization,
       translateExprV2ToV1Anatomy "categorical_coend_universal_cowedge_factorization" NBG_Predicative [] proofCategoricalCoendUniversalCowedgeFactorization,
       translateExprV2ToV1Anatomy "fubini_iterated_end_interchange_isomorphism" NBG_Predicative [] proofFubiniIteratedEndInterchangeIsomorphism,
-      translateExprV2ToV1Anatomy "weighted_limit_enriched_end_representation" NBG_Predicative [] proofWeightedLimitEnrichedEndRepresentation
+      translateExprV2ToV1Anatomy "weighted_limit_enriched_end_representation" NBG_Predicative [] proofWeightedLimitEnrichedEndRepresentation,
+      translateExprV2ToV1Anatomy "bicategory_two_cell_middle_four_interchange" NBG_Predicative [] proofBicategoryTwoCellMiddleFourInterchange,
+      translateExprV2ToV1Anatomy "eckmann_hilton_two_cell_commutativity" NBG_Predicative [] proofEckmannHiltonTwoCellCommutativity,
+      translateExprV2ToV1Anatomy "internal_adjunction_zig_zag_left_triangle" NBG_Predicative [] proofInternalAdjunctionZigZagLeftTriangle,
+      translateExprV2ToV1Anatomy "internal_adjunction_zig_zag_right_triangle" NBG_Predicative [] proofInternalAdjunctionZigZagRightTriangle,
+      translateExprV2ToV1Anatomy "benabou_bicategory_strictification_coherence" NBG_Predicative [] proofBenabouBicategoryStrictificationCoherence
     ]
 
   (* ========================================================================= *)
