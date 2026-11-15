@@ -4424,7 +4424,211 @@ struct
                   end))))))
   }
 
-  (* Complete Table of All 160 Theorem Records *)
+  (* 161. Complete Lattice Supremum Least Upper Bound over Dunaev Pairs:
+          forall UB Leq supA x.
+            (x in UB /\ (forall Z. Z in UB -> [supA, Z]_D in Leq)) ->
+            [supA, x]_D in Leq *)
+  val thm_161_complete_lattice_supremum_least_upper_bound : TheoremRecord = {
+    id = 161,
+    name = "thm_complete_lattice_supremum_least_upper_bound",
+    statement =
+      Forall "UB" TClass (
+        Forall "Leq" TClass (
+          Forall "supA" TClass (
+            Forall "x" TClass (
+              let
+                fun dp u v = App (App (Const "DunaevPair", u), v)
+                val xUB = In (Var "x") (Var "UB")
+                val lub =
+                  Forall "Z" TClass (
+                    Impl (In (Var "Z") (Var "UB"))
+                         (In (dp (Var "supA") (Var "Z")) (Var "Leq")))
+                val supLeqX = In (dp (Var "supA") (Var "x")) (Var "Leq")
+              in
+                Impl (And xUB lub) supLeqX
+              end)))),
+    proofProgram =
+      Lam ("UB", TClass,
+        Lam ("Leq", TClass,
+          Lam ("supA", TClass,
+            Lam ("x", TClass,
+              let
+                fun dp u v = App (App (Const "DunaevPair", u), v)
+                val xUB = In (Var "x") (Var "UB")
+                val lub =
+                  Forall "Z" TClass (
+                    Impl (In (Var "Z") (Var "UB"))
+                         (In (dp (Var "supA") (Var "Z")) (Var "Leq")))
+              in
+                Lam ("h", And xUB lub,
+                  App (App (Snd (Var "h"), Var "x"), Fst (Var "h")))
+              end))))
+  }
+
+  (* 162. Complete Lattice Infimum Greatest Lower Bound over Dunaev Pairs:
+          forall LB Leq infA x.
+            (x in LB /\ (forall Z. Z in LB -> [Z, infA]_D in Leq)) ->
+            [x, infA]_D in Leq *)
+  val thm_162_complete_lattice_infimum_greatest_lower_bound : TheoremRecord = {
+    id = 162,
+    name = "thm_complete_lattice_infimum_greatest_lower_bound",
+    statement =
+      Forall "LB" TClass (
+        Forall "Leq" TClass (
+          Forall "infA" TClass (
+            Forall "x" TClass (
+              let
+                fun dp u v = App (App (Const "DunaevPair", u), v)
+                val xLB = In (Var "x") (Var "LB")
+                val glb =
+                  Forall "Z" TClass (
+                    Impl (In (Var "Z") (Var "LB"))
+                         (In (dp (Var "Z") (Var "infA")) (Var "Leq")))
+                val xLeqInf = In (dp (Var "x") (Var "infA")) (Var "Leq")
+              in
+                Impl (And xLB glb) xLeqInf
+              end)))),
+    proofProgram =
+      Lam ("LB", TClass,
+        Lam ("Leq", TClass,
+          Lam ("infA", TClass,
+            Lam ("x", TClass,
+              let
+                fun dp u v = App (App (Const "DunaevPair", u), v)
+                val xLB = In (Var "x") (Var "LB")
+                val glb =
+                  Forall "Z" TClass (
+                    Impl (In (Var "Z") (Var "LB"))
+                         (In (dp (Var "Z") (Var "infA")) (Var "Leq")))
+              in
+                Lam ("h", And xLB glb,
+                  App (App (Snd (Var "h"), Var "x"), Fst (Var "h")))
+              end))))
+  }
+
+  (* 163. Monotone Operator Post-Fixed Point Closure over Dunaev Pairs:
+          forall Leq x fx ffx.
+            (([x, fx]_D in Leq -> [fx, ffx]_D in Leq) /\
+             (([x, fx]_D in Leq /\ [fx, ffx]_D in Leq) -> [x, ffx]_D in Leq)) ->
+            ([x, fx]_D in Leq -> [x, ffx]_D in Leq) *)
+  val thm_163_monotone_operator_post_fixed_point_closure : TheoremRecord = {
+    id = 163,
+    name = "thm_monotone_operator_post_fixed_point_closure",
+    statement =
+      Forall "Leq" TClass (
+        Forall "x" TClass (
+          Forall "fx" TClass (
+            Forall "ffx" TClass (
+              let
+                fun dp u v = App (App (Const "DunaevPair", u), v)
+                val xfx = In (dp (Var "x") (Var "fx")) (Var "Leq")
+                val fxffx = In (dp (Var "fx") (Var "ffx")) (Var "Leq")
+                val xffx = In (dp (Var "x") (Var "ffx")) (Var "Leq")
+              in
+                Impl (And (Impl xfx fxffx) (Impl (And xfx fxffx) xffx))
+                     (Impl xfx xffx)
+              end)))),
+    proofProgram =
+      Lam ("Leq", TClass,
+        Lam ("x", TClass,
+          Lam ("fx", TClass,
+            Lam ("ffx", TClass,
+              let
+                fun dp u v = App (App (Const "DunaevPair", u), v)
+                val xfx = In (dp (Var "x") (Var "fx")) (Var "Leq")
+                val fxffx = In (dp (Var "fx") (Var "ffx")) (Var "Leq")
+                val xffx = In (dp (Var "x") (Var "ffx")) (Var "Leq")
+              in
+                Lam ("h", And (Impl xfx fxffx) (Impl (And xfx fxffx) xffx),
+                  Lam ("hxfx", xfx,
+                    App (Snd (Var "h"),
+                         Pair (Var "hxfx", App (Fst (Var "h"), Var "hxfx")))))
+              end))))
+  }
+
+  (* 164. Well-Founded Inductive Heredity Step over Dunaev Pairs:
+          forall R P x.
+            ((forall Y. [Y, x]_D in R -> Y in P) /\
+             ((forall Y. [Y, x]_D in R -> Y in P) -> x in P)) ->
+            x in P *)
+  val thm_164_well_founded_inductive_heredity_step : TheoremRecord = {
+    id = 164,
+    name = "thm_well_founded_inductive_heredity_step",
+    statement =
+      Forall "R" TClass (
+        Forall "P" TClass (
+          Forall "x" TClass (
+            let
+              fun dp u v = App (App (Const "DunaevPair", u), v)
+              val ih =
+                Forall "Y" TClass (
+                  Impl (In (dp (Var "Y") (Var "x")) (Var "R"))
+                       (In (Var "Y") (Var "P")))
+              val xP = In (Var "x") (Var "P")
+            in
+              Impl (And ih (Impl ih xP)) xP
+            end))),
+    proofProgram =
+      Lam ("R", TClass,
+        Lam ("P", TClass,
+          Lam ("x", TClass,
+            let
+              fun dp u v = App (App (Const "DunaevPair", u), v)
+              val ih =
+                Forall "Y" TClass (
+                  Impl (In (dp (Var "Y") (Var "x")) (Var "R"))
+                       (In (Var "Y") (Var "P")))
+              val xP = In (Var "x") (Var "P")
+            in
+              Lam ("h", And ih (Impl ih xP),
+                App (Snd (Var "h"), Fst (Var "h")))
+            end)))
+  }
+
+  (* 165. Dunaev Pair Equivalence Quotient Canonical Map Symmetry Step:
+          forall Eq ClX ClY x y.
+            (([x, y]_D in Eq -> (x in ClY /\ y in ClX)) /\ [x, y]_D in Eq) ->
+            (y in ClX /\ x in ClY) *)
+  val thm_165_dunaev_pair_equivalence_quotient_canonical_map : TheoremRecord = {
+    id = 165,
+    name = "thm_dunaev_pair_equivalence_quotient_canonical_map",
+    statement =
+      Forall "Eq" TClass (
+        Forall "ClX" TClass (
+          Forall "ClY" TClass (
+            Forall "x" TClass (
+              Forall "y" TClass (
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val xyEq = In (dp (Var "x") (Var "y")) (Var "Eq")
+                  val xClY = In (Var "x") (Var "ClY")
+                  val yClX = In (Var "y") (Var "ClX")
+                in
+                  Impl (And (Impl xyEq (And xClY yClX)) xyEq)
+                       (And yClX xClY)
+                end))))),
+    proofProgram =
+      Lam ("Eq", TClass,
+        Lam ("ClX", TClass,
+          Lam ("ClY", TClass,
+            Lam ("x", TClass,
+              Lam ("y", TClass,
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val xyEq = In (dp (Var "x") (Var "y")) (Var "Eq")
+                  val xClY = In (Var "x") (Var "ClY")
+                  val yClX = In (Var "y") (Var "ClX")
+                in
+                  Lam ("h", And (Impl xyEq (And xClY yClX)) xyEq,
+                    let
+                      val hBoth = App (Fst (Var "h"), Snd (Var "h"))
+                    in
+                      Pair (Snd hBoth, Fst hBoth)
+                    end)
+                end)))))
+  }
+
+  (* Complete Table of All 165 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -4585,7 +4789,12 @@ struct
     thm_157_closure_operator_extensivity_idempotence_step,
     thm_158_interior_operator_contraction_idempotence_step,
     thm_159_dunaev_pair_filter_upward_closure_intersection,
-    thm_160_ideal_downward_closure_union
+    thm_160_ideal_downward_closure_union,
+    thm_161_complete_lattice_supremum_least_upper_bound,
+    thm_162_complete_lattice_infimum_greatest_lower_bound,
+    thm_163_monotone_operator_post_fixed_point_closure,
+    thm_164_well_founded_inductive_heredity_step,
+    thm_165_dunaev_pair_equivalence_quotient_canonical_map
   ]
 
   (* Verification Result Datatype *)

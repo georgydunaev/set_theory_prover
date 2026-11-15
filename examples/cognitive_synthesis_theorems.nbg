@@ -879,6 +879,63 @@ theorem filter_upward_inter :
                 fn (hIn : (x in F /\ y in F) /\ [z, w]_D in Sub) =>
                   (snd(h) (pair((fst(h) fst(hIn)), snd(hIn))));
 
+(* 65. Complete Lattice Supremum Least Upper Bound over Dunaev Pairs *)
+theorem lattice_sup_lub :
+  forall (UB : Class). forall (Leq : Class). forall (supA : Class). forall (x : Class).
+    ((x in UB /\ (forall (Z : Class). (Z in UB -> [supA, Z]_D in Leq))) ->
+     [supA, x]_D in Leq)
+=
+  Lam (UB : Class) =>
+    Lam (Leq : Class) =>
+      Lam (supA : Class) =>
+        Lam (x : Class) =>
+          fn (h : x in UB /\ (forall (Z : Class). (Z in UB -> [supA, Z]_D in Leq))) =>
+            ((tapp(snd(h), x)) fst(h));
+
+(* 66. Complete Lattice Infimum Greatest Lower Bound over Dunaev Pairs *)
+theorem lattice_inf_glb :
+  forall (LB : Class). forall (Leq : Class). forall (infA : Class). forall (x : Class).
+    ((x in LB /\ (forall (Z : Class). (Z in LB -> [Z, infA]_D in Leq))) ->
+     [x, infA]_D in Leq)
+=
+  Lam (LB : Class) =>
+    Lam (Leq : Class) =>
+      Lam (infA : Class) =>
+        Lam (x : Class) =>
+          fn (h : x in LB /\ (forall (Z : Class). (Z in LB -> [Z, infA]_D in Leq))) =>
+            ((tapp(snd(h), x)) fst(h));
+
+(* 67. Monotone Operator Post-Fixed Point Closure over Dunaev Pairs *)
+theorem monotone_post_fix_step :
+  forall (Leq : Class). forall (x : Class). forall (fx : Class). forall (ffx : Class).
+    ((([x, fx]_D in Leq -> [fx, ffx]_D in Leq) /\
+      (([x, fx]_D in Leq /\ [fx, ffx]_D in Leq) -> [x, ffx]_D in Leq)) ->
+     ([x, fx]_D in Leq -> [x, ffx]_D in Leq))
+=
+  Lam (Leq : Class) =>
+    Lam (x : Class) =>
+      Lam (fx : Class) =>
+        Lam (ffx : Class) =>
+          fn (h : ([x, fx]_D in Leq -> [fx, ffx]_D in Leq) /\
+                  (([x, fx]_D in Leq /\ [fx, ffx]_D in Leq) -> [x, ffx]_D in Leq)) =>
+            fn (hxfx : [x, fx]_D in Leq) =>
+              (snd(h) (pair(hxfx, (fst(h) hxfx))));
+
+(* 68. Well-Founded Inductive Heredity Step over Dunaev Pairs *)
+theorem wf_inductive_heredity :
+  forall (R : Class). forall (Pred : Class). forall (x : Class).
+    (((forall (Y : Class). ([Y, x]_D in R -> Y in Pred)) /\
+      ((forall (Y : Class). ([Y, x]_D in R -> Y in Pred)) -> x in Pred)) ->
+     x in Pred)
+=
+  Lam (R : Class) =>
+    Lam (Pred : Class) =>
+      Lam (x : Class) =>
+        fn (h : (forall (Y : Class). ([Y, x]_D in R -> Y in Pred)) /\
+                ((forall (Y : Class). ([Y, x]_D in R -> Y in Pred)) -> x in Pred)) =>
+          (snd(h) fst(h));
+
+
 
 
 

@@ -2440,7 +2440,111 @@ struct
                                    EApp (EFst (EVar "h"), EFst (EVar "hIn"))))))
                 end))))))
 
-  (* All 80 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
+  (* Complete Lattice Supremum Least Upper Bound over Dunaev Pairs (thm_161):
+     forall (UB:Class) (Leq:Class) (supA:Class) (x:Class),
+       (x in UB /\ (forall (Z:Class), Z in UB -> [supA, Z]_D in Leq)) ->
+       [supA, x]_D in Leq *)
+  val proofCompleteLatticeSupremumLeastUpperBound : Expr =
+    ETLam ("UB", ClassSort,
+      ETLam ("Leq", ClassSort,
+        ETLam ("supA", ClassSort,
+          ETLam ("x", ClassSort,
+            let
+              val xUB = TIn (FVar "x", FVar "UB")
+              val lub =
+                TPi ("Z", ClassSort,
+                  TArrow (TIn (FVar "Z", FVar "UB"),
+                          TIn (CDunaevPair (FVar "supA", FVar "Z"), FVar "Leq")))
+            in
+              ELam ("h", TProd (xUB, lub),
+                EApp (ETApp (ESnd (EVar "h"), FVar "x"), EFst (EVar "h")))
+            end))))
+
+  (* Complete Lattice Infimum Greatest Lower Bound over Dunaev Pairs (thm_162):
+     forall (LB:Class) (Leq:Class) (infA:Class) (x:Class),
+       (x in LB /\ (forall (Z:Class), Z in LB -> [Z, infA]_D in Leq)) ->
+       [x, infA]_D in Leq *)
+  val proofCompleteLatticeInfimumGreatestLowerBound : Expr =
+    ETLam ("LB", ClassSort,
+      ETLam ("Leq", ClassSort,
+        ETLam ("infA", ClassSort,
+          ETLam ("x", ClassSort,
+            let
+              val xLB = TIn (FVar "x", FVar "LB")
+              val glb =
+                TPi ("Z", ClassSort,
+                  TArrow (TIn (FVar "Z", FVar "LB"),
+                          TIn (CDunaevPair (FVar "Z", FVar "infA"), FVar "Leq")))
+            in
+              ELam ("h", TProd (xLB, glb),
+                EApp (ETApp (ESnd (EVar "h"), FVar "x"), EFst (EVar "h")))
+            end))))
+
+  (* Monotone Operator Post-Fixed Point Closure over Dunaev Pairs (thm_163):
+     forall (Leq:Class) (x:Class) (fx:Class) (ffx:Class),
+       (([x, fx]_D in Leq -> [fx, ffx]_D in Leq) /\
+        (([x, fx]_D in Leq /\ [fx, ffx]_D in Leq) -> [x, ffx]_D in Leq)) ->
+       ([x, fx]_D in Leq -> [x, ffx]_D in Leq) *)
+  val proofMonotoneOperatorPostFixedPointClosure : Expr =
+    ETLam ("Leq", ClassSort,
+      ETLam ("x", ClassSort,
+        ETLam ("fx", ClassSort,
+          ETLam ("ffx", ClassSort,
+            let
+              val xfx = TIn (CDunaevPair (FVar "x", FVar "fx"), FVar "Leq")
+              val fxffx = TIn (CDunaevPair (FVar "fx", FVar "ffx"), FVar "Leq")
+              val xffx = TIn (CDunaevPair (FVar "x", FVar "ffx"), FVar "Leq")
+            in
+              ELam ("h", TProd (TArrow (xfx, fxffx), TArrow (TProd (xfx, fxffx), xffx)),
+                ELam ("hxfx", xfx,
+                  EApp (ESnd (EVar "h"),
+                        EPair (EVar "hxfx", EApp (EFst (EVar "h"), EVar "hxfx")))))
+            end))))
+
+  (* Well-Founded Inductive Heredity Step over Dunaev Pairs (thm_164):
+     forall (R:Class) (P:Class) (x:Class),
+       ((forall (Y:Class), [Y, x]_D in R -> Y in P) /\
+        ((forall (Y:Class), [Y, x]_D in R -> Y in P) -> x in P)) ->
+       x in P *)
+  val proofWellFoundedInductiveHeredityStep : Expr =
+    ETLam ("R", ClassSort,
+      ETLam ("P", ClassSort,
+        ETLam ("x", ClassSort,
+          let
+            val ih =
+              TPi ("Y", ClassSort,
+                TArrow (TIn (CDunaevPair (FVar "Y", FVar "x"), FVar "R"),
+                        TIn (FVar "Y", FVar "P")))
+            val xP = TIn (FVar "x", FVar "P")
+          in
+            ELam ("h", TProd (ih, TArrow (ih, xP)),
+              EApp (ESnd (EVar "h"), EFst (EVar "h")))
+          end)))
+
+  (* Dunaev Pair Equivalence Quotient Canonical Map Symmetry Step (thm_165):
+     forall (Eq:Class) (ClX:Class) (ClY:Class) (x:Class) (y:Class),
+       (([x, y]_D in Eq -> (x in ClY /\ y in ClX)) /\ [x, y]_D in Eq) ->
+       (y in ClX /\ x in ClY) *)
+  val proofDunaevPairEquivalenceQuotientCanonicalMap : Expr =
+    ETLam ("Eq", ClassSort,
+      ETLam ("ClX", ClassSort,
+        ETLam ("ClY", ClassSort,
+          ETLam ("x", ClassSort,
+            ETLam ("y", ClassSort,
+              let
+                val xyEq = TIn (CDunaevPair (FVar "x", FVar "y"), FVar "Eq")
+                val xClY = TIn (FVar "x", FVar "ClY")
+                val yClX = TIn (FVar "y", FVar "ClX")
+              in
+                ELam ("h", TProd (TArrow (xyEq, TProd (xClY, yClX)), xyEq),
+                  let
+                    val hBoth = EApp (EFst (EVar "h"), ESnd (EVar "h"))
+                  in
+                    EPair (ESnd hBoth, EFst hBoth)
+                  end)
+              end)))))
+
+  (* All 85 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -2522,7 +2626,12 @@ struct
       translateExprV2ToV1Anatomy "closure_operator_extensivity_idempotence_step" NBG_Predicative [] proofClosureOperatorExtensivityIdempotenceStep,
       translateExprV2ToV1Anatomy "interior_operator_contraction_idempotence_step" NBG_Predicative [] proofInteriorOperatorContractionIdempotenceStep,
       translateExprV2ToV1Anatomy "dunaev_pair_filter_upward_closure_intersection" NBG_Predicative [] proofDunaevPairFilterUpwardClosureIntersection,
-      translateExprV2ToV1Anatomy "ideal_downward_closure_union" NBG_Predicative [] proofIdealDownwardClosureUnion
+      translateExprV2ToV1Anatomy "ideal_downward_closure_union" NBG_Predicative [] proofIdealDownwardClosureUnion,
+      translateExprV2ToV1Anatomy "complete_lattice_supremum_least_upper_bound" MK_Impredicative [] proofCompleteLatticeSupremumLeastUpperBound,
+      translateExprV2ToV1Anatomy "complete_lattice_infimum_greatest_lower_bound" MK_Impredicative [] proofCompleteLatticeInfimumGreatestLowerBound,
+      translateExprV2ToV1Anatomy "monotone_operator_post_fixed_point_closure" NBG_Predicative [] proofMonotoneOperatorPostFixedPointClosure,
+      translateExprV2ToV1Anatomy "well_founded_inductive_heredity_step" MK_Impredicative [] proofWellFoundedInductiveHeredityStep,
+      translateExprV2ToV1Anatomy "dunaev_pair_equivalence_quotient_canonical_map" NBG_Predicative [] proofDunaevPairEquivalenceQuotientCanonicalMap
     ]
 
   (* ========================================================================= *)
