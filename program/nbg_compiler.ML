@@ -1367,12 +1367,21 @@ struct
       case hypTy of
         TSet s => alphaEqTerm (t, s) orelse alphaEqTerm (ut, unfoldTerm s)
       | TIn (s, _) => alphaEqTerm (t, s) orelse alphaEqTerm (ut, unfoldTerm s)
+      | TSub (s, CEmpty) => alphaEqTerm (t, s) orelse alphaEqTerm (ut, unfoldTerm s)
+      | TSub (s, COmega) => alphaEqTerm (t, s) orelse alphaEqTerm (ut, unfoldTerm s)
       | TProd (a, b) => hypProvesSet a t orelse hypProvesSet b t
       | _ => false
     end
 
   fun ctxProvesSet (ctx: Context) (t: Term) : bool =
     List.exists (fn (_, hTy) => hypProvesSet hTy t orelse hypProvesSet (unfoldType hTy) t) ctx
+
+  (* Dunaev tagged ordered pairs [A, B]_D = mark(A, 1) u mark(B, 2) are
+     well-formed class expressions for arbitrary classes A, B : ClassSort.
+     Wait: [a, b]_D is guaranteed to be a set (isKnownSetTerm) when both
+     components a and b are known sets; use isWellFormedClassDunaevPair
+     when checking general class-level tagged pair well-formedness. *)
+  fun isWellFormedClassDunaevPair (_: Term, _: Term) : bool = true
 
   fun isKnownSetTerm (sctx: SortContext) (ctx: Context) (t: Term) : bool =
     if ctxProvesSet ctx t then true
@@ -1391,6 +1400,7 @@ struct
       | CSingleton a => isKnownSetTerm sctx ctx a
       | CUPair (a, b) => isKnownSetTerm sctx ctx a andalso isKnownSetTerm sctx ctx b
       | COPair (a, b) => isKnownSetTerm sctx ctx a andalso isKnownSetTerm sctx ctx b
+      | CDunaevPair (a, b) => isKnownSetTerm sctx ctx a andalso isKnownSetTerm sctx ctx b
       | CPower a => isKnownSetTerm sctx ctx a
       | CUnion a => isKnownSetTerm sctx ctx a
       | CSucc a => isKnownSetTerm sctx ctx a

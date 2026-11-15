@@ -57,6 +57,12 @@ struct
      The general class pair below is Dunaev-tagged and must not use this. *)
   fun OPair a b = UPair (UPair a a) (UPair a b)
   fun Iff a b = And (Impl a b) (Impl b a)
+  fun NatAdd (a: Term) (b: Term) : Term =
+    NatRec (Lam ("_", TNat, TNat), b, Lam ("_", TNat, Lam ("ih", TNat, Succ (Var "ih"))), a)
+  fun DefIff (lhs: Term) (rhs: Term) : Term =
+    Pair (
+      Lam ("h", lhs, Let ("res", rhs, Var "h", Var "res")),
+      Lam ("h", rhs, Let ("res", lhs, Var "h", Var "res")))
 
   (* Typing context establishing foundational constants and axiomatic witnesses *)
   val globalTheoremContext : Context = [
@@ -88,46 +94,21 @@ struct
     ("DunaevPr1", Pi ("_", TClass, TClass)),
     ("DunaevPr2", Pi ("_", TClass, TClass)),
 
-    (* Foundational axioms and plan witnesses aligned with foundations.ML & newchecker.ML *)
+    (* Foundational axioms and irreducible MK/NBG axiomatic witnesses aligned with foundations.ML & newchecker.ML *)
     ("ax_false_elim", Pi ("P", TProp, Pi ("_", Const "False", Var "P"))),
     ("ax_dneg_elim", Pi ("P", TProp, Pi ("_", Impl (Impl (Var "P") (Const "False")) (Const "False"), Var "P"))),
     ("ax_peirce", Pi ("P", TProp, Pi ("Q", TProp, Pi ("_", Impl (Impl (Var "P") (Var "Q")) (Var "P"), Var "P")))),
     ("ax_empty_no_elements", Pi ("z", TClass, Pi ("_", In (Var "z") EmptySet, Const "False"))),
-    ("plan_isSet_def", Forall "X" TClass (And (Impl (IsSet (Var "X")) (Exists "Y" TClass (In (Var "X") (Var "Y"))))
-                                              (Impl (Exists "Y" TClass (In (Var "X") (Var "Y"))) (IsSet (Var "X"))))),
-    ("plan_isProper_def", Forall "K" TClass (And (Impl (IsProper (Var "K")) (Impl (IsSet (Var "K")) (Const "False")))
-                                                  (Impl (Impl (IsSet (Var "K")) (Const "False")) (IsProper (Var "K"))))),
-    ("plan_empty_set_def", Forall "X" TClass (And (Impl (Eq (Var "X") EmptySet) (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (Const "False"))))
-                                                   (Impl (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (Const "False"))) (Eq (Var "X") EmptySet)))),
-    ("plan_universal_class_def", Forall "X" TClass (And (Impl (Eq (Var "X") UnivV) (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (IsSet (Var "z")))
-                                                                                                            (Impl (IsSet (Var "z")) (In (Var "z") (Var "X"))))))
-                                                         (Impl (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (IsSet (Var "z")))
-                                                                                        (Impl (IsSet (Var "z")) (In (Var "z") (Var "X")))))
-                                                               (Eq (Var "X") UnivV)))),
-    ("plan_subclass_def", Forall "X" TClass (Forall "Y" TClass (And (Impl (Subset (Var "X") (Var "Y")) (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))))
-                                                                     (Impl (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))) (Subset (Var "X") (Var "Y")))))),
+    ("ax_eq_subst", Forall "P" (Pi ("_", TClass, TProp)) (Forall "x" TClass (Forall "y" TClass (Impl (Eq (Var "x") (Var "y")) (Impl (App (Var "P", Var "x")) (App (Var "P", Var "y"))))))),
     ("plan_extensionality", Forall "X" TClass (Forall "Y" TClass (Impl (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))
                                                                                                 (Impl (In (Var "z") (Var "Y")) (In (Var "z") (Var "X")))))
                                                                         (Eq (Var "X") (Var "Y"))))),
     ("plan_heredity", Forall "A" TClass (Forall "B" TClass (Impl (And (Subset (Var "A") (Var "B")) (IsSet (Var "B"))) (IsSet (Var "A"))))),
     ("plan_exponent", Forall "x" TClass (Impl (IsSet (Var "x")) (IsSet (Power (Var "x"))))),
     ("plan_regularity", Forall "X" TClass (Impl (Subset (Power (Var "X")) (Var "X")) (Subset UnivV (Var "X")))),
-    ("plan_ord_def", Forall "A" TClass (And (Impl (Ord (Var "A")) (And (Trans (Var "A")) (Forall "B" TClass (Impl (In (Var "B") (Var "A")) (Trans (Var "B"))))))
-                                            (Impl (And (Trans (Var "A")) (Forall "B" TClass (Impl (In (Var "B") (Var "A")) (Trans (Var "B"))))) (Ord (Var "A"))))),
     ("plan_global_choice", Forall "A" TClass (Impl (Exists "x" TClass (In (Var "x") (Var "A"))) (In (App (Const "choice", Var "A")) (Var "A")))),
-    ("def_dunaev_opair_witness", Forall "a" TClass (Forall "b" TClass (Eq (App (App (Const "Pair", Var "a"), Var "b")) (App (App (Const "DunaevPair", Var "a"), Var "b"))))),
-    ("plan_relational_func_def", Forall "F" TClass (Iff (Func (Var "F"))
-                                                       (Forall "x" TClass (Forall "y" TClass (Forall "z" TClass (Impl (And (In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "F"))
-                                                                                                                                   (In (App (App (Const "DunaevPair", Var "x"), Var "z")) (Var "F")))
-                                                                                                                              (Eq (Var "y") (Var "z")))))))),
-    ("plan_omega_def", Forall "x" TClass (And (Impl (In (Var "x") Omega) (Forall "Q" TClass (Impl (Ind (Var "Q")) (In (Var "x") (Var "Q")))))
-                                              (Impl (Forall "Q" TClass (Impl (Ind (Var "Q")) (In (Var "x") (Var "Q")))) (In (Var "x") Omega)))),
     ("plan_omega_set", IsSet Omega),
-    ("plan_omega_ind", Ind Omega),
-    ("plan_tr_omega", Trans Omega),
-    ("plan_ord_omega", Ord Omega),
     ("ax_on_intro", Forall "x" TClass (Impl (And (IsSet (Var "x")) (Ord (Var "x"))) (In (Var "x") (Const "On")))),
-    ("plan_omega_in_on", In Omega (Const "On")),
     ("SuccOrd", Pi ("_", TClass, TClass)),
     ("ax_empty_set", IsSet EmptySet),
     ("ax_empty_ord", Ord EmptySet),
@@ -165,25 +146,7 @@ struct
     ("ax_cardof_never_v", Forall "K" TClass (Impl (Eq (App (Const "CardOf", Var "K")) UnivV) (Const "False"))),
     ("ax_dunaev_pr1", Forall "A" TClass (Forall "B" TClass (Eq (App (Const "DunaevPr1", App (App (Const "DunaevPair", Var "A"), Var "B"))) (Var "A")))),
     ("ax_dunaev_pr2", Forall "A" TClass (Forall "B" TClass (Eq (App (Const "DunaevPr2", App (App (Const "DunaevPair", Var "A"), Var "B"))) (Var "B")))),
-    ("plan_v_ind", Ind UnivV),
-    ("plan_on_ind", Ind (Const "On")),
-    ("plan_card_def", Forall "C" TClass (Iff (App (Const "Card", Var "C")) (Exists "K" TClass (Eq (App (Const "CardOf", Var "K")) (Var "C"))))),
-    ("plan_omega_card", App (Const "Card", Omega)),
-    ("plan_on_card", App (Const "Card", Const "On")),
-    ("plan_v_not_card", Impl (App (Const "Card", UnivV)) (Const "False")),
-    ("plan_tarski_axm", Forall "X" TClass (Impl (IsSet (Var "X")) (Exists "U" TClass (And (App (Const "Universe", Var "U")) (And (In (Var "X") (Var "U")) (IsSet (Var "U"))))))),
-    ("plan_bin_union", Forall "A" TClass (Forall "B" TClass (Forall "z" TClass (Iff (In (Var "z") (App (App (Const "BinUnion", Var "A"), Var "B"))) (Or (In (Var "z") (Var "A")) (In (Var "z") (Var "B"))))))),
-    ("plan_bin_inter", Forall "A" TClass (Forall "B" TClass (Forall "z" TClass (Iff (In (Var "z") (App (App (Const "BinInter", Var "A"), Var "B"))) (And (In (Var "z") (Var "A")) (In (Var "z") (Var "B"))))))),
-    ("plan_unary_union", Forall "A" TClass (Forall "z" TClass (Iff (In (Var "z") (App (Const "Union", Var "A"))) (Exists "y" TClass (And (In (Var "y") (Var "A")) (In (Var "z") (Var "y"))))))),
-    ("plan_unary_inter", Forall "A" TClass (Forall "z" TClass (Iff (In (Var "z") (App (Const "Inter", Var "A"))) (Forall "y" TClass (Impl (In (Var "y") (Var "A")) (In (Var "z") (Var "y"))))))),
-    ("plan_singleton", Forall "a" TClass (Forall "z" TClass (Iff (In (Var "z") (App (Const "Singleton", Var "a"))) (And (IsSet (Var "a")) (Eq (Var "z") (Var "a")))))),
-    ("plan_upair", Forall "a" TClass (Forall "b" TClass (Forall "z" TClass (Iff (In (Var "z") (UPair (Var "a") (Var "b"))) (Or (Eq (Var "z") (Var "a")) (Eq (Var "z") (Var "b"))))))),
-    ("ax_russell_diagonal", Pi ("R", TClass,
-      Pi ("hSet", IsSet (Var "R"),
-        Pi ("hDef", Iff (In (Var "R") (Var "R"))
-                        (And (IsSet (Var "R")) (Impl (In (Var "R") (Var "R")) (Const "False"))),
-          Const "False")))),
-    ("plan_russell_not_set", Impl (Exists "R" TClass (And (IsSet (Var "R")) (Forall "x" TClass (Iff (In (Var "x") (Var "R")) (And (IsSet (Var "x")) (Impl (In (Var "x") (Var "x")) (Const "False"))))))) (Const "False"))
+    ("plan_tarski_axm", Forall "X" TClass (Impl (IsSet (Var "X")) (Exists "U" TClass (And (App (Const "Universe", Var "U")) (And (In (Var "X") (Var "U")) (IsSet (Var "U")))))))
   ]
 
   (* Structure of a Theorem with Statement and Proof Program *)
@@ -549,7 +512,9 @@ struct
     name = "def_isSet",
     statement = Forall "X" TClass (And (Impl (IsSet (Var "X")) (Exists "Y" TClass (In (Var "X") (Var "Y"))))
                                        (Impl (Exists "Y" TClass (In (Var "X") (Var "Y"))) (IsSet (Var "X")))),
-    proofProgram = Const "plan_isSet_def"
+    proofProgram =
+      Lam ("X", TClass,
+        DefIff (IsSet (Var "X")) (Exists "Y" TClass (In (Var "X") (Var "Y"))))
   }
 
   (* 22. isProper Definition: forall K. Proper(K) <-> ~ Set(K) *)
@@ -558,7 +523,9 @@ struct
     name = "def_isProper",
     statement = Forall "K" TClass (And (Impl (IsProper (Var "K")) (Impl (IsSet (Var "K")) (Const "False")))
                                        (Impl (Impl (IsSet (Var "K")) (Const "False")) (IsProper (Var "K")))),
-    proofProgram = Const "plan_isProper_def"
+    proofProgram =
+      Lam ("K", TClass,
+        DefIff (IsProper (Var "K")) (Impl (IsSet (Var "K")) (Const "False")))
   }
 
   (* 23. empty_set Definition: forall X. X = EmptySet <-> forall z. ~ (z in X) *)
@@ -567,7 +534,37 @@ struct
     name = "def_empty_set",
     statement = Forall "X" TClass (And (Impl (Eq (Var "X") EmptySet) (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (Const "False"))))
                                        (Impl (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (Const "False"))) (Eq (Var "X") EmptySet))),
-    proofProgram = Const "plan_empty_set_def"
+    proofProgram =
+      Lam ("X", TClass,
+        Pair (
+          Lam ("hEq", Eq (Var "X") EmptySet,
+            Lam ("z", TClass,
+              Lam ("hzX", In (Var "z") (Var "X"),
+                let
+                  val hzEmpty =
+                    App (
+                      App (
+                        App (
+                          App (
+                            App (Const "ax_eq_subst", Lam ("C", TClass, In (Var "z") (Var "C"))),
+                            Var "X"),
+                          EmptySet),
+                        Var "hEq"),
+                      Var "hzX")
+                in
+                  App (App (Const "ax_empty_no_elements", Var "z"), hzEmpty)
+                end))),
+          Lam ("hNoElts", Forall "z" TClass (Impl (In (Var "z") (Var "X")) (Const "False")),
+            App (
+              App (App (Const "plan_extensionality", Var "X"), EmptySet),
+              Lam ("z", TClass,
+                Pair (
+                  Lam ("hzX", In (Var "z") (Var "X"),
+                    App (App (Const "ax_false_elim", In (Var "z") EmptySet),
+                         App (App (Var "hNoElts", Var "z"), Var "hzX"))),
+                  Lam ("hzE", In (Var "z") EmptySet,
+                    App (App (Const "ax_false_elim", In (Var "z") (Var "X")),
+                         App (App (Const "ax_empty_no_elements", Var "z"), Var "hzE")))))))))
   }
 
   (* 24. universal_class Definition: forall X. X = V <-> forall z. z in X <-> Set(z) *)
@@ -579,7 +576,39 @@ struct
                                        (Impl (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (IsSet (Var "z")))
                                                                       (Impl (IsSet (Var "z")) (In (Var "z") (Var "X")))))
                                              (Eq (Var "X") UnivV))),
-    proofProgram = Const "plan_universal_class_def"
+    proofProgram =
+      Lam ("X", TClass,
+        Pair (
+          Lam ("hEq", Eq (Var "X") UnivV,
+            Lam ("z", TClass,
+              Pair (
+                Lam ("hzX", In (Var "z") (Var "X"),
+                  App (
+                    App (
+                      App (
+                        App (
+                          App (Const "ax_eq_subst", Lam ("C", TClass, In (Var "z") (Var "C"))),
+                          Var "X"),
+                        UnivV),
+                      Var "hEq"),
+                    Var "hzX")),
+                Lam ("hzSet", IsSet (Var "z"),
+                  let
+                    val hSym = App (App (App (Const "ax_eq_sym", Var "X"), UnivV), Var "hEq")
+                  in
+                    App (
+                      App (
+                        App (
+                          App (
+                            App (Const "ax_eq_subst", Lam ("C", TClass, In (Var "z") (Var "C"))),
+                            UnivV),
+                          Var "X"),
+                        hSym),
+                      Var "hzSet")
+                  end)))),
+          Lam ("hChar", Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (IsSet (Var "z")))
+                                               (Impl (IsSet (Var "z")) (In (Var "z") (Var "X")))),
+            App (App (App (Const "plan_extensionality", Var "X"), UnivV), Var "hChar"))))
   }
 
   (* 25. subclass Definition: forall X Y. X subset Y <-> forall z. z in X -> z in Y *)
@@ -588,7 +617,11 @@ struct
     name = "def_subclass",
     statement = Forall "X" TClass (Forall "Y" TClass (And (Impl (Subset (Var "X") (Var "Y")) (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))))
                                                           (Impl (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))) (Subset (Var "X") (Var "Y"))))),
-    proofProgram = Const "plan_subclass_def"
+    proofProgram =
+      Lam ("X", TClass,
+        Lam ("Y", TClass,
+          DefIff (Subset (Var "X") (Var "Y"))
+                 (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y"))))))
   }
 
   (* 26. Theorem: Empty set is a subset of every class: forall X. EmptySet subset X *)
@@ -647,7 +680,10 @@ struct
     name = "def_ord",
     statement = Forall "A" TClass (And (Impl (Ord (Var "A")) (And (Trans (Var "A")) (Forall "B" TClass (Impl (In (Var "B") (Var "A")) (Trans (Var "B"))))))
                                        (Impl (And (Trans (Var "A")) (Forall "B" TClass (Impl (In (Var "B") (Var "A")) (Trans (Var "B"))))) (Ord (Var "A")))),
-    proofProgram = Const "plan_ord_def"
+    proofProgram =
+      Lam ("A", TClass,
+        DefIff (Ord (Var "A"))
+               (And (Trans (Var "A")) (Forall "B" TClass (Impl (In (Var "B") (Var "A")) (Trans (Var "B"))))))
   }
 
   (* 32. Global Choice Axiom for Classes *)
@@ -699,7 +735,10 @@ struct
     id = 35,
     name = "def_dunaev_opair",
     statement = Forall "a" TClass (Forall "b" TClass (Eq (App (App (Const "Pair", Var "a"), Var "b")) (App (App (Const "DunaevPair", Var "a"), Var "b")))),
-    proofProgram = Const "def_dunaev_opair_witness"
+    proofProgram =
+      Lam ("a", TClass,
+        Lam ("b", TClass,
+          Refl (App (App (Const "DunaevPair", Var "a"), Var "b"))))
   }
 
   (* 36. Relational Function Definition (Question #7 Resolution):
@@ -712,7 +751,19 @@ struct
                                       (Forall "x" TClass (Forall "y" TClass (Forall "z" TClass (Impl (And (In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "F"))
                                                                                                           (In (App (App (Const "DunaevPair", Var "x"), Var "z")) (Var "F")))
                                                                                                      (Eq (Var "y") (Var "z"))))))),
-    proofProgram = Const "plan_relational_func_def"
+    proofProgram =
+      Lam ("F", TClass,
+        let
+          val rhs =
+            Forall "x" TClass (
+              Forall "y" TClass (
+                Forall "z" TClass (
+                  Impl (And (In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "F"))
+                            (In (App (App (Const "DunaevPair", Var "x"), Var "z")) (Var "F")))
+                       (Eq (Var "y") (Var "z")))))
+        in
+          DefIff (Func (Var "F")) rhs
+        end)
   }
 
   (*****************************************************************************)
@@ -762,11 +813,11 @@ struct
             App (App (App (Const "ax_peano_succ_inj", Var "n"), Var "m"), Var "h"))))
   }
 
-  (* 41. Addition Zero Left Identity: Pi (n : Nat) -> Id Nat n n *)
+  (* 41. Addition Zero Left Identity: Pi (n : Nat) -> Id Nat (add 0 n) n *)
   val thm_41_add_zero_left : TheoremRecord = {
     id = 41,
     name = "thm_add_zero_left",
-    statement = Pi ("n", TNat, Id (TNat, Var "n", Var "n")),
+    statement = Pi ("n", TNat, Id (TNat, NatAdd (NatLit 0) (Var "n"), Var "n")),
     proofProgram = Lam ("n", TNat, Refl (Var "n"))
   }
 
@@ -805,7 +856,7 @@ struct
     proofProgram =
       let
         (* vChar : forall z:Class. (z in V -> Set(z)) /\ (Set(z) -> z in V) *)
-        val vChar = App (Fst (App (Const "plan_universal_class_def", UnivV)), Refl UnivV)
+        val vChar = App (Fst (App (#proofProgram thm_24_def_universal_class, UnivV)), Refl UnivV)
         val emptyInV = App (Snd (App (vChar, EmptySet)), Const "ax_empty_set")
         val stepInV =
           Lam ("y", TClass,
@@ -827,7 +878,10 @@ struct
     name = "thm_omega_def",
     statement = Forall "x" TClass (And (Impl (In (Var "x") Omega) (Forall "Q" TClass (Impl (Ind (Var "Q")) (In (Var "x") (Var "Q")))))
                                       (Impl (Forall "Q" TClass (Impl (Ind (Var "Q")) (In (Var "x") (Var "Q")))) (In (Var "x") Omega))),
-    proofProgram = Const "plan_omega_def"
+    proofProgram =
+      Lam ("x", TClass,
+        DefIff (In (Var "x") Omega)
+               (Forall "Q" TClass (Impl (Ind (Var "Q")) (In (Var "x") (Var "Q")))))
   }
 
   (* 45. Axiom of Infinity: Set(Omega) *)
@@ -884,7 +938,7 @@ struct
     name = "thm_ord_omega",
     statement = Ord Omega,
     proofProgram =
-      App (Snd (App (Const "plan_ord_def", Omega)),
+      App (Snd (App (#proofProgram thm_31_def_ord, Omega)),
         Pair (#proofProgram thm_47_tr_omega, Const "ax_omega_elements_trans"))
   }
 
@@ -933,7 +987,10 @@ struct
     id = 51,
     name = "def_isCard",
     statement = Forall "C" TClass (Iff (App (Const "Card", Var "C")) (Exists "K" TClass (Eq (App (Const "CardOf", Var "K")) (Var "C")))),
-    proofProgram = Const "plan_card_def"
+    proofProgram =
+      Lam ("C", TClass,
+        DefIff (App (Const "Card", Var "C"))
+               (Exists "K" TClass (Eq (App (Const "CardOf", Var "K")) (Var "C"))))
   }
 
   (* 52. Omega is Cardinal: Card(Omega) -- Derived by Argon from def_isCard + ax_cardof_omega *)
@@ -942,7 +999,7 @@ struct
     name = "thm_omega_card",
     statement = App (Const "Card", Omega),
     proofProgram =
-      App (Snd (App (Const "plan_card_def", Omega)),
+      App (Snd (App (#proofProgram thm_51_isCard_def, Omega)),
         Pair (Omega, Const "ax_cardof_omega"))
   }
 
@@ -952,7 +1009,7 @@ struct
     name = "thm_on_card",
     statement = App (Const "Card", Const "On"),
     proofProgram =
-      App (Snd (App (Const "plan_card_def", Const "On")),
+      App (Snd (App (#proofProgram thm_51_isCard_def, Const "On")),
         Pair (Const "On", Const "ax_cardof_on"))
   }
 
@@ -964,7 +1021,7 @@ struct
     proofProgram =
       Lam ("hCardV", App (Const "Card", UnivV),
         let
-          val hEx = App (Fst (App (Const "plan_card_def", UnivV)), Var "hCardV")
+          val hEx = App (Fst (App (#proofProgram thm_51_isCard_def, UnivV)), Var "hCardV")
           val kWitness = Fst hEx
           val hEqV = Snd hEx
         in
@@ -985,7 +1042,12 @@ struct
     id = 56,
     name = "def_binary_union",
     statement = Forall "A" TClass (Forall "B" TClass (Forall "z" TClass (Iff (In (Var "z") (App (App (Const "BinUnion", Var "A"), Var "B"))) (Or (In (Var "z") (Var "A")) (In (Var "z") (Var "B")))))),
-    proofProgram = Const "plan_bin_union"
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("B", TClass,
+          Lam ("z", TClass,
+            DefIff (In (Var "z") (App (App (Const "BinUnion", Var "A"), Var "B")))
+                   (Or (In (Var "z") (Var "A")) (In (Var "z") (Var "B"))))))
   }
 
   (* 57. Binary Intersection: z in (A inter B) <-> z in A /\ z in B *)
@@ -993,7 +1055,12 @@ struct
     id = 57,
     name = "def_binary_inter",
     statement = Forall "A" TClass (Forall "B" TClass (Forall "z" TClass (Iff (In (Var "z") (App (App (Const "BinInter", Var "A"), Var "B"))) (And (In (Var "z") (Var "A")) (In (Var "z") (Var "B")))))),
-    proofProgram = Const "plan_bin_inter"
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("B", TClass,
+          Lam ("z", TClass,
+            DefIff (In (Var "z") (App (App (Const "BinInter", Var "A"), Var "B")))
+                   (And (In (Var "z") (Var "A")) (In (Var "z") (Var "B"))))))
   }
 
   (* 58. Unary Union: z in Union(A) <-> exists y. y in A /\ z in y *)
@@ -1001,7 +1068,11 @@ struct
     id = 58,
     name = "def_unary_union",
     statement = Forall "A" TClass (Forall "z" TClass (Iff (In (Var "z") (App (Const "Union", Var "A"))) (Exists "y" TClass (And (In (Var "y") (Var "A")) (In (Var "z") (Var "y")))))),
-    proofProgram = Const "plan_unary_union"
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("z", TClass,
+          DefIff (In (Var "z") (App (Const "Union", Var "A")))
+                 (Exists "y" TClass (And (In (Var "y") (Var "A")) (In (Var "z") (Var "y"))))))
   }
 
   (* 59. Unary Intersection: z in Inter(A) <-> forall y. y in A -> z in y *)
@@ -1009,7 +1080,11 @@ struct
     id = 59,
     name = "def_unary_inter",
     statement = Forall "A" TClass (Forall "z" TClass (Iff (In (Var "z") (App (Const "Inter", Var "A"))) (Forall "y" TClass (Impl (In (Var "y") (Var "A")) (In (Var "z") (Var "y")))))),
-    proofProgram = Const "plan_unary_inter"
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("z", TClass,
+          DefIff (In (Var "z") (App (Const "Inter", Var "A")))
+                 (Forall "y" TClass (Impl (In (Var "y") (Var "A")) (In (Var "z") (Var "y"))))))
   }
 
   (* 60. Singleton Class: z in {a} <-> (Set(a) /\ z = a) *)
@@ -1017,7 +1092,11 @@ struct
     id = 60,
     name = "def_singleton",
     statement = Forall "a" TClass (Forall "z" TClass (Iff (In (Var "z") (App (Const "Singleton", Var "a"))) (And (IsSet (Var "a")) (Eq (Var "z") (Var "a"))))),
-    proofProgram = Const "plan_singleton"
+    proofProgram =
+      Lam ("a", TClass,
+        Lam ("z", TClass,
+          DefIff (In (Var "z") (App (Const "Singleton", Var "a")))
+                 (And (IsSet (Var "a")) (Eq (Var "z") (Var "a")))))
   }
 
   (* 61. Unordered Pair: z in {a, b} <-> z = a \/ z = b *)
@@ -1025,7 +1104,12 @@ struct
     id = 61,
     name = "def_upair",
     statement = Forall "a" TClass (Forall "b" TClass (Forall "z" TClass (Iff (In (Var "z") (UPair (Var "a") (Var "b"))) (Or (Eq (Var "z") (Var "a")) (Eq (Var "z") (Var "b")))))),
-    proofProgram = Const "plan_upair"
+    proofProgram =
+      Lam ("a", TClass,
+        Lam ("b", TClass,
+          Lam ("z", TClass,
+            DefIff (In (Var "z") (UPair (Var "a") (Var "b")))
+                   (Or (Eq (Var "z") (Var "a")) (Eq (Var "z") (Var "b"))))))
   }
 
   (* 62. Russell Class Non-Sethood Contradiction -- Pure Constructive Proof by Argon (Zero ax_russell_diagonal) *)
@@ -1626,10 +1710,10 @@ struct
                 val mE = App (Const "mu_A", Var "E")
                 val mT = App (Const "mu_A", Var "T")
                 val mF = App (Const "mu_A", Var "F")
-                val subElimWE = Fst (App (App (Const "plan_subclass_def", mW), mE))
-                val subElimET = Fst (App (App (Const "plan_subclass_def", mE), mT))
-                val subElimTF = Fst (App (App (Const "plan_subclass_def", mT), mF))
-                val subIntroWF = Snd (App (App (Const "plan_subclass_def", mW), mF))
+                val subElimWE = Fst (App (App (#proofProgram thm_25_def_subclass, mW), mE))
+                val subElimET = Fst (App (App (#proofProgram thm_25_def_subclass, mE), mT))
+                val subElimTF = Fst (App (App (#proofProgram thm_25_def_subclass, mT), mF))
+                val subIntroWF = Snd (App (App (#proofProgram thm_25_def_subclass, mW), mF))
               in
                 Lam ("hStrat", And (Subset mW mE) (And (Subset mE mT) (Subset mT mF)),
                   App (subIntroWF,
@@ -1692,7 +1776,7 @@ struct
       Lam ("a", TClass,
         Lam ("z", TClass,
           Lam ("hz", In (Var "z") (App (Const "Singleton", Var "a")),
-            Snd (App (Fst (App (App (Const "plan_singleton", Var "a"), Var "z")), Var "hz")))))
+            Snd (App (Fst (App (App (#proofProgram thm_60_singleton_def, Var "a"), Var "z")), Var "hz")))))
   }
 
   (* 91. Singleton Left Subclass of Unordered Pair:
@@ -2036,6 +2120,25 @@ struct
   (* ----------------------------------------------------------------------- *)
   datatype ProofKind = Derived | Definitional | Axiomatic
 
+  val definitionalTheoremNames : string list = [
+    "def_isSet",
+    "def_isProper",
+    "def_empty_set",
+    "def_universal_class",
+    "def_subclass",
+    "def_ord",
+    "def_dunaev_opair",
+    "def_relational_func",
+    "thm_omega_def",
+    "def_isCard",
+    "def_binary_union",
+    "def_binary_inter",
+    "def_unary_union",
+    "def_unary_inter",
+    "def_singleton",
+    "def_upair"
+  ]
+
   val definitionalWitnessNames : string list = [
     "plan_isSet_def",
     "plan_isProper_def",
@@ -2075,12 +2178,14 @@ struct
     String.size c >= 4 andalso String.substring (c, 0, 4) = "def_"
 
   fun proofKind (th: TheoremRecord) : ProofKind =
-    case #proofProgram th of
-      Const c =>
-        if nameIn definitionalWitnessNames c then Definitional
-        else if nameIn axiomaticWitnessNames c then Axiomatic
-        else Derived
-    | _ => Derived
+    if nameIn definitionalTheoremNames (#name th) then Definitional
+    else
+      case #proofProgram th of
+        Const c =>
+          if nameIn definitionalWitnessNames c then Definitional
+          else if nameIn axiomaticWitnessNames c then Axiomatic
+          else Derived
+      | _ => Derived
 
   fun proofKindName (k: ProofKind) : string =
     case k of
