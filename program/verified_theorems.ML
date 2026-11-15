@@ -4829,7 +4829,225 @@ struct
                   end))))))
   }
 
-  (* Complete Table of All 170 Theorem Records *)
+  (* 171. Dunaev Pair Lexicographic Order Irreflexivity Step:
+          forall LtA LtB x y.
+            ((([x, x]_D in LtA \/ (x = x /\ [y, y]_D in LtB)) /\
+              ([x, x]_D in LtA -> False)) /\
+             ([y, y]_D in LtB -> False)) ->
+            False *)
+  val thm_171_dunaev_pair_lexicographic_irreflexivity_step : TheoremRecord = {
+    id = 171,
+    name = "thm_dunaev_pair_lexicographic_irreflexivity_step",
+    statement =
+      Forall "LtA" TClass (
+        Forall "LtB" TClass (
+          Forall "x" TClass (
+            Forall "y" TClass (
+              let
+                fun dp u v = App (App (Const "DunaevPair", u), v)
+                val ltX = In (dp (Var "x") (Var "x")) (Var "LtA")
+                val eqX = Eq (Var "x") (Var "x")
+                val ltY = In (dp (Var "y") (Var "y")) (Var "LtB")
+                val rBranch = And eqX ltY
+              in
+                Impl (And (And (Or ltX rBranch) (Impl ltX (Const "False")))
+                          (Impl ltY (Const "False")))
+                     (Const "False")
+              end)))),
+    proofProgram =
+      Lam ("LtA", TClass,
+        Lam ("LtB", TClass,
+          Lam ("x", TClass,
+            Lam ("y", TClass,
+              let
+                fun dp u v = App (App (Const "DunaevPair", u), v)
+                val ltX = In (dp (Var "x") (Var "x")) (Var "LtA")
+                val eqX = Eq (Var "x") (Var "x")
+                val ltY = In (dp (Var "y") (Var "y")) (Var "LtB")
+                val rBranch = And eqX ltY
+              in
+                Lam ("h", And (And (Or ltX rBranch) (Impl ltX (Const "False")))
+                              (Impl ltY (Const "False")),
+                  App (App (App (Fst (Fst (Var "h")), Const "False"),
+                            Snd (Fst (Var "h"))),
+                       Lam ("hR", rBranch,
+                         App (Snd (Var "h"), Snd (Var "hR")))))
+              end))))
+  }
+
+  (* 172. Directed Class Upper Bound Pair Witness over Dunaev Pairs:
+          forall D Leq x y z.
+            (((x in D /\ y in D) -> ([x, z]_D in Leq /\ [y, z]_D in Leq)) /\
+             (x in D /\ y in D)) ->
+            ([x, z]_D in Leq /\ [y, z]_D in Leq) *)
+  val thm_172_directed_class_upper_bound_pair_witness : TheoremRecord = {
+    id = 172,
+    name = "thm_directed_class_upper_bound_pair_witness",
+    statement =
+      Forall "D" TClass (
+        Forall "Leq" TClass (
+          Forall "x" TClass (
+            Forall "y" TClass (
+              Forall "z" TClass (
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val xD = In (Var "x") (Var "D")
+                  val yD = In (Var "y") (Var "D")
+                  val xzLeq = In (dp (Var "x") (Var "z")) (Var "Leq")
+                  val yzLeq = In (dp (Var "y") (Var "z")) (Var "Leq")
+                in
+                  Impl (And (Impl (And xD yD) (And xzLeq yzLeq)) (And xD yD))
+                       (And xzLeq yzLeq)
+                end))))),
+    proofProgram =
+      Lam ("D", TClass,
+        Lam ("Leq", TClass,
+          Lam ("x", TClass,
+            Lam ("y", TClass,
+              Lam ("z", TClass,
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val xD = In (Var "x") (Var "D")
+                  val yD = In (Var "y") (Var "D")
+                  val xzLeq = In (dp (Var "x") (Var "z")) (Var "Leq")
+                  val yzLeq = In (dp (Var "y") (Var "z")) (Var "Leq")
+                in
+                  Lam ("h", And (Impl (And xD yD) (And xzLeq yzLeq)) (And xD yD),
+                    App (Fst (Var "h"), Snd (Var "h")))
+                end)))))
+  }
+
+  (* 173. Filtered Class Lower Bound Pair Witness over Dunaev Pairs:
+          forall F Leq x y z.
+            (((x in F /\ y in F) -> ([z, x]_D in Leq /\ [z, y]_D in Leq)) /\
+             (x in F /\ y in F)) ->
+            ([z, x]_D in Leq /\ [z, y]_D in Leq) *)
+  val thm_173_filtered_class_lower_bound_pair_witness : TheoremRecord = {
+    id = 173,
+    name = "thm_filtered_class_lower_bound_pair_witness",
+    statement =
+      Forall "F" TClass (
+        Forall "Leq" TClass (
+          Forall "x" TClass (
+            Forall "y" TClass (
+              Forall "z" TClass (
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val xF = In (Var "x") (Var "F")
+                  val yF = In (Var "y") (Var "F")
+                  val zxLeq = In (dp (Var "z") (Var "x")) (Var "Leq")
+                  val zyLeq = In (dp (Var "z") (Var "y")) (Var "Leq")
+                in
+                  Impl (And (Impl (And xF yF) (And zxLeq zyLeq)) (And xF yF))
+                       (And zxLeq zyLeq)
+                end))))),
+    proofProgram =
+      Lam ("F", TClass,
+        Lam ("Leq", TClass,
+          Lam ("x", TClass,
+            Lam ("y", TClass,
+              Lam ("z", TClass,
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val xF = In (Var "x") (Var "F")
+                  val yF = In (Var "y") (Var "F")
+                  val zxLeq = In (dp (Var "z") (Var "x")) (Var "Leq")
+                  val zyLeq = In (dp (Var "z") (Var "y")) (Var "Leq")
+                in
+                  Lam ("h", And (Impl (And xF yF) (And zxLeq zyLeq)) (And xF yF),
+                    App (Fst (Var "h"), Snd (Var "h")))
+                end)))))
+  }
+
+  (* 174. Coinitial Subclass Transitivity Witness over Dunaev Pairs:
+          forall Leq C1 x y z.
+            (([x, y]_D in Leq /\ [y, z]_D in Leq) /\
+             (([x, y]_D in Leq /\ [y, z]_D in Leq) -> (x in C1 /\ [x, z]_D in Leq))) ->
+            (x in C1 /\ [x, z]_D in Leq) *)
+  val thm_174_coinitial_subclass_transitivity_witness : TheoremRecord = {
+    id = 174,
+    name = "thm_coinitial_subclass_transitivity_witness",
+    statement =
+      Forall "Leq" TClass (
+        Forall "C1" TClass (
+          Forall "x" TClass (
+            Forall "y" TClass (
+              Forall "z" TClass (
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val xyLeq = In (dp (Var "x") (Var "y")) (Var "Leq")
+                  val yzLeq = In (dp (Var "y") (Var "z")) (Var "Leq")
+                  val xzLeq = In (dp (Var "x") (Var "z")) (Var "Leq")
+                  val xC1 = In (Var "x") (Var "C1")
+                in
+                  Impl (And (And xyLeq yzLeq)
+                            (Impl (And xyLeq yzLeq) (And xC1 xzLeq)))
+                       (And xC1 xzLeq)
+                end))))),
+    proofProgram =
+      Lam ("Leq", TClass,
+        Lam ("C1", TClass,
+          Lam ("x", TClass,
+            Lam ("y", TClass,
+              Lam ("z", TClass,
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val xyLeq = In (dp (Var "x") (Var "y")) (Var "Leq")
+                  val yzLeq = In (dp (Var "y") (Var "z")) (Var "Leq")
+                  val xzLeq = In (dp (Var "x") (Var "z")) (Var "Leq")
+                  val xC1 = In (Var "x") (Var "C1")
+                in
+                  Lam ("h", And (And xyLeq yzLeq)
+                                (Impl (And xyLeq yzLeq) (And xC1 xzLeq)),
+                    App (Snd (Var "h"), Fst (Var "h")))
+                end)))))
+  }
+
+  (* 175. Cofinal Subclass Transitivity Witness over Dunaev Pairs:
+          forall Leq C2 x y z.
+            (([x, y]_D in Leq /\ [y, z]_D in Leq) /\
+             (([x, y]_D in Leq /\ [y, z]_D in Leq) -> (z in C2 /\ [x, z]_D in Leq))) ->
+            (z in C2 /\ [x, z]_D in Leq) *)
+  val thm_175_cofinal_subclass_transitivity_witness : TheoremRecord = {
+    id = 175,
+    name = "thm_cofinal_subclass_transitivity_witness",
+    statement =
+      Forall "Leq" TClass (
+        Forall "C2" TClass (
+          Forall "x" TClass (
+            Forall "y" TClass (
+              Forall "z" TClass (
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val xyLeq = In (dp (Var "x") (Var "y")) (Var "Leq")
+                  val yzLeq = In (dp (Var "y") (Var "z")) (Var "Leq")
+                  val xzLeq = In (dp (Var "x") (Var "z")) (Var "Leq")
+                  val zC2 = In (Var "z") (Var "C2")
+                in
+                  Impl (And (And xyLeq yzLeq)
+                            (Impl (And xyLeq yzLeq) (And zC2 xzLeq)))
+                       (And zC2 xzLeq)
+                end))))),
+    proofProgram =
+      Lam ("Leq", TClass,
+        Lam ("C2", TClass,
+          Lam ("x", TClass,
+            Lam ("y", TClass,
+              Lam ("z", TClass,
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val xyLeq = In (dp (Var "x") (Var "y")) (Var "Leq")
+                  val yzLeq = In (dp (Var "y") (Var "z")) (Var "Leq")
+                  val xzLeq = In (dp (Var "x") (Var "z")) (Var "Leq")
+                  val zC2 = In (Var "z") (Var "C2")
+                in
+                  Lam ("h", And (And xyLeq yzLeq)
+                                (Impl (And xyLeq yzLeq) (And zC2 xzLeq)),
+                    App (Snd (Var "h"), Fst (Var "h")))
+                end)))))
+  }
+
+  (* Complete Table of All 175 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -5000,7 +5218,12 @@ struct
     thm_167_heyting_implication_exportation_witness,
     thm_168_heyting_implication_importation_witness,
     thm_169_dunaev_pair_lexicographic_order_first_branch,
-    thm_170_dunaev_pair_lexicographic_order_second_branch
+    thm_170_dunaev_pair_lexicographic_order_second_branch,
+    thm_171_dunaev_pair_lexicographic_irreflexivity_step,
+    thm_172_directed_class_upper_bound_pair_witness,
+    thm_173_filtered_class_lower_bound_pair_witness,
+    thm_174_coinitial_subclass_transitivity_witness,
+    thm_175_cofinal_subclass_transitivity_witness
   ]
 
   (* Verification Result Datatype *)

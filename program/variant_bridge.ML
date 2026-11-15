@@ -2644,7 +2644,117 @@ struct
                   ELam ("hR", rBranch, EInr (EVar "hR", ltX))
                 end))))))
 
-  (* All 90 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
+  (* Dunaev Pair Lexicographic Order Irreflexivity Step (thm_171):
+     forall (LtA:Class) (LtB:Class) (x:Class) (y:Class),
+       ((([x, x]_D in LtA \/ (x = x /\ [y, y]_D in LtB)) /\
+         ([x, x]_D in LtA -> Bot)) /\
+        ([y, y]_D in LtB -> Bot)) ->
+       Bot *)
+  val proofDunaevPairLexicographicIrreflexivityStep : Expr =
+    ETLam ("LtA", ClassSort,
+      ETLam ("LtB", ClassSort,
+        ETLam ("x", ClassSort,
+          ETLam ("y", ClassSort,
+            let
+              val ltX = TIn (CDunaevPair (FVar "x", FVar "x"), FVar "LtA")
+              val eqX = TEq (FVar "x", FVar "x")
+              val ltY = TIn (CDunaevPair (FVar "y", FVar "y"), FVar "LtB")
+              val rBranch = TProd (eqX, ltY)
+            in
+              ELam ("h", TProd (TProd (TSum (ltX, rBranch), TArrow (ltX, TBottom)),
+                                TArrow (ltY, TBottom)),
+                ECase (EFst (EFst (EVar "h")),
+                  "hLtX", EApp (ESnd (EFst (EVar "h")), EVar "hLtX"),
+                  "hR", EApp (ESnd (EVar "h"), ESnd (EVar "hR"))))
+            end))))
+
+  (* Directed Class Upper Bound Pair Witness over Dunaev Pairs (thm_172):
+     forall (D:Class) (Leq:Class) (x:Class) (y:Class) (z:Class),
+       (((x in D /\ y in D) -> ([x, z]_D in Leq /\ [y, z]_D in Leq)) /\
+        (x in D /\ y in D)) ->
+       ([x, z]_D in Leq /\ [y, z]_D in Leq) *)
+  val proofDirectedClassUpperBoundPairWitness : Expr =
+    ETLam ("D", ClassSort,
+      ETLam ("Leq", ClassSort,
+        ETLam ("x", ClassSort,
+          ETLam ("y", ClassSort,
+            ETLam ("z", ClassSort,
+              let
+                val xD = TIn (FVar "x", FVar "D")
+                val yD = TIn (FVar "y", FVar "D")
+                val xzLeq = TIn (CDunaevPair (FVar "x", FVar "z"), FVar "Leq")
+                val yzLeq = TIn (CDunaevPair (FVar "y", FVar "z"), FVar "Leq")
+              in
+                ELam ("h", TProd (TArrow (TProd (xD, yD), TProd (xzLeq, yzLeq)), TProd (xD, yD)),
+                  EApp (EFst (EVar "h"), ESnd (EVar "h")))
+              end)))))
+
+  (* Filtered Class Lower Bound Pair Witness over Dunaev Pairs (thm_173):
+     forall (F:Class) (Leq:Class) (x:Class) (y:Class) (z:Class),
+       (((x in F /\ y in F) -> ([z, x]_D in Leq /\ [z, y]_D in Leq)) /\
+        (x in F /\ y in F)) ->
+       ([z, x]_D in Leq /\ [z, y]_D in Leq) *)
+  val proofFilteredClassLowerBoundPairWitness : Expr =
+    ETLam ("F", ClassSort,
+      ETLam ("Leq", ClassSort,
+        ETLam ("x", ClassSort,
+          ETLam ("y", ClassSort,
+            ETLam ("z", ClassSort,
+              let
+                val xF = TIn (FVar "x", FVar "F")
+                val yF = TIn (FVar "y", FVar "F")
+                val zxLeq = TIn (CDunaevPair (FVar "z", FVar "x"), FVar "Leq")
+                val zyLeq = TIn (CDunaevPair (FVar "z", FVar "y"), FVar "Leq")
+              in
+                ELam ("h", TProd (TArrow (TProd (xF, yF), TProd (zxLeq, zyLeq)), TProd (xF, yF)),
+                  EApp (EFst (EVar "h"), ESnd (EVar "h")))
+              end)))))
+
+  (* Coinitial Subclass Transitivity Witness over Dunaev Pairs (thm_174):
+     forall (Leq:Class) (C1:Class) (x:Class) (y:Class) (z:Class),
+       (([x, y]_D in Leq /\ [y, z]_D in Leq) /\
+        (([x, y]_D in Leq /\ [y, z]_D in Leq) -> (x in C1 /\ [x, z]_D in Leq))) ->
+       (x in C1 /\ [x, z]_D in Leq) *)
+  val proofCoinitialSubclassTransitivityWitness : Expr =
+    ETLam ("Leq", ClassSort,
+      ETLam ("C1", ClassSort,
+        ETLam ("x", ClassSort,
+          ETLam ("y", ClassSort,
+            ETLam ("z", ClassSort,
+              let
+                val xyLeq = TIn (CDunaevPair (FVar "x", FVar "y"), FVar "Leq")
+                val yzLeq = TIn (CDunaevPair (FVar "y", FVar "z"), FVar "Leq")
+                val xzLeq = TIn (CDunaevPair (FVar "x", FVar "z"), FVar "Leq")
+                val xC1 = TIn (FVar "x", FVar "C1")
+              in
+                ELam ("h", TProd (TProd (xyLeq, yzLeq),
+                                  TArrow (TProd (xyLeq, yzLeq), TProd (xC1, xzLeq))),
+                  EApp (ESnd (EVar "h"), EFst (EVar "h")))
+              end)))))
+
+  (* Cofinal Subclass Transitivity Witness over Dunaev Pairs (thm_175):
+     forall (Leq:Class) (C2:Class) (x:Class) (y:Class) (z:Class),
+       (([x, y]_D in Leq /\ [y, z]_D in Leq) /\
+        (([x, y]_D in Leq /\ [y, z]_D in Leq) -> (z in C2 /\ [x, z]_D in Leq))) ->
+       (z in C2 /\ [x, z]_D in Leq) *)
+  val proofCofinalSubclassTransitivityWitness : Expr =
+    ETLam ("Leq", ClassSort,
+      ETLam ("C2", ClassSort,
+        ETLam ("x", ClassSort,
+          ETLam ("y", ClassSort,
+            ETLam ("z", ClassSort,
+              let
+                val xyLeq = TIn (CDunaevPair (FVar "x", FVar "y"), FVar "Leq")
+                val yzLeq = TIn (CDunaevPair (FVar "y", FVar "z"), FVar "Leq")
+                val xzLeq = TIn (CDunaevPair (FVar "x", FVar "z"), FVar "Leq")
+                val zC2 = TIn (FVar "z", FVar "C2")
+              in
+                ELam ("h", TProd (TProd (xyLeq, yzLeq),
+                                  TArrow (TProd (xyLeq, yzLeq), TProd (zC2, xzLeq))),
+                  EApp (ESnd (EVar "h"), EFst (EVar "h")))
+              end)))))
+
+  (* All 95 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -2736,7 +2846,12 @@ struct
       translateExprV2ToV1Anatomy "heyting_implication_exportation_witness" NBG_Predicative [] proofHeytingImplicationExportationWitness,
       translateExprV2ToV1Anatomy "heyting_implication_importation_witness" NBG_Predicative [] proofHeytingImplicationImportationWitness,
       translateExprV2ToV1Anatomy "dunaev_pair_lexicographic_order_first_branch" NBG_Predicative [] proofDunaevPairLexicographicOrderFirstBranch,
-      translateExprV2ToV1Anatomy "dunaev_pair_lexicographic_order_second_branch" NBG_Predicative [] proofDunaevPairLexicographicOrderSecondBranch
+      translateExprV2ToV1Anatomy "dunaev_pair_lexicographic_order_second_branch" NBG_Predicative [] proofDunaevPairLexicographicOrderSecondBranch,
+      translateExprV2ToV1Anatomy "dunaev_pair_lexicographic_irreflexivity_step" NBG_Predicative [] proofDunaevPairLexicographicIrreflexivityStep,
+      translateExprV2ToV1Anatomy "directed_class_upper_bound_pair_witness" NBG_Predicative [] proofDirectedClassUpperBoundPairWitness,
+      translateExprV2ToV1Anatomy "filtered_class_lower_bound_pair_witness" NBG_Predicative [] proofFilteredClassLowerBoundPairWitness,
+      translateExprV2ToV1Anatomy "coinitial_subclass_transitivity_witness" NBG_Predicative [] proofCoinitialSubclassTransitivityWitness,
+      translateExprV2ToV1Anatomy "cofinal_subclass_transitivity_witness" NBG_Predicative [] proofCofinalSubclassTransitivityWitness
     ]
 
   (* ========================================================================= *)

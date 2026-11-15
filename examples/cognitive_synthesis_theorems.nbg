@@ -994,6 +994,74 @@ theorem dunaev_lex_second_branch :
               fn (hR : x1 = x2 /\ [y1, y2]_D in LtB) =>
                 inr(hR, [x1, x2]_D in LtA);
 
+(* 73. Dunaev Pair Lexicographic Order Irreflexivity Step *)
+theorem dunaev_lex_irrefl_step :
+  forall (LtA : Class). forall (LtB : Class). forall (x : Class). forall (y : Class).
+    (((([x, x]_D in LtA \/ (x = x /\ [y, y]_D in LtB)) /\
+       ([x, x]_D in LtA -> Bot)) /\
+      ([y, y]_D in LtB -> Bot)) ->
+     Bot)
+=
+  Lam (LtA : Class) =>
+    Lam (LtB : Class) =>
+      Lam (x : Class) =>
+        Lam (y : Class) =>
+          fn (h : (([x, x]_D in LtA \/ (x = x /\ [y, y]_D in LtB)) /\
+                   ([x, x]_D in LtA -> Bot)) /\
+                  ([y, y]_D in LtB -> Bot)) =>
+            case fst(fst(h)) of
+              inl hLtX => (snd(fst(h)) hLtX)
+            | inr hR => (snd(h) snd(hR));
+
+(* 74. Directed Class Upper Bound Pair Witness over Dunaev Pairs *)
+theorem directed_ub_pair_witness :
+  forall (D : Class). forall (Leq : Class). forall (x : Class). forall (y : Class). forall (z : Class).
+    ((((x in D /\ y in D) -> ([x, z]_D in Leq /\ [y, z]_D in Leq)) /\
+      (x in D /\ y in D)) ->
+     ([x, z]_D in Leq /\ [y, z]_D in Leq))
+=
+  Lam (D : Class) =>
+    Lam (Leq : Class) =>
+      Lam (x : Class) =>
+        Lam (y : Class) =>
+          Lam (z : Class) =>
+            fn (h : ((x in D /\ y in D) -> ([x, z]_D in Leq /\ [y, z]_D in Leq)) /\
+                    (x in D /\ y in D)) =>
+              (fst(h) snd(h));
+
+(* 75. Filtered Class Lower Bound Pair Witness over Dunaev Pairs *)
+theorem filtered_lb_pair_witness :
+  forall (F : Class). forall (Leq : Class). forall (x : Class). forall (y : Class). forall (z : Class).
+    ((((x in F /\ y in F) -> ([z, x]_D in Leq /\ [z, y]_D in Leq)) /\
+      (x in F /\ y in F)) ->
+     ([z, x]_D in Leq /\ [z, y]_D in Leq))
+=
+  Lam (F : Class) =>
+    Lam (Leq : Class) =>
+      Lam (x : Class) =>
+        Lam (y : Class) =>
+          Lam (z : Class) =>
+            fn (h : ((x in F /\ y in F) -> ([z, x]_D in Leq /\ [z, y]_D in Leq)) /\
+                    (x in F /\ y in F)) =>
+              (fst(h) snd(h));
+
+(* 76. Cofinal Subclass Transitivity Witness over Dunaev Pairs *)
+theorem cofinal_trans_witness :
+  forall (Leq : Class). forall (C2 : Class). forall (x : Class). forall (y : Class). forall (z : Class).
+    ((([x, y]_D in Leq /\ [y, z]_D in Leq) /\
+      (([x, y]_D in Leq /\ [y, z]_D in Leq) -> (z in C2 /\ [x, z]_D in Leq))) ->
+     (z in C2 /\ [x, z]_D in Leq))
+=
+  Lam (Leq : Class) =>
+    Lam (C2 : Class) =>
+      Lam (x : Class) =>
+        Lam (y : Class) =>
+          Lam (z : Class) =>
+            fn (h : ([x, y]_D in Leq /\ [y, z]_D in Leq) /\
+                    (([x, y]_D in Leq /\ [y, z]_D in Leq) -> (z in C2 /\ [x, z]_D in Leq))) =>
+              (snd(h) fst(h));
+
+
 
 
 
