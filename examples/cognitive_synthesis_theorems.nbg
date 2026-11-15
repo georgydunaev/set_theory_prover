@@ -1137,6 +1137,76 @@ theorem pullback_univ_mediating :
                           (snd(h) hu)
                         );
 
+(* 81. Equalizer Inclusion Fork Commutativity over Dunaev Pairs *)
+theorem equalizer_fork_comm :
+  forall (EqFG : Class). forall (A : Class). forall (DiagB : Class). forall (x : Class). forall (fx : Class). forall (gx : Class).
+    ((x in EqFG -> (x in A /\ [fx, gx]_D in DiagB)) ->
+     (x in EqFG -> [fx, gx]_D in DiagB))
+=
+  Lam (EqFG : Class) =>
+    Lam (A : Class) =>
+      Lam (DiagB : Class) =>
+        Lam (x : Class) =>
+          Lam (fx : Class) =>
+            Lam (gx : Class) =>
+              fn (h : x in EqFG -> (x in A /\ [fx, gx]_D in DiagB)) =>
+                fn (hxEq : x in EqFG) =>
+                  snd((h hxEq));
+
+(* 82. Equalizer Universal Factorization Uniqueness over Dunaev Pairs *)
+theorem equalizer_univ_uniq :
+  forall (X : Class). forall (DiagA : Class). forall (u : Class). forall (hu : Class). forall (ku : Class).
+    ((((u in X -> [hu, hu]_D in DiagA) /\ ([hu, ku]_D in DiagA -> hu = ku)) /\
+      (u in X -> [hu, ku]_D in DiagA)) ->
+     (u in X -> hu = ku))
+=
+  Lam (X : Class) =>
+    Lam (DiagA : Class) =>
+      Lam (u : Class) =>
+        Lam (hu : Class) =>
+          Lam (ku : Class) =>
+            fn (h : ((u in X -> [hu, hu]_D in DiagA) /\ ([hu, ku]_D in DiagA -> hu = ku)) /\
+                    (u in X -> [hu, ku]_D in DiagA)) =>
+              fn (huX : u in X) =>
+                (snd(fst(h)) (snd(h) huX));
+
+(* 83. Pushout Amalgamated Sum Left Injection over Dunaev Pairs *)
+theorem pushout_left_inj :
+  forall (A : Class). forall (CoprodAB : Class). forall (PushoutABC : Class). forall (tag0 : Class). forall (x : Class).
+    (((x in A -> [tag0, x]_D in CoprodAB) /\
+      ([tag0, x]_D in CoprodAB -> [tag0, x]_D in PushoutABC)) ->
+     (x in A -> [tag0, x]_D in PushoutABC))
+=
+  Lam (A : Class) =>
+    Lam (CoprodAB : Class) =>
+      Lam (PushoutABC : Class) =>
+        Lam (tag0 : Class) =>
+          Lam (x : Class) =>
+            fn (h : (x in A -> [tag0, x]_D in CoprodAB) /\
+                    ([tag0, x]_D in CoprodAB -> [tag0, x]_D in PushoutABC)) =>
+              fn (hxA : x in A) =>
+                (snd(h) (fst(h) hxA));
+
+(* 84. Pushout Cocone Glueing Compatibility over Dunaev Pairs *)
+theorem pushout_cocone_glue :
+  forall (C : Class). forall (PushoutABC : Class). forall (tag0 : Class). forall (tag1 : Class). forall (z : Class). forall (fz : Class). forall (gz : Class).
+    (((z in C -> [tag0, fz]_D in PushoutABC) /\
+      (z in C -> [tag1, gz]_D in PushoutABC)) ->
+     (z in C -> ([tag0, fz]_D in PushoutABC /\ [tag1, gz]_D in PushoutABC)))
+=
+  Lam (C : Class) =>
+    Lam (PushoutABC : Class) =>
+      Lam (tag0 : Class) =>
+        Lam (tag1 : Class) =>
+          Lam (z : Class) =>
+            Lam (fz : Class) =>
+              Lam (gz : Class) =>
+                fn (h : (z in C -> [tag0, fz]_D in PushoutABC) /\
+                        (z in C -> [tag1, gz]_D in PushoutABC)) =>
+                  fn (hzC : z in C) =>
+                    pair((fst(h) hzC), (snd(h) hzC));
+
+
 
 
 

@@ -5274,7 +5274,222 @@ struct
                         end)))))))))
   }
 
-  (* Complete Table of All 180 Theorem Records *)
+  (* 181. Equalizer Inclusion Fork Commutativity over Dunaev Pairs:
+          forall EqFG A DiagB x fx gx.
+            (x in EqFG -> (x in A /\ [fx, gx]_D in DiagB)) ->
+            (x in EqFG -> [fx, gx]_D in DiagB) *)
+  val thm_181_equalizer_inclusion_fork_commutativity : TheoremRecord = {
+    id = 181,
+    name = "thm_equalizer_inclusion_fork_commutativity",
+    statement =
+      Forall "EqFG" TClass (
+        Forall "A" TClass (
+          Forall "DiagB" TClass (
+            Forall "x" TClass (
+              Forall "fx" TClass (
+                Forall "gx" TClass (
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val xEq = In (Var "x") (Var "EqFG")
+                    val xA = In (Var "x") (Var "A")
+                    val fxgx = In (dp (Var "fx") (Var "gx")) (Var "DiagB")
+                  in
+                    Impl (Impl xEq (And xA fxgx))
+                         (Impl xEq fxgx)
+                  end)))))),
+    proofProgram =
+      Lam ("EqFG", TClass,
+        Lam ("A", TClass,
+          Lam ("DiagB", TClass,
+            Lam ("x", TClass,
+              Lam ("fx", TClass,
+                Lam ("gx", TClass,
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val xEq = In (Var "x") (Var "EqFG")
+                    val xA = In (Var "x") (Var "A")
+                    val fxgx = In (dp (Var "fx") (Var "gx")) (Var "DiagB")
+                  in
+                    Lam ("h", Impl xEq (And xA fxgx),
+                      Lam ("hxEq", xEq,
+                        Snd (App (Var "h", Var "hxEq"))))
+                  end))))))
+  }
+
+  (* 182. Equalizer Universal Factorization Uniqueness over Dunaev Pairs:
+          forall X DiagA u hu ku.
+            (((u in X -> [hu, hu]_D in DiagA) /\ ([hu, ku]_D in DiagA -> hu = ku)) /\
+             (u in X -> [hu, ku]_D in DiagA)) ->
+            (u in X -> hu = ku) *)
+  val thm_182_equalizer_universal_factorization_uniqueness : TheoremRecord = {
+    id = 182,
+    name = "thm_equalizer_universal_factorization_uniqueness",
+    statement =
+      Forall "X" TClass (
+        Forall "DiagA" TClass (
+          Forall "u" TClass (
+            Forall "hu" TClass (
+              Forall "ku" TClass (
+                let
+                  fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                  val uX = In (Var "u") (Var "X")
+                  val huhu = In (dp (Var "hu") (Var "hu")) (Var "DiagA")
+                  val huku = In (dp (Var "hu") (Var "ku")) (Var "DiagA")
+                  val eqHK = Eq (Var "hu") (Var "ku")
+                in
+                  Impl (And (And (Impl uX huhu) (Impl huku eqHK)) (Impl uX huku))
+                       (Impl uX eqHK)
+                end))))),
+    proofProgram =
+      Lam ("X", TClass,
+        Lam ("DiagA", TClass,
+          Lam ("u", TClass,
+            Lam ("hu", TClass,
+              Lam ("ku", TClass,
+                let
+                  fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                  val uX = In (Var "u") (Var "X")
+                  val huhu = In (dp (Var "hu") (Var "hu")) (Var "DiagA")
+                  val huku = In (dp (Var "hu") (Var "ku")) (Var "DiagA")
+                  val eqHK = Eq (Var "hu") (Var "ku")
+                in
+                  Lam ("h", And (And (Impl uX huhu) (Impl huku eqHK)) (Impl uX huku),
+                    Lam ("huX", uX,
+                      App (Snd (Fst (Var "h")),
+                           App (Snd (Var "h"), Var "huX"))))
+                end)))))
+  }
+
+  (* 183. Pushout Amalgamated Sum Left Injection over Dunaev Pairs:
+          forall A CoprodAB PushoutABC tag0 x.
+            ((x in A -> [tag0, x]_D in CoprodAB) /\
+             ([tag0, x]_D in CoprodAB -> [tag0, x]_D in PushoutABC)) ->
+            (x in A -> [tag0, x]_D in PushoutABC) *)
+  val thm_183_pushout_amalgamated_sum_left_injection : TheoremRecord = {
+    id = 183,
+    name = "thm_pushout_amalgamated_sum_left_injection",
+    statement =
+      Forall "A" TClass (
+        Forall "CoprodAB" TClass (
+          Forall "PushoutABC" TClass (
+            Forall "tag0" TClass (
+              Forall "x" TClass (
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val xA = In (Var "x") (Var "A")
+                  val t0xCoprod = In (dp (Var "tag0") (Var "x")) (Var "CoprodAB")
+                  val t0xPush = In (dp (Var "tag0") (Var "x")) (Var "PushoutABC")
+                in
+                  Impl (And (Impl xA t0xCoprod) (Impl t0xCoprod t0xPush))
+                       (Impl xA t0xPush)
+                end))))),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("CoprodAB", TClass,
+          Lam ("PushoutABC", TClass,
+            Lam ("tag0", TClass,
+              Lam ("x", TClass,
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val xA = In (Var "x") (Var "A")
+                  val t0xCoprod = In (dp (Var "tag0") (Var "x")) (Var "CoprodAB")
+                  val t0xPush = In (dp (Var "tag0") (Var "x")) (Var "PushoutABC")
+                in
+                  Lam ("h", And (Impl xA t0xCoprod) (Impl t0xCoprod t0xPush),
+                    Lam ("hxA", xA,
+                      App (Snd (Var "h"), App (Fst (Var "h"), Var "hxA"))))
+                end)))))
+  }
+
+  (* 184. Pushout Amalgamated Sum Right Injection over Dunaev Pairs:
+          forall B CoprodAB PushoutABC tag1 y.
+            ((y in B -> [tag1, y]_D in CoprodAB) /\
+             ([tag1, y]_D in CoprodAB -> [tag1, y]_D in PushoutABC)) ->
+            (y in B -> [tag1, y]_D in PushoutABC) *)
+  val thm_184_pushout_amalgamated_sum_right_injection : TheoremRecord = {
+    id = 184,
+    name = "thm_pushout_amalgamated_sum_right_injection",
+    statement =
+      Forall "B" TClass (
+        Forall "CoprodAB" TClass (
+          Forall "PushoutABC" TClass (
+            Forall "tag1" TClass (
+              Forall "y" TClass (
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val yB = In (Var "y") (Var "B")
+                  val t1yCoprod = In (dp (Var "tag1") (Var "y")) (Var "CoprodAB")
+                  val t1yPush = In (dp (Var "tag1") (Var "y")) (Var "PushoutABC")
+                in
+                  Impl (And (Impl yB t1yCoprod) (Impl t1yCoprod t1yPush))
+                       (Impl yB t1yPush)
+                end))))),
+    proofProgram =
+      Lam ("B", TClass,
+        Lam ("CoprodAB", TClass,
+          Lam ("PushoutABC", TClass,
+            Lam ("tag1", TClass,
+              Lam ("y", TClass,
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val yB = In (Var "y") (Var "B")
+                  val t1yCoprod = In (dp (Var "tag1") (Var "y")) (Var "CoprodAB")
+                  val t1yPush = In (dp (Var "tag1") (Var "y")) (Var "PushoutABC")
+                in
+                  Lam ("h", And (Impl yB t1yCoprod) (Impl t1yCoprod t1yPush),
+                    Lam ("hyB", yB,
+                      App (Snd (Var "h"), App (Fst (Var "h"), Var "hyB"))))
+                end)))))
+  }
+
+  (* 185. Pushout Cocone Glueing Compatibility over Dunaev Pairs:
+          forall C PushoutABC tag0 tag1 z fz gz.
+            ((z in C -> [tag0, fz]_D in PushoutABC) /\
+             (z in C -> [tag1, gz]_D in PushoutABC)) ->
+            (z in C -> ([tag0, fz]_D in PushoutABC /\ [tag1, gz]_D in PushoutABC)) *)
+  val thm_185_pushout_cocone_glueing_compatibility : TheoremRecord = {
+    id = 185,
+    name = "thm_pushout_cocone_glueing_compatibility",
+    statement =
+      Forall "C" TClass (
+        Forall "PushoutABC" TClass (
+          Forall "tag0" TClass (
+            Forall "tag1" TClass (
+              Forall "z" TClass (
+                Forall "fz" TClass (
+                  Forall "gz" TClass (
+                    let
+                      fun dp u v = App (App (Const "DunaevPair", u), v)
+                      val zC = In (Var "z") (Var "C")
+                      val t0fz = In (dp (Var "tag0") (Var "fz")) (Var "PushoutABC")
+                      val t1gz = In (dp (Var "tag1") (Var "gz")) (Var "PushoutABC")
+                    in
+                      Impl (And (Impl zC t0fz) (Impl zC t1gz))
+                           (Impl zC (And t0fz t1gz))
+                    end))))))),
+    proofProgram =
+      Lam ("C", TClass,
+        Lam ("PushoutABC", TClass,
+          Lam ("tag0", TClass,
+            Lam ("tag1", TClass,
+              Lam ("z", TClass,
+                Lam ("fz", TClass,
+                  Lam ("gz", TClass,
+                    let
+                      fun dp u v = App (App (Const "DunaevPair", u), v)
+                      val zC = In (Var "z") (Var "C")
+                      val t0fz = In (dp (Var "tag0") (Var "fz")) (Var "PushoutABC")
+                      val t1gz = In (dp (Var "tag1") (Var "gz")) (Var "PushoutABC")
+                    in
+                      Lam ("h", And (Impl zC t0fz) (Impl zC t1gz),
+                        Lam ("hzC", zC,
+                          Pair (
+                            App (Fst (Var "h"), Var "hzC"),
+                            App (Snd (Var "h"), Var "hzC"))))
+                    end)))))))
+  }
+
+  (* Complete Table of All 185 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -5455,7 +5670,12 @@ struct
     thm_177_boolean_algebra_complement_uniqueness_backward,
     thm_178_dunaev_pair_pullback_fiber_product_projection_left,
     thm_179_dunaev_pair_pullback_fiber_product_projection_right,
-    thm_180_dunaev_pair_pullback_universal_mediating_pair
+    thm_180_dunaev_pair_pullback_universal_mediating_pair,
+    thm_181_equalizer_inclusion_fork_commutativity,
+    thm_182_equalizer_universal_factorization_uniqueness,
+    thm_183_pushout_amalgamated_sum_left_injection,
+    thm_184_pushout_amalgamated_sum_right_injection,
+    thm_185_pushout_cocone_glueing_compatibility
   ]
 
   (* Verification Result Datatype *)

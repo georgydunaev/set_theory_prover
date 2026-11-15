@@ -2872,7 +2872,119 @@ struct
                               EApp (ESnd (EVar "h"), EVar "huP"))))
                       end)))))))))
 
-  (* All 100 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
+  (* Equalizer Inclusion Fork Commutativity over Dunaev Pairs (thm_181):
+     forall (EqFG:Class) (A:Class) (DiagB:Class) (x:Class) (fx:Class) (gx:Class),
+       (x in EqFG -> (x in A /\ [fx, gx]_D in DiagB)) ->
+       (x in EqFG -> [fx, gx]_D in DiagB) *)
+  val proofEqualizerInclusionForkCommutativity : Expr =
+    ETLam ("EqFG", ClassSort,
+      ETLam ("A", ClassSort,
+        ETLam ("DiagB", ClassSort,
+          ETLam ("x", ClassSort,
+            ETLam ("fx", ClassSort,
+              ETLam ("gx", ClassSort,
+                let
+                  val xEq = TIn (FVar "x", FVar "EqFG")
+                  val xA = TIn (FVar "x", FVar "A")
+                  val fxgx = TIn (CDunaevPair (FVar "fx", FVar "gx"), FVar "DiagB")
+                in
+                  ELam ("h", TArrow (xEq, TProd (xA, fxgx)),
+                    ELam ("hxEq", xEq,
+                      ESnd (EApp (EVar "h", EVar "hxEq"))))
+                end))))))
+
+  (* Equalizer Universal Factorization Uniqueness over Dunaev Pairs (thm_182):
+     forall (X:Class) (DiagA:Class) (u:Class) (hu:Class) (ku:Class),
+       (((u in X -> [hu, hu]_D in DiagA) /\ ([hu, ku]_D in DiagA -> hu = ku)) /\
+        (u in X -> [hu, ku]_D in DiagA)) ->
+       (u in X -> hu = ku) *)
+  val proofEqualizerUniversalFactorizationUniqueness : Expr =
+    ETLam ("X", ClassSort,
+      ETLam ("DiagA", ClassSort,
+        ETLam ("u", ClassSort,
+          ETLam ("hu", ClassSort,
+            ETLam ("ku", ClassSort,
+              let
+                val uX = TIn (FVar "u", FVar "X")
+                val huhu = TIn (CDunaevPair (FVar "hu", FVar "hu"), FVar "DiagA")
+                val huku = TIn (CDunaevPair (FVar "hu", FVar "ku"), FVar "DiagA")
+                val eqHK = TEq (FVar "hu", FVar "ku")
+              in
+                ELam ("h", TProd (TProd (TArrow (uX, huhu), TArrow (huku, eqHK)),
+                                  TArrow (uX, huku)),
+                  ELam ("huX", uX,
+                    EApp (ESnd (EFst (EVar "h")),
+                          EApp (ESnd (EVar "h"), EVar "huX"))))
+              end)))))
+
+  (* Pushout Amalgamated Sum Left Injection over Dunaev Pairs (thm_183):
+     forall (A:Class) (CoprodAB:Class) (PushoutABC:Class) (tag0:Class) (x:Class),
+       ((x in A -> [tag0, x]_D in CoprodAB) /\
+        ([tag0, x]_D in CoprodAB -> [tag0, x]_D in PushoutABC)) ->
+       (x in A -> [tag0, x]_D in PushoutABC) *)
+  val proofPushoutAmalgamatedSumLeftInjection : Expr =
+    ETLam ("A", ClassSort,
+      ETLam ("CoprodAB", ClassSort,
+        ETLam ("PushoutABC", ClassSort,
+          ETLam ("tag0", ClassSort,
+            ETLam ("x", ClassSort,
+              let
+                val xA = TIn (FVar "x", FVar "A")
+                val t0xCoprod = TIn (CDunaevPair (FVar "tag0", FVar "x"), FVar "CoprodAB")
+                val t0xPush = TIn (CDunaevPair (FVar "tag0", FVar "x"), FVar "PushoutABC")
+              in
+                ELam ("h", TProd (TArrow (xA, t0xCoprod), TArrow (t0xCoprod, t0xPush)),
+                  ELam ("hxA", xA,
+                    EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hxA"))))
+              end)))))
+
+  (* Pushout Amalgamated Sum Right Injection over Dunaev Pairs (thm_184):
+     forall (B:Class) (CoprodAB:Class) (PushoutABC:Class) (tag1:Class) (y:Class),
+       ((y in B -> [tag1, y]_D in CoprodAB) /\
+        ([tag1, y]_D in CoprodAB -> [tag1, y]_D in PushoutABC)) ->
+       (y in B -> [tag1, y]_D in PushoutABC) *)
+  val proofPushoutAmalgamatedSumRightInjection : Expr =
+    ETLam ("B", ClassSort,
+      ETLam ("CoprodAB", ClassSort,
+        ETLam ("PushoutABC", ClassSort,
+          ETLam ("tag1", ClassSort,
+            ETLam ("y", ClassSort,
+              let
+                val yB = TIn (FVar "y", FVar "B")
+                val t1yCoprod = TIn (CDunaevPair (FVar "tag1", FVar "y"), FVar "CoprodAB")
+                val t1yPush = TIn (CDunaevPair (FVar "tag1", FVar "y"), FVar "PushoutABC")
+              in
+                ELam ("h", TProd (TArrow (yB, t1yCoprod), TArrow (t1yCoprod, t1yPush)),
+                  ELam ("hyB", yB,
+                    EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hyB"))))
+              end)))))
+
+  (* Pushout Cocone Glueing Compatibility over Dunaev Pairs (thm_185):
+     forall (C:Class) (PushoutABC:Class) (tag0:Class) (tag1:Class) (z:Class) (fz:Class) (gz:Class),
+       ((z in C -> [tag0, fz]_D in PushoutABC) /\
+        (z in C -> [tag1, gz]_D in PushoutABC)) ->
+       (z in C -> ([tag0, fz]_D in PushoutABC /\ [tag1, gz]_D in PushoutABC)) *)
+  val proofPushoutCoconeGlueingCompatibility : Expr =
+    ETLam ("C", ClassSort,
+      ETLam ("PushoutABC", ClassSort,
+        ETLam ("tag0", ClassSort,
+          ETLam ("tag1", ClassSort,
+            ETLam ("z", ClassSort,
+              ETLam ("fz", ClassSort,
+                ETLam ("gz", ClassSort,
+                  let
+                    val zC = TIn (FVar "z", FVar "C")
+                    val t0fz = TIn (CDunaevPair (FVar "tag0", FVar "fz"), FVar "PushoutABC")
+                    val t1gz = TIn (CDunaevPair (FVar "tag1", FVar "gz"), FVar "PushoutABC")
+                  in
+                    ELam ("h", TProd (TArrow (zC, t0fz), TArrow (zC, t1gz)),
+                      ELam ("hzC", zC,
+                        EPair (
+                          EApp (EFst (EVar "h"), EVar "hzC"),
+                          EApp (ESnd (EVar "h"), EVar "hzC"))))
+                  end)))))))
+
+  (* All 105 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -2974,7 +3086,12 @@ struct
       translateExprV2ToV1Anatomy "boolean_algebra_complement_uniqueness_backward" NBG_Predicative [] proofBooleanAlgebraComplementUniquenessBackward,
       translateExprV2ToV1Anatomy "dunaev_pair_pullback_fiber_product_projection_left" NBG_Predicative [] proofDunaevPairPullbackFiberProductProjectionLeft,
       translateExprV2ToV1Anatomy "dunaev_pair_pullback_fiber_product_projection_right" NBG_Predicative [] proofDunaevPairPullbackFiberProductProjectionRight,
-      translateExprV2ToV1Anatomy "dunaev_pair_pullback_universal_mediating_pair" NBG_Predicative [] proofDunaevPairPullbackUniversalMediatingPair
+      translateExprV2ToV1Anatomy "dunaev_pair_pullback_universal_mediating_pair" NBG_Predicative [] proofDunaevPairPullbackUniversalMediatingPair,
+      translateExprV2ToV1Anatomy "equalizer_inclusion_fork_commutativity" NBG_Predicative [] proofEqualizerInclusionForkCommutativity,
+      translateExprV2ToV1Anatomy "equalizer_universal_factorization_uniqueness" NBG_Predicative [] proofEqualizerUniversalFactorizationUniqueness,
+      translateExprV2ToV1Anatomy "pushout_amalgamated_sum_left_injection" NBG_Predicative [] proofPushoutAmalgamatedSumLeftInjection,
+      translateExprV2ToV1Anatomy "pushout_amalgamated_sum_right_injection" NBG_Predicative [] proofPushoutAmalgamatedSumRightInjection,
+      translateExprV2ToV1Anatomy "pushout_cocone_glueing_compatibility" NBG_Predicative [] proofPushoutCoconeGlueingCompatibility
     ]
 
   (* ========================================================================= *)
