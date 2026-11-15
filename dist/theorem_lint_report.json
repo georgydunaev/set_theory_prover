@@ -1,7 +1,7 @@
 {
   "scanned_files": 123,
-  "total_top_level_bindings": 2616,
-  "total_theorem_bindings": 604,
+  "total_top_level_bindings": 2626,
+  "total_theorem_bindings": 614,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -2664,78 +2664,113 @@
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
+      "name": "proofExtranaturalWedgeDinaturalitySquare",
+      "line": 3545,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofCategoricalEndUniversalWedgeFactorization",
+      "line": 3567,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofCategoricalCoendUniversalCowedgeFactorization",
+      "line": 3589,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofFubiniIteratedEndInterchangeIsomorphism",
+      "line": 3611,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofWeightedLimitEnrichedEndRepresentation",
+      "line": 3634,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
       "name": "proofDefTransitiveClass",
-      "line": 4081,
+      "line": 4198,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefHereditaryClass",
-      "line": 4089,
+      "line": 4206,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefPowerfulClass",
-      "line": 4103,
+      "line": 4220,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefPairfulClass",
-      "line": 4113,
+      "line": 4230,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefTightClass",
-      "line": 4127,
+      "line": 4244,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefGrothendieckUniverse",
-      "line": 4142,
+      "line": 4259,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUnivIsTransitive",
-      "line": 4167,
+      "line": 4284,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUnivIsPowerful",
-      "line": 4186,
+      "line": 4303,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUnivIsPairful",
-      "line": 4203,
+      "line": 4320,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofOmegaInUniv",
-      "line": 4223,
+      "line": 4340,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUniversalClassIsUniverse",
-      "line": 4235,
+      "line": 4352,
       "is_theorem": true
     },
     {
@@ -4234,6 +4269,41 @@
       "structure": "VerifiedTheorems",
       "name": "thm_210_day_convolution_coend_wedge_factorization",
       "line": 6531,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_211_extranatural_wedge_dinaturality_square",
+      "line": 6574,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_212_categorical_end_universal_wedge_factorization",
+      "line": 6617,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_213_categorical_coend_universal_cowedge_factorization",
+      "line": 6660,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_214_fubini_iterated_end_interchange_isomorphism",
+      "line": 6703,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_215_weighted_limit_enriched_end_representation",
+      "line": 6748,
       "is_theorem": true
     }
   ]

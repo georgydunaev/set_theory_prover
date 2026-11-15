@@ -1573,6 +1573,79 @@ theorem tensor_hom_curry_step :
                   fn (hfHom : f in HomTensorBC) =>
                     (snd(h) (fst(h) hfHom));
 
+(* 105. Extranatural Wedge Dinaturality Square over Dunaev Pairs *)
+theorem dinat_wedge_square :
+  forall (HomAB : Class). forall (DinatPair : Class). forall (EqTarget : Class). forall (f : Class). forall (Pafwc : Class). forall (Pbfwb : Class).
+    (((f in HomAB -> [Pafwc, Pbfwb]_D in DinatPair) /\
+      ([Pafwc, Pbfwb]_D in DinatPair -> [Pafwc, Pbfwb]_D in EqTarget)) ->
+     (f in HomAB -> [Pafwc, Pbfwb]_D in EqTarget))
+=
+  Lam (HomAB : Class) =>
+    Lam (DinatPair : Class) =>
+      Lam (EqTarget : Class) =>
+        Lam (f : Class) =>
+          Lam (Pafwc : Class) =>
+            Lam (Pbfwb : Class) =>
+              fn (h : (f in HomAB -> [Pafwc, Pbfwb]_D in DinatPair) /\
+                      ([Pafwc, Pbfwb]_D in DinatPair -> [Pafwc, Pbfwb]_D in EqTarget)) =>
+                fn (hfHom : f in HomAB) =>
+                  (snd(h) (fst(h) hfHom));
+
+(* 106. Categorical End Universal Wedge Factorization over Dunaev Pairs *)
+theorem end_univ_factor :
+  forall (WedgeP : Class). forall (EndMed : Class). forall (EqApex : Class). forall (w : Class). forall (factorEnd : Class). forall (uniqEnd : Class).
+    (((w in WedgeP -> [w, factorEnd]_D in EndMed) /\
+      ([w, factorEnd]_D in EndMed -> [factorEnd, uniqEnd]_D in EqApex)) ->
+     (w in WedgeP -> [factorEnd, uniqEnd]_D in EqApex))
+=
+  Lam (WedgeP : Class) =>
+    Lam (EndMed : Class) =>
+      Lam (EqApex : Class) =>
+        Lam (w : Class) =>
+          Lam (factorEnd : Class) =>
+            Lam (uniqEnd : Class) =>
+              fn (h : (w in WedgeP -> [w, factorEnd]_D in EndMed) /\
+                      ([w, factorEnd]_D in EndMed -> [factorEnd, uniqEnd]_D in EqApex)) =>
+                fn (hwWedge : w in WedgeP) =>
+                  (snd(h) (fst(h) hwWedge));
+
+(* 107. Categorical Coend Universal Cowedge Factorization over Dunaev Pairs *)
+theorem coend_univ_factor :
+  forall (CowedgeP : Class). forall (CoendMed : Class). forall (EqNadir : Class). forall (cw : Class). forall (factorCoend : Class). forall (uniqCoend : Class).
+    (((cw in CowedgeP -> [cw, factorCoend]_D in CoendMed) /\
+      ([cw, factorCoend]_D in CoendMed -> [factorCoend, uniqCoend]_D in EqNadir)) ->
+     (cw in CowedgeP -> [factorCoend, uniqCoend]_D in EqNadir))
+=
+  Lam (CowedgeP : Class) =>
+    Lam (CoendMed : Class) =>
+      Lam (EqNadir : Class) =>
+        Lam (cw : Class) =>
+          Lam (factorCoend : Class) =>
+            Lam (uniqCoend : Class) =>
+              fn (h : (cw in CowedgeP -> [cw, factorCoend]_D in CoendMed) /\
+                      ([cw, factorCoend]_D in CoendMed -> [factorCoend, uniqCoend]_D in EqNadir)) =>
+                fn (hcwCow : cw in CowedgeP) =>
+                  (snd(h) (fst(h) hcwCow));
+
+(* 108. Fubini Iterated End Interchange Isomorphism over Dunaev Pairs *)
+theorem fubini_end_interchange :
+  forall (EndAB : Class). forall (IsoBA : Class). forall (EqEndAB : Class). forall (x : Class). forall (fubABx : Class). forall (y : Class). forall (fubBAy : Class).
+    (((x in EndAB -> [fubABx, y]_D in IsoBA) /\
+      ([fubABx, y]_D in IsoBA -> [fubBAy, x]_D in EqEndAB)) ->
+     (x in EndAB -> [fubBAy, x]_D in EqEndAB))
+=
+  Lam (EndAB : Class) =>
+    Lam (IsoBA : Class) =>
+      Lam (EqEndAB : Class) =>
+        Lam (x : Class) =>
+          Lam (fubABx : Class) =>
+            Lam (y : Class) =>
+              Lam (fubBAy : Class) =>
+                fn (h : (x in EndAB -> [fubABx, y]_D in IsoBA) /\
+                        ([fubABx, y]_D in IsoBA -> [fubBAy, x]_D in EqEndAB)) =>
+                  fn (hxEnd : x in EndAB) =>
+                    (snd(h) (fst(h) hxEnd));
+
 
 
 

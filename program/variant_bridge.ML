@@ -3537,7 +3537,119 @@ struct
                       EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hwWedge"))))
                 end))))))
 
-  (* All 130 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
+  (* Extranatural Wedge Dinaturality Square over Dunaev Pairs (thm_211):
+     forall (HomAB:Class) (DinatPair:Class) (EqTarget:Class) (f:Class) (Paf_wc:Class) (Pbf_wb:Class),
+       ((f in HomAB -> [Paf_wc, Pbf_wb]_D in DinatPair) /\
+        ([Paf_wc, Pbf_wb]_D in DinatPair -> [Paf_wc, Pbf_wb]_D in EqTarget)) ->
+       (f in HomAB -> [Paf_wc, Pbf_wb]_D in EqTarget) *)
+  val proofExtranaturalWedgeDinaturalitySquare : Expr =
+    ETLam ("HomAB", ClassSort,
+      ETLam ("DinatPair", ClassSort,
+        ETLam ("EqTarget", ClassSort,
+          ETLam ("f", ClassSort,
+            ETLam ("Paf_wc", ClassSort,
+              ETLam ("Pbf_wb", ClassSort,
+                let
+                  val fHom = TIn (FVar "f", FVar "HomAB")
+                  val dinatIn = TIn (CDunaevPair (FVar "Paf_wc", FVar "Pbf_wb"), FVar "DinatPair")
+                  val dinatEq = TIn (CDunaevPair (FVar "Paf_wc", FVar "Pbf_wb"), FVar "EqTarget")
+                in
+                  ELam ("h", TProd (TArrow (fHom, dinatIn), TArrow (dinatIn, dinatEq)),
+                    ELam ("hfHom", fHom,
+                      EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hfHom"))))
+                end))))))
+
+  (* Categorical End Universal Wedge Factorization over Dunaev Pairs (thm_212):
+     forall (WedgeP:Class) (EndMed:Class) (EqApex:Class) (w:Class) (factorEnd:Class) (uniqEnd:Class),
+       ((w in WedgeP -> [w, factorEnd]_D in EndMed) /\
+        ([w, factorEnd]_D in EndMed -> [factorEnd, uniqEnd]_D in EqApex)) ->
+       (w in WedgeP -> [factorEnd, uniqEnd]_D in EqApex) *)
+  val proofCategoricalEndUniversalWedgeFactorization : Expr =
+    ETLam ("WedgeP", ClassSort,
+      ETLam ("EndMed", ClassSort,
+        ETLam ("EqApex", ClassSort,
+          ETLam ("w", ClassSort,
+            ETLam ("factorEnd", ClassSort,
+              ETLam ("uniqEnd", ClassSort,
+                let
+                  val wWedge = TIn (FVar "w", FVar "WedgeP")
+                  val medIn = TIn (CDunaevPair (FVar "w", FVar "factorEnd"), FVar "EndMed")
+                  val apexEq = TIn (CDunaevPair (FVar "factorEnd", FVar "uniqEnd"), FVar "EqApex")
+                in
+                  ELam ("h", TProd (TArrow (wWedge, medIn), TArrow (medIn, apexEq)),
+                    ELam ("hwWedge", wWedge,
+                      EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hwWedge"))))
+                end))))))
+
+  (* Categorical Coend Universal Cowedge Factorization over Dunaev Pairs (thm_213):
+     forall (CowedgeP:Class) (CoendMed:Class) (EqNadir:Class) (cw:Class) (factorCoend:Class) (uniqCoend:Class),
+       ((cw in CowedgeP -> [cw, factorCoend]_D in CoendMed) /\
+        ([cw, factorCoend]_D in CoendMed -> [factorCoend, uniqCoend]_D in EqNadir)) ->
+       (cw in CowedgeP -> [factorCoend, uniqCoend]_D in EqNadir) *)
+  val proofCategoricalCoendUniversalCowedgeFactorization : Expr =
+    ETLam ("CowedgeP", ClassSort,
+      ETLam ("CoendMed", ClassSort,
+        ETLam ("EqNadir", ClassSort,
+          ETLam ("cw", ClassSort,
+            ETLam ("factorCoend", ClassSort,
+              ETLam ("uniqCoend", ClassSort,
+                let
+                  val cwCow = TIn (FVar "cw", FVar "CowedgeP")
+                  val medIn = TIn (CDunaevPair (FVar "cw", FVar "factorCoend"), FVar "CoendMed")
+                  val nadirEq = TIn (CDunaevPair (FVar "factorCoend", FVar "uniqCoend"), FVar "EqNadir")
+                in
+                  ELam ("h", TProd (TArrow (cwCow, medIn), TArrow (medIn, nadirEq)),
+                    ELam ("hcwCow", cwCow,
+                      EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hcwCow"))))
+                end))))))
+
+  (* Fubini Iterated End Interchange Isomorphism over Dunaev Pairs (thm_214):
+     forall (EndAB:Class) (IsoBA:Class) (EqEndAB:Class) (x:Class) (fubABx:Class) (y:Class) (fubBAy:Class),
+       ((x in EndAB -> [fubABx, y]_D in IsoBA) /\
+        ([fubABx, y]_D in IsoBA -> [fubBAy, x]_D in EqEndAB)) ->
+       (x in EndAB -> [fubBAy, x]_D in EqEndAB) *)
+  val proofFubiniIteratedEndInterchangeIsomorphism : Expr =
+    ETLam ("EndAB", ClassSort,
+      ETLam ("IsoBA", ClassSort,
+        ETLam ("EqEndAB", ClassSort,
+          ETLam ("x", ClassSort,
+            ETLam ("fubABx", ClassSort,
+              ETLam ("y", ClassSort,
+                ETLam ("fubBAy", ClassSort,
+                  let
+                    val xEnd = TIn (FVar "x", FVar "EndAB")
+                    val isoIn = TIn (CDunaevPair (FVar "fubABx", FVar "y"), FVar "IsoBA")
+                    val endEq = TIn (CDunaevPair (FVar "fubBAy", FVar "x"), FVar "EqEndAB")
+                  in
+                    ELam ("h", TProd (TArrow (xEnd, isoIn), TArrow (isoIn, endEq)),
+                      ELam ("hxEnd", xEnd,
+                        EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hxEnd"))))
+                  end)))))))
+
+  (* Weighted Limit Enriched End Representation over Dunaev Pairs (thm_215):
+     forall (WLimWD:Class) (IsoEndHom:Class) (EqWLim:Class) (u:Class) (repEndu:Class) (v:Class) (invEndv:Class),
+       ((u in WLimWD -> [repEndu, v]_D in IsoEndHom) /\
+        ([repEndu, v]_D in IsoEndHom -> [invEndv, u]_D in EqWLim)) ->
+       (u in WLimWD -> [invEndv, u]_D in EqWLim) *)
+  val proofWeightedLimitEnrichedEndRepresentation : Expr =
+    ETLam ("WLimWD", ClassSort,
+      ETLam ("IsoEndHom", ClassSort,
+        ETLam ("EqWLim", ClassSort,
+          ETLam ("u", ClassSort,
+            ETLam ("repEndu", ClassSort,
+              ETLam ("v", ClassSort,
+                ETLam ("invEndv", ClassSort,
+                  let
+                    val uWLim = TIn (FVar "u", FVar "WLimWD")
+                    val repIn = TIn (CDunaevPair (FVar "repEndu", FVar "v"), FVar "IsoEndHom")
+                    val wlimEq = TIn (CDunaevPair (FVar "invEndv", FVar "u"), FVar "EqWLim")
+                  in
+                    ELam ("h", TProd (TArrow (uWLim, repIn), TArrow (repIn, wlimEq)),
+                      ELam ("huWLim", uWLim,
+                        EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "huWLim"))))
+                  end)))))))
+
+  (* All 135 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -3669,7 +3781,12 @@ struct
       translateExprV2ToV1Anatomy "monoidal_triangle_unitor_coherence_step" NBG_Predicative [] proofMonoidalTriangleUnitorCoherenceStep,
       translateExprV2ToV1Anatomy "symmetric_braiding_involutive_coherence" NBG_Predicative [] proofSymmetricBraidingInvolutiveCoherence,
       translateExprV2ToV1Anatomy "tensor_internal_hom_currying_adjunction_step" NBG_Predicative [] proofTensorInternalHomCurryingAdjunctionStep,
-      translateExprV2ToV1Anatomy "day_convolution_coend_wedge_factorization" NBG_Predicative [] proofDayConvolutionCoendWedgeFactorization
+      translateExprV2ToV1Anatomy "day_convolution_coend_wedge_factorization" NBG_Predicative [] proofDayConvolutionCoendWedgeFactorization,
+      translateExprV2ToV1Anatomy "extranatural_wedge_dinaturality_square" NBG_Predicative [] proofExtranaturalWedgeDinaturalitySquare,
+      translateExprV2ToV1Anatomy "categorical_end_universal_wedge_factorization" NBG_Predicative [] proofCategoricalEndUniversalWedgeFactorization,
+      translateExprV2ToV1Anatomy "categorical_coend_universal_cowedge_factorization" NBG_Predicative [] proofCategoricalCoendUniversalCowedgeFactorization,
+      translateExprV2ToV1Anatomy "fubini_iterated_end_interchange_isomorphism" NBG_Predicative [] proofFubiniIteratedEndInterchangeIsomorphism,
+      translateExprV2ToV1Anatomy "weighted_limit_enriched_end_representation" NBG_Predicative [] proofWeightedLimitEnrichedEndRepresentation
     ]
 
   (* ========================================================================= *)

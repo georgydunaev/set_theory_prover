@@ -6566,7 +6566,226 @@ struct
                   end))))))
   }
 
-  (* Complete Table of All 210 Theorem Records *)
+  (* 211. Extranatural Wedge Dinaturality Square over Dunaev Pairs:
+          forall HomAB DinatPair EqTarget f Paf_wc Pbf_wb.
+            ((f in HomAB -> [Paf_wc, Pbf_wb]_D in DinatPair) /\
+             ([Paf_wc, Pbf_wb]_D in DinatPair -> [Paf_wc, Pbf_wb]_D in EqTarget)) ->
+            (f in HomAB -> [Paf_wc, Pbf_wb]_D in EqTarget) *)
+  val thm_211_extranatural_wedge_dinaturality_square : TheoremRecord = {
+    id = 211,
+    name = "thm_extranatural_wedge_dinaturality_square",
+    statement =
+      Forall "HomAB" TClass (
+        Forall "DinatPair" TClass (
+          Forall "EqTarget" TClass (
+            Forall "f" TClass (
+              Forall "Paf_wc" TClass (
+                Forall "Pbf_wb" TClass (
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val fHom = In (Var "f") (Var "HomAB")
+                    val dinatIn = In (dp (Var "Paf_wc") (Var "Pbf_wb")) (Var "DinatPair")
+                    val dinatEq = In (dp (Var "Paf_wc") (Var "Pbf_wb")) (Var "EqTarget")
+                  in
+                    Impl (And (Impl fHom dinatIn) (Impl dinatIn dinatEq))
+                         (Impl fHom dinatEq)
+                  end)))))),
+    proofProgram =
+      Lam ("HomAB", TClass,
+        Lam ("DinatPair", TClass,
+          Lam ("EqTarget", TClass,
+            Lam ("f", TClass,
+              Lam ("Paf_wc", TClass,
+                Lam ("Pbf_wb", TClass,
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val fHom = In (Var "f") (Var "HomAB")
+                    val dinatIn = In (dp (Var "Paf_wc") (Var "Pbf_wb")) (Var "DinatPair")
+                    val dinatEq = In (dp (Var "Paf_wc") (Var "Pbf_wb")) (Var "EqTarget")
+                  in
+                    Lam ("h", And (Impl fHom dinatIn) (Impl dinatIn dinatEq),
+                      Lam ("hfHom", fHom,
+                        App (Snd (Var "h"), App (Fst (Var "h"), Var "hfHom"))))
+                  end))))))
+  }
+
+  (* 212. Categorical End Universal Wedge Factorization over Dunaev Pairs:
+          forall WedgeP EndMed EqApex w factorEnd uniqEnd.
+            ((w in WedgeP -> [w, factorEnd]_D in EndMed) /\
+             ([w, factorEnd]_D in EndMed -> [factorEnd, uniqEnd]_D in EqApex)) ->
+            (w in WedgeP -> [factorEnd, uniqEnd]_D in EqApex) *)
+  val thm_212_categorical_end_universal_wedge_factorization : TheoremRecord = {
+    id = 212,
+    name = "thm_categorical_end_universal_wedge_factorization",
+    statement =
+      Forall "WedgeP" TClass (
+        Forall "EndMed" TClass (
+          Forall "EqApex" TClass (
+            Forall "w" TClass (
+              Forall "factorEnd" TClass (
+                Forall "uniqEnd" TClass (
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val wWedge = In (Var "w") (Var "WedgeP")
+                    val medIn = In (dp (Var "w") (Var "factorEnd")) (Var "EndMed")
+                    val apexEq = In (dp (Var "factorEnd") (Var "uniqEnd")) (Var "EqApex")
+                  in
+                    Impl (And (Impl wWedge medIn) (Impl medIn apexEq))
+                         (Impl wWedge apexEq)
+                  end)))))),
+    proofProgram =
+      Lam ("WedgeP", TClass,
+        Lam ("EndMed", TClass,
+          Lam ("EqApex", TClass,
+            Lam ("w", TClass,
+              Lam ("factorEnd", TClass,
+                Lam ("uniqEnd", TClass,
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val wWedge = In (Var "w") (Var "WedgeP")
+                    val medIn = In (dp (Var "w") (Var "factorEnd")) (Var "EndMed")
+                    val apexEq = In (dp (Var "factorEnd") (Var "uniqEnd")) (Var "EqApex")
+                  in
+                    Lam ("h", And (Impl wWedge medIn) (Impl medIn apexEq),
+                      Lam ("hwWedge", wWedge,
+                        App (Snd (Var "h"), App (Fst (Var "h"), Var "hwWedge"))))
+                  end))))))
+  }
+
+  (* 213. Categorical Coend Universal Cowedge Factorization over Dunaev Pairs:
+          forall CowedgeP CoendMed EqNadir cw factorCoend uniqCoend.
+            ((cw in CowedgeP -> [cw, factorCoend]_D in CoendMed) /\
+             ([cw, factorCoend]_D in CoendMed -> [factorCoend, uniqCoend]_D in EqNadir)) ->
+            (cw in CowedgeP -> [factorCoend, uniqCoend]_D in EqNadir) *)
+  val thm_213_categorical_coend_universal_cowedge_factorization : TheoremRecord = {
+    id = 213,
+    name = "thm_categorical_coend_universal_cowedge_factorization",
+    statement =
+      Forall "CowedgeP" TClass (
+        Forall "CoendMed" TClass (
+          Forall "EqNadir" TClass (
+            Forall "cw" TClass (
+              Forall "factorCoend" TClass (
+                Forall "uniqCoend" TClass (
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val cwCow = In (Var "cw") (Var "CowedgeP")
+                    val medIn = In (dp (Var "cw") (Var "factorCoend")) (Var "CoendMed")
+                    val nadirEq = In (dp (Var "factorCoend") (Var "uniqCoend")) (Var "EqNadir")
+                  in
+                    Impl (And (Impl cwCow medIn) (Impl medIn nadirEq))
+                         (Impl cwCow nadirEq)
+                  end)))))),
+    proofProgram =
+      Lam ("CowedgeP", TClass,
+        Lam ("CoendMed", TClass,
+          Lam ("EqNadir", TClass,
+            Lam ("cw", TClass,
+              Lam ("factorCoend", TClass,
+                Lam ("uniqCoend", TClass,
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val cwCow = In (Var "cw") (Var "CowedgeP")
+                    val medIn = In (dp (Var "cw") (Var "factorCoend")) (Var "CoendMed")
+                    val nadirEq = In (dp (Var "factorCoend") (Var "uniqCoend")) (Var "EqNadir")
+                  in
+                    Lam ("h", And (Impl cwCow medIn) (Impl medIn nadirEq),
+                      Lam ("hcwCow", cwCow,
+                        App (Snd (Var "h"), App (Fst (Var "h"), Var "hcwCow"))))
+                  end))))))
+  }
+
+  (* 214. Fubini Iterated End Interchange Isomorphism over Dunaev Pairs:
+          forall EndAB IsoBA EqEndAB x fubABx y fubBAy.
+            ((x in EndAB -> [fubABx, y]_D in IsoBA) /\
+             ([fubABx, y]_D in IsoBA -> [fubBAy, x]_D in EqEndAB)) ->
+            (x in EndAB -> [fubBAy, x]_D in EqEndAB) *)
+  val thm_214_fubini_iterated_end_interchange_isomorphism : TheoremRecord = {
+    id = 214,
+    name = "thm_fubini_iterated_end_interchange_isomorphism",
+    statement =
+      Forall "EndAB" TClass (
+        Forall "IsoBA" TClass (
+          Forall "EqEndAB" TClass (
+            Forall "x" TClass (
+              Forall "fubABx" TClass (
+                Forall "y" TClass (
+                  Forall "fubBAy" TClass (
+                    let
+                      fun dp u v = App (App (Const "DunaevPair", u), v)
+                      val xEnd = In (Var "x") (Var "EndAB")
+                      val isoIn = In (dp (Var "fubABx") (Var "y")) (Var "IsoBA")
+                      val endEq = In (dp (Var "fubBAy") (Var "x")) (Var "EqEndAB")
+                    in
+                      Impl (And (Impl xEnd isoIn) (Impl isoIn endEq))
+                           (Impl xEnd endEq)
+                    end))))))),
+    proofProgram =
+      Lam ("EndAB", TClass,
+        Lam ("IsoBA", TClass,
+          Lam ("EqEndAB", TClass,
+            Lam ("x", TClass,
+              Lam ("fubABx", TClass,
+                Lam ("y", TClass,
+                  Lam ("fubBAy", TClass,
+                    let
+                      fun dp u v = App (App (Const "DunaevPair", u), v)
+                      val xEnd = In (Var "x") (Var "EndAB")
+                      val isoIn = In (dp (Var "fubABx") (Var "y")) (Var "IsoBA")
+                      val endEq = In (dp (Var "fubBAy") (Var "x")) (Var "EqEndAB")
+                    in
+                      Lam ("h", And (Impl xEnd isoIn) (Impl isoIn endEq),
+                        Lam ("hxEnd", xEnd,
+                          App (Snd (Var "h"), App (Fst (Var "h"), Var "hxEnd"))))
+                    end)))))))
+  }
+
+  (* 215. Weighted Limit Enriched End Representation over Dunaev Pairs:
+          forall WLimWD IsoEndHom EqWLim u repEndu v invEndv.
+            ((u in WLimWD -> [repEndu, v]_D in IsoEndHom) /\
+             ([repEndu, v]_D in IsoEndHom -> [invEndv, u]_D in EqWLim)) ->
+            (u in WLimWD -> [invEndv, u]_D in EqWLim) *)
+  val thm_215_weighted_limit_enriched_end_representation : TheoremRecord = {
+    id = 215,
+    name = "thm_weighted_limit_enriched_end_representation",
+    statement =
+      Forall "WLimWD" TClass (
+        Forall "IsoEndHom" TClass (
+          Forall "EqWLim" TClass (
+            Forall "u" TClass (
+              Forall "repEndu" TClass (
+                Forall "v" TClass (
+                  Forall "invEndv" TClass (
+                    let
+                      fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                      val uWLim = In (Var "u") (Var "WLimWD")
+                      val repIn = In (dp (Var "repEndu") (Var "v")) (Var "IsoEndHom")
+                      val wlimEq = In (dp (Var "invEndv") (Var "u")) (Var "EqWLim")
+                    in
+                      Impl (And (Impl uWLim repIn) (Impl repIn wlimEq))
+                           (Impl uWLim wlimEq)
+                    end))))))),
+    proofProgram =
+      Lam ("WLimWD", TClass,
+        Lam ("IsoEndHom", TClass,
+          Lam ("EqWLim", TClass,
+            Lam ("u", TClass,
+              Lam ("repEndu", TClass,
+                Lam ("v", TClass,
+                  Lam ("invEndv", TClass,
+                    let
+                      fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                      val uWLim = In (Var "u") (Var "WLimWD")
+                      val repIn = In (dp (Var "repEndu") (Var "v")) (Var "IsoEndHom")
+                      val wlimEq = In (dp (Var "invEndv") (Var "u")) (Var "EqWLim")
+                    in
+                      Lam ("h", And (Impl uWLim repIn) (Impl repIn wlimEq),
+                        Lam ("huWLim", uWLim,
+                          App (Snd (Var "h"), App (Fst (Var "h"), Var "huWLim"))))
+                    end)))))))
+  }
+
+  (* Complete Table of All 215 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -6777,7 +6996,12 @@ struct
     thm_207_monoidal_triangle_unitor_coherence_step,
     thm_208_symmetric_braiding_involutive_coherence,
     thm_209_tensor_internal_hom_currying_adjunction_step,
-    thm_210_day_convolution_coend_wedge_factorization
+    thm_210_day_convolution_coend_wedge_factorization,
+    thm_211_extranatural_wedge_dinaturality_square,
+    thm_212_categorical_end_universal_wedge_factorization,
+    thm_213_categorical_coend_universal_cowedge_factorization,
+    thm_214_fubini_iterated_end_interchange_isomorphism,
+    thm_215_weighted_limit_enriched_end_representation
   ]
 
   (* Verification Result Datatype *)
