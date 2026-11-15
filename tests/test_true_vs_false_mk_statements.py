@@ -394,6 +394,54 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         self.assertTrue(ok, f"Expected Ticket 684 theorems to compile, got:\n{out}")
         self.assertIn("COMPILE_OK:3", out)
 
+    def test_16_ticket_7442_mk_class_comprehension_quantifier_bounds(self):
+        """Ticket 7442: Validate quantifier bound parsing in class comprehension:
+        Set-bounded quantification inside { x | ... } compiles in NBG_Predicative,
+        whereas Class-bounded quantification inside { x | ... } requires MKTD2."""
+        src_nbg_pred = """
+        theory NBG_Predicative;
+        theorem thm_predicative_set_bound_compr :
+          forall (z:Class). (z in { x | forall (y:Set). x in y -> x in y } ->
+            (Set(z) /\\ (forall (y:Set). z in y -> z in y))) =
+          Lam (z:Class) => fst(compr(x. forall (y:Set). x in y -> x in y, z));
+        """
+        ok_nbg, out_nbg = compile_surface_in_polyml(src_nbg_pred)
+        self.assertTrue(ok_nbg, f"Expected Set-bounded comprehension in NBG_Predicative to compile:\n{out_nbg}")
+        self.assertIn("COMPILE_OK:1", out_nbg)
+
+        src_mktd2 = """
+        theory MKTD2;
+        theorem thm_impredicative_class_bound_compr :
+          forall (z:Class). (z in { x | forall (Y:Class). x in Y -> x in Y } ->
+            (Set(z) /\\ (forall (Y:Class). z in Y -> z in Y))) =
+          Lam (z:Class) => fst(compr(x. forall (Y:Class). x in Y -> x in Y, z));
+        """
+        ok_mk, out_mk = compile_surface_in_polyml(src_mktd2)
+        self.assertTrue(ok_mk, f"Expected Class-bounded comprehension in MKTD2 to compile:\n{out_mk}")
+        self.assertIn("COMPILE_OK:1", out_mk)
+
+    def test_17_ticket_7441_proof_telemetry_logging(self):
+        """Ticket 7441: Verify obelisk_cli.py check logs duration, theorem_name, and status to devsessions/proof_telemetry.jsonl."""
+        import json
+        cli_path = os.path.join(REPO_DIR, "obelisk_cli.py")
+        proc = subprocess.run(
+            [sys.executable, cli_path, "check", "proofEmptyClassNoElements", "--json"],
+            cwd=REPO_DIR,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        self.assertEqual(proc.returncode, 0, f"obelisk_cli.py check failed:\n{proc.stderr}")
+        telemetry_path = os.path.join(REPO_DIR, "devsessions", "proof_telemetry.jsonl")
+        self.assertTrue(os.path.isfile(telemetry_path), "Expected devsessions/proof_telemetry.jsonl to exist")
+        with open(telemetry_path, "r", encoding="utf-8") as f:
+            lines = [ln.strip() for ln in f if ln.strip()]
+        self.assertGreater(len(lines), 0)
+        last_rec = json.loads(lines[-1])
+        self.assertEqual(last_rec.get("theorem_name"), "proofEmptyClassNoElements")
+        self.assertTrue(last_rec.get("success"))
+        self.assertIsInstance(last_rec.get("seconds"), (int, float))
+
 
 if __name__ == "__main__":
     unittest.main()

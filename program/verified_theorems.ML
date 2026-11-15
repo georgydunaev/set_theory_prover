@@ -2238,7 +2238,154 @@ struct
                              App (Fst (App (App (Var "hInv2", Var "x"), Var "y")), Var "hInInv2")))))))))))
   }
 
-  (* Complete Table of All 106 Theorem Records *)
+  (* 107. Class Intersection Associativity (Ticket 692):
+          forall z A B C. ((z in A /\ z in B) /\ z in C) -> (z in A /\ (z in B /\ z in C)) *)
+  val thm_107_inter_assoc : TheoremRecord = {
+    id = 107,
+    name = "thm_inter_assoc",
+    statement =
+      Forall "z" TClass (
+        Forall "A" TClass (
+          Forall "B" TClass (
+            Forall "C" TClass (
+              Impl (And (And (In (Var "z") (Var "A")) (In (Var "z") (Var "B"))) (In (Var "z") (Var "C")))
+                   (And (In (Var "z") (Var "A")) (And (In (Var "z") (Var "B")) (In (Var "z") (Var "C")))))))),
+    proofProgram =
+      Lam ("z", TClass,
+        Lam ("A", TClass,
+          Lam ("B", TClass,
+            Lam ("C", TClass,
+              Lam ("h", And (And (In (Var "z") (Var "A")) (In (Var "z") (Var "B"))) (In (Var "z") (Var "C")),
+                Pair (Fst (Fst (Var "h")), Pair (Snd (Fst (Var "h")), Snd (Var "h"))))))))
+  }
+
+  (* 108. Class Union Distributivity over Intersection (Ticket 692):
+          forall z X Y Z. (z in X \/ (z in Y /\ z in Z)) -> ((z in X \/ z in Y) /\ (z in X \/ z in Z)) *)
+  val thm_108_union_distrib_inter : TheoremRecord = {
+    id = 108,
+    name = "thm_union_distrib_inter",
+    statement =
+      Forall "z" TClass (
+        Forall "X" TClass (
+          Forall "Y" TClass (
+            Forall "Z" TClass (
+              Impl (Or (In (Var "z") (Var "X")) (And (In (Var "z") (Var "Y")) (In (Var "z") (Var "Z"))))
+                   (And (Or (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))
+                        (Or (In (Var "z") (Var "X")) (In (Var "z") (Var "Z")))))))),
+    proofProgram =
+      Lam ("z", TClass,
+        Lam ("X", TClass,
+          Lam ("Y", TClass,
+            Lam ("Z", TClass,
+              Lam ("hOr", Or (In (Var "z") (Var "X")) (And (In (Var "z") (Var "Y")) (In (Var "z") (Var "Z"))),
+                Pair (
+                  Lam ("C", TProp,
+                    Lam ("fX", Impl (In (Var "z") (Var "X")) (Var "C"),
+                      Lam ("fY", Impl (In (Var "z") (Var "Y")) (Var "C"),
+                        App (App (App (Var "hOr", Var "C"), Var "fX"),
+                             Lam ("hYZ", And (In (Var "z") (Var "Y")) (In (Var "z") (Var "Z")),
+                               App (Var "fY", Fst (Var "hYZ"))))))),
+                  Lam ("C", TProp,
+                    Lam ("fX", Impl (In (Var "z") (Var "X")) (Var "C"),
+                      Lam ("fZ", Impl (In (Var "z") (Var "Z")) (Var "C"),
+                        App (App (App (Var "hOr", Var "C"), Var "fX"),
+                             Lam ("hYZ", And (In (Var "z") (Var "Y")) (In (Var "z") (Var "Z")),
+                               App (Var "fZ", Snd (Var "hYZ")))))))
+                ))))))
+  }
+
+  (* 109. Dunaev Tagged Ordered Pair Simultaneous Coordinate Equality (Ticket 694):
+          forall a b c d. DunaevPair(a, b) = DunaevPair(c, d) -> (a = c /\ b = d) *)
+  val thm_109_dunaev_pair_fst_snd_eq : TheoremRecord = {
+    id = 109,
+    name = "thm_dunaev_pair_fst_snd_eq",
+    statement =
+      Forall "a" TClass (
+        Forall "b" TClass (
+          Forall "c" TClass (
+            Forall "d" TClass (
+              Impl (Eq (App (App (Const "DunaevPair", Var "a"), Var "b"))
+                       (App (App (Const "DunaevPair", Var "c"), Var "d")))
+                   (And (Eq (Var "a") (Var "c"))
+                        (Eq (Var "b") (Var "d"))))))),
+    proofProgram =
+      Lam ("a", TClass,
+        Lam ("b", TClass,
+          Lam ("c", TClass,
+            Lam ("d", TClass,
+              App (App (App (App (#proofProgram thm_64_dunaev_pair_injectivity, Var "a"), Var "b"), Var "c"), Var "d")))))
+  }
+
+  (* 110. Constructive Cantor Diagonalization on Class Subclasses:
+          forall A F D.
+            (forall x. (x in D -> (x in A /\ (x in ValOf(F, x) -> False))) /\
+                       ((x in A /\ (x in ValOf(F, x) -> False)) -> x in D)) ->
+            (exists a. a in A /\ (forall z. (z in D -> z in ValOf(F, a)) /\ (z in ValOf(F, a) -> z in D))) ->
+            False *)
+  val thm_110_cantor_no_surjection_power : TheoremRecord = {
+    id = 110,
+    name = "thm_cantor_no_surjection_power",
+    statement =
+      Forall "A" TClass (
+        Forall "F" TClass (
+          Forall "D" TClass (
+            let
+              val diagSpec =
+                Forall "x" TClass (
+                  Iff (In (Var "x") (Var "D"))
+                      (And (In (Var "x") (Var "A"))
+                           (Impl (In (Var "x") (App (App (Const "ValOf", Var "F"), Var "x"))) (Const "False"))))
+              val surjHyp =
+                Exists "a" TClass (
+                  And (In (Var "a") (Var "A"))
+                      (Forall "z" TClass (
+                        Iff (In (Var "z") (Var "D"))
+                            (In (Var "z") (App (App (Const "ValOf", Var "F"), Var "a"))))))
+            in
+              Impl diagSpec (Impl surjHyp (Const "False"))
+            end))),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("F", TClass,
+          Lam ("D", TClass,
+            let
+              val diagSpec =
+                Forall "x" TClass (
+                  Iff (In (Var "x") (Var "D"))
+                      (And (In (Var "x") (Var "A"))
+                           (Impl (In (Var "x") (App (App (Const "ValOf", Var "F"), Var "x"))) (Const "False"))))
+              val surjHyp =
+                Exists "a" TClass (
+                  And (In (Var "a") (Var "A"))
+                      (Forall "z" TClass (
+                        Iff (In (Var "z") (Var "D"))
+                            (In (Var "z") (App (App (Const "ValOf", Var "F"), Var "a"))))))
+            in
+              Lam ("hDiag", diagSpec,
+                Lam ("hSurj", surjHyp,
+                  let
+                    val aVar = Fst (Var "hSurj")
+                    val hInA = Fst (Snd (Var "hSurj"))
+                    val hEqAll = Snd (Snd (Var "hSurj"))
+                    val fa = App (App (Const "ValOf", Var "F"), aVar)
+                    val hDiagA = App (Var "hDiag", aVar)
+                    val hEqA = App (hEqAll, aVar)
+                    val notInD =
+                      Lam ("hInD", In aVar (Var "D"),
+                        App (Snd (App (Fst hDiagA, Var "hInD")),
+                             App (Fst hEqA, Var "hInD")))
+                    val notInFa =
+                      Lam ("hInFa", In aVar fa,
+                        App (notInD, App (Snd hEqA, Var "hInFa")))
+                    val inDProof =
+                      App (Snd hDiagA, Pair (hInA, notInFa))
+                  in
+                    App (notInD, inDProof)
+                  end))
+            end)))
+  }
+
+  (* Complete Table of All 110 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -2345,7 +2492,11 @@ struct
     thm_103_class_lists_dunaev_step,
     thm_104_family_value_vs_image,
     thm_105_tight_universe_indexed_union,
-    thm_106_dunaev_rel_inverse_involutive
+    thm_106_dunaev_rel_inverse_involutive,
+    thm_107_inter_assoc,
+    thm_108_union_distrib_inter,
+    thm_109_dunaev_pair_fst_snd_eq,
+    thm_110_cantor_no_surjection_power
   ]
 
   (* Verification Result Datatype *)

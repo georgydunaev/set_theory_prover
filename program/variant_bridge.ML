@@ -1281,7 +1281,109 @@ struct
           ELam ("hFSub", TSub (FVar "F", FVar "U"),
             EApp (ETApp (EVar "hTightUnion", FVar "F"), EVar "hFSub")))))
 
-  (* All 26 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
+  (* Class Intersection Associativity (Ticket 692, thm_107):
+     forall (z:Class) (A:Class) (B:Class) (C:Class),
+       ((z in A /\ z in B) /\ z in C) -> (z in A /\ (z in B /\ z in C)) *)
+  val proofInterAssoc : Expr =
+    ETLam ("z", ClassSort,
+      ETLam ("A", ClassSort,
+        ETLam ("B", ClassSort,
+          ETLam ("C", ClassSort,
+            ELam ("h", TProd (TProd (TIn (FVar "z", FVar "A"), TIn (FVar "z", FVar "B")), TIn (FVar "z", FVar "C")),
+              EPair (EFst (EFst (EVar "h")), EPair (ESnd (EFst (EVar "h")), ESnd (EVar "h"))))))))
+
+  (* Class Union Distributivity over Intersection (Ticket 692, thm_108):
+     forall (z:Class) (A:Class) (B:Class) (C:Class),
+       (z in A \/ (z in B /\ z in C)) -> ((z in A \/ z in B) /\ (z in A \/ z in C)) *)
+  val proofUnionDistribInter : Expr =
+    ETLam ("z", ClassSort,
+      ETLam ("A", ClassSort,
+        ETLam ("B", ClassSort,
+          ETLam ("C", ClassSort,
+            ELam ("h", TSum (TIn (FVar "z", FVar "A"), TProd (TIn (FVar "z", FVar "B"), TIn (FVar "z", FVar "C"))),
+              EPair (
+                ECase (EVar "h",
+                  "hA", EInl (EVar "hA", TIn (FVar "z", FVar "B")),
+                  "hBC", EInr (EFst (EVar "hBC"), TIn (FVar "z", FVar "A"))),
+                ECase (EVar "h",
+                  "hA", EInl (EVar "hA", TIn (FVar "z", FVar "C")),
+                  "hBC", EInr (ESnd (EVar "hBC"), TIn (FVar "z", FVar "A")))
+              ))))))
+
+  (* Dunaev Tagged Ordered Pair Simultaneous Coordinate Equality (Ticket 694, thm_109):
+     forall (a:Class) (b:Class) (c:Class) (d:Class),
+       ([a, b]_D = [c, d]_D) -> ((a = c) /\ (b = d)) *)
+  val proofDunaevPairFstSndEq : Expr =
+    ETLam ("a", ClassSort,
+      ETLam ("b", ClassSort,
+        ETLam ("c", ClassSort,
+          ETLam ("d", ClassSort,
+            ELam ("hEq", TEq (CDunaevPair (FVar "a", FVar "b"), CDunaevPair (FVar "c", FVar "d")),
+              EPair (
+                ETrans (
+                  ESym (EFst (EAxDunaevPairProj (FVar "a", FVar "b"))),
+                  ETrans (
+                    ERewrite (
+                      EVar "hEq",
+                      "P",
+                      TEq (CPr1 (CDunaevPair (FVar "a", FVar "b")), CPr1 (FVar "P")),
+                      ERefl (CPr1 (CDunaevPair (FVar "a", FVar "b")))
+                    ),
+                    EFst (EAxDunaevPairProj (FVar "c", FVar "d"))
+                  )
+                ),
+                ETrans (
+                  ESym (ESnd (EAxDunaevPairProj (FVar "a", FVar "b"))),
+                  ETrans (
+                    ERewrite (
+                      EVar "hEq",
+                      "P",
+                      TEq (CPr2 (CDunaevPair (FVar "a", FVar "b")), CPr2 (FVar "P")),
+                      ERefl (CPr2 (CDunaevPair (FVar "a", FVar "b")))
+                    ),
+                    ESnd (EAxDunaevPairProj (FVar "c", FVar "d"))
+                  )
+                )
+              ))))))
+
+  (* Constructive Cantor Diagonalization on Class Subclasses (thm_110):
+     forall (A:Class) (F:Class) (D:Class) (a:Class),
+       ((a in D -> (a in A /\ (a in F -> Bot))) /\ ((a in A /\ (a in F -> Bot)) -> a in D)) ->
+       ((a in A /\ ((a in D -> a in F) /\ (a in F -> a in D))) -> Bot) *)
+  val proofCantorNoSurjectionPower : Expr =
+    ETLam ("A", ClassSort,
+      ETLam ("F", ClassSort,
+        ETLam ("D", ClassSort,
+          ETLam ("a", ClassSort,
+            let
+              val inD = TIn (FVar "a", FVar "D")
+              val inA = TIn (FVar "a", FVar "A")
+              val inF = TIn (FVar "a", FVar "F")
+              val notInF = TArrow (inF, TBottom)
+              val diagHyp = TProd (TArrow (inD, TProd (inA, notInF)), TArrow (TProd (inA, notInF), inD))
+              val surjHyp = TProd (inA, TProd (TArrow (inD, inF), TArrow (inF, inD)))
+            in
+              ELam ("hDiag", diagHyp,
+                ELam ("hSurj", surjHyp,
+                  let
+                    val hInA = EFst (EVar "hSurj")
+                    val dToF = EFst (ESnd (EVar "hSurj"))
+                    val fToD = ESnd (ESnd (EVar "hSurj"))
+                    val notInD =
+                      ELam ("hInD", inD,
+                        EApp (ESnd (EApp (EFst (EVar "hDiag"), EVar "hInD")),
+                              EApp (dToF, EVar "hInD")))
+                    val notInFPrf =
+                      ELam ("hInF", inF,
+                        EApp (notInD, EApp (fToD, EVar "hInF")))
+                    val inDPrf =
+                      EApp (ESnd (EVar "hDiag"), EPair (hInA, notInFPrf))
+                  in
+                    EApp (notInD, inDPrf)
+                  end))
+            end))))
+
+  (* All 30 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -1309,7 +1411,11 @@ struct
       translateExprV2ToV1Anatomy "def_semi_singleton_elim" MK_Impredicative [] proofDefSemiSingletonElim,
       translateExprV2ToV1Anatomy "def_semi_singleton_subclass_proj" MK_Impredicative [] proofDefSemiSingletonSubclassProj,
       translateExprV2ToV1Anatomy "def_class_lists_dunaev_step" MK_Impredicative [] proofDefClassListsDunaevStep,
-      translateExprV2ToV1Anatomy "tight_universe_indexed_union" MK_Impredicative [] proofTightUniverseIndexedUnion
+      translateExprV2ToV1Anatomy "tight_universe_indexed_union" MK_Impredicative [] proofTightUniverseIndexedUnion,
+      translateExprV2ToV1Anatomy "inter_assoc" NBG_Predicative [] proofInterAssoc,
+      translateExprV2ToV1Anatomy "union_distrib_inter" NBG_Predicative [] proofUnionDistribInter,
+      translateExprV2ToV1Anatomy "dunaev_pair_fst_snd_eq" NBG_Predicative [] proofDunaevPairFstSndEq,
+      translateExprV2ToV1Anatomy "cantor_no_surjection_power" NBG_Predicative [] proofCantorNoSurjectionPower
     ]
 
   (* ========================================================================= *)
