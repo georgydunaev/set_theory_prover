@@ -2172,18 +2172,18 @@ fun lookup_prf_constructor (ename: string) : string =
     | "RulExistsInstantiation"       => "PExisR_prf (\207\134, T, x, p)"
     | "RulForallAbstraction"         => "PForaR_prf (\207\134, x, x', T, p)"
     | "RulExistsAbstraction"         => "PExisL_prf (\207\134, x, x', T, p)"
-    | "RulGeneralisation"            => "PForaR_prf (\207\134, x, x', T, p)"
+    | "RulGeneralisation"            => "PGenR_prf (\207\134, x, x', Class, PForaR_prf (\207\134, x, x', Class, p))"
     | "RulClassComprehension"        => "PComprAx_prf (\207\134)"
     | "DefIsSet"                     => "PSetDef_prf (B, x)"
     | "DefIsProperClass"             => "TpProper (X)"
     | "DefEmptySet"                  => "CpEmptySet"
     | "DefUniversalClass"            => "PUnivClassDef_prf (x)"
     | "DefSubclass"                  => "PSubDef_prf (A, B, x)"
-    | "ThmEmptySetIsSubclass"        => "PSubDef_prf (\226\136\133, X, z)"
+    | "ThmEmptySetIsSubclass"        => "PForaR_prf (\206\147, X, X, Class, PMP_prf (PForaR_prf (\206\147, z, z, Class, PImplR_prf (PMP_prf (PA11_prf (\206\147, z \226\136\136 \226\136\133), PIdent_prf (z \226\136\136 \226\136\133)))), PSubDef_prf (\226\136\133, X, z)))"
     | "AxmLeftInSound"               => "PLeftInSoundAx_prf (X, Y, Z)"
     | "AxmRightInSound"              => "PRightInSoundAx_prf (X, Y, W)"
-    | "AxmExtensionality"            => "PEqDef_prf (X, Y)"
-    | "AxmIntensionality"            => "PEqDef_prf (X, Y)"
+    | "AxmExtensionality"            => "PExtDef_prf (X, Y, z)"
+    | "AxmIntensionality"            => "PIntDef_prf (X, Y, Z)"
     | "AxmHeredity"                  => "PHeredityAx_prf (A, B)"
     | "AxmExponent"                  => "PPowSetAx_prf (X)"
     | "AxmRegularity"                => "PEpsIndAx_prf (X)"
@@ -2248,20 +2248,20 @@ fun lookup_prf_constructor (ename: string) : string =
     | "AxmSoundnessOfBaseTheory"     => "TpHolds (s)"
     | "AxmSoundnessOfFullTheory"     => "PCredo_prf (p)"
     | "AxmCompletenessOfFullTheory"  => "POmnis_prf (p)"
-    | "AxmSemanticCompletenessOfFullTheory" => "POmnis_prf (p)"
-    | "AxmNegationCompletenessOfFullTheory" => "POmnis_prf (p)"
+    | "AxmSemanticCompletenessOfFullTheory" => "POmnisSem_prf (p)"
+    | "AxmNegationCompletenessOfFullTheory" => "POmnisNeg_prf (p)"
     | "AxmBaseSubtheoryOfFull"       => "TpHolds (s)"
     | "DefDunaevOrderedPair"         => "CpOPair (A, B)"
     | "ThmDunaevFirstProjection"     => "CpPr1 (p)"
     | "ThmDunaevSecondProjection"    => "CpPr2 (p)"
-    | "DefMetaInstantiation"         => "ELet (x, e, t)"
-    | "DefMetaGeneralisation"        => "PForaR_prf (\206\147, x, x', T, p)"
-    | "DefMetaConecessitation"       => "PCredo_prf (p)"
-    | "DefAtMostOneBinder"           => "TpUniq (P)"
-    | "DefExistsUniqueBinder"        => "TpExisUniq (P)"
-    | "AxmMetaClassComprehension"    => "PComprAx_prf (\207\134)"
-    | "ThmLoeb"                      => "PLoeb_prf (\207\134)"
-    | "ThmSecondIncompleteness"      => "PSecondIncompl_prf (T)"
+    | "DefMetaInstantiation"         => "PMetaInst_prf (\206\147, x, T, t, \207\134, PForaL_prf (\207\134, t, x, p))"
+    | "DefMetaGeneralisation"        => "PMetaGen_prf (\206\147, x, x', T, PForaR_prf (\206\147, x, x', T, p))"
+    | "DefMetaConecessitation"       => "PMetaConec_prf (\206\147, \207\134, PCredo_prf (p))"
+    | "DefAtMostOneBinder"           => "PAtMostOneDef_prf (x, y, \207\134, PForaR_prf (\206\147, x, x, Class, PForaR_prf (\206\147, y, y, Class, PImplR_prf (PEqDef_prf (x, y)))))"
+    | "DefExistsUniqueBinder"        => "PExisUniqDef_prf (x, \207\134, PAndR_prf (PExisR_prf (\207\134, x, x, p), PAtMostOneDef_prf (x, y, \207\134, q)))"
+    | "AxmMetaClassComprehension"    => "PMetaComprAx_prf (\206\147, x, y, \207\134, PComprAx_prf (\207\134))"
+    | "ThmLoeb"                      => "PLoeb_prf (\207\136, PMP_prf (PDiagFixedPoint_prf (\207\136, \207\134), PAndR_prf (PHBL1_prf (\207\136), PAndR_prf (PHBL2_prf (\207\136, \207\134), PHBL3_prf (\207\136)))))"
+    | "ThmSecondIncompleteness"      => "PSecondIncompl_prf (\206\164, PMP_prf (PLoebInstBot_prf (\206\164, \226\138\165), PImplR_prf (PConsistencyDef_prf (\206\164, \226\138\165))))"
     | _                              => ename;
 
 fun render_proof_term_row base_href ename =
@@ -2301,6 +2301,30 @@ fun render_proof_term_row base_href ename =
         "      )\n" ^
         "    ),\n" ^
         "    PSubDef_prf (\226\136\133, X, z)\n" ^
+        "  )\n" ^
+        ")"
+      else if ename = "ThmLoeb" then
+        "PLoeb_prf (\n" ^
+        "  \207\136,\n" ^
+        "  PMP_prf (\n" ^
+        "    PDiagFixedPoint_prf (\207\136, \207\134),\n" ^
+        "    PAndR_prf (\n" ^
+        "      PHBL1_prf (\207\136),\n" ^
+        "      PAndR_prf (\n" ^
+        "        PHBL2_prf (\207\136, \207\134),\n" ^
+        "        PHBL3_prf (\207\136)\n" ^
+        "      )\n" ^
+        "    )\n" ^
+        "  )\n" ^
+        ")"
+      else if ename = "ThmSecondIncompleteness" then
+        "PSecondIncompl_prf (\n" ^
+        "  \206\164,\n" ^
+        "  PMP_prf (\n" ^
+        "    PLoebInstBot_prf (\206\164, \226\138\165),\n" ^
+        "    PImplR_prf (\n" ^
+        "      PConsistencyDef_prf (\206\164, \226\138\165)\n" ^
+        "    )\n" ^
         "  )\n" ^
         ")"
       else
@@ -3160,6 +3184,7 @@ fun render_json_db entries =
     "  \"_provenance\": \"AUTO-GENERATED by set_theory_prover/program/html_generator.ML from newchecker.ML. DO NOT EDIT BY AI OR HAND.\",\n" ^
     "  \"generator\": \"set_theory_prover/program/html_generator.ML\",\n" ^
     "  \"source\": \"set_theory_prover/program/newchecker.ML\",\n" ^
+    "  \"regeneration_command\": \"cd /hostramdisk/set_theory_prover/program && poly -q --use export_theory_db.ML\",\n" ^
     "  \"entry_count\": " ^ Int.toString (List.length entries) ^ ",\n" ^
     "  \"sections\": [\n" ^
     String.concatWith ",\n" sections_json ^ "\n" ^
@@ -3469,7 +3494,7 @@ fun render_generated_index_page () =
       ("01a", "manual_top.html", "Decoupled Entity Database Top Navigation & Header Component", "HTML Component", "html_generator.ML from newchecker.ML", "Top header component of the manual (title, subtitle, quick navigation, formula display controls, and TOC)."),
       ("01b", "manual_the_rest.html", "Decoupled Entity Database Body (Sections 1-5 Without Header)", "HTML Component", "html_generator.ML from newchecker.ML", "Decoupled body component of the manual containing all " ^ total_entry_count_str ^ " kernel entities without duplicate top header, tailored for portal embedding."),
       ("02", "variant1.html", "MKTD1-system / MKTD1-prover Catalog (MKTD1-framework)", "HTML Catalog", "html_generator.ML from newchecker.ML", "Dedicated MKTD1-system reference catalog (Fm_Expre, Class_Expre, Stmt, Ctx, Theory, Prf, Class)."),
-      ("03", "variant2.html", "MKTD2-system / MKTD2-prover Catalog (MKTD2-framework)", "HTML Catalog", "nbg_html_generator.ML from verified_theorems.ML", "Dedicated MKTD2-system Formulas-as-Types reference catalog (100 mechanically type-checked records: 77 Derived + 16 Definitions + 7 Axioms)."),
+      ("03", "variant2.html", "MKTD2-system / MKTD2-prover Catalog (MKTD2-framework)", "HTML Catalog", "nbg_html_generator.ML from verified_theorems.ML", "Dedicated MKTD2-system Formulas-as-Types reference catalog (106 mechanically type-checked records: 83 Derived + 16 Definitions + 7 Axioms)."),
       ("04", "nbg_library.html", "MKTD2-system Library Catalog (MKTD2-theory)", "HTML Catalog", "nbg_html_generator.ML from verified_theorems.ML", "Complete MKTD2-system constructive lambda-term library with proof term sizes and clickable formulas."),
       ("05", "proofs.html", "Verified Theorems & Inference Rules Gallery", "HTML Catalog", "html_generator.ML from newchecker.ML", "Filtered gallery of all kernel-verified theorems and primitive/derived inference rules."),
       ("06", "dependent_types.html", "Dependent Types, Families, Sigma/Pi & Universes", "HTML Catalog", "html_generator.ML from newchecker.ML", "Dependent types, families, Sigma/Pi, cardinals, and Grothendieck-Tarski universes ordered via types/order_dependent_types.txt."),
@@ -3483,7 +3508,7 @@ fun render_generated_index_page () =
       ("14", "sections/sec-4.html", "Section 4: Metalogical Laws (" ^ sec4_range_plain ^ ")", "HTML Section", "html_generator.ML from newchecker.ML", "Standalone Section 4 catalog page."),
       ("15", "sections/sec-5.html", "Section 5: Incompleteness Statements (" ^ sec5_range_plain ^ ")", "HTML Section", "html_generator.ML from newchecker.ML", "Standalone Section 5 catalog page."),
       ("16", "theory_db.json", "MKTD1-system Machine-Readable Entity Database", "JSON Export", "html_generator.ML from newchecker.ML", total_entry_count_str ^ " MKTD1-theory kernel entries with Unicode, SML Kernel AST, HTML-linked Unicode, and hyperlinked LaTeX fields."),
-      ("17", "nbg_library.json", "MKTD2-system Machine-Readable Library", "JSON Export", "nbg_html_generator.ML from verified_theorems.ML", "100 type-checked MKTD2-theory records in structured JSON format."),
+      ("17", "nbg_library.json", "MKTD2-system Machine-Readable Library", "JSON Export", "nbg_html_generator.ML from verified_theorems.ML", "106 type-checked MKTD2-theory records in structured JSON format."),
       ("18", "output.txt", "Plain-Text Kernel Entity Database", "Plain Text", "html_generator.ML from newchecker.ML", "Clean plain-text dump of all " ^ total_entry_count_str ^ " entries (" ^ full_range_plain ^ ")."),
       ("19", "changelog.html", "Kernel Entity Database & Presentation Changelog", "HTML Document", "html_generator.ML", "Documented changelog of additions (Dunaev pairs, Dunaev class-lists, Incompleteness, Metatheory), renumberings, and presentation pipeline revisions."),
       ("20", "glossary.html", "Glossary of Class-Theoretic Terminology & Notation Disambiguation", "HTML Glossary", "html_generator.ML from docs/glossary.md", "Formal definitions of Dunaev tagged ordered pairs, Dunaev class-lists, context environments (Delta vs Gamma), and delimiter disambiguation matrix."),
@@ -3578,6 +3603,7 @@ val _ =
     val _ = write_both "output.txt" full_plain
     val _ = write_both "theory_db.json" full_json
     val _ = write_both "data/theory_db_raw.json" full_json
+    val _ = write_both "data/theory_database.json" full_json
     val _ =
       case generated_out_dir_override of
           SOME _ => ()
@@ -3585,6 +3611,7 @@ val _ =
             let
               val _ = (write_file "../books/output.txt" full_plain handle _ => ())
               val _ = (write_file "../data/theory_db_raw.json" full_json handle _ => ())
+              val _ = (write_file "../data/theory_database.json" full_json handle _ => ())
               val _ = (write_file "../dist/obelisk_catalog.html" full_html handle _ => ())
             in
               ()
