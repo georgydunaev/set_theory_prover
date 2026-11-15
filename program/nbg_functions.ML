@@ -191,4 +191,306 @@ struct
         ELam ("hBij", isBijectiveRel (FVar "f", FVar "b"),
           ESnd (ESnd (EVar "hBij")))))
 
+  (* ========================================================================= *)
+  (* TKT-650: Cartesian Products & Relational Inverses over Dunaev Pairs       *)
+  (* ========================================================================= *)
+
+  (* Definition: Cartesian product of two classes A x B over Dunaev pairs *)
+  (* { p : Class | exists u:Class. exists v:Class. (u in A /\ v in B) /\ p = [u, v]_D } *)
+  fun cartesianProd (a: Term, b: Term) : Term =
+    mkDunaevCartesian (a, b)
+
+  (* Definition: Relational inverse R^{-1} over Dunaev pairs *)
+  (* { p : Class | exists u:Class. exists v:Class. p = [u, v]_D /\ [v, u]_D in R } *)
+  fun relationalInverse (r: Term) : Term =
+    mkConverseRel r
+
+  (* Definition: Domain class Dom(R) over Dunaev pairs *)
+  (* { x : Class | exists y:Class. [x, y]_D in R } *)
+  fun relDomain (r: Term) : Term =
+    CKappa ("x",
+      TSigma ("y", ClassSort,
+        TIn (CDunaevPair (FVar "x", FVar "y"), r)
+      ))
+
+  (* Internal helper: Given hInInv : [u, v]_D in relationalInverse(r), derive [v, u]_D in r *)
+  fun elimRelationalInversePair (r: Term) (u: Term) (v: Term) (hInInv: Expr) : Expr =
+    let
+      val fvs = unionVars (freeVarsTerm r) (unionVars (freeVarsTerm u) (freeVarsTerm v))
+      val aVar = freshVar "_a" fvs
+      val bVar = freshVar "_b" (aVar :: fvs)
+      val haName = freshVar "_ha" (bVar :: aVar :: fvs)
+      val hbName = freshVar "_hb" (haName :: bVar :: aVar :: fvs)
+      val p = CDunaevPair (u, v)
+      val phi =
+        TSigma ("u", ClassSort,
+          TSigma ("v", ClassSort,
+            TProd (
+              TIn (CDunaevPair (FVar "v", FVar "u"), r),
+              TEq (FVar "p", CDunaevPair (FVar "u", FVar "v"))
+            )))
+      val compr = EAxCompr ("p", phi, p)
+      val exU = ESnd (EApp (EFst compr, hInInv))
+      val inR_ba = EFst (EVar hbName)
+      val pairEq = ESnd (EVar hbName)
+      val projUV = EAxDunaevPairProj (u, v)
+      val projAB = EAxDunaevPairProj (FVar aVar, FVar bVar)
+      val pr1Eq =
+        ERewrite (pairEq, "_q", TEq (CPr1 (FVar "_q"), u), EFst projUV)
+      val a_eq_u = ETrans (ESym (EFst projAB), pr1Eq)
+      val pr2Eq =
+        ERewrite (pairEq, "_q", TEq (CPr2 (FVar "_q"), v), ESnd projUV)
+      val b_eq_v = ETrans (ESym (ESnd projAB), pr2Eq)
+      val step1 =
+        ERewrite (a_eq_u, "_z", TIn (CDunaevPair (FVar bVar, FVar "_z"), r), inR_ba)
+      val step2 =
+        ERewrite (b_eq_v, "_z", TIn (CDunaevPair (FVar "_z", u), r), step1)
+    in
+      EUnpack (exU, aVar, haName,
+        EUnpack (EVar haName, bVar, hbName, step2))
+    end
+
+  (* Internal helper: Given hInR : [v, u]_D in r, derive [u, v]_D in relationalInverse(r) *)
+  fun introRelationalInversePair (r: Term) (u: Term) (v: Term) (hInR: Expr) : Expr =
+    let
+      val p = CDunaevPair (u, v)
+      val q = CDunaevPair (v, u)
+      val hSetQ = EApp (EAxHeredity (q, r), hInR)
+      val axSwap = EAxiom ("ax_dunaev_pair_swap_set", axDunaevPairSwapSet)
+      val hSetP = EApp (ETApp (ETApp (axSwap, v), u), hSetQ)
+      val phi =
+        TSigma ("u", ClassSort,
+          TSigma ("v", ClassSort,
+            TProd (
+              TIn (CDunaevPair (FVar "v", FVar "u"), r),
+              TEq (FVar "p", CDunaevPair (FVar "u", FVar "v"))
+            )))
+      val compr = EAxCompr ("p", phi, p)
+      val innerSigmaTy =
+        TSigma ("v", ClassSort,
+          TProd (
+            TIn (CDunaevPair (FVar "v", u), r),
+            TEq (p, CDunaevPair (u, FVar "v"))
+          ))
+      val outerSigmaTy =
+        TSigma ("u", ClassSort,
+          TSigma ("v", ClassSort,
+            TProd (
+              TIn (CDunaevPair (FVar "v", FVar "u"), r),
+              TEq (p, CDunaevPair (FVar "u", FVar "v"))
+            )))
+      val exWitness =
+        EPack (u,
+          EPack (v, EPair (hInR, ERefl p), innerSigmaTy),
+          outerSigmaTy)
+    in
+      EApp (ESnd compr, EPair (hSetP, exWitness))
+    end
+
+  (* Theorem: Cartesian product introduction (`prod_intro`) *)
+  (* forall A:Class. forall B:Class. forall x:Class. forall y:Class.
+       (x in A /\ y in B) -> [x, y]_D in cartesianProd(A, B) *)
+  val proofCartesianProdIntro : Expr =
+    introAllVars [("A", ClassSort), ("B", ClassSort), ("x", ClassSort), ("y", ClassSort)]
+      (ELam ("hAB", TProd (TIn (FVar "x", FVar "A"), TIn (FVar "y", FVar "B")),
+        let
+          val x = FVar "x"
+          val y = FVar "y"
+          val a = FVar "A"
+          val b = FVar "B"
+          val p = CDunaevPair (x, y)
+          val hxSet = EApp (EAxHeredity (x, a), EFst (EVar "hAB"))
+          val hySet = EApp (EAxHeredity (y, b), ESnd (EVar "hAB"))
+          val axPairSet = EAxiom ("ax_dunaev_pair_set", axDunaevPairSet)
+          val hpSet = EApp (ETApp (ETApp (axPairSet, x), y), EPair (hxSet, hySet))
+          val phi =
+            TSigma ("u", ClassSort,
+              TSigma ("v", ClassSort,
+                TProd (
+                  TProd (TIn (FVar "u", a), TIn (FVar "v", b)),
+                  TEq (FVar "p", CDunaevPair (FVar "u", FVar "v"))
+                )))
+          val compr = EAxCompr ("p", phi, p)
+          val innerSigmaTy =
+            TSigma ("v", ClassSort,
+              TProd (
+                TProd (TIn (x, a), TIn (FVar "v", b)),
+                TEq (p, CDunaevPair (x, FVar "v"))
+              ))
+          val outerSigmaTy =
+            TSigma ("u", ClassSort,
+              TSigma ("v", ClassSort,
+                TProd (
+                  TProd (TIn (FVar "u", a), TIn (FVar "v", b)),
+                  TEq (p, CDunaevPair (FVar "u", FVar "v"))
+                )))
+          val exWitness =
+            EPack (x,
+              EPack (y, EPair (EVar "hAB", ERefl p), innerSigmaTy),
+              outerSigmaTy)
+        in
+          EApp (ESnd compr, EPair (hpSet, exWitness))
+        end))
+
+  (* Theorem: Cartesian product left elimination (`prod_elim_left`) *)
+  (* forall A:Class. forall B:Class. forall x:Class. forall y:Class.
+       [x, y]_D in cartesianProd(A, B) -> x in A *)
+  val proofCartesianProdElimLeft : Expr =
+    introAllVars [("A", ClassSort), ("B", ClassSort), ("x", ClassSort), ("y", ClassSort)]
+      (ELam ("hInProd", TIn (CDunaevPair (FVar "x", FVar "y"), cartesianProd (FVar "A", FVar "B")),
+        let
+          val x = FVar "x"
+          val y = FVar "y"
+          val a = FVar "A"
+          val b = FVar "B"
+          val p = CDunaevPair (x, y)
+          val phi =
+            TSigma ("u", ClassSort,
+              TSigma ("v", ClassSort,
+                TProd (
+                  TProd (TIn (FVar "u", a), TIn (FVar "v", b)),
+                  TEq (FVar "p", CDunaevPair (FVar "u", FVar "v"))
+                )))
+          val compr = EAxCompr ("p", phi, p)
+          val exU = ESnd (EApp (EFst compr, EVar "hInProd"))
+          val uInA = EFst (EFst (EVar "hv"))
+          val pairEq = ESnd (EVar "hv")
+          val projXY = EAxDunaevPairProj (x, y)
+          val projUV = EAxDunaevPairProj (FVar "u0", FVar "v0")
+          val pr1Eq = ERewrite (pairEq, "_q", TEq (CPr1 (FVar "_q"), x), EFst projXY)
+          val u_eq_x = ETrans (ESym (EFst projUV), pr1Eq)
+        in
+          EUnpack (exU, "u0", "hu",
+            EUnpack (EVar "hu", "v0", "hv",
+              ERewrite (u_eq_x, "_z", TIn (FVar "_z", a), uInA)))
+        end))
+
+  (* Theorem: Cartesian product right elimination (`prod_elim_right`) *)
+  (* forall A:Class. forall B:Class. forall x:Class. forall y:Class.
+       [x, y]_D in cartesianProd(A, B) -> y in B *)
+  val proofCartesianProdElimRight : Expr =
+    introAllVars [("A", ClassSort), ("B", ClassSort), ("x", ClassSort), ("y", ClassSort)]
+      (ELam ("hInProd", TIn (CDunaevPair (FVar "x", FVar "y"), cartesianProd (FVar "A", FVar "B")),
+        let
+          val x = FVar "x"
+          val y = FVar "y"
+          val a = FVar "A"
+          val b = FVar "B"
+          val p = CDunaevPair (x, y)
+          val phi =
+            TSigma ("u", ClassSort,
+              TSigma ("v", ClassSort,
+                TProd (
+                  TProd (TIn (FVar "u", a), TIn (FVar "v", b)),
+                  TEq (FVar "p", CDunaevPair (FVar "u", FVar "v"))
+                )))
+          val compr = EAxCompr ("p", phi, p)
+          val exU = ESnd (EApp (EFst compr, EVar "hInProd"))
+          val vInB = ESnd (EFst (EVar "hv"))
+          val pairEq = ESnd (EVar "hv")
+          val projXY = EAxDunaevPairProj (x, y)
+          val projUV = EAxDunaevPairProj (FVar "u0", FVar "v0")
+          val pr2Eq = ERewrite (pairEq, "_q", TEq (CPr2 (FVar "_q"), y), ESnd projXY)
+          val v_eq_y = ETrans (ESym (ESnd projUV), pr2Eq)
+        in
+          EUnpack (exU, "u0", "hu",
+            EUnpack (EVar "hu", "v0", "hv",
+              ERewrite (v_eq_y, "_z", TIn (FVar "_z", b), vInB)))
+        end))
+
+  (* Theorem: Relational inverse involution (`proofInverseInvolutive`) *)
+  (* forall R:Class. forall x:Class. forall y:Class.
+       ([x, y]_D in R <-> [x, y]_D in relationalInverse(relationalInverse(R))) *)
+  val proofInverseInvolutive : Expr =
+    introAllVars [("R", ClassSort), ("x", ClassSort), ("y", ClassSort)]
+      (let
+        val r = FVar "R"
+        val invR = relationalInverse r
+        val invInvR = relationalInverse invR
+        val x = FVar "x"
+        val y = FVar "y"
+        val xy = CDunaevPair (x, y)
+        val fwd =
+          ELam ("hInR", TIn (xy, r),
+            let
+              val hInInv = introRelationalInversePair r y x (EVar "hInR")
+            in
+              introRelationalInversePair invR x y hInInv
+            end)
+        val bwd =
+          ELam ("hInInv2", TIn (xy, invInvR),
+            let
+              val hInInv = elimRelationalInversePair invR x y (EVar "hInInv2")
+            in
+              elimRelationalInversePair r y x hInInv
+            end)
+      in
+        EIffIntro (fwd, bwd)
+      end)
+
+  (* Theorem: Bijection inverse preservation (`proofBijectiveInverse`) *)
+  (* forall f:Class. forall B:Class.
+       isBijectiveRel(f, B) ->
+       (isSingleValued(relationalInverse(f)) /\
+        (isInjectiveRel(relationalInverse(f)) /\
+         isSurjectiveRel(relationalInverse(f), relDomain(f)))) *)
+  val proofBijectiveInverse : Expr =
+    introAllVars [("f", ClassSort), ("B", ClassSort)]
+      (ELam ("hBij", isBijectiveRel (FVar "f", FVar "B"),
+        let
+          val f = FVar "f"
+          val invF = relationalInverse f
+          val domF = relDomain f
+          val hSV = EFst (EVar "hBij")
+          val hInj = EFst (ESnd (EVar "hBij"))
+          (* 1. Single-valuedness of f^{-1} from injectivity of f *)
+          val svInv =
+            introAllVars [("y", ClassSort), ("x1", ClassSort), ("x2", ClassSort)]
+              (ELam ("hPair",
+                TProd (
+                  TIn (CDunaevPair (FVar "y", FVar "x1"), invF),
+                  TIn (CDunaevPair (FVar "y", FVar "x2"), invF)
+                ),
+                let
+                  val h1 = elimRelationalInversePair f (FVar "y") (FVar "x1") (EFst (EVar "hPair"))
+                  val h2 = elimRelationalInversePair f (FVar "y") (FVar "x2") (ESnd (EVar "hPair"))
+                in
+                  EApp (ETApp (ETApp (ETApp (hInj, FVar "x1"), FVar "x2"), FVar "y"),
+                        EPair (h1, h2))
+                end))
+          (* 2. Injectivity of f^{-1} from single-valuedness of f *)
+          val injInv =
+            introAllVars [("y1", ClassSort), ("y2", ClassSort), ("x", ClassSort)]
+              (ELam ("hPair",
+                TProd (
+                  TIn (CDunaevPair (FVar "y1", FVar "x"), invF),
+                  TIn (CDunaevPair (FVar "y2", FVar "x"), invF)
+                ),
+                let
+                  val h1 = elimRelationalInversePair f (FVar "y1") (FVar "x") (EFst (EVar "hPair"))
+                  val h2 = elimRelationalInversePair f (FVar "y2") (FVar "x") (ESnd (EVar "hPair"))
+                in
+                  EApp (ETApp (ETApp (ETApp (hSV, FVar "x"), FVar "y1"), FVar "y2"),
+                        EPair (h1, h2))
+                end))
+          (* 3. Surjectivity of f^{-1} onto Dom(f) *)
+          val domPhi = TSigma ("y", ClassSort, TIn (CDunaevPair (FVar "x", FVar "y"), f))
+          val surjInv =
+            ETLam ("y", ClassSort,
+              ELam ("hyDom", TIn (FVar "y", domF),
+                let
+                  val comprDom = EAxCompr ("x", domPhi, FVar "y")
+                  val exY0 = ESnd (EApp (EFst comprDom, EVar "hyDom"))
+                  val targetSigma =
+                    TSigma ("x", ClassSort,
+                      TIn (CDunaevPair (FVar "x", FVar "y"), invF))
+                  val inInv = introRelationalInversePair f (FVar "x0") (FVar "y") (EVar "hyx0")
+                in
+                  EUnpack (exY0, "x0", "hyx0",
+                    EPack (FVar "x0", inInv, targetSigma))
+                end))
+        in
+          EPair (svInv, EPair (injInv, surjInv))
+        end))
+
 end;

@@ -158,6 +158,7 @@ struct
     | "Pi" => TokForall
     | "Sigma" => TokExists
     | "Holds" => TokHolds
+    | "implies" => TokArrow
     | "in" => TokInRel
     | "c=" => TokSubRel
     | _ => TokIdent w
@@ -544,6 +545,30 @@ struct
                 val rest4 = expect TokRParen rest3
               in
                 (CBinInter (a, b), rest4)
+              end
+          | TokIdent "*" :: rest2 =>
+              let
+                val (b, rest3) = parseTerm rest2
+                val rest4 = expect TokRParen rest3
+                val fvs = unionVars (freeVarsTerm a) (freeVarsTerm b)
+                val p = freshVar "p" fvs
+                val u = freshVar "u" (p :: fvs)
+                val v = freshVar "v" (u :: p :: fvs)
+              in
+                (CKappa (p, TSigma (u, ClassSort, TSigma (v, ClassSort,
+                  TProd (TProd (TIn (FVar u, a), TIn (FVar v, b)), TEq (FVar p, CDunaevPair (FVar u, FVar v)))))), rest4)
+              end
+          | TokAnd :: rest2 =>
+              let
+                val (b, rest3) = parseTerm rest2
+                val rest4 = expect TokRParen rest3
+                val fvs = unionVars (freeVarsTerm a) (freeVarsTerm b)
+                val p = freshVar "p" fvs
+                val u = freshVar "u" (p :: fvs)
+                val v = freshVar "v" (u :: p :: fvs)
+              in
+                (CKappa (p, TSigma (u, ClassSort, TSigma (v, ClassSort,
+                  TProd (TProd (TIn (FVar u, a), TIn (FVar v, b)), TEq (FVar p, CDunaevPair (FVar u, FVar v)))))), rest4)
               end
           | TokColon :: TokIdent "Class" :: TokRParen :: rest2 => (a, rest2)
           | TokColon :: TokSetPred :: TokRParen :: rest2 => (a, rest2)

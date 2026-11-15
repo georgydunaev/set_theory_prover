@@ -157,7 +157,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, f"Poly/ML failed: {proc.stderr}")
         self.assertIn("HOL_UNIV_OK", proc.stdout)
         self.assertIn("UNIV_STORE_COUNT=19", proc.stdout)
-        self.assertIn("KERNEL_DEF_COUNT=60", proc.stdout)
+        self.assertIn("KERNEL_DEF_COUNT=79", proc.stdout)
         self.assertIn("KERNEL_REJECTIONS_OK", proc.stdout)
         for expected_kdef in [
             "DefUniversalClass",

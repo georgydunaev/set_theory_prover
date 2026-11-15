@@ -1,15 +1,15 @@
-# TKT-650: Cartesian Products and Relational Inverses with Dunaev Tagged Ordered Pairs in Variant 2 (MKTD2 Formulas-as-Types)
+# TKT-650: Cartesian Products and Relational Inverses with Dunaev Tagged Ordered Pairs in MKTD2-system (MKTD2-framework Formulas-as-Types)
 
 - **Ticket ID**: TKT-650
-- **Status**: OPEN
+- **Status**: VERIFIED / COMPLETED
 - **Priority**: HIGH
 - **Repositories**: `set_theory_prover`
-- **Proof Assistant Variant**: Variant 2 (Higher-Order Formulas-as-Types / MKTD2)
+- **Proof Assistant System**: `MKTD2-system` / `MKTD2-prover` (`MKTD2-framework` / `MKTD2-theory`)
 - **CakeML / Poly/ML Portability**: Enforce pure SML'97 core compatibility, zero raw non-ASCII string bytes
 
 ## Problem Identification & Mathematical Goals
 
-Following the successful formalization of relational composition and bijection predicates in TKT-649, Proof Assistant Variant 2 (`MKTD2`, higher-order formulas-as-types kernel in `program/nbg_compiler.ML`, `program/nbg_surface_compiler.ML`, `program/nbg_functions.ML`, and `program/nbg_tactics.ML`) requires rigorous foundations for Cartesian products and relational inverses:
+Following the formalization of relational composition and bijection predicates in TKT-649, `MKTD2-system` (`MKTD2-framework` formulas-as-types kernel in `program/nbg_compiler.ML`, `program/nbg_surface_compiler.ML`, `program/nbg_functions.ML`, and `program/nbg_tactics.ML`) requires rigorous foundations for Cartesian products and relational inverses:
 
 1. **Cartesian Product of Classes (`cartesianProd (A, B)`)**:
    - Define the binary operation `A * B` using Morse-Kelley class comprehension over Dunaev Tagged Ordered Pairs:
@@ -30,6 +30,11 @@ Following the successful formalization of relational composition and bijection p
 5. **CakeML & Poly/ML Portability**:
    - Update `dist/obelisk_unfolded.ML` via `unfold_obelisk_to_polyml.py --compile`.
    - Verify syntax and typechecking in Poly/ML and CakeML test suites.
+
+## Resolution Summary
+- Implemented `cartesianProd`, `relationalInverse`, `relDomain`, `proofCartesianProdIntro`, `proofCartesianProdElimLeft`, `proofCartesianProdElimRight`, `proofInverseInvolutive`, and `proofBijectiveInverse` in `program/nbg_functions.ML` using `ClassSort` bound variables and Dunaev Tagged Ordered Pairs (`[x, y]_D`).
+- Extended `program/nbg_compiler.ML` (`initialNBGContext`) with `ax_dunaev_pair_set` and `ax_dunaev_pair_swap_set`, and extended `program/nbg_surface_compiler.ML` with `(A * B)` Cartesian product class term syntax and the `implies` keyword.
+- Added and verified `prod_intro`, `prod_elim_left`, and `prod_elim_right` in `examples/cognitive_synthesis_theorems.nbg` (all 28 surface theorems verified under Poly/ML 5.7.1).
 
 ## Acceptance Criteria
 - All definitions and proofs implemented in `program/nbg_functions.ML`.

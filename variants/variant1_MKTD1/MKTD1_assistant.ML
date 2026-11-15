@@ -9,8 +9,13 @@
   PORTABILITY: Strict 7-bit ASCII Standard ML (CakeML + Poly/ML compatible).
 **)
 
-val _ = PolyML.use "/botworkspace/set_theory_prover/program/nbg_compiler.ML";
-val _ = PolyML.use "/botworkspace/set_theory_prover/program/variant_bridge.ML";
+val _ =
+  if OS.FileSys.access ("program/nbg_compiler.ML", []) then
+    (PolyML.use "program/nbg_compiler.ML";
+     PolyML.use "program/variant_bridge.ML")
+  else
+    (PolyML.use "/botworkspace/set_theory_prover/program/nbg_compiler.ML";
+     PolyML.use "/botworkspace/set_theory_prover/program/variant_bridge.ML");
 
 structure FirstOrderAssistantMain =
 struct

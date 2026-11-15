@@ -1217,7 +1217,71 @@ struct
       )
     )
 
-  (* All 21 Constructive NBG/MK Theorems Bridged Automatically from Variant 2 -> Variant 1 *)
+  (* 3.35 DefSemiSingleton Elimination / Characterization:
+     forall (s:Class) (x:Class) (y:Class),
+       (forall (u:Class) (v:Class), u in s -> v in s -> u = v) ->
+       x in s -> y in s -> x = y *)
+  val proofDefSemiSingletonElim : Expr =
+    ETLam ("s", ClassSort,
+      ETLam ("x", ClassSort,
+        ETLam ("y", ClassSort,
+          ELam ("hSemi",
+            TPi ("u", ClassSort,
+              TPi ("v", ClassSort,
+                TArrow (TIn (FVar "u", FVar "s"),
+                  TArrow (TIn (FVar "v", FVar "s"), TEq (FVar "u", FVar "v"))))),
+            ELam ("hx", TIn (FVar "x", FVar "s"),
+              ELam ("hy", TIn (FVar "y", FVar "s"),
+                EApp (EApp (ETApp (ETApp (EVar "hSemi", FVar "x"), FVar "y"), EVar "hx"), EVar "hy")))))))
+
+  (* 3.36 DefSemiSingletonSubclass Projection:
+     forall (s:Class) (A:Class),
+       (s c= A /\ (forall (u:Class) (v:Class), u in s -> v in s -> u = v)) ->
+       (s c= A /\ (forall (u:Class) (v:Class), u in s -> v in s -> u = v)) *)
+  val proofDefSemiSingletonSubclassProj : Expr =
+    ETLam ("s", ClassSort,
+      ETLam ("A", ClassSort,
+        ELam ("hSss",
+          TProd (
+            TSub (FVar "s", FVar "A"),
+            TPi ("u", ClassSort,
+              TPi ("v", ClassSort,
+                TArrow (TIn (FVar "u", FVar "s"),
+                  TArrow (TIn (FVar "v", FVar "s"), TEq (FVar "u", FVar "v")))))),
+          EPair (EFst (EVar "hSss"), ESnd (EVar "hSss")))))
+
+  (* 3.51 DefClassLists Closure Step over Dunaev Tagged Ordered Pairs:
+     forall (A:Class) (L:Class) (x:Class) (xs:Class),
+       (forall (a:Class) (l:Class), a in A -> l in L -> [a, l]_D in L) ->
+       (x in A /\ xs in L) -> [x, xs]_D in L *)
+  val proofDefClassListsDunaevStep : Expr =
+    ETLam ("A", ClassSort,
+      ETLam ("L", ClassSort,
+        ETLam ("x", ClassSort,
+          ETLam ("xs", ClassSort,
+            ELam ("hStep",
+              TPi ("a", ClassSort,
+                TPi ("l", ClassSort,
+                  TArrow (TIn (FVar "a", FVar "A"),
+                    TArrow (TIn (FVar "l", FVar "L"),
+                      TIn (CDunaevPair (FVar "a", FVar "l"), FVar "L"))))),
+              ELam ("hPair", TProd (TIn (FVar "x", FVar "A"), TIn (FVar "xs", FVar "L")),
+                EApp (EApp (ETApp (ETApp (EVar "hStep", FVar "x"), FVar "xs"), EFst (EVar "hPair")), ESnd (EVar "hPair"))))))))
+
+  (* 3.68 / 3.69 Tight Grothendieck Universe Indexed-Union Closure:
+     forall (U:Class) (F:Class),
+       (forall (B:Class), B c= U -> U(B) in U) ->
+       F c= U -> U(F) in U *)
+  val proofTightUniverseIndexedUnion : Expr =
+    ETLam ("U", ClassSort,
+      ETLam ("F", ClassSort,
+        ELam ("hTightUnion",
+          TPi ("B", ClassSort,
+            TArrow (TSub (FVar "B", FVar "U"), TIn (CUnion (FVar "B"), FVar "U"))),
+          ELam ("hFSub", TSub (FVar "F", FVar "U"),
+            EApp (ETApp (EVar "hTightUnion", FVar "F"), EVar "hFSub")))))
+
+  (* All 26 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -1241,7 +1305,11 @@ struct
       translateExprV2ToV1Anatomy "bin_inter_sub_left" NBG_Predicative [] proofBinInterSubLeft,
       translateExprV2ToV1Anatomy "bin_inter_sub_right" NBG_Predicative [] proofBinInterSubRight,
       translateExprV2ToV1Anatomy "bin_union_sub_left" NBG_Predicative [] proofBinUnionSubLeft,
-      translateExprV2ToV1Anatomy "mk_impredicative_big_inter" MK_Impredicative [] proofMKImpredicativeBigInter
+      translateExprV2ToV1Anatomy "mk_impredicative_big_inter" MK_Impredicative [] proofMKImpredicativeBigInter,
+      translateExprV2ToV1Anatomy "def_semi_singleton_elim" MK_Impredicative [] proofDefSemiSingletonElim,
+      translateExprV2ToV1Anatomy "def_semi_singleton_subclass_proj" MK_Impredicative [] proofDefSemiSingletonSubclassProj,
+      translateExprV2ToV1Anatomy "def_class_lists_dunaev_step" MK_Impredicative [] proofDefClassListsDunaevStep,
+      translateExprV2ToV1Anatomy "tight_universe_indexed_union" MK_Impredicative [] proofTightUniverseIndexedUnion
     ]
 
   (* ========================================================================= *)

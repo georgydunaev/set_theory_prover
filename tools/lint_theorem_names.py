@@ -43,7 +43,7 @@ SML_STD_CONSTRUCTORS = frozenset({
     "Option",
 })
 
-STRUCT_RE = re.compile(r"^\s*structure\s+([A-Za-z0-9_']+)\s*=")
+STRUCT_RE = re.compile(r"^\s*structure\s+([A-Za-z0-9_']+)\s*(?::>?\s*[A-Za-z0-9_']+\s*)?=")
 SIG_RE = re.compile(r"^\s*signature\s+([A-Za-z0-9_']+)\s*=")
 VAL_BINDING_RE = re.compile(r"^(\s*)val\s+(?:rec\s+)?([A-Za-z_][A-Za-z0-9_']*)\s*(?::[^=]+)?=")
 

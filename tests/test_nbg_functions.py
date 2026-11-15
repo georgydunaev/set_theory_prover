@@ -30,11 +30,19 @@ class TestNBGFunctions(unittest.TestCase):
         val _ = typeCheck [] proofBijectiveElimSV;
         val _ = typeCheck [] proofBijectiveElimInj;
         val _ = typeCheck [] proofBijectiveElimSurj;
+        val _ = typeCheckWithTheory MK_Impredicative initialNBGContext proofCartesianProdIntro;
+        val _ = typeCheckWithTheory MK_Impredicative initialNBGContext proofCartesianProdElimLeft;
+        val _ = typeCheckWithTheory MK_Impredicative initialNBGContext proofCartesianProdElimRight;
+        val _ = typeCheckWithTheory MK_Impredicative initialNBGContext proofInverseInvolutive;
+        val _ = typeCheckWithTheory MK_Impredicative initialNBGContext proofBijectiveInverse;
 
         val sv = isSingleValued (FVar "f");
         val inj = isInjectiveRel (FVar "f");
         val surj = isSurjectiveRel (FVar "f", FVar "b");
         val bij = isBijectiveRel (FVar "f", FVar "b");
+        val prodAB = cartesianProd (FVar "A", FVar "B");
+        val invR = relationalInverse (FVar "R");
+        val domR = relDomain (FVar "R");
         val _ = print "NBG_FUNCTIONS_VERIFIED_OK\\n";
         val _ = OS.Process.exit OS.Process.success;
         """

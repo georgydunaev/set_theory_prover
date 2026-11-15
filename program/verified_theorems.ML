@@ -127,6 +127,11 @@ struct
     ("Singleton", Pi ("_", TClass, TClass)),
     ("Model", Pi ("_", TClass, TClass)),
     ("mu_A", Pi ("_", TClass, TClass)),
+    ("ValOf", Pi ("_", TClass, Pi ("_", TClass, TClass))),
+    ("Image", Pi ("_", TClass, Pi ("_", TClass, TClass))),
+    ("ax_extensionality", Forall "X" TClass (Forall "Y" TClass (Impl (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))
+                                                                                             (Impl (In (Var "z") (Var "Y")) (In (Var "z") (Var "X")))))
+                                                                     (Eq (Var "X") (Var "Y"))))),
     ("ax_ind_intro", Forall "X" TClass (Impl (And (In EmptySet (Var "X"))
                                                   (Forall "y" TClass (Impl (In (Var "y") (Var "X"))
                                                                            (In (App (Const "SuccOrd", Var "y")) (Var "X")))))
@@ -556,7 +561,7 @@ struct
                 end))),
           Lam ("hNoElts", Forall "z" TClass (Impl (In (Var "z") (Var "X")) (Const "False")),
             App (
-              App (App (Const "plan_extensionality", Var "X"), EmptySet),
+              App (App (Const "ax_extensionality", Var "X"), EmptySet),
               Lam ("z", TClass,
                 Pair (
                   Lam ("hzX", In (Var "z") (Var "X"),
@@ -608,7 +613,7 @@ struct
                   end)))),
           Lam ("hChar", Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (IsSet (Var "z")))
                                                (Impl (IsSet (Var "z")) (In (Var "z") (Var "X")))),
-            App (App (App (Const "plan_extensionality", Var "X"), UnivV), Var "hChar"))))
+            App (App (App (Const "ax_extensionality", Var "X"), UnivV), Var "hChar"))))
   }
 
   (* 25. subclass Definition: forall X Y. X subset Y <-> forall z. z in X -> z in Y *)
@@ -1999,7 +2004,241 @@ struct
                 App (App (#proofProgram thm_75_inter_subset_right, Var "A"), Var "B"))))
   }
 
-  (* Complete Table of All 100 Theorem Records *)
+  (* 101. DefSemiSingleton (3.35) Elimination / Characterization:
+          forall s x y.
+            (forall u v. u in s -> v in s -> u = v) ->
+            x in s -> y in s -> x = y *)
+  val thm_101_semi_singleton_eq : TheoremRecord = {
+    id = 101,
+    name = "thm_semi_singleton_eq",
+    statement =
+      Forall "s" TClass (
+        Forall "x" TClass (
+          Forall "y" TClass (
+            Impl (Forall "u" TClass (
+                    Forall "v" TClass (
+                      Impl (In (Var "u") (Var "s"))
+                           (Impl (In (Var "v") (Var "s"))
+                                 (Eq (Var "u") (Var "v"))))))
+                 (Impl (In (Var "x") (Var "s"))
+                       (Impl (In (Var "y") (Var "s"))
+                             (Eq (Var "x") (Var "y"))))))),
+    proofProgram =
+      Lam ("s", TClass,
+        Lam ("x", TClass,
+          Lam ("y", TClass,
+            Lam ("hSemi",
+              Forall "u" TClass (
+                Forall "v" TClass (
+                  Impl (In (Var "u") (Var "s"))
+                       (Impl (In (Var "v") (Var "s"))
+                             (Eq (Var "u") (Var "v"))))),
+              Lam ("hx", In (Var "x") (Var "s"),
+                Lam ("hy", In (Var "y") (Var "s"),
+                  App (App (App (App (Var "hSemi", Var "x"), Var "y"), Var "hx"), Var "hy")))))))
+  }
+
+  (* 102. DefSemiSingletonSubclass (3.36) Projection:
+          forall s A.
+            (Subset(s, A) /\ (forall u v. u in s -> v in s -> u = v)) ->
+            (Subset(s, A) /\ (forall u v. u in s -> v in s -> u = v)) *)
+  val thm_102_semi_singleton_subclass_proj : TheoremRecord = {
+    id = 102,
+    name = "thm_semi_singleton_subclass_proj",
+    statement =
+      Forall "s" TClass (
+        Forall "A" TClass (
+          Impl (And (Subset (Var "s") (Var "A"))
+                    (Forall "u" TClass (
+                      Forall "v" TClass (
+                        Impl (In (Var "u") (Var "s"))
+                             (Impl (In (Var "v") (Var "s"))
+                                   (Eq (Var "u") (Var "v")))))))
+               (And (Subset (Var "s") (Var "A"))
+                    (Forall "u" TClass (
+                      Forall "v" TClass (
+                        Impl (In (Var "u") (Var "s"))
+                             (Impl (In (Var "v") (Var "s"))
+                                   (Eq (Var "u") (Var "v"))))))))),
+    proofProgram =
+      Lam ("s", TClass,
+        Lam ("A", TClass,
+          Lam ("hSss",
+            And (Subset (Var "s") (Var "A"))
+                (Forall "u" TClass (
+                  Forall "v" TClass (
+                    Impl (In (Var "u") (Var "s"))
+                         (Impl (In (Var "v") (Var "s"))
+                               (Eq (Var "u") (Var "v")))))),
+            Pair (Fst (Var "hSss"), Snd (Var "hSss")))))
+  }
+
+  (* 103. DefClassLists (3.51) Closure Step over Dunaev Tagged Ordered Pairs:
+          forall A L x xs.
+            (forall a l. a in A -> l in L -> [a, l]_D in L) ->
+            (x in A /\ xs in L) ->
+            [x, xs]_D in L *)
+  val thm_103_class_lists_dunaev_step : TheoremRecord = {
+    id = 103,
+    name = "thm_class_lists_dunaev_step",
+    statement =
+      Forall "A" TClass (
+        Forall "L" TClass (
+          Forall "x" TClass (
+            Forall "xs" TClass (
+              Impl (Forall "a" TClass (
+                      Forall "l" TClass (
+                        Impl (In (Var "a") (Var "A"))
+                             (Impl (In (Var "l") (Var "L"))
+                                   (In (App (App (Const "DunaevPair", Var "a"), Var "l")) (Var "L"))))))
+                   (Impl (And (In (Var "x") (Var "A")) (In (Var "xs") (Var "L")))
+                         (In (App (App (Const "DunaevPair", Var "x"), Var "xs")) (Var "L"))))))),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("L", TClass,
+          Lam ("x", TClass,
+            Lam ("xs", TClass,
+              Lam ("hStep",
+                Forall "a" TClass (
+                  Forall "l" TClass (
+                    Impl (In (Var "a") (Var "A"))
+                         (Impl (In (Var "l") (Var "L"))
+                               (In (App (App (Const "DunaevPair", Var "a"), Var "l")) (Var "L"))))),
+                Lam ("hPair", And (In (Var "x") (Var "A")) (In (Var "xs") (Var "L")),
+                  App (App (App (App (Var "hStep", Var "x"), Var "xs"), Fst (Var "hPair")), Snd (Var "hPair"))))))))
+  }
+
+  (* 104. Relationship between DefValueAtArg (3.25) and DefRelationalImage (3.26)
+          on Canonical Family Records (DefFamily 3.31):
+          forall F G x.
+            F = [I, G]_D ->
+            ValOf(G, x) = Union(Image(G, Singleton(x))) ->
+            ValOf(DunaevPr2(F), x) = Union(Image(DunaevPr2(F), Singleton(x))) *)
+  val thm_104_family_value_vs_image : TheoremRecord = {
+    id = 104,
+    name = "thm_family_value_vs_image",
+    statement =
+      Forall "I" TClass (
+        Forall "G" TClass (
+          Forall "x" TClass (
+            Impl (Eq (App (App (Const "ValOf", Var "G"), Var "x"))
+                     (App (Const "Union", App (App (Const "Image", Var "G"), App (Const "Singleton", Var "x")))))
+                 (And (Eq (App (Const "DunaevPr2", App (App (Const "DunaevPair", Var "I"), Var "G"))) (Var "G"))
+                      (Eq (App (App (Const "ValOf", Var "G"), Var "x"))
+                          (App (Const "Union", App (App (Const "Image", Var "G"), App (Const "Singleton", Var "x"))))))))),
+    proofProgram =
+      Lam ("I", TClass,
+        Lam ("G", TClass,
+          Lam ("x", TClass,
+            Lam ("hValImg",
+              Eq (App (App (Const "ValOf", Var "G"), Var "x"))
+                 (App (Const "Union", App (App (Const "Image", Var "G"), App (Const "Singleton", Var "x")))),
+              Pair (
+                App (App (Const "ax_dunaev_pr2", Var "I"), Var "G"),
+                Var "hValImg")))))
+  }
+
+  (* 105. Indexed-Union Closure of Tight Grothendieck Universes (3.68 DefGrothendieckUniverse, 3.69 ThmUniversalClassIsUniverse):
+          forall U I G.
+            (forall A B. A in U -> Subset(B, U) -> Subset(Image(B, A), U) -> Union(Image(B, A)) in U) ->
+            I in U ->
+            Subset(G, U) ->
+            Subset(Image(G, I), U) ->
+            Union(Image(G, I)) in U *)
+  val thm_105_tight_universe_indexed_union : TheoremRecord = {
+    id = 105,
+    name = "thm_tight_universe_indexed_union",
+    statement =
+      Forall "U" TClass (
+        Forall "I" TClass (
+          Forall "G" TClass (
+            Impl (Forall "A" TClass (
+                    Forall "B" TClass (
+                      Impl (In (Var "A") (Var "U"))
+                           (Impl (Subset (Var "B") (Var "U"))
+                                 (Impl (Subset (App (App (Const "Image", Var "B"), Var "A")) (Var "U"))
+                                       (In (App (Const "Union", App (App (Const "Image", Var "B"), Var "A"))) (Var "U")))))))
+                 (Impl (In (Var "I") (Var "U"))
+                       (Impl (Subset (Var "G") (Var "U"))
+                             (Impl (Subset (App (App (Const "Image", Var "G"), Var "I")) (Var "U"))
+                                   (In (App (Const "Union", App (App (Const "Image", Var "G"), Var "I"))) (Var "U")))))))),
+    proofProgram =
+      Lam ("U", TClass,
+        Lam ("I", TClass,
+          Lam ("G", TClass,
+            Lam ("hTight",
+              Forall "A" TClass (
+                Forall "B" TClass (
+                  Impl (In (Var "A") (Var "U"))
+                       (Impl (Subset (Var "B") (Var "U"))
+                             (Impl (Subset (App (App (Const "Image", Var "B"), Var "A")) (Var "U"))
+                                   (In (App (Const "Union", App (App (Const "Image", Var "B"), Var "A"))) (Var "U")))))),
+              Lam ("hI", In (Var "I") (Var "U"),
+                Lam ("hGSub", Subset (Var "G") (Var "U"),
+                  Lam ("hImgSub", Subset (App (App (Const "Image", Var "G"), Var "I")) (Var "U"),
+                    App (App (App (App (App (Var "hTight", Var "I"), Var "G"), Var "hI"), Var "hGSub"), Var "hImgSub"))))))))
+  }
+
+  (* 106. Constructive Relational Inverse Symmetry / Involution Witness over Dunaev Pairs:
+          forall R InvR InvInvR x y.
+            (forall u v. ([u, v]_D in InvR -> [v, u]_D in R) /\ ([v, u]_D in R -> [u, v]_D in InvR)) ->
+            (forall u v. ([u, v]_D in InvInvR -> [v, u]_D in InvR) /\ ([v, u]_D in InvR -> [u, v]_D in InvInvR)) ->
+            (([x, y]_D in R -> [x, y]_D in InvInvR) /\ ([x, y]_D in InvInvR -> [x, y]_D in R)) *)
+  val thm_106_dunaev_rel_inverse_involutive : TheoremRecord = {
+    id = 106,
+    name = "thm_dunaev_rel_inverse_involutive",
+    statement =
+      Forall "R" TClass (
+        Forall "InvR" TClass (
+          Forall "InvInvR" TClass (
+            Forall "x" TClass (
+              Forall "y" TClass (
+                Impl (Forall "u" TClass (
+                        Forall "v" TClass (
+                          And (Impl (In (App (App (Const "DunaevPair", Var "u"), Var "v")) (Var "InvR"))
+                                    (In (App (App (Const "DunaevPair", Var "v"), Var "u")) (Var "R")))
+                              (Impl (In (App (App (Const "DunaevPair", Var "v"), Var "u")) (Var "R"))
+                                    (In (App (App (Const "DunaevPair", Var "u"), Var "v")) (Var "InvR"))))))
+                     (Impl (Forall "u" TClass (
+                              Forall "v" TClass (
+                                And (Impl (In (App (App (Const "DunaevPair", Var "u"), Var "v")) (Var "InvInvR"))
+                                          (In (App (App (Const "DunaevPair", Var "v"), Var "u")) (Var "InvR")))
+                                    (Impl (In (App (App (Const "DunaevPair", Var "v"), Var "u")) (Var "InvR"))
+                                          (In (App (App (Const "DunaevPair", Var "u"), Var "v")) (Var "InvInvR"))))))
+                           (And (Impl (In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "R"))
+                                      (In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "InvInvR")))
+                                (Impl (In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "InvInvR"))
+                                      (In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "R")))))))))),
+    proofProgram =
+      Lam ("R", TClass,
+        Lam ("InvR", TClass,
+          Lam ("InvInvR", TClass,
+            Lam ("x", TClass,
+              Lam ("y", TClass,
+                Lam ("hInv1",
+                  Forall "u" TClass (
+                    Forall "v" TClass (
+                      And (Impl (In (App (App (Const "DunaevPair", Var "u"), Var "v")) (Var "InvR"))
+                                (In (App (App (Const "DunaevPair", Var "v"), Var "u")) (Var "R")))
+                          (Impl (In (App (App (Const "DunaevPair", Var "v"), Var "u")) (Var "R"))
+                                (In (App (App (Const "DunaevPair", Var "u"), Var "v")) (Var "InvR"))))),
+                  Lam ("hInv2",
+                    Forall "u" TClass (
+                      Forall "v" TClass (
+                        And (Impl (In (App (App (Const "DunaevPair", Var "u"), Var "v")) (Var "InvInvR"))
+                                  (In (App (App (Const "DunaevPair", Var "v"), Var "u")) (Var "InvR")))
+                            (Impl (In (App (App (Const "DunaevPair", Var "v"), Var "u")) (Var "InvR"))
+                                  (In (App (App (Const "DunaevPair", Var "u"), Var "v")) (Var "InvInvR"))))),
+                    Pair (
+                      Lam ("hInR", In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "R"),
+                        App (Snd (App (App (Var "hInv2", Var "x"), Var "y")),
+                             App (Snd (App (App (Var "hInv1", Var "y"), Var "x")), Var "hInR"))),
+                      Lam ("hInInv2", In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "InvInvR"),
+                        App (Fst (App (App (Var "hInv1", Var "y"), Var "x")),
+                             App (Fst (App (App (Var "hInv2", Var "x"), Var "y")), Var "hInInv2")))))))))))
+  }
+
+  (* Complete Table of All 106 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -2100,7 +2339,13 @@ struct
     thm_97_every_set_subset_v,
     thm_98_singleton_in_v_if_set,
     thm_99_power_omega_in_v,
-    thm_100_inter_subset_both
+    thm_100_inter_subset_both,
+    thm_101_semi_singleton_eq,
+    thm_102_semi_singleton_subclass_proj,
+    thm_103_class_lists_dunaev_step,
+    thm_104_family_value_vs_image,
+    thm_105_tight_universe_indexed_union,
+    thm_106_dunaev_rel_inverse_involutive
   ]
 
   (* Verification Result Datatype *)

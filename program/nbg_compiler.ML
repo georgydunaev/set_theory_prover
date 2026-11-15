@@ -1333,6 +1333,26 @@ struct
       )
     )
 
+  val axDunaevPairSet : Type =
+    TPi ("x", ClassSort,
+      TPi ("y", ClassSort,
+        TArrow (
+          TProd (TSet (FVar "x"), TSet (FVar "y")),
+          TSet (CDunaevPair (FVar "x", FVar "y"))
+        )
+      )
+    )
+
+  val axDunaevPairSwapSet : Type =
+    TPi ("x", ClassSort,
+      TPi ("y", ClassSort,
+        TArrow (
+          TSet (CDunaevPair (FVar "x", FVar "y")),
+          TSet (CDunaevPair (FVar "y", FVar "x"))
+        )
+      )
+    )
+
   (* Standard NBG Initial Context *)
   val initialNBGContext : Context = [
     ("ax_extensionality", axExtensionality),
@@ -1341,7 +1361,9 @@ struct
     ("ax_union", axUnion),
     ("ax_power", axPower),
     ("ax_infinity", axInfinity),
-    ("ax_limitation_of_size", axLimitationOfSize)
+    ("ax_limitation_of_size", axLimitationOfSize),
+    ("ax_dunaev_pair_set", axDunaevPairSet),
+    ("ax_dunaev_pair_swap_set", axDunaevPairSwapSet)
   ]
 
   (* Extensible axiom registry for subsequent foundational modules *)

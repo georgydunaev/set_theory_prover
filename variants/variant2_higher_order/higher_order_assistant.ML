@@ -7,13 +7,23 @@
   PORTABILITY: Strict 7-bit ASCII Standard ML (CakeML + Poly/ML compatible).
 **)
 
-val _ = PolyML.use "/botworkspace/set_theory_prover/program/dependent_syntax.ML";
-val _ = PolyML.use "/botworkspace/set_theory_prover/program/dependent_eval.ML";
-val _ = PolyML.use "/botworkspace/set_theory_prover/program/dependent_typechecker.ML";
-val _ = PolyML.use "/botworkspace/set_theory_prover/program/verified_theorems.ML";
-val _ = PolyML.use "/botworkspace/set_theory_prover/program/nbg_compiler.ML";
-val _ = PolyML.use "/botworkspace/set_theory_prover/program/nbg_surface_compiler.ML";
-val _ = PolyML.use "/botworkspace/set_theory_prover/program/variant_bridge.ML";
+val _ =
+  if OS.FileSys.access ("program/dependent_syntax.ML", []) then
+    (PolyML.use "program/dependent_syntax.ML";
+     PolyML.use "program/dependent_eval.ML";
+     PolyML.use "program/dependent_typechecker.ML";
+     PolyML.use "program/verified_theorems.ML";
+     PolyML.use "program/nbg_compiler.ML";
+     PolyML.use "program/nbg_surface_compiler.ML";
+     PolyML.use "program/variant_bridge.ML")
+  else
+    (PolyML.use "/botworkspace/set_theory_prover/program/dependent_syntax.ML";
+     PolyML.use "/botworkspace/set_theory_prover/program/dependent_eval.ML";
+     PolyML.use "/botworkspace/set_theory_prover/program/dependent_typechecker.ML";
+     PolyML.use "/botworkspace/set_theory_prover/program/verified_theorems.ML";
+     PolyML.use "/botworkspace/set_theory_prover/program/nbg_compiler.ML";
+     PolyML.use "/botworkspace/set_theory_prover/program/nbg_surface_compiler.ML";
+     PolyML.use "/botworkspace/set_theory_prover/program/variant_bridge.ML");
 
 structure HigherOrderAssistantMain =
 struct
