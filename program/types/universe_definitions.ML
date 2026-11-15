@@ -2113,3 +2113,157 @@ val (
      fn () => th_fa_pairf_unf)
   end;
 
+(* -------------------------------------------------------------------------- *)
+(* 7. Closed Kernel-Checked Theorem Witnesses for the 18 Named Conservative   *)
+(*    Definition Rule Constructors in program/newchecker/07_theorems.ML       *)
+(*    ( Plus 11 Derived Structural Lemmas for V via MP with VUniverseAx () )  *)
+(* -------------------------------------------------------------------------- *)
+
+val (
+  proper_class_def_thm,
+  empty_set_def_thm,
+  ord_def_thm,
+  class_of_ordinals_def_thm,
+  unary_union_def_thm,
+  unary_inter_def_thm,
+  big_domain_def_thm,
+  singleton_set_def_thm,
+  upair_def_thm,
+  bin_union_def_thm,
+  bin_inter_def_thm,
+  ind_def_thm,
+  omega_def_thm,
+  card_lesseq_def_thm,
+  cardinality_def_thm,
+  card_less_def_thm,
+  is_cardinal_def_thm,
+  dunaev_opair_def_thm,
+  v_from_ax_omega_in_thm,
+  v_from_ax_transitive_thm,
+  v_from_ax_hereditary_thm,
+  v_from_ax_powerful_thm,
+  v_from_ax_tight_thm,
+  v_from_ax_pairful_thm,
+  v_from_ax_transitive_unfolded_thm,
+  v_from_ax_hereditary_unfolded_thm,
+  v_from_ax_powerful_unfolded_thm,
+  v_from_ax_tight_unfolded_thm,
+  v_from_ax_pairful_unfolded_thm
+) =
+  let
+    open GlobVar
+    val _ = mute ()
+
+    (* 7a. Instantiate each of the 18 named conservative definition rules *)
+    val th_proper_def = Thm.ProperClassDef (LVariable_id vK)
+    val th_empty_def = Thm.EmptySetDef (LVariable_id vx)
+    val th_ord_def = Thm.OrdDef (LVariable_id vA) (LVariable_id vB)
+    val th_on_def = Thm.ClassOfOrdinalsDef (LVariable_id vw)
+    val th_uunion_def = Thm.UnaryUnionDef (LVariable_id vK) (LVariable_id vx) (LVariable_id vy)
+    val th_uinter_def = Thm.UnaryInterDef (LVariable_id vK) (LVariable_id vx) (LVariable_id vy)
+    val th_bigdom_def = Thm.BigDomainDef (LVariable_id vF) (LVariable_id vx) (LVariable_id vb)
+    val th_sng_def = Thm.SingletonSetDef (LVariable_id va) (LVariable_id vx)
+    val th_upair_def = Thm.UPairDef (LVariable_id va) (LVariable_id vb) (LVariable_id vx)
+    val th_bunion_def = Thm.BinUnionDef (LVariable_id vA) (LVariable_id vB) (LVariable_id vx)
+    val th_binter_def = Thm.BinInterDef (LVariable_id vA) (LVariable_id vB) (LVariable_id vx)
+    val th_ind_def = Thm.IndDef (LVariable_id vX) (LVariable_id va)
+    val th_omega_def = Thm.OmegaDef (LVariable_id vx) (LVariable_id vQ)
+    val th_cle_def = Thm.CardLessEqDef (LVariable_id vA) (LVariable_id vB) (LVariable_id vf)
+    val th_card_def = Thm.CardinalityDef (LVariable_id vK) (LVariable_id va)
+    val th_clt_def = Thm.CardLessDef (LVariable_id vA) (LVariable_id vB)
+    val th_iscard_def = Thm.IsCardinalDef (LVariable_id vC) (LVariable_id vK)
+    val th_dopair_def = Thm.DunaevOPairDef (LVariable_id vA) (LVariable_id vB)
+
+    (* 7b. Derive structural closure lemmas for V by instantiating universal
+           Grothendieck Universe theorems at V and applying MP with VUniverseAx () *)
+    val th_v_ax = Thm.VUniverseAx ()
+    val lo_V = EInject (HLO (VClass eSets))
+    val th_v_omega = MP th_v_ax (inst lo_V (forall_u_universe_omega_in_thm ()))
+    val th_v_trans = MP th_v_ax (inst lo_V (forall_u_universe_transitive_thm ()))
+    val th_v_hered = MP th_v_ax (inst lo_V (forall_u_universe_hereditary_thm ()))
+    val th_v_power = MP th_v_ax (inst lo_V (forall_u_universe_powerful_thm ()))
+    val th_v_tight = MP th_v_ax (inst lo_V (forall_u_universe_tight_thm ()))
+    val th_v_pairf = MP th_v_ax (inst lo_V (forall_u_universe_pairful_thm ()))
+    val th_v_trans_unf = MP th_v_ax (inst lo_V (forall_u_universe_transitive_unfolded_thm ()))
+    val th_v_hered_unf = MP th_v_ax (inst lo_V (forall_u_universe_hereditary_unfolded_thm ()))
+    val th_v_power_unf = MP th_v_ax (inst lo_V (forall_u_universe_powerful_unfolded_thm ()))
+    val th_v_tight_unf = MP th_v_ax (inst lo_V (forall_u_universe_tight_unfolded_thm ()))
+    val th_v_pairf_unf = MP th_v_ax (inst lo_V (forall_u_universe_pairful_unfolded_thm ()))
+
+    (* 7c. Verify all 29 theorems (18 conservative definition witnesses + 11 V lemmas)
+           at load time via both Thm.checkPipeline and Thm.slow_check *)
+    fun verify_thm (th : Thm) : unit =
+      let
+        val (checked, _) = Thm.checkPipeline (Thm.prf th)
+        val slow_checked = Thm.slow_check (Thm.prf th)
+      in
+        if Thm.Stmt_Expression checked = Thm.Stmt_Expression th andalso
+           Thm.Stmt_Expression slow_checked = Thm.Stmt_Expression th then ()
+        else raise Fail "Conservative definition witness or V structural lemma verification failed"
+      end
+
+    val _ = List.app verify_thm [
+      th_proper_def,
+      th_empty_def,
+      th_ord_def,
+      th_on_def,
+      th_uunion_def,
+      th_uinter_def,
+      th_bigdom_def,
+      th_sng_def,
+      th_upair_def,
+      th_bunion_def,
+      th_binter_def,
+      th_ind_def,
+      th_omega_def,
+      th_cle_def,
+      th_card_def,
+      th_clt_def,
+      th_iscard_def,
+      th_dopair_def,
+      th_v_omega,
+      th_v_trans,
+      th_v_hered,
+      th_v_power,
+      th_v_tight,
+      th_v_pairf,
+      th_v_trans_unf,
+      th_v_hered_unf,
+      th_v_power_unf,
+      th_v_tight_unf,
+      th_v_pairf_unf
+    ]
+    val _ = unmute ()
+  in
+    (fn () => th_proper_def,
+     fn () => th_empty_def,
+     fn () => th_ord_def,
+     fn () => th_on_def,
+     fn () => th_uunion_def,
+     fn () => th_uinter_def,
+     fn () => th_bigdom_def,
+     fn () => th_sng_def,
+     fn () => th_upair_def,
+     fn () => th_bunion_def,
+     fn () => th_binter_def,
+     fn () => th_ind_def,
+     fn () => th_omega_def,
+     fn () => th_cle_def,
+     fn () => th_card_def,
+     fn () => th_clt_def,
+     fn () => th_iscard_def,
+     fn () => th_dopair_def,
+     fn () => th_v_omega,
+     fn () => th_v_trans,
+     fn () => th_v_hered,
+     fn () => th_v_power,
+     fn () => th_v_tight,
+     fn () => th_v_pairf,
+     fn () => th_v_trans_unf,
+     fn () => th_v_hered_unf,
+     fn () => th_v_power_unf,
+     fn () => th_v_tight_unf,
+     fn () => th_v_pairf_unf)
+  end;
+
+

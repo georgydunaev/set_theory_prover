@@ -189,3 +189,41 @@ Using the general Grothendieck Universe helpers and the named conservative defin
    - `forall_u_universe_tight_unfolded_thm : unit -> Thm`: `|- forall (U:Class), ((U universe) -> forall (B:Class), ((B c= U) -> ((B < U) <-> (B in U))))`
    - `forall_u_universe_pairful_unfolded_thm : unit -> Thm`: `|- forall (U:Class), ((U universe) -> forall (A:Class) (B:Class), (((A in U) /\ (B in U)) -> ({A,B} in U)))`
 
+### 5.5 Closed Conservative Definition Witnesses and Derived Structural Lemmas for `V`
+
+In Section 7 of `program/types/universe_definitions.ML`, all 18 named conservative definition rule constructors from `program/newchecker/07_theorems.ML` are instantiated as closed `Thm` witnesses, together with 11 structural closure lemmas for `V` derived by instantiating the universal Grothendieck Universe theorems at `V` and applying Modus Ponens (`MP`) with `Thm.VUniverseAx ()` (all 29 theorems verified at load time via both `Thm.checkPipeline` and `Thm.slow_check`):
+
+1. **18 Closed Conservative Definition Theorem Witnesses**:
+   - `proper_class_def_thm : unit -> Thm` (`Thm.ProperClassDef`, `"DefIsProperClass"`)
+   - `empty_set_def_thm : unit -> Thm` (`Thm.EmptySetDef`, `"DefEmptySet"`)
+   - `ord_def_thm : unit -> Thm` (`Thm.OrdDef`, `"DefOrdinalClass"`)
+   - `class_of_ordinals_def_thm : unit -> Thm` (`Thm.ClassOfOrdinalsDef`, `"DefClassOfOrdinals"`)
+   - `unary_union_def_thm : unit -> Thm` (`Thm.UnaryUnionDef`, `"DefUnaryUnion"`)
+   - `unary_inter_def_thm : unit -> Thm` (`Thm.UnaryInterDef`, `"DefUnaryIntersection"`)
+   - `big_domain_def_thm : unit -> Thm` (`Thm.BigDomainDef`, `"DefBigDomain"`)
+   - `singleton_set_def_thm : unit -> Thm` (`Thm.SingletonSetDef`, `"DefSingletonSet"`)
+   - `upair_def_thm : unit -> Thm` (`Thm.UPairDef`, `"DefUnorderedPair"`)
+   - `bin_union_def_thm : unit -> Thm` (`Thm.BinUnionDef`, `"DefBinaryUnion"`)
+   - `bin_inter_def_thm : unit -> Thm` (`Thm.BinInterDef`, `"DefBinaryIntersection"`)
+   - `ind_def_thm : unit -> Thm` (`Thm.IndDef`, `"DefInductiveClass"`)
+   - `omega_def_thm : unit -> Thm` (`Thm.OmegaDef`, `"DefOmega"`)
+   - `card_lesseq_def_thm : unit -> Thm` (`Thm.CardLessEqDef`, `"DefCardLessEq"`)
+   - `cardinality_def_thm : unit -> Thm` (`Thm.CardinalityDef`, `"DefCardinality"`)
+   - `card_less_def_thm : unit -> Thm` (`Thm.CardLessDef`, `"DefCardLess"`)
+   - `is_cardinal_def_thm : unit -> Thm` (`Thm.IsCardinalDef`, `"DefIsCardinal"`)
+   - `dunaev_opair_def_thm : unit -> Thm` (`Thm.DunaevOPairDef`, `"DefDunaevOrderedPair"`)
+
+2. **11 Derived Structural Closure Lemmas for `V` via `MP` with `VUniverseAx ()`**:
+   - `v_from_ax_omega_in_thm : unit -> Thm`: `|- (omega in V)`
+   - `v_from_ax_transitive_thm : unit -> Thm`: `|- (V transitive)`
+   - `v_from_ax_hereditary_thm : unit -> Thm`: `|- (V Hereditary)`
+   - `v_from_ax_powerful_thm : unit -> Thm`: `|- (V Powerful)`
+   - `v_from_ax_tight_thm : unit -> Thm`: `|- (V Tight)`
+   - `v_from_ax_pairful_thm : unit -> Thm`: `|- (V Pairful)`
+   - `v_from_ax_transitive_unfolded_thm : unit -> Thm`: `|- forall (B:Class), ((B in V) -> (B c= V))`
+   - `v_from_ax_hereditary_unfolded_thm : unit -> Thm`: `|- forall (B:Class), ((B in V) -> forall (X:Class), ((X c= B) -> (X in V)))`
+   - `v_from_ax_powerful_unfolded_thm : unit -> Thm`: `|- forall (B:Class), ((B in V) -> (Pow(B) in V))`
+   - `v_from_ax_tight_unfolded_thm : unit -> Thm`: `|- forall (B:Class), ((B c= V) -> ((B < V) <-> (B in V)))`
+   - `v_from_ax_pairful_unfolded_thm : unit -> Thm`: `|- forall (A:Class) (B:Class), (((A in V) /\ (B in V)) -> ({A,B} in V))`
+
+
