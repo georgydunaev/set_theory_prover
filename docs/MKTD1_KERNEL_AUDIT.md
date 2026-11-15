@@ -246,8 +246,26 @@ In Section 8 of `program/types/universe_definitions.ML`, five conservative ordin
      Defines ordinal fixed points `OrdFixedPoint(F, A)` as `(A ordinal)` and `(F(A) = A)`.
    - `def_veblen_fixed_point_prop_cert` (`"DefVeblenFixedPointProperty"`, `new_pred_definition`):
      Defines the Veblen fixed-point property `VeblenFixedPointProperty(F)` asserting that for every ordinal `B`, there exists an ordinal fixed point `A` of `F` with `(B in A)` or `(B = A)`.
+   - `def_ord_add_laws_cert` (`"DefOrdAddLaws"`, `new_pred_definition`, `TKT-044`):
+     Defines the 5 structural laws `OrdAddLaws(P)` for an ordinal addition operation class `P`:
+     1. Base equation: `add(A, emptyset) = A` for ordinal `A`,
+     2. Successor equation: `add(A, B u {B}) = (add(A, B) u {add(A, B)})` for ordinals `A, B`,
+     3. Limit continuity: `add(A, X) = U({Y | exists (B:Class), ((B in X) and (Y = add(A, B)))})` for ordinal `A` and limit ordinal `X`,
+     4. Left cancellation: if `add(A, B) = add(A, X)` then `B = X` for ordinals `A, B, X`,
+     5. Strict right monotonicity: `(B in X)` if and only if `(add(A, B) in add(A, X))` for ordinals `A, B, X`.
+   - `def_ord_mul_laws_cert` (`"DefOrdMulLaws"`, `new_pred_definition`, `TKT-045`):
+     Defines the 4 structural laws `OrdMulLaws(M, P)` for an ordinal multiplication operation class `M` with respect to addition `P`:
+     1. Base equation: `mul(A, emptyset) = emptyset` for ordinal `A`,
+     2. Successor equation: `mul(A, B u {B}) = add(mul(A, B), A)` for ordinals `A, B`,
+     3. Limit continuity: `mul(A, X) = U({Y | exists (B:Class), ((B in X) and (Y = mul(A, B)))})` for ordinal `A` and limit ordinal `X`,
+     4. Left distributivity over ordinal addition: `mul(A, add(B, X)) = add(mul(A, B), mul(A, X))` for ordinals `A, B, X`.
+   - `def_ord_exp_laws_cert` (`"DefOrdExpLaws"`, `new_pred_definition`, `TKT-046`):
+     Defines the 3 structural laws `OrdExpLaws(F, M)` for an ordinal exponentiation operation class `F` with respect to multiplication `M`:
+     1. Base equation: `exp(A, emptyset) = (emptyset u {emptyset})` for ordinal `A`,
+     2. Successor equation: `exp(A, B u {B}) = mul(exp(A, B), A)` for ordinals `A, B`,
+     3. Limit continuity: `exp(A, X) = U({Y | exists (B:Class), ((B in X) and (Y = exp(A, B)))})` for non-empty ordinal `A` and limit ordinal `X`.
 
-2. **Verified Theorem Witnesses and Instantiations (`Thm.checkPipeline` and `Thm.slow_check`)**:
+2. **Verified Theorem Witnesses, Instantiations, and Projections (`Thm.checkPipeline` and `Thm.slow_check`)**:
    - `ord_succ_def_thm` (`Thm.KernelDef def_ord_succ_cert [va]`)
    - `limit_ord_def_thm` (`Thm.KernelDef def_limit_ord_cert [vA, vB]`)
    - `normal_ord_func_def_thm` (`Thm.KernelDef def_normal_ord_func_cert [vF, vA, vB, vX]`)
@@ -256,6 +274,13 @@ In Section 8 of `program/types/universe_definitions.ML`, five conservative ordin
    - `ord_succ_emptyset_thm` (`|- OrdSucc(emptyset) = (emptyset u {emptyset})`)
    - `ord_succ_omega_thm` (`|- OrdSucc(omega) = (omega u {omega})`)
    - `limit_ord_omega_iff_thm` (instantiation of `DefLimitOrd` at `omega`)
+   - `ord_add_laws_def_thm` (`Thm.KernelDef def_ord_add_laws_cert [vP, vA, vB, vX, vY]`)
+   - `ord_mul_laws_def_thm` (`Thm.KernelDef def_ord_mul_laws_cert [vM, vP, vA, vB, vX, vY]`)
+   - `ord_exp_laws_def_thm` (`Thm.KernelDef def_ord_exp_laws_cert [vF, vM, vA, vB, vX, vY]`)
+   - `ord_add_laws_ctx_base_thm`, `ord_add_laws_ctx_succ_thm`, `ord_add_laws_ctx_limit_thm`, `ord_add_laws_ctx_left_cancel_thm`, `ord_add_laws_ctx_right_mono_thm` (5 sequent-context projections from `[OrdAddLaws(P)]`)
+   - `ord_mul_laws_ctx_base_thm`, `ord_mul_laws_ctx_succ_thm`, `ord_mul_laws_ctx_limit_thm`, `ord_mul_laws_ctx_left_distrib_thm` (4 sequent-context projections from `[OrdMulLaws(M, P)]`)
+   - `ord_exp_laws_ctx_base_thm`, `ord_exp_laws_ctx_succ_thm`, `ord_exp_laws_ctx_limit_thm` (3 sequent-context projections from `[OrdExpLaws(F, M)]`)
+
 
 
 

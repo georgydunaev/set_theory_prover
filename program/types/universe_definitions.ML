@@ -2515,5 +2515,439 @@ val (
      fn () => th_lim_omega)
   end;
 
+(* 8.7 DefOrdAddLaws (TKT-044):
+   Structural characterization of an ordinal addition operation P on On:
+   1. Base: forall (A:Class), ((A ordinal) -> (add(A, emptyset) = A))
+   2. Successor: forall (A:Class) (B:Class), (((A ordinal) /\ (B ordinal)) -> (add(A, B u {B}) = (add(A, B) u {add(A, B)})))
+   3. Limit continuity: forall (A:Class) (X:Class), (((A ordinal) /\ LimitOrd(X)) -> (add(A, X) = U({Y | exists (B:Class), ((B in X) /\ (Y = add(A, B)))})))
+   4. Left cancellation: forall (A:Class) (B:Class) (X:Class), (((A ordinal) /\ ((B ordinal) /\ (X ordinal))) -> ((add(A, B) = add(A, X)) -> (B = X)))
+   5. Strict right monotonicity: forall (A:Class) (B:Class) (X:Class), (((A ordinal) /\ ((B ordinal) /\ (X ordinal))) -> ((B in X) <-> (add(A, B) in add(A, X)))) *)
+val def_ord_add_laws_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "DefOrdAddLaws",
+      params = [LVariable_id vP],
+      extra_bound = [LVariable_id vA, LVariable_id vB, LVariable_id vX, LVariable_id vY],
+      lhs = fn [P] =>
+              EInject (HP (TpSymbol ("OrdAddLaws", false, [EInject (HLO (VClass P))])))
+             | _ => raise (excErr "DefOrdAddLaws: arity mismatch"),
+      rhs = fn [P] => (fn [LVariable_id A, LVariable_id B, LVariable_id X, LVariable_id Y] =>
+        let
+          fun bin_op op_cls (t1, t2) =
+            EInject (HC (CpValOf (op_cls, EInject (HC (CpOPair (t1, t2))))))
+          fun succ_term t =
+            EInject (HC (CpBinUnion (t, EInject (HC (CpSingleton t)))))
+          val eA = EVar A
+          val eB = EVar B
+          val eX = EVar X
+          val eY = EVar Y
+          val fm_ord_A = EInject (HP (TpOrd eA))
+          val fm_ord_B = EInject (HP (TpOrd eB))
+          val fm_ord_X = EInject (HP (TpOrd eX))
+          val fm_lim_X = EInject (HP (TpSymbol ("LimitOrd", false, [EInject (HLO (VClass eX))])))
+
+          val law1_base =
+            Fora (TyVariable_id (A, TClass))
+              (EInject (HP (TpImpl (
+                fm_ord_A,
+                EInject (HP (TpEq (bin_op P (eA, eEmptySet), eA)))
+              ))))
+
+          val law2_succ =
+            Fora (TyVariable_id (A, TClass))
+              (Fora (TyVariable_id (B, TClass))
+                (EInject (HP (TpImpl (
+                  EInject (HP (TpAnd (fm_ord_A, fm_ord_B))),
+                  EInject (HP (TpEq (
+                    bin_op P (eA, succ_term eB),
+                    succ_term (bin_op P (eA, eB))
+                  )))
+                )))))
+
+          val sup_add_A_X =
+            EInject (HC (CpUnion (
+              EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
+                LVariable_id Y,
+                Exis (TyVariable_id (B, TClass))
+                  (EInject (HP (TpAnd (
+                    EInject (HP (TpIn (eB, eX))),
+                    EInject (HP (TpEq (eY, bin_op P (eA, eB))))
+                  ))))
+              )))))
+            )))
+
+          val law3_limit =
+            Fora (TyVariable_id (A, TClass))
+              (Fora (TyVariable_id (X, TClass))
+                (EInject (HP (TpImpl (
+                  EInject (HP (TpAnd (fm_ord_A, fm_lim_X))),
+                  EInject (HP (TpEq (bin_op P (eA, eX), sup_add_A_X)))
+                )))))
+
+          val fm_ord_ABX =
+            EInject (HP (TpAnd (fm_ord_A, EInject (HP (TpAnd (fm_ord_B, fm_ord_X))))))
+
+          val law4_cancel =
+            Fora (TyVariable_id (A, TClass))
+              (Fora (TyVariable_id (B, TClass))
+                (Fora (TyVariable_id (X, TClass))
+                  (EInject (HP (TpImpl (
+                    fm_ord_ABX,
+                    EInject (HP (TpImpl (
+                      EInject (HP (TpEq (bin_op P (eA, eB), bin_op P (eA, eX)))),
+                      EInject (HP (TpEq (eB, eX)))
+                    )))
+                  ))))))
+
+          val law5_mono =
+            Fora (TyVariable_id (A, TClass))
+              (Fora (TyVariable_id (B, TClass))
+                (Fora (TyVariable_id (X, TClass))
+                  (EInject (HP (TpImpl (
+                    fm_ord_ABX,
+                    EInject (HP (TpIff (
+                      EInject (HP (TpIn (eB, eX))),
+                      EInject (HP (TpIn (bin_op P (eA, eB), bin_op P (eA, eX))))
+                    )))
+                  ))))))
+        in
+          EInject (HP (TpAnd (
+            law1_base,
+            EInject (HP (TpAnd (
+              law2_succ,
+              EInject (HP (TpAnd (
+                law3_limit,
+                EInject (HP (TpAnd (law4_cancel, law5_mono)))
+              )))
+            )))
+          )))
+        end
+       | _ => raise (excErr "DefOrdAddLaws: extra_bound mismatch"))
+       | _ => raise (excErr "DefOrdAddLaws: params mismatch")
+    }
+  end;
+
+fun ord_add_laws_def_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_ord_add_laws_cert;
+
+(* 8.8 DefOrdMulLaws (TKT-045):
+   Structural characterization of an ordinal multiplication operation M with respect to addition P:
+   1. Base: forall (A:Class), ((A ordinal) -> (mul(A, emptyset) = emptyset))
+   2. Successor: forall (A:Class) (B:Class), (((A ordinal) /\ (B ordinal)) -> (mul(A, B u {B}) = add(mul(A, B), A)))
+   3. Limit continuity: forall (A:Class) (X:Class), (((A ordinal) /\ LimitOrd(X)) -> (mul(A, X) = U({Y | exists (B:Class), ((B in X) /\ (Y = mul(A, B)))})))
+   4. Left distributivity: forall (A:Class) (B:Class) (X:Class), (((A ordinal) /\ ((B ordinal) /\ (X ordinal))) -> (mul(A, add(B, X)) = add(mul(A, B), mul(A, X)))) *)
+val def_ord_mul_laws_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "DefOrdMulLaws",
+      params = [LVariable_id vM, LVariable_id vP],
+      extra_bound = [LVariable_id vA, LVariable_id vB, LVariable_id vX, LVariable_id vY],
+      lhs = fn [M, P] =>
+              EInject (HP (TpSymbol (
+                "OrdMulLaws",
+                false,
+                [EInject (HLO (VClass M)), EInject (HLO (VClass P))]
+              )))
+             | _ => raise (excErr "DefOrdMulLaws: arity mismatch"),
+      rhs = fn [M, P] => (fn [LVariable_id A, LVariable_id B, LVariable_id X, LVariable_id Y] =>
+        let
+          fun bin_op op_cls (t1, t2) =
+            EInject (HC (CpValOf (op_cls, EInject (HC (CpOPair (t1, t2))))))
+          fun succ_term t =
+            EInject (HC (CpBinUnion (t, EInject (HC (CpSingleton t)))))
+          val eA = EVar A
+          val eB = EVar B
+          val eX = EVar X
+          val eY = EVar Y
+          val fm_ord_A = EInject (HP (TpOrd eA))
+          val fm_ord_B = EInject (HP (TpOrd eB))
+          val fm_ord_X = EInject (HP (TpOrd eX))
+          val fm_lim_X = EInject (HP (TpSymbol ("LimitOrd", false, [EInject (HLO (VClass eX))])))
+
+          val law1_base =
+            Fora (TyVariable_id (A, TClass))
+              (EInject (HP (TpImpl (
+                fm_ord_A,
+                EInject (HP (TpEq (bin_op M (eA, eEmptySet), eEmptySet)))
+              ))))
+
+          val law2_succ =
+            Fora (TyVariable_id (A, TClass))
+              (Fora (TyVariable_id (B, TClass))
+                (EInject (HP (TpImpl (
+                  EInject (HP (TpAnd (fm_ord_A, fm_ord_B))),
+                  EInject (HP (TpEq (
+                    bin_op M (eA, succ_term eB),
+                    bin_op P (bin_op M (eA, eB), eA)
+                  )))
+                )))))
+
+          val sup_mul_A_X =
+            EInject (HC (CpUnion (
+              EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
+                LVariable_id Y,
+                Exis (TyVariable_id (B, TClass))
+                  (EInject (HP (TpAnd (
+                    EInject (HP (TpIn (eB, eX))),
+                    EInject (HP (TpEq (eY, bin_op M (eA, eB))))
+                  ))))
+              )))))
+            )))
+
+          val law3_limit =
+            Fora (TyVariable_id (A, TClass))
+              (Fora (TyVariable_id (X, TClass))
+                (EInject (HP (TpImpl (
+                  EInject (HP (TpAnd (fm_ord_A, fm_lim_X))),
+                  EInject (HP (TpEq (bin_op M (eA, eX), sup_mul_A_X)))
+                )))))
+
+          val fm_ord_ABX =
+            EInject (HP (TpAnd (fm_ord_A, EInject (HP (TpAnd (fm_ord_B, fm_ord_X))))))
+
+          val law4_distrib =
+            Fora (TyVariable_id (A, TClass))
+              (Fora (TyVariable_id (B, TClass))
+                (Fora (TyVariable_id (X, TClass))
+                  (EInject (HP (TpImpl (
+                    fm_ord_ABX,
+                    EInject (HP (TpEq (
+                      bin_op M (eA, bin_op P (eB, eX)),
+                      bin_op P (bin_op M (eA, eB), bin_op M (eA, eX))
+                    )))
+                  ))))))
+        in
+          EInject (HP (TpAnd (
+            law1_base,
+            EInject (HP (TpAnd (
+              law2_succ,
+              EInject (HP (TpAnd (law3_limit, law4_distrib)))
+            )))
+          )))
+        end
+       | _ => raise (excErr "DefOrdMulLaws: extra_bound mismatch"))
+       | _ => raise (excErr "DefOrdMulLaws: params mismatch")
+    }
+  end;
+
+fun ord_mul_laws_def_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_ord_mul_laws_cert;
+
+(* 8.9 DefOrdExpLaws (TKT-046):
+   Structural characterization of an ordinal exponentiation operation F with respect to multiplication M:
+   1. Base: forall (A:Class), ((A ordinal) -> (exp(A, emptyset) = (emptyset u {emptyset})))
+   2. Successor: forall (A:Class) (B:Class), (((A ordinal) /\ (B ordinal)) -> (exp(A, B u {B}) = mul(exp(A, B), A)))
+   3. Limit continuity: forall (A:Class) (X:Class), ((((A ordinal) /\ ~(A = emptyset)) /\ LimitOrd(X)) -> (exp(A, X) = U({Y | exists (B:Class), ((B in X) /\ (Y = exp(A, B)))}))) *)
+val def_ord_exp_laws_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "DefOrdExpLaws",
+      params = [LVariable_id vF, LVariable_id vM],
+      extra_bound = [LVariable_id vA, LVariable_id vB, LVariable_id vX, LVariable_id vY],
+      lhs = fn [F, M] =>
+              EInject (HP (TpSymbol (
+                "OrdExpLaws",
+                false,
+                [EInject (HLO (VClass F)), EInject (HLO (VClass M))]
+              )))
+             | _ => raise (excErr "DefOrdExpLaws: arity mismatch"),
+      rhs = fn [F, M] => (fn [LVariable_id A, LVariable_id B, LVariable_id X, LVariable_id Y] =>
+        let
+          fun bin_op op_cls (t1, t2) =
+            EInject (HC (CpValOf (op_cls, EInject (HC (CpOPair (t1, t2))))))
+          fun succ_term t =
+            EInject (HC (CpBinUnion (t, EInject (HC (CpSingleton t)))))
+          val eA = EVar A
+          val eB = EVar B
+          val eX = EVar X
+          val eY = EVar Y
+          val fm_ord_A = EInject (HP (TpOrd eA))
+          val fm_ord_B = EInject (HP (TpOrd eB))
+          val fm_lim_X = EInject (HP (TpSymbol ("LimitOrd", false, [EInject (HLO (VClass eX))])))
+          val c1 = succ_term eEmptySet
+
+          val law1_base =
+            Fora (TyVariable_id (A, TClass))
+              (EInject (HP (TpImpl (
+                fm_ord_A,
+                EInject (HP (TpEq (bin_op F (eA, eEmptySet), c1)))
+              ))))
+
+          val law2_succ =
+            Fora (TyVariable_id (A, TClass))
+              (Fora (TyVariable_id (B, TClass))
+                (EInject (HP (TpImpl (
+                  EInject (HP (TpAnd (fm_ord_A, fm_ord_B))),
+                  EInject (HP (TpEq (
+                    bin_op F (eA, succ_term eB),
+                    bin_op M (bin_op F (eA, eB), eA)
+                  )))
+                )))))
+
+          val sup_exp_A_X =
+            EInject (HC (CpUnion (
+              EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
+                LVariable_id Y,
+                Exis (TyVariable_id (B, TClass))
+                  (EInject (HP (TpAnd (
+                    EInject (HP (TpIn (eB, eX))),
+                    EInject (HP (TpEq (eY, bin_op F (eA, eB))))
+                  ))))
+              )))))
+            )))
+
+          val fm_pos_ord_A =
+            EInject (HP (TpAnd (
+              fm_ord_A,
+              EInject (HP (TpNeg (EInject (HP (TpEq (eA, eEmptySet))))))
+            )))
+
+          val law3_limit =
+            Fora (TyVariable_id (A, TClass))
+              (Fora (TyVariable_id (X, TClass))
+                (EInject (HP (TpImpl (
+                  EInject (HP (TpAnd (fm_pos_ord_A, fm_lim_X))),
+                  EInject (HP (TpEq (bin_op F (eA, eX), sup_exp_A_X)))
+                )))))
+        in
+          EInject (HP (TpAnd (
+            law1_base,
+            EInject (HP (TpAnd (law2_succ, law3_limit)))
+          )))
+        end
+       | _ => raise (excErr "DefOrdExpLaws: extra_bound mismatch"))
+       | _ => raise (excErr "DefOrdExpLaws: params mismatch")
+    }
+  end;
+
+fun ord_exp_laws_def_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_ord_exp_laws_cert;
+
+(* 8.10 Kernel-Checked Theorem Witnesses and Projections for DefOrdAddLaws, DefOrdMulLaws, DefOrdExpLaws *)
+val (
+  ord_add_laws_def_thm,
+  ord_mul_laws_def_thm,
+  ord_exp_laws_def_thm,
+  ord_add_laws_ctx_base_thm,
+  ord_add_laws_ctx_succ_thm,
+  ord_add_laws_ctx_limit_thm,
+  ord_add_laws_ctx_left_cancel_thm,
+  ord_add_laws_ctx_right_mono_thm,
+  ord_mul_laws_ctx_base_thm,
+  ord_mul_laws_ctx_succ_thm,
+  ord_mul_laws_ctx_limit_thm,
+  ord_mul_laws_ctx_left_distrib_thm,
+  ord_exp_laws_ctx_base_thm,
+  ord_exp_laws_ctx_succ_thm,
+  ord_exp_laws_ctx_limit_thm
+) =
+  let
+    open GlobVar
+    val _ = mute ()
+    val lvP = LVariable_id vP
+    val lvM = LVariable_id vM
+    val lvF = LVariable_id vF
+    val lvA = LVariable_id vA
+    val lvB = LVariable_id vB
+    val lvX = LVariable_id vX
+    val lvY = LVariable_id vY
+
+    val th_add_def = Thm.KernelDef def_ord_add_laws_cert [lvP, lvA, lvB, lvX, lvY]
+    val th_mul_def = Thm.KernelDef def_ord_mul_laws_cert [lvM, lvP, lvA, lvB, lvX, lvY]
+    val th_exp_def = Thm.KernelDef def_ord_exp_laws_cert [lvF, lvM, lvA, lvB, lvX, lvY]
+
+    val loP = EInject (HLO (VClass (EVar vP)))
+    val loM = EInject (HLO (VClass (EVar vM)))
+    val loF = EInject (HLO (VClass (EVar vF)))
+
+    (* Project the 5 laws from [OrdAddLaws(P)] *)
+    val fm_add_P = EInject (HP (TpSymbol ("OrdAddLaws", false, [loP])))
+    val th_hyp_add = Ident Fau fm_add_P
+    val th_add_inst = inst loP th_add_def
+    val th_add_all5 = def_to_elim (Weak (ctx_of th_hyp_add) th_add_inst) th_hyp_add
+    val th_add_1 = and_elim1_I th_add_all5
+    val th_add_2345 = and_elim2_I th_add_all5
+    val th_add_2 = and_elim1_I th_add_2345
+    val th_add_345 = and_elim2_I th_add_2345
+    val th_add_3 = and_elim1_I th_add_345
+    val th_add_45 = and_elim2_I th_add_345
+    val th_add_4 = and_elim1_I th_add_45
+    val th_add_5 = and_elim2_I th_add_45
+
+    (* Project the 4 laws from [OrdMulLaws(M, P)] *)
+    val fm_mul_MP = EInject (HP (TpSymbol ("OrdMulLaws", false, [loM, loP])))
+    val th_hyp_mul = Ident Fau fm_mul_MP
+    val th_mul_inst = inst loP (inst loM th_mul_def)
+    val th_mul_all4 = def_to_elim (Weak (ctx_of th_hyp_mul) th_mul_inst) th_hyp_mul
+    val th_mul_1 = and_elim1_I th_mul_all4
+    val th_mul_234 = and_elim2_I th_mul_all4
+    val th_mul_2 = and_elim1_I th_mul_234
+    val th_mul_34 = and_elim2_I th_mul_234
+    val th_mul_3 = and_elim1_I th_mul_34
+    val th_mul_4 = and_elim2_I th_mul_34
+
+    (* Project the 3 laws from [OrdExpLaws(F, M)] *)
+    val fm_exp_FM = EInject (HP (TpSymbol ("OrdExpLaws", false, [loF, loM])))
+    val th_hyp_exp = Ident Fau fm_exp_FM
+    val th_exp_inst = inst loM (inst loF th_exp_def)
+    val th_exp_all3 = def_to_elim (Weak (ctx_of th_hyp_exp) th_exp_inst) th_hyp_exp
+    val th_exp_1 = and_elim1_I th_exp_all3
+    val th_exp_23 = and_elim2_I th_exp_all3
+    val th_exp_2 = and_elim1_I th_exp_23
+    val th_exp_3 = and_elim2_I th_exp_23
+
+    fun verify_thm (th : Thm) : unit =
+      let
+        val (checked, _) = Thm.checkPipeline (Thm.prf th)
+        val slow_checked = Thm.slow_check (Thm.prf th)
+      in
+        if Thm.Stmt_Expression checked = Thm.Stmt_Expression th andalso
+           Thm.Stmt_Expression slow_checked = Thm.Stmt_Expression th then ()
+        else raise Fail "Ordinal arithmetic law theorem verification failed"
+      end
+
+    val _ = List.app verify_thm [
+      th_add_def,
+      th_mul_def,
+      th_exp_def,
+      th_add_1,
+      th_add_2,
+      th_add_3,
+      th_add_4,
+      th_add_5,
+      th_mul_1,
+      th_mul_2,
+      th_mul_3,
+      th_mul_4,
+      th_exp_1,
+      th_exp_2,
+      th_exp_3
+    ]
+    val _ = unmute ()
+  in
+    (fn () => th_add_def,
+     fn () => th_mul_def,
+     fn () => th_exp_def,
+     fn () => th_add_1,
+     fn () => th_add_2,
+     fn () => th_add_3,
+     fn () => th_add_4,
+     fn () => th_add_5,
+     fn () => th_mul_1,
+     fn () => th_mul_2,
+     fn () => th_mul_3,
+     fn () => th_mul_4,
+     fn () => th_exp_1,
+     fn () => th_exp_2,
+     fn () => th_exp_3)
+  end;
+
+
 
 
