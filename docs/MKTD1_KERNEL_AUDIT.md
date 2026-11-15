@@ -141,7 +141,7 @@ Both `ForaR_Stmt_Expression` and `ExisL_Stmt_Expression` use `mk_tyvar_large_obj
 
 ### 5.3 General Grothendieck Universe Introduction and Projection Helpers
 
-For any class expression `U : Class.Expression`, `program/types/universe_definitions.ML` also provides reusable kernel-checked introduction and elimination helpers:
+For any class expression `U : Class.Expression`, `program/types/universe_definitions.ML` provides reusable kernel-checked introduction, projection, and definition-unfolding helpers:
 
 - `universe_def_at (U : Class.Expression) : Thm`
 - `universe_elim_all6 (U : Class.Expression) (th_univ : Thm) : Thm`
@@ -151,4 +151,41 @@ For any class expression `U : Class.Expression`, `program/types/universe_definit
 - `universe_elim_powerful (U : Class.Expression) (th_univ : Thm) : Thm`
 - `universe_elim_tight (U : Class.Expression) (th_univ : Thm) : Thm`
 - `universe_elim_pairful (U : Class.Expression) (th_univ : Thm) : Thm`
+- `universe_elim_transitive_unfolded (U : Class.Expression) (th_univ : Thm) : Thm`
+- `universe_elim_hereditary_unfolded (U : Class.Expression) (th_univ : Thm) : Thm`
+- `universe_elim_powerful_unfolded (U : Class.Expression) (th_univ : Thm) : Thm`
+- `universe_elim_tight_unfolded (U : Class.Expression) (th_univ : Thm) : Thm`
+- `universe_elim_pairful_unfolded (U : Class.Expression) (th_univ : Thm) : Thm`
 - `universe_intro (U : Class.Expression) (th_omega_in : Thm) (th_transitive : Thm) (th_hereditary : Thm) (th_powerful : Thm) (th_tight : Thm) (th_pairful : Thm) : Thm`
+
+### 5.4 Explicit Kernel-Checked Grothendieck Universe Theorem Inventory for Arbitrary `U`
+
+Using the general Grothendieck Universe helpers and the named conservative definition rules in `program/newchecker/07_theorems.ML` (`UniverseDef`, `TransDef`, `HereditaryDef`, `PowerfulDef`, `TightDef`, `PairfulDef`), `program/types/universe_definitions.ML` constructs and verifies 23 standalone `Thm` derivations for an arbitrary class variable `U : Class` (checked at load time by both `Thm.checkPipeline` and `Thm.slow_check`):
+
+1. **Sequent-Context Derivations under Hypothesis `[(U universe)]`**:
+   - `u_universe_ctx_omega_in_thm : unit -> Thm`: `[(U universe)] |- (omega in U)`
+   - `u_universe_ctx_transitive_thm : unit -> Thm`: `[(U universe)] |- (U transitive)`
+   - `u_universe_ctx_hereditary_thm : unit -> Thm`: `[(U universe)] |- (U Hereditary)`
+   - `u_universe_ctx_powerful_thm : unit -> Thm`: `[(U universe)] |- (U Powerful)`
+   - `u_universe_ctx_tight_thm : unit -> Thm`: `[(U universe)] |- (U Tight)`
+   - `u_universe_ctx_pairful_thm : unit -> Thm`: `[(U universe)] |- (U Pairful)`
+   - `u_universe_ctx_transitive_unfolded_thm : unit -> Thm`: `[(U universe)] |- forall (B:Class), ((B in U) -> (B c= U))`
+   - `u_universe_ctx_hereditary_unfolded_thm : unit -> Thm`: `[(U universe)] |- forall (B:Class), ((B in U) -> forall (X:Class), ((X c= B) -> (X in U)))`
+   - `u_universe_ctx_powerful_unfolded_thm : unit -> Thm`: `[(U universe)] |- forall (B:Class), ((B in U) -> (Pow(B) in U))`
+   - `u_universe_ctx_tight_unfolded_thm : unit -> Thm`: `[(U universe)] |- forall (B:Class), ((B c= U) -> ((B < U) <-> (B in U)))`
+   - `u_universe_ctx_pairful_unfolded_thm : unit -> Thm`: `[(U universe)] |- forall (A:Class) (B:Class), (((A in U) /\ (B in U)) -> ({A,B} in U))`
+   - `u_universe_ctx_roundtrip_thm : unit -> Thm`: `[(U universe)] |- (U universe)` (reconstructed via `universe_intro` from the 6 projected properties)
+
+2. **Closed Universally Quantified Theorems in Empty Context**:
+   - `forall_u_universe_omega_in_thm : unit -> Thm`: `|- forall (U:Class), ((U universe) -> (omega in U))`
+   - `forall_u_universe_transitive_thm : unit -> Thm`: `|- forall (U:Class), ((U universe) -> (U transitive))`
+   - `forall_u_universe_hereditary_thm : unit -> Thm`: `|- forall (U:Class), ((U universe) -> (U Hereditary))`
+   - `forall_u_universe_powerful_thm : unit -> Thm`: `|- forall (U:Class), ((U universe) -> (U Powerful))`
+   - `forall_u_universe_tight_thm : unit -> Thm`: `|- forall (U:Class), ((U universe) -> (U Tight))`
+   - `forall_u_universe_pairful_thm : unit -> Thm`: `|- forall (U:Class), ((U universe) -> (U Pairful))`
+   - `forall_u_universe_transitive_unfolded_thm : unit -> Thm`: `|- forall (U:Class), ((U universe) -> forall (B:Class), ((B in U) -> (B c= U)))`
+   - `forall_u_universe_hereditary_unfolded_thm : unit -> Thm`: `|- forall (U:Class), ((U universe) -> forall (B:Class), ((B in U) -> forall (X:Class), ((X c= B) -> (X in U))))`
+   - `forall_u_universe_powerful_unfolded_thm : unit -> Thm`: `|- forall (U:Class), ((U universe) -> forall (B:Class), ((B in U) -> (Pow(B) in U)))`
+   - `forall_u_universe_tight_unfolded_thm : unit -> Thm`: `|- forall (U:Class), ((U universe) -> forall (B:Class), ((B c= U) -> ((B < U) <-> (B in U))))`
+   - `forall_u_universe_pairful_unfolded_thm : unit -> Thm`: `|- forall (U:Class), ((U universe) -> forall (A:Class) (B:Class), (((A in U) /\ (B in U)) -> ({A,B} in U)))`
+
