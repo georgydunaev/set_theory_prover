@@ -1865,6 +1865,9 @@ fun v_universe_thm_proof () : Thm = v_universe_thm ();
 (*    (Applicable to any class expression U : Class.Expression)               *)
 (* -------------------------------------------------------------------------- *)
 
+fun def_to_elim (th_iff : Thm) : Thm -> Thm =
+  impl_to_infer (iff_elim_right_I th_iff);
+
 fun universe_def_at (U : Class.Expression) : Thm =
   let
     open GlobVar
