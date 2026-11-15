@@ -2544,7 +2544,107 @@ struct
                   end)
               end)))))
 
-  (* All 85 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
+  (* Heyting Implication Internal Modus Ponens Step (thm_166):
+     forall (x:Class) (A:Class) (B:Class) (C:Class),
+       ((x in A /\ (x in A -> x in B)) /\ (x in B -> x in C)) ->
+       (x in A /\ x in C) *)
+  val proofHeytingImplicationModusPonensInternal : Expr =
+    ETLam ("x", ClassSort,
+      ETLam ("A", ClassSort,
+        ETLam ("B", ClassSort,
+          ETLam ("C", ClassSort,
+            let
+              val xA = TIn (FVar "x", FVar "A")
+              val xB = TIn (FVar "x", FVar "B")
+              val xC = TIn (FVar "x", FVar "C")
+            in
+              ELam ("h", TProd (TProd (xA, TArrow (xA, xB)), TArrow (xB, xC)),
+                EPair (
+                  EFst (EFst (EVar "h")),
+                  EApp (ESnd (EVar "h"),
+                        EApp (ESnd (EFst (EVar "h")), EFst (EFst (EVar "h"))))))
+            end))))
+
+  (* Heyting Implication Exportation (Currying) Witness (thm_167):
+     forall (x:Class) (A:Class) (B:Class) (C:Class),
+       ((x in A /\ x in B) -> x in C) ->
+       (x in A -> (x in B -> x in C)) *)
+  val proofHeytingImplicationExportationWitness : Expr =
+    ETLam ("x", ClassSort,
+      ETLam ("A", ClassSort,
+        ETLam ("B", ClassSort,
+          ETLam ("C", ClassSort,
+            let
+              val xA = TIn (FVar "x", FVar "A")
+              val xB = TIn (FVar "x", FVar "B")
+              val xC = TIn (FVar "x", FVar "C")
+            in
+              ELam ("h", TArrow (TProd (xA, xB), xC),
+                ELam ("hxA", xA,
+                  ELam ("hxB", xB,
+                    EApp (EVar "h", EPair (EVar "hxA", EVar "hxB")))))
+            end))))
+
+  (* Heyting Implication Importation (Uncurrying) Witness (thm_168):
+     forall (x:Class) (A:Class) (B:Class) (C:Class),
+       (x in A -> (x in B -> x in C)) ->
+       ((x in A /\ x in B) -> x in C) *)
+  val proofHeytingImplicationImportationWitness : Expr =
+    ETLam ("x", ClassSort,
+      ETLam ("A", ClassSort,
+        ETLam ("B", ClassSort,
+          ETLam ("C", ClassSort,
+            let
+              val xA = TIn (FVar "x", FVar "A")
+              val xB = TIn (FVar "x", FVar "B")
+              val xC = TIn (FVar "x", FVar "C")
+            in
+              ELam ("h", TArrow (xA, TArrow (xB, xC)),
+                ELam ("hAB", TProd (xA, xB),
+                  EApp (EApp (EVar "h", EFst (EVar "hAB")), ESnd (EVar "hAB"))))
+            end))))
+
+  (* Dunaev Pair Lexicographic Order First Coordinate Branch Introduction (thm_169):
+     forall (LtA:Class) (LtB:Class) (x1:Class) (x2:Class) (y1:Class) (y2:Class),
+       [x1, x2]_D in LtA ->
+       (([x1, x2]_D in LtA) \/ (x1 = x2 /\ [y1, y2]_D in LtB)) *)
+  val proofDunaevPairLexicographicOrderFirstBranch : Expr =
+    ETLam ("LtA", ClassSort,
+      ETLam ("LtB", ClassSort,
+        ETLam ("x1", ClassSort,
+          ETLam ("x2", ClassSort,
+            ETLam ("y1", ClassSort,
+              ETLam ("y2", ClassSort,
+                let
+                  val ltX = TIn (CDunaevPair (FVar "x1", FVar "x2"), FVar "LtA")
+                  val eqX = TEq (FVar "x1", FVar "x2")
+                  val ltY = TIn (CDunaevPair (FVar "y1", FVar "y2"), FVar "LtB")
+                  val rBranch = TProd (eqX, ltY)
+                in
+                  ELam ("hLtX", ltX, EInl (EVar "hLtX", rBranch))
+                end))))))
+
+  (* Dunaev Pair Lexicographic Order Second Coordinate Branch Introduction (thm_170):
+     forall (LtA:Class) (LtB:Class) (x1:Class) (x2:Class) (y1:Class) (y2:Class),
+       (x1 = x2 /\ [y1, y2]_D in LtB) ->
+       (([x1, x2]_D in LtA) \/ (x1 = x2 /\ [y1, y2]_D in LtB)) *)
+  val proofDunaevPairLexicographicOrderSecondBranch : Expr =
+    ETLam ("LtA", ClassSort,
+      ETLam ("LtB", ClassSort,
+        ETLam ("x1", ClassSort,
+          ETLam ("x2", ClassSort,
+            ETLam ("y1", ClassSort,
+              ETLam ("y2", ClassSort,
+                let
+                  val ltX = TIn (CDunaevPair (FVar "x1", FVar "x2"), FVar "LtA")
+                  val eqX = TEq (FVar "x1", FVar "x2")
+                  val ltY = TIn (CDunaevPair (FVar "y1", FVar "y2"), FVar "LtB")
+                  val rBranch = TProd (eqX, ltY)
+                in
+                  ELam ("hR", rBranch, EInr (EVar "hR", ltX))
+                end))))))
+
+  (* All 90 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -2631,7 +2731,12 @@ struct
       translateExprV2ToV1Anatomy "complete_lattice_infimum_greatest_lower_bound" MK_Impredicative [] proofCompleteLatticeInfimumGreatestLowerBound,
       translateExprV2ToV1Anatomy "monotone_operator_post_fixed_point_closure" NBG_Predicative [] proofMonotoneOperatorPostFixedPointClosure,
       translateExprV2ToV1Anatomy "well_founded_inductive_heredity_step" MK_Impredicative [] proofWellFoundedInductiveHeredityStep,
-      translateExprV2ToV1Anatomy "dunaev_pair_equivalence_quotient_canonical_map" NBG_Predicative [] proofDunaevPairEquivalenceQuotientCanonicalMap
+      translateExprV2ToV1Anatomy "dunaev_pair_equivalence_quotient_canonical_map" NBG_Predicative [] proofDunaevPairEquivalenceQuotientCanonicalMap,
+      translateExprV2ToV1Anatomy "heyting_implication_modus_ponens_internal" NBG_Predicative [] proofHeytingImplicationModusPonensInternal,
+      translateExprV2ToV1Anatomy "heyting_implication_exportation_witness" NBG_Predicative [] proofHeytingImplicationExportationWitness,
+      translateExprV2ToV1Anatomy "heyting_implication_importation_witness" NBG_Predicative [] proofHeytingImplicationImportationWitness,
+      translateExprV2ToV1Anatomy "dunaev_pair_lexicographic_order_first_branch" NBG_Predicative [] proofDunaevPairLexicographicOrderFirstBranch,
+      translateExprV2ToV1Anatomy "dunaev_pair_lexicographic_order_second_branch" NBG_Predicative [] proofDunaevPairLexicographicOrderSecondBranch
     ]
 
   (* ========================================================================= *)

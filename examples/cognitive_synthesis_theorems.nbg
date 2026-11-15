@@ -935,6 +935,66 @@ theorem wf_inductive_heredity :
                 ((forall (Y : Class). ([Y, x]_D in R -> Y in Pred)) -> x in Pred)) =>
           (snd(h) fst(h));
 
+(* 69. Heyting Implication Exportation (Currying) Witness *)
+theorem heyting_export_witness :
+  forall (x : Class). forall (A : Class). forall (B : Class). forall (C : Class).
+    (((x in A /\ x in B) -> x in C) ->
+     (x in A -> (x in B -> x in C)))
+=
+  Lam (x : Class) =>
+    Lam (A : Class) =>
+      Lam (B : Class) =>
+        Lam (C : Class) =>
+          fn (h : (x in A /\ x in B) -> x in C) =>
+            fn (hxA : x in A) =>
+              fn (hxB : x in B) =>
+                (h (pair(hxA, hxB)));
+
+(* 70. Heyting Implication Importation (Uncurrying) Witness *)
+theorem heyting_import_witness :
+  forall (x : Class). forall (A : Class). forall (B : Class). forall (C : Class).
+    ((x in A -> (x in B -> x in C)) ->
+     ((x in A /\ x in B) -> x in C))
+=
+  Lam (x : Class) =>
+    Lam (A : Class) =>
+      Lam (B : Class) =>
+        Lam (C : Class) =>
+          fn (h : x in A -> (x in B -> x in C)) =>
+            fn (hAB : x in A /\ x in B) =>
+              ((h fst(hAB)) snd(hAB));
+
+(* 71. Dunaev Pair Lexicographic Order First Coordinate Branch Introduction *)
+theorem dunaev_lex_first_branch :
+  forall (LtA : Class). forall (LtB : Class). forall (x1 : Class). forall (x2 : Class). forall (y1 : Class). forall (y2 : Class).
+    ([x1, x2]_D in LtA ->
+     (([x1, x2]_D in LtA) \/ (x1 = x2 /\ [y1, y2]_D in LtB)))
+=
+  Lam (LtA : Class) =>
+    Lam (LtB : Class) =>
+      Lam (x1 : Class) =>
+        Lam (x2 : Class) =>
+          Lam (y1 : Class) =>
+            Lam (y2 : Class) =>
+              fn (hLtX : [x1, x2]_D in LtA) =>
+                inl(hLtX, (x1 = x2 /\ [y1, y2]_D in LtB));
+
+(* 72. Dunaev Pair Lexicographic Order Second Coordinate Branch Introduction *)
+theorem dunaev_lex_second_branch :
+  forall (LtA : Class). forall (LtB : Class). forall (x1 : Class). forall (x2 : Class). forall (y1 : Class). forall (y2 : Class).
+    ((x1 = x2 /\ [y1, y2]_D in LtB) ->
+     (([x1, x2]_D in LtA) \/ (x1 = x2 /\ [y1, y2]_D in LtB)))
+=
+  Lam (LtA : Class) =>
+    Lam (LtB : Class) =>
+      Lam (x1 : Class) =>
+        Lam (x2 : Class) =>
+          Lam (y1 : Class) =>
+            Lam (y2 : Class) =>
+              fn (hR : x1 = x2 /\ [y1, y2]_D in LtB) =>
+                inr(hR, [x1, x2]_D in LtA);
+
+
 
 
 

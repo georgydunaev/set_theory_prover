@@ -1,7 +1,7 @@
 {
   "scanned_files": 123,
-  "total_top_level_bindings": 2526,
-  "total_theorem_bindings": 514,
+  "total_top_level_bindings": 2536,
+  "total_theorem_bindings": 524,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -2349,78 +2349,113 @@
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
+      "name": "proofHeytingImplicationModusPonensInternal",
+      "line": 2551,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofHeytingImplicationExportationWitness",
+      "line": 2572,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofHeytingImplicationImportationWitness",
+      "line": 2592,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofDunaevPairLexicographicOrderFirstBranch",
+      "line": 2611,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofDunaevPairLexicographicOrderSecondBranch",
+      "line": 2631,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
       "name": "proofDefTransitiveClass",
-      "line": 3043,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofDefHereditaryClass",
-      "line": 3051,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofDefPowerfulClass",
-      "line": 3065,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofDefPairfulClass",
-      "line": 3075,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofDefTightClass",
-      "line": 3089,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofDefGrothendieckUniverse",
-      "line": 3104,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofUnivIsTransitive",
-      "line": 3129,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofUnivIsPowerful",
       "line": 3148,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
+      "name": "proofDefHereditaryClass",
+      "line": 3156,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofDefPowerfulClass",
+      "line": 3170,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofDefPairfulClass",
+      "line": 3180,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofDefTightClass",
+      "line": 3194,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofDefGrothendieckUniverse",
+      "line": 3209,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofUnivIsTransitive",
+      "line": 3234,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofUnivIsPowerful",
+      "line": 3253,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
       "name": "proofUnivIsPairful",
-      "line": 3165,
+      "line": 3270,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofOmegaInUniv",
-      "line": 3185,
+      "line": 3290,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUniversalClassIsUniverse",
-      "line": 3197,
+      "line": 3302,
       "is_theorem": true
     },
     {
@@ -3604,6 +3639,41 @@
       "structure": "VerifiedTheorems",
       "name": "thm_165_dunaev_pair_equivalence_quotient_canonical_map",
       "line": 4592,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_166_heyting_implication_modus_ponens_internal",
+      "line": 4635,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_167_heyting_implication_exportation_witness",
+      "line": 4673,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_168_heyting_implication_importation_witness",
+      "line": 4710,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_169_dunaev_pair_lexicographic_order_first_branch",
+      "line": 4746,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_170_dunaev_pair_lexicographic_order_second_branch",
+      "line": 4791,
       "is_theorem": true
     }
   ]

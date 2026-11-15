@@ -4628,7 +4628,208 @@ struct
                 end)))))
   }
 
-  (* Complete Table of All 165 Theorem Records *)
+  (* 166. Heyting Implication Internal Modus Ponens Step:
+          forall x A B C.
+            ((x in A /\ (x in A -> x in B)) /\ (x in B -> x in C)) ->
+            (x in A /\ x in C) *)
+  val thm_166_heyting_implication_modus_ponens_internal : TheoremRecord = {
+    id = 166,
+    name = "thm_heyting_implication_modus_ponens_internal",
+    statement =
+      Forall "x" TClass (
+        Forall "A" TClass (
+          Forall "B" TClass (
+            Forall "C" TClass (
+              let
+                val xA = In (Var "x") (Var "A")
+                val xB = In (Var "x") (Var "B")
+                val xC = In (Var "x") (Var "C")
+              in
+                Impl (And (And xA (Impl xA xB)) (Impl xB xC))
+                     (And xA xC)
+              end)))),
+    proofProgram =
+      Lam ("x", TClass,
+        Lam ("A", TClass,
+          Lam ("B", TClass,
+            Lam ("C", TClass,
+              let
+                val xA = In (Var "x") (Var "A")
+                val xB = In (Var "x") (Var "B")
+                val xC = In (Var "x") (Var "C")
+              in
+                Lam ("h", And (And xA (Impl xA xB)) (Impl xB xC),
+                  Pair (
+                    Fst (Fst (Var "h")),
+                    App (Snd (Var "h"),
+                         App (Snd (Fst (Var "h")), Fst (Fst (Var "h"))))))
+              end))))
+  }
+
+  (* 167. Heyting Implication Exportation (Currying) Witness:
+          forall x A B C.
+            ((x in A /\ x in B) -> x in C) ->
+            (x in A -> (x in B -> x in C)) *)
+  val thm_167_heyting_implication_exportation_witness : TheoremRecord = {
+    id = 167,
+    name = "thm_heyting_implication_exportation_witness",
+    statement =
+      Forall "x" TClass (
+        Forall "A" TClass (
+          Forall "B" TClass (
+            Forall "C" TClass (
+              let
+                val xA = In (Var "x") (Var "A")
+                val xB = In (Var "x") (Var "B")
+                val xC = In (Var "x") (Var "C")
+              in
+                Impl (Impl (And xA xB) xC)
+                     (Impl xA (Impl xB xC))
+              end)))),
+    proofProgram =
+      Lam ("x", TClass,
+        Lam ("A", TClass,
+          Lam ("B", TClass,
+            Lam ("C", TClass,
+              let
+                val xA = In (Var "x") (Var "A")
+                val xB = In (Var "x") (Var "B")
+                val xC = In (Var "x") (Var "C")
+              in
+                Lam ("h", Impl (And xA xB) xC,
+                  Lam ("hxA", xA,
+                    Lam ("hxB", xB,
+                      App (Var "h", Pair (Var "hxA", Var "hxB")))))
+              end))))
+  }
+
+  (* 168. Heyting Implication Importation (Uncurrying) Witness:
+          forall x A B C.
+            (x in A -> (x in B -> x in C)) ->
+            ((x in A /\ x in B) -> x in C) *)
+  val thm_168_heyting_implication_importation_witness : TheoremRecord = {
+    id = 168,
+    name = "thm_heyting_implication_importation_witness",
+    statement =
+      Forall "x" TClass (
+        Forall "A" TClass (
+          Forall "B" TClass (
+            Forall "C" TClass (
+              let
+                val xA = In (Var "x") (Var "A")
+                val xB = In (Var "x") (Var "B")
+                val xC = In (Var "x") (Var "C")
+              in
+                Impl (Impl xA (Impl xB xC))
+                     (Impl (And xA xB) xC)
+              end)))),
+    proofProgram =
+      Lam ("x", TClass,
+        Lam ("A", TClass,
+          Lam ("B", TClass,
+            Lam ("C", TClass,
+              let
+                val xA = In (Var "x") (Var "A")
+                val xB = In (Var "x") (Var "B")
+                val xC = In (Var "x") (Var "C")
+              in
+                Lam ("h", Impl xA (Impl xB xC),
+                  Lam ("hAB", And xA xB,
+                    App (App (Var "h", Fst (Var "hAB")), Snd (Var "hAB"))))
+              end))))
+  }
+
+  (* 169. Dunaev Pair Lexicographic Order First Coordinate Branch Introduction:
+          forall LtA LtB x1 x2 y1 y2.
+            [x1, x2]_D in LtA ->
+            (([x1, x2]_D in LtA) \/ (x1 = x2 /\ [y1, y2]_D in LtB)) *)
+  val thm_169_dunaev_pair_lexicographic_order_first_branch : TheoremRecord = {
+    id = 169,
+    name = "thm_dunaev_pair_lexicographic_order_first_branch",
+    statement =
+      Forall "LtA" TClass (
+        Forall "LtB" TClass (
+          Forall "x1" TClass (
+            Forall "x2" TClass (
+              Forall "y1" TClass (
+                Forall "y2" TClass (
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val ltX = In (dp (Var "x1") (Var "x2")) (Var "LtA")
+                    val eqX = Eq (Var "x1") (Var "x2")
+                    val ltY = In (dp (Var "y1") (Var "y2")) (Var "LtB")
+                    val rBranch = And eqX ltY
+                  in
+                    Impl ltX (Or ltX rBranch)
+                  end)))))),
+    proofProgram =
+      Lam ("LtA", TClass,
+        Lam ("LtB", TClass,
+          Lam ("x1", TClass,
+            Lam ("x2", TClass,
+              Lam ("y1", TClass,
+                Lam ("y2", TClass,
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val ltX = In (dp (Var "x1") (Var "x2")) (Var "LtA")
+                    val eqX = Eq (Var "x1") (Var "x2")
+                    val ltY = In (dp (Var "y1") (Var "y2")) (Var "LtB")
+                    val rBranch = And eqX ltY
+                  in
+                    Lam ("hLtX", ltX,
+                      Lam ("C", TProp,
+                        Lam ("fL", Impl ltX (Var "C"),
+                          Lam ("fR", Impl rBranch (Var "C"),
+                            App (Var "fL", Var "hLtX")))))
+                  end))))))
+  }
+
+  (* 170. Dunaev Pair Lexicographic Order Second Coordinate Branch Introduction:
+          forall LtA LtB x1 x2 y1 y2.
+            (x1 = x2 /\ [y1, y2]_D in LtB) ->
+            (([x1, x2]_D in LtA) \/ (x1 = x2 /\ [y1, y2]_D in LtB)) *)
+  val thm_170_dunaev_pair_lexicographic_order_second_branch : TheoremRecord = {
+    id = 170,
+    name = "thm_dunaev_pair_lexicographic_order_second_branch",
+    statement =
+      Forall "LtA" TClass (
+        Forall "LtB" TClass (
+          Forall "x1" TClass (
+            Forall "x2" TClass (
+              Forall "y1" TClass (
+                Forall "y2" TClass (
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val ltX = In (dp (Var "x1") (Var "x2")) (Var "LtA")
+                    val eqX = Eq (Var "x1") (Var "x2")
+                    val ltY = In (dp (Var "y1") (Var "y2")) (Var "LtB")
+                    val rBranch = And eqX ltY
+                  in
+                    Impl rBranch (Or ltX rBranch)
+                  end)))))),
+    proofProgram =
+      Lam ("LtA", TClass,
+        Lam ("LtB", TClass,
+          Lam ("x1", TClass,
+            Lam ("x2", TClass,
+              Lam ("y1", TClass,
+                Lam ("y2", TClass,
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val ltX = In (dp (Var "x1") (Var "x2")) (Var "LtA")
+                    val eqX = Eq (Var "x1") (Var "x2")
+                    val ltY = In (dp (Var "y1") (Var "y2")) (Var "LtB")
+                    val rBranch = And eqX ltY
+                  in
+                    Lam ("hR", rBranch,
+                      Lam ("C", TProp,
+                        Lam ("fL", Impl ltX (Var "C"),
+                          Lam ("fR", Impl rBranch (Var "C"),
+                            App (Var "fR", Var "hR")))))
+                  end))))))
+  }
+
+  (* Complete Table of All 170 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -4794,7 +4995,12 @@ struct
     thm_162_complete_lattice_infimum_greatest_lower_bound,
     thm_163_monotone_operator_post_fixed_point_closure,
     thm_164_well_founded_inductive_heredity_step,
-    thm_165_dunaev_pair_equivalence_quotient_canonical_map
+    thm_165_dunaev_pair_equivalence_quotient_canonical_map,
+    thm_166_heyting_implication_modus_ponens_internal,
+    thm_167_heyting_implication_exportation_witness,
+    thm_168_heyting_implication_importation_witness,
+    thm_169_dunaev_pair_lexicographic_order_first_branch,
+    thm_170_dunaev_pair_lexicographic_order_second_branch
   ]
 
   (* Verification Result Datatype *)
