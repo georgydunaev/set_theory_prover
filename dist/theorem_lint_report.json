@@ -1,7 +1,7 @@
 {
   "scanned_files": 123,
-  "total_top_level_bindings": 2566,
-  "total_theorem_bindings": 554,
+  "total_top_level_bindings": 2576,
+  "total_theorem_bindings": 564,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -2489,78 +2489,113 @@
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
+      "name": "proofCoequalizerQuotientForkCommutativity",
+      "line": 2992,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofCoequalizerUniversalMediatingUniqueness",
+      "line": 3017,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofExponentialEvaluationBetaReductionStep",
+      "line": 3038,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofExponentialTransposeEtaUniquenessStep",
+      "line": 3061,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofSubobjectClassifierCharacteristicPullbackIff",
+      "line": 3085,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
       "name": "proofDefTransitiveClass",
-      "line": 3503,
+      "line": 3620,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefHereditaryClass",
-      "line": 3511,
+      "line": 3628,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefPowerfulClass",
-      "line": 3525,
+      "line": 3642,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefPairfulClass",
-      "line": 3535,
+      "line": 3652,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefTightClass",
-      "line": 3549,
+      "line": 3666,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefGrothendieckUniverse",
-      "line": 3564,
+      "line": 3681,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUnivIsTransitive",
-      "line": 3589,
+      "line": 3706,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUnivIsPowerful",
-      "line": 3608,
+      "line": 3725,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUnivIsPairful",
-      "line": 3625,
+      "line": 3742,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofOmegaInUniv",
-      "line": 3645,
+      "line": 3762,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUniversalClassIsUniverse",
-      "line": 3657,
+      "line": 3774,
       "is_theorem": true
     },
     {
@@ -3884,6 +3919,41 @@
       "structure": "VerifiedTheorems",
       "name": "thm_185_pushout_cocone_glueing_compatibility",
       "line": 5450,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_186_coequalizer_quotient_fork_commutativity",
+      "line": 5497,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_187_coequalizer_universal_mediating_uniqueness",
+      "line": 5545,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_188_exponential_evaluation_beta_reduction_step",
+      "line": 5586,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_189_exponential_transpose_eta_uniqueness_step",
+      "line": 5630,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_190_subobject_classifier_characteristic_pullback_iff",
+      "line": 5676,
       "is_theorem": true
     }
   ]

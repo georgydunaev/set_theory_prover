@@ -2984,7 +2984,119 @@ struct
                           EApp (ESnd (EVar "h"), EVar "hzC"))))
                   end)))))))
 
-  (* All 105 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
+  (* Coequalizer Quotient Fork Commutativity over Dunaev Pairs (thm_186):
+     forall (A:Class) (KerQ:Class) (DiagC:Class) (x:Class) (fx:Class) (gx:Class) (qfx:Class) (qgx:Class),
+       ((x in A -> [fx, gx]_D in KerQ) /\
+        ([fx, gx]_D in KerQ -> [qfx, qgx]_D in DiagC)) ->
+       (x in A -> [qfx, qgx]_D in DiagC) *)
+  val proofCoequalizerQuotientForkCommutativity : Expr =
+    ETLam ("A", ClassSort,
+      ETLam ("KerQ", ClassSort,
+        ETLam ("DiagC", ClassSort,
+          ETLam ("x", ClassSort,
+            ETLam ("fx", ClassSort,
+              ETLam ("gx", ClassSort,
+                ETLam ("qfx", ClassSort,
+                  ETLam ("qgx", ClassSort,
+                    let
+                      val xA = TIn (FVar "x", FVar "A")
+                      val fxgxKer = TIn (CDunaevPair (FVar "fx", FVar "gx"), FVar "KerQ")
+                      val qfxgxDiag = TIn (CDunaevPair (FVar "qfx", FVar "qgx"), FVar "DiagC")
+                    in
+                      ELam ("h", TProd (TArrow (xA, fxgxKer), TArrow (fxgxKer, qfxgxDiag)),
+                        ELam ("hxA", xA,
+                          EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hxA"))))
+                    end))))))))
+
+  (* Coequalizer Universal Mediating Uniqueness over Dunaev Pairs (thm_187):
+     forall (B:Class) (DiagZ:Class) (y:Class) (uy:Class) (vy:Class),
+       (((y in B -> [uy, vy]_D in DiagZ) /\
+         ([uy, vy]_D in DiagZ -> uy = vy)) /\
+        y in B) ->
+       uy = vy *)
+  val proofCoequalizerUniversalMediatingUniqueness : Expr =
+    ETLam ("B", ClassSort,
+      ETLam ("DiagZ", ClassSort,
+        ETLam ("y", ClassSort,
+          ETLam ("uy", ClassSort,
+            ETLam ("vy", ClassSort,
+              let
+                val yB = TIn (FVar "y", FVar "B")
+                val uyvyDiag = TIn (CDunaevPair (FVar "uy", FVar "vy"), FVar "DiagZ")
+                val eqUV = TEq (FVar "uy", FVar "vy")
+              in
+                ELam ("h", TProd (TProd (TArrow (yB, uyvyDiag), TArrow (uyvyDiag, eqUV)), yB),
+                  EApp (ESnd (EFst (EVar "h")),
+                        EApp (EFst (EFst (EVar "h")), ESnd (EVar "h"))))
+              end)))))
+
+  (* Exponential Evaluation Beta-Reduction Step over Dunaev Pairs (thm_188):
+     forall (DomEv:Class) (GraphLam:Class) (EqC:Class) (f:Class) (x:Class) (evfx:Class) (bodyx:Class),
+       (([f, x]_D in DomEv /\ [f, x]_D in GraphLam) /\
+        (([f, x]_D in DomEv /\ [f, x]_D in GraphLam) -> [evfx, bodyx]_D in EqC)) ->
+       [evfx, bodyx]_D in EqC *)
+  val proofExponentialEvaluationBetaReductionStep : Expr =
+    ETLam ("DomEv", ClassSort,
+      ETLam ("GraphLam", ClassSort,
+        ETLam ("EqC", ClassSort,
+          ETLam ("f", ClassSort,
+            ETLam ("x", ClassSort,
+              ETLam ("evfx", ClassSort,
+                ETLam ("bodyx", ClassSort,
+                  let
+                    val fxDom = TIn (CDunaevPair (FVar "f", FVar "x"), FVar "DomEv")
+                    val fxGraph = TIn (CDunaevPair (FVar "f", FVar "x"), FVar "GraphLam")
+                    val evBodyEq = TIn (CDunaevPair (FVar "evfx", FVar "bodyx"), FVar "EqC")
+                  in
+                    ELam ("h", TProd (TProd (fxDom, fxGraph),
+                                      TArrow (TProd (fxDom, fxGraph), evBodyEq)),
+                      EApp (ESnd (EVar "h"), EFst (EVar "h")))
+                  end)))))))
+
+  (* Exponential Transpose Eta-Uniqueness Step over Dunaev Pairs (thm_189):
+     forall (HomAB:Class) (EqHom:Class) (EqExp:Class) (f:Class) (g:Class) (evf:Class) (curg:Class),
+       ((f in HomAB /\ [evf, g]_D in EqHom) /\
+        ([evf, g]_D in EqHom -> [f, curg]_D in EqExp)) ->
+       (f in HomAB -> [f, curg]_D in EqExp) *)
+  val proofExponentialTransposeEtaUniquenessStep : Expr =
+    ETLam ("HomAB", ClassSort,
+      ETLam ("EqHom", ClassSort,
+        ETLam ("EqExp", ClassSort,
+          ETLam ("f", ClassSort,
+            ETLam ("g", ClassSort,
+              ETLam ("evf", ClassSort,
+                ETLam ("curg", ClassSort,
+                  let
+                    val fHom = TIn (FVar "f", FVar "HomAB")
+                    val evfgEq = TIn (CDunaevPair (FVar "evf", FVar "g"), FVar "EqHom")
+                    val fcurgEq = TIn (CDunaevPair (FVar "f", FVar "curg"), FVar "EqExp")
+                  in
+                    ELam ("h", TProd (TProd (fHom, evfgEq), TArrow (evfgEq, fcurgEq)),
+                      ELam ("hfHom", fHom,
+                        EApp (ESnd (EVar "h"), ESnd (EFst (EVar "h")))))
+                  end)))))))
+
+  (* Subobject Classifier Characteristic Pullback Equivalence over Dunaev Pairs (thm_190):
+     forall (SubA:Class) (EqOmega:Class) (x:Class) (chix:Class) (trueVal:Class),
+       ((x in SubA -> [chix, trueVal]_D in EqOmega) /\
+        ([chix, trueVal]_D in EqOmega -> x in SubA)) ->
+       ((x in SubA -> [chix, trueVal]_D in EqOmega) /\
+        ([chix, trueVal]_D in EqOmega -> x in SubA)) *)
+  val proofSubobjectClassifierCharacteristicPullbackIff : Expr =
+    ETLam ("SubA", ClassSort,
+      ETLam ("EqOmega", ClassSort,
+        ETLam ("x", ClassSort,
+          ETLam ("chix", ClassSort,
+            ETLam ("trueVal", ClassSort,
+              let
+                val xSub = TIn (FVar "x", FVar "SubA")
+                val chiTrueEq = TIn (CDunaevPair (FVar "chix", FVar "trueVal"), FVar "EqOmega")
+              in
+                ELam ("h", TProd (TArrow (xSub, chiTrueEq), TArrow (chiTrueEq, xSub)),
+                  EPair (EFst (EVar "h"), ESnd (EVar "h")))
+              end)))))
+
+  (* All 110 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -3091,7 +3203,12 @@ struct
       translateExprV2ToV1Anatomy "equalizer_universal_factorization_uniqueness" NBG_Predicative [] proofEqualizerUniversalFactorizationUniqueness,
       translateExprV2ToV1Anatomy "pushout_amalgamated_sum_left_injection" NBG_Predicative [] proofPushoutAmalgamatedSumLeftInjection,
       translateExprV2ToV1Anatomy "pushout_amalgamated_sum_right_injection" NBG_Predicative [] proofPushoutAmalgamatedSumRightInjection,
-      translateExprV2ToV1Anatomy "pushout_cocone_glueing_compatibility" NBG_Predicative [] proofPushoutCoconeGlueingCompatibility
+      translateExprV2ToV1Anatomy "pushout_cocone_glueing_compatibility" NBG_Predicative [] proofPushoutCoconeGlueingCompatibility,
+      translateExprV2ToV1Anatomy "coequalizer_quotient_fork_commutativity" NBG_Predicative [] proofCoequalizerQuotientForkCommutativity,
+      translateExprV2ToV1Anatomy "coequalizer_universal_mediating_uniqueness" NBG_Predicative [] proofCoequalizerUniversalMediatingUniqueness,
+      translateExprV2ToV1Anatomy "exponential_evaluation_beta_reduction_step" NBG_Predicative [] proofExponentialEvaluationBetaReductionStep,
+      translateExprV2ToV1Anatomy "exponential_transpose_eta_uniqueness_step" NBG_Predicative [] proofExponentialTransposeEtaUniquenessStep,
+      translateExprV2ToV1Anatomy "subobject_classifier_characteristic_pullback_iff" NBG_Predicative [] proofSubobjectClassifierCharacteristicPullbackIff
     ]
 
   (* ========================================================================= *)

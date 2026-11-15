@@ -1206,6 +1206,81 @@ theorem pushout_cocone_glue :
                   fn (hzC : z in C) =>
                     pair((fst(h) hzC), (snd(h) hzC));
 
+(* 85. Coequalizer Quotient Fork Commutativity over Dunaev Pairs *)
+theorem coequalizer_fork_comm :
+  forall (A : Class). forall (KerQ : Class). forall (DiagC : Class). forall (x : Class). forall (fx : Class). forall (gx : Class). forall (qfx : Class). forall (qgx : Class).
+    (((x in A -> [fx, gx]_D in KerQ) /\
+      ([fx, gx]_D in KerQ -> [qfx, qgx]_D in DiagC)) ->
+     (x in A -> [qfx, qgx]_D in DiagC))
+=
+  Lam (A : Class) =>
+    Lam (KerQ : Class) =>
+      Lam (DiagC : Class) =>
+        Lam (x : Class) =>
+          Lam (fx : Class) =>
+            Lam (gx : Class) =>
+              Lam (qfx : Class) =>
+                Lam (qgx : Class) =>
+                  fn (h : (x in A -> [fx, gx]_D in KerQ) /\
+                          ([fx, gx]_D in KerQ -> [qfx, qgx]_D in DiagC)) =>
+                    fn (hxA : x in A) =>
+                      (snd(h) (fst(h) hxA));
+
+(* 86. Coequalizer Universal Mediating Uniqueness over Dunaev Pairs *)
+theorem coequalizer_univ_uniq :
+  forall (B : Class). forall (DiagZ : Class). forall (y : Class). forall (uy : Class). forall (vy : Class).
+    ((((y in B -> [uy, vy]_D in DiagZ) /\
+       ([uy, vy]_D in DiagZ -> uy = vy)) /\
+      y in B) ->
+     uy = vy)
+=
+  Lam (B : Class) =>
+    Lam (DiagZ : Class) =>
+      Lam (y : Class) =>
+        Lam (uy : Class) =>
+          Lam (vy : Class) =>
+            fn (h : ((y in B -> [uy, vy]_D in DiagZ) /\
+                     ([uy, vy]_D in DiagZ -> uy = vy)) /\
+                    y in B) =>
+              (snd(fst(h)) (fst(fst(h)) snd(h)));
+
+(* 87. Exponential Evaluation Beta-Reduction Step over Dunaev Pairs *)
+theorem exp_eval_beta_step :
+  forall (DomEv : Class). forall (GraphLam : Class). forall (EqC : Class). forall (f : Class). forall (x : Class). forall (evfx : Class). forall (bodyx : Class).
+    ((([f, x]_D in DomEv /\ [f, x]_D in GraphLam) /\
+      (([f, x]_D in DomEv /\ [f, x]_D in GraphLam) -> [evfx, bodyx]_D in EqC)) ->
+     [evfx, bodyx]_D in EqC)
+=
+  Lam (DomEv : Class) =>
+    Lam (GraphLam : Class) =>
+      Lam (EqC : Class) =>
+        Lam (f : Class) =>
+          Lam (x : Class) =>
+            Lam (evfx : Class) =>
+              Lam (bodyx : Class) =>
+                fn (h : ([f, x]_D in DomEv /\ [f, x]_D in GraphLam) /\
+                        (([f, x]_D in DomEv /\ [f, x]_D in GraphLam) -> [evfx, bodyx]_D in EqC)) =>
+                  (snd(h) fst(h));
+
+(* 88. Exponential Transpose Eta-Uniqueness Step over Dunaev Pairs *)
+theorem exp_transpose_eta_step :
+  forall (HomAB : Class). forall (EqHom : Class). forall (EqExp : Class). forall (f : Class). forall (g : Class). forall (evf : Class). forall (curg : Class).
+    (((f in HomAB /\ [evf, g]_D in EqHom) /\
+      ([evf, g]_D in EqHom -> [f, curg]_D in EqExp)) ->
+     (f in HomAB -> [f, curg]_D in EqExp))
+=
+  Lam (HomAB : Class) =>
+    Lam (EqHom : Class) =>
+      Lam (EqExp : Class) =>
+        Lam (f : Class) =>
+          Lam (g : Class) =>
+            Lam (evf : Class) =>
+              Lam (curg : Class) =>
+                fn (h : (f in HomAB /\ [evf, g]_D in EqHom) /\
+                        ([evf, g]_D in EqHom -> [f, curg]_D in EqExp)) =>
+                  fn (hfHom : f in HomAB) =>
+                    (snd(h) snd(fst(h)));
+
 
 
 

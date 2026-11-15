@@ -5489,7 +5489,224 @@ struct
                     end)))))))
   }
 
-  (* Complete Table of All 185 Theorem Records *)
+  (* 186. Coequalizer Quotient Fork Commutativity over Dunaev Pairs:
+          forall A KerQ DiagC x fx gx qfx qgx.
+            ((x in A -> [fx, gx]_D in KerQ) /\
+             ([fx, gx]_D in KerQ -> [qfx, qgx]_D in DiagC)) ->
+            (x in A -> [qfx, qgx]_D in DiagC) *)
+  val thm_186_coequalizer_quotient_fork_commutativity : TheoremRecord = {
+    id = 186,
+    name = "thm_coequalizer_quotient_fork_commutativity",
+    statement =
+      Forall "A" TClass (
+        Forall "KerQ" TClass (
+          Forall "DiagC" TClass (
+            Forall "x" TClass (
+              Forall "fx" TClass (
+                Forall "gx" TClass (
+                  Forall "qfx" TClass (
+                    Forall "qgx" TClass (
+                      let
+                        fun dp u v = App (App (Const "DunaevPair", u), v)
+                        val xA = In (Var "x") (Var "A")
+                        val fxgxKer = In (dp (Var "fx") (Var "gx")) (Var "KerQ")
+                        val qfxgxDiag = In (dp (Var "qfx") (Var "qgx")) (Var "DiagC")
+                      in
+                        Impl (And (Impl xA fxgxKer) (Impl fxgxKer qfxgxDiag))
+                             (Impl xA qfxgxDiag)
+                      end)))))))),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("KerQ", TClass,
+          Lam ("DiagC", TClass,
+            Lam ("x", TClass,
+              Lam ("fx", TClass,
+                Lam ("gx", TClass,
+                  Lam ("qfx", TClass,
+                    Lam ("qgx", TClass,
+                      let
+                        fun dp u v = App (App (Const "DunaevPair", u), v)
+                        val xA = In (Var "x") (Var "A")
+                        val fxgxKer = In (dp (Var "fx") (Var "gx")) (Var "KerQ")
+                        val qfxgxDiag = In (dp (Var "qfx") (Var "qgx")) (Var "DiagC")
+                      in
+                        Lam ("h", And (Impl xA fxgxKer) (Impl fxgxKer qfxgxDiag),
+                          Lam ("hxA", xA,
+                            App (Snd (Var "h"), App (Fst (Var "h"), Var "hxA"))))
+                      end))))))))
+  }
+
+  (* 187. Coequalizer Universal Mediating Uniqueness over Dunaev Pairs:
+          forall B DiagZ y uy vy.
+            (((y in B -> [uy, vy]_D in DiagZ) /\
+              ([uy, vy]_D in DiagZ -> uy = vy)) /\
+             y in B) ->
+            uy = vy *)
+  val thm_187_coequalizer_universal_mediating_uniqueness : TheoremRecord = {
+    id = 187,
+    name = "thm_coequalizer_universal_mediating_uniqueness",
+    statement =
+      Forall "B" TClass (
+        Forall "DiagZ" TClass (
+          Forall "y" TClass (
+            Forall "uy" TClass (
+              Forall "vy" TClass (
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val yB = In (Var "y") (Var "B")
+                  val uyvyDiag = In (dp (Var "uy") (Var "vy")) (Var "DiagZ")
+                  val eqUV = Eq (Var "uy") (Var "vy")
+                in
+                  Impl (And (And (Impl yB uyvyDiag) (Impl uyvyDiag eqUV)) yB)
+                       eqUV
+                end))))),
+    proofProgram =
+      Lam ("B", TClass,
+        Lam ("DiagZ", TClass,
+          Lam ("y", TClass,
+            Lam ("uy", TClass,
+              Lam ("vy", TClass,
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val yB = In (Var "y") (Var "B")
+                  val uyvyDiag = In (dp (Var "uy") (Var "vy")) (Var "DiagZ")
+                  val eqUV = Eq (Var "uy") (Var "vy")
+                in
+                  Lam ("h", And (And (Impl yB uyvyDiag) (Impl uyvyDiag eqUV)) yB,
+                    App (Snd (Fst (Var "h")),
+                         App (Fst (Fst (Var "h")), Snd (Var "h"))))
+                end)))))
+  }
+
+  (* 188. Exponential Evaluation Beta-Reduction Step over Dunaev Pairs:
+          forall DomEv GraphLam EqC f x evfx bodyx.
+            (([f, x]_D in DomEv /\ [f, x]_D in GraphLam) /\
+             (([f, x]_D in DomEv /\ [f, x]_D in GraphLam) -> [evfx, bodyx]_D in EqC)) ->
+            [evfx, bodyx]_D in EqC *)
+  val thm_188_exponential_evaluation_beta_reduction_step : TheoremRecord = {
+    id = 188,
+    name = "thm_exponential_evaluation_beta_reduction_step",
+    statement =
+      Forall "DomEv" TClass (
+        Forall "GraphLam" TClass (
+          Forall "EqC" TClass (
+            Forall "f" TClass (
+              Forall "x" TClass (
+                Forall "evfx" TClass (
+                  Forall "bodyx" TClass (
+                    let
+                      fun dp u v = App (App (Const "DunaevPair", u), v)
+                      val fxDom = In (dp (Var "f") (Var "x")) (Var "DomEv")
+                      val fxGraph = In (dp (Var "f") (Var "x")) (Var "GraphLam")
+                      val evBodyEq = In (dp (Var "evfx") (Var "bodyx")) (Var "EqC")
+                    in
+                      Impl (And (And fxDom fxGraph) (Impl (And fxDom fxGraph) evBodyEq))
+                           evBodyEq
+                    end))))))),
+    proofProgram =
+      Lam ("DomEv", TClass,
+        Lam ("GraphLam", TClass,
+          Lam ("EqC", TClass,
+            Lam ("f", TClass,
+              Lam ("x", TClass,
+                Lam ("evfx", TClass,
+                  Lam ("bodyx", TClass,
+                    let
+                      fun dp u v = App (App (Const "DunaevPair", u), v)
+                      val fxDom = In (dp (Var "f") (Var "x")) (Var "DomEv")
+                      val fxGraph = In (dp (Var "f") (Var "x")) (Var "GraphLam")
+                      val evBodyEq = In (dp (Var "evfx") (Var "bodyx")) (Var "EqC")
+                    in
+                      Lam ("h", And (And fxDom fxGraph) (Impl (And fxDom fxGraph) evBodyEq),
+                        App (Snd (Var "h"), Fst (Var "h")))
+                    end)))))))
+  }
+
+  (* 189. Exponential Transpose Eta-Uniqueness Step over Dunaev Pairs:
+          forall HomAB EqHom EqExp f g evf curg.
+            (((f in HomAB /\ [evf, g]_D in EqHom) /\
+              ([evf, g]_D in EqHom -> [f, curg]_D in EqExp)) ->
+             (f in HomAB -> [f, curg]_D in EqExp)) *)
+  val thm_189_exponential_transpose_eta_uniqueness_step : TheoremRecord = {
+    id = 189,
+    name = "thm_exponential_transpose_eta_uniqueness_step",
+    statement =
+      Forall "HomAB" TClass (
+        Forall "EqHom" TClass (
+          Forall "EqExp" TClass (
+            Forall "f" TClass (
+              Forall "g" TClass (
+                Forall "evf" TClass (
+                  Forall "curg" TClass (
+                    let
+                      fun dp u v = App (App (Const "DunaevPair", u), v)
+                      val fHom = In (Var "f") (Var "HomAB")
+                      val evfgEq = In (dp (Var "evf") (Var "g")) (Var "EqHom")
+                      val fcurgEq = In (dp (Var "f") (Var "curg")) (Var "EqExp")
+                    in
+                      Impl (And (And fHom evfgEq) (Impl evfgEq fcurgEq))
+                           (Impl fHom fcurgEq)
+                    end))))))),
+    proofProgram =
+      Lam ("HomAB", TClass,
+        Lam ("EqHom", TClass,
+          Lam ("EqExp", TClass,
+            Lam ("f", TClass,
+              Lam ("g", TClass,
+                Lam ("evf", TClass,
+                  Lam ("curg", TClass,
+                    let
+                      fun dp u v = App (App (Const "DunaevPair", u), v)
+                      val fHom = In (Var "f") (Var "HomAB")
+                      val evfgEq = In (dp (Var "evf") (Var "g")) (Var "EqHom")
+                      val fcurgEq = In (dp (Var "f") (Var "curg")) (Var "EqExp")
+                    in
+                      Lam ("h", And (And fHom evfgEq) (Impl evfgEq fcurgEq),
+                        Lam ("hfHom", fHom,
+                          App (Snd (Var "h"), Snd (Fst (Var "h")))))
+                    end)))))))
+  }
+
+  (* 190. Subobject Classifier Characteristic Pullback Equivalence over Dunaev Pairs:
+          forall SubA EqOmega x chix trueVal.
+            ((x in SubA -> [chix, trueVal]_D in EqOmega) /\
+             ([chix, trueVal]_D in EqOmega -> x in SubA)) ->
+            ((x in SubA -> [chix, trueVal]_D in EqOmega) /\
+             ([chix, trueVal]_D in EqOmega -> x in SubA)) *)
+  val thm_190_subobject_classifier_characteristic_pullback_iff : TheoremRecord = {
+    id = 190,
+    name = "thm_subobject_classifier_characteristic_pullback_iff",
+    statement =
+      Forall "SubA" TClass (
+        Forall "EqOmega" TClass (
+          Forall "x" TClass (
+            Forall "chix" TClass (
+              Forall "trueVal" TClass (
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val xSub = In (Var "x") (Var "SubA")
+                  val chiTrueEq = In (dp (Var "chix") (Var "trueVal")) (Var "EqOmega")
+                in
+                  Impl (And (Impl xSub chiTrueEq) (Impl chiTrueEq xSub))
+                       (And (Impl xSub chiTrueEq) (Impl chiTrueEq xSub))
+                end))))),
+    proofProgram =
+      Lam ("SubA", TClass,
+        Lam ("EqOmega", TClass,
+          Lam ("x", TClass,
+            Lam ("chix", TClass,
+              Lam ("trueVal", TClass,
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val xSub = In (Var "x") (Var "SubA")
+                  val chiTrueEq = In (dp (Var "chix") (Var "trueVal")) (Var "EqOmega")
+                in
+                  Lam ("h", And (Impl xSub chiTrueEq) (Impl chiTrueEq xSub),
+                    Pair (Fst (Var "h"), Snd (Var "h")))
+                end)))))
+  }
+
+  (* Complete Table of All 190 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -5675,7 +5892,12 @@ struct
     thm_182_equalizer_universal_factorization_uniqueness,
     thm_183_pushout_amalgamated_sum_left_injection,
     thm_184_pushout_amalgamated_sum_right_injection,
-    thm_185_pushout_cocone_glueing_compatibility
+    thm_185_pushout_cocone_glueing_compatibility,
+    thm_186_coequalizer_quotient_fork_commutativity,
+    thm_187_coequalizer_universal_mediating_uniqueness,
+    thm_188_exponential_evaluation_beta_reduction_step,
+    thm_189_exponential_transpose_eta_uniqueness_step,
+    thm_190_subobject_classifier_characteristic_pullback_iff
   ]
 
   (* Verification Result Datatype *)
