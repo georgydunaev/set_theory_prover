@@ -1,7 +1,7 @@
 {
   "scanned_files": 123,
-  "total_top_level_bindings": 2546,
-  "total_theorem_bindings": 534,
+  "total_top_level_bindings": 2556,
+  "total_theorem_bindings": 544,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -2419,78 +2419,113 @@
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
+      "name": "proofBooleanAlgebraComplementUniquenessForward",
+      "line": 2762,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofBooleanAlgebraComplementUniquenessBackward",
+      "line": 2785,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofDunaevPairPullbackFiberProductProjectionLeft",
+      "line": 2807,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofDunaevPairPullbackFiberProductProjectionRight",
+      "line": 2828,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofDunaevPairPullbackUniversalMediatingPair",
+      "line": 2850,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
       "name": "proofDefTransitiveClass",
-      "line": 3263,
+      "line": 3386,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefHereditaryClass",
-      "line": 3271,
+      "line": 3394,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefPowerfulClass",
-      "line": 3285,
+      "line": 3408,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefPairfulClass",
-      "line": 3295,
+      "line": 3418,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefTightClass",
-      "line": 3309,
+      "line": 3432,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefGrothendieckUniverse",
-      "line": 3324,
+      "line": 3447,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUnivIsTransitive",
-      "line": 3349,
+      "line": 3472,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUnivIsPowerful",
-      "line": 3368,
+      "line": 3491,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUnivIsPairful",
-      "line": 3385,
+      "line": 3508,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofOmegaInUniv",
-      "line": 3405,
+      "line": 3528,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUniversalClassIsUniverse",
-      "line": 3417,
+      "line": 3540,
       "is_theorem": true
     },
     {
@@ -3744,6 +3779,41 @@
       "structure": "VerifiedTheorems",
       "name": "thm_175_cofinal_subclass_transitivity_witness",
       "line": 5011,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_176_boolean_algebra_complement_uniqueness_forward",
+      "line": 5055,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_177_boolean_algebra_complement_uniqueness_backward",
+      "line": 5098,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_178_dunaev_pair_pullback_fiber_product_projection_left",
+      "line": 5140,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_179_dunaev_pair_pullback_fiber_product_projection_right",
+      "line": 5183,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_180_dunaev_pair_pullback_universal_mediating_pair",
+      "line": 5227,
       "is_theorem": true
     }
   ]

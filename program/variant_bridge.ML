@@ -2754,7 +2754,125 @@ struct
                   EApp (ESnd (EVar "h"), EFst (EVar "h")))
               end)))))
 
-  (* All 95 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
+  (* Boolean Algebra Complement Uniqueness Forward Transfer (thm_176):
+     forall (x:Class) (A:Class) (B1:Class) (B2:Class),
+       ((x in B1 -> (x in A \/ x in B2)) /\
+        ((x in B1 /\ x in A) -> Bot)) ->
+       (x in B1 -> x in B2) *)
+  val proofBooleanAlgebraComplementUniquenessForward : Expr =
+    ETLam ("x", ClassSort,
+      ETLam ("A", ClassSort,
+        ETLam ("B1", ClassSort,
+          ETLam ("B2", ClassSort,
+            let
+              val xA = TIn (FVar "x", FVar "A")
+              val xB1 = TIn (FVar "x", FVar "B1")
+              val xB2 = TIn (FVar "x", FVar "B2")
+            in
+              ELam ("h", TProd (TArrow (xB1, TSum (xA, xB2)),
+                                TArrow (TProd (xB1, xA), TBottom)),
+                ELam ("hxB1", xB1,
+                  ECase (EApp (EFst (EVar "h"), EVar "hxB1"),
+                    "hxA", EAbort (EApp (ESnd (EVar "h"), EPair (EVar "hxB1", EVar "hxA")), xB2),
+                    "hxB2", EVar "hxB2")))
+            end))))
+
+  (* Boolean Algebra Complement Uniqueness Backward Transfer (thm_177):
+     forall (x:Class) (A:Class) (B1:Class) (B2:Class),
+       ((x in B2 -> (x in A \/ x in B1)) /\
+        ((x in B2 /\ x in A) -> Bot)) ->
+       (x in B2 -> x in B1) *)
+  val proofBooleanAlgebraComplementUniquenessBackward : Expr =
+    ETLam ("x", ClassSort,
+      ETLam ("A", ClassSort,
+        ETLam ("B1", ClassSort,
+          ETLam ("B2", ClassSort,
+            let
+              val xA = TIn (FVar "x", FVar "A")
+              val xB1 = TIn (FVar "x", FVar "B1")
+              val xB2 = TIn (FVar "x", FVar "B2")
+            in
+              ELam ("h", TProd (TArrow (xB2, TSum (xA, xB1)),
+                                TArrow (TProd (xB2, xA), TBottom)),
+                ELam ("hxB2", xB2,
+                  ECase (EApp (EFst (EVar "h"), EVar "hxB2"),
+                    "hxA", EAbort (EApp (ESnd (EVar "h"), EPair (EVar "hxB2", EVar "hxA")), xB1),
+                    "hxB1", EVar "hxB1")))
+            end))))
+
+  (* Dunaev Pair Pullback Fiber Product Left Projection (thm_178):
+     forall (A:Class) (B:Class) (EqC:Class) (x:Class) (y:Class) (fx:Class) (gy:Class),
+       ((x in A /\ y in B) /\ [fx, gy]_D in EqC) ->
+       (x in A /\ [fx, gy]_D in EqC) *)
+  val proofDunaevPairPullbackFiberProductProjectionLeft : Expr =
+    ETLam ("A", ClassSort,
+      ETLam ("B", ClassSort,
+        ETLam ("EqC", ClassSort,
+          ETLam ("x", ClassSort,
+            ETLam ("y", ClassSort,
+              ETLam ("fx", ClassSort,
+                ETLam ("gy", ClassSort,
+                  let
+                    val xA = TIn (FVar "x", FVar "A")
+                    val yB = TIn (FVar "y", FVar "B")
+                    val eqFG = TIn (CDunaevPair (FVar "fx", FVar "gy"), FVar "EqC")
+                  in
+                    ELam ("h", TProd (TProd (xA, yB), eqFG),
+                      EPair (EFst (EFst (EVar "h")), ESnd (EVar "h")))
+                  end)))))))
+
+  (* Dunaev Pair Pullback Fiber Product Right Projection (thm_179):
+     forall (A:Class) (B:Class) (EqC:Class) (x:Class) (y:Class) (fx:Class) (gy:Class),
+       ((x in A /\ y in B) /\ [fx, gy]_D in EqC) ->
+       (y in B /\ [fx, gy]_D in EqC) *)
+  val proofDunaevPairPullbackFiberProductProjectionRight : Expr =
+    ETLam ("A", ClassSort,
+      ETLam ("B", ClassSort,
+        ETLam ("EqC", ClassSort,
+          ETLam ("x", ClassSort,
+            ETLam ("y", ClassSort,
+              ETLam ("fx", ClassSort,
+                ETLam ("gy", ClassSort,
+                  let
+                    val xA = TIn (FVar "x", FVar "A")
+                    val yB = TIn (FVar "y", FVar "B")
+                    val eqFG = TIn (CDunaevPair (FVar "fx", FVar "gy"), FVar "EqC")
+                  in
+                    ELam ("h", TProd (TProd (xA, yB), eqFG),
+                      EPair (ESnd (EFst (EVar "h")), ESnd (EVar "h")))
+                  end)))))))
+
+  (* Dunaev Pair Pullback Universal Mediating Pair Witness (thm_180):
+     forall (P:Class) (A:Class) (B:Class) (EqC:Class) (u:Class) (x:Class) (y:Class) (fx:Class) (gy:Class),
+       (((u in P -> x in A) /\ (u in P -> y in B)) /\
+        (u in P -> [fx, gy]_D in EqC)) ->
+       (u in P -> ((x in A /\ y in B) /\ [fx, gy]_D in EqC)) *)
+  val proofDunaevPairPullbackUniversalMediatingPair : Expr =
+    ETLam ("P", ClassSort,
+      ETLam ("A", ClassSort,
+        ETLam ("B", ClassSort,
+          ETLam ("EqC", ClassSort,
+            ETLam ("u", ClassSort,
+              ETLam ("x", ClassSort,
+                ETLam ("y", ClassSort,
+                  ETLam ("fx", ClassSort,
+                    ETLam ("gy", ClassSort,
+                      let
+                        val uP = TIn (FVar "u", FVar "P")
+                        val xA = TIn (FVar "x", FVar "A")
+                        val yB = TIn (FVar "y", FVar "B")
+                        val eqFG = TIn (CDunaevPair (FVar "fx", FVar "gy"), FVar "EqC")
+                      in
+                        ELam ("h", TProd (TProd (TArrow (uP, xA), TArrow (uP, yB)), TArrow (uP, eqFG)),
+                          ELam ("huP", uP,
+                            EPair (
+                              EPair (
+                                EApp (EFst (EFst (EVar "h")), EVar "huP"),
+                                EApp (ESnd (EFst (EVar "h")), EVar "huP")),
+                              EApp (ESnd (EVar "h"), EVar "huP"))))
+                      end)))))))))
+
+  (* All 100 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -2851,7 +2969,12 @@ struct
       translateExprV2ToV1Anatomy "directed_class_upper_bound_pair_witness" NBG_Predicative [] proofDirectedClassUpperBoundPairWitness,
       translateExprV2ToV1Anatomy "filtered_class_lower_bound_pair_witness" NBG_Predicative [] proofFilteredClassLowerBoundPairWitness,
       translateExprV2ToV1Anatomy "coinitial_subclass_transitivity_witness" NBG_Predicative [] proofCoinitialSubclassTransitivityWitness,
-      translateExprV2ToV1Anatomy "cofinal_subclass_transitivity_witness" NBG_Predicative [] proofCofinalSubclassTransitivityWitness
+      translateExprV2ToV1Anatomy "cofinal_subclass_transitivity_witness" NBG_Predicative [] proofCofinalSubclassTransitivityWitness,
+      translateExprV2ToV1Anatomy "boolean_algebra_complement_uniqueness_forward" NBG_Predicative [] proofBooleanAlgebraComplementUniquenessForward,
+      translateExprV2ToV1Anatomy "boolean_algebra_complement_uniqueness_backward" NBG_Predicative [] proofBooleanAlgebraComplementUniquenessBackward,
+      translateExprV2ToV1Anatomy "dunaev_pair_pullback_fiber_product_projection_left" NBG_Predicative [] proofDunaevPairPullbackFiberProductProjectionLeft,
+      translateExprV2ToV1Anatomy "dunaev_pair_pullback_fiber_product_projection_right" NBG_Predicative [] proofDunaevPairPullbackFiberProductProjectionRight,
+      translateExprV2ToV1Anatomy "dunaev_pair_pullback_universal_mediating_pair" NBG_Predicative [] proofDunaevPairPullbackUniversalMediatingPair
     ]
 
   (* ========================================================================= *)

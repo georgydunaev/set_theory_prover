@@ -1061,6 +1061,83 @@ theorem cofinal_trans_witness :
                     (([x, y]_D in Leq /\ [y, z]_D in Leq) -> (z in C2 /\ [x, z]_D in Leq))) =>
               (snd(h) fst(h));
 
+(* 77. Boolean Algebra Complement Uniqueness Forward Transfer *)
+theorem bool_compl_uniq_fwd :
+  forall (x : Class). forall (A : Class). forall (B1 : Class). forall (B2 : Class).
+    (((x in B1 -> (x in A \/ x in B2)) /\
+      ((x in B1 /\ x in A) -> Bot)) ->
+     (x in B1 -> x in B2))
+=
+  Lam (x : Class) =>
+    Lam (A : Class) =>
+      Lam (B1 : Class) =>
+        Lam (B2 : Class) =>
+          fn (h : (x in B1 -> (x in A \/ x in B2)) /\
+                  ((x in B1 /\ x in A) -> Bot)) =>
+            fn (hxB1 : x in B1) =>
+              case (fst(h) hxB1) of
+                inl hxA => abort((snd(h) (pair(hxB1, hxA))), x in B2)
+              | inr hxB2 => hxB2;
+
+(* 78. Boolean Algebra Complement Uniqueness Backward Transfer *)
+theorem bool_compl_uniq_bwd :
+  forall (x : Class). forall (A : Class). forall (B1 : Class). forall (B2 : Class).
+    (((x in B2 -> (x in A \/ x in B1)) /\
+      ((x in B2 /\ x in A) -> Bot)) ->
+     (x in B2 -> x in B1))
+=
+  Lam (x : Class) =>
+    Lam (A : Class) =>
+      Lam (B1 : Class) =>
+        Lam (B2 : Class) =>
+          fn (h : (x in B2 -> (x in A \/ x in B1)) /\
+                  ((x in B2 /\ x in A) -> Bot)) =>
+            fn (hxB2 : x in B2) =>
+              case (fst(h) hxB2) of
+                inl hxA => abort((snd(h) (pair(hxB2, hxA))), x in B1)
+              | inr hxB1 => hxB1;
+
+(* 79. Dunaev Pair Pullback Fiber Product Left Projection *)
+theorem pullback_fiber_proj_left :
+  forall (A : Class). forall (B : Class). forall (EqC : Class). forall (x : Class). forall (y : Class). forall (fx : Class). forall (gy : Class).
+    (((x in A /\ y in B) /\ [fx, gy]_D in EqC) ->
+     (x in A /\ [fx, gy]_D in EqC))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (EqC : Class) =>
+        Lam (x : Class) =>
+          Lam (y : Class) =>
+            Lam (fx : Class) =>
+              Lam (gy : Class) =>
+                fn (h : (x in A /\ y in B) /\ [fx, gy]_D in EqC) =>
+                  pair(fst(fst(h)), snd(h));
+
+(* 80. Dunaev Pair Pullback Universal Mediating Pair Witness *)
+theorem pullback_univ_mediating :
+  forall (Apex : Class). forall (A : Class). forall (B : Class). forall (EqC : Class). forall (u : Class). forall (x : Class). forall (y : Class). forall (fx : Class). forall (gy : Class).
+    ((((u in Apex -> x in A) /\ (u in Apex -> y in B)) /\
+      (u in Apex -> [fx, gy]_D in EqC)) ->
+     (u in Apex -> ((x in A /\ y in B) /\ [fx, gy]_D in EqC)))
+=
+  Lam (Apex : Class) =>
+    Lam (A : Class) =>
+      Lam (B : Class) =>
+        Lam (EqC : Class) =>
+          Lam (u : Class) =>
+            Lam (x : Class) =>
+              Lam (y : Class) =>
+                Lam (fx : Class) =>
+                  Lam (gy : Class) =>
+                    fn (h : ((u in Apex -> x in A) /\ (u in Apex -> y in B)) /\
+                            (u in Apex -> [fx, gy]_D in EqC)) =>
+                      fn (hu : u in Apex) =>
+                        pair(
+                          pair((fst(fst(h)) hu), (snd(fst(h)) hu)),
+                          (snd(h) hu)
+                        );
+
+
 
 
 

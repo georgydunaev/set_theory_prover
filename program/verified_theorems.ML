@@ -5047,7 +5047,234 @@ struct
                 end)))))
   }
 
-  (* Complete Table of All 175 Theorem Records *)
+  (* 176. Boolean Algebra Complement Uniqueness Forward Transfer:
+          forall x A B1 B2.
+            ((x in B1 -> (x in A \/ x in B2)) /\
+             ((x in B1 /\ x in A) -> False)) ->
+            (x in B1 -> x in B2) *)
+  val thm_176_boolean_algebra_complement_uniqueness_forward : TheoremRecord = {
+    id = 176,
+    name = "thm_boolean_algebra_complement_uniqueness_forward",
+    statement =
+      Forall "x" TClass (
+        Forall "A" TClass (
+          Forall "B1" TClass (
+            Forall "B2" TClass (
+              let
+                val xA = In (Var "x") (Var "A")
+                val xB1 = In (Var "x") (Var "B1")
+                val xB2 = In (Var "x") (Var "B2")
+              in
+                Impl (And (Impl xB1 (Or xA xB2))
+                          (Impl (And xB1 xA) (Const "False")))
+                     (Impl xB1 xB2)
+              end)))),
+    proofProgram =
+      Lam ("x", TClass,
+        Lam ("A", TClass,
+          Lam ("B1", TClass,
+            Lam ("B2", TClass,
+              let
+                val xA = In (Var "x") (Var "A")
+                val xB1 = In (Var "x") (Var "B1")
+                val xB2 = In (Var "x") (Var "B2")
+              in
+                Lam ("h", And (Impl xB1 (Or xA xB2))
+                              (Impl (And xB1 xA) (Const "False")),
+                  Lam ("hxB1", xB1,
+                    App (App (App (App (Fst (Var "h"), Var "hxB1"), xB2),
+                              Lam ("hxA", xA,
+                                App (App (Const "ax_false_elim", xB2),
+                                     App (Snd (Var "h"), Pair (Var "hxB1", Var "hxA"))))),
+                         Lam ("hxB2", xB2, Var "hxB2"))))
+              end))))
+  }
+
+  (* 177. Boolean Algebra Complement Uniqueness Backward Transfer:
+          forall x A B1 B2.
+            ((x in B2 -> (x in A \/ x in B1)) /\
+             ((x in B2 /\ x in A) -> False)) ->
+            (x in B2 -> x in B1) *)
+  val thm_177_boolean_algebra_complement_uniqueness_backward : TheoremRecord = {
+    id = 177,
+    name = "thm_boolean_algebra_complement_uniqueness_backward",
+    statement =
+      Forall "x" TClass (
+        Forall "A" TClass (
+          Forall "B1" TClass (
+            Forall "B2" TClass (
+              let
+                val xA = In (Var "x") (Var "A")
+                val xB1 = In (Var "x") (Var "B1")
+                val xB2 = In (Var "x") (Var "B2")
+              in
+                Impl (And (Impl xB2 (Or xA xB1))
+                          (Impl (And xB2 xA) (Const "False")))
+                     (Impl xB2 xB1)
+              end)))),
+    proofProgram =
+      Lam ("x", TClass,
+        Lam ("A", TClass,
+          Lam ("B1", TClass,
+            Lam ("B2", TClass,
+              let
+                val xA = In (Var "x") (Var "A")
+                val xB1 = In (Var "x") (Var "B1")
+                val xB2 = In (Var "x") (Var "B2")
+              in
+                Lam ("h", And (Impl xB2 (Or xA xB1))
+                              (Impl (And xB2 xA) (Const "False")),
+                  Lam ("hxB2", xB2,
+                    App (App (App (App (Fst (Var "h"), Var "hxB2"), xB1),
+                              Lam ("hxA", xA,
+                                App (App (Const "ax_false_elim", xB1),
+                                     App (Snd (Var "h"), Pair (Var "hxB2", Var "hxA"))))),
+                         Lam ("hxB1", xB1, Var "hxB1"))))
+              end))))
+  }
+
+  (* 178. Dunaev Pair Pullback Fiber Product Left Projection:
+          forall A B EqC x y fx gy.
+            ((x in A /\ y in B) /\ [fx, gy]_D in EqC) ->
+            (x in A /\ [fx, gy]_D in EqC) *)
+  val thm_178_dunaev_pair_pullback_fiber_product_projection_left : TheoremRecord = {
+    id = 178,
+    name = "thm_dunaev_pair_pullback_fiber_product_projection_left",
+    statement =
+      Forall "A" TClass (
+        Forall "B" TClass (
+          Forall "EqC" TClass (
+            Forall "x" TClass (
+              Forall "y" TClass (
+                Forall "fx" TClass (
+                  Forall "gy" TClass (
+                    let
+                      fun dp u v = App (App (Const "DunaevPair", u), v)
+                      val xA = In (Var "x") (Var "A")
+                      val yB = In (Var "y") (Var "B")
+                      val eqFG = In (dp (Var "fx") (Var "gy")) (Var "EqC")
+                    in
+                      Impl (And (And xA yB) eqFG)
+                           (And xA eqFG)
+                    end))))))),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("B", TClass,
+          Lam ("EqC", TClass,
+            Lam ("x", TClass,
+              Lam ("y", TClass,
+                Lam ("fx", TClass,
+                  Lam ("gy", TClass,
+                    let
+                      fun dp u v = App (App (Const "DunaevPair", u), v)
+                      val xA = In (Var "x") (Var "A")
+                      val yB = In (Var "y") (Var "B")
+                      val eqFG = In (dp (Var "fx") (Var "gy")) (Var "EqC")
+                    in
+                      Lam ("h", And (And xA yB) eqFG,
+                        Pair (Fst (Fst (Var "h")), Snd (Var "h")))
+                    end)))))))
+  }
+
+  (* 179. Dunaev Pair Pullback Fiber Product Right Projection:
+          forall A B EqC x y fx gy.
+            ((x in A /\ y in B) /\ [fx, gy]_D in EqC) ->
+            (y in B /\ [fx, gy]_D in EqC) *)
+  val thm_179_dunaev_pair_pullback_fiber_product_projection_right : TheoremRecord = {
+    id = 179,
+    name = "thm_dunaev_pair_pullback_fiber_product_projection_right",
+    statement =
+      Forall "A" TClass (
+        Forall "B" TClass (
+          Forall "EqC" TClass (
+            Forall "x" TClass (
+              Forall "y" TClass (
+                Forall "fx" TClass (
+                  Forall "gy" TClass (
+                    let
+                      fun dp u v = App (App (Const "DunaevPair", u), v)
+                      val xA = In (Var "x") (Var "A")
+                      val yB = In (Var "y") (Var "B")
+                      val eqFG = In (dp (Var "fx") (Var "gy")) (Var "EqC")
+                    in
+                      Impl (And (And xA yB) eqFG)
+                           (And yB eqFG)
+                    end))))))),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("B", TClass,
+          Lam ("EqC", TClass,
+            Lam ("x", TClass,
+              Lam ("y", TClass,
+                Lam ("fx", TClass,
+                  Lam ("gy", TClass,
+                    let
+                      fun dp u v = App (App (Const "DunaevPair", u), v)
+                      val xA = In (Var "x") (Var "A")
+                      val yB = In (Var "y") (Var "B")
+                      val eqFG = In (dp (Var "fx") (Var "gy")) (Var "EqC")
+                    in
+                      Lam ("h", And (And xA yB) eqFG,
+                        Pair (Snd (Fst (Var "h")), Snd (Var "h")))
+                    end)))))))
+  }
+
+  (* 180. Dunaev Pair Pullback Universal Mediating Pair Witness:
+          forall P A B EqC u x y fx gy.
+            (((u in P -> x in A) /\ (u in P -> y in B)) /\
+             (u in P -> [fx, gy]_D in EqC)) ->
+            (u in P -> ((x in A /\ y in B) /\ [fx, gy]_D in EqC)) *)
+  val thm_180_dunaev_pair_pullback_universal_mediating_pair : TheoremRecord = {
+    id = 180,
+    name = "thm_dunaev_pair_pullback_universal_mediating_pair",
+    statement =
+      Forall "P" TClass (
+        Forall "A" TClass (
+          Forall "B" TClass (
+            Forall "EqC" TClass (
+              Forall "u" TClass (
+                Forall "x" TClass (
+                  Forall "y" TClass (
+                    Forall "fx" TClass (
+                      Forall "gy" TClass (
+                        let
+                          fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                          val uP = In (Var "u") (Var "P")
+                          val xA = In (Var "x") (Var "A")
+                          val yB = In (Var "y") (Var "B")
+                          val eqFG = In (dp (Var "fx") (Var "gy")) (Var "EqC")
+                        in
+                          Impl (And (And (Impl uP xA) (Impl uP yB)) (Impl uP eqFG))
+                               (Impl uP (And (And xA yB) eqFG))
+                        end))))))))),
+    proofProgram =
+      Lam ("P", TClass,
+        Lam ("A", TClass,
+          Lam ("B", TClass,
+            Lam ("EqC", TClass,
+              Lam ("u", TClass,
+                Lam ("x", TClass,
+                  Lam ("y", TClass,
+                    Lam ("fx", TClass,
+                      Lam ("gy", TClass,
+                        let
+                          fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                          val uP = In (Var "u") (Var "P")
+                          val xA = In (Var "x") (Var "A")
+                          val yB = In (Var "y") (Var "B")
+                          val eqFG = In (dp (Var "fx") (Var "gy")) (Var "EqC")
+                        in
+                          Lam ("h", And (And (Impl uP xA) (Impl uP yB)) (Impl uP eqFG),
+                            Lam ("huP", uP,
+                              Pair (
+                                Pair (
+                                  App (Fst (Fst (Var "h")), Var "huP"),
+                                  App (Snd (Fst (Var "h")), Var "huP")),
+                                App (Snd (Var "h"), Var "huP"))))
+                        end)))))))))
+  }
+
+  (* Complete Table of All 180 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -5223,7 +5450,12 @@ struct
     thm_172_directed_class_upper_bound_pair_witness,
     thm_173_filtered_class_lower_bound_pair_witness,
     thm_174_coinitial_subclass_transitivity_witness,
-    thm_175_cofinal_subclass_transitivity_witness
+    thm_175_cofinal_subclass_transitivity_witness,
+    thm_176_boolean_algebra_complement_uniqueness_forward,
+    thm_177_boolean_algebra_complement_uniqueness_backward,
+    thm_178_dunaev_pair_pullback_fiber_product_projection_left,
+    thm_179_dunaev_pair_pullback_fiber_product_projection_right,
+    thm_180_dunaev_pair_pullback_universal_mediating_pair
   ]
 
   (* Verification Result Datatype *)
