@@ -85,28 +85,28 @@ theorem subclass_trans_explicit :
 
 (* 6. Ordinal Transitivity Membership Composition *)
 theorem ordinal_transitivity_composition :
-  forall (U : Class). forall (B : Class). forall (x : Class).
-    ((forall (y : Class). (y in U -> (forall (z : Class). (z in y -> z in U)))) ->
-     ((B in U /\ x in B) -> x in U))
+  forall (K : Class). forall (B : Class). forall (x : Class).
+    ((forall (y : Class). (y in K -> (forall (z : Class). (z in y -> z in K)))) ->
+     ((B in K /\ x in B) -> x in K))
 =
-  Lam (U : Class) =>
+  Lam (K : Class) =>
     Lam (B : Class) =>
       Lam (x : Class) =>
-        fn (hTransU : forall (y : Class). (y in U -> (forall (z : Class). (z in y -> z in U)))) =>
-          fn (hPair : B in U /\ x in B) =>
-            (tapp((tapp(hTransU, B)) (fst(hPair)), x)) (snd(hPair));
+        fn (hTransK : forall (y : Class). (y in K -> (forall (z : Class). (z in y -> z in K)))) =>
+          fn (hPair : B in K /\ x in B) =>
+            (tapp((tapp(hTransK, B)) (fst(hPair)), x)) (snd(hPair));
 
 (* 7. Grothendieck Universe Hereditary Subclass Elimination *)
 theorem universe_hereditary_subclass_elim :
-  forall (U : Class). forall (A : Class). forall (B : Class).
-    ((forall (X : Class). (X in U -> ((forall (z : Class). (z in A -> z in X)) -> A in U))) ->
-     ((B in U /\ (forall (z : Class). (z in A -> z in B))) -> A in U))
+  forall (K : Class). forall (A : Class). forall (B : Class).
+    ((forall (X : Class). (X in K -> ((forall (z : Class). (z in A -> z in X)) -> A in K))) ->
+     ((B in K /\ (forall (z : Class). (z in A -> z in B))) -> A in K))
 =
-  Lam (U : Class) =>
+  Lam (K : Class) =>
     Lam (A : Class) =>
       Lam (B : Class) =>
-        fn (hHered : forall (X : Class). (X in U -> ((forall (z : Class). (z in A -> z in X)) -> A in U))) =>
-          fn (hPair : B in U /\ (forall (z : Class). (z in A -> z in B))) =>
+        fn (hHered : forall (X : Class). (X in K -> ((forall (z : Class). (z in A -> z in X)) -> A in K))) =>
+          fn (hPair : B in K /\ (forall (z : Class). (z in A -> z in B))) =>
             ((tapp(hHered, B)) (fst(hPair))) (snd(hPair));
 
 (* 8. Shared Left Endpoint Equality *)

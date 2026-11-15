@@ -133,3 +133,38 @@ def eq_shared_right : Prf (forall_fm ClassSort (x : Class => (forall_fm ClassSor
 def subclass_trans_explicit : Prf (forall_fm ClassSort (A : Class => (forall_fm ClassSort (B : Class => (forall_fm ClassSort (C : Class => (imp_fm (forall_fm ClassSort (z : Class => (imp_fm (in_fm z A) (in_fm z B)))) (imp_fm (forall_fm ClassSort (z : Class => (imp_fm (in_fm z B) (in_fm z C)))) (forall_fm ClassSort (z : Class => (imp_fm (in_fm z A) (in_fm z C)))))))))))) :=
   (forall_intro ClassSort (A : Class => (forall_intro ClassSort (B : Class => (forall_intro ClassSort (C : Class => (imp_intro (hAB : Prf (forall_fm ClassSort (z : Class => (imp_fm (in_fm z A) (in_fm z B)))) => (imp_intro (hBC : Prf (forall_fm ClassSort (z : Class => (imp_fm (in_fm z B) (in_fm z C)))) => (forall_intro ClassSort (z : Class => (imp_intro (hzA : Prf (in_fm z A) => (imp_elim (forall_elim hBC z) (imp_elim (forall_elim hAB z) hzA))))))))))))))));
 
+// -----------------------------------------------------------------------------
+// Certified NBG Theorem: ordinal_transitivity_composition
+// Formula (Type): (forall K:Class. (forall B:Class. (forall x:Class. ((forall y:Class. ((y in K) -> (forall z:Class. ((z in y) -> (z in K))))) -> (((B in K) /\ (x in B)) -> (x in K))))))
+// -----------------------------------------------------------------------------
+def ordinal_transitivity_composition : Prf (forall_fm ClassSort (K : Class => (forall_fm ClassSort (B : Class => (forall_fm ClassSort (x : Class => (imp_fm (forall_fm ClassSort (y : Class => (imp_fm (in_fm y K) (forall_fm ClassSort (z : Class => (imp_fm (in_fm z y) (in_fm z K))))))) (imp_fm (and_fm (in_fm B K) (in_fm x B)) (in_fm x K))))))))) :=
+  (forall_intro ClassSort (K : Class => (forall_intro ClassSort (B : Class => (forall_intro ClassSort (x : Class => (imp_intro (hTransK : Prf (forall_fm ClassSort (y : Class => (imp_fm (in_fm y K) (forall_fm ClassSort (z : Class => (imp_fm (in_fm z y) (in_fm z K))))))) => (imp_intro (hPair : Prf (and_fm (in_fm B K) (in_fm x B)) => (imp_elim (forall_elim (imp_elim (forall_elim hTransK B) (and_elim_l hPair)) x) (and_elim_r hPair))))))))))));
+
+// -----------------------------------------------------------------------------
+// Certified NBG Theorem: universe_hereditary_subclass_elim
+// Formula (Type): (forall K:Class. (forall A:Class. (forall B:Class. ((forall X:Class. ((X in K) -> ((forall z:Class. ((z in A) -> (z in X))) -> (A in K)))) -> (((B in K) /\ (forall z:Class. ((z in A) -> (z in B)))) -> (A in K))))))
+// -----------------------------------------------------------------------------
+def universe_hereditary_subclass_elim : Prf (forall_fm ClassSort (K : Class => (forall_fm ClassSort (A : Class => (forall_fm ClassSort (B : Class => (imp_fm (forall_fm ClassSort (X : Class => (imp_fm (in_fm X K) (imp_fm (forall_fm ClassSort (z : Class => (imp_fm (in_fm z A) (in_fm z X)))) (in_fm A K))))) (imp_fm (and_fm (in_fm B K) (forall_fm ClassSort (z : Class => (imp_fm (in_fm z A) (in_fm z B))))) (in_fm A K))))))))) :=
+  (forall_intro ClassSort (K : Class => (forall_intro ClassSort (A : Class => (forall_intro ClassSort (B : Class => (imp_intro (hHered : Prf (forall_fm ClassSort (X : Class => (imp_fm (in_fm X K) (imp_fm (forall_fm ClassSort (z : Class => (imp_fm (in_fm z A) (in_fm z X)))) (in_fm A K))))) => (imp_intro (hPair : Prf (and_fm (in_fm B K) (forall_fm ClassSort (z : Class => (imp_fm (in_fm z A) (in_fm z B))))) => (imp_elim (imp_elim (forall_elim hHered B) (and_elim_l hPair)) (and_elim_r hPair))))))))))));
+
+// -----------------------------------------------------------------------------
+// Certified NBG Theorem: eq_shared_left
+// Formula (Type): (forall x:Class. (forall y:Class. (forall z:Class. (((z = x) /\ (z = y)) -> (x = y)))))
+// -----------------------------------------------------------------------------
+def eq_shared_left : Prf (forall_fm ClassSort (x : Class => (forall_fm ClassSort (y : Class => (forall_fm ClassSort (z : Class => (imp_fm (and_fm (eq_fm z x) (eq_fm z y)) (eq_fm x y)))))))) :=
+  (forall_intro ClassSort (x : Class => (forall_intro ClassSort (y : Class => (forall_intro ClassSort (z : Class => (imp_intro (h : Prf (and_fm (eq_fm z x) (eq_fm z y)) => (eq_trans (eq_sym (and_elim_l h)) (and_elim_r h))))))))));
+
+// -----------------------------------------------------------------------------
+// Certified NBG Theorem: dunaev_pair_pr2_trans
+// Formula (Type): (forall A:Class. (forall B:Class. (forall C:Class. ((pr2([A, B]_D) = C) -> (B = C)))))
+// -----------------------------------------------------------------------------
+def dunaev_pair_pr2_trans : Prf (forall_fm ClassSort (A : Class => (forall_fm ClassSort (B : Class => (forall_fm ClassSort (C : Class => (imp_fm (eq_fm (dunaev_pr2 (dunaev_pair A B)) C) (eq_fm B C)))))))) :=
+  (forall_intro ClassSort (A : Class => (forall_intro ClassSort (B : Class => (forall_intro ClassSort (C : Class => (imp_intro (hEq : Prf (eq_fm (dunaev_pr2 (dunaev_pair A B)) C) => (eq_trans (eq_sym (and_elim_r (nbg_ax_dunaev_pair_proj A B))) hEq)))))))));
+
+// -----------------------------------------------------------------------------
+// Certified NBG Theorem: demorgan_not_or_converse_sets
+// Formula (Type): (forall A:Class. (forall B:Class. (((Set(A) -> _|_) /\ (Set(B) -> _|_)) -> ((Set(A) \/ Set(B)) -> _|_))))
+// -----------------------------------------------------------------------------
+def demorgan_not_or_converse_sets : Prf (forall_fm ClassSort (A : Class => (forall_fm ClassSort (B : Class => (imp_fm (and_fm (imp_fm (isset_fm A) bot_fm) (imp_fm (isset_fm B) bot_fm)) (imp_fm (or_fm (isset_fm A) (isset_fm B)) bot_fm)))))) :=
+  (forall_intro ClassSort (A : Class => (forall_intro ClassSort (B : Class => (imp_intro (hBoth : Prf (and_fm (imp_fm (isset_fm A) bot_fm) (imp_fm (isset_fm B) bot_fm)) => (imp_intro (hOr : Prf (or_fm (isset_fm A) (isset_fm B)) => (or_elim hOr (hA => (imp_elim (and_elim_l hBoth) hA)) (hB => (imp_elim (and_elim_r hBoth) hB)))))))))));
+
