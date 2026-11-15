@@ -2266,4 +2266,254 @@ val (
      fn () => th_v_pairf_unf)
   end;
 
+(* -------------------------------------------------------------------------- *)
+(* 8. Conservative Ordinal Successor, Limit Ordinal, Normal Function, and     *)
+(*    Veblen Fixed-Point Definitions and Kernel-Checked Theorem Witnesses     *)
+(*    (MKTD1-system / TKT-044..TKT-046 Foundational Layer)                    *)
+(* -------------------------------------------------------------------------- *)
+
+(* 8.1 DefOrdSucc:
+   forall (a:Class), OrdSucc(a) = (a u {a}) *)
+val def_ord_succ_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "DefOrdSucc",
+      params = [LVariable_id va],
+      extra_bound = [],
+      lhs = fn [a] => EInject (HC (CpSymbol ("OrdSucc", false, [EInject (HLO (VClass a))])))
+             | _ => raise (excErr "DefOrdSucc: arity mismatch"),
+      rhs = fn [a] => (fn _ =>
+        EInject (HC (CpBinUnion (a, EInject (HC (CpSingleton a))))))
+       | _ => raise (excErr "DefOrdSucc: params mismatch")
+    }
+  end;
+
+fun ord_succ_def_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_ord_succ_cert;
+
+(* 8.2 DefLimitOrd:
+   forall (A:Class), LimitOrd(A) <->
+     ((A ordinal) /\ (~(A = emptyset) /\ forall (B:Class), ((B in A) -> ((B u {B}) in A)))) *)
+val def_limit_ord_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "DefLimitOrd",
+      params = [LVariable_id vA],
+      extra_bound = [LVariable_id vB],
+      lhs = fn [A] => EInject (HP (TpSymbol ("LimitOrd", false, [EInject (HLO (VClass A))])))
+             | _ => raise (excErr "DefLimitOrd: arity mismatch"),
+      rhs = fn [A] => (fn [LVariable_id B] =>
+        let
+          val fm_ord_A = EInject (HP (TpOrd A))
+          val fm_nonempty = EInject (HP (TpNeg (EInject (HP (TpEq (A, eEmptySet))))))
+          val succ_B = EInject (HC (CpBinUnion (EVar B, EInject (HC (CpSingleton (EVar B))))))
+          val fm_succ_closed =
+            Fora (TyVariable_id (B, TClass))
+              (EInject (HP (TpImpl (
+                EInject (HP (TpIn (EVar B, A))),
+                EInject (HP (TpIn (succ_B, A)))
+              ))))
+        in
+          EInject (HP (TpAnd (fm_ord_A, EInject (HP (TpAnd (fm_nonempty, fm_succ_closed))))))
+        end
+       | _ => raise (excErr "DefLimitOrd: extra_bound mismatch"))
+       | _ => raise (excErr "DefLimitOrd: params mismatch")
+    }
+  end;
+
+fun limit_ord_def_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_limit_ord_cert;
+
+(* 8.3 DefNormalOrdFunc:
+   forall (F:Class), NormalOrdFunc(F) <->
+     ((forall (A:Class), ((A ordinal) -> (F(A) ordinal))) /\
+      ((forall (A:Class) (B:Class), (((A ordinal) /\ ((B ordinal) /\ (A in B))) -> (F(A) in F(B)))) /\
+       (forall (X:Class), (LimitOrd(X) -> (F(X) = U(F[X])))))) *)
+val def_normal_ord_func_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "DefNormalOrdFunc",
+      params = [LVariable_id vF],
+      extra_bound = [LVariable_id vA, LVariable_id vB, LVariable_id vX],
+      lhs = fn [F] => EInject (HP (TpSymbol ("NormalOrdFunc", false, [EInject (HLO (VClass F))])))
+             | _ => raise (excErr "DefNormalOrdFunc: arity mismatch"),
+      rhs = fn [F] => (fn [LVariable_id A, LVariable_id B, LVariable_id X] =>
+        let
+          fun val_F t = EInject (HC (CpValOf (F, t)))
+          val fm_closure =
+            Fora (TyVariable_id (A, TClass))
+              (EInject (HP (TpImpl (
+                EInject (HP (TpOrd (EVar A))),
+                EInject (HP (TpOrd (val_F (EVar A))))
+              ))))
+          val fm_mono =
+            Fora (TyVariable_id (A, TClass))
+              (Fora (TyVariable_id (B, TClass))
+                (EInject (HP (TpImpl (
+                  EInject (HP (TpAnd (
+                    EInject (HP (TpOrd (EVar A))),
+                    EInject (HP (TpAnd (
+                      EInject (HP (TpOrd (EVar B))),
+                      EInject (HP (TpIn (EVar A, EVar B)))
+                    )))
+                  ))),
+                  EInject (HP (TpIn (val_F (EVar A), val_F (EVar B))))
+                )))))
+          val fm_limit_X =
+            EInject (HP (TpSymbol ("LimitOrd", false, [EInject (HLO (VClass (EVar X)))])))
+          val sup_F_X =
+            EInject (HC (CpUnion (EInject (HC (CpImage (F, EVar X))))))
+          val fm_cont =
+            Fora (TyVariable_id (X, TClass))
+              (EInject (HP (TpImpl (
+                fm_limit_X,
+                EInject (HP (TpEq (val_F (EVar X), sup_F_X)))
+              ))))
+        in
+          EInject (HP (TpAnd (fm_closure, EInject (HP (TpAnd (fm_mono, fm_cont))))))
+        end
+       | _ => raise (excErr "DefNormalOrdFunc: extra_bound mismatch"))
+       | _ => raise (excErr "DefNormalOrdFunc: params mismatch")
+    }
+  end;
+
+fun normal_ord_func_def_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_normal_ord_func_cert;
+
+(* 8.4 DefOrdFixedPoint:
+   forall (F:Class) (A:Class), OrdFixedPoint(F, A) <-> ((A ordinal) /\ (F(A) = A)) *)
+val def_ord_fixed_point_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "DefOrdFixedPoint",
+      params = [LVariable_id vF, LVariable_id vA],
+      extra_bound = [],
+      lhs = fn [F, A] =>
+              EInject (HP (TpSymbol (
+                "OrdFixedPoint",
+                false,
+                [EInject (HLO (VClass F)), EInject (HLO (VClass A))]
+              )))
+             | _ => raise (excErr "DefOrdFixedPoint: arity mismatch"),
+      rhs = fn [F, A] => (fn _ =>
+        EInject (HP (TpAnd (
+          EInject (HP (TpOrd A)),
+          EInject (HP (TpEq (EInject (HC (CpValOf (F, A))), A)))
+        ))))
+       | _ => raise (excErr "DefOrdFixedPoint: params mismatch")
+    }
+  end;
+
+fun ord_fixed_point_def_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_ord_fixed_point_cert;
+
+(* 8.5 DefVeblenFixedPointProperty:
+   forall (F:Class), VeblenFixedPointProperty(F) <->
+     forall (B:Class), ((B ordinal) ->
+       exists (A:Class), (OrdFixedPoint(F, A) /\ ((B in A) \/ (B = A)))) *)
+val def_veblen_fixed_point_prop_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "DefVeblenFixedPointProperty",
+      params = [LVariable_id vF],
+      extra_bound = [LVariable_id vB, LVariable_id vA],
+      lhs = fn [F] =>
+              EInject (HP (TpSymbol (
+                "VeblenFixedPointProperty",
+                false,
+                [EInject (HLO (VClass F))]
+              )))
+             | _ => raise (excErr "DefVeblenFixedPointProperty: arity mismatch"),
+      rhs = fn [F] => (fn [LVariable_id B, LVariable_id A] =>
+        Fora (TyVariable_id (B, TClass))
+          (EInject (HP (TpImpl (
+            EInject (HP (TpOrd (EVar B))),
+            Exis (TyVariable_id (A, TClass))
+              (EInject (HP (TpAnd (
+                EInject (HP (TpSymbol (
+                  "OrdFixedPoint",
+                  false,
+                  [EInject (HLO (VClass F)), EInject (HLO (VClass (EVar A)))]
+                ))),
+                EInject (HP (TpOr (
+                  EInject (HP (TpIn (EVar B, EVar A))),
+                  EInject (HP (TpEq (EVar B, EVar A)))
+                )))
+              ))))
+          ))))
+       | _ => raise (excErr "DefVeblenFixedPointProperty: extra_bound mismatch"))
+       | _ => raise (excErr "DefVeblenFixedPointProperty: params mismatch")
+    }
+  end;
+
+fun veblen_fixed_point_prop_def_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_veblen_fixed_point_prop_cert;
+
+(* 8.6 Kernel-Checked Theorem Witnesses and Specializations *)
+val (
+  ord_succ_def_thm,
+  limit_ord_def_thm,
+  normal_ord_func_def_thm,
+  ord_fixed_point_def_thm,
+  veblen_fixed_point_prop_def_thm,
+  ord_succ_emptyset_thm,
+  ord_succ_omega_thm,
+  limit_ord_omega_iff_thm
+) =
+  let
+    open GlobVar
+    val _ = mute ()
+    val th_succ = Thm.KernelDef def_ord_succ_cert [LVariable_id va]
+    val th_lim = Thm.KernelDef def_limit_ord_cert [LVariable_id vA, LVariable_id vB]
+    val th_norm = Thm.KernelDef def_normal_ord_func_cert [LVariable_id vF, LVariable_id vA, LVariable_id vB, LVariable_id vX]
+    val th_fp = Thm.KernelDef def_ord_fixed_point_cert [LVariable_id vF, LVariable_id vA]
+    val th_veblen = Thm.KernelDef def_veblen_fixed_point_prop_cert [LVariable_id vF, LVariable_id vB, LVariable_id vA]
+
+    val th_succ_0 = inst (EInject (HLO (VClass eEmptySet))) th_succ
+    val th_succ_omega = inst (EInject (HLO (VClass eOmega))) th_succ
+    val th_lim_omega = inst (EInject (HLO (VClass eOmega))) th_lim
+
+    fun verify_thm (th : Thm) : unit =
+      let
+        val (checked, _) = Thm.checkPipeline (Thm.prf th)
+        val slow_checked = Thm.slow_check (Thm.prf th)
+      in
+        if Thm.Stmt_Expression checked = Thm.Stmt_Expression th andalso
+           Thm.Stmt_Expression slow_checked = Thm.Stmt_Expression th then ()
+        else raise Fail "Ordinal definition or specialization theorem check failed"
+      end
+
+    val _ = List.app verify_thm [
+      th_succ,
+      th_lim,
+      th_norm,
+      th_fp,
+      th_veblen,
+      th_succ_0,
+      th_succ_omega,
+      th_lim_omega
+    ]
+    val _ = unmute ()
+  in
+    (fn () => th_succ,
+     fn () => th_lim,
+     fn () => th_norm,
+     fn () => th_fp,
+     fn () => th_veblen,
+     fn () => th_succ_0,
+     fn () => th_succ_omega,
+     fn () => th_lim_omega)
+  end;
+
+
 

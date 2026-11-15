@@ -226,4 +226,36 @@ In Section 7 of `program/types/universe_definitions.ML`, all 18 named conservati
    - `v_from_ax_tight_unfolded_thm : unit -> Thm`: `|- forall (B:Class), ((B c= V) -> ((B < V) <-> (B in V)))`
    - `v_from_ax_pairful_unfolded_thm : unit -> Thm`: `|- forall (A:Class) (B:Class), (((A in V) /\ (B in V)) -> ({A,B} in V))`
 
+---
+
+## 6. Conservative Ordinal Successor, Limit Ordinal, Normal Function, and Veblen Fixed-Point Definitions (`program/types/universe_definitions.ML`)
+
+In Section 8 of `program/types/universe_definitions.ML`, five conservative ordinal arithmetic and normal-function definitions (`TKT-044` through `TKT-046` foundational layer) are registered via `KernelDefinitions :> KERNEL_DEFINITIONS` (`new_class_definition` and `new_pred_definition`) and verified via `Thm.checkPipeline` and `Thm.slow_check`:
+
+1. **Registered Conservative Definitions (`KernelDefinitions.def_cert`)**:
+   - `def_ord_succ_cert` (`"DefOrdSucc"`, `new_class_definition`):
+     Defines ordinal successor `OrdSucc(a) = (a u {a})` for any class `a : Class`.
+   - `def_limit_ord_cert` (`"DefLimitOrd"`, `new_pred_definition`):
+     Defines limit ordinals `LimitOrd(A)` as `(A ordinal)` and `not (A = emptyset)` and closure of `A` under successor (`forall (B:Class), if (B in A) then ((B u {B}) in A)`).
+   - `def_normal_ord_func_cert` (`"DefNormalOrdFunc"`, `new_pred_definition`):
+     Defines normal ordinal class operations `NormalOrdFunc(F)` as the conjunction of:
+     - Ontology closure on ordinals (`forall (A:Class), if (A ordinal) then (F(A) ordinal)`),
+     - Strict monotonicity on ordinals (`forall (A:Class) (B:Class), if ((A ordinal) and (B ordinal) and (A in B)) then (F(A) in F(B))`), and
+     - Continuity at limit ordinals (`forall (X:Class), if LimitOrd(X) then (F(X) = U(F[X]))`).
+   - `def_ord_fixed_point_cert` (`"DefOrdFixedPoint"`, `new_pred_definition`):
+     Defines ordinal fixed points `OrdFixedPoint(F, A)` as `(A ordinal)` and `(F(A) = A)`.
+   - `def_veblen_fixed_point_prop_cert` (`"DefVeblenFixedPointProperty"`, `new_pred_definition`):
+     Defines the Veblen fixed-point property `VeblenFixedPointProperty(F)` asserting that for every ordinal `B`, there exists an ordinal fixed point `A` of `F` with `(B in A)` or `(B = A)`.
+
+2. **Verified Theorem Witnesses and Instantiations (`Thm.checkPipeline` and `Thm.slow_check`)**:
+   - `ord_succ_def_thm` (`Thm.KernelDef def_ord_succ_cert [va]`)
+   - `limit_ord_def_thm` (`Thm.KernelDef def_limit_ord_cert [vA, vB]`)
+   - `normal_ord_func_def_thm` (`Thm.KernelDef def_normal_ord_func_cert [vF, vA, vB, vX]`)
+   - `ord_fixed_point_def_thm` (`Thm.KernelDef def_ord_fixed_point_cert [vF, vA]`)
+   - `veblen_fixed_point_prop_def_thm` (`Thm.KernelDef def_veblen_fixed_point_prop_cert [vF, vB, vA]`)
+   - `ord_succ_emptyset_thm` (`|- OrdSucc(emptyset) = (emptyset u {emptyset})`)
+   - `ord_succ_omega_thm` (`|- OrdSucc(omega) = (omega u {omega})`)
+   - `limit_ord_omega_iff_thm` (instantiation of `DefLimitOrd` at `omega`)
+
+
 
