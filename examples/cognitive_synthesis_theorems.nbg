@@ -812,6 +812,74 @@ theorem inj_graph_uniq_contra :
               fn (h2 : [x2, y]_D in F) =>
                 (snd(h) (fst(h) (pair(h1, h2))));
 
+(* 61. Galois Connection Adjunction Modus Ponens over Dunaev Pairs *)
+theorem galois_adj_step :
+  forall (LeqA : Class). forall (LeqB : Class). forall (x : Class). forall (y : Class). forall (fx : Class). forall (gy : Class).
+    ((((([x, y]_D in LeqA -> [fx, y]_D in LeqB) /\
+        ([fx, y]_D in LeqB -> [x, gy]_D in LeqA)) /\
+       [x, y]_D in LeqA) ->
+      [x, gy]_D in LeqA))
+=
+  Lam (LeqA : Class) =>
+    Lam (LeqB : Class) =>
+      Lam (x : Class) =>
+        Lam (y : Class) =>
+          Lam (fx : Class) =>
+            Lam (gy : Class) =>
+              fn (h : (([x, y]_D in LeqA -> [fx, y]_D in LeqB) /\
+                       ([fx, y]_D in LeqB -> [x, gy]_D in LeqA)) /\
+                      [x, y]_D in LeqA) =>
+                (snd(fst(h)) (fst(fst(h)) snd(h)));
+
+(* 62. Closure Operator Extensivity and Idempotence Step *)
+theorem closure_op_ext_idem :
+  forall (x : Class). forall (A : Class). forall (ClA : Class). forall (ClClA : Class).
+    (((x in A -> x in ClA) /\ (x in ClClA -> x in ClA)) ->
+     ((x in A \/ x in ClClA) -> x in ClA))
+=
+  Lam (x : Class) =>
+    Lam (A : Class) =>
+      Lam (ClA : Class) =>
+        Lam (ClClA : Class) =>
+          fn (h : (x in A -> x in ClA) /\ (x in ClClA -> x in ClA)) =>
+            fn (hOr : x in A \/ x in ClClA) =>
+              case hOr of
+                inl hxA => (fst(h) hxA)
+              | inr hxClClA => (snd(h) hxClClA);
+
+(* 63. Interior Operator Contraction and Idempotence Step *)
+theorem interior_op_contr_idem :
+  forall (x : Class). forall (A : Class). forall (IntA : Class). forall (IntIntA : Class).
+    (((x in IntA -> x in A) /\ (x in IntA -> x in IntIntA)) ->
+     (x in IntA -> (x in A /\ x in IntIntA)))
+=
+  Lam (x : Class) =>
+    Lam (A : Class) =>
+      Lam (IntA : Class) =>
+        Lam (IntIntA : Class) =>
+          fn (h : (x in IntA -> x in A) /\ (x in IntA -> x in IntIntA)) =>
+            fn (hx : x in IntA) =>
+              pair((fst(h) hx), (snd(h) hx));
+
+(* 64. Dunaev Pair Filter Upward Closure Intersection Step *)
+theorem filter_upward_inter :
+  forall (F : Class). forall (Sub : Class). forall (x : Class). forall (y : Class). forall (z : Class). forall (w : Class).
+    ((((x in F /\ y in F) -> z in F) /\
+      ((z in F /\ [z, w]_D in Sub) -> w in F)) ->
+     (((x in F /\ y in F) /\ [z, w]_D in Sub) -> w in F))
+=
+  Lam (F : Class) =>
+    Lam (Sub : Class) =>
+      Lam (x : Class) =>
+        Lam (y : Class) =>
+          Lam (z : Class) =>
+            Lam (w : Class) =>
+              fn (h : ((x in F /\ y in F) -> z in F) /\
+                      ((z in F /\ [z, w]_D in Sub) -> w in F)) =>
+                fn (hIn : (x in F /\ y in F) /\ [z, w]_D in Sub) =>
+                  (snd(h) (pair((fst(h) fst(hIn)), snd(hIn))));
+
+
 
 
 

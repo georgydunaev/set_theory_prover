@@ -4208,7 +4208,223 @@ struct
               end))))
   }
 
-  (* Complete Table of All 155 Theorem Records *)
+  (* 156. Galois Connection Adjunction Modus Ponens over Dunaev Pairs:
+          forall LeqA LeqB x y fx gy.
+            ((([x, y]_D in LeqA -> [fx, y]_D in LeqB) /\
+              ([fx, y]_D in LeqB -> [x, gy]_D in LeqA)) /\
+             [x, y]_D in LeqA) ->
+            [x, gy]_D in LeqA *)
+  val thm_156_galois_connection_adjunction_modus_ponens : TheoremRecord = {
+    id = 156,
+    name = "thm_galois_connection_adjunction_modus_ponens",
+    statement =
+      Forall "LeqA" TClass (
+        Forall "LeqB" TClass (
+          Forall "x" TClass (
+            Forall "y" TClass (
+              Forall "fx" TClass (
+                Forall "gy" TClass (
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val xyA = In (dp (Var "x") (Var "y")) (Var "LeqA")
+                    val fxyB = In (dp (Var "fx") (Var "y")) (Var "LeqB")
+                    val xgyA = In (dp (Var "x") (Var "gy")) (Var "LeqA")
+                  in
+                    Impl (And (And (Impl xyA fxyB) (Impl fxyB xgyA)) xyA)
+                         xgyA
+                  end)))))),
+    proofProgram =
+      Lam ("LeqA", TClass,
+        Lam ("LeqB", TClass,
+          Lam ("x", TClass,
+            Lam ("y", TClass,
+              Lam ("fx", TClass,
+                Lam ("gy", TClass,
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val xyA = In (dp (Var "x") (Var "y")) (Var "LeqA")
+                    val fxyB = In (dp (Var "fx") (Var "y")) (Var "LeqB")
+                    val xgyA = In (dp (Var "x") (Var "gy")) (Var "LeqA")
+                  in
+                    Lam ("h", And (And (Impl xyA fxyB) (Impl fxyB xgyA)) xyA,
+                      App (Snd (Fst (Var "h")),
+                           App (Fst (Fst (Var "h")), Snd (Var "h"))))
+                  end))))))
+  }
+
+  (* 157. Closure Operator Extensivity and Idempotence Step:
+          forall x A ClA ClClA.
+            ((x in A -> x in ClA) /\ (x in ClClA -> x in ClA)) ->
+            ((x in A \/ x in ClClA) -> x in ClA) *)
+  val thm_157_closure_operator_extensivity_idempotence_step : TheoremRecord = {
+    id = 157,
+    name = "thm_closure_operator_extensivity_idempotence_step",
+    statement =
+      Forall "x" TClass (
+        Forall "A" TClass (
+          Forall "ClA" TClass (
+            Forall "ClClA" TClass (
+              let
+                val xA = In (Var "x") (Var "A")
+                val xClA = In (Var "x") (Var "ClA")
+                val xClClA = In (Var "x") (Var "ClClA")
+              in
+                Impl (And (Impl xA xClA) (Impl xClClA xClA))
+                     (Impl (Or xA xClClA) xClA)
+              end)))),
+    proofProgram =
+      Lam ("x", TClass,
+        Lam ("A", TClass,
+          Lam ("ClA", TClass,
+            Lam ("ClClA", TClass,
+              let
+                val xA = In (Var "x") (Var "A")
+                val xClA = In (Var "x") (Var "ClA")
+                val xClClA = In (Var "x") (Var "ClClA")
+              in
+                Lam ("h", And (Impl xA xClA) (Impl xClClA xClA),
+                  Lam ("hOr", Or xA xClClA,
+                    App (App (App (Var "hOr", xClA), Fst (Var "h")),
+                         Snd (Var "h"))))
+              end))))
+  }
+
+  (* 158. Interior Operator Contraction and Idempotence Step:
+          forall x A IntA IntIntA.
+            ((x in IntA -> x in A) /\ (x in IntA -> x in IntIntA)) ->
+            (x in IntA -> (x in A /\ x in IntIntA)) *)
+  val thm_158_interior_operator_contraction_idempotence_step : TheoremRecord = {
+    id = 158,
+    name = "thm_interior_operator_contraction_idempotence_step",
+    statement =
+      Forall "x" TClass (
+        Forall "A" TClass (
+          Forall "IntA" TClass (
+            Forall "IntIntA" TClass (
+              let
+                val xIntA = In (Var "x") (Var "IntA")
+                val xA = In (Var "x") (Var "A")
+                val xIntIntA = In (Var "x") (Var "IntIntA")
+              in
+                Impl (And (Impl xIntA xA) (Impl xIntA xIntIntA))
+                     (Impl xIntA (And xA xIntIntA))
+              end)))),
+    proofProgram =
+      Lam ("x", TClass,
+        Lam ("A", TClass,
+          Lam ("IntA", TClass,
+            Lam ("IntIntA", TClass,
+              let
+                val xIntA = In (Var "x") (Var "IntA")
+                val xA = In (Var "x") (Var "A")
+                val xIntIntA = In (Var "x") (Var "IntIntA")
+              in
+                Lam ("h", And (Impl xIntA xA) (Impl xIntA xIntIntA),
+                  Lam ("hx", xIntA,
+                    Pair (App (Fst (Var "h"), Var "hx"),
+                          App (Snd (Var "h"), Var "hx"))))
+              end))))
+  }
+
+  (* 159. Dunaev Pair Filter Upward Closure Intersection Step:
+          forall F Sub x y z w.
+            (((x in F /\ y in F) -> z in F) /\
+             ((z in F /\ [z, w]_D in Sub) -> w in F)) ->
+            (((x in F /\ y in F) /\ [z, w]_D in Sub) -> w in F) *)
+  val thm_159_dunaev_pair_filter_upward_closure_intersection : TheoremRecord = {
+    id = 159,
+    name = "thm_dunaev_pair_filter_upward_closure_intersection",
+    statement =
+      Forall "F" TClass (
+        Forall "Sub" TClass (
+          Forall "x" TClass (
+            Forall "y" TClass (
+              Forall "z" TClass (
+                Forall "w" TClass (
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val xF = In (Var "x") (Var "F")
+                    val yF = In (Var "y") (Var "F")
+                    val zF = In (Var "z") (Var "F")
+                    val wF = In (Var "w") (Var "F")
+                    val zwSub = In (dp (Var "z") (Var "w")) (Var "Sub")
+                  in
+                    Impl (And (Impl (And xF yF) zF) (Impl (And zF zwSub) wF))
+                         (Impl (And (And xF yF) zwSub) wF)
+                  end)))))),
+    proofProgram =
+      Lam ("F", TClass,
+        Lam ("Sub", TClass,
+          Lam ("x", TClass,
+            Lam ("y", TClass,
+              Lam ("z", TClass,
+                Lam ("w", TClass,
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val xF = In (Var "x") (Var "F")
+                    val yF = In (Var "y") (Var "F")
+                    val zF = In (Var "z") (Var "F")
+                    val wF = In (Var "w") (Var "F")
+                    val zwSub = In (dp (Var "z") (Var "w")) (Var "Sub")
+                  in
+                    Lam ("h", And (Impl (And xF yF) zF) (Impl (And zF zwSub) wF),
+                      Lam ("hIn", And (And xF yF) zwSub,
+                        App (Snd (Var "h"),
+                             Pair (App (Fst (Var "h"), Fst (Var "hIn")),
+                                   Snd (Var "hIn")))))
+                  end))))))
+  }
+
+  (* 160. Ideal Downward Closure Union Step over Dunaev Pairs:
+          forall I Sub x y u v.
+            (((x in I /\ y in I) -> u in I) /\
+             (([v, u]_D in Sub /\ u in I) -> v in I)) ->
+            (((x in I /\ y in I) /\ [v, u]_D in Sub) -> v in I) *)
+  val thm_160_ideal_downward_closure_union : TheoremRecord = {
+    id = 160,
+    name = "thm_ideal_downward_closure_union",
+    statement =
+      Forall "I" TClass (
+        Forall "Sub" TClass (
+          Forall "x" TClass (
+            Forall "y" TClass (
+              Forall "u" TClass (
+                Forall "v" TClass (
+                  let
+                    fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                    val xI = In (Var "x") (Var "I")
+                    val yI = In (Var "y") (Var "I")
+                    val uI = In (Var "u") (Var "I")
+                    val vI = In (Var "v") (Var "I")
+                    val vuSub = In (dp (Var "v") (Var "u")) (Var "Sub")
+                  in
+                    Impl (And (Impl (And xI yI) uI) (Impl (And vuSub uI) vI))
+                         (Impl (And (And xI yI) vuSub) vI)
+                  end)))))),
+    proofProgram =
+      Lam ("I", TClass,
+        Lam ("Sub", TClass,
+          Lam ("x", TClass,
+            Lam ("y", TClass,
+              Lam ("u", TClass,
+                Lam ("v", TClass,
+                  let
+                    fun dp u0 v0 = App (App (Const "DunaevPair", u0), v0)
+                    val xI = In (Var "x") (Var "I")
+                    val yI = In (Var "y") (Var "I")
+                    val uI = In (Var "u") (Var "I")
+                    val vI = In (Var "v") (Var "I")
+                    val vuSub = In (dp (Var "v") (Var "u")) (Var "Sub")
+                  in
+                    Lam ("h", And (Impl (And xI yI) uI) (Impl (And vuSub uI) vI),
+                      Lam ("hIn", And (And xI yI) vuSub,
+                        App (Snd (Var "h"),
+                             Pair (Snd (Var "hIn"),
+                                   App (Fst (Var "h"), Fst (Var "hIn"))))))
+                  end))))))
+  }
+
+  (* Complete Table of All 160 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -4364,7 +4580,12 @@ struct
     thm_152_preorder_upper_bound_transitivity,
     thm_153_preorder_lower_bound_transitivity,
     thm_154_functional_graph_uniqueness_contraposition,
-    thm_155_injective_graph_uniqueness_contraposition
+    thm_155_injective_graph_uniqueness_contraposition,
+    thm_156_galois_connection_adjunction_modus_ponens,
+    thm_157_closure_operator_extensivity_idempotence_step,
+    thm_158_interior_operator_contraction_idempotence_step,
+    thm_159_dunaev_pair_filter_upward_closure_intersection,
+    thm_160_ideal_downward_closure_union
   ]
 
   (* Verification Result Datatype *)

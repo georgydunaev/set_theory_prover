@@ -2324,7 +2324,123 @@ struct
                           EApp (EFst (EVar "h"), EPair (EVar "h1", EVar "h2"))))))
             end))))
 
-  (* All 75 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
+  (* Galois Connection Adjunction Modus Ponens over Dunaev Pairs (thm_156):
+     forall (LeqA:Class) (LeqB:Class) (x:Class) (y:Class) (fx:Class) (gy:Class),
+       ((([x, y]_D in LeqA -> [fx, y]_D in LeqB) /\
+         ([fx, y]_D in LeqB -> [x, gy]_D in LeqA)) /\
+        [x, y]_D in LeqA) ->
+       [x, gy]_D in LeqA *)
+  val proofGaloisConnectionAdjunctionModusPonens : Expr =
+    ETLam ("LeqA", ClassSort,
+      ETLam ("LeqB", ClassSort,
+        ETLam ("x", ClassSort,
+          ETLam ("y", ClassSort,
+            ETLam ("fx", ClassSort,
+              ETLam ("gy", ClassSort,
+                let
+                  val xyA = TIn (CDunaevPair (FVar "x", FVar "y"), FVar "LeqA")
+                  val fxyB = TIn (CDunaevPair (FVar "fx", FVar "y"), FVar "LeqB")
+                  val xgyA = TIn (CDunaevPair (FVar "x", FVar "gy"), FVar "LeqA")
+                in
+                  ELam ("h", TProd (TProd (TArrow (xyA, fxyB), TArrow (fxyB, xgyA)), xyA),
+                    EApp (ESnd (EFst (EVar "h")),
+                          EApp (EFst (EFst (EVar "h")), ESnd (EVar "h"))))
+                end))))))
+
+  (* Closure Operator Extensivity and Idempotence Step (thm_157):
+     forall (x:Class) (A:Class) (ClA:Class) (ClClA:Class),
+       ((x in A -> x in ClA) /\ (x in ClClA -> x in ClA)) ->
+       ((x in A \/ x in ClClA) -> x in ClA) *)
+  val proofClosureOperatorExtensivityIdempotenceStep : Expr =
+    ETLam ("x", ClassSort,
+      ETLam ("A", ClassSort,
+        ETLam ("ClA", ClassSort,
+          ETLam ("ClClA", ClassSort,
+            let
+              val xA = TIn (FVar "x", FVar "A")
+              val xClA = TIn (FVar "x", FVar "ClA")
+              val xClClA = TIn (FVar "x", FVar "ClClA")
+            in
+              ELam ("h", TProd (TArrow (xA, xClA), TArrow (xClClA, xClA)),
+                ELam ("hOr", TSum (xA, xClClA),
+                  ECase (EVar "hOr",
+                    "hxA", EApp (EFst (EVar "h"), EVar "hxA"),
+                    "hxClClA", EApp (ESnd (EVar "h"), EVar "hxClClA"))))
+            end))))
+
+  (* Interior Operator Contraction and Idempotence Step (thm_158):
+     forall (x:Class) (A:Class) (IntA:Class) (IntIntA:Class),
+       ((x in IntA -> x in A) /\ (x in IntA -> x in IntIntA)) ->
+       (x in IntA -> (x in A /\ x in IntIntA)) *)
+  val proofInteriorOperatorContractionIdempotenceStep : Expr =
+    ETLam ("x", ClassSort,
+      ETLam ("A", ClassSort,
+        ETLam ("IntA", ClassSort,
+          ETLam ("IntIntA", ClassSort,
+            let
+              val xIntA = TIn (FVar "x", FVar "IntA")
+              val xA = TIn (FVar "x", FVar "A")
+              val xIntIntA = TIn (FVar "x", FVar "IntIntA")
+            in
+              ELam ("h", TProd (TArrow (xIntA, xA), TArrow (xIntA, xIntIntA)),
+                ELam ("hx", xIntA,
+                  EPair (EApp (EFst (EVar "h"), EVar "hx"),
+                         EApp (ESnd (EVar "h"), EVar "hx"))))
+            end))))
+
+  (* Dunaev Pair Filter Upward Closure Intersection Step (thm_159):
+     forall (F:Class) (Sub:Class) (x:Class) (y:Class) (z:Class) (w:Class),
+       (((x in F /\ y in F) -> z in F) /\
+        ((z in F /\ [z, w]_D in Sub) -> w in F)) ->
+       (((x in F /\ y in F) /\ [z, w]_D in Sub) -> w in F) *)
+  val proofDunaevPairFilterUpwardClosureIntersection : Expr =
+    ETLam ("F", ClassSort,
+      ETLam ("Sub", ClassSort,
+        ETLam ("x", ClassSort,
+          ETLam ("y", ClassSort,
+            ETLam ("z", ClassSort,
+              ETLam ("w", ClassSort,
+                let
+                  val xF = TIn (FVar "x", FVar "F")
+                  val yF = TIn (FVar "y", FVar "F")
+                  val zF = TIn (FVar "z", FVar "F")
+                  val wF = TIn (FVar "w", FVar "F")
+                  val zwSub = TIn (CDunaevPair (FVar "z", FVar "w"), FVar "Sub")
+                in
+                  ELam ("h", TProd (TArrow (TProd (xF, yF), zF), TArrow (TProd (zF, zwSub), wF)),
+                    ELam ("hIn", TProd (TProd (xF, yF), zwSub),
+                      EApp (ESnd (EVar "h"),
+                            EPair (EApp (EFst (EVar "h"), EFst (EVar "hIn")),
+                                   ESnd (EVar "hIn")))))
+                end))))))
+
+  (* Ideal Downward Closure Union Step over Dunaev Pairs (thm_160):
+     forall (I:Class) (Sub:Class) (x:Class) (y:Class) (u:Class) (v:Class),
+       (((x in I /\ y in I) -> u in I) /\
+        (([v, u]_D in Sub /\ u in I) -> v in I)) ->
+       (((x in I /\ y in I) /\ [v, u]_D in Sub) -> v in I) *)
+  val proofIdealDownwardClosureUnion : Expr =
+    ETLam ("I", ClassSort,
+      ETLam ("Sub", ClassSort,
+        ETLam ("x", ClassSort,
+          ETLam ("y", ClassSort,
+            ETLam ("u", ClassSort,
+              ETLam ("v", ClassSort,
+                let
+                  val xI = TIn (FVar "x", FVar "I")
+                  val yI = TIn (FVar "y", FVar "I")
+                  val uI = TIn (FVar "u", FVar "I")
+                  val vI = TIn (FVar "v", FVar "I")
+                  val vuSub = TIn (CDunaevPair (FVar "v", FVar "u"), FVar "Sub")
+                in
+                  ELam ("h", TProd (TArrow (TProd (xI, yI), uI), TArrow (TProd (vuSub, uI), vI)),
+                    ELam ("hIn", TProd (TProd (xI, yI), vuSub),
+                      EApp (ESnd (EVar "h"),
+                            EPair (ESnd (EVar "hIn"),
+                                   EApp (EFst (EVar "h"), EFst (EVar "hIn"))))))
+                end))))))
+
+  (* All 80 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -2401,7 +2517,12 @@ struct
       translateExprV2ToV1Anatomy "preorder_upper_bound_transitivity" MK_Impredicative [] proofPreorderUpperBoundTransitivity,
       translateExprV2ToV1Anatomy "preorder_lower_bound_transitivity" MK_Impredicative [] proofPreorderLowerBoundTransitivity,
       translateExprV2ToV1Anatomy "functional_graph_uniqueness_contraposition" NBG_Predicative [] proofFunctionalGraphUniquenessContraposition,
-      translateExprV2ToV1Anatomy "injective_graph_uniqueness_contraposition" NBG_Predicative [] proofInjectiveGraphUniquenessContraposition
+      translateExprV2ToV1Anatomy "injective_graph_uniqueness_contraposition" NBG_Predicative [] proofInjectiveGraphUniquenessContraposition,
+      translateExprV2ToV1Anatomy "galois_connection_adjunction_modus_ponens" NBG_Predicative [] proofGaloisConnectionAdjunctionModusPonens,
+      translateExprV2ToV1Anatomy "closure_operator_extensivity_idempotence_step" NBG_Predicative [] proofClosureOperatorExtensivityIdempotenceStep,
+      translateExprV2ToV1Anatomy "interior_operator_contraction_idempotence_step" NBG_Predicative [] proofInteriorOperatorContractionIdempotenceStep,
+      translateExprV2ToV1Anatomy "dunaev_pair_filter_upward_closure_intersection" NBG_Predicative [] proofDunaevPairFilterUpwardClosureIntersection,
+      translateExprV2ToV1Anatomy "ideal_downward_closure_union" NBG_Predicative [] proofIdealDownwardClosureUnion
     ]
 
   (* ========================================================================= *)
