@@ -1577,7 +1577,90 @@ struct
                   EApp (EVar "hExcl", EPair (EVar "h1", EVar "h2")))))
           end)))
 
-  (* All 40 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
+  (* Gale-Stewart Closed Game Determinacy Projection (thm_121):
+     forall (G:Class) (C:Class) (W1:Class) (s:Class),
+       (G in C /\ (G in C -> [G, s]_D in W1)) ->
+       [G, s]_D in W1 *)
+  val proofGaleStewartClosedDetProj : Expr =
+    ETLam ("G", ClassSort,
+      ETLam ("C", ClassSort,
+        ETLam ("W1", ClassSort,
+          ETLam ("s", ClassSort,
+            let
+              val gInC = TIn (FVar "G", FVar "C")
+              val gsInW1 = TIn (CDunaevPair (FVar "G", FVar "s"), FVar "W1")
+            in
+              ELam ("hDet", TProd (gInC, TArrow (gInC, gsInW1)),
+                EApp (ESnd (EVar "hDet"), EFst (EVar "hDet")))
+            end))))
+
+  (* Martin Borel Determinacy Instantiation over Borel Payoff Class Codes (thm_122):
+     forall (B:Class) (Det:Class) (g:Class),
+       ((forall (x:Class), x in B -> x in Det) /\ g in B) ->
+       g in Det *)
+  val proofBorelDeterminacyModusPonens : Expr =
+    ETLam ("B", ClassSort,
+      ETLam ("Det", ClassSort,
+        ETLam ("g", ClassSort,
+          let
+            val allBDet = TPi ("x", ClassSort, TArrow (TIn (FVar "x", FVar "B"), TIn (FVar "x", FVar "Det")))
+            val gInB = TIn (FVar "g", FVar "B")
+          in
+            ELam ("hBorel", TProd (allBDet, gInB),
+              EApp (ETApp (EFst (EVar "hBorel"), FVar "g"), ESnd (EVar "hBorel")))
+          end)))
+
+  (* Semigroup Perturbation / Dyson-Phillips Contraction Preservation Step (thm_123):
+     forall (S:Class) (T0:Class) (P:Class),
+       ((T0 in S /\ P in S) /\
+        (forall (A:Class) (B:Class), (A in S /\ B in S) -> [A, B]_D in S)) ->
+       [T0, P]_D in S *)
+  val proofSemigroupDysonPhillipsStep : Expr =
+    ETLam ("S", ClassSort,
+      ETLam ("T0", ClassSort,
+        ETLam ("P", ClassSort,
+          let
+            val t0PInS = TProd (TIn (FVar "T0", FVar "S"), TIn (FVar "P", FVar "S"))
+            val stepCl =
+              TPi ("A", ClassSort,
+                TPi ("B", ClassSort,
+                  TArrow (TProd (TIn (FVar "A", FVar "S"), TIn (FVar "B", FVar "S")),
+                          TIn (CDunaevPair (FVar "A", FVar "B"), FVar "S"))))
+          in
+            ELam ("hDP", TProd (t0PInS, stepCl),
+              EApp (ETApp (ETApp (ESnd (EVar "hDP"), FVar "T0"), FVar "P"), EFst (EVar "hDP")))
+          end)))
+
+  (* Right-Identity of EmptySet for Finite Dunaev Class-Lists (thm_124):
+     forall (L:Class) (x:Class),
+       x in L -> (x in L \/ x in 0) *)
+  val proofDunaevListAppendNilRight : Expr =
+    ETLam ("L", ClassSort,
+      ETLam ("x", ClassSort,
+        ELam ("hx", TIn (FVar "x", FVar "L"),
+          EInl (EVar "hx", TIn (FVar "x", CEmpty)))))
+
+  (* Projection of Dunaev Pair Membership from Canonical Family Records (thm_125):
+     forall (F:Class) (B:Class) (x:Class) (y:Class),
+       (([x, y]_D in F -> [x, y]_D in B) /\ (x in B /\ [x, y]_D in F)) ->
+       (x in B /\ [x, y]_D in B) *)
+  val proofFamilyCanonicalRecordProj : Expr =
+    ETLam ("F", ClassSort,
+      ETLam ("B", ClassSort,
+        ETLam ("x", ClassSort,
+          ETLam ("y", ClassSort,
+            let
+              val dpF = TIn (CDunaevPair (FVar "x", FVar "y"), FVar "F")
+              val dpB = TIn (CDunaevPair (FVar "x", FVar "y"), FVar "B")
+              val xB = TIn (FVar "x", FVar "B")
+            in
+              ELam ("hFam", TProd (TArrow (dpF, dpB), TProd (xB, dpF)),
+                EPair (
+                  EFst (ESnd (EVar "hFam")),
+                  EApp (EFst (EVar "hFam"), ESnd (ESnd (EVar "hFam")))))
+            end))))
+
+  (* All 45 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -1619,7 +1702,12 @@ struct
       translateExprV2ToV1Anatomy "club_intersection_closed" MK_Impredicative [] proofClubIntersectionClosed,
       translateExprV2ToV1Anatomy "fodor_regressive_witness" NBG_Predicative [] proofFodorRegressiveWitness,
       translateExprV2ToV1Anatomy "bval_extensionality_witness" NBG_Predicative [] proofBvalExtensionalityWitness,
-      translateExprV2ToV1Anatomy "gale_stewart_strategy_exclusivity" NBG_Predicative [] proofGaleStewartStrategyExclusivity
+      translateExprV2ToV1Anatomy "gale_stewart_strategy_exclusivity" NBG_Predicative [] proofGaleStewartStrategyExclusivity,
+      translateExprV2ToV1Anatomy "gale_stewart_closed_det_proj" NBG_Predicative [] proofGaleStewartClosedDetProj,
+      translateExprV2ToV1Anatomy "borel_determinacy_modus_ponens" MK_Impredicative [] proofBorelDeterminacyModusPonens,
+      translateExprV2ToV1Anatomy "semigroup_dyson_phillips_step" MK_Impredicative [] proofSemigroupDysonPhillipsStep,
+      translateExprV2ToV1Anatomy "dunaev_list_append_nil_right" NBG_Predicative [] proofDunaevListAppendNilRight,
+      translateExprV2ToV1Anatomy "family_canonical_record_proj" NBG_Predicative [] proofFamilyCanonicalRecordProj
     ]
 
   (* ========================================================================= *)

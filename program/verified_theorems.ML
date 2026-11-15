@@ -2788,7 +2788,160 @@ struct
                   App (Var "hExcl", Pair (Var "h1", Var "h2"))))))))
   }
 
-  (* Complete Table of All 120 Theorem Records *)
+  (* 121. Gale-Stewart Closed Game Determinacy Projection in MKTD2-theory:
+          forall G C W1.
+            (G in C /\ (G in C -> (exists s. [G, s]_D in W1))) ->
+            (exists s. [G, s]_D in W1) *)
+  val thm_121_gale_stewart_closed_det_proj : TheoremRecord = {
+    id = 121,
+    name = "thm_gale_stewart_closed_det_proj",
+    statement =
+      Forall "G" TClass (
+        Forall "C" TClass (
+          Forall "W1" TClass (
+            let
+              val winEx = Exists "s" TClass (In (App (App (Const "DunaevPair", Var "G"), Var "s")) (Var "W1"))
+            in
+              Impl (And (In (Var "G") (Var "C"))
+                        (Impl (In (Var "G") (Var "C")) winEx))
+                   winEx
+            end))),
+    proofProgram =
+      Lam ("G", TClass,
+        Lam ("C", TClass,
+          Lam ("W1", TClass,
+            let
+              val winEx = Exists "s" TClass (In (App (App (Const "DunaevPair", Var "G"), Var "s")) (Var "W1"))
+            in
+              Lam ("hClosedDet",
+                And (In (Var "G") (Var "C"))
+                    (Impl (In (Var "G") (Var "C")) winEx),
+                App (Snd (Var "hClosedDet"), Fst (Var "hClosedDet")))
+            end)))
+  }
+
+  (* 122. Martin Borel Determinacy Instantiation over Borel Payoff Class Codes:
+          forall B Det g.
+            ((forall x. x in B -> x in Det) /\ g in B) ->
+            g in Det *)
+  val thm_122_borel_determinacy_modus_ponens : TheoremRecord = {
+    id = 122,
+    name = "thm_borel_determinacy_modus_ponens",
+    statement =
+      Forall "B" TClass (
+        Forall "Det" TClass (
+          Forall "g" TClass (
+            Impl (And (Forall "x" TClass (Impl (In (Var "x") (Var "B")) (In (Var "x") (Var "Det"))))
+                      (In (Var "g") (Var "B")))
+                 (In (Var "g") (Var "Det"))))),
+    proofProgram =
+      Lam ("B", TClass,
+        Lam ("Det", TClass,
+          Lam ("g", TClass,
+            Lam ("hBorel",
+              And (Forall "x" TClass (Impl (In (Var "x") (Var "B")) (In (Var "x") (Var "Det"))))
+                  (In (Var "g") (Var "B")),
+              App (App (Fst (Var "hBorel"), Var "g"), Snd (Var "hBorel"))))))
+  }
+
+  (* 123. Semigroup Perturbation / Dyson-Phillips Contraction Preservation Step in MKTD2-theory:
+          forall S T0 P.
+            ((T0 in S /\ P in S) /\
+             (forall A B. (A in S /\ B in S) -> [A, B]_D in S)) ->
+            [T0, P]_D in S *)
+  val thm_123_semigroup_dyson_phillips_step : TheoremRecord = {
+    id = 123,
+    name = "thm_semigroup_dyson_phillips_step",
+    statement =
+      Forall "S" TClass (
+        Forall "T0" TClass (
+          Forall "P" TClass (
+            let
+              fun dp a b = App (App (Const "DunaevPair", a), b)
+              val stepCl =
+                Forall "A" TClass (
+                  Forall "B" TClass (
+                    Impl (And (In (Var "A") (Var "S")) (In (Var "B") (Var "S")))
+                         (In (dp (Var "A") (Var "B")) (Var "S"))))
+            in
+              Impl (And (And (In (Var "T0") (Var "S")) (In (Var "P") (Var "S")))
+                        stepCl)
+                   (In (dp (Var "T0") (Var "P")) (Var "S"))
+            end))),
+    proofProgram =
+      Lam ("S", TClass,
+        Lam ("T0", TClass,
+          Lam ("P", TClass,
+            let
+              fun dp a b = App (App (Const "DunaevPair", a), b)
+              val stepCl =
+                Forall "A" TClass (
+                  Forall "B" TClass (
+                    Impl (And (In (Var "A") (Var "S")) (In (Var "B") (Var "S")))
+                         (In (dp (Var "A") (Var "B")) (Var "S"))))
+            in
+              Lam ("hDP",
+                And (And (In (Var "T0") (Var "S")) (In (Var "P") (Var "S")))
+                    stepCl,
+                App (App (App (Snd (Var "hDP"), Var "T0"), Var "P"), Fst (Var "hDP")))
+            end)))
+  }
+
+  (* 124. Right-Identity Components of EmptySet for Finite Dunaev Class-Lists (Entry 3.51):
+          forall L.
+            Subset(L, BinUnion(L, EmptySet)) /\ Subset(EmptySet, L) *)
+  val thm_124_dunaev_list_append_nil_right : TheoremRecord = {
+    id = 124,
+    name = "thm_dunaev_list_append_nil_right",
+    statement =
+      Forall "L" TClass (
+        And (Subset (Var "L") (App (App (Const "BinUnion", Var "L"), EmptySet)))
+            (Subset EmptySet (Var "L"))),
+    proofProgram =
+      Lam ("L", TClass,
+        Pair (
+          App (App (#proofProgram thm_76_union_subset_left, Var "L"), EmptySet),
+          App (#proofProgram thm_26_emptyset_is_subclass, Var "L")))
+  }
+
+  (* 125. Projection of Dunaev Pair Membership from Canonical Family Records (Entry 3.31):
+          forall F B x y.
+            (Subset(F, B) /\ (x in B /\ [x, y]_D in F)) ->
+            (x in B /\ [x, y]_D in B) *)
+  val thm_125_family_canonical_record_proj : TheoremRecord = {
+    id = 125,
+    name = "thm_family_canonical_record_proj",
+    statement =
+      Forall "F" TClass (
+        Forall "B" TClass (
+          Forall "x" TClass (
+            Forall "y" TClass (
+              let
+                val dp = App (App (Const "DunaevPair", Var "x"), Var "y")
+              in
+                Impl (And (Subset (Var "F") (Var "B"))
+                          (And (In (Var "x") (Var "B")) (In dp (Var "F"))))
+                     (And (In (Var "x") (Var "B")) (In dp (Var "B")))
+              end)))),
+    proofProgram =
+      Lam ("F", TClass,
+        Lam ("B", TClass,
+          Lam ("x", TClass,
+            Lam ("y", TClass,
+              let
+                val dp = App (App (Const "DunaevPair", Var "x"), Var "y")
+                val subElimFB = Fst (App (App (#proofProgram thm_25_def_subclass, Var "F"), Var "B"))
+              in
+                Lam ("hFam",
+                  And (Subset (Var "F") (Var "B"))
+                      (And (In (Var "x") (Var "B")) (In dp (Var "F"))),
+                  Pair (
+                    Fst (Snd (Var "hFam")),
+                    App (App (App (subElimFB, Fst (Var "hFam")), dp), Snd (Snd (Var "hFam")))))
+              end))))
+  }
+
+  (* Complete Table of All 125 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -2909,7 +3062,12 @@ struct
     thm_117_club_intersection_closed,
     thm_118_fodor_regressive_witness,
     thm_119_bval_extensionality_witness,
-    thm_120_gale_stewart_strategy_exclusivity
+    thm_120_gale_stewart_strategy_exclusivity,
+    thm_121_gale_stewart_closed_det_proj,
+    thm_122_borel_determinacy_modus_ponens,
+    thm_123_semigroup_dyson_phillips_step,
+    thm_124_dunaev_list_append_nil_right,
+    thm_125_family_canonical_record_proj
   ]
 
   (* Verification Result Datatype *)

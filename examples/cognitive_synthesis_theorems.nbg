@@ -428,4 +428,53 @@ theorem dunaev_pair_pr2_eq_trans :
         fn (hEq : pr2([A, B]_D) = C) =>
           trans(sym(snd(dunaev_proj(A, B))), hEq);
 
+(* 33. Dunaev Tagged Pair Equality Symmetry *)
+theorem dunaev_pair_sym_eq :
+  forall (A : Class). forall (B : Class). forall (C : Class). forall (D : Class).
+    ([A, B]_D = [C, D]_D -> [C, D]_D = [A, B]_D)
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (C : Class) =>
+        Lam (D : Class) =>
+          fn (hEq : [A, B]_D = [C, D]_D) =>
+            sym(hEq);
+
+(* 34. Dunaev Tagged Pair Equality Transitivity *)
+theorem dunaev_pair_trans_eq :
+  forall (A : Class). forall (B : Class). forall (C : Class). forall (D : Class). forall (E : Class). forall (F : Class).
+    (([A, B]_D = [C, D]_D /\ [C, D]_D = [E, F]_D) -> [A, B]_D = [E, F]_D)
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (C : Class) =>
+        Lam (D : Class) =>
+          Lam (E : Class) =>
+            Lam (F : Class) =>
+              fn (hPair : [A, B]_D = [C, D]_D /\ [C, D]_D = [E, F]_D) =>
+                trans(fst(hPair), snd(hPair));
+
+(* 35. Binary Class Intersection Left Projection on Elements *)
+theorem inter_elim_left_elements :
+  forall (A : Class). forall (B : Class). forall (x : Class).
+    ((x in A /\ x in B) -> x in A)
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (x : Class) =>
+        fn (h : x in A /\ x in B) =>
+          fst(h);
+
+(* 36. Binary Class Intersection Right Projection on Elements *)
+theorem inter_elim_right_elements :
+  forall (A : Class). forall (B : Class). forall (x : Class).
+    ((x in A /\ x in B) -> x in B)
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (x : Class) =>
+        fn (h : x in A /\ x in B) =>
+          snd(h);
+
+
 
