@@ -1,7 +1,7 @@
 {
   "scanned_files": 123,
-  "total_top_level_bindings": 2476,
-  "total_theorem_bindings": 464,
+  "total_top_level_bindings": 2486,
+  "total_theorem_bindings": 474,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -2174,78 +2174,113 @@
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
+      "name": "proofFunctionFiberIntersectionDisjointness",
+      "line": 1978,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofImageSubclassTransitivityWitness",
+      "line": 2000,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofPreimageUnionDecompositionWitness",
+      "line": 2024,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofEquivalenceRelationSymmetryTransitivityStep",
+      "line": 2047,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofForallImplicationConjunctionMerging",
+      "line": 2069,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
       "name": "proofDefTransitiveClass",
-      "line": 2445,
+      "line": 2562,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefHereditaryClass",
-      "line": 2453,
+      "line": 2570,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefPowerfulClass",
-      "line": 2467,
+      "line": 2584,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefPairfulClass",
-      "line": 2477,
+      "line": 2594,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefTightClass",
-      "line": 2491,
+      "line": 2608,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefGrothendieckUniverse",
-      "line": 2506,
+      "line": 2623,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUnivIsTransitive",
-      "line": 2531,
+      "line": 2648,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUnivIsPowerful",
-      "line": 2550,
+      "line": 2667,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUnivIsPairful",
-      "line": 2567,
+      "line": 2684,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofOmegaInUniv",
-      "line": 2587,
+      "line": 2704,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUniversalClassIsUniverse",
-      "line": 2599,
+      "line": 2716,
       "is_theorem": true
     },
     {
@@ -3254,6 +3289,41 @@
       "structure": "VerifiedTheorems",
       "name": "thm_140_class_symmetric_difference_right_elimination",
       "line": 3504,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_141_function_fiber_intersection_disjointness",
+      "line": 3549,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_142_image_subclass_transitivity_witness",
+      "line": 3590,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_143_preimage_union_decomposition_witness",
+      "line": 3633,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_144_equivalence_relation_symmetry_transitivity_step",
+      "line": 3675,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_145_forall_implication_conjunction_merging",
+      "line": 3717,
       "is_theorem": true
     }
   ]

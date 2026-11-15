@@ -631,6 +631,64 @@ theorem sym_diff_right_elim :
             inl hL => hL
           | inr hR => abort((snd(h) fst(hR)), (x in A /\ (x in B -> Bot)));
 
+(* 49. Function Fiber Intersection Disjointness *)
+theorem func_fiber_disjoint :
+  forall (F1 : Class). forall (F2 : Class). forall (x : Class). forall (y1 : Class). forall (y2 : Class).
+    (((x in F1 /\ (x in F1 -> y1 = y2)) /\ (x in F2 /\ (y1 = y2 -> Bot))) -> Bot)
+=
+  Lam (F1 : Class) =>
+    Lam (F2 : Class) =>
+      Lam (x : Class) =>
+        Lam (y1 : Class) =>
+          Lam (y2 : Class) =>
+            fn (h : (x in F1 /\ (x in F1 -> y1 = y2)) /\ (x in F2 /\ (y1 = y2 -> Bot))) =>
+              (snd(snd(h)) (snd(fst(h)) fst(fst(h))));
+
+(* 50. Image Subclass Transitivity Witness *)
+theorem image_subclass_trans_witness :
+  forall (A : Class). forall (A2 : Class). forall (B : Class). forall (B2 : Class). forall (x : Class). forall (y : Class).
+    (((x in A /\ y in B) /\ ((x in A -> x in A2) /\ (y in B -> y in B2))) -> (x in A2 /\ y in B2))
+=
+  Lam (A : Class) =>
+    Lam (A2 : Class) =>
+      Lam (B : Class) =>
+        Lam (B2 : Class) =>
+          Lam (x : Class) =>
+            Lam (y : Class) =>
+              fn (h : (x in A /\ y in B) /\ ((x in A -> x in A2) /\ (y in B -> y in B2))) =>
+                pair((fst(snd(h)) fst(fst(h))), (snd(snd(h)) snd(fst(h))));
+
+(* 51. Equivalence Relation Symmetry-Transitivity (Euclidean) Step over Dunaev Pairs *)
+theorem equiv_rel_euclid_step :
+  forall (R : Class). forall (x : Class). forall (y : Class). forall (z : Class).
+    ((([x, y]_D in R -> [y, x]_D in R) /\ (([y, x]_D in R /\ [x, z]_D in R) -> [y, z]_D in R)) ->
+     (([x, y]_D in R /\ [x, z]_D in R) -> [y, z]_D in R))
+=
+  Lam (R : Class) =>
+    Lam (x : Class) =>
+      Lam (y : Class) =>
+        Lam (z : Class) =>
+          fn (hSymTrans : ([x, y]_D in R -> [y, x]_D in R) /\ (([y, x]_D in R /\ [x, z]_D in R) -> [y, z]_D in R)) =>
+            fn (hPair : [x, y]_D in R /\ [x, z]_D in R) =>
+              (snd(hSymTrans) (pair((fst(hSymTrans) fst(hPair)), snd(hPair))));
+
+(* 52. Universal Implication Conjunction Merging *)
+theorem forall_imp_conj_merge :
+  forall (A : Class). forall (B : Class). forall (C : Class).
+    (((forall (X : Class). (X in A -> X in B)) /\
+      (forall (X : Class). (X in A -> X in C))) ->
+     (forall (X : Class). (X in A -> (X in B /\ X in C))))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (C : Class) =>
+        fn (hBoth : (forall (X : Class). (X in A -> X in B)) /\
+                    (forall (X : Class). (X in A -> X in C))) =>
+          Lam (X : Class) =>
+            fn (hxA : X in A) =>
+              pair(((tapp(fst(hBoth), X)) hxA), ((tapp(snd(hBoth), X)) hxA));
+
+
 
 
 

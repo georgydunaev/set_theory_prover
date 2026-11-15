@@ -1971,7 +1971,119 @@ struct
                 "hR", EAbort (EApp (ESnd (EVar "h"), EFst (EVar "hR")), lDiff)))
           end)))
 
-  (* All 60 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
+  (* Function Fiber Intersection Disjointness (thm_141):
+     forall (x:Class) (y1:Class) (y2:Class) (F1:Class) (F2:Class),
+       ((x in F1 /\ (x in F1 -> y1 = y2)) /\ (x in F2 /\ (y1 = y2 -> Bot))) ->
+       Bot *)
+  val proofFunctionFiberIntersectionDisjointness : Expr =
+    ETLam ("x", ClassSort,
+      ETLam ("y1", ClassSort,
+        ETLam ("y2", ClassSort,
+          ETLam ("F1", ClassSort,
+            ETLam ("F2", ClassSort,
+              let
+                val xF1 = TIn (FVar "x", FVar "F1")
+                val xF2 = TIn (FVar "x", FVar "F2")
+                val eqY = TEq (FVar "y1", FVar "y2")
+              in
+                ELam ("h",
+                  TProd (TProd (xF1, TArrow (xF1, eqY)),
+                         TProd (xF2, TArrow (eqY, TBottom))),
+                  EApp (ESnd (ESnd (EVar "h")),
+                        EApp (ESnd (EFst (EVar "h")), EFst (EFst (EVar "h")))))
+              end)))))
+
+  (* Image Subclass Transitivity Witness (thm_142):
+     forall (x:Class) (y:Class) (A:Class) (A2:Class) (B:Class) (B2:Class),
+       ((x in A /\ y in B) /\ ((x in A -> x in A2) /\ (y in B -> y in B2))) ->
+       (x in A2 /\ y in B2) *)
+  val proofImageSubclassTransitivityWitness : Expr =
+    ETLam ("x", ClassSort,
+      ETLam ("y", ClassSort,
+        ETLam ("A", ClassSort,
+          ETLam ("A2", ClassSort,
+            ETLam ("B", ClassSort,
+              ETLam ("B2", ClassSort,
+                let
+                  val xA = TIn (FVar "x", FVar "A")
+                  val xA2 = TIn (FVar "x", FVar "A2")
+                  val yB = TIn (FVar "y", FVar "B")
+                  val yB2 = TIn (FVar "y", FVar "B2")
+                in
+                  ELam ("h",
+                    TProd (TProd (xA, yB), TProd (TArrow (xA, xA2), TArrow (yB, yB2))),
+                    EPair (
+                      EApp (EFst (ESnd (EVar "h")), EFst (EFst (EVar "h"))),
+                      EApp (ESnd (ESnd (EVar "h")), ESnd (EFst (EVar "h")))))
+                end))))))
+
+  (* Preimage Union Decomposition Witness (thm_143):
+     forall (x:Class) (y:Class) (Dom:Class) (B1:Class) (B2:Class),
+       (x in Dom /\ (y in B1 \/ y in B2)) ->
+       ((x in Dom /\ y in B1) \/ (x in Dom /\ y in B2)) *)
+  val proofPreimageUnionDecompositionWitness : Expr =
+    ETLam ("x", ClassSort,
+      ETLam ("y", ClassSort,
+        ETLam ("Dom", ClassSort,
+          ETLam ("B1", ClassSort,
+            ETLam ("B2", ClassSort,
+              let
+                val xD = TIn (FVar "x", FVar "Dom")
+                val yB1 = TIn (FVar "y", FVar "B1")
+                val yB2 = TIn (FVar "y", FVar "B2")
+                val lBranch = TProd (xD, yB1)
+                val rBranch = TProd (xD, yB2)
+              in
+                ELam ("h", TProd (xD, TSum (yB1, yB2)),
+                  ECase (ESnd (EVar "h"),
+                    "hyB1", EInl (EPair (EFst (EVar "h"), EVar "hyB1"), rBranch),
+                    "hyB2", EInr (EPair (EFst (EVar "h"), EVar "hyB2"), lBranch)))
+              end)))))
+
+  (* Equivalence Relation Symmetry-Transitivity (Euclidean) Step over Dunaev Pairs (thm_144):
+     forall (R:Class) (x:Class) (y:Class) (z:Class),
+       (([x, y]_D in R -> [y, x]_D in R) /\ (([y, x]_D in R /\ [x, z]_D in R) -> [y, z]_D in R)) ->
+       (([x, y]_D in R /\ [x, z]_D in R) -> [y, z]_D in R) *)
+  val proofEquivalenceRelationSymmetryTransitivityStep : Expr =
+    ETLam ("R", ClassSort,
+      ETLam ("x", ClassSort,
+        ETLam ("y", ClassSort,
+          ETLam ("z", ClassSort,
+            let
+              val rxy = TIn (CDunaevPair (FVar "x", FVar "y"), FVar "R")
+              val ryx = TIn (CDunaevPair (FVar "y", FVar "x"), FVar "R")
+              val rxz = TIn (CDunaevPair (FVar "x", FVar "z"), FVar "R")
+              val ryz = TIn (CDunaevPair (FVar "y", FVar "z"), FVar "R")
+            in
+              ELam ("hSymTrans", TProd (TArrow (rxy, ryx), TArrow (TProd (ryx, rxz), ryz)),
+                ELam ("hPair", TProd (rxy, rxz),
+                  EApp (ESnd (EVar "hSymTrans"),
+                        EPair (EApp (EFst (EVar "hSymTrans"), EFst (EVar "hPair")),
+                               ESnd (EVar "hPair")))))
+            end))))
+
+  (* Universal Implication Conjunction Merging (thm_145):
+     forall (A:Class) (B:Class) (C:Class),
+       ((forall (X:Class), X in A -> X in B) /\ (forall (X:Class), X in A -> X in C)) ->
+       (forall (X:Class), X in A -> (X in B /\ X in C)) *)
+  val proofForallImplicationConjunctionMerging : Expr =
+    ETLam ("A", ClassSort,
+      ETLam ("B", ClassSort,
+        ETLam ("C", ClassSort,
+          let
+            val xA = TIn (FVar "X", FVar "A")
+            val xB = TIn (FVar "X", FVar "B")
+            val xC = TIn (FVar "X", FVar "C")
+          in
+            ELam ("hBoth", TProd (TPi ("X", ClassSort, TArrow (xA, xB)), TPi ("X", ClassSort, TArrow (xA, xC))),
+              ETLam ("X", ClassSort,
+                ELam ("hxA", xA,
+                  EPair (
+                    EApp (ETApp (EFst (EVar "hBoth"), FVar "X"), EVar "hxA"),
+                    EApp (ETApp (ESnd (EVar "hBoth"), FVar "X"), EVar "hxA")))))
+          end)))
+
+  (* All 65 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -2033,7 +2145,12 @@ struct
       translateExprV2ToV1Anatomy "relational_composition_witness_monotonicity_left" NBG_Predicative [] proofRelationalCompositionWitnessMonotonicityLeft,
       translateExprV2ToV1Anatomy "relational_composition_witness_monotonicity_right" NBG_Predicative [] proofRelationalCompositionWitnessMonotonicityRight,
       translateExprV2ToV1Anatomy "class_symmetric_difference_left_elimination" NBG_Predicative [] proofClassSymmetricDifferenceLeftElimination,
-      translateExprV2ToV1Anatomy "class_symmetric_difference_right_elimination" NBG_Predicative [] proofClassSymmetricDifferenceRightElimination
+      translateExprV2ToV1Anatomy "class_symmetric_difference_right_elimination" NBG_Predicative [] proofClassSymmetricDifferenceRightElimination,
+      translateExprV2ToV1Anatomy "function_fiber_intersection_disjointness" NBG_Predicative [] proofFunctionFiberIntersectionDisjointness,
+      translateExprV2ToV1Anatomy "image_subclass_transitivity_witness" NBG_Predicative [] proofImageSubclassTransitivityWitness,
+      translateExprV2ToV1Anatomy "preimage_union_decomposition_witness" NBG_Predicative [] proofPreimageUnionDecompositionWitness,
+      translateExprV2ToV1Anatomy "equivalence_relation_symmetry_transitivity_step" NBG_Predicative [] proofEquivalenceRelationSymmetryTransitivityStep,
+      translateExprV2ToV1Anatomy "forall_implication_conjunction_merging" MK_Impredicative [] proofForallImplicationConjunctionMerging
     ]
 
   (* ========================================================================= *)

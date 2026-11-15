@@ -3542,7 +3542,215 @@ struct
             end)))
   }
 
-  (* Complete Table of All 140 Theorem Records *)
+  (* 141. Function Fiber Intersection Disjointness:
+          forall x y1 y2 F1 F2.
+            ((x in F1 /\ (x in F1 -> y1 = y2)) /\ (x in F2 /\ (y1 = y2 -> False))) ->
+            False *)
+  val thm_141_function_fiber_intersection_disjointness : TheoremRecord = {
+    id = 141,
+    name = "thm_function_fiber_intersection_disjointness",
+    statement =
+      Forall "x" TClass (
+        Forall "y1" TClass (
+          Forall "y2" TClass (
+            Forall "F1" TClass (
+              Forall "F2" TClass (
+                let
+                  val xF1 = In (Var "x") (Var "F1")
+                  val xF2 = In (Var "x") (Var "F2")
+                  val eqY = Eq (Var "y1") (Var "y2")
+                in
+                  Impl (And (And xF1 (Impl xF1 eqY))
+                            (And xF2 (Impl eqY (Const "False"))))
+                       (Const "False")
+                end))))),
+    proofProgram =
+      Lam ("x", TClass,
+        Lam ("y1", TClass,
+          Lam ("y2", TClass,
+            Lam ("F1", TClass,
+              Lam ("F2", TClass,
+                let
+                  val xF1 = In (Var "x") (Var "F1")
+                  val xF2 = In (Var "x") (Var "F2")
+                  val eqY = Eq (Var "y1") (Var "y2")
+                in
+                  Lam ("h",
+                    And (And xF1 (Impl xF1 eqY))
+                        (And xF2 (Impl eqY (Const "False"))),
+                    App (Snd (Snd (Var "h")),
+                         App (Snd (Fst (Var "h")), Fst (Fst (Var "h")))))
+                end)))))
+  }
+
+  (* 142. Image Subclass Transitivity Witness:
+          forall x y A A2 B B2.
+            ((x in A /\ y in B) /\ ((x in A -> x in A2) /\ (y in B -> y in B2))) ->
+            (x in A2 /\ y in B2) *)
+  val thm_142_image_subclass_transitivity_witness : TheoremRecord = {
+    id = 142,
+    name = "thm_image_subclass_transitivity_witness",
+    statement =
+      Forall "x" TClass (
+        Forall "y" TClass (
+          Forall "A" TClass (
+            Forall "A2" TClass (
+              Forall "B" TClass (
+                Forall "B2" TClass (
+                  let
+                    val xA = In (Var "x") (Var "A")
+                    val xA2 = In (Var "x") (Var "A2")
+                    val yB = In (Var "y") (Var "B")
+                    val yB2 = In (Var "y") (Var "B2")
+                  in
+                    Impl (And (And xA yB) (And (Impl xA xA2) (Impl yB yB2)))
+                         (And xA2 yB2)
+                  end)))))),
+    proofProgram =
+      Lam ("x", TClass,
+        Lam ("y", TClass,
+          Lam ("A", TClass,
+            Lam ("A2", TClass,
+              Lam ("B", TClass,
+                Lam ("B2", TClass,
+                  let
+                    val xA = In (Var "x") (Var "A")
+                    val xA2 = In (Var "x") (Var "A2")
+                    val yB = In (Var "y") (Var "B")
+                    val yB2 = In (Var "y") (Var "B2")
+                  in
+                    Lam ("h", And (And xA yB) (And (Impl xA xA2) (Impl yB yB2)),
+                      Pair (
+                        App (Fst (Snd (Var "h")), Fst (Fst (Var "h"))),
+                        App (Snd (Snd (Var "h")), Snd (Fst (Var "h")))))
+                  end))))))
+  }
+
+  (* 143. Preimage Union Decomposition Witness:
+          forall x y Dom B1 B2.
+            (x in Dom /\ (y in B1 \/ y in B2)) ->
+            ((x in Dom /\ y in B1) \/ (x in Dom /\ y in B2)) *)
+  val thm_143_preimage_union_decomposition_witness : TheoremRecord = {
+    id = 143,
+    name = "thm_preimage_union_decomposition_witness",
+    statement =
+      Forall "x" TClass (
+        Forall "y" TClass (
+          Forall "Dom" TClass (
+            Forall "B1" TClass (
+              Forall "B2" TClass (
+                let
+                  val xD = In (Var "x") (Var "Dom")
+                  val yB1 = In (Var "y") (Var "B1")
+                  val yB2 = In (Var "y") (Var "B2")
+                in
+                  Impl (And xD (Or yB1 yB2))
+                       (Or (And xD yB1) (And xD yB2))
+                end))))),
+    proofProgram =
+      Lam ("x", TClass,
+        Lam ("y", TClass,
+          Lam ("Dom", TClass,
+            Lam ("B1", TClass,
+              Lam ("B2", TClass,
+                let
+                  val xD = In (Var "x") (Var "Dom")
+                  val yB1 = In (Var "y") (Var "B1")
+                  val yB2 = In (Var "y") (Var "B2")
+                in
+                  Lam ("h", And xD (Or yB1 yB2),
+                    Lam ("C", TProp,
+                      Lam ("fL", Impl (And xD yB1) (Var "C"),
+                        Lam ("fR", Impl (And xD yB2) (Var "C"),
+                          App (App (App (Snd (Var "h"), Var "C"),
+                                    Lam ("hyB1", yB1, App (Var "fL", Pair (Fst (Var "h"), Var "hyB1")))),
+                               Lam ("hyB2", yB2, App (Var "fR", Pair (Fst (Var "h"), Var "hyB2"))))))))
+                end)))))
+  }
+
+  (* 144. Equivalence Relation Symmetry-Transitivity (Euclidean) Step over Dunaev Pairs:
+          forall R x y z.
+            (([x, y]_D in R -> [y, x]_D in R) /\ (([y, x]_D in R /\ [x, z]_D in R) -> [y, z]_D in R)) ->
+            (([x, y]_D in R /\ [x, z]_D in R) -> [y, z]_D in R) *)
+  val thm_144_equivalence_relation_symmetry_transitivity_step : TheoremRecord = {
+    id = 144,
+    name = "thm_equivalence_relation_symmetry_transitivity_step",
+    statement =
+      Forall "R" TClass (
+        Forall "x" TClass (
+          Forall "y" TClass (
+            Forall "z" TClass (
+              let
+                fun dp a b = App (App (Const "DunaevPair", a), b)
+                val rxy = In (dp (Var "x") (Var "y")) (Var "R")
+                val ryx = In (dp (Var "y") (Var "x")) (Var "R")
+                val rxz = In (dp (Var "x") (Var "z")) (Var "R")
+                val ryz = In (dp (Var "y") (Var "z")) (Var "R")
+              in
+                Impl (And (Impl rxy ryx) (Impl (And ryx rxz) ryz))
+                     (Impl (And rxy rxz) ryz)
+              end)))),
+    proofProgram =
+      Lam ("R", TClass,
+        Lam ("x", TClass,
+          Lam ("y", TClass,
+            Lam ("z", TClass,
+              let
+                fun dp a b = App (App (Const "DunaevPair", a), b)
+                val rxy = In (dp (Var "x") (Var "y")) (Var "R")
+                val ryx = In (dp (Var "y") (Var "x")) (Var "R")
+                val rxz = In (dp (Var "x") (Var "z")) (Var "R")
+                val ryz = In (dp (Var "y") (Var "z")) (Var "R")
+              in
+                Lam ("hSymTrans", And (Impl rxy ryx) (Impl (And ryx rxz) ryz),
+                  Lam ("hPair", And rxy rxz,
+                    App (Snd (Var "hSymTrans"),
+                         Pair (App (Fst (Var "hSymTrans"), Fst (Var "hPair")),
+                               Snd (Var "hPair")))))
+              end))))
+  }
+
+  (* 145. Universal Implication Conjunction Merging:
+          forall A B C.
+            ((forall X. X in A -> X in B) /\ (forall X. X in A -> X in C)) ->
+            (forall X. X in A -> (X in B /\ X in C)) *)
+  val thm_145_forall_implication_conjunction_merging : TheoremRecord = {
+    id = 145,
+    name = "thm_forall_implication_conjunction_merging",
+    statement =
+      Forall "A" TClass (
+        Forall "B" TClass (
+          Forall "C" TClass (
+            let
+              val xA = In (Var "X") (Var "A")
+              val xB = In (Var "X") (Var "B")
+              val xC = In (Var "X") (Var "C")
+            in
+              Impl (And (Forall "X" TClass (Impl xA xB))
+                        (Forall "X" TClass (Impl xA xC)))
+                   (Forall "X" TClass (Impl xA (And xB xC)))
+            end))),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("B", TClass,
+          Lam ("C", TClass,
+            let
+              val xA = In (Var "X") (Var "A")
+              val xB = In (Var "X") (Var "B")
+              val xC = In (Var "X") (Var "C")
+            in
+              Lam ("hBoth",
+                And (Forall "X" TClass (Impl xA xB))
+                    (Forall "X" TClass (Impl xA xC)),
+                Lam ("X", TClass,
+                  Lam ("hxA", xA,
+                    Pair (
+                      App (App (Fst (Var "hBoth"), Var "X"), Var "hxA"),
+                      App (App (Snd (Var "hBoth"), Var "X"), Var "hxA")))))
+            end)))
+  }
+
+  (* Complete Table of All 145 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -3683,7 +3891,12 @@ struct
     thm_137_relational_composition_witness_monotonicity_left,
     thm_138_relational_composition_witness_monotonicity_right,
     thm_139_class_symmetric_difference_left_elimination,
-    thm_140_class_symmetric_difference_right_elimination
+    thm_140_class_symmetric_difference_right_elimination,
+    thm_141_function_fiber_intersection_disjointness,
+    thm_142_image_subclass_transitivity_witness,
+    thm_143_preimage_union_decomposition_witness,
+    thm_144_equivalence_relation_symmetry_transitivity_step,
+    thm_145_forall_implication_conjunction_merging
   ]
 
   (* Verification Result Datatype *)
