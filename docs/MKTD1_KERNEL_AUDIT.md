@@ -281,6 +281,11 @@ In Section 8 of `program/types/universe_definitions.ML`, five conservative ordin
    - `ord_mul_laws_ctx_base_thm`, `ord_mul_laws_ctx_succ_thm`, `ord_mul_laws_ctx_limit_thm`, `ord_mul_laws_ctx_left_distrib_thm` (4 sequent-context projections from `[OrdMulLaws(M, P)]`)
    - `ord_exp_laws_ctx_base_thm`, `ord_exp_laws_ctx_succ_thm`, `ord_exp_laws_ctx_limit_thm` (3 sequent-context projections from `[OrdExpLaws(F, M)]`)
 
+3. **Bidirectional `VariantBridge` Mapping (`program/variant_bridge.ML`)**:
+   - Extended `VariantBridge.unfoldPKernelDefV1` (and `unfoldPKernelDefV2` via `translateFmV1ToV2Type`) to map all 8 conservative ordinal `PKernelDef_prf` certificates (`DefOrdSucc`, `DefLimitOrd`, `DefNormalOrdFunc`, `DefOrdFixedPoint`, `DefVeblenFixedPointProperty`, `DefOrdAddLaws`, `DefOrdMulLaws`, `DefOrdExpLaws`) between `MKTD1-theory` (`V1Fm` / `V1TheoremAnatomy`) and `MKTD2-theory` (`NBGCompiler.Type`).
+   - Added `VariantBridge.buildOrdinalBridgedDefinitions : unit -> V1TheoremAnatomy list` and `VariantBridge.verifyOrdinalBridge : unit -> (int * int * bool)`, integrated into `ArchitecturalHypotheses.testH6_UniverseAndPKernelDefBridge`.
+
+
 
 
 

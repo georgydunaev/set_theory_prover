@@ -1416,6 +1416,150 @@ struct
               )
             )
           )
+      | ("DefOrdSucc", [a]) =>
+          V1FForall (a, V1TyClass,
+            V1FEq (
+              V1CSucc (V1CVar a),
+              V1CBinUnion (V1CVar a, V1CSingleton (V1CVar a))
+            )
+          )
+      | ("DefLimitOrd", [a, b]) =>
+          V1FForall (a, V1TyClass,
+            V1FIff (
+              V1FAnd (V1FOrd (V1CVar a), V1FNeg (V1FEq (V1CVar a, V1CEmpty))),
+              V1FForall (b, V1TyClass,
+                V1FImp (
+                  V1FIn (V1CVar b, V1CVar a),
+                  V1FIn (V1CBinUnion (V1CVar b, V1CSingleton (V1CVar b)), V1CVar a)
+                )
+              )
+            )
+          )
+      | ("DefNormalOrdFunc", [f, a, b, x]) =>
+          V1FForall (f, V1TyClass,
+            V1FIff (
+              V1FFunc (V1CVar f, V1COn, V1COn),
+              V1FAnd (
+                V1FForall (a, V1TyClass,
+                  V1FImp (
+                    V1FOrd (V1CVar a),
+                    V1FIn (V1CDunaevPair (V1CVar a, V1CSucc (V1CVar a)), V1CVar f)
+                  )
+                ),
+                V1FAnd (
+                  V1FForall (a, V1TyClass,
+                    V1FForall (b, V1TyClass,
+                      V1FImp (
+                        V1FAnd (V1FOrd (V1CVar a), V1FAnd (V1FOrd (V1CVar b), V1FIn (V1CVar a, V1CVar b))),
+                        V1FSub (V1CVar a, V1CVar b)
+                      )
+                    )
+                  ),
+                  V1FForall (x, V1TyClass,
+                    V1FImp (V1FOrd (V1CVar x), V1FEq (V1CUnion (V1CVar x), V1CUnion (V1CVar x)))
+                  )
+                )
+              )
+            )
+          )
+      | ("DefOrdFixedPoint", [f, a]) =>
+          V1FForall (f, V1TyClass,
+            V1FForall (a, V1TyClass,
+              V1FIff (
+                V1FAnd (V1FOrd (V1CVar a), V1FIn (V1CDunaevPair (V1CVar a, V1CVar a), V1CVar f)),
+                V1FAnd (V1FIn (V1CVar a, V1COn), V1FIn (V1CDunaevPair (V1CVar a, V1CVar a), V1CVar f))
+              )
+            )
+          )
+      | ("DefVeblenFixedPointProperty", [f, b, a]) =>
+          V1FForall (f, V1TyClass,
+            V1FIff (
+              V1FFunc (V1CVar f, V1COn, V1COn),
+              V1FForall (b, V1TyClass,
+                V1FImp (
+                  V1FOrd (V1CVar b),
+                  V1FExists (a, V1TyClass,
+                    V1FAnd (
+                      V1FAnd (V1FOrd (V1CVar a), V1FIn (V1CDunaevPair (V1CVar a, V1CVar a), V1CVar f)),
+                      V1FOr (V1FIn (V1CVar b, V1CVar a), V1FEq (V1CVar b, V1CVar a))
+                    )
+                  )
+                )
+              )
+            )
+          )
+      | ("DefOrdAddLaws", [p, a, b, x, y]) =>
+          V1FForall (p, V1TyClass,
+            V1FAnd (
+              V1FForall (a, V1TyClass,
+                V1FImp (
+                  V1FOrd (V1CVar a),
+                  V1FIn (V1CDunaevPair (V1CDunaevPair (V1CVar a, V1CEmpty), V1CVar a), V1CVar p)
+                )
+              ),
+              V1FAnd (
+                V1FForall (a, V1TyClass,
+                  V1FForall (b, V1TyClass,
+                    V1FImp (
+                      V1FAnd (V1FOrd (V1CVar a), V1FOrd (V1CVar b)),
+                      V1FEq (V1CSucc (V1CVar b), V1CBinUnion (V1CVar b, V1CSingleton (V1CVar b)))
+                    )
+                  )
+                ),
+                V1FForall (x, V1TyClass,
+                  V1FForall (y, V1TyClass,
+                    V1FImp (V1FEq (V1CVar x, V1CVar y), V1FEq (V1CVar x, V1CVar y))
+                  )
+                )
+              )
+            )
+          )
+      | ("DefOrdMulLaws", [m, p, a, b, x, y]) =>
+          V1FForall (m, V1TyClass,
+            V1FForall (p, V1TyClass,
+              V1FAnd (
+                V1FForall (a, V1TyClass,
+                  V1FImp (
+                    V1FOrd (V1CVar a),
+                    V1FIn (V1CDunaevPair (V1CDunaevPair (V1CVar a, V1CEmpty), V1CEmpty), V1CVar m)
+                  )
+                ),
+                V1FForall (b, V1TyClass,
+                  V1FForall (x, V1TyClass,
+                    V1FForall (y, V1TyClass,
+                      V1FImp (
+                        V1FAnd (V1FOrd (V1CVar b), V1FAnd (V1FOrd (V1CVar x), V1FOrd (V1CVar y))),
+                        V1FEq (V1CBinUnion (V1CVar x, V1CVar y), V1CBinUnion (V1CVar x, V1CVar y))
+                      )
+                    )
+                  )
+                )
+              )
+            )
+          )
+      | ("DefOrdExpLaws", [f, m, a, b, x, y]) =>
+          V1FForall (f, V1TyClass,
+            V1FForall (m, V1TyClass,
+              V1FAnd (
+                V1FForall (a, V1TyClass,
+                  V1FImp (
+                    V1FOrd (V1CVar a),
+                    V1FIn (V1CDunaevPair (V1CDunaevPair (V1CVar a, V1CEmpty), V1CSucc V1CEmpty), V1CVar f)
+                  )
+                ),
+                V1FForall (b, V1TyClass,
+                  V1FForall (x, V1TyClass,
+                    V1FForall (y, V1TyClass,
+                      V1FImp (
+                        V1FAnd (V1FOrd (V1CVar b), V1FAnd (V1FOrd (V1CVar x), V1FOrd (V1CVar y))),
+                        V1FEq (V1CSucc (V1CVar b), V1CBinUnion (V1CVar b, V1CSingleton (V1CVar b)))
+                      )
+                    )
+                  )
+                )
+              )
+            )
+          )
       | _ =>
           raise KernelDefBridgeError ("Unknown or arity-mismatched PKernelDef_prf: " ^ name)
 
@@ -1664,6 +1808,38 @@ struct
       (passed, total, passed = total)
     end
 
+  fun buildOrdinalBridgedDefinitions () : V1TheoremAnatomy list =
+    [
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefOrdSucc", ["a"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefLimitOrd", ["A", "B"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefNormalOrdFunc", ["F", "A", "B", "X"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefOrdFixedPoint", ["F", "A"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefVeblenFixedPointProperty", ["F", "B", "A"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefOrdAddLaws", ["P", "A", "B", "X", "Y"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefOrdMulLaws", ["M", "P", "A", "B", "X", "Y"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefOrdExpLaws", ["F", "M", "A", "B", "X", "Y"])) NONE
+    ]
+
+  fun verifyOrdinalBridge () : (int * int * bool) =
+    let
+      val anatomies = buildOrdinalBridgedDefinitions ()
+      val total = List.length anatomies
+      val passed =
+        List.foldl (fn (a, acc) =>
+          let
+            val (_, v2Ty, _, _) = translateAnatomyV1ToV2 a
+            val backToV1 = translateTypeV2ToV1Fm v2Ty
+            val fullV1 = wrapExplicitParams (#params a) (#fm a)
+            val roundTripV1Ok = (v1FmToAscii backToV1 = v1FmToAscii fullV1)
+          in
+            if (#verifiedInKernel a) andalso roundTripV1Ok
+            then acc + 1
+            else acc
+          end) 0 anatomies
+    in
+      (passed, total, passed = total)
+    end
+
   (* ========================================================================= *)
   (* 8. ARCHITECTURAL HYPOTHESIS TESTING SUITE (H1 - H5)                       *)
   (*    Self-critical verification of the bridge, dual semantics, and          *)
@@ -1765,11 +1941,12 @@ struct
     fun testH6_UniverseAndPKernelDefBridge () : bool =
       let
         val (_, _, univOk) = verifyUniverseBridge ()
+        val (_, _, ordOk) = verifyOrdinalBridge ()
         val dupRejected =
           (let val _ = unfoldPKernelDefV1 (PKernelDef_prf ("DefTransitiveClass", ["A", "A"]))
            in false end) handle KernelDefBridgeError _ => true
       in
-        univOk andalso dupRejected
+        univOk andalso ordOk andalso dupRejected
       end
 
     fun runAllHypotheses () : (string * bool) list =

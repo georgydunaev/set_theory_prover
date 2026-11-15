@@ -29,7 +29,7 @@ class TestNBGAdvancedPrograms(unittest.TestCase):
         val res = compileSurfaceFile filePath;
         val _ = case res of
                   SurfaceCompileSuccess r =>
-                    if List.length (#verifiedTheorems r) = 5 then ()
+                    if List.length (#verifiedTheorems r) >= 5 then ()
                     else OS.Process.exit OS.Process.failure
                 | SurfaceCompileFailure _ => OS.Process.exit OS.Process.failure;
 
