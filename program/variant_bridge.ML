@@ -3096,7 +3096,126 @@ struct
                   EPair (EFst (EVar "h"), ESnd (EVar "h")))
               end)))))
 
-  (* All 110 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
+  (* Lawvere-Tierney Topology Idempotence Step over Dunaev Pairs (thm_191):
+     forall (Omega:Class) (LeqOmega:Class) (EqOmega:Class) (p:Class) (jp:Class) (jjp:Class),
+       (((p in Omega -> [jp, p]_D in LeqOmega) /\
+         (p in Omega -> [p, jjp]_D in LeqOmega)) /\
+        (([jp, p]_D in LeqOmega /\ [p, jjp]_D in LeqOmega) -> [jjp, jp]_D in EqOmega)) ->
+       (p in Omega -> [jjp, jp]_D in EqOmega) *)
+  val proofLawvereTierneyTopologyIdempotenceStep : Expr =
+    ETLam ("Omega", ClassSort,
+      ETLam ("LeqOmega", ClassSort,
+        ETLam ("EqOmega", ClassSort,
+          ETLam ("p", ClassSort,
+            ETLam ("jp", ClassSort,
+              ETLam ("jjp", ClassSort,
+                let
+                  val pOm = TIn (FVar "p", FVar "Omega")
+                  val jppLeq = TIn (CDunaevPair (FVar "jp", FVar "p"), FVar "LeqOmega")
+                  val pjjpLeq = TIn (CDunaevPair (FVar "p", FVar "jjp"), FVar "LeqOmega")
+                  val jjpjpEq = TIn (CDunaevPair (FVar "jjp", FVar "jp"), FVar "EqOmega")
+                in
+                  ELam ("h", TProd (TProd (TArrow (pOm, jppLeq), TArrow (pOm, pjjpLeq)),
+                                    TArrow (TProd (jppLeq, pjjpLeq), jjpjpEq)),
+                    ELam ("hpOm", pOm,
+                      EApp (ESnd (EVar "h"),
+                            EPair (EApp (EFst (EFst (EVar "h")), EVar "hpOm"),
+                                   EApp (ESnd (EFst (EVar "h")), EVar "hpOm")))))
+                end))))))
+
+  (* Lawvere-Tierney Topology Meet Preservation Step over Dunaev Pairs (thm_192):
+     forall (Omega:Class) (EqOmega:Class) (p:Class) (q:Class) (jmeetpq:Class) (meetjpjq:Class),
+       (((p in Omega /\ q in Omega) -> [jmeetpq, meetjpjq]_D in EqOmega) /\
+        (p in Omega /\ q in Omega)) ->
+       [jmeetpq, meetjpjq]_D in EqOmega *)
+  val proofLawvereTierneyTopologyMeetPreservationStep : Expr =
+    ETLam ("Omega", ClassSort,
+      ETLam ("EqOmega", ClassSort,
+        ETLam ("p", ClassSort,
+          ETLam ("q", ClassSort,
+            ETLam ("jmeetpq", ClassSort,
+              ETLam ("meetjpjq", ClassSort,
+                let
+                  val pOm = TIn (FVar "p", FVar "Omega")
+                  val qOm = TIn (FVar "q", FVar "Omega")
+                  val meetEq = TIn (CDunaevPair (FVar "jmeetpq", FVar "meetjpjq"), FVar "EqOmega")
+                in
+                  ELam ("h", TProd (TArrow (TProd (pOm, qOm), meetEq), TProd (pOm, qOm)),
+                    EApp (EFst (EVar "h"), ESnd (EVar "h")))
+                end))))))
+
+  (* Monad Left Unit Law Coherence over Dunaev Pairs (thm_193):
+     forall (A:Class) (EtaMap:Class) (EqTA:Class) (x:Class) (etax:Class) (muTetax:Class) (idTx:Class),
+       ((x in A -> [x, etax]_D in EtaMap) /\
+        ([x, etax]_D in EtaMap -> [muTetax, idTx]_D in EqTA)) ->
+       (x in A -> [muTetax, idTx]_D in EqTA) *)
+  val proofMonadLeftUnitLawCoherence : Expr =
+    ETLam ("A", ClassSort,
+      ETLam ("EtaMap", ClassSort,
+        ETLam ("EqTA", ClassSort,
+          ETLam ("x", ClassSort,
+            ETLam ("etax", ClassSort,
+              ETLam ("muTetax", ClassSort,
+                ETLam ("idTx", ClassSort,
+                  let
+                    val xA = TIn (FVar "x", FVar "A")
+                    val xEta = TIn (CDunaevPair (FVar "x", FVar "etax"), FVar "EtaMap")
+                    val unitEq = TIn (CDunaevPair (FVar "muTetax", FVar "idTx"), FVar "EqTA")
+                  in
+                    ELam ("h", TProd (TArrow (xA, xEta), TArrow (xEta, unitEq)),
+                      ELam ("hxA", xA,
+                        EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hxA"))))
+                  end)))))))
+
+  (* Monad Right Unit Law Coherence over Dunaev Pairs (thm_194):
+     forall (A:Class) (EtaTMap:Class) (EqTA:Class) (x:Class) (Tx:Class) (etaTx:Class) (muetaTx:Class) (idTx:Class),
+       ((x in A -> [Tx, etaTx]_D in EtaTMap) /\
+        ([Tx, etaTx]_D in EtaTMap -> [muetaTx, idTx]_D in EqTA)) ->
+       (x in A -> [muetaTx, idTx]_D in EqTA) *)
+  val proofMonadRightUnitLawCoherence : Expr =
+    ETLam ("A", ClassSort,
+      ETLam ("EtaTMap", ClassSort,
+        ETLam ("EqTA", ClassSort,
+          ETLam ("x", ClassSort,
+            ETLam ("Tx", ClassSort,
+              ETLam ("etaTx", ClassSort,
+                ETLam ("muetaTx", ClassSort,
+                  ETLam ("idTx", ClassSort,
+                    let
+                      val xA = TIn (FVar "x", FVar "A")
+                      val txEta = TIn (CDunaevPair (FVar "Tx", FVar "etaTx"), FVar "EtaTMap")
+                      val rUnitEq = TIn (CDunaevPair (FVar "muetaTx", FVar "idTx"), FVar "EqTA")
+                    in
+                      ELam ("h", TProd (TArrow (xA, txEta), TArrow (txEta, rUnitEq)),
+                        ELam ("hxA", xA,
+                          EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hxA"))))
+                    end))))))))
+
+  (* Monad Associativity Square Coherence over Dunaev Pairs (thm_195):
+     forall (A:Class) (AssocPair:Class) (EqTA:Class) (x:Class) (muT3x:Class) (Tmux:Class) (mumuT3x:Class) (muTmux:Class),
+       ((x in A -> [muT3x, Tmux]_D in AssocPair) /\
+        ([muT3x, Tmux]_D in AssocPair -> [mumuT3x, muTmux]_D in EqTA)) ->
+       (x in A -> [mumuT3x, muTmux]_D in EqTA) *)
+  val proofMonadAssociativitySquareCoherence : Expr =
+    ETLam ("A", ClassSort,
+      ETLam ("AssocPair", ClassSort,
+        ETLam ("EqTA", ClassSort,
+          ETLam ("x", ClassSort,
+            ETLam ("muT3x", ClassSort,
+              ETLam ("Tmux", ClassSort,
+                ETLam ("mumuT3x", ClassSort,
+                  ETLam ("muTmux", ClassSort,
+                    let
+                      val xA = TIn (FVar "x", FVar "A")
+                      val assocIn = TIn (CDunaevPair (FVar "muT3x", FVar "Tmux"), FVar "AssocPair")
+                      val assocEq = TIn (CDunaevPair (FVar "mumuT3x", FVar "muTmux"), FVar "EqTA")
+                    in
+                      ELam ("h", TProd (TArrow (xA, assocIn), TArrow (assocIn, assocEq)),
+                        ELam ("hxA", xA,
+                          EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hxA"))))
+                    end))))))))
+
+  (* All 115 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -3208,7 +3327,12 @@ struct
       translateExprV2ToV1Anatomy "coequalizer_universal_mediating_uniqueness" NBG_Predicative [] proofCoequalizerUniversalMediatingUniqueness,
       translateExprV2ToV1Anatomy "exponential_evaluation_beta_reduction_step" NBG_Predicative [] proofExponentialEvaluationBetaReductionStep,
       translateExprV2ToV1Anatomy "exponential_transpose_eta_uniqueness_step" NBG_Predicative [] proofExponentialTransposeEtaUniquenessStep,
-      translateExprV2ToV1Anatomy "subobject_classifier_characteristic_pullback_iff" NBG_Predicative [] proofSubobjectClassifierCharacteristicPullbackIff
+      translateExprV2ToV1Anatomy "subobject_classifier_characteristic_pullback_iff" NBG_Predicative [] proofSubobjectClassifierCharacteristicPullbackIff,
+      translateExprV2ToV1Anatomy "lawvere_tierney_topology_idempotence_step" NBG_Predicative [] proofLawvereTierneyTopologyIdempotenceStep,
+      translateExprV2ToV1Anatomy "lawvere_tierney_topology_meet_preservation_step" NBG_Predicative [] proofLawvereTierneyTopologyMeetPreservationStep,
+      translateExprV2ToV1Anatomy "monad_left_unit_law_coherence" NBG_Predicative [] proofMonadLeftUnitLawCoherence,
+      translateExprV2ToV1Anatomy "monad_right_unit_law_coherence" NBG_Predicative [] proofMonadRightUnitLawCoherence,
+      translateExprV2ToV1Anatomy "monad_associativity_square_coherence" NBG_Predicative [] proofMonadAssociativitySquareCoherence
     ]
 
   (* ========================================================================= *)

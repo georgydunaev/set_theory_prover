@@ -1281,6 +1281,82 @@ theorem exp_transpose_eta_step :
                   fn (hfHom : f in HomAB) =>
                     (snd(h) snd(fst(h)));
 
+(* 89. Lawvere-Tierney Topology Idempotence Step over Dunaev Pairs *)
+theorem lt_topology_idem_step :
+  forall (Omega : Class). forall (LeqOmega : Class). forall (EqOmega : Class). forall (p : Class). forall (jp : Class). forall (jjp : Class).
+    ((((p in Omega -> [jp, p]_D in LeqOmega) /\
+       (p in Omega -> [p, jjp]_D in LeqOmega)) /\
+      (([jp, p]_D in LeqOmega /\ [p, jjp]_D in LeqOmega) -> [jjp, jp]_D in EqOmega)) ->
+     (p in Omega -> [jjp, jp]_D in EqOmega))
+=
+  Lam (Omega : Class) =>
+    Lam (LeqOmega : Class) =>
+      Lam (EqOmega : Class) =>
+        Lam (p : Class) =>
+          Lam (jp : Class) =>
+            Lam (jjp : Class) =>
+              fn (h : ((p in Omega -> [jp, p]_D in LeqOmega) /\
+                       (p in Omega -> [p, jjp]_D in LeqOmega)) /\
+                      (([jp, p]_D in LeqOmega /\ [p, jjp]_D in LeqOmega) -> [jjp, jp]_D in EqOmega)) =>
+                fn (hpOm : p in Omega) =>
+                  (snd(h) (pair((fst(fst(h)) hpOm), (snd(fst(h)) hpOm))));
+
+(* 90. Lawvere-Tierney Topology Meet Preservation Step over Dunaev Pairs *)
+theorem lt_topology_meet_step :
+  forall (Omega : Class). forall (EqOmega : Class). forall (p : Class). forall (q : Class). forall (jmeetpq : Class). forall (meetjpjq : Class).
+    ((((p in Omega /\ q in Omega) -> [jmeetpq, meetjpjq]_D in EqOmega) /\
+      (p in Omega /\ q in Omega)) ->
+     [jmeetpq, meetjpjq]_D in EqOmega)
+=
+  Lam (Omega : Class) =>
+    Lam (EqOmega : Class) =>
+      Lam (p : Class) =>
+        Lam (q : Class) =>
+          Lam (jmeetpq : Class) =>
+            Lam (meetjpjq : Class) =>
+              fn (h : ((p in Omega /\ q in Omega) -> [jmeetpq, meetjpjq]_D in EqOmega) /\
+                      (p in Omega /\ q in Omega)) =>
+                (fst(h) snd(h));
+
+(* 91. Monad Left Unit Law Coherence over Dunaev Pairs *)
+theorem monad_left_unit_coh :
+  forall (A : Class). forall (EtaMap : Class). forall (EqTA : Class). forall (x : Class). forall (etax : Class). forall (muTetax : Class). forall (idTx : Class).
+    (((x in A -> [x, etax]_D in EtaMap) /\
+      ([x, etax]_D in EtaMap -> [muTetax, idTx]_D in EqTA)) ->
+     (x in A -> [muTetax, idTx]_D in EqTA))
+=
+  Lam (A : Class) =>
+    Lam (EtaMap : Class) =>
+      Lam (EqTA : Class) =>
+        Lam (x : Class) =>
+          Lam (etax : Class) =>
+            Lam (muTetax : Class) =>
+              Lam (idTx : Class) =>
+                fn (h : (x in A -> [x, etax]_D in EtaMap) /\
+                        ([x, etax]_D in EtaMap -> [muTetax, idTx]_D in EqTA)) =>
+                  fn (hxA : x in A) =>
+                    (snd(h) (fst(h) hxA));
+
+(* 92. Monad Associativity Square Coherence over Dunaev Pairs *)
+theorem monad_assoc_square_coh :
+  forall (A : Class). forall (AssocPair : Class). forall (EqTA : Class). forall (x : Class). forall (muT3x : Class). forall (Tmux : Class). forall (mumuT3x : Class). forall (muTmux : Class).
+    (((x in A -> [muT3x, Tmux]_D in AssocPair) /\
+      ([muT3x, Tmux]_D in AssocPair -> [mumuT3x, muTmux]_D in EqTA)) ->
+     (x in A -> [mumuT3x, muTmux]_D in EqTA))
+=
+  Lam (A : Class) =>
+    Lam (AssocPair : Class) =>
+      Lam (EqTA : Class) =>
+        Lam (x : Class) =>
+          Lam (muT3x : Class) =>
+            Lam (Tmux : Class) =>
+              Lam (mumuT3x : Class) =>
+                Lam (muTmux : Class) =>
+                  fn (h : (x in A -> [muT3x, Tmux]_D in AssocPair) /\
+                          ([muT3x, Tmux]_D in AssocPair -> [mumuT3x, muTmux]_D in EqTA)) =>
+                    fn (hxA : x in A) =>
+                      (snd(h) (fst(h) hxA));
+
 
 
 

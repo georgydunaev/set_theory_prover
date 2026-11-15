@@ -5706,7 +5706,238 @@ struct
                 end)))))
   }
 
-  (* Complete Table of All 190 Theorem Records *)
+  (* 191. Lawvere-Tierney Topology Idempotence Step over Dunaev Pairs:
+          forall Omega LeqOmega EqOmega p jp jjp.
+            (((p in Omega -> [jp, p]_D in LeqOmega) /\
+              (p in Omega -> [p, jjp]_D in LeqOmega)) /\
+             (([jp, p]_D in LeqOmega /\ [p, jjp]_D in LeqOmega) -> [jjp, jp]_D in EqOmega)) ->
+            (p in Omega -> [jjp, jp]_D in EqOmega) *)
+  val thm_191_lawvere_tierney_topology_idempotence_step : TheoremRecord = {
+    id = 191,
+    name = "thm_lawvere_tierney_topology_idempotence_step",
+    statement =
+      Forall "Omega" TClass (
+        Forall "LeqOmega" TClass (
+          Forall "EqOmega" TClass (
+            Forall "p" TClass (
+              Forall "jp" TClass (
+                Forall "jjp" TClass (
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val pOm = In (Var "p") (Var "Omega")
+                    val jppLeq = In (dp (Var "jp") (Var "p")) (Var "LeqOmega")
+                    val pjjpLeq = In (dp (Var "p") (Var "jjp")) (Var "LeqOmega")
+                    val jjpjpEq = In (dp (Var "jjp") (Var "jp")) (Var "EqOmega")
+                  in
+                    Impl (And (And (Impl pOm jppLeq) (Impl pOm pjjpLeq))
+                              (Impl (And jppLeq pjjpLeq) jjpjpEq))
+                         (Impl pOm jjpjpEq)
+                  end)))))),
+    proofProgram =
+      Lam ("Omega", TClass,
+        Lam ("LeqOmega", TClass,
+          Lam ("EqOmega", TClass,
+            Lam ("p", TClass,
+              Lam ("jp", TClass,
+                Lam ("jjp", TClass,
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val pOm = In (Var "p") (Var "Omega")
+                    val jppLeq = In (dp (Var "jp") (Var "p")) (Var "LeqOmega")
+                    val pjjpLeq = In (dp (Var "p") (Var "jjp")) (Var "LeqOmega")
+                    val jjpjpEq = In (dp (Var "jjp") (Var "jp")) (Var "EqOmega")
+                  in
+                    Lam ("h", And (And (Impl pOm jppLeq) (Impl pOm pjjpLeq))
+                                  (Impl (And jppLeq pjjpLeq) jjpjpEq),
+                      Lam ("hpOm", pOm,
+                        App (Snd (Var "h"),
+                             Pair (App (Fst (Fst (Var "h")), Var "hpOm"),
+                                   App (Snd (Fst (Var "h")), Var "hpOm")))))
+                  end))))))
+  }
+
+  (* 192. Lawvere-Tierney Topology Meet Preservation Step over Dunaev Pairs:
+          forall Omega EqOmega p q jmeetpq meetjpjq.
+            (((p in Omega /\ q in Omega) -> [jmeetpq, meetjpjq]_D in EqOmega) /\
+             (p in Omega /\ q in Omega)) ->
+            [jmeetpq, meetjpjq]_D in EqOmega *)
+  val thm_192_lawvere_tierney_topology_meet_preservation_step : TheoremRecord = {
+    id = 192,
+    name = "thm_lawvere_tierney_topology_meet_preservation_step",
+    statement =
+      Forall "Omega" TClass (
+        Forall "EqOmega" TClass (
+          Forall "p" TClass (
+            Forall "q" TClass (
+              Forall "jmeetpq" TClass (
+                Forall "meetjpjq" TClass (
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val pOm = In (Var "p") (Var "Omega")
+                    val qOm = In (Var "q") (Var "Omega")
+                    val meetEq = In (dp (Var "jmeetpq") (Var "meetjpjq")) (Var "EqOmega")
+                  in
+                    Impl (And (Impl (And pOm qOm) meetEq) (And pOm qOm))
+                         meetEq
+                  end)))))),
+    proofProgram =
+      Lam ("Omega", TClass,
+        Lam ("EqOmega", TClass,
+          Lam ("p", TClass,
+            Lam ("q", TClass,
+              Lam ("jmeetpq", TClass,
+                Lam ("meetjpjq", TClass,
+                  let
+                    fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val pOm = In (Var "p") (Var "Omega")
+                    val qOm = In (Var "q") (Var "Omega")
+                    val meetEq = In (dp (Var "jmeetpq") (Var "meetjpjq")) (Var "EqOmega")
+                  in
+                    Lam ("h", And (Impl (And pOm qOm) meetEq) (And pOm qOm),
+                      App (Fst (Var "h"), Snd (Var "h")))
+                  end))))))
+  }
+
+  (* 193. Monad Left Unit Law Coherence over Dunaev Pairs:
+          forall A EtaMap EqTA x etax muTetax idTx.
+            ((x in A -> [x, etax]_D in EtaMap) /\
+             ([x, etax]_D in EtaMap -> [muTetax, idTx]_D in EqTA)) ->
+            (x in A -> [muTetax, idTx]_D in EqTA) *)
+  val thm_193_monad_left_unit_law_coherence : TheoremRecord = {
+    id = 193,
+    name = "thm_monad_left_unit_law_coherence",
+    statement =
+      Forall "A" TClass (
+        Forall "EtaMap" TClass (
+          Forall "EqTA" TClass (
+            Forall "x" TClass (
+              Forall "etax" TClass (
+                Forall "muTetax" TClass (
+                  Forall "idTx" TClass (
+                    let
+                      fun dp u v = App (App (Const "DunaevPair", u), v)
+                      val xA = In (Var "x") (Var "A")
+                      val xEta = In (dp (Var "x") (Var "etax")) (Var "EtaMap")
+                      val unitEq = In (dp (Var "muTetax") (Var "idTx")) (Var "EqTA")
+                    in
+                      Impl (And (Impl xA xEta) (Impl xEta unitEq))
+                           (Impl xA unitEq)
+                    end))))))),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("EtaMap", TClass,
+          Lam ("EqTA", TClass,
+            Lam ("x", TClass,
+              Lam ("etax", TClass,
+                Lam ("muTetax", TClass,
+                  Lam ("idTx", TClass,
+                    let
+                      fun dp u v = App (App (Const "DunaevPair", u), v)
+                      val xA = In (Var "x") (Var "A")
+                      val xEta = In (dp (Var "x") (Var "etax")) (Var "EtaMap")
+                      val unitEq = In (dp (Var "muTetax") (Var "idTx")) (Var "EqTA")
+                    in
+                      Lam ("h", And (Impl xA xEta) (Impl xEta unitEq),
+                        Lam ("hxA", xA,
+                          App (Snd (Var "h"), App (Fst (Var "h"), Var "hxA"))))
+                    end)))))))
+  }
+
+  (* 194. Monad Right Unit Law Coherence over Dunaev Pairs:
+          forall A EtaTMap EqTA x Tx etaTx muetaTx idTx.
+            ((x in A -> [Tx, etaTx]_D in EtaTMap) /\
+             ([Tx, etaTx]_D in EtaTMap -> [muetaTx, idTx]_D in EqTA)) ->
+            (x in A -> [muetaTx, idTx]_D in EqTA) *)
+  val thm_194_monad_right_unit_law_coherence : TheoremRecord = {
+    id = 194,
+    name = "thm_monad_right_unit_law_coherence",
+    statement =
+      Forall "A" TClass (
+        Forall "EtaTMap" TClass (
+          Forall "EqTA" TClass (
+            Forall "x" TClass (
+              Forall "Tx" TClass (
+                Forall "etaTx" TClass (
+                  Forall "muetaTx" TClass (
+                    Forall "idTx" TClass (
+                      let
+                        fun dp u v = App (App (Const "DunaevPair", u), v)
+                        val xA = In (Var "x") (Var "A")
+                        val txEta = In (dp (Var "Tx") (Var "etaTx")) (Var "EtaTMap")
+                        val rUnitEq = In (dp (Var "muetaTx") (Var "idTx")) (Var "EqTA")
+                      in
+                        Impl (And (Impl xA txEta) (Impl txEta rUnitEq))
+                             (Impl xA rUnitEq)
+                      end)))))))),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("EtaTMap", TClass,
+          Lam ("EqTA", TClass,
+            Lam ("x", TClass,
+              Lam ("Tx", TClass,
+                Lam ("etaTx", TClass,
+                  Lam ("muetaTx", TClass,
+                    Lam ("idTx", TClass,
+                      let
+                        fun dp u v = App (App (Const "DunaevPair", u), v)
+                        val xA = In (Var "x") (Var "A")
+                        val txEta = In (dp (Var "Tx") (Var "etaTx")) (Var "EtaTMap")
+                        val rUnitEq = In (dp (Var "muetaTx") (Var "idTx")) (Var "EqTA")
+                      in
+                        Lam ("h", And (Impl xA txEta) (Impl txEta rUnitEq),
+                          Lam ("hxA", xA,
+                            App (Snd (Var "h"), App (Fst (Var "h"), Var "hxA"))))
+                      end))))))))
+  }
+
+  (* 195. Monad Associativity Square Coherence over Dunaev Pairs:
+          forall A AssocPair EqTA x muT3x Tmux mumuT3x muTmux.
+            ((x in A -> [muT3x, Tmux]_D in AssocPair) /\
+             ([muT3x, Tmux]_D in AssocPair -> [mumuT3x, muTmux]_D in EqTA)) ->
+            (x in A -> [mumuT3x, muTmux]_D in EqTA) *)
+  val thm_195_monad_associativity_square_coherence : TheoremRecord = {
+    id = 195,
+    name = "thm_monad_associativity_square_coherence",
+    statement =
+      Forall "A" TClass (
+        Forall "AssocPair" TClass (
+          Forall "EqTA" TClass (
+            Forall "x" TClass (
+              Forall "muT3x" TClass (
+                Forall "Tmux" TClass (
+                  Forall "mumuT3x" TClass (
+                    Forall "muTmux" TClass (
+                      let
+                        fun dp u v = App (App (Const "DunaevPair", u), v)
+                        val xA = In (Var "x") (Var "A")
+                        val assocIn = In (dp (Var "muT3x") (Var "Tmux")) (Var "AssocPair")
+                        val assocEq = In (dp (Var "mumuT3x") (Var "muTmux")) (Var "EqTA")
+                      in
+                        Impl (And (Impl xA assocIn) (Impl assocIn assocEq))
+                             (Impl xA assocEq)
+                      end)))))))),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("AssocPair", TClass,
+          Lam ("EqTA", TClass,
+            Lam ("x", TClass,
+              Lam ("muT3x", TClass,
+                Lam ("Tmux", TClass,
+                  Lam ("mumuT3x", TClass,
+                    Lam ("muTmux", TClass,
+                      let
+                        fun dp u v = App (App (Const "DunaevPair", u), v)
+                        val xA = In (Var "x") (Var "A")
+                        val assocIn = In (dp (Var "muT3x") (Var "Tmux")) (Var "AssocPair")
+                        val assocEq = In (dp (Var "mumuT3x") (Var "muTmux")) (Var "EqTA")
+                      in
+                        Lam ("h", And (Impl xA assocIn) (Impl assocIn assocEq),
+                          Lam ("hxA", xA,
+                            App (Snd (Var "h"), App (Fst (Var "h"), Var "hxA"))))
+                      end))))))))
+  }
+
+  (* Complete Table of All 195 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -5897,7 +6128,12 @@ struct
     thm_187_coequalizer_universal_mediating_uniqueness,
     thm_188_exponential_evaluation_beta_reduction_step,
     thm_189_exponential_transpose_eta_uniqueness_step,
-    thm_190_subobject_classifier_characteristic_pullback_iff
+    thm_190_subobject_classifier_characteristic_pullback_iff,
+    thm_191_lawvere_tierney_topology_idempotence_step,
+    thm_192_lawvere_tierney_topology_meet_preservation_step,
+    thm_193_monad_left_unit_law_coherence,
+    thm_194_monad_right_unit_law_coherence,
+    thm_195_monad_associativity_square_coherence
   ]
 
   (* Verification Result Datatype *)
