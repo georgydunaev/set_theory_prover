@@ -2083,7 +2083,118 @@ struct
                     EApp (ETApp (ESnd (EVar "hBoth"), FVar "X"), EVar "hxA")))))
           end)))
 
-  (* All 65 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
+  (* Universal Conjunction-Implication Distribution (thm_146):
+     forall (A:Class) (B:Class) (C:Class) (D:Class),
+       ((forall (X:Class), (X in A /\ X in B) -> X in C) /\ (forall (X:Class), X in D -> (X in A /\ X in B))) ->
+       (forall (X:Class), X in D -> X in C) *)
+  val proofForallConjunctionImplicationDistribution : Expr =
+    ETLam ("A", ClassSort,
+      ETLam ("B", ClassSort,
+        ETLam ("C", ClassSort,
+          ETLam ("D", ClassSort,
+            let
+              val xA = TIn (FVar "X", FVar "A")
+              val xB = TIn (FVar "X", FVar "B")
+              val xC = TIn (FVar "X", FVar "C")
+              val xD = TIn (FVar "X", FVar "D")
+            in
+              ELam ("h",
+                TProd (TPi ("X", ClassSort, TArrow (TProd (xA, xB), xC)),
+                       TPi ("X", ClassSort, TArrow (xD, TProd (xA, xB)))),
+                ETLam ("X", ClassSort,
+                  ELam ("hxD", xD,
+                    EApp (ETApp (EFst (EVar "h"), FVar "X"),
+                          EApp (ETApp (ESnd (EVar "h"), FVar "X"), EVar "hxD")))))
+            end))))
+
+  (* Dunaev Pair Converse Involutive Equivalence Step (thm_147):
+     forall (R:Class) (Rconv:Class) (Rconv2:Class) (x:Class) (y:Class),
+       (([x, y]_D in R -> [y, x]_D in Rconv) /\ ([y, x]_D in Rconv -> [x, y]_D in Rconv2)) ->
+       ([x, y]_D in R -> [x, y]_D in Rconv2) *)
+  val proofDunaevPairConverseInvolutiveEquivalence : Expr =
+    ETLam ("R", ClassSort,
+      ETLam ("Rconv", ClassSort,
+        ETLam ("Rconv2", ClassSort,
+          ETLam ("x", ClassSort,
+            ETLam ("y", ClassSort,
+              let
+                val xyR = TIn (CDunaevPair (FVar "x", FVar "y"), FVar "R")
+                val yxRc = TIn (CDunaevPair (FVar "y", FVar "x"), FVar "Rconv")
+                val xyRc2 = TIn (CDunaevPair (FVar "x", FVar "y"), FVar "Rconv2")
+              in
+                ELam ("h", TProd (TArrow (xyR, yxRc), TArrow (yxRc, xyRc2)),
+                  ELam ("hxy", xyR,
+                    EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hxy"))))
+              end)))))
+
+  (* Subclass Antitone Complement Contraposition (thm_148):
+     forall (x:Class) (A:Class) (B:Class),
+       ((x in A -> x in B) /\ ((x in B -> Bot) /\ x in A)) ->
+       Bot *)
+  val proofSubclassAntitoneComplementContraposition : Expr =
+    ETLam ("x", ClassSort,
+      ETLam ("A", ClassSort,
+        ETLam ("B", ClassSort,
+          let
+            val xA = TIn (FVar "x", FVar "A")
+            val xB = TIn (FVar "x", FVar "B")
+          in
+            ELam ("h", TProd (TArrow (xA, xB), TProd (TArrow (xB, TBottom), xA)),
+              EApp (EFst (ESnd (EVar "h")),
+                    EApp (EFst (EVar "h"), ESnd (ESnd (EVar "h")))))
+          end)))
+
+  (* Binary Relation Field Membership Introduction over Dunaev Pairs (thm_149):
+     forall (R:Class) (DomR:Class) (RanR:Class) (x:Class) (y:Class),
+       (([x, y]_D in R -> (x in DomR /\ y in RanR)) /\ [x, y]_D in R) ->
+       ((x in DomR \/ x in RanR) /\ (y in DomR \/ y in RanR)) *)
+  val proofBinaryRelationFieldMembershipIntroduction : Expr =
+    ETLam ("R", ClassSort,
+      ETLam ("DomR", ClassSort,
+        ETLam ("RanR", ClassSort,
+          ETLam ("x", ClassSort,
+            ETLam ("y", ClassSort,
+              let
+                val xyR = TIn (CDunaevPair (FVar "x", FVar "y"), FVar "R")
+                val xD = TIn (FVar "x", FVar "DomR")
+                val xRn = TIn (FVar "x", FVar "RanR")
+                val yD = TIn (FVar "y", FVar "DomR")
+                val yRn = TIn (FVar "y", FVar "RanR")
+              in
+                ELam ("h", TProd (TArrow (xyR, TProd (xD, yRn)), xyR),
+                  EPair (
+                    EInl (EFst (EApp (EFst (EVar "h"), ESnd (EVar "h"))), xRn),
+                    EInr (ESnd (EApp (EFst (EVar "h"), ESnd (EVar "h"))), yD)))
+              end)))))
+
+  (* Universal Subclass Antisymmetry and Reflexive Saturation Witness over Dunaev Pairs (thm_150):
+     forall (R:Class) (A:Class),
+       ((forall (x:Class) (y:Class), (x in A /\ [x, y]_D in R) -> y in A) /\
+        (forall (x:Class), [x, x]_D in R)) ->
+       (forall (x:Class), x in A -> (x in A /\ [x, x]_D in R)) *)
+  val proofUniversalSubclassAntisymmetryWitness : Expr =
+    ETLam ("R", ClassSort,
+      ETLam ("A", ClassSort,
+        let
+          val sat =
+            TPi ("x", ClassSort,
+              TPi ("y", ClassSort,
+                TArrow (TProd (TIn (FVar "x", FVar "A"), TIn (CDunaevPair (FVar "x", FVar "y"), FVar "R")),
+                        TIn (FVar "y", FVar "A"))))
+          val reflR = TPi ("x", ClassSort, TIn (CDunaevPair (FVar "x", FVar "x"), FVar "R"))
+        in
+          ELam ("hSatRefl", TProd (sat, reflR),
+            ETLam ("x", ClassSort,
+              ELam ("hxA", TIn (FVar "x", FVar "A"),
+                let
+                  val hReflX = ETApp (ESnd (EVar "hSatRefl"), FVar "x")
+                  val hInA = EApp (ETApp (ETApp (EFst (EVar "hSatRefl"), FVar "x"), FVar "x"), EPair (EVar "hxA", hReflX))
+                in
+                  EPair (hInA, hReflX)
+                end)))
+        end))
+
+  (* All 70 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -2150,7 +2261,12 @@ struct
       translateExprV2ToV1Anatomy "image_subclass_transitivity_witness" NBG_Predicative [] proofImageSubclassTransitivityWitness,
       translateExprV2ToV1Anatomy "preimage_union_decomposition_witness" NBG_Predicative [] proofPreimageUnionDecompositionWitness,
       translateExprV2ToV1Anatomy "equivalence_relation_symmetry_transitivity_step" NBG_Predicative [] proofEquivalenceRelationSymmetryTransitivityStep,
-      translateExprV2ToV1Anatomy "forall_implication_conjunction_merging" MK_Impredicative [] proofForallImplicationConjunctionMerging
+      translateExprV2ToV1Anatomy "forall_implication_conjunction_merging" MK_Impredicative [] proofForallImplicationConjunctionMerging,
+      translateExprV2ToV1Anatomy "forall_conjunction_implication_distribution" MK_Impredicative [] proofForallConjunctionImplicationDistribution,
+      translateExprV2ToV1Anatomy "dunaev_pair_converse_involutive_equivalence" NBG_Predicative [] proofDunaevPairConverseInvolutiveEquivalence,
+      translateExprV2ToV1Anatomy "subclass_antitone_complement_contraposition" NBG_Predicative [] proofSubclassAntitoneComplementContraposition,
+      translateExprV2ToV1Anatomy "binary_relation_field_membership_introduction" NBG_Predicative [] proofBinaryRelationFieldMembershipIntroduction,
+      translateExprV2ToV1Anatomy "universal_subclass_antisymmetry_witness" MK_Impredicative [] proofUniversalSubclassAntisymmetryWitness
     ]
 
   (* ========================================================================= *)

@@ -3750,7 +3750,224 @@ struct
             end)))
   }
 
-  (* Complete Table of All 145 Theorem Records *)
+  (* 146. Universal Conjunction-Implication Distribution:
+          forall A B C D.
+            ((forall X. (X in A /\ X in B) -> X in C) /\ (forall X. X in D -> (X in A /\ X in B))) ->
+            (forall X. X in D -> X in C) *)
+  val thm_146_forall_conjunction_implication_distribution : TheoremRecord = {
+    id = 146,
+    name = "thm_forall_conjunction_implication_distribution",
+    statement =
+      Forall "A" TClass (
+        Forall "B" TClass (
+          Forall "C" TClass (
+            Forall "D" TClass (
+              let
+                val xA = In (Var "X") (Var "A")
+                val xB = In (Var "X") (Var "B")
+                val xC = In (Var "X") (Var "C")
+                val xD = In (Var "X") (Var "D")
+              in
+                Impl (And (Forall "X" TClass (Impl (And xA xB) xC))
+                          (Forall "X" TClass (Impl xD (And xA xB))))
+                     (Forall "X" TClass (Impl xD xC))
+              end)))),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("B", TClass,
+          Lam ("C", TClass,
+            Lam ("D", TClass,
+              let
+                val xA = In (Var "X") (Var "A")
+                val xB = In (Var "X") (Var "B")
+                val xC = In (Var "X") (Var "C")
+                val xD = In (Var "X") (Var "D")
+              in
+                Lam ("h",
+                  And (Forall "X" TClass (Impl (And xA xB) xC))
+                      (Forall "X" TClass (Impl xD (And xA xB))),
+                  Lam ("X", TClass,
+                    Lam ("hxD", xD,
+                      App (App (Fst (Var "h"), Var "X"),
+                           App (App (Snd (Var "h"), Var "X"), Var "hxD")))))
+              end))))
+  }
+
+  (* 147. Dunaev Pair Converse Involutive Equivalence Step:
+          forall R Rconv Rconv2 x y.
+            (([x, y]_D in R -> [y, x]_D in Rconv) /\ ([y, x]_D in Rconv -> [x, y]_D in Rconv2)) ->
+            ([x, y]_D in R -> [x, y]_D in Rconv2) *)
+  val thm_147_dunaev_pair_converse_involutive_equivalence : TheoremRecord = {
+    id = 147,
+    name = "thm_dunaev_pair_converse_involutive_equivalence",
+    statement =
+      Forall "R" TClass (
+        Forall "Rconv" TClass (
+          Forall "Rconv2" TClass (
+            Forall "x" TClass (
+              Forall "y" TClass (
+                let
+                  fun dp a b = App (App (Const "DunaevPair", a), b)
+                  val xyR = In (dp (Var "x") (Var "y")) (Var "R")
+                  val yxRc = In (dp (Var "y") (Var "x")) (Var "Rconv")
+                  val xyRc2 = In (dp (Var "x") (Var "y")) (Var "Rconv2")
+                in
+                  Impl (And (Impl xyR yxRc) (Impl yxRc xyRc2))
+                       (Impl xyR xyRc2)
+                end))))),
+    proofProgram =
+      Lam ("R", TClass,
+        Lam ("Rconv", TClass,
+          Lam ("Rconv2", TClass,
+            Lam ("x", TClass,
+              Lam ("y", TClass,
+                let
+                  fun dp a b = App (App (Const "DunaevPair", a), b)
+                  val xyR = In (dp (Var "x") (Var "y")) (Var "R")
+                  val yxRc = In (dp (Var "y") (Var "x")) (Var "Rconv")
+                  val xyRc2 = In (dp (Var "x") (Var "y")) (Var "Rconv2")
+                in
+                  Lam ("h", And (Impl xyR yxRc) (Impl yxRc xyRc2),
+                    Lam ("hxy", xyR,
+                      App (Snd (Var "h"), App (Fst (Var "h"), Var "hxy"))))
+                end)))))
+  }
+
+  (* 148. Subclass Antitone Complement Contraposition:
+          forall x A B.
+            ((x in A -> x in B) /\ ((x in B -> False) /\ x in A)) ->
+            False *)
+  val thm_148_subclass_antitone_complement_contraposition : TheoremRecord = {
+    id = 148,
+    name = "thm_subclass_antitone_complement_contraposition",
+    statement =
+      Forall "x" TClass (
+        Forall "A" TClass (
+          Forall "B" TClass (
+            let
+              val xA = In (Var "x") (Var "A")
+              val xB = In (Var "x") (Var "B")
+            in
+              Impl (And (Impl xA xB) (And (Impl xB (Const "False")) xA))
+                   (Const "False")
+            end))),
+    proofProgram =
+      Lam ("x", TClass,
+        Lam ("A", TClass,
+          Lam ("B", TClass,
+            let
+              val xA = In (Var "x") (Var "A")
+              val xB = In (Var "x") (Var "B")
+            in
+              Lam ("h", And (Impl xA xB) (And (Impl xB (Const "False")) xA),
+                App (Fst (Snd (Var "h")),
+                     App (Fst (Var "h"), Snd (Snd (Var "h")))))
+            end)))
+  }
+
+  (* 149. Binary Relation Field Membership Introduction over Dunaev Pairs:
+          forall R DomR RanR x y.
+            (([x, y]_D in R -> (x in DomR /\ y in RanR)) /\ [x, y]_D in R) ->
+            ((x in DomR \/ x in RanR) /\ (y in DomR \/ y in RanR)) *)
+  val thm_149_binary_relation_field_membership_introduction : TheoremRecord = {
+    id = 149,
+    name = "thm_binary_relation_field_membership_introduction",
+    statement =
+      Forall "R" TClass (
+        Forall "DomR" TClass (
+          Forall "RanR" TClass (
+            Forall "x" TClass (
+              Forall "y" TClass (
+                let
+                  val xyR = In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "R")
+                  val xD = In (Var "x") (Var "DomR")
+                  val xRn = In (Var "x") (Var "RanR")
+                  val yD = In (Var "y") (Var "DomR")
+                  val yRn = In (Var "y") (Var "RanR")
+                in
+                  Impl (And (Impl xyR (And xD yRn)) xyR)
+                       (And (Or xD xRn) (Or yD yRn))
+                end))))),
+    proofProgram =
+      Lam ("R", TClass,
+        Lam ("DomR", TClass,
+          Lam ("RanR", TClass,
+            Lam ("x", TClass,
+              Lam ("y", TClass,
+                let
+                  val xyR = In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "R")
+                  val xD = In (Var "x") (Var "DomR")
+                  val xRn = In (Var "x") (Var "RanR")
+                  val yD = In (Var "y") (Var "DomR")
+                  val yRn = In (Var "y") (Var "RanR")
+                in
+                  Lam ("h", And (Impl xyR (And xD yRn)) xyR,
+                    let
+                      val hDR = App (Fst (Var "h"), Snd (Var "h"))
+                    in
+                      Pair (
+                        Lam ("C", TProp,
+                          Lam ("fL", Impl xD (Var "C"),
+                            Lam ("fR", Impl xRn (Var "C"),
+                              App (Var "fL", Fst hDR)))),
+                        Lam ("C", TProp,
+                          Lam ("gL", Impl yD (Var "C"),
+                            Lam ("gR", Impl yRn (Var "C"),
+                              App (Var "gR", Snd hDR)))))
+                    end)
+                end)))))
+  }
+
+  (* 150. Universal Subclass Antisymmetry and Reflexive Saturation Witness over Dunaev Pairs:
+          forall R A.
+            ((forall x y. (x in A /\ [x, y]_D in R) -> y in A) /\
+             (forall x. [x, x]_D in R)) ->
+            (forall x. x in A -> (x in A /\ [x, x]_D in R)) *)
+  val thm_150_universal_subclass_antisymmetry_witness : TheoremRecord = {
+    id = 150,
+    name = "thm_universal_subclass_antisymmetry_witness",
+    statement =
+      Forall "R" TClass (
+        Forall "A" TClass (
+          let
+            fun dp a b = App (App (Const "DunaevPair", a), b)
+            val sat =
+              Forall "x" TClass (
+                Forall "y" TClass (
+                  Impl (And (In (Var "x") (Var "A")) (In (dp (Var "x") (Var "y")) (Var "R")))
+                       (In (Var "y") (Var "A"))))
+            val reflR = Forall "x" TClass (In (dp (Var "x") (Var "x")) (Var "R"))
+          in
+            Impl (And sat reflR)
+                 (Forall "x" TClass (
+                   Impl (In (Var "x") (Var "A"))
+                        (And (In (Var "x") (Var "A")) (In (dp (Var "x") (Var "x")) (Var "R")))))
+          end)),
+    proofProgram =
+      Lam ("R", TClass,
+        Lam ("A", TClass,
+          let
+            fun dp a b = App (App (Const "DunaevPair", a), b)
+            val sat =
+              Forall "x" TClass (
+                Forall "y" TClass (
+                  Impl (And (In (Var "x") (Var "A")) (In (dp (Var "x") (Var "y")) (Var "R")))
+                       (In (Var "y") (Var "A"))))
+            val reflR = Forall "x" TClass (In (dp (Var "x") (Var "x")) (Var "R"))
+          in
+            Lam ("hSatRefl", And sat reflR,
+              Lam ("x", TClass,
+                Lam ("hxA", In (Var "x") (Var "A"),
+                  let
+                    val hReflX = App (Snd (Var "hSatRefl"), Var "x")
+                    val hInA = App (App (App (Fst (Var "hSatRefl"), Var "x"), Var "x"), Pair (Var "hxA", hReflX))
+                  in
+                    Pair (hInA, hReflX)
+                  end)))
+          end))
+  }
+
+  (* Complete Table of All 150 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -3896,7 +4113,12 @@ struct
     thm_142_image_subclass_transitivity_witness,
     thm_143_preimage_union_decomposition_witness,
     thm_144_equivalence_relation_symmetry_transitivity_step,
-    thm_145_forall_implication_conjunction_merging
+    thm_145_forall_implication_conjunction_merging,
+    thm_146_forall_conjunction_implication_distribution,
+    thm_147_dunaev_pair_converse_involutive_equivalence,
+    thm_148_subclass_antitone_complement_contraposition,
+    thm_149_binary_relation_field_membership_introduction,
+    thm_150_universal_subclass_antisymmetry_witness
   ]
 
   (* Verification Result Datatype *)

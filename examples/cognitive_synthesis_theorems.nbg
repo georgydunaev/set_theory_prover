@@ -688,6 +688,67 @@ theorem forall_imp_conj_merge :
             fn (hxA : X in A) =>
               pair(((tapp(fst(hBoth), X)) hxA), ((tapp(snd(hBoth), X)) hxA));
 
+(* 53. Universal Conjunction-Implication Distribution *)
+theorem forall_conj_imp_dist :
+  forall (A : Class). forall (B : Class). forall (C : Class). forall (D : Class).
+    (((forall (X : Class). ((X in A /\ X in B) -> X in C)) /\
+      (forall (X : Class). (X in D -> (X in A /\ X in B)))) ->
+     (forall (X : Class). (X in D -> X in C)))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (C : Class) =>
+        Lam (D : Class) =>
+          fn (h : (forall (X : Class). ((X in A /\ X in B) -> X in C)) /\
+                  (forall (X : Class). (X in D -> (X in A /\ X in B)))) =>
+            Lam (X : Class) =>
+              fn (hxD : X in D) =>
+                ((tapp(fst(h), X)) ((tapp(snd(h), X)) hxD));
+
+(* 54. Dunaev Pair Converse Involutive Equivalence Step *)
+theorem dunaev_conv_involutive :
+  forall (R : Class). forall (Rconv : Class). forall (Rconv2 : Class). forall (x : Class). forall (y : Class).
+    ((([x, y]_D in R -> [y, x]_D in Rconv) /\ ([y, x]_D in Rconv -> [x, y]_D in Rconv2)) ->
+     ([x, y]_D in R -> [x, y]_D in Rconv2))
+=
+  Lam (R : Class) =>
+    Lam (Rconv : Class) =>
+      Lam (Rconv2 : Class) =>
+        Lam (x : Class) =>
+          Lam (y : Class) =>
+            fn (h : ([x, y]_D in R -> [y, x]_D in Rconv) /\ ([y, x]_D in Rconv -> [x, y]_D in Rconv2)) =>
+              fn (hxy : [x, y]_D in R) =>
+                (snd(h) (fst(h) hxy));
+
+(* 55. Subclass Antitone Complement Contraposition *)
+theorem subclass_antitone_compl_contra :
+  forall (A : Class). forall (B : Class). forall (x : Class).
+    (((x in A -> x in B) /\ ((x in B -> Bot) /\ x in A)) -> Bot)
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (x : Class) =>
+        fn (h : (x in A -> x in B) /\ ((x in B -> Bot) /\ x in A)) =>
+          (fst(snd(h)) (fst(h) snd(snd(h))));
+
+(* 56. Binary Relation Field Membership Introduction over Dunaev Pairs *)
+theorem rel_field_mem_intro :
+  forall (R : Class). forall (DomR : Class). forall (RanR : Class). forall (x : Class). forall (y : Class).
+    ((([x, y]_D in R -> (x in DomR /\ y in RanR)) /\ [x, y]_D in R) ->
+     ((x in DomR \/ x in RanR) /\ (y in DomR \/ y in RanR)))
+=
+  Lam (R : Class) =>
+    Lam (DomR : Class) =>
+      Lam (RanR : Class) =>
+        Lam (x : Class) =>
+          Lam (y : Class) =>
+            fn (h : ([x, y]_D in R -> (x in DomR /\ y in RanR)) /\ [x, y]_D in R) =>
+              pair(
+                inl(fst((fst(h) snd(h))), x in RanR),
+                inr(snd((fst(h) snd(h))), y in DomR)
+              );
+
+
 
 
 
