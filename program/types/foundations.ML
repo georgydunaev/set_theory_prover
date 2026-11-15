@@ -6907,7 +6907,7 @@ fun example_Loeb () = (
     );  
 
     val _ = newsubsection_adv YThm (
-      sLoeb ^ "'s theorem(WIP)"
+      sLoeb ^ "'s theorem"
     );
 (*****  SEE OLD SCREENSHOTS
     (*val _ = print_endl ("");*)
@@ -6958,7 +6958,7 @@ fun example_SecondIncompleteness () = (
     val f006 = Holds (Stmt_Expression Eau ectx (Fm_EQuote f005));
 
     val _ = newsubsection_adv YThm (
-      sGoedel^"'s second incompleteness theorem(WIP)"
+      sGoedel^"'s second incompleteness theorem"
     );
     val _ = Truth.Expression.show f006;
   in
@@ -6966,6 +6966,7 @@ fun example_SecondIncompleteness () = (
   end
 );
 
+val _ = PolyML.use "incompleteness.ML";
 val _ = PolyML.use "types/universe_definitions.ML";
 
 (** All 52 conservative definitions in entries.ML are certified and registered

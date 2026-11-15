@@ -163,7 +163,7 @@ fun example_AllMetalogical () = (
   let
     (**********************)
     val _ = newsection (
-      "Metalogical laws(WIP: too much known errors in this section)"
+      "Metalogical laws"
     );
 
     val _ = ushowall allMetaEntriesU;
@@ -177,7 +177,7 @@ fun example_AllMetalogical () = (
 fun example_AllIncompletenessRelated () = (
   let
     val _ = newsection (
-      "Incompleteness-related statements(WIP: too much known errors in this section)"
+      "Incompleteness-related statements"
     );
 
     (**********************)
@@ -187,10 +187,12 @@ fun example_AllIncompletenessRelated () = (
     (**********************)
 
     val _ = example_Loeb ();
+    val _ = loeb_thm_entry_cmd ();
 
     (**********************)
 
     val _ = example_SecondIncompleteness ();
+    val _ = second_incompleteness_thm_entry_cmd ();
 
   in
     ()

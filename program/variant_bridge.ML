@@ -1610,6 +1610,30 @@ struct
               )
             )
           )
+      | ("DefDunaevTaggedOPair", [a, b]) =>
+          V1FForall (a, V1TyClass,
+            V1FForall (b, V1TyClass,
+              V1FEq (
+                V1CDunaevPair (V1CVar a, V1CVar b),
+                V1CDunaevPair (V1CVar a, V1CVar b)
+              )
+            )
+          )
+      | ("DefOrdAddGraph", [p]) =>
+          V1FEq (
+            V1CConst "OrdAddGraph",
+            V1CInter (V1CKappa (p, V1FOrd (V1CVar p)))
+          )
+      | ("DefOrdMulGraph", [m]) =>
+          V1FEq (
+            V1CConst "OrdMulGraph",
+            V1CInter (V1CKappa (m, V1FOrd (V1CVar m)))
+          )
+      | ("DefOrdExpGraph", [f]) =>
+          V1FEq (
+            V1CConst "OrdExpGraph",
+            V1CInter (V1CKappa (f, V1FOrd (V1CVar f)))
+          )
       | _ =>
           raise KernelDefBridgeError ("Unknown or arity-mismatched PKernelDef_prf: " ^ name)
 
@@ -1871,7 +1895,11 @@ struct
       translatePKernelDefToAnatomy (PKernelDef_prf ("DefAtMostOneMember", ["A", "x", "y"])) NONE,
       translatePKernelDefToAnatomy (PKernelDef_prf ("DefUniquePairMember", ["A", "x", "y"])) NONE,
       translatePKernelDefToAnatomy (PKernelDef_prf ("DefExistsUniqueMember", ["A", "x", "y"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefSingletonMember", ["A", "x", "y"])) NONE
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefSingletonMember", ["A", "x", "y"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefDunaevTaggedOPair", ["A", "B"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefOrdAddGraph", ["P"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefOrdMulGraph", ["M"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefOrdExpGraph", ["F"])) NONE
     ]
 
   fun verifyOrdinalBridge () : (int * int * bool) =

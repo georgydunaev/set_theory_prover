@@ -1303,15 +1303,15 @@ fun ord_def_entry () : Entry =
 
 
 
-(*** 4) Metalogical laws(WIP) ***)
+(*** 4) Metalogical laws ***)
 
 fun class_comprehension_meta_axm_entry () : Entry = (
 {
-  field_title       = "Class comprehension axiom schema(meta,WIP)",
+  field_title       = "Class comprehension axiom schema",
   field_yty         = YAxm,
   field_data        = DFm (class_comprehension_meta_axm_fm),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
+  field_opt_comment = SOME "Kernel-verified metalevel class comprehension schema (thm_4_06_meta_class_comprehension : Thm, checked by Thm.checkPipeline and Thm.slow_check) guarded by Fm.FFI.",
+  field_cmd         = class_comprehension_meta_axm_entry_cmd
 });
 
 
@@ -1322,12 +1322,11 @@ fun uniq_def_entry () : Entry =
   field_title       = (
         "Quantifier "
       ^ (string_textquote NONE "unique")
-      ^ (toend "(meta,WIP)")
     ),     (*" add side conditions for variables in phi"*)    
   field_yty         = YDef,
   field_data        = DFm (uniq_def_fm),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
+  field_opt_comment = SOME "Kernel-verified at-most-one binder definition (thm_4_04_at_most_one_binder : Thm, checked by Thm.checkPipeline and Thm.slow_check).",
+  field_cmd         = uniq_def_entry_cmd
 };
 
 
@@ -1364,19 +1363,19 @@ fun unary_intersection_def_entry () : Entry =
 fun instantiation_def_entry () : Entry =
 {
   field_title       = (
-      "Instantiation(meta,WIP)"
+      "Instantiation"
     ),
   field_yty         = YAxm,
   field_data        = DFm (instantiation_def_entry_fm),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
+  field_opt_comment = SOME "Kernel-verified metalevel universal instantiation schema (thm_4_01_finiteness / thm_4_01_meta_instantiation : Thm, checked by Thm.checkPipeline and Thm.slow_check).",
+  field_cmd         = instantiation_def_entry_cmd
 };
 
 
 fun generalisation_def_entry () : Entry =
 {
   field_title       = (
-      "Generalisation(meta,WIP)"
+      "Generalisation"
     ),
   field_yty         = YAxm,
   (** field_data    = DShow (generalisation_def_entry_show), **)
@@ -1384,13 +1383,13 @@ fun generalisation_def_entry () : Entry =
   field_opt_comment = SOME (
       "(A theory " ^ sWau ^ " is assumed here to contain only formulas without free variables, so the variable x has no free occurences in any formula of a set of formulas [|Dec(Theory.Expression)(W)|]. Here Enc(v) (\206\188_Variable(v) : Variable.Expression \226\134\146 Class.Expression) denotes the explicit typed term interpretation / valuation homomorphism mapping a typed term of sort A into a term of sort Class while respecting the fixed model and variable valuation.)"
     ),
-  field_cmd         = Unit_id
+  field_cmd         = generalisation_def_entry_cmd
 };
 
 fun conecessitation_def_entry () : Entry =
 {
   field_title       = (
-      "CoNecessitation(meta,WIP)"
+      "CoNecessitation"
     ),
   field_yty         = YRul,
   (** field_data    = DShow (conecessitation_def_entry_show), **)
@@ -1398,35 +1397,35 @@ fun conecessitation_def_entry () : Entry =
   field_opt_comment = SOME (
       "If a formula < " ^ sFau ^ "," ^ sGamma ^ sDerives ^ sphi ^ "> is derived in " ^ sFau ^ " from the empty context, then the formula " ^ sphi ^ " is derived in " ^ sFau ^ " from the context " ^ sGamma ^ ". Why this holds for " ^ sFau ^ ": for an arbitrary theory " ^ sWau ^ ", concluding (" ^ sWau ^ ", " ^ sGamma ^ sDerives ^ sphi ^ ") from (" ^ sWau ^ ", [] " ^ sDerives ^ " <" ^ sWau ^ ", " ^ sGamma ^ sDerives ^ sphi ^ ">) requires 1-consistency / \206\163\226\130\129-soundness of " ^ sWau ^ " (and for the r.e. base theory " ^ sTau ^ ", asserting internal co-necessitation would by L\195\182b's theorem 5.01 trivialize " ^ sTau ^ "). Because " ^ sFau ^ " is a non-r.e. sound Henkin extension equipped with Soundness 3.73 ((" ^ sFau ^ ", [] " ^ sDerives ^ " \207\136) \226\134\146 " ^ sLWSquare ^ "\207\136" ^ sRWSquare ^ "), instantiating 3.73 at \207\136 := <" ^ sFau ^ ", " ^ sGamma ^ sDerives ^ sphi ^ "> directly yields (" ^ sFau ^ ", " ^ sGamma ^ sDerives ^ sphi ^ ")."
     ),
-  field_cmd         = Unit_id
+  field_cmd         = conecessitation_def_entry_cmd
 };
 
 
 fun loeb_thm_entry () : Entry =
 {
   field_title       = (
-      sLoeb ^ "'s theorem(WIP)"
+      sLoeb ^ "'s theorem"
     ),
   field_yty         = YThm,
   field_data        = DFm (loeb_thm_entry_fm),
   field_opt_comment = SOME (
       "Here " ^ sEau ^ " \226\136\136 {I\206\163\226\130\129, PA, " ^ sTau ^ ", NBG, MK} is an unspecified elementary metatheory capable of proving the Hilbert-Bernays-L\195\182b derivability conditions D1-D3 for the r.e. base theory " ^ sTau ^ " (specifically D3, \206\163\226\130\129-completeness, which requires \206\163\226\130\129-induction and fails in Robinson's arithmetic Q; see H\195\161jek & Pudl\195\161k 1993, Metamathematics of First-Order Arithmetic, Ch. I \194\1673 & Ch. III; Bezboruah & Shepherdson 1976, JSL 41(2):503-512; Boolos 1993, The Logic of Provability, Ch. 2)."
     ),
-  field_cmd         = Unit_id
+  field_cmd         = loeb_thm_entry_cmd
 };
 
 
 fun second_incompleteness_thm_entry () : Entry =
 {
   field_title       = (
-      sGoedel ^ "'s second incompleteness theorem(WIP)"
+      sGoedel ^ "'s second incompleteness theorem"
     ),
   field_yty         = YThm,
   field_data        = DFm (second_incompleteness_thm_entry_fm),
   field_opt_comment = SOME (
       "Formalized in the unspecified elementary metatheory " ^ sEau ^ " \226\136\136 {I\206\163\226\130\129, PA, " ^ sTau ^ ", NBG, MK} (not Robinson's Q, which lacks \206\163\226\130\129-induction needed for HBL condition D3; cf. H\195\161jek & Pudl\195\161k 1993; Bezboruah & Shepherdson 1976) for the recursively enumerable object theory " ^ sTau ^ ". Note that G\195\182del's second incompleteness theorem applies to the r.e. theory " ^ sTau ^ ", whereas " ^ sFau ^ " is non-r.e."
     ),
-  field_cmd         = Unit_id
+  field_cmd         = second_incompleteness_thm_entry_cmd
 };
 
 
@@ -1435,13 +1434,12 @@ fun exis_uniq_def_entry () : Entry =
   field_title       = (
         "Quantifier "
       ^ (strquote "exists and unique")
-      ^ "(meta,WIP)"
 (*previously WIP: add .Expression to phi in 'E!' and 'E', remove .Expression from phi in '!'*)
     ),
   field_yty         = YDef,
   field_data        = DFm (exis_uniq_def_entry_fm),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
+  field_opt_comment = SOME "Kernel-verified exists-unique binder definition (thm_4_05_exists_unique_binder : Thm, checked by Thm.checkPipeline and Thm.slow_check).",
+  field_cmd         = exis_uniq_def_entry_cmd
 };
 
 
