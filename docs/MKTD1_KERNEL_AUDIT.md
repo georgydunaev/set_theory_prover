@@ -282,8 +282,31 @@ In Section 8 of `program/types/universe_definitions.ML`, five conservative ordin
    - `ord_exp_laws_ctx_base_thm`, `ord_exp_laws_ctx_succ_thm`, `ord_exp_laws_ctx_limit_thm` (3 sequent-context projections from `[OrdExpLaws(F, M)]`)
 
 3. **Bidirectional `VariantBridge` Mapping (`program/variant_bridge.ML`)**:
-   - Extended `VariantBridge.unfoldPKernelDefV1` (and `unfoldPKernelDefV2` via `translateFmV1ToV2Type`) to map all 8 conservative ordinal `PKernelDef_prf` certificates (`DefOrdSucc`, `DefLimitOrd`, `DefNormalOrdFunc`, `DefOrdFixedPoint`, `DefVeblenFixedPointProperty`, `DefOrdAddLaws`, `DefOrdMulLaws`, `DefOrdExpLaws`) between `MKTD1-theory` (`V1Fm` / `V1TheoremAnatomy`) and `MKTD2-theory` (`NBGCompiler.Type`).
+   - Extended `VariantBridge.unfoldPKernelDefV1` (and `unfoldPKernelDefV2` via `translateFmV1ToV2Type`) to map all 8 conservative ordinal `PKernelDef_prf` certificates (`DefOrdSucc`, `DefLimitOrd`, `DefNormalOrdFunc`, `DefOrdFixedPoint`, `DefVeblenFixedPointProperty`, `DefOrdAddLaws`, `DefOrdMulLaws`, `DefOrdExpLaws`) plus the 4 uniqueness/singleton membership certificates (`DefAtMostOneMember`, `DefUniquePairMember`, `DefExistsUniqueMember`, `DefSingletonMember`) between `MKTD1-theory` (`V1Fm` / `V1TheoremAnatomy`) and `MKTD2-theory` (`NBGCompiler.Type`).
    - Added `VariantBridge.buildOrdinalBridgedDefinitions : unit -> V1TheoremAnatomy list` and `VariantBridge.verifyOrdinalBridge : unit -> (int * int * bool)`, integrated into `ArchitecturalHypotheses.testH6_UniverseAndPKernelDefBridge`.
+
+---
+
+## 7. Conservative Class-Level Characterizations of `4.04` (At-Most-One) and `4.05` (Exists-Unique) Membership (`program/types/universe_definitions.ML`)
+
+In Section 9 of `program/types/universe_definitions.ML`, conservative class-level counterparts of the metalogical binders `4.04 DefAtMostOneBinder` and `4.05 DefExistsUniqueBinder` are registered via `KernelDefinitions.new_pred_definition` and verified with `Thm.checkPipeline` and `Thm.slow_check`:
+
+1. **Registered Conservative Certificates**:
+   - `def_at_most_one_member_cert` (`"DefAtMostOneMember"`, with alias `"DefUniquePairMember"`):
+     Defines `AtMostOneMember(A)` via `TpIff` with `forall (x:Class) (y:Class), if ((x in A) and (y in A)) then (x = y)`.
+   - `def_exists_unique_member_cert` (`"DefExistsUniqueMember"`, with alias `"DefSingletonMember"`):
+     Defines `ExistsUniqueMember(A)` via `TpIff` with `(exists (x:Class), (x in A)) and (forall (x:Class) (y:Class), if ((x in A) and (y in A)) then (x = y))`.
+
+2. **8 Kernel-Checked Theorem Witnesses and Derived Sequent Theorems**:
+   - `at_most_one_member_def_thm` (`Thm.KernelDef def_at_most_one_member_cert [vA, vx, vy]`)
+   - `exists_unique_member_def_thm` (`Thm.KernelDef def_exists_unique_member_cert [vA, vx, vy]`)
+   - `exists_unique_member_ctx_exists_thm` (`[ExistsUniqueMember(A)] |- exists (x:Class), (x in A)`)
+   - `exists_unique_member_ctx_uniqueness_unfolded_thm` (`[ExistsUniqueMember(A)] |- forall (x:Class) (y:Class), if ((x in A) and (y in A)) then (x = y)`)
+   - `exists_unique_member_ctx_at_most_one_thm` (`[ExistsUniqueMember(A)] |- AtMostOneMember(A)`)
+   - `forall_exists_unique_to_exists_thm` (`|- forall (A:Class), if ExistsUniqueMember(A) then exists (x:Class), (x in A)`)
+   - `forall_exists_unique_to_uniqueness_unfolded_thm` (`|- forall (A:Class), if ExistsUniqueMember(A) then forall (x:Class) (y:Class), if ((x in A) and (y in A)) then (x = y)`)
+   - `forall_exists_unique_to_at_most_one_thm` (`|- forall (A:Class), if ExistsUniqueMember(A) then AtMostOneMember(A)`)
+
 
 
 

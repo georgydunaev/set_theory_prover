@@ -145,6 +145,13 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
 - **Bound Variables**: `[vphi : TTruth_Expression, vx : TClass]`
 - **AST Structure**:
   Defines the unique-existence binder `TpExisUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (gx, TClass), EAnti (EVar gphi))))` inside `Tau` (`ApStmt (EInject (HI IpTau), empctx, ...)`) as the conjunction `TpAnd (kon1, kon2)` of `TpExis` (`kon1`) and `TpUniq` (`kon2`) over the same `TyBound_id (TyVariable_id (gx, TClass), EAnti (EVar gphi))`.
+- **Conservative Class-Level Counterparts (`Section 9` of `program/types/universe_definitions.ML` and `program/variant_bridge.ML`)**:
+  - `def_at_most_one_member_cert` (`"DefAtMostOneMember"`, alias `"DefUniquePairMember"`):
+    Class-level uniqueness predicate `AtMostOneMember(A)` equivalent to `forall (x:Class) (y:Class), if ((x in A) and (y in A)) then (x = y)`.
+  - `def_exists_unique_member_cert` (`"DefExistsUniqueMember"`, alias `"DefSingletonMember"`):
+    Class-level unique-existence predicate `ExistsUniqueMember(A)` equivalent to `(exists (x:Class), (x in A)) and (forall (x:Class) (y:Class), if ((x in A) and (y in A)) then (x = y))`.
+  - Kernel-checked sequent derivations (`Thm.checkPipeline` and `Thm.slow_check`):
+    `at_most_one_member_def_thm`, `exists_unique_member_def_thm`, `exists_unique_member_ctx_exists_thm`, `exists_unique_member_ctx_uniqueness_unfolded_thm`, `exists_unique_member_ctx_at_most_one_thm`, `forall_exists_unique_to_exists_thm`, `forall_exists_unique_to_uniqueness_unfolded_thm`, and `forall_exists_unique_to_at_most_one_thm`.
 
 ### 3.6 `4.06 AxmMetaClassComprehension` (`class_comprehension_meta_axm_fm`, `foundations.ML:1356-1585`)
 

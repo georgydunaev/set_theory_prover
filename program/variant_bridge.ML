@@ -1560,6 +1560,56 @@ struct
               )
             )
           )
+      | ("DefAtMostOneMember", [a, x, y]) =>
+          V1FForall (a, V1TyClass,
+            V1FForall (x, V1TyClass,
+              V1FForall (y, V1TyClass,
+                V1FImp (
+                  V1FAnd (V1FIn (V1CVar x, V1CVar a), V1FIn (V1CVar y, V1CVar a)),
+                  V1FEq (V1CVar x, V1CVar y)
+                )
+              )
+            )
+          )
+      | ("DefUniquePairMember", [a, x, y]) =>
+          V1FForall (a, V1TyClass,
+            V1FForall (x, V1TyClass,
+              V1FForall (y, V1TyClass,
+                V1FImp (
+                  V1FAnd (V1FIn (V1CVar x, V1CVar a), V1FIn (V1CVar y, V1CVar a)),
+                  V1FEq (V1CVar x, V1CVar y)
+                )
+              )
+            )
+          )
+      | ("DefExistsUniqueMember", [a, x, y]) =>
+          V1FForall (a, V1TyClass,
+            V1FAnd (
+              V1FExists (x, V1TyClass, V1FIn (V1CVar x, V1CVar a)),
+              V1FForall (x, V1TyClass,
+                V1FForall (y, V1TyClass,
+                  V1FImp (
+                    V1FAnd (V1FIn (V1CVar x, V1CVar a), V1FIn (V1CVar y, V1CVar a)),
+                    V1FEq (V1CVar x, V1CVar y)
+                  )
+                )
+              )
+            )
+          )
+      | ("DefSingletonMember", [a, x, y]) =>
+          V1FForall (a, V1TyClass,
+            V1FAnd (
+              V1FExists (x, V1TyClass, V1FIn (V1CVar x, V1CVar a)),
+              V1FForall (x, V1TyClass,
+                V1FForall (y, V1TyClass,
+                  V1FImp (
+                    V1FAnd (V1FIn (V1CVar x, V1CVar a), V1FIn (V1CVar y, V1CVar a)),
+                    V1FEq (V1CVar x, V1CVar y)
+                  )
+                )
+              )
+            )
+          )
       | _ =>
           raise KernelDefBridgeError ("Unknown or arity-mismatched PKernelDef_prf: " ^ name)
 
@@ -1817,7 +1867,11 @@ struct
       translatePKernelDefToAnatomy (PKernelDef_prf ("DefVeblenFixedPointProperty", ["F", "B", "A"])) NONE,
       translatePKernelDefToAnatomy (PKernelDef_prf ("DefOrdAddLaws", ["P", "A", "B", "X", "Y"])) NONE,
       translatePKernelDefToAnatomy (PKernelDef_prf ("DefOrdMulLaws", ["M", "P", "A", "B", "X", "Y"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefOrdExpLaws", ["F", "M", "A", "B", "X", "Y"])) NONE
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefOrdExpLaws", ["F", "M", "A", "B", "X", "Y"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefAtMostOneMember", ["A", "x", "y"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefUniquePairMember", ["A", "x", "y"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefExistsUniqueMember", ["A", "x", "y"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefSingletonMember", ["A", "x", "y"])) NONE
     ]
 
   fun verifyOrdinalBridge () : (int * int * bool) =
