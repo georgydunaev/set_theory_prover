@@ -1,7 +1,7 @@
 {
   "scanned_files": 123,
-  "total_top_level_bindings": 2446,
-  "total_theorem_bindings": 434,
+  "total_top_level_bindings": 2456,
+  "total_theorem_bindings": 444,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -2069,78 +2069,113 @@
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
+      "name": "proofYonedaIdentityEval",
+      "line": 1667,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofYonedaRoundtripId",
+      "line": 1685,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofKanExtensionAdjunctionUnit",
+      "line": 1701,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofSchrodingerFeynmanKacPositivity",
+      "line": 1720,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofLipschitzRegularityComposition",
+      "line": 1740,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
       "name": "proofDefTransitiveClass",
-      "line": 2119,
+      "line": 2217,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefHereditaryClass",
-      "line": 2127,
+      "line": 2225,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefPowerfulClass",
-      "line": 2141,
+      "line": 2239,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefPairfulClass",
-      "line": 2151,
+      "line": 2249,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefTightClass",
-      "line": 2165,
+      "line": 2263,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefGrothendieckUniverse",
-      "line": 2180,
+      "line": 2278,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUnivIsTransitive",
-      "line": 2205,
+      "line": 2303,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUnivIsPowerful",
-      "line": 2224,
+      "line": 2322,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUnivIsPairful",
-      "line": 2241,
+      "line": 2339,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofOmegaInUniv",
-      "line": 2261,
+      "line": 2359,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUniversalClassIsUniverse",
-      "line": 2273,
+      "line": 2371,
       "is_theorem": true
     },
     {
@@ -3044,6 +3079,41 @@
       "structure": "VerifiedTheorems",
       "name": "thm_125_family_canonical_record_proj",
       "line": 2911,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_126_yoneda_identity_eval",
+      "line": 2948,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_127_yoneda_roundtrip_id",
+      "line": 2984,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_128_kan_extension_adjunction_unit",
+      "line": 3017,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_129_schrodinger_feynman_kac_positivity",
+      "line": 3058,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_130_lipschitz_regularity_composition",
+      "line": 3114,
       "is_theorem": true
     }
   ]

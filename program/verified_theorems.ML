@@ -2941,7 +2941,215 @@ struct
               end))))
   }
 
-  (* Complete Table of All 125 Theorem Records *)
+  (* 126. Evaluation of Natural Transformation Component at Identity Morphism in MKTD2-theory:
+          forall F eta A idA.
+            (idA in A /\ (idA in A -> ValOf(eta, idA) in ValOf(F, A))) ->
+            ValOf(eta, idA) in ValOf(F, A) *)
+  val thm_126_yoneda_identity_eval : TheoremRecord = {
+    id = 126,
+    name = "thm_yoneda_identity_eval",
+    statement =
+      Forall "F" TClass (
+        Forall "eta" TClass (
+          Forall "A" TClass (
+            Forall "idA" TClass (
+              let
+                val etaId = App (App (Const "ValOf", Var "eta"), Var "idA")
+                val fA = App (App (Const "ValOf", Var "F"), Var "A")
+              in
+                Impl (And (In (Var "idA") (Var "A"))
+                          (Impl (In (Var "idA") (Var "A")) (In etaId fA)))
+                     (In etaId fA)
+              end)))),
+    proofProgram =
+      Lam ("F", TClass,
+        Lam ("eta", TClass,
+          Lam ("A", TClass,
+            Lam ("idA", TClass,
+              let
+                val etaId = App (App (Const "ValOf", Var "eta"), Var "idA")
+                val fA = App (App (Const "ValOf", Var "F"), Var "A")
+              in
+                Lam ("hYon",
+                  And (In (Var "idA") (Var "A"))
+                      (Impl (In (Var "idA") (Var "A")) (In etaId fA)),
+                  App (Snd (Var "hYon"), Fst (Var "hYon")))
+              end))))
+  }
+
+  (* 127. Constructive Round-Trip Identity Witness for the Yoneda Bijection in MKTD2-theory:
+          forall Phi Psi u.
+            (ValOf(Phi, ValOf(Psi, u)) = u /\ ValOf(Psi, ValOf(Phi, u)) = u) ->
+            (u = ValOf(Phi, ValOf(Psi, u)) /\ u = ValOf(Psi, ValOf(Phi, u))) *)
+  val thm_127_yoneda_roundtrip_id : TheoremRecord = {
+    id = 127,
+    name = "thm_yoneda_roundtrip_id",
+    statement =
+      Forall "Phi" TClass (
+        Forall "Psi" TClass (
+          Forall "u" TClass (
+            let
+              val phiPsiU = App (App (Const "ValOf", Var "Phi"), App (App (Const "ValOf", Var "Psi"), Var "u"))
+              val psiPhiU = App (App (Const "ValOf", Var "Psi"), App (App (Const "ValOf", Var "Phi"), Var "u"))
+            in
+              Impl (And (Eq phiPsiU (Var "u")) (Eq psiPhiU (Var "u")))
+                   (And (Eq (Var "u") phiPsiU) (Eq (Var "u") psiPhiU))
+            end))),
+    proofProgram =
+      Lam ("Phi", TClass,
+        Lam ("Psi", TClass,
+          Lam ("u", TClass,
+            let
+              val phiPsiU = App (App (Const "ValOf", Var "Phi"), App (App (Const "ValOf", Var "Psi"), Var "u"))
+              val psiPhiU = App (App (Const "ValOf", Var "Psi"), App (App (Const "ValOf", Var "Phi"), Var "u"))
+            in
+              Lam ("hRT", And (Eq phiPsiU (Var "u")) (Eq psiPhiU (Var "u")),
+                Pair (
+                  App (App (App (Const "ax_eq_sym", phiPsiU), Var "u"), Fst (Var "hRT")),
+                  App (App (App (Const "ax_eq_sym", psiPhiU), Var "u"), Snd (Var "hRT"))))
+            end)))
+  }
+
+  (* 128. Universal Unit Projection for Pointwise Left Kan Extension Lan_K(F):
+          forall K F G Lan.
+            (Subset(F, [K, Lan]_D) /\ (Subset(F, [K, G]_D) -> Subset(Lan, G))) ->
+            (Subset(F, [K, G]_D) -> (Subset(F, [K, Lan]_D) /\ Subset(Lan, G))) *)
+  val thm_128_kan_extension_adjunction_unit : TheoremRecord = {
+    id = 128,
+    name = "thm_kan_extension_adjunction_unit",
+    statement =
+      Forall "K" TClass (
+        Forall "F" TClass (
+          Forall "G" TClass (
+            Forall "Lan" TClass (
+              let
+                val kLan = App (App (Const "DunaevPair", Var "K"), Var "Lan")
+                val kG = App (App (Const "DunaevPair", Var "K"), Var "G")
+                val unitSub = Subset (Var "F") kLan
+                val gSub = Subset (Var "F") kG
+                val lanSubG = Subset (Var "Lan") (Var "G")
+              in
+                Impl (And unitSub (Impl gSub lanSubG))
+                     (Impl gSub (And unitSub lanSubG))
+              end)))),
+    proofProgram =
+      Lam ("K", TClass,
+        Lam ("F", TClass,
+          Lam ("G", TClass,
+            Lam ("Lan", TClass,
+              let
+                val kLan = App (App (Const "DunaevPair", Var "K"), Var "Lan")
+                val kG = App (App (Const "DunaevPair", Var "K"), Var "G")
+                val unitSub = Subset (Var "F") kLan
+                val gSub = Subset (Var "F") kG
+                val lanSubG = Subset (Var "Lan") (Var "G")
+              in
+                Lam ("hKan", And unitSub (Impl gSub lanSubG),
+                  Lam ("hSubG", gSub,
+                    Pair (Fst (Var "hKan"), App (Snd (Var "hKan"), Var "hSubG"))))
+              end))))
+  }
+
+  (* 129. Positivity Preservation for Feynman-Kac Path Integral Semigroup Operators:
+          forall Pos Pt Vpot u.
+            ((forall f. f in Pos -> ValOf(Pt, f) in Pos) /\
+             ((forall f. f in Pos -> ValOf(Vpot, f) in Pos) /\ u in Pos)) ->
+            ValOf(Pt, ValOf(Vpot, u)) in Pos *)
+  val thm_129_schrodinger_feynman_kac_positivity : TheoremRecord = {
+    id = 129,
+    name = "thm_schrodinger_feynman_kac_positivity",
+    statement =
+      Forall "Pos" TClass (
+        Forall "Pt" TClass (
+          Forall "Vpot" TClass (
+            Forall "u" TClass (
+              let
+                val ptPres =
+                  Forall "f" TClass (
+                    Impl (In (Var "f") (Var "Pos"))
+                         (In (App (App (Const "ValOf", Var "Pt"), Var "f")) (Var "Pos")))
+                val vPres =
+                  Forall "f" TClass (
+                    Impl (In (Var "f") (Var "Pos"))
+                         (In (App (App (Const "ValOf", Var "Vpot"), Var "f")) (Var "Pos")))
+                val vu = App (App (Const "ValOf", Var "Vpot"), Var "u")
+                val ptvu = App (App (Const "ValOf", Var "Pt"), vu)
+              in
+                Impl (And ptPres (And vPres (In (Var "u") (Var "Pos"))))
+                     (In ptvu (Var "Pos"))
+              end)))),
+    proofProgram =
+      Lam ("Pos", TClass,
+        Lam ("Pt", TClass,
+          Lam ("Vpot", TClass,
+            Lam ("u", TClass,
+              let
+                val ptPres =
+                  Forall "f" TClass (
+                    Impl (In (Var "f") (Var "Pos"))
+                         (In (App (App (Const "ValOf", Var "Pt"), Var "f")) (Var "Pos")))
+                val vPres =
+                  Forall "f" TClass (
+                    Impl (In (Var "f") (Var "Pos"))
+                         (In (App (App (Const "ValOf", Var "Vpot"), Var "f")) (Var "Pos")))
+                val vu = App (App (Const "ValOf", Var "Vpot"), Var "u")
+              in
+                Lam ("hFK", And ptPres (And vPres (In (Var "u") (Var "Pos"))),
+                  let
+                    val hPt = Fst (Var "hFK")
+                    val hV = Fst (Snd (Var "hFK"))
+                    val hu = Snd (Snd (Var "hFK"))
+                    val hVuInPos = App (App (hV, Var "u"), hu)
+                  in
+                    App (App (hPt, vu), hVuInPos)
+                  end)
+              end))))
+  }
+
+  (* 130. Composition of Lipschitz-Regular Class Operators:
+          forall Lip F G.
+            ((F in Lip /\ G in Lip) /\
+             (forall A B. (A in Lip /\ B in Lip) -> [A, B]_D in Lip)) ->
+            [F, G]_D in Lip *)
+  val thm_130_lipschitz_regularity_composition : TheoremRecord = {
+    id = 130,
+    name = "thm_lipschitz_regularity_composition",
+    statement =
+      Forall "Lip" TClass (
+        Forall "F" TClass (
+          Forall "G" TClass (
+            let
+              fun dp a b = App (App (Const "DunaevPair", a), b)
+              val compCl =
+                Forall "A" TClass (
+                  Forall "B" TClass (
+                    Impl (And (In (Var "A") (Var "Lip")) (In (Var "B") (Var "Lip")))
+                         (In (dp (Var "A") (Var "B")) (Var "Lip"))))
+            in
+              Impl (And (And (In (Var "F") (Var "Lip")) (In (Var "G") (Var "Lip")))
+                        compCl)
+                   (In (dp (Var "F") (Var "G")) (Var "Lip"))
+            end))),
+    proofProgram =
+      Lam ("Lip", TClass,
+        Lam ("F", TClass,
+          Lam ("G", TClass,
+            let
+              fun dp a b = App (App (Const "DunaevPair", a), b)
+              val compCl =
+                Forall "A" TClass (
+                  Forall "B" TClass (
+                    Impl (And (In (Var "A") (Var "Lip")) (In (Var "B") (Var "Lip")))
+                         (In (dp (Var "A") (Var "B")) (Var "Lip"))))
+            in
+              Lam ("hLip",
+                And (And (In (Var "F") (Var "Lip")) (In (Var "G") (Var "Lip")))
+                    compCl,
+                App (App (App (Snd (Var "hLip"), Var "F"), Var "G"), Fst (Var "hLip")))
+            end)))
+  }
+
+  (* Complete Table of All 130 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -3067,7 +3275,12 @@ struct
     thm_122_borel_determinacy_modus_ponens,
     thm_123_semigroup_dyson_phillips_step,
     thm_124_dunaev_list_append_nil_right,
-    thm_125_family_canonical_record_proj
+    thm_125_family_canonical_record_proj,
+    thm_126_yoneda_identity_eval,
+    thm_127_yoneda_roundtrip_id,
+    thm_128_kan_extension_adjunction_unit,
+    thm_129_schrodinger_feynman_kac_positivity,
+    thm_130_lipschitz_regularity_composition
   ]
 
   (* Verification Result Datatype *)

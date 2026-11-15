@@ -476,5 +476,49 @@ theorem inter_elim_right_elements :
         fn (h : x in A /\ x in B) =>
           snd(h);
 
+(* 37. Binary Class Union Left Introduction on Elements *)
+theorem union_intro_left_elements :
+  forall (A : Class). forall (B : Class). forall (x : Class).
+    (x in A -> (x in A \/ x in B))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (x : Class) =>
+        fn (hA : x in A) =>
+          inl(hA, x in B);
+
+(* 38. Binary Class Union Right Introduction on Elements *)
+theorem union_intro_right_elements :
+  forall (A : Class). forall (B : Class). forall (x : Class).
+    (x in B -> (x in A \/ x in B))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (x : Class) =>
+        fn (hB : x in B) =>
+          inr(hB, x in A);
+
+(* 39. Dunaev Tagged Pair Bilateral Projection Symmetry Implication *)
+theorem dunaev_pair_fst_snd_congr :
+  forall (A : Class). forall (B : Class).
+    ((pr1([A, B]_D) = A /\ pr2([A, B]_D) = B) -> (A = pr1([A, B]_D) /\ B = pr2([A, B]_D)))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      fn (hProj : pr1([A, B]_D) = A /\ pr2([A, B]_D) = B) =>
+        pair(sym(fst(hProj)), sym(snd(hProj)));
+
+(* 40. Constructive Double-Negation Introduction on Class Membership *)
+theorem double_neg_intro_membership :
+  forall (A : Class). forall (x : Class).
+    (x in A -> ((x in A -> Bot) -> Bot))
+=
+  Lam (A : Class) =>
+    Lam (x : Class) =>
+      fn (hx : x in A) =>
+        fn (nhx : x in A -> Bot) =>
+          (nhx hx);
+
+
 
 

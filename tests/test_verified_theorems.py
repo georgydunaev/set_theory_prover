@@ -558,7 +558,7 @@ class TestVerifiedTheorems(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, f"PolyML failed:\n{proc.stdout}\n{proc.stderr}")
         self.assertIn("KIND_CLASSIFICATION_OK", proc.stdout)
         self.assertIn("THM65_OK", proc.stdout)
-        self.assertIn("KIND_COUNTS 102 16 7 125", proc.stdout)
+        self.assertIn("KIND_COUNTS 107 16 7 130", proc.stdout)
 
     def test_verified_theorems_odl_exists(self):
         path = os.path.join(REPO_DIR, "examples", "verified_theorems.odl")

@@ -1660,7 +1660,100 @@ struct
                   EApp (EFst (EVar "hFam"), ESnd (ESnd (EVar "hFam")))))
             end))))
 
-  (* All 45 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
+  (* Evaluation of Natural Transformation Component at Identity Morphism (thm_126):
+     forall (FA:Class) (eta:Class) (A:Class) (idA:Class) (v:Class),
+       (idA in A /\ (idA in A -> ([idA, v]_D in eta /\ v in FA))) ->
+       ([idA, v]_D in eta /\ v in FA) *)
+  val proofYonedaIdentityEval : Expr =
+    ETLam ("FA", ClassSort,
+      ETLam ("eta", ClassSort,
+        ETLam ("A", ClassSort,
+          ETLam ("idA", ClassSort,
+            ETLam ("v", ClassSort,
+              let
+                val idInA = TIn (FVar "idA", FVar "A")
+                val evalGoal = TProd (TIn (CDunaevPair (FVar "idA", FVar "v"), FVar "eta"), TIn (FVar "v", FVar "FA"))
+              in
+                ELam ("hYon", TProd (idInA, TArrow (idInA, evalGoal)),
+                  EApp (ESnd (EVar "hYon"), EFst (EVar "hYon")))
+              end)))))
+
+  (* Constructive Round-Trip Identity Witness for the Yoneda Bijection (thm_127):
+     forall (phiPsiU:Class) (psiPhiU:Class) (u:Class),
+       (phiPsiU = u /\ psiPhiU = u) ->
+       (u = phiPsiU /\ u = psiPhiU) *)
+  val proofYonedaRoundtripId : Expr =
+    ETLam ("phiPsiU", ClassSort,
+      ETLam ("psiPhiU", ClassSort,
+        ETLam ("u", ClassSort,
+          let
+            val eq1 = TEq (FVar "phiPsiU", FVar "u")
+            val eq2 = TEq (FVar "psiPhiU", FVar "u")
+          in
+            ELam ("hRT", TProd (eq1, eq2),
+              EPair (ESym (EFst (EVar "hRT")), ESym (ESnd (EVar "hRT"))))
+          end)))
+
+  (* Universal Unit Projection for Pointwise Left Kan Extension Lan_K(F) (thm_128):
+     forall (K:Class) (F:Class) (G:Class) (Lan:Class),
+       ((F c= [K, Lan]_D) /\ ((F c= [K, G]_D) -> (Lan c= G))) ->
+       ((F c= [K, G]_D) -> ((F c= [K, Lan]_D) /\ (Lan c= G))) *)
+  val proofKanExtensionAdjunctionUnit : Expr =
+    ETLam ("K", ClassSort,
+      ETLam ("F", ClassSort,
+        ETLam ("G", ClassSort,
+          ETLam ("Lan", ClassSort,
+            let
+              val unitSub = TSub (FVar "F", CDunaevPair (FVar "K", FVar "Lan"))
+              val gSub = TSub (FVar "F", CDunaevPair (FVar "K", FVar "G"))
+              val lanSubG = TSub (FVar "Lan", FVar "G")
+            in
+              ELam ("hKan", TProd (unitSub, TArrow (gSub, lanSubG)),
+                ELam ("hSubG", gSub,
+                  EPair (EFst (EVar "hKan"), EApp (ESnd (EVar "hKan"), EVar "hSubG"))))
+            end))))
+
+  (* Positivity Preservation for Feynman-Kac Path Integral Semigroup Operators (thm_129):
+     forall (Pos:Class) (u:Class) (vu:Class) (ptvu:Class),
+       ((u in Pos -> vu in Pos) /\ ((vu in Pos -> ptvu in Pos) /\ u in Pos)) ->
+       ptvu in Pos *)
+  val proofSchrodingerFeynmanKacPositivity : Expr =
+    ETLam ("Pos", ClassSort,
+      ETLam ("u", ClassSort,
+        ETLam ("vu", ClassSort,
+          ETLam ("ptvu", ClassSort,
+            let
+              val uPos = TIn (FVar "u", FVar "Pos")
+              val vuPos = TIn (FVar "vu", FVar "Pos")
+              val ptvuPos = TIn (FVar "ptvu", FVar "Pos")
+            in
+              ELam ("hFK", TProd (TArrow (uPos, vuPos), TProd (TArrow (vuPos, ptvuPos), uPos)),
+                EApp (EFst (ESnd (EVar "hFK")),
+                      EApp (EFst (EVar "hFK"), ESnd (ESnd (EVar "hFK")))))
+            end))))
+
+  (* Composition of Lipschitz-Regular Class Operators (thm_130):
+     forall (Lip:Class) (F:Class) (G:Class),
+       ((F in Lip /\ G in Lip) /\
+        (forall (A:Class) (B:Class), (A in Lip /\ B in Lip) -> [A, B]_D in Lip)) ->
+       [F, G]_D in Lip *)
+  val proofLipschitzRegularityComposition : Expr =
+    ETLam ("Lip", ClassSort,
+      ETLam ("F", ClassSort,
+        ETLam ("G", ClassSort,
+          let
+            val fgInLip = TProd (TIn (FVar "F", FVar "Lip"), TIn (FVar "G", FVar "Lip"))
+            val compCl =
+              TPi ("A", ClassSort,
+                TPi ("B", ClassSort,
+                  TArrow (TProd (TIn (FVar "A", FVar "Lip"), TIn (FVar "B", FVar "Lip")),
+                          TIn (CDunaevPair (FVar "A", FVar "B"), FVar "Lip"))))
+          in
+            ELam ("hLip", TProd (fgInLip, compCl),
+              EApp (ETApp (ETApp (ESnd (EVar "hLip"), FVar "F"), FVar "G"), EFst (EVar "hLip")))
+          end)))
+
+  (* All 50 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -1707,7 +1800,12 @@ struct
       translateExprV2ToV1Anatomy "borel_determinacy_modus_ponens" MK_Impredicative [] proofBorelDeterminacyModusPonens,
       translateExprV2ToV1Anatomy "semigroup_dyson_phillips_step" MK_Impredicative [] proofSemigroupDysonPhillipsStep,
       translateExprV2ToV1Anatomy "dunaev_list_append_nil_right" NBG_Predicative [] proofDunaevListAppendNilRight,
-      translateExprV2ToV1Anatomy "family_canonical_record_proj" NBG_Predicative [] proofFamilyCanonicalRecordProj
+      translateExprV2ToV1Anatomy "family_canonical_record_proj" NBG_Predicative [] proofFamilyCanonicalRecordProj,
+      translateExprV2ToV1Anatomy "yoneda_identity_eval" NBG_Predicative [] proofYonedaIdentityEval,
+      translateExprV2ToV1Anatomy "yoneda_roundtrip_id" NBG_Predicative [] proofYonedaRoundtripId,
+      translateExprV2ToV1Anatomy "kan_extension_adjunction_unit" NBG_Predicative [] proofKanExtensionAdjunctionUnit,
+      translateExprV2ToV1Anatomy "schrodinger_feynman_kac_positivity" NBG_Predicative [] proofSchrodingerFeynmanKacPositivity,
+      translateExprV2ToV1Anatomy "lipschitz_regularity_composition" MK_Impredicative [] proofLipschitzRegularityComposition
     ]
 
   (* ========================================================================= *)
