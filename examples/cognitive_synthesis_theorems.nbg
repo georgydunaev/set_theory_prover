@@ -386,3 +386,46 @@ theorem prod_elim_right :
                   snd(fst(hv))
                 );
 
+(* 29. Binary Class Intersection Commutativity on Elements *)
+theorem inter_comm_elements :
+  forall (A : Class). forall (B : Class). forall (x : Class).
+    ((x in A /\ x in B) -> (x in B /\ x in A))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (x : Class) =>
+        fn (h : x in A /\ x in B) =>
+          pair(snd(h), fst(h));
+
+(* 30. Dunaev Tagged Pair Reflexive Equality *)
+theorem dunaev_pair_refl_eq :
+  forall (A : Class). forall (B : Class).
+    ([A, B]_D = [A, B]_D)
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      refl([A, B]_D);
+
+(* 31. Contradiction Elimination on Class Membership *)
+theorem contradiction_elim_impl :
+  forall (A : Class). forall (B : Class). forall (x : Class).
+    ((x in A /\ (x in A -> Bot)) -> x in B)
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (x : Class) =>
+        fn (h : x in A /\ (x in A -> Bot)) =>
+          abort((snd(h) fst(h)), x in B);
+
+(* 32. Dunaev Tagged Pair Second Projection Equality Transitivity *)
+theorem dunaev_pair_pr2_eq_trans :
+  forall (A : Class). forall (B : Class). forall (C : Class).
+    (pr2([A, B]_D) = C -> B = C)
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (C : Class) =>
+        fn (hEq : pr2([A, B]_D) = C) =>
+          trans(sym(snd(dunaev_proj(A, B))), hEq);
+
+

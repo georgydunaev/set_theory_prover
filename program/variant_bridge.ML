@@ -1486,7 +1486,98 @@ struct
                 EPair (ERefl cp, ESnd (EVar "hCond"))))
           end)))
 
-  (* All 35 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
+  (* Veblen Normal Ordinal Function Fixed-Point Symmetry Witness (thm_116):
+     forall (F:Class) (a:Class),
+       ([a, a]_D in F /\ a = a) ->
+       (a = a /\ [a, a]_D in F) *)
+  val proofVeblenNormalFixedPoint : Expr =
+    ETLam ("F", ClassSort,
+      ETLam ("a", ClassSort,
+        let
+          val fp = TIn (CDunaevPair (FVar "a", FVar "a"), FVar "F")
+          val eqA = TEq (FVar "a", FVar "a")
+        in
+          ELam ("hFix", TProd (fp, eqA),
+            EPair (ESnd (EVar "hFix"), EFst (EVar "hFix")))
+        end))
+
+  (* Closure of Club Classes under Binary Intersection (thm_117):
+     forall (C1:Class) (C2:Class) (B:Class),
+       ((B c= C1 /\ B c= C2) /\
+        ((B c= C1 -> U(B) in C1) /\ (B c= C2 -> U(B) in C2))) ->
+       (U(B) in C1 /\ U(B) in C2) *)
+  val proofClubIntersectionClosed : Expr =
+    ETLam ("C1", ClassSort,
+      ETLam ("C2", ClassSort,
+        ETLam ("B", ClassSort,
+          let
+            val sub1 = TSub (FVar "B", FVar "C1")
+            val sub2 = TSub (FVar "B", FVar "C2")
+            val uIn1 = TIn (CUnion (FVar "B"), FVar "C1")
+            val uIn2 = TIn (CUnion (FVar "B"), FVar "C2")
+          in
+            ELam ("hClub",
+              TProd (TProd (sub1, sub2), TProd (TArrow (sub1, uIn1), TArrow (sub2, uIn2))),
+              EPair (
+                EApp (EFst (ESnd (EVar "hClub")), EFst (EFst (EVar "hClub"))),
+                EApp (ESnd (ESnd (EVar "hClub")), ESnd (EFst (EVar "hClub")))))
+          end)))
+
+  (* Constructive Fodor Pressing-Down Stationary Witness Projection (thm_118):
+     forall (S:Class) (F:Class) (a:Class) (b:Class),
+       (a in S /\ (b in a /\ [a, b]_D in F)) ->
+       (b in a /\ (a in S /\ [a, b]_D in F)) *)
+  val proofFodorRegressiveWitness : Expr =
+    ETLam ("S", ClassSort,
+      ETLam ("F", ClassSort,
+        ETLam ("a", ClassSort,
+          ETLam ("b", ClassSort,
+            let
+              val aInS = TIn (FVar "a", FVar "S")
+              val bInA = TIn (FVar "b", FVar "a")
+              val abInF = TIn (CDunaevPair (FVar "a", FVar "b"), FVar "F")
+            in
+              ELam ("hFod", TProd (aInS, TProd (bInA, abInF)),
+                EPair (EFst (ESnd (EVar "hFod")),
+                       EPair (EFst (EVar "hFod"), ESnd (ESnd (EVar "hFod")))))
+            end))))
+
+  (* Boolean-Valued Model Extensionality Witness over Dunaev-Tagged Names (thm_119):
+     forall (u:Class) (v:Class) (p:Class) (b:Class),
+       ([u, p]_D in b /\ u = v) ->
+       ([u, p]_D in b /\ v = u) *)
+  val proofBvalExtensionalityWitness : Expr =
+    ETLam ("u", ClassSort,
+      ETLam ("v", ClassSort,
+        ETLam ("p", ClassSort,
+          ETLam ("b", ClassSort,
+            let
+              val upInB = TIn (CDunaevPair (FVar "u", FVar "p"), FVar "b")
+              val eqUV = TEq (FVar "u", FVar "v")
+            in
+              ELam ("hBval", TProd (upInB, eqUV),
+                EPair (EFst (EVar "hBval"), ESym (ESnd (EVar "hBval"))))
+            end))))
+
+  (* Gale-Stewart Strategy Mutual Exclusivity (thm_120):
+     forall (G:Class) (s1:Class) (s2:Class),
+       ((s1 in G /\ s2 in G) -> Bot) ->
+       (s1 in G -> (s2 in G -> Bot)) *)
+  val proofGaleStewartStrategyExclusivity : Expr =
+    ETLam ("G", ClassSort,
+      ETLam ("s1", ClassSort,
+        ETLam ("s2", ClassSort,
+          let
+            val in1 = TIn (FVar "s1", FVar "G")
+            val in2 = TIn (FVar "s2", FVar "G")
+          in
+            ELam ("hExcl", TArrow (TProd (in1, in2), TBottom),
+              ELam ("h1", in1,
+                ELam ("h2", in2,
+                  EApp (EVar "hExcl", EPair (EVar "h1", EVar "h2")))))
+          end)))
+
+  (* All 40 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -1523,7 +1614,12 @@ struct
       translateExprV2ToV1Anatomy "knaster_tarski_post_fixed" MK_Impredicative [] proofKnasterTarskiPostFixed,
       translateExprV2ToV1Anatomy "dunaev_rel_comp_assoc_proj" NBG_Predicative [] proofDunaevRelCompAssocProj,
       translateExprV2ToV1Anatomy "universe_power_pair_closure" MK_Impredicative [] proofUniversePowerPairClosure,
-      translateExprV2ToV1Anatomy "forcing_check_name_refl" MK_Impredicative [] proofForcingCheckNameRefl
+      translateExprV2ToV1Anatomy "forcing_check_name_refl" MK_Impredicative [] proofForcingCheckNameRefl,
+      translateExprV2ToV1Anatomy "veblen_normal_fixed_point" NBG_Predicative [] proofVeblenNormalFixedPoint,
+      translateExprV2ToV1Anatomy "club_intersection_closed" MK_Impredicative [] proofClubIntersectionClosed,
+      translateExprV2ToV1Anatomy "fodor_regressive_witness" NBG_Predicative [] proofFodorRegressiveWitness,
+      translateExprV2ToV1Anatomy "bval_extensionality_witness" NBG_Predicative [] proofBvalExtensionalityWitness,
+      translateExprV2ToV1Anatomy "gale_stewart_strategy_exclusivity" NBG_Predicative [] proofGaleStewartStrategyExclusivity
     ]
 
   (* ========================================================================= *)

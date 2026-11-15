@@ -1,7 +1,7 @@
 {
   "scanned_files": 123,
-  "total_top_level_bindings": 2426,
-  "total_theorem_bindings": 414,
+  "total_top_level_bindings": 2436,
+  "total_theorem_bindings": 424,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -1999,78 +1999,113 @@
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
+      "name": "proofVeblenNormalFixedPoint",
+      "line": 1493,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofClubIntersectionClosed",
+      "line": 1509,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofFodorRegressiveWitness",
+      "line": 1530,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofBvalExtensionalityWitness",
+      "line": 1549,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofGaleStewartStrategyExclusivity",
+      "line": 1566,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
       "name": "proofDefTransitiveClass",
-      "line": 1935,
+      "line": 2031,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefHereditaryClass",
-      "line": 1943,
+      "line": 2039,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefPowerfulClass",
-      "line": 1957,
+      "line": 2053,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefPairfulClass",
-      "line": 1967,
+      "line": 2063,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefTightClass",
-      "line": 1981,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofDefGrothendieckUniverse",
-      "line": 1996,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofUnivIsTransitive",
-      "line": 2021,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofUnivIsPowerful",
-      "line": 2040,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofUnivIsPairful",
-      "line": 2057,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofOmegaInUniv",
       "line": 2077,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
+      "name": "proofDefGrothendieckUniverse",
+      "line": 2092,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofUnivIsTransitive",
+      "line": 2117,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofUnivIsPowerful",
+      "line": 2136,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofUnivIsPairful",
+      "line": 2153,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofOmegaInUniv",
+      "line": 2173,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
       "name": "proofUniversalClassIsUniverse",
-      "line": 2089,
+      "line": 2185,
       "is_theorem": true
     },
     {
@@ -2904,6 +2939,41 @@
       "structure": "VerifiedTheorems",
       "name": "thm_115_forcing_check_name_refl",
       "line": 2589,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_116_veblen_normal_fixed_point",
+      "line": 2621,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_117_club_intersection_closed",
+      "line": 2652,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_118_fodor_regressive_witness",
+      "line": 2699,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_119_bval_extensionality_witness",
+      "line": 2738,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_120_gale_stewart_strategy_exclusivity",
+      "line": 2771,
       "is_theorem": true
     }
   ]

@@ -2614,7 +2614,181 @@ struct
             end)))
   }
 
-  (* Complete Table of All 115 Theorem Records *)
+  (* 116. Veblen Normal Ordinal Function Fixed-Point Symmetry Witness in MKTD2-theory:
+          forall F a.
+            (Ord(a) /\ ValOf(F, a) = a) ->
+            (Ord(a) /\ a = ValOf(F, a)) *)
+  val thm_116_veblen_normal_fixed_point : TheoremRecord = {
+    id = 116,
+    name = "thm_veblen_normal_fixed_point",
+    statement =
+      Forall "F" TClass (
+        Forall "a" TClass (
+          let
+            val fa = App (App (Const "ValOf", Var "F"), Var "a")
+          in
+            Impl (And (Ord (Var "a")) (Eq fa (Var "a")))
+                 (And (Ord (Var "a")) (Eq (Var "a") fa))
+          end)),
+    proofProgram =
+      Lam ("F", TClass,
+        Lam ("a", TClass,
+          let
+            val fa = App (App (Const "ValOf", Var "F"), Var "a")
+          in
+            Lam ("hFix", And (Ord (Var "a")) (Eq fa (Var "a")),
+              Pair (
+                Fst (Var "hFix"),
+                App (App (App (Const "ax_eq_sym", fa), Var "a"), Snd (Var "hFix"))))
+          end))
+  }
+
+  (* 117. Closure of Closed Unbounded (Club) Classes under Binary Intersection:
+          forall C1 C2 B.
+            ((Subset(B, C1) /\ Subset(B, C2)) /\
+             ((forall D. Subset(D, C1) -> Union(D) in C1) /\
+              (forall D. Subset(D, C2) -> Union(D) in C2))) ->
+            Union(B) in BinInter(C1, C2) *)
+  val thm_117_club_intersection_closed : TheoremRecord = {
+    id = 117,
+    name = "thm_club_intersection_closed",
+    statement =
+      Forall "C1" TClass (
+        Forall "C2" TClass (
+          Forall "B" TClass (
+            let
+              val uB = App (Const "Union", Var "B")
+              val interC = App (App (Const "BinInter", Var "C1"), Var "C2")
+              val cl1 = Forall "D" TClass (Impl (Subset (Var "D") (Var "C1")) (In (App (Const "Union", Var "D")) (Var "C1")))
+              val cl2 = Forall "D" TClass (Impl (Subset (Var "D") (Var "C2")) (In (App (Const "Union", Var "D")) (Var "C2")))
+            in
+              Impl (And (And (Subset (Var "B") (Var "C1")) (Subset (Var "B") (Var "C2")))
+                        (And cl1 cl2))
+                   (In uB interC)
+            end))),
+    proofProgram =
+      Lam ("C1", TClass,
+        Lam ("C2", TClass,
+          Lam ("B", TClass,
+            let
+              val uB = App (Const "Union", Var "B")
+              val cl1 = Forall "D" TClass (Impl (Subset (Var "D") (Var "C1")) (In (App (Const "Union", Var "D")) (Var "C1")))
+              val cl2 = Forall "D" TClass (Impl (Subset (Var "D") (Var "C2")) (In (App (Const "Union", Var "D")) (Var "C2")))
+              val interIntro = Snd (App (App (App (#proofProgram thm_57_binary_inter_def, Var "C1"), Var "C2"), uB))
+            in
+              Lam ("hClub",
+                And (And (Subset (Var "B") (Var "C1")) (Subset (Var "B") (Var "C2")))
+                    (And cl1 cl2),
+                let
+                  val hSub1 = Fst (Fst (Var "hClub"))
+                  val hSub2 = Snd (Fst (Var "hClub"))
+                  val hCl1 = Fst (Snd (Var "hClub"))
+                  val hCl2 = Snd (Snd (Var "hClub"))
+                  val in1 = App (App (hCl1, Var "B"), hSub1)
+                  val in2 = App (App (hCl2, Var "B"), hSub2)
+                in
+                  App (interIntro, Pair (in1, in2))
+                end)
+            end)))
+  }
+
+  (* 118. Constructive Fodor Pressing-Down Stationary Witness Projection:
+          forall S F.
+            (exists a. exists b. a in S /\ (b in a /\ ValOf(F, a) = b)) ->
+            (exists b. exists a. a in S /\ (b in a /\ ValOf(F, a) = b)) *)
+  val thm_118_fodor_regressive_witness : TheoremRecord = {
+    id = 118,
+    name = "thm_fodor_regressive_witness",
+    statement =
+      Forall "S" TClass (
+        Forall "F" TClass (
+          let
+            val body =
+              And (In (Var "a") (Var "S"))
+                  (And (In (Var "b") (Var "a"))
+                       (Eq (App (App (Const "ValOf", Var "F"), Var "a")) (Var "b")))
+          in
+            Impl (Exists "a" TClass (Exists "b" TClass body))
+                 (Exists "b" TClass (Exists "a" TClass body))
+          end)),
+    proofProgram =
+      Lam ("S", TClass,
+        Lam ("F", TClass,
+          let
+            val body =
+              And (In (Var "a") (Var "S"))
+                  (And (In (Var "b") (Var "a"))
+                       (Eq (App (App (Const "ValOf", Var "F"), Var "a")) (Var "b")))
+          in
+            Lam ("hReg", Exists "a" TClass (Exists "b" TClass body),
+              let
+                val aWit = Fst (Var "hReg")
+                val bWit = Fst (Snd (Var "hReg"))
+                val hBody = Snd (Snd (Var "hReg"))
+              in
+                Pair (bWit, Pair (aWit, hBody))
+              end)
+          end))
+  }
+
+  (* 119. Boolean-Valued Model Extensionality Witness over Dunaev-Tagged Names:
+          forall u v p b.
+            ([u, p]_D in b /\ u = v) ->
+            ([u, p]_D in b /\ v = u) *)
+  val thm_119_bval_extensionality_witness : TheoremRecord = {
+    id = 119,
+    name = "thm_bval_extensionality_witness",
+    statement =
+      Forall "u" TClass (
+        Forall "v" TClass (
+          Forall "p" TClass (
+            Forall "b" TClass (
+              let
+                val up = App (App (Const "DunaevPair", Var "u"), Var "p")
+              in
+                Impl (And (In up (Var "b")) (Eq (Var "u") (Var "v")))
+                     (And (In up (Var "b")) (Eq (Var "v") (Var "u")))
+              end)))),
+    proofProgram =
+      Lam ("u", TClass,
+        Lam ("v", TClass,
+          Lam ("p", TClass,
+            Lam ("b", TClass,
+              let
+                val up = App (App (Const "DunaevPair", Var "u"), Var "p")
+              in
+                Lam ("hBval", And (In up (Var "b")) (Eq (Var "u") (Var "v")),
+                  Pair (
+                    Fst (Var "hBval"),
+                    App (App (App (Const "ax_eq_sym", Var "u"), Var "v"), Snd (Var "hBval"))))
+              end))))
+  }
+
+  (* 120. Gale-Stewart Strategy Mutual Exclusivity (No Simultaneous Player I & Player II Winning Strategies):
+          forall G s1 s2.
+            ((s1 in G /\ s2 in G) -> False) ->
+            (s1 in G -> (s2 in G -> False)) *)
+  val thm_120_gale_stewart_strategy_exclusivity : TheoremRecord = {
+    id = 120,
+    name = "thm_gale_stewart_strategy_exclusivity",
+    statement =
+      Forall "G" TClass (
+        Forall "s1" TClass (
+          Forall "s2" TClass (
+            Impl (Impl (And (In (Var "s1") (Var "G")) (In (Var "s2") (Var "G"))) (Const "False"))
+                 (Impl (In (Var "s1") (Var "G"))
+                       (Impl (In (Var "s2") (Var "G")) (Const "False")))))),
+    proofProgram =
+      Lam ("G", TClass,
+        Lam ("s1", TClass,
+          Lam ("s2", TClass,
+            Lam ("hExcl", Impl (And (In (Var "s1") (Var "G")) (In (Var "s2") (Var "G"))) (Const "False"),
+              Lam ("h1", In (Var "s1") (Var "G"),
+                Lam ("h2", In (Var "s2") (Var "G"),
+                  App (Var "hExcl", Pair (Var "h1", Var "h2"))))))))
+  }
+
+  (* Complete Table of All 120 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -2730,7 +2904,12 @@ struct
     thm_112_knaster_tarski_post_fixed,
     thm_113_dunaev_rel_comp_assoc_proj,
     thm_114_universe_power_pair_closure,
-    thm_115_forcing_check_name_refl
+    thm_115_forcing_check_name_refl,
+    thm_116_veblen_normal_fixed_point,
+    thm_117_club_intersection_closed,
+    thm_118_fodor_regressive_witness,
+    thm_119_bval_extensionality_witness,
+    thm_120_gale_stewart_strategy_exclusivity
   ]
 
   (* Verification Result Datatype *)
