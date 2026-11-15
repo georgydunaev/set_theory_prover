@@ -1864,7 +1864,114 @@ struct
               ETLam ("X", ClassSort, ESnd (ETApp (EVar "hIff", FVar "X")))))
         end))
 
-  (* All 55 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
+  (* Conjunction of Universals to Universal Biconditional (thm_136):
+     forall (A:Class) (B:Class),
+       ((forall (X:Class), X in A -> X in B) /\ (forall (X:Class), X in B -> X in A)) ->
+       (forall (X:Class), (X in A -> X in B) /\ (X in B -> X in A)) *)
+  val proofConjunctionOfForallToForallBiconditional : Expr =
+    ETLam ("A", ClassSort,
+      ETLam ("B", ClassSort,
+        let
+          val xA = TIn (FVar "X", FVar "A")
+          val xB = TIn (FVar "X", FVar "B")
+          val ab = TArrow (xA, xB)
+          val ba = TArrow (xB, xA)
+          val conjAll = TProd (TPi ("X", ClassSort, ab), TPi ("X", ClassSort, ba))
+        in
+          ELam ("hConj", conjAll,
+            ETLam ("X", ClassSort,
+              EPair (
+                ETApp (EFst (EVar "hConj"), FVar "X"),
+                ETApp (ESnd (EVar "hConj"), FVar "X"))))
+        end))
+
+  (* Left Monotonicity of Relational Composition Witness (thm_137):
+     forall (x:Class) (y:Class) (R:Class) (R2:Class) (S:Class),
+       ((x in R /\ y in S) /\ (x in R -> x in R2)) ->
+       (x in R2 /\ y in S) *)
+  val proofRelationalCompositionWitnessMonotonicityLeft : Expr =
+    ETLam ("x", ClassSort,
+      ETLam ("y", ClassSort,
+        ETLam ("R", ClassSort,
+          ETLam ("R2", ClassSort,
+            ETLam ("S", ClassSort,
+              let
+                val xR = TIn (FVar "x", FVar "R")
+                val xR2 = TIn (FVar "x", FVar "R2")
+                val yS = TIn (FVar "y", FVar "S")
+              in
+                ELam ("h", TProd (TProd (xR, yS), TArrow (xR, xR2)),
+                  EPair (
+                    EApp (ESnd (EVar "h"), EFst (EFst (EVar "h"))),
+                    ESnd (EFst (EVar "h"))))
+              end)))))
+
+  (* Right Monotonicity of Relational Composition Witness (thm_138):
+     forall (x:Class) (y:Class) (R:Class) (S:Class) (S2:Class),
+       ((x in R /\ y in S) /\ (y in S -> y in S2)) ->
+       (x in R /\ y in S2) *)
+  val proofRelationalCompositionWitnessMonotonicityRight : Expr =
+    ETLam ("x", ClassSort,
+      ETLam ("y", ClassSort,
+        ETLam ("R", ClassSort,
+          ETLam ("S", ClassSort,
+            ETLam ("S2", ClassSort,
+              let
+                val xR = TIn (FVar "x", FVar "R")
+                val yS = TIn (FVar "y", FVar "S")
+                val yS2 = TIn (FVar "y", FVar "S2")
+              in
+                ELam ("h", TProd (TProd (xR, yS), TArrow (yS, yS2)),
+                  EPair (
+                    EFst (EFst (EVar "h")),
+                    EApp (ESnd (EVar "h"), ESnd (EFst (EVar "h")))))
+              end)))))
+
+  (* Class Symmetric Difference Left Elimination (thm_139):
+     forall (x:Class) (A:Class) (B:Class),
+       (((x in A /\ (x in B -> Bot)) \/ (x in B /\ (x in A -> Bot))) /\ (x in A -> Bot)) ->
+       (x in B /\ (x in A -> Bot)) *)
+  val proofClassSymmetricDifferenceLeftElimination : Expr =
+    ETLam ("x", ClassSort,
+      ETLam ("A", ClassSort,
+        ETLam ("B", ClassSort,
+          let
+            val xA = TIn (FVar "x", FVar "A")
+            val xB = TIn (FVar "x", FVar "B")
+            val notXA = TArrow (xA, TBottom)
+            val notXB = TArrow (xB, TBottom)
+            val lDiff = TProd (xA, notXB)
+            val rDiff = TProd (xB, notXA)
+          in
+            ELam ("h", TProd (TSum (lDiff, rDiff), notXA),
+              ECase (EFst (EVar "h"),
+                "hL", EAbort (EApp (ESnd (EVar "h"), EFst (EVar "hL")), rDiff),
+                "hR", EVar "hR"))
+          end)))
+
+  (* Class Symmetric Difference Right Elimination (thm_140):
+     forall (x:Class) (A:Class) (B:Class),
+       (((x in A /\ (x in B -> Bot)) \/ (x in B /\ (x in A -> Bot))) /\ (x in B -> Bot)) ->
+       (x in A /\ (x in B -> Bot)) *)
+  val proofClassSymmetricDifferenceRightElimination : Expr =
+    ETLam ("x", ClassSort,
+      ETLam ("A", ClassSort,
+        ETLam ("B", ClassSort,
+          let
+            val xA = TIn (FVar "x", FVar "A")
+            val xB = TIn (FVar "x", FVar "B")
+            val notXA = TArrow (xA, TBottom)
+            val notXB = TArrow (xB, TBottom)
+            val lDiff = TProd (xA, notXB)
+            val rDiff = TProd (xB, notXA)
+          in
+            ELam ("h", TProd (TSum (lDiff, rDiff), notXB),
+              ECase (EFst (EVar "h"),
+                "hL", EVar "hL",
+                "hR", EAbort (EApp (ESnd (EVar "h"), EFst (EVar "hR")), lDiff)))
+          end)))
+
+  (* All 60 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -1921,7 +2028,12 @@ struct
       translateExprV2ToV1Anatomy "dunaev_pair_union_right_distributivity" NBG_Predicative [] proofDunaevPairUnionRightDistributivity,
       translateExprV2ToV1Anatomy "dunaev_pair_intersection_factoring" NBG_Predicative [] proofDunaevPairIntersectionFactoring,
       translateExprV2ToV1Anatomy "class_difference_union_absorption" NBG_Predicative [] proofClassDifferenceUnionAbsorption,
-      translateExprV2ToV1Anatomy "forall_biconditional_to_conjunction_of_forall" MK_Impredicative [] proofForallBiconditionalToConjunctionOfForall
+      translateExprV2ToV1Anatomy "forall_biconditional_to_conjunction_of_forall" MK_Impredicative [] proofForallBiconditionalToConjunctionOfForall,
+      translateExprV2ToV1Anatomy "conjunction_of_forall_to_forall_biconditional" MK_Impredicative [] proofConjunctionOfForallToForallBiconditional,
+      translateExprV2ToV1Anatomy "relational_composition_witness_monotonicity_left" NBG_Predicative [] proofRelationalCompositionWitnessMonotonicityLeft,
+      translateExprV2ToV1Anatomy "relational_composition_witness_monotonicity_right" NBG_Predicative [] proofRelationalCompositionWitnessMonotonicityRight,
+      translateExprV2ToV1Anatomy "class_symmetric_difference_left_elimination" NBG_Predicative [] proofClassSymmetricDifferenceLeftElimination,
+      translateExprV2ToV1Anatomy "class_symmetric_difference_right_elimination" NBG_Predicative [] proofClassSymmetricDifferenceRightElimination
     ]
 
   (* ========================================================================= *)

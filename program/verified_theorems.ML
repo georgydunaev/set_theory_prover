@@ -3342,7 +3342,207 @@ struct
           end))
   }
 
-  (* Complete Table of All 135 Theorem Records *)
+  (* 136. Conjunction of Universals to Universal Biconditional:
+          forall A B.
+            ((forall X. X in A -> X in B) /\ (forall X. X in B -> X in A)) ->
+            (forall X. (X in A -> X in B) /\ (X in B -> X in A)) *)
+  val thm_136_conjunction_of_forall_to_forall_biconditional : TheoremRecord = {
+    id = 136,
+    name = "thm_conjunction_of_forall_to_forall_biconditional",
+    statement =
+      Forall "A" TClass (
+        Forall "B" TClass (
+          let
+            val ab = Impl (In (Var "X") (Var "A")) (In (Var "X") (Var "B"))
+            val ba = Impl (In (Var "X") (Var "B")) (In (Var "X") (Var "A"))
+          in
+            Impl (And (Forall "X" TClass ab) (Forall "X" TClass ba))
+                 (Forall "X" TClass (And ab ba))
+          end)),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("B", TClass,
+          let
+            val ab = Impl (In (Var "X") (Var "A")) (In (Var "X") (Var "B"))
+            val ba = Impl (In (Var "X") (Var "B")) (In (Var "X") (Var "A"))
+          in
+            Lam ("hConj", And (Forall "X" TClass ab) (Forall "X" TClass ba),
+              Lam ("X", TClass,
+                Pair (
+                  App (Fst (Var "hConj"), Var "X"),
+                  App (Snd (Var "hConj"), Var "X"))))
+          end))
+  }
+
+  (* 137. Left Monotonicity of Relational Composition Witness:
+          forall x y R R2 S.
+            ((x in R /\ y in S) /\ (x in R -> x in R2)) ->
+            (x in R2 /\ y in S) *)
+  val thm_137_relational_composition_witness_monotonicity_left : TheoremRecord = {
+    id = 137,
+    name = "thm_relational_composition_witness_monotonicity_left",
+    statement =
+      Forall "x" TClass (
+        Forall "y" TClass (
+          Forall "R" TClass (
+            Forall "R2" TClass (
+              Forall "S" TClass (
+                let
+                  val xR = In (Var "x") (Var "R")
+                  val xR2 = In (Var "x") (Var "R2")
+                  val yS = In (Var "y") (Var "S")
+                in
+                  Impl (And (And xR yS) (Impl xR xR2))
+                       (And xR2 yS)
+                end))))),
+    proofProgram =
+      Lam ("x", TClass,
+        Lam ("y", TClass,
+          Lam ("R", TClass,
+            Lam ("R2", TClass,
+              Lam ("S", TClass,
+                let
+                  val xR = In (Var "x") (Var "R")
+                  val xR2 = In (Var "x") (Var "R2")
+                  val yS = In (Var "y") (Var "S")
+                in
+                  Lam ("h", And (And xR yS) (Impl xR xR2),
+                    Pair (
+                      App (Snd (Var "h"), Fst (Fst (Var "h"))),
+                      Snd (Fst (Var "h"))))
+                end)))))
+  }
+
+  (* 138. Right Monotonicity of Relational Composition Witness:
+          forall x y R S S2.
+            ((x in R /\ y in S) /\ (y in S -> y in S2)) ->
+            (x in R /\ y in S2) *)
+  val thm_138_relational_composition_witness_monotonicity_right : TheoremRecord = {
+    id = 138,
+    name = "thm_relational_composition_witness_monotonicity_right",
+    statement =
+      Forall "x" TClass (
+        Forall "y" TClass (
+          Forall "R" TClass (
+            Forall "S" TClass (
+              Forall "S2" TClass (
+                let
+                  val xR = In (Var "x") (Var "R")
+                  val yS = In (Var "y") (Var "S")
+                  val yS2 = In (Var "y") (Var "S2")
+                in
+                  Impl (And (And xR yS) (Impl yS yS2))
+                       (And xR yS2)
+                end))))),
+    proofProgram =
+      Lam ("x", TClass,
+        Lam ("y", TClass,
+          Lam ("R", TClass,
+            Lam ("S", TClass,
+              Lam ("S2", TClass,
+                let
+                  val xR = In (Var "x") (Var "R")
+                  val yS = In (Var "y") (Var "S")
+                  val yS2 = In (Var "y") (Var "S2")
+                in
+                  Lam ("h", And (And xR yS) (Impl yS yS2),
+                    Pair (
+                      Fst (Fst (Var "h")),
+                      App (Snd (Var "h"), Snd (Fst (Var "h")))))
+                end)))))
+  }
+
+  (* 139. Class Symmetric Difference Left Elimination:
+          forall x A B.
+            (((x in A /\ (x in B -> False)) \/ (x in B /\ (x in A -> False))) /\ (x in A -> False)) ->
+            (x in B /\ (x in A -> False)) *)
+  val thm_139_class_symmetric_difference_left_elimination : TheoremRecord = {
+    id = 139,
+    name = "thm_class_symmetric_difference_left_elimination",
+    statement =
+      Forall "x" TClass (
+        Forall "A" TClass (
+          Forall "B" TClass (
+            let
+              val xA = In (Var "x") (Var "A")
+              val xB = In (Var "x") (Var "B")
+              val notXA = Impl xA (Const "False")
+              val notXB = Impl xB (Const "False")
+              val lDiff = And xA notXB
+              val rDiff = And xB notXA
+            in
+              Impl (And (Or lDiff rDiff) notXA)
+                   rDiff
+            end))),
+    proofProgram =
+      Lam ("x", TClass,
+        Lam ("A", TClass,
+          Lam ("B", TClass,
+            let
+              val xA = In (Var "x") (Var "A")
+              val xB = In (Var "x") (Var "B")
+              val notXA = Impl xA (Const "False")
+              val notXB = Impl xB (Const "False")
+              val lDiff = And xA notXB
+              val rDiff = And xB notXA
+            in
+              Lam ("h", And (Or lDiff rDiff) notXA,
+                Pair (
+                  App (App (App (Fst (Var "h"), xB),
+                            Lam ("hL", lDiff,
+                              App (App (Const "ax_false_elim", xB),
+                                   App (Snd (Var "h"), Fst (Var "hL"))))),
+                       Lam ("hR", rDiff, Fst (Var "hR"))),
+                  Snd (Var "h")))
+            end)))
+  }
+
+  (* 140. Class Symmetric Difference Right Elimination:
+          forall x A B.
+            (((x in A /\ (x in B -> False)) \/ (x in B /\ (x in A -> False))) /\ (x in B -> False)) ->
+            (x in A /\ (x in B -> False)) *)
+  val thm_140_class_symmetric_difference_right_elimination : TheoremRecord = {
+    id = 140,
+    name = "thm_class_symmetric_difference_right_elimination",
+    statement =
+      Forall "x" TClass (
+        Forall "A" TClass (
+          Forall "B" TClass (
+            let
+              val xA = In (Var "x") (Var "A")
+              val xB = In (Var "x") (Var "B")
+              val notXA = Impl xA (Const "False")
+              val notXB = Impl xB (Const "False")
+              val lDiff = And xA notXB
+              val rDiff = And xB notXA
+            in
+              Impl (And (Or lDiff rDiff) notXB)
+                   lDiff
+            end))),
+    proofProgram =
+      Lam ("x", TClass,
+        Lam ("A", TClass,
+          Lam ("B", TClass,
+            let
+              val xA = In (Var "x") (Var "A")
+              val xB = In (Var "x") (Var "B")
+              val notXA = Impl xA (Const "False")
+              val notXB = Impl xB (Const "False")
+              val lDiff = And xA notXB
+              val rDiff = And xB notXA
+            in
+              Lam ("h", And (Or lDiff rDiff) notXB,
+                Pair (
+                  App (App (App (Fst (Var "h"), xA),
+                            Lam ("hL", lDiff, Fst (Var "hL"))),
+                       Lam ("hR", rDiff,
+                         App (App (Const "ax_false_elim", xA),
+                              App (Snd (Var "h"), Fst (Var "hR"))))),
+                  Snd (Var "h")))
+            end)))
+  }
+
+  (* Complete Table of All 140 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -3478,7 +3678,12 @@ struct
     thm_132_dunaev_pair_union_right_distributivity,
     thm_133_dunaev_pair_intersection_factoring,
     thm_134_class_difference_union_absorption,
-    thm_135_forall_biconditional_to_conjunction_of_forall
+    thm_135_forall_biconditional_to_conjunction_of_forall,
+    thm_136_conjunction_of_forall_to_forall_biconditional,
+    thm_137_relational_composition_witness_monotonicity_left,
+    thm_138_relational_composition_witness_monotonicity_right,
+    thm_139_class_symmetric_difference_left_elimination,
+    thm_140_class_symmetric_difference_right_elimination
   ]
 
   (* Verification Result Datatype *)

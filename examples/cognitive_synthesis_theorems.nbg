@@ -576,6 +576,62 @@ theorem class_diff_union_absorb :
             inl hDiff => fst(hDiff)
           | inr hInter => fst(hInter);
 
+(* 45. Conjunction of Universals to Universal Biconditional *)
+theorem conj_forall_to_forall_bicond :
+  forall (A : Class). forall (B : Class).
+    (((forall (X : Class). (X in A -> X in B)) /\
+      (forall (X : Class). (X in B -> X in A))) ->
+     (forall (X : Class). ((X in A -> X in B) /\ (X in B -> X in A))))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      fn (hConj : (forall (X : Class). (X in A -> X in B)) /\
+                  (forall (X : Class). (X in B -> X in A))) =>
+        Lam (X : Class) =>
+          pair(tapp(fst(hConj), X), tapp(snd(hConj), X));
+
+(* 46. Left Monotonicity of Relational Composition Witness *)
+theorem rel_comp_mono_left :
+  forall (R : Class). forall (R2 : Class). forall (S : Class). forall (x : Class). forall (y : Class).
+    (((x in R /\ y in S) /\ (x in R -> x in R2)) -> (x in R2 /\ y in S))
+=
+  Lam (R : Class) =>
+    Lam (R2 : Class) =>
+      Lam (S : Class) =>
+        Lam (x : Class) =>
+          Lam (y : Class) =>
+            fn (h : (x in R /\ y in S) /\ (x in R -> x in R2)) =>
+              pair((snd(h) fst(fst(h))), snd(fst(h)));
+
+(* 47. Class Symmetric Difference Left Elimination *)
+theorem sym_diff_left_elim :
+  forall (A : Class). forall (B : Class). forall (x : Class).
+    ((((x in A /\ (x in B -> Bot)) \/ (x in B /\ (x in A -> Bot))) /\ (x in A -> Bot)) ->
+     (x in B /\ (x in A -> Bot)))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (x : Class) =>
+        fn (h : ((x in A /\ (x in B -> Bot)) \/ (x in B /\ (x in A -> Bot))) /\ (x in A -> Bot)) =>
+          case fst(h) of
+            inl hL => abort((snd(h) fst(hL)), (x in B /\ (x in A -> Bot)))
+          | inr hR => hR;
+
+(* 48. Class Symmetric Difference Right Elimination *)
+theorem sym_diff_right_elim :
+  forall (A : Class). forall (B : Class). forall (x : Class).
+    ((((x in A /\ (x in B -> Bot)) \/ (x in B /\ (x in A -> Bot))) /\ (x in B -> Bot)) ->
+     (x in A /\ (x in B -> Bot)))
+=
+  Lam (A : Class) =>
+    Lam (B : Class) =>
+      Lam (x : Class) =>
+        fn (h : ((x in A /\ (x in B -> Bot)) \/ (x in B /\ (x in A -> Bot))) /\ (x in B -> Bot)) =>
+          case fst(h) of
+            inl hL => hL
+          | inr hR => abort((snd(h) fst(hR)), (x in A /\ (x in B -> Bot)));
+
+
 
 
 
