@@ -2194,7 +2194,137 @@ struct
                 end)))
         end))
 
-  (* All 70 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
+  (* Dunaev Pair Diagonal Subclass Product Witness (thm_151):
+     forall (A:Class) (DiagA:Class) (x:Class),
+       ((x in A -> [x, x]_D in DiagA) /\ ([x, x]_D in DiagA -> (x in A /\ x in A))) ->
+       (x in A -> (x in A /\ [x, x]_D in DiagA)) *)
+  val proofDunaevPairDiagonalSubclassProduct : Expr =
+    ETLam ("A", ClassSort,
+      ETLam ("DiagA", ClassSort,
+        ETLam ("x", ClassSort,
+          let
+            val xA = TIn (FVar "x", FVar "A")
+            val xxD = TIn (CDunaevPair (FVar "x", FVar "x"), FVar "DiagA")
+          in
+            ELam ("hDiag", TProd (TArrow (xA, xxD), TArrow (xxD, TProd (xA, xA))),
+              ELam ("hxA", xA,
+                let
+                  val hxx = EApp (EFst (EVar "hDiag"), EVar "hxA")
+                  val hAA = EApp (ESnd (EVar "hDiag"), hxx)
+                in
+                  EPair (EFst hAA, hxx)
+                end))
+          end)))
+
+  (* Preorder Upper Bound Transitivity over Dunaev Pairs (thm_152):
+     forall (R:Class) (a:Class) (b:Class) (c:Class) (d:Class),
+       (forall (x:Class) (y:Class) (z:Class), ([x, y]_D in R /\ [y, z]_D in R) -> [x, z]_D in R) ->
+       ((([a, b]_D in R /\ [c, b]_D in R) /\ [b, d]_D in R) ->
+        ([a, d]_D in R /\ [c, d]_D in R)) *)
+  val proofPreorderUpperBoundTransitivity : Expr =
+    ETLam ("R", ClassSort,
+      ETLam ("a", ClassSort,
+        ETLam ("b", ClassSort,
+          ETLam ("c", ClassSort,
+            ETLam ("d", ClassSort,
+              let
+                fun dp u v = CDunaevPair (u, v)
+                val transR =
+                  TPi ("x", ClassSort,
+                    TPi ("y", ClassSort,
+                      TPi ("z", ClassSort,
+                        TArrow (TProd (TIn (dp (FVar "x") (FVar "y"), FVar "R"),
+                                       TIn (dp (FVar "y") (FVar "z"), FVar "R")),
+                                TIn (dp (FVar "x") (FVar "z"), FVar "R")))))
+                val ab = TIn (dp (FVar "a") (FVar "b"), FVar "R")
+                val cb = TIn (dp (FVar "c") (FVar "b"), FVar "R")
+                val bd = TIn (dp (FVar "b") (FVar "d"), FVar "R")
+              in
+                ELam ("hTrans", transR,
+                  ELam ("hUB", TProd (TProd (ab, cb), bd),
+                    EPair (
+                      EApp (ETApp (ETApp (ETApp (EVar "hTrans", FVar "a"), FVar "b"), FVar "d"),
+                            EPair (EFst (EFst (EVar "hUB")), ESnd (EVar "hUB"))),
+                      EApp (ETApp (ETApp (ETApp (EVar "hTrans", FVar "c"), FVar "b"), FVar "d"),
+                            EPair (ESnd (EFst (EVar "hUB")), ESnd (EVar "hUB"))))))
+              end)))))
+
+  (* Preorder Lower Bound Transitivity over Dunaev Pairs (thm_153):
+     forall (R:Class) (a:Class) (b:Class) (c:Class) (d:Class),
+       (forall (x:Class) (y:Class) (z:Class), ([x, y]_D in R /\ [y, z]_D in R) -> [x, z]_D in R) ->
+       (([d, b]_D in R /\ ([b, a]_D in R /\ [b, c]_D in R)) ->
+        ([d, a]_D in R /\ [d, c]_D in R)) *)
+  val proofPreorderLowerBoundTransitivity : Expr =
+    ETLam ("R", ClassSort,
+      ETLam ("a", ClassSort,
+        ETLam ("b", ClassSort,
+          ETLam ("c", ClassSort,
+            ETLam ("d", ClassSort,
+              let
+                fun dp u v = CDunaevPair (u, v)
+                val transR =
+                  TPi ("x", ClassSort,
+                    TPi ("y", ClassSort,
+                      TPi ("z", ClassSort,
+                        TArrow (TProd (TIn (dp (FVar "x") (FVar "y"), FVar "R"),
+                                       TIn (dp (FVar "y") (FVar "z"), FVar "R")),
+                                TIn (dp (FVar "x") (FVar "z"), FVar "R")))))
+                val db = TIn (dp (FVar "d") (FVar "b"), FVar "R")
+                val ba = TIn (dp (FVar "b") (FVar "a"), FVar "R")
+                val bc = TIn (dp (FVar "b") (FVar "c"), FVar "R")
+              in
+                ELam ("hTrans", transR,
+                  ELam ("hLB", TProd (db, TProd (ba, bc)),
+                    EPair (
+                      EApp (ETApp (ETApp (ETApp (EVar "hTrans", FVar "d"), FVar "b"), FVar "a"),
+                            EPair (EFst (EVar "hLB"), EFst (ESnd (EVar "hLB")))),
+                      EApp (ETApp (ETApp (ETApp (EVar "hTrans", FVar "d"), FVar "b"), FVar "c"),
+                            EPair (EFst (EVar "hLB"), ESnd (ESnd (EVar "hLB")))))))
+              end)))))
+
+  (* Functional Graph Uniqueness Contraposition over Dunaev Pairs (thm_154):
+     forall (F:Class) (x:Class) (y1:Class) (y2:Class),
+       ((([x, y1]_D in F /\ [x, y2]_D in F) -> y1 = y2) /\ (y1 = y2 -> Bot)) ->
+       ([x, y1]_D in F -> ([x, y2]_D in F -> Bot)) *)
+  val proofFunctionalGraphUniquenessContraposition : Expr =
+    ETLam ("F", ClassSort,
+      ETLam ("x", ClassSort,
+        ETLam ("y1", ClassSort,
+          ETLam ("y2", ClassSort,
+            let
+              val xy1 = TIn (CDunaevPair (FVar "x", FVar "y1"), FVar "F")
+              val xy2 = TIn (CDunaevPair (FVar "x", FVar "y2"), FVar "F")
+              val eqY = TEq (FVar "y1", FVar "y2")
+            in
+              ELam ("h", TProd (TArrow (TProd (xy1, xy2), eqY), TArrow (eqY, TBottom)),
+                ELam ("h1", xy1,
+                  ELam ("h2", xy2,
+                    EApp (ESnd (EVar "h"),
+                          EApp (EFst (EVar "h"), EPair (EVar "h1", EVar "h2"))))))
+            end))))
+
+  (* Injective Graph Uniqueness Contraposition over Dunaev Pairs (thm_155):
+     forall (F:Class) (x1:Class) (x2:Class) (y:Class),
+       ((([x1, y]_D in F /\ [x2, y]_D in F) -> x1 = x2) /\ (x1 = x2 -> Bot)) ->
+       ([x1, y]_D in F -> ([x2, y]_D in F -> Bot)) *)
+  val proofInjectiveGraphUniquenessContraposition : Expr =
+    ETLam ("F", ClassSort,
+      ETLam ("x1", ClassSort,
+        ETLam ("x2", ClassSort,
+          ETLam ("y", ClassSort,
+            let
+              val x1y = TIn (CDunaevPair (FVar "x1", FVar "y"), FVar "F")
+              val x2y = TIn (CDunaevPair (FVar "x2", FVar "y"), FVar "F")
+              val eqX = TEq (FVar "x1", FVar "x2")
+            in
+              ELam ("h", TProd (TArrow (TProd (x1y, x2y), eqX), TArrow (eqX, TBottom)),
+                ELam ("h1", x1y,
+                  ELam ("h2", x2y,
+                    EApp (ESnd (EVar "h"),
+                          EApp (EFst (EVar "h"), EPair (EVar "h1", EVar "h2"))))))
+            end))))
+
+  (* All 75 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -2266,7 +2396,12 @@ struct
       translateExprV2ToV1Anatomy "dunaev_pair_converse_involutive_equivalence" NBG_Predicative [] proofDunaevPairConverseInvolutiveEquivalence,
       translateExprV2ToV1Anatomy "subclass_antitone_complement_contraposition" NBG_Predicative [] proofSubclassAntitoneComplementContraposition,
       translateExprV2ToV1Anatomy "binary_relation_field_membership_introduction" NBG_Predicative [] proofBinaryRelationFieldMembershipIntroduction,
-      translateExprV2ToV1Anatomy "universal_subclass_antisymmetry_witness" MK_Impredicative [] proofUniversalSubclassAntisymmetryWitness
+      translateExprV2ToV1Anatomy "universal_subclass_antisymmetry_witness" MK_Impredicative [] proofUniversalSubclassAntisymmetryWitness,
+      translateExprV2ToV1Anatomy "dunaev_pair_diagonal_subclass_product" NBG_Predicative [] proofDunaevPairDiagonalSubclassProduct,
+      translateExprV2ToV1Anatomy "preorder_upper_bound_transitivity" MK_Impredicative [] proofPreorderUpperBoundTransitivity,
+      translateExprV2ToV1Anatomy "preorder_lower_bound_transitivity" MK_Impredicative [] proofPreorderLowerBoundTransitivity,
+      translateExprV2ToV1Anatomy "functional_graph_uniqueness_contraposition" NBG_Predicative [] proofFunctionalGraphUniquenessContraposition,
+      translateExprV2ToV1Anatomy "injective_graph_uniqueness_contraposition" NBG_Predicative [] proofInjectiveGraphUniquenessContraposition
     ]
 
   (* ========================================================================= *)

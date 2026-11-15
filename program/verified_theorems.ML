@@ -3967,7 +3967,248 @@ struct
           end))
   }
 
-  (* Complete Table of All 150 Theorem Records *)
+  (* 151. Dunaev Pair Diagonal Subclass Product Witness:
+          forall A DiagA x.
+            ((x in A -> [x, x]_D in DiagA) /\ ([x, x]_D in DiagA -> (x in A /\ x in A))) ->
+            (x in A -> (x in A /\ [x, x]_D in DiagA)) *)
+  val thm_151_dunaev_pair_diagonal_subclass_product : TheoremRecord = {
+    id = 151,
+    name = "thm_dunaev_pair_diagonal_subclass_product",
+    statement =
+      Forall "A" TClass (
+        Forall "DiagA" TClass (
+          Forall "x" TClass (
+            let
+              val xA = In (Var "x") (Var "A")
+              val xxD = In (App (App (Const "DunaevPair", Var "x"), Var "x")) (Var "DiagA")
+            in
+              Impl (And (Impl xA xxD) (Impl xxD (And xA xA)))
+                   (Impl xA (And xA xxD))
+            end))),
+    proofProgram =
+      Lam ("A", TClass,
+        Lam ("DiagA", TClass,
+          Lam ("x", TClass,
+            let
+              val xA = In (Var "x") (Var "A")
+              val xxD = In (App (App (Const "DunaevPair", Var "x"), Var "x")) (Var "DiagA")
+            in
+              Lam ("hDiag", And (Impl xA xxD) (Impl xxD (And xA xA)),
+                Lam ("hxA", xA,
+                  let
+                    val hxx = App (Fst (Var "hDiag"), Var "hxA")
+                    val hAA = App (Snd (Var "hDiag"), hxx)
+                  in
+                    Pair (Fst hAA, hxx)
+                  end))
+            end)))
+  }
+
+  (* 152. Preorder Upper Bound Transitivity over Dunaev Pairs:
+          forall R a b c d.
+            (forall x y z. ([x, y]_D in R /\ [y, z]_D in R) -> [x, z]_D in R) ->
+            ((([a, b]_D in R /\ [c, b]_D in R) /\ [b, d]_D in R) ->
+             ([a, d]_D in R /\ [c, d]_D in R)) *)
+  val thm_152_preorder_upper_bound_transitivity : TheoremRecord = {
+    id = 152,
+    name = "thm_preorder_upper_bound_transitivity",
+    statement =
+      Forall "R" TClass (
+        Forall "a" TClass (
+          Forall "b" TClass (
+            Forall "c" TClass (
+              Forall "d" TClass (
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val transR =
+                    Forall "x" TClass (
+                      Forall "y" TClass (
+                        Forall "z" TClass (
+                          Impl (And (In (dp (Var "x") (Var "y")) (Var "R"))
+                                    (In (dp (Var "y") (Var "z")) (Var "R")))
+                               (In (dp (Var "x") (Var "z")) (Var "R")))))
+                  val ab = In (dp (Var "a") (Var "b")) (Var "R")
+                  val cb = In (dp (Var "c") (Var "b")) (Var "R")
+                  val bd = In (dp (Var "b") (Var "d")) (Var "R")
+                  val ad = In (dp (Var "a") (Var "d")) (Var "R")
+                  val cd = In (dp (Var "c") (Var "d")) (Var "R")
+                in
+                  Impl transR
+                       (Impl (And (And ab cb) bd)
+                             (And ad cd))
+                end))))),
+    proofProgram =
+      Lam ("R", TClass,
+        Lam ("a", TClass,
+          Lam ("b", TClass,
+            Lam ("c", TClass,
+              Lam ("d", TClass,
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val transR =
+                    Forall "x" TClass (
+                      Forall "y" TClass (
+                        Forall "z" TClass (
+                          Impl (And (In (dp (Var "x") (Var "y")) (Var "R"))
+                                    (In (dp (Var "y") (Var "z")) (Var "R")))
+                               (In (dp (Var "x") (Var "z")) (Var "R")))))
+                  val ab = In (dp (Var "a") (Var "b")) (Var "R")
+                  val cb = In (dp (Var "c") (Var "b")) (Var "R")
+                  val bd = In (dp (Var "b") (Var "d")) (Var "R")
+                in
+                  Lam ("hTrans", transR,
+                    Lam ("hUB", And (And ab cb) bd,
+                      Pair (
+                        App (App (App (App (Var "hTrans", Var "a"), Var "b"), Var "d"),
+                             Pair (Fst (Fst (Var "hUB")), Snd (Var "hUB"))),
+                        App (App (App (App (Var "hTrans", Var "c"), Var "b"), Var "d"),
+                             Pair (Snd (Fst (Var "hUB")), Snd (Var "hUB"))))))
+                end)))))
+  }
+
+  (* 153. Preorder Lower Bound Transitivity over Dunaev Pairs:
+          forall R a b c d.
+            (forall x y z. ([x, y]_D in R /\ [y, z]_D in R) -> [x, z]_D in R) ->
+            (([d, b]_D in R /\ ([b, a]_D in R /\ [b, c]_D in R)) ->
+             ([d, a]_D in R /\ [d, c]_D in R)) *)
+  val thm_153_preorder_lower_bound_transitivity : TheoremRecord = {
+    id = 153,
+    name = "thm_preorder_lower_bound_transitivity",
+    statement =
+      Forall "R" TClass (
+        Forall "a" TClass (
+          Forall "b" TClass (
+            Forall "c" TClass (
+              Forall "d" TClass (
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val transR =
+                    Forall "x" TClass (
+                      Forall "y" TClass (
+                        Forall "z" TClass (
+                          Impl (And (In (dp (Var "x") (Var "y")) (Var "R"))
+                                    (In (dp (Var "y") (Var "z")) (Var "R")))
+                               (In (dp (Var "x") (Var "z")) (Var "R")))))
+                  val db = In (dp (Var "d") (Var "b")) (Var "R")
+                  val ba = In (dp (Var "b") (Var "a")) (Var "R")
+                  val bc = In (dp (Var "b") (Var "c")) (Var "R")
+                  val da = In (dp (Var "d") (Var "a")) (Var "R")
+                  val dc = In (dp (Var "d") (Var "c")) (Var "R")
+                in
+                  Impl transR
+                       (Impl (And db (And ba bc))
+                             (And da dc))
+                end))))),
+    proofProgram =
+      Lam ("R", TClass,
+        Lam ("a", TClass,
+          Lam ("b", TClass,
+            Lam ("c", TClass,
+              Lam ("d", TClass,
+                let
+                  fun dp u v = App (App (Const "DunaevPair", u), v)
+                  val transR =
+                    Forall "x" TClass (
+                      Forall "y" TClass (
+                        Forall "z" TClass (
+                          Impl (And (In (dp (Var "x") (Var "y")) (Var "R"))
+                                    (In (dp (Var "y") (Var "z")) (Var "R")))
+                               (In (dp (Var "x") (Var "z")) (Var "R")))))
+                  val db = In (dp (Var "d") (Var "b")) (Var "R")
+                  val ba = In (dp (Var "b") (Var "a")) (Var "R")
+                  val bc = In (dp (Var "b") (Var "c")) (Var "R")
+                in
+                  Lam ("hTrans", transR,
+                    Lam ("hLB", And db (And ba bc),
+                      Pair (
+                        App (App (App (App (Var "hTrans", Var "d"), Var "b"), Var "a"),
+                             Pair (Fst (Var "hLB"), Fst (Snd (Var "hLB")))),
+                        App (App (App (App (Var "hTrans", Var "d"), Var "b"), Var "c"),
+                             Pair (Fst (Var "hLB"), Snd (Snd (Var "hLB")))))))
+                end)))))
+  }
+
+  (* 154. Functional Graph Uniqueness Contraposition over Dunaev Pairs:
+          forall F x y1 y2.
+            ((([x, y1]_D in F /\ [x, y2]_D in F) -> y1 = y2) /\ (y1 = y2 -> False)) ->
+            ([x, y1]_D in F -> ([x, y2]_D in F -> False)) *)
+  val thm_154_functional_graph_uniqueness_contraposition : TheoremRecord = {
+    id = 154,
+    name = "thm_functional_graph_uniqueness_contraposition",
+    statement =
+      Forall "F" TClass (
+        Forall "x" TClass (
+          Forall "y1" TClass (
+            Forall "y2" TClass (
+              let
+                fun dp u v = App (App (Const "DunaevPair", u), v)
+                val xy1 = In (dp (Var "x") (Var "y1")) (Var "F")
+                val xy2 = In (dp (Var "x") (Var "y2")) (Var "F")
+                val eqY = Eq (Var "y1") (Var "y2")
+              in
+                Impl (And (Impl (And xy1 xy2) eqY) (Impl eqY (Const "False")))
+                     (Impl xy1 (Impl xy2 (Const "False")))
+              end)))),
+    proofProgram =
+      Lam ("F", TClass,
+        Lam ("x", TClass,
+          Lam ("y1", TClass,
+            Lam ("y2", TClass,
+              let
+                fun dp u v = App (App (Const "DunaevPair", u), v)
+                val xy1 = In (dp (Var "x") (Var "y1")) (Var "F")
+                val xy2 = In (dp (Var "x") (Var "y2")) (Var "F")
+                val eqY = Eq (Var "y1") (Var "y2")
+              in
+                Lam ("h", And (Impl (And xy1 xy2) eqY) (Impl eqY (Const "False")),
+                  Lam ("h1", xy1,
+                    Lam ("h2", xy2,
+                      App (Snd (Var "h"),
+                           App (Fst (Var "h"), Pair (Var "h1", Var "h2"))))))
+              end))))
+  }
+
+  (* 155. Injective Graph Uniqueness Contraposition over Dunaev Pairs:
+          forall F x1 x2 y.
+            ((([x1, y]_D in F /\ [x2, y]_D in F) -> x1 = x2) /\ (x1 = x2 -> False)) ->
+            ([x1, y]_D in F -> ([x2, y]_D in F -> False)) *)
+  val thm_155_injective_graph_uniqueness_contraposition : TheoremRecord = {
+    id = 155,
+    name = "thm_injective_graph_uniqueness_contraposition",
+    statement =
+      Forall "F" TClass (
+        Forall "x1" TClass (
+          Forall "x2" TClass (
+            Forall "y" TClass (
+              let
+                fun dp u v = App (App (Const "DunaevPair", u), v)
+                val x1y = In (dp (Var "x1") (Var "y")) (Var "F")
+                val x2y = In (dp (Var "x2") (Var "y")) (Var "F")
+                val eqX = Eq (Var "x1") (Var "x2")
+              in
+                Impl (And (Impl (And x1y x2y) eqX) (Impl eqX (Const "False")))
+                     (Impl x1y (Impl x2y (Const "False")))
+              end)))),
+    proofProgram =
+      Lam ("F", TClass,
+        Lam ("x1", TClass,
+          Lam ("x2", TClass,
+            Lam ("y", TClass,
+              let
+                fun dp u v = App (App (Const "DunaevPair", u), v)
+                val x1y = In (dp (Var "x1") (Var "y")) (Var "F")
+                val x2y = In (dp (Var "x2") (Var "y")) (Var "F")
+                val eqX = Eq (Var "x1") (Var "x2")
+              in
+                Lam ("h", And (Impl (And x1y x2y) eqX) (Impl eqX (Const "False")),
+                  Lam ("h1", x1y,
+                    Lam ("h2", x2y,
+                      App (Snd (Var "h"),
+                           App (Fst (Var "h"), Pair (Var "h1", Var "h2"))))))
+              end))))
+  }
+
+  (* Complete Table of All 155 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -4118,7 +4359,12 @@ struct
     thm_147_dunaev_pair_converse_involutive_equivalence,
     thm_148_subclass_antitone_complement_contraposition,
     thm_149_binary_relation_field_membership_introduction,
-    thm_150_universal_subclass_antisymmetry_witness
+    thm_150_universal_subclass_antisymmetry_witness,
+    thm_151_dunaev_pair_diagonal_subclass_product,
+    thm_152_preorder_upper_bound_transitivity,
+    thm_153_preorder_lower_bound_transitivity,
+    thm_154_functional_graph_uniqueness_contraposition,
+    thm_155_injective_graph_uniqueness_contraposition
   ]
 
   (* Verification Result Datatype *)

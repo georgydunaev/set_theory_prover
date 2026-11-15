@@ -748,6 +748,71 @@ theorem rel_field_mem_intro :
                 inr(snd((fst(h) snd(h))), y in DomR)
               );
 
+(* 57. Dunaev Pair Diagonal Subclass Product Witness *)
+theorem dunaev_diag_subclass :
+  forall (A : Class). forall (DiagA : Class). forall (x : Class).
+    (((x in A -> [x, x]_D in DiagA) /\ ([x, x]_D in DiagA -> (x in A /\ x in A))) ->
+     (x in A -> (x in A /\ [x, x]_D in DiagA)))
+=
+  Lam (A : Class) =>
+    Lam (DiagA : Class) =>
+      Lam (x : Class) =>
+        fn (hDiag : (x in A -> [x, x]_D in DiagA) /\ ([x, x]_D in DiagA -> (x in A /\ x in A))) =>
+          fn (hxA : x in A) =>
+            pair(fst((snd(hDiag) (fst(hDiag) hxA))), (fst(hDiag) hxA));
+
+(* 58. Preorder Upper Bound Transitivity over Dunaev Pairs *)
+theorem preorder_ub_trans :
+  forall (R : Class). forall (a : Class). forall (b : Class). forall (c : Class). forall (d : Class).
+    ((forall (x : Class). forall (y : Class). forall (z : Class).
+       (([x, y]_D in R /\ [y, z]_D in R) -> [x, z]_D in R)) ->
+     ((([a, b]_D in R /\ [c, b]_D in R) /\ [b, d]_D in R) ->
+      ([a, d]_D in R /\ [c, d]_D in R)))
+=
+  Lam (R : Class) =>
+    Lam (a : Class) =>
+      Lam (b : Class) =>
+        Lam (c : Class) =>
+          Lam (d : Class) =>
+            fn (hTrans : forall (x : Class). forall (y : Class). forall (z : Class).
+                           (([x, y]_D in R /\ [y, z]_D in R) -> [x, z]_D in R)) =>
+              fn (hUB : ([a, b]_D in R /\ [c, b]_D in R) /\ [b, d]_D in R) =>
+                pair(
+                  ((tapp(tapp(tapp(hTrans, a), b), d)) (pair(fst(fst(hUB)), snd(hUB)))),
+                  ((tapp(tapp(tapp(hTrans, c), b), d)) (pair(snd(fst(hUB)), snd(hUB))))
+                );
+
+(* 59. Functional Graph Uniqueness Contraposition over Dunaev Pairs *)
+theorem func_graph_uniq_contra :
+  forall (F : Class). forall (x : Class). forall (y1 : Class). forall (y2 : Class).
+    ((((([x, y1]_D in F /\ [x, y2]_D in F) -> y1 = y2) /\ (y1 = y2 -> Bot)) ->
+      ([x, y1]_D in F -> ([x, y2]_D in F -> Bot))))
+=
+  Lam (F : Class) =>
+    Lam (x : Class) =>
+      Lam (y1 : Class) =>
+        Lam (y2 : Class) =>
+          fn (h : (([x, y1]_D in F /\ [x, y2]_D in F) -> y1 = y2) /\ (y1 = y2 -> Bot)) =>
+            fn (h1 : [x, y1]_D in F) =>
+              fn (h2 : [x, y2]_D in F) =>
+                (snd(h) (fst(h) (pair(h1, h2))));
+
+(* 60. Injective Graph Uniqueness Contraposition over Dunaev Pairs *)
+theorem inj_graph_uniq_contra :
+  forall (F : Class). forall (x1 : Class). forall (x2 : Class). forall (y : Class).
+    ((((([x1, y]_D in F /\ [x2, y]_D in F) -> x1 = x2) /\ (x1 = x2 -> Bot)) ->
+      ([x1, y]_D in F -> ([x2, y]_D in F -> Bot))))
+=
+  Lam (F : Class) =>
+    Lam (x1 : Class) =>
+      Lam (x2 : Class) =>
+        Lam (y : Class) =>
+          fn (h : (([x1, y]_D in F /\ [x2, y]_D in F) -> x1 = x2) /\ (x1 = x2 -> Bot)) =>
+            fn (h1 : [x1, y]_D in F) =>
+              fn (h2 : [x2, y]_D in F) =>
+                (snd(h) (fst(h) (pair(h1, h2))));
+
+
 
 
 
