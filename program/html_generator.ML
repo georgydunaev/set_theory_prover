@@ -2450,7 +2450,7 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
       else ""
     val src_line = lookup_entry_source_line ename
     val src_line_str = Int.toString src_line
-    val src_url = "https://github.com/obeliskproofassistant/set_theory_prover/blob/main/program/types/entries.ML#L" ^ src_line_str
+    val src_url = "https://github.com/georgydunaev/set_theory_prover/blob/main/program/types/entries.ML#L" ^ src_line_str
     val source_row =
       "            <tr>\n" ^
       "              <th class=\"field-name\">Source Line</th>\n" ^
