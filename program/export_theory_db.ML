@@ -15,12 +15,13 @@ use "html_generator.ML";
 
 (* ========================================================================= *)
 (* Axiom & Rule Reconciliation Notes (Goals 4.1 & 4.2):                      *)
-(*   1. Semantic Completeness (Omniscience) vs. Syntactic                    *)
-(*      Negation-Completeness (reconciled with foundations/010_logic.tex):   *)
-(*      - Entry 3.73 AxmSemanticCompletenessOfFullTheory (legacy alias       *)
-(*        AxmCompletenessOfFullTheory, kernel constructor POmnis_prf):       *)
+(*   1. Decoupled Semantic Completeness (Omniscience, 3.73) vs. Syntactic    *)
+(*      Negation-Completeness (3.74) (reconciled with 010_logic.tex):        *)
+(*      - Entry 3.73 AxmSemanticCompletenessOfFullTheory                     *)
+(*        (semantic_completeness_of_F_axm_entry_fm, POmnisSem_prf):          *)
 (*          forall (phi:Fm), eval(phi) ==> (F, [] |- phi)                    *)
-(*      - Entry 3.74 AxmNegationCompletenessOfFullTheory:                    *)
+(*      - Entry 3.74 AxmNegationCompletenessOfFullTheory                     *)
+(*        (negation_completeness_of_F_axm_entry_fm, POmnisNeg_prf):          *)
 (*          forall (phi:Fm), not (F, [] |- not phi) ==> (F, [] |- phi)       *)
 (*   2. Quantifier Inference Rule Context Freshness Formalization:           *)
 (*      - Entry 2.04 RulForallAbstraction (FA_rul) and Entry 2.05            *)
@@ -35,7 +36,7 @@ use "html_generator.ML";
 (*        (generalisation_def_entry_fm), which explicitly exports the        *)
 (*        context freshness side condition not Ctx.IFV(v, Gamma).            *)
 (* ========================================================================= *)
-val _ = print "[STP EXPORT] Verified MKTD1-theory Completeness Reconciliation: AxmSemanticCompletenessOfFullTheory (alias AxmCompletenessOfFullTheory, POmnis_prf: eval(phi) ==> (F, [] |- phi)) vs. AxmNegationCompletenessOfFullTheory (not (F, [] |- not phi) ==> (F, [] |- phi)).\n";
+val _ = print "[STP EXPORT] Verified MKTD1-theory Completeness Decoupling: 3.73 AxmSemanticCompletenessOfFullTheory (POmnisSem_prf: eval(phi) ==> (F, [] |- phi)) vs. 3.74 AxmNegationCompletenessOfFullTheory (POmnisNeg_prf: not (F, [] |- not phi) ==> (F, [] |- phi)).\n";
 val _ = print "[STP EXPORT] Verified MKTD1-theory Quantifier Freshness: RulForallAbstraction (2.04), RulExistsAbstraction (2.05), RulGeneralisation (2.06, Gamma = []) and DefMetaGeneralisation (4.02, not Ctx.IFV(v, Gamma)).\n";
 
 val _ = print "\n[STP EXPORT] ================================================================\n";

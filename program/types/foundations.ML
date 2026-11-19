@@ -6031,17 +6031,21 @@ fun soundness_def_entry_show () = (
 );
 
 (* ========================================================================= *)
-(* Semantic Completeness (Omniscience) vs. Syntactic Negation-Completeness   *)
-(* Reconciliation in MKTD1-system (MKTD1-theory) [Goal 4.1]:                 *)
+(* Decoupled Semantic Completeness (Omniscience, 3.73) vs. Syntactic         *)
+(* Negation-Completeness (3.74) in MKTD1-system (MKTD1-theory) [Goal 4.1]:   *)
+(*   Note: Fixes a previous AI model's erroneous comment that had described  *)
+(*   syntactic negation-completeness on the semantic completeness formula    *)
+(*   by completely decoupling the two principles into separate entries:      *)
 (*   1. Semantic Completeness / Omniscience (Entry 3.73                      *)
-(*      AxmSemanticCompletenessOfFullTheory, legacy alias                    *)
-(*      AxmCompletenessOfFullTheory, kernel constructor POmnis_prf):         *)
+(*      AxmSemanticCompletenessOfFullTheory, kernel constructor              *)
+(*      POmnisSem_prf / POmnis_prf):                                         *)
 (*        forall (phi:Fm), eval(phi) ==> (F, [] |- phi)                      *)
 (*      Asserts that every sentence phi that evaluates to true under the     *)
 (*      intended metatheoretic evaluation operator EEval (eval_M) is         *)
 (*      derivable in the full theory F with empty undischarged context [].   *)
 (*   2. Syntactic Negation-Completeness (Entry 3.74                          *)
-(*      AxmNegationCompletenessOfFullTheory):                                *)
+(*      AxmNegationCompletenessOfFullTheory, kernel constructor              *)
+(*      POmnisNeg_prf):                                                      *)
 (*        forall (phi:Fm), not (F, [] |- not phi) ==> (F, [] |- phi)         *)
 (*      Asserts syntactic negation-completeness of the full theory F: if     *)
 (*      the negation of sentence phi is not derivable in F from [], then     *)
@@ -6049,15 +6053,15 @@ fun soundness_def_entry_show () = (
 (*   3. Conditional Equivalence (reconciled with foundations/010_logic.tex): *)
 (*      In a fixed classical interpretation M, soundness of F                *)
 (*      ((F, [] |- psi) ==> eval_M(psi), Entry 3.72 AxmSoundnessOfFullTheory)*)
-(*      together with syntactic negation-completeness implies semantic       *)
-(*      completeness (omniscience): if eval_M(phi) holds, soundness rules    *)
-(*      out (F, [] |- not phi), so negation-completeness yields              *)
-(*      (F, [] |- phi). Conversely, semantic completeness together with      *)
-(*      classical semantic bivalence (eval_M(phi) or eval_M(not phi))        *)
-(*      implies syntactic negation-completeness.                             *)
+(*      together with syntactic negation-completeness (3.74) implies         *)
+(*      semantic completeness (omniscience, 3.73): if eval_M(phi) holds,     *)
+(*      soundness rules out (F, [] |- not phi), so negation-completeness     *)
+(*      yields (F, [] |- phi). Conversely, semantic completeness (3.73)      *)
+(*      together with classical semantic bivalence (eval_M(phi) or           *)
+(*      eval_M(not phi)) implies syntactic negation-completeness (3.74).     *)
 (* ========================================================================= *)
 
-fun completeness_of_F_axm_entry_fm () = (
+fun semantic_completeness_of_F_axm_entry_fm () = (
   let
     open GlobVar;
     
@@ -6099,7 +6103,7 @@ fun completeness_of_F_axm_entry_fm () = (
   end
 );
 
-val semantic_completeness_of_F_axm_entry_fm = completeness_of_F_axm_entry_fm;
+val completeness_of_F_axm_entry_fm = semantic_completeness_of_F_axm_entry_fm;
 
 fun negation_completeness_of_F_axm_entry_fm () = (
   let
