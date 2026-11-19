@@ -124,4 +124,30 @@ There is a strict, non-interchangeable distinction between:
      - Implemented in `program/nbg_compiler.ML`, `program/dependent_eval.ML`, and `program/verified_theorems.ML`.
 - Both theories share the common domain of Morse-Kelley class theory with Tarski universes and Dunaev pairs (`MKTD`), interconnected by the bidirectional translator `program/variant_bridge.ML`.
 
+---
+
+## Fact 15: Canonical Cumulative Hierarchy Characterization of Grothendieck-Tarski Universes (`U = V_{U ∩ On}`, Entries `3.79`–`3.90`)
+- In `MKTD1-system` (`program/types/universe_definitions.ML` Section 11, 45 machine-verified theorems, and catalog entries `3.79`–`3.90` in `program/types/entries.ML`) and in `foundations/150_ordinals.tex` (`thm:universeEqVKappa`), every Grothendieck-Tarski universe `U` equals the von Neumann cumulative stage `V_{U ∩ On}`:
+  1. **Definitions (`3.79`–`3.84`)**: `DefLimitOrdinal` (`3.79`), `DefIndexedUnionClosed` (`3.80`), `DefVonNeumannStageLaws` (`3.81`), `DefVonNeumannStageGraph` (`3.82`), `DefSetRankLaws` (`3.83`), and `DefSetRankGraph` (`3.84`), all registered via the opaque `KernelDefinitions :> KERNEL_DEFINITIONS` store.
+  2. **Theorems (`3.85`–`3.90`)**:
+     - `3.85 #ThmUniverseInterOnIsOrdinal`: `(U universe) ⊢ ((U ∩ On) ∈ On)`
+     - `3.86 #ThmUniverseUnionClosedFromIndexedUnion`: `((U trans) ∧ (U indexedUnionClosed)) ⊢ (U tight)`
+     - `3.87 #ThmUniverseInterOnIsLimitOrdinal`: `(U universe) ⊢ ((U ∩ On) limitOrdinal)`
+     - `3.88 #ThmVonNeumannStageSubUniverse`: `(U universe) ⊢ (V_{U ∩ On} ⊆ U)`
+     - `3.89 #ThmUniverseSubVonNeumannStage`: `(U universe) ⊢ (U ⊆ V_{U ∩ On})`
+     - `3.90 #ThmUniverseEqVonNeumannStageInterOn`: `(U universe) ⊢ (U = V_{U ∩ On})`
+
+---
+
+## Fact 16: Decoupled Semantic Completeness vs. Syntactic Negation-Completeness (`3.72`–`3.74`) & Decoupled Class Equality + Dunaev Kleene Star (`foundations/060_axioms.tex`)
+1. **Decoupled Completeness Axioms for the Full Theory `𝘍` (`3.72`–`3.74`)**:
+   - `3.72 #AxmSoundnessOfFullTheory` (`PSound_prf`): `(∀(𝛗:Fm)((𝘍, [] ⊢ 𝛗) ⟹ eval_M(𝛗)))` (postulated at the metalevel due to Tarski undefinability and Löb's theorem).
+   - `3.73 #AxmSemanticCompletenessOfFullTheory` (`POmnisSem_prf`): `(∀(𝛗:Fm)(eval_M(𝛗) ⟹ (𝘍, [] ⊢ 𝛗)))` (semantic adequacy / model-theoretic omniscience relative to `M`).
+   - `3.74 #AxmNegationCompletenessOfFullTheory` (`POmnisNeg_prf`): `(∀(𝛗:Fm)(¬(𝘍, [] ⊢ ¬𝛗) ⟹ (𝘍, [] ⊢ 𝛗)))` (syntactic negation-completeness / Lindenbaum maximality).
+2. **Decoupled Class Equality & Dunaev Kleene Star (`foundations/060_axioms.tex`)**:
+   - Unrestricted extensional class equality uses elements on the right of `∈`: `∀A, ∀B, ((A = B) ⟺ (∀Y, Y ∈ A ⟺ Y ∈ B))`.
+   - Leibniz membership-profile equality on the left of `∈` is restricted to sets (`A, B ∈ V`): `∀A ∈ V, ∀B ∈ V, ((A = B) ⟺ (∀Y, A ∈ Y ⟺ B ∈ Y))`.
+   - Iterated right-nested Dunaev `n`-tuples with empty-set termination tag enjoy strict length disjointness (`X^{×_D m} ∩ X^{×_D k} = ∅` for `0 ≤ m < k`, `thm:dunaev_kleene_star_disjointness`), so the Kleene star `X* = ⋃_{n ∈ ω} X^{×_D n}` is formed by direct union without extra length tags.
+
+
 
