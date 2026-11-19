@@ -129,6 +129,15 @@ struct
     ("mu_A", Pi ("_", TClass, TClass)),
     ("ValOf", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("Image", Pi ("_", TClass, Pi ("_", TClass, TClass))),
+    ("RelConverse", Pi ("_", TClass, TClass)),
+    ("Dom", Pi ("_", TClass, TClass)),
+    ("Ran", Pi ("_", TClass, TClass)),
+    ("DiagClass", Pi ("_", TClass, TClass)),
+    ("ClosureOp", Pi ("_", TClass, TClass)),
+    ("InteriorOp", Pi ("_", TClass, TClass)),
+    ("LatticeSup", Pi ("_", TClass, Pi ("_", TClass, TClass))),
+    ("LatticeInf", Pi ("_", TClass, Pi ("_", TClass, TClass))),
+    ("EquivClass", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("ax_extensionality", Forall "X" TClass (Forall "Y" TClass (Impl (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))
                                                                                              (Impl (In (Var "z") (Var "Y")) (In (Var "z") (Var "X")))))
                                                                      (Eq (Var "X") (Var "Y"))))),
@@ -2180,62 +2189,68 @@ struct
   }
 
   (* 106. Constructive Relational Inverse Symmetry / Involution Witness over Dunaev Pairs:
-          forall R InvR InvInvR x y.
-            (forall u v. ([u, v]_D in InvR -> [v, u]_D in R) /\ ([v, u]_D in R -> [u, v]_D in InvR)) ->
-            (forall u v. ([u, v]_D in InvInvR -> [v, u]_D in InvR) /\ ([v, u]_D in InvR -> [u, v]_D in InvInvR)) ->
-            (([x, y]_D in R -> [x, y]_D in InvInvR) /\ ([x, y]_D in InvInvR -> [x, y]_D in R)) *)
+          forall R x y.
+            (forall u v. ([u, v]_D in RelConverse(R) -> [v, u]_D in R) /\ ([v, u]_D in R -> [u, v]_D in RelConverse(R))) ->
+            (forall u v. ([u, v]_D in RelConverse(RelConverse(R)) -> [v, u]_D in RelConverse(R)) /\ ([v, u]_D in RelConverse(R) -> [u, v]_D in RelConverse(RelConverse(R)))) ->
+            (([x, y]_D in R -> [x, y]_D in RelConverse(RelConverse(R))) /\ ([x, y]_D in RelConverse(RelConverse(R)) -> [x, y]_D in R)) *)
   val thm_106_dunaev_rel_inverse_involutive : TheoremRecord = {
     id = 106,
     name = "thm_dunaev_rel_inverse_involutive",
     statement =
       Forall "R" TClass (
-        Forall "InvR" TClass (
-          Forall "InvInvR" TClass (
-            Forall "x" TClass (
-              Forall "y" TClass (
-                Impl (Forall "u" TClass (
-                        Forall "v" TClass (
-                          And (Impl (In (App (App (Const "DunaevPair", Var "u"), Var "v")) (Var "InvR"))
-                                    (In (App (App (Const "DunaevPair", Var "v"), Var "u")) (Var "R")))
-                              (Impl (In (App (App (Const "DunaevPair", Var "v"), Var "u")) (Var "R"))
-                                    (In (App (App (Const "DunaevPair", Var "u"), Var "v")) (Var "InvR"))))))
-                     (Impl (Forall "u" TClass (
-                              Forall "v" TClass (
-                                And (Impl (In (App (App (Const "DunaevPair", Var "u"), Var "v")) (Var "InvInvR"))
-                                          (In (App (App (Const "DunaevPair", Var "v"), Var "u")) (Var "InvR")))
-                                    (Impl (In (App (App (Const "DunaevPair", Var "v"), Var "u")) (Var "InvR"))
-                                          (In (App (App (Const "DunaevPair", Var "u"), Var "v")) (Var "InvInvR"))))))
-                           (And (Impl (In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "R"))
-                                      (In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "InvInvR")))
-                                (Impl (In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "InvInvR"))
-                                      (In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "R")))))))))),
+        Forall "x" TClass (
+          Forall "y" TClass (
+            let
+              val invR = App (Const "RelConverse", Var "R")
+              val invInvR = App (Const "RelConverse", invR)
+            in
+              Impl (Forall "u" TClass (
+                      Forall "v" TClass (
+                        And (Impl (In (App (App (Const "DunaevPair", Var "u"), Var "v")) invR)
+                                  (In (App (App (Const "DunaevPair", Var "v"), Var "u")) (Var "R")))
+                            (Impl (In (App (App (Const "DunaevPair", Var "v"), Var "u")) (Var "R"))
+                                  (In (App (App (Const "DunaevPair", Var "u"), Var "v")) invR)))))
+                   (Impl (Forall "u" TClass (
+                            Forall "v" TClass (
+                              And (Impl (In (App (App (Const "DunaevPair", Var "u"), Var "v")) invInvR)
+                                        (In (App (App (Const "DunaevPair", Var "v"), Var "u")) invR))
+                                  (Impl (In (App (App (Const "DunaevPair", Var "v"), Var "u")) invR)
+                                        (In (App (App (Const "DunaevPair", Var "u"), Var "v")) invInvR)))))
+                         (And (Impl (In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "R"))
+                                    (In (App (App (Const "DunaevPair", Var "x"), Var "y")) invInvR))
+                              (Impl (In (App (App (Const "DunaevPair", Var "x"), Var "y")) invInvR)
+                                    (In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "R")))))
+            end))),
     proofProgram =
       Lam ("R", TClass,
-        Lam ("InvR", TClass,
-          Lam ("InvInvR", TClass,
-            Lam ("x", TClass,
-              Lam ("y", TClass,
-                Lam ("hInv1",
+        Lam ("x", TClass,
+          Lam ("y", TClass,
+            let
+              val invR = App (Const "RelConverse", Var "R")
+              val invInvR = App (Const "RelConverse", invR)
+            in
+              Lam ("hInv1",
+                Forall "u" TClass (
+                  Forall "v" TClass (
+                    And (Impl (In (App (App (Const "DunaevPair", Var "u"), Var "v")) invR)
+                              (In (App (App (Const "DunaevPair", Var "v"), Var "u")) (Var "R")))
+                        (Impl (In (App (App (Const "DunaevPair", Var "v"), Var "u")) (Var "R"))
+                              (In (App (App (Const "DunaevPair", Var "u"), Var "v")) invR)))),
+                Lam ("hInv2",
                   Forall "u" TClass (
                     Forall "v" TClass (
-                      And (Impl (In (App (App (Const "DunaevPair", Var "u"), Var "v")) (Var "InvR"))
-                                (In (App (App (Const "DunaevPair", Var "v"), Var "u")) (Var "R")))
-                          (Impl (In (App (App (Const "DunaevPair", Var "v"), Var "u")) (Var "R"))
-                                (In (App (App (Const "DunaevPair", Var "u"), Var "v")) (Var "InvR"))))),
-                  Lam ("hInv2",
-                    Forall "u" TClass (
-                      Forall "v" TClass (
-                        And (Impl (In (App (App (Const "DunaevPair", Var "u"), Var "v")) (Var "InvInvR"))
-                                  (In (App (App (Const "DunaevPair", Var "v"), Var "u")) (Var "InvR")))
-                            (Impl (In (App (App (Const "DunaevPair", Var "v"), Var "u")) (Var "InvR"))
-                                  (In (App (App (Const "DunaevPair", Var "u"), Var "v")) (Var "InvInvR"))))),
-                    Pair (
-                      Lam ("hInR", In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "R"),
-                        App (Snd (App (App (Var "hInv2", Var "x"), Var "y")),
-                             App (Snd (App (App (Var "hInv1", Var "y"), Var "x")), Var "hInR"))),
-                      Lam ("hInInv2", In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "InvInvR"),
-                        App (Fst (App (App (Var "hInv1", Var "y"), Var "x")),
-                             App (Fst (App (App (Var "hInv2", Var "x"), Var "y")), Var "hInInv2")))))))))))
+                      And (Impl (In (App (App (Const "DunaevPair", Var "u"), Var "v")) invInvR)
+                                (In (App (App (Const "DunaevPair", Var "v"), Var "u")) invR))
+                          (Impl (In (App (App (Const "DunaevPair", Var "v"), Var "u")) invR)
+                                (In (App (App (Const "DunaevPair", Var "u"), Var "v")) invInvR)))),
+                  Pair (
+                    Lam ("hInR", In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "R"),
+                      App (Snd (App (App (Var "hInv2", Var "x"), Var "y")),
+                           App (Snd (App (App (Var "hInv1", Var "y"), Var "x")), Var "hInR"))),
+                    Lam ("hInInv2", In (App (App (Const "DunaevPair", Var "x"), Var "y")) invInvR,
+                      App (Fst (App (App (Var "hInv1", Var "y"), Var "x")),
+                           App (Fst (App (App (Var "hInv2", Var "x"), Var "y")), Var "hInInv2"))))))
+            end)))
   }
 
   (* 107. Class Intersection Associativity (Ticket 692):
@@ -3794,43 +3809,43 @@ struct
   }
 
   (* 147. Dunaev Pair Converse Involutive Equivalence Step:
-          forall R Rconv Rconv2 x y.
-            (([x, y]_D in R -> [y, x]_D in Rconv) /\ ([y, x]_D in Rconv -> [x, y]_D in Rconv2)) ->
-            ([x, y]_D in R -> [x, y]_D in Rconv2) *)
+          forall R x y.
+            (([x, y]_D in R -> [y, x]_D in RelConverse(R)) /\ ([y, x]_D in RelConverse(R) -> [x, y]_D in RelConverse(RelConverse(R)))) ->
+            ([x, y]_D in R -> [x, y]_D in RelConverse(RelConverse(R))) *)
   val thm_147_dunaev_pair_converse_involutive_equivalence : TheoremRecord = {
     id = 147,
     name = "thm_dunaev_pair_converse_involutive_equivalence",
     statement =
       Forall "R" TClass (
-        Forall "Rconv" TClass (
-          Forall "Rconv2" TClass (
-            Forall "x" TClass (
-              Forall "y" TClass (
-                let
-                  fun dp a b = App (App (Const "DunaevPair", a), b)
-                  val xyR = In (dp (Var "x") (Var "y")) (Var "R")
-                  val yxRc = In (dp (Var "y") (Var "x")) (Var "Rconv")
-                  val xyRc2 = In (dp (Var "x") (Var "y")) (Var "Rconv2")
-                in
-                  Impl (And (Impl xyR yxRc) (Impl yxRc xyRc2))
-                       (Impl xyR xyRc2)
-                end))))),
+        Forall "x" TClass (
+          Forall "y" TClass (
+            let
+              fun dp a b = App (App (Const "DunaevPair", a), b)
+              val rconv = App (Const "RelConverse", Var "R")
+              val rconv2 = App (Const "RelConverse", rconv)
+              val xyR = In (dp (Var "x") (Var "y")) (Var "R")
+              val yxRc = In (dp (Var "y") (Var "x")) rconv
+              val xyRc2 = In (dp (Var "x") (Var "y")) rconv2
+            in
+              Impl (And (Impl xyR yxRc) (Impl yxRc xyRc2))
+                   (Impl xyR xyRc2)
+            end))),
     proofProgram =
       Lam ("R", TClass,
-        Lam ("Rconv", TClass,
-          Lam ("Rconv2", TClass,
-            Lam ("x", TClass,
-              Lam ("y", TClass,
-                let
-                  fun dp a b = App (App (Const "DunaevPair", a), b)
-                  val xyR = In (dp (Var "x") (Var "y")) (Var "R")
-                  val yxRc = In (dp (Var "y") (Var "x")) (Var "Rconv")
-                  val xyRc2 = In (dp (Var "x") (Var "y")) (Var "Rconv2")
-                in
-                  Lam ("h", And (Impl xyR yxRc) (Impl yxRc xyRc2),
-                    Lam ("hxy", xyR,
-                      App (Snd (Var "h"), App (Fst (Var "h"), Var "hxy"))))
-                end)))))
+        Lam ("x", TClass,
+          Lam ("y", TClass,
+            let
+              fun dp a b = App (App (Const "DunaevPair", a), b)
+              val rconv = App (Const "RelConverse", Var "R")
+              val rconv2 = App (Const "RelConverse", rconv)
+              val xyR = In (dp (Var "x") (Var "y")) (Var "R")
+              val yxRc = In (dp (Var "y") (Var "x")) rconv
+              val xyRc2 = In (dp (Var "x") (Var "y")) rconv2
+            in
+              Lam ("h", And (Impl xyR yxRc) (Impl yxRc xyRc2),
+                Lam ("hxy", xyR,
+                  App (Snd (Var "h"), App (Fst (Var "h"), Var "hxy"))))
+            end)))
   }
 
   (* 148. Subclass Antitone Complement Contraposition:
@@ -3866,56 +3881,56 @@ struct
   }
 
   (* 149. Binary Relation Field Membership Introduction over Dunaev Pairs:
-          forall R DomR RanR x y.
-            (([x, y]_D in R -> (x in DomR /\ y in RanR)) /\ [x, y]_D in R) ->
-            ((x in DomR \/ x in RanR) /\ (y in DomR \/ y in RanR)) *)
+          forall R x y.
+            (([x, y]_D in R -> (x in Dom(R) /\ y in Ran(R))) /\ [x, y]_D in R) ->
+            ((x in Dom(R) \/ x in Ran(R)) /\ (y in Dom(R) \/ y in Ran(R))) *)
   val thm_149_binary_relation_field_membership_introduction : TheoremRecord = {
     id = 149,
     name = "thm_binary_relation_field_membership_introduction",
     statement =
       Forall "R" TClass (
-        Forall "DomR" TClass (
-          Forall "RanR" TClass (
-            Forall "x" TClass (
-              Forall "y" TClass (
-                let
-                  val xyR = In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "R")
-                  val xD = In (Var "x") (Var "DomR")
-                  val xRn = In (Var "x") (Var "RanR")
-                  val yD = In (Var "y") (Var "DomR")
-                  val yRn = In (Var "y") (Var "RanR")
-                in
-                  Impl (And (Impl xyR (And xD yRn)) xyR)
-                       (And (Or xD xRn) (Or yD yRn))
-                end))))),
+        Forall "x" TClass (
+          Forall "y" TClass (
+            let
+              val domR = App (Const "Dom", Var "R")
+              val ranR = App (Const "Ran", Var "R")
+              val xyR = In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "R")
+              val xD = In (Var "x") domR
+              val xRn = In (Var "x") ranR
+              val yD = In (Var "y") domR
+              val yRn = In (Var "y") ranR
+            in
+              Impl (And (Impl xyR (And xD yRn)) xyR)
+                   (And (Or xD xRn) (Or yD yRn))
+            end))),
     proofProgram =
       Lam ("R", TClass,
-        Lam ("DomR", TClass,
-          Lam ("RanR", TClass,
-            Lam ("x", TClass,
-              Lam ("y", TClass,
+        Lam ("x", TClass,
+          Lam ("y", TClass,
+            let
+              val domR = App (Const "Dom", Var "R")
+              val ranR = App (Const "Ran", Var "R")
+              val xyR = In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "R")
+              val xD = In (Var "x") domR
+              val xRn = In (Var "x") ranR
+              val yD = In (Var "y") domR
+              val yRn = In (Var "y") ranR
+            in
+              Lam ("h", And (Impl xyR (And xD yRn)) xyR,
                 let
-                  val xyR = In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "R")
-                  val xD = In (Var "x") (Var "DomR")
-                  val xRn = In (Var "x") (Var "RanR")
-                  val yD = In (Var "y") (Var "DomR")
-                  val yRn = In (Var "y") (Var "RanR")
+                  val hDR = App (Fst (Var "h"), Snd (Var "h"))
                 in
-                  Lam ("h", And (Impl xyR (And xD yRn)) xyR,
-                    let
-                      val hDR = App (Fst (Var "h"), Snd (Var "h"))
-                    in
-                      Pair (
-                        Lam ("C", TProp,
-                          Lam ("fL", Impl xD (Var "C"),
-                            Lam ("fR", Impl xRn (Var "C"),
-                              App (Var "fL", Fst hDR)))),
-                        Lam ("C", TProp,
-                          Lam ("gL", Impl yD (Var "C"),
-                            Lam ("gR", Impl yRn (Var "C"),
-                              App (Var "gR", Snd hDR)))))
-                    end)
-                end)))))
+                  Pair (
+                    Lam ("C", TProp,
+                      Lam ("fL", Impl xD (Var "C"),
+                        Lam ("fR", Impl xRn (Var "C"),
+                          App (Var "fL", Fst hDR)))),
+                    Lam ("C", TProp,
+                      Lam ("gL", Impl yD (Var "C"),
+                        Lam ("gR", Impl yRn (Var "C"),
+                          App (Var "gR", Snd hDR)))))
+                end)
+            end)))
   }
 
   (* 150. Universal Subclass Antisymmetry and Reflexive Saturation Witness over Dunaev Pairs:
@@ -3968,40 +3983,40 @@ struct
   }
 
   (* 151. Dunaev Pair Diagonal Subclass Product Witness:
-          forall A DiagA x.
-            ((x in A -> [x, x]_D in DiagA) /\ ([x, x]_D in DiagA -> (x in A /\ x in A))) ->
-            (x in A -> (x in A /\ [x, x]_D in DiagA)) *)
+          forall A x.
+            ((x in A -> [x, x]_D in DiagClass(A)) /\ ([x, x]_D in DiagClass(A) -> (x in A /\ x in A))) ->
+            (x in A -> (x in A /\ [x, x]_D in DiagClass(A))) *)
   val thm_151_dunaev_pair_diagonal_subclass_product : TheoremRecord = {
     id = 151,
     name = "thm_dunaev_pair_diagonal_subclass_product",
     statement =
       Forall "A" TClass (
-        Forall "DiagA" TClass (
-          Forall "x" TClass (
-            let
-              val xA = In (Var "x") (Var "A")
-              val xxD = In (App (App (Const "DunaevPair", Var "x"), Var "x")) (Var "DiagA")
-            in
-              Impl (And (Impl xA xxD) (Impl xxD (And xA xA)))
-                   (Impl xA (And xA xxD))
-            end))),
+        Forall "x" TClass (
+          let
+            val diagA = App (Const "DiagClass", Var "A")
+            val xA = In (Var "x") (Var "A")
+            val xxD = In (App (App (Const "DunaevPair", Var "x"), Var "x")) diagA
+          in
+            Impl (And (Impl xA xxD) (Impl xxD (And xA xA)))
+                 (Impl xA (And xA xxD))
+          end)),
     proofProgram =
       Lam ("A", TClass,
-        Lam ("DiagA", TClass,
-          Lam ("x", TClass,
-            let
-              val xA = In (Var "x") (Var "A")
-              val xxD = In (App (App (Const "DunaevPair", Var "x"), Var "x")) (Var "DiagA")
-            in
-              Lam ("hDiag", And (Impl xA xxD) (Impl xxD (And xA xA)),
-                Lam ("hxA", xA,
-                  let
-                    val hxx = App (Fst (Var "hDiag"), Var "hxA")
-                    val hAA = App (Snd (Var "hDiag"), hxx)
-                  in
-                    Pair (Fst hAA, hxx)
-                  end))
-            end)))
+        Lam ("x", TClass,
+          let
+            val diagA = App (Const "DiagClass", Var "A")
+            val xA = In (Var "x") (Var "A")
+            val xxD = In (App (App (Const "DunaevPair", Var "x"), Var "x")) diagA
+          in
+            Lam ("hDiag", And (Impl xA xxD) (Impl xxD (And xA xA)),
+              Lam ("hxA", xA,
+                let
+                  val hxx = App (Fst (Var "hDiag"), Var "hxA")
+                  val hAA = App (Snd (Var "hDiag"), hxx)
+                in
+                  Pair (Fst hAA, hxx)
+                end))
+          end))
   }
 
   (* 152. Preorder Upper Bound Transitivity over Dunaev Pairs:
@@ -4209,26 +4224,28 @@ struct
   }
 
   (* 156. Galois Connection Adjunction Modus Ponens over Dunaev Pairs:
-          forall LeqA LeqB x y fx gy.
-            ((([x, y]_D in LeqA -> [fx, y]_D in LeqB) /\
-              ([fx, y]_D in LeqB -> [x, gy]_D in LeqA)) /\
+          forall LeqA LeqB F G x y.
+            ((([x, y]_D in LeqA -> [ValOf(F, x), y]_D in LeqB) /\
+              ([ValOf(F, x), y]_D in LeqB -> [x, ValOf(G, y)]_D in LeqA)) /\
              [x, y]_D in LeqA) ->
-            [x, gy]_D in LeqA *)
+            [x, ValOf(G, y)]_D in LeqA *)
   val thm_156_galois_connection_adjunction_modus_ponens : TheoremRecord = {
     id = 156,
     name = "thm_galois_connection_adjunction_modus_ponens",
     statement =
       Forall "LeqA" TClass (
         Forall "LeqB" TClass (
-          Forall "x" TClass (
-            Forall "y" TClass (
-              Forall "fx" TClass (
-                Forall "gy" TClass (
+          Forall "F" TClass (
+            Forall "G" TClass (
+              Forall "x" TClass (
+                Forall "y" TClass (
                   let
                     fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val fx = App (App (Const "ValOf", Var "F"), Var "x")
+                    val gy = App (App (Const "ValOf", Var "G"), Var "y")
                     val xyA = In (dp (Var "x") (Var "y")) (Var "LeqA")
-                    val fxyB = In (dp (Var "fx") (Var "y")) (Var "LeqB")
-                    val xgyA = In (dp (Var "x") (Var "gy")) (Var "LeqA")
+                    val fxyB = In (dp fx (Var "y")) (Var "LeqB")
+                    val xgyA = In (dp (Var "x") gy) (Var "LeqA")
                   in
                     Impl (And (And (Impl xyA fxyB) (Impl fxyB xgyA)) xyA)
                          xgyA
@@ -4236,15 +4253,17 @@ struct
     proofProgram =
       Lam ("LeqA", TClass,
         Lam ("LeqB", TClass,
-          Lam ("x", TClass,
-            Lam ("y", TClass,
-              Lam ("fx", TClass,
-                Lam ("gy", TClass,
+          Lam ("F", TClass,
+            Lam ("G", TClass,
+              Lam ("x", TClass,
+                Lam ("y", TClass,
                   let
                     fun dp u v = App (App (Const "DunaevPair", u), v)
+                    val fx = App (App (Const "ValOf", Var "F"), Var "x")
+                    val gy = App (App (Const "ValOf", Var "G"), Var "y")
                     val xyA = In (dp (Var "x") (Var "y")) (Var "LeqA")
-                    val fxyB = In (dp (Var "fx") (Var "y")) (Var "LeqB")
-                    val xgyA = In (dp (Var "x") (Var "gy")) (Var "LeqA")
+                    val fxyB = In (dp fx (Var "y")) (Var "LeqB")
+                    val xgyA = In (dp (Var "x") gy) (Var "LeqA")
                   in
                     Lam ("h", And (And (Impl xyA fxyB) (Impl fxyB xgyA)) xyA,
                       App (Snd (Fst (Var "h")),
@@ -4253,77 +4272,77 @@ struct
   }
 
   (* 157. Closure Operator Extensivity and Idempotence Step:
-          forall x A ClA ClClA.
-            ((x in A -> x in ClA) /\ (x in ClClA -> x in ClA)) ->
-            ((x in A \/ x in ClClA) -> x in ClA) *)
+          forall x A.
+            ((x in A -> x in ClosureOp(A)) /\ (x in ClosureOp(ClosureOp(A)) -> x in ClosureOp(A))) ->
+            ((x in A \/ x in ClosureOp(ClosureOp(A))) -> x in ClosureOp(A)) *)
   val thm_157_closure_operator_extensivity_idempotence_step : TheoremRecord = {
     id = 157,
     name = "thm_closure_operator_extensivity_idempotence_step",
     statement =
       Forall "x" TClass (
         Forall "A" TClass (
-          Forall "ClA" TClass (
-            Forall "ClClA" TClass (
-              let
-                val xA = In (Var "x") (Var "A")
-                val xClA = In (Var "x") (Var "ClA")
-                val xClClA = In (Var "x") (Var "ClClA")
-              in
-                Impl (And (Impl xA xClA) (Impl xClClA xClA))
-                     (Impl (Or xA xClClA) xClA)
-              end)))),
+          let
+            val clA = App (Const "ClosureOp", Var "A")
+            val clClA = App (Const "ClosureOp", clA)
+            val xA = In (Var "x") (Var "A")
+            val xClA = In (Var "x") clA
+            val xClClA = In (Var "x") clClA
+          in
+            Impl (And (Impl xA xClA) (Impl xClClA xClA))
+                 (Impl (Or xA xClClA) xClA)
+          end)),
     proofProgram =
       Lam ("x", TClass,
         Lam ("A", TClass,
-          Lam ("ClA", TClass,
-            Lam ("ClClA", TClass,
-              let
-                val xA = In (Var "x") (Var "A")
-                val xClA = In (Var "x") (Var "ClA")
-                val xClClA = In (Var "x") (Var "ClClA")
-              in
-                Lam ("h", And (Impl xA xClA) (Impl xClClA xClA),
-                  Lam ("hOr", Or xA xClClA,
-                    App (App (App (Var "hOr", xClA), Fst (Var "h")),
-                         Snd (Var "h"))))
-              end))))
+          let
+            val clA = App (Const "ClosureOp", Var "A")
+            val clClA = App (Const "ClosureOp", clA)
+            val xA = In (Var "x") (Var "A")
+            val xClA = In (Var "x") clA
+            val xClClA = In (Var "x") clClA
+          in
+            Lam ("h", And (Impl xA xClA) (Impl xClClA xClA),
+              Lam ("hOr", Or xA xClClA,
+                App (App (App (Var "hOr", xClA), Fst (Var "h")),
+                     Snd (Var "h"))))
+          end))
   }
 
   (* 158. Interior Operator Contraction and Idempotence Step:
-          forall x A IntA IntIntA.
-            ((x in IntA -> x in A) /\ (x in IntA -> x in IntIntA)) ->
-            (x in IntA -> (x in A /\ x in IntIntA)) *)
+          forall x A.
+            ((x in InteriorOp(A) -> x in A) /\ (x in InteriorOp(A) -> x in InteriorOp(InteriorOp(A)))) ->
+            (x in InteriorOp(A) -> (x in A /\ x in InteriorOp(InteriorOp(A)))) *)
   val thm_158_interior_operator_contraction_idempotence_step : TheoremRecord = {
     id = 158,
     name = "thm_interior_operator_contraction_idempotence_step",
     statement =
       Forall "x" TClass (
         Forall "A" TClass (
-          Forall "IntA" TClass (
-            Forall "IntIntA" TClass (
-              let
-                val xIntA = In (Var "x") (Var "IntA")
-                val xA = In (Var "x") (Var "A")
-                val xIntIntA = In (Var "x") (Var "IntIntA")
-              in
-                Impl (And (Impl xIntA xA) (Impl xIntA xIntIntA))
-                     (Impl xIntA (And xA xIntIntA))
-              end)))),
+          let
+            val intA = App (Const "InteriorOp", Var "A")
+            val intIntA = App (Const "InteriorOp", intA)
+            val xIntA = In (Var "x") intA
+            val xA = In (Var "x") (Var "A")
+            val xIntIntA = In (Var "x") intIntA
+          in
+            Impl (And (Impl xIntA xA) (Impl xIntA xIntIntA))
+                 (Impl xIntA (And xA xIntIntA))
+          end)),
     proofProgram =
       Lam ("x", TClass,
         Lam ("A", TClass,
-          Lam ("IntA", TClass,
-            Lam ("IntIntA", TClass,
-              let
-                val xIntA = In (Var "x") (Var "IntA")
-                val xA = In (Var "x") (Var "A")
-                val xIntIntA = In (Var "x") (Var "IntIntA")
-              in
-                Lam ("h", And (Impl xIntA xA) (Impl xIntA xIntIntA),
-                  Lam ("hx", xIntA,
-                    Pair (App (Fst (Var "h"), Var "hx"),
-                          App (Snd (Var "h"), Var "hx"))))
-              end))))
+          let
+            val intA = App (Const "InteriorOp", Var "A")
+            val intIntA = App (Const "InteriorOp", intA)
+            val xIntA = In (Var "x") intA
+            val xA = In (Var "x") (Var "A")
+            val xIntIntA = In (Var "x") intIntA
+          in
+            Lam ("h", And (Impl xIntA xA) (Impl xIntA xIntIntA),
+              Lam ("hx", xIntA,
+                Pair (App (Fst (Var "h"), Var "hx"),
+                      App (Snd (Var "h"), Var "hx"))))
+          end))
   }
 
   (* 159. Dunaev Pair Filter Upward Closure Intersection Step:
@@ -4425,40 +4444,42 @@ struct
   }
 
   (* 161. Complete Lattice Supremum Least Upper Bound over Dunaev Pairs:
-          forall UB Leq supA x.
-            (x in UB /\ (forall Z. Z in UB -> [supA, Z]_D in Leq)) ->
-            [supA, x]_D in Leq *)
+          forall UB Leq A x.
+            (x in UB /\ (forall Z. Z in UB -> [LatticeSup(Leq, A), Z]_D in Leq)) ->
+            [LatticeSup(Leq, A), x]_D in Leq *)
   val thm_161_complete_lattice_supremum_least_upper_bound : TheoremRecord = {
     id = 161,
     name = "thm_complete_lattice_supremum_least_upper_bound",
     statement =
       Forall "UB" TClass (
         Forall "Leq" TClass (
-          Forall "supA" TClass (
+          Forall "A" TClass (
             Forall "x" TClass (
               let
                 fun dp u v = App (App (Const "DunaevPair", u), v)
+                val supA = App (App (Const "LatticeSup", Var "Leq"), Var "A")
                 val xUB = In (Var "x") (Var "UB")
                 val lub =
                   Forall "Z" TClass (
                     Impl (In (Var "Z") (Var "UB"))
-                         (In (dp (Var "supA") (Var "Z")) (Var "Leq")))
-                val supLeqX = In (dp (Var "supA") (Var "x")) (Var "Leq")
+                         (In (dp supA (Var "Z")) (Var "Leq")))
+                val supLeqX = In (dp supA (Var "x")) (Var "Leq")
               in
                 Impl (And xUB lub) supLeqX
               end)))),
     proofProgram =
       Lam ("UB", TClass,
         Lam ("Leq", TClass,
-          Lam ("supA", TClass,
+          Lam ("A", TClass,
             Lam ("x", TClass,
               let
                 fun dp u v = App (App (Const "DunaevPair", u), v)
+                val supA = App (App (Const "LatticeSup", Var "Leq"), Var "A")
                 val xUB = In (Var "x") (Var "UB")
                 val lub =
                   Forall "Z" TClass (
                     Impl (In (Var "Z") (Var "UB"))
-                         (In (dp (Var "supA") (Var "Z")) (Var "Leq")))
+                         (In (dp supA (Var "Z")) (Var "Leq")))
               in
                 Lam ("h", And xUB lub,
                   App (App (Snd (Var "h"), Var "x"), Fst (Var "h")))
@@ -4466,40 +4487,42 @@ struct
   }
 
   (* 162. Complete Lattice Infimum Greatest Lower Bound over Dunaev Pairs:
-          forall LB Leq infA x.
-            (x in LB /\ (forall Z. Z in LB -> [Z, infA]_D in Leq)) ->
-            [x, infA]_D in Leq *)
+          forall LB Leq A x.
+            (x in LB /\ (forall Z. Z in LB -> [Z, LatticeInf(Leq, A)]_D in Leq)) ->
+            [x, LatticeInf(Leq, A)]_D in Leq *)
   val thm_162_complete_lattice_infimum_greatest_lower_bound : TheoremRecord = {
     id = 162,
     name = "thm_complete_lattice_infimum_greatest_lower_bound",
     statement =
       Forall "LB" TClass (
         Forall "Leq" TClass (
-          Forall "infA" TClass (
+          Forall "A" TClass (
             Forall "x" TClass (
               let
                 fun dp u v = App (App (Const "DunaevPair", u), v)
+                val infA = App (App (Const "LatticeInf", Var "Leq"), Var "A")
                 val xLB = In (Var "x") (Var "LB")
                 val glb =
                   Forall "Z" TClass (
                     Impl (In (Var "Z") (Var "LB"))
-                         (In (dp (Var "Z") (Var "infA")) (Var "Leq")))
-                val xLeqInf = In (dp (Var "x") (Var "infA")) (Var "Leq")
+                         (In (dp (Var "Z") infA) (Var "Leq")))
+                val xLeqInf = In (dp (Var "x") infA) (Var "Leq")
               in
                 Impl (And xLB glb) xLeqInf
               end)))),
     proofProgram =
       Lam ("LB", TClass,
         Lam ("Leq", TClass,
-          Lam ("infA", TClass,
+          Lam ("A", TClass,
             Lam ("x", TClass,
               let
                 fun dp u v = App (App (Const "DunaevPair", u), v)
+                val infA = App (App (Const "LatticeInf", Var "Leq"), Var "A")
                 val xLB = In (Var "x") (Var "LB")
                 val glb =
                   Forall "Z" TClass (
                     Impl (In (Var "Z") (Var "LB"))
-                         (In (dp (Var "Z") (Var "infA")) (Var "Leq")))
+                         (In (dp (Var "Z") infA) (Var "Leq")))
               in
                 Lam ("h", And xLB glb,
                   App (App (Snd (Var "h"), Var "x"), Fst (Var "h")))
@@ -4507,43 +4530,45 @@ struct
   }
 
   (* 163. Monotone Operator Post-Fixed Point Closure over Dunaev Pairs:
-          forall Leq x fx ffx.
-            (([x, fx]_D in Leq -> [fx, ffx]_D in Leq) /\
-             (([x, fx]_D in Leq /\ [fx, ffx]_D in Leq) -> [x, ffx]_D in Leq)) ->
-            ([x, fx]_D in Leq -> [x, ffx]_D in Leq) *)
+          forall Leq F x.
+            (([x, ValOf(F, x)]_D in Leq -> [ValOf(F, x), ValOf(F, ValOf(F, x))]_D in Leq) /\
+             (([x, ValOf(F, x)]_D in Leq /\ [ValOf(F, x), ValOf(F, ValOf(F, x))]_D in Leq) -> [x, ValOf(F, ValOf(F, x))]_D in Leq)) ->
+            ([x, ValOf(F, x)]_D in Leq -> [x, ValOf(F, ValOf(F, x))]_D in Leq) *)
   val thm_163_monotone_operator_post_fixed_point_closure : TheoremRecord = {
     id = 163,
     name = "thm_monotone_operator_post_fixed_point_closure",
     statement =
       Forall "Leq" TClass (
-        Forall "x" TClass (
-          Forall "fx" TClass (
-            Forall "ffx" TClass (
-              let
-                fun dp u v = App (App (Const "DunaevPair", u), v)
-                val xfx = In (dp (Var "x") (Var "fx")) (Var "Leq")
-                val fxffx = In (dp (Var "fx") (Var "ffx")) (Var "Leq")
-                val xffx = In (dp (Var "x") (Var "ffx")) (Var "Leq")
-              in
-                Impl (And (Impl xfx fxffx) (Impl (And xfx fxffx) xffx))
-                     (Impl xfx xffx)
-              end)))),
+        Forall "F" TClass (
+          Forall "x" TClass (
+            let
+              fun dp u v = App (App (Const "DunaevPair", u), v)
+              val fx = App (App (Const "ValOf", Var "F"), Var "x")
+              val ffx = App (App (Const "ValOf", Var "F"), fx)
+              val xfx = In (dp (Var "x") fx) (Var "Leq")
+              val fxffx = In (dp fx ffx) (Var "Leq")
+              val xffx = In (dp (Var "x") ffx) (Var "Leq")
+            in
+              Impl (And (Impl xfx fxffx) (Impl (And xfx fxffx) xffx))
+                   (Impl xfx xffx)
+            end))),
     proofProgram =
       Lam ("Leq", TClass,
-        Lam ("x", TClass,
-          Lam ("fx", TClass,
-            Lam ("ffx", TClass,
-              let
-                fun dp u v = App (App (Const "DunaevPair", u), v)
-                val xfx = In (dp (Var "x") (Var "fx")) (Var "Leq")
-                val fxffx = In (dp (Var "fx") (Var "ffx")) (Var "Leq")
-                val xffx = In (dp (Var "x") (Var "ffx")) (Var "Leq")
-              in
-                Lam ("h", And (Impl xfx fxffx) (Impl (And xfx fxffx) xffx),
-                  Lam ("hxfx", xfx,
-                    App (Snd (Var "h"),
-                         Pair (Var "hxfx", App (Fst (Var "h"), Var "hxfx")))))
-              end))))
+        Lam ("F", TClass,
+          Lam ("x", TClass,
+            let
+              fun dp u v = App (App (Const "DunaevPair", u), v)
+              val fx = App (App (Const "ValOf", Var "F"), Var "x")
+              val ffx = App (App (Const "ValOf", Var "F"), fx)
+              val xfx = In (dp (Var "x") fx) (Var "Leq")
+              val fxffx = In (dp fx ffx) (Var "Leq")
+              val xffx = In (dp (Var "x") ffx) (Var "Leq")
+            in
+              Lam ("h", And (Impl xfx fxffx) (Impl (And xfx fxffx) xffx),
+                Lam ("hxfx", xfx,
+                  App (Snd (Var "h"),
+                       Pair (Var "hxfx", App (Fst (Var "h"), Var "hxfx")))))
+            end)))
   }
 
   (* 164. Well-Founded Inductive Heredity Step over Dunaev Pairs:
@@ -4586,46 +4611,46 @@ struct
   }
 
   (* 165. Dunaev Pair Equivalence Quotient Canonical Map Symmetry Step:
-          forall Eq ClX ClY x y.
-            (([x, y]_D in Eq -> (x in ClY /\ y in ClX)) /\ [x, y]_D in Eq) ->
-            (y in ClX /\ x in ClY) *)
+          forall Eq x y.
+            (([x, y]_D in Eq -> (x in EquivClass(Eq, y) /\ y in EquivClass(Eq, x))) /\ [x, y]_D in Eq) ->
+            (y in EquivClass(Eq, x) /\ x in EquivClass(Eq, y)) *)
   val thm_165_dunaev_pair_equivalence_quotient_canonical_map : TheoremRecord = {
     id = 165,
     name = "thm_dunaev_pair_equivalence_quotient_canonical_map",
     statement =
       Forall "Eq" TClass (
-        Forall "ClX" TClass (
-          Forall "ClY" TClass (
-            Forall "x" TClass (
-              Forall "y" TClass (
-                let
-                  fun dp u v = App (App (Const "DunaevPair", u), v)
-                  val xyEq = In (dp (Var "x") (Var "y")) (Var "Eq")
-                  val xClY = In (Var "x") (Var "ClY")
-                  val yClX = In (Var "y") (Var "ClX")
-                in
-                  Impl (And (Impl xyEq (And xClY yClX)) xyEq)
-                       (And yClX xClY)
-                end))))),
+        Forall "x" TClass (
+          Forall "y" TClass (
+            let
+              fun dp u v = App (App (Const "DunaevPair", u), v)
+              val clX = App (App (Const "EquivClass", Var "Eq"), Var "x")
+              val clY = App (App (Const "EquivClass", Var "Eq"), Var "y")
+              val xyEq = In (dp (Var "x") (Var "y")) (Var "Eq")
+              val xClY = In (Var "x") clY
+              val yClX = In (Var "y") clX
+            in
+              Impl (And (Impl xyEq (And xClY yClX)) xyEq)
+                   (And yClX xClY)
+            end))),
     proofProgram =
       Lam ("Eq", TClass,
-        Lam ("ClX", TClass,
-          Lam ("ClY", TClass,
-            Lam ("x", TClass,
-              Lam ("y", TClass,
+        Lam ("x", TClass,
+          Lam ("y", TClass,
+            let
+              fun dp u v = App (App (Const "DunaevPair", u), v)
+              val clX = App (App (Const "EquivClass", Var "Eq"), Var "x")
+              val clY = App (App (Const "EquivClass", Var "Eq"), Var "y")
+              val xyEq = In (dp (Var "x") (Var "y")) (Var "Eq")
+              val xClY = In (Var "x") clY
+              val yClX = In (Var "y") clX
+            in
+              Lam ("h", And (Impl xyEq (And xClY yClX)) xyEq,
                 let
-                  fun dp u v = App (App (Const "DunaevPair", u), v)
-                  val xyEq = In (dp (Var "x") (Var "y")) (Var "Eq")
-                  val xClY = In (Var "x") (Var "ClY")
-                  val yClX = In (Var "y") (Var "ClX")
+                  val hBoth = App (Fst (Var "h"), Snd (Var "h"))
                 in
-                  Lam ("h", And (Impl xyEq (And xClY yClX)) xyEq,
-                    let
-                      val hBoth = App (Fst (Var "h"), Snd (Var "h"))
-                    in
-                      Pair (Snd hBoth, Fst hBoth)
-                    end)
-                end)))))
+                  Pair (Snd hBoth, Fst hBoth)
+                end)
+            end)))
   }
 
   (* 166. Heyting Implication Internal Modus Ponens Step:

@@ -141,9 +141,85 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
            in false end)
           handle KernelDefinitions.KernelDefinitionError _ => true;
 
+        val rejects_russell_comprehension =
+          (let
+             val _ = KernelDefinitions.new_pred_definition {
+               name = "BadRussellPred",
+               params = [LVariable_id vx],
+               extra_bound = [LVariable_id vy],
+               lhs = fn [x] => EInject (HP (TpSymbol ("RussellPred", false, [EInject (HLO (VClass x))]))) | _ => Top,
+               rhs = fn [x] => (fn [lvy as LVariable_id vy_var] =>
+                 EInject (HP (TpNeg (EInject (HP (TpIn (
+                   x,
+                   EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
+                     lvy,
+                     EInject (HP (TpSymbol ("RussellPred", false, [EInject (HLO (VClass (EVar vy_var)))])))
+                   )))))
+                 ))))))) | _ => (fn _ => Top)
+             }
+           in false end)
+          handle KernelDefinitions.KernelDefinitionError _ => true;
+
+        val rejects_circular_class_in_tpsymbol =
+          (let
+             val bad_c = EInject (HC (CpSymbol ("BadCircClass", false, [])))
+             val _ = KernelDefinitions.new_class_definition {
+               name = "BadCircClassDef",
+               params = [],
+               extra_bound = [LVariable_id vx],
+               lhs = fn _ => bad_c,
+               rhs = fn _ => (fn [lvx] =>
+                 EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
+                   lvx,
+                   EInject (HP (TpSymbol ("SomePred", false, [EInject (HLO (VClass bad_c))])))
+                 ))))))
+             }
+           in false end)
+          handle KernelDefinitions.KernelDefinitionError _ => true;
+
+        val rejects_bare_var_class_lhs =
+          (let
+             val _ = KernelDefinitions.new_class_definition {
+               name = "BadBareVarLHS",
+               params = [LVariable_id vx],
+               extra_bound = [],
+               lhs = fn [x] => x | _ => eEmptySet,
+               rhs = fn _ => (fn _ => eEmptySet)
+             }
+           in false end)
+          handle KernelDefinitions.KernelDefinitionError _ => true;
+
+        val rejects_connective_pred_lhs =
+          (let
+             val _ = KernelDefinitions.new_pred_definition {
+               name = "BadConnectiveLHS",
+               params = [LVariable_id vx],
+               extra_bound = [],
+               lhs = fn [x] => Impl (Set x) (Set x) | _ => Top,
+               rhs = fn _ => (fn _ => Bot)
+             }
+           in false end)
+          handle KernelDefinitions.KernelDefinitionError _ => true;
+
+        val rejects_duplicate_symbol =
+          (let
+             val _ = KernelDefinitions.new_pred_definition {
+               name = "BadDuplicateLimitOrd",
+               params = [LVariable_id vA],
+               extra_bound = [],
+               lhs = fn [A] => EInject (HP (TpSymbol ("LimitOrd", false, [EInject (HLO (VClass A))]))) | _ => Top,
+               rhs = fn [A] => (fn _ => Set A) | _ => (fn _ => Top)
+             }
+           in false end)
+          handle KernelDefinitions.KernelDefinitionError _ => true;
+
         val _ = if rejects_unbound andalso rejects_circular andalso rejects_missing_lhs_param
+                   andalso rejects_russell_comprehension andalso rejects_circular_class_in_tpsymbol
+                   andalso rejects_bare_var_class_lhs andalso rejects_connective_pred_lhs
+                   andalso rejects_duplicate_symbol
                 then print "KERNEL_REJECTIONS_OK\\n"
                 else print "KERNEL_REJECTIONS_FAIL\\n";
+        val _ = print ("STEP0_STEP1_THM_COUNT=" ^ Int.toString (List.length all_universe_v_kappa_step0_step1_theorems) ^ "\\n");
         OS.Process.exit(OS.Process.success);
         """
         proc = subprocess.run(
@@ -159,6 +235,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
         self.assertIn("UNIV_STORE_COUNT=19", proc.stdout)
         self.assertIn("KERNEL_DEF_COUNT=79", proc.stdout)
         self.assertIn("KERNEL_REJECTIONS_OK", proc.stdout)
+        self.assertIn("STEP0_STEP1_THM_COUNT=24", proc.stdout)
         for expected_kdef in [
             "DefUniversalClass",
             "DefSubclass",

@@ -144,6 +144,10 @@ struct
              | _ => [])
       | EIf (p, a, b) =>
           free_vars_truth bound p @ free_vars_class bound a @ free_vars_class bound b
+      | ESubst (ct, EInject (HLO (VClass repl_c)), b) =>
+          free_vars_class bound repl_c @ free_vars_class (b :: bound) ct
+      | ESubst (ct, EInject (HLO (VTruth repl_f)), b) =>
+          free_vars_truth bound repl_f @ free_vars_class (b :: bound) ct
       | ESubst (ct, _, b) =>
           free_vars_class (b :: bound) ct
       | _ => []
@@ -196,11 +200,17 @@ struct
              | TpSymbol (_, _, vals) =>
                  List.concat
                    (List.map
-                      (fn EInject (HLO (VClass c)) => free_vars_class bound c | _ => [])
+                      (fn EInject (HLO (VClass c)) => free_vars_class bound c
+                        | EInject (HLO (VTruth p)) => free_vars_truth bound p
+                        | _ => [])
                       vals)
              | _ => [])
       | EIf (p, q, r) =>
           free_vars_truth bound p @ free_vars_truth bound q @ free_vars_truth bound r
+      | ESubst (p, EInject (HLO (VClass repl_c)), b) =>
+          free_vars_class bound repl_c @ free_vars_truth (b :: bound) p
+      | ESubst (p, EInject (HLO (VTruth repl_f)), b) =>
+          free_vars_truth bound repl_f @ free_vars_truth (b :: bound) p
       | ESubst (p, _, b) =>
           free_vars_truth (b :: bound) p
       | _ => []
@@ -254,11 +264,19 @@ struct
                    truth_contains_class target p orelse class_contains_class target a orelse class_contains_class target b
                | CpSymbol (_, _, vals) =>
                    List.exists
-                     (fn EInject (HLO (VClass c)) => class_contains_class target c | _ => false)
+                     (fn EInject (HLO (VClass c)) => class_contains_class target c
+                       | EInject (HLO (VTruth p)) => truth_contains_class target p
+                       | _ => false)
                      vals
                | _ => false)
         | EIf (p, a, b) =>
             truth_contains_class target p orelse class_contains_class target a orelse class_contains_class target b
+        | ESubst (ct, EInject (HLO (VClass repl_c)), _) =>
+            class_contains_class target repl_c orelse class_contains_class target ct
+        | ESubst (ct, EInject (HLO (VTruth repl_f)), _) =>
+            truth_contains_class target repl_f orelse class_contains_class target ct
+        | ESubst (ct, _, _) =>
+            class_contains_class target ct
         | _ => false
 
   and truth_contains_class (target: Class.Expression) (f: Truth.Expression) : bool =
@@ -298,7 +316,21 @@ struct
              | TpInjective a => class_contains_class target a
              | TpClassFunc a => class_contains_class target a
              | TpFunc a => class_contains_class target a
+             | TpSymbol (_, _, vals) =>
+                 List.exists
+                   (fn EInject (HLO (VClass c)) => class_contains_class target c
+                     | EInject (HLO (VTruth p)) => truth_contains_class target p
+                     | _ => false)
+                   vals
              | _ => false)
+      | EIf (p, q, r) =>
+          truth_contains_class target p orelse truth_contains_class target q orelse truth_contains_class target r
+      | ESubst (p, EInject (HLO (VClass repl_c)), _) =>
+          class_contains_class target repl_c orelse truth_contains_class target p
+      | ESubst (p, EInject (HLO (VTruth repl_f)), _) =>
+          truth_contains_class target repl_f orelse truth_contains_class target p
+      | ESubst (p, _, _) =>
+          truth_contains_class target p
       | _ => false
 
   fun same_pred_head (lhs_sample: Truth.Expression) (f: Truth.Expression) : bool =
@@ -331,7 +363,49 @@ struct
              | _ => lhs_sample = f)
       | _ => lhs_sample = f
 
-  fun truth_contains_pred_head (lhs_sample: Truth.Expression) (f: Truth.Expression) : bool =
+  fun class_contains_pred_head (lhs_sample: Truth.Expression) (t: Class.Expression) : bool =
+    case t of
+        EInject (HC hc) =>
+          (case hc of
+               CpKappa (Fm_LBound_id (LBound_id (_, phi))) => truth_contains_pred_head lhs_sample phi
+             | CpEps (Fm_LBound_id (LBound_id (_, phi))) => truth_contains_pred_head lhs_sample phi
+             | CpIota (Fm_LBound_id (LBound_id (_, phi))) => truth_contains_pred_head lhs_sample phi
+             | CpSingleton a => class_contains_pred_head lhs_sample a
+             | CpDom a => class_contains_pred_head lhs_sample a
+             | CpPower a => class_contains_pred_head lhs_sample a
+             | CpUnion a => class_contains_pred_head lhs_sample a
+             | CpInter a => class_contains_pred_head lhs_sample a
+             | CpCard a => class_contains_pred_head lhs_sample a
+             | CpImage (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
+             | CpUPair (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
+             | CpOPair (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
+             | CpValOf (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
+             | CpBinUnion (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
+             | CpBinInter (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
+             | CpIf (p, a, b) =>
+                 truth_contains_pred_head lhs_sample p orelse
+                 class_contains_pred_head lhs_sample a orelse
+                 class_contains_pred_head lhs_sample b
+             | CpSymbol (_, _, vals) =>
+                 List.exists
+                   (fn EInject (HLO (VClass c)) => class_contains_pred_head lhs_sample c
+                     | EInject (HLO (VTruth p)) => truth_contains_pred_head lhs_sample p
+                     | _ => false)
+                   vals
+             | _ => false)
+      | EIf (p, a, b) =>
+          truth_contains_pred_head lhs_sample p orelse
+          class_contains_pred_head lhs_sample a orelse
+          class_contains_pred_head lhs_sample b
+      | ESubst (ct, EInject (HLO (VClass repl_c)), _) =>
+          class_contains_pred_head lhs_sample repl_c orelse class_contains_pred_head lhs_sample ct
+      | ESubst (ct, EInject (HLO (VTruth repl_f)), _) =>
+          truth_contains_pred_head lhs_sample repl_f orelse class_contains_pred_head lhs_sample ct
+      | ESubst (ct, _, _) =>
+          class_contains_pred_head lhs_sample ct
+      | _ => false
+
+  and truth_contains_pred_head (lhs_sample: Truth.Expression) (f: Truth.Expression) : bool =
     if same_pred_head lhs_sample f then true
     else
       case f of
@@ -346,8 +420,238 @@ struct
                | TpExis (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_pred_head lhs_sample p
                | TpUniq (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_pred_head lhs_sample p
                | TpExisUniq (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_pred_head lhs_sample p
+               | TpEq (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
+               | TpIn (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
+               | TpSub (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
+               | TpLess (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
+               | TpLessEq (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
+               | TpSet a => class_contains_pred_head lhs_sample a
+               | TpProper a => class_contains_pred_head lhs_sample a
+               | TpUniverse a => class_contains_pred_head lhs_sample a
+               | TpTrans a => class_contains_pred_head lhs_sample a
+               | TpHereditary a => class_contains_pred_head lhs_sample a
+               | TpPowerful a => class_contains_pred_head lhs_sample a
+               | TpPairful a => class_contains_pred_head lhs_sample a
+               | TpTight a => class_contains_pred_head lhs_sample a
+               | TpInd a => class_contains_pred_head lhs_sample a
+               | TpOrd a => class_contains_pred_head lhs_sample a
+               | TpCard a => class_contains_pred_head lhs_sample a
+               | TpSingleton a => class_contains_pred_head lhs_sample a
+               | TpFlat a => class_contains_pred_head lhs_sample a
+               | TpConcentrated a => class_contains_pred_head lhs_sample a
+               | TpFamily a => class_contains_pred_head lhs_sample a
+               | TpSetValued a => class_contains_pred_head lhs_sample a
+               | TpInjective a => class_contains_pred_head lhs_sample a
+               | TpClassFunc a => class_contains_pred_head lhs_sample a
+               | TpFunc a => class_contains_pred_head lhs_sample a
+               | TpSymbol (_, _, vals) =>
+                   List.exists
+                     (fn EInject (HLO (VClass c)) => class_contains_pred_head lhs_sample c
+                       | EInject (HLO (VTruth p)) => truth_contains_pred_head lhs_sample p
+                       | _ => false)
+                     vals
                | _ => false)
+        | EIf (p, q, r) =>
+            truth_contains_pred_head lhs_sample p orelse
+            truth_contains_pred_head lhs_sample q orelse
+            truth_contains_pred_head lhs_sample r
+        | ESubst (p, EInject (HLO (VClass repl_c)), _) =>
+            class_contains_pred_head lhs_sample repl_c orelse truth_contains_pred_head lhs_sample p
+        | ESubst (p, EInject (HLO (VTruth repl_f)), _) =>
+            truth_contains_pred_head lhs_sample repl_f orelse truth_contains_pred_head lhs_sample p
+        | ESubst (p, _, _) =>
+            truth_contains_pred_head lhs_sample p
         | _ => false
+
+  fun is_bare_var_class (EVar _) : bool = true
+    | is_bare_var_class _ = false
+
+  fun all_bare_vars_class (ts: Class.Expression list) : bool =
+    List.all is_bare_var_class ts
+
+  fun all_lo_bare_vars (vals: Large.Obj.Expression list) : bool =
+    List.all (fn EInject (HLO (VClass (EVar _))) => true | _ => false) vals
+
+  fun is_user_pred_symbol_registered (sym: string) : bool =
+    List.exists
+      (fn (_, c) =>
+         case #kind c of
+             PredDef {params, lhs, ...} =>
+               let
+                 val p_terms = List.map (fn LVariable_id v => CEVar v) params
+               in
+                 case lhs p_terms of
+                     EInject (HP (TpSymbol (s, _, _))) => s = sym
+                   | _ => false
+               end
+           | _ => false)
+      (!registry)
+
+  fun is_user_class_symbol_registered (sym: string) : bool =
+    List.exists
+      (fn (_, c) =>
+         case #kind c of
+             ClassDef {params, lhs, ...} =>
+               let
+                 val p_terms = List.map (fn LVariable_id v => CEVar v) params
+               in
+                 case lhs p_terms of
+                     EInject (HC (CpSymbol (s, _, _))) => s = sym
+                   | _ => false
+               end
+           | MembershipClassDef {params, lhs_class, ...} =>
+               let
+                 val p_terms = List.map (fn LVariable_id v => CEVar v) params
+               in
+                 case lhs_class p_terms of
+                     EInject (HC (CpSymbol (s, _, _))) => s = sym
+                   | _ => false
+               end
+           | _ => false)
+      (!registry)
+
+  fun validate_pred_lhs_head (name: string) (lhs_expr: Truth.Expression) : unit =
+    case lhs_expr of
+        EInject (HP hp) =>
+          (case hp of
+               TpSet a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
+             | TpProper a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
+             | TpUniverse a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
+             | TpTrans a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
+             | TpHereditary a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
+             | TpPowerful a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
+             | TpPairful a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
+             | TpTight a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
+             | TpInd a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
+             | TpOrd a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
+             | TpCard a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
+             | TpSingleton a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
+             | TpFlat a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
+             | TpConcentrated a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
+             | TpFamily a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
+             | TpSetValued a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
+             | TpInjective a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
+             | TpClassFunc a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
+             | TpFunc a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
+             | TpEq (a, b) =>
+                 if all_bare_vars_class [a, b] then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS arguments must be variables.")
+             | TpSub (a, b) =>
+                 if all_bare_vars_class [a, b] then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS arguments must be variables.")
+             | TpLess (a, b) =>
+                 if all_bare_vars_class [a, b] then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS arguments must be variables.")
+             | TpLessEq (a, b) =>
+                 if all_bare_vars_class [a, b] then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS arguments must be variables.")
+             | TpSymbol (sym, _, vals) =>
+                 if String.size sym = 0 then
+                   raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' has empty symbol name.")
+                 else if is_user_pred_symbol_registered sym then
+                   raise KernelDefinitionError ("Predicate symbol '" ^ sym ^ "' is already defined.")
+                 else if all_lo_bare_vars vals then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS arguments must be variables.")
+             | _ =>
+                 raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS must be a definable predicate head, not a logical connective or primitive membership.")
+          )
+      | _ =>
+          raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS must be an atomic predicate head.")
+
+  fun validate_class_lhs_head (name: string) (lhs_expr: Class.Expression) : unit =
+    case lhs_expr of
+        EInject (HC hc) =>
+          (case hc of
+               CpEmptySet => ()
+             | CpSets => ()
+             | CpOn => ()
+             | CpOmega => ()
+             | CpPower a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Class definition '" ^ name ^ "' LHS argument must be a variable.")
+             | CpDom a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Class definition '" ^ name ^ "' LHS argument must be a variable.")
+             | CpSingleton a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Class definition '" ^ name ^ "' LHS argument must be a variable.")
+             | CpUnion a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Class definition '" ^ name ^ "' LHS argument must be a variable.")
+             | CpInter a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Class definition '" ^ name ^ "' LHS argument must be a variable.")
+             | CpCard a =>
+                 if is_bare_var_class a then ()
+                 else raise KernelDefinitionError ("Class definition '" ^ name ^ "' LHS argument must be a variable.")
+             | CpImage (a, b) =>
+                 if all_bare_vars_class [a, b] then ()
+                 else raise KernelDefinitionError ("Class definition '" ^ name ^ "' LHS arguments must be variables.")
+             | CpUPair (a, b) =>
+                 if all_bare_vars_class [a, b] then ()
+                 else raise KernelDefinitionError ("Class definition '" ^ name ^ "' LHS arguments must be variables.")
+             | CpOPair (a, b) =>
+                 if all_bare_vars_class [a, b] then ()
+                 else raise KernelDefinitionError ("Class definition '" ^ name ^ "' LHS arguments must be variables.")
+             | CpValOf (a, b) =>
+                 if all_bare_vars_class [a, b] then ()
+                 else raise KernelDefinitionError ("Class definition '" ^ name ^ "' LHS arguments must be variables.")
+             | CpBinInter (a, b) =>
+                 if all_bare_vars_class [a, b] then ()
+                 else raise KernelDefinitionError ("Class definition '" ^ name ^ "' LHS arguments must be variables.")
+             | CpBinUnion (a, b) =>
+                 if all_bare_vars_class [a, b] then ()
+                 else raise KernelDefinitionError ("Class definition '" ^ name ^ "' LHS arguments must be variables.")
+             | CpSymbol (sym, _, vals) =>
+                 if String.size sym = 0 then
+                   raise KernelDefinitionError ("Class definition '" ^ name ^ "' has empty symbol name.")
+                 else if is_user_class_symbol_registered sym then
+                   raise KernelDefinitionError ("Class symbol '" ^ sym ^ "' is already defined.")
+                 else if all_lo_bare_vars vals then ()
+                 else raise KernelDefinitionError ("Class definition '" ^ name ^ "' LHS arguments must be variables.")
+             | _ =>
+                 raise KernelDefinitionError ("Class definition '" ^ name ^ "' LHS must be a class constant/operator head, not a binder or conditional.")
+          )
+      | _ =>
+          raise KernelDefinitionError ("Class definition '" ^ name ^ "' LHS must be a class constant/operator head, not a bare variable.")
 
   fun lookup_raw (name: string) : def_cert option =
     case List.find (fn (nm, _) => nm = name) (!registry) of
@@ -390,6 +694,7 @@ struct
       val param_vars = List.map lvar_to_var params
       val param_terms = List.map (fn v => CEVar v) param_vars
       val lhs_expr = lhs param_terms
+      val _ = validate_pred_lhs_head name lhs_expr
       val rhs_expr = rhs param_terms extra_bound
       val lhs_fvs = dedup_vars (free_vars_truth [] lhs_expr)
       val rhs_fvs = dedup_vars (free_vars_truth [] rhs_expr)
@@ -413,6 +718,7 @@ struct
       val param_vars = List.map lvar_to_var params
       val param_terms = List.map (fn v => CEVar v) param_vars
       val lhs_expr = lhs param_terms
+      val _ = validate_class_lhs_head name lhs_expr
       val rhs_expr = rhs param_terms extra_bound
       val lhs_fvs = dedup_vars (free_vars_class [] lhs_expr)
       val rhs_fvs = dedup_vars (free_vars_class [] rhs_expr)
@@ -438,6 +744,7 @@ struct
       val param_terms = List.map (fn v => CEVar v) param_vars
       val elem_term = CEVar elem_v
       val lhs_c = lhs_class param_terms
+      val _ = validate_class_lhs_head name lhs_c
       val rhs_expr = rhs param_terms elem_term extra_bound
       val lhs_fvs = dedup_vars (free_vars_class [] lhs_c)
       val rhs_fvs = dedup_vars (free_vars_truth [] rhs_expr)
