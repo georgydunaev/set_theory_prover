@@ -243,6 +243,14 @@ val word_symbols : (string * string * string * string) list = [
   ("Ind",            "symbols/ind-pred.html", "Is successor-inductive (Peano-inductive) unary predicate symbol (Constructor: HP (TpInd ...))", "\\mathrm{Ind}"),
   ("Card",           "symbols/card-pred.html", "Is a cardinal unary predicate symbol (Constructor: HP (TpCard ...))", "\\mathrm{Card}"),
   ("universe",       "symbols/universe-pred.html", "Is a Grothendieck/Tarski universe unary predicate symbol (Constructor: HP (TpUniverse ...))", "\\mathsf{universe}"),
+  ("LimitOrd",       "manual.html#DefLimitOrdinal", "Is a nonzero limit ordinal unary predicate symbol (Constructor: HP (TpSymbol (\"LimitOrd\", ...)))", "\\mathrm{LimitOrd}"),
+  ("IndexedUnionClosed", "manual.html#DefIndexedUnionClosed", "Indexed-union closure unary predicate symbol (Constructor: HP (TpSymbol (\"IndexedUnionClosed\", ...)))", "\\mathrm{IndexedUnionClosed}"),
+  ("VStageLaws",     "manual.html#DefVonNeumannStageLaws", "Von Neumann cumulative hierarchy recursion laws predicate symbol (Constructor: HP (TpSymbol (\"VStageLaws\", ...)))", "\\mathrm{VStageLaws}"),
+  ("VStageGraph",    "manual.html#DefVonNeumannStageGraph", "Canonical von Neumann cumulative hierarchy graph constant (Constructor: HC (CpSymbol (\"VStageGraph\", ...)))", "\\mathrm{VStageGraph}"),
+  ("SetRankLaws",    "manual.html#DefSetRankLaws", "Mirimanoff-von Neumann set rank recursion laws binary predicate symbol (Constructor: HP (TpSymbol (\"SetRankLaws\", ...)))", "\\mathrm{SetRankLaws}"),
+  ("SetRankGraph",   "manual.html#DefSetRankGraph", "Canonical Mirimanoff-von Neumann set rank graph constant (Constructor: HC (CpSymbol (\"SetRankGraph\", ...)))", "\\mathrm{SetRankGraph}"),
+  ("I",              "symbols/variables.html", "Class variable I (index set)", "I"),
+  ("R",              "symbols/variables.html", "Class variable R (rank operator graph or relation)", "R"),
   ("eval",           "symbols/eval.html", "Metatheoretic formula valuation / truth evaluation (eval)", "\\mathsf{eval}"),
   ("let",            "symbols/substitution-let.html", "Explicit local substitution binder (Constructor: ESubst / HSubst)", "\\mathbf{let}"),
   ("in",             "symbols/substitution-let.html", "Explicit local substitution scope (Constructor: ESubst / HSubst)", "\\mathbf{in}"),
@@ -2054,6 +2062,18 @@ fun lookup_entry_source_line (ename: string) : int =
     | "DefDunaevOrderedPair" => 870
     | "ThmDunaevFirstProjection" => 880
     | "ThmDunaevSecondProjection" => 890
+    | "DefLimitOrdinal" => 900
+    | "DefIndexedUnionClosed" => 910
+    | "DefVonNeumannStageLaws" => 920
+    | "DefVonNeumannStageGraph" => 930
+    | "DefSetRankLaws" => 940
+    | "DefSetRankGraph" => 950
+    | "ThmUniverseInterOnIsOrdinal" => 960
+    | "ThmUniverseUnionClosedFromIndexedUnion" => 970
+    | "ThmUniverseInterOnIsLimitOrdinal" => 980
+    | "ThmVonNeumannStageSubUniverse" => 990
+    | "ThmUniverseSubVonNeumannStage" => 1000
+    | "ThmUniverseEqVonNeumannStageInterOn" => 1010
     | "DefMetaInstantiation" => 1350
     | "DefMetaGeneralisation" => 1362
     | "DefMetaConecessitation" => 1376
@@ -2254,6 +2274,18 @@ fun lookup_prf_constructor (ename: string) : string =
     | "DefDunaevOrderedPair"         => "CpOPair (A, B)"
     | "ThmDunaevFirstProjection"     => "CpPr1 (p)"
     | "ThmDunaevSecondProjection"    => "CpPr2 (p)"
+    | "DefLimitOrdinal"              => "PKernelDef_prf (def_limit_ord_cert, [A, B])"
+    | "DefIndexedUnionClosed"        => "PKernelDef_prf (def_indexed_union_closed_cert, [U, I, f])"
+    | "DefVonNeumannStageLaws"       => "PKernelDef_prf (def_v_stage_laws_cert, [V, A, B, Y])"
+    | "DefVonNeumannStageGraph"      => "PKernelDef_prf (def_v_stage_graph_cert, [V])"
+    | "DefSetRankLaws"               => "PKernelDef_prf (def_rank_laws_cert, [R, V, x, y, z])"
+    | "DefSetRankGraph"              => "PKernelDef_prf (def_rank_graph_cert, [R])"
+    | "ThmUniverseInterOnIsOrdinal"  => "thm_step0_universe_inter_on_is_ordinal (PForaR_prf / POrdDef_prf / PBinInterDef_prf)"
+    | "ThmUniverseUnionClosedFromIndexedUnion" => "thm_step1a_union_closed_from_indexed_union (PForaR_prf / PKernelDef_prf / PImageDef_prf)"
+    | "ThmUniverseInterOnIsLimitOrdinal" => "thm_step1c_kappa_is_limit_ord (PForaR_prf / PKernelDef_prf / PEpsIndAx_prf / PPairfulDef_prf)"
+    | "ThmVonNeumannStageSubUniverse" => "thm_step2_v_kappa_sub_u (PForaR_prf / PEpsIndAx_prf / PPowerfulDef_prf / PSubDef_prf)"
+    | "ThmUniverseSubVonNeumannStage" => "thm_step3_u_sub_v_kappa (PForaR_prf / PEpsIndAx_prf / PKernelDef_prf / PSubDef_prf)"
+    | "ThmUniverseEqVonNeumannStageInterOn" => "thm_universe_eq_canonical_v_inter_on (PForaR_prf / PEqDef_prf / PAndR_prf)"
     | "DefMetaInstantiation"         => "PMetaInst_prf (\206\147, x, T, t, \207\134, PForaL_prf (\207\134, t, x, p))"
     | "DefMetaGeneralisation"        => "PMetaGen_prf (\206\147, x, x', T, PForaR_prf (\206\147, x, x', T, p))"
     | "DefMetaConecessitation"       => "PMetaConec_prf (\206\147, \207\134, PCredo_prf (p))"

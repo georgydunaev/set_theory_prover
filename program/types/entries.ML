@@ -897,6 +897,126 @@ fun dunaev_pr2_thm_entry () : Entry =
 };
 
 
+fun limit_ord_def_entry () : Entry =
+{
+  field_title       = "Nonzero limit ordinal predicate",
+  field_yty         = YDef,
+  field_data        = DFm (limit_ord_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (DefLimitOrd, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): a class A is a nonzero limit ordinal (LimitOrd(A)) iff A is an ordinal, A is non-empty, and for every B in A, the von Neumann successor B u {B} also belongs to A.",
+  field_cmd         = Unit_id
+};
+
+
+fun indexed_union_closed_def_entry () : Entry =
+{
+  field_title       = "Indexed-union closure predicate",
+  field_yty         = YDef,
+  field_data        = DFm (indexed_union_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (DefIndexedUnionClosed, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): a class U is closed under indexed unions (IndexedUnionClosed(U)) iff for every index set I in U and every class-function f with I c Dom(f) and relational image f[I] c U, the union U(f[I]) belongs to U.",
+  field_cmd         = Unit_id
+};
+
+
+fun v_stage_laws_def_entry () : Entry =
+{
+  field_title       = "Von Neumann cumulative hierarchy recursion laws",
+  field_yty         = YDef,
+  field_data        = DFm (v_stage_laws_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (DefVonNeumannStageLaws, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): VStageLaws(V) characterizes the transfinite recursion equations for the von Neumann cumulative hierarchy stages valOf(V, A) across base stage 0, successor ordinals A u {A}, and limit ordinals, together with the three-way ordinal classification (zero, successor, or limit).",
+  field_cmd         = Unit_id
+};
+
+
+fun v_stage_graph_def_entry () : Entry =
+{
+  field_title       = "Canonical von Neumann cumulative hierarchy graph",
+  field_yty         = YDef,
+  field_data        = DFm (v_stage_graph_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (DefVonNeumannStageGraph, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): VStageGraph is the intersection of all class graphs satisfying VStageLaws(V).",
+  field_cmd         = Unit_id
+};
+
+
+fun set_rank_laws_def_entry () : Entry =
+{
+  field_title       = "Mirimanoff-von Neumann set rank recursion laws",
+  field_yty         = YDef,
+  field_data        = DFm (set_rank_laws_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (DefSetRankLaws, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): SetRankLaws(R, V) characterizes the set rank operator valOf(R, x) and its cumulative-stage bounding law x in valOf(V, valOf(R, x) u {valOf(R, x)}) for every set x.",
+  field_cmd         = Unit_id
+};
+
+
+fun set_rank_graph_def_entry () : Entry =
+{
+  field_title       = "Canonical Mirimanoff-von Neumann set rank graph",
+  field_yty         = YDef,
+  field_data        = DFm (set_rank_graph_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (DefSetRankGraph, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): SetRankGraph is the intersection of all class graphs R satisfying SetRankLaws(R, VStageGraph).",
+  field_cmd         = Unit_id
+};
+
+
+fun universe_inter_on_ord_thm_entry () : Entry =
+{
+  field_title       = "Step 0 of U = V_(U n On): the ordinal trace U n On of a universe is an ordinal, and the empty set belongs to any non-empty universe",
+  field_yty         = YThm,
+  field_data        = DFm (step0_universe_inter_on_ord_thm_entry_fm),
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_step0_universe_inter_on_is_ordinal and thm_step0_universe_emptyset_in_u : Thm, verified by Thm.checkPipeline and Thm.slow_check): if U is a universe, then U is transitive and On is an ordinal, so their binary intersection kappa = U n On is a transitive class of ordinals and hence an ordinal; moreover by Regularity (Foundation), if U is non-empty then the empty set belongs to U.",
+  field_cmd         = Unit_id
+};
+
+
+fun universe_union_closed_from_indexed_union_thm_entry () : Entry =
+{
+  field_title       = "Step 1a of U = V_(U n On): a transitive class closed under indexed unions is closed under unary union",
+  field_yty         = YThm,
+  field_data        = DFm (step1a_union_closed_from_indexed_union_thm_entry_fm),
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_step1a_union_closed_from_indexed_union : Thm, verified by Thm.checkPipeline and Thm.slow_check): instantiating IndexedUnionClosed(U) with I = x in U and the universal diagonal identity class-function id_V yields id_V[x] = x c U and hence U(x) in U.",
+  field_cmd         = Unit_id
+};
+
+
+fun universe_inter_on_is_limit_ord_thm_entry () : Entry =
+{
+  field_title       = "Step 1c of U = V_(U n On): the ordinal trace U n On of an union-closed universe is a nonzero limit ordinal",
+  field_yty         = YThm,
+  field_data        = DFm (step1c_kappa_is_limit_ord_thm_entry_fm),
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_step1c_kappa_is_limit_ord : Thm, verified by Thm.checkPipeline and Thm.slow_check): for any universe U closed under unary union, kappa = U n On is an ordinal, contains 0 (since omega in U is non-empty and Foundation yields 0 in U), and is closed under ordinal successor B |-> B u {B} = U({B, {B}}) by pairing and union closure; therefore LimitOrd(U n On) holds.",
+  field_cmd         = Unit_id
+};
+
+
+fun v_stage_sub_universe_thm_entry () : Entry =
+{
+  field_title       = "Step 2 of U = V_(U n On): the cumulative stage V_(U n On) is a subclass of U",
+  field_yty         = YThm,
+  field_data        = DFm (step2_v_kappa_sub_u_thm_entry_fm),
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_step2_v_kappa_sub_u : Thm, verified by Thm.checkPipeline and Thm.slow_check): proved by transfinite epsilon-induction (AxmRegularity) on A in kappa = U n On using the base stage V_0 = 0 in U, power-set closure V_(B u {B}) = P(V_B) in U, and indexed-union closure at limit ordinals, concluding V_A in U for all A in kappa and hence V_kappa = U_{A in kappa} V_A c U by transitivity of U.",
+  field_cmd         = Unit_id
+};
+
+
+fun universe_sub_v_stage_thm_entry () : Entry =
+{
+  field_title       = "Step 3 of U = V_(U n On): every universe U is a subclass of V_(U n On)",
+  field_yty         = YThm,
+  field_data        = DFm (step3_u_sub_v_kappa_thm_entry_fm),
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_step3_u_sub_v_kappa : Thm, verified by Thm.checkPipeline and Thm.slow_check): proved by transfinite epsilon-induction (AxmRegularity) on x in U showing rank(x) = U_{y in x} (rank(y) u {rank(y)}) in U via indexed-union closure, whence rank(x) in U n On = kappa, rank(x) + 1 in kappa by limit closure, and x in V_(rank(x) + 1) c V_kappa.",
+  field_cmd         = Unit_id
+};
+
+
+fun universe_eq_v_stage_inter_on_thm_entry () : Entry =
+{
+  field_title       = "Conclusion: if U is a universe, then U = V_(U n On)",
+  field_yty         = YThm,
+  field_data        = DFm (universe_eq_canonical_v_inter_on_thm_entry_fm),
+  field_opt_comment = SOME "Complete machine-checked MKTD1-system formalization (thm_universe_eq_canonical_v_inter_on and thm_universe_eq_v_inter_on : Thm, verified by Thm.checkPipeline and Thm.slow_check across 45 constituent lemmas with zero PCheat_prf): combining Step 2 (V_(U n On) c U) and Step 3 (U c V_(U n On)) via class equality antisymmetry yields U = valOf(VStageGraph, U n On).",
+  field_cmd         = Unit_id
+};
+
+
 fun kuratowsky_opair_def_entry () : Entry =
 {
   field_title       = (
@@ -1577,6 +1697,18 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("DefDunaevOrderedPair",         dunaev_opair_def_entry),
   ("ThmDunaevFirstProjection",     dunaev_pr1_thm_entry),
   ("ThmDunaevSecondProjection",    dunaev_pr2_thm_entry),
+  ("DefLimitOrdinal",              limit_ord_def_entry),
+  ("DefIndexedUnionClosed",        indexed_union_closed_def_entry),
+  ("DefVonNeumannStageLaws",       v_stage_laws_def_entry),
+  ("DefVonNeumannStageGraph",      v_stage_graph_def_entry),
+  ("DefSetRankLaws",               set_rank_laws_def_entry),
+  ("DefSetRankGraph",              set_rank_graph_def_entry),
+  ("ThmUniverseInterOnIsOrdinal",  universe_inter_on_ord_thm_entry),
+  ("ThmUniverseUnionClosedFromIndexedUnion", universe_union_closed_from_indexed_union_thm_entry),
+  ("ThmUniverseInterOnIsLimitOrdinal", universe_inter_on_is_limit_ord_thm_entry),
+  ("ThmVonNeumannStageSubUniverse", v_stage_sub_universe_thm_entry),
+  ("ThmUniverseSubVonNeumannStage", universe_sub_v_stage_thm_entry),
+  ("ThmUniverseEqVonNeumannStageInterOn", universe_eq_v_stage_inter_on_thm_entry),
 
   (* Section 4: Metalogical Laws *)
   ("DefMetaInstantiation",         instantiation_def_entry),

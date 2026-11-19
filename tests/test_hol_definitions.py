@@ -220,6 +220,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
                 then print "KERNEL_REJECTIONS_OK\\n"
                 else print "KERNEL_REJECTIONS_FAIL\\n";
         val _ = print ("STEP0_STEP1_THM_COUNT=" ^ Int.toString (List.length all_universe_v_kappa_step0_step1_theorems) ^ "\\n");
+        val _ = print ("ALL_UNIVERSE_V_KAPPA_THM_COUNT=" ^ Int.toString (List.length all_universe_v_kappa_theorems) ^ "\\n");
         OS.Process.exit(OS.Process.success);
         """
         proc = subprocess.run(
@@ -228,14 +229,15 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             cwd=PROGRAM_DIR,
             text=True,
             capture_output=True,
-            timeout=45,
+            timeout=60,
         )
         self.assertEqual(proc.returncode, 0, f"Poly/ML failed: {proc.stderr}")
         self.assertIn("HOL_UNIV_OK", proc.stdout)
         self.assertIn("UNIV_STORE_COUNT=19", proc.stdout)
-        self.assertIn("KERNEL_DEF_COUNT=79", proc.stdout)
+        self.assertIn("KERNEL_DEF_COUNT=84", proc.stdout)
         self.assertIn("KERNEL_REJECTIONS_OK", proc.stdout)
-        self.assertIn("STEP0_STEP1_THM_COUNT=24", proc.stdout)
+        self.assertIn("STEP0_STEP1_THM_COUNT=45", proc.stdout)
+        self.assertIn("ALL_UNIVERSE_V_KAPPA_THM_COUNT=45", proc.stdout)
         for expected_kdef in [
             "DefUniversalClass",
             "DefSubclass",
@@ -297,6 +299,12 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             "DefInjective",
             "DefFunction",
             "DefSetValued",
+            "DefLimitOrd",
+            "DefIndexedUnionClosed",
+            "DefVonNeumannStageLaws",
+            "DefVonNeumannStageGraph",
+            "DefSetRankLaws",
+            "DefSetRankGraph",
         ]:
             self.assertIn(f"KDEF:{expected_kdef}", proc.stdout)
 

@@ -140,6 +140,39 @@ val word_symbols : (string * string * string * string) list = [
   ("succ",           "symbols/omega-const.html", "Peano successor operator (succ)", "\\mathsf{succ}"),
   ("nat_rec",        "symbols/omega-const.html", "Peano natural number recursor (nat_rec)", "\\mathsf{nat\\_rec}"),
   ("CardOf",         "symbols/card-op.html", "Cardinality assignment operator (CardOf, AST constructor: CpCard)", "\\mathsf{CardOf}"),
+  ("ValOf",          "symbols/val-of-op.html", "Function evaluation operator Val(F, X) (ValOf, AST constructor: CpVal)", "\\mathrm{Val}"),
+  ("SymDiff",        "symbols/binunion-op.html", "Symmetric difference operator A \\triangle B (SymDiff)", "\\mathrm{SymDiff}"),
+  ("CoprodTag0",     "symbols/numeral-0.html", "Canonical left coproduct tag constant 0 (CoprodTag0)", "\\mathsf{CoprodTag0}"),
+  ("CoprodTag1",     "symbols/numeral-1.html", "Canonical right coproduct tag constant 1 (CoprodTag1)", "\\mathsf{CoprodTag1}"),
+  ("TrueVal",        "symbols/top-const.html", "Subobject classifier truth value constant (TrueVal)", "\\mathsf{TrueVal}"),
+  ("IdMor",          "symbols/id-op.html", "Identity morphism operator id_A (IdMor)", "\\mathrm{IdMor}"),
+  ("CompMorOp",      "symbols/comp-op.html", "Morphism composition operator g \\circ f (CompMorOp)", "\\mathrm{CompMorOp}"),
+  ("ExpEval",        "symbols/val-of-op.html", "Exponential evaluation operator ev(f, x) (ExpEval)", "\\mathrm{ExpEval}"),
+  ("CurryOp",        "symbols/lambda-binder.html", "Exponential transpose / currying operator (CurryOp)", "\\mathrm{CurryOp}"),
+  ("UncurryOp",      "symbols/val-of-op.html", "Exponential uncurrying / evaluation transpose operator (UncurryOp)", "\\mathrm{UncurryOp}"),
+  ("MonadT",         "symbols/func-pred.html", "Monad endofunctor operator T(X) (MonadT)", "\\mathrm{MonadT}"),
+  ("MonadEta",       "symbols/func-pred.html", "Monad unit natural transformation operator \\eta(X) (MonadEta)", "\\mathrm{MonadEta}"),
+  ("MonadMu",        "symbols/func-pred.html", "Monad multiplication natural transformation operator \\mu(X) (MonadMu)", "\\mathrm{MonadMu}"),
+  ("YonedaMap",      "symbols/func-pred.html", "Yoneda embedding / representation operator \\mathcal{Y}(u) (YonedaMap)", "\\mathrm{YonedaMap}"),
+  ("BraidMor",       "symbols/comp-op.html", "Symmetric monoidal braiding morphism operator \\beta_{A,B} (BraidMor)", "\\mathrm{BraidMor}"),
+  ("AssocMorL",      "symbols/comp-op.html", "Monoidal associator left-path operator (AssocMorL)", "\\mathrm{AssocMorL}"),
+  ("AssocMorR",      "symbols/comp-op.html", "Monoidal associator right-path operator (AssocMorR)", "\\mathrm{AssocMorR}"),
+  ("DayFactor",      "symbols/func-pred.html", "Day convolution universal coend factorization operator (DayFactor)", "\\mathrm{DayFactor}"),
+  ("EndFactor",      "symbols/func-pred.html", "Categorical end universal wedge factorization operator (EndFactor)", "\\mathrm{EndFactor}"),
+  ("CoendFactor",    "symbols/func-pred.html", "Categorical coend universal cowedge factorization operator (CoendFactor)", "\\mathrm{CoendFactor}"),
+  ("FubiniAB",       "symbols/func-pred.html", "Fubini iterated end forward interchange operator (FubiniAB)", "\\mathrm{FubiniAB}"),
+  ("FubiniBA",       "symbols/func-pred.html", "Fubini iterated end inverse interchange operator (FubiniBA)", "\\mathrm{FubiniBA}"),
+  ("WeightedRep",    "symbols/func-pred.html", "Weighted limit enriched end representation operator (WeightedRep)", "\\mathrm{WeightedRep}"),
+  ("WeightedInv",    "symbols/func-pred.html", "Weighted limit enriched end inverse representation operator (WeightedInv)", "\\mathrm{WeightedInv}"),
+  ("TwoCellHV",      "symbols/comp-op.html", "Bicategory 2-cell horizontal-then-vertical composite operator (TwoCellHV)", "\\mathrm{TwoCellHV}"),
+  ("TwoCellVH",      "symbols/comp-op.html", "Bicategory 2-cell vertical-then-horizontal composite operator (TwoCellVH)", "\\mathrm{TwoCellVH}"),
+  ("TwoCellVComp",   "symbols/comp-op.html", "Bicategory 2-cell vertical composition operator (TwoCellVComp)", "\\mathrm{TwoCellVComp}"),
+  ("TwoCellHComp",   "symbols/comp-op.html", "Bicategory 2-cell horizontal composition operator (TwoCellHComp)", "\\mathrm{TwoCellHComp}"),
+  ("ZigZagCompL",    "symbols/comp-op.html", "Internal adjunction left zig-zag triangle composite operator (ZigZagCompL)", "\\mathrm{ZigZagCompL}"),
+  ("ZigZagCompR",    "symbols/comp-op.html", "Internal adjunction right zig-zag triangle composite operator (ZigZagCompR)", "\\mathrm{ZigZagCompR}"),
+  ("PasteEval1",     "symbols/func-pred.html", "Benabou bicategory pasting diagram primary evaluation operator (PasteEval1)", "\\mathrm{PasteEval1}"),
+  ("PasteEval2",     "symbols/func-pred.html", "Benabou bicategory pasting diagram secondary evaluation operator (PasteEval2)", "\\mathrm{PasteEval2}"),
+  ("PasteCanon",     "symbols/func-pred.html", "Benabou bicategory pasting diagram canonical strictification operator (PasteCanon)", "\\mathrm{PasteCanon}"),
   ("Ind",            "symbols/ind-pred.html", "Successor-inductive class predicate (Ind, AST constructor: TpInd)", "\\mathrm{Ind}"),
   ("Card",           "symbols/card-pred.html", "Cardinal predicate (Card, AST constructor: TpCard)", "\\mathrm{Card}"),
   ("universe",       "symbols/universe-pred.html", "Grothendieck/Tarski universe predicate (AST constructor: TpUniverse)", "\\mathsf{universe}"),
@@ -667,6 +700,8 @@ in
       | App (App (Const "UPair", a), b) => "{" ^ term_to_unicode a ^ ", " ^ term_to_unicode b ^ "}"
       | App (App (Const "DunaevPair", a), b) => "(" ^ term_to_unicode a ^ ", " ^ term_to_unicode b ^ ")"
       | App (App (Const "Pair", a), b) => "(" ^ term_to_unicode a ^ ", " ^ term_to_unicode b ^ ")"
+      | App (App (Const c, a), b) => c ^ "(" ^ term_to_unicode a ^ ", " ^ term_to_unicode b ^ ")"
+      | App (Const c, x) => c ^ "(" ^ term_to_unicode x ^ ")"
       | App (e1, e2) => "(" ^ term_to_unicode e1 ^ " " ^ term_to_unicode e2 ^ ")"
 
   and paren_quant (t: Term) : string =
@@ -747,6 +782,8 @@ in
       | App (App (Const "UPair", a), b) => "{" ^ term_to_ansii a ^ ", " ^ term_to_ansii b ^ "}"
       | App (App (Const "DunaevPair", a), b) => "(" ^ term_to_ansii a ^ ", " ^ term_to_ansii b ^ ")"
       | App (App (Const "Pair", a), b) => "(" ^ term_to_ansii a ^ ", " ^ term_to_ansii b ^ ")"
+      | App (App (Const c, a), b) => c ^ "(" ^ term_to_ansii a ^ ", " ^ term_to_ansii b ^ ")"
+      | App (Const c, x) => c ^ "(" ^ term_to_ansii x ^ ")"
       | App (e1, e2) => "(" ^ term_to_ansii e1 ^ " " ^ term_to_ansii e2 ^ ")"
 
   and paren_quant_ansii (t: Term) : string =
