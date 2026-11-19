@@ -3121,6 +3121,74 @@ fun render_plain_text_entry ((num, title, status, formula, side_cond, comment_st
     "  Verification:    " ^ c_proof ^ "\n\n"
   end;
 
+fun render_markdown_entry ((num, title, status, formula, side_cond, comment_str), proof_status) =
+  let
+    val c_num = clean_plain_text num
+    val ename = lookup_entry_name c_num
+    val judg_str = lookup_judgements c_num
+    val c_title = clean_plain_text title
+    val c_status = clean_plain_text status
+    val c_formula = clean_plain_text formula
+    val c_ast = lookup_typed_ast c_num
+    val c_judg = clean_plain_text judg_str
+    val c_side = clean_plain_text side_cond
+    val c_comment = clean_plain_text comment_str
+    val c_proof = clean_plain_text proof_status
+    val hide_side = !doNotDisplayTrivialSideConditions andalso is_trivial_side_condition side_cond
+  in
+    "### " ^ c_num ^ " `" ^ ename ^ "` \226\128\148 " ^ c_title ^ " (" ^ c_status ^ ")\n\n" ^
+    "- **Identifier:** `" ^ ename ^ "` (entry `" ^ c_num ^ "`, kind: `" ^ c_status ^ "`, status: `" ^ c_proof ^ "`)\n" ^
+    "- **Formula (Unicode):** `" ^ c_formula ^ "`\n" ^
+    "- **Scheme of Types (Unicode):** `" ^ c_ast ^ "`\n" ^
+    "- **Proof Constructor:** `" ^ lookup_prf_constructor ename ^ "`\n" ^
+    (if c_judg = "" then "" else "- **Judgements:** `" ^ c_judg ^ "`\n") ^
+    (if c_side = "" orelse hide_side then "" else "- **Side Condition:** `" ^ c_side ^ "`\n") ^
+    (if c_comment = "" then "" else "- **Kernel Note:** " ^ c_comment ^ "\n") ^
+    "- **Standalone Certificate:** [proofs/" ^ ename ^ ".html](proofs/" ^ ename ^ ".html)\n\n"
+  end;
+
+fun render_markdown_catalog (doc_title: string, doc_subtitle: string, entries) =
+  let
+    fun filter_sec prefix =
+      List.filter (fn ((num, _, _, _, _, _), _) => String.isPrefix prefix (clean_plain_text num)) entries
+    fun render_sec_md (sec_id, prefix, range_str) =
+      let
+        val sec_entries = filter_sec prefix
+      in
+        if List.null sec_entries then ""
+        else
+          let
+            val (_, sec_title, sec_desc) = section_info (prefix ^ "01")
+            val clean_sec_title = str_replace "&ndash;" "-" (str_replace "&mdash;" "--" (str_replace "&amp;" "&" sec_title))
+            val clean_sec_desc = str_replace "&ndash;" "-" (str_replace "&mdash;" "--" (str_replace "&amp;" "&" sec_desc))
+          in
+            "## " ^ clean_sec_title ^ " (" ^ range_str ^ ")\n\n" ^
+            clean_sec_desc ^ "\n\n" ^
+            String.concat (List.map render_markdown_entry sec_entries)
+          end
+      end
+  in
+    "<!-- AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
+    "     Source files: set_theory_prover/program/newchecker.ML,\n" ^
+    "                   set_theory_prover/program/types/typetheory.ML,\n" ^
+    "                   set_theory_prover/program/types/foundations.ML,\n" ^
+    "                   set_theory_prover/program/types/entries.ML\n" ^
+    "     Generator:    set_theory_prover/program/html_generator.ML\n" ^
+    "     Regenerate:   cd /hostramdisk/set_theory_prover/program && poly -q --use export_theory_db.ML\n" ^
+    "-->\n\n" ^
+    "# " ^ doc_title ^ "\n\n" ^
+    doc_subtitle ^ "\n\n" ^
+    "- **Machine-Readable JSON Database:** [theory_db.json](theory_db.json)\n" ^
+    "- **MKTD2-system Formulas-as-Types Markdown:** [nbg_library.md](nbg_library.md)\n" ^
+    "- **MKTD2-system JSON Database:** [nbg_library.json](nbg_library.json)\n" ^
+    "- **Plain-Text Specification:** [output.txt](output.txt)\n\n" ^
+    render_sec_md ("sec-1", "1.", sec1_range_plain) ^
+    render_sec_md ("sec-2", "2.", sec2_range_plain) ^
+    render_sec_md ("sec-3", "3.", sec3_range_plain) ^
+    render_sec_md ("sec-4", "4.", sec4_range_plain) ^
+    render_sec_md ("sec-5", "5.", sec5_range_plain)
+  end;
+
 fun json_escape s =
   let
     fun esc #"\"" = "\\\""
@@ -3627,8 +3695,15 @@ val _ =
       "# Source: set_theory_prover/program/newchecker.ML\n" ^
       "# Generator: set_theory_prover/program/html_generator.ML\n\n"
     val full_plain = plain_header ^ String.concat (List.map render_plain_text_entry all_kernel_entries)
+    val full_md = render_markdown_catalog (
+      "Obelisk Proof Assistant \226\128\148 Algorithmically Generated Entity Database (MKTD1-system / MKTD1-theory)",
+      "Agent-friendly Markdown edition generated directly from `set_theory_prover/program/newchecker.ML` and `types/entries.ML` via `html_generator.ML` for **MKTD1-system (MKTD1-prover, MKTD1-theory, MKTD1-framework)** without HTML UI clutter.",
+      all_kernel_entries
+    )
     val full_json = render_json_db all_kernel_entries
     val _ = write_both "manual.html" full_html
+    val _ = write_both "manual.md" full_md
+    val _ = write_both "variant1.md" full_md
     val _ = write_both "manual_top.html" manual_top_html
     val _ = write_both "manual_the_rest.html" manual_the_rest_html
     val _ = write_both "output.html" full_html
@@ -3685,6 +3760,11 @@ val _ =
       false
     )
     val _ = write_both "proofs.html" (proofs_hdr ^ render_sections proofs_grouped ^ html_footer)
+    val _ = write_both "proofs.md" (render_markdown_catalog (
+      "Obelisk Proof Assistant \226\128\148 Verified Theorems & Inference Rules Gallery (MKTD1-system)",
+      "Agent-friendly Markdown edition of all " ^ Int.toString (List.length thm_rul_entries) ^ " kernel theorems and inference rules in `MKTD1-system`.",
+      thm_rul_entries
+    ))
 
     (* 4. Dependent Types & Families Catalog (generated/dependent_types.html) *)
     val dep_order_names = read_entry_order_file "order_dependent_types.txt"

@@ -993,6 +993,27 @@ fun thm_to_json (th: VerifiedTheorems.TheoremRecord) =
     "    }"
   end;
 
+fun thm_to_markdown (th: VerifiedTheorems.TheoremRecord) =
+  let
+    val id = #id th
+    val num_str = "NBG-" ^ pad3 id
+    val name = #name th
+    val stmt_uni = term_to_unicode (#statement th)
+    val stmt_ansii = term_to_ansii (#statement th)
+    val prog_uni =
+      if id = 3 then
+        term_to_unicode (#proofProgram th) ^ " \226\137\161 " ^ term_to_unicode VerifiedTheorems.thm_03_A03_eta_prog
+      else
+        term_to_unicode (#proofProgram th)
+    val kind_str = VerifiedTheorems.proofKindName (VerifiedTheorems.proofKind th)
+  in
+    "### " ^ num_str ^ " `" ^ name ^ "` (" ^ kind_str ^ ")\n\n" ^
+    "- **Identifier:** `" ^ name ^ "` (`" ^ num_str ^ "`, kind: `" ^ kind_str ^ "`)\n" ^
+    "- **Statement (Unicode):** `" ^ stmt_uni ^ "`\n" ^
+    "- **Statement (ANSII):** `" ^ stmt_ansii ^ "`\n" ^
+    "- **Constructive Proof Term:** `" ^ prog_uni ^ "`\n\n"
+  end;
+
 fun write_file path content =
   let
     val out = TextIO.openOut path
@@ -1272,11 +1293,28 @@ val _ =
 
     val _ = (OS.FileSys.mkDir nbg_generated_out_dir handle _ => ())
     val _ = (OS.FileSys.mkDir (nbg_generated_out_dir ^ "/data") handle _ => ())
+    val md_str =
+      "<!-- AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
+      "     Source files: set_theory_prover/program/dependent_syntax.ML,\n" ^
+      "                   set_theory_prover/program/dependent_eval.ML,\n" ^
+      "                   set_theory_prover/program/dependent_typechecker.ML,\n" ^
+      "                   set_theory_prover/program/verified_theorems.ML\n" ^
+      "     Generator:    set_theory_prover/program/nbg_html_generator.ML\n" ^
+      "     Regenerate:   cd /hostramdisk/set_theory_prover/program && poly -q --use nbg_html_generator.ML\n" ^
+      "-->\n\n" ^
+      "# Obelisk MKTD2-system Formulas-as-Types Library (MKTD2-theory)\n\n" ^
+      "Agent-friendly Markdown edition generated directly from `set_theory_prover/program/verified_theorems.ML` via `nbg_html_generator.ML` for **MKTD2-system / MKTD2-prover (MKTD2-framework, MKTD2-theory)**.\n\n" ^
+      "- **Live Kernel Audit:** " ^ stats_summary ^ "\n" ^
+      "- **Machine-Readable JSON Database:** [nbg_library.json](nbg_library.json)\n" ^
+      "- **MKTD1-system Complete Entity Database (Markdown):** [manual.md](manual.md)\n\n" ^
+      String.concat (List.map thm_to_markdown VerifiedTheorems.allTheorems)
     val _ = write_both "nbg_library.html" nbg_html
     val _ = write_both "variant2.html" v2_html
+    val _ = write_both "nbg_library.md" md_str
+    val _ = write_both "variant2.md" md_str
     val _ = write_both "nbg_library.json" json_str
     val _ = (write_both "data/nbg_library.json" json_str handle _ => ())
-    val _ = print ("Successfully generated obeliskproofassistant.github.io/generated/{nbg_library.html,variant2.html,nbg_library.json} (" ^ stats_summary ^ ")\n")
+    val _ = print ("Successfully generated obeliskproofassistant.github.io/generated/{nbg_library.html,nbg_library.md,variant2.html,variant2.md,nbg_library.json} (" ^ stats_summary ^ ")\n")
   in
     ()
   end;
