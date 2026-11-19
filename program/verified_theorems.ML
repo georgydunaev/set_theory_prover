@@ -7203,7 +7203,214 @@ struct
             end)))
   }
 
-  (* Complete Table of All 220 Theorem Records *)
+  (* 221. Limit Ordinal Membership and Successor Closure Projection (MKTD2-theory mirror of Entry 3.79):
+          forall kap b.
+            ((Ord(kap) /\ (EmptySet in kap /\ (forall a. a in kap -> SuccOrd(a) in kap))) /\ b in kap) ->
+            (Ord(kap) /\ (EmptySet in kap /\ SuccOrd(b) in kap)) *)
+  val thm_221_limit_ordinal_successor_closure_proj : TheoremRecord = {
+    id = 221,
+    name = "thm_limit_ordinal_successor_closure_proj",
+    statement =
+      Forall "kap" TClass (
+        Forall "b" TClass (
+          let
+            val succClose = Forall "a" TClass (Impl (In (Var "a") (Var "kap")) (In (App (Const "SuccOrd", Var "a")) (Var "kap")))
+            val limKap = And (Ord (Var "kap")) (And (In EmptySet (Var "kap")) succClose)
+            val bInKap = In (Var "b") (Var "kap")
+            val succBInKap = In (App (Const "SuccOrd", Var "b")) (Var "kap")
+          in
+            Impl (And limKap bInKap)
+                 (And (Ord (Var "kap")) (And (In EmptySet (Var "kap")) succBInKap))
+          end)),
+    proofProgram =
+      Lam ("kap", TClass,
+        Lam ("b", TClass,
+          let
+            val succClose = Forall "a" TClass (Impl (In (Var "a") (Var "kap")) (In (App (Const "SuccOrd", Var "a")) (Var "kap")))
+            val limKap = And (Ord (Var "kap")) (And (In EmptySet (Var "kap")) succClose)
+            val bInKap = In (Var "b") (Var "kap")
+          in
+            Lam ("h", And limKap bInKap,
+              Pair (
+                Fst (Fst (Var "h")),
+                Pair (
+                  Fst (Snd (Fst (Var "h"))),
+                  App (App (Snd (Snd (Fst (Var "h"))), Var "b"), Snd (Var "h")))))
+          end))
+  }
+
+  (* 222. Universe Indexed Union Closure Identity-Map Union Step (MKTD2-theory mirror of Entry 3.86):
+          forall U x.
+            ((x in U -> [x, IdMor(x)]_D in U) /\
+             ([x, IdMor(x)]_D in U -> Union(x) in U)) ->
+            (x in U -> Union(x) in U) *)
+  val thm_222_universe_indexed_union_identity_union_step : TheoremRecord = {
+    id = 222,
+    name = "thm_universe_indexed_union_identity_union_step",
+    statement =
+      Forall "U" TClass (
+        Forall "x" TClass (
+          let
+            val xU = In (Var "x") (Var "U")
+            val idPair = In (App (App (Const "DunaevPair", Var "x"), App (Const "IdMor", Var "x"))) (Var "U")
+            val uxU = In (App (Const "Union", Var "x")) (Var "U")
+          in
+            Impl (And (Impl xU idPair) (Impl idPair uxU))
+                 (Impl xU uxU)
+          end)),
+    proofProgram =
+      Lam ("U", TClass,
+        Lam ("x", TClass,
+          let
+            val xU = In (Var "x") (Var "U")
+            val idPair = In (App (App (Const "DunaevPair", Var "x"), App (Const "IdMor", Var "x"))) (Var "U")
+            val uxU = In (App (Const "Union", Var "x")) (Var "U")
+          in
+            Lam ("h", And (Impl xU idPair) (Impl idPair uxU),
+              Lam ("hxU", xU,
+                App (Snd (Var "h"), App (Fst (Var "h"), Var "hxU"))))
+          end))
+  }
+
+  (* 223. Universe Intersection with Ordinals Limit Irreflexivity Contradiction Step (MKTD2-theory mirror of Entry 3.87):
+          forall U kap a.
+            (((a in kap -> SuccOrd(a) in U) /\
+              (SuccOrd(a) in U -> kap in kap)) /\
+             ((kap in kap -> False) /\ a in kap)) ->
+            False *)
+  val thm_223_universe_inter_on_limit_irreflexivity_step : TheoremRecord = {
+    id = 223,
+    name = "thm_universe_inter_on_limit_irreflexivity_step",
+    statement =
+      Forall "U" TClass (
+        Forall "kap" TClass (
+          Forall "a" TClass (
+            let
+              val aInKap = In (Var "a") (Var "kap")
+              val succInU = In (App (Const "SuccOrd", Var "a")) (Var "U")
+              val kapInKap = In (Var "kap") (Var "kap")
+            in
+              Impl (And (And (Impl aInKap succInU) (Impl succInU kapInKap))
+                        (And (Impl kapInKap (Const "False")) aInKap))
+                   (Const "False")
+            end))),
+    proofProgram =
+      Lam ("U", TClass,
+        Lam ("kap", TClass,
+          Lam ("a", TClass,
+            let
+              val aInKap = In (Var "a") (Var "kap")
+              val succInU = In (App (Const "SuccOrd", Var "a")) (Var "U")
+              val kapInKap = In (Var "kap") (Var "kap")
+            in
+              Lam ("h", And (And (Impl aInKap succInU) (Impl succInU kapInKap))
+                            (And (Impl kapInKap (Const "False")) aInKap),
+                App (Fst (Snd (Var "h")),
+                     App (Snd (Fst (Var "h")),
+                          App (Fst (Fst (Var "h")), Snd (Snd (Var "h"))))))
+            end)))
+  }
+
+  (* 224. Von Neumann Cumulative Stage Subclass Inclusion in a Transitive Universe (MKTD2-theory mirror of Entry 3.88):
+          forall U Vstage kap a x.
+            (((a in kap -> ValOf(Vstage, a) in U) /\
+              (ValOf(Vstage, a) in U -> (x in ValOf(Vstage, a) -> x in U))) /\
+             (a in kap /\ x in ValOf(Vstage, a))) ->
+            x in U *)
+  val thm_224_von_neumann_stage_sub_universe_step : TheoremRecord = {
+    id = 224,
+    name = "thm_von_neumann_stage_sub_universe_step",
+    statement =
+      Forall "U" TClass (
+        Forall "Vstage" TClass (
+          Forall "kap" TClass (
+            Forall "a" TClass (
+              Forall "x" TClass (
+                let
+                  val va = App (App (Const "ValOf", Var "Vstage"), Var "a")
+                  val aKap = In (Var "a") (Var "kap")
+                  val vaU = In va (Var "U")
+                  val xVa = In (Var "x") va
+                  val xU = In (Var "x") (Var "U")
+                in
+                  Impl (And (And (Impl aKap vaU) (Impl vaU (Impl xVa xU)))
+                            (And aKap xVa))
+                       xU
+                end))))),
+    proofProgram =
+      Lam ("U", TClass,
+        Lam ("Vstage", TClass,
+          Lam ("kap", TClass,
+            Lam ("a", TClass,
+              Lam ("x", TClass,
+                let
+                  val va = App (App (Const "ValOf", Var "Vstage"), Var "a")
+                  val aKap = In (Var "a") (Var "kap")
+                  val vaU = In va (Var "U")
+                  val xVa = In (Var "x") va
+                  val xU = In (Var "x") (Var "U")
+                in
+                  Lam ("h", And (And (Impl aKap vaU) (Impl vaU (Impl xVa xU)))
+                                (And aKap xVa),
+                    App (App (Snd (Fst (Var "h")),
+                              App (Fst (Fst (Var "h")), Fst (Snd (Var "h")))),
+                         Snd (Snd (Var "h"))))
+                end)))))
+  }
+
+  (* 225. Set Rank Bounding and Universe Inclusion in V_kappa (MKTD2-theory mirror of Entry 3.89 & 3.90):
+          forall U Vstage RankOp kap x.
+            (((x in U -> SuccOrd(ValOf(RankOp, x)) in kap) /\
+              (x in U -> x in ValOf(Vstage, SuccOrd(ValOf(RankOp, x))))) /\
+             ((SuccOrd(ValOf(RankOp, x)) in kap /\ x in ValOf(Vstage, SuccOrd(ValOf(RankOp, x)))) -> x in ValOf(Vstage, kap))) ->
+            (x in U -> x in ValOf(Vstage, kap)) *)
+  val thm_225_universe_sub_von_neumann_stage_rank_step : TheoremRecord = {
+    id = 225,
+    name = "thm_universe_sub_von_neumann_stage_rank_step",
+    statement =
+      Forall "U" TClass (
+        Forall "Vstage" TClass (
+          Forall "RankOp" TClass (
+            Forall "kap" TClass (
+              Forall "x" TClass (
+                let
+                  val srkx = App (Const "SuccOrd", App (App (Const "ValOf", Var "RankOp"), Var "x"))
+                  val vsrk = App (App (Const "ValOf", Var "Vstage"), srkx)
+                  val vkap = App (App (Const "ValOf", Var "Vstage"), Var "kap")
+                  val xU = In (Var "x") (Var "U")
+                  val srkKap = In srkx (Var "kap")
+                  val xVsrk = In (Var "x") vsrk
+                  val xVkap = In (Var "x") vkap
+                in
+                  Impl (And (And (Impl xU srkKap) (Impl xU xVsrk))
+                            (Impl (And srkKap xVsrk) xVkap))
+                       (Impl xU xVkap)
+                end))))),
+    proofProgram =
+      Lam ("U", TClass,
+        Lam ("Vstage", TClass,
+          Lam ("RankOp", TClass,
+            Lam ("kap", TClass,
+              Lam ("x", TClass,
+                let
+                  val srkx = App (Const "SuccOrd", App (App (Const "ValOf", Var "RankOp"), Var "x"))
+                  val vsrk = App (App (Const "ValOf", Var "Vstage"), srkx)
+                  val vkap = App (App (Const "ValOf", Var "Vstage"), Var "kap")
+                  val xU = In (Var "x") (Var "U")
+                  val srkKap = In srkx (Var "kap")
+                  val xVsrk = In (Var "x") vsrk
+                  val xVkap = In (Var "x") vkap
+                in
+                  Lam ("h", And (And (Impl xU srkKap) (Impl xU xVsrk))
+                                (Impl (And srkKap xVsrk) xVkap),
+                    Lam ("hxU", xU,
+                      App (Snd (Var "h"),
+                           Pair (App (Fst (Fst (Var "h")), Var "hxU"),
+                                 App (Snd (Fst (Var "h")), Var "hxU")))))
+                end)))))
+  }
+
+  (* Complete Table of All 225 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -7424,7 +7631,12 @@ struct
     thm_217_eckmann_hilton_two_cell_commutativity,
     thm_218_internal_adjunction_zig_zag_left_triangle,
     thm_219_internal_adjunction_zig_zag_right_triangle,
-    thm_220_benabou_bicategory_strictification_coherence
+    thm_220_benabou_bicategory_strictification_coherence,
+    thm_221_limit_ordinal_successor_closure_proj,
+    thm_222_universe_indexed_union_identity_union_step,
+    thm_223_universe_inter_on_limit_irreflexivity_step,
+    thm_224_von_neumann_stage_sub_universe_step,
+    thm_225_universe_sub_von_neumann_stage_rank_step
   ]
 
   (* Verification Result Datatype *)

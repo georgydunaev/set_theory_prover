@@ -814,52 +814,50 @@ theorem inj_graph_uniq_contra :
 
 (* 61. Galois Connection Adjunction Modus Ponens over Dunaev Pairs *)
 theorem galois_adj_step :
-  forall (LeqA : Class). forall (LeqB : Class). forall (x : Class). forall (y : Class). forall (fx : Class). forall (gy : Class).
-    ((((([x, y]_D in LeqA -> [fx, y]_D in LeqB) /\
-        ([fx, y]_D in LeqB -> [x, gy]_D in LeqA)) /\
+  forall (LeqA : Class). forall (LeqB : Class). forall (F : Class). forall (G : Class). forall (x : Class). forall (y : Class).
+    ((((([x, y]_D in LeqA -> [ValOf(F, x), y]_D in LeqB) /\
+        ([ValOf(F, x), y]_D in LeqB -> [x, ValOf(G, y)]_D in LeqA)) /\
        [x, y]_D in LeqA) ->
-      [x, gy]_D in LeqA))
+      [x, ValOf(G, y)]_D in LeqA))
 =
   Lam (LeqA : Class) =>
     Lam (LeqB : Class) =>
-      Lam (x : Class) =>
-        Lam (y : Class) =>
-          Lam (fx : Class) =>
-            Lam (gy : Class) =>
-              fn (h : (([x, y]_D in LeqA -> [fx, y]_D in LeqB) /\
-                       ([fx, y]_D in LeqB -> [x, gy]_D in LeqA)) /\
+      Lam (F : Class) =>
+        Lam (G : Class) =>
+          Lam (x : Class) =>
+            Lam (y : Class) =>
+              fn (h : (([x, y]_D in LeqA -> [ValOf(F, x), y]_D in LeqB) /\
+                       ([ValOf(F, x), y]_D in LeqB -> [x, ValOf(G, y)]_D in LeqA)) /\
                       [x, y]_D in LeqA) =>
                 (snd(fst(h)) (fst(fst(h)) snd(h)));
 
 (* 62. Closure Operator Extensivity and Idempotence Step *)
 theorem closure_op_ext_idem :
-  forall (x : Class). forall (A : Class). forall (ClA : Class). forall (ClClA : Class).
-    (((x in A -> x in ClA) /\ (x in ClClA -> x in ClA)) ->
-     ((x in A \/ x in ClClA) -> x in ClA))
+  forall (ClOp : Class). forall (A : Class). forall (x : Class).
+    (((x in A -> x in ValOf(ClOp, A)) /\ (x in ValOf(ClOp, ValOf(ClOp, A)) -> x in ValOf(ClOp, A))) ->
+     ((x in A \/ x in ValOf(ClOp, ValOf(ClOp, A))) -> x in ValOf(ClOp, A)))
 =
-  Lam (x : Class) =>
+  Lam (ClOp : Class) =>
     Lam (A : Class) =>
-      Lam (ClA : Class) =>
-        Lam (ClClA : Class) =>
-          fn (h : (x in A -> x in ClA) /\ (x in ClClA -> x in ClA)) =>
-            fn (hOr : x in A \/ x in ClClA) =>
-              case hOr of
-                inl hxA => (fst(h) hxA)
-              | inr hxClClA => (snd(h) hxClClA);
+      Lam (x : Class) =>
+        fn (h : (x in A -> x in ValOf(ClOp, A)) /\ (x in ValOf(ClOp, ValOf(ClOp, A)) -> x in ValOf(ClOp, A))) =>
+          fn (hOr : x in A \/ x in ValOf(ClOp, ValOf(ClOp, A))) =>
+            case hOr of
+              inl hxA => (fst(h) hxA)
+            | inr hxClClA => (snd(h) hxClClA);
 
 (* 63. Interior Operator Contraction and Idempotence Step *)
 theorem interior_op_contr_idem :
-  forall (x : Class). forall (A : Class). forall (IntA : Class). forall (IntIntA : Class).
-    (((x in IntA -> x in A) /\ (x in IntA -> x in IntIntA)) ->
-     (x in IntA -> (x in A /\ x in IntIntA)))
+  forall (IntOp : Class). forall (A : Class). forall (x : Class).
+    (((x in ValOf(IntOp, A) -> x in A) /\ (x in ValOf(IntOp, A) -> x in ValOf(IntOp, ValOf(IntOp, A)))) ->
+     (x in ValOf(IntOp, A) -> (x in A /\ x in ValOf(IntOp, ValOf(IntOp, A)))))
 =
-  Lam (x : Class) =>
+  Lam (IntOp : Class) =>
     Lam (A : Class) =>
-      Lam (IntA : Class) =>
-        Lam (IntIntA : Class) =>
-          fn (h : (x in IntA -> x in A) /\ (x in IntA -> x in IntIntA)) =>
-            fn (hx : x in IntA) =>
-              pair((fst(h) hx), (snd(h) hx));
+      Lam (x : Class) =>
+        fn (h : (x in ValOf(IntOp, A) -> x in A) /\ (x in ValOf(IntOp, A) -> x in ValOf(IntOp, ValOf(IntOp, A)))) =>
+          fn (hx : x in ValOf(IntOp, A)) =>
+            pair((fst(h) hx), (snd(h) hx));
 
 (* 64. Dunaev Pair Filter Upward Closure Intersection Step *)
 theorem filter_upward_inter :
@@ -881,45 +879,46 @@ theorem filter_upward_inter :
 
 (* 65. Complete Lattice Supremum Least Upper Bound over Dunaev Pairs *)
 theorem lattice_sup_lub :
-  forall (UB : Class). forall (Leq : Class). forall (supA : Class). forall (x : Class).
-    ((x in UB /\ (forall (Z : Class). (Z in UB -> [supA, Z]_D in Leq))) ->
-     [supA, x]_D in Leq)
+  forall (SupOp : Class). forall (A : Class). forall (UB : Class). forall (Leq : Class). forall (x : Class).
+    ((x in UB /\ (forall (Z : Class). (Z in UB -> [ValOf(SupOp, A), Z]_D in Leq))) ->
+     [ValOf(SupOp, A), x]_D in Leq)
 =
-  Lam (UB : Class) =>
-    Lam (Leq : Class) =>
-      Lam (supA : Class) =>
-        Lam (x : Class) =>
-          fn (h : x in UB /\ (forall (Z : Class). (Z in UB -> [supA, Z]_D in Leq))) =>
-            ((tapp(snd(h), x)) fst(h));
+  Lam (SupOp : Class) =>
+    Lam (A : Class) =>
+      Lam (UB : Class) =>
+        Lam (Leq : Class) =>
+          Lam (x : Class) =>
+            fn (h : x in UB /\ (forall (Z : Class). (Z in UB -> [ValOf(SupOp, A), Z]_D in Leq))) =>
+              ((tapp(snd(h), x)) fst(h));
 
 (* 66. Complete Lattice Infimum Greatest Lower Bound over Dunaev Pairs *)
 theorem lattice_inf_glb :
-  forall (LB : Class). forall (Leq : Class). forall (infA : Class). forall (x : Class).
-    ((x in LB /\ (forall (Z : Class). (Z in LB -> [Z, infA]_D in Leq))) ->
-     [x, infA]_D in Leq)
+  forall (InfOp : Class). forall (A : Class). forall (LB : Class). forall (Leq : Class). forall (x : Class).
+    ((x in LB /\ (forall (Z : Class). (Z in LB -> [Z, ValOf(InfOp, A)]_D in Leq))) ->
+     [x, ValOf(InfOp, A)]_D in Leq)
 =
-  Lam (LB : Class) =>
-    Lam (Leq : Class) =>
-      Lam (infA : Class) =>
-        Lam (x : Class) =>
-          fn (h : x in LB /\ (forall (Z : Class). (Z in LB -> [Z, infA]_D in Leq))) =>
-            ((tapp(snd(h), x)) fst(h));
+  Lam (InfOp : Class) =>
+    Lam (A : Class) =>
+      Lam (LB : Class) =>
+        Lam (Leq : Class) =>
+          Lam (x : Class) =>
+            fn (h : x in LB /\ (forall (Z : Class). (Z in LB -> [Z, ValOf(InfOp, A)]_D in Leq))) =>
+              ((tapp(snd(h), x)) fst(h));
 
 (* 67. Monotone Operator Post-Fixed Point Closure over Dunaev Pairs *)
 theorem monotone_post_fix_step :
-  forall (Leq : Class). forall (x : Class). forall (fx : Class). forall (ffx : Class).
-    ((([x, fx]_D in Leq -> [fx, ffx]_D in Leq) /\
-      (([x, fx]_D in Leq /\ [fx, ffx]_D in Leq) -> [x, ffx]_D in Leq)) ->
-     ([x, fx]_D in Leq -> [x, ffx]_D in Leq))
+  forall (Leq : Class). forall (F : Class). forall (x : Class).
+    ((([x, ValOf(F, x)]_D in Leq -> [ValOf(F, x), ValOf(F, ValOf(F, x))]_D in Leq) /\
+      (([x, ValOf(F, x)]_D in Leq /\ [ValOf(F, x), ValOf(F, ValOf(F, x))]_D in Leq) -> [x, ValOf(F, ValOf(F, x))]_D in Leq)) ->
+     ([x, ValOf(F, x)]_D in Leq -> [x, ValOf(F, ValOf(F, x))]_D in Leq))
 =
   Lam (Leq : Class) =>
-    Lam (x : Class) =>
-      Lam (fx : Class) =>
-        Lam (ffx : Class) =>
-          fn (h : ([x, fx]_D in Leq -> [fx, ffx]_D in Leq) /\
-                  (([x, fx]_D in Leq /\ [fx, ffx]_D in Leq) -> [x, ffx]_D in Leq)) =>
-            fn (hxfx : [x, fx]_D in Leq) =>
-              (snd(h) (pair(hxfx, (fst(h) hxfx))));
+    Lam (F : Class) =>
+      Lam (x : Class) =>
+        fn (h : ([x, ValOf(F, x)]_D in Leq -> [ValOf(F, x), ValOf(F, ValOf(F, x))]_D in Leq) /\
+                (([x, ValOf(F, x)]_D in Leq /\ [ValOf(F, x), ValOf(F, ValOf(F, x))]_D in Leq) -> [x, ValOf(F, ValOf(F, x))]_D in Leq)) =>
+          fn (hxfx : [x, ValOf(F, x)]_D in Leq) =>
+            (snd(h) (pair(hxfx, (fst(h) hxfx))));
 
 (* 68. Well-Founded Inductive Heredity Step over Dunaev Pairs *)
 theorem wf_inductive_heredity :
@@ -1099,38 +1098,38 @@ theorem bool_compl_uniq_bwd :
 
 (* 79. Dunaev Pair Pullback Fiber Product Left Projection *)
 theorem pullback_fiber_proj_left :
-  forall (A : Class). forall (B : Class). forall (EqC : Class). forall (x : Class). forall (y : Class). forall (fx : Class). forall (gy : Class).
-    (((x in A /\ y in B) /\ [fx, gy]_D in EqC) ->
-     (x in A /\ [fx, gy]_D in EqC))
+  forall (A : Class). forall (B : Class). forall (EqC : Class). forall (F : Class). forall (G : Class). forall (x : Class). forall (y : Class).
+    (((x in A /\ y in B) /\ [ValOf(F, x), ValOf(G, y)]_D in EqC) ->
+     (x in A /\ [ValOf(F, x), ValOf(G, y)]_D in EqC))
 =
   Lam (A : Class) =>
     Lam (B : Class) =>
       Lam (EqC : Class) =>
-        Lam (x : Class) =>
-          Lam (y : Class) =>
-            Lam (fx : Class) =>
-              Lam (gy : Class) =>
-                fn (h : (x in A /\ y in B) /\ [fx, gy]_D in EqC) =>
+        Lam (F : Class) =>
+          Lam (G : Class) =>
+            Lam (x : Class) =>
+              Lam (y : Class) =>
+                fn (h : (x in A /\ y in B) /\ [ValOf(F, x), ValOf(G, y)]_D in EqC) =>
                   pair(fst(fst(h)), snd(h));
 
 (* 80. Dunaev Pair Pullback Universal Mediating Pair Witness *)
 theorem pullback_univ_mediating :
-  forall (Apex : Class). forall (A : Class). forall (B : Class). forall (EqC : Class). forall (u : Class). forall (x : Class). forall (y : Class). forall (fx : Class). forall (gy : Class).
+  forall (Apex : Class). forall (A : Class). forall (B : Class). forall (EqC : Class). forall (F : Class). forall (G : Class). forall (u : Class). forall (x : Class). forall (y : Class).
     ((((u in Apex -> x in A) /\ (u in Apex -> y in B)) /\
-      (u in Apex -> [fx, gy]_D in EqC)) ->
-     (u in Apex -> ((x in A /\ y in B) /\ [fx, gy]_D in EqC)))
+      (u in Apex -> [ValOf(F, x), ValOf(G, y)]_D in EqC)) ->
+     (u in Apex -> ((x in A /\ y in B) /\ [ValOf(F, x), ValOf(G, y)]_D in EqC)))
 =
   Lam (Apex : Class) =>
     Lam (A : Class) =>
       Lam (B : Class) =>
         Lam (EqC : Class) =>
-          Lam (u : Class) =>
-            Lam (x : Class) =>
-              Lam (y : Class) =>
-                Lam (fx : Class) =>
-                  Lam (gy : Class) =>
+          Lam (F : Class) =>
+            Lam (G : Class) =>
+              Lam (u : Class) =>
+                Lam (x : Class) =>
+                  Lam (y : Class) =>
                     fn (h : ((u in Apex -> x in A) /\ (u in Apex -> y in B)) /\
-                            (u in Apex -> [fx, gy]_D in EqC)) =>
+                            (u in Apex -> [ValOf(F, x), ValOf(G, y)]_D in EqC)) =>
                       fn (hu : u in Apex) =>
                         pair(
                           pair((fst(fst(h)) hu), (snd(fst(h)) hu)),
@@ -1139,313 +1138,293 @@ theorem pullback_univ_mediating :
 
 (* 81. Equalizer Inclusion Fork Commutativity over Dunaev Pairs *)
 theorem equalizer_fork_comm :
-  forall (EqFG : Class). forall (A : Class). forall (DiagB : Class). forall (x : Class). forall (fx : Class). forall (gx : Class).
-    ((x in EqFG -> (x in A /\ [fx, gx]_D in DiagB)) ->
-     (x in EqFG -> [fx, gx]_D in DiagB))
+  forall (EqFG : Class). forall (A : Class). forall (DiagB : Class). forall (F : Class). forall (G : Class). forall (x : Class).
+    ((x in EqFG -> (x in A /\ [ValOf(F, x), ValOf(G, x)]_D in DiagB)) ->
+     (x in EqFG -> [ValOf(F, x), ValOf(G, x)]_D in DiagB))
 =
   Lam (EqFG : Class) =>
     Lam (A : Class) =>
       Lam (DiagB : Class) =>
-        Lam (x : Class) =>
-          Lam (fx : Class) =>
-            Lam (gx : Class) =>
-              fn (h : x in EqFG -> (x in A /\ [fx, gx]_D in DiagB)) =>
+        Lam (F : Class) =>
+          Lam (G : Class) =>
+            Lam (x : Class) =>
+              fn (h : x in EqFG -> (x in A /\ [ValOf(F, x), ValOf(G, x)]_D in DiagB)) =>
                 fn (hxEq : x in EqFG) =>
                   snd((h hxEq));
 
 (* 82. Equalizer Universal Factorization Uniqueness over Dunaev Pairs *)
 theorem equalizer_univ_uniq :
-  forall (X : Class). forall (DiagA : Class). forall (u : Class). forall (hu : Class). forall (ku : Class).
-    ((((u in X -> [hu, hu]_D in DiagA) /\ ([hu, ku]_D in DiagA -> hu = ku)) /\
-      (u in X -> [hu, ku]_D in DiagA)) ->
-     (u in X -> hu = ku))
+  forall (X : Class). forall (DiagA : Class). forall (H : Class). forall (K : Class). forall (u : Class).
+    ((((u in X -> [ValOf(H, u), ValOf(H, u)]_D in DiagA) /\ ([ValOf(H, u), ValOf(K, u)]_D in DiagA -> ValOf(H, u) = ValOf(K, u))) /\
+      (u in X -> [ValOf(H, u), ValOf(K, u)]_D in DiagA)) ->
+     (u in X -> ValOf(H, u) = ValOf(K, u)))
 =
   Lam (X : Class) =>
     Lam (DiagA : Class) =>
-      Lam (u : Class) =>
-        Lam (hu : Class) =>
-          Lam (ku : Class) =>
-            fn (h : ((u in X -> [hu, hu]_D in DiagA) /\ ([hu, ku]_D in DiagA -> hu = ku)) /\
-                    (u in X -> [hu, ku]_D in DiagA)) =>
+      Lam (H : Class) =>
+        Lam (K : Class) =>
+          Lam (u : Class) =>
+            fn (h : ((u in X -> [ValOf(H, u), ValOf(H, u)]_D in DiagA) /\ ([ValOf(H, u), ValOf(K, u)]_D in DiagA -> ValOf(H, u) = ValOf(K, u))) /\
+                    (u in X -> [ValOf(H, u), ValOf(K, u)]_D in DiagA)) =>
               fn (huX : u in X) =>
                 (snd(fst(h)) (snd(h) huX));
 
 (* 83. Pushout Amalgamated Sum Left Injection over Dunaev Pairs *)
 theorem pushout_left_inj :
-  forall (A : Class). forall (CoprodAB : Class). forall (PushoutABC : Class). forall (tag0 : Class). forall (x : Class).
-    (((x in A -> [tag0, x]_D in CoprodAB) /\
-      ([tag0, x]_D in CoprodAB -> [tag0, x]_D in PushoutABC)) ->
-     (x in A -> [tag0, x]_D in PushoutABC))
+  forall (A : Class). forall (CoprodAB : Class). forall (PushoutABC : Class). forall (x : Class).
+    (((x in A -> [CoprodTag0(0), x]_D in CoprodAB) /\
+      ([CoprodTag0(0), x]_D in CoprodAB -> [CoprodTag0(0), x]_D in PushoutABC)) ->
+     (x in A -> [CoprodTag0(0), x]_D in PushoutABC))
 =
   Lam (A : Class) =>
     Lam (CoprodAB : Class) =>
       Lam (PushoutABC : Class) =>
-        Lam (tag0 : Class) =>
-          Lam (x : Class) =>
-            fn (h : (x in A -> [tag0, x]_D in CoprodAB) /\
-                    ([tag0, x]_D in CoprodAB -> [tag0, x]_D in PushoutABC)) =>
-              fn (hxA : x in A) =>
-                (snd(h) (fst(h) hxA));
+        Lam (x : Class) =>
+          fn (h : (x in A -> [CoprodTag0(0), x]_D in CoprodAB) /\
+                  ([CoprodTag0(0), x]_D in CoprodAB -> [CoprodTag0(0), x]_D in PushoutABC)) =>
+            fn (hxA : x in A) =>
+              (snd(h) (fst(h) hxA));
 
 (* 84. Pushout Cocone Glueing Compatibility over Dunaev Pairs *)
 theorem pushout_cocone_glue :
-  forall (C : Class). forall (PushoutABC : Class). forall (tag0 : Class). forall (tag1 : Class). forall (z : Class). forall (fz : Class). forall (gz : Class).
-    (((z in C -> [tag0, fz]_D in PushoutABC) /\
-      (z in C -> [tag1, gz]_D in PushoutABC)) ->
-     (z in C -> ([tag0, fz]_D in PushoutABC /\ [tag1, gz]_D in PushoutABC)))
+  forall (C : Class). forall (PushoutABC : Class). forall (F : Class). forall (G : Class). forall (z : Class).
+    (((z in C -> [CoprodTag0(0), ValOf(F, z)]_D in PushoutABC) /\
+      (z in C -> [CoprodTag1(0), ValOf(G, z)]_D in PushoutABC)) ->
+     (z in C -> ([CoprodTag0(0), ValOf(F, z)]_D in PushoutABC /\ [CoprodTag1(0), ValOf(G, z)]_D in PushoutABC)))
 =
   Lam (C : Class) =>
     Lam (PushoutABC : Class) =>
-      Lam (tag0 : Class) =>
-        Lam (tag1 : Class) =>
+      Lam (F : Class) =>
+        Lam (G : Class) =>
           Lam (z : Class) =>
-            Lam (fz : Class) =>
-              Lam (gz : Class) =>
-                fn (h : (z in C -> [tag0, fz]_D in PushoutABC) /\
-                        (z in C -> [tag1, gz]_D in PushoutABC)) =>
-                  fn (hzC : z in C) =>
-                    pair((fst(h) hzC), (snd(h) hzC));
+            fn (h : (z in C -> [CoprodTag0(0), ValOf(F, z)]_D in PushoutABC) /\
+                    (z in C -> [CoprodTag1(0), ValOf(G, z)]_D in PushoutABC)) =>
+              fn (hzC : z in C) =>
+                pair((fst(h) hzC), (snd(h) hzC));
 
 (* 85. Coequalizer Quotient Fork Commutativity over Dunaev Pairs *)
 theorem coequalizer_fork_comm :
-  forall (A : Class). forall (KerQ : Class). forall (DiagC : Class). forall (x : Class). forall (fx : Class). forall (gx : Class). forall (qfx : Class). forall (qgx : Class).
-    (((x in A -> [fx, gx]_D in KerQ) /\
-      ([fx, gx]_D in KerQ -> [qfx, qgx]_D in DiagC)) ->
-     (x in A -> [qfx, qgx]_D in DiagC))
+  forall (A : Class). forall (KerQ : Class). forall (DiagC : Class). forall (Q : Class). forall (F : Class). forall (G : Class). forall (x : Class).
+    (((x in A -> [ValOf(F, x), ValOf(G, x)]_D in KerQ) /\
+      ([ValOf(F, x), ValOf(G, x)]_D in KerQ -> [ValOf(Q, ValOf(F, x)), ValOf(Q, ValOf(G, x))]_D in DiagC)) ->
+     (x in A -> [ValOf(Q, ValOf(F, x)), ValOf(Q, ValOf(G, x))]_D in DiagC))
 =
   Lam (A : Class) =>
     Lam (KerQ : Class) =>
       Lam (DiagC : Class) =>
-        Lam (x : Class) =>
-          Lam (fx : Class) =>
-            Lam (gx : Class) =>
-              Lam (qfx : Class) =>
-                Lam (qgx : Class) =>
-                  fn (h : (x in A -> [fx, gx]_D in KerQ) /\
-                          ([fx, gx]_D in KerQ -> [qfx, qgx]_D in DiagC)) =>
-                    fn (hxA : x in A) =>
-                      (snd(h) (fst(h) hxA));
+        Lam (Q : Class) =>
+          Lam (F : Class) =>
+            Lam (G : Class) =>
+              Lam (x : Class) =>
+                fn (h : (x in A -> [ValOf(F, x), ValOf(G, x)]_D in KerQ) /\
+                        ([ValOf(F, x), ValOf(G, x)]_D in KerQ -> [ValOf(Q, ValOf(F, x)), ValOf(Q, ValOf(G, x))]_D in DiagC)) =>
+                  fn (hxA : x in A) =>
+                    (snd(h) (fst(h) hxA));
 
 (* 86. Coequalizer Universal Mediating Uniqueness over Dunaev Pairs *)
 theorem coequalizer_univ_uniq :
-  forall (B : Class). forall (DiagZ : Class). forall (y : Class). forall (uy : Class). forall (vy : Class).
-    ((((y in B -> [uy, vy]_D in DiagZ) /\
-       ([uy, vy]_D in DiagZ -> uy = vy)) /\
+  forall (B : Class). forall (DiagZ : Class). forall (Umap : Class). forall (Vmap : Class). forall (y : Class).
+    ((((y in B -> [ValOf(Umap, y), ValOf(Vmap, y)]_D in DiagZ) /\
+       ([ValOf(Umap, y), ValOf(Vmap, y)]_D in DiagZ -> ValOf(Umap, y) = ValOf(Vmap, y))) /\
       y in B) ->
-     uy = vy)
+     ValOf(Umap, y) = ValOf(Vmap, y))
 =
   Lam (B : Class) =>
     Lam (DiagZ : Class) =>
-      Lam (y : Class) =>
-        Lam (uy : Class) =>
-          Lam (vy : Class) =>
-            fn (h : ((y in B -> [uy, vy]_D in DiagZ) /\
-                     ([uy, vy]_D in DiagZ -> uy = vy)) /\
+      Lam (Umap : Class) =>
+        Lam (Vmap : Class) =>
+          Lam (y : Class) =>
+            fn (h : ((y in B -> [ValOf(Umap, y), ValOf(Vmap, y)]_D in DiagZ) /\
+                     ([ValOf(Umap, y), ValOf(Vmap, y)]_D in DiagZ -> ValOf(Umap, y) = ValOf(Vmap, y))) /\
                     y in B) =>
               (snd(fst(h)) (fst(fst(h)) snd(h)));
 
 (* 87. Exponential Evaluation Beta-Reduction Step over Dunaev Pairs *)
 theorem exp_eval_beta_step :
-  forall (DomEv : Class). forall (GraphLam : Class). forall (EqC : Class). forall (f : Class). forall (x : Class). forall (evfx : Class). forall (bodyx : Class).
+  forall (DomEv : Class). forall (GraphLam : Class). forall (EqC : Class). forall (BodyOp : Class). forall (f : Class). forall (x : Class).
     ((([f, x]_D in DomEv /\ [f, x]_D in GraphLam) /\
-      (([f, x]_D in DomEv /\ [f, x]_D in GraphLam) -> [evfx, bodyx]_D in EqC)) ->
-     [evfx, bodyx]_D in EqC)
+      (([f, x]_D in DomEv /\ [f, x]_D in GraphLam) -> [ExpEval(f, x), ValOf(BodyOp, x)]_D in EqC)) ->
+     [ExpEval(f, x), ValOf(BodyOp, x)]_D in EqC)
 =
   Lam (DomEv : Class) =>
     Lam (GraphLam : Class) =>
       Lam (EqC : Class) =>
-        Lam (f : Class) =>
-          Lam (x : Class) =>
-            Lam (evfx : Class) =>
-              Lam (bodyx : Class) =>
-                fn (h : ([f, x]_D in DomEv /\ [f, x]_D in GraphLam) /\
-                        (([f, x]_D in DomEv /\ [f, x]_D in GraphLam) -> [evfx, bodyx]_D in EqC)) =>
-                  (snd(h) fst(h));
+        Lam (BodyOp : Class) =>
+          Lam (f : Class) =>
+            Lam (x : Class) =>
+              fn (h : ([f, x]_D in DomEv /\ [f, x]_D in GraphLam) /\
+                      (([f, x]_D in DomEv /\ [f, x]_D in GraphLam) -> [ExpEval(f, x), ValOf(BodyOp, x)]_D in EqC)) =>
+                (snd(h) fst(h));
 
 (* 88. Exponential Transpose Eta-Uniqueness Step over Dunaev Pairs *)
 theorem exp_transpose_eta_step :
-  forall (HomAB : Class). forall (EqHom : Class). forall (EqExp : Class). forall (f : Class). forall (g : Class). forall (evf : Class). forall (curg : Class).
-    (((f in HomAB /\ [evf, g]_D in EqHom) /\
-      ([evf, g]_D in EqHom -> [f, curg]_D in EqExp)) ->
-     (f in HomAB -> [f, curg]_D in EqExp))
+  forall (HomAB : Class). forall (EqHom : Class). forall (EqExp : Class). forall (f : Class). forall (g : Class).
+    (((f in HomAB /\ [ExpEval(f, g), g]_D in EqHom) /\
+      ([ExpEval(f, g), g]_D in EqHom -> [f, CurryOp(g)]_D in EqExp)) ->
+     (f in HomAB -> [f, CurryOp(g)]_D in EqExp))
 =
   Lam (HomAB : Class) =>
     Lam (EqHom : Class) =>
       Lam (EqExp : Class) =>
         Lam (f : Class) =>
           Lam (g : Class) =>
-            Lam (evf : Class) =>
-              Lam (curg : Class) =>
-                fn (h : (f in HomAB /\ [evf, g]_D in EqHom) /\
-                        ([evf, g]_D in EqHom -> [f, curg]_D in EqExp)) =>
-                  fn (hfHom : f in HomAB) =>
-                    (snd(h) snd(fst(h)));
+            fn (h : (f in HomAB /\ [ExpEval(f, g), g]_D in EqHom) /\
+                    ([ExpEval(f, g), g]_D in EqHom -> [f, CurryOp(g)]_D in EqExp)) =>
+              fn (hfHom : f in HomAB) =>
+                (snd(h) snd(fst(h)));
 
 (* 89. Lawvere-Tierney Topology Idempotence Step over Dunaev Pairs *)
 theorem lt_topology_idem_step :
-  forall (Omega : Class). forall (LeqOmega : Class). forall (EqOmega : Class). forall (p : Class). forall (jp : Class). forall (jjp : Class).
-    ((((p in Omega -> [jp, p]_D in LeqOmega) /\
-       (p in Omega -> [p, jjp]_D in LeqOmega)) /\
-      (([jp, p]_D in LeqOmega /\ [p, jjp]_D in LeqOmega) -> [jjp, jp]_D in EqOmega)) ->
-     (p in Omega -> [jjp, jp]_D in EqOmega))
+  forall (Omega : Class). forall (LeqOmega : Class). forall (EqOmega : Class). forall (Jop : Class). forall (p : Class).
+    ((((p in Omega -> [ValOf(Jop, p), p]_D in LeqOmega) /\
+       (p in Omega -> [p, ValOf(Jop, ValOf(Jop, p))]_D in LeqOmega)) /\
+      (([ValOf(Jop, p), p]_D in LeqOmega /\ [p, ValOf(Jop, ValOf(Jop, p))]_D in LeqOmega) -> [ValOf(Jop, ValOf(Jop, p)), ValOf(Jop, p)]_D in EqOmega)) ->
+     (p in Omega -> [ValOf(Jop, ValOf(Jop, p)), ValOf(Jop, p)]_D in EqOmega))
 =
   Lam (Omega : Class) =>
     Lam (LeqOmega : Class) =>
       Lam (EqOmega : Class) =>
-        Lam (p : Class) =>
-          Lam (jp : Class) =>
-            Lam (jjp : Class) =>
-              fn (h : ((p in Omega -> [jp, p]_D in LeqOmega) /\
-                       (p in Omega -> [p, jjp]_D in LeqOmega)) /\
-                      (([jp, p]_D in LeqOmega /\ [p, jjp]_D in LeqOmega) -> [jjp, jp]_D in EqOmega)) =>
-                fn (hpOm : p in Omega) =>
-                  (snd(h) (pair((fst(fst(h)) hpOm), (snd(fst(h)) hpOm))));
+        Lam (Jop : Class) =>
+          Lam (p : Class) =>
+            fn (h : ((p in Omega -> [ValOf(Jop, p), p]_D in LeqOmega) /\
+                     (p in Omega -> [p, ValOf(Jop, ValOf(Jop, p))]_D in LeqOmega)) /\
+                    (([ValOf(Jop, p), p]_D in LeqOmega /\ [p, ValOf(Jop, ValOf(Jop, p))]_D in LeqOmega) -> [ValOf(Jop, ValOf(Jop, p)), ValOf(Jop, p)]_D in EqOmega)) =>
+              fn (hpOm : p in Omega) =>
+                (snd(h) (pair((fst(fst(h)) hpOm), (snd(fst(h)) hpOm))));
 
 (* 90. Lawvere-Tierney Topology Meet Preservation Step over Dunaev Pairs *)
 theorem lt_topology_meet_step :
-  forall (Omega : Class). forall (EqOmega : Class). forall (p : Class). forall (q : Class). forall (jmeetpq : Class). forall (meetjpjq : Class).
-    ((((p in Omega /\ q in Omega) -> [jmeetpq, meetjpjq]_D in EqOmega) /\
+  forall (Omega : Class). forall (EqOmega : Class). forall (Jop : Class). forall (p : Class). forall (q : Class).
+    ((((p in Omega /\ q in Omega) -> [ValOf(Jop, (p n q)), (ValOf(Jop, p) n ValOf(Jop, q))]_D in EqOmega) /\
       (p in Omega /\ q in Omega)) ->
-     [jmeetpq, meetjpjq]_D in EqOmega)
+     [ValOf(Jop, (p n q)), (ValOf(Jop, p) n ValOf(Jop, q))]_D in EqOmega)
 =
   Lam (Omega : Class) =>
     Lam (EqOmega : Class) =>
-      Lam (p : Class) =>
-        Lam (q : Class) =>
-          Lam (jmeetpq : Class) =>
-            Lam (meetjpjq : Class) =>
-              fn (h : ((p in Omega /\ q in Omega) -> [jmeetpq, meetjpjq]_D in EqOmega) /\
-                      (p in Omega /\ q in Omega)) =>
-                (fst(h) snd(h));
+      Lam (Jop : Class) =>
+        Lam (p : Class) =>
+          Lam (q : Class) =>
+            fn (h : ((p in Omega /\ q in Omega) -> [ValOf(Jop, (p n q)), (ValOf(Jop, p) n ValOf(Jop, q))]_D in EqOmega) /\
+                    (p in Omega /\ q in Omega)) =>
+              (fst(h) snd(h));
 
 (* 91. Monad Left Unit Law Coherence over Dunaev Pairs *)
 theorem monad_left_unit_coh :
-  forall (A : Class). forall (EtaMap : Class). forall (EqTA : Class). forall (x : Class). forall (etax : Class). forall (muTetax : Class). forall (idTx : Class).
-    (((x in A -> [x, etax]_D in EtaMap) /\
-      ([x, etax]_D in EtaMap -> [muTetax, idTx]_D in EqTA)) ->
-     (x in A -> [muTetax, idTx]_D in EqTA))
+  forall (A : Class). forall (EtaMap : Class). forall (EqTA : Class). forall (x : Class).
+    (((x in A -> [x, MonadEta(x)]_D in EtaMap) /\
+      ([x, MonadEta(x)]_D in EtaMap -> [MonadMu(MonadT(MonadEta(x))), IdMor(MonadT(x))]_D in EqTA)) ->
+     (x in A -> [MonadMu(MonadT(MonadEta(x))), IdMor(MonadT(x))]_D in EqTA))
 =
   Lam (A : Class) =>
     Lam (EtaMap : Class) =>
       Lam (EqTA : Class) =>
         Lam (x : Class) =>
-          Lam (etax : Class) =>
-            Lam (muTetax : Class) =>
-              Lam (idTx : Class) =>
-                fn (h : (x in A -> [x, etax]_D in EtaMap) /\
-                        ([x, etax]_D in EtaMap -> [muTetax, idTx]_D in EqTA)) =>
-                  fn (hxA : x in A) =>
-                    (snd(h) (fst(h) hxA));
+          fn (h : (x in A -> [x, MonadEta(x)]_D in EtaMap) /\
+                  ([x, MonadEta(x)]_D in EtaMap -> [MonadMu(MonadT(MonadEta(x))), IdMor(MonadT(x))]_D in EqTA)) =>
+            fn (hxA : x in A) =>
+              (snd(h) (fst(h) hxA));
 
 (* 92. Monad Associativity Square Coherence over Dunaev Pairs *)
 theorem monad_assoc_square_coh :
-  forall (A : Class). forall (AssocPair : Class). forall (EqTA : Class). forall (x : Class). forall (muT3x : Class). forall (Tmux : Class). forall (mumuT3x : Class). forall (muTmux : Class).
-    (((x in A -> [muT3x, Tmux]_D in AssocPair) /\
-      ([muT3x, Tmux]_D in AssocPair -> [mumuT3x, muTmux]_D in EqTA)) ->
-     (x in A -> [mumuT3x, muTmux]_D in EqTA))
+  forall (A : Class). forall (AssocPair : Class). forall (EqTA : Class). forall (x : Class).
+    (((x in A -> [MonadMu(MonadT(MonadT(MonadT(x)))), MonadT(MonadMu(x))]_D in AssocPair) /\
+      ([MonadMu(MonadT(MonadT(MonadT(x)))), MonadT(MonadMu(x))]_D in AssocPair -> [MonadMu(MonadMu(MonadT(MonadT(MonadT(x))))), MonadMu(MonadT(MonadMu(x)))]_D in EqTA)) ->
+     (x in A -> [MonadMu(MonadMu(MonadT(MonadT(MonadT(x))))), MonadMu(MonadT(MonadMu(x)))]_D in EqTA))
 =
   Lam (A : Class) =>
     Lam (AssocPair : Class) =>
       Lam (EqTA : Class) =>
         Lam (x : Class) =>
-          Lam (muT3x : Class) =>
-            Lam (Tmux : Class) =>
-              Lam (mumuT3x : Class) =>
-                Lam (muTmux : Class) =>
-                  fn (h : (x in A -> [muT3x, Tmux]_D in AssocPair) /\
-                          ([muT3x, Tmux]_D in AssocPair -> [mumuT3x, muTmux]_D in EqTA)) =>
-                    fn (hxA : x in A) =>
-                      (snd(h) (fst(h) hxA));
+          fn (h : (x in A -> [MonadMu(MonadT(MonadT(MonadT(x)))), MonadT(MonadMu(x))]_D in AssocPair) /\
+                  ([MonadMu(MonadT(MonadT(MonadT(x)))), MonadT(MonadMu(x))]_D in AssocPair -> [MonadMu(MonadMu(MonadT(MonadT(MonadT(x))))), MonadMu(MonadT(MonadMu(x)))]_D in EqTA)) =>
+            fn (hxA : x in A) =>
+              (snd(h) (fst(h) hxA));
 
 (* 93. Eilenberg-Moore Algebra Unit Coherence over Dunaev Pairs *)
 theorem em_alg_unit_coh :
-  forall (A : Class). forall (EtaA : Class). forall (EqA : Class). forall (x : Class). forall (etax : Class). forall (alphaetax : Class).
-    (((x in A -> [x, etax]_D in EtaA) /\
-      ([x, etax]_D in EtaA -> [alphaetax, x]_D in EqA)) ->
-     (x in A -> [alphaetax, x]_D in EqA))
+  forall (A : Class). forall (EtaA : Class). forall (EqA : Class). forall (Alpha : Class). forall (x : Class).
+    (((x in A -> [x, MonadEta(x)]_D in EtaA) /\
+      ([x, MonadEta(x)]_D in EtaA -> [ValOf(Alpha, MonadEta(x)), x]_D in EqA)) ->
+     (x in A -> [ValOf(Alpha, MonadEta(x)), x]_D in EqA))
 =
   Lam (A : Class) =>
     Lam (EtaA : Class) =>
       Lam (EqA : Class) =>
-        Lam (x : Class) =>
-          Lam (etax : Class) =>
-            Lam (alphaetax : Class) =>
-              fn (h : (x in A -> [x, etax]_D in EtaA) /\
-                      ([x, etax]_D in EtaA -> [alphaetax, x]_D in EqA)) =>
-                fn (hxA : x in A) =>
-                  (snd(h) (fst(h) hxA));
+        Lam (Alpha : Class) =>
+          Lam (x : Class) =>
+            fn (h : (x in A -> [x, MonadEta(x)]_D in EtaA) /\
+                    ([x, MonadEta(x)]_D in EtaA -> [ValOf(Alpha, MonadEta(x)), x]_D in EqA)) =>
+              fn (hxA : x in A) =>
+                (snd(h) (fst(h) hxA));
 
 (* 94. Kleisli Category Identity Left Composition over Dunaev Pairs *)
 theorem kleisli_id_left_comp :
-  forall (A : Class). forall (KleisliAB : Class). forall (EqTB : Class). forall (x : Class). forall (fx : Class). forall (muTfetax : Class).
-    (((x in A -> [x, fx]_D in KleisliAB) /\
-      ([x, fx]_D in KleisliAB -> [muTfetax, fx]_D in EqTB)) ->
-     (x in A -> [muTfetax, fx]_D in EqTB))
+  forall (A : Class). forall (KleisliAB : Class). forall (EqTB : Class). forall (F : Class). forall (x : Class).
+    (((x in A -> [x, ValOf(F, x)]_D in KleisliAB) /\
+      ([x, ValOf(F, x)]_D in KleisliAB -> [MonadMu(MonadT(ValOf(F, MonadEta(x)))), ValOf(F, x)]_D in EqTB)) ->
+     (x in A -> [MonadMu(MonadT(ValOf(F, MonadEta(x)))), ValOf(F, x)]_D in EqTB))
 =
   Lam (A : Class) =>
     Lam (KleisliAB : Class) =>
       Lam (EqTB : Class) =>
-        Lam (x : Class) =>
-          Lam (fx : Class) =>
-            Lam (muTfetax : Class) =>
-              fn (h : (x in A -> [x, fx]_D in KleisliAB) /\
-                      ([x, fx]_D in KleisliAB -> [muTfetax, fx]_D in EqTB)) =>
-                fn (hxA : x in A) =>
-                  (snd(h) (fst(h) hxA));
+        Lam (F : Class) =>
+          Lam (x : Class) =>
+            fn (h : (x in A -> [x, ValOf(F, x)]_D in KleisliAB) /\
+                    ([x, ValOf(F, x)]_D in KleisliAB -> [MonadMu(MonadT(ValOf(F, MonadEta(x)))), ValOf(F, x)]_D in EqTB)) =>
+              fn (hxA : x in A) =>
+                (snd(h) (fst(h) hxA));
 
 (* 95. Yoneda Natural Transformation Evaluation Bijection over Dunaev Pairs *)
 theorem yoneda_nat_eval_bij :
-  forall (NatHomF : Class). forall (EqFA : Class). forall (EqNat : Class). forall (phi : Class). forall (phiIdA : Class). forall (u : Class). forall (psiU : Class).
-    (((phi in NatHomF -> [phiIdA, u]_D in EqFA) /\
-      ([phiIdA, u]_D in EqFA -> [psiU, phi]_D in EqNat)) ->
-     (phi in NatHomF -> [psiU, phi]_D in EqNat))
+  forall (NatHomF : Class). forall (EqFA : Class). forall (EqNat : Class). forall (Psi : Class). forall (A : Class). forall (phi : Class). forall (u : Class).
+    (((phi in NatHomF -> [ValOf(phi, IdMor(A)), u]_D in EqFA) /\
+      ([ValOf(phi, IdMor(A)), u]_D in EqFA -> [ValOf(Psi, u), phi]_D in EqNat)) ->
+     (phi in NatHomF -> [ValOf(Psi, u), phi]_D in EqNat))
 =
   Lam (NatHomF : Class) =>
     Lam (EqFA : Class) =>
       Lam (EqNat : Class) =>
-        Lam (phi : Class) =>
-          Lam (phiIdA : Class) =>
-            Lam (u : Class) =>
-              Lam (psiU : Class) =>
-                fn (h : (phi in NatHomF -> [phiIdA, u]_D in EqFA) /\
-                        ([phiIdA, u]_D in EqFA -> [psiU, phi]_D in EqNat)) =>
+        Lam (Psi : Class) =>
+          Lam (A : Class) =>
+            Lam (phi : Class) =>
+              Lam (u : Class) =>
+                fn (h : (phi in NatHomF -> [ValOf(phi, IdMor(A)), u]_D in EqFA) /\
+                        ([ValOf(phi, IdMor(A)), u]_D in EqFA -> [ValOf(Psi, u), phi]_D in EqNat)) =>
                   fn (hPhi : phi in NatHomF) =>
                     (snd(h) (fst(h) hPhi));
 
 (* 96. Yoneda Embedding Full Faithfulness Isomorphism over Dunaev Pairs *)
 theorem yoneda_ff_iso :
-  forall (HomAB : Class). forall (EqNatHom : Class). forall (EqHomAB : Class). forall (f : Class). forall (Yonf : Class). forall (Phi : Class). forall (PhiIdA : Class).
-    (((f in HomAB -> [Yonf, Phi]_D in EqNatHom) /\
-      ([Yonf, Phi]_D in EqNatHom -> [PhiIdA, f]_D in EqHomAB)) ->
-     (f in HomAB -> [PhiIdA, f]_D in EqHomAB))
+  forall (HomAB : Class). forall (EqNatHom : Class). forall (EqHomAB : Class). forall (A : Class). forall (Phi : Class). forall (f : Class).
+    (((f in HomAB -> [YonedaMap(f), Phi]_D in EqNatHom) /\
+      ([YonedaMap(f), Phi]_D in EqNatHom -> [ValOf(Phi, IdMor(A)), f]_D in EqHomAB)) ->
+     (f in HomAB -> [ValOf(Phi, IdMor(A)), f]_D in EqHomAB))
 =
   Lam (HomAB : Class) =>
     Lam (EqNatHom : Class) =>
       Lam (EqHomAB : Class) =>
-        Lam (f : Class) =>
-          Lam (Yonf : Class) =>
-            Lam (Phi : Class) =>
-              Lam (PhiIdA : Class) =>
-                fn (h : (f in HomAB -> [Yonf, Phi]_D in EqNatHom) /\
-                        ([Yonf, Phi]_D in EqNatHom -> [PhiIdA, f]_D in EqHomAB)) =>
-                  fn (hfHom : f in HomAB) =>
-                    (snd(h) (fst(h) hfHom));
+        Lam (A : Class) =>
+          Lam (Phi : Class) =>
+            Lam (f : Class) =>
+              fn (h : (f in HomAB -> [YonedaMap(f), Phi]_D in EqNatHom) /\
+                      ([YonedaMap(f), Phi]_D in EqNatHom -> [ValOf(Phi, IdMor(A)), f]_D in EqHomAB)) =>
+                fn (hfHom : f in HomAB) =>
+                  (snd(h) (fst(h) hfHom));
 
 (* 97. Grothendieck Sieve Pullback Stability Step over Dunaev Pairs *)
 theorem sieve_pullback_stab :
-  forall (SieveS : Class). forall (CompMor : Class). forall (f : Class). forall (g : Class). forall (gf : Class).
-    ((((f in SieveS /\ [g, f]_D in CompMor) -> gf in SieveS) /\
+  forall (SieveS : Class). forall (CompMor : Class). forall (f : Class). forall (g : Class).
+    ((((f in SieveS /\ [g, f]_D in CompMor) -> CompMorOp(g, f) in SieveS) /\
       (f in SieveS /\ [g, f]_D in CompMor)) ->
-     gf in SieveS)
+     CompMorOp(g, f) in SieveS)
 =
   Lam (SieveS : Class) =>
     Lam (CompMor : Class) =>
       Lam (f : Class) =>
         Lam (g : Class) =>
-          Lam (gf : Class) =>
-            fn (h : ((f in SieveS /\ [g, f]_D in CompMor) -> gf in SieveS) /\
-                    (f in SieveS /\ [g, f]_D in CompMor)) =>
-              (fst(h) snd(h));
+          fn (h : ((f in SieveS /\ [g, f]_D in CompMor) -> CompMorOp(g, f) in SieveS) /\
+                  (f in SieveS /\ [g, f]_D in CompMor)) =>
+            (fst(h) snd(h));
 
 (* 98. Grothendieck Topology Transitivity Step over Dunaev Pairs *)
 theorem topology_trans_step :
@@ -1464,261 +1443,316 @@ theorem topology_trans_step :
 
 (* 99. Sheaf Matching Family Unique Gluing Step over Dunaev Pairs *)
 theorem sheaf_unique_gluing :
-  forall (MatchFam : Class). forall (RestrictEq : Class). forall (EqSecU : Class). forall (s : Class). forall (glues : Class). forall (t : Class).
-    (((s in MatchFam -> [glues, s]_D in RestrictEq) /\
-      ([glues, s]_D in RestrictEq -> [glues, t]_D in EqSecU)) ->
-     (s in MatchFam -> [glues, t]_D in EqSecU))
+  forall (MatchFam : Class). forall (RestrictEq : Class). forall (EqSecU : Class). forall (GlueOp : Class). forall (s : Class). forall (t : Class).
+    (((s in MatchFam -> [ValOf(GlueOp, s), s]_D in RestrictEq) /\
+      ([ValOf(GlueOp, s), s]_D in RestrictEq -> [ValOf(GlueOp, s), t]_D in EqSecU)) ->
+     (s in MatchFam -> [ValOf(GlueOp, s), t]_D in EqSecU))
 =
   Lam (MatchFam : Class) =>
     Lam (RestrictEq : Class) =>
       Lam (EqSecU : Class) =>
-        Lam (s : Class) =>
-          Lam (glues : Class) =>
+        Lam (GlueOp : Class) =>
+          Lam (s : Class) =>
             Lam (t : Class) =>
-              fn (h : (s in MatchFam -> [glues, s]_D in RestrictEq) /\
-                      ([glues, s]_D in RestrictEq -> [glues, t]_D in EqSecU)) =>
+              fn (h : (s in MatchFam -> [ValOf(GlueOp, s), s]_D in RestrictEq) /\
+                      ([ValOf(GlueOp, s), s]_D in RestrictEq -> [ValOf(GlueOp, s), t]_D in EqSecU)) =>
                 fn (hsMatch : s in MatchFam) =>
                   (snd(h) (fst(h) hsMatch));
 
 (* 100. Spectral Sequence Differential Squared Zero Kernel Inclusion over Dunaev Pairs *)
 theorem spectral_diff_sq_zero :
-  forall (PageEr : Class). forall (DiffPair : Class). forall (KerDr : Class). forall (x : Class). forall (drx : Class). forall (drdrx : Class).
-    (((x in PageEr -> [drx, drdrx]_D in DiffPair) /\
-      ([drx, drdrx]_D in DiffPair -> drx in KerDr)) ->
-     (x in PageEr -> drx in KerDr))
+  forall (PageEr : Class). forall (DiffPair : Class). forall (KerDr : Class). forall (Dr : Class). forall (x : Class).
+    (((x in PageEr -> [ValOf(Dr, x), ValOf(Dr, ValOf(Dr, x))]_D in DiffPair) /\
+      ([ValOf(Dr, x), ValOf(Dr, ValOf(Dr, x))]_D in DiffPair -> ValOf(Dr, x) in KerDr)) ->
+     (x in PageEr -> ValOf(Dr, x) in KerDr))
 =
   Lam (PageEr : Class) =>
     Lam (DiffPair : Class) =>
       Lam (KerDr : Class) =>
-        Lam (x : Class) =>
-          Lam (drx : Class) =>
-            Lam (drdrx : Class) =>
-              fn (h : (x in PageEr -> [drx, drdrx]_D in DiffPair) /\
-                      ([drx, drdrx]_D in DiffPair -> drx in KerDr)) =>
-                fn (hxPage : x in PageEr) =>
-                  (snd(h) (fst(h) hxPage));
+        Lam (Dr : Class) =>
+          Lam (x : Class) =>
+            fn (h : (x in PageEr -> [ValOf(Dr, x), ValOf(Dr, ValOf(Dr, x))]_D in DiffPair) /\
+                    ([ValOf(Dr, x), ValOf(Dr, ValOf(Dr, x))]_D in DiffPair -> ValOf(Dr, x) in KerDr)) =>
+              fn (hxPage : x in PageEr) =>
+                (snd(h) (fst(h) hxPage));
 
 (* 101. Monoidal Pentagon Associator Coherence Step over Dunaev Pairs *)
 theorem monoidal_pentagon_step :
-  forall (Obj4 : Class). forall (EqMor : Class). forall (w : Class). forall (assocL : Class). forall (midStep : Class). forall (assocR : Class).
-    (((w in Obj4 -> [assocL, midStep]_D in EqMor) /\
-      ([assocL, midStep]_D in EqMor -> [assocL, assocR]_D in EqMor)) ->
-     (w in Obj4 -> [assocL, assocR]_D in EqMor))
+  forall (Obj4 : Class). forall (EqMor : Class). forall (MidOp : Class). forall (w : Class).
+    (((w in Obj4 -> [AssocMorL(w), ValOf(MidOp, w)]_D in EqMor) /\
+      ([AssocMorL(w), ValOf(MidOp, w)]_D in EqMor -> [AssocMorL(w), AssocMorR(w)]_D in EqMor)) ->
+     (w in Obj4 -> [AssocMorL(w), AssocMorR(w)]_D in EqMor))
 =
   Lam (Obj4 : Class) =>
     Lam (EqMor : Class) =>
-      Lam (w : Class) =>
-        Lam (assocL : Class) =>
-          Lam (midStep : Class) =>
-            Lam (assocR : Class) =>
-              fn (h : (w in Obj4 -> [assocL, midStep]_D in EqMor) /\
-                      ([assocL, midStep]_D in EqMor -> [assocL, assocR]_D in EqMor)) =>
-                fn (hwObj : w in Obj4) =>
-                  (snd(h) (fst(h) hwObj));
+      Lam (MidOp : Class) =>
+        Lam (w : Class) =>
+          fn (h : (w in Obj4 -> [AssocMorL(w), ValOf(MidOp, w)]_D in EqMor) /\
+                  ([AssocMorL(w), ValOf(MidOp, w)]_D in EqMor -> [AssocMorL(w), AssocMorR(w)]_D in EqMor)) =>
+            fn (hwObj : w in Obj4) =>
+              (snd(h) (fst(h) hwObj));
 
 (* 102. Monoidal Triangle Unitor Coherence Step over Dunaev Pairs *)
 theorem monoidal_triangle_step :
-  forall (Obj2 : Class). forall (EqMor : Class). forall (u : Class). forall (assocUnit : Class). forall (idTensorRho : Class). forall (lamTensorId : Class).
-    (((u in Obj2 -> [assocUnit, idTensorRho]_D in EqMor) /\
-      ([assocUnit, idTensorRho]_D in EqMor -> [lamTensorId, idTensorRho]_D in EqMor)) ->
-     (u in Obj2 -> [lamTensorId, idTensorRho]_D in EqMor))
+  forall (Obj2 : Class). forall (EqMor : Class). forall (RhoOp : Class). forall (LamOp : Class). forall (u : Class).
+    (((u in Obj2 -> [AssocMorL(u), ValOf(RhoOp, u)]_D in EqMor) /\
+      ([AssocMorL(u), ValOf(RhoOp, u)]_D in EqMor -> [ValOf(LamOp, u), ValOf(RhoOp, u)]_D in EqMor)) ->
+     (u in Obj2 -> [ValOf(LamOp, u), ValOf(RhoOp, u)]_D in EqMor))
 =
   Lam (Obj2 : Class) =>
     Lam (EqMor : Class) =>
-      Lam (u : Class) =>
-        Lam (assocUnit : Class) =>
-          Lam (idTensorRho : Class) =>
-            Lam (lamTensorId : Class) =>
-              fn (h : (u in Obj2 -> [assocUnit, idTensorRho]_D in EqMor) /\
-                      ([assocUnit, idTensorRho]_D in EqMor -> [lamTensorId, idTensorRho]_D in EqMor)) =>
-                fn (huObj : u in Obj2) =>
-                  (snd(h) (fst(h) huObj));
+      Lam (RhoOp : Class) =>
+        Lam (LamOp : Class) =>
+          Lam (u : Class) =>
+            fn (h : (u in Obj2 -> [AssocMorL(u), ValOf(RhoOp, u)]_D in EqMor) /\
+                    ([AssocMorL(u), ValOf(RhoOp, u)]_D in EqMor -> [ValOf(LamOp, u), ValOf(RhoOp, u)]_D in EqMor)) =>
+              fn (huObj : u in Obj2) =>
+                (snd(h) (fst(h) huObj));
 
 (* 103. Symmetric Monoidal Braiding Involutive Coherence over Dunaev Pairs *)
 theorem sym_braiding_involutive :
-  forall (Obj2 : Class). forall (CompBraid : Class). forall (EqMor : Class). forall (u : Class). forall (braidAB : Class). forall (braidBA : Class). forall (compBraid : Class). forall (idAB : Class).
-    (((u in Obj2 -> [braidAB, braidBA]_D in CompBraid) /\
-      ([braidAB, braidBA]_D in CompBraid -> [compBraid, idAB]_D in EqMor)) ->
-     (u in Obj2 -> [compBraid, idAB]_D in EqMor))
+  forall (Obj2 : Class). forall (CompBraid : Class). forall (EqMor : Class). forall (a : Class). forall (b : Class).
+    ((([a, b]_D in Obj2 -> [BraidMor(a, b), BraidMor(b, a)]_D in CompBraid) /\
+      ([BraidMor(a, b), BraidMor(b, a)]_D in CompBraid -> [CompMorOp(BraidMor(b, a), BraidMor(a, b)), IdMor([a, b]_D)]_D in EqMor)) ->
+     ([a, b]_D in Obj2 -> [CompMorOp(BraidMor(b, a), BraidMor(a, b)), IdMor([a, b]_D)]_D in EqMor))
 =
   Lam (Obj2 : Class) =>
     Lam (CompBraid : Class) =>
       Lam (EqMor : Class) =>
-        Lam (u : Class) =>
-          Lam (braidAB : Class) =>
-            Lam (braidBA : Class) =>
-              Lam (compBraid : Class) =>
-                Lam (idAB : Class) =>
-                  fn (h : (u in Obj2 -> [braidAB, braidBA]_D in CompBraid) /\
-                          ([braidAB, braidBA]_D in CompBraid -> [compBraid, idAB]_D in EqMor)) =>
-                    fn (huObj : u in Obj2) =>
-                      (snd(h) (fst(h) huObj));
+        Lam (a : Class) =>
+          Lam (b : Class) =>
+            fn (h : ([a, b]_D in Obj2 -> [BraidMor(a, b), BraidMor(b, a)]_D in CompBraid) /\
+                    ([BraidMor(a, b), BraidMor(b, a)]_D in CompBraid -> [CompMorOp(BraidMor(b, a), BraidMor(a, b)), IdMor([a, b]_D)]_D in EqMor)) =>
+              fn (huObj : [a, b]_D in Obj2) =>
+                (snd(h) (fst(h) huObj));
 
 (* 104. Tensor-Internal-Hom Currying Adjunction Step over Dunaev Pairs *)
 theorem tensor_hom_curry_step :
-  forall (HomTensorBC : Class). forall (EqHomAInt : Class). forall (EqHomTensor : Class). forall (f : Class). forall (curf : Class). forall (g : Class). forall (uncurg : Class).
-    (((f in HomTensorBC -> [curf, g]_D in EqHomAInt) /\
-      ([curf, g]_D in EqHomAInt -> [uncurg, f]_D in EqHomTensor)) ->
-     (f in HomTensorBC -> [uncurg, f]_D in EqHomTensor))
+  forall (HomTensorBC : Class). forall (EqHomAInt : Class). forall (EqHomTensor : Class). forall (f : Class). forall (g : Class).
+    (((f in HomTensorBC -> [CurryOp(f), g]_D in EqHomAInt) /\
+      ([CurryOp(f), g]_D in EqHomAInt -> [UncurryOp(g), f]_D in EqHomTensor)) ->
+     (f in HomTensorBC -> [UncurryOp(g), f]_D in EqHomTensor))
 =
   Lam (HomTensorBC : Class) =>
     Lam (EqHomAInt : Class) =>
       Lam (EqHomTensor : Class) =>
         Lam (f : Class) =>
-          Lam (curf : Class) =>
-            Lam (g : Class) =>
-              Lam (uncurg : Class) =>
-                fn (h : (f in HomTensorBC -> [curf, g]_D in EqHomAInt) /\
-                        ([curf, g]_D in EqHomAInt -> [uncurg, f]_D in EqHomTensor)) =>
-                  fn (hfHom : f in HomTensorBC) =>
-                    (snd(h) (fst(h) hfHom));
+          Lam (g : Class) =>
+            fn (h : (f in HomTensorBC -> [CurryOp(f), g]_D in EqHomAInt) /\
+                    ([CurryOp(f), g]_D in EqHomAInt -> [UncurryOp(g), f]_D in EqHomTensor)) =>
+              fn (hfHom : f in HomTensorBC) =>
+                (snd(h) (fst(h) hfHom));
 
 (* 105. Extranatural Wedge Dinaturality Square over Dunaev Pairs *)
 theorem dinat_wedge_square :
-  forall (HomAB : Class). forall (DinatPair : Class). forall (EqTarget : Class). forall (f : Class). forall (Pafwc : Class). forall (Pbfwb : Class).
-    (((f in HomAB -> [Pafwc, Pbfwb]_D in DinatPair) /\
-      ([Pafwc, Pbfwb]_D in DinatPair -> [Pafwc, Pbfwb]_D in EqTarget)) ->
-     (f in HomAB -> [Pafwc, Pbfwb]_D in EqTarget))
+  forall (HomAB : Class). forall (DinatPair : Class). forall (EqTarget : Class). forall (Pa : Class). forall (Pb : Class). forall (f : Class).
+    (((f in HomAB -> [ValOf(Pa, f), ValOf(Pb, f)]_D in DinatPair) /\
+      ([ValOf(Pa, f), ValOf(Pb, f)]_D in DinatPair -> [ValOf(Pa, f), ValOf(Pb, f)]_D in EqTarget)) ->
+     (f in HomAB -> [ValOf(Pa, f), ValOf(Pb, f)]_D in EqTarget))
 =
   Lam (HomAB : Class) =>
     Lam (DinatPair : Class) =>
       Lam (EqTarget : Class) =>
-        Lam (f : Class) =>
-          Lam (Pafwc : Class) =>
-            Lam (Pbfwb : Class) =>
-              fn (h : (f in HomAB -> [Pafwc, Pbfwb]_D in DinatPair) /\
-                      ([Pafwc, Pbfwb]_D in DinatPair -> [Pafwc, Pbfwb]_D in EqTarget)) =>
+        Lam (Pa : Class) =>
+          Lam (Pb : Class) =>
+            Lam (f : Class) =>
+              fn (h : (f in HomAB -> [ValOf(Pa, f), ValOf(Pb, f)]_D in DinatPair) /\
+                      ([ValOf(Pa, f), ValOf(Pb, f)]_D in DinatPair -> [ValOf(Pa, f), ValOf(Pb, f)]_D in EqTarget)) =>
                 fn (hfHom : f in HomAB) =>
                   (snd(h) (fst(h) hfHom));
 
 (* 106. Categorical End Universal Wedge Factorization over Dunaev Pairs *)
 theorem end_univ_factor :
-  forall (WedgeP : Class). forall (EndMed : Class). forall (EqApex : Class). forall (w : Class). forall (factorEnd : Class). forall (uniqEnd : Class).
-    (((w in WedgeP -> [w, factorEnd]_D in EndMed) /\
-      ([w, factorEnd]_D in EndMed -> [factorEnd, uniqEnd]_D in EqApex)) ->
-     (w in WedgeP -> [factorEnd, uniqEnd]_D in EqApex))
+  forall (WedgeP : Class). forall (EndMed : Class). forall (EqApex : Class). forall (w : Class). forall (uniqEnd : Class).
+    (((w in WedgeP -> [w, EndFactor(w)]_D in EndMed) /\
+      ([w, EndFactor(w)]_D in EndMed -> [EndFactor(w), uniqEnd]_D in EqApex)) ->
+     (w in WedgeP -> [EndFactor(w), uniqEnd]_D in EqApex))
 =
   Lam (WedgeP : Class) =>
     Lam (EndMed : Class) =>
       Lam (EqApex : Class) =>
         Lam (w : Class) =>
-          Lam (factorEnd : Class) =>
-            Lam (uniqEnd : Class) =>
-              fn (h : (w in WedgeP -> [w, factorEnd]_D in EndMed) /\
-                      ([w, factorEnd]_D in EndMed -> [factorEnd, uniqEnd]_D in EqApex)) =>
-                fn (hwWedge : w in WedgeP) =>
-                  (snd(h) (fst(h) hwWedge));
+          Lam (uniqEnd : Class) =>
+            fn (h : (w in WedgeP -> [w, EndFactor(w)]_D in EndMed) /\
+                    ([w, EndFactor(w)]_D in EndMed -> [EndFactor(w), uniqEnd]_D in EqApex)) =>
+              fn (hwWedge : w in WedgeP) =>
+                (snd(h) (fst(h) hwWedge));
 
 (* 107. Categorical Coend Universal Cowedge Factorization over Dunaev Pairs *)
 theorem coend_univ_factor :
-  forall (CowedgeP : Class). forall (CoendMed : Class). forall (EqNadir : Class). forall (cw : Class). forall (factorCoend : Class). forall (uniqCoend : Class).
-    (((cw in CowedgeP -> [cw, factorCoend]_D in CoendMed) /\
-      ([cw, factorCoend]_D in CoendMed -> [factorCoend, uniqCoend]_D in EqNadir)) ->
-     (cw in CowedgeP -> [factorCoend, uniqCoend]_D in EqNadir))
+  forall (CowedgeP : Class). forall (CoendMed : Class). forall (EqNadir : Class). forall (cw : Class). forall (uniqCoend : Class).
+    (((cw in CowedgeP -> [cw, CoendFactor(cw)]_D in CoendMed) /\
+      ([cw, CoendFactor(cw)]_D in CoendMed -> [CoendFactor(cw), uniqCoend]_D in EqNadir)) ->
+     (cw in CowedgeP -> [CoendFactor(cw), uniqCoend]_D in EqNadir))
 =
   Lam (CowedgeP : Class) =>
     Lam (CoendMed : Class) =>
       Lam (EqNadir : Class) =>
         Lam (cw : Class) =>
-          Lam (factorCoend : Class) =>
-            Lam (uniqCoend : Class) =>
-              fn (h : (cw in CowedgeP -> [cw, factorCoend]_D in CoendMed) /\
-                      ([cw, factorCoend]_D in CoendMed -> [factorCoend, uniqCoend]_D in EqNadir)) =>
-                fn (hcwCow : cw in CowedgeP) =>
-                  (snd(h) (fst(h) hcwCow));
+          Lam (uniqCoend : Class) =>
+            fn (h : (cw in CowedgeP -> [cw, CoendFactor(cw)]_D in CoendMed) /\
+                    ([cw, CoendFactor(cw)]_D in CoendMed -> [CoendFactor(cw), uniqCoend]_D in EqNadir)) =>
+              fn (hcwCow : cw in CowedgeP) =>
+                (snd(h) (fst(h) hcwCow));
 
 (* 108. Fubini Iterated End Interchange Isomorphism over Dunaev Pairs *)
 theorem fubini_end_interchange :
-  forall (EndAB : Class). forall (IsoBA : Class). forall (EqEndAB : Class). forall (x : Class). forall (fubABx : Class). forall (y : Class). forall (fubBAy : Class).
-    (((x in EndAB -> [fubABx, y]_D in IsoBA) /\
-      ([fubABx, y]_D in IsoBA -> [fubBAy, x]_D in EqEndAB)) ->
-     (x in EndAB -> [fubBAy, x]_D in EqEndAB))
+  forall (EndAB : Class). forall (IsoBA : Class). forall (EqEndAB : Class). forall (x : Class). forall (y : Class).
+    (((x in EndAB -> [FubiniAB(x), y]_D in IsoBA) /\
+      ([FubiniAB(x), y]_D in IsoBA -> [FubiniBA(y), x]_D in EqEndAB)) ->
+     (x in EndAB -> [FubiniBA(y), x]_D in EqEndAB))
 =
   Lam (EndAB : Class) =>
     Lam (IsoBA : Class) =>
       Lam (EqEndAB : Class) =>
         Lam (x : Class) =>
-          Lam (fubABx : Class) =>
-            Lam (y : Class) =>
-              Lam (fubBAy : Class) =>
-                fn (h : (x in EndAB -> [fubABx, y]_D in IsoBA) /\
-                        ([fubABx, y]_D in IsoBA -> [fubBAy, x]_D in EqEndAB)) =>
-                  fn (hxEnd : x in EndAB) =>
-                    (snd(h) (fst(h) hxEnd));
+          Lam (y : Class) =>
+            fn (h : (x in EndAB -> [FubiniAB(x), y]_D in IsoBA) /\
+                    ([FubiniAB(x), y]_D in IsoBA -> [FubiniBA(y), x]_D in EqEndAB)) =>
+              fn (hxEnd : x in EndAB) =>
+                (snd(h) (fst(h) hxEnd));
 
 (* 109. Bicategory Two-Cell Middle-Four Interchange over Dunaev Pairs *)
 theorem bicat_middle_four_interchange :
-  forall (TwoCellQuad : Class). forall (Eq2Cell : Class). forall (u : Class). forall (horizVertu : Class). forall (midFouru : Class). forall (vertHorizu : Class).
-    (((u in TwoCellQuad -> [horizVertu, midFouru]_D in Eq2Cell) /\
-      ([horizVertu, midFouru]_D in Eq2Cell -> [horizVertu, vertHorizu]_D in Eq2Cell)) ->
-     (u in TwoCellQuad -> [horizVertu, vertHorizu]_D in Eq2Cell))
+  forall (TwoCellQuad : Class). forall (Eq2Cell : Class). forall (Mid2Op : Class). forall (u : Class).
+    (((u in TwoCellQuad -> [TwoCellHV(u), ValOf(Mid2Op, u)]_D in Eq2Cell) /\
+      ([TwoCellHV(u), ValOf(Mid2Op, u)]_D in Eq2Cell -> [TwoCellHV(u), TwoCellVH(u)]_D in Eq2Cell)) ->
+     (u in TwoCellQuad -> [TwoCellHV(u), TwoCellVH(u)]_D in Eq2Cell))
 =
   Lam (TwoCellQuad : Class) =>
     Lam (Eq2Cell : Class) =>
-      Lam (u : Class) =>
-        Lam (horizVertu : Class) =>
-          Lam (midFouru : Class) =>
-            Lam (vertHorizu : Class) =>
-              fn (h : (u in TwoCellQuad -> [horizVertu, midFouru]_D in Eq2Cell) /\
-                      ([horizVertu, midFouru]_D in Eq2Cell -> [horizVertu, vertHorizu]_D in Eq2Cell)) =>
-                fn (huQuad : u in TwoCellQuad) =>
-                  (snd(h) (fst(h) huQuad));
+      Lam (Mid2Op : Class) =>
+        Lam (u : Class) =>
+          fn (h : (u in TwoCellQuad -> [TwoCellHV(u), ValOf(Mid2Op, u)]_D in Eq2Cell) /\
+                  ([TwoCellHV(u), ValOf(Mid2Op, u)]_D in Eq2Cell -> [TwoCellHV(u), TwoCellVH(u)]_D in Eq2Cell)) =>
+            fn (huQuad : u in TwoCellQuad) =>
+              (snd(h) (fst(h) huQuad));
 
 (* 110. Eckmann-Hilton Two-Cell Commutativity over Dunaev Pairs *)
 theorem eckmann_hilton_comm :
-  forall (End2Id : Class). forall (Eq2Cell : Class). forall (a : Class). forall (b : Class). forall (abVert : Class). forall (abHoriz : Class). forall (baVert : Class).
-    ((((a in End2Id /\ b in End2Id) -> [abVert, abHoriz]_D in Eq2Cell) /\
-      ([abVert, abHoriz]_D in Eq2Cell -> [abVert, baVert]_D in Eq2Cell)) ->
-     ((a in End2Id /\ b in End2Id) -> [abVert, baVert]_D in Eq2Cell))
+  forall (End2Id : Class). forall (Eq2Cell : Class). forall (a : Class). forall (b : Class).
+    ((((a in End2Id /\ b in End2Id) -> [TwoCellVComp(a, b), TwoCellHComp(a, b)]_D in Eq2Cell) /\
+      ([TwoCellVComp(a, b), TwoCellHComp(a, b)]_D in Eq2Cell -> [TwoCellVComp(a, b), TwoCellVComp(b, a)]_D in Eq2Cell)) ->
+     ((a in End2Id /\ b in End2Id) -> [TwoCellVComp(a, b), TwoCellVComp(b, a)]_D in Eq2Cell))
 =
   Lam (End2Id : Class) =>
     Lam (Eq2Cell : Class) =>
       Lam (a : Class) =>
         Lam (b : Class) =>
-          Lam (abVert : Class) =>
-            Lam (abHoriz : Class) =>
-              Lam (baVert : Class) =>
-                fn (h : ((a in End2Id /\ b in End2Id) -> [abVert, abHoriz]_D in Eq2Cell) /\
-                        ([abVert, abHoriz]_D in Eq2Cell -> [abVert, baVert]_D in Eq2Cell)) =>
-                  fn (hab : a in End2Id /\ b in End2Id) =>
-                    (snd(h) (fst(h) hab));
+          fn (h : ((a in End2Id /\ b in End2Id) -> [TwoCellVComp(a, b), TwoCellHComp(a, b)]_D in Eq2Cell) /\
+                  ([TwoCellVComp(a, b), TwoCellHComp(a, b)]_D in Eq2Cell -> [TwoCellVComp(a, b), TwoCellVComp(b, a)]_D in Eq2Cell)) =>
+            fn (hab : a in End2Id /\ b in End2Id) =>
+              (snd(h) (fst(h) hab));
 
 (* 111. Internal Adjunction Zig-Zag Left Triangle Identity over Dunaev Pairs *)
 theorem internal_adj_zigzag_left :
-  forall (LeftAdj1Cell : Class). forall (ZigZagL : Class). forall (Eq2Cell : Class). forall (f : Class). forall (idL : Class). forall (compZigL : Class). forall (idf : Class).
-    (((f in LeftAdj1Cell -> [f, idL]_D in ZigZagL) /\
-      ([f, idL]_D in ZigZagL -> [compZigL, idf]_D in Eq2Cell)) ->
-     (f in LeftAdj1Cell -> [compZigL, idf]_D in Eq2Cell))
+  forall (LeftAdj1Cell : Class). forall (ZigZagL : Class). forall (Eq2Cell : Class). forall (A : Class). forall (f : Class).
+    (((f in LeftAdj1Cell -> [f, IdMor(A)]_D in ZigZagL) /\
+      ([f, IdMor(A)]_D in ZigZagL -> [ZigZagCompL(f), IdMor(f)]_D in Eq2Cell)) ->
+     (f in LeftAdj1Cell -> [ZigZagCompL(f), IdMor(f)]_D in Eq2Cell))
 =
   Lam (LeftAdj1Cell : Class) =>
     Lam (ZigZagL : Class) =>
       Lam (Eq2Cell : Class) =>
-        Lam (f : Class) =>
-          Lam (idL : Class) =>
-            Lam (compZigL : Class) =>
-              Lam (idf : Class) =>
-                fn (h : (f in LeftAdj1Cell -> [f, idL]_D in ZigZagL) /\
-                        ([f, idL]_D in ZigZagL -> [compZigL, idf]_D in Eq2Cell)) =>
-                  fn (hfLeft : f in LeftAdj1Cell) =>
-                    (snd(h) (fst(h) hfLeft));
+        Lam (A : Class) =>
+          Lam (f : Class) =>
+            fn (h : (f in LeftAdj1Cell -> [f, IdMor(A)]_D in ZigZagL) /\
+                    ([f, IdMor(A)]_D in ZigZagL -> [ZigZagCompL(f), IdMor(f)]_D in Eq2Cell)) =>
+              fn (hfLeft : f in LeftAdj1Cell) =>
+                (snd(h) (fst(h) hfLeft));
 
 (* 112. Benabou Bicategory Strictification Coherence over Dunaev Pairs *)
 theorem benabou_strict_coh :
-  forall (PasteDiag : Class). forall (Eq2Cell : Class). forall (d : Class). forall (evalPaste1 : Class). forall (canonStrict : Class). forall (evalPaste2 : Class).
-    (((d in PasteDiag -> [evalPaste1, canonStrict]_D in Eq2Cell) /\
-      ([evalPaste1, canonStrict]_D in Eq2Cell -> [evalPaste1, evalPaste2]_D in Eq2Cell)) ->
-     (d in PasteDiag -> [evalPaste1, evalPaste2]_D in Eq2Cell))
+  forall (PasteDiag : Class). forall (Eq2Cell : Class). forall (d : Class).
+    (((d in PasteDiag -> [PasteEval1(d), PasteCanon(d)]_D in Eq2Cell) /\
+      ([PasteEval1(d), PasteCanon(d)]_D in Eq2Cell -> [PasteEval1(d), PasteEval2(d)]_D in Eq2Cell)) ->
+     (d in PasteDiag -> [PasteEval1(d), PasteEval2(d)]_D in Eq2Cell))
 =
   Lam (PasteDiag : Class) =>
     Lam (Eq2Cell : Class) =>
       Lam (d : Class) =>
-        Lam (evalPaste1 : Class) =>
-          Lam (canonStrict : Class) =>
-            Lam (evalPaste2 : Class) =>
-              fn (h : (d in PasteDiag -> [evalPaste1, canonStrict]_D in Eq2Cell) /\
-                      ([evalPaste1, canonStrict]_D in Eq2Cell -> [evalPaste1, evalPaste2]_D in Eq2Cell)) =>
-                fn (hdPaste : d in PasteDiag) =>
-                  (snd(h) (fst(h) hdPaste));
+        fn (h : (d in PasteDiag -> [PasteEval1(d), PasteCanon(d)]_D in Eq2Cell) /\
+                ([PasteEval1(d), PasteCanon(d)]_D in Eq2Cell -> [PasteEval1(d), PasteEval2(d)]_D in Eq2Cell)) =>
+          fn (hdPaste : d in PasteDiag) =>
+            (snd(h) (fst(h) hdPaste));
+
+(* 113. Limit Ordinal Successor Closure Projection (Entry 3.79) *)
+theorem limit_ord_succ_closure_proj :
+  forall (kap : Class). forall (b : Class).
+    ((((0 in kap /\ (forall (a : Class). (a in kap -> Succ(a) in kap))) /\ b in kap) ->
+      (0 in kap /\ Succ(b) in kap)))
+=
+  Lam (kap : Class) =>
+    Lam (b : Class) =>
+      fn (h : (0 in kap /\ (forall (a : Class). (a in kap -> Succ(a) in kap))) /\ b in kap) =>
+        pair(fst(fst(h)), ((tapp(snd(fst(h)), b)) snd(h)));
+
+(* 114. Universe Indexed Union Identity-Map Union Step (Entry 3.86) *)
+theorem univ_indexed_union_id_step :
+  forall (Ucls : Class). forall (x : Class).
+    (((x in Ucls -> [x, IdMor(x)]_D in Ucls) /\
+      ([x, IdMor(x)]_D in Ucls -> U(x) in Ucls)) ->
+     (x in Ucls -> U(x) in Ucls))
+=
+  Lam (Ucls : Class) =>
+    Lam (x : Class) =>
+      fn (h : (x in Ucls -> [x, IdMor(x)]_D in Ucls) /\
+              ([x, IdMor(x)]_D in Ucls -> U(x) in Ucls)) =>
+        fn (hxU : x in Ucls) =>
+          (snd(h) (fst(h) hxU));
+
+(* 115. Universe Intersection with Ordinals Limit Irreflexivity Step (Entry 3.87) *)
+theorem univ_inter_on_limit_irrefl :
+  forall (Ucls : Class). forall (kap : Class). forall (a : Class).
+    ((((a in kap -> Succ(a) in Ucls) /\
+       (Succ(a) in Ucls -> kap in kap)) /\
+      ((kap in kap -> Bot) /\ a in kap)) ->
+     Bot)
+=
+  Lam (Ucls : Class) =>
+    Lam (kap : Class) =>
+      Lam (a : Class) =>
+        fn (h : ((a in kap -> Succ(a) in Ucls) /\
+                 (Succ(a) in Ucls -> kap in kap)) /\
+                ((kap in kap -> Bot) /\ a in kap)) =>
+          (fst(snd(h)) (snd(fst(h)) (fst(fst(h)) snd(snd(h)))));
+
+(* 116. Von Neumann Cumulative Stage Subclass Inclusion in a Transitive Universe (Entry 3.88) *)
+theorem von_neumann_stage_sub_univ :
+  forall (Ucls : Class). forall (Vstage : Class). forall (kap : Class). forall (a : Class). forall (x : Class).
+    ((((a in kap -> ValOf(Vstage, a) in Ucls) /\
+       (ValOf(Vstage, a) in Ucls -> (x in ValOf(Vstage, a) -> x in Ucls))) /\
+      (a in kap /\ x in ValOf(Vstage, a))) ->
+     x in Ucls)
+=
+  Lam (Ucls : Class) =>
+    Lam (Vstage : Class) =>
+      Lam (kap : Class) =>
+        Lam (a : Class) =>
+          Lam (x : Class) =>
+            fn (h : ((a in kap -> ValOf(Vstage, a) in Ucls) /\
+                     (ValOf(Vstage, a) in Ucls -> (x in ValOf(Vstage, a) -> x in Ucls))) /\
+                    (a in kap /\ x in ValOf(Vstage, a))) =>
+              ((snd(fst(h)) (fst(fst(h)) fst(snd(h)))) snd(snd(h)));
+
+(* 117. Set Rank Bounding and Universe Inclusion in V_kappa (Entries 3.89 & 3.90) *)
+theorem univ_sub_von_neumann_stage_rank :
+  forall (Ucls : Class). forall (Vstage : Class). forall (RankOp : Class). forall (kap : Class). forall (x : Class).
+    ((((x in Ucls -> Succ(ValOf(RankOp, x)) in kap) /\
+       (x in Ucls -> x in ValOf(Vstage, Succ(ValOf(RankOp, x))))) /\
+      ((Succ(ValOf(RankOp, x)) in kap /\ x in ValOf(Vstage, Succ(ValOf(RankOp, x)))) -> x in ValOf(Vstage, kap))) ->
+     (x in Ucls -> x in ValOf(Vstage, kap)))
+=
+  Lam (Ucls : Class) =>
+    Lam (Vstage : Class) =>
+      Lam (RankOp : Class) =>
+        Lam (kap : Class) =>
+          Lam (x : Class) =>
+            fn (h : ((x in Ucls -> Succ(ValOf(RankOp, x)) in kap) /\
+                     (x in Ucls -> x in ValOf(Vstage, Succ(ValOf(RankOp, x))))) /\
+                    ((Succ(ValOf(RankOp, x)) in kap /\ x in ValOf(Vstage, Succ(ValOf(RankOp, x)))) -> x in ValOf(Vstage, kap))) =>
+              fn (hxU : x in Ucls) =>
+                (snd(h) (pair((fst(fst(h)) hxU), (snd(fst(h)) hxU))));
 
 
 

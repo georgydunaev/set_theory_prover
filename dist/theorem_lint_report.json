@@ -1,7 +1,7 @@
 {
   "scanned_files": 123,
-  "total_top_level_bindings": 2636,
-  "total_theorem_bindings": 624,
+  "total_top_level_bindings": 2661,
+  "total_theorem_bindings": 634,
   "duplicate_count": 0,
   "constructor_collision_count": 0,
   "passed": true,
@@ -1888,2492 +1888,2562 @@
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "thmRussellClosedAnatomy",
-      "line": 1146,
+      "line": 1239,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDunaevPairInjectivity",
-      "line": 1166,
+      "line": 1259,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofMKImpredicativeBigInter",
-      "line": 1208,
+      "line": 1301,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefSemiSingletonElim",
-      "line": 1224,
+      "line": 1317,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefSemiSingletonSubclassProj",
-      "line": 1241,
+      "line": 1334,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefClassListsDunaevStep",
-      "line": 1257,
+      "line": 1350,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofTightUniverseIndexedUnion",
-      "line": 1275,
+      "line": 1368,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofInterAssoc",
-      "line": 1287,
+      "line": 1380,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUnionDistribInter",
-      "line": 1298,
+      "line": 1391,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDunaevPairFstSndEq",
-      "line": 1316,
+      "line": 1409,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofCantorNoSurjectionPower",
-      "line": 1353,
+      "line": 1446,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofOrdSuccTrans",
-      "line": 1390,
+      "line": 1483,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofKnasterTarskiPostFixed",
-      "line": 1407,
+      "line": 1500,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDunaevRelCompAssocProj",
-      "line": 1426,
+      "line": 1519,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUniversePowerPairClosure",
-      "line": 1449,
+      "line": 1542,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofForcingCheckNameRefl",
-      "line": 1476,
+      "line": 1569,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofVeblenNormalFixedPoint",
-      "line": 1493,
+      "line": 1586,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofClubIntersectionClosed",
-      "line": 1509,
+      "line": 1602,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofFodorRegressiveWitness",
-      "line": 1530,
+      "line": 1623,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofBvalExtensionalityWitness",
-      "line": 1549,
+      "line": 1642,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofGaleStewartStrategyExclusivity",
-      "line": 1566,
+      "line": 1659,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofGaleStewartClosedDetProj",
-      "line": 1584,
+      "line": 1677,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofBorelDeterminacyModusPonens",
-      "line": 1601,
+      "line": 1694,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofSemigroupDysonPhillipsStep",
-      "line": 1618,
+      "line": 1711,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDunaevListAppendNilRight",
-      "line": 1637,
+      "line": 1730,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofFamilyCanonicalRecordProj",
-      "line": 1647,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofYonedaIdentityEval",
-      "line": 1667,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofYonedaRoundtripId",
-      "line": 1685,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofKanExtensionAdjunctionUnit",
-      "line": 1701,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofSchrodingerFeynmanKacPositivity",
-      "line": 1720,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofLipschitzRegularityComposition",
       "line": 1740,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
-      "name": "proofDunaevPairUnionLeftDistributivity",
+      "name": "proofYonedaIdentityEval",
       "line": 1760,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
+      "name": "proofYonedaRoundtripId",
+      "line": 1778,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofKanExtensionAdjunctionUnit",
+      "line": 1796,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofSchrodingerFeynmanKacPositivity",
+      "line": 1815,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofLipschitzRegularityComposition",
+      "line": 1837,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofDunaevPairUnionLeftDistributivity",
+      "line": 1857,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
       "name": "proofDunaevPairUnionRightDistributivity",
-      "line": 1784,
+      "line": 1881,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDunaevPairIntersectionFactoring",
-      "line": 1808,
+      "line": 1905,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofClassDifferenceUnionAbsorption",
-      "line": 1831,
+      "line": 1928,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofForallBiconditionalToConjunctionOfForall",
-      "line": 1851,
+      "line": 1948,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofConjunctionOfForallToForallBiconditional",
-      "line": 1871,
+      "line": 1968,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofRelationalCompositionWitnessMonotonicityLeft",
-      "line": 1892,
+      "line": 1989,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofRelationalCompositionWitnessMonotonicityRight",
-      "line": 1913,
+      "line": 2010,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofClassSymmetricDifferenceLeftElimination",
-      "line": 1934,
+      "line": 2031,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofClassSymmetricDifferenceRightElimination",
-      "line": 1956,
+      "line": 2053,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofFunctionFiberIntersectionDisjointness",
-      "line": 1978,
+      "line": 2075,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofImageSubclassTransitivityWitness",
-      "line": 2000,
+      "line": 2097,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofPreimageUnionDecompositionWitness",
-      "line": 2024,
+      "line": 2121,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofEquivalenceRelationSymmetryTransitivityStep",
-      "line": 2047,
+      "line": 2144,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofForallImplicationConjunctionMerging",
-      "line": 2069,
+      "line": 2166,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofForallConjunctionImplicationDistribution",
-      "line": 2090,
+      "line": 2187,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDunaevPairConverseInvolutiveEquivalence",
-      "line": 2114,
+      "line": 2211,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofSubclassAntitoneComplementContraposition",
-      "line": 2134,
+      "line": 2231,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofBinaryRelationFieldMembershipIntroduction",
-      "line": 2151,
+      "line": 2248,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUniversalSubclassAntisymmetryWitness",
-      "line": 2175,
+      "line": 2272,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDunaevPairDiagonalSubclassProduct",
-      "line": 2201,
+      "line": 2298,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofPreorderUpperBoundTransitivity",
-      "line": 2224,
+      "line": 2321,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofPreorderLowerBoundTransitivity",
-      "line": 2257,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofFunctionalGraphUniquenessContraposition",
-      "line": 2289,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofInjectiveGraphUniquenessContraposition",
-      "line": 2310,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofGaloisConnectionAdjunctionModusPonens",
-      "line": 2333,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofClosureOperatorExtensivityIdempotenceStep",
       "line": 2354,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
+      "name": "proofFunctionalGraphUniquenessContraposition",
+      "line": 2386,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofInjectiveGraphUniquenessContraposition",
+      "line": 2407,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofGaloisConnectionAdjunctionModusPonens",
+      "line": 2430,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofClosureOperatorExtensivityIdempotenceStep",
+      "line": 2453,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
       "name": "proofInteriorOperatorContractionIdempotenceStep",
-      "line": 2375,
+      "line": 2475,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDunaevPairFilterUpwardClosureIntersection",
-      "line": 2396,
+      "line": 2497,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofIdealDownwardClosureUnion",
-      "line": 2422,
+      "line": 2523,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofCompleteLatticeSupremumLeastUpperBound",
-      "line": 2447,
+      "line": 2548,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofCompleteLatticeInfimumGreatestLowerBound",
-      "line": 2467,
+      "line": 2570,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofMonotoneOperatorPostFixedPointClosure",
-      "line": 2488,
+      "line": 2593,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofWellFoundedInductiveHeredityStep",
-      "line": 2509,
+      "line": 2615,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDunaevPairEquivalenceQuotientCanonicalMap",
-      "line": 2528,
+      "line": 2634,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofHeytingImplicationModusPonensInternal",
-      "line": 2551,
+      "line": 2657,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofHeytingImplicationExportationWitness",
-      "line": 2572,
+      "line": 2678,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofHeytingImplicationImportationWitness",
-      "line": 2592,
+      "line": 2698,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDunaevPairLexicographicOrderFirstBranch",
-      "line": 2611,
+      "line": 2717,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDunaevPairLexicographicOrderSecondBranch",
-      "line": 2631,
+      "line": 2737,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDunaevPairLexicographicIrreflexivityStep",
-      "line": 2653,
+      "line": 2759,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDirectedClassUpperBoundPairWitness",
-      "line": 2676,
+      "line": 2782,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofFilteredClassLowerBoundPairWitness",
-      "line": 2697,
+      "line": 2803,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofCoinitialSubclassTransitivityWitness",
-      "line": 2718,
+      "line": 2824,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofCofinalSubclassTransitivityWitness",
-      "line": 2740,
+      "line": 2846,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofBooleanAlgebraComplementUniquenessForward",
-      "line": 2762,
+      "line": 2868,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofBooleanAlgebraComplementUniquenessBackward",
-      "line": 2785,
+      "line": 2891,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDunaevPairPullbackFiberProductProjectionLeft",
-      "line": 2807,
+      "line": 2913,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDunaevPairPullbackFiberProductProjectionRight",
-      "line": 2828,
+      "line": 2936,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDunaevPairPullbackUniversalMediatingPair",
-      "line": 2850,
+      "line": 2960,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofEqualizerInclusionForkCommutativity",
-      "line": 2879,
+      "line": 2991,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofEqualizerUniversalFactorizationUniqueness",
-      "line": 2901,
+      "line": 3015,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofPushoutAmalgamatedSumLeftInjection",
-      "line": 2925,
+      "line": 3041,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofPushoutAmalgamatedSumRightInjection",
-      "line": 2946,
+      "line": 3062,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofPushoutCoconeGlueingCompatibility",
-      "line": 2967,
+      "line": 3083,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofCoequalizerQuotientForkCommutativity",
-      "line": 2992,
+      "line": 3110,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofCoequalizerUniversalMediatingUniqueness",
-      "line": 3017,
+      "line": 3138,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofExponentialEvaluationBetaReductionStep",
-      "line": 3038,
+      "line": 3161,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofExponentialTransposeEtaUniquenessStep",
-      "line": 3061,
+      "line": 3185,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofSubobjectClassifierCharacteristicPullbackIff",
-      "line": 3085,
+      "line": 3209,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofLawvereTierneyTopologyIdempotenceStep",
-      "line": 3105,
+      "line": 3230,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofLawvereTierneyTopologyMeetPreservationStep",
-      "line": 3131,
+      "line": 3257,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofMonadLeftUnitLawCoherence",
-      "line": 3152,
+      "line": 3279,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofMonadRightUnitLawCoherence",
-      "line": 3175,
+      "line": 3302,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofMonadAssociativitySquareCoherence",
-      "line": 3199,
+      "line": 3326,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofEilenbergMooreAlgebraUnitCoherence",
-      "line": 3223,
+      "line": 3351,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofEilenbergMooreAlgebraMultiplicationCoherence",
-      "line": 3244,
+      "line": 3373,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofKleisliCategoryIdentityLeftComposition",
-      "line": 3263,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofYonedaNaturalTransformationEvaluationBijection",
-      "line": 3285,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofYonedaEmbeddingFullFaithfulnessIsomorphism",
-      "line": 3308,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofGrothendieckSievePullbackStabilityStep",
-      "line": 3331,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofGrothendieckTopologyTransitivityStep",
-      "line": 3352,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofSheafMatchingFamilyUniqueGluingStep",
-      "line": 3372,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofAbelianShortExactKernelImageCoincidence",
       "line": 3393,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
+      "name": "proofYonedaNaturalTransformationEvaluationBijection",
+      "line": 3416,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofYonedaEmbeddingFullFaithfulnessIsomorphism",
+      "line": 3441,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofGrothendieckSievePullbackStabilityStep",
+      "line": 3465,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofGrothendieckTopologyTransitivityStep",
+      "line": 3486,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofSheafMatchingFamilyUniqueGluingStep",
+      "line": 3506,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofAbelianShortExactKernelImageCoincidence",
+      "line": 3528,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
       "name": "proofSpectralDifferentialSquaredZeroKernelInclusion",
-      "line": 3410,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofMonoidalPentagonAssociatorCoherenceStep",
-      "line": 3432,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofMonoidalTriangleUnitorCoherenceStep",
-      "line": 3454,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofSymmetricBraidingInvolutiveCoherence",
-      "line": 3476,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofTensorInternalHomCurryingAdjunctionStep",
-      "line": 3500,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofDayConvolutionCoendWedgeFactorization",
-      "line": 3523,
-      "is_theorem": true
-    },
-    {
-      "file": "program/variant_bridge.ML",
-      "structure": "<top-level>",
-      "name": "proofExtranaturalWedgeDinaturalitySquare",
       "line": 3545,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
+      "name": "proofMonoidalPentagonAssociatorCoherenceStep",
+      "line": 3568,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofMonoidalTriangleUnitorCoherenceStep",
+      "line": 3591,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofSymmetricBraidingInvolutiveCoherence",
+      "line": 3615,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofTensorInternalHomCurryingAdjunctionStep",
+      "line": 3641,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofDayConvolutionCoendWedgeFactorization",
+      "line": 3664,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofExtranaturalWedgeDinaturalitySquare",
+      "line": 3686,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
       "name": "proofCategoricalEndUniversalWedgeFactorization",
-      "line": 3567,
+      "line": 3710,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofCategoricalCoendUniversalCowedgeFactorization",
-      "line": 3589,
+      "line": 3732,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofFubiniIteratedEndInterchangeIsomorphism",
-      "line": 3611,
+      "line": 3754,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofWeightedLimitEnrichedEndRepresentation",
-      "line": 3634,
+      "line": 3777,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofBicategoryTwoCellMiddleFourInterchange",
-      "line": 3657,
+      "line": 3800,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofEckmannHiltonTwoCellCommutativity",
-      "line": 3679,
+      "line": 3823,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofInternalAdjunctionZigZagLeftTriangle",
-      "line": 3703,
+      "line": 3847,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofInternalAdjunctionZigZagRightTriangle",
-      "line": 3726,
+      "line": 3871,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofBenabouBicategoryStrictificationCoherence",
-      "line": 3749,
+      "line": 3895,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofLimitOrdinalSuccessorClosureProj",
+      "line": 3916,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofUniverseIndexedUnionIdentityUnionStep",
+      "line": 3937,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofUniverseInterOnLimitIrreflexivityStep",
+      "line": 3956,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofVonNeumannStageSubUniverseStep",
+      "line": 3978,
+      "is_theorem": true
+    },
+    {
+      "file": "program/variant_bridge.ML",
+      "structure": "<top-level>",
+      "name": "proofUniverseSubVonNeumannStageRankStep",
+      "line": 4004,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefTransitiveClass",
-      "line": 4317,
+      "line": 4664,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefHereditaryClass",
-      "line": 4325,
+      "line": 4672,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefPowerfulClass",
-      "line": 4339,
+      "line": 4686,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefPairfulClass",
-      "line": 4349,
+      "line": 4696,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefTightClass",
-      "line": 4363,
+      "line": 4710,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofDefGrothendieckUniverse",
-      "line": 4378,
+      "line": 4725,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUnivIsTransitive",
-      "line": 4403,
+      "line": 4750,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUnivIsPowerful",
-      "line": 4422,
+      "line": 4769,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUnivIsPairful",
-      "line": 4439,
+      "line": 4786,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofOmegaInUniv",
-      "line": 4459,
+      "line": 4806,
       "is_theorem": true
     },
     {
       "file": "program/variant_bridge.ML",
       "structure": "<top-level>",
       "name": "proofUniversalClassIsUniverse",
-      "line": 4471,
+      "line": 4818,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_01_A01",
-      "line": 170,
+      "line": 210,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_02_A02",
-      "line": 183,
+      "line": 223,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_03_A03_expanded_prog",
-      "line": 207,
+      "line": 247,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_03_A03_eta_prog",
-      "line": 213,
+      "line": 253,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_03_A03",
-      "line": 218,
+      "line": 258,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_03_A03_eta",
-      "line": 225,
+      "line": 265,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_03_A03_eta_equiv",
-      "line": 232,
+      "line": 272,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_04_A04",
-      "line": 243,
+      "line": 283,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_05_A05",
-      "line": 255,
+      "line": 295,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_06_A06",
-      "line": 268,
+      "line": 308,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_07_A07",
-      "line": 287,
+      "line": 327,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_08_A08",
-      "line": 306,
+      "line": 346,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_09_A09",
-      "line": 328,
+      "line": 368,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_10_A10",
-      "line": 347,
+      "line": 387,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_11_A11",
-      "line": 358,
+      "line": 398,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_12_A12",
-      "line": 369,
+      "line": 409,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_13_identity",
-      "line": 381,
+      "line": 421,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_14_modus_ponens",
-      "line": 392,
+      "line": 432,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_15_transitivity",
-      "line": 405,
+      "line": 445,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_16_and_comm",
-      "line": 426,
+      "line": 466,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_17_contraposition",
-      "line": 438,
+      "line": 478,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_18_D01",
-      "line": 461,
+      "line": 501,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_19_forall_inst",
-      "line": 479,
+      "line": 519,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_20_exists_intro",
-      "line": 495,
+      "line": 535,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_21_def_isSet",
-      "line": 515,
+      "line": 555,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_22_def_isProper",
-      "line": 526,
+      "line": 566,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_23_def_empty_set",
-      "line": 537,
+      "line": 577,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_24_def_universal_class",
-      "line": 576,
+      "line": 616,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_25_def_subclass",
-      "line": 620,
+      "line": 660,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_26_emptyset_is_subclass",
-      "line": 633,
+      "line": 673,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_27_ax_extensionality",
-      "line": 649,
+      "line": 689,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_28_ax_heredity",
-      "line": 659,
+      "line": 699,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_29_ax_exponent",
-      "line": 667,
+      "line": 707,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_30_ax_regularity",
-      "line": 675,
-      "is_theorem": true
-    },
-    {
-      "file": "program/verified_theorems.ML",
-      "structure": "VerifiedTheorems",
-      "name": "thm_31_def_ord",
-      "line": 683,
-      "is_theorem": true
-    },
-    {
-      "file": "program/verified_theorems.ML",
-      "structure": "VerifiedTheorems",
-      "name": "thm_32_ax_global_choice",
-      "line": 695,
-      "is_theorem": true
-    },
-    {
-      "file": "program/verified_theorems.ML",
-      "structure": "VerifiedTheorems",
-      "name": "thm_33_subset_refl",
-      "line": 703,
-      "is_theorem": true
-    },
-    {
-      "file": "program/verified_theorems.ML",
-      "structure": "VerifiedTheorems",
-      "name": "thm_34_subset_trans",
       "line": 715,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
+      "name": "thm_31_def_ord",
+      "line": 723,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_32_ax_global_choice",
+      "line": 735,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_33_subset_refl",
+      "line": 743,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_34_subset_trans",
+      "line": 755,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
       "name": "thm_35_def_dunaev_opair",
-      "line": 739,
-      "is_theorem": true
-    },
-    {
-      "file": "program/verified_theorems.ML",
-      "structure": "VerifiedTheorems",
-      "name": "thm_36_def_relational_func",
-      "line": 752,
-      "is_theorem": true
-    },
-    {
-      "file": "program/verified_theorems.ML",
-      "structure": "VerifiedTheorems",
-      "name": "thm_37_zero_is_nat",
       "line": 779,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
+      "name": "thm_36_def_relational_func",
+      "line": 792,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_37_zero_is_nat",
+      "line": 819,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
       "name": "thm_38_succ_preserves_nat",
-      "line": 787,
+      "line": 827,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_39_zero_not_succ",
-      "line": 795,
+      "line": 835,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_40_succ_injective",
-      "line": 806,
+      "line": 846,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_41_add_zero_left",
-      "line": 822,
+      "line": 862,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_42_mathematical_induction",
-      "line": 830,
+      "line": 870,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_43_v_ind",
-      "line": 857,
+      "line": 897,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_44_omega_def",
-      "line": 881,
+      "line": 921,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_45_omega_set",
-      "line": 893,
+      "line": 933,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_46_omega_ind",
-      "line": 901,
-      "is_theorem": true
-    },
-    {
-      "file": "program/verified_theorems.ML",
-      "structure": "VerifiedTheorems",
-      "name": "thm_47_tr_omega",
-      "line": 931,
-      "is_theorem": true
-    },
-    {
-      "file": "program/verified_theorems.ML",
-      "structure": "VerifiedTheorems",
-      "name": "thm_48_ord_omega",
       "line": 941,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
+      "name": "thm_47_tr_omega",
+      "line": 971,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_48_ord_omega",
+      "line": 981,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
       "name": "thm_49_omega_in_on",
-      "line": 951,
-      "is_theorem": true
-    },
-    {
-      "file": "program/verified_theorems.ML",
-      "structure": "VerifiedTheorems",
-      "name": "thm_50_on_ind",
-      "line": 961,
-      "is_theorem": true
-    },
-    {
-      "file": "program/verified_theorems.ML",
-      "structure": "VerifiedTheorems",
-      "name": "thm_51_isCard_def",
       "line": 991,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
+      "name": "thm_50_on_ind",
+      "line": 1001,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_51_isCard_def",
+      "line": 1031,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
       "name": "thm_52_omega_card",
-      "line": 1002,
+      "line": 1042,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_53_on_card",
-      "line": 1012,
+      "line": 1052,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_54_v_not_card",
-      "line": 1022,
+      "line": 1062,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_55_tarski_axm",
-      "line": 1038,
+      "line": 1078,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_56_binary_union_def",
-      "line": 1046,
+      "line": 1086,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_57_binary_inter_def",
-      "line": 1059,
+      "line": 1099,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_58_unary_union_def",
-      "line": 1072,
+      "line": 1112,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_59_unary_inter_def",
-      "line": 1084,
+      "line": 1124,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_60_singleton_def",
-      "line": 1096,
+      "line": 1136,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_61_upair_def",
-      "line": 1108,
+      "line": 1148,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_62_russell_class_not_set",
-      "line": 1121,
+      "line": 1161,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_63_dunaev_tagged_pair_proj",
-      "line": 1152,
+      "line": 1192,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_64_dunaev_pair_injectivity",
-      "line": 1170,
+      "line": 1210,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_65_empty_set_elim",
-      "line": 1219,
+      "line": 1259,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_66_every_set_in_v",
-      "line": 1244,
+      "line": 1284,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_67_in_v_is_set",
-      "line": 1256,
+      "line": 1296,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_68_emptyset_in_v",
-      "line": 1268,
+      "line": 1308,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_69_omega_in_v",
-      "line": 1279,
+      "line": 1319,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_70_power_omega_is_set",
-      "line": 1290,
+      "line": 1330,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_71_singleton_self_in",
-      "line": 1301,
+      "line": 1341,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_72_upair_left_in",
-      "line": 1315,
+      "line": 1355,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_73_upair_right_in",
-      "line": 1332,
+      "line": 1372,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_74_inter_subset_left",
-      "line": 1349,
-      "is_theorem": true
-    },
-    {
-      "file": "program/verified_theorems.ML",
-      "structure": "VerifiedTheorems",
-      "name": "thm_75_inter_subset_right",
-      "line": 1369,
-      "is_theorem": true
-    },
-    {
-      "file": "program/verified_theorems.ML",
-      "structure": "VerifiedTheorems",
-      "name": "thm_76_union_subset_left",
       "line": 1389,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
+      "name": "thm_75_inter_subset_right",
+      "line": 1409,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_76_union_subset_left",
+      "line": 1429,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
       "name": "thm_77_union_subset_right",
-      "line": 1413,
+      "line": 1453,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_78_inter_idem_subset",
-      "line": 1437,
+      "line": 1477,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_79_union_idem_subset",
-      "line": 1449,
+      "line": 1489,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_80_inter_set_left",
-      "line": 1461,
+      "line": 1501,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_81_semi_singleton_sub_char",
-      "line": 1481,
+      "line": 1521,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_82_family_value_eval",
-      "line": 1523,
+      "line": 1563,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_83_sigma_model_proj",
-      "line": 1562,
+      "line": 1602,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_84_pi_model_elim",
-      "line": 1600,
+      "line": 1640,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_85_if_dep_true_branch",
-      "line": 1639,
+      "line": 1679,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_86_if_dep_false_branch",
-      "line": 1665,
+      "line": 1705,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_87_model_stratification_trans",
-      "line": 1690,
+      "line": 1730,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_88_dunaev_pair_fst_beta",
-      "line": 1741,
+      "line": 1781,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_89_dunaev_pair_snd_beta",
-      "line": 1757,
+      "line": 1797,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_90_singleton_elem_eq",
-      "line": 1772,
+      "line": 1812,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_91_singleton_subset_upair_left",
-      "line": 1790,
+      "line": 1830,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_92_singleton_subset_upair_right",
-      "line": 1823,
+      "line": 1863,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_93_inter_subset_union",
-      "line": 1856,
+      "line": 1896,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_94_inter_set_right",
-      "line": 1884,
+      "line": 1924,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_95_emptyset_subset_all",
-      "line": 1907,
+      "line": 1947,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_96_subset_antisym",
-      "line": 1920,
+      "line": 1960,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_97_every_set_subset_v",
-      "line": 1945,
+      "line": 1985,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_98_singleton_in_v_if_set",
-      "line": 1965,
+      "line": 2005,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_99_power_omega_in_v",
-      "line": 1981,
+      "line": 2021,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_100_inter_subset_both",
-      "line": 1992,
+      "line": 2032,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_101_semi_singleton_eq",
-      "line": 2011,
+      "line": 2051,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_102_semi_singleton_subclass_proj",
-      "line": 2045,
+      "line": 2085,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_103_class_lists_dunaev_step",
-      "line": 2081,
+      "line": 2121,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_104_family_value_vs_image",
-      "line": 2117,
+      "line": 2157,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_105_tight_universe_indexed_union",
-      "line": 2148,
+      "line": 2188,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_106_dunaev_rel_inverse_involutive",
-      "line": 2187,
+      "line": 2227,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_107_inter_assoc",
-      "line": 2243,
+      "line": 2289,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_108_union_distrib_inter",
-      "line": 2264,
+      "line": 2310,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_109_dunaev_pair_fst_snd_eq",
-      "line": 2299,
+      "line": 2345,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_110_cantor_no_surjection_power",
-      "line": 2325,
+      "line": 2371,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_111_ord_succ_trans",
-      "line": 2392,
+      "line": 2438,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_112_knaster_tarski_post_fixed",
-      "line": 2418,
+      "line": 2464,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_113_dunaev_rel_comp_assoc_proj",
-      "line": 2476,
+      "line": 2522,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_114_universe_power_pair_closure",
-      "line": 2536,
+      "line": 2582,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_115_forcing_check_name_refl",
-      "line": 2589,
+      "line": 2635,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_116_veblen_normal_fixed_point",
-      "line": 2621,
+      "line": 2667,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_117_club_intersection_closed",
-      "line": 2652,
+      "line": 2698,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_118_fodor_regressive_witness",
-      "line": 2699,
+      "line": 2745,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_119_bval_extensionality_witness",
-      "line": 2738,
+      "line": 2784,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_120_gale_stewart_strategy_exclusivity",
-      "line": 2771,
+      "line": 2817,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_121_gale_stewart_closed_det_proj",
-      "line": 2795,
+      "line": 2841,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_122_borel_determinacy_modus_ponens",
-      "line": 2827,
+      "line": 2873,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_123_semigroup_dyson_phillips_step",
-      "line": 2852,
+      "line": 2898,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_124_dunaev_list_append_nil_right",
-      "line": 2893,
+      "line": 2939,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_125_family_canonical_record_proj",
-      "line": 2911,
+      "line": 2957,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_126_yoneda_identity_eval",
-      "line": 2948,
+      "line": 2994,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_127_yoneda_roundtrip_id",
-      "line": 2984,
+      "line": 3030,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_128_kan_extension_adjunction_unit",
-      "line": 3017,
+      "line": 3063,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_129_schrodinger_feynman_kac_positivity",
-      "line": 3058,
+      "line": 3104,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_130_lipschitz_regularity_composition",
-      "line": 3114,
+      "line": 3160,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_131_dunaev_pair_union_left_distributivity",
-      "line": 3156,
+      "line": 3202,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_132_dunaev_pair_union_right_distributivity",
-      "line": 3198,
+      "line": 3244,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_133_dunaev_pair_intersection_factoring",
-      "line": 3240,
+      "line": 3286,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_134_class_difference_union_absorption",
-      "line": 3283,
+      "line": 3329,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_135_forall_biconditional_to_conjunction_of_forall",
-      "line": 3318,
+      "line": 3364,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_136_conjunction_of_forall_to_forall_biconditional",
-      "line": 3349,
+      "line": 3395,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_137_relational_composition_witness_monotonicity_left",
-      "line": 3381,
+      "line": 3427,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_138_relational_composition_witness_monotonicity_right",
-      "line": 3420,
+      "line": 3466,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_139_class_symmetric_difference_left_elimination",
-      "line": 3459,
+      "line": 3505,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_140_class_symmetric_difference_right_elimination",
-      "line": 3504,
+      "line": 3550,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_141_function_fiber_intersection_disjointness",
-      "line": 3549,
+      "line": 3595,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_142_image_subclass_transitivity_witness",
-      "line": 3590,
+      "line": 3636,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_143_preimage_union_decomposition_witness",
-      "line": 3633,
+      "line": 3679,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_144_equivalence_relation_symmetry_transitivity_step",
-      "line": 3675,
+      "line": 3721,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_145_forall_implication_conjunction_merging",
-      "line": 3717,
+      "line": 3763,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_146_forall_conjunction_implication_distribution",
-      "line": 3757,
+      "line": 3803,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_147_dunaev_pair_converse_involutive_equivalence",
-      "line": 3800,
+      "line": 3846,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_148_subclass_antitone_complement_contraposition",
-      "line": 3840,
+      "line": 3886,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_149_binary_relation_field_membership_introduction",
-      "line": 3872,
+      "line": 3918,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_150_universal_subclass_antisymmetry_witness",
-      "line": 3926,
+      "line": 3972,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_151_dunaev_pair_diagonal_subclass_product",
-      "line": 3974,
+      "line": 4020,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_152_preorder_upper_bound_transitivity",
-      "line": 4012,
+      "line": 4058,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_153_preorder_lower_bound_transitivity",
-      "line": 4074,
+      "line": 4120,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_154_functional_graph_uniqueness_contraposition",
-      "line": 4135,
+      "line": 4181,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_155_injective_graph_uniqueness_contraposition",
-      "line": 4175,
+      "line": 4221,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_156_galois_connection_adjunction_modus_ponens",
-      "line": 4217,
+      "line": 4263,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_157_closure_operator_extensivity_idempotence_step",
-      "line": 4259,
+      "line": 4309,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_158_interior_operator_contraction_idempotence_step",
-      "line": 4296,
+      "line": 4346,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_159_dunaev_pair_filter_upward_closure_intersection",
-      "line": 4334,
+      "line": 4384,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_160_ideal_downward_closure_union",
-      "line": 4383,
+      "line": 4433,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_161_complete_lattice_supremum_least_upper_bound",
-      "line": 4431,
+      "line": 4481,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_162_complete_lattice_infimum_greatest_lower_bound",
-      "line": 4472,
+      "line": 4524,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_163_monotone_operator_post_fixed_point_closure",
-      "line": 4514,
+      "line": 4568,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_164_well_founded_inductive_heredity_step",
-      "line": 4554,
+      "line": 4610,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_165_dunaev_pair_equivalence_quotient_canonical_map",
-      "line": 4592,
+      "line": 4648,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_166_heyting_implication_modus_ponens_internal",
-      "line": 4635,
+      "line": 4691,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_167_heyting_implication_exportation_witness",
-      "line": 4673,
+      "line": 4729,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_168_heyting_implication_importation_witness",
-      "line": 4710,
+      "line": 4766,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_169_dunaev_pair_lexicographic_order_first_branch",
-      "line": 4746,
+      "line": 4802,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_170_dunaev_pair_lexicographic_order_second_branch",
-      "line": 4791,
+      "line": 4847,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_171_dunaev_pair_lexicographic_irreflexivity_step",
-      "line": 4838,
+      "line": 4894,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_172_directed_class_upper_bound_pair_witness",
-      "line": 4883,
+      "line": 4939,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_173_filtered_class_lower_bound_pair_witness",
-      "line": 4925,
+      "line": 4981,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_174_coinitial_subclass_transitivity_witness",
-      "line": 4967,
+      "line": 5023,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_175_cofinal_subclass_transitivity_witness",
-      "line": 5011,
+      "line": 5067,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_176_boolean_algebra_complement_uniqueness_forward",
-      "line": 5055,
+      "line": 5111,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_177_boolean_algebra_complement_uniqueness_backward",
-      "line": 5098,
+      "line": 5154,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_178_dunaev_pair_pullback_fiber_product_projection_left",
-      "line": 5140,
+      "line": 5196,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_179_dunaev_pair_pullback_fiber_product_projection_right",
-      "line": 5183,
+      "line": 5245,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_180_dunaev_pair_pullback_universal_mediating_pair",
-      "line": 5227,
+      "line": 5295,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_181_equalizer_inclusion_fork_commutativity",
-      "line": 5281,
+      "line": 5355,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_182_equalizer_universal_factorization_uniqueness",
-      "line": 5324,
+      "line": 5405,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_183_pushout_amalgamated_sum_left_injection",
-      "line": 5368,
+      "line": 5455,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_184_pushout_amalgamated_sum_right_injection",
-      "line": 5409,
+      "line": 5496,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_185_pushout_cocone_glueing_compatibility",
-      "line": 5450,
+      "line": 5538,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_186_coequalizer_quotient_fork_commutativity",
-      "line": 5497,
+      "line": 5592,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_187_coequalizer_universal_mediating_uniqueness",
-      "line": 5545,
+      "line": 5648,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_188_exponential_evaluation_beta_reduction_step",
-      "line": 5586,
+      "line": 5696,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_189_exponential_transpose_eta_uniqueness_step",
-      "line": 5630,
+      "line": 5742,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_190_subobject_classifier_characteristic_pullback_iff",
-      "line": 5676,
+      "line": 5788,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_191_lawvere_tierney_topology_idempotence_step",
-      "line": 5715,
+      "line": 5831,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_192_lawvere_tierney_topology_meet_preservation_step",
-      "line": 5764,
+      "line": 5885,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_193_monad_left_unit_law_coherence",
-      "line": 5806,
+      "line": 5934,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_194_monad_right_unit_law_coherence",
-      "line": 5851,
+      "line": 5980,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_195_monad_associativity_square_coherence",
-      "line": 5898,
+      "line": 6026,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_196_eilenberg_moore_algebra_unit_coherence",
-      "line": 5945,
+      "line": 6074,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_197_eilenberg_moore_algebra_multiplication_coherence",
-      "line": 5987,
+      "line": 6121,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_198_kleisli_category_identity_left_composition",
-      "line": 6025,
+      "line": 6164,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_199_yoneda_natural_transformation_evaluation_bijection",
-      "line": 6068,
+      "line": 6211,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_200_yoneda_embedding_full_faithfulness_isomorphism",
-      "line": 6113,
+      "line": 6259,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_201_grothendieck_sieve_pullback_stability_step",
-      "line": 6158,
+      "line": 6306,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_202_grothendieck_topology_transitivity_step",
-      "line": 6198,
+      "line": 6346,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_203_sheaf_matching_family_unique_gluing_step",
-      "line": 6236,
+      "line": 6385,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_204_abelian_short_exact_kernel_image_coincidence",
-      "line": 6278,
+      "line": 6429,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_205_spectral_differential_squared_zero_kernel_inclusion",
-      "line": 6310,
+      "line": 6463,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_206_monoidal_pentagon_associator_coherence_step",
-      "line": 6353,
+      "line": 6511,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_207_monoidal_triangle_unitor_coherence_step",
-      "line": 6396,
+      "line": 6557,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_208_symmetric_braiding_involutive_coherence",
-      "line": 6439,
+      "line": 6606,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_209_tensor_internal_hom_currying_adjunction_step",
-      "line": 6486,
+      "line": 6657,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_210_day_convolution_coend_wedge_factorization",
-      "line": 6531,
+      "line": 6702,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_211_extranatural_wedge_dinaturality_square",
-      "line": 6574,
-      "is_theorem": true
-    },
-    {
-      "file": "program/verified_theorems.ML",
-      "structure": "VerifiedTheorems",
-      "name": "thm_212_categorical_end_universal_wedge_factorization",
-      "line": 6617,
-      "is_theorem": true
-    },
-    {
-      "file": "program/verified_theorems.ML",
-      "structure": "VerifiedTheorems",
-      "name": "thm_213_categorical_coend_universal_cowedge_factorization",
-      "line": 6660,
-      "is_theorem": true
-    },
-    {
-      "file": "program/verified_theorems.ML",
-      "structure": "VerifiedTheorems",
-      "name": "thm_214_fubini_iterated_end_interchange_isomorphism",
-      "line": 6703,
-      "is_theorem": true
-    },
-    {
-      "file": "program/verified_theorems.ML",
-      "structure": "VerifiedTheorems",
-      "name": "thm_215_weighted_limit_enriched_end_representation",
       "line": 6748,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
+      "name": "thm_212_categorical_end_universal_wedge_factorization",
+      "line": 6799,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_213_categorical_coend_universal_cowedge_factorization",
+      "line": 6842,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_214_fubini_iterated_end_interchange_isomorphism",
+      "line": 6885,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_215_weighted_limit_enriched_end_representation",
+      "line": 6930,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
       "name": "thm_216_bicategory_two_cell_middle_four_interchange",
-      "line": 6793,
+      "line": 6976,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_217_eckmann_hilton_two_cell_commutativity",
-      "line": 6836,
+      "line": 7024,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_218_internal_adjunction_zig_zag_left_triangle",
-      "line": 6883,
+      "line": 7072,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_219_internal_adjunction_zig_zag_right_triangle",
-      "line": 6928,
+      "line": 7120,
       "is_theorem": true
     },
     {
       "file": "program/verified_theorems.ML",
       "structure": "VerifiedTheorems",
       "name": "thm_220_benabou_bicategory_strictification_coherence",
-      "line": 6973,
+      "line": 7168,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_221_limit_ordinal_successor_closure_proj",
+      "line": 7210,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_222_universe_indexed_union_identity_union_step",
+      "line": 7247,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_223_universe_inter_on_limit_irreflexivity_step",
+      "line": 7281,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_224_von_neumann_stage_sub_universe_step",
+      "line": 7320,
+      "is_theorem": true
+    },
+    {
+      "file": "program/verified_theorems.ML",
+      "structure": "VerifiedTheorems",
+      "name": "thm_225_universe_sub_von_neumann_stage_rank_step",
+      "line": 7367,
       "is_theorem": true
     }
   ]
