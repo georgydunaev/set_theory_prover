@@ -18,94 +18,7 @@
 **)
 
 use "newchecker.ML";
-
-fun str_replace target replacement s =
-  let
-    val tlen = String.size target
-    val slen = String.size s
-    fun loop i acc =
-      if i > slen - tlen then
-        String.concat (List.rev (String.extract(s, i, NONE) :: acc))
-      else if String.substring(s, i, tlen) = target then
-        loop (i + tlen) (replacement :: acc)
-      else
-        loop (i + 1) (String.str (String.sub(s, i)) :: acc)
-  in
-    if tlen = 0 then s else loop 0 []
-  end;
-
-fun strip_ansi s =
-  let
-    val len = String.size s
-    fun skip_esc i =
-      if i >= len then i
-      else if String.sub(s, i) = #"m" then i + 1
-      else skip_esc (i + 1)
-    fun loop i acc =
-      if i >= len then String.implode (List.rev acc)
-      else
-        let
-          val c = String.sub(s, i)
-        in
-          if c = #"\027" then loop (skip_esc (i + 1)) acc
-          else if c = #"\r" then loop (i + 1) acc
-          else loop (i + 1) (c :: acc)
-        end
-  in
-    loop 0 []
-  end;
-
-fun strip_html_tags s =
-  let
-    val len = String.size s
-    fun skip_tag i =
-      if i >= len then i
-      else if String.sub(s, i) = #">" then i + 1
-      else skip_tag (i + 1)
-    fun loop i acc =
-      if i >= len then String.implode (List.rev acc)
-      else
-        let
-          val c = String.sub(s, i)
-        in
-          if c = #"<" then loop (skip_tag (i + 1)) acc
-          else loop (i + 1) (c :: acc)
-        end
-  in
-    loop 0 []
-  end;
-
-fun trim_spaces s =
-  let
-    val cs = String.explode s
-    fun drop_ws [] = []
-      | drop_ws (c :: rest) =
-          if c = #" " orelse c = #"\n" orelse c = #"\t" orelse c = #"\r"
-          then drop_ws rest
-          else c :: rest
-    val cs1 = drop_ws cs
-    val cs2 = List.rev (drop_ws (List.rev cs1))
-  in
-    String.implode cs2
-  end;
-
-fun clean_plain_text s =
-  let
-    val s2 = strip_html_tags (strip_ansi s)
-  in
-    trim_spaces s2
-  end;
-
-fun html_escape s =
-  let
-    fun esc #"&" = "&amp;"
-      | esc #"<" = "&lt;"
-      | esc #">" = "&gt;"
-      | esc #"\"" = "&quot;"
-      | esc c = String.str c
-  in
-    String.translate esc s
-  end;
+use "html_common.ML";
 
 fun ansi_to_html s =
   let
@@ -3189,20 +3102,6 @@ fun render_markdown_catalog (doc_title: string, doc_subtitle: string, entries) =
     render_sec_md ("sec-5", "5.", sec5_range_plain)
   end;
 
-fun json_escape s =
-  let
-    fun esc #"\"" = "\\\""
-      | esc #"\\" = "\\\\"
-      | esc #"\n" = "\\n"
-      | esc #"\r" = "\\r"
-      | esc #"\t" = "\\t"
-      | esc c =
-          if Char.ord c < 32 then ""
-          else String.str c
-  in
-    String.translate esc s
-  end;
-
 fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof_status), idx) =
   let
     val c_num = clean_plain_text num
@@ -3295,24 +3194,8 @@ fun render_json_db entries =
     "}\n"
   end;
 
-fun write_file path content =
-  let
-    val out = TextIO.openOut path
-    val _ = TextIO.output (out, content)
-    val _ = TextIO.closeOut out
-  in
-    ()
-  end;
-
-val generated_out_dir_override : string option =
-  case OS.Process.getEnv "OBELISK_GEN_DIR" of
-      SOME s => if s = "" then NONE else SOME s
-    | NONE => NONE;
-
 val generated_out_dir : string =
-  case generated_out_dir_override of
-      SOME s => s
-    | NONE => "../../obeliskproofassistant.github.io/generated";
+  resolve_generated_out_dir "../../obeliskproofassistant.github.io/generated";
 
 fun write_both rel_path content =
   let

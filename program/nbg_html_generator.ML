@@ -20,46 +20,7 @@ use "dependent_syntax.ML";
 use "dependent_eval.ML";
 use "dependent_typechecker.ML";
 use "verified_theorems.ML";
-
-fun str_replace target replacement s =
-  let
-    val tlen = String.size target
-    val slen = String.size s
-    fun loop i acc =
-      if i > slen - tlen then
-        String.concat (List.rev (String.extract(s, i, NONE) :: acc))
-      else if String.substring(s, i, tlen) = target then
-        loop (i + tlen) (replacement :: acc)
-      else
-        loop (i + 1) (String.str (String.sub(s, i)) :: acc)
-  in
-    if tlen = 0 then s else loop 0 []
-  end;
-
-fun html_escape s =
-  let
-    fun esc #"&" = "&amp;"
-      | esc #"<" = "&lt;"
-      | esc #">" = "&gt;"
-      | esc #"\"" = "&quot;"
-      | esc c = String.str c
-  in
-    String.translate esc s
-  end;
-
-fun json_escape s =
-  let
-    fun esc #"\"" = "\\\""
-      | esc #"\\" = "\\\\"
-      | esc #"\n" = "\\n"
-      | esc #"\r" = "\\r"
-      | esc #"\t" = "\\t"
-      | esc c =
-          if Char.ord c < 32 then ""
-          else String.str c
-  in
-    String.translate esc s
-  end;
+use "html_common.ML";
 
 val sIfDep = "if_dep";
 val sTe = "T\226\130\145";
@@ -1033,19 +994,8 @@ fun thm_to_plain_text (th: VerifiedTheorems.TheoremRecord) =
     "  Proof Term: " ^ prog_uni ^ "\n\n"
   end;
 
-fun write_file path content =
-  let
-    val out = TextIO.openOut path
-    val _ = TextIO.output (out, content)
-    val _ = TextIO.closeOut out
-  in
-    ()
-  end;
-
 val nbg_generated_out_dir : string =
-  case OS.Process.getEnv "OBELISK_GEN_DIR" of
-      SOME s => if s = "" then "../../obeliskproofassistant.github.io/generated" else s
-    | NONE => "../../obeliskproofassistant.github.io/generated";
+  resolve_generated_out_dir "../../obeliskproofassistant.github.io/generated";
 
 fun write_both rel_path content =
   let

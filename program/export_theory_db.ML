@@ -8,6 +8,11 @@
 (* Usage: cd set_theory_prover/program && poly -q --use export_theory_db.ML  *)
 (* ========================================================================= *)
 
+val _ =
+  if (OS.FileSys.access ("html_common.ML", []) handle _ => false) then ()
+  else (OS.FileSys.chDir "program" handle _ => ());
+use "html_common.ML";
+
 val _ = print "\n[STP EXPORT] ================================================================\n";
 val _ = print "[STP EXPORT] Stage 1: Exporting MKTD1-framework / MKTD1-system (MKTD1-prover) / MKTD1-theory Entity Database...\n";
 val _ = print "[STP EXPORT] ================================================================\n";
