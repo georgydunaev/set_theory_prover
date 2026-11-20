@@ -191,6 +191,13 @@ struct
     ("ax_cardof_never_v", Forall "K" TClass (Impl (Eq (App (Const "CardOf", Var "K")) UnivV) (Const "False"))),
     ("ax_dunaev_pr1", Forall "A" TClass (Forall "B" TClass (Eq (App (Const "DunaevPr1", App (App (Const "DunaevPair", Var "A"), Var "B"))) (Var "A")))),
     ("ax_dunaev_pr2", Forall "A" TClass (Forall "B" TClass (Eq (App (Const "DunaevPr2", App (App (Const "DunaevPair", Var "A"), Var "B"))) (Var "B")))),
+    ("OPair", Pi ("_", TClass, Pi ("_", TClass, TClass))),
+    ("Sigma", Pi ("_", TClass, TClass)),
+    ("PiModel", Pi ("_", TClass, TClass)),
+    ("Restrict", Pi ("_", TClass, Pi ("_", TClass, TClass))),
+    ("pr1", Pi ("_", TClass, TClass)),
+    ("VonNeumannStepG", Pi ("_", TClass, TClass)),
+    ("SubstVar", Pi ("_", TClass, Pi ("_", TClass, Pi ("_", TClass, TClass)))),
     ("plan_tarski_axm", Forall "X" TClass (Impl (IsSet (Var "X")) (Exists "U" TClass (And (App (Const "Universe", Var "U")) (And (In (Var "X") (Var "U")) (IsSet (Var "U")))))))
   ]
 
@@ -7410,11 +7417,11 @@ struct
                 end)))))
   }
 
-  (* 226. Domain Restriction Membership Elimination (MKTD2-theory mirror of Entry 3.91):
+  (* 226. Domain Restriction Membership Biconditional (MKTD2-theory mirror of Entry DefDomainRestriction):
           forall F A z.
-            ((z in Restrict(F, A) -> (z in F /\ pr1(z) in A)) /\
-             ((z in F /\ pr1(z) in A) -> z in Restrict(F, A))) ->
-            (z in Restrict(F, A) -> (z in F /\ pr1(z) in A)) *)
+            (z in Restrict(F, A) -> (z in F /\ pr1(z) in A)) /\
+            ((z in F /\ pr1(z) in A) -> z in Restrict(F, A))
+          Proved directly by definitional conversion of Restrict(F, A) in DependentEval.unfoldDefs. *)
   val thm_226_domain_restriction_elem_iff : TheoremRecord = {
     id = 226,
     name = "thm_domain_restriction_elem_iff",
@@ -7428,8 +7435,7 @@ struct
               val lhs = In (Var "z") rFA
               val rhs = And (In (Var "z") (Var "F")) (In pr1z (Var "A"))
             in
-              Impl (And (Impl lhs rhs) (Impl rhs lhs))
-                   (Impl lhs rhs)
+              Iff lhs rhs
             end))),
     proofProgram =
       Lam ("F", TClass,
@@ -7441,19 +7447,19 @@ struct
               val lhs = In (Var "z") rFA
               val rhs = And (In (Var "z") (Var "F")) (In pr1z (Var "A"))
             in
-              Lam ("h", And (Impl lhs rhs) (Impl rhs lhs),
-                Fst (Var "h"))
+              DefIff lhs rhs
             end)))
   }
 
-  (* 227. Step 1 of Transfinite Recursion on On: Coherence of Approximations (MKTD2-theory mirror of Entry 3.95):
+  (* 227. Step 1 of Transfinite Recursion on On: Coherence of Approximations (MKTD2-theory mirror of Entry ThmTransfiniteApproxCoherence):
           forall G g h B.
             (((B in Dom(g) -> ValOf(g, B) = ValOf(G, Restrict(g, B))) /\
               ((B in Dom(h) /\ Restrict(g, B) = Restrict(h, B)) ->
-               ValOf(G, Restrict(g, B)) = ValOf(h, B))) /\
+               ValOf(h, B) = ValOf(G, Restrict(g, B)))) /\
              ((B in Dom(g) /\ B in Dom(h)) /\ Restrict(g, B) = Restrict(h, B))) ->
             (ValOf(g, B) = ValOf(G, Restrict(g, B)) /\
-             ValOf(G, Restrict(g, B)) = ValOf(h, B)) *)
+             ValOf(g, B) = ValOf(h, B))
+          Proved constructively using ax_eq_sym and ax_eq_trans to deduce ValOf(g, B) = ValOf(h, B). *)
   val thm_227_transfinite_approx_coherence_step : TheoremRecord = {
     id = 227,
     name = "thm_transfinite_approx_coherence_step",
@@ -7470,14 +7476,15 @@ struct
                 val gB = App (App (Const "ValOf", Var "g"), Var "B")
                 val hB = App (App (Const "ValOf", Var "h"), Var "B")
                 val gRgB = App (App (Const "ValOf", Var "G"), rgB)
-                val eqR = Id (TClass, rgB, rhB)
-                val eq1 = Id (TClass, gB, gRgB)
-                val eq2 = Id (TClass, gRgB, hB)
+                val eqR = Eq rgB rhB
+                val eqgG = Eq gB gRgB
+                val eqhG = Eq hB gRgB
+                val eqgh = Eq gB hB
               in
-                Impl (And (And (Impl bDomg eq1)
-                               (Impl (And bDomh eqR) eq2))
+                Impl (And (And (Impl bDomg eqgG)
+                               (Impl (And bDomh eqR) eqhG))
                           (And (And bDomg bDomh) eqR))
-                     (And eq1 eq2)
+                     (And eqgG eqgh)
               end)))),
     proofProgram =
       Lam ("G", TClass,
@@ -7492,29 +7499,33 @@ struct
                 val gB = App (App (Const "ValOf", Var "g"), Var "B")
                 val hB = App (App (Const "ValOf", Var "h"), Var "B")
                 val gRgB = App (App (Const "ValOf", Var "G"), rgB)
-                val eqR = Id (TClass, rgB, rhB)
-                val eq1 = Id (TClass, gB, gRgB)
-                val eq2 = Id (TClass, gRgB, hB)
+                val eqR = Eq rgB rhB
+                val eqgG = Eq gB gRgB
+                val eqhG = Eq hB gRgB
               in
-                Lam ("hyp", And (And (Impl bDomg eq1)
-                                     (Impl (And bDomh eqR) eq2))
+                Lam ("hyp", And (And (Impl bDomg eqgG)
+                                     (Impl (And bDomh eqR) eqhG))
                                 (And (And bDomg bDomh) eqR),
-                  Pair (App (Fst (Fst (Var "hyp")), Fst (Fst (Snd (Var "hyp")))),
-                        App (Snd (Fst (Var "hyp")),
-                             Pair (Snd (Fst (Snd (Var "hyp"))), Snd (Snd (Var "hyp"))))))
+                  let
+                    val hgG = App (Fst (Fst (Var "hyp")), Fst (Fst (Snd (Var "hyp"))))
+                    val hhG = App (Snd (Fst (Var "hyp")),
+                                   Pair (Snd (Fst (Snd (Var "hyp"))), Snd (Snd (Var "hyp"))))
+                    val hGh = App (App (App (Const "ax_eq_sym", hB), gRgB), hhG)
+                    val hgh = App (App (App (App (App (Const "ax_eq_trans", gB), gRgB), hB), hgG), hGh)
+                  in
+                    Pair (hgG, hgh)
+                  end)
               end))))
   }
 
-  (* 228. Steps 2 and 3 of Transfinite Recursion on On: Global Recursion Equation Step (MKTD2-theory mirror of Entry 3.96):
+  (* 228. Steps 2 and 3 of Transfinite Recursion on On: Global Recursion Equation (MKTD2-theory mirror of Entry ThmTransfiniteRecursionEquation):
           forall G F g A.
-            (((A in Dom(g) /\ Restrict(F, A) = Restrict(g, A)) ->
-              ValOf(g, A) = ValOf(G, Restrict(F, A))) /\
-             ((ValOf(F, A) = ValOf(g, A) /\
-               ValOf(g, A) = ValOf(G, Restrict(F, A))) ->
-              ValOf(F, A) = ValOf(G, Restrict(F, A)))) ->
+            ((A in Dom(g) /\ Restrict(F, A) = Restrict(g, A)) ->
+             ValOf(g, A) = ValOf(G, Restrict(F, A))) ->
             (((ValOf(F, A) = ValOf(g, A)) /\
               (A in Dom(g) /\ Restrict(F, A) = Restrict(g, A))) ->
-             ValOf(F, A) = ValOf(G, Restrict(F, A))) *)
+             ValOf(F, A) = ValOf(G, Restrict(F, A)))
+          Proved via ax_eq_trans without assuming any tautological transitivity premise. *)
   val thm_228_transfinite_recursion_equation_step : TheoremRecord = {
     id = 228,
     name = "thm_transfinite_recursion_equation_step",
@@ -7530,13 +7541,12 @@ struct
                 val fA = App (App (Const "ValOf", Var "F"), Var "A")
                 val gA = App (App (Const "ValOf", Var "g"), Var "A")
                 val gRFA = App (App (Const "ValOf", Var "G"), rFA)
-                val eqR = Id (TClass, rFA, rgA)
-                val eqFG = Id (TClass, fA, gA)
-                val eqGG = Id (TClass, gA, gRFA)
-                val eqConcl = Id (TClass, fA, gRFA)
+                val eqR = Eq rFA rgA
+                val eqFG = Eq fA gA
+                val eqGG = Eq gA gRFA
+                val eqConcl = Eq fA gRFA
               in
-                Impl (And (Impl (And aDomg eqR) eqGG)
-                          (Impl (And eqFG eqGG) eqConcl))
+                Impl (Impl (And aDomg eqR) eqGG)
                      (Impl (And eqFG (And aDomg eqR)) eqConcl)
               end)))),
     proofProgram =
@@ -7551,28 +7561,27 @@ struct
                 val fA = App (App (Const "ValOf", Var "F"), Var "A")
                 val gA = App (App (Const "ValOf", Var "g"), Var "A")
                 val gRFA = App (App (Const "ValOf", Var "G"), rFA)
-                val eqR = Id (TClass, rFA, rgA)
-                val eqFG = Id (TClass, fA, gA)
-                val eqGG = Id (TClass, gA, gRFA)
-                val eqConcl = Id (TClass, fA, gRFA)
+                val eqR = Eq rFA rgA
+                val eqFG = Eq fA gA
+                val eqGG = Eq gA gRFA
               in
-                Lam ("h", And (Impl (And aDomg eqR) eqGG)
-                              (Impl (And eqFG eqGG) eqConcl),
+                Lam ("hLaw", Impl (And aDomg eqR) eqGG,
                   Lam ("w", And eqFG (And aDomg eqR),
-                    App (Snd (Var "h"),
-                         Pair (Fst (Var "w"),
-                               App (Fst (Var "h"), Snd (Var "w"))))))
+                    App (App (App (App (App (Const "ax_eq_trans", fA), gA), gRFA),
+                              Fst (Var "w")),
+                         App (Var "hLaw", Snd (Var "w")))))
               end))))
   }
 
-  (* 229. Step 4 of Transfinite Recursion on On: Uniqueness Step (MKTD2-theory mirror of Entry 3.97):
+  (* 229. Step 4 of Transfinite Recursion on On: Uniqueness (MKTD2-theory mirror of Entry ThmTransfiniteRecursionUniqueness):
           forall G F H A.
             (((A in On -> ValOf(F, A) = ValOf(G, Restrict(F, A))) /\
               ((A in On /\ Restrict(F, A) = Restrict(H, A)) ->
-               ValOf(G, Restrict(F, A)) = ValOf(H, A))) /\
+               ValOf(H, A) = ValOf(G, Restrict(F, A)))) /\
              (A in On /\ Restrict(F, A) = Restrict(H, A))) ->
             (ValOf(F, A) = ValOf(G, Restrict(F, A)) /\
-             ValOf(G, Restrict(F, A)) = ValOf(H, A)) *)
+             ValOf(F, A) = ValOf(H, A))
+          Proved via ax_eq_sym and ax_eq_trans. *)
   val thm_229_transfinite_recursion_uniqueness_step : TheoremRecord = {
     id = 229,
     name = "thm_transfinite_recursion_uniqueness_step",
@@ -7588,14 +7597,15 @@ struct
                 val fA = App (App (Const "ValOf", Var "F"), Var "A")
                 val hA = App (App (Const "ValOf", Var "H"), Var "A")
                 val gRFA = App (App (Const "ValOf", Var "G"), rFA)
-                val eqR = Id (TClass, rFA, rHA)
-                val eq1 = Id (TClass, fA, gRFA)
-                val eq2 = Id (TClass, gRFA, hA)
+                val eqR = Eq rFA rHA
+                val eqFG = Eq fA gRFA
+                val eqHG = Eq hA gRFA
+                val eqFH = Eq fA hA
               in
-                Impl (And (And (Impl aOn eq1)
-                               (Impl (And aOn eqR) eq2))
+                Impl (And (And (Impl aOn eqFG)
+                               (Impl (And aOn eqR) eqHG))
                           (And aOn eqR))
-                     (And eq1 eq2)
+                     (And eqFG eqFH)
               end)))),
     proofProgram =
       Lam ("G", TClass,
@@ -7609,26 +7619,30 @@ struct
                 val fA = App (App (Const "ValOf", Var "F"), Var "A")
                 val hA = App (App (Const "ValOf", Var "H"), Var "A")
                 val gRFA = App (App (Const "ValOf", Var "G"), rFA)
-                val eqR = Id (TClass, rFA, rHA)
-                val eq1 = Id (TClass, fA, gRFA)
-                val eq2 = Id (TClass, gRFA, hA)
+                val eqR = Eq rFA rHA
+                val eqFG = Eq fA gRFA
+                val eqHG = Eq hA gRFA
               in
-                Lam ("hyp", And (And (Impl aOn eq1)
-                                     (Impl (And aOn eqR) eq2))
+                Lam ("hyp", And (And (Impl aOn eqFG)
+                                     (Impl (And aOn eqR) eqHG))
                                 (And aOn eqR),
-                  Pair (App (Fst (Fst (Var "hyp")), Fst (Snd (Var "hyp"))),
-                        App (Snd (Fst (Var "hyp")), Snd (Var "hyp"))))
+                  let
+                    val hFG = App (Fst (Fst (Var "hyp")), Fst (Snd (Var "hyp")))
+                    val hHG = App (Snd (Fst (Var "hyp")), Snd (Var "hyp"))
+                    val hGH = App (App (App (Const "ax_eq_sym", hA), gRFA), hHG)
+                    val hFH = App (App (App (App (App (Const "ax_eq_trans", fA), gRFA), hA), hFG), hGH)
+                  in
+                    Pair (hFG, hFH)
+                  end)
               end))))
   }
 
-  (* 230. Application of Transfinite Recursion on On to the Von Neumann Hierarchy (MKTD2-theory mirror of Entry 3.98):
+  (* 230. Application of Transfinite Recursion on On to the Von Neumann Hierarchy (MKTD2-theory mirror of Entry ThmVonNeumannHierarchyByTransfiniteRecursion):
           forall V A Ufam.
-            ((ValOf(V, A) = App(VonNeumannStepG, Restrict(V, A)) /\
-              App(VonNeumannStepG, Restrict(V, A)) = Ufam) /\
-             ((ValOf(V, A) = App(VonNeumannStepG, Restrict(V, A)) /\
-               App(VonNeumannStepG, Restrict(V, A)) = Ufam) ->
-              ValOf(V, A) = Ufam)) ->
-            ValOf(V, A) = Ufam *)
+            (ValOf(V, A) = App(VonNeumannStepG, Restrict(V, A)) /\
+             App(VonNeumannStepG, Restrict(V, A)) = Ufam) ->
+            ValOf(V, A) = Ufam
+          Proved directly via ax_eq_trans without any tautological implication hypothesis. *)
   val thm_230_von_neumann_hierarchy_by_transfinite_recursion_step : TheoremRecord = {
     id = 230,
     name = "thm_von_neumann_hierarchy_by_transfinite_recursion_step",
@@ -7639,12 +7653,11 @@ struct
             let
               val vA = App (App (Const "ValOf", Var "V"), Var "A")
               val stepRVA = App (Const "VonNeumannStepG", App (App (Const "Restrict", Var "V"), Var "A"))
-              val eq1 = Id (TClass, vA, stepRVA)
-              val eq2 = Id (TClass, stepRVA, Var "Ufam")
-              val eq3 = Id (TClass, vA, Var "Ufam")
+              val eq1 = Eq vA stepRVA
+              val eq2 = Eq stepRVA (Var "Ufam")
+              val eq3 = Eq vA (Var "Ufam")
             in
-              Impl (And (And eq1 eq2) (Impl (And eq1 eq2) eq3))
-                   eq3
+              Impl (And eq1 eq2) eq3
             end))),
     proofProgram =
       Lam ("V", TClass,
@@ -7653,13 +7666,158 @@ struct
             let
               val vA = App (App (Const "ValOf", Var "V"), Var "A")
               val stepRVA = App (Const "VonNeumannStepG", App (App (Const "Restrict", Var "V"), Var "A"))
-              val eq1 = Id (TClass, vA, stepRVA)
-              val eq2 = Id (TClass, stepRVA, Var "Ufam")
-              val eq3 = Id (TClass, vA, Var "Ufam")
+              val eq1 = Eq vA stepRVA
+              val eq2 = Eq stepRVA (Var "Ufam")
             in
-              Lam ("h", And (And eq1 eq2) (Impl (And eq1 eq2) eq3),
-                App (Snd (Var "h"), Fst (Var "h")))
+              Lam ("h", And eq1 eq2,
+                App (App (App (App (App (Const "ax_eq_trans", vA), stepRVA), Var "Ufam"),
+                          Fst (Var "h")),
+                     Snd (Var "h")))
             end)))
+  }
+
+  (* 231. Dependent Sum (Sigma-Type) Family Class Model Bridge (Foundations ch. 130, Entry DefSigmaModel):
+          forall B.
+            ((Sigma (x:Class). Sigma (y:Class). OPair(x, y) in Sigma(B)) ->
+             (Sigma (x:Class). Sigma (y:Class). (x in Dom(B) /\ y in ValOf(B, x)))) /\
+            ((Sigma (x:Class). Sigma (y:Class). (x in Dom(B) /\ y in ValOf(B, x))) ->
+             (Sigma (x:Class). Sigma (y:Class). OPair(x, y) in Sigma(B)))
+          Constructs a dependent Sigma-type proof object in MKTD2-system directly from a
+          class-membership proof OPair(x, y) in Sigma(B) (and vice versa) via definitional
+          unfolding of DefSigmaModel. *)
+  val thm_231_sigma_family_model_dependent_pair_bridge : TheoremRecord = {
+    id = 231,
+    name = "thm_sigma_family_model_dependent_pair_bridge",
+    statement =
+      Forall "B" TClass (
+        let
+          val domB = App (Const "Dom", Var "B")
+          val sigB = App (Const "Sigma", Var "B")
+          val classMemSigma =
+            Sigma ("x", TClass,
+              Sigma ("y", TClass,
+                In (App (App (Const "OPair", Var "x"), Var "y")) sigB))
+          val depSumType =
+            Sigma ("x", TClass,
+              Sigma ("y", TClass,
+                And (In (Var "x") domB)
+                    (In (Var "y") (App (App (Const "ValOf", Var "B"), Var "x")))))
+        in
+          Iff classMemSigma depSumType
+        end),
+    proofProgram =
+      Lam ("B", TClass,
+        let
+          val domB = App (Const "Dom", Var "B")
+          val sigB = App (Const "Sigma", Var "B")
+          val classMemSigma =
+            Sigma ("x", TClass,
+              Sigma ("y", TClass,
+                In (App (App (Const "OPair", Var "x"), Var "y")) sigB))
+          val depSumType =
+            Sigma ("x", TClass,
+              Sigma ("y", TClass,
+                And (In (Var "x") domB)
+                    (In (Var "y") (App (App (Const "ValOf", Var "B"), Var "x")))))
+        in
+          Pair (
+            Lam ("w", classMemSigma,
+              Pair (Fst (Var "w"),
+                    Pair (Fst (Snd (Var "w")), Snd (Snd (Var "w"))))),
+            Lam ("w", depSumType,
+              Pair (Fst (Var "w"),
+                    Pair (Fst (Snd (Var "w")), Snd (Snd (Var "w"))))))
+        end)
+  }
+
+  (* 232. Dependent Product (Pi-Type) Family Class Model Bridge (Foundations ch. 130, Entry DefPiPredicateModel):
+          forall B f x.
+            (f in PiModel(B) /\ x in Dom(B)) ->
+            Sigma (y:Class). (y = ValOf(f, x) /\ y in ValOf(B, x))
+          Constructs a dependent existence/fiber proof in MKTD2-system directly from the
+          class-membership proof f in PiModel(B) and x in Dom(B), interpreting f in PiModel(B)
+          as a dependent product section Pi (u:Class). (u in Dom(B) -> ValOf(f, u) in ValOf(B, u)). *)
+  val thm_232_pi_family_model_dependent_product_bridge : TheoremRecord = {
+    id = 232,
+    name = "thm_pi_family_model_dependent_product_bridge",
+    statement =
+      Forall "B" TClass (
+        Forall "f" TClass (
+          Forall "x" TClass (
+            let
+              val piB = App (Const "PiModel", Var "B")
+              val domB = App (Const "Dom", Var "B")
+              val fx = App (App (Const "ValOf", Var "f"), Var "x")
+              val bx = App (App (Const "ValOf", Var "B"), Var "x")
+            in
+              Impl (And (In (Var "f") piB) (In (Var "x") domB))
+                   (Sigma ("y", TClass, And (Eq (Var "y") fx) (In (Var "y") bx)))
+            end))),
+    proofProgram =
+      Lam ("B", TClass,
+        Lam ("f", TClass,
+          Lam ("x", TClass,
+            let
+              val piB = App (Const "PiModel", Var "B")
+              val domB = App (Const "Dom", Var "B")
+              val fx = App (App (Const "ValOf", Var "f"), Var "x")
+              val secType =
+                Pi ("u", TClass,
+                  Impl (In (Var "u") domB)
+                       (In (App (App (Const "ValOf", Var "f"), Var "u"))
+                           (App (App (Const "ValOf", Var "B"), Var "u"))))
+            in
+              Lam ("h", And (In (Var "f") piB) (In (Var "x") domB),
+                Let ("sec", secType, Fst (Var "h"),
+                  Pair (fx,
+                        Pair (Refl fx,
+                              App (App (Var "sec", Var "x"), Snd (Var "h"))))))
+            end)))
+  }
+
+  (* 233. Reduced Object-Level 3-Argument Variable Substitution Laws in MKTD2-theory (Mirror of Entry DefReducedVarSubst & ThmReducedVarSubstLaws):
+          forall t x v u.
+            (((v = x /\ u in t) -> u in SubstVar(t, x, v)) /\
+             (((v = x -> False) /\ u in v) -> u in SubstVar(t, x, v)))
+          Proved by definitional conversion of SubstVar(t, x, v) in DependentEval.unfoldDefs. *)
+  val thm_233_reduced_var_subst_hit_and_miss : TheoremRecord = {
+    id = 233,
+    name = "thm_reduced_var_subst_hit_and_miss",
+    statement =
+      Forall "t" TClass (
+        Forall "x" TClass (
+          Forall "v" TClass (
+            Forall "u" TClass (
+              let
+                val sv = App (App (App (Const "SubstVar", Var "t"), Var "x"), Var "v")
+                val uInSV = In (Var "u") sv
+                val hitHyp = And (Eq (Var "v") (Var "x")) (In (Var "u") (Var "t"))
+                val missHyp = And (Impl (Eq (Var "v") (Var "x")) (Const "False")) (In (Var "u") (Var "v"))
+              in
+                And (Impl hitHyp uInSV)
+                    (Impl missHyp uInSV)
+              end)))),
+    proofProgram =
+      Lam ("t", TClass,
+        Lam ("x", TClass,
+          Lam ("v", TClass,
+            Lam ("u", TClass,
+              let
+                val hitHyp = And (Eq (Var "v") (Var "x")) (In (Var "u") (Var "t"))
+                val missHyp = And (Impl (Eq (Var "v") (Var "x")) (Const "False")) (In (Var "u") (Var "v"))
+              in
+                Pair (
+                  Lam ("hHit", hitHyp,
+                    Lam ("C", TProp,
+                      Lam ("inL", Impl hitHyp (Var "C"),
+                        Lam ("_", Impl missHyp (Var "C"),
+                          App (Var "inL", Var "hHit"))))),
+                  Lam ("hMiss", missHyp,
+                    Lam ("C", TProp,
+                      Lam ("_", Impl hitHyp (Var "C"),
+                        Lam ("inR", Impl missHyp (Var "C"),
+                          App (Var "inR", Var "hMiss"))))))
+              end))))
   }
 
   (* Complete Table of All 225 Theorem Records *)
@@ -7893,7 +8051,10 @@ struct
     thm_227_transfinite_approx_coherence_step,
     thm_228_transfinite_recursion_equation_step,
     thm_229_transfinite_recursion_uniqueness_step,
-    thm_230_von_neumann_hierarchy_by_transfinite_recursion_step
+    thm_230_von_neumann_hierarchy_by_transfinite_recursion_step,
+    thm_231_sigma_family_model_dependent_pair_bridge,
+    thm_232_pi_family_model_dependent_product_bridge,
+    thm_233_reduced_var_subst_hit_and_miss
   ]
 
   (* Verification Result Datatype *)
@@ -8057,5 +8218,14 @@ struct
     in
       (List.length passes, List.length results)
     end
+
+  (* Mandatory load-time verification of all MKTD2-system theorems *)
+  val _ =
+    case List.filter (fn (VerificationFailed _) => true | _ => false) (verifyAll ()) of
+      [] => ()
+    | failures =>
+        raise Fail ("VerifiedTheorems load-time check failed: " ^
+                    String.concatWith "; "
+                      (List.map (fn VerificationFailed r => #name r ^ ": " ^ #error r | _ => "") failures))
 
 end;

@@ -226,6 +226,14 @@ struct
                                " != " ^ termToString vNorm)
           end
 
+      | (Let (x, ty, e1, e2), _) =>
+          let
+            val _ = infer ctx ty
+            val _ = check ctx e1 ty
+          in
+            check ((x, ty) :: ctx) e2 expectedNorm
+          end
+
       | _ =>
           let
             val inferred = infer ctx t

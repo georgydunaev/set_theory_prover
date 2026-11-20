@@ -405,6 +405,27 @@ struct
         let val cVar = fresh "C" (freeVars z @ freeVars a @ freeVars b) in
           unfoldDefs (Pi (cVar, TProp, Pi ("_", Pi ("_", Id (TClass, z, a), Var cVar), Pi ("_", Pi ("_", Id (TClass, z, b), Var cVar), Var cVar))))
         end
+    | Id (TProp, App (App (Const "In", z), App (App (Const "Restrict", f), a)), Const "true") =>
+        unfoldDefs (Sigma ("_", Id (TProp, App (App (Const "In", z), f), Const "true"),
+                                Id (TProp, App (App (Const "In", App (Const "pr1", z)), a), Const "true")))
+    | Id (TProp, App (App (Const "In", App (App (Const "OPair", x), y)), App (Const "Sigma", b)), Const "true") =>
+        unfoldDefs (Sigma ("_", Id (TProp, App (App (Const "In", x), App (Const "Dom", b)), Const "true"),
+                                Id (TProp, App (App (Const "In", y), App (App (Const "ValOf", b), x)), Const "true")))
+    | Id (TProp, App (App (Const "In", f), App (Const "PiModel", b)), Const "true") =>
+        let val uVar = fresh "u" (freeVars f @ freeVars b) in
+          unfoldDefs (Pi (uVar, TClass,
+            Pi ("_", Id (TProp, App (App (Const "In", Var uVar), App (Const "Dom", b)), Const "true"),
+                Id (TProp, App (App (Const "In", App (App (Const "ValOf", f), Var uVar)),
+                                App (App (Const "ValOf", b), Var uVar)), Const "true"))))
+        end
+    | Id (TProp, App (App (Const "In", u), App (App (App (Const "SubstVar", t), x), v)), Const "true") =>
+        let
+          val cVar = fresh "C" (freeVars u @ freeVars t @ freeVars x @ freeVars v)
+          val br1 = Sigma ("_", Id (TClass, v, x), Id (TProp, App (App (Const "In", u), t), Const "true"))
+          val br2 = Sigma ("_", Pi ("_", Id (TClass, v, x), Const "False"), Id (TProp, App (App (Const "In", u), v), Const "true"))
+        in
+          unfoldDefs (Pi (cVar, TProp, Pi ("_", Pi ("_", br1, Var cVar), Pi ("_", Pi ("_", br2, Var cVar), Var cVar))))
+        end
     | Succ n => Succ (unfoldDefs n)
     | Pi (x, a, b) => Pi (x, unfoldDefs a, unfoldDefs b)
     | Sigma (x, a, b) => Sigma (x, unfoldDefs a, unfoldDefs b)

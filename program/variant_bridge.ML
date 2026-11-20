@@ -4690,6 +4690,22 @@ struct
               )
             )
           )
+      | ("DefReducedVarSubst", [t, x, v, u]) =>
+          V1FForall (t, V1TyClass,
+            V1FForall (x, V1TyClass,
+              V1FForall (v, V1TyClass,
+                V1FEq (
+                  V1CBinUnion (V1CVar t, V1CVar v),
+                  V1CKappa (u,
+                    V1FOr (
+                      V1FAnd (V1FEq (V1CVar v, V1CVar x), V1FIn (V1CVar u, V1CVar t)),
+                      V1FAnd (V1FNeg (V1FEq (V1CVar v, V1CVar x)), V1FIn (V1CVar u, V1CVar v))
+                    )
+                  )
+                )
+              )
+            )
+          )
       | _ =>
           raise KernelDefBridgeError ("Unknown or arity-mismatched PKernelDef_prf: " ^ name)
 
@@ -4965,8 +4981,79 @@ struct
       translatePKernelDefToAnatomy (PKernelDef_prf ("DefDomainRestriction", ["F", "A", "z"])) NONE,
       translatePKernelDefToAnatomy (PKernelDef_prf ("DefTransfiniteApproximation", ["G", "g", "B", "X"])) NONE,
       translatePKernelDefToAnatomy (PKernelDef_prf ("DefTransfiniteRecursionGraph", ["G", "g"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefVonNeumannStepGenerator", ["f", "Y", "B"])) NONE
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefVonNeumannStepGenerator", ["f", "Y", "B"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefReducedVarSubst", ["t", "x", "v", "u"])) NONE
     ]
+
+  (* Constructive NBGCompiler.Expr proofs for Domain Restriction, Dependent Sigma Family Comprehension,
+     and Reduced 3-Argument Variable Substitution *)
+  val proofDomainRestrictionCompr : Expr =
+    let
+      val body = TProd (TIn (FVar "w", FVar "F"), TIn (CPr1 (FVar "w"), FVar "A"))
+      val rClass = CKappa ("w", body)
+      val zBody = TProd (TIn (FVar "z", FVar "F"), TIn (CPr1 (FVar "z"), FVar "A"))
+    in
+      ETLam ("F", ClassSort,
+        ETLam ("A", ClassSort,
+          ETLam ("z", ClassSort,
+            ELam ("hInR", TIn (FVar "z", rClass),
+              ESnd (EApp (EFst (EAxCompr ("w", body, FVar "z")), EVar "hInR"))))))
+    end
+
+  val proofSigmaFamilyModelCompr : Expr =
+    let
+      val body =
+        TSigma ("u", ClassSort,
+          TSigma ("v", ClassSort,
+            TProd (
+              TEq (FVar "z", CDunaevPair (FVar "u", FVar "v")),
+              TProd (TIn (FVar "u", FVar "DomB"), TIn (FVar "v", FVar "Bx"))
+            )))
+      val sigClass = CKappa ("z", body)
+    in
+      ETLam ("DomB", ClassSort,
+        ETLam ("Bx", ClassSort,
+          ETLam ("x", ClassSort,
+            ETLam ("y", ClassSort,
+              ELam ("hMem", TIn (CDunaevPair (FVar "x", FVar "y"), sigClass),
+                ESnd (EApp (EFst (EAxCompr ("z", body, CDunaevPair (FVar "x", FVar "y"))), EVar "hMem")))))))
+    end
+
+  val proofReducedVarSubstHitAndMiss : Expr =
+    let
+      val br1 = TProd (TEq (FVar "v", FVar "x"), TIn (FVar "w", FVar "t"))
+      val br2 = TProd (TNeg (TEq (FVar "v", FVar "x")), TIn (FVar "w", FVar "v"))
+      val body = TSum (br1, br2)
+      val svClass = CKappa ("w", body)
+      val uBr1 = TProd (TEq (FVar "v", FVar "x"), TIn (FVar "u", FVar "t"))
+      val uBr2 = TProd (TNeg (TEq (FVar "v", FVar "x")), TIn (FVar "u", FVar "v"))
+      val uBody = TSum (uBr1, uBr2)
+      val hitProof =
+        ELam ("hHit", uBr1,
+          let
+            val hEq = EFst (EVar "hHit")
+            val hInT = ESnd (EVar "hHit")
+            val hSetU = EApp (EAxHeredity (FVar "u", FVar "t"), hInT)
+            val hOr = EInl (EVar "hHit", uBr2)
+          in
+            EApp (ESnd (EAxCompr ("w", body, FVar "u")), EPair (hSetU, hOr))
+          end)
+      val missProof =
+        ELam ("hMiss", uBr2,
+          let
+            val hInV = ESnd (EVar "hMiss")
+            val hSetU = EApp (EAxHeredity (FVar "u", FVar "v"), hInV)
+            val hOr = EInr (EVar "hMiss", uBr1)
+          in
+            EApp (ESnd (EAxCompr ("w", body, FVar "u")), EPair (hSetU, hOr))
+          end)
+    in
+      ETLam ("t", ClassSort,
+        ETLam ("x", ClassSort,
+          ETLam ("v", ClassSort,
+            ETLam ("u", ClassSort,
+              EPair (hitProof, missProof)))))
+    end
 
   fun verifyOrdinalBridge () : (int * int * bool) =
     let
@@ -5093,8 +5180,17 @@ struct
         val dupRejected =
           (let val _ = unfoldPKernelDefV1 (PKernelDef_prf ("DefTransitiveClass", ["A", "A"]))
            in false end) handle KernelDefBridgeError _ => true
+        val restrOk =
+          (let val _ = typeCheckWithSortAndTheory NBG_Predicative [] [] proofDomainRestrictionCompr
+           in true end) handle TypeError _ => false
+        val sigmaOk =
+          (let val _ = typeCheckWithSortAndTheory MK_Impredicative [] [] proofSigmaFamilyModelCompr
+           in true end) handle TypeError _ => false
+        val substVarOk =
+          (let val _ = typeCheckWithSortAndTheory NBG_Predicative [] [] proofReducedVarSubstHitAndMiss
+           in true end) handle TypeError _ => false
       in
-        univOk andalso ordOk andalso dupRejected
+        univOk andalso ordOk andalso dupRejected andalso restrOk andalso sigmaOk andalso substVarOk
       end
 
     fun runAllHypotheses () : (string * bool) list =
