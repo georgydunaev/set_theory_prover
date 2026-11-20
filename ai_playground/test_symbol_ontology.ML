@@ -27,10 +27,23 @@ val _ =
     val _ = assert_true ("Fact 6 (personal symbol page uniqueness with Dual/Alphabet exceptions)", #fact6_ok report)
     val _ = assert_true ("Fact 8 (hygiene operators are type-qualified at Metalevel 1)", #fact8_ok report)
 
-    (* Fact 3: Verify Binder vs Bound vs Free tooltips *)
-    val t_binder = variable_occurrence_tooltip (BinderOccurrence, VarSort_Class, "x")
-    val t_bound  = variable_occurrence_tooltip (BoundUsageOccurrence, VarSort_Class, "x")
-    val t_free   = variable_occurrence_tooltip (FreeOccurrence, VarSort_Class, "x")
+    (* Fact 3: Verify that a Binder of a variable is NOT an occurrence of it,
+       yet visually shares bound-variable color, has " (binder)" tooltip suffix,
+       and supports meaning-preserving capture-avoiding alpha-renaming *)
+    val _ = assert_true ("Fact 3: VarPos_Binder is NOT a variable occurrence",
+                         not (is_variable_occurrence VarPos_Binder))
+    val _ = assert_true ("Fact 3: BoundVarOccurrence IS a variable occurrence",
+                         is_variable_occurrence (VarPos_Occurrence BoundVarOccurrence))
+    val _ = assert_true ("Fact 3: FreeVarOccurrence IS a variable occurrence",
+                         is_variable_occurrence (VarPos_Occurrence FreeVarOccurrence))
+    val _ = assert_true ("Fact 3: Binder and bound occurrences admit meaning-preserving alpha-renaming; free occurrences do not",
+                         admits_meaning_preserving_alpha_rename VarPos_Binder andalso
+                         admits_meaning_preserving_alpha_rename (VarPos_Occurrence BoundVarOccurrence) andalso
+                         not (admits_meaning_preserving_alpha_rename (VarPos_Occurrence FreeVarOccurrence)))
+
+    val t_binder = variable_position_tooltip (VarPos_Binder, VarSort_Class, "x")
+    val t_bound  = variable_position_tooltip (VarPos_Occurrence BoundVarOccurrence, VarSort_Class, "x")
+    val t_free   = variable_position_tooltip (VarPos_Occurrence FreeVarOccurrence, VarSort_Class, "x")
     val _ = assert_true ("Fact 3 binder tooltip == 'Bound class variable x (binder)'",
                          t_binder = "Bound class variable x (binder)")
     val _ = assert_true ("Fact 3 bound tooltip == 'Bound class variable x'",
@@ -38,8 +51,25 @@ val _ =
     val _ = assert_true ("Fact 3 free tooltip == 'Free class variable x'",
                          t_free = "Free class variable x")
     val _ = assert_true ("Fact 3 binder color == bound color (ansi-light-yellow)",
-                         variable_occurrence_color_class BinderOccurrence =
-                         variable_occurrence_color_class BoundUsageOccurrence)
+                         variable_position_color_class VarPos_Binder =
+                         variable_position_color_class (VarPos_Occurrence BoundVarOccurrence))
+
+    (* Verify capture-avoiding alpha-renaming of a binder and its bound occurrences *)
+    val sample_fm = TF_Forall {
+      binder_var = "x",
+      vsort = VarSort_Class,
+      body = TF_Rel2 ("in", "x", "Y")
+    }
+    val renamed_ok = alpha_rename_binder ("z", sample_fm)
+    val renamed_capture_blocked = alpha_rename_binder ("Y", sample_fm)
+    val _ = assert_true ("Alpha-renaming forall x. (x in Y) to fresh z succeeds and renames binder + bound occurrence",
+                         renamed_ok = SOME (TF_Forall {
+                           binder_var = "z",
+                           vsort = VarSort_Class,
+                           body = TF_Rel2 ("in", "z", "Y")
+                         }))
+    val _ = assert_true ("Alpha-renaming forall x. (x in Y) to free variable Y is blocked to prevent capture",
+                         renamed_capture_blocked = NONE)
 
     (* Fact 4: Verify Metalevel 0 vs 1 yellow badges *)
     val b0 = metalevel_badge_html Metalevel0_ObjectFormula

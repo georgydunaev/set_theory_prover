@@ -28,11 +28,14 @@ There is a strict, non-interchangeable distinction between:
 
 ---
 
-## Fact 3: Binders vs. Bound Occurrences vs. Free Occurrences
-1. **Binder occurrence**: The variable occurrence at the binding site itself — e.g., the single `x` in `#DefEmptySet` `(∅ = {x | ⊥})`, or `x` immediately after `∀`, `∃`, `!`, `∃!`, `ι`, `τ`, `ε`, `{`, or `let` before `|`, `:`, `.`, or `=` — is **neither a bound usage occurrence nor a free occurrence; it is a binder**.
+## Fact 3: Binders of Variables vs. Occurrences of Variables (Bound vs. Free)
+1. **A Binder of a Variable Is NOT an Occurrence of That Variable**:
+   - The variable written at a binding site itself — e.g., the single `x` in `#DefEmptySet` `(∅ = {x | ⊥})`, or `x` immediately after `∀`, `∃`, `!`, `∃!`, `ι`, `τ`, `ε`, `{`, `λ`, `Π`, `Σ`, or `let` before `|`, `:`, `.`, or `=` — is **a binder of the variable, NOT an occurrence of the variable** (even though it visually looks like a bound variable).
+   - Only uses of a variable inside an expression or formula are **occurrences** (either a **bound occurrence** governed by an enclosing binder, or a **free occurrence**).
+   - Moreover, a binder works in the opposite way to a free occurrence: whereas changing a free variable alters what open parameter the expression refers to, accurately α-renaming a binder together with all bound occurrences in its scope to another fresh variable (respecting capture-avoidance / `FFI` / `NFV`) **preserves the exact meaning of the formula or expression**.
 2. **Visual appearance of binders**: Binders must visually look like bound variables (rendered in the bound-variable color, light yellow `BOUND_OBJ_VAR_COLOR` / `ansi-light-yellow`).
 3. **Hover tooltip of binders**: When the cursor hovers over a binder, the tooltip text (`title="..."`) must be identical to that of a bound variable of the same sort, with the string `" (binder)"` concatenated to the end:
-   - Binder occurrence of class variable `x` (as in `#DefEmptySet` `(∅ = {x | ⊥})`): `"Bound class variable x (binder)"`
+   - Binder of class variable `x` (as in `#DefEmptySet` `(∅ = {x | ⊥})`): `"Bound class variable x (binder)"`
    - Bound occurrence of class variable `x` inside the scope: `"Bound class variable x"`
    - Free occurrence of class variable `x`: `"Free class variable x"`
 

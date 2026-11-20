@@ -20,7 +20,7 @@ In `program/html_generator.ML` and `program/symbol_pages.ML`, symbols, types, an
   - `datatype SystemVariant` (`MKTD1_SequentCalculus | MKTD2_DependentTypes | SharedMKTD`)
   - `datatype Metalevel` (`Metalevel0_ObjectFormula | Metalevel1_SideCondition`)
   - `datatype VariableSort` (all 8 sorts from `FACTBOOK.md` Fact 2)
-  - `datatype VariableOccurrenceRole` (`BinderOccurrence | BoundUsageOccurrence | FreeOccurrence`, Fact 3)
+  - `datatype VariableOccurrence = BoundVarOccurrence | FreeVarOccurrence` and `datatype VariablePositionKind = VarPos_Binder | VarPos_Occurrence of VariableOccurrence` (Fact 3: a binder of a variable is NOT an occurrence of that variable, even though it looks like a bound variable, and works in the opposite direction by admitting meaning-preserving capture-avoiding $\alpha$-renaming via `alpha_rename_binder`)
   - `datatype BinderKind`, `datatype HygieneSortQualifier`, `datatype HygieneOperatorKind` (Fact 8), `datatype ReflectionOperatorKind`, `datatype ConditionalKind`
   - `datatype SymbolPageAllocation` (`DedicatedPersonalPage | DualSymbolPage | AlphabetVariablePage`, Fact 6)
   - `datatype SymbolEssence` and `type SymbolDef`

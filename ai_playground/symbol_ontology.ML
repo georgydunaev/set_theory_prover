@@ -86,34 +86,101 @@ struct
     | variable_sort_signature VarSort_Proof           = "Prf"
 
   (* ----------------------------------------------------------------------- *)
-  (* 4. Variable Occurrence Roles: Binders vs Bound vs Free (Fact 3)         *)
-  (*    - BinderOccurrence: at binding site (e.g. x in {x | bot});           *)
-  (*      visually light-yellow like bound variables, tooltip adds " (binder)"*)
-  (*    - BoundUsageOccurrence: bound inside scope; light-yellow             *)
-  (*    - FreeOccurrence: free occurrence                                    *)
+  (* 4. Variable Occurrences (Free vs Bound) vs. Variable Binders (Fact 3)   *)
+  (*                                                                         *)
+  (*    CRITICAL ONTOLOGICAL DISTINCTION:                                    *)
+  (*    - A BINDER of a variable (at the binding site, e.g. x in {x | bot}   *)
+  (*      or \forall(x:Class). phi(x)) is NOT an "occurrence" of the         *)
+  (*      variable, even though it visually looks like a bound variable.     *)
+  (*    - Only uses of a variable inside an expression are OCCURRENCES:      *)
+  (*        * BoundVarOccurrence (bound by an enclosing binder)              *)
+  (*        * FreeVarOccurrence  (unbound in the expression)                 *)
+  (*    - Moreover, a binder works in the opposite direction to a free       *)
+  (*      variable occurrence: whereas changing a free variable alters the   *)
+  (*      meaning/reference of an open formula, alpha-renaming a binder      *)
+  (*      together with the bound occurrences in its scope to a fresh        *)
+  (*      variable (respecting capture-avoidance / FFI / NFV) preserves      *)
+  (*      the exact meaning of the formula or class expression.              *)
   (* ----------------------------------------------------------------------- *)
-  datatype VariableOccurrenceRole =
-      BinderOccurrence
-    | BoundUsageOccurrence
-    | FreeOccurrence
+  datatype VariableOccurrence =
+      BoundVarOccurrence
+    | FreeVarOccurrence
 
-  fun variable_occurrence_color_class BinderOccurrence     = "ansi-light-yellow"
-    | variable_occurrence_color_class BoundUsageOccurrence = "ansi-light-yellow"
-    | variable_occurrence_color_class FreeOccurrence       = "ansi-light-cyan"
+  datatype VariablePositionKind =
+      VarPos_Binder                           (* Binding declaration site; NOT an occurrence *)
+    | VarPos_Occurrence of VariableOccurrence (* Usage occurrence (Bound or Free) inside an expression *)
+
+  fun is_variable_occurrence VarPos_Binder           = false
+    | is_variable_occurrence (VarPos_Occurrence _)   = true
+
+  (* A binder and its bound occurrences allow meaning-preserving alpha-renaming
+     when the target variable is fresh / free-for-instantiation; a free occurrence does not. *)
+  fun admits_meaning_preserving_alpha_rename VarPos_Binder = true
+    | admits_meaning_preserving_alpha_rename (VarPos_Occurrence BoundVarOccurrence) = true
+    | admits_meaning_preserving_alpha_rename (VarPos_Occurrence FreeVarOccurrence)  = false
+
+  fun variable_position_color_class VarPos_Binder                         = "ansi-light-yellow"
+    | variable_position_color_class (VarPos_Occurrence BoundVarOccurrence) = "ansi-light-yellow"
+    | variable_position_color_class (VarPos_Occurrence FreeVarOccurrence)  = "ansi-light-cyan"
 
   (* Fact 1 & Fact 3 compliant tooltip generator:
      Never emits "Bound Class x" or "Free Class x" (Fact 1 category error).
-     Always emits "Bound <sort noun> <name> (binder)", "Bound <sort noun> <name>",
-     or "Free <sort noun> <name>". *)
-  fun variable_occurrence_tooltip (role : VariableOccurrenceRole, vsort : VariableSort, var_name : string) : string =
+     For a binder (VarPos_Binder), emits the bound-variable tooltip with " (binder)" concatenated. *)
+  fun variable_position_tooltip (pos : VariablePositionKind, vsort : VariableSort, var_name : string) : string =
     let
       val noun = variable_sort_noun vsort
     in
-      case role of
-          BinderOccurrence     => "Bound " ^ noun ^ " " ^ var_name ^ " (binder)"
-        | BoundUsageOccurrence => "Bound " ^ noun ^ " " ^ var_name
-        | FreeOccurrence       => "Free " ^ noun ^ " " ^ var_name
+      case pos of
+          VarPos_Binder                         => "Bound " ^ noun ^ " " ^ var_name ^ " (binder)"
+        | VarPos_Occurrence BoundVarOccurrence  => "Bound " ^ noun ^ " " ^ var_name
+        | VarPos_Occurrence FreeVarOccurrence   => "Free " ^ noun ^ " " ^ var_name
     end
+
+  (* Executable model of capture-avoiding alpha-renaming of a binder and its scope *)
+  datatype TinyFormula =
+      TF_VarOcc of string
+    | TF_Rel2 of string * string * string
+    | TF_Forall of { binder_var : string, vsort : VariableSort, body : TinyFormula }
+
+  fun free_vars_tiny (TF_VarOcc v) = [v]
+    | free_vars_tiny (TF_Rel2 (_, u, w)) = [u, w]
+    | free_vars_tiny (TF_Forall { binder_var, body, ... }) =
+        List.filter (fn x => x <> binder_var) (free_vars_tiny body)
+
+  fun subst_bound_occurrences (old_v : string, new_v : string, fm : TinyFormula) : TinyFormula =
+    let
+      fun ren v = if v = old_v then new_v else v
+    in
+      case fm of
+          TF_VarOcc v => TF_VarOcc (ren v)
+        | TF_Rel2 (rel, u, w) => TF_Rel2 (rel, ren u, ren w)
+        | TF_Forall { binder_var, vsort, body } =>
+            if binder_var = old_v then
+              (* Inner binder shadows old_v; do not rename inside inner scope *)
+              TF_Forall { binder_var = binder_var, vsort = vsort, body = body }
+            else
+              TF_Forall {
+                binder_var = binder_var,
+                vsort = vsort,
+                body = subst_bound_occurrences (old_v, new_v, body)
+              }
+    end
+
+  (* Accurate alpha-renaming of a binder and its bound occurrences:
+     Succeeds iff new_var is not free in body (no capture), producing an
+     alpha-equivalent formula with the exact same meaning. *)
+  fun alpha_rename_binder (new_v : string, TF_Forall { binder_var, vsort, body }) : TinyFormula option =
+        if new_v = binder_var then
+          SOME (TF_Forall { binder_var = binder_var, vsort = vsort, body = body })
+        else if List.exists (fn fv => fv = new_v) (free_vars_tiny body) then
+          NONE (* Capture would occur; rejected by hygiene side condition *)
+        else
+          SOME (TF_Forall {
+            binder_var = new_v,
+            vsort = vsort,
+            body = subst_bound_occurrences (binder_var, new_v, body)
+          })
+    | alpha_rename_binder (_, _) = NONE
 
   (* ----------------------------------------------------------------------- *)
   (* 5. What Is a Symbol? Algebraic Taxonomy of All Kernel Symbols           *)
