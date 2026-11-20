@@ -122,7 +122,26 @@ fun write_file path content =
     ()
   end;
 
-fun resolve_generated_out_dir default_dir =
+val generated_out_dir_override : string option =
   case OS.Process.getEnv "OBELISK_GEN_DIR" of
-      SOME s => if s = "" then default_dir else s
+      SOME s => if s = "" then NONE else SOME s
+    | NONE => NONE;
+
+fun resolve_generated_out_dir default_dir =
+  case generated_out_dir_override of
+      SOME s => s
     | NONE => default_dir;
+
+structure HtmlCommon =
+struct
+  val str_replace = str_replace
+  val strip_ansi = strip_ansi
+  val strip_html_tags = strip_html_tags
+  val trim_spaces = trim_spaces
+  val clean_plain_text = clean_plain_text
+  val html_escape = html_escape
+  val json_escape = json_escape
+  val write_file = write_file
+  val generated_out_dir_override = generated_out_dir_override
+  val resolve_generated_out_dir = resolve_generated_out_dir
+end;

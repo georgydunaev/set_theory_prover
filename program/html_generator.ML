@@ -574,23 +574,7 @@ fun square_kind_meta SquareStoredType =
        "Right square bracket ]",
        "]");
 
-(* Strip HTML tags from an ANSI-HTML string to inspect plain formula text for variable sort inference *)
-fun strip_html_tags (s: string) : string =
-  let
-    val len = String.size s
-    fun loop i in_tag acc =
-      if i >= len then String.implode (List.rev acc)
-      else
-        let val c = String.sub(s, i)
-        in
-          if c = #"<" then loop (i + 1) true acc
-          else if c = #">" then loop (i + 1) false acc
-          else if in_tag then loop (i + 1) true acc
-          else loop (i + 1) false (c :: acc)
-        end
-  in
-    loop 0 false []
-  end;
+(* Uses shared strip_html_tags from html_common.ML (HtmlCommon.strip_html_tags) *)
 
 fun infer_variable_sort (plain: string) (w: string) : string =
   if w = "\240\157\155\130" orelse w = "\240\157\155\131" orelse w = "\240\157\155\132" orelse

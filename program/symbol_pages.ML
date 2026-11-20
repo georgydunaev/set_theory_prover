@@ -4,7 +4,11 @@
 (* Explains how each quotation/antiquotation, encoding/decoding, embedding,  *)
 (* interpretation, type/sort, binder, conditional, and delimiter symbol      *)
 (* should be understood in MKTD1-system (MKTD1-theory) and MKTD2-system (MKTD2-theory). *)
+(* Uses shared HTML/text escaping and file I/O helpers from html_common.ML.  *)
 (* ========================================================================= *)
+
+use "html_common.ML";
+open HtmlCommon;
 
 val personal_symbol_pages : (string * string * string * string * string * string * string * string * string * (string * string) list) list = [
   ("quotation.html",
