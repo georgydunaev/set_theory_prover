@@ -5,7 +5,7 @@
 ## Co-Existing Proof Assistant Systems & Kernel Modules
 1. **`MKTD1-system` (`MKTD1-prover` / `MKTD1-theory` / `MKTD1-framework`)**:
    - Core files: `program/newchecker.ML`, `program/types/typetheory.ML`, `program/types/foundations.ML`, `program/types/universe_definitions.ML`, `program/types/entries.ML`.
-   - HTML & Plain-Text Generator: `program/html_generator.ML` and `program/symbol_pages.ML` (emitting `manual.html`, `manual.txt`, `output.txt`, `proofs.txt`, `symbols.html`).
+   - HTML & Plain-Text Generator: `program/html_generator.ML` and `program/symbol_pages.ML` (emitting `manual.html`, `manual.txt`, `output.txt`, `proofs.txt`, `symbols.html`, `symbols.txt`, `dependent_types.txt`, `metatheory.txt`).
 2. **`MKTD2-system` (`MKTD2-prover` / `MKTD2-theory` / `MKTD2-framework`)**:
    - Core files: `program/nbg_compiler.ML`, `program/nbg_surface_compiler.ML`, `program/dependent_eval.ML`, `program/lcf.ML`, `program/verified_theorems.ML`.
    - HTML & Plain-Text Generator: `program/nbg_html_generator.ML` (emitting `nbg_library.html`, `nbg_library.txt`, `variant2.txt`, `nbg_library.json`).

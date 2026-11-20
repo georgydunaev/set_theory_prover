@@ -335,66 +335,8 @@ fun resolve_sym_href base_href href =
   else
     base_href ^ href;
 
-fun match_prefix_list s i [] = NONE
-  | match_prefix_list s i ((pat, href, title, ltx) :: rest) =
-      let
-        val plen = String.size pat
-        val slen = String.size s
-      in
-        if i + plen <= slen andalso String.substring(s, i, plen) = pat then
-          SOME (plen, pat, href, title, ltx)
-        else
-          match_prefix_list s i rest
-      end;
-
-datatype brace_kind = BraceComprehension | BraceUPair | BraceSingleton;
-
-fun scan_brace_kind s j len depth has_bar has_comma =
-  if j >= len then
-    if has_bar then BraceComprehension
-    else if has_comma then BraceUPair
-    else BraceSingleton
-  else
-    let val c = String.sub(s, j)
-    in
-      if c = #"<" then
-        let
-          fun skip_tag k =
-            if k >= len then len
-            else if String.sub(s, k) = #">" then k + 1
-            else skip_tag (k + 1)
-        in
-          scan_brace_kind s (skip_tag (j + 1)) len depth has_bar has_comma
-        end
-      else if c = #"{" then
-        scan_brace_kind s (j + 1) len (depth + 1) has_bar has_comma
-      else if c = #"}" then
-        if depth = 0 then
-          if has_bar then BraceComprehension
-          else if has_comma then BraceUPair
-          else BraceSingleton
-        else
-          scan_brace_kind s (j + 1) len (depth - 1) has_bar has_comma
-      else if c = #"|" andalso depth = 0 then
-        scan_brace_kind s (j + 1) len depth true has_comma
-      else if c = #"," andalso depth = 0 then
-        scan_brace_kind s (j + 1) len depth has_bar true
-      else
-        scan_brace_kind s (j + 1) len depth has_bar has_comma
-    end;
-
-fun brace_kind_meta BraceComprehension =
-      ("symbols/class-comprehension.html",
-       "Class comprehension { x | \207\151 } (AST constructor: CpKappa, binder)",
-       "\\{", " \\mid ", "\\}")
-  | brace_kind_meta BraceUPair =
-      ("symbols/upair-op.html",
-       "Unordered pair {a, b} (AST constructor: CpUPair, functional symbol)",
-       "\\{", " \\mid ", "\\}")
-  | brace_kind_meta BraceSingleton =
-      ("symbols/singleton-op.html",
-       "Singleton set {a} (AST constructor: CpSingleton, functional symbol)",
-       "\\{", " \\mid ", "\\}");
+(* Shared match_prefix_list, brace_kind, scan_brace_kind, and brace_kind_meta
+   are provided by html_common.ML. *)
 
 fun linkify_unicode_html_base base_href s =
   let
