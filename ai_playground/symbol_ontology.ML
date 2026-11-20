@@ -1,15 +1,20 @@
 (* ========================================================================= *)
 (* set_theory_prover/ai_playground/symbol_ontology.ML                        *)
 (*                                                                           *)
-(* Typed Algebraic Datatype Ontology for Obelisk Symbols, Variable Sorts,    *)
-(* Binders, Metalevels, Sorts/Types, and Reference Page Generation           *)
+(* Polymorphic & Compositional Algebraic Datatype Ontology for Obelisk       *)
 (*                                                                           *)
-(* [WHY] Replaces ad-hoc N-tuples of strings ((string * string * ...) list)  *)
-(* with explicit SML'97 algebraic datatypes that state what each mathematical*)
-(* and syntactic entity in MKTD1-system and MKTD2-system actually IS.        *)
-(* Enforces FACTBOOK.md invariants (Facts 1, 2, 3, 4, 6, 8, 14) by type      *)
-(* structure and executable boolean checks, and generates HTML, LaTeX,       *)
-(* ANSII, Plain-Text, Markdown, and JSON directly by pattern matching.       *)
+(* [WHY]                                                                     *)
+(* 1. Instead of untyped string tuples ((string * string * ...) list), we    *)
+(*    define in SML datatypes what each mathematical and syntactic concept   *)
+(*    actually IS.                                                           *)
+(* 2. Instead of hardcoding specific types into constructor names (such as   *)
+(*    separate constructors for ClassConstant vs LogicalConnective vs        *)
+(*    Predicate, or VarSort_Class vs VarSort_Formula, or Qual_Fm vs          *)
+(*    Qual_Ctx), all core constructors are POLYMORPHIC in `'Type`.           *)
+(* 3. Concrete type-qualified operators (such as `Fm.IFV`, `Ctx.IFV`,        *)
+(*    `ClassTerm.IFV`, `Fm.FFI`, `Enc_Fm`, `Dec_Fm`) are generated           *)
+(*    automatically from a single polymorphic `TypeIndexedFamily` over the   *)
+(*    list of types actually in use.                                         *)
 (* [SEE: /botworkspace/FACTBOOK.md]                                          *)
 (* [SEE: set_theory_prover/program/types/typetheory.ML]                      *)
 (* ========================================================================= *)
@@ -31,8 +36,6 @@ struct
 
   (* ----------------------------------------------------------------------- *)
   (* 2. Metalevels & Yellow Metalevel Badges (Fact 4)                        *)
-  (*    - Object formulas live at Metalevel 0 (+0 theory).                   *)
-  (*    - Side conditions & typing/hygiene judgements live at Metalevel 1.   *)
   (* ----------------------------------------------------------------------- *)
   datatype Metalevel =
       Metalevel0_ObjectFormula
@@ -53,54 +56,108 @@ struct
     end
 
   (* ----------------------------------------------------------------------- *)
-  (* 3. Strict Distinction Between Variable Sorts (Fact 1 & Fact 2)          *)
-  (*    Semantic objects (Class, Bool, Type) CANNOT be free or bound.        *)
-  (*    Only syntactic variables of these 8 distinct sorts have occurrences. *)
+  (* 3. Compositional Type Algebra (`TypeExpr`)                              *)
+  (*    No hardcoded ad-hoc sort enums:                                      *)
+  (*    - `Fm` is literally `TE_Expression (TE_Prim PT_Bool)`                *)
+  (*    - `ClassTerm` is `TE_Expression (TE_Prim PT_Class)`                  *)
+  (*    - Whether a type is a semantic object (Fact 1) or a syntactic        *)
+  (*      `.Expression` sort is computed compositionally from `TypeExpr`!    *)
   (* ----------------------------------------------------------------------- *)
-  datatype VariableSort =
-      VarSort_SyntacticName       (* v : Variable / x : Name (+1 metavariable over variable names) *)
-    | VarSort_Class               (* x, y, X, Y : Class (variable ranging over semantic classes) *)
-    | VarSort_ClassExpression     (* t, k : Class.Expression (metavariable over class term ASTs) *)
-    | VarSort_Formula             (* alpha, beta, gamma, phi, psi, chi : Fm (= Bool.Expression) *)
-    | VarSort_Type                (* A, B, X, T_e : Type (= Class -> Bool conglomerate predicate) *)
-    | VarSort_Context             (* Gamma, G : Ctx (metavariable over hypothesis contexts) *)
-    | VarSort_Theory              (* T, F, E, Q, W : Theory (metavariable/constant over theories) *)
-    | VarSort_Proof               (* p, h : Prf (proof witness / derivation variable) *)
+  datatype PrimType =
+      PT_Class
+    | PT_Bool
+    | PT_Variable
+    | PT_Ctx
+    | PT_Theory
+    | PT_Stmt
+    | PT_Prf
+    | PT_Type
 
-  fun variable_sort_noun VarSort_SyntacticName   = "variable-name variable"
-    | variable_sort_noun VarSort_Class           = "class variable"
-    | variable_sort_noun VarSort_ClassExpression = "class expression variable"
-    | variable_sort_noun VarSort_Formula         = "formula variable"
-    | variable_sort_noun VarSort_Type            = "type variable"
-    | variable_sort_noun VarSort_Context         = "context variable"
-    | variable_sort_noun VarSort_Theory          = "theory variable"
-    | variable_sort_noun VarSort_Proof           = "proof variable"
+  datatype TypeExpr =
+      TE_Prim of PrimType
+    | TE_Expression of TypeExpr                       (* A.Expression: syntactic AST sort of A *)
+    | TE_Product of TypeExpr list                     (* A_1 * ... * A_n *)
+    | TE_Arrow of TypeExpr * TypeExpr                 (* A -> B *)
+    | TE_DependentPi of string * TypeExpr * TypeExpr  (* Pi(x : A), B(x) *)
+    | TE_DependentSigma of string * TypeExpr * TypeExpr (* Sigma(x : A), B(x) *)
+    | TE_PolyParam of string                          (* Schematic type parameter 'a / X *)
 
-  fun variable_sort_signature VarSort_SyntacticName   = "Variable (Name)"
-    | variable_sort_signature VarSort_Class           = "Class"
-    | variable_sort_signature VarSort_ClassExpression = "Class.Expression (ClassTerm)"
-    | variable_sort_signature VarSort_Formula         = "Fm (= Bool.Expression)"
-    | variable_sort_signature VarSort_Type            = "Type (= Class -> Bool)"
-    | variable_sort_signature VarSort_Context         = "Ctx"
-    | variable_sort_signature VarSort_Theory          = "Theory"
-    | variable_sort_signature VarSort_Proof           = "Prf"
+  (* Canonical type abbreviations constructed compositionally *)
+  val ty_Class     = TE_Prim PT_Class
+  val ty_Bool      = TE_Prim PT_Bool
+  val ty_Variable  = TE_Prim PT_Variable
+  val ty_Ctx       = TE_Prim PT_Ctx
+  val ty_Theory    = TE_Prim PT_Theory
+  val ty_Stmt      = TE_Prim PT_Stmt
+  val ty_Prf       = TE_Prim PT_Prf
+  val ty_Type      = TE_Prim PT_Type
+  val ty_Fm        = TE_Expression (TE_Prim PT_Bool)   (* Fm === Bool.Expression *)
+  val ty_ClassTerm = TE_Expression (TE_Prim PT_Class)  (* ClassTerm === Class.Expression *)
+
+  (* Is a TypeExpr a syntactic expression sort (where FV / IFV / FFI make sense)? *)
+  fun is_syntactic_expression_type (TE_Expression _)      = true
+    | is_syntactic_expression_type (TE_Prim PT_Variable)  = true
+    | is_syntactic_expression_type (TE_Prim PT_Ctx)       = true
+    | is_syntactic_expression_type (TE_Prim PT_Stmt)      = true
+    | is_syntactic_expression_type (TE_Prim PT_Prf)       = true
+    | is_syntactic_expression_type _                      = false
+
+  (* Fact 1: Semantic objects (Class, Bool, Type, arrows/products of semantic objects)
+     cannot themselves be free or bound; only syntactic variables ranging over them can. *)
+  fun is_semantic_object_type (TE_Prim PT_Class) = true
+    | is_semantic_object_type (TE_Prim PT_Bool)  = true
+    | is_semantic_object_type (TE_Prim PT_Type)  = true
+    | is_semantic_object_type _                  = false
+
+  (* Short qualifier prefix used when generating type-indexed operator instances
+     (e.g. Fm.IFV, Ctx.IFV, ClassTerm.IFV, Stmt.ENC) *)
+  fun type_qualifier_prefix (TE_Expression (TE_Prim PT_Bool))  = "Fm"
+    | type_qualifier_prefix (TE_Expression (TE_Prim PT_Class)) = "ClassTerm"
+    | type_qualifier_prefix (TE_Expression inner)              = type_qualifier_prefix inner ^ "Expr"
+    | type_qualifier_prefix (TE_Prim PT_Class)                 = "Class"
+    | type_qualifier_prefix (TE_Prim PT_Bool)                  = "Bool"
+    | type_qualifier_prefix (TE_Prim PT_Variable)              = "Variable"
+    | type_qualifier_prefix (TE_Prim PT_Ctx)                   = "Ctx"
+    | type_qualifier_prefix (TE_Prim PT_Theory)                = "Theory"
+    | type_qualifier_prefix (TE_Prim PT_Stmt)                  = "Stmt"
+    | type_qualifier_prefix (TE_Prim PT_Prf)                   = "Prf"
+    | type_qualifier_prefix (TE_Prim PT_Type)                  = "Type"
+    | type_qualifier_prefix (TE_PolyParam a)                   = a
+    | type_qualifier_prefix _                                  = " Composite"
+
+  (* Human-readable & SML notation for any TypeExpr *)
+  fun type_to_string (TE_Expression (TE_Prim PT_Bool))  = "Fm (= Bool.Expression)"
+    | type_to_string (TE_Expression (TE_Prim PT_Class)) = "Class.Expression"
+    | type_to_string (TE_Expression inner)              = type_to_string inner ^ ".Expression"
+    | type_to_string (TE_Prim PT_Class)                 = "Class"
+    | type_to_string (TE_Prim PT_Bool)                  = "Bool"
+    | type_to_string (TE_Prim PT_Variable)              = "Variable"
+    | type_to_string (TE_Prim PT_Ctx)                   = "Ctx"
+    | type_to_string (TE_Prim PT_Theory)                = "Theory"
+    | type_to_string (TE_Prim PT_Stmt)                  = "Stmt"
+    | type_to_string (TE_Prim PT_Prf)                   = "Prf"
+    | type_to_string (TE_Prim PT_Type)                  = "Type"
+    | type_to_string (TE_PolyParam a)                   = a
+    | type_to_string (TE_Product ts)                    = String.concatWith " * " (List.map type_to_string ts)
+    | type_to_string (TE_Arrow (a, b))                  = "(" ^ type_to_string a ^ " -> " ^ type_to_string b ^ ")"
+    | type_to_string (TE_DependentPi (v, a, b))         = "Pi(" ^ v ^ " : " ^ type_to_string a ^ "), " ^ type_to_string b
+    | type_to_string (TE_DependentSigma (v, a, b))      = "Sigma(" ^ v ^ " : " ^ type_to_string a ^ "), " ^ type_to_string b
+
+  (* Fact 2: Compositional derivation of a variable's sort noun from its TypeExpr
+     (without needing 8 hardcoded variable-sort constructors!). *)
+  fun variable_noun_for_type (TE_Prim PT_Variable)              = "variable-name variable"
+    | variable_noun_for_type (TE_Prim PT_Class)                 = "class variable"
+    | variable_noun_for_type (TE_Expression (TE_Prim PT_Class)) = "class expression variable"
+    | variable_noun_for_type (TE_Expression (TE_Prim PT_Bool))  = "formula variable"
+    | variable_noun_for_type (TE_Prim PT_Type)                  = "type variable"
+    | variable_noun_for_type (TE_Prim PT_Ctx)                   = "context variable"
+    | variable_noun_for_type (TE_Prim PT_Theory)                = "theory variable"
+    | variable_noun_for_type (TE_Prim PT_Prf)                   = "proof variable"
+    | variable_noun_for_type ty                                 = type_to_string ty ^ " variable"
 
   (* ----------------------------------------------------------------------- *)
-  (* 4. Variable Occurrences (Free vs Bound) vs. Variable Binders (Fact 3)   *)
-  (*                                                                         *)
-  (*    CRITICAL ONTOLOGICAL DISTINCTION:                                    *)
-  (*    - A BINDER of a variable (at the binding site, e.g. x in {x | bot}   *)
-  (*      or \forall(x:Class). phi(x)) is NOT an "occurrence" of the         *)
-  (*      variable, even though it visually looks like a bound variable.     *)
-  (*    - Only uses of a variable inside an expression are OCCURRENCES:      *)
-  (*        * BoundVarOccurrence (bound by an enclosing binder)              *)
-  (*        * FreeVarOccurrence  (unbound in the expression)                 *)
-  (*    - Moreover, a binder works in the opposite direction to a free       *)
-  (*      variable occurrence: whereas changing a free variable alters the   *)
-  (*      meaning/reference of an open formula, alpha-renaming a binder      *)
-  (*      together with the bound occurrences in its scope to a fresh        *)
-  (*      variable (respecting capture-avoidance / FFI / NFV) preserves      *)
-  (*      the exact meaning of the formula or class expression.              *)
+  (* 4. Variable Binders vs. Variable Occurrences (Fact 3)                   *)
+  (*    Parameterized by `'Type` rather than hardcoded variable sorts!       *)
   (* ----------------------------------------------------------------------- *)
   datatype VariableOccurrence =
       BoundVarOccurrence
@@ -110,282 +167,348 @@ struct
       VarPos_Binder                           (* Binding declaration site; NOT an occurrence *)
     | VarPos_Occurrence of VariableOccurrence (* Usage occurrence (Bound or Free) inside an expression *)
 
-  fun is_variable_occurrence VarPos_Binder           = false
-    | is_variable_occurrence (VarPos_Occurrence _)   = true
+  type 'Type TypedVariablePosition = {
+    var_name : string,
+    var_type : 'Type,
+    position : VariablePositionKind
+  }
 
-  (* A binder and its bound occurrences allow meaning-preserving alpha-renaming
-     when the target variable is fresh / free-for-instantiation; a free occurrence does not. *)
-  fun admits_meaning_preserving_alpha_rename VarPos_Binder = true
-    | admits_meaning_preserving_alpha_rename (VarPos_Occurrence BoundVarOccurrence) = true
-    | admits_meaning_preserving_alpha_rename (VarPos_Occurrence FreeVarOccurrence)  = false
+  fun is_variable_occurrence ({ position = VarPos_Binder, ... } : 'Type TypedVariablePosition) = false
+    | is_variable_occurrence ({ position = VarPos_Occurrence _, ... }) = true
+
+  fun admits_meaning_preserving_alpha_rename ({ position = VarPos_Binder, ... } : 'Type TypedVariablePosition) = true
+    | admits_meaning_preserving_alpha_rename ({ position = VarPos_Occurrence BoundVarOccurrence, ... }) = true
+    | admits_meaning_preserving_alpha_rename ({ position = VarPos_Occurrence FreeVarOccurrence, ... })  = false
 
   fun variable_position_color_class VarPos_Binder                         = "ansi-light-yellow"
     | variable_position_color_class (VarPos_Occurrence BoundVarOccurrence) = "ansi-light-yellow"
     | variable_position_color_class (VarPos_Occurrence FreeVarOccurrence)  = "ansi-light-cyan"
 
-  (* Fact 1 & Fact 3 compliant tooltip generator:
-     Never emits "Bound Class x" or "Free Class x" (Fact 1 category error).
-     For a binder (VarPos_Binder), emits the bound-variable tooltip with " (binder)" concatenated. *)
-  fun variable_position_tooltip (pos : VariablePositionKind, vsort : VariableSort, var_name : string) : string =
+  fun variable_position_tooltip (type_noun_fn : 'Type -> string)
+                                ({ var_name, var_type, position } : 'Type TypedVariablePosition) : string =
     let
-      val noun = variable_sort_noun vsort
+      val noun = type_noun_fn var_type
     in
-      case pos of
-          VarPos_Binder                         => "Bound " ^ noun ^ " " ^ var_name ^ " (binder)"
-        | VarPos_Occurrence BoundVarOccurrence  => "Bound " ^ noun ^ " " ^ var_name
-        | VarPos_Occurrence FreeVarOccurrence   => "Free " ^ noun ^ " " ^ var_name
+      case position of
+          VarPos_Binder                        => "Bound " ^ noun ^ " " ^ var_name ^ " (binder)"
+        | VarPos_Occurrence BoundVarOccurrence => "Bound " ^ noun ^ " " ^ var_name
+        | VarPos_Occurrence FreeVarOccurrence  => "Free " ^ noun ^ " " ^ var_name
     end
 
-  (* Executable model of capture-avoiding alpha-renaming of a binder and its scope *)
-  datatype TinyFormula =
-      TF_VarOcc of string
-    | TF_Rel2 of string * string * string
-    | TF_Forall of { binder_var : string, vsort : VariableSort, body : TinyFormula }
+  (* Polymorphic TinyAST showing capture-avoiding alpha-renaming over any `'Type` *)
+  datatype 'Type ScopedTerm =
+      ST_VarOcc of { var_name : string, var_type : 'Type }
+    | ST_App of { op_name : string, args : 'Type ScopedTerm list }
+    | ST_Bind of {
+        binder_symbol : string,
+        binder_var    : string,
+        binder_type   : 'Type,
+        body          : 'Type ScopedTerm
+      }
 
-  fun free_vars_tiny (TF_VarOcc v) = [v]
-    | free_vars_tiny (TF_Rel2 (_, u, w)) = [u, w]
-    | free_vars_tiny (TF_Forall { binder_var, body, ... }) =
-        List.filter (fn x => x <> binder_var) (free_vars_tiny body)
+  fun free_vars_scoped (ST_VarOcc { var_name, ... }) = [var_name]
+    | free_vars_scoped (ST_App { args, ... }) = List.concat (List.map free_vars_scoped args)
+    | free_vars_scoped (ST_Bind { binder_var, body, ... }) =
+        List.filter (fn x => x <> binder_var) (free_vars_scoped body)
 
-  fun subst_bound_occurrences (old_v : string, new_v : string, fm : TinyFormula) : TinyFormula =
-    let
-      fun ren v = if v = old_v then new_v else v
-    in
-      case fm of
-          TF_VarOcc v => TF_VarOcc (ren v)
-        | TF_Rel2 (rel, u, w) => TF_Rel2 (rel, ren u, ren w)
-        | TF_Forall { binder_var, vsort, body } =>
-            if binder_var = old_v then
-              (* Inner binder shadows old_v; do not rename inside inner scope *)
-              TF_Forall { binder_var = binder_var, vsort = vsort, body = body }
-            else
-              TF_Forall {
-                binder_var = binder_var,
-                vsort = vsort,
-                body = subst_bound_occurrences (old_v, new_v, body)
-              }
-    end
+  fun subst_bound_var (old_v : string, new_v : string, term : 'Type ScopedTerm) : 'Type ScopedTerm =
+    case term of
+        ST_VarOcc { var_name, var_type } =>
+          ST_VarOcc { var_name = (if var_name = old_v then new_v else var_name), var_type = var_type }
+      | ST_App { op_name, args } =>
+          ST_App { op_name = op_name, args = List.map (fn a => subst_bound_var (old_v, new_v, a)) args }
+      | ST_Bind { binder_symbol, binder_var, binder_type, body } =>
+          if binder_var = old_v then
+            term (* Inner binder shadows old_v *)
+          else
+            ST_Bind {
+              binder_symbol = binder_symbol,
+              binder_var = binder_var,
+              binder_type = binder_type,
+              body = subst_bound_var (old_v, new_v, body)
+            }
 
-  (* Accurate alpha-renaming of a binder and its bound occurrences:
-     Succeeds iff new_var is not free in body (no capture), producing an
-     alpha-equivalent formula with the exact same meaning. *)
-  fun alpha_rename_binder (new_v : string, TF_Forall { binder_var, vsort, body }) : TinyFormula option =
+  fun alpha_rename_scoped_binder (new_v : string,
+                                  ST_Bind { binder_symbol, binder_var, binder_type, body }) : 'Type ScopedTerm option =
         if new_v = binder_var then
-          SOME (TF_Forall { binder_var = binder_var, vsort = vsort, body = body })
-        else if List.exists (fn fv => fv = new_v) (free_vars_tiny body) then
-          NONE (* Capture would occur; rejected by hygiene side condition *)
+          SOME (ST_Bind { binder_symbol = binder_symbol, binder_var = binder_var, binder_type = binder_type, body = body })
+        else if List.exists (fn fv => fv = new_v) (free_vars_scoped body) then
+          NONE (* Capture blocked *)
         else
-          SOME (TF_Forall {
+          SOME (ST_Bind {
+            binder_symbol = binder_symbol,
             binder_var = new_v,
-            vsort = vsort,
-            body = subst_bound_occurrences (binder_var, new_v, body)
+            binder_type = binder_type,
+            body = subst_bound_var (binder_var, new_v, body)
           })
-    | alpha_rename_binder (_, _) = NONE
+    | alpha_rename_scoped_binder (_, _) = NONE
 
   (* ----------------------------------------------------------------------- *)
-  (* 5. What Is a Symbol? Algebraic Taxonomy of All Kernel Symbols           *)
-  (*    Covers Binders (User Directive #17), Type-Qualified Hygiene (Fact 8),*)
-  (*    Reflection/Coding, Connectives, Predicates, Class Ops, Delimiters.   *)
+  (* 5. Polymorphic Symbol Ontology (`'Type SymbolRole` & `'Type SymbolDef`) *)
+  (*    Constructors describe the STRUCTURAL ROLE of a symbol without        *)
+  (*    hardcoding specific types:                                           *)
+  (*    - A 0-ary constant, unary/binary operator, predicate, or connective  *)
+  (*      is uniformly `Role_Operator of { arg_types : 'Type list,           *)
+  (*      result_type : 'Type, ... }`!                                       *)
+  (*    - Whether it is a Constant (`null arg_types`), a Predicate           *)
+  (*      (`result_type = Bool / Fm`), or a Function Operator is derived     *)
+  (*      automatically from `(arg_types, result_type)`!                     *)
   (* ----------------------------------------------------------------------- *)
   datatype Fixity =
       Fixity_Nullary
     | Fixity_PrefixUnary
     | Fixity_PostfixUnary
     | Fixity_InfixBinary of int
-    | Fixity_FunctionalApp of int
+    | Fixity_FunctionalApp
     | Fixity_BinderScope
     | Fixity_EnclosingDelimiter of { open_delim : string, middle_delims : string list, close_delim : string }
 
-  (* General term "binder" (variable-binding operator) per User Directive #17 *)
-  datatype BinderKind =
-      Binder_Forall               (* \forall(x:Class), phi *)
-    | Binder_Exists               (* \exists(x:Class), phi *)
-    | Binder_ExistsUnique         (* \exists!(x:Class), phi *)
-    | Binder_AtMostOne            (* !(x:Class), phi *)
-    | Binder_ClassComprehension   (* \kappa / { x : Class | phi(x) } -- MUST bind Class variable *)
-    | Binder_DefiniteDescription  (* \iota(x:Class), phi *)
-    | Binder_ChoiceTau            (* \tau \equiv \tau^{Un} *)
-    | Binder_ChoiceEpsilon        (* \epsilon \equiv \tau^{\exists!}_{\emptyset} / \varepsilon *)
-    | Binder_Lambda               (* \lambda(x:A). t(x) *)
-    | Binder_DependentPi          (* \Pi(x:A), B(x) *)
-    | Binder_DependentSigma       (* \Sigma(x:A), B(x) *)
-    | Binder_LetIn                (* let v = t in expr *)
-
-  (* Fact 8: Type-Qualified FV, FFI, and Binary IFV *)
-  datatype HygieneSortQualifier =
-      Qual_Fm         (* Fm.FV, Fm.IFV(x, psi), Fm.FFI(t, x, phi) *)
-    | Qual_Ctx        (* Ctx.FV, Ctx.IFV(v, Gamma), Ctx.FFI *)
-    | Qual_ClassTerm  (* ClassTerm.FV, ClassTerm.IFV(x, k), ClassTerm.FFI *)
-    | Qual_Generic    (* Unqualified schema token orNFV / Fresh *)
-
-  datatype HygieneOperatorKind =
-      Hygiene_IFV of HygieneSortQualifier   (* Binary predicate: Fm.IFV(x, psi), Ctx.IFV(v, Gamma) *)
-    | Hygiene_FFI of HygieneSortQualifier   (* Ternary predicate qualified by 3rd arg: Fm.FFI(t, x, phi) *)
-    | Hygiene_FV  of HygieneSortQualifier   (* Retained syntactic operator: Fm.FV, Ctx.FV, ClassTerm.FV *)
-    | Hygiene_NFV                           (* Not-Free-Variable predicate NFV(X, x, beta) *)
-    | Hygiene_Fresh                         (* Freshness side-condition predicate *)
-
-  datatype ReflectionOperatorKind =
-      Refl_Quotation          (* < ... > : A.Expression -> Class *)
-    | Refl_Antiquotation      (* < ... > : syntactic splicing inside quotation *)
-    | Refl_SemanticValuation  (* [[ ... ]] : semantic evaluation Val_rho *)
-    | Refl_BinderSplice       (* {| ... |} : binder-variable splice *)
-    | Refl_MetaPackaging      (* << ... >> : metalevel packaging *)
-    | Refl_Enc                (* Enc : A.Expression -> Class *)
-    | Refl_Dec                (* Dec : Class -> A.Expression *)
-    | Refl_CodeSuperscript    (* ^code postfix shorthand for Enc *)
-    | Refl_Emb                (* Emb / \hookrightarrow *)
-    | Refl_MuValuation        (* \mu_A : A.Expression -> Class.Expression *)
-    | Refl_Eval               (* eval *)
-
-  datatype ConditionalKind =
-      Cond_ClassIfThenElse    (* IF phi THEN A ELSE B FI : Class.Expression *)
-    | Cond_SimpleIf           (* simple_if(T_e, b, t_1, t_2) *)
-    | Cond_DependentIf        (* if_dep(b, t_1, t_2) : [[T_e(b)]] rendered as if^d_ep / \mathsf{if}_{\mathsf{dep}} *)
-
-  (* Fact 6: Personal Symbol Page Allocation Policy
-     Different symbols MUST have different personal symbol pages, with ONLY two exceptions:
-       1) DualPage: paired parentheses, brackets, and multi-token delimiters
-       2) AlphabetVariablePage: Latin variables (variables.html) or Greek formula metavariables (formula-metavariables.html) *)
   datatype SymbolPageAllocation =
-      DedicatedPersonalPage of string                       (* e.g. "symbols/in-pred.html" *)
-    | DualSymbolPage of { page : string, pair_id : string } (* e.g. { page = "symbols/parentheses.html", pair_id = "()" } *)
+      DedicatedPersonalPage of string
+    | DualSymbolPage of { page : string, pair_id : string }
     | AlphabetVariablePage of { page : string, alphabet_group : string }
 
   fun page_href (DedicatedPersonalPage p) = p
     | page_href (DualSymbolPage { page, ... }) = page
     | page_href (AlphabetVariablePage { page, ... }) = page
 
-  (* The core algebraic classification of what a Symbol actually IS *)
-  datatype SymbolEssence =
-      Essence_LogicalConnective of {
-        is_primitive : bool,
-        arity : int,
+  (* Polymorphic SymbolRole: zero hardcoded types inside constructors! *)
+  datatype 'Type SymbolRole =
+      Role_TypeFormer of {
+        represented_type : 'Type,
+        off_by_one_note  : string,
+        ast_constructor  : string
+      }
+    | Role_Operator of {
+        is_primitive    : bool,
+        arg_types       : 'Type list,
+        result_type     : 'Type,
+        metalevel       : Metalevel,
         ast_constructor : string
       }
-    | Essence_PredicateSymbol of {
-        is_primitive : bool,
-        arity : int,
-        domain_sort : string,
+    | Role_Binder of {
+        is_primitive    : bool,
+        bound_var_type  : 'Type,
+        body_type       : 'Type,
+        result_type     : 'Type,
         ast_constructor : string
       }
-    | Essence_ClassConstant of {
-        is_primitive : bool,
+    | Role_Turnstile of {
+        context_type    : 'Type,
+        claim_type      : 'Type,
+        metalevel       : Metalevel,
         ast_constructor : string
       }
-    | Essence_ClassFunctionOp of {
-        is_primitive : bool,
-        arity : int,
-        ast_constructor : string
+    | Role_PairedDelimiter of {
+        pair_group      : string,
+        role_summary    : string
       }
-    | Essence_Binder of {
-        kind : BinderKind,
-        bound_var_sort : VariableSort, (* Fact 2 & Directive 17: ClassComprehension MUST bind VarSort_Class *)
-        ast_constructor : string
-      }
-    | Essence_Conditional of {
-        kind : ConditionalKind,
-        ast_constructor : string
-      }
-    | Essence_SortOrType of {
-        is_semantic_object : bool,     (* Fact 1: true for Class, Bool, Type -> cannot be free or bound! *)
-        stored_sml_type : string,      (* Off-by-One rule: e.g. "Nonstored.t (expressions in Class_Expre)" *)
-        ast_constructor : string
-      }
-    | Essence_ReflectionOp of {
-        kind : ReflectionOperatorKind,
-        metalevel : Metalevel,
-        ast_constructor : string
-      }
-    | Essence_HygieneOp of {
-        kind : HygieneOperatorKind,
-        metalevel : Metalevel,         (* Fact 4: hygiene side conditions live at Metalevel 1 *)
-        ast_constructor : string
-      }
-    | Essence_DerivabilityTurnstile of {
-        variant : SystemVariant,
-        metalevel : Metalevel,
-        ast_constructor : string
-      }
-    | Essence_StructuralDelimiter of {
-        pair_group : string,
-        role_summary : string
-      }
-    | Essence_SchematicVariable of {
-        var_sort : VariableSort
+    | Role_VariableToken of {
+        var_type        : 'Type
       }
 
-  (* Surface notation triple: Unicode, LaTeX, and ANSII (with whitespace rule for " in ") *)
   type SurfaceNotation = {
     unicode : string,
     latex   : string,
     ansii   : string
   }
 
-  (* Complete typed specification of a Symbol *)
-  type SymbolDef = {
-    sym_id        : string,
-    notation      : SurfaceNotation,
-    fixity        : Fixity,
-    essence       : SymbolEssence,
-    variant       : SystemVariant,
-    page_target   : SymbolPageAllocation,
-    signature_str : string,
-    short_title   : string,
-    formal_or_nl_def : string,
+  type 'Type SymbolDef = {
+    sym_id            : string,
+    notation          : SurfaceNotation,
+    fixity            : Fixity,
+    role              : 'Type SymbolRole,
+    variant           : SystemVariant,
+    page_target       : SymbolPageAllocation,
+    short_title       : string,
+    formal_or_nl_def  : string,
     canonical_entries : (string * string) list
   }
 
-  (* ----------------------------------------------------------------------- *)
-  (* 6. Pure Pattern-Matching Accessors & Renderers from the Datatype        *)
-  (* ----------------------------------------------------------------------- *)
-  fun essence_category_badge (Essence_LogicalConnective { is_primitive, ... }) =
-        if is_primitive then "Primitive Logical Connective" else "Defined Logical Connective"
-    | essence_category_badge (Essence_PredicateSymbol { is_primitive, arity, ... }) =
-        (if is_primitive then "Primitive " else "Defined ") ^ Int.toString arity ^ "-ary Predicate Symbol"
-    | essence_category_badge (Essence_ClassConstant { is_primitive, ... }) =
-        if is_primitive then "Primitive Class Constant" else "Defined Class Constant"
-    | essence_category_badge (Essence_ClassFunctionOp { is_primitive, arity, ... }) =
-        (if is_primitive then "Primitive " else "Defined ") ^ Int.toString arity ^ "-ary Class Operator"
-    | essence_category_badge (Essence_Binder _) =
-        "Variable-Binding Operator (Binder)"
-    | essence_category_badge (Essence_Conditional { kind = Cond_DependentIf, ... }) =
-        "Dependent Conditional Functional Symbol"
-    | essence_category_badge (Essence_Conditional _) =
-        "Conditional Functional Symbol"
-    | essence_category_badge (Essence_SortOrType { is_semantic_object, ... }) =
-        if is_semantic_object then "Semantic Sort / Conglomerate Type" else "Syntactic Expression Sort"
-    | essence_category_badge (Essence_ReflectionOp _) =
-        "Metatheoretic Reflection / Coding Operator"
-    | essence_category_badge (Essence_HygieneOp _) =
-        "Type-Qualified Syntactic Hygiene Operator (+1 Metatheory)"
-    | essence_category_badge (Essence_DerivabilityTurnstile _) =
-        "Formal Derivability / Typing Judgment Turnstile"
-    | essence_category_badge (Essence_StructuralDelimiter _) =
-        "Paired Structural Delimiter"
-    | essence_category_badge (Essence_SchematicVariable { var_sort }) =
-        "Schematic Variable (" ^ variable_sort_noun var_sort ^ ")"
+  (* Derive signature string and ontological category purely from `'Type SymbolRole` *)
+  fun derive_signature (ty_str : 'Type -> string) (role : 'Type SymbolRole) : string =
+    case role of
+        Role_TypeFormer { represented_type, ... } =>
+          ty_str represented_type ^ " : Type"
+      | Role_Operator { arg_types = [], result_type, ... } =>
+          ty_str result_type
+      | Role_Operator { arg_types, result_type, ... } =>
+          String.concatWith " * " (List.map ty_str arg_types) ^ " -> " ^ ty_str result_type
+      | Role_Binder { bound_var_type, body_type, result_type, ... } =>
+          "(Variable : " ^ ty_str bound_var_type ^ ") * " ^ ty_str body_type ^ " -> " ^ ty_str result_type
+      | Role_Turnstile { context_type, claim_type, ... } =>
+          ty_str context_type ^ " * " ^ ty_str claim_type ^ " -> Stmt"
+      | Role_PairedDelimiter { role_summary, ... } =>
+          role_summary
+      | Role_VariableToken { var_type } =>
+          ty_str var_type
 
-  fun essence_ast_constructor (Essence_LogicalConnective { ast_constructor, ... }) = ast_constructor
-    | essence_ast_constructor (Essence_PredicateSymbol { ast_constructor, ... })   = ast_constructor
-    | essence_ast_constructor (Essence_ClassConstant { ast_constructor, ... })     = ast_constructor
-    | essence_ast_constructor (Essence_ClassFunctionOp { ast_constructor, ... })   = ast_constructor
-    | essence_ast_constructor (Essence_Binder { ast_constructor, ... })            = ast_constructor
-    | essence_ast_constructor (Essence_Conditional { ast_constructor, ... })       = ast_constructor
-    | essence_ast_constructor (Essence_SortOrType { ast_constructor, ... })        = ast_constructor
-    | essence_ast_constructor (Essence_ReflectionOp { ast_constructor, ... })      = ast_constructor
-    | essence_ast_constructor (Essence_HygieneOp { ast_constructor, ... })         = ast_constructor
-    | essence_ast_constructor (Essence_DerivabilityTurnstile { ast_constructor, ... }) = ast_constructor
-    | essence_ast_constructor (Essence_StructuralDelimiter _)                      = "DelimiterToken"
-    | essence_ast_constructor (Essence_SchematicVariable { var_sort })             =
-        "Var(" ^ variable_sort_signature var_sort ^ ")"
+  fun derive_category_badge (role : TypeExpr SymbolRole) : string =
+    case role of
+        Role_TypeFormer { represented_type, ... } =>
+          if is_semantic_object_type represented_type then
+            "Semantic Sort / Conglomerate Type"
+          else
+            "Syntactic Expression Sort"
+      | Role_Operator { is_primitive, arg_types, result_type, metalevel, ... } =>
+          let
+            val prim_pref = if is_primitive then "Primitive " else "Defined "
+            val arity = List.length arg_types
+            val ml_suff =
+              case metalevel of
+                  Metalevel0_ObjectFormula => ""
+                | Metalevel1_SideCondition => " (+1 Metatheory)"
+          in
+            if arity = 0 then
+              prim_pref ^ "0-ary Constant (" ^ type_to_string result_type ^ ")" ^ ml_suff
+            else if result_type = ty_Bool orelse result_type = ty_Fm then
+              if List.all (fn t => t = ty_Bool orelse t = ty_Fm) arg_types then
+                prim_pref ^ Int.toString arity ^ "-ary Logical Connective" ^ ml_suff
+              else
+                prim_pref ^ Int.toString arity ^ "-ary Predicate Symbol" ^ ml_suff
+            else
+              prim_pref ^ Int.toString arity ^ "-ary Functional Operator" ^ ml_suff
+          end
+      | Role_Binder { is_primitive, ... } =>
+          (if is_primitive then "Primitive " else "Defined ") ^ "Variable-Binding Operator (Binder)"
+      | Role_Turnstile _ =>
+          "Formal Derivability / Typing Judgment Turnstile"
+      | Role_PairedDelimiter _ =>
+          "Paired Structural Delimiter"
+      | Role_VariableToken { var_type } =>
+          "Schematic Variable (" ^ variable_noun_for_type var_type ^ ")"
+
+  fun role_ast_constructor (Role_TypeFormer { ast_constructor, ... }) = ast_constructor
+    | role_ast_constructor (Role_Operator { ast_constructor, ... })   = ast_constructor
+    | role_ast_constructor (Role_Binder { ast_constructor, ... })     = ast_constructor
+    | role_ast_constructor (Role_Turnstile { ast_constructor, ... })  = ast_constructor
+    | role_ast_constructor (Role_PairedDelimiter _)                   = "DelimiterToken"
+    | role_ast_constructor (Role_VariableToken { var_type })          = "Var"
+
+  (* ----------------------------------------------------------------------- *)
+  (* 6. Code / Instance Generation for Type-Indexed Operator Families        *)
+  (*    Instead of hardcoding `Fm.IFV`, `Ctx.IFV`, `ClassTerm.IFV`, etc. by  *)
+  (*    hand, we define a polymorphic `TypeIndexedFamily` once and generate  *)
+  (*    both the `SymbolDef` records AND the SML wrapper declarations for    *)
+  (*    whichever types are actually in use!                                 *)
+  (* ----------------------------------------------------------------------- *)
+  type 'Type TypeIndexedFamily = {
+    base_name          : string,
+    is_primitive       : bool,
+    metalevel          : Metalevel,
+    variant            : SystemVariant,
+    page_slug_prefix   : string,
+    ast_ctor_template  : string -> string,
+    signature_builder  : 'Type -> ('Type list * 'Type),
+    title_builder      : string -> string,
+    definition_builder : string -> string,
+    canonical_entries  : (string * string) list
+  }
+
+  (* Instantiate a polymorphic TypeIndexedFamily over the list of types actually used *)
+  fun instantiate_family_for_used_types
+        (qual_fn : 'Type -> string)
+        (fam : 'Type TypeIndexedFamily)
+        (used_types : 'Type list) : 'Type SymbolDef list =
+    List.map (fn ty =>
+      let
+        val q = qual_fn ty
+        val q_low = String.map Char.toLower q
+        val full_name = q ^ "." ^ #base_name fam
+        val (arg_tys, res_ty) = (#signature_builder fam) ty
+      in
+        {
+          sym_id = q_low ^ "_" ^ String.map Char.toLower (#base_name fam),
+          notation = {
+            unicode = full_name,
+            latex   = "\\mathsf{" ^ q ^ "." ^ #base_name fam ^ "}",
+            ansii   = full_name
+          },
+          fixity = Fixity_FunctionalApp,
+          role = Role_Operator {
+            is_primitive    = #is_primitive fam,
+            arg_types       = arg_tys,
+            result_type     = res_ty,
+            metalevel       = #metalevel fam,
+            ast_constructor = (#ast_ctor_template fam) q
+          },
+          variant = #variant fam,
+          page_target = DedicatedPersonalPage ("symbols/" ^ #page_slug_prefix fam ^ "-" ^ q_low ^ ".html"),
+          short_title = (#title_builder fam) q,
+          formal_or_nl_def = (#definition_builder fam) q,
+          canonical_entries = #canonical_entries fam
+        }
+      end) used_types
+
+  (* Generate executable SML code declarations for the specialized instances
+     of a TypeIndexedFamily over the types actually in use *)
+  fun generate_sml_code_for_used_types
+        (qual_fn : 'Type -> string)
+        (ty_str  : 'Type -> string)
+        (fam : 'Type TypeIndexedFamily)
+        (used_types : 'Type list) : string =
+    let
+      fun gen_one ty =
+        let
+          val q = qual_fn ty
+          val (arg_tys, res_ty) = (#signature_builder fam) ty
+          val ctor = (#ast_ctor_template fam) q
+          val params =
+            List.tabulate (List.length arg_tys, fn i => "a" ^ Int.toString (i + 1))
+          val param_tuple =
+            case params of
+                [single] => single
+              | _ => "(" ^ String.concatWith ", " params ^ ")"
+          val sig_comment =
+            String.concatWith " * " (List.map ty_str arg_tys) ^ " -> " ^ ty_str res_ty
+        in
+          "(* Auto-generated instance for used type " ^ q ^ " (" ^ sig_comment ^ ") *)\n" ^
+          "fun " ^ q ^ "_" ^ #base_name fam ^ " " ^ param_tuple ^ " = " ^ ctor ^ " " ^ param_tuple ^ ";\n"
+        end
+    in
+      String.concat (List.map gen_one used_types)
+    end
+
+  (* Example polymorphic family definitions: IFV, FFI, and Enc *)
+  val family_IFV : TypeExpr TypeIndexedFamily = {
+    base_name = "IFV",
+    is_primitive = true,
+    metalevel = Metalevel1_SideCondition,
+    variant = SharedMKTD,
+    page_slug_prefix = "ifv",
+    ast_ctor_template = (fn q => if q = "Ctx" then "TpCtxIFV" else "TpIFV"),
+    signature_builder = (fn target_ty => ([ty_Variable, target_ty], ty_Bool)),
+    title_builder = (fn q => "Type-Qualified Is-Free-Variable Predicate (" ^ q ^ ".IFV)"),
+    definition_builder = (fn q =>
+      "Binary syntactic hygiene predicate " ^ q ^ ".IFV(v, expr) at Metalevel 1 asserting that variable v occurs free in a syntactic object of sort " ^ q ^ "."),
+    canonical_entries = [("DefClassConditional", "Entry 3.22"), ("DefMetaGeneralisation", "Entry 4.02")]
+  }
+
+  val family_FFI : TypeExpr TypeIndexedFamily = {
+    base_name = "FFI",
+    is_primitive = true,
+    metalevel = Metalevel1_SideCondition,
+    variant = SharedMKTD,
+    page_slug_prefix = "ffi",
+    ast_ctor_template = (fn _ => "TpFFI"),
+    signature_builder = (fn target_ty => ([TE_Expression (TE_PolyParam "X"), ty_Variable, target_ty], ty_Bool)),
+    title_builder = (fn q => "Type-Qualified Free-For-Instantiation Predicate (" ^ q ^ ".FFI)"),
+    definition_builder = (fn q =>
+      "Ternary syntactic hygiene predicate " ^ q ^ ".FFI((t:X.Expression), x, target) qualified by its 3rd argument sort (" ^ q ^ ")."),
+    canonical_entries = [("RulForallInstantiation", "Entry 2.01"), ("AxmMetaClassComprehension", "Entry 4.03")]
+  }
+
+  (* The types actually used with IFV and FFI in the kernel *)
+  val used_hygiene_types : TypeExpr list = [
+    ty_Fm,        (* Fm = Bool.Expression *)
+    ty_Ctx,       (* Ctx *)
+    ty_ClassTerm  (* Class.Expression *)
+  ]
 
   (* ----------------------------------------------------------------------- *)
   (* 7. Executable Factbook & Epistemic Invariant Checkers                   *)
   (* ----------------------------------------------------------------------- *)
-
-  (* Fact 1: Semantic objects (Class, Bool, Type) cannot be free or bound. *)
-  fun check_fact1_semantic_sort_not_variable (sym : SymbolDef) : bool =
+  fun check_fact1_semantic_sort_not_variable (sym : TypeExpr SymbolDef) : bool =
     let
       val d = #formal_or_nl_def sym ^ " " ^ #short_title sym
     in
@@ -394,15 +517,14 @@ struct
       andalso not (String.isSubstring "Bound or free Class" d)
     end
 
-  (* Directive 17: Class comprehension {x | phi(x)} MUST bind a Class variable (never Set). *)
-  fun check_comprehension_binds_class (sym : SymbolDef) : bool =
-    case #essence sym of
-        Essence_Binder { kind = Binder_ClassComprehension, bound_var_sort, ... } =>
-          bound_var_sort = VarSort_Class
-      | _ => true
+  fun check_comprehension_binds_class (sym : TypeExpr SymbolDef) : bool =
+    if #sym_id sym = "kappa_comprehension" then
+      case #role sym of
+          Role_Binder { bound_var_type, ... } => bound_var_type = ty_Class
+        | _ => false
+    else true
 
-  (* Set Theory Rule #21: In ANSII mode, membership " in " and " notin " must have surrounding spaces. *)
-  fun check_ansii_in_whitespace (sym : SymbolDef) : bool =
+  fun check_ansii_in_whitespace (sym : TypeExpr SymbolDef) : bool =
     let
       val a = #ansii (#notation sym)
     in
@@ -411,8 +533,7 @@ struct
       else true
     end
 
-  (* Fact 6: Distinct symbols must have distinct personal pages, except DualSymbolPage and AlphabetVariablePage. *)
-  fun check_fact6_distinct_personal_pages (syms : SymbolDef list) : (bool * string list) =
+  fun check_fact6_distinct_personal_pages (syms : TypeExpr SymbolDef list) : (bool * string list) =
     let
       fun loop [] _ errs = (List.null errs, List.rev errs)
         | loop (s :: rest) seen errs =
@@ -428,34 +549,13 @@ struct
       loop syms [] []
     end
 
-  (* Fact 8: Hygiene operators must be type-qualified (Fm.IFV, Ctx.IFV, Fm.FFI, etc.) and at Metalevel 1. *)
-  fun check_fact8_hygiene_qualification (sym : SymbolDef) : bool =
-    case #essence sym of
-        Essence_HygieneOp { kind, metalevel, ... } =>
-          metalevel = Metalevel1_SideCondition andalso
-          (case kind of
-               Hygiene_IFV Qual_Generic => false
-             | Hygiene_FFI Qual_Generic => false
-             | _ => true)
-      | _ => true
-
-  fun verify_all_invariants (syms : SymbolDef list) : {
-    passed : bool,
-    total_symbols : int,
-    fact1_ok : bool,
-    comprehension_ok : bool,
-    ansii_in_ok : bool,
-    fact6_ok : bool,
-    fact8_ok : bool,
-    errors : string list
-  } =
+  fun verify_all_invariants (syms : TypeExpr SymbolDef list) =
     let
       val f1 = List.all check_fact1_semantic_sort_not_variable syms
       val comp = List.all check_comprehension_binds_class syms
       val ans = List.all check_ansii_in_whitespace syms
       val (f6, f6_errs) = check_fact6_distinct_personal_pages syms
-      val f8 = List.all check_fact8_hygiene_qualification syms
-      val all_ok = f1 andalso comp andalso ans andalso f6 andalso f8
+      val all_ok = f1 andalso comp andalso ans andalso f6
     in
       {
         passed = all_ok,
@@ -464,13 +564,12 @@ struct
         comprehension_ok = comp,
         ansii_in_ok = ans,
         fact6_ok = f6,
-        fact8_ok = f8,
         errors = f6_errs
       }
     end
 
   (* ----------------------------------------------------------------------- *)
-  (* 8. Multi-Format Generators Driven Purely by the SymbolDef Datatype      *)
+  (* 8. Multi-Format Generators Driven Purely by `'Type SymbolDef`           *)
   (* ----------------------------------------------------------------------- *)
   fun html_escape s =
     let
@@ -495,44 +594,47 @@ struct
       String.translate esc s
     end
 
-  fun render_symbol_plain_text (idx : int, s : SymbolDef) : string =
+  fun render_symbol_plain_text (idx : int, s : TypeExpr SymbolDef) : string =
     let
       val { unicode, latex, ansii } = #notation s
       val href = page_href (#page_target s)
-      val cat = essence_category_badge (#essence s)
-      val ctor = essence_ast_constructor (#essence s)
+      val cat = derive_category_badge (#role s)
+      val ctor = role_ast_constructor (#role s)
+      val sig_str = derive_signature type_to_string (#role s)
     in
       "[" ^ Int.toString idx ^ "] " ^ unicode ^
       "  (ANSII: \"" ^ ansii ^ "\" | LaTeX: " ^ latex ^ ")\n" ^
       "  ID & Variant:    " ^ #sym_id s ^ " [" ^ variant_to_string (#variant s) ^ "]\n" ^
-      "  Essence:         " ^ cat ^ " (AST: " ^ ctor ^ ")\n" ^
-      "  Signature:       " ^ #signature_str s ^ "\n" ^
+      "  Derived Role:    " ^ cat ^ " (AST: " ^ ctor ^ ")\n" ^
+      "  Signature:       " ^ sig_str ^ "\n" ^
       "  Personal Page:   " ^ href ^ " -- " ^ #short_title s ^ "\n" ^
       "  Definition:      " ^ #formal_or_nl_def s ^ "\n\n"
     end
 
-  fun render_symbol_markdown (idx : int, s : SymbolDef) : string =
+  fun render_symbol_markdown (idx : int, s : TypeExpr SymbolDef) : string =
     let
       val { unicode, latex, ansii } = #notation s
       val href = page_href (#page_target s)
-      val cat = essence_category_badge (#essence s)
-      val ctor = essence_ast_constructor (#essence s)
+      val cat = derive_category_badge (#role s)
+      val ctor = role_ast_constructor (#role s)
+      val sig_str = derive_signature type_to_string (#role s)
     in
       "### " ^ Int.toString idx ^ ". `" ^ unicode ^ "` \226\128\148 " ^ #short_title s ^ "\n" ^
       "- **Symbol ID**: `" ^ #sym_id s ^ "` (" ^ variant_to_string (#variant s) ^ ")\n" ^
       "- **Notations**: Unicode `" ^ unicode ^ "` | LaTeX `$" ^ latex ^ "$` | ANSII `\"" ^ ansii ^ "\"`\n" ^
-      "- **Ontological Essence**: " ^ cat ^ " (`" ^ ctor ^ "`)\n" ^
-      "- **Signature**: `" ^ #signature_str s ^ "`\n" ^
+      "- **Derived Role**: " ^ cat ^ " (`" ^ ctor ^ "`)\n" ^
+      "- **Signature**: `" ^ sig_str ^ "`\n" ^
       "- **Reference Page**: [" ^ href ^ "](" ^ href ^ ")\n" ^
       "- **Definition**: " ^ #formal_or_nl_def s ^ "\n\n"
     end
 
-  fun render_symbol_html_row (idx : int, s : SymbolDef) : string =
+  fun render_symbol_html_row (idx : int, s : TypeExpr SymbolDef) : string =
     let
       val { unicode, latex, ansii } = #notation s
       val href = page_href (#page_target s)
-      val cat = essence_category_badge (#essence s)
-      val ctor = essence_ast_constructor (#essence s)
+      val cat = derive_category_badge (#role s)
+      val ctor = role_ast_constructor (#role s)
+      val sig_str = derive_signature type_to_string (#role s)
     in
       "      <tr id=\"sym-" ^ html_escape (#sym_id s) ^ "\" class=\"external-row\">\n" ^
       "        <td class=\"external-num\"><a href=\"" ^ html_escape href ^ "\" class=\"num-anchor\">" ^ Int.toString idx ^ "</a></td>\n" ^
@@ -542,8 +644,8 @@ struct
       "              <tr class=\"row-unicode\"><th class=\"field-name\">Symbol (Unicode)</th><td class=\"field-value formula-cell\"><a href=\"" ^ html_escape href ^ "\" class=\"sym-link\">" ^ html_escape unicode ^ "</a></td></tr>\n" ^
       "              <tr class=\"row-latex\"><th class=\"field-name\">Symbol (LaTeX)</th><td class=\"field-value formula-cell\">\\(\\href{" ^ html_escape href ^ "}{" ^ latex ^ "}\\) <code>" ^ html_escape latex ^ "</code></td></tr>\n" ^
       "              <tr class=\"row-ansii\"><th class=\"field-name\">Symbol (ANSII)</th><td class=\"field-value formula-cell\"><code>" ^ html_escape ansii ^ "</code></td></tr>\n" ^
-      "              <tr><th class=\"field-name\">Ontological Essence</th><td class=\"field-value\"><span class=\"badge badge-def\">" ^ html_escape cat ^ "</span> <code>" ^ html_escape ctor ^ "</code></td></tr>\n" ^
-      "              <tr><th class=\"field-name\">Signature</th><td class=\"field-value\"><code>" ^ html_escape (#signature_str s) ^ "</code></td></tr>\n" ^
+      "              <tr><th class=\"field-name\">Derived Role</th><td class=\"field-value\"><span class=\"badge badge-def\">" ^ html_escape cat ^ "</span> <code>" ^ html_escape ctor ^ "</code></td></tr>\n" ^
+      "              <tr><th class=\"field-name\">Signature</th><td class=\"field-value\"><code>" ^ html_escape sig_str ^ "</code></td></tr>\n" ^
       "              <tr><th class=\"field-name\">Reference Page</th><td class=\"field-value\"><a href=\"" ^ html_escape href ^ "\" class=\"sym-link\">" ^ html_escape (#short_title s) ^ "</a> (<code>" ^ html_escape href ^ "</code>)</td></tr>\n" ^
       "              <tr><th class=\"field-name\">Definition</th><td class=\"field-value\">" ^ html_escape (#formal_or_nl_def s) ^ "</td></tr>\n" ^
       "            </tbody>\n" ^
@@ -552,12 +654,13 @@ struct
       "      </tr>\n"
     end
 
-  fun render_symbol_json (idx : int, s : SymbolDef) : string =
+  fun render_symbol_json (idx : int, s : TypeExpr SymbolDef) : string =
     let
       val { unicode, latex, ansii } = #notation s
       val href = page_href (#page_target s)
-      val cat = essence_category_badge (#essence s)
-      val ctor = essence_ast_constructor (#essence s)
+      val cat = derive_category_badge (#role s)
+      val ctor = role_ast_constructor (#role s)
+      val sig_str = derive_signature type_to_string (#role s)
     in
       "    {\n" ^
       "      \"index\": " ^ Int.toString idx ^ ",\n" ^
@@ -567,7 +670,7 @@ struct
       "      \"ansii\": \"" ^ json_escape ansii ^ "\",\n" ^
       "      \"category\": \"" ^ json_escape cat ^ "\",\n" ^
       "      \"ast_constructor\": \"" ^ json_escape ctor ^ "\",\n" ^
-      "      \"signature\": \"" ^ json_escape (#signature_str s) ^ "\",\n" ^
+      "      \"signature\": \"" ^ json_escape sig_str ^ "\",\n" ^
       "      \"page_href\": \"" ^ json_escape href ^ "\",\n" ^
       "      \"title\": \"" ^ json_escape (#short_title s) ^ "\",\n" ^
       "      \"definition\": \"" ^ json_escape (#formal_or_nl_def s) ^ "\"\n" ^
@@ -575,22 +678,22 @@ struct
     end
 
   (* ----------------------------------------------------------------------- *)
-  (* 9. Canonical Representative Catalog Using the Typed Datatypes           *)
+  (* 9. Canonical Catalog Combining Base Symbols + Auto-Generated Instances  *)
   (* ----------------------------------------------------------------------- *)
-  val canonical_symbols : SymbolDef list = [
+  val core_symbols : TypeExpr SymbolDef list = [
     {
       sym_id = "in",
       notation = { unicode = "\226\136\136", latex = "\\in", ansii = " in " },
       fixity = Fixity_InfixBinary 50,
-      essence = Essence_PredicateSymbol {
+      role = Role_Operator {
         is_primitive = true,
-        arity = 2,
-        domain_sort = "Class",
+        arg_types = [ty_Class, ty_Class],
+        result_type = ty_Bool,
+        metalevel = Metalevel0_ObjectFormula,
         ast_constructor = "HP (TpIn (x, Y))"
       },
       variant = SharedMKTD,
       page_target = DedicatedPersonalPage "symbols/in-pred.html",
-      signature_str = "Class * Class -> Bool | Class.Expression * Class.Expression -> Fm",
       short_title = "Primitive Class Membership Predicate",
       formal_or_nl_def = "Primitive binary membership relation of Morse-Kelley class theory (x is a member of class Y). Surrounded by mandatory spaces in ANSII mode (\" in \").",
       canonical_entries = [("RulClassComprehension", "Class Comprehension"), ("DefIsSet", "Sethood Definition")]
@@ -599,14 +702,13 @@ struct
       sym_id = "class_type",
       notation = { unicode = "Class", latex = "\\mathsf{Class}", ansii = "Class" },
       fixity = Fixity_Nullary,
-      essence = Essence_SortOrType {
-        is_semantic_object = true,
-        stored_sml_type = "Nonstored.t (expressions stored in Class_Expre)",
+      role = Role_TypeFormer {
+        represented_type = ty_Class,
+        off_by_one_note = "Nonstored.t in SML; expressions stored in Class_Expre",
         ast_constructor = "OpClass"
       },
       variant = SharedMKTD,
       page_target = DedicatedPersonalPage "symbols/class-type.html",
-      signature_str = "Type (= Class -> Bool, constant-true conglomerate predicate)",
       short_title = "Default Object Domain Type Class",
       formal_or_nl_def = "Semantic domain of all classes (both sets and proper classes). By Fact 1, Class is a semantic object and cannot be free or bound; by the Off-by-One rule, SML stores Class_Expre rather than Class.",
       canonical_entries = [("AxmDiscourseNonEmpty", "Non-Emptiness"), ("DefUniversalClass", "Universal Class V")]
@@ -615,109 +717,53 @@ struct
       sym_id = "kappa_comprehension",
       notation = { unicode = "{ x | \240\157\155\151 }", latex = "\\{ x \\mid \\varphi \\}", ansii = "{ x | phi }" },
       fixity = Fixity_EnclosingDelimiter { open_delim = "{", middle_delims = ["|"], close_delim = "}" },
-      essence = Essence_Binder {
-        kind = Binder_ClassComprehension,
-        bound_var_sort = VarSort_Class,
+      role = Role_Binder {
+        is_primitive = true,
+        bound_var_type = ty_Class,
+        body_type = ty_Fm,
+        result_type = ty_ClassTerm,
         ast_constructor = "HC (CpKappa (x, phi))"
       },
       variant = SharedMKTD,
       page_target = DualSymbolPage { page = "symbols/class-comprehension.html", pair_id = "{|}" },
-      signature_str = "(Variable : Class) * Fm -> Class.Expression",
       short_title = "Class Comprehension Binder",
       formal_or_nl_def = "Primitive class-forming binder {x : Class | phi(x)} (kappa-binder). Binds a class variable x : Class (never Set) ranging over all classes.",
       canonical_entries = [("RulClassComprehension", "Rule 3.01"), ("AxmMetaClassComprehension", "Schema 4.03")]
     },
     {
-      sym_id = "if_dep",
-      notation = { unicode = "if\225\181\136\226\130\145\226\130\153", latex = "\\mathsf{if}_{\\mathsf{dep}}", ansii = "if_dep" },
-      fixity = Fixity_FunctionalApp 3,
-      essence = Essence_Conditional {
-        kind = Cond_DependentIf,
-        ast_constructor = "CpIfDep (b, t1, t2)"
-      },
-      variant = SharedMKTD,
-      page_target = DedicatedPersonalPage "symbols/conditionals-if-dep.html",
-      signature_str = "Pi(b : Bool). T_e(b) * T_e(T) * T_e(F) -> [[T_e(b)]]",
-      short_title = "Dependent Conditional Branching Operator",
-      formal_or_nl_def = "Dependent conditional eliminating b : Bool into type family T_e : Bool -> Type (Entry 3.24 DefDependentConditional).",
-      canonical_entries = [("DefDependentConditional", "Entry 3.24")]
-    },
-    {
-      sym_id = "fm_ifv",
-      notation = { unicode = "Fm.IFV", latex = "\\mathsf{Fm.IFV}", ansii = "Fm.IFV" },
-      fixity = Fixity_FunctionalApp 2,
-      essence = Essence_HygieneOp {
-        kind = Hygiene_IFV Qual_Fm,
-        metalevel = Metalevel1_SideCondition,
-        ast_constructor = "TpIFV (x, psi)"
-      },
-      variant = SharedMKTD,
-      page_target = DedicatedPersonalPage "symbols/ifv-pred.html",
-      signature_str = "Variable * Fm -> Bool (+1 Metatheory)",
-      short_title = "Type-Qualified Formula Is-Free-Variable Predicate",
-      formal_or_nl_def = "Fact 8 binary syntactic hygiene predicate Fm.IFV(x, psi) at Metalevel 1 asserting that variable x occurs free in formula psi : Fm.",
-      canonical_entries = [("DefClassConditional", "Entry 3.22"), ("DefMetaGeneralisation", "Entry 4.02")]
-    },
-    {
-      sym_id = "fm_ffi",
-      notation = { unicode = "Fm.FFI", latex = "\\mathsf{Fm.FFI}", ansii = "Fm.FFI" },
-      fixity = Fixity_FunctionalApp 3,
-      essence = Essence_HygieneOp {
-        kind = Hygiene_FFI Qual_Fm,
-        metalevel = Metalevel1_SideCondition,
-        ast_constructor = "TpFFI (t, x, phi)"
-      },
-      variant = SharedMKTD,
-      page_target = DedicatedPersonalPage "symbols/ffi-pred.html",
-      signature_str = "X.Expression * Variable * Fm -> Bool (+1 Metatheory)",
-      short_title = "Type-Qualified Formula Free-For-Instantiation Predicate",
-      formal_or_nl_def = "Fact 8 ternary hygiene predicate Fm.FFI((t:X.Expression), x, phi) qualified by its 3rd argument (Fm), holding iff no free variable of t becomes bound when substituted for x in phi.",
-      canonical_entries = [("RulForallInstantiation", "Entry 2.01"), ("AxmMetaClassComprehension", "Entry 4.03")]
-    },
-    {
-      sym_id = "quotation_brackets",
-      notation = { unicode = "\226\128\185 ... \226\128\186", latex = "\\lsaquo \\dots \\rsaquo", ansii = "<| ... |>" },
-      fixity = Fixity_EnclosingDelimiter { open_delim = "\226\128\185", middle_delims = [], close_delim = "\226\128\186" },
-      essence = Essence_ReflectionOp {
-        kind = Refl_Quotation,
-        metalevel = Metalevel0_ObjectFormula,
-        ast_constructor = "EQuote"
-      },
-      variant = SharedMKTD,
-      page_target = DualSymbolPage { page = "symbols/quotation.html", pair_id = "<||>" },
-      signature_str = "A.Expression -> Class",
-      short_title = "Explicit Syntactic Quotation Brackets",
-      formal_or_nl_def = "Dual quotation delimiters encoding a finite syntactic expression e : A.Expression into its hereditary set code Enc_A(e) in Code_A.",
-      canonical_entries = [("ThmLoeb", "Entry 5.01"), ("ThmSecondIncompleteness", "Entry 5.02")]
-    },
-    {
       sym_id = "var_x_class",
       notation = { unicode = "x", latex = "x", ansii = "x" },
       fixity = Fixity_Nullary,
-      essence = Essence_SchematicVariable {
-        var_sort = VarSort_Class
+      role = Role_VariableToken {
+        var_type = ty_Class
       },
       variant = SharedMKTD,
       page_target = AlphabetVariablePage { page = "symbols/variables.html", alphabet_group = "Latin" },
-      signature_str = "x : Class",
       short_title = "Object-Language Class Variable x",
-      formal_or_nl_def = "Latin class variable ranging over semantic classes (Fact 2 Sort #3). Grouped on symbols/variables.html per Fact 6.",
+      formal_or_nl_def = "Latin variable whose sort ('class variable') is derived compositionally from its type parameter Class.",
       canonical_entries = [("DefEmptySet", "Binder x in {x | bot}")]
     },
     {
       sym_id = "var_phi_fm",
       notation = { unicode = "\240\157\155\151", latex = "\\boldsymbol{\\varphi}", ansii = "phi" },
       fixity = Fixity_Nullary,
-      essence = Essence_SchematicVariable {
-        var_sort = VarSort_Formula
+      role = Role_VariableToken {
+        var_type = ty_Fm
       },
       variant = SharedMKTD,
       page_target = AlphabetVariablePage { page = "symbols/formula-metavariables.html", alphabet_group = "Greek" },
-      signature_str = "phi : Fm (= Bool.Expression)",
-      short_title = "Greek Formula Metavariable phi",
-      formal_or_nl_def = "Greek metavariable ranging over syntactic formula expressions Fm = Bool.Expression (Fact 2 Sort #6). Grouped on symbols/formula-metavariables.html per Fact 6.",
+      short_title = "Greek Formula Variable phi",
+      formal_or_nl_def = "Greek variable whose sort ('formula variable') is derived compositionally from its type parameter Fm (= Bool.Expression).",
       canonical_entries = [("AxmPropWeakening", "Entry 1.01")]
     }
   ]
+
+  (* Auto-generated type-qualified IFV and FFI symbols for the types actually in use *)
+  val generated_hygiene_symbols : TypeExpr SymbolDef list =
+    instantiate_family_for_used_types type_qualifier_prefix family_IFV used_hygiene_types @
+    instantiate_family_for_used_types type_qualifier_prefix family_FFI [ty_Fm, ty_ClassTerm]
+
+  val canonical_symbols : TypeExpr SymbolDef list =
+    core_symbols @ generated_hygiene_symbols
 
 end;
