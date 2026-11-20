@@ -23,16 +23,29 @@ structure SymbolOntology =
 struct
 
   (* ----------------------------------------------------------------------- *)
-  (* 1. Foundational Systems & Theories (Fact 14)                            *)
+  (* 1. Strict Decoupled MKTD1 vs. MKTD2 Taxonomy (Fact 14)                  *)
+  (*    MKTD1 and MKTD2 are fundamentally different in their nature across   *)
+  (*    frameworks, systems/provers, and theories. Never merge them into a   *)
+  (*    synthetic "shared" variant.                                          *)
   (* ----------------------------------------------------------------------- *)
-  datatype SystemVariant =
-      MKTD1_SequentCalculus   (* MKTD1-framework / MKTD1-system / MKTD1-theory: Gamma |- phi *)
-    | MKTD2_DependentTypes    (* MKTD2-framework / MKTD2-system / MKTD2-theory: p : A *)
-    | SharedMKTD              (* Common to both MKTD1 and MKTD2 *)
+  datatype MKTDVariant =
+      MKTD1   (* MKTD1-framework / MKTD1-system (MKTD1-prover) / MKTD1-theory: Gamma |- phi *)
+    | MKTD2   (* MKTD2-framework / MKTD2-system (MKTD2-prover) / MKTD2-theory: p : A *)
 
-  fun variant_to_string MKTD1_SequentCalculus = "MKTD1-system (MKTD1-theory, MKTD1-framework)"
-    | variant_to_string MKTD2_DependentTypes  = "MKTD2-system (MKTD2-theory, MKTD2-framework)"
-    | variant_to_string SharedMKTD            = "MKTD1-system & MKTD2-system (Shared MKTD)"
+  fun framework_name MKTD1 = "MKTD1-framework"
+    | framework_name MKTD2 = "MKTD2-framework"
+
+  fun system_name MKTD1 = "MKTD1-system"
+    | system_name MKTD2 = "MKTD2-system"
+
+  fun prover_name MKTD1 = "MKTD1-prover"
+    | prover_name MKTD2 = "MKTD2-prover"
+
+  fun theory_name MKTD1 = "MKTD1-theory"
+    | theory_name MKTD2 = "MKTD2-theory"
+
+  fun variant_to_string v =
+    system_name v ^ " (" ^ theory_name v ^ ", " ^ framework_name v ^ ")"
 
   (* ----------------------------------------------------------------------- *)
   (* 2. Metalevels & Yellow Metalevel Badges (Fact 4)                        *)
@@ -318,7 +331,7 @@ struct
     notation          : SurfaceNotation,
     fixity            : Fixity,
     role              : 'Type SymbolRole,
-    variant           : SystemVariant,
+    variant           : MKTDVariant,
     page_target       : SymbolPageAllocation,
     short_title       : string,
     formal_or_nl_def  : string,
@@ -396,7 +409,7 @@ struct
     base_name          : string,
     is_primitive       : bool,
     metalevel          : Metalevel,
-    variant            : SystemVariant,
+    variant            : MKTDVariant,
     page_slug_prefix   : string,
     ast_ctor_template  : string -> string,
     signature_builder  : 'Type -> ('Type list * 'Type),
@@ -469,18 +482,18 @@ struct
       String.concat (List.map gen_one used_types)
     end
 
-  (* Example polymorphic family definitions: IFV, FFI, and Enc *)
+  (* Example polymorphic family definitions in MKTD1: IFV and FFI *)
   val family_IFV : TypeExpr TypeIndexedFamily = {
     base_name = "IFV",
     is_primitive = true,
     metalevel = Metalevel1_SideCondition,
-    variant = SharedMKTD,
+    variant = MKTD1,
     page_slug_prefix = "ifv",
     ast_ctor_template = (fn q => if q = "Ctx" then "TpCtxIFV" else "TpIFV"),
     signature_builder = (fn target_ty => ([ty_Variable, target_ty], ty_Bool)),
     title_builder = (fn q => "Type-Qualified Is-Free-Variable Predicate (" ^ q ^ ".IFV)"),
     definition_builder = (fn q =>
-      "Binary syntactic hygiene predicate " ^ q ^ ".IFV(v, expr) at Metalevel 1 asserting that variable v occurs free in a syntactic object of sort " ^ q ^ "."),
+      "Binary syntactic hygiene predicate " ^ q ^ ".IFV(v, expr) at Metalevel 1 in MKTD1-theory asserting that variable v occurs free in a syntactic object of sort " ^ q ^ "."),
     canonical_entries = [("DefClassConditional", "Entry 3.22"), ("DefMetaGeneralisation", "Entry 4.02")]
   }
 
@@ -488,13 +501,13 @@ struct
     base_name = "FFI",
     is_primitive = true,
     metalevel = Metalevel1_SideCondition,
-    variant = SharedMKTD,
+    variant = MKTD1,
     page_slug_prefix = "ffi",
     ast_ctor_template = (fn _ => "TpFFI"),
     signature_builder = (fn target_ty => ([TE_Expression (TE_PolyParam "X"), ty_Variable, target_ty], ty_Bool)),
     title_builder = (fn q => "Type-Qualified Free-For-Instantiation Predicate (" ^ q ^ ".FFI)"),
     definition_builder = (fn q =>
-      "Ternary syntactic hygiene predicate " ^ q ^ ".FFI((t:X.Expression), x, target) qualified by its 3rd argument sort (" ^ q ^ ")."),
+      "Ternary syntactic hygiene predicate " ^ q ^ ".FFI((t:X.Expression), x, target) in MKTD1-theory qualified by its 3rd argument sort (" ^ q ^ ")."),
     canonical_entries = [("RulForallInstantiation", "Entry 2.01"), ("AxmMetaClassComprehension", "Entry 4.03")]
   }
 
@@ -678,9 +691,9 @@ struct
     end
 
   (* ----------------------------------------------------------------------- *)
-  (* 9. Canonical Catalog Combining Base Symbols + Auto-Generated Instances  *)
+  (* 9. Strictly Decoupled MKTD1 and MKTD2 Symbol Catalogs                   *)
   (* ----------------------------------------------------------------------- *)
-  val core_symbols : TypeExpr SymbolDef list = [
+  val mktd1_core_symbols : TypeExpr SymbolDef list = [
     {
       sym_id = "in",
       notation = { unicode = "\226\136\136", latex = "\\in", ansii = " in " },
@@ -692,10 +705,10 @@ struct
         metalevel = Metalevel0_ObjectFormula,
         ast_constructor = "HP (TpIn (x, Y))"
       },
-      variant = SharedMKTD,
+      variant = MKTD1,
       page_target = DedicatedPersonalPage "symbols/in-pred.html",
-      short_title = "Primitive Class Membership Predicate",
-      formal_or_nl_def = "Primitive binary membership relation of Morse-Kelley class theory (x is a member of class Y). Surrounded by mandatory spaces in ANSII mode (\" in \").",
+      short_title = "Primitive Class Membership Predicate (MKTD1-theory)",
+      formal_or_nl_def = "Primitive binary membership relation of MKTD1-theory (x is a member of class Y). Surrounded by mandatory spaces in ANSII mode (\" in \").",
       canonical_entries = [("RulClassComprehension", "Class Comprehension"), ("DefIsSet", "Sethood Definition")]
     },
     {
@@ -707,10 +720,10 @@ struct
         off_by_one_note = "Nonstored.t in SML; expressions stored in Class_Expre",
         ast_constructor = "OpClass"
       },
-      variant = SharedMKTD,
+      variant = MKTD1,
       page_target = DedicatedPersonalPage "symbols/class-type.html",
-      short_title = "Default Object Domain Type Class",
-      formal_or_nl_def = "Semantic domain of all classes (both sets and proper classes). By Fact 1, Class is a semantic object and cannot be free or bound; by the Off-by-One rule, SML stores Class_Expre rather than Class.",
+      short_title = "Default Object Domain Type Class (MKTD1-theory)",
+      formal_or_nl_def = "Semantic domain of all classes (both sets and proper classes) in MKTD1-theory. By Fact 1, Class is a semantic object and cannot be free or bound; by the Off-by-One rule, SML stores Class_Expre rather than Class.",
       canonical_entries = [("AxmDiscourseNonEmpty", "Non-Emptiness"), ("DefUniversalClass", "Universal Class V")]
     },
     {
@@ -724,10 +737,10 @@ struct
         result_type = ty_ClassTerm,
         ast_constructor = "HC (CpKappa (x, phi))"
       },
-      variant = SharedMKTD,
+      variant = MKTD1,
       page_target = DualSymbolPage { page = "symbols/class-comprehension.html", pair_id = "{|}" },
-      short_title = "Class Comprehension Binder",
-      formal_or_nl_def = "Primitive class-forming binder {x : Class | phi(x)} (kappa-binder). Binds a class variable x : Class (never Set) ranging over all classes.",
+      short_title = "Class Comprehension Binder (MKTD1-theory)",
+      formal_or_nl_def = "Primitive class-forming binder {x : Class | phi(x)} (kappa-binder) in MKTD1-theory. Binds a class variable x : Class (never Set) ranging over all classes.",
       canonical_entries = [("RulClassComprehension", "Rule 3.01"), ("AxmMetaClassComprehension", "Schema 4.03")]
     },
     {
@@ -737,7 +750,7 @@ struct
       role = Role_VariableToken {
         var_type = ty_Class
       },
-      variant = SharedMKTD,
+      variant = MKTD1,
       page_target = AlphabetVariablePage { page = "symbols/variables.html", alphabet_group = "Latin" },
       short_title = "Object-Language Class Variable x",
       formal_or_nl_def = "Latin variable whose sort ('class variable') is derived compositionally from its type parameter Class.",
@@ -750,7 +763,7 @@ struct
       role = Role_VariableToken {
         var_type = ty_Fm
       },
-      variant = SharedMKTD,
+      variant = MKTD1,
       page_target = AlphabetVariablePage { page = "symbols/formula-metavariables.html", alphabet_group = "Greek" },
       short_title = "Greek Formula Variable phi",
       formal_or_nl_def = "Greek variable whose sort ('formula variable') is derived compositionally from its type parameter Fm (= Bool.Expression).",
@@ -758,12 +771,53 @@ struct
     }
   ]
 
-  (* Auto-generated type-qualified IFV and FFI symbols for the types actually in use *)
+  (* Decoupled MKTD2-system (Constructive Dependent Type Theory / Formulas-as-Types) catalog *)
+  val mktd2_core_symbols : TypeExpr SymbolDef list = [
+    {
+      sym_id = "mktd2_in_type",
+      notation = { unicode = "\226\136\136", latex = "\\in", ansii = " in " },
+      fixity = Fixity_InfixBinary 50,
+      role = Role_Operator {
+        is_primitive = true,
+        arg_types = [ty_Class, ty_Class],
+        result_type = ty_Type,
+        metalevel = Metalevel0_ObjectFormula,
+        ast_constructor = "NBGCompiler.TIn (x, Y)"
+      },
+      variant = MKTD2,
+      page_target = DedicatedPersonalPage "symbols/in-pred.html",
+      short_title = "Membership Proposition-as-Type Former (MKTD2-theory)",
+      formal_or_nl_def = "In MKTD2-theory (Formulas-as-Types), (x in Y) is a Type inhabited by constructive proof terms witnessing membership.",
+      canonical_entries = [("nbg_library.html", "MKTD2-system Library")]
+    },
+    {
+      sym_id = "mktd2_pi_binder",
+      notation = { unicode = "\206\160", latex = "\\Pi", ansii = "Pi" },
+      fixity = Fixity_BinderScope,
+      role = Role_Binder {
+        is_primitive = true,
+        bound_var_type = ty_Class,
+        body_type = ty_Type,
+        result_type = ty_Type,
+        ast_constructor = "NBGCompiler.TPi (x, A, B)"
+      },
+      variant = MKTD2,
+      page_target = DedicatedPersonalPage "symbols/pi-binder.html",
+      short_title = "Dependent Product Type Former Pi (MKTD2-theory)",
+      formal_or_nl_def = "Primitive dependent product binder Pi(x : A), B(x) in MKTD2-theory, inhabited by constructive lambda abstractions Lam(x, body).",
+      canonical_entries = [("nbg_library.html", "MKTD2-system Library")]
+    }
+  ]
+
+  (* Auto-generated type-qualified IFV and FFI symbols for the types actually in use in MKTD1 *)
   val generated_hygiene_symbols : TypeExpr SymbolDef list =
     instantiate_family_for_used_types type_qualifier_prefix family_IFV used_hygiene_types @
     instantiate_family_for_used_types type_qualifier_prefix family_FFI [ty_Fm, ty_ClassTerm]
 
+  val mktd1_symbols : TypeExpr SymbolDef list =
+    mktd1_core_symbols @ generated_hygiene_symbols
+
   val canonical_symbols : TypeExpr SymbolDef list =
-    core_symbols @ generated_hygiene_symbols
+    mktd1_symbols
 
 end;

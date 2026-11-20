@@ -17,13 +17,25 @@ fun assert_true (label : string, cond : bool) =
 
 val _ =
   let
-    val report = verify_all_invariants canonical_symbols
+    val report_mktd1 = verify_all_invariants mktd1_symbols
+    val report_mktd2 = verify_all_invariants mktd2_core_symbols
 
-    val _ = assert_true ("All Factbook invariants pass on canonical_symbols (core + generated)", #passed report)
-    val _ = assert_true ("Fact 1 (no Free/Bound Class category error)", #fact1_ok report)
-    val _ = assert_true ("Directive 17 (class comprehension binds Class variable)", #comprehension_ok report)
-    val _ = assert_true ("Set Theory Rule #21 (ANSII \" in \" has surrounding spaces)", #ansii_in_ok report)
-    val _ = assert_true ("Fact 6 (personal symbol page uniqueness across core + generated instances)", #fact6_ok report)
+    val _ = assert_true ("All Factbook invariants pass on decoupled mktd1_symbols", #passed report_mktd1)
+    val _ = assert_true ("All Factbook invariants pass on decoupled mktd2_core_symbols", #passed report_mktd2)
+    val _ = assert_true ("Fact 14: MKTD1 taxonomy names are exact",
+                         framework_name MKTD1 = "MKTD1-framework" andalso
+                         system_name MKTD1 = "MKTD1-system" andalso
+                         prover_name MKTD1 = "MKTD1-prover" andalso
+                         theory_name MKTD1 = "MKTD1-theory")
+    val _ = assert_true ("Fact 14: MKTD2 taxonomy names are exact",
+                         framework_name MKTD2 = "MKTD2-framework" andalso
+                         system_name MKTD2 = "MKTD2-system" andalso
+                         prover_name MKTD2 = "MKTD2-prover" andalso
+                         theory_name MKTD2 = "MKTD2-theory")
+    val _ = assert_true ("Fact 1 (no Free/Bound Class category error)", #fact1_ok report_mktd1)
+    val _ = assert_true ("Directive 17 (class comprehension binds Class variable)", #comprehension_ok report_mktd1)
+    val _ = assert_true ("Set Theory Rule #21 (ANSII \" in \" has surrounding spaces)", #ansii_in_ok report_mktd1)
+    val _ = assert_true ("Fact 6 (personal symbol page uniqueness across core + generated instances)", #fact6_ok report_mktd1)
 
     (* Compositional TypeExpr & Variable sort derivation (zero hardcoded variable-sort enums!) *)
     val _ = assert_true ("Fm is compositionally TE_Expression (TE_Prim PT_Bool)",

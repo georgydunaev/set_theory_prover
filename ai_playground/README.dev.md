@@ -15,7 +15,9 @@ See `/botworkspace/AGENTS.md`, `/botworkspace/FACTBOOK.md`, and `/hostramdisk/se
 3. **A Binder of a Variable Is Not an Occurrence (`Fact 3`)**:
    - `datatype VariableOccurrence = BoundVarOccurrence | FreeVarOccurrence` represents actual usage occurrences of a variable inside an expression.
    - `datatype VariablePositionKind = VarPos_Binder | VarPos_Occurrence of VariableOccurrence` keeps the binder at a binding site (`VarPos_Binder`) distinct from usage occurrences, while capturing why a binder works in the opposite way from a free occurrence: renaming a binder together with the bound occurrences in its scope to a fresh variable (`alpha_rename_scoped_binder`) preserves the exact meaning of the expression.
-4. **Code & Symbol Generation for Types Actually in Use**:
+4. **Strict Decoupling of `MKTD1` and `MKTD2` (`Fact 14`)**:
+   - `datatype MKTDVariant = MKTD1 | MKTD2` has only the two foundational variants—never a synthetic `"SharedMKTD"` constructor—because `MKTD1` (`MKTD1-framework`, `MKTD1-system` / `MKTD1-prover`, `MKTD1-theory`: axiomatic sequent calculus where `∈` returns `Bool`/`Fm`) and `MKTD2` (`MKTD2-framework`, `MKTD2-system` / `MKTD2-prover`, `MKTD2-theory`: constructive dependent type theory where `∈` is a `Type` former `Class * Class -> Type`) are fundamentally different in their nature and keep separate symbol catalogs (`mktd1_symbols` and `mktd2_core_symbols`).
+5. **Code & Symbol Generation for Types Actually in Use**:
    - Type-indexed operator families (`IFV`, `FFI`, `FV`, `Enc`, `Dec`) are defined once as `'Type TypeIndexedFamily` and instantiated over `used_hygiene_types = [ty_Fm, ty_Ctx, ty_ClassTerm]` via `instantiate_family_for_used_types` and `generate_sml_code_for_used_types`.
 
 ## Verification Command
