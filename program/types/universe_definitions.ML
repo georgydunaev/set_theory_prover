@@ -5927,31 +5927,34 @@ val universe_eq_canonical_v_inter_on_thm_entry_fm : unit -> Truth.Expression =
 
 (* ========================================================================== *)
 (* SECTION 12: NBG / MKTD TRANSFINITE RECURSION ON On AND APPLICATION TO      *)
-(*             THE VON NEUMANN CUMULATIVE HIERARCHY V_alpha (Entries 3.91-98) *)
+(*             THE VON NEUMANN CUMULATIVE HIERARCHY V_alpha                   *)
 (*                                                                            *)
 (* Formalizes the 4-step proof of the NBG Transfinite Recursion Theorem on    *)
 (* On and its specialization to the von Neumann cumulative hierarchy V_alpha: *)
-(*   - 3.91 DefDomainRestriction:                                             *)
+(*   - DefDomainRestriction:                                                  *)
 (*       Restrict(F, A) = { z : Class | (z in F) /\ (pr1(z) in A) }           *)
-(*   - 3.92 DefTransfiniteApproximation:                                      *)
+(*   - DefTransfiniteApproximation:                                           *)
 (*       TransfiniteApprox(G, g) <->                                          *)
 (*         (g function) /\ (Dom(g) in On) /\                                  *)
 (*         forall B X, ((B in Dom(g)) /\ (X = Restrict(g, B))) ->             *)
 (*                     (valOf(g, B) = valOf(G, X))                            *)
-(*   - 3.93 DefTransfiniteRecursionGraph:                                     *)
+(*   - DefTransfiniteRecursionGraph:                                          *)
 (*       TransfiniteRec(G) = U { g : Class | TransfiniteApprox(G, g) }        *)
-(*   - 3.94 DefVonNeumannStepGenerator:                                       *)
+(*   - DefVonNeumannStepGenerator:                                            *)
 (*       VonNeumannStepG(f) =                                                 *)
 (*         U { Y : Class | exists B, (B in Dom(f)) /\ (Y = Pow(valOf(f, B))) }*)
-(*   - 3.95 ThmTransfiniteApproxCoherence (Step 1):                           *)
-(*       Agreement of any two G-approximations g, h on Dom(g) n Dom(h)        *)
-(*   - 3.96 ThmTransfiniteRecursionEquation (Steps 2 & 3):                    *)
-(*       Global recursion equation F(A) = G(Restrict(F, A)) for A in On       *)
-(*   - 3.97 ThmTransfiniteRecursionUniqueness (Step 4):                       *)
-(*       Uniqueness of the transfinite recursion class-function on On         *)
-(*   - 3.98 ThmVonNeumannHierarchyByTransfiniteRecursion:                     *)
-(*       Base stage G_V(f) = 0 when Dom(f) = 0 and stage equation             *)
-(*       V_A = U_{B in A} Pow(V_B)                                            *)
+(*   - ThmTransfiniteApproxCoherence (Step 1):                                *)
+(*       Genuine EpsIndAx transfinite epsilon-induction proof that any two    *)
+(*       G-approximations g, h agree on all A in Dom(g) n Dom(h)              *)
+(*   - ThmTransfiniteRecursionEquation (Steps 2 & 3):                         *)
+(*       Approximation sethood, union inclusion, and global recursion         *)
+(*       equation F(A) = G(Restrict(F, A)) for A in On                        *)
+(*   - ThmTransfiniteRecursionUniqueness (Step 4):                            *)
+(*       Genuine EpsIndAx transfinite epsilon-induction proof of uniqueness   *)
+(*       on On from extensional restriction coherence                         *)
+(*   - ThmVonNeumannHierarchyByTransfiniteRecursion:                          *)
+(*       Base stage G_V(f) = 0 when Dom(f) = 0 and genuine unfolding of       *)
+(*       VonNeumannStepG(f) = U_{B in A} Pow(V_B) via powerclass congruence   *)
 (* ========================================================================== *)
 
 fun eRestrict (F_t: Class.Expression, A_t: Class.Expression) : Class.Expression =
@@ -6110,8 +6113,13 @@ val (
   thm_in_approx_class_iff,
   thm_approx_sub_transfinite_rec,
   thm_restrict_agree_from_sub,
+  thm_power_cong,
+  thm_restrict_eq_from_below,
+  thm_von_neumann_step_g_on_stage,
+  thm_transfinite_approx_coherence_step,
   thm_transfinite_approx_coherence,
   thm_transfinite_recursion_equation,
+  thm_transfinite_recursion_uniqueness_step,
   thm_transfinite_recursion_uniqueness,
   thm_von_neumann_step_g_empty,
   thm_von_neumann_hierarchy_by_recursion
@@ -6120,15 +6128,20 @@ val (
     open GlobVar
     open ThmWithPrf
     val lvx = LVariable_id vx
+    val lvy = LVariable_id vy
     val lvz = LVariable_id vz
     val lvw = LVariable_id vw
     val lva = LVariable_id va
+    val lvc = LVariable_id vc
     val lvf = LVariable_id vf
     val lvg = LVariable_id vg
     val lvA = LVariable_id vA
     val lvB = LVariable_id vB
+    val lvC = LVariable_id vC
     val lvF = LVariable_id vF
     val lvG = LVariable_id vG
+    val lvP = LVariable_id vP
+    val lvQ = LVariable_id vQ
     val lvU = LVariable_id vU
     val lvV = LVariable_id vV
     val lvX = LVariable_id vX
@@ -6167,6 +6180,28 @@ val (
       in
         MP th_t_in_w th_imp
       end
+    val eSets = EInject (HC CpSets)
+    val eOn = EInject (HC CpOn)
+    val b_top_v = LBound_id (lva, Top)
+    val kappa_top_v = CKappa (Fm_LBound_id b_top_v)
+    val th_univ_def_v = Thm.UnivClassDef lva
+    val th_lis_univ_v =
+      inst (lo_class kappa_top_v)
+        (inst (lo_class eSets) (LeftInSoundAx lvX lvY lvz))
+    val th_fa_z_in_V_iff_k = MP th_univ_def_v th_lis_univ_v
+    val th_a_in_V_iff_k = inst (lo_class cta) th_fa_z_in_V_iff_k
+    val th_a_in_k_top_iff = ComprAx b_top_v
+    val fm_a_set_v = Set cta
+    val c_a_set_v = ctx1 fm_a_set_v
+    val th_a_set_to_in_V =
+      def_to_intro
+        (Weak c_a_set_v th_a_in_V_iff_k)
+        (def_to_intro
+          (Weak c_a_set_v th_a_in_k_top_iff)
+          (AndR (Ident Fau fm_a_set_v) (A13 c_a_set_v)))
+    val th_fa_set_to_in_V = close_forall va th_a_set_to_in_V
+    fun set_to_in_V (t: Class.Expression) (th_t_set: Thm) : Thm =
+      MP th_t_set (Weak (ctx_of th_t_set) (inst (lo_class t) th_fa_set_to_in_V))
 
     (* 0. Definition theorems *)
     val th_def_restr = Thm.KernelDef def_domain_restriction_cert [lvF, lvA, lvz]
@@ -6207,9 +6242,9 @@ val (
       end
 
     val th_in_restrict_iff =
-      close_forall_direct vX
-        (close_forall_direct vY
-          (close_forall_direct vz (restrict_iff_for ctX ctY)))
+      close_forall_direct vP
+        (close_forall_direct vQ
+          (close_forall_direct vz (restrict_iff_for ctP ctQ)))
 
     (* 2. Restriction is a subclass:
           forall F A, Restrict(F, A) c= F *)
@@ -6488,14 +6523,195 @@ val (
       close_forall_direct vF
         (close_forall_direct vg (close_forall vB th_s3_RFB_eq_RgB))
 
-    (* 5. Entry 3.95 (Step 1 — Coherence of Approximations):
-          forall G g h B,
-            (TransfiniteApprox(G, g) /\
-             (TransfiniteApprox(G, h) /\
-              ((B in (Dom(g) n Dom(h))) /\
-               (Restrict(g, B) = Restrict(h, B))))) ->
-            ((valOf(g, B) = valOf(G, Restrict(g, B))) /\
-             (valOf(g, B) = valOf(h, B))) *)
+    (* 4c. Powerclass Congruence:
+           forall P Q, (P = Q) -> (Pow(P) = Pow(Q)) *)
+    val ePowP = EInject (HC (CpPower ctP))
+    val ePowQ = EInject (HC (CpPower ctQ))
+    val fm_P_eq_Q = Eq ctP ctQ
+    val c_PeqQ = ctx1 fm_P_eq_Q
+    val th_PeqQ_id = Ident Fau fm_P_eq_Q
+    val th_PeqQ_unf =
+      def_to_elim
+        (Weak c_PeqQ (inst (lo_class ctQ) (inst (lo_class ctP) (Thm.EqDef lvA lvB))))
+        th_PeqQ_id
+    val th_P_sub_Q = and_elim1_I th_PeqQ_unf
+    val th_Q_sub_P = and_elim2_I th_PeqQ_unf
+
+    (* Subclass transitivity helper: [a c= b, b c= c] |- a c= c *)
+    fun sub_trans_in_ctx (fs_cur: Truth.Expression list)
+                         (t1: Class.Expression)
+                         (t2: Class.Expression)
+                         (t3: Class.Expression)
+                         (th_12: Thm)
+                         (th_23: Thm) : Thm =
+      let
+        val c_cur = Ctx_EQuote (XCtx fs_cur)
+        val fm_a_in_t1 = In cta t1
+        val c_a = Ctx_EQuote (XCtx (fm_a_in_t1 :: fs_cur))
+        val th_a_t1 = InCtx c_cur (Ident Fau fm_a_in_t1)
+        val th_12_unf =
+          def_to_elim
+            (Weak c_a (inst (lo_class t2) (inst (lo_class t1) (Thm.SubDef lvX lvY lva))))
+            (Weak (ctx1 fm_a_in_t1) th_12)
+        val th_23_unf =
+          def_to_elim
+            (Weak c_a (inst (lo_class t3) (inst (lo_class t2) (Thm.SubDef lvX lvY lva))))
+            (Weak (ctx1 fm_a_in_t1) th_23)
+        val th_a_t2 = MP th_a_t1 (inst (lo_class cta) th_12_unf)
+        val th_a_t3 = MP th_a_t2 (inst (lo_class cta) th_23_unf)
+      in
+        def_to_intro
+          (Weak c_cur (inst (lo_class t3) (inst (lo_class t1) (Thm.SubDef lvX lvY lva))))
+          (close_forall va th_a_t3)
+      end
+
+    (* Pow(P) c= Pow(Q) *)
+    val fm_x_in_PowP = In ctx ePowP
+    val c_xPowP = Ctx_EQuote (XCtx [fm_x_in_PowP, fm_P_eq_Q])
+    val th_xpu_in = InCtx c_PeqQ (Ident Fau fm_x_in_PowP)
+    val th_xpu_unf =
+      def_to_elim
+        (Weak c_xPowP (inst (lo_class ctx) (inst (lo_class ctP) thm_in_power_iff)))
+        th_xpu_in
+    val th_xpu_set = and_elim1_I th_xpu_unf
+    val th_xpu_sub_P = and_elim2_I th_xpu_unf
+    val th_xpu_sub_Q =
+      sub_trans_in_ctx [fm_x_in_PowP, fm_P_eq_Q] ctx ctP ctQ
+        th_xpu_sub_P (Weak (ctx1 fm_x_in_PowP) th_P_sub_Q)
+    val th_xpu_in_PowQ =
+      def_to_intro
+        (Weak c_xPowP (inst (lo_class ctx) (inst (lo_class ctQ) thm_in_power_iff)))
+        (AndR th_xpu_set th_xpu_sub_Q)
+    val th_PowP_sub_PowQ =
+      def_to_intro
+        (Weak c_PeqQ (inst (lo_class ePowQ) (inst (lo_class ePowP) (Thm.SubDef lvX lvY lvx))))
+        (close_forall vx th_xpu_in_PowQ)
+
+    (* Pow(Q) c= Pow(P) *)
+    val fm_x_in_PowQ = In ctx ePowQ
+    val c_xPowQ = Ctx_EQuote (XCtx [fm_x_in_PowQ, fm_P_eq_Q])
+    val th_xpv_in = InCtx c_PeqQ (Ident Fau fm_x_in_PowQ)
+    val th_xpv_unf =
+      def_to_elim
+        (Weak c_xPowQ (inst (lo_class ctx) (inst (lo_class ctQ) thm_in_power_iff)))
+        th_xpv_in
+    val th_xpv_set = and_elim1_I th_xpv_unf
+    val th_xpv_sub_Q = and_elim2_I th_xpv_unf
+    val th_xpv_sub_P =
+      sub_trans_in_ctx [fm_x_in_PowQ, fm_P_eq_Q] ctx ctQ ctP
+        th_xpv_sub_Q (Weak (ctx1 fm_x_in_PowQ) th_Q_sub_P)
+    val th_xpv_in_PowP =
+      def_to_intro
+        (Weak c_xPowQ (inst (lo_class ctx) (inst (lo_class ctP) thm_in_power_iff)))
+        (AndR th_xpv_set th_xpv_sub_P)
+    val th_PowQ_sub_PowP =
+      def_to_intro
+        (Weak c_PeqQ (inst (lo_class ePowP) (inst (lo_class ePowQ) (Thm.SubDef lvX lvY lvx))))
+        (close_forall vx th_xpv_in_PowP)
+
+    val th_PowP_eq_PowQ =
+      def_to_intro
+        (Weak c_PeqQ (inst (lo_class ePowQ) (inst (lo_class ePowP) (Thm.EqDef lvA lvB))))
+        (AndR th_PowP_sub_PowQ th_PowQ_sub_PowP)
+    val th_power_cong =
+      close_forall_direct vP (close_forall vQ th_PowP_eq_PowQ)
+
+    (* 4d. Extensional Restriction Equality from Pointwise Agreement Below B:
+           forall X Y B,
+             ((forall z,
+                 (((pr1(z) in B) /\ (valOf(X, pr1(z)) = valOf(Y, pr1(z)))) ->
+                  ((z in X) <-> (z in Y)))) /\
+              (forall C, ((C in B) -> (valOf(X, C) = valOf(Y, C))))) ->
+             (Restrict(X, B) = Restrict(Y, B)) *)
+    val eRXB = eRestrict (ctX, ctB)
+    val eRYB = eRestrict (ctY, ctB)
+    val ePr1z = ePr1 ctz
+    val eValX_pr1 = EInject (HC (CpValOf (ctX, ePr1z)))
+    val eValY_pr1 = EInject (HC (CpValOf (ctY, ePr1z)))
+    val eValX_C = EInject (HC (CpValOf (ctX, ctC)))
+    val eValY_C = EInject (HC (CpValOf (ctY, ctC)))
+    val fm_rel_coh_XYB =
+      Fora (TyVariable_id (vz, TClass))
+        (Impl
+          (And (In ePr1z ctB) (Eq eValX_pr1 eValY_pr1))
+          (Iff (In ctz ctX) (In ctz ctY)))
+    val fm_all_C_in_B_eq =
+      Fora (TyVariable_id (vC, TClass))
+        (Impl (In ctC ctB) (Eq eValX_C eValY_C))
+    val fm_req_hyp = And fm_rel_coh_XYB fm_all_C_in_B_eq
+    val c_req = ctx1 fm_req_hyp
+    val th_req_id = Ident Fau fm_req_hyp
+    val th_req_coh = and_elim1_I th_req_id
+    val th_req_all_C = and_elim2_I th_req_id
+
+    (* Restrict(X, B) c= Restrict(Y, B) *)
+    val fm_z_in_RXB = In ctz eRXB
+    val c_zRXB = Ctx_EQuote (XCtx [fm_z_in_RXB, fm_req_hyp])
+    val th_zrx_in = InCtx c_req (Ident Fau fm_z_in_RXB)
+    val th_zrx_unf =
+      def_to_elim
+        (Weak c_zRXB
+          (inst (lo_class ctz) (inst (lo_class ctB) (inst (lo_class ctX) th_in_restrict_iff))))
+        th_zrx_in
+    val th_zrx_in_X = and_elim1_I th_zrx_unf
+    val th_zrx_pr1_B = and_elim2_I th_zrx_unf
+    val th_zrx_val_eq =
+      MP th_zrx_pr1_B
+         (inst (lo_class ePr1z) (Weak (ctx1 fm_z_in_RXB) th_req_all_C))
+    val th_zrx_iff_XY =
+      MP (AndR th_zrx_pr1_B th_zrx_val_eq)
+         (inst (lo_class ctz) (Weak (ctx1 fm_z_in_RXB) th_req_coh))
+    val th_zrx_in_Y = def_to_elim th_zrx_iff_XY th_zrx_in_X
+    val th_zrx_in_RYB =
+      def_to_intro
+        (Weak c_zRXB
+          (inst (lo_class ctz) (inst (lo_class ctB) (inst (lo_class ctY) th_in_restrict_iff))))
+        (AndR th_zrx_in_Y th_zrx_pr1_B)
+    val th_req_RXB_sub_RYB =
+      def_to_intro
+        (Weak c_req (inst (lo_class eRYB) (inst (lo_class eRXB) (Thm.SubDef lvU lvV lvz))))
+        (close_forall vz th_zrx_in_RYB)
+
+    (* Restrict(Y, B) c= Restrict(X, B) *)
+    val fm_z_in_RYB = In ctz eRYB
+    val c_zRYB = Ctx_EQuote (XCtx [fm_z_in_RYB, fm_req_hyp])
+    val th_zry_in = InCtx c_req (Ident Fau fm_z_in_RYB)
+    val th_zry_unf =
+      def_to_elim
+        (Weak c_zRYB
+          (inst (lo_class ctz) (inst (lo_class ctB) (inst (lo_class ctY) th_in_restrict_iff))))
+        th_zry_in
+    val th_zry_in_Y = and_elim1_I th_zry_unf
+    val th_zry_pr1_B = and_elim2_I th_zry_unf
+    val th_zry_val_eq =
+      MP th_zry_pr1_B
+         (inst (lo_class ePr1z) (Weak (ctx1 fm_z_in_RYB) th_req_all_C))
+    val th_zry_iff_XY =
+      MP (AndR th_zry_pr1_B th_zry_val_eq)
+         (inst (lo_class ctz) (Weak (ctx1 fm_z_in_RYB) th_req_coh))
+    val th_zry_in_X = def_to_intro th_zry_iff_XY th_zry_in_Y
+    val th_zry_in_RXB =
+      def_to_intro
+        (Weak c_zRYB
+          (inst (lo_class ctz) (inst (lo_class ctB) (inst (lo_class ctX) th_in_restrict_iff))))
+        (AndR th_zry_in_X th_zry_pr1_B)
+    val th_req_RYB_sub_RXB =
+      def_to_intro
+        (Weak c_req (inst (lo_class eRXB) (inst (lo_class eRYB) (Thm.SubDef lvU lvV lvz))))
+        (close_forall vz th_zry_in_RXB)
+
+    val th_req_RXB_eq_RYB =
+      def_to_intro
+        (Weak c_req (inst (lo_class eRYB) (inst (lo_class eRXB) (Thm.EqDef lvU lvV))))
+        (AndR th_req_RXB_sub_RYB th_req_RYB_sub_RXB)
+    val th_restrict_eq_from_below =
+      close_forall_direct vX
+        (close_forall_direct vY (close_forall vB th_req_RXB_eq_RYB))
+
+    (* 5. Entry ThmTransfiniteApproxCoherence (Step 1 — Coherence of Approximations):
+          First prove the single-step lemma `thm_transfinite_approx_coherence_step`,
+          and then discharge `Restrict(g, B) = Restrict(h, B)` by genuine transfinite
+          epsilon-induction (`EpsIndAx`) on `Dom(g) n Dom(h)`! *)
     val eDomg = EInject (HC (CpDom ctg))
     val eDomh = EInject (HC (CpDom cth))
     val eDomInter = EInject (HC (CpBinInter (eDomg, eDomh)))
@@ -6540,14 +6756,11 @@ val (
         th_coh_ap_h
     val th_coh_h_law = and_elim2_I (and_elim2_I th_coh_ap_h_unf)
 
-    (* Instantiate g's law at X := Restrict(g, B) to get g(B) = G(Restrict(g, B)) *)
     val th_RgB_eq_self = Weak c_coh (inst (lo_class eRgB) thm_eq_refl)
     val th_coh_gB_eq_GRgB =
       MP (AndR th_coh_B_in_Domg th_RgB_eq_self)
          (inst (lo_class eRgB) (inst (lo_class ctB) th_coh_g_law))
 
-    (* Instantiate h's law at X := Restrict(g, B) using Restrict(g, B) = Restrict(h, B)
-       to get h(B) = G(Restrict(g, B)) *)
     val th_coh_hB_eq_GRgB =
       MP (AndR th_coh_B_in_Domh th_coh_Rg_eq_Rh)
          (inst (lo_class eRgB) (inst (lo_class ctB) th_coh_h_law))
@@ -6559,12 +6772,188 @@ val (
          (Weak c_coh
            (inst (lo_class ehB) (inst (lo_class eG_RgB) (inst (lo_class egB) thm_eq_trans))))
     val th_coh_concl = AndR th_coh_gB_eq_GRgB th_coh_gB_eq_hB
-    val th_transfinite_approx_coherence =
+    val th_transfinite_approx_coherence_step =
       close_forall_direct vG
         (close_forall_direct vg
           (close_forall_direct vh (close_forall vB th_coh_concl)))
 
-    (* 6. Entry 3.96 (Steps 2 & 3 — Concrete Approximation Inclusion & Global Transfinite Recursion Equation on On):
+    (* Full EpsIndAx proof of Step 1 (`thm_transfinite_approx_coherence`):
+       Define K1 = { B : Class | (B in (Dom(g) n Dom(h))) -> (valOf(g, B) = valOf(h, B)) }.
+       Using transitivity of Dom(g) n Dom(h) (since Dom(g), Dom(h) in On are ordinals),
+       prove Pow(K1) c= K1, apply EpsIndAx K1 to get V c= K1, and conclude for any
+       A in Dom(g) n Dom(h) that Restrict(g, A) = Restrict(h, A),
+       valOf(g, A) = valOf(G, Restrict(g, A)), and valOf(g, A) = valOf(h, A)
+       WITHOUT assuming Restrict(g, A) = Restrict(h, A) in the hypothesis! *)
+    val fm_rel_coh_gh_allB =
+      Fora (TyVariable_id (vB, TClass))
+        (Fora (TyVariable_id (vz, TClass))
+          (Impl
+            (And (In ePr1z ctB)
+                 (Eq (EInject (HC (CpValOf (ctg, ePr1z))))
+                     (EInject (HC (CpValOf (cth, ePr1z))))))
+            (Iff (In ctz ctg) (In ctz cth))))
+    val fm_A_in_inter = In ctA eDomInter
+    val fm_full_coh_hyp =
+      And fm_ap_g (And fm_ap_h (And fm_rel_coh_gh_allB fm_A_in_inter))
+    val c_fcoh = ctx1 fm_full_coh_hyp
+    val th_fc_id = Ident Fau fm_full_coh_hyp
+    val th_fc_ap_g = and_elim1_I th_fc_id
+    val th_fc_rest1 = and_elim2_I th_fc_id
+    val th_fc_ap_h = and_elim1_I th_fc_rest1
+    val th_fc_rest2 = and_elim2_I th_fc_rest1
+    val th_fc_rel_coh = and_elim1_I th_fc_rest2
+    val th_fc_A_inter = and_elim2_I th_fc_rest2
+
+    (* Prove Dom(g) n Dom(h) is transitive *)
+    val th_fc_ap_g_unf =
+      def_to_elim (Weak c_fcoh (inst (lo_class ctg) (inst (lo_class ctG) th_def_approx))) th_fc_ap_g
+    val th_fc_Domg_in_On = and_elim1_I (and_elim2_I th_fc_ap_g_unf)
+    val th_fc_Domg_ord =
+      MP th_fc_Domg_in_On (Weak c_fcoh (inst (lo_class eDomg) thm_in_on_to_ordinal))
+    val th_fc_Domg_tr =
+      and_elim1_I
+        (def_to_elim (Weak c_fcoh (inst (lo_class eDomg) (Thm.OrdDef lvA lvX))) th_fc_Domg_ord)
+
+    val th_fc_ap_h_unf =
+      def_to_elim (Weak c_fcoh (inst (lo_class cth) (inst (lo_class ctG) th_def_approx))) th_fc_ap_h
+    val th_fc_Domh_in_On = and_elim1_I (and_elim2_I th_fc_ap_h_unf)
+    val th_fc_Domh_ord =
+      MP th_fc_Domh_in_On (Weak c_fcoh (inst (lo_class eDomh) thm_in_on_to_ordinal))
+    val th_fc_Domh_tr =
+      and_elim1_I
+        (def_to_elim (Weak c_fcoh (inst (lo_class eDomh) (Thm.OrdDef lvA lvX))) th_fc_Domh_ord)
+
+    val th_fc_DomInter_tr =
+      MP (AndR th_fc_Domg_tr th_fc_Domh_tr)
+         (Weak c_fcoh (inst (lo_class eDomh) (inst (lo_class eDomg) thm_bininter_transitive)))
+
+    (* Define K1 = { B : Class | (B in (Dom(g) n Dom(h))) -> (valOf(g, B) = valOf(h, B)) } *)
+    val fm_K1_body = Impl fm_B_in_inter (Eq egB ehB)
+    val b_K1 = LBound_id (lvB, fm_K1_body)
+    val eK1 = CKappa (Fm_LBound_id b_K1)
+    val ePowK1 = EInject (HC (CpPower eK1))
+    val th_fa_B_K1_iff = close_forall_direct vB (ComprAx b_K1)
+    val th_C_in_K1_iff = inst (lo_class ctC) th_fa_B_K1_iff
+
+    (* Show [B in Pow(K1), fm_full_coh_hyp] |- B in K1 *)
+    val fm_B_in_PowK1 = In ctB ePowK1
+    val c_BPowK1 = Ctx_EQuote (XCtx [fm_B_in_PowK1, fm_full_coh_hyp])
+    val th_bpk1_in = InCtx c_fcoh (Ident Fau fm_B_in_PowK1)
+    val th_bpk1_unf =
+      def_to_elim
+        (Weak c_BPowK1 (inst (lo_class ctB) (inst (lo_class eK1) thm_in_power_iff)))
+        th_bpk1_in
+    val th_bpk1_B_set = and_elim1_I th_bpk1_unf
+    val th_bpk1_B_sub_K1 = and_elim2_I th_bpk1_unf
+
+    (* Assume B in Dom(g) n Dom(h); show for all C in B, valOf(g, C) = valOf(h, C) *)
+    val c_Bint_BPowK1 = Ctx_EQuote (XCtx [fm_B_in_inter, fm_B_in_PowK1, fm_full_coh_hyp])
+    val th_bb1_B_inter = InCtx c_BPowK1 (Ident Fau fm_B_in_inter)
+    val th_bb1_Inter_tr_unf =
+      def_to_elim
+        (Weak c_Bint_BPowK1 (inst (lo_class eDomInter) (Thm.TransDef lvA lvX)))
+        (Weak (Ctx_EQuote (XCtx [fm_B_in_inter, fm_B_in_PowK1])) th_fc_DomInter_tr)
+    val th_bb1_B_sub_Inter = MP th_bb1_B_inter (inst (lo_class ctB) th_bb1_Inter_tr_unf)
+
+    val fm_C_in_B = In ctC ctB
+    val c_CB_Bint = Ctx_EQuote (XCtx [fm_C_in_B, fm_B_in_inter, fm_B_in_PowK1, fm_full_coh_hyp])
+    val th_cb1_C_in_B = InCtx c_Bint_BPowK1 (Ident Fau fm_C_in_B)
+    val th_cb1_B_sub_Inter_unf =
+      def_to_elim
+        (Weak c_CB_Bint (inst (lo_class eDomInter) (inst (lo_class ctB) (Thm.SubDef lvX lvY lva))))
+        (Weak (ctx1 fm_C_in_B) th_bb1_B_sub_Inter)
+    val th_cb1_C_in_Inter = MP th_cb1_C_in_B (inst (lo_class ctC) th_cb1_B_sub_Inter_unf)
+    val th_cb1_B_sub_K1_unf =
+      def_to_elim
+        (Weak c_CB_Bint (inst (lo_class eK1) (inst (lo_class ctB) (Thm.SubDef lvX lvY lva))))
+        (Weak (Ctx_EQuote (XCtx [fm_C_in_B, fm_B_in_inter])) th_bpk1_B_sub_K1)
+    val th_cb1_C_in_K1 = MP th_cb1_C_in_B (inst (lo_class ctC) th_cb1_B_sub_K1_unf)
+    val th_cb1_K1_imp =
+      and_elim2_I (def_to_elim (Weak c_CB_Bint th_C_in_K1_iff) th_cb1_C_in_K1)
+    val th_cb1_gC_eq_hC = MP th_cb1_C_in_Inter th_cb1_K1_imp
+    val th_bb1_all_C_eq = close_forall vC th_cb1_gC_eq_hC
+
+    (* Deduce Restrict(g, B) = Restrict(h, B) from th_restrict_eq_from_below *)
+    val th_bb1_rel_coh_B =
+      inst (lo_class ctB)
+        (Weak (Ctx_EQuote (XCtx [fm_B_in_inter, fm_B_in_PowK1])) th_fc_rel_coh)
+    val th_bb1_RgB_eq_RhB =
+      MP (AndR th_bb1_rel_coh_B th_bb1_all_C_eq)
+         (Weak c_Bint_BPowK1
+           (inst (lo_class ctB) (inst (lo_class cth) (inst (lo_class ctg) th_restrict_eq_from_below))))
+
+    (* Apply th_transfinite_approx_coherence_step to get valOf(g, B) = valOf(h, B) *)
+    val th_bb1_step_hyp =
+      AndR (Weak (Ctx_EQuote (XCtx [fm_B_in_inter, fm_B_in_PowK1])) th_fc_ap_g)
+           (AndR (Weak (Ctx_EQuote (XCtx [fm_B_in_inter, fm_B_in_PowK1])) th_fc_ap_h)
+                 (AndR th_bb1_B_inter th_bb1_RgB_eq_RhB))
+    val th_bb1_gB_eq_hB =
+      and_elim2_I
+        (MP th_bb1_step_hyp
+            (Weak c_Bint_BPowK1
+              (inst (lo_class ctB)
+                (inst (lo_class cth)
+                  (inst (lo_class ctg)
+                    (inst (lo_class ctG) th_transfinite_approx_coherence_step))))))
+    val th_bpk1_K1_body = ImplR th_bb1_gB_eq_hB
+    val th_bpk1_B_in_K1 =
+      def_to_intro
+        (Weak c_BPowK1 (ComprAx b_K1))
+        (AndR th_bpk1_B_set th_bpk1_K1_body)
+    val th_fc_PowK1_sub_K1 =
+      def_to_intro
+        (Weak c_fcoh (inst (lo_class eK1) (inst (lo_class ePowK1) (Thm.SubDef lvX lvY lvB))))
+        (close_forall vB th_bpk1_B_in_K1)
+
+    (* Apply EpsIndAx eK1: (Pow(K1) c= K1) -> (V c= K1) *)
+    val th_fc_V_sub_K1 =
+      MP th_fc_PowK1_sub_K1 (Weak c_fcoh (EpsIndAx eK1))
+    val th_fc_V_sub_K1_unf =
+      def_to_elim
+        (Weak c_fcoh (inst (lo_class eK1) (inst (lo_class eSets) (Thm.SubDef lvX lvY lva))))
+        th_fc_V_sub_K1
+
+    (* Use V c= K1 to show for all C in A, valOf(g, C) = valOf(h, C) *)
+    val th_fc_A_sub_Inter =
+      MP th_fc_A_inter
+         (inst (lo_class ctA)
+           (def_to_elim (Weak c_fcoh (inst (lo_class eDomInter) (Thm.TransDef lvA lvX))) th_fc_DomInter_tr))
+    val fm_C_in_A = In ctC ctA
+    val c_CA_fcoh = Ctx_EQuote (XCtx [fm_C_in_A, fm_full_coh_hyp])
+    val th_ca1_C_in_A = InCtx c_fcoh (Ident Fau fm_C_in_A)
+    val th_ca1_A_sub_Inter_unf =
+      def_to_elim
+        (Weak c_CA_fcoh (inst (lo_class eDomInter) (inst (lo_class ctA) (Thm.SubDef lvX lvY lva))))
+        (Weak (ctx1 fm_C_in_A) th_fc_A_sub_Inter)
+    val th_ca1_C_in_Inter = MP th_ca1_C_in_A (inst (lo_class ctC) th_ca1_A_sub_Inter_unf)
+    val th_ca1_C_set = in_to_set ctC ctA th_ca1_C_in_A
+    val th_ca1_C_in_V = set_to_in_V ctC th_ca1_C_set
+    val th_ca1_C_in_K1 =
+      MP th_ca1_C_in_V (inst (lo_class ctC) (Weak (ctx1 fm_C_in_A) th_fc_V_sub_K1_unf))
+    val th_ca1_K1_imp =
+      and_elim2_I (def_to_elim (Weak c_CA_fcoh th_C_in_K1_iff) th_ca1_C_in_K1)
+    val th_ca1_gC_eq_hC = MP th_ca1_C_in_Inter th_ca1_K1_imp
+    val th_fc_all_C_in_A_eq = close_forall vC th_ca1_gC_eq_hC
+
+    val th_fc_rel_coh_A = inst (lo_class ctA) th_fc_rel_coh
+    val th_fc_RgA_eq_RhA =
+      MP (AndR th_fc_rel_coh_A th_fc_all_C_in_A_eq)
+         (Weak c_fcoh
+           (inst (lo_class ctA) (inst (lo_class cth) (inst (lo_class ctg) th_restrict_eq_from_below))))
+    val th_fc_step_at_A =
+      MP (AndR th_fc_ap_g (AndR th_fc_ap_h (AndR th_fc_A_inter th_fc_RgA_eq_RhA)))
+         (Weak c_fcoh
+           (inst (lo_class ctA)
+             (inst (lo_class cth)
+               (inst (lo_class ctg)
+                 (inst (lo_class ctG) th_transfinite_approx_coherence_step)))))
+    val th_fc_full_concl = AndR th_fc_RgA_eq_RhA th_fc_step_at_A
+    val th_transfinite_approx_coherence =
+      close_forall_direct vG
+        (close_forall_direct vg
+          (close_forall_direct vh (close_forall vA th_fc_full_concl)))
+
+    (* 6. Entry ThmTransfiniteRecursionEquation (Steps 2 & 3 — Concrete Approximation Inclusion & Global Transfinite Recursion Equation on On):
           forall G g F A,
             ((TransfiniteApprox(G, g) -> ((g set) /\ (g c= TransfiniteRec(G)))) /\
              ((((forall B,
@@ -6576,7 +6965,6 @@ val (
                          (Restrict(F, B) = Restrict(h, B))))))) /\
                 (A in On)) ->
                (valOf(F, A) = valOf(G, Restrict(F, A)))))) *)
-    val eOn = EInject (HC CpOn)
     val eFA = EInject (HC (CpValOf (ctF, ctA)))
     val ehA = EInject (HC (CpValOf (cth, ctA)))
     val eRFA = eRestrict (ctF, ctA)
@@ -6640,12 +7028,10 @@ val (
           (close_forall_direct vF
             (close_forall_direct vA (AndR th_ap_set_and_sub_impl th_tr_eq_impl))))
 
-    (* 7. Entry 3.97 (Step 4 — Uniqueness of Transfinite Recursion on On):
-          forall G F H A,
-            (((forall B X, (((B in On) /\ (X = Restrict(F, B))) -> (valOf(F, B) = valOf(G, X)))) /\
-              (forall B X, (((B in On) /\ (X = Restrict(H, B))) -> (valOf(H, B) = valOf(G, X))))) /\
-             ((A in On) /\ (Restrict(F, A) = Restrict(H, A)))) ->
-            (valOf(F, A) = valOf(H, A)) *)
+    (* 7. Entry ThmTransfiniteRecursionUniqueness (Step 4 — Uniqueness of Transfinite Recursion on On):
+          First prove the single-step lemma `thm_transfinite_recursion_uniqueness_step`,
+          and then discharge `Restrict(F, B) = Restrict(H, B)` by genuine transfinite
+          epsilon-induction (`EpsIndAx`) on `On`! *)
     val eHB = EInject (HC (CpValOf (ctH, ctB)))
     val eHA = EInject (HC (CpValOf (ctH, ctA)))
     val eRHB = eRestrict (ctH, ctB)
@@ -6687,16 +7073,159 @@ val (
       MP (AndR th_uq_FA_eq_GRFA th_uq_GRFA_eq_HA)
          (Weak c_uniq
            (inst (lo_class eHA) (inst (lo_class eG_RFA) (inst (lo_class eFA) thm_eq_trans))))
-    val th_transfinite_recursion_uniqueness =
+    val th_transfinite_recursion_uniqueness_step =
       close_forall_direct vG
         (close_forall_direct vF
           (close_forall_direct vH (close_forall vA th_uq_FA_eq_HA)))
+
+    (* Full EpsIndAx proof of Step 4 (`thm_transfinite_recursion_uniqueness`):
+       Define K4 = { B : Class | (B in On) -> (valOf(F, B) = valOf(H, B)) }.
+       Using transitivity of On (`thm_on_is_transitive`), prove Pow(K4) c= K4,
+       apply EpsIndAx K4 to get V c= K4, and conclude for any A in On that
+       Restrict(F, A) = Restrict(H, A) and valOf(F, A) = valOf(H, A)
+       WITHOUT assuming Restrict(F, A) = Restrict(H, A) in the hypothesis! *)
+    val fm_rel_coh_FH_allB =
+      Fora (TyVariable_id (vB, TClass))
+        (Fora (TyVariable_id (vz, TClass))
+          (Impl
+            (And (In ePr1z ctB)
+                 (Eq (EInject (HC (CpValOf (ctF, ePr1z))))
+                     (EInject (HC (CpValOf (ctH, ePr1z))))))
+            (Iff (In ctz ctF) (In ctz ctH))))
+    val fm_full_uniq_hyp =
+      And (And fm_F_rec_law fm_H_rec_law)
+          (And fm_rel_coh_FH_allB fm_A_in_On)
+    val c_funiq = ctx1 fm_full_uniq_hyp
+    val th_fu_id = Ident Fau fm_full_uniq_hyp
+    val th_fu_laws = and_elim1_I th_fu_id
+    val th_fu_rest = and_elim2_I th_fu_id
+    val th_fu_rel_coh = and_elim1_I th_fu_rest
+    val th_fu_A_in_On = and_elim2_I th_fu_rest
+
+    val fm_B_in_On = In ctB eOn
+    val fm_K4_body = Impl fm_B_in_On (Eq eFB eHB)
+    val b_K4 = LBound_id (lvB, fm_K4_body)
+    val eK4 = CKappa (Fm_LBound_id b_K4)
+    val ePowK4 = EInject (HC (CpPower eK4))
+    val th_fa_B_K4_iff = close_forall_direct vB (ComprAx b_K4)
+    val th_C_in_K4_iff = inst (lo_class ctC) th_fa_B_K4_iff
+
+    (* Show [B in Pow(K4), fm_full_uniq_hyp] |- B in K4 *)
+    val fm_B_in_PowK4 = In ctB ePowK4
+    val c_BPowK4 = Ctx_EQuote (XCtx [fm_B_in_PowK4, fm_full_uniq_hyp])
+    val th_bpk4_in = InCtx c_funiq (Ident Fau fm_B_in_PowK4)
+    val th_bpk4_unf =
+      def_to_elim
+        (Weak c_BPowK4 (inst (lo_class ctB) (inst (lo_class eK4) thm_in_power_iff)))
+        th_bpk4_in
+    val th_bpk4_B_set = and_elim1_I th_bpk4_unf
+    val th_bpk4_B_sub_K4 = and_elim2_I th_bpk4_unf
+
+    val c_BOn_BPowK4 = Ctx_EQuote (XCtx [fm_B_in_On, fm_B_in_PowK4, fm_full_uniq_hyp])
+    val th_bb4_B_in_On = InCtx c_BPowK4 (Ident Fau fm_B_in_On)
+    val th_bb4_On_tr_unf =
+      def_to_elim
+        (Weak c_BOn_BPowK4 (inst (lo_class eOn) (Thm.TransDef lvA lvX)))
+        (Weak c_BOn_BPowK4 thm_on_is_transitive)
+    val th_bb4_B_sub_On = MP th_bb4_B_in_On (inst (lo_class ctB) th_bb4_On_tr_unf)
+
+    val c_CB_BOn = Ctx_EQuote (XCtx [fm_C_in_B, fm_B_in_On, fm_B_in_PowK4, fm_full_uniq_hyp])
+    val th_cb4_C_in_B = InCtx c_BOn_BPowK4 (Ident Fau fm_C_in_B)
+    val th_cb4_B_sub_On_unf =
+      def_to_elim
+        (Weak c_CB_BOn (inst (lo_class eOn) (inst (lo_class ctB) (Thm.SubDef lvX lvY lva))))
+        (Weak (ctx1 fm_C_in_B) th_bb4_B_sub_On)
+    val th_cb4_C_in_On = MP th_cb4_C_in_B (inst (lo_class ctC) th_cb4_B_sub_On_unf)
+    val th_cb4_B_sub_K4_unf =
+      def_to_elim
+        (Weak c_CB_BOn (inst (lo_class eK4) (inst (lo_class ctB) (Thm.SubDef lvX lvY lva))))
+        (Weak (Ctx_EQuote (XCtx [fm_C_in_B, fm_B_in_On])) th_bpk4_B_sub_K4)
+    val th_cb4_C_in_K4 = MP th_cb4_C_in_B (inst (lo_class ctC) th_cb4_B_sub_K4_unf)
+    val th_cb4_K4_imp =
+      and_elim2_I (def_to_elim (Weak c_CB_BOn th_C_in_K4_iff) th_cb4_C_in_K4)
+    val th_cb4_FC_eq_HC = MP th_cb4_C_in_On th_cb4_K4_imp
+    val th_bb4_all_C_eq = close_forall vC th_cb4_FC_eq_HC
+
+    val th_bb4_rel_coh_B =
+      inst (lo_class ctB)
+        (Weak (Ctx_EQuote (XCtx [fm_B_in_On, fm_B_in_PowK4])) th_fu_rel_coh)
+    val th_bb4_RFB_eq_RHB =
+      MP (AndR th_bb4_rel_coh_B th_bb4_all_C_eq)
+         (Weak c_BOn_BPowK4
+           (inst (lo_class ctB) (inst (lo_class ctH) (inst (lo_class ctF) th_restrict_eq_from_below))))
+
+    val th_bb4_step_hyp =
+      AndR (Weak (Ctx_EQuote (XCtx [fm_B_in_On, fm_B_in_PowK4])) th_fu_laws)
+           (AndR th_bb4_B_in_On th_bb4_RFB_eq_RHB)
+    val th_bb4_FB_eq_HB =
+      MP th_bb4_step_hyp
+         (Weak c_BOn_BPowK4
+           (inst (lo_class ctB)
+             (inst (lo_class ctH)
+               (inst (lo_class ctF)
+                 (inst (lo_class ctG) th_transfinite_recursion_uniqueness_step)))))
+    val th_bpk4_K4_body = ImplR th_bb4_FB_eq_HB
+    val th_bpk4_B_in_K4 =
+      def_to_intro
+        (Weak c_BPowK4 (ComprAx b_K4))
+        (AndR th_bpk4_B_set th_bpk4_K4_body)
+    val th_fu_PowK4_sub_K4 =
+      def_to_intro
+        (Weak c_funiq (inst (lo_class eK4) (inst (lo_class ePowK4) (Thm.SubDef lvX lvY lvB))))
+        (close_forall vB th_bpk4_B_in_K4)
+
+    val th_fu_V_sub_K4 =
+      MP th_fu_PowK4_sub_K4 (Weak c_funiq (EpsIndAx eK4))
+    val th_fu_V_sub_K4_unf =
+      def_to_elim
+        (Weak c_funiq (inst (lo_class eK4) (inst (lo_class eSets) (Thm.SubDef lvX lvY lva))))
+        th_fu_V_sub_K4
+
+    val th_fu_A_sub_On =
+      MP th_fu_A_in_On
+         (inst (lo_class ctA)
+           (def_to_elim (Weak c_funiq (inst (lo_class eOn) (Thm.TransDef lvA lvX)))
+             (Weak c_funiq thm_on_is_transitive)))
+    val c_CA_funiq = Ctx_EQuote (XCtx [fm_C_in_A, fm_full_uniq_hyp])
+    val th_ca4_C_in_A = InCtx c_funiq (Ident Fau fm_C_in_A)
+    val th_ca4_A_sub_On_unf =
+      def_to_elim
+        (Weak c_CA_funiq (inst (lo_class eOn) (inst (lo_class ctA) (Thm.SubDef lvX lvY lva))))
+        (Weak (ctx1 fm_C_in_A) th_fu_A_sub_On)
+    val th_ca4_C_in_On = MP th_ca4_C_in_A (inst (lo_class ctC) th_ca4_A_sub_On_unf)
+    val th_ca4_C_set = in_to_set ctC ctA th_ca4_C_in_A
+    val th_ca4_C_in_V = set_to_in_V ctC th_ca4_C_set
+    val th_ca4_C_in_K4 =
+      MP th_ca4_C_in_V (inst (lo_class ctC) (Weak (ctx1 fm_C_in_A) th_fu_V_sub_K4_unf))
+    val th_ca4_K4_imp =
+      and_elim2_I (def_to_elim (Weak c_CA_funiq th_C_in_K4_iff) th_ca4_C_in_K4)
+    val th_ca4_FC_eq_HC = MP th_ca4_C_in_On th_ca4_K4_imp
+    val th_fu_all_C_in_A_eq = close_forall vC th_ca4_FC_eq_HC
+
+    val th_fu_rel_coh_A = inst (lo_class ctA) th_fu_rel_coh
+    val th_fu_RFA_eq_RHA =
+      MP (AndR th_fu_rel_coh_A th_fu_all_C_in_A_eq)
+         (Weak c_funiq
+           (inst (lo_class ctA) (inst (lo_class ctH) (inst (lo_class ctF) th_restrict_eq_from_below))))
+    val th_fu_FA_eq_HA =
+      MP (AndR th_fu_laws (AndR th_fu_A_in_On th_fu_RFA_eq_RHA))
+         (Weak c_funiq
+           (inst (lo_class ctA)
+             (inst (lo_class ctH)
+               (inst (lo_class ctF)
+                 (inst (lo_class ctG) th_transfinite_recursion_uniqueness_step)))))
+    val th_fu_full_concl = AndR th_fu_RFA_eq_RHA th_fu_FA_eq_HA
+    val th_transfinite_recursion_uniqueness =
+      close_forall_direct vG
+        (close_forall_direct vF
+          (close_forall_direct vH (close_forall vA th_fu_full_concl)))
 
     (* 8. Base Case of VonNeumannStepG:
           forall f, (forall B, ~(B in Dom(f))) -> (VonNeumannStepG(f) = emptyset) *)
     val eDomf = EInject (HC (CpDom ctf))
     val eStepGf = eVonNeumannStepG ctf
-    val ePow_fB = EInject (HC (CpPower (EInject (HC (CpValOf (ctf, ctB))))))
+    val efB = EInject (HC (CpValOf (ctf, ctB)))
+    val ePow_fB = EInject (HC (CpPower efB))
     val fm_B_in_Domf_and_Y = And (In ctB eDomf) (Eq ctY ePow_fB)
     val fm_ex_B_step = Exis (TyVariable_id (vB, TClass)) fm_B_in_Domf_and_Y
     val b_step_fam = LBound_id (lvY, fm_ex_B_step)
@@ -6777,41 +7306,245 @@ val (
          (Weak c_dom_emp (inst (lo_class eStepGf) thm_subclass_emptyset_to_eq_emptyset))
     val th_von_neumann_step_g_empty = close_forall vf th_vng_eq_emp
 
-    (* 9. Entry 3.98 (Application to the von Neumann Hierarchy V_alpha = U_{B in A} Pow(V_B)):
-          forall f V A,
-            (((forall B, ~(B in Dom(f))) -> (VonNeumannStepG(f) = emptyset)) /\
-             (((valOf(V, A) = VonNeumannStepG(Restrict(V, A))) /\
-               (VonNeumannStepG(Restrict(V, A)) =
-                U { Y : Class | exists B, ((B in A) /\ (Y = Pow(valOf(V, B)))) })) ->
-              (valOf(V, A) =
-               U { Y : Class | exists B, ((B in A) /\ (Y = Pow(valOf(V, B)))) }))) *)
+    (* 9. Entry ThmVonNeumannHierarchyByTransfiniteRecursion:
+          First prove `thm_von_neumann_step_g_on_stage`:
+            forall f V A,
+              ((Dom(f) = A) /\
+               (forall B, ((B in A) -> (valOf(f, B) = valOf(V, B))))) ->
+              (VonNeumannStepG(f) =
+               U { Y : Class | exists B, ((B in A) /\ (Y = Pow(valOf(V, B)))) })
+          by unfolding DefVonNeumannStepGenerator and applying `thm_power_cong`
+          (Pow(valOf(f, B)) = Pow(valOf(V, B))), and then combine with
+          valOf(V, A) = VonNeumannStepG(f) without assuming the unfolded equality! *)
     val eVA = EInject (HC (CpValOf (ctV, ctA)))
     val eVB = EInject (HC (CpValOf (ctV, ctB)))
-    val eRVA = eRestrict (ctV, ctA)
-    val eStep_RVA = eVonNeumannStepG eRVA
     val ePow_VB = EInject (HC (CpPower eVB))
-    val b_vn_stage_A =
-      LBound_id (
-        lvY,
-        Exis (TyVariable_id (vB, TClass)) (And (In ctB ctA) (Eq ctY ePow_VB))
-      )
-    val eUnionPowVB = EInject (HC (CpUnion (CKappa (Fm_LBound_id b_vn_stage_A))))
-    val fm_vn_stage_hyp =
-      And (Eq eVA eStep_RVA) (Eq eStep_RVA eUnionPowVB)
-    val c_vn_stage = ctx1 fm_vn_stage_hyp
-    val th_vns_id = Ident Fau fm_vn_stage_hyp
-    val th_vns_1 = and_elim1_I th_vns_id
-    val th_vns_2 = and_elim2_I th_vns_id
-    val th_vns_concl =
-      MP (AndR th_vns_1 th_vns_2)
-         (Weak c_vn_stage
-           (inst (lo_class eUnionPowVB) (inst (lo_class eStep_RVA) (inst (lo_class eVA) thm_eq_trans))))
-    val th_vns_impl = ImplR th_vns_concl
+    val fm_B_in_A_and_Y = And (In ctB ctA) (Eq ctY ePow_VB)
+    val fm_ex_B_stage = Exis (TyVariable_id (vB, TClass)) fm_B_in_A_and_Y
+    val b_vn_stage_A = LBound_id (lvY, fm_ex_B_stage)
+    val eStageFam = CKappa (Fm_LBound_id b_vn_stage_A)
+    val eUnionPowVB = EInject (HC (CpUnion eStageFam))
+
+    val fm_Domf_eq_A = Eq eDomf ctA
+    val fm_f_agrees_V =
+      Fora (TyVariable_id (vB, TClass))
+        (Impl (In ctB ctA) (Eq efB eVB))
+    val fm_vng_stage_hyp = And fm_Domf_eq_A fm_f_agrees_V
+    val c_vngs = ctx1 fm_vng_stage_hyp
+    val th_vngs_id = Ident Fau fm_vng_stage_hyp
+    val th_vngs_dom_eq = and_elim1_I th_vngs_id
+    val th_vngs_agree = and_elim2_I th_vngs_id
+
+    val th_lis_dom_A =
+      inst (lo_class ctA) (inst (lo_class eDomf) (LeftInSoundAx lvX lvY lvz))
+    val th_vngs_fa_z_dom = MP th_vngs_dom_eq (Weak c_vngs th_lis_dom_A)
+
+    (* Show eStepFam c= eStageFam under fm_vng_stage_hyp *)
+    val c_Ysf_vngs = Ctx_EQuote (XCtx [fm_Y_in_sfam, fm_vng_stage_hyp])
+    val th_Ysv1_in = InCtx c_vngs (Ident Fau fm_Y_in_sfam)
+    val th_Ysv1_unf = def_to_elim (Weak c_Ysf_vngs (ComprAx b_step_fam)) th_Ysv1_in
+    val th_Ysv1_set = and_elim1_I th_Ysv1_unf
+    val th_Ysv1_ex_B = and_elim2_I th_Ysv1_unf
+
+    val th_eq_trans_PQR =
+      close_forall_direct vP
+        (close_forall_direct vQ
+          (close_forall_direct vR
+            (inst (lo_class ctR) (inst (lo_class ctQ) (inst (lo_class ctP) thm_eq_trans)))))
+
+    val c_Bdom_vngs = Ctx_EQuote (XCtx [fm_B_in_Domf_and_Y, fm_Y_in_sfam, fm_vng_stage_hyp])
+    val th_bdv1_id = InCtx c_Ysf_vngs (Ident Fau fm_B_in_Domf_and_Y)
+    val th_bdv1_B_dom = and_elim1_I th_bdv1_id
+    val th_bdv1_Y_eq_pfB = and_elim2_I th_bdv1_id
+    val th_bdv1_B_in_A =
+      def_to_elim
+        (inst (lo_class ctB)
+          (Weak (Ctx_EQuote (XCtx [fm_B_in_Domf_and_Y, fm_Y_in_sfam])) th_vngs_fa_z_dom))
+        th_bdv1_B_dom
+    val th_bdv1_fB_eq_VB =
+      MP th_bdv1_B_in_A
+         (inst (lo_class ctB)
+           (Weak (Ctx_EQuote (XCtx [fm_B_in_Domf_and_Y, fm_Y_in_sfam])) th_vngs_agree))
+    val th_bdv1_pfB_eq_pVB =
+      MP th_bdv1_fB_eq_VB
+         (Weak c_Bdom_vngs (inst (lo_class eVB) (inst (lo_class efB) th_power_cong)))
+    val th_bdv1_Y_eq_pVB =
+      MP (AndR th_bdv1_Y_eq_pfB th_bdv1_pfB_eq_pVB)
+         (Weak c_Bdom_vngs
+           (inst (lo_class ePow_VB) (inst (lo_class ePow_fB) (inst (lo_class ctY) th_eq_trans_PQR))))
+    val th_bdv1_ex_B_stage =
+      ExisR (Fm_EQuote fm_B_in_A_and_Y) (lo_class ctB) vB
+        (AndR th_bdv1_B_in_A th_bdv1_Y_eq_pVB)
+    val th_Ysv1_ex_B_stage =
+      MP th_Ysv1_ex_B
+         (ImplR (ExisL (Fm_EQuote fm_B_in_Domf_and_Y) vB vB TClass th_bdv1_ex_B_stage))
+    val th_Ysv1_in_stage =
+      def_to_intro
+        (Weak c_Ysf_vngs (ComprAx b_vn_stage_A))
+        (AndR th_Ysv1_set th_Ysv1_ex_B_stage)
+    val th_vngs_sfam_sub_stfam =
+      def_to_intro
+        (Weak c_vngs (inst (lo_class eStageFam) (inst (lo_class eStepFam) (Thm.SubDef lvX lvZ lvY))))
+        (close_forall vY th_Ysv1_in_stage)
+
+    (* Show eStageFam c= eStepFam under fm_vng_stage_hyp *)
+    val fm_Y_in_stfam = In ctY eStageFam
+    val c_Yst_vngs = Ctx_EQuote (XCtx [fm_Y_in_stfam, fm_vng_stage_hyp])
+    val th_Ysv2_in = InCtx c_vngs (Ident Fau fm_Y_in_stfam)
+    val th_Ysv2_unf = def_to_elim (Weak c_Yst_vngs (ComprAx b_vn_stage_A)) th_Ysv2_in
+    val th_Ysv2_set = and_elim1_I th_Ysv2_unf
+    val th_Ysv2_ex_B = and_elim2_I th_Ysv2_unf
+
+    val c_BA_vngs = Ctx_EQuote (XCtx [fm_B_in_A_and_Y, fm_Y_in_stfam, fm_vng_stage_hyp])
+    val th_bdv2_id = InCtx c_Yst_vngs (Ident Fau fm_B_in_A_and_Y)
+    val th_bdv2_B_in_A = and_elim1_I th_bdv2_id
+    val th_bdv2_Y_eq_pVB = and_elim2_I th_bdv2_id
+    val th_bdv2_B_dom =
+      def_to_intro
+        (inst (lo_class ctB)
+          (Weak (Ctx_EQuote (XCtx [fm_B_in_A_and_Y, fm_Y_in_stfam])) th_vngs_fa_z_dom))
+        th_bdv2_B_in_A
+    val th_bdv2_fB_eq_VB =
+      MP th_bdv2_B_in_A
+         (inst (lo_class ctB)
+           (Weak (Ctx_EQuote (XCtx [fm_B_in_A_and_Y, fm_Y_in_stfam])) th_vngs_agree))
+    val th_bdv2_VB_eq_fB =
+      MP th_bdv2_fB_eq_VB
+         (Weak c_BA_vngs (inst (lo_class eVB) (inst (lo_class efB) thm_eq_sym)))
+    val th_bdv2_pVB_eq_pfB =
+      MP th_bdv2_VB_eq_fB
+         (Weak c_BA_vngs (inst (lo_class efB) (inst (lo_class eVB) th_power_cong)))
+    val th_bdv2_Y_eq_pfB =
+      MP (AndR th_bdv2_Y_eq_pVB th_bdv2_pVB_eq_pfB)
+         (Weak c_BA_vngs
+           (inst (lo_class ePow_fB) (inst (lo_class ePow_VB) (inst (lo_class ctY) th_eq_trans_PQR))))
+    val th_bdv2_ex_B_step =
+      ExisR (Fm_EQuote fm_B_in_Domf_and_Y) (lo_class ctB) vB
+        (AndR th_bdv2_B_dom th_bdv2_Y_eq_pfB)
+    val th_Ysv2_ex_B_step =
+      MP th_Ysv2_ex_B
+         (ImplR (ExisL (Fm_EQuote fm_B_in_A_and_Y) vB vB TClass th_bdv2_ex_B_step))
+    val th_Ysv2_in_step =
+      def_to_intro
+        (Weak c_Yst_vngs (ComprAx b_step_fam))
+        (AndR th_Ysv2_set th_Ysv2_ex_B_step)
+    val th_vngs_stfam_sub_sfam =
+      def_to_intro
+        (Weak c_vngs (inst (lo_class eStepFam) (inst (lo_class eStageFam) (Thm.SubDef lvX lvZ lvY))))
+        (close_forall vY th_Ysv2_in_step)
+
+    (* Show VonNeumannStepG(f) = eUnionPowVB from eStepFam c= eStageFam and eStageFam c= eStepFam *)
+    val c_wvng_s = Ctx_EQuote (XCtx [fm_w_in_vng, fm_vng_stage_hyp])
+    val th_wvs1_in_vng = InCtx c_vngs (Ident Fau fm_w_in_vng)
+    val th_wvs1_in_u = def_to_elim (Weak c_wvng_s th_w_in_vng_iff_u) th_wvs1_in_vng
+    val th_wvs1_set_ex =
+      def_to_elim
+        (Weak c_wvng_s (inst (lo_class ctw) (inst (lo_class eStepFam) thm_in_unary_union_iff)))
+        th_wvs1_in_u
+    val th_wvs1_set = and_elim1_I th_wvs1_set_ex
+    val th_wvs1_ex_y = and_elim2_I th_wvs1_set_ex
+
+    val fm_y_in_stfam_and_wy = And (In cty eStageFam) (In ctw cty)
+    val c_ysf_s1 = Ctx_EQuote (XCtx [fm_y_in_sfam_and_wy, fm_w_in_vng, fm_vng_stage_hyp])
+    val th_ys1_id = InCtx c_wvng_s (Ident Fau fm_y_in_sfam_and_wy)
+    val th_ys1_in_sfam = and_elim1_I th_ys1_id
+    val th_ys1_wy = and_elim2_I th_ys1_id
+    val th_ys1_sub_unf =
+      def_to_elim
+        (Weak c_ysf_s1 (inst (lo_class eStageFam) (inst (lo_class eStepFam) (Thm.SubDef lvX lvZ lva))))
+        (Weak (Ctx_EQuote (XCtx [fm_y_in_sfam_and_wy, fm_w_in_vng])) th_vngs_sfam_sub_stfam)
+    val th_ys1_in_stfam = MP th_ys1_in_sfam (inst (lo_class cty) th_ys1_sub_unf)
+    val th_ys1_ex_st =
+      ExisR (Fm_EQuote fm_y_in_stfam_and_wy) (lo_class cty) vy
+        (AndR th_ys1_in_stfam th_ys1_wy)
+    val th_wvs1_ex_st =
+      MP th_wvs1_ex_y
+         (ImplR (ExisL (Fm_EQuote fm_y_in_sfam_and_wy) vy vy TClass th_ys1_ex_st))
+    val th_wvs1_in_ust =
+      def_to_intro
+        (Weak c_wvng_s (inst (lo_class ctw) (inst (lo_class eStageFam) thm_in_unary_union_iff)))
+        (AndR th_wvs1_set th_wvs1_ex_st)
+    val th_vngs_vng_sub_ust =
+      def_to_intro
+        (Weak c_vngs (inst (lo_class eUnionPowVB) (inst (lo_class eStepGf) (Thm.SubDef lvX lvY lvw))))
+        (close_forall vw th_wvs1_in_ust)
+
+    val fm_w_in_ust = In ctw eUnionPowVB
+    val c_wust_s = Ctx_EQuote (XCtx [fm_w_in_ust, fm_vng_stage_hyp])
+    val th_wvs2_in_ust = InCtx c_vngs (Ident Fau fm_w_in_ust)
+    val th_wvs2_set_ex =
+      def_to_elim
+        (Weak c_wust_s (inst (lo_class ctw) (inst (lo_class eStageFam) thm_in_unary_union_iff)))
+        th_wvs2_in_ust
+    val th_wvs2_set = and_elim1_I th_wvs2_set_ex
+    val th_wvs2_ex_y = and_elim2_I th_wvs2_set_ex
+
+    val c_yst_s2 = Ctx_EQuote (XCtx [fm_y_in_stfam_and_wy, fm_w_in_ust, fm_vng_stage_hyp])
+    val th_ys2_id = InCtx c_wust_s (Ident Fau fm_y_in_stfam_and_wy)
+    val th_ys2_in_stfam = and_elim1_I th_ys2_id
+    val th_ys2_wy = and_elim2_I th_ys2_id
+    val th_ys2_sub_unf =
+      def_to_elim
+        (Weak c_yst_s2 (inst (lo_class eStepFam) (inst (lo_class eStageFam) (Thm.SubDef lvX lvZ lva))))
+        (Weak (Ctx_EQuote (XCtx [fm_y_in_stfam_and_wy, fm_w_in_ust])) th_vngs_stfam_sub_sfam)
+    val th_ys2_in_sfam = MP th_ys2_in_stfam (inst (lo_class cty) th_ys2_sub_unf)
+    val th_ys2_ex_sf =
+      ExisR (Fm_EQuote fm_y_in_sfam_and_wy) (lo_class cty) vy
+        (AndR th_ys2_in_sfam th_ys2_wy)
+    val th_wvs2_ex_sf =
+      MP th_wvs2_ex_y
+         (ImplR (ExisL (Fm_EQuote fm_y_in_stfam_and_wy) vy vy TClass th_ys2_ex_sf))
+    val th_wvs2_in_u =
+      def_to_intro
+        (Weak c_wust_s (inst (lo_class ctw) (inst (lo_class eStepFam) thm_in_unary_union_iff)))
+        (AndR th_wvs2_set th_wvs2_ex_sf)
+    val th_wvs2_in_vng =
+      def_to_intro (Weak c_wust_s th_w_in_vng_iff_u) th_wvs2_in_u
+    val th_vngs_ust_sub_vng =
+      def_to_intro
+        (Weak c_vngs (inst (lo_class eStepGf) (inst (lo_class eUnionPowVB) (Thm.SubDef lvX lvY lvw))))
+        (close_forall vw th_wvs2_in_vng)
+
+    val th_vngs_eq_ust =
+      def_to_intro
+        (Weak c_vngs (inst (lo_class eUnionPowVB) (inst (lo_class eStepGf) (Thm.EqDef lvX lvY))))
+        (AndR th_vngs_vng_sub_ust th_vngs_ust_sub_vng)
+    val th_von_neumann_step_g_on_stage =
+      close_forall_direct vf
+        (close_forall_direct vV (close_forall vA th_vngs_eq_ust))
+
+    (* Combine base case and stage unfolding into Entry ThmVonNeumannHierarchyByTransfiniteRecursion:
+         forall f V A,
+           (((forall B, ~(B in Dom(f))) -> (VonNeumannStepG(f) = emptyset)) /\
+            (((valOf(V, A) = VonNeumannStepG(f)) /\
+              ((Dom(f) = A) /\
+               (forall B, ((B in A) -> (valOf(f, B) = valOf(V, B)))))) ->
+             ((VonNeumannStepG(f) =
+               U { Y : Class | exists B, ((B in A) /\ (Y = Pow(valOf(V, B)))) }) /\
+              (valOf(V, A) =
+               U { Y : Class | exists B, ((B in A) /\ (Y = Pow(valOf(V, B)))) })))) *)
+    val fm_vn_full_hyp =
+      And (Eq eVA eStepGf) fm_vng_stage_hyp
+    val c_vn_full = ctx1 fm_vn_full_hyp
+    val th_vnf_id = Ident Fau fm_vn_full_hyp
+    val th_vnf_VA_eq_step = and_elim1_I th_vnf_id
+    val th_vnf_stage_hyp = and_elim2_I th_vnf_id
+    val th_vnf_step_eq_ust =
+      MP th_vnf_stage_hyp
+         (Weak c_vn_full
+           (inst (lo_class ctA)
+             (inst (lo_class ctV)
+               (inst (lo_class ctf) th_von_neumann_step_g_on_stage))))
+    val th_vnf_VA_eq_ust =
+      MP (AndR th_vnf_VA_eq_step th_vnf_step_eq_ust)
+         (Weak c_vn_full
+           (inst (lo_class eUnionPowVB) (inst (lo_class eStepGf) (inst (lo_class eVA) thm_eq_trans))))
+    val th_vnf_impl = ImplR (AndR th_vnf_step_eq_ust th_vnf_VA_eq_ust)
     val th_f_base_inst = inst (lo_class ctf) th_von_neumann_step_g_empty
     val th_vn_hierarchy_combined =
       close_forall_direct vf
         (close_forall_direct vV
-          (close_forall_direct vA (AndR th_f_base_inst th_vns_impl)))
+          (close_forall_direct vA (AndR th_f_base_inst th_vnf_impl)))
   in
     (th_def_restr,
      th_def_approx,
@@ -6825,8 +7558,13 @@ val (
      th_in_approx_class_iff,
      th_approx_sub_transfinite_rec,
      th_restrict_agree_from_sub,
+     th_power_cong,
+     th_restrict_eq_from_below,
+     th_von_neumann_step_g_on_stage,
+     th_transfinite_approx_coherence_step,
      th_transfinite_approx_coherence,
      th_transfinite_recursion_equation,
+     th_transfinite_recursion_uniqueness_step,
      th_transfinite_recursion_uniqueness,
      th_von_neumann_step_g_empty,
      th_vn_hierarchy_combined)
@@ -6845,8 +7583,13 @@ val all_transfinite_recursion_theorems : (string * Thm) list = [
   ("thm_in_approx_class_iff", thm_in_approx_class_iff),
   ("thm_approx_sub_transfinite_rec", thm_approx_sub_transfinite_rec),
   ("thm_restrict_agree_from_sub", thm_restrict_agree_from_sub),
+  ("thm_power_cong", thm_power_cong),
+  ("thm_restrict_eq_from_below", thm_restrict_eq_from_below),
+  ("thm_von_neumann_step_g_on_stage", thm_von_neumann_step_g_on_stage),
+  ("thm_transfinite_approx_coherence_step", thm_transfinite_approx_coherence_step),
   ("thm_transfinite_approx_coherence", thm_transfinite_approx_coherence),
   ("thm_transfinite_recursion_equation", thm_transfinite_recursion_equation),
+  ("thm_transfinite_recursion_uniqueness_step", thm_transfinite_recursion_uniqueness_step),
   ("thm_transfinite_recursion_uniqueness", thm_transfinite_recursion_uniqueness),
   ("thm_von_neumann_step_g_empty", thm_von_neumann_step_g_empty),
   ("thm_von_neumann_hierarchy_by_recursion", thm_von_neumann_hierarchy_by_recursion)
@@ -6880,5 +7623,231 @@ val transfinite_recursion_uniqueness_thm_entry_fm : unit -> Truth.Expression =
 
 val von_neumann_hierarchy_by_recursion_thm_entry_fm : unit -> Truth.Expression =
   thm_to_entry_fm thm_von_neumann_hierarchy_by_recursion;
+
+(* -------------------------------------------------------------------------- *)
+(* 13. Reduced Object-Level Variable Substitution Inside MKTD1-theory         *)
+(*     Explicit 3-argument operator SubstVar(t, x, v):                        *)
+(*       1) t : Class (what is being substituted — replacement object)        *)
+(*       2) x : Class (instead of what — target variable/code)                *)
+(*       3) v : Class (where — subject variable/code)                         *)
+(*     Defined conservatively via class comprehension:                        *)
+(*       SubstVar(t, x, v) = { u | ((v = x /\ u in t) \/ (~(v = x) /\ u in v)) } *)
+(*     with machine-checked hit and miss laws (`thm_reduced_var_subst_laws`): *)
+(*       forall t x v,                                                        *)
+(*         (((v = x) -> (SubstVar(t, x, v) = t)) /\                           *)
+(*          ((~(v = x)) -> (SubstVar(t, x, v) = v)))                          *)
+(* -------------------------------------------------------------------------- *)
+
+fun eSubstVar (t: Class.Expression, x: Class.Expression, v: Class.Expression) : Class.Expression =
+  EInject (HC (CpSymbol ("SubstVar", false, [
+    EInject (HLO (VClass t)),
+    EInject (HLO (VClass x)),
+    EInject (HLO (VClass v))
+  ])));
+
+val def_reduced_var_subst_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "DefReducedVarSubst",
+      params = [LVariable_id vt, LVariable_id vx, LVariable_id vv],
+      extra_bound = [LVariable_id vu],
+      lhs = fn [t, x, v] => eSubstVar (t, x, v)
+             | _ => raise (excErr "DefReducedVarSubst: arity mismatch"),
+      rhs = fn [t, x, v] => (fn [LVariable_id u] =>
+        CKappa (Fm_LBound_id (LBound_id (
+          LVariable_id u,
+          Or (And (Eq v x) (In (EVar u) t))
+             (And (Neg (Eq v x)) (In (EVar u) v))
+        )))
+       | _ => raise (excErr "DefReducedVarSubst: extra_bound mismatch"))
+       | _ => raise (excErr "DefReducedVarSubst: params mismatch")
+    }
+  end;
+
+val (
+  thm_def_reduced_var_subst,
+  thm_reduced_var_subst_hit,
+  thm_reduced_var_subst_miss,
+  thm_reduced_var_subst_laws
+) =
+  let
+    open GlobVar
+    open ThmWithPrf
+    val lvt = LVariable_id vt
+    val lvx = LVariable_id vx
+    val lvv = LVariable_id vv
+    val lvu = LVariable_id vu
+    val lvz = LVariable_id vz
+    val lvP = LVariable_id vP
+    val lvQ = LVariable_id vQ
+
+    fun lo_class c = EInject (HLO (VClass c))
+    fun ctx1 f = Ctx_EQuote (XCtx [f])
+    fun def_to_elim (th_iff: Thm) : Thm -> Thm =
+      impl_to_infer (iff_elim_right_I th_iff)
+    fun close_forall (v: Variable) (th_in_ctx: Thm) : Thm =
+      let
+        val th_impl = ImplR th_in_ctx
+        val fm_impl =
+          case Thm.Stmt_Expression th_impl of
+            EInject (HA (ApStmt (_, _, EInject (HQuote f)))) => f
+          | _ => raise Fail "close_forall: unexpected statement shape"
+      in
+        ForaR (Fm_EQuote fm_impl) v v TClass th_impl
+      end
+    fun close_forall_direct (v: Variable) (th_body: Thm) : Thm =
+      let
+        val fm_body =
+          case Thm.Stmt_Expression th_body of
+            EInject (HA (ApStmt (_, _, EInject (HQuote f)))) => f
+          | _ => raise Fail "close_forall_direct: unexpected statement shape"
+      in
+        ForaR (Fm_EQuote fm_body) v v TClass th_body
+      end
+    fun in_to_set (t: Class.Expression) (w: Class.Expression) (th_t_in_w: Thm) : Thm =
+      let
+        val c = ctx_of th_t_in_w
+        val th_imp = Weak c (inst (lo_class w) (inst (lo_class t) thm_in_imp_set))
+      in
+        MP th_t_in_w th_imp
+      end
+
+    val th_def_sv = Thm.KernelDef def_reduced_var_subst_cert [lvt, lvx, lvv, lvu]
+    val eSV = eSubstVar (ctt, ctx, ctv)
+    val fm_v_eq_x = Eq ctv ctx
+    val fm_v_neq_x = Neg fm_v_eq_x
+    val fm_u_in_t = In ctu ctt
+    val fm_u_in_v = In ctu ctv
+    val fm_sv_br1 = And fm_v_eq_x fm_u_in_t
+    val fm_sv_br2 = And fm_v_neq_x fm_u_in_v
+    val fm_sv_body = Or fm_sv_br1 fm_sv_br2
+    val b_sv = LBound_id (lvu, fm_sv_body)
+    val eKappaSV = CKappa (Fm_LBound_id b_sv)
+
+    val th_sv_inst =
+      inst (lo_class ctv) (inst (lo_class ctx) (inst (lo_class ctt) th_def_sv))
+    val th_lis_sv =
+      inst (lo_class eKappaSV) (inst (lo_class eSV) (LeftInSoundAx lvP lvQ lvz))
+    val th_u_in_sv_iff_k = inst (lo_class ctu) (MP th_sv_inst th_lis_sv)
+    val th_u_in_k_iff = ComprAx b_sv
+    val fm_u_in_sv = In ctu eSV
+
+    (* Hit law: [v = x] |- SubstVar(t, x, v) = t *)
+    val c_hit = ctx1 fm_v_eq_x
+    val c_u_sv_hit = Ctx_EQuote (XCtx [fm_u_in_sv, fm_v_eq_x])
+    val th_uh1_in_sv = InCtx c_hit (Ident Fau fm_u_in_sv)
+    val th_uh1_in_k = def_to_elim (Weak c_u_sv_hit th_u_in_sv_iff_k) th_uh1_in_sv
+    val th_uh1_or =
+      and_elim2_I (def_to_elim (Weak c_u_sv_hit th_u_in_k_iff) th_uh1_in_k)
+
+    val c_br1_hit = Ctx_EQuote (XCtx [fm_sv_br1, fm_u_in_sv, fm_v_eq_x])
+    val th_br1_hit_u_t = and_elim2_I (InCtx c_u_sv_hit (Ident Fau fm_sv_br1))
+
+    val c_br2_hit = Ctx_EQuote (XCtx [fm_sv_br2, fm_u_in_sv, fm_v_eq_x])
+    val th_br2_hit_neq = and_elim1_I (InCtx c_u_sv_hit (Ident Fau fm_sv_br2))
+    val th_br2_hit_eq =
+      Weak (Ctx_EQuote (XCtx [fm_sv_br2, fm_u_in_sv])) (Ident Fau fm_v_eq_x)
+    val th_br2_hit_bot =
+      MP th_br2_hit_eq (MP th_br2_hit_neq (A9 c_br2_hit fm_v_eq_x))
+    val th_br2_hit_u_t = MP th_br2_hit_bot (A11 c_br2_hit fm_u_in_t)
+
+    val th_uh1_u_in_t =
+      MP th_uh1_or (ImplR (OrL th_br1_hit_u_t th_br2_hit_u_t))
+    val th_hit_sv_sub_t =
+      def_to_intro
+        (Weak c_hit (inst (lo_class ctt) (inst (lo_class eSV) (Thm.SubDef lvP lvQ lvu))))
+        (close_forall vu th_uh1_u_in_t)
+
+    val c_u_t_hit = Ctx_EQuote (XCtx [fm_u_in_t, fm_v_eq_x])
+    val th_uh2_in_t = InCtx c_hit (Ident Fau fm_u_in_t)
+    val th_uh2_u_set = in_to_set ctu ctt th_uh2_in_t
+    val th_uh2_eq = Weak (ctx1 fm_u_in_t) (Ident Fau fm_v_eq_x)
+    val th_uh2_or =
+      Or1R (Fm_EQuote fm_sv_br2) (AndR th_uh2_eq th_uh2_in_t)
+    val th_uh2_in_k =
+      def_to_intro (Weak c_u_t_hit th_u_in_k_iff) (AndR th_uh2_u_set th_uh2_or)
+    val th_uh2_in_sv =
+      def_to_intro (Weak c_u_t_hit th_u_in_sv_iff_k) th_uh2_in_k
+    val th_hit_t_sub_sv =
+      def_to_intro
+        (Weak c_hit (inst (lo_class eSV) (inst (lo_class ctt) (Thm.SubDef lvP lvQ lvu))))
+        (close_forall vu th_uh2_in_sv)
+
+    val th_hit_sv_eq_t =
+      def_to_intro
+        (Weak c_hit (inst (lo_class ctt) (inst (lo_class eSV) (Thm.EqDef lvP lvQ))))
+        (AndR th_hit_sv_sub_t th_hit_t_sub_sv)
+    val th_hit_impl = ImplR th_hit_sv_eq_t
+    val th_sv_hit =
+      close_forall_direct vt (close_forall_direct vx (close_forall_direct vv th_hit_impl))
+
+    (* Miss law: [~(v = x)] |- SubstVar(t, x, v) = v *)
+    val c_miss = ctx1 fm_v_neq_x
+    val c_u_sv_miss = Ctx_EQuote (XCtx [fm_u_in_sv, fm_v_neq_x])
+    val th_um1_in_sv = InCtx c_miss (Ident Fau fm_u_in_sv)
+    val th_um1_in_k = def_to_elim (Weak c_u_sv_miss th_u_in_sv_iff_k) th_um1_in_sv
+    val th_um1_or =
+      and_elim2_I (def_to_elim (Weak c_u_sv_miss th_u_in_k_iff) th_um1_in_k)
+
+    val c_br1_miss = Ctx_EQuote (XCtx [fm_sv_br1, fm_u_in_sv, fm_v_neq_x])
+    val th_br1_miss_eq = and_elim1_I (InCtx c_u_sv_miss (Ident Fau fm_sv_br1))
+    val th_br1_miss_neq =
+      Weak (Ctx_EQuote (XCtx [fm_sv_br1, fm_u_in_sv])) (Ident Fau fm_v_neq_x)
+    val th_br1_miss_bot =
+      MP th_br1_miss_eq (MP th_br1_miss_neq (A9 c_br1_miss fm_v_eq_x))
+    val th_br1_miss_u_v = MP th_br1_miss_bot (A11 c_br1_miss fm_u_in_v)
+
+    val th_br2_miss_u_v = and_elim2_I (InCtx c_u_sv_miss (Ident Fau fm_sv_br2))
+
+    val th_um1_u_in_v =
+      MP th_um1_or (ImplR (OrL th_br1_miss_u_v th_br2_miss_u_v))
+    val th_miss_sv_sub_v =
+      def_to_intro
+        (Weak c_miss (inst (lo_class ctv) (inst (lo_class eSV) (Thm.SubDef lvP lvQ lvu))))
+        (close_forall vu th_um1_u_in_v)
+
+    val c_u_v_miss = Ctx_EQuote (XCtx [fm_u_in_v, fm_v_neq_x])
+    val th_um2_in_v = InCtx c_miss (Ident Fau fm_u_in_v)
+    val th_um2_u_set = in_to_set ctu ctv th_um2_in_v
+    val th_um2_neq = Weak (ctx1 fm_u_in_v) (Ident Fau fm_v_neq_x)
+    val th_um2_or =
+      Or2R (Fm_EQuote fm_sv_br1) (AndR th_um2_neq th_um2_in_v)
+    val th_um2_in_k =
+      def_to_intro (Weak c_u_v_miss th_u_in_k_iff) (AndR th_um2_u_set th_um2_or)
+    val th_um2_in_sv =
+      def_to_intro (Weak c_u_v_miss th_u_in_sv_iff_k) th_um2_in_k
+    val th_miss_v_sub_sv =
+      def_to_intro
+        (Weak c_miss (inst (lo_class eSV) (inst (lo_class ctv) (Thm.SubDef lvP lvQ lvu))))
+        (close_forall vu th_um2_in_sv)
+
+    val th_miss_sv_eq_v =
+      def_to_intro
+        (Weak c_miss (inst (lo_class ctv) (inst (lo_class eSV) (Thm.EqDef lvP lvQ))))
+        (AndR th_miss_sv_sub_v th_miss_v_sub_sv)
+    val th_miss_impl = ImplR th_miss_sv_eq_v
+    val th_sv_miss =
+      close_forall_direct vt (close_forall_direct vx (close_forall_direct vv th_miss_impl))
+
+    val th_sv_laws =
+      close_forall_direct vt
+        (close_forall_direct vx
+          (close_forall_direct vv (AndR th_hit_impl th_miss_impl)))
+  in
+    (th_def_sv, th_sv_hit, th_sv_miss, th_sv_laws)
+  end;
+
+val _ =
+  List.app
+    (fn th => verify_meta_or_incompleteness_opt_prf (SOME th))
+    [thm_def_reduced_var_subst, thm_reduced_var_subst_hit, thm_reduced_var_subst_miss, thm_reduced_var_subst_laws];
+
+fun reduced_var_subst_def_entry_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_reduced_var_subst_cert;
+
+val reduced_var_subst_laws_thm_entry_fm : unit -> Truth.Expression =
+  thm_to_entry_fm thm_reduced_var_subst_laws;
 
 val _ = unmute ();

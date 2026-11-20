@@ -4,3 +4,5 @@ DefMetaConecessitation
 DefAtMostOneBinder
 DefExistsUniqueBinder
 AxmMetaClassComprehension
+DefReducedVarSubst
+ThmReducedVarSubstLaws

@@ -1062,7 +1062,7 @@ fun transfinite_approx_coherence_thm_entry () : Entry =
   field_title       = "Step 1 of Transfinite Recursion on On: coherence of approximations on common ordinal domains",
   field_yty         = YThm,
   field_data        = DFm (transfinite_approx_coherence_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_transfinite_approx_coherence : Thm, verified by Thm.checkPipeline and Thm.slow_check): for any two G-approximations g and h and any ordinal B in Dom(g) n Dom(h), if their restrictions Restrict(g, B) and Restrict(h, B) agree below B (at the minimal ordinal of any hypothetical disagreement), then valOf(g, B) = valOf(G, Restrict(g, B)) = valOf(h, B).",
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_transfinite_approx_coherence and thm_transfinite_approx_coherence_step : Thm, verified by Thm.checkPipeline and Thm.slow_check): proved by transfinite epsilon-induction (EpsIndAx) on K_1 = { B : Class | (B in (Dom(g) n Dom(h))) -> (valOf(g, B) = valOf(h, B)) } using transitivity of the ordinal intersection Dom(g) n Dom(h) (thm_bininter_transitive) and extensional restriction equality (thm_restrict_eq_from_below), concluding Restrict(g, A) = Restrict(h, A) and valOf(g, A) = valOf(G, Restrict(g, A)) = valOf(h, A) for all A in Dom(g) n Dom(h).",
   field_cmd         = Unit_id
 };
 
@@ -1082,7 +1082,7 @@ fun transfinite_recursion_uniqueness_thm_entry () : Entry =
   field_title       = "Step 4 of Transfinite Recursion on On: uniqueness of the transfinite recursion class-function",
   field_yty         = YThm,
   field_data        = DFm (transfinite_recursion_uniqueness_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_transfinite_recursion_uniqueness : Thm, verified by Thm.checkPipeline and Thm.slow_check): if two class-functions F and H both satisfy the transfinite recursion equation on On and their restrictions Restrict(F, A) = Restrict(H, A) agree below A in On, then valOf(F, A) = valOf(H, A).",
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_transfinite_recursion_uniqueness and thm_transfinite_recursion_uniqueness_step : Thm, verified by Thm.checkPipeline and Thm.slow_check): proved by transfinite epsilon-induction (EpsIndAx) on K_4 = { B : Class | (B in On) -> (valOf(F, B) = valOf(H, B)) } using transitivity of On (thm_on_is_transitive) and extensional restriction equality (thm_restrict_eq_from_below), concluding Restrict(F, A) = Restrict(H, A) and valOf(F, A) = valOf(H, A) for all A in On.",
   field_cmd         = Unit_id
 };
 
@@ -1092,7 +1092,7 @@ fun von_neumann_hierarchy_by_recursion_thm_entry () : Entry =
   field_title       = "Application of Transfinite Recursion on On: construction of the von Neumann cumulative hierarchy V_A = U_(B in A) P(V_B)",
   field_yty         = YThm,
   field_data        = DFm (von_neumann_hierarchy_by_recursion_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_von_neumann_hierarchy_by_recursion and thm_von_neumann_step_g_empty : Thm, verified by Thm.checkPipeline and Thm.slow_check): instantiating transfinite recursion on On with generator VonNeumannStepG yields VonNeumannStepG(f) = 0 when Dom(f) is empty (so V_0 = 0) and valOf(V, A) = VonNeumannStepG(Restrict(V, A)) = U { Y : Class | exists (B:Class), (B in A) /\\ (Y = Pow(valOf(V, B))) }.",
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_von_neumann_hierarchy_by_recursion, thm_von_neumann_step_g_empty, thm_von_neumann_step_g_on_stage, and thm_power_cong : Thm, verified by Thm.checkPipeline and Thm.slow_check): instantiating transfinite recursion on On with generator VonNeumannStepG yields VonNeumannStepG(f) = 0 when Dom(f) is empty (so V_0 = 0), unfolds VonNeumannStepG(f) = U { Y : Class | exists (B:Class), (B in A) /\\ (Y = Pow(valOf(V, B))) } whenever Dom(f) = A and f agrees with V on A via powerclass congruence (thm_power_cong), and concludes valOf(V, A) = U { Y : Class | exists (B:Class), (B in A) /\\ (Y = Pow(valOf(V, B))) }.",
   field_cmd         = Unit_id
 };
 
@@ -1601,6 +1601,26 @@ fun conecessitation_def_entry () : Entry =
 };
 
 
+fun reduced_var_subst_def_entry () : Entry =
+{
+  field_title       = "Reduced object-level variable substitution operator SubstVar(t, x, v)",
+  field_yty         = YDef,
+  field_data        = DFm (reduced_var_subst_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (DefReducedVarSubst, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): explicit 3-argument object-level substitution operator SubstVar(t, x, v) = { u : Class | (((v = x) /\\ (u in t)) \\/ ((~(v = x)) /\\ (u in v))) } taking (1) what is being substituted (t), (2) instead of what (x), and (3) where (v), internalizing atomic variable substitution as a first-class object inside MKTD1-theory.",
+  field_cmd         = Unit_id
+};
+
+
+fun reduced_var_subst_laws_thm_entry () : Entry =
+{
+  field_title       = "Hit and miss laws of reduced object-level variable substitution SubstVar(t, x, v)",
+  field_yty         = YThm,
+  field_data        = DFm (reduced_var_subst_laws_thm_entry_fm),
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_reduced_var_subst_laws, thm_reduced_var_subst_hit, and thm_reduced_var_subst_miss : Thm, verified by Thm.checkPipeline and Thm.slow_check): proves constructively inside MKTD1-theory that (v = x) -> (SubstVar(t, x, v) = t) (hit law) and (~(v = x)) -> (SubstVar(t, x, v) = v) (miss law).",
+  field_cmd         = Unit_id
+};
+
+
 fun loeb_thm_entry () : Entry =
 {
   field_title       = (
@@ -1805,6 +1825,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("DefAtMostOneBinder",           uniq_def_entry),
   ("DefExistsUniqueBinder",        exis_uniq_def_entry),
   ("AxmMetaClassComprehension",    class_comprehension_meta_axm_entry),
+  ("DefReducedVarSubst",           reduced_var_subst_def_entry),
+  ("ThmReducedVarSubstLaws",       reduced_var_subst_laws_thm_entry),
 
   (* Section 5: Incompleteness-Related Statements *)
   ("ThmLoeb",                      loeb_thm_entry),
