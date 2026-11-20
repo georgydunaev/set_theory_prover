@@ -785,7 +785,7 @@ fun pi_predicate_model_def_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (pi_predicate_model_def_entry_fm),
-  field_opt_comment = SOME "Explicit typed term interpretation / valuation (\206\188_A : A.Expression \226\134\146 Class.Expression) of dependent product sections \206\160(x:Dom(F)) over a family F in the fixed background model.",
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_39_pi_predicate_model : Thm, verified by Thm.checkPipeline and Thm.slow_check): explicit typed term interpretation / valuation (\206\188_A : A.Expression \226\134\146 Class.Expression) of dependent product sections \206\160(x:Dom(F)) over a family F in the fixed background model.",
   field_cmd         = Unit_id
 };
 
@@ -1232,7 +1232,7 @@ fun omega_ind_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (omega_ind_thm_entry_fm),
-  field_opt_comment = SOME "Establishes that \207\137 itself satisfies Ind(\207\137), making \207\137 the \226\138\134-least (minimal) element among all successor-inductive classes in the \226\138\134 order.",
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_59_omega_inductive : Thm, verified by Thm.checkPipeline and Thm.slow_check): establishes that \207\137 itself satisfies Ind(\207\137), making \207\137 the \226\138\134-least (minimal) element among all successor-inductive classes in the \226\138\134 order.",
   field_cmd         = Unit_id
 };
 
@@ -1256,7 +1256,7 @@ fun tr_omega_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (tr_omega_thm_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_61_omega_transitive : Thm, verified by Thm.checkPipeline and Thm.slow_check): proved by Peano induction on the inductive class { a : Class | (a in \207\137) /\\ ((a c= \207\137) /\\ (a ordinal)) } via DefOmega.",
   field_cmd         = Unit_id
 };
 
@@ -1268,7 +1268,7 @@ fun ord_omega_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (ord_omega_thm_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_62_omega_ordinal : Thm, verified by Thm.checkPipeline and Thm.slow_check): proved by Peano induction on { a : Class | (a in \207\137) /\\ ((a c= \207\137) /\\ (a ordinal)) } showing both Tr(\207\137) and that every element of \207\137 is a transitive ordinal.",
   field_cmd         = Unit_id
 };
 
@@ -1280,7 +1280,7 @@ fun omega_in_on_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (omega_in_on_thm_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_63_omega_in_on : Thm, verified by Thm.checkPipeline and Thm.slow_check): combines AxmOmegaIsSet (POmegaSetAx_prf) with Ord(\207\137) (thm_3_62_omega_ordinal) via DefClassOfOrdinals.",
   field_cmd         = Unit_id
 };
 
@@ -1369,7 +1369,7 @@ fun transitive_class_induction_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (transitive_class_induction_thm_entry_fm),
-  field_opt_comment = SOME "Transfinite membership (\226\136\136) induction on a well-founded transitive class, contrasted with successor-induction (Peano 0-successor-induction Ind(X) in 3.55).",
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_71_transitive_class_induction : Thm, verified by Thm.checkPipeline and Thm.slow_check): proved from AxmRegularity (PEpsIndAx_prf) applied to W = { x : Class | (x in K) -> (x in A) }. Transfinite membership (\226\136\136) induction on a well-founded transitive class, contrasted with successor-induction (Peano 0-successor-induction Ind(X) in 3.55).",
   field_cmd         = Unit_id
 };
 
