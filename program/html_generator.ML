@@ -2208,58 +2208,59 @@ fun lookup_thm_axioms_and_defs_used (ename: string) : (string list * string list
           | NONE => ([], []));
 
 fun format_axioms_used_plain (ename: string) : string =
-  let
-    val (axms, defs) = lookup_thm_axioms_and_defs_used ename
-  in
-    if List.null axms andalso List.null defs then ""
-    else
-      let
-        val axm_str =
-          if List.null axms then "(none -- pure sequent / definitional)"
-          else String.concatWith ", " axms
-        val def_str =
-          if List.null defs then ""
-          else " | Definitions Used: " ^ String.concatWith ", " defs
-      in
-        axm_str ^ def_str
-      end
-  end;
+  case lookup_thm_kernel_witness ename of
+      NONE => ""
+    | SOME th =>
+        let
+          val (axms, defs) = lookup_thm_axioms_and_defs_used ename
+          val nodes = Thm.prf_node_count (Thm.prf th)
+          val axm_str =
+            if List.null axms then "(none -- pure sequent / definitional)"
+            else String.concatWith ", " axms
+          val def_str =
+            if List.null defs then ""
+            else " | Definitions Used: " ^ String.concatWith ", " defs
+        in
+          axm_str ^ def_str ^ " | Kernel Prf Nodes: " ^ Int.toString nodes
+        end;
 
 fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
-  let
-    val (axms, defs) = lookup_thm_axioms_and_defs_used ename
-    fun link_item nm =
-      let
-        val href_prefix = if base_href = "" then "" else base_href
-        val has_entry =
-          (let val _ = lookup_num_by_entry_name nm in true end) handle _ => false
-      in
-        if has_entry then
-          "<a href=\"" ^ href_prefix ^ "#" ^ nm ^ "\" class=\"sym-link\" title=\"" ^
-          html_escape (ref_entry nm) ^ "\"><code>" ^ html_escape nm ^ "</code> (" ^
-          html_escape (entry_num nm) ^ ")</a>"
-        else
-          "<code>" ^ html_escape nm ^ "</code>"
-      end
-  in
-    if List.null axms andalso List.null defs then ""
-    else
-      let
-        val axm_html =
-          if List.null axms then "<code>(none -- pure sequent / definitional)</code>"
-          else String.concatWith ", " (List.map link_item axms)
-        val def_html =
-          if List.null defs then ""
-          else
-            " &nbsp;|&nbsp; <strong style=\"color:#94a3b8;\">Definitions Used:</strong> " ^
-            String.concatWith ", " (List.map link_item defs)
-      in
-        "            <tr>\n" ^
-        "              <th class=\"field-name\">Axioms Used</th>\n" ^
-        "              <td class=\"field-value proof-cell\">" ^ axm_html ^ def_html ^ "</td>\n" ^
-        "            </tr>\n"
-      end
-  end;
+  case lookup_thm_kernel_witness ename of
+      NONE => ""
+    | SOME th =>
+        let
+          val (axms, defs) = lookup_thm_axioms_and_defs_used ename
+          val nodes = Thm.prf_node_count (Thm.prf th)
+          fun link_item nm =
+            let
+              val href_prefix = if base_href = "" then "" else base_href
+              val has_entry =
+                (let val _ = lookup_num_by_entry_name nm in true end) handle _ => false
+            in
+              if has_entry then
+                "<a href=\"" ^ href_prefix ^ "#" ^ nm ^ "\" class=\"sym-link\" title=\"" ^
+                html_escape (ref_entry nm) ^ "\"><code>" ^ html_escape nm ^ "</code> (" ^
+                html_escape (entry_num nm) ^ ")</a>"
+              else
+                "<code>" ^ html_escape nm ^ "</code>"
+            end
+          val axm_html =
+            if List.null axms then "<code>(none -- pure sequent / definitional)</code>"
+            else String.concatWith ", " (List.map link_item axms)
+          val def_html =
+            if List.null defs then ""
+            else
+              " &nbsp;|&nbsp; <strong style=\"color:#94a3b8;\">Definitions Used:</strong> " ^
+              String.concatWith ", " (List.map link_item defs)
+          val nodes_html =
+            " &nbsp;|&nbsp; <strong style=\"color:#94a3b8;\">Kernel Prf Nodes:</strong> <code>" ^
+            Int.toString nodes ^ "</code>"
+        in
+          "            <tr>\n" ^
+          "              <th class=\"field-name\">Axioms Used</th>\n" ^
+          "              <td class=\"field-value proof-cell\">" ^ axm_html ^ def_html ^ nodes_html ^ "</td>\n" ^
+          "            </tr>\n"
+        end;
 
 fun render_proof_term_row base_href ename =
   let
@@ -2325,7 +2326,9 @@ fun render_proof_term_row base_href ename =
         "  )\n" ^
         ")"
       else
-        lookup_prf_constructor ename
+        (case lookup_thm_kernel_witness ename of
+            SOME th => Thm.prf_tree_summary 4 (Thm.prf th)
+          | NONE => lookup_prf_constructor ename)
   in
     "            <tr>\n" ^
     "              <th class=\"field-name\">Proof Term</th>\n" ^
@@ -3451,6 +3454,19 @@ fun render_changelog_page () =
       "          </tr>\n" ^
       "        </thead>\n" ^
       "        <tbody>\n" ^
+      "          <tr id=\"rel-1-4-0\" class=\"external-row\">\n" ^
+      "            <td class=\"external-num\"><a href=\"#rel-1-4-0\" class=\"num-anchor\">1.4.0</a></td>\n" ^
+      "            <td class=\"external-entity\">\n" ^
+      "              <table class=\"internal-entity-table\">\n" ^
+      "                <tbody>\n" ^
+      "                  <tr><th class=\"field-name\">Version &amp; Date</th><td class=\"field-value\"><strong>v1.4.0 &mdash; 2026-11-20</strong></td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Transfinite Recursion &amp; Von Neumann Hierarchy</th><td class=\"field-value\">Formalized and verified the NBG/MK Transfinite Recursion Theorem on <code>On</code> and the Von Neumann Cumulative Hierarchy <code>V_&alpha;</code> in both <code>MKTD1-system</code> (entries 3.91&ndash;3.98: <code>DefDomainRestriction</code>, <code>DefTransfiniteApproximation</code>, <code>DefTransfiniteRecursionGraph</code>, <code>DefVonNeumannStepGenerator</code>, <code>ThmTransfiniteApproxCoherence</code>, <code>ThmTransfiniteRecursionEquation</code>, <code>ThmTransfiniteRecursionUniqueness</code>, <code>ThmVonNeumannHierarchyByTransfiniteRecursion</code>) and <code>MKTD2-system</code> (<code>NBG-226</code>&ndash;<code>NBG-230</code>).</td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Internalized Variable Substitution &amp; Dependent Bridges</th><td class=\"field-value\">Defined the explicit 3-argument object-level variable substitution operator <code>SubstVar(t, x, v)</code> inside <code>MKTD1-theory</code> (entries 4.07 <code>DefReducedVarSubst</code> and 4.08 <code>ThmReducedVarSubstLaws</code>) and <code>MKTD2-theory</code> (<code>NBG-233</code>, <code>NBG-235</code>, <code>NBG-236</code>), dependent &Sigma;/&Pi; family bridges (<code>NBG-231</code>&ndash;<code>NBG-232</code>), and unary vs. binary intersection inclusion (<code>NBG-234</code>).</td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Complete Section 3 Theorem Verification &amp; Axioms Used Audit</th><td class=\"field-value\">Replaced all Section 3 theorem AST placeholders with machine-checked <code>Thm</code> witnesses (3.11, 3.18, 3.37, 3.39, 3.58&ndash;3.67, 3.71, 3.77&ndash;3.78, plus <code>NBG-237</code>&ndash;<code>NBG-239</code>), standardized theorem status to <code>Verified</code>, and added automatic <strong>Axioms Used</strong>, <strong>Definitions Used</strong>, and <strong>Kernel Prf Nodes</strong> rows to every theorem.</td></tr>\n" ^
+      "                </tbody>\n" ^
+      "              </table>\n" ^
+      "            </td>\n" ^
+      "          </tr>\n" ^
       "          <tr id=\"rel-1-3-0\" class=\"external-row\">\n" ^
       "            <td class=\"external-num\"><a href=\"#rel-1-3-0\" class=\"num-anchor\">1.3.0</a></td>\n" ^
       "            <td class=\"external-entity\">\n" ^
@@ -3601,7 +3617,7 @@ fun render_generated_index_page () =
       ("01a", "manual_top.html", "Decoupled Entity Database Top Navigation & Header Component", "HTML Component", "html_generator.ML from newchecker.ML", "Top header component of the manual (title, subtitle, quick navigation, formula display controls, and TOC)."),
       ("01b", "manual_the_rest.html", "Decoupled Entity Database Body (Sections 1-5 Without Header)", "HTML Component", "html_generator.ML from newchecker.ML", "Decoupled body component of the manual containing all " ^ total_entry_count_str ^ " kernel entities without duplicate top header, tailored for portal embedding."),
       ("02", "variant1.html", "MKTD1-system / MKTD1-prover Catalog (MKTD1-framework)", "HTML Catalog", "html_generator.ML from newchecker.ML", "Dedicated MKTD1-system reference catalog (Fm_Expre, Class_Expre, Stmt, Ctx, Theory, Prf, Class)."),
-      ("03", "variant2.html", "MKTD2-system / MKTD2-prover Catalog (MKTD2-framework)", "HTML Catalog", "nbg_html_generator.ML from verified_theorems.ML", "Dedicated MKTD2-system Formulas-as-Types reference catalog (220 mechanically type-checked records: 197 Derived + 16 Definitions + 7 Axioms)."),
+      ("03", "variant2.html", "MKTD2-system / MKTD2-prover Catalog (MKTD2-framework)", "HTML Catalog", "nbg_html_generator.ML from verified_theorems.ML", "Dedicated MKTD2-system Formulas-as-Types reference catalog (239 mechanically type-checked records: 216 Derived + 16 Definitions + 7 Axioms)."),
       ("04", "nbg_library.html", "MKTD2-system Library Catalog (MKTD2-theory)", "HTML Catalog", "nbg_html_generator.ML from verified_theorems.ML", "Complete MKTD2-system constructive lambda-term library with proof term sizes and clickable formulas."),
       ("05", "proofs.html", "Verified Theorems & Inference Rules Gallery", "HTML Catalog", "html_generator.ML from newchecker.ML", "Filtered gallery of all kernel-verified theorems and primitive/derived inference rules."),
       ("06", "dependent_types.html", "Dependent Types, Families, Sigma/Pi & Universes", "HTML Catalog", "html_generator.ML from newchecker.ML", "Dependent types, families, Sigma/Pi, cardinals, and Grothendieck-Tarski universes ordered via types/order_dependent_types.txt."),
@@ -3615,7 +3631,7 @@ fun render_generated_index_page () =
       ("14", "sections/sec-4.html", "Section 4: Metalogical Laws (" ^ sec4_range_plain ^ ")", "HTML Section", "html_generator.ML from newchecker.ML", "Standalone Section 4 catalog page."),
       ("15", "sections/sec-5.html", "Section 5: Incompleteness Statements (" ^ sec5_range_plain ^ ")", "HTML Section", "html_generator.ML from newchecker.ML", "Standalone Section 5 catalog page."),
       ("16", "theory_db.json", "MKTD1-system Machine-Readable Entity Database", "JSON Export", "html_generator.ML from newchecker.ML", total_entry_count_str ^ " MKTD1-theory kernel entries with Unicode, SML Kernel AST, HTML-linked Unicode, and hyperlinked LaTeX fields."),
-      ("17", "nbg_library.json", "MKTD2-system Machine-Readable Library", "JSON Export", "nbg_html_generator.ML from verified_theorems.ML", "220 type-checked MKTD2-theory records in structured JSON format."),
+      ("17", "nbg_library.json", "MKTD2-system Machine-Readable Library", "JSON Export", "nbg_html_generator.ML from verified_theorems.ML", "239 type-checked MKTD2-theory records in structured JSON format."),
       ("18", "output.txt", "Plain-Text Kernel Entity Database", "Plain Text", "html_generator.ML from newchecker.ML", "Clean plain-text dump of all " ^ total_entry_count_str ^ " entries (" ^ full_range_plain ^ ")."),
       ("19", "changelog.html", "Kernel Entity Database & Presentation Changelog", "HTML Document", "html_generator.ML", "Documented changelog of additions (Dunaev pairs, Dunaev class-lists, Incompleteness, Metatheory), renumberings, and presentation pipeline revisions."),
       ("20", "glossary.html", "Glossary of Class-Theoretic Terminology & Notation Disambiguation", "HTML Glossary", "html_generator.ML from docs/glossary.md", "Formal definitions of Dunaev tagged ordered pairs, Dunaev class-lists, context environments (Delta vs Gamma), and delimiter disambiguation matrix."),

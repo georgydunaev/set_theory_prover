@@ -1043,6 +1043,103 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PImplL_prf (p1, p2) => merge_unique_strs (defs_used p1) (defs_used p2)
       | _ => [];
 
+  fun prf_node_count (Prf_id p : Prf) : int =
+    case p of
+        PImplR_prf p1 => 1 + prf_node_count p1
+      | PAnd1L_prf (_, p1) => 1 + prf_node_count p1
+      | PAnd2L_prf (_, p1) => 1 + prf_node_count p1
+      | PAndR_prf (p1, p2) => 1 + prf_node_count p1 + prf_node_count p2
+      | POr1R_prf (_, p1) => 1 + prf_node_count p1
+      | POr2R_prf (_, p1) => 1 + prf_node_count p1
+      | POrL_prf (p1, p2) => 1 + prf_node_count p1 + prf_node_count p2
+      | PNegR_prf p1 => 1 + prf_node_count p1
+      | PNegL_prf (_, p1) => 1 + prf_node_count p1
+      | PForaL_prf (_, _, _, p1) => 1 + prf_node_count p1
+      | PExisR_prf (_, _, _, p1) => 1 + prf_node_count p1
+      | PForaR_prf (_, _, _, _, p1) => 1 + prf_node_count p1
+      | PExisL_prf (_, _, _, _, p1) => 1 + prf_node_count p1
+      | PWeakening_prf (_, p1) => 1 + prf_node_count p1
+      | PWeak_prf (_, p1) => 1 + prf_node_count p1
+      | PInCtx_prf (_, p1) => 1 + prf_node_count p1
+      | POmnis_prf p1 => 1 + prf_node_count p1
+      | PCredo_prf p1 => 1 + prf_node_count p1
+      | PMP_prf (p1, p2) => 1 + prf_node_count p1 + prf_node_count p2
+      | PCut_prf (p1, p2) => 1 + prf_node_count p1 + prf_node_count p2
+      | PImplL_prf (p1, p2) => 1 + prf_node_count p1 + prf_node_count p2
+      | _ => 1;
+
+  fun prf_tree_summary (max_depth: int) (prf_root: Prf) : string =
+    let
+      fun indent 0 = ""
+        | indent n = "  " ^ indent (n - 1)
+      fun go d (Prf_id p) =
+        let
+          val pad = indent d
+          fun leaf s = pad ^ s
+          fun unary ctor p1 =
+            if d >= max_depth then pad ^ ctor ^ " (...)"
+            else pad ^ ctor ^ " (\n" ^ go (d + 1) p1 ^ "\n" ^ pad ^ ")"
+          fun binary ctor p1 p2 =
+            if d >= max_depth then pad ^ ctor ^ " (..., ...)"
+            else pad ^ ctor ^ " (\n" ^ go (d + 1) p1 ^ ",\n" ^ go (d + 1) p2 ^ "\n" ^ pad ^ ")"
+        in
+          case p of
+              PA0_prf _ => leaf "PA0_prf"
+            | PA1_prf _ => leaf "PA1_prf"
+            | PA2_prf _ => leaf "PA2_prf"
+            | PA3_prf _ => leaf "PA3_prf"
+            | PA4_prf _ => leaf "PA4_prf"
+            | PA5_prf _ => leaf "PA5_prf"
+            | PA6_prf _ => leaf "PA6_prf"
+            | PA7_prf _ => leaf "PA7_prf"
+            | PA8_prf _ => leaf "PA8_prf"
+            | PA9_prf _ => leaf "PA9_prf"
+            | PA10_prf _ => leaf "PA10_prf"
+            | PA11_prf _ => leaf "PA11_prf"
+            | PA12_prf _ => leaf "PA12_prf"
+            | PA13_prf _ => leaf "PA13_prf"
+            | PIdent_prf _ => leaf "PIdent_prf"
+            | PComprAx_prf _ => leaf "PComprAx_prf"
+            | PEpsIndAx_prf _ => leaf "PEpsIndAx_prf"
+            | PPowSetAx_prf _ => leaf "PPowSetAx_prf"
+            | PIffDef_prf _ => leaf "PIffDef_prf"
+            | PKernelDef_prf (nm, _) => leaf ("PKernelDef_prf (\"" ^ nm ^ "\")")
+            | PLeftInSoundAx_prf _ => leaf "PLeftInSoundAx_prf"
+            | PRightInSoundAx_prf _ => leaf "PRightInSoundAx_prf"
+            | PHeredityAx_prf _ => leaf "PHeredityAx_prf"
+            | PSizeLimAx_prf _ => leaf "PSizeLimAx_prf"
+            | PCardLessOrderAx_prf _ => leaf "PCardLessOrderAx_prf"
+            | PPairSetAx_prf _ => leaf "PPairSetAx_prf"
+            | POmegaSetAx_prf => leaf "POmegaSetAx_prf"
+            | PVUniverseAx_prf => leaf "PVUniverseAx_prf"
+            | PImplR_prf p1 => unary "PImplR_prf" p1
+            | PAnd1L_prf (_, p1) => unary "PAnd1L_prf" p1
+            | PAnd2L_prf (_, p1) => unary "PAnd2L_prf" p1
+            | PAndR_prf (p1, p2) => binary "PAndR_prf" p1 p2
+            | POr1R_prf (_, p1) => unary "POr1R_prf" p1
+            | POr2R_prf (_, p1) => unary "POr2R_prf" p1
+            | POrL_prf (p1, p2) => binary "POrL_prf" p1 p2
+            | PNegR_prf p1 => unary "PNegR_prf" p1
+            | PNegL_prf (_, p1) => unary "PNegL_prf" p1
+            | PForaL_prf (_, _, _, p1) => unary "PForaL_prf" p1
+            | PExisR_prf (_, _, _, p1) => unary "PExisR_prf" p1
+            | PForaR_prf (_, _, _, _, p1) => unary "PForaR_prf" p1
+            | PExisL_prf (_, _, _, _, p1) => unary "PExisL_prf" p1
+            | PWeakening_prf (_, p1) => unary "PWeakening_prf" p1
+            | PWeak_prf (_, p1) => unary "PWeak_prf" p1
+            | PInCtx_prf (_, p1) => unary "PInCtx_prf" p1
+            | POmnis_prf p1 => unary "POmnis_prf" p1
+            | PCredo_prf p1 => unary "PCredo_prf" p1
+            | PMP_prf (p1, p2) => binary "PMP_prf" p1 p2
+            | PCut_prf (p1, p2) => binary "PCut_prf" p1 p2
+            | PImplL_prf (p1, p2) => binary "PImplL_prf" p1 p2
+            | _ => leaf "Prf"
+        end
+    in
+      "(* Total kernel Prf nodes: " ^ Int.toString (prf_node_count prf_root) ^ " *)\n" ^
+      go 0 prf_root
+    end;
+
   (*List.last ((0,oldthm,0)::h)*)
       (*List.hd (List.concat [h, [(0,oldthm,0)]])*)
   (* of Stmt_Expression * Prf *)
