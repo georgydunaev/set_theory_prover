@@ -22,20 +22,20 @@ val _ =
 
     val _ = assert_true ("All Factbook invariants pass on decoupled mktd1_symbols", #passed report_mktd1)
     val _ = assert_true ("All Factbook invariants pass on decoupled mktd2_core_symbols", #passed report_mktd2)
-    val _ = assert_true ("Fact 14: MKTD1 taxonomy names are exact",
+    val _ = assert_true ("Fact [DualNatureOfMKTD1AndMKTD2]: MKTD1 taxonomy names are exact",
                          framework_name MKTD1 = "MKTD1-framework" andalso
                          system_name MKTD1 = "MKTD1-system" andalso
                          prover_name MKTD1 = "MKTD1-prover" andalso
                          theory_name MKTD1 = "MKTD1-theory")
-    val _ = assert_true ("Fact 14: MKTD2 taxonomy names are exact",
+    val _ = assert_true ("Fact [DualNatureOfMKTD1AndMKTD2]: MKTD2 taxonomy names are exact",
                          framework_name MKTD2 = "MKTD2-framework" andalso
                          system_name MKTD2 = "MKTD2-system" andalso
                          prover_name MKTD2 = "MKTD2-prover" andalso
                          theory_name MKTD2 = "MKTD2-theory")
-    val _ = assert_true ("Fact 1 (no Free/Bound Class category error)", #fact1_ok report_mktd1)
+    val _ = assert_true ("Fact [SemanticObjectsNotFreeOrBound] (no Free/Bound Class category error)", #fact1_ok report_mktd1)
     val _ = assert_true ("Directive 17 (class comprehension binds Class variable)", #comprehension_ok report_mktd1)
     val _ = assert_true ("Set Theory Rule #21 (ANSII \" in \" has surrounding spaces)", #ansii_in_ok report_mktd1)
-    val _ = assert_true ("Fact 6 (personal symbol page uniqueness across core + generated instances)", #fact6_ok report_mktd1)
+    val _ = assert_true ("Fact [DedicatedPersonalSymbolPages] (personal symbol page uniqueness across core + generated instances)", #fact6_ok report_mktd1)
 
     (* Compositional TypeExpr & Variable sort derivation (zero hardcoded variable-sort enums!) *)
     val _ = assert_true ("Fm is compositionally TE_Expression (TE_Prim PT_Bool)",
@@ -49,7 +49,7 @@ val _ =
     val _ = assert_true ("Variable sort noun derived compositionally from ty_ClassTerm == 'class expression variable'",
                          variable_noun_for_type ty_ClassTerm = "class expression variable")
 
-    (* Fact 3: Verify that a Binder of a variable is NOT an occurrence of it,
+    (* Fact [BindersNotVariableOccurrences]: Verify that a Binder of a variable is NOT an occurrence of it,
        and supports meaning-preserving capture-avoiding alpha-renaming *)
     val pos_binder : TypeExpr TypedVariablePosition =
       { var_name = "x", var_type = ty_Class, position = VarPos_Binder }
@@ -58,13 +58,13 @@ val _ =
     val pos_free : TypeExpr TypedVariablePosition =
       { var_name = "x", var_type = ty_Class, position = VarPos_Occurrence FreeVarOccurrence }
 
-    val _ = assert_true ("Fact 3: VarPos_Binder is NOT a variable occurrence",
+    val _ = assert_true ("Fact [BindersNotVariableOccurrences]: VarPos_Binder is NOT a variable occurrence",
                          not (is_variable_occurrence pos_binder))
-    val _ = assert_true ("Fact 3: BoundVarOccurrence IS a variable occurrence",
+    val _ = assert_true ("Fact [BindersNotVariableOccurrences]: BoundVarOccurrence IS a variable occurrence",
                          is_variable_occurrence pos_bound)
-    val _ = assert_true ("Fact 3: FreeVarOccurrence IS a variable occurrence",
+    val _ = assert_true ("Fact [BindersNotVariableOccurrences]: FreeVarOccurrence IS a variable occurrence",
                          is_variable_occurrence pos_free)
-    val _ = assert_true ("Fact 3: Binder and bound occurrences admit meaning-preserving alpha-renaming; free occurrences do not",
+    val _ = assert_true ("Fact [BindersNotVariableOccurrences]: Binder and bound occurrences admit meaning-preserving alpha-renaming; free occurrences do not",
                          admits_meaning_preserving_alpha_rename pos_binder andalso
                          admits_meaning_preserving_alpha_rename pos_bound andalso
                          not (admits_meaning_preserving_alpha_rename pos_free))
@@ -72,11 +72,11 @@ val _ =
     val t_binder = variable_position_tooltip variable_noun_for_type pos_binder
     val t_bound  = variable_position_tooltip variable_noun_for_type pos_bound
     val t_free   = variable_position_tooltip variable_noun_for_type pos_free
-    val _ = assert_true ("Fact 3 binder tooltip == 'Bound class variable x (binder)'",
+    val _ = assert_true ("Fact [BindersNotVariableOccurrences] binder tooltip == 'Bound class variable x (binder)'",
                          t_binder = "Bound class variable x (binder)")
-    val _ = assert_true ("Fact 3 bound tooltip == 'Bound class variable x'",
+    val _ = assert_true ("Fact [BindersNotVariableOccurrences] bound tooltip == 'Bound class variable x'",
                          t_bound = "Bound class variable x")
-    val _ = assert_true ("Fact 3 free tooltip == 'Free class variable x'",
+    val _ = assert_true ("Fact [BindersNotVariableOccurrences] free tooltip == 'Free class variable x'",
                          t_free = "Free class variable x")
 
     (* Verify explicit 3-argument capture-avoiding substitution and alpha-renaming:

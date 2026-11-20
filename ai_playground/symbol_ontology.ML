@@ -993,6 +993,23 @@ struct
       short_title = "Von Neumann Cumulative Hierarchy Transfinite Step Generator (MKTD1-theory)",
       formal_or_nl_def = "Conservative definition (DefVonNeumannStepGenerator, 3.94): VonNeumannStepG(f) = U { Y : Class | exists(B:Class) ((B in Dom(f)) /\\ (Y = Pow(f(B)))) }.",
       canonical_entries = [("DefVonNeumannStepGenerator", "Entry 3.94"), ("ThmVonNeumannHierarchyByTransfiniteRecursion", "Entry 3.98")]
+    },
+    {
+      sym_id = "subst_var_op",
+      notation = { unicode = "SubstVar", latex = "\\mathrm{SubstVar}", ansii = "SubstVar" },
+      fixity = Fixity_FunctionalApp,
+      role = Role_Operator {
+        is_primitive = false,
+        arg_types = [ty_Class, ty_Class, ty_Class],
+        result_type = ty_Class,
+        metalevel = Metalevel0_ObjectFormula,
+        ast_constructor = "HC (CpSymbol (\"SubstVar\", false, [t, x, v]))"
+      },
+      variant = MKTD1,
+      page_target = DedicatedPersonalPage "symbols/subst-var-op.html",
+      short_title = "Reduced 3-Argument Object-Level Variable Substitution Operator SubstVar(t, x, v) (MKTD1-theory)",
+      formal_or_nl_def = "Conservative definition (DefReducedVarSubst, Fact [ReducedObjectLevelSubstitution]): SubstVar(t, x, v) = { u : Class | (((v = x) /\\ (u in t)) \\/ ((~(v = x)) /\\ (u in v))) } taking (1) what is being substituted (t), (2) instead of what (x), and (3) where (v).",
+      canonical_entries = [("DefReducedVarSubst", "DefReducedVarSubst"), ("ThmReducedVarSubstLaws", "ThmReducedVarSubstLaws")]
     }
   ]
 
